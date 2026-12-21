@@ -445,7 +445,7 @@ void AWRDirector::TickSequence(float Dt)
 		if (T >= Sub.T0 && SeqSubLeft <= 0.f)
 		{
 			Sub.bStarted = true;
-			const FString File = WRLines::FindVoiceFile(Sub.Line);
+			const FString File = Sub.File.IsEmpty() ? WRLines::FindVoiceFile(Sub.Line) : Sub.File;
 			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File) : 0.f;
 			SeqSubNow = Sub.Line.Text;
 			SeqSubLeft = Voice > 0.f ? Voice + 0.3f : FMath::Max(0.5f, Sub.T1 - Sub.T0);
@@ -501,9 +501,12 @@ USceneComponent* AWRDirector::AddVehicle(USceneComponent* Parent, const FVector&
 // ------------------------------------------------------------------ the opening: the bus crash
 
 /** The four paragraphs of the opening, one line at a time, as the subtitles of the crash. */
-void AWRDirector::AddOpeningSubs(FWRSequence& S)
+void AWRDirector::AddOpeningSubs(FWRSequence& S, bool bToVoice)
 {
-	const float Start[] = { 0.8f, 10.f, 19.3f, 24.2f }, End[] = { 9.6f, 18.4f, 23.2f, 29.6f };
+	// bToVoice: cut to the recorded narrator, who takes longer than the pictures of the low-poly version
+	const float Old[] = { 0.8f, 10.f, 19.3f, 24.2f }, OldEnd[] = { 9.6f, 18.4f, 23.2f, 29.6f }, New[] = { 0.8f, 12.2f, 26.2f, 30.f }, NewEnd[] = { 12.f, 24.6f, 28.8f, 39.4f };
+	const float* Start = bToVoice ? New : Old;
+	const float* End = bToVoice ? NewEnd : OldEnd;
 	const TArray<FWRJ>& Paras = Game->GetOpening()[TEXT("cinematic")].Arr;
 	for (int32 p = 0; p < Paras.Num() && p < 4; ++p)
 	{
