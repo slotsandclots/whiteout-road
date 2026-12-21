@@ -26,7 +26,7 @@ struct FWRLine
 	FString About;
 	bool bDialogue = false;
 	bool bTokens = false;
-	/** A status read-out ("You: hungry", "Weather: Storm."): shown as text, never voiced, no id. */
+	/** A status read-out ("You: hungry", "Weather: Storm.", "[+4 fuel]"): shown as text, never voiced, no id. */
 	bool bReadout = false;
 };
 
@@ -46,9 +46,6 @@ namespace WRLines
 	 * Names: lower-case short name -> companion id.
 	 */
 	TArray<FWRLine> Split(const FString& Final, const FString& Template, const TMap<FString, FString>& Names);
-
-	/** For the export: who speaks the quotes of a paragraph still holding its {tokens}. May return "actor". */
-	FString TemplateSpeaker(const FString& Template, const TMap<FString, FString>& Names);
 
 	/**
 	 * What the ending reads aloud at each step: 0 is the opening paragraphs, then one step per piece that the

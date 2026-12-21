@@ -1,13 +1,15 @@
 // Whiteout Road: makes the voice files with the offline voice tool in tools/tts (see tools/README.md).
-//   node tools/generate_voices.js [--jobs 3] [--force] [--limit N] [--only <speaker>] [--all-wordings] [--list]
+//   node tools/generate_voices.js [--jobs 3] [--force] [--limit N] [--only <speaker>] [--all-wordings] [--list] [--prune]
 // Reads data/voice_lines.csv, data/voice_variants.csv and data/voices.json.
 // Writes WhiteoutRoad/Content/Audio/VO/<speaker>/<id>[_<variant>].wav (mono, 24 kHz, IMA ADPCM), skipping files that exist.
-const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
+const fs = require('fs'), path = require('path'), { spawn, spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), TTS = path.join(ROOT, 'tools', 'tts');
 const OUT = path.join(ROOT, 'WhiteoutRoad', 'Content', 'Audio', 'VO'), TMP = path.join(TTS, 'tmp');
 const args = process.argv.slice(2), flag = n => args.includes('--' + n), opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const VOICES = ['af', 'af_bella', 'af_nicole', 'af_sarah', 'af_sky', 'am_adam', 'am_michael', 'bf_emma', 'bf_isabella', 'bm_george', 'bm_lewis'];
-const COMPANIONS = ['walt', 'mara', 'dale', 'irene', 'toby', 'vivian'];
+const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'voices.json'), 'utf8'));
+// everybody's short name, longest first: used to see how many people a sentence names
+const PEOPLE = [...new Set(fs.readdirSync(path.join(ROOT, 'data')).filter(f => /^(companions|opening_.*)\.json$/.test(f)).flatMap(f => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')); return (Array.isArray(d) ? d : d.crew || []).map(c => c.short).filter(Boolean); }))];
 
 function csv(file) {
   return fs.readFileSync(file, 'utf8').trim().split(/\r?\n/).slice(1).map(l => {
@@ -26,12 +28,16 @@ function words(n) {
 }
 // what is said, as opposed to what is shown: plain quotes, numbers as words, no symbols the tool would drop
 function spoken(text) {
-  let t = text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D"]/g, '').replace(/[\u2013\u2014]/g, ', ').replace(/\u2026/g, '...');
+  let t = text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D"]/g, '');
+  for (const [from, to] of SAY) t = t.replace(from, to);
+  t = t.replace(/[\u2013\u2014]/g, ', ').replace(/\u2026/g, '...');
   t = t.replace(/(\d+)\s*\/\s*(\d+)/g, (m, a, b) => words(+a) + ' of ' + words(+b)).replace(/\d+/g, m => words(+m));
   t = t.replace(/&/g, ' and ').replace(/-/g, ' ').replace(/[()\[\]*_]/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
   if (!/[.!?]$/.test(t)) t += '.';
   return t;
 }
+// "sayAs" in data/voices.json, longest first, whole words only
+const SAY = Object.entries(cfg.sayAs || {}).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [new RegExp('(?<![A-Za-z])' + k.replace(/[.]/g, '\\.') + '(?![A-Za-z])', 'g'), v]);
 function loadLexicon() {
   const set = new Set();
   for (const f of [path.join(ROOT, 'tools', 'lexicon-extra.txt'), path.join(TTS, 'model', 'lexicon-en-us.txt')])
@@ -85,30 +91,56 @@ function adpcmWav(w) {
 }
 
 // ---- the list of files to make
-const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'voices.json'), 'utf8'));
 const lines = csv(path.join(ROOT, 'data', 'voice_lines.csv')), variants = csv(path.join(ROOT, 'data', 'voice_variants.csv'));
 const cap = flag('all-wordings') ? 1e9 : (cfg.maxWordings || 30);
-const jobs = [], skippedWordings = [];
-const castFor = (speaker, id) => speaker === 'unknown' ? (cfg.unknownSpeakers[id] || cfg.unknownSpeakers.default) : speaker;
-const add = (folder, name, text, id) => { const who = castFor(folder, id), c = cfg.cast[who]; if (!c) { console.log('no voice cast for', folder, id); return; } jobs.push({ file: path.join(OUT, folder, name + '.wav'), text: spoken(text), sid: VOICES.indexOf(c.voice), pace: c.pace, who: folder }); };
+const jobs = [], problems = [], keep = new Set(), grouped = [];
+// a stranger has no name in the text, so voices.json says who each of their lines belongs to
+const castFor = (speaker, id) => speaker === 'unknown' ? cfg.unknownSpeakers[id] : speaker;
+const fileOf = (folder, name) => path.join(OUT, folder, name + '.wav');
+function add(folder, name, text, id) {
+  const who = castFor(folder, id), c = cfg.cast[who], sid = c ? VOICES.indexOf(c.voice) : -1;
+  if (sid < 0) { problems.push(`no voice in data/voices.json for ${folder} ${id}: ${text}`); return; }
+  jobs.push({ file: fileOf(folder, name), text: spoken(text), sid, pace: c.pace, who: folder });
+}
+// A sentence that lists several people has hundreds of wordings. It gets one recording that says "the people you left" instead;
+// the game plays <id>.wav when there is no file for the exact names. With one person in it, the name is said.
+const inGroup = text => text.replace(/\{names\}|\{name\}(?:, \{name\})* and \{name\}/, /In the mirror/.test(text) ? 'the people you left' : 'all of you');
+const named = text => PEOPLE.filter(n => new RegExp('\\b' + n + '\\b').test(text)).length;
 const wordings = {};
 for (const [id, speaker, kind, filled, n, context, text] of lines) {
-  wordings[id] = { n: +n, context, text };
-  if (filled === 'yes') continue;
-  if (speaker === 'varies') { for (const c of COMPANIONS) add(c, id, text, id); } else add(speaker, id, text, id);
+  const w = wordings[id] = { n: +n, context, text, speakers: speaker.split('+'), group: +n > cap };
+  if (filled !== 'yes') { for (const s of w.speakers) add(s, id, text, id); continue; }
+  if (!w.group) continue;
+  const plain = inGroup(text); if (plain.includes('{')) problems.push('too many wordings and no list of names in it: ' + text); else { add(speaker, id, plain, id); grouped.push(id); }
 }
 for (const [id, variant, speaker, text] of variants) {
-  const w = wordings[id]; if (!w) continue;
-  if (w.n > cap) { if (!skippedWordings.includes(id)) skippedWordings.push(id); continue; }
-  if (speaker === 'varies') { for (const c of COMPANIONS) add(c, id + '_' + variant, text, id); } else add(speaker, id + '_' + variant, text, id);
+  const w = wordings[id]; if (!w) { problems.push('voice_variants.csv has a line that voice_lines.csv does not: ' + id); continue; }
+  if (w.group && named(text) > 1) keep.add(fileOf(speaker, id + '_' + variant)); else add(speaker, id + '_' + variant, text, id);
+}
+// two people in one car must not share a voice, nor sound like the narrator
+const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
+for (const f of fs.readdirSync(path.join(ROOT, 'data')).filter(f => /^opening_.*\.json$/.test(f))) {
+  const by = { [cfg.cast.narrator.voice]: 'the narrator' };
+  for (const { id } of read(f).crew || read('companions.json')) { const c = cfg.cast[id]; if (!c) problems.push(`${f}: nobody is cast as ${id}`); else if (by[c.voice]) problems.push(`${f}: ${id} has the same voice as ${by[c.voice]}`); else by[c.voice] = id; }
 }
 const only = opt('only', '');
 let todo = jobs.filter(j => (!only || j.who === only) && (flag('force') || !fs.existsSync(j.file)));
+// a word in no pronunciation list would be left out of the sentence without a sound, so such a line is not made
 const lex = loadLexicon(), oov = new Map();
-for (const j of jobs) for (const w of j.text.toLowerCase().match(/[a-z]+(?:'[a-z]+)*/g) || []) if (!lex.has(w)) oov.set(w, (oov.get(w) || 0) + 1);
-console.log(`${jobs.length} voice files in the plan (${lines.length} lines; ${skippedWordings.length} lines with more than ${cap} wordings left as text), ${jobs.length - todo.length} already there, ${todo.length} to make.`);
-if (oov.size) console.log('Words the tool cannot say (add them to tools/lexicon-extra.txt): ' + [...oov.keys()].join(' '));
-if (flag('list')) { for (const id of skippedWordings) console.log('  left as text:', wordings[id].n, 'wordings |', wordings[id].context, '|', wordings[id].text.slice(0, 80)); process.exit(0); }
+for (const j of jobs) for (const w of j.text.toLowerCase().match(/[a-z]+(?:'[a-z]+)*/g) || []) if (!lex.has(w)) { j.cannot = true; oov.set(w, (oov.get(w) || 0) + 1); }
+todo = todo.filter(j => !j.cannot);
+const have = fs.existsSync(OUT) ? fs.readdirSync(OUT).flatMap(d => fs.readdirSync(path.join(OUT, d)).filter(f => f.endsWith('.wav')).map(f => path.join(OUT, d, f))) : [];
+// unused: the line is gone or somebody else says it now. A wording that is only missing from the list may still come up, so it stays
+const planned = new Set(jobs.map(j => j.file)), unused = have.filter(f => { const who = path.basename(path.dirname(f)), [id, v] = path.basename(f, '.wav').split('_'), w = wordings[id]; return !planned.has(f) && !keep.has(f) && !(v && w && w.speakers.includes(who)); });
+const MB = b => (b / 1048576).toFixed(1) + ' MB', sizeOf = list => list.reduce((a, f) => a + fs.statSync(f).size, 0);
+// 787 bytes a letter at pace 1: measured on the first 942 files (within 2 %)
+const guess = todo.reduce((a, j) => a + j.text.length * j.pace * 787, 0);
+console.log(`${jobs.length} voice files in the plan (${lines.length} lines; ${grouped.length} of them list several people and say "the people you left" or "all of you"), ${jobs.filter(j => fs.existsSync(j.file)).length} already there (${MB(sizeOf(have))}), ${todo.length} to make (about ${MB(guess)}).`);
+if (unused.length) console.log(`${unused.length} files (${MB(sizeOf(unused))}) belong to lines the game no longer has.` + (flag('prune') ? ' Deleted.' : ' Delete them with --prune.'));
+if (oov.size) console.log(`${jobs.filter(j => j.cannot).length} lines are not made because of words the tool cannot say. Add these to tools/lexicon-extra.txt: ` + [...oov.keys()].join(' '));
+for (const p of problems) console.log('  PROBLEM', p);
+if (flag('list')) process.exit(problems.length || oov.size ? 1 : 0);
+if (flag('prune')) for (const f of unused) fs.rmSync(f);
 if (opt('limit', '')) todo = todo.slice(0, +opt('limit'));
 
 // ---- run
@@ -136,10 +168,24 @@ function one(j, slot) {
     });
   });
 }
+// the acted intros' radio and roadside voices have their own treatment (tools/radio); make the scenes that have a file missing
+function radio() {
+  const file = path.join(ROOT, 'data', 'radio_lines.json'), tool = path.join(ROOT, 'tools', 'radio', 'radio_fx.js'); if (!fs.existsSync(file) || !fs.existsSync(tool)) return;
+  const clean = path.join(TTS, 'radio_clean'), out = path.join(ROOT, 'WhiteoutRoad', 'Content', 'Audio', 'Radio');
+  for (const [name, scene] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')).scenes)) {
+    if (scene.lines.every(l => fs.existsSync(path.join(out, l.id + '.wav')))) continue;
+    console.log(`Radio lines of ${name}:`);
+    if (spawnSync(process.execPath, [tool, '--scene', name, '--say'], { stdio: 'inherit' }).status !== 0) process.exitCode = 1;
+    for (const l of scene.lines) fs.rmSync(path.join(clean, l.id + '.wav'), { force: true });
+  }
+  if (fs.existsSync(clean) && !fs.readdirSync(clean).length) fs.rmdirSync(clean);
+}
 (async () => {
   let next = 0; const n = Math.max(1, +opt('jobs', 3));
   await Promise.all(Array.from({ length: n }, async (_, slot) => { while (next < todo.length) await one(todo[next++], slot); }));
   fs.rmSync(TMP, { recursive: true, force: true });
   console.log(`Made ${done - bad.length} files, ${(secs / 60).toFixed(1)} minutes of speech, ${(bytes / 1048576).toFixed(1)} MB, in ${Math.round((Date.now() - t0) / 1000)} s. Problems: ${bad.length}`);
   for (const b of bad) console.log('  PROBLEM', b);
+  if (!only && !opt('limit', '')) radio();
+  if (bad.length || problems.length || oov.size) process.exitCode = 1;
 })();

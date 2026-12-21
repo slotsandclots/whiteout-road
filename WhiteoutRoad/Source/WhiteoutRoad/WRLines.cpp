@@ -71,9 +71,10 @@ namespace
 		return Out;
 	}
 
-	/** "You: hurt, hungry", "Weather: Storm.", "Seats left: 2. Still on the slope: ..." */
+	/** "You: hurt, hungry", "Weather: Storm.", "Seats left: 2. Still on the slope: ...", "[+4 fuel]" */
 	bool IsReadout(const FString& Line)
 	{
+		if (Line.StartsWith(TEXT("["))) { return true; }
 		if (Line.Contains(TEXT(" \u00B7 "))) { return true; }
 		const int32 Colon = Line.Find(TEXT(": "));
 		if (Colon == INDEX_NONE || Colon > 22) { return false; }
@@ -86,11 +87,24 @@ namespace
 		return Spaces <= 2;
 	}
 
-	bool PlayerSpeaks(const FString& Text)
+	/** "you say" in the narration. Looks outside the quotes only: a stranger may well say "I'd rather you asked." */
+	bool PlayerSpeaks(const TArray<FString>& Pieces, const TArray<bool>& Quoted)
 	{
-		const FString Lower = Text.ToLower();
 		static const TCHAR* Verbs[] = { TEXT("you say"), TEXT("you tell"), TEXT("you ask"), TEXT("you call"), TEXT("you shout"), TEXT("you whisper"), TEXT("you answer") };
-		for (const TCHAR* V : Verbs) { if (Lower.Contains(V)) { return true; } }
+		for (int32 i = 0; i < Pieces.Num(); ++i)
+		{
+			if (Quoted[i]) { continue; }
+			const FString Lower = Pieces[i].ToLower();
+			for (const TCHAR* V : Verbs) { if (Lower.Contains(V)) { return true; } }
+		}
+		return false;
+	}
+
+	/** "All right," you say. {actor} nods: the words right after the quote say it is yours, whoever else is named. */
+	bool PlayerTag(const FString& Next)
+	{
+		static const TCHAR* Verbs[] = { TEXT("you say"), TEXT("you tell"), TEXT("you ask"), TEXT("you call"), TEXT("you shout"), TEXT("you whisper"), TEXT("you answer") };
+		for (const TCHAR* V : Verbs) { if (Next.StartsWith(V, ESearchCase::CaseSensitive)) { return true; } }
 		return false;
 	}
 
@@ -162,18 +176,6 @@ void WRLines::Cut(const FString& Paragraph, TArray<FString>& OutPieces, TArray<b
 	Flush(Paragraph.Len(), false);
 }
 
-FString WRLines::TemplateSpeaker(const FString& Template, const TMap<FString, FString>& Names)
-{
-	const TArray<FString> Who = Mentioned(Template, Names);
-	static const TCHAR* Tokens[] = { TEXT("{actor}"), TEXT("{other}"), TEXT("{random}"), TEXT("{medic}"), TEXT("{dead}") };
-	int32 People = 0;
-	for (const TCHAR* T : Tokens) { if (Template.Contains(T)) { ++People; } }
-	if (Who.Num() == 1 && People == 0) { return Who[0]; }
-	if (Who.Num() == 0 && People == 1 && Template.Contains(TEXT("{actor}"))) { return TEXT("actor"); }
-	if (Who.Num() == 0 && People == 0 && PlayerSpeaks(Template)) { return TEXT("player"); }
-	return TEXT("unknown");
-}
-
 TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, const TMap<FString, FString>& Names)
 {
 	TArray<FString> Pieces, TPieces;
@@ -185,7 +187,7 @@ TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, co
 	const TArray<FString> Who = Mentioned(Final, Names);
 	FString QuoteSpeaker = TEXT("unknown");
 	if (Who.Num() == 1) { QuoteSpeaker = Who[0]; }
-	else if (Who.Num() == 0 && PlayerSpeaks(Final)) { QuoteSpeaker = TEXT("player"); }
+	else if (Who.Num() == 0 && PlayerSpeaks(Pieces, Quoted)) { QuoteSpeaker = TEXT("player"); }
 
 	TArray<FWRLine> Out;
 	for (int32 i = 0; i < Pieces.Num(); ++i)
@@ -194,6 +196,7 @@ TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, co
 		L.Text = Pieces[i];
 		L.bDialogue = Quoted[i];
 		L.Speaker = L.bDialogue ? QuoteSpeaker : FString(TEXT("narrator"));
+		if (L.bDialogue && i + 1 < Pieces.Num() && !Quoted[i + 1] && PlayerTag(Pieces[i + 1])) { L.Speaker = TEXT("player"); }
 		L.bReadout = !L.bDialogue && IsReadout(L.Text);
 		if (!L.bReadout)
 		{
