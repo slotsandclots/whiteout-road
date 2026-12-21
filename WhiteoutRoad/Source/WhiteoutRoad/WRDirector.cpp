@@ -179,6 +179,7 @@ void AWRDirector::BeginPlay()
 		GEngine->GameViewport->AddViewportWidgetContent(Hud.ToSharedRef(), 10);
 	}
 
+	GAreScreenMessagesEnabled = false; // the engine's own technical notes are not for players; they are still in the log
 	NewRun();
 	ReadyRealWreck();
 	ReportArt();

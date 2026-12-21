@@ -1,12 +1,12 @@
 // Whiteout Road: turns clean voice files into broken-up emergency radio. No dependencies; see README.md here.
 //   node tools/radio/radio_fx.js --in <folder> [--out <folder>] [--scene wreck] [--say] [--pcm]
-// Reads radio_lines.json and <in>/<line id>.wav (mono, 16-bit PCM or IMA ADPCM).
-// Writes <out>/<line id>.wav, static_bed.wav (loops) and static_1..3.wav: mono, IMA ADPCM like the other voice files.
+// Reads data/radio_lines.json and <in>/<line id>.wav (mono, 16-bit PCM or IMA ADPCM).
+// Writes <out>/<line id>.wav: mono, IMA ADPCM like the other voice files. The hiss between lines is made by the game itself (WRAudio.cpp).
 'use strict';
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), flag = n => args.includes('--' + n), opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
-const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'radio_lines.json'), 'utf8'));
+const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'radio_lines.json'), 'utf8'));
 const IN = opt('in', path.join(ROOT, 'tools', 'tts', 'radio_clean')), OUT = opt('out', path.join(ROOT, 'WhiteoutRoad', 'Content', 'Audio', 'Radio'));
 const scene = cfg.scenes[opt('scene', 'wreck')];
 if (!scene) { console.log('No such scene in radio_lines.json. There are: ' + Object.keys(cfg.scenes).join(', ')); process.exit(1); }
@@ -190,5 +190,4 @@ scene.lines.forEach((l, i) => {
   console.log(`${l.id}  ${len.toFixed(2)} s  plays ${l.start.toFixed(1)}-${end.toFixed(1)}  ${dB(loudness(w.s, w.rate)).toFixed(1)} dBFS  ${w.log.join(', ')}${w.cut ? `, dies at ${w.cut}` : ''}`);
   if (next && end + l.pauseAfter > next.start + 0.05) console.log(`  the pause before ${next.id} is only ${(next.start - end).toFixed(1)} s (wanted ${l.pauseAfter}); move its start to ${(end + l.pauseAfter).toFixed(1)}`);
 });
-bytes += save('static_bed', bed(rate)); for (const k of [1, 2, 3]) bytes += save('static_' + k, burst(k, rate));
 console.log(`Written to ${OUT}: ${scene.lines.length + 4} files, ${Math.round(bytes / 1024)} KB`);

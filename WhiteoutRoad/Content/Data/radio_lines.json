@@ -1,0 +1,21 @@
+{
+  "note": "Radio chatter by scene. 'text' is the subtitle, word for word. 'start' and 'pauseAfter' are seconds after the crash; starts assume clips of about 4 to 6 s, so check them against the real lengths radio_fx.js prints. A dropout names a 'word' (its 'nth' time, default 1) or a place 'at' (0 to 1 through the speech) and lasts 'len' seconds: 'static' buries it in noise, 'dead' loses the signal, 'flutter' chops it. The voice must never say what is happening.",
+  "voice": { "speaker": "radio", "voice": "af_sky", "pace": 1.06, "about": "Emergency control: calm, official, reading from a sheet" },
+  "scenes": {
+    "wreck": {
+      "length": 45,
+      "lines": [
+        { "id": "wreck_1", "start": 14.9, "pauseAfter": 2.5, "text": "...repeat, this is not a drill. All units on Route 9, stand by.",
+          "drop": [ { "at": 0.0, "len": 0.18, "kind": "static" }, { "word": "units", "len": 0.22, "kind": "flutter" } ] },
+        { "id": "wreck_2", "start": 22.2, "pauseAfter": 2.5, "text": "...ongoing situation north of the pass. Do not, repeat, do not stop for...", "end": "static",
+          "drop": [ { "word": "north", "len": 0.16, "kind": "dead" }, { "word": "repeat", "len": 0.2, "kind": "static" } ] },
+        { "id": "wreck_3", "start": 29.8, "pauseAfter": 4.5, "text": "County Four, County Four, what is your count? County Four?",
+          "drop": [ { "word": "County", "nth": 2, "len": 0.2, "kind": "flutter" } ] },
+        { "id": "wreck_4", "start": 36.0, "pauseAfter": 1.5, "text": "...residents are asked to remain calm and stay with their vehicles.",
+          "drop": [ { "word": "asked", "len": 0.18, "kind": "static" }, { "word": "with", "len": 0.24, "kind": "dead" } ] },
+        { "id": "wreck_5", "start": 41.0, "pauseAfter": 0, "text": "...ongoing situation. We are no longer able to...", "end": "dead",
+          "drop": [ { "word": "We", "len": 0.14, "kind": "static" }, { "word": "longer", "len": 0.12, "kind": "flutter" } ] }
+      ]
+    }
+  }
+}

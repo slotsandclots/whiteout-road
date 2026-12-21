@@ -115,6 +115,25 @@ void UWRAudio::Generate()
 	{ TArray<float> B = Make(9); WindNoise(B, 12, 110, 700, 0.3f); MakeLoop(B, 1.5f); Add(TEXT("wind2"), B, 0.6f); }
 	{ TArray<float> B = Make(9); WindNoise(B, 13, 140, 1300, 0.42f); MakeLoop(B, 1.5f); Add(TEXT("wind3"), B, 0.9f); }
 
+	// ---------- a radio with nobody on it: a narrow hiss that breathes, with crackles; and a burst of it
+	for (int32 k = 0; k < 2; ++k)
+	{
+		TArray<float> B = Make(k ? 0.45f : 8.f);
+		FSynth S(61 + k); FLowPass Hi(2900), Lo(650), Drift(0.8f);
+		float Pop = 0.f;
+		for (int32 i = 0; i < B.Num(); ++i)
+		{
+			const float N = S.Noise();
+			if (S.Rand() > 0.9996f) { Pop = 1.f; }
+			Pop *= 0.985f;
+			const float Swell = FMath::Clamp(0.7f + Drift.Run(S.Noise()) * 9.f, 0.25f, 1.4f);
+			B[i] = (Hi.Run(N) - Lo.Run(N)) * Swell + Pop * N * 0.7f;
+			if (k) { B[i] *= FMath::Min(1.f, Tm(i) * 60.f) * (Tm(i) > 0.33f ? 0.15f : 1.f); }
+		}
+		if (!k) { MakeLoop(B, 1.f); }
+		Add(k ? TEXT("static") : TEXT("radio"), B, k ? 0.3f : 0.2f);
+	}
+
 	// ---------- the car: engine, heater, tyres on packed snow
 	auto Engine = [](TArray<float>& B, float Hz, float Rough, uint32 Seed)
 	{

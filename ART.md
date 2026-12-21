@@ -39,3 +39,23 @@ They do not walk or talk yet: a MetaHuman stands in its default pose.
 
 To set a slot by hand, right-click the asset in the editor, Copy Reference, and paste the `/Game/...`
 part into `data/art.json`, then run `CopyData.bat`.
+
+## The realistic wreck scene
+
+The opening wreck has two looks, chosen by `look` in the `wreck` part of `data/art.json`: `realistic` or `lowpoly`.
+Everything in the scene changes together. If any pack is missing on this machine the whole scene falls back to
+low-poly, so the two are never mixed. `Play.bat -WRLowPoly` forces the simple look once. Other scenes are not affected.
+
+It needs three free Fab packs, added to the project in the editor (local only, about 14 GB, not in the repository):
+
+| Pack | Folder in `Content` | Used for |
+| --- | --- | --- |
+| Tileable Forest Road (Serkan CINAR, CC BY) | `TileableForestRoad` | the road |
+| City Sample Vehicles (Epic Games) | `CitySampleVehicles` | the bus and the four cars |
+| City Sample Crowds (Epic Games) | `CitySampleCrowd` | the people, their clothes, the luggage |
+
+The pines come from the engine's own Procedural Vegetation Editor plugin. Who wears what is `data/wreck_people.json`.
+The movements are this project's own (`data/moves.json`); no pack animation was copied into the repository.
+
+Known limits: city clothes, not winter coats; the bus has a city bus paint job; the snowplow is a repainted refuse truck
+without a blade.

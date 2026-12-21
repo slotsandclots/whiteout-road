@@ -17,3 +17,12 @@ Notes
 - SHA-256 of the downloads: tool `c4c9189610fdde0eea60420412f2e7563f1c6a55a85d2a644832fca23477f467`,
   model `c9f0dd393615805b0bab050c340834d5e684e732aec91c0e860cd30e982c08bd`.
 - The voices are synthetic. They are placeholders for casting and timing, not a final performance.
+
+## Art packs used by the realistic wreck scene
+
+On the developer's PC only (git-ignored); not in this repository. See `ART.md`.
+
+| What | Source | Licence |
+| --- | --- | --- |
+| Tileable Forest Road, by Serkan CINAR | Fab | Creative Commons Attribution (CC BY). **A released game must credit the author.** |
+| City Sample Vehicles, City Sample Crowds, by Epic Games | Fab | For use in Unreal Engine projects only |

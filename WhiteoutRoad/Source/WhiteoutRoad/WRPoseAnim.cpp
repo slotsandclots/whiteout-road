@@ -77,7 +77,7 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 
 bool FWRMove::Read(const FWRJ& J)
 {
-	static const TCHAR* Names[Count] = { TEXT("hips"), TEXT("lean"), TEXT("turn"), TEXT("tilt"), TEXT("bend"), TEXT("twist"), TEXT("head"), TEXT("handL"), TEXT("handR"), TEXT("elbowL"), TEXT("elbowR"), TEXT("palmL"), TEXT("palmR"), TEXT("armL"), TEXT("armR"), TEXT("footL"), TEXT("footR"), TEXT("kneeL"), TEXT("kneeR"), TEXT("legL"), TEXT("legR"), TEXT("soleL"), TEXT("soleR") };
+	static const TCHAR* Names[Count] = { TEXT("hips"), TEXT("lean"), TEXT("turn"), TEXT("tilt"), TEXT("bend"), TEXT("twist"), TEXT("head"), TEXT("handL"), TEXT("handR"), TEXT("elbowL"), TEXT("elbowR"), TEXT("palmL"), TEXT("palmR"), TEXT("armL"), TEXT("armR"), TEXT("footL"), TEXT("footR"), TEXT("kneeL"), TEXT("kneeR"), TEXT("legL"), TEXT("legR"), TEXT("soleL"), TEXT("soleR"), TEXT("chestL"), TEXT("chestR") };
 	Length = J[TEXT("length")].N();
 	for (int32 i = 0; i < Count; ++i)
 	{
@@ -224,6 +224,8 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output) const
 		if (I.GetInt() != INDEX_NONE) { Aim(Pose, I, FQuat::Slerp(Chest, HeadRot, NeckShare[i]) * RefOf(Pose, I).GetRotation()); }
 	}
 
+	const FCompactPoseBoneIndex Top = PoseBone(Pose, TEXT("spine_05"));
+	const FVector ChestAt = Top.GetInt() != INDEX_NONE ? SpaceOf(Pose, Top).GetLocation() : Hips + FVector(0, 0, 45.f * K);
 	for (int32 s = 0; s < 2; ++s)
 	{
 		const bool bLeft = s == 0;
@@ -237,7 +239,9 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output) const
 				const FTransform UR = RefOf(Pose, U), LR = RefOf(Pose, L), HR = RefOf(Pose, H);
 				const FVector D0 = LR.GetLocation() - UR.GetLocation(), E0 = HR.GetLocation() - LR.GetLocation();
 				const FVector A = SpaceOf(Pose, U).GetLocation();
-				SolveLimb(A, D0.Size(), E0.Size(), Point(FWRMove::HandL, FWRMove::HandR, bLeft) * K, Point(FWRMove::ElbowL, FWRMove::ElbowR, bLeft) * K, Num(FWRMove::ArmL, FWRMove::ArmR, bLeft), Mid, Tip, Hinge);
+				const float Held = FMath::Clamp(Num(FWRMove::ChestL, FWRMove::ChestR, bLeft), 0.f, 1.f);
+				const auto FromChest = [&](const FVector& V) { return FMath::Lerp(V * K, ChestAt + Chest.RotateVector(V * K), Held); };
+				SolveLimb(A, D0.Size(), E0.Size(), FromChest(Point(FWRMove::HandL, FWRMove::HandR, bLeft)), FromChest(Point(FWRMove::ElbowL, FWRMove::ElbowR, bLeft)), Num(FWRMove::ArmL, FWRMove::ArmR, bLeft), Mid, Tip, Hinge);
 				const FVector H0 = (D0 ^ E0).GetSafeNormal();
 				Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
 				const FQuat Lower = PairTurn(E0, H0, Tip - Mid, Hinge);

@@ -478,12 +478,16 @@ void AWRDirector::BuildRealStage()
 	RealFill->SetMobility(EComponentMobility::Movable);
 	RealFill->SetupAttachment(R);
 	RealFill->SetRelativeRotation(FRotator(-26, 78, 0));
-	RealFill->SetIntensity(1.25f);
+	RealFill->SetIntensity(1.7f);
 	RealFill->SetLightColor(FLinearColor(0.55f, 0.72f, 1.f));
 	RealFill->SetCastShadows(false);
 	RealFill->LightingChannels.bChannel0 = false;
 	RealFill->LightingChannels.bChannel1 = true;
 	RealFill->RegisterComponent();
+
+	// a loose ring in front of the windscreen, everybody at a different depth; the camera is one more person in it
+	D.Spots = { FVector(250, 170, 0), FVector(355, 262, 0), FVector(545, -25, 0), FVector(470, 165, 0), FVector(120, 60, 0), FVector(478, -138, 0), FVector(40, 200, 0), FVector(600, 120, 0) };
+	D.PlayerSpot = FVector(268, -150, 0);
 
 	// what burst out of the luggage racks
 	FRandomStream Rng(11);
@@ -498,7 +502,17 @@ void AWRDirector::BuildRealStage()
 		C->SetStaticMesh(Mesh);
 		const FRotator Lie(0, Rng.FRandRange(0.f, 360.f), 82.f);
 		const FBox Box = Mesh->GetBoundingBox().TransformBy(FTransform(Lie));
-		C->SetRelativeLocationAndRotation(FVector(Rng.FRandRange(300, 700), Rng.FRandRange(20, 330), -Box.Min.Z - 2.f), Lie);
+		// never in the way of the people coming out, or where one of them ends up
+		FVector At = FVector::ZeroVector;
+		for (int32 Try = 0; Try < 60; ++Try)
+		{
+			At = FVector(Rng.FRandRange(150, 760), Rng.FRandRange(-60, 560), 0);
+			const FVector Local = RealExit().InverseTransformPosition(D.Origin + At);
+			bool bFree = !(Local.X > -80 && Local.X < 640 && Local.Y > -190 && Local.Y < 190);
+			for (const FVector& Spot : D.Spots) { bFree = bFree && FVector::Dist2D(At, Spot) > 70.f; }
+			if (bFree) { break; }
+		}
+		C->SetRelativeLocationAndRotation(At + FVector(0, 0, -Box.Min.Z - 2.f), Lie);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->RegisterComponent();
 	}
@@ -523,9 +537,6 @@ void AWRDirector::BuildRealStage()
 		AddRealTree(R, FVector(P.X, P.Y, -6), Wood.FRandRange(0, 360), Wood.FRandRange(0.42f, 0.88f));
 	}
 
-	// a loose ring in front of the windscreen, everybody at a different depth; the camera is one more person in it
-	D.Spots = { FVector(250, 170, 0), FVector(470, 165, 0), FVector(545, -25, 0), FVector(355, 262, 0), FVector(120, 60, 0), FVector(478, -138, 0), FVector(40, 200, 0), FVector(600, 120, 0) };
-	D.PlayerSpot = FVector(268, -150, 0);
 	D.Shots = { { FVector(350, -350, 138), FVector(362, 150, 152), 64 }, { FVector(600, -270, 150), FVector(300, 190, 160), 50 }, { FVector(330, -400, 128), FVector(385, 150, 142), 66 }, { FVector(-640, -170, 165), FVector(420, 130, 135), 50 } };
 
 	BuildRealSnow(R, D);
@@ -657,48 +668,84 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	SeqNamed.Add(TEXT("bus"), Bus);
 	SnowBus = Bus;
 
-	AddOpeningSubs(S);
+	AddOpeningSubs(S, true);
+	const float Crash = 25.1f;
+	AddRadioSubs(S, Crash);
 
 	// headlights coming through the pines; down the aisle; the driver; the slide, from outside; the roll, from
 	// inside; then the wreck, seen from the snow with the world on its side
-	S.Cams.Add(WkCut(0.f, O + FVector(2700, -520, 330), O + FVector(1750, -470, 250), O + FVector(100, 40, 170), O + FVector(100, 20, 170), 38.f));
-	S.Cams.Add(WkCut(6.f, O + FVector(-420, 4, 200), O + FVector(-345, 4, 198), O + FVector(700, -10, 150), O + FVector(700, -10, 150), 72.f, 0.25f));
-	S.Cams.Add(WkCut(9.4f, O + FVector(512, 12, 178), O + FVector(505, 2, 176), O + FVector(438, -88, 160), O + FVector(436, -88, 160), 62.f, 0.25f));
-	S.Cams.Add(WkCut(12.f, O + FVector(1080, -540, 75), O + FVector(960, -480, 85), O + FVector(100, 0, 150), O + FVector(100, -220, 150), 48.f, 0.3f));
-	S.Cams.Add(WkCut(15.5f, O + FVector(-380, 6, 198), O + FVector(-360, 12, 194), O + FVector(700, 0, 160), O + FVector(700, -130, 125), 74.f, 1.7f, 0.f, 52.f));
-	S.Cams.Add(WkCut(18.7f, O + FVector(-380, 6, 198), O + FVector(-380, 6, 198), O + FVector(700, 0, 160), O + FVector(700, 0, 160), 74.f));
-	S.Cams.Add(WkCut(23.5f, W + FVector(330, -330, 46), W + FVector(345, -300, 52), W + FVector(560, 190, 105), W + FVector(560, 190, 105), 58.f, 0.2f, 80.f, 72.f));
+	S.Cams.Add(WkCut(0.f, O + FVector(2700, -520, 330), O + FVector(1550, -460, 240), O + FVector(100, 40, 170), O + FVector(100, 20, 170), 38.f));
+	S.Cams.Add(WkCut(7.6f, O + FVector(-420, 4, 200), O + FVector(-330, 4, 198), O + FVector(700, -10, 150), O + FVector(700, -10, 150), 72.f, 0.25f));
+	S.Cams.Add(WkCut(13.2f, O + FVector(512, 12, 178), O + FVector(503, 0, 175), O + FVector(438, -88, 160), O + FVector(436, -88, 160), 62.f, 0.3f));
+	S.Cams.Add(WkCut(18.4f, O + FVector(1080, -540, 75), O + FVector(960, -480, 85), O + FVector(100, 0, 150), O + FVector(100, -220, 150), 48.f, 0.3f));
+	S.Cams.Add(WkCut(21.9f, O + FVector(-380, 6, 198), O + FVector(-360, 12, 194), O + FVector(700, 0, 160), O + FVector(700, -130, 125), 74.f, 1.7f, 0.f, 52.f));
+	S.Cams.Add(WkCut(Crash, O + FVector(-380, 6, 198), O + FVector(-380, 6, 198), O + FVector(700, 0, 160), O + FVector(700, 0, 160), 74.f));
+	S.Cams.Add(WkCut(29.f, W + FVector(330, -330, 46), W + FVector(345, -300, 52), W + FVector(560, 190, 105), W + FVector(560, 190, 105), 58.f, 0.2f, 80.f, 68.f));
 	{
-		FWRSeqMove M; M.T0 = 12.f; M.T1 = 15.45f; M.Comp = Bus; M.A = O; M.B = O + FVector(0, -150, 0); M.RA = FRotator::ZeroRotator; M.RB = FRotator(0, -13, 4);
+		FWRSeqMove M; M.T0 = 18.4f; M.T1 = 21.85f; M.Comp = Bus; M.A = O; M.B = O + FVector(0, -150, 0); M.RA = FRotator::ZeroRotator; M.RB = FRotator(0, -13, 4);
 		S.Moves.Add(M);
 	}
 
-	// the survivors come out through the windscreen
+	// the survivors come out through the broken windscreen, one at a time: on hands and knees; stooped, one hand on the
+	// frame; the case first; down on both knees in the snow; and the oldest last. Walt stays behind the wheel
 	RealLeavers.Reset();
-	AddLeaver(TEXT("dale"), TEXT("crawl_out"), 28.f, 1.f, false, 0.f, 0.72f);
+	AddLeaver(TEXT("dale"), TEXT("crawl_out"), 34.4f, 1.f, false, 18.f, 0.72f);
+	AddLeaver(TEXT("toby"), TEXT("stoop_out"), 41.2f, 1.f, false, -16.f, 0.8f);
+	AddLeaver(TEXT("vivian"), TEXT("stoop_out"), 46.3f, 0.93f, true, 22.f, 0.7f);
+	AddLeaver(TEXT("mara"), TEXT("knees_out"), 50.8f, 1.f, false, -12.f, 0.7f);
+	AddLeaver(TEXT("irene"), TEXT("crawl_out"), 56.f, 0.94f, true, 16.f, 0.6f);
 	S.Tick = [this](float T) { TickLeavers(T); };
 	{
 		const FTransform Exit = RealExit();
 		const auto At = [&](float F, float Side, float Z) { return Exit.TransformPosition(FVector(F, Side, Z)); };
-		S.Cams.Add(WkCut(30.f, At(330, 150, 34), At(300, 165, 40), At(20, 0, 40), At(90, 0, 45), 42.f, 0.25f));
-		S.Cams.Add(WkCut(35.6f, At(120, -330, 60), At(190, -320, 85), At(110, 0, 52), At(200, 0, 105), 48.f, 0.25f));
+		S.Cams.Add(WkCut(35.8f, At(350, -10, 30), At(325, 0, 36), At(20, 8, 42), At(90, 30, 48), 42.f, 0.25f));
+		S.Cams.Add(WkCut(42.2f, At(270, -430, 78), At(300, -410, 90), At(90, 0, 86), At(150, 0, 100), 48.f, 0.25f));
+		S.Cams.Add(WkCut(48.6f, At(430, 225, 66), At(405, 212, 74), At(60, 30, 92), At(150, 40, 92), 44.f, 0.25f));
+		S.Cams.Add(WkCut(54.3f, At(440, -80, 44), At(415, -75, 44), At(145, -24, 84), At(145, -24, 74), 42.f, 0.25f));
+		S.Cams.Add(WkCut(60.f, W + FVector(-520, 90, 150), W + FVector(-400, 100, 150), W + FVector(430, 170, 118), W + FVector(430, 170, 125), 50.f, 0.2f));
 	}
+	S.Length = 70.5f;
 
 	WkFade(S, 0.f, 1.8f, 1.f, 0.f);
-	WkFade(S, 18.5f, 18.7f, 0.f, 1.f);
-	WkFade(S, 23.5f, 26.f, 1.f, 0.f);
+	WkFade(S, Crash - 0.2f, Crash, 0.f, 1.f);
+	WkFade(S, 29.f, 31.5f, 1.f, 0.f);
+	WkFade(S, 69.6f, 70.4f, 0.f, 1.f);
 	WkCue(S, 0.f, [this]()
 	{
 		bSeqScroll = true; SnowTarget = 0.35f; FogTarget = 0.02f;
 		if (Audio) { Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 0.85f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.45f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
 	});
-	WkCue(S, 9.f, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind3"), 0.8f); } });
-	WkCue(S, 15.5f, [Bus, O]() { Bus->SetWorldLocationAndRotation(O, FRotator::ZeroRotator); });
-	WkCue(S, 18.7f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 1.f); } }, true);
-	WkCue(S, 18.7f, [this]() { bSeqScroll = false; if (Audio) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); } });
-	WkCue(S, 19.5f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true);
-	WkCue(S, 23.5f, [this, Bus, Land]() { Bus->SetVisibility(false, true); Land->SetVisibility(false, true); FogTarget = 0.035f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.8f); } });
+	WkCue(S, 12.6f, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind3"), 0.8f); } });
+	WkCue(S, 21.9f, [Bus, O]() { Bus->SetWorldLocationAndRotation(O, FRotator::ZeroRotator); });
+	WkCue(S, Crash, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 1.f); } }, true);
+	WkCue(S, Crash, [this]() { bSeqScroll = false; if (Audio) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); } });
+	WkCue(S, Crash + 0.8f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true);
+	WkCue(S, 29.f, [this, Bus, Land]() { Bus->SetVisibility(false, true); Land->SetVisibility(false, true); FogTarget = 0.035f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.8f); } });
+	// the engine, cooling
+	for (const float T : { 27.6f, 28.3f, 29.4f, 30.1f, 31.5f, 32.6f, 34.4f, 36.1f, 38.6f, 42.4f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("tick"), 0.55f); } }, true); }
+	// hands and feet in the snow
+	for (const float T : { 35.4f, 37.f, 38.1f, 41.5f, 43.5f, 44.7f, 42.5f, 43.3f, 44.1f, 45.3f, 47.7f, 48.6f, 49.5f, 52.1f, 53.f, 53.9f, 55.2f, 57.1f, 58.9f, 60.6f }) { WkCue(S, T, [this, T]() { if (Audio) { Audio->PlayOnce(FMath::Frac(T * 5.f) < 0.5f ? TEXT("step1") : TEXT("step2"), 0.5f); } }, true); }
 	return Out;
+}
+
+/** The voice on the bus radio: data/radio_lines.json. In the same queue as the narrator, so they never talk over each other. */
+void AWRDirector::AddRadioSubs(FWRSequence& S, float Crash)
+{
+	FWRJ J;
+	if (!FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("radio_lines.json")), J)) { return; }
+	const TArray<FWRJ>& Lines = J[TEXT("scenes")][TEXT("wreck")][TEXT("lines")].Arr;
+	for (int32 i = 0; i < Lines.Num(); ++i)
+	{
+		FWRSeqSub Sub;
+		Sub.Line.Text = Lines[i][TEXT("text")].S();
+		Sub.File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Audio"), TEXT("Radio"), Lines[i][TEXT("id")].S() + TEXT(".wav"));
+		Sub.T0 = Crash + Lines[i][TEXT("start")].N();
+		Sub.T1 = Sub.T0 + 4.5f;
+		S.Subs.Add(Sub);
+		if (i == 0) { WkCue(S, Sub.T0 - 1.4f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, TEXT("radio"), 0.8f); Audio->PlayOnce(TEXT("static"), 0.8f); } }); }
+		else { WkCue(S, Sub.T0 - 0.5f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("static"), 0.7f); } }, true); }
+		if (i + 1 == Lines.Num()) { WkCue(S, Sub.T0 + 3.1f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); } }); }
+	}
 }
 
 // ------------------------------------------------------------------ getting out of the bus
@@ -724,7 +771,7 @@ void AWRDirector::AddLeaver(const FString& Who, const FString& Move, float T0, f
 		RealMoves.Add(Move, M);
 	}
 	FRealLeaver L;
-	L.Who = Who; L.Move = Move; L.T0 = T0; L.Rate = Rate; L.bMirror = bSwap; L.Side = FVector(0, Side, 0);
+	L.Who = Who; L.Move = Move; L.T0 = T0; L.Rate = Rate; L.bMirror = bSwap; L.Angle = Side;
 	const FWRStageDef& D = Stages[TEXT("bus_wreck")];
 	const int32 Index = Game->GetAllCompanionIds().IndexOfByKey(Who);
 	L.Spot = D.Origin + (Index == INDEX_NONE ? D.PlayerSpot : D.Spots[Index % D.Spots.Num()]);
@@ -742,6 +789,7 @@ void AWRDirector::TickLeavers(float T)
 {
 	const FTransform Exit = RealExit();
 	const FVector Ring = Stages[TEXT("bus_wreck")].Origin + FVector(330, 60, 0);
+	if (USceneComponent* Me = Figures.FindRef(TEXT("player"))) { if (Me->IsVisible()) { Me->SetVisibility(false, true); } }
 	for (FRealLeaver& L : RealLeavers)
 	{
 		USceneComponent* Fig = Figures.FindRef(L.Who);
@@ -754,7 +802,7 @@ void AWRDirector::TickLeavers(float T)
 			if (UWRMoveAnim* A = Cast<UWRMoveAnim>(Base->GetAnimInstance())) { A->Setup(WkLoad<UAnimSequence>(WreckPeople[L.Who][TEXT("walk")].S()), WkLoad<UAnimSequence>(WreckPeople[L.Who][TEXT("idle")].S())); }
 			// the body leaves the place where the figure stands by two metres: without this it would be culled
 			TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
-			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* P = Cast<UPrimitiveComponent>(C)) { P->SetBoundsScale(6.f); } }
+			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* P = Cast<UPrimitiveComponent>(C)) { P->SetBoundsScale(3.f); } }
 			Fig->AttachToComponent(Root, FAttachmentTransformRules::KeepWorldTransform);
 		}
 		const float Time = (T - L.T0) * L.Rate;
@@ -763,7 +811,7 @@ void AWRDirector::TickLeavers(float T)
 		if (!bShow) { continue; }
 		const FWRMove& Move = *RealMoves[L.Move];
 		// hips start 214 cm behind where the movement ends: just inside the frame
-		const FVector From = Exit.TransformPosition(FVector(185, L.Side.Y, 0));
+		const FVector From = Exit.TransformPosition(FRotator(0, L.Angle, 0).RotateVector(FVector(185, 0, 0)));
 		const FVector Way = L.Spot - From;
 		const float Dist = Way.Size2D(), Ease = 0.9f, Cruise = Dist / L.WalkSpeed; // speeds up and slows down over Ease seconds
 		const float Going = (Time - (Move.Length - 0.5f)) / L.Rate;
@@ -776,7 +824,7 @@ void AWRDirector::TickLeavers(float T)
 			else { Gone = Cruise; }
 			Gone = FMath::Min(Dist, Gone * L.WalkSpeed);
 		}
-		const float YawOut = Exit.Rotator().Yaw, YawWay = Way.Rotation().Yaw, YawIn = (Ring - L.Spot).Rotation().Yaw;
+		const float YawOut = Exit.Rotator().Yaw + L.Angle, YawWay = Way.Rotation().Yaw, YawIn = (Ring - L.Spot).Rotation().Yaw;
 		float Yaw = YawOut + FRotator::NormalizeAxis(YawWay - YawOut) * FMath::SmoothStep(-0.2f, 1.2f, Going);
 		Yaw += FRotator::NormalizeAxis(YawIn - Yaw) * FMath::SmoothStep(Cruise - 0.2f, Cruise + 1.4f, Going);
 		Fig->SetWorldLocationAndRotation(From + Way.GetSafeNormal2D() * Gone, FRotator(0, Yaw, 0));

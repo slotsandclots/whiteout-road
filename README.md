@@ -25,6 +25,9 @@ epilogues, five ways to fail, and one bad arrival.
 - `map.json`: nodes (type, day, fuel cost, camp options, map position) and edges.
 - `events.json`: every event. `deck` is `stop`, `road`, `night` or `special`.
 - `scavenge.json`: hands-on scavenging. The light timer (base, weather, scout bonus), carry limit, the cost of being late, what each kind of site holds (`pickups` range and `loot` weights), what each skill adds, the rare items, how far from the car the better finds sit, and the look of each pickup.
+- `moves.json`: how the survivors get out of the bus, as key poses over time (`WRPoseAnim` plays them).
+- `radio_lines.json`: the voice on the bus radio in the opening: words, and seconds after the crash. Voices are made with `tools/radio`.
+- `wreck_people.json`: which body, clothes and hair each person has in the realistic wreck scene.
 - `ending.json`: arrival text, ledger, the player's closing lines, the bad arrival, and the fail endings.
 
 ### Event shape
@@ -75,12 +78,12 @@ Real art (MetaHumans, Megascans) is optional and local only: it is not in this r
 ### Cinematics
 
 Big moments are staged sequences: 6 to 30 seconds of camera cuts, things moving on simple paths, light and sound cues and
-subtitles, built in `WRCine.cpp`. A sequence is built after the rules have already decided what happens and plays over the
+subtitles, built in `WRCine.cpp` (the realistic crash, about 70 seconds, in `WRWreck.cpp`). A sequence is built after the rules have already decided what happens and plays over the
 new screen, so it can never change an outcome; right-click or Escape skips it.
 
 | Sequence | When |
 | --- | --- |
-| The bus crash | every new run (the Wreck opening); its subtitles are the opening's four paragraphs |
+| The bus crash | every new run (the Wreck opening); its subtitles are the opening's four paragraphs. In the realistic look the survivors then come out of the bus one by one while the radio breaks up |
 | Headlights, doors, five figures walking in | `n_headlights` comes up; then one scene per choice (slip, pay, shoot, fight) |
 | Checkpoint; ramming the barrier | `r_checkpoint`, and its `ram` choice |
 | The man with the flare | `r_flare` |
@@ -104,7 +107,8 @@ With a file, the line lasts as long as the voice; without one it is a timed subt
 ("Dale is worse this morning.") are grouped by pattern (`{name}`, `{place}`, `{n}`); status read-outs ("You: hungry") are never voiced.
 
 Test flags: `-WRAutoEvent=<event id|mirror|ending>` plays on until that comes up, `-WRAutoChoice=<id> -WRAutoChoiceAt=<sec>`
-makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the crash.
+makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the crash,
+`-WRSeqFrom=<sec>` starts it part way through, `-WRLowPoly` forces the simple look of the wreck.
 
 | Source file (`WhiteoutRoad/Source/WhiteoutRoad`) | Role |
 | --- | --- |
@@ -114,6 +118,8 @@ makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the cra
 | `WRWalk.cpp` | The first-person walk: builds the four kinds of site, collision, pickups, the light timer. Part of `WRDirector`. |
 | `WRDirector` | Game mode, the seven sets, the car, the people, camera shots, snow, fades. |
 | `WRCine.cpp` | The cinematic layer of the director: title cards, who the camera looks at, the mirror shot, sound cues, and the staged sequences. |
+| `WRWreck.cpp` | The realistic wreck scene: bus, road, snow, people, light, the crash, and getting out. |
+| `WRPoseAnim` | Movement in code: standing, breathing, and the movements of `data/moves.json`. |
 | `WRArt.cpp` | Art slots: loads what `data/art.json` names, falls back to the basic-shape stand-in. |
 | `WRAudio` | All sound and music, synthesised in memory at startup; four volume buses; plays voice files. |
 | `WRLines` | Cuts a paragraph into subtitle lines, works out who speaks, gives each line its voice id. |
