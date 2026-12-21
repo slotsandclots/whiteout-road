@@ -325,6 +325,7 @@ void AWRDirector::TickFigures(float Dt)
 		const FRotator Now = C->GetRelativeRotation();
 		if (bLookReal && RealBase.Contains(Fig.Key))
 		{
+			if (RealLeavers.Num()) { continue; } // still getting out of the bus
 			// a real person moves by themselves; they only turn, unhurried. People look at who is talking, or at each
 			// other, a different one every so often; hardly ever at the camera
 			FVector At = FocusAt;
@@ -356,6 +357,20 @@ void AWRDirector::PlaySequence(TSharedPtr<FWRSequence> InSeq)
 	SeqFade = 1.f;
 	OnScreenChanged(true);
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' started (%.0f seconds)."), *Seq->Name, Seq->Length);
+	JumpSequence();
+}
+
+void AWRDirector::JumpSequence()
+{
+	// for checking a late part of a long sequence without sitting through the start of it
+	float From = 0.f;
+	if (FParse::Value(FCommandLine::Get(), TEXT("WRSeqFrom="), From) && From > 0.f && From < Seq->Length)
+	{
+		SeqTime = From;
+		for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { if (M.T1 < From) { C->SetWorldLocationAndRotation(M.B, M.RB); } } }
+		for (FWRSeqCue& C : Seq->Cues) { if (C.T < From) { C.bDone = true; if (!C.bSound && C.Fn) { C.Fn(); } } }
+		for (FWRSeqSub& Sub : Seq->Subs) { if (Sub.T0 < From) { Sub.bStarted = true; } }
+	}
 }
 
 void AWRDirector::ClearSeqProps()
@@ -387,6 +402,7 @@ void AWRDirector::FinishSequence()
 	const FString Name = Seq->Name;
 	bTextShown = Seq->bTextShown;
 	const bool bKeep = Seq->bKeepProps;
+	EndLeavers();
 	Seq.Reset();
 	bSeqScroll = false;
 	SeqFade = 0.f;
@@ -418,6 +434,7 @@ void AWRDirector::TickSequence(float Dt)
 		const float A = Smooth((T - M.T0) / FMath::Max(0.01f, M.T1 - M.T0));
 		C->SetWorldLocationAndRotation(FMath::Lerp(M.A, M.B, A), FQuat::Slerp(M.RA.Quaternion(), M.RB.Quaternion(), A).Rotator());
 	}
+	if (S.Tick) { S.Tick(T); }
 	for (FWRSeqCue& C : S.Cues)
 	{
 		if (!C.bDone && T >= C.T) { C.bDone = true; if (C.Fn) { C.Fn(); } }

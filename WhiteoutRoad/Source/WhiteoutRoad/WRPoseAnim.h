@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimInstanceProxy.h"
+class UAnimSequence;
+struct FWRJ;
 #include "WRPoseAnim.generated.h"
 
 struct FWRPoseProxy : public FAnimInstanceProxy
@@ -37,4 +39,53 @@ public:
 	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; }
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { FWRPoseProxy* P = new FWRPoseProxy(this); P->bSit = true; return P; }
+};
+
+/** One movement from data/moves.json: where hips, hands, feet and head are over time. See the note in that file. */
+struct FWRMove
+{
+	enum ETrack { Hips, Lean, TurnBy, Tilt, Bend, Twist, Head, HandL, HandR, ElbowL, ElbowR, PalmL, PalmR, ArmL, ArmR, FootL, FootR, KneeL, KneeR, LegL, LegR, SoleL, SoleR, Count };
+	struct FTrack { TArray<float> T; TArray<FVector> V; };
+	float Length = 0.f;
+	FTrack Tracks[Count];
+	bool Read(const FWRJ& J);
+	/** Smooth, and exactly still between two equal keys: what is planted cannot slide. */
+	FVector At(ETrack Track, float Time) const;
+};
+
+/** What a person is doing right now: a movement, a walk and an idle, blended by weight. */
+struct FWRMoveState
+{
+	TSharedPtr<const FWRMove, ESPMode::ThreadSafe> Move;
+	float MoveTime = 0.f, MoveWeight = 0.f;
+	/** Left and right swapped, so that two people using the same movement do not look alike. */
+	bool bMirror = false;
+	float WalkTime = 0.f, WalkWeight = 0.f, IdleTime = 0.f;
+	/** How badly they sway while walking and standing, 0 to 1. */
+	float Unsteady = 0.f;
+	float Clock = 0.f;
+};
+
+struct FWRMoveProxy : public FAnimInstanceProxy
+{
+	FWRMoveProxy() {}
+	FWRMoveProxy(UAnimInstance* In) : FAnimInstanceProxy(In) {}
+	virtual bool Evaluate(FPoseContext& Output) override;
+	void PoseMove(FPoseContext& Output) const;
+	FWRMoveState State;
+	const UAnimSequence* Walk = nullptr;
+	const UAnimSequence* Idle = nullptr;
+};
+
+UCLASS(Transient, NotBlueprintable)
+class UWRMoveAnim : public UAnimInstance
+{
+	GENERATED_BODY()
+public:
+	void Setup(UAnimSequence* InWalk, UAnimSequence* InIdle);
+	void Set(const FWRMoveState& State) { GetProxyOnGameThread<FWRMoveProxy>().State = State; }
+protected:
+	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FWRMoveProxy(this); }
+	UPROPERTY() TObjectPtr<UAnimSequence> Walk;
+	UPROPERTY() TObjectPtr<UAnimSequence> Idle;
 };

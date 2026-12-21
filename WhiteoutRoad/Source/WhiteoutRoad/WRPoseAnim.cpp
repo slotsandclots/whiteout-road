@@ -1,5 +1,8 @@
 #include "WRPoseAnim.h"
 #include "BoneContainer.h"
+#include "WRJson.h"
+#include "Animation/AnimSequence.h"
+#include "Animation/AnimationPoseData.h"
 
 namespace
 {
@@ -67,5 +70,243 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 	Turn(Output, TEXT("lowerarm_r"), Z, 12.f);
 	Turn(Output, TEXT("spine_04"), X, -5.f);
 	Turn(Output, TEXT("neck_01"), X, -6.f);
+	return true;
+}
+
+// ------------------------------------------------------------------ movements made as tracks over time
+
+bool FWRMove::Read(const FWRJ& J)
+{
+	static const TCHAR* Names[Count] = { TEXT("hips"), TEXT("lean"), TEXT("turn"), TEXT("tilt"), TEXT("bend"), TEXT("twist"), TEXT("head"), TEXT("handL"), TEXT("handR"), TEXT("elbowL"), TEXT("elbowR"), TEXT("palmL"), TEXT("palmR"), TEXT("armL"), TEXT("armR"), TEXT("footL"), TEXT("footR"), TEXT("kneeL"), TEXT("kneeR"), TEXT("legL"), TEXT("legR"), TEXT("soleL"), TEXT("soleR") };
+	Length = J[TEXT("length")].N();
+	for (int32 i = 0; i < Count; ++i)
+	{
+		for (const FWRJ& K : J[TEXT("tracks")][Names[i]].Arr)
+		{
+			Tracks[i].T.Add(K[0].N());
+			Tracks[i].V.Add(FVector(K[1].N(), K[2].N(), K[3].N()));
+		}
+		if (Tracks[i].T.Num() == 0) { return false; }
+	}
+	return Length > 0.f;
+}
+
+FVector FWRMove::At(ETrack Track, float Time) const
+{
+	const TArray<float>& T = Tracks[Track].T;
+	const TArray<FVector>& V = Tracks[Track].V;
+	if (Time <= T[0]) { return V[0]; }
+	if (Time >= T.Last()) { return V.Last(); }
+	int32 i = 0;
+	while (T[i + 1] < Time) { ++i; }
+	const float H = T[i + 1] - T[i], U = (Time - T[i]) / H, U2 = U * U, U3 = U2 * U;
+	FVector Out;
+	for (int32 c = 0; c < 3; ++c)
+	{
+		// monotone cubic: no overshoot, so a hand set down on the snow never dips through it
+		const auto Slope = [&](int32 k) { return (V[k + 1][c] - V[k][c]) / (T[k + 1] - T[k]); };
+		const auto Tangent = [&](int32 k) -> double
+		{
+			if (k <= 0 || k >= T.Num() - 1) { return 0.0; }
+			const double A = Slope(k - 1), B = Slope(k);
+			if (A * B <= 0.0) { return 0.0; }
+			const double H0 = T[k] - T[k - 1], H1 = T[k + 1] - T[k], W1 = 2 * H1 + H0, W2 = H1 + 2 * H0;
+			return (W1 + W2) / (W1 / A + W2 / B);
+		};
+		Out[c] = (2 * U3 - 3 * U2 + 1) * V[i][c] + (U3 - 2 * U2 + U) * Tangent(i) * H + (-2 * U3 + 3 * U2) * V[i + 1][c] + (U3 - U2) * Tangent(i + 1) * H;
+	}
+	return Out;
+}
+
+namespace
+{
+	FCompactPoseBoneIndex PoseBone(const FCompactPose& Pose, const FName Bone)
+	{
+		const FBoneContainer& Bones = Pose.GetBoneContainer();
+		const int32 Mesh = Bones.GetReferenceSkeleton().FindBoneIndex(Bone);
+		return Mesh == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Mesh));
+	}
+	FTransform SpaceOf(const FCompactPose& Pose, FCompactPoseBoneIndex I)
+	{
+		FTransform T = FTransform::Identity;
+		for (; I.GetInt() != INDEX_NONE; I = Pose.GetParentBoneIndex(I)) { T = T * Pose[I]; }
+		return T;
+	}
+	FTransform RefOf(const FCompactPose& Pose, FCompactPoseBoneIndex I)
+	{
+		FTransform T = FTransform::Identity;
+		for (; I.GetInt() != INDEX_NONE; I = Pose.GetParentBoneIndex(I)) { T = T * Pose.GetRefPose(I); }
+		return T;
+	}
+	/** Gives a bone a rotation in the space of the body, whatever its parents are doing. Parents first. */
+	void Aim(FCompactPose& Pose, FCompactPoseBoneIndex I, const FQuat& Rot)
+	{
+		if (I.GetInt() == INDEX_NONE) { return; }
+		const FCompactPoseBoneIndex P = Pose.GetParentBoneIndex(I);
+		const FQuat Parent = P.GetInt() != INDEX_NONE ? SpaceOf(Pose, P).GetRotation() : FQuat::Identity;
+		Pose[I].SetRotation((Parent.Inverse() * Rot).GetNormalized());
+	}
+	/** The rotation that takes one pair of directions (along the bone, hinge) to another. */
+	FQuat PairTurn(const FVector& D0, const FVector& H0, const FVector& D1, const FVector& H1)
+	{
+		return FRotationMatrix::MakeFromXZ(D1, H1).ToQuat() * FRotationMatrix::MakeFromXZ(D0, H0).ToQuat().Inverse();
+	}
+	/** Shoulder-elbow-wrist or hip-knee-ankle. Rest 1: the middle joint itself lies at Pole and End only gives a direction. */
+	void SolveLimb(const FVector& A, float L1, float L2, const FVector& End, const FVector& Pole, float Rest, FVector& Mid, FVector& Tip, FVector& Hinge)
+	{
+		const FVector Kn = A + (Pole - A).GetSafeNormal() * L1, Ke = Kn + (End - Kn).GetSafeNormal() * L2;
+		const FVector To = FMath::Lerp(End, Ke, Rest) - A, P = FMath::Lerp(Pole, Kn, Rest) - A;
+		const float L = FMath::Clamp((float)To.Size(), 4.f, (L1 + L2) * 0.998f);
+		const FVector N = To.GetSafeNormal();
+		FVector Side = (P - N * (P | N)).GetSafeNormal();
+		if (Side.IsNearlyZero()) { Side = FVector::YAxisVector; }
+		const float X = (L1 * L1 - L2 * L2 + L * L) / (2.f * L), H = FMath::Sqrt(FMath::Max(0.f, L1 * L1 - X * X));
+		Mid = A + N * X + Side * H;
+		Tip = A + N * L;
+		Hinge = -(N ^ Side);
+	}
+}
+
+void UWRMoveAnim::Setup(UAnimSequence* InWalk, UAnimSequence* InIdle)
+{
+	Walk = InWalk; Idle = InIdle;
+	FWRMoveProxy& P = GetProxyOnGameThread<FWRMoveProxy>();
+	P.Walk = InWalk; P.Idle = InIdle;
+}
+
+void FWRMoveProxy::PoseMove(FPoseContext& Output) const
+{
+	Output.ResetToRefPose();
+	FCompactPose& Pose = Output.Pose;
+	const FWRMove& M = *State.Move;
+	const float T = State.MoveTime;
+	const bool bM = State.bMirror;
+	const auto Point = [&](FWRMove::ETrack L, FWRMove::ETrack R, bool bLeft) { FVector V = M.At(bLeft != bM ? L : R, T); if (bM) { V.X = -V.X; } return V; };
+	const auto Num = [&](FWRMove::ETrack L, FWRMove::ETrack R, bool bLeft) { return (float)M.At(bLeft != bM ? L : R, T).X; };
+	const float Sign = bM ? -1.f : 1.f;
+	const auto RotX = [](float Deg) { return FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Deg)); };
+	const auto RotY = [](float Deg) { return FQuat(FVector::YAxisVector, FMath::DegreesToRadians(Deg)); };
+	const auto RotZ = [](float Deg) { return FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(Deg)); };
+
+	const FCompactPoseBoneIndex Pelvis = PoseBone(Pose, TEXT("pelvis"));
+	if (Pelvis.GetInt() == INDEX_NONE) { return; }
+	const FTransform PelvisRef = RefOf(Pose, Pelvis);
+	const float K = PelvisRef.GetLocation().Z / 95.9f;
+	// breath and cold: always a little alive, even in a held pose
+	const float Breath = FMath::Sin(State.Clock * 3.4f), Shiver = FMath::Sin(State.Clock * 31.f) * FMath::Max(0.f, FMath::Sin(State.Clock * 1.3f)) * 0.35f;
+
+	FVector Hips = M.At(FWRMove::Hips, T) * K; Hips.X *= Sign;
+	const FQuat Body = RotZ(Sign * M.At(FWRMove::TurnBy, T).X) * RotX(-M.At(FWRMove::Lean, T).X) * RotY(Sign * M.At(FWRMove::Tilt, T).X);
+	Aim(Pose, Pelvis, Body * PelvisRef.GetRotation());
+	{
+		const FCompactPoseBoneIndex P = Pose.GetParentBoneIndex(Pelvis);
+		const FTransform Parent = P.GetInt() != INDEX_NONE ? SpaceOf(Pose, P) : FTransform::Identity;
+		Pose[Pelvis].SetTranslation(Parent.InverseTransformPosition(Hips));
+	}
+	const float Bend = M.At(FWRMove::Bend, T).X + Breath * 1.6f + Shiver, Twist = Sign * M.At(FWRMove::Twist, T).X;
+	FQuat Chest = Body;
+	static const FName Spine[] = { TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("spine_04"), TEXT("spine_05") };
+	for (int32 i = 0; i < 5; ++i)
+	{
+		const float A = (i + 1) / 5.f;
+		const FCompactPoseBoneIndex I = PoseBone(Pose, Spine[i]);
+		if (I.GetInt() == INDEX_NONE) { continue; }
+		Chest = Body * RotX(-Bend * A) * RotZ(Twist * A);
+		Aim(Pose, I, Chest * RefOf(Pose, I).GetRotation());
+	}
+	const FVector Look = M.At(FWRMove::Head, T);
+	const FQuat HeadRot = RotZ(Sign * Look.Y) * RotX(-(Look.X + Breath * 0.8f + Shiver * 2.f));
+	static const FName Neck[] = { TEXT("neck_01"), TEXT("neck_02"), TEXT("head") };
+	static const float NeckShare[] = { 0.35f, 0.65f, 1.f };
+	for (int32 i = 0; i < 3; ++i)
+	{
+		const FCompactPoseBoneIndex I = PoseBone(Pose, Neck[i]);
+		if (I.GetInt() != INDEX_NONE) { Aim(Pose, I, FQuat::Slerp(Chest, HeadRot, NeckShare[i]) * RefOf(Pose, I).GetRotation()); }
+	}
+
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const bool bLeft = s == 0;
+		const TCHAR* Side = bLeft ? TEXT("_l") : TEXT("_r");
+		const auto Bone = [&](const TCHAR* Name) { return PoseBone(Pose, FName(*(FString(Name) + Side))); };
+		FVector Mid, Tip, Hinge;
+		{
+			const FCompactPoseBoneIndex U = Bone(TEXT("upperarm")), L = Bone(TEXT("lowerarm")), H = Bone(TEXT("hand")), F = Bone(TEXT("middle_01")), FI = Bone(TEXT("index_01")), FP = Bone(TEXT("pinky_01"));
+			if (U.GetInt() != INDEX_NONE && L.GetInt() != INDEX_NONE && H.GetInt() != INDEX_NONE)
+			{
+				const FTransform UR = RefOf(Pose, U), LR = RefOf(Pose, L), HR = RefOf(Pose, H);
+				const FVector D0 = LR.GetLocation() - UR.GetLocation(), E0 = HR.GetLocation() - LR.GetLocation();
+				const FVector A = SpaceOf(Pose, U).GetLocation();
+				SolveLimb(A, D0.Size(), E0.Size(), Point(FWRMove::HandL, FWRMove::HandR, bLeft) * K, Point(FWRMove::ElbowL, FWRMove::ElbowR, bLeft) * K, Num(FWRMove::ArmL, FWRMove::ArmR, bLeft), Mid, Tip, Hinge);
+				const FVector H0 = (D0 ^ E0).GetSafeNormal();
+				Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
+				const FQuat Lower = PairTurn(E0, H0, Tip - Mid, Hinge);
+				Aim(Pose, L, Lower * LR.GetRotation());
+				FQuat HandTurn = Lower;
+				const float Palm = FMath::Clamp(Num(FWRMove::PalmL, FWRMove::PalmR, bLeft), 0.f, 1.f);
+				if (Palm > 0.f && F.GetInt() != INDEX_NONE && FI.GetInt() != INDEX_NONE && FP.GetInt() != INDEX_NONE)
+				{
+					// palm down on the snow, fingers forward and a little outward
+					const FVector F0 = (RefOf(Pose, F).GetLocation() - HR.GetLocation()).GetSafeNormal(), Across = RefOf(Pose, FI).GetLocation() - RefOf(Pose, FP).GetLocation();
+					const FVector N0 = (bLeft ? Across ^ F0 : F0 ^ Across).GetSafeNormal();
+					FVector F1 = Tip - Mid; F1.Z = 0; F1 = F1.GetSafeNormal() + FVector(bLeft ? 0.25f : -0.25f, 1.f, 0.f);
+					HandTurn = FQuat::Slerp(Lower, PairTurn(F0, N0, F1.GetSafeNormal() + FVector(0, 0, -0.12f), FVector(0, 0, -1)), Palm);
+				}
+				Aim(Pose, H, HandTurn * HR.GetRotation());
+			}
+		}
+		{
+			const FCompactPoseBoneIndex U = Bone(TEXT("thigh")), L = Bone(TEXT("calf")), H = Bone(TEXT("foot")), Toe = Bone(TEXT("ball"));
+			if (U.GetInt() != INDEX_NONE && L.GetInt() != INDEX_NONE && H.GetInt() != INDEX_NONE)
+			{
+				const FTransform UR = RefOf(Pose, U), LR = RefOf(Pose, L), HR = RefOf(Pose, H);
+				const FVector D0 = LR.GetLocation() - UR.GetLocation(), E0 = HR.GetLocation() - LR.GetLocation(), H0(-1, 0, 0);
+				const FVector A = SpaceOf(Pose, U).GetLocation();
+				SolveLimb(A, D0.Size(), E0.Size(), Point(FWRMove::FootL, FWRMove::FootR, bLeft) * K, Point(FWRMove::KneeL, FWRMove::KneeR, bLeft) * K, Num(FWRMove::LegL, FWRMove::LegR, bLeft), Mid, Tip, Hinge);
+				Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
+				Aim(Pose, L, PairTurn(E0, H0, Tip - Mid, Hinge) * LR.GetRotation());
+				const float Sole = Num(FWRMove::SoleL, FWRMove::SoleR, bLeft), Out = bLeft ? 6.f : -6.f;
+				Aim(Pose, H, RotZ(-Out) * RotX(-Sole) * HR.GetRotation());
+				// the toes stay on the ground when the heel comes up
+				if (Toe.GetInt() != INDEX_NONE) { Aim(Pose, Toe, RotZ(-Out) * RotX(-(Sole < 60.f ? 0.f : (Sole < 120.f ? (Sole - 60.f) * 2.f : Sole))) * RefOf(Pose, Toe).GetRotation()); }
+			}
+		}
+	}
+	Pose.NormalizeRotations();
+}
+
+bool FWRMoveProxy::Evaluate(FPoseContext& Output)
+{
+	Output.ResetToRefPose();
+	const auto Clip = [](FPoseContext& To, const UAnimSequence* Seq, float Time)
+	{
+		FAnimationPoseData Data(To);
+		Seq->GetAnimationPose(Data, FAnimExtractContext((double)FMath::Fmod(FMath::Max(0.f, Time), Seq->GetPlayLength()), false, {}, true));
+		// the figure itself is moved over the ground, so the clip walks on the spot
+		To.Pose[FCompactPoseBoneIndex(0)] = To.Pose.GetRefPose(FCompactPoseBoneIndex(0));
+	};
+	const auto Mix = [](FPoseContext& To, const FPoseContext& From, float W)
+	{
+		for (const FCompactPoseBoneIndex I : To.Pose.ForEachBoneIndex()) { FTransform B = To.Pose[I]; B.Blend(To.Pose[I], From.Pose[I], W); To.Pose[I] = B; }
+		To.Pose.NormalizeRotations();
+	};
+	if (Idle) { Clip(Output, Idle, State.IdleTime); }
+	if (Walk && State.WalkWeight > 0.01f) { FPoseContext Other(Output); Other.ResetToRefPose(); Clip(Other, Walk, State.WalkTime); Mix(Output, Other, FMath::Min(1.f, State.WalkWeight)); }
+	if (State.Unsteady > 0.f)
+	{
+		// hunched, swaying, the head heavy
+		const float C = State.Clock, U = State.Unsteady;
+		Turn(Output, TEXT("spine_01"), FVector::YAxisVector, U * (5.f * FMath::Sin(C * 1.9f) + 2.5f * FMath::Sin(C * 3.1f + 1.f)));
+		Turn(Output, TEXT("spine_03"), FVector::XAxisVector, U * (-11.f + 3.f * FMath::Sin(C * 1.3f)));
+		Turn(Output, TEXT("neck_01"), FVector::XAxisVector, U * (-7.f + 5.f * FMath::Sin(C * 0.9f + 2.f)));
+		Turn(Output, TEXT("head"), FVector::ZAxisVector, U * 26.f * FMath::Sin(C * 0.75f + 1.f));
+		Turn(Output, TEXT("upperarm_l"), FVector::YAxisVector, U * (-9.f + 5.f * FMath::Sin(C * 1.7f)));
+		Turn(Output, TEXT("upperarm_r"), FVector::YAxisVector, U * (9.f + 5.f * FMath::Sin(C * 2.1f)));
+	}
+	if (State.Move.IsValid() && State.MoveWeight > 0.01f)
+	{
+		if (State.MoveWeight > 0.99f) { PoseMove(Output); }
+		else { FPoseContext Other(Output); PoseMove(Other); Mix(Output, Other, State.MoveWeight); }
+	}
 	return true;
 }

@@ -41,6 +41,8 @@ struct FWRSequence
 	TArray<FWRSeqCue> Cues;
 	TArray<FWRSeqSub> Subs;
 	TArray<FWRSeqFade> Fades;
+	/** Anything that has to be worked out every frame from the time in the sequence. */
+	TFunction<void(float)> Tick;
 };
 
 /** One camera set-up on a stage, relative to the stage origin. The camera pushes slowly from Pos towards Look. */
@@ -193,6 +195,16 @@ private:
 	TSet<FString> RealSitting;
 	void InitRealWreck();
 	void ReadyRealWreck();
+	void JumpSequence();
+	/** Somebody getting out of the bus: a movement out of the windscreen, then an unsteady walk to their place in the ring. */
+	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; FVector Side = FVector::ZeroVector; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; };
+	TArray<FRealLeaver> RealLeavers;
+	TMap<FString, TSharedPtr<struct FWRMove, ESPMode::ThreadSafe>> RealMoves;
+	void AddLeaver(const FString& Who, const FString& Move, float T0, float Rate, bool bSwap, float Side, float Pace);
+	void TickLeavers(float T);
+	void EndLeavers();
+	/** Where the broken windscreen is, on the snow, pointing out of the bus. */
+	FTransform RealExit() const;
 	void BuildRealSnow(USceneComponent* Parent, const FWRStageDef& D);
 	void BuildRealStage();
 	void BuildRealFigures();

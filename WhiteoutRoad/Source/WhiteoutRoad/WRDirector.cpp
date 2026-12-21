@@ -221,6 +221,7 @@ void AWRDirector::NewRun()
 		// every opening gets its own acted sequence; the wreck is the bus crash
 		Seq = BuildCrashSequence();
 		SeqTime = 0.f;
+		if (Seq.IsValid()) { JumpSequence(); }
 	}
 	OnScreenChanged(true);
 }

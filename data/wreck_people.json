@@ -3,6 +3,7 @@
  "people": {
   "player": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTN_Set/MTN_N_Idle_C",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTN_Set/MTN_N_Walk_F_VarB",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Male/NormalWeight/Meshes/m_tal_nrw_base","mats":[{"m":"/Game/CitySampleCrowd/Character/Shared/Materials/M_DebugPink"}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Male/NormalWeight/Meshes/m_tal_nrw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Male/NormalWeight/Materials/M_BodySynthesized","s":{"AtlasSelector":2,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.4778,"SourceV":0.3517,"AlbedoDataMult":1}}]},
@@ -17,6 +18,7 @@
   },
   "walt": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTO_Set/MTO_N_Idle_B",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTO_Set/MTO_N_Walk_F_VarB",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Male/OverWeight/Meshes/m_tal_ovw_base","mats":[{"m":""}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Male/OverWeight/Meshes/m_tal_ovw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Male/OverWeight/Materials/M_BodySynthesized","s":{"AtlasSelector":0,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.9334,"SourceV":0.8517,"AlbedoDataMult":1.1}}]},
@@ -31,6 +33,7 @@
   },
   "mara": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/FTN_Set/FTN_N_Idle_VarA",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/FTN_Set/FTN_N_Walk_F_VarA",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Female/NormalWeight/Meshes/f_tal_nrw_base","mats":[{"m":"/Game/CitySampleCrowd/Character/Shared/Materials/M_DebugPink"}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Female/NormalWeight/Meshes/f_tal_nrw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Female/f_001/Materials/M_BodySynthesized","s":{"AtlasSelector":3,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.6062,"SourceV":0.3113,"AlbedoDataMult":1},"v":{"A_CrowdColor_main":[0.03,0.1,0.13,0]}}]},
@@ -43,6 +46,7 @@
   },
   "dale": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTO_Set/MTO_N_Idle_D",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTO_Set/MTO_N_Walk_F_VarB",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Male/OverWeight/Meshes/m_tal_ovw_base","mats":[{"m":""}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Male/OverWeight/Meshes/m_tal_ovw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Male/OverWeight/Materials/M_BodySynthesized","s":{"AtlasSelector":1,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.4145,"SourceV":0.5757,"AlbedoDataMult":0.9}}]},
@@ -57,6 +61,7 @@
   },
   "irene": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/FTO_Set/FTO_N_Idle_VarA",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/FTO_Set/FTO_N_Walk_F_VarA",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Female/OverWeight/Meshes/f_tal_ovw_base","mats":[{"m":"/Game/CitySampleCrowd/Character/Shared/Materials/M_DebugPink"}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Female/OverWeight/Meshes/f_tal_ovw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Female/OverWeight/Materials/M_BodySynthesized","s":{"AtlasSelector":1,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.4326,"SourceV":0.7967,"AlbedoDataMult":0.95}}]},
@@ -69,6 +74,7 @@
   },
   "toby": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Idle_C",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Walk_F_VarB",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Male/UnderWeight/Meshes/m_tal_unw_base","mats":[{"m":""}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Male/UnderWeight/Meshes/m_tal_unw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Male/UnderWeight/Materials/M_BodySynthesized","s":{"AtlasSelector":3,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.5642,"SourceV":0.2909,"AlbedoDataMult":1}}]},
@@ -83,6 +89,7 @@
   },
   "vivian": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/FTU_Set/FTU_N_Idle_Base",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/FTU_Set/FTU_N_Walk_F_VarA",
    "hold": "/Game/CitySampleCrowd/Character/Accessories/briefcaseB",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Female/UnderWeight/Meshes/f_tal_unw_base","mats":[{"m":"/Game/CitySampleCrowd/Character/Shared/Materials/M_DebugPink"}]},
@@ -96,6 +103,7 @@
   },
   "rider1": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTN_Set/MTN_N_Idle",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTN_Set/MTN_N_Walk_F_VarB",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Male/NormalWeight/Meshes/m_tal_nrw_base","mats":[{"m":"/Game/CitySampleCrowd/Character/Shared/Materials/M_DebugPink"}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Male/NormalWeight/Meshes/m_tal_nrw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Male/NormalWeight/Materials/M_BodySynthesized","s":{"AtlasSelector":5,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.8593,"SourceV":0.9367,"AlbedoDataMult":1.05}}]},
@@ -110,6 +118,7 @@
   },
   "rider2": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/FTN_Set/FTN_N_Idle_Base",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/FTN_Set/FTN_N_Walk_F_VarA",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Female/NormalWeight/Meshes/f_tal_nrw_base","mats":[{"m":"/Game/CitySampleCrowd/Character/Shared/Materials/M_DebugPink"}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Female/NormalWeight/Meshes/f_tal_nrw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Female/f_001/Materials/M_BodySynthesized","s":{"AtlasSelector":4,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.7743,"SourceV":0.5374,"AlbedoDataMult":1}}]},
@@ -122,6 +131,7 @@
   },
   "rider3": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Idle",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Walk_F_VarB",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Male/UnderWeight/Meshes/m_tal_unw_base","mats":[{"m":""}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Male/UnderWeight/Meshes/m_tal_unw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Male/UnderWeight/Materials/M_BodySynthesized","s":{"AtlasSelector":0,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.9334,"SourceV":0.8517,"AlbedoDataMult":1.1}}]},
@@ -136,6 +146,7 @@
   },
   "rider4": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/FTO_Set/FTO_N_Idle_Base",
+"walk": "/Game/CitySampleCrowd/Character/Anims/Loco/FTO_Set/FTO_N_Walk_F_VarA",
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Female/OverWeight/Meshes/f_tal_ovw_base","mats":[{"m":"/Game/CitySampleCrowd/Character/Shared/Materials/M_DebugPink"}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Female/OverWeight/Meshes/f_tal_ovw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Female/OverWeight/Materials/M_BodySynthesized","s":{"AtlasSelector":5,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.4506,"SourceV":0.6867,"AlbedoDataMult":1}}]},
