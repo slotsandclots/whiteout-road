@@ -49,8 +49,12 @@ int32 UWRVoiceCommandlet::Main(const FString& Params)
 	TSharedPtr<const FWRData> Data = UWRGame::LoadData(UWRGame::DefaultDataDir(), Error);
 	if (!Data.IsValid()) { UE_LOG(LogWhiteout, Error, TEXT("WRVoice: %s"), *Error); return 1; }
 
-	TMap<FString, FString> Names;
-	for (const FWRJ& C : Data->Companions.Arr) { Names.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
+	auto NamesOf = [](const FWRJ& People)
+	{
+		TMap<FString, FString> Out;
+		for (const FWRJ& C : People.Arr) { Out.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
+		return Out;
+	};
 
 	TArray<FString> Places;
 	for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); }
@@ -79,41 +83,56 @@ int32 UWRVoiceCommandlet::Main(const FString& Params)
 	UWRGame* Game = NewObject<UWRGame>();
 	Game->AddToRoot();
 	int64 Spoken = 0, WithTemplate = 0;
-	for (int32 i = 1; i <= Runs; ++i)
+	// the wreck first, so its lines keep their place in the list; each opening knows only its own people, as the game does
+	for (const FString& OpeningId : Data->OpeningIds)
 	{
-		const uint32 Seed = (uint32)i * 7919u;
-		uint32 Policy = Seed ^ 0x9E3779B9u;
-		Game->NewRun(Data, Seed);
-		for (int32 Guard = 0; Guard < 500; ++Guard)
+		const TMap<FString, FString> Names = NamesOf(Data->Crews.FindChecked(OpeningId));
+		for (int32 i = 1; i <= Runs; ++i)
 		{
-			const FWRScreen& S = Game->GetScreen();
-			if (S.Type == EWRScreenType::Ending)
+			const uint32 Seed = (uint32)i * 7919u;
+			uint32 Policy = Seed ^ 0x9E3779B9u;
+			Game->NewRun(Data, Seed, OpeningId);
+			for (int32 Guard = 0; Guard < 500; ++Guard)
 			{
-				for (int32 Step = 0; Step < WRLines::EndingSteps(S); ++Step)
+				const FWRScreen& S = Game->GetScreen();
+				if (S.Type == EWRScreenType::Ending)
 				{
-					for (const FString& P : WRLines::EndingParas(S, Step))
+					for (int32 Step = 0; Step < WRLines::EndingSteps(S); ++Step)
 					{
-						for (const FWRLine& L : WRLines::Split(P, Game->FindTemplate(P), Names)) { Take(L, TEXT("Ending: ") + S.Title, true); ++Spoken; }
+						for (const FString& P : WRLines::EndingParas(S, Step))
+						{
+							for (const FWRLine& L : WRLines::Split(P, Game->FindTemplate(P), Names)) { Take(L, TEXT("Ending: ") + S.Title, true); ++Spoken; }
+						}
 					}
+					break;
 				}
-				break;
+				for (const FString& P : S.Paras)
+				{
+					const FString Template = Game->FindTemplate(P);
+					for (const FWRLine& L : WRLines::Split(P, Template, Names)) { Take(L, S.Title, true); ++Spoken; if (!Template.IsEmpty()) { ++WithTemplate; } }
+				}
+				Game->AutoStep(Policy);
 			}
-			for (const FString& P : S.Paras)
-			{
-				const FString Template = Game->FindTemplate(P);
-				for (const FWRLine& L : WRLines::Split(P, Template, Names)) { Take(L, S.Title, true); ++Spoken; if (!Template.IsEmpty()) { ++WithTemplate; } }
-			}
-			Game->AutoStep(Policy);
 		}
 	}
 	Game->RemoveFromRoot();
 	const int32 MetCount = Order.Num();
 
 	// 2. lines written in the data that those runs never reached
-	struct FFile { const FWRJ* Json; const TCHAR* Name; };
-	const FFile Files[] = { { &Data->Opening, TEXT("opening") }, { &Data->Events, TEXT("events") }, { &Data->Companions, TEXT("companions") }, { &Data->Scavenge, TEXT("scavenge") } };
+	struct FFile { const FWRJ* Json; FString Name; const FWRJ* People; };
+	TArray<FFile> Files;
+	Files.Add({ &Data->Openings.FindChecked(TEXT("wreck")), TEXT("opening"), &Data->Companions });
+	Files.Add({ &Data->Events, TEXT("events"), &Data->Companions });
+	Files.Add({ &Data->Companions, TEXT("companions"), &Data->Companions });
+	Files.Add({ &Data->Scavenge, TEXT("scavenge"), &Data->Companions });
+	for (const FString& OpeningId : Data->OpeningIds)
+	{
+		// an opening's file holds its crew too, so this covers the new people's lines
+		if (OpeningId != TEXT("wreck")) { Files.Add({ &Data->Openings.FindChecked(OpeningId), TEXT("opening_") + OpeningId, &Data->Crews.FindChecked(OpeningId) }); }
+	}
 	for (const FFile& F : Files)
 	{
+		const TMap<FString, FString> Names = NamesOf(*F.People);
 		TArray<FString> Texts;
 		WalkText(*F.Json, FString(), Texts);
 		for (const FString& T : Texts)
@@ -121,7 +140,7 @@ int32 UWRVoiceCommandlet::Main(const FString& Params)
 			for (FWRLine L : WRLines::Split(T, T, Names))
 			{
 				if (L.bDialogue) { L.Speaker = WRLines::TemplateSpeaker(T, Names); }
-				Take(L, FString::Printf(TEXT("%s.json (not met in the test runs)"), F.Name), false);
+				Take(L, FString::Printf(TEXT("%s.json (not met in the test runs)"), *F.Name), false);
 			}
 		}
 	}

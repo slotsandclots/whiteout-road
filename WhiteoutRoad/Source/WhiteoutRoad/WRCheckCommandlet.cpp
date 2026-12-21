@@ -43,6 +43,14 @@ int32 UWRCheckCommandlet::Main(const FString& Params)
 		return 1;
 	}
 
+	FString OpeningId = TEXT("wreck");
+	FParse::Value(*Params, TEXT("opening="), OpeningId);
+	if (!Data->Openings.Contains(OpeningId))
+	{
+		UE_LOG(LogWhiteout, Error, TEXT("WRCheck: there is no opening_%s.json"), *OpeningId);
+		return 1;
+	}
+
 	UWRGame* Game = NewObject<UWRGame>();
 	Game->AddToRoot();
 
@@ -57,7 +65,7 @@ int32 UWRCheckCommandlet::Main(const FString& Params)
 	{
 		const uint32 Seed = (uint32)i * 7919u;
 		uint32 Policy = Seed ^ 0x9E3779B9u;
-		Game->NewRun(Data, Seed);
+		Game->NewRun(Data, Seed, OpeningId);
 		const bool bTrace = !TracePath.IsEmpty() && i <= TraceRuns;
 		if (bTrace) { Trace += FString::Printf(TEXT("== seed %u\n"), Seed); }
 
@@ -92,7 +100,7 @@ int32 UWRCheckCommandlet::Main(const FString& Params)
 	}
 
 	Endings.KeySort([](const FString& A, const FString& B) { return A < B; });
-	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: %d runs, %lld screens"), Runs, Screens);
+	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: opening %s, %d runs, %lld screens"), *OpeningId, Runs, Screens);
 	for (const TPair<FString, int32>& E : Endings)
 	{
 		UE_LOG(LogWhiteout, Display, TEXT("WRCheck: ending %-16s %5d  (%.1f%%)"), *E.Key, E.Value, 100.0 * E.Value / FMath::Max(1, Runs));

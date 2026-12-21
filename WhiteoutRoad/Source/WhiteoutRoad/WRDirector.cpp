@@ -131,11 +131,7 @@ void AWRDirector::BeginPlay()
 	Audio->Init(this);
 	{
 		int32 Index = 0;
-		for (const FWRJ& C : Data->Companions.Arr)
-		{
-			NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S());
-			CoatOf.Add(C[TEXT("id")].S(), Coats[Index++ % UE_ARRAY_COUNT(Coats)]);
-		}
+		for (const FWRJ* C : Data->AllPeople()) { CoatOf.Add((*C)[TEXT("id")].S(), Coats[Index++ % UE_ARRAY_COUNT(Coats)]); }
 	}
 	BuildWorld();
 	BuildStages();
@@ -209,12 +205,18 @@ void AWRDirector::NewRun()
 		Seed = Seed % 1000000u + 1u; // short enough to read out and type back in
 	}
 	AutoPolicy = Seed ^ 0x9E3779B9u;
-	Game->NewRun(Data, Seed);
+	FString OpeningId = TEXT("wreck");
+	FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); // -WROpening=avalanche
+	Game->NewRun(Data, Seed, OpeningId);
+	// only this opening's people: a name from another one could be an ordinary word in these lines
+	NameToId.Reset();
+	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
 	ClearSeqProps();
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
-	if (!bNoIntro)
+	Seq.Reset();
+	if (!bNoIntro && Game->GetOpeningId() == TEXT("wreck"))
 	{
-		// every opening gets its own acted sequence; the wreck is the bus crash
+		// the wreck is the bus crash; the other openings have no acted sequence yet and start on their first screen
 		Seq = BuildCrashSequence();
 		SeqTime = 0.f;
 	}
@@ -740,8 +742,9 @@ void AWRDirector::BuildFigures()
 {
 	Figures.Add(TEXT("player"), AddFigure(Root, FVector::ZeroVector, FLinearColor(0.75f, 0.76f, 0.8f)));
 	int32 i = 0;
-	for (const FWRJ& C : Data->Companions.Arr)
+	for (const FWRJ* Person : Data->AllPeople())
 	{
+		const FWRJ& C = *Person;
 		Figures.Add(C[TEXT("id")].S(), AddFigure(Root, FVector::ZeroVector, Coats[i % UE_ARRAY_COUNT(Coats)]));
 		DressFigure(Figures[C[TEXT("id")].S()], C[TEXT("id")].S());
 		++i;
@@ -883,7 +886,7 @@ void AWRDirector::PlacePeople()
 	const TArray<FString> Party = Game->GetPartyIds();
 	const TArray<FString> All = Game->GetAllCompanionIds();
 	const bool bHasCar = Game->HasCar() && CarSeats.Num() > 0;
-	const bool bAtWreck = CurStage == TEXT("bus_wreck");
+	const bool bAtWreck = CurStage == TEXT("bus_wreck") || Game->GetPhase() == TEXT("opening");
 	if (LastPlaceStage != CurStage || CurCine != TEXT("death")) { FigDown.Reset(); }
 	LastPlaceStage = CurStage;
 
@@ -905,6 +908,11 @@ void AWRDirector::PlacePeople()
 	if (USceneComponent* Pl = Figures.FindRef(TEXT("player")))
 	{
 		if (D.bSeated && bHasCar) { Seat(Pl, 0); } else { Stand(Pl, D.PlayerSpot); }
+	}
+	// people who belong to another opening are never on the set
+	for (const auto& Other : Figures)
+	{
+		if (Other.Key != TEXT("player") && !All.Contains(Other.Key) && Other.Value) { Other.Value->SetVisibility(false, true); }
 	}
 	for (int32 i = 0; i < All.Num(); ++i)
 	{

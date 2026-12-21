@@ -1,0 +1,458 @@
+{
+  "id": "iceroad",
+  "title": "The Ice Road",
+  "stage": "roadside",
+  "unlock": "Run out of gas in a run",
+  "cinematic": [
+    "Lake Corrow, eleven miles of plowed ice and the only road left to the coast. You have hauled this crossing for six winters. Tonight yours is the last truck on it.",
+    "Two miles out, a figure in the headlights with a thumb up and no bag. You stop. Nobody should be standing out here. Joss climbs in, says thanks, and holds both hands flat against the heater.",
+    "The snow comes in sideways. The marker flags go by, then every other flag, then none. Joss asks if the ice is supposed to sing like that.",
+    "It is not. The sound runs ahead of you in the dark, one long note, and a black line opens across the lights. The back of the truck sits down, gently, like something tired."
+  ],
+  "firstClick": "Kill the engine",
+  "survivors": {
+    "title": "Lights on the shore",
+    "intro": "Three hundred yards ahead there are lanterns: the fishing camp at the north landing. People are coming down to the edge of the ice. They stop where it stops being safe.",
+    "after": "Nobody on the shore can reach you. Water is coming up through the crack and over the running boards.",
+    "next": "Look behind you"
+  },
+  "start": {
+    "res": {
+      "food": 5,
+      "water": 7
+    }
+  },
+  "crew": [
+    {
+      "id": "joss",
+      "name": "Joss Arden",
+      "short": "Joss",
+      "age": 23,
+      "role": "Hitchhiker",
+      "skill": "scrounger",
+      "flaw": "liar",
+      "look": "In the seat beside you, Joss, the hitchhiker, has one hand on the door handle and your spare gloves already in a pocket. Ten minutes ago they were going to see a sister. Now it is a brother.",
+      "ask": "Joss is at the passenger door before you are. \"You already picked me up once tonight. It'd be weird to stop now.\"",
+      "needsFreed": false,
+      "refuses": [],
+      "boardFx": [
+        {
+          "op": "bond",
+          "who": "actor",
+          "n": 1
+        }
+      ],
+      "boardText": "Joss sits very close to the heater and does not make anything up for almost a mile.",
+      "ledgerLeft": "Left at the north landing. You had already saved them once and thought that covered it.",
+      "epilogues": [
+        {
+          "id": "joss_hungry",
+          "if": {
+            "pflagMin": {
+              "wentHungry": 1
+            }
+          },
+          "text": "Joss gives the registrar three different surnames and collects three ration cards. Two of them turn up under your door that night, with no note."
+        },
+        {
+          "id": "joss_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "Joss finds you at the harbour rail and tells you their real name. It takes them two tries to say it. \"Nobody's waiting for me here. I made that up. I thought you should have one true thing.\""
+        },
+        {
+          "id": "joss_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Joss is gone before the car stops rolling. So are your watch and the good torch. A week later somebody sells you the torch back."
+        },
+        {
+          "id": "joss_mid",
+          "if": {},
+          "text": "Joss joins the line for people with family inland. When the line gets short they step out and join the back of it again."
+        }
+      ]
+    },
+    {
+      "id": "tove",
+      "name": "Tove Halvorsen",
+      "short": "Tove",
+      "age": 48,
+      "role": "Ice-road tow operator",
+      "skill": "mechanic",
+      "flaw": "hothead",
+      "look": "At the landing a tow truck hangs nose-down through the shore ice. The woman at the wheel is pinned to the chest by the dash, swearing at the lake by name.",
+      "ask": "Tove walks once around the car and kicks each tyre as if it owes her money. \"I've dragged forty trucks off that lake. Drive like you did tonight and I'll be dragging this one.\"",
+      "needsFreed": true,
+      "refuses": [],
+      "ledgerLeft": "Left at the north landing. She threw a wrench at your tail lights and it hit.",
+      "ledgerPinned": "Still pinned in her tow truck when the shore ice let go. You could hear her swearing, and then you could not.",
+      "epilogues": [
+        {
+          "id": "tove_fought",
+          "if": {
+            "pflagMin": {
+              "fought": 1
+            }
+          },
+          "text": "Tove loses her place on the first ferry for hitting a marshal, and her place on the second for hitting the same marshal. She says he was worth both."
+        },
+        {
+          "id": "tove_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "Tove spends her first night at the coast under your car with a borrowed lamp. In the morning it starts on the first turn. She has scratched her name inside the bonnet, and under it, yours."
+        },
+        {
+          "id": "tove_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Tove walks to the harbour garage and asks for work. When they ask who can vouch for her, she looks across the yard at you, and says nobody."
+        },
+        {
+          "id": "tove_mid",
+          "if": {},
+          "text": "Tove stands on the quay looking at the open water. \"At least that's honest,\" she says. \"It never told anybody it was a road.\""
+        }
+      ]
+    },
+    {
+      "id": "dale",
+      "look": "A big man in blaze orange lies flat on the ice with an auger pole held out in front of him, thirty yards short of you and still coming.",
+      "ask": "\"There's a fire road behind the camp. It isn't on your map. It's on mine.\" Dale taps his forehead and leaves wet orange lint there.",
+      "refuses": [
+        "tove"
+      ],
+      "refuseText": "\"She flagged that ice as good this morning. My brother drove out on it at noon.\" Dale will not get in a car with Tove. One of them stays.",
+      "ledgerLeft": "Left at the north landing. He went back out on the ice with a lantern, calling his brother's name."
+    },
+    {
+      "id": "irene",
+      "look": "An older woman with a silver braid stands in the door of the cook shack, beating a pot with a ladle so you will have a sound to steer by. She stops only to cough.",
+      "ask": "\"I've run that cook shack nineteen winters. Nobody I fed ever left hungry.\" Irene has already packed the ladle. She coughs into her sleeve and pretends she didn't.",
+      "ledgerLeft": "Left at the north landing. She went back in and lit the stove, in case anyone else came off the lake."
+    },
+    {
+      "id": "mara",
+      "look": "A woman in scrubs under a parka is on her knees at the landing, pushing on a man's chest. The man is blue. She does not look up when the ice cracks.",
+      "ask": "\"I'm a nurse. The last one died, so you know.\" Mara is winding tape around her own split fingers. \"I'll work. Don't ask me to go near the water again.\"",
+      "ledgerLeft": "Left at the north landing. She had two people under blankets there and only one of them was moving.",
+      "epilogues": [
+        {
+          "id": "mara_treated",
+          "if": {
+            "pflagMin": {
+              "treated": 1
+            },
+            "bondMin": 1
+          },
+          "text": "Mara walks straight past the rest tents into the field hospital and asks where they need hands. She works two days without sleeping. When she finally does, it is with the light on."
+        },
+        {
+          "id": "mara_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "Mara hugs you once, hard, and is embarrassed by it. Months later a letter arrives from a clinic inland. It says only: \"I stood a night watch here last week. Thought you should know.\""
+        },
+        {
+          "id": "mara_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Mara gives her statement to the camp registrar in a flat voice. Under \"travelled with\" she leaves the line blank."
+        },
+        {
+          "id": "mara_mid",
+          "if": {},
+          "text": "Mara is given a cot and a number. She sits on the edge of it re-wrapping her own fingers, slowly, the way she did beside the lake."
+        }
+      ]
+    },
+    {
+      "id": "toby",
+      "look": "A boy of about fifteen runs along the shore dragging a coil of rope longer than he is. Nobody told him to. Nobody else thought of it.",
+      "ask": "\"I came up with my uncle. He was in the far hut.\" Toby looks at the lake, then at the food on the back seat. \"I don't take up much room.\"",
+      "ledgerLeft": "Left at the north landing. Fifteen years old. He asked if he could keep the rope."
+    }
+  ],
+  "cars": [
+    {
+      "id": "snowplow",
+      "label": "Ice-road rig",
+      "seats": 3,
+      "cargo": 68,
+      "fuel": 12,
+      "fuelMod": 1,
+      "weatherProof": true,
+      "items": [],
+      "desc": "Your own rig: six wheels, a plow blade on the front and a bunk behind the seats, with ice hanging off it like teeth. It seats three besides you and drinks fuel, but storms do not slow it."
+    },
+    {
+      "id": "pickup",
+      "label": "Camp pickup",
+      "seats": 3,
+      "cargo": 60,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "The fishing camp's pickup, rust to the door handles, a bait freezer still strapped in the bed. It seats three besides you."
+    }
+  ],
+  "dilemma": {
+    "title": "The ice gives way",
+    "text": [
+      "The crack goes under the cab. Joss's side drops a foot, the door buckles shut, and lake water comes in over their boots. Behind you the trailer is pulling the whole truck backwards into the hole.",
+      "Drop the trailer and the rig might climb out, but Joss's side goes under first. Drag Joss out through your window and the truck goes, with everything you were hauling. There is time for one of those. Perhaps."
+    ],
+    "choices": [
+      {
+        "id": "cargo",
+        "label": "Save the truck and the load",
+        "hint": "Joss is on the side that is going under",
+        "text": "You put it in low and stand on the pedal. The rig claws forward, rolls hard to the right, and comes up level. The passenger door is gone. You stop on solid ice and shout until your voice quits. The hole is already skinning over.",
+        "car": "snowplow",
+        "lost": [
+          {
+            "id": "joss",
+            "line": "Went through the ice of Lake Corrow in your passenger seat. You saved the load instead."
+          }
+        ],
+        "fx": [
+          {
+            "op": "morale",
+            "n": -2
+          }
+        ],
+        "cine": "death"
+      },
+      {
+        "id": "joss",
+        "label": "Pull Joss out and let the truck go",
+        "hint": "The rig and its load are lost",
+        "text": "You get a fist in Joss's collar and go backwards out of the window. The two of you lie flat and watch the headlights go down, still lit, turning the ice green from underneath. Then it is dark, and you crawl for the lanterns.",
+        "car": "pickup",
+        "load": false,
+        "fx": [
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ],
+        "cine": "scene"
+      },
+      {
+        "id": "both",
+        "label": "Hold on to Joss and floor it",
+        "hint": "You could keep everything, or wreck yourself trying",
+        "text": "One hand on the wheel, one in Joss's coat. The rig hits the lip of the ice hard enough to put your head through the side glass, and climbs. You reach the shore with Joss, the load, a bent axle, and blood in your eyes.",
+        "car": "snowplow",
+        "actions": -2,
+        "fx": [
+          {
+            "op": "hurt",
+            "who": "player",
+            "kind": "injured"
+          },
+          {
+            "op": "car",
+            "n": -2
+          }
+        ],
+        "cine": "scene"
+      }
+    ]
+  },
+  "carReveal": "Solid ground, at last. {carDesc} It is the only thing at the landing that still runs. Not everyone is going to fit.",
+  "loads": [
+    {
+      "id": "relief",
+      "text": "The load came through: a pallet of relief rations for the coast. Half of it is under the lake. Half is not.",
+      "fx": [
+        {
+          "op": "res",
+          "res": "food",
+          "n": 7
+        },
+        {
+          "op": "res",
+          "res": "water",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "id": "fuel",
+      "text": "The load came through: heating fuel in cans, bound for the harbour. Nobody at the harbour will be counting.",
+      "fx": [
+        {
+          "op": "res",
+          "res": "fuel",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "id": "clinic",
+      "text": "The load came through: clinic stock, two crates, stamped with the name of a town that was evacuated on Tuesday.",
+      "fx": [
+        {
+          "op": "res",
+          "res": "med",
+          "n": 3
+        },
+        {
+          "op": "res",
+          "res": "water",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "text": "The load came through: chain, brackets and grey wool blankets for a shelter that will not be built now.",
+      "fx": [
+        {
+          "op": "res",
+          "res": "scrap",
+          "n": 5
+        },
+        {
+          "op": "item",
+          "item": "blankets"
+        }
+      ]
+    }
+  ],
+  "salvage": {
+    "actions": 5,
+    "lurchAfter": 3,
+    "intro": "Behind you the lake is still breaking, and the crack is walking in toward the camp. Half the huts stand on ice. There is time to do a few things. Not all of them.",
+    "lurch": "A sound like a rifle. The first row of huts tilts, all together, and slides under with the lamps still burning. The landing drops a hand's width under your boots.",
+    "timeUp": "There is no more time. The landing is going.",
+    "options": [
+      {
+        "id": "tow",
+        "label": "Winch Tove out of the tow truck",
+        "cost": 2,
+        "text": "You run her own cable around a pine and back. The dash gives an inch, then all of it. She crawls out over the seat, hits the truck with her fist, and thanks you as if it hurt.",
+        "frees": "tove",
+        "fx": []
+      },
+      {
+        "id": "cookshack",
+        "label": "Clear out the cook shack",
+        "cost": 1,
+        "text": "Beans, flour, lard, a side of smoked trout. The pot is still warm on the stove.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 10
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": "huts",
+        "label": "Search the fishing huts",
+        "cost": 1,
+        "text": "You go hut to hut on ice that ticks. Thermoses, bottled water, somebody's lunch. A radio is playing in one of them, to nobody.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 3
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 10
+          }
+        ]
+      },
+      {
+        "id": "pump",
+        "label": "Drain the generator tank",
+        "cost": 1,
+        "text": "The camp goes dark a string of bulbs at a time. The cans fill in the light of the one lantern left.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "fuel",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "rescue",
+        "label": "Break open the rescue locker",
+        "cost": 1,
+        "text": "ICE RESCUE, in red. Throw line, foil blankets, a first-aid tin. The logbook says it was last checked four winters ago.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "med",
+            "n": 3
+          }
+        ]
+      },
+      {
+        "id": "workshop",
+        "label": "Strip the auger shed",
+        "cost": 1,
+        "text": "Blades, bolts, a drive belt, and a stack of wool blankets that smell of two-stroke.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "scrap",
+            "n": 3
+          },
+          {
+            "op": "item",
+            "item": "blankets"
+          }
+        ]
+      },
+      {
+        "id": "radio",
+        "label": "Try the landing radio",
+        "cost": 1,
+        "text": "A looped voice under the static: the last ferry leaves Port Ansel at dawn, four days from now. It lists which stops on the coast road still have fuel. Then it says the lake crossing is open and safe.",
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "radio"
+          },
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ]
+      }
+    ]
+  },
+  "boarding": {
+    "intro": "They come up off the landing to the car in ones and twos, walking the way people walk on ice even though it is gravel now.",
+    "waiting": "Still on the landing",
+    "board": "Get in.",
+    "refuse": "There's no room.",
+    "full": "The car is full. The ones still on the landing stop walking. Behind them the lake makes that long, low note again.",
+    "swapKeep": "{inside} stays. {outside} doesn't come.",
+    "swapOut": "Put {inside} out. {outside} gets in."
+  },
+  "lastLook": {
+    "someone": "You pull away. In the mirror: {names}, at the edge of the lake with one lantern between them. The light gets small. Then there is only the road, and you catch yourself listening to it.",
+    "noone": "You pull away. In the mirror the landing folds and goes under, lamps and all. Nobody is standing on it.",
+    "alone": "You pull away alone. The heater ticks. In the mirror: {names}, watching you go, and behind them the lake closing over."
+  }
+}

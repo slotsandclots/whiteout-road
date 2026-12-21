@@ -38,6 +38,7 @@ for (const [id, o] of Object.entries(data.openings)) {
   for (const f of freed) if (!crewIds.includes(f)) errs.push(`${w}: frees ${f}, who is not in this crew`);
   const cars = o.cars || data.config.cars;
   for (const c of cars) need(c, ['id', 'label', 'seats', 'cargo', 'fuel', 'fuelMod', 'weatherProof', 'items', 'desc'], `${w} car ${c.id}`);
+  for (const c of cars) if (!c.arrival && !data.ending.arrival.car[c.id]) errs.push(`${w} car ${c.id}: no arrival line here or in ending.json`);
   for (const x of o.dilemma ? o.dilemma.choices : []) {
     const xw = `${w} dilemma ${x.id}`;
     keys(x, ['id', 'label', 'hint', 'text', 'fx', 'car', 'frees', 'lost', 'actions', 'load', 'cine'], xw); need(x, ['id', 'label', 'text', 'fx'], xw);

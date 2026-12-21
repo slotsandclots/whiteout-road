@@ -504,7 +504,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildCrashSequence()
 
 	// the four paragraphs of the opening, one line at a time, are the subtitles
 	const float Start[] = { 0.8f, 10.f, 19.3f, 24.2f }, End[] = { 9.6f, 18.4f, 23.2f, 29.6f };
-	const TArray<FWRJ>& Paras = Data->Opening[TEXT("cinematic")].Arr;
+	const TArray<FWRJ>& Paras = Game->GetOpening()[TEXT("cinematic")].Arr;
 	for (int32 p = 0; p < Paras.Num() && p < 4; ++p)
 	{
 		const TArray<FWRLine> Lines = WRLines::Split(Paras[p].S(), FString(), NameToId);

@@ -253,7 +253,7 @@ class Game {
     const title = o.title || 'Salvage';
     const spent = sv.total - sv.left;
     if (!sv.lurched && spent >= o.lurchAfter) { sv.lurched = true; paras = [...paras, o.lurch]; }
-    const opts = o.options.filter(x => !sv.done.includes(x.id) && x.cost <= sv.left);
+    const opts = o.options.filter(x => !sv.done.includes(x.id) && x.cost <= sv.left && !sv.lost.some(l => l.id === x.frees));
     if (!opts.length) return this.cont({ title, stage, paras: [...paras, o.timeUp || 'There is no more time. The bus is going.'] }, this.openBoarding, 'Get to the car');
     const choices = opts.map(x => ({ id: x.id, label: `${x.label} (${x.cost} ${x.cost > 1 ? 'actions' : 'action'})` }));
     choices.push({ id: 'done', label: 'Enough. Get to the car.' });
@@ -677,7 +677,7 @@ class Game {
     const S = this.S; const E = this.D.ending; const a = E.arrival; S.phase = 'ending';
     const comps = this.comps(); const names = this.names(comps);
     const seat = !comps.length ? a.seats.alone : (comps.length >= S.car.seats ? a.seats.full : a.seats.few);
-    const paras = [a.open, a.car[S.car.id] + ' ' + a.condition[S.carCond], this.fmt(seat, { names })];
+    const paras = [a.open, (S.car.arrival || a.car[S.car.id]) + ' ' + a.condition[S.carCond], this.fmt(seat, { names })];
     if (S.flags.promisedDriver) paras.push(a.promisedDriver);
     paras.push(a.close);
     const bad = E.bad.find(b => this.test(b.if, {}));
