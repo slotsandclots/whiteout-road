@@ -378,6 +378,7 @@ void AWRDirector::ClearSeqProps()
 	for (int32 i = SeqParts.Num() - 1; i >= 0; --i) { if (SeqParts[i]) { SeqParts[i]->DestroyComponent(); } }
 	SeqParts.Reset();
 	SeqNamed.Reset();
+	SnowDry.Reset();
 	for (int32 i = ArtActors.Num() - 1; i >= 0; --i)
 	{
 		if (!ArtActors[i] || !ArtActors[i]->GetAttachParentActor()) { if (ArtActors[i]) { ArtActors[i]->Destroy(); } ArtActors.RemoveAt(i); }

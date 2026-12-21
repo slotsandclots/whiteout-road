@@ -215,6 +215,8 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> RealScrollers;
 	/** The bus of the crash sequence: no snow falls inside it. */
 	TWeakObjectPtr<USceneComponent> SnowBus;
+	/** Rooms of an acted intro: no snow falls inside these either. World space. */
+	TArray<FBox> SnowDry;
 	TArray<FVector> RealSeats;
 	TSet<FString> RealSitting;
 	void InitRealWreck();
