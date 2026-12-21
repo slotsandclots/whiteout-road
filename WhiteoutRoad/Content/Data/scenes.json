@@ -1,0 +1,118 @@
+{
+ "note": "Realistic versions of the playable scenes, by stage. A scene is used only if everything it names is on this machine; otherwise, or with \"on\": false, that whole scene keeps its low-poly look. Changing this file needs CopyData.bat and a restart, not a build. The format is explained in docs/scenes.md.",
+ "cars": {
+  "hatchback": { "like": "minivan", "paint": [0.20, 0.03, 0.025] },
+  "estate":    { "like": "minivan", "paint": [0.05, 0.10, 0.07] },
+  "minibus":   { "like": "minivan", "paint": [0.45, 0.44, 0.40] },
+  "ambulance": { "like": "minivan", "paint": [0.62, 0.62, 0.60] },
+  "suv":       { "like": "minivan", "paint": [0.10, 0.10, 0.11] },
+  "sedan":     { "like": "minivan", "paint": [0.16, 0.15, 0.13] },
+  "hearse":    { "like": "minivan", "paint": [0.008, 0.008, 0.01] },
+  "snowcat":   { "like": "pickup", "paint": [0.55, 0.13, 0.01] },
+  "raiders_a": { "like": "pickup", "paint": [0.02, 0.02, 0.022] },
+  "raiders_b": { "like": "minivan", "paint": [0.03, 0.028, 0.025] },
+  "stuck":     { "like": "minivan", "paint": [0.10, 0.12, 0.16] },
+  "armytruck": { "like": "snowplow", "paint": [0.05, 0.06, 0.035] },
+  "lorry":     { "like": "snowplow", "paint": [0.10, 0.14, 0.22] },
+  "left":      { "like": "minivan", "paint": [0.22, 0.21, 0.19] }
+ },
+ "scenes": {
+  "campfire": {
+   "on": true, "moon": 0.11, "exposure": 0.9, "fill": [-26, 78, 1.3],
+   "car": { "at": [-250, 520], "yaw": 25, "lamps": 0, "cabin": 0.5 },
+   "player": [112, -128],
+   "spots": [
+    { "at": [70, 118] },
+    { "at": [338, 226], "sit": 42, "yaw": -110 },
+    { "at": [474, 62] },
+    { "at": [204, 238] },
+    { "at": [436, -118] },
+    { "at": [548, 236] },
+    { "at": [20, -14] },
+    { "at": [24, 262] }
+   ],
+   "shots": [
+    { "from": [250, -480, 138], "look": [262, 60, 126], "fov": 64 },
+    { "from": [800, -40, 145], "look": [200, 50, 120], "fov": 50 },
+    { "from": [-330, 20, 152], "look": [300, 30, 114], "fov": 52 },
+    { "from": [40, -440, 126], "look": [320, 100, 118], "fov": 54 }
+   ],
+   "roads": [ { "from": [560, -418], "to": [6400, -4478] } ],
+   "trees": {
+    "seed": 505, "count": 125, "gap": 330, "size": [0.42, 0.88], "area": [-4600, -4600, 5600, 5200],
+    "keep": [ [-1050, -1250, 1450, 1050] ],
+    "clear": [ { "from": [60, -128], "to": [6400, -4540], "r": 640 }, { "from": [-250, 520], "to": [-3300, 2100], "r": 330 }, { "from": [112, -128], "to": [620, 1480], "r": 170 } ]
+   },
+   "snow": {
+    "from": [-900, -950], "size": [2300, 2050], "step": 9,
+    "flat": [ { "at": [260, 20], "r": [70, 150], "z": 0.6 }, { "at": [-250, 520], "r": [230, 330], "z": 1.0 } ],
+    "trails": [ [[-110, 410], [70, 118]], [[-110, 410], [204, 238]], [[204, 238], [338, 226]], [[338, 226], [548, 236]], [[474, 62], [338, 226]], [[70, 118], [20, -14]], [[20, -14], [112, -128]], [[436, -118], [474, 62]], [[436, -118], [900, -560]], [[112, -128], [420, -520]] ]
+   },
+   "fires": [ { "at": [260, 20], "cd": 24, "logs": 115, "flames": [ [0, 0, 44, 78], [9, 8, 30, 52], [-11, 5, 26, 44] ] } ],
+   "rocks": [
+    { "slot": "rock_a", "at": [350, 240], "yaw": 30, "size": 78, "seat": [338, 230, 42] },
+    { "slot": "rock_b", "at": [-520, -160], "yaw": 80, "size": 200 },
+    { "slot": "rock_a", "at": [900, 640], "yaw": 140, "size": 210 },
+    { "slot": "rock_b", "at": [1040, -120], "yaw": 10, "size": 190 }
+   ],
+   "bags": [
+    { "mesh": "/Game/CitySampleCrowd/Character/Accessories/backpackA", "at": [398, 176], "yaw": 40 },
+    { "mesh": "/Game/CitySampleCrowd/Character/Accessories/m_nrw_backpackB", "at": [138, 176], "yaw": 210 },
+    { "mesh": "/Game/CitySampleCrowd/Character/Accessories/f_nrw_backpackA", "at": [40, 330], "yaw": 120 }
+   ]
+  },
+  "roadside": {
+   "on": true, "moon": 0.13, "exposure": 0.9, "fill": [-26, 78, 1.7],
+   "car": { "at": [-345, -35], "yaw": 3, "lamps": 0.55, "cabin": 0.8, "shadows": true },
+   "player": [92, -104],
+   "spots": [
+    { "at": [222, 62] },
+    { "at": [344, -78] },
+    { "at": [70, 112] },
+    { "at": [452, 58] },
+    { "at": [148, 196] },
+    { "at": [322, 168] },
+    { "at": [545, -40] },
+    { "at": [-20, 210] }
+   ],
+   "shots": [
+    { "from": [195, -560, 142], "look": [165, 40, 124], "fov": 64 },
+    { "from": [700, -300, 145], "look": [100, 75, 122], "fov": 50 },
+    { "from": [330, 560, 150], "look": [170, 0, 116], "fov": 58 },
+    { "from": [520, -440, 128], "look": [140, 40, 118], "fov": 56 }
+   ],
+   "roads": [ { "from": [-7500, -300], "to": [8500, -300] } ],
+   "rails": [ { "from": [-5200, -760], "to": [6800, -760] } ],
+   "trees": {
+    "seed": 303, "count": 130, "gap": 330, "size": [0.42, 0.88], "area": [-4800, -1950, 6000, 4400],
+    "keep": [ [-9000, -1000, 9000, 620], [-900, -1200, 1300, 900] ], "clear": []
+   },
+   "snow": {
+    "from": [-1300, -190], "size": [2800, 1500], "step": 10,
+    "flat": [ { "at": [-345, -35], "r": [250, 340], "z": 0.8 } ],
+    "trails": [ [[-250, 110], [70, 112]], [[70, 112], [148, 196]], [[70, 112], [222, 62]], [[222, 62], [452, 58]], [[222, 62], [322, 168]], [[222, 62], [344, -78]], [[-180, -160], [92, -104]], [[452, 58], [545, -40]], [[148, 196], [260, 780]] ]
+   },
+   "vehicles": [
+    { "v": "lorry", "at": [1980, -640], "yaw": 174, "snow": [380, 120, 100] },
+    { "v": "left", "at": [2750, 60], "yaw": 9, "snow": [-40, 150, 80] }
+   ],
+   "rocks": [
+    { "slot": "rock_b", "at": [-820, 640], "yaw": 20, "size": 210 },
+    { "slot": "rock_a", "at": [980, 560], "yaw": 95, "size": 190 }
+   ],
+   "bags": [ { "mesh": "/Game/CitySampleCrowd/Character/Accessories/backpackA", "at": [168, 128], "yaw": 70 } ]
+  },
+  "car_interior": {
+   "on": true, "moon": 0.13, "exposure": 0.9, "fill": [-20, 160, 1.7],
+   "car": { "at": [0, 0], "yaw": 0, "lamps": 1.6, "cabin": 2.2 },
+   "seated": true,
+   "shots": [
+    { "from": [-860, -330, 140], "look": [260, 10, 100], "fov": 50 },
+    { "from": [800, -270, 158], "look": [0, 0, 122], "fov": 34 },
+    { "from": [-1500, -640, 540], "look": [520, 0, 70], "fov": 44 },
+    { "from": [360, -500, 138], "look": [-10, 0, 116], "fov": 50 }
+   ],
+   "scroll": { "tiles": 12, "trees": 6, "speed": 1300, "seed": 212 }
+  }
+ }
+}

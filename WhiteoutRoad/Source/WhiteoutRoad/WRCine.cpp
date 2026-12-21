@@ -145,6 +145,19 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 		OutFOV = 34.f; OutFocus = FVector::Dist(OutPos, Face);
 		return true;
 	}
+	if (bLookReal && bSeatedFig && RealCar && CurStage != TEXT("bus_wreck"))
+	{
+		// a real car has a roof and doors: the front row is seen through the windscreen, whoever sits behind through their own window
+		const FTransform Car = CarRoot->GetComponentTransform();
+		const FVector In = Car.InverseTransformPosition(RealBase.FindRef(FocusId)->GetBoneLocation(TEXT("head")));
+		const bool bFront = !RealSeats.Num() || In.X > RealSeats[0].X - 45.f || FMath::Abs(In.Y) < 20.f;
+		const float Side = In.Y < 0.f ? -1.f : 1.f;
+		const FVector Face = Car.TransformPosition(In);
+		OutPos = Car.TransformPosition(In + (bFront ? FVector(330.f, Side * 60.f, 12.f) : FVector(95.f, Side * 280.f, 6.f)));
+		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= 3.f;
+		OutFOV = 26.f; OutFocus = FVector::Dist(OutPos, Face);
+		return true;
+	}
 	OutPos = Head + Toward * (bSeatedFig ? 330.f : 270.f) + FVector(0, 0, 10.f + FMath::Sin(Clock * 0.5f) * 2.f);
 	OutRot = (Head - OutPos).Rotation();
 	if (bLookReal) { OutPos += Toward * 50.f; }
@@ -299,6 +312,7 @@ void AWRDirector::TickCine(float Dt)
 	}
 
 	if (Seq.IsValid()) { TickSequence(Dt); }
+	TickSeqPeople(Dt);
 	if (Audio) { Audio->Tick(Dt); }
 
 	// -WRAutoChoice=shoot -WRAutoChoiceAt=30 : make a choice by itself, for checking an outcome sequence
@@ -325,7 +339,7 @@ void AWRDirector::TickFigures(float Dt)
 		const FRotator Now = C->GetRelativeRotation();
 		if (bLookReal && RealBase.Contains(Fig.Key))
 		{
-			if (RealLeavers.Num()) { continue; } // still getting out of the bus
+			if (RealLeavers.Num() || RealSitting.Contains(Fig.Key)) { continue; } // still getting out of the bus, or sitting by the fire
 			// a real person moves by themselves; they only turn, unhurried. People look at who is talking, or at each
 			// other, a different one every so often; hardly ever at the camera
 			FVector At = FocusAt;
@@ -383,6 +397,7 @@ void AWRDirector::ClearSeqProps()
 		if (!ArtActors[i] || !ArtActors[i]->GetAttachParentActor()) { if (ArtActors[i]) { ArtActors[i]->Destroy(); } ArtActors.RemoveAt(i); }
 	}
 	PropsEvent.Reset();
+	SeqWalkers.Reset();
 }
 
 void AWRDirector::SkipSequence()
@@ -624,6 +639,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	S.bKeepProps = true;
 	PropsEvent = EventId;
 	const FVector Up(0, 0, 1);
+	const bool bReal = IsRealStage(Stage); // the people and cars of the event look like the scene they come into
 	bCaptureSeq = true;
 
 	if (EventId == TEXT("n_headlights"))
@@ -635,8 +651,8 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		const FVector Side(-D.Y, D.X, 0);
 		const float Yaw = (-D).Rotation().Yaw;
 		const FVector End1 = C + D * 800 + Side * 200, End2 = C + D * 980 - Side * 260; // inside the clearing, in front of the tree line
-		USceneComponent* V1 = AddVehicle(Root, End1 + D * 3200, Yaw, CnShadow, 130.f);
-		USceneComponent* V2 = AddVehicle(Root, End2 + D * 3600, Yaw, CnShadow, 130.f);
+		USceneComponent* V1 = AddSeqVehicle(bReal, TEXT("raiders_a"), End1 + D * 3200, Yaw, CnShadow, 130.f);
+		USceneComponent* V2 = AddSeqVehicle(bReal, TEXT("raiders_b"), End2 + D * 3600, Yaw, CnShadow, 130.f);
 		SeqNamed.Add(TEXT("v1"), V1); SeqNamed.Add(TEXT("v2"), V2);
 		AddMove(S, V1, 0.f, 9.f, End1 + D * 3200, End1, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
 		AddMove(S, V2, 0.5f, 9.6f, End2 + D * 3600, End2, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
@@ -644,16 +660,15 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		{
 			const FVector From = (i % 2 ? End2 : End1) + Side * ((i % 2 ? -1.f : 1.f) * (130.f + 25.f * i)) - D * 60.f;
 			const FVector To = C + D * (430.f + 40.f * (i % 3)) + Side * (-300.f + 150.f * i);
-			USceneComponent* F = AddFigure(Root, From, CnShadow, 1.03f + 0.03f * (i % 3));
-			DressFigure(F, TEXT("raider"));
+			USceneComponent* F = AddSeqPerson(bReal, *FString::Printf(TEXT("raider%d"), i + 1), TEXT("raider"), From, Yaw, CnShadow, 1.03f + 0.03f * (i % 3));
 			F->SetVisibility(false, true);
 			SeqNamed.Add(FString::Printf(TEXT("f%d"), i), F);
 			AddMove(S, F, 10.6f + 0.35f * i, 19.6f, From, To, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
-			AddCue(S, 10.2f + 0.35f * i, [F]() { F->SetVisibility(true, true); });
+			AddCue(S, 10.4f, [F]() { F->SetVisibility(true, true); }); // on the cut: they got out while the camera was elsewhere
 		}
 		S.Cams.Add(Cut(0.f, C - D * 540 + Side * 130 + Up * 178, C - D * 500 + Side * 110 + Up * 172, C + D * 2200 + Up * 130, C + D * 1800 + Up * 130, 38.f, 0.35f));
-		S.Cams.Add(Cut(8.6f, C + D * 1500 + Side * 560 + Up * 95, C + D * 1460 + Side * 530 + Up * 95, C + Up * 110, C + Up * 110, 28.f, 0.2f));
-		S.Cams.Add(Cut(12.6f, C - D * 330 + Side * 260 + Up * 150, C - D * 320 + Side * 250 + Up * 150, C + D * 800 + Up * 130, C + D * 800 + Up * 130, 34.f, 0.5f));
+		S.Cams.Add(Cut(7.2f, C + D * 1500 + Side * 560 + Up * 95, C + D * 1460 + Side * 530 + Up * 95, C + Up * 110, C + Up * 110, 28.f, 0.2f));
+		S.Cams.Add(Cut(10.4f, C - D * 330 + Side * 260 + Up * 150, C - D * 320 + Side * 250 + Up * 150, C + D * 800 + Up * 130, C + D * 800 + Up * 130, 34.f, 0.5f));
 		OpenAndClose(S);
 		AddCue(S, 0.f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("engines"), 1.f); } }, true);
 		AddCue(S, 0.f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), 0.9f); Audio->SetLoop(UWRAudio::Extra, TEXT("heart"), 0.5f); } });
@@ -671,11 +686,14 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		Box(Root, O + FVector(900, -690, 60), FVector(20, 20, 120), CnDark);
 		Box(Root, O + FVector(900, 90, 60), FVector(20, 20, 120), CnDark);
 		for (int32 i = 0; i < 4; ++i) { Box(Root, O + FVector(700 + 130 * (i % 2), i < 2 ? -760 : 150, 45), FVector(200, 80, 90), FLinearColor(0.3f, 0.3f, 0.32f)); }
-		Box(Root, O + FVector(1200, 330, 95), FVector(320, 420, 190), FLinearColor(0.1f, 0.13f, 0.07f));
-		Box(Root, O + FVector(1200, 330, 198), FVector(340, 440, 18), CnSnow, FRotator(0, 0, 4));
-		USceneComponent* Soldier = AddFigure(Root, O + FVector(820, 40, 0), FLinearColor(0.12f, 0.16f, 0.08f), 0.95f);
-		DressFigure(Soldier, TEXT("stranger_male"));
-		Soldier->SetWorldRotation(FRotator(0, 180, 0)); // facing the car that is coming
+		if (bReal) { AddSeqVehicle(true, TEXT("armytruck"), O + FVector(1700, 400, 0), 180.f, CnDark, 0.f); } // there is no realistic tent
+		else
+		{
+			Box(Root, O + FVector(1200, 330, 95), FVector(320, 420, 190), FLinearColor(0.1f, 0.13f, 0.07f));
+			Box(Root, O + FVector(1200, 330, 198), FVector(340, 440, 18), CnSnow, FRotator(0, 0, 4));
+		}
+		// facing the car that is coming
+		USceneComponent* Soldier = AddSeqPerson(bReal, TEXT("roadsoldier"), TEXT("stranger_male"), O + FVector(820, 40, 0), 180.f, FLinearColor(0.12f, 0.16f, 0.08f), 0.95f);
 		SeqNamed.Add(TEXT("soldier"), Soldier);
 		AddPointLight(Root, O + FVector(1000, 150, 220), FLinearColor(1.f, 0.75f, 0.5f), 6.f, 1500.f);
 		S.Cams.Add(Cut(0.f, O + FVector(-420, -430, 135), O + FVector(-150, -410, 132), O + FVector(900, -220, 110), O + FVector(900, -150, 110), 40.f, 0.15f));
@@ -687,9 +705,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		// a red light swinging in the road; a man beside a car that has gone nose-first into the drift
 		S.Name = TEXT("the man with the flare");
 		S.Length = 9.f;
-		USceneComponent* Man = AddFigure(Root, O + FVector(980, -150, 0), FLinearColor(0.16f, 0.14f, 0.12f), 1.f);
-		DressFigure(Man, TEXT("stranger_male"));
-		Man->SetWorldRotation(FRotator(0, 180, 0));
+		USceneComponent* Man = AddSeqPerson(bReal, TEXT("flareman"), TEXT("stranger_male"), O + FVector(980, -150, 0), 180.f, FLinearColor(0.16f, 0.14f, 0.12f), 1.f);
 		SeqNamed.Add(TEXT("man"), Man);
 		USceneComponent* Flare = AddGroup(Root, O + FVector(1010, -110, 175));
 		AddShape(Flare, Sphere, FVector::ZeroVector, FRotator::ZeroRotator, FVector(0.09f), FLinearColor(1.f, 0.08f, 0.04f) * 30.f, true);
@@ -700,7 +716,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 			const FVector B = O + FVector(1010, -110 + ((i & 1) ? -40.f : 70.f), 175 + ((i & 1) ? 0.f : 25.f));
 			AddMove(S, Flare, i * 1.45f, i * 1.45f + 1.4f, A, B, FRotator::ZeroRotator, FRotator::ZeroRotator);
 		}
-		USceneComponent* Saloon = AddVehicle(Root, O + FVector(1230, 190, -22), 38.f, FLinearColor(0.1f, 0.12f, 0.16f), 0.f);
+		USceneComponent* Saloon = AddSeqVehicle(bReal, TEXT("stuck"), O + FVector(1230, 190, -22), 38.f, FLinearColor(0.1f, 0.12f, 0.16f), 0.f);
 		Saloon->SetWorldRotation(FRotator(-13, 38, 4));
 		S.Cams.Add(Cut(0.f, O + FVector(-700, -300, 128), O + FVector(-250, -300, 126), O + FVector(980, -150, 125), O + FVector(980, -150, 125), 34.f, 0.25f));
 		S.Cams.Add(Cut(5.6f, O + FVector(620, -420, 140), O + FVector(640, -400, 140), O + FVector(980, -150, 128), O + FVector(980, -150, 128), 24.f, 0.15f));
@@ -713,13 +729,14 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		S.Length = 12.f;
 		const FVector D = FVector(0.3f, 0.95f, 0).GetSafeNormal();
 		const float Yaw = (-D).Rotation().Yaw;
-		USceneComponent* Woman = AddFigure(Root, C + D * 2300, FLinearColor(0.2f, 0.16f, 0.13f), 0.97f);
-		AddFigure(Woman, FVector(-20, 0, 66), FLinearColor(0.12f, 0.2f, 0.28f), 0.52f);
-		DressFigure(Woman, TEXT("stranger_female"));
+		// a real person walks no faster than people do, so she starts nearer
+		const FVector Start = C + D * (bReal ? 1500.f : 2300.f);
+		USceneComponent* Woman = AddSeqPerson(bReal, TEXT("woman"), TEXT("stranger_female"), Start, Yaw, FLinearColor(0.2f, 0.16f, 0.13f), 0.97f);
+		if (!bReal) { AddFigure(Woman, FVector(-20, 0, 66), FLinearColor(0.12f, 0.2f, 0.28f), 0.52f); } // there is no realistic child: the camera keeps its distance instead
 		SeqNamed.Add(TEXT("woman"), Woman);
-		AddMove(S, Woman, 0.8f, 10.5f, C + D * 2300, C + D * 560, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
+		AddMove(S, Woman, 0.8f, 10.5f, Start, C + D * 560, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
 		S.Cams.Add(Cut(0.f, C - D * 430 + FVector(120, 0, 150), C - D * 400 + FVector(100, 0, 148), C + D * 1200 + Up * 110, C + D * 900 + Up * 110, 30.f, 0.2f));
-		S.Cams.Add(Cut(7.5f, C + D * 180 + FVector(-260, 0, 120), C + D * 200 + FVector(-240, 0, 122), C + D * 700 + Up * 120, C + D * 580 + Up * 120, 24.f, 0.15f));
+		if (!bReal) S.Cams.Add(Cut(7.5f, C + D * 180 + FVector(-260, 0, 120), C + D * 200 + FVector(-240, 0, 122), C + D * 700 + Up * 120, C + D * 580 + Up * 120, 24.f, 0.15f));
 		OpenAndClose(S, 0.5f);
 	}
 	else if (EventId == TEXT("n_wolves"))
@@ -730,17 +747,27 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		for (int32 i = 0; i < 8; ++i)
 		{
 			const float A = FMath::DegreesToRadians(-70.f + i * 47.f);
-			const float R = 500.f + 70.f * (i % 3);
+			const float R = (500.f + 70.f * (i % 3)) * (bReal ? 1.75f : 1.f);
 			const FVector At = C + FVector(FMath::Cos(A) * R, FMath::Sin(A) * R, 0);
 			USceneComponent* Wolf = AddGroup(Root, At, FRotator(0, (C - At).Rotation().Yaw, 0));
+			const float Eye = bReal ? 0.03f : 0.06f;
+			AddShape(Wolf, Sphere, FVector(27, Eye * 100.f, 55), FRotator::ZeroRotator, FVector(Eye), FLinearColor(0.75f, 1.f, 0.35f) * 9.f, true, false);
+			AddShape(Wolf, Sphere, FVector(27, -Eye * 100.f, 55), FRotator::ZeroRotator, FVector(Eye), FLinearColor(0.75f, 1.f, 0.35f) * 9.f, true, false);
+			SeqNamed.Add(FString::Printf(TEXT("wolf%d"), i), Wolf);
+			const FRotator Turned = Wolf->GetComponentRotation();
+			if (bReal)
+			{
+				// there is no realistic wolf: only the eyes are seen, coming in between the trees, there from the first frame
+				const FVector Far = At + (At - C).GetSafeNormal() * 650.f;
+				Wolf->SetWorldLocation(Far);
+				AddMove(S, Wolf, 0.3f + i * 0.4f, 8.f + i * 0.3f, Far, At, Turned, Turned);
+				continue;
+			}
 			AddShape(Wolf, Sphere, FVector(-45, 0, 42), FRotator::ZeroRotator, FVector(1.15f, 0.34f, 0.42f), FLinearColor(0.01f, 0.01f, 0.012f));
 			AddShape(Wolf, Sphere, FVector(14, 0, 52), FRotator::ZeroRotator, FVector(0.3f, 0.22f, 0.22f), FLinearColor(0.01f, 0.01f, 0.012f));
-			AddShape(Wolf, Sphere, FVector(27, 6, 55), FRotator::ZeroRotator, FVector(0.06f), FLinearColor(0.75f, 1.f, 0.35f) * 9.f, true, false);
-			AddShape(Wolf, Sphere, FVector(27, -6, 55), FRotator::ZeroRotator, FVector(0.06f), FLinearColor(0.75f, 1.f, 0.35f) * 9.f, true, false);
 			Wolf->SetVisibility(false, true);
-			SeqNamed.Add(FString::Printf(TEXT("wolf%d"), i), Wolf);
 			AddCue(S, 1.6f + i * 0.95f, [Wolf]() { Wolf->SetVisibility(true, true); });
-			AddMove(S, Wolf, 1.6f + i * 0.95f, 10.5f, At + (At - C).GetSafeNormal() * 160.f, At, Wolf->GetComponentRotation(), Wolf->GetComponentRotation());
+			AddMove(S, Wolf, 1.6f + i * 0.95f, 10.5f, At + (At - C).GetSafeNormal() * 160.f, At, Turned, Turned);
 		}
 		S.Cams.Add(Cut(0.f, C + FVector(-60, 0, 150), C + FVector(-60, 0, 150), C + FVector(500, -700, 50), C + FVector(700, 350, 50), 36.f, 0.25f));
 		S.Cams.Add(Cut(6.5f, C + FVector(40, 60, 140), C + FVector(40, 60, 140), C + FVector(-300, 700, 50), C + FVector(-700, 100, 50), 36.f, 0.25f));
@@ -794,10 +821,10 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 			// lights off, engine barely turning, gone before they reach the fire
 			S.Length = 10.f;
 			S.Cams.Add(Cut(0.f, C + D * 1750 + Side * 300 + Up * 165, C + D * 1700 + Side * 280 + Up * 165, C + Up * 100, C - D * 900 + Up * 100, 30.f, 0.25f));
-			AddCue(S, 0.8f, HideParty);
+			AddCue(S, 0.f, HideParty); // while the picture is still black
 			if (CarRoot && Game->HasCar())
 			{
-				const FVector From = O + St.CarPos;
+				const FVector From = O + CarSpot(St);
 				AddMove(S, CarRoot, 1.5f, 9.5f, From, From - D * 3000 - Side * 500, FRotator(0, St.CarYaw, 0), FRotator(0, (-D).Rotation().Yaw, 0));
 			}
 		}
@@ -932,7 +959,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 		if (!Woman) { bCaptureSeq = false; return nullptr; }
 		S.Length = 10.f;
 		const FVector D = FVector(0.3f, 0.95f, 0).GetSafeNormal();
-		AddMove(S, Woman, 1.f, 9.5f, Woman->GetComponentLocation(), C + D * 2400, FRotator(0, D.Rotation().Yaw, 0), FRotator(0, D.Rotation().Yaw, 0));
+		AddMove(S, Woman, 1.f, 9.5f, Woman->GetComponentLocation(), C + D * (IsRealStage(Stage) ? 1400.f : 2400.f), FRotator(0, D.Rotation().Yaw, 0), FRotator(0, D.Rotation().Yaw, 0));
 		S.Cams.Add(Cut(0.f, C - D * 380 + FVector(120, 0, 150), C - D * 380 + FVector(120, 0, 150), C + D * 600 + Up * 110, C + D * 1700 + Up * 110, 28.f, 0.15f));
 		OpenAndClose(S);
 	}
@@ -951,6 +978,12 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 		{
 			if (USceneComponent* Wolf = Named(FString::Printf(TEXT("wolf%d"), i)))
 			{
+				if (IsRealStage(Stage)) // they run; nothing blinks out
+				{
+					const FVector At = Wolf->GetComponentLocation();
+					AddMove(S, Wolf, bShot ? 1.5f + 0.05f * i : 2.f + 0.25f * i, bShot ? 3.4f + 0.05f * i : 4.2f + 0.15f * i, At, At + (At - C).GetSafeNormal2D() * 1500.f, Wolf->GetComponentRotation(), Wolf->GetComponentRotation() + FRotator(0, 180, 0));
+					continue;
+				}
 				AddCue(S, bShot ? 1.55f : 2.2f + 0.3f * i, [Wolf]() { Wolf->SetVisibility(false, true); });
 			}
 		}

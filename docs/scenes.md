@@ -1,0 +1,53 @@
+# The realistic scenes
+
+`data/scenes.json` says where everything stands in the realistic version of a playable scene, how it is lit and from
+where it is filmed. `WRScenes.cpp` builds it. People, vehicles, road and pines come from the same packs as the wreck
+(see ART.md). After changing the file run `CopyData.bat` and restart; no build is needed.
+
+**The two looks are never mixed.** A scene gets its realistic look only if every asset it names is on the machine and
+every person of the game has a recipe in `wreck_people.json` or `crew_people.json`. Otherwise that whole scene keeps its
+low-poly look, and the log says why (`Art:` lines). `"on": false` keeps a scene low-poly by choice.
+
+Everything is built before the first screen and only shown or hidden afterwards, so nothing appears while it is watched.
+
+## Units
+
+Centimetres, counted from the origin of the stage. X is forward along the road, Y to the right, Z up. Yaw 0 looks along
+X, 90 along Y. Unreal is left-handed: a camera that looks along +Y has +X on its left.
+
+## `cars`
+
+`name: { "like": <vehicle in art.json>, "paint": [r, g, b] }`. A vehicle of the wreck in another colour. Several are
+stand-ins with the wrong body, because no pack has the right one: hatchback, estate, ambulance, hearse, snowcat.
+
+## `scenes`
+
+One entry for each stage (`campfire`, `roadside`, `car_interior`).
+
+| Field | Meaning |
+| --- | --- |
+| `on` | use the realistic look |
+| `moon`, `exposure` | strength of the moon; camera exposure |
+| `fill` | `[pitch, yaw, strength]` of the cold light that touches only people and vehicles, without shadows |
+| `car` | the party's own car: `at`, `yaw`, strength of its `lamps` and `cabin` light (0 is off), `shadows` from its headlights. A vehicle longer than a van moves back by itself so that its front stays where the van's is |
+| `seated` | people are in the car |
+| `player` | where the player stands. The event sequences are placed around this spot |
+| `spots` | where the others stand, in order. With `sit` (height of the seat) and `yaw` that person sits |
+| `shots` | cameras: `from`, `look`, `fov`. The first is the wide one |
+| `roads`, `rails` | stretches of road and guard rail, `from` and `to` |
+| `trees` | random pines in `area`, none inside a `keep` box or within `r` of a `clear` line |
+| `snow` | the shaped snow around the people: `flat` places and `trails` of footprints |
+| `fires` | `logs` width, light `cd`, and `flames` as `[x, y, width, height]` |
+| `rocks`, `bags`, `vehicles`, `lights` | things that stand there. A rock with `seat` is raised or sunk to that height |
+| `scroll` | the drive: pieces of road with trees that go by |
+
+## `crew_people.json`
+
+`name: { "like": <person in wreck_people.json>, "tint": { <part>: [r, g, b] }, "hair": { "melanin", "white" } }`: the same
+body in other clothes and with other hair.
+
+## What still has no realistic version
+
+- Stages: `cabin`, `town_street`, `coast` and the scavenging sites. They stay low-poly as a whole.
+- Things: a child, a wolf (only eyes in the dark), a tent (an army truck stands there instead), a plough blade, winter
+  coats.

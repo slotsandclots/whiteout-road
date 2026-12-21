@@ -1,5 +1,5 @@
 // The realistic look of the opening wreck: real people, vehicles, forest road and pines from the packs that
-// data/art.json names under "wreck". Every other scene keeps its basic shapes.
+// data/art.json names under "wreck". The other scenes that have a realistic look are in WRScenes.cpp.
 //
 // The two looks are never mixed. If one asset is missing, or wreck.look is "lowpoly" (or the game is started
 // with -WRLowPoly), the whole scene stays low-poly. The people and the car are shared with the other scenes, so
@@ -291,6 +291,7 @@ void AWRDirector::BuildRealCar(const FString& CarId)
 	if (!bRealWreck) { return; }
 	RealCar = AddRealVehicle(CarRoot, CarId, FVector::ZeroVector, FRotator::ZeroRotator);
 	if (!RealCar) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic vehicle for '%s'."), *CarId); return; }
+	RealCarId = CarId;
 	AddRealLamps(RealCar, CarId, 60.f, 0.6f, 0.9f);
 	for (const FWRJ& S : WreckArt[TEXT("vehicles")][CarId][TEXT("seats")].Arr) { RealSeats.Add(WkVec(S)); }
 }
@@ -558,16 +559,18 @@ void AWRDirector::ReadyRealWreck()
 void AWRDirector::UseLook()
 {
 	if (!bRealWreck) { return; }
-	const bool bReal = CurStage == TEXT("bus_wreck") || bRealIntro;
-	if (bReal != bLookReal && Moon)
+	const bool bReal = bRealIntro || (IsRealStage(CurStage) && !bWalking); // the scavenging sites have no realistic look yet
+	const FSceneLook* Look = bRealIntro ? nullptr : SceneLooks.Find(CurStage);
+	if (Moon)
 	{
-		if (bReal) { MoonKept = Moon->Intensity; Moon->SetIntensity(0.13f); }
-		else if (MoonKept >= 0.f) { Moon->SetIntensity(MoonKept); }
+		if (bReal) { if (MoonKept < 0.f) { MoonKept = Moon->Intensity; } Moon->SetIntensity(Look ? Look->Moon : 0.13f); }
+		else if (MoonKept >= 0.f) { Moon->SetIntensity(MoonKept); MoonKept = -1.f; }
 	}
 	bLookReal = bReal;
-	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? 0.9f : 0.1f; }
-	if (RealStage) { RealStage->SetHiddenInGame(!bReal, true); }
-	if (USceneComponent* Old = StageRoots.FindRef(TEXT("bus_wreck"))) { Old->SetHiddenInGame(bReal, true); }
+	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? (Look ? Look->Exposure : 0.9f) : 0.1f; }
+	if (RealStage) { RealStage->SetHiddenInGame(!(bRealIntro || CurStage == TEXT("bus_wreck")), true); }
+	ShowRealScene(bReal);
+	if (USceneComponent* Old = StageRoots.FindRef(TEXT("bus_wreck"))) { Old->SetHiddenInGame(true, true); }
 	for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures)
 	{
 		USkeletalMeshComponent* Base = RealBase.FindRef(Fig.Key);
@@ -593,16 +596,19 @@ void AWRDirector::UseLook()
 void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat)
 {
 	USkeletalMeshComponent* Base = RealBase.FindRef(Who);
-	if (!Base || !Fig || !bRealWreck || CurStage != TEXT("bus_wreck")) { return; }
+	if (!Base || !Fig || !bRealWreck || !IsRealStage(CurStage)) { return; }
+	Base->bPauseAnims = false;
+	if (Seat != INDEX_NONE && RealSeats.Num() && Seat >= RealSeats.Num()) { Fig->SetVisibility(false, true); return; } // more people than this vehicle has seats: two never share one
 	// until somebody pulls the driver free, the driver hangs behind the wheel of the bus
-	const bool bPinned = Seat == INDEX_NONE && RealBus && Fig->IsVisible() && Game->IsPinned(Who);
-	const bool bSit = bPinned || (Seat != INDEX_NONE && RealSeats.Num() > 0);
+	const bool bPinned = CurStage == TEXT("bus_wreck") && Seat == INDEX_NONE && RealBus && Fig->IsVisible() && Game->IsPinned(Who);
+	const bool bInCar = !bPinned && Seat != INDEX_NONE && RealSeats.Num() > 0;
+	const bool bSit = bPinned || bInCar || (Seat == INDEX_NONE && SitAtSpot(Who, Fig, Base));
 	if (bPinned)
 	{
 		Fig->AttachToComponent(RealBus, FAttachmentTransformRules::KeepRelativeTransform);
 		Fig->SetRelativeLocationAndRotation(WkVec(WreckArt[TEXT("vehicles")][TEXT("bus")][TEXT("seats")][0]) - FVector(0, 0, RealHips(Base)), FRotator::ZeroRotator);
 	}
-	else if (bSit)
+	else if (bInCar)
 	{
 		Fig->SetRelativeScale3D(FVector(1.0));
 		Fig->SetRelativeLocationAndRotation(RealSeats[FMath::Clamp(Seat, 0, RealSeats.Num() - 1)] - FVector(0, 0, RealHips(Base)), FRotator::ZeroRotator);

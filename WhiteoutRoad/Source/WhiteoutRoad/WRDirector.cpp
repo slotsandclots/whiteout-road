@@ -10,6 +10,7 @@
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
@@ -135,9 +136,11 @@ void AWRDirector::BeginPlay()
 		for (const FWRJ* C : Data->AllPeople()) { CoatOf.Add((*C)[TEXT("id")].S(), Coats[Index++ % UE_ARRAY_COUNT(Coats)]); }
 	}
 	InitRealWreck();
+	InitRealScenes();
 	BuildWorld();
 	BuildStages();
 	BuildRealStage();
+	BuildRealScenes();
 	BuildFigures();
 	BuildRealFigures();
 	BuildSnow();
@@ -890,7 +893,7 @@ void AWRDirector::ApplyStage()
 	const FWRStageDef& D = Stages[CurStage];
 	if (CarRoot)
 	{
-		CarRoot->SetWorldLocationAndRotation(D.Origin + D.CarPos, FRotator(0, D.CarYaw, 0));
+		CarRoot->SetWorldLocationAndRotation(D.Origin + CarSpot(D), FRotator(0, D.CarYaw, 0));
 		CarRoot->SetVisibility(Game->HasCar(), true);
 	}
 	PlacePeople();
@@ -928,7 +931,7 @@ void AWRDirector::PlacePeople()
 	if (USceneComponent* Pl = Figures.FindRef(TEXT("player")))
 	{
 		if (D.bSeated && bHasCar) { Seat(Pl, 0); } else { Stand(Pl, D.PlayerSpot); }
-		PlaceReal(TEXT("player"), Pl, INDEX_NONE);
+		PlaceReal(TEXT("player"), Pl, D.bSeated && bHasCar ? 0 : INDEX_NONE);
 	}
 	// people who belong to another opening are never on the set
 	for (const auto& Other : Figures)
@@ -947,6 +950,12 @@ void AWRDirector::PlacePeople()
 				if (!FigDown.Contains(All[i]))
 				{
 					FigDown.Add(All[i]);
+					if (USkeletalMeshComponent* Base = IsRealStage(CurStage) ? RealBase.FindRef(All[i]).Get() : nullptr)
+					{
+						// off the seat first, and then quite still
+						if (RealSitting.Contains(All[i])) { RealSitting.Remove(All[i]); PoseReal(Base, All[i], false, false, 0.f); Fig->SetRelativeLocation(D.Origin + D.Spots[i % D.Spots.Num()] + (D.Spots[i % D.Spots.Num()] - D.PlayerSpot).GetSafeNormal2D() * 120.f - FVector(0, 0, 10)); }
+						Base->bPauseAnims = true;
+					}
 					Fig->SetRelativeLocationAndRotation(Fig->GetRelativeLocation() + FVector(0, 0, 22), FRotator(86, 35.f * i, 0));
 				}
 			}
@@ -1134,7 +1143,9 @@ void AWRDirector::Tick(float DeltaSeconds)
 	if (HazardLight) { HazardLight->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 5.f : 0.f); }
 	if (RealHazard) { RealHazard->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 9.f : 0.f); }
 
-	if (bSeqScroll && bLookReal) { ScrollReal(Dt); }
+	TickScene(Dt);
+	if (CurStage == TEXT("car_interior") && IsRealStage(CurStage) && !bRealIntro) { if (!Seq.IsValid() || bSeqScroll) { ScrollScene(Dt); } }
+	else if (bSeqScroll && bLookReal) { ScrollReal(Dt); }
 	else if ((CurStage == TEXT("car_interior") && !Seq.IsValid()) || bSeqScroll)
 	{
 		for (USceneComponent* G : Scrollers)

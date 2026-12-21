@@ -394,6 +394,8 @@ void AWRDirector::BeginWalk()
 		else { Fig.Value->SetVisibility(false, true); }
 	}
 
+	UseLook(); // out of a realistic scene into a low-poly site: people and car change with it
+
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
 		PC->SetInputMode(FInputModeGameOnly());

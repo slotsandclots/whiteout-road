@@ -216,6 +216,7 @@ private:
 	/** The bus of the crash sequence: no snow falls inside it. */
 	TWeakObjectPtr<USceneComponent> SnowBus;
 	TArray<FVector> RealSeats;
+	FString RealCarId;
 	TSet<FString> RealSitting;
 	void InitRealWreck();
 	void ReadyRealWreck();
@@ -238,6 +239,51 @@ private:
 	float MoonKept = -1.f;
 	void PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat);
 	void ScrollReal(float Dt);
+
+	// the realistic look of the playable scenes, described in data/scenes.json (WRScenes.cpp)
+	/** How one of those scenes is lit, and where people sit down in it. */
+	struct FSceneLook
+	{
+		float Moon = 0.13f, Exposure = 0.9f, FillIntensity = 1.7f, Lamps = 1.f, Cabin = 1.f, ScrollSpeed = 0.f, ScrollSpan = 0.f;
+		FRotator Fill = FRotator(-26, 78, 0);
+		bool bLampShadows = false;
+		/** Spot number -> how high the seat is, and which way they face. */
+		TMap<int32, FVector2D> Sits;
+	};
+	struct FCarLamp { TWeakObjectPtr<UPointLightComponent> Light; float Base = 0.f; bool bCabin = false; bool bShadow = false; };
+	struct FEmber { TWeakObjectPtr<UStaticMeshComponent> Dot; FVector From; float Phase = 0.f, Life = 1.f; };
+	struct FSeqWalker { TWeakObjectPtr<USceneComponent> Fig; TWeakObjectPtr<USkeletalMeshComponent> Base; FVector Last; float Gone = 0.f, Weight = 0.f, ClipSpeed = 130.f, Phase = 0.f, Yaw = 0.f; };
+	FWRJ ScenesData;
+	TMap<FString, FSceneLook> SceneLooks;
+	TArray<FCarLamp> CarLamps;
+	TArray<FEmber> Embers;
+	TArray<FSeqWalker> SeqWalkers;
+	TWeakObjectPtr<USceneComponent> CarLampsOf;
+	/** The scenes that are built with the realistic look. */
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<USceneComponent>> RealSets;
+	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> SceneScrollers;
+	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> FlameCards;
+	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> SceneFill;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FlameMat;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> FlameCard;
+	/** Where the car stands. A real one longer than a van stands further back, so that its front, and not its middle, stays clear of the people. */
+	FVector CarSpot(const FWRStageDef& D) const;
+	bool IsRealStage(const FString& Stage) const { return Stage == TEXT("bus_wreck") ? bRealWreck : RealSets.Contains(Stage); }
+	void InitRealScenes();
+	void BuildRealScenes();
+	void BuildRealScene(const FString& Stage, const FWRJ& J);
+	void BuildSceneSnow(USceneComponent* Parent, const FWRJ& J, const FWRStageDef& D);
+	void BuildSceneFire(USceneComponent* Parent, const FWRJ& J);
+	void MakeFlame();
+	void ShowRealScene(bool bReal);
+	void SetCarLamps(const FSceneLook& Look);
+	void TickScene(float Dt);
+	void ScrollScene(float Dt);
+	/** Sits somebody down at their spot if the scene has a seat there. */
+	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
+	USceneComponent* AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas);
+	USceneComponent* AddSeqPerson(bool bReal, const TCHAR* RealId, const TCHAR* Slot, const FVector& Loc, float Yaw, const FLinearColor& Coat, float Scale);
+	void TickSeqPeople(float Dt);
 	UMaterialInterface* RealMaterial(const FWRJ& M);
 	USkeletalMeshComponent* AddRealPerson(USceneComponent* Parent, const FString& Who, float Phase);
 	void PoseReal(USkeletalMeshComponent* Base, const FString& Who, bool bSit, bool bDrive, float Phase);
