@@ -23,6 +23,7 @@ function describe(s) {
   for (const c of s.choices || []) o += `C:${c.id}|${c.label}|${c.locked ? 1 : 0}|${c.hint || ''}\n`;
   if (s.type === 'pick') { for (const x of s.options) o += `O:${x.id}|${x.label}\n`; o += `M:${s.min}|${s.max}|${s.confirm}|${s.none}\n`; }
   else if (s.type === 'ration') { for (const p of s.people) o += `R:${p.id}|${p.name}|${p.hunger}\n`; o += `K:${s.stock.food}|${s.stock.water}\n`; }
+  else if (s.type === 'scavenge') { for (const p of s.pickups) o += `U:${p.kind}|${p.item || ''}|${p.label}|${p.reach}\n`; o += `T:${s.timeLimit}|${s.carryLimit}|${s.site}|${s.siteSeed}|${s.glow ? 1 : 0}|${s.scavengers.join(',')}\n`; }
   else if (s.type === 'ending') {
     o += `E:${s.result}|${s.seed}\n`;
     for (const b of s.bad || []) o += 'B:' + b + '\n';
@@ -49,6 +50,11 @@ for (let i = 1; i <= runs; i++) {
       const ids = s.options.map(x => x.id); const n = Math.floor(pr() * (Math.min(s.max, ids.length) + 1));
       for (let k = 0; k < n; k++) { const j = k + Math.floor(pr() * (ids.length - k)); [ids[k], ids[j]] = [ids[j], ids[k]]; }
       const sel = ids.slice(0, n); step = sel.join(','); g.act(sel);
+    } else if (s.type === 'scavenge') {
+      const picked = [];
+      for (let k = 0; k < s.pickups.length; k++) if (pr() < 0.7 && picked.length < s.carryLimit) picked.push(k);
+      const late = pr() < 0.1;
+      step = picked.join(',') + (late ? '|late' : '|in time'); g.act({ picked, late });
     } else {
       const lv = {}; const ids = s.people.map(p => p.id);
       for (const id of ids) lv[id] = s.levels[Math.floor(pr() * s.levels.length)].id;

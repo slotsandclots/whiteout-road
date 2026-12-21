@@ -5,7 +5,7 @@ const path = require('path');
 const { Game, loadData } = require('./engine.js');
 const data = loadData(path.join(__dirname, '..', 'data'));
 const runs = +process.argv[2] || 2000; const policy = process.argv[3] || 'random';
-const results = {}; let alive = 0, ledg = 0; const problems = new Set(); const seenEvents = {}; const epi = {}; let steps = 0;
+const results = {}; let alive = 0, ledg = 0; const problems = new Set(); const seenEvents = {}; const epi = {}; let steps = 0; const scav = { sites: 0, found: 0, carried: 0 };
 const check = (t, where) => { if (typeof t !== 'string' || /\{[a-zA-Z]+\}|undefined|NaN|\bnull\b/.test(t) || /\byou (is|was|comes|goes)\b/i.test(t)) problems.add(where + ': ' + t); };
 for (let i = 1; i <= runs; i++) {
   const g = new Game(data, i * 7919); let r = g.rand; let guard = 0;
@@ -31,6 +31,13 @@ for (let i = 1; i <= runs; i++) {
       const o = s.options.slice().sort(() => Math.random() - 0.5);
       const n = policy === 'sensible' ? Math.min(o.length, s.title.includes('watch') ? 1 : 2) : rnd(Math.min(s.max, o.length) + 1);
       g.act(o.slice(0, n).map(x => x.id));
+    } else if (s.type === 'scavenge') {
+      // a simple walk: bring back a random 50 to 90 percent of what is there, up to the carry limit; late one time in ten
+      s.pickups.forEach(p => check(p.label, 'pickup'));
+      const idx = s.pickups.map((p, i) => i).sort(() => Math.random() - 0.5);
+      const n = Math.min(s.carryLimit, Math.round(idx.length * (0.5 + Math.random() * 0.4)));
+      scav.sites++; scav.found += idx.length; scav.carried += n;
+      g.act({ picked: idx.slice(0, n), late: Math.random() < 0.1 });
     } else if (s.type === 'ration') {
       const lv = {}; const ids = s.people.map(p => p.id);
       if (policy === 'sensible') {
@@ -49,8 +56,10 @@ for (let i = 1; i <= runs; i++) {
   g.S.seen.forEach(id => seenEvents[id] = (seenEvents[id] || 0) + 1);
 }
 console.log(`${runs} runs, policy ${policy}, ${steps} screens`);
+console.log('arrived', (100 * (results.arrived || 0) / runs).toFixed(1) + '%');
 console.log('endings:', results, 'avg companions on arrival:', (alive / (results.arrived || 1)).toFixed(2), 'avg ledger:', (ledg / (results.arrived || 1)).toFixed(2));
 console.log('events never seen:', data.events.filter(e => !seenEvents[e.id]).map(e => e.id));
-console.log('special:', seenEvents.x_empty_tank, seenEvents.x_last_resort);
+console.log('special:', seenEvents.x_empty_tank, seenEvents.x_last_resort, '(empty tank in', (100 * (seenEvents.x_empty_tank || 0) / runs).toFixed(0) + '% of runs)');
+console.log('scavenging: sites per run', (scav.sites / runs).toFixed(2), 'pickups per site', (scav.found / (scav.sites || 1)).toFixed(1), 'carried per site', (scav.carried / (scav.sites || 1)).toFixed(1));
 console.log('epilogues never seen:', data.companions.flatMap(c => c.epilogues.map(e => e.id)).filter(id => !epi[id]));
 console.log('text problems:', problems.size); [...problems].slice(0, 25).forEach(p => console.log('  ', p));

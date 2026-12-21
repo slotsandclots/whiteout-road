@@ -19,7 +19,7 @@ TSharedPtr<const FWRData> UWRGame::LoadData(const FString& Dir, FString& OutErro
 	struct FFile { const TCHAR* Name; FWRJ* Target; };
 	const FFile Files[] = {
 		{ TEXT("config"), &Data->Config }, { TEXT("companions"), &Data->Companions }, { TEXT("opening_wreck"), &Data->Opening },
-		{ TEXT("map"), &Data->Map }, { TEXT("events"), &Data->Events }, { TEXT("ending"), &Data->Ending } };
+		{ TEXT("map"), &Data->Map }, { TEXT("events"), &Data->Events }, { TEXT("ending"), &Data->Ending }, { TEXT("scavenge"), &Data->Scavenge } };
 	for (const FFile& F : Files)
 	{
 		const FString Path = FPaths::Combine(Dir, FString(F.Name) + TEXT(".json"));
@@ -210,6 +210,13 @@ void UWRGame::ActPick(const TArray<FString>& Ids)
 		const bool bKnown = Screen.Options.ContainsByPredicate([&](const FWRPickOption& O) { return O.Id == Id; });
 		if (bKnown && !In.Ids.Contains(Id) && In.Ids.Num() < Screen.Max) { In.Ids.Add(Id); }
 	}
+	Act(In);
+}
+
+void UWRGame::ActScavenge(const TArray<int32>& Picked, bool bLate)
+{
+	if (Screen.Type != EWRScreenType::Scavenge) { return; }
+	FWRInput In; In.Picked = Picked; In.bLate = bLate;
 	Act(In);
 }
 
@@ -1413,14 +1420,137 @@ void UWRGame::Stop()
 		LastStopEvent = (*Ev)[TEXT("id")].S();
 		FWRCtx Extra;
 		Extra.Scav = Ids;
-		RunEvent(Ev, Extra, [this, Ids]() { if (!Over.IsEmpty()) { EndFail(); } else { AfterScavenge(Ids); } }, TArray<FString>());
+		RunEvent(Ev, Extra, [this, Ids]() { if (!Over.IsEmpty()) { EndFail(); } else { Scavenge(Ids); } }, TArray<FString>());
 	});
 }
 
-void UWRGame::AfterScavenge(const TArray<FString>& Ids)
+namespace
+{
+	FWRJ WRJStr(const FString& S) { FWRJ V; V.Type = FWRJ::EType::Str; V.Str = S; return V; }
+	FWRJ WRJNum(double N) { FWRJ V; V.Type = FWRJ::EType::Num; V.Num = N; return V; }
+	// A small effect object, like the literals the reference passes to applyFx.
+	FWRJ WRFx(const TCHAR* Op, const TCHAR* Key, const FWRJ& Val, const TCHAR* Key2 = nullptr, const FWRJ& Val2 = FWRJ())
+	{
+		FWRJ F; F.Type = FWRJ::EType::Obj;
+		F.Keys.Add(TEXT("op")); F.Vals.Add(WRJStr(Op));
+		F.Keys.Add(Key); F.Vals.Add(Val);
+		if (Key2) { F.Keys.Add(Key2); F.Vals.Add(Val2); }
+		return F;
+	}
+}
+
+// ---------- hands-on scavenging: the site is generated here, walked in the game, and the haul comes back as input
+void UWRGame::Scavenge(const TArray<FString>& Ids)
+{
+	const FWRJ& V = D->Scavenge;
+	const FWRJ& N = NodeJ();
+	const FString& NodeType = N[TEXT("type")].S();
+	const FString SiteId = V[TEXT("sites")].Has(*NodeType) ? NodeType : V[TEXT("defaultSite")].S();
+	const FWRJ& Site = V[TEXT("sites")][SiteId];
+	TArray<FString> Live;
+	for (const FString& Id : Ids) { if (P(Id).bAlive) { Live.Add(Id); } }
+
+	const FWRJ& Loot = Site[TEXT("loot")];
+	TArray<double> LootW;
+	for (const FWRJ& W : Loot.Vals) { LootW.Add(W.N()); }
+	const int32 Lo = Site[TEXT("pickups")][0].I(), Hi = Site[TEXT("pickups")][1].I();
+	int32 Count = Lo + FMath::FloorToInt32(Rand() * (Hi - Lo + 1));
+	const FWRJ& Skills = V[TEXT("skills")];
+	for (int32 i = 0; i < Skills.Keys.Num(); ++i)
+	{
+		if (Skills.Vals[i][TEXT("pickups")].Truthy() && !HasSkill(Skills.Keys[i], &Live).IsEmpty()) { Count += Skills.Vals[i][TEXT("pickups")].I(); }
+	}
+	TArray<FWRPickup> Pickups;
+	auto AddKind = [&Pickups](const FString& Kind, const FString& Item) { FWRPickup Pk; Pk.Kind = Kind; Pk.Item = Item; Pickups.Add(Pk); };
+	for (int32 i = 0; i < Count; ++i) { AddKind(Loot.Keys[Weighted(LootW)], FString()); }
+	for (int32 i = 0; i < Skills.Keys.Num(); ++i)
+	{
+		const FWRJ& Extra = Skills.Vals[i][TEXT("extra")];
+		if (Extra.Truthy() && !HasSkill(Skills.Keys[i], &Live).IsEmpty())
+		{
+			for (int32 k = 0; k < Extra.Keys.Num(); ++k) { for (int32 c = 0; c < Extra.Vals[k].I(); ++c) { AddKind(Extra.Keys[k], FString()); } }
+		}
+	}
+	for (const FWRJ& Rr : V[TEXT("rare")].Arr)
+	{
+		const FString& Item = Rr[TEXT("item")].S();
+		if (Items.Contains(Item) || Flags.Contains(TEXT("spawned_") + Item)) { continue; }
+		if (Rr[TEXT("sites")].Truthy() && !Rr[TEXT("sites")].Includes(SiteId)) { continue; }
+		if (Rand() < Rr[TEXT("chance")].N())
+		{
+			AddKind(TEXT("item"), Item);
+			if (Rr[TEXT("once")].Truthy()) { Flags.Add(TEXT("spawned_") + Item); }
+		}
+	}
+	// the better finds sit further from the car: 0 near, 1 middle, 2 far or inside
+	TArray<double> Score;
+	for (const FWRPickup& Pk : Pickups) { Score.Add(V[TEXT("value")][Pk.Kind].N() + Rand() * V[TEXT("valueJitter")].N()); }
+	TArray<int32> Order;
+	for (int32 i = 0; i < Pickups.Num(); ++i) { Order.Add(i); }
+	Order.StableSort([&Score](int32 A, int32 B) { return Score[A] > Score[B]; });
+	const int32 Far = FMath::FloorToInt32((double)Pickups.Num() * V[TEXT("farShare")].N() + 0.5);
+	const int32 Mid = FMath::FloorToInt32((double)Pickups.Num() * V[TEXT("midShare")].N() + 0.5);
+	for (int32 Rank = 0; Rank < Order.Num(); ++Rank) { Pickups[Order[Rank]].Reach = Rank < Far ? 2 : (Rank < Far + Mid ? 1 : 0); }
+	for (FWRPickup& Pk : Pickups)
+	{
+		Pk.Label = Pk.Kind == TEXT("item") ? Cfg(TEXT("items"), Pk.Item)[TEXT("label")].S() : V[TEXT("visuals")][Pk.Kind][TEXT("label")].S();
+	}
+	const bool bScout = !HasSkill(V[TEXT("glowSkill")].S(), &Live).IsEmpty();
+
+	FWRScreen S;
+	S.Type = EWRScreenType::Scavenge;
+	S.Title = N[TEXT("name")].S();
+	S.Stage = NodeType == TEXT("town") ? TEXT("town_street") : (NodeType == TEXT("cabin") ? TEXT("cabin") : TEXT("roadside"));
+	S.Paras.Add(V[TEXT("text")][TEXT("intro")].S());
+	S.Paras.Add(V[TEXT("text")][TEXT("hint")].S());
+	S.Pickups = Pickups;
+	S.TimeLimit = V[TEXT("timer")][TEXT("base")].I() + V[TEXT("timer")][TEXT("weather")][Weather].I() + (bScout ? V[TEXT("timer")][TEXT("scoutBonus")].I() : 0);
+	S.CarryLimit = V[TEXT("carryPerScavenger")].I() * FMath::Max(1, Live.Num());
+	S.SiteSeed = (int32)(int64)FMath::FloorToDouble(Rand() * 2147483647.0);
+	S.Site = SiteId;
+	S.bGlow = bScout;
+	S.Scavengers = Live;
+	const int32 CarryLimit = S.CarryLimit;
+
+	Show(S, [this, Ids, Pickups, CarryLimit](const FWRInput& In)
+	{
+		const FWRJ& V2 = D->Scavenge;
+		TArray<int32> Picked;
+		for (int32 i : In.Picked) { if (Pickups.IsValidIndex(i) && !Picked.Contains(i)) { Picked.Add(i); } }
+		if (Picked.Num() > CarryLimit) { Picked.SetNum(CarryLimit); }
+		TArray<FString> Paras, Notes;
+		if (In.bLate)
+		{
+			const int32 Drop = FMath::CeilToInt32((double)Picked.Num() * V2[TEXT("late")][TEXT("dropFraction")].N());
+			for (int32 i = Picked.Num() - 1; i > 0; --i) { Picked.Swap(i, FMath::FloorToInt32(Rand() * (i + 1))); }
+			Picked.RemoveAt(0, FMath::Min(Drop, Picked.Num()));
+			Paras.Add(V2[TEXT("late")][TEXT("text")].S());
+			if (Drop) { Notes.Add(FString::Printf(TEXT("Dropped in the dark: %d"), Drop)); }
+			for (const FString& Id : Ids) { if (P(Id).bAlive) { P(Id).bTired = true; } }
+			ApplyOne(WRFx(TEXT("morale"), TEXT("n"), WRJNum(V2[TEXT("late")][TEXT("morale")].N())), FWRCtx(), Notes);
+		}
+		TMap<FString, int32> Got;
+		TArray<FString> GotItems;
+		for (int32 i : Picked)
+		{
+			const FWRPickup& Pk = Pickups[i];
+			if (Pk.Kind == TEXT("item")) { GotItems.Add(Pk.Item); } else { Got.FindOrAdd(Pk.Kind) += 1; }
+		}
+		for (const FWRJ& R : D->Config[TEXT("resources")].Arr)
+		{
+			const int32 Num = Got.FindRef(R[TEXT("id")].S());
+			if (Num) { ApplyOne(WRFx(TEXT("res"), TEXT("res"), WRJStr(R[TEXT("id")].S()), TEXT("n"), WRJNum(Num)), FWRCtx(), Notes); }
+		}
+		for (const FString& It : GotItems) { ApplyOne(WRFx(TEXT("item"), TEXT("item"), WRJStr(It)), FWRCtx(), Notes); }
+		Paras.Insert(Picked.Num() ? V2[TEXT("text")][TEXT("back")].S() : V2[TEXT("text")][TEXT("backEmpty")].S(), 0);
+		AfterScavenge(Ids, Paras, Notes);
+	});
+}
+
+void UWRGame::AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes)
 {
 	const FWRJ& R = D->Config[TEXT("rules")];
-	TArray<FString> Paras, Notes;
+	TArray<FString> Paras = Lead, Notes = LeadNotes;
 	for (const FString& Id : Ids)
 	{
 		if (Id == TEXT("player") || !P(Id).bAlive) { continue; }
@@ -1433,13 +1563,6 @@ void UWRGame::AfterScavenge(const TArray<FString>& Ids)
 			if (bText) { Paras.Add(Fmt(Hook[TEXT("text")].S(), Ctx)); }
 			const TArray<FString> N = ApplyFx(Hook[TEXT("fx")], Ctx);
 			if (bText) { Notes.Append(N); }
-		}
-		if (P(Id).Skill == TEXT("scrounger"))
-		{
-			Paras.Add(Fmt(R[TEXT("scrounger")][TEXT("text")].S(), Ctx));
-			const TArray<FWRJ>& Loot = R[TEXT("scrounger")][TEXT("loot")].Arr;
-			const FWRJ& One = Loot[FMath::FloorToInt32(Rand() * Loot.Num())];
-			ApplyOne(One, Ctx, Notes);
 		}
 	}
 	if (Weather == TEXT("storm") || Weather == TEXT("whiteout"))
@@ -1728,7 +1851,7 @@ TArray<FString> UWRGame::GetPresentCompanions() const
 FString UWRGame::DescribeScreen() const
 {
 	const FWRScreen& S = Screen;
-	static const TCHAR* TypeNames[] = { TEXT("scene"), TEXT("pick"), TEXT("ration"), TEXT("ending") };
+	static const TCHAR* TypeNames[] = { TEXT("scene"), TEXT("pick"), TEXT("ration"), TEXT("scavenge"), TEXT("ending") };
 	FString Out = FString::Printf(TEXT("#%s|%s|%s|%s|%d\n"), TypeNames[(int32)S.Type], *S.Title, *S.Stage, *S.Cine, S.bMap ? 1 : 0);
 	for (const FString& Pa : S.Paras) { Out += TEXT("P:") + Pa + TEXT("\n"); }
 	for (const FString& N : S.Notes) { Out += TEXT("N:") + N + TEXT("\n"); }
@@ -1742,6 +1865,11 @@ FString UWRGame::DescribeScreen() const
 	{
 		for (const FWRRationPerson& R : S.People) { Out += FString::Printf(TEXT("R:%s|%s|%d\n"), *R.Id, *R.Name, R.Hunger); }
 		Out += FString::Printf(TEXT("K:%d|%d\n"), S.StockFood, S.StockWater);
+	}
+	else if (S.Type == EWRScreenType::Scavenge)
+	{
+		for (const FWRPickup& Pk : S.Pickups) { Out += FString::Printf(TEXT("U:%s|%s|%s|%d\n"), *Pk.Kind, *Pk.Item, *Pk.Label, Pk.Reach); }
+		Out += FString::Printf(TEXT("T:%d|%d|%s|%d|%d|%s\n"), S.TimeLimit, S.CarryLimit, *S.Site, S.SiteSeed, S.bGlow ? 1 : 0, *FString::Join(S.Scavengers, TEXT(",")));
 	}
 	else if (S.Type == EWRScreenType::Ending)
 	{
@@ -1799,6 +1927,18 @@ FString UWRGame::AutoStep(uint32& PolicyState)
 		for (const FWRRationPerson& R : S.People) { Bits.Add(R.Id + TEXT("=") + Lv[R.Id]); }
 		ActRation(Lv);
 		return TEXT("> ") + FString::Join(Bits, TEXT(","));
+	}
+	if (S.Type == EWRScreenType::Scavenge)
+	{
+		TArray<int32> Picked;
+		TArray<FString> Bits;
+		for (int32 i = 0; i < S.Pickups.Num(); ++i)
+		{
+			if (Mulberry(PolicyState) < 0.7 && Picked.Num() < S.CarryLimit) { Picked.Add(i); Bits.Add(FString::FromInt(i)); }
+		}
+		const bool bLate = Mulberry(PolicyState) < 0.1;
+		ActScavenge(Picked, bLate);
+		return TEXT("> ") + FString::Join(Bits, TEXT(",")) + (bLate ? TEXT("|late") : TEXT("|in time"));
 	}
 	return TEXT("> !ending");
 }

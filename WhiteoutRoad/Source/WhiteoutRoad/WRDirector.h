@@ -27,6 +27,23 @@ struct FWRShot
 	float FOV = 60.f;
 };
 
+/** One label floating over something that can be picked up. Screen is in viewport pixels. */
+struct FWRWalkLabel
+{
+	FVector2D Screen = FVector2D::ZeroVector;
+	FString Text;
+	float Alpha = 1.f;
+};
+
+/** Everything the HUD draws while the player is out of the car on foot. Refreshed every frame. */
+struct FWRWalkHud
+{
+	float TimeLeft = 0.f, TimeTotal = 1.f;
+	int32 Carried = 0, CarryLimit = 0;
+	FString CarriedText, Prompt, SiteLabel, Hint;
+	TArray<FWRWalkLabel> Labels;
+};
+
 /** Where things stand on one stage. */
 struct FWRStageDef
 {
@@ -62,6 +79,12 @@ public:
 	void PickPeople(const TArray<FString>& Ids);
 	void GiveRations(const TMap<FString, FString>& Levels);
 	void NewRun();
+
+	// Hands-on scavenging: the player walks the site in first person.
+	/** Leaves the car and starts the walk. Only does something on a scavenge screen. */
+	void BeginWalk();
+	bool IsWalking() const { return bWalking; }
+	const FWRWalkHud& GetWalkHud() const { return WalkHud; }
 
 	/** 0 = clear, 1 = black. Read by the HUD every frame. */
 	float GetFadeAlpha() const { return FMath::Clamp(FMath::Max(CutFade, DeathFade), 0.f, 1.f); }
@@ -122,7 +145,42 @@ private:
 	bool bDeath = false;
 	float Clock = 0.f;
 
+	// the walk
+	struct FWalkPickup { FVector Pos = FVector::ZeroVector; int32 Index = 0; bool bTaken = false; TWeakObjectPtr<USceneComponent> Group; };
+	struct FWalkPoint { FVector2D Pos; int32 Reach; };
+	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> WalkParts;
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> WalkLantern;
+	bool bWalking = false;
+	bool bCaptureParts = false;
+	TArray<FBox2D> WalkBlocks;
+	TArray<FWalkPoint> WalkPoints;
+	TArray<FWalkPickup> WalkPickups;
+	TArray<int32> WalkCarried;
+	TArray<FVector2D> WalkTrail;
+	TArray<FString> WalkFollowers;
+	FVector2D WalkPos = FVector2D::ZeroVector;
+	float WalkYaw = 0.f, WalkPitch = 0.f;
+	float WalkTimeLeft = 0.f, WalkTimeTotal = 1.f, WalkClock = 0.f, WalkBob = 0.f;
+	int32 WalkTarget = -1;
+	bool bWalkAtCar = false;
+	FWRWalkHud WalkHud;
+
+	void BuildSite(const FString& SiteId, int32 SiteSeed);
+	void EndWalk(bool bLate);
+	void TickWalk(float Dt);
+	void AutoWalk(float Dt);
+	bool WalkCollides(const FVector2D& P, float Radius) const;
+	bool TryPickup();
+	void SetDaylight(float Light, bool bWalkLook);
+	FVector SiteOrigin() const;
+
 	// automation
+	FString AutoWalkMode;
+	float WalkTimeScale = 1.f;
+	int32 AutoWalkStage = 0;
+	float AutoWalkClock = 0.f;
+	FVector2D AutoWalkFrom = FVector2D::ZeroVector;
+	float AutoWalkYawFrom = 0.f;
 	int32 AutoSteps = 0;
 	float AutoShotAt = -1.f, AutoQuitAt = -1.f;
 	FString AutoShotName;

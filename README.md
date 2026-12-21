@@ -24,6 +24,7 @@ epilogues, five ways to fail, and one bad arrival.
 - `opening_wreck.json`: the crash cinematic, the salvage options (5 actions; the bus lurches after 3), the boarding rules and the last look.
 - `map.json`: nodes (type, day, fuel cost, camp options, map position) and edges.
 - `events.json`: every event. `deck` is `stop`, `road`, `night` or `special`.
+- `scavenge.json`: hands-on scavenging. The light timer (base, weather, scout bonus), carry limit, the cost of being late, what each kind of site holds (`pickups` range and `loot` weights), what each skill adds, the rare items, how far from the car the better finds sit, and the look of each pickup.
 - `ending.json`: arrival text, ledger, the player's closing lines, the bad arrival, and the fail endings.
 
 ### Event shape
@@ -45,8 +46,14 @@ Every object type uses a fixed set of keys, so each maps to one struct.
 ## The loop
 
 1. **Opening.** Crash, survivors, a random car, 5 salvage actions, then survivors come to the car one at a time.
-2. **Each of 3 days.** Dawn report (starvation, untreated wounds, desertion, mutiny, weather). Morning: treat, repair, hand out rations. Road: pick the next stop, pay fuel, one road event. Stop: send up to two scavengers, one stop event. Night: pick a camp, set the watch, one night event.
+2. **Each of 3 days.** Dawn report (starvation, untreated wounds, desertion, mutiny, weather). Morning: treat, repair, hand out rations. Road: pick the next stop, pay fuel, one road event. Stop: send up to two scavengers, one stop event, then walk the site yourself. Night: pick a camp, set the watch, one night event.
 3. **Day 4.** The last leg to the coast, then the arrival, the ledger and the epilogues.
+
+### Scavenging on foot
+
+After the stop event, if anybody went, you get out of the car and walk the place in first person (W A S D, mouse, E or click to pick up, E at the car to leave). There are four kinds of site: highway services, main street, farm, cabin. What is lying around is rolled from `scavenge.json` with the run seed: each pickup is one unit of a resource, or rarely an item. The better finds sit further from the car or indoors. You have about 75 seconds of light (less in a storm, more with a Scout) and can carry 6 things per scavenger. Stay out past dark and you drop half of what you carry, the scavengers are worn out and morale falls. Scrounger: 3 more things to find. Scout: finds glow. Mechanic, Medic, Cook: extra fuel, medicine, food.
+
+The rules side is one more screen type, `scavenge`, which lists the pickups; the answer is `{ picked: [indexes], late: bool }`. Driving stays choice-based.
 
 Runs end early by starvation, an empty tank, a raid, untreated wounds, or the crew taking the car and leaving you.
 
@@ -66,7 +73,8 @@ The whole game is C++; there are no Blueprint or map assets. The world is built 
 | `WRGame` | The rules (`UWRGame`): a 1:1 port of `reference/engine.js`. One screen out, one input in. |
 | `WRScreen.h` | The screen struct the UI draws. |
 | `WRJson` | Small JSON reader that keeps key order, so the port reads data the way the reference does. |
+| `WRWalk.cpp` | The first-person walk: builds the four kinds of site, collision, pickups, the light timer. Part of `WRDirector`. |
 | `WRDirector` | Game mode, the seven sets, the car, the people, camera shots, snow, fades. |
-| `SWRHud` | The interface in Slate: status strip, map, text and choices, people picker, rations, ending and ledger. |
+| `SWRHud` | The interface in Slate: status strip, map, text and choices, people picker, rations, the walk overlay, ending and ledger. |
 | `WRCheckCommandlet` | The headless check (`-run=WRCheck`). |
 | `reference/trace.js` | Writes the same transcript from the reference, for the comparison. |

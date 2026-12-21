@@ -1,0 +1,220 @@
+{
+  "timer": {
+    "base": 75,
+    "weather": {
+      "storm": -15,
+      "whiteout": -25
+    },
+    "scoutBonus": 10
+  },
+  "carryPerScavenger": 6,
+  "late": {
+    "dropFraction": 0.5,
+    "morale": -1,
+    "text": "The light goes before you are back. You find the car by its headlights, falling twice, and half of what you were carrying is somewhere behind you in the snow."
+  },
+  "text": {
+    "intro": "The place is yours for as long as the light holds. Whatever you can carry back to the car before dark, you keep.",
+    "hint": "Walk: W A S D. Look: mouse. Pick up: E or click. Go back to the car and press E to leave.",
+    "back": "You load what you carried into the car.",
+    "backEmpty": "You come back to the car with empty hands."
+  },
+  "value": {
+    "food": 2,
+    "water": 1,
+    "fuel": 3,
+    "med": 3,
+    "scrap": 1,
+    "item": 6
+  },
+  "valueJitter": 2.5,
+  "farShare": 0.3,
+  "midShare": 0.35,
+  "sites": {
+    "highway": {
+      "label": "Highway services",
+      "pickups": [
+        6,
+        9
+      ],
+      "loot": {
+        "fuel": 1.5,
+        "scrap": 4,
+        "water": 1,
+        "food": 1,
+        "med": 1
+      }
+    },
+    "town": {
+      "label": "Main street",
+      "pickups": [
+        6,
+        9
+      ],
+      "loot": {
+        "food": 3,
+        "water": 2,
+        "med": 3,
+        "scrap": 1,
+        "fuel": 0
+      }
+    },
+    "backroads": {
+      "label": "Farm",
+      "pickups": [
+        5,
+        8
+      ],
+      "loot": {
+        "food": 2,
+        "scrap": 4,
+        "fuel": 0.7,
+        "water": 1,
+        "med": 1
+      }
+    },
+    "cabin": {
+      "label": "Cabin",
+      "pickups": [
+        4,
+        7
+      ],
+      "loot": {
+        "food": 2,
+        "water": 1,
+        "med": 2,
+        "scrap": 2,
+        "fuel": 0
+      }
+    }
+  },
+  "defaultSite": "backroads",
+  "skills": {
+    "scrounger": {
+      "pickups": 3
+    },
+    "mechanic": {
+      "extra": {
+        "fuel": 1
+      }
+    },
+    "medic": {
+      "extra": {
+        "med": 2
+      }
+    },
+    "cook": {
+      "extra": {
+        "food": 2
+      }
+    }
+  },
+  "glowSkill": "scout",
+  "rare": [
+    {
+      "item": "blankets",
+      "chance": 0.1,
+      "once": false
+    },
+    {
+      "item": "rifle",
+      "chance": 0.08,
+      "once": true,
+      "sites": [
+        "highway",
+        "backroads"
+      ]
+    }
+  ],
+  "visuals": {
+    "food": {
+      "label": "Tin of food",
+      "shape": "cylinder",
+      "color": [
+        0.75,
+        0.6,
+        0.2
+      ],
+      "size": [
+        14,
+        14,
+        16
+      ]
+    },
+    "water": {
+      "label": "Bottle of water",
+      "shape": "cylinder",
+      "color": [
+        0.15,
+        0.4,
+        0.9
+      ],
+      "size": [
+        10,
+        10,
+        28
+      ]
+    },
+    "fuel": {
+      "label": "Can of fuel",
+      "shape": "cube",
+      "color": [
+        0.8,
+        0.08,
+        0.05
+      ],
+      "size": [
+        30,
+        16,
+        36
+      ]
+    },
+    "med": {
+      "label": "Medicine",
+      "shape": "cube",
+      "color": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "size": [
+        24,
+        16,
+        16
+      ],
+      "cross": [
+        0.85,
+        0.05,
+        0.05
+      ]
+    },
+    "scrap": {
+      "label": "Scrap parts",
+      "shape": "cone",
+      "color": [
+        0.4,
+        0.42,
+        0.45
+      ],
+      "size": [
+        26,
+        26,
+        20
+      ]
+    },
+    "item": {
+      "label": "Something useful",
+      "shape": "sphere",
+      "color": [
+        1,
+        0.8,
+        0.3
+      ],
+      "size": [
+        26,
+        26,
+        26
+      ]
+    }
+  }
+}

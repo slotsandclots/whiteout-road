@@ -24,6 +24,23 @@ private:
 	TWeakObjectPtr<AWRDirector> Director;
 };
 
+/** Everything on screen during a walk: light-left bar, what you carry, labels over the things lying around. */
+class SWRWalk : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SWRWalk) {}
+		SLATE_ARGUMENT(TWeakObjectPtr<AWRDirector>, Director)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs);
+	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(1280, 720); }
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
+		int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
+
+private:
+	TWeakObjectPtr<AWRDirector> Director;
+};
+
 /**
  * The whole interface, built in code: status strip, map, the lower-third panel with text and choices,
  * the people picker, the rations screen and the ending with its ledger. Mouse only.
@@ -61,5 +78,6 @@ private:
 	TSharedRef<SWidget> BuildSceneBody();
 	TSharedRef<SWidget> BuildPickBody();
 	TSharedRef<SWidget> BuildRationBody();
+	TSharedRef<SWidget> BuildScavengeBody();
 	TSharedRef<SWidget> BuildEnding();
 };

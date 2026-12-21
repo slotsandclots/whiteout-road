@@ -10,6 +10,7 @@ enum class EWRScreenType : uint8
 	Scene,   // text + one choice out of a list
 	Pick,    // choose between Min and Max people
 	Ration,  // one ration level per person
+	Scavenge,// walk the site and bring back pickups
 	Ending   // the run is over
 };
 
@@ -49,6 +50,20 @@ struct FWRRationLevel
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 Food = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 Water = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 Hunger = 0;
+};
+
+/** One thing lying around a site. */
+USTRUCT(BlueprintType)
+struct FWRPickup
+{
+	GENERATED_BODY()
+	/** A resource id (food, water, fuel, med, scrap) or "item". */
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Kind;
+	/** Item id when Kind is "item". */
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Item;
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Label;
+	/** 0 near the car, 1 further in, 2 far away or inside. */
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 Reach = 0;
 };
 
 USTRUCT(BlueprintType)
@@ -98,6 +113,15 @@ struct FWRScreen
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FWRRationLevel> Levels;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 StockFood = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 StockWater = 0;
+
+	// Scavenge
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FWRPickup> Pickups;
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 TimeLimit = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 CarryLimit = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Site;
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 SiteSeed = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") bool bGlow = false;
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FString> Scavengers;
 
 	// Ending
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Result;

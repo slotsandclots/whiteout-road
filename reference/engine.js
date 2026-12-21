@@ -2,6 +2,8 @@
 // This file is the tested specification of the demo's rules. The UE5 C++ game logic
 // (UWRGame) is a port of it: same data files, same phases, same formulas.
 // It has no UI. It exposes one screen at a time (game.screen) and one input (game.act).
+// Screen types: scene (act with a choice id), pick (array of ids), ration ({id: level}),
+// scavenge ({picked: [pickup indexes], late: bool}) and ending.
 'use strict';
 
 function mulberry32(a) {
@@ -509,11 +511,57 @@ class Game {
       const fresh = pool0.filter(e => !S.seen.includes(e.id));
       const ev = this.pick(fresh.length ? fresh : pool0);
       S.lastStopEvent = ev.id;
-      this.runEvent(ev, { scav: ids }, () => (S.over ? this.endFail() : this.afterScavenge(ids)), []);
+      this.runEvent(ev, { scav: ids }, () => (S.over ? this.endFail() : this.scavenge(ids)), []);
     });
   }
-  afterScavenge(ids) {
-    const S = this.S; const R = this.D.config.rules; const paras = []; const notes = [];
+  // ---------- hands-on scavenging: the site is generated here, walked in the game, and the haul comes back as input
+  scavenge(ids) {
+    const S = this.S; const V = this.D.scavenge; const n = this.node();
+    const siteId = V.sites[n.type] ? n.type : V.defaultSite; const site = V.sites[siteId];
+    const live = ids.filter(id => this.P(id).alive);
+    const kinds = Object.keys(site.loot);
+    let count = site.pickups[0] + Math.floor(this.rand() * (site.pickups[1] - site.pickups[0] + 1));
+    for (const [sk, mod] of Object.entries(V.skills)) if (mod.pickups && this.hasSkill(sk, live)) count += mod.pickups;
+    const pickups = [];
+    for (let i = 0; i < count; i++) pickups.push({ kind: this.weighted(kinds, k => site.loot[k]), item: null });
+    for (const [sk, mod] of Object.entries(V.skills)) if (mod.extra && this.hasSkill(sk, live)) for (const [k, c] of Object.entries(mod.extra)) for (let i = 0; i < c; i++) pickups.push({ kind: k, item: null });
+    for (const r of V.rare) {
+      if (S.items[r.item] || S.flags['spawned_' + r.item]) continue;
+      if (r.sites && !r.sites.includes(siteId)) continue;
+      if (this.rand() < r.chance) { pickups.push({ kind: 'item', item: r.item }); if (r.once) S.flags['spawned_' + r.item] = true; }
+    }
+    // the better finds sit further from the car: 0 near, 1 middle, 2 far or inside
+    const score = pickups.map(p => V.value[p.kind] + this.rand() * V.valueJitter);
+    const order = pickups.map((p, i) => i).sort((a, b) => score[b] - score[a]);
+    const far = Math.round(pickups.length * V.farShare); const mid = Math.round(pickups.length * V.midShare);
+    order.forEach((i, rank) => { pickups[i].reach = rank < far ? 2 : (rank < far + mid ? 1 : 0); });
+    for (const p of pickups) p.label = p.kind === 'item' ? this.cfg('items', p.item).label : V.visuals[p.kind].label;
+    const scout = !!this.hasSkill(V.glowSkill, live);
+    const timeLimit = V.timer.base + (V.timer.weather[S.weather] || 0) + (scout ? V.timer.scoutBonus : 0);
+    const carryLimit = V.carryPerScavenger * Math.max(1, live.length);
+    const siteSeed = Math.floor(this.rand() * 2147483647);
+    const stage = n.type === 'town' ? 'town_street' : (n.type === 'cabin' ? 'cabin' : 'roadside');
+    this.show({ type: 'scavenge', title: n.name, stage, paras: [V.text.intro, V.text.hint], pickups, timeLimit, carryLimit, site: siteId, siteSeed, glow: scout, scavengers: live, choices: [] }, input => {
+      let picked = [...new Set(input.picked || [])].filter(i => Number.isInteger(i) && i >= 0 && i < pickups.length).slice(0, carryLimit);
+      const paras = []; const notes = [];
+      if (input.late) {
+        const drop = Math.ceil(picked.length * V.late.dropFraction);
+        picked = this.shuffle(picked).slice(drop);
+        paras.push(V.late.text);
+        if (drop) notes.push(`Dropped in the dark: ${drop}`);
+        for (const id of ids) if (this.P(id).alive) this.P(id).tired = true;
+        notes.push(...this.applyFx([{ op: 'morale', n: V.late.morale }], {}));
+      }
+      const got = {}; const items = [];
+      for (const i of picked) { const p = pickups[i]; if (p.kind === 'item') items.push(p.item); else got[p.kind] = (got[p.kind] || 0) + 1; }
+      for (const r of this.D.config.resources) if (got[r.id]) notes.push(...this.applyFx([{ op: 'res', res: r.id, n: got[r.id] }], {}));
+      for (const it of items) notes.push(...this.applyFx([{ op: 'item', item: it }], {}));
+      paras.unshift(picked.length ? V.text.back : V.text.backEmpty);
+      this.afterScavenge(ids, paras, notes);
+    });
+  }
+  afterScavenge(ids, lead, leadNotes) {
+    const S = this.S; const R = this.D.config.rules; const paras = [...(lead || [])]; const notes = [...(leadNotes || [])];
     for (const id of ids) {
       if (id === 'player' || !this.P(id).alive) continue;
       const p = this.P(id); const ctx = { actor: id, scav: ids };
@@ -522,7 +570,6 @@ class Game {
         if (hook.text) paras.push(this.fmt(hook.text, ctx));
         const n = this.applyFx(hook.fx, ctx); if (hook.text) notes.push(...n);
       }
-      if (p.skill === 'scrounger') { paras.push(this.fmt(R.scrounger.text, ctx)); notes.push(...this.applyFx([this.pick(R.scrounger.loot)], ctx)); }
     }
     if (['storm', 'whiteout'].includes(S.weather)) {
       const live = ids.filter(id => this.P(id).alive);
@@ -606,6 +653,6 @@ class Game {
 
 function loadData(dir) {
   const fs = require('fs'); const rd = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
-  return { config: rd('config'), companions: rd('companions'), opening: rd('opening_wreck'), map: rd('map'), events: rd('events'), ending: rd('ending') };
+  return { config: rd('config'), companions: rd('companions'), opening: rd('opening_wreck'), map: rd('map'), events: rd('events'), ending: rd('ending'), scavenge: rd('scavenge') };
 }
 module.exports = { Game, loadData };

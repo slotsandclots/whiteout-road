@@ -106,6 +106,8 @@ void AWRDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("WRShotAt="), AutoShotAt);
 	FParse::Value(Cmd, TEXT("WRQuitAt="), AutoQuitAt);
 	FParse::Value(Cmd, TEXT("WRShotName="), AutoShotName);
+	FParse::Value(Cmd, TEXT("WRAutoWalk="), AutoWalkMode);
+	FParse::Value(Cmd, TEXT("WRWalkTimeScale="), WalkTimeScale);
 
 	Game = NewObject<UWRGame>(this);
 	BuildWorld();
@@ -250,6 +252,7 @@ UStaticMeshComponent* AWRDirector::AddShape(USceneComponent* Parent, UStaticMesh
 	C->SetRelativeLocationAndRotation(Loc, Rot);
 	C->SetRelativeScale3D(Scale);
 	C->RegisterComponent();
+	if (bCaptureParts) { WalkParts.Add(C); }
 	return C;
 }
 
@@ -265,6 +268,7 @@ USceneComponent* AWRDirector::AddGroup(USceneComponent* Parent, const FVector& L
 	G->SetupAttachment(Parent ? Parent : Root.Get());
 	G->SetRelativeLocationAndRotation(Loc, Rot);
 	G->RegisterComponent();
+	if (bCaptureParts) { WalkParts.Add(G); }
 	return G;
 }
 
@@ -280,6 +284,7 @@ UPointLightComponent* AWRDirector::AddPointLight(USceneComponent* Parent, const 
 	L->SetAttenuationRadius(Radius);
 	L->SetCastShadows(bShadow);
 	L->RegisterComponent();
+	if (bCaptureParts) { WalkParts.Add(L); }
 	return L;
 }
 
@@ -298,6 +303,7 @@ USpotLightComponent* AWRDirector::AddSpotLight(USceneComponent* Parent, const FV
 	L->SetCastShadows(bShadow);
 	L->SetVolumetricScatteringIntensity(0.6f);
 	L->RegisterComponent();
+	if (bCaptureParts) { WalkParts.Add(L); }
 	return L;
 }
 
@@ -858,6 +864,12 @@ void AWRDirector::UpdateCamera(float Dt)
 		Rot = FQuat::Slerp(BlendFromRot.Quaternion(), Rot.Quaternion(), A).Rotator();
 		FOV = FMath::Lerp(BlendFromFOV, FOV, A);
 	}
+	if (bWalking)
+	{
+		Pos = SiteOrigin() + FVector(WalkPos.X, WalkPos.Y, 165.f + FMath::Sin(WalkBob) * 3.f);
+		Rot = FRotator(WalkPitch, WalkYaw, 0.f);
+		FOV = 82.f;
+	}
 	if (Camera)
 	{
 		Camera->SetActorLocationAndRotation(Pos, Rot);
@@ -910,6 +922,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 			bInputSet = true;
 		}
 	}
+	if (bWalking) { TickWalk(Dt); }
 	UpdateCamera(Dt);
 	UpdateSnow(Dt);
 
@@ -939,8 +952,15 @@ void AWRDirector::Tick(float DeltaSeconds)
 	{
 		bAutoStepped = true;
 		for (int32 i = 0; i < AutoSteps && Game->GetScreen().Type != EWRScreenType::Ending; ++i) { Game->AutoStep(AutoPolicy); }
+		// -WRAutoWalk=...: carry on to the next stop where there is a site to walk
+		for (int32 i = 0; !AutoWalkMode.IsEmpty() && i < 600 && Game->GetScreen().Type != EWRScreenType::Ending && Game->GetScreen().Type != EWRScreenType::Scavenge; ++i) { Game->AutoStep(AutoPolicy); }
 		OnScreenChanged(true);
 		UE_LOG(LogWhiteout, Display, TEXT("Auto-played %d steps. Now on '%s' (stage '%s', day %d)."), AutoSteps, *Game->GetScreen().Title, *Game->GetScreen().Stage, Game->GetDay());
+	}
+	if (bAutoStepped && !AutoWalkMode.IsEmpty() && AutoWalkStage == 0 && Clock > 4.f && Game->GetScreen().Type == EWRScreenType::Scavenge)
+	{
+		AutoWalkStage = 1;
+		BeginWalk();
 	}
 	if (AutoShotAt > 0.f && !bAutoShot && Clock > AutoShotAt)
 	{

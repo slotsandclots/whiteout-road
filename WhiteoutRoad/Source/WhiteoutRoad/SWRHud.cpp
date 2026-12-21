@@ -2,6 +2,8 @@
 #include "WRDirector.h"
 #include "WRGame.h"
 #include "Brushes/SlateColorBrush.h"
+#include "Fonts/FontMeasure.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Styling/SlateTypes.h"
@@ -124,6 +126,60 @@ int32 SWRMap::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlate
 	return LayerId + 3;
 }
 
+// ================================================================== the walk
+
+void SWRWalk::Construct(const FArguments& InArgs)
+{
+	Director = InArgs._Director;
+	SetVisibility(EVisibility::HitTestInvisible);
+}
+
+int32 SWRWalk::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& MyCullingRect, FSlateWindowElementList& Out, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+{
+	const AWRDirector* Dir = Director.Get();
+	if (!Dir || !Dir->IsWalking()) { return LayerId; }
+	const FWRWalkHud& W = Dir->GetWalkHud();
+	const FVector2D Size = Geo.GetLocalSize();
+	const float Scale = FMath::Max(0.01f, Geo.Scale);
+	const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+
+	// Text centred on a point, on a dark plate so it reads against snow.
+	auto Label = [&](const FVector2D& Centre, const FString& Str, const FSlateFontInfo& F, FLinearColor Color, float Alpha, bool bPlate)
+	{
+		if (Str.IsEmpty()) { return; }
+		const FVector2D TextSize = Measure->Measure(Str, F);
+		const FVector2D At(FMath::Clamp(Centre.X - TextSize.X * 0.5f, 8.f, FMath::Max(8.f, Size.X - TextSize.X - 8.f)), Centre.Y - TextSize.Y * 0.5f);
+		if (bPlate)
+		{
+			FSlateDrawElement::MakeBox(Out, LayerId, Geo.ToPaintGeometry(TextSize + FVector2D(20, 8), FSlateLayoutTransform(At - FVector2D(10, 4))), White(), ESlateDrawEffect::None, FLinearColor(0.f, 0.005f, 0.012f, 0.72f * Alpha));
+		}
+		Color.A *= Alpha;
+		FSlateDrawElement::MakeText(Out, LayerId + 1, Geo.ToPaintGeometry(TextSize + FVector2D(4, 2), FSlateLayoutTransform(At)), Str, F, ESlateDrawEffect::None, Color);
+	};
+
+	// labels floating over what is lying around
+	for (const FWRWalkLabel& L : W.Labels) { Label(L.Screen / Scale, L.Text, Font(13, TEXT("Bold")), ColText, L.Alpha, true); }
+
+	// a dot to aim with, and what E would do
+	FSlateDrawElement::MakeBox(Out, LayerId + 1, Geo.ToPaintGeometry(FVector2D(5, 5), FSlateLayoutTransform(Size * 0.5f - FVector2D(2.5f, 2.5f))), White(), ESlateDrawEffect::None, FLinearColor(1, 1, 1, 0.8f));
+	Label(Size * 0.5f + FVector2D(0, 58), W.Prompt, Font(18, TEXT("Bold")), ColAmber, 1.f, true);
+
+	// light left
+	const bool bLow = W.TimeLeft < 15.f;
+	const float BarW = 460.f, BarY = 132.f;
+	const float Frac = FMath::Clamp(W.TimeLeft / FMath::Max(1.f, W.TimeTotal), 0.f, 1.f);
+	const int32 Secs = FMath::CeilToInt32(W.TimeLeft);
+	Label(FVector2D(Size.X * 0.5f, BarY - 20), FString::Printf(TEXT("LIGHT LEFT   %d:%02d"), Secs / 60, Secs % 60), Font(13, TEXT("Bold")), bLow ? ColRed : ColText, 1.f, true);
+	FSlateDrawElement::MakeBox(Out, LayerId, Geo.ToPaintGeometry(FVector2D(BarW + 6, 18), FSlateLayoutTransform(FVector2D(Size.X * 0.5f - BarW * 0.5f - 3, BarY - 3))), White(), ESlateDrawEffect::None, FLinearColor(0.f, 0.005f, 0.012f, 0.8f));
+	FSlateDrawElement::MakeBox(Out, LayerId + 1, Geo.ToPaintGeometry(FVector2D(BarW * Frac, 12), FSlateLayoutTransform(FVector2D(Size.X * 0.5f - BarW * 0.5f, BarY))), White(), ESlateDrawEffect::None, bLow ? ColRed : ColAmber);
+	if (bLow) { Label(FVector2D(Size.X * 0.5f, BarY + 42), TEXT("It is getting dark. Get back to the car."), Font(17, TEXT("Bold")), ColRed, 1.f, true); }
+
+	Label(FVector2D(Size.X * 0.5f, Size.Y - 86), W.CarriedText, Font(16, TEXT("Bold")), W.Carried >= W.CarryLimit ? ColAmber : ColText, 1.f, true);
+	Label(FVector2D(Size.X * 0.5f, Size.Y - 44), W.Hint, Font(12), ColDim, 1.f, true);
+	Label(FVector2D(120, 116), W.SiteLabel.ToUpper(), Font(12, TEXT("Bold")), ColDim, 1.f, true);
+	return LayerId + 2;
+}
+
 // ================================================================== hud
 
 void SWRHud::Construct(const FArguments& InArgs)
@@ -223,7 +279,12 @@ void SWRHud::Rebuild()
 	];
 
 	Root->AddSlot().VAlign(VAlign_Top).HAlign(HAlign_Fill)[BuildStatus()];
-	if (!bEnding)
+	if (Dir.IsValid() && Dir->IsWalking())
+	{
+		// on foot: nothing to click, everything is drawn by the walk overlay
+		Root->AddSlot()[SNew(SWRWalk).Director(Director)];
+	}
+	else if (!bEnding)
 	{
 		if (G->GetDay() > 0) { Root->AddSlot().VAlign(VAlign_Top).HAlign(HAlign_Right).Padding(0, 86, 24, 0)[BuildMap()]; }
 		Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Center).Padding(0, 0, 0, 30)[BuildPanel()];
@@ -325,7 +386,7 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 		Paras->AddSlot().Padding(0, 2, 14, 6)[Text(FString::Join(S.Notes, TEXT("   \u00B7   ")), 15, ColAmber, TEXT("Bold"))];
 	}
 
-	TSharedRef<SWidget> Body = S.Type == EWRScreenType::Pick ? BuildPickBody() : (S.Type == EWRScreenType::Ration ? BuildRationBody() : BuildSceneBody());
+	TSharedRef<SWidget> Body = S.Type == EWRScreenType::Pick ? BuildPickBody() : (S.Type == EWRScreenType::Ration ? BuildRationBody() : (S.Type == EWRScreenType::Scavenge ? BuildScavengeBody() : BuildSceneBody()));
 
 	return SNew(SBox).WidthOverride(1360)
 	[
@@ -335,6 +396,23 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 			+ SVerticalBox::Slot().AutoHeight().MaxHeight(300)[Paras]
 			+ SVerticalBox::Slot().AutoHeight().MaxHeight(330).Padding(0, 10, 0, 0)[Body])
 	];
+}
+
+TSharedRef<SWidget> SWRHud::BuildScavengeBody()
+{
+	const FWRScreen& S = Game()->GetScreen();
+	TWeakObjectPtr<AWRDirector> Dir = Director;
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
+		[
+			Text(FString::Printf(TEXT("%d seconds of light.   You can carry %d things between you."), S.TimeLimit, S.CarryLimit) + (S.bGlow ? TEXT("   Your scout has a good eye: what is worth taking stands out.") : TEXT("")), 15, ColAmber, TEXT("Bold"))
+		]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
+		[
+			SNew(SButton).ButtonStyle(&GoStyle())
+			.OnClicked_Lambda([Dir]() { if (AWRDirector* D = Dir.Get()) { D->BeginWalk(); } return FReply::Handled(); })
+			[Text(TEXT("Get out of the car"), 17, FLinearColor::White, TEXT("Bold"), false)]
+		];
 }
 
 TSharedRef<SWidget> SWRHud::BuildSceneBody()

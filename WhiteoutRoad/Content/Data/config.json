@@ -195,27 +195,27 @@
     {
       "id": "mechanic",
       "label": "Mechanic",
-      "desc": "Repairs cost 1 scrap instead of 2. Opens fuel and engine options."
+      "desc": "Repairs cost 1 scrap instead of 2. Opens fuel and engine options. Finds 2 extra cans of fuel on foot."
     },
     {
       "id": "medic",
       "label": "Medic",
-      "desc": "Medicine heals fully. Keeps one hurt person from getting worse each night for free."
+      "desc": "Medicine heals fully. Keeps one hurt person from getting worse each night for free. Finds 2 extra doses on foot."
     },
     {
       "id": "scout",
       "label": "Scout",
-      "desc": "Reads tracks and weather. Opens safe routes in and out."
+      "desc": "Reads tracks and weather. Opens safe routes in and out. On foot: more light left, and finds glow through the fog."
     },
     {
       "id": "cook",
       "label": "Cook",
-      "desc": "Each morning the rations cost 2 fewer tins of food in total."
+      "desc": "Each morning the rations cost 2 fewer tins of food in total. Finds 2 extra tins on foot."
     },
     {
       "id": "scrounger",
       "label": "Scrounger",
-      "desc": "Finds one extra thing every time they scavenge."
+      "desc": "Finds more: three extra pickups at every site they search."
     },
     {
       "id": "negotiator",
@@ -419,31 +419,6 @@
     },
     "coldNight": {
       "text": "The cold gets into the car and stays. Nobody really sleeps."
-    },
-    "scrounger": {
-      "text": "{actor} turn{s} out {their} pockets on the bonnet: one more thing nobody else saw.",
-      "loot": [
-        {
-          "op": "res",
-          "res": "food",
-          "n": 1
-        },
-        {
-          "op": "res",
-          "res": "water",
-          "n": 1
-        },
-        {
-          "op": "res",
-          "res": "scrap",
-          "n": 1
-        },
-        {
-          "op": "res",
-          "res": "med",
-          "n": 1
-        }
-      ]
     },
     "cook": {
       "text": "The cook makes it go further."

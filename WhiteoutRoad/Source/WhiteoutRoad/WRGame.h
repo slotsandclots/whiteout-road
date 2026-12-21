@@ -9,7 +9,7 @@
 /** All content files, parsed once and shared between runs. */
 struct FWRData
 {
-	FWRJ Config, Companions, Opening, Map, Events, Ending;
+	FWRJ Config, Companions, Opening, Map, Events, Ending, Scavenge;
 };
 
 struct FWRPerson
@@ -41,6 +41,8 @@ struct FWRInput
 	FString Id;
 	TArray<FString> Ids;
 	TMap<FString, FString> Levels;
+	TArray<int32> Picked;
+	bool bLate = false;
 };
 
 /**
@@ -67,6 +69,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActChoice(const FString& Id);
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActPick(const TArray<FString>& Ids);
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActRation(const TMap<FString, FString>& Levels);
+	/** Ends the walk: the indexes of the pickups carried back, and whether dark fell first. */
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActScavenge(const TArray<int32>& Picked, bool bLate);
 	/** What a set of ration levels would cost. Used for the live readout. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void RationCost(const TMap<FString, FString>& Levels, int32& OutFood, int32& OutWater) const;
 
@@ -211,7 +215,8 @@ private:
 	const FWRJ* DrawEvent(const FString& Deck);
 	void RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FString>& Lead);
 	void Stop();
-	void AfterScavenge(const TArray<FString>& Ids);
+	void Scavenge(const TArray<FString>& Ids);
+	void AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes);
 	void Night(const TArray<FString>& Lead);
 	void WatchPick(const TArray<FString>& Paras);
 	void EndArrival();
