@@ -1,0 +1,473 @@
+{
+  "id": "checkpoint",
+  "title": "The Checkpoint",
+  "stage": "roadside",
+  "unlock": "Reach the coast once",
+  "cinematic": [
+    "Tamsin Bridge, the Route 9 roadblock. Two hundred cars in one line, engines off to save petrol, and floodlights that make the snow look like static.",
+    "You have been here nine hours. Every twenty minutes a soldier walks the line and says it will be twenty minutes.",
+    "Then the floodlights go out, all at once. Up at the barrier, big engines start. Nobody is shouting orders. That is the part that frightens you.",
+    "The trucks pull away across the bridge, one after another, with their lights off. The barrier is still down. There is no one standing behind it."
+  ],
+  "firstClick": "Open the door",
+  "start": {
+    "morale": 5
+  },
+  "survivors": {
+    "intro": "All down the line, doors open and people stand up into the snow. Most of them look at the barrier. A few are already looking at each other's cars.",
+    "after": "Someone near the back leans on a horn and does not let go. The last army truck is crossing the bridge. In the next lane an estate car sits with its engine running, and the man at the wheel has not moved for an hour.",
+    "next": "Decide"
+  },
+  "crew": [
+    {
+      "id": "holt",
+      "name": "Cpl. Renner Holt",
+      "short": "Holt",
+      "age": 26,
+      "role": "Army corporal, left behind",
+      "skill": "mechanic",
+      "flaw": "coward",
+      "look": "A soldier on his back by the barrier, one leg under a fallen lamp mast, holding a radio that nobody is answering. He is waving at the trucks. He is still waving after they have gone.",
+      "ask": "Holt has torn the name tape off his jacket. \"I kept those trucks running for two years. I can keep this running.\" He looks back at the bridge. \"They knew I was down. They stepped over me.\"",
+      "needsFreed": true,
+      "refuses": [],
+      "ledgerLeft": "Left at the checkpoint. He put his helmet back on and stood by the barrier, as if somebody might come to relieve him.",
+      "ledgerPinned": "Still under the lamp mast at the barrier when you drove away. That made it twice in one night.",
+      "epilogues": [
+        {
+          "id": "holt_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "Holt finds his unit's trucks parked in a row behind the harbour. He walks past them, and past the men beside them, and asks if there is room in your tent."
+        },
+        {
+          "id": "holt_told",
+          "if": {
+            "bondMin": 1
+          },
+          "text": "Holt gives himself up at the harbour gate and tells them exactly what happened at the bridge, with the names. When they ask who got him out, he points at you. It is the only time his hand is steady."
+        },
+        {
+          "id": "holt_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Holt trades his jacket for a civilian coat and joins the queue under another name. When you catch his eye, he looks at you the way he looked at the trucks."
+        },
+        {
+          "id": "holt_mid",
+          "if": {},
+          "text": "Holt is put to work on the harbour generators. He sleeps beside them. Whenever an engine starts up outside, he is on his feet before he is awake."
+        }
+      ]
+    },
+    {
+      "id": "lucille",
+      "name": "Lucille Tran",
+      "short": "Lucille",
+      "age": 53,
+      "role": "Long-haul trucker",
+      "skill": "scrounger",
+      "flaw": "addict",
+      "look": "A small woman in a quilted vest climbs down from a jackknifed lorry with a crowbar over her shoulder. She shakes two pills out of a bottle with no label, counts what is left, and swallows them dry.",
+      "ask": "\"Thirty years of lay-bys. I know what people leave behind and where they leave it.\" Lucille's hands are shaking. She sees you notice, and puts them in her pockets. \"That's for my back.\"",
+      "needsFreed": false,
+      "refuses": [],
+      "ledgerLeft": "Left at the checkpoint. She climbed back into her cab, and the reading light came on.",
+      "epilogues": [
+        {
+          "id": "lucille_used",
+          "if": {
+            "pflagMin": {
+              "used": 1
+            },
+            "bondMin": 1
+          },
+          "text": "Lucille tells the harbour medics how many she takes, out loud, with you standing next to her. It is a bigger number than you had guessed. They find her a bed. She asks you to hold on to the bottle, and then asks you to throw it in the sea."
+        },
+        {
+          "id": "lucille_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "Lucille gets hold of a truck. Nobody asks how. She runs blankets inland all winter, and there is a postcard from every depot, each with the mileage and nothing else."
+        },
+        {
+          "id": "lucille_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Lucille is gone from the harbour by morning. So is a box from the medical tent. They come and ask you where she would go. You realise you never asked her."
+        },
+        {
+          "id": "lucille_mid",
+          "if": {},
+          "text": "Lucille walks the lines of abandoned cars above the harbour with her crowbar and a shopping trolley. By evening she is the person everyone goes to for batteries."
+        }
+      ]
+    },
+    {
+      "id": "mara",
+      "look": "A nurse, still in scrubs under her parka, sits in the passenger seat of a car with nobody driving. She has locked all four doors. She is reading the dosage on a box of tablets, over and over.",
+      "ask": "\"My lift went to see what was happening. That was before the lights went out.\" Mara has not looked at the barrier once. \"I'm a nurse. I'm useful. Just don't ask me to be the one who goes and looks.\"",
+      "ledgerLeft": "Left at the checkpoint. She got back into the empty car and locked the doors.",
+      "epilogues": [
+        {
+          "id": "mara_treated",
+          "if": {
+            "pflagMin": {
+              "treated": 1
+            },
+            "bondMin": 1
+          },
+          "text": "Mara walks straight past the rest tents into the field hospital and asks where they need hands. She works two days without sleeping. When she finally does, it is with the light on."
+        },
+        {
+          "id": "mara_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "Mara hugs you once, hard, and is embarrassed by it. Months later a letter arrives from a clinic inland. It says only: \"I stood a night watch here last week. Thought you should know.\""
+        },
+        {
+          "id": "mara_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Mara gives her statement to the camp registrar in a flat voice. Under \"travelled with\" she leaves the line blank."
+        },
+        {
+          "id": "mara_mid",
+          "if": {},
+          "text": "Mara is given a cot and a number. She folds her coat into a square and sits beside it, watching the tent door, the way she watched the barrier."
+        }
+      ]
+    },
+    {
+      "id": "dale",
+      "look": "A big man in blaze orange walks up the middle of the road, straight to the barrier, and kicks it. Then he kicks it again. It is not going to open, and that is not why he is doing it.",
+      "ask": "\"There's a fire road before the bridge that isn't on their maps. I told them that at noon.\" Dale looks at the seats, counting. \"They told me to get back in my truck.\"",
+      "refuses": [
+        "holt"
+      ],
+      "refuseText": "\"Nine hours his lot kept us sat here. Then they ran.\" Dale will not get in a car with Holt. One of them stays.",
+      "ledgerLeft": "Left at the checkpoint. He was heading for the trees with a rifle bag that you hoped was empty."
+    },
+    {
+      "id": "toby",
+      "look": "A boy of about fifteen is going down the line, trying door handles. He takes a sandwich from one car, a blanket from the next. He puts the blanket over an old man who is still asleep.",
+      "ask": "\"The people I was with went ahead on foot. They said wait here.\" Toby has a carrier bag in each hand, both full. \"I waited. I think I've waited enough.\"",
+      "ledgerLeft": "Left at the checkpoint. Fifteen years old, and told to wait for the second time that day."
+    },
+    {
+      "id": "vivian",
+      "look": "A woman in a good wool coat stands at the soldiers' empty table, going calmly through the papers they left. There is a locked steel case between her feet. She finds one page, folds it, and puts it in her sleeve.",
+      "ask": "\"They had my name on a list. Never mind which list.\" Vivian lifts the steel case with both hands. \"I can talk us through whatever is on that road. The case comes with me.\"",
+      "ledgerLeft": "Left at the checkpoint. The last thing you saw her do was sit down on the case."
+    }
+  ],
+  "cars": [
+    {
+      "id": "hatchback",
+      "label": "Your hatchback",
+      "seats": 3,
+      "cargo": 46,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "Your own hatchback, small and honest, nine hours of breath frozen on the inside of the glass. Seats three besides you.",
+      "arrival": "Your hatchback comes down the hill road in second gear, nine hours of queueing and three days of road behind it."
+    },
+    {
+      "id": "estate",
+      "label": "The dead man's estate car",
+      "seats": 4,
+      "cargo": 58,
+      "fuel": 8,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "A long estate car, packed by somebody careful. The driver's seat is still pushed back for a taller man. Seats four besides you.",
+      "arrival": "The estate car comes down the hill road with the child's drawing still taped to the dashboard."
+    },
+    {
+      "id": "minibus",
+      "label": "Church minibus",
+      "seats": 4,
+      "cargo": 50,
+      "fuel": 13,
+      "fuelMod": 1,
+      "weatherProof": false,
+      "items": [
+        "blankets"
+      ],
+      "desc": "A church minibus, half the benches unbolted, a pile of blankets in the back. Seats four besides you, and drinks fuel.",
+      "arrival": "The church minibus comes down the hill road, slowly, with the parish name still readable down one side."
+    }
+  ],
+  "dilemma": {
+    "title": "Thirty seconds",
+    "text": [
+      "The horn is still going. Behind you the back of the line is starting to understand, and two hundred cars are about to want the same strip of road.",
+      "The army left by the bridge. The way you came is still open, for now. And the dead man's car is running, with a full load and a clear lane in front of it.",
+      "You have about thirty seconds before everyone else decides too."
+    ],
+    "choices": [
+      {
+        "id": "follow",
+        "label": "Follow the soldiers",
+        "hint": "Your own car. You will lose time.",
+        "car": "hatchback",
+        "actions": -1,
+        "text": "You put the hatchback through the gap beside the barrier and it costs you a wing. Halfway over the bridge the last truck swerves, and a crate comes off the tailgate. The man in the back sees you. He pulls the canvas shut. By the far bank there are no lights to follow, so you load the crate and go back for whoever is still standing there.",
+        "fx": [
+          {
+            "op": "car",
+            "n": -1
+          },
+          {
+            "op": "res",
+            "res": "food",
+            "n": 4
+          },
+          {
+            "op": "res",
+            "res": "med",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "back",
+        "label": "Turn back the way you came",
+        "hint": "Away from the barrier, and anyone still there.",
+        "car": "minibus",
+        "lost": [
+          {
+            "id": "holt",
+            "line": "Pinned at the barrier when you turned back. You heard him shouting, and told yourself it was orders."
+          }
+        ],
+        "text": "You leave your car boxed in and run for the back of the line. A church minibus is parked across the verge, facing the right way, keys in the visor, everyone gone. Behind you somebody at the barrier is calling out. You do not go and see who.",
+        "fx": [
+          {
+            "op": "morale",
+            "n": -1
+          }
+        ]
+      },
+      {
+        "id": "estate",
+        "label": "Take the dead man's car",
+        "hint": "More room, more in it. People are watching.",
+        "car": "estate",
+        "actions": -1,
+        "text": "He is heavier than he looks, and it takes longer than it should. You lay him on the verge and put his hat over his face. A woman two cars back watches you do all of it. When you turn round there is a child's drawing taped to the dashboard: a house, a car, a tall man.",
+        "fx": [
+          {
+            "op": "morale",
+            "n": -2
+          }
+        ]
+      }
+    ]
+  },
+  "carReveal": "You pull in at the side of the road with the engine running. {carDesc} Now you find out what is actually in it.",
+  "loads": [
+    {
+      "id": "picnic",
+      "text": "In the back: cool boxes, neatly labelled by day. Whoever packed them thought this would take until Thursday.",
+      "fx": [
+        {
+          "op": "res",
+          "res": "food",
+          "n": 9
+        },
+        {
+          "op": "res",
+          "res": "water",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "text": "In the back: a wall of bottled water under a tartan rug, and one bag of oranges.",
+      "fx": [
+        {
+          "op": "res",
+          "res": "water",
+          "n": 10
+        },
+        {
+          "op": "res",
+          "res": "food",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "id": "garage",
+      "text": "In the back: jump leads, a toolbox, a jerry can wrapped in a towel. Somebody expected to break down.",
+      "fx": [
+        {
+          "op": "res",
+          "res": "fuel",
+          "n": 3
+        },
+        {
+          "op": "res",
+          "res": "scrap",
+          "n": 3
+        },
+        {
+          "op": "res",
+          "res": "food",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "id": "clinic",
+      "text": "In the back: a carrier bag from a chemist, a repeat prescription for someone called Anne, and a week of tinned soup.",
+      "fx": [
+        {
+          "op": "res",
+          "res": "med",
+          "n": 3
+        },
+        {
+          "op": "res",
+          "res": "food",
+          "n": 6
+        }
+      ]
+    }
+  ],
+  "salvage": {
+    "actions": 5,
+    "lurchAfter": 3,
+    "intro": "The line is breaking up. Cars nose out of their lanes and lock bumpers, and people are pulling at the soldiers' tents. There is time to do a few things before the road closes. Not all of them.",
+    "lurch": "A shot, somewhere back in the dark. Then every car in the line tries to move at once. Metal folds. The gap you drove in through is half the width it was.",
+    "timeUp": "There is no more time. The road is closing behind you.",
+    "options": [
+      {
+        "id": "holt",
+        "label": "Lift the lamp mast off the soldier",
+        "cost": 2,
+        "frees": "holt",
+        "text": "You find a fence post and lean on it until something in your shoulder complains. The mast rolls. He drags himself clear and lies there saying thank you to the sky.",
+        "fx": []
+      },
+      {
+        "id": "tent",
+        "label": "Search the command tent",
+        "cost": 1,
+        "text": "Maps, a kettle that is still warm, a crate of ration packs with one missing. They left in the middle of dinner.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 8
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 3
+          }
+        ]
+      },
+      {
+        "id": "aid",
+        "label": "Empty the aid post",
+        "cost": 1,
+        "text": "The cabinet has been forced already, by somebody in a hurry. They took the morphine and left everything else.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "med",
+            "n": 3
+          }
+        ]
+      },
+      {
+        "id": "bowser",
+        "label": "Fill cans from the fuel trailer",
+        "cost": 1,
+        "text": "The convoy left a fuel trailer with a flat tyre and an inch in the bottom. You tip it with your shoulder until the hose runs.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "fuel",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "tank",
+        "label": "Drain the drinking-water tank",
+        "cost": 1,
+        "text": "The tap is frozen. You kick it until it isn't, and fill whatever people hand you. Some of them want their bottles back.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "water",
+            "n": 10
+          }
+        ]
+      },
+      {
+        "id": "trucks",
+        "label": "Strip the broken-down cars",
+        "cost": 1,
+        "text": "Wipers, a battery, a coil of tow rope. An old man watches you from the back seat of the last one and does not say a word.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "scrap",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "radio",
+        "label": "Listen to the soldier's set",
+        "cost": 1,
+        "text": "Orders, repeated on a loop, for people who have already followed them. Then the harbour: the last ferry leaves Port Ansel at dawn, four days from now, and a list of which stops on the coast road still have fuel.",
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "radio"
+          },
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ]
+      }
+    ]
+  },
+  "boarding": {
+    "intro": "They have seen that you have a car that moves. They come up along the verge, not quite running.",
+    "waiting": "Still on the verge",
+    "board": "Get in.",
+    "refuse": "There's no room.",
+    "full": "The car is full. The ones on the verge stop where they are. They have been turned away from one barrier tonight already.",
+    "caseChoice": {
+      "take": "Get in. Bring the case.",
+      "leave": "You can come. The case stays.",
+      "refuse": "There's no room.",
+      "takeText": "The case goes in the boot. It takes the space of a week's water.",
+      "leaveText": "Vivian carries the case to the soldiers' table and leaves it there, squared to the edge. She does not speak to you for an hour."
+    },
+    "swapKeep": "{inside} stays. {outside} doesn't come.",
+    "swapOut": "Put {inside} out. {outside} gets in."
+  },
+  "lastLook": {
+    "someone": "You pull away. In the mirror: {names}, standing across the empty lane, lit red by your tail lights. From here it looks as if they are the ones guarding it.",
+    "noone": "You pull away. In the mirror two hundred pairs of headlights come on, one after another, all pointing at a barrier that nobody is there to lift.",
+    "alone": "You pull away alone. Every other seat is empty. In the mirror: {names}, watching one more set of lights leave."
+  }
+}

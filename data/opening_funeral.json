@@ -1,0 +1,478 @@
+{
+  "id": "funeral",
+  "title": "The Funeral",
+  "stage": "town_street",
+  "unlock": "Get the \"alone\" ending",
+  "cinematic": [
+    "St Brendan's, Harrow Fork. Forty people in black, one coal stove, and your father in a pine box he would have said cost too much.",
+    "The priest raises his voice over the wind, then raises it again. The tall windows go from grey to white, one after another, as if somebody were drawing blinds.",
+    "The lights go. In the dark, the roof takes a breath. Then half of it comes down.",
+    "Snow is falling inside the church. Your brother is shouting your name. He has not said it in nine years."
+  ],
+  "firstClick": "Stand up",
+  "start": {
+    "morale": 4
+  },
+  "survivors": {
+    "title": "The mourners",
+    "intro": "Most of the pews are under the beams, and nothing under the beams is moving. A few families were nearest the doors and are already gone, tail lights and then nothing. Six people are left.",
+    "after": "Out in the street the hearse is still at the foot of the steps, back door open, waiting for him. Behind it is Conrad's sedan. Everything else is a white shape with no edges.",
+    "next": "Go out to the street"
+  },
+  "crew": [
+    {
+      "id": "conrad",
+      "name": "Conrad Vale",
+      "short": "Conrad",
+      "age": 50,
+      "role": "Your older brother",
+      "skill": "negotiator",
+      "flaw": "hothead",
+      "look": "Your brother Conrad, one hand flat on the coffin lid, as though it might get up and leave too. He sells farm machinery and can talk to anyone alive. He has not tried it on you.",
+      "ask": "\"You weren't here for any of it. Not the hospital, not the nights.\" Conrad has the door handle already. \"I'll ride with you. Don't mistake it for anything.\"",
+      "needsFreed": false,
+      "refuses": [],
+      "boardFx": [
+        {
+          "op": "bond",
+          "who": "actor",
+          "n": -1
+        }
+      ],
+      "boardText": "Conrad gets in and pulls the door shut hard enough to shake snow off the roof. He looks straight ahead. He is still keeping count.",
+      "ledgerLeft": "Left at the church, with your father. He said he was used to being the one who stayed.",
+      "epilogues": [
+        {
+          "id": "conrad_buried",
+          "if": {
+            "flag": "fatherBuried",
+            "bondMin": 0
+          },
+          "text": "Conrad draws you a map of the churchyard on a ration card, with a cross where the two of you put him down. \"In the spring,\" he says. \"We'll do the stone.\" It takes you a moment to hear the word we."
+        },
+        {
+          "id": "conrad_high",
+          "if": {
+            "bondMin": 1
+          },
+          "text": "Conrad gives your name to the registrar as next of kin, and spells it for her. That night he tells you about the hospital, all of it, from the beginning. You do not interrupt once."
+        },
+        {
+          "id": "conrad_low",
+          "if": {
+            "bondMax": -2
+          },
+          "text": "Asked if he is travelling with family, Conrad says no. You are standing next to him."
+        },
+        {
+          "id": "conrad_mid",
+          "if": {},
+          "text": "Conrad finds you at the harbour rail and stands an arm's length off. \"He asked for you,\" he says at last. \"At the end. I should have told you on the phone.\" Then he goes in out of the wind."
+        }
+      ]
+    },
+    {
+      "id": "june",
+      "name": "June Vale",
+      "short": "June",
+      "age": 19,
+      "role": "Your niece",
+      "skill": "scout",
+      "flaw": "coward",
+      "look": "Conrad's daughter June, nineteen, already at the side door with her coat buttoned. She had found the way out before the roof finished falling. She is shaking too hard to use it.",
+      "ask": "\"I ran the snow survey last winter. I know which roads drift and which ones blow clear.\" June looks back at the church and then very quickly does not. \"Please can we just go.\"",
+      "needsFreed": false,
+      "refuses": [
+        "conrad"
+      ],
+      "refuseText": "\"He held the door shut. People were still coming, and he held it shut and said it was for me.\" June will not get in a car with her father. One of them stays.",
+      "ledgerLeft": "Left at the church. Nineteen. She told you which road to take, and then she told you again in case you forgot.",
+      "epilogues": [
+        {
+          "id": "june_hungry",
+          "if": {
+            "pflagMin": {
+              "wentHungry": 1
+            }
+          },
+          "text": "June keeps a heel of bread in her coat pocket and touches it when she thinks nobody is looking. She tells the camp doctor she is eating fine. You taught her that, on the road."
+        },
+        {
+          "id": "june_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "June signs on with the road crews as a spotter, walking ahead of the plows with a pole and a red flag. She writes to you every week. She is frightened the whole time, she says, and it turns out you can be frightened and still go first."
+        },
+        {
+          "id": "june_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "June changes her bunk twice in the first week, each time to one further from yours. When people ask, she says she came alone."
+        },
+        {
+          "id": "june_mid",
+          "if": {},
+          "text": "June sleeps for sixteen hours in her funeral coat. When she wakes she asks what day it is, and whether anyone else from Harrow Fork came in. She asks again the next morning."
+        }
+      ]
+    },
+    {
+      "id": "emil",
+      "name": "Father Emil Novak",
+      "short": "Emil",
+      "age": 64,
+      "role": "Parish priest",
+      "skill": "medic",
+      "flaw": "glutton",
+      "look": "Father Emil on his knees in the aisle, purple stole knotted round a stranger's thigh, pulling it tight. He was an army medic before he was a priest. There is icing sugar down the front of his cassock.",
+      "ask": "\"I can close a wound and I can sit with the ones I can't.\" Father Emil has a slice of the funeral cake wrapped in a napkin. He sees you see it. \"I eat when I am frightened. You should know that now.\"",
+      "needsFreed": false,
+      "refuses": [],
+      "ledgerLeft": "Left at the church. He said somebody ought to stay with the ones inside, and made it sound like his idea.",
+      "epilogues": [
+        {
+          "id": "emil_treated",
+          "if": {
+            "pflagMin": {
+              "treated": 1
+            },
+            "bondMin": 1
+          },
+          "text": "Father Emil works the field hospital in a borrowed apron. The nurses do not find out he is a priest until somebody needs one. After that he does both jobs, and eats standing up between them."
+        },
+        {
+          "id": "emil_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "On the first Sunday Father Emil says the rest of your father's service, from the line where the roof came in. There are eleven people in a canteen tent. He has saved you a piece of cake."
+        },
+        {
+          "id": "emil_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Father Emil hears confessions behind a stack of pallets. The queue is long. When he sees you near the end of it he closes his book and says that he is finished for today."
+        },
+        {
+          "id": "emil_mid",
+          "if": {},
+          "text": "Father Emil writes down every name he can remember from the pews, forty of them, on the back of an order of service. He gets to thirty-eight. He sits there with the pencil until the lamps go out."
+        }
+      ]
+    },
+    {
+      "id": "irene",
+      "role": "Your father's neighbour, cook for the wake",
+      "look": "Irene Castellan from next door, silver braid coming loose, who brought your father his supper for three winters. She is picking ham sandwiches out of the snow and putting them back on the tray. Her breath rattles.",
+      "ask": "\"There's food for eighty in that hall and nobody left to eat it. I can make it last.\" Irene coughs into her glove and pretends she didn't. \"Your father never finished a plate either.\"",
+      "ledgerLeft": "Left at the church. She asked you to take the casserole dish back to her kitchen, if you were passing."
+    },
+    {
+      "id": "walt",
+      "role": "Gravedigger and hearse driver",
+      "look": "Through the broken wall, in the churchyard, an arm waves from the open grave. Walt Brennan was down there finishing the corners when the bank slid in on him. The other hand is keeping a flat bottle out of the dirt.",
+      "ask": "Walt comes across the street with grave clay to the waist, already listening to the engine. \"Belt's slipping. I've kept that hearse running since your grandmother. I can keep anything running.\"",
+      "refuses": [],
+      "ledgerLeft": "Left at the church. He took his cap off as you went by, the way he does for all of them.",
+      "ledgerPinned": "Still in the grave he had dug for your father when the bank came down. You heard him for a while.",
+      "epilogues": [
+        {
+          "id": "walt_watch",
+          "if": {
+            "pflagMin": {
+              "stoodWatch": 2
+            },
+            "bondMin": 1
+          },
+          "text": "Walt takes a job driving the camp shuttle. Night runs, by request. He tells the dispatcher he got used to being the one awake. The bottle stays in a drawer, and the drawer stays shut."
+        },
+        {
+          "id": "walt_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "They ask Walt to dig at the camp, because he knows how. He does it properly, with square corners. On your father's birthday he digs nothing, and comes and sits with you instead."
+        },
+        {
+          "id": "walt_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Walt is last seen outside the canteen tent, trading his coat for something in a paper bag. He does not look up when you pass."
+        },
+        {
+          "id": "walt_mid",
+          "if": {},
+          "text": "Walt signs the evacuation register with a steady hand, then stands looking at the clay under his nails. He asks a marshal where he can wash. He is gone for a long time."
+        }
+      ]
+    },
+    {
+      "id": "vivian",
+      "role": "Says she is a cousin. Or a friend from the war office.",
+      "look": "A woman in a good wool coat, alone in the back pew, both arms around a locked steel case. She signed the book as a cousin. She told Conrad she was an old friend of your father's. Nobody in your family has ever seen her before.",
+      "ask": "\"Your father trusted me. You'll have to decide what that's worth.\" Vivian's knuckles are white on the handle of the steel case. \"I can talk us through anything on that road. The case comes with me.\"",
+      "ledgerLeft": "Left at the church, holding the case. You never found out how she knew your father.",
+      "epilogues": [
+        {
+          "id": "vivian_case",
+          "if": {
+            "flag": "case",
+            "bondMin": 1
+          },
+          "text": "At the harbour Vivian finally opens the case, on a bench, with you watching. Passports. Eleven of them, eleven names, and one has your father's face in it, forty years younger. \"Ask me,\" she says. Then she waits to see whether you will."
+        },
+        {
+          "id": "vivian_noCase",
+          "if": {
+            "flag": "caseLeft",
+            "bondMax": 0
+          },
+          "text": "Vivian is on the first truck heading back up toward Harrow Fork, against the flow, arguing with the driver. She is going back for the case. She does not say goodbye."
+        },
+        {
+          "id": "vivian_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "Vivian talks the two of you onto an earlier ferry with a story about a father's funeral. On deck she says, \"I did know him, you know.\" You almost believe her."
+        },
+        {
+          "id": "vivian_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Vivian gives the registrar your family's name as her own, and a different account of who was driving."
+        },
+        {
+          "id": "vivian_mid",
+          "if": {},
+          "text": "Vivian shakes your hand and says she is sorry for your loss, exactly as she said it at the church door. She is gone into the crowd before you have let go."
+        }
+      ]
+    }
+  ],
+  "cars": [
+    {
+      "id": "hearse",
+      "label": "Hearse",
+      "seats": 3,
+      "cargo": 64,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "A long black hearse, chains on the back wheels, lilies frozen stiff along the glass. Seats three besides you, one of them in the back where he was going to be. There is a great deal of room for supplies.",
+      "arrival": "The hearse comes down the hill road with its headlights on, and all along the queue people take off their hats before they see who is driving."
+    },
+    {
+      "id": "sedan",
+      "label": "Conrad's sedan",
+      "seats": 4,
+      "cargo": 48,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "Conrad's old sedan, clean as a showroom, your father's walking stick still lying across the back seat. Seats four besides you. The boot is not deep.",
+      "arrival": "Conrad's sedan comes down the hill road with one hubcap left, your father's walking stick wedged upright in the back window."
+    }
+  ],
+  "dilemma": {
+    "title": "The coffin",
+    "text": [
+      "Six of you carry him out because nobody can think what else to do. Halfway down the steps the bell tower leans, and stone starts dropping into the street.",
+      "The hearse has chains and will hold more. It will not hold him and the living as well. Conrad's sedan has the seats, if he will give up the keys.",
+      "\"You decide, then,\" Conrad says, with your father's weight on his shoulder. \"You decide, since you came all this way.\" They are all looking at you. The tower leans a little more."
+    ],
+    "choices": [
+      {
+        "id": "bury",
+        "label": "Put him in the ground first",
+        "hint": "Takes time. You leave in the hearse.",
+        "text": "There is an empty plot by the wall, dug for somebody else. You lower him on the bell rope, all of you, with the tower groaning overhead. The priest gets through one line. Conrad throws the first earth and then, without looking, hands you the shovel.",
+        "car": "hearse",
+        "actions": -1,
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "fatherBuried"
+          },
+          {
+            "op": "morale",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": "steps",
+        "label": "Set him down in the snow. Take the hearse.",
+        "hint": "Fast. Nobody will forget it.",
+        "text": "You say it, and there is a silence, and then you all bend your knees and put him down. The snow starts on the lid at once. Someone straightens the flowers. Conrad watches you do the arithmetic, and you see him decide something about you.",
+        "car": "hearse",
+        "actions": 1,
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "fatherLeft"
+          },
+          {
+            "op": "morale",
+            "n": -1
+          }
+        ]
+      },
+      {
+        "id": "keys",
+        "label": "Leave him the hearse. Ask Conrad for his keys.",
+        "hint": "More seats, less room for supplies.",
+        "text": "You slide him in on the rollers and close the glass door, and it looks almost like the day you had planned. Conrad holds the keys out over the snow and makes you come and get them. \"That's the first thing you've ever asked me for,\" he says.",
+        "car": "sedan",
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "fatherInHearse"
+          }
+        ]
+      }
+    ]
+  },
+  "carReveal": "You brush the windscreen clear with your sleeve. {carDesc} It starts on the second try. Not everyone is going to fit.",
+  "salvage": {
+    "title": "The church and the hall",
+    "actions": 5,
+    "lurchAfter": 3,
+    "intro": "Above you the bell tower ticks and settles, dropping mortar like hail. The church hall next door is still standing, with the wake laid out inside. There is time to do a few things. Not all of them.",
+    "lurch": "The bell comes down through three floors, ringing once at each. The tower stays up, leaning out over the street at an angle that cannot last. Whatever you do next, do it fast.",
+    "timeUp": "There is no more time. The tower is coming down.",
+    "options": [
+      {
+        "id": "wake",
+        "label": "Clear the wake table",
+        "cost": 1,
+        "text": "Ham, pies, a whole fruit cake, tea urns still warm. Somebody has propped his photograph against the bread. You work around it.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 10
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": "grave",
+        "label": "Dig out the gravedigger",
+        "cost": 2,
+        "text": "You dig with his own spade, then with your hands. The clay lets go of his chest and he takes a breath that sounds like tearing cloth. \"First one I ever climbed out of,\" Walt says.",
+        "frees": "walt",
+        "fx": []
+      },
+      {
+        "id": "pantry",
+        "label": "Empty the parish pantry",
+        "cost": 1,
+        "text": "Shelves marked FOR THOSE IN NEED in a child's lettering. Bottled water, mostly, and tins with last year's dates. You decide that you qualify.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 4
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 12
+          }
+        ]
+      },
+      {
+        "id": "vestry",
+        "label": "Search the vestry for medicine",
+        "cost": 1,
+        "text": "Behind the communion wine there is a proper field kit, olive green, older than you are. Everything inside has been replaced and dated by hand.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "med",
+            "n": 3
+          }
+        ]
+      },
+      {
+        "id": "siphon",
+        "label": "Drain the mourners' cars",
+        "cost": 1,
+        "text": "You know every car on the street and who drove it here. You take the petrol anyway, one tank after another, and nobody comes out to ask what you are doing.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "fuel",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "shed",
+        "label": "Strip the sexton's shed and the kneelers",
+        "cost": 1,
+        "text": "Wire, hinges, a tin of good bolts. The altar cloths and the wool rugs from the front pews make a pile as high as your chest.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "scrap",
+            "n": 3
+          },
+          {
+            "op": "item",
+            "item": "blankets"
+          }
+        ]
+      },
+      {
+        "id": "radio",
+        "label": "Try the radio in the parish office",
+        "cost": 1,
+        "text": "Static, then a looped voice: the last ferry leaves Port Ansel at dawn, four days from now. It lists which stops on the coast road still have fuel. You write it on the back of the order of service.",
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "radio"
+          },
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ]
+      }
+    ]
+  },
+  "boarding": {
+    "intro": "They come across the street in their good shoes, in ones and twos, in the order they would have stood at the graveside.",
+    "waiting": "Still by the church gate",
+    "board": "Get in.",
+    "refuse": "There's no room.",
+    "full": "The car is full. The ones still at the gate stop walking. Somebody nods, the way people nod at funerals.",
+    "caseChoice": {
+      "take": "Get in. Bring the case.",
+      "leave": "You can come. The case stays.",
+      "refuse": "There's no room.",
+      "takeText": "The case goes in the back. It takes the space of a week's water.",
+      "leaveText": "Vivian sets the case down inside the church gate, out of the wind, and covers it with a wreath. She does not speak to you for an hour."
+    },
+    "swapKeep": "{inside} stays in the car. {outside} doesn't come.",
+    "swapOut": "Put {inside} out. {outside} gets in."
+  },
+  "lastLook": {
+    "someone": "You pull away at a walking pace, out of habit, as if there were a procession behind you. In the mirror: {names}, in black against the white, getting smaller. Then the tower comes down and there is only the road.",
+    "noone": "You pull away at a walking pace, out of habit. In the mirror the tower folds into the street without any sound that reaches you. Nobody is standing at the gate.",
+    "alone": "You pull away alone. There is a black tie on the passenger seat. In the mirror: {names}, watching you leave again."
+  }
+}

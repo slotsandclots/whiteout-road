@@ -43,6 +43,20 @@ Every object type uses a fixed set of keys, so each maps to one struct.
 - Effect ops: `res`, `loseHalf`, `fuelToCost`, `item`, `bond`, `morale`, `hurt`, `heal`, `tired`, `hunger`, `kill`, `ledger`, `ledgerAmend`, `flag`, `pflag`, `car`, `fail`.
 - Text tokens: `{actor}`, `{other}`, `{random}`, `{medic}`, `{dead}`, `{place}`, `{day}`, `{names}`, and the grammar tokens `{s}`, `{es}`, `{ies}`, `{is}`, `{has}`, `{they}`, `{their}`, `{them}`, which switch to second person when the actor is the player.
 
+### Openings
+
+One file each: `data/opening_<id>.json` (`wreck`, `avalanche`, `checkpoint`, `hospital`, `iceroad`, `funeral`). `node reference/validate.js` checks them;
+`node reference/simulate.js 3000 sensible <id>` plays them. Order: cinematic, survivors, dilemma, car, salvage, boarding, last look.
+
+- `start`: overrides for this opening: `res`, `morale`, `items`, `flags`. `unlock`: a note for the later unlock system; nothing reads it yet.
+- `crew`: who is here, in the order their `look` lines are read. Each entry is laid over the companion with the same id in `companions.json` (one level deep, so `epilogues` is replaced whole), or is a complete new companion. Without `crew` the six companions are used as they are.
+  Extra keys: `boardFx` and `boardText` (what getting in with this person costs; `who` is `actor`).
+- `cars`: this opening's own cars, same shape as in `config.json`. Without it, the four standard cars. A car with a new id also needs `arrival`, its line for the ending.
+- `dilemma`: `{ title, text[], choices[] }`, the signature choice. A choice is `{ id, label, hint?, text, fx[] }` plus any of `car` (a car id), `frees` (list of crew ids), `lost` (`[{id, line}]`, straight to the ledger), `actions` (added to the salvage actions, may be negative), `load: false` (no random load), `cine`.
+- `loads`: `[{ id, text, fx }]`, one is picked at random when the car is shown.
+- `radio`: optional list of radio lines the opening's cinematic may play; the rules ignore it.
+- `salvage.timeUp`, `boarding.waiting` ("Still on the slope"), `survivors.next` (button), `survivors.title`, `salvage.title`: wording that differs from the wreck.
+
 ## The loop
 
 1. **Opening.** Crash, survivors, a random car, 5 salvage actions, then survivors come to the car one at a time.
@@ -64,7 +78,7 @@ Runs end early by starvation, an empty tank, a raid, untreated wounds, or the cr
 | `Play.bat` | Starts the game in a window. Builds it first if it has never been built. `Play.bat -WRSeed=1234` replays a seed. |
 | `Build.bat` | Copies `data/` into the project and recompiles the C++. |
 | `CopyData.bat` | Only copies `data/*.json` to `WhiteoutRoad/Content/Data` (run after editing content). |
-| `Check.bat` | Plays 2000 automatic runs through the C++ rules and compares 300 of them, line by line, with the JavaScript reference. |
+| `Check.bat` | For every opening, plays 2000 automatic runs through the C++ rules and compares 300 of them, line by line, with the JavaScript reference. `Check.bat iceroad` checks one. |
 | `VoiceLines.bat` | Lists every line the game can say into `data/voice_lines.csv` and `data/voice_variants.csv`. |
 | `GenerateVoices.bat` | Makes the voice files that are not there yet with an offline voice tool (see `tools/README.md`, `THIRD_PARTY.md`). Casting is `data/voices.json`. |
 | `FindArt.bat` | Lists the MetaHumans and Megascans assets on this machine and matches them to `data/art.json`. `FindArt.bat write` fills the empty slots. See `ART.md`. |
@@ -104,7 +118,7 @@ With a file, the line lasts as long as the voice; without one it is a timed subt
 ("Dale is worse this morning.") are grouped by pattern (`{name}`, `{place}`, `{n}`); status read-outs ("You: hungry") are never voiced.
 
 Test flags: `-WRAutoEvent=<event id|mirror|ending>` plays on until that comes up, `-WRAutoChoice=<id> -WRAutoChoiceAt=<sec>`
-makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the crash.
+makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the crash, `-WROpening=<id>` starts with another opening (default `wreck`).
 
 | Source file (`WhiteoutRoad/Source/WhiteoutRoad`) | Role |
 | --- | --- |

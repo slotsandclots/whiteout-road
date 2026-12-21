@@ -1,12 +1,12 @@
 // Writes a transcript of seeded runs played with a fixed, deterministic policy.
 // The UE5 commandlet (WRCheck -trace=...) writes the same transcript from the C++ port,
 // so the two files can be compared byte for byte.
-// Usage: node reference/trace.js [runs] [outfile]
+// Usage: node reference/trace.js [runs] [outfile] [opening]
 'use strict';
 const fs = require('fs'); const path = require('path');
 const { Game, loadData } = require('./engine.js');
 const data = loadData(path.join(__dirname, '..', 'data'));
-const runs = +process.argv[2] || 300; const out = process.argv[3] || path.join(__dirname, 'trace_js.txt');
+const runs = +process.argv[2] || 300; const out = process.argv[3] || path.join(__dirname, 'trace_js.txt'); const openingId = process.argv[4] || 'wreck';
 
 function mulberry32(a) {
   return function () {
@@ -37,7 +37,7 @@ function describe(s) {
 const parts = []; const endings = {};
 for (let i = 1; i <= runs; i++) {
   const seed = (i * 7919) >>> 0; const pr = mulberry32((seed ^ 0x9E3779B9) >>> 0);
-  const g = new Game(data, seed); parts.push(`== seed ${seed}\n`); let guard = 0;
+  const g = new Game(data, seed, openingId); parts.push(`== seed ${seed}\n`); let guard = 0;
   for (;;) {
     const s = g.screen; parts.push(describe(s));
     if (s.type === 'ending') break;
