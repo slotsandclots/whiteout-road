@@ -49,3 +49,12 @@ Not voiced: six sentences that list up to five names in any order (mirror, marsh
 - Close-up photos without the game: spawn BP_Walt in the editor and use a SceneCapture2D + export_render_target
   (high-res screenshot does nothing when the editor window is not drawing).
 - State: Walt's files are local (314 MB), his slot is empty and the plugins are off in the .uproject.
+
+### Update: Walt dressed and in the game
+- Epic's free "MetaHuman Techwear Outfit" (Fab listing 9e04c752-..., format `metahuman`, 399 MB, local only in
+  `Content/Fab/MetaHuman`). Importing it needs the MetaHuman plugins enabled, or Fab cancels the import.
+  Wear it with `try_add_item_from_wardrobe_item('Outfits', WI_OA_techwearOutfit)`; colours are vector parameters
+  (`C_color`, `diffuse_color_1/2`, `B_diffuse_color_1`) on the built garment material instances.
+- `WRPoseAnim.h/.cpp`: a code-only animation stand-in that holds a character Blueprint's Body in a relaxed standing
+  pose (arms down); `DressFigure` applies it. No animation asset needed.
+- `walt` slot filled, MetaHuman plugins enabled in the .uproject. Game start is about 36 s with them.

@@ -4,6 +4,7 @@
 
 #include "WRDirector.h"
 #include "WhiteoutRoad.h"
+#include "WRPoseAnim.h"
 #include "Animation/SkeletalMeshActor.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -99,6 +100,13 @@ bool AWRDirector::DressFigure(USceneComponent* Figure, const FString& Slot)
 		Actor->GetRootComponent()->SetMobility(EComponentMobility::Movable);
 		Actor->AttachToComponent(Figure, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 		Actor->SetActorRelativeRotation(FRotator(0, -90, 0)); // characters are authored facing +Y, the stand-ins face +X
+		// no animation ships with the character, so hold it in a relaxed standing pose instead of arms-out
+		TArray<USkeletalMeshComponent*> Skels;
+		Actor->GetComponents(Skels);
+		for (USkeletalMeshComponent* S : Skels)
+		{
+			if (S->GetName() == TEXT("Body")) { S->SetAnimInstanceClass(UWRPoseAnim::StaticClass()); }
+		}
 		ArtActors.Add(Actor);
 		Body = Actor->GetRootComponent();
 	}
