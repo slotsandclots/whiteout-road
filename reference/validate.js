@@ -15,7 +15,7 @@ const fxOk = (fx, where) => { for (const f of fx || []) {
 for (const [id, o] of Object.entries(data.openings)) {
   if (process.argv[2] && process.argv[2] !== id) continue;
   const w = 'opening_' + id;
-  keys(o, ['id', 'title', 'stage', 'unlock', 'cinematic', 'firstClick', 'survivors', 'start', 'crew', 'cars', 'dilemma', 'carReveal', 'loads', 'salvage', 'boarding', 'lastLook'], w);
+  keys(o, ['id', 'title', 'stage', 'unlock', 'cinematic', 'firstClick', 'survivors', 'start', 'crew', 'cars', 'dilemma', 'carReveal', 'loads', 'salvage', 'boarding', 'lastLook', 'radio'], w);
   need(o, ['id', 'title', 'stage', 'cinematic', 'firstClick', 'survivors', 'carReveal', 'salvage', 'boarding', 'lastLook'], w);
   if (o.id !== id) errs.push(w + ': id does not match the file name');
   if (!ids('stages').includes(o.stage)) errs.push(`${w}: stage ${o.stage} is not in config.json`);

@@ -54,6 +54,7 @@ One file each: `data/opening_<id>.json` (`wreck`, `avalanche`, `checkpoint`, `ho
 - `cars`: this opening's own cars, same shape as in `config.json`. Without it, the four standard cars. A car with a new id also needs `arrival`, its line for the ending.
 - `dilemma`: `{ title, text[], choices[] }`, the signature choice. A choice is `{ id, label, hint?, text, fx[] }` plus any of `car` (a car id), `frees` (list of crew ids), `lost` (`[{id, line}]`, straight to the ledger), `actions` (added to the salvage actions, may be negative), `load: false` (no random load), `cine`.
 - `loads`: `[{ id, text, fx }]`, one is picked at random when the car is shown.
+- `radio`: optional list of radio lines the opening's cinematic may play; the rules ignore it.
 - `salvage.timeUp`, `boarding.waiting` ("Still on the slope"), `survivors.next` (button), `survivors.title`, `salvage.title`: wording that differs from the wreck.
 
 ## The loop
