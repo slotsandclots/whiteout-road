@@ -465,7 +465,7 @@ void AWRDirector::TickSequence(float Dt)
 		{
 			Sub.bStarted = true;
 			const FString File = Sub.File.IsEmpty() ? WRLines::FindVoiceFile(Sub.Line) : Sub.File;
-			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File) : 0.f;
+			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, Sub.File.IsEmpty() ? 1.f : 1.6f) : 0.f;
 			SeqSubNow = Sub.Line.Text;
 			SeqSubLeft = Voice > 0.f ? Voice + 0.3f : FMath::Max(0.5f, Sub.T1 - Sub.T0);
 		}

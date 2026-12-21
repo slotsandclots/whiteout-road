@@ -188,6 +188,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealHazard;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealFill;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealRim;
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealKey;
 	/** What a survivor carries: hangs from the hand. */
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> RealCase;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FrostMat;
