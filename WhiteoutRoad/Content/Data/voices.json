@@ -1,0 +1,31 @@
+{
+  "note": "Who voices whom. 'voice' is a speaker of the Kokoro v0.19 English model (tools/README.md lists them); 'pace' above 1 is slower. Used by GenerateVoices.bat. Change a voice here, delete that speaker's folder under WhiteoutRoad/Content/Audio/VO, and run GenerateVoices.bat again.",
+  "maxWordings": 30,
+  "cast": {
+    "narrator": { "voice": "bm_george", "pace": 1.16, "about": "Narrator: slower and lower than anyone who speaks" },
+    "walt": { "voice": "bm_lewis", "pace": 1.12, "about": "Walt, 58: tired, gravelly" },
+    "mara": { "voice": "af_sarah", "pace": 0.96, "about": "Mara, 34: calm, clipped" },
+    "dale": { "voice": "am_adam", "pace": 1.02, "about": "Dale, 45: big, blunt" },
+    "irene": { "voice": "bf_emma", "pace": 1.14, "about": "Irene, 67: warm, breathy" },
+    "toby": { "voice": "am_michael", "pace": 0.9, "about": "Toby, 15: the youngest voice the model has, quickened" },
+    "vivian": { "voice": "bf_isabella", "pace": 1.0, "about": "Vivian, 41: smooth, precise" },
+    "player": { "voice": "am_michael", "pace": 1.06, "about": "You, the few times you speak" },
+    "stranger_woman": { "voice": "af_bella", "pace": 1.04, "about": "The woman on the road, the woman at the cabin" },
+    "stranger_man_a": { "voice": "am_adam", "pace": 1.1, "about": "Checkpoint, lorry driver, farmer" },
+    "stranger_man_b": { "voice": "bm_lewis", "pace": 0.98, "about": "Raider, the man with the flare, the voice about Walt" }
+  },
+  "unknownSpeakers": {
+    "default": "stranger_man_a",
+    "de347598": "stranger_woman",
+    "a9d395cf": "stranger_woman",
+    "00cbc724": "stranger_man_a",
+    "2739f872": "stranger_man_b",
+    "216b9618": "stranger_man_b",
+    "355e4bac": "stranger_man_a",
+    "f5bfb5fd": "stranger_man_a",
+    "4704741c": "stranger_woman",
+    "52aef136": "stranger_woman",
+    "bffdf8e9": "stranger_man_b",
+    "dfcbfc47": "stranger_man_a"
+  }
+}

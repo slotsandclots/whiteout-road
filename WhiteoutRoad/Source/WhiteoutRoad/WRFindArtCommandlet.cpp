@@ -16,7 +16,16 @@ namespace
 
 	bool HasAny(const FString& Lower, const TArray<FString>& Words)
 	{
-		for (const FString& W : Words) { if (Lower.Contains(W)) { return true; } }
+		// whole words only: "fir" must not match "firewood", nor "log" match "catalog"
+		TArray<FString> Parts;
+		Lower.ParseIntoArray(Parts, TEXT("/"), true);
+		FString Padded = TEXT("_");
+		for (const FString& P : Parts) { Padded += P + TEXT("_"); }
+		Padded.ReplaceInline(TEXT("."), TEXT("_"));
+		for (const FString& W : Words)
+		{
+			if (Padded.Contains(TEXT("_") + W + TEXT("_")) || Padded.Contains(TEXT("_") + W + TEXT("s_")) || Padded.Contains(TEXT("_") + W + TEXT("y_"))) { return true; }
+		}
 		return false;
 	}
 }
@@ -92,6 +101,7 @@ int32 UWRFindArtCommandlet::Main(const FString& Params)
 		for (const FFound& F : Found)
 		{
 			// the smallest level of detail and collision helpers are not what a slot wants
+			if (R.Kind == FString(TEXT("surface")) && !F.Lower.Contains(TEXT("/surfaces/"))) { continue; }
 			if (F.Class != R.Kind || Taken.Contains(F.Path) || !HasAny(F.Lower, R.Words) || F.Lower.Contains(TEXT("_lod")) || F.Lower.Contains(TEXT("billboard"))) { continue; }
 			Fill.Add(R.Slot, F.Path); Taken.Add(F.Path); break;
 		}
