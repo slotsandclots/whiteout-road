@@ -29,6 +29,62 @@ namespace
 		return Out;
 	}
 
+	TArray<FString> GPlaces;
+
+	/** Replaces whole-word occurrences. Returns true if anything was replaced. */
+	bool ReplaceWord(FString& Text, const FString& Word, const TCHAR* With)
+	{
+		bool bAny = false;
+		int32 From = 0;
+		while (true)
+		{
+			const int32 At = Text.Find(Word, ESearchCase::CaseSensitive, ESearchDir::FromStart, From);
+			if (At == INDEX_NONE) { return bAny; }
+			const bool bLeft = At == 0 || !IsWordChar(Text[At - 1]);
+			const bool bRight = At + Word.Len() >= Text.Len() || !IsWordChar(Text[At + Word.Len()]);
+			if (bLeft && bRight) { Text = Text.Left(At) + With + Text.Mid(At + Word.Len()); bAny = true; From = At + 1; }
+			else { From = At + 1; }
+		}
+	}
+
+	/**
+	 * A line the game put together itself (not one paragraph of a data file): take out what changes from run to
+	 * run, so "Dale is worse this morning." and "Mara is worse this morning." are one line with two wordings.
+	 */
+	FString Pattern(const FString& Line, const TMap<FString, FString>& Names, bool& bOutChanged)
+	{
+		FString P = Line;
+		bOutChanged = false;
+		for (const FString& Place : GPlaces) { bOutChanged |= ReplaceWord(P, Place, TEXT("{place}")); }
+		for (const TPair<FString, FString>& N : Names) { bOutChanged |= ReplaceWord(P, N.Key.Left(1).ToUpper() + N.Key.Mid(1), TEXT("{name}")); }
+		FString Out;
+		for (int32 i = 0; i < P.Len(); ++i)
+		{
+			if (FChar::IsDigit(P[i]) && (i == 0 || !FChar::IsAlpha(P[i - 1])))
+			{
+				while (i + 1 < P.Len() && FChar::IsDigit(P[i + 1])) { ++i; }
+				Out += TEXT("{n}"); bOutChanged = true;
+			}
+			else { Out.AppendChar(P[i]); }
+		}
+		return Out;
+	}
+
+	/** "You: hurt, hungry", "Weather: Storm.", "Seats left: 2. Still on the slope: ..." */
+	bool IsReadout(const FString& Line)
+	{
+		if (Line.Contains(TEXT(" \u00B7 "))) { return true; }
+		const int32 Colon = Line.Find(TEXT(": "));
+		if (Colon == INDEX_NONE || Colon > 22) { return false; }
+		int32 Spaces = 0;
+		for (int32 i = 0; i < Colon; ++i)
+		{
+			if (Line[i] == TEXT(' ')) { ++Spaces; }
+			else if (!FChar::IsAlpha(Line[i])) { return false; }
+		}
+		return Spaces <= 2;
+	}
+
 	bool PlayerSpeaks(const FString& Text)
 	{
 		const FString Lower = Text.ToLower();
@@ -61,6 +117,13 @@ namespace
 		}
 		if (!Cur.IsEmpty()) { Out.Add(Cur); }
 	}
+}
+
+void WRLines::SetPlaces(const TArray<FString>& Names)
+{
+	GPlaces = Names;
+	// longest first, so "Harlow Farm Road" is taken before any shorter name inside it
+	GPlaces.Sort([](const FString& A, const FString& B) { return A.Len() > B.Len(); });
 }
 
 FString WRLines::Hash(const FString& Text)
@@ -130,10 +193,16 @@ TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, co
 		L.Text = Pieces[i];
 		L.bDialogue = Quoted[i];
 		L.Speaker = L.bDialogue ? QuoteSpeaker : FString(TEXT("narrator"));
-		const FString& Source = bAligned ? TPieces[i] : Pieces[i];
-		L.bTokens = bAligned && Source.Contains(TEXT("{"));
-		L.Id = Hash((L.bDialogue ? TEXT("D|") : TEXT("N|")) + Source);
-		if (L.bTokens) { L.Variant = Hash(L.Text); }
+		L.bReadout = !L.bDialogue && IsReadout(L.Text);
+		if (!L.bReadout)
+		{
+			bool bChanged = false;
+			const FString Source = bAligned ? TPieces[i] : Pattern(Pieces[i], Names, bChanged);
+			L.bTokens = bAligned ? Source.Contains(TEXT("{")) : bChanged;
+			L.Id = Hash((L.bDialogue ? TEXT("D|") : TEXT("N|")) + Source);
+			L.Source = Source;
+			if (L.bTokens) { L.Variant = Hash(L.Text); }
+		}
 		const TArray<FString> LineWho = Mentioned(L.Text, Names);
 		if (L.bDialogue && Names.FindKey(L.Speaker)) { L.About = L.Speaker; }
 		else if (LineWho.Num() == 1) { L.About = LineWho[0]; }
@@ -144,6 +213,7 @@ TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, co
 
 FString WRLines::FindVoiceFile(const FWRLine& Line)
 {
+	if (Line.Id.IsEmpty()) { return FString(); }
 	const FString Dir = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Audio"), TEXT("VO"), Line.Speaker);
 	if (!Line.Variant.IsEmpty())
 	{

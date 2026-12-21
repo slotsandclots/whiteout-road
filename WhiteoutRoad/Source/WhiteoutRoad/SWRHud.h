@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Widgets/SCompoundWidget.h"
 #include "Widgets/SLeafWidget.h"
+#include "WRLines.h"
 
 class AWRDirector;
 class UWRGame;
@@ -57,6 +58,10 @@ public:
 
 	/** Called by the director whenever the game shows a new screen. */
 	void OnNewScreen();
+	/** Click or Space: finish the line that is being typed, or go to the next one. */
+	void Advance();
+	/** Right-click or Escape: show the whole screen at once. */
+	void SkipText();
 
 private:
 	TWeakObjectPtr<AWRDirector> Director;
@@ -69,6 +74,22 @@ private:
 	float RevealClock = 0.f;
 	int32 ScrollFrames = 0;
 	TSharedPtr<class SScrollBox> EndScroll;
+
+	// subtitles: the text of a screen arrives one line at a time
+	TArray<FWRLine> Lines;
+	int32 LineIdx = 0;
+	float LineClock = 0.f, LineLength = 3.f, DoneClock = 0.f, ViewHeight = 1080.f;
+	bool bLineStarted = false, bLineVoiced = false, bTextDone = true, bSkipped = false, bWasBusy = false;
+	bool bLogOpen = false, bSettingsOpen = false, bSubtitles = true;
+	int32 SubSize = 1;
+	TArray<FString> History;
+	TSharedPtr<SWidget> BodyBox;
+
+	void FinishText(bool bBySkip);
+	TSharedRef<SWidget> BuildLinePanel();
+	TSharedRef<SWidget> BuildLog();
+	TSharedRef<SWidget> BuildSettings();
+	TSharedRef<SWidget> BuildCorner();
 
 	UWRGame* Game() const;
 	void Rebuild();

@@ -5,6 +5,7 @@
 #include "WRDirector.h"
 #include "WhiteoutRoad.h"
 #include "SWRHud.h"
+#include "WRAudio.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PointLightComponent.h"
@@ -397,6 +398,9 @@ void AWRDirector::BeginWalk()
 	}
 	FadeState = 2; CutFade = 1.f; bDeath = false; DeathFade = 0.f;
 	SetDaylight(1.f, true);
+	FocusId.Reset();
+	UpdateAudio();
+	if (Audio) { Audio->PlayOnce(TEXT("door"), 0.8f); }
 	if (Hud.IsValid()) { Hud->OnNewScreen(); }
 	UE_LOG(LogWhiteout, Display, TEXT("Walk started at '%s' (%s): %d things lying around, %d seconds of light, carry limit %d, %d on foot with you."),
 		*S.Title, *S.Site, S.Pickups.Num(), S.TimeLimit, S.CarryLimit, WalkFollowers.Num());
@@ -422,6 +426,7 @@ void AWRDirector::EndWalk(bool bLate)
 		PC->bShowMouseCursor = true;
 	}
 	const int32 Carried = WalkCarried.Num();
+	if (Audio) { Audio->PlayOnce(TEXT("door"), 0.8f); }
 	Game->ActScavenge(WalkCarried, bLate);
 	WalkCarried.Reset();
 	OnScreenChanged(true);
@@ -438,6 +443,7 @@ bool AWRDirector::TryPickup()
 	if (USceneComponent* Grp = W.Group.Get()) { Grp->SetVisibility(false, true); }
 	WalkCarried.Add(W.Index);
 	WalkTarget = -1;
+	if (Audio) { Audio->PlayOnce(TEXT("tick"), 0.9f); }
 	return true;
 }
 

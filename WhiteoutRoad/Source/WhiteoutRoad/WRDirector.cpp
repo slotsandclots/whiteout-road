@@ -109,6 +109,11 @@ void AWRDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("WRShotAt="), AutoShotAt);
 	FParse::Value(Cmd, TEXT("WRQuitAt="), AutoQuitAt);
 	FParse::Value(Cmd, TEXT("WRShotName="), AutoShotName);
+	{
+		// -WRShots=3,8,14 : several screenshots in one launch, saved as <name>_1.png, <name>_2.png ...
+		FString List; TArray<FString> Parts;
+		if (FParse::Value(Cmd, TEXT("WRShots="), List, false)) { List.ParseIntoArray(Parts, TEXT(",")); for (const FString& P : Parts) { AutoShots.Add(FCString::Atof(*P)); } }
+	}
 	FParse::Value(Cmd, TEXT("WRAutoWalk="), AutoWalkMode);
 	FParse::Value(Cmd, TEXT("WRAutoEvent="), AutoEvent);
 	FParse::Value(Cmd, TEXT("WRAutoChoice="), AutoChoice);
@@ -117,6 +122,11 @@ void AWRDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("WRWalkTimeScale="), WalkTimeScale);
 
 	Game = NewObject<UWRGame>(this);
+	{
+		TArray<FString> Places;
+		for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); }
+		WRLines::SetPlaces(Places);
+	}
 	Audio = NewObject<UWRAudio>(this);
 	Audio->Init(this);
 	{
@@ -495,7 +505,7 @@ void AWRDirector::BuildStages()
 		D.CarPos = FVector(-150, -420, 0); D.CarYaw = -25; D.bSeated = false;
 		D.PlayerSpot = FVector(130, -230, 0);
 		D.Spots = { FVector(480, 60, 0), FVector(590, -40, 0), FVector(400, 190, 0), FVector(690, 70, 0), FVector(540, 210, 0), FVector(320, 40, 0), FVector(760, -60, 0), FVector(640, 240, 0) };
-		D.Shots = { { FVector(-380, -1150, 230), FVector(760, 380, 120), 50 }, { FVector(250, -520, 150), FVector(820, 380, 130), 55 }, { FVector(-620, 620, 420), FVector(520, 120, 60), 60 }, { FVector(60, -260, 90), FVector(560, 230, 110), 34 } };
+		D.Shots = { { FVector(-700, -1250, 260), FVector(780, 330, 110), 52 }, { FVector(250, -520, 150), FVector(820, 380, 130), 55 }, { FVector(-620, 620, 420), FVector(520, 120, 60), 60 }, { FVector(60, -260, 90), FVector(560, 230, 110), 34 } };
 
 		USceneComponent* Bus = AddGroup(R, FVector(950, 520, 0), FRotator(0, 22, 5));
 		const FLinearColor BusCol(0.75f, 0.47f, 0.06f);
@@ -528,7 +538,7 @@ void AWRDirector::BuildStages()
 		USceneComponent* R = StageRoots[TEXT("car_interior")];
 		D.CarPos = FVector(0, 0, 0); D.CarYaw = 0; D.bSeated = true;
 		// low chase behind the car, over the shoulder through the windscreen, small headlights in a big dark country, a tracking shot from the verge
-		D.Shots = { { FVector(-640, -130, 75), FVector(260, 0, 115), 60 }, { FVector(-150, 28, 152), FVector(700, 0, 100), 66 }, { FVector(-1700, -2900, 950), FVector(500, 0, 0), 30 }, { FVector(560, -380, 190), FVector(-20, 0, 120), 50 } };
+		D.Shots = { { FVector(-1100, -260, 120), FVector(300, 0, 100), 50 }, { FVector(-150, 28, 152), FVector(700, 0, 100), 66 }, { FVector(-1700, -2900, 950), FVector(500, 0, 0), 30 }, { FVector(560, -380, 190), FVector(-20, 0, 120), 50 } };
 		AddRoad(R, 16000, 760, FVector(0, 0, 0));
 		FRandomStream Rng(202);
 		for (int32 i = 0; i < 26; ++i)
@@ -620,7 +630,7 @@ void AWRDirector::BuildStages()
 		D.CarPos = FVector(-330, -360, 0); D.CarYaw = 35; D.bSeated = false;
 		D.PlayerSpot = FirePos + FVector(-200, -70, 0);
 		D.Spots = Ring(FirePos, 215, -75, 42, 8);
-		D.Shots = { { FVector(240, -840, 190), FVector(200, 0, 85), 55 }, { FVector(820, 380, 140), FVector(230, 0, 90), 50 }, { FVector(-260, 720, 520), FVector(220, -40, 40), 58 }, { FVector(470, -300, 55), FVector(260, 0, 45), 30 } };
+		D.Shots = { { FVector(240, -840, 190), FVector(200, 0, 85), 55 }, { FVector(820, 380, 140), FVector(230, 0, 90), 50 }, { FVector(-260, 720, 520), FVector(220, -40, 40), 58 }, { FVector(720, -640, 95), FVector(230, 0, 75), 34 } };
 		AddFire(R, FirePos, 20.f);
 		Box(R, FVector(430, 210, 18), FVector(200, 40, 36), ColWood, FRotator(0, 40, 0));
 		Box(R, FVector(110, 230, 18), FVector(200, 40, 36), ColWood, FRotator(0, -35, 0));
@@ -924,7 +934,7 @@ void AWRDirector::GetShotView(float Time, FVector& OutPos, FRotator& OutRot, flo
 	}
 	OutPos = D->Origin + Pos;
 	OutRot = (D->Origin + Sh.Look - OutPos).Rotation();
-	if (bEndingLayout) { OutRot.Yaw += Sh.FOV * 0.20f; } else { OutRot.Pitch -= Sh.FOV * 0.17f; }
+	if (bEndingLayout) { OutRot.Yaw += Sh.FOV * 0.20f; } else { OutRot.Pitch -= Sh.FOV * 0.12f; }
 	OutFOV = Sh.FOV;
 }
 
@@ -970,8 +980,8 @@ void AWRDirector::UpdateCamera(float Dt)
 		const FVector O = Stages[TEXT("bus_wreck")].Origin;
 		const FVector Group = O + FVector(590, 100, 100);
 		const FVector Away = (FVector(0, -350, 0) - FVector(590, 100, 0)).GetSafeNormal();
-		Pos = O + FVector(0, -350, 150) + Away * FMath::Min(4200.f, MirrorTime * 150.f);
-		Rot = (Group - Pos).Rotation(); FOV = 24.f; FocusDistance = FVector::Dist(Pos, Group); Aperture = 4.f;
+		Pos = O + FVector(0, -350, 150) + Away * (1500.f + FMath::Min(4200.f, MirrorTime * 150.f));
+		Rot = (Group - Pos).Rotation(); Rot.Pitch -= 2.4f; FOV = 28.f; FocusDistance = FVector::Dist(Pos, Group); Aperture = 4.f;
 	}
 	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = 1.8f; }
 	if (bTense && !bWalking && !Seq.IsValid())
@@ -1075,7 +1085,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	}
 
 	// ----- automation for the launch check: -WRAutoSteps=N -WRShotAt=sec -WRShotName=name -WRQuitAt=sec
-	if (AutoSteps > 0 && !bAutoStepped && Clock > 2.f)
+	if ((AutoSteps > 0 || !AutoEvent.IsEmpty()) && !bAutoStepped && Clock > 2.f)
 	{
 		bAutoStepped = true;
 		for (int32 i = 0; i < AutoSteps && Game->GetScreen().Type != EWRScreenType::Ending; ++i) { Game->AutoStep(AutoPolicy); }
@@ -1085,6 +1095,8 @@ void AWRDirector::Tick(float DeltaSeconds)
 		bool bFoundEvent = false;
 		for (int32 i = 0; !AutoEvent.IsEmpty() && i < 900 && Game->GetScreen().Type != EWRScreenType::Ending; ++i)
 		{
+			// -WRAutoEvent=mirror stops on the last look back at the wreck
+			if (AutoEvent == TEXT("mirror") && Game->GetScreen().Paras.Num() && Game->GetScreen().Paras[0].StartsWith(TEXT("You pull away"))) { break; }
 			if (Game->GetSeenEvents().Num() && Game->GetSeenEvents().Last() == AutoEvent && Game->GetScreen().Choices.Num() > 1) { bFoundEvent = true; break; }
 			Game->AutoStep(AutoPolicy);
 		}
@@ -1095,6 +1107,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 			SeqTime = 0.f;
 			UE_LOG(LogWhiteout, Display, TEXT("Reached event '%s'; staged intro %s."), *AutoEvent, Seq.IsValid() ? *Seq->Name : TEXT("(none)"));
 		}
+		else if (AutoEvent == TEXT("mirror") || AutoEvent == TEXT("ending")) { UE_LOG(LogWhiteout, Display, TEXT("Reached event %s."), *AutoEvent); }
 		else if (!AutoEvent.IsEmpty()) { UE_LOG(LogWhiteout, Warning, TEXT("Event '%s' did not come up on this seed."), *AutoEvent); }
 		OnScreenChanged(true);
 		UE_LOG(LogWhiteout, Display, TEXT("Auto-played %d steps. Now on '%s' (stage '%s', day %d)."), AutoSteps, *Game->GetScreen().Title, *Game->GetScreen().Stage, Game->GetDay());
@@ -1103,6 +1116,13 @@ void AWRDirector::Tick(float DeltaSeconds)
 	{
 		AutoWalkStage = 1;
 		BeginWalk();
+	}
+	if (AutoShots.IsValidIndex(AutoShotIndex) && Clock > AutoShots[AutoShotIndex])
+	{
+		++AutoShotIndex;
+		const FString Path = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Screenshots"), FString::Printf(TEXT("%s_%d.png"), AutoShotName.IsEmpty() ? TEXT("shot") : *AutoShotName, AutoShotIndex));
+		FScreenshotRequest::RequestScreenshot(Path, true, false);
+		UE_LOG(LogWhiteout, Display, TEXT("Screenshot requested: %s"), *Path);
 	}
 	if (AutoShotAt > 0.f && !bAutoShot && Clock > AutoShotAt)
 	{

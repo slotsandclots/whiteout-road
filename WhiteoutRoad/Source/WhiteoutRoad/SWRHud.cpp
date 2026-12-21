@@ -1,6 +1,8 @@
 #include "SWRHud.h"
 #include "WRDirector.h"
 #include "WRGame.h"
+#include "WRAudio.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Brushes/SlateColorBrush.h"
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
@@ -65,6 +67,12 @@ namespace
 	{
 		return SNew(STextBlock).Text(FText::FromString(S)).Font(Font(Size, Face)).ColorAndOpacity(Color).AutoWrapText(bWrap);
 	}
+	FSimpleDelegate HoverCue(TWeakObjectPtr<AWRDirector> Dir)
+	{
+		return FSimpleDelegate::CreateLambda([Dir]() { if (AWRDirector* D = Dir.Get()) { if (D->GetAudio()) { D->GetAudio()->PlayOnce(TEXT("hover"), 0.35f); } } });
+	}
+	const TCHAR* HudSection = TEXT("WhiteoutRoad.Subtitles");
+
 	TSharedRef<SWidget> Panel(const TSharedRef<SWidget>& Content, const FMargin& Padding = FMargin(28, 20), const FLinearColor& Color = ColPanel)
 	{
 		return SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Color).Padding(Padding)[Content];
@@ -182,9 +190,52 @@ int32 SWRWalk::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlat
 
 // ================================================================== hud
 
+namespace
+{
+	TArray<FString> SplitLetters(const FString& S)
+	{
+		TArray<FString> Out;
+		for (int32 i = 0; i < S.Len(); ++i) { Out.Add(S.Mid(i, 1)); }
+		return Out;
+	}
+
+	/** The dark of the car around the rear-view mirror: black everywhere but a wide strip of glass. */
+	class SWRMirror : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SWRMirror) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&) { SetVisibility(EVisibility::HitTestInvisible); }
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(1280, 720); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 LayerId, const FWidgetStyle&, bool) const override
+		{
+			const FVector2D Size = Geo.GetLocalSize();
+			const FVector2D A(Size.X * 0.25f, Size.Y * 0.2f), B(Size.X * 0.75f, Size.Y * 0.44f);
+			auto Fill = [&](const FVector2D& P, const FVector2D& S, const FLinearColor& C, int32 Layer)
+			{
+				FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(S, FSlateLayoutTransform(P)), White(), ESlateDrawEffect::None, C);
+			};
+			const FLinearColor Dark(0.004f, 0.004f, 0.006f, 1.f), Rim(0.09f, 0.09f, 0.1f, 1.f);
+			Fill(FVector2D(0, 0), FVector2D(Size.X, A.Y), Dark, LayerId);
+			Fill(FVector2D(0, B.Y), FVector2D(Size.X, Size.Y - B.Y), Dark, LayerId);
+			Fill(FVector2D(0, A.Y), FVector2D(A.X, B.Y - A.Y), Dark, LayerId);
+			Fill(FVector2D(B.X, A.Y), FVector2D(Size.X - B.X, B.Y - A.Y), Dark, LayerId);
+			const float R = 7.f;
+			Fill(A - FVector2D(R, R), FVector2D(B.X - A.X + 2 * R, R), Rim, LayerId + 1);
+			Fill(FVector2D(A.X - R, B.Y), FVector2D(B.X - A.X + 2 * R, R), Rim, LayerId + 1);
+			Fill(A - FVector2D(R, 0), FVector2D(R, B.Y - A.Y), Rim, LayerId + 1);
+			Fill(FVector2D(B.X, A.Y), FVector2D(R, B.Y - A.Y), Rim, LayerId + 1);
+			Fill(FVector2D(Size.X * 0.5f - 14.f, 0), FVector2D(28.f, A.Y - R), Rim, LayerId + 1); // the stalk it hangs on
+			return LayerId + 1;
+		}
+	};
+}
+
 void SWRHud::Construct(const FArguments& InArgs)
 {
 	Director = InArgs._Director;
+	GConfig->GetInt(HudSection, TEXT("Size"), SubSize, GGameUserSettingsIni);
+	GConfig->GetBool(HudSection, TEXT("On"), bSubtitles, GGameUserSettingsIni);
 	SetVisibility(EVisibility::SelfHitTestInvisible);
 	Rebuild();
 }
@@ -206,6 +257,25 @@ void SWRHud::OnNewScreen()
 	if (UWRGame* G = Game())
 	{
 		const FWRScreen& S = G->GetScreen();
+		AWRDirector* D = Director.Get();
+		Lines.Reset();
+		LineIdx = 0; LineClock = 0.f; DoneClock = 0.f; bLineStarted = false; bSkipped = false; bLogOpen = false;
+		const bool bWalk = D && D->IsWalking();
+		if (D && S.Type != EWRScreenType::Ending && !bWalk)
+		{
+			for (const FString& P : S.Paras) { Lines.Append(WRLines::Split(P, G->FindTemplate(P), D->GetNameMap())); }
+			if (!D->IsSequencePlaying())
+			{
+				History.Add(TEXT("\u2014 ") + S.Title.ToUpper() + TEXT(" \u2014"));
+				for (const FString& P : S.Paras) { History.Add(P); }
+				if (S.Notes.Num()) { History.Add(FString::Join(S.Notes, TEXT("   \u00B7   "))); }
+				while (History.Num() > 160) { History.RemoveAt(0); }
+			}
+		}
+		bTextDone = Lines.Num() == 0;
+		// a staged sequence that already spoke this screen's text: go straight to the choices
+		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = true; DoneClock = 1.f; }
+		bWasBusy = D && D->IsBusy();
 		if (S.Type == EWRScreenType::Ration)
 		{
 			// Start from the most generous split the stock can pay for.
@@ -230,6 +300,35 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 {
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
 	UWRGame* G = Game();
+	ViewHeight = AllottedGeometry.GetLocalSize().Y;
+	AWRDirector* D = Director.Get();
+	const bool bBusy = D && D->IsBusy();
+	if (bBusy != bWasBusy) { bWasBusy = bBusy; Rebuild(); }
+	if (D && G && !bBusy && !D->IsWalking() && G->GetScreen().Type != EWRScreenType::Ending)
+	{
+		if (!bTextDone && !bLogOpen && !bSettingsOpen && Lines.IsValidIndex(LineIdx))
+		{
+			if (!bLineStarted)
+			{
+				bLineStarted = true;
+				LineClock = 0.f;
+				const float Voice = D->StartLine(Lines[LineIdx]);
+				bLineVoiced = Voice > 0.f;
+				// with a voice file the line lasts as long as the voice; without one it is timed by its length
+				LineLength = bLineVoiced ? Voice + 0.35f : 1.6f + Lines[LineIdx].Text.Len() * 0.062f;
+				Rebuild();
+			}
+			LineClock += InDeltaTime;
+			if (LineClock >= LineLength)
+			{
+				if (LineIdx + 1 < Lines.Num()) { ++LineIdx; bLineStarted = false; }
+				else { FinishText(false); }
+			}
+		}
+		else if (bTextDone) { DoneClock += InDeltaTime; }
+	}
+	// choices come up a beat after the last line
+	if (BodyBox.IsValid()) { BodyBox->SetRenderOpacity(FMath::Clamp((DoneClock - 0.25f) / 0.6f, 0.f, 1.f)); }
 	// The list is rebuilt for each new name; nudge it to the bottom once it has been laid out.
 	if (ScrollFrames > 0)
 	{
@@ -239,11 +338,15 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	if (G && G->GetScreen().Type == EWRScreenType::Ending && Revealed < RevealTotal)
 	{
 		RevealClock += InDeltaTime;
-		const float Wait = Revealed == 0 ? 3.0f : 1.15f;
+		// the ledger is read slowly, one name at a time; the epilogues get longer still
+		const int32 LedgerEnd = G->GetScreen().Ledger.Num() + 1;
+		const float Wait = (bBusy || Revealed == 0) ? 4.5f : (Revealed <= LedgerEnd ? 2.6f : 5.f);
+		if (bBusy) { RevealClock = 0.f; }
 		if (RevealClock >= Wait)
 		{
 			RevealClock = 0.f;
 			++Revealed;
+			if (D) { D->OnEndingReveal(Revealed); }
 			Rebuild();
 			ScrollFrames = 4;
 		}
@@ -260,17 +363,21 @@ void SWRHud::Rebuild()
 	}
 	const FWRScreen& S = G->GetScreen();
 	const bool bEnding = S.Type == EWRScreenType::Ending;
-	const bool bBars = S.Cine == TEXT("scene");
 	TWeakObjectPtr<AWRDirector> Dir = Director;
+	const bool bBusy = Dir.IsValid() && Dir->IsBusy();
+	BodyBox.Reset();
 
 	TSharedRef<SOverlay> Root = SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible);
 
 	// letterbox bars for the scenes that are staged as cinematics
-	if (bBars)
 	{
-		Root->AddSlot().VAlign(VAlign_Top)[SNew(SBox).HeightOverride(96).Visibility(EVisibility::HitTestInvisible)[SNew(SImage).Image(White()).ColorAndOpacity(FLinearColor::Black)]];
-		Root->AddSlot().VAlign(VAlign_Bottom)[SNew(SBox).HeightOverride(96).Visibility(EVisibility::HitTestInvisible)[SNew(SImage).Image(White()).ColorAndOpacity(FLinearColor::Black)]];
+		// 2.39:1 bars that slide in for the staged moments (on a 16:9 screen each bar is about an eighth of the height)
+		auto Bar = [this, Dir]() { const AWRDirector* D = Dir.Get(); return FOptionalSize((D ? D->GetLetterbox() : 0.f) * 0.128f * ViewHeight); };
+		Root->AddSlot().VAlign(VAlign_Top)[SNew(SBox).HeightOverride_Lambda(Bar).Visibility(EVisibility::HitTestInvisible)[SNew(SImage).Image(White()).ColorAndOpacity(FLinearColor::Black)]];
+		Root->AddSlot().VAlign(VAlign_Bottom)[SNew(SBox).HeightOverride_Lambda(Bar).Visibility(EVisibility::HitTestInvisible)[SNew(SImage).Image(White()).ColorAndOpacity(FLinearColor::Black)]];
 	}
+	// the last look is seen in the rear-view mirror: everything but the glass is the dark of the car
+	if (Dir.IsValid() && Dir->IsMirrorShot() && !bBusy) { Root->AddSlot()[SNew(SWRMirror)]; }
 	// fade used for cuts between stages and for deaths
 	Root->AddSlot()
 	[
@@ -278,6 +385,32 @@ void SWRHud::Rebuild()
 		.ColorAndOpacity_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return FSlateColor(FLinearColor(0, 0, 0, D ? D->GetFadeAlpha() : 0.f)); })
 	];
 
+	if (bBusy)
+	{
+		// a title card or a staged sequence: nothing on screen but the picture and its words
+		Root->AddSlot().VAlign(VAlign_Center).HAlign(HAlign_Center)
+		[
+			SNew(STextBlock).Font(Font(44, TEXT("Light"))).Visibility(EVisibility::HitTestInvisible)
+			.Text_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return FText::FromString(D ? FString::Join(SplitLetters(D->GetCardText()), TEXT(" ")) : FString()); })
+			.ColorAndOpacity_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return FSlateColor(FLinearColor(0.9f, 0.92f, 0.96f, D ? D->GetCardAlpha() : 0.f)); })
+		];
+		const int32 SeqSize = 20 + SubSize * 4;
+		Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Center).Padding(0, 0, 0, 150)
+		[
+			SNew(SBox).WidthOverride(1150).Visibility(EVisibility::HitTestInvisible)
+			[
+				SNew(STextBlock).Font(Font(SeqSize)).AutoWrapText(true).Justification(ETextJustify::Center)
+				.ShadowOffset(FVector2D(1.5f, 1.5f)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.9f)).ColorAndOpacity(ColText)
+				.Text_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return FText::FromString(D ? D->GetSeqSubtitle() : FString()); })
+			]
+		];
+		if (Dir->IsSequencePlaying())
+		{
+			Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Right).Padding(0, 0, 34, 26)[Text(TEXT("right-click to skip"), 12, ColDim, TEXT("Regular"), false)];
+		}
+		ChildSlot[Root];
+		return;
+	}
 	Root->AddSlot().VAlign(VAlign_Top).HAlign(HAlign_Fill)[BuildStatus()];
 	if (Dir.IsValid() && Dir->IsWalking())
 	{
@@ -287,7 +420,9 @@ void SWRHud::Rebuild()
 	else if (!bEnding)
 	{
 		if (G->GetDay() > 0) { Root->AddSlot().VAlign(VAlign_Top).HAlign(HAlign_Right).Padding(0, 86, 24, 0)[BuildMap()]; }
-		Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Center).Padding(0, 0, 0, 30)[BuildPanel()];
+		Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Center).Padding(0, 0, 0, 30)[bTextDone ? BuildPanel() : BuildLinePanel()];
+		if (bLogOpen) { Root->AddSlot().VAlign(VAlign_Center).HAlign(HAlign_Center)[BuildLog()]; }
+		if (bSettingsOpen) { Root->AddSlot().VAlign(VAlign_Center).HAlign(HAlign_Center)[BuildSettings()]; }
 	}
 	else
 	{
@@ -377,9 +512,14 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 	const FWRScreen& S = G->GetScreen();
 
 	TSharedRef<SScrollBox> Paras = SNew(SScrollBox);
-	for (const FString& P : S.Paras)
+	if (bSkipped || !Lines.Num())
 	{
-		Paras->AddSlot().Padding(0, 0, 14, 9)[Text(P, 17)];
+		for (const FString& P : S.Paras) { Paras->AddSlot().Padding(0, 0, 14, 9)[Text(P, 17)]; }
+	}
+	else
+	{
+		// read through line by line: keep only the last thing said on screen; the Log has the rest
+		Paras->AddSlot().Padding(0, 0, 14, 9)[Text(Lines.Last().Text, 15 + SubSize * 2, Lines.Last().bDialogue ? FLinearColor::White : ColText, Lines.Last().bDialogue ? TEXT("Regular") : TEXT("Italic"))];
 	}
 	if (S.Notes.Num())
 	{
@@ -388,14 +528,187 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 
 	TSharedRef<SWidget> Body = S.Type == EWRScreenType::Pick ? BuildPickBody() : (S.Type == EWRScreenType::Ration ? BuildRationBody() : (S.Type == EWRScreenType::Scavenge ? BuildScavengeBody() : BuildSceneBody()));
 
+	TSharedRef<SBox> Fading = SNew(SBox)[Body];
+	Fading->SetRenderOpacity(FMath::Clamp((DoneClock - 0.25f) / 0.6f, 0.f, 1.f));
+	BodyBox = Fading;
 	return SNew(SBox).WidthOverride(1360)
 	[
 		Panel(
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)[Text(S.Title, 30, FLinearColor::White, TEXT("Bold"))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(S.Title, 26, FLinearColor::White, TEXT("Bold"))]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[BuildCorner()]
+			]
 			+ SVerticalBox::Slot().AutoHeight().MaxHeight(300)[Paras]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(330).Padding(0, 10, 0, 0)[Body])
+			+ SVerticalBox::Slot().AutoHeight().MaxHeight(330).Padding(0, 10, 0, 0)[Fading])
 	];
+}
+
+// ------------------------------------------------------------------ subtitles, log, settings
+
+void SWRHud::Advance()
+{
+	if (bTextDone || bLogOpen || bSettingsOpen || !bLineStarted || !Lines.IsValidIndex(LineIdx)) { return; }
+	const float Typed = Lines[LineIdx].Text.Len() / 55.f;
+	if (LineClock < Typed) { LineClock = Typed; return; } // first click finishes the typing
+	if (LineIdx + 1 < Lines.Num()) { ++LineIdx; bLineStarted = false; }
+	else { FinishText(false); }
+}
+
+void SWRHud::SkipText()
+{
+	if (bLogOpen || bSettingsOpen) { bLogOpen = bSettingsOpen = false; Rebuild(); return; }
+	if (!bTextDone) { FinishText(true); }
+}
+
+void SWRHud::FinishText(bool bBySkip)
+{
+	bTextDone = true;
+	bSkipped = bBySkip;
+	DoneClock = bBySkip ? 1.f : 0.f;
+	if (AWRDirector* D = Director.Get())
+	{
+		if (bBySkip && D->GetAudio()) { D->GetAudio()->StopVoice(); }
+		D->EndLines();
+	}
+	Rebuild();
+}
+
+TSharedRef<SWidget> SWRHud::BuildCorner()
+{
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 6, 0)
+		[
+			SNew(SButton).ButtonStyle(&ChoiceStyle())
+			.OnClicked_Lambda([this]() { bLogOpen = !bLogOpen; bSettingsOpen = false; Rebuild(); return FReply::Handled(); })
+			[Text(TEXT("Log"), 12, ColDim, TEXT("Bold"), false)]
+		]
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			SNew(SButton).ButtonStyle(&ChoiceStyle())
+			.OnClicked_Lambda([this]() { bSettingsOpen = !bSettingsOpen; bLogOpen = false; Rebuild(); return FReply::Handled(); })
+			[Text(TEXT("Settings"), 12, ColDim, TEXT("Bold"), false)]
+		];
+}
+
+TSharedRef<SWidget> SWRHud::BuildLinePanel()
+{
+	const FWRScreen& S = Game()->GetScreen();
+	TWeakObjectPtr<AWRDirector> Dir = Director;
+	const FWRLine Line = Lines.IsValidIndex(LineIdx) ? Lines[LineIdx] : FWRLine();
+	const FString Who = Dir.IsValid() ? Dir->GetSpeakerLabel(Line.Speaker) : FString();
+	const FLinearColor WhoColor = Dir.IsValid() ? Dir->GetSpeakerColor(Line.Speaker) : ColText;
+	const bool bHide = !bSubtitles && bLineVoiced;
+	const int32 Size = 18 + SubSize * 3;
+
+	TSharedRef<SVerticalBox> Col = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(S.Title.ToUpper(), 12, ColDim, TEXT("Bold"), false)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[BuildCorner()]
+		];
+	if (!Who.IsEmpty()) { Col->AddSlot().AutoHeight().Padding(0, 0, 0, 3)[Text(Who.ToUpper(), 13, WhoColor, TEXT("Bold"), false)]; }
+	Col->AddSlot().AutoHeight()
+	[
+		SNew(SBox).MinDesiredHeight(Size * 3.2f)
+		[
+			SNew(STextBlock).Font(Font(Size, Line.bDialogue ? TEXT("Regular") : TEXT("Italic"))).AutoWrapText(true)
+			.ColorAndOpacity(Line.bDialogue ? FLinearColor::White : ColText)
+			.Text_Lambda([this, Line, bHide]()
+			{
+				// typed out at about 55 letters a second
+				return FText::FromString(bHide ? FString() : Line.Text.Left(FMath::Max(1, (int32)(LineClock * 55.f))));
+			})
+		]
+	];
+	Col->AddSlot().AutoHeight().Padding(0, 6, 0, 0).HAlign(HAlign_Right)
+		[Text(FString::Printf(TEXT("%d / %d      click or Space: next      right-click: skip"), LineIdx + 1, Lines.Num()), 11, ColDim, TEXT("Regular"), false)];
+	return SNew(SBox).WidthOverride(1100)[Panel(Col, FMargin(26, 16), FLinearColor(0.f, 0.004f, 0.01f, 0.66f))];
+}
+
+TSharedRef<SWidget> SWRHud::BuildLog()
+{
+	TSharedRef<SScrollBox> Box = SNew(SScrollBox);
+	for (const FString& Entry : History)
+	{
+		const bool bHead = Entry.StartsWith(TEXT("\u2014"));
+		Box->AddSlot().Padding(0, bHead ? 12 : 0, 16, 7)[Text(Entry, bHead ? 13 : 16, bHead ? ColAmber : ColText, bHead ? TEXT("Bold") : TEXT("Regular"))];
+	}
+	EndScroll = Box;
+	ScrollFrames = 4;
+	return SNew(SBox).WidthOverride(1000).HeightOverride(620)
+	[
+		Panel(
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)[Text(TEXT("WHAT HAS BEEN SAID"), 14, ColDim, TEXT("Bold"), false)]
+			+ SVerticalBox::Slot().FillHeight(1.f)[Box]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0, 10, 0, 0)
+			[
+				SNew(SButton).ButtonStyle(&GoStyle())
+				.OnClicked_Lambda([this]() { bLogOpen = false; Rebuild(); return FReply::Handled(); })
+				[Text(TEXT("Close"), 15, FLinearColor::White, TEXT("Bold"), false)]
+			],
+			FMargin(28, 22), FLinearColor(0.f, 0.004f, 0.01f, 0.95f))
+	];
+}
+
+TSharedRef<SWidget> SWRHud::BuildSettings()
+{
+	TWeakObjectPtr<AWRDirector> Dir = Director;
+	UWRAudio* Audio = Dir.IsValid() ? Dir->GetAudio() : nullptr;
+	TSharedRef<SVerticalBox> Col = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)[Text(TEXT("SETTINGS"), 14, ColDim, TEXT("Bold"), false)];
+	auto Row = [&](const FString& Label, const FString& Value, TFunction<void(int32)> Change)
+	{
+		Col->AddSlot().AutoHeight().Padding(0, 0, 0, 7)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(210)[Text(Label, 16, FLinearColor::White, TEXT("Bold"), false)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SButton).ButtonStyle(&ChoiceStyle())
+				.OnClicked_Lambda([this, Change]() { Change(-1); Rebuild(); return FReply::Handled(); })
+				[Text(TEXT("  \u2212  "), 16, FLinearColor::White, TEXT("Bold"), false)]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(120).HAlign(HAlign_Center)[Text(Value, 16, ColAmber, TEXT("Bold"), false)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SButton).ButtonStyle(&ChoiceStyle())
+				.OnClicked_Lambda([this, Change]() { Change(1); Rebuild(); return FReply::Handled(); })
+				[Text(TEXT("  +  "), 16, FLinearColor::White, TEXT("Bold"), false)]
+			]
+		];
+	};
+	static const TCHAR* BusNames[] = { TEXT("Overall volume"), TEXT("Music"), TEXT("Sound effects"), TEXT("Voices") };
+	for (int32 Bus = 0; Bus < 4 && Audio; ++Bus)
+	{
+		Row(BusNames[Bus], FString::Printf(TEXT("%d%%"), FMath::RoundToInt32(Audio->GetBus(Bus) * 100.f)), [Dir, Bus](int32 Step)
+		{
+			if (AWRDirector* D = Dir.Get()) { D->GetAudio()->SetBus(Bus, FMath::Clamp(FMath::RoundToFloat(D->GetAudio()->GetBus(Bus) * 10.f + Step) / 10.f, 0.f, 1.f)); }
+		});
+	}
+	static const TCHAR* Sizes[] = { TEXT("Small"), TEXT("Medium"), TEXT("Large") };
+	Row(TEXT("Subtitle size"), Sizes[FMath::Clamp(SubSize, 0, 2)], [this](int32 Step)
+	{
+		SubSize = FMath::Clamp(SubSize + Step, 0, 2);
+		GConfig->SetInt(HudSection, TEXT("Size"), SubSize, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni);
+	});
+	Row(TEXT("Subtitles"), bSubtitles ? TEXT("On") : TEXT("Off"), [this](int32)
+	{
+		bSubtitles = !bSubtitles;
+		GConfig->SetBool(HudSection, TEXT("On"), bSubtitles, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni);
+	});
+	Col->AddSlot().AutoHeight().Padding(0, 2, 0, 0)[Text(TEXT("Subtitles off only hides lines that have a recorded voice."), 12, ColDim, TEXT("Italic"), false)];
+	Col->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0, 12, 0, 0)
+	[
+		SNew(SButton).ButtonStyle(&GoStyle())
+		.OnClicked_Lambda([this]() { bSettingsOpen = false; Rebuild(); return FReply::Handled(); })
+		[Text(TEXT("Close"), 15, FLinearColor::White, TEXT("Bold"), false)]
+	];
+	return SNew(SBox).WidthOverride(560)[Panel(Col, FMargin(28, 22), FLinearColor(0.f, 0.004f, 0.01f, 0.95f))];
 }
 
 TSharedRef<SWidget> SWRHud::BuildScavengeBody()
@@ -409,7 +722,7 @@ TSharedRef<SWidget> SWRHud::BuildScavengeBody()
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
 		[
-			SNew(SButton).ButtonStyle(&GoStyle())
+			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&GoStyle())
 			.OnClicked_Lambda([Dir]() { if (AWRDirector* D = Dir.Get()) { D->BeginWalk(); } return FReply::Handled(); })
 			[Text(TEXT("Get out of the car"), 17, FLinearColor::White, TEXT("Bold"), false)]
 		];
@@ -432,7 +745,7 @@ TSharedRef<SWidget> SWRHud::BuildSceneBody()
 		}
 		List->AddSlot().Padding(0, 0, 14, 6).HAlign(bSingle ? HAlign_Right : HAlign_Fill)
 		[
-			SNew(SButton).ButtonStyle(bSingle ? &GoStyle() : &ChoiceStyle()).IsEnabled(!C.bLocked)
+			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(bSingle ? &GoStyle() : &ChoiceStyle()).IsEnabled(!C.bLocked)
 			.OnClicked_Lambda([Dir, Id]() { if (AWRDirector* D = Dir.Get()) { D->Choose(Id); } return FReply::Handled(); })
 			[Content]
 		];
@@ -452,7 +765,7 @@ TSharedRef<SWidget> SWRHud::BuildPickBody()
 		const bool bFull = !bOn && Picked.Num() >= S.Max;
 		List->AddSlot().Padding(0, 0, 14, 6)
 		[
-			SNew(SButton).ButtonStyle(bOn ? &OnStyle() : &ChoiceStyle()).IsEnabled(!bFull)
+			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(bOn ? &OnStyle() : &ChoiceStyle()).IsEnabled(!bFull)
 			.OnClicked_Lambda([this, Id]()
 			{
 				if (Picked.Contains(Id)) { Picked.Remove(Id); } else { Picked.Add(Id); }
@@ -466,7 +779,7 @@ TSharedRef<SWidget> SWRHud::BuildPickBody()
 	const bool bEnough = Chosen.Num() >= S.Min;
 	List->AddSlot().Padding(0, 6, 14, 0).HAlign(HAlign_Right)
 	[
-		SNew(SButton).ButtonStyle(&GoStyle()).IsEnabled(bEnough)
+		SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&GoStyle()).IsEnabled(bEnough)
 		.OnClicked_Lambda([Dir, Chosen]() { if (AWRDirector* D = Dir.Get()) { D->PickPeople(Chosen); } return FReply::Handled(); })
 		[Text(Chosen.Num() ? FString::Printf(TEXT("%s (%d of %d)"), *S.Confirm, Chosen.Num(), S.Max) : S.None, 17, FLinearColor::White, TEXT("Bold"))]
 	];
@@ -499,7 +812,7 @@ TSharedRef<SWidget> SWRHud::BuildRationBody()
 			[
 				SNew(SBox).WidthOverride(170)
 				[
-					SNew(SButton).ButtonStyle(bOn ? &OnStyle() : &ChoiceStyle()).HAlign(HAlign_Center)
+					SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(bOn ? &OnStyle() : &ChoiceStyle()).HAlign(HAlign_Center)
 					.OnClicked_Lambda([this, Pid, Lid]() { RationLevels.Add(Pid, Lid); Rebuild(); return FReply::Handled(); })
 					[Text(FString::Printf(TEXT("%s  (%d food, %d water)"), *L.Label, L.Food, L.Water), 13, FLinearColor::White, TEXT("Bold"))]
 				]
@@ -526,7 +839,7 @@ TSharedRef<SWidget> SWRHud::BuildRationBody()
 		]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[
-			SNew(SButton).ButtonStyle(&GoStyle()).IsEnabled(bCan)
+			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&GoStyle()).IsEnabled(bCan)
 			.OnClicked_Lambda([Dir, Levels]() { if (AWRDirector* D = Dir.Get()) { D->GiveRations(Levels); } return FReply::Handled(); })
 			[Text(TEXT("Hand them out"), 17, FLinearColor::White, TEXT("Bold"))]
 		]
@@ -596,13 +909,13 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 				+ SHorizontalBox::Slot().FillWidth(1.f)[SNew(SSpacer)]
 				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)
 				[
-					SNew(SButton).ButtonStyle(&ChoiceStyle()).Visibility(bAll ? EVisibility::Collapsed : EVisibility::Visible)
+					SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&ChoiceStyle()).Visibility(bAll ? EVisibility::Collapsed : EVisibility::Visible)
 					.OnClicked_Lambda([this]() { Revealed = RevealTotal; Rebuild(); return FReply::Handled(); })
 					[Text(TEXT("Show all"), 15, ColText, TEXT("Bold"))]
 				]
 				+ SHorizontalBox::Slot().AutoWidth()
 				[
-					SNew(SButton).ButtonStyle(&GoStyle())
+					SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&GoStyle())
 					.OnClicked_Lambda([Dir]() { if (AWRDirector* D = Dir.Get()) { D->NewRun(); } return FReply::Handled(); })
 					[Text(TEXT("New run"), 17, FLinearColor::White, TEXT("Bold"))]
 				]

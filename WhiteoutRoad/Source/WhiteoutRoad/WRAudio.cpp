@@ -50,7 +50,7 @@ namespace
 		return FMath::Sin(2.f * PI * Fitted * Tm(i) + Phase);
 	}
 
-	void Wind(TArray<float>& B, uint32 Seed, float Low, float High, float Gust)
+	void WindNoise(TArray<float>& B, uint32 Seed, float Low, float High, float Gust)
 	{
 		FSynth S(Seed);
 		FLowPass A(High), C(Low), Slow(0.25f);
@@ -111,9 +111,9 @@ float UWRAudio::GetTotalSeconds() const
 void UWRAudio::Generate()
 {
 	// ---------- weather
-	{ TArray<float> B = Make(9); Wind(B, 11, 90, 420, 0.18f); MakeLoop(B, 1.5f); Add(TEXT("wind1"), B, 0.35f); }
-	{ TArray<float> B = Make(9); Wind(B, 12, 110, 700, 0.3f); MakeLoop(B, 1.5f); Add(TEXT("wind2"), B, 0.6f); }
-	{ TArray<float> B = Make(9); Wind(B, 13, 140, 1300, 0.42f); MakeLoop(B, 1.5f); Add(TEXT("wind3"), B, 0.9f); }
+	{ TArray<float> B = Make(9); WindNoise(B, 11, 90, 420, 0.18f); MakeLoop(B, 1.5f); Add(TEXT("wind1"), B, 0.35f); }
+	{ TArray<float> B = Make(9); WindNoise(B, 12, 110, 700, 0.3f); MakeLoop(B, 1.5f); Add(TEXT("wind2"), B, 0.6f); }
+	{ TArray<float> B = Make(9); WindNoise(B, 13, 140, 1300, 0.42f); MakeLoop(B, 1.5f); Add(TEXT("wind3"), B, 0.9f); }
 
 	// ---------- the car: engine, heater, tyres on packed snow
 	auto Engine = [](TArray<float>& B, float Hz, float Rough, uint32 Seed)

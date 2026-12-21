@@ -25,7 +25,7 @@ class UWRAudio;
 struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; };
 struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; };
 struct FWRSeqCue { float T = 0.f; TFunction<void()> Fn; bool bSound = false; bool bDone = false; };
-struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FString Text; };
+struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; };
 struct FWRSeqFade { float T0 = 0.f, T1 = 1.f, A0 = 0.f, A1 = 0.f; };
 struct FWRSequence
 {
@@ -156,6 +156,12 @@ private:
 	bool bMirror = false, bTextShown = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bNoIntro = false;
 	float MirrorTime = 0.f, StepClock = 0.f;
 	TSharedPtr<FWRSequence> Seq;
+	TArray<float> AutoShots; int32 AutoShotIndex = 0;
+	TMap<FString, TWeakObjectPtr<USceneComponent>> SeqNamed;
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> MirrorLight;
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> FlashLight;
+	float FlashTime = 0.f;
+	void Flash(const FVector& At, const FLinearColor& Color, float Candelas);
 	float SeqTime = 0.f;
 	FVector SeqCamPos = FVector::ZeroVector; FRotator SeqCamRot = FRotator::ZeroRotator; float SeqCamFOV = 50.f;
 	FString AutoEvent, AutoChoice; float AutoChoiceAt = -1.f; bool bAutoChoiceDone = false;
