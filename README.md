@@ -105,7 +105,7 @@ new screen, so it can never change an outcome; right-click or Escape skips it.
 | Eyes at the edge of the firelight; driven off | `n_wolves`, and its `fire` and `shot` choices |
 | The ditch; the ice crossing | the bad roll of `r_whiteout` push; `r_ice` cross |
 
-Future openings (avalanche, checkpoint, hospital, ice road, funeral) each get their own `Build...Sequence` the same way.
+The Checkpoint's intro is data, `data/intro_checkpoint.json`, played by `WRIntro.cpp`; the avalanche, hospital, ice road and funeral can get theirs the same way (`docs/intro-format.md`).
 
 Text arrives one line at a time: click or Space for the next line, right-click to show the whole screen, **Log** for
 everything said so far, **Settings** for the four volumes and the subtitles.
@@ -134,6 +134,7 @@ makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the cra
 | `WRDirector` | Game mode, the seven sets, the car, the people, camera shots, snow, fades. |
 | `WRCine.cpp` | The cinematic layer of the director: title cards, who the camera looks at, the mirror shot, sound cues, and the staged sequences. |
 | `WRWreck.cpp` | The realistic wreck scene: bus, road, snow, people, light, the crash, and getting out. |
+| `WRIntro.cpp` | Plays an acted intro written as data, `data/intro_<opening>.json`. See `docs/intro-format.md`. |
 | `WRPoseAnim` | Movement in code: standing, breathing, and the movements of `data/moves.json`. |
 | `WRArt.cpp` | Art slots: loads what `data/art.json` names, falls back to the basic-shape stand-in. |
 | `WRAudio` | All sound and music, synthesised in memory at startup; four volume buses; plays voice files. |

@@ -47,6 +47,9 @@ public:
 	void SetBus(int32 Bus, float Volume);
 	int32 GetSoundCount() const { return Sounds.Num(); }
 	float GetTotalSeconds() const;
+	bool HasSound(FName Name) const { return Sounds.Contains(Name); }
+	/** Adds a sound made elsewhere, 22 kHz mono, scaled so that its loudest moment is Peak. */
+	void Add(FName Name, TArray<float>& Samples, float Peak);
 
 private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UAudioComponent>> Components;
@@ -67,5 +70,4 @@ private:
 	int32 NextSfx = 0;
 
 	void Generate();
-	void Add(FName Name, TArray<float>& Samples, float Peak);
 };

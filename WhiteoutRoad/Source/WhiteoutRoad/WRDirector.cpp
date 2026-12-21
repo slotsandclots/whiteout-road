@@ -219,10 +219,11 @@ void AWRDirector::NewRun()
 	ClearSeqProps();
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
 	Seq.Reset();
-	if (!bNoIntro && Game->GetOpeningId() == TEXT("wreck"))
+	bRealIntro = false;
+	if (!bNoIntro)
 	{
-		// the wreck is the bus crash; the other openings have no acted sequence yet and start on their first screen
-		Seq = BuildCrashSequence();
+		// the wreck is the bus crash; the others are described in data/intro_<id>.json, or start on their first screen
+		Seq = Game->GetOpeningId() == TEXT("wreck") ? BuildCrashSequence() : BuildIntro(Game->GetOpeningId());
 		SeqTime = 0.f;
 		if (Seq.IsValid()) { JumpSequence(); }
 	}
@@ -1015,7 +1016,7 @@ void AWRDirector::UpdateCamera(float Dt)
 	}
 	float FocusDistance = FMath::Max(150.f, (float)FVector::Dist(Pos, Stages.Contains(CurStage) && Stages[CurStage].Shots.Num() ? Stages[CurStage].Origin + Stages[CurStage].Shots[FMath::Clamp(CurShot, 0, Stages[CurStage].Shots.Num() - 1)].Look : Pos + Rot.Vector() * 800.f));
 	float Aperture = 2.8f;
-	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = 1500.f; Aperture = 4.f; }
+	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = SeqFocus; Aperture = 4.f; }
 	else if (bMirror)
 	{
 		// the last look: pulling away from the people left at the bus, seen small in the mirror, lit red

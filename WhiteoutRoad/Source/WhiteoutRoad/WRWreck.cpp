@@ -558,7 +558,7 @@ void AWRDirector::ReadyRealWreck()
 void AWRDirector::UseLook()
 {
 	if (!bRealWreck) { return; }
-	const bool bReal = CurStage == TEXT("bus_wreck");
+	const bool bReal = CurStage == TEXT("bus_wreck") || bRealIntro;
 	if (bReal != bLookReal && Moon)
 	{
 		if (bReal) { MoonKept = Moon->Intensity; Moon->SetIntensity(0.13f); }

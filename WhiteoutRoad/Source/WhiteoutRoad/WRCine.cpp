@@ -405,6 +405,7 @@ void AWRDirector::FinishSequence()
 	EndLeavers();
 	Seq.Reset();
 	bSeqScroll = false;
+	bRealIntro = false;
 	SeqFade = 0.f;
 	if (!bKeep) { ClearSeqProps(); }
 	OnScreenChanged(true);
@@ -473,6 +474,7 @@ void AWRDirector::TickSequence(float Dt)
 		SeqCamRot.Yaw += C.Shake * 0.5f * (FMath::Sin(T * 11.3f + 2.f) + FMath::Sin(T * 5.9f));
 		SeqCamRot.Roll += C.Shake * 0.4f * FMath::Sin(T * 9.1f);
 		SeqCamFOV = FMath::Lerp(C.FOV0, C.FOV1, A);
+		SeqFocus = C.Focus;
 	}
 	if (T >= S.Length) { FinishSequence(); }
 }

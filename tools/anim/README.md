@@ -44,3 +44,8 @@ Fingers, face, clothing and snow are not in the data: curl the fingers slightly,
 - The last 0.4 s of `crawl_out_getup` and `climb_out_hatch` is quiet standing. Blend into the pack's idle over 0.4 to 0.6 s with foot IK still on. Feet end about 0.17 apart.
 - Enter `stagger_walk` from standing over 0.3 s; leave it on a frame where both feet are planted.
 - Start people at different frames, play loops at 0.9 to 1.1 speed and mirror some (swap `l` and `r`, negate Y, and negate x and z of each quaternion).
+
+## Movements in the game's own format
+
+`make_intro_moves.py` writes `data/moves_checkpoint.json` (getting out of a car, tapping a roof, looking back, hugging against the cold, a hand out of a truck).
+`check_game_moves.py <file> [--draw out.png]` checks any `data/moves*.json`.

@@ -109,7 +109,16 @@ function speechClock(s, rate) {
   };
 }
 
+// Somebody talking on the other side of a car window: only the low part of the voice comes through. No radio noise.
+function glass(line, w) {
+  const a = 1 - Math.exp(-2 * Math.PI * 650 / w.rate); let v = w.s;
+  for (let pass = 0; pass < 3; pass++) { let y = 0; v = v.map(x => (y += a * (x - y))); }
+  v = level(v, w.rate, VOICE_DB); let peak = 0; for (const x of v) peak = Math.max(peak, Math.abs(x));
+  const g = peak > PEAK ? PEAK / peak : 1, edge = Math.round(w.rate * 0.01); return { rate: w.rate, s: v.map((x, i) => x * g * Math.min(1, i / edge, (v.length - 1 - i) / edge)), log: ['through glass'], cut: null };
+}
+
 function treat(line, w) {
+  if (line.fx === 'glass') return glass(line, w);
   const rate = w.rate, rnd = mulberry(seedOf(line.id)), sec = t => Math.round(t * rate), clock = speechClock(w.s, rate);
   const pre = sec(0.16), endDead = line.end === 'dead', endStatic = line.end === 'static';
   // a line that dies is cut while the last word is still sounding
@@ -173,7 +182,7 @@ function say() {
   for (const l of scene.lines) {
     const text = l.text.replace(/\.\.\./g, ' ').replace(/\b9\b/g, 'nine').replace(/\s+/g, ' ').trim().replace(/([^.!?])$/, '$1.');
     const r = spawnSync(exe, ['--kokoro-model=' + path.join(M, 'model.int8.onnx'), '--kokoro-voices=' + path.join(M, 'voices.bin'), '--kokoro-tokens=' + path.join(M, 'tokens.txt'), '--kokoro-lexicon=' + path.join(ROOT, 'tools', 'lexicon-extra.txt') + ',' + path.join(M, 'lexicon-en-us.txt'),
-      '--num-threads=2', '--sid=' + VOICES.indexOf(cfg.voice.voice), '--kokoro-length-scale=' + cfg.voice.pace, '--tts-silence-scale=0.35', '--output-filename=' + path.join(IN, l.id + '.wav'), text], { stdio: 'ignore', windowsHide: true });
+      '--num-threads=2', '--sid=' + VOICES.indexOf(l.voice || cfg.voice.voice), '--kokoro-length-scale=' + (l.pace || cfg.voice.pace), '--tts-silence-scale=0.35', '--output-filename=' + path.join(IN, l.id + '.wav'), text], { stdio: 'ignore', windowsHide: true });
     if (r.status !== 0) { console.log('The voice tool failed on ' + l.id); process.exit(1); }
   }
 }
@@ -190,4 +199,4 @@ scene.lines.forEach((l, i) => {
   console.log(`${l.id}  ${len.toFixed(2)} s  plays ${l.start.toFixed(1)}-${end.toFixed(1)}  ${dB(loudness(w.s, w.rate)).toFixed(1)} dBFS  ${w.log.join(', ')}${w.cut ? `, dies at ${w.cut}` : ''}`);
   if (next && end + l.pauseAfter > next.start + 0.05) console.log(`  the pause before ${next.id} is only ${(next.start - end).toFixed(1)} s (wanted ${l.pauseAfter}); move its start to ${(end + l.pauseAfter).toFixed(1)}`);
 });
-console.log(`Written to ${OUT}: ${scene.lines.length + 4} files, ${Math.round(bytes / 1024)} KB`);
+console.log(`Written to ${OUT}: ${scene.lines.length} files, ${Math.round(bytes / 1024)} KB`);
