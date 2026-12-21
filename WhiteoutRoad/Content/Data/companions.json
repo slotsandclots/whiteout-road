@@ -1,0 +1,289 @@
+[
+  {
+    "id": "walt",
+    "name": "Walt Brennan",
+    "short": "Walt",
+    "age": 58,
+    "role": "Bus driver",
+    "skill": "mechanic",
+    "flaw": "addict",
+    "look": "The driver, pinned behind the wheel, one hand working a flat bottle deeper into his coat.",
+    "ask": "Walt limps to the car with a hand on the wing, already listening to the engine. \"She's running rich. I can keep her going. That's what I'm good for.\"",
+    "needsFreed": true,
+    "refuses": [],
+    "ledgerLeft": "Left at the bus. He was still apologising when you shut the door.",
+    "ledgerPinned": "Still pinned behind the wheel when the bus went over. You spent the time on other things.",
+    "epilogues": [
+      {
+        "id": "walt_watch",
+        "if": {
+          "pflagMin": {
+            "stoodWatch": 2
+          },
+          "bondMin": 1
+        },
+        "text": "Walt takes a job driving the camp shuttle. Night runs, by request. He tells the dispatcher he got used to being the one awake. The bottle stays in a drawer, and the drawer stays shut."
+      },
+      {
+        "id": "walt_high",
+        "if": {
+          "bondMin": 2
+        },
+        "text": "Walt finds you in the intake line and presses the car key into your hand. \"Keep it. I don't ever want to drive again.\" A week later he is fixing the camp generator and asking after you."
+      },
+      {
+        "id": "walt_low",
+        "if": {
+          "bondMax": -1
+        },
+        "text": "Walt is last seen outside the canteen tent, trading his coat for something in a paper bag. He does not look up when you pass."
+      },
+      {
+        "id": "walt_mid",
+        "if": {},
+        "text": "Walt signs the evacuation register with a steady hand, then sits down on the kerb and does not get up for a long time. Someone brings him tea."
+      }
+    ]
+  },
+  {
+    "id": "mara",
+    "name": "Mara Okafor",
+    "short": "Mara",
+    "age": 34,
+    "role": "Nurse",
+    "skill": "medic",
+    "flaw": "coward",
+    "look": "A woman in scrubs under a parka, splinting her own forearm with a rolled magazine. She does not look up when someone screams.",
+    "ask": "\"I'm a nurse. I'm useful.\" Mara keeps her eyes on the car, not on you. \"Just don't ask me to be brave. I used all of that up tonight.\"",
+    "needsFreed": false,
+    "refuses": [],
+    "ledgerLeft": "Left at the bus. She had finished her own splint and started on someone else's.",
+    "epilogues": [
+      {
+        "id": "mara_treated",
+        "if": {
+          "pflagMin": {
+            "treated": 1
+          },
+          "bondMin": 1
+        },
+        "text": "Mara walks straight past the rest tents into the field hospital and asks where they need hands. She works two days without sleeping. When she finally does, it is with the light on."
+      },
+      {
+        "id": "mara_high",
+        "if": {
+          "bondMin": 2
+        },
+        "text": "Mara hugs you once, hard, and is embarrassed by it. Months later a letter arrives from a clinic inland. It says only: \"I stood a night watch here last week. Thought you should know.\""
+      },
+      {
+        "id": "mara_low",
+        "if": {
+          "bondMax": -1
+        },
+        "text": "Mara gives her statement to the camp registrar in a flat voice. Under \"travelled with\" she leaves the line blank."
+      },
+      {
+        "id": "mara_mid",
+        "if": {},
+        "text": "Mara is given a cot and a number. She sits on the edge of it re-wrapping her own arm, slowly, the way she did on the bus."
+      }
+    ]
+  },
+  {
+    "id": "dale",
+    "name": "Dale Pruitt",
+    "short": "Dale",
+    "age": 45,
+    "role": "Hunting guide",
+    "skill": "scout",
+    "flaw": "hothead",
+    "look": "A big man in blaze orange kicks the emergency hatch open in two blows, then stands there breathing like he wants a third.",
+    "ask": "\"I know this country. Every fire road between here and the water.\" Dale looks at the seats, counting.",
+    "needsFreed": false,
+    "refuses": [
+      "walt"
+    ],
+    "refuseText": "\"He put that bus in the ravine. I could smell it on him.\" Dale will not get in a car with Walt. One of them stays.",
+    "ledgerLeft": "Left at the bus. He walked into the trees rather than watch you go.",
+    "epilogues": [
+      {
+        "id": "dale_fought",
+        "if": {
+          "pflagMin": {
+            "fought": 1
+          }
+        },
+        "text": "Dale is held overnight by the camp marshals after an argument in the food line. In the morning he is quiet. He asks whether the family from the road made it in. Nobody can tell him."
+      },
+      {
+        "id": "dale_high",
+        "if": {
+          "bondMin": 2
+        },
+        "text": "Dale volunteers for the search parties going back up the mountain road. Before he leaves he hands you a folded map with your whole route inked in. \"So somebody remembers which way we came.\""
+      },
+      {
+        "id": "dale_low",
+        "if": {
+          "bondMax": -1
+        },
+        "text": "Dale tells the story of the drive in the mess tent, loudly, to anyone. In his version you made every wrong call."
+      },
+      {
+        "id": "dale_mid",
+        "if": {},
+        "text": "Dale stands at the harbour rail and watches the hills for an hour. Then he goes to find out who is in charge of firewood."
+      }
+    ]
+  },
+  {
+    "id": "irene",
+    "name": "Irene Castellan",
+    "short": "Irene",
+    "age": 67,
+    "role": "Diner cook",
+    "skill": "cook",
+    "flaw": "frail",
+    "look": "An older woman with a silver braid, gathering spilled tins into her handbag by feel. Her breath rattles.",
+    "ask": "\"I've fed forty truckers out of one pot. I can make whatever you have last.\" Irene coughs into her sleeve and pretends she didn't.",
+    "needsFreed": false,
+    "refuses": [],
+    "ledgerLeft": "Left at the bus. She pressed her tins into your hands first.",
+    "epilogues": [
+      {
+        "id": "irene_hungry",
+        "if": {
+          "pflagMin": {
+            "wentHungry": 1
+          }
+        },
+        "text": "Irene eats her first camp meal slowly and wraps half of it in a napkin for later. She will do that at every meal for the rest of her life."
+      },
+      {
+        "id": "irene_high",
+        "if": {
+          "bondMin": 2
+        },
+        "text": "Within a week Irene is running the camp kitchen and shouting at army cooks half her age. She keeps a stool by the stove for you. Nobody else is allowed to sit on it."
+      },
+      {
+        "id": "irene_low",
+        "if": {
+          "bondMax": -1
+        },
+        "text": "Irene thanks the ferry crew, the registrar and the boy who carries her bag. She does not thank you."
+      },
+      {
+        "id": "irene_mid",
+        "if": {},
+        "text": "Irene spends her first evening at the coast writing out recipes from memory on the back of evacuation forms, in case she forgets them too."
+      }
+    ]
+  },
+  {
+    "id": "toby",
+    "name": "Toby Reyes",
+    "short": "Toby",
+    "age": 15,
+    "role": "Schoolboy",
+    "skill": "scrounger",
+    "flaw": "glutton",
+    "look": "A boy of about fifteen, already through a gap nobody else would fit, handing things out: a torch, a boot, somebody's glasses.",
+    "ask": "\"I don't take up much room.\" Toby's stomach growls loudly enough that he laughs at it.",
+    "needsFreed": false,
+    "refuses": [],
+    "ledgerLeft": "Left at the bus. Fifteen years old. He said it was fine.",
+    "epilogues": [
+      {
+        "id": "toby_promise",
+        "if": {
+          "pflagMin": {
+            "keptPromise": 1
+          }
+        },
+        "text": "Toby's aunt is on the list at the second gate. Before he runs to her he turns back and empties his pockets into your hands: a torch, a tin opener, a toffee. \"You said I'd eat. I ate.\""
+      },
+      {
+        "id": "toby_hungry",
+        "if": {
+          "pflagMin": {
+            "wentHungry": 1
+          }
+        },
+        "text": "Toby is placed with a family inland. They write to the camp that he hides bread under his mattress, and ask whether anyone knows why."
+      },
+      {
+        "id": "toby_high",
+        "if": {
+          "bondMin": 2
+        },
+        "text": "Toby refuses to board the children's ferry until he is told you are on the next one. He waits at the rail the whole crossing."
+      },
+      {
+        "id": "toby_low",
+        "if": {
+          "bondMax": -1
+        },
+        "text": "Toby goes with the child-welfare officer without looking back. He has learned not to expect much from adults in cars."
+      },
+      {
+        "id": "toby_mid",
+        "if": {},
+        "text": "Toby falls asleep in the registration queue, standing up, with a ration bar in each fist."
+      }
+    ]
+  },
+  {
+    "id": "vivian",
+    "name": "Vivian Sloane",
+    "short": "Vivian",
+    "age": 41,
+    "role": "Says she is a doctor. Or a lawyer.",
+    "skill": "negotiator",
+    "flaw": "liar",
+    "look": "A woman in a good wool coat, sitting very straight, both arms around a locked steel case. She tells one person she is a doctor. She tells the next she is a lawyer.",
+    "ask": "\"I can talk us through anything on that road.\" Vivian's knuckles are white on the handle of the steel case. \"The case comes with me.\"",
+    "needsFreed": false,
+    "refuses": [],
+    "hasCase": true,
+    "ledgerLeft": "Left at the bus. She was still holding the case.",
+    "epilogues": [
+      {
+        "id": "vivian_case",
+        "if": {
+          "flag": "case",
+          "bondMin": 1
+        },
+        "text": "At the harbour Vivian finally opens the case, on a bench, with you watching. Passports. Eleven of them, eleven names, and a child's drawing folded at the bottom. \"One of these is true,\" she says. \"I'll tell you which if you ask.\" Then she waits to see whether you will."
+      },
+      {
+        "id": "vivian_noCase",
+        "if": {
+          "flag": "caseLeft",
+          "bondMax": 0
+        },
+        "text": "Vivian is on the first truck heading back up the mountain road, against the flow, arguing with the driver. She is going back for the case. She does not say goodbye."
+      },
+      {
+        "id": "vivian_high",
+        "if": {
+          "bondMin": 2
+        },
+        "text": "Vivian talks the two of you onto an earlier ferry with a story about a sick mother. On deck she says, \"That was the last one.\" You almost believe her."
+      },
+      {
+        "id": "vivian_low",
+        "if": {
+          "bondMax": -1
+        },
+        "text": "Vivian gives the registrar a name you have never heard, and a different account of who was driving."
+      },
+      {
+        "id": "vivian_mid",
+        "if": {},
+        "text": "Vivian shakes your hand like the end of a business meeting, and is gone into the crowd before you have let go."
+      }
+    ]
+  }
+]

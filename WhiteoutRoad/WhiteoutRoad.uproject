@@ -1,0 +1,13 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "",
+	"Description": "Whiteout Road: a choice-driven winter survival road trip. First playable demo.",
+	"Modules": [
+		{
+			"Name": "WhiteoutRoad",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

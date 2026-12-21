@@ -1,0 +1,221 @@
+{
+  "start": "wreck",
+  "goal": "coast",
+  "finalLegFuel": 2,
+  "nodes": [
+    {
+      "id": "wreck",
+      "name": "The wreck",
+      "type": "start",
+      "day": 0,
+      "x": 6,
+      "y": 50,
+      "fuel": 0,
+      "camps": [],
+      "desc": "",
+      "hint": ""
+    },
+    {
+      "id": "kessler",
+      "name": "Kessler's Fuel & Tire",
+      "type": "highway",
+      "day": 1,
+      "x": 28,
+      "y": 28,
+      "fuel": 2,
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": "A highway services island: four pumps under a sagging canopy and a shop with the shutters down.",
+      "hint": "Quick. Fuel, maybe."
+    },
+    {
+      "id": "harlow",
+      "name": "Harlow Farm Road",
+      "type": "backroads",
+      "day": 1,
+      "x": 28,
+      "y": 74,
+      "fuel": 3,
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": "A single-track lane between drifted fences. Out here the snow has no tyre marks in it at all.",
+      "hint": "The long way round. Quieter."
+    },
+    {
+      "id": "pinegate",
+      "name": "Pinegate",
+      "type": "town",
+      "day": 2,
+      "x": 52,
+      "y": 50,
+      "fuel": 2,
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": "A logging town of one main street. Half the doors are open. Half the others have been kicked in.",
+      "hint": "Shops, and whoever else wants them."
+    },
+    {
+      "id": "ranger",
+      "name": "Ranger Station 6",
+      "type": "cabin",
+      "day": 2,
+      "x": 52,
+      "y": 86,
+      "fuel": 3,
+      "camps": [
+        "car",
+        "car_heater",
+        "cabin"
+      ],
+      "desc": "A log cabin at the end of a fire road, snow to the windowsills.",
+      "hint": "Shelter. A long detour."
+    },
+    {
+      "id": "overpass",
+      "name": "The Overpass",
+      "type": "highway",
+      "day": 2,
+      "x": 52,
+      "y": 14,
+      "fuel": 2,
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": "The highway climbs onto a long concrete overpass. Vehicles sit abandoned nose to tail in the slow lane.",
+      "hint": "Fast. Whatever the army left."
+    },
+    {
+      "id": "greywater",
+      "name": "Greywater",
+      "type": "town",
+      "day": 3,
+      "x": 76,
+      "y": 30,
+      "fuel": 2,
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": "A fishing town with its back to the hills. You can smell the sea from here, and smoke.",
+      "hint": "Last town before the coast."
+    },
+    {
+      "id": "causeway",
+      "name": "Marsh Causeway",
+      "type": "backroads",
+      "day": 3,
+      "x": 76,
+      "y": 60,
+      "fuel": 3,
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": "A raised gravel road across frozen marsh. Reeds stick up through the ice like stubble.",
+      "hint": "Empty country. Costs fuel."
+    },
+    {
+      "id": "keeper",
+      "name": "Keeper's House",
+      "type": "cabin",
+      "day": 3,
+      "x": 76,
+      "y": 88,
+      "fuel": 3,
+      "camps": [
+        "car",
+        "car_heater",
+        "cabin"
+      ],
+      "desc": "A stone house below a dead lighthouse, shutters latched against the wind.",
+      "hint": "Shelter on the cliffs."
+    },
+    {
+      "id": "coast",
+      "name": "Port Ansel",
+      "type": "goal",
+      "day": 4,
+      "x": 95,
+      "y": 50,
+      "fuel": 2,
+      "camps": [],
+      "desc": "The evacuation point.",
+      "hint": "The ferry."
+    }
+  ],
+  "edges": [
+    [
+      "wreck",
+      "kessler"
+    ],
+    [
+      "wreck",
+      "harlow"
+    ],
+    [
+      "kessler",
+      "overpass"
+    ],
+    [
+      "kessler",
+      "pinegate"
+    ],
+    [
+      "harlow",
+      "pinegate"
+    ],
+    [
+      "harlow",
+      "ranger"
+    ],
+    [
+      "overpass",
+      "greywater"
+    ],
+    [
+      "overpass",
+      "causeway"
+    ],
+    [
+      "pinegate",
+      "greywater"
+    ],
+    [
+      "pinegate",
+      "causeway"
+    ],
+    [
+      "ranger",
+      "causeway"
+    ],
+    [
+      "ranger",
+      "keeper"
+    ],
+    [
+      "greywater",
+      "coast"
+    ],
+    [
+      "causeway",
+      "coast"
+    ],
+    [
+      "keeper",
+      "coast"
+    ]
+  ]
+}

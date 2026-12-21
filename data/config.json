@@ -1,0 +1,460 @@
+{
+  "version": 1,
+  "title": "Whiteout Road",
+  "days": 3,
+  "start": {
+    "res": {
+      "food": 6,
+      "water": 8,
+      "fuel": 0,
+      "med": 0,
+      "scrap": 0
+    },
+    "morale": 5,
+    "hunger": 2,
+    "bond": 0
+  },
+  "resources": [
+    {
+      "id": "food",
+      "label": "Food",
+      "unit": "tins"
+    },
+    {
+      "id": "water",
+      "label": "Water",
+      "unit": "bottles"
+    },
+    {
+      "id": "fuel",
+      "label": "Fuel",
+      "unit": "cans"
+    },
+    {
+      "id": "med",
+      "label": "Medicine",
+      "unit": "doses"
+    },
+    {
+      "id": "scrap",
+      "label": "Scrap",
+      "unit": "parts"
+    }
+  ],
+  "items": [
+    {
+      "id": "rifle",
+      "label": "Rifle",
+      "desc": "Makes raiders and wolves think twice. Opens hard options."
+    },
+    {
+      "id": "blankets",
+      "label": "Blankets",
+      "desc": "A cold night in the car no longer hurts morale or the frail."
+    },
+    {
+      "id": "case",
+      "label": "Vivian's case",
+      "desc": "Locked. Takes 6 units of trunk space."
+    }
+  ],
+  "rations": {
+    "levels": [
+      {
+        "id": "full",
+        "label": "Full",
+        "food": 2,
+        "water": 2,
+        "hunger": -2
+      },
+      {
+        "id": "half",
+        "label": "Half",
+        "food": 1,
+        "water": 1,
+        "hunger": 1
+      },
+      {
+        "id": "none",
+        "label": "None",
+        "food": 0,
+        "water": 0,
+        "hunger": 2
+      }
+    ],
+    "weakAt": 4,
+    "deathAt": 6,
+    "notes": "Hunger is checked at dawn. Weak people cannot scavenge or stand watch. Anyone given less than the best-fed person loses 1 bond."
+  },
+  "health": {
+    "levels": [
+      "Fine",
+      "Hurt",
+      "Critical",
+      "Dead"
+    ],
+    "notes": "Hurt or sick people get one level worse each dawn unless treated (1 medicine) or sheltered in a cabin. Critical people cannot scavenge or stand watch."
+  },
+  "morale": {
+    "min": 0,
+    "max": 10,
+    "desertAt": 1,
+    "mutinyAt": 1
+  },
+  "bond": {
+    "min": -3,
+    "max": 3,
+    "desertAt": -2
+  },
+  "car": {
+    "maxCondition": 3,
+    "repairScrap": 2,
+    "mechanicRepairScrap": 1,
+    "limpAt": 1,
+    "limpFuel": 1
+  },
+  "weather": [
+    {
+      "id": "clear",
+      "label": "Clear",
+      "w": 3,
+      "fuel": 0,
+      "drive": "The sky is a hard, empty blue. The road shows black through the snow in long stripes."
+    },
+    {
+      "id": "flurry",
+      "label": "Flurries",
+      "w": 3,
+      "fuel": 0,
+      "drive": "Light snow slides across the windscreen. Nobody talks for the first few miles."
+    },
+    {
+      "id": "storm",
+      "label": "Storm",
+      "w": 2,
+      "fuel": 1,
+      "drive": "Wind shoves the car sideways. The wipers lose ground with every pass."
+    },
+    {
+      "id": "whiteout",
+      "label": "Whiteout",
+      "w": 1,
+      "fuel": 1,
+      "drive": "The world ends at the bonnet. You steer by the rumble strip."
+    }
+  ],
+  "cars": [
+    {
+      "id": "minivan",
+      "label": "Minivan",
+      "seats": 4,
+      "cargo": 56,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "A family minivan nosed into the ditch, child seat still strapped in the back. Seats four besides you."
+    },
+    {
+      "id": "pickup",
+      "label": "Pickup",
+      "seats": 3,
+      "cargo": 66,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "A crew-cab pickup with a deep bed and a cracked rear window. Seats three besides you and carries the most."
+    },
+    {
+      "id": "cruiser",
+      "label": "Police cruiser",
+      "seats": 3,
+      "cargo": 46,
+      "fuel": 8,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [
+        "rifle"
+      ],
+      "desc": "A county cruiser, door open, light bar dead. Seats three besides you. There is a rifle in the rack and the key is on the ring."
+    },
+    {
+      "id": "snowplow",
+      "label": "Snowplow",
+      "seats": 2,
+      "cargo": 50,
+      "fuel": 12,
+      "fuelMod": 1,
+      "weatherProof": true,
+      "items": [],
+      "desc": "A highway department plow, blade down, engine ticking. Seats two besides you and drinks fuel, but storms do not slow it."
+    }
+  ],
+  "skills": [
+    {
+      "id": "mechanic",
+      "label": "Mechanic",
+      "desc": "Repairs cost 1 scrap instead of 2. Opens fuel and engine options."
+    },
+    {
+      "id": "medic",
+      "label": "Medic",
+      "desc": "Medicine heals fully. Keeps one hurt person from getting worse each night for free."
+    },
+    {
+      "id": "scout",
+      "label": "Scout",
+      "desc": "Reads tracks and weather. Opens safe routes in and out."
+    },
+    {
+      "id": "cook",
+      "label": "Cook",
+      "desc": "Each morning the rations cost 2 fewer tins of food in total."
+    },
+    {
+      "id": "scrounger",
+      "label": "Scrounger",
+      "desc": "Finds one extra thing every time they scavenge."
+    },
+    {
+      "id": "negotiator",
+      "label": "Negotiator",
+      "desc": "Opens trades and talks strangers down."
+    }
+  ],
+  "flaws": [
+    {
+      "id": "addict",
+      "label": "Addict",
+      "desc": "May come back from scavenging glassy-eyed, tired, and a dose short.",
+      "hook": {
+        "chance": 0.35,
+        "when": "afterScavenge",
+        "text": "{actor} come{s} back slow and glassy-eyed. Later you count the medicine twice.",
+        "fx": [
+          {
+            "op": "tired",
+            "who": "actor"
+          },
+          {
+            "op": "res",
+            "res": "med",
+            "n": -1
+          },
+          {
+            "op": "pflag",
+            "who": "actor",
+            "flag": "used"
+          }
+        ]
+      }
+    },
+    {
+      "id": "coward",
+      "label": "Coward",
+      "desc": "Will not stand watch. Runs when a stop turns dangerous.",
+      "hook": null
+    },
+    {
+      "id": "hothead",
+      "label": "Hothead",
+      "desc": "Turns tense meetings into fights.",
+      "hook": null
+    },
+    {
+      "id": "frail",
+      "label": "Frail",
+      "desc": "Gets sick after scavenging in a storm or sleeping in the cold.",
+      "hook": {
+        "chance": 0.6,
+        "when": "afterScavenge",
+        "if": {
+          "weather": [
+            "storm",
+            "whiteout"
+          ]
+        },
+        "text": "{actor} {is} grey and shaking by the time the car door shuts.",
+        "fx": [
+          {
+            "op": "hurt",
+            "who": "actor",
+            "kind": "sick"
+          }
+        ]
+      }
+    },
+    {
+      "id": "glutton",
+      "label": "Glutton",
+      "desc": "Every ration costs 1 extra tin. May eat part of what they find.",
+      "hook": {
+        "chance": 0.35,
+        "when": "afterScavenge",
+        "text": "There are crumbs on {actor}'s collar. The haul is a tin lighter than it should be.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": -1
+          },
+          {
+            "op": "pflag",
+            "who": "actor",
+            "flag": "ateFinds"
+          }
+        ]
+      }
+    },
+    {
+      "id": "liar",
+      "label": "Liar",
+      "desc": "May pocket part of a find and say nothing.",
+      "hook": {
+        "chance": 0.35,
+        "when": "afterScavenge",
+        "text": null,
+        "fx": [
+          {
+            "op": "pflag",
+            "who": "actor",
+            "flag": "pocketed"
+          }
+        ]
+      }
+    }
+  ],
+  "camps": [
+    {
+      "id": "car",
+      "label": "Sleep in the car, engine off",
+      "warm": false,
+      "exposure": 1,
+      "cost": {},
+      "morale": 0,
+      "rest": false,
+      "desc": "Hard to spot. Cold: morale drops and the frail may sicken, unless you have blankets."
+    },
+    {
+      "id": "car_heater",
+      "label": "Sleep in the car, heater idling",
+      "warm": true,
+      "exposure": 1,
+      "cost": {
+        "fuel": 1
+      },
+      "morale": 0,
+      "rest": false,
+      "desc": "Warm and hard to spot. Burns 1 fuel."
+    },
+    {
+      "id": "building",
+      "label": "Sleep in a building",
+      "warm": true,
+      "exposure": 2,
+      "cost": {},
+      "morale": 0,
+      "rest": false,
+      "desc": "Warm enough. Others may have had the same idea."
+    },
+    {
+      "id": "fire",
+      "label": "Sleep outside by a fire",
+      "warm": true,
+      "exposure": 3,
+      "cost": {},
+      "morale": 1,
+      "rest": false,
+      "desc": "Warm, and good for morale. A fire can be seen for miles."
+    },
+    {
+      "id": "cabin",
+      "label": "Sleep in the cabin",
+      "warm": true,
+      "exposure": 1,
+      "cost": {},
+      "morale": 1,
+      "rest": true,
+      "desc": "A real roof and a stove. Nobody gets worse tonight."
+    }
+  ],
+  "stages": [
+    {
+      "id": "bus_wreck",
+      "label": "Bus wreck"
+    },
+    {
+      "id": "car_interior",
+      "label": "Car interior"
+    },
+    {
+      "id": "roadside",
+      "label": "Roadside"
+    },
+    {
+      "id": "town_street",
+      "label": "Town street"
+    },
+    {
+      "id": "campfire",
+      "label": "Campfire"
+    },
+    {
+      "id": "cabin",
+      "label": "Cabin"
+    },
+    {
+      "id": "coast",
+      "label": "Coast"
+    }
+  ],
+  "rules": {
+    "desertion": {
+      "text": "{actor} is gone when you wake. So are two tins and a bottle. The tracks head back the way you came.",
+      "line": "Walked off into the snow before dawn on day {day}. You had given them every reason."
+    },
+    "stormScavenge": {
+      "text": "The scavengers come back caked in ice and worn out."
+    },
+    "coldNight": {
+      "text": "The cold gets into the car and stays. Nobody really sleeps."
+    },
+    "scrounger": {
+      "text": "{actor} turn{s} out {their} pockets on the bonnet: one more thing nobody else saw.",
+      "loot": [
+        {
+          "op": "res",
+          "res": "food",
+          "n": 1
+        },
+        {
+          "op": "res",
+          "res": "water",
+          "n": 1
+        },
+        {
+          "op": "res",
+          "res": "scrap",
+          "n": 1
+        },
+        {
+          "op": "res",
+          "res": "med",
+          "n": 1
+        }
+      ]
+    },
+    "cook": {
+      "text": "The cook makes it go further."
+    },
+    "medicNight": {
+      "text": "The medic sits up with {actor} through the night and keeps them from getting worse.",
+      "textPlayer": "The medic sits up with you through the night and keeps you from getting worse."
+    },
+    "asleepOnWatch": {
+      "text": "{actor} was already worn out. Somewhere past midnight their head goes down.",
+      "textPlayer": "You were already worn out. Somewhere past midnight your head goes down."
+    }
+  }
+}

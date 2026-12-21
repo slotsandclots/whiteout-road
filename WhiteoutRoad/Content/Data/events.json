@@ -1,0 +1,3194 @@
+[
+  {
+    "id": "s_pumps",
+    "deck": "stop",
+    "title": "Dead pumps",
+    "stage": "roadside",
+    "if": {
+      "nodeType": [
+        "highway"
+      ]
+    },
+    "weight": 1,
+    "actor": null,
+    "text": "The pumps are dark and the shop is shuttered. A hand-written sign in the window says NO FUEL NO FOOD GO HOME. The paint on the tank covers is scuffed, as if someone has had them up.",
+    "choices": [
+      {
+        "id": "shelves",
+        "label": "Force the shutter and search the shelves",
+        "outcomes": [
+          {
+            "text": "{actor} work{s} the shutter up far enough to crawl under. Most of the shelves are bare, but nobody thought to look behind the counter.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 2
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "Somebody did a thorough job here already. {actor} come{s} out with a single dented tin and frost in {their} hair.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "bucket",
+        "label": "Lift a tank cover and bail fuel out by hand",
+        "outcomes": [
+          {
+            "text": "It is slow, stinking work with a bottle on a wire. It is also two full cans.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "The fumes are worse than expected. {actor} go{es} over on the ice with the can in {their} arms and get{s} up holding {their} wrist.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "handpump",
+        "label": "Rig a hand pump to the underground tank",
+        "outcomes": [
+          {
+            "text": "{actor} strip{s} a pump from the tyre bay and ha{s} it drawing in ten minutes. The cans fill to the brim.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 4
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "scavSkill": "mechanic"
+        }
+      },
+      {
+        "id": "window",
+        "label": "Send someone small through the storeroom window",
+        "outcomes": [
+          {
+            "text": "{actor} go{es} through a gap the size of a letterbox and start{s} passing things out: tins, bottles, a box of motor oil.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 4
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "scavSkill": "scrounger"
+        }
+      }
+    ]
+  },
+  {
+    "id": "s_convoy",
+    "deck": "stop",
+    "title": "The convoy",
+    "stage": "roadside",
+    "if": {
+      "nodeType": [
+        "highway"
+      ]
+    },
+    "weight": 1,
+    "actor": null,
+    "text": "Six army trucks, parked in a neat line, doors open. Whoever drove them left in a hurry and on foot. A tarpaulin by the last truck is weighted down with stones, and nobody suggests lifting it.",
+    "choices": [
+      {
+        "id": "crates",
+        "label": "Check the ration crates",
+        "outcomes": [
+          {
+            "text": "Three crates have been emptied. The fourth has not. {actor} carr{ies} it back on one shoulder.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 5
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          },
+          {
+            "text": "The crates hold water purification kits and nothing to eat. Better than nothing.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "water",
+                "n": 3
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "cabs",
+        "label": "Search the cabs for a weapon",
+        "outcomes": [
+          {
+            "text": "Behind the seat of the lead truck, wrapped in a poncho: a rifle and a single box of rounds.",
+            "fx": [
+              {
+                "op": "item",
+                "item": "rifle"
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          },
+          {
+            "text": "Flares, a wet map, a photograph of somebody's kids taped to a sun visor. No weapon.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 1
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "siphon",
+        "label": "Siphon the trucks",
+        "outcomes": [
+          {
+            "text": "The first two tanks are dry. The third gives up two cans before it starts sucking air.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "Every tank has been drained through a neat punched hole. Someone who knew what they were doing came through first.",
+            "fx": [],
+            "w": 2,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "medpack",
+        "label": "Find the medic's truck",
+        "outcomes": [
+          {
+            "text": "{actor} know{s} what the red cross flash on a bumper means, and what in the pack is worth carrying.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": 3
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "treated"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "scavSkill": "medic"
+        }
+      }
+    ]
+  },
+  {
+    "id": "s_semi",
+    "deck": "stop",
+    "title": "Jackknifed",
+    "stage": "roadside",
+    "if": {
+      "nodeType": [
+        "highway"
+      ]
+    },
+    "weight": 1,
+    "actor": null,
+    "text": "An articulated lorry lies across both lanes, trailer sealed. The driver is still in the cab. His legs are trapped and have been for a day; he knows what that means. \"Don't go without saying something,\" he says. \"That's all. The last lot just went.\"",
+    "choices": [
+      {
+        "id": "trailer",
+        "label": "Break the trailer seal. Leave him.",
+        "outcomes": [
+          {
+            "text": "Bottled water, pallet after pallet, and a few cases of tinned fruit. The driver watches you load it in the mirror. Nobody says anything to him.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "water",
+                "n": 6
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "ledger",
+                "name": "The lorry driver",
+                "line": "Left in his cab on the highway. You took the water and did not say a word."
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          },
+          {
+            "text": "Flat-pack furniture. {actor} break{s} up a few boards for the fire and avoid{s} looking at the cab.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "ledger",
+                "name": "The lorry driver",
+                "line": "Left in his cab on the highway. You did not say a word."
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "sit",
+        "label": "Sit with him a while. Give him water.",
+        "outcomes": [
+          {
+            "text": "{actor} climb{s} up and sit{s} on the step. They talk about nothing: a dog, a daughter in Leeds. When he sleeps, {actor} take{s} the keys he pressed into {their} hand. The lockbox behind the cab has a full can in it.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "water",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "ledger",
+                "name": "The lorry driver",
+                "line": "Died in his cab on the highway. Someone sat with him until he slept."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "treat",
+        "label": "Do what can be done for his legs",
+        "outcomes": [
+          {
+            "text": "{actor} can't free him and say{s} so. But the pain can be taken down, and is. He tells you where his spare fuel is, and asks you to tell the people at the coast where he is. You say you will.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "treated"
+              },
+              {
+                "op": "flag",
+                "flag": "promisedDriver"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "scavSkill": "medic",
+          "res": {
+            "med": 1
+          }
+        }
+      },
+      {
+        "id": "rob",
+        "label": "Take his coat and his fuel can. He can't stop you.",
+        "outcomes": [
+          {
+            "text": "He doesn't fight. He just looks at each of you in turn, carefully, like someone memorising faces.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "item",
+                "item": "blankets"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "ledger",
+                "name": "The lorry driver",
+                "line": "Left in his cab on the highway without his coat. You took it while he watched."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s_pharmacy",
+    "deck": "stop",
+    "title": "The pharmacy",
+    "stage": "town_street",
+    "if": {
+      "nodeType": [
+        "town"
+      ]
+    },
+    "weight": 1,
+    "actor": null,
+    "text": "The security grille is half down and bent outward. Inside, the floor is a drift of torn boxes. The door to the dispensary at the back is steel, and still locked.",
+    "choices": [
+      {
+        "id": "front",
+        "label": "Grab what is left out front, quickly",
+        "outcomes": [
+          {
+            "text": "Plasters, cough sweets, a bottle of something for children's fevers. Two minutes, in and out.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": 1
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "back",
+        "label": "Break into the dispensary",
+        "outcomes": [
+          {
+            "text": "The lock gives on the fourth try. The shelves behind it are untouched.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": 4
+              }
+            ],
+            "w": 3,
+            "cine": "vignette",
+            "if": {
+              "noActorFlaw": "coward"
+            }
+          },
+          {
+            "text": "The noise carries. Three men come out of a doorway up the street, walking fast. {actor} get{s} out through the back, but not cleanly.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": 1
+              },
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              }
+            ],
+            "w": 2,
+            "cine": "vignette",
+            "if": {
+              "noActorFlaw": "coward"
+            }
+          },
+          {
+            "text": "At the first sound from the street {actor} drop{s} everything and run{s}. The door was nearly open.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 3,
+            "cine": "vignette",
+            "if": {
+              "actorFlaw": "coward"
+            }
+          },
+          {
+            "text": "{actor}'s hands shake the whole time, but the lock gives.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": 4
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette",
+            "if": {
+              "actorFlaw": "coward"
+            }
+          }
+        ]
+      },
+      {
+        "id": "medic",
+        "label": "Go straight for what matters",
+        "outcomes": [
+          {
+            "text": "{actor} ignore{s} the dispensary door and empt{ies} the fridge under the counter instead: antibiotics, still cold. \"People always go for the painkillers.\"",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": 4
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "treated"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "scavSkill": "medic"
+        }
+      }
+    ]
+  },
+  {
+    "id": "s_market",
+    "deck": "stop",
+    "title": "The market",
+    "stage": "town_street",
+    "if": {
+      "nodeType": [
+        "town"
+      ]
+    },
+    "weight": 1,
+    "actor": null,
+    "text": "The mini-market has its lights off and its doors wedged open with a trolley. A family is already inside: a man, a woman, two children, loading a plastic sled. The man has a tyre iron and has seen you.",
+    "choices": [
+      {
+        "id": "wait",
+        "label": "Wait outside until they have gone",
+        "outcomes": [
+          {
+            "text": "They take twenty minutes and most of what was left. {actor} sweep{s} the back of the shelves with one arm.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "share",
+        "label": "Go in with empty hands and ask to share the aisles",
+        "outcomes": [
+          {
+            "text": "The woman nods at the far aisle. \"Tinned stuff's at the back. We can't carry it all anyway.\" The children stare at {actor} the whole time.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 4
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 3,
+            "cine": "vignette",
+            "if": {
+              "noScavFlaw": "hothead"
+            }
+          },
+          {
+            "text": "The man keeps himself between you and the shelves until the sled is full. There is not much left after.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 1
+              }
+            ],
+            "w": 2,
+            "cine": "vignette",
+            "if": {
+              "noScavFlaw": "hothead"
+            }
+          },
+          {
+            "text": "It starts as a look and ends on the floor by the freezers. You leave with most of the tins. The man is still sitting against the wall holding his jaw. The children saw all of it.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 5
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "pflag",
+                "who": "scavFlaw:hothead",
+                "flag": "fought"
+              },
+              {
+                "op": "hurt",
+                "who": "scavFlaw:hothead",
+                "kind": "injured"
+              }
+            ],
+            "w": 3,
+            "cine": "scene",
+            "if": {
+              "scavFlaw": "hothead"
+            }
+          }
+        ]
+      },
+      {
+        "id": "deal",
+        "label": "Propose a proper split",
+        "outcomes": [
+          {
+            "text": "{actor} ha{s} them laughing inside a minute and trading inside five. You carry their sled to the corner; they leave you the heavy tins.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 5
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "scavSkill": "negotiator"
+        }
+      },
+      {
+        "id": "gun",
+        "label": "Take all of it. Show them the rifle.",
+        "outcomes": [
+          {
+            "text": "Nobody raises their voice. The father puts the tyre iron down on the lino very gently. You take the sled too.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 8
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 4
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "ledger",
+                "name": "The family at the market",
+                "line": "Sent out into the street with nothing. You took the sled as well."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "item": "rifle"
+        },
+        "hideIfLocked": true
+      }
+    ]
+  },
+  {
+    "id": "s_school",
+    "deck": "stop",
+    "title": "The shelter",
+    "stage": "town_street",
+    "if": {
+      "nodeType": [
+        "town"
+      ]
+    },
+    "weight": 1,
+    "actor": null,
+    "text": "The primary school gym has been a shelter for a week. Thirty camp beds, most of them empty now. The people still here are the ones too sick to move, and one volunteer in a hi-vis vest who has not slept. \"If you're heading for the coast,\" she says, \"I can't stop you taking things. I'd just rather you asked.\"",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Ask what she can spare",
+        "outcomes": [
+          {
+            "text": "She gives you water from the school tank and a bag of bread rolls, and marks your route on a road map with the places she has heard are blocked.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "water",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "trade",
+        "label": "Offer medicine for generator fuel",
+        "outcomes": [
+          {
+            "text": "She holds the box as if it were warm. Then she unlocks the caretaker's store and tells you to take three cans and be quick, before she thinks better of it.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "res": {
+            "med": 1
+          }
+        }
+      },
+      {
+        "id": "kitchen",
+        "label": "Clear out the kitchen while she is busy",
+        "outcomes": [
+          {
+            "text": "The store cupboard is still half full. {actor} fill{s} two bags. Nobody sees. It doesn't feel like it.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 5
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          },
+          {
+            "text": "She is standing in the kitchen doorway when {actor} turn{s} round. She doesn't shout. She holds the door open and waits for you to leave with it.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 5
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "help",
+        "label": "Give her an hour of real help",
+        "outcomes": [
+          {
+            "text": "{actor} do{es} a round of the beds: fluids, dressings, one hard conversation. The volunteer sleeps for forty minutes in a chair. When she wakes she loads your arms herself.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "actor"
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 4
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "treated"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "scavSkill": "medic"
+        }
+      }
+    ]
+  },
+  {
+    "id": "s_farm",
+    "deck": "stop",
+    "title": "The farm",
+    "stage": "roadside",
+    "if": {
+      "nodeType": [
+        "backroads"
+      ]
+    },
+    "weight": 1,
+    "actor": null,
+    "text": "A farmhouse with smoke coming from the chimney and a tractor frozen into the yard. An old man is standing on the porch with a shotgun broken over his arm. He does not raise it. He does not put it down either.",
+    "choices": [
+      {
+        "id": "ask",
+        "label": "Hands where he can see them. Ask to trade work for food.",
+        "outcomes": [
+          {
+            "text": "He wants a cord of wood moved from the barn to the porch, and news. {actor} give{s} him both. His wife sends out eggs, a jar of something pickled, and water from the well.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "actor"
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 4
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette",
+            "if": {
+              "noScavFlaw": "hothead"
+            }
+          },
+          {
+            "text": "It goes well until he calls you \"you people\". Then it does not go well. Nobody is hurt, but the shotgun is closed and pointing by the time you are back in the car.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "pflag",
+                "who": "scavFlaw:hothead",
+                "flag": "fought"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette",
+            "if": {
+              "scavFlaw": "hothead"
+            }
+          }
+        ]
+      },
+      {
+        "id": "barn",
+        "label": "Circle round and go through the barn",
+        "outcomes": [
+          {
+            "text": "Feed sacks, a shelf of preserves, and a jerry can by the tractor. {actor} {is} out before the dog starts.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          },
+          {
+            "text": "The dog starts before {actor} {is} through the door. The old man fires once, high, and then once not so high.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "tracks",
+        "label": "Find the way in he isn't watching",
+        "outcomes": [
+          {
+            "text": "{actor} read{s} the yard like a page: the dog's run, the path to the woodpile, the one blind side of the barn. In and out without a sound.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "scavSkill": "scout"
+        }
+      },
+      {
+        "id": "generator",
+        "label": "Offer to get his generator running",
+        "outcomes": [
+          {
+            "text": "{actor} ha{s} it coughing, then running. The porch light comes on and the old man actually laughs. He fills your cans from his own tank and his wife packs a box.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "scavSkill": "mechanic"
+        }
+      }
+    ]
+  },
+  {
+    "id": "s_blind",
+    "deck": "stop",
+    "title": "The hunting blind",
+    "stage": "roadside",
+    "if": {
+      "nodeType": [
+        "backroads"
+      ]
+    },
+    "weight": 1,
+    "actor": null,
+    "text": "A deer stand on stilts at the edge of the trees, and under it a steel job box, chained and half buried. There are boot prints around it. They are a day old, maybe less.",
+    "choices": [
+      {
+        "id": "lock",
+        "label": "Break the lock",
+        "outcomes": [
+          {
+            "text": "Tinned stew, a first-aid pouch, a coil of wire. Somebody's winter, in a box.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "med",
+                "n": 1
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 1
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "The lid is wired. Something snaps shut on {actor}'s forearm before {they} can pull back. You get the box open anyway, afterwards.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 1
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "tracks",
+        "label": "Follow the boot prints instead",
+        "outcomes": [
+          {
+            "text": "{actor} follow{s} the prints forty paces into the trees to where they stop for no reason, and dig{s}. The real cache is there: food, a fuel can, and a bolt-action rifle wrapped in oilcloth.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 4
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "item",
+                "item": "rifle"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "scavSkill": "scout"
+        }
+      },
+      {
+        "id": "under",
+        "label": "Crawl under the stand",
+        "outcomes": [
+          {
+            "text": "{actor} wriggle{s} under the platform and find{s} what fell through the slats over a dozen seasons: tins, a water flask, a good knife.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "scavSkill": "scrounger"
+        }
+      },
+      {
+        "id": "wood",
+        "label": "Leave the box. Cut firewood and go.",
+        "outcomes": [
+          {
+            "text": "It is someone's box. You take deadfall instead and leave the snow around it the way you found it.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "s_host",
+    "deck": "stop",
+    "title": "Smoke from the chimney",
+    "stage": "cabin",
+    "if": {
+      "nodeType": [
+        "cabin"
+      ]
+    },
+    "weight": 1,
+    "actor": null,
+    "text": "Someone is living here. A woman of about sixty opens the door a hand's width with a hatchet held low. She looks at each of you, and at the car. \"Floor's dry and the stove's lit,\" she says. \"It costs two tins. And you're gone at first light.\"",
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Pay her price",
+        "outcomes": [
+          {
+            "text": "She counts the tins, nods, and opens the door the rest of the way. It is the first warm room any of you have been in since the bus.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "flag",
+                "flag": "hosted"
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "res": {
+            "food": 2
+          }
+        }
+      },
+      {
+        "id": "woodshed",
+        "label": "Decline. Go through her woodshed on the way out.",
+        "outcomes": [
+          {
+            "text": "Split logs, a half-full can of two-stroke mix, a tarpaulin. She watches from the window and does nothing. She is one person.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "cook",
+        "label": "Offer to cook for everyone, her included",
+        "outcomes": [
+          {
+            "text": "{actor} take{s} over the stove with her tins and yours and one onion. For an hour the cabin smells like a place people live in. The woman eats two bowls and tells you where the road floods.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "hosted"
+              },
+              {
+                "op": "morale",
+                "n": 2
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": 1
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "cooked"
+              },
+              {
+                "op": "hunger",
+                "who": "all",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "scavSkill": "cook",
+          "res": {
+            "food": 1
+          }
+        }
+      },
+      {
+        "id": "evict",
+        "label": "Put her out. It is your cabin now.",
+        "outcomes": [
+          {
+            "text": "She goes without the hatchet, in the end. From the window you can see her standing at the tree line for a long time, facing the house. Then you can't.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 4
+              },
+              {
+                "op": "flag",
+                "flag": "hosted"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "ledger",
+                "name": "The woman at the cabin",
+                "line": "Put out into the snow so that you could have her stove."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "item": "rifle"
+        },
+        "hideIfLocked": true
+      }
+    ]
+  },
+  {
+    "id": "s_open_door",
+    "deck": "stop",
+    "title": "The open door",
+    "stage": "cabin",
+    "if": {
+      "nodeType": [
+        "cabin"
+      ]
+    },
+    "weight": 1,
+    "actor": null,
+    "text": "The door is ajar. The stove inside is still warm. On the table, stacked in plain view from the doorway: a pyramid of tins, a can of fuel, a folded blanket. There is no dust on any of it.",
+    "choices": [
+      {
+        "id": "take",
+        "label": "Take it and go",
+        "outcomes": [
+          {
+            "text": "Nobody comes. Whoever set the table had their reasons, and you never learn them.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 5
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          },
+          {
+            "text": "The two men were watching from the trees the whole time. They take back what is theirs, and then they go through the car for what they call the fee.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -2
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "marked"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "read",
+        "label": "Look at the ground before the table",
+        "outcomes": [
+          {
+            "text": "{actor} point{s}: snowmobile tracks, fresh, and a thread across the doorway tied to a bell. You step over it, take half, and are a mile away when the engine noise comes back.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "scavSkill": "scout"
+        }
+      },
+      {
+        "id": "sled",
+        "label": "Find their snowmobile and drain it",
+        "outcomes": [
+          {
+            "text": "It is under a tarp behind the shed. {actor} drain{s} the tank and pull{s} the plug lead for good measure. Whoever they are, they are walking now.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "scavSkill": "mechanic"
+        }
+      },
+      {
+        "id": "leave",
+        "label": "Touch nothing",
+        "outcomes": [
+          {
+            "text": "You back out the way you came in. There is a woodpile by the track, and you take from that instead.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 2
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r_flare",
+    "deck": "road",
+    "title": "A man with a flare",
+    "stage": "roadside",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "A red light in the road ahead, swinging. A man beside a saloon car that has gone nose-first into the drift. He is not blocking the lane. He is just standing in it, holding the flare up, like he has been doing it for hours.",
+    "choices": [
+      {
+        "id": "share",
+        "label": "Stop. Share what you can spare.",
+        "outcomes": [
+          {
+            "text": "He drinks half a bottle in one go and cries a bit, without fuss. His car is finished, so he hands you the hose and the can from his boot. \"No use to me.\" He says he will walk back to the farm he passed.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "res": {
+            "food": 1,
+            "water": 1
+          }
+        }
+      },
+      {
+        "id": "talk",
+        "label": "Stop and talk him into a trade",
+        "outcomes": [
+          {
+            "text": "{actor} find{s} out in two minutes that he has fuel and no food, and that he is too proud to ask. Everybody leaves the conversation feeling they did well.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "skill": "negotiator",
+          "res": {
+            "food": 1
+          }
+        }
+      },
+      {
+        "id": "take",
+        "label": "Stop. Take his fuel.",
+        "outcomes": [
+          {
+            "text": "He does not understand at first. Then he does, and he stands very still while you empty his boot. The flare is still burning in his hand when you drive off.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "ledger",
+                "name": "The man with the flare",
+                "line": "Left on the road on day {day}, beside a car you had emptied."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "pass",
+        "label": "Don't slow down",
+        "outcomes": [
+          {
+            "text": "His face goes past the side window, mouth open, already turning to watch you leave. Nobody in the car says anything for several miles.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "ledger",
+                "name": "The man with the flare",
+                "line": "Day {day}. You did not slow down."
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r_pileup",
+    "deck": "road",
+    "title": "The pile-up",
+    "stage": "roadside",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "Nine or ten vehicles, folded together across both lanes under a foot of snow. It happened days ago. There is a gap on the hard shoulder that might be wide enough.",
+    "choices": [
+      {
+        "id": "search",
+        "label": "Stop and go through the wrecks",
+        "outcomes": [
+          {
+            "text": "A cool box in one boot. A toolbox in another. You don't open any of the doors that are frosted on the inside.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 1
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "{actor} put{s} a foot through a windscreen hidden under the snow. It takes a while to stop the bleeding.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 1
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "strip",
+        "label": "Strip the wrecks for parts and fuel",
+        "outcomes": [
+          {
+            "text": "{actor} go{es} down the line with a screwdriver and a can, like a man picking fruit. A fuel pump, two belts, most of a tank.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "skill": "mechanic"
+        }
+      },
+      {
+        "id": "squeeze",
+        "label": "Squeeze past on the shoulder",
+        "outcomes": [
+          {
+            "text": "The wing mirror folds flat with a bang. Otherwise, clean.",
+            "fx": [],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "The gap is not wide enough. You find that out with the whole left side of the car.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r_whiteout",
+    "deck": "road",
+    "title": "Nothing ahead",
+    "stage": "car_interior",
+    "if": {
+      "weather": [
+        "storm",
+        "whiteout"
+      ]
+    },
+    "weight": 5,
+    "actor": null,
+    "text": "The snow comes in sideways and then from everywhere. The road, the verge and the sky are the same colour. You have slowed to a walking pace and you still cannot see the end of the bonnet.",
+    "choices": [
+      {
+        "id": "push",
+        "label": "Keep moving. Slowly.",
+        "outcomes": [
+          {
+            "text": "An hour at ten miles an hour, in second gear, burning fuel. Then a road sign comes out of the white, and it is the right one.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "The road bends and the car does not. You come to rest in the ditch with the horn going. It takes all of you to push it out.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -1
+              },
+              {
+                "op": "hurt",
+                "who": "random",
+                "kind": "injured"
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "wait",
+        "label": "Stop and wait it out with the engine running",
+        "outcomes": [
+          {
+            "text": "You sit in the dark in the middle of the day, engine idling, breath fogging the glass. Two hours. Nobody plays any games.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "walk",
+        "label": "Send someone ahead on foot with a torch",
+        "outcomes": [
+          {
+            "text": "{actor} walk{s} the centre line with a torch held behind {their} back, and you follow the light. It takes most of the afternoon. {actor} get{s} back in without a word and can't stop shaking for an hour.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "actor"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "skill": "scout"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r_checkpoint",
+    "deck": "road",
+    "title": "The checkpoint",
+    "stage": "roadside",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "Concrete blocks, a striped barrier, an army tent sagging under snow. The checkpoint was abandoned days ago, by everyone except one soldier, who is perhaps nineteen. He has his rifle pointed at your windscreen and his voice is not steady. \"Half your food. That's the toll. That's the rule now.\"",
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Pay the toll",
+        "outcomes": [
+          {
+            "text": "He counts the tins twice. Then he lifts the barrier by hand, because the motor is dead, and stands to attention as you go through.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -4
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "res": {
+            "food": 4
+          }
+        }
+      },
+      {
+        "id": "talk",
+        "label": "Talk to him like a person",
+        "outcomes": [
+          {
+            "text": "{actor} get{s} out with {their} hands open and ask{s} when he last ate. It turns out the toll is one tin and somebody to tell him the others are not coming back. He gives you his field dressing kit. He stays at his post.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "med",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "skill": "negotiator"
+        }
+      },
+      {
+        "id": "ram",
+        "label": "Drive through the barrier",
+        "outcomes": [
+          {
+            "text": "The barrier goes over the roof in two pieces. He doesn't fire. In the mirror he is just standing there with the rifle hanging.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -1
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "He fires. The rear window goes, and someone in the back seat makes a sound you will remember.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -1
+              },
+              {
+                "op": "hurt",
+                "who": "random",
+                "kind": "injured"
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "detour",
+        "label": "Turn round and find another way",
+        "outcomes": [
+          {
+            "text": "It costs an hour and the fuel that goes with it. He watches you reverse the whole way.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r_argument",
+    "deck": "road",
+    "title": "In the back seat",
+    "stage": "car_interior",
+    "if": {
+      "minCompanions": 2
+    },
+    "weight": 1,
+    "actor": "lowBond|random",
+    "text": "It starts over who had the window open. By the next mile {actor} and {other} are shouting about something else entirely: who got more this morning, who did nothing at the last stop, who should never have been let into the car.",
+    "choices": [
+      {
+        "id": "side_a",
+        "label": "Take {actor}'s side",
+        "outcomes": [
+          {
+            "text": "{other} stops mid-word and turns to the window. They do not turn back for the rest of the drive.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "other",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "side_b",
+        "label": "Take {other}'s side",
+        "outcomes": [
+          {
+            "text": "{actor} laughs once, not kindly, and says, \"Right. Now we know.\"",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "other",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "stop",
+        "label": "Stop the car. Nobody gets back in until it is finished.",
+        "outcomes": [
+          {
+            "text": "They stand in the road and have it out with the wind taking half the words. It ends with both of them out of breath and one of them almost smiling. It costs you twenty minutes of idling.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 2,
+            "cine": "vignette",
+            "if": {
+              "noFlaw": "hothead"
+            }
+          },
+          {
+            "text": "You should not have stopped the car. It is over in a few seconds, and somebody is sitting in the snow with a hand to their face.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "hurt",
+                "who": "other",
+                "kind": "injured"
+              },
+              {
+                "op": "pflag",
+                "who": "flaw:hothead",
+                "flag": "fought"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "flaw": "hothead"
+            }
+          },
+          {
+            "text": "They have it out in the road. It is ugly, but it stops short of fists.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette",
+            "if": {
+              "flaw": "hothead"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ignore",
+        "label": "Turn the radio up",
+        "outcomes": [
+          {
+            "text": "There is nothing on the radio but static. You turn it up anyway. Eventually they run out of things to say.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r_ice",
+    "deck": "road",
+    "title": "The reservoir",
+    "stage": "roadside",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "The road runs twelve miles round a frozen reservoir. Straight across it is two. There are tyre tracks going out onto the ice. From here you cannot see whether they come off the other side.",
+    "choices": [
+      {
+        "id": "cross",
+        "label": "Cross the ice",
+        "outcomes": [
+          {
+            "text": "Windows down, belts off, nobody breathing. The ice booms under you twice. Then the front wheels bump up onto gravel and somebody starts laughing and can't stop.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "The back end drops without warning. You get the car out, barely, with the boot open and half of everything you own sliding back into black water.",
+            "fx": [
+              {
+                "op": "loseHalf",
+                "res": [
+                  "food",
+                  "water"
+                ]
+              },
+              {
+                "op": "car",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "test",
+        "label": "Have someone walk it first",
+        "outcomes": [
+          {
+            "text": "{actor} go{es} out with a tyre lever and come{s} back shaking {their} head. \"Tracks stop halfway. There's a hole.\" You go round.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "skill": "scout"
+        }
+      },
+      {
+        "id": "round",
+        "label": "Go round",
+        "outcomes": [
+          {
+            "text": "Twelve miles of bends with the short way in the corner of your eye the whole time.",
+            "fx": [],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "n_headlights",
+    "deck": "night",
+    "title": "Headlights",
+    "stage": "campfire",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "Engines. Two sets of headlights turn off the road and come slowly toward where you are sleeping. Doors open before the vehicles have stopped. Four people, maybe five, and they are not hurrying.",
+    "choices": [
+      {
+        "id": "slip",
+        "label": "You had warning. Kill the lights and slip away.",
+        "outcomes": [
+          {
+            "text": "{actor} heard the engines a full minute before they turned in. By the time the torches reach your camp there is only a warm patch in the snow. Nobody sleeps again tonight.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "all"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "minWatch": 1
+        },
+        "actor": "watcher"
+      },
+      {
+        "id": "pay",
+        "label": "Hands up. Let them take what they want.",
+        "outcomes": [
+          {
+            "text": "They are efficient about it. Half the food, most of the fuel, and one of them pats your cheek on the way past. Then the headlights swing away and it is very dark.",
+            "fx": [
+              {
+                "op": "loseHalf",
+                "res": [
+                  "food"
+                ]
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "shoot",
+        "label": "Fire over their heads",
+        "outcomes": [
+          {
+            "text": "The shot is enormous in the quiet. They stop. Somebody says \"Not worth it,\" and the doors slam, and the headlights go back the way they came.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "They shoot back. It lasts only seconds. When the engines have gone, {random} is lying on their side by the wheel and does not answer.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "random",
+                "line": "Shot in a raid at {place}, night {day}. You fired first."
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 1,
+            "cine": "death",
+            "if": {
+              "minCompanions": 1
+            }
+          }
+        ],
+        "requires": {
+          "item": "rifle"
+        }
+      },
+      {
+        "id": "fight",
+        "label": "Fight them with what you have",
+        "outcomes": [
+          {
+            "text": "It is a mess of torches and shouting and a jack handle. They did not expect any trouble at all, and they leave. Not everyone gets up straight away.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "random",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "minWatch": 1,
+              "minCompanions": 1
+            }
+          },
+          {
+            "text": "It is over quickly. They take everything they can carry, and they leave {random} face down in the snow as a lesson.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "random",
+                "line": "Beaten to death in a raid at {place}, night {day}. You chose to fight."
+              },
+              {
+                "op": "loseHalf",
+                "res": [
+                  "food",
+                  "water"
+                ]
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 2,
+            "cine": "death",
+            "if": {
+              "minCompanions": 1
+            }
+          },
+          {
+            "text": "There are five of them and one of you. The last thing you see is the pattern of a boot sole, very close, lit by your own headlights.",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "raided"
+              }
+            ],
+            "w": 2,
+            "cine": "death",
+            "if": {
+              "maxCompanions": 0
+            }
+          },
+          {
+            "text": "There are too many. They do not stop when you go down.",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "raided"
+              }
+            ],
+            "w": 1,
+            "cine": "death",
+            "if": {
+              "maxWatch": 0,
+              "minCompanions": 1
+            }
+          }
+        ]
+      }
+    ],
+    "weightByExposure": [
+      0,
+      1,
+      2.5,
+      4
+    ],
+    "markedBonus": 3
+  },
+  {
+    "id": "n_wolves",
+    "deck": "night",
+    "title": "Eyes",
+    "stage": "campfire",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "Something is moving just outside the light. Then several somethings. Pairs of eyes, low to the snow, on every side of the camp. They are thin, and they are patient.",
+    "choices": [
+      {
+        "id": "fire",
+        "label": "Build the fire up with whatever will burn",
+        "outcomes": [
+          {
+            "text": "You feed it scrap wood, a seat cushion, a road atlas. The eyes back off to the edge of the trees and stay there until it gets light.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "res": {
+            "scrap": 1
+          }
+        }
+      },
+      {
+        "id": "shot",
+        "label": "Fire one round into the dark",
+        "outcomes": [
+          {
+            "text": "The eyes vanish all at once. Nobody sees them again, though everybody listens for them.",
+            "fx": [],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "item": "rifle"
+        }
+      },
+      {
+        "id": "car",
+        "label": "Everyone into the car. Lock the doors.",
+        "outcomes": [
+          {
+            "text": "You listen to them go through the bags you left outside. In the morning there are tins with teeth marks in them and tins that are simply gone.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -3
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          },
+          {
+            "text": "{actor} {is} the last one in, and not quite fast enough. The door shuts on a snarl. There is blood on the sill.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              }
+            ],
+            "w": 1,
+            "cine": "vignette",
+            "if": {
+              "minWatch": 1
+            }
+          }
+        ],
+        "actor": "guard"
+      }
+    ]
+  },
+  {
+    "id": "n_theft",
+    "deck": "night",
+    "title": "Missing tins",
+    "stage": "car_interior",
+    "if": {
+      "minCompanions": 1,
+      "res": {
+        "food": 2
+      }
+    },
+    "weight": 1,
+    "actor": "flaw:glutton|flaw:liar|flaw:addict|lowBond",
+    "text": "You wake to a small sound: a ring-pull, very carefully opened. {actor} is crouched by the food bag with their back to you, eating fast, with a second tin already tucked inside their coat.",
+    "choices": [
+      {
+        "id": "confront",
+        "label": "Wake everyone. Make them say it out loud.",
+        "outcomes": [
+          {
+            "text": "{actor} says it, in the end, with everybody watching. The second tin goes back in the bag. Nothing else is repaired.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "shamed"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "quiet",
+        "label": "Say nothing. Let them see you saw.",
+        "outcomes": [
+          {
+            "text": "Your eyes meet over the open tin. {actor} stops chewing. After a while you lie back down. In the morning one tin is missing and one has been put back.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "ration",
+        "label": "Tell them, quietly, that it comes out of tomorrow's share",
+        "outcomes": [
+          {
+            "text": "\"Fine,\" {actor} says. \"Fine.\" They finish the tin in front of you, slowly, looking you in the eye.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": -1
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "docked"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ],
+    "weightIfMoraleMax": [
+      4,
+      3
+    ]
+  },
+  {
+    "id": "n_fever",
+    "deck": "night",
+    "title": "Fever",
+    "stage": "car_interior",
+    "if": {
+      "minCompanions": 1
+    },
+    "weight": 1,
+    "actor": "flaw:frail|random",
+    "text": "{actor} has stopped shivering, which is worse. Their forehead is hot enough to feel through a glove, and they are talking to someone who is not in the car.",
+    "choices": [
+      {
+        "id": "med",
+        "label": "Use the medicine",
+        "outcomes": [
+          {
+            "text": "It takes an hour to work. {actor} sleeps properly after that, mouth open, like a child.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": -1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "res": {
+            "med": 1
+          }
+        }
+      },
+      {
+        "id": "medic",
+        "label": "Wake the medic",
+        "outcomes": [
+          {
+            "text": "{medic} works by torchlight with snow, a wet scarf and a great deal of patience. By dawn the fever has broken. So, nearly, has {medic}.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "skill:medic"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "pflag",
+                "who": "skill:medic",
+                "flag": "treated"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "skill": "medic"
+        },
+        "keepActor": true
+      },
+      {
+        "id": "wait",
+        "label": "Keep them warm and hope",
+        "outcomes": [
+          {
+            "text": "You take it in turns to hold a bottle of melted snow to their lips. By morning the fever has burned itself out.",
+            "fx": [],
+            "w": 1,
+            "cine": "vignette"
+          },
+          {
+            "text": "By morning {actor} knows where they are again, but they cannot stand without holding on to the car.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "sick"
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "n_promise",
+    "deck": "night",
+    "title": "A promise",
+    "stage": "campfire",
+    "if": {
+      "minCompanions": 1
+    },
+    "weight": 1,
+    "actor": "guard|random",
+    "text": "{actor} cannot sleep either. For a while you both watch your breath. Then, not looking at you: \"Whatever happens tomorrow. Whatever we've got left. Promise me I eat. A full share. I can do the rest if I know that.\"",
+    "choices": [
+      {
+        "id": "promise",
+        "label": "Promise",
+        "outcomes": [
+          {
+            "text": "\"All right,\" you say. {actor} nods, and a minute later is asleep. You are awake for a good while longer, counting tins in your head.",
+            "fx": [
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "promised"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "honest",
+        "label": "Say you can't promise anyone that",
+        "outcomes": [
+          {
+            "text": "{actor} is quiet for a while. \"No,\" they say. \"I suppose that's the right answer.\" It does not sound as if they think so.",
+            "fx": [],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "listen",
+        "label": "Ask what they are really afraid of",
+        "outcomes": [
+          {
+            "text": "It is not the food. It takes them an hour to get round to what it is. You mostly listen. By the end the sky is going grey and something between you has settled.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 2
+              },
+              {
+                "op": "tired",
+                "who": "player"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "n_strangers",
+    "deck": "night",
+    "title": "Footsteps",
+    "stage": "campfire",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "A woman walks into your camp out of the dark with a small boy on her back. She stops well short of you and keeps her hands in sight. \"I'm not asking for the car,\" she says. \"Just the warm. Just till it's light.\"",
+    "choices": [
+      {
+        "id": "share",
+        "label": "Make room. Feed them.",
+        "outcomes": [
+          {
+            "text": "The boy eats without looking up and falls asleep sitting. In the morning they are gone, and there is a child's mitten on the bonnet, weighted with a stone, with a road name written inside it in biro: a shortcut.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": 2
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "In the morning they are gone. So is a can of fuel. The boy has left his mitten on the bonnet, maybe on purpose.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette",
+            "if": {
+              "maxWatch": 0
+            }
+          }
+        ],
+        "requires": {
+          "res": {
+            "food": 2,
+            "water": 1
+          }
+        }
+      },
+      {
+        "id": "trade",
+        "label": "Find out what she has to trade",
+        "outcomes": [
+          {
+            "text": "{actor} learn{s} she has been carrying a full fuel can for two days because she had no car to put it in. She trades it for food and looks as if she got the better of the deal.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "skill": "negotiator",
+          "res": {
+            "food": 2
+          }
+        }
+      },
+      {
+        "id": "away",
+        "label": "Send them away",
+        "outcomes": [
+          {
+            "text": "She doesn't argue. She shifts the boy higher on her back and walks out of the light. For a long time you can hear him asking her something, over and over.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "ledger",
+                "name": "The woman and her boy",
+                "line": "Turned away from your camp at {place}, night {day}."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "x_empty_tank",
+    "deck": "special",
+    "title": "The gauge",
+    "stage": "car_interior",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "The engine coughs, catches, coughs again, and stops. The car rolls for a long time in silence before it runs out of slope. The needle is flat on the pin. It is a long way to anywhere.",
+    "choices": [
+      {
+        "id": "send",
+        "label": "Send someone ahead on foot with the can",
+        "outcomes": [
+          {
+            "text": "{actor} is gone for five hours. They come back grey-faced with a can in each hand and will not say where it came from.",
+            "fx": [
+              {
+                "op": "fuelToCost"
+              },
+              {
+                "op": "tired",
+                "who": "actor"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "{actor} does not come back. At first light you follow the tracks and find the can first, full, standing upright in the road. Then, a little further on, you find them.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "actor",
+                "line": "Froze on the road on day {day}, carrying fuel back to your car."
+              },
+              {
+                "op": "fuelToCost"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 2,
+            "cine": "death"
+          }
+        ],
+        "requires": {
+          "minCompanions": 1
+        },
+        "actor": "skill:scout|highBond|random"
+      },
+      {
+        "id": "wait",
+        "label": "Stay with the car and wait for someone to pass",
+        "outcomes": [
+          {
+            "text": "Near dark a logging truck stops. The driver wants food for fuel and he wants a lot of it. You pay.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -3
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": -2
+              },
+              {
+                "op": "fuelToCost"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          },
+          {
+            "text": "Nobody passes. The cold comes up through the floor of the car. You burn the seats, then the door cards, then the map. On the second morning there is nothing left to burn.",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "out_of_gas"
+              }
+            ],
+            "w": 1,
+            "cine": "death"
+          }
+        ]
+      },
+      {
+        "id": "walk",
+        "label": "Leave the car and walk",
+        "outcomes": [
+          {
+            "text": "You take what you can carry. The car is a white shape behind you within a hundred paces, and then it is not there at all. The road goes on. You do not.",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "out_of_gas"
+              }
+            ],
+            "w": 1,
+            "cine": "death"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "x_last_resort",
+    "deck": "special",
+    "title": "What is left",
+    "stage": "campfire",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "There is no food. Not \"not enough\": none. {dead} is lying under a blanket beside the car, where they died in the night. Nobody has suggested a grave yet. Nobody is looking at anybody else. You realise that everyone is waiting to see what you will say.",
+    "choices": [
+      {
+        "id": "bury",
+        "label": "Bury them. All of you, together.",
+        "outcomes": [
+          {
+            "text": "The ground is too hard, so you build a cairn of snow and stones and stand around it with nothing to say. Hunger is still there afterwards. But you can still look at each other.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "eat",
+        "label": "Say what everyone is thinking",
+        "outcomes": [
+          {
+            "text": "You say it. Nobody answers, and nobody says no. Someone finds the knife. Later there is a fire, and later still everyone has eaten, each of them facing a different direction. The blanket is folded and put back in the car. Nobody will sit near it.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -6
+              },
+              {
+                "op": "flag",
+                "flag": "ate"
+              },
+              {
+                "op": "morale",
+                "n": -4
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "ledgerAmend",
+                "text": " Not buried."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      }
+    ]
+  }
+]

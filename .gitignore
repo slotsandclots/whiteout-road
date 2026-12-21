@@ -1,0 +1,19 @@
+# Unreal Engine: generated folders
+WhiteoutRoad/Binaries/
+WhiteoutRoad/Intermediate/
+WhiteoutRoad/Saved/
+WhiteoutRoad/DerivedDataCache/
+WhiteoutRoad/.vs/
+.vs/
+*.sln
+*.suo
+*.VC.db
+*.opensdf
+*.sdf
+*.xcworkspace
+*.xcodeproj
+
+# scratch
+reference/trace_js.txt
+reference/trace_cpp.txt
+node_modules/

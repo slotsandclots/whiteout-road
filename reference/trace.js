@@ -1,0 +1,64 @@
+// Writes a transcript of seeded runs played with a fixed, deterministic policy.
+// The UE5 commandlet (WRCheck -trace=...) writes the same transcript from the C++ port,
+// so the two files can be compared byte for byte.
+// Usage: node reference/trace.js [runs] [outfile]
+'use strict';
+const fs = require('fs'); const path = require('path');
+const { Game, loadData } = require('./engine.js');
+const data = loadData(path.join(__dirname, '..', 'data'));
+const runs = +process.argv[2] || 300; const out = process.argv[3] || path.join(__dirname, 'trace_js.txt');
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function describe(s) {
+  let o = `#${s.type}|${s.title}|${s.stage}|${s.cine || ''}|${s.map ? 1 : 0}\n`;
+  for (const p of s.paras || []) o += 'P:' + p + '\n';
+  for (const n of s.notes || []) o += 'N:' + n + '\n';
+  for (const c of s.choices || []) o += `C:${c.id}|${c.label}|${c.locked ? 1 : 0}|${c.hint || ''}\n`;
+  if (s.type === 'pick') { for (const x of s.options) o += `O:${x.id}|${x.label}\n`; o += `M:${s.min}|${s.max}|${s.confirm}|${s.none}\n`; }
+  else if (s.type === 'ration') { for (const p of s.people) o += `R:${p.id}|${p.name}|${p.hunger}\n`; o += `K:${s.stock.food}|${s.stock.water}\n`; }
+  else if (s.type === 'ending') {
+    o += `E:${s.result}|${s.seed}\n`;
+    for (const b of s.bad || []) o += 'B:' + b + '\n';
+    o += 'LT:' + s.ledgerTitle + '\n'; o += 'LI:' + s.ledgerIntro + '\n';
+    for (const l of s.ledger) o += `L:${l.name}|${l.line}\n`;
+    for (const e of s.epilogues) o += `EP:${e.name}|${e.id}|${e.text}\n`;
+    o += 'PL:' + (s.player || '') + '\n';
+  }
+  return o;
+}
+const parts = []; const endings = {};
+for (let i = 1; i <= runs; i++) {
+  const seed = (i * 7919) >>> 0; const pr = mulberry32((seed ^ 0x9E3779B9) >>> 0);
+  const g = new Game(data, seed); parts.push(`== seed ${seed}\n`); let guard = 0;
+  for (;;) {
+    const s = g.screen; parts.push(describe(s));
+    if (s.type === 'ending') break;
+    if (++guard > 500) throw new Error('stuck, seed ' + seed);
+    let step;
+    if (s.type === 'scene') {
+      const open = s.choices.filter(c => !c.locked); const pick = open[Math.floor(pr() * open.length)];
+      step = pick.id; g.act(pick.id);
+    } else if (s.type === 'pick') {
+      const ids = s.options.map(x => x.id); const n = Math.floor(pr() * (Math.min(s.max, ids.length) + 1));
+      for (let k = 0; k < n; k++) { const j = k + Math.floor(pr() * (ids.length - k)); [ids[k], ids[j]] = [ids[j], ids[k]]; }
+      const sel = ids.slice(0, n); step = sel.join(','); g.act(sel);
+    } else {
+      const lv = {}; const ids = s.people.map(p => p.id);
+      for (const id of ids) lv[id] = s.levels[Math.floor(pr() * s.levels.length)].id;
+      const c = g.rationCost(lv);
+      if (c.food > s.stock.food || c.water > s.stock.water) for (const id of ids) lv[id] = 'none';
+      step = ids.map(id => id + '=' + lv[id]).join(','); g.act(lv);
+    }
+    parts.push('> ' + step + '\n');
+  }
+  endings[g.screen.result] = (endings[g.screen.result] || 0) + 1;
+}
+fs.writeFileSync(out, parts.join(''), 'utf8');
+console.log(`${runs} runs written to ${out}`); console.log('endings:', endings);

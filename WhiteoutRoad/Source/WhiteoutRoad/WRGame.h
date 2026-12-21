@@ -1,0 +1,219 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "UObject/Object.h"
+#include "WRJson.h"
+#include "WRScreen.h"
+#include "WRGame.generated.h"
+
+/** All content files, parsed once and shared between runs. */
+struct FWRData
+{
+	FWRJ Config, Companions, Opening, Map, Events, Ending;
+};
+
+struct FWRPerson
+{
+	FString Id, Short, Name, Skill, Flaw;
+	int32 Bond = 0, Hunger = 0, Health = 0;
+	FString Kind = TEXT("injured");
+	bool bTired = false, bTiredNight = false, bAlive = true, bAwake = false;
+	TMap<FString, int32> Flags;
+};
+
+struct FWRLedgerLine
+{
+	FString Name, Line;
+};
+
+/** Who is who in the event being played. Empty string means "nobody" (null in the reference). */
+struct FWRCtx
+{
+	FString Actor, Other, Random;
+	TArray<FString> Scav;
+	FString Dead, DeadName, Names, Line, Inside, Outside;
+	const FWRPerson* Person = nullptr;
+};
+
+/** One input to the game: a choice id, a list of people, or a ration level per person. */
+struct FWRInput
+{
+	FString Id;
+	TArray<FString> Ids;
+	TMap<FString, FString> Levels;
+};
+
+/**
+ * The rules of Whiteout Road. A 1:1 port of reference/engine.js: same phases, formulas,
+ * conditions, selectors, effects, text tokens and the same seeded random numbers, so a seed
+ * and a list of inputs give the same run here as in the reference.
+ * It shows one screen at a time (GetScreen) and takes one input (Act*).
+ */
+UCLASS(BlueprintType)
+class WHITEOUTROAD_API UWRGame : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	/** <Project>/Content/Data */
+	static FString DefaultDataDir();
+	/** Loads the six JSON files. Returns nullptr and fills OutError on failure. */
+	static TSharedPtr<const FWRData> LoadData(const FString& Dir, FString& OutError);
+
+	/** Starts a new run on the given data. Seed 0 is treated as 1, like the reference. */
+	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed);
+
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") const FWRScreen& GetScreen() const { return Screen; }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActChoice(const FString& Id);
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActPick(const TArray<FString>& Ids);
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActRation(const TMap<FString, FString>& Levels);
+	/** What a set of ration levels would cost. Used for the live readout. */
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") void RationCost(const TMap<FString, FString>& Levels, int32& OutFood, int32& OutWater) const;
+
+	// ----- read-only state for the UI and the stage -----
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int64 GetSeed() const { return Seed; }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetDay() const { return Day; }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetPhase() const { return Phase; }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetWeatherId() const { return Weather; }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetWeatherLabel() const;
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetRes(const FString& Id) const { return Res.FindRef(Id); }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetMorale() const { return Morale; }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetMoraleMax() const;
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") bool HasCar() const { return Car != nullptr; }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetCarId() const;
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetCarLabel() const;
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetCarSeats() const;
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetCarCondition() const { return CarCond; }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetCarConditionMax() const;
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetCargoUsed() const { return CargoUsed(); }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetCargoCap() const { return Car ? CargoCap() : 0; }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetItemLabels() const;
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FWRPersonStatus> GetPeopleStatus() const;
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FWRMapNode> GetMapNodes() const;
+	/** Pairs of node ids. */
+	TArray<TPair<FString, FString>> GetMapEdges() const;
+	/** Companion ids that should be visible on the set right now (at the wreck: everyone not yet left behind). */
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPresentCompanions() const;
+	/** Living companions in the car, in boarding order. */
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Comps(); }
+	/** Ids of every companion in the data, in file order. */
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetNodeType() const;
+	const TArray<FString>& GetSeenEvents() const { return Seen; }
+	const FWRData* GetData() const { return D.Get(); }
+
+	// ----- headless helpers -----
+	/** The current screen as plain text lines; the same format as reference/trace.js. */
+	FString DescribeScreen() const;
+	/** Takes one input with a deterministic policy driven by its own random stream. Returns the input as text. */
+	FString AutoStep(uint32& PolicyState);
+	/** One step of the mulberry32 generator; shared with the policy. */
+	static double Mulberry(uint32& State);
+
+private:
+	typedef TFunction<void()> FThen;
+	typedef TFunction<void(const FWRInput&)> FHandler;
+
+	TSharedPtr<const FWRData> D;
+	uint32 Seed = 1;
+	uint32 RngState = 1;
+
+	// ----- state (S in the reference) -----
+	int32 Day = 0;
+	FString Phase;
+	FString Node;
+	FString Weather;
+	TMap<FString, int32> Res;
+	TSet<FString> Items;
+	TSet<FString> Flags;
+	int32 Morale = 0;
+	const FWRJ* Car = nullptr;
+	int32 CarCond = 0;
+	TArray<FString> Party;
+	TMap<FString, FWRPerson> People;
+	TArray<FWRLedgerLine> Ledger;
+	TArray<FString> Seen;
+	TArray<FString> RecentDead;
+	TArray<FString> Guards;
+	int32 Watch = 0;
+	FString Camp;
+	bool bRestNight = false;
+	int32 PendingCost = 0;
+	FString Over;
+	FString LastStopEvent;
+	TArray<FString> Visited;
+
+	// opening
+	int32 SalvLeft = 0;
+	TArray<FString> SalvDone;
+	bool bSalvLurched = false;
+	TArray<FString> SalvFreed;
+	bool bBoardingStarted = false;
+	TArray<FString> Left;
+	TArray<FString> Queue;
+
+	FWRScreen Screen;
+	FHandler Handler;
+
+	// ----- helpers -----
+	double Rand();
+	template <typename T> const T& Pick(const TArray<T>& Arr) { return Arr[FMath::FloorToInt32(Rand() * Arr.Num())]; }
+	int32 Weighted(const TArray<double>& Weights);
+	TArray<FString> Shuffle(const TArray<FString>& In);
+	FWRPerson& P(const FString& Id) { return People.FindChecked(Id); }
+	const FWRPerson& P(const FString& Id) const { return People.FindChecked(Id); }
+	TArray<FString> Comps() const;
+	TArray<FString> Everyone() const;
+	bool Able(const FString& Id) const;
+	const FWRJ& NodeJ(const FString& Id = FString()) const;
+	const FWRJ& Cfg(const TCHAR* List, const FString& Id) const;
+	FString HasSkill(const FString& Skill, const TArray<FString>* Ids = nullptr) const;
+	FString HasFlaw(const FString& Flaw, const TArray<FString>* Ids = nullptr) const;
+	int32 CargoCap() const;
+	int32 CargoUsed() const;
+	FString Names(const TArray<FString>& Ids) const;
+	FWRPerson NewPerson(const FString& Id, const FString& Short, const FString& Name, const FString& Skill, const FString& Flaw) const;
+	FString StatusLine() const;
+	FString ConditionOf(const FWRPerson& Pn) const;
+
+	void Show(const FWRScreen& InScreen, FHandler InHandler);
+	void Act(const FWRInput& Input);
+	void Cont(FWRScreen InScreen, FThen Then, const FString& Label = TEXT("Continue"));
+	static FWRScreen Scene(const FString& Title, const FString& Stage, const TArray<FString>& Paras, const FString& Cine = FString());
+	static FWRChoice Choice(const FString& Id, const FString& Label, const FString& Hint = FString(), bool bLocked = false);
+
+	bool Test(const FWRJ& Cond, const FWRCtx& Ctx) const;
+	bool TestRes(const FWRJ& ResCond) const;
+	TArray<FString> Resolve(const FString& Sel, const FWRCtx& Ctx) const;
+	TArray<FString> Resolve1(const FString& Sel, const FWRCtx& Ctx) const;
+	FString Fmt(const FString& Text, const FWRCtx& Ctx) const;
+	void ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes);
+	TArray<FString> ApplyFx(const FWRJ& Fx, const FWRCtx& Ctx);
+	void Kill(const FString& Id, const FString& Line, TArray<FString>* Notes);
+
+	// phases
+	void Opening();
+	void OpenSurvivors();
+	void OpenCar();
+	void OpenSalvage(TArray<FString> Paras);
+	void OpenBoarding();
+	void BoardNext(TArray<FString> Paras);
+	void OpenLastLook();
+	void Dawn();
+	void Morning(const TArray<FString>& Report);
+	void Treat(const FString& Id);
+	void Rations(const FString& Error);
+	int32 LegCost(const FWRJ& N) const;
+	void Road(const TArray<FString>& Paras);
+	void Travel(const FWRJ* N);
+	void FinalLeg(const TArray<FString>& Report);
+	const FWRJ* Event(const FString& Id) const;
+	const FWRJ* DrawEvent(const FString& Deck);
+	void RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FString>& Lead);
+	void Stop();
+	void AfterScavenge(const TArray<FString>& Ids);
+	void Night(const TArray<FString>& Lead);
+	void WatchPick(const TArray<FString>& Paras);
+	void EndArrival();
+	void EndFail();
+};

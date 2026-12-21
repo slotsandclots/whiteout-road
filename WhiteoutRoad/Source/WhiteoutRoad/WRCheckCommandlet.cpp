@@ -1,0 +1,114 @@
+#include "WRCheckCommandlet.h"
+#include "WRGame.h"
+#include "WhiteoutRoad.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+
+UWRCheckCommandlet::UWRCheckCommandlet()
+{
+	LogToConsole = true;
+}
+
+namespace
+{
+	// True if the text still holds a {token} that was never filled in.
+	bool WRHasToken(const FString& T)
+	{
+		const int32 N = T.Len();
+		for (int32 i = 0; i < N; ++i)
+		{
+			if (T[i] != '{') { continue; }
+			int32 j = i + 1;
+			while (j < N && ((T[j] >= 'a' && T[j] <= 'z') || (T[j] >= 'A' && T[j] <= 'Z'))) { ++j; }
+			if (j > i + 1 && j < N && T[j] == '}') { return true; }
+		}
+		return false;
+	}
+}
+
+int32 UWRCheckCommandlet::Main(const FString& Params)
+{
+	int32 Runs = 600;
+	FParse::Value(*Params, TEXT("runs="), Runs);
+	FString TracePath;
+	FParse::Value(*Params, TEXT("trace="), TracePath);
+	int32 TraceRuns = 300;
+	FParse::Value(*Params, TEXT("traceRuns="), TraceRuns);
+
+	FString Error;
+	TSharedPtr<const FWRData> Data = UWRGame::LoadData(UWRGame::DefaultDataDir(), Error);
+	if (!Data.IsValid())
+	{
+		UE_LOG(LogWhiteout, Error, TEXT("WRCheck: %s"), *Error);
+		return 1;
+	}
+
+	UWRGame* Game = NewObject<UWRGame>();
+	Game->AddToRoot();
+
+	TMap<FString, int32> Endings;
+	TSet<FString> SeenEvents;
+	TArray<FString> Problems;
+	int64 Screens = 0;
+	int32 Stuck = 0;
+	FString Trace;
+
+	for (int32 i = 1; i <= Runs; ++i)
+	{
+		const uint32 Seed = (uint32)i * 7919u;
+		uint32 Policy = Seed ^ 0x9E3779B9u;
+		Game->NewRun(Data, Seed);
+		const bool bTrace = !TracePath.IsEmpty() && i <= TraceRuns;
+		if (bTrace) { Trace += FString::Printf(TEXT("== seed %u\n"), Seed); }
+
+		int32 Guard = 0;
+		for (;;)
+		{
+			const FString Text = Game->DescribeScreen();
+			++Screens;
+			if (bTrace) { Trace += Text; }
+			if (WRHasToken(Text) && Problems.Num() < 25)
+			{
+				Problems.Add(FString::Printf(TEXT("seed %u: unresolved token in screen '%s'"), Seed, *Game->GetScreen().Title));
+			}
+			if (Game->GetScreen().Type == EWRScreenType::Ending) { break; }
+			if (++Guard > 500)
+			{
+				++Stuck;
+				Problems.Add(FString::Printf(TEXT("seed %u: stuck on screen '%s'"), Seed, *Game->GetScreen().Title));
+				break;
+			}
+			const FString Step = Game->AutoStep(Policy);
+			if (bTrace) { Trace += Step + TEXT("\n"); }
+			if (Step.StartsWith(TEXT("> !")))
+			{
+				++Stuck;
+				Problems.Add(FString::Printf(TEXT("seed %u: %s on screen '%s'"), Seed, *Step, *Game->GetScreen().Title));
+				break;
+			}
+		}
+		Endings.FindOrAdd(Game->GetScreen().Type == EWRScreenType::Ending ? Game->GetScreen().Result : FString(TEXT("(did not finish)"))) += 1;
+		for (const FString& Ev : Game->GetSeenEvents()) { SeenEvents.Add(Ev); }
+	}
+
+	Endings.KeySort([](const FString& A, const FString& B) { return A < B; });
+	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: %d runs, %lld screens"), Runs, Screens);
+	for (const TPair<FString, int32>& E : Endings)
+	{
+		UE_LOG(LogWhiteout, Display, TEXT("WRCheck: ending %-16s %5d  (%.1f%%)"), *E.Key, E.Value, 100.0 * E.Value / FMath::Max(1, Runs));
+	}
+	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: events seen %d of %d"), SeenEvents.Num(), Data->Events.Len());
+	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: problems %d, runs that did not finish %d"), Problems.Num(), Stuck);
+	for (const FString& Pb : Problems) { UE_LOG(LogWhiteout, Warning, TEXT("WRCheck:   %s"), *Pb); }
+
+	if (!TracePath.IsEmpty())
+	{
+		const bool bSaved = FFileHelper::SaveStringToFile(Trace, *TracePath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+		UE_LOG(LogWhiteout, Display, TEXT("WRCheck: trace of %d runs %s %s"), FMath::Min(Runs, TraceRuns), bSaved ? TEXT("written to") : TEXT("FAILED to write to"), *TracePath);
+	}
+
+	Game->RemoveFromRoot();
+	const bool bPass = Problems.Num() == 0 && Stuck == 0;
+	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: %s"), bPass ? TEXT("PASS") : TEXT("FAIL"));
+	return bPass ? 0 : 1;
+}
