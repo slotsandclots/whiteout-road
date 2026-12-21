@@ -643,7 +643,7 @@
         "label": "Go in with empty hands and ask to share the aisles",
         "outcomes": [
           {
-            "text": "The woman nods at the far aisle. \"Tinned stuff's at the back. We can't carry it all anyway.\" The children stare at {actor} the whole time.",
+            "text": "The woman nods at the far aisle. \"Tinned stuff's at the back. We can't carry it all anyway.\" The children never stop staring.",
             "fx": [
               {
                 "op": "res",
@@ -2076,7 +2076,7 @@
     },
     "weight": 1,
     "actor": "lowBond|random",
-    "text": "It starts over who had the window open. By the next mile {actor} and {other} are shouting about something else entirely: who got more this morning, who did nothing at the last stop, who should never have been let into the car.",
+    "text": "It starts over who had the window open. By the next mile the two of them are shouting about something else entirely: who got more this morning, who did nothing at the last stop, who should never have been let into the car.",
     "choices": [
       {
         "id": "side_a",
@@ -4374,14 +4374,14 @@
     },
     "weight": 1.5,
     "actor": "highBond",
-    "text": "Someone is calling from the trees. It is {other}'s voice, hurt, and trying not to sound it. {actor} is already up and pulling on a coat. Then you both look down. {other} is asleep beside the car, and has been all night.",
+    "text": "Someone is calling from the trees. It is {other}'s voice, hurt, and trying not to sound it. {actor} is already up, pulling on a coat and feeling about in the dark for the other boot. Then you both look down. {other} is asleep beside the car, and has been all night.",
     "choices": [
       {
         "id": "hold",
         "label": "Hold on to {actor}. Nobody goes out there.",
         "outcomes": [
           {
-            "text": "It calls for an hour. It gets {other}'s laugh right. Towards the end it stops being {other} and tries being {actor}, and {actor} sits with both hands over their ears until it gives up.",
+            "text": "It calls for an hour. It gets {other}'s laugh right. Towards the end it changes its mind and tries being {actor}, and {actor} sits with both hands over their ears until it gives up.",
             "fx": [
               {
                 "op": "tired",
@@ -4837,7 +4837,7 @@
     "if": {},
     "weight": 1,
     "actor": null,
-    "text": "There is no food. Not \"not enough\": none. {dead} is lying under a blanket beside the car, where they died in the night. Nobody has suggested a grave yet. Nobody is looking at anybody else. You realise that everyone is waiting to see what you will say.",
+    "text": "There is no food. Not too little: none. {dead} is lying under a blanket beside the car, where they died in the night. Nobody has suggested a grave yet. Nobody is looking at anybody else. You realise that everyone is waiting to see what you will say.",
     "choices": [
       {
         "id": "bury",

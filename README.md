@@ -94,7 +94,7 @@ Runs end early by starvation, an empty tank, a raid, untreated wounds, or the cr
 | `Build.bat` | Copies `data/` into the project and recompiles the C++. |
 | `CopyData.bat` | Only copies `data/*.json` to `WhiteoutRoad/Content/Data` (run after editing content). |
 | `Check.bat` | For every opening, plays 2000 automatic runs through the C++ rules and compares 300 of them, line by line, with the JavaScript reference. `Check.bat iceroad` checks one. |
-| `VoiceLines.bat` | Lists every line the game can say into `data/voice_lines.csv` and `data/voice_variants.csv`. |
+| `VoiceLines.bat` | Lists every line the game can say into `data/voice_lines.csv` and `data/voice_variants.csv`. `VoiceLines.bat check` compares the list with what the C++ game says. |
 | `GenerateVoices.bat` | Makes the voice files that are not there yet with an offline voice tool (see `tools/README.md`, `THIRD_PARTY.md`). Casting is `data/voices.json`. |
 | `FindArt.bat` | Lists the MetaHumans and Megascans assets on this machine and matches them to `data/art.json`. `FindArt.bat write` fills the empty slots. See `ART.md`. |
 
