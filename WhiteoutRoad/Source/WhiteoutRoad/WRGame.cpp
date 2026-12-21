@@ -475,7 +475,10 @@ FString UWRGame::Fmt(const FString& Text, const FWRCtx& Ctx) const
 		Out.AppendChar(T[i]);
 		++i;
 	}
-	return WRCapitaliseYou(Out);
+	FString Done = WRCapitaliseYou(Out);
+	// remembered so a shown paragraph can be traced back to the line in the data file (voice ids are made from that)
+	if (Done != Text) { Templates.Add(Done, Text); }
+	return Done;
 }
 
 // ------------------------------------------------------------------ effects
@@ -666,6 +669,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed)
 	for (int32 i = 0; i < StartRes.Keys.Num(); ++i) { Res.Add(StartRes.Keys[i], StartRes.Vals[i].I()); }
 	Items.Reset(); Flags.Reset(); Morale = C[TEXT("start")][TEXT("morale")].I();
 	Car = nullptr; CarCond = C[TEXT("car")][TEXT("maxCondition")].I();
+	Templates.Reset();
 	Party.Reset(); People.Reset(); Ledger.Reset(); Seen.Reset(); RecentDead.Reset(); Guards.Reset(); Watch = 0;
 	Camp.Reset(); bRestNight = false; PendingCost = 0; Over.Reset(); LastStopEvent.Reset();
 	Visited.Reset(); Visited.Add(Node);

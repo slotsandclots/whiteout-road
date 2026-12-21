@@ -1,6 +1,9 @@
 #include "WRDirector.h"
 #include "WhiteoutRoad.h"
 #include "SWRHud.h"
+#include "WRAudio.h"
+#include "CineCameraActor.h"
+#include "CineCameraComponent.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -107,15 +110,29 @@ void AWRDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("WRQuitAt="), AutoQuitAt);
 	FParse::Value(Cmd, TEXT("WRShotName="), AutoShotName);
 	FParse::Value(Cmd, TEXT("WRAutoWalk="), AutoWalkMode);
+	FParse::Value(Cmd, TEXT("WRAutoEvent="), AutoEvent);
+	FParse::Value(Cmd, TEXT("WRAutoChoice="), AutoChoice);
+	FParse::Value(Cmd, TEXT("WRAutoChoiceAt="), AutoChoiceAt);
+	bNoIntro = AutoSteps > 0 || !AutoEvent.IsEmpty() || FParse::Param(Cmd, TEXT("WRNoIntro"));
 	FParse::Value(Cmd, TEXT("WRWalkTimeScale="), WalkTimeScale);
 
 	Game = NewObject<UWRGame>(this);
+	Audio = NewObject<UWRAudio>(this);
+	Audio->Init(this);
+	{
+		int32 Index = 0;
+		for (const FWRJ& C : Data->Companions.Arr)
+		{
+			NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S());
+			CoatOf.Add(C[TEXT("id")].S(), Coats[Index++ % UE_ARRAY_COUNT(Coats)]);
+		}
+	}
 	BuildWorld();
 	BuildStages();
 	BuildFigures();
 	BuildSnow();
 
-	Camera = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity);
+	Camera = GetWorld()->SpawnActor<ACineCameraActor>(ACineCameraActor::StaticClass(), FTransform::Identity);
 	if (UCameraComponent* Cam = Camera->GetCameraComponent())
 	{
 		Cam->bConstrainAspectRatio = false;
@@ -124,7 +141,19 @@ void AWRDirector::BeginPlay()
 		PP.bOverride_AutoExposureApplyPhysicalCameraExposure = true; PP.AutoExposureApplyPhysicalCameraExposure = false;
 		PP.bOverride_AutoExposureBias = true; PP.AutoExposureBias = 0.1f;
 		PP.bOverride_VignetteIntensity = true; PP.VignetteIntensity = 0.6f;
-		PP.bOverride_BloomIntensity = true; PP.BloomIntensity = 1.2f;
+		PP.bOverride_BloomIntensity = true; PP.BloomIntensity = 1.5f;
+		// the look: a little drained and cold, grain, a soft frame
+		PP.bOverride_ColorSaturation = true; PP.ColorSaturation = FVector4(0.86f, 0.88f, 0.92f, 1.f);
+		PP.bOverride_ColorGain = true; PP.ColorGain = FVector4(0.96f, 0.99f, 1.06f, 1.f);
+		PP.bOverride_ColorContrast = true; PP.ColorContrast = FVector4(1.06f, 1.06f, 1.06f, 1.f);
+		PP.bOverride_FilmGrainIntensity = true; PP.FilmGrainIntensity = 0.28f;
+		PP.bOverride_FilmToe = true; PP.FilmToe = 0.6f;
+		if (UCineCameraComponent* Cine = Cast<UCineCameraComponent>(Cam))
+		{
+			Cine->FocusSettings.FocusMethod = ECameraFocusMethod::Manual;
+			Cine->FocusSettings.ManualFocusDistance = 800.f;
+			Cine->CurrentAperture = 2.0f;
+		}
 	}
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
@@ -170,12 +199,20 @@ void AWRDirector::NewRun()
 	}
 	AutoPolicy = Seed ^ 0x9E3779B9u;
 	Game->NewRun(Data, Seed);
+	ClearSeqProps();
+	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
+	if (!bNoIntro)
+	{
+		// every opening gets its own acted sequence; the wreck is the bus crash
+		Seq = BuildCrashSequence();
+		SeqTime = 0.f;
+	}
 	OnScreenChanged(true);
 }
 
-void AWRDirector::Choose(const FString& Id) { Game->ActChoice(Id); OnScreenChanged(false); }
-void AWRDirector::PickPeople(const TArray<FString>& Ids) { Game->ActPick(Ids); OnScreenChanged(false); }
-void AWRDirector::GiveRations(const TMap<FString, FString>& Levels) { Game->ActRation(Levels); OnScreenChanged(false); }
+void AWRDirector::Choose(const FString& Id) { AfterInput([&]() { Game->ActChoice(Id); }, Id); }
+void AWRDirector::PickPeople(const TArray<FString>& Ids) { AfterInput([&]() { Game->ActPick(Ids); }, FString()); }
+void AWRDirector::GiveRations(const TMap<FString, FString>& Levels) { AfterInput([&]() { Game->ActRation(Levels); }, FString()); }
 
 void AWRDirector::OnScreenChanged(bool bImmediate)
 {
@@ -186,7 +223,8 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	bEndingLayout = bEnding;
 	const bool bFail = bEnding && S.Stage != TEXT("coast");
 
-	int32 Shot = 0;
+	int32 Shot = (ShotFlip++ % 2) ? 3 : 0;
+	if (Stage != CurStage) { Shot = 0; ShotFlip = 1; }
 	FString Cine = S.Cine;
 	if (Cine == TEXT("scene")) { Shot = 2; }
 	else if (Cine == TEXT("vignette")) { Shot = 1; }
@@ -218,13 +256,35 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 			float F = 60.f;
 			GetShotView(ShotTime, BlendFromPos, BlendFromRot, F);
 			BlendFromFOV = F;
-			BlendT = 0.f; ShotTime = 0.f;
+			BlendT = 1.f; ShotTime = 0.f; // a cut: the film grammar is cuts on choices, not glides
 			CurShot = Shot; CurCine = Cine;
 			bDeath = Cine == TEXT("death");
 			if (!bDeath) { DeathFade = 0.f; }
 		}
 		PlacePeople();
 	}
+	// ----- cinematic layer: who is hurt, title cards, the mirror, sound
+	FigHurt.Reset();
+	for (const FWRPersonStatus& P : Game->GetPeopleStatus())
+	{
+		if (P.Condition.Contains(TEXT("hurt")) || P.Condition.Contains(TEXT("critical")) || P.Condition.Contains(TEXT("wound")) || P.Condition.Contains(TEXT("weak"))) { FigHurt.Add(P.Id); }
+	}
+	FocusId.Reset();
+	bMirror = S.Stage == TEXT("bus_wreck") && S.Paras.Num() && S.Paras[0].StartsWith(TEXT("You pull away"));
+	MirrorTime = 0.f;
+	if (bMirror && CarRoot) { CarRoot->SetVisibility(false, true); }
+	const FString Phase = Game->GetPhase();
+	if (!Seq.IsValid() && !bWalking)
+	{
+		if (bEnding) { if (LastCardTitle != S.Title) { ShowCard(S.Title.ToUpper()); } }
+		else if (Game->GetDay() > 0 && Game->GetDay() != LastDay) { ShowCard(FString::Printf(TEXT("DAY %d"), Game->GetDay())); }
+		else if (Phase != LastPhase && Phase == TEXT("night")) { ShowCard(TEXT("NIGHT")); }
+		else if (Phase != LastPhase && Phase == TEXT("stop")) { ShowCard(S.Title.ToUpper()); }
+	}
+	if (bEnding) { LastCardTitle = S.Title; } else { LastCardTitle.Reset(); EndingBlack = EndingBlackTarget = 0.f; }
+	LastDay = Game->GetDay(); LastPhase = Phase;
+	if (!PropsEvent.IsEmpty() && (!Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent || Stage != CurStage)) { ClearSeqProps(); }
+	UpdateAudio();
 	if (Hud.IsValid()) { Hud->OnNewScreen(); }
 }
 
@@ -253,6 +313,7 @@ UStaticMeshComponent* AWRDirector::AddShape(USceneComponent* Parent, UStaticMesh
 	C->SetRelativeScale3D(Scale);
 	C->RegisterComponent();
 	if (bCaptureParts) { WalkParts.Add(C); }
+	if (bCaptureSeq) { SeqParts.Add(C); }
 	return C;
 }
 
@@ -269,6 +330,7 @@ USceneComponent* AWRDirector::AddGroup(USceneComponent* Parent, const FVector& L
 	G->SetRelativeLocationAndRotation(Loc, Rot);
 	G->RegisterComponent();
 	if (bCaptureParts) { WalkParts.Add(G); }
+	if (bCaptureSeq) { SeqParts.Add(G); }
 	return G;
 }
 
@@ -285,6 +347,7 @@ UPointLightComponent* AWRDirector::AddPointLight(USceneComponent* Parent, const 
 	L->SetCastShadows(bShadow);
 	L->RegisterComponent();
 	if (bCaptureParts) { WalkParts.Add(L); }
+	if (bCaptureSeq) { SeqParts.Add(L); }
 	return L;
 }
 
@@ -304,6 +367,7 @@ USpotLightComponent* AWRDirector::AddSpotLight(USceneComponent* Parent, const FV
 	L->SetVolumetricScatteringIntensity(0.6f);
 	L->RegisterComponent();
 	if (bCaptureParts) { WalkParts.Add(L); }
+	if (bCaptureSeq) { SeqParts.Add(L); }
 	return L;
 }
 
@@ -335,6 +399,11 @@ USceneComponent* AWRDirector::AddFigure(USceneComponent* Parent, const FVector& 
 	G->SetRelativeScale3D(FVector(Scale));
 	AddShape(G, Cylinder, FVector(0, 0, 55), FRotator::ZeroRotator, FVector(0.42, 0.42, 1.1), Coat);
 	AddShape(G, Sphere, FVector(0, 0, 127), FRotator::ZeroRotator, FVector(0.34), ColSkin);
+	// hair or a hood at the back of the head, a scarf, two arms: enough to read which way somebody is facing
+	AddShape(G, Sphere, FVector(-5, 0, 131), FRotator::ZeroRotator, FVector(0.33, 0.35, 0.33), Coat * 0.35f);
+	AddShape(G, Cylinder, FVector(0, 0, 108), FRotator::ZeroRotator, FVector(0.36, 0.36, 0.08), Coat * 1.6f);
+	AddShape(G, Cylinder, FVector(2, 24, 72), FRotator(0, 0, 6), FVector(0.13, 0.13, 0.62), Coat * 0.85f);
+	AddShape(G, Cylinder, FVector(2, -24, 72), FRotator(0, 0, -6), FVector(0.13, 0.13, 0.62), Coat * 0.85f);
 	return G;
 }
 
@@ -426,7 +495,7 @@ void AWRDirector::BuildStages()
 		D.CarPos = FVector(-150, -420, 0); D.CarYaw = -25; D.bSeated = false;
 		D.PlayerSpot = FVector(130, -230, 0);
 		D.Spots = { FVector(480, 60, 0), FVector(590, -40, 0), FVector(400, 190, 0), FVector(690, 70, 0), FVector(540, 210, 0), FVector(320, 40, 0), FVector(760, -60, 0), FVector(640, 240, 0) };
-		D.Shots = { { FVector(-760, -980, 250), FVector(420, 60, 110), 58 }, { FVector(250, -520, 150), FVector(820, 380, 130), 55 }, { FVector(-620, 620, 420), FVector(520, 120, 60), 60 } };
+		D.Shots = { { FVector(-380, -1150, 230), FVector(760, 380, 120), 50 }, { FVector(250, -520, 150), FVector(820, 380, 130), 55 }, { FVector(-620, 620, 420), FVector(520, 120, 60), 60 }, { FVector(60, -260, 90), FVector(560, 230, 110), 34 } };
 
 		USceneComponent* Bus = AddGroup(R, FVector(950, 520, 0), FRotator(0, 22, 5));
 		const FLinearColor BusCol(0.75f, 0.47f, 0.06f);
@@ -458,7 +527,8 @@ void AWRDirector::BuildStages()
 		FWRStageDef& D = Stages[TEXT("car_interior")];
 		USceneComponent* R = StageRoots[TEXT("car_interior")];
 		D.CarPos = FVector(0, 0, 0); D.CarYaw = 0; D.bSeated = true;
-		D.Shots = { { FVector(560, -380, 190), FVector(-20, 0, 120), 50 }, { FVector(-40, -520, 150), FVector(-20, 0, 125), 45 }, { FVector(-820, 260, 330), FVector(250, 0, 90), 58 } };
+		// low chase behind the car, over the shoulder through the windscreen, small headlights in a big dark country, a tracking shot from the verge
+		D.Shots = { { FVector(-640, -130, 75), FVector(260, 0, 115), 60 }, { FVector(-150, 28, 152), FVector(700, 0, 100), 66 }, { FVector(-1700, -2900, 950), FVector(500, 0, 0), 30 }, { FVector(560, -380, 190), FVector(-20, 0, 120), 50 } };
 		AddRoad(R, 16000, 760, FVector(0, 0, 0));
 		FRandomStream Rng(202);
 		for (int32 i = 0; i < 26; ++i)
@@ -479,7 +549,7 @@ void AWRDirector::BuildStages()
 		D.CarPos = FVector(0, 190, 0); D.CarYaw = 4; D.bSeated = false;
 		D.PlayerSpot = FVector(60, -40, 0);
 		D.Spots = { FVector(190, -70, 0), FVector(300, 10, 0), FVector(-70, -90, 0), FVector(400, -100, 0), FVector(-190, -20, 0), FVector(250, -190, 0), FVector(480, 30, 0), FVector(-280, -130, 0) };
-		D.Shots = { { FVector(-700, -520, 180), FVector(120, 80, 100), 56 }, { FVector(780, -300, 130), FVector(80, 60, 105), 50 }, { FVector(-250, -1150, 620), FVector(250, 100, 0), 58 } };
+		D.Shots = { { FVector(-700, -520, 180), FVector(120, 80, 100), 56 }, { FVector(780, -300, 130), FVector(80, 60, 105), 50 }, { FVector(-250, -1150, 620), FVector(250, 100, 0), 58 }, { FVector(330, -560, 70), FVector(90, 90, 110), 34 } };
 		AddRoad(R, 14000, 760, FVector(0, -300, 0));
 		Box(R, FVector(520, 330, 110), FVector(10, 10, 220), FLinearColor(0.3f, 0.3f, 0.32f));
 		Box(R, FVector(520, 326, 200), FVector(8, 150, 70), FLinearColor(0.05f, 0.22f, 0.1f));
@@ -500,7 +570,9 @@ void AWRDirector::BuildStages()
 		D.CarPos = FVector(0, 150, 0); D.CarYaw = 0; D.bSeated = false;
 		D.PlayerSpot = FVector(90, -40, 0);
 		D.Spots = { FVector(220, -60, 0), FVector(330, 20, 0), FVector(-60, -100, 0), FVector(430, -90, 0), FVector(-180, -30, 0), FVector(280, -180, 0), FVector(520, 40, 0), FVector(-270, -120, 0) };
-		D.Shots = { { FVector(-950, -160, 210), FVector(500, 40, 230), 60 }, { FVector(620, -330, 140), FVector(60, 60, 110), 50 }, { FVector(-420, 60, 980), FVector(380, 0, 0), 58 } };
+		D.Shots = { { FVector(-950, -160, 210), FVector(500, 40, 230), 60 }, { FVector(620, -330, 140), FVector(60, 60, 110), 50 }, { FVector(-420, 60, 980), FVector(380, 0, 0), 58 }, { FVector(260, -460, 75), FVector(120, 110, 125), 34 } };
+		// the street was too dark to read: snow on the ground bounces the lamps
+		AddPointLight(R, FVector(200, 0, 700), FLinearColor(0.6f, 0.7f, 1.f), 60.f, 4200.f);
 		AddRoad(R, 9000, 760, FVector(0, 0, 0));
 		FRandomStream Rng(404);
 		for (int32 Side = -1; Side <= 1; Side += 2)
@@ -532,7 +604,7 @@ void AWRDirector::BuildStages()
 			const FVector P(i * 900 + 200, (i % 2 ? 1 : -1) * 440, 0);
 			Box(R, P + FVector(0, 0, 230), FVector(12, 12, 460), FLinearColor(0.08f, 0.08f, 0.09f));
 			AddShape(R, Sphere, P + FVector(0, 0, 470), FRotator::ZeroRotator, FVector(0.4), ColWarm * 5.f, true);
-			AddPointLight(R, P + FVector(0, 0, 440), ColWarm, 14.f, 1900.f);
+			AddPointLight(R, P + FVector(0, 0, 440), ColWarm, 40.f, 2400.f);
 		}
 		// a wrecked car across the road
 		USceneComponent* Wk = AddGroup(R, FVector(1250, -120, 0), FRotator(0, 70, 0));
@@ -548,7 +620,7 @@ void AWRDirector::BuildStages()
 		D.CarPos = FVector(-330, -360, 0); D.CarYaw = 35; D.bSeated = false;
 		D.PlayerSpot = FirePos + FVector(-200, -70, 0);
 		D.Spots = Ring(FirePos, 215, -75, 42, 8);
-		D.Shots = { { FVector(240, -840, 190), FVector(200, 0, 85), 55 }, { FVector(820, 380, 140), FVector(230, 0, 90), 50 }, { FVector(-260, 720, 520), FVector(220, -40, 40), 58 } };
+		D.Shots = { { FVector(240, -840, 190), FVector(200, 0, 85), 55 }, { FVector(820, 380, 140), FVector(230, 0, 90), 50 }, { FVector(-260, 720, 520), FVector(220, -40, 40), 58 }, { FVector(470, -300, 55), FVector(260, 0, 45), 30 } };
 		AddFire(R, FirePos, 20.f);
 		Box(R, FVector(430, 210, 18), FVector(200, 40, 36), ColWood, FRotator(0, 40, 0));
 		Box(R, FVector(110, 230, 18), FVector(200, 40, 36), ColWood, FRotator(0, -35, 0));
@@ -562,7 +634,7 @@ void AWRDirector::BuildStages()
 		D.CarPos = FVector(-60, -160, 0); D.CarYaw = 20; D.bSeated = false;
 		D.PlayerSpot = FVector(250, -40, 0);
 		D.Spots = { FVector(370, 0, 0), FVector(300, 110, 0), FVector(460, -80, 0), FVector(200, 60, 0), FVector(420, 90, 0), FVector(520, 10, 0), FVector(150, -120, 0), FVector(340, -150, 0) };
-		D.Shots = { { FVector(-760, -640, 220), FVector(560, 230, 170), 56 }, { FVector(180, -420, 150), FVector(760, 320, 170), 50 }, { FVector(-380, 640, 540), FVector(520, 160, 90), 58 } };
+		D.Shots = { { FVector(-760, -640, 220), FVector(560, 230, 170), 56 }, { FVector(180, -420, 150), FVector(760, 320, 170), 50 }, { FVector(-380, 640, 540), FVector(520, 160, 90), 58 }, { FVector(560, -330, 120), FVector(980, 180, 170), 32 } };
 		USceneComponent* Cb = AddGroup(R, FVector(860, 380, 0), FRotator(0, -20, 0));
 		Box(Cb, FVector(0, 0, 150), FVector(700, 500, 300), ColWood);
 		Box(Cb, FVector(0, -150, 380), FVector(760, 370, 26), ColSnow, FRotator(0, 0, -32));
@@ -582,7 +654,7 @@ void AWRDirector::BuildStages()
 		FWRStageDef& D = Stages[TEXT("coast")];
 		USceneComponent* R = StageRoots[TEXT("coast")];
 		D.CarPos = FVector(0, 0, 0); D.CarYaw = -62; D.bSeated = true;
-		D.Shots = { { FVector(-800, -150, 250), FVector(0, 0, 105), 58 }, { FVector(470, -330, 170), FVector(0, 0, 120), 50 }, { FVector(-520, -1050, 820), FVector(1900, 0, 60), 60 } };
+		D.Shots = { { FVector(-800, -150, 250), FVector(0, 0, 105), 58 }, { FVector(470, -330, 170), FVector(0, 0, 120), 50 }, { FVector(-520, -1050, 820), FVector(1900, 0, 60), 60 }, { FVector(900, -520, 120), FVector(2400, 0, 300), 40 } };
 		AddRoad(R, 5200, 700, FVector(-900, 0, 0));
 		// sea
 		AddShape(R, Plane, FVector(12600, 0, 6), FRotator::ZeroRotator, FVector(200, 300, 1), FLinearColor(0.006f, 0.014f, 0.03f), false, false);
@@ -693,6 +765,16 @@ void AWRDirector::BuildCar(const FString& CarId)
 	// a little dashboard glow, so the faces and the empty seats can be seen
 	CarParts.Add(AddPointLight(CarRoot, FVector(CabMid + CabL * 0.25f, 0, S.Z1 + 38), FLinearColor(1.f, 0.72f, 0.45f), 1.1f, 330.f));
 
+	// wipers, swept in Tick when there is weather
+	Wipers.Reset();
+	for (int32 sy = -1; sy <= 1; sy += 2)
+	{
+		USceneComponent* Pivot = AddGroup(CarRoot, FVector(S.CabX1 - 3, sy * S.W * 0.2f, S.Z1 + 2));
+		CarParts.Add(Pivot);
+		Part(Box(Pivot, FVector(0, 0, 28), FVector(3, 4, 56), ColDark));
+		Wipers.Add(Pivot);
+	}
+
 	// seats, driver first (front left)
 	float RowX = S.CabX1 - 70;
 	for (int32 N : S.Rows)
@@ -769,6 +851,8 @@ void AWRDirector::PlacePeople()
 	const TArray<FString> All = Game->GetAllCompanionIds();
 	const bool bHasCar = Game->HasCar() && CarSeats.Num() > 0;
 	const bool bAtWreck = CurStage == TEXT("bus_wreck");
+	if (LastPlaceStage != CurStage || CurCine != TEXT("death")) { FigDown.Reset(); }
+	LastPlaceStage = CurStage;
 
 	auto Seat = [&](USceneComponent* Fig, int32 SeatIndex)
 	{
@@ -793,7 +877,20 @@ void AWRDirector::PlacePeople()
 	{
 		USceneComponent* Fig = Figures.FindRef(All[i]);
 		if (!Fig) { continue; }
-		if (!Present.Contains(All[i])) { Fig->SetVisibility(false, true); continue; }
+		if (!Present.Contains(All[i]))
+		{
+			const bool bFell = CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !D.bSeated;
+			if (bFell || FigDown.Contains(All[i]))
+			{
+				if (!FigDown.Contains(All[i]))
+				{
+					FigDown.Add(All[i]);
+					Fig->SetRelativeLocationAndRotation(Fig->GetRelativeLocation() + FVector(0, 0, 22), FRotator(86, 35.f * i, 0));
+				}
+			}
+			else { Fig->SetVisibility(false, true); }
+			continue;
+		}
 		const int32 PartyIndex = Party.IndexOfByKey(All[i]);
 		// At the wreck, whoever has been let in is already sitting in the car; the rest wait by the bus.
 		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (D.bSeated || bAtWreck) && PartyIndex + 1 < CarSeats.Num();
@@ -864,8 +961,28 @@ void AWRDirector::UpdateCamera(float Dt)
 		Rot = FQuat::Slerp(BlendFromRot.Quaternion(), Rot.Quaternion(), A).Rotator();
 		FOV = FMath::Lerp(BlendFromFOV, FOV, A);
 	}
+	float FocusDistance = FMath::Max(150.f, (float)FVector::Dist(Pos, Stages.Contains(CurStage) && Stages[CurStage].Shots.Num() ? Stages[CurStage].Origin + Stages[CurStage].Shots[FMath::Clamp(CurShot, 0, Stages[CurStage].Shots.Num() - 1)].Look : Pos + Rot.Vector() * 800.f));
+	float Aperture = 2.8f;
+	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = 1500.f; Aperture = 4.f; }
+	else if (bMirror)
+	{
+		// the last look: pulling away from the people left at the bus, seen small in the mirror, lit red
+		const FVector O = Stages[TEXT("bus_wreck")].Origin;
+		const FVector Group = O + FVector(590, 100, 100);
+		const FVector Away = (FVector(0, -350, 0) - FVector(590, 100, 0)).GetSafeNormal();
+		Pos = O + FVector(0, -350, 150) + Away * FMath::Min(4200.f, MirrorTime * 150.f);
+		Rot = (Group - Pos).Rotation(); FOV = 24.f; FocusDistance = FVector::Dist(Pos, Group); Aperture = 4.f;
+	}
+	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = 1.8f; }
+	if (bTense && !bWalking && !Seq.IsValid())
+	{
+		// a little handheld sway when things are tense
+		Rot.Pitch += 0.22f * FMath::Sin(Clock * 1.7f) + 0.12f * FMath::Sin(Clock * 4.3f);
+		Rot.Yaw += 0.25f * FMath::Sin(Clock * 1.3f + 1.f) + 0.1f * FMath::Sin(Clock * 3.7f);
+	}
 	if (bWalking)
 	{
+		Aperture = 8.f; FocusDistance = 1200.f;
 		Pos = SiteOrigin() + FVector(WalkPos.X, WalkPos.Y, 165.f + FMath::Sin(WalkBob) * 3.f);
 		Rot = FRotator(WalkPitch, WalkYaw, 0.f);
 		FOV = 82.f;
@@ -873,7 +990,15 @@ void AWRDirector::UpdateCamera(float Dt)
 	if (Camera)
 	{
 		Camera->SetActorLocationAndRotation(Pos, Rot);
-		if (UCameraComponent* Cam = Camera->GetCameraComponent()) { Cam->SetFieldOfView(FOV); }
+		if (UCameraComponent* Cam = Camera->GetCameraComponent())
+		{
+			Cam->SetFieldOfView(FOV);
+			if (UCineCameraComponent* Cine = Cast<UCineCameraComponent>(Cam))
+			{
+				Cine->FocusSettings.ManualFocusDistance = FocusDistance;
+				Cine->CurrentAperture = Aperture;
+			}
+		}
 	}
 }
 
@@ -923,7 +1048,9 @@ void AWRDirector::Tick(float DeltaSeconds)
 		}
 	}
 	if (bWalking) { TickWalk(Dt); }
+	TickCine(Dt);
 	UpdateCamera(Dt);
+	TickFigures(Dt);
 	UpdateSnow(Dt);
 
 	for (int32 i = 0; i < FlickerLights.Num(); ++i)
@@ -936,7 +1063,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	}
 	if (HazardLight) { HazardLight->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 5.f : 0.f); }
 
-	if (CurStage == TEXT("car_interior"))
+	if ((CurStage == TEXT("car_interior") && !Seq.IsValid()) || bSeqScroll)
 	{
 		for (USceneComponent* G : Scrollers)
 		{
@@ -954,6 +1081,21 @@ void AWRDirector::Tick(float DeltaSeconds)
 		for (int32 i = 0; i < AutoSteps && Game->GetScreen().Type != EWRScreenType::Ending; ++i) { Game->AutoStep(AutoPolicy); }
 		// -WRAutoWalk=...: carry on to the next stop where there is a site to walk
 		for (int32 i = 0; !AutoWalkMode.IsEmpty() && i < 600 && Game->GetScreen().Type != EWRScreenType::Ending && Game->GetScreen().Type != EWRScreenType::Scavenge; ++i) { Game->AutoStep(AutoPolicy); }
+		// -WRAutoEvent=n_headlights: carry on until that event comes up, then let its staged intro play
+		bool bFoundEvent = false;
+		for (int32 i = 0; !AutoEvent.IsEmpty() && i < 900 && Game->GetScreen().Type != EWRScreenType::Ending; ++i)
+		{
+			if (Game->GetSeenEvents().Num() && Game->GetSeenEvents().Last() == AutoEvent && Game->GetScreen().Choices.Num() > 1) { bFoundEvent = true; break; }
+			Game->AutoStep(AutoPolicy);
+		}
+		if (bFoundEvent)
+		{
+			PendingEvent = AutoEvent;
+			Seq = BuildEventIntro(AutoEvent);
+			SeqTime = 0.f;
+			UE_LOG(LogWhiteout, Display, TEXT("Reached event '%s'; staged intro %s."), *AutoEvent, Seq.IsValid() ? *Seq->Name : TEXT("(none)"));
+		}
+		else if (!AutoEvent.IsEmpty()) { UE_LOG(LogWhiteout, Warning, TEXT("Event '%s' did not come up on this seed."), *AutoEvent); }
 		OnScreenChanged(true);
 		UE_LOG(LogWhiteout, Display, TEXT("Auto-played %d steps. Now on '%s' (stage '%s', day %d)."), AutoSteps, *Game->GetScreen().Title, *Game->GetScreen().Stage, Game->GetDay());
 	}

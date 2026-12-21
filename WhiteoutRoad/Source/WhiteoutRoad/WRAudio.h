@@ -1,0 +1,71 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "UObject/Object.h"
+#include "WRAudio.generated.h"
+
+class UAudioComponent;
+class USoundWaveProcedural;
+
+/** What one channel is playing. Shared with the audio thread, so it is only swapped under the lock. */
+struct FWRChannelFeed
+{
+	FCriticalSection Lock;
+	TSharedPtr<const TArray<int16>> Data;
+	int32 Pos = 0;
+	bool bLoop = false;
+};
+
+/**
+ * All sound in the game. Nothing is loaded from disk except voice lines: every effect and every piece of
+ * music is synthesised into memory when the game starts (about 4 MB of 22 kHz mono), so the project ships no audio assets.
+ *
+ * Four buses (master, music, effects, voice). Music and effects duck while a voice line plays.
+ */
+UCLASS()
+class WHITEOUTROAD_API UWRAudio : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	enum { Wind = 0, Bed = 1, Extra = 2, Music = 3, Sfx0 = 4, Sfx1 = 5, Sfx2 = 6, NumChannels = 7 };
+	enum { BusMaster = 0, BusMusic = 1, BusEffects = 2, BusVoice = 3 };
+
+	void Init(AActor* Owner);
+	void Tick(float Dt);
+
+	/** Cross-fades the channel to a looping sound. An empty name fades it out. */
+	void SetLoop(int32 Channel, FName Sound, float Volume);
+	/** Plays a sound once on the next free effects channel. */
+	void PlayOnce(FName Sound, float Volume = 1.f);
+	/** Plays a 16-bit PCM WAV from disk as a voice line. Returns its length in seconds, 0 if it could not be played. */
+	float PlayVoice(const FString& WavPath);
+	void StopVoice();
+	bool IsVoicePlaying() const { return VoiceLeft > 0.f; }
+
+	float GetBus(int32 Bus) const { return BusVolume[Bus]; }
+	void SetBus(int32 Bus, float Volume);
+	int32 GetSoundCount() const { return Sounds.Num(); }
+	float GetTotalSeconds() const;
+
+private:
+	UPROPERTY(Transient) TArray<TObjectPtr<UAudioComponent>> Components;
+	UPROPERTY(Transient) TArray<TObjectPtr<USoundWaveProcedural>> Waves;
+	UPROPERTY(Transient) TObjectPtr<UAudioComponent> VoiceComponent;
+	UPROPERTY(Transient) TObjectPtr<USoundWaveProcedural> VoiceWave;
+
+	TMap<FName, TSharedPtr<const TArray<int16>>> Sounds;
+	TArray<TSharedPtr<FWRChannelFeed>> Feeds;
+	FName Current[NumChannels];
+	FName Wanted[NumChannels];
+	float WantedVolume[NumChannels] = {};
+	float Level[NumChannels] = {};
+	float Fade[NumChannels] = {};
+	float BusVolume[4] = { 0.9f, 0.7f, 0.8f, 1.f };
+	float Duck = 1.f;
+	float VoiceLeft = 0.f;
+	int32 NextSfx = 0;
+
+	void Generate();
+	void Add(FName Name, TArray<float>& Samples, float Peak);
+};

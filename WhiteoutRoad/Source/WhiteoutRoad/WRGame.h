@@ -105,6 +105,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetNodeType() const;
 	const TArray<FString>& GetSeenEvents() const { return Seen; }
 	const FWRData* GetData() const { return D.Get(); }
+	/** The data-file wording (with its {tokens}) of a paragraph on screen, or empty if it had none to fill in. */
+	FString FindTemplate(const FString& Shown) const { const FString* T = Templates.Find(Shown); return T ? *T : FString(); }
 
 	// ----- headless helpers -----
 	/** The current screen as plain text lines; the same format as reference/trace.js. */
@@ -125,6 +127,7 @@ private:
 	// ----- state (S in the reference) -----
 	int32 Day = 0;
 	FString Phase;
+	mutable TMap<FString, FString> Templates;
 	FString Node;
 	FString Weather;
 	TMap<FString, int32> Res;

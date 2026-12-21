@@ -5,6 +5,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
 #include "WRGame.h"
+#include "WRLines.h"
 #include "WRDirector.generated.h"
 
 class UStaticMesh;
@@ -18,6 +19,28 @@ class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
 class ACameraActor;
 class SWRHud;
+class UWRAudio;
+
+/** A staged sequence: a big moment acted out in 3D for 10 to 30 seconds. All positions are world space. */
+struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; };
+struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; };
+struct FWRSeqCue { float T = 0.f; TFunction<void()> Fn; bool bSound = false; bool bDone = false; };
+struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FString Text; };
+struct FWRSeqFade { float T0 = 0.f, T1 = 1.f, A0 = 0.f, A1 = 0.f; };
+struct FWRSequence
+{
+	FString Name;
+	float Length = 10.f;
+	/** Props built for the sequence stay on the set afterwards (the raiders' cars during the raid) until the event is over. */
+	bool bKeepProps = false;
+	/** The text of the screen behind the sequence was shown as its subtitles, so it is not played again. */
+	bool bTextShown = false;
+	TArray<FWRSeqCam> Cams;
+	TArray<FWRSeqMove> Moves;
+	TArray<FWRSeqCue> Cues;
+	TArray<FWRSeqSub> Subs;
+	TArray<FWRSeqFade> Fades;
+};
 
 /** One camera set-up on a stage, relative to the stage origin. The camera pushes slowly from Pos towards Look. */
 struct FWRShot
@@ -87,10 +110,70 @@ public:
 	const FWRWalkHud& GetWalkHud() const { return WalkHud; }
 
 	/** 0 = clear, 1 = black. Read by the HUD every frame. */
-	float GetFadeAlpha() const { return FMath::Clamp(FMath::Max(CutFade, DeathFade), 0.f, 1.f); }
+	float GetFadeAlpha() const { return FMath::Clamp(FMath::Max(FMath::Max(CutFade, DeathFade), FMath::Max(FMath::Max(CardBlack, SeqFade), EndingBlack)), 0.f, 1.f); }
+
+	// ----- the cinematic layer (WRCine.cpp)
+	UWRAudio* GetAudio() const { return Audio; }
+	/** The HUD starts a subtitle line: plays its voice file if there is one and aims the camera. Returns the voice length, 0 if silent. */
+	float StartLine(const FWRLine& Line);
+	/** The text of the screen has finished. */
+	void EndLines();
+	/** Lower-case short name -> companion id, for working out who speaks. */
+	const TMap<FString, FString>& GetNameMap() const { return NameToId; }
+	FString GetSpeakerLabel(const FString& SpeakerId) const;
+	FLinearColor GetSpeakerColor(const FString& SpeakerId) const;
+	/** A title card or a staged sequence is on screen: the HUD waits. */
+	bool IsBusy() const { return CardTime >= 0.f || Seq.IsValid(); }
+	bool IsSequencePlaying() const { return Seq.IsValid(); }
+	FString GetCardText() const { return CardText; }
+	float GetCardAlpha() const;
+	/** 0 = no bars, 1 = full 2.39:1 letterbox. */
+	float GetLetterbox() const { return Letterbox; }
+	bool IsMirrorShot() const { return bMirror && !Seq.IsValid(); }
+	FString GetSeqSubtitle() const;
+	/** True once, right after a sequence that already showed the screen's text. */
+	bool ConsumeTextShown() { const bool b = bTextShown; bTextShown = false; return b; }
+	/** The ending shows its ledger and epilogues one block at a time; the HUD says which block is up. */
+	void OnEndingReveal(int32 Block);
+	void SkipSequence();
 
 private:
 	UPROPERTY(Transient) TObjectPtr<UWRGame> Game;
+	UPROPERTY(Transient) TObjectPtr<UWRAudio> Audio;
+	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> SeqParts;
+	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> Wipers;
+
+	// cinematic state
+	TMap<FString, FString> NameToId;
+	TMap<FString, FLinearColor> CoatOf;
+	TSet<FString> FigDown, FigHurt;
+	FString FocusId, LastPlaceStage;
+	FString CardText;
+	float CardTime = -1.f, CardBlack = 0.f;
+	float Letterbox = 0.f, SeqFade = 0.f, EndingBlack = 0.f, EndingBlackTarget = 0.f;
+	int32 LastDay = -1, ShotFlip = 0;
+	FString LastPhase, LastCardTitle, PendingEvent, PropsEvent;
+	bool bMirror = false, bTextShown = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bNoIntro = false;
+	float MirrorTime = 0.f, StepClock = 0.f;
+	TSharedPtr<FWRSequence> Seq;
+	float SeqTime = 0.f;
+	FVector SeqCamPos = FVector::ZeroVector; FRotator SeqCamRot = FRotator::ZeroRotator; float SeqCamFOV = 50.f;
+	FString AutoEvent, AutoChoice; float AutoChoiceAt = -1.f; bool bAutoChoiceDone = false;
+
+	void AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId);
+	void ShowCard(const FString& Text);
+	void TickCine(float Dt);
+	void TickFigures(float Dt);
+	void UpdateAudio();
+	bool GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV, float& OutFocus) const;
+	void PlaySequence(TSharedPtr<FWRSequence> InSeq);
+	void FinishSequence();
+	void ClearSeqProps();
+	void TickSequence(float Dt);
+	TSharedPtr<FWRSequence> BuildCrashSequence();
+	TSharedPtr<FWRSequence> BuildEventIntro(const FString& EventId);
+	TSharedPtr<FWRSequence> BuildEventOutcome(const FString& EventId, const FString& ChoiceId);
+	USceneComponent* AddVehicle(USceneComponent* Parent, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas);
 	TSharedPtr<const FWRData> Data;
 	TSharedPtr<SWRHud> Hud;
 
