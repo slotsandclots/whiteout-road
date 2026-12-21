@@ -45,6 +45,17 @@ struct FWRSequence
 	TFunction<void(float)> Tick;
 };
 
+/** How an intro puts the parts of its set on its timeline. A stage has none. See BuildSet in WRIntro.cpp. */
+struct FWRSetHooks
+{
+	/** A part with "on" or "off". */
+	TFunction<void(USceneComponent*, const FWRJ&)> Switch;
+	/** A vehicle that drives: the vehicle, its "ride", where it starts, which way it faces. */
+	TFunction<void(USceneComponent*, const FWRJ&, const FVector&, float)> Ride;
+	/** A part that moves in the wind: at rest, and how far it swings. */
+	TFunction<void(USceneComponent*, const FRotator&, const FRotator&)> Sway;
+};
+
 /** One camera set-up on a stage, relative to the stage origin. The camera pushes slowly from Pos towards Look. */
 struct FWRShot
 {
@@ -251,8 +262,12 @@ private:
 	void AddRadioSubs(FWRSequence& S, float Crash);
 	/** An acted intro written as data, data/intro_<opening>.json (WRIntro.cpp). Null if this opening has none. */
 	TSharedPtr<FWRSequence> BuildIntro(const FString& OpeningId);
+	void BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMap<FString, USceneComponent*>& Named, const FWRSetHooks* Hooks = nullptr);
 	/** Such an intro is playing with the realistic people and vehicles, whatever stage the game is on. */
 	bool bRealIntro = false;
+	/** A sound of the intro that goes on until the first day (the horn down the line). Empty: none. */
+	FString AfterSound;
+	float AfterVolume = 0.f;
 	float SeqFocus = 1500.f;
 
 	TArray<float> AutoShots; int32 AutoShotIndex = 0;

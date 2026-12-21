@@ -223,6 +223,7 @@ void AWRDirector::NewRun()
 	// nothing of the last run's sequence may leak into this one: a skipped line would hold up the first line here, and still be on screen
 	Seq.Reset();
 	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
+	AfterSound.Reset();
 	if (bMenu) { ShowMenuBackdrop(); return; }
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
 	if (!bNoIntro)
@@ -234,10 +235,11 @@ void AWRDirector::NewRun()
 		{
 			// from the start screen the sequence is only built now, long after BeginPlay waited for its materials
 			ReadyRealWreck();
-			JumpSequence();
 		}
 	}
 	OnScreenChanged(true);
+	// after the screen has set its own sound and weather: the sequence's are the ones to be left standing
+	if (Seq.IsValid()) { JumpSequence(); }
 }
 
 void AWRDirector::Choose(const FString& Id) { AfterInput([&]() { Game->ActChoice(Id); }, Id); }
