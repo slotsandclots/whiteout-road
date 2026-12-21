@@ -156,6 +156,21 @@ private:
 	bool bMirror = false, bTextShown = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bNoIntro = false;
 	float MirrorTime = 0.f, StepClock = 0.f;
 	TSharedPtr<FWRSequence> Seq;
+
+	// art slots (WRArt.cpp)
+	TMap<FString, FString> ArtPaths;
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<UObject>> ArtCache;
+	UPROPERTY(Transient) TArray<TObjectPtr<AActor>> ArtActors;
+	TArray<FString> ArtMissing;
+	bool bArtLoaded = false;
+	int32 ArtUsed = 0;
+	void LoadArt();
+	void ReportArt();
+	/** The asset art.json names for the slot, or null: then the caller builds the basic-shape stand-in. */
+	UObject* ArtAsset(const FString& Slot);
+	UStaticMeshComponent* PlaceArtMesh(USceneComponent* Parent, const FString& Slot, const FVector& Loc, const FRotator& Rot, float TargetSize, bool bByHeight);
+	bool DressFigure(USceneComponent* Figure, const FString& Slot);
+	void ApplyArtSurface(UStaticMeshComponent* Comp, const FString& Slot, float Tiling);
 	TArray<float> AutoShots; int32 AutoShotIndex = 0;
 	TMap<FString, TWeakObjectPtr<USceneComponent>> SeqNamed;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> MirrorLight;

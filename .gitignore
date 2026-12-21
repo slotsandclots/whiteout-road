@@ -17,3 +17,9 @@ WhiteoutRoad/.vs/
 reference/trace_js.txt
 reference/trace_cpp.txt
 node_modules/
+
+# Real art is local only (too big for plain git; see ART.md)
+/WhiteoutRoad/Content/MetaHumans/
+/WhiteoutRoad/Content/Fab/
+# The offline voice tool (see tools/README.md)
+/tools/tts/

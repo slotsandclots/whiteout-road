@@ -1,0 +1,34 @@
+{
+  "note": "Real art for each stand-in. Leave a slot empty to keep its basic-shape stand-in. Paths are Unreal asset paths, for example /Game/MetaHumans/Walt/BP_Walt or /Game/Fab/Megascans/Pine_01/SM_Pine_01. See ART.md. FindArt.bat lists what is on this machine and can fill the slots in.",
+  "characters": {
+    "walt": "",
+    "mara": "",
+    "dale": "",
+    "irene": "",
+    "toby": "",
+    "vivian": "",
+    "stranger_male": "",
+    "stranger_female": "",
+    "raider": ""
+  },
+  "environment": {
+    "snow_ground": "",
+    "road_surface": "",
+    "pine_tree_a": "",
+    "pine_tree_b": "",
+    "pine_tree_c": "",
+    "rock_a": "",
+    "rock_b": "",
+    "snowbank": "",
+    "guardrail": "",
+    "cabin_wall": "",
+    "cabin_kit": "",
+    "campfire_logs": "",
+    "fuel_can": "",
+    "crate": "",
+    "tin": "",
+    "bottle": "",
+    "medkit": "",
+    "scrap": ""
+  }
+}

@@ -177,6 +177,7 @@ void AWRDirector::BeginPlay()
 	}
 
 	NewRun();
+	ReportArt();
 	UE_LOG(LogWhiteout, Display, TEXT("Whiteout Road ready. Seed %lld. First screen: '%s' on stage '%s'."), Game->GetSeed(), *Game->GetScreen().Title, *Game->GetScreen().Stage);
 }
 
@@ -383,6 +384,18 @@ USpotLightComponent* AWRDirector::AddSpotLight(USceneComponent* Parent, const FV
 
 void AWRDirector::AddTree(USceneComponent* Parent, const FVector& Loc, float S)
 {
+	{
+		// a real tree if art.json has one: three slots, mixed by position
+		static const TCHAR* Slots[] = { TEXT("pine_tree_a"), TEXT("pine_tree_b"), TEXT("pine_tree_c") };
+		const int32 Pick = FMath::Abs((int32)(Loc.X * 0.13f + Loc.Y * 0.07f));
+		for (int32 k = 0; k < 3; ++k)
+		{
+			if (PlaceArtMesh(Parent, Slots[(Pick + k) % 3], Loc, FRotator(0, (float)((Pick * 37) % 360), 0), 620.f * S, true)) { return; }
+		}
+		// and now and then a rock beside it
+		static const TCHAR* Rocks[] = { TEXT("rock_a"), TEXT("rock_b") };
+		if (Pick % 4 == 0) { PlaceArtMesh(Parent, Rocks[Pick % 8 == 0 ? 0 : 1], Loc + FVector(180, 120, 0), FRotator(0, (float)((Pick * 53) % 360), 0), 160.f * S, false); }
+	}
 	USceneComponent* G = AddGroup(Parent, Loc);
 	AddShape(G, Cylinder, FVector(0, 0, 70 * S), FRotator::ZeroRotator, FVector(0.3 * S, 0.3 * S, 1.4 * S), ColWood);
 	AddShape(G, Cone, FVector(0, 0, 250 * S), FRotator::ZeroRotator, FVector(2.4 * S, 2.4 * S, 2.8 * S), ColPine);
@@ -419,7 +432,13 @@ USceneComponent* AWRDirector::AddFigure(USceneComponent* Parent, const FVector& 
 
 void AWRDirector::AddRoad(USceneComponent* Parent, float Length, float Width, const FVector& Center)
 {
-	Box(Parent, Center + FVector(0, 0, 1), FVector(Length, Width, 2), ColRoad);
+	ApplyArtSurface(Box(Parent, Center + FVector(0, 0, 1), FVector(Length, Width, 2), ColRoad), TEXT("road_surface"), Length / 400.f);
+	if (UStaticMesh* Rail = Cast<UStaticMesh>(ArtAsset(TEXT("guardrail"))))
+	{
+		const FVector RailSize = Rail->GetBoundingBox().GetSize();
+		const float Step = FMath::Max(100.f, FMath::Max(RailSize.X, RailSize.Y) * (80.f / FMath::Max(1.f, RailSize.Z)));
+		for (float X = -Length * 0.5f; X < Length * 0.5f; X += Step) { PlaceArtMesh(Parent, TEXT("guardrail"), Center + FVector(X, Width * 0.5f + 70, 0), FRotator::ZeroRotator, 80.f, true); }
+	}
 	Box(Parent, Center + FVector(0, Width * 0.5f + 30, 12), FVector(Length, 60, 24), ColSnow);
 	Box(Parent, Center + FVector(0, -Width * 0.5f - 30, 12), FVector(Length, 60, 24), ColSnow);
 }
@@ -427,9 +446,12 @@ void AWRDirector::AddRoad(USceneComponent* Parent, float Length, float Width, co
 void AWRDirector::AddFire(USceneComponent* Parent, const FVector& Loc, float Candelas)
 {
 	USceneComponent* G = AddGroup(Parent, Loc);
-	AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 20, 90), FVector(0.16, 0.16, 0.9), ColWood);
-	AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 80, 90), FVector(0.16, 0.16, 0.9), ColWood);
-	AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 140, 90), FVector(0.16, 0.16, 0.9), ColWood);
+	if (!PlaceArtMesh(G, TEXT("campfire_logs"), FVector::ZeroVector, FRotator::ZeroRotator, 110.f, false))
+	{
+		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 20, 90), FVector(0.16, 0.16, 0.9), ColWood);
+		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 80, 90), FVector(0.16, 0.16, 0.9), ColWood);
+		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 140, 90), FVector(0.16, 0.16, 0.9), ColWood);
+	}
 	AddShape(G, Cone, FVector(0, 0, 38), FRotator::ZeroRotator, FVector(0.42, 0.42, 0.6), ColFire * 6.f, true);
 	AddShape(G, Cone, FVector(8, 6, 30), FRotator::ZeroRotator, FVector(0.25, 0.25, 0.4), FLinearColor(1.f, 0.7f, 0.15f) * 8.f, true);
 	UPointLightComponent* L = AddPointLight(G, FVector(0, 0, 60), ColFire, Candelas, 2200.f, true);
@@ -442,7 +464,7 @@ void AWRDirector::AddFire(USceneComponent* Parent, const FVector& Loc, float Can
 void AWRDirector::BuildWorld()
 {
 	// One snowfield under everything.
-	AddShape(Root, Plane, FVector(0, StageSpacing * 3, 0), FRotator::ZeroRotator, FVector(4000, 4000, 1), ColSnow, false, false);
+	ApplyArtSurface(AddShape(Root, Plane, FVector(0, StageSpacing * 3, 0), FRotator::ZeroRotator, FVector(4000, 4000, 1), ColSnow, false, false), TEXT("snow_ground"), 1000.f);
 
 	Moon = NewObject<UDirectionalLightComponent>(this);
 	Moon->SetMobility(EComponentMobility::Movable);
@@ -721,6 +743,7 @@ void AWRDirector::BuildFigures()
 	for (const FWRJ& C : Data->Companions.Arr)
 	{
 		Figures.Add(C[TEXT("id")].S(), AddFigure(Root, FVector::ZeroVector, Coats[i % UE_ARRAY_COUNT(Coats)]));
+		DressFigure(Figures[C[TEXT("id")].S()], C[TEXT("id")].S());
 		++i;
 	}
 	CarRoot = AddGroup(Root, FVector::ZeroVector);

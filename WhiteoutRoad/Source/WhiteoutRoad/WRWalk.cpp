@@ -317,8 +317,11 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		W.Index = i;
 		W.Pos = FVector(At.X, At.Y, 0);
 		USceneComponent* Grp = AddGroup(G, W.Pos, FRotator(0, Rng.FRandRange(0.f, 360.f), 0));
-		AddShape(Grp, Mesh, FVector(0, 0, Size.Z * 0.5f + 2.f), FRotator::ZeroRotator, Size / 100.0, bLit ? Col * 3.f : Col, bLit, false);
-		if (Vis.Has(TEXT("cross")))
+		// a real prop if art.json has one for this kind of thing; the glow for a scout still goes on top
+		const FString ArtSlot = Pk.Kind == TEXT("fuel") ? TEXT("fuel_can") : (Pk.Kind == TEXT("food") ? TEXT("tin") : (Pk.Kind == TEXT("water") ? TEXT("bottle") : (Pk.Kind == TEXT("med") ? TEXT("medkit") : (Pk.Kind == TEXT("scrap") ? TEXT("scrap") : TEXT("crate")))));
+		const bool bReal = PlaceArtMesh(Grp, ArtSlot, FVector::ZeroVector, FRotator::ZeroRotator, FMath::Max3(Size.X, Size.Y, Size.Z), false) != nullptr;
+		if (!bReal) { AddShape(Grp, Mesh, FVector(0, 0, Size.Z * 0.5f + 2.f), FRotator::ZeroRotator, Size / 100.0, bLit ? Col * 3.f : Col, bLit, false); }
+		if (!bReal && Vis.Has(TEXT("cross")))
 		{
 			const FLinearColor Cross(Vis[TEXT("cross")][0].N(), Vis[TEXT("cross")][1].N(), Vis[TEXT("cross")][2].N());
 			Box(Grp, FVector(0, 0, Size.Z + 3.f), FVector(Size.X * 0.7f, Size.Y * 0.22f, 2.f), Cross);

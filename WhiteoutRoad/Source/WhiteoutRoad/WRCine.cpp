@@ -1,4 +1,4 @@
-// The cinematic layer of the director: title cards, who the camera looks at, livelier figures, sound cues,
+﻿// The cinematic layer of the director: title cards, who the camera looks at, livelier figures, sound cues,
 // and the staged sequences (big moments acted out in 3D for 10 to 30 seconds).
 //
 // A sequence never changes the rules. It is built AFTER the game has already decided what happens, plays
@@ -259,7 +259,7 @@ void AWRDirector::TickCine(float Dt)
 		{
 			const FVector Cam = Camera->GetActorLocation();
 			MirrorLight->SetWorldLocation(Cam + Camera->GetActorForwardVector() * 900.f + FVector(0, 0, -40));
-			MirrorLight->SetIntensity(520.f);
+			MirrorLight->SetIntensity(170.f);
 			MirrorLight->SetVisibility(true);
 		}
 		SnowTarget = 1.f;
@@ -333,6 +333,10 @@ void AWRDirector::ClearSeqProps()
 	for (int32 i = SeqParts.Num() - 1; i >= 0; --i) { if (SeqParts[i]) { SeqParts[i]->DestroyComponent(); } }
 	SeqParts.Reset();
 	SeqNamed.Reset();
+	for (int32 i = ArtActors.Num() - 1; i >= 0; --i)
+	{
+		if (!ArtActors[i] || !ArtActors[i]->GetAttachParentActor()) { if (ArtActors[i]) { ArtActors[i]->Destroy(); } ArtActors.RemoveAt(i); }
+	}
 	PropsEvent.Reset();
 }
 
@@ -576,6 +580,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 			const FVector From = (i % 2 ? End2 : End1) + Side * ((i % 2 ? -1.f : 1.f) * (130.f + 25.f * i)) - D * 60.f;
 			const FVector To = C + D * (430.f + 40.f * (i % 3)) + Side * (-300.f + 150.f * i);
 			USceneComponent* F = AddFigure(Root, From, CnShadow, 1.03f + 0.03f * (i % 3));
+			DressFigure(F, TEXT("raider"));
 			F->SetVisibility(false, true);
 			SeqNamed.Add(FString::Printf(TEXT("f%d"), i), F);
 			AddMove(S, F, 10.6f + 0.35f * i, 19.6f, From, To, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
@@ -604,6 +609,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		Box(Root, O + FVector(1200, 330, 95), FVector(320, 420, 190), FLinearColor(0.1f, 0.13f, 0.07f));
 		Box(Root, O + FVector(1200, 330, 198), FVector(340, 440, 18), CnSnow, FRotator(0, 0, 4));
 		USceneComponent* Soldier = AddFigure(Root, O + FVector(820, 40, 0), FLinearColor(0.12f, 0.16f, 0.08f), 0.95f);
+		DressFigure(Soldier, TEXT("stranger_male"));
 		Soldier->SetWorldRotation(FRotator(0, 180, 0)); // facing the car that is coming
 		SeqNamed.Add(TEXT("soldier"), Soldier);
 		AddPointLight(Root, O + FVector(1000, 150, 220), FLinearColor(1.f, 0.75f, 0.5f), 6.f, 1500.f);
@@ -617,6 +623,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		S.Name = TEXT("the man with the flare");
 		S.Length = 9.f;
 		USceneComponent* Man = AddFigure(Root, O + FVector(980, -150, 0), FLinearColor(0.16f, 0.14f, 0.12f), 1.f);
+		DressFigure(Man, TEXT("stranger_male"));
 		Man->SetWorldRotation(FRotator(0, 180, 0));
 		SeqNamed.Add(TEXT("man"), Man);
 		USceneComponent* Flare = AddGroup(Root, O + FVector(1010, -110, 175));
@@ -643,6 +650,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		const float Yaw = (-D).Rotation().Yaw;
 		USceneComponent* Woman = AddFigure(Root, C + D * 2300, FLinearColor(0.2f, 0.16f, 0.13f), 0.97f);
 		AddFigure(Woman, FVector(-20, 0, 66), FLinearColor(0.12f, 0.2f, 0.28f), 0.52f);
+		DressFigure(Woman, TEXT("stranger_female"));
 		SeqNamed.Add(TEXT("woman"), Woman);
 		AddMove(S, Woman, 0.8f, 10.5f, C + D * 2300, C + D * 560, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
 		S.Cams.Add(Cut(0.f, C - D * 430 + FVector(120, 0, 150), C - D * 400 + FVector(100, 0, 148), C + D * 1200 + Up * 110, C + D * 900 + Up * 110, 30.f, 0.2f));

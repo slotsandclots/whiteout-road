@@ -65,8 +65,43 @@ Runs end early by starvation, an empty tank, a raid, untreated wounds, or the cr
 | `Build.bat` | Copies `data/` into the project and recompiles the C++. |
 | `CopyData.bat` | Only copies `data/*.json` to `WhiteoutRoad/Content/Data` (run after editing content). |
 | `Check.bat` | Plays 2000 automatic runs through the C++ rules and compares 300 of them, line by line, with the JavaScript reference. |
+| `VoiceLines.bat` | Lists every line the game can say into `data/voice_lines.csv` and `data/voice_variants.csv`. |
+| `FindArt.bat` | Lists the MetaHumans and Megascans assets on this machine and matches them to `data/art.json`. `FindArt.bat write` fills the empty slots. See `ART.md`. |
 
 The whole game is C++; there are no Blueprint or map assets. The world is built from the engine's basic shapes when the game starts.
+Real art (MetaHumans, Megascans) is optional and local only: it is not in this repository. See `ART.md`.
+
+### Cinematics
+
+Big moments are staged sequences: 6 to 30 seconds of camera cuts, things moving on simple paths, light and sound cues and
+subtitles, built in `WRCine.cpp`. A sequence is built after the rules have already decided what happens and plays over the
+new screen, so it can never change an outcome; right-click or Escape skips it.
+
+| Sequence | When |
+| --- | --- |
+| The bus crash | every new run (the Wreck opening); its subtitles are the opening's four paragraphs |
+| Headlights, doors, five figures walking in | `n_headlights` comes up; then one scene per choice (slip, pay, shoot, fight) |
+| Checkpoint; ramming the barrier | `r_checkpoint`, and its `ram` choice |
+| The man with the flare | `r_flare` |
+| The woman carrying the boy; her leaving | `n_strangers`, and its `away` choice |
+| Eyes at the edge of the firelight; driven off | `n_wolves`, and its `fire` and `shot` choices |
+| The ditch; the ice crossing | the bad roll of `r_whiteout` push; `r_ice` cross |
+
+Future openings (avalanche, checkpoint, hospital, ice road, funeral) each get their own `Build...Sequence` the same way.
+
+Text arrives one line at a time: click or Space for the next line, right-click to show the whole screen, **Log** for
+everything said so far, **Settings** for the four volumes and the subtitles.
+
+### Voices
+
+Every line has a stable id: an FNV-1a hash (8 hex digits) of `N|` (narration) or `D|` (speech) followed by the line as it is
+written in the data file, before names are filled in. A line with names in it also has a variant: the same hash of the final
+words. The game looks for `WhiteoutRoad/Content/Audio/VO/<speaker>/<id>_<variant>.wav`, then `<id>.wav` (16-bit mono WAV).
+With a file, the line lasts as long as the voice; without one it is a timed subtitle. Lines the game assembles itself
+("Dale is worse this morning.") are grouped by pattern (`{name}`, `{place}`, `{n}`); status read-outs ("You: hungry") are never voiced.
+
+Test flags: `-WRAutoEvent=<event id|mirror|ending>` plays on until that comes up, `-WRAutoChoice=<id> -WRAutoChoiceAt=<sec>`
+makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the crash.
 
 | Source file (`WhiteoutRoad/Source/WhiteoutRoad`) | Role |
 | --- | --- |
@@ -75,6 +110,11 @@ The whole game is C++; there are no Blueprint or map assets. The world is built 
 | `WRJson` | Small JSON reader that keeps key order, so the port reads data the way the reference does. |
 | `WRWalk.cpp` | The first-person walk: builds the four kinds of site, collision, pickups, the light timer. Part of `WRDirector`. |
 | `WRDirector` | Game mode, the seven sets, the car, the people, camera shots, snow, fades. |
+| `WRCine.cpp` | The cinematic layer of the director: title cards, who the camera looks at, the mirror shot, sound cues, and the staged sequences. |
+| `WRArt.cpp` | Art slots: loads what `data/art.json` names, falls back to the basic-shape stand-in. |
+| `WRAudio` | All sound and music, synthesised in memory at startup; four volume buses; plays voice files. |
+| `WRLines` | Cuts a paragraph into subtitle lines, works out who speaks, gives each line its voice id. |
+| `WRVoiceCommandlet`, `WRFindArtCommandlet` | The tools behind `VoiceLines.bat` and `FindArt.bat`. |
 | `SWRHud` | The interface in Slate: status strip, map, text and choices, people picker, rations, the walk overlay, ending and ledger. |
 | `WRCheckCommandlet` | The headless check (`-run=WRCheck`). |
 | `reference/trace.js` | Writes the same transcript from the reference, for the comparison. |
