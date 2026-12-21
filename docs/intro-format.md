@@ -30,7 +30,7 @@ Shots last as long as what is said in them, so times are written relative to a s
 - `roads`, `rails`, `trees` (`keep`: rectangles left empty).
 - `cars`: `v` is a vehicle of `art.json`. `paint`, `snow` (middle, half length, half width of the snow on its roof), `lamps` (`head`, `tail`, `cabin` in candela, `on`, `off`), `ride` (`t`, `to`, `speed`).
 - `props`: `box`, `sphere` or `cylinder`. `lights`: a spot if it has `to`, otherwise a point; `panel` shows the lamps, `mast` the pole.
-- `cast`: `who`, `at`, `yaw`, seen `from` and `until`, `seat` in a car, `wears` (small shapes on a bone), `torch`, `coat` (basic-shape look only), and what they do in `does`: `go` along points at a `speed`, `face` a direction, `move` (one from the file named in `moves`; `hold` keeps its last pose), `stop`, `place`. The same person may appear in several shots, as separate entries.
+- `cast`: `who`, `at`, `yaw`, seen `from` and `until`, `seat` in a car, `wears` (small shapes on a bone), `torch`, `coat` (basic-shape look only), and what they do in `does`: `go` along points at a `speed`, `face` a direction, `move` (one from the file named in `moves`; `hold` keeps its last pose, `ready` is a time from which they wait in its first pose), `stop`, `place`. The same person may appear in several shots, as separate entries. Nobody and nothing may appear or vanish inside a shot: `from`, `until` and a prop's `on` and `off` belong on a cut, and people come out of a car, from behind something or from outside the frame.
 - `sounds`: `loop` on `wind`, `bed`, `extra` or `music` (an empty `sound` fades it out), or `once`. `weather`, `dry` (no snow inside that car), `fades` (from, to, darkness at each end).
 
 ## Movements

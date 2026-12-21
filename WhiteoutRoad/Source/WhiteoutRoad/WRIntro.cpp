@@ -131,6 +131,7 @@ namespace
 		float Yaw = 0.f, Over = 1.f;
 		FInMove Move;
 		float Rate = 1.f, In = 0.35f;
+		float Ready = 1.e6f;    // Act: from this time on they wait in its first pose, such as sitting in a car
 		bool bMirror = false, bHold = false, bLoop = false;
 	};
 	struct FInActor
@@ -157,7 +158,11 @@ namespace
 		{
 			const FInKey& K = A.Keys[k];
 			const float G = T - K.T;
-			if (G < 0.f) { break; }
+			if (G < 0.f)
+			{
+				if (K.Kind == FInKey::Act && T >= K.Ready) { Act = &K; ActEnd = 1.e6f; }
+				break;
+			}
 			if (K.Kind == FInKey::Place) { Pos = K.Path[0]; Yaw = K.Yaw; Pace = 0.f; Act = nullptr; }
 			else if (K.Kind == FInKey::Face) { Yaw += FRotator::NormalizeAxis(K.Yaw - Yaw) * InEase(G / FMath::Max(0.05f, K.Over)); }
 			else if (K.Kind == FInKey::Act) { Act = &K; ActEnd = (K.bHold || K.bLoop) ? 1.e6f : K.T + K.Move->Length / K.Rate; }
@@ -198,11 +203,13 @@ namespace
 		St.Unsteady = A.Unsteady;
 		if (Act)
 		{
-			const float M = (T - Act->T) * Act->Rate;
+			// waiting is not quite still: they shift a little around the first pose
+			const bool bWaiting = T < Act->T;
+			const float M = bWaiting ? 0.05f * (1.f - FMath::Cos((Act->T - T) * 1.7f)) : (T - Act->T) * Act->Rate;
 			St.Move = Act->Move;
 			St.MoveTime = Act->bLoop ? FMath::Fmod(M, Act->Move->Length) : M;
 			St.bMirror = Act->bMirror;
-			St.MoveWeight = (Act->In > 0.f ? InEase((T - Act->T) / Act->In) : 1.f) * (1.f - InEase((T - ActEnd + 0.6f) / 0.6f));
+			St.MoveWeight = (Act->In > 0.f && !bWaiting && Act->Ready > Act->T ? InEase((T - Act->T) / Act->In) : 1.f) * (1.f - InEase((T - ActEnd + 0.6f) / 0.6f));
 		}
 	}
 
@@ -576,6 +583,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 				K.Kind = FInKey::Act; K.Move = MoveOf(Name);
 				if (!K.Move.IsValid()) { continue; }
 				K.Rate = FMath::Max(0.1f, InNum(E, TEXT("rate"), 1.f)); K.In = InNum(E, TEXT("in"), 0.35f);
+				if (E.Has(TEXT("ready"))) { K.Ready = Clk.At(E[TEXT("ready")]); }
 				K.bMirror = E[TEXT("mirror")].B(); K.bHold = E[TEXT("hold")].B(); K.bLoop = Moves[Name][TEXT("loop")].B();
 			}
 			else { UE_LOG(LogWhiteout, Warning, TEXT("Intro: '%s' has an action that is not known."), *Who); continue; }
