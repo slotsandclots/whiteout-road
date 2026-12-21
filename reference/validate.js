@@ -50,4 +50,20 @@ for (const [id, o] of Object.entries(data.openings)) {
   for (const x of o.salvage.options) { need(x, ['id', 'label', 'cost', 'text', 'fx'], `${w} salvage ${x.id}`); fxOk(x.fx, `${w} salvage ${x.id}`); }
   if (id !== 'wreck') { need(o.salvage, ['timeUp', 'intro', 'lurch', 'lurchAfter', 'actions'], w + ' salvage'); need(o.boarding, ['waiting'], w + ' boarding'); }
 }
+// unlocks.json: every opening is there once, can be reached, and every way a run can end has a name
+{
+  const { COUNTERS } = require('./profile.js'); const u = data.unlocks; const listed = u.openings.map(x => x.id);
+  if (new Set(listed).size !== listed.length) errs.push('unlocks: an opening is listed twice');
+  for (const id of Object.keys(data.openings)) if (!listed.includes(id)) errs.push(`unlocks: ${id} is missing`);
+  for (const id of listed) if (!data.openings[id]) errs.push(`unlocks: there is no opening_${id}.json`);
+  for (const x of u.openings) {
+    keys(x, ['id', 'card', 'when', 'after'], 'unlocks ' + x.id); need(x, ['card'], 'unlocks ' + x.id);
+    if (x.id === u.first) { if (x.when || x.after) errs.push(`unlocks ${x.id}: the first opening cannot be locked`); continue; }
+    if (!x.when || !Object.keys(x.when).length) errs.push(`unlocks ${x.id}: missing "when"`);
+    for (const k of Object.keys(x.when || {})) if (!COUNTERS.includes(k)) errs.push(`unlocks ${x.id}: unknown counter "${k}"`);
+    if (data.openings[x.id] && !data.openings[x.id].unlock) errs.push(`opening_${x.id}: missing "unlock", the text shown while it is locked`);
+  }
+  if (!listed.includes(u.first)) errs.push('unlocks: "first" is not one of the openings');
+  for (const r of ['arrived', ...data.ending.bad.map(b => b.id), ...Object.keys(data.ending.fail)]) if (!u.results[r]) errs.push(`unlocks: no text for the result ${r}`);
+}
 errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : 'openings OK'); process.exit(errs.length ? 1 : 0);

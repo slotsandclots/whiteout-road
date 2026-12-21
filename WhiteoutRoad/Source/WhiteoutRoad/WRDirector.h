@@ -103,6 +103,18 @@ public:
 	void GiveRations(const TMap<FString, FString>& Levels);
 	void NewRun();
 
+	// The start screen (WRMenu.cpp).
+	/** The menu is up: the run behind it is only a backdrop. */
+	bool IsMenu() const { return bMenu; }
+	/** Leaves the run, finished or not, and goes back to the menu. */
+	void OpenMenu();
+	/** Starts a run with an unlocked opening. */
+	void StartRun(const FString& OpeningId);
+	void StartRandomRun();
+	const FWRProfile& GetProfile() const { return Profile; }
+	/** What the run that just ended unlocked. */
+	const TArray<FString>& GetNewlyUnlocked() const { return NewlyUnlocked; }
+
 	// Hands-on scavenging: the player walks the site in first person.
 	/** Leaves the car and starts the walk. Only does something on a scavenge screen. */
 	void BeginWalk();
@@ -139,6 +151,18 @@ public:
 
 private:
 	UPROPERTY(Transient) TObjectPtr<UWRGame> Game;
+
+	// the start screen and the profile (WRMenu.cpp)
+	FWRProfile Profile;
+	FString SavePath;
+	/** The opening of the next run, and the set behind the menu. */
+	FString MenuOpening = TEXT("wreck");
+	TArray<FString> NewlyUnlocked;
+	bool bMenu = false, bSaveRuns = true, bRecorded = false;
+	void InitProfile();
+	void ShowMenuBackdrop();
+	void RecordRun();
+
 	UPROPERTY(Transient) TObjectPtr<UWRAudio> Audio;
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> SeqParts;
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> Wipers;

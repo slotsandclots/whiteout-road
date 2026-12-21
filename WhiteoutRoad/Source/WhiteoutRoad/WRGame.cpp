@@ -46,7 +46,7 @@ TSharedPtr<const FWRData> UWRGame::LoadData(const FString& Dir, FString& OutErro
 	struct FFile { const TCHAR* Name; FWRJ* Target; };
 	const FFile Files[] = {
 		{ TEXT("config"), &Data->Config }, { TEXT("companions"), &Data->Companions },
-		{ TEXT("map"), &Data->Map }, { TEXT("events"), &Data->Events }, { TEXT("ending"), &Data->Ending }, { TEXT("scavenge"), &Data->Scavenge } };
+		{ TEXT("map"), &Data->Map }, { TEXT("events"), &Data->Events }, { TEXT("ending"), &Data->Ending }, { TEXT("scavenge"), &Data->Scavenge }, { TEXT("unlocks"), &Data->Unlocks } };
 	for (const FFile& F : Files)
 	{
 		const FString Path = FPaths::Combine(Dir, FString(F.Name) + TEXT(".json"));
@@ -737,7 +737,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	Car = nullptr; CarCond = C[TEXT("car")][TEXT("maxCondition")].I();
 	Templates.Reset();
 	Party.Reset(); People.Reset(); Ledger.Reset(); Seen.Reset(); RecentDead.Reset(); Guards.Reset(); Watch = 0;
-	Camp.Reset(); bRestNight = false; PendingCost = 0; Over.Reset(); LastStopEvent.Reset();
+	Camp.Reset(); bRestNight = false; PendingCost = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset();
 	Visited.Reset(); Visited.Add(Node);
 	SalvLeft = 0; SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset(); SalvLost.Reset(); SalvTotal = 0; SalvBonus = 0; bSalvLoad = true; bBoardingStarted = false; Left.Reset(); Queue.Reset();
 
@@ -1071,6 +1071,7 @@ void UWRGame::Dawn()
 				{
 					if (Id == TEXT("player")) { Over = TEXT("killed"); EndFail(); return; }
 					Report.Add(FString::Printf(TEXT("%s died in the night. The %s was never treated."), *Pn.Short, bSick ? TEXT("fever") : TEXT("wound")));
+					if (bSick) { Fever += 1; }
 					Kill(Id, FString::Printf(TEXT("Died of %s at %s, day %d."), bSick ? TEXT("fever") : TEXT("an untreated wound"), *NodeJ()[TEXT("name")].S(), Day), nullptr);
 				}
 				else
@@ -1910,6 +1911,15 @@ void UWRGame::EndFail()
 	S.Ledger.Add(You);
 	S.Seed = Seed;
 	Show(S, nullptr);
+}
+
+FWRRunSummary UWRGame::GetSummary() const
+{
+	FWRRunSummary S;
+	S.Opening = OpeningId; S.Seed = Seed; S.Result = Screen.Result; S.Day = Day; S.Place = NodeJ()[TEXT("name")].S();
+	for (const FString& Id : Comps()) { S.Alive.Add(P(Id).Short); }
+	S.Ledger = Ledger.Num(); S.Fever = Fever; S.bEmptyTank = Seen.Contains(TEXT("x_empty_tank"));
+	return S;
 }
 
 // ================================================================== UI state

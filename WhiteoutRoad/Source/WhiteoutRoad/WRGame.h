@@ -3,13 +3,14 @@
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
 #include "WRJson.h"
+#include "WRProfile.h"
 #include "WRScreen.h"
 #include "WRGame.generated.h"
 
 /** All content files, parsed once and shared between runs. */
 struct FWRData
 {
-	FWRJ Config, Companions, Map, Events, Ending, Scavenge;
+	FWRJ Config, Companions, Map, Events, Ending, Scavenge, Unlocks;
 	/** Every opening_<id>.json that is present, by id. */
 	TMap<FString, FWRJ> Openings;
 	/** Who is in each opening: its "crew" laid over companions.json, or the companions as they are. */
@@ -113,6 +114,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetNodeType() const;
 	const TArray<FString>& GetSeenEvents() const { return Seen; }
+	/** What the profile keeps of this run. Only valid on the ending screen. */
+	FWRRunSummary GetSummary() const;
 	const FWRData* GetData() const { return D.Get(); }
 	const FString& GetOpeningId() const { return OpeningId; }
 	/** This run's opening and its crew. Only valid once a run has started. */
@@ -164,6 +167,8 @@ private:
 	bool bRestNight = false;
 	int32 PendingCost = 0;
 	FString Over;
+	/** Companions lost to sickness. */
+	int32 Fever = 0;
 	FString LastStopEvent;
 	TArray<FString> Visited;
 
