@@ -23,3 +23,6 @@ node_modules/
 /WhiteoutRoad/Content/Fab/
 # The offline voice tool (see tools/README.md)
 /tools/tts/
+
+# Concept art made by other work; stays on this PC
+/concept-art/
