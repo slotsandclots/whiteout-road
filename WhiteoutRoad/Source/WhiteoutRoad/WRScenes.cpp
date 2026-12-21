@@ -609,19 +609,22 @@ void AWRDirector::SetCarLamps(const FSceneLook& Look)
 	}
 }
 
-FVector AWRDirector::CarSpot(const FWRStageDef& D) const
+FVector AWRDirector::CarStand(const FWRStageDef& D) const
 {
 	if (D.bSeated || !RealCar || !Game || !RealSets.Contains(CurStage)) { return D.CarPos; }
 	const float Front = (float)WreckArt[TEXT("vehicles")][RealCarId][TEXT("lamp")][0].N(); // the lamps are at the front
 	return D.CarPos - FRotator(0, D.CarYaw, 0).RotateVector(FVector(FMath::Max(0.f, Front - 240.f), 0, 0));
 }
 
+bool AWRDirector::IsParked() const { return Game && CurStage == TEXT("car_interior") && Game->GetPhase() == TEXT("night"); }
+
 void AWRDirector::ShowRealScene(bool bReal)
 {
 	const bool bHere = bReal && !bRealIntro && RealSets.Contains(CurStage);
 	for (const TPair<FString, TObjectPtr<USceneComponent>>& S : RealSets) { if (S.Value) { S.Value->SetHiddenInGame(!(bHere && S.Key == CurStage), true); } }
 	const FSceneLook Plain; // the wreck: its lamps as they were made
-	const FSceneLook& Look = bHere ? SceneLooks[CurStage] : Plain;
+	FSceneLook Look = bHere ? SceneLooks[CurStage] : Plain;
+	if (bHere && IsParked()) { Look.Lamps = 0.f; Look.Cabin *= 0.6f; }
 	if (SceneFill)
 	{
 		SceneFill->SetHiddenInGame(!bHere);
@@ -705,6 +708,7 @@ USceneComponent* AWRDirector::AddSeqPerson(bool bReal, const TCHAR* RealId, cons
 				const float Speed = (float)Walk->ExtractRootMotionFromRange(0.0, Walk->GetPlayLength(), FAnimExtractContext()).GetTranslation().Size2D() / Walk->GetPlayLength();
 				if (Speed > 20.f) { W.ClipSpeed = Speed; }
 			}
+			Base->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; // posed while hidden, so the first frame on screen is right
 			Base->SetAnimInstanceClass(UWRMoveAnim::StaticClass());
 			if (UWRMoveAnim* A = Cast<UWRMoveAnim>(Base->GetAnimInstance())) { A->Setup(Walk, ScLoad<UAnimSequence>(WreckPeople[RealId][TEXT("idle")].S())); }
 			W.Fig = G; W.Base = Base; W.Last = Loc; W.Yaw = Yaw;

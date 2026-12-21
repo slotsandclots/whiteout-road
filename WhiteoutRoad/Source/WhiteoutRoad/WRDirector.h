@@ -267,7 +267,9 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FlameMat;
 	UPROPERTY(Transient) TObjectPtr<UStaticMesh> FlameCard;
 	/** Where the car stands. A real one longer than a van stands further back, so that its front, and not its middle, stays clear of the people. */
-	FVector CarSpot(const FWRStageDef& D) const;
+	FVector CarStand(const FWRStageDef& D) const;
+	/** Sleeping in the car: it stands still, with its lamps off. */
+	bool IsParked() const;
 	bool IsRealStage(const FString& Stage) const { return Stage == TEXT("bus_wreck") ? bRealWreck : RealSets.Contains(Stage); }
 	void InitRealScenes();
 	void BuildRealScenes();
@@ -395,6 +397,7 @@ private:
 	TArray<int32> WalkCarried;
 	TArray<FVector2D> WalkTrail;
 	TArray<FString> WalkFollowers;
+	TMap<FString, float> WalkSteps;
 	FVector2D WalkPos = FVector2D::ZeroVector;
 	float WalkYaw = 0.f, WalkPitch = 0.f;
 	float WalkTimeLeft = 0.f, WalkTimeTotal = 1.f, WalkClock = 0.f, WalkBob = 0.f;

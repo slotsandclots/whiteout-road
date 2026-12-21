@@ -893,7 +893,7 @@ void AWRDirector::ApplyStage()
 	const FWRStageDef& D = Stages[CurStage];
 	if (CarRoot)
 	{
-		CarRoot->SetWorldLocationAndRotation(D.Origin + CarSpot(D), FRotator(0, D.CarYaw, 0));
+		CarRoot->SetWorldLocationAndRotation(D.Origin + CarStand(D), FRotator(0, D.CarYaw, 0));
 		CarRoot->SetVisibility(Game->HasCar(), true);
 	}
 	PlacePeople();
@@ -1083,7 +1083,7 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f)); }
 
 	const FVector CamPos = Camera->GetActorLocation();
-	const FVector Wind(-90.f - 260.f * SnowAmount - ((CurStage == TEXT("car_interior") || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	const FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
 	const int32 Active = FMath::RoundToInt32(Flakes.Num() * SnowAmount);
 	const bool bSnowParked = Active == LastActive;
@@ -1129,7 +1129,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	if (bWalking) { TickWalk(Dt); }
 	TickCine(Dt);
 	UpdateCamera(Dt);
-	TickFigures(Dt);
+	if (!bWalking) { TickFigures(Dt); } // on a walk TickWalk moves whoever came along
 	UpdateSnow(Dt);
 
 	for (int32 i = 0; i < FlickerLights.Num(); ++i)
@@ -1144,9 +1144,9 @@ void AWRDirector::Tick(float DeltaSeconds)
 	if (RealHazard) { RealHazard->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 9.f : 0.f); }
 
 	TickScene(Dt);
-	if (CurStage == TEXT("car_interior") && IsRealStage(CurStage) && !bRealIntro) { if (!Seq.IsValid() || bSeqScroll) { ScrollScene(Dt); } }
+	if (CurStage == TEXT("car_interior") && IsRealStage(CurStage) && !bRealIntro) { if (bSeqScroll || (!Seq.IsValid() && !IsParked())) { ScrollScene(Dt); } }
 	else if (bSeqScroll && bLookReal) { ScrollReal(Dt); }
-	else if ((CurStage == TEXT("car_interior") && !Seq.IsValid()) || bSeqScroll)
+	else if ((CurStage == TEXT("car_interior") && !Seq.IsValid() && !IsParked()) || bSeqScroll)
 	{
 		for (USceneComponent* G : Scrollers)
 		{

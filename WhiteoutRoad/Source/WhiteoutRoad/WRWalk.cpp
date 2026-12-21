@@ -495,11 +495,28 @@ void AWRDirector::TickWalk(float Dt)
 		USceneComponent* Fig = Figures.FindRef(WalkFollowers[k]);
 		const int32 At = WalkTrail.Num() - 1 - 4 * (k + 1);
 		if (!Fig || At < 0) { continue; }
-		const FVector Want = SiteOrigin() + FVector(WalkTrail[At].X, WalkTrail[At].Y, 0);
-		// they keep a couple of steps off, so nobody ends up standing in your face when you turn round
-		if (FVector2D::Distance(WalkTrail[At], WalkPos) > 170.f) { Fig->SetRelativeLocation(FMath::VInterpTo(Fig->GetRelativeLocation(), Want, Dt, 6.f)); }
-		const FVector Now = Fig->GetRelativeLocation() - SiteOrigin();
-		Fig->SetVisibility(FVector2D::Distance(FVector2D(Now.X, Now.Y), WalkPos) > 110.f, true);
+		// they walk at the pace of a person, two steps off, and make room when you come back towards them
+		const FVector2D Was = FVector2D(Fig->GetRelativeLocation() - SiteOrigin());
+		FVector2D Now = Was;
+		const FVector2D Way = WalkTrail[At] - Was;
+		if (Way.Size() > 12.f && FVector2D::Distance(WalkTrail[At], WalkPos) > 170.f) { Now += Way.GetSafeNormal() * FMath::Min((float)Way.Size(), (Way.Size() > 500.f ? 620.f : 440.f) * Dt); }
+		const FVector2D Off = Now - WalkPos;
+		if (Off.Size() < 130.f)
+		{
+			// out of the way to the side, not backwards along the path
+			const FVector2D Aside = Off.Size() > 1.f ? Off.GetSafeNormal() : Rightward;
+			const FVector2D Step = Now + Aside * FMath::Min(130.f - (float)Off.Size(), 460.f * Dt);
+			if (!WalkCollides(Step, 25.f)) { Now = Step; }
+		}
+		const float Gone = (float)FVector2D::Distance(Now, Was);
+		float& Steps = WalkSteps.FindOrAdd(WalkFollowers[k]);
+		Steps += Gone;
+		const float Pace = Gone > 0.5f * Dt * 100.f ? 1.f : 0.f;
+		const FVector2D Facing = Pace > 0.f ? Now - Was : WalkPos - Now;
+		const float Yaw = FMath::FixedTurn((float)Fig->GetRelativeRotation().Yaw, FMath::RadiansToDegrees(FMath::Atan2((float)Facing.Y, (float)Facing.X)), 260.f * Dt);
+		// a stride is about 75 cm: they rise and lean with every step
+		const float Stride = Steps / 75.f * PI;
+		Fig->SetRelativeLocationAndRotation(SiteOrigin() + FVector(Now.X, Now.Y, Pace * 4.f * FMath::Abs(FMath::Sin(Stride))), FRotator(-3.f * Pace, Yaw, 2.5f * Pace * FMath::Sin(Stride)));
 	}
 
 	// the light goes

@@ -824,7 +824,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 			AddCue(S, 0.f, HideParty); // while the picture is still black
 			if (CarRoot && Game->HasCar())
 			{
-				const FVector From = O + CarSpot(St);
+				const FVector From = O + CarStand(St);
 				AddMove(S, CarRoot, 1.5f, 9.5f, From, From - D * 3000 - Side * 500, FRotator(0, St.CarYaw, 0), FRotator(0, (-D).Rotation().Yaw, 0));
 			}
 		}
