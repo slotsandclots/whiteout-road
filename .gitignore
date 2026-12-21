@@ -26,3 +26,7 @@ node_modules/
 
 # Concept art made by other work; stays on this PC
 /concept-art/
+
+# Fab packs used by the realistic wreck scene (local only, see ART.md)
+/WhiteoutRoad/Content/TileableForestRoad/
+/WhiteoutRoad/Content/CitySample*/

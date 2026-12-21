@@ -30,5 +30,123 @@
     "bottle": "",
     "medkit": "",
     "scrap": ""
+  },
+  "wreck": {
+    "note": "The opening wreck scene has two looks. look = realistic uses the packs named here and in wreck_people.json; look = lowpoly keeps the basic shapes. If anything named here is not on this machine the whole scene falls back to lowpoly, so the two are never mixed. paint = red, green, blue from 0 to 1. seats and lamps are centimetres from the middle of the vehicle: forward, right, up.",
+    "look": "realistic",
+    "road": "/Game/TileableForestRoad/Meshes/SM_Forest_Path",
+    "tree": "/ProceduralVegetationEditor/SampleAssets/StarterContent/ConiferTree_01/PVE_Conifer_01",
+    "luggage": [
+      "/Game/CitySampleCrowd/Character/Accessories/backpackA",
+      "/Game/CitySampleCrowd/Character/Accessories/briefcaseA",
+      "/Game/CitySampleCrowd/Character/Accessories/m_nrw_backpackB",
+      "/Game/CitySampleCrowd/Character/Accessories/briefcaseC",
+      "/Game/CitySampleCrowd/Character/Accessories/f_nrw_backpackA"
+    ],
+    "vehicles": {
+      "bus": {
+        "parts": [
+          "/Game/CitySampleVehicles/vehicle10_Bus/Mesh/SM_vehBus_vehicle10_No_Wheel",
+          "/Game/CitySampleVehicles/vehicle10_Bus/Mesh/SM_vehBus_vehicle10_Trans",
+          "/Game/CitySampleVehicles/vehicle10_Bus/Mesh/SM_Wheel_Front_L_vehBus_vehicle10",
+          "/Game/CitySampleVehicles/vehicle10_Bus/Mesh/SM_Wheel_Front_R_vehBus_vehicle10",
+          "/Game/CitySampleVehicles/vehicle10_Bus/Mesh/SM_Wheel_Rear_L_vehBus_vehicle10",
+          "/Game/CitySampleVehicles/vehicle10_Bus/Mesh/SM_Wheel_Rear_R_vehBus_vehicle10"
+        ],
+        "paint": [0.6, 0.33, 0.03],
+        "lamp": [572, 100, 88],
+        "tail": -572,
+        "seats": [
+          [457, -80, 96],
+          [-9, -104, 92],
+          [-9, 55, 92],
+          [-92, -53, 92],
+          [-92, 103, 92],
+          [-177, -104, 92],
+          [-252, -53, 92],
+          [-500, 50, 132],
+          [-500, -100, 132],
+          [-9, 103, 92]
+        ]
+      },
+      "minivan": {
+        "parts": [
+          "/Game/CitySampleVehicles/vehicle02_Car/Mesh/SM_vehCar_vehicle02_No_Wheel",
+          "/Game/CitySampleVehicles/vehicle02_Car/Mesh/SM_All_Trans_vehCar_vehicle02",
+          "/Game/CitySampleVehicles/vehicle02_Car/Mesh/SM_Wheel_Front_L_vehCar_vehicle02",
+          "/Game/CitySampleVehicles/vehicle02_Car/Mesh/SM_Wheel_Front_R_vehCar_vehicle02",
+          "/Game/CitySampleVehicles/vehicle02_Car/Mesh/SM_Wheel_Rear_L_vehCar_vehicle02",
+          "/Game/CitySampleVehicles/vehicle02_Car/Mesh/SM_Wheel_Rear_R_vehCar_vehicle02"
+        ],
+        "paint": [0.05, 0.09, 0.15],
+        "lamp": [240, 76, 80],
+        "tail": -242,
+        "seats": [
+          [10, -42, 89],
+          [10, 42, 89],
+          [-87, -42, 88],
+          [-87, 42, 88],
+          [-87, 0, 88]
+        ]
+      },
+      "pickup": {
+        "parts": [
+          "/Game/CitySampleVehicles/vehicle04_Truck/Mesh/SM_vehTruck_vehicle04_No_Wheel",
+          "/Game/CitySampleVehicles/vehicle04_Truck/Mesh/SM_All_Trans_vehTruck_vehicle04",
+          "/Game/CitySampleVehicles/vehicle04_Truck/Mesh/SM_Wheel_Front_L_vehTruck_vehicle04",
+          "/Game/CitySampleVehicles/vehicle04_Truck/Mesh/SM_Wheel_Front_R_vehTruck_vehicle04",
+          "/Game/CitySampleVehicles/vehicle04_Truck/Mesh/SM_Wheel_Rear_L_vehTruck_vehicle04",
+          "/Game/CitySampleVehicles/vehicle04_Truck/Mesh/SM_Wheel_Rear_R_vehTruck_vehicle04"
+        ],
+        "paint": [0.3, 0.03, 0.02],
+        "lamp": [258, 86, 94],
+        "tail": -300,
+        "seats": [
+          [23, -43, 103],
+          [23, 43, 103],
+          [-60, -43, 103],
+          [-60, 43, 103]
+        ]
+      },
+      "cruiser": {
+        "parts": [
+          "/Game/CitySampleVehicles/vehicle13_Car/Mesh/SM_vehCar_vehicle13_No_Wheel",
+          "/Game/CitySampleVehicles/vehicle13_Car/Mesh/SM_All_Trans_vehCar_vehicle13",
+          "/Game/CitySampleVehicles/vehicle13_Car/Mesh/SM_Wheel_Front_L_vehCar_vehicle13",
+          "/Game/CitySampleVehicles/vehicle13_Car/Mesh/SM_Wheel_Front_R_vehCar_vehicle13",
+          "/Game/CitySampleVehicles/vehicle13_Car/Mesh/SM_Wheel_Rear_L_vehCar_vehicle13",
+          "/Game/CitySampleVehicles/vehicle13_Car/Mesh/SM_Wheel_Rear_R_vehCar_vehicle13"
+        ],
+        "paint": [],
+        "lamp": [270, 78, 64],
+        "tail": -285,
+        "seats": [
+          [2, -43, 69],
+          [2, 43, 69],
+          [-80, -43, 69],
+          [-80, 43, 69]
+        ]
+      },
+      "snowplow": {
+        "parts": [
+          "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_vehTruck_vehicle11_No_Wheel",
+          "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_All_Trans_vehTruck_vehicle11",
+          "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_Wheel_Front_L_vehTruck_vehicle11",
+          "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_Wheel_Front_R_vehTruck_vehicle11",
+          "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_Wheel_Rear_L_vehTruck_vehicle11",
+          "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_Wheel_Rear_R_vehTruck_vehicle11",
+          "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_Wheel_Axel3_L_vehTruck_vehicle11",
+          "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_Wheel_Axel3_R_vehTruck_vehicle11"
+        ],
+        "paint": [0.7, 0.2, 0.01],
+        "lamp": [526, 105, 105],
+        "tail": -524,
+        "seats": [
+          [393, -67, 207],
+          [393, 0, 207],
+          [393, 67, 207]
+        ]
+      }
+    }
   }
 }

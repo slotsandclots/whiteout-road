@@ -11,6 +11,7 @@
 #include "Camera/CameraActor.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -128,14 +129,16 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	const FWRStageDef* D = Stages.Find(CurStage);
 	if (!Fig || !Fig->IsVisible() || !D || !D->Shots.Num()) { return false; }
 	const bool bSeatedFig = Fig->GetAttachParent() == CarRoot;
-	const FVector Head = Fig->GetComponentLocation() + FVector(0, 0, bSeatedFig ? 62.f : 122.f);
+	FVector Head = Fig->GetComponentLocation() + FVector(0, 0, bSeatedFig ? 62.f : 122.f);
+	if (const USkeletalMeshComponent* Real = bLookReal ? RealBase.FindRef(FocusId).Get() : nullptr) { Head = Fig->GetComponentLocation() + FVector(0, 0, Real->GetBoneLocation(TEXT("head")).Z - Fig->GetComponentLocation().Z + 4.f); }
 	// come in from the side the stage is normally filmed from, a little off the line, on a long lens
 	FVector Toward = (D->Origin + D->Shots[0].Pos) - Head;
 	Toward.Z = 0.f;
 	Toward = Toward.GetSafeNormal().RotateAngleAxis(26.f, FVector::UpVector);
 	OutPos = Head + Toward * (bSeatedFig ? 330.f : 270.f) + FVector(0, 0, 10.f + FMath::Sin(Clock * 0.5f) * 2.f);
 	OutRot = (Head - OutPos).Rotation();
-	OutRot.Pitch -= 5.f; // the lower third of the frame belongs to the text
+	if (bLookReal) { OutPos += Toward * 50.f; }
+	OutRot.Pitch -= bLookReal ? 3.f : 5.f; // the lower third of the frame belongs to the text
 	OutFOV = 26.f;
 	OutFocus = FVector::Dist(OutPos, Head);
 	return true;
@@ -310,6 +313,14 @@ void AWRDirector::TickFigures(float Dt)
 		const FVector To = FocusAt - C->GetComponentLocation();
 		const float WantYaw = (Fig.Key == FocusId && Camera) ? (Camera->GetActorLocation() - C->GetComponentLocation()).Rotation().Yaw : To.Rotation().Yaw;
 		const FRotator Now = C->GetRelativeRotation();
+		if (bLookReal && RealBase.Contains(Fig.Key))
+		{
+			// a real person moves by themselves; they only turn, unhurried, when what they look at is well to one side
+			const float Aim = WantYaw + (Fig.Key == FocusId ? 0.f : 22.f * FMath::Sin(Index * 2.4f));
+			const float Off = FMath::Abs(FRotator::NormalizeAxis(Aim - Now.Yaw));
+			C->SetRelativeRotation(FRotator(0.f, Off > 3.f && (Off > 30.f || Fig.Key == FocusId) ? FMath::FixedTurn(Now.Yaw, Aim, (Off > 90.f ? 400.f : 70.f) * Dt) : Now.Yaw, 0.f));
+			continue;
+		}
 		const float Yaw = FMath::FixedTurn(Now.Yaw, WantYaw, 140.f * Dt);
 		const bool bHurt = FigHurt.Contains(Fig.Key);
 		const float Sway = FMath::Sin(Clock * 0.9f + Index * 1.7f) * 1.6f;
@@ -453,8 +464,30 @@ USceneComponent* AWRDirector::AddVehicle(USceneComponent* Parent, const FVector&
 
 // ------------------------------------------------------------------ the opening: the bus crash
 
+/** The four paragraphs of the opening, one line at a time, as the subtitles of the crash. */
+void AWRDirector::AddOpeningSubs(FWRSequence& S)
+{
+	const float Start[] = { 0.8f, 10.f, 19.3f, 24.2f }, End[] = { 9.6f, 18.4f, 23.2f, 29.6f };
+	const TArray<FWRJ>& Paras = Data->Opening[TEXT("cinematic")].Arr;
+	for (int32 p = 0; p < Paras.Num() && p < 4; ++p)
+	{
+		const TArray<FWRLine> Lines = WRLines::Split(Paras[p].S(), FString(), NameToId);
+		int32 Total = 0;
+		for (const FWRLine& L : Lines) { Total += L.Text.Len() + 20; }
+		float At = Start[p];
+		for (const FWRLine& L : Lines)
+		{
+			FWRSeqSub Sub; Sub.Line = L; Sub.T0 = At;
+			At += (End[p] - Start[p]) * (L.Text.Len() + 20) / FMath::Max(1, Total);
+			Sub.T1 = At - 0.1f;
+			S.Subs.Add(Sub);
+		}
+	}
+}
+
 TSharedPtr<FWRSequence> AWRDirector::BuildCrashSequence()
 {
+	if (bRealWreck) { if (TSharedPtr<FWRSequence> Real = BuildRealCrash()) { return Real; } }
 	ClearSeqProps();
 	const FVector O = Stages[TEXT("car_interior")].Origin;
 	const FVector W = Stages[TEXT("bus_wreck")].Origin;
@@ -502,23 +535,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildCrashSequence()
 	bCaptureSeq = false;
 	SeqNamed.Add(TEXT("bus"), Bus);
 
-	// the four paragraphs of the opening, one line at a time, are the subtitles
-	const float Start[] = { 0.8f, 10.f, 19.3f, 24.2f }, End[] = { 9.6f, 18.4f, 23.2f, 29.6f };
-	const TArray<FWRJ>& Paras = Data->Opening[TEXT("cinematic")].Arr;
-	for (int32 p = 0; p < Paras.Num() && p < 4; ++p)
-	{
-		const TArray<FWRLine> Lines = WRLines::Split(Paras[p].S(), FString(), NameToId);
-		int32 Total = 0;
-		for (const FWRLine& L : Lines) { Total += L.Text.Len() + 20; }
-		float At = Start[p];
-		for (const FWRLine& L : Lines)
-		{
-			FWRSeqSub Sub; Sub.Line = L; Sub.T0 = At;
-			At += (End[p] - Start[p]) * (L.Text.Len() + 20) / FMath::Max(1, Total);
-			Sub.T1 = At - 0.1f;
-			S.Subs.Add(Sub);
-		}
-	}
+	AddOpeningSubs(S);
 
 	// small headlights in a big dark country; inside, warm and dull; the slide, from outside; the roll, from inside
 	S.Cams.Add(Cut(0.f, O + FVector(-1700, -2300, 950), O + FVector(-1350, -2200, 900), O + FVector(300, 0, 80), O + FVector(300, 0, 80), 30.f));

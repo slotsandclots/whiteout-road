@@ -19,6 +19,7 @@ class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
 class ACameraActor;
 class SWRHud;
+class USkeletalMeshComponent;
 class UWRAudio;
 
 /** A staged sequence: a big moment acted out in 3D for 10 to 30 seconds. All positions are world space. */
@@ -171,6 +172,44 @@ private:
 	UStaticMeshComponent* PlaceArtMesh(USceneComponent* Parent, const FString& Slot, const FVector& Loc, const FRotator& Rot, float TargetSize, bool bByHeight);
 	bool DressFigure(USceneComponent* Figure, const FString& Slot);
 	void ApplyArtSurface(UStaticMeshComponent* Comp, const FString& Slot, float Tiling);
+
+	// the realistic look of the wreck (WRWreck.cpp). Only that scene has one; see UseLook.
+	FWRJ WreckArt, WreckPeople;
+	/** Everything the realistic wreck needs is on this machine and it is switched on. */
+	bool bRealWreck = false;
+	/** It is on show now. */
+	bool bLookReal = false;
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<USkeletalMeshComponent>> RealBase;
+	UPROPERTY(Transient) TObjectPtr<USceneComponent> RealCar;
+	UPROPERTY(Transient) TObjectPtr<USceneComponent> RealStage;
+	UPROPERTY(Transient) TObjectPtr<USceneComponent> RealBus;
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealHazard;
+	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealFill;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FrostMat;
+	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> RealScrollers;
+	/** The bus of the crash sequence: no snow falls inside it. */
+	TWeakObjectPtr<USceneComponent> SnowBus;
+	TArray<FVector> RealSeats;
+	TSet<FString> RealSitting;
+	void InitRealWreck();
+	void ReadyRealWreck();
+	void BuildRealStage();
+	void BuildRealFigures();
+	void BuildRealCar(const FString& CarId);
+	void UseLook();
+	void PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat);
+	void ScrollReal(float Dt);
+	UMaterialInterface* RealMaterial(const FWRJ& M);
+	USkeletalMeshComponent* AddRealPerson(USceneComponent* Parent, const FString& Who, float Phase);
+	void PoseReal(USkeletalMeshComponent* Base, const FString& Who, bool bSit, bool bDrive, float Phase);
+	float RealHips(const USkeletalMeshComponent* Base) const;
+	USceneComponent* AddRealVehicle(USceneComponent* Parent, const FString& Id, const FVector& Loc, const FRotator& Rot);
+	void AddRealLamps(USceneComponent* Vehicle, const FString& Id, float Head, float Tail, float Cabin);
+	void AddRealRoadTile(USceneComponent* Parent, float X, float Y);
+	void AddRealTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale);
+	TSharedPtr<FWRSequence> BuildRealCrash();
+	void AddOpeningSubs(FWRSequence& S);
+
 	TArray<float> AutoShots; int32 AutoShotIndex = 0;
 	TMap<FString, TWeakObjectPtr<USceneComponent>> SeqNamed;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> MirrorLight;

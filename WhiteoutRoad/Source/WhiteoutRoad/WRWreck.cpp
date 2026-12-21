@@ -1,0 +1,586 @@
+// The realistic look of the opening wreck: real people, vehicles, forest road and pines from the packs that
+// data/art.json names under "wreck". Every other scene keeps its basic shapes.
+//
+// The two looks are never mixed. If one asset is missing, or wreck.look is "lowpoly" (or the game is started
+// with -WRLowPoly), the whole scene stays low-poly. The people and the car are shared with the other scenes, so
+// they carry both looks and UseLook() shows one of them, with bHiddenInGame: the rules use visibility, and the
+// two never get in each other's way.
+
+#include "WRDirector.h"
+#include "WhiteoutRoad.h"
+#include "WRAudio.h"
+#include "WRPoseAnim.h"
+#include "AssetCompilingManager.h"
+#include "Animation/AnimSequence.h"
+#include "Animation/AnimInstance.h"
+#include "AnimationRuntime.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/Texture.h"
+#include "GroomAsset.h"
+#include "GroomBindingAsset.h"
+#include "GroomComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Misc/CommandLine.h"
+#include "Misc/PackageName.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+
+namespace
+{
+	const TCHAR* WkHeadAnim = TEXT("/Game/CitySampleCrowd/Character/Shared/Rig/ABP_CrowdCharacter_Head");
+	const FLinearColor WkLamp(1.f, 0.90f, 0.72f);
+	/** Where the drive before the crash is filmed: a stretch of road of its own, far from every stage. */
+	const FVector WkDrive(0, 230000, 0);
+	const float WkRoadScale = 2.f, WkTile = 770.f * WkRoadScale;
+	const int32 WkTiles = 12;
+
+	template <class T> T* WkLoad(const FString& Path)
+	{
+		return Path.IsEmpty() ? nullptr : LoadObject<T>(nullptr, *(Path + TEXT(".") + FPackageName::GetShortName(Path)), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
+	FVector WkVec(const FWRJ& J) { return FVector(J[0].N(), J[1].N(), J[2].N()); }
+	FLinearColor WkColor(const FWRJ& J) { return FLinearColor(J[0].N(), J[1].N(), J[2].N(), J.Len() > 3 ? J[3].N() : 1.0); }
+
+	/** Every asset path anywhere in a piece of the data. */
+	void WkPaths(const FWRJ& J, TSet<FString>& Out)
+	{
+		if (J.Type == FWRJ::EType::Str && J.S().StartsWith(TEXT("/")) ) { Out.Add(J.S()); }
+		for (const FWRJ& A : J.Arr) { WkPaths(A, Out); }
+		for (const FWRJ& V : J.Vals) { WkPaths(V, Out); }
+	}
+	FWRSeqCam WkCut(float T, const FVector& P0, const FVector& P1, const FVector& L0, const FVector& L1, float FOV, float Shake = 0.f, float Roll0 = 0.f, float Roll1 = 0.f)
+	{
+		FWRSeqCam C; C.T = T; C.P0 = P0; C.P1 = P1; C.L0 = L0; C.L1 = L1; C.FOV0 = C.FOV1 = FOV; C.Shake = Shake; C.Roll0 = Roll0; C.Roll1 = Roll1;
+		return C;
+	}
+	void WkCue(FWRSequence& S, float T, TFunction<void()> Fn, bool bSound = false)
+	{
+		FWRSeqCue C; C.T = T; C.Fn = MoveTemp(Fn); C.bSound = bSound;
+		S.Cues.Add(MoveTemp(C));
+	}
+	void WkFade(FWRSequence& S, float T0, float T1, float A0, float A1)
+	{
+		FWRSeqFade F; F.T0 = T0; F.T1 = T1; F.A0 = A0; F.A1 = A1;
+		S.Fades.Add(F);
+	}
+}
+
+// ------------------------------------------------------------------ is the realistic look possible here
+
+void AWRDirector::InitRealWreck()
+{
+	bRealWreck = false;
+	FWRJ Art, People;
+	if (!FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("art.json")), Art)) { return; }
+	WreckArt = Art[TEXT("wreck")];
+	if (FParse::Param(FCommandLine::Get(), TEXT("WRLowPoly")) || WreckArt[TEXT("look")].S() != TEXT("realistic"))
+	{
+		UE_LOG(LogWhiteout, Display, TEXT("Art: the wreck uses its low-poly look (asked for)."));
+		return;
+	}
+	if (!FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("wreck_people.json")), People))
+	{
+		UE_LOG(LogWhiteout, Warning, TEXT("Art: no wreck_people.json. The wreck uses its low-poly look."));
+		return;
+	}
+	WreckPeople = People[TEXT("people")];
+	TSet<FString> Paths;
+	WkPaths(WreckArt, Paths); WkPaths(WreckPeople, Paths); Paths.Add(WkHeadAnim);
+	int32 Missing = 0;
+	for (const FString& P : Paths)
+	{
+		if (!FPackageName::DoesPackageExist(P)) { ++Missing; UE_LOG(LogWhiteout, Warning, TEXT("Art: the wreck needs %s, which is not on this machine."), *P); }
+	}
+	if (Missing > 0 || !WreckPeople.IsObj())
+	{
+		UE_LOG(LogWhiteout, Warning, TEXT("Art: %d of the wreck's %d assets are missing. The whole scene uses its low-poly look."), Missing, Paths.Num());
+		return;
+	}
+	bRealWreck = true;
+	UE_LOG(LogWhiteout, Display, TEXT("Art: the wreck uses its realistic look (%d assets, all here)."), Paths.Num());
+}
+
+// ------------------------------------------------------------------ people
+
+UMaterialInterface* AWRDirector::RealMaterial(const FWRJ& M)
+{
+	UMaterialInterface* Parent = WkLoad<UMaterialInterface>(M[TEXT("m")].S());
+	if (!Parent || M.Len() < 2) { return Parent; }
+	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Parent, this);
+	const FWRJ& S = M[TEXT("s")];
+	for (int32 i = 0; i < S.Keys.Num(); ++i) { Mid->SetScalarParameterValue(*S.Keys[i], S.Vals[i].N()); }
+	const FWRJ& V = M[TEXT("v")];
+	for (int32 i = 0; i < V.Keys.Num(); ++i) { Mid->SetVectorParameterValue(*V.Keys[i], WkColor(V.Vals[i])); }
+	const FWRJ& T = M[TEXT("t")];
+	for (int32 i = 0; i < T.Keys.Num(); ++i) { if (UTexture* Tex = WkLoad<UTexture>(T.Vals[i].S())) { Mid->SetTextureParameterValue(*T.Keys[i], Tex); } }
+	return Mid;
+}
+
+/** Builds one real person under Parent, facing its +X with the feet at its origin. Null if there is no recipe for them. */
+USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, const FString& Who, float Phase)
+{
+	const FWRJ& P = WreckPeople[Who];
+	if (!P.IsObj()) { return nullptr; }
+	USkeletalMeshComponent* Base = nullptr;
+	USceneComponent* Face = nullptr;
+	auto Keep = [this](USceneComponent* C) { if (bCaptureSeq) { SeqParts.Add(C); } };
+	for (const FWRJ& Part : P[TEXT("parts")].Arr)
+	{
+		const FString& Name = Part[TEXT("part")].S();
+		UMeshComponent* Made = nullptr;
+		if (Part.Has(TEXT("groom")))
+		{
+			if (!Face) { continue; }
+			UGroomComponent* G = NewObject<UGroomComponent>(this);
+			G->SetMobility(EComponentMobility::Movable);
+			G->SetupAttachment(Face);
+			G->SetGroomAsset(WkLoad<UGroomAsset>(Part[TEXT("groom")].S()), WkLoad<UGroomBindingAsset>(Part[TEXT("bind")].S()));
+			Made = G;
+		}
+		else
+		{
+			USkeletalMesh* Mesh = WkLoad<USkeletalMesh>(Part[TEXT("mesh")].S());
+			if (!Mesh) { continue; }
+			USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
+			C->SetMobility(EComponentMobility::Movable);
+			C->SetupAttachment(Base ? (USceneComponent*)Base : Parent);
+			C->SetSkeletalMeshAsset(Mesh);
+			C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			C->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+			if (!Base) { Base = C; C->SetRelativeRotation(FRotator(0, -90, 0)); } // characters are authored facing +Y
+			if (Name == TEXT("Face"))
+			{
+				// the head has a rig of its own: it follows the neck of the body it hangs on and drives the face
+				Face = C;
+				if (UClass* Anim = LoadClass<UAnimInstance>(nullptr, *(FString(WkHeadAnim) + TEXT(".") + FPackageName::GetShortName(WkHeadAnim) + TEXT("_C")))) { C->SetAnimInstanceClass(Anim); }
+				else { C->SetLeaderPoseComponent(Base); }
+			}
+			else if (C != Base) { C->SetLeaderPoseComponent(Base); }
+			Made = C;
+		}
+		const FWRJ& Mats = Part[TEXT("mats")];
+		for (int32 i = 0; i < Mats.Len(); ++i) { if (UMaterialInterface* M = RealMaterial(Mats[i])) { Made->SetMaterial(i, M); } }
+		Made->SetLightingChannels(true, true, false);
+		Made->RegisterComponent();
+		Keep(Made);
+	}
+	if (!Base) { return nullptr; }
+	if (P.Has(TEXT("hold")))
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetStaticMesh(WkLoad<UStaticMesh>(P[TEXT("hold")].S()));
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetupAttachment(Base, TEXT("Accessory_Briefcase_r"));
+		C->SetLightingChannels(true, true, false);
+		C->RegisterComponent();
+		Keep(C);
+	}
+	PoseReal(Base, Who, false, false, Phase);
+	return Base;
+}
+
+void AWRDirector::PoseReal(USkeletalMeshComponent* Base, const FString& Who, bool bSit, bool bDrive, float Phase)
+{
+	if (!Base) { return; }
+	if (bSit)
+	{
+		Base->SetAnimInstanceClass(UWRSitAnim::StaticClass());
+		if (UWRSitAnim* A = Cast<UWRSitAnim>(Base->GetAnimInstance())) { A->Setup(bDrive, Phase); }
+	}
+	else if (UAnimSequence* Idle = WkLoad<UAnimSequence>(WreckPeople[Who][TEXT("idle")].S()))
+	{
+		// nobody shifts their weight in step: each starts somewhere else in their own idle, at their own pace
+		Base->PlayAnimation(Idle, true);
+		Base->SetPosition(FMath::Fmod(Phase * 3.1f, Idle->GetPlayLength()), false);
+		Base->SetPlayRate(0.88f + 0.05f * FMath::Fmod(Phase, 4.f));
+	}
+}
+
+/** How high the hips are above the feet when standing: a seat is given as where the hips go. */
+float AWRDirector::RealHips(const USkeletalMeshComponent* Base) const
+{
+	const USkeletalMesh* Mesh = Base ? Base->GetSkeletalMeshAsset() : nullptr;
+	if (!Mesh) { return 96.f; }
+	const FReferenceSkeleton& Ref = Mesh->GetRefSkeleton();
+	const int32 Bone = Ref.FindBoneIndex(TEXT("pelvis"));
+	return Bone == INDEX_NONE ? 96.f : (float)FAnimationRuntime::GetComponentSpaceTransformRefPose(Ref, Bone).GetLocation().Z;
+}
+
+void AWRDirector::BuildRealFigures()
+{
+	if (!bRealWreck) { return; }
+	float Phase = 0.7f;
+	for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures)
+	{
+		Phase += 1.37f;
+		if (USkeletalMeshComponent* Base = AddRealPerson(Fig.Value, Fig.Key, Phase)) { RealBase.Add(Fig.Key, Base); }
+		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic person for '%s'."), *Fig.Key); }
+	}
+}
+
+// ------------------------------------------------------------------ vehicles
+
+USceneComponent* AWRDirector::AddRealVehicle(USceneComponent* Parent, const FString& Id, const FVector& Loc, const FRotator& Rot)
+{
+	const FWRJ& V = WreckArt[TEXT("vehicles")][Id];
+	if (!V.IsObj()) { return nullptr; }
+	USceneComponent* G = AddGroup(Parent, Loc, Rot);
+	const bool bPaint = V[TEXT("paint")].Len() == 3;
+	for (const FWRJ& Path : V[TEXT("parts")].Arr)
+	{
+		UStaticMesh* Mesh = WkLoad<UStaticMesh>(Path.S());
+		if (!Mesh) { continue; }
+		// every part is authored in the space of the whole vehicle, wheels included
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetupAttachment(G);
+		C->SetStaticMesh(Mesh);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetLightingChannels(true, true, false);
+		for (int32 i = 0; i < C->GetNumMaterials(); ++i)
+		{
+			UMaterialInterface* M = C->GetMaterial(i);
+			if (!bPaint || !M || !M->GetBaseMaterial() || M->GetBaseMaterial()->GetName() != TEXT("M_Veh_CarPaint")) { continue; }
+			UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(M, this);
+			Mid->SetVectorParameterValue(TEXT("BaseColor"), WkColor(V[TEXT("paint")]));
+			C->SetMaterial(i, Mid);
+		}
+		C->RegisterComponent(); // only now: a material changed on a mesh that is already drawn can race the renderer
+		if (bCaptureSeq) { SeqParts.Add(C); }
+	}
+	return G;
+}
+
+/** Headlights, tail glow and a dim cabin light for a real vehicle. */
+void AWRDirector::AddRealLamps(USceneComponent* Vehicle, const FString& Id, float Head, float Tail, float Cabin)
+{
+	const FWRJ& V = WreckArt[TEXT("vehicles")][Id];
+	const FVector Lamp = WkVec(V[TEXT("lamp")]);
+	if (Head > 0.f)
+	{
+		for (int32 sy = -1; sy <= 1; sy += 2)
+		{
+			AddSpotLight(Vehicle, FVector(Lamp.X + 10, sy * Lamp.Y, Lamp.Z), FRotator(-4, sy * 2.f, 0), WkLamp, Head, 6500.f, 32.f, sy < 0)->SetVolumetricScatteringIntensity(4.f);
+			AddPointLight(Vehicle, FVector(Lamp.X + 14, sy * Lamp.Y, Lamp.Z), WkLamp, 9.f, 75.f); // the glass itself, lit up
+		}
+	}
+	if (Tail > 0.f) { AddPointLight(Vehicle, FVector(V[TEXT("tail")].N() - 45, 0, Lamp.Z + 10), FLinearColor(1.f, 0.05f, 0.03f), Tail, 700.f); }
+	if (Cabin > 0.f)
+	{
+		const FVector Front = WkVec(V[TEXT("seats")][0]);
+		AddPointLight(Vehicle, FVector(Front.X + 25, 0, Front.Z + 62), FLinearColor(1.f, 0.74f, 0.48f), Cabin, 380.f);
+	}
+}
+
+void AWRDirector::BuildRealCar(const FString& CarId)
+{
+	if (RealCar) { TArray<USceneComponent*> Old; RealCar->GetChildrenComponents(true, Old); for (USceneComponent* C : Old) { if (C) { C->DestroyComponent(); } } RealCar->DestroyComponent(); RealCar = nullptr; }
+	RealSeats.Reset();
+	if (!bRealWreck) { return; }
+	RealCar = AddRealVehicle(CarRoot, CarId, FVector::ZeroVector, FRotator::ZeroRotator);
+	if (!RealCar) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic vehicle for '%s'."), *CarId); return; }
+	AddRealLamps(RealCar, CarId, 60.f, 0.6f, 0.9f);
+	for (const FWRJ& S : WreckArt[TEXT("vehicles")][CarId][TEXT("seats")].Arr) { RealSeats.Add(WkVec(S)); }
+}
+
+// ------------------------------------------------------------------ the place
+
+void AWRDirector::AddRealRoadTile(USceneComponent* Parent, float X, float Y)
+{
+	UStaticMesh* Mesh = WkLoad<UStaticMesh>(WreckArt[TEXT("road")].S());
+	if (!Mesh) { return; }
+	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+	C->SetMobility(EComponentMobility::Movable);
+	C->SetupAttachment(Parent);
+	C->SetStaticMesh(Mesh);
+	// sunk into the snowfield, so snow lies over it and only the higher ground of the track shows through
+	C->SetRelativeLocation(FVector(X, Y, -21.f));
+	C->SetRelativeScale3D(FVector(WkRoadScale));
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->RegisterComponent();
+	if (bCaptureSeq) { SeqParts.Add(C); }
+}
+
+void AWRDirector::AddRealTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale)
+{
+	USkeletalMesh* Mesh = WkLoad<USkeletalMesh>(WreckArt[TEXT("tree")].S());
+	if (!Mesh) { return; }
+	USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
+	C->SetMobility(EComponentMobility::Movable);
+	C->SetupAttachment(Parent);
+	C->SetSkeletalMeshAsset(Mesh);
+	C->SetRelativeLocationAndRotation(Loc, FRotator(0, Yaw, 0));
+	C->SetRelativeScale3D(FVector(Scale));
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->bNoSkeletonUpdate = true; // it never bends: no reason to pay for its bones
+	C->SetComponentTickEnabled(false);
+	// the pines of the drive rush past: their shadows would black out the road, and cost a new shadow map every frame
+	C->SetCastShadow(!bCaptureSeq);
+	// frost: the needles go pale and lose most of their green
+	for (int32 i = 0; i < C->GetNumMaterials(); ++i)
+	{
+		UMaterialInterface* M = C->GetMaterial(i);
+		if (!M || !M->GetName().Contains(TEXT("Foliage"))) { continue; }
+		if (!FrostMat) { FrostMat = UMaterialInstanceDynamic::Create(M, this); FrostMat->SetVectorParameterValue(TEXT("BaseColor Tint"), FLinearColor(0.72f, 0.82f, 0.95f)); }
+		C->SetMaterial(i, FrostMat);
+	}
+	C->RegisterComponent();
+	if (bCaptureSeq) { SeqParts.Add(C); }
+}
+
+void AWRDirector::BuildRealStage()
+{
+	if (!bRealWreck) { return; }
+	FWRStageDef& D = Stages[TEXT("bus_wreck")];
+	RealStage = AddGroup(Root, D.Origin);
+	USceneComponent* R = RealStage;
+
+	// the road above, with the rail torn open where the bus went through
+	const float RoadY = 1450.f;
+	for (int32 i = -4; i <= 5; ++i) { AddRealRoadTile(R, 1500.f + i * WkTile, RoadY); }
+	if (UStaticMesh* Rail = Cast<UStaticMesh>(ArtAsset(TEXT("guardrail"))))
+	{
+		const FVector Size = Rail->GetBoundingBox().GetSize();
+		const float Step = FMath::Max(100.f, FMath::Max(Size.X, Size.Y) * (80.f / FMath::Max(1.f, Size.Z)));
+		for (float X = -4500.f; X < 7000.f; X += Step)
+		{
+			if (X + Step > 350.f && X < 1850.f) { continue; }
+			PlaceArtMesh(R, TEXT("guardrail"), FVector(X, RoadY - 440.f, 0), FRotator::ZeroRotator, 80.f, true);
+		}
+	}
+
+	// the bus on its side, wheels to the people, its roof towards the road it left
+	RealBus = AddRealVehicle(R, TEXT("bus"), FVector(975, 385, 126), FRotator(0, 22, 86));
+	if (RealBus)
+	{
+		RealHazard = AddPointLight(RealBus, FVector(-600, -118, 110), FLinearColor(1.f, 0.42f, 0.04f), 9.f, 1700.f, true);
+		AddPointLight(RealBus, FVector(120, -40, 215), FLinearColor(1.f, 0.78f, 0.52f), 2.2f, 900.f);
+		AddPointLight(RealBus, FVector(-280, -40, 215), FLinearColor(1.f, 0.78f, 0.52f), 1.6f, 900.f);
+		// one headlight still burning into the snow
+		AddSpotLight(RealBus, FVector(584, -100, 88), FRotator(-3, 0, 0), WkLamp, 45.f, 5000.f, 30.f, true);
+	}
+	// the snow is ten times brighter than a dark coat. This fill lights only people and vehicles (lighting channel 1),
+	// so that faces read and the snow stays night
+	RealFill = NewObject<UDirectionalLightComponent>(this);
+	RealFill->SetMobility(EComponentMobility::Movable);
+	RealFill->SetupAttachment(R);
+	RealFill->SetRelativeRotation(FRotator(-24, 12, 0));
+	RealFill->SetIntensity(2.5f);
+	RealFill->SetLightColor(FLinearColor(0.66f, 0.79f, 1.f));
+	RealFill->SetCastShadows(false);
+	RealFill->LightingChannels.bChannel0 = false;
+	RealFill->LightingChannels.bChannel1 = true;
+	RealFill->RegisterComponent();
+
+	// what burst out of the luggage racks
+	FRandomStream Rng(11);
+	const TArray<FString> Bags = WreckArt[TEXT("luggage")].Strings();
+	for (int32 i = 0; i < 10 && Bags.Num(); ++i)
+	{
+		UStaticMesh* Mesh = WkLoad<UStaticMesh>(Bags[i % Bags.Num()]);
+		if (!Mesh) { continue; }
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetupAttachment(R);
+		C->SetStaticMesh(Mesh);
+		const FRotator Lie(0, Rng.FRandRange(0.f, 360.f), 82.f);
+		const FBox Box = Mesh->GetBoundingBox().TransformBy(FTransform(Lie));
+		C->SetRelativeLocationAndRotation(FVector(Rng.FRandRange(230, 860), Rng.FRandRange(-190, 150), -Box.Min.Z - 2.f), Lie);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->RegisterComponent();
+	}
+	static const TCHAR* Rocks[] = { TEXT("rock_a"), TEXT("rock_b") };
+	const FVector RockAt[] = { FVector(-560, 330, -8), FVector(1650, -260, -8), FVector(-1250, -420, -8), FVector(280, 900, -8), FVector(2050, 700, -8), FVector(-300, 1000, -8) };
+	for (int32 i = 0; i < UE_ARRAY_COUNT(RockAt); ++i) { PlaceArtMesh(R, Rocks[i % 2], RockAt[i], FRotator(0, i * 67.f, 0), 170.f + 40.f * (i % 3), false); }
+
+	// the forest: thick, but never in the clearing, on the road, or in the way of the last look back
+	FRandomStream Wood(101);
+	const FVector2D LookA(590, 100), LookB(-5200, -4320);
+	TArray<FVector2D> Trunks;
+	for (int32 Try = 0; Try < 1600 && Trunks.Num() < 125; ++Try)
+	{
+		const FVector2D P(Wood.FRandRange(-4600, 5600), Wood.FRandRange(-4600, 5200));
+		if (P.X > -1350 && P.X < 1950 && P.Y > -1650 && P.Y < 1000) { continue; }
+		if (FMath::Abs(P.Y - RoadY) < 800) { continue; }
+		if (FVector2D::Distance(P, FMath::ClosestPointOnSegment2D(P, LookA, LookB)) < 620) { continue; }
+		bool bTight = false;
+		for (const FVector2D& T : Trunks) { if (FVector2D::Distance(P, T) < 330) { bTight = true; break; } }
+		if (bTight) { continue; }
+		Trunks.Add(P);
+		AddRealTree(R, FVector(P.X, P.Y, -6), Wood.FRandRange(0, 360), Wood.FRandRange(0.42f, 0.88f));
+	}
+
+	D.Spots = { FVector(480, 40, 0), FVector(600, -70, 0), FVector(395, 165, 0), FVector(715, 20, 0), FVector(545, 175, 0), FVector(300, 30, 0), FVector(820, -80, 0), FVector(255, 210, 0) };
+	D.PlayerSpot = FVector(345, -200, 0);
+	D.Shots = { { FVector(-700, -1150, 230), FVector(760, 300, 135), 50 }, { FVector(250, -520, 160), FVector(790, 330, 150), 55 }, { FVector(-560, 560, 330), FVector(560, 60, 190), 58 }, { FVector(60, -300, 140), FVector(560, 200, 172), 36 } };
+}
+
+/** Waits until every shader, texture and head of hair is ready, so that nobody is seen bald or in a checked coat. Quick once the PC has done it before. */
+void AWRDirector::ReadyRealWreck()
+{
+#if WITH_EDITOR
+	if (!bRealWreck) { return; }
+	const double From = FPlatformTime::Seconds();
+	FAssetCompilingManager::Get().FinishAllCompilation();
+	UE_LOG(LogWhiteout, Display, TEXT("Art: the realistic wreck was ready after %.1f s."), FPlatformTime::Seconds() - From);
+#endif
+}
+
+// ------------------------------------------------------------------ switching between the two looks
+
+void AWRDirector::UseLook()
+{
+	if (!bRealWreck) { return; }
+	const bool bReal = CurStage == TEXT("bus_wreck");
+	bLookReal = bReal;
+	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? 0.9f : 0.1f; }
+	if (RealStage) { RealStage->SetHiddenInGame(!bReal, true); }
+	if (USceneComponent* Old = StageRoots.FindRef(TEXT("bus_wreck"))) { Old->SetHiddenInGame(bReal, true); }
+	for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures)
+	{
+		USkeletalMeshComponent* Base = RealBase.FindRef(Fig.Key);
+		if (!Base || !Fig.Value) { continue; }
+		for (USceneComponent* Child : Fig.Value->GetAttachChildren()) { Child->SetHiddenInGame((Child == Base) != bReal, true); }
+		// the clothes, the head and the hair follow the body: when it is not on show, none of it needs to move
+		TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
+		for (USceneComponent* P : Parts) { P->SetComponentTickEnabled(bReal && Fig.Value->IsVisible()); }
+	}
+	if (CarRoot && RealCar)
+	{
+		for (USceneComponent* Child : CarRoot->GetAttachChildren())
+		{
+			bool bPerson = false;
+			for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures) { bPerson = bPerson || Fig.Value == Child; }
+			if (!bPerson) { Child->SetHiddenInGame((Child == RealCar) != bReal, true); }
+		}
+	}
+	for (UStaticMeshComponent* F : SnowFlakes) { if (F) { F->SetRelativeScale3D(FVector(bReal ? 0.021f : 0.035f)); } }
+}
+
+/** Puts a real person where PlacePeople has just put their stand-in: sitting on a real seat, or on their feet. */
+void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat)
+{
+	USkeletalMeshComponent* Base = RealBase.FindRef(Who);
+	if (!Base || !Fig || !bRealWreck || CurStage != TEXT("bus_wreck")) { return; }
+	const bool bSit = Seat != INDEX_NONE && RealSeats.Num() > 0;
+	if (bSit)
+	{
+		Fig->SetRelativeScale3D(FVector(1.0));
+		Fig->SetRelativeLocationAndRotation(RealSeats[FMath::Clamp(Seat, 0, RealSeats.Num() - 1)] - FVector(0, 0, RealHips(Base)), FRotator::ZeroRotator);
+	}
+	if (bSit != RealSitting.Contains(Who))
+	{
+		if (bSit) { RealSitting.Add(Who); } else { RealSitting.Remove(Who); }
+		PoseReal(Base, Who, bSit, bSit && Seat == 0, (float)(GetTypeHash(Who) % 97) * 0.31f);
+	}
+}
+
+// ------------------------------------------------------------------ the bus crash, with the real bus
+
+TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
+{
+	ClearSeqProps();
+	const FVector O = WkDrive;
+	const FVector W = Stages[TEXT("bus_wreck")].Origin;
+	TSharedPtr<FWRSequence> Out = MakeShared<FWRSequence>();
+	FWRSequence& S = *Out;
+	S.Name = TEXT("the wreck: bus crash");
+	S.Length = 30.f;
+	S.bTextShown = true;
+
+	bCaptureSeq = true;
+	RealScrollers.Reset();
+	USceneComponent* Land = AddGroup(Root, O);
+	FRandomStream Rng(202);
+	for (int32 i = 0; i < WkTiles; ++i)
+	{
+		USceneComponent* G = AddGroup(Land, FVector(-WkTiles * WkTile * 0.42f + i * WkTile, 0, 0));
+		AddRealRoadTile(G, 0, 0);
+		for (int32 k = 0; k < 6; ++k)
+		{
+			const float Side = (k % 2) ? 1.f : -1.f;
+			AddRealTree(G, FVector(-WkTile * (k / 2 + Rng.FRandRange(0.1f, 0.9f)) / 3.f, Side * (k < 4 ? Rng.FRandRange(950, 1500) : Rng.FRandRange(1700, 2700)), -6), Rng.FRandRange(0, 360), Rng.FRandRange(0.45f, 0.9f));
+		}
+		RealScrollers.Add(G);
+	}
+
+	// the bus, whole, with the driver and the passengers in their seats
+	USceneComponent* Bus = AddRealVehicle(Root, TEXT("bus"), O, FRotator::ZeroRotator);
+	if (!Bus) { bCaptureSeq = false; return nullptr; }
+	AddRealLamps(Bus, TEXT("bus"), 120.f, 1.2f, 0.f);
+	for (int32 i = -2; i <= 2; ++i) { AddPointLight(Bus, FVector(i * 200.f, 0, 205), FLinearColor(1.f, 0.82f, 0.60f), 3.2f, 460.f); }
+	AddPointLight(Bus, FVector(505, -55, 128), FLinearColor(1.f, 0.72f, 0.45f), 0.8f, 200.f); // the dashboard
+	{
+		USpotLightComponent* Key = AddSpotLight(Root, O + FVector(2300, -1300, 700), (O - (O + FVector(2300, -1300, 550))).Rotation(), FLinearColor(0.62f, 0.76f, 1.f), 500.f, 5000.f, 26.f);
+		Key->LightingChannels.bChannel0 = false; Key->LightingChannels.bChannel1 = true; Key->MarkRenderStateDirty();
+		Key->SetVolumetricScatteringIntensity(0.f);
+	}
+	static const TCHAR* Riders[] = { TEXT("walt"), TEXT("irene"), TEXT("mara"), TEXT("dale"), TEXT("toby"), TEXT("rider1"), TEXT("rider2"), TEXT("rider3"), TEXT("rider4"), TEXT("vivian") };
+	const FWRJ& Seats = WreckArt[TEXT("vehicles")][TEXT("bus")][TEXT("seats")];
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Riders) && i < Seats.Len(); ++i)
+	{
+		USceneComponent* G = AddGroup(Bus, FVector::ZeroVector);
+		USkeletalMeshComponent* Base = AddRealPerson(G, Riders[i], 1.f + i * 2.3f);
+		if (!Base) { continue; }
+		G->SetRelativeLocation(WkVec(Seats[i]) - FVector(0, 0, RealHips(Base)));
+		PoseReal(Base, Riders[i], true, i == 0, 1.f + i * 2.3f);
+	}
+	bCaptureSeq = false;
+	SeqNamed.Add(TEXT("bus"), Bus);
+	SnowBus = Bus;
+
+	AddOpeningSubs(S);
+
+	// headlights coming through the pines; down the aisle; the driver; the slide, from outside; the roll, from
+	// inside; then the wreck, seen from the snow with the world on its side
+	S.Cams.Add(WkCut(0.f, O + FVector(2700, -520, 330), O + FVector(1750, -470, 250), O + FVector(100, 40, 170), O + FVector(100, 20, 170), 38.f));
+	S.Cams.Add(WkCut(6.f, O + FVector(-420, 4, 200), O + FVector(-345, 4, 198), O + FVector(700, -10, 150), O + FVector(700, -10, 150), 72.f, 0.25f));
+	S.Cams.Add(WkCut(9.4f, O + FVector(512, 12, 178), O + FVector(505, 2, 176), O + FVector(438, -88, 160), O + FVector(436, -88, 160), 62.f, 0.25f));
+	S.Cams.Add(WkCut(12.f, O + FVector(1080, -540, 75), O + FVector(960, -480, 85), O + FVector(100, 0, 150), O + FVector(100, -220, 150), 48.f, 0.3f));
+	S.Cams.Add(WkCut(15.5f, O + FVector(-380, 6, 198), O + FVector(-360, 12, 194), O + FVector(700, 0, 160), O + FVector(700, -130, 125), 74.f, 1.7f, 0.f, 52.f));
+	S.Cams.Add(WkCut(18.7f, O + FVector(-380, 6, 198), O + FVector(-380, 6, 198), O + FVector(700, 0, 160), O + FVector(700, 0, 160), 74.f));
+	S.Cams.Add(WkCut(23.5f, W + FVector(130, -290, 48), W + FVector(150, -265, 54), W + FVector(520, 170, 105), W + FVector(520, 170, 105), 56.f, 0.2f, 80.f, 72.f));
+	{
+		FWRSeqMove M; M.T0 = 12.f; M.T1 = 15.45f; M.Comp = Bus; M.A = O; M.B = O + FVector(0, -150, 0); M.RA = FRotator::ZeroRotator; M.RB = FRotator(0, -13, 4);
+		S.Moves.Add(M);
+	}
+
+	WkFade(S, 0.f, 1.8f, 1.f, 0.f);
+	WkFade(S, 18.5f, 18.7f, 0.f, 1.f);
+	WkFade(S, 23.5f, 26.f, 1.f, 0.f);
+	WkCue(S, 0.f, [this]()
+	{
+		bSeqScroll = true; SnowTarget = 0.35f; FogTarget = 0.02f;
+		if (Audio) { Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 0.85f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.45f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
+	});
+	WkCue(S, 9.f, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind3"), 0.8f); } });
+	WkCue(S, 15.5f, [Bus, O]() { Bus->SetWorldLocationAndRotation(O, FRotator::ZeroRotator); });
+	WkCue(S, 18.7f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 1.f); } }, true);
+	WkCue(S, 18.7f, [this]() { bSeqScroll = false; if (Audio) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); } });
+	WkCue(S, 19.5f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true);
+	WkCue(S, 23.5f, [this, Bus, Land]() { Bus->SetVisibility(false, true); Land->SetVisibility(false, true); FogTarget = 0.035f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.8f); } });
+	return Out;
+}
+
+void AWRDirector::ScrollReal(float Dt)
+{
+	const float Span = WkTiles * WkTile, Back = -Span * 0.42f - WkTile;
+	for (USceneComponent* G : RealScrollers)
+	{
+		if (!G) { continue; }
+		FVector P = G->GetRelativeLocation();
+		P.X -= 1300.f * Dt;
+		if (P.X < Back) { P.X += Span; }
+		G->SetRelativeLocation(P);
+	}
+}

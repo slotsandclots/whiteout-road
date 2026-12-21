@@ -137,9 +137,12 @@ void AWRDirector::BeginPlay()
 			CoatOf.Add(C[TEXT("id")].S(), Coats[Index++ % UE_ARRAY_COUNT(Coats)]);
 		}
 	}
+	InitRealWreck();
 	BuildWorld();
 	BuildStages();
+	BuildRealStage();
 	BuildFigures();
+	BuildRealFigures();
 	BuildSnow();
 
 	Camera = GetWorld()->SpawnActor<ACineCameraActor>(ACineCameraActor::StaticClass(), FTransform::Identity);
@@ -177,6 +180,7 @@ void AWRDirector::BeginPlay()
 	}
 
 	NewRun();
+	ReadyRealWreck();
 	ReportArt();
 	UE_LOG(LogWhiteout, Display, TEXT("Whiteout Road ready. Seed %lld. First screen: '%s' on stage '%s'."), Game->GetSeed(), *Game->GetScreen().Title, *Game->GetScreen().Stage);
 }
@@ -756,6 +760,7 @@ void AWRDirector::BuildCar(const FString& CarId)
 	CarParts.Reset();
 	CarSeats.Reset();
 	BuiltCarId = CarId;
+	BuildRealCar(CarId);
 
 	struct FSpec { float L, W, Z0, Z1, CabX0, CabX1, CabZ1; FLinearColor Color; TArray<int32> Rows; };
 	FSpec S{ 460, 190, 35, 95, -190, 120, 178, FLinearColor(0.16f, 0.24f, 0.34f), { 2, 2, 1 } };
@@ -905,6 +910,7 @@ void AWRDirector::PlacePeople()
 	if (USceneComponent* Pl = Figures.FindRef(TEXT("player")))
 	{
 		if (D.bSeated && bHasCar) { Seat(Pl, 0); } else { Stand(Pl, D.PlayerSpot); }
+		PlaceReal(TEXT("player"), Pl, INDEX_NONE);
 	}
 	for (int32 i = 0; i < All.Num(); ++i)
 	{
@@ -929,7 +935,9 @@ void AWRDirector::PlacePeople()
 		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (D.bSeated || bAtWreck) && PartyIndex + 1 < CarSeats.Num();
 		if (bSit) { Seat(Fig, PartyIndex + 1); }
 		else { Stand(Fig, D.Spots.Num() ? D.Spots[i % D.Spots.Num()] : FVector(200 + 90 * i, -200, 0)); }
+		PlaceReal(All[i], Fig, bSit ? PartyIndex + 1 : INDEX_NONE);
 	}
+	UseLook();
 }
 
 // ------------------------------------------------------------------ camera, snow, flicker
@@ -1040,10 +1048,11 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (!SnowFlakes.Num() || !Camera) { return; }
 	SnowAmount = FMath::FInterpTo(SnowAmount, SnowTarget, Dt, 0.8f);
 	FogDensity = FMath::FInterpTo(FogDensity, FogTarget, Dt, 0.8f);
-	if (Fog) { Fog->SetFogDensity(FogDensity); }
+	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 2.6f : 1.f)); }
 
 	const FVector CamPos = Camera->GetActorLocation();
-	const FVector Wind(-90.f - 260.f * SnowAmount - (CurStage == TEXT("car_interior") ? 900.f : 0.f), 40.f, 0.f);
+	const FVector Wind(-90.f - 260.f * SnowAmount - ((CurStage == TEXT("car_interior") || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
 	const int32 Active = FMath::RoundToInt32(Flakes.Num() * SnowAmount);
 	const bool bSnowParked = Active == LastActive;
 	LastActive = Active;
@@ -1055,7 +1064,12 @@ void AWRDirector::UpdateSnow(float Dt)
 		if (F.Offset.Z < -500) { F.Offset.Z += 1400; }
 		if (F.Offset.X < -1400) { F.Offset.X += 2800; } else if (F.Offset.X > 1400) { F.Offset.X -= 2800; }
 		if (F.Offset.Y < -1400) { F.Offset.Y += 2800; } else if (F.Offset.Y > 1400) { F.Offset.Y -= 2800; }
-		const FVector P = i < Active ? CamPos + F.Offset : FVector(0, 0, -10000);
+		FVector P = i < Active ? CamPos + F.Offset * (bLookReal ? 0.55f : 1.f) : FVector(0, 0, -10000);
+		if (Dry)
+		{
+			const FVector In = Dry->GetComponentTransform().InverseTransformPosition(P);
+			if (FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f) { P = FVector(0, 0, -10000); }
+		}
 		if (i < Active || !bSnowParked) { SnowFlakes[i]->SetWorldLocation(P); }
 	}
 }
@@ -1095,8 +1109,10 @@ void AWRDirector::Tick(float DeltaSeconds)
 		}
 	}
 	if (HazardLight) { HazardLight->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 5.f : 0.f); }
+	if (RealHazard) { RealHazard->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 9.f : 0.f); }
 
-	if ((CurStage == TEXT("car_interior") && !Seq.IsValid()) || bSeqScroll)
+	if (bSeqScroll && bLookReal) { ScrollReal(Dt); }
+	else if ((CurStage == TEXT("car_interior") && !Seq.IsValid()) || bSeqScroll)
 	{
 		for (USceneComponent* G : Scrollers)
 		{

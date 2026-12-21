@@ -126,6 +126,13 @@ int32 UWRFindArtCommandlet::Main(const FString& Params)
 		}
 		Out += g == 0 ? TEXT("  },\n") : TEXT("  }\n");
 	}
+	{
+		// the "wreck" section (the realistic opening scene) is set by hand: carry it over exactly as it is
+		FString Old;
+		FFileHelper::LoadFileToString(Old, *JsonPath);
+		const int32 At = Old.Find(TEXT("\"wreck\":"));
+		if (At != INDEX_NONE) { Out.RemoveFromEnd(TEXT("\n")); Out += TEXT(",\n  ") + Old.Mid(At).TrimEnd().Replace(TEXT("\r\n"), TEXT("\n")); Out.RemoveFromEnd(TEXT("}")); }
+	}
 	Out += TEXT("}\n");
 	UE_LOG(LogWhiteout, Display, TEXT("WRFindArt: %d slots already set, %d %s, %d with nothing to use"), Filled, Suggested, bWrite ? TEXT("filled in now") : TEXT("could be filled (run FindArt.bat write)"), Empty);
 	if (bWrite && Suggested > 0)
