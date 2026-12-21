@@ -121,6 +121,7 @@ void AWRDirector::BeginPlay()
 	bNoIntro = AutoSteps > 0 || !AutoEvent.IsEmpty() || FParse::Param(Cmd, TEXT("WRNoIntro"));
 	FParse::Value(Cmd, TEXT("WRWalkTimeScale="), WalkTimeScale);
 
+	InitProfile();
 	Game = NewObject<UWRGame>(this);
 	{
 		TArray<FString> Places;
@@ -210,13 +211,16 @@ void AWRDirector::NewRun()
 		Seed = Seed % 1000000u + 1u; // short enough to read out and type back in
 	}
 	AutoPolicy = Seed ^ 0x9E3779B9u;
-	FString OpeningId = TEXT("wreck");
-	FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); // -WROpening=avalanche
+	FString OpeningId = MenuOpening;
+	static bool bFlagRead = false;
+	if (!bFlagRead) { bFlagRead = true; FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); } // -WROpening=avalanche: the first run only
+	bRecorded = false; NewlyUnlocked.Reset();
 	Game->NewRun(Data, Seed, OpeningId);
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();
 	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
 	ClearSeqProps();
+	if (bMenu) { ShowMenuBackdrop(); return; }
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
 	Seq.Reset();
 	bRealIntro = false;
@@ -240,6 +244,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	FString Stage = S.Stage;
 	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
 	const bool bEnding = S.Type == EWRScreenType::Ending;
+	if (bEnding) { RecordRun(); }
 	bEndingLayout = bEnding;
 	const bool bFail = bEnding && S.Stage != TEXT("coast");
 

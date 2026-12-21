@@ -4,7 +4,7 @@
 // Usage: node reference/trace.js [runs] [outfile] [opening]
 'use strict';
 const fs = require('fs'); const path = require('path');
-const { Game, loadData } = require('./engine.js');
+const { Game, loadData } = require('./engine.js'); const { Profile } = require('./profile.js');
 const data = loadData(path.join(__dirname, '..', 'data'));
 const runs = +process.argv[2] || 300; const out = process.argv[3] || path.join(__dirname, 'trace_js.txt'); const openingId = process.argv[4] || 'wreck';
 
@@ -34,7 +34,8 @@ function describe(s) {
   }
   return o;
 }
-const parts = []; const endings = {};
+// every run also goes into one profile, so the unlock rules are compared too
+const parts = []; const endings = {}; const profile = new Profile(data);
 for (let i = 1; i <= runs; i++) {
   const seed = (i * 7919) >>> 0; const pr = mulberry32((seed ^ 0x9E3779B9) >>> 0);
   const g = new Game(data, seed, openingId); parts.push(`== seed ${seed}\n`); let guard = 0;
@@ -64,6 +65,8 @@ for (let i = 1; i <= runs; i++) {
     }
     parts.push('> ' + step + '\n');
   }
+  const sum = g.summary(); const won = profile.record(sum);
+  parts.push(profile.describe(sum, won, mulberry32(seed)()));
   endings[g.screen.result] = (endings[g.screen.result] || 0) + 1;
 }
 fs.writeFileSync(out, parts.join(''), 'utf8');

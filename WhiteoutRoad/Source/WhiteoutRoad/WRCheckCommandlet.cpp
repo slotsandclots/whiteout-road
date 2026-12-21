@@ -60,6 +60,9 @@ int32 UWRCheckCommandlet::Main(const FString& Params)
 	int64 Screens = 0;
 	int32 Stuck = 0;
 	FString Trace;
+	// every traced run also goes into one profile (in memory only), so the unlock rules are compared too
+	FWRProfile Profile;
+	Profile.Init(Data->Unlocks, Data->Openings);
 
 	for (int32 i = 1; i <= Runs; ++i)
 	{
@@ -95,8 +98,25 @@ int32 UWRCheckCommandlet::Main(const FString& Params)
 				break;
 			}
 		}
+		if (bTrace && Game->GetScreen().Type == EWRScreenType::Ending)
+		{
+			const FWRRunSummary Sum = Game->GetSummary();
+			const TArray<FString> Won = Profile.Record(Sum);
+			uint32 Roll = Seed;
+			Trace += Profile.Describe(Sum, Won, UWRGame::Mulberry(Roll));
+		}
 		Endings.FindOrAdd(Game->GetScreen().Type == EWRScreenType::Ending ? Game->GetScreen().Result : FString(TEXT("(did not finish)"))) += 1;
 		for (const FString& Ev : Game->GetSeenEvents()) { SeenEvents.Add(Ev); }
+	}
+
+	{
+		// what is written to the save file must read back as the same profile
+		FWRProfile Again;
+		Again.Init(Data->Unlocks, Data->Openings);
+		if (!Again.FromJson(Profile.ToJson()) || Again.ToJson() != Profile.ToJson())
+		{
+			Problems.Add(TEXT("the save file does not read back as it was written"));
+		}
 	}
 
 	Endings.KeySort([](const FString& A, const FString& B) { return A < B; });

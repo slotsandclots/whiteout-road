@@ -1,0 +1,52 @@
+{
+  "first": "wreck",
+  "historyMax": 50,
+  "random": {
+    "label": "Let the road decide",
+    "hint": "One of the openings you have, at random. The ones you have seen least come up most."
+  },
+  "openings": [
+    {
+      "id": "wreck",
+      "card": "Forty-one people on an evacuation bus, and a mountain road that is not there any more."
+    },
+    {
+      "id": "avalanche",
+      "card": "The last night at a ski lodge. Then the mountain comes down.",
+      "when": { "runs": 1 }
+    },
+    {
+      "id": "checkpoint",
+      "card": "Two hundred cars, one bridge, and soldiers who have stopped answering questions.",
+      "when": { "arrived": 1 },
+      "after": 2
+    },
+    {
+      "id": "iceroad",
+      "card": "Eleven miles of plowed ice, and yours is the last truck on it.",
+      "when": { "emptyTank": 1 },
+      "after": 3
+    },
+    {
+      "id": "hospital",
+      "card": "You wake up in a ward. Almost everybody else has gone.",
+      "when": { "fever": 1 },
+      "after": 4
+    },
+    {
+      "id": "funeral",
+      "card": "Your father's funeral. Halfway through the prayers, the roof comes down.",
+      "when": { "alone": 1 },
+      "after": 5
+    }
+  ],
+  "results": {
+    "arrived": "Reached Port Ansel",
+    "what_you_ate": "Reached Port Ansel, and will not say how",
+    "starved": "Starved",
+    "out_of_gas": "Ran out of gas",
+    "raided": "Killed in a raid",
+    "killed": "Died of wounds",
+    "abandoned": "Left behind by the crew"
+  }
+}

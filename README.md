@@ -28,6 +28,7 @@ epilogues, five ways to fail, and one bad arrival.
 - `moves.json`: how the survivors get out of the bus, as key poses over time (`WRPoseAnim` plays them).
 - `radio_lines.json`: the voice on the bus radio in the opening: words, and seconds after the crash. Voices are made with `tools/radio`.
 - `wreck_people.json`: which body, clothes and hair each person has in the realistic wreck scene.
+- `unlocks.json`: which opening is there from the start, what unlocks the others, their line on the start screen, how each result is worded in the run history.
 - `ending.json`: arrival text, ledger, the player's closing lines, the bad arrival, and the fail endings.
 
 ### Event shape
@@ -66,7 +67,7 @@ The radio and the men are never explained; keep it that way. Crews differ by ope
 One file each: `data/opening_<id>.json` (`wreck`, `avalanche`, `checkpoint`, `hospital`, `iceroad`, `funeral`). `node reference/validate.js` checks them;
 `node reference/simulate.js 3000 sensible <id>` plays them. Order: cinematic, survivors, dilemma, car, salvage, boarding, last look.
 
-- `start`: overrides for this opening: `res`, `morale`, `items`, `flags`. `unlock`: a note for the later unlock system; nothing reads it yet.
+- `start`: overrides for this opening: `res`, `morale`, `items`, `flags`. `unlock`: how the opening is unlocked, in words; the start screen shows it while it is locked. The rule itself is in `unlocks.json`.
 - `crew`: who is here, in the order their `look` lines are read. Each entry is laid over the companion with the same id in `companions.json` (one level deep, so `epilogues` is replaced whole), or is a complete new companion. Without `crew` the six companions are used as they are.
   Extra keys: `boardFx` and `boardText` (what getting in with this person costs; `who` is `actor`).
 - `cars`: this opening's own cars, same shape as in `config.json`. Without it, the four standard cars. A car with a new id also needs `arrival`, its line for the ending.
@@ -74,6 +75,26 @@ One file each: `data/opening_<id>.json` (`wreck`, `avalanche`, `checkpoint`, `ho
 - `loads`: `[{ id, text, fx }]`, one is picked at random when the car is shown.
 - `radio`: optional list of radio lines the opening's cinematic may play; the rules ignore it.
 - `salvage.timeUp`, `boarding.waiting` ("Still on the slope"), `survivors.next` (button), `survivors.title`, `salvage.title`: wording that differs from the wreck.
+
+### Unlocking and the profile
+
+The Wreck is open from the start. The others are opened by what happens in finished runs, and each also opens after a number
+of finished runs whatever happened, so nobody gets stuck.
+
+| Opening | Opens when | Or after |
+| --- | --- | --- |
+| Avalanche | any run is finished | |
+| Checkpoint | you reach the coast | 2 runs |
+| Ice Road | the tank runs dry on the road | 3 runs |
+| Hospital | a companion dies of sickness | 4 runs |
+| Funeral | you reach the coast with nobody else in the car | 5 runs |
+
+In `unlocks.json`, `when` compares totals over all finished runs (`runs`, `arrived`, `alone`, `fever`, `emptyTank`, `saved`, `ledger`), `after` is the number of runs.
+`reference/profile.js` is the tested version of these rules; `node reference/career.js` plays whole careers and shows how many runs each opening takes.
+
+The game opens on a start screen: the openings, a random one ("Let the road decide", which prefers the ones you have played least and never repeats the last), and your past runs.
+The profile is `WhiteoutRoad/Saved/SaveGames/WhiteoutRoad.json`, a few KB, with the last 50 runs and a `.bak` of the version before. **Do not delete that folder when cleaning up `Saved`.**
+A run is recorded when it ends; leaving one halfway records nothing.
 
 ## The loop
 
@@ -138,11 +159,14 @@ With a file, the line lasts as long as the voice; without one it is a timed subt
 Test flags: `-WRAutoEvent=<event id|mirror|ending>` plays on until that comes up, `-WRAutoChoice=<id> -WRAutoChoiceAt=<sec>`
 makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the crash,
 `-WRSeqFrom=<sec>` starts it part way through, `-WRLowPoly` forces the simple look of the wreck.
-`-WROpening=<id>` starts with another opening (default `wreck`).
+`-WROpening=<id>` starts with another opening (default `wreck`), locked or not.
+Any `-WR...` flag skips the start screen; `-WRMenu` shows it anyway. Runs that play themselves are never recorded; `-WRNoSave` does the same for any run, and `-WRSave=<file>` uses another save file.
 
 | Source file (`WhiteoutRoad/Source/WhiteoutRoad`) | Role |
 | --- | --- |
 | `WRGame` | The rules (`UWRGame`): a 1:1 port of `reference/engine.js`. One screen out, one input in. |
+| `WRProfile` | What is kept between runs: unlocks, totals, history and the save file. The rules are a port of `reference/profile.js`. |
+| `WRMenu.cpp` | The director's side of the start screen: when it is up, starting a run from it, recording a finished run. |
 | `WRScreen.h` | The screen struct the UI draws. |
 | `WRJson` | Small JSON reader that keeps key order, so the port reads data the way the reference does. |
 | `WRWalk.cpp` | The first-person walk: builds the four kinds of site, collision, pickups, the light timer. Part of `WRDirector`. |

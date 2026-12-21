@@ -38,7 +38,7 @@ class Game {
       res: { ...c.start.res }, items: {}, flags: {}, morale: c.start.morale,
       car: null, carCond: c.car.maxCondition,
       party: [], people: {}, ledger: [], seen: [], recentDead: [], guards: [], watch: 0,
-      camp: null, restNight: false, pendingCost: 0, over: null
+      camp: null, restNight: false, pendingCost: 0, over: null, fever: 0
     };
     this.S.people.player = this.newPerson({ id: 'player', short: 'you', name: 'You', skill: null, flaw: null });
     for (const comp of data.companions) this.S.people[comp.id] = this.newPerson(comp);
@@ -355,6 +355,7 @@ class Game {
           if (p.health >= 3) {
             if (id === 'player') { S.over = 'killed'; return this.endFail(); }
             report.push(`${p.short} died in the night. The ${p.kind === 'sick' ? 'fever' : 'wound'} was never treated.`);
+            if (p.kind === 'sick') S.fever += 1;
             this.kill(id, `Died of ${p.kind === 'sick' ? 'fever' : 'an untreated wound'} at ${this.node().name}, day ${S.day}.`);
           } else report.push(`${id === 'player' ? 'You are' : p.short + ' is'} worse this morning. ${id === 'player' ? 'You need' : 'They need'} medicine.`);
         }
@@ -672,6 +673,12 @@ class Game {
   }
 
   // ================= ENDINGS =================
+  // What the profile keeps of a finished run (reference/profile.js). Only valid on the ending screen.
+  summary() {
+    const S = this.S;
+    return { opening: this.D.opening.id, seed: this.seed, result: this.screen.result, day: S.day, place: this.node().name,
+      alive: this.comps().map(id => this.P(id).short), ledger: S.ledger.length, fever: S.fever, emptyTank: S.seen.includes('x_empty_tank') };
+  }
   ledgerOut() { return this.S.ledger.map(l => ({ name: l.name, line: l.line })); }
   endArrival() {
     const S = this.S; const E = this.D.ending; const a = E.arrival; S.phase = 'ending';
@@ -703,6 +710,6 @@ class Game {
 
 function loadData(dir) {
   const fs = require('fs'); const rd = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
-  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: rd('events'), ending: rd('ending'), scavenge: rd('scavenge') };
+  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: rd('events'), ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks') };
 }
 module.exports = { Game, loadData };

@@ -1,0 +1,223 @@
+// What is kept between runs. The rules follow reference/profile.js function by function.
+#include "WRProfile.h"
+#include "WhiteoutRoad.h"
+#include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+
+namespace
+{
+	const TCHAR* WRCounters[] = { TEXT("runs"), TEXT("arrived"), TEXT("alone"), TEXT("fever"), TEXT("emptyTank"), TEXT("saved"), TEXT("ledger") };
+
+	bool WRReachedCoast(const FString& Result) { return Result == TEXT("arrived") || Result == TEXT("what_you_ate"); }
+
+	FString WRQuote(const FString& S)
+	{
+		FString Out = TEXT("\"");
+		for (int32 i = 0; i < S.Len(); ++i)
+		{
+			const TCHAR C = S[i];
+			if (C == '"' || C == '\\') { Out.AppendChar('\\'); Out.AppendChar(C); }
+			else if (C == '\n') { Out += TEXT("\\n"); }
+			else if (C >= 32) { Out.AppendChar(C); }
+		}
+		return Out + TEXT("\"");
+	}
+	FString WRQuoteList(const TArray<FString>& List)
+	{
+		TArray<FString> Bits;
+		for (const FString& S : List) { Bits.Add(WRQuote(S)); }
+		return TEXT("[") + FString::Join(Bits, TEXT(", ")) + TEXT("]");
+	}
+	int32 WRCount(const FWRJ& J) { return FMath::Max(0, J.I()); }
+}
+
+void FWRProfile::Init(const FWRJ& InRules, const TMap<FString, FWRJ>& InOpenings)
+{
+	Rules = &InRules;
+	Files = &InOpenings;
+	Unlocked.Reset(); Totals.Reset(); Openings.Reset(); History.Reset();
+	Refresh();
+}
+
+TArray<FString> FWRProfile::Ids() const
+{
+	TArray<FString> Out;
+	for (const FWRJ& R : (*Rules)[TEXT("openings")].Arr) { if (Files->Contains(R[TEXT("id")].S())) { Out.Add(R[TEXT("id")].S()); } }
+	return Out;
+}
+
+FString FWRProfile::Title(const FString& Id) const
+{
+	const FWRJ* O = Files->Find(Id);
+	return O ? (*O)[TEXT("title")].S() : Id;
+}
+
+bool FWRProfile::Met(const FWRJ& R) const
+{
+	if (R[TEXT("id")].S() == (*Rules)[TEXT("first")].S()) { return true; }
+	if (R[TEXT("after")].Truthy() && Total(TEXT("runs")) >= R[TEXT("after")].I()) { return true; }
+	const FWRJ& When = R[TEXT("when")];
+	if (!When.IsObj()) { return false; }
+	for (int32 i = 0; i < When.Keys.Num(); ++i) { if (Total(When.Keys[i]) < When.Vals[i].I()) { return false; } }
+	return true;
+}
+
+TArray<FString> FWRProfile::Refresh()
+{
+	TArray<FString> Won;
+	for (const FString& Id : Ids()) { if (!Unlocked.Contains(Id) && Met(Rule(Id))) { Won.Add(Id); } }
+	Unlocked.Append(Won);
+	return Won;
+}
+
+TArray<FString> FWRProfile::Record(const FWRRunSummary& S)
+{
+	const bool bHome = WRReachedCoast(S.Result);
+	auto Add = [this](const TCHAR* Key, int32 N) { Totals.FindOrAdd(FString(Key)) += N; };
+	Add(TEXT("runs"), 1); Add(TEXT("ledger"), S.Ledger); Add(TEXT("fever"), S.Fever);
+	if (S.bEmptyTank) { Add(TEXT("emptyTank"), 1); }
+	if (bHome)
+	{
+		Add(TEXT("arrived"), 1); Add(TEXT("saved"), S.Alive.Num());
+		if (!S.Alive.Num()) { Add(TEXT("alone"), 1); }
+	}
+	FWROpeningStats& O = Openings.FindOrAdd(S.Opening);
+	O.Plays += 1;
+	if (bHome) { O.Arrived += 1; O.Best = FMath::Max(O.Best, S.Alive.Num()); }
+	History.Add(S);
+	while (History.Num() > (*Rules)[TEXT("historyMax")].I()) { History.RemoveAt(0); }
+	return Refresh();
+}
+
+FString FWRProfile::PickRandom(double Roll) const
+{
+	TArray<FString> List;
+	for (const FString& Id : Ids()) { if (Unlocked.Contains(Id)) { List.Add(Id); } }
+	if (!List.Num()) { return (*Rules)[TEXT("first")].S(); }
+	if (List.Num() > 1 && History.Num()) { List.Remove(History.Last().Opening); }
+	TArray<double> Weights;
+	double T = 0.0;
+	for (const FString& Id : List) { Weights.Add(1.0 / (1 + Stats(Id).Plays)); T += Weights.Last(); }
+	T *= Roll;
+	for (int32 i = 0; i < List.Num(); ++i)
+	{
+		T -= Weights[i];
+		if (T < 0) { return List[i]; }
+	}
+	return List.Last();
+}
+
+FString FWRProfile::Hint(const FString& Id) const
+{
+	const FWRJ* O = Files->Find(Id);
+	const FString Text = O ? (*O)[TEXT("unlock")].S() : FString();
+	const FWRJ& After = Rule(Id)[TEXT("after")];
+	if (!After.Truthy()) { return Text; }
+	return FString::Printf(TEXT("%s, or finish %d runs (%d so far)"), *Text, After.I(), FMath::Min(Total(TEXT("runs")), After.I()));
+}
+
+FString FWRProfile::Line(const FWRRunSummary& S) const
+{
+	const bool bHome = WRReachedCoast(S.Result);
+	const FWRJ& Known = (*Rules)[TEXT("results")][S.Result];
+	FString Out = Known.Truthy() ? Known.S() : S.Result;
+	if (!bHome) { Out += FString::Printf(TEXT(" at %s, day %d"), *S.Place, S.Day); }
+	Out += TEXT(". ");
+	if (bHome) { Out += (S.Alive.Num() ? TEXT("With ") + FString::Join(S.Alive, TEXT(", ")) : FString(TEXT("Alone"))) + TEXT(". "); }
+	return Out + FString::Printf(TEXT("%d in the ledger."), S.Ledger);
+}
+
+FString FWRProfile::Describe(const FWRRunSummary& S, const TArray<FString>& Won, double Roll) const
+{
+	FString Out = FString::Printf(TEXT("Y:%s|%lld|%s|%d|%s|%s|%d|%d|%d\n"), *S.Opening, S.Seed, *S.Result, S.Day, *S.Place, *FString::Join(S.Alive, TEXT(",")), S.Ledger, S.Fever, S.bEmptyTank ? 1 : 0);
+	Out += TEXT("YH:") + Line(S) + TEXT("\n");
+	Out += TEXT("YW:") + FString::Join(Won, TEXT(",")) + TEXT("\n");
+	TArray<FString> Bits;
+	for (const TCHAR* K : WRCounters) { Bits.Add(FString::FromInt(Total(K))); }
+	Out += FString::Printf(TEXT("YT:%s|%s|%d\n"), *FString::Join(Bits, TEXT(",")), *FString::Join(Unlocked, TEXT(",")), History.Num());
+	Out += TEXT("YR:") + PickRandom(Roll) + TEXT("\n");
+	for (const FString& Id : Ids()) { if (!Unlocked.Contains(Id)) { Out += FString::Printf(TEXT("YL:%s|%s\n"), *Id, *Hint(Id)); } }
+	return Out;
+}
+
+// ------------------------------------------------------------------ the save file
+
+FString FWRProfile::DefaultPath()
+{
+	return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"), TEXT("WhiteoutRoad.json"));
+}
+
+FString FWRProfile::ToJson() const
+{
+	FString Out = TEXT("{\n\"version\": 1,\n\"unlocked\": ") + WRQuoteList(Unlocked) + TEXT(",\n\"totals\": {");
+	TArray<FString> Bits;
+	for (const TCHAR* K : WRCounters) { Bits.Add(FString::Printf(TEXT("%s: %d"), *WRQuote(K), Total(K))); }
+	Out += FString::Join(Bits, TEXT(", ")) + TEXT("},\n\"openings\": {");
+	Bits.Reset();
+	for (const TPair<FString, FWROpeningStats>& O : Openings)
+	{
+		Bits.Add(FString::Printf(TEXT("%s: {\"plays\": %d, \"arrived\": %d, \"best\": %d}"), *WRQuote(O.Key), O.Value.Plays, O.Value.Arrived, O.Value.Best));
+	}
+	Out += FString::Join(Bits, TEXT(", ")) + TEXT("},\n\"history\": [\n");
+	Bits.Reset();
+	for (const FWRRunSummary& S : History)
+	{
+		FString One = FString::Printf(TEXT("{\"opening\": %s, \"seed\": %lld, \"result\": %s, "), *WRQuote(S.Opening), S.Seed, *WRQuote(S.Result));
+		One += FString::Printf(TEXT("\"day\": %d, \"place\": %s, \"alive\": %s, "), S.Day, *WRQuote(S.Place), *WRQuoteList(S.Alive));
+		One += FString::Printf(TEXT("\"ledger\": %d, \"fever\": %d, \"emptyTank\": %s, \"date\": %s}"), S.Ledger, S.Fever, S.bEmptyTank ? TEXT("true") : TEXT("false"), *WRQuote(S.Date));
+		Bits.Add(One);
+	}
+	return Out + FString::Join(Bits, TEXT(",\n")) + TEXT("\n]\n}\n");
+}
+
+bool FWRProfile::FromJson(const FString& Text)
+{
+	FWRJ J;
+	if (!FWRJ::Parse(Text, J) || !J.IsObj() || J[TEXT("version")].I() < 1 || !J[TEXT("totals")].IsObj()) { return false; }
+	Unlocked.Reset(); Totals.Reset(); Openings.Reset(); History.Reset();
+	// an opening whose file is missing today stays unlocked for the day it is back
+	for (const FString& Id : J[TEXT("unlocked")].Strings()) { if (!Id.IsEmpty()) { Unlocked.AddUnique(Id); } }
+	for (const TCHAR* K : WRCounters) { Totals.Add(FString(K), WRCount(J[TEXT("totals")][K])); }
+	const FWRJ& Os = J[TEXT("openings")];
+	for (int32 i = 0; i < Os.Keys.Num(); ++i)
+	{
+		FWROpeningStats O;
+		O.Plays = WRCount(Os.Vals[i][TEXT("plays")]); O.Arrived = WRCount(Os.Vals[i][TEXT("arrived")]); O.Best = WRCount(Os.Vals[i][TEXT("best")]);
+		Openings.Add(Os.Keys[i], O);
+	}
+	for (const FWRJ& H : J[TEXT("history")].Arr)
+	{
+		FWRRunSummary S;
+		S.Opening = H[TEXT("opening")].S(); S.Seed = (int64)H[TEXT("seed")].N(); S.Result = H[TEXT("result")].S();
+		S.Day = WRCount(H[TEXT("day")]); S.Place = H[TEXT("place")].S(); S.Alive = H[TEXT("alive")].Strings();
+		S.Ledger = WRCount(H[TEXT("ledger")]); S.Fever = WRCount(H[TEXT("fever")]); S.bEmptyTank = H[TEXT("emptyTank")].Truthy(); S.Date = H[TEXT("date")].S();
+		History.Add(S);
+	}
+	Refresh(); // the rules may have changed since it was written
+	return true;
+}
+
+bool FWRProfile::Load(const FString& Path)
+{
+	for (const FString& Try : { Path, Path + TEXT(".bak") })
+	{
+		FString Text;
+		if (!FPaths::FileExists(Try) || !FFileHelper::LoadFileToString(Text, *Try)) { continue; }
+		if (FromJson(Text)) { return true; }
+		UE_LOG(LogWhiteout, Warning, TEXT("The save file %s is damaged."), *Try);
+		// keep it aside instead of writing over it
+		IFileManager::Get().Move(*(Try + TEXT(".damaged")), *Try, true);
+	}
+	return false;
+}
+
+bool FWRProfile::Save(const FString& Path) const
+{
+	IFileManager& Disk = IFileManager::Get();
+	const FString New = Path + TEXT(".new");
+	Disk.MakeDirectory(*FPaths::GetPath(Path), true);
+	if (!FFileHelper::SaveStringToFile(ToJson(), *New, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) { return false; }
+	if (FPaths::FileExists(Path)) { Disk.Move(*(Path + TEXT(".bak")), *Path, true); }
+	return Disk.Move(*Path, *New, true);
+}
