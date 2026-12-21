@@ -88,7 +88,7 @@ def check(name, m):
                 v = size(sub(f[k], fr[i - 1][k])) * FPS
                 if v > 330: bad.append('%.2f s: %s moves %.0f cm/s' % (i / FPS, k, v))
             for s in 'LR':
-                if at(tr['sole' + s], i / FPS)[0] < 1 and f['ft' + s][2] < 12 and size(sub(f['ft' + s], fr[i - 1]['ft' + s])) > 0.15 and at(tr['foot' + s], i / FPS)[2] < 9.5: bad.append('%.2f s: foot %s slides' % (i / FPS, s))
+                if at(tr['sole' + s], i / FPS)[0] < 1 and f['ft' + s][2] < 12 and size(sub(f['ft' + s], fr[i - 1]['ft' + s])[:2] + [0]) > 0.15 and at(tr['foot' + s], i / FPS)[2] < 9.5: bad.append('%.2f s: foot %s slides' % (i / FPS, s))
     return bad
 
 def draw(clips, path):
