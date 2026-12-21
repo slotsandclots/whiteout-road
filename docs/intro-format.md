@@ -29,9 +29,9 @@ Shots last as long as what is said in them, so times are written relative to a s
 - `people`: somebody new, `like` a person of `wreck_people.json` with other clothes colours in `tint`. `hold`: a mesh in the right hand. `crew`: use the crew's own recipe for that name if there is one.
 - `roads`, `rails`, `trees` (`keep`: rectangles left empty).
 - `cars`: `v` is a vehicle of `art.json`. `paint`, `snow` (middle, half length, half width of the snow on its roof), `lamps` (`head`, `tail`, `cabin` in candela, `on`, `off`), `ride` (`t`, `to`, `speed`), or `keys` as for props.
-- `props`: `box`, `sphere` or `cylinder`; `glow` makes one shine. See below for the rest. `lights`: a spot if it has `to`, otherwise a point; `panel` shows the lamps, `mast` the pole.
+- `props`: `box`, `sphere` or `cylinder`; `glow` makes one shine. With `sway` (pitch, yaw, roll) it moves in the wind around `at`, and `hang` is where its middle is from there. See below for the rest. `lights`: a spot if it has `to`, otherwise a point; `panel` shows the lamps, `mast` the pole.
 - `cast`: `who`, `at`, `yaw`, seen `from` and `until`, `seat` in a car, `sit` (how high the hips are, on anything else), `wears` (small shapes on a bone), `torch`, `coat` (basic-shape look only), and what they do in `does`: `go` along points at a `speed`, `face` a direction, `move` (one from the file named in `moves`; `hold` keeps its last pose, `ready` is a time from which they wait in its first pose), `stop`, `place`. The same person may appear in several shots, as separate entries. Nobody and nothing may appear or vanish inside a shot: `from`, `until` and a prop's `on` and `off` belong on a cut, and people come out of a car, from behind something or from outside the frame.
-- `sounds`: `loop` on `wind`, `bed`, `extra` or `music` (an empty `sound` fades it out), or `once`. `weather`, `dry` (no snow inside that `car`, or inside a `box`: two corners, x y z x y z), `fades` (from, to, darkness at each end).
+- `sounds`: `loop` on `wind`, `bed`, `extra` or `music` (an empty `sound` fades it out), or `once`. `after`: a loop that goes on over the opening's screens until day one. `weather`, `dry` (no snow inside that `car`, or inside a `box`: two corners, x y z x y z), `fades` (from, to, darkness at each end).
 
 ## Props that do more
 
@@ -48,7 +48,13 @@ Shots last as long as what is said in them, so times are written relative to a s
 
 `make`: a name, then `len`, `peak`, `loop`, and `layers` added together. A layer is a tone (`hz`, or [start, end]; `harm`: how many overtones) or noise (`noise`: any number), filtered by `low` and `high`, and shaped by `at` (delay), `len`, `in` (attack), `fade` (how fast it dies), `beat` ([times a second, depth]) and `vol`. They are made when the intro is built, so there is no file to ship.
 
+## Using a set without an intro
+
+`AWRDirector::BuildSet(J, Land, bReal, Named)` builds only the `roads`, `rails`, `trees`, `cars`, `props` (with their `kits`) and `lights` of a block like this under a group. It has no timeline: everything in the block is there and lit, whatever its `on` and `off` say, and nothing moves, flickers or dims.
+
 ## Movements
+
+A movement may have `toeL` and `toeR`, which way a foot points in degrees, for somebody who steps round (`step_round`). People never turn on the spot by `face` where it can be seen: use such a movement.
 
 `data/moves_<opening>.json`, in the format of `data/moves.json`. The Checkpoint's are written by `tools/anim/make_intro_moves.py`.
 `python3 tools/anim/check_game_moves.py data/moves_checkpoint.json --draw out.png` checks and draws them without Unreal.

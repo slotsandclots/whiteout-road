@@ -44,7 +44,7 @@ protected:
 /** One movement from data/moves.json: where hips, hands, feet and head are over time. See the note in that file. */
 struct FWRMove
 {
-	enum ETrack { Hips, Lean, TurnBy, Tilt, Bend, Twist, Head, HandL, HandR, ElbowL, ElbowR, PalmL, PalmR, ArmL, ArmR, FootL, FootR, KneeL, KneeR, LegL, LegR, SoleL, SoleR, ChestL, ChestR, Count };
+	enum ETrack { Hips, Lean, TurnBy, Tilt, Bend, Twist, Head, HandL, HandR, ElbowL, ElbowR, PalmL, PalmR, ArmL, ArmR, FootL, FootR, KneeL, KneeR, LegL, LegR, SoleL, SoleR, ChestL, ChestR, ToeL, ToeR, Count };
 	struct FTrack { TArray<float> T; TArray<FVector> V; };
 	float Length = 0.f;
 	FTrack Tracks[Count];

@@ -157,7 +157,9 @@ namespace
 	struct FInDry { FBox Room; float From = -1.e6f, Until = 1.e6f; };
 	/** A camera that travels with a car or a prop. */
 	struct FInCarried { TWeakObjectPtr<USceneComponent> By; int32 Cam = 0; float Time = 0.f; FVector P0, P1, L0, L1; float Roll0 = 0.f, Roll1 = 0.f; };
-	struct FInScene { FVector O; TArray<FInActor> Actors; TArray<FInRide> Rides; TArray<FInMover> Movers; TArray<FInLamp> Lamps; TArray<FInSwitch> Switches; TArray<FInDry> Dry; TArray<FInCarried> Carried; };
+	/** Something loose that moves in the wind: cloth, a hanging lamp. Turns round the point it hangs from. */
+	struct FInSway { TWeakObjectPtr<USceneComponent> Part; FRotator Rest, By; };
+	struct FInScene { FVector O; TArray<FInActor> Actors; TArray<FInRide> Rides; TArray<FInMover> Movers; TArray<FInLamp> Lamps; TArray<FInSwitch> Switches; TArray<FInDry> Dry; TArray<FInCarried> Carried; TArray<FInSway> Sways; };
 
 	void InMoverAt(const FInMover& M, float T, FInPose& Out)
 	{
@@ -370,47 +372,16 @@ static void InMake(UWRAudio* Audio, const FWRJ& All)
 	}
 }
 
-TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
+/**
+ * The roads, rails, trees, vehicles, props and lights of a set written as data, under Land, whose place is the origin of
+ * every position in J. Touches nothing else, so a stage can be built with it too. Named gets the vehicles by their ids.
+ * Without Hooks nothing is timed: everything in J is there and lit, so leave out what should not be seen.
+ */
+void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMap<FString, USceneComponent*>& Named, const FWRSetHooks* Hooks)
 {
-	FWRJ J;
-	const FString File = FPaths::Combine(UWRGame::DefaultDataDir(), FString::Printf(TEXT("intro_%s.json"), *OpeningId));
-	if (!FPaths::FileExists(File)) { return nullptr; } // this opening has no acted intro: it starts on its first screen
-	if (!FWRJ::Load(File, J)) { UE_LOG(LogWhiteout, Warning, TEXT("Intro: %s could not be read."), *File); return nullptr; }
-	ClearSeqProps();
-	InSounds(Audio);
-	InMake(Audio, J[TEXT("make")]);
-
-	// ---------- which look
-	bool bReal = bRealWreck;
-	if (bReal)
-	{
-		TSet<FString> Paths;
-		InPaths(J, Paths);
-		for (const FString& P : Paths) { if (!FPackageName::DoesPackageExist(P)) { bReal = false; UE_LOG(LogWhiteout, Warning, TEXT("Art: the intro needs %s, which is not on this machine."), *P); } }
-	}
-	UE_LOG(LogWhiteout, Display, TEXT("Intro '%s': %s look."), *OpeningId, bReal ? TEXT("realistic") : TEXT("low-poly"));
-	bRealIntro = bReal;
-	SnowBus = nullptr;
-	// the file's own people and vehicles join those of the wreck
-	if (bReal)
-	{
-		const FWRJ& People = J[TEXT("people")];
-		for (int32 i = 0; i < People.Keys.Num(); ++i)
-		{
-			// somebody of the crew may have a recipe of their own by now ("crew"): then they look the same here as in the game
-			if (People.Vals[i][TEXT("crew")].B() && WreckPeople.Has(*People.Keys[i])) { continue; }
-			// "like" somebody of the wreck, with some of the clothes in another colour
-			FWRJ Copy = People.Vals[i].Has(TEXT("like")) ? WreckPeople[People.Vals[i][TEXT("like")].S()] : People.Vals[i];
-			const FWRJ& Tint = People.Vals[i][TEXT("tint")];
-			for (int32 k = 0; k < Copy.Keys.Num(); ++k)
-			{
-				if (Copy.Keys[k] != TEXT("parts")) { continue; }
-				for (FWRJ& Part : Copy.Vals[k].Arr) { if (Tint.Has(*Part[TEXT("part")].S())) { InTint(Part, Tint[Part[TEXT("part")].S()]); } }
-			}
-			if (People.Vals[i].Has(TEXT("hold"))) { InPut(Copy, TEXT("hold"), People.Vals[i][TEXT("hold")]); }
-			InPut(WreckPeople, People.Keys[i], Copy);
-		}
-	}
+	const auto Switch = [Hooks](USceneComponent* C, const FWRJ& E) { if (Hooks) { Hooks->Switch(C, E); } };
+	const auto Mover = [Hooks](USceneComponent* C, const FWRJ& E, const FVector& At, const FRotator& Rot, const FVector& Scale, const FVector& Off) { if (Hooks) { Hooks->Mover(C, E, At, Rot, Scale, Off); } };
+	const auto Dim = [Hooks](ULightComponent* Light, UStaticMeshComponent* Shape, const FLinearColor& Color, float Full, const FWRJ& E) { if (Hooks) { Hooks->Dim(Light, Shape, Color, Full, E); } };
 	FWRJ Vehicles = WreckArt[TEXT("vehicles")];
 	for (const FWRJ& C : J[TEXT("cars")].Arr)
 	{
@@ -420,104 +391,6 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 		InPut(Vehicles, TEXT("intro_") + C[TEXT("id")].S(), V);
 	}
 	if (bReal) { InPut(WreckArt, TEXT("vehicles"), Vehicles); }
-
-	TSharedPtr<FWRSequence> Out = MakeShared<FWRSequence>();
-	FWRSequence& S = *Out;
-	S.Name = J[TEXT("name")].S();
-	S.bTextShown = true;
-
-	// ---------- the clock: every shot is as long as what is said in it
-	FInClock Clk;
-	{
-		FWRJ RadioLines;
-		FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("radio_lines.json")), RadioLines);
-		const TArray<FWRJ>& Paras = Game->GetOpening()[TEXT("cinematic")].Arr;
-		float T = 0.f;
-		const auto Say = [&](FWRSeqSub Sub, float& At)
-		{
-			Sub.T0 = At; Sub.T1 = At + InLineSeconds(Sub);
-			S.Subs.Add(Sub);
-			At = Sub.T1 + 0.12f;
-		};
-		for (const FWRJ& Shot : J[TEXT("shots")].Arr)
-		{
-			FInShot X; X.Start = T;
-			float At = T + InNum(Shot, TEXT("lead"), 0.4f);
-			if (Shot.Has(TEXT("say")) && Paras.IsValidIndex(Shot[TEXT("say")].I()))
-			{
-				for (const FWRLine& L : WRLines::Split(Paras[Shot[TEXT("say")].I()].S(), FString(), NameToId)) { FWRSeqSub Sub; Sub.Line = L; Say(Sub, At); }
-			}
-			X.Said = At;
-			for (const FWRJ& E : Shot[TEXT("then")].Arr)
-			{
-				// words that are not the narrator's: a line of data/radio_lines.json, with a sound file of its own
-				const FWRJ& Radio = RadioLines[TEXT("scenes")][OpeningId][TEXT("lines")].FindId(E[TEXT("line")].S());
-				if (!Radio.IsObj()) { UE_LOG(LogWhiteout, Warning, TEXT("Intro: no line '%s' in radio_lines.json."), *E[TEXT("line")].S()); continue; }
-				FWRSeqSub Sub; Sub.Line.Text = Radio[TEXT("text")].S();
-				Sub.File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Audio"), TEXT("Radio"), Radio[TEXT("id")].S() + TEXT(".wav"));
-				At += InNum(E, TEXT("gap"), 0.4f);
-				Say(Sub, At);
-			}
-			X.Quiet = At;
-			X.End = T = FMath::Max(X.Quiet + InNum(Shot, TEXT("tail"), 0.6f), X.Start + InNum(Shot, TEXT("min"), 2.f));
-			Clk.Shots.Add(Shot[TEXT("id")].S(), X);
-			UE_LOG(LogWhiteout, Display, TEXT("Intro: shot '%s' %.1f to %.1f s, narration ends %.1f, quiet from %.1f."), *Shot[TEXT("id")].S(), X.Start, X.End, X.Said, X.Quiet);
-		}
-		S.Length = T;
-	}
-
-	TSharedPtr<FInScene> Scene = MakeShared<FInScene>();
-	const FVector O = InVec(J[TEXT("origin")]);
-	Scene->O = O;
-	const auto Cue = [&S](float T, TFunction<void()> Fn, bool bSound = false) { FWRSeqCue C; C.T = T; C.Fn = MoveTemp(Fn); C.bSound = bSound; S.Cues.Add(MoveTemp(C)); };
-	/** Shows a part from "on" to "off". */
-	const auto Switch = [&](USceneComponent* C, const FWRJ& E)
-	{
-		if (!E.Has(TEXT("on")) && !E.Has(TEXT("off"))) { return; }
-		FInSwitch X; X.C = C;
-		if (E.Has(TEXT("on"))) { X.On = Clk.At(E[TEXT("on")]); }
-		if (E.Has(TEXT("off"))) { X.Off = Clk.At(E[TEXT("off")], 1.e6f); }
-		Scene->Switches.Add(X);
-	};
-	/** "keys" and "swing" of a prop or a car. Off: how far this copy of it is from the first. */
-	const auto Mover = [&](USceneComponent* C, const FWRJ& E, const FVector& At, const FRotator& Rot, const FVector& Scale, const FVector& Off)
-	{
-		if (!E.Has(TEXT("keys")) && !E.Has(TEXT("swing"))) { return; }
-		FInMover M; M.C = C; M.Rest.At = At; M.Rest.Rot = Rot; M.Rest.Scale = Scale;
-		FInPose P = M.Rest;
-		for (const FWRJ& K : E[TEXT("keys")].Arr)
-		{
-			P.T = Clk.At(K[TEXT("t")]);
-			if (K.Has(TEXT("at"))) { P.At = InVec(K[TEXT("at")]) + Off; }
-			if (K.Has(TEXT("rot"))) { P.Rot = InRot(K[TEXT("rot")]); }
-			if (K.Has(TEXT("scale"))) { const FVector By = InVec(K[TEXT("scale")]); P.Scale = FVector(Scale.X * By.X, Scale.Y * By.Y, Scale.Z * By.Z); }
-			P.Ease = K[TEXT("ease")].S() == TEXT("linear") ? 1 : K[TEXT("ease")].S() == TEXT("fall") ? 2 : 0;
-			M.Keys.Add(P);
-		}
-		M.Keys.StableSort([](const FInPose& X, const FInPose& Y) { return X.T < Y.T; });
-		if (E.Has(TEXT("swing"))) { M.Swing = InRot(E[TEXT("swing")][TEXT("rot")]); M.Every = InNum(E[TEXT("swing")], TEXT("every"), 3.f); M.Phase = InNum(E[TEXT("swing")], TEXT("phase"), 0.f); }
-		Scene->Movers.Add(M);
-	};
-	/** "flicker" and "levels" of a lamp or of a shape that glows. */
-	const auto Dim = [&](ULightComponent* Light, UStaticMeshComponent* Shape, const FLinearColor& Color, float Full, const FWRJ& E)
-	{
-		if (!E.Has(TEXT("flicker")) && !E.Has(TEXT("levels"))) { return; }
-		FInLamp L; L.Light = Light; L.Color = Color; L.Full = Full; L.Flicker = InNum(E, TEXT("flicker"), 0.f); L.Phase = InNum(E, TEXT("phase"), Scene->Lamps.Num() * 1.7f);
-		if (Shape)
-		{
-			UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(EmissiveMat, this);
-			Mid->SetVectorParameterValue(TEXT("Color"), Color);
-			Shape->SetMaterial(0, Mid);
-			L.Glow = Mid;
-		}
-		for (const FWRJ& K : E[TEXT("levels")].Arr) { L.Levels.Add(FVector2D(Clk.At(K[0]), K[1].N())); }
-		L.Levels.StableSort([](const FVector2D& X, const FVector2D& Y) { return X.X < Y.X; });
-		Scene->Lamps.Add(L);
-	};
-
-	bCaptureSeq = true;
-	USceneComponent* Land = AddGroup(Root, O);
-	TMap<FString, USceneComponent*> Named;
 
 	// ---------- the place
 	for (const FWRJ& R : J[TEXT("roads")].Arr)
@@ -608,12 +481,9 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			Switch(Set, L);
 		}
 		if (C.Has(TEXT("keys"))) { Mover(G, C, At, FRotator(0, Yaw, 0), FVector(1.0), FVector::ZeroVector); }
-		else if (C.Has(TEXT("ride")))
+		else if (Hooks && C.Has(TEXT("ride")))
 		{
-			const FWRJ& R = C[TEXT("ride")];
-			FInRide X; X.Car = G; X.A = O + At; X.B = O + FVector(R[TEXT("to")][0].N(), R[TEXT("to")][1].N(), 0); X.Rot = FRotator(0, Yaw, 0);
-			X.T0 = Clk.At(R[TEXT("t")]); X.T1 = X.T0 + (float)FVector::Dist(X.A, X.B) / FMath::Max(1.f, InNum(R, TEXT("speed"), 400.f));
-			Scene->Rides.Add(X);
+			Hooks->Ride(G, C[TEXT("ride")], At, Yaw);
 		}
 	}
 
@@ -626,10 +496,17 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 		const FWRJ& Again = P[TEXT("repeat")]; // [how many, [step], how many rows, [step]]
 		const int32 Many = Again.Len() ? FMath::Max(1, Again[0].I()) : 1, Rows = Again.Len() > 2 ? FMath::Max(1, Again[2].I()) : 1;
 		const FString Shape = P[TEXT("shape")].S();
-		const FRotator Rot = InRot(P[TEXT("rot")]);
 		for (int32 n = 0; n < Many * Rows; ++n)
 		{
-			const FVector Off = InVec(Again[1]) * (double)(n % Many) + InVec(Again[3]) * (double)(n / Many), At = InVec(P[TEXT("at")]) + Off;
+			const FVector Off = InVec(Again[1]) * (double)(n % Many) + InVec(Again[3]) * (double)(n / Many);
+			FVector At = InVec(P[TEXT("at")]) + Off; FRotator Rot = InRot(P[TEXT("rot")]);
+			USceneComponent* Hold = On;
+			if (P.Has(TEXT("sway")))
+			{
+				Hold = AddGroup(On, At, Rot);
+				if (Hooks) { Hooks->Sway(Hold, Rot, InRot(P[TEXT("sway")])); }
+				At = InVec(P[TEXT("hang")]); Rot = FRotator::ZeroRotator;
+			}
 			// planks and tiles are never all the same: five shades around the colour
 			const float Shade = P.Has(TEXT("shade")) ? 1.f + InNum(P, TEXT("shade"), 0.f) * (FMath::RoundToInt32(Shades.FRandRange(-2.f, 2.f)) * 0.5f) : 1.f;
 			const FLinearColor Plain = InColor(P[TEXT("color")], FLinearColor(0.02f, 0.02f, 0.025f)) * Shade;
@@ -637,7 +514,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			FVector Scale(1.0);
 			if (P.Has(TEXT("kit")) || Shape == TEXT("group"))
 			{
-				C = AddGroup(On, At, Rot);
+				C = AddGroup(Hold, At, Rot);
 				Switch(C, P); // before its parts, so that they are switched after it
 				if (P.Has(TEXT("kit")))
 				{
@@ -649,7 +526,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			else if (Shape == TEXT("art"))
 			{
 				// a scanned thing from art.json, "high" centimetres high; nothing if it is not on this machine
-				C = PlaceArtMesh(On, P[TEXT("slot")].S(), At, Rot, InNum(P, TEXT("high"), 80.f), true);
+				C = PlaceArtMesh(Hold, P[TEXT("slot")].S(), At, Rot, InNum(P, TEXT("high"), 80.f), true);
 				if (!C) { continue; }
 				Scale = C->GetRelativeScale3D();
 				Switch(C, P);
@@ -657,7 +534,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			else if (Shape == TEXT("strokes"))
 			{
 				// drawn lines on a flat surface that faces the prop's x: every line is a row of [right, up] points as seen by the reader
-				C = AddGroup(On, At, Rot);
+				C = AddGroup(Hold, At, Rot);
 				Switch(C, P);
 				const float Wide = InNum(P, TEXT("wide"), 1.2f), Thick = InNum(P, TEXT("thick"), 0.4f);
 				float Whole = 0.f, Done = 0.f;
@@ -669,11 +546,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 						const FVector2D A = InFlat(Line[i - 1]), B = InFlat(Line[i]);
 						const float L = (float)FVector2D::Distance(A, B);
 						UStaticMeshComponent* Seg = Box(C, FVector(0, -(A.X + B.X) * 0.5, (A.Y + B.Y) * 0.5), FVector(Thick, L + Wide * 0.8f, Wide), Plain, FRotator(0, 0, FMath::RadiansToDegrees(FMath::Atan2((float)(B.Y - A.Y), (float)(B.X - A.X)))));
-						if (P.Has(TEXT("grow")))
-						{
-							FInSwitch X; X.C = Seg; X.On = FMath::Lerp(Clk.At(P[TEXT("grow")][0]), Clk.At(P[TEXT("grow")][1]), Done / FMath::Max(1.f, Whole));
-							Scene->Switches.Add(X);
-						}
+						if (Hooks && P.Has(TEXT("grow"))) { Hooks->Grow(Seg, P[TEXT("grow")], Done / FMath::Max(1.f, Whole)); }
 						Done += L;
 					}
 				}
@@ -684,7 +557,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 				const float Glow = InNum(P, TEXT("glow"), 0.f);
 				Scale = InVec(P[TEXT("size")]) / 100.0;
 				const FLinearColor Color = Plain * (Glow > 0.f ? Glow : 1.f);
-				UStaticMeshComponent* S1 = AddShape(On, Mesh, At, Rot, Scale, Color, Glow > 0.f);
+				UStaticMeshComponent* S1 = AddShape(Hold, Mesh, At, Rot, Scale, Color, Glow > 0.f);
 				if (Glow > 0.f) { Dim(nullptr, S1, Color, 1.f, P); }
 				else if (P.Has(TEXT("surface"))) { ApplyArtSurface(S1, P[TEXT("surface")].S(), InNum(P, TEXT("tile"), 1.f)); }
 				C = S1;
@@ -720,8 +593,163 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 		// a mast stays when its lamps go out
 		if (L[TEXT("mast")].B()) { AddShape(Land, Cylinder, FVector(At.X, At.Y, At.Z * 0.5 - 10.0), FRotator::ZeroRotator, FVector(0.14, 0.14, At.Z / 100.0), FLinearColor(0.02f, 0.02f, 0.025f)); }
 	}
+}
+
+TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
+{
+	FWRJ J;
+	const FString File = FPaths::Combine(UWRGame::DefaultDataDir(), FString::Printf(TEXT("intro_%s.json"), *OpeningId));
+	if (!FPaths::FileExists(File)) { return nullptr; } // this opening has no acted intro: it starts on its first screen
+	if (!FWRJ::Load(File, J)) { UE_LOG(LogWhiteout, Warning, TEXT("Intro: %s could not be read."), *File); return nullptr; }
+	ClearSeqProps();
+	InSounds(Audio);
+	InMake(Audio, J[TEXT("make")]);
+
+	// ---------- which look
+	bool bReal = bRealWreck;
+	if (bReal)
+	{
+		TSet<FString> Paths;
+		InPaths(J, Paths);
+		for (const FString& P : Paths) { if (!FPackageName::DoesPackageExist(P)) { bReal = false; UE_LOG(LogWhiteout, Warning, TEXT("Art: the intro needs %s, which is not on this machine."), *P); } }
+	}
+	UE_LOG(LogWhiteout, Display, TEXT("Intro '%s': %s look."), *OpeningId, bReal ? TEXT("realistic") : TEXT("low-poly"));
+	bRealIntro = bReal;
+	SnowBus = nullptr;
+	// the file's own people and vehicles join those of the wreck
+	if (bReal)
+	{
+		const FWRJ& People = J[TEXT("people")];
+		for (int32 i = 0; i < People.Keys.Num(); ++i)
+		{
+			// somebody of the crew may have a recipe of their own by now ("crew"): then they look the same here as in the game
+			if (People.Vals[i][TEXT("crew")].B() && WreckPeople.Has(*People.Keys[i])) { continue; }
+			// "like" somebody of the wreck, with some of the clothes in another colour
+			FWRJ Copy = People.Vals[i].Has(TEXT("like")) ? WreckPeople[People.Vals[i][TEXT("like")].S()] : People.Vals[i];
+			const FWRJ& Tint = People.Vals[i][TEXT("tint")];
+			for (int32 k = 0; k < Copy.Keys.Num(); ++k)
+			{
+				if (Copy.Keys[k] != TEXT("parts")) { continue; }
+				for (FWRJ& Part : Copy.Vals[k].Arr) { if (Tint.Has(*Part[TEXT("part")].S())) { InTint(Part, Tint[Part[TEXT("part")].S()]); } }
+			}
+			if (People.Vals[i].Has(TEXT("hold"))) { InPut(Copy, TEXT("hold"), People.Vals[i][TEXT("hold")]); }
+			InPut(WreckPeople, People.Keys[i], Copy);
+		}
+	}
+
+	TSharedPtr<FWRSequence> Out = MakeShared<FWRSequence>();
+	FWRSequence& S = *Out;
+	S.Name = J[TEXT("name")].S();
+	S.bTextShown = true;
+
+	// ---------- the clock: every shot is as long as what is said in it
+	FInClock Clk;
+	{
+		FWRJ RadioLines;
+		FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("radio_lines.json")), RadioLines);
+		const TArray<FWRJ>& Paras = Game->GetOpening()[TEXT("cinematic")].Arr;
+		float T = 0.f;
+		const auto Say = [&](FWRSeqSub Sub, float& At)
+		{
+			Sub.T0 = At; Sub.T1 = At + InLineSeconds(Sub);
+			S.Subs.Add(Sub);
+			At = Sub.T1 + 0.12f;
+		};
+		for (const FWRJ& Shot : J[TEXT("shots")].Arr)
+		{
+			FInShot X; X.Start = T;
+			float At = T + InNum(Shot, TEXT("lead"), 0.4f);
+			if (Shot.Has(TEXT("say")) && Paras.IsValidIndex(Shot[TEXT("say")].I()))
+			{
+				for (const FWRLine& L : WRLines::Split(Paras[Shot[TEXT("say")].I()].S(), FString(), NameToId)) { FWRSeqSub Sub; Sub.Line = L; Say(Sub, At); }
+			}
+			X.Said = At;
+			for (const FWRJ& E : Shot[TEXT("then")].Arr)
+			{
+				// words that are not the narrator's: a line of data/radio_lines.json, with a sound file of its own
+				const FWRJ& Radio = RadioLines[TEXT("scenes")][OpeningId][TEXT("lines")].FindId(E[TEXT("line")].S());
+				if (!Radio.IsObj()) { UE_LOG(LogWhiteout, Warning, TEXT("Intro: no line '%s' in radio_lines.json."), *E[TEXT("line")].S()); continue; }
+				FWRSeqSub Sub; Sub.Line.Text = (Radio.Has(TEXT("label")) ? Radio[TEXT("label")].S() + TEXT(": ") : FString()) + Radio[TEXT("text")].S();
+				Sub.File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Audio"), TEXT("Radio"), Radio[TEXT("id")].S() + TEXT(".wav"));
+				At += InNum(E, TEXT("gap"), 0.4f);
+				Say(Sub, At);
+			}
+			X.Quiet = At;
+			X.End = T = FMath::Max(X.Quiet + InNum(Shot, TEXT("tail"), 0.6f), X.Start + InNum(Shot, TEXT("min"), 2.f));
+			Clk.Shots.Add(Shot[TEXT("id")].S(), X);
+			UE_LOG(LogWhiteout, Display, TEXT("Intro: shot '%s' %.1f to %.1f s, narration ends %.1f, quiet from %.1f."), *Shot[TEXT("id")].S(), X.Start, X.End, X.Said, X.Quiet);
+		}
+		S.Length = T;
+	}
+
+	TSharedPtr<FInScene> Scene = MakeShared<FInScene>();
+	const FVector O = InVec(J[TEXT("origin")]);
+	Scene->O = O;
+	const auto Cue = [&S](float T, TFunction<void()> Fn, bool bSound = false) { FWRSeqCue C; C.T = T; C.Fn = MoveTemp(Fn); C.bSound = bSound; S.Cues.Add(MoveTemp(C)); };
+	/** Shows a part from "on" to "off". */
+	const auto Switch = [&](USceneComponent* C, const FWRJ& E)
+	{
+		if (!E.Has(TEXT("on")) && !E.Has(TEXT("off"))) { return; }
+		FInSwitch X; X.C = C;
+		if (E.Has(TEXT("on"))) { X.On = Clk.At(E[TEXT("on")]); }
+		if (E.Has(TEXT("off"))) { X.Off = Clk.At(E[TEXT("off")], 1.e6f); }
+		Scene->Switches.Add(X);
+	};
+	/** "keys" and "swing" of a prop or a car. Off: how far this copy of it is from the first. */
+	const auto Mover = [&](USceneComponent* C, const FWRJ& E, const FVector& At, const FRotator& Rot, const FVector& Scale, const FVector& Off)
+	{
+		if (!E.Has(TEXT("keys")) && !E.Has(TEXT("swing"))) { return; }
+		FInMover M; M.C = C; M.Rest.At = At; M.Rest.Rot = Rot; M.Rest.Scale = Scale;
+		FInPose P = M.Rest;
+		for (const FWRJ& K : E[TEXT("keys")].Arr)
+		{
+			P.T = Clk.At(K[TEXT("t")]);
+			if (K.Has(TEXT("at"))) { P.At = InVec(K[TEXT("at")]) + Off; }
+			if (K.Has(TEXT("rot"))) { P.Rot = InRot(K[TEXT("rot")]); }
+			if (K.Has(TEXT("scale"))) { const FVector By = InVec(K[TEXT("scale")]); P.Scale = FVector(Scale.X * By.X, Scale.Y * By.Y, Scale.Z * By.Z); }
+			P.Ease = K[TEXT("ease")].S() == TEXT("linear") ? 1 : K[TEXT("ease")].S() == TEXT("fall") ? 2 : 0;
+			M.Keys.Add(P);
+		}
+		M.Keys.StableSort([](const FInPose& X, const FInPose& Y) { return X.T < Y.T; });
+		if (E.Has(TEXT("swing"))) { M.Swing = InRot(E[TEXT("swing")][TEXT("rot")]); M.Every = InNum(E[TEXT("swing")], TEXT("every"), 3.f); M.Phase = InNum(E[TEXT("swing")], TEXT("phase"), 0.f); }
+		Scene->Movers.Add(M);
+	};
+	/** "flicker" and "levels" of a lamp or of a shape that glows. */
+	const auto Dim = [&](ULightComponent* Light, UStaticMeshComponent* Shape, const FLinearColor& Color, float Full, const FWRJ& E)
+	{
+		if (!E.Has(TEXT("flicker")) && !E.Has(TEXT("levels"))) { return; }
+		FInLamp L; L.Light = Light; L.Color = Color; L.Full = Full; L.Flicker = InNum(E, TEXT("flicker"), 0.f); L.Phase = InNum(E, TEXT("phase"), Scene->Lamps.Num() * 1.7f);
+		if (Shape)
+		{
+			UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(EmissiveMat, this);
+			Mid->SetVectorParameterValue(TEXT("Color"), Color);
+			Shape->SetMaterial(0, Mid);
+			L.Glow = Mid;
+		}
+		for (const FWRJ& K : E[TEXT("levels")].Arr) { L.Levels.Add(FVector2D(Clk.At(K[0]), K[1].N())); }
+		L.Levels.StableSort([](const FVector2D& X, const FVector2D& Y) { return X.X < Y.X; });
+		Scene->Lamps.Add(L);
+	};
+
+	bCaptureSeq = true;
+	USceneComponent* Land = AddGroup(Root, O);
+	TMap<FString, USceneComponent*> Named;
+
+	FWRSetHooks Hooks;
+	Hooks.Switch = Switch; Hooks.Mover = Mover; Hooks.Dim = Dim;
+	Hooks.Grow = [&](USceneComponent* C, const FWRJ& Between, float Done) { FInSwitch X; X.C = C; X.On = FMath::Lerp(Clk.At(Between[0]), Clk.At(Between[1]), Done); Scene->Switches.Add(X); };
+	Hooks.Ride = [&](USceneComponent* Car, const FWRJ& R, const FVector& At, float Yaw)
+	{
+		FInRide X; X.Car = Car; X.A = O + At; X.B = O + FVector(R[TEXT("to")][0].N(), R[TEXT("to")][1].N(), 0); X.Rot = FRotator(0, Yaw, 0);
+		X.T0 = Clk.At(R[TEXT("t")]); X.T1 = X.T0 + (float)FVector::Dist(X.A, X.B) / FMath::Max(1.f, InNum(R, TEXT("speed"), 400.f));
+		Scene->Rides.Add(X);
+	};
+	Hooks.Sway = [&](USceneComponent* Part, const FRotator& Rest, const FRotator& By) { Scene->Sways.Add({ Part, Rest, By }); };
+	BuildSet(J, Land, bReal, Named, &Hooks);
 
 	// ---------- people
+	const FWRJ& Vehicles = WreckArt[TEXT("vehicles")];
+	const auto Parent = [&](const FWRJ& E) { USceneComponent** P = E.Has(TEXT("in")) ? Named.Find(E[TEXT("in")].S()) : nullptr; return P ? *P : Land; };
 	FWRJ Moves;
 	TMap<FString, FInMove> Known;
 	if (bReal) { FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), J[TEXT("moves")].S()), Moves); }
@@ -866,6 +894,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 		const FName Name = E[TEXT("sound")].S().IsEmpty() ? FName(NAME_None) : FName(*E[TEXT("sound")].S());
 		Cue(T, [this, Channel, Name, Vol]() { if (Audio) { Audio->SetLoop(Channel, Name, Vol); } });
 	}
+	AfterSound = J[TEXT("after")][TEXT("sound")].S(); AfterVolume = InNum(J[TEXT("after")], TEXT("vol"), 0.5f);
 	for (const FWRJ& E : J[TEXT("weather")].Arr)
 	{
 		const float Snow = (float)E[TEXT("snow")].N(), Haze = (float)E[TEXT("fog")].N();
@@ -920,6 +949,11 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 		for (FInRide& R : Scene->Rides)
 		{
 			if (USceneComponent* C = R.Car.Get()) { C->SetWorldLocationAndRotation(FMath::Lerp(R.A, R.B, (double)FMath::Clamp((T - R.T0) / FMath::Max(0.01f, R.T1 - R.T0), 0.f, 1.f)), R.Rot); }
+		}
+		for (FInSway& W : Scene->Sways)
+		{
+			const float K = 0.6f * FMath::Sin(T * 5.1f) + 0.4f * FMath::Sin(T * 8.3f + 1.f);
+			if (USceneComponent* C = W.Part.Get()) { C->SetRelativeRotation(FRotator(W.Rest.Pitch + W.By.Pitch * K, W.Rest.Yaw + W.By.Yaw * K, W.Rest.Roll + W.By.Roll * K)); }
 		}
 		for (FInActor& A : Scene->Actors)
 		{
