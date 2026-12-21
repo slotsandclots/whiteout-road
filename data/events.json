@@ -1299,7 +1299,7 @@
         "label": "Pay her price",
         "outcomes": [
           {
-            "text": "She counts the tins, nods, and opens the door the rest of the way. It is the first warm room any of you have been in since the bus.",
+            "text": "She counts the tins, nods, and opens the door the rest of the way. It is the first warm room any of you have been in since the storm came down.",
             "fx": [
               {
                 "op": "res",

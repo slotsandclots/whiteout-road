@@ -15,9 +15,21 @@ function mulberry32(a) {
   };
 }
 
+const OPENINGS = ['wreck', 'avalanche', 'checkpoint', 'hospital', 'iceroad', 'funeral'];
+// An opening without a "crew" uses companions.json as it is. Otherwise each crew entry is laid over the
+// companion of the same id (one level deep), or is a whole new companion.
+function crewOf(data, opening) {
+  if (!opening.crew) return data.companions;
+  return opening.crew.map(c => ({ ...(data.companions.find(x => x.id === c.id) || {}), ...c }));
+}
+
 class Game {
-  constructor(data, seed) {
-    this.D = data;
+  constructor(data, seed, openingId) {
+    // the run plays with one opening and that opening's crew; everything below reads this.D
+    const opening = data.openings[openingId || 'wreck'];
+    if (!opening) throw new Error('unknown opening ' + openingId);
+    this.D = { ...data, opening, companions: crewOf(data, opening) };
+    data = this.D;
     this.seed = (seed >>> 0) || 1;
     this.rand = mulberry32(this.seed);
     const c = data.config;
@@ -31,6 +43,12 @@ class Game {
     this.S.people.player = this.newPerson({ id: 'player', short: 'you', name: 'You', skill: null, flaw: null });
     for (const comp of data.companions) this.S.people[comp.id] = this.newPerson(comp);
     this.screen = null; this.handler = null;
+    const st = data.opening.start || {};
+    for (const [k, n] of Object.entries(st.res || {})) this.S.res[k] = n;
+    if (st.morale !== undefined) this.S.morale = st.morale;
+    for (const it of st.items || []) this.S.items[it] = true;
+    for (const f of st.flags || []) this.S.flags[f] = true;
+    this.salv = { left: 0, done: [], lurched: false, freed: [], lost: [], bonus: 0, load: true };
     this.opening();
   }
   newPerson(c) {
@@ -199,24 +217,47 @@ class Game {
   openSurvivors() {
     const o = this.D.opening;
     const paras = [o.survivors.intro, ...this.D.companions.map(c => c.look), o.survivors.after];
-    this.cont({ title: "Who's alive", stage: o.stage, cine: 'scene', paras }, this.openCar, 'Go down to it');
+    this.cont({ title: o.survivors.title || "Who's alive", stage: o.stage, cine: 'scene', paras }, o.dilemma ? this.openDilemma : this.openCar, o.survivors.next || 'Go down to it');
+  }
+  openCars() { const o = this.D.opening; return o.cars || this.D.config.cars; }
+  takeCar(car) {
+    const S = this.S; S.car = car; S.res.fuel += car.fuel;
+    for (const it of car.items) S.items[it] = true;
+  }
+  // The opening's signature choice, on a clock. It is made before the car is loaded and can pick the car,
+  // free or lose people, give or cost salvage actions, and throw away the random load.
+  openDilemma() {
+    const d = this.D.opening.dilemma;
+    const choices = d.choices.map(x => ({ id: x.id, label: x.label, ...(x.hint ? { hint: x.hint } : {}) }));
+    this.show({ type: 'scene', title: d.title, stage: this.D.opening.stage, cine: 'scene', paras: d.text, choices }, id => {
+      const x = d.choices.find(q => q.id === id); const sv = this.salv;
+      this.takeCar(x.car ? this.openCars().find(c => c.id === x.car) : this.pick(this.openCars()));
+      sv.freed.push(...(x.frees || [])); sv.lost = x.lost || []; sv.bonus = x.actions || 0;
+      if (x.load === false) sv.load = false;
+      for (const l of sv.lost) { const c = this.D.companions.find(q => q.id === l.id); this.S.ledger.push({ name: c.name, line: l.line }); }
+      const notes = this.applyFx(x.fx, {});
+      this.cont({ title: d.title, stage: this.D.opening.stage, cine: x.cine || 'vignette', paras: [x.text], notes }, this.openCar);
+    });
   }
   openCar() {
-    const S = this.S; const o = this.D.opening;
-    S.car = this.pick(this.D.config.cars); S.res.fuel += S.car.fuel;
-    for (const it of S.car.items) S.items[it] = true;
-    this.salv = { left: o.salvage.actions, done: [], lurched: false, freed: [] };
-    this.cont({ title: 'The car', stage: o.stage, paras: [this.fmt(o.carReveal), o.salvage.intro] }, () => this.openSalvage([]));
+    const S = this.S; const o = this.D.opening; const sv = this.salv;
+    if (!S.car) this.takeCar(this.pick(this.openCars()));
+    const paras = [this.fmt(o.carReveal)]; let notes = [];
+    if (o.loads && sv.load) { const l = this.pick(o.loads); paras.push(l.text); notes = this.applyFx(l.fx, {}); }
+    paras.push(o.salvage.intro);
+    sv.total = o.salvage.actions + sv.bonus; sv.left = sv.total;
+    this.cont({ title: 'The car', stage: o.stage, paras, ...(notes.length ? { notes } : {}) }, () => this.openSalvage([]));
   }
   openSalvage(paras) {
-    const o = this.D.opening.salvage; const sv = this.salv;
-    const spent = o.actions - sv.left;
+    const o = this.D.opening.salvage; const sv = this.salv; const stage = this.D.opening.stage;
+    const title = o.title || 'Salvage';
+    const spent = sv.total - sv.left;
     if (!sv.lurched && spent >= o.lurchAfter) { sv.lurched = true; paras = [...paras, o.lurch]; }
     const opts = o.options.filter(x => !sv.done.includes(x.id) && x.cost <= sv.left);
-    if (!opts.length) return this.cont({ title: 'Salvage', stage: 'bus_wreck', paras: [...paras, 'There is no more time. The bus is going.'] }, this.openBoarding, 'Get to the car');
+    if (!opts.length) return this.cont({ title, stage, paras: [...paras, o.timeUp || 'There is no more time. The bus is going.'] }, this.openBoarding, 'Get to the car');
     const choices = opts.map(x => ({ id: x.id, label: `${x.label} (${x.cost} ${x.cost > 1 ? 'actions' : 'action'})` }));
     choices.push({ id: 'done', label: 'Enough. Get to the car.' });
-    this.show({ type: 'scene', title: 'Salvage', stage: 'bus_wreck', paras: [...paras, `Time for ${sv.left} more ${sv.left > 1 ? 'things' : 'thing'}.`], choices }, id => {
+    this.show({ type: 'scene', title, stage, paras: [...paras, `Time for ${sv.left} more ${sv.left > 1 ? 'things' : 'thing'}.`], choices }, id => {
       if (id === 'done') return this.openBoarding();
       const x = o.options.find(q => q.id === id); sv.left -= x.cost; sv.done.push(id);
       if (x.frees) sv.freed.push(x.frees);
@@ -229,6 +270,7 @@ class Game {
     this.left = [];
     const queue = [];
     for (const c of this.D.companions) {
+      if (this.salv.lost.some(l => l.id === c.id)) continue;
       if (c.needsFreed && !this.salv.freed.includes(c.id)) S.ledger.push({ name: c.name, line: c.ledgerPinned });
       else queue.push(c.id);
     }
@@ -241,21 +283,21 @@ class Game {
     if (!this.queue.length || S.party.length >= S.car.seats) {
       if (this.queue.length) paras = [...paras, b.full];
       this.left.push(...this.queue); this.queue = [];
-      return this.cont({ title: 'Who comes', stage: 'bus_wreck', paras }, this.openLastLook, 'Drive');
+      return this.cont({ title: 'Who comes', stage: this.D.opening.stage, paras }, this.openLastLook, 'Drive');
     }
     const id = this.queue.shift(); const c = comp(id);
     const seats = S.car.seats - S.party.length;
-    const info = `Seats left: ${seats}.` + (this.queue.length ? ` Still on the slope: ${this.names(this.queue)}.` : ' Nobody else is waiting.');
+    const info = `Seats left: ${seats}.` + (this.queue.length ? ` ${b.waiting || 'Still on the slope'}: ${this.names(this.queue)}.` : ' Nobody else is waiting.');
     const clash = S.party.find(x => (c.refuses || []).includes(x) || (comp(x).refuses || []).includes(id));
-    const screen = { type: 'scene', title: c.name, stage: 'bus_wreck', paras: [...paras, c.ask, info] };
+    const screen = { type: 'scene', title: c.name, stage: this.D.opening.stage, paras: [...paras, c.ask, info] };
     if (clash) {
       const hot = (c.refuses || []).length ? c : comp(clash);
       screen.paras.splice(screen.paras.length - 1, 0, hot.refuseText);
       const tctx = { inside: this.P(clash).short, outside: c.short };
       screen.choices = [{ id: 'keep', label: this.fmt(b.swapKeep, tctx) }, { id: 'swap', label: this.fmt(b.swapOut, tctx) }];
       return this.show(screen, ch => {
-        if (ch === 'swap') { S.party = S.party.filter(x => x !== clash); this.left.push(clash); S.party.push(id); }
-        else this.left.push(id);
+        if (ch === 'swap') { S.party = S.party.filter(x => x !== clash); this.left.push(clash); return this.boardNext(this.seat(id)); }
+        this.left.push(id);
         this.boardNext([]);
       });
     }
@@ -263,20 +305,28 @@ class Game {
       screen.choices = [{ id: 'take', label: b.caseChoice.take }, { id: 'leave', label: b.caseChoice.leave }, { id: 'refuse', label: b.caseChoice.refuse }];
       return this.show(screen, ch => {
         if (ch === 'refuse') { this.left.push(id); return this.boardNext([]); }
-        S.party.push(id);
+        this.seat(id);
         if (ch === 'take') { S.items.case = true; S.flags.case = true; return this.boardNext([b.caseChoice.takeText]); }
         S.flags.caseLeft = true; this.P(id).bond -= 1; this.boardNext([b.caseChoice.leaveText]);
       });
     }
     screen.choices = [{ id: 'board', label: b.board }, { id: 'refuse', label: b.refuse }];
-    this.show(screen, ch => { if (ch === 'board') S.party.push(id); else this.left.push(id); this.boardNext([]); });
+    this.show(screen, ch => { if (ch === 'board') return this.boardNext(this.seat(id)); this.left.push(id); this.boardNext([]); });
+  }
+  // somebody gets in: some of them bring trouble with them (a fever, an old grudge)
+  seat(id) {
+    this.S.party.push(id);
+    const c = this.D.companions.find(x => x.id === id);
+    if (!c.boardFx) return [];
+    const notes = this.applyFx(c.boardFx, { actor: id });
+    return [...(c.boardText ? [c.boardText] : []), ...(notes.length ? ['[' + notes.join(' · ') + ']'] : [])];
   }
   openLastLook() {
     const S = this.S; const l = this.D.opening.lastLook;
     for (const id of this.left) { const c = this.D.companions.find(x => x.id === id); S.ledger.push({ name: c.name, line: c.ledgerLeft }); }
     const names = this.names(this.left);
     const text = !this.left.length ? l.noone : (S.party.length ? l.someone : l.alone);
-    this.cont({ title: 'The last look', stage: 'bus_wreck', cine: 'scene', paras: [this.fmt(text, { names })] }, () => { S.day = 1; this.dawn(); });
+    this.cont({ title: 'The last look', stage: this.D.opening.stage, cine: 'scene', paras: [this.fmt(text, { names })] }, () => { S.day = 1; this.dawn(); });
   }
 
   // ================= DAWN =================
@@ -653,6 +703,6 @@ class Game {
 
 function loadData(dir) {
   const fs = require('fs'); const rd = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
-  return { config: rd('config'), companions: rd('companions'), opening: rd('opening_wreck'), map: rd('map'), events: rd('events'), ending: rd('ending'), scavenge: rd('scavenge') };
+  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: rd('events'), ending: rd('ending'), scavenge: rd('scavenge') };
 }
 module.exports = { Game, loadData };

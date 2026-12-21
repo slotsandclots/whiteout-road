@@ -43,6 +43,19 @@ Every object type uses a fixed set of keys, so each maps to one struct.
 - Effect ops: `res`, `loseHalf`, `fuelToCost`, `item`, `bond`, `morale`, `hurt`, `heal`, `tired`, `hunger`, `kill`, `ledger`, `ledgerAmend`, `flag`, `pflag`, `car`, `fail`.
 - Text tokens: `{actor}`, `{other}`, `{random}`, `{medic}`, `{dead}`, `{place}`, `{day}`, `{names}`, and the grammar tokens `{s}`, `{es}`, `{ies}`, `{is}`, `{has}`, `{they}`, `{their}`, `{them}`, which switch to second person when the actor is the player.
 
+### Openings
+
+One file each: `data/opening_<id>.json` (`wreck`, `avalanche`, `checkpoint`, `hospital`, `iceroad`, `funeral`). `node reference/validate.js` checks them;
+`node reference/simulate.js 3000 sensible <id>` plays them. Order: cinematic, survivors, dilemma, car, salvage, boarding, last look.
+
+- `start`: overrides for this opening: `res`, `morale`, `items`, `flags`. `unlock`: a note for the later unlock system; nothing reads it yet.
+- `crew`: who is here, in the order their `look` lines are read. Each entry is laid over the companion with the same id in `companions.json` (one level deep, so `epilogues` is replaced whole), or is a complete new companion. Without `crew` the six companions are used as they are.
+  Extra keys: `boardFx` and `boardText` (what getting in with this person costs; `who` is `actor`).
+- `cars`: this opening's own cars, same shape as in `config.json`. Without it, the four standard cars.
+- `dilemma`: `{ title, text[], choices[] }`, the signature choice. A choice is `{ id, label, hint?, text, fx[] }` plus any of `car` (a car id), `frees` (list of crew ids), `lost` (`[{id, line}]`, straight to the ledger), `actions` (added to the salvage actions, may be negative), `load: false` (no random load), `cine`.
+- `loads`: `[{ id, text, fx }]`, one is picked at random when the car is shown.
+- `salvage.timeUp`, `boarding.waiting` ("Still on the slope"), `survivors.next` (button), `survivors.title`, `salvage.title`: wording that differs from the wreck.
+
 ## The loop
 
 1. **Opening.** Crash, survivors, a random car, 5 salvage actions, then survivors come to the car one at a time.
