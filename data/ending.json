@@ -49,6 +49,24 @@
       "text": "You board last, after the others. There is nobody to count on your fingers. You count them anyway."
     },
     {
+      "if": {
+        "flag": "stewKnown"
+      },
+      "text": "There is hot food on the ferry. Somebody hands you a bowl and tells you to get it down you. You carry it out on deck and stand there with it until it stops steaming, and then you put it over the side, bowl and all."
+    },
+    {
+      "if": {
+        "flag": "toldThem"
+      },
+      "text": "You board with the others. On the car deck, three rows back, there is a white van with nobody in it. You go up to the top and watch the hills go away, and you do not turn round when someone behind you says thank you, by the wrong name."
+    },
+    {
+      "if": {
+        "flag": "heard"
+      },
+      "text": "You board with the others. A loudspeaker on the deck asks everyone to remain calm. It is the same voice. It thanks you for your patience during the ongoing situation, and nobody on the whole ferry asks what it means."
+    },
+    {
       "if": {},
       "text": "You board with the others. The ferry pulls out and the hills go white, then grey, then away. You find you are saying the names over, in order, the way you might count stairs in the dark."
     }
