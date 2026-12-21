@@ -225,7 +225,7 @@ void AWRDirector::BuildRealFigures()
 	{
 		Phase += 1.37f;
 		if (USkeletalMeshComponent* Base = AddRealPerson(Fig.Value, Fig.Key, Phase)) { RealBase.Add(Fig.Key, Base); }
-		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic person for '%s'."), *Fig.Key); }
+		else if (Fig.Key == TEXT("player") || Data->Companions.FindId(Fig.Key).IsObj()) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic person for '%s'."), *Fig.Key); } // the other openings' people never stand at the wreck
 	}
 }
 

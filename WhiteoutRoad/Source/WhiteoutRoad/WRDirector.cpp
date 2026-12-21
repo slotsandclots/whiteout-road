@@ -220,16 +220,22 @@ void AWRDirector::NewRun()
 	NameToId.Reset();
 	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
 	ClearSeqProps();
+	// nothing of the last run's sequence may leak into this one: a skipped line would hold up the first line here, and still be on screen
+	Seq.Reset();
+	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
 	if (bMenu) { ShowMenuBackdrop(); return; }
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
-	Seq.Reset();
-	bRealIntro = false;
 	if (!bNoIntro)
 	{
 		// the wreck is the bus crash; the others are described in data/intro_<id>.json, or start on their first screen
 		Seq = Game->GetOpeningId() == TEXT("wreck") ? BuildCrashSequence() : BuildIntro(Game->GetOpeningId());
 		SeqTime = 0.f;
-		if (Seq.IsValid()) { JumpSequence(); }
+		if (Seq.IsValid())
+		{
+			// from the start screen the sequence is only built now, long after BeginPlay waited for its materials
+			ReadyRealWreck();
+			JumpSequence();
+		}
 	}
 	OnScreenChanged(true);
 }

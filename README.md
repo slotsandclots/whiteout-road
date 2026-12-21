@@ -4,8 +4,8 @@ A solo, choice-driven winter survival game. An evacuation bus crashes in a blizz
 and whoever fits, and drive three days for the ferry at Port Ansel. You click through events, make
 hard calls, and watch what they cost. Everyone you leave behind is counted in the ledger at the end.
 
-This repository holds the first playable demo: one opening (The Wreck), a branching map with 8 stops,
-6 companions, 36 events (10 stop, 13 road, 13 night, plus 2 special), the arrival ending with ledger and
+This repository holds the first playable demo: six openings (The Wreck, and five that unlock), a branching map with 8 stops,
+6 companions and 11 people who belong to one opening, 38 events (10 stop, 13 road, 13 night, plus 2 special), the arrival ending with ledger and
 epilogues, five ways to fail, and one bad arrival.
 
 ## Layout

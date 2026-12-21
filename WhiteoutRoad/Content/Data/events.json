@@ -1299,7 +1299,7 @@
         "label": "Pay her price",
         "outcomes": [
           {
-            "text": "She counts the tins, nods, and opens the door the rest of the way. It is the first warm room any of you have been in since the bus.",
+            "text": "She counts the tins, nods, and opens the door the rest of the way. It is the first warm room any of you have been in since the storm came down.",
             "fx": [
               {
                 "op": "res",
@@ -2306,6 +2306,818 @@
     ]
   },
   {
+    "id": "r_broadcast",
+    "deck": "road",
+    "title": "The ongoing situation",
+    "stage": "car_interior",
+    "if": {},
+    "weight": 2,
+    "actor": null,
+    "text": "The radio is switched off. It comes on anyway. \"This message concerns the ongoing situation. Remain in your vehicle. Do not stop for persons standing in the road. If you are called by name, do not answer.\" Then a pause, and the sound of a page being turned.",
+    "choices": [
+      {
+        "id": "listen",
+        "label": "Listen to all of it",
+        "outcomes": [
+          {
+            "text": "It goes on for eleven minutes. Most of it is road names, which are open and which are not, and you write them on the back of your hand. It never says what the situation is. \"Thank you for remaining calm,\" it finishes, and then it starts again from the top.",
+            "fx": [
+              {
+                "op": "flag",
+                "flag": "heard"
+              },
+              {
+                "op": "flag",
+                "flag": "radio"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "fuse",
+        "label": "Pull the fuse",
+        "outcomes": [
+          {
+            "text": "The fuse comes out clean and cold. The voice carries on for four more words before it stops. \"And do not count.\" You put the fuse in your pocket and drive with one hand on it.",
+            "fx": [
+              {
+                "op": "flag",
+                "flag": "heard"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "trace",
+        "label": "Find out where it is coming from",
+        "outcomes": [
+          {
+            "text": "{actor} take{s} the panel off and hold{s} up the aerial lead. It is not connected to anything. {actor} show{s} you both ends of it, strip{s} what is useful, and put{s} the panel back without a word.",
+            "fx": [
+              {
+                "op": "flag",
+                "flag": "heard"
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 2
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "skill": "mechanic"
+        }
+      }
+    ]
+  },
+  {
+    "id": "r_standing",
+    "deck": "road",
+    "title": "People in the field",
+    "stage": "roadside",
+    "if": {
+      "flag": "heard"
+    },
+    "weight": 6,
+    "actor": null,
+    "text": "Thirty or forty people are standing in a field beside the road, evenly spaced, like something planted. Coats, nightclothes, one orange vest. They all face the same way and there is snow on their shoulders. You can see their breath. By the gate is a van with its doors open and its back full of bags.",
+    "choices": [
+      {
+        "id": "drive",
+        "label": "Keep driving. Eyes on the road.",
+        "outcomes": [
+          {
+            "text": "Nobody turns. The field gets smaller in the mirror, and you have the strong feeling that there is one fewer of them than there was.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette",
+            "if": {
+              "noFlag": "answered"
+            }
+          },
+          {
+            "text": "As you draw level, every head turns at once. They are not looking at the car. They are looking at you, the way people look up when somebody they were expecting walks in.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "flag": "answered"
+            }
+          }
+        ]
+      },
+      {
+        "id": "van",
+        "label": "Take what you need from the van. Quietly.",
+        "outcomes": [
+          {
+            "text": "You work fast, with your back to the field, because somebody has to. Bags, bottles, a full can. When you close the van doors and look round, all of them are facing the road.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "You turn round with a bag in each hand and {random} is not beside you. {random} is in the field, in a gap in the row that was exactly the right size, facing the same way as the rest. It takes a long time to walk them back, and they will not say what they were looking at.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "hurt",
+                "who": "random",
+                "kind": "sick"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "minCompanions": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "help",
+        "label": "Go to the nearest one. See if he can be helped.",
+        "outcomes": [
+          {
+            "text": "He is about fifty. His hands are warm and his eyes are open. You talk to him, then shout, then take him by the shoulders. \"You're early,\" he says, quite kindly, and that is all. There is a full can by the gate. You take it, because you cannot take him.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "ledger",
+                "name": "The people in the field",
+                "line": "Alive and standing when you drove away, day {day}. You did not know what to do for them."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r_walker",
+    "deck": "road",
+    "title": "The man in the long coat",
+    "stage": "roadside",
+    "if": {},
+    "weight": 2,
+    "actor": null,
+    "text": "You have stopped to clear the ice off the headlights when a man comes out of the trees. Long coat, no hat, no gloves, no car. He walks straight up at an even pace, bends down, and smiles in at every seat in turn. \"How many are you?\" he says.",
+    "choices": [
+      {
+        "id": "truth",
+        "label": "Tell him the truth",
+        "outcomes": [
+          {
+            "text": "\"Good,\" he says. \"That's a good number.\" He sets a full can of fuel down by your front wheel, as if you had passed something, and walks back into the trees.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "flag",
+                "flag": "walker"
+              },
+              {
+                "op": "flag",
+                "flag": "walkerTruth"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "lie",
+        "label": "Say there are more of you, just up the road",
+        "outcomes": [
+          {
+            "text": "He goes on smiling. \"No,\" he says. He lays one bare hand flat on the glass, then takes it away and leaves. The print stays there all day. The heater does not shift it.",
+            "fx": [
+              {
+                "op": "flag",
+                "flag": "walker"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "drive",
+        "label": "Say nothing. Drive.",
+        "outcomes": [
+          {
+            "text": "He does not step back. The mirror catches his shoulder and he does not seem to notice. He stands in the middle of the road and waves, slowly, until the bend takes him.",
+            "fx": [
+              {
+                "op": "flag",
+                "flag": "walker"
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "The wheels spin on the ice for longer than you can bear. He waits with his hand on the roof until they bite. Then he pats the car twice, the way you would pat a horse.",
+            "fx": [
+              {
+                "op": "flag",
+                "flag": "walker"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "gun",
+        "label": "Show him the rifle",
+        "outcomes": [
+          {
+            "text": "He looks at it the way you would look at a child's drawing. \"Keep that dry,\" he says, and goes back the way he came. There is snow on the ground and he is not leaving much of a track.",
+            "fx": [
+              {
+                "op": "flag",
+                "flag": "walker"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "item": "rifle"
+        },
+        "hideIfLocked": true
+      }
+    ]
+  },
+  {
+    "id": "r_roadcrew",
+    "deck": "road",
+    "title": "Road crew",
+    "stage": "roadside",
+    "if": {},
+    "weight": 1.5,
+    "actor": null,
+    "text": "A rope across the road with rags tied along it. Four men in orange vests are leaning on shovels. There is no lorry, there are no signs, and the road behind them has not been cleared. The biggest one strolls over with his hand out. \"Road tax,\" he says. \"Fuel or food. We're not fussy.\"",
+    "choices": [
+      {
+        "id": "fuel",
+        "label": "Pay in fuel",
+        "outcomes": [
+          {
+            "text": "He ties an orange ribbon to your aerial, with some care, and steps back to look at it. \"So the others know,\" he says. The rope goes down. You are a mile on before it occurs to you to wonder how many others.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "ribbon"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "res": {
+            "fuel": 1
+          }
+        }
+      },
+      {
+        "id": "food",
+        "label": "Pay in food",
+        "outcomes": [
+          {
+            "text": "They eat it standing up, out of the tin, before you have even started the engine. The big one ties an orange ribbon to your aerial. \"Leave that on,\" he says. \"You'll want that on.\"",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "flag",
+                "flag": "ribbon"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "res": {
+            "food": 2
+          }
+        }
+      },
+      {
+        "id": "talk",
+        "label": "Find out who they really are",
+        "outcomes": [
+          {
+            "text": "{actor} get{s} the big one talking. They were a football team, once, most of one. The smallest is running a fever and nobody has stopped in two days. The rope goes down for one tin and a few kind words, and they roll you a can they cannot use.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "skill": "negotiator"
+        }
+      },
+      {
+        "id": "rope",
+        "label": "Drive through the rope",
+        "outcomes": [
+          {
+            "text": "The rope snaps and whips over the roof. Behind you somebody whistles, one long and two short. From up on the hill, a good way ahead, somebody whistles back.",
+            "fx": [
+              {
+                "op": "flag",
+                "flag": "marked"
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "There is a chain inside the rope. The front of the car finds it first. You drag it for half a mile, sparking, and behind you somebody is whistling up the hill.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "marked"
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r_stew",
+    "deck": "road",
+    "title": "Something hot",
+    "stage": "roadside",
+    "if": {},
+    "weight": 1.5,
+    "actor": null,
+    "text": "The smell fills the car before you see where it comes from. Two men beside an oil drum at the edge of the road, with a pot the size of a sink. They are clean and cheerful, and they are the only fat people you have seen in days. \"Sit,\" says one. \"There's plenty. There's always plenty.\"",
+    "choices": [
+      {
+        "id": "eat",
+        "label": "Sit down and eat",
+        "outcomes": [
+          {
+            "text": "It is the best thing you have ever tasted. There is meat in it, a great deal of meat, and nobody wonders aloud where it came from. The men send you off with sealed jars for the road, and stand arm in arm to watch you go.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -2
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "flag",
+                "flag": "stew"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "ask",
+        "label": "Ask what is in it",
+        "outcomes": [
+          {
+            "text": "\"Pork,\" says one. \"Venison,\" says the other, at the same moment. They look at each other and laugh until they have to hold on to the drum. Nobody gets out of the car.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "look",
+        "label": "Have a look behind the drum first",
+        "outcomes": [
+          {
+            "text": "{actor} go{es} round the back for a minute and come{s} out walking quickly, with a can of fuel and no colour in {their} face. It is miles before {they} will talk about it. Suitcases. A long, neat row of suitcases, all of them open.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "skill": "scout"
+        }
+      },
+      {
+        "id": "drive",
+        "label": "Keep driving",
+        "outcomes": [
+          {
+            "text": "They go on waving until you are out of sight. It takes an hour for the smell to leave the car. All that time your stomach will not be quiet about it.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r_same_car",
+    "deck": "road",
+    "title": "The same car",
+    "stage": "roadside",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "There is a car in the ditch, nose down, half drifted over. It is the same make as yours. It is the same colour. It has the same crack in the same corner of the windscreen. The driver's door is open, and the seat is set exactly where you keep yours.",
+    "choices": [
+      {
+        "id": "search",
+        "label": "Search it",
+        "outcomes": [
+          {
+            "text": "The food bag is where you would have put it. You take what is left. On the dashboard somebody has scratched a line for every day on the road, and there are a great many more lines than there have been days.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "There is a full can in the back, and under it a list of names. You know most of them. You know the handwriting too. You put it in your pocket and say there was only the fuel.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "strip",
+        "label": "Use it for parts",
+        "outcomes": [
+          {
+            "text": "Every part fits. {actor} hold{s} the two sets side by side, and each bolt is worn exactly the way yours are worn. {actor} fit{s} them anyway, and wash{es} {their} hands in the snow for a long time after.",
+            "fx": [
+              {
+                "op": "car",
+                "n": 1
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 2
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "skill": "mechanic"
+        }
+      },
+      {
+        "id": "drive",
+        "label": "Don't stop",
+        "outcomes": [
+          {
+            "text": "Nobody mentions it. A mile further on you find that you have moved your seat back, just a little, so that it is somewhere else.",
+            "fx": [],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "r_grey_coats",
+    "deck": "road",
+    "title": "Have you seen this man",
+    "stage": "roadside",
+    "if": {
+      "flag": "redBag"
+    },
+    "weight": 9,
+    "actor": null,
+    "text": "A white van is parked across the road, and three men in matching grey coats are standing in front of it. One of them holds a photograph against your window. It is the man with the red bag, younger, wearing a paper hat. \"He's not well,\" he says. \"He takes things. We only want to bring him home.\"",
+    "choices": [
+      {
+        "id": "tell",
+        "label": "Tell them which way he went",
+        "outcomes": [
+          {
+            "text": "He thanks you by the wrong name and gives you two cans from the van. While they are being handed over you can see into the back. There is a chair in there, bolted down, and nothing else.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "toldThem"
+              },
+              {
+                "op": "ledger",
+                "name": "The man with the red bag",
+                "line": "You had hidden him. On day {day} you told them which way he went."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "flag": "hidBag"
+            }
+          },
+          {
+            "text": "He thanks you by the wrong name and gives you a can from the van. While it is being handed over you can see into the back. There is a chair in there, bolted down, and nothing else.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "toldThem"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "noFlag": "hidBag"
+            }
+          }
+        ]
+      },
+      {
+        "id": "lie",
+        "label": "Say you have seen nobody",
+        "outcomes": [
+          {
+            "text": "He looks past you at the stain on the back seat. He looks at it for some time. \"If he comes back,\" he says, and writes down your number plate. The van moves. It is in your mirror, a long way off, for the rest of the day.",
+            "fx": [
+              {
+                "op": "flag",
+                "flag": "marked"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "flag": "hidBag"
+            }
+          },
+          {
+            "text": "He believes you, or he is tired. The van backs out of the way. All three of them wave, not quite in time with each other.",
+            "fx": [],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "verge",
+        "label": "Go round them on the verge",
+        "outcomes": [
+          {
+            "text": "Two wheels in the ditch and two on the road, and then you are past. Nobody chases you. One of them takes a photograph of the car.",
+            "fx": [],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "The verge is softer than it looks. You get through with something hanging off underneath, and the three men stand and listen to it drag all the way up the hill.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "n_headlights",
     "deck": "night",
     "title": "Headlights",
@@ -2999,6 +3811,901 @@
                 "op": "ledger",
                 "name": "The woman and her boy",
                 "line": "Turned away from your camp at {place}, night {day}."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "n_walker",
+    "deck": "night",
+    "title": "The man, again",
+    "stage": "campfire",
+    "if": {
+      "flag": "walker"
+    },
+    "weight": 6,
+    "actor": null,
+    "text": "He is standing at the edge of the light. The same long coat, the same bare hands. You have driven for hours since you left him, and there is no car behind him, only one line of footprints. \"I said I'd come and count,\" he says. He did not say that.",
+    "choices": [
+      {
+        "id": "let",
+        "label": "Let him count",
+        "outcomes": [
+          {
+            "text": "He goes round the sleeping places one at a time, bending close, his lips moving. The number is the one you gave him. He is delighted. He leaves a parcel of tins by the fire, tied with string, and nobody sleeps after he has gone.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "tired",
+                "who": "everyone"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "flag": "walkerTruth"
+            }
+          },
+          {
+            "text": "He counts, and it is not the number he wanted. He counts again, slower, and stops beside {random}, and bends down. In the morning he is gone, and {random} will not tell anyone what he whispered.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "random",
+                "n": -1
+              },
+              {
+                "op": "tired",
+                "who": "random"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "noFlag": "walkerTruth",
+              "minCompanions": 1
+            }
+          },
+          {
+            "text": "He points at you, and then at the dark on either side of you, and then at you again. \"One,\" he says. He sounds sorry about it.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "player"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "noFlag": "walkerTruth",
+              "maxCompanions": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "watch",
+        "label": "You saw him coming. Stand in his way.",
+        "outcomes": [
+          {
+            "text": "{actor} meet{s} him at the edge of the light, a yard apart, and nobody speaks for most of an hour. Then the man nods, as if a form had been filled in, and walks off into the snow.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "actor"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "minWatch": 1
+        },
+        "actor": "watcher"
+      },
+      {
+        "id": "chase",
+        "label": "Drive him off",
+        "outcomes": [
+          {
+            "text": "He goes without hurrying. In the morning his footprints run round the car, round and round, dozens of times. None of them lead away.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "He lets {actor} get close. Afterwards there is no agreeing on what happened. {actor} {has} a broken wrist and cannot say how it broke.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "gun",
+        "label": "Shoot him",
+        "outcomes": [
+          {
+            "text": "The shot goes where you aimed it. He sits down in the snow and looks at his coat, disappointed. In the morning there is a dent in the snow and the coat, buttoned to the neck, with nobody in it.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "ledger",
+                "name": "The man in the long coat",
+                "line": "Shot at {place}, night {day}. You found the coat."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "item": "rifle"
+        },
+        "hideIfLocked": true
+      }
+    ]
+  },
+  {
+    "id": "n_ribbon",
+    "deck": "night",
+    "title": "Paid",
+    "stage": "campfire",
+    "if": {
+      "flag": "ribbon"
+    },
+    "weight": 5,
+    "actor": null,
+    "text": "A truck rolls up with its lights off. Torches move over the camp, and nobody speaks until one of them finds the orange ribbon on your aerial and stops there. \"They've paid,\" says a voice. There is a silence. \"Paid who?\" says another.",
+    "choices": [
+      {
+        "id": "still",
+        "label": "Keep still. Let them settle it.",
+        "outcomes": [
+          {
+            "text": "They argue in whispers for ten minutes. Then the torches go out one by one and the truck rolls back down to the road. Someone has straightened your ribbon.",
+            "fx": [],
+            "w": 3,
+            "cine": "vignette"
+          },
+          {
+            "text": "The second voice wins. They take a second tax, politely, and tie a second ribbon next to the first.",
+            "fx": [
+              {
+                "op": "loseHalf",
+                "res": [
+                  "food"
+                ]
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "pay",
+        "label": "Pay them too, before they ask",
+        "outcomes": [
+          {
+            "text": "A gloved hand takes the tins out of yours. \"See?\" says the voice. \"Nice people.\" A torch goes slowly over every face in the camp, stopping on each, and then they leave.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "res": {
+            "food": 2
+          }
+        }
+      },
+      {
+        "id": "slip",
+        "label": "You had warning. Roll the car away downhill.",
+        "outcomes": [
+          {
+            "text": "{actor} heard the truck change down on the hill. By the time the torches come out, you are rolling backwards through the trees with the engine off. The ribbon is tied to a branch where the car used to be.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "all"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "minWatch": 1
+        },
+        "actor": "watcher"
+      }
+    ]
+  },
+  {
+    "id": "n_stew",
+    "deck": "night",
+    "title": "In the jar",
+    "stage": "campfire",
+    "if": {
+      "flag": "stew",
+      "minCompanions": 1
+    },
+    "weight": 5,
+    "actor": null,
+    "text": "You open one of the jars the two men gave you and pass it round the fire. {actor} stop{s} chewing, and take{s} something out of {their} mouth, and hold{s} it up to the light. It is a wedding ring. There is a date inside it, from last spring.",
+    "choices": [
+      {
+        "id": "bury",
+        "label": "Bury the jars. Bury the ring.",
+        "outcomes": [
+          {
+            "text": "It takes an hour to get through the frost. Nobody says what it is you are burying. Nobody is hungry, which is lucky, because there is a good deal less to eat now.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -3
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "stewKnown"
+              },
+              {
+                "op": "ledger",
+                "name": "Whoever wore the ring",
+                "line": "Buried at {place}, night {day}, as much of them as you had."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "excuse",
+        "label": "Say it must have slipped off while they were cooking",
+        "outcomes": [
+          {
+            "text": "Everyone agrees that this is what must have happened. Everyone agrees very quickly. The jars go back in the bag, and in the morning the bag is lighter, and nobody asks about that either.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "stewKnown"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "hide",
+        "label": "Take it before the others see",
+        "outcomes": [
+          {
+            "text": "You hold out your hand, and {actor} put{s} the ring in it. The others hear that it was a bit of bone. {actor} eat{s} nothing else that night, and watch{es} the rest of them finish the jar.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": -2
+              },
+              {
+                "op": "flag",
+                "flag": "stewKnown"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "minCompanions": 2
+        },
+        "hideIfLocked": true
+      }
+    ]
+  },
+  {
+    "id": "n_window",
+    "deck": "night",
+    "title": "Faces at the glass",
+    "stage": "car_interior",
+    "if": {
+      "camp": [
+        "car",
+        "car_heater"
+      ]
+    },
+    "weight": 2,
+    "actor": null,
+    "text": "You wake because the car has got darker. There are men standing round it, shoulder to shoulder, close enough to block out the snow. Six of them, or seven. They are not trying the doors. The nearest one breathes on the glass beside your face, wipes it with his sleeve, and breathes on it again.",
+    "choices": [
+      {
+        "id": "still",
+        "label": "Don't move. Pretend to be asleep.",
+        "outcomes": [
+          {
+            "text": "It lasts until four. Then they walk away in single file, without a word, as if a shift had ended. The handprints they leave freeze on the windows. Every one is level with a sleeping face.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "player"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "You keep your eyes shut and listen to them open the back, which you had not locked. They are very careful. They take what they want and close it again gently, so as not to wake you.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "horn",
+        "label": "Lean on the horn",
+        "outcomes": [
+          {
+            "text": "They scatter like birds. The horn goes on ringing in the hills long after you let go of it, and anyone within five miles now knows where you are.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "flag",
+                "flag": "marked"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          },
+          {
+            "text": "Not one of them flinches. They wait for you to finish. Then they turn and leave together, as if that was all they had come to hear.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "marked"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "crack",
+        "label": "Open the window an inch and find out what they want",
+        "outcomes": [
+          {
+            "text": "The nearest one puts his mouth to the gap. He looks past you, at the back of the car. \"Is it still in there with you?\" he whispers. You close the window. When you look round there is nothing behind you but blankets. When you look back, the men have gone.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "drive",
+        "label": "Start the engine and go",
+        "outcomes": [
+          {
+            "text": "They step aside in good time, hats in their hands, like people letting a hearse go by. You park again five miles on, and nobody lies down.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "tired",
+                "who": "everyone"
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "They step aside, all except one. You feel it through the steering wheel. You do not stop to look, and there is nothing on the front of the car in the morning but the dent.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "car",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "ledger",
+                "name": "The man at the window",
+                "line": "Did not move when you drove at him, {place}, night {day}."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "res": {
+            "fuel": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n_voice",
+    "deck": "night",
+    "title": "Somebody calling",
+    "stage": "campfire",
+    "if": {
+      "minCompanions": 2
+    },
+    "weight": 1.5,
+    "actor": "highBond",
+    "text": "Someone is calling from the trees. It is {other}'s voice, hurt, and trying not to sound it. {actor} is already up and pulling on a coat. Then you both look down. {other} is asleep beside the car, and has been all night.",
+    "choices": [
+      {
+        "id": "hold",
+        "label": "Hold on to {actor}. Nobody goes out there.",
+        "outcomes": [
+          {
+            "text": "It calls for an hour. It gets {other}'s laugh right. Towards the end it stops being {other} and tries being {actor}, and {actor} sits with both hands over their ears until it gives up.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "actor"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "go",
+        "label": "Let {actor} go and look",
+        "outcomes": [
+          {
+            "text": "{actor} is back in ten minutes with a rucksack that was hanging from a branch at head height. It is packed with food, and there is a can of fuel strapped to it. The straps were still warm. The voice does not come again.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 2
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "tired",
+                "who": "actor"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "The calling stops. {actor} does not come back. At first light you find them forty paces out, sitting against a tree with their boots set neatly beside them. You carry them back to the car, and nobody can look at {other}.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "actor",
+                "line": "Walked out toward a voice at {place}, night {day}. You let them go."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 2,
+            "cine": "death"
+          }
+        ]
+      },
+      {
+        "id": "wake",
+        "label": "Wake {other}",
+        "outcomes": [
+          {
+            "text": "{other} listens for a while with their head on one side. Then {other} gets up, walks to the edge of the light, and tells it in a perfectly ordinary tone to go away. It goes. Neither of you sleeps.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "other"
+              },
+              {
+                "op": "bond",
+                "who": "other",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "n_red_bag",
+    "deck": "night",
+    "title": "The red bag",
+    "stage": "campfire",
+    "if": {},
+    "weight": 1.5,
+    "actor": null,
+    "text": "A man comes into the light bent double, one arm across his stomach, the other holding a red holdall. He is leaving a trail. \"They'll say things about me,\" he says. \"Just till it's light. Don't let them have the bag.\"",
+    "choices": [
+      {
+        "id": "hide",
+        "label": "Hide him in the car",
+        "outcomes": [
+          {
+            "text": "You put him under the coats in the back. Twice in the night a white van goes past on the road, very slowly. In the morning the coats are folded, he is gone, and there is a box of antibiotics on the driver's seat.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": 1
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "redBag"
+              },
+              {
+                "op": "flag",
+                "flag": "hidBag"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "treat",
+        "label": "Close the wound first, ask questions later",
+        "outcomes": [
+          {
+            "text": "{actor} work{s} for an hour and then go{es} and stand{s} by the trees in the snow. It was a bite, {they} said afterwards, and not from a dog. The man is gone by morning. He has left a can of fuel to pay for it.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "med",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "treated"
+              },
+              {
+                "op": "flag",
+                "flag": "redBag"
+              },
+              {
+                "op": "flag",
+                "flag": "hidBag"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "skill": "medic",
+          "res": {
+            "med": 1
+          }
+        }
+      },
+      {
+        "id": "bag",
+        "label": "Look in the bag",
+        "outcomes": [
+          {
+            "text": "Car keys. Forty or fifty sets, each with a paper label, and on each label a number of seats. He watches you read them. Then he zips the bag up, quite gently, and goes back out into the dark with it.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": 1
+              },
+              {
+                "op": "flag",
+                "flag": "redBag"
+              },
+              {
+                "op": "ledger",
+                "name": "The man with the red bag",
+                "line": "Went back into the dark at {place}, night {day}, after you looked in his bag."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "away",
+        "label": "Send him on",
+        "outcomes": [
+          {
+            "text": "He nods, as if he had only wanted to hear somebody say it. The trail goes off between the trees in a very straight line. An hour later, slowly, a van drives along the road in the same direction.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "redBag"
+              },
+              {
+                "op": "ledger",
+                "name": "The man with the red bag",
+                "line": "Sent away bleeding from your camp at {place}, night {day}."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "n_frequency",
+    "deck": "night",
+    "title": "Your position",
+    "stage": "car_interior",
+    "if": {
+      "flag": "heard"
+    },
+    "weight": 5,
+    "actor": null,
+    "text": "Past midnight the radio lights up on its own. The same calm voice is reading out a list, one place after another. \"{place}. One vehicle. Occupants awake.\" Then it stops, and waits, as if you might like to correct it.",
+    "choices": [
+      {
+        "id": "dark",
+        "label": "Lights out. Nobody moves. Nobody speaks.",
+        "outcomes": [
+          {
+            "text": "You sit with your hands in your lap until the windows turn grey. Once, at about four, the radio crackles. \"Thank you,\" it says.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "everyone"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "move",
+        "label": "Pack up and move. Now.",
+        "outcomes": [
+          {
+            "text": "You drive five miles without lights and stop behind a grain silo. An hour later a long line of engines goes by on the road, heading for the place you left. None of them have their lights on either.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          },
+          {
+            "text": "You drive five miles without lights and stop behind a grain silo. The radio is quiet for an hour. \"Grain silo,\" it says. \"One vehicle.\"",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "res": {
+            "fuel": 1
+          }
+        }
+      },
+      {
+        "id": "answer",
+        "label": "Answer it",
+        "outcomes": [
+          {
+            "text": "You feel foolish, talking to a car radio. \"This vehicle is empty,\" you say. The voice repeats it back, word for word, and by the end of the sentence it is using your voice. Then it goes on to the next place on the list.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "answered"
               }
             ],
             "w": 1,

@@ -271,6 +271,7 @@ void SWRHud::OnNewScreen()
 		Lines.Reset();
 		LineIdx = 0; LineClock = 0.f; DoneClock = 0.f; bLineStarted = false; bSkipped = false; bLogOpen = false;
 		const bool bWalk = D && (D->IsWalking() || D->IsMenu());
+		if (D && D->IsMenu()) { History.Reset(); } // the log is of one run
 		if (D && S.Type != EWRScreenType::Ending && !bWalk)
 		{
 			for (const FString& P : S.Paras) { Lines.Append(WRLines::Split(P, G->FindTemplate(P), D->GetNameMap())); }

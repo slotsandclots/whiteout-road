@@ -85,6 +85,7 @@ namespace
 				if (Format == 0x11) { return (float)(Samples > 0 ? Samples : (Block > 4 ? Len / Block * ((Block - 4) * 2 + 1) : 0)) / Hz; }
 				return (float)Len / FMath::Max(1, Hz * Channels * Bits / 8);
 			}
+			if (Size > (uint32)(F.Num() - At)) { return 0.f; } // damaged file: the next step would run past the end, or back round to the start
 			At += 8 + Size + (Size & 1);
 		}
 		return 0.f;
@@ -107,10 +108,10 @@ namespace
 			if (J.Type == FWRJ::EType::Num) { return (float)J.N(); }
 			if (J.Type != FWRJ::EType::Str) { return Default; }
 			const FString& S = J.S();
-			int32 Cut = S.Len();
-			for (int32 i = 1; i < S.Len(); ++i) { if (S[i] == TEXT('+') || S[i] == TEXT('-')) { Cut = i; break; } }
-			FString Name = S.Left(Cut), Mark;
-			const float Off = Cut < S.Len() ? FCString::Atof(*S.Mid(Cut)) : 0.f;
+			int32 CutAt = S.Len();
+			for (int32 i = 1; i < S.Len(); ++i) { if (S[i] == TEXT('+') || S[i] == TEXT('-')) { CutAt = i; break; } }
+			FString Name = S.Left(CutAt), Mark;
+			const float Off = CutAt < S.Len() ? FCString::Atof(*S.Mid(CutAt)) : 0.f;
 			int32 Dot = INDEX_NONE;
 			if (Name.FindChar(TEXT('.'), Dot)) { Mark = Name.Mid(Dot + 1); Name = Name.Left(Dot); }
 			const FInShot* Shot = Shots.Find(Name);
@@ -219,25 +220,25 @@ namespace
 	void InSounds(UWRAudio* Audio)
 	{
 		if (!Audio || Audio->HasSound(TEXT("in_breaker"))) { return; }
-		const auto Make = [](float Seconds, TFunctionRef<float(float)> Fn) { TArray<float> B; B.SetNumUninitialized(FMath::RoundToInt32(Seconds * InRate)); for (int32 i = 0; i < B.Num(); ++i) { B[i] = Fn((float)i / InRate); } return B; };
+		const auto MakeBuf = [](float Seconds, TFunctionRef<float(float)> Fn) { TArray<float> B; B.SetNumUninitialized(FMath::RoundToInt32(Seconds * InRate)); for (int32 i = 0; i < B.Num(); ++i) { B[i] = Fn((float)i / InRate); } return B; };
 		const auto Low = [](float& Y, float X, float Hz) { Y += (1.f - FMath::Exp(-2.f * PI * Hz / InRate)) * (X - Y); return Y; };
 		const auto Sin = [](float Hz, float T) { return FMath::Sin(2.f * PI * Hz * T); };
 		{
 			// a big switch thrown a long way off: a clack, then the thud
 			FInNoise N{ 71 }; float Y = 0.f;
-			TArray<float> B = Make(1.1f, [&](float T) { return Low(Y, N(), 900.f) * 2.f * FMath::Exp(-T * 45.f) + 0.9f * Sin(58.f - 14.f * T, T) * FMath::Exp(-T * 6.f) * FMath::Min(1.f, T / 0.004f); });
+			TArray<float> B = MakeBuf(1.1f, [&](float T) { return Low(Y, N(), 900.f) * 2.f * FMath::Exp(-T * 45.f) + 0.9f * Sin(58.f - 14.f * T, T) * FMath::Exp(-T * 6.f) * FMath::Min(1.f, T / 0.004f); });
 			Audio->Add(TEXT("in_breaker"), B, 0.8f);
 		}
 		{
 			// a glove on a car roof, heard from inside
 			FInNoise N{ 72 }; float Y = 0.f;
-			TArray<float> B = Make(0.35f, [&](float T) { return Low(Y, N(), 500.f) * 1.5f * FMath::Exp(-T * 60.f) + (Sin(112.f, T) + 0.5f * Sin(173.f, T)) * FMath::Exp(-T * 22.f) * FMath::Min(1.f, T / 0.002f); });
+			TArray<float> B = MakeBuf(0.35f, [&](float T) { return Low(Y, N(), 500.f) * 1.5f * FMath::Exp(-T * 60.f) + (Sin(112.f, T) + 0.5f * Sin(173.f, T)) * FMath::Exp(-T * 22.f) * FMath::Min(1.f, T / 0.002f); });
 			Audio->Add(TEXT("in_tap"), B, 0.75f);
 		}
 		{
 			// heavy diesels, several, out of step. Whole numbers of turns in 8 seconds, so it loops
 			FInNoise N{ 73 }; float Y = 0.f;
-			TArray<float> B = Make(8.f, [&](float T)
+			TArray<float> B = MakeBuf(8.f, [&](float T)
 			{
 				float V = 0.f;
 				for (int32 h = 1; h <= 5; ++h) { V += (Sin(24.f * h, T) + 0.8f * Sin(27.25f * h, T + 0.3f) + 0.6f * Sin(21.5f * h, T + 0.7f)) / h; }
@@ -250,7 +251,7 @@ namespace
 		{
 			// somebody leaning on a car horn: two notes, a little sour, far down the line. 420 and 503 turns a second: it loops
 			float Y = 0.f;
-			TArray<float> B = Make(4.f, [&](float T)
+			TArray<float> B = MakeBuf(4.f, [&](float T)
 			{
 				float V = 0.f;
 				for (int32 h = 1; h <= 7; ++h) { V += (Sin(420.f * h, T) + 0.9f * Sin(503.f * h, T)) / (h * 0.8f + 0.2f); }

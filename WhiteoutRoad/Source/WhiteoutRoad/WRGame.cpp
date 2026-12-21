@@ -2013,7 +2013,7 @@ TArray<FString> UWRGame::GetPresentCompanions() const
 
 bool UWRGame::IsPinned(const FString& Id) const
 {
-	return D.IsValid() && Day <= 0 && Phase != TEXT("ending") && D->Companions.FindId(Id)[TEXT("needsFreed")].Truthy() && !SalvFreed.Contains(Id);
+	return D.IsValid() && Day <= 0 && Phase != TEXT("ending") && GetCrew().FindId(Id)[TEXT("needsFreed")].Truthy() && !SalvFreed.Contains(Id);
 }
 
 // ================================================================== headless helpers
