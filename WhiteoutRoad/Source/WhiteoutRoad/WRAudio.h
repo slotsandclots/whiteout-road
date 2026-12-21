@@ -66,6 +66,11 @@ private:
 	float VoiceLeft = 0.f;
 	int32 NextSfx = 0;
 
+	/** -WRSoundTrack=<file.wav>: writes everything that is played to a file, on the game's own clock. For videos recorded with -dumpmovie. */
+	struct FTrack { FString File; TArray<float> Mix; double Clock = 0.0; int32 Pos[NumChannels] = {}; TArray<float> Voice; float VoiceRate = 1.f; double VoicePos = 0.0; int32 Saved = 0; };
+	TSharedPtr<FTrack> Track;
+	void RecordTrack(float Dt);
+
 	void Generate();
 	void Add(FName Name, TArray<float>& Samples, float Peak);
 };

@@ -60,6 +60,10 @@ struct FWRMoveState
 	float MoveTime = 0.f, MoveWeight = 0.f;
 	/** Left and right swapped, so that two people using the same movement do not look alike. */
 	bool bMirror = false;
+	/** How they stand once they are there: a movement that repeats, blended over the idle. */
+	TSharedPtr<const FWRMove, ESPMode::ThreadSafe> Hold;
+	float HoldTime = 0.f, HoldWeight = 0.f;
+	bool bHoldMirror = false;
 	float WalkTime = 0.f, WalkWeight = 0.f, IdleTime = 0.f;
 	/** How badly they sway while walking and standing, 0 to 1. */
 	float Unsteady = 0.f;
@@ -71,7 +75,7 @@ struct FWRMoveProxy : public FAnimInstanceProxy
 	FWRMoveProxy() {}
 	FWRMoveProxy(UAnimInstance* In) : FAnimInstanceProxy(In) {}
 	virtual bool Evaluate(FPoseContext& Output) override;
-	void PoseMove(FPoseContext& Output) const;
+	void PoseMove(FPoseContext& Output, const FWRMove& M, float T, bool bM) const;
 	FWRMoveState State;
 	const UAnimSequence* Walk = nullptr;
 	const UAnimSequence* Idle = nullptr;
