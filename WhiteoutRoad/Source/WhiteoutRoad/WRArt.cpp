@@ -73,6 +73,7 @@ UStaticMeshComponent* AWRDirector::PlaceArtMesh(USceneComponent* Parent, const F
 	C->SetMobility(EComponentMobility::Movable);
 	C->SetupAttachment(Parent ? Parent : Root.Get());
 	C->SetStaticMesh(Mesh);
+	C->bDisallowNanite = true; // these materials were made without it and would turn into plain grey
 	// stand on the ground whatever the pivot of the asset is
 	C->SetRelativeLocationAndRotation(Loc - FVector(0, 0, Box.Min.Z * Scale), Rot);
 	C->SetRelativeScale3D(FVector(Scale));

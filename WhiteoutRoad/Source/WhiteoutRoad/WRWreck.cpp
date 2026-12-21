@@ -11,6 +11,7 @@
 #include "WRAudio.h"
 #include "WRPoseAnim.h"
 #include "AssetCompilingManager.h"
+#include "StaticMeshAttributes.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimInstance.h"
 #include "AnimationRuntime.h"
@@ -230,7 +231,7 @@ void AWRDirector::BuildRealFigures()
 
 // ------------------------------------------------------------------ vehicles
 
-USceneComponent* AWRDirector::AddRealVehicle(USceneComponent* Parent, const FString& Id, const FVector& Loc, const FRotator& Rot)
+USceneComponent* AWRDirector::AddRealVehicle(USceneComponent* Parent, const FString& Id, const FVector& Loc, const FRotator& Rot, bool bBroken)
 {
 	const FWRJ& V = WreckArt[TEXT("vehicles")][Id];
 	if (!V.IsObj()) { return nullptr; }
@@ -238,6 +239,7 @@ USceneComponent* AWRDirector::AddRealVehicle(USceneComponent* Parent, const FStr
 	const bool bPaint = V[TEXT("paint")].Len() == 3;
 	for (const FWRJ& Path : V[TEXT("parts")].Arr)
 	{
+		if (bBroken && Path.S().Contains(TEXT("_Trans"))) { continue; } // all its glass is gone
 		UStaticMesh* Mesh = WkLoad<UStaticMesh>(Path.S());
 		if (!Mesh) { continue; }
 		// every part is authored in the space of the whole vehicle, wheels included
@@ -338,6 +340,105 @@ void AWRDirector::AddRealTree(USceneComponent* Parent, const FVector& Loc, float
 	if (bCaptureSeq) { SeqParts.Add(C); }
 }
 
+/** The snow of the clearing: drifts, lumps, and the footprints of everybody who came out of the bus. Shaped here, no asset. */
+void AWRDirector::BuildRealSnow(USceneComponent* Parent, const FWRStageDef& D)
+{
+	UMaterialInterface* Snow = Cast<UMaterialInterface>(ArtAsset(TEXT("snow_ground")));
+	if (!Snow) { return; }
+	const FVector2D From(-900, -800), Size(2400, 1900);
+	const float Step = 9.f;
+	const int32 NX = FMath::RoundToInt32(Size.X / Step), NY = FMath::RoundToInt32(Size.Y / Step);
+
+	struct FPrint { FVector2D At, Dir; };
+	TArray<FPrint> Prints;
+	const FVector2D Out(575, 330);
+	FRandomStream Feet(5);
+	const auto Trail = [&](const FVector2D& A, const FVector2D& Z)
+	{
+		const FVector2D Dir = (Z - A).GetSafeNormal(), Side(-Dir.Y, Dir.X);
+		int32 N = 0;
+		for (float L = 30.f; L < FVector2D::Distance(A, Z); L += Feet.FRandRange(38.f, 58.f)) { Prints.Add({ A + Dir * L + Side * ((++N % 2) ? 11.f : -11.f) + Side * Feet.FRandRange(-6.f, 6.f), Dir.GetRotated(Feet.FRandRange(-14.f, 14.f)) }); }
+	};
+	for (const FVector& Spot : D.Spots) { Trail(Out, FVector2D(Spot)); }
+	Trail(Out, FVector2D(D.PlayerSpot));
+	Trail(FVector2D(D.PlayerSpot), FVector2D(D.CarPos) + FVector2D(60, 90));
+
+	TArray<float> H; H.SetNumUninitialized((NX + 1) * (NY + 1));
+	const auto At = [&](int32 X, int32 Y) -> float& { return H[FMath::Clamp(Y, 0, NY) * (NX + 1) + FMath::Clamp(X, 0, NX)]; };
+	for (int32 Y = 0; Y <= NY; ++Y)
+	{
+		for (int32 X = 0; X <= NX; ++X)
+		{
+			const FVector2D P = From + FVector2D(X, Y) * Step;
+			float Z = 5.f + 7.f * FMath::PerlinNoise2D(P / 170.0) + 4.5f * FMath::PerlinNoise2D(P / 61.0 + FVector2D(9, 4)) + 2.2f * FMath::PerlinNoise2D(P / 23.0 + FVector2D(3, 8));
+			Z = FMath::Max(Z, 0.8f);
+			// trodden flat where somebody stands, so that nobody floats or wades
+			float Near = FVector2D::Distance(P, FVector2D(D.PlayerSpot));
+			for (const FVector& Spot : D.Spots) { Near = FMath::Min(Near, (float)FVector2D::Distance(P, FVector2D(Spot))); }
+			Z = FMath::Lerp(1.2f, Z, FMath::SmoothStep(24.f, 80.f, Near));
+			Z = FMath::Lerp(1.f, Z, FMath::SmoothStep(230.f, 330.f, (float)FVector2D::Distance(P, FVector2D(D.CarPos))));
+			for (const FPrint& Pr : Prints)
+			{
+				const FVector2D To = P - Pr.At;
+				if (To.SizeSquared() > 1600.0) { continue; }
+				const float R = FMath::Sqrt(FMath::Square((float)(To | Pr.Dir) / 17.f) + FMath::Square((float)(To ^ Pr.Dir) / 9.f));
+				Z += R < 1.f ? -4.5f * (1.f - R * R) : 1.5f * FMath::Max(0.f, 1.f - FMath::Abs(R - 1.35f) * 2.5f);
+			}
+			const float Edge = FMath::Min(FMath::Min(P.X - From.X, From.X + Size.X - P.X), FMath::Min(P.Y - From.Y, From.Y + Size.Y - P.Y));
+			At(X, Y) = FMath::Lerp(-3.f, FMath::Max(Z, 0.4f), FMath::SmoothStep(0.f, 220.f, Edge));
+		}
+	}
+
+	FMeshDescription Desc;
+	FStaticMeshAttributes Attr(Desc);
+	Attr.Register();
+	const FPolygonGroupID Group = Desc.CreatePolygonGroup();
+	Desc.ReserveNewVertices(H.Num()); Desc.ReserveNewVertexInstances(H.Num()); Desc.ReserveNewTriangles(NX * NY * 2);
+	TArray<FVertexInstanceID> Inst; Inst.Reserve(H.Num());
+	for (int32 Y = 0; Y <= NY; ++Y)
+	{
+		for (int32 X = 0; X <= NX; ++X)
+		{
+			const FVector2D P = From + FVector2D(X, Y) * Step;
+			const FVertexID V = Desc.CreateVertex();
+			Attr.GetVertexPositions()[V] = FVector3f(P.X, P.Y, At(X, Y));
+			const FVertexInstanceID I = Desc.CreateVertexInstance(V);
+			const FVector3f N = FVector3f((At(X - 1, Y) - At(X + 1, Y)) / (2 * Step), (At(X, Y - 1) - At(X, Y + 1)) / (2 * Step), 1.f).GetSafeNormal();
+			Attr.GetVertexInstanceNormals()[I] = N;
+			Attr.GetVertexInstanceTangents()[I] = FVector3f(1, 0, 0).Cross(N).Cross(N).GetSafeNormal() * -1.f;
+			Attr.GetVertexInstanceBinormalSigns()[I] = 1.f;
+			Attr.GetVertexInstanceUVs().Set(I, 0, FVector2f(P / 1000.0));
+			Inst.Add(I);
+		}
+	}
+	for (int32 Y = 0; Y < NY; ++Y)
+	{
+		for (int32 X = 0; X < NX; ++X)
+		{
+			const FVertexInstanceID A = Inst[Y * (NX + 1) + X], B = Inst[Y * (NX + 1) + X + 1], C = Inst[(Y + 1) * (NX + 1) + X], E = Inst[(Y + 1) * (NX + 1) + X + 1];
+			Desc.CreateTriangle(Group, { A, C, B });
+			Desc.CreateTriangle(Group, { B, C, E });
+		}
+	}
+	UStaticMesh* Mesh = NewObject<UStaticMesh>(this);
+	Mesh->GetStaticMaterials().Add(FStaticMaterial(Snow));
+	UStaticMesh::FBuildMeshDescriptionsParams Params;
+	Params.bFastBuild = true;
+	Params.bBuildSimpleCollision = false;
+	Mesh->BuildFromMeshDescriptions({ &Desc }, Params);
+
+	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+	C->SetMobility(EComponentMobility::Movable);
+	C->SetupAttachment(Parent);
+	C->SetStaticMesh(Mesh);
+	C->bDisallowNanite = true;
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Snow, this);
+	for (const TCHAR* Name : { TEXT("Tiling"), TEXT("UV Tiling"), TEXT("UVTiling"), TEXT("Tiling/Offset"), TEXT("Tile") }) { Mid->SetScalarParameterValue(Name, 1.f); }
+	C->SetMaterial(0, Mid);
+	C->RegisterComponent();
+}
+
 void AWRDirector::BuildRealStage()
 {
 	if (!bRealWreck) { return; }
@@ -359,24 +460,26 @@ void AWRDirector::BuildRealStage()
 		}
 	}
 
-	// the bus on its side, wheels to the people, its roof towards the road it left
-	RealBus = AddRealVehicle(R, TEXT("bus"), FVector(975, 385, 126), FRotator(0, 22, 86));
+	// the bus on its side, its broken windscreen to the clearing: a lit doorway in the dark, and the way out
+	RealBus = AddRealVehicle(R, TEXT("bus"), FVector(1145, 590, 126), FRotator(0, 202, 86), true);
 	if (RealBus)
 	{
-		RealHazard = AddPointLight(RealBus, FVector(-600, -118, 110), FLinearColor(1.f, 0.42f, 0.04f), 9.f, 1700.f, true);
-		AddPointLight(RealBus, FVector(120, -40, 215), FLinearColor(1.f, 0.78f, 0.52f), 2.2f, 900.f);
-		AddPointLight(RealBus, FVector(-280, -40, 215), FLinearColor(1.f, 0.78f, 0.52f), 1.6f, 900.f);
-		// one headlight still burning into the snow
-		AddSpotLight(RealBus, FVector(584, -100, 88), FRotator(-3, 0, 0), WkLamp, 45.f, 5000.f, 30.f, true);
+		RealHazard = AddPointLight(RealBus, FVector(592, -112, 96), FLinearColor(1.f, 0.42f, 0.04f), 5.f, 1500.f, true);
+		// the one strong light of the scene: low, warm, from inside the bus, cut by the window frame
+		USpotLightComponent* Door = AddSpotLight(RealBus, FVector(455, -10, 175), FRotator(0, 0, 0), FLinearColor(1.f, 0.80f, 0.50f), 105.f, 2600.f, 50.f, true);
+		Door->SetSourceRadius(14.f);
+		Door->SetVolumetricScatteringIntensity(0.8f);
+		AddPointLight(RealBus, FVector(330, -20, 180), FLinearColor(1.f, 0.80f, 0.52f), 4.f, 700.f)->SetVolumetricScatteringIntensity(0.15f);
+		AddPointLight(RealBus, FVector(-100, -20, 200), FLinearColor(1.f, 0.78f, 0.52f), 3.f, 800.f)->SetVolumetricScatteringIntensity(0.15f);
 	}
-	// the snow is ten times brighter than a dark coat. This fill lights only people and vehicles (lighting channel 1),
-	// so that faces read and the snow stays night
+	// the snow is ten times brighter than a dark coat. This weak cold fill reaches only people and vehicles (lighting
+	// channel 1), so that the dark side of a face still reads and the night stays night
 	RealFill = NewObject<UDirectionalLightComponent>(this);
 	RealFill->SetMobility(EComponentMobility::Movable);
 	RealFill->SetupAttachment(R);
-	RealFill->SetRelativeRotation(FRotator(-24, 12, 0));
-	RealFill->SetIntensity(2.5f);
-	RealFill->SetLightColor(FLinearColor(0.66f, 0.79f, 1.f));
+	RealFill->SetRelativeRotation(FRotator(-26, 78, 0));
+	RealFill->SetIntensity(1.25f);
+	RealFill->SetLightColor(FLinearColor(0.55f, 0.72f, 1.f));
 	RealFill->SetCastShadows(false);
 	RealFill->LightingChannels.bChannel0 = false;
 	RealFill->LightingChannels.bChannel1 = true;
@@ -395,7 +498,7 @@ void AWRDirector::BuildRealStage()
 		C->SetStaticMesh(Mesh);
 		const FRotator Lie(0, Rng.FRandRange(0.f, 360.f), 82.f);
 		const FBox Box = Mesh->GetBoundingBox().TransformBy(FTransform(Lie));
-		C->SetRelativeLocationAndRotation(FVector(Rng.FRandRange(230, 860), Rng.FRandRange(-190, 150), -Box.Min.Z - 2.f), Lie);
+		C->SetRelativeLocationAndRotation(FVector(Rng.FRandRange(300, 700), Rng.FRandRange(20, 330), -Box.Min.Z - 2.f), Lie);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->RegisterComponent();
 	}
@@ -420,9 +523,12 @@ void AWRDirector::BuildRealStage()
 		AddRealTree(R, FVector(P.X, P.Y, -6), Wood.FRandRange(0, 360), Wood.FRandRange(0.42f, 0.88f));
 	}
 
-	D.Spots = { FVector(480, 40, 0), FVector(600, -70, 0), FVector(395, 165, 0), FVector(715, 20, 0), FVector(545, 175, 0), FVector(300, 30, 0), FVector(820, -80, 0), FVector(255, 210, 0) };
-	D.PlayerSpot = FVector(345, -200, 0);
-	D.Shots = { { FVector(-700, -1150, 230), FVector(760, 300, 135), 50 }, { FVector(250, -520, 160), FVector(790, 330, 150), 55 }, { FVector(-560, 560, 330), FVector(560, 60, 190), 58 }, { FVector(60, -300, 140), FVector(560, 200, 172), 36 } };
+	// a loose ring in front of the windscreen, everybody at a different depth; the camera is one more person in it
+	D.Spots = { FVector(250, 170, 0), FVector(470, 165, 0), FVector(545, -25, 0), FVector(355, 262, 0), FVector(120, 60, 0), FVector(478, -138, 0), FVector(40, 200, 0), FVector(600, 120, 0) };
+	D.PlayerSpot = FVector(268, -150, 0);
+	D.Shots = { { FVector(350, -350, 138), FVector(362, 150, 152), 64 }, { FVector(600, -270, 150), FVector(300, 190, 160), 50 }, { FVector(330, -400, 128), FVector(385, 150, 142), 66 }, { FVector(-640, -170, 165), FVector(420, 130, 135), 50 } };
+
+	BuildRealSnow(R, D);
 }
 
 /** Waits until every shader, texture and head of hair is ready, so that nobody is seen bald or in a checked coat. Quick once the PC has done it before. */
@@ -442,6 +548,11 @@ void AWRDirector::UseLook()
 {
 	if (!bRealWreck) { return; }
 	const bool bReal = CurStage == TEXT("bus_wreck");
+	if (bReal != bLookReal && Moon)
+	{
+		if (bReal) { MoonKept = Moon->Intensity; Moon->SetIntensity(0.13f); }
+		else if (MoonKept >= 0.f) { Moon->SetIntensity(MoonKept); }
+	}
 	bLookReal = bReal;
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? 0.9f : 0.1f; }
 	if (RealStage) { RealStage->SetHiddenInGame(!bReal, true); }
@@ -472,8 +583,15 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 {
 	USkeletalMeshComponent* Base = RealBase.FindRef(Who);
 	if (!Base || !Fig || !bRealWreck || CurStage != TEXT("bus_wreck")) { return; }
-	const bool bSit = Seat != INDEX_NONE && RealSeats.Num() > 0;
-	if (bSit)
+	// until somebody pulls the driver free, the driver hangs behind the wheel of the bus
+	const bool bPinned = Seat == INDEX_NONE && RealBus && Fig->IsVisible() && Game->IsPinned(Who);
+	const bool bSit = bPinned || (Seat != INDEX_NONE && RealSeats.Num() > 0);
+	if (bPinned)
+	{
+		Fig->AttachToComponent(RealBus, FAttachmentTransformRules::KeepRelativeTransform);
+		Fig->SetRelativeLocationAndRotation(WkVec(WreckArt[TEXT("vehicles")][TEXT("bus")][TEXT("seats")][0]) - FVector(0, 0, RealHips(Base)), FRotator::ZeroRotator);
+	}
+	else if (bSit)
 	{
 		Fig->SetRelativeScale3D(FVector(1.0));
 		Fig->SetRelativeLocationAndRotation(RealSeats[FMath::Clamp(Seat, 0, RealSeats.Num() - 1)] - FVector(0, 0, RealHips(Base)), FRotator::ZeroRotator);
@@ -481,7 +599,7 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 	if (bSit != RealSitting.Contains(Who))
 	{
 		if (bSit) { RealSitting.Add(Who); } else { RealSitting.Remove(Who); }
-		PoseReal(Base, Who, bSit, bSit && Seat == 0, (float)(GetTypeHash(Who) % 97) * 0.31f);
+		PoseReal(Base, Who, bSit, bSit && (bPinned || Seat == 0), (float)(GetTypeHash(Who) % 97) * 0.31f);
 	}
 }
 
@@ -549,7 +667,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	S.Cams.Add(WkCut(12.f, O + FVector(1080, -540, 75), O + FVector(960, -480, 85), O + FVector(100, 0, 150), O + FVector(100, -220, 150), 48.f, 0.3f));
 	S.Cams.Add(WkCut(15.5f, O + FVector(-380, 6, 198), O + FVector(-360, 12, 194), O + FVector(700, 0, 160), O + FVector(700, -130, 125), 74.f, 1.7f, 0.f, 52.f));
 	S.Cams.Add(WkCut(18.7f, O + FVector(-380, 6, 198), O + FVector(-380, 6, 198), O + FVector(700, 0, 160), O + FVector(700, 0, 160), 74.f));
-	S.Cams.Add(WkCut(23.5f, W + FVector(130, -290, 48), W + FVector(150, -265, 54), W + FVector(520, 170, 105), W + FVector(520, 170, 105), 56.f, 0.2f, 80.f, 72.f));
+	S.Cams.Add(WkCut(23.5f, W + FVector(330, -330, 46), W + FVector(345, -300, 52), W + FVector(560, 190, 105), W + FVector(560, 190, 105), 58.f, 0.2f, 80.f, 72.f));
 	{
 		FWRSeqMove M; M.T0 = 12.f; M.T1 = 15.45f; M.Comp = Bus; M.A = O; M.B = O + FVector(0, -150, 0); M.RA = FRotator::ZeroRotator; M.RB = FRotator(0, -13, 4);
 		S.Moves.Add(M);

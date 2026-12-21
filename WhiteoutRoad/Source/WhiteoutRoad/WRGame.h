@@ -98,6 +98,8 @@ public:
 	TArray<TPair<FString, FString>> GetMapEdges() const;
 	/** Companion ids that should be visible on the set right now (at the wreck: everyone not yet left behind). */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPresentCompanions() const;
+	/** Still stuck in the bus at the wreck (for the picture only; no rule reads this). */
+	bool IsPinned(const FString& Id) const;
 	/** Living companions in the car, in boarding order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Comps(); }
 	/** Ids of every companion in the data, in file order. */

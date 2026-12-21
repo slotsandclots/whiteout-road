@@ -193,17 +193,20 @@ private:
 	TSet<FString> RealSitting;
 	void InitRealWreck();
 	void ReadyRealWreck();
+	void BuildRealSnow(USceneComponent* Parent, const FWRStageDef& D);
 	void BuildRealStage();
 	void BuildRealFigures();
 	void BuildRealCar(const FString& CarId);
 	void UseLook();
+	/** Moonlight of the other scenes, put back when the wreck is left. */
+	float MoonKept = -1.f;
 	void PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat);
 	void ScrollReal(float Dt);
 	UMaterialInterface* RealMaterial(const FWRJ& M);
 	USkeletalMeshComponent* AddRealPerson(USceneComponent* Parent, const FString& Who, float Phase);
 	void PoseReal(USkeletalMeshComponent* Base, const FString& Who, bool bSit, bool bDrive, float Phase);
 	float RealHips(const USkeletalMeshComponent* Base) const;
-	USceneComponent* AddRealVehicle(USceneComponent* Parent, const FString& Id, const FVector& Loc, const FRotator& Rot);
+	USceneComponent* AddRealVehicle(USceneComponent* Parent, const FString& Id, const FVector& Loc, const FRotator& Rot, bool bBroken = false);
 	void AddRealLamps(USceneComponent* Vehicle, const FString& Id, float Head, float Tail, float Cabin);
 	void AddRealRoadTile(USceneComponent* Parent, float X, float Y);
 	void AddRealTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale);

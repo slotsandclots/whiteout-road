@@ -135,6 +135,16 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	FVector Toward = (D->Origin + D->Shots[0].Pos) - Head;
 	Toward.Z = 0.f;
 	Toward = Toward.GetSafeNormal().RotateAngleAxis(26.f, FVector::UpVector);
+	if (bLookReal && Fig->GetAttachParent() == RealBus && RealBus)
+	{
+		// pinned at the wheel: from the hole where the windscreen was
+		const FTransform Bus = RealBus->GetComponentTransform();
+		const FVector Face = RealBase.FindRef(FocusId)->GetBoneLocation(TEXT("head"));
+		OutPos = Bus.TransformPosition(FVector(690, 20, 172));
+		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= 3.f;
+		OutFOV = 34.f; OutFocus = FVector::Dist(OutPos, Face);
+		return true;
+	}
 	OutPos = Head + Toward * (bSeatedFig ? 330.f : 270.f) + FVector(0, 0, 10.f + FMath::Sin(Clock * 0.5f) * 2.f);
 	OutRot = (Head - OutPos).Rotation();
 	if (bLookReal) { OutPos += Toward * 50.f; }
@@ -315,10 +325,19 @@ void AWRDirector::TickFigures(float Dt)
 		const FRotator Now = C->GetRelativeRotation();
 		if (bLookReal && RealBase.Contains(Fig.Key))
 		{
-			// a real person moves by themselves; they only turn, unhurried, when what they look at is well to one side
-			const float Aim = WantYaw + (Fig.Key == FocusId ? 0.f : 22.f * FMath::Sin(Index * 2.4f));
+			// a real person moves by themselves; they only turn, unhurried. People look at who is talking, or at each
+			// other, a different one every so often; hardly ever at the camera
+			FVector At = FocusAt;
+			if (Fig.Key == FocusId) { At = C->GetComponentLocation() + (Camera->GetActorLocation() - C->GetComponentLocation()).RotateAngleAxis(Index % 2 ? 34.f : -34.f, FVector::UpVector); }
+			else if (FocusId.IsEmpty())
+			{
+				TArray<USceneComponent*> Others;
+				for (const TPair<FString, TObjectPtr<USceneComponent>>& O : Figures) { if (O.Value && O.Value != C && O.Value->IsVisible() && O.Value->GetAttachParent() == Root) { Others.Add(O.Value); } }
+				if (Others.Num()) { At = Others[(Index * 3 + FMath::FloorToInt32((Clock + Index * 2.7f) / (9.f + Index * 1.3f))) % Others.Num()]->GetComponentLocation(); }
+			}
+			const float Aim = (At - C->GetComponentLocation()).Rotation().Yaw;
 			const float Off = FMath::Abs(FRotator::NormalizeAxis(Aim - Now.Yaw));
-			C->SetRelativeRotation(FRotator(0.f, Off > 3.f && (Off > 30.f || Fig.Key == FocusId) ? FMath::FixedTurn(Now.Yaw, Aim, (Off > 90.f ? 400.f : 70.f) * Dt) : Now.Yaw, 0.f));
+			C->SetRelativeRotation(FRotator(0.f, Off > (Fig.Key == FocusId ? 6.f : 24.f) ? FMath::FixedTurn(Now.Yaw, Aim, (ShotTime < 0.3f ? 4000.f : FMath::Clamp(Off, 14.f, 60.f)) * Dt) : Now.Yaw, 0.f));
 			continue;
 		}
 		const float Yaw = FMath::FixedTurn(Now.Yaw, WantYaw, 140.f * Dt);
