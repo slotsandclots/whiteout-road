@@ -35,3 +35,17 @@ Not voiced: six sentences that list up to five names in any order (mirror, marsh
 - Walt as built is bald, in underwear, in the arms-out pose: no hair, clothes or idle pose yet. His slot is left empty
   and the two plugins are switched off again in the .uproject until that is solved.
 - Do not write face coefficients by hand: `get_face_model_coefficients` is not a zero-centred list.
+
+### Update: Walt from a preset, body and hair by script
+- Better start than a blank character: duplicate `/MetaHumanCharacter/Optional/Presets/Walter` (29 preset people ship)
+  to `/Game/MetaHumans/Source/Walt`. It brings an aged face, grey hair and the default garment.
+- Body: `get_body_constraints` -> change copies -> `set_body_constraints(new list)` -> `commit_body_state`.
+  If already rigged, call `remove_face_rig` first, then rig and build again, or the build keeps the old body.
+- Hair/beard/brows: `collection.try_add_item_from_wardrobe_item(slot, WI_asset)` then
+  `instance.set_single_slot_selection(slot, key)`; items under `/MetaHumanCharacter/Optional/Grooms/Bindings`.
+  Colour: scalar `WhiteAmount` / `hairMelanin` on the built hair material instances.
+- Clothing that ships: one T-shirt and shorts only. No winter wear, no body idle animation. Epic has free
+  MetaHuman outfits on Fab (Techwear Outfit, Clothing Construction Presets); not downloaded, owner to decide.
+- Close-up photos without the game: spawn BP_Walt in the editor and use a SceneCapture2D + export_render_target
+  (high-res screenshot does nothing when the editor window is not drawing).
+- State: Walt's files are local (314 MB), his slot is empty and the plugins are off in the .uproject.
