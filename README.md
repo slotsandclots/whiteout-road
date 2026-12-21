@@ -5,7 +5,7 @@ and whoever fits, and drive three days for the ferry at Port Ansel. You click th
 hard calls, and watch what they cost. Everyone you leave behind is counted in the ledger at the end.
 
 This repository holds the first playable demo: one opening (The Wreck), a branching map with 8 stops,
-6 companions, 22 events (10 stop, 6 road, 6 night, plus 2 special), the arrival ending with ledger and
+6 companions, 36 events (10 stop, 13 road, 13 night, plus 2 special), the arrival ending with ledger and
 epilogues, five ways to fail, and one bad arrival.
 
 ## Layout
@@ -42,6 +42,21 @@ Every object type uses a fixed set of keys, so each maps to one struct.
 - Selectors (`who`, `actor`): `actor`, `other`, `random`, `player`, `all`, `everyone`, `guard`, `watcher`, `lowBond`, `highBond`, `flaw:x`, `skill:x`, `scavFlaw:x`, `id:x`. `a|b` means the first that resolves.
 - Effect ops: `res`, `loseHalf`, `fuelToCost`, `item`, `bond`, `morale`, `hurt`, `heal`, `tired`, `hunger`, `kill`, `ledger`, `ledgerAmend`, `flag`, `pflag`, `car`, `fail`.
 - Text tokens: `{actor}`, `{other}`, `{random}`, `{medic}`, `{dead}`, `{place}`, `{day}`, `{names}`, and the grammar tokens `{s}`, `{es}`, `{ies}`, `{is}`, `{has}`, `{they}`, `{their}`, `{them}`, which switch to second person when the actor is the player.
+
+### Events that come back
+
+Some choices set a run flag, and a heavily weighted later event waits for it. The rules need nothing new for this: the later event has `if: { flag }`, and its outcomes can test other flags to remember exactly what was done.
+
+| First | Flag | Comes back as |
+| --- | --- | --- |
+| `r_broadcast` (the ongoing situation) | `heard`, `answered` | `n_frequency`, `r_standing`, a closing line |
+| `r_walker` (the man in the long coat) | `walker`, `walkerTruth` | `n_walker` |
+| `r_roadcrew` | `ribbon` if you pay, `marked` if you break through | `n_ribbon`, or more `n_headlights` |
+| `r_stew` | `stew`, `stewKnown` | `n_stew`, a closing line |
+| `n_red_bag` | `redBag`, `hidBag`, `toldThem` | `r_grey_coats`, a closing line |
+
+The radio and the men are never explained; keep it that way. Crews differ by opening, so events never name a companion. A stranger's quote must not share a paragraph with `{actor}`, `{other}` or `{random}`, or the companion's voice reads it.
+`node reference/validate_events.js` checks the event file.
 
 ### Openings
 
