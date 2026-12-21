@@ -58,3 +58,9 @@ Not voiced: six sentences that list up to five names in any order (mirror, marsh
 - `WRPoseAnim.h/.cpp`: a code-only animation stand-in that holds a character Blueprint's Body in a relaxed standing
   pose (arms down); `DressFigure` applies it. No animation asset needed.
 - `walt` slot filled, MetaHuman plugins enabled in the .uproject. Game start is about 36 s with them.
+
+### Update: MetaHuman route on hold
+- Owner's verdict after playing: Walt looked bad and stiff next to the low-poly figures. Walt's slot is empty again,
+  the MetaHuman plugins are off, and his files and the Techwear outfit are deleted from the project (both can be
+  made or fetched again with the steps above). The five Megascans stay.
+- `WRPoseAnim` stays in the code; it only acts when a character Blueprint is put in a slot.

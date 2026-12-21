@@ -1,7 +1,7 @@
 ﻿{
   "note": "Real art for each stand-in. Leave a slot empty to keep its basic-shape stand-in. Paths are Unreal asset paths, for example /Game/MetaHumans/Walt/BP_Walt or /Game/Fab/Megascans/Pine_01/SM_Pine_01. See ART.md. FindArt.bat lists what is on this machine and can fill the slots in.",
   "characters": {
-    "walt": "/Game/MetaHumans/Source/Unpacked/Walt/BP_Walt",
+    "walt": "",
     "mara": "",
     "dale": "",
     "irene": "",
