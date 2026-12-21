@@ -178,6 +178,9 @@ private:
 	float FlashTime = 0.f;
 	void Flash(const FVector& At, const FLinearColor& Color, float Candelas);
 	float SeqTime = 0.f;
+	/** The sequence subtitle on screen now, and how long it still has: a voiced line lasts as long as its voice. */
+	FString SeqSubNow;
+	float SeqSubLeft = 0.f;
 	FVector SeqCamPos = FVector::ZeroVector; FRotator SeqCamRot = FRotator::ZeroRotator; float SeqCamFOV = 50.f;
 	FString AutoEvent, AutoChoice; float AutoChoiceAt = -1.f; bool bAutoChoiceDone = false;
 

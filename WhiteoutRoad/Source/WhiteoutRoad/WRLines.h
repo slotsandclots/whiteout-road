@@ -12,6 +12,8 @@
  *    The game looks for <Id>_<Variant>.wav first, then <Id>.wav.
  *  - Speaker is "narrator", "player", a companion id, or "unknown" when the text does not say who is talking.
  */
+struct FWRScreen;
+
 struct FWRLine
 {
 	FString Speaker;
@@ -47,6 +49,13 @@ namespace WRLines
 
 	/** For the export: who speaks the quotes of a paragraph still holding its {tokens}. May return "actor". */
 	FString TemplateSpeaker(const FString& Template, const TMap<FString, FString>& Names);
+
+	/**
+	 * What the ending reads aloud at each step: 0 is the opening paragraphs, then one step per piece that the
+	 * ending screen brings in (ledger intro, each name, each epilogue, the last word). Empty for a step with no words.
+	 */
+	TArray<FString> EndingParas(const FWRScreen& S, int32 Step);
+	int32 EndingSteps(const FWRScreen& S);
 
 	/** <ProjectContent>/Audio/VO/<speaker>/<id>[_variant].wav if one exists, else empty. */
 	FString FindVoiceFile(const FWRLine& Line);

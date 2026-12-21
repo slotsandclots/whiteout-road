@@ -1,4 +1,5 @@
 #include "WRLines.h"
+#include "WRScreen.h"
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
 
@@ -208,6 +209,37 @@ TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, co
 		else if (LineWho.Num() == 1) { L.About = LineWho[0]; }
 		Out.Add(L);
 	}
+	return Out;
+}
+
+int32 WRLines::EndingSteps(const FWRScreen& S)
+{
+	return 1 + 1 + S.Ledger.Num() + (S.Epilogues.Num() ? 1 + S.Epilogues.Num() : 0) + (S.PlayerText.IsEmpty() ? 0 : 1) + 1;
+}
+
+TArray<FString> WRLines::EndingParas(const FWRScreen& S, int32 Step)
+{
+	TArray<FString> Out;
+	if (Step == 0) { Out.Append(S.Paras); Out.Append(S.BadParas); return Out; }
+	int32 i = Step - 1;
+	if (i == 0) { if (!S.LedgerIntro.IsEmpty()) { Out.Add(S.LedgerIntro); } return Out; }
+	--i;
+	if (i < S.Ledger.Num())
+	{
+		// the name on its own, so the line under it keeps one recording whoever it is about
+		Out.Add(S.Ledger[i].Name + TEXT("."));
+		if (!S.Ledger[i].Line.IsEmpty()) { Out.Add(S.Ledger[i].Line); }
+		return Out;
+	}
+	i -= S.Ledger.Num();
+	if (S.Epilogues.Num())
+	{
+		if (i == 0) { return Out; }
+		--i;
+		if (i < S.Epilogues.Num()) { Out.Add(S.Epilogues[i].Text); return Out; }
+		i -= S.Epilogues.Num();
+	}
+	if (!S.PlayerText.IsEmpty() && i == 0) { Out.Add(S.PlayerText); }
 	return Out;
 }
 

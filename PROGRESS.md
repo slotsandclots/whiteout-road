@@ -1,20 +1,24 @@
 # Where the work stands
 
 ## Milestone 3: cinematic pass, sound, voice-ready, art slots: done
-Built, checked against the reference (MATCH) and merged to `main`. See README ("Cinematics", "Voices") and ART.md.
+See README ("Cinematics", "Voices") and ART.md.
 
-Left for later inside this milestone's scope:
+Left for later:
 - Openings other than the Wreck (avalanche, checkpoint, hospital, ice road, funeral): not built, by design.
 - The harbour arrival as an acted sequence; the mirror last look is a framed shot, not an acted sequence.
 - Art slots `snowbank`, `cabin_wall`, `cabin_kit` are listed but not placed by the game yet.
-- Ending text (ledger, epilogues) is shown, not cut into voice lines.
-- Breath fog, volumetric shafts beyond the fog that was already there.
+- Breath fog.
 
-## Voices: waiting for the owner's yes to the download
-Nothing downloaded. Planned: sherpa-onnx v2.0.4 `win-x64-shared-MD-MinSizeRel` (23.8 MB) and
-`kokoro-int8-en-v0_19` (98.5 MB) into `tools/tts` (git-ignored). Then THIRD_PARTY.md, tools/README.md,
-GenerateVoices.bat, data/voices.json (casting), WAVs into `WhiteoutRoad/Content/Audio/VO/<speaker>/`.
-Input for generation: `data/voice_lines.csv` (lines without names) and `data/voice_variants.csv` (each wording).
+## Voices: generated (synthetic placeholders)
+`GenerateVoices.bat`, `data/voices.json`, `tools/README.md`, `THIRD_PARTY.md`. The tool itself is in `tools/tts` (git-ignored).
+Not voiced: six sentences that list up to five names in any order (mirror, marshal), about 630 wordings.
+`GenerateVoices.bat --all-wordings` would make them.
 
-## Milestone 4: real art through Unreal's own MCP server: not started
-Nothing downloaded, editor never opened. Then `FindArt.bat write`, verify in a `-game` launch.
+## Milestone 4: real art through Unreal's own MCP server: waiting for a Fab sign-in
+- Verified: starting the editor with `-ModelContextProtocolStartServer` serves MCP at http://127.0.0.1:8000/mcp
+  (tools `list_toolsets`, `describe_toolsets`, `describe_tools`, `call_tool`). Toolset `FabToolset.FabToolset`:
+  `SearchFabListings` works signed out; `SearchFabMyLibrary` / `InstallFabListing` answer "Not signed in to Fab".
+- The owner has to sign in to Fab inside the editor (Window > Fab) and accept the licence once. Never sign in for them.
+- MetaHumans: `MetaHumanGenerator` toolset (engine plugin, off for this project) can create a character and set
+  body, skin and eyes, not the face; MetaHuman core data is installed; rigging goes through Epic's cloud service.
+- Then: `FindArt.bat write`, verify in a `-game` launch, close the editor (the MCP server has no authentication).

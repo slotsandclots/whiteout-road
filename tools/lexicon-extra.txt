@@ -1,0 +1,52 @@
+# Whiteout Road: words the stock pronunciation list does not have (same format: word || phones).
+# Written for this project; used by tools/generate_voices.js together with lexicon-en-us.txt.
+her || h ɜː
+or || ɔː ɹ
+mara || mˈ ɑː ɹ ə
+somebody's || sˈ ʌ m b ɑː d i z
+kessler's || kˈ ɛ s l ɚ z
+children's || t ʃˈ ɪ l d ɹ ə n z
+week's || wˈ iː k s
+child's || t ʃˈ a ɪ l d z
+someone's || sˈ ʌ m w ʌ n z
+hand's || hˈ æ n d z
+floor's || f lˈ oː ɹ z
+stove's || s tˈ o ʊ v z
+keeper's || kˈ iː p ɚ z
+stuff's || s tˈ ʌ f s
+caretaker's || kˈ ɛ ɹ ɾ e ɪ k ɚ z
+dog's || dˈ ɑː ɡ z
+else's || ˈ ɛ l s ᵻ z
+toby's || tˈ o ʊ b i z
+vivian's || vˈ ɪ v ɪ ə n z
+dale's || dˈ e ɪ l z
+irene's || ˈ a ɪ ɹ iː n z
+walt's || wˈ ɔ l t s
+arm's || ˈ ɑː ɹ m z
+mara's || mˈ ɑː ɹ ə z
+pinegate || pˈ a ɪ n ɡˌ e ɪ t
+greywater || ɡ ɹˈ e ɪ wˌ ɔː ɾ ɚ
+windscreen || wˈ ɪ n d s k ɹˌ iː n
+lunchbox || lˈ ʌ n t ʃ bˌ ɑː k s
+torchlight || tˈ ɔː ɹ t ʃ lˌ a ɪ t
+deadfall || dˈ ɛ d fˌ ɔː l
+windowsills || wˈ ɪ n d o ʊ sˌ ɪ l z
+lockbox || lˈ ɑː k bˌ ɑː k s
+letterbox || lˈ ɛ ɾ ɚ bˌ ɑː k s
+oilcloth || ˈ ɔ ɪ l k lˌ ɔ θ
+jackknifed || d ʒˈ æ k nˌ a ɪ f t
+scrubs || s k ɹˈ ʌ b z
+unlocks || ʌ n lˈ ɑː k s
+wriggles || ɹˈ ɪ ɡ ə l z
+fogging || fˈ ɑː ɡ ɪ ŋ
+splinting || s p lˈ ɪ n t ɪ ŋ
+juddering || d ʒˈ ʌ d ɚ ɹ ɪ ŋ
+memorising || mˈ ɛ m ɚ ɹˌ a ɪ z ɪ ŋ
+stencilled || s tˈ ɛ n s ə l d
+tinned || tˈ ɪ n d
+inked || ˈ ɪ ŋ k t
+tarpaulin || t ɑː ɹ pˈ ɔː l ɪ n
+okafor || o ʊ kˈ ɑː f ɔː ɹ
+castellan || kˈ æ s t ə l ə n
+evac || ɪ vˈ æ k
+driver's || d ɹˈ a ɪ v ɚ z

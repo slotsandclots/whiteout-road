@@ -322,7 +322,7 @@ void AWRDirector::TickFigures(float Dt)
 void AWRDirector::PlaySequence(TSharedPtr<FWRSequence> InSeq)
 {
 	Seq = InSeq;
-	SeqTime = 0.f;
+	SeqTime = 0.f; SeqSubLeft = 0.f; SeqSubNow.Reset();
 	SeqFade = 1.f;
 	OnScreenChanged(true);
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' started (%.0f seconds)."), *Seq->Name, Seq->Length);
@@ -368,15 +368,18 @@ void AWRDirector::FinishSequence()
 FString AWRDirector::GetSeqSubtitle() const
 {
 	if (!Seq.IsValid()) { return FString(); }
-	for (const FWRSeqSub& S : Seq->Subs) { if (SeqTime >= S.T0 && SeqTime < S.T1) { return S.Line.Text; } }
-	return FString();
+	return SeqSubLeft > 0.f ? SeqSubNow : FString();
 }
 
 void AWRDirector::TickSequence(float Dt)
 {
-	SeqTime += Dt;
-	const float T = SeqTime;
 	FWRSequence& S = *Seq;
+	// a line is never cut off: the next one waits for it, and the last shot holds until everything is said
+	SeqSubLeft -= Dt;
+	bool bUnsaid = SeqSubLeft > 0.f;
+	for (const FWRSeqSub& Sub : S.Subs) { bUnsaid = bUnsaid || !Sub.bStarted; }
+	SeqTime = bUnsaid ? FMath::Min(SeqTime + Dt, FMath::Max(SeqTime, S.Length - 0.05f)) : SeqTime + Dt;
+	const float T = SeqTime;
 
 	for (FWRSeqMove& M : S.Moves)
 	{
@@ -391,12 +394,16 @@ void AWRDirector::TickSequence(float Dt)
 	}
 	for (FWRSeqSub& Sub : S.Subs)
 	{
-		if (!Sub.bStarted && T >= Sub.T0)
+		if (Sub.bStarted) { continue; }
+		if (T >= Sub.T0 && SeqSubLeft <= 0.f)
 		{
 			Sub.bStarted = true;
 			const FString File = WRLines::FindVoiceFile(Sub.Line);
-			if (!File.IsEmpty() && Audio) { Audio->PlayVoice(File); }
+			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File) : 0.f;
+			SeqSubNow = Sub.Line.Text;
+			SeqSubLeft = Voice > 0.f ? Voice + 0.3f : FMath::Max(0.5f, Sub.T1 - Sub.T0);
 		}
+		break;
 	}
 	float FadeNow = 0.f;
 	for (const FWRSeqFade& F : S.Fades)

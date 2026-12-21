@@ -66,6 +66,7 @@ Runs end early by starvation, an empty tank, a raid, untreated wounds, or the cr
 | `CopyData.bat` | Only copies `data/*.json` to `WhiteoutRoad/Content/Data` (run after editing content). |
 | `Check.bat` | Plays 2000 automatic runs through the C++ rules and compares 300 of them, line by line, with the JavaScript reference. |
 | `VoiceLines.bat` | Lists every line the game can say into `data/voice_lines.csv` and `data/voice_variants.csv`. |
+| `GenerateVoices.bat` | Makes the voice files that are not there yet with an offline voice tool (see `tools/README.md`, `THIRD_PARTY.md`). Casting is `data/voices.json`. |
 | `FindArt.bat` | Lists the MetaHumans and Megascans assets on this machine and matches them to `data/art.json`. `FindArt.bat write` fills the empty slots. See `ART.md`. |
 
 The whole game is C++; there are no Blueprint or map assets. The world is built from the engine's basic shapes when the game starts.
@@ -96,7 +97,9 @@ everything said so far, **Settings** for the four volumes and the subtitles.
 
 Every line has a stable id: an FNV-1a hash (8 hex digits) of `N|` (narration) or `D|` (speech) followed by the line as it is
 written in the data file, before names are filled in. A line with names in it also has a variant: the same hash of the final
-words. The game looks for `WhiteoutRoad/Content/Audio/VO/<speaker>/<id>_<variant>.wav`, then `<id>.wav` (16-bit mono WAV).
+words. The game looks for `WhiteoutRoad/Content/Audio/VO/<speaker>/<id>_<variant>.wav`, then `<id>.wav` (mono WAV, 16-bit or IMA ADPCM).
+The voices in the repository are synthetic placeholders made by `GenerateVoices.bat`; a recording dropped over a file replaces it.
+The ending is read aloud too: arrival, the ledger name by name, the epilogues. In a staged sequence a line is never cut off: the next waits for it.
 With a file, the line lasts as long as the voice; without one it is a timed subtitle. Lines the game assembles itself
 ("Dale is worse this morning.") are grouped by pattern (`{name}`, `{place}`, `{n}`); status read-outs ("You: hungry") are never voiced.
 

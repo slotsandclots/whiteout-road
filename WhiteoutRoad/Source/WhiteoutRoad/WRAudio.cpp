@@ -1,4 +1,4 @@
-#include "WRAudio.h"
+﻿#include "WRAudio.h"
 #include "WhiteoutRoad.h"
 #include "Components/AudioComponent.h"
 #include "GameFramework/Actor.h"
@@ -349,22 +349,57 @@ float UWRAudio::PlayVoice(const FString& WavPath)
 {
 	TArray<uint8> File;
 	if (!VoiceComponent || !FFileHelper::LoadFileToArray(File, *WavPath) || File.Num() < 44) { return 0.f; }
-	// walk the RIFF chunks: we need "fmt " (16-bit PCM) and "data"
-	int32 Channels = 0, SampleRate = 0, Bits = 0, Format = 0, DataAt = 0, DataLen = 0;
+	// walk the RIFF chunks: we need "fmt " (16-bit PCM, or mono IMA ADPCM which is a quarter of the size) and "data"
+	int32 Channels = 0, SampleRate = 0, Bits = 0, Format = 0, DataAt = 0, DataLen = 0, BlockAlign = 0, Samples = 0;
 	for (int32 At = 12; At + 8 <= File.Num();)
 	{
 		const uint32 Size = *(const uint32*)&File[At + 4];
 		if (FMemory::Memcmp(&File[At], "fmt ", 4) == 0 && At + 24 <= File.Num())
 		{
 			Format = *(const uint16*)&File[At + 8]; Channels = *(const uint16*)&File[At + 10];
-			SampleRate = *(const int32*)&File[At + 12]; Bits = *(const uint16*)&File[At + 22];
+			SampleRate = *(const int32*)&File[At + 12]; BlockAlign = *(const uint16*)&File[At + 20]; Bits = *(const uint16*)&File[At + 22];
 		}
+		else if (FMemory::Memcmp(&File[At], "fact", 4) == 0 && At + 12 <= File.Num()) { Samples = *(const int32*)&File[At + 8]; }
 		else if (FMemory::Memcmp(&File[At], "data", 4) == 0) { DataAt = At + 8; DataLen = FMath::Min<int64>(Size, File.Num() - DataAt); break; }
 		At += 8 + Size + (Size & 1);
 	}
+	TArray<uint8> Decoded;
+	if (Format == 0x11 && Channels == 1 && BlockAlign > 4 && DataLen > 0)
+	{
+		static const int32 StepTable[89] = { 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767 };
+		static const int32 IndexTable[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
+		const int32 PerBlock = (BlockAlign - 4) * 2 + 1;
+		const int32 Blocks = DataLen / BlockAlign;
+		TArray<int16> Pcm;
+		Pcm.Reserve(Blocks * PerBlock);
+		for (int32 b = 0; b < Blocks; ++b)
+		{
+			const uint8* P = &File[DataAt + b * BlockAlign];
+			int32 Pred = *(const int16*)P;
+			int32 Index = FMath::Clamp<int32>(P[2], 0, 88);
+			Pcm.Add((int16)Pred);
+			for (int32 k = 0; k < PerBlock - 1; ++k)
+			{
+				const int32 Code = (P[4 + (k >> 1)] >> ((k & 1) * 4)) & 15;
+				const int32 Step = StepTable[Index];
+				int32 D = Step >> 3;
+				if (Code & 4) { D += Step; }
+				if (Code & 2) { D += Step >> 1; }
+				if (Code & 1) { D += Step >> 2; }
+				Pred = FMath::Clamp(Pred + ((Code & 8) ? -D : D), -32768, 32767);
+				Index = FMath::Clamp(Index + IndexTable[Code & 7], 0, 88);
+				Pcm.Add((int16)Pred);
+			}
+		}
+		if (Samples > 0 && Samples < Pcm.Num()) { Pcm.SetNum(Samples); }
+		Decoded.SetNumUninitialized(Pcm.Num() * 2);
+		FMemory::Memcpy(Decoded.GetData(), Pcm.GetData(), Decoded.Num());
+		File = MoveTemp(Decoded);
+		DataAt = 0; DataLen = File.Num(); Format = 1; Bits = 16;
+	}
 	if (Format != 1 || Bits != 16 || Channels < 1 || Channels > 2 || SampleRate < 8000 || DataLen <= 0)
 	{
-		UE_LOG(LogWhiteout, Warning, TEXT("Voice file is not 16-bit PCM WAV, skipped: %s"), *WavPath);
+		UE_LOG(LogWhiteout, Warning, TEXT("Voice file is not 16-bit PCM or mono IMA ADPCM WAV, skipped: %s"), *WavPath);
 		return 0.f;
 	}
 	VoiceComponent->Stop();
@@ -379,6 +414,7 @@ float UWRAudio::PlayVoice(const FString& WavPath)
 	VoiceComponent->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * BusVolume[BusVoice]));
 	VoiceComponent->Play();
 	VoiceLeft = (float)DataLen / (SampleRate * Channels * 2);
+	UE_LOG(LogWhiteout, Display, TEXT("Voice: %s/%s, %.1f s"), *FPaths::GetCleanFilename(FPaths::GetPath(WavPath)), *FPaths::GetCleanFilename(WavPath), VoiceLeft);
 	return VoiceLeft;
 }
 

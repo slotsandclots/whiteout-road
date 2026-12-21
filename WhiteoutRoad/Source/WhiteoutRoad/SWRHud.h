@@ -72,6 +72,12 @@ private:
 	int32 Revealed = 0;
 	int32 RevealTotal = 0;
 	float RevealClock = 0.f;
+	/** The ending read aloud: the lines of the piece just brought in, played one after another. */
+	TArray<FWRLine> EndQueue;
+	int32 EndIdx = 0;
+	float EndLeft = 0.f;
+	bool bEndVoiced = false;
+	void QueueEnding(int32 Step);
 	int32 ScrollFrames = 0;
 	TSharedPtr<class SScrollBox> EndScroll;
 

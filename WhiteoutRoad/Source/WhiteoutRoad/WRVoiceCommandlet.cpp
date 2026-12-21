@@ -87,7 +87,17 @@ int32 UWRVoiceCommandlet::Main(const FString& Params)
 		for (int32 Guard = 0; Guard < 500; ++Guard)
 		{
 			const FWRScreen& S = Game->GetScreen();
-			if (S.Type == EWRScreenType::Ending) { break; }
+			if (S.Type == EWRScreenType::Ending)
+			{
+				for (int32 Step = 0; Step < WRLines::EndingSteps(S); ++Step)
+				{
+					for (const FString& P : WRLines::EndingParas(S, Step))
+					{
+						for (const FWRLine& L : WRLines::Split(P, Game->FindTemplate(P), Names)) { Take(L, TEXT("Ending: ") + S.Title, true); ++Spoken; }
+					}
+				}
+				break;
+			}
 			for (const FString& P : S.Paras)
 			{
 				const FString Template = Game->FindTemplate(P);

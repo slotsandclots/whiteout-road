@@ -240,6 +240,15 @@ void SWRHud::Construct(const FArguments& InArgs)
 	Rebuild();
 }
 
+void SWRHud::QueueEnding(int32 Step)
+{
+	EndQueue.Reset(); EndIdx = 0; EndLeft = 0.f; bEndVoiced = false;
+	UWRGame* G = Game();
+	AWRDirector* D = Director.Get();
+	if (!G || !D) { return; }
+	for (const FString& P : WRLines::EndingParas(G->GetScreen(), Step)) { EndQueue.Append(WRLines::Split(P, G->FindTemplate(P), D->GetNameMap())); }
+}
+
 UWRGame* SWRHud::Game() const
 {
 	const AWRDirector* Dir = Director.Get();
@@ -273,6 +282,8 @@ void SWRHud::OnNewScreen()
 			}
 		}
 		bTextDone = Lines.Num() == 0;
+		EndQueue.Reset(); EndIdx = 0; EndLeft = 0.f; bEndVoiced = false;
+		if (S.Type == EWRScreenType::Ending) { QueueEnding(0); }
 		// a staged sequence that already spoke this screen's text: go straight to the choices
 		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = true; DoneClock = 1.f; }
 		bWasBusy = D && D->IsBusy();
@@ -337,16 +348,25 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	}
 	if (G && G->GetScreen().Type == EWRScreenType::Ending && Revealed < RevealTotal)
 	{
-		RevealClock += InDeltaTime;
+		// read aloud first: the next piece waits for the voice, and then only a breath
+		if (EndLeft > 0.f) { EndLeft -= InDeltaTime; }
+		else if (D && !bBusy && EndQueue.IsValidIndex(EndIdx))
+		{
+			const float Voice = D->StartLine(EndQueue[EndIdx++]);
+			if (Voice > 0.f) { EndLeft = Voice + 0.4f; bEndVoiced = true; }
+		}
+		const bool bSpeaking = EndLeft > 0.f || EndQueue.IsValidIndex(EndIdx);
+		if (!bSpeaking) { RevealClock += InDeltaTime; }
 		// the ledger is read slowly, one name at a time; the epilogues get longer still
 		const int32 LedgerEnd = G->GetScreen().Ledger.Num() + 1;
-		const float Wait = (bBusy || Revealed == 0) ? 4.5f : (Revealed <= LedgerEnd ? 2.6f : 5.f);
+		const float Wait = bEndVoiced ? 0.9f : ((bBusy || Revealed == 0) ? 4.5f : (Revealed <= LedgerEnd ? 2.6f : 5.f));
 		if (bBusy) { RevealClock = 0.f; }
 		if (RevealClock >= Wait)
 		{
 			RevealClock = 0.f;
 			++Revealed;
 			if (D) { D->OnEndingReveal(Revealed); }
+			QueueEnding(Revealed);
 			Rebuild();
 			ScrollFrames = 4;
 		}
