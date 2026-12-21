@@ -602,7 +602,7 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 	// until somebody pulls the driver free, the driver hangs behind the wheel of the bus
 	const bool bPinned = CurStage == TEXT("bus_wreck") && Seat == INDEX_NONE && RealBus && Fig->IsVisible() && Game->IsPinned(Who);
 	const bool bInCar = !bPinned && Seat != INDEX_NONE && RealSeats.Num() > 0;
-	const bool bSit = bPinned || bInCar || (Seat == INDEX_NONE && SitAtSpot(Who, Fig, Base));
+	const bool bSit = bPinned || bInCar || (Seat == INDEX_NONE && !LieAtSpot(Who, Fig) && SitAtSpot(Who, Fig, Base));
 	if (bPinned)
 	{
 		Fig->AttachToComponent(RealBus, FAttachmentTransformRules::KeepRelativeTransform);

@@ -22,7 +22,8 @@ stand-ins with the wrong body, because no pack has the right one: hatchback, est
 
 ## `scenes`
 
-One entry for each stage (`campfire`, `roadside`, `car_interior`).
+One entry for each stage (`campfire`, `roadside`, `car_interior`), and one for each opening that has a place of its own
+(`checkpoint`).
 
 | Field | Meaning |
 | --- | --- |
@@ -31,6 +32,9 @@ One entry for each stage (`campfire`, `roadside`, `car_interior`).
 | `fill` | `[pitch, yaw, strength]` of the cold light that touches only people and vehicles, without shadows |
 | `car` | the party's own car: `at`, `yaw`, strength of its `lamps` and `cabin` light (0 is off), `shadows` from its headlights. A vehicle longer than a van moves back by itself so that its front stays where the van's is |
 | `seated` | people are in the car |
+| `opening`, `origin` | a stage of its own: that opening plays here until the first morning, instead of on the stage its file names |
+| `set` | roads, cars, props and lights written like the set of an intro (`docs/intro-format.md`), without times |
+| `pinned` | where somebody who is caught lies until they are freed, and which way |
 | `player` | where the player stands. The event sequences are placed around this spot |
 | `spots` | where the others stand, in order. With `sit` (height of the seat) and `yaw` that person sits |
 | `shots` | cameras: `from`, `look`, `fov`. The first is the wide one |

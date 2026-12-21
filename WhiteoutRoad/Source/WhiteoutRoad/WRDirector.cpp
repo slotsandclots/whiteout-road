@@ -254,6 +254,8 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	const FWRScreen& S = Game->GetScreen();
 	FString Stage = S.Stage;
 	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
+	// an opening with a realistic place of its own plays there until the first morning
+	if (const FString* Own = Game->GetPhase() == TEXT("opening") && Stage == Game->GetOpening()[TEXT("stage")].S() ? OpeningStages.Find(Game->GetOpeningId()) : nullptr) { Stage = *Own; }
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	if (bEnding) { RecordRun(); }
 	bEndingLayout = bEnding;

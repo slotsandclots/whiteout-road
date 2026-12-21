@@ -181,7 +181,8 @@ void AWRDirector::BuildRealScenes()
 	for (int32 i = 0; i < All.Keys.Num(); ++i)
 	{
 		const FString& Stage = All.Keys[i];
-		if (!Stages.Contains(Stage) || !All.Vals[i][TEXT("on")].B()) { continue; }
+		const bool bOwn = All.Vals[i].Has(TEXT("opening")); // a stage of its own, for one opening
+		if ((!bOwn && !Stages.Contains(Stage)) || !All.Vals[i][TEXT("on")].B()) { continue; }
 		TSet<FString> Paths;
 		ScPaths(All.Vals[i], Paths);
 		int32 Missing = 0;
@@ -190,6 +191,13 @@ void AWRDirector::BuildRealScenes()
 		if (All.Vals[i].Has(TEXT("fires")) && !ArtAsset(TEXT("campfire_logs"))) { ++Missing; }
 		if (!Cast<UMaterialInterface>(ArtAsset(TEXT("snow_ground")))) { ++Missing; }
 		if (Missing > 0) { UE_LOG(LogWhiteout, Warning, TEXT("Art: %d things are missing for '%s'. It keeps its low-poly look."), Missing, *Stage); continue; }
+		if (bOwn)
+		{
+			FWRStageDef Def;
+			Def.Origin = ScVec(All.Vals[i][TEXT("origin")]);
+			Stages.Add(Stage, Def);
+			OpeningStages.Add(All.Vals[i][TEXT("opening")].S(), Stage);
+		}
 		BuildRealScene(Stage, All.Vals[i]);
 		UE_LOG(LogWhiteout, Display, TEXT("Art: the scene '%s' uses its realistic look."), *Stage);
 	}
@@ -226,6 +234,12 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 			D.Spots.Add(FVector(S[TEXT("at")][0].N(), S[TEXT("at")][1].N(), 0));
 		}
 	}
+	if (J.Has(TEXT("pinned")))
+	{
+		Look.bPinned = true;
+		Look.PinnedAt = FVector(J[TEXT("pinned")][TEXT("at")][0].N(), J[TEXT("pinned")][TEXT("at")][1].N(), 0);
+		Look.PinnedYaw = ScNum(J[TEXT("pinned")], TEXT("yaw"), 0.f);
+	}
 	D.Shots.Reset();
 	for (const FWRJ& S : J[TEXT("shots")].Arr)
 	{
@@ -233,6 +247,8 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Shot.Pos = ScVec(S[TEXT("from")]); Shot.Look = ScVec(S[TEXT("look")]); Shot.FOV = ScNum(S, TEXT("fov"), 55.f);
 		D.Shots.Add(Shot);
 	}
+
+	if (J.Has(TEXT("set"))) { TMap<FString, USceneComponent*> Named; BuildSet(J[TEXT("set")], R, true, Named); } // written like the set of an intro
 
 	// ---------- the road, the rail beside it, the forest
 	for (const FWRJ& Road : J[TEXT("roads")].Arr)
@@ -666,6 +682,16 @@ void AWRDirector::ScrollScene(float Dt)
 		if (P.X < Back) { P.X += Look->ScrollSpan; }
 		G->SetRelativeLocation(P);
 	}
+}
+
+/** Whoever is still caught under something lies there, on their back, until they are freed. */
+bool AWRDirector::LieAtSpot(const FString& Who, USceneComponent* Fig)
+{
+	const FSceneLook* Look = SceneLooks.Find(CurStage);
+	if (!Look || !Look->bPinned || !Game->IsPinned(Who)) { return false; }
+	Fig->SetRelativeLocationAndRotation(Stages[CurStage].Origin + Look->PinnedAt + FVector(0, 0, 14), FRotator(86, Look->PinnedYaw, 0));
+	FigDown.Add(Who); // so that nothing turns them; PlacePeople starts it afresh on every screen
+	return true;
 }
 
 bool AWRDirector::SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base)

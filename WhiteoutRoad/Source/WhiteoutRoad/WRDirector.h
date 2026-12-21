@@ -260,12 +260,17 @@ private:
 		bool bLampShadows = false;
 		/** Spot number -> how high the seat is, and which way they face. */
 		TMap<int32, FVector2D> Sits;
+		/** Where somebody lies who is caught under something, until they are freed. */
+		bool bPinned = false;
+		FVector PinnedAt = FVector::ZeroVector;
+		float PinnedYaw = 0.f;
 	};
 	struct FCarLamp { TWeakObjectPtr<UPointLightComponent> Light; float Base = 0.f; bool bCabin = false; bool bShadow = false; };
 	struct FEmber { TWeakObjectPtr<UStaticMeshComponent> Dot; FVector From; float Phase = 0.f, Life = 1.f; };
 	struct FSeqWalker { TWeakObjectPtr<USceneComponent> Fig; TWeakObjectPtr<USkeletalMeshComponent> Base; FVector Last; float Gone = 0.f, Weight = 0.f, ClipSpeed = 130.f, Phase = 0.f, Yaw = 0.f; };
 	FWRJ ScenesData;
 	TMap<FString, FSceneLook> SceneLooks;
+	TMap<FString, FString> OpeningStages;
 	TArray<FCarLamp> CarLamps;
 	TArray<FEmber> Embers;
 	TArray<FSeqWalker> SeqWalkers;
@@ -293,6 +298,7 @@ private:
 	void TickScene(float Dt);
 	void ScrollScene(float Dt);
 	/** Sits somebody down at their spot if the scene has a seat there. */
+	bool LieAtSpot(const FString& Who, USceneComponent* Fig);
 	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
 	USceneComponent* AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas);
 	USceneComponent* AddSeqPerson(bool bReal, const TCHAR* RealId, const TCHAR* Slot, const FVector& Loc, float Yaw, const FLinearColor& Coat, float Scale);
