@@ -29,6 +29,7 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | --- | --- |
 | `on` | use the realistic look |
 | `moon`, `exposure` | strength of the moon; camera exposure |
+| `haze`, `moonfrom`, `moontint` | colour of the air; `[pitch, yaw]` and colour of the moon, or of the first daylight at the harbour |
 | `fill` | `[pitch, yaw, strength]` of the cold light that touches only people and vehicles, without shadows |
 | `car` | the party's own car: `at`, `yaw`, strength of its `lamps` and `cabin` light (0 is off), `shadows` from its headlights. A vehicle longer than a van moves back by itself so that its front stays where the van's is |
 | `seated` | people are in the car |
@@ -89,6 +90,8 @@ fire, almost dark unless the heater runs. Only sleeping outside keeps the camp f
 ## `sites`
 
 The scavenging walks (`WRWalk.cpp`) in the same look. The game lays them out itself; `"on": false` keeps them low-poly.
+`watcher` is somebody from `crew_people.json` who stands among the trees outside the fence at every other site. They only
+move while the player looks away, never come in and do nothing. Leave it out for no watcher.
 
 ## How people move on a stage
 

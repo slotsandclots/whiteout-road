@@ -59,6 +59,26 @@ bool AWRDirector::WalkCollides(const FVector2D& P, float Radius) const
 	return false;
 }
 
+/** Is there a clear line from the player's eyes to that spot, or a wall in between? */
+bool AWRDirector::WalkSees(const FVector2D& To) const
+{
+	const FVector2D D = To - WalkPos;
+	for (int32 i = 0; i < WalkBlocks.Num() && i < WalkTops.Num(); ++i)
+	{
+		if (WalkTops[i] < 165.f) { continue; }
+		const FBox2D& B = WalkBlocks[i];
+		double In = 0.0, Out = 1.0;
+		for (int32 k = 0; k < 2 && In <= Out; ++k)
+		{
+			if (FMath::Abs(D[k]) < 0.01) { if (WalkPos[k] < B.Min[k] || WalkPos[k] > B.Max[k]) { In = 2.0; } continue; }
+			const double A = (B.Min[k] - WalkPos[k]) / D[k], Z = (B.Max[k] - WalkPos[k]) / D[k];
+			In = FMath::Max(In, FMath::Min(A, Z)); Out = FMath::Min(Out, FMath::Max(A, Z));
+		}
+		if (In <= Out) { return false; }
+	}
+	return true;
+}
+
 void AWRDirector::SetDaylight(float Light, bool bWalkLook)
 {
 	if (!Moon || !Fog) { return; }
@@ -78,6 +98,7 @@ void AWRDirector::SetDaylight(float Light, bool bWalkLook)
 void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 {
 	WalkBlocks.Reset();
+	WalkTops.Reset();
 	WalkPoints.Reset();
 	bCaptureParts = true;
 
@@ -97,6 +118,14 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 	auto Snow = [&](const FVector& At, const FVector& Size) { if (bNew) { AddSnowed(G, At, Size); } else { Box(G, At, Size, WkSnow); } };
 	auto Tree = [&](const FVector& At, float Scale) { if (bNew) { AddRealTree(G, At - FVector(0, 0, 6), Scale * 217.f, Scale * 0.5f); } else { AddTree(G, At, Scale); } };
 	auto Road = [&](float From, float To, float Y) { for (float X = From; X <= To; X += 1540.f) { AddRealRoadTile(G, X, Y); } };
+	auto Solid = [&](float X, float Y, float W, float D, float H)
+	{
+		WalkBlocks.Add(FBox2D(FVector2D(X - W * 0.5f, Y * M - D * 0.5f), FVector2D(X + W * 0.5f, Y * M + D * 0.5f)));
+		WalkTops.SetNumZeroed(WalkBlocks.Num());
+		WalkTops.Last() = H;
+	};
+	struct FRoomAt { float X, Y, W, D; int32 Door; };
+	TArray<FRoomAt> Rooms;
 	auto Blk = [&](float X, float Y, float W, float D, float H, const FLinearColor& C)
 	{
 		if (bNew)
@@ -112,7 +141,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 			AddBlock(G, V(X, Y, 0), FVector(W, D, H), L, bThin ? 0.f : 14.f);
 		}
 		else { Box(G, V(X, Y, H * 0.5f), FVector(W, D, H), C); }
-		WalkBlocks.Add(FBox2D(FVector2D(X - W * 0.5f, Y * M - D * 0.5f), FVector2D(X + W * 0.5f, Y * M + D * 0.5f)));
+		Solid(X, Y, W, D, H);
 	};
 	auto Lintel = [&](const FVector& Foot, const FVector& Size, const FLinearColor& C)
 	{
@@ -125,6 +154,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 	auto Room = [&](float CX, float CY, float W, float D, float H, int32 Door, const FLinearColor& C, float DoorW = 240.f)
 	{
 		const float T = 24.f;
+		Rooms.Add({ CX, CY, W, D, Door });
 		for (int32 Side = -1; Side <= 1; Side += 2)
 		{
 			const float Y = CY + Side * D * 0.5f;
@@ -178,13 +208,44 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 			if (USceneComponent* Car = AddRealVehicle(G, Left[WalkBlocks.Num() % 4], V(X, Y), FRotator(0, (bAlongX ? 2.f : 91.f) + (WalkBlocks.Num() % 2 ? 180.f : 0.f), 0)))
 			{
 				AddSnowed(Car, FVector(-45, 0, 172), FVector(230, 142, 16));
-				WalkBlocks.Add(FBox2D(FVector2D(X - W * 0.5f, Y * M - D * 0.5f), FVector2D(X + W * 0.5f, Y * M + D * 0.5f)));
+				Solid(X, Y, W, D, 0.f);
 				return;
 			}
 		}
 		Blk(X, Y, W, D, 95.f, C);
 		Box(G, V(X, Y, 125.f), FVector(W * 0.55f, D * 0.9f, 60.f), C * 0.7f);
 		Box(G, V(X, Y, 160.f), FVector(W * 0.6f, D, 10.f), WkSnow);
+	};
+
+	// a big vehicle that was left here: true if there is a real one
+	auto Big = [&](const TCHAR* Id, float X, float Y, float W, float D, float H, float Yaw)
+	{
+		if (!bNew || !AddRealVehicle(G, Id, V(X, Y), FRotator(0, Yaw * M, 0))) { return false; }
+		Solid(X, Y, W, D, H);
+		return true;
+	};
+	// a petrol pump, dead since the power went
+	auto Pump = [&](float X, float Y)
+	{
+		if (!bNew) { Blk(X, Y, 60, 120, 160, FLinearColor(0.6f, 0.6f, 0.62f)); return; }
+		const FLinearColor Black(0.012f, 0.012f, 0.014f), Pale(0.3f, 0.3f, 0.29f), Red(0.2f, 0.02f, 0.015f);
+		USceneComponent* P = AddGroup(G, V(X, Y));
+		Box(P, FVector(0, 0, 9), FVector(96, 170, 18), FLinearColor(0.16f, 0.16f, 0.16f));
+		Box(P, FVector(0, 0, 78), FVector(46, 88, 122), Pale);
+		Box(P, FVector(0, 0, 150), FVector(50, 92, 24), Red);
+		Box(P, FVector(0, 0, 166), FVector(56, 98, 9), WkSnow);
+		for (int32 s = -1; s <= 1; s += 2)
+		{
+			Box(P, FVector(s * 23.5f, 0, 116), FVector(2, 56, 26), Black);
+			Box(P, FVector(s * 23.5f, 0, 62), FVector(1.4f, 74, 58), Pale * 0.6f);
+			Box(P, FVector(0, s * 47.f, 96), FVector(16, 8, 34), Black);
+			Box(P, FVector(0, s * 52.f, 104), FVector(7, 7, 22), s < 0 ? FLinearColor(0.03f, 0.12f, 0.04f) : Black, FRotator(0, 0, s * 14.f));
+			// the hose hangs down and comes back up
+			AddShape(P, Cylinder, FVector(9, s * 55.f, 62), FRotator(0, 0, s * 5.f), FVector(0.032f, 0.032f, 0.82f), Black);
+			AddShape(P, Cylinder, FVector(-9, s * 55.f, 70), FRotator(0, 0, s * -4.f), FVector(0.032f, 0.032f, 0.98f), Black);
+			AddShape(P, Cylinder, FVector(0, s * 57.f, 22), FRotator(90, 0, 0), FVector(0.032f, 0.032f, 0.2f), Black);
+		}
+		Solid(X, Y, 96, 170, 150);
 	};
 
 	// the car you came in, as something solid
@@ -197,11 +258,14 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		for (int32 sx = -1; sx <= 1; sx += 2) { for (int32 sy = -1; sy <= 1; sy += 2) { Blk(200 + sx * 420, sy * 320, 30, 30, 430, WkMetal); } }
 		Box(G, V(200, 0, 445), FVector(1000, 800, 30), FLinearColor(0.55f, 0.1f, 0.08f));
 		Snow(V(200, 0, 471), FVector(1020, 820, 24));
-		Blk(0, 0, 60, 120, 160, FLinearColor(0.6f, 0.6f, 0.62f));
-		Blk(400, 0, 60, 120, 160, FLinearColor(0.6f, 0.6f, 0.62f));
+		Pump(0, 0);
+		Pump(400, 0);
 		Room(1300, 900, 900, 700, 300, 2, FLinearColor(0.3f, 0.31f, 0.34f));
-		Blk(900, -900, 900, 260, 300, FLinearColor(0.35f, 0.36f, 0.38f));
-		Blk(1480, -900, 200, 250, 220, FLinearColor(0.1f, 0.18f, 0.35f));
+		if (!Big(TEXT("lorry"), 1010, -900, 1080, 250, 300, 0.f))
+		{
+			Blk(900, -900, 900, 260, 300, FLinearColor(0.35f, 0.36f, 0.38f));
+			Blk(1480, -900, 200, 250, 220, FLinearColor(0.1f, 0.18f, 0.35f));
+		}
 		Wreck(-600, 700, true, FLinearColor(0.2f, 0.2f, 0.22f));
 		Wreck(-300, -800, true, FLinearColor(0.3f, 0.08f, 0.06f));
 		Wreck(1500, -200, false, FLinearColor(0.08f, 0.16f, 0.12f));
@@ -268,7 +332,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		// a farm off the back roads: barn, farmhouse, a tractor in the yard
 		Room(1000, 700, 1200, 900, 450, 0, FLinearColor(0.3f, 0.07f, 0.05f), 320.f);
 		Room(600, -1000, 900, 700, 300, 3, FLinearColor(0.5f, 0.5f, 0.46f));
-		Blk(-200, 500, 300, 180, 200, FLinearColor(0.1f, 0.3f, 0.12f));
+		if (!Big(TEXT("snowcat"), -160, 500, 530, 190, 0, 180.f)) { Blk(-200, 500, 300, 180, 200, FLinearColor(0.1f, 0.3f, 0.12f)); }
 		Blk(-700, -500, 150, 150, 120, FLinearColor(0.6f, 0.5f, 0.2f));
 		Blk(-520, -570, 150, 150, 120, FLinearColor(0.6f, 0.5f, 0.2f));
 		Blk(200, -200, 250, 80, 60, WkMetal);
@@ -280,6 +344,49 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		Pt(-1100, -300, 0); Pt(-900, -700, 0); Pt(-600, -340, 0); Pt(-1000, 400, 0); Pt(-900, 730, 0); Pt(-400, 300, 0); Pt(-1300, 650, 0); Pt(-500, 0, 0);
 		Pt(-200, 690, 1); Pt(200, -80, 1); Pt(100, 300, 1); Pt(280, 700, 1); Pt(600, -500, 1); Pt(0, -900, 1); Pt(-300, 1300, 1);
 		Pt(800, 500, 2); Pt(1400, 900, 2); Pt(1300, 450, 2); Pt(700, 950, 2); Pt(400, -1100, 2); Pt(850, -1200, 2); Pt(1700, -650, 2); Pt(1500, -1500, 2);
+	}
+
+	// shelves along the back wall of every room, most of what stood on them gone, some of it on the floor
+	if (bNew)
+	{
+		FRandomStream Loose(SiteSeed * 7 + 3);
+		const FLinearColor Dark(0.045f, 0.04f, 0.036f), Board = SiteId == TEXT("cabin") || SiteId == TEXT("backroads") ? WkWood * 0.7f : FLinearColor(0.13f, 0.13f, 0.125f);
+		const FLinearColor Goods[] = { FLinearColor(0.16f, 0.11f, 0.06f), FLinearColor(0.2f, 0.17f, 0.12f), FLinearColor(0.14f, 0.03f, 0.02f), FLinearColor(0.03f, 0.06f, 0.1f), FLinearColor(0.17f, 0.17f, 0.16f) };
+		for (const FRoomAt& R : Rooms)
+		{
+			const bool bRunX = R.Door >= 2; // the back wall runs along X
+			const float Back = (R.Door == 0 || R.Door == 2) ? 1.f : -1.f, Run = bRunX ? R.W : R.D, Deep = (bRunX ? R.D : R.W) * 0.5f - 36.f;
+			const int32 Racks = FMath::FloorToInt32((Run - 60.f) / 190.f);
+			for (int32 k = 0; k < Racks; ++k)
+			{
+				const float Along = (k - (Racks - 1) * 0.5f) * 190.f;
+				const FVector2D C = FVector2D(R.X, R.Y) + (bRunX ? FVector2D(Along, Back * Deep) : FVector2D(Back * Deep, Along));
+				bool bFree = Loose.FRand() > 0.2f;
+				for (const FWalkPoint& W : WalkPoints) { bFree = bFree && DistToBox(W.Pos, FVector2D(C.X, C.Y * M), bRunX ? FVector2D(88, 22) : FVector2D(22, 88)) > 85.f; }
+				if (!bFree) { continue; }
+				// X of the rack runs along the wall
+				USceneComponent* Rack = AddGroup(G, V(C.X, C.Y), FRotator(0, bRunX ? 0.f : 90.f, 0));
+				for (int32 s = -1; s <= 1; s += 2) { Box(Rack, FVector(s * 86.f, 0, 92), FVector(4, 40, 184), Dark); }
+				for (int32 h = 0; h < 4; ++h)
+				{
+					const float Z = 14.f + h * 52.f;
+					Box(Rack, FVector(0, 0, Z), FVector(170, 40, 3), Board);
+					for (int32 q = -2; q <= 2; ++q)
+					{
+						if (Loose.FRand() > 0.22f) { continue; }
+						const FVector Size(Loose.FRandRange(14.f, 28.f), Loose.FRandRange(14.f, 26.f), Loose.FRandRange(12.f, 30.f));
+						Box(Rack, FVector(q * 32.f, Loose.FRandRange(-6.f, 6.f), Z + 1.5f + Size.Z * 0.5f), Size, Goods[Loose.RandRange(0, 4)], FRotator(0, Loose.FRandRange(-24.f, 24.f), 0));
+					}
+				}
+				Solid(C.X, C.Y, bRunX ? 176.f : 44.f, bRunX ? 44.f : 176.f, 0.f); // open shelves do not hide what is behind them
+			}
+			// thrown about; flat enough to step over
+			for (int32 k = 0; k < 7; ++k)
+			{
+				const FVector Size(Loose.FRandRange(18.f, 46.f), Loose.FRandRange(14.f, 34.f), Loose.FRandRange(1.f, 7.f));
+				Box(G, V(R.X + Loose.FRandRange(-0.4f, 0.4f) * R.W, R.Y + Loose.FRandRange(-0.4f, 0.4f) * R.D, 4.f + Size.Z * 0.5f), Size, Goods[Loose.RandRange(0, 4)], FRotator(0, Loose.FRandRange(0.f, 180.f), 0));
+			}
+		}
 	}
 
 	// a fence round the lot, with a gap where the car came in, and the woods behind it
@@ -398,7 +505,16 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		WalkPickups.Add(W);
 	}
 
-	WalkLantern = AddPointLight(G, FVector(WalkStart.X, WalkStart.Y, 150.f), FLinearColor(1.f, 0.85f, 0.65f), 2.f, 1300.f);
+	WalkLantern = AddPointLight(G, FVector(WalkStart.X, WalkStart.Y, 150.f), FLinearColor(1.f, 0.85f, 0.65f), 2.f, 1300.f, bNew);
+	// at every other place somebody stands among the trees, outside the fence
+	Watcher.Reset(); WatchSpots.Reset(); WatchAt = 0; bWatchSeen = false; WatchTime = 0.f;
+	const FString Stranger = ScenesData[TEXT("sites")][TEXT("watcher")].S();
+	if (bNew && !Stranger.IsEmpty() && (SiteSeed / 2) % 2 == 0)
+	{
+		WatchSpots = { FVector2D(2260, 420 * M), FVector2D(700, 2240 * M), FVector2D(-900, -2200 * M) };
+		USceneComponent* Who = AddGroup(G, FVector(WatchSpots[0].X, WatchSpots[0].Y, 0), FRotator(0, 180, 0));
+		if (AddRealPerson(Who, Stranger, 3.f)) { Watcher = Who; }
+	}
 	bCaptureParts = false;
 }
 
@@ -526,6 +642,14 @@ void AWRDirector::EndWalk(bool bLate)
 {
 	if (!bWalking) { return; }
 	bWalking = false;
+	Watcher.Reset();
+	// the parts of a vehicle or a person hang under their group and go with it
+	for (int32 i = WalkParts.Num() - 1; i >= 0; --i)
+	{
+		if (!WalkParts[i]) { continue; }
+		TArray<USceneComponent*> Under; WalkParts[i]->GetChildrenComponents(true, Under);
+		for (USceneComponent* C : Under) { WalkParts.AddUnique(C); }
+	}
 	for (int32 i = WalkParts.Num() - 1; i >= 0; --i) { if (WalkParts[i]) { WalkParts[i]->DestroyComponent(); } }
 	WalkParts.Reset();
 	WalkPickups.Reset(); WalkBlocks.Reset(); WalkPoints.Reset(); WalkTrail.Reset(); WalkFollowers.Reset();
@@ -548,6 +672,29 @@ void AWRDirector::EndWalk(bool bLate)
 	OnScreenChanged(true);
 	UE_LOG(LogWhiteout, Display, TEXT("Walk ended: carried %d, %s. Next screen: '%s'. Notes: %s"), Carried, bLate ? TEXT("caught by the dark") : TEXT("back in time"),
 		*Game->GetScreen().Title, *FString::Join(Game->GetScreen().Notes, TEXT("; ")));
+}
+
+void AWRDirector::TickWatcher(const FVector2D& Ahead, float Dt)
+{
+	USceneComponent* Who = Watcher.Get();
+	if (!Who || !WatchSpots.IsValidIndex(WatchAt)) { return; }
+	const auto Facing = [&](const FVector2D& P) { return (float)FVector2D::DotProduct((P - WalkPos).GetSafeNormal(), Ahead); };
+	const FVector2D Here = WatchSpots[WatchAt];
+	const float Dist = (float)FVector2D::Distance(Here, WalkPos);
+	if (Facing(Here) > 0.75f && Dist < 2600.f && WalkSees(Here)) { bWatchSeen = true; }
+	WatchTime += Dt;
+	// 0.3 is far outside the picture, also on a wide screen. Both places have to be: nobody is seen to come or go
+	const bool bUnseen = Facing(Here) < 0.3f;
+	if (bUnseen && (bWatchSeen || Dist < 900.f || WatchTime > 30.f))
+	{
+		const int32 Next = WatchAt + 1;
+		if (!WatchSpots.IsValidIndex(Next)) { if (bWatchSeen) { Who->SetVisibility(false, true); Watcher.Reset(); } return; }
+		if (Facing(WatchSpots[Next]) >= 0.3f || FVector2D::Distance(WatchSpots[Next], WalkPos) < 900.f) { return; }
+		WatchAt = Next; bWatchSeen = false; WatchTime = 0.f;
+		if (Audio) { Audio->PlayOnce(TEXT("step2"), 0.35f); }
+	}
+	const FVector2D At = WatchSpots[WatchAt], To = WalkPos - At;
+	Who->SetRelativeLocationAndRotation(FVector(At.X, At.Y, 0), FRotator(0, FMath::RadiansToDegrees(FMath::Atan2((float)To.Y, (float)To.X)), 0));
 }
 
 bool AWRDirector::TryPickup()
@@ -651,9 +798,13 @@ void AWRDirector::TickWalk(float Dt)
 	SetDaylight(Light, true);
 	if (WalkLantern)
 	{
-		WalkLantern->SetWorldLocation(SiteOrigin() + FVector(WalkPos.X, WalkPos.Y, 150.f));
+		// carried low in the right hand: from there everything throws a shadow. At the eyes it would throw none that you see
+		const FVector2D Hand = bSiteReal ? WalkPos + Ahead * 30.f + Rightward * 34.f : WalkPos;
+		WalkLantern->SetWorldLocation(SiteOrigin() + FVector(Hand.X, Hand.Y, bSiteReal ? 92.f + 2.5f * FMath::Sin(WalkBob * 0.5f) : 150.f));
 		WalkLantern->SetIntensity(4.f + 8.f * (1.f - Light));
 	}
+
+	TickWatcher(Ahead, Dt);
 
 	// what is in reach
 	WalkTarget = -1;
@@ -666,8 +817,9 @@ void AWRDirector::TickWalk(float Dt)
 		const FVector2D To(W.Pos.X - WalkPos.X, W.Pos.Y - WalkPos.Y);
 		const float Dist = To.Size();
 		const float Facing = Dist > 1.f ? FVector2D::DotProduct(To / Dist, Ahead) : 1.f;
-		if (Dist < BestDist && (Facing > 0.55f || Dist < 110.f)) { BestDist = Dist; WalkTarget = i; }
-		if (Dist < 750.f)
+		const bool bSeen = Dist < 750.f && WalkSees(FVector2D(W.Pos.X, W.Pos.Y));
+		if (bSeen && Dist < BestDist && (Facing > 0.55f || Dist < 110.f)) { BestDist = Dist; WalkTarget = i; }
+		if (bSeen)
 		{
 			FVector2D Screen;
 			if (PC->ProjectWorldLocationToScreen(SiteOrigin() + W.Pos + FVector(0, 0, 70), Screen))

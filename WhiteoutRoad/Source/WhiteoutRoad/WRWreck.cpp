@@ -18,6 +18,7 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
@@ -585,6 +586,11 @@ void AWRDirector::UseLook()
 	{
 		if (bReal) { if (MoonKept < 0.f) { MoonKept = Moon->Intensity; } Moon->SetIntensity(Look ? Look->Moon : 0.13f); }
 		else if (MoonKept >= 0.f) { Moon->SetIntensity(MoonKept); MoonKept = -1.f; }
+		const FSceneLook Plain;
+		const FSceneLook& Air = bReal && Look && !bWalking ? *Look : Plain;
+		Moon->SetWorldRotation(Air.MoonFrom);
+		Moon->SetLightColor(Air.MoonTint);
+		if (Fog && !bWalking) { Fog->SetFogInscatteringColor(Air.Haze); }
 	}
 	bLookReal = bReal;
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? (Look ? Look->Exposure : 0.9f) : 0.1f; }

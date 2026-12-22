@@ -284,6 +284,9 @@ private:
 	{
 		float Moon = 0.13f, Exposure = 0.9f, FillIntensity = 1.7f, Lamps = 1.f, Cabin = 1.f, ScrollSpeed = 0.f, ScrollSpan = 0.f;
 		FRotator Fill = FRotator(-26, 78, 0);
+		/** The colour of the air, and where the moon (or the first daylight) comes from. */
+		FLinearColor Haze = FLinearColor(0.018f, 0.026f, 0.05f), MoonTint = FLinearColor(0.55f, 0.68f, 1.f);
+		FRotator MoonFrom = FRotator(-38, 55, 0);
 		bool bLampShadows = false;
 		/** Spot number -> how high the seat is, and which way they face. */
 		TMap<int32, FVector2D> Sits;
@@ -546,6 +549,16 @@ private:
 	bool bSiteReal = false;
 	void AddRealPickup(USceneComponent* Grp, const FString& Kind, const FLinearColor& Col);
 	TArray<FBox2D> WalkBlocks;
+	/** How high each of WalkBlocks is; nothing is seen through the high ones. 0: low or unknown. */
+	TArray<float> WalkTops;
+	bool WalkSees(const FVector2D& To) const;
+	/** Somebody out among the trees who watches. They only ever move while nobody looks their way. */
+	TWeakObjectPtr<USceneComponent> Watcher;
+	TArray<FVector2D> WatchSpots;
+	int32 WatchAt = 0;
+	bool bWatchSeen = false;
+	float WatchTime = 0.f;
+	void TickWatcher(const FVector2D& Ahead, float Dt);
 	TArray<FWalkPoint> WalkPoints;
 	TArray<FWalkPickup> WalkPickups;
 	TArray<int32> WalkCarried;

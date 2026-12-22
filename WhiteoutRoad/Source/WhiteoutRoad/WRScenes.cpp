@@ -218,6 +218,9 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	FSceneLook& Look = SceneLooks.Add(Stage, FSceneLook());
 	Look.Moon = ScNum(J, TEXT("moon"), 0.13f);
 	Look.Exposure = ScNum(J, TEXT("exposure"), 0.9f);
+	if (J.Has(TEXT("haze"))) { Look.Haze = FLinearColor(J[TEXT("haze")][0].N(), J[TEXT("haze")][1].N(), J[TEXT("haze")][2].N()); }
+	if (J.Has(TEXT("moontint"))) { Look.MoonTint = FLinearColor(J[TEXT("moontint")][0].N(), J[TEXT("moontint")][1].N(), J[TEXT("moontint")][2].N()); }
+	if (J.Has(TEXT("moonfrom"))) { Look.MoonFrom = FRotator(J[TEXT("moonfrom")][0].N(), J[TEXT("moonfrom")][1].N(), 0); }
 	if (J.Has(TEXT("fill"))) { Look.Fill = FRotator(J[TEXT("fill")][0].N(), J[TEXT("fill")][1].N(), 0); Look.FillIntensity = J[TEXT("fill")][2].N(); }
 
 	const FWRJ& Car = J[TEXT("car")];
