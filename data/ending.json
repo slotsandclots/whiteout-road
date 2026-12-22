@@ -189,9 +189,26 @@
       },
       "replacesEpilogues": false,
       "text": [
-        "@harbour There's one still standing on the dock at Port Ansel. They've asked if anybody has a blanket.",
-        "@you Can we go back?",
-        "@marshal No."
+        {
+          "if": {
+            "flag": "leftAtGate"
+          },
+          "text": [
+            "@harbour There's one still standing on the dock at Port Ansel. They've asked if anybody has a blanket.",
+            "@you Can we go back?",
+            "@marshal No."
+          ]
+        },
+        {
+          "if": {
+            "noFlag": "leftAtGate"
+          },
+          "text": [
+            "@harbour The plow crew found somebody by the mountain road. Sitting up, with a blanket round them.",
+            "@you Are they all right?",
+            "@marshal No."
+          ]
+        }
       ]
     }
   ],

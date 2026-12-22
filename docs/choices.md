@@ -38,13 +38,13 @@ Do not tune the overall number further until real people have played. You surviv
 
 | Player | Survives | Every real person who got in gets home, you as well |
 |---|---|---|
-| sensible (nothing cruel, nothing reckless while there is another way) | 41 to 47% in all six openings, 3 to 5 points of it one short | 4 to 7% |
-| thoughtful (reads the hints, counts what people let slip) | 48 to 58%, 3 to 5 points of it one short | 2 to 7% |
-| unaware (the same, but never notices the slips) | 43 to 51% | 2 to 7% |
-| skilled (knows what each night asks for) | 37 to 49% | 4 to 13% |
-| learned (has played 6,000 runs and takes the answer that ended best) | 51 to 64%, about half of it one short | 0 to 2% |
-| kind (always "All of us", and often stays at the bridge) | 12 to 34% | 4 to 13% |
-| cold | 35 to 46% | 2 to 3% |
+| sensible (nothing cruel, nothing reckless while there is another way) | 41 to 46% in all six openings, and 3 to 4% more one short | 4 to 6% |
+| thoughtful (reads the hints, counts what people let slip) | 47 to 55%, and 4 to 6% more one short | 2 to 6% |
+| unaware (the same, but never notices the slips) | 43 to 51% | 7 to 15% |
+| skilled (knows what each night asks for) | 38 to 49%, and 2 to 5% more one short | 4 to 8% |
+| learned (has played 6,000 runs and takes the answer that ended best) | 42 to 57% | 1 to 11% |
+| kind (always "All of us", and often stays at the bridge) | 12 to 33% | 9 to 21% |
+| cold | 30 to 37%, and 6 to 12% more one short | 1 to 3% |
 
 "learned" is there to find safe answers: if it nears 100%, some choice has stopped being one. The old "careful" player picks among the harmless
 answers without reading them, and often stays at the bridge; do not balance on it.
@@ -55,13 +55,14 @@ The story (chosen by Noble on Dec 22 2026): the snow takes people nobody is coun
 one person in the car is "one over", picked after boarding. The game never says so before the last page.
 
 - **Everything about it draws from its own random numbers** (`Game.snow`, `SnowState`), so the rest of a run does not change.
-- **Signs.** At camp somebody may say something that is not quite right (`config.json`, `over.signs`). One who is over does it on 60% of evenings, a person on 25%. One slip proves nothing; two are a reason, never proof. The code counts them in the flag `signs`, which is never shown. `not`: people it does not fit; `only`: people it belongs to; `w`: weight, 1 if left out; `slept`: only if `them` or `you` slept the night before; `ate`: only if they were given food that day. Give a sign several versions rather than one that comes back.
-- **Take somebody aside**, once a night from the second. Asking costs trust, and makes the evenings after easier to read: one who is over then slips 85% of the time, a person 8%. That can nearly clear somebody, but never proves anything. Putting them out may cost you a real person, and the others trust you less. A real person you put out can find you again, and is then often one over.
+- **Signs.** At camp somebody may say something that is not quite right (`config.json`, `over.signs`). One who is over does it on 65% of evenings, a person on 15%. One slip proves nothing; two are a reason, never proof. The code counts them in the flag `signs`, which is never shown. `not`: people it does not fit; `only`: people it belongs to; `w`: weight, 1 if left out; `slept`: only if `them` or `you` slept the night before; `ate`: only if they were given food that day. Give a sign several versions rather than one that comes back.
+- **Take somebody aside**, once a night from the second. Asking costs trust, and makes the evenings after easier to read: one who is over then slips 85% of the time, a person 5%. That can nearly clear somebody, but never proves anything. It is not offered on the last night, when no evening is left to listen on. What each of them answers is `recalls` on the companion (their own lines, the same whether they are over or not); without it, `lines.recalls` in `config.json`. Putting them out may cost you a real person, and the others trust you less. A real person you put out can find you again, and is then often one over.
 - **Nights** that can lose somebody are 1.25 times as likely to while one over is in the car.
 - **The Narrows.** A trusted one over offers to hold the bridge in the same words as anybody, and more often lets go.
-- **The harbor.** The marshal asks how many you are. Say "All of us" with one over aboard and the run ends as `one_over`; name somebody and they stay on the dock. Name a real person and the run ends as `one_short`.
-- **A person and a one over always say the same words** when asked, put out, holding the bridge or named at the gate. Only the ledger on the last page tells the truth ("Found at the bus, the first night."; "It really was Conrad." for a real person you put out or named; "The count: There was never one too many."). Keep this rule when you change any of these lines.
-- The one you left who comes back can be one over too (40%; 70% if you put them out yourself), but not on the night you put them out.
+- **The harbor.** The marshal asks how many you are. Say "All of us" with one over aboard and the run ends as `one_over`; name somebody and they stay on the dock. A real person you put out or named, and never took back, makes the run end as `one_short` (flag `oneShort`; `leftAtGate` picks the words for somebody left on the dock).
+- **A person and a one over always say the same words** when asked, put out, holding the bridge or named at the gate. Only the last rows of the ledger on the last page tell the truth ("Found at the bus, the first night."; "It really was Conrad." for a real person you put out or named; "The count: There was never one too many."). Keep this rule when you change any of these lines.
+- The one you left who comes back can be one over too (40%; 70% if you put them out yourself), but not on the night you put them out. One who is over gets something wrong on the way in 75% of the time (`returnedOdd`), a person as often as they slip at camp. Turn one away and the last page says what it was.
+- **The dead of one morning**: the first is a scene, any others are a few words (`lines.alsoDead`).
 - Not built: the rare ending with the list of names.
 
 Paying attention is worth it: a player who never notices the slips takes a one over aboard about twice as often, and one who put somebody out every night did worst (measured before the softening).
@@ -72,7 +73,7 @@ Paying attention is worth it: a player who never notices the slips takes a one o
 - `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `putOut { who, line }`: sent out into the snow. `stay`: you hold the bridge. `next { event }`: another event follows at once. `offLedger { name }`: takes a name off the ledger.
 - Event `answers: [{ mark, flags?, text?, met? }]`: the newest unanswered mark in the list decides the extra paragraph and flags; `met` is that person's name in the ledger (`{met}`), `friend` what is said of them at the bridge (`{stays}`, `{ride}`, `{cross}`, `{lost}`, `{lostName}`). `ledger` adds to a person's entry if they already have one. `meets: "left"`: picks somebody left behind.
 - An outcome may have its own `actor`. A choice's `actor` is now also used in its label, and may have a `hint`. `{random}` and `{other}` are never the actor.
-- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `actorChild` (under 18), `asleepBeside` (somebody other than this selector is asleep), `dayMin`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `leftOdd` (who came back got something wrong), `actorOver`, `overAboard`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
+- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `actorChild` (under 18), `asleepBeside` (somebody other than this selector is asleep), `dayMin/Max`, `otherFlag`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `leftOdd` (who came back got something wrong), `actorOver`, `overAboard`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
 - Companion: `secret { find, truth, expose, kept, told }`, `stayed` (their line if you stay at the bridge), `noReturn: true` (cannot find you again). `ending.json`: `road`, `stayed`. `config.json`: `rations.warn` (`too`: what the second, third and later person says), `rules.because`, `rules.trust`, `rules.mutinyWarning`.
 
 `node reference/impact.js 2000 all` compares play styles. `node reference/impact.js 40 wreck 100` replays runs from each choice and counts the ones that move somebody's odds.
@@ -88,7 +89,7 @@ There is no narrator: people say things. Any text a player reads can be a string
 - `"# Words."` is on the screen and silent.
 - `{ "if": { conditions }, "text": ... }` in place of a line: only when the conditions hold. A choice's `label` and `hint` can be a list of these too (plain words, no speaker).
 - At a stop, `@other` and `@random` are people who got out, if anybody else did. An event with `"other": "asleep"` picks somebody who is asleep.
-- A line that is only a token, such as `"{truth}"` or `"{stays}"`, becomes that text's own lines when it is an array.
+- A line that is only a token, such as `"{truth}"`, `"{recalls}"` or `"{stays}"`, becomes that text's own lines when it is an array.
 
 `see` on an event or an outcome says what happens there. It is never shown. The staging looks for words in it: "ditch" (r_whiteout), "back end drops" (r_ice), "He fires" (r_checkpoint).
 Sentences the game puts together itself are in `config.json`, `lines`: about one person (`{actor}`), with `other` somebody else in the car.
