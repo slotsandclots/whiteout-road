@@ -601,6 +601,13 @@ private:
 	void GasIntro(FWRSequence& S);
 	void GasOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	void SeatKid(struct FMoPlayer& Kid);
+	/** The voice on the radio, and what is at the marker post when they go to look. */
+	void VoiceIntro(FWRSequence& S);
+	void VoiceOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void VoiceRoad(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	UPointLightComponent* AddRadio(const FVector& Seat);
+	/** Whose voice it is. */
+	FString VoiceOf;
 	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);
 	void SwingDoor(FWRSequence& S, float Open, float Shut);
 	void EndMoment();
