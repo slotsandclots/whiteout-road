@@ -1,7 +1,7 @@
 import bpy,math,os
 from mathutils import Vector,Matrix
-ROOT=os.path.expanduser(os.environ.get('CHARACTER_WORK','~/character-work'))+'/'      # src/ holds the FBX files exported from Unreal
-SRC=ROOT+'src/'; OUT=ROOT+'out/'; os.makedirs(OUT,exist_ok=True)
+WHO=os.environ.get('CHARACTER','walt'); ROOT=os.path.expanduser(os.environ.get('CHARACTER_WORK','~/character-work'))+'/'+('' if WHO=='walt' else WHO+'/'); SRC=ROOT+'src/'; OUT=ROOT+'out/'     # one folder per person, Walt's is the root
+for _d in('work','out','export'): os.makedirs(ROOT+_d,exist_ok=True)
 def reset(): bpy.ops.wm.read_factory_settings(use_empty=True)
 def load(name,lod=0):
     """Imports one FBX and keeps one LOD. Returns (mesh, armature)."""
@@ -40,3 +40,4 @@ def shot(path,target,dist,az,el=0,lens=70,res=(900,1100),samples=40):
     o.rotation_euler=(t-o.location).to_track_quat('-Z','Y').to_euler(); sc.camera=o
     sc.render.resolution_x,sc.render.resolution_y=res; sc.render.image_settings.file_format='JPEG'; sc.render.filepath=path
     bpy.ops.render.render(write_still=True); bpy.data.objects.remove(o)
+WEAR={'walt':('shirt_open_collar','slacks','body','loafers','walt_face'),'toby':('m_tal_unw_turtleneck','m_tal_unw_jeans','m_tal_unw_body','m_tal_unw_oxfords','m_005_nrw_FaceMesh')}[WHO]     # top, trousers, hands, shoes, face

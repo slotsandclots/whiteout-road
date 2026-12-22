@@ -27,7 +27,7 @@ def add_face(M=None,hair=True):
     if M is not None: L=skin(L,smooth_weights(L,12,.02),M)
     o.matrix_world=Matrix.Identity(4); o.data.vertices.foreach_set('co',L.ravel()); sk=skinmat(); hid=bpy.data.materials.new('hid'); hid.use_nodes=True; t=hid.node_tree.nodes.new('ShaderNodeBsdfTransparent'); hid.node_tree.links.new(t.outputs[0],hid.node_tree.nodes['Material Output'].inputs[0])
     for i,x in enumerate(o.data.materials):
-        k=x.name; o.data.materials[i]=tmat('M_Walt_Hair') if 'Hair' in k else eyemat((.0349,-.107,1.696)) if 'eyeLeft' in k else eyemat((-.0349,-.107,1.696)) if 'eyeRight' in k else mat('teeth',(.6,.5,.38),.3) if 'teeth' in k else hid if any(q in k for q in('saliva','eyeshell','eyeEdge','Hide','eyelash')) else sk
+        k=x.name; o.data.materials[i]=tmat(k) if k.endswith('_Hair') else eyemat((.0349,-.107,1.696)) if 'eyeLeft' in k else eyemat((-.0349,-.107,1.696)) if 'eyeRight' in k else mat('teeth',(.6,.5,.38),.3) if 'teeth' in k else hid if any(q in k for q in('saliva','eyeshell','eyeEdge','Hide','eyelash')) else sk
     return o,L
 def shirt_faces():
     """the part of the shirt that shows: collar, front strip and the last bit of the sleeves"""

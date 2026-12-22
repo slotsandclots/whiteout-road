@@ -1,6 +1,6 @@
 """Writes the FBX files for Unreal: outfit, hat and face. Centimetres, bones untouched."""
 from parts import *
-from walt import shirt_faces
+if WHO=='walt': from walt import shirt_faces
 import json
 OUTD=ROOT+'export/'; os.makedirs(OUTD,exist_ok=True)
 def finish(objs,arm,path):
@@ -25,8 +25,12 @@ def bring(name):
         i=np.nonzero(w[:,b])[0]
         if len(i): g=o.vertex_groups.new(name=str(BN[b])); [g.add([int(k)],float(w[k,b]),'REPLACE') for k in i]
     return o
-which=sys.argv[1:]
-if 'outfit' in which:
+which=sys.argv[1:]; NM=WHO.title()
+def outfit(parts,path):
+    reset(); s,arm=load(WEAR[0]); P=[bring(n) for n in parts]; active(P[0]); [o.select_set(True) for o in P]; bpy.ops.object.join() if len(P)>1 else None; P[0].name=path; finish([P[0]],arm,path+'.fbx')
+if WHO=='toby' and 'outfit' in which: outfit(['jacket','jackettrim','pants','boots'],'SK_Toby_Outfit')
+if WHO=='toby' and 'pack' in which: outfit(['pack'],'SK_Toby_Pack')
+if WHO=='walt' and 'outfit' in which:
     reset(); s,arm=load('shirt_open_collar'); keep={tuple(sorted(t)) for t in shirt_faces().tolist()}
     SN=np.load(WORK+'shirt.npz')['P']; MI=np.linalg.inv(np.array(s.matrix_world)); s.data.vertices.foreach_set('co',(np.c_[SN,np.ones(len(SN))]@MI.T)[:,:3].ravel())
     bm=bmesh.new(); bm.from_mesh(s.data); bmesh.ops.triangulate(bm,faces=bm.faces[:]); bmesh.ops.delete(bm,geom=[f for f in bm.faces if tuple(sorted(v.index for v in f.verts)) not in keep],context='FACES'); bm.to_mesh(s.data); bm.free(); mw=s.matrix_world.copy(); s.parent=None; s.modifiers.clear(); s.data.transform(mw); s.matrix_world=Matrix.Identity(4); s.data.uv_layers[0].name='DiffuseUV'
@@ -35,4 +39,4 @@ if 'hat' in which:      # worn on the head bone, so a plain mesh in the place it
     reset(); h=bring('hat'); h.vertex_groups.clear(); h.name='SM_Walt_Hat'; h.data.transform(Matrix.Scale(100,4)); bpy.context.scene.unit_settings.scale_length=.01; active(h)
     bpy.ops.export_scene.fbx(filepath=OUTD+'SM_Walt_Hat.fbx',use_selection=True,object_types={'MESH'},axis_forward='Y',axis_up='Z',bake_space_transform=True,mesh_smooth_type='OFF',use_tspace=False); print('SM_Walt_Hat MB',os.path.getsize(OUTD+'SM_Walt_Hat.fbx')/1e6)
 if 'face' in which:
-    bpy.ops.wm.open_mainfile(filepath=WORK+'face1.blend'); o=next(x for x in bpy.data.objects if x.type=='MESH' and 'LOD0' in x.name); arm=next(x for x in bpy.data.objects if x.type=='ARMATURE'); o.name='SK_Walt_Face'; finish([o],arm,'SK_Walt_Face.fbx')
+    bpy.ops.wm.open_mainfile(filepath=WORK+'face1.blend'); o=next(x for x in bpy.data.objects if x.type=='MESH' and 'LOD0' in x.name); arm=next(x for x in bpy.data.objects if x.type=='ARMATURE'); o.name='SK_%s_Face'%NM; finish([o],arm,o.name+'.fbx')
