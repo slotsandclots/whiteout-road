@@ -570,6 +570,13 @@ private:
 	void DinerIntro(FWRSequence& S);
 	void DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	USceneComponent* LayPlace(int32 i);
+	/** The kid by the road, and the gas stop she gets out at. */
+	void KidIntro(FWRSequence& S);
+	void KidOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void GasIntro(FWRSequence& S);
+	void GasOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void SeatKid(struct FMoPlayer& Kid);
+	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);
 	void SwingDoor(FWRSequence& S, float Open, float Shut);
 	void EndMoment();
 	void TickMoment(float Dt);

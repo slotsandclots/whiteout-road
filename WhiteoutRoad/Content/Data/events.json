@@ -11704,7 +11704,7 @@
     "id": "x_kid",
     "deck": "special",
     "title": "The back seat",
-    "stage": "roadside",
+    "stage": "gas_stop",
     "if": {},
     "weight": 1,
     "actor": null,

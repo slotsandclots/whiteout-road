@@ -279,6 +279,31 @@ def seated(length, seat, high, **t):
 def cup(length, z, y=38): # both hands round it
     return dict(handL=still(length, 6, y, z), handR=still(length, -6, y - 1, z), elbowL=still(length, 32, 14, z - 6), elbowR=still(length, -32, 14, z - 6))
 
+# ---------------------------------------------------------------- the kid by the road. Written for a grown body; she is drawn at 0.72 of it
+
+# Arms wrapped round herself, from one foot to the other. A loop.
+M['kid_cold'] = dict(length=1.8, loop=True, tracks=dict(
+    hips=key((0, 0, 0, 94), (0.45, -4, 0, 93), (0.9, 0, 0, 94), (1.35, 4, 0, 93), (1.8, 0, 0, 94)), tilt=key((0, 0), (0.45, 4), (0.9, 0), (1.35, -4), (1.8, 0)), lean=still(1.8, 4), bend=still(1.8, 14), head=still(1.8, 8, 0),
+    footL=key((0, 11, 0, 9), (0.4, 11, 4, 24), (0.8, 11, 0, 9), (1.8, 11, 0, 9)), footR=key((0, -11, 0, 9), (0.9, -11, 0, 9), (1.3, -11, 4, 24), (1.7, -11, 0, 9), (1.8, -11, 0, 9)),
+    handL=still(1.8, -16, 20, 116), elbowL=still(1.8, 26, 16, 108), handR=still(1.8, 16, 23, 110), elbowR=still(1.8, -26, 16, 104)))
+# One hand on the marker post, which is on her left. Looks straight at whoever is there. Holds.
+M['kid_post'] = dict(length=2.0, tracks=dict(hips=still(2, 2, 0, 94.5), tilt=still(2, 2), head=key((0, 4, 0), (0.8, -4, 0), (2, -4, 0)), bend=still(2, 5), handL=key((0, 24, 4, 92), (0.7, 34, 8, 112), (2, 34, 8, 112)), elbowL=key((0, 40, -30, 108), (0.7, 44, -14, 104), (2, 44, -14, 104)), handR=still(2, -22, 6, 88)))
+# On her toes at a car window, both mittens on the sill. Counts along the seats, wipes her breath off with a sleeve, counts again.
+M['kid_count'] = dict(length=8.0, tracks=dict(
+    hips=key((0, 0, -2, 94), (0.7, 0, -1, 104), (7.2, 0, -1, 104), (8, 0, -3, 95)), lean=still(8, 4), bend=still(8, 6), soleL=key((0, 0), (0.7, 34), (7.2, 34), (8, 0)), soleR=key((0, 0), (0.7, 34), (7.2, 34), (8, 0)),
+    footL=key((0, 11, 0, 9), (0.7, 11, 2, 17), (7.2, 11, 2, 17), (8, 11, 0, 9)), footR=key((0, -11, 0, 9), (0.7, -11, 2, 17), (7.2, -11, 2, 17), (8, -11, 0, 9)),
+    head=key((0, 4, 0), (0.8, -2, 22), (1.6, -2, 22), (1.9, -2, 8), (2.5, -2, 8), (2.8, -2, -6), (3.4, -2, -6), (3.7, -2, -20), (4.4, -2, -20), (5.0, 2, 0), (8, 4, 0)),
+    handL=key((0, 24, 4, 92), (0.8, 16, 26, 144), (7.2, 16, 26, 144), (8, 22, 6, 92)), elbowL=key((0, 40, -30, 108), (0.8, 40, 2, 122), (7.2, 40, 2, 122), (8, 40, -30, 108)),
+    handR=key((0, -24, 4, 92), (0.8, -16, 26, 144), (4.5, -16, 26, 144), (4.9, -14, 28, 164), (5.3, 6, 30, 168), (5.7, -14, 28, 162), (6.1, 4, 30, 166), (6.6, -16, 26, 144), (7.2, -16, 26, 144), (8, -22, 6, 92)), elbowR=key((0, -40, -30, 108), (0.8, -40, 2, 122), (4.9, -44, 6, 136), (6.1, -42, 6, 136), (6.6, -40, 2, 122), (8, -40, -30, 108))))
+# Asleep in the back of a car, the head over on her left shoulder, the hands in the blanket. A loop.
+M['kid_sleep'] = seated(4.0, BENCH, 56, lean=still(4, -6), bend=key((0, 10), (2, 12), (4, 10)), tilt=still(4, 6), head=key((0, 26, -10), (2, 28, -10), (4, 26, -10)), handL=still(4, 9, 26, 70), elbowL=still(4, 30, 4, 76), handR=still(4, -8, 27, 70), elbowR=still(4, -30, 4, 76))
+M['kid_sleep']['loop'] = True
+# Holding a can against her chest and pulling at the lid, with mittens on. A loop.
+M['kid_can'] = dict(length=2.4, loop=True, tracks=dict(hips=still(2.4, 0, 0, 94), bend=key((0, 18), (1.2, 22), (2.4, 18)), lean=still(2.4, 5), head=still(2.4, 34, 0), handL=still(2.4, 6, 24, 112), elbowL=still(2.4, 34, 2, 104),
+    handR=key((0, -3, 26, 120), (0.7, -12, 28, 126), (1.0, -3, 26, 119), (1.8, -12, 28, 125), (2.4, -3, 26, 120)), elbowR=still(2.4, -36, 6, 110)))
+# Hands at the mouth, calling. Holds.
+M['call_out'] = dict(length=2.4, tracks=dict(lean=key((0, 2), (0.6, -4), (1.1, 7), (2.4, 4)), head=key((0, 0, 0), (0.6, -8, 0), (1.2, -2, 0), (2.4, 0, 0)), handL=key((0, 24, 4, 90), (0.6, 9, 24, 158), (2.4, 9, 24, 158)), elbowL=key((0, 40, -30, 108), (0.6, 38, 14, 130), (2.4, 38, 14, 130)), handR=key((0, -24, 4, 90), (0.6, -9, 24, 158), (2.4, -9, 24, 158)), elbowR=key((0, -40, -30, 108), (0.6, -38, 14, 130), (2.4, -38, 14, 130))))
+
 # Hands round a cup, looks at the others, into the cup, out of the window. A loop.
 M['sit_cup'] = seated(13.0, BENCH, 56, lean=key((0, 5), (6, 8), (13, 5)), bend=key((0, 14), (6, 18), (13, 14)),
     head=key((0, 6, 0), (2.4, 6, 0), (3.2, 2, 26), (5.6, 2, 28), (6.6, 24, 4), (8.4, 24, 4), (9.6, 4, -24), (11.6, 4, -26), (13, 6, 0)), **cup(13, 84))

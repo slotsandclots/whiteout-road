@@ -433,6 +433,10 @@
       "label": "Diner"
     },
     {
+      "id": "gas_stop",
+      "label": "Gas station"
+    },
+    {
       "id": "town_street",
       "label": "Town street"
     },
