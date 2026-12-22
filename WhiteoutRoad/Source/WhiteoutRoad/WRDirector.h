@@ -293,6 +293,8 @@ private:
 	TMap<FString, FLinearColor> CoatOf;
 	TSet<FString> FigDown, FigHurt;
 	FString FocusId, LastPlaceStage;
+	/** Who is speaking in a picture of their own (FSceneLook::Voices). */
+	FString VoiceId;
 	FString CardText;
 	float CardTime = -1.f, CardBlack = 0.f;
 	float Letterbox = 0.f, SeqFade = 0.f, EndingBlack = 0.f, EndingBlackTarget = 0.f;
@@ -440,6 +442,9 @@ private:
 		FString Then;
 		/** Only these companions are here; the others are somewhere else. Empty: everybody. */
 		TSet<FString> Only;
+		/** What is filmed while somebody speaks: where the voice comes from. Only as long as they cannot be seen, unless they are in VoicesAlways. */
+		TMap<FString, FWRShot> Voices;
+		TSet<FString> VoicesAlways;
 		/** Whoever dies here is gone: the water took them. */
 		bool bNoBodies = false;
 		/** Spot number -> how the floor they are on is tilted. Nobody turns round there. */

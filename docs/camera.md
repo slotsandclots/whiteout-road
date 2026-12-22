@@ -28,6 +28,10 @@ head of the pose at `moveAt`, plus the glance they can manage. People, trunks, p
 `dry` boxes) count against a side, and so does crossing the line to whoever spoke last. Where it has to come nearer, the lens gets
 wider. If only the back of the head is left, or something is in the way on every side, the wide picture stays.
 
+A place can say what is filmed while somebody speaks who is not there to be seen (under the floor, under the snow, on the far shore):
+`"voices": [{"who": "gus", "from": [x, y, z], "look": [x, y, z], "fov": 40}]` in `data/scenes.json`. It is used only as long as they
+are out of sight; with `"always": true` it also replaces the close-up of somebody who can be seen.
+
 ## In acted moments (WRMoments.cpp)
 
 `MoCut` returns the shot, so it can be wrapped:
