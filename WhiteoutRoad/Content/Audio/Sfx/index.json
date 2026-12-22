@@ -173,15 +173,27 @@
 },
 "hall": {
 "gain": 0.0492,
-"wide": 0.8
+"wide": 0
 },
 "all_home": {
 "gain": 0.3579,
 "wide": 0.9
 },
-"di_laugh": {
-"gain": 0.5263,
-"wide": 0.8
+"phone": {
+"gain": 0.2242,
+"wide": 0.2
+},
+"dryers": {
+"gain": 0.4626,
+"wide": 0.5
+},
+"belt": {
+"gain": 0.4254,
+"wide": 0.2
+},
+"bell": {
+"gain": 0.6316,
+"wide": 0.3
 },
 "chair": {
 "gain": 0.3789,
@@ -254,5 +266,9 @@
 "m_arrival": {
 "gain": 0.2062,
 "wide": 0.8
+},
+"di_laugh": {
+"gain": 0.9,
+"wide": 0
 }
 }

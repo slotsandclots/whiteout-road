@@ -1127,8 +1127,8 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		Clear(*Waitress, At(800, 490), -90.f);
 		MoAct(M, *Waitress, 0.f, TEXT("pot_stand"), false, 0.f);
 		Still(0.f, FVector(300, 330, 150), FVector(650, 110, 108), 54.f);
-		FWRSeqCam& Full = Keep(4.6f, FVector(642, -34, 104), FVector(632, 196, 128), 54.f);
-		Full.Focus = 142.f; Full.Focus1 = 236.f; Full.FocusAt = 3.f; Full.Stop = 2.f;
+		FWRSeqCam& Full = Keep(4.6f, FVector(642, -34, 135), FVector(632, 196, 118), 54.f); // over the menu, through the clear part of the glass
+		Full.Focus = 150.f; Full.Focus1 = 236.f; Full.FocusAt = 3.f; Full.Stop = 2.f;
 	}
 	else if (ChoiceId == TEXT("warm"))
 	{
@@ -1182,7 +1182,7 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		MoAct(M, *Local3, Start, TEXT("sit_laugh"), true, 0.3f);
 		MoAct(M, *Waitress, Start, TEXT("stand_laugh"), true, 0.3f);
 		Sound(Start, TEXT("di_laugh"), 0.8f);
-		MoCue(S, Stop, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); } });
+		MoCue(S, Stop, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, TEXT("air"), 0.7f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); } });
 		// wide, for all of them; three seconds of nothing; and then the lens finds the one who sits alone
 		MoZoom(MoCut(S, 0.f, W(1040, 208, 142), W(1040, 208, 142), W(236, 96, 112), W(236, 96, 112), 58.f, 0.f), Stop + 3.f, 17.f);
 		// the can by the door, and the man at the counter who does not turn round

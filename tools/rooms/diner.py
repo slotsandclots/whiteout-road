@@ -10,7 +10,7 @@ RED, CREAM, GREEN, DARK, WHITE = (0.20, 0.016, 0.013), (1, 0.96, 0.86), (0.13, 0
 TABLES = [300, 470, 640, 810, 980]; STOOLS = [330 + 62 * i for i in range(8)]
 WIN = [(x - 69, x + 69) for x in TABLES]; SILL, HEAD = 84, 204
 HOOKS = [-95 + 38 * i for i in range(6)]
-GLOW.update({'Bulb': ((1.0, 0.62, 0.30), 60.0), 'Opal': ((1.0, 0.78, 0.55), 6.0), 'NeonRed': ((1.0, 0.07, 0.03), 14.0), 'NeonAmber': ((1.0, 0.42, 0.10), 10.0), 'Tube': ((0.72, 0.92, 0.80), 6.0), 'JukeGlow': ((1.0, 0.33, 0.07), 3.0)})
+GLOW.update({'Bulb': ((1.0, 0.62, 0.30), 60.0), 'Opal': ((1.0, 0.70, 0.42), 2.6), 'NeonRed': ((1.0, 0.07, 0.03), 14.0), 'NeonAmber': ((1.0, 0.42, 0.10), 10.0), 'Tube': ((0.72, 0.92, 0.80), 6.0), 'JukeGlow': ((1.0, 0.33, 0.07), 3.0)})
 arch = lambda y, up=0.0: 226 + up + 64 * math.sqrt(max(0, 1 - abs((y - W / 2) / (W / 2 + up * 0.7)) ** 2.4))
 
 def wall(m, axis, a, b, lo, hi, top, holes, mat, tint=(1, 1, 1), bottom=0, bands=None, **k):
@@ -249,6 +249,7 @@ def pot(m):
 def fittings():
     m = Model('Diner_Pendant'); m.tube([(0, 0, 17), (0, 0, 130)], 0.45, 'Plain', DARK, seg=6); m.lathe([[15, 0], [15.4, 0.3], [14.6, 3], [11, 9], [6, 13], [3.4, 15], [3, 19], [2, 20]], 'Enamel', GREEN, seg=32, cap=False); m.lathe([[14.7, 0.2], [14, 3], [10.4, 8.6], [5.6, 12.4], [0.1, 13]], 'Enamel', WHITE, seg=32, cap=False); m.lathe([[14.9, -0.2], [15.6, 0.1], [15.2, 0.8]], 'Chrome', seg=32, cap=False); m.ball((0, 0, 6.5), 3.6, 'Bulb'); m.lathe([[1.6, 9], [1.8, 13]], 'Chrome', seg=10)
     m = Model('Diner_Globe'); m.lathe([[1, 52], [6, 51], [6.5, 49]], 'Chrome', seg=20) if False else None; m.tube([(0, 0, 14), (0, 0, 78)], 0.9, 'Chrome'); m.lathe([[4, 12], [5.4, 13], [5.4, 15], [2, 17], [1, 19]], 'Chrome', seg=20); m.ball((0, 0, 0), (13, 13, 12.6), 'Opal', seg=28, rings=16)
+    m = Model('Diner_GlobeDead'); m.tube([(0, 0, 14), (0, 0, 78)], 0.9, 'Chrome'); m.lathe([[4, 12], [5.4, 13], [5.4, 15], [2, 17], [1, 19]], 'Chrome', seg=20); m.ball((0, 0, 0), (13, 13, 12.6), 'Plain', (0.50, 0.46, 0.38), seg=28, rings=16)      # nobody has changed this bulb
     m = Model('Diner_SwingDoor'); m.box((0, -2, 1), (88, 2, 205), 'Enamel', (0.55, 0.62, 0.55), 0.6) if False else None
     for x0, x1, z0, z1 in ((0, 88, 1, 138), (0, 28, 138, 176), (60, 88, 138, 176), (0, 88, 176, 205)): m.box((x0, -2, z0), (x1, 2, z1), 'Enamel', (0.45, 0.56, 0.48), 0.2)
     m.box((28, -0.3, 138), (60, 0.3, 176), 'Glass', bevel=0); [m.box(a, b, 'Chrome', bevel=0.6) for a, b in (((26, -2.8, 136), (62, 2.8, 139)), ((26, -2.8, 175), (62, 2.8, 178)), ((26, -2.8, 136), (29, 2.8, 178)), ((59, -2.8, 136), (62, 2.8, 178)))]; [m.box((4, s * 2, 4), (84, s * 2.5, 34), 'Steel', bevel=0.2) for s in (-1, 1)]; [m.box((64, s * 2, 98), (82, s * 2.6, 122), 'Steel', bevel=0.2) for s in (-1, 1)]
@@ -282,31 +283,50 @@ def phone():
     m = Model('Diner_Cord'); m.tube([(3 + 1.2 * math.cos(i * 0.9), 1.2 * math.sin(i * 0.9) - 4 * math.sin(math.pi * i / 150) - i * 0.03, -26 * math.sin(math.pi * i / 150) + i * 0.05) for i in range(150)], 0.3, 'Plain', DARK, seg=5)
 
 def coats():
-    """The rail, and five coats that hang from it by the collar. Their zero is the hook."""
+    """The rail, and five coats that hang from it by the collar, each its own kind. Their zero is the hook."""
     m = Model('Diner_CoatRail'); m.box((0, -112, -7), (3, 112, 5), 'Wood', bevel=0.9, along=1); m.box((0, -112, 14), (26, 112, 16.4), 'Wood', bevel=0.9, along=1); [m.box((0, y - 1.4, 0), (24, y + 1.4, 14), 'Wood', bevel=0.5) for y in (-108, 0, 108)]
     for y in HOOKS: m.tube([(2.5, y, -2), (8, y, -3), (11, y, 0), (11, y, 3)], 0.7, 'Chrome'); m.ball((11, y, 3.6), 1.2, 'Chrome', seg=8, rings=6)
     P = ((0, 5.0, 3.5, 2.0), (0.03, 7.5, 5.0, -2.0), (0.09, 12.0, 6.5, -5.5), (0.17, 15.5, 7.5, -12.0), (0.30, 17.0, 8.2, None), (0.6, 18.0, 8.8, None), (1.0, 20.5, 10.0, None))
-    for k, (n, tint, long, wide) in enumerate((('CoatA', (0.045, 0.050, 0.060), 100, 1.0), ('CoatB', (0.15, 0.085, 0.040), 76, 1.08), ('CoatC', (0.035, 0.050, 0.034), 80, 1.1), ('CoatD', (0.17, 0.026, 0.02), 90, 0.92), ('CoatE', (0.13, 0.12, 0.10), 106, 0.98))):
-        m = Model('Diner_' + n); ph = np.random.default_rng(k + 20).uniform(0, 6.3, 12)
+    # name, surface, colour, length, width, sleeve, what it has
+    for k, (n, mat, tint, long, wide, arm, has) in enumerate((('CoatA', 'Wool', (0.060, 0.062, 0.070), 112, 0.96, 62, 'lapel scarf'), ('CoatB', 'Wool', (0.20, 0.105, 0.042), 66, 1.16, 58, 'cord pockets'), ('CoatC', 'Wool', (0.050, 0.062, 0.034), 88, 1.12, 60, 'hood pockets'), ('CoatD', 'Plain', (0.17, 0.024, 0.022), 60, 1.18, 54, 'quilt'), ('CoatE', 'Wool', (0.23, 0.17, 0.105), 104, 0.84, 56, 'lapel belt'))):
+        m = Model('Diner_' + n); ph = np.random.default_rng(k + 20).uniform(0, 6.3, 12); quilt = 'quilt' in has; dark = tuple(q * 0.75 for q in tint)
         def at(v):
             i = next(i for i in range(6) if v <= P[i + 1][0] or i == 5); f = (v - P[i][0]) / (P[i + 1][0] - P[i][0]); f = f * f * (3 - 2 * f); z = [q[3] if q[3] is not None else -12 - (long - 12) * (q[0] - 0.17) / 0.83 for q in P]
             return [P[i][j] + (P[i + 1][j] - P[i][j]) * f for j in (1, 2)] + [z[i] + (z[i + 1] - z[i]) * (v - P[i][0]) / (P[i + 1][0] - P[i][0])]
+        waist = lambda z: 1 - 0.20 * math.exp(-((z + 48) / 9) ** 2) if 'belt' in has else 1
         def body(u, v):       # it hangs by its collar: everything gathers there, the shoulders slump, deep folds run down and open towards the hem
-            a = 2 * math.pi * u; w, d, z = at(v); g = min(1, v * 3.5); q = lambda t: 1 - 2 * abs(math.sin(t)) ** 0.7
+            a = 2 * math.pi * u; w, dd, z = at(v); g = min(1, v * 3.5); q = lambda t: 1 - 2 * abs(math.sin(t)) ** 0.7
             fold = g * (1.5 * q(2.5 * a + ph[0] + 0.9 * v + 0.35 * math.sin(5 * v + ph[1])) * (0.6 + 0.6 * v) + 0.8 * q(4.5 * a + ph[2] - 1.6 * v) * (0.4 + v) + 0.5 * math.sin(11 * a + ph[3] + 5 * v) * (1 - 0.4 * v) + 0.45 * math.sin(23 * v + 3 * a + ph[4]) * math.sin(2 * a + ph[5]))
-            x = (d + fold) * math.cos(a); y = (w * wide + 0.8 * fold) * math.sin(a); return (max(1.0, 9.5 + 0.9 * x), y, z - 3.5 * abs(math.sin(a)) ** 3 * (v > 0.05) * min(1, v * 6) + 1.4 * math.sin(2 * a + ph[6]) * v ** 4)
-        m.sheet(body, 84, 40, 'Wool', tint, size=(110, long))
-        dark = tuple(q * 0.75 for q in tint)
-        m.sheet(lambda u, v: (9.5 + (3.4 + 4.6 * v + 0.6 * math.sin(6.28 * u * 2 + ph[7])) * math.cos(6.2832 * u), (4.4 + 6.0 * v) * math.sin(6.2832 * u), 3.6 - 1.2 * (1 - 2 * v) ** 2 - 6.5 * v ** 1.6 - 2.2 * v * abs(math.sin(6.2832 * u))), 36, 8, 'Wool', dark, size=(40, 10))
+            if quilt: fold = 0.35 * fold + g * (2.4 * abs(math.sin(z / 8.0 * math.pi + 0.25 * math.sin(2 * a))) ** 0.55 - 0.6)
+            x = (dd * waist(z) + fold) * math.cos(a); y = (w * wide * waist(z) + 0.8 * fold) * math.sin(a); return (max(1.0, 9.5 + 0.9 * x), y, z - 3.5 * abs(math.sin(a)) ** 3 * (v > 0.05) * min(1, v * 6) + 1.4 * math.sin(2 * a + ph[6]) * v ** 4)
+        m.sheet(body, 72 if quilt else 84, 56 if quilt else 40, mat, tint, size=(110, long))
+        c_tint = (0.075, 0.034, 0.015) if 'cord' in has else dark
+        if 'hood' in has:     # it falls back behind the hook and lies on the shoulders, its fur towards the room
+            m.sheet(lambda u, v: (11 + (3.0 + 7.5 * math.sin(math.pi * min(1, v * 1.05)) ** 0.8) * math.cos(6.2832 * u) * 0.8, (5 + 8.5 * math.sin(math.pi * min(1, v * 0.95)) ** 0.7) * math.sin(6.2832 * u) + 0.7 * math.sin(9 * u + 4 * v), 5 - 24 * v + 1.4 * math.sin(12.56 * u + ph[7]) * v), 36, 12, mat, tint, size=(50, 28))
+            r_ = random.Random(4); fur = [(17.6 + 1.5 * math.sin(t), 9.4 * math.cos(t), -9 - 9.5 * math.sin(t)) for t in np.linspace(-0.5, math.pi + 0.5, 34)]; m.tube(fur, [2.0 + 0.7 * r_.random() for _ in fur], 'Snow', (0.30, 0.23, 0.15), seg=9)
+        else: m.sheet(lambda u, v: (9.5 + (3.4 + 4.6 * v + 0.6 * math.sin(6.28 * u * 2 + ph[7])) * math.cos(6.2832 * u), (4.4 + 6.0 * v) * math.sin(6.2832 * u), 3.6 - 1.2 * (1 - 2 * v) ** 2 - (3.5 if quilt else 6.5) * v ** 1.6 - 2.2 * v * abs(math.sin(6.2832 * u))), 36, 8, mat, c_tint, size=(40, 10))
         for s_ in (-1, 1):      # sleeves lie along the body, a little in front
-            yy = s_ * 12.2 * wide; L_ = 62; sw = 1.5 * math.sin(ph[8 + (s_ > 0)])
-            def sleeve(u, v, s_=s_, yy=yy, sw=sw):
+            yy = s_ * 12.2 * wide; L_ = arm; sw = 1.5 * math.sin(ph[8 + (s_ > 0)])
+            def sleeve(u, v, s_=s_, yy=yy, sw=sw, L_=L_):
                 a = 6.2832 * u; r_ = (1.2 + 4.9 * min(1, v * 5) ** 0.6 - 1.1 * v) * (1 + 0.10 * math.sin(3 * a + ph[9] + 3 * v) + 0.09 * math.sin(26 * v + 2 * math.sin(a + ph[10])) * (0.4 + math.exp(-((v - 0.5) / 0.16) ** 2)))
-                return (13.5 + 2.5 * math.sin(math.pi * v) + r_ * 0.72 * math.cos(a), yy + s_ * (3.6 * min(1, v * 4) ** 0.6 - 0.5 * v) + sw * v + r_ * math.sin(a), -10 - (3 if s_ > 0 else 5) - L_ * v - 0.0 * abs(math.sin(a)))
-            m.sheet(sleeve, 20, 30, 'Wool', tint, size=(38, L_)); m.sheet(lambda u, v: tuple(np.array(sleeve(u, 1.0)) * (1 - 0.0) + np.array([-(sleeve(u, 1.0)[0] - 13.5) * 0.2 * min(1, 5 * v), 0, 5 * v])), 28, 3, 'Wool', dark, size=(38, 8))
-        m.tube([(9.5 + 0.9 * (at(t)[1] + 0.35 + 1.2 * t), -1.6 + 1.2 * t, at(t)[2]) for t in np.linspace(0.12, 0.99, 30)], [0.55] * 30, 'Wool', dark, seg=6)      # the edge that is buttoned over
-        for i in range(4): m.at((9.5 + 0.9 * (at(0.24 + 0.17 * i)[1] + 1.1), 1.5 + 0.6 * math.sin(i), at(0.24 + 0.17 * i)[2]), (0, 90, 0)); m.lathe([[1.15, 0], [1.15, 0.5], [0.2, 0.7]], 'Plain', DARK, seg=10)
+                if quilt: r_ += 1.1 * min(1, 6 * v) * abs(math.sin(L_ * v / 8 * math.pi)) ** 0.55 - 0.3
+                return (13.5 + 2.5 * math.sin(math.pi * v) + r_ * 0.72 * math.cos(a), yy + s_ * (3.6 * min(1, v * 4) ** 0.6 - 0.5 * v) + sw * v + r_ * math.sin(a), -10 - (3 if s_ > 0 else 5) - L_ * v)
+            m.sheet(sleeve, 20, 42 if quilt else 30, mat, tint, size=(38, L_)); m.sheet(lambda u, v: tuple(np.array(sleeve(u, 1.0)) + np.array([-(sleeve(u, 1.0)[0] - 13.5) * 0.2 * min(1, 5 * v), 0, 5 * v])), 28, 3, mat, c_tint, size=(38, 8))
+        front = lambda z, out: 9.5 + 0.9 * (at(v_(z))[1] * waist(z) + out)
+        v_ = lambda z: min(1, 0.17 + 0.83 * (-z - 12) / (long - 12)) if z < -12 else 0.12
+        if quilt: m.tube([(front(z, 1.6), 0, z) for z in np.linspace(-9, -long + 1, 24)], 0.6, 'Chrome', seg=6)      # a zip
+        else: m.tube([(9.5 + 0.9 * (at(t)[1] * waist(at(t)[2]) + 0.35 + 1.2 * t), -1.6 + 1.2 * t, at(t)[2]) for t in np.linspace(0.12, 0.99, 30)], [0.55] * 30, mat, dark, seg=6)      # the edge that is buttoned over
+        for i in range(0 if quilt else 3 if long > 95 else 5): v = 0.24 + (0.13 if long > 95 else 0.16) * i; m.at((9.5 + 0.9 * (at(v)[1] * waist(at(v)[2]) + 1.1), 1.5 + 0.6 * math.sin(i), at(v)[2]), (0, 90, 0)); m.lathe([[1.15, 0], [1.15, 0.5], [0.2, 0.7]], 'Plain', DARK, seg=10)
         m.at()
+        if 'pockets' in has:
+            for s_ in (-1, 1): z = -long * 0.70; m.box((front(z, -1.6), s_ * 9.5 - 5.5, z - 7), (front(z, 1.5), s_ * 9.5 + 5.5, z + 7), mat, tint, bevel=1.1, seg=3); m.box((front(z, -1), s_ * 9.5 - 6, z + 3.5), (front(z, 2.1), s_ * 9.5 + 6, z + 7.6), mat, dark, bevel=0.8, seg=2)
+        if 'lapel' in has:
+            for s_ in (-1, 1): m.sheet(lambda u, v, s_=s_: (front(-8 - 22 * v, 1.5 - 0.6 * u), s_ * (0.8 + (6.8 * math.sin(math.pi * min(1, 0.25 + 0.75 * v)) ** 0.8) * u), -7 - 23 * v - 3 * u * (1 - v)), 6, 10, mat, dark, size=(8, 26))
+        if 'belt' in has: B_ = [(9.5 + 0.9 * (at(v_(-48))[1] * waist(-48) + 1.6) * math.cos(t), (at(v_(-48))[0] * wide * waist(-48) + 1.4) * math.sin(t), z) for t in np.linspace(-1.9, 1.9, 25) for z in (-50.5, -45.5)]; m.add(B_, [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(24)], mat, dark, smooth=True); m.strip([(0, 0, 0, 0.01, 0.01)] * 2, mat) if False else None; m.tube([(front(-48, 2.4), 1, -48), (front(-54, 2.6), 3, -56), (front(-64, 2.2), 2.4, -68)], [1.3, 1.5, 1.2], mat, dark, seg=6)
+        if 'scarf' in has:    # hung over the same hook, one end longer
+            for s_, e in ((-1, 58), (1, 44)): m.sheet(lambda u, v, s_=s_, e=e: (12.5 + 0.6 * math.sin(9 * v + s_) + min(1, 5 * v) * 7.2 + 1.0 * math.cos(math.pi * (u - 0.5) * 2) + 0.5 * math.sin(14 * u), s_ * (1.0 + 4.2 * min(1, 3 * v)) + (u - 0.5) * (4 + 6 * min(1, 3 * v)), 5 - e * v + 2.5 * math.sin(math.pi * min(1, 4 * v))), 12, 26, 'Wool', (0.20, 0.028, 0.022), size=(10, e))
+    m = Model('Diner_Cap'); m.lathe([[10.2, 0], [10.9, 1.6], [10.8, 5.0], [10.1, 5.6], [10.0, 7], [8.6, 11.5], [5.2, 14.4], [0.1, 15.2]], 'Wool', (0.055, 0.085, 0.13), seg=28, cap=False); m.ball((0, 0, 16.6), 2.6, 'Snow', (0.42, 0.38, 0.32), seg=12, rings=8)
+    m = Model('Diner_Hat'); m.lathe([[9.6, 0.4], [16.2, 1.2], [16.6, 1.6], [9.9, 1.3], [9.6, 2], [9.4, 8], [8.6, 11.4], [5, 11.0], [0.1, 10.2]], 'Wool', (0.085, 0.066, 0.05), seg=36, cap=False); m.lathe([[9.75, 1.4], [9.7, 4.2]], 'Plain', (0.03, 0.026, 0.024), seg=36, cap=False)
 
 def kitchen():
     m = Model('Diner_Kitchen'); x0, x1, y0, y1 = 420, 1080, W + T, 940
@@ -348,14 +368,15 @@ def build():
     place('Diner_Door', (91, -8, 0), 0, 'front_door'); place('Diner_SwingDoor', (941, W + 7, 0), 0, 'kitchen_door')
     for i, x in enumerate(TABLES):
         place('Diner_Table', (x, 75, 0)); place('Diner_Bench', (x, 75, 0)); place('Diner_Bench', (x, 75, 0), 180); place('Diner_Pendant', (x, 75, 158), id='lamp%d' % (i + 1))
-        for n, a, b in (('Napkins', -6, 24), ('Sugar', 6, 22), ('Salt', 11, 26), ('Pepper', 14, 30), ('Ketchup', 3, 31)): place('Diner_' + n, (x + a + (i * 7 % 5) - 2, b, 75), (i * 37) % 60 - 30)
-        place('Diner_Menu', (x - 16, 31, 75), 78 + 5 * i)
+        for n, a, b in (('Napkins', 2, 24.5), ('Sugar', 13, 24), ('Salt', 20, 22.5), ('Pepper', 25, 23.5), ('Ketchup', -8, 26)): place('Diner_' + n, (x + a + (i * 7 % 5) - 2, b, 75), (i * 37) % 60 - 30)
+        place('Diner_Menu', (x - 22, 21.5, 75), 86 + 2 * i)      # flat before the window, clear of the plates
     for i, x in enumerate(STOOLS): place('Diner_Stool', (x, 350, 0), (i * 47) % 360)
-    for i, x in enumerate((370, 505, 665, 800)): place('Diner_Globe', (x, 405, 196), id='globe%d' % (i + 1))
+    for i, x in enumerate((370, 505, 665, 800)): place('Diner_Globe' + 'Dead' * (i == 3), (x, 405, 196), id='globe%d' % (i + 1))
     place('Diner_Globe', (118, 240, 206), id='globe5')
     place('Diner_Register', (322, 408, 92), 180); place('Diner_Brewer', (330, 588, 89)); place('Diner_PieCase', (430, 586, 89)); place('Diner_PieCase', (812, 586, 89)); place('Diner_Wheel', (590, W - 14, 158)); place('Diner_Bell', (672, 604, 111), id='hatch_bell')
     c = Model('Diner_ClockStand'); place('Diner_Jukebox', (2, 520, 0)); place('Diner_Phone', (0, 415, 118)); place('Diner_Receiver', (9, 401, 134), id='receiver'); place('Diner_Cord', (10, 402, 134)); MODELS.pop('Diner_ClockStand')
-    for i, y in enumerate(HOOKS): place('Diner_Coat' + 'ABCDEB'[i], (0, 240 + y, 171), id='coat%d' % (i + 1))
+    for i, (h, c) in enumerate(((0, 'B'), (1, 'A'), (2, 'D'), (3, 'C'), (5, 'E'))): place('Diner_Coat' + c, (0, 240 + HOOKS[h], 171), id='coat%d' % (i + 1))      # the fifth hook is free
+    place('Diner_Cap', (13, 176, 187.4), 20); place('Diner_Hat', (14, 262, 187.4), 70)
     place('Diner_CoatRail', (0, 240, 171)); place('Diner_Clock', (590, W - 7, 231)); place('Diner_GasCan', (44, 232, 0), 25, 'gas_can')
     # the party's table is laid for one more than sat down; the other tables have a few used things
     for i, (a, b) in enumerate(((-20, 58), (-20, 92), (20, 58), (20, 92), (0, 112))): place('Diner_Plate', (640 + a, b, 75), id='plate%d' % (i + 1)); place('Diner_Pie', (640 + a, b, 75.6), 40 + 70 * i, 'pie%d' % (i + 1)); place('Diner_Mug', (640 + a * 0.62, b + (15 if i < 4 else -3) - 3 + (9 if i == 4 else 0) * 0, 75) if i < 4 else (640 + 13, 116, 75), 50 * i, 'mug%d' % (i + 1)); place('Diner_Fork', (640 + a * 1.0 + (0 if i < 4 else -14), b - (13.5 if i < 4 else 0), 75), 180 if a > 0 else 0, 'fork%d' % (i + 1))
@@ -369,21 +390,25 @@ def outside():
     w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.010, 0.020, 0.042, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 1.0
     lamp((-600, -1500, 900), 260, (0.40, 0.58, 1.0), 200, to=(550, -200, 0), cone=80)
 def lamps():
-    for x in TABLES: lamp((x, 75, 157), 60, (1, 0.76, 0.50), 8, to=(x, 75, 0), cone=125); lamp((x, 75, 150), 2.5, (1, 0.76, 0.50), 5)
-    for x in (370, 505, 665, 800): lamp((x, 405, 178), 20, (1, 0.80, 0.58), 13)
-    lamp((660, 755, 230), 26, (0.72, 0.95, 0.82), (180, 18), to=(660, 755, 0), kind='AREA'); [lamp((x, W + 22, 154), 6, (1, 0.45, 0.14), 4, to=(x, W + 20, 100), cone=110) for x in (540, 640)]
-    lamp((62, 520, 80), 4, (1, 0.36, 0.08), 20); lamp((470, -12, 182), 1.6, (1, 0.08, 0.04), 8); lamp((1330, 300, 215), 1.0, (0.7, 0.8, 0.75), 6); lamp((680, -60, 300), 10, (1, 0.45, 0.12), 60); lamp((118, 240, 188), 15, (1, 0.80, 0.58), 13)
+    """The game's own lamps, for the pictures. The brightness is matched by eye (2.4 watts to a candela); cones are measured across here."""
+    for l in GAME_LIGHTS: lamp(l['at'], l['cd'] * 2.4, l['color'], 8 if 'to' in l else 12, **({'to': l['to'], 'cone': 2 * l['cone']} if 'to' in l else {}))
 
 # what the acted scene brings itself (WRMoments.cpp): the door that swings, the laid places and the pot in her hand
 ACTED = {'front_door', 'coffee_pot', 'check'} | {k + str(i) for k in ('plate', 'pie', 'mug', 'fork') for i in range(1, 6)}
 # the same light for the game
-GAME_LIGHTS = [{'at': [x, 75, 156], 'to': [x, 75, 0], 'cd': 26, 'radius': 700, 'cone': 62, 'color': [1, 0.74, 0.46], 'haze': 0.6, 'shadow': True} for x in TABLES] \
-    + [{'at': [x, 405, 178], 'cd': 7, 'radius': 900, 'color': [1, 0.79, 0.55], 'haze': 0.2, 'shadow': i in (1, 3)} for i, x in enumerate((370, 505, 665, 800))] \
-    + [{'at': [118, 240, 188], 'cd': 6, 'radius': 800, 'color': [1, 0.79, 0.55], 'haze': 0.2, 'shadow': True}, {'at': [660, 755, 225], 'to': [660, 755, 0], 'cd': 14, 'radius': 700, 'cone': 75, 'color': [0.72, 0.95, 0.82]}, {'at': [590, 644, 150], 'to': [590, 640, 100], 'cd': 5, 'radius': 200, 'cone': 60, 'color': [1, 0.45, 0.14]}, \
-       {'at': [66, 520, 80], 'cd': 1.6, 'radius': 350, 'color': [1, 0.36, 0.08]}, {'at': [470, -14, 182], 'cd': 0.9, 'radius': 260, 'color': [1, 0.08, 0.04]}, {'at': [1330, 300, 215], 'cd': 0.35, 'radius': 420, 'color': [0.7, 0.8, 0.75]}, \
-       {'at': [680, -60, 300], 'cd': 5, 'radius': 700, 'color': [1, 0.45, 0.12]}, {'at': [390, -50, 296], 'cd': 2.5, 'radius': 500, 'color': [1, 0.1, 0.05]}]
+# Each table has a hard pool from its shade and a soft lamp without shadow for the faces round it; towards the restrooms it gets darker.
+G = lambda at, cd, radius, color, haze=0.2, shadow=False, **k: {'at': at, 'cd': cd, 'radius': radius, 'color': color, 'haze': haze, 'shadow': shadow, **k}
+WARM, GLOBE = [1, 0.74, 0.46], [1, 0.72, 0.44]
+GAME_LIGHTS = [G([x, 75, 156], c, 700, WARM, 0.6, True, to=[x, 75, 0], cone=62) for x, c in zip(TABLES, (22, 24, 26, 20, 7))] \
+    + [G([x, 80, 150], c, 330, WARM, 0.1) for x, c in zip(TABLES, (7, 7, 7.5, 7, 1.6))] \
+    + [G([x, 405, 178], c, 700, GLOBE, shadow=x == 505) for x, c in ((370, 3.5), (505, 4), (665, 4))] \
+    + [G([118, 240, 188], 3.5, 600, GLOBE), G([660, 755, 225], 14, 600, [0.72, 0.95, 0.82], to=[660, 755, 0], cone=75), G([590, 644, 150], 5, 200, [1, 0.45, 0.14], to=[590, 640, 100], cone=60),
+       G([66, 520, 80], 1.6, 350, [1, 0.36, 0.08]), G([470, -14, 182], 0.9, 260, [1, 0.08, 0.04]), G([1330, 300, 215], 0.12, 420, [0.7, 0.8, 0.75]), G([680, -60, 300], 5, 700, [1, 0.45, 0.12]), G([390, -50, 296], 2.5, 500, [1, 0.1, 0.05])]
+# what the stage needs beside the room: no snow falls in the kitchen or the passage, trodden snow outside with the way from the car to the door, and thick air
+STAGE = {'dry': [[-14, -8, -20, 1100, 960, 300], [1100, 230, -20, 1440, 360, 300]], 'haze': [0.05, 0.056, 0.084],
+    'snow': {'from': [-1100, -1200], 'size': [3300, 1190], 'step': 12, 'flat': [{'at': [330, -500], 'r': [190, 290], 'z': 0.8}, {'at': [137, -70], 'r': [70, 150], 'z': 0.6}], 'trails': [[[300, -330], [140, -120]], [[210, -420], [140, -120]]]}}
 
-SHOTS = {'ceil': ((640, 300, 200), (640, 60, 262), 50, 0.6), 'open': ((1050, -820, 150), (560, 180, 150), 54, 1.0), 'choice': ((190, 330, 150), (620, 100, 108), 58, 0.3), 'end': ((1060, 295, 135), (90, 295, 118), 60, 0.3), 'table': ((585, 165, 122), (645, 62, 80), 62, 0.2), 'counter': ((610, 505, 150), (560, 160, 105), 66, 0.3), 'hatch': ((770, 250, 145), (560, 640, 135), 58, 0.3), 'door': ((330, 300, 140), (20, 200, 120), 62, 0.4), 'pie': ((612, 128, 104), (634, 84, 77), 42, 0.2), 'near': ((640, 140, 95), (640, 78, 78), 60, 0.2)}
+SHOTS = {'cup': ((642, -34, 135), (632, 196, 118), 54, 0.4), 'coats': ((250, 230, 135), (10, 240, 128), 52, 0.6), 'ceil': ((640, 300, 200), (640, 60, 262), 50, 0.6), 'open': ((1050, -820, 150), (560, 180, 150), 54, 1.0), 'choice': ((190, 330, 150), (620, 100, 108), 58, 0.3), 'end': ((1060, 295, 135), (90, 295, 118), 60, 0.3), 'table': ((585, 165, 122), (645, 62, 80), 62, 0.2), 'counter': ((610, 505, 150), (560, 160, 105), 66, 0.3), 'hatch': ((770, 250, 145), (560, 640, 135), 58, 0.3), 'door': ((330, 300, 140), (20, 200, 120), 62, 0.4), 'pie': ((612, 128, 104), (634, 84, 77), 42, 0.2), 'near': ((640, 140, 95), (640, 78, 78), 60, 0.2)}
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); build()
     if sys.argv[1] == 'look':

@@ -363,6 +363,7 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 				bLineVoiced = Voice > 0.f;
 				// with a voice file the line lasts as long as the voice; without one it is timed by its length
 				LineLength = bLineVoiced ? Voice + D->Tune(TEXT("pace.pause"), 0.35f) : (1.6f + Lines[LineIdx].Text.Len() * 0.062f) * D->Tune(TEXT("pace.text"), 1.f);
+				LineLength += D->GetLineHold();
 				Rebuild();
 			}
 			LineClock += InDeltaTime;

@@ -261,6 +261,7 @@ void UWRAudio::SetLoop(int32 Channel, FName Sound, float Volume)
 void UWRAudio::PlayOnce(FName Sound, float Volume, float Side)
 {
 	const TSharedPtr<const FWRSound>* Found = Sounds.Find(Sound);
+	if (!Found) { UE_LOG(LogWhiteout, Warning, TEXT("There is no sound '%s'."), *Sound.ToString()); }
 	if (!Found || Feeds.Num() < NumChannels) { return; }
 	// a free channel, or else the one that is nearest its end
 	int32 Channel = Sfx0;
