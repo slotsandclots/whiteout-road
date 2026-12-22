@@ -8536,7 +8536,7 @@
     "id": "n_meeting",
     "deck": "night",
     "title": "All home",
-    "stage": "campfire",
+    "stage": "church_hall",
     "if": {
       "nodeType": [
         "town"

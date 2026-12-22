@@ -225,8 +225,19 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 	}
 	if (USkeletalMeshComponent* Head = Cast<USkeletalMeshComponent>(Face))
 	{
-		// nobody here has anything to smile about
-		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance())) { A->Setup(WkLoad<UAnimSequence>(WkMood), Phase * 2.3f); }
+		// nobody here has anything to smile about, except the people in the church hall
+		FString Mood = WkMood;
+		if (P[TEXT("mood")].S() == TEXT("glad"))
+		{
+			bool bGlad = false;
+			for (const TCHAR* Name : { TEXT("Crowd_Happy"), TEXT("Crowd_Smile"), TEXT("Crowd_Joy"), TEXT("Crowd_Content") })
+			{
+				const FString Path = FString(TEXT("/Game/CitySampleCrowd/Character/Anims/Facial/")) + Name;
+				if (FPackageName::DoesPackageExist(Path)) { Mood = Path; bGlad = true; break; }
+			}
+			if (!bGlad) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no smiling face for %s in Anims/Facial."), *Who); }
+		}
+		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance())) { A->Setup(WkLoad<UAnimSequence>(Mood), Phase * 2.3f); }
 		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: the face of %s will not move."), *Who); }
 	}
 	PoseReal(Base, Who, false, false, Phase);

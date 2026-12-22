@@ -452,6 +452,10 @@
       "label": "Gas station"
     },
     {
+      "id": "church_hall",
+      "label": "Church hall"
+    },
+    {
       "id": "town_street",
       "label": "Town street"
     },

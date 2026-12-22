@@ -606,6 +606,10 @@ private:
 	void VoiceOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	void VoiceRoad(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	UPointLightComponent* AddRadio(const FVector& Seat);
+	/** The town meeting in the church hall. */
+	void HallIntro(FWRSequence& S);
+	USceneComponent* AddChair(const FVector& At);
+	void HallOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	/** Whose voice it is. */
 	FString VoiceOf;
 	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);

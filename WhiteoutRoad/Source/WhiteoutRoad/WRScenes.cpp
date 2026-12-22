@@ -151,6 +151,7 @@ void AWRDirector::InitRealScenes()
 				}
 			}
 			if (New.Vals[i].Has(TEXT("stand"))) { ScPut(Copy, TEXT("stand"), New.Vals[i][TEXT("stand")]); }
+			if (New.Vals[i].Has(TEXT("mood"))) { ScPut(Copy, TEXT("mood"), New.Vals[i][TEXT("mood")]); }
 			ScPut(WreckPeople, New.Keys[i], Copy);
 		}
 	}
