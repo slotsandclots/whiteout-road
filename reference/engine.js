@@ -118,11 +118,14 @@ class Game {
         // trust: how the people in the car feel about you decides what they do when it counts
         case 'actorBondMin': ok = !!ctx.actor && ctx.actor !== 'player' && this.P(ctx.actor).bond >= v; break;
         case 'actorBondMax': ok = !!ctx.actor && ctx.actor !== 'player' && this.P(ctx.actor).bond <= v; break;
+        case 'actorChild': ok = (!!ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).age < 18) === v; break;
         case 'actorAwake': ok = (!!ctx.actor && !!this.P(ctx.actor).awake) === v; break;
         case 'asleepBeside': { const a = this.resolve(v, {})[0]; ok = this.comps().some(id => id !== a && !this.P(id).awake); break; }
         case 'anyBondMin': ok = this.comps().some(id => this.P(id).bond >= v); break;
         case 'anyBondMax': ok = this.comps().some(id => this.P(id).bond <= v); break;
         case 'noBondMin': ok = !this.comps().some(id => this.P(id).bond >= v); break;
+        case 'dayMax': ok = S.day <= v; break;
+        case 'otherFlag': ok = !!ctx.other && !!this.P(ctx.other).flags[v]; break;
         case 'dayMin': ok = S.day >= v; break;
         case 'carMin': ok = S.carCond >= v; break;
         case 'carMax': ok = S.carCond <= v; break;
@@ -215,6 +218,7 @@ class Game {
     if (Array.isArray(text)) return text.flatMap(t => this.say(t, ctx));
     if (typeof text === 'object') return this.test(text.if, ctx) ? this.say(text.text, ctx) : []; // said only when the condition holds
     const whole = /^\{([a-zA-Z]+)\}$/.exec(text); const from = whole && [ctx.secret, ctx.friend].find(x => x && Array.isArray(x[whole[1]]));
+    if (whole && whole[1] === 'recalls') return this.say((ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).recalls) || this.D.config.lines.recalls, ctx); // what they say about the first night
     if (from) return this.say(from[whole[1]], { ...ctx, own: from === ctx.secret ? ctx.actor : ctx.left });
     if (text.startsWith('# ')) return ['# ' + this.fmt(text.slice(2), ctx)];
     if (text[0] !== '@') return [this.fmt(text, ctx)];
@@ -348,15 +352,13 @@ class Game {
     }
     return out;
   }
-  // the one who was over is always on the last page, with where it happened, and so is whoever you doubted for nothing: the only proof there is
+  // the last rows of the last page: whoever you doubted for nothing, and the one who was over, with where it happened. The only proof there is
   truth(ledger) {
     const S = this.S; const O = this.D.ending.over;
-    for (const id of S.doubted) { const e = ledger.find(l => l.name === this.P(id).name); if (e && id !== S.oneOver) e.line += ' ' + this.fmt(O.real, { actor: id }); }
-    if (!S.oneOver) { if (S.boarded) ledger.push({ name: O.count, line: O.nobody }); return ledger; }
-    const line = S.overWhere === 'left' ? O.left : O.found[this.D.opening.id]; const name = this.P(S.oneOver).name;
-    const e = ledger.find(l => l.name === name);
-    if (e) e.line += ' ' + line;
-    else { const i = ledger.findIndex(l => l.name === 'You'); ledger.splice(i < 0 ? ledger.length : i, 0, { name, line }); }
+    for (const id of S.doubted) if (id !== S.oneOver) ledger.push({ name: this.P(id).name, line: this.fmt(O.real, { actor: id }) });
+    const over = S.oneOver || S.leftOver; // or somebody who came back like that and was turned away
+    if (!over) { if (S.boarded) ledger.push({ name: O.count, line: O.nobody }); return ledger; }
+    ledger.push({ name: this.P(over).name, line: over === S.leftOver ? O.left : O.found[this.D.opening.id] });
     return ledger;
   }
 
@@ -498,14 +500,14 @@ class Game {
   // ================= DAWN =================
   dawn() {
     const S = this.S; const c = this.D.config; const R = c.rules; const report = [];
-    S.phase = 'dawn'; const said = {};
+    S.phase = 'dawn'; const said = {}; let dead = 0; // the first death of a morning is a scene; the others are a few words
     if (S.day > 1) {
       // 1. starvation
       for (const id of this.everyone()) {
         const p = this.P(id);
         if (p.hunger >= c.rations.deathAt) {
           if (id === 'player') { S.over = 'starved'; return this.endFail(); }
-          report.push(...this.line('starved', this.about(id)));
+          report.push(...this.line(dead++ ? 'alsoDead' : 'starved', this.about(id)));
           this.kill(id, `${S.res.water > 0 ? 'Starved' : 'Died of thirst'} at ${this.node().name}, day ${S.day}.` + (p.flags.fedLess ? ' Others ate that morning.' : ''));
         }
       }
@@ -520,7 +522,7 @@ class Game {
           p.health += 1;
           if (p.health >= 3) {
             if (id === 'player') { S.over = 'killed'; return this.endFail(); }
-            report.push(...this.line(p.kind === 'sick' ? 'diedFever' : 'diedWound', this.about(id)));
+            report.push(...this.line(dead++ ? 'alsoDead' : p.kind === 'sick' ? 'diedFever' : 'diedWound', this.about(id)));
             if (p.kind === 'sick') S.fever += 1;
             this.kill(id, `Died of ${p.kind === 'sick' ? 'fever' : 'an untreated wound'} at ${this.node().name}, day ${S.day}.`);
           } else report.push(...(said[id] = this.line(id === 'player' ? 'worseYou' : 'worse', this.about(id))));
@@ -712,7 +714,7 @@ class Game {
     } else if (ev.meets === 'left') { const far = this.canReturn(); ctx.left = far.includes(S.heard) ? S.heard : this.pick(far); S.metBehind = ctx.left; // whoever you heard is the one who comes
       S.behind = S.behind.filter(id => id !== ctx.left); const x = this.clash(ctx.left);
       const p = this.P(ctx.left); const O = this.D.config.over; p.alive = true; this.returnOdds(ctx.left);
-      ctx.odd = S.leftOver === ctx.left || this.snow() < O.humanSign; if (ctx.odd) p.flags.signs = (p.flags.signs || 0) + 1;
+      ctx.odd = this.snow() < (S.leftOver === ctx.left ? O.returnedOdd : O.humanSign); if (ctx.odd) p.flags.signs = (p.flags.signs || 0) + 1;
       if (x) opener = this.comp((this.comp(x).refuses || []).includes(ctx.left) ? x : ctx.left).refuseText; }
     else ctx.left = S.metBehind;
     // at a stop, the ones who got out do the talking; whoever stayed in the car only if there is nobody else
@@ -925,7 +927,7 @@ class Game {
     const choices = [{ id: 'gate_all', label: g.all, hint: g.allHint }, ...this.comps().map(id => ({ id: 'gate_' + id, label: this.fmt(g.one, { actor: id }), hint: g.oneHint }))];
     this.show({ type: 'scene', title: 'Port Ansel', stage: a.stage, paras: [...this.comeIn({ ...this.about(), names: this.names(this.comps()) }), ...this.say(g.ask, this.about())], choices }, id => {
       if (id === 'gate_all') return this.endArrival();
-      const who = id.slice(5); const paras = this.say(g.wait, this.about(who)); this.gone(who, this.fmt(g.line, { actor: who })); S.doubted.push(who); if (who !== S.oneOver) S.flags.oneShort = true;
+      const who = id.slice(5); const paras = this.say(g.wait, this.about(who)); this.gone(who, this.fmt(g.line, { actor: who })); S.doubted.push(who); if (who !== S.oneOver) S.flags.leftAtGate = true;
       this.cont({ title: 'Port Ansel', stage: a.stage, cine: 'scene', paras }, this.endArrival);
     });
   }
@@ -939,6 +941,7 @@ class Game {
     const paras = [...(gate ? [] : this.comeIn(said)), ...this.say(seat, said)];
     if (S.flags.promisedDriver) paras.push(...this.say(a.promisedDriver, said));
     paras.push(...this.say(a.close, said));
+    if (S.doubted.some(id => id !== S.oneOver)) S.flags.oneShort = true; // a real person was put out or named, and never taken back
     const bad = E.bad.find(b => this.test(b.if, {}));
     const epilogues = bad && bad.replacesEpilogues ? [] : comps.map(id => {
       const c = this.D.companions.find(x => x.id === id);
