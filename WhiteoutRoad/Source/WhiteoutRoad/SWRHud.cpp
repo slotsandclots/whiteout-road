@@ -1101,15 +1101,14 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 	}
 	if (S.Road.Num())
 	{
-		// the last page: what you did on the road, and what came of each
-		const FString& Nothing = G->GetData()->Ending[TEXT("road")][TEXT("nothing")].S();
+		// the last page: what you did on the road that led to something, and what came of it
 		RoadHeading = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)[Text(G->GetData()->Ending[TEXT("road")][TEXT("title")].S().ToUpper(), 22, ColAmber, TEXT("Bold"))];
 		Timed.Add(RoadHeading.ToSharedRef());
 		for (const FWRRoadEntry& R : S.Road)
 		{
 			Timed.Add(SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[Text(R.Day > 0 ? FString::Printf(TEXT("Day %d. %s"), R.Day, *R.Text) : R.Text, 15, FLinearColor::White, TEXT("Bold"))]
-				+ SVerticalBox::Slot().AutoHeight().Padding(18, 2, 0, 0)[Text(R.Came, 15, R.Came == Nothing ? ColDim : ColAmber)]);
+				+ SVerticalBox::Slot().AutoHeight().Padding(18, 2, 0, 0)[Text(R.Came, 15, ColAmber)]);
 		}
 	}
 	const TCHAR* Closing = bArrived || S.Result == TEXT("what_you_ate") ? TEXT("You reached the coast.") : (S.Result == TEXT("you_stayed") ? TEXT("They reached the coast.") : TEXT("The road ends here."));

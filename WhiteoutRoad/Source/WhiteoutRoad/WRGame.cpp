@@ -317,6 +317,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("noActorFlaw")) { bOk = Ctx.Actor.IsEmpty() || P(Ctx.Actor).Flaw != V.S(); }
 		else if (K == TEXT("item")) { bOk = Items.Contains(V.S()); }
 		else if (K == TEXT("res")) { bOk = TestRes(V); }
+		else if (K == TEXT("resMax")) { for (int32 r = 0; r < V.Keys.Num(); ++r) { bOk = bOk && Res.FindRef(V.Keys[r]) <= V.Vals[r].I(); } }
 		else if (K == TEXT("minScav")) { bOk = Scav.Num() >= V.I(); }
 		else if (K == TEXT("minCompanions")) { bOk = Comps().Num() >= V.I(); }
 		else if (K == TEXT("maxCompanions")) { bOk = Comps().Num() <= V.I(); }
@@ -334,6 +335,14 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		// trust: how the people in the car feel about you decides what they do when it counts
 		else if (K == TEXT("actorBondMin")) { bOk = !Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && P(Ctx.Actor).Bond >= V.I(); }
 		else if (K == TEXT("actorBondMax")) { bOk = !Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && P(Ctx.Actor).Bond <= V.I(); }
+		else if (K == TEXT("actorAwake")) { bOk = (!Ctx.Actor.IsEmpty() && P(Ctx.Actor).bAwake) == V.B(); }
+		else if (K == TEXT("asleepBeside"))
+		{
+			// V is who is up: is there anyone else, and asleep?
+			const TArray<FString> Up = const_cast<UWRGame*>(this)->Resolve(V.S(), FWRCtx()); // "highBond" and the like: draws no random number
+			bOk = false;
+			for (const FString& Id : Comps()) { bOk = bOk || (!Up.Contains(Id) && !P(Id).bAwake); }
+		}
 		else if (K == TEXT("anyBondMin")) { bOk = AnyBond([&V](int32 B) { return B >= V.I(); }); }
 		else if (K == TEXT("anyBondMax")) { bOk = AnyBond([&V](int32 B) { return B <= V.I(); }); }
 		else if (K == TEXT("noBondMin")) { bOk = !AnyBond([&V](int32 B) { return B >= V.I(); }); }
@@ -658,6 +667,7 @@ TArray<FString> UWRGame::SayOne(const FString& Text, const FWRCtx& Ctx) const
 
 TArray<FString> UWRGame::Say(const FWRJ& Text, const FWRCtx& Ctx) const
 {
+	if (Text.IsObj()) { return Test(Text[TEXT("if")], Ctx) ? Say(Text[TEXT("text")], Ctx) : TArray<FString>(); } // said only when the condition holds
 	if (!Text.IsArr()) { return SayOne(Text.S(), Ctx); }
 	TArray<FString> Out;
 	for (const FWRJ& T : Text.Arr) { Out.Append(Say(T, Ctx)); }
@@ -950,7 +960,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	Car = nullptr; CarCond = C[TEXT("car")][TEXT("maxCondition")].I();
 	Templates.Reset();
 	Party.Reset(); People.Reset(); Ledger.Reset(); Seen.Reset(); RecentDead.Reset(); Guards.Reset(); Watch = 0;
-	Camp.Reset(); bRestNight = false; PendingCost = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset();
+	Camp.Reset(); bRestNight = false; PendingCost = 0; MutinyDay = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset();
 	Visited.Reset(); Visited.Add(Node);
 	Marks.Reset(); Behind.Reset(); MetBehind.Reset(); bStayed = false; NextEvent.Reset();
 	SalvLeft = 0; SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset(); SalvLost.Reset(); SalvTotal = 0; SalvBonus = 0; bSalvLoad = true; bBoardingStarted = false; Left.Reset(); Queue.Reset();
@@ -1124,8 +1134,10 @@ void UWRGame::OpenBoarding()
 		else { Q.Add(Id); }
 	}
 	Queue = Shuffle(Q);
-	Pinned.Append(Say(GetOpening()[TEXT("boarding")][TEXT("intro")], FWRCtx()));
-	BoardNext(Pinned);
+	auto Board = [this]() { BoardNext(Say(GetOpening()[TEXT("boarding")][TEXT("intro")], FWRCtx())); };
+	// the last words of whoever is still trapped get a screen of their own
+	if (!Pinned.Num()) { Board(); return; }
+	Cont(Scene(TEXT("No time"), GetOpening()[TEXT("stage")].S(), Pinned, TEXT("scene")), Board);
 }
 
 void UWRGame::BoardNext(TArray<FString> Paras)
@@ -1140,6 +1152,7 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 		if (Queue.Num()) { Paras.Append(Say(B[TEXT("full")], FWRCtx())); }
 		Left.Append(Queue);
 		Queue.Reset();
+		if (!Paras.Num()) { OpenLastLook(); return; } // nothing left to say here
 		Cont(Scene(TEXT("Who comes"), Stage, Paras), [this]() { OpenLastLook(); }, TEXT("Drive"));
 		return;
 	}
@@ -1263,7 +1276,7 @@ void UWRGame::Dawn()
 			{
 				if (Id == TEXT("player")) { Over = TEXT("starved"); EndFail(); return; }
 				Report.Append(SayLine(TEXT("starved"), AboutCtx(Id)));
-				Kill(Id, FString::Printf(TEXT("Starved at %s, day %d."), *NodeJ()[TEXT("name")].S(), Day)
+				Kill(Id, FString::Printf(TEXT("%s at %s, day %d."), Res.FindRef(TEXT("water")) > 0 ? TEXT("Starved") : TEXT("Died of thirst"), *NodeJ()[TEXT("name")].S(), Day)
 					+ (Pn.Flags.FindRef(TEXT("fedLess")) ? TEXT(" Others ate that morning.") : TEXT("")), nullptr);
 			}
 		}
@@ -1315,10 +1328,9 @@ void UWRGame::Dawn()
 		// 4. mutiny, then desertion
 		if (Mutinous())
 		{
-			// never without a warning: the first time it only shows
-			if (Flags.Contains(TEXT("mutinyWarned"))) { Over = TEXT("abandoned"); EndFail(); return; }
-			Flags.Add(TEXT("mutinyWarned"));
-			Report.Append(Say(R[TEXT("mutinyWarning")], AboutCtx()));
+			// never without a warning, and a whole day to do something about it
+			if (MutinyDay && Day > MutinyDay) { Over = TEXT("abandoned"); EndFail(); return; }
+			if (!MutinyDay) { MutinyDay = Day; Report.Append(Say(R[TEXT("mutinyWarning")], AboutCtx())); }
 		}
 		if (Morale <= C[TEXT("morale")][TEXT("desertAt")].I())
 		{
@@ -1455,14 +1467,20 @@ TArray<FString> UWRGame::Starving() const
 {
 	const FWRJ& C = D->Config[TEXT("rations")];
 	TArray<FString> Out;
+	TMap<FString, int32> Asked;
 	for (const FString& Id : Everyone())
 	{
 		// the levels go from the most food to the least: the last one that keeps them alive is what they need
 		FString Need;
 		for (const FWRJ& L : C[TEXT("levels")].Arr) { if (P(Id).Hunger + L[TEXT("hunger")].I() < C[TEXT("deathAt")].I()) { Need = L[TEXT("id")].S(); } }
 		if (Need.IsEmpty() || Need == TEXT("none")) { continue; }
-		Out.Append(Say(C[TEXT("warn")][Id == TEXT("player") ? Need + TEXT("Player") : Need], AboutCtx(Id)));
+		// the first says it in full, whoever needs the same answers in a few words
+		const int32 N = ++Asked.FindOrAdd(Need);
+		const FWRJ& Too = C[TEXT("warn")][TEXT("too")];
+		Out.Append(Say(N > 1 ? Too[FMath::Min(N - 2, Too.Len() - 1)] : C[TEXT("warn")][Id == TEXT("player") ? Need + TEXT("Player") : Need], AboutCtx(Id)));
 	}
+	// a share takes water as well as food
+	if (Res.FindRef(TEXT("food")) > 0 && Res.FindRef(TEXT("water")) < Everyone().Num()) { Out.Append(SayLine(TEXT("waterShort"), AboutCtx())); }
 	return Out;
 }
 
@@ -1520,7 +1538,7 @@ void UWRGame::Rations(const TArray<FString>& Error)
 		int32 Best = MIN_int32;
 		for (const FString& Id : Ids) { Best = FMath::Max(Best, Rank(LevelOf(Id))); }
 		const int32 BondMin = Cfg0[TEXT("bond")][TEXT("min")].I(), BondMax = Cfg0[TEXT("bond")][TEXT("max")].I();
-		TArray<FString> Notes;
+		TArray<FString> Notes, Less;
 		for (const FString& Id : Ids)
 		{
 			FWRPerson& Pn = P(Id);
@@ -1532,7 +1550,7 @@ void UWRGame::Rations(const TArray<FString>& Error)
 			{
 				Pn.Bond = FMath::Max(BondMin, Pn.Bond - 1);
 				Pn.Flags.FindOrAdd(TEXT("fedLess")) += 1;
-				Notes.Append(SayLine(TEXT("fedLess"), AboutCtx(Id)));
+				Less.Add(Id);
 			}
 			if (Lid == TEXT("none")) { Pn.Flags.FindOrAdd(TEXT("wentHungry")) += 1; }
 			if (Pn.Flags.FindRef(TEXT("promised")))
@@ -1551,6 +1569,13 @@ void UWRGame::Rations(const TArray<FString>& Error)
 					Notes.Append(SayLine(TEXT("promiseBroken"), AboutCtx(Id)));
 				}
 			}
+		}
+		if (Less.Num())
+		{
+			// one of them says it
+			TArray<FString> First = SayLine(Less.Num() > 1 ? TEXT("fedLessMore") : TEXT("fedLess"), AboutCtx(Less[0]));
+			First.Append(Notes);
+			Notes = First;
 		}
 		const TArray<FString> Cs = Comps();
 		bool bAllMore = Cs.Num() > 0;
@@ -1636,7 +1661,7 @@ void UWRGame::FinalLeg(const TArray<FString>& Report)
 	Phase = TEXT("road");
 	const FWRJ* N = &NodeJ(D->Map[TEXT("goal")].S());
 	TArray<FString> Paras = Report;
-	Paras.Append(SayLine(TEXT("lastLeg"), AboutCtx(FString(), { { TEXT("goal"), (*N)[TEXT("name")].S() } })));
+	Paras.Append(SayLine(Res.FindRef(TEXT("food")) > 0 ? TEXT("lastLeg") : TEXT("lastLegEmpty"), AboutCtx(FString(), { { TEXT("goal"), (*N)[TEXT("name")].S() } })));
 	Paras.Append(SayLine(TEXT("lastLegFuel"), AboutCtx(FString(), { { TEXT("fuel"), FString::FromInt(Res.FindRef(TEXT("fuel"))) }, { TEXT("cost"), FString::FromInt(LegCost(*N)) } })));
 	Cont(Scene(TEXT("The last leg"), TEXT("car_interior"), Paras), [this, N]() { Travel(N); }, TEXT("Drive"));
 }
@@ -1724,7 +1749,15 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 		if (!X.IsEmpty()) { Opener = &CompJ(CompJ(X)[TEXT("refuses")].Includes(MetBehind) ? X : MetBehind)[TEXT("refuseText")]; }
 	}
 	Ctx.Left = MetBehind;
-	Ctx.Random = Cs.Num() ? Pick(Cs) : FString(TEXT("player"));
+	// at a stop, the ones who got out do the talking; whoever stayed in the car only if there is nobody else
+	const bool bStop = E[TEXT("deck")].S() == TEXT("stop");
+	auto OnSite = [bStop, &Ctx](const TArray<FString>& L)
+	{
+		TArray<FString> R;
+		if (bStop) { for (const FString& Id : L) { if (Ctx.Scav.Contains(Id)) { R.Add(Id); } } }
+		return R.Num() ? R : L;
+	};
+	Ctx.Random = Cs.Num() ? Pick(OnSite(Cs)) : FString(TEXT("player"));
 	if (Ctx.Actor.IsEmpty())
 	{
 		FString A;
@@ -1744,7 +1777,13 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	}
 	TArray<FString> Others;
 	for (const FString& Id : Cs) { if (Id != Ctx.Actor) { Others.Add(Id); } }
-	Ctx.Other = Others.Num() ? Pick(Others) : FString();
+	if (E[TEXT("other")].S() == TEXT("asleep"))
+	{
+		TArray<FString> Asleep;
+		for (const FString& Id : Others) { if (!P(Id).bAwake) { Asleep.Add(Id); } }
+		if (Asleep.Num()) { Others = Asleep; }
+	}
+	Ctx.Other = Others.Num() ? Pick(OnSite(Others)) : FString();
 
 	auto SkillLabel = [this](const FWRJ& R) -> FString
 	{
@@ -1763,7 +1802,8 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 		const FWRJ& R = Ch[TEXT("requires")];
 		const bool bOk = Test(R, Ctx);
 		if (!bOk && Ch[TEXT("hideIfLocked")].Truthy()) { continue; }
-		FString Hint = bOk ? Ch[TEXT("hint")].S() : FString();
+		const FWRJ& HintJ = Ch[TEXT("hint")];
+		FString Hint = !bOk ? FString() : (HintJ.IsArr() || HintJ.IsObj() ? SayText(HintJ, Ctx) : HintJ.S());
 		if (!bOk)
 		{
 			if (R[TEXT("scavSkill")].Truthy()) { Hint = FString::Printf(TEXT("Needs a %s among the scavengers."), *Cfg(TEXT("skills"), R[TEXT("scavSkill")].S())[TEXT("label")].S()); }
@@ -1789,7 +1829,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 			const TArray<FString> A = Resolve(Ch[TEXT("actor")].S(), Ctx);
 			if (A.Num()) { LabelCtx.Actor = A[0]; }
 		}
-		S.Choices.Add(Choice(Ch[TEXT("id")].S(), SkillLabel(R) + Fmt(Ch[TEXT("label")].S(), LabelCtx), Hint, !bOk));
+		S.Choices.Add(Choice(Ch[TEXT("id")].S(), SkillLabel(R) + (Ch[TEXT("label")].IsArr() ? SayText(Ch[TEXT("label")], LabelCtx) : Fmt(Ch[TEXT("label")].S(), LabelCtx)), Hint, !bOk));
 	}
 
 	const bool bWhy = !Why.IsEmpty();
@@ -2138,7 +2178,7 @@ TArray<FString> UWRGame::Seats()
 	TArray<FString> Out;
 	if (Mutinous())
 	{
-		Flags.Add(TEXT("mutinyWarned"));
+		if (!MutinyDay) { MutinyDay = Day + 1; }
 		return Say(R[TEXT("mutinyWarning")], AboutCtx());
 	}
 	FWRCtx Near, Far;
@@ -2201,13 +2241,14 @@ const FWRJ& UWRGame::SecretEnd(const FString& Id) const
 	return FWRJ::Null();
 }
 
-// "What it came to": every mark of the run, with what it led to, or that nothing came of it
+// "What it came to": the marks of the run that led to something, and what
 void UWRGame::AddRoad(FWRScreen& S) const
 {
 	for (const FWRMark& M : Marks)
 	{
+		if (M.Came.IsEmpty()) { continue; }
 		FWRRoadEntry R;
-		R.Day = M.Day; R.Text = M.Text; R.Came = M.Came.IsEmpty() ? D->Ending[TEXT("road")][TEXT("nothing")].S() : M.Came;
+		R.Day = M.Day; R.Text = M.Text; R.Came = M.Came;
 		S.Road.Add(R);
 	}
 }

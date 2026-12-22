@@ -33,26 +33,27 @@ Narrows, not in hunger.
   reason to trust you. That ends the run ("The gap"), and everyone in the car goes into the ledger. Each answer's hint says what can go wrong.
 - **Nights warn first.** Every answer that can cost a person has a hint. Somebody awake on watch always makes a night safer, never worse.
 
-Measured with `impact.js 800 <opening>` after the dialogue went in. You survive:
+Measured with `impact.js 800 <opening>` on Dec 22, after the second difficulty review. An independent reviewer's thoughtful player lands higher (65 to 70%).
+Do not tune the overall number further until real people have played. You survive:
 
 | Player | Survives | Everyone who got in gets home, you as well |
 |---|---|---|
-| sensible (nothing cruel, nothing reckless while there is another way) | 49 to 53% in all six openings | 6 to 11% |
-| skilled (knows what each night asks for) | 48 to 61% | 7 to 23% |
-| learned (has played 6,000 runs and takes the answer that ended best) | 76 to 81% | 7 to 27% |
-| cold | 32 to 47% | 2 to 4% |
+| sensible (nothing cruel, nothing reckless while there is another way) | 48 to 54% in all six openings | 5 to 10% |
+| skilled (knows what each night asks for) | 48 to 62% | 7 to 23% |
+| learned (has played 6,000 runs and takes the answer that ended best) | 71 to 75% | 8 to 27% |
+| cold | 37 to 52% | 2 to 4% |
 
 "learned" is there to find safe answers: if it nears 100%, some choice has stopped being one. The old "careful" player picks among the harmless
 answers without reading them, and often stays at the bridge; do not balance on it.
 
 ## Data
 
-- `mark { id, text }`: writes a line on the road behind you and sets the flag `id`. `came { text, id? }`: closes it (without `id`: the mark this event answers).
+- `mark { id, text }`: writes a line on the road behind you and sets the flag `id`. `came { text, id? }`: closes it (without `id`: the mark this event answers). The last page lists only the marks that led to something.
 - `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `stay`: you hold the bridge. `next { event }`: another event follows at once. `offLedger { name }`: takes a name off the ledger.
 - Event `answers: [{ mark, flags?, text?, met? }]`: the newest unanswered mark in the list decides the extra paragraph and flags; `met` is that person's name in the ledger (`{met}`), `friend` what is said of them at the bridge (`{stays}`, `{ride}`, `{cross}`, `{lost}`, `{lostName}`). `ledger` adds to a person's entry if they already have one. `meets: "left"`: picks somebody left behind.
 - An outcome may have its own `actor`. A choice's `actor` is now also used in its label, and may have a `hint`. `{random}` and `{other}` are never the actor.
-- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `dayMin`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
-- Companion: `secret { find, truth, expose, kept, told }`, `stayed` (their line if you stay at the bridge), `noReturn: true` (cannot find you again). `ending.json`: `road`, `stayed`. `config.json`: `rations.warn`, `rules.because`, `rules.trust`, `rules.mutinyWarning`.
+- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `asleepBeside` (somebody other than this selector is asleep), `dayMin`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
+- Companion: `secret { find, truth, expose, kept, told }`, `stayed` (their line if you stay at the bridge), `noReturn: true` (cannot find you again). `ending.json`: `road`, `stayed`. `config.json`: `rations.warn` (`too`: what the second, third and later person says), `rules.because`, `rules.trust`, `rules.mutinyWarning`.
 
 `node reference/impact.js 2000 all` compares play styles. `node reference/impact.js 40 wreck 100` replays runs from each choice and counts the ones that move somebody's odds.
 
@@ -65,6 +66,8 @@ There is no narrator: people say things. Any text a player reads can be a string
 - `@actor`, `@other`, `@random`, `@left`, `@clash`, `@medic`: that companion, if alive. `@met`: whoever waits at the bridge (the `voice` of the matched entry in `answers`, or else the companion you left).
 - A companion's id (`@walt`): only while they are in the car, during the opening, or in their own texts. A stranger's id from `speakers` in `config.json` (id: name on screen): always.
 - `"# Words."` is on the screen and silent.
+- `{ "if": { conditions }, "text": ... }` in place of a line: only when the conditions hold. A choice's `label` and `hint` can be a list of these too (plain words, no speaker).
+- At a stop, `@other` and `@random` are people who got out, if anybody else did. An event with `"other": "asleep"` picks somebody who is asleep.
 - A line that is only a token, such as `"{truth}"` or `"{stays}"`, becomes that text's own lines when it is an array.
 
 `see` on an event or an outcome says what happens there. It is never shown. The staging looks for words in it: "ditch" (r_whiteout), "back end drops" (r_ice), "He fires" (r_checkpoint).

@@ -158,11 +158,12 @@
     "starved": {
       "title": "The last morning",
       "stage": "car_interior",
-      "line": "Starved in the driver's seat on day {day}, with the keys in your hand.",
+      "line": "Never woke up in the driver's seat on day {day}, with the keys in your hand.",
       "text": [
         "@you I'll have mine later. I said that yesterday.",
         "@you I can't lift my arm. That's funny. Look at the frost. Look at that."
-      ]
+      ],
+      "others": "In the car with you on the last morning, day {day}."
     },
     "out_of_gas": {
       "title": "Empty",
@@ -180,7 +181,8 @@
       "text": [
         "@raider Turn their engine off. No sense wasting it.",
         "@raider Right. Who's hungry?"
-      ]
+      ],
+      "others": "In the camp with you when the raiders came, night {day}."
     },
     "killed": {
       "title": "The road keeps going",
@@ -216,8 +218,7 @@
     "lastResort": "At dawn, if someone died that dawn or in the night just gone, food is 0 and at least one companion is still alive, event x_last_resort plays. Choosing to eat sets flag \"ate\", which swaps the epilogues for bad.what_you_ate on arrival."
   },
   "road": {
-    "title": "What it came to",
-    "nothing": "Nothing came of it. Not this time."
+    "title": "What it came to"
   },
   "stayed": {
     "title": "The other side",

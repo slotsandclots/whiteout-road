@@ -97,6 +97,11 @@
       ],
       "halfPlayer": [
         "@you I've got to eat something today. If I don't, I won't wake up tomorrow."
+      ],
+      "too": [
+        "@actor Me too.",
+        "@actor Don't look at me. Look at the bag.",
+        "@actor And me."
       ]
     }
   },
@@ -540,7 +545,7 @@
       "@you I'm awake! That's the shoulder. I shut my eyes for one second. Something's bent underneath."
     ],
     "lastLeg": [
-      "@you That's the last of the food gone. It doesn't matter. {goal} is two hours away."
+      "@you This is the last of it. {goal} is two hours away."
     ],
     "lastLegFuel": "# Fuel: {fuel}. The last leg takes {cost}.",
     "whoGoes": "# Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
@@ -558,7 +563,17 @@
       "@you That's it. There's no more time. Leave it!"
     ],
     "seatsLeft": "# Seats left: {n}. {waiting}: {names}.",
-    "seatsLeftLast": "# Seats left: {n}. Nobody else is waiting."
+    "seatsLeftLast": "# Seats left: {n}. Nobody else is waiting.",
+    "lastLegEmpty": [
+      "@you That's the last of the food gone. It doesn't matter. {goal} is two hours away."
+    ],
+    "fedLessMore": [
+      "@actor So some of us eat, and the rest of us watch. All right."
+    ],
+    "waterShort": [
+      "@us We've got food, but the water won't go around.",
+      "@alone I've got food, but hardly any water to go with it."
+    ]
   },
   "speakers": {
     "driver": "Man in the cab",
