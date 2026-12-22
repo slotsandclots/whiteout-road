@@ -92,6 +92,12 @@ AVA['recoil'] = dict(length=1.6, tracks=dict(
     handL=[[0, 24, 3, 89], [0.7, 6, 20, 146], [1.6, 4, 16, 144]], handR=[[0, -24, 3, 89], [0.75, -22, 16, 142], [1.6, -22, 12, 138]],
     elbowL=[[0, 40, -40, 108], [0.7, 40, 14, 112], [1.6, 40, 14, 108]], elbowR=[[0, -40, -40, 108], [0.7, -46, 4, 110], [1.6, -46, 4, 106]]))
 
+# On the front under a table, snow to the ribs: this is the player, and the lens is where the eyes are. The right arm lies ahead and digs. A loop.
+AVA['dig_prone'] = dict(length=6.0, loop=True, tracks=still(6.0,
+    hips=[0, -58, 15], lean=[86], bend=[-14], twist=[0], head=[-6, 0],
+    handL=[26, 34, 9], handR=[[0, -12, 43, 26], [1.6, -11, 44, 31], [2.4, -11, 43, 25], [3.6, -14, 36, 24], [4.6, -15, 38, 30], [6, -12, 43, 26]], palmL=[1], palmR=[1], elbowL=[46, 8, 9], elbowR=[-40, 22, 12],
+    footL=[20, -138, 12], footR=[-18, -140, 12], kneeL=[24, -100, 9], kneeR=[-22, -100, 9], legL=[1], legR=[1], soleL=[160], soleR=[160]))
+
 AVA['hug_cold'] = SHARED['hug_cold']
 
 # ------------------------------------------------------------------ the ice road
@@ -125,6 +131,13 @@ ICE['sit_ask'] = dict(length=6.0, tracks=sit(6.0,
     lean=[[0, 4], [2.6, 10], [4.2, 5], [6, 5]], bend=[[0, 9], [2.6, 15], [4.2, 9], [6, 9]], twist=[[0, 0], [2.6, 0], [4.2, -14], [6, -14]],
     head=[[0, 2, 0], [1.0, 2, 24], [1.9, 24, 14], [2.9, 34, 6], [4.2, 2, -66], [6, 1, -70]],
     handL=[[0, 12, 34, 64], [2.4, 20, 44, 78], [6, 20, 44, 78]], handR=[[0, -11, 34, 64], [6, -11, 34, 64]], elbowL=[36, 6, 66], elbowR=[-34, 8, 66]))
+
+# The cab leans back and there is water on the floor: a look down at it, knees drawn up, then at the driver, one hand on the door handle. Hold.
+ICE['sit_door'] = dict(length=4.4, tracks=sit(4.4,
+    lean=[[0, 4], [1.0, 8], [1.8, -2], [4.4, -2]], bend=[[0, 8], [1.0, 14], [1.8, 5], [4.4, 5]], twist=[[0, 0], [1.0, 0], [1.9, -16], [4.4, -18]],
+    head=[[0, 20, 8], [0.9, 34, 6], [1.7, 4, -60], [3.0, 2, -70], [4.4, 1, -70]],
+    handL=[[0, 16, 34, 68], [1.4, 14, 24, 60], [4.4, 14, 24, 60]], handR=[[0, -36, 42, 80], [0.8, -45, 47, 86], [1.5, -45, 46, 84], [2.2, -45, 47, 87], [4.4, -45, 47, 87]],
+    elbowL=[36, 0, 62], elbowR=[-48, 12, 76]))
 
 # Beats the bottom of a pot held out in the left hand. The blows land at 0.40 and 1.10. A loop.
 ICE['beat_pot'] = dict(length=1.4, loop=True, tracks=dict(

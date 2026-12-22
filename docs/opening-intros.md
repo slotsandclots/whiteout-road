@@ -8,17 +8,17 @@ Camera heights are above the ground the people stand on. Lens is full-frame equi
 
 Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanche), Holt (Checkpoint), Walt (Hospital), Tove (Ice Road), Walt (Funeral).
 
-## The Avalanche (as built, about 56 s)
+## The Avalanche (as built, about 55 s)
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
 | `steps`, P1 | 160 cm, 35 mm, slow drift | The lodge door throws the only warm light. Priya, back to us, looks up at the slope. Two guests argue over skis, one loads the shuttle, Vivian carries her steel case across, Irene hugs herself on the porch, Dale stands apart |
-| `hum`, P2 | 121 cm, 85 mm, then 142 cm, 50 mm | Glasses tremble behind the bar and one walks off the edge. Cut: three backs; a dark line runs along the ridge, the slab under it breaks into blocks |
-| `white`, P3 | the same, shaking | Snow rushes the lens for about a second, white, then black and silence |
-| `under`, P4 | 21 cm, 24 mm, rolled 15 degrees | From under the table: Vivian in the armchair, Irene sorting jars, Dale throwing timber, Priya's legs pass. No knocking until the narration has said "very quiet" |
-| `ring`, no text | 40 cm, 32 mm, still under the table | Three knocks under the floor: everybody stops and looks down. Two muffled notes from the slope, not in the same rhythm: they look there |
+| `hum`, P2 | 121 cm, 85 mm, then from inside the hall | Glasses tremble behind the bar and one walks off the edge. Cut: the slope through the hall window, two guests with their backs to us, Priya outside on the porch. A thin line runs along the ridge, the slab breaks, powder rolls down and Priya runs for cover |
+| `white`, P3 | the same place, shaking | The window bursts inwards, the guests cover their faces, the lantern dies and a beam falls. White, then black and silence |
+| `under`, P4 | 21 cm, 24 mm, rolled 15 degrees | From under the table, our own arm and snow in the foreground: Vivian in the armchair, Irene sorting jars, Dale throwing timber, Priya's legs pass. No knocking until the narration has said "very quiet" |
+| `ring`, no text | another spot on the floor, 38 mm | Three knocks under the floor: everybody stops and looks down. Two muffled notes from the slope, not in the same rhythm: they look there |
 
-The player has not met anyone yet, so the last view stays under the table and shows the people where the next screen describes them.
+The player has not met anyone yet, so the last view stays low on the floor and shows the people where the next screen describes them.
 
 ## The Checkpoint (about 40 s)
 
@@ -54,17 +54,17 @@ The player has not met anyone yet, so the last view stays under the table and sh
 - **Missing:** the whole interior: beds, drip stand, doors, wall panels, gowns. Interiors are lit and close, so simple boxes will show.
 - **Way around it:** two walls, a ceiling grid, one bed frame and a curtain; depth of field and dark for the rest. This still needs a prop pack to look good.
 
-## The Ice Road (as built, about 73 s)
+## The Ice Road (as built, about 69 s)
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
 | `drive`, P1 | carried by the truck, 28 mm | Truck and trailer alone on the ice. A second pair of tyre tracks runs beside ours and stops |
 | `pickup`, P2 | in the cab, 35 mm, then 24 mm | Joss in the headlights, thumb out; the truck brakes. Cut: Joss beside us, hands at the heater. The radio says the crossing is open and safe, twice, the second time slower; Joss looks at us |
 | `flags`, P3 | in the cab, 32 mm, then outside the side window, 50 mm | Marker flags on both sides, then one, then none. Joss looks down at the floor, then asks |
-| `crack`, P4 | 30 cm, 24 mm, then 112 cm, 35 mm | The truck stops, a black line runs from it to the lens. Cut: the back sinks 9 degrees in about 6 s, the trailer goes under first, the headlights rise |
-| `ring`, no text | behind the group, 128 rising to 214 cm, 35 mm | Irene beats a pot at the cook shack, Dale lies flat on the ice, Mara works on a man, Toby runs along the edge with a rope; far out, two tilted headlights |
+| `crack`, P4 | 30 cm, 24 mm, then raised, 35 mm | A black line bursts towards us, stops, then runs under the lens in half a second; the truck brakes. Cut: the plates tilt, black water opens, the trailer goes under first |
+| `ring`, no text | behind the group on the shore, 35 mm, then two views in the tilted cab | Irene at the cook shack, Mara works on a man, Toby runs out, Dale lies flat far out with a lantern, Tove's tow truck is nose-down with its amber light on; beyond them, two tilted headlights. Cut: boots in water. Cut: Joss, a hand on the door, looks at us |
 
-Tove is not seen or heard. The narration was not shortened.
+Tove is not seen or heard, only the tow truck. The narration was not shortened.
 
 ## The Funeral (about 38 s)
 
