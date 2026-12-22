@@ -204,12 +204,12 @@ def write(scene):
     rows = lambda v, pad: '[\n' + ',\n'.join(pad + ' ' + j(x) for x in v) + '\n' + pad + ']'
     out = []
     for key, v in scene.items():
-        if key == 'set':
+        if key in ('set', 'own'):
             inner = []
             for k, w in v.items():
                 if k == 'kits': inner.append('    "kits": {\n' + ',\n'.join('     %s: %s' % (j(n), rows(p, '     ')) for n, p in w.items()) + '\n    }')
                 else: inner.append('    %s: %s' % (j(k), rows(w, '    ') if isinstance(w, list) else j(w)))
-            out.append('   "set": {\n' + ',\n'.join(inner) + '\n   }')
+            out.append('   "%s": {\n' % key + ',\n'.join(inner) + '\n   }')
         else: out.append('   %s: %s' % (j(key), rows(v, '   ') if key in ('spots', 'shots', 'crowd') else j(v)))
     return '{\n' + ',\n'.join(out) + '\n  }'
 

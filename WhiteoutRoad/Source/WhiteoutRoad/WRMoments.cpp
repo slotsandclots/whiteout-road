@@ -617,7 +617,8 @@ void AWRDirector::HoldProp(FMoPlayer* P, int32 Kind, float From, float DropT, co
 		}
 		else { Box(G, FVector(0, 0, -20), FVector(30, 20, 40), FLinearColor(0.05f, 0.07f, 0.05f)); }
 	}
-	else if (Kind == FMoProp::Pot) // held by the handle, the spout ahead
+	else if (Kind == FMoProp::Pot && DinerModel(G, TEXT("Coffee"), FVector(12.6f, 0, -9.5f), 180.f)) {} // held by the handle, the spout ahead
+	else if (Kind == FMoProp::Pot)
 	{
 		AddShape(G, Sphere, FVector(12, 0, -3), FRotator::ZeroRotator, FVector(0.16f, 0.16f, 0.15f), FLinearColor(0.03f, 0.014f, 0.007f));
 		AddShape(G, Cylinder, FVector(12, 0, 5), FRotator::ZeroRotator, FVector(0.1f, 0.1f, 0.05f), Steel);
@@ -801,6 +802,17 @@ void AWRDirector::DouseLamps(const FString& Stage, bool bOut)
 	DousedStage = bOut ? Stage : FString();
 	TArray<USceneComponent*> Parts; Set->GetChildrenComponents(true, Parts);
 	for (USceneComponent* C : Parts) { if (Cast<ULightComponent>(C) || C->ComponentHasTag(TEXT("lamp"))) { C->SetVisibility(!bOut); } }
+	for (USceneComponent* C : Parts) { if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(C)) { Mesh->SetScalarParameterValueOnMaterials(TEXT("Power"), bOut ? 0.f : 1.f); } } // the bulbs and neon in our own models
+}
+
+/** One of our own diner models (tools/rooms) in its own colours. False when it is not on this machine. */
+bool AWRDirector::DinerModel(USceneComponent* On, const TCHAR* Name, const FVector& At, float Yaw)
+{
+	UStaticMesh* Mesh = MoLoad<UStaticMesh>(FString(TEXT("/Game/Own/Diner/SM_Diner_")) + Name);
+	if (!Mesh) { return false; }
+	UStaticMeshComponent* C = AddShape(On, Mesh, At, FRotator(0, Yaw, 0), FVector(1.0), FLinearColor::White);
+	for (int32 i = 0; i < Mesh->GetStaticMaterials().Num(); ++i) { C->SetMaterial(i, Mesh->GetMaterial(i)); }
+	return true;
 }
 
 /** A plate, a cup, a fork on a napkin, in front of a seat. Once laid it stays. */
@@ -811,6 +823,13 @@ USceneComponent* AWRDirector::LayPlace(int32 i)
 	const FVector Seat = DiSeat(i);
 	USceneComponent* G = AddGroup(Root, Stages[MomentStage].Origin + FVector(Seat.X, Seat.Y, 75.5) + FRotator(0, Seat.Z, 0).RotateVector(FVector(44, 0, 0)), FRotator(0, Seat.Z, 0));
 	SeqNamed.Add(Name, G);
+	if (DinerModel(G, TEXT("Plate"), FVector(4, -9, -0.5f)))
+	{
+		DinerModel(G, TEXT("Pie"), FVector(4, -9, 0.1f), 40.f + 70.f * i);
+		DinerModel(G, TEXT("Mug"), FVector(-6, 4, -0.5f), 50.f * i);
+		DinerModel(G, TEXT("Fork"), FVector(2, 13, -0.5f));
+		return G;
+	}
 	const FLinearColor White(0.62f, 0.6f, 0.55f);
 	AddShape(G, Cylinder, FVector(4, -9, 0.8f), FRotator::ZeroRotator, FVector(0.23f, 0.23f, 0.016f), White);
 	AddShape(G, Sphere, FVector(4, -9, 2.4f), FRotator::ZeroRotator, FVector(0.13f, 0.1f, 0.04f), FLinearColor(0.32f, 0.15f, 0.05f));
@@ -845,9 +864,12 @@ void AWRDirector::DinerIntro(FWRSequence& S)
 	const FLinearColor Frame(0.3f, 0.31f, 0.33f);
 	USceneComponent* Door = AddGroup(Root, O + FVector(91, 0, 0));
 	SeqNamed.Add(TEXT("door"), Door);
-	Box(Door, FVector(4, 0, 107), FVector(8, 5, 214), Frame); Box(Door, FVector(90, 0, 107), FVector(8, 5, 214), Frame);
-	Box(Door, FVector(47, 0, 210), FVector(94, 5, 8), Frame); Box(Door, FVector(47, 0, 14), FVector(94, 5, 28), Frame);
-	Box(Door, FVector(47, 0, 100), FVector(94, 7, 5), Frame);
+	if (!DinerModel(Door, TEXT("Door"), FVector::ZeroVector))
+	{
+		Box(Door, FVector(4, 0, 107), FVector(8, 5, 214), Frame); Box(Door, FVector(90, 0, 107), FVector(8, 5, 214), Frame);
+		Box(Door, FVector(47, 0, 210), FVector(94, 5, 8), Frame); Box(Door, FVector(47, 0, 14), FVector(94, 5, 28), Frame);
+		Box(Door, FVector(47, 0, 100), FVector(94, 7, 5), Frame);
+	}
 	SwingDoor(S, Bell - 0.3f, Bell + 3.4f);
 
 	// the table is laid already, for one more than they are

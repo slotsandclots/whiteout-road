@@ -560,6 +560,22 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				Pivot = C->GetRelativeLocation() - At;
 				Switch(C, P);
 			}
+			else if (Shape == TEXT("model"))
+			{
+				// one of our own models (tools/rooms): it brings its surfaces with it and is as big as it was made
+				UStaticMesh* Mesh = InLoad<UStaticMesh>(P[TEXT("mesh")].S());
+				if (!Mesh) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no model '%s'."), *P[TEXT("mesh")].S()); continue; }
+				UStaticMeshComponent* S1 = NewObject<UStaticMeshComponent>(this);
+				S1->SetMobility(EComponentMobility::Movable);
+				S1->SetupAttachment(HangOn);
+				S1->SetStaticMesh(Mesh);
+				S1->SetRelativeLocationAndRotation(At, Rot);
+				S1->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				S1->RegisterComponent();
+				if (bCaptureSeq) { SeqParts.Add(S1); }
+				C = S1;
+				Switch(C, P);
+			}
 			else if (Shape == TEXT("puff"))
 			{
 				// powder in the air. It has to be turned to the camera all the time, so a set without a timeline goes without
