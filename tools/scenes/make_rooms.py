@@ -119,13 +119,13 @@ def mirrored(body):
     return {k: flip(body[other(k)]) for k in body}
 
 # which joints a bone lies between, and how far along the middle of what is worn on it is
-BONES = {'calf_l': ('knL', 'ftL'), 'calf_r': ('knR', 'ftR'), 'thigh_l': ('hpL', 'knL'), 'thigh_r': ('hpR', 'knR'), 'spine_04': ('hips', 'neck'), 'neck_01': ('neck', 'head')}
+BONES = {'hand_r': ('elR', 'haR'), 'hand_l': ('elL', 'haL'), 'calf_l': ('knL', 'ftL'), 'calf_r': ('knR', 'ftR'), 'thigh_l': ('hpL', 'knL'), 'thigh_r': ('hpR', 'knR'), 'spine_04': ('hips', 'neck'), 'neck_01': ('neck', 'head')}
 
 def worn(person, body):
     """What somebody wears is a shape that hangs on a bone in the intro. Here they hold still, so it stands where the bone is."""
     for w in person.get('wears', []):
         a, b = (world(person, body[k]) for k in BONES[w['bone']])
-        part = {'spine_04': 0.62, 'neck_01': 0.15}.get(w['bone'], 0.55)
+        part = {'spine_04': 0.62, 'neck_01': 0.15, 'hand_r': 1.5, 'hand_l': 1.5}.get(w['bone'], 0.55)
         mid = [a[i] + (b[i] - a[i]) * part for i in range(3)]
         x, y, z = w['size']
         if w['bone'] == 'spine_04': rot, size = [0, person['yaw'], 0], [y, z, x]
