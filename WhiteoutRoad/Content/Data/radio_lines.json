@@ -24,6 +24,15 @@
         { "id": "checkpoint_radio", "start": 30, "pauseAfter": 0, "text": "...hold all civilian traffic. Do not tell them why. Repeat, do not...", "end": "dead",
           "drop": [ { "word": "civilian", "len": 0.16, "kind": "flutter" }, { "word": "Repeat", "len": 0.18, "kind": "static" } ] }
       ]
+    },
+    "iceroad": {
+      "length": 60,
+      "lines": [
+        { "id": "iceroad_radio_1", "start": 0, "pauseAfter": 1.5, "text": "...the crossing is open and safe.",
+          "drop": [ { "at": 0.0, "len": 0.16, "kind": "static" } ] },
+        { "id": "iceroad_radio_2", "start": 5, "pauseAfter": 0, "text": "The crossing is open. And safe.", "pace": 1.5, "end": "dead",
+          "drop": [ { "word": "open", "len": 0.2, "kind": "flutter" } ] }
+      ]
     }
   }
 }

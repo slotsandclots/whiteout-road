@@ -142,7 +142,7 @@ new screen, so it can never change an outcome; right-click or Escape skips it.
 | Eyes at the edge of the firelight; driven off | `n_wolves`, and its `fire` and `shot` choices |
 | The ditch; the ice crossing | the bad roll of `r_whiteout` push; `r_ice` cross |
 
-The Checkpoint's intro is data, `data/intro_checkpoint.json`, played by `WRIntro.cpp`; the avalanche, hospital, ice road and funeral can get theirs the same way (`docs/intro-format.md`).
+The Checkpoint's intro is data, `data/intro_checkpoint.json`, played by `WRIntro.cpp`; so are the avalanche's and the ice road's; the hospital and funeral can get theirs the same way (`docs/intro-format.md`).
 
 Text arrives one line at a time: click or Space for the next line, right-click to show the whole screen, **Log** for
 everything said so far, **Settings** for the four volumes and the subtitles.

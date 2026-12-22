@@ -1,30 +1,24 @@
 # Intros for the other five openings: shot lists
 
-The Checkpoint is written (`data/intro_checkpoint.json`, format in `docs/intro-format.md`); the other four are plan only. P1 to P4 are the four `cinematic` paragraphs in `data/opening_<id>.json`, played word for word.
+The Checkpoint, the Avalanche and the Ice Road are written (`data/intro_<opening>.json`, format in `docs/intro-format.md`); the Hospital and the Funeral are plan only here. P1 to P4 are the four `cinematic` paragraphs in `data/opening_<id>.json`, played word for word.
 Times assume about 2.8 spoken words a second, close to the Wreck. A line is never cut off, so cuts follow the voice: treat the times as targets.
 Camera heights are above the ground the people stand on. Lens is full-frame equivalent.
 
-**Every intro ends on a group shot.** Camera at 150 cm, 35 mm, slow push of 20 cm. A loose ring at three depths, one or two people with backs to us, heads and eyes on each other. One low warm source to the side or behind, long shadows toward the lens, weak cold fill so faces read, near-black behind. Idles out of step. One strong clothing colour.
+**The first plan for every last shot** (the Avalanche and the Ice Road differ on purpose, so that they do not all end alike). Camera at 150 cm, 35 mm, slow push of 20 cm. A loose ring at three depths, one or two people with backs to us, heads and eyes on each other. One low warm source to the side or behind, long shadows toward the lens, weak cold fill so faces read, near-black behind. Idles out of step. One strong clothing colour.
 
 Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanche), Holt (Checkpoint), Walt (Hospital), Tove (Ice Road), Walt (Funeral).
 
-## The Avalanche (about 40 s)
+## The Avalanche (as built, about 55 s)
 
-| Time | Camera | Action | Light | Sound | Text |
-| --- | --- | --- | --- | --- | --- |
-| 0-9 | 160 cm, 35 mm, slow drift right | Van at the lodge steps, side door open, people loading bags | Warm porch lamp, blue dusk | Idling engine, murmurs, a laugh | P1 |
-| 9-14 | 120 cm, 85 mm, static | Row of glasses on a sill, dark slope behind, out of focus | Porch lamp through glass | Glass hum, rising | P2, first half |
-| 14-21 | 170 cm, 50 mm, slow tilt up | Backs of three guests turning to the ridge; a thin line, then the slope moves | Cold moonlight | Hum drops to a low roar | P2, second half |
-| 21-24 | Same, hard shake | White fills frame, cut to black | None | Roar, then nothing | P3 |
-| 24-36 | 20 cm, 24 mm, 15 degree roll, barely moving | From under a table: table legs, snow, a boot passing, a hole in the roof with snow falling in | One lantern swinging | Muffled breath, slow knocking | P4 |
-| 36-40 | Group shot | Priya, Dale, Irene, Vivian under the lantern. Priya and Dale face away from each other | Lantern, low left | Knocking stops, all look down | none |
+| Shot | Camera | What happens |
+| --- | --- | --- |
+| `steps`, P1 | 160 cm, 35 mm, slow drift | The lodge door throws the only warm light. Priya, back to us, looks up at the slope. Two guests argue over skis, one loads the shuttle, Vivian carries her steel case across, Irene hugs herself on the porch, Dale stands apart |
+| `hum`, P2 | 121 cm, 85 mm, then from inside the hall | Glasses tremble behind the bar and one walks off the edge. Cut: the slope through the hall window, two guests with their backs to us, Priya outside on the porch. A thin line runs along the ridge, the slab breaks, powder rolls down and Priya runs for cover |
+| `white`, P3 | the same place, shaking | The window bursts inwards, the guests cover their faces, the lantern dies and a beam falls. White, then black and silence |
+| `under`, P4 | 21 cm, 24 mm, rolled 15 degrees | From under the table, our own arm and snow in the foreground: Vivian in the armchair, Irene sorting jars, Dale throwing timber, Priya's legs pass. No knocking until the narration has said "very quiet" |
+| `ring`, no text | another spot on the floor, 38 mm | Three knocks under the floor: everybody stops and looks down. Two muffled notes from the slope, not in the same rhythm: they look there |
 
-- **Strong colour:** Priya's red patrol jacket. Keep Dale's orange in shadow here.
-- **Unexplained:** the horn under the snow answers the knocking once, in the same rhythm.
-- **Voices:** background murmur in shot 1 only. No radio.
-- **Movements:** `crawl_out_getup` for the player's view (camera only), `dazed_look`, `kneel_head_hold` for Irene.
-- **Missing:** lodge, ski-resort props, snowcat, real avalanche simulation.
-- **Way around it:** never show the lodge whole. Porch is three posts, a step and a lamp. The hall is a table, two broken beams and darkness. The slide is a rising wall of white fog, particles and shake for under two seconds.
+The player has not met anyone yet, so the last view stays low on the floor and shows the people where the next screen describes them.
 
 ## The Checkpoint (about 40 s)
 
@@ -60,27 +54,17 @@ Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanch
 - **Missing:** the whole interior: beds, drip stand, doors, wall panels, gowns. Interiors are lit and close, so simple boxes will show.
 - **Way around it:** two walls, a ceiling grid, one bed frame and a curtain; depth of field and dark for the rest. This still needs a prop pack to look good.
 
-## The Ice Road (about 50 s)
+## The Ice Road (as built, about 69 s)
 
-The narration alone is about 46 s, so this one runs past 45 s unless Noble approves shorter lines.
+| Shot | Camera | What happens |
+| --- | --- | --- |
+| `drive`, P1 | carried by the truck, 28 mm | Truck and trailer alone on the ice. A second pair of tyre tracks runs beside ours and stops |
+| `pickup`, P2 | in the cab, 35 mm, then 24 mm | Joss in the headlights, thumb out; the truck brakes. Cut: Joss beside us, hands at the heater. The radio says the crossing is open and safe, twice, the second time slower; Joss looks at us |
+| `flags`, P3 | in the cab, 32 mm, then outside the side window, 50 mm | Marker flags on both sides, then one, then none. Joss looks down at the floor, then asks |
+| `crack`, P4 | 30 cm, 24 mm, then raised, 35 mm | A black line bursts towards us, stops, then runs under the lens in half a second; the truck brakes. Cut: the plates tilt, black water opens, the trailer goes under first |
+| `ring`, no text | behind the group on the shore, 35 mm, then two views in the tilted cab | Irene at the cook shack, Mara works on a man, Toby runs out, Dale lies flat far out with a lantern, Tove's tow truck is nose-down with its amber light on; beyond them, two tilted headlights. Cut: boots in water. Cut: Joss, a hand on the door, looks at us |
 
-| Time | Camera | Action | Light | Sound | Text |
-| --- | --- | --- | --- | --- | --- |
-| 0-11 | 600 cm, 28 mm, slow follow | One heavy truck alone on a flat white plain, marker flags passing | Its headlights only | Engine, wind, tyres on ice | P1 |
-| 11-24 | 130 cm, 35 mm, inside the cab | A figure in the lights, thumb up. Cut: the figure in the seat, hands on the heater | Warm dashboard | Door, heater fan | P2 |
-| 24-34 | 120 cm, 50 mm, through the windscreen | Flags thin out, then none; Joss's face in the side glass | Dash glow, snow in the beams | A long, low singing note under the engine | P3 |
-| 34-39 | 15 cm, 24 mm, static on the ice | A black line runs toward us and under the lens | Headlights raking the ice | One crack like a rifle, note stops | P4, first half |
-| 39-46 | 100 cm, 50 mm, slow tilt with the cab | The back sinks, the lights rise into empty snow | Beams pointing at the sky | Water, a groan of metal | P4, second half |
-| 46-50 | Group shot, on the shore | Dale, Irene, Toby with rope at the ice edge; Mara kneeling. All look out at two tilted headlights | One lantern on the snow, low right | Pot beaten with a ladle | none |
-
-Joss and the player are in the truck, so they are not in the ring.
-
-- **Strong colour:** Dale's blaze orange.
-- **Unexplained:** when the camera is outside, a second set of tyre tracks runs beside the truck's and simply ends.
-- **Radio:** yes, in the cab: "...the crossing is open and safe..." twice, the second time slower.
-- **Movements:** pack idles, `kneel_head_hold` adapted for Mara, `dazed_look`.
-- **Missing:** plow blade, ice material with cracks and water, fishing huts, flags, tow truck.
-- **Way around it:** flags are sticks with cloth. Ice is a dark glossy ground with thin snow; the crack is a black strip revealed by a mask. Huts are two dark blocks with lamps in haze. Hide the front of the truck behind its own glare: the text says it has a blade. Tove's truck stays off screen, heard only.
+Tove is not seen or heard, only the tow truck. The narration was not shortened.
 
 ## The Funeral (about 38 s)
 
