@@ -18,6 +18,7 @@
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
@@ -469,7 +470,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 		const FLinearColor Paint = InColor(C[TEXT("paint")], FLinearColor(0.04f, 0.05f, 0.07f));
 		USceneComponent* G = nullptr;
 		if (bReal) { G = AddRealVehicle(Land, Key, At, FRotator(0, Yaw, 0)); }
-		else if (Kind == TEXT("snowplow") || Kind == TEXT("truck") || Kind == TEXT("bus"))
+		else if (Kind == TEXT("snowplow") || Kind == TEXT("truck") || Kind == TEXT("armytruck") || Kind == TEXT("bus"))
 		{
 			G = AddGroup(Land, At, FRotator(0, Yaw, 0));
 			Box(G, FVector(-120, 0, 190), FVector(800, 240, 240), Paint);
@@ -486,7 +487,20 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			UStaticMesh* Body = InLoad<UStaticMesh>(Vehicles[Key][TEXT("parts")][0].S());
 			const FWRJ& Cap = C[TEXT("snow")]; // where its middle is, half its length, half its width
 			const float Top = Body ? (float)Body->GetBoundingBox().Max.Z : 170.f;
-			ApplyArtSurface(AddShape(G, Sphere, FVector(Cap[0].N(), 0, Top - 5.f), FRotator::ZeroRotator, FVector(Cap[1].N() / 50.0, Cap[2].N() / 50.0, 0.30), InSnow), TEXT("snow_ground"), 2.f);
+			if (UStaticMesh* Lying = InLoad<UStaticMesh>(TEXT("/Game/Vehicles/Checkpoint/SM_Snow_Roof")))
+			{
+				UStaticMeshComponent* S1 = NewObject<UStaticMeshComponent>(this); // two metres square, with its middle on the roof
+				S1->SetMobility(EComponentMobility::Movable);
+				S1->SetupAttachment(G);
+				S1->SetStaticMesh(Lying);
+				S1->SetRelativeLocation(FVector(Cap[0].N(), 0, Top - 3.f));
+				S1->SetRelativeScale3D(FVector(Cap[1].N() / 100.0, Cap[2].N() / 100.0, 1.0));
+				S1->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				S1->RegisterComponent();
+				if (bCaptureSeq) { SeqParts.Add(S1); }
+				ApplyArtSurface(S1, TEXT("snow_ground"), 2.f);
+			}
+			else { ApplyArtSurface(AddShape(G, Sphere, FVector(Cap[0].N(), 0, Top - 5.f), FRotator::ZeroRotator, FVector(Cap[1].N() / 50.0, Cap[2].N() / 50.0, 0.30), InSnow), TEXT("snow_ground"), 2.f); }
 		}
 		const FWRJ& V = Vehicles[Kind];
 		const FVector Lamp = bReal && V.Has(TEXT("lamp")) ? InVec(V[TEXT("lamp")]) : FVector(232, 66, 74);
@@ -573,6 +587,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				S1->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 				S1->RegisterComponent();
 				if (bCaptureSeq) { SeqParts.Add(S1); }
+				if (P.Has(TEXT("surface"))) { ApplyArtSurface(S1, P[TEXT("surface")].S(), InNum(P, TEXT("tile"), 1.f)); } // snow like the snow around it
 				C = S1;
 				Switch(C, P);
 			}
@@ -902,6 +917,29 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			// a helmet, a wristband: small shapes that follow a bone
 			for (const FWRJ& W : P[TEXT("wears")].Arr)
 			{
+				if (W[TEXT("shape")].S() == TEXT("model"))
+				{
+					// one of our own models, made with the bone at its origin, x the way they face and z up. "at" is measured the same way
+					UStaticMesh* Mesh = InLoad<UStaticMesh>(W[TEXT("mesh")].S());
+					const FReferenceSkeleton& Rest = Base->GetSkeletalMeshAsset()->GetRefSkeleton();
+					const FName Bone(*W[TEXT("bone")].S());
+					int32 At = Rest.FindBoneIndex(Bone);
+					if (!Mesh || At == INDEX_NONE) { UE_LOG(LogWhiteout, Warning, TEXT("Art: %s cannot wear %s."), *Who, *W[TEXT("mesh")].S()); continue; }
+					FTransform BoneAt = FTransform::Identity; // where the unposed body has it: that body faces y
+					for (; At != INDEX_NONE; At = Rest.GetParentIndex(At)) { BoneAt = BoneAt * Rest.GetRefBonePose()[At]; }
+					const FRotator Faces(0, 90, 0);
+					const FTransform Item(Faces, BoneAt.GetLocation() + Faces.RotateVector(InVec(W[TEXT("at")])));
+					UStaticMeshComponent* Worn = NewObject<UStaticMeshComponent>(this);
+					Worn->SetMobility(EComponentMobility::Movable);
+					Worn->SetStaticMesh(Mesh);
+					Worn->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					Worn->SetupAttachment(Base, Bone);
+					Worn->SetRelativeTransform(Item.GetRelativeTransform(BoneAt));
+					Worn->SetLightingChannels(true, true, false);
+					Worn->RegisterComponent();
+					if (bCaptureSeq) { SeqParts.Add(Worn); }
+					continue;
+				}
 				UStaticMeshComponent* C = AddShape(Base, W[TEXT("shape")].S() == TEXT("cylinder") ? Cylinder.Get() : W[TEXT("shape")].S() == TEXT("box") ? Cube.Get() : Sphere.Get(), InVec(W[TEXT("at")]), InRot(W[TEXT("rot")]), InVec(W[TEXT("size")]) / 100.0, InColor(W[TEXT("color")], FLinearColor(0.03f, 0.035f, 0.03f)));
 				C->AttachToComponent(Base, FAttachmentTransformRules::KeepRelativeTransform, FName(*W[TEXT("bone")].S()));
 				C->SetLightingChannels(true, true, false);

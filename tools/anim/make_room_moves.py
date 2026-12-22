@@ -110,6 +110,15 @@ FUNERAL['emil_tie'] = dict(length=9.2, tracks=dict(
     handR=[[0, -7, 18, 38], [0.6, -7, 18, 38], [1.1, -19, 14, 48], [1.9, -18, 14, 47], [2.4, -7, 18, 38], [2.9, -7, 18, 38], [3.4, -20, 13, 50], [9.2, -19, 12, 48]],
     elbowL=[[0, 46, -24, 56], [9.2, 46, -24, 60]], elbowR=[[0, -46, -24, 56], [9.2, -46, -24, 60]]))
 # The stranger on the boards, on their back, one knee up. The head lifts when the knot is pulled.
+# Agnes in the corridor: her eyes follow the tracks at her left, a slow way along them and back
+arms = dict(handL=[[0, 5, 21, 98], [13, 5, 21, 98]], handR=[[0, -5, 23, 96], [13, -5, 23, 96]], elbowL=[[0, 32, -5, 108], [13, 32, -5, 108]], elbowR=[[0, -32, -5, 108], [13, -32, -5, 108]])
+HOSPITAL['agnes_tracks'] = dict(length=13, tracks=dict(arms,
+    hips=[[0, 2, 0, 95], [4, 1, 0, 95], [7, -1, 0, 94.6], [13, 1, 0, 95]], bend=[[0, 8], [3.5, 10], [13, 8]], twist=[[0, -4], [5, -9], [13, -5]],
+    head=[[0, 32, -22], [2.4, 34, -26], [4.6, 26, -40], [6.4, 27, -42], [9, 33, -24], [13, 34, -22]]))
+# ... and then she looks up at whoever asked
+HOSPITAL['agnes_up'] = dict(length=5, tracks=dict({k: [[0] + v[0][1:], [5] + v[0][1:]] for k, v in arms.items()},
+    hips=[[0, 0, 0, 95], [5, 1, 0, 95]], bend=[[0, 8], [1.2, 4], [5, 5]], twist=[[0, -5], [1.4, 0], [5, 0]],
+    head=[[0, 33, -23], [.5, 30, -20], [1.3, 3, -2], [5, 5, 1]]))
 FUNERAL['lie_hurt'] = dict(length=9.3, tracks=dict(
     hips=keep([0, 0, 14], 9.3), lean=[[0, -84], [9.3, -84]], bend=[[0, 4], [0.9, 4], [1.3, 14], [2.2, 6], [3.1, 6], [3.5, 16], [4.6, 6], [9.3, 5]],
     head=[[0, -74, 6], [0.9, -74, 6], [1.3, -44, 0], [2.2, -70, 8], [3.1, -70, 8], [3.5, -40, 0], [4.8, -76, 14], [9.3, -78, 18]],
