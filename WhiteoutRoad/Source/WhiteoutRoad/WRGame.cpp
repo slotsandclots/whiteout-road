@@ -2215,6 +2215,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	Paras.Append(Say(E[TEXT("text")], Ctx));
 	if (Opener) { Paras.Append(Say(*Opener, Ctx)); }
 	FWRScreen S = Scene(E[TEXT("title")].S(), E[TEXT("stage")].S(), Paras);
+	S.LeadParas = Lead.Num();
 	S.See = Fmt(SeeOf(E, Paras), Ctx);
 	S.Lead = Ctx.Actor;
 	if (!Also.IsEmpty()) { S.See += TEXT(" ") + Fmt(Also, Ctx); }

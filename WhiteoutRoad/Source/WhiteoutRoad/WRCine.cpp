@@ -65,6 +65,7 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	const FString EventBefore = PendingEvent;
 	const bool bHadChoices = Game->GetScreen().Choices.Num() > 1;
 	const bool bWasOver = bMomentOver;
+	LeadNow = LeadDone = 0;
 	Act();
 
 	NextHold = FWRHold();
@@ -75,6 +76,15 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	else if (Seen.Num() > SeenBefore)
 	{
 		PendingEvent = Seen.Last();
+		if (Game->GetScreen().LeadParas > 0 && Tune(TEXT("pace.talkover"), 1.f) >= 0.5f)
+		{
+			LeadNow = Game->GetScreen().LeadParas;
+			if (bWasOver) { PropsEvent = TEXT("-"); }
+			NextHold.Stage = Game->GetPhase() == TEXT("night") ? CurStage : FString(TEXT("car_interior"));
+			NextHold.Drive = Game->GetPhase() == TEXT("night") ? 0 : 1;
+			OnScreenChanged(false);
+			return;
+		}
 		Next = BuildEventIntro(PendingEvent);
 		if (Next.IsValid()) { SayDuring(*Next, PendingEvent); }
 	}
@@ -440,7 +450,7 @@ bool AWRDirector::IsTenseChoice() const
 		TEXT("n_trees"), TEXT("n_dog"), TEXT("n_buried"), TEXT("n_above"), TEXT("n_chair"),
 		TEXT("x_narrows"), TEXT("x_narrows_hold") };
 	const FWRScreen& S = Game->GetScreen();
-	if (S.Type == EWRScreenType::Ending || S.Choices.Num() < 2) { return false; }
+	if (IsLeading() || S.Type == EWRScreenType::Ending || S.Choices.Num() < 2) { return false; }
 	for (const TCHAR* E : TenseEvents) { if (PendingEvent == E) { return true; } } // only until it is answered: not the map or the camp after it
 	return false;
 }
@@ -643,7 +653,9 @@ void AWRDirector::SkipSequence()
 	// jump to the end state: everything that moves is where it would have ended, nothing noisy fires late
 	for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { C->SetWorldLocationAndRotation(M.B, M.RB); } }
 	for (FWRSeqCue& C : Seq->Cues) { if (!C.bDone && !C.bSound && C.Fn) { C.Fn(); } C.bDone = true; }
-	for (const FWRSeqSub& Sub : Seq->Subs) { bTextCut = bTextCut || !Sub.bStarted; }
+	TArray<FString> Rest;
+	for (const FWRSeqSub& Sub : Seq->Subs) { bTextCut = bTextCut || !Sub.bStarted; if (!Sub.bStarted) { Rest.Add(Sub.Line.Text); } }
+	if (Seq->bPage && Rest.Num()) { SoundSkipLines(Rest); }
 	bTextCut = bTextCut || SeqSubLeft > 0.5f;
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
 	EndTalk();
@@ -657,6 +669,7 @@ void AWRDirector::FinishSequence()
 	const FString Name = Seq->Name;
 	bTextShown = Seq->bTextShown;
 	const bool bKeep = Seq->bKeepProps;
+	if (Seq->bPage) { SoundLineOver(); }
 	if (Moment.IsValid()) { SeqTime = Seq->Length; TickMoment(0.f); } // skipped or not, they are where they end up
 	NextHold = Seq->After;
 	// they change from the movement of the film to the way they stand on the next screen: that takes a frame or two, and nobody should see it
@@ -699,7 +712,7 @@ void AWRDirector::TickSequence(float Dt)
 		const float A = Smooth((T - M.T0) / FMath::Max(0.01f, M.T1 - M.T0));
 		C->SetWorldLocationAndRotation(FMath::Lerp(M.A, M.B, A), FQuat::Slerp(M.RA.Quaternion(), M.RB.Quaternion(), A).Rotator());
 	}
-	if (S.Tick) { S.Tick(T); }
+	if (S.Tick) { S.Tick(T + SeqOver); }
 	for (FWRSeqCue& C : S.Cues)
 	{
 		if (!C.bDone && T >= C.T) { C.bDone = true; if (C.Fn) { C.Fn(); } }
@@ -721,6 +734,7 @@ void AWRDirector::TickSequence(float Dt)
 			const FString Who = Sub.Line.bDialogue && Said == Sub.Line.Text && !Sub.Line.Text.StartsWith(TEXT("\"")) ? GetSpeakerLabel(Sub.Line.Speaker) : FString();
 			SeqSubNow = Who.IsEmpty() ? Sub.Line.Text : Who + TEXT(": ") + Sub.Line.Text;
 			SeqSubLeft = Voice > 0.f ? Voice + 0.3f : FMath::Max(0.5f, Sub.T1 - Sub.T0);
+			if (S.bPage) { SoundOnLine(Sub.Line.Text, SeqSubLeft); SeqSubLeft += LineHold; }
 		}
 		break;
 	}

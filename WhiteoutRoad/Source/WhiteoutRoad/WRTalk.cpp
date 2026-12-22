@@ -30,7 +30,7 @@ const FWRJ& AWRDirector::ReadTalk()
 /** Whose lips move for this speaker: a stranger speaks by a role ("coat") and looks like somebody of crew_people.json ("walker"). */
 FString AWRDirector::FaceOf(const FString& Who)
 {
-	if (Who.IsEmpty() || RealFaces.Contains(Who)) { return Who; }
+	if (Who.IsEmpty()) { return Who; }
 	for (const FWRJ& Look : ReadTalk()[TEXT("faces")][Who].Arr)
 	{
 		const TArray<TWeakObjectPtr<USkeletalMeshComponent>>* Heads = RealFaces.Find(Look.S());
@@ -46,7 +46,7 @@ void AWRDirector::SayDuring(FWRSequence& S, const FString& Key)
 	const FWRScreen& Now = Game->GetScreen();
 	if (S.Subs.Num() || S.bTextShown || Now.Type == EWRScreenType::Ending || Tune(TEXT("pace.talkover"), 1.f) < 0.5f) { return; }
 	TArray<FWRLine> Lines;
-	for (const FString& Para : Now.Paras) { for (const FWRLine& L : WRLines::Split(Para, Game->FindTemplate(Para), NameToId)) { Lines.Add(L); } }
+	for (const FString& Para : GetPageParas()) { for (const FWRLine& L : WRLines::Split(Para, Game->FindTemplate(Para), NameToId)) { Lines.Add(L); } }
 	if (!Lines.Num()) { return; }
 
 	// it is all said before the picture goes dark
@@ -85,10 +85,32 @@ void AWRDirector::SayDuring(FWRSequence& S, const FString& Key)
 			T = Sub.T1 + Gap;
 		}
 	}
-	S.bTextShown = true;
+	S.bTextShown = S.bPage = true;
 	// more words than scene: the last picture stays, and the dark waits
 	const float More = S.Subs.Last().T1 - End;
 	if (Close) { S.HoldAt = Close->T0; }
 	if (More > 0.f && Close) { S.HoldAt += More; Close->T0 += More; Close->T1 += More; }
-	if (More > 0.f) { S.Length += More; }
+	if (More > 0.f)
+	{
+		for (FWRSeqCue& C : S.Cues) { if (C.T > S.Length - 0.05f) { C.T += More; } } // where things end, for when it is skipped
+		for (FWRSeqMove& M : S.Moves) { if (M.T1 > S.Length - 0.6f) { M.T1 += More; } } // what is still on its way takes longer over it
+		S.Length += More;
+	}
+}
+
+TArray<FString> AWRDirector::GetPageParas() const
+{
+	TArray<FString> Out;
+	const TArray<FString>& All = Game->GetScreen().Paras;
+	for (int32 i = LeadNow > 0 ? 0 : LeadDone; i < (LeadNow > 0 ? FMath::Min(LeadNow, All.Num()) : All.Num()); ++i) { Out.Add(All[i]); }
+	return Out;
+}
+
+void AWRDirector::OnLeadSaid()
+{
+	LeadDone = LeadNow;
+	LeadNow = 0;
+	NextHold = FWRHold();
+	if (TSharedPtr<FWRSequence> Next = BuildEventIntro(PendingEvent); Next.IsValid()) { SayDuring(*Next, PendingEvent); PlaySequence(Next); }
+	else { OnScreenChanged(false); }
 }

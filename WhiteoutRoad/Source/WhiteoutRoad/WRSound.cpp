@@ -19,7 +19,7 @@ const FWRJ& AWRDirector::SoundEvent() const
 	if (!Game || !Game->GetSeenEvents().Num()) { return FWRJ::Null(); }
 	const FString& Id = Game->GetSeenEvents().Last();
 	const FWRJ& Ev = Game->GetData()->Events.FindId(Id);
-	return !Ev.IsNull() && Ev[TEXT("title")].S() == Game->GetScreen().Title ? SoundData[TEXT("events")][Id] : FWRJ::Null();
+	return !Ev.IsNull() && Ev[TEXT("title")].S() == Game->GetScreen().Title && !IsLeading() ? SoundData[TEXT("events")][Id] : FWRJ::Null();
 }
 
 void AWRDirector::UpdateAudio()
@@ -166,8 +166,10 @@ void AWRDirector::SoundOnLine(const FString& Text, float Seconds)
 	SoundLineOver();
 	for (FSoundCue& Q : SoundCues)
 	{
+		if (Q.On.IsEmpty() && !Q.bLine && Seq.IsValid() && Seq->bPage) { Q.bLine = true; Q.At += SoundClock; } // over an acted moment the page begins with its first line
 		if (Q.On.IsEmpty() || !Text.Contains(Q.On)) { continue; }
 		Q.On.Reset();
+		Q.bLine = true;
 		Q.Delay = Q.At;
 		Q.At += SoundClock + (Q.bEnd ? Seconds : 0.f);
 		if (!Q.bBare || !Moment.IsValid()) { LineHold = FMath::Max(LineHold, Q.Hold); }
@@ -227,16 +229,18 @@ void AWRDirector::ResetSound()
 /** Every frame: the cues of the event, and now and then a single sound of the place. */
 void AWRDirector::TickSound(float Dt)
 {
-	if (!Audio || !Game || Seq.IsValid() || bMenu || bFrozen) { return; }
+	const bool bOver = Seq.IsValid() && Seq->bPage; // the page is spoken over an acted moment: what hangs on its lines is heard there
+	if (!Audio || !Game || (Seq.IsValid() && !bOver) || bMenu || bFrozen) { return; }
 	SoundClock += Dt;
 	for (int32 i = 0; i < SoundCues.Num(); ++i)
 	{
 		const FSoundCue Q = SoundCues[i];
-		if (!Q.On.IsEmpty() || SoundClock < Q.At) { continue; }
+		if (!Q.On.IsEmpty() || SoundClock < Q.At || (bOver && !Q.bLine)) { continue; }
 		SoundCues.RemoveAt(i--);
 		PlayCue(Q);
 	}
 	if (HushAt >= 0.f && SoundClock >= HushAt) { HushNow(); }
+	if (bOver) { return; }
 
 	if (bMusicRest || MusicNow == TEXT("m_road") || MusicNow == TEXT("m_warm"))
 	{

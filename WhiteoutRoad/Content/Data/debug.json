@@ -306,6 +306,7 @@
      "knobs": [
       {"label": "Speed", "path": "pace.sequence", "min": 0.25, "max": 4, "step": 0.05, "hint": "A spoken line is never cut off: a fast scene waits for it."},
       {"label": "Play the intro of an opening", "path": "pace.intro", "switch": true, "default": 1},
+      {"label": "People talk while a scene plays", "path": "pace.talkover", "switch": true, "default": 1, "hint": "Off: the scene plays first and the words come after it."},
       {"label": "Show the title cards (DAY 2, NIGHT)", "path": "pace.cards", "switch": true, "default": 1}
      ]
     },

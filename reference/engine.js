@@ -851,7 +851,7 @@ class Game {
       const lctx = ch.actor ? { ...ctx, actor: this.resolve(ch.actor, ctx)[0] || ctx.actor } : ctx;
       choices.push({ id: ch.id, label: skillLabel(ch.requires) + (typeof ch.label === 'string' ? this.fmt(ch.label, lctx) : this.sayText(ch.label, lctx)), locked: !ok, hint });
     }
-    this.show({ type: 'scene', title: ev.title, stage: ev.stage, paras: [...(lead || []), ...this.say(ev.text, ctx), ...this.say(opener, ctx)], ...(because ? { because } : {}), choices }, id => {
+    this.show({ type: 'scene', title: ev.title, stage: ev.stage, lead: (lead || []).length, paras: [...(lead || []), ...this.say(ev.text, ctx), ...this.say(opener, ctx)], ...(because ? { because } : {}), choices }, id => {
       const ch = ev.choices.find(c => c.id === id);
       const cctx = { ...ctx }; const r = ch.requires || {};
       if (ch.actor) cctx.actor = this.resolve(ch.actor, ctx)[0] || ctx.actor;

@@ -80,6 +80,8 @@ struct FWRSequence
 	bool bKeepProps = false;
 	/** The text of the screen behind the sequence was shown as its subtitles, so it is not played again. */
 	bool bTextShown = false;
+	/** The lines are those of the page behind it (SayDuring), with the sounds that hang on them. */
+	bool bPage = false;
 	/** While something is still to be said the scene waits here, before it goes dark; negative: at its end. */
 	float HoldAt = -1.f;
 	/** The set during the sequence, and after it. */
@@ -215,6 +217,10 @@ public:
 	/** Seconds into the sequence on screen; 0 without one. */
 	float GetSequenceTime() const { return Seq.IsValid() ? SeqTime : 0.f; }
 	/** True once, right after a sequence that already showed the screen's text. */
+	bool IsLeading() const { return LeadNow > 0; }
+	/** The paragraphs the page has to say now: the ones from the road, or the rest. */
+	TArray<FString> GetPageParas() const;
+	void OnLeadSaid();
 	bool ConsumeTextShown() { const bool b = bTextShown; bTextShown = false; return b; }
 	/** The scene that spoke this text was skipped before it was all said: the page shows it to read. */
 	bool WasTextCut() const { return bTextCut; }
@@ -342,6 +348,8 @@ private:
 	FString FaceOf(const FString& Who);
 	/** What the page behind an acted moment says is spoken over it (WRTalk.cpp). */
 	void SayDuring(FWRSequence& S, const FString& Key);
+	/** What was said on the way to an event is heard on the way: the car drives on, and the acted moment starts after it. */
+	int32 LeadNow = 0, LeadDone = 0;
 	void TickTalk(float Dt);
 	/** How far the mouth of this person is open now, 0 when they are silent. */
 	float TalkLoud(const FString& Who) const;
@@ -755,7 +763,7 @@ private:
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
 	FWRJ TalkData;
-	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false; float Hold = 0.f, Delay = 0.f; };
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false, bLine = false; float Hold = 0.f, Delay = 0.f; };
 	void PlayCue(const FSoundCue& Q);
 	/** What a cue has made of a loop, until the page changes. */
 	struct FLoopSaid { bool bSaid = false; FName Name; float Vol = 0.f; };

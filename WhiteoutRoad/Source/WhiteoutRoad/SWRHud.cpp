@@ -311,8 +311,8 @@ void SWRHud::OnNewScreen()
 		if (D && D->IsMenu()) { History.Reset(); } // the log is of one run
 		if (D && S.Type != EWRScreenType::Ending && !bWalk)
 		{
-			for (const FString& P : S.Paras) { Lines.Append(WRLines::Split(P, G->FindTemplate(P), D->GetNameMap())); }
-			if (!D->IsSequencePlaying())
+			for (const FString& P : D->GetPageParas()) { Lines.Append(WRLines::Split(P, G->FindTemplate(P), D->GetNameMap())); }
+			if (!D->IsSequencePlaying() && !D->IsLeading())
 			{
 				History.Add(TEXT("\u2014 ") + S.Title.ToUpper() + TEXT(" \u2014"));
 				if (!S.Because.IsEmpty()) { History.Add(TEXT("\u2014 ") + S.Because); } // set apart in the log, like a heading
@@ -639,7 +639,7 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 	if (bAlreadySaid) {} // the acted scene said it: only what to do next
 	else if (bSkipped || !Lines.Num())
 	{
-		for (const FString& P : S.Paras) { Paras->AddSlot().Padding(0, 0, 14, 9)[Text(Readable(P), 17)]; }
+		for (const FString& P : Director.IsValid() ? Director->GetPageParas() : S.Paras) { Paras->AddSlot().Padding(0, 0, 14, 9)[Text(Readable(P), 17)]; }
 	}
 	else
 	{
@@ -716,6 +716,7 @@ void SWRHud::FinishText(bool bBySkip)
 			D->SoundSkipLines(Rest);
 		}
 		D->EndLines();
+		if (D->IsLeading()) { D->OnLeadSaid(); return; } // on to what happens there
 	}
 	Rebuild();
 }

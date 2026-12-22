@@ -169,11 +169,12 @@ namespace
 		const float Begin = (float)(First.Size2D() > 1. ? First : Way[1] - Way[0]).Rotation().Yaw;
 		TWeakObjectPtr<USceneComponent> W = Comp;
 		const TFunction<void(float)> Before = S.Tick;
-		const TFunction<void(float)> Drive = [W, Way, Begin, Long, T0, T1, bReverse](float T)
+		const bool bOn = T1 >= S.Length - 0.1f; // words may keep the last picture longer than it was made for: it does not stop in the road then
+		const TFunction<void(float)> Drive = [W, Way, Begin, Long, T0, T1, bReverse, bOn](float T)
 		{
 			USceneComponent* C = W.Get();
 			if (!C || T < T0) { return; }
-			const float U = FMath::Clamp((T - T0) / (T1 - T0), 0.f, 1.f), Up = 0.45f; // this part of the time to get up to speed
+			const float U = FMath::Clamp((T - T0) / (T1 - T0), 0.f, bOn ? 9.f : 1.f), Up = 0.45f; // this part of the time to get up to speed
 			float Left = Long * (U < Up ? U * U / (2.f * Up) : U - Up * 0.5f) / (1.f - Up * 0.5f);
 			int32 i = 1;
 			for (; i < Way.Num() - 1; ++i) { const float L = (float)FVector::Dist(Way[i - 1], Way[i]); if (Left <= L) { break; } Left -= L; }
@@ -181,8 +182,8 @@ namespace
 			const double L = FMath::Max(0.01, Leg.Size());
 			// the nose comes round evenly: at every point of the curve it is half way between the piece before and the piece after
 			const auto Turned = [&Way, Begin](int32 k) { const float A = (float)(Way[FMath::Max(1, k)] - Way[FMath::Max(1, k) - 1]).Rotation().Yaw; return k < 1 ? Begin : k + 1 >= Way.Num() ? A : A + FRotator::NormalizeAxis((float)(Way[k + 1] - Way[k]).Rotation().Yaw - A) * 0.5f; };
-			const float Y0 = Turned(i - 1), Y1 = Turned(i), K = FMath::Clamp((float)(Left / L), 0.f, 1.f);
-			C->SetWorldLocationAndRotation(Way[i - 1] + Leg * (double)K, FRotator(0, Y0 + FRotator::NormalizeAxis(Y1 - Y0) * K + (bReverse ? 180.f : 0.f), 0));
+			const float Y0 = Turned(i - 1), Y1 = Turned(i), K = FMath::Clamp((float)(Left / L), 0.f, 1.f), Far = bOn && i == Way.Num() - 1 ? FMath::Max(K, (float)(Left / L)) : K;
+			C->SetWorldLocationAndRotation(Way[i - 1] + Leg * (double)Far, FRotator(0, Y0 + FRotator::NormalizeAxis(Y1 - Y0) * K + (bReverse ? 180.f : 0.f), 0));
 		};
 		S.Tick = [Before, Drive](float T) { if (Before) { Before(T); } Drive(T); };
 		MoCue(S, FMath::Min(T1, S.Length - 0.001f), [Drive, T1]() { Drive(T1); }); // where it ends, also when it is skipped
@@ -1784,7 +1785,9 @@ void AWRDirector::GuestIntro(FWRSequence& S, const FString& EventId)
 	float Front, Back; FVector Seat; bool bTall;
 	MeasureCar(bReal, Front, Back, Seat, bTall);
 	S.Name = TEXT("somebody on the road: ") + Id;
-	S.Length = 13.f;
+	// what is said to the car can only be said once it is there, so it does not take long over getting there
+	const float Sees = 3.f, Close = 5.4f, Stops = 7.4f;
+	S.Length = 9.4f;
 	GuestPlace(Id, bReal);
 
 	const bool bUnseen = Id == TEXT("sam"); // only a voice, and a van with a light in it
@@ -1794,14 +1797,14 @@ void AWRDirector::GuestIntro(FWRSequence& S, const FString& EventId)
 		FMoPlayer* P = AddPlayer(bReal, TEXT("guest"), *Id, Id == TEXT("gus") || Id == TEXT("holt") || Id == TEXT("emil") ? TEXT("stranger_male") : TEXT("stranger_female"), Where + FVector(0, 0, G.Sit > 0.f ? G.Sit - 46.f : 0.f), G.Yaw, MoDark, 1.f);
 		if (USceneComponent* Things = GuestThings(*P, Id)) { SeqNamed.Add(TEXT("things"), Things); }
 		MoAct(M, *P, 0.f, G.Waits, G.Sit <= 0.f, 0.f);
-		if (Id == TEXT("tove")) { for (const float T : { 1.9f, 3.8f, 5.9f, 7.6f }) { MoAct(M, *P, T, G.Waits, false, 0.2f); } }
-		if (Id == TEXT("lucille")) { MoStop(*P, 4.6f); MoFace(*P, 6.4f, 178.f, 0.9f); }
-		else if (G.Sit <= 0.f && FMath::Abs(G.Yaw) < 179.f) { MoStop(*P, 8.2f); MoFace(*P, 8.6f, 180.f, 0.8f); }
-		MoAct(M, *P, 9.4f, G.Sees, true, 0.5f);
+		if (Id == TEXT("tove")) { for (const float T : { 1.9f, 3.8f }) { MoAct(M, *P, T, G.Waits, false, 0.2f); } }
+		if (Id == TEXT("lucille")) { MoStop(*P, Sees); MoFace(*P, Close - 1.f, 178.f, 0.9f); }
+		else if (G.Sit <= 0.f && FMath::Abs(G.Yaw) < 179.f) { MoStop(*P, Close - 0.2f); MoFace(*P, Close + 0.2f, 180.f, 0.8f); }
+		MoAct(M, *P, Close + 0.9f, G.Sees, true, 0.5f);
 	}
 
-	const FVector Far = O + FVector(-6000, KidLane, 0), Near = O + FVector(-560, KidLane, 0);
-	MoSlide(S, CarRoot, 0.f, 11.f, Far, Near, FRotator::ZeroRotator, FRotator::ZeroRotator);
+	const FVector Far = O + FVector(-5000, KidLane, 0), Near = O + FVector(-560, KidLane, 0);
+	MoSlide(S, CarRoot, 0.f, Stops, Far, Near, FRotator::ZeroRotator, FRotator::ZeroRotator);
 	MoAboard(S.During, Far - O);
 	MoAboard(S.After, Near - O);
 
@@ -1809,10 +1812,10 @@ void AWRDirector::GuestIntro(FWRSequence& S, const FString& EventId)
 	const bool bBare = Id == TEXT("priya") || Id == TEXT("holt") || Id == TEXT("joss"); // nothing beside them: from behind their shoulder. The others from the road
 	MoStill(MoCut(S, 0.f, Where + (bBare ? FVector(330, 150, 150) : FVector(470, -300, 146)), FVector::ZeroVector, Where + (bBare ? FVector(-700, -190, 96) : FVector(-900, 120, 92)), FVector::ZeroVector, 50.f));
 	// what the car sees: too small to be sure of
-	if (bTall) { MoCut(S, 4.6f, FVector(Front + 30, 0, 190), FVector(Front + 30, 0, 190), FVector(2600, 150, 70), FVector(2600, 150, 70), 24.f, 0.2f, true).Stop = 11.f; }
-	else { MoCut(S, 4.6f, FVector(Seat.X + 30, 0, Seat.Z + 58), FVector(Seat.X + 30, 0, Seat.Z + 58), FVector(2600, 150, 78), FVector(2600, 150, 78), 28.f, 0.2f, true).Stop = 11.f; }
+	if (bTall) { MoCut(S, Sees, FVector(Front + 30, 0, 190), FVector(Front + 30, 0, 190), FVector(2600, 150, 70), FVector(2600, 150, 70), 24.f, 0.2f, true).Stop = 11.f; }
+	else { MoCut(S, Sees, FVector(Seat.X + 30, 0, Seat.Z + 58), FVector(Seat.X + 30, 0, Seat.Z + 58), FVector(2600, 150, 78), FVector(2600, 150, 78), 28.f, 0.2f, true).Stop = 11.f; }
 	const FVector Look = Where + FVector(bUnseen ? 90 : 0, bUnseen ? 90 : 0, G.Look);
-	MoStill(MoCut(S, 8.4f, Where + G.Eye, FVector::ZeroVector, Look, FVector::ZeroVector, G.FOV, 0.f));
+	MoStill(MoCut(S, Close, Where + G.Eye, FVector::ZeroVector, Look, FVector::ZeroVector, G.FOV, 0.f));
 	DiHold(S.After, Where + G.Eye - O, Look - O, G.FOV);
 	MoFade(S, 0.f, 1.f, 1.f, 0.f);
 }
@@ -2827,14 +2830,14 @@ void AWRDirector::HallOutcome(FWRSequence& S, const FString& ChoiceId, const FSt
 	else if (ChoiceId == TEXT("own"))
 	{
 		// one stands up. A long time later, another
-		S.Length = 21.f;
+		S.Length = 25.5f;
 		MoAct(M, *You, 0.8f, TEXT("hall_rise"), true, 0.3f);
 		MoAct(M, *Man, 8.4f, TEXT("hall_rise"), true, 0.4f, 0.42f);
 		MoAct(M, *Clerk, 0.f, TEXT("hall_fold"), false, 0.5f);
 		Still(0.f, FVector(960, -80, 134), FVector(590, 90, 126), 46.f);
 		Still(7.f, FVector(470, 60, 128), FVector(503, -116, 126), 50.f); // from the side: the coats behind him are for the lamp
-		Still(13.6f, FVector(700, 40, 122), FVector(945, 0, 106), 36.f);
-		Keep(16.6f, Front, Across + FVector(0, 0, 14), 62.f);
+		Still(18.4f, FVector(700, 40, 122), FVector(945, 0, 106), 36.f);
+		Keep(21.2f, Front, Across + FVector(0, 0, 14), 62.f);
 	}
 	else if (ChoiceId == TEXT("answer") && Lost)
 	{

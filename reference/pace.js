@@ -1,17 +1,21 @@
 // How long it takes from a choice to what came of it, and on to the next choice. Lists the slowest scenes.
-// Usage: node reference/pace.js [runs] [how many to list]
-// Adds up the acted scenes (tools/check/scene_lengths.json: seconds, and whether the words are spoken during the scene) and the
-// words on screen. Voices are taken at 2.6 words a second and the game's own pause; nobody is taken to skip or to hesitate.
+// Usage: node reference/pace.js [runs] [how many to list] [silent]
+// Adds up the acted scenes (tools/check/scene_lengths.json: seconds, whether it says its own page, when it starts to go dark, and
+// the camera cuts) and the words, which are spoken over the scene (talk.js); with the word 'silent' they come after it, as with the debug switch off. Voices are taken at 2.6 words a second and the game's own pause; nobody is taken to skip or to hesitate.
 // The walk to search a place is the player's own time and is not counted.
 'use strict';
 const fs = require('fs'); const path = require('path'); const { Game, loadData } = require('./engine.js');
 const data = loadData(path.join(__dirname, '..', 'data')); const runs = +process.argv[2] || 600; const top = +process.argv[3] || 15;
 const LEN = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'check', 'scene_lengths.json'), 'utf8'));
+const { place } = require('./talk.js'); const silent = process.argv[4] === 'silent';
 const words = paras => (paras || []).flatMap(p => p.split('\n')).reduce((t, p) => t + (p.startsWith('@') ? p.replace(/^@\S+ /, '').split(/\s+/).length / 2.6 + 0.35 : 1.6 + p.replace(/^# /, '').length * 0.062), 0);
 // which outcome is on screen: its text is the one the engine puts into words last
 const outcomeOf = new Map(); for (const e of data.events) for (const c of e.choices) c.outcomes.forEach((o, i) => outcomeOf.set(o.text, `${e.id}/${c.id}/${i}`));
 let last = null; const say = Game.prototype.say; Game.prototype.say = function (t, x) { if (outcomeOf.has(t)) last = outcomeOf.get(t); return say.call(this, t, x); };
-const scene = (key, paras) => { const l = LEN[key]; return l ? (l[1] ? l[0] : l[0] + words(paras)) : words(paras); };
+const scene = (key, all, lead = 0) => {
+  const l = LEN[key]; const way = all.slice(0, lead); const paras = all.slice(lead);
+  return words(way) + (!l ? words(paras) : l[1] ? l[0] : silent ? l[0] + words(paras) : place(key.replace(/\/\d+$/, ''), { len: l[0], close: l[2], cuts: l[3] }, paras).len);
+};
 const begin = {}, result = {}, gap = []; const add = (t, k, v) => { const x = t[k] = t[k] || [0, 0]; x[0] += v; x[1]++; };
 const openings = Object.keys(data.openings); let early = 0;
 for (let i = 1; i <= runs; i++) {
@@ -19,7 +23,7 @@ for (let i = 1; i <= runs; i++) {
   while (g.screen.type !== 'ending' && guard++ < 500) {
     const s = g.screen; const open = (s.choices || []).filter(c => !c.locked); let t;
     if (last) { t = scene(last, s.paras); add(result, last.replace(/\/\d+$/, ''), t); last = null; }
-    else if (g.S.seen.length > events) { const id = g.S.seen[g.S.seen.length - 1]; t = scene(id, s.paras); add(begin, id, t); }
+    else if (g.S.seen.length > events) { const id = g.S.seen[g.S.seen.length - 1]; t = scene(id, s.paras, s.lead); add(begin, id, t); }
     else t = words(s.paras);
     events = g.S.seen.length; if (wait !== null) wait += t;
     const asks = s.type !== 'scene' || open.length > 1;

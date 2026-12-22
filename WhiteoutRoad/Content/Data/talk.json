@@ -1,0 +1,42 @@
+{
+ "note": "People talk while an acted moment plays (docs/moments.md, 'Words over the scene'). Lines are spread evenly over the scene; the ones listed here wait for a picture: [words of the line, which camera cut (0 is the first), seconds after it]. In the order in which they are said. faces: whose lips move for a stranger, by look; the first one on the set.",
+ "faces": {
+  "coat": ["walker"], "kid": ["roadkid", "kiddiner"], "flare": ["flareman"], "soldier": ["roadsoldier"], "grey": ["greyman"], "regular": ["latecomer", "regular"],
+  "raider": ["raider1"], "face": ["raider3"], "mother": ["woman"], "prisoner": ["cellman"], "cellar": ["cellarwoman"],
+  "market_father": ["husband"], "boy": ["kiddiner"], "hatchet": ["cellarwoman"], "redbag": ["sleeper"], "paramedic": ["wife"], "cashier": ["north1"], "vet": ["mourner_woman"], "digger": ["roofer"], "hunter": ["cellarman"], "ham": ["hall3"], "ringer": ["regular"], "tractor": ["hall1"]
+ },
+ "scenes": {
+  "g_emil": [["One moment", 1, 1.2]],
+  "g_agnes": [["the number nine", 1, 1.2]],
+  "g_tove": [["You rotten", 1, 0]],
+  "g_holt": [["Halt! Engine", 1, 0.2]],
+  "g_joss": [["Hi! Hey!", 1, 0.2]],
+  "g_priya/take": [["from in here", 1, 2]],
+  "g_holt/take": [["sit by a door", 2, 0.1]],
+  "r_walker": [["There's a man coming", 3, 0.6], ["coat", 5, 0.4]],
+  "r_kid/stop": [["She's asleep. I'll hold", 1, 2.8], ["I only stopped to clear", 3, 0.6]],
+  "r_kid/window": [["Do you want to get in", 1, 6.6]],
+  "r_voice/turn": [["By the post. ", 0, 3.2], ["By the post!", 0, 3.2], ["I said so the first time", 1, 0.3], ["You came", 1, 1.5]],
+  "r_diner/ask": [["Take that can", 3, 0.3]],
+  "r_diner/decline": [["under the wiper", 2, 0.2]],
+  "x_kid/search": [["I'm in the water", 0, 1.8]],
+  "r_ice/cross": [["The back's going", 1, 0.6], ["The food's going in", 2, 1.3], ["Let it go", 3, 0.5]],
+  "r_whiteout/push": [["Hit my head", 1, 0.6]],
+  "n_headlights/pay": [["See, now this is", 2, 0.2], ["Let's see your hands", 2, 0.2], ["Tell them I can't", 4, 0.4], ["Up on the truck", 5, 1.8], ["Sleep well", 5, 1.3]],
+  "n_headlights/fight": [["Help! Somebody", 1, 1.6], ["that one's crazy", 2, 0.5], ["Nobody said they'd be awake", 2, 0.4], ["They're leaving", 2, 3], ["That's what you get", 2, 1], ["You didn't have to", 3, 0.5], ["That's all your blood", 3, 2.2], ["Who's hurt", 3, 0.4], ["Gently. Oh, no", 3, 1.5]],
+  "n_midwife/help": [["Why isn't she crying", 1, 0.6], ["It's a girl", 2, 0.5], ["Was that her", 3, 1]],
+  "n_midwife/medic": [["It's crying", 2, 0.8]],
+  "n_window/still": [["They've had the food", 2, 2], ["They've gone. It's four", 2, 5], ["It's light. I fell asleep", 2, 5]],
+  "n_window/drive": [["You hit him", 1, 0.5], ["taken their hats off", 1, 0.3]],
+  "n_strangers/share": [["They've gone", 2, 0.7]],
+  "n_boxes/eat": [["It's the last box", 2, 0.6]],
+  "n_boxes/out": [["It's light", 1, 0.4], ["It's still there", 1, 0.4]],
+  "n_chair/leave": [["The chair's moved", 1, 0.3]],
+  "n_exhaust/crack": [["wake up", 1, 0.4]],
+  "n_otherfire/watch": [["They never moved", 1, 2.5]],
+  "n_tooth/wait": [["Say that again", 1, 0.8], ["It's in my ear", 1, 0.3]],
+  "n_buried/still": [["It's getting light", 1, 0.3]],
+  "n_trees/look": [["I'm hit", 1, 0.7]],
+  "n_wolves/shot": [["Is it dead", 1, 0.2]]
+ }
+}
