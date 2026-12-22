@@ -1,15 +1,19 @@
 """Reshapes the pack's face, trims what the clothes hide and grows hair on it, all in one face mesh with one more material slot. Used by every <person>_face.py"""
 from parts import *
 from face_sculpt import strands
-def flow(P,N,mask,n,goal,steps=9,step=.013,width=.0034,seed=1,off=(.0008,.0030),stop=None,spread=.10):
+def flow(P,N,mask,n,goal,steps=9,step=.013,width=.0034,seed=1,off=(.0008,.0030),stop=None,spread=.10,flat=False,uneven=(.7,1.15)):
     """locks that lie on the head and follow it; goal(p,normal)->direction at many points at once, stop(p)->true where a lock ends"""
-    r=np.random.default_rng(seed); t=cKDTree(P); ids=np.nonzero(mask)[0]; i=r.choice(ids,n); N=np.nan_to_num(N); p=P[i]+r.normal(0,.0035,(n,3)); up=r.uniform(*off,n); wd=width*r.uniform(.6,1.25,n); tw=r.normal(0,spread,(n,3)); L=[];alive=np.ones(n,bool); ln=r.uniform(.7,1.15,n)
+    r=np.random.default_rng(seed); t=cKDTree(P); ids=np.nonzero(mask)[0]; ar=t.query(P[ids],6)[0][:,1:].mean(1)**2; i=r.choice(ids,n,p=ar/ar.sum()); N=np.nan_to_num(N); p=P[i]+r.normal(0,1,(n,3))*np.clip(t.query(P[i],6)[0][:,1:].mean(1)*.6,.0012,.006)[:,None]; up=r.uniform(*off,n); wd=width*r.uniform(.6,1.25,n); tw=r.normal(0,spread,(n,3)); L=[];alive=np.ones(n,bool); ln=r.uniform(*uneven,n)
     for k in range(steps+1):
         d,j=t.query(p,6); w=1/(d+.002); w/=w.sum(1,keepdims=True); nn=(N[j]*w[...,None]).sum(1); nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-9; c=(P[j]*w[...,None]).sum(1); p=p-nn*((p-c)*nn).sum(1)[:,None]; f=k/steps; g=goal(p,nn)+tw; g-=nn*(g*nn).sum(1)[:,None]; g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9
         b=np.cross(g,nn); q=p+nn*(up*(.35+.65*min(1,k/2)))[:,None]; ww=wd*(1-.72*f**2)*(.55 if k==0 else 1); L.append(np.stack([q-b*ww[:,None]/2,q+nn*(ww*.16)[:,None],q+b*ww[:,None]/2],1)); 
         if stop is not None: alive&=~stop(p)
         p=p+g*(step*ln*alive)[:,None]
-    G=np.stack(L,1); m=steps+1; V_=G.reshape(-1,3); F=[]; 
+    G=np.stack(L,1); m=steps+1; F=[]
+    if flat:        # thin hairs: one strip each, pointed at the end, so twice as many cost the same
+        G=G[:,:,[0,2]]; f=np.linspace(0,1,m)[None,:,None,None]; c=G.mean(2,keepdims=True); G=c+(G-c)*(1-.75*f**3); V_=G.reshape(-1,3); a=(np.arange(n)[:,None]*m+np.arange(steps)[None]).ravel()*2; F=np.c_[a,a+1,a+3,a+2].tolist()
+        u0=r.uniform(.02,.92,n); U=np.stack([np.repeat((u0[:,None]+np.array([0,.03])[None])[:,None],m,1),np.repeat((np.linspace(.06,.94,m)[None,:,None]),n,0).repeat(2,2)],-1).reshape(-1,2); return V_,[tuple(x) for x in F],U,np.repeat(i,m*2)
+    V_=G.reshape(-1,3)
     for a in range(n):
         o=a*m*3
         for k in range(steps):

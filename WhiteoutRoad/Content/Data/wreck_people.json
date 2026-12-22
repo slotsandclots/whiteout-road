@@ -71,7 +71,7 @@
   "toby": {
    "else": "toby_plain",
    "size": 0.88,
-   "head": 1.13,
+   "head": 1.13, "feel": 0.6,
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Idle_C",
    "walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Walk_F_VarB",
    "parts": [

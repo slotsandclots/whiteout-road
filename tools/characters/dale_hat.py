@@ -21,20 +21,20 @@ for i,a in enumerate(u):
             k=(j-23)/(nv-24); el0=math.atan2(1.765-C[2],.100); el=el0+(math.pi/2-el0)*k; d=np.array([math.sin(a)*math.cos(el),-math.cos(a)*math.cos(el),math.sin(el)]); G[i,j]=C+d*(rad(d[None])[0]+.0125+.012*math.sin(min(1,k*1.3)*math.pi/2)-.0016*abs(math.cos(a*3))**14*(k<.98))
 add(G.reshape(-1,3),grid(nu,nv,True),(0,.34,1,.62),nv,nu,True)
 furs=[]
-def furpiece(G,wrap,rect,n,ln,seed,way=(0,-.1,-.8)):
-    P2=G.reshape(-1,3); m=G.shape[1]; F=grid(G.shape[0],m,wrap); N=add(P2,F,rect,m,G.shape[0],wrap); F2=L[-1][1]; p,f_,uu,r=strands(P2,N,None,np.ones(len(P2),bool),n,lambda q:ln,lambda q,k:way,seed,.0019,2,1.1,.006,.5); L.append((p,f_,np.c_[rect[0]+rect[2]*uu[:,0],.02+.10*uu[:,1]][np.array([x for g in f_ for x in g])],np.repeat(w0,len(p),0)))
+def furpiece(G,wrap,rect,n,ln,seed,way=(0,-.1,-.8),wd=.0019):
+    P2=G.reshape(-1,3); m=G.shape[1]; F=grid(G.shape[0],m,wrap); N=add(P2,F,rect,m,G.shape[0],wrap); F2=L[-1][1]; p,f_,uu,r=strands(P2,N,None,np.ones(len(P2),bool),n,lambda q:ln,lambda q,k:way,seed,wd,2,1.1,.006,.5); L.append((p,f_,np.c_[rect[0]+rect[2]*uu[:,0],.02+.10*uu[:,1]][np.array([x for g in f_ for x in g])],np.repeat(w0,len(p),0)))
 # front flap, turned up
 A_=np.linspace(-.92,.92,40); g=np.zeros((40,12,3))
 for i,a in enumerate(A_):
     e=(1-abs(a/.92)**6)**.5 if abs(a)<.92 else 0
     for j in range(12): t=j/11; th=t*np.pi; g[i,j]=pt(a,1.747+.050*e*t,.0140+.017*math.sin(min(1,t*2.2)*np.pi/2)*(e*.7+.3)*(1-max(0,t-.8)/.2*.75))
-furpiece(g,False,(.02,.14,.6,.16),4200,.0125,3,(0,-.45,.75))
+furpiece(g,False,(.02,.14,.6,.16),7500,.0095,3,(0,-.45,.75),.0013)
 # fur edge round the ear flaps and the neck
 A_=np.linspace(.96,2*np.pi-.96,120); g=np.zeros((120,9,3))
 for i,a in enumerate(A_):
-    g_=abs((a+np.pi)%(2*np.pi)-np.pi); c=pt(a,hem(a)+.004,.0125-.008*sm((g_-2.05)/.25)); o=c-C; o[2]=0; o/=np.linalg.norm(o)
-    for j in range(9): th=j/8*2*np.pi; g[i,j]=c+.0105*(o*math.cos(th)+np.array([0,0,1.])*math.sin(th))
-furpiece(g,False,(.02,.14,.9,.16),4200,.0125,5)
+    g_=abs((a+np.pi)%(2*np.pi)-np.pi); c=pt(a,hem(a)+.005,.0110-.0065*sm((g_-2.05)/.25)); o=c-C; o[2]=0; o/=np.linalg.norm(o)
+    for j in range(9): th=j/8*2*np.pi; g[i,j]=c+.0075*(o*math.cos(th)*.8+np.array([0,0,1.])*math.sin(th))
+furpiece(g,False,(.02,.14,.9,.16),9000,.0062,5,(0,-.05,-.5),.0011)
 X=concat(L); store('hat',X[0],X[1],X[2],X[3],'M_Dale_Hat'); print('hat',sum(len(f)-2 for f in X[1]))
 SZ=1024; y,x=np.mgrid[0:SZ,0:SZ]/SZ; y=1-y; wv=noise(SZ,.7,1,(2.4,.6))+noise(SZ,.7,2,(.6,2.4)); C_=np.array([.80,.15,.010])*(1+.04*wv+.07*noise(SZ,60,3))[...,None]; H=.00006*wv; ro=np.full((SZ,SZ),.88)
 v=(y-.34)/.62*43; pan=np.abs(((x*6)%1)-.5)*.10; ln=np.where(v>23,np.maximum(stitch(pan,.003) if 0 else np.exp(-((pan-.004)/.0012)**2),0),0)+np.exp(-((v-23)/.25)**2)+np.exp(-((v-5)/.2)**2); C_*=(1-.35*np.clip(ln,0,1))[...,None]; H-=.0007*ln; dirt=np.clip(noise(SZ,40,8),0,1.5)*.25; C_=C_+(np.array([.08,.05,.03])-C_)*dirt[...,None]

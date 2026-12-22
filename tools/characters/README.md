@@ -13,6 +13,7 @@ Toby (`CHARACTER=toby`): `body.py`, `toby_face.py`, `toby_jacket.py`, `toby_pack
 - Clothes are draped with cloth simulation over the dressed body with the arms down, then turned back to the A-pose. That is what keeps them from looking moulded.
 - `face_sculpt.py` moves the pack's face by position only. The points, UVs and bone weights stay, so the face still talks and uses the pack's skin.
 - Moustache, brows and hair are thin strips in the face mesh (`M_Walt_Hair`).
+- `talk.py` plays the pack's own face rig (`dna.py` reads it) on a head in Blender, with moods and speech as in the game. Look at every new face that way: a shape that is fine at rest can be a grimace when it talks.
 - `bonecheck.py` compares the bones of the export with the original. They must be equal.
 - In Unreal: put the FBX and PNG files in `_blender/import/` and run `import_walt.py`, then `import_toby.py` (it borrows Walt's cloth material).
 
@@ -25,3 +26,5 @@ Every companion except Walt (whose model was in the game first) has in `wreck_pe
 ## Proportions
 
 `"size"` in the recipe scales a whole person; `"head"` scales only the head (the face's own rig does it, `FWRFaceProxy`). Toby is `.88` with a head of `1.13`: a grown person's head on a smaller body is what makes someone read as a child.
+
+`"feel"` says how much of a mood and of speech reaches the face (Toby `.6`): the clips were acted by grown-ups.

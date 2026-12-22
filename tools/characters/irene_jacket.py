@@ -3,9 +3,9 @@ from wool import *
 reset(); c=Coat(); uv=unwrap(c.R,c.F,c.region()); hz=c.A[c.hem][:,2].mean(); zt=c.R[c.neck][c.R[c.neck][:,1].argmin(),2]-.006; print('front',zt,'hem',hz)
 BASE,PALE=(.105,.022,.060),(.21,.085,.13)
 c.top((.62,.66,.30,.12),1.28,.15,.002); edge(c,-.060,.046,zt,hz+.004,(.02,.80,.58,.17))
-c.close=.95; a=np.linspace(.10,2*np.pi-.10,110)
+c.close=.95; a=np.linspace(.62,2*np.pi-.62,100)
 def col(x):
-    k=abs(x-np.pi)/np.pi; f=1+.25*np.clip((k-.5)/.3,0,1); h=1-.35*np.clip((k-.6)/.4,0,1)
+    k=abs(x-np.pi)/np.pi; f=1+.25*np.clip((k-.5)/.3,0,1); h=.62-.40*np.clip((k-.55)/.4,0,1)
     return [(.004,-.014),(-.004,.003),(-.004,.014*h),(-.002,.024*h),(.005,.029*h),(.013,.026*h),(.024,.014*h),(.036*f,-.004),(.050*f,-.024),(.064*f,-.044),(.061*f,-.047),(.040*f,-.018),(.018,.004)]
 c.sheet(c.closed(c.sweep(a,col)),(.02,.02,.96,.20),lift=.0045)
 for z in np.linspace(.985,hz+.17,4): button(c,.016,z,.0165,(.95,.95),.0110)
@@ -18,11 +18,11 @@ def turn(r0,z0,rad,tilt,ph,rect):
     for i in range(121):
         for j in range(ns+1): t=j/ns*2*np.pi; k=1+.10*math.sin((a[i]%(2*np.pi-1e-9))*7+ph+2*math.sin(t)); G[i,j]=p[i]+u[i]*rad*.62*math.cos(t)*k+np.array([0,0,1.])*rad*math.sin(t)*k
     c.sheet(np.concatenate([G,G[1:2]]) if 0 else G,rect)
-turn(.014,.034,.034,.010,.4,KN); turn(.028,.002,.036,-.012,2.2,KN)
+turn(.022,.010,.031,-.016,0,KN); turn(.036,-.018,.035,-.012,.5,KN)
 def tail(x0,x1,z0,z1,w,off):
     zz=np.linspace(z0,z1,40); us=np.linspace(-1,1,11); G=[]
     for i,z in enumerate(zz):
-        k=i/39; cx=x0+(x1-x0)*k+.006*math.sin(k*5); ww=w*(.55+.45*min(1,k*3)); G.append([c.hit(cx+u*ww/2,z,off+.010*(1-k)*0+.006*math.cos(u*4.6)-.006*max(0,1-k*5))[0] for u in us])
+        k=i/39; cx=x0+(x1-x0)*k+.006*math.sin(k*5); ww=w*(.55+.45*min(1,k*3)); G.append([c.hit(cx+u*ww/2,z,off+.016*max(0,1-k*3.2)**.6+.006*math.cos(u*4.6)-.006*max(0,1-k*5))[0] for u in us])
     G=np.array(G); 
     for _ in range(3): G[1:-1]=.5*G[1:-1]+.25*(G[2:]+G[:-2])
     c.sheet(G,(.02,.52,.58,.26),t=.009)

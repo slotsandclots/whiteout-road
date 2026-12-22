@@ -388,6 +388,7 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance()))
 		{
 			A->Setup(WkLoad<UAnimSequence>(Mood), Phase * 2.3f);
+			if (P.Has(TEXT("feel"))) { A->SoftenFace((float)P[TEXT("feel")].N()); }
 			if (P.Has(TEXT("head"))) { A->SizeHead((float)P[TEXT("head")].N()); } // a child's head is large for the body
 		}
 		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: the face of %s will not move."), *Who); }
