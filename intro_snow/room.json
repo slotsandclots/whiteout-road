@@ -1,0 +1,79 @@
+{
+ "folder": "/Game/Own/Intro_snow",
+ "models": {
+  "Bare_L": {
+   "min": [
+    -13.3,
+    -5.9,
+    -0.2
+   ],
+   "max": [
+    13.1,
+    4.6,
+    0.2
+   ],
+   "slots": [
+    "Enamel"
+   ]
+  },
+  "Bare_R": {
+   "min": [
+    -13.3,
+    -4.6,
+    -0.2
+   ],
+   "max": [
+    13.1,
+    6.3,
+    0.2
+   ],
+   "slots": [
+    "Enamel"
+   ]
+  },
+  "Heap": {
+   "min": [
+    -135.0,
+    -89.9,
+    -0.6
+   ],
+   "max": [
+    135.3,
+    0.2,
+    36.2
+   ],
+   "slots": [
+    "Snow"
+   ]
+  },
+  "Trail": {
+   "min": [
+    0.0,
+    -52.3,
+    -0.6
+   ],
+   "max": [
+    1514.6,
+    54.2,
+    4.1
+   ],
+   "slots": [
+    "Snow"
+   ]
+  }
+ },
+ "surfaces": {
+  "Enamel": {
+   "of": "solid",
+   "from": "Enamel",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Snow": {
+   "of": "solid",
+   "from": "Snow",
+   "rough": 1.0,
+   "bump": 1.0
+  }
+ }
+}
