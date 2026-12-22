@@ -25,8 +25,8 @@ class USkeletalMeshComponent;
 class UWRAudio;
 
 /** A staged sequence: a big moment acted out in 3D for 10 to 30 seconds. All positions are world space. */
-struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; };
-struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; };
+struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; };
+struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; /** Reached its end: from then on it leaves the thing alone. */ bool bDone = false; };
 struct FWRSeqCue { float T = 0.f; TFunction<void()> Fn; bool bSound = false; bool bDone = false; };
 struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; };
 struct FWRSeqFade { float T0 = 0.f, T1 = 1.f, A0 = 0.f, A1 = 0.f; };
@@ -266,6 +266,12 @@ private:
 	void AddLeaver(const FString& Who, const FString& Move, float T0, float Rate, bool bSwap, float Pace);
 	void CheckPops(float T);
 	void TickLeavers(float T);
+	void AimRealKey();
+	/** Where the car they find comes to a stop, far off. */
+	FVector WkLights() const;
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FarLights;
+	FTransform BusHome;
+	bool bBusHome = false;
 	void EndLeavers();
 	/** Where the broken windscreen is, on the snow, pointing out of the bus. */
 	FTransform RealExit() const;

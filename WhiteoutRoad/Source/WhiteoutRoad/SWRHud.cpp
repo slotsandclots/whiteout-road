@@ -33,6 +33,13 @@ namespace
 	{
 		return FCoreStyle::GetDefaultFontStyle(Face, Size);
 	}
+	/** With a dark edge, so that it can be read over snow. */
+	FSlateFontInfo Outlined(int32 Size)
+	{
+		FSlateFontInfo F = Font(Size);
+		F.OutlineSettings = FFontOutlineSettings(2, FLinearColor(0.f, 0.f, 0.f, 0.85f));
+		return F;
+	}
 	const FSlateBrush* White()
 	{
 		return FCoreStyle::Get().GetBrush("WhiteBrush");
@@ -428,8 +435,8 @@ void SWRHud::Rebuild()
 		[
 			SNew(SBox).WidthOverride(1150).Visibility(EVisibility::HitTestInvisible)
 			[
-				SNew(STextBlock).Font(Font(SeqSize)).AutoWrapText(true).Justification(ETextJustify::Center)
-				.ShadowOffset(FVector2D(1.5f, 1.5f)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.9f)).ColorAndOpacity(ColText)
+				SNew(STextBlock).Font(Outlined(SeqSize)).AutoWrapText(true).Justification(ETextJustify::Center)
+				.ShadowOffset(FVector2D(1.5f, 2.f)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.9f)).ColorAndOpacity(ColText)
 				.Text_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return FText::FromString(D ? D->GetSeqSubtitle() : FString()); })
 			]
 		];
