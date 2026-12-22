@@ -73,8 +73,8 @@ const M = {};
   L.hold(3.2, ['hips']).k(4.0, { hips: [3, -298, 25], twist: -10, tilt: 5 }).step(3.2, 4.0, 'kneeR', [-34, -324, 11], 1).step(3.2, 4.0, 'footR', [-20, -362, 11], 1);
   L.step(3.7, 4.3, 'handL', [17, -204, 7], 8).k(4.3, { elbowL: [40, -236, 9], head: [30, -6] });
   L.k(5.0, { hips: [-3, -262, 27], twist: 9, tilt: -5, bend: -20 }).step(4.3, 5.0, 'kneeL', [34, -296, 11], 1).step(4.3, 5.0, 'footL', [20, -334, 11], 1);
-  // the hand on the window post, and a rest there
-  L.hold(4.9, ['handR', 'elbowR', 'palmR']).k(5.35, { handR: [-34, -196, 30], palmR: 0, elbowR: [-46, -238, 18] }).k(5.75, { handR: [-45, HOLE - 3, 36], palmR: -0.9, elbowR: [-54, -214, 20], head: [12, 8] });
+  // the hand comes down on the sill, flat, with his weight on it, and a rest there
+  L.hold(4.9, ['handR', 'elbowR', 'palmR']).k(5.35, { handR: [-34, -196, 30], palmR: 0, elbowR: [-46, -238, 18] }).k(5.75, { handR: [-36, HOLE - 12, 8], palmR: 1, elbowR: [-50, -216, 16], head: [12, 8] });
   L.hold(6.7, ['handR', 'handL', 'hips', 'elbowR', 'elbowL', 'palmR', 'kneeL', 'kneeR', 'footL', 'footR', 'twist', 'tilt']).k(6.5, { head: [34, 2] });
   L.k(7.6, { hips: [2, -240, 30], bend: -24, twist: -6, tilt: 4, head: [10, -12] }).step(6.7, 7.6, 'kneeR', [-24, -272, 12], 1).step(6.7, 7.6, 'footR', [-17, -312, 14], 1);
   L.step(7.5, 8.4, 'handL', [17, -140, 7], 12).k(8.4, { elbowL: [38, -176, 10] }).hold(8.0, ['handR', 'elbowR', 'palmR']).k(8.4, { handR: [-24, -174, 26], palmR: 0 });
