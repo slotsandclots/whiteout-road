@@ -465,6 +465,9 @@ private:
 		bool bPinned = false;
 		FVector PinnedAt = FVector::ZeroVector;
 		float PinnedYaw = 0.f, PinnedPitch = 0.f;
+		/** How they lie there. Empty: the end of the wave. */
+		FString PinnedMove;
+		float PinnedMoveAt = 0.f;
 		/** They are not on the ground but in a seat, and PinnedAt is where the hips are. */
 		bool bPinnedSeat = false;
 	};
@@ -812,6 +815,8 @@ private:
 	bool bInputSet = false;
 	bool bEndingLayout = false;
 	float FogDensity = 0.02f, FogTarget = 0.02f;
+	FLinearColor AirHaze = FLinearColor(0.018f, 0.026f, 0.05f); // of the scene on show
+	bool bOwnHaze = false;
 
 	// camera state
 	FString CurStage, CurCine;

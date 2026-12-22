@@ -811,7 +811,8 @@ void AWRDirector::UseLook()
 		const FSceneLook& Air = bReal && Look && !bWalking ? *Look : Plain;
 		Moon->SetWorldRotation(Air.MoonFrom);
 		Moon->SetLightColor(Air.MoonTint);
-		if (Fog && !bWalking) { Fog->SetFogInscatteringColor(Air.Haze); }
+		AirHaze = Air.Haze;
+		bOwnHaze = !Air.Haze.Equals(Plain.Haze);
 	}
 	bLookReal = bReal;
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? (Look ? Look->Exposure : 0.9f) : 0.1f; }

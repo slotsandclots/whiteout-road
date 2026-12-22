@@ -153,7 +153,8 @@ void AWRDirector::StageReal(const FString& Who, USceneComponent* Fig, bool bNewP
 		P.bLie = P.bCaught = true; P.bFresh = false; P.bSeat = Look->bPinnedSeat;
 		if (P.bSeat) { return; }
 		P.Move = TEXT("pinned_wave");
-		if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = RealMove(P.Move); M.IsValid()) { P.MoveAt = M->Length - 0.01f; }
+		if (!Look->PinnedMove.IsEmpty()) { P.Move = Look->PinnedMove; P.MoveAt = Look->PinnedMoveAt; }
+		else if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = RealMove(P.Move); M.IsValid()) { P.MoveAt = M->Length - 0.01f; }
 		ReadHead();
 		return;
 	}

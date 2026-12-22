@@ -45,7 +45,7 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | `before` | things written like `set` that are here only until the opening's choice is made (the coffin) |
 | `dry` | boxes (two corners, `x y z x y z`) where no snow falls |
 | `set` | roads, cars, props and lights written like the set of an intro (`docs/intro-format.md`), without times |
-| `pinned` | somebody who is caught, until they are freed: `at` is where the hips of the one lying there are, `seat` where the hips of the one in a wrecked vehicle are; `yaw`, `pitch` |
+| `pinned` | somebody who is caught, until they are freed: `at` is where the hips of the one lying there are, `seat` where the hips of the one in a wrecked vehicle are; `yaw`, `pitch`; `move` and `moveAt` for another pose than the end of the wave |
 | `player` | where the player stands. The event sequences are placed around this spot |
 | `spots` | where the others stand, in order. With `sit` (height of the seat) and `yaw` that person sits; with `yaw` alone they keep facing that way; `move` is a movement from `data/moves*.json` they do there, and with `moveAt` they stay at that second of it; `mirror` swaps left and right. A third number in `at` is the height of the floor; `pitch` and `roll` lean somebody on a tilted floor, who then does not turn. After the opening the spots go, in this order, to those who are present |
 | `wayin` | `[x, y]`, the direction the strangers come from at night |
@@ -55,7 +55,7 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | `trees` | random pines in `area`, none inside a `keep` box or within `r` of a `clear` line |
 | `buildings` | houses, see below |
 | `snow` | one piece, or a list of pieces, of the shaped snow around the people: `flat` places and `trails` of footprints |
-| `crowd` | people who are only there: `who`, `at`, `yaw`, and `move` with `moveAt` for a pose |
+| `crowd` | people who are only there: `who`, `at`, `yaw`, and `move` with `moveAt` for a pose; with `before` they are gone once the opening's choice is made |
 | `fires` | `logs` width (60 or less: no logs, for a drum), height `z`, light `cd`, and `flames` as `[x, y, width, height]` |
 | `rocks`, `bags`, `vehicles`, `lights` | things that stand there. A rock with `seat` is raised or sunk to that height. A vehicle with `own` is one the party can take: then their car stands in its place. A vehicle can have `z`, `pitch`, `roll` and `lamps` |
 | `scroll` | the drive: `tiles` pieces of road (15.4 m each) with `trees` trees that go by at `speed`; `back` is the share of them behind the car. It never ends: a piece that has gone by comes again far ahead with new trees, which rise and sink slowly at both ends |

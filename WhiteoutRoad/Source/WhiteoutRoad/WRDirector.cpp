@@ -1247,8 +1247,15 @@ void AWRDirector::UpdateSnow(float Dt)
 	FBox House(ForceInit); // all its rooms together: under a hole in the roof is still inside
 	if (Within) { for (const FBox& Room : Within->Dry) { House += Room; } }
 	if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { House += Room; } }
-	const bool bRoom = House.IsValid && House.IsInside(CamPos);
+	bool bRoom = House.IsValid && House.IsInside(CamPos);
+	if (const USceneComponent* Bus = Seq.IsValid() ? SnowBus.Get() : nullptr)
+	{
+		const FVector In = Bus->GetComponentTransform().InverseTransformPosition(CamPos);
+		bRoom |= FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f;
+	}
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * (bRoom ? 1.f : 3.f * Tune(TEXT("look.storm"), 1.f)) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
+	// driven snow catches what light there is: outside it stands paler than the night, so that the ground runs out into it instead of ending at an edge. A scene with a haze of its own keeps it
+	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f)); }
 
 	FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
 	Wind *= Tune(TEXT("look.blow"), 1.f);
@@ -1287,7 +1294,7 @@ void AWRDirector::UpdateSnow(float Dt)
 		{
 			// nothing right in front of the lens; further off, small, and longer the faster it goes past
 			const FVector To = CamPos - P, Go = (Wind + FVector(0, 0, -F.Speed)) * 0.55f;
-			const float Size = (bRealStorm ? 0.023f : 0.015f) * (0.7f + 0.6f * FMath::Frac(i * 0.618f)) * (bNear ? 2.4f * NearSize * FMath::SmoothStep(45.f, 120.f, (float)To.Size()) : FMath::SmoothStep(110.f, 260.f, (float)To.Size()));
+			const float Size = (bRealStorm ? 0.024f : 0.021f) * (0.7f + 0.6f * FMath::Frac(i * 0.618f)) * (bNear ? 3.f * NearSize * FMath::SmoothStep(45.f, 120.f, (float)To.Size()) : FMath::SmoothStep(110.f, 260.f, (float)To.Size()));
 			if (Size < 0.001f) { P = FVector(0, 0, -10000); }
 			else { SoftFlakes[i]->SetWorldScale3D(FVector(Size * (1.f + (float)Go.Size() / 260.f), Size, 1.f)); SoftFlakes[i]->SetWorldRotation(FRotationMatrix::MakeFromZX(To, Go).Rotator()); }
 		}
