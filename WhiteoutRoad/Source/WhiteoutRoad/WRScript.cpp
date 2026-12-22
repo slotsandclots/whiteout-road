@@ -16,10 +16,10 @@
 namespace
 {
 	struct FStep { float At = 0.f; FString Word, Rest; };
-	TArray<FStep> Steps;
+	TArray<FStep> ScriptSteps;
 	int32 NextStep = 0;
-	float Time = 0.f, SlowSum = 0.f, SlowMost = 0.f;
-	int32 Frames = 0;
+	float ScriptTime = 0.f, ScriptSlowSum = 0.f, ScriptSlowMost = 0.f;
+	int32 ScriptFrames = 0;
 
 	/** A click where the player would click: through the interface, not into the game's own functions. */
 	void Click(const FVector2D& Part, int32 Wheel)
@@ -54,18 +54,18 @@ void AWRDirector::TickScript(float RealDt)
 			if (L.StartsWith(TEXT("#")) || !L.Split(TEXT(" "), &At, &Tail)) { continue; }
 			S.At = FCString::Atof(*At);
 			if (!Tail.Split(TEXT(" "), &S.Word, &S.Rest)) { S.Word = Tail; }
-			Steps.Add(S);
+			ScriptSteps.Add(S);
 		}
-		if (Steps.Num()) { UE_LOG(LogWhiteout, Display, TEXT("Script: %d steps."), Steps.Num()); }
+		if (ScriptSteps.Num()) { UE_LOG(LogWhiteout, Display, TEXT("Script: %d steps."), ScriptSteps.Num()); }
 	}
-	if (!Steps.Num()) { return; }
-	Time += RealDt; ++Frames; SlowSum += RealDt; SlowMost = FMath::Max(SlowMost, RealDt);
-	while (Steps.IsValidIndex(NextStep) && Time >= Steps[NextStep].At)
+	if (!ScriptSteps.Num()) { return; }
+	ScriptTime += RealDt; ++ScriptFrames; ScriptSlowSum += RealDt; ScriptSlowMost = FMath::Max(ScriptSlowMost, RealDt);
+	while (ScriptSteps.IsValidIndex(NextStep) && ScriptTime >= ScriptSteps[NextStep].At)
 	{
-		const FStep S = Steps[NextStep++];
+		const FStep S = ScriptSteps[NextStep++];
 		TArray<FString> A; S.Rest.ParseIntoArray(A, TEXT(" "));
 		const auto Num = [&A](int32 i) { return A.IsValidIndex(i) ? FCString::Atod(*A[i]) : 0.0; };
-		UE_LOG(LogWhiteout, Display, TEXT("Script %.1f s: %s %s"), Time, *S.Word, *S.Rest);
+		UE_LOG(LogWhiteout, Display, TEXT("Script %.1f s: %s %s"), ScriptTime, *S.Word, *S.Rest);
 		if (S.Word == TEXT("shot"))
 		{
 			FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Screenshots"), S.Rest + TEXT(".png")), true, false);
@@ -94,8 +94,8 @@ void AWRDirector::TickScript(float RealDt)
 			FString In; for (const FString& Id : Game->GetPartyIds()) { In += Id + TEXT(" "); }
 			UE_LOG(LogWhiteout, Display, TEXT("Script state: '%s' at %s, day %d, car %s, in it: %s; choices: %s; walking %d, cinematic %s, menu %d, frozen %d, test run %d, debug open %d, mouse shown %d; %.0f frames a second, slowest %.0f ms"),
 				*Now.Title, *CurStage, Game->GetDay(), *Game->GetCarId(), *In, *Can, bWalking, Seq.IsValid() ? *Seq->Name : TEXT("none"), bMenu, bFrozen, bTestRun, DebugPanel.IsValid(),
-				GetWorld()->GetFirstPlayerController()->bShowMouseCursor, Frames / FMath::Max(SlowSum, 0.001f), SlowMost * 1000.f);
-			Frames = 0; SlowSum = SlowMost = 0.f;
+				GetWorld()->GetFirstPlayerController()->bShowMouseCursor, ScriptFrames / FMath::Max(ScriptSlowSum, 0.001f), ScriptSlowMost * 1000.f);
+			ScriptFrames = 0; ScriptSlowSum = ScriptSlowMost = 0.f;
 		}
 		else if (S.Word == TEXT("quit")) { FPlatformMisc::RequestExit(false); }
 		else { UE_LOG(LogWhiteout, Warning, TEXT("Script: no such step '%s %s'."), *S.Word, *S.Rest); }

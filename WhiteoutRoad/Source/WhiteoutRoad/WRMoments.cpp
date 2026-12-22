@@ -1764,8 +1764,8 @@ void AWRDirector::GuestIntro(FWRSequence& S, const FString& EventId)
 	S.Length = 13.f;
 	GuestPlace(Id, bReal);
 
-	const bool bHidden = Id == TEXT("sam"); // only a voice, and a van with a light in it
-	if (!bHidden)
+	const bool bUnseen = Id == TEXT("sam"); // only a voice, and a van with a light in it
+	if (!bUnseen)
 	{
 		// the hips of somebody sitting are 56 cm up, and about 10 above the seat
 		FMoPlayer* P = AddPlayer(bReal, TEXT("guest"), *Id, Id == TEXT("gus") || Id == TEXT("holt") || Id == TEXT("emil") ? TEXT("stranger_male") : TEXT("stranger_female"), Where + FVector(0, 0, G.Sit > 0.f ? G.Sit - 46.f : 0.f), G.Yaw, MoDark, 1.f);
@@ -1788,7 +1788,7 @@ void AWRDirector::GuestIntro(FWRSequence& S, const FString& EventId)
 	// what the car sees: too small to be sure of
 	if (bTall) { MoCut(S, 4.6f, FVector(Front + 30, 0, 190), FVector(Front + 30, 0, 190), FVector(2600, 150, 70), FVector(2600, 150, 70), 24.f, 0.2f, true).Stop = 11.f; }
 	else { MoCut(S, 4.6f, FVector(Seat.X + 30, 0, Seat.Z + 58), FVector(Seat.X + 30, 0, Seat.Z + 58), FVector(2600, 150, 78), FVector(2600, 150, 78), 28.f, 0.2f, true).Stop = 11.f; }
-	const FVector Look = Where + FVector(bHidden ? 90 : 0, bHidden ? 90 : 0, G.Look);
+	const FVector Look = Where + FVector(bUnseen ? 90 : 0, bUnseen ? 90 : 0, G.Look);
 	MoStill(MoCut(S, 8.4f, Where + G.Eye, FVector::ZeroVector, Look, FVector::ZeroVector, G.FOV, 0.f));
 	DiHold(S.After, Where + G.Eye - O, Look - O, G.FOV);
 	MoFade(S, 0.f, 1.f, 1.f, 0.f);
