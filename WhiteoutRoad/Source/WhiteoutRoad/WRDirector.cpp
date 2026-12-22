@@ -1237,14 +1237,19 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (!SnowFlakes.Num() || !Camera) { return; }
 	SnowAmount = FMath::FInterpTo(SnowAmount, SnowTarget, Dt, 0.8f);
 	FogDensity = FMath::FInterpTo(FogDensity, FogTarget, Dt, 0.8f);
-	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
-
 	const FVector CamPos = Camera->GetActorLocation();
+	const FSceneLook* Within = !bRealIntro && IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
+	// the thick air of the blizzard is outside: with the lens in a room it stays as the scene asks for, from one frame to the next, so that a cut is a cut
+	FBox House(ForceInit); // all its rooms together: under a hole in the roof is still inside
+	if (Within) { for (const FBox& Room : Within->Dry) { House += Room; } }
+	if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { House += Room; } }
+	const bool bRoom = House.IsValid && House.IsInside(CamPos);
+	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * (bRoom ? 1.f : Tune(TEXT("look.storm"), 1.f)) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
+
 	FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
 	Wind *= Tune(TEXT("look.blow"), 1.f);
 	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
-	const FSceneLook* Within = !bRealIntro && IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
 	const int32 Active = FMath::RoundToInt32((bLookReal ? Flakes.Num() : FMath::Min(360, Flakes.Num())) * FMath::Clamp(SnowAmount * Tune(TEXT("look.snow"), 1.f), 0.f, 1.f));
 	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
 	const bool bSnowParked = Active == LastActive && bSoft == bSoftSnow;
