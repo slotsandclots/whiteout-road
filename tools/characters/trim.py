@@ -1,0 +1,95 @@
+"""What every coat needs after draping: ordered edges, skin weights, and tools for collars, plackets, pockets, buttons and fur. Works on the draped shape, arms down; put() turns pieces back to the A-pose."""
+from parts import *
+from mathutils.bvhtree import BVHTree
+def loops_of(be):
+    nb={}
+    for a,b in be: nb.setdefault(a,[]).append(b); nb.setdefault(b,[]).append(a)
+    out=[];seen=set()
+    for s in nb:
+        if s in seen: continue
+        L=[s];seen.add(s)
+        while True:
+            q=[x for x in nb[L[-1]] if x not in seen]
+            if not q: break
+            L.append(q[0]);seen.add(q[0])
+        out.append(np.array(L))
+    return out
+class Coat:
+    def __init__(s):
+        J=np.load(WORK+'coat_sim.npz'); s.arms=J['arms']; A,R=J['A'],J['R']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]; NS,NP=int(D['sizes'][0]),int(D['sizes'][1])
+        w=sleeve_weights(R,A,F,J['Q'],NS,on_sleeve(A,F)); hip=B[bi('thigh_l')][2,3]; s.S,s.E,s.H,s.N=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l','neck_01')]
+        k=np.clip((hip+.10-A[:,2])/.22,0,1)*(np.abs(A[:,0])<.36); k=k*k*(3-2*k); L=slice(NS,NS+NP); wl=smooth_weights(R,60,.075,cKDTree(V[L]),W[L]); s.w=w*(1-k[:,None])+wl*k[:,None]       # the skirt of a long coat goes with the legs
+        s.R,bd,be=lap(R,F,3,.4); s.A=lap(A,F,10,.5)[0]; s.R=np.where(bd[:,None],lap(s.R,F,10,.5)[0],s.R); s.F=F
+        if (normals(s.R,F)*(s.R-s.R.mean(0))).sum()<0: s.F=[f[::-1] for f in F]
+        s.n=normals(s.R,s.F); lo=[l for l in loops_of(be) if len(l)>14]; c=[s.A[l].mean(0) for l in lo]; s.neck=lo[int(np.argmax([q[2] for q in c]))]; s.hem=lo[int(np.argmin([q[2] for q in c]))]; s.cuffs=[l for l,q in zip(lo,c) if abs(q[0])>.28]; print('edges',[(len(l),q.round(2).tolist()) for l,q in zip(lo,c)])
+        d=lambda l:cKDTree(s.R[l]).query(s.R)[0]; s.dH,s.dN,s.dC=d(s.hem),d(s.neck),np.minimum(*[d(l) for l in s.cuffs])
+        aw=s.w[:,[i for i,b in enumerate(BN) if b.startswith(('upperarm','lowerarm','hand'))]].sum(1); s.body=np.nonzero(aw<.4)[0]; s.tb=cKDTree(s.R[s.body]); s.surf=cKDTree(s.R); s.refresh(aw)
+        q=np.c_[np.abs(s.A[:,0]),s.A[:,1:]]; s.dr=(s.E-s.S)/np.linalg.norm(s.E-s.S); s.along=(q-s.S)@s.dr; s.L=[]; s.close=1.
+    def refresh(s,aw=None):
+        if aw is not None: s.bf=[f for f in s.F if aw[list(f)].max()<.4]
+        s.bv=BVHTree.FromPolygons([tuple(p) for p in s.R],s.bf)
+    def near(s,p): d,i=s.tb.query(p,10); w=1/(d+.006); w=(s.w[s.body[i]]*w[...,None]).sum(1); return w/w.sum(1,keepdims=True)
+    def out(s,p,off,k=6):
+        d,i=s.surf.query(p,k); w=1/(d+1e-4); w/=w.sum(1,keepdims=True); q=(s.R[i]*w[...,None]).sum(1); m=(s.n[i]*w[...,None]).sum(1); m/=np.linalg.norm(m,axis=1,keepdims=True); return p+m*np.maximum(0,off-((p-q)*m).sum(1))[:,None]
+    def hit(s,x,z,off=0,back=False):
+        g=-1 if back else 1; h=s.bv.ray_cast(Vector((x,-.7*g,z)),Vector((0,g,0))); 
+        if not h[0] and abs(x)>.02: return s.hit(x*.965,z,off,back)
+        assert h[0],('no cloth at',x,z); n=np.array(h[1]); n=n if n[1]*g<0 else -n; return np.array(h[0])+n*off,n
+    def region(s):
+        """panels for the UV map: sleeves, front, back"""
+        fc=np.array([s.A[list(f)].mean(0) for f in s.F]); al=(np.c_[np.abs(fc[:,0]),fc[:,1:]]-s.S)@s.dr; sl=(al>.035)&(np.abs(fc[:,0])>s.S[0]+.015); yp=np.interp(np.abs(fc[:,0]),[s.S[0],s.E[0],s.H[0]],[.02,.02,s.H[1]+.02]); s.sl=sl; return np.where(sl,2+2*(fc[:,0]>0)+(fc[:,1]<yp),6+(fc[:,1]<.005)*1)
+    def ring(s,a):
+        C=s.R[s.neck]; g=np.arctan2(C[:,0],-(C[:,1]-s.N[1]+.004)); o=np.argsort(g); C,g=C[o],g[o]; aa=np.r_[g-2*np.pi,g,g+2*np.pi]; CC=np.vstack([C]*3); CC=np.stack([gf(CC[:,i],4) for i in range(3)],1); q=np.stack([np.interp(a,aa,CC[:,i]) for i in range(3)],1); c0=np.array([0,s.N[1]-.006]); q[:,:2]=c0+(q[:,:2]-c0)*s.close; return q
+    def sweep(s,a,prof): c=s.ring(a); rad=np.c_[np.sin(a),-np.cos(a),0*a]; return np.array([[c[i]+rad[i]*p[0]+[0,0,p[1]] for p in prof(a[i])] for i in range(len(a))])
+    def sheet(s,Q,rect,wrap=False,t=None,lift=None,w=None,keep=True):
+        """a grid of points as cloth; rect: its place on the texture; t: thickness, none for a closed shape"""
+        nu,nv=Q.shape[:2]; p=Q.reshape(-1,3); p=p if lift is None else s.out(p,lift); f=grid(nu,nv,wrap); q=normals(p,f)
+        d,i=s.surf.query(p); side=(q*(p-np.array([0,.01,0])*1.)*[1,1,.0]).sum()
+        if side<0: f=[x[::-1] for x in f]
+        U=np.array([(rect[0]+rect[2]*(x//nv)/(nu-1),rect[1]+rect[3]*(x%nv)/(nv-1)) for g in f for x in g]); w=s.near(p) if w is None else np.repeat(w,len(p),0); X=thick(p,f,U,w,t) if t else (p,f,U,w)
+        if keep: s.L.append(X)
+        return X
+    def closed(s,Q):
+        """rounds off and shuts both ends of a sweep"""
+        Q=Q.copy(); m=len(Q)-1; d0=Q[0].mean(0)-Q[6].mean(0); d1=Q[m].mean(0)-Q[m-6].mean(0); d0/=np.linalg.norm(d0); d1/=np.linalg.norm(d1); c0,c1=Q[3].mean(0),Q[m-3].mean(0); p0,p1=Q[3].copy(),Q[m-3].copy()
+        for i,k,e in((0,.02,.0105),(1,.55,.0100),(2,.80,.0085),(3,.94,.0068)): Q[i]=c0+(p0-c0)*k+d0*e; Q[m-i]=c1+(p1-c1)*k+d1*e
+        return Q
+    def tube(s,p,rr,rect,ns=8,sq=1.,w=None):
+        p=np.array(p,float); tt=np.gradient(p,axis=0); tt/=np.linalg.norm(tt,axis=1,keepdims=True); u=np.cross(tt,[0,1,.3]); u/=np.linalg.norm(u,axis=1,keepdims=True); v=np.cross(tt,u); rr=np.broadcast_to(rr,len(p)); G=np.array([[p[i]+rr[i]*(u[i]*math.cos(q)+v[i]*sq*math.sin(q)) for q in np.arange(ns)*2*np.pi/ns] for i in range(len(p))]).reshape(-1,3)
+        f=[(i*ns+j,i*ns+(j+1)%ns,(i+1)*ns+(j+1)%ns,(i+1)*ns+j) for i in range(len(p)-1) for j in range(ns)]
+        if (normals(G,f)*(G-p.repeat(ns,0))).sum()<0: f=[x[::-1] for x in f]
+        U=np.array([(rect[0]+rect[2]*((x%ns)/ns),rect[1]+rect[3]*(x//ns)/(len(p)-1)) for g in f for x in g]); s.L.append((G,f,U,s.near(G) if w is None else np.repeat(w,len(G),0)))
+    def patch(s,cx,cz,wd,h,off,rect,t=.0045,shape=lambda u,v:(u,v),n=13,puff=0,back=False):
+        """a pocket or flap laid on the front; puff: how far a full pocket stands out"""
+        P=np.zeros((n,n,3)); N=np.zeros((n,n,3))
+        for i in range(n):
+            for j in range(n): u,v=shape(i/(n-1)*2-1,j/(n-1)*2-1); P[i,j],N[i,j]=s.hit(cx+u*wd/2,cz+v*h/2,0,back)
+        for _ in range(4): P[1:-1,1:-1]=.5*P[1:-1,1:-1]+.125*(P[2:,1:-1]+P[:-2,1:-1]+P[1:-1,2:]+P[1:-1,:-2])
+        N=np.stack([gf(N[...,i],2,mode='nearest') for i in range(3)],-1); N/=np.linalg.norm(N,axis=-1,keepdims=True); e=np.linspace(-1,1,n); b=((1-np.abs(e)**4)[:,None]*(1-np.abs(e)**4)[None])**.6; P=P+N*(off+puff*b)[...,None]
+        g=P.reshape(-1,3); f=grid(n,n); 
+        if (normals(g,f)*N.reshape(-1,3)).sum()<0: f=[x[::-1] for x in f]
+        U=np.array([(rect[0]+rect[2]*(x//n)/(n-1),rect[1]+rect[3]*(x%n)/(n-1)) for q in f for x in q]); s.L.append(thick(g,f,U,s.near(g),t+puff*.0)); return P
+    def top(s,rect,low,wide=.17,slack=.003):
+        """what is worn under the coat, only where the open neck shows it"""
+        NS=int(D['sizes'][0]); P=np.load(WORK+'coat_sim.npz')['Q'][:NS].copy(); f=[tuple(int(i) for i in t) for t in T[(T<NS).all(1)] if V[t,2].min()>low and np.abs(V[t,0]).max()<wide]; u=np.unique(np.array(f)); ix={int(i):k for k,i in enumerate(u)}; f=[tuple(ix[i] for i in t) for t in f]; p=P[u]; p=p+normals(p,f)*slack
+        allbv=BVHTree.FromPolygons([tuple(q) for q in s.R],s.F); top_=s.R[s.neck][:,2].min()
+        for i in range(len(p)):
+            h,n,_,d=allbv.find_nearest(Vector(p[i])); sd=(Vector(p[i])-h).dot(n)
+            if sd>-.010 and d<.05 and p[i][2]<top_-.01: p[i]-=np.array(n)*(sd+.010)
+        x,z=V[u,0],V[u,2]; U=np.c_[rect[0]+rect[2]*np.clip(x/wide*.5+.5,0,1),rect[1]+rect[3]*np.clip((z-low)/(V[:NS,2].max()-low),0,1)]; s.L.append((p,f,U[np.array([i for t in f for i in t])],W[u]))
+    def disc(s,c,n,r,h,uv,ks=14):
+        n=n/np.linalg.norm(n); a=np.cross(n,[0,0,1.]); a/=np.linalg.norm(a); b=np.cross(n,a); P=[c+n*h*.7]
+        for rr,hh in((.62,h*.7),(.80,h),(1,h*.6),(1,-.001)):
+            for k in range(ks): th=2*np.pi*k/ks; P.append(c+n*hh+(a*math.cos(th)+b*math.sin(th))*r*rr)
+        f=[(0,1+(k+1)%ks,1+k) for k in range(ks)]+[(1+q*ks+k,1+q*ks+(k+1)%ks,1+(q+1)*ks+(k+1)%ks,1+(q+1)*ks+k) for q in range(3) for k in range(ks)]; P=np.array(P)
+        if normals(P,f)[0]@n<0: f=[x[::-1] for x in f]
+        s.L.append((P,f,np.tile(uv,(sum(map(len,f)),1)),s.near(P)))
+    def fur(s,P,N,mask,n,length,rect,seed=1,width=.0022,down=.5,segs=2):
+        """short ribbons growing out of a piece"""
+        from face_sculpt import strands
+        p,f,u,r=strands(P,N,None,mask,n,lambda q:length,lambda q,m:(0,0,-1),seed,width,segs,1.2,.004,down); u=np.c_[rect[0]+rect[2]*u[:,0],rect[1]+rect[3]*u[:,1]]; s.L.append((p,f,u[np.array([x for q in f for x in q])],s.near(P)[r]))
+    def put(s,uv,t=.0055,inner=.06,name=None,cloth=None):
+        """turns everything back to the A-pose and stores it as part_jacket and part_jackettrim"""
+        N=WHO.title(); keep=np.array([min(s.dH[list(f)].min(),s.dC[list(f)].min(),s.dN[list(f)].min()) for f in s.F])<inner; X=thick(s.R,s.F,uv,s.w,t,keep); Pa=skin(X[0],X[3],s.arms,True); Pa=armpit(Pa,np.vstack([s.A,s.A-normals(s.A,s.F)*t]),s.F,None); store('jacket',Pa,X[1],X[2],X[3],'M_%s_Jacket'%N)
+        T_=concat(s.L); store('jackettrim',skin(T_[0],T_[3],s.arms,True),T_[1],T_[2],T_[3],'M_%s_JacketTrim'%N); print('jacket',sum(len(f)-2 for f in X[1]),'trim',sum(len(f)-2 for f in T_[1]))
+def stitch(d,at,w=.0011): return np.exp(-((d-at)/w)**2)
