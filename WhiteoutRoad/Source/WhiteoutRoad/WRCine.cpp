@@ -134,7 +134,26 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	// come in from the side the stage is normally filmed from, a little off the line, on a long lens
 	FVector Toward = (D->Origin + D->Shots[0].Pos) - Head;
 	Toward.Z = 0.f;
-	Toward = Toward.GetSafeNormal().RotateAngleAxis(26.f, FVector::UpVector);
+	const FVector Line = Toward.GetSafeNormal();
+	Toward = Line.RotateAngleAxis(26.f, FVector::UpVector);
+	if (bLookReal)
+	{
+		// from whichever side nobody stands in the way
+		float Best = -1.f;
+		for (const float Turn : { 26.f, -26.f, 0.f, 48.f, -48.f, 70.f, -70.f })
+		{
+			const FVector Way = Line.RotateAngleAxis(Turn, FVector::UpVector);
+			float Clear = 1000.f;
+			for (const TPair<FString, TObjectPtr<USceneComponent>>& O : Figures)
+			{
+				if (!O.Value || O.Value == Fig || !O.Value->IsVisible()) { continue; }
+				const FVector To = (O.Value->GetComponentLocation() - Fig->GetComponentLocation()) * FVector(1, 1, 0);
+				if (FVector::DotProduct(To, Way) > 20.f && To.Size() < 480.f) { Clear = FMath::Min(Clear, (float)(To - Way * FVector::DotProduct(To, Way)).Size()); }
+			}
+			if (Clear > 85.f) { Toward = Way; break; }
+			if (Clear > Best) { Best = Clear; Toward = Way; }
+		}
+	}
 	if (bLookReal && Fig->GetAttachParent() == RealBus && RealBus)
 	{
 		// pinned at the wheel: from the hole where the windscreen was

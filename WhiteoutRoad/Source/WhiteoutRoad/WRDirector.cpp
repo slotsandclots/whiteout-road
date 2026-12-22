@@ -16,6 +16,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
@@ -888,6 +889,36 @@ void AWRDirector::BuildSnow()
 		C->SetMaterial(0, FlakeMat);
 		SnowFlakes.Add(C);
 	}
+	if (!bRealWreck) { return; }
+	UMaterialInterface* Soft = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineMaterials/Widget3DPassThrough_Translucent.Widget3DPassThrough_Translucent"));
+	UTexture2D* Speck = Soft ? UTexture2D::CreateTransient(32, 32, PF_B8G8R8A8) : nullptr;
+	if (!Speck) { return; }
+	Speck->SRGB = false;
+	FColor* Px = static_cast<FColor*>(Speck->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));
+	for (int32 i = 0; i < 1024; ++i)
+	{
+		const float D = FVector2D((i % 32) - 15.5f, (i / 32) - 15.5f).Size() / 15.f, A = FMath::Square(FMath::Clamp(1.f - D * D, 0.f, 1.f));
+		Px[i] = FColor(255, 255, 255, FMath::RoundToInt32(A * 255.f));
+	}
+	Speck->GetPlatformData()->Mips[0].BulkData.Unlock();
+	Speck->UpdateResource();
+	UMaterialInstanceDynamic* SoftMat = UMaterialInstanceDynamic::Create(Soft, this);
+	SoftMat->SetTextureParameterValue(TEXT("SlateUI"), Speck);
+	SoftMat->SetScalarParameterValue(TEXT("OpacityFromTexture"), 1.f);
+	SoftMat->SetVectorParameterValue(TEXT("TintColorAndOpacity"), FLinearColor(0.42f, 0.48f, 0.60f, 0.6f));
+	for (int32 i = 0; i < Flakes.Num(); ++i)
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetupAttachment(Root);
+		C->SetStaticMesh(Plane);
+		C->SetMaterial(0, SoftMat);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCastShadow(false);
+		C->SetRelativeLocation(FVector(0, 0, -10000));
+		C->RegisterComponent();
+		SoftFlakes.Add(C);
+	}
 }
 
 // ------------------------------------------------------------------ putting people and the car on a stage
@@ -1090,8 +1121,14 @@ void AWRDirector::UpdateSnow(float Dt)
 	const FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
 	const int32 Active = FMath::RoundToInt32(Flakes.Num() * SnowAmount);
-	const bool bSnowParked = Active == LastActive;
+	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
+	const bool bSnowParked = Active == LastActive && bSoft == bSoftSnow;
 	LastActive = Active;
+	if (bSoft != bSoftSnow)
+	{
+		for (UStaticMeshComponent* C : (bSoftSnow ? SoftFlakes : SnowFlakes)) { C->SetWorldLocation(FVector(0, 0, -10000)); }
+		bSoftSnow = bSoft;
+	}
 
 	for (int32 i = 0; i < Flakes.Num(); ++i)
 	{
@@ -1106,7 +1143,15 @@ void AWRDirector::UpdateSnow(float Dt)
 			const FVector In = Dry->GetComponentTransform().InverseTransformPosition(P);
 			if (FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f) { P = FVector(0, 0, -10000); }
 		}
-		if (i < Active || !bSnowParked) { SnowFlakes[i]->SetWorldLocation(P); }
+		if (bSoft && i < Active && P.Z > -9000.f)
+		{
+			// nothing right in front of the lens; further off, small, and longer the faster it goes past
+			const FVector To = CamPos - P, Go = (Wind + FVector(0, 0, -F.Speed)) * 0.55f;
+			const float Size = 0.015f * (0.7f + 0.6f * FMath::Frac(i * 0.618f)) * FMath::SmoothStep(110.f, 260.f, (float)To.Size());
+			if (Size < 0.001f) { P = FVector(0, 0, -10000); }
+			else { SoftFlakes[i]->SetWorldScale3D(FVector(Size * (1.f + (float)Go.Size() / 260.f), Size, 1.f)); SoftFlakes[i]->SetWorldRotation(FRotationMatrix::MakeFromZX(To, Go).Rotator()); }
+		}
+		if (i < Active || !bSnowParked) { (bSoft ? SoftFlakes : SnowFlakes)[i]->SetWorldLocation(P); }
 	}
 }
 
@@ -1134,6 +1179,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	TickCine(Dt);
 	UpdateCamera(Dt);
 	if (!bWalking) { TickFigures(Dt); } // on a walk TickWalk moves whoever came along
+	TickHolds();
 	UpdateSnow(Dt);
 
 	for (int32 i = 0; i < FlickerLights.Num(); ++i)

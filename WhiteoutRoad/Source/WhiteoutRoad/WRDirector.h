@@ -222,6 +222,9 @@ private:
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RealBus;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealHazard;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealFill;
+	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealRim;
+	/** What a survivor carries: hangs from the hand. */
+	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> RealCase;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FrostMat;
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> RealScrollers;
 	/** The bus of the crash sequence: no snow falls inside it. */
@@ -233,10 +236,19 @@ private:
 	void ReadyRealWreck();
 	void JumpSequence();
 	/** Somebody getting out of the bus: a movement out of the windscreen, then an unsteady walk to their place in the ring. */
-	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; /** Which way out of the windscreen, in degrees, so that nobody ends up where somebody else stands. */ float Angle = 0.f; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; };
+	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; };
 	TArray<FRealLeaver> RealLeavers;
 	TMap<FString, TSharedPtr<struct FWRMove, ESPMode::ThreadSafe>> RealMoves;
-	void AddLeaver(const FString& Who, const FString& Move, float T0, float Rate, bool bSwap, float Side, float Pace);
+	/** A movement of data/moves.json, read once. */
+	TSharedPtr<struct FWRMove, ESPMode::ThreadSafe> RealMove(const FString& Move);
+	/** Fills in how this person stands about in the cold ("stand" in wreck_people.json). */
+	void HoldOf(const FString& Who, float Weight, struct FWRMoveState& St);
+	void SetupMoveAnim(USkeletalMeshComponent* Base, const FString& Who);
+	/** Everybody standing at the wreck: hunched, holding an arm, on their knees; nobody in step. */
+	void TickHolds();
+	void TickCase();
+	void AddLeaver(const FString& Who, const FString& Move, float T0, float Rate, bool bSwap, float Pace);
+	void CheckPops(float T);
 	void TickLeavers(float T);
 	void EndLeavers();
 	/** Where the broken windscreen is, on the snow, pointing out of the bus. */
@@ -282,6 +294,12 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> SceneFill;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FlameMat;
 	UPROPERTY(Transient) TObjectPtr<UStaticMesh> FlameCard;
+	/** Houses, made by one shader on flat cards. See WRBuildings.cpp. */
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> WallMat;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> WallCard;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> GableCard;
+	void MakeWalls();
+	void BuildHouse(USceneComponent* Parent, const FWRJ& J);
 	/** Where the car stands. A real one longer than a van stands further back, so that its front, and not its middle, stays clear of the people. */
 	FVector CarStand(const FWRStageDef& D) const;
 	/** Sleeping in the car: it stands still, with its lamps off. */
@@ -372,6 +390,9 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UPointLightComponent>> FlickerLights;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> HazardLight;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> SnowFlakes;
+	/** The flakes of the realistic look: soft specks that face the camera, drawn out along the wind. */
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> SoftFlakes;
+	bool bSoftSnow = false;
 	UPROPERTY(Transient) TObjectPtr<UExponentialHeightFogComponent> Fog;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> Moon;
 	UPROPERTY(Transient) TObjectPtr<ACameraActor> Camera;

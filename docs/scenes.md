@@ -22,7 +22,7 @@ stand-ins with the wrong body, because no pack has the right one: hatchback, est
 
 ## `scenes`
 
-One entry for each stage (`campfire`, `roadside`, `car_interior`), and one for each opening that has a place of its own
+One entry for each stage (`campfire`, `roadside`, `car_interior`, `cabin`, `town_street`), and one for each opening that has a place of its own
 (`checkpoint`).
 
 | Field | Meaning |
@@ -40,10 +40,25 @@ One entry for each stage (`campfire`, `roadside`, `car_interior`), and one for e
 | `shots` | cameras: `from`, `look`, `fov`. The first is the wide one |
 | `roads`, `rails` | stretches of road and guard rail, `from` and `to` |
 | `trees` | random pines in `area`, none inside a `keep` box or within `r` of a `clear` line |
-| `snow` | the shaped snow around the people: `flat` places and `trails` of footprints |
+| `buildings` | houses, see below |
+| `snow` | one piece, or a list of pieces, of the shaped snow around the people: `flat` places and `trails` of footprints |
 | `fires` | `logs` width, light `cd`, and `flames` as `[x, y, width, height]` |
 | `rocks`, `bags`, `vehicles`, `lights` | things that stand there. A rock with `seat` is raised or sunk to that height |
 | `scroll` | the drive: pieces of road with trees that go by |
+
+## `buildings`
+
+`WRBuildings.cpp` makes them: walls drawn by one shader in centimetres, with solid roofs, corners and doors.
+
+| Field | Meaning |
+| --- | --- |
+| `at`, `yaw` | the middle of the house; the way its front faces |
+| `size` | along the front, front to back, height of the walls |
+| `of`, `color`, `trim` | `logs`, `boards`, `brick` or `plaster`; colour of the wall, and of frames and corners |
+| `windows` | `[columns, rows, width, height, height of the sill]`, on the front only |
+| `lit` | how many of the windows have light, 0 to 1; `seed` changes which |
+| `gable`, `chimney`, `porch` | height of a pitched roof (none: flat); a chimney; how deep a porch is |
+| `door` | `y` along the front. With `open` the light of the room falls out: `cd`, `cone`, `aim`, `pitch` |
 
 ## `crew_people.json`
 
@@ -52,6 +67,6 @@ body in other clothes and with other hair.
 
 ## What still has no realistic version
 
-- Stages: `cabin`, `town_street`, `coast` and the scavenging sites. They stay low-poly as a whole.
+- Stages: `coast` and the scavenging sites. They stay low-poly as a whole.
 - Things: a child, a wolf (only eyes in the dark), a tent (an army truck stands there instead), a plough blade, winter
   coats.

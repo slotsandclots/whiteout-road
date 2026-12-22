@@ -375,6 +375,13 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	}
 }
 
+/** This is rebuilt while it is being drawn, too late for this frame's layout: without this the new widgets have no size yet, and
+    whatever takes its colour from a function is bright pink for one frame. */
+void SWRHud::SettleNew()
+{
+	SlatePrepass(GetPrepassLayoutScaleMultiplier());
+}
+
 void SWRHud::Rebuild()
 {
 	UWRGame* G = Game();
@@ -431,6 +438,7 @@ void SWRHud::Rebuild()
 			Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Right).Padding(0, 0, 34, 26)[Text(TEXT("right-click to skip"), 12, ColDim, TEXT("Regular"), false)];
 		}
 		ChildSlot[Root];
+		SettleNew();
 		return;
 	}
 	if (Dir.IsValid() && Dir->IsMenu())
@@ -458,6 +466,7 @@ void SWRHud::Rebuild()
 		Root->AddSlot().VAlign(VAlign_Fill).HAlign(HAlign_Right).Padding(0, 86, 28, 28)[BuildEnding()];
 	}
 	ChildSlot[Root];
+	SettleNew();
 }
 
 // ------------------------------------------------------------------ status strip

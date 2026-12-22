@@ -141,6 +141,7 @@ void AWRDirector::InitRealScenes()
 					if (Hair.IsObj() && (Name == TEXT("Face") || Part.Has(TEXT("groom")))) { ScHair(Part, Hair); }
 				}
 			}
+			if (New.Vals[i].Has(TEXT("stand"))) { ScPut(Copy, TEXT("stand"), New.Vals[i][TEXT("stand")]); }
 			ScPut(WreckPeople, New.Keys[i], Copy);
 		}
 	}
@@ -327,6 +328,8 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		ApplyArtSurface(AddShape(G, Sphere, FVector(Cap[0].N(), 0, Top - 5.f), FRotator::ZeroRotator, FVector(Cap[1].N() / 50.0, Cap[2].N() / 50.0, 0.30), FLinearColor(0.8f, 0.84f, 0.92f)), TEXT("snow_ground"), 2.f);
 	}
 
+	for (const FWRJ& E : J[TEXT("buildings")].Arr) { BuildHouse(R, E); }
+
 	// ---------- stones, bags
 	for (const FWRJ& E : J[TEXT("rocks")].Arr)
 	{
@@ -368,7 +371,8 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Made->SetVolumetricScatteringIntensity(ScNum(L, TEXT("haze"), 0.5f));
 	}
 
-	if (J.Has(TEXT("snow"))) { BuildSceneSnow(R, J[TEXT("snow")], D); }
+	if (J[TEXT("snow")].IsObj()) { BuildSceneSnow(R, J[TEXT("snow")], D); }
+	for (const FWRJ& E : J[TEXT("snow")].Arr) { BuildSceneSnow(R, E, D); } // or several pieces
 	R->SetHiddenInGame(true, true); // UseLook shows it when the game is there
 }
 

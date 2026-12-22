@@ -174,7 +174,8 @@ Any `-WR...` flag skips the start screen; `-WRMenu` shows it anyway. Runs that p
 | `WRDirector` | Game mode, the seven sets, the car, the people, camera shots, snow, fades. |
 | `WRCine.cpp` | The cinematic layer of the director: title cards, who the camera looks at, the mirror shot, sound cues, and the staged sequences. |
 | `WRWreck.cpp` | The realistic wreck scene: bus, road, snow, people, light, the crash, and getting out. |
-| `WRScenes.cpp` | The realistic night camp, roadside stop and drive, built from `data/scenes.json`. |
+| `WRScenes.cpp` | The realistic scenes, built from `data/scenes.json`. |
+| `WRBuildings.cpp` | The houses in those scenes. |
 | `WRIntro.cpp` | Plays an acted intro written as data, `data/intro_<opening>.json`. See `docs/intro-format.md`. |
 | `WRPoseAnim` | Movement in code: standing, breathing, and the movements of `data/moves.json`. |
 | `WRArt.cpp` | Art slots: loads what `data/art.json` names, falls back to the basic-shape stand-in. |
