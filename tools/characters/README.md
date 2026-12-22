@@ -1,0 +1,19 @@
+# Our own characters
+
+Characters are made in Blender from the City Sample (MetaHuman) base people. Everything is scripted, so a change is a rerun.
+
+Work folder: `CHARACTER_WORK` (default `~/character-work`). `src/` in it holds the FBX files exported from Unreal. Needs `pip install bpy scipy scikit-image pillow`.
+
+Order: `body.py`, `jacket_sim.py`, `jacket_build.py`, `hat.py`, `boots.py`, `pants_sim.py`, `pants_build.py`, `belt.py` (after every rerun of the jacket or trousers), `face_build.py`, then `walt.py full,front,q,back` and `poses.py walk,sit,crouch,reach` to look at him, and `export.py outfit hat face`.
+
+`CHARACTER` picks the person (default `walt`). Everyone but Walt has a folder of their own in the work folder, with `src/` in it.
+
+Toby (`CHARACTER=toby`): `body.py`, `toby_face.py`, `toby_jacket.py`, `toby_pack.py` (after every rerun of the jacket: it presses the straps into it), `boots.py`, `pants_sim.py`, `pants_build.py`, then `toby.py full,q,rear` and `toby.py poses walk,sit,crouch,reach`, and `export.py outfit pack face`. His jacket needs no simulation, since down holds its own shape.
+
+- Clothes are draped with cloth simulation over the dressed body with the arms down, then turned back to the A-pose. That is what keeps them from looking moulded.
+- `face_sculpt.py` moves the pack's face by position only. The points, UVs and bone weights stay, so the face still talks and uses the pack's skin.
+- Moustache, brows and hair are thin strips in the face mesh (`M_Walt_Hair`).
+- `bonecheck.py` compares the bones of the export with the original. They must be equal.
+- In Unreal: put the FBX and PNG files in `_blender/import/` and run `import_walt.py`, then `import_toby.py` (it borrows Walt's cloth material).
+
+The FBX files, and the meshes made from them, are Epic content for Unreal projects only: never commit or publish them.

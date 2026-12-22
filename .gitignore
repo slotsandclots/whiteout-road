@@ -38,3 +38,7 @@ __pycache__/
 
 # Our own vehicles: built by tools/vehicles, imported on the PC
 /WhiteoutRoad/Content/Vehicles/
+
+# our own characters: made from Epic content, so only on this PC (see tools/characters/README.md)
+/WhiteoutRoad/Content/Characters/
+/_blender/
