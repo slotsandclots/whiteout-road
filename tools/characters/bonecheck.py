@@ -12,7 +12,10 @@ def rd(p):
                 if x.props[0] in(b'Lcl Translation',b'Lcl Rotation',b'Lcl Scaling',b'PreRotation'): q[x.props[0].decode()]=np.round(np.array(x.props[4:7],float),2).tolist()
             d[n]=(e.props[2].decode(),q)
     g=next(e for e in r.elems if e.id==b'GlobalSettings'); u=[(x.props[0].decode(),x.props[4]) for x in g.elems[1].elems if x.props[0].decode() in('UpAxis','FrontAxis','UnitScaleFactor','CoordAxis','FrontAxisSign','CoordAxisSign')]; return d,u
-PAIRS={'walt':(('shirt_open_collar','SK_Walt_Outfit'),('walt_face','SK_Walt_Face')),'toby':(('m_tal_unw_turtleneck','SK_Toby_Outfit'),('m_tal_unw_turtleneck','SK_Toby_Pack'),('m_005_nrw_FaceMesh','SK_Toby_Face'))}[WHO]
+PAIRS={'walt':(('shirt_open_collar','SK_Walt_Outfit'),('walt_face','SK_Walt_Face')),'toby':(('m_tal_unw_turtleneck','SK_Toby_Outfit'),('m_tal_unw_turtleneck','SK_Toby_Pack'),('m_005_nrw_FaceMesh','SK_Toby_Face'))}.get(WHO)
+if not PAIRS:
+    from lib import WEAR
+    PAIRS=((WEAR[0],'SK_%s_Outfit'%WHO.title()),(WEAR[4],'SK_%s_Face'%WHO.title()))
 for a,b in PAIRS:
     x,ux=rd(ROOT+'src/%s.fbx'%a); y,uy=rd(ROOT+'export/%s.fbx'%b); off=turn=0
     for n in x:
