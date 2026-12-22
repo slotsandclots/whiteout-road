@@ -1345,7 +1345,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		{ const FTransform B = RealBus->GetComponentTransform(); const FVector Eye = B.TransformPosition(FVector(676, 18, 168)), Eye1 = B.TransformPosition(FVector(664, 12, 164)), Him = At(-142, 4, 214); S.Cams.Add(WkCut(90.7f, Eye, Eye1, Him, Him, 34.f, 0.2f)); }
 		S.Cams.Add(WkCut(93.3f, W + FVector(-92, 56, 145), W + FVector(-70, 52, 145), W + FVector(430, 84, 122), W + FVector(430, 80, 122), 58.f, 0.2f));
 		S.Cams.Add(WkCut(96.6f, At(420, 40, 112), At(410, 42, 112), At(180, 54, 121), At(180, 54, 121), 53.f, 0.2f));
-		S.Cams.Add(WkCut(Denied - 0.25f, At(238, 20, 58), At(234, 23, 58), At(170, 96, 74), At(170, 96, 74), 40.f, 0.2f));
+		S.Cams.Add(WkCut(Denied - 0.25f, At(238, 20, 62), At(234, 23, 62), At(172, 97, 75), At(172, 97, 75), 42.f, 0.2f));
 		S.Cams.Last().Track = TEXT("toby"); S.Cams.Last().Stop = 5.6f;
 		S.Cams.Add(WkCut(100.7f, W + FVector(-64, 50, 145), W + FVector(-52, 47, 145), W + FVector(430, 78, 122), W + FVector(430, 70, 122), 58.f, 0.2f));
 		S.Cams.Add(WkCut(WkLurch, W + FVector(-52, 47, 145), W + FVector(-30, 42, 145), W + FVector(430, 70, 122), W + FVector(430, 50, 122), 58.f, 0.45f));
@@ -1662,7 +1662,7 @@ void AWRDirector::TickLeavers(float T)
 			St.LookYaw = L.LookNow + (FMath::Clamp(Toward(Exit.TransformPosition(FVector(-60, 30, 0))) - L.BodyNow, -70.f, 70.f) - L.LookNow) * 0.8f * Flinch * (1.f - FMath::SmoothStep(WkLurch + 1.3f, WkLurch + 2.f, T));
 			// their ways of standing look at the ground: when they answer somebody, they lift their faces
 			const auto During = [T](float A, float B) { return FMath::SmoothStep(A, A + 0.8f, T) * (1.f - FMath::SmoothStep(B, B + 0.8f, T)); };
-			const float Up = L.Who == TEXT("dale") ? FMath::Max(During(83.6f, 90.8f), During(WkLurch + 3.6f, 999.f)) : L.Who == TEXT("mara") ? During(86.4f, 91.f) : L.Who == TEXT("toby") ? 2.f * During(98.2f, WkLurch) : 0.f;
+			const float Up = L.Who == TEXT("dale") ? FMath::Max(During(83.6f, 90.8f), During(WkLurch + 3.6f, 999.f)) : L.Who == TEXT("mara") ? During(86.4f, 91.f) : L.Who == TEXT("toby") ? 1.1f * During(98.2f, WkLurch) : 0.f;
 			St.Nod = 6.f * TalkLoud(L.Who) - 16.f * Up;
 			if (L.Who == TEXT("toby") || L.Who == TEXT("irene"))
 			{
