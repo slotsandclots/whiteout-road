@@ -424,8 +424,8 @@ void AWRDirector::EndTalk()
 	Talk.Reset(); TalkWho.Reset(); TalkTime = 0.f;
 }
 
-/** How far left or right the voice is: where the head of the speaker is, seen from the camera. */
-float AWRDirector::VoicePan(const FString& Who) const
+/** How far left or right the voice is: where the head of the speaker is, seen from the camera. Away: how many metres off, if it is known. */
+float AWRDirector::VoicePan(const FString& Who, float* Away) const
 {
 	if (Who.IsEmpty() || !Camera || SeqFade > 0.98f) { return 0.f; }
 	FVector At = Who == TEXT("radio") && RealBus && !SeqNamed.FindRef(TEXT("bus")).IsValid() ? RealExit().GetLocation() : FVector::ZeroVector;
@@ -440,6 +440,7 @@ float AWRDirector::VoicePan(const FString& Who) const
 			if (Far < Best) { Best = Far; At = P; }
 		}
 	}
+	if (Away && !At.IsZero()) { *Away = FVector::Dist(At, Camera->GetActorLocation()) / 100.f; }
 	return At.IsZero() ? 0.f : 0.7f * FVector::DotProduct((At - Camera->GetActorLocation()).GetSafeNormal(), Camera->GetActorRightVector());
 }
 
@@ -960,6 +961,7 @@ void AWRDirector::UseLook()
 		bOwnHaze = !Air.Haze.Equals(Plain.Haze);
 	}
 	bLookReal = bReal;
+	if (SnowField) { SnowField->SetHiddenInGame(bReal && Look && Look->bNoField && !bWalking); }
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? (Look ? Look->Exposure : 0.9f) : 0.1f; }
 	if (RealStage) { RealStage->SetHiddenInGame(!(bRealIntro || CurStage == TEXT("bus_wreck")), true); }
 	ShowRealScene(bReal && !bWalking);
@@ -1326,8 +1328,12 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	Say(S, TEXT("talk_walt_road"), Road - 1.2f); // begins on his face; "where's the road" is on the road
 	Say(S, TEXT("talk_walt_hold_on"), Pull - 0.05f); // carries across the cut to the outside
 	Say(S, TEXT("talk_mara_heads_down"), Tip + 0.15f); // begins outside, over the picture of it going over
-	Say(S, TEXT("talk_toby_hello"), Hit + 1.f);
-	{ const float E = Say(S, TEXT("talk_mara_feel_hands"), WkBack + 0.9f); const float F = Say(S, TEXT("talk_mara_unclip"), E + 0.9f); Say(S, TEXT("talk_dale_glass_out"), F + 0.5f); }
+	// everything here follows the length of the recordings, so that a new voice does not run into the next one
+	{
+		const float Hello = Say(S, TEXT("talk_toby_hello"), Hit + 0.7f);
+		const float E = Say(S, TEXT("talk_mara_feel_hands"), FMath::Max(WkBack + 0.9f, Hello + 0.3f)), F = Say(S, TEXT("talk_mara_unclip"), E + 0.6f);
+		Say(S, TEXT("talk_dale_glass_out"), F + 0.3f);
+	}
 	Say(S, TEXT("wreck_2"), WkOut + 0.6f); // half a sentence, over him, the radio and the boy
 	Say(S, TEXT("talk_dale_what"), WkOut + 7.2f);
 	Say(S, TEXT("talk_vivian_case"), WkOut + 9.15f);
@@ -1742,7 +1748,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	WkCue(S, 0.f, [this]()
 	{
 		bSeqScroll = false; bRealStorm = true; SnowAmount = SnowTarget = 1.f; FogTarget = 0.035f;
-		if (Audio) { Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 0.7f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.45f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
+		if (Audio) { Audio->SetVoiceRoom(TEXT("bus")); Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 0.7f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.45f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
 	});
 	WkCue(S, Aisle, [this]() { bSeqScroll = true; }); // from here the bus stands and the land goes by
 	WkCue(S, Driver, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind3"), 0.7f); } });
@@ -1764,7 +1770,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	// from here on it is quiet between the voices
 	WkCue(S, WkBack, [this]() { SnowTarget = 1.f; FogTarget = 0.04f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.22f); } });
 	WkCue(S, Hit + 1.f, [this]() { SnowRun = FVector(-520, -260, 0); });
-	WkCue(S, WkOut, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.36f); } });
+	WkCue(S, WkOut, [this]() { if (Audio) { Audio->SetVoiceRoom(TEXT("out")); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.36f); } });
 	WkCue(S, WkOut + 0.3f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, TEXT("radio"), 0.35f); } });
 	WkCue(S, WkFilm(95.4f), [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); } });
 	// the wreck settles, and everybody hears it

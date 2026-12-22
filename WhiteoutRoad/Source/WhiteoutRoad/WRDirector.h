@@ -384,6 +384,9 @@ private:
 	void CheckPops(float T);
 	void TickLeavers(float Film);
 	void AimRealKey();
+	/** A weak light that is only there for the face in close-up, so that nobody speaks as a black shape against the light. */
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> FaceKey;
+	void AimFaceKey(bool bCloseUp);
 	/** The two-way radio of the crashed bus, once there is a model of it: the set, its lamp, the handset that swings. */
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> RealRadio;
 	UPROPERTY() TObjectPtr<USceneComponent> RealHandset;
@@ -452,6 +455,8 @@ private:
 		TSet<FString> VoicesAlways;
 		/** Whoever dies here is gone: the water took them. */
 		bool bNoBodies = false;
+		/** It has ground of its own: the snowfield under everything is put away, so that there can be something below 0. */
+		bool bNoField = false;
 		/** Spot number -> how the floor they are on is tilted. Nobody turns round there. */
 		TMap<int32, FRotator> Leans;
 		/** The player sits in a wrecked vehicle: where the hips are, and how it leans. */
@@ -647,6 +652,23 @@ private:
 	void HallOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	/** The ten nights in WRNights.inl: around a fire, in the room with the stove, in the car. */
 	friend struct FWRNight;
+	/** The last bridge, WRBridge.inl. bHold: the pin has just been given back. */
+	friend struct FWRBridge;
+	void BridgeIntro(FWRSequence& S, bool bHold);
+	void BridgeOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+
+	/** The endings you earn, acted (WREndings.inl). Null: this one is only read. */
+	friend struct FWREnding;
+	TSharedPtr<FWRSequence> BuildEnding();
+	/** The last picture of an acted ending is on the set. */
+	bool ShowsEnding() const;
+	/** What the moment on the set belongs to is over: another event, or no ending any more. */
+	bool PropsAreOld() const;
+	/** The scene leaves the set, for what the page shows next. */
+	void LeaveEnding();
+	void EndEnding();
+	void AddCandle(const FVector& At);
+	void DinerDoor();
 	void NightIntro(FWRSequence& S, const FString& EventId, const FVector& C);
 	void NightOutcome(FWRSequence& S, const FString& EventId, const FVector& C, const FString& ChoiceId, const FString& Text);
 	USceneComponent* AddDog(const FVector& At, float Yaw, bool bLies = false);
@@ -678,7 +700,7 @@ private:
 	void AddOpeningSubs(FWRSequence& S, bool bToVoice = false);
 	/** Puts a line of data/radio_lines.json at this second. Returns when it has been said. */
 	float Say(FWRSequence& S, const FString& Id, float At);
-	float VoicePan(const FString& Who) const;
+	float VoicePan(const FString& Who, float* Away = nullptr) const;
 	float LeaverT = 0.f;
 	/** The shot of the last picture, to notice a cut. */
 	int32 SeqCamWas = INDEX_NONE;
@@ -807,6 +829,8 @@ private:
 	UStaticMeshComponent* AddPuff(USceneComponent* Parent, const FVector& Loc, float Wide, float High, const FLinearColor& Color, float Opacity);
 	UPROPERTY(Transient) TObjectPtr<UExponentialHeightFogComponent> Fog;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> Moon;
+	/** The one plane of snow under every place. */
+	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> SnowField;
 	UPROPERTY(Transient) TObjectPtr<ACameraActor> Camera;
 
 	TMap<FString, FWRStageDef> Stages;

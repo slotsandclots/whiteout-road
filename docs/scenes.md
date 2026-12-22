@@ -29,6 +29,7 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | Field | Meaning |
 | --- | --- |
 | `on` | use the realistic look |
+| `nofield` | there is no snowfield under this place: what is built is its ground (the last bridge, over water) |
 | `moon`, `exposure` | strength of the moon; camera exposure |
 | `haze`, `moonfrom`, `moontint` | colour of the air; `[pitch, yaw]` and colour of the moon, or of the first daylight at the harbour |
 | `fill` | `[pitch, yaw, strength]` of the cold light that touches only people and vehicles, without shadows |
@@ -85,6 +86,8 @@ Where the player stands and the cameras are in the script.
 | `z`, `drift` | how high it starts (a ship's upper deck); how much snow lies against the wall, 0 to 1 |
 | `gable`, `chimney`, `porch` | height of a pitched roof (none: flat); a chimney; how deep a porch is |
 | `door` | `y` along the front. With `open` the light of the room falls out: `cd`, `cone`, `aim`, `pitch` |
+
+A building with `"in": "<id>"` hangs on the prop group with that id and moves with it (the ferry at `coast`).
 
 ## `nights`
 

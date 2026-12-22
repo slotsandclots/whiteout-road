@@ -114,7 +114,7 @@ const TALK_DB = -18;
 function talk(line, w) {
   let v = w.s; const ears = line.fx === 'ears';
   if (ears) { const a = 1 - Math.exp(-2 * Math.PI * 1100 / w.rate); for (let pass = 0; pass < 2; pass++) { let y = 0; v = v.map(x => (y += a * (x - y))); } }
-  v = level(v, w.rate, ears ? TALK_DB - 5 : TALK_DB); let peak = 0; for (const x of v) peak = Math.max(peak, Math.abs(x));
+  v = level(v, w.rate, (ears ? TALK_DB - 5 : TALK_DB) + (scene.talkDb || 0)); let peak = 0; for (const x of v) peak = Math.max(peak, Math.abs(x));
   const g = peak > 0.9 ? 0.9 / peak : 1, edge = Math.round(w.rate * 0.01);
   return { rate: w.rate, s: v.map((x, i) => x * g * Math.min(1, i / edge, (v.length - 1 - i) / edge)), log: [ears ? 'through ringing ears' : 'clean'], cut: null };
 }

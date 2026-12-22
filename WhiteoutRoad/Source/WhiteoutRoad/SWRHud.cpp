@@ -325,7 +325,7 @@ void SWRHud::OnNewScreen()
 		EndQueue.Reset(); EndIdx = 0; EndLeft = 0.f; bEndVoiced = false;
 		if (S.Type == EWRScreenType::Ending) { QueueEnding(0); }
 		// a staged sequence that already spoke this screen's text: go straight to the choices
-		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = bAlreadySaid = true; DoneClock = 1.f; }
+		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = bAlreadySaid = true; DoneClock = 1.f; EndQueue.Reset(); }
 		bWasBusy = D && D->IsBusy();
 		if (S.Type == EWRScreenType::Ration)
 		{
@@ -549,6 +549,11 @@ TSharedRef<SWidget> SWRHud::BuildStatus()
 	auto Low = [](int32 V, int32 Warn) { return V <= 0 ? ColRed : (V <= Warn ? ColAmber : ColText); };
 
 	Stat(TEXT("Day"), G->GetDay() > 0 ? FString::FromInt(G->GetDay()) : FString(TEXT("0")));
+	if (G->GetHoursLeft() >= 0)
+	{
+		const int32 Spare = G->GetHoursSpare();
+		Stat(TEXT("Harbor freezes in"), FString::Printf(TEXT("%d h"), G->GetHoursLeft()), Spare < 0 ? ColRed : (Spare < 4 ? ColAmber : ColText));
+	}
 	Stat(TEXT("Weather"), G->GetWeatherLabel());
 	const FWRJ& ResList = G->GetData()->Config[TEXT("resources")];
 	for (const FWRJ& R : ResList.Arr)

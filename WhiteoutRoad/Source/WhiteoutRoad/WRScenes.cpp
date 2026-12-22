@@ -289,6 +289,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	Look.Then = J[TEXT("then")].S();
 	for (const FString& Id : J[TEXT("only")].Strings()) { Look.Only.Add(Id); }
 	Look.bNoBodies = J[TEXT("nobodies")].B();
+	Look.bNoField = J[TEXT("nofield")].B();
 	for (const FWRJ& V : J[TEXT("voices")].Arr)
 	{
 		FWRShot Shot;
@@ -444,7 +445,11 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		ApplyArtSurface(AddShape(G, Sphere, FVector(Cap[0].N(), 0, Top - 5.f), FRotator::ZeroRotator, FVector(Cap[1].N() / 50.0, Cap[2].N() / 50.0, 0.30), FLinearColor(0.8f, 0.84f, 0.92f)), TEXT("snow_ground"), 2.f);
 	}
 
-	for (const FWRJ& E : J[TEXT("buildings")].Arr) { BuildHouse(R, E); }
+	for (const FWRJ& E : J[TEXT("buildings")].Arr)
+	{
+		USceneComponent* In = Look.Named.FindRef(E[TEXT("in")].S()).Get(); // part of something in the set that moves: the boat
+		BuildHouse(In ? In : R, E);
+	}
 
 	// ---------- people who only stand there
 	for (const FWRJ& E : J[TEXT("crowd")].Arr)
