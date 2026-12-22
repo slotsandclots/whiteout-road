@@ -109,7 +109,6 @@ body in other clothes and with other hair.
 
 ## What still has no realistic version
 
-- After the car is saved on the Ice Road, the lake still shows it tilted until the next screen.
 - Places: the Avalanche, Hospital and Funeral openings play in the room their intro ends in until the car, then outside at
   the cabin and in the town. The hospital's basement and garage and the lodge's garage are only told.
 - Things: a child, a wolf (only eyes in the dark), a tent (an army truck stands there instead), a plough blade, winter
