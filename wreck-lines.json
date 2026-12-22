@@ -1,0 +1,668 @@
+{
+ "note": "The wreck opening in the approved voices. Noble on the old film: \"Toby sounds like a grown man\". So six younger voices are designed for Toby, and his lines are recorded in each, beside the first-try Toby.",
+ "refs": {
+  "player": "player.wav",
+  "walt": "walt.wav",
+  "mara": "mara.wav",
+  "dale": "dale.wav",
+  "irene": "irene.wav",
+  "vivian": "vivian.wav",
+  "radio": "radio.wav",
+  "toby_first": "toby_first.wav",
+  "townsman": "townsman.wav",
+  "kid": "kid.wav",
+  "boy": "boy.wav"
+ },
+ "design": {
+  "toby_1": {
+   "voice": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already.",
+   "direction": "Nervous kid, talking a bit too fast, trying to sound fine."
+  },
+  "toby_2": {
+   "voice": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already.",
+   "direction": "Nervous kid, talking a bit too fast, trying to sound fine."
+  },
+  "toby_3": {
+   "voice": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already.",
+   "direction": "Nervous kid, talking a bit too fast, trying to sound fine."
+  },
+  "toby_4": {
+   "voice": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already.",
+   "direction": "Nervous kid, talking a bit too fast, trying to sound fine."
+  },
+  "toby_5": {
+   "voice": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already.",
+   "direction": "Nervous kid, talking a bit too fast, trying to sound fine."
+  },
+  "toby_6": {
+   "voice": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already.",
+   "direction": "Nervous kid, talking a bit too fast, trying to sound fine."
+  }
+ },
+ "jobs": [
+  {
+   "id": "talk_toby_like_this__toby_1",
+   "who": "toby_1",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here?",
+   "direction": "Nervous kid trying to sound casual, voice a little wobbly.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_like_this__toby_2",
+   "who": "toby_2",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here?",
+   "direction": "Nervous kid trying to sound casual, voice a little wobbly.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_like_this__toby_3",
+   "who": "toby_3",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here?",
+   "direction": "Nervous kid trying to sound casual, voice a little wobbly.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_like_this__toby_4",
+   "who": "toby_4",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here?",
+   "direction": "Nervous kid trying to sound casual, voice a little wobbly.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_like_this__toby_5",
+   "who": "toby_5",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here?",
+   "direction": "Nervous kid trying to sound casual, voice a little wobbly.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_like_this__toby_6",
+   "who": "toby_6",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here?",
+   "direction": "Nervous kid trying to sound casual, voice a little wobbly.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_like_this__toby_first",
+   "who": "toby_first",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Is it always like this up here?",
+   "direction": "Nervous kid trying to sound casual, voice a little wobbly.",
+   "every_take": true
+  },
+  {
+   "id": "talk_irene_forty_years",
+   "who": "irene",
+   "voice_text": "American woman of 67, a diner cook, warm, lived-in, slightly cracked voice.",
+   "text": "Forty winters, hon. No. Not like this.",
+   "direction": "Kind to the boy at first, then honest and uneasy.",
+   "every_take": true
+  },
+  {
+   "id": "talk_dale_too_fast",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "He's going too fast.",
+   "direction": "Low and tense, to himself, getting angry.",
+   "every_take": true
+  },
+  {
+   "id": "talk_walt_road",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Come on. Come on, where's the road?",
+   "direction": "Muttering under strain, peering through snow, rising worry.",
+   "every_take": true
+  },
+  {
+   "id": "talk_walt_hold_on",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Hold on! Everybody, hold on!",
+   "direction": "Bellowing over a roaring engine as the bus slides, raw terror.",
+   "every_take": true
+  },
+  {
+   "id": "talk_mara_heads_down",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "Heads down! Get your heads down!",
+   "direction": "Screaming an order to save lives, fierce and frantic.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_hello__toby_1",
+   "who": "toby_1",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "Terrified child in the dark, close to sobbing, louder the second time.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_hello__toby_2",
+   "who": "toby_2",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "Terrified child in the dark, close to sobbing, louder the second time.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_hello__toby_3",
+   "who": "toby_3",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "Terrified child in the dark, close to sobbing, louder the second time.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_hello__toby_4",
+   "who": "toby_4",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "Terrified child in the dark, close to sobbing, louder the second time.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_hello__toby_5",
+   "who": "toby_5",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "Terrified child in the dark, close to sobbing, louder the second time.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_hello__toby_6",
+   "who": "toby_6",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "Terrified child in the dark, close to sobbing, louder the second time.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_hello__toby_first",
+   "who": "toby_first",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "Terrified child in the dark, close to sobbing, louder the second time.",
+   "every_take": true
+  },
+  {
+   "id": "talk_mara_feel_hands",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "Hey. You, in the belt. Can you feel your hands?",
+   "direction": "Close and urgent, calm on purpose, breath still shaking.",
+   "every_take": true
+  },
+  {
+   "id": "talk_mara_unclip",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "Good. Then unclip it, and come on.",
+   "direction": "Relieved, brisk, pushing them to move.",
+   "every_take": true
+  },
+  {
+   "id": "talk_dale_glass_out",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "Glass is out. We can get out this way.",
+   "direction": "Calling to the others, forceful, out of breath.",
+   "every_take": true
+  },
+  {
+   "id": "talk_dale_what",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "Do not stop for what?",
+   "direction": "Alarmed and suspicious, demanding an answer from the radio.",
+   "every_take": true
+  },
+  {
+   "id": "talk_vivian_case",
+   "who": "vivian",
+   "voice_text": "American woman of 41, polished, smooth, expensive-sounding low voice.",
+   "text": "I have it. Nobody touches the case.",
+   "direction": "Sharp and possessive, out of breath, almost a snarl.",
+   "every_take": true
+  },
+  {
+   "id": "talk_mara_count",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "Three... Four... Five.",
+   "direction": "Counting people out loud, slowly, dread growing with each number.",
+   "every_take": true
+  },
+  {
+   "id": "talk_mara_forty_one",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "There were eleven of us.",
+   "direction": "Horror sinking in, voice shaking, almost breaking on the number.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_take_hand__toby_1",
+   "who": "toby_1",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Here. Take my hand.",
+   "direction": "Breathless and brave, helping somebody bigger than he is.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_take_hand__toby_2",
+   "who": "toby_2",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Here. Take my hand.",
+   "direction": "Breathless and brave, helping somebody bigger than he is.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_take_hand__toby_3",
+   "who": "toby_3",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Here. Take my hand.",
+   "direction": "Breathless and brave, helping somebody bigger than he is.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_take_hand__toby_4",
+   "who": "toby_4",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Here. Take my hand.",
+   "direction": "Breathless and brave, helping somebody bigger than he is.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_take_hand__toby_5",
+   "who": "toby_5",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Here. Take my hand.",
+   "direction": "Breathless and brave, helping somebody bigger than he is.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_take_hand__toby_6",
+   "who": "toby_6",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Here. Take my hand.",
+   "direction": "Breathless and brave, helping somebody bigger than he is.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_take_hand__toby_first",
+   "who": "toby_first",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "Here. Take my hand.",
+   "direction": "Breathless and brave, helping somebody bigger than he is.",
+   "every_take": true
+  },
+  {
+   "id": "talk_irene_driver",
+   "who": "irene",
+   "voice_text": "American woman of 67, a diner cook, warm, lived-in, slightly cracked voice.",
+   "text": "I'm all right. Where's the driver?",
+   "direction": "Shaken, waving off help, then suddenly worried.",
+   "every_take": true
+  },
+  {
+   "id": "talk_dale_wheel",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "Behind the wheel. Leave him there.",
+   "direction": "Hard and bitter, final.",
+   "every_take": true
+  },
+  {
+   "id": "talk_mara_breathing",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "He's breathing. His legs are caught.",
+   "direction": "Urgent and breathless, fear and hope together.",
+   "every_take": true
+  },
+  {
+   "id": "talk_irene_turn_on",
+   "who": "irene",
+   "voice_text": "American woman of 67, a diner cook, warm, lived-in, slightly cracked voice.",
+   "text": "Turn it back on.",
+   "direction": "Frightened, a plea and an order at once.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_1",
+   "who": "toby_1",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "I didn't touch it.",
+   "direction": "Bursts out, scared and defensive, a kid who thinks he is in trouble.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_2",
+   "who": "toby_2",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "I didn't touch it.",
+   "direction": "Bursts out, scared and defensive, a kid who thinks he is in trouble.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_3",
+   "who": "toby_3",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "I didn't touch it.",
+   "direction": "Bursts out, scared and defensive, a kid who thinks he is in trouble.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_4",
+   "who": "toby_4",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "I didn't touch it.",
+   "direction": "Bursts out, scared and defensive, a kid who thinks he is in trouble.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_5",
+   "who": "toby_5",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "I didn't touch it.",
+   "direction": "Bursts out, scared and defensive, a kid who thinks he is in trouble.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_6",
+   "who": "toby_6",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "I didn't touch it.",
+   "direction": "Bursts out, scared and defensive, a kid who thinks he is in trouble.",
+   "every_take": true
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_first",
+   "who": "toby_first",
+   "voice_text": "American schoolboy of 14, high, light, clear young voice that has not broken yet, a kid and not a man.",
+   "text": "I didn't touch it.",
+   "direction": "Bursts out, scared and defensive, a kid who thinks he is in trouble.",
+   "every_take": true
+  },
+  {
+   "id": "talk_vivian_lights",
+   "who": "vivian",
+   "voice_text": "American woman of 41, polished, smooth, expensive-sounding low voice.",
+   "text": "Lights. Down there.",
+   "direction": "Hushed and startled, pointing.",
+   "every_take": true
+  },
+  {
+   "id": "talk_dale_nobody_wave",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "Nobody wave.",
+   "direction": "Low, tense warning, barely moving his lips.",
+   "every_take": true
+  },
+  {
+   "id": "wreck_1",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "Repeat, this is not a drill. All units on Route nine, stand by.",
+   "direction": "Reading an official emergency message, fast and firm.",
+   "every_take": true
+  },
+  {
+   "id": "wreck_2",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "Ongoing situation north of the pass. Do not, repeat, do not stop for.",
+   "direction": "Reading an official emergency message, strain showing under the control.",
+   "every_take": true
+  },
+  {
+   "id": "wreck_3",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "County Four, County Four, what is your count? County Four?",
+   "direction": "Calling another station, worried, louder each time.",
+   "every_take": true
+  },
+  {
+   "id": "wreck_4",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "Residents are asked to remain calm and stay with their vehicles.",
+   "direction": "Reading an official message, too calm.",
+   "every_take": true
+  },
+  {
+   "id": "wreck_5",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "Ongoing situation. We are no longer able to.",
+   "direction": "Reading an official message, voice starting to fail.",
+   "every_take": true
+  },
+  {
+   "id": "player_4a27dc3a",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "Seven of us, with the driver. Out of eleven.",
+   "direction": "Counting heads out loud, shaken, the number landing hard."
+  },
+  {
+   "id": "irene_79ec242b",
+   "who": "irene",
+   "voice_text": "American woman of 67, a diner cook, warm, lived-in, slightly cracked voice.",
+   "text": "I've been along the seats. Five that won't wake up.",
+   "direction": "Out of breath, grieving, trying to keep steady."
+  },
+  {
+   "id": "player_216dbffd",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "Five and seven. That's twelve.",
+   "direction": "Working it out, slow and puzzled, uneasy."
+  },
+  {
+   "id": "irene_409b5029",
+   "who": "irene",
+   "voice_text": "American woman of 67, a diner cook, warm, lived-in, slightly cracked voice.",
+   "text": "Then I've done one twice. It's dark, hon.",
+   "direction": "Tired and gentle, brushing it aside."
+  },
+  {
+   "id": "player_3fd4ad99",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "Those headlights haven't moved. The engine's running. That's a car.",
+   "direction": "Spotting it, hope rising fast with each sentence."
+  },
+  {
+   "id": "player_f2cdd2ec",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "It runs. The keys are in it. It won't take all of us.",
+   "direction": "Thrilled at first, then the awful thought."
+  },
+  {
+   "id": "dale_900fc6c5",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "There's one ferry left. Port Ansel, four days from now. Miss it, and that's it.",
+   "direction": "Blunt, urgent, making everybody listen."
+  },
+  {
+   "id": "mara_16da693e",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "The bus is moving.",
+   "direction": "Sudden alarm, sharp."
+  },
+  {
+   "id": "player_f6f44f3d",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "Then we take what we can, and we're quick.",
+   "direction": "Decisive, urgent, rallying the others."
+  },
+  {
+   "id": "dale_c881b163",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "She's going! The nose is over the edge!",
+   "direction": "Bellowing a warning, terrified."
+  },
+  {
+   "id": "player_cdd6f731",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "One more. Quickly!",
+   "direction": "Desperate, shouting to hurry."
+  },
+  {
+   "id": "player_e9fb9f1c",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "Tins. Crackers. That's a child's lunchbox. Take it.",
+   "direction": "Grabbing things fast, then hit by the lunchbox, then forcing himself on."
+  },
+  {
+   "id": "player_d6452f95",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "On three. It's going to hurt.",
+   "direction": "Bracing somebody, tense and kind."
+  },
+  {
+   "id": "walt_16170d5c",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Just do it. Do it! Ah! Oh, that's my legs. Those are my legs. Thank you.",
+   "direction": "Screaming in pain in the middle, then sobbing with relief."
+  },
+  {
+   "id": "player_cc5d4305",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "First-aid box. It's still clipped by the door. Nobody's touched it.",
+   "direction": "Breathless find, relief."
+  },
+  {
+   "id": "player_59829de5",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "Evac supply. One more kick. There. Water, and ration bars.",
+   "direction": "Straining, kicking, then triumphant."
+  },
+  {
+   "id": "player_0243e46c",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "Ugh. Gas. It's coming. Hold the can still.",
+   "direction": "Spitting out gasoline, gagging, urgent."
+  },
+  {
+   "id": "player_9ea74893",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "Blankets. Jack handle. Wire, tape. That'll all fit under my arm.",
+   "direction": "Fast and breathless, grabbing things."
+  },
+  {
+   "id": "radio_fd0055cc",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
+   "direction": "Reading an official emergency message, firm and clear."
+  },
+  {
+   "id": "player_27083dc9",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "So it's true. Somebody write those stops down.",
+   "direction": "Stunned, then eager."
+  },
+  {
+   "id": "player_61ac77ee",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "That's it. Leave it. She's going!",
+   "direction": "Shouting for everyone to run."
+  },
+  {
+   "id": "player_db7ccb78",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "One at a time. Mind the slope.",
+   "direction": "Shepherding people, tense, breath shaking."
+  },
+  {
+   "id": "player_9883c458",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "That's it. That's every seat. I'm sorry.",
+   "direction": "Voice breaking, ashamed."
+  },
+  {
+   "id": "player_f83475f5",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "It weighs a ton. That's a week's water, that case.",
+   "direction": "Straining to lift, resentful."
+  },
+  {
+   "id": "vivian_2f31fc6d",
+   "who": "vivian",
+   "voice_text": "American woman of 41, polished, smooth, expensive-sounding low voice.",
+   "text": "You won't regret it.",
+   "direction": "Bright, relieved, too eager to please."
+  },
+  {
+   "id": "vivian_0c8d604c",
+   "who": "vivian",
+   "voice_text": "American woman of 41, polished, smooth, expensive-sounding low voice.",
+   "text": "I'll put it here. Gently. Please don't speak to me for a while.",
+   "direction": "Holding back tears, icy and trembling."
+  },
+  {
+   "id": "player_c757e8ff",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "Don't look in the mirror.",
+   "direction": "Tight, begging the others and himself."
+  },
+  {
+   "id": "player_f610942f",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "They're still standing there. All of them. They're just standing there.",
+   "direction": "Horrified, guilt choking him."
+  },
+  {
+   "id": "player_e86397a4",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "There goes the bus. We got everybody. Everybody who was left.",
+   "direction": "Relief that turns to grief."
+  },
+  {
+   "id": "player_3b760572",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "I can still see them. All of them. All right. Just drive.",
+   "direction": "Close to tears, forcing himself to go on."
+  }
+ ]
+}
