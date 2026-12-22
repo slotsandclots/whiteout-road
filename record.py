@@ -3,7 +3,7 @@
   <Folder>\\env\\Scripts\\python.exe record.py --folder <Folder> --lines <jobs.json> --refs <Folder>\\refs --out <Folder>\\<name>
 
 jobs.json: refs {person: file in --refs}; design {person: {voice, text, direction}} for voices to invent first;
-jobs [{id, who, voice_text, text, direction, dbfs, every_take}]. Files that already exist are kept, so it can be stopped and started again.
+jobs [{id, who, voice_text, text, direction, dbfs, every_take, direct}]. Files that already exist are kept, so it can be stopped and started again.
 Writes dry mono WAV files:
   voices/  the invented voices
   acted/   the delivery, <id>_<take>.wav
@@ -12,6 +12,7 @@ Writes dry mono WAV files:
   report.csv  every take: closeness to the own voice and to the nearest other one, letters per second, whether it was chosen
 A take is good when it is closer to its own voice than to anybody else's and has a believable speed. Lines without a good take are
 tried again, up to --takes. A job with every_take gets every take; --all-takes does that for the whole list.
+A direct job skips the second step: the acted take itself is measured and used. It keeps more breath, but drifts more between lines.
 """
 import argparse, csv, gc, json, os, shutil, time
 
@@ -34,12 +35,16 @@ from qwen_tts import Qwen3TTSModel
 
 plan = json.load(open(a.lines, encoding="utf-8"))
 jobs = plan["jobs"]
-for kind in ("voices", "acted", "spoken", "best"):
-    os.makedirs(os.path.join(a.out, kind), exist_ok=True)
+for folder in ("voices", "acted", "spoken", "best"):
+    os.makedirs(os.path.join(a.out, folder), exist_ok=True)
 
 
 def out(kind, name):
     return os.path.join(a.out, kind, name + ".wav")
+
+
+def kind(job):
+    return "acted" if job.get("direct") else "spoken"
 
 
 def save(path, s, rate, dbfs=-17):
@@ -122,10 +127,10 @@ for take in range(1, a.takes + 1):
             p.ref_spk_embedding = voices[j["who"]]
         return model.generate_voice_clone(text=[j["text"] for j in batch], language=["English"] * len(batch), voice_clone_prompt=prompts, max_new_tokens=limit)
 
-    run(f"spoken {take}", [(out("spoken", f"{j['id']}_{take}"), j) for j in left], speak)
+    run(f"spoken {take}", [(out("spoken", f"{j['id']}_{take}"), j) for j in left if not j.get("direct")], speak)
     again = []
     for j in left:
-        path = out("spoken", f"{j['id']}_{take}")
+        path = out(kind(j), f"{j['id']}_{take}")
         info = sf.info(path)
         speed = len(j["text"]) / (info.frames / info.samplerate)
         e = speaker(path)
@@ -146,7 +151,7 @@ for take in range(1, a.takes + 1):
     left = [j for j in left if a.all_takes or j.get("every_take") or j in again]
 
 for j in jobs:
-    shutil.copyfile(out("spoken", f"{j['id']}_{best[j['id']][1]}"), out("best", j["id"]))
+    shutil.copyfile(out(kind(j), f"{j['id']}_{best[j['id']][1]}"), out("best", j["id"]))
 with open(os.path.join(a.out, "report.csv"), "w", newline="", encoding="utf-8") as f:
     table = csv.writer(f)
     table.writerow(["id", "take", "own_voice", "closest_other", "other", "letters_per_second", "good", "chosen"])

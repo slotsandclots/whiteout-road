@@ -1,0 +1,113 @@
+{
+ "note": "What makes the voices sound artificial? Noble (Dec 22) on the approved voices in the mix: \"Still sounds somewhat 'AI' and not natural\", about \"everything really\". This test leaves out the second step, describes the moment instead of naming emotions, and tries each line with and without hesitations.",
+ "refs": {
+  "player": "player.wav",
+  "walt": "walt.wav",
+  "mara": "mara.wav",
+  "dale": "dale.wav",
+  "irene": "irene.wav",
+  "vivian": "vivian.wav",
+  "toby": "toby.wav",
+  "townsman": "townsman.wav",
+  "waitress": "waitress.wav",
+  "kid": "kid.wav"
+ },
+ "jobs": [
+  {
+   "id": "player_breathing__plain",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "They're breathing. I can see it. Why is nobody moving?",
+   "direction": "A man crouched behind a car, whispering to himself because the people in the field might hear. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "player_breathing__loose",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "They're... they're breathing. I can see it. Why... why is nobody moving?",
+   "direction": "A man crouched behind a car, whispering to himself because the people in the field might hear. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "player_roof__plain",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "I hit the roof. I can taste blood. I'm over.",
+   "direction": "A man hanging upside down in his seat belt seconds after a crash, winded, working out where he is. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "player_roof__loose",
+   "who": "player",
+   "voice_text": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+   "text": "I... I hit the roof. Ugh. I can taste blood. I'm... I'm over.",
+   "direction": "A man hanging upside down in his seat belt seconds after a crash, winded, working out where he is. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "mara_eleven__plain",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "There were eleven of us.",
+   "direction": "A nurse standing in the snow who has just counted the living and come up short. She can hardly get it out. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "mara_eleven__loose",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "There were... there were eleven of us.",
+   "direction": "A nurse standing in the snow who has just counted the living and come up short. She can hardly get it out. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "toby_always__plain",
+   "who": "toby",
+   "voice_text": "American schoolboy of 15, light young voice that has only just started to break, a kid and not a man.",
+   "text": "Is it always like this up here?",
+   "direction": "A schoolboy on a bus in a storm, trying to sound casual to an old woman he has just met. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "toby_always__loose",
+   "who": "toby",
+   "voice_text": "American schoolboy of 15, light young voice that has only just started to break, a kid and not a man.",
+   "text": "Is it, um... is it always like this up here?",
+   "direction": "A schoolboy on a bus in a storm, trying to sound casual to an old woman he has just met. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "walt_hold__plain",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Hold on! Everybody, hold on!",
+   "direction": "A bus driver losing the wheel on ice, yelling over his shoulder to the passengers. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "walt_hold__loose",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Whoa, whoa... hold on! Everybody, hold on!",
+   "direction": "A bus driver losing the wheel on ice, yelling over his shoulder to the passengers. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "waitress_in__plain",
+   "who": "waitress",
+   "voice_text": "American woman in her fifties, warm small-town diner voice, bright and motherly.",
+   "text": "Come in, come in, you're letting the warm out! How many are you, hon?",
+   "direction": "A diner waitress calling across the room to strangers at the door, hands full, really pleased. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  },
+  {
+   "id": "waitress_in__loose",
+   "who": "waitress",
+   "voice_text": "American woman in her fifties, warm small-town diner voice, bright and motherly.",
+   "text": "Oh, come in, come in, you're letting the warm out! How many are you, hon?",
+   "direction": "A diner waitress calling across the room to strangers at the door, hands full, really pleased. It is a real moment caught on a microphone, not a performance: uneven, overlapping breaths, words slurred together, no announcer clarity.",
+   "direct": true
+  }
+ ]
+}
