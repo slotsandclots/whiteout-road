@@ -1127,8 +1127,8 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		Clear(*Waitress, At(800, 490), -90.f);
 		MoAct(M, *Waitress, 0.f, TEXT("pot_stand"), false, 0.f);
 		Still(0.f, FVector(300, 330, 150), FVector(650, 110, 108), 54.f);
-		FWRSeqCam& Full = Keep(4.6f, FVector(642, -34, 104), FVector(632, 196, 128), 54.f);
-		Full.Focus = 142.f; Full.Focus1 = 236.f; Full.FocusAt = 3.f; Full.Stop = 2.f;
+		FWRSeqCam& Full = Keep(4.6f, FVector(642, -34, 135), FVector(632, 196, 118), 54.f); // over the menu, through the clear part of the glass
+		Full.Focus = 150.f; Full.Focus1 = 236.f; Full.FocusAt = 3.f; Full.Stop = 2.f;
 	}
 	else if (ChoiceId == TEXT("warm"))
 	{
