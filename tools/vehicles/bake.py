@@ -3,10 +3,10 @@ python3 bake.py <vehicle> <set>     bakes one texture set (sets do not depend on
 python3 bake.py <vehicle> export    joins, writes the FBX and texture files to out/<vehicle>/ and <vehicle>_baked.blend to look at
 Textures per set: D colour under the paint, ORM = paint mask, roughness, metal, and N. The game tints where the mask is white, so one truck can have any paint.
 """
-import sys, importlib
+import sys, importlib, json
 from kit import *
 import weather
-KEEP = ('glass', 'lens', 'amber', 'lampred', 'reverse', 'snow', 'ice')         # these stay plain materials
+KEEP = ('glass', 'headglass', 'lens', 'amber', 'lampred', 'reverse', 'snow', 'ice')         # these stay plain materials
 
 
 def split(o, names, new):
@@ -29,7 +29,7 @@ def join(L, name):
 
 
 def bake(V, name, st):
-    groups, size = V.SETS[st]; bpy.ops.wm.open_mainfile(filepath=WORK + name + '.blend')
+    weather.use(V); groups, size = V.SETS[st]; bpy.ops.wm.open_mainfile(filepath=WORK + name + '.blend')
     L = [bpy.data.objects[g] for g in groups]
     for o in L: split(o, KEEP, 'lit')
     for o in list(bpy.data.objects):
@@ -40,9 +40,12 @@ def bake(V, name, st):
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.use_denoising = False; sc.view_settings.view_transform = 'Standard'
     for out, n in (('color', 10), ('rm', 10), ('normal', 4)):
         img = bpy.data.images.new('T_%s_%s' % (st, out), size, size, float_buffer=False); img.colorspace_settings.name = 'sRGB' if out == 'color' else 'Non-Color'
-        for m in o.data.materials: weather.nodes(m, out); t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t
+        for m in o.data.materials: weather.nodes(m, out, paint=getattr(V, 'BAKEPAINT', getattr(V, 'PAINT', None))); t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t
         sc.cycles.samples = n; bpy.ops.object.bake(type='NORMAL' if out == 'normal' else 'EMIT', margin=6, margin_type='EXTEND', use_clear=True)
         img.filepath_raw = WORK + 'T_%s_%s.png' % (st, {'color': 'D', 'rm': 'ORM', 'normal': 'N'}[out]); img.file_format = 'PNG'; img.save(); print(st, out, flush=True)
+    from PIL import Image
+    d = np.asarray(Image.open(WORK + 'T_%s_D.png' % st).convert('RGB').resize((512, 512), 0)) / 255.; k = np.asarray(Image.open(WORK + 'T_%s_ORM.png' % st).convert('RGB').resize((512, 512), 0))[..., 0] > 235
+    lin = np.where(d <= .04045, d / 12.92, ((d + .055) / 1.055) ** 2.4) @ (.2126, .7152, .0722); json.dump(float(np.mean(lin[k])) if k.sum() > 50 else 1, open(WORK + 'luma_%s.json' % st, 'w'))        # how bright the baked paint is: the game divides by it
     o.data.materials.clear(); o.data.materials.append(bpy.data.materials.new('M_' + st)); o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons)); bpy.ops.wm.save_as_mainfile(filepath=WORK + 'set_%s.blend' % st)
 
 
@@ -51,6 +54,12 @@ def boxuv(o, s):
     for p in o.data.polygons:
         a = max(range(3), key=lambda i: abs(p.normal[i])); i, j = [(1, 2), (0, 2), (0, 1)][a]
         for l in p.loop_indices: v = o.data.vertices[o.data.loops[l].vertex_index].co; u[l].uv = (v[i] / s, v[j] / s)
+
+
+def note(V, name):
+    """what import_vehicle.py needs to know: where it goes, its meshes, its texture sets and how bright the baked paint of each is"""
+    json.dump({'folder': '/Game/Vehicles/' + getattr(V, 'FOLDER', name.capitalize()), 'meshes': list(dict.fromkeys(list(V.PARTS) + [V.TRANS] + list(V.SNOW.values()))), 'paint': getattr(V, 'PAINT', (.47, .125, .012)),
+               'sets': {st: json.load(open(WORK + 'luma_%s.json' % st)) for st in V.SETS}}, open(WORK + 'out/' + name + '/vehicle.json', 'w'), indent=1)
 
 
 def export(V, name):
@@ -77,7 +86,7 @@ def export(V, name):
                 bpy.data.objects.remove(c)
             bpy.data.objects.remove(o)
         else: parts[dst].append(o)
-    tr = [bpy.data.objects['trans']] + [l for l in lit]
+    tr = [o for o in [bpy.data.objects.get('trans')] if o] + lit
     for l in tr: boxuv(l, 1)
     parts[V.TRANS] = tr
     for g, k in V.SNOW.items(): boxuv(bpy.data.objects[g], .8); parts.setdefault(k, []).append(bpy.data.objects[g])
@@ -85,7 +94,7 @@ def export(V, name):
     for m in bpy.data.materials: m.name = m.name if m.name.startswith('M_') else 'M_' + m.name
     for st in V.SETS:
         for k in 'D', 'N', 'ORM': shutil.copy(WORK + 'T_%s_%s.png' % (st, k), OUT)
-    bpy.ops.wm.save_as_mainfile(filepath=WORK + name + '_baked.blend')
+    note(V, name); bpy.ops.wm.save_as_mainfile(filepath=WORK + name + '_baked.blend')
     for o in final:
         o.data.transform(Matrix.Scale(100, 4)); act(o); bpy.context.scene.unit_settings.scale_length = .01
         bm = bmesh.new(); n = len(o.data.polygons)

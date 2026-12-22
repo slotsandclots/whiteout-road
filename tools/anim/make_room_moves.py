@@ -110,6 +110,15 @@ FUNERAL['emil_tie'] = dict(length=9.2, tracks=dict(
     handR=[[0, -7, 18, 38], [0.6, -7, 18, 38], [1.1, -19, 14, 48], [1.9, -18, 14, 47], [2.4, -7, 18, 38], [2.9, -7, 18, 38], [3.4, -20, 13, 50], [9.2, -19, 12, 48]],
     elbowL=[[0, 46, -24, 56], [9.2, 46, -24, 60]], elbowR=[[0, -46, -24, 56], [9.2, -46, -24, 60]]))
 # The stranger on the boards, on their back, one knee up. The head lifts when the knot is pulled.
+# Agnes in the corridor: her eyes follow the tracks at her left, a slow way along them and back
+arms = dict(handL=[[0, 5, 21, 98], [13, 5, 21, 98]], handR=[[0, -5, 23, 96], [13, -5, 23, 96]], elbowL=[[0, 32, -5, 108], [13, 32, -5, 108]], elbowR=[[0, -32, -5, 108], [13, -32, -5, 108]])
+HOSPITAL['agnes_tracks'] = dict(length=13, tracks=dict(arms,
+    hips=[[0, 2, 0, 95], [4, 1, 0, 95], [7, -1, 0, 94.6], [13, 1, 0, 95]], bend=[[0, 8], [3.5, 10], [13, 8]], twist=[[0, -4], [5, -9], [13, -5]],
+    head=[[0, 32, -22], [2.4, 34, -26], [4.6, 26, -40], [6.4, 27, -42], [9, 33, -24], [13, 34, -22]]))
+# ... and then she looks up at whoever asked
+HOSPITAL['agnes_up'] = dict(length=5, tracks=dict({k: [[0] + v[0][1:], [5] + v[0][1:]] for k, v in arms.items()},
+    hips=[[0, 0, 0, 95], [5, 1, 0, 95]], bend=[[0, 8], [1.2, 4], [5, 5]], twist=[[0, -5], [1.4, 0], [5, 0]],
+    head=[[0, 33, -23], [.5, 30, -20], [1.3, 3, -2], [5, 5, 1]]))
 FUNERAL['lie_hurt'] = dict(length=9.3, tracks=dict(
     hips=keep([0, 0, 14], 9.3), lean=[[0, -84], [9.3, -84]], bend=[[0, 4], [0.9, 4], [1.3, 14], [2.2, 6], [3.1, 6], [3.5, 16], [4.6, 6], [9.3, 5]],
     head=[[0, -74, 6], [0.9, -74, 6], [1.3, -44, 0], [2.2, -70, 8], [3.1, -70, 8], [3.5, -40, 0], [4.8, -76, 14], [9.3, -78, 18]],
@@ -133,6 +142,32 @@ FUNERAL['irene_tray'] = dict(length=9.6, tracks=dict(
     head=[[0, 34, 0], [1.6, 40, 10], [2.8, 32, -4], [6.4, 32, 0], [7.5, 16, 38], [9.6, 16, 41]],
     handL=keep([17, 32, 103], 9.6), elbowL=keep([42, 0, 100], 9.6), elbowR=keep([-42, 0, 100], 9.6),
     handR=[[0, -6, 33, 109], [0.8, -6, 33, 108], [1.5, 2, 36, 108], [2.2, -8, 33, 109], [3.0, -8, 33, 108], [3.8, -1, 37, 108], [4.6, -7, 33, 109], [9.6, -7, 33, 108]]))
+
+# In the front pew. June looks back at who has come, then at her father. He gets as far as a half-turn.
+t = chair(11.0)
+t.update(twist=[[0, 0], [0.3, 0], [1.1, -38], [2.5, -38], [3.4, -16], [9.6, -15], [10.7, 0], [11, 0]], bend=[[0, 20], [1.1, 9], [2.5, 9], [3.5, 14], [9.6, 15], [11, 20]],
+         head=[[0, 26, -2], [0.2, 20, -6], [1.0, 0, -78], [2.5, 2, -80], [3.3, 4, -66], [6.6, 6, -68], [7.4, 16, -40], [8.2, 4, -66], [9.6, 6, -66], [10.7, 26, -4], [11, 26, -2]])
+FUNERAL['june_glance'] = dict(length=11.0, tracks=t)
+t = chair(4.6)
+t.update(twist=[[0, 0], [0.2, 0], [1.1, 26], [2.4, 25], [3.6, 0], [4.6, 0]], bend=[[0, 20], [1.1, 12], [2.4, 13], [3.7, 24], [4.6, 20]], head=[[0, 26, -2], [0.2, 22, 2], [1.0, 12, 52], [2.3, 14, 50], [3.5, 38, 2], [4.6, 26, -2]])
+FUNERAL['conrad_half'] = dict(length=4.6, tracks=t)
+# Over the hospital bed, one on each side, looking down at whoever lies in it and across at each other.
+def over(end, keys, head, twist):
+    """keys: [time, how far in: 0 upright, 1 bent over the bed]."""
+    return dict(hips=[[t, 0, -9 * k, 95 - 1.5 * k] for t, k in keys], lean=[[t, 2 + 14 * k] for t, k in keys], bend=[[t, 5 + 37 * k] for t, k in keys], head=head, twist=twist,
+                handL=[[t, 23 - 3 * k, 3 + 27 * k, 89 - 11 * k] for t, k in keys], handR=[[t, -23 + 3 * k, 3 + 27 * k, 89 - 11 * k] for t, k in keys],
+                elbowL=[[t, 40, -40 + 30 * k, 108] for t, k in keys], elbowR=[[t, -40, -40 + 30 * k, 108] for t, k in keys])
+HOSPITAL['toby_bed'] = dict(length=18.0, tracks=over(18.0, [[0, 0.9], [2, 0.96], [4.4, 1], [5.2, 0.86], [7.6, 0.88], [8.6, 0.97], [11, 1], [12.2, 0.88], [18, 0.86]],
+    [[0, 22, 36], [2, 26, 40], [4.2, 27, 38], [4.9, -10, 4], [7.3, -8, 2], [8.1, 26, 40], [10.6, 27, 38], [11.4, -12, 2], [13.2, -10, 2], [14.2, 24, 38], [18, 26, 38]], [[0, 4], [1.9, 6], [18, 6]]))
+HOSPITAL['mara_bed'] = dict(length=9.0, tracks=over(9.0, [[0, 0.7], [1.6, 0.8], [4, 0.9], [9, 0.84]], [[0, 24, -36], [1.1, 24, -38], [1.9, -8, 0], [3.2, -6, 0], [4.0, 24, -30], [6.4, 26, -34], [7.3, -8, 0], [9, -6, 0]], [[0, -4], [9, -4]]))
+HOSPITAL['mara_down'] = dict(length=6.0, tracks=over(6.0, [[0, 0.84], [1.0, 1], [3.2, 1], [4.6, 0.3], [6, 0.2]], [[0, -6, 0], [0.9, 24, -40], [3.2, 26, -41], [4.4, 14, -20], [6, 10, -10]], [[0, -4], [6, -2]]))
+# The last picture may run on after a line: a few quiet seconds more, so that nobody freezes.
+for name in ('conrad_lid', 'emil_tie', 'lie_hurt', 'vivian_case', 'june_door', 'irene_tray'):
+    m = FUNERAL[name]; end = m['length']; m['length'] = round(end + 3.4, 1)
+    small = dict(head=(3, -3), hips=(0.8, -0.4, -0.3), bend=(1.5,), twist=(-1.5,), lean=(0.6,))
+    for k, v in m['tracks'].items():
+        last = v[-1][1:]; d = small.get(k, (0,) * len(last)) if name != 'lie_hurt' or k == 'head' else (0,) * len(last)
+        v += [[round(end + 1.8, 2)] + [round(a + b, 2) for a, b in zip(last, d)], [round(end + 3.4, 1)] + last]
 
 def write(name, moves):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'moves_%s.json' % name)

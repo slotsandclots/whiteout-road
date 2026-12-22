@@ -363,6 +363,7 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 				bLineVoiced = Voice > 0.f;
 				// with a voice file the line lasts as long as the voice; without one it is timed by its length
 				LineLength = bLineVoiced ? Voice + D->Tune(TEXT("pace.pause"), 0.35f) : (1.6f + Lines[LineIdx].Text.Len() * 0.062f) * D->Tune(TEXT("pace.text"), 1.f);
+				LineLength += D->GetLineHold();
 				Rebuild();
 			}
 			LineClock += InDeltaTime;
@@ -602,6 +603,27 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 {
 	UWRGame* G = Game();
 	const FWRScreen& S = G->GetScreen();
+
+	if (bAlreadySaid && S.Type == EWRScreenType::Scene && S.Choices.Num() == 1 && !S.Notes.Num() && S.Because.IsEmpty() && S.Choices[0].Hint.IsEmpty())
+	{
+		// nothing left to read and one way on: a low strip, so the people of the acted scene stay in sight
+		TWeakObjectPtr<AWRDirector> Dir = Director;
+		const FString Id = S.Choices[0].Id;
+		TSharedRef<SBox> Go = SNew(SBox)
+		[
+			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&GoStyle()).IsEnabled(!S.Choices[0].bLocked)
+			.OnClicked_Lambda([Dir, Id]() { if (AWRDirector* D = Dir.Get()) { D->Choose(Id); } return FReply::Handled(); })
+			[Text(S.Choices[0].Label, 17, FLinearColor::White, TEXT("Bold"), false)]
+		];
+		Go->SetRenderOpacity(FMath::Clamp((DoneClock - 0.25f) / 0.6f, 0.f, 1.f));
+		BodyBox = Go;
+		return Panel(
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 28, 0)[Text(S.Title.ToUpper(), 12, ColDim, TEXT("Bold"), false)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 28, 0)[Go]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[BuildCorner()],
+			FMargin(18, 8), FLinearColor(0.f, 0.004f, 0.01f, 0.66f));
+	}
 
 	TSharedRef<SScrollBox> Paras = SNew(SScrollBox);
 	if (bAlreadySaid) {} // the acted scene said it: only what to do next

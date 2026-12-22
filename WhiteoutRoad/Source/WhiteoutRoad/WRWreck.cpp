@@ -101,6 +101,37 @@ void AWRDirector::InitRealWreck()
 		return;
 	}
 	WreckPeople = People[TEXT("people")];
+	// a person of our own ("else", see tools/characters) who is not on this machine yet looks the way they did before
+	const FWRJ Folk = WreckPeople;
+	for (int32 i = 0; i < Folk.Keys.Num(); ++i)
+	{
+		const FWRJ& Before = Folk[Folk.Vals[i][TEXT("else")].S()];
+		if (!Before.IsObj()) { continue; }
+		TSet<FString> Needs;
+		WkPaths(Folk.Vals[i], Needs);
+		int32 Gone = 0;
+		for (const FString& P : Needs) { Gone += FPackageName::DoesPackageExist(P) ? 0 : 1; }
+		if (Gone == 0) { continue; }
+		WreckPeople.Vals[i] = Before;
+		UE_LOG(LogWhiteout, Warning, TEXT("Art: our own '%s' is not on this machine (%d files missing), the earlier look stands in."), *Folk.Keys[i], Gone);
+	}
+	// a vehicle of our own ("else", see tools/vehicles) that is not on this machine yet gives its place to the ready-made one it replaced, in its own colour
+	FWRJ Vehicles = WreckArt[TEXT("vehicles")];
+	const FWRJ Made = Vehicles;
+	for (int32 i = 0; i < Made.Keys.Num(); ++i)
+	{
+		if (!Made.Vals[i].Has(TEXT("else"))) { continue; }
+		int32 Gone = 0;
+		for (const FWRJ& Part : Made.Vals[i][TEXT("parts")].Arr) { Gone += FPackageName::DoesPackageExist(Part.S()) ? 0 : 1; }
+		if (Gone == 0) { continue; }
+		FWRJ V = Made[Made.Vals[i][TEXT("else")].S()];
+		const int32 Paint = V.Keys.IndexOfByKey(TEXT("paint"));
+		if (Paint != INDEX_NONE) { V.Vals[Paint] = Made.Vals[i][TEXT("paint")]; }
+		Vehicles.Vals[i] = V; // nothing at all if there is no other: then it is simply not there
+		UE_LOG(LogWhiteout, Warning, TEXT("Art: our own '%s' is not on this machine (%d parts missing), '%s' stands in."), *Made.Keys[i], Gone, *Made.Vals[i][TEXT("else")].S());
+	}
+	const int32 AtVehicles = WreckArt.Keys.IndexOfByKey(TEXT("vehicles"));
+	if (AtVehicles != INDEX_NONE) { WreckArt.Vals[AtVehicles] = Vehicles; }
 	TSet<FString> Paths;
 	WkPaths(WreckArt, Paths); WkPaths(WreckPeople, Paths); Paths.Add(WkMood);
 	int32 Missing = 0;
@@ -195,7 +226,12 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 			Made = C;
 		}
 		const FWRJ& Mats = Part[TEXT("mats")];
-		for (int32 i = 0; i < Mats.Len(); ++i) { if (UMaterialInterface* M = RealMaterial(Mats[i])) { Made->SetMaterial(i, M); } }
+		for (int32 i = 0; i < Mats.Len(); ++i)
+		{
+			// our own faces name the slot: Unreal does not always keep the order Blender wrote them in
+			const int32 Named = Mats[i].Has(TEXT("slot")) ? Made->GetMaterialIndex(FName(*Mats[i][TEXT("slot")].S())) : INDEX_NONE;
+			if (UMaterialInterface* M = RealMaterial(Mats[i])) { Made->SetMaterial(Named == INDEX_NONE ? i : Named, M); }
+		}
 		Made->SetLightingChannels(true, true, false);
 		Made->RegisterComponent();
 		Keep(Made);
@@ -245,19 +281,25 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 		FString Mood = WkMood;
 		if (P[TEXT("mood")].S() == TEXT("glad"))
 		{
-			bool bGlad = false;
-			for (const TCHAR* Name : { TEXT("Crowd_Happy"), TEXT("Crowd_Smile"), TEXT("Crowd_Joy"), TEXT("Crowd_Content") })
-			{
-				const FString Path = FString(TEXT("/Game/CitySampleCrowd/Character/Anims/Facial/")) + Name;
-				if (FPackageName::DoesPackageExist(Path)) { Mood = Path; bGlad = true; break; }
-			}
-			if (!bGlad) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no smiling face for %s in Anims/Facial."), *Who); }
+			const FString Path = TEXT("/Game/CitySampleCrowd/Character/Anims/Facial/Crowd_Happy");
+			if (FPackageName::DoesPackageExist(Path)) { Mood = Path; }
+			else { UE_LOG(LogWhiteout, Warning, TEXT("Art: no smiling face for %s in Anims/Facial."), *Who); }
 		}
 		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance())) { A->Setup(WkLoad<UAnimSequence>(Mood), Phase * 2.3f); }
 		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: the face of %s will not move."), *Who); }
 	}
 	PoseReal(Base, Who, false, false, Phase);
 	return Base;
+}
+
+/** Another look on somebody's face, on a cut or in the dark: a clip of Anims/Facial, or none to keep the one they have. Held, it does not move any more: a smile that stays too long. */
+void AWRDirector::SetMood(const FString& Who, const TCHAR* Clip, bool bHeld)
+{
+	const TArray<TWeakObjectPtr<USkeletalMeshComponent>>* Heads = RealFaces.Find(Who);
+	if (!Heads) { return; }
+	const FString Path = FString(TEXT("/Game/CitySampleCrowd/Character/Anims/Facial/")) + (Clip ? Clip : TEXT(""));
+	UAnimSequence* Mood = Clip && FPackageName::DoesPackageExist(Path) ? WkLoad<UAnimSequence>(Path) : nullptr;
+	for (const TWeakObjectPtr<USkeletalMeshComponent>& H : *Heads) { if (UWRFaceAnim* A = H.IsValid() ? Cast<UWRFaceAnim>(H->GetAnimInstance()) : nullptr) { A->Wear(Mood, bHeld); } }
 }
 
 void AWRDirector::BeginTalk(const FString& Who, const FString& File, const FString& Text)
@@ -1341,7 +1383,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		TArray<USceneComponent*> Parts; Bus->GetChildrenComponents(true, Parts); // every window goes
 		for (USceneComponent* P : Parts) { const UStaticMeshComponent* C = Cast<UStaticMeshComponent>(P); if (C && C->GetStaticMesh() && C->GetStaticMesh()->GetName().Contains(TEXT("_Trans"))) { P->SetVisibility(false); } }
 	});
-	WkCue(S, Hit - 0.1f, [this]() { if (Audio) { Audio->StopOnce(); Audio->LiftDuck(); Audio->PlayOnce(TEXT("crash_bus"), 1.45f); } }, true); // the whole crash, from the hit to the last thing that falls
+	WkCue(S, Hit - 0.1f, [this]() { if (Audio) { Audio->StopOnce(); Audio->LiftDuck(); Audio->PlayOnce(TEXT("crash_bus"), 1.35f); } }, true); // the whole crash, from the hit to the last thing that falls
 	WkCue(S, Hit, [this]() { bSeqScroll = false; if (Audio) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); } });
 	WkCue(S, Black + 0.15f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true); // carries on into the picture
 	for (const float T : { Black + 0.9f, WkBack + 0.4f, 38.4f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("breath"), 0.6f); } }, true); }

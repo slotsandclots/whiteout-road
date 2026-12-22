@@ -4324,9 +4324,10 @@
               "@other|random There's something under the wiper. It's a check.",
               "@us How many dinners?",
               "@other|random One more than us.",
-              "@alone There's a check under the wiper. Two dinners."
+              "@alone There's a check under the wiper. Two dinners.",
+              "@you Their lights just went out. All of them."
             ],
-            "see": "She does not mind at all. Nobody comes after you. There is already a check under the windshield wiper, dry, although it is snowing. It is for one more dinner than there are people in the car.",
+            "see": "She does not mind at all. Nobody comes after you. There is already a check under the windshield wiper, dry, although it is snowing. It is for one more dinner than there are people in the car. Then every light in the diner goes out.",
             "fx": [
               {
                 "op": "morale",
@@ -4390,7 +4391,7 @@
           "@alone That's her. In the window booth. That's the kid.",
           "@kid Hi. Somebody stopped. I'm having pancakes. How many are you now?"
         ],
-        "see": "In the booth by the window, with her red snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
+        "see": "In the booth by the window, with her purple snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
       },
       {
         "mark": "kidFed",
@@ -4399,7 +4400,7 @@
           "@alone That's her. In the window booth. That's the kid.",
           "@kid Hi. Somebody stopped. I'm having pancakes. I've still got your blanket. How many are you now?"
         ],
-        "see": "In the booth by the window, with her red snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
+        "see": "In the booth by the window, with her purple snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
       }
     ],
     "weightIfFlag": [
@@ -4573,7 +4574,7 @@
               "@alone Oh, no. Oh, {left}. You're frozen right through.",
               "@left Can you see me yet?"
             ],
-            "see": "{left} is sitting against a marker post with snow up to the chest and frost on both eyes. You kneel there. Then, from the car, through the open door, the radio speaks.",
+            "see": "{left} is sitting against a marker post with snow up to the chest, the head bowed and the hood pulled down over the face. You kneel there. Then, from the car, through the open door, the radio speaks.",
             "fx": [
               {
                 "op": "res",
@@ -4756,7 +4757,7 @@
       "@radio Drive on. Do not stop for the child.",
       "@kid Hey! Hey, wait! How many are you?"
     ],
-    "see": "The radio says it before you see anything. Then the headlights find a mile marker, and a girl of about seven next to it in a red snowsuit, stamping her feet. She is a real, cold, frightened kid. Her nose has run and frozen on her lip. She is holding on to the post with one mitten.",
+    "see": "The radio says it before you see anything. Then the headlights find a mile marker, and a girl of about seven next to it in a purple snowsuit, stamping her feet. She is a real, cold, frightened kid. Her nose has run and frozen on her lip. She is holding on to the post with one mitten.",
     "choices": [
       {
         "id": "stop",
@@ -8558,8 +8559,8 @@
       "@clerk Good evening! Sit, sit. We kept them warm for you. Are we all home?",
       "@townsman All home.",
       "@townswoman All home.",
-      "@other|random They're still smiling. Nobody's stopped smiling. And that's not my name on the chair.",
-      "@alone They're still smiling. Nobody's stopped smiling. And that's not my name on the chair.",
+      "@other|random Why are they all still looking at us? And that's not my name on the chair.",
+      "@alone Why are they all still looking at us? And that's not my name on the chair.",
       "@clerk All settled? Then we'll put the lamps out, and read the names. Somebody answers for each one. You're Thomas Ware tonight. It's only a name. He won't mind."
     ],
     "see": "The church hall in the town. The lamps are lit and the doors stand open to the snow. People in their coats sit in rows with their hands on their knees, quite at ease, and an old register lies open on the clerk's table. On the back of every chair there is a paper with a name. There are exactly enough empty chairs for you. A row of coats hangs along the wall, more coats than people. Everybody smiles at you, warmly, and goes on smiling a little too long. Then the lamps go out, all but one small candle on the clerk's table.",
@@ -9645,7 +9646,8 @@
             "@you Give me your hand! Where'd she go? Her bag's still here."
           ]
         },
-        "voice": "paramedic"
+        "voice": "paramedic",
+        "chance": 0.5
       },
       {
         "mark": "vetHelped",
@@ -9670,7 +9672,8 @@
             "@you Grab my hand! Where is she? Why are the dogs all looking at the water?"
           ]
         },
-        "voice": "vet"
+        "voice": "vet",
+        "chance": 0.5
       },
       {
         "mark": "diggerHelped",
@@ -9695,7 +9698,8 @@
             "@you Take my hand! Where is he? There's only the shovel."
           ]
         },
-        "voice": "digger"
+        "voice": "digger",
+        "chance": 0.5
       },
       {
         "mark": "hunterHelped",
@@ -9720,7 +9724,8 @@
             "@you Reach! Reach for me! Where is he?"
           ]
         },
-        "voice": "hunter"
+        "voice": "hunter",
+        "chance": 0.5
       },
       {
         "mark": "hamHelped",
@@ -9745,7 +9750,8 @@
             "@you Give me your hand! Where is she? The radio's still talking."
           ]
         },
-        "voice": "ham"
+        "voice": "ham",
+        "chance": 0.5
       },
       {
         "mark": "ringerHelped",
@@ -9770,7 +9776,8 @@
             "@you Give me your hand! Keep yelling! Where are you? Keep yelling!"
           ]
         },
-        "voice": "ringer"
+        "voice": "ringer",
+        "chance": 0.5
       }
     ],
     "text": [
@@ -9815,6 +9822,9 @@
                 "flag": "leftFriend"
               },
               {
+                "op": "unflag"
+              },
+              {
                 "op": "ledger",
                 "name": "{met}",
                 "line": "Held the bridge at the Narrows. Did not cross."
@@ -9845,6 +9855,9 @@
               {
                 "op": "flag",
                 "flag": "leftFriend"
+              },
+              {
+                "op": "unflag"
               },
               {
                 "op": "ledger",
@@ -10727,11 +10740,12 @@
           },
           {
             "text": [
-              "@actor I've got it. Go on.",
+              "@actor I've got it! Drive!",
               "@you Halfway. Keep it down.",
-              "@actor I can't feel it. How long have I been out here?"
+              "@actor The handle's iced up! I can't... Go! Just go!",
+              "@you Hold on. Everybody hold on."
             ],
-            "see": "Halfway over, the handle starts to turn the other way. {actor} is still holding it, and does not seem to notice. Then the hood lifts, very slowly, until there is nothing in the windshield but snow.",
+            "see": "{actor} holds it until the ice on the handle takes it away. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
             "w": 4,
             "if": {
               "actorOver": true
@@ -11981,7 +11995,7 @@
               "@other|random It's only the ditch. Climb! Give me your hand!",
               "@you My boot's full. I can't feel my foot."
             ],
-            "see": "You go after a scrap of red at the bottom of the bank. It is a rag on a wire. The ditch under it is not frozen all the way through.",
+            "see": "You go after a scrap of purple at the bottom of the bank. It is a rag on a wire. The ditch under it is not frozen all the way through.",
             "fx": [
               {
                 "op": "hurt",

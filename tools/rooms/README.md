@@ -22,17 +22,19 @@ Needs Python with `bpy` (Blender as a package), `numpy` and `pillow`. `ROOM_WORK
 
 Copy `<work>/export/diner` to `_blender/import/diner` next to the Unreal project, then run
 
-    UnrealEditor-Cmd WhiteoutRoad.uproject -run=pythonscript -script="<repo>/tools/rooms/import_room.py diner"
+    UnrealEditor-Cmd WhiteoutRoad.uproject -EnablePlugins=PythonScriptPlugin -run=pythonscript -script="<repo>/tools/rooms/import_room.py diner"
 
-Its last line must read `0 faults`. It checks the size and side of every model against Blender's.
+Its last line must read `0 faults`. It checks the size and side of every model against Blender's. Only then does it write the
+asset `Ready`, without which the game keeps the plain set, and removes the import folder.
 
 ## In the game
 In `data/scenes.json` a place can have two sets: `set`, made of boxes, and `own`, made of our models. `own` is used when every
-one of its models has been imported, otherwise `set`. `export.py` writes only `own`; cameras, spots and the rest of the scene
+one of its models and `Ready` have been imported, otherwise `set`. `export.py` writes only `own`; cameras, spots and the rest of the scene
 belong to the event.
 
 A prop with `"shape": "model"` and a `"mesh"` is one of ours. `ScenePart("diner", id)` finds a part by name.
 `DouseLamps("diner", true)` puts out every lamp and everything that glows at once.
 What the acted scene brings itself is in `ACTED` in `diner.py`: the front door, the laid places and the coffee pot. It uses our
 models for them too (`DinerModel` in WRMoments.cpp).
-Names in the diner: `kitchen_door open_sign hatch_bell receiver order_pad gas_can`, `lamp1..5 globe1..5 coat1..6 mug6..8 plate6 box1..8`.
+Names in the diner: `kitchen_door open_sign hatch_bell receiver order_pad gas_can`, `lamp1..5 globe1..5 coat1..5 mug6..8 plate6 box1..8`.
+`STAGE` in `diner.py` holds what the place needs beside the room: where it stays dry, the snow outside, the air.
