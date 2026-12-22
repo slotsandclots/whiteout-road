@@ -1257,7 +1257,8 @@ void AWRDirector::UpdateSnow(float Dt)
 	// driven snow catches what light there is: outside it stands paler than the night, so that the ground runs out into it instead of ending at an edge. A scene with a haze of its own keeps it
 	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f)); }
 
-	FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	// on the move the snow has to come at least as fast as the ground (1300 a second; the box it flies in is 0.55 of the size, and so is its pace)
+	FVector Wind(-90.f - 260.f * SnowAmount - (bSeqScroll && bLookReal ? 2500.f : CurStage == TEXT("car_interior") && !IsParked() ? 900.f : 0.f), 40.f, 0.f);
 	Wind *= Tune(TEXT("look.blow"), 1.f);
 	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
