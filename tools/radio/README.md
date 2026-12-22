@@ -40,3 +40,5 @@ Loudness of the loud half of a file: lines -25 dBFS, bursts -28, bed -42. Narrat
 
 A line can have its own `voice` and `pace`, and `"fx": "glass"` for somebody speaking outside a closed car window instead of on a radio.
 The Checkpoint's two lines: `node tools/radio/radio_fx.js --scene checkpoint --say`.
+
+What the survivors say in the wreck is the scene `wreck_talk`: `"fx": "dry"` is a clean voice at the level of speech, `"fx": "ears"` the same voice through ringing ears. `when` says where a line belongs in the picture: `node tools/radio/radio_fx.js --scene wreck_talk --say`.
