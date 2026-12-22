@@ -1,22 +1,22 @@
 # Intros for the other five openings: shot lists
 
-All five are written (`data/intro_<opening>.json`, format in `docs/intro-format.md`). P1 to P4 are the four `cinematic` paragraphs in `data/opening_<id>.json`, played word for word.
+All five are written (`data/intro_<opening>.json`, format in `docs/intro-format.md`). There is no narrator (Noble, Dec 22): in the finished intros people talk to each other, and their lines are in the intro file itself (`talk`). P1 to P4 are the four `cinematic` paragraphs of the first plan.
 Times assume about 2.8 spoken words a second, close to the Wreck. A line is never cut off, so cuts follow the voice: treat the times as targets.
 Camera heights are above the ground the people stand on. Lens is full-frame equivalent.
 
 **The first plan for every last shot** (the Avalanche and the Ice Road differ on purpose, so that they do not all end alike). Camera at 150 cm, 35 mm, slow push of 20 cm. A loose ring at three depths, one or two people with backs to us, heads and eyes on each other. One low warm source to the side or behind, long shadows toward the lens, weak cold fill so faces read, near-black behind. Idles out of step. One strong clothing colour.
 
-Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanche), Holt (Checkpoint), Walt (Hospital), Tove (Ice Road), Walt (Funeral).
+While they are trapped, people (`needsFreed`) are not seen, only heard: Gus and Walt (Avalanche), Holt (Checkpoint), Walt (Hospital), Tove (Ice Road), Walt (Funeral).
 
-## The Avalanche (as built, about 57 s)
+## The Avalanche (as built, about 77 s)
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
-| `steps`, P1 | 150 cm, 32 mm, slow drift | From beside the shuttle, its lamps and the skis in front, the lodge behind on the right. Two guests argue, one loads, Vivian carries her steel case towards us, Irene hugs herself on the porch, Dale stands at the steps, Priya far back looks up past us at the slope |
-| `hum`, P2 | 121 cm, 85 mm, then from inside the hall | Glasses tremble behind the bar and one walks off the edge. Cut: the slope through the hall window, Dale and Irene with their backs to us, Priya outside. A thin line runs along the ridge; Irene puts a hand to her mouth, Dale steps back, powder shows, Priya beats on the glass and shouts, then runs |
-| `white`, P3 | the same place, shaking | The window bursts inwards, the guests cover their faces, the lantern dies and a beam falls. White, then black and silence |
-| `under`, P4 | 21 cm, 24 mm, rolled 15 degrees | From under the table, our own arm and snow in the foreground: Vivian in the armchair, Irene sorting jars, Dale throwing timber, Priya's legs pass. No knocking until the narration has said "very quiet" |
-| `ring`, no text | low on the floor, away from the table, 32 mm | Three knocks: dust and jars jump, everybody looks down. A horn from the slope: they look there. The knocking comes back, harder, over the horn; powder sifts through the roof; Priya looks at Dale, the others at the roof. A crack uphill, and black on the same frame |
+| `steps` | 150 cm, 32 mm, slow drift, then 42 mm | From beside the shuttle, the lodge behind on the right. A guest and Walt, who drives the shuttle, disagree about skis; Vivian carries her steel case towards us. Cut: Priya asks Dale who took down her rope, and how many of his guests came back. He turns away |
+| `hum` | 121 cm, 85 mm, then from inside the hall | Glasses tremble behind the bar and one walks off the edge. Cut: the slope through the hall window, Dale and Irene with their backs to us, Priya outside. Dale says it is the wind; Irene says there is none. A thin line runs along the ridge; Irene puts a hand to her mouth, Dale steps back, powder shows, Priya beats on the glass and shouts, then runs |
+| `white`, no words | the same place, shaking | The window bursts inwards, Dale and Irene cover their faces, the lantern dies and a beam falls. White, then black and silence |
+| `under` | 21 cm, 24 mm, rolled 15 degrees | From under the table, our own arm and snow in the foreground: Vivian in the armchair, Irene sorting jars, Dale throwing timber, Priya's legs pass. Priya counts; Irene hears somebody breathing under the table, which is us; they work out that Walt was in the shuttle. Then the knocking |
+| `ring` | low on the floor, away from the table, 32 mm | Three knocks: dust and jars jump, everybody looks down. A horn from the slope: they look there. The knocking comes back, harder, over the horn; powder sifts through the roof; Priya looks at Dale, the others at the roof. Vivian: "Is it over?" Priya: "No." A crack uphill, and black on the same frame |
 
 The player has not met anyone yet, so the last view stays low and shows the people where the next screen describes them.
 
@@ -50,17 +50,17 @@ The player has not met anyone yet, so the last view stays low and shows the peop
 - **Changed from the plan:** nobody stands in a group, because the text says each person is alone. No knock on the glass, because it belongs to the later dilemma.
 - **Missing:** a hospital prop pack. Rooms and furniture are simple boxes with real surfaces and little light. Mara's splint is not modelled.
 
-## The Ice Road (as built, about 72 s)
+## The Ice Road (as built, about 93 s)
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
-| `drive`, P1 | carried by the truck, 28 mm | Truck and trailer alone on the ice. A second pair of tyre tracks runs beside ours and stops |
-| `pickup`, P2 | in the cab, 35 mm, then 24 mm | Joss in the headlights, thumb out; the truck brakes. Cut: Joss beside us, hands at the heater. The radio says the crossing is open and safe. Cut to the radio as it says it again, slower, and back to Joss, who looks at us |
-| `flags`, P3 | in the cab, 32 mm, then outside the side window, 50 mm | Marker flags on both sides, then one, then none. Joss looks down at the floor, then asks |
-| `crack`, P4 | 30 cm, 24 mm, then raised, 24 mm | A black line bursts towards us, stops, then runs under the lens in half a second; the truck brakes. Cut: cab and trailer from the side; the plates tilt, black water opens, the trailer goes under first |
-| `ring`, no text | the shore, 34 mm; the cab from outside, 40 mm; two views in the cab | Irene at the cook shack, Mara works on a man, Toby runs out, Dale lies flat far out with a lantern, Tove's tow truck is nose-down with its amber light on; beyond them, tilted headlights. Cut: the cab leans to Joss's side over black water and broken ice. Cut: water climbs over the boots. Cut: Joss, a hand on the door, looks at us |
+| `drive` | carried by the truck, 28 mm | Truck and trailer alone on the ice. A second pair of tyre tracks runs beside ours and stops. Tove on the radio: she flagged the ice herself this morning; do not stop for anything |
+| `pickup` | in the cab, 35 mm, then 24 mm | Joss in the headlights, thumb out; the truck brakes. Cut: Joss beside us, hands at the heater. The radio says the crossing is open and safe. Cut to the radio as it says it again, slower, and back to Joss, who asks why they said it twice |
+| `flags` | in the cab, 32 mm, then outside the side window, 50 mm | Marker flags on both sides, then one, then none. Joss looks down at the floor and asks if it should sing like that. The sister of the last scene is a brother now |
+| `crack` | 30 cm, 24 mm, then raised, 24 mm | A black line bursts towards us, stops, then runs under the lens in half a second; the truck brakes. Cut: cab and trailer from the side; the plates tilt, black water opens, the trailer goes under first |
+| `ring` | the shore, 34 mm; the cab from outside, 40 mm; two views in the cab | Irene at the cook shack, Mara works on a man, Toby runs out, Dale lies flat far out with a lantern, Tove's tow truck is nose-down with its amber light on; beyond them, tilted headlights. Cut: the cab leans to Joss's side over black water and broken ice. Cut: water climbs over the boots. Over these, Tove on the radio: it has her too. Cut: Joss, a hand on the door, to us: "Say something." |
 
-Tove is not seen or heard, only the tow truck. The narration was not shortened.
+Tove is not seen, only her truck; she is heard on the radio.
 
 ## The Funeral (as built, about 60 s)
 
