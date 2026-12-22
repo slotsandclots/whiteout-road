@@ -32,7 +32,7 @@ ROOMS = {
             {'sound': 'av_horn', 'who': 'walt', 'first': 5.6, 'every': 11, 'vol': 0.42}]},
         'dry': [[7660, -560, 0, 9340, -5, 450]]},
     'hospital': {
-        'origin': [0, 390000, 900], 'until': 'car', 'moon': 0.13, 'fill': [-30, 10, 0.25],
+        'origin': [0, 390000, 900], 'until': 'car', 'moon': 0.13, 'fill': [-30, 10, 0.1],
         'part': lambda at: at[1] > 2050, 'player': [-70, 2596],
         'shots': [
             {'from': [-130, 2508, 152], 'look': [420, 2504, 176], 'fov': 55},
@@ -45,7 +45,7 @@ ROOMS = {
         'origin': [0, 420000, 4], 'until': 'dilemma', 'then': 'church_steps', 'moon': 0.13, 'fill': [-30, 20, 0.3],
         'part': lambda at: True, 'player': [-146, -14],
         'shots': [
-            {'from': [-66, -18, 98], 'look': [330, 24, 72], 'fov': 70},
+            {'from': [-60, -18, 94], 'look': [330, 14, 98], 'fov': 74},
             {'from': [40, 74, 138], 'look': [240, -50, 100], 'fov': 56},
             {'from': [10, 40, 150], 'look': [360, -20, 146], 'fov': 58},
             {'from': [560, -120, 172], 'look': [120, 40, 140], 'fov': 62}],

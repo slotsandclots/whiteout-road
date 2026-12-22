@@ -21,6 +21,7 @@ for u in sorted(used):
         else: im.convert('RGB').save(OUT + f + '.jpg', quality=93, subsampling=0)
 json.dump({'folder': '/Game/Own/' + name.capitalize(), 'models': models, 'surfaces': surfaces}, open(OUT + 'room.json', 'w'), indent=1)
 print(len(models), 'models', tris, 'triangles', round(sum(os.path.getsize(OUT + f) for f in os.listdir(OUT)) / 1e6, 1), 'MB')
+if not getattr(room, 'SCENE', True): sys.exit()      # single things, not a place
 # the set as data/scenes.json wants it
 folder = '/Game/Own/%s/SM_' % name.capitalize()
 props = [{**({'id': p['id']} if p.get('id') else {}), 'shape': 'model', 'mesh': folder + p['model'], 'at': p['at'], **({'rot': [0, p['yaw'], 0]} if p['yaw'] else {})} for p in PLACED if p.get('id') not in room.ACTED]
