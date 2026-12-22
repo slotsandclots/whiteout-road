@@ -942,7 +942,10 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 				FInCarried R; R.By = By; R.Time = X.T; R.P0 = X.P0 - O; R.P1 = X.P1 - O; R.L0 = X.L0 - O; R.L1 = X.L1 - O; R.Roll0 = X.Roll0; R.Roll1 = X.Roll1;
 				Scene->Carried.Add(R);
 			}
-			X.FOV0 = X.FOV1 = Fov(C); X.Shake = InNum(C, TEXT("shake"), 0.f); X.Focus = InNum(C, TEXT("focus"), 1500.f);
+			X.FOV0 = X.FOV1 = Fov(C); X.Shake = InNum(C, TEXT("shake"), 0.f);
+			if (InNum(C, TEXT("mmTo"), 0.f) > 0.f) { X.FOV1 = FMath::RadiansToDegrees(2.f * FMath::Atan(18.f / (float)C[TEXT("mmTo")].N())); }
+			X.Focus = InNum(C, TEXT("focus"), 1500.f); X.Focus1 = InNum(C, TEXT("focusTo"), 0.f); X.FocusAt = InNum(C, TEXT("focusAt"), 0.f);
+			X.Stop = InNum(C, TEXT("stop"), 4.f); X.Wait = InNum(C, TEXT("wait"), 0.f);
 			S.Cams.Add(X);
 		}
 	}

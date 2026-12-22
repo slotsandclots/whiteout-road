@@ -25,6 +25,10 @@ struct FWRPoseProxy : public FAnimInstanceProxy
 	float Sleep = 0.f, SleepTo = 0.f;
 	/** The wheel pulled over, -1 to 1; thrown about, 0 to 1. */
 	float Steer = 0.f, Flail = 0.f;
+	/** Going over: how far they hang to their right, -1 to 1; heads down behind the seat in front, 0 to 1. */
+	float Lean = 0.f, Duck = 0.f;
+	/** Turned to look at something, degrees to the right, and the head going down on a word. */
+	float LookYaw = 0.f, Nod = 0.f;
 	/** Where the wrists go to hold the wheel, in the space of the body. */
 	FVector WheelL = FVector::ZeroVector, WheelR = FVector::ZeroVector;
 	bool bWheel = false;
@@ -45,10 +49,57 @@ class UWRSitAnim : public UAnimInstance
 public:
 	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; }
 	void Rest(bool bAsleep, bool bAtOnce) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.SleepTo = bAsleep ? 1.f : 0.f; if (bAtOnce) { P.Sleep = P.SleepTo; } }
+	void Hang(float Lean, float Duck) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Lean = Lean; P.Duck = Duck; }
+	void LookAt(float Yaw, float Nod) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.LookYaw = Yaw; P.Nod = Nod; }
 	void Act(float Steer, float Flail) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Steer = Steer; P.Flail = Flail; }
 	void HoldWheel(const FVector& L, const FVector& R) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.WheelL = L; P.WheelR = R; P.bWheel = true; }
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { FWRPoseProxy* P = new FWRPoseProxy(this); P->bSit = true; return P; }
+};
+
+/** What a mouth is doing: how far open, lips rounded, lips drawn wide, lips closed. All 0 to 1. */
+struct FWRMouth { float Open = 0.f, Round = 0.f, Wide = 0.f, Shut = 0.f, Loud = 0.f; };
+
+/** A recorded line as mouth shapes: how loud the voice is says how far the jaw opens, the letters of the text say what the lips do. */
+struct FWRSpeech
+{
+	static constexpr float Rate = 60.f;
+	TArray<FWRMouth> Shapes;
+	float Length = 0.f;
+	bool Load(const FString& WavPath, const FString& Text);
+	FWRMouth At(float Time) const;
+};
+
+/**
+ * The head: follows the neck of the body it hangs on, wears one mood, speaks and looks. It moves no bone of the face itself:
+ * the face's own rig (RigLogic, in the mesh's post-process) turns the "CTRL_expressions_..." curves into muscles.
+ */
+struct FWRFaceProxy : public FAnimInstanceProxy
+{
+	FWRFaceProxy() {}
+	FWRFaceProxy(UAnimInstance* In) : FAnimInstanceProxy(In) {}
+	virtual void PreUpdate(UAnimInstance* In, float DeltaSeconds) override;
+	virtual bool Evaluate(FPoseContext& Output) override;
+	const UAnimSequence* Mood = nullptr;
+	float Now = 0.f, EyeYaw = 0.f, EyePitch = 0.f;
+	FWRMouth Mouth;
+	TArray<int32> BodyBone, BodyParent;
+	TArray<FTransform> BodyPose;
+	TWeakObjectPtr<const USkinnedAsset> MapFor;
+};
+
+UCLASS(Transient, NotBlueprintable)
+class UWRFaceAnim : public UAnimInstance
+{
+	GENERATED_BODY()
+public:
+	void Setup(UAnimSequence* InMood, float Phase) { Mood = InMood; FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); P.Mood = InMood; P.Now = Phase; }
+	void Speak(const FWRMouth& M) { GetProxyOnGameThread<FWRFaceProxy>().Mouth = M; }
+	/** Degrees, to the person's right and up. */
+	void LookWithEyes(float Yaw, float Pitch) { FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); P.EyeYaw = Yaw; P.EyePitch = Pitch; }
+protected:
+	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FWRFaceProxy(this); }
+	UPROPERTY() TObjectPtr<UAnimSequence> Mood;
 };
 
 /** One movement from data/moves.json: where hips, hands, feet and head are over time. See the note in that file. */
@@ -86,6 +137,11 @@ struct FWRMoveState
 	float FootTurn[2] = { 0.f, 0.f }, FootLift[2] = { 0.f, 0.f };
 	/** Over everything else: turned to look at something (degrees to the right), and flinching, 0 to 1. */
 	float LookYaw = 0.f, Startle = 0.f;
+	/** The head going down on a word, degrees. */
+	float Nod = 0.f;
+	/** The right hand held out to a point, in the space of the body. */
+	FVector Reach = FVector::ZeroVector;
+	float ReachWeight = 0.f;
 };
 
 struct FWRMoveProxy : public FAnimInstanceProxy

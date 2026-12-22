@@ -112,6 +112,14 @@ const LOOK = (i, n) => [i % 3 === 1 ? 46 : 26, i % 4 < 2 ? 8 : -8];
   const t = 26.4; L.hold(t); L.k(t + 0.8, { handL: [18, y + 66, 7], handR: [-18, y + 62, 7], elbowL: [36, y + 36, 18], elbowR: [-36, y + 34, 18] }).k(t + 2.2, FOURS(0, y + 18));
   const e = crawl(L, t + 2.3, 0, -127, 0.46, LOOK); L.tail(e + 0.5, 'crawl_out', 4.6); M.irene_out = L.out(); console.log('irene outside', e.toFixed(1));
 }
+{ // the nurse, kneeling in front of whoever still hangs in the belt: leans in from the side, looks up, speaks, holds out a hand. Not a way out; she is filmed facing the other way
+  const L = new Line({ ...KNEEL(0, 0), hips: [-26, -8, 31], lean: 2, bend: 30, tilt: -16, twist: 14, head: [30, -30], handL: [-10, 18, -14], handR: [14, 24, -14] });
+  L.k(1.0, { hips: [0, -4, 35], lean: 6, bend: 12, tilt: 3, twist: 0, head: [-26, 20] }).hold(1.2, ['head']);
+  L.hold(1.2, ['handR', 'elbowR', 'palmR']).k(2.3, { handR: [12, 40, 6], elbowR: [-26, 26, -16], palmR: -0.15, head: [-31, 15], bend: 8 }).k(3.6, { head: [-27, 22], tilt: -2 }).k(4.7, { head: [-34, 17], bend: 5, hips: [1, 0, 37] });
+  L.k(5.8, { handR: [16, 46, 12], head: [-29, 13], tilt: 2 }).k(7.4, { head: [-30, 19], bend: 8 }).k(8.6, { handR: [-2, 38, -4], head: [-6, 46], twist: 18, tilt: 6 }).k(11, { head: [0, 60], twist: 24 });
+  L.length = 11; M.mara_talk = L.out();
+}
+{ const L = new Line({ ...PRONE(0), head: [84, 40], bend: 2, twist: 8, handR: [-34, 20, 7], elbowR: [-44, 4, 8] }); for (const n of TR) L.hold(2, [n]); L.length = 2; M.still_lie = L.out(); } // somebody who does not get up
 let s = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
 for (const k in M) { const i = s.indexOf(`,\n"${k}": {`); if (i >= 0) { let j = s.indexOf('\n}\n}', i) + 4; s = s.slice(0, i) + s.slice(j); } }
 s = s.trimEnd().replace(/\n\}$/, '');
