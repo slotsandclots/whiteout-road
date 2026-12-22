@@ -56,7 +56,19 @@
     "kid": { "voice": "af_nicole", "pace": 0.84, "about": "The kid at the mile marker, about seven: cold, stubborn" },
     "clerk": { "voice": "bf_emma", "pace": 1.06, "about": "Town clerk: patient, exact, like a teacher" },
     "townsman": { "voice": "bm_lewis", "pace": 1.0, "about": "Man in the church hall: slow and contented, then lost" },
-    "townswoman": { "voice": "af_sarah", "pace": 1.0, "about": "Woman in the church hall: motherly, soft" }
+    "townswoman": { "voice": "af_sarah", "pace": 1.0, "about": "Woman in the church hall: motherly, soft" },
+    "paramedic": { "voice": "af_sarah", "pace": 0.98, "about": "Paramedic behind the doors: tired, professional" },
+    "cashier": { "voice": "am_michael", "pace": 0.92, "about": "Cashier, seventeen: polite, stuck" },
+    "operator": { "voice": "af_sky", "pace": 1.1, "about": "Telephone operator: bright, from another time" },
+    "prisoner": { "voice": "am_adam", "pace": 1.06, "about": "Man in the cell: reasonable" },
+    "vet": { "voice": "af_bella", "pace": 1.0, "about": "Vet: brisk, worn out" },
+    "digger": { "voice": "bm_lewis", "pace": 1.18, "about": "Man with the shovel: slow, past being upset" },
+    "cellar": { "voice": "af_nicole", "pace": 1.06, "about": "Woman in the cellar: soft, patient" },
+    "hunter": { "voice": "am_adam", "pace": 1.12, "about": "Hunter with the broken leg: joking through it" },
+    "ham": { "voice": "bf_emma", "pace": 1.08, "about": "Old woman at the radio: precise, glad of company" },
+    "plowman": { "voice": "am_michael", "pace": 1.14, "about": "Plow driver on the CB: cheerful, a long way off" },
+    "hitcher": { "voice": "af_nicole", "pace": 0.95, "about": "Hitchhiker: friendly, gives nothing away" },
+    "sawyer": { "voice": "bm_lewis", "pace": 1.0, "about": "Man with the saw: neighborly" }
   },
   "unknownSpeakers": {
     "default": "stranger_man_a"

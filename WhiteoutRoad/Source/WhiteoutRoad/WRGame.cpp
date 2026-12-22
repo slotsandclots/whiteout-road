@@ -57,6 +57,16 @@ TSharedPtr<const FWRData> UWRGame::LoadData(const FString& Dir, FString& OutErro
 			return nullptr;
 		}
 	}
+	{
+		// more events, in a file of their own. It may be missing
+		const FString Path = FPaths::Combine(Dir, TEXT("events_more.json"));
+		FWRJ More;
+		if (FPaths::FileExists(Path))
+		{
+			if (!FWRJ::Load(Path, More)) { OutError = FString::Printf(TEXT("Could not read or parse %s"), *Path); return nullptr; }
+			Data->Events.Arr.Append(More.Arr);
+		}
+	}
 	// the openings: only the wreck has to be there
 	for (const TCHAR* Id : { TEXT("wreck"), TEXT("avalanche"), TEXT("checkpoint"), TEXT("hospital"), TEXT("iceroad"), TEXT("funeral") })
 	{
@@ -165,7 +175,7 @@ bool UWRGame::Able(const FString& Id) const
 
 const FWRJ& UWRGame::NodeJ(const FString& Id) const
 {
-	return D->Map[TEXT("nodes")].FindId(Id.IsEmpty() ? Node : Id);
+	return MapNodes.FindId(Id.IsEmpty() ? Node : Id);
 }
 
 const FWRJ& UWRGame::Cfg(const TCHAR* List, const FString& Id) const
@@ -1051,7 +1061,33 @@ void UWRGame::Join(const FString& Id, TArray<FString>& Notes)
 
 // ================================================================== NEW RUN
 
-void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening)
+/** Every stop is one of the places that can stand there, and the roads are one of the shapes. mapOf() in the reference. */
+void UWRGame::DrawMap()
+{
+	uint32 State = Seed ^ 0x2C7B91A3u;
+	const FWRJ& Shapes = D->Map[TEXT("shapes")];
+	MapEdges = D->Map[TEXT("edges")];
+	if (Shapes.Truthy())
+	{
+		const int32 At = FMath::FloorToInt32(Mulberry(State) * (Shapes.Arr.Num() + 1));
+		if (At > 0) { MapEdges = Shapes[At - 1]; }
+	}
+	MapNodes = D->Map[TEXT("nodes")];
+	for (FWRJ& N : MapNodes.Arr)
+	{
+		const FWRJ Places = N[TEXT("places")];
+		if (!Places.Truthy()) { continue; }
+		const int32 At = FMath::FloorToInt32(Mulberry(State) * (Places.Arr.Num() + 1));
+		if (At == 0) { continue; }
+		const FWRJ& Place = Places[At - 1];
+		for (int32 i = 0; i < Place.Keys.Num(); ++i)
+		{
+			for (int32 k = 0; k < N.Keys.Num(); ++k) { if (N.Keys[k].Equals(Place.Keys[i], ESearchCase::CaseSensitive)) { N.Vals[k] = Place.Vals[i]; } }
+		}
+	}
+}
+
+void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening, const TMap<FString, int32>* InRecent)
 {
 	D = InData;
 	check(D.IsValid());
@@ -1066,6 +1102,9 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	Seed = InSeed ? InSeed : 1;
 	RngState = Seed;
 	SnowState = Seed ^ 0x5E3D1F07u;
+	bRecent = InRecent != nullptr;
+	Recent = InRecent ? *InRecent : TMap<FString, int32>();
+	DrawMap();
 	OneOver.Reset(); OverWhere.Reset(); LeftOver.Reset(); SignsUsed.Reset(); Doubted.Reset(); bBoarded = false; SignDay = 0; AsideDay = 0; bCounted = false;
 	const FWRJ& C = D->Config;
 
@@ -1727,7 +1766,7 @@ void UWRGame::Road(const TArray<FString>& InParas)
 	Paras.Append(SayLine(TEXT("whereNext"), AboutCtx(FString(), { { TEXT("fuel"), FString::FromInt(Fuel) } })));
 	FWRScreen S = Scene(FString::Printf(TEXT("Day %d: the road"), Day), TEXT("car_interior"), Paras);
 	S.bMap = true;
-	for (const FWRJ& E : D->Map[TEXT("edges")].Arr)
+	for (const FWRJ& E : MapEdges.Arr)
 	{
 		if (E[0].S() != Node) { continue; }
 		const FWRJ& N = NodeJ(E[1].S());
@@ -1792,6 +1831,18 @@ const FWRJ* UWRGame::Event(const FString& Id) const
 	return E.IsNull() ? nullptr : &E;
 }
 
+/** How much of its weight an event keeps after recent runs showed it. What answers something you did in this run is never held back. */
+double UWRGame::FreshOf(const FWRJ& E) const
+{
+	const FWRJ& F = D->Config[TEXT("fresh")];
+	if (!bRecent || E[TEXT("if")][TEXT("flag")].Truthy() || E[TEXT("if")][TEXT("leftBehind")].Truthy()) { return 1.0; }
+	const FString& Id = E[TEXT("id")].S();
+	const int32* Ago = Recent.Find(Id);
+	if (!Ago) { return F[TEXT("never")].N(); }
+	const double K = *Ago < F[TEXT("after")].Len() ? F[TEXT("after")][*Ago].N() : 1.0;
+	return F[TEXT("core")].Includes(Id) ? FMath::Max(K, F[TEXT("coreAtLeast")].N()) : K;
+}
+
 const FWRJ* UWRGame::DrawEvent(const FString& Deck)
 {
 	TArray<const FWRJ*> Pool;
@@ -1813,7 +1864,7 @@ const FWRJ* UWRGame::DrawEvent(const FString& Deck)
 		if (E[TEXT("weightByExposure")].Truthy()) { W *= E[TEXT("weightByExposure")][Exposure].N(); }
 		if (E[TEXT("markedBonus")].Truthy() && Flags.Contains(TEXT("marked"))) { W += E[TEXT("markedBonus")].N(); }
 		if (E[TEXT("weightIfMoraleMax")].Truthy() && Morale <= E[TEXT("weightIfMoraleMax")][0].I()) { W = E[TEXT("weightIfMoraleMax")][1].N(); }
-		Ws.Add(W);
+		Ws.Add(W * FreshOf(E));
 	}
 	return Pool[Weighted(Ws)];
 }
@@ -2072,7 +2123,10 @@ void UWRGame::Stop()
 			if (E[TEXT("deck")].S() == TEXT("stop") && Test(E[TEXT("if")], FWRCtx())) { Pool0.Add(&E); }
 		}
 		for (const FWRJ* E : Pool0) { if (!Seen.Contains((*E)[TEXT("id")].S())) { Fresh.Add(E); } }
-		const FWRJ* Ev = Pick(Fresh.Num() ? Fresh : Pool0);
+		if (Fresh.Num()) { Pool0 = Fresh; }
+		TArray<double> Ws;
+		for (const FWRJ* E : Pool0) { Ws.Add((*E)[TEXT("weight")].N() * FreshOf(*E)); }
+		const FWRJ* Ev = Pool0[Weighted(Ws)];
 		LastStopEvent = (*Ev)[TEXT("id")].S();
 		FWRCtx Extra;
 		Extra.Scav = Ids;
@@ -2590,7 +2644,7 @@ FWRRunSummary UWRGame::GetSummary() const
 	FWRRunSummary S;
 	S.Opening = OpeningId; S.Seed = Seed; S.Result = Screen.Result; S.Day = Day; S.Place = NodeJ()[TEXT("name")].S();
 	for (const FString& Id : Comps()) { S.Alive.Add(P(Id).Short); }
-	S.Ledger = Ledger.Num(); S.Fever = Fever; S.bEmptyTank = Seen.Contains(TEXT("x_empty_tank"));
+	S.Ledger = Ledger.Num(); S.Fever = Fever; S.bEmptyTank = Seen.Contains(TEXT("x_empty_tank")); S.Events = Seen;
 	return S;
 }
 
@@ -2639,8 +2693,8 @@ TArray<FWRMapNode> UWRGame::GetMapNodes() const
 	TArray<FWRMapNode> Out;
 	if (!D.IsValid()) { return Out; }
 	TSet<FString> Reach;
-	for (const FWRJ& E : D->Map[TEXT("edges")].Arr) { if (E[0].S() == Node) { Reach.Add(E[1].S()); } }
-	for (const FWRJ& N : D->Map[TEXT("nodes")].Arr)
+	for (const FWRJ& E : MapEdges.Arr) { if (E[0].S() == Node) { Reach.Add(E[1].S()); } }
+	for (const FWRJ& N : MapNodes.Arr)
 	{
 		FWRMapNode M;
 		M.Id = N[TEXT("id")].S(); M.Name = N[TEXT("name")].S(); M.Type = N[TEXT("type")].S();
@@ -2655,7 +2709,7 @@ TArray<TPair<FString, FString>> UWRGame::GetMapEdges() const
 {
 	TArray<TPair<FString, FString>> Out;
 	if (!D.IsValid()) { return Out; }
-	for (const FWRJ& E : D->Map[TEXT("edges")].Arr) { Out.Emplace(E[0].S(), E[1].S()); }
+	for (const FWRJ& E : MapEdges.Arr) { Out.Emplace(E[0].S(), E[1].S()); }
 	return Out;
 }
 

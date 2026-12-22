@@ -93,8 +93,9 @@ public:
 	/** Loads the JSON files. Openings that are not there are left out (the wreck must be). Returns nullptr and fills OutError on failure. */
 	static TSharedPtr<const FWRData> LoadData(const FString& Dir, FString& OutError);
 
+	/** InRecent: how many runs ago each event was last seen (FWRProfile::Recent). Those come up less; without it nothing is held back. */
 	/** Starts a new run on the given data. Seed 0 is treated as 1, like the reference. An unknown opening becomes the wreck. */
-	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"));
+	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"), const TMap<FString, int32>* InRecent = nullptr);
 
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") const FWRScreen& GetScreen() const { return Screen; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActChoice(const FString& Id);
@@ -205,6 +206,12 @@ private:
 	uint32 RngState = 1;
 	/** Everything about "one over" draws from here, never from the run's own numbers. */
 	uint32 SnowState = 1;
+	/** The stops and roads of this run, drawn from map.json. Not touched again before the next run: the rules keep pointers into them. */
+	FWRJ MapNodes, MapEdges;
+	bool bRecent = false;
+	TMap<FString, int32> Recent;
+	void DrawMap();
+	double FreshOf(const FWRJ& E) const;
 
 	// ----- state (S in the reference) -----
 	int32 Day = 0;

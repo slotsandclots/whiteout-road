@@ -132,6 +132,12 @@
     "limpAt": 1,
     "limpFuel": 1
   },
+  "fresh": {
+    "after": [0.08, 0.2, 0.4, 0.6, 0.8],
+    "never": 1.5,
+    "core": ["n_headlights", "n_wolves"],
+    "coreAtLeast": 0.6
+  },
   "weather": [
     {
       "id": "clear",
@@ -629,7 +635,19 @@
     "kid": "Kid",
     "clerk": "Town clerk",
     "townsman": "Man in the hall",
-    "townswoman": "Woman in the hall"
+    "townswoman": "Woman in the hall",
+    "paramedic": "Paramedic",
+    "cashier": "Cashier",
+    "operator": "Operator",
+    "prisoner": "Man in the cell",
+    "vet": "Vet",
+    "digger": "Man with the shovel",
+    "cellar": "Woman in the cellar",
+    "hunter": "Hunter",
+    "ham": "Woman at the radio",
+    "plowman": "Plow driver",
+    "hitcher": "Hitchhiker",
+    "sawyer": "Man with the saw"
   },
   "over": {
     "chance": 0.5,

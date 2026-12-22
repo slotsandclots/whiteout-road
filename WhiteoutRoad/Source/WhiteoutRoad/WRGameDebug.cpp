@@ -137,7 +137,7 @@ void UWRGame::DebugStand(const FString& Type)
 	const auto Fits = [&Type](const FWRJ& N) { return Type.IsEmpty() ? N[TEXT("type")].S() != TEXT("goal") && N[TEXT("day")].I() > 0 : N[TEXT("type")].S() == Type; };
 	if (Fits(NodeJ()) && NodeJ()[TEXT("day")].I() == Day) { return; }
 	const FWRJ* Any = nullptr;
-	for (const FWRJ& N : D->Map[TEXT("nodes")].Arr)
+	for (const FWRJ& N : MapNodes.Arr)
 	{
 		if (!Fits(N)) { continue; }
 		if (N[TEXT("day")].I() == Day) { Any = &N; break; }
@@ -155,7 +155,7 @@ void UWRGame::DebugStandBefore()
 {
 	if (NodeJ()[TEXT("day")].I() == Day - 1) { return; }
 	for (int32 i = Visited.Num() - 1; i >= 0; --i) { if (NodeJ(Visited[i])[TEXT("day")].I() == Day - 1) { Node = Visited[i]; return; } }
-	for (const FWRJ& N : D->Map[TEXT("nodes")].Arr) { if (N[TEXT("day")].I() == Day - 1) { Node = N[TEXT("id")].S(); Visited.AddUnique(Node); return; } }
+	for (const FWRJ& N : MapNodes.Arr) { if (N[TEXT("day")].I() == Day - 1) { Node = N[TEXT("id")].S(); Visited.AddUnique(Node); return; } }
 }
 
 /** A camp for the night, and somebody awake if the menu asks for it. */
@@ -301,7 +301,7 @@ bool UWRGame::DebugEvent(const FString& Id)
 		DebugStandBefore();
 		Phase = TEXT("road");
 		Res.Add(TEXT("fuel"), 0);
-		for (const FWRJ& Edge : D->Map[TEXT("edges")].Arr) { if (Edge[0].S() == Node) { Travel(&NodeJ(Edge[1].S())); break; } }
+		for (const FWRJ& Edge : MapEdges.Arr) { if (Edge[0].S() == Node) { Travel(&NodeJ(Edge[1].S())); break; } }
 	}
 	else if (Id == TEXT("x_last_resort"))
 	{
