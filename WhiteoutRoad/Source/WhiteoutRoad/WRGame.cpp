@@ -326,6 +326,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("actorFlaw")) { bOk = !Ctx.Actor.IsEmpty() && P(Ctx.Actor).Flaw == V.S(); }
 		else if (K == TEXT("noActorFlaw")) { bOk = Ctx.Actor.IsEmpty() || P(Ctx.Actor).Flaw != V.S(); }
 		else if (K == TEXT("item")) { bOk = Items.Contains(V.S()); }
+		else if (K == TEXT("noItem")) { bOk = !Items.Contains(V.S()); }
 		else if (K == TEXT("res")) { bOk = TestRes(V); }
 		else if (K == TEXT("resMax")) { for (int32 r = 0; r < V.Keys.Num(); ++r) { bOk = bOk && Res.FindRef(V.Keys[r]) <= V.Vals[r].I(); } }
 		else if (K == TEXT("minScav")) { bOk = Scav.Num() >= V.I(); }
@@ -1959,7 +1960,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	for (int32 i = Marks.Num() - 1; i >= 0; --i)
 	{
 		const FWRJ* A = Marks[i].Came.IsEmpty() ? AnswerTo(Marks[i]) : nullptr;
-		if (!A) { continue; }
+		if (!A || ((*A)[TEXT("chance")].Truthy() && Rand() >= (*A)[TEXT("chance")].N())) { continue; } // some of them only sometimes
 		Ctx.Mark = Marks[i].Id;
 		Why = Because(Marks[i]);
 		Opener = &(*A)[TEXT("text")];

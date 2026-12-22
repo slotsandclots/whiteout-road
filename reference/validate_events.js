@@ -6,7 +6,7 @@ const path = require('path'); const { Game, loadData } = require('./engine.js');
 const data = loadData(path.join(__dirname, '..', 'data')); const errs = [];
 const ids = list => data.config[list].map(x => x.id);
 const DECKS = ['stop', 'road', 'night', 'special'];
-const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'ledgerMax',
+const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'noItem', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'ledgerMax',
   'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret'];
 const FX = { res: ['res', 'n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], unflag: [], fate: ['ending', 'line'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], putOut: ['who', 'line'], join: ['who'], lost: ['who'], stay: [], next: ['event'], offLedger: ['name'] };
 const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
@@ -25,7 +25,7 @@ const cond = (c, w) => { for (const [k, v] of Object.entries(c || {})) {
   if (/skill/i.test(k) && !ids('skills').includes(v)) errs.push(`${w}: skill ${v}`);
   if (/flaw/i.test(k) && !ids('flaws').includes(v)) errs.push(`${w}: flaw ${v}`);
   if (k === 'markBefore') for (const x of v) if (!marks.has(x)) errs.push(`${w}: nothing marks "${x}"`);
-  if (k === 'item' && !ids('items').includes(v)) errs.push(`${w}: item ${v}`);
+  if ((k === 'item' || k === 'noItem') && !ids('items').includes(v)) errs.push(`${w}: item ${v}`);
   if (k === 'res' || k === 'resMax') for (const r of Object.keys(v)) if (!ids('resources').includes(r)) errs.push(`${w}: resource ${r}`);
   if (k === 'camp') for (const x of v) if (!ids('camps').includes(x)) errs.push(`${w}: camp ${x}`);
   if (k === 'weather') for (const x of v) if (!ids('weather').includes(x)) errs.push(`${w}: weather ${x}`);
@@ -67,7 +67,7 @@ const seen = new Set();
 for (const e of data.events) {
   const w = e.id; if (seen.has(w)) errs.push(`${w}: used twice`); seen.add(w);
   keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'weightIfFlag', 'answers', 'meets', 'hears', 'other', 'see'], w); if (e.other && e.other !== 'asleep') errs.push(`${w}: other ${e.other}`);
-  for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend', 'see', 'voice'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
+  for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend', 'see', 'voice', 'chance'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
   if (e.meets && e.meets !== 'left') errs.push(`${w}: meets ${e.meets}`);
   if (e.weightIfFlag && (!setFlags.has(e.weightIfFlag[0]) || !(e.weightIfFlag[1] > 0))) errs.push(`${w}: weightIfFlag ${e.weightIfFlag}`);
   if (e.hears && e.hears !== 'left') errs.push(`${w}: hears ${e.hears}`);

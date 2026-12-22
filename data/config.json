@@ -136,7 +136,12 @@
     {
       "id": "head counts",
       "most": 3,
-      "events": ["s_buses", "s_table", "s_digger", "n_otherfire", "r_diner", "n_meeting"]
+      "events": ["s_buses", "s_table", "s_digger", "n_otherfire", "r_diner", "n_meeting", "s_host", "r_walker", "r_kid"]
+    },
+    {
+      "id": "reading what strangers wrote",
+      "most": 1,
+      "events": ["s_keys", "s_pins", "s_mail"]
     }
   ],
   "side": {

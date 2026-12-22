@@ -40,8 +40,24 @@
     "outcomes": [
      {
       "text": [
-       "@you There's food on the step. We're walking away now.",
-       "@paramedic Wait. Side locker, the red handle. Take what you need. I won't be using it all."
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you There's food on the step. We're walking away now.",
+         "@paramedic Wait. Side locker, the red handle. Take what you need. I won't be using it all."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you There's food on the step. I'm walking away now.",
+         "@paramedic Wait. Side locker, the red handle. Take what you need. I won't be using it all."
+        ]
+       }
       ],
       "see": "Food left on the step. She unlocks the side locker from inside.",
       "fx": [
@@ -1999,8 +2015,8 @@
          "minCompanions": 1
         },
         "text": [
-         "@actor|you That's the lot. I had two on the way back to the car.",
-         "@other|random|you These have turned. Smell that. How many did you say?"
+         "@actor|random That's the lot. I had two on the way back to the car.",
+         "@you These have turned. Smell that. How many did you say?"
         ]
        },
        {
@@ -2729,7 +2745,7 @@
     "text": [
      "@actor|you There's a board in here with car keys on it. Every hook's full.",
      "@you Forty cars outside, and every key's hung up?",
-     "@actor|other They've got tags. Look. Every tag says back soon."
+     "@actor|other They've got tags. Look. Every tag says back soon. There's more on the other side."
     ]
    },
    {
@@ -2738,7 +2754,7 @@
     },
     "text": [
      "@you Car keys. A whole board of them, and every hook's full.",
-     "@you Every one's got a tag on it. Back soon. Back soon. Back soon."
+     "@you Every one's got a tag on it. Back soon. Back soon. Back soon. There's more on the other side."
     ]
    }
   ],
@@ -2844,7 +2860,7 @@
          "minCompanions": 1
         },
         "text": [
-         "@actor They wrote where they were going. Restroom. Phone. To look for Dad.",
+         "@actor|you Turn them over. They wrote where they were going. Restroom. Phone. To look for Dad.",
          "@you Any of them say when?",
          "@actor One does. It says there's food in the red van, and don't let it go to waste."
         ]
@@ -2854,7 +2870,7 @@
          "maxCompanions": 0
         },
         "text": [
-         "@you They wrote where they were going. Restroom. Phone. To look for Dad.",
+         "@you Turn them over. They wrote where they were going. Restroom. Phone. To look for Dad.",
          "@you This one says there's food in the red van, and don't let it go to waste."
         ]
        }
@@ -2929,7 +2945,7 @@
         },
         "text": [
          "@you If they come back, they'll want their cars.",
-         "@other Do you think they're coming back?",
+         "@other|actor Do you think they're coming back?",
          "@you I think they'll want their cars."
         ]
        },
@@ -3135,7 +3151,7 @@
          "minCompanions": 1
         },
         "text": [
-         "@other Those are people's names on the floor.",
+         "@other|actor Those are people's names on the floor.",
          "@you I know what they are."
         ]
        },
@@ -3502,7 +3518,35 @@
        }
       ],
       "w": 1,
-      "cine": "vignette"
+      "cine": "vignette",
+      "if": {
+       "noItem": "blankets"
+      }
+     },
+     {
+      "text": [
+       "@pawn Now, that I can use. You've got blankets, I see. Then it's gas you want.",
+       "@you How much?",
+       "@pawn Two cans. I'd have said one, but I like how you asked."
+      ],
+      "see": "Two doses across the counter. Two cans back.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "med",
+        "n": -2
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "vignette",
+      "if": {
+       "item": "blankets"
+      }
      }
     ],
     "requires": {
@@ -3711,11 +3755,6 @@
        {
         "op": "morale",
         "n": 1
-       },
-       {
-        "op": "mark",
-        "id": "ringerHelped",
-        "text": "You bandaged the hands of a man ringing a bell."
        }
       ],
       "w": 1,
@@ -3798,9 +3837,26 @@
     "outcomes": [
      {
       "text": [
-       "@ringer That's for whoever comes in. Hey. I said that's for whoever comes in!",
-       "@you We came in.",
-       "@ringer Shut the door, then. Just shut the door."
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@ringer That's for whoever comes in. Hey. I said that's for whoever comes in!",
+         "@you We came in.",
+         "@ringer Shut the door, then. Just shut the door."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@ringer That's for whoever comes in. Hey. I said that's for whoever comes in!",
+         "@you I came in.",
+         "@ringer Shut the door, then. Just shut the door."
+        ]
+       }
       ],
       "see": "Shelves emptied behind his back. The bell doesn't miss.",
       "fx": [
@@ -3868,7 +3924,20 @@
   "choices": [
    {
     "id": "together",
-    "label": "Everybody in, quick",
+    "label": [
+     {
+      "if": {
+       "minCompanions": 1
+      },
+      "text": "Everybody in, quick"
+     },
+     {
+      "if": {
+       "maxCompanions": 0
+      },
+      "text": "In and out, quick"
+     }
+    ],
     "hint": "Fast. If the door goes, it goes.",
     "outcomes": [
      {
@@ -4047,7 +4116,7 @@
         },
         "text": [
          "@you Coffee, sugar, a bowl of mints. That's lunch.",
-         "@other I've had worse lunches in banks."
+         "@other|actor I've had worse lunches in banks."
         ]
        },
        {
@@ -4265,9 +4334,9 @@
          "minCompanions": 1
         },
         "text": [
-         "@other It's forty-one letters. What are we going to do with forty-one letters?",
+         "@other|actor It's forty-one letters. What are we going to do with forty-one letters?",
          "@you Hand them to somebody at the harbor.",
-         "@other Then I'll hold them. Give me the bag."
+         "@other|actor Then I'll hold them. Give me the bag."
         ]
        },
        {
@@ -4298,9 +4367,9 @@
   ]
  },
  {
-  "id": "s_silo",
+  "id": "s_loft",
   "deck": "stop",
-  "title": "The silo",
+  "title": "The loft",
   "stage": "roadside",
   "if": {
    "nodeType": [
@@ -4315,9 +4384,9 @@
      "minCompanions": 1
     },
     "text": [
-     "@actor|other It's half full. That's corn. That's tons of corn.",
-     "@you Can you walk on it?",
-     "@actor|other You can, till you can't. There's a crust. My uncle used to say never go in alone."
+     "@actor|other Look up. There's hams up there. There's a whole winter hanging up there.",
+     "@you What's holding it up?",
+     "@actor|other Not much. Half those boards are black."
     ]
    },
    {
@@ -4325,17 +4394,17 @@
      "maxCompanions": 0
     },
     "text": [
-     "@you It's half full. That's corn. Tons of it.",
-     "@you There's a crust on top. You can walk on that, till you can't."
+     "@you There's hams up there. There's a whole winter hanging up there.",
+     "@you And half those boards are black."
     ]
    }
   ],
-  "see": "A grain silo with the hatch open. Inside, a smooth yellow floor, a long way across.",
+  "see": "A barn with a high loft. Hams, onions, sacks. Daylight shows through the floor of it.",
   "choices": [
    {
     "id": "cross",
-    "label": "Climb in and fill the bags",
-    "hint": "A third of the time a crust like that breaks.",
+    "label": "Go up and throw it down",
+    "hint": "About one time in three, boards like that go.",
     "outcomes": [
      {
       "text": [
@@ -4344,8 +4413,8 @@
          "minCompanions": 1
         },
         "text": [
-         "@actor It's holding. Pass me another bag.",
-         "@you That's plenty. Come out. Come out now, I don't like the sound of it."
+         "@actor It's holding. Catch!",
+         "@you Got it. That's plenty. Come down the way you went up."
         ]
        },
        {
@@ -4353,11 +4422,11 @@
          "maxCompanions": 0
         },
         "text": [
-         "@you It's holding. One more bag. No. No, that's plenty."
+         "@you It's holding. That's plenty. Now back down the same way."
         ]
        }
       ],
-      "see": "Somebody on hands and knees on the grain, scooping.",
+      "see": "Somebody on the boards, dropping sacks into the straw.",
       "fx": [
        {
         "op": "res",
@@ -4375,9 +4444,9 @@
          "minCompanions": 1
         },
         "text": [
-         "@actor It's going! It's going, it's going!",
-         "@you Grab my arm! Spread out! Lie flat!",
-         "@actor It's got my leg. Pull. Pull!"
+         "@actor I'm going to try the far one. It's... no, no, no!",
+         "@you Don't move. Don't get up. Where does it hurt?",
+         "@actor All of it. The ankle. All of it."
         ]
        },
        {
@@ -4385,12 +4454,12 @@
          "maxCompanions": 0
         },
         "text": [
-         "@you It's going! Flat. Lie flat. Get to the ladder.",
-         "@you My knee. That's my knee."
+         "@you The far one, and then I'm... No, no, no!",
+         "@you My ankle. All right. It's just the ankle."
         ]
        }
       ],
-      "see": "The crust drops. A leg goes in to the hip, and comes out wrong.",
+      "see": "A board goes, and then the one beside it. A long drop into not enough straw.",
       "fx": [
        {
         "op": "res",
@@ -4410,7 +4479,7 @@
    },
    {
     "id": "rope",
-    "label": "Tie on first, and go slowly",
+    "label": "Tie on to the beam first",
     "hint": "Safe, and it takes it out of you.",
     "outcomes": [
      {
@@ -4420,8 +4489,8 @@
          "minCompanions": 1
         },
         "text": [
-         "@you I've got you. If I pull, you come out, whatever's in the bag.",
-         "@actor Deal. Tell me about something that isn't corn."
+         "@you I've got you. If you go, you'll only go a foot.",
+         "@actor Deal. Tell me about something that isn't ham."
         ]
        },
        {
@@ -4429,7 +4498,7 @@
          "maxCompanions": 0
         },
         "text": [
-         "@you One end on the ladder, one end on me. Slowly."
+         "@you One end on the beam, one end on me. If I go, I'll only go a foot."
         ]
        }
       ],
@@ -4438,7 +4507,7 @@
        {
         "op": "res",
         "res": "food",
-        "n": 4
+        "n": 3
        },
        {
         "op": "tired",
@@ -4452,7 +4521,7 @@
    },
    {
     "id": "cook",
-    "label": "Look for the seed they keep to eat",
+    "label": "Look for where they keep the rest",
     "outcomes": [
      {
       "text": [
@@ -4461,9 +4530,9 @@
          "minCompanions": 1
         },
         "text": [
-         "@actor That's feed corn. You'd break your teeth. But nobody grows feed and doesn't put up sweet corn.",
-         "@you Where?",
-         "@actor Where it's cool and there's no mice. There. Jars."
+         "@actor Nobody hangs hams and doesn't put up jars. It'll be somewhere cool, with a door that shuts.",
+         "@you The pump house?",
+         "@actor The pump house. Oh, look at that. Peaches."
         ]
        },
        {
@@ -4471,11 +4540,11 @@
          "maxCompanions": 0
         },
         "text": [
-         "@you That's feed corn. But they'll have put some up to eat. There. Jars."
+         "@you Nobody hangs hams and doesn't put up jars. Somewhere cool, with a door that shuts. There. Peaches."
         ]
        }
       ],
-      "see": "A pump house. Shelves of yellow jars.",
+      "see": "A pump house. Shelves of jars.",
       "fx": [
        {
         "op": "res",
@@ -4498,7 +4567,7 @@
    },
    {
     "id": "bang",
-    "label": "Knock it down from the hatch with a pole",
+    "label": "Knock down what you can reach with a pole",
     "outcomes": [
      {
       "text": [
@@ -4507,8 +4576,8 @@
          "minCompanions": 1
         },
         "text": [
-         "@you That's a bag. It's mostly dust, but it's a bag.",
-         "@other It's in my ears. It's in my teeth."
+         "@you That's an onion. That's another onion.",
+         "@other|actor It's in my hair. It's down my neck."
         ]
        },
        {
@@ -4516,11 +4585,11 @@
          "maxCompanions": 0
         },
         "text": [
-         "@you That's a bag. It's mostly dust, but it's a bag."
+         "@you That's an onion. That's another onion. I'll take it."
         ]
        }
       ],
-      "see": "Grain pours out of the hatch, a little at a time.",
+      "see": "Onions and dust come down on everybody.",
       "fx": [
        {
         "op": "res",
@@ -4609,7 +4678,7 @@
     ],
     "requires": {
      "res": {
-      "fuel": 2
+      "fuel": 1
      }
     }
    },
@@ -4623,7 +4692,7 @@
        "@you And then?",
        "@tractor Then there's no line, is there? My sister stopped to eat her supper.",
        "@you Where's your sister?",
-       "@tractor That's what I say to them. When they come and tell me they're her."
+       "@tractor She calls me in for supper. Every night. I don't go."
       ],
       "see": "She doesn't slow down. You walk beside the wheel.",
       "fx": [
@@ -4764,7 +4833,7 @@
     "text": [
      "@actor|other There's a kid's story playing. It's on a tape.",
      "@you Hello? Anybody home?",
-     "@boy We're not allowed to say.",
+     "@boy Dad said not to open it for anybody.",
      "@other|actor It came from under the rug."
     ]
    },
@@ -4774,7 +4843,7 @@
     },
     "text": [
      "@you There's a kid's story playing, on a tape. Hello? Anybody home?",
-     "@boy We're not allowed to say.",
+     "@boy Dad said not to open it for anybody.",
      "@you That came from under the rug."
     ]
    }
@@ -4911,9 +4980,25 @@
     "outcomes": [
      {
       "text": [
-       "@boy Are you still there?",
-       "@other|random|you Don't answer. Come on.",
-       "@boy You can have the crackers. I don't like those ones."
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@boy Are you still there?",
+         "@other|random|you Don't answer. Come on.",
+         "@boy You can have the crackers. I don't like those ones."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@boy Are you still there?",
+         "@boy You can have the crackers. I don't like those ones."
+        ]
+       }
       ],
       "see": "Cupboards emptied, with great care. The tape clicks over to the other side.",
       "fx": [
@@ -5164,9 +5249,9 @@
          "minCompanions": 1
         },
         "text": [
-         "@other There's two sets of prints going out to it.",
+         "@other|actor There's two sets of prints going out to it.",
          "@you How many coming back?",
-         "@other Let's go. Let's just go."
+         "@other|actor Let's go. Let's just go."
         ]
        },
        {
@@ -5307,10 +5392,48 @@
         "n": 2
        }
       ],
+      "w": 2,
+      "cine": "vignette"
+     },
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@random|other I'd forgotten my feet were part of me.",
+         "@you There's a truck stopped on the road. It's been there since we lit this.",
+         "@random|other Kick it out. Kick it out!"
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you There's a truck stopped on the road. It's been there since I lit this.",
+         "@you Kick it out. Go."
+        ]
+       }
+      ],
+      "see": "A big fire in the yard. Far off, two headlights that don't move.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "res",
+        "res": "scrap",
+        "n": 1
+       }
+      ],
       "w": 1,
       "cine": "vignette"
      }
-    ]
+    ],
+    "hint": "People can see smoke from a long way off."
    },
    {
     "id": "axe",
@@ -6952,6 +7075,16 @@
    },
    {
     "if": {
+     "flag": "cellRead"
+    },
+    "text": [
+     "@prisoner Don't get up. I walked a long way to find this car.",
+     "@you You're the man from the cell.",
+     "@prisoner You read what I did, and you opened the door anyway. I've been thinking about that."
+    ]
+   },
+   {
+    "if": {
      "flag": "cellKeys"
     },
     "text": [
@@ -7029,6 +7162,15 @@
        {
         "op": "morale",
         "n": -1
+       },
+       {
+        "op": "offLedger",
+        "name": "The man from the cell"
+       },
+       {
+        "op": "ledger",
+        "name": "The man from the cell",
+        "line": "Got out. Found your camp on night {day}."
        },
        {
         "op": "came",
@@ -7133,6 +7275,15 @@
         "n": -1
        },
        {
+        "op": "offLedger",
+        "name": "The man from the cell"
+       },
+       {
+        "op": "ledger",
+        "name": "The man from the cell",
+        "line": "Got out. Found your camp on night {day}."
+       },
+       {
         "op": "came",
         "id": "cellLeft",
         "text": "You let him sit down. He took your gas."
@@ -7208,6 +7359,15 @@
        {
         "op": "tired",
         "who": "random"
+       },
+       {
+        "op": "offLedger",
+        "name": "The man from the cell"
+       },
+       {
+        "op": "ledger",
+        "name": "The man from the cell",
+        "line": "Got out. Found your camp on night {day}."
        },
        {
         "op": "came",
@@ -7309,6 +7469,15 @@
        {
         "op": "morale",
         "n": -1
+       },
+       {
+        "op": "offLedger",
+        "name": "The man from the cell"
+       },
+       {
+        "op": "ledger",
+        "name": "The man from the cell",
+        "line": "Got out. Found your camp on night {day}."
        },
        {
         "op": "came",
@@ -8649,7 +8818,7 @@
        },
        {
         "op": "flag",
-        "flag": "cellFreed"
+        "flag": "cellRead"
        },
        {
         "op": "morale",
@@ -8660,6 +8829,70 @@
       "cine": "scene"
      }
     ]
+   },
+   {
+    "id": "share",
+    "label": "Give him water and food. Leave him the keys to find.",
+    "outcomes": [
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you The keys are on the floor. You'll get them with your belt, if you work at it.",
+         "@prisoner How long?",
+         "@you Long enough for us to be gone."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you The keys are on the floor. You'll get them with your belt, if you work at it.",
+         "@prisoner How long?",
+         "@you Long enough for me to be gone."
+        ]
+       }
+      ],
+      "see": "The keys slide to a stop an arm's length from the bars.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "water",
+        "n": -1
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": -1
+       },
+       {
+        "op": "mark",
+        "id": "cellOpened",
+        "text": "You read a man's file, and left him the keys just out of reach."
+       },
+       {
+        "op": "flag",
+        "flag": "cell"
+       },
+       {
+        "op": "flag",
+        "flag": "cellKeys"
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ],
+    "requires": {
+     "res": {
+      "water": 1,
+      "food": 1
+     }
+    }
    },
    {
     "id": "away",
@@ -8747,6 +8980,60 @@
      }
     ],
     "hint": "Somebody went to a lot of trouble to shut it."
+   },
+   {
+    "id": "house",
+    "label": "Look for him in the house",
+    "outcomes": [
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@actor He's in the kitchen. He's been dead a while. He was writing a list.",
+         "@self He's in the kitchen. Dead a while. He was writing a list.",
+         "@you What's on it?",
+         "@other|random|you Reasons it's her. And reasons it isn't. It's about even."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you He's in the kitchen. He's been dead a while. He was writing a list.",
+         "@you Reasons it's her. And reasons it isn't. It's about even."
+        ]
+       }
+      ],
+      "see": "A man at a kitchen table with a pencil. The pantry is full.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": 3
+       },
+       {
+        "op": "res",
+        "res": "med",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": -2
+       },
+       {
+        "op": "ledger",
+        "name": "The woman in the cellar",
+        "line": "Locked in at {place}, day {day}. Nobody is left to let her out."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
    },
    {
     "id": "away",
