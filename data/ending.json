@@ -384,6 +384,54 @@
             "@redbag Samuel Price. I've got all their keys."
           ]
         },
+        {
+          "if": {
+            "flag": "paramedicHelped"
+          },
+          "text": [
+            "@paramedic Rosa Klein. My partner didn't make it. Write him down too."
+          ]
+        },
+        {
+          "if": {
+            "flag": "cashierHelped"
+          },
+          "text": [
+            "@cashier Um. Kevin Doyle. I closed the store."
+          ]
+        },
+        {
+          "if": {
+            "flag": "vetHelped"
+          },
+          "text": [
+            "@vet Joan Mercer. And nineteen dogs."
+          ]
+        },
+        {
+          "if": {
+            "flag": "diggerHelped"
+          },
+          "text": [
+            "@digger Harold Fitch. I'm the one with the shovel."
+          ]
+        },
+        {
+          "if": {
+            "flag": "hunterHelped"
+          },
+          "text": [
+            "@hunter Roy Tibbets. Somebody hold me up."
+          ]
+        },
+        {
+          "if": {
+            "flag": "hamHelped"
+          },
+          "text": [
+            "@ham Lorna Pike. I've already got the rest of you."
+          ]
+        },
         "{answers}"
       ],
       "see": "Headlights come down the hill behind you. One at a time, out of the dark, people walk up to the marshal and say their own names. Then everybody in your car. The marshal looks at you. The deck, crowded, everybody looking back at the mountain. No snow is falling."

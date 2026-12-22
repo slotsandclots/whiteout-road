@@ -90,6 +90,16 @@ TArray<FString> FWRProfile::Record(const FWRRunSummary& S)
 	return Refresh();
 }
 
+bool FWRProfile::Recent(TMap<FString, int32>& Out) const
+{
+	Out.Reset();
+	for (int32 i = History.Num() - 1; i >= 0; --i)
+	{
+		for (const FString& Id : History[i].Events) { if (!Out.Contains(Id)) { Out.Add(Id, History.Num() - 1 - i); } }
+	}
+	return History.Num() > 0;
+}
+
 FString FWRProfile::PickRandom(double Roll) const
 {
 	TArray<FString> List;
@@ -168,7 +178,7 @@ FString FWRProfile::ToJson() const
 	{
 		FString One = FString::Printf(TEXT("{\"opening\": %s, \"seed\": %lld, \"result\": %s, "), *WRQuote(S.Opening), S.Seed, *WRQuote(S.Result));
 		One += FString::Printf(TEXT("\"day\": %d, \"place\": %s, \"alive\": %s, "), S.Day, *WRQuote(S.Place), *WRQuoteList(S.Alive));
-		One += FString::Printf(TEXT("\"ledger\": %d, \"fever\": %d, \"emptyTank\": %s, \"date\": %s}"), S.Ledger, S.Fever, S.bEmptyTank ? TEXT("true") : TEXT("false"), *WRQuote(S.Date));
+		One += FString::Printf(TEXT("\"ledger\": %d, \"fever\": %d, \"emptyTank\": %s, \"events\": %s, \"date\": %s}"), S.Ledger, S.Fever, S.bEmptyTank ? TEXT("true") : TEXT("false"), *WRQuoteList(S.Events), *WRQuote(S.Date));
 		Bits.Add(One);
 	}
 	return Out + FString::Join(Bits, TEXT(",\n")) + TEXT("\n]\n}\n");
@@ -194,7 +204,7 @@ bool FWRProfile::FromJson(const FString& Text)
 		FWRRunSummary S;
 		S.Opening = H[TEXT("opening")].S(); S.Seed = (int64)H[TEXT("seed")].N(); S.Result = H[TEXT("result")].S();
 		S.Day = WRCount(H[TEXT("day")]); S.Place = H[TEXT("place")].S(); S.Alive = H[TEXT("alive")].Strings();
-		S.Ledger = WRCount(H[TEXT("ledger")]); S.Fever = WRCount(H[TEXT("fever")]); S.bEmptyTank = H[TEXT("emptyTank")].Truthy(); S.Date = H[TEXT("date")].S();
+		S.Ledger = WRCount(H[TEXT("ledger")]); S.Fever = WRCount(H[TEXT("fever")]); S.bEmptyTank = H[TEXT("emptyTank")].Truthy(); S.Events = H[TEXT("events")].Strings(); S.Date = H[TEXT("date")].S();
 		History.Add(S);
 	}
 	Refresh(); // the rules may have changed since it was written

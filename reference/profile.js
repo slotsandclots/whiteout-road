@@ -43,6 +43,12 @@ class Profile {
     while (this.history.length > this.R.historyMax) this.history.shift();
     return this.refresh();
   }
+  // How many runs ago each event was last seen, 0 for the last run: what the next run holds back (Game, "recent"). Null before the first run
+  recent() {
+    if (!this.history.length) return null;
+    const out = {}; this.history.slice().reverse().forEach((s, ago) => (s.events || []).forEach(id => { if (!(id in out)) out[id] = ago; }));
+    return out;
+  }
   // A random unlocked opening, roll in [0, 1): never the one just played (unless it is the only one), and the less
   // often one has been played the likelier it is.
   pickRandom(roll) {
