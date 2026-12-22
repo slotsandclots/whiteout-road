@@ -1,0 +1,21 @@
+{
+ "folder": "/Game/Vehicles/ArmyTruck",
+ "meshes": [
+  "SM_Army_Truck",
+  "SM_Army_Flap",
+  "SM_Army_Trans",
+  "SM_Army_Snow"
+ ],
+ "paint": [
+  0.06,
+  0.068,
+  0.045
+ ],
+ "sets": {
+  "ArmyCab": 0.12901220873210376,
+  "ArmyBody": 0.1293798027722441,
+  "ArmyCanvas": 1,
+  "ArmyFlap": 1,
+  "ArmyWheel": 1
+ }
+}

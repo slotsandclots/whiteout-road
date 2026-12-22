@@ -1,0 +1,23 @@
+{
+ "folder": "/Game/Vehicles/Checkpoint",
+ "meshes": [
+  "SM_Army_Helmet",
+  "SM_Army_Hut",
+  "SM_Army_Barrier",
+  "SM_Army_HutGlass",
+  "SM_Army_HutSnow",
+  "SM_Army_BarrierSnow",
+  "SM_Snow_Roof",
+  "SM_Snow_Mound"
+ ],
+ "paint": [
+  0.1,
+  0.11,
+  0.08
+ ],
+ "sets": {
+  "ArmyHelmet": 1,
+  "ArmyHut": 1,
+  "ArmyBarrier": 1
+ }
+}
