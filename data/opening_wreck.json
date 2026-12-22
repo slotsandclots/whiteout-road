@@ -6,11 +6,12 @@
     "Evacuation Route 9, the mountain section. Forty-one people on a county bus with the heater on full and the radio telling everyone to stay calm.",
     "The snow thickens until the headlights are two solid white bars. The driver says something short. The bus begins to turn, slowly, in a way buses should not.",
     "Black. A high, thin ringing.",
-    "You are hanging sideways in your seat belt. Glass ticks. Somewhere below you a hazard light is still blinking, orange on the snow."
+    "You are hanging sideways in your seat belt. Glass ticks. Somewhere below you a hazard light is still blinking, orange on the snow.",
+    "You get the belt off and climb out through the windscreen. The cold takes your breath away. Nobody is talking."
   ],
-  "firstClick": "Unbuckle",
+  "firstClick": "Look around",
   "survivors": {
-    "intro": "You climb the length of the bus on the seat frames. Most of the shapes you pass do not move. Six do.",
+    "intro": "Most of the shapes you climbed past did not move. Six did.",
     "after": "Through the torn side of the bus, down the slope: headlights. A vehicle off the road, engine still running."
   },
   "carReveal": "You slide down to it. {carDesc} The keys are in it. Not everyone is going to fit.",

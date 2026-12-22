@@ -1076,6 +1076,7 @@ void AWRDirector::UpdateCamera(float Dt)
 				Cine->CurrentAperture = Aperture;
 			}
 		}
+		AimRealKey(); // after the camera: a light that is one frame late flashes on every cut
 	}
 }
 

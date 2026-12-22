@@ -387,7 +387,7 @@ void AWRDirector::JumpSequence()
 	if (FParse::Value(FCommandLine::Get(), TEXT("WRSeqFrom="), From) && From > 0.f && From < Seq->Length)
 	{
 		SeqTime = From;
-		for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { if (M.T1 < From) { C->SetWorldLocationAndRotation(M.B, M.RB); } } }
+		for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { if (M.T1 < From) { C->SetWorldLocationAndRotation(M.B, M.RB); M.bDone = true; } } }
 		for (FWRSeqCue& C : Seq->Cues) { if (C.T < From) { C.bDone = true; if (!C.bSound && C.Fn) { C.Fn(); } } }
 		for (FWRSeqSub& Sub : Seq->Subs) { if (Sub.T0 < From) { Sub.bStarted = true; } }
 	}
@@ -450,7 +450,8 @@ void AWRDirector::TickSequence(float Dt)
 	for (FWRSeqMove& M : S.Moves)
 	{
 		USceneComponent* C = M.Comp.Get();
-		if (!C || T < M.T0 || T > M.T1 + 0.25f) { continue; }
+		if (!C || M.bDone || T < M.T0) { continue; }
+		M.bDone = T >= M.T1;
 		const float A = Smooth((T - M.T0) / FMath::Max(0.01f, M.T1 - M.T0));
 		C->SetWorldLocationAndRotation(FMath::Lerp(M.A, M.B, A), FQuat::Slerp(M.RA.Quaternion(), M.RB.Quaternion(), A).Rotator());
 	}
@@ -488,10 +489,17 @@ void AWRDirector::TickSequence(float Dt)
 		const float A = FMath::Clamp((T - C.T) / FMath::Max(0.01f, End - C.T), 0.f, 1.f);
 		SeqCamPos = FMath::Lerp(C.P0, C.P1, A);
 		SeqCamRot = (FMath::Lerp(C.L0, C.L1, A) - SeqCamPos).Rotation();
-		SeqCamRot.Roll = FMath::Lerp(C.Roll0, C.Roll1, Smooth(A));
+		SeqCamRot.Roll = FMath::Lerp(C.Roll0, C.Roll1, C.RollEase == 1 ? A * A : C.RollEase == 2 ? 1.f - FMath::Pow(1.f - A, 3.f) : Smooth(A));
 		SeqCamRot.Pitch += C.Shake * 0.5f * (FMath::Sin(T * 13.1f) + FMath::Sin(T * 7.7f + 1.f));
 		SeqCamRot.Yaw += C.Shake * 0.5f * (FMath::Sin(T * 11.3f + 2.f) + FMath::Sin(T * 5.9f));
 		SeqCamRot.Roll += C.Shake * 0.4f * FMath::Sin(T * 9.1f);
+		if (C.Jolt > 0.f)
+		{
+			const float S1 = T - C.T, J = C.Jolt * FMath::Exp(-4.f * S1);
+			SeqCamPos += FRotationMatrix(SeqCamRot).TransformVector(FVector(16.f * FMath::Sin(S1 * 21.f), 11.f * FMath::Sin(S1 * 37.f), -14.f * FMath::Sin(S1 * 29.f))) * J;
+			SeqCamRot.Pitch -= 9.f * J * FMath::Sin(S1 * 33.f);
+			SeqCamRot.Yaw += 7.f * J * FMath::Sin(S1 * 41.f);
+		}
 		SeqCamFOV = FMath::Lerp(C.FOV0, C.FOV1, A);
 	}
 	if (T >= S.Length) { FinishSequence(); }
