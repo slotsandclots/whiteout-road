@@ -29,6 +29,7 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | Field | Meaning |
 | --- | --- |
 | `on` | use the realistic look |
+| `nofield` | there is no snowfield under this place: what is built is its ground (the last bridge, over water) |
 | `moon`, `exposure` | strength of the moon; camera exposure |
 | `haze`, `moonfrom`, `moontint` | colour of the air; `[pitch, yaw]` and colour of the moon, or of the first daylight at the harbour |
 | `fill` | `[pitch, yaw, strength]` of the cold light that touches only people and vehicles, without shadows |

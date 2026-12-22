@@ -584,6 +584,8 @@ M['wheel'] = seated(3.0, BENCH, 56, lean=still(3, 3), bend=still(3, 10), head=st
 M['wheel_look'] = seated(3.4, BENCH, 56, lean=still(3.4, 6), bend=still(3.4, 20), head=key((0, 8, 0), (1.0, 30, 6), (2.2, 32, -8), (3.4, 32, -8)), handL=key((0, 15, 44, 92), (0.8, 13, 36, 94), (3.4, 13, 36, 94)), handR=key((0, -15, 44, 92), (0.8, -13, 36, 94), (3.4, -13, 36, 94)), elbowL=still(3.4, 38, 12, 78), elbowR=still(3.4, -38, 12, 78))
 # A passenger, hands in the lap. And somebody who has been told to get out, and looks from one to the other to see whether anyone will say something.
 M['ride'] = seated(4.0, BENCH, 56, lean=still(4, 0), bend=still(4, 9), head=key((0, 9, 0), (2, 11, 3), (4, 9, 0)), handL=still(4, 9, 31, 66), handR=still(4, -9, 31, 66), elbowL=still(4, 31, 8, 74), elbowR=still(4, -31, 8, 74)); M['ride']['loop'] = True
+# Thrown forward and stays there: folded over, the head lower than the window.
+M['ride_down'] = seated(1.0, BENCH, 56, lean=key((0, 0), (0.35, 26), (1, 24)), bend=key((0, 9), (0.35, 58), (1, 56)), twist=key((0, 0), (0.35, 16), (1, 15)), head=key((0, 9, 0), (0.35, 34, 20), (1, 38, 22)), handL=key((0, 9, 31, 66), (0.4, 16, 40, 34), (1, 16, 38, 32)), handR=key((0, -9, 31, 66), (0.4, -20, 36, 36), (1, -20, 34, 33)), elbowL=still(1, 31, 24, 60), elbowR=still(1, -33, 22, 60))
 M['ride_ask'] = seated(3.6, BENCH, 56, lean=still(3.6, 2), bend=still(3.6, 9), twist=key((0, 0), (0.7, 14), (1.5, 14), (2.2, -12), (2.8, -12), (3.6, 0)), head=key((0, 6, 0), (0.7, 2, 44), (1.5, 2, 44), (2.2, 2, -40), (2.8, 3, -40), (3.6, 20, 0)), handL=still(3.6, 9, 31, 66), handR=still(3.6, -9, 31, 66), elbowL=still(3.6, 31, 8, 74), elbowR=still(3.6, -31, 8, 74))
 
 def reach(m, tracks):

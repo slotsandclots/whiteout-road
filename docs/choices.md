@@ -124,12 +124,13 @@ One marked line is one recording, named after its words without the mark. The le
 - Done: all the rules in `WRGame`; `Because` and `Road` in `WRScreen.h`; the small line above the text and the last page in `SWRHud`; the harbour
   without you when you stay (`WRDirector`). The small line and the last page are read, not spoken.
 - `WRProfile` needs nothing: the result text is in `unlocks.json`, and staying at the bridge does not count as arriving.
-- To do, in `WRDirector`: at camp, the person who trusts you least stands furthest away. One new set, the drawbridge; until then the Narrows plays at the roadside.
+- To do, in `WRDirector`: at camp, the person who trusts you least stands furthest away.
+- The Narrows has its own place (`narrows` in `scenes.json`) and an acted scene for every outcome, in `WRBridge.inl`: see `docs/moments.md`, "The last bridge". Not built or seen in Unreal yet.
 - **Blood at the Narrows.** Only two scenes in the whole game are gory: Walt at the wheel after the crash, and one death here (agreed with Noble on Dec 22 2026). It is
-  `x_narrows`/`together`, the outcome where somebody comes back to the edge to catch you. The staging below is a suggestion Noble has not seen:
-  the edge of the rising deck catches them in one short, clear shot, then we stay on the faces in the car.
+  `x_narrows`/`together`, the outcome where somebody comes back to the edge to catch you. Staged like this; Noble has not seen it:
+  they swing you in past them, hand in hand, and have their back to the gap when the edge of the rising deck catches them. One short, clear shot (about a second and a half), then we stay on the faces in the car.
   - If it is Toby, or anybody under 18, nothing is shown: only the empty glove. The words already differ (`actorChild`).
   - One over is hurt exactly like a person. Blood never tells who was real.
   - Every other death at the bridge stays implied.
-- Scenes worth staging, in order: the Narrows (friend, grudge, somebody stays, you stay, the jump), the one you left, a person stepping in front of you in a raid.
+- Scenes worth staging, in order: the one you left, a person stepping in front of you in a raid.
 - Voices: the lists are up to date; the new lines still have to be made with `GenerateVoices.bat`.
