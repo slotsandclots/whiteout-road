@@ -15,20 +15,24 @@
     ],
     "needsFreed": true,
     "refuses": [],
-    "ledgerLeft": "Left at the bus. He was still apologising when you shut the door.",
-    "ledgerPinned": "Still pinned behind the wheel when the bus went over. You spent the time on other things.",
+    "ledgerLeft": "Left at the bus.",
+    "ledgerPinned": "Pinned behind the wheel when the bus went over.",
+    "pinned": [
+      "@walt Hello? It's moving! Is somebody coming back for me?",
+      "@you That's Walt. He's still in there. It's going over. It's gone."
+    ],
     "secret": {
       "find": [
         "@you Is this your wallet? This licence has got a hole punched through the photo."
       ],
       "truth": [
-        "@walt They took it off me in the spring. There was a night I don't remember. I never told them at the depot, and they never asked."
+        "@walt They took it off me in the spring. There was a night I don't remember. I never told them at work, and they never asked."
       ],
       "expose": [
         "@you Wake up. Look at this. It's Walt's licence. Look at the hole in it.",
         "@walt They took it off me in the spring.",
-        "@you You drove a bus.",
-        "@walt I know what I drove."
+        "@you You drive for a living.",
+        "@walt I know what I do for a living."
       ],
       "kept": [
         "@walt I told them about the licence. Before they asked. They're thinking about it."
@@ -75,7 +79,7 @@
         "id": "walt_mid",
         "if": {},
         "text": [
-          "@walt I signed the form. I'm just going to sit on this kerb a minute. Is that tea? Is that for me?"
+          "@walt I signed the form. I'm just going to sit on this curb a minute. Is that tea? Is that for me?"
         ]
       }
     ]
@@ -96,7 +100,7 @@
     ],
     "needsFreed": false,
     "refuses": [],
-    "ledgerLeft": "Left at the bus. She had finished her own splint and started on someone else's.",
+    "ledgerLeft": "Left at the bus. With a splint on her own arm.",
     "secret": {
       "find": [
         "@you There's a form folded up in this glove. It's a child's name, and a dose. Nobody's signed it."
@@ -169,7 +173,7 @@
     "skill": "scout",
     "flaw": "hothead",
     "look": [
-      "@dale I've been round the back. There's nobody else coming out of there. I looked, all right? I looked."
+      "@dale I've been round the back. There's nobody else coming out of there. I looked, all right?"
     ],
     "ask": [
       "@dale I know this country. Every fire road between here and the water. How many seats is that?"
@@ -182,7 +186,7 @@
       "@dale He put that bus in the ravine. I could smell it on him. It's him or me.",
       "@walt He's not wrong."
     ],
-    "ledgerLeft": "Left at the bus. He walked into the trees rather than watch you go.",
+    "ledgerLeft": "Left at the bus. Last seen going into the trees.",
     "secret": {
       "find": [
         "@you This fell out of the hunting jacket. It's from a newspaper. There's a young man smiling, and it says \"accident\"."
@@ -200,7 +204,7 @@
         "@dale Have you got a pen? It's to his mother. It's only one line."
       ],
       "told": [
-        "@dale Everybody in that queue knows about the cutting. You can see them knowing."
+        "@dale Everybody in that line knows about the cutting. You can see them knowing."
       ]
     },
     "stayed": [
@@ -261,7 +265,7 @@
     ],
     "needsFreed": false,
     "refuses": [],
-    "ledgerLeft": "Left at the bus. She pressed her tins into your hands first.",
+    "ledgerLeft": "Left at the bus. She gave you her tins.",
     "secret": {
       "find": [
         "@you There's crackers in this napkin. They've been counted out. And that handkerchief's got blood on it."
@@ -333,14 +337,14 @@
     "skill": "scrounger",
     "flaw": "glutton",
     "look": [
-      "@toby I can still fit through the gap. I got a torch out. Whose boot is this? I've got somebody's glasses."
+      "@toby I can still fit through the gap. I got a flashlight out. Whose boot is this? I've got somebody's glasses."
     ],
     "ask": [
       "@toby I don't take up much room. Sorry. That was my stomach."
     ],
     "needsFreed": false,
     "refuses": [],
-    "ledgerLeft": "Left at the bus. Fifteen years old. He said it was fine.",
+    "ledgerLeft": "Left at the bus. Fifteen years old.",
     "secret": {
       "find": [
         "@you This bag's got a hole in the lining. It's labels, off the tins. \"Toby went this way.\""
@@ -355,7 +359,7 @@
         "@toby Count them. It was mine."
       ],
       "kept": [
-        "@toby A road crew found one! Forty miles back, under the tin. They posted it. Look, that's my writing."
+        "@toby A road crew found one! Forty miles back, under the tin. They mailed it. Look, that's my writing."
       ],
       "told": [
         "@toby I don't leave things any more. It was stupid."
@@ -373,7 +377,7 @@
           }
         },
         "text": [
-          "@toby That's my aunt! She's on the list! Wait, here. That's my torch, and that's the tin opener, and there's a toffee. You said I'd eat. I ate."
+          "@toby That's my aunt! She's on the list! Wait, here. That's my flashlight, and that's the can opener, and there's a toffee. You said I'd eat. I ate."
         ]
       },
       {
@@ -431,7 +435,7 @@
     "needsFreed": false,
     "refuses": [],
     "hasCase": true,
-    "ledgerLeft": "Left at the bus. She was still holding the case.",
+    "ledgerLeft": "Left at the bus. Last seen holding the case.",
     "secret": {
       "find": [
         "@you There's something sewn in this hem. Ferry passes. Two of them, and they're real. One's got no name on it."

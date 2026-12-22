@@ -20,6 +20,7 @@
   },
   "carReveal": [
     "@you It runs. The keys are in it. It won't take all of us.",
+    "@dale There's one ferry left. Port Ansel, four days from now. Miss it, and that's it.",
     "# {carDesc}"
   ],
   "salvage": {
@@ -105,7 +106,7 @@
         "label": "Siphon the bus tank",
         "cost": 1,
         "text": [
-          "@you Ugh. Petrol. It's coming. Hold the can still."
+          "@you Ugh. Gas. It's coming. Hold the can still."
         ],
         "fx": [
           {
@@ -140,7 +141,7 @@
         "cost": 1,
         "text": [
           "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
-          "@you Four days. Somebody write those down."
+          "@you So it's true. Somebody write those stops down."
         ],
         "fx": [
           {
@@ -188,10 +189,10 @@
       "@you They're still standing there. {names}. They're just standing there."
     ],
     "noone": [
-      "@you There goes the bus. Nobody's there. We got everybody. We got everybody who was left."
+      "@you There goes the bus. We got everybody. Everybody who was left."
     ],
     "alone": [
-      "@you I can still see them. {names}. All right. All right. Just drive."
+      "@you I can still see them. {names}. All right. Just drive."
     ]
   }
 }

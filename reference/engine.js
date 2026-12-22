@@ -218,6 +218,7 @@ class Game {
     switch (name) {
       case 'you': return 'player';
       case 'alone': return this.comps().length ? null : 'player';
+      case 'us': return this.comps().length && ctx.actor !== 'player' ? 'player' : null; // said to somebody: never by a player on their own
       case 'met': return ctx.voice ? this.speaker(ctx.voice, ctx) : mate(ctx.left);
       case 'self': return ctx.actor === 'player' ? 'player' : null;
       case 'actor': case 'other': case 'random': case 'left': return mate(ctx[name]);
@@ -364,14 +365,14 @@ class Game {
   openBoarding() {
     const S = this.S;
     this.left = [];
-    const queue = [];
+    const queue = []; const pinned = [];
     for (const c of this.D.companions) {
       if (this.salv.lost.some(l => l.id === c.id)) continue;
-      if (c.needsFreed && !this.salv.freed.includes(c.id)) S.ledger.push({ name: c.name, line: c.ledgerPinned });
+      if (c.needsFreed && !this.salv.freed.includes(c.id)) { S.ledger.push({ name: c.name, line: c.ledgerPinned }); pinned.push(...this.say(c.pinned)); }
       else queue.push(c.id);
     }
     this.queue = this.shuffle(queue);
-    this.boardNext(this.say(this.D.opening.boarding.intro));
+    this.boardNext([...pinned, ...this.say(this.D.opening.boarding.intro)]);
   }
   boardNext(paras) {
     const S = this.S; const b = this.D.opening.boarding;

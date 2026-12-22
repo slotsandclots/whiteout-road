@@ -29,6 +29,9 @@ for (const [id, o] of Object.entries(data.openings)) {
     if (!ids('flaws').includes(c.flaw)) errs.push(`${cw}: flaw ${c.flaw}`);
     for (const r of c.refuses || []) if (!crewIds.includes(r)) errs.push(`${cw}: refuses ${r}, who is not in this crew`);
     if ((c.refuses || []).length && !c.refuseText) errs.push(`${cw}: refuses without refuseText`);
+    // somebody who can be left trapped says so; a dilemma that settles it for everybody has its own words
+    const settled = o.dilemma && o.dilemma.choices.every(x => [...(x.frees || []), ...(x.lost || []).map(l => l.id)].includes(c.id));
+    if (c.needsFreed && !settled) need(c, ['pinned'], cw);
     if (c.needsFreed) { need(c, ['ledgerPinned'], cw); if (!freed.includes(c.id)) errs.push(`${cw}: needsFreed but nothing frees them`); }
     const last = (c.epilogues || [])[c.epilogues.length - 1];
     if (!last || Object.keys(last.if).length) errs.push(`${cw}: the last epilogue must have an empty "if"`);

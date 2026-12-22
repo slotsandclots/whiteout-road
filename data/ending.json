@@ -2,7 +2,7 @@
   "arrival": {
     "stage": "coast",
     "open": [
-      "@harbour Welcome to Port Ansel. Join the queue on the hill. Have your names ready.",
+      "@harbour Welcome to Port Ansel. Join the line on the hill. Have your names ready.",
       "@you That's the ferry. It's still here."
     ],
     "car": {
@@ -13,7 +13,7 @@
     },
     "condition": [
       [
-        "@you Three cylinders. Just to the gate. Just to the gate. There. You can stop now."
+        "@you Three cylinders. Just to the gate. There. You can stop now."
       ],
       [
         "@you One headlight and no mirrors. We made it, though. Look at the state of you."
@@ -40,7 +40,7 @@
       ]
     },
     "promisedDriver": [
-      "@you There's a lorry, on the highway. There's a man in the cab. I said I'd tell you where he is.",
+      "@you There's a truck, on the highway. There's a man in the cab. I said I'd tell you where he is.",
       "@marshal Which mile? Hold on, I'll write it on my hand."
     ],
     "close": [
@@ -160,7 +160,7 @@
       "stage": "car_interior",
       "line": "Starved in the driver's seat on day {day}, with the keys in your hand.",
       "text": [
-        "@you That's everybody fed. No, I had mine. I had mine earlier.",
+        "@you I'll have mine later. I said that yesterday.",
         "@you I can't lift my arm. That's funny. Look at the frost. Look at that."
       ]
     },
@@ -205,7 +205,7 @@
       "stage": "roadside",
       "line": "Went into the water at the Narrows on day {day}.",
       "text": [
-        "@harbour This is the last call for the Port Ansel ferry. Is there anybody else on the road? Is there anybody else?",
+        "@harbour This is the last call for the Port Ansel ferry. Is there anybody else on the road?",
         "@harbour Cast off."
       ],
       "others": "In the car with you at the Narrows on day {day}."

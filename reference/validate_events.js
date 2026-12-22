@@ -31,7 +31,7 @@ const cond = (c, w) => { for (const [k, v] of Object.entries(c || {})) {
   if ((k === 'flag' || k === 'noFlag') && !setFlags.has(v)) errs.push(`${w}: flag "${v}" is never set`);
 } };
 // spoken text is a list of lines, each starting with who says it: "@you ...", "@actor ...", "@other|you ...", "@coat ..."
-const ROLES = ['you', 'self', 'alone', 'actor', 'other', 'random', 'left', 'clash', 'medic', 'met'];
+const ROLES = ['you', 'us', 'self', 'alone', 'actor', 'other', 'random', 'left', 'clash', 'medic', 'met'];
 const cast = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'voices.json'), 'utf8')).cast;
 const strangers = data.config.speakers || {};
 for (const s of Object.keys(strangers)) if (!cast[s]) errs.push(`speaker "${s}" has no voice in voices.json`);

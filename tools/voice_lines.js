@@ -65,7 +65,7 @@ function cut(para) {
 // "@walt Words.": one line, one file, said by walt. "# Words.": on-screen text, never said.
 const TAG = /^@(\w+) /;
 // said by whoever has that part in the scene, so only the test runs can tell who
-const ROLE = /^@(actor|other|random|left|clash|medic|met|self|alone|[^ ]*\|)/;
+const ROLE = /^@(actor|other|random|left|clash|medic|met|self|alone|us|[^ ]*\|)/;
 const untag = text => text.replace(TAG, '');
 function split(final, template, names, places) {
   if (final.startsWith('# ')) return [{ text: final.slice(2), dialogue: false, speaker: '', readout: true }];

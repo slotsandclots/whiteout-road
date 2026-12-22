@@ -48,7 +48,7 @@
       "ask": [
         "@mara I'm a nurse. I'm useful. I didn't miss that helicopter. I hid from it, because it meant going outside. Don't ask me to be brave twice."
       ],
-      "ledgerLeft": "Left at St. Brennock's. She went back upstairs to the people who could not be moved.",
+      "ledgerLeft": "Left at St. Brennock's. She went back up to the fourth floor.",
       "epilogues": [
         {
           "id": "mara_treated",
@@ -115,7 +115,7 @@
           "kind": "sick"
         }
       ],
-      "ledgerLeft": "Left at St. Brennock's. He signed off properly, with the time and the temperature.",
+      "ledgerLeft": "Left at St. Brennock's. Due on dialysis the next day.",
       "stayed": [
         "@sam This is Sam Whitlock, on the ship's radio. It's six o'clock, and four below. There's a winch hut at the Narrows. If you're passing, would you knock?"
       ],
@@ -177,12 +177,12 @@
           "kind": "sick"
         }
       ],
-      "ledgerLeft": "Left at St. Brennock's. She filled your flask before you went."
+      "ledgerLeft": "Left at St. Brennock's. With pneumonia."
     },
     {
       "id": "toby",
       "look": [
-        "@toby The machine was like that when I found it. Do you want crisps? I'm in for my appendix. Nobody came to sign me out."
+        "@toby The machine was like that when I found it. Do you want chips? I'm in for my appendix. Nobody came to sign me out."
       ],
       "ask": [
         "@toby I don't take up much room. Ow, don't make me laugh. They had me on no food before the operation. Then there wasn't an operation. So, you know. I could eat."
@@ -197,7 +197,7 @@
           "n": 1
         }
       ],
-      "ledgerLeft": "Left at St. Brennock's. Fifteen years old. He went back in to wait for his mother."
+      "ledgerLeft": "Left at St. Brennock's. Fifteen years old."
     },
     {
       "id": "agnes",
@@ -221,7 +221,7 @@
         "@agnes That man has been at my shelves. Ask him where the morphine went. I won't sit in a car with him.",
         "@walt What's in the other handbag, Agnes?"
       ],
-      "ledgerLeft": "Left at St. Brennock's. She straightened her badge and went back to the counter.",
+      "ledgerLeft": "Left at St. Brennock's. Last seen at the pharmacy counter.",
       "stayed": [
         "@agnes It's everything a person would need for a night in the cold. I've written the doses out. You're going back that way. You'll take it, won't you?"
       ],
@@ -284,8 +284,12 @@
           "who": "actor"
         }
       ],
-      "ledgerLeft": "Left at St. Brennock's. You let him out of one locked door and shut another.",
-      "ledgerPinned": "Still behind the glass of the locked ward when the power went. You had one door's worth of light and spent it elsewhere."
+      "ledgerLeft": "Left at St. Brennock's.",
+      "ledgerPinned": "Behind the locked ward door at St. Brennock's when the power went.",
+      "pinned": [
+        "@walt I can hear you on the stairs! I can hear you! The door's still locked!",
+        "@you That's Walt. We can't open it. There's no power. Keep walking."
+      ]
     }
   ],
   "cars": [
@@ -382,6 +386,7 @@
   },
   "carReveal": [
     "@you Here's the key. \"Return with full tank.\" It won't take all of us.",
+    "@sam The last ferry sails from Port Ansel in four days. I read it out myself. I didn't enjoy reading it.",
     "# {carDesc}"
   ],
   "salvage": {
@@ -420,7 +425,7 @@
         "label": "Go through the ward lockers",
         "cost": 1,
         "text": [
-          "@you Get-well baskets. Biscuits, water. \"From everyone in Year Four.\" I'll leave the card."
+          "@you Get-well baskets. Cookies, water. \"From everyone in fourth grade.\" I'll leave the card."
         ],
         "fx": [
           {

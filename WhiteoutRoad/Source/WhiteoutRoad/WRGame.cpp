@@ -610,6 +610,7 @@ FString UWRGame::SpeakerOf(const FString& Who, const FWRCtx& Ctx) const
 	auto Mate = [this](const FString& Id) { return !Id.IsEmpty() && Id != TEXT("player") && P(Id).bAlive ? Id : FString(); };
 	if (Who == TEXT("you")) { return TEXT("player"); }
 	if (Who == TEXT("alone")) { return Comps().Num() ? FString() : FString(TEXT("player")); }
+	if (Who == TEXT("us")) { return Comps().Num() && Ctx.Actor != TEXT("player") ? FString(TEXT("player")) : FString(); } // said to somebody: never by a player on their own
 	if (Who == TEXT("met")) { return Ctx.Voice.IsEmpty() ? Mate(Ctx.Left) : SpeakerOf(Ctx.Voice, Ctx); }
 	if (Who == TEXT("self")) { return Ctx.Actor == TEXT("player") ? Ctx.Actor : FString(); }
 	if (Who == TEXT("actor")) { return Mate(Ctx.Actor); }
@@ -1110,15 +1111,21 @@ void UWRGame::OpenBoarding()
 	bBoardingStarted = true;
 	Left.Reset();
 	TArray<FString> Q;
+	TArray<FString> Pinned;
 	for (const FWRJ& C : GetCrew().Arr)
 	{
 		const FString& Id = C[TEXT("id")].S();
 		if (SalvLost.Contains(Id)) { continue; }
-		if (C[TEXT("needsFreed")].Truthy() && !SalvFreed.Contains(Id)) { Ledger.Add({ C[TEXT("name")].S(), C[TEXT("ledgerPinned")].S() }); }
+		if (C[TEXT("needsFreed")].Truthy() && !SalvFreed.Contains(Id))
+		{
+			Ledger.Add({ C[TEXT("name")].S(), C[TEXT("ledgerPinned")].S() });
+			Pinned.Append(Say(C[TEXT("pinned")], FWRCtx()));
+		}
 		else { Q.Add(Id); }
 	}
 	Queue = Shuffle(Q);
-	BoardNext(Say(GetOpening()[TEXT("boarding")][TEXT("intro")], FWRCtx()));
+	Pinned.Append(Say(GetOpening()[TEXT("boarding")][TEXT("intro")], FWRCtx()));
+	BoardNext(Pinned);
 }
 
 void UWRGame::BoardNext(TArray<FString> Paras)

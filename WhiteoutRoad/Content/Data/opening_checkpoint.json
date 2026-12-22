@@ -21,7 +21,7 @@
       "@you Everybody's getting out of their cars. They're all looking at the barrier."
     ],
     "after": [
-      "@you That horn hasn't stopped. And him, in the estate. His engine's running. He hasn't moved for an hour."
+      "@you That horn hasn't stopped. And him, in the station wagon. His engine's running. He hasn't moved for an hour."
     ],
     "next": "Decide"
   },
@@ -42,8 +42,12 @@
       ],
       "needsFreed": true,
       "refuses": [],
-      "ledgerLeft": "Left at the checkpoint. He put his helmet back on and stood by the barrier, as if somebody might come to relieve him.",
-      "ledgerPinned": "Still under the lamp mast at the barrier when you drove away. That made it twice in one night.",
+      "ledgerLeft": "Left at the checkpoint. Last seen standing at the barrier.",
+      "ledgerPinned": "Under the lamp mast at the checkpoint.",
+      "pinned": [
+        "@holt Is that a car? Don't go! I'm still under here!",
+        "@you I can hear him. I can't get him out. There's no time."
+      ],
       "stayed": [
         "@holt Sir. Somebody stayed so I could go. I'm telling every officer who'll stand still. Don't look at your boots, sir. Write it down."
       ],
@@ -72,7 +76,7 @@
             "bondMax": -1
           },
           "text": [
-            "@holt No, not army. Never was. Just a man in a coat. Next in the queue, that's all I am."
+            "@holt No, not army. Never was. Just a man in a coat. Next in the line, that's all I am."
           ]
         },
         {
@@ -96,11 +100,11 @@
         "@lucille Mind your back, I've got a crowbar. Two of these. Six left. No, seven. What are you looking at?"
       ],
       "ask": [
-        "@lucille Thirty years of lay-bys. I know what people leave behind, and where they leave it. They're for my back, before you ask."
+        "@lucille Thirty years of truck stops. I know what people leave behind, and where they leave it. They're for my back, before you ask."
       ],
       "needsFreed": false,
       "refuses": [],
-      "ledgerLeft": "Left at the checkpoint. She climbed back into her cab, and the reading light came on.",
+      "ledgerLeft": "Left at the checkpoint. Last seen in her cab.",
       "stayed": [
         "@lucille I borrowed a truck and I went back. The hut was empty. The stove was still warm, though. I left my crowbar on the winch. A person might need it."
       ],
@@ -150,9 +154,9 @@
         "@mara The doors are locked. Two every four hours. Not more than eight. I'm not opening the door. Two every four hours."
       ],
       "ask": [
-        "@mara My lift went to see what was happening. That was before the lights went out. I'm a nurse. I'm useful. Just don't ask me to be the one who goes and looks."
+        "@mara My ride went to see what was happening. That was before the lights went out. I'm a nurse. I'm useful. Just don't ask me to be the one who goes and looks."
       ],
-      "ledgerLeft": "Left at the checkpoint. She got back into the empty car and locked the doors.",
+      "ledgerLeft": "Left at the checkpoint. Last seen in a locked car.",
       "epilogues": [
         {
           "id": "mara_treated",
@@ -205,10 +209,10 @@
         "holt"
       ],
       "refuseText": [
-        "@dale Nine hours his lot kept us sat here. Then they ran. It's him or me.",
+        "@dale Nine hours his lot kept us sitting here. Then they ran. It's him or me.",
         "@holt I didn't run."
       ],
-      "ledgerLeft": "Left at the checkpoint. He was heading for the trees with a rifle bag that you hoped was empty."
+      "ledgerLeft": "Left at the checkpoint. Last seen going into the trees."
     },
     {
       "id": "toby",
@@ -218,7 +222,7 @@
       "ask": [
         "@toby The people I was with went ahead on foot. They said wait here. I waited. I think I've waited enough."
       ],
-      "ledgerLeft": "Left at the checkpoint. Fifteen years old, and told to wait for the second time that day."
+      "ledgerLeft": "Left at the checkpoint. Fifteen years old."
     },
     {
       "id": "vivian",
@@ -228,7 +232,7 @@
       "ask": [
         "@vivian They had my name on a list. Never mind which list. I can talk us through whatever is on that road. The case comes with me."
       ],
-      "ledgerLeft": "Left at the checkpoint. The last thing you saw her do was sit down on the case."
+      "ledgerLeft": "Left at the checkpoint. Last seen sitting on the case."
     }
   ],
   "cars": [
@@ -247,14 +251,14 @@
     },
     {
       "id": "estate",
-      "label": "The dead man's estate car",
+      "label": "The dead man's station wagon",
       "seats": 4,
       "cargo": 58,
       "fuel": 8,
       "fuelMod": 0,
       "weatherProof": false,
       "items": [],
-      "desc": "Long estate car, already packed. Seats four besides you.",
+      "desc": "Long station wagon, already packed. Seats four besides you.",
       "arrival": [],
       "see": "The estate car comes down the hill road with the child's drawing still taped to the dashboard."
     },
@@ -290,7 +294,7 @@
         "car": "hatchback",
         "actions": -1,
         "text": [
-          "@you Through the gap. That's my wing gone. That's the last truck. Hey! Hey, wait!",
+          "@you Through the gap. That's my fender gone. That's the last truck. Hey! Hey, wait!",
           "@you He saw me. He pulled the canvas shut.",
           "@you They dropped a crate. All right. Load it, turn round, go back for the others."
         ],
@@ -319,13 +323,13 @@
         "lost": [
           {
             "id": "holt",
-            "line": "Pinned at the barrier when you turned back. You heard him shouting, and told yourself it was orders."
+            "line": "Under the lamp mast at the checkpoint."
           }
         ],
         "text": [
-          "@you There's a church minibus. Keys in the visor. Whose is this? Whose is this?",
-          "@holt Is somebody there? Help me! Is somebody there?",
-          "@you I can't. I can't. I'm not looking."
+          "@you There's a church minibus. Keys in the visor. Whose is this?",
+          "@holt Is somebody there? Help me!",
+          "@you I can't. I'm not looking."
         ],
         "fx": [
           {
@@ -341,7 +345,7 @@
         "car": "estate",
         "actions": -1,
         "text": [
-          "@you Come on, mate. You're heavy. I'm sorry. Here's your hat.",
+          "@you Come on, sir. You're heavy. I'm sorry. Here's your hat.",
           "@you There's a drawing on the dashboard. A house. A car. That's you, is it?"
         ],
         "fx": [
@@ -355,13 +359,14 @@
   },
   "carReveal": [
     "@you Pull in. Leave it running. Let's see what's in the back.",
+    "@you Port Ansel. That's where the last ferry goes from. We've got four days.",
     "# {carDesc}"
   ],
   "loads": [
     {
       "id": "picnic",
       "text": [
-        "@you Cool boxes. They've labelled them. Monday, Tuesday. They thought this would take until Thursday."
+        "@you Coolers. They've labelled them. Monday, Tuesday. They thought this would take until Thursday."
       ],
       "fx": [
         {
@@ -397,7 +402,7 @@
     {
       "id": "garage",
       "text": [
-        "@you Jump leads, a toolbox, a can in a towel. Somebody expected to break down."
+        "@you Jumper cables, a toolbox, a can in a towel. Somebody expected to break down."
       ],
       "fx": [
         {
@@ -420,7 +425,7 @@
     {
       "id": "clinic",
       "text": [
-        "@you Chemist's bag. \"Anne. One, twice daily.\" And a week of soup."
+        "@you Drugstore bag. \"Anne. One, twice daily.\" And a week of soup."
       ],
       "fx": [
         {
@@ -456,7 +461,7 @@
         "frees": "holt",
         "text": [
           "@you I've got a post under it. Push when I push. Now!",
-          "@holt It's off! I'm out. I'm out. Oh, thank God. Thank you."
+          "@holt It's off! I'm out. Oh, thank God. Thank you."
         ],
         "fx": []
       },
@@ -515,7 +520,7 @@
         "label": "Drain the drinking-water tank",
         "cost": 1,
         "text": [
-          "@you Tap's frozen. Come on! Come on! There. Give me anything with a lid."
+          "@you Faucet's frozen. Come on! Come on! There. Give me anything with a lid."
         ],
         "fx": [
           {
@@ -546,7 +551,7 @@
         "cost": 1,
         "text": [
           "@radio All units withdraw to the harbour. The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
-          "@you Four days. Somebody write those down."
+          "@you So it's true. Somebody write those stops down."
         ],
         "fx": [
           {
@@ -565,7 +570,7 @@
     "intro": [
       "@you They've seen we've got a car. Here they come. One at a time!"
     ],
-    "waiting": "Still on the verge",
+    "waiting": "Still on the shoulder",
     "board": "Get in.",
     "refuse": "There's no room.",
     "full": [

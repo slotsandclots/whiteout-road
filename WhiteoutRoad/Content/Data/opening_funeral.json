@@ -61,7 +61,7 @@
       "boardText": [
         "@conrad Just drive. I'm not talking. I'm only sitting here."
       ],
-      "ledgerLeft": "Left at the church, with your father. He said he was used to being the one who stayed.",
+      "ledgerLeft": "Left at the church. With your father.",
       "stayed": [
         "@conrad I've got two names for you. My father's first. Then it's, it starts with... Give me a minute. I need to go outside."
       ],
@@ -127,7 +127,7 @@
         "@june He held the door shut. People were still coming, and he held it shut and said it was for me. I'm not getting in with him.",
         "@conrad It was for you."
       ],
-      "ledgerLeft": "Left at the church. Nineteen. She told you which road to take, and then she told you again in case you forgot.",
+      "ledgerLeft": "Left at the church. Nineteen years old.",
       "stayed": [
         "@june I'm going back with the road crews. I'm the one in front, with the flag. I asked for the bit with the bridge on it."
       ],
@@ -186,7 +186,7 @@
       ],
       "needsFreed": false,
       "refuses": [],
-      "ledgerLeft": "Left at the church. He said somebody ought to stay with the ones inside, and made it sound like his idea.",
+      "ledgerLeft": "Left at the church. He stayed with the ones inside.",
       "stayed": [
         "@emil No, I won't say a service. Nobody has told me there's any need for one. That's their place. Leave the plate where it is."
       ],
@@ -239,7 +239,7 @@
       "ask": [
         "@irene There's food for eighty in that hall, and nobody left to eat it. I can make it last. Your father never finished a plate either."
       ],
-      "ledgerLeft": "Left at the church. She asked you to take the casserole dish back to her kitchen, if you were passing."
+      "ledgerLeft": "Left at the church."
     },
     {
       "id": "walt",
@@ -251,8 +251,12 @@
         "@walt That belt's slipping. I've kept that hearse running since your grandmother. I can keep anything running."
       ],
       "refuses": [],
-      "ledgerLeft": "Left at the church. He took his cap off as you went by, the way he does for all of them.",
-      "ledgerPinned": "Still in the grave he had dug for your father when the bank came down. You heard him for a while.",
+      "ledgerLeft": "Left at the church.",
+      "ledgerPinned": "In the grave behind the church when the bank came down.",
+      "pinned": [
+        "@walt Is anybody still up there? It's at my neck!",
+        "@you That's Walt. The bank's come down on him. I can't hear him any more."
+      ],
       "epilogues": [
         {
           "id": "walt_watch",
@@ -302,7 +306,7 @@
       "ask": [
         "@vivian Your father trusted me. You'll have to decide what that's worth. I can talk us through anything on that road. The case comes with me."
       ],
-      "ledgerLeft": "Left at the church, holding the case. You never found out how she knew your father.",
+      "ledgerLeft": "Left at the church. Last seen holding the case.",
       "epilogues": [
         {
           "id": "vivian_case",
@@ -375,7 +379,7 @@
       "fuelMod": 0,
       "weatherProof": false,
       "items": [],
-      "desc": "Conrad's sedan. Seats four besides you. Small boot.",
+      "desc": "Conrad's sedan. Seats four besides you. Small trunk.",
       "arrival": [],
       "see": "Conrad's sedan comes down the hill road with one hubcap left, your father's walking stick wedged upright in the back window."
     }
@@ -394,7 +398,7 @@
         "label": "Put him in the ground first",
         "hint": "Takes time. You leave in the hearse.",
         "text": [
-          "@you That plot by the wall. It's dug already. Lower him. Gently.",
+          "@you The grave's fallen in. By the wall, then, next to Mom. Help me dig. Gently, now. Lower him.",
           "@emil Earth to earth. I'm sorry. There isn't time for the rest.",
           "@conrad Here. You do some. Take the shovel."
         ],
@@ -454,7 +458,8 @@
     ]
   },
   "carReveal": [
-    "@you Come on. Come on. There, it's started. It won't take everybody.",
+    "@you Come on. There, it's started. It won't take everybody.",
+    "@june There's one ferry left. Port Ansel, in four days. Please, we have to be on it.",
     "# {carDesc}"
   ],
   "salvage": {
@@ -470,7 +475,7 @@
       "@you One more. Quickly!"
     ],
     "timeUp": [
-      "@june It's coming down! It's coming down, run!"
+      "@june It's coming down! Run!"
     ],
     "options": [
       {
@@ -478,7 +483,7 @@
         "label": "Clear the wake table",
         "cost": 1,
         "text": [
-          "@you Ham. Pies. The whole cake. Excuse me, Dad. I just need the bread behind you."
+          "@you Ham. Pies. The whole cake. That was all for him. Take it."
         ],
         "fx": [
           {
@@ -545,7 +550,7 @@
         "label": "Drain the mourners' cars",
         "cost": 1,
         "text": [
-          "@you That's the Miltons' car. That's the doctor's. I'm sorry. I'm sorry. Next one."
+          "@you That's the Miltons' car. That's the doctor's. I'm sorry. Next one."
         ],
         "fx": [
           {
@@ -623,7 +628,7 @@
   "lastLook": {
     "someone": [
       "@you Why am I driving so slowly? There's nobody behind me.",
-      "@you They're still at the gate. {names}. That's the tower. That's the tower going."
+      "@you They're still at the gate. {names}. That's the tower going."
     ],
     "noone": [
       "@you Why am I driving so slowly? There's nobody behind me. There's nobody at the gate."

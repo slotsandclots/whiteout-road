@@ -161,7 +161,7 @@
       "w": 1,
       "fuel": 1,
       "drive": [
-        "@you I can't see past the bonnet. I'm steering by the noise of the rumble strip."
+        "@you I can't see past the hood. I'm steering by the noise of the rumble strip."
       ]
     }
   ],
@@ -446,7 +446,7 @@
         "@you Where's {actor}?",
         "@other|you Gone. So are two tins and a bottle. The tracks go back the way we came."
       ],
-      "line": "Walked off into the snow before dawn on day {day}. You had given them every reason."
+      "line": "Walked off into the snow before dawn on day {day}."
     },
     "stormScavenge": {
       "text": [
@@ -537,7 +537,7 @@
     ],
     "whereNext": "# Fuel: {fuel}. Where next?",
     "drift": [
-      "@you I'm awake. I'm awake! That's the verge. I shut my eyes for one second. Something's bent underneath."
+      "@you I'm awake! That's the shoulder. I shut my eyes for one second. Something's bent underneath."
     ],
     "lastLeg": [
       "@you That's the last of the food gone. It doesn't matter. {goal} is two hours away."
@@ -561,7 +561,7 @@
     "seatsLeftLast": "# Seats left: {n}. Nobody else is waiting."
   },
   "speakers": {
-    "driver": "Lorry driver",
+    "driver": "Man in the cab",
     "volunteer": "Volunteer",
     "farmer": "Farmer",
     "hatchet": "Woman at the cabin",

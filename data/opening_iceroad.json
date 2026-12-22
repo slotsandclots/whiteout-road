@@ -67,7 +67,7 @@
       "boardText": [
         "@joss I'm just going to sit here and not say anything for a bit."
       ],
-      "ledgerLeft": "Left at the north landing. You had already saved them once and thought that covered it.",
+      "ledgerLeft": "Left at the north landing.",
       "stayed": [
         "@joss No, listen, this one's true. They held the bridge, and we went over. I've told it nine times. It's the same every time. You can check."
       ],
@@ -98,7 +98,7 @@
             "bondMax": -1
           },
           "text": [
-            "@joss Do you want to buy a torch? It's a good one. Fell off a car."
+            "@joss Do you want to buy a flashlight? It's a good one. Fell off a car."
           ]
         },
         {
@@ -122,12 +122,16 @@
         "@tove You rotten, stinking, useless lake! Six winters! I'm stuck! The dash has got me! Useless lake!"
       ],
       "ask": [
-        "@tove I've dragged forty trucks off that lake. Drive like you did tonight, and I'll be dragging this one. That tyre's soft."
+        "@tove I've dragged forty trucks off that lake. Drive like you did tonight, and I'll be dragging this one. That tire's soft."
       ],
       "needsFreed": true,
       "refuses": [],
-      "ledgerLeft": "Left at the north landing. She threw a wrench at your tail lights and it hit.",
-      "ledgerPinned": "Still pinned in her tow truck when the shore ice let go. You could hear her swearing, and then you could not.",
+      "ledgerLeft": "Left at the north landing.",
+      "ledgerPinned": "Pinned in her tow truck when the shore ice let go.",
+      "pinned": [
+        "@tove Hey! It's coming in! Somebody get me out of this stupid truck!",
+        "@you That's Tove. The truck's going in. I can't hear her any more."
+      ],
       "stayed": [
         "@tove I took a tow truck and a chain and I pulled that deck down, and it's staying down. Somebody should have done it years ago."
       ],
@@ -149,7 +153,7 @@
             "bondMin": 2
           },
           "text": [
-            "@tove Try her now. First turn! I was under there all night. I've put my name inside the bonnet. Yours is under it."
+            "@tove Try her now. First turn! I was under there all night. I've put my name inside the hood. Yours is under it."
           ]
         },
         {
@@ -185,7 +189,7 @@
         "@dale She flagged that ice as good this morning. My brother drove out on it at noon. It's her or me.",
         "@tove It was good this morning."
       ],
-      "ledgerLeft": "Left at the north landing. He went back out on the ice with a lantern, calling his brother's name."
+      "ledgerLeft": "Left at the north landing. Last seen out on the ice with a lantern."
     },
     {
       "id": "irene",
@@ -195,7 +199,7 @@
       "ask": [
         "@irene I've run that cook shack nineteen winters. Nobody I fed ever left hungry. I've packed the ladle. That's not a cough, that's smoke."
       ],
-      "ledgerLeft": "Left at the north landing. She went back in and lit the stove, in case anyone else came off the lake."
+      "ledgerLeft": "Left at the north landing. She lit the stove again."
     },
     {
       "id": "mara",
@@ -205,7 +209,7 @@
       "ask": [
         "@mara I'm a nurse. The last one died, so you know. I'll work. Don't ask me to go near the water again."
       ],
-      "ledgerLeft": "Left at the north landing. She had two people under blankets there and only one of them was moving.",
+      "ledgerLeft": "Left at the north landing. With two people under blankets.",
       "epilogues": [
         {
           "id": "mara_treated",
@@ -254,7 +258,7 @@
       "ask": [
         "@toby I came up with my uncle. He was in the far hut. Is that food, on the back seat? I don't take up much room."
       ],
-      "ledgerLeft": "Left at the north landing. Fifteen years old. He asked if he could keep the rope."
+      "ledgerLeft": "Left at the north landing. Fifteen years old."
     }
   ],
   "cars": [
@@ -303,7 +307,7 @@
         "lost": [
           {
             "id": "joss",
-            "line": "Went through the ice of Lake Corrow in your passenger seat. You saved the load instead."
+            "line": "Went through the ice of Lake Corrow in your passenger seat."
           }
         ],
         "fx": [
@@ -362,6 +366,7 @@
   },
   "carReveal": [
     "@you Solid ground. That's the only thing here that still runs. It won't take everybody.",
+    "@irene There's one ferry left. Port Ansel, four days from now. It won't wait for us, love.",
     "# {carDesc}"
   ],
   "loads": [
@@ -452,7 +457,7 @@
         "label": "Winch Tove out of the tow truck",
         "cost": 2,
         "text": [
-          "@you Your own cable, round that pine. It's giving. It's giving!",
+          "@you My own cable, round that pine. It's giving!",
           "@tove Pull, then! I'm out. Stupid truck. All right. Thank you. I said thank you."
         ],
         "frees": "tove",

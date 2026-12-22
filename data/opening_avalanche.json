@@ -63,7 +63,7 @@
         "@priya He took paying guests under my rope. My rope. Ask him how many he brought back. It's him or me.",
         "@dale Two. I brought back two."
       ],
-      "ledgerLeft": "Left at the lodge. She had gone back to probing the snow before you found the gear.",
+      "ledgerLeft": "Left at the lodge. Last seen probing the snow.",
       "stayed": [
         "@priya The car went across at ten past seven. Wind from the north. The light was on for as long as I could see it. That's your circle. I'm coming with you."
       ],
@@ -86,7 +86,7 @@
             "bondMin": 2
           },
           "text": [
-            "@priya Hold your hand out. It's the cross off my jacket. You went back for people, when you could. I'm going up in the spring. I'll write to you with every name we find."
+            "@priya Hold your hand out. It's the cross off my jacket. I'm going up in the spring. I'll write to you with every name we find."
           ]
         },
         {
@@ -95,7 +95,7 @@
             "bondMax": -1
           },
           "text": [
-            "@priya I'll give it to you in order, with times. First, the lodge. Write down what they did at the lodge."
+            "@priya I'll give it to you in order, with times. First, the lodge. Then every stop they made. Write it all down."
           ]
         },
         {
@@ -123,8 +123,8 @@
       ],
       "needsFreed": true,
       "refuses": [],
-      "ledgerLeft": "Left at the lodge, in wet clothes. He said he would see about getting the boiler lit.",
-      "ledgerPinned": "Still knocking in the boiler room when the second slide came. Three, then a rest, then three.",
+      "ledgerLeft": "Left at the lodge. In wet clothes.",
+      "ledgerPinned": "In the boiler room when the second slide came.",
       "stayed": [
         "@gus That winch only wants a new catch. I made one, look, out of a hinge. I've got it in my pocket until somebody'll drive me up there."
       ],
@@ -155,7 +155,7 @@
             "bondMax": -1
           },
           "text": [
-            "@gus Thank you very much for the lift. Marshal? Is there a seat in a different row?"
+            "@gus Thank you very much for the ride. Marshal? Is there a seat in a different row?"
           ]
         },
         {
@@ -177,8 +177,9 @@
         "@walt Mind my ribs. Hear that? She's running rich. I can keep her going. That's what I'm good for."
       ],
       "needsFreed": true,
-      "ledgerLeft": "Left at the lodge. You had dug him out with your hands an hour before.",
-      "ledgerPinned": "Still in the shuttle, under the snow. The horn went on for a while after you stopped digging."
+      "ledgerLeft": "Left at the lodge.",
+      "ledgerPinned": "In the shuttle, under the snow.",
+      "pinned": []
     },
     {
       "id": "dale",
@@ -190,7 +191,7 @@
       ],
       "refuses": [],
       "refuseText": "",
-      "ledgerLeft": "Left at the lodge. He turned uphill, toward the place where he had last seen his guests."
+      "ledgerLeft": "Left at the lodge. Last seen going uphill."
     },
     {
       "id": "irene",
@@ -212,7 +213,7 @@
       "ask": [
         "@vivian I can talk us through anything on that road. The case comes with me."
       ],
-      "ledgerLeft": "Left at the lodge, standing on the front steps with the case, as if a taxi might still come."
+      "ledgerLeft": "Left at the lodge. Last seen on the front steps."
     }
   ],
   "cars": [
@@ -294,7 +295,7 @@
         "lost": [
           {
             "id": "walt",
-            "line": "Under the snow in the shuttle, sounding the horn. You chose the one who was closer."
+            "line": "Under the snow in the shuttle."
           }
         ],
         "actions": -1,
@@ -318,11 +319,11 @@
         "lost": [
           {
             "id": "gus",
-            "line": "Under the lodge floor, knocking. You heard him, and you left before the next slide."
+            "line": "Under the lodge floor when the second slide came."
           },
           {
             "id": "walt",
-            "line": "Under the snow in the shuttle, sounding the horn. You heard him, and you left before the next slide."
+            "line": "Under the snow in the shuttle."
           }
         ],
         "cine": "scene"
@@ -331,6 +332,7 @@
   },
   "carReveal": [
     "@you The far end of the garage is still up. The keys are on the board. It won't take everybody.",
+    "@priya There's one ferry left. Port Ansel, four days from now. We have to be on it.",
     "# {carDesc}"
   ],
   "salvage": {
@@ -445,7 +447,7 @@
         "cost": 1,
         "text": [
           "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
-          "@you Four days. Somebody write those down."
+          "@you So it's true. Somebody write those stops down."
         ],
         "fx": [
           {
@@ -516,7 +518,7 @@
       "@you Oh, no. The ridge. No."
     ],
     "noone": [
-      "@you There goes the lodge. Right up to the chimneys. There's nobody in it. There's nobody in it."
+      "@you There goes the lodge. Right up to the chimneys. There's nobody in it."
     ],
     "alone": [
       "@you I can still see them. {names}. The whole mountain's moving behind them."
