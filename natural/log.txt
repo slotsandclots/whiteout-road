@@ -1,0 +1,40 @@
+'sox' is not recognized as an internal or external command,
+operable program or batch file.
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+acted 1 12/12  28 s
+take 1: 4 of 12 lines are good
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 2 12/12  35 s
+take 2: 5 of 12 lines are good
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 3 12/12  37 s
+take 3: 6 of 12 lines are good
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 4 12/12  33 s
+take 4: 5 of 12 lines are good
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 5 12/12  41 s
+take 5: 5 of 12 lines are good
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 6 12/12  42 s
+take 6: 5 of 12 lines are good
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 7 12/12  35 s
+take 7: 4 of 12 lines are good
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 8 12/12  30 s
+take 8: 4 of 12 lines are good
+done
