@@ -1,0 +1,881 @@
+{
+ "note": "Auditions: a voice for everyone who has none yet, in the style Noble approved on Dec 22 (the first Qwen voices, more energy). Ages and voices not stated in the game are Claude's choice. 'together' lists people who share a car: they and the player must not sound alike. Audition texts are game lines, some joined together. Never direct a line so that it hints who is one over.",
+ "approved": {
+  "player": {
+   "file": "01_player_take2.wav",
+   "text": "There's a winch in here. The handle brings it down."
+  },
+  "walt": {
+   "file": "05_walt_take1.wav",
+   "text": "Hold on! Everybody, hold on!"
+  },
+  "mara": {
+   "file": "07_mara_take3.wav",
+   "text": "There were forty-one of us."
+  },
+  "toby": {
+   "file": "08_toby_take2.wav",
+   "text": "Hello? Is anybody... Hello?"
+  },
+  "agnes": {
+   "file": "09_agnes_take1.wav",
+   "text": "Nobody answer it."
+  },
+  "kid": {
+   "file": "10_kid_take2.wav",
+   "text": "Hey! Hey, wait! How many are you?"
+  },
+  "waitress": {
+   "file": "11_waitress_take3.wav",
+   "text": "Come in, come in, you're letting the warm out! How many are you, hon?"
+  },
+  "townsman": {
+   "file": "12_townsman_take3.wav",
+   "text": "I'm not him. I'm not. I'm Peter Lund. I drive the school bus. How long have I been sitting here?"
+  },
+  "tove": {
+   "file": "13_tove_take1.wav",
+   "text": "Landing here. It's got me too. I can't get to you. I can't..."
+  }
+ },
+ "together": [
+  [
+   "walt",
+   "mara",
+   "dale",
+   "irene",
+   "toby",
+   "vivian"
+  ],
+  [
+   "priya",
+   "gus",
+   "walt",
+   "dale",
+   "irene",
+   "vivian"
+  ],
+  [
+   "holt",
+   "lucille",
+   "mara",
+   "dale",
+   "toby",
+   "vivian"
+  ],
+  [
+   "conrad",
+   "june",
+   "emil",
+   "irene",
+   "walt",
+   "vivian"
+  ],
+  [
+   "mara",
+   "sam",
+   "irene",
+   "toby",
+   "agnes",
+   "walt"
+  ],
+  [
+   "joss",
+   "tove",
+   "dale",
+   "irene",
+   "mara",
+   "toby"
+  ]
+ ],
+ "people": {
+  "dale": {
+   "voice": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "lines": [
+    {
+     "text": "He put that bus in the ravine. I could smell it on him. It's him or me.",
+     "direction": "Angry and certain, jabbing every word."
+    },
+    {
+     "text": "Stay off it! It won't hold you!",
+     "direction": "Bellowing a warning across the ice, frightened for somebody."
+    }
+   ]
+  },
+  "irene": {
+   "voice": "American woman of 67, a diner cook, warm, lived-in, slightly cracked voice.",
+   "lines": [
+    {
+     "text": "Forty winters, hon. No. Not like this. Oh, look at that. Peaches.",
+     "direction": "Warm but shaken, then a burst of simple delight."
+    },
+    {
+     "text": "I can't stop shaking. Shut the door. Please, shut the door.",
+     "direction": "Teeth chattering, pleading, breath coming in gasps."
+    }
+   ]
+  },
+  "vivian": {
+   "voice": "American woman of 41, polished, smooth, expensive-sounding low voice.",
+   "lines": [
+    {
+     "text": "I'm a doctor, please don't touch the case. No, a lawyer. Did I say doctor? Please don't touch the case.",
+     "direction": "Bright social charm slipping into panic."
+    },
+    {
+     "text": "And we've got food. Come and sit down, let's be sensible.",
+     "direction": "Persuasive and brisk, fear tucked behind a smile."
+    }
+   ]
+  },
+  "priya": {
+   "voice": "American woman of 29, a ski patroller, bright, quick, athletic voice.",
+   "lines": [
+    {
+     "text": "Follow the flashlight. If the flashlight goes out, stop. I can count. Go.",
+     "direction": "Fast, commanding, full of adrenaline."
+    },
+    {
+     "text": "It's going! The whole slope's going! Out!",
+     "direction": "Screaming a warning at full power, raw urgency."
+    }
+   ]
+  },
+  "gus": {
+   "voice": "American man of 62, a handyman, reedy, dry, good-humored old voice.",
+   "lines": [
+    {
+     "text": "Yes, well. It was a boiler room, and then it was a lake. You've a knock in that engine, did you know?",
+     "direction": "Chatty and wry, enjoying the story in spite of everything."
+    },
+    {
+     "text": "Thirty winters I've kept engines alive up here. Let me sit near the heater, and I'll keep one more.",
+     "direction": "Proud and pleading at once, shivering."
+    }
+   ]
+  },
+  "holt": {
+   "voice": "American man of 26, an army corporal, hard, tight, young voice.",
+   "lines": [
+    {
+     "text": "Boots, going past my face. I counted forty. Then I stopped counting.",
+     "direction": "Bitter, shaking with anger."
+    },
+    {
+     "text": "Hey! Man down! I'm still here!",
+     "direction": "Screaming to be heard, desperate, voice cracking."
+    }
+   ]
+  },
+  "lucille": {
+   "voice": "American woman of 53, a long-haul trucker, smoky, deep, dry voice.",
+   "lines": [
+    {
+     "text": "That one's empty. That one's empty. Yours is running, so I guess you're still using it.",
+     "direction": "Sardonic, sizing people up, amused."
+    },
+    {
+     "text": "I'm in! Hands out, I'm passing things through. Box of motor oil, do we want motor oil?",
+     "direction": "Shouting cheerfully while working fast."
+    }
+   ]
+  },
+  "sam": {
+   "voice": "American man of 38, once a radio host, rich, velvety, tired baritone.",
+   "lines": [
+    {
+     "text": "It's ten past nine. This is Sam Whitlock. Somebody stopped just now. I won't say who. I'd like to play them something.",
+     "direction": "Late-night radio warmth, moved, close to tears."
+    },
+    {
+     "text": "Is that your water? Don't do that. I'm not allowed much water.",
+     "direction": "Weak and alarmed, forcing a joke."
+    }
+   ]
+  },
+  "joss": {
+   "voice": "American woman of 23, a hitchhiker, light, fast, scratchy voice.",
+   "lines": [
+    {
+     "text": "Do you want to buy a flashlight? It's a good one. Fell off a car.",
+     "direction": "Quick, cheeky, selling hard."
+    },
+    {
+     "text": "My door won't open. Say something.",
+     "direction": "Panic rising, voice small and tight."
+    }
+   ]
+  },
+  "conrad": {
+   "voice": "American man of 50, heavy, slow, dark bass voice.",
+   "lines": [
+    {
+     "text": "Just drive. I'm not talking. I'm only sitting here.",
+     "direction": "Furious and hurt, holding it in."
+    },
+    {
+     "text": "No. That's the tower moving. Go! Go!",
+     "direction": "Sudden alarm, shouting."
+    }
+   ]
+  },
+  "june": {
+   "voice": "American woman of 19, thin, high, breathy voice.",
+   "lines": [
+    {
+     "text": "I heard something. I'm sorry, I just ran.",
+     "direction": "Out of breath, ashamed and scared."
+    },
+    {
+     "text": "There's one ferry left. Port Ansel, in four days. Please, we have to be on it.",
+     "direction": "Begging, talking too fast, near tears."
+    }
+   ]
+  },
+  "emil": {
+   "voice": "American man of 64, a priest, soft, round, musical voice.",
+   "lines": [
+    {
+     "text": "Oh. Oh, the Haskell girls. That's three. Thirty-four.",
+     "direction": "Counting the dead, grief catching in the throat."
+    },
+    {
+     "text": "I was speaking, and everybody was listening so quietly. I remember being pleased.",
+     "direction": "Gentle, slowly horrified by the memory."
+    }
+   ]
+  },
+  "stranger_woman": {
+   "voice": "American woman of about 45, hoarse, cautious voice.",
+   "lines": [
+    {
+     "text": "They cost more than the car.",
+     "direction": "Bitter little laugh."
+    }
+   ]
+  },
+  "radio": {
+   "voice": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "lines": [
+    {
+     "text": "Thank you for remaining calm. This message concerns the ongoing situation.",
+     "direction": "Reading an official message, perfectly steady."
+    },
+    {
+     "text": "Do not stop for the child. Drive on. Do not stop for the child.",
+     "direction": "Reading an official message, firm and steady."
+    }
+   ]
+  },
+  "driver": {
+   "voice": "American man of about 60, a truck driver, deep, kind, gravelly voice.",
+   "lines": [
+    {
+     "text": "Don't go without saying something. That's all. The last lot just went.",
+     "direction": "In pain, dignified, afraid of being left."
+    },
+    {
+     "text": "Biscuit. Here. Keys. There's a full can in the lockbox. I'm just going to shut my eyes.",
+     "direction": "Fading, tender, giving everything away."
+    }
+   ]
+  },
+  "volunteer": {
+   "voice": "American woman of about 35, frayed, gentle, exhausted voice.",
+   "lines": [
+    {
+     "text": "It was thirty beds. These are the ones who couldn't be moved. And me.",
+     "direction": "Exhausted, holding herself together."
+    },
+    {
+     "text": "You let me sleep forty minutes. Nobody's done that. Here, take this.",
+     "direction": "Overwhelmed with gratitude, almost crying."
+    }
+   ]
+  },
+  "farmer": {
+   "voice": "American man of about 75, cracked, stern country voice.",
+   "lines": [
+    {
+     "text": "You can stop there. It's loaded.",
+     "direction": "Hard, warning, meaning it."
+    },
+    {
+     "text": "Well, I'll be damned. Porch light and everything. Bring your cans around, I'll fill them.",
+     "direction": "Astonished and delighted."
+    }
+   ]
+  },
+  "hatchet": {
+   "voice": "American woman of about 60, flat, sharp, leathery voice.",
+   "lines": [
+    {
+     "text": "How many are you? No, don't point. Say it.",
+     "direction": "Suspicious and commanding."
+    },
+    {
+     "text": "One. Two. Well, come in, you're letting the warm out.",
+     "direction": "Gruff welcome, impatient."
+    }
+   ]
+  },
+  "feeman": {
+   "voice": "American man of about 40, pleasant, oily, singsong voice.",
+   "lines": [
+    {
+     "text": "No, no. That's fine. There's only the fee. Two cans, and two of whatever's in that bag.",
+     "direction": "Friendly on top, menace underneath."
+    }
+   ]
+  },
+  "market_father": {
+   "voice": "American man of about 38, strained, husky voice.",
+   "lines": [
+    {
+     "text": "I've got two kids in here and a tire iron. That's far enough.",
+     "direction": "Terrified and threatening, voice shaking."
+    },
+    {
+     "text": "Kids, turn around! Don't watch! You go on, go!",
+     "direction": "Shouting in desperation."
+    }
+   ]
+  },
+  "market_mother": {
+   "voice": "American woman of about 36, tense, bright voice.",
+   "lines": [
+    {
+     "text": "Tinned stuff's at the back. We can't carry it all anyway.",
+     "direction": "Wary, quick, generous."
+    },
+    {
+     "text": "Not in front of them! Please, not in front of them!",
+     "direction": "Screaming and begging."
+    }
+   ]
+  },
+  "flare": {
+   "voice": "American man of about 50, hoarse, excitable, high-strung voice.",
+   "lines": [
+    {
+     "text": "Sorry. I'm sorry, I don't know why I'm crying. Take the can, and the hose.",
+     "direction": "Crying with relief."
+    },
+    {
+     "text": "Hey! Please! I've been out here for hours!",
+     "direction": "Yelling hoarsely across the snow."
+    }
+   ]
+  },
+  "soldier": {
+   "voice": "American man of 19, thin, unsteady, boyish voice.",
+   "lines": [
+    {
+     "text": "They said four hours. They said they'd be back in four hours.",
+     "direction": "Trying to be a soldier, about to cry."
+    },
+    {
+     "text": "Stop there! Half your food. That's the toll. That's the rule now.",
+     "direction": "Shouting an order he does not believe in, voice cracking."
+    }
+   ]
+  },
+  "crew": {
+   "voice": "Huge American man of about 45, booming, jolly, heavy voice.",
+   "lines": [
+    {
+     "text": "Lovely. Hold still, I'm tying this on your antenna. Orange. So the others know.",
+     "direction": "Hearty and far too friendly."
+    },
+    {
+     "text": "Road tax. Fuel or food. We're not fussy.",
+     "direction": "Grinning, enjoying himself."
+    }
+   ]
+  },
+  "stew_a": {
+   "voice": "American man of about 55, plump, merry voice.",
+   "lines": [
+    {
+     "text": "Sit! There's plenty. They always say that.",
+     "direction": "Beaming, delighted to have guests."
+    }
+   ]
+  },
+  "stew_b": {
+   "voice": "American man of about 45, nasal, giggly, merry voice.",
+   "lines": [
+    {
+     "text": "There's always plenty. Take some jars. Go on. For the road.",
+     "direction": "Chuckling, generous, a little too eager."
+    }
+   ]
+  },
+  "coat": {
+   "voice": "American man of about 60, even, kind, unhurried, silvery voice.",
+   "lines": [
+    {
+     "text": "Hello. How many are you? Good. That's a good number.",
+     "direction": "Kind and interested, completely at ease."
+    },
+    {
+     "text": "One. Yes. And you. And you. That's what you told me. That's exactly what you told me!",
+     "direction": "Rising wonder and joy."
+    }
+   ]
+  },
+  "standing": {
+   "voice": "American man of about 50, hollow, slow, distant voice.",
+   "lines": [
+    {
+     "text": "You're early.",
+     "direction": "Dreamy, as if waking."
+    }
+   ]
+  },
+  "grey": {
+   "voice": "American man of about 45, polite, dry, clerical tenor.",
+   "lines": [
+    {
+     "text": "Good afternoon. Have you seen this man? That's him, in the paper hat.",
+     "direction": "Courteous and pressing."
+    },
+    {
+     "text": "I need you to sign this, Mr. Pell. It says that everybody got home.",
+     "direction": "Polite, insistent, patience running out."
+    }
+   ]
+  },
+  "raider": {
+   "voice": "American man of about 35, confident, rough, playful voice.",
+   "lines": [
+    {
+     "text": "See, now this is civilized. Half the food, that'll do. And the cans.",
+     "direction": "Swaggering, amused, in charge."
+    },
+    {
+     "text": "Morning, all! Don't get up. Let's see your hands.",
+     "direction": "Loud mock cheer, then a threat."
+    }
+   ]
+  },
+  "mother": {
+   "voice": "American woman of about 30, tired, soft, brave voice.",
+   "lines": [
+    {
+     "text": "I'm not asking for the car. Just the warm. Just till it's light.",
+     "direction": "Pleading while keeping her pride."
+    },
+    {
+     "text": "Nobody to hold it for us! Go on! Wave, honey. Wave to them.",
+     "direction": "Shouting over the wind, being brave for her child."
+    }
+   ]
+  },
+  "boy": {
+   "voice": "American boy of about six, tiny, high, clear voice.",
+   "lines": [
+    {
+     "text": "You can have the crackers. I don't like those ones.",
+     "direction": "Serious and helpful. An ordinary child."
+    },
+    {
+     "text": "Mom! It's the car! It's the car with the warm!",
+     "direction": "Shouting with joy. An ordinary child."
+    }
+   ]
+  },
+  "ribbon_a": {
+   "voice": "American man of about 30, quick, wary, light voice.",
+   "lines": [
+    {
+     "text": "Hold on. Look at the antenna. They've paid.",
+     "direction": "Suddenly alert, calling it out."
+    },
+    {
+     "text": "It's a ribbon. You know what a ribbon means.",
+     "direction": "Tense, warning his friend."
+    }
+   ]
+  },
+  "ribbon_b": {
+   "voice": "American man of about 55, slow, deep, disappointed voice.",
+   "lines": [
+    {
+     "text": "They haven't paid me. Half the food. Please. And a can. Thank you.",
+     "direction": "Heavy with threat under good manners."
+    },
+    {
+     "text": "Paid who? You. I'm asking you.",
+     "direction": "Suddenly dangerous."
+    }
+   ]
+  },
+  "face": {
+   "voice": "American man of about 40, close, quiet, breathy voice.",
+   "lines": [
+    {
+     "text": "Careful. Don't wake them. Is it still in there with you?",
+     "direction": "Hushed and terribly urgent."
+    }
+   ]
+  },
+  "redbag": {
+   "voice": "American man of about 50, bent, wheezing, frightened voice.",
+   "lines": [
+    {
+     "text": "Just till it's light. They'll say things about me.",
+     "direction": "Begging, looking over his shoulder."
+    },
+    {
+     "text": "Don't let them have the bag. I've got all their keys.",
+     "direction": "Desperate, confessing."
+    }
+   ]
+  },
+  "trucker": {
+   "voice": "American man of about 48, gruff, chewing, low voice.",
+   "lines": [
+    {
+     "text": "I've got fuel. What have you got? I want all of some.",
+     "direction": "Hungry, impatient, bargaining."
+    }
+   ]
+  },
+  "old_patient": {
+   "voice": "American man of about 85, frail, papery voice.",
+   "lines": [
+    {
+     "text": "Is that you, Peter?",
+     "direction": "Confused, heartbreakingly hopeful."
+    }
+   ]
+  },
+  "marshal": {
+   "voice": "American woman of about 50, brisk, loud, seen-it-all voice.",
+   "lines": [
+    {
+     "text": "Did you come by the mountain? In that? There's hardly a mark on it.",
+     "direction": "Disbelieving, sharp."
+    },
+    {
+     "text": "Go through. Don't look back at them.",
+     "direction": "Firm order with pity breaking in."
+    }
+   ]
+  },
+  "passenger": {
+   "voice": "American man of about 35, anxious, prying, thin voice.",
+   "lines": [
+    {
+     "text": "Is there a window open? There's snow on your seat.",
+     "direction": "Puzzled, uneasy."
+    },
+    {
+     "text": "You're not even cold, are you? Then why's it snowing in here?",
+     "direction": "Growing dread."
+    }
+   ]
+  },
+  "harbour": {
+   "voice": "American woman of about 55, a loudspeaker announcer, warm, broad voice.",
+   "lines": [
+    {
+     "text": "Welcome to Port Ansel. Join the line on the hill. Have your names ready.",
+     "direction": "Announcing clearly to a crowd."
+    },
+    {
+     "text": "This is the last call for the Port Ansel ferry. Is there anybody else on the road?",
+     "direction": "Announcing, with hope and worry showing."
+    }
+   ]
+  },
+  "regular": {
+   "voice": "American man of about 50, easy, sunny, slow voice.",
+   "lines": [
+    {
+     "text": "Sorry I'm late. The road's bad. Take that can by the door, if you're going. We don't drive anywhere.",
+     "direction": "Completely content, friendly."
+    }
+   ]
+  },
+  "clerk": {
+   "voice": "American woman of about 60, precise, sweet, schoolteacher voice.",
+   "lines": [
+    {
+     "text": "Good evening! Sit, sit. We kept them warm for you. Are we all home?",
+     "direction": "Radiant with welcome."
+    },
+    {
+     "text": "Put it out! They'll see that there's somebody home!",
+     "direction": "Sudden fierce panic."
+    }
+   ]
+  },
+  "townswoman": {
+   "voice": "American woman of about 45, soft, motherly, soothing voice.",
+   "lines": [
+    {
+     "text": "You're upset, hon. Hold still. There's nobody here called that, hon.",
+     "direction": "Tender and smiling, too close."
+    }
+   ]
+  },
+  "paramedic": {
+   "voice": "American woman of about 32, a paramedic, crisp, worn alto voice.",
+   "lines": [
+    {
+     "text": "There's two of us in here with a fever. My partner stopped talking last night.",
+     "direction": "Professional, coming apart."
+    },
+    {
+     "text": "Don't open the doors! Who's there? Don't open the doors!",
+     "direction": "Shouting in fear."
+    }
+   ]
+  },
+  "cashier": {
+   "voice": "American boy of 17, polite, nasal, cracking voice.",
+   "lines": [
+    {
+     "text": "Hi. Welcome. We're, um. We're still open.",
+     "direction": "Nervous customer-service cheer."
+    },
+    {
+     "text": "I know. I know that. I just didn't want to be the one who left.",
+     "direction": "Breaking down, ashamed."
+    }
+   ]
+  },
+  "operator": {
+   "voice": "American woman of about 28, a 1940s telephone operator, bright, clipped, chirpy voice.",
+   "lines": [
+    {
+     "text": "I have a collect call. Will you accept the charges?",
+     "direction": "Bright and businesslike, smiling."
+    },
+    {
+     "text": "He says never mind. He says he can see you now.",
+     "direction": "Just as bright and pleased."
+    }
+   ]
+  },
+  "prisoner": {
+   "voice": "American man of about 42, calm, persuasive, raspy voice.",
+   "lines": [
+    {
+     "text": "Hey! Hey, is somebody there? The deputy went for coffee two days ago.",
+     "direction": "Shouting, then charming."
+    },
+    {
+     "text": "I brought you food! I brought you food, you maniacs!",
+     "direction": "Yelling in outrage and fear."
+    }
+   ]
+  },
+  "vet": {
+   "voice": "American woman of about 47, a country vet, no-nonsense, husky voice.",
+   "lines": [
+    {
+     "text": "If you're here to rob me, the good stuff's gone. If you're here to help, grab a bucket.",
+     "direction": "Fast, fed up, funny."
+    },
+    {
+     "text": "And then what? They follow your car till they drop?",
+     "direction": "Angry, heartbroken."
+    }
+   ]
+  },
+  "digger": {
+   "voice": "American man of about 66, slow, deep, earthen voice.",
+   "lines": [
+    {
+     "text": "Watch the edge. There's five here, and I'm on the sixth.",
+     "direction": "Weary, matter-of-fact, breath heavy from digging."
+    },
+    {
+     "text": "I'm in no hurry! Mind how you go!",
+     "direction": "Calling out, almost cheerful."
+    }
+   ]
+  },
+  "cellar": {
+   "voice": "American woman of about 40, silky, patient, sweet voice.",
+   "lines": [
+    {
+     "text": "Hello? Is that a car? He's locked me in. Please, he's locked me in.",
+     "direction": "Sobbing and frightened, begging."
+    },
+    {
+     "text": "You could ask me something else. I don't mind. I've got all day.",
+     "direction": "Sweet, patient, playful."
+    }
+   ]
+  },
+  "hunter": {
+   "voice": "American man of about 52, twangy, joking, strained voice.",
+   "lines": [
+    {
+     "text": "Don't shoot, I'm a terrible target. I'm mostly lying down.",
+     "direction": "Joking through real pain."
+    },
+    {
+     "text": "About nine... Oh, you son of a... Oh. Oh, that's better.",
+     "direction": "Yelling in pain, then flooding relief."
+    }
+   ]
+  },
+  "ham": {
+   "voice": "American woman of about 78, crisp, chirpy, elderly voice.",
+   "lines": [
+    {
+     "text": "Shut the door, you're letting the static in. Sit. I need call signs.",
+     "direction": "Bossy and thrilled to have company."
+    },
+    {
+     "text": "Half? Oh, listen to that. Listen to them all.",
+     "direction": "Moved, full of wonder."
+    }
+   ]
+  },
+  "plowman": {
+   "voice": "American man of about 58, a snowplow driver, broad, cheerful, big voice.",
+   "lines": [
+    {
+     "text": "Morning, folks! Saw your lights. Tuck in behind me, I'll take you all the way down.",
+     "direction": "Booming cheer over a CB radio."
+    },
+    {
+     "text": "Nearly there, folks! Nearly there!",
+     "direction": "Encouraging, happy, loud."
+    }
+   ]
+  },
+  "hitcher": {
+   "voice": "American woman of about 26, friendly, cool, husky voice.",
+   "lines": [
+    {
+     "text": "Hey! You going to the next town? I can pay. I've got gas.",
+     "direction": "Bright, calling through a car window."
+    },
+    {
+     "text": "This is great. You're all really quiet. Is everybody always this quiet?",
+     "direction": "Cheerful, then wary."
+    }
+   ]
+  },
+  "sawyer": {
+   "voice": "American man of about 60, folksy, creaky, neighborly voice.",
+   "lines": [
+    {
+     "text": "Morning! Bad luck, that. We could move it for you. For a consideration.",
+     "direction": "Jovial and scheming."
+    },
+    {
+     "text": "Oh, that's not friendly! Where'd they go? Hey!",
+     "direction": "Offended, then alarmed."
+    }
+   ]
+  },
+  "pawn": {
+   "voice": "American man of about 63, soft, fussy, fluting voice.",
+   "lines": [
+    {
+     "text": "Come in, come in. Don't touch the case. What have you got for me?",
+     "direction": "Eager, greedy, fidgety."
+    },
+    {
+     "text": "You can't come back here. It's a rule. It's the only one I've got.",
+     "direction": "Suddenly shrill and frightened."
+    }
+   ]
+  },
+  "ringer": {
+   "voice": "American man of about 72, breathless, cackling, wiry voice.",
+   "lines": [
+    {
+     "text": "Come in, or stay out, but shut the door! I can't let go of the rope!",
+     "direction": "Shouting between breaths, exhausted, gleeful."
+    },
+    {
+     "text": "Ha! Ha! Did you hear me yelling? I never stopped yelling!",
+     "direction": "Laughing in triumph, half mad with relief."
+    }
+   ]
+  },
+  "tractor": {
+   "voice": "American woman of about 74, strong, barking farm voice.",
+   "lines": [
+    {
+     "text": "Mind the line! Step over it, don't scuff it!",
+     "direction": "Shouting over an engine."
+    },
+    {
+     "text": "That's four more hours. You know what four hours is?",
+     "direction": "Fierce, tired, proud."
+    }
+   ]
+  },
+  "dogman": {
+   "voice": "American man of about 57, courteous, soft, southern-tinged voice.",
+   "lines": [
+    {
+     "text": "Evening. Have you seen a dog? He doesn't like to be looked at.",
+     "direction": "Perfect manners, quiet threat."
+    },
+    {
+     "text": "That's kind. That's a kind thing to say.",
+     "direction": "Truly touched."
+    }
+   ]
+  },
+  "husband": {
+   "voice": "American man of about 27, breathless, high-strung voice.",
+   "lines": [
+    {
+     "text": "Is anybody a doctor? Please. My wife's in the truck. It's coming right now!",
+     "direction": "Running, frantic, close to tears."
+    },
+    {
+     "text": "It's crying. Is that good? It's crying!",
+     "direction": "Laughing and sobbing with joy."
+    }
+   ]
+  },
+  "wife": {
+   "voice": "American woman of about 27, strong, throaty, sarcastic voice.",
+   "lines": [
+    {
+     "text": "Tell them to bring a light! And tell them to shut that door!",
+     "direction": "Yelling through a contraction."
+    },
+    {
+     "text": "Why isn't she crying? Why isn't she crying?",
+     "direction": "Pure terror."
+    }
+   ]
+  },
+  "roofer": {
+   "voice": "American man of about 44, hoarse, plain, friendly voice.",
+   "lines": [
+    {
+     "text": "Is that somebody? Oh, thank God. Is that somebody? I came up to fix the stovepipe, and the ladder went!",
+     "direction": "Hoarse shouting, flooded with relief."
+    }
+   ]
+  },
+  "sleeper": {
+   "voice": "American man of about 80, dozy, courteous, whispery voice.",
+   "lines": [
+    {
+     "text": "Is it morning? You can take the chair away when it's morning.",
+     "direction": "Half asleep, polite, hopeful."
+    },
+    {
+     "text": "My wife. I asked her to. I walk at night. I'd be out in the snow by now.",
+     "direction": "Waking, sad, afraid of himself."
+    }
+   ]
+  }
+ }
+}
