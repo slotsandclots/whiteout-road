@@ -3,11 +3,14 @@ from wool import *
 reset(); c=Coat(); hz=c.A[c.hem][:,2].mean(); uv=unwrap(c.R,c.F,c.region()); zt=c.R[c.neck][:,2].min()-.004; print('front',zt,'hem',hz)
 BASE,PALE=(.190,.190,.150),(.36,.355,.30); LINE=(.56,.52,.44)
 c.top((.02,.66,.40,.18),1.30)
+def rigid(Q,on,most,rect):
+    """lays a ring on the coat by moving every slice of it as a whole: moved point by point, its inside comes through its outside"""
+    p=Q[:,on]; e=(c.out(p.reshape(-1,3),.004)-p.reshape(-1,3)).reshape(p.shape).mean(1); e=np.stack([gf(e[:,i],3,mode='nearest') for i in range(3)],1); e*=np.minimum(1,most/np.linalg.norm(e,axis=1).clip(1e-6))[:,None]; c.sheet(Q+e[:,None],rect)
 # stand collar, open at the throat by a finger's width
 c.close=.86; a=np.linspace(.06,2*np.pi-.06,110)
 def collar(x):
     k=abs(x-np.pi)/np.pi; h=1-.20*np.clip((k-.60)/.38,0,1); return [(.008,-.016),(-.002,.004),(-.004,.026*h),(-.003,.050*h),(.000,.060*h),(.005,.0635*h),(.0105,.060*h),(.0125,.048*h),(.0135,.024*h),(.0165,.004*h),(.0210,-.010),(.0200,-.022),(.012,-.020)]
-c.sheet(c.closed(c.sweep(a,collar)),(.02,.02,.58,.16),lift=.004)
+rigid(c.closed(c.sweep(a,collar)),slice(8,11),.012,(.02,.02,.58,.16))
 # hood, lying folded behind the collar
 a=np.linspace(.62,2*np.pi-.62,120)
 def hood(x):
@@ -15,7 +18,7 @@ def hood(x):
     return [(i,-.012),(i,.004),(i+.001,H*.5),(i+.005,H*.9),(i+.014,H+.006*b),(O*.62+.004,H*.82),(O*.88,H*.25),(O,-.02*b-.004),(O*1.02,-Dn*.45),(O*.93,-Dn*.75),(O*.72,-Dn*.97),(O*.48,-Dn),(i+.006,-Dn*.80),(i+.002,-Dn*.4),(i,-.012)]
 Q=c.closed(c.sweep(a,hood))
 for i in range(len(a)): b=1-np.clip(abs(a[i]-np.pi)/(np.pi-.62),0,1); Q[i,5:12]+=np.array([0,0,1.])*.006*math.sin(a[i]*8+.7)*b
-c.sheet(Q,(.02,.20,.58,.20),lift=.004)
+rigid(Q,slice(7,12),.030,(.02,.20,.58,.20))
 for s in(1,-1):          # drawcords
     q=[c.hit(s*(.046+.004*math.sin(t*3)),zt-.012-.105*t,.0085)[0] for t in np.linspace(0,1,14)]; c.tube(q,.0024,(.90,.86,.03,.02),6); c.tube([q[-1],q[-1]-[0,0,.018]],.0042,(.985,.90,.01,.02),8)
 # storm flap over the zip, with snaps
@@ -27,8 +30,8 @@ def side(s):          # how far the front of the coat reaches before it turns to
         x=.06
         while x<.22 and c.hit(s*(x+.004),z)[1][1]<-.50 and abs(c.hit(s*(x+.004),z)[0][1]-c.hit(s*x,z)[0][1])<.010: x+=.004
         m.append(x)
-    return min(m)
-lim=min(side(1),side(-1)); PW=min(.135,lim-.040); PX=min(.136,lim-PW/2-.004); print('front reaches',lim,'pocket',PX,PW)
+    return np.percentile(m,40)
+lim=min(side(1),side(-1)); PW=float(np.clip(lim-.040,.112,.135)); PX=max(min(.136,lim-PW/2-.004),.034+PW/2); print('front reaches',lim,'pocket',PX,PW)
 for s in(1,-1):
     n0=len(c.L); r=(.62+.18*(s<0),.24,.17,.20); c.patch(s*PX,.868,PW,.155,.0040,r,puff=.006,shape=lambda u,v:(u*(1+.05*(1-v)/2),v-.045*(1-u*u)*(1-v)/2)); c.patch(s*PX,.940,PW+.008,.052,.0108,(r[0],.46,.17,.08),t=.0045)
     q,n=c.hit(s*PX,.925,.0150); c.disc(q,n,.0070,.0032,(.97,.97))
