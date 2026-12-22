@@ -474,7 +474,7 @@ void FWRNight::Ellen(const FString& ChoiceId, const FString& Text)
 		const FTransform C1 = D.CarPlace(Stage);
 		const FVector To = (Fire - C1.GetLocation()).GetSafeNormal2D(), Him = His - C1.GetLocation();
 		Board();
-		Leave(0.6f, Him.Y * To.X - Him.X * To.Y > 0. ? -1. : 1.); // from the side where he does not stand
+		Leave(0.6f, Him.Y * To.X - Him.X * To.Y > 0. ? -1. : 1., false); // from the side where he does not stand
 		D.Box(D.CarRoot, FVector(Seat.X + 64, (C1.InverseTransformPosition(Fire).Y > 0 ? 1. : -1.) * (bTall ? 140. : 126.), bTall ? 200. : 92.), FVector(84, 6, 84), FLinearColor(0.08f, 0.09f, 0.12f), FRotator(0, C1.InverseTransformPosition(Fire).Y > 0 ? 58 : -58, 0)); // one door still open
 		MoAct(M, *She, 0.f, TEXT("wave"), true, 0.f, 0.7f); MoAct(M, *He, 0.2f, TEXT("wave"), true, 0.f, 0.7f);
 		MoPlace(*She, 4.6f, MoFlat(Hers), In(180)); MoAct(M, *She, 4.61f, TEXT("wave"), false, 0.f, 0.7f); MoPlace(*He, 4.6f, MoFlat(His), In(0)); MoAct(M, *He, 4.61f, TEXT("wave"), false, 0.f, 0.72f);

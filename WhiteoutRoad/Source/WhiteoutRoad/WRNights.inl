@@ -179,7 +179,8 @@ struct FWRNight
 	void InCar(const FString& Id);
 	void Buried(const FString& ChoiceId, const FString& Text);
 	void Lost(const FString& ChoiceId, const FString& Text);
-	void Leave(float T, double Side);
+	/** The car drives off. bAfter: beside the parked car, also seen from behind; not when another shot follows soon. */
+	void Leave(float T, double Side, bool bAfter = true);
 	// WRNightsMore.inl
 	USceneComponent* Sack(const FVector& Where);
 	USceneComponent* Tin(USceneComponent* On, const FVector& Where, int32 i, bool bUp);
@@ -495,7 +496,7 @@ void FWRNight::Tooth(const FString& ChoiceId, const FString& Text)
 }
 
 /** The car drives off with everybody in it, and what is left is the place. Side: from which side of it, seen from the fire. */
-void FWRNight::Leave(float T, double Side)
+void FWRNight::Leave(float T, double Side, bool bAfter)
 {
 	Measure();
 	// the lanes without trees in data/scenes.json ("clear"), and at which end of the car they begin
@@ -519,7 +520,16 @@ void FWRNight::Leave(float T, double Side)
 	// from beside the fire, clear of the blade of a plow, at the people in it
 	const FVector Mid = W((Front + Back) * 0.5, 0), To = (Fire - Mid).GetSafeNormal2D(), R(-To.Y, To.X, 0);
 	const double Reach = FMath::Abs(To.X * Nose.X + To.Y * Nose.Y) * (Front - Back) * 0.5 + FMath::Abs(To.Y * Nose.X - To.X * Nose.Y) * (bTall ? 190. : 98.);
-	if (Stage == TEXT("night_car") && !bTall) { Keep(0.f, Mid + To * 120. - R * 420. + FVector(0, 0, 150), Mid + To * 60. + FVector(0, 0, 96), 60.f); return; }
+	if (Stage == TEXT("night_car"))
+	{
+		// it goes past the camera, so then from behind, down the lane it leaves by
+		if (bTall) { Still(0.f, Mid + To * (Reach + 330.) + R * Side * 240. + FVector(0, 0, 150), W(Seat.X - 40, 0, Seat.Z - 40), 52.f); }
+		else { Still(0.f, Mid + To * 120. - R * 420. + FVector(0, 0, 150), Mid + To * 60. + FVector(0, 0, 96), 60.f); }
+		if (!bAfter) { return; }
+		const FVector Aside(-Way.Y, Way.X, 0);
+		Keep(T + (bTall ? 0.26f : 0.294f) * (S.Length - T), Lane(bTall ? -480 : 120) + Aside * 90. + FVector(0, 0, bTall ? 210 : 165), Lane(2600) + FVector(0, 0, 60), 46.f);
+		return;
+	}
 	Keep(0.f, Mid + To * (Reach + 330.) + R * Side * 240. + FVector(0, 0, 150), bTall ? W(Seat.X - 40, 0, Seat.Z - 40) : Mid + FVector(0, 0, 96), 52.f);
 }
 
