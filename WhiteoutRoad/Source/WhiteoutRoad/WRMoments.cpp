@@ -1757,6 +1757,9 @@ void AWRDirector::VoiceIntro(FWRSequence& S)
 	if (Lit.IsValid()) { Lit->SetIntensity(0.f); }
 	MoCue(S, 0.f, [this]() { bSeqScroll = true; });
 	MoCue(S, 5.6f, [Lit]() { if (Lit.IsValid()) { Lit->SetIntensity(1.2f); } }); // by itself
+	MoCue(S, 0.f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); } }); // and not a sound from it before that
+	MoCue(S, 5.6f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, TEXT("radio"), 1.f); } });
+	MoCue(S, 5.6f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("static"), 0.9f); } }, true);
 	S.During.Drive = S.After.Drive = 1;
 	const FWRShot Out = Stages[Stage].Shots.Num() ? Stages[Stage].Shots[0] : FWRShot();
 	MoStill(MoCut(S, 0.f, O + Out.Pos, FVector::ZeroVector, O + Out.Look, FVector::ZeroVector, Out.FOV));
@@ -1805,7 +1808,8 @@ void AWRDirector::VoiceOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		S.Length = 14.f;
 		Radio(0.f, 34.f);
 		MoCue(S, 3.f, [Light]() { Light(false); });
-		MoCue(S, 3.f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("mo_pat"), 0.25f); } }, true);
+		MoCue(S, 3.f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); } });
+		MoCue(S, 3.f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("click"), 1.f, 0.2f); } }, true);
 		Faces(5.f);
 		Behind(9.4f);
 	}
@@ -2122,6 +2126,17 @@ void AWRDirector::HallIntro(FWRSequence& S)
 	const FString Stage = MomentStage;
 	// the lamps go, the smiles stay: nothing in those faces moves from here on
 	MoCue(S, Dark, [this, Stage]() { DouseLamps(Stage, true); for (const TCHAR* L : HaLocals) { SetMood(L, nullptr, true); } SetMood(TEXT("clerk"), nullptr, true); });
+	// the storm stays outside with the door; one chair, for you. The breathing comes up with the heads, and stops with the lamps
+	const auto Sound = [this, &S](float T, const TCHAR* Name, float Vol) { const FName N(Name); MoCue(S, T, [this, N, Vol]() { if (Audio) { Audio->PlayOnce(N, Vol); } }, true); };
+	const auto Room = [this](const TCHAR* Storm, float Wind, float Breath) { if (Audio) { Audio->SetLoop(UWRAudio::Wind, Storm, Wind); Audio->SetLoop(UWRAudio::Bed, Breath > 0.f ? FName(TEXT("hall")) : FName(NAME_None), Breath); Audio->SetLoop(UWRAudio::Extra, TEXT("air"), 0.7f); } };
+	MoCue(S, 0.f, [Room]() { Room(TEXT("wind2"), 0.8f, 0.f); });
+	Sound(Meet - 0.3f, TEXT("door"), 0.4f);
+	MoCue(S, Meet, [Room]() { Room(TEXT("wind1"), 0.35f, 0.25f); });
+	Sound((Party.Num() > 1 ? Pat : In) + 0.5f, TEXT("chair"), 0.5f);
+	MoCue(S, In + 0.7f, [Room]() { Room(TEXT("wind1"), 0.2f, 1.f); });
+	Sound(Dark, TEXT("click"), 0.7f);
+	MoCue(S, Dark, [Room]() { Room(TEXT("wind1"), 0.05f, 0.f); });
+	MoCue(S, Night + 0.6f, [Room]() { Room(TEXT("wind1"), 0.35f, 1.f); });
 	MoFade(S, 0.f, 1.4f, 1.f, 0.f);
 }
 
@@ -2657,7 +2672,8 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		else if (!bCamp) { AddFire(Root, M.Middle, 20.f); }
 	}
 	const auto Sound = [this, &S](float T, const TCHAR* Name, float Vol) { const FName N(Name); MoCue(S, T, [this, N, Vol]() { if (Audio) { Audio->PlayOnce(N, Vol); } }, true); };
-	const auto Tense = [this, &S]() { MoCue(S, 0.f, [this]() { if (Audio) { const float Heart = Tune(TEXT("sound.heart"), 0.f); Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), Tune(TEXT("sound.dread"), 0.6f)); Audio->SetLoop(UWRAudio::Extra, Heart > 0.f ? FName(TEXT("heart")) : FName(NAME_None), Heart); } }); };
+	// the storm goes when the picture shows what is there, not when somebody says so afterwards; also when the scene is skipped
+	const auto Hush = [this, &S](float T) { MoCue(S, T, [this]() { HushNow(); }); };
 	/** The first of these views that nobody and nothing stands in. */
 	const auto Pick = [&](const TArray<TPair<FVector, FVector>>& Views, float FOV) { return PickView(Stage, bGotOut, Views, FOV); };
 	const auto View = [](const FVector& Eye, const FVector& At) { return TPair<FVector, FVector>(Eye, At); };
@@ -2666,8 +2682,8 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	const auto Stay = [&](const FVector& Pos, const FVector& Look, float FOV) { MoHoldShot(S.After, Pos - O, Look - O, FOV); };
 
 	if (EventId == TEXT("r_diner")) { DinerIntro(S); }
-	else if (EventId == TEXT("r_kid")) { KidIntro(S); }
-	else if (EventId == TEXT("x_kid")) { GasIntro(S); }
+	else if (EventId == TEXT("r_kid")) { KidIntro(S); Hush(9.6f); }
+	else if (EventId == TEXT("x_kid")) { GasIntro(S); Hush(5.2f); } // the empty seat
 	else if (EventId == TEXT("r_voice")) { VoiceIntro(S); }
 	else if (EventId == TEXT("n_meeting")) { HallIntro(S); }
 	else if (EventId == TEXT("n_boxes")) { BoxIntro(S, C, bGotOut); }
@@ -2711,7 +2727,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		Stay(Behind.Pos + D * 20, Behind.Look, 54.f);
 		MoOpenAndClose(S, 0.4f);
 		Sound(0.f, TEXT("engines"), 1.f); Sound(9.2f, TEXT("door"), 0.8f); Sound(9.8f, TEXT("door"), 0.7f);
-		Tense();
+		Hush(9.f); // the engines have stopped; the doors are heard in it
 	}
 	else if (EventId == TEXT("r_checkpoint"))
 	{
@@ -2748,7 +2764,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		MoStill(MoCut(S, 8.f, O + FVector(620, -860, 148), O + FVector(630, -840, 148), O + FVector(430, -250, 110), O + FVector(430, -250, 110), 62.f, 0.2f));
 		Stay(O + FVector(630, -840, 148), O + FVector(430, -250, 110), 56.f);
 		MoOpenAndClose(S, 0.4f);
-		Tense();
+		Hush(4.6f); // the rifle
 	}
 	else if (EventId == TEXT("r_flare"))
 	{
@@ -2815,6 +2831,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 			const FWRShot Ring = Pick({ View(W(-160, -420, 148), W(440, 40, 116)), View(W(-20, -500, 148), W(440, 40, 116)) }, 56.f);
 			Stay(Ring.Pos, Ring.Look, 56.f);
 		}
+		Hush(1.5f);
 		MoOpenAndClose(S, 0.4f);
 	}
 	else if (EventId == TEXT("n_wolves"))
@@ -2863,6 +2880,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 			MoAct(M, *Shy, 8.f, TEXT("step_back"), true, 0.3f);
 		}
 		Stay(Round.Pos, Round.Look, 56.f);
+		Hush(0.3f);
 		MoOpenAndClose(S, 0.4f);
 		Sound(0.6f, TEXT("wolves"), 1.f);
 	}
@@ -2903,7 +2921,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		Stay(W(Front + 136, -628, 148), W(0, 40, 146), 44.f);
 		S.During.bMen = S.After.bMen = true;
 		MoFade(S, 0.f, 2.f, 1.f, 0.f); MoFade(S, S.Length - 0.4f, S.Length, 0.f, 1.f);
-		Tense();
+		Hush(0.f);
 	}
 	else
 	{
@@ -2967,7 +2985,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		Stay(W(Front + 210, -330, 146), W(Seat.X + 20, -60, 136), 44.f);
 		AddPointLight(Root, W(Seat.X - 30, 0, Seat.Z + 52), MoWarm, bReal ? 7.f : 5.f, 900.f, true);
 		MoOpenAndClose(S, 0.4f);
-		Tense();
+		Hush(4.7f); // over his shoulder
 	}
 	bCaptureSeq = false;
 	for (const TSharedPtr<FMoPlayer>& P : M.Players) { P->Keys.StableSort([](const FMoKey& X, const FMoKey& Y) { return X.T < Y.T; }); }

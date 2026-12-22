@@ -193,6 +193,8 @@ public:
 	float GetLineHold() const { return LineHold; }
 	/** The text of the screen has finished. */
 	void EndLines();
+	/** The rest of the page is not going to be spoken. */
+	void SoundSkipLines(const TArray<FString>& Rest);
 	/** Lower-case short name -> companion id, for working out who speaks. */
 	const TMap<FString, FString>& GetNameMap() const { return NameToId; }
 	FString GetSpeakerLabel(const FString& SpeakerId) const;
@@ -687,17 +689,22 @@ private:
 	void UpdateAudio();
 	void TickSound(float Dt);
 	void SoundOnLine(const FString& Text, float Seconds);
+	void SoundLineOver();
+	void HushNow();
 	void ResetSound();
 	/** What data/sound.json says about the event on screen. */
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
-	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false; float Hold = 0.f; };
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false; float Hold = 0.f, Delay = 0.f; };
+	void PlayCue(const FSoundCue& Q);
 	/** What a cue has made of a loop, until the page changes. */
 	struct FLoopSaid { bool bSaid = false; FName Name; float Vol = 0.f; };
 	FLoopSaid LoopSaid[4];
 	/** The line that starts the quiet, and whether it has been said. */
 	FString HushOn;
 	bool bHushHeard = false;
+	/** How long after the start of its line the quiet comes, and when that is; under 0 when it is not on its way. */
+	float HushDelay = 0.f, HushAt = -1.f;
 	FName MusicWant;
 	float MusicWantVol = 0.f;
 	float LineHold = 0.f;
