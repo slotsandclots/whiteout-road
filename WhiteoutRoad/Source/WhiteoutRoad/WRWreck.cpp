@@ -1355,8 +1355,12 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	Say(S, TEXT("talk_walt_road"), Road - 1.2f); // begins on his face; "where's the road" is on the road
 	Say(S, TEXT("talk_walt_hold_on"), Pull - 0.05f); // carries across the cut to the outside
 	Say(S, TEXT("talk_mara_heads_down"), Bump - 0.75f); // she sees it coming; she has said it when the side comes down
-	Say(S, TEXT("talk_toby_hello"), Hit + 1.f);
-	{ const float E = Say(S, TEXT("talk_mara_feel_hands"), WkBack + 0.9f); const float F = Say(S, TEXT("talk_mara_unclip"), E + 0.9f); Say(S, TEXT("talk_dale_glass_out"), F + 0.5f); }
+	// everything here follows the length of the recordings, so that a new voice does not run into the next one
+	{
+		const float Hello = Say(S, TEXT("talk_toby_hello"), Hit + 0.7f);
+		const float E = Say(S, TEXT("talk_mara_feel_hands"), FMath::Max(WkBack + 0.9f, Hello + 0.3f)), F = Say(S, TEXT("talk_mara_unclip"), E + 0.6f);
+		Say(S, TEXT("talk_dale_glass_out"), F + 0.3f);
+	}
 	Say(S, TEXT("wreck_2"), WkOut + 0.6f); // half a sentence, over him, the radio and the boy
 	Say(S, TEXT("talk_dale_what"), WkOut + 7.2f);
 	Say(S, TEXT("talk_vivian_case"), WkOut + 9.15f);
