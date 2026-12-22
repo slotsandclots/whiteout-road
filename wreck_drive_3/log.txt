@@ -1,0 +1,117 @@
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogCsvProfiler: Display: Metadata set : commandline="" "F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" -game -RenderOffscreen -windowed -resx=1280 -resy=720 -saveddirsuffix=e2 -WRSeed=7 -WRSeqFrom=0 -WRQuitAt=30.5 -benchmark -fps=24 -
+LogWindows: Failed to load 'WinPixGpuCapturer.dll' (GetLastError=126)
+LogInit: Command Line: -RenderOffscreen -windowed -resx=1280 -resy=720 -saveddirsuffix=e2 -WRSeed=7 -WRSeqFrom=0 -WRQuitAt=30.5 -benchmark -fps=24 -WRFilm -WRPopCheck -WRSave=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/sa
+[2026.12.22-18.46.19:084][  0]LogTemp: Error test: UE::UnifiedErrorTest::Empty: [Empty error]
+[2026.12.22-18.46.19:084][  0]LogTemp: Error with param: UE::UnifiedErrorTest::WithInt: [Error with int -7]
+[2026.12.22-18.46.19:084][  0]LogTemp: Error with context: UE::UnifiedErrorTest::Empty: [Empty error]
+[2026.12.22-18.46.19:084][  0]LogTemp: FError that has been invalidated: ::: []
+[2026.12.22-18.46.19:084][  0]LogTemp: FError that has been moved from: ::: []
+[2026.12.22-18.46.20:134][  0]LogWhiteout: Display: Profile: none yet, 0 finished runs.
+[2026.12.22-18.46.20:262][  0]LogWhiteout: Display: Sound ready: 68 sounds, 672 seconds in memory.
+[2026.12.22-18.46.20:269][  0]LogWhiteout: Display: Art: the wreck uses its realistic look (332 assets, all here).
+[2026.12.22-18.46.20:306][  0]LogWhiteout: Display: Art: slot 'snow_ground' uses /Game/Fab/Megascans/Surfaces/Fresh_Snow_ugkieimdy/Low/ugkieimdy_tier_3/Materials/MI_ugkieimdy (MaterialInstanceConstant).
+[2026.12.22-18.46.20:321][  0]LogWhiteout: Display: Art: slot 'guardrail' uses /Game/Fab/Megascans/3D/Modular_Metal_Guardrail_uh1kaewga/Low/SM_uh1kaewga_tier_3/StaticMeshes/SM_uh1kaewga_tier_3 (StaticMesh).
+[2026.12.22-18.46.20:326][  0]LogWhiteout: Display: Art: slot 'rock_b' uses /Game/Fab/Megascans/3D/Snowy_Rocks_Pile_vcykbjsva/Low/vcykbjsva_tier_3/StaticMeshes/vcykbjsva_tier_3 (StaticMesh).
+[2026.12.22-18.46.20:334][  0]LogWhiteout: Display: Art: slot 'rock_a' uses /Game/Fab/Megascans/3D/Granite_Rock_oicpN/Low/oicpN_tier_3/StaticMeshes/oicpN_tier_3 (StaticMesh).
+[2026.12.22-18.46.20:347][  0]LogWhiteout: Display: Art: slot 'campfire_logs' uses /Game/Fab/Megascans/3D/Firewood_tiukbj3qx/Low/tiukbj3qx_tier_3/StaticMeshes/tiukbj3qx_tier_3 (StaticMesh).
+[2026.12.22-18.46.24:921][  0]LogWhiteout: Display: Art: the seat in 'campfire' was 70 cm high and is now 42.
+[2026.12.22-18.46.25:323][  0]LogWhiteout: Display: Art: the scene 'campfire' uses its realistic look.
+[2026.12.22-18.46.32:058][  0]LogWhiteout: Display: Art: the scene 'roadside' uses its realistic look.
+[2026.12.22-18.46.32:088][  0]LogWhiteout: Display: Art: the scene 'car_interior' uses its realistic look.
+[2026.12.22-18.46.35:401][  0]LogWhiteout: Display: Art: the scene 'checkpoint' uses its realistic look.
+[2026.12.22-18.46.35:712][  0]LogWhiteout: Display: Art: the scene 'cabin' uses its realistic look.
+[2026.12.22-18.46.35:857][  0]LogWhiteout: Display: Art: the scene 'town_street' uses its realistic look.
+[2026.12.22-18.46.41:651][  0]LogWhiteout: Display: Art: the scene 'coast' uses its realistic look.
+[2026.12.22-18.46.41:898][  0]LogWhiteout: Display: Art: the scene 'night_car' uses its realistic look.
+[2026.12.22-18.46.42:191][  0]LogWhiteout: Display: Art: the scene 'iceroad' uses its realistic look.
+[2026.12.22-18.46.42:270][  0]LogWhiteout: Display: Art: the scene 'church_steps' uses its realistic look.
+[2026.12.22-18.46.42:316][  0]LogWhiteout: Display: Art: the scene 'church_hall' uses its realistic look.
+[2026.12.22-18.46.42:362][  0]LogWhiteout: Display: Art: the scene 'back_room' uses its realistic look.
+[2026.12.22-18.46.42:417][  0]LogWhiteout: Display: Art: the scene 'gas_stop' uses its realistic look.
+[2026.12.22-18.46.42:709][  0]LogWhiteout: Display: Art: the scene 'diner' uses its realistic look.
+[2026.12.22-18.46.42:784][  0]LogWhiteout: Display: Art: the scene 'avalanche' uses its realistic look.
+[2026.12.22-18.46.42:792][  0]LogWhiteout: Display: Art: the scene 'hospital' uses its realistic look.
+[2026.12.22-18.46.43:989][  0]LogWhiteout: Display: Art: the scene 'funeral' uses its realistic look.
+[2026.12.22-18.46.43:993][  0]LogWhiteout: Display: Art: slot 'ice' uses /Game/Own/Shared/M_Ice (Material).
+[2026.12.22-18.46.44:111][  0]LogWhiteout: Display: Art: the scene 'iceroad_lake' uses its realistic look.
+[2026.12.22-18.46.49:603][  0]LogWhiteout: Display: Art: the realistic wreck was ready after 0.2 s.
+[2026.12.22-18.46.49:614][  0]LogWhiteout: Display: Art: the realistic wreck was ready after 0.0 s.
+[2026.12.22-18.46.49:614][  0]LogWhiteout: Display: Art: 28 slots, 6 filled in art.json, 6 loaded, 0 missing. Everything else is a basic-shape stand-in.
+[2026.12.22-18.46.49:614][  0]LogWhiteout: Display: Whiteout Road ready. Seed 7. First screen: 'The Wreck' on stage 'bus_wreck'.
+[2026.12.22-18.46.50:994][  1]LogWhiteout: Display: PopCheck case: middle X=-0.038 Y=0.099 Z=-18.195, tall 36
+[2026.12.22-18.46.52:846][ 13]LogWhiteout: Display: PopWhere 0.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.46.54:334][ 24]LogWhiteout: Display: PopWhere 1.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.46.54:336][ 24]LogWhiteout: Display: Voice: Radio/wreck_4.wav, 3.9 s
+[2026.12.22-18.46.56:097][ 37]LogWhiteout: Display: PopWhere 1.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.46.57:716][ 49]LogWhiteout: Display: PopWhere 2.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.46.59:196][ 60]LogWhiteout: Display: PopWhere 2.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.00:848][ 72]LogWhiteout: Display: PopWhere 3.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.02:479][ 84]LogWhiteout: Display: PopWhere 3.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.04:289][ 96]LogWhiteout: Display: PopWhere 4.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.05:995][108]LogWhiteout: Display: PopWhere 4.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.07:802][121]LogWhiteout: Display: PopWhere 5.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.09:678][133]LogWhiteout: Display: PopWhere 5.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.11:332][145]LogWhiteout: Display: PopWhere 6.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.11:333][145]LogWhiteout: Display: Voice: Radio/talk_toby_like_this.wav, 1.8 s
+[2026.12.22-18.47.12:914][157]LogWhiteout: Display: PopWhere 6.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.14:560][169]LogWhiteout: Display: PopWhere 7.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.16:237][181]LogWhiteout: Display: PopWhere 7.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.17:926][193]LogWhiteout: Display: PopWhere 8.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.18:617][198]LogWhiteout: Display: Voice: Radio/talk_irene_forty_years.wav, 3.8 s
+[2026.12.22-18.47.19:585][205]LogWhiteout: Display: PopWhere 8.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.21:240][217]LogWhiteout: Display: PopWhere 9.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.22:822][229]LogWhiteout: Display: PopWhere 9.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.24:342][240]LogWhiteout: Display: PopWhere 10.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.24:342][240]LogWhiteout: Display: PopCheck 10 s: 240 frames, 0 faults, biggest step 0.0 cm
+[2026.12.22-18.47.25:957][252]LogWhiteout: Display: PopWhere 10.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.27:534][264]LogWhiteout: Display: PopWhere 11.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.29:253][276]LogWhiteout: Display: PopWhere 11.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.30:807][288]LogWhiteout: Display: PopWhere 12.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.32:488][300]LogWhiteout: Display: PopWhere 12.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.33:582][308]LogWhiteout: Display: Voice: Radio/talk_dale_too_fast.wav, 1.4 s
+[2026.12.22-18.47.34:096][312]LogWhiteout: Display: PopWhere 13.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.35:707][324]LogWhiteout: Display: PopWhere 13.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.37:277][336]LogWhiteout: Display: PopWhere 14.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.38:917][348]LogWhiteout: Display: PopWhere 14.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.40:525][360]LogWhiteout: Display: PopWhere 15.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.42:049][372]LogWhiteout: Display: PopWhere 15.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.43:745][384]LogWhiteout: Display: PopWhere 16.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.45:272][396]LogWhiteout: Display: PopWhere 16.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.45:981][401]LogWhiteout: Display: Voice: Radio/talk_walt_road.wav, 2.8 s
+[2026.12.22-18.47.46:856][408]LogWhiteout: Display: PopWhere 17.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.48:582][420]LogWhiteout: Display: PopWhere 17.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.50:385][432]LogWhiteout: Display: PopWhere 18.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.52:283][444]LogWhiteout: Display: PopWhere 18.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.54:182][456]LogWhiteout: Display: PopWhere 19.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.56:169][469]LogWhiteout: Display: PopWhere 19.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.58:119][481]LogWhiteout: Display: PopWhere 20.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.47.58:119][481]LogWhiteout: Display: PopCheck 20 s: 481 frames, 0 faults, biggest step 0.0 cm
+[2026.12.22-18.47.59:886][493]LogWhiteout: Display: PopWhere 20.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.01:775][505]LogWhiteout: Display: PopWhere 21.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.02:177][508]LogWhiteout: Display: Voice: Radio/talk_walt_hold_on.wav, 2.1 s
+[2026.12.22-18.48.03:556][517]LogWhiteout: Display: PopWhere 21.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.05:336][529]LogWhiteout: Display: PopWhere 22.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.07:084][541]LogWhiteout: Display: PopWhere 22.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.08:941][553]LogWhiteout: Display: PopWhere 23.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.10:809][565]LogWhiteout: Display: PopWhere 23.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.12:638][577]LogWhiteout: Display: PopWhere 24.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.14:581][589]LogWhiteout: Display: PopWhere 24.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.16:434][601]LogWhiteout: Display: PopWhere 25.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.18:328][613]LogWhiteout: Display: PopWhere 25.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.19:146][619]LogWhiteout: Display: Voice: Radio/talk_mara_heads_down.wav, 2.2 s
+[2026.12.22-18.48.20:019][625]LogWhiteout: Display: PopWhere 26.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.21:780][637]LogWhiteout: Display: PopWhere 26.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.23:703][649]LogWhiteout: Display: PopWhere 27.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.25:576][661]LogWhiteout: Display: PopWhere 27.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.27:502][673]LogWhiteout: Display: PopWhere 28.0 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.29:364][685]LogWhiteout: Display: PopWhere 28.5 walt -141 -59 213 -142 7 217
+[2026.12.22-18.48.30:736][697]LogWhiteout: Display: PopWhere 29.0 walt -141 -59 213 -142 7 217 mara -254 -3 30 -276 -15 83 dale -226 28 22 -160 30 31 irene -519 28 21 -460 26 29 toby -120 -60 14 -119 -43 69
+[2026.12.22-18.48.30:860][699]LogWhiteout: Display: Voice: Radio/talk_toby_hello.wav, 1.8 s
+[2026.12.22-18.48.31:353][709]LogWhiteout: Display: PopWhere 29.5 walt -141 -59 213 -142 7 217 mara -254 -3 30 -277 -14 83 dale -226 28 22 -160 30 32 irene -519 28 21 -461 26 31 toby -120 -60 14 -119 -42 68
+[2026.12.22-18.48.32:050][721]LogWhiteout: Display: PopWhere 30.0 walt -141 -59 213 -142 7 217 mara -254 -3 30 -276 -14 83 dale -226 28 22 -160 30 30 irene -519 28 21 -461 26 31 toby -120 -60 14 -119 -42 68
+[2026.12.22-18.48.32:050][721]LogWhiteout: Display: PopCheck 30 s: 721 frames, 0 faults, biggest step 0.5 cm
+[2026.12.22-18.48.33:618][733]LogWhiteout: Display: PopWhere 30.5 walt -141 -59 213 -142 7 217 mara -254 -2 30 -275 -14 84 dale -226 28 22 -160 30 30 irene -519 28 21 -460 26 29 toby -120 -60 14 -119 -43 69
+[2026.12.22-18.48.33:620][733]LogWhiteout: Display: Auto-quit.
