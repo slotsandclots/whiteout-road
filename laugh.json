@@ -1,0 +1,82 @@
+{
+ "note": "Laughter for the diner, asked for by the sound thread: about 5 seconds each, dry, no words.",
+ "voices": {
+  "waitress": "American woman in her fifties, warm, low, honeyed small-town voice.",
+  "man_a": "American man in his forties, big, easygoing, deep voice.",
+  "man_b": "American man in his thirties, ordinary light voice.",
+  "man_old": "American man of about seventy, thin, wheezy, kindly voice.",
+  "woman": "American woman in her forties, bright, friendly voice."
+ },
+ "lines": [
+  {
+   "id": "L1a",
+   "who": "waitress",
+   "level_dbfs": -17,
+   "text": "Ha ha ha ha ha! Ah, ha ha ha ha ha! Oh, ha ha ha ha ha ha!",
+   "direction": "Laughing out loud, continuous warm belly laughter among old friends, breathless and real, laughing and not speaking."
+  },
+  {
+   "id": "L2a",
+   "who": "man_a",
+   "level_dbfs": -17,
+   "text": "Ha ha ha ha ha! Ah, ha ha ha ha ha! Oh, ha ha ha ha ha ha!",
+   "direction": "Laughing out loud, continuous warm belly laughter among old friends, breathless and real, laughing and not speaking."
+  },
+  {
+   "id": "L3a",
+   "who": "man_b",
+   "level_dbfs": -17,
+   "text": "Ha ha ha ha ha! Ah, ha ha ha ha ha! Oh, ha ha ha ha ha ha!",
+   "direction": "Laughing out loud, continuous warm belly laughter among old friends, breathless and real, laughing and not speaking."
+  },
+  {
+   "id": "L4a",
+   "who": "man_old",
+   "level_dbfs": -17,
+   "text": "Ha ha ha ha ha! Ah, ha ha ha ha ha! Oh, ha ha ha ha ha ha!",
+   "direction": "Laughing out loud, continuous warm belly laughter among old friends, breathless and real, laughing and not speaking."
+  },
+  {
+   "id": "L5a",
+   "who": "woman",
+   "level_dbfs": -17,
+   "text": "Ha ha ha ha ha! Ah, ha ha ha ha ha! Oh, ha ha ha ha ha ha!",
+   "direction": "Laughing out loud, continuous warm belly laughter among old friends, breathless and real, laughing and not speaking."
+  },
+  {
+   "id": "L1b",
+   "who": "waitress",
+   "level_dbfs": -17,
+   "text": "Heh heh heh, ha ha ha ha ha ha! Ha ha ha ha, heh heh heh heh!",
+   "direction": "Laughing out loud, continuous warm belly laughter among old friends, breathless and real, laughing and not speaking."
+  },
+  {
+   "id": "L2b",
+   "who": "man_a",
+   "level_dbfs": -17,
+   "text": "Heh heh heh, ha ha ha ha ha ha! Ha ha ha ha, heh heh heh heh!",
+   "direction": "Laughing out loud, continuous warm belly laughter among old friends, breathless and real, laughing and not speaking."
+  },
+  {
+   "id": "L3b",
+   "who": "man_b",
+   "level_dbfs": -17,
+   "text": "Heh heh heh, ha ha ha ha ha ha! Ha ha ha ha, heh heh heh heh!",
+   "direction": "Laughing out loud, continuous warm belly laughter among old friends, breathless and real, laughing and not speaking."
+  },
+  {
+   "id": "L4b",
+   "who": "man_old",
+   "level_dbfs": -17,
+   "text": "Heh heh heh, ha ha ha ha ha ha! Ha ha ha ha, heh heh heh heh!",
+   "direction": "Laughing out loud, continuous warm belly laughter among old friends, breathless and real, laughing and not speaking."
+  },
+  {
+   "id": "L5b",
+   "who": "woman",
+   "level_dbfs": -17,
+   "text": "Heh heh heh, ha ha ha ha ha ha! Ha ha ha ha, heh heh heh heh!",
+   "direction": "Laughing out loud, continuous warm belly laughter among old friends, breathless and real, laughing and not speaking."
+  }
+ ]
+}
