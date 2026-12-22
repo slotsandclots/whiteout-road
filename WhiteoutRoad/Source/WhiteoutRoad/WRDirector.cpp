@@ -914,6 +914,46 @@ void AWRDirector::BuildSnow()
 		C->RegisterComponent();
 		SoftFlakes.Add(C);
 	}
+	// the same, large and uneven, for powder: a round spot with cloud noise in it
+	const int32 N = 128;
+	PuffTexture = UTexture2D::CreateTransient(N, N, PF_B8G8R8A8);
+	if (!PuffTexture) { return; }
+	PuffTexture->SRGB = false;
+	FRandomStream Lump(77);
+	float Grid[4][17][17];
+	for (auto& Layer : Grid) { for (auto& Line : Layer) { for (float& V : Line) { V = Lump.FRand(); } } }
+	FColor* Cx = static_cast<FColor*>(PuffTexture->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));
+	for (int32 i = 0; i < N * N; ++i)
+	{
+		const float U = (i % N + 0.5f) / N, V = (i / N + 0.5f) / N;
+		float Noise = 0.f, Amp = 0.5f;
+		for (int32 k = 0; k < 4; ++k, Amp *= 0.55f)
+		{
+			const int32 Cells = 2 << k; // 2, 4, 8, 16
+			const float X = U * Cells, Y = V * Cells;
+			const int32 X0 = FMath::Min((int32)X, Cells - 1), Y0 = FMath::Min((int32)Y, Cells - 1);
+			const float FX = FMath::SmoothStep(0.f, 1.f, X - X0), FY = FMath::SmoothStep(0.f, 1.f, Y - Y0);
+			Noise += Amp * FMath::Lerp(FMath::Lerp(Grid[k][Y0][X0], Grid[k][Y0][X0 + 1], FX), FMath::Lerp(Grid[k][Y0 + 1][X0], Grid[k][Y0 + 1][X0 + 1], FX), FY);
+		}
+		const float R = FVector2D(U - 0.5f, V - 0.5f).Size() * 2.06f, Round = FMath::Square(FMath::Clamp(1.f - R * R, 0.f, 1.f));
+		Cx[i] = FColor(255, 255, 255, FMath::RoundToInt32(255.f * FMath::Clamp(Round * (0.35f + 1.3f * Noise), 0.f, 1.f)));
+	}
+	PuffTexture->GetPlatformData()->Mips[0].BulkData.Unlock();
+	PuffTexture->UpdateResource();
+	PuffPlane = Plane;
+	PuffMaterial = Soft;
+}
+
+UStaticMeshComponent* AWRDirector::AddPuff(USceneComponent* Parent, const FVector& Loc, float Wide, float High, const FLinearColor& Color, float Opacity)
+{
+	if (!PuffMaterial || !PuffPlane || !PuffTexture) { return nullptr; }
+	UStaticMeshComponent* C = AddShape(Parent, PuffPlane, Loc, FRotator::ZeroRotator, FVector(Wide / 100.0, High / 100.0, 1.0), Color, true, false);
+	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(PuffMaterial, this);
+	Mid->SetTextureParameterValue(TEXT("SlateUI"), PuffTexture);
+	Mid->SetScalarParameterValue(TEXT("OpacityFromTexture"), 1.f);
+	Mid->SetVectorParameterValue(TEXT("TintColorAndOpacity"), FLinearColor(Color.R, Color.G, Color.B, Opacity));
+	C->SetMaterial(0, Mid);
+	return C;
 }
 
 // ------------------------------------------------------------------ putting people and the car on a stage

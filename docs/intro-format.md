@@ -38,6 +38,7 @@ Shots last as long as what is said in them, so times are written relative to a s
 - `shape: "group"` with an `id` is an empty holder. Anything later in the file, a person or a light too, can be `in` it: it moves, turns and disappears with it. (`in` also takes the `id` of any other prop, but a prop with a `size` stretches what hangs on it.)
 - `shape: "strokes"`: writing or cracks. `lines` are rows of [right, up] points as the reader sees them, on a surface that faces the prop's x; `wide`, `thick`; `grow`: [from, to] draws them one after another.
 - `shape: "art"`: `slot` of `art.json`, `high` centimetres high. Nothing appears if it is not on this machine.
+- `shape: "puff"`: soft powder or smoke that always faces the camera. `size` is [width, height], with `color` and `opacity`; `keys` move and grow it. Use a few large ones, not many small ones: each is see-through and costs drawing time.
 - `kits` holds named lists of props; `kit` places one. `repeat`: [how many, [step], rows, [step]]. `shade`: 0.2 varies the colour by up to a fifth from copy to copy.
 - `surface`: a material slot of `art.json` such as `snow_ground`, with `tile`.
 - `keys`: `t`, and any of `at`, `rot` (pitch, yaw, roll) and `scale` (times its own size). What a key leaves out stays as it was. Keep keys inside their shot (`shot.end` helps): the log warns when one lands before the key written above it. Before the first key it is where the first key says. `ease` is how it gets to that key: smooth, `linear`, or `fall` (faster and faster).

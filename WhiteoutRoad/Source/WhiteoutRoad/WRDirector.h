@@ -13,6 +13,8 @@ class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 class UInstancedStaticMeshComponent;
+class ULightComponent;
+class UTexture2D;
 class UPointLightComponent;
 class USpotLightComponent;
 class UDirectionalLightComponent;
@@ -45,7 +47,6 @@ struct FWRSequence
 	TFunction<void(float)> Tick;
 };
 
-class ULightComponent;
 
 /** How an intro puts the parts of its set on its timeline. A stage has none. See BuildSet in WRIntro.cpp. */
 struct FWRSetHooks
@@ -60,6 +61,8 @@ struct FWRSetHooks
 	TFunction<void(USceneComponent*, const FWRJ&, const FVector&, const FRotator&, const FVector&, const FVector&)> Mover;
 	/** A light, or a shape that glows, with "levels" or "flicker": its colour and full strength. */
 	TFunction<void(ULightComponent*, UStaticMeshComponent*, const FLinearColor&, float, const FWRJ&)> Dim;
+	/** A "puff", which always faces the camera, and how far it is turned round, in degrees. */
+	TFunction<void(USceneComponent*, float)> Face;
 	/** One line of "strokes" that are drawn bit by bit: [from, to], and how much was drawn before it, 0 to 1. */
 	TFunction<void(USceneComponent*, const FWRJ&, float)> Grow;
 };
@@ -345,6 +348,11 @@ private:
 	/** The flakes of the realistic look: soft specks that face the camera, drawn out along the wind. */
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> SoftFlakes;
 	bool bSoftSnow = false;
+	/** Powder in the air: "puff" shapes of the intros. Null where the engine material is missing or the look is low-poly. */
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> PuffPlane;
+	UPROPERTY(Transient) TObjectPtr<UTexture2D> PuffTexture;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> PuffMaterial;
+	UStaticMeshComponent* AddPuff(USceneComponent* Parent, const FVector& Loc, float Wide, float High, const FLinearColor& Color, float Opacity);
 	UPROPERTY(Transient) TObjectPtr<UExponentialHeightFogComponent> Fog;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> Moon;
 	UPROPERTY(Transient) TObjectPtr<ACameraActor> Camera;
