@@ -1,5 +1,5 @@
 {
- "note": "Which sound belongs to which place and event. The files and how they are made: tools/sound. The rules: docs/sound.md. A place: 'voice' is the room people speak in (car, room, hall; none is outdoors), 'singles' are sounds heard one at a time, every so many seconds between the two numbers of 'every', at 'vol'. wind, bed, extra and music replace what the game would play there: 'sound' and 'vol', or 'times' to make it louder or softer. An event may name another 'place', replace those four loops, and has 'cues': a single sound, or a change of a 'loop', so many seconds after the page opens ('at'), after a line starts ('on', some words of it), or after that line ends ('end'). A change of a loop holds until the next page; with no line and 'at' 0 it is already so when the text begins. 'choices' are the cues after each choice; a cue whose line is not said does not play. 'bare': only when the event is not acted; the acted scene (WRMoments.cpp) makes that sound itself. 'hold': the line stays that much longer, so that the sound is heard before the next one. 'alone': the words to wait for when nobody is with the player. 'quiet': the storm goes with the line 'on', and 'at' is how long after the start of that line, 'depth' how much of the storm goes (1 all that is set in the debug menu, 0 none: the threat comes in full storm), and 'dread' is how much of the low tone comes with it. An acted scene may bring it earlier (Hush in WRMoments.cpp). 'after': the place that is heard once the acted outcome is over.",
+ "note": "Which sound belongs to which place and event. The files and how they are made: tools/sound. The rules: docs/sound.md. A place: 'voice' is the room people speak in (car, room, hall; none is outdoors), 'singles' are sounds heard one at a time, every so many seconds between the two numbers of 'every', at 'vol'. wind, bed, extra and music replace what the game would play there: 'sound' and 'vol', or 'times' to make it louder or softer. An event may name another 'place', replace those four loops, and has 'cues': a single sound, or a change of a 'loop', so many seconds after the page opens ('at'), after a line starts ('on', some words of it), or after that line ends ('end'). A change of a loop holds until the next page; with no line and 'at' 0 it is already so when the text begins. 'choices' are the cues after each choice; a cue whose line is not said does not play. 'bare': only when the event is not acted; the acted scene (WRMoments.cpp) makes that sound itself. 'hold': the line stays that much longer, so that the sound is heard before the next one. 'alone': the words to wait for when nobody is with the player. 'quiet': the storm goes with the line 'on', and 'at' is how long after the start of that line, 'depth' how much of the storm goes (1 all that is set in the debug menu, 0 none: the threat comes in full storm), and 'dread' is how much of the low tone comes with it. An acted scene may bring it earlier (Hush in WRMoments.cpp). 'after': the place that is heard once the acted outcome is over. 'endings' are the sounds of the acted endings, by the moment in the scene (WREndings.inl calls them by name): 'at' counts from that moment.",
  "places": {
   "car": {"voice": "car", "singles": ["a_metal", "a_far", "a_snowfall", "a_board"], "every": [40, 110], "vol": 0.3},
   "roadside": {"singles": ["a_trunk", "a_wire", "a_far", "a_snowfall"], "every": [25, 80], "vol": 0.5},
@@ -16,6 +16,7 @@
   "funeral": {"voice": "hall", "singles": ["a_pew", "a_board"], "every": [20, 60], "vol": 0.45},
   "diner": {"voice": "room", "wind": {"sound": "wind_car", "vol": 0.35}, "bed": {"sound": "diner", "vol": 1}, "extra": {"sound": "diner_tune", "vol": 1}, "music": {"vol": 0}, "singles": ["cup"], "every": [16, 45], "vol": 0.5},
   "hall": {"voice": "hall", "wind": {"sound": "wind1", "vol": 0.35}, "bed": {"sound": "hall", "vol": 1}, "extra": {"vol": 0}, "music": {"vol": 0}, "singles": ["a_pew", "page"], "every": [14, 38], "vol": 0.45},
+  "narrows": {"singles": ["a_wire", "a_ice", "a_metal"], "every": [14, 44], "vol": 0.6},
   "gas_stop": {"singles": ["a_sign", "a_snowfall", "a_wire"], "every": [18, 60], "vol": 0.5}
  },
  "events": {
@@ -318,6 +319,39 @@
   },
   "r_deer": {
    "quiet": {"on": "crossing one at a time", "dread": 0, "depth": 1}
+  }
+ },
+ "endings": {
+  "save_a_seat": {
+   "deck": [
+    {"loop": "bed", "sound": "ship", "vol": 0.35}
+   ]
+  },
+  "arrived": {
+   "deck": [
+    {"loop": "bed", "sound": "ship", "vol": 0.35}
+   ]
+  },
+  "everyone_but_you": {
+   "pier": [
+    {"at": 3.5, "sound": "horn", "vol": 0.65, "side": 0.3}
+   ]
+  },
+  "the_names": {
+   "line": [
+    {"at": 0, "sound": "strike", "vol": 0.9}
+   ],
+   "empty": [
+    {"at": 4, "sound": "horn", "vol": 0.35, "side": -0.3}
+   ]
+  },
+  "everybody_answers": {
+   "look": [
+    {"at": 1.4, "loop": "wind", "sound": "", "vol": 0}
+   ],
+   "deck": [
+    {"loop": "bed", "sound": "ship", "vol": 0.2}
+   ]
   }
  }
 }

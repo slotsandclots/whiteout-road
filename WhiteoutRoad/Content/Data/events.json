@@ -4,6 +4,10 @@
     "deck": "stop",
     "title": "Dead pumps",
     "stage": "roadside",
+    "glimpse": [
+      "@other|you Something low and flat, up ahead. No lights.",
+      "@you There's a sign in the window. I can't read it from here."
+    ],
     "if": {
       "nodeType": [
         "highway"
@@ -175,6 +179,10 @@
     "deck": "stop",
     "title": "The convoy",
     "stage": "roadside",
+    "glimpse": [
+      "@other|you Big shapes, all in a row. Six of them.",
+      "@you Nothing's moving."
+    ],
     "if": {
       "nodeType": [
         "highway"
@@ -333,6 +341,10 @@
     "deck": "stop",
     "title": "Jackknifed",
     "stage": "roadside",
+    "glimpse": [
+      "@other|you Something's lying on its side, half off the road.",
+      "@you There's a light on inside it. Just a small one."
+    ],
     "if": {
       "nodeType": [
         "highway"
@@ -552,6 +564,10 @@
     "deck": "stop",
     "title": "The pharmacy",
     "stage": "town_street",
+    "glimpse": [
+      "@other|you There's a green light over there. It keeps flickering.",
+      "@you Everything else on that street is holding still."
+    ],
     "if": {
       "nodeType": [
         "town"
@@ -728,6 +744,10 @@
     "deck": "stop",
     "title": "The market",
     "stage": "town_street",
+    "glimpse": [
+      "@other|you Somebody just went past that window.",
+      "@you Two of them. One was small."
+    ],
     "if": {
       "nodeType": [
         "town"
@@ -981,6 +1001,10 @@
     "deck": "stop",
     "title": "The shelter",
     "stage": "town_street",
+    "glimpse": [
+      "@other|you That's a lot of light for one building.",
+      "@you And nobody at the windows."
+    ],
     "if": {
       "nodeType": [
         "town"
@@ -1153,6 +1177,10 @@
                 "op": "pflag",
                 "who": "actor",
                 "flag": "treated"
+              },
+              {
+                "op": "hours",
+                "n": 1
               }
             ],
             "w": 1,
@@ -1170,6 +1198,10 @@
     "deck": "stop",
     "title": "The farm",
     "stage": "roadside",
+    "glimpse": [
+      "@other|you Smoke. Over there, past the fence.",
+      "@you Somebody's on the porch. They've already seen the car."
+    ],
     "if": {
       "nodeType": [
         "backroads"
@@ -1371,6 +1403,10 @@
     "deck": "stop",
     "title": "The hunting blind",
     "stage": "roadside",
+    "glimpse": [
+      "@other|you There's something up on legs, by the trees.",
+      "@you It's not moving. I don't think it's moving."
+    ],
     "if": {
       "nodeType": [
         "backroads"
@@ -1552,6 +1588,10 @@
     "deck": "stop",
     "title": "Smoke from the chimney",
     "stage": "cabin",
+    "glimpse": [
+      "@other|you One light, back in the trees.",
+      "@you And smoke. So somebody's feeding it."
+    ],
     "if": {
       "nodeType": [
         "cabin"
@@ -1767,6 +1807,10 @@
     "deck": "stop",
     "title": "The open door",
     "stage": "cabin",
+    "glimpse": [
+      "@other|you There's a door standing open back there.",
+      "@you You can see the heat coming out of it."
+    ],
     "if": {
       "nodeType": [
         "cabin"
@@ -2344,6 +2388,10 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "hours",
+                "n": 2
               }
             ],
             "w": 1,
@@ -2527,6 +2575,10 @@
                 "op": "res",
                 "res": "fuel",
                 "n": -1
+              },
+              {
+                "op": "hours",
+                "n": 1
               }
             ],
             "w": 1,
@@ -9078,10 +9130,10 @@
           {
             "text": [
               "@actor I said I'd come back.",
-              "@you That was five hours. Sit down, you're grey.",
+              "@you You were gone a long time. Sit down, you're grey.",
               "@actor Two cans. Don't spill it."
             ],
-            "see": "{actor} is gone for five hours, and comes back grey-faced with a can in each hand. \"I said I'd come back,\" {actor} says.",
+            "see": "{actor} is gone for a long time, and comes back grey-faced with a can in each hand. \"I said I'd come back,\" {actor} says.",
             "fx": [
               {
                 "op": "fuelToCost"
@@ -9108,7 +9160,7 @@
               "@you Where did you get them?",
               "@actor Don't ask me that."
             ],
-            "see": "{actor} is gone for five hours. They come back grey-faced with a can in each hand and will not say where it came from.",
+            "see": "{actor} is gone for a long time. They come back grey-faced with a can in each hand and will not say where it came from.",
             "fx": [
               {
                 "op": "fuelToCost"
@@ -9477,7 +9529,7 @@
     "id": "x_narrows",
     "deck": "special",
     "title": "The Narrows",
-    "stage": "roadside",
+    "stage": "narrows",
     "if": {},
     "weight": 1,
     "actor": null,
@@ -10586,7 +10638,7 @@
         "outcomes": [
           {
             "text": [
-              "@you The tire iron fits where the pin goes. It's down! Go!",
+              "@you The jack fits where the pin goes. It's down! Go!",
               "@met You're doing it again! You're driving off again!",
               "@you That's the other side. Nobody's shouting. Why's nobody shouting?"
             ],
@@ -10616,7 +10668,7 @@
           },
           {
             "text": [
-              "@you The tire iron fits where the pin goes. It's down! Go!",
+              "@you The jack fits where the pin goes. It's down! Go!",
               "@met No, you don't.",
               "@you They've pulled it out! It's going up! Hold on!",
               "@you We're over. {actor}? Say something. {actor}, please."
@@ -10650,7 +10702,7 @@
           },
           {
             "text": [
-              "@you The tire iron fits where the pin goes. It's down! Go!",
+              "@you The jack fits where the pin goes. It's down! Go!",
               "@met No, you don't.",
               "@you It's going up!",
               "@you That's my hand. That's my other hand. All right."
@@ -10679,7 +10731,7 @@
           },
           {
             "text": [
-              "@you The tire iron fits where the pin goes. It's down! Go!",
+              "@you The jack fits where the pin goes. It's down! Go!",
               "@met No, you don't.",
               "@you We touched it. No. No, no."
             ],
@@ -10702,7 +10754,7 @@
           },
           {
             "text": [
-              "@you The tire iron fits where the pin goes. It's down! Go!",
+              "@you The jack fits where the pin goes. It's down! Go!",
               "@met No, you don't.",
               "@you She hasn't got the speed."
             ],
@@ -11319,7 +11371,7 @@
     "id": "x_narrows_hold",
     "deck": "special",
     "title": "The Narrows",
-    "stage": "roadside",
+    "stage": "narrows",
     "if": {},
     "weight": 1,
     "actor": null,
