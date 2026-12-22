@@ -1,17 +1,20 @@
 """Cuts the game's sounds from real recordings (list.json, all CC0; fetch.ps1 gets them).
-    python3 cut.py <folder with the recordings as 32 kHz mono wav> <folder for the results> [names]
+    python3 cut.py <folder with the recordings as 32 kHz mono wav> [names]
+Writes into the same folder and index.json as make_sounds.py.
 Only what an editor does at a table: cut, layer, level, fade, a filter. Nothing is synthesised here.
 Several recordings begin with somebody saying the title: the first seconds of `belly` and `windows` are never used."""
 import json, os, sys, wave
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from synth import SR, add, bp, db, fade, hp, lp, norm, rms, write_adpcm, zeros
+from make_sounds import OUT, loud as heard
+from synth import SR, add, db, fade, hp, lp, norm, rms, write_adpcm, zeros
 
 SOUNDS = {}
 
 
-def sound(name, gain, wide):
-    def keep(fn): SOUNDS[name] = (fn, gain, wide); return fn
+def sound(name, level, wide, loop=False):
+    """level: for a loop its loudness in dBFS, for a single sound its loudest moment, as in make_sounds.py."""
+    def keep(fn): SOUNDS[name] = dict(fn=fn, level=level, wide=wide, loop=loop); return fn
     return keep
 
 
@@ -42,11 +45,18 @@ def soft(x, top=.97):
     a = np.abs(x); k = .7 * top; return np.where(a > k, np.sign(x) * (k + (top - k) * np.tanh((a - k) / (top - k))), x)
 
 
-# ---------------------------------------------------------------- the bus
-@sound('bus', .30, .5)
-def _():
-    y = loud(take('driving', 2, 21), -20); return loop(y + loud(take('bus_idle', 3, 22), -27))
+# ---------------------------------------------------------------- engines
+@sound('bus', -28, .5, True)
+def _(): return loop(loud(take('driving', 2, 21), -20) + loud(take('bus_idle', 3, 22), -27))
 
+@sound('drive', -31, .4, True)
+def _(): return loop(lp(take('driving', 24, 48), 2600, 1))
+
+@sound('idle', -36, .2, True)
+def _(): return loop(take('bus_idle', 2, 22))
+
+
+# ---------------------------------------------------------------- blows, metal, glass
 @sound('skid', .62, .3)
 def _():
     y = swell(take('skid_dirt', 2.5, 6.2, .05, .8), (0, -4), (.5, 0), (3, 0), (3.7, -6)); return y
@@ -77,28 +87,53 @@ def _():
 def _():
     y = zeros(5.); add(y, take('girders', 49.8, 53.2, .3, 1.2), 0, .8); add(y, take('debris', 1.4, 2.8, .01, .4), 2.7, .3); return y
 
-for n, (a, b) in enumerate(((50.5, 52.4), (36.5, 38.2), (42.3, 43.9)), 1):
-    @sound(f'creak{n}', .3, .3)
+for n, (a, b) in enumerate(((50.5, 52.4), (36.5, 38.2), (42.3, 43.9))):
+    @sound('a_metal' + ('' if n == 0 else str(n + 1)), .20, .3)
     def _(a=a, b=b): return lp(take('girders', a, b, .15, .8), 3200)
 
-@sound('after', .30, .6)
+@sound('ring', .30, .6)
 def _():
     """What ears let through after a blow: the last of the crash, from behind a wall."""
     y = zeros(7.); add(y, lp(take('car_crash', 6.5, 11.3, .3, 3.), 260, 4), 0, 1.); add(y, loud(lp(take('storm_inside', 60, 67, .4, 3.), 180, 4), -34), 0); return y
 
+@sound('crash', .85, .3)
+def _():
+    """Something heavy hitting something hard. Also used quietly for bodies and falling things, so no glass and no car in it."""
+    y = zeros(1.8); add(y, lp(take('sweetener', .475, 1.6, .0005, .7), 900), 0, 1.); add(y, take('crunch', .1, .7, .0005, .3), .01, .22); return y
+
+@sound('glass', .5, .3)
+def _():
+    y = zeros(2.2); add(y, take('pane', 5.52, 7.4, .001, .8), 0, 1.); add(y, take('mirror', .05, 1.2, .0005, .3), .01, .35); add(y, take('debris', .5, 2., .02, .8), .35, .25); return y
+
+@sound('horn', .42, .6)
+def _():
+    """A real ship, but far out: the distance takes the top, and the hills give it back late."""
+    x = lp(take('ship_horn', 0, 8.4, .02, .5), 700); y = zeros(10.5); add(y, x, 0); add(y, lp(x, 350), .9, .3); add(y, lp(x, 250), 1.9, .15); return fade(y, .02, 1.5)
+
 
 # ---------------------------------------------------------------- the storm
-@sound('storm_bus', .42, .8)
-def _(): return loop(take('storm_inside', 50, 80), 3.)
+def outdoors(a, sec, cold, trees):
+    """Mostly the storm round the house: by itself, the one in the summer trees sounds like the sea. Under it a wind machine for the cold, a little of the trees for the air."""
+    even = lambda x: x / rms(x)
+    return loop(even(take('storm_inside', a, a + sec)) + cold * even(take('blizzard', 2, 2 + sec)) + trees * even(lp(take('storm_trees', 24, 24 + sec), 5000)), 3.)
 
-@sound('storm_out', .42, .9)
+@sound('wind1', -39, .9, True)
+def _(): return outdoors(4, 30, .3, .10)
+@sound('wind2', -33, .9, True)
+def _(): return outdoors(34, 33, .45, .15)
+@sound('wind3', -27, .9, True)
+def _(): return outdoors(76, 34, .6, .22)
+@sound('wind_car', -34, .7, True)
 def _():
-    x = take('storm_trees', 24, 56); return loop(.75 * lp(x, 2200, 1) + .25 * x + .5 * loud(take('storm_inside', 10, 42), 20 * np.log10(rms(x))), 3.)
+    """The same storm from inside: a car, a bus, the diner."""
+    return loop(lp(take('storm_inside', 48, 78), 1100, 1), 3.)
 
 
 if __name__ == '__main__':
-    SRC, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); path = os.path.join(out, 'index.json'); index = json.load(open(path)) if os.path.exists(path) else {}
-    for name in sys.argv[3:] or SOUNDS:
-        fn, peak, wide = SOUNDS[name]; y = norm(fn(), .95); write_adpcm(os.path.join(out, name + '.wav'), y, SR)
-        index[name] = dict(gain=round(peak / .95, 4), wide=wide); print(f'{name:10s} {len(y) / SR:5.1f} s  {20 * np.log10(rms(y)) + 20 * np.log10(peak / .95):6.1f} dB average')
+    SRC = sys.argv[1]; path = os.path.join(OUT, 'index.json'); index = json.load(open(path)); unknown = [n for n in sys.argv[2:] if n not in SOUNDS]
+    if unknown: sys.exit('No such sound: ' + ', '.join(unknown))
+    for name in sys.argv[2:] or SOUNDS:
+        s = SOUNDS[name]; y = s['fn'](); gain = (db(s['level']) / heard(y) * np.abs(y).max() if s['loop'] else s['level']) / .95
+        write_adpcm(os.path.join(OUT, name + '.wav'), norm(y, .95), SR); index[name] = dict(gain=round(float(gain), 4), wide=s['wide'])
+        print(f"{name:10s} {len(y) / SR:5.1f} s  gain {gain:.3f}{'  TOO LOUD' if gain > 1.06 else ''}")
     with open(path, 'w', newline='\n') as f: json.dump(index, f, indent=0); f.write('\n')

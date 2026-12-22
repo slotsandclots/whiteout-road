@@ -1805,13 +1805,12 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	WkCue(S, 0.f, [this]()
 	{
 		bSeqScroll = false; bRealStorm = true; SnowAmount = SnowTarget = 1.f; FogTarget = 0.035f;
-		if (Audio) { Audio->SetVoiceRoom(TEXT("bus")); Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 0.7f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.45f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
+		if (Audio) { Audio->SetVoiceRoom(TEXT("bus")); Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 1.1f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind_car"), 1.f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
 	});
 	WkCue(S, Aisle, [this]() { bSeqScroll = true; }); // from here the bus stands and the land goes by
-	WkCue(S, Driver, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind3"), 0.7f); } });
-	WkCue(S, Slide0, [this]() { bSeqScroll = false; if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.6f); } });
-	WkCue(S, Bump, [this]() { if (Audio) { Audio->PlayOnce(TEXT("bank"), 0.75f); } }, true); // the snowbank
-	WkCue(S, Tip, [this]() { if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.5f); } }, true);
+	WkCue(S, Driver, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind_car"), 1.6f); } });
+	WkCue(S, Slide0, [this]() { bSeqScroll = false; if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.75f); } });
+	WkCue(S, Bump, [this]() { if (Audio) { Audio->PlayOnce(TEXT("bank"), 0.95f); } }, true); // the snowbank
 	WkCue(S, Pull, [this]() { if (Audio) { Audio->PlayOnce(TEXT("door"), 0.5f); } }, true);
 	WkCue(S, Hit, [this, Bus]()
 	{
@@ -1819,21 +1818,26 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		TArray<USceneComponent*> Parts; Bus->GetChildrenComponents(true, Parts); // every window goes
 		for (USceneComponent* P : Parts) { const UStaticMeshComponent* C = Cast<UStaticMeshComponent>(P); if (C && C->GetStaticMesh() && C->GetStaticMesh()->GetName().Contains(TEXT("_Trans"))) { P->SetVisibility(false); } }
 	});
-	WkCue(S, Hit - 0.1f, [this]() { if (Audio) { Audio->StopOnce(); Audio->LiftDuck(); Audio->PlayOnce(TEXT("crash_bus"), 1.35f); } }, true); // the whole crash, from the hit to the last thing that falls
+	WkCue(S, Hit - 0.1f, [this]() { if (Audio) { Audio->StopOnce(); Audio->LiftDuck(); Audio->PlayOnce(TEXT("crash_bus"), 1.2f); } }, true); // the whole crash, from the hit to the last thing that falls
 	WkCue(S, Hit, [this]() { bSeqScroll = false; if (Audio) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); } });
 	WkCue(S, Black + 0.15f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true); // carries on into the picture
-	for (const float T : { Black + 0.9f, WkBack + 0.4f, WkBack + 7.9f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("breath"), 0.6f); } }, true); }
 	WkCue(S, Black + 0.2f, [this, Bus, Land]() { Bus->SetVisibility(false, true); Land->SetVisibility(false, true); });
 	// from here on it is quiet between the voices
-	WkCue(S, WkBack, [this]() { SnowTarget = 1.f; FogTarget = 0.04f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.22f); } });
+	WkCue(S, WkBack, [this]() { SnowTarget = 1.f; FogTarget = 0.04f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind_car"), 0.6f); } });
 	WkCue(S, Hit + 1.f, [this]() { SnowRun = FVector(-520, -260, 0); });
-	WkCue(S, WkOut, [this]() { if (Audio) { Audio->SetVoiceRoom(TEXT("out")); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.36f); } });
+	WkCue(S, WkOut, [this]() { if (Audio) { Audio->SetVoiceRoom(TEXT("out")); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.6f); } });
 	WkCue(S, WkOut + 0.3f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, TEXT("radio"), 0.35f); } });
 	WkCue(S, WkFilm(95.4f), [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); } });
 	// the wreck settles, and everybody hears it
 	WkCue(S, WkFilm(WkLurch), [this]() { if (Audio) { Audio->PlayOnce(TEXT("settle"), 1.f); } }, true);
 	// the engine, cooling
-	for (const float T : { 30.9f, 32.2f, 35.1f, 35.4f, 39.f, 40.8f, 42.7f, 45.2f, 48.8f, 52.4f, 60.4f, 74.2f, 77.3f }) { WkCue(S, T + WkOut - 41.4f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("a_metal"), 0.35f); } }, true); }
+	int32 Creaks = 0;
+	for (const float T : { 32.2f, 39.f, 45.2f, 52.4f, 60.4f, 74.2f }) // seldom, and never the same twice running
+	{
+		static const TCHAR* Metal[] = { TEXT("a_metal"), TEXT("a_metal2"), TEXT("a_metal3") };
+		const FName Creak(Metal[Creaks++ % 3]);
+		WkCue(S, T + WkOut - 41.4f, [this, Creak]() { if (Audio) { Audio->PlayOnce(Creak, 0.6f); } }, true);
+	}
 	// hands and feet in the snow, at the times of the movements
 	for (const float T : { 30.2f, 31.2f, 34.6f, 37.4f, 38.9f, 41.8f, 43.2f, 44.f, 45.6f, 46.9f, 48.f, 48.9f, 50.6f, 51.9f, 53.1f, 54.4f, 55.3f, 57.4f, 58.6f, 60.1f, 61.4f, 64.f, 66.3f, 67.2f, 68.1f }) 
 	{
