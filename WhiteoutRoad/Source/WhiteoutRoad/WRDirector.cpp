@@ -129,7 +129,7 @@ void AWRDirector::BeginPlay()
 	Game = NewObject<UWRGame>(this);
 	{
 		TArray<FString> Places;
-		for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); }
+		for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); for (const FWRJ& X : N[TEXT("places")].Arr) { Places.Add(X[TEXT("name")].S()); } }
 		WRLines::SetPlaces(Places);
 	}
 	Audio = NewObject<UWRAudio>(this);
@@ -208,11 +208,12 @@ void AWRDirector::EndPlay(const EEndPlayReason::Type Reason)
 void AWRDirector::NewRun()
 {
 	uint32 Seed = 0;
+	bool bSeedGiven = false;
 	static bool bFirst = true;
 	if (bFirst)
 	{
 		int64 Fixed = 0;
-		if (FParse::Value(FCommandLine::Get(), TEXT("WRSeed="), Fixed)) { Seed = (uint32)Fixed; }
+		if (FParse::Value(FCommandLine::Get(), TEXT("WRSeed="), Fixed)) { Seed = (uint32)Fixed; bSeedGiven = Seed != 0; }
 		bFirst = false;
 	}
 	if (Seed == 0)
@@ -226,7 +227,10 @@ void AWRDirector::NewRun()
 	if (!bFlagRead) { bFlagRead = true; FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); } // -WROpening=avalanche: the first run only
 	bRecorded = false; bFrozen = false; NewlyUnlocked.Reset();
 	bTestRun = Tuning.ChangesRules(); // with other odds or supplies it is not the same game: it is not recorded
-	Game->NewRun(Data, Seed, OpeningId);
+	// events of the last runs are held back and unseen endings favored, but not when a seed is replayed: it has to give the same run
+	FWRPast Recent;
+	const bool bRecent = !bSeedGiven && Tune(TEXT("rules.fresh"), 1.f) > 0.5f && Profile.Recent(Recent);
+	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr);
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();
 	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
@@ -235,7 +239,7 @@ void AWRDirector::NewRun()
 	Seq.Reset();
 	Hold = NextHold = FWRHold();
 	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
-	AfterSound.Reset();
+	AfterSound.Reset(); ResetSound();
 	if (bMenu) { ShowMenuBackdrop(); return; }
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
 	if (!bNoIntro && (bForceIntro || Tune(TEXT("pace.intro"), 1.f) > 0.5f))

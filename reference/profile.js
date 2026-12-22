@@ -7,13 +7,14 @@
 // nobody else in the car. fever: companions lost to sickness. emptyTank: runs in which the tank ran dry.
 // saved: companions brought to the coast. ledger: names left behind.
 const COUNTERS = ['runs', 'arrived', 'alone', 'fever', 'emptyTank', 'saved', 'ledger'];
-const ARRIVED = ['arrived', 'what_you_ate', 'one_over', 'one_short'];
+const ARRIVED = ['arrived', 'what_you_ate', 'one_over', 'one_short', 'save_a_seat', 'everybody_answers'];
+const NO_PLACE = ['you_stayed', 'the_gap', 'everyone_but_you', 'all_home', 'mr_pell', 'the_lamplight', 'the_names']; // they say themselves where it was
 
 class Profile {
   constructor(data) {
     this.D = data; this.R = data.unlocks;
     this.unlocked = []; this.totals = Object.fromEntries(COUNTERS.map(k => [k, 0]));
-    this.openings = {}; this.history = [];
+    this.openings = {}; this.history = []; this.found = [];
     this.refresh();
   }
   // the openings that are really there, in the order of unlocks.json
@@ -38,9 +39,19 @@ class Profile {
     const o = { ...this.stats(s.opening) };
     o.plays += 1; if (home) { o.arrived += 1; o.best = Math.max(o.best, s.alive.length); }
     this.openings[s.opening] = o;
+    if (!this.found.includes(s.result)) this.found.push(s.result);
     this.history.push(s);
     while (this.history.length > this.R.historyMax) this.history.shift();
     return this.refresh();
+  }
+  // The ways a run can end that have happened, and how many there are
+  endings() { const all = Object.keys(this.R.results); return { found: all.filter(id => this.found.includes(id)).length, of: all.length }; }
+  // What the next run is weighed by (Game, "recent"). ago: how many runs ago each event was last seen, 0 for the last run.
+  // found: the endings that have happened. Null before the first run
+  recent() {
+    if (!this.history.length) return null;
+    const ago = {}; this.history.slice().reverse().forEach((s, i) => (s.events || []).forEach(id => { if (!(id in ago)) ago[id] = i; }));
+    return { ago, found: this.found };
   }
   // A random unlocked opening, roll in [0, 1): never the one just played (unless it is the only one), and the less
   // often one has been played the likelier it is.
@@ -61,15 +72,15 @@ class Profile {
   // One line of the run history.
   line(s) {
     const home = ARRIVED.includes(s.result);
-    const what = (this.R.results[s.result] || s.result) + (home ? '' : (['you_stayed', 'the_gap'].includes(s.result) ? '' : ` at ${s.place}`) + `, day ${s.day}`);
+    const what = (this.R.results[s.result] || s.result) + (home ? '' : (NO_PLACE.includes(s.result) ? '' : ` at ${s.place}`) + `, day ${s.day}`);
     const who = home ? (s.alive.length ? `With ${s.alive.join(', ')}` : 'Alone') + '. ' : '';
     return `${what}. ${who}${s.ledger} in the ledger.`;
   }
   // For the comparison with the C++: the run, what it unlocked, the state after it, one random pick.
   describe(s, won, roll) {
-    const t = this.totals;
+    const t = this.totals; const e = this.endings();
     return `Y:${s.opening}|${s.seed}|${s.result}|${s.day}|${s.place}|${s.alive.join(',')}|${s.ledger}|${s.fever}|${s.emptyTank ? 1 : 0}\n`
-      + `YH:${this.line(s)}\n` + `YW:${won.join(',')}\n` + `YT:${COUNTERS.map(k => t[k]).join(',')}|${this.unlocked.join(',')}|${this.history.length}\n`
+      + `YH:${this.line(s)}\n` + `YW:${won.join(',')}\n` + `YT:${COUNTERS.map(k => t[k]).join(',')}|${this.unlocked.join(',')}|${this.history.length}|${e.found}/${e.of}\n`
       + `YR:${this.pickRandom(roll)}\n` + this.rules().filter(x => !this.unlocked.includes(x.id)).map(x => `YL:${x.id}|${this.hint(x.id)}\n`).join('');
   }
 }

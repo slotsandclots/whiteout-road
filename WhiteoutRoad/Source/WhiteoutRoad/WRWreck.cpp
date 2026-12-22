@@ -158,13 +158,28 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 		{
 			USkeletalMesh* Mesh = WkLoad<USkeletalMesh>(Part[TEXT("mesh")].S());
 			if (!Mesh) { continue; }
+			if (Part.Has(TEXT("dna")))
+			{
+				// a face of our own comes out of Blender without the data that turns "smile" into bones: it borrows that of the face it was made from
+				const auto Dna = [](USkeletalMesh* M) -> UAssetUserData* { if (M) { for (UAssetUserData* D : *M->GetAssetUserDataArray()) { if (D && D->GetClass()->GetName() == TEXT("DNAAsset")) { return D; } } } return nullptr; };
+				if (!Dna(Mesh))
+				{
+					if (UAssetUserData* From = Dna(WkLoad<USkeletalMesh>(Part[TEXT("dna")].S()))) { Mesh->AddAssetUserData(From); }
+					else { UE_LOG(LogWhiteout, Warning, TEXT("Art: no face data for %s. The face will not move."), *Who); }
+				}
+			}
 			USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
 			C->SetMobility(EComponentMobility::Movable);
 			C->SetupAttachment(Base ? (USceneComponent*)Base : Parent);
 			C->SetSkeletalMeshAsset(Mesh);
 			C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			C->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-			if (!Base) { Base = C; C->SetRelativeRotation(FRotator(0, -90, 0)); } // characters are authored facing +Y
+			if (!Base)
+			{
+				Base = C;
+				C->SetRelativeRotation(FRotator(0, -90, 0)); // characters are authored facing +Y
+				if (P.Has(TEXT("size"))) { C->SetRelativeScale3D(FVector(P[TEXT("size")].N())); } // all bodies are the tall ones; a child is smaller
+			}
 			if (Name == TEXT("Face"))
 			{
 				// the head has a rig of its own: it follows the neck of the body it hangs on and drives the face
@@ -176,6 +191,7 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 				Heads.Add(C);
 			}
 			else if (C != Base) { C->SetLeaderPoseComponent(Base); }
+			if (Name == TEXT("Pack")) { C->ComponentTags.Add(TEXT("Pack")); }
 			Made = C;
 		}
 		const FWRJ& Mats = Part[TEXT("mats")];
@@ -225,8 +241,19 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 	}
 	if (USkeletalMeshComponent* Head = Cast<USkeletalMeshComponent>(Face))
 	{
-		// nobody here has anything to smile about
-		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance())) { A->Setup(WkLoad<UAnimSequence>(WkMood), Phase * 2.3f); }
+		// nobody here has anything to smile about, except the people in the church hall
+		FString Mood = WkMood;
+		if (P[TEXT("mood")].S() == TEXT("glad"))
+		{
+			bool bGlad = false;
+			for (const TCHAR* Name : { TEXT("Crowd_Happy"), TEXT("Crowd_Smile"), TEXT("Crowd_Joy"), TEXT("Crowd_Content") })
+			{
+				const FString Path = FString(TEXT("/Game/CitySampleCrowd/Character/Anims/Facial/")) + Name;
+				if (FPackageName::DoesPackageExist(Path)) { Mood = Path; bGlad = true; break; }
+			}
+			if (!bGlad) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no smiling face for %s in Anims/Facial."), *Who); }
+		}
+		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance())) { A->Setup(WkLoad<UAnimSequence>(Mood), Phase * 2.3f); }
 		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: the face of %s will not move."), *Who); }
 	}
 	PoseReal(Base, Who, false, false, Phase);
@@ -321,6 +348,8 @@ bool AWRDirector::FaceLineUp(FVector& Pos, FRotator& Rot, float& FOV, float& Foc
 void AWRDirector::PoseReal(USkeletalMeshComponent* Base, const FString& Who, bool bSit, bool bDrive, float Phase)
 {
 	if (!Base) { return; }
+	// nobody sits down with a backpack on: it would go through the seat (made tiny, because scenes switch everything on a person visible again)
+	for (USceneComponent* C : Base->GetAttachChildren()) { if (C && C->ComponentHasTag(TEXT("Pack"))) { C->SetRelativeScale3D(FVector(bSit ? 0.001f : 1.f)); } }
 	if (bSit)
 	{
 		Base->SetAnimInstanceClass(UWRSitAnim::StaticClass());
@@ -1261,9 +1290,10 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		if (Audio) { Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 0.7f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.45f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
 	});
 	WkCue(S, Driver, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind3"), 0.7f); } });
-	WkCue(S, Slide0, [this]() { bSeqScroll = false; if (Audio) { Audio->PlayOnce(TEXT("engines"), 0.5f); } });
-	WkCue(S, Slide0 + 2.4f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 0.7f); Audio->PlayOnce(TEXT("metal"), 0.3f); } }, true);
+	WkCue(S, Slide0, [this]() { bSeqScroll = false; if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.6f); } });
+	WkCue(S, Slide0 + 2.4f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("bank"), 0.65f); } }, true); // the snowbank
 	WkCue(S, Slide1, [this]() { bSeqScroll = true; });
+	WkCue(S, Slide1, [this]() { if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.5f); } }, true); // the same slide, from inside
 	WkCue(S, Pull, [this]() { if (Audio) { Audio->PlayOnce(TEXT("door"), 0.5f); } }, true);
 	WkCue(S, Hit - 0.9f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("door"), 0.6f); } }, true);
 	WkCue(S, Hit, [this, Bus]()
@@ -1272,7 +1302,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		TArray<USceneComponent*> Parts; Bus->GetChildrenComponents(true, Parts); // every window goes
 		for (USceneComponent* P : Parts) { const UStaticMeshComponent* C = Cast<UStaticMeshComponent>(P); if (C && C->GetStaticMesh() && C->GetStaticMesh()->GetName().Contains(TEXT("_Trans"))) { P->SetVisibility(false); } }
 	});
-	WkCue(S, Hit, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 1.f); Audio->PlayOnce(TEXT("metal"), 1.f); Audio->PlayOnce(TEXT("glass"), 1.f); } }, true);
+	WkCue(S, Hit - 0.1f, [this]() { if (Audio) { Audio->StopOnce(); Audio->LiftDuck(); Audio->PlayOnce(TEXT("crash_bus"), 1.45f); } }, true); // the whole crash, from the hit to the last thing that falls
 	WkCue(S, Hit, [this]() { bSeqScroll = false; if (Audio) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); } });
 	WkCue(S, Black + 0.5f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true); // carries on into the picture
 	for (const float T : { Black + 0.9f, WkBack + 0.4f, 38.4f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("breath"), 0.6f); } }, true); }
@@ -1284,10 +1314,9 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	WkCue(S, WkOut + 0.3f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, TEXT("radio"), 0.35f); } });
 	WkCue(S, 95.4f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); } });
 	// the wreck settles, and everybody hears it
-	WkCue(S, WkLurch, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 0.75f); Audio->PlayOnce(TEXT("metal"), 0.45f); } }, true);
-	WkCue(S, WkLurch + 0.7f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("engines"), 0.45f); } }, true);
+	WkCue(S, WkLurch, [this]() { if (Audio) { Audio->PlayOnce(TEXT("settle"), 1.f); } }, true);
 	// the engine, cooling
-	for (const float T : { 30.9f, 32.2f, 35.1f, 35.4f, 39.f, 40.8f, 42.7f, 45.2f, 48.8f, 52.4f, 60.4f, 74.2f, 77.3f, 91.4f, 96.1f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("tick"), 0.45f); } }, true); }
+	for (const float T : { 30.9f, 32.2f, 35.1f, 35.4f, 39.f, 40.8f, 42.7f, 45.2f, 48.8f, 52.4f, 60.4f, 74.2f, 77.3f, 91.4f, 96.1f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("a_metal"), 0.35f); } }, true); }
 	// hands and feet in the snow, at the times of the movements
 	for (const float T : { 30.2f, 31.2f, 34.6f, 37.4f, 38.9f, 41.8f, 43.2f, 44.f, 45.6f, 46.9f, 48.f, 48.9f, 50.6f, 51.9f, 53.1f, 54.4f, 55.3f, 57.4f, 58.6f, 60.1f, 61.4f, 64.f, 66.3f, 67.2f, 68.1f }) { const float N = WkWake + (T - 27.2f) * 1.06f / WkRate; WkCue(S, N, [this, T]() { if (Audio) { Audio->PlayOnce(FMath::Frac(T * 5.f) < 0.5f ? TEXT("step1") : TEXT("step2"), 0.35f); } }, true); }
 	return Out;

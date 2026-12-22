@@ -63,17 +63,35 @@ one person in the car is "one over", picked after boarding. The game never says 
 - **A person and a one over always say the same words** when asked, put out, holding the bridge or named at the gate. Only the last rows of the ledger on the last page tell the truth ("Found at the bus, the first night."; "It really was Conrad." for a real person you put out or named; "The count: There was never one too many."). Keep this rule when you change any of these lines.
 - The one you left who comes back can be one over too (40%; 70% if you put them out yourself), but not on the night you put them out. One who is over gets something wrong on the way in 75% of the time (`returnedOdd`), a person as often as they slip at camp. Turn one away and the last page says what it was.
 - **The dead of one morning**: the first is a scene, any others are a few words (`lines.alsoDead`).
-- Not built: the rare ending with the list of names.
+
+## Endings you earn
+
+Seven endings come from something the player did. Words, conditions, last pictures (`see`) and last-page lines are all in `ending.json`; to drop one, remove its entry and the choice that leads to it.
+
+| Ending | How | Where in the data |
+|---|---|---|
+| `save_a_seat` | one over is aboard, trusts you (1 or more), you took them aside once and kept them, and you say "All of us." Survives | `bad`, condition `overKept` |
+| `everybody_answers` | two helped people can still come (`config.json`, `over.helped`), you put nobody out, and you say "Ask them." With one over aboard it leads to `one_over` instead. Survives | `arrival.gate.more`, `bad` |
+| `everyone_but_you` | you put out or named two people, taken back or not, and nobody aboard has trust above -1 | `arrival.refused`, `fail` |
+| `all_home` | you answered to Thomas Ware yourself, and say "That's right." at the gate | `arrival.gate.first`, `fail` |
+| `mr_pell` | you gave up the man with the red bag, and take the pen | `arrival.gate.first`, `fail` |
+| `the_lamplight` | "Take your coat off" at the diner, offered when you are alone or morale is 2 or less | `r_diner`, `fail` |
+| `the_names` | you have the list (the red bag, or the vestry in the Funeral), and stay to read it | `arrival.gate.more`, `fail` |
+
+- **The gate** asks `gate.first` in order, each only if its `if` holds, then the count with the choices of `gate.more` that are open. A player who is alone meets the gate only when one of these is open.
+- **Order after the gate:** `what_you_ate`, `save_a_seat`, `everybody_answers`, `one_over`, `one_short`. `everyone_but_you` comes before all of them unless you ate.
+- Conditions: `putOutMin/Max`, `helpedMin`, `overKept`, `aloneOrMorale` (alone, or morale at most this). Ops: `unflag { flag? }` (without a flag: the mark the event answers), `fate { ending, line }` (your last line if the run ends that way). Tokens that become lines: `{answers}` (everybody aboard says their name), `{roll}` (every name in the ledger, silent).
+- How often, 800 runs of each opening on the larger event pool: `everybody_answers` 2 to 9% for players who help. A player who aims for it gets `save_a_seat` in about 3% and `everyone_but_you` in about 8%. The others are rare unless chosen.
 
 Paying attention is worth it: a player who never notices the slips takes a one over aboard about twice as often, and one who put somebody out every night did worst (measured before the softening).
 
 ## Data
 
 - `mark { id, text }`: writes a line on the road behind you and sets the flag `id`. `came { text, id? }`: closes it (without `id`: the mark this event answers). The last page lists only the marks that led to something.
-- `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `putOut { who, line }`: sent out into the snow. `stay`: you hold the bridge. `next { event }`: another event follows at once. `offLedger { name }`: takes a name off the ledger.
-- Event `answers: [{ mark, flags?, text?, met? }]`: the newest unanswered mark in the list decides the extra paragraph and flags; `met` is that person's name in the ledger (`{met}`), `friend` what is said of them at the bridge (`{stays}`, `{ride}`, `{cross}`, `{lost}`, `{lostName}`). `ledger` adds to a person's entry if they already have one. `meets: "left"`: picks somebody left behind.
+- `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `putOut { who, line }`: sent out into the snow. `stay`: you hold the bridge. `lost { who }`: somebody left behind is found dead and cannot come back (add a `ledger` line yourself). `next { event }`: another event follows at once. `offLedger { name }`: takes a name off the ledger.
+- Event `answers: [{ mark, flags?, text?, met? }]`: the newest unanswered mark in the list decides the extra paragraph and flags; `met` is that person's name in the ledger (`{met}`), `friend` what is said of them at the bridge (`{stays}`, `{ride}`, `{cross}`, `{lost}`, `{lostName}`). `ledger` adds to a person's entry if they already have one. `meets: "left"`: picks somebody left behind, and they are here. `hears: "left"`: picks somebody left behind who only speaks (`{left}`, `@left`), from wherever they are; if anybody turns up later it is that person. Whether they are still themselves is drawn once, the first time you hear or meet them. `weightIfFlag: [flag, weight]`: the weight once that flag is set.
 - An outcome may have its own `actor`. A choice's `actor` is now also used in its label, and may have a `hint`. `{random}` and `{other}` are never the actor.
-- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `actorChild` (under 18), `asleepBeside` (somebody other than this selector is asleep), `dayMin/Max`, `otherFlag`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `leftOdd` (who came back got something wrong), `actorOver`, `overAboard`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
+- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `actorChild` (under 18), `asleepBeside` (somebody other than this selector is asleep), `dayMin/Max`, `otherFlag`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `leftRefuses` (it is the one outside who says no), `leftOdd` (who came back got something wrong), `actorOver`, `overAboard`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
 - Companion: `secret { find, truth, expose, kept, told }`, `stayed` (their line if you stay at the bridge), `noReturn: true` (cannot find you again). `ending.json`: `road`, `stayed`. `config.json`: `rations.warn` (`too`: what the second, third and later person says), `rules.because`, `rules.trust`, `rules.mutinyWarning`.
 
 `node reference/impact.js 2000 all` compares play styles. `node reference/impact.js 40 wreck 100` replays runs from each choice and counts the ones that move somebody's odds.

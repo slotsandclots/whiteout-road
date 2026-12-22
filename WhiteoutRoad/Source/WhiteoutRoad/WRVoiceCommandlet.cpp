@@ -44,7 +44,7 @@ int32 UWRVoiceCommandlet::Main(const FString& Params)
 	};
 
 	TArray<FString> Places;
-	for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); }
+	for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); for (const FWRJ& X : N[TEXT("places")].Arr) { Places.Add(X[TEXT("name")].S()); } }
 	WRLines::SetPlaces(Places);
 	int64 Readouts = 0;
 

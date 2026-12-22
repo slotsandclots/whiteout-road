@@ -114,3 +114,8 @@ body in other clothes and with other hair.
   the cabin and in the town. The hospital's basement and garage and the lodge's garage are only told.
 - Things: a child, a wolf (only eyes in the dark), a tent (an army truck stands there instead), winter
   coats.
+
+## Our own rooms
+`diner` (The Lamplight Diner) is modelled by us in Blender, see `tools/rooms/README.md`. Its models must be imported on the
+PC before it shows; without them the diner keeps its plain set of boxes. Not compiled or seen in Unreal yet. `export.py` writes the scene, so
+change it in `tools/rooms/diner.py` (`GAME_LIGHTS`, `place`), not in the JSON.

@@ -3807,6 +3807,10 @@
               {
                 "op": "came",
                 "text": "Three men in grey coats came looking for him."
+              },
+              {
+                "op": "unflag",
+                "flag": "bagHidden"
               }
             ],
             "w": 1,
@@ -3950,6 +3954,1001 @@
       },
       {
         "mark": "bagRefused"
+      }
+    ]
+  },
+  {
+    "id": "r_diner",
+    "deck": "road",
+    "title": "The Lamplight",
+    "stage": "diner",
+    "if": {},
+    "weight": 2,
+    "actor": null,
+    "text": [
+      "@you There's a diner. With its lights on.",
+      "@other|random I can smell coffee. I can actually smell coffee.",
+      "@waitress Come in, come in, you're letting the warm out! How many are you, hon?"
+    ],
+    "see": "A diner by the road with every light on. Nothing else for miles has power. Inside it is warm and clean. There is pie under glass. Three locals sit with their backs to the door, and when the bell rings they all turn round at the same moment. A waitress is already walking over with the coffee pot.",
+    "choices": [
+      {
+        "id": "count",
+        "label": "Sit down. Tell her how many you are.",
+        "hint": "She is laying the table before you answer.",
+        "outcomes": [
+          {
+            "text": [
+              "@you Just what you see.",
+              "@waitress That's what everybody says.",
+              "@other|random She's put out one plate too many.",
+              "@alone That's one plate too many.",
+              "@waitress Eat up, hon. It's no trouble."
+            ],
+            "see": "She lays the places while she talks, quick and neat. When she has gone back for the pie there is one place more than there are people. A full cup of coffee steams in front of nobody.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "flag",
+                "flag": "dinerBoxes"
+              },
+              {
+                "op": "mark",
+                "id": "dinerMet",
+                "text": "You told the waitress at the Lamplight how many you were."
+              },
+              {
+                "op": "came",
+                "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you Just what you see.",
+              "@waitress And the one in the car?",
+              "@you There's nobody in the car.",
+              "@waitress Well, I'll box one up. In case."
+            ],
+            "see": "She looks past you, out of the window, at the car. The dome light is on in it. It goes off while you are looking. She writes something on her pad and crosses nothing out.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "dinerBoxes"
+              },
+              {
+                "op": "mark",
+                "id": "dinerMet",
+                "text": "You told the waitress at the Lamplight how many you were."
+              },
+              {
+                "op": "came",
+                "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "lie",
+        "label": "Tell her there's one more on the way",
+        "outcomes": [
+          {
+            "text": [
+              "@you There's one more coming. Parking the car.",
+              "@waitress Lovely. I'll hold the seat.",
+              "@regular Sorry I'm late. The road's bad.",
+              "@you I don't know you.",
+              "@regular Is that one mine?"
+            ],
+            "see": "She holds the seat. A minute later the bell rings, and a man with snow on his shoulders walks straight to the table and sits down in the empty place. He takes the fork from the napkin. Nobody in the diner looks round this time.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 4
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "flag",
+                "flag": "dinerBoxes"
+              },
+              {
+                "op": "mark",
+                "id": "dinerMet",
+                "text": "You told the waitress at the Lamplight there was one more of you."
+              },
+              {
+                "op": "came",
+                "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "warm",
+        "label": "Stay until everyone is properly warm",
+        "hint": "It is very comfortable. Somebody may not want to get up again.",
+        "outcomes": [
+          {
+            "text": [
+              "@waitress There's no hurry. There's never any hurry.",
+              "@you My hands have stopped hurting.",
+              "@other|random What time is it?",
+              "@us That clock said ten past when we came in.",
+              "@alone That clock said ten past when I came in. It still does."
+            ],
+            "see": "The coffee stays hot. Nobody asks you for anything. It takes far too long for somebody to notice the clock over the hatch, which has not moved.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": 2
+              },
+              {
+                "op": "flag",
+                "flag": "dinerBoxes"
+              },
+              {
+                "op": "mark",
+                "id": "dinerMet",
+                "text": "You stayed a long time at the Lamplight."
+              },
+              {
+                "op": "came",
+                "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you Coats on. We're going. {actor}?",
+              "@actor You go ahead.",
+              "@you Get up. Please.",
+              "@actor I'm warm. I'm finally warm. You go ahead.",
+              "@waitress Leave them be, hon. There's always room."
+            ],
+            "see": "{actor} does not get up. {actor} has both hands round the cup and is looking out at the snow, quite happy. The waitress has already brought the pot over. From the car you can see them through the window, and the locals have moved up to make room.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Stayed at the Lamplight diner, day {day}."
+              },
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "mark",
+                "id": "dinerLost",
+                "text": "You stayed too long at the Lamplight."
+              },
+              {
+                "op": "came",
+                "id": "dinerLost",
+                "text": "{actor} would not get up from the table."
+              },
+              {
+                "op": "came",
+                "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
+              }
+            ],
+            "w": 3,
+            "cine": "scene",
+            "if": {
+              "minCompanions": 1,
+              "anyBondMax": 0
+            },
+            "actor": "lowBond"
+          },
+          {
+            "text": [
+              "@actor Up. Everybody. Coats.",
+              "@you Give it five minutes.",
+              "@actor You said that an hour ago. Look at your coffee. It's still full.",
+              "@you I've drunk that. I've drunk that twice."
+            ],
+            "see": "{actor} is standing at the end of the table with everybody's coats. It takes you a moment to understand why that matters. You have drunk that cup at least twice, and it is full.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "flag",
+                "flag": "dinerBoxes"
+              },
+              {
+                "op": "mark",
+                "id": "dinerMet",
+                "text": "You stayed a long time at the Lamplight."
+              },
+              {
+                "op": "came",
+                "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
+              }
+            ],
+            "w": 3,
+            "cine": "scene",
+            "if": {
+              "anyBondMin": 2
+            },
+            "actor": "highBond"
+          }
+        ]
+      },
+      {
+        "id": "ask",
+        "label": "Ask her why nobody here is leaving",
+        "outcomes": [
+          {
+            "text": [
+              "@you They're evacuating the whole county. Why's nobody leaving?",
+              "@waitress Leaving? Honey, we just got home.",
+              "@other|random Why are they all laughing? Did they all stop at once?",
+              "@alone They all laughed. They all stopped at once.",
+              "@regular Take that can by the door, if you're going. We don't drive anywhere."
+            ],
+            "see": "Everybody in the diner laughs, and it is a nice laugh, and all of them stop on the same breath. A man at the counter nods at the gas can by the door without turning round. It is full. There is dust on it.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "dinerAsked",
+                "text": "You asked at the Lamplight why nobody was leaving."
+              },
+              {
+                "op": "came",
+                "id": "dinerAsked",
+                "text": "They gave you their gas. They had no use for it."
+              },
+              {
+                "op": "came",
+                "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "decline",
+        "label": "Leave. Don't sit down.",
+        "hint": "You are still hungry.",
+        "outcomes": [
+          {
+            "text": [
+              "@you No. Thank you. We're not stopping.",
+              "@waitress Suit yourself, hon. I'll put it on the check.",
+              "@other|random There's something under the wiper. It's a check.",
+              "@us How many dinners?",
+              "@other|random One more than us.",
+              "@alone There's a check under the wiper. Two dinners."
+            ],
+            "see": "She does not mind at all. Nobody comes after you. There is already a check under the windshield wiper, dry, although it is snowing. It is for one more dinner than there are people in the car.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "dinerBill",
+                "text": "You walked out of the Lamplight."
+              },
+              {
+                "op": "came",
+                "id": "dinerBill",
+                "text": "You got the check anyway, for one too many."
+              },
+              {
+                "op": "came",
+                "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "coat",
+        "label": "Take your coat off",
+        "hint": "You won't want to get up again. It ends here.",
+        "requires": {
+          "aloneOrMorale": 2
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": [
+              "@waitress Give me that, hon. You won't need it."
+            ],
+            "see": "She takes your coat and hangs it with the others.",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "the_lamplight"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      }
+    ],
+    "answers": [
+      {
+        "mark": "kidLeft",
+        "text": [
+          "@other|random Look. In the window booth. That's her. That's the kid.",
+          "@alone That's her. In the window booth. That's the kid.",
+          "@kid Hi. Somebody stopped. I'm having pancakes. How many are you now?"
+        ],
+        "see": "In the booth by the window, with her red snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
+      },
+      {
+        "mark": "kidFed",
+        "text": [
+          "@other|random Look. In the window booth. That's her. That's the kid.",
+          "@alone That's her. In the window booth. That's the kid.",
+          "@kid Hi. Somebody stopped. I'm having pancakes. I've still got your blanket. How many are you now?"
+        ],
+        "see": "In the booth by the window, with her red snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
+      }
+    ],
+    "weightIfFlag": [
+      "kidLeft",
+      14
+    ]
+  },
+  {
+    "id": "r_voice",
+    "deck": "road",
+    "title": "A voice you know",
+    "stage": "car_interior",
+    "if": {
+      "leftBehind": true,
+      "dayMin": 2
+    },
+    "weight": 4,
+    "actor": null,
+    "text": [
+      "@us Who's touching the radio?",
+      "@other|random Nobody.",
+      "@alone I didn't touch that. I didn't touch the radio.",
+      "@left Hello? Can anybody hear this? It's me.",
+      "@you That's {left}.",
+      "@left I can see a road. I think it's your road. Will you turn around? Please. I'm so cold."
+    ],
+    "see": "The radio finds a station by itself. It is mostly wind. Then somebody is breathing close to a microphone, and then there is a voice that everybody in the car knows, because all of you left it behind. The needle on the dial is not moving.",
+    "choices": [
+      {
+        "id": "turn",
+        "label": "Turn the car around",
+        "hint": "Two cans of gas. All you have is a voice.",
+        "outcomes": [
+          {
+            "text": [
+              "@you There. There! By the post!",
+              "@left You came. I didn't think you'd come.",
+              "@other|random Get them in. Shut the door, get them in!"
+            ],
+            "see": "Someone is sitting against a marker post with their knees drawn up. For a moment the shape does not move. Then {left} lifts one hand against the headlights.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -2
+              },
+              {
+                "op": "join",
+                "who": "left"
+              },
+              {
+                "op": "morale",
+                "n": 2
+              },
+              {
+                "op": "bond",
+                "who": "others",
+                "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "voiceTurned",
+                "text": "You heard {left} on the radio and turned around."
+              },
+              {
+                "op": "came",
+                "id": "voiceTurned",
+                "text": "{left} was there."
+              }
+            ],
+            "w": 3,
+            "cine": "scene",
+            "if": {
+              "leftClash": false
+            }
+          },
+          {
+            "text": [
+              "@you There. By the post. {left}, get in!",
+              {
+                "if": {
+                  "leftRefuses": true
+                },
+                "text": [
+                  "@left Who's that in there with you? No. Not with {clash}.",
+                  "@you You'll die out here."
+                ]
+              },
+              {
+                "if": {
+                  "leftRefuses": false
+                },
+                "text": [
+                  "@clash No. Not {left}. I said so the first time. If they get in, I get out.",
+                  "@left It's all right. I heard."
+                ]
+              },
+              "@left Then leave me something. I'll walk behind."
+            ],
+            "see": "{left} has the door open and one foot in the car, and then one of the two says no, and {left} takes the foot out again.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -2
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "voiceTurned",
+                "text": "You heard {left} on the radio and turned around."
+              },
+              {
+                "op": "came",
+                "id": "voiceTurned",
+                "text": "{left} was there, and did not get in. {clash} was in the car."
+              }
+            ],
+            "w": 3,
+            "cine": "scene",
+            "if": {
+              "leftClash": true
+            }
+          },
+          {
+            "text": [
+              "@you These are footprints. They come out as far as here.",
+              "@other|random And then where?",
+              "@us Nowhere. They just stop.",
+              "@alone And then they stop. There's nothing after that.",
+              "@left You drove right past me."
+            ],
+            "see": "One line of footprints comes out of the trees to the edge of the road. It stops there, in the middle of clean snow, with the last two prints side by side. Behind you, in the car, the radio is still on.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "mark",
+                "id": "voiceNone",
+                "text": "You heard {left} on the radio and turned around."
+              },
+              {
+                "op": "came",
+                "id": "voiceNone",
+                "text": "There were footprints that stopped."
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@us Don't look. Stay in the car.",
+              "@other|random Is it {left}?",
+              "@us It was. They're frozen right through.",
+              "@alone Oh, no. Oh, {left}. You're frozen right through.",
+              "@left Can you see me yet?"
+            ],
+            "see": "{left} is sitting against a marker post with snow up to the chest and frost on both eyes. You kneel there. Then, from the car, through the open door, the radio speaks.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "ledger",
+                "name": "{leftName}",
+                "line": "Found frozen beside the road, day {day}."
+              },
+              {
+                "op": "lost",
+                "who": "left"
+              },
+              {
+                "op": "mark",
+                "id": "voiceDead",
+                "text": "You heard {left} on the radio and turned around."
+              },
+              {
+                "op": "came",
+                "id": "voiceDead",
+                "text": "{left} was already dead."
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "res": {
+            "fuel": 2
+          },
+          "freeSeat": true
+        }
+      },
+      {
+        "id": "tell",
+        "label": "Answer. Say you can't come back.",
+        "outcomes": [
+          {
+            "text": [
+              "@you It's me. We can't turn around. There isn't the gas.",
+              "@left I know. It's all right. I only wanted to hear somebody.",
+              "@left How many of you are there now?",
+              "@you It's gone. That's just wind."
+            ],
+            "see": "You press the switch and tell the truth. There is a long breath. The voice is kind about it. Then it asks you one more thing, and it is gone before anybody can answer.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "voiceTold",
+                "text": "You told {left} on the radio that you weren't coming."
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you It's me. We can't turn around. I'm sorry.",
+              "@left You said that last time.",
+              "@you What last time?"
+            ],
+            "see": "You press the switch and tell the truth. The voice does not argue. In the back seat somebody has started to cry without making any noise.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "mark",
+                "id": "voiceTold",
+                "text": "You told {left} on the radio that you weren't coming."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "feed",
+        "label": "Leave food by the road, and say where it is",
+        "outcomes": [
+          {
+            "text": [
+              "@you I'm hanging a bag on mile marker forty. Can you hear me? Marker forty.",
+              "@left Marker forty.",
+              "@you It's all I can do.",
+              "@other|random It's more than nothing.",
+              "@left Is it the red bag? I can see it already."
+            ],
+            "see": "You stop for as long as it takes to tie a bag of tins to a marker post. You read the number out over the radio, twice. It answers at once, much too soon.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "voiceFed",
+                "text": "You left food at a marker post for {left}."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "res": {
+            "food": 2
+          }
+        }
+      },
+      {
+        "id": "off",
+        "label": "Turn it off",
+        "outcomes": [
+          {
+            "text": [
+              "@left I know you can hear me. I can hear your engine.",
+              "@you That's enough. It's off.",
+              "@other|random You didn't even answer.",
+              "@alone It's off. It's off now."
+            ],
+            "see": "You turn the knob until it clicks. The light behind the dial goes out. Nobody in the car looks at you for the rest of the afternoon.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "voiceOff",
+                "text": "You heard {left} on the radio, and turned it off."
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ],
+    "hears": "left"
+  },
+  {
+    "id": "r_kid",
+    "deck": "road",
+    "title": "The kid at the mile marker",
+    "stage": "roadside",
+    "if": {},
+    "weight": 2,
+    "actor": null,
+    "text": [
+      "@radio Do not stop for the child.",
+      "@you What child?",
+      "@other|random There. By the mile marker. That's a little kid.",
+      "@alone There. By the mile marker. That's a little kid.",
+      "@radio Drive on. Do not stop for the child.",
+      "@kid Hey! Hey, wait! How many are you?"
+    ],
+    "see": "The radio says it before you see anything. Then the headlights find a mile marker, and a girl of about seven next to it in a red snowsuit, stamping her feet. She is a real, cold, frightened kid. Her nose has run and frozen on her lip. She is holding on to the post with one mitten.",
+    "choices": [
+      {
+        "id": "stop",
+        "label": "Stop. Get her in the car.",
+        "hint": "She won't say where she came from.",
+        "outcomes": [
+          {
+            "text": [
+              "@you Get in, quick. You're freezing. What's your name?",
+              "@kid How many are you?",
+              "@you Never mind that. Where's your mom?",
+              "@kid Is that everybody?",
+              "@other|random She's asleep. She just went. Give me that blanket.",
+              "@alone You're asleep already. All right. You sleep."
+            ],
+            "see": "She climbs in over somebody's knees and does not let go of the blanket. She smells of wet wool. She will not say her name. Before you have found third gear she is asleep with her mouth open, like any child in any car.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "kidTaken",
+                "text": "You stopped for the kid by the road."
+              },
+              {
+                "op": "next",
+                "event": "x_kid"
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you Get in, quick. You're freezing. What's your name?",
+              "@kid How many are you?",
+              "@other|random She's asleep. I'll hold on to her.",
+              "@us Two minutes. I only stopped to clear the windshield. Which way did she go?",
+              "@other|random I shut my eyes. She was right here. I only shut my eyes.",
+              "@alone Two minutes. I only stopped to clear the windshield. She was right here.",
+              "@you Kid? Kid!"
+            ],
+            "see": "She sleeps for most of the way. You stop to scrape the ice off, and you are out for two minutes. When you get back in the door on the far side is not quite shut. Small boot prints go to the edge of the road, where a hundred other prints go past.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "mark",
+                "id": "kidTaken",
+                "text": "You stopped for the kid by the road."
+              },
+              {
+                "op": "came",
+                "id": "kidTaken",
+                "text": "She got out again. You never found out who she was."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "window",
+        "label": "Stop, but talk through the glass",
+        "outcomes": [
+          {
+            "text": [
+              "@you Are you on your own? What's your name?",
+              "@kid How many are you?",
+              "@you Just what you see. Where are your folks?",
+              "@kid That's not very many.",
+              "@you Do you want to get in?",
+              "@kid I'll wait for the next one."
+            ],
+            "see": "She stands on her toes to see into the back. Her breath makes a patch on the glass and she wipes it off with her sleeve so that she can go on looking. Then she goes back to her post and takes hold of it.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "kidLeft",
+                "text": "You talked to the kid by the road, and left her there."
+              },
+              {
+                "op": "ledger",
+                "name": "The kid at the mile marker",
+                "line": "Left there on day {day}."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "feed",
+        "label": "Put food and a blanket out for her, and drive on",
+        "outcomes": [
+          {
+            "text": [
+              "@you It's right there. Put the blanket round you. I'm sorry.",
+              "@kid Aren't you stopping?",
+              "@other|random Somebody will. Somebody'll stop for her.",
+              "@alone Somebody will. Somebody'll stop for you."
+            ],
+            "see": "You roll the window down far enough. In the mirror she has the blanket round her shoulders, and she is trying to open one of the cans with her mittens on.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "mark",
+                "id": "kidFed",
+                "text": "You left food for the kid by the road, and drove on."
+              },
+              {
+                "op": "flag",
+                "flag": "kidLeft"
+              },
+              {
+                "op": "ledger",
+                "name": "The kid at the mile marker",
+                "line": "Left there on day {day}."
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "res": {
+            "food": 2
+          }
+        }
+      },
+      {
+        "id": "pass",
+        "label": "Do what the radio says. Drive on.",
+        "outcomes": [
+          {
+            "text": [
+              "@other|random You're not slowing down. Why aren't you slowing down?",
+              "@us You heard it.",
+              "@other|random It's a kid!",
+              "@radio Thank you.",
+              "@alone I'm not stopping. I can't stop."
+            ],
+            "see": "You do not lift your foot. She runs after the car for a little way, as fast as she can in the snowsuit, and then she stands still. \"Thank you,\" says the radio, and goes back to the weather.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "kidLeft",
+                "text": "You did not stop for the kid by the road."
+              },
+              {
+                "op": "ledger",
+                "name": "The kid at the mile marker",
+                "line": "Left there on day {day}."
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
       }
     ]
   },
@@ -6486,9 +7485,10 @@
               "@redbag Seats.",
               "@you Where are the people?",
               "@redbag Home. It says.",
-              "@redbag I'll take it back now. No, don't get up."
+              "@redbag I'll take it back now. No, don't get up. Keep that page, though. Somebody should.",
+              "@you It's only names."
             ],
-            "see": "Car keys. Forty or fifty sets, each with a paper label, and on each label a number of seats. He watches you read them. Then he zips the bag up, quite gently, and goes back out into the dark with it.",
+            "see": "Car keys. Forty or fifty sets, each with a paper label, and on each label a number of seats. He watches you read them. Then he tears a page out and leaves it by you, zips the bag up, quite gently, and goes back out into the dark with it.",
             "fx": [
               {
                 "op": "morale",
@@ -6512,6 +7512,10 @@
                 "op": "mark",
                 "id": "bagRefused",
                 "text": "You let the man with the red bag go back out into the dark."
+              },
+              {
+                "op": "flag",
+                "flag": "hasList"
               }
             ],
             "w": 1,
@@ -6945,6 +7949,10 @@
                 "op": "came",
                 "id": "leftTaken",
                 "text": "{left} rode with you after that."
+              },
+              {
+                "op": "came",
+                "text": "{left} found you anyway."
               }
             ],
             "w": 1,
@@ -6999,6 +8007,10 @@
                 "op": "came",
                 "id": "leftTaken",
                 "text": "{left} rode with you after that."
+              },
+              {
+                "op": "came",
+                "text": "{left} found you anyway."
               }
             ],
             "w": 1,
@@ -7045,6 +8057,10 @@
                 "op": "came",
                 "id": "leftTaken",
                 "text": "{left} rode with you after that."
+              },
+              {
+                "op": "came",
+                "text": "{left} found you anyway."
               }
             ],
             "w": 1,
@@ -7120,6 +8136,10 @@
                 "op": "mark",
                 "id": "leftFed",
                 "text": "{left} found you again. You gave what you could spare, and drove on."
+              },
+              {
+                "op": "came",
+                "text": "{left} found you anyway."
               }
             ],
             "w": 1,
@@ -7181,6 +8201,10 @@
                 "op": "came",
                 "id": "leftLost",
                 "text": "{left} did not get much further."
+              },
+              {
+                "op": "came",
+                "text": "{left} found you anyway."
               }
             ],
             "w": 1,
@@ -7214,10 +8238,733 @@
                 "op": "mark",
                 "id": "leftShut",
                 "text": "{left} found you again. You sent them away a second time."
+              },
+              {
+                "op": "came",
+                "text": "{left} found you anyway."
               }
             ],
             "w": 1,
             "cine": "scene"
+          }
+        ]
+      }
+    ],
+    "answers": [
+      {
+        "mark": "voiceTold",
+        "text": [
+          "@left I heard you. On the radio. You sounded sorry."
+        ]
+      },
+      {
+        "mark": "voiceFed",
+        "text": [
+          "@left I found the bag. I ate it standing up."
+        ]
+      },
+      {
+        "mark": "voiceOff",
+        "text": [
+          "@left You turned me off."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "n_boxes",
+    "deck": "night",
+    "title": "Boxes to go",
+    "stage": "campfire",
+    "if": {
+      "flag": "dinerBoxes"
+    },
+    "weight": 10,
+    "actor": null,
+    "text": [
+      "@you What did she put in the bag?",
+      "@other|random Pie. A box each. She's written our names on the lids.",
+      "@alone Two boxes of pie. She's written my name on one.",
+      "@us Did anybody tell her our names?",
+      {
+        "if": {
+          "leftBehind": true
+        },
+        "text": [
+          "@you This one says {left}."
+        ]
+      },
+      {
+        "if": {
+          "leftBehind": false
+        },
+        "text": [
+          "@you This last one hasn't got a name on it."
+        ]
+      }
+    ],
+    "see": "The bag from the diner is still warm, hours later. There is a white box for each of you, with a name on every lid in neat blue pencil, and one more box than there are people.",
+    "choices": [
+      {
+        "id": "eat",
+        "label": "Eat your own. Leave the last one shut.",
+        "outcomes": [
+          {
+            "text": [
+              "@you It's good. It's really good pie.",
+              "@other|random Listen. Don't look round. Somebody's eating.",
+              "@you It's the last box. It's empty. They've folded the napkin.",
+              "@alone I didn't open that. It's empty. The napkin's folded."
+            ],
+            "see": "It is the best thing any of you has eaten in days. Behind you there is the small sound of a fork on cardboard. When you turn round the last box is empty and the napkin has been folded into a square.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "came",
+                "id": "dinerMet",
+                "text": "She sent you off with one box too many. Somebody ate it."
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you It's good. It's really good pie.",
+              "@other|random My mom made it like this. Exactly like this.",
+              "@you It's morning. The last one's still shut. Leave it on the wall."
+            ],
+            "see": "Everybody eats, and nobody talks, and for a few minutes it is a different sort of night. In the morning you set the last box on a wall by the road with the lid still closed.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "came",
+                "id": "dinerMet",
+                "text": "She sent you off with one box too many. You left it shut."
+              }
+            ],
+            "w": 2,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "share",
+        "label": "Eat all of it, the last one too",
+        "hint": "That one was meant for somebody.",
+        "outcomes": [
+          {
+            "text": [
+              "@us Pass it round. It's only pie.",
+              "@alone It's only pie.",
+              "@other|random It's cold. Ours were hot. Why's this one cold?",
+              "@us Eat it anyway.",
+              "@alone This one's cold. Mine was hot."
+            ],
+            "see": "The last one is frozen to the middle, though it came out of the same warm bag. You eat it with your teeth aching.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 1
+              },
+              {
+                "op": "came",
+                "id": "dinerMet",
+                "text": "She sent you off with one box too many. You ate that one too."
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          },
+          {
+            "text": [
+              "@us Pass it round. It's only pie.",
+              "@alone It's only pie.",
+              "@waitress Hon? That one wasn't yours.",
+              "@other|random|you Where is she? That was right by my ear.",
+              "@you The bag's gone. And the bag of cans that was next to it."
+            ],
+            "see": "The voice is friendly and very close. There is nobody there. In the morning the paper bag has gone from the back of the car, and so has some of what was packed beside it.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": -3
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "came",
+                "id": "dinerMet",
+                "text": "She came back for the one that wasn't yours."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "out",
+        "label": "Put the last one out in the snow",
+        "outcomes": [
+          {
+            "text": [
+              "@you There. That's yours. Whoever you are.",
+              "@you It's light. The box is empty. And there's a can of gas stood next to it.",
+              "@other|random There's no footprints.",
+              "@alone There's no footprints."
+            ],
+            "see": "You put it a little way off, where the light stops, and say something to the dark, and feel foolish. In the morning the box is empty and the fork is clean, and somebody has left you something in return.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "came",
+                "id": "dinerMet",
+                "text": "She sent you off with one box too many. You put it out for whoever it was for."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you There. That's yours. Whoever you are.",
+              "@other|random It's still there. It's still shut. There's prints all round it.",
+              "@us Somebody walked round it all night.",
+              "@alone It's still shut. There's prints all round it. Somebody walked round it all night."
+            ],
+            "see": "In the morning the box is where you put it, with the lid closed. The snow round it has been trodden flat, in a circle, by one pair of feet.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "came",
+                "id": "dinerMet",
+                "text": "She sent you off with one box too many. You put it out, and somebody walked round it all night."
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "burn",
+        "label": "Burn the whole bag",
+        "outcomes": [
+          {
+            "text": [
+              "@you I don't want to know. Get it away from us.",
+              "@other|random You've just burned dinner.",
+              "@us I know what I did.",
+              "@other|random Good.",
+              "@alone I've just burned my dinner. Good."
+            ],
+            "see": "It burns with a blue edge and smells of sugar. Everybody is hungry, and nobody says it was wrong.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "all",
+                "n": 1
+              },
+              {
+                "op": "came",
+                "id": "dinerMet",
+                "text": "She sent you off with one box too many. You burned them all."
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ],
+    "hears": "left",
+    "answers": [
+      {
+        "mark": "dinerMet"
+      }
+    ]
+  },
+  {
+    "id": "n_meeting",
+    "deck": "night",
+    "title": "All home",
+    "stage": "church_hall",
+    "if": {
+      "nodeType": [
+        "town"
+      ],
+      "dayMin": 2
+    },
+    "weight": 14,
+    "actor": null,
+    "text": [
+      {
+        "if": {
+          "minWatch": 1
+        },
+        "text": [
+          "@other|random I counted them go in, one after another. Nobody's come out."
+        ]
+      },
+      "@you The church hall's lit up. It's full of people.",
+      "@clerk Good evening! Sit, sit. We kept them warm for you. Are we all home?",
+      "@townsman All home.",
+      "@townswoman All home.",
+      "@other|random They're still smiling. Nobody's stopped smiling. And that's not my name on the chair.",
+      "@alone They're still smiling. Nobody's stopped smiling. And that's not my name on the chair.",
+      "@clerk All settled? Then we'll put the lamps out, and read the names. Somebody answers for each one. You're Thomas Ware tonight. It's only a name. He won't mind."
+    ],
+    "see": "The church hall in the town. The lamps are lit and the doors stand open to the snow. People in their coats sit in rows with their hands on their knees, quite at ease, and an old register lies open on the clerk's table. On the back of every chair there is a paper with a name. There are exactly enough empty chairs for you. A row of coats hangs along the wall, more coats than people. Everybody smiles at you, warmly, and goes on smiling a little too long. Then the lamps go out, all but one small candle on the clerk's table.",
+    "choices": [
+      {
+        "id": "own",
+        "label": "Stand up. Say your own name.",
+        "hint": "It will take all night, and they do not like to be interrupted.",
+        "outcomes": [
+          {
+            "text": [
+              "@you I'm not Thomas Ware. I'll tell you who I am.",
+              "@clerk Please sit down. You'll wake them.",
+              "@other|random And that's not my name, either.",
+              "@townsman I'm not him. I'm not. I'm Peter Lund. I drive the school bus. How long have I been sitting here?",
+              "@clerk Peter. Sit down."
+            ],
+            "see": "You say your name into the dark, and then you say it louder. For a long time nobody answers. Then a man in the third row gets to his feet as if his knees hurt, and says his own. The clerk closes the register and waits, very patiently, for everybody to be finished.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "everyone"
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": 2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "townHelped",
+                "text": "You said your own name in the church hall."
+              }
+            ],
+            "w": 4,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you I'm not Thomas Ware. I'll tell you who I am.",
+              "@townswoman You're upset, hon. Hold still.",
+              "@you Let go of my hands. You're hurting me. Let go!",
+              "@clerk Thomas Ware is upset. We'll wait."
+            ],
+            "see": "They hold you by the wrists and the shoulders, a great many of them, and they are not angry at all. Somebody strokes your hair. It is nearly light before they get tired, and by then something in your hand has given way.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "everyone"
+              },
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "townHeld",
+                "text": "You said your own name in the church hall."
+              },
+              {
+                "op": "came",
+                "id": "townHeld",
+                "text": "They held you down until you stopped."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "answer",
+        "label": "Sit down, and answer to the name",
+        "hint": "They feed whoever answers. Somebody may go on answering.",
+        "outcomes": [
+          {
+            "text": [
+              "@clerk Thomas Ware.",
+              "@you Here.",
+              "@townswoman All home.",
+              "@other|random They've written that down. It's the same handwriting. All the way up the page.",
+              "@alone They've written that down. It's the same handwriting. All the way up the page."
+            ],
+            "see": "You say it. It costs nothing. A sigh goes along the rows, and somebody puts a warm dish in your lap. The clerk makes a small neat tick. The whole page is in one hand, and the ink at the top of it is brown.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "otherName"
+              },
+              {
+                "op": "flag",
+                "flag": "answeredName"
+              },
+              {
+                "op": "fate",
+                "ending": "all_home",
+                "line": "Answered to another name at {place}, night {day}."
+              },
+              {
+                "op": "mark",
+                "id": "nameTaken",
+                "text": "You answered to another name in the church hall."
+              },
+              {
+                "op": "came",
+                "id": "nameTaken",
+                "text": "They wrote you down in the register."
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@clerk Marion Ware.",
+              "@actor Here.",
+              "@you That's enough now. We're going. {actor}, come on.",
+              "@townswoman There's nobody here called that, hon.",
+              "@you {actor}. Look at me.",
+              "@actor All home."
+            ],
+            "see": "{actor} answers in a clear voice, and sits up straighter. When you say the real name, {actor} looks round politely, to see who you are talking to.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Answered to another name at {place}, night {day}."
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "flag",
+                "flag": "otherName"
+              },
+              {
+                "op": "mark",
+                "id": "nameTaken",
+                "text": "You answered to other names in the church hall."
+              },
+              {
+                "op": "came",
+                "id": "nameTaken",
+                "text": "{actor} went on answering."
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "minCompanions": 1
+            },
+            "actor": "lowBond"
+          }
+        ]
+      },
+      {
+        "id": "strike",
+        "label": "Leave {actor} in the empty chair",
+        "hint": "They would be warm, and fed, and somebody else.",
+        "outcomes": [
+          {
+            "text": [
+              "@clerk There's one chair we never can fill.",
+              "@you {actor}. Stay here a minute. I'll be right back.",
+              "@actor You're taking your bag.",
+              "@you I'll be right back.",
+              "@clerk Thank you. There's gas in the shed. Take what you want."
+            ],
+            "see": "Nobody asked you to. It is only that the chair is there, and {actor} is sitting in it, and the shed is not locked. {actor} watches you to the door. Then somebody takes hold of {actor}'s hand.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Left in the church hall at {place}, night {day}."
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": 3
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": 2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -2
+              },
+              {
+                "op": "mark",
+                "id": "chairFilled",
+                "text": "You left {actor} in the church hall."
+              },
+              {
+                "op": "came",
+                "id": "chairFilled",
+                "text": "The chair was not empty any more."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "actor": "lowBond",
+        "requires": {
+          "minCompanions": 1
+        },
+        "hideIfLocked": true
+      },
+      {
+        "id": "lamp",
+        "label": "Light the lamp",
+        "hint": "They put them out for a reason.",
+        "outcomes": [
+          {
+            "text": [
+              "@clerk Put it out! They'll see that there's somebody home!",
+              "@us Who will? Who's knocking?",
+              "@townswoman We don't answer that. We never answered that.",
+              "@other|random How many of them are out there?",
+              "@alone That's more than one. How many of them are out there?"
+            ],
+            "see": "The match flares, and every face in the room turns away from it at once. Then somebody knocks on the wall, low down, and then all along it. The people in the chairs put their hands over their ears, the way they must have been taught to.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "everyone"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "mark",
+                "id": "lampLit",
+                "text": "You lit the lamp in the church hall."
+              },
+              {
+                "op": "came",
+                "id": "lampLit",
+                "text": "Somebody outside saw it."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you There. Let's see you.",
+              "@other|random Half of them are only coats. It's just coats on chairs.",
+              "@us Then who's been saying it?",
+              "@alone Half of these are only coats. Then who's been saying it?",
+              "@clerk Oh, now you've seen. Never mind. Take something for the road."
+            ],
+            "see": "In the light the back rows are only coats, buttoned over the chair backs, with a name on each. You counted forty voices. The clerk pushes a box of tins across the table to you without looking up.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": 3
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "lampLit",
+                "text": "You lit the lamp in the church hall."
+              },
+              {
+                "op": "came",
+                "id": "lampLit",
+                "text": "Half of the chairs were empty."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "slip",
+        "label": "Get your people up and walk out",
+        "hint": [
+          {
+            "if": {
+              "minWatch": 1
+            },
+            "text": "The doors are open, and somebody has been awake to keep count of you."
+          },
+          {
+            "if": {
+              "maxWatch": 0
+            },
+            "text": "The doors are open. It is dark, and nobody is easy to tell apart."
+          }
+        ],
+        "outcomes": [
+          {
+            "text": [
+              "@us Get up. We're going. One, two... Why's everybody gone quiet?",
+              "@alone I'm going. I'm only going.",
+              "@townsman Good night, Thomas. Sleep well!",
+              "@us Don't answer him. Keep walking.",
+              "@alone Keep walking. Don't answer him."
+            ],
+            "see": "Nobody lays a hand on you. They only turn their heads as you go along the row, and wish you good night by the wrong names. You drive until the town has gone, and nobody sleeps.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "everyone"
+              },
+              {
+                "op": "mark",
+                "id": "hallLeft",
+                "text": "You walked out of the church hall."
+              },
+              {
+                "op": "came",
+                "id": "hallLeft",
+                "text": "They wished you good night."
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you Everybody in? Put the light on.",
+              "@townswoman Are we all home?",
+              "@you Who are you? Where's {random}?"
+            ],
+            "see": "You feel your way out along the row, and pull them after you by their sleeves, and get the doors of the car shut. Then you put the light on. The woman in {random}'s coat smiles at you. When you run back the hall is locked and there is no candle.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "random",
+                "line": "Lost in the dark in the church hall at {place}, night {day}."
+              },
+              {
+                "op": "tired",
+                "who": "everyone"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "mark",
+                "id": "hallLeft",
+                "text": "You walked out of the church hall."
+              },
+              {
+                "op": "came",
+                "id": "hallLeft",
+                "text": "You had somebody else by the sleeve."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "minCompanions": 2,
+              "maxWatch": 0
+            }
           }
         ]
       }
@@ -7849,6 +9596,181 @@
         "see": "A woman of about sixty is sitting on the winch with a hatchet across her knees. She has the pin of the handle in her fist. \"You found the coast, then,\" she says.",
         "met": "The woman at the cabin",
         "voice": "hatchet"
+      },
+      {
+        "mark": "townHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@townsman Peter Lund. I drive the school bus. I say it every mile, so it stays put. Give me that handle."
+        ],
+        "see": "A yellow school bus is parked by the hut with its lights on. The man from the church hall is sitting on its step, talking to himself under his breath. He stands up when he sees the car.",
+        "met": "The man from the church hall",
+        "friend": {
+          "stays": [
+            "@townsman You go on! Tell them Peter Lund! You tell them that!"
+          ],
+          "ride": [],
+          "cross": [
+            "@townsman Peter Lund. Still Peter Lund. Oh, thank God."
+          ],
+          "lost": [
+            "@you Give me your hand! Peter! Peter!"
+          ]
+        },
+        "voice": "townsman"
+      },
+      {
+        "mark": "paramedicHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@paramedic Fever broke yesterday. We're both walking. He's asleep in the back, so keep your voice down. Where's this handle?"
+        ],
+        "see": "An ambulance is parked by the hut, light bar off. A woman in a uniform jacket has the winch cover open already.",
+        "met": "The paramedic",
+        "friend": {
+          "stays": [
+            "@paramedic No, go! I've got a patient! Go on!"
+          ],
+          "ride": [],
+          "cross": [
+            "@paramedic I'm over. I'm over. Oh, my legs."
+          ],
+          "lost": [
+            "@you Give me your hand! Where'd she go? Her bag's still here."
+          ]
+        },
+        "voice": "paramedic"
+      },
+      {
+        "mark": "vetHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@vet Oh, it's you. Good hands. Get over here and put them on this."
+        ],
+        "see": "A woman in a stained coat is at the winch. A pack of dogs sits around the hut and watches your car.",
+        "met": "The vet",
+        "friend": {
+          "stays": [
+            "@vet Who'd feed them? Go on, get out of here!"
+          ],
+          "ride": [],
+          "cross": [
+            "@vet That's all of us. Who's counting dogs? I'm counting dogs."
+          ],
+          "lost": [
+            "@you Grab my hand! Where is she? Why are the dogs all looking at the water?"
+          ]
+        },
+        "voice": "vet"
+      },
+      {
+        "mark": "diggerHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@digger I filled the last one. Nobody in it. Thought I'd come and see the sea. This wants two hands, does it?"
+        ],
+        "see": "A man leans on a shovel beside the hut. He puts it down and takes hold of the winch.",
+        "met": "The man with the shovel",
+        "friend": {
+          "stays": [
+            "@digger I'm in no hurry! Mind how you go!"
+          ],
+          "ride": [],
+          "cross": [
+            "@digger Well. I didn't expect that."
+          ],
+          "lost": [
+            "@you Take my hand! Where is he? There's only the shovel."
+          ]
+        },
+        "voice": "digger"
+      },
+      {
+        "mark": "hunterHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@hunter Leg's no good, but there's nothing wrong with my arms. Point me at it."
+        ],
+        "see": "A snowmobile is pulled up by the hut. A big man sits on the winch housing with one leg out straight.",
+        "met": "The hunter",
+        "friend": {
+          "stays": [
+            "@hunter With this leg? Don't be stupid! Go!"
+          ],
+          "ride": [],
+          "cross": [
+            "@hunter Forty years of bears. And then a bridge."
+          ],
+          "lost": [
+            "@you Reach! Reach for me! Where is he?"
+          ]
+        },
+        "voice": "hunter"
+      },
+      {
+        "mark": "hamHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@ham There you are. I had you down for this road. I've got a pen here, a flask, and a very strong grip."
+        ],
+        "see": "An old woman in two coats is standing in the hut, with a radio on her back and a notebook in her hand.",
+        "met": "The woman at the radio",
+        "friend": {
+          "stays": [
+            "@ham Somebody has to tell them you're coming! Go on, dear!"
+          ],
+          "ride": [],
+          "cross": [
+            "@ham Write that down. No, I'll do it. I'll do it."
+          ],
+          "lost": [
+            "@you Give me your hand! Where is she? The radio's still talking."
+          ]
+        },
+        "voice": "ham"
+      },
+      {
+        "mark": "ringerHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@ringer Four days on a rope. You think I can't turn a handle? Stand back!"
+        ],
+        "see": "A big old man with bandaged hands is at the winch. He's grinning.",
+        "met": "The man at the bell",
+        "friend": {
+          "stays": [
+            "@ringer Go on! I'll sing out when you're over!"
+          ],
+          "ride": [],
+          "cross": [
+            "@ringer Ha! Ha! Did you hear me yelling? I never stopped yelling!"
+          ],
+          "lost": [
+            "@you Give me your hand! Keep yelling! Where are you? Keep yelling!"
+          ]
+        },
+        "voice": "ringer"
       }
     ],
     "text": [
@@ -8053,6 +9975,9 @@
                 "n": -2
               },
               {
+                "op": "unflag"
+              },
+              {
                 "op": "ledger",
                 "name": "{lostName}",
                 "line": "Helped you hold the bridge at the Narrows. Did not make the jump."
@@ -8138,6 +10063,9 @@
                 "n": -2
               },
               {
+                "op": "unflag"
+              },
+              {
                 "op": "ledger",
                 "name": "{lostName}",
                 "line": "Helped you hold the bridge at the Narrows. Did not make the jump."
@@ -8165,6 +10093,9 @@
             "w": 2,
             "cine": "death",
             "fx": [
+              {
+                "op": "unflag"
+              },
               {
                 "op": "ledger",
                 "name": "{lostName}",
@@ -9935,7 +11866,20 @@
       {
         "id": "out",
         "label": "Put {actor} out",
-        "hint": "You may be wrong. Nobody lasts long out there.",
+        "hint": [
+          {
+            "if": {
+              "putOutMax": 0
+            },
+            "text": "You may be wrong. Nobody lasts long out there."
+          },
+          {
+            "if": {
+              "putOutMin": 1
+            },
+            "text": "That would be the second one. The others are watching you."
+          }
+        ],
         "outcomes": [
           {
             "text": [
@@ -9945,7 +11889,22 @@
               "@actor What did I do?",
               "@you I don't know. Get out.",
               "@actor All right. Can I keep the blanket?",
-              "@other What if you were wrong?"
+              {
+                "if": {
+                  "putOutMin": 1
+                },
+                "text": [
+                  "@other We've been talking. Not you."
+                ]
+              },
+              {
+                "if": {
+                  "putOutMax": 0
+                },
+                "text": [
+                  "@other What if you were wrong?"
+                ]
+              }
             ],
             "see": "{actor} stands by the car for a minute, then walks off along the road with a blanket round their shoulders. Nobody in the car says anything until the shape is gone.",
             "fx": [
@@ -9966,6 +11925,145 @@
             ],
             "w": 1,
             "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "x_kid",
+    "deck": "special",
+    "title": "The back seat",
+    "stage": "gas_stop",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": [
+      "@us Everybody back in. That's all the gas they had.",
+      "@alone That's all the gas they had.",
+      "@other|random Where's the kid?",
+      "@us She was asleep.",
+      "@other|random Well, she's not now. She's taken the blanket.",
+      "@alone She was asleep. She's not here now. She's taken the blanket."
+    ],
+    "see": "A shut-up gas station, late in the afternoon. You have been out of the car for five minutes. The back door is open and the seat is still warm. Small boot prints go off between the pumps, not in any hurry.",
+    "choices": [
+      {
+        "id": "search",
+        "label": "Look for her",
+        "hint": "You would have to split up, and the light is going.",
+        "outcomes": [
+          {
+            "text": [
+              "@you Kid! Hey! Kid!",
+              "@other|random Her prints go out to the road. Then there's tire marks.",
+              "@us Somebody's picked her up. That's good. That's good, isn't it?",
+              "@alone Tire marks. Somebody's picked her up. That's good. That has to be good."
+            ],
+            "see": "The prints go round the back, stop at a window, and go on out to the road. A car has pulled up there and pulled away again. You stand and look at the marks until you cannot see them any more.",
+            "fx": [
+              {
+                "op": "tired",
+                "who": "everyone"
+              },
+              {
+                "op": "came",
+                "id": "kidTaken",
+                "text": "She got out again. You never found out who she was."
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you Kid! Hey! Oh. Oh, no. The ice. I'm in the water!",
+              "@other|random It's only the ditch. Climb! Give me your hand!",
+              "@you My boot's full. I can't feel my foot."
+            ],
+            "see": "You go after a scrap of red at the bottom of the bank. It is a rag on a wire. The ditch under it is not frozen all the way through.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "tired",
+                "who": "everyone"
+              },
+              {
+                "op": "came",
+                "id": "kidTaken",
+                "text": "She got out again. You never found out who she was."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          },
+          {
+            "text": [
+              "@you I didn't find her. Is everybody back?",
+              "@other You sent {random} round by the trees.",
+              "@you That was half an hour ago. {random}!",
+              "@you {random}!"
+            ],
+            "see": "You come back one by one, stamping your feet. You count, and you count again. {random}'s prints and the small ones go into the trees side by side, a yard apart, like two people who are talking.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "random",
+                "line": "Went to look for a child near {place}, day {day}."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "came",
+                "id": "kidTaken",
+                "text": "She got out again. Somebody went after her."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "minCompanions": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "onward",
+        "label": "Get back in, and go",
+        "outcomes": [
+          {
+            "text": [
+              "@us We can't. It's nearly dark.",
+              "@other|random She's a little kid.",
+              "@us She got out by herself. She took the blanket. She wasn't scared.",
+              "@other|random She didn't even tell us her name.",
+              "@alone It's nearly dark. I can't. She got out by herself. She took the blanket. She wasn't scared."
+            ],
+            "see": "You sound the horn, three times, and wait after each. Then you drive. For the rest of the day somebody keeps turning round to look at the seat.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "came",
+                "id": "kidTaken",
+                "text": "She got out again, and you didn't look for her."
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
           }
         ]
       }

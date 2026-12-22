@@ -53,6 +53,14 @@ for (const [id, o] of Object.entries(data.openings)) {
   for (const x of o.salvage.options) { need(x, ['id', 'label', 'cost', 'text', 'fx'], `${w} salvage ${x.id}`); fxOk(x.fx, `${w} salvage ${x.id}`); }
   if (id !== 'wreck') { need(o.salvage, ['timeUp', 'intro', 'lurch', 'lurchAfter', 'actions'], w + ' salvage'); need(o.boarding, ['waiting'], w + ' boarding'); }
 }
+// config.json, fresh: real events, and endings that have a name
+{
+  const F = data.config.fresh;
+  for (const [id, to] of Object.entries(F.leads)) {
+    if (!data.events.some(e => e.id === id)) errs.push(`fresh.leads: there is no event ${id}`);
+    for (const x of to) if (!data.unlocks.results[x]) errs.push(`fresh.leads ${id}: there is no ending ${x}`);
+  }
+}
 // unlocks.json: every opening is there once, can be reached, and every way a run can end has a name
 {
   const { COUNTERS } = require('./profile.js'); const u = data.unlocks; const listed = u.openings.map(x => x.id);
@@ -78,6 +86,22 @@ for (const [id, o] of Object.entries(data.openings)) {
   for (const [id, s] of Object.entries(scenes)) {
     for (const x of [...(s.spots || []), ...(s.crowd || [])]) if (x.move && !known.has(x.move)) errs.push(`scenes ${id}: no movement "${x.move}" in ${files.join(', ')}`);
     if (s.then && !scenes[s.then]) errs.push(`scenes ${id}: "then" names ${s.then}, which is not there`);
+  }
+}
+// sound.json: every sound, event, choice and spoken line it names is there
+{
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8').replace(/^\uFEFF/, ''));
+  const s = read('data/sound.json'), sfx = 'WhiteoutRoad/Content/Audio/Sfx/', files = new Set(Object.keys(read(sfx + 'index.json'))), events = read('data/events.json'), LOOPS = ['wind', 'bed', 'extra', 'music'];
+  for (const f of files) if (!fs.existsSync(path.join(root, sfx, f + '.wav'))) errs.push(`Sfx/index.json: ${f}.wav is missing`);
+  const sound = (n, w) => { if (n && !files.has(n)) errs.push(`sound ${w}: there is no sound "${n}"`); };
+  const loops = (o, w) => LOOPS.forEach(l => o[l] && sound(o[l].sound, w));
+  const cues = (list, texts, w) => (list || []).forEach(c => { sound(c.sound, w); if (c.loop && !LOOPS.includes(c.loop)) errs.push(`sound ${w}: unknown loop "${c.loop}"`); if (c.on && !JSON.stringify(texts).includes(c.on)) errs.push(`sound ${w}: nobody says "${c.on}"`); });
+  for (const [id, p] of Object.entries(s.places)) { loops(p, id); (p.singles || []).forEach(n => sound(n, id)); if (p.singles && !(p.every && p.every.length === 2)) errs.push(`sound ${id}: "singles" without "every"`); }
+  for (const [id, e] of Object.entries(s.events)) {
+    const ev = events.find(x => x.id === id); if (!ev) { errs.push(`sound: there is no event ${id}`); continue; }
+    if (e.place && !s.places[e.place]) errs.push(`sound ${id}: there is no place ${e.place}`);
+    loops(e, id); cues(e.cues, ev.text, id);
+    for (const [c, list] of Object.entries(e.choices || {})) { const ch = ev.choices.find(x => x.id === c); if (!ch) errs.push(`sound ${id}: there is no choice ${c}`); else cues(list, ch.outcomes.map(o => o.text), id + '/' + c); }
   }
 }
 errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : 'openings OK'); process.exit(errs.length ? 1 : 0);

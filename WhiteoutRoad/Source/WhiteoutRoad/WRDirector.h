@@ -418,6 +418,8 @@ private:
 		/** Vehicles standing here that the party can take: once it is theirs, their own car stands in that place instead. */
 		struct FOwn { FString Id; TWeakObjectPtr<USceneComponent> Group; FVector At; float Yaw = 0.f; };
 		TArray<FOwn> Owns;
+		/** Things of the set that have a name ("id"), for scenes that move, hide or count them. */
+		TMap<FString, TWeakObjectPtr<USceneComponent>> Named;
 		/** What is here only until the opening's choice is made. */
 		TWeakObjectPtr<USceneComponent> Before;
 		/** Rooms: no snow falls in here. In the world. */
@@ -550,12 +552,17 @@ private:
 	void BuildSceneFire(USceneComponent* Parent, const FWRJ& J);
 	/** The fire of the camp goes out, down to the coals, or burns again. */
 	void DouseFire(bool bOut);
+	/** The lamps of a set, and whatever glows in it, off or on again. */
+	void DouseLamps(const FString& Stage, bool bOut);
+	bool DinerModel(USceneComponent* On, const TCHAR* Name, const FVector& At, float Yaw = 0.f);
+	FString DousedStage;
 	TWeakObjectPtr<USceneComponent> CampFire;
 	void MakeFlame();
 	void ShowRealScene(bool bReal);
 	void SetCarLamps(const FSceneLook& Look);
 	void TickScene(float Dt);
 	void ScrollScene(float Dt);
+	USceneComponent* ScenePart(const FString& Stage, const FString& Id) const;
 	FVector RideShake() const;
 	/** Sits somebody down at their spot if the scene has a seat there. */
 	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
@@ -585,6 +592,32 @@ private:
 	bool IsActing(const FString& Who) const;
 	void StartMoment(const FString& EventId, const FString& Stage);
 	void SettleMoment();
+	void DinerIntro(FWRSequence& S);
+	void DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	USceneComponent* LayPlace(int32 i);
+	/** The kid by the road, and the gas stop she gets out at. */
+	void KidIntro(FWRSequence& S);
+	void KidOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void GasIntro(FWRSequence& S);
+	void GasOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void SeatKid(struct FMoPlayer& Kid);
+	/** The voice on the radio, and what is at the marker post when they go to look. */
+	void VoiceIntro(FWRSequence& S);
+	void VoiceOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void VoiceRoad(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	UPointLightComponent* AddRadio(const FVector& Seat);
+	/** The town meeting in the church hall. */
+	void HallIntro(FWRSequence& S);
+	USceneComponent* AddChair(const FVector& At);
+	/** The boxes the waitress sent along. Inside: 0 shut, 1 open and empty, 2 open with pie. */
+	USceneComponent* AddPieBox(USceneComponent* On, const FVector& At, float Yaw, int32 Inside = 0);
+	void BoxIntro(FWRSequence& S, const FVector& C, bool bGotOut);
+	void BoxOutcome(FWRSequence& S, const FVector& C, const FString& ChoiceId, const FString& Text);
+	void HallOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	/** Whose voice it is. */
+	FString VoiceOf;
+	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);
+	void SwingDoor(FWRSequence& S, float Open, float Shut);
 	void EndMoment();
 	void TickMoment(float Dt);
 	void HoldProp(struct FMoPlayer* P, int32 Kind, float From = -1.e6f, float DropT = 1.e6f, const FVector& DropAt = FVector::ZeroVector, float DropYaw = 0.f);
@@ -643,6 +676,21 @@ private:
 	void TickCine(float Dt);
 	void TickFigures(float Dt);
 	void UpdateAudio();
+	void TickSound(float Dt);
+	void SoundOnLine(const FString& Text, float Seconds);
+	void ResetSound();
+	/** What data/sound.json says about the event on screen. */
+	const FWRJ& SoundEvent() const;
+	FWRJ SoundData;
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false; };
+	TArray<FSoundCue> SoundCues;
+	/** The place that is heard, the page whose cues are running, the choice made last, and the single sound heard last. */
+	FString SoundPlace, SoundPage, LastChoice, SinglePlace, LastSingle;
+	float SoundClock = 0.f, NextSingle = -1.f;
+	bool bHush = false, bMusicRest = false;
+	float MusicClock = 0.f;
+	FName MusicNow;
+	int32 WiperBeat = 0;
 	/** Which way the turned-away face of the speaker looks in the picture: 1 to the right, -1 to the left. */
 	float FacingSide(const USceneComponent* Fig, const FRotator& View) const;
 	/** Whether the choice on screen belongs to one of the frightening events. bTenseShot is the same for the camera, and changes only on its cut. */

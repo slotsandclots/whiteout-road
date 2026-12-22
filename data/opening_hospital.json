@@ -105,6 +105,9 @@
       "ask": [
         "@sam Sam Whitlock, good morning, wherever you are. I'm due on the machine tomorrow, I won't pretend otherwise. But people open doors for this voice."
       ],
+      "recalls": [
+        "@sam It was ten past nine. I looked at the clock again later on, and it was ten past nine."
+      ],
       "boardText": [
         "@sam You'll have to lift me over the step. It's my ankles. And I'm running a bit hot, I'm afraid."
       ],
@@ -216,6 +219,9 @@
       ],
       "ask": [
         "@agnes Forty-four years behind that counter. I know every dose in the building. I came to sit with a friend. The friend has no more need of me."
+      ],
+      "recalls": [
+        "@agnes Sitting with my friend. I held on until one of our hands went cold. I had to look to see which."
       ],
       "refuseText": [
         "@agnes That man has been at my shelves. Ask him where the morphine went. I won't sit in a car with him.",

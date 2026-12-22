@@ -151,6 +151,7 @@ void AWRDirector::InitRealScenes()
 				}
 			}
 			if (New.Vals[i].Has(TEXT("stand"))) { ScPut(Copy, TEXT("stand"), New.Vals[i][TEXT("stand")]); }
+			if (New.Vals[i].Has(TEXT("mood"))) { ScPut(Copy, TEXT("mood"), New.Vals[i][TEXT("mood")]); }
 			ScPut(WreckPeople, New.Keys[i], Copy);
 		}
 	}
@@ -165,6 +166,23 @@ void AWRDirector::InitRealScenes()
 		ScPut(Vehicles, Cars.Keys[i], V);
 	}
 	ScPut(WreckArt, TEXT("vehicles"), Vehicles);
+	// a place with a room of our own ("own", see tools/rooms) uses it once all of it is on this machine, and its plain "set" until then
+	FWRJ Places = ScenesData[TEXT("scenes")];
+	for (int32 i = 0; i < Places.Keys.Num(); ++i)
+	{
+		FWRJ& Place = Places.Vals[i];
+		const int32 At = Place.Keys.IndexOfByKey(TEXT("own"));
+		if (At == INDEX_NONE) { continue; }
+		const FWRJ Ours = Place.Vals[At];
+		Place.Keys.RemoveAt(At); Place.Vals.RemoveAt(At);
+		TSet<FString> Models;
+		ScPaths(Ours, Models);
+		int32 Gone = 0;
+		for (const FString& P : Models) { Gone += FPackageName::DoesPackageExist(P) ? 0 : 1; }
+		if (Gone == 0) { ScPut(Place, TEXT("set"), Ours); }
+		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: '%s' keeps its plain set, %d of our own models are not on this machine."), *Places.Keys[i], Gone); }
+	}
+	ScPut(ScenesData, TEXT("scenes"), Places);
 	const FWRJ& Nights = ScenesData[TEXT("nights")];
 	for (int32 i = 0; i < Nights.Keys.Num(); ++i) { NightStages.Add(Nights.Keys[i], Nights.Vals[i].S()); }
 }
@@ -310,7 +328,12 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Film(L[TEXT("shots")], Look.ShotsFor[1]);
 	}
 
-	if (J.Has(TEXT("set"))) { TMap<FString, USceneComponent*> Named; BuildSet(J[TEXT("set")], R, true, Named); } // written like the set of an intro
+	if (J.Has(TEXT("set"))) // written like the set of an intro
+	{
+		TMap<FString, USceneComponent*> Named;
+		BuildSet(J[TEXT("set")], R, true, Named);
+		for (const TPair<FString, USceneComponent*>& N : Named) { Look.Named.Add(N.Key, N.Value); }
+	}
 	if (J.Has(TEXT("before")))
 	{
 		TMap<FString, USceneComponent*> Named;
@@ -797,6 +820,13 @@ void AWRDirector::TickScene(float Dt)
 		Dot->SetRelativeLocation(E.From + FVector(-34.f * A * T + 7.f * FMath::Sin(T * 3.1f + E.Phase), 9.f * FMath::Sin(T * 2.3f + E.Phase * 2.f), 75.f * T));
 		Dot->SetRelativeScale3D(FVector(0.007f * (1.f - A * A)));
 	}
+}
+
+USceneComponent* AWRDirector::ScenePart(const FString& Stage, const FString& Id) const
+{
+	const FSceneLook* Look = SceneLooks.Find(Stage);
+	const TWeakObjectPtr<USceneComponent>* Part = Look ? Look->Named.Find(Id) : nullptr;
+	return Part ? Part->Get() : nullptr;
 }
 
 void AWRDirector::ScrollScene(float Dt)

@@ -1055,8 +1055,8 @@ TSharedRef<SWidget> SWRHud::BuildRunHistory()
 		+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("YOUR RUNS"), 14, ColAmber, TEXT("Bold"), false)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 12)
 		[
-			Text(FString::Printf(TEXT("%d finished, %d reached the coast. %d people brought to the ferry, %d names in the ledger."),
-				Runs, Pr.Total(TEXT("arrived")), Pr.Total(TEXT("saved")), Pr.Total(TEXT("ledger"))), 14, ColDim)
+			Text(FString::Printf(TEXT("%d finished, %d reached the coast. %d people brought to the ferry, %d names in the ledger. %d of %d endings found."),
+				Runs, Pr.Total(TEXT("arrived")), Pr.Total(TEXT("saved")), Pr.Total(TEXT("ledger")), Pr.EndingsFound(), Pr.EndingsAll()), 14, ColDim)
 		]
 		+ SVerticalBox::Slot().FillHeight(1.f)[Box];
 }
@@ -1130,7 +1130,7 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 				+ SVerticalBox::Slot().AutoHeight().Padding(18, 2, 0, 0)[Text(R.Came, 15, ColAmber)]);
 		}
 	}
-	const TCHAR* Closing = bArrived || S.Result == TEXT("what_you_ate") || S.Result == TEXT("one_over") || S.Result == TEXT("one_short") ? TEXT("You reached the coast.") : (S.Result == TEXT("you_stayed") ? TEXT("They reached the coast.") : TEXT("The road ends here."));
+	const TCHAR* Closing = bArrived || S.Result == TEXT("what_you_ate") || S.Result == TEXT("one_over") || S.Result == TEXT("one_short") || S.Result == TEXT("save_a_seat") || S.Result == TEXT("everybody_answers") ? TEXT("You reached the coast.") : (S.Result == TEXT("you_stayed") ? TEXT("They reached the coast.") : TEXT("The road ends here."));
 	Timed.Add(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)
 		[

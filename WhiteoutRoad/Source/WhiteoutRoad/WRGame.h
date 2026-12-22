@@ -93,8 +93,9 @@ public:
 	/** Loads the JSON files. Openings that are not there are left out (the wreck must be). Returns nullptr and fills OutError on failure. */
 	static TSharedPtr<const FWRData> LoadData(const FString& Dir, FString& OutError);
 
+	/** InRecent: what the profile knows of earlier runs (FWRProfile::Recent). Events seen lately come up less, those that lead to an unseen ending more. */
 	/** Starts a new run on the given data. Seed 0 is treated as 1, like the reference. An unknown opening becomes the wreck. */
-	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"));
+	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"), const FWRPast* InRecent = nullptr);
 
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") const FWRScreen& GetScreen() const { return Screen; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActChoice(const FString& Id);
@@ -131,6 +132,8 @@ public:
 	TArray<TPair<FString, FString>> GetMapEdges() const;
 	/** Companion ids that should be visible on the set right now (at the wreck: everyone not yet left behind). */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPresentCompanions() const;
+	/** The one whose voice this event is about: somebody who was left behind. */
+	const FString& GetHeard() const { return Heard; }
 	/** Still stuck in the bus at the wreck (for the picture only; no rule reads this). */
 	bool IsPinned(const FString& Id) const;
 	/** For the picture only: asleep at this moment of the night. Somebody the page talks about is awake. */
@@ -205,6 +208,13 @@ private:
 	uint32 RngState = 1;
 	/** Everything about "one over" draws from here, never from the run's own numbers. */
 	uint32 SnowState = 1;
+	/** The stops and roads of this run, drawn from map.json. Not touched again before the next run: the rules keep pointers into them. */
+	FWRJ MapNodes, MapEdges;
+	bool bRecent = false;
+	FWRPast Recent;
+	void DrawMap();
+	double FreshOf(const FWRJ& E) const;
+	bool TooAlike(const FWRJ& E) const;
 
 	// ----- state (S in the reference) -----
 	int32 Day = 0;
@@ -236,11 +246,17 @@ private:
 	/** Companions lost to sickness. */
 	int32 Fever = 0;
 	FString LastStopEvent;
+	/** The second stop of the day while you are there, otherwise null. Its names so far, and how many today. */
+	FWRJ Side;
+	TArray<FString> SidesSeen;
+	int32 SideN = 0;
 	TArray<FString> Visited;
 	TArray<FWRMark> Marks;
 	/** Left behind alive in the opening, and not met again yet. */
 	TArray<FString> Behind;
 	FString MetBehind;
+	/** Left behind, and heard on the radio since: the one who turns up, if anybody does. */
+	FString Heard;
 	/** You held the bridge and the car went on without you. */
 	bool bStayed = false;
 	/** One over: the companion who is not who they were, and where it happened ("opening" or "left"). Only the last page may show it. */
@@ -251,6 +267,10 @@ private:
 	/** Everybody you put out or named at the gate. */
 	TArray<FString> Doubted;
 	int32 SignDay = 0, AsideDay = 0;
+	/** The next of the questions at the gate. */
+	int32 GateAt = 0;
+	/** Your own last line in the ledger, by ending, when it was settled earlier on the road. */
+	TMap<FString, FString> Fates;
 	bool bBoarded = false;
 	/** The marshal has asked how many you are. */
 	bool bCounted = false;
@@ -283,6 +303,7 @@ private:
 	TArray<FString> Comps() const;
 	TArray<FString> Everyone() const;
 	bool Able(const FString& Id) const;
+	/** Without an id: where you are, which is the second stop of the day while you are there. */
 	const FWRJ& NodeJ(const FString& Id = FString()) const;
 	const FWRJ& Cfg(const TCHAR* List, const FString& Id) const;
 	FString HasSkill(const FString& Skill, const TArray<FString>* Ids = nullptr) const;
@@ -321,6 +342,7 @@ private:
 	void Kill(const FString& Id, const FString& Line, TArray<FString>* Notes);
 	void Gone(const FString& Id, const FString& Line, TArray<FString>* Notes);
 	void Join(const FString& Id, TArray<FString>& Notes);
+	void ReturnOdds(const FString& Id);
 
 	// phases
 	void Opening();
@@ -348,8 +370,9 @@ private:
 	FString Because(const FWRMark& M) const;
 	void RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FString>& Lead);
 	void Stop();
+	void BeforeDark(bool bLate = false);
 	void Scavenge(const TArray<FString>& Ids);
-	void AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes);
+	void AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes, bool bLate);
 	void Night(const TArray<FString>& Lead, bool bSeats = true);
 	bool Mutinous() const;
 	TArray<FString> Seats();
@@ -359,7 +382,11 @@ private:
 	void EndArrival();
 	void EndStayed();
 	TArray<FString> ComeIn(const FWRCtx& Ctx) const;
-	void Gate();
+	void Gate(TArray<FString> Lead = TArray<FString>());
+	/** How many people you put out or named, taken back or not. */
+	int32 Outs() const;
+	/** Whoever you took aside at some point, kept, and who trusts you, the closest first. */
+	TArray<FString> Kept() const;
 	void Aside();
 	bool OverAboard() const { return !OneOver.IsEmpty() && Party.Contains(OneOver); }
 	void ChooseOver();

@@ -560,6 +560,22 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				Pivot = C->GetRelativeLocation() - At;
 				Switch(C, P);
 			}
+			else if (Shape == TEXT("model"))
+			{
+				// one of our own models (tools/rooms): it brings its surfaces with it and is as big as it was made
+				UStaticMesh* Mesh = InLoad<UStaticMesh>(P[TEXT("mesh")].S());
+				if (!Mesh) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no model '%s'."), *P[TEXT("mesh")].S()); continue; }
+				UStaticMeshComponent* S1 = NewObject<UStaticMeshComponent>(this);
+				S1->SetMobility(EComponentMobility::Movable);
+				S1->SetupAttachment(HangOn);
+				S1->SetStaticMesh(Mesh);
+				S1->SetRelativeLocationAndRotation(At, Rot);
+				S1->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				S1->RegisterComponent();
+				if (bCaptureSeq) { SeqParts.Add(S1); }
+				C = S1;
+				Switch(C, P);
+			}
 			else if (Shape == TEXT("puff"))
 			{
 				// powder in the air. It has to be turned to the camera all the time, so a set without a timeline goes without
@@ -598,7 +614,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				Scale = InVec(P[TEXT("size")]) / 100.0;
 				const FLinearColor Color = Plain * (Glow > 0.f ? Glow : 1.f);
 				UStaticMeshComponent* S1 = AddShape(HangOn, Mesh, At, Rot, Scale, Color, Glow > 0.f);
-				if (Glow > 0.f) { Dim(nullptr, S1, Color, 1.f, P); }
+				if (Glow > 0.f) { S1->ComponentTags.Add(TEXT("lamp")); Dim(nullptr, S1, Color, 1.f, P); }
 				else if (P.Has(TEXT("surface"))) { ApplyArtSurface(S1, P[TEXT("surface")].S(), InNum(P, TEXT("tile"), 1.f)); }
 				C = S1;
 				Switch(C, P);

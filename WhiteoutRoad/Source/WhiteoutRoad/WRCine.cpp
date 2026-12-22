@@ -58,6 +58,7 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 {
 	if (!Game || IsBusy()) { return; }
 	bFrozen = false; // whoever goes on playing wants to see it move
+	LastChoice = ChoiceId;
 	if (Audio) { Audio->StopVoice(); Audio->PlayOnce(TEXT("click"), 0.8f); }
 	const int32 SeenBefore = Game->GetSeenEvents().Num();
 	const FString EventBefore = PendingEvent;
@@ -138,7 +139,9 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	if (!Audio) { return 0.f; }
 	Audio->StopVoice();
 	const FString File = WRLines::FindVoiceFile(Line);
-	return File.IsEmpty() ? 0.f : Audio->PlayVoice(File, VoiceTrim(Line.Speaker));
+	const float Voice = File.IsEmpty() ? 0.f : Audio->PlayVoice(File, VoiceTrim(Line.Speaker));
+	SoundOnLine(Line.Text, Voice > 0.f ? Voice : 1.6f + 0.062f * Line.Text.Len()); // without a voice: as long as SWRHud leaves it up
+	return Voice;
 }
 
 void AWRDirector::EndLines()
@@ -285,7 +288,8 @@ float AWRDirector::FacingSide(const USceneComponent* Fig, const FRotator& View) 
 bool AWRDirector::IsTenseChoice() const
 {
 	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort"),
-		TEXT("n_window"), TEXT("n_walker"), TEXT("n_voice"), TEXT("n_ribbon"), TEXT("n_frequency"), TEXT("r_walker"), TEXT("r_standing"), TEXT("r_roadcrew"), TEXT("r_grey_coats"), TEXT("r_stew"), TEXT("n_red_bag") };
+		TEXT("n_window"), TEXT("n_walker"), TEXT("n_voice"), TEXT("n_ribbon"), TEXT("n_frequency"), TEXT("r_walker"), TEXT("r_standing"), TEXT("r_roadcrew"), TEXT("r_grey_coats"), TEXT("r_stew"), TEXT("n_red_bag"),
+		TEXT("r_voice"), TEXT("r_kid"), TEXT("x_kid"), TEXT("n_meeting"), TEXT("n_boxes") };
 	const FWRScreen& S = Game->GetScreen();
 	if (S.Type == EWRScreenType::Ending || S.Choices.Num() < 2) { return false; }
 	for (const TCHAR* E : TenseEvents) { if (PendingEvent == E) { return true; } } // only until it is answered: not the map or the camp after it
@@ -297,56 +301,6 @@ const FWRShot* AWRDirector::RestShot() const
 	if (Hold.bShot) { return &Hold.Shot; }
 	const FWRStageDef* D = Stages.Find(CurStage);
 	return D && D->Shots.Num() ? &D->Shots[FMath::Clamp(CurShot, 0, D->Shots.Num() - 1)] : nullptr;
-}
-
-void AWRDirector::UpdateAudio()
-{
-	if (!Audio || !Game) { return; }
-	const FWRScreen& S = Game->GetScreen();
-	const FString W = Game->GetWeatherId();
-	const FName WindName = W == TEXT("whiteout") ? TEXT("wind3") : (W == TEXT("storm") ? TEXT("wind2") : TEXT("wind1"));
-	const float WindVol = W == TEXT("clear") ? 0.45f : (W == TEXT("flurry") ? 0.7f : 1.f);
-	const bool bEnding = S.Type == EWRScreenType::Ending;
-	const FString Phase = Game->GetPhase();
-	bTense = IsTenseChoice();
-
-	if (bWalking)
-	{
-		Audio->SetLoop(UWRAudio::Wind, WindName, WindVol);
-		Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f);
-		Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f);
-		Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), 0.5f);
-		return;
-	}
-	const FString Stage = NextHold.Stage.IsEmpty() ? StageFor(S.Stage) : NextHold.Stage;
-	const bool bInCar = Stage != TEXT("coast") && Stages.Contains(Stage) && (Stages[Stage].bSeated || NextHold.bSeated) && !NextHold.bOut;
-	const bool bParked = Stage == TEXT("car_interior") && (NextHold.Drive < 0 || (NextHold.Drive == 0 && HasStopped()));
-	const bool bDriving = Stage == TEXT("car_interior") && !bParked;
-	const bool bFire = Stage == TEXT("campfire") || Stage == TEXT("cabin");
-	FString RoomStage;
-	const FSceneLook* Room = OpeningRoom(&RoomStage);
-	const bool bInRoom = Room && Stage == RoomStage;
-	const FSceneLook* Here = RealSets.Contains(Stage) ? SceneLooks.Find(Stage) : nullptr;
-	const float Indoors = Here ? Here->Wind : 1.f;
-	Audio->SetLoop(UWRAudio::Wind, Indoors < 1.f ? FName(TEXT("wind1")) : WindName, Indoors < 1.f ? Indoors : WindVol * (bInCar ? 0.5f : (Stage == TEXT("cabin") ? 0.6f : 1.f)));
-	if (bEnding) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
-	else if (bParked) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
-	else if (bDriving) { Audio->SetLoop(UWRAudio::Bed, TEXT("drive"), 0.8f); }
-	else if (bInCar) { const bool bHeater = Phase == TEXT("night") && Game->GetCamp() == TEXT("car_heater"); Audio->SetLoop(UWRAudio::Bed, bHeater ? FName(TEXT("idle")) : NAME_None, bHeater ? 0.3f : 0.f); }
-	else if (bFire) { Audio->SetLoop(UWRAudio::Bed, TEXT("fire"), Stage == TEXT("cabin") ? 0.4f : 0.85f); }
-	else if (Game->HasCar() && !bInRoom && Phase != TEXT("night") && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
-	else { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
-	const bool bAfter = !bTense && !bEnding && Game->GetDay() <= 0 && !AfterSound.IsEmpty() && (!Room || bInRoom);
-	if (bAfter) { Audio->SetLoop(UWRAudio::Extra, FName(*AfterSound), AfterVolume); }
-	else if (!bTense && !bEnding && Here && Audio->HasSound(Here->Loop)) { Audio->SetLoop(UWRAudio::Extra, Here->Loop, Here->LoopVol); }
-	else { Audio->SetLoop(UWRAudio::Extra, bTense ? FName(TEXT("heart")) : NAME_None, 0.7f); }
-
-	if (bEnding) { Audio->SetLoop(UWRAudio::Music, (S.Result == TEXT("arrived") && EndingBlackTarget <= 0.f) ? TEXT("m_arrival") : TEXT("m_still"), 1.f); }
-	else if (S.Cine == TEXT("death")) { Audio->SetLoop(UWRAudio::Music, TEXT("m_still"), 1.f); }
-	else if (bTense) { Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), 0.9f); }
-	else if (bFire) { Audio->SetLoop(UWRAudio::Music, TEXT("m_warm"), 0.8f); }
-	else if (Game->GetDay() <= 0) { Audio->SetLoop(UWRAudio::Music, TEXT("m_still"), 0.8f); }
-	else { Audio->SetLoop(UWRAudio::Music, TEXT("m_road"), bInCar ? 0.9f : 0.55f); }
 }
 
 void AWRDirector::Flash(const FVector& At, const FLinearColor& Color, float Candelas)
@@ -412,16 +366,23 @@ void AWRDirector::TickCine(float Dt)
 	const bool bWet = Game->GetWeatherId() != TEXT("clear");
 	for (USceneComponent* Wiper : Wipers)
 	{
-		if (Wiper) { Wiper->SetRelativeRotation(FRotator(0, 0, (CurStage == TEXT("car_interior") && bWet) ? FMath::Sin(Clock * 3.4f) * 40.f : 62.f)); }
+		if (Wiper) { Wiper->SetRelativeRotation(FRotator(0, 0, (CurStage == TEXT("car_interior") && bWet && !IsParked()) ? FMath::Sin(Clock * 3.4f) * 40.f : 62.f)); }
+	}
+	// the blades knock at each end of their way, in time with the picture
+	if (Audio && bWet && CurStage == TEXT("car_interior") && !IsParked() && !bMenu && !Seq.IsValid() && !bFrozen)
+	{
+		const int32 Beat = FMath::FloorToInt32(Clock * 3.4f / PI + 0.5f);
+		if (Beat != WiperBeat) { WiperBeat = Beat; const float Vol = Tune(TEXT("sound.wipers"), 0.3f) * FMath::FRandRange(0.6f, 1.1f) * (bHush ? 0.4f : 1.f); if (Vol > 0.f) { Audio->PlayOnce(FName(*FString::Printf(TEXT("wipe%d"), FMath::RandRange(1, 4))), Vol, Beat % 2 ? 0.2f : -0.2f); } }
 	}
 	if (bWalking && Audio)
 	{
 		const float Step = FMath::FloorToFloat(WalkBob / PI);
-		if (Step != StepClock) { StepClock = Step; Audio->PlayOnce(((int32)Step % 2) ? TEXT("step1") : TEXT("step2"), 0.7f); }
+		if (Step != StepClock) { StepClock = Step; Audio->PlayOnce(FName(*FString::Printf(TEXT("step%d"), 1 + (int32)Step % 4)), 0.7f, (int32)Step % 2 ? 0.15f : -0.15f); }
 	}
 
 	if (Seq.IsValid()) { TickSequence(Dt); }
 	TickMoment(Dt);
+	TickSound(Dt);
 	TickTalk(Dt);
 	if (Audio) { Audio->Tick(Dt); }
 
