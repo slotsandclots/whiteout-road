@@ -188,6 +188,8 @@ With a file, the line lasts as long as the voice; without one it is a timed subt
 Test flags: `-WRAutoEvent=<event id|mirror|ending>` plays on until that comes up, `-WRAutoChoice=<id> -WRAutoChoiceAt=<sec>`
 makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the crash,
 `-WRSeqFrom=<sec>` starts it part way through, `-WRLowPoly` forces the simple look of the wreck.
+`-WRScript=<file>` plays a list of steps with pictures (`docs/debug-menu.md`); its `state` also logs who stands where. `-WRFilm` with `-benchmark -fps=24` writes every frame
+as a picture and `-WRSoundTrack=<wav>` the sound to go with it; `-WRPopCheck` logs people who appear, vanish or jump in view.
 `-WROpening=<id>` starts with another opening (default `wreck`), locked or not.
 **F8** opens the debug menu: go to any scene, change the run, and set light, camera, sound, pace and odds while playing (`docs/debug-menu.md`).
 
