@@ -1,4 +1,4 @@
-// The nights n_who, n_tooth, n_trees, n_dog and n_midwife around a fire, n_above, n_chimney and n_chair in the room with the stove, n_buried and
+// The nights n_who, n_tooth, n_trees, n_dog and n_midwife around a fire (six more in WRNightsMore.inl), n_above, n_chimney and n_chair in the room with the stove, n_buried and
 // n_keys in the car. Included by WRMoments.cpp, whose helpers it uses. One opening shot, the choice, a short outcome for each answer: docs/moments.md.
 
 namespace
@@ -6,8 +6,12 @@ namespace
 	/** Where one of these nights is acted: 1 at a fire, 2 in the room, 3 in the car. 0: none of them. */
 	int32 MoNight(const FString& Id)
 	{
-		static const TCHAR* Ids[3][5] = { { TEXT("n_who"), TEXT("n_tooth"), TEXT("n_trees"), TEXT("n_dog"), TEXT("n_midwife") }, { TEXT("n_above"), TEXT("n_chimney"), TEXT("n_chair"), TEXT("n_chair"), TEXT("n_chair") }, { TEXT("n_buried"), TEXT("n_keys"), TEXT("n_keys"), TEXT("n_keys"), TEXT("n_keys") } };
-		for (int32 k = 0; k < 3; ++k) { for (const TCHAR* X : Ids[k]) { if (Id == X) { return k + 1; } } }
+		static const TCHAR* AtFire[] = { TEXT("n_who"), TEXT("n_tooth"), TEXT("n_trees"), TEXT("n_dog"), TEXT("n_midwife"), TEXT("n_cell"), TEXT("n_ringing"), TEXT("n_ellen"), TEXT("n_awake"), TEXT("n_birthday"), TEXT("n_otherfire") };
+		static const TCHAR* InRoom[] = { TEXT("n_above"), TEXT("n_chimney"), TEXT("n_chair") };
+		static const TCHAR* InCar[] = { TEXT("n_buried"), TEXT("n_keys"), TEXT("n_exhaust") };
+		for (const TCHAR* X : AtFire) { if (Id == X) { return 1; } }
+		for (const TCHAR* X : InRoom) { if (Id == X) { return 2; } }
+		for (const TCHAR* X : InCar) { if (Id == X) { return 3; } }
 		return 0;
 	}
 }
@@ -26,10 +30,10 @@ struct FWRNight
 	float Base = -70.f;
 	TArray<FString> Party;
 
-	FWRNight(AWRDirector& InD, FWRSequence& InS, const FVector& InC) : D(InD), S(InS), M(*InD.Moment), Stage(InD.MomentStage), C(InC)
+	FWRNight(AWRDirector& InD, FWRSequence& InS, const FVector& InC, const FString& EventId) : D(InD), S(InS), M(*InD.Moment), Stage(InD.MomentStage), C(InC)
 	{
 		O = D.Stages[Stage].Origin; Fire = M.Middle; bReal = D.IsRealStage(Stage);
-		if (Stage == TEXT("campfire")) { Base = -88.f; }
+		if (Stage == TEXT("campfire")) { Base = EventId == TEXT("n_otherfire") ? 143.4f : -88.f; } // the other fire is where there are no trees in between
 		Party = D.Game->GetPresentCompanions();
 	}
 
@@ -54,6 +58,14 @@ struct FWRNight
 		const FVector Way = FRotator(0, Base, 0).RotateVector(FVector(1, 0, 0)), Side(-Way.Y, Way.X, 0);
 		TWeakObjectPtr<UPointLightComponent> Dawn = D.AddPointLight(D.Root, At + Way * 260 - Side * 260 + FVector(0, 0, 430), FLinearColor(0.68f, 0.8f, 1.f), 0.f, 3200.f, true);
 		MoCue(S, T, [Dir, Dawn]() { Dir->DouseFire(true); if (Dawn.IsValid()) { Dawn->SetIntensity(75.f); } });
+	}
+
+	/** Footprints that are there from T on. */
+	void Prints(float T, const TArray<FVector>& Line, float Small = 1.f)
+	{
+		TArray<TWeakObjectPtr<USceneComponent>> All;
+		D.AddTracks(Line, Small, &All);
+		for (const TWeakObjectPtr<USceneComponent>& P : All) { if (P.IsValid()) { Later(P.Get(), T); } }
 	}
 
 	// ---------- round the fire: degrees from the side the camera is on, and how far out
@@ -140,6 +152,27 @@ struct FWRNight
 	void Buried(const FString& ChoiceId, const FString& Text);
 	void Lost(const FString& ChoiceId, const FString& Text);
 	void Leave(float T, const FVector& Eye, const FVector& Look, float FOV);
+	// WRNightsMore.inl
+	USceneComponent* Sack(const FVector& Where);
+	USceneComponent* Tin(USceneComponent* On, const FVector& Where, int32 i, bool bUp);
+	FMoPlayer* Guest(const TCHAR* Id, bool bWoman, const FVector& Where, float Yaw, float Scale = 1.f);
+	FString Hurt() const;
+	FString Fell() const;
+	void Moon(const FVector& Where, float Cd);
+	void MoreIntro(const FString& Id);
+	void Board();
+	void Lying(float T);
+	void Heads(float T, bool bKeep);
+	FVector Up(double X, double Y, double Z = 0.) const;
+	void Ridge(bool bLit);
+	void Drift();
+	void Cell(const FString& ChoiceId, const FString& Text);
+	void Ringing(const FString& ChoiceId, const FString& Text);
+	void Ellen(const FString& ChoiceId, const FString& Text);
+	void Awake(const FString& ChoiceId, const FString& Text);
+	void Birthday(const FString& ChoiceId, const FString& Text);
+	void Fumes(const FString& ChoiceId, const FString& Text);
+	void OtherFire(const FString& ChoiceId, const FString& Text);
 	/** Away from the fire on the far side, where the trees are. */
 	FVector Woods(double Far, double Aside, double Z = 0.) const { const FVector W = FRotator(0, Base + 180.f, 0).RotateVector(FVector(1, 0, 0)), R(-W.Y, W.X, 0); return Fire + W * Far + R * Aside + FVector(0, 0, Z); }
 	/** The young couple's truck, where strangers come from. */
@@ -169,7 +202,7 @@ USceneComponent* AWRDirector::AddDog(const FVector& Loc, float Yaw, bool bLies)
 
 void AWRDirector::NightIntro(FWRSequence& S, const FString& EventId, const FVector& C)
 {
-	FWRNight N(*this, S, C);
+	FWRNight N(*this, S, C, EventId);
 	FWRMoment& M = *Moment;
 	S.Length = 12.f;
 	MoFade(S, 0.f, 0.9f, 1.f, 0.f);
@@ -261,14 +294,15 @@ void AWRDirector::NightIntro(FWRSequence& S, const FString& EventId, const FVect
 		S.Length = 10.5f;
 	}
 	else if (EventId == TEXT("n_buried") || EventId == TEXT("n_keys")) { N.InCar(EventId); }
-	else { N.Room(EventId); }
+	else if (MoNight(EventId) == 2) { N.Room(EventId); }
+	else { N.MoreIntro(EventId); }
 }
 
 // ------------------------------------------------------------------ what came of it
 
 void AWRDirector::NightOutcome(FWRSequence& S, const FString& EventId, const FVector& C, const FString& ChoiceId, const FString& Text)
 {
-	FWRNight N(*this, S, C);
+	FWRNight N(*this, S, C, EventId);
 	MoFade(S, 0.f, 0.5f, 1.f, 0.f);
 	S.Length = 9.f;
 	if (EventId == TEXT("n_who")) { N.Who(ChoiceId, Text); }
@@ -281,6 +315,13 @@ void AWRDirector::NightOutcome(FWRSequence& S, const FString& EventId, const FVe
 	else if (EventId == TEXT("n_chair")) { N.Chair(ChoiceId, Text); }
 	else if (EventId == TEXT("n_buried")) { N.Buried(ChoiceId, Text); }
 	else if (EventId == TEXT("n_keys")) { N.Lost(ChoiceId, Text); }
+	else if (EventId == TEXT("n_cell")) { N.Cell(ChoiceId, Text); }
+	else if (EventId == TEXT("n_ringing")) { N.Ringing(ChoiceId, Text); }
+	else if (EventId == TEXT("n_ellen")) { N.Ellen(ChoiceId, Text); }
+	else if (EventId == TEXT("n_awake")) { N.Awake(ChoiceId, Text); }
+	else if (EventId == TEXT("n_birthday")) { N.Birthday(ChoiceId, Text); }
+	else if (EventId == TEXT("n_exhaust")) { N.Fumes(ChoiceId, Text); }
+	else if (EventId == TEXT("n_otherfire")) { N.OtherFire(ChoiceId, Text); }
 }
 
 void FWRNight::Who(const FString& ChoiceId, const FString& Text)
@@ -455,6 +496,7 @@ void FWRNight::Trees(const FString& ChoiceId, const FString& Text)
 		S.Length = 9.f;
 		const FTransform Car = D.CarPlace(Stage);
 		const FVector At0 = Car.GetLocation(), To = (Fire - At0).GetSafeNormal2D(), R(-To.Y, To.X, 0);
+		Board();
 		Leave(0.8f, At0 + To * 560 + R * 240 + FVector(0, 0, 150), At0 + FVector(0, 0, 96), 52.f);
 		Sound(2.6f, TEXT("shot"), 0.3f); Sound(5.2f, TEXT("shot"), 0.24f); Sound(7.8f, TEXT("shot"), 0.18f);
 		return;
@@ -476,8 +518,8 @@ void FWRNight::Trees(const FString& ChoiceId, const FString& Text)
 		D.Box(Gun, FVector(0, 0, 24), FVector(3.6f, 10, 48), FLinearColor(0.055f, 0.026f, 0.012f), FRotator(8, 0, 0)); D.Box(Gun, FVector(6, 0, 62), FVector(3.4f, 5, 34), FLinearColor(0.03f, 0.03f, 0.034f), FRotator(8, 0, 0)); D.AddShape(Gun, D.Cylinder, FVector(11, 0, 98), FRotator(8, 0, 0), FVector(0.022f, 0.022f, 0.44f), FLinearColor(0.03f, 0.03f, 0.034f));
 		TArray<FVector> Round;
 		for (int32 i = 0; i <= 12; ++i) { const float A = 2.f * PI * i / 12.f; Round.Add(Woods(560 + 34 * FMath::Cos(A), 40 + 42 * FMath::Sin(A))); }
-		D.AddTracks(Round);
-		D.AddTracks({ Woods(600, 110), Woods(1500, 380) });
+		Prints(4.6f, Round);
+		Prints(4.6f, { Woods(600, 110), Woods(1500, 380) });
 		MoAct(M, *P, 5.2f, TEXT("look_down"), true, 0.6f);
 		Keep(4.6f, Woods(300, 70, 142), Woods(600, 10, 62), 50.f);
 		return;
@@ -1111,7 +1153,7 @@ void FWRNight::Chair(const FString& ChoiceId, const FString& Text)
 	Still(T, Ro(250, 130, 132), Ro(500, -140, 62), 48.f);
 	TArray<FString> All = Party; All.Insert(You, 0);
 	for (const FString& Who : All) { if (FMoPlayer* Q = D.BorrowPlayer(Who)) { MoFace(*Q, T + 2.4f, 200.f, 0.8f); } }
-	D.AddTracks({ Ro(-40, -115), Ro(-420, -150), Ro(-1500, -420) }, 0.82f);
+	Prints(T, { Ro(-40, -115), Ro(-420, -150), Ro(-1500, -420) }, 0.82f);
 	TWeakObjectPtr<UPointLightComponent> Sky = D.AddPointLight(D.Root, Ro(-330, -240, 330), FLinearColor(0.7f, 0.82f, 1.f), 0.f, 1800.f, true);
 	MoCue(S, T, [Sky]() { if (Sky.IsValid()) { Sky->SetIntensity(90.f); } });
 	Keep(T + 3.8f, Ro(250, -96, 128), Ro(-160, -122, 66), 48.f);
@@ -1407,3 +1449,5 @@ void FWRNight::Lost(const FString& ChoiceId, const FString& Text)
 	Later(Pot, T);
 	Keep(T, W(Front + 128, 44, Hood + 70), Glove + FVector(0, 0, 8), 52.f);
 }
+
+#include "WRNightsMore.inl"

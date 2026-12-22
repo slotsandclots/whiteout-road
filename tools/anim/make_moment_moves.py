@@ -493,6 +493,11 @@ M['pull_down'] = dict(length=2.4, loop=True, tracks=dict(hips=key((0, 0, 0, 94),
 # Three knocks over the head with a fist, and listening.
 M['knock_up'] = dict(length=4.0, tracks=dict(head=key((0, -10, 0), (0.7, -32, 0), (2.2, -32, 0), (2.9, -28, 12), (4, -28, 12)), lean=key((0, 2), (0.8, -3), (4, -3)),
     handR=key((0, -26, 6, 90), (0.5, -28, 26, 134), (0.95, -14, 18, 184), (1.1, -14, 18, 196), (1.26, -14, 18, 184), (1.42, -14, 18, 196), (1.58, -14, 18, 184), (1.74, -14, 18, 196), (2.0, -16, 18, 180), (3.0, -24, 20, 150), (4, -24, 20, 150)), elbowR=key((0, -40, -40, 108), (0.5, -48, -10, 128), (0.95, -44, 8, 158), (4, -46, 4, 132))))
+# On the phone, standing: the receiver at the right ear, looking at the trees. Then it goes down.
+M['stand_phone'] = dict(length=3.0, tracks=dict(head=key((0, 6, -6), (1.4, 2, 10), (3, 6, -6)), lean=still(3, 3), bend=still(3, 5), handR=still(3, -13, 10, 160), elbowR=still(3, -36, 12, 128), handL=still(3, 10, 16, 112), elbowL=still(3, 34, -4, 108))); M['stand_phone']['loop'] = True
+M['phone_down'] = dict(length=2.4, tracks=dict(head=key((0, 6, 0), (0.8, 24, 0), (2.4, 24, 0)), lean=key((0, 3), (1.2, 18), (2.4, 18)), bend=key((0, 5), (1.2, 16), (2.4, 16)), handR=key((0, -13, 10, 160), (0.5, -18, 28, 134), (1.2, -10, 46, 84), (2.4, -10, 46, 84)), elbowR=key((0, -36, 12, 128), (0.5, -40, 10, 112), (1.2, -34, 16, 96), (2.4, -34, 16, 96))))
+# Round the fire, a song that is too quiet. A loop.
+M['ground_sing'] = ground(2.8, head=key((0, 6, -8), (0.7, 2, 0), (1.4, 6, 8), (2.1, 2, 0), (2.8, 6, -8)), tilt=key((0, -3), (1.4, 3), (2.8, -3)), bend=still(2.8, 20)); M['ground_sing']['loop'] = True
 # In a seat, digging up through the snow over the window, hand over hand. A loop.
 M['seat_dig'] = seated(1.6, BENCH, 56, lean=key((0, 4), (0.8, 8), (1.6, 4)), bend=still(1.6, 4), twist=key((0, -8), (0.8, 8), (1.6, -8)), head=still(1.6, -22, 0),
     handR=key((0, -12, 26, 142), (0.4, -14, 30, 124), (0.8, -14, 34, 108), (1.2, -13, 28, 128), (1.6, -12, 26, 142)), elbowR=still(1.6, -38, 14, 106), handL=key((0, 14, 34, 108), (0.4, 13, 28, 128), (0.8, 12, 26, 142), (1.2, 14, 30, 124), (1.6, 14, 34, 108)), elbowL=still(1.6, 38, 14, 106)); M['seat_dig']['loop'] = True

@@ -7544,7 +7544,7 @@
        "@you Hello?",
        "@operator He says never mind. He says he can see you now."
       ],
-      "see": "A telephone on a tree stump, its cord going down into the snow.",
+      "see": "A telephone on a tree stump, and somebody holding the receiver, seen from the trees.",
       "fx": [
        {
         "op": "morale",

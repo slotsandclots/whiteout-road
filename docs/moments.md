@@ -69,3 +69,7 @@ The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `Guest
 - `Snowed`: snow against every window, and a white hill where the car was. The two are never seen in the same shot.
 - What must stay unseen stays unseen: the tooth coming out, the birth, whoever is on the roof. The roof has footprints from nothing to nothing, and the picture ends there.
 - Two outcomes of one answer are told apart by a few words of `see`. Change those words and the scene must change too.
+- `WRNightsMore.inl` has seven more: `n_cell`, `n_ringing`, `n_ellen`, `n_awake`, `n_birthday`, `n_otherfire` round the fire, `n_exhaust` in the car.
+- The other fire (`Ridge`) is a hill 23 m off with plain shapes on it, as many as you are, only ever seen from far away. For this night the camera goes round to the side where no trees are in between (`Base` 143.4).
+- The husband (`n_ellen`) is never seen from the front, not even when he waves.
+- Whoever drives off is taken from the fire first (`Board`), and footprints appear on the cut (`Prints`).
