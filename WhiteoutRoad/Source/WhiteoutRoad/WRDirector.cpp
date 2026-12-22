@@ -1043,7 +1043,7 @@ void AWRDirector::PlacePeople()
 	auto Seat = [&](USceneComponent* Fig, int32 SeatIndex)
 	{
 		Fig->AttachToComponent(CarRoot, FAttachmentTransformRules::KeepRelativeTransform);
-		Fig->SetRelativeLocationAndRotation(CarSeats[FMath::Clamp(SeatIndex, 0, CarSeats.Num() - 1)] + FVector(8, 0, -30), FRotator::ZeroRotator);
+		Fig->SetRelativeLocationAndRotation((SeatIndex < CarSeats.Num() ? CarSeats[FMath::Max(0, SeatIndex)] : CarSeats.Last() + FVector(24, 0, 9)) + FVector(8, 0, -30), FRotator::ZeroRotator);
 		Fig->SetRelativeScale3D(FVector(0.9, 0.9, 0.5));
 		Fig->SetVisibility(true, true);
 	};
@@ -1108,7 +1108,7 @@ void AWRDirector::PlacePeople()
 		}
 		const int32 PartyIndex = Party.IndexOfByKey(All[i]);
 		// At the wreck, whoever has been let in is already sitting in the car; the rest wait by the bus.
-		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (bInCar || bAtWreck) && PartyIndex + 1 < CarSeats.Num();
+		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (bInCar || bAtWreck) && PartyIndex + 1 <= CarSeats.Num(); // one more than there are seats can be squeezed in
 		if (bSit) { Seat(Fig, PartyIndex + 1); }
 		else if (bInCar && bHasCar) { Fig->SetVisibility(false, true); continue; } // no seat left: never on the road beside a moving car
 		else { const bool bNew = Stand(Fig, SpotAt(All[i], i)); StageReal(All[i], Fig, bNew); }

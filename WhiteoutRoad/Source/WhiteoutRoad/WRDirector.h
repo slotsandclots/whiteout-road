@@ -612,7 +612,8 @@ private:
 	void SeatKid(struct FMoPlayer& Kid);
 	/** Somebody from another opening, met on the road (events g_...): what stands around them, what they hold, how it begins and how each answer ends. */
 	void GuestPlace(const FString& Id, bool bReal);
-	void GuestThings(struct FMoPlayer& P, const FString& Id);
+	USceneComponent* GuestThings(struct FMoPlayer& P, const FString& Id, bool bSeated = false);
+	FVector CarSeat(int32 Seat) const;
 	void GuestIntro(FWRSequence& S, const FString& EventId);
 	void GuestOutcome(FWRSequence& S, const FString& EventId, const FString& ChoiceId, const FString& Text);
 	/** The voice on the radio, and what is at the marker post when they go to look. */
