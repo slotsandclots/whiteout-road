@@ -1247,7 +1247,12 @@ void AWRDirector::UpdateSnow(float Dt)
 	FBox House(ForceInit); // all its rooms together: under a hole in the roof is still inside
 	if (Within) { for (const FBox& Room : Within->Dry) { House += Room; } }
 	if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { House += Room; } }
-	const bool bRoom = House.IsValid && House.IsInside(CamPos);
+	bool bRoom = House.IsValid && House.IsInside(CamPos);
+	if (const USceneComponent* Bus = Seq.IsValid() ? SnowBus.Get() : nullptr)
+	{
+		const FVector In = Bus->GetComponentTransform().InverseTransformPosition(CamPos);
+		bRoom |= FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f;
+	}
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * (bRoom ? 1.f : 3.f * Tune(TEXT("look.storm"), 1.f)) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
 	// driven snow catches what light there is: outside it stands paler than the night, so that the ground runs out into it instead of ending at an edge. A scene with a haze of its own keeps it
 	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f)); }
