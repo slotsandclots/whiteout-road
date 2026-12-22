@@ -45,7 +45,7 @@ namespace
 	/** When the wreck settles under everybody, at the end of the opening. */
 	// the opening, in seconds: the bus lands on its side, the picture goes, comes back inside, goes outside; from WkWake everybody moves
 	const float WkHit = 27.4f, WkBlack = 28.2f, WkBack = 30.5f, WkOut = 41.4f, WkRate = 1.18f, WkWake = WkOut - 4.88f / WkRate;
-	const float WkLurch = 101.4f;
+	const float WkLurch = 101.4f, WkDaleOut = 50.55f; // until he is out nobody is seen behind him
 	const float WkRoadScale = 2.f, WkTile = 770.f * WkRoadScale;
 	const int32 WkTiles = 12;
 
@@ -684,7 +684,7 @@ void AWRDirector::BuildRealStage()
 		RealHazard->SetIntensity(2.6f);
 		// the one strong light of the scene: low, warm, from inside the bus, cut by the window frame
 		USpotLightComponent* Door = AddSpotLight(RealBus, FVector(455, -10, 175), FRotator(0, 0, 0), FLinearColor(1.f, 0.80f, 0.50f), 105.f, 2600.f, 50.f, true);
-		RealDoor = Door;
+		RealDoor = Door; DoorHaze = Door->VolumetricScatteringIntensity;
 		Door->SetSourceRadius(14.f);
 		Door->SetVolumetricScatteringIntensity(0.8f);
 		RealInside.Reset();
@@ -811,7 +811,8 @@ void AWRDirector::UseLook()
 		const FSceneLook& Air = bReal && Look && !bWalking ? *Look : Plain;
 		Moon->SetWorldRotation(Air.MoonFrom);
 		Moon->SetLightColor(Air.MoonTint);
-		if (Fog && !bWalking) { Fog->SetFogInscatteringColor(Air.Haze); }
+		AirHaze = Air.Haze;
+		bOwnHaze = !Air.Haze.Equals(Plain.Haze);
 	}
 	bLookReal = bReal;
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? (Look ? Look->Exposure : 0.9f) : 0.1f; }
@@ -1082,9 +1083,10 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	Say(S, TEXT("wreck_4"), 62.2f);
 	{ const float E = Say(S, TEXT("wreck_3"), 66.4f); Say(S, TEXT("talk_mara_count"), E + 0.6f); }
 	Say(S, TEXT("talk_mara_forty_one"), 75.2f);
-	Say(S, TEXT("talk_toby_take_hand"), 78.9f);
+	Say(S, TEXT("talk_toby_take_hand"), 79.15f);
 	{ const float E = Say(S, TEXT("talk_irene_driver"), 82.6f); const float F = Say(S, TEXT("talk_dale_wheel"), E + 0.8f); Say(S, TEXT("talk_mara_breathing"), F + 0.6f); }
-	{ const float E = Say(S, TEXT("wreck_5"), 92.2f); const float F = Say(S, TEXT("talk_irene_turn_on"), E + 1.5f); Say(S, TEXT("talk_toby_didnt_touch"), F + 0.8f); }
+	float Denied = 0.f; // when the boy says it was not him
+	{ const float E = Say(S, TEXT("wreck_5"), 92.2f); const float F = Say(S, TEXT("talk_irene_turn_on"), E + 1.5f); Denied = F + 0.8f; Say(S, TEXT("talk_toby_didnt_touch"), Denied); }
 	// she sees them first; the others turn one by one, and he says it after everybody has looked; then nobody says anything
 	const float Wave = Say(S, TEXT("talk_vivian_lights"), WkLurch + 3.1f) + 1.3f;
 	S.Length = Say(S, TEXT("talk_dale_nobody_wave"), Wave) + 1.9f;
@@ -1094,7 +1096,12 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	// inside; then the wreck, seen from the snow with the world on its side
 	S.Cams.Add(WkCut(0.f, O + FVector(2700, -520, 330), O + FVector(1550, -460, 240), O + FVector(100, 40, 170), O + FVector(100, 20, 170), 38.f));
 	S.Cams.Add(WkCut(Aisle, O + FVector(-420, 4, 200), O + FVector(-375, 4, 198), O + FVector(700, -10, 150), O + FVector(700, -10, 150), 68.f, 0.25f));
-	// from the front: who said that, and who answers
+	// who asked: the boy, over the back of the seat in front of him
+	{
+		const FVector Boy = O + WkVec(Seats[4]); const float In = Boy.Y > O.Y ? -1.f : 1.f;
+		S.Cams.Add(WkCut(Aisle + 1.4f, Boy + FVector(92, 40.f * In, 72), Boy + FVector(86, 38.f * In, 71), Boy + FVector(4, 0, 54), Boy + FVector(4, 0, 54), 46.f, 0.3f));
+	}
+	// from the front: who answers
 	S.Cams.Add(WkCut(Seats2, O + FVector(120, 8, 168), O + FVector(108, 2, 166), O + FVector(-40, -86, 148), O + FVector(-46, -82, 148), 44.f, 0.3f));
 	S.Cams.Add(WkCut(Driver, O + FVector(512, 12, 178), O + FVector(507, 6, 177), O + FVector(438, -88, 160), O + FVector(437, -88, 160), 62.f, 0.3f));
 	// over his shoulder: nothing but white; then the wheel goes over
@@ -1134,7 +1141,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	{
 		if (L.Who == TEXT("dale")) { L.Pause0 = 55.2f; L.Pause1 = 57.8f; } // stops at the radio's half a sentence
 		if (L.Who == TEXT("mara")) { L.Pause0 = 75.1f; L.Pause1 = 77.7f; }
-		if (L.Who == TEXT("toby")) { L.Spot = RealExit().TransformPosition(FVector(178, 112, 0)); } // near the way out, to help the last one
+		if (L.Who == TEXT("toby")) { L.Spot = RealExit().TransformPosition(FVector(166, 100, 0)); } // near the way out, to help the last one
 	}
 	{
 		// the ones who do not get up, in the half dark; and a little light for a face that leans in to you
@@ -1281,7 +1288,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 				static const float ToRight[] = { 0.f, 62.f, -48.f, 24.f, -50.f, 14.f, 8.f, 0.f, 0.f, -40.f };
 				float Want = i == 4 ? 34.f : 0.f; // the boy looks out of his window
 				if (i == 1 && T > 6.7f && T < 11.6f) { Want = T < 9.6f || T > 10.4f ? ToRight[1] : 30.f; }
-				if (i == 4 && T > 7.4f && T < 11.f) { Want = ToRight[4]; }
+				if (i == 4 && T > 5.9f && T < 11.f) { Want = ToRight[4]; }
 				if (i == 2 && T > 10.4f && T < 13.f) { Want = ToRight[2]; }
 				if (i == 3 && T > 9.f && T < 12.2f) { Want = ToRight[3]; }
 				if (i == 9 && T > 13.2f && T < 15.f) { Want = ToRight[9]; }
@@ -1324,15 +1331,22 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		S.Cams.Add(WkCut(68.7f, At(252, -54, 92), At(246, -48, 88), At(112, 27, 78), At(116, 28, 82), 47.f, 0.25f));
 		S.Cams.Add(WkCut(71.f, At(252, -22, 90), At(262, -10, 134), At(116, 38, 82), At(130, 36, 144), 47.f, 0.2f));
 		S.Cams.Add(WkCut(74.6f, At(262, 44, 150), At(258, 34, 150), At(110, 29, 146), At(124, 14, 146), 38.f, 0.2f));
-		// the last one, and the boy's hand
-		S.Cams.Add(WkCut(77.9f, At(356, 176, 112), At(342, 166, 130), At(104, 60, 88), At(128, 60, 122), 50.f, 0.25f));
-		S.Cams.Add(WkCut(82.3f, At(330, -96, 148), At(318, -88, 148), At(120, 22, 142), At(150, 14, 144), 36.f, 0.2f));
-		S.Cams.Add(WkCut(85.3f, At(342, 128, 156), At(336, 134, 156), At(290, 257, 154), At(290, 257, 154), 40.f, 0.2f));
-		S.Cams.Add(WkCut(88.f, At(338, -22, 150), At(334, -30, 150), At(270, -131, 143), At(270, -131, 143), 38.f, 0.2f));
+		// where the others are: nothing moves in there
+		S.Cams.Add(WkCut(76.2f, At(-175, -5, 112), At(-190, -4, 109), At(-620, 10, 55), At(-620, 10, 52), 62.f, 0.25f));
+		// the boy, from where the last one crawls; then his hand and hers
+		S.Cams.Add(WkCut(79.f, At(72, -14, 108), At(77, -16, 110), At(173, 106, 137), At(173, 106, 138), 42.f, 0.2f));
+		S.Cams.Last().Track = TEXT("toby"); S.Cams.Last().Stop = 5.6f;
+		S.Cams.Add(WkCut(80.85f, At(290, -64, 128), At(282, -58, 132), At(120, 60, 118), At(130, 62, 130), 56.f, 0.25f));
+		S.Cams.Last().Track = TEXT("irene"); S.Cams.Last().Stop = 5.6f;
+		S.Cams.Add(WkCut(82.6f, At(330, -96, 148), At(318, -88, 148), At(124, 22, 149), At(160, 10, 150), 38.f, 0.2f));
+		S.Cams.Add(WkCut(85.3f, At(342, 128, 154), At(336, 134, 154), At(288, 257, 158), At(288, 257, 158), 42.f, 0.2f));
+		S.Cams.Add(WkCut(88.f, At(338, -22, 148), At(334, -30, 148), At(264, -130, 149), At(264, -130, 149), 42.f, 0.2f));
 		// the one they are talking about
 		{ const FTransform B = RealBus->GetComponentTransform(); const FVector Eye = B.TransformPosition(FVector(676, 18, 168)), Eye1 = B.TransformPosition(FVector(664, 12, 164)), Him = At(-142, 4, 214); S.Cams.Add(WkCut(90.7f, Eye, Eye1, Him, Him, 34.f, 0.2f)); }
 		S.Cams.Add(WkCut(93.3f, W + FVector(-92, 56, 145), W + FVector(-70, 52, 145), W + FVector(430, 84, 122), W + FVector(430, 80, 122), 58.f, 0.2f));
 		S.Cams.Add(WkCut(96.6f, At(420, 40, 112), At(410, 42, 112), At(180, 54, 121), At(180, 54, 121), 53.f, 0.2f));
+		S.Cams.Add(WkCut(Denied - 0.25f, At(238, 20, 62), At(234, 23, 62), At(172, 97, 75), At(172, 97, 75), 42.f, 0.2f));
+		S.Cams.Last().Track = TEXT("toby"); S.Cams.Last().Stop = 5.6f;
 		S.Cams.Add(WkCut(100.7f, W + FVector(-64, 50, 145), W + FVector(-52, 47, 145), W + FVector(430, 78, 122), W + FVector(430, 70, 122), 58.f, 0.2f));
 		S.Cams.Add(WkCut(WkLurch, W + FVector(-52, 47, 145), W + FVector(-30, 42, 145), W + FVector(430, 70, 122), W + FVector(430, 50, 122), 58.f, 0.45f));
 		S.Cams.Last().Jolt = 0.22f;
@@ -1357,7 +1371,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	{
 		struct FAbout { float T; const TCHAR* Who; };
 		static const FAbout About[] = { { WkBack - 0.6f, TEXT("mara") }, { WkOut, TEXT("dale") }, { 44.8f, TEXT("dale") }, { 50.55f, TEXT("dale") }, { 55.5f, TEXT("dale") }, { 58.f, TEXT("vivian") }, { 61.9f, TEXT("dale") },
-			{ 65.3f, TEXT("mara") }, { 67.1f, TEXT("mara") }, { 68.7f, TEXT("mara") }, { 71.f, TEXT("mara") }, { 74.6f, TEXT("mara") }, { 77.9f, TEXT("irene") }, { 82.3f, TEXT("irene") }, { 85.3f, TEXT("dale") }, { 88.f, TEXT("mara") }, { 96.6f, TEXT("irene") } };
+			{ 65.3f, TEXT("mara") }, { 67.1f, TEXT("mara") }, { 68.7f, TEXT("mara") }, { 71.f, TEXT("mara") }, { 74.6f, TEXT("mara") }, { 82.6f, TEXT("irene") }, { 85.3f, TEXT("dale") }, { 88.f, TEXT("mara") }, { 96.6f, TEXT("irene") } };
 		for (FWRSeqCam& C : S.Cams)
 		{
 			C.Focus = FMath::Clamp((float)FVector::Dist(C.P0, C.L0), 60.f, 1500.f);
@@ -1570,7 +1584,7 @@ void AWRDirector::TickLeavers(float T)
 			Fig->AttachToComponent(Root, FAttachmentTransformRules::KeepWorldTransform);
 		}
 		float Time = (T - L.T0) * L.Rate;
-		if (T < WkBlack) { if (Fig->IsVisible()) { Fig->SetVisibility(false, true); } continue; } // still on the road: the wreck is not on screen
+		if (T < WkBlack || (T < WkDaleOut && (L.Who == TEXT("vivian") || (L.Who == TEXT("mara") && T >= WkOut)))) { if (Fig->IsVisible()) { Fig->SetVisibility(false, true); } continue; } // still on the road: the wreck is not on screen
 		Time = FMath::Max(0.f, Time); // nobody moves off before their time; they only breathe
 		if (!Fig->IsVisible()) { Fig->SetVisibility(true, true); } // in the black after the crash
 		const FWRMove& Move = *RealMoves[L.Move];
@@ -1646,15 +1660,21 @@ void AWRDirector::TickLeavers(float T)
 			if (FMath::Abs(L.BodyNow) > 0.1f) { Fig->SetWorldRotation(FRotator(0, Yaw + L.BodyNow, 0)); }
 			L.LookNow = FMath::FInterpTo(L.LookNow, FMath::Clamp(Want - L.BodyNow, -Neck, Neck), Gap, 3.4f);
 			St.LookYaw = L.LookNow + (FMath::Clamp(Toward(Exit.TransformPosition(FVector(-60, 30, 0))) - L.BodyNow, -70.f, 70.f) - L.LookNow) * 0.8f * Flinch * (1.f - FMath::SmoothStep(WkLurch + 1.3f, WkLurch + 2.f, T));
-			St.Nod = 6.f * TalkLoud(L.Who);
-			if (L.Who == TEXT("toby"))
+			// their ways of standing look at the ground: when they answer somebody, they lift their faces
+			const auto During = [T](float A, float B) { return FMath::SmoothStep(A, A + 0.8f, T) * (1.f - FMath::SmoothStep(B, B + 0.8f, T)); };
+			const float Up = L.Who == TEXT("dale") ? FMath::Max(During(83.6f, 90.8f), During(WkLurch + 3.6f, 999.f)) : L.Who == TEXT("mara") ? During(86.4f, 91.f) : L.Who == TEXT("toby") ? 1.1f * During(98.2f, WkLurch) : 0.f;
+			St.Nod = 6.f * TalkLoud(L.Who) - 16.f * Up;
+			if (L.Who == TEXT("toby") || L.Who == TEXT("irene"))
 			{
-				// "here, take my hand"
-				St.ReachWeight = FMath::SmoothStep(78.6f, 79.5f, T) * (1.f - FMath::SmoothStep(82.2f, 83.4f, T));
-				if (St.ReachWeight > 0.f)
+				// "here, take my hand": each reaches for the middle between them
+				const bool bHe = L.Who == TEXT("toby");
+				St.ReachWeight = FMath::SmoothStep(bHe ? 78.6f : 80.3f, bHe ? 79.5f : 81.2f, T) * (1.f - FMath::SmoothStep(82.3f, 83.4f, T));
+				const USkeletalMeshComponent* Other = RealBase.FindRef(bHe ? TEXT("irene") : TEXT("toby"));
+				if (St.ReachWeight > 0.f && Other)
 				{
-					const FTransform Me = Base->GetComponentTransform(); const FVector Her = HeadOf(TEXT("irene")), From0 = Me.TransformPosition(FVector(-18, 8, 128));
-					St.Reach = Me.InverseTransformPosition(From0 + (Her - FVector(0, 0, 12) - From0).GetSafeNormal() * 54.f);
+					const FVector Mine = Base->GetBoneLocation(TEXT("upperarm_r")), Theirs = Other->GetBoneLocation(TEXT("upperarm_r"));
+					const FVector Mid = (Mine + Theirs) * 0.5f - FVector(0, 0, 14);
+					St.Reach = Base->GetComponentTransform().InverseTransformPosition(Mine + (Mid - Mine).GetClampedToMaxSize(bHe ? 54.f : 60.f));
 					St.Unsteady *= 0.4f;
 				}
 			}
@@ -1705,14 +1725,16 @@ void AWRDirector::AimRealKey()
 		const FTransform Eye = Camera->GetActorTransform();
 		const float Side = FVector::DotProduct(Exit.GetLocation() - Eye.GetLocation(), Eye.GetUnitAxis(EAxis::Y)) > 0.f ? -1.f : 1.f;
 		RealKey->SetWorldLocation(Eye.TransformPosition(FVector(60.f, 170.f * Side, 60.f)));
-		RealKey->SetIntensity(T >= WkOut && (T < 90.7f || T >= 93.3f) ? (T >= 55.5f && T < 58.f ? 0.25f : T >= 61.9f && T < 65.3f ? 0.7f : T > 65.f && T < 90.7f ? 2.1f : 1.5f) : 0.f);
+		RealKey->SetIntensity(T >= WkOut && (T < 90.7f || T >= 93.3f) ? (T >= 55.5f && T < 58.f ? 0.25f : T >= 61.9f && T < 65.3f ? 0.7f : T >= 99.f && T < 100.7f ? 3.f : T > 65.f && T < 90.7f ? 2.1f : 1.5f) : 0.f);
 		if (RealGlow)
 		{
 			if (!Seq.IsValid() && (Game->GetPhase() != TEXT("opening") || CurStage != TEXT("bus_wreck"))) { bCarComes = false; }
 			RealGlow->SetIntensity(!bCarComes ? 0.f : 420.f * (Seq.IsValid() ? FMath::SmoothStep(WkLurch + 0.8f, WkLurch + 5.f, SeqTime) : 1.f));
 		}
 		// the lamps are close to the first face you see, and to the man who stops right in the way out
-		if (RealDoor) { RealDoor->SetIntensity(T >= 55.5f && T < 58.f ? 38.f : 105.f); }
+		if (RealDoor) { RealDoor->SetIntensity(T >= 55.5f && T < 58.f ? 38.f : T > 0.f && T < WkOut ? 14.f : T >= 79.f && T < 80.85f ? 24.f : 105.f); }
+		// thick air glows round the lamp: from close by it would lie over the faces like milk
+		if (RealDoor) { RealDoor->SetVolumetricScatteringIntensity(DoorHaze * (T >= 90.7f && T < 93.3f ? 0.04f : T >= 65.3f && T < 90.7f ? 0.3f : 1.f)); }
 		for (int32 i = 0; i < RealInside.Num(); ++i) { if (RealInside[i]) { RealInside[i]->SetIntensity((i ? 3.f : 4.f) * (T > 0.f && T < WkOut ? 0.3f : 1.f)); } }
 	}
 }

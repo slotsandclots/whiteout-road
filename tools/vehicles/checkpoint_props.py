@@ -1,6 +1,6 @@
 """What the soldiers left at the Checkpoint: a helmet, a guard hut and the barrier. No real army's pattern or badge.
 
-Groups (one mesh each): helmet, hut, barrier, trans (the hut's panes), snow (on the hut and the barrier), roofsnow and mound (snow used by itself).
+Groups (one mesh each): helmet, hut, barrier, mast (a lamp mast that has come down), trans (the hut's panes), snow (on the hut and the barrier), roofsnow and mound (snow used by itself).
 The helmet's origin is the head bone, X where the face looks; the hut stands on its origin with its door to +X; the barrier's pole runs along Y at 1.05.
 """
 from kit import *
@@ -11,9 +11,9 @@ weather.TABLE.update({
     'hutwall': ((.23, .25, .22), .55, 0, 0, .5, .6, .9, .2), 'huttrim': ((.055, .062, .045), .5, 0, 0, .7, .6, .9, .2),
     'poleband': ((.40, .018, .012), .45, 0, 0, .3, .3, .7, .15), 'polewhite': ((.60, .60, .57), .45, 0, 0, .3, .4, .8, .15)})
 WHEELS = {}; WHEELSETS = (); FOLDER = 'Checkpoint'; PAINT = (.10, .11, .08)
-SETS = {'ArmyHelmet': (['helmet'], 1024), 'ArmyHut': (['hut'], 1024), 'ArmyBarrier': (['barrier'], 1024)}
-PARTS = {'SM_Army_Helmet': ['ArmyHelmet'], 'SM_Army_Hut': ['ArmyHut'], 'SM_Army_Barrier': ['ArmyBarrier']}
-TRANS = 'SM_Army_HutGlass'; SNOW = {'snow': 'SM_Army_HutSnow', 'polesnow': 'SM_Army_BarrierSnow', 'roofsnow': 'SM_Snow_Roof', 'mound': 'SM_Snow_Mound'}
+SETS = {'ArmyHelmet': (['helmet'], 1024), 'ArmyHut': (['hut'], 1024), 'ArmyBarrier': (['barrier'], 1024), 'ArmyMast': (['mast'], 1024)}
+PARTS = {'SM_Army_Helmet': ['ArmyHelmet'], 'SM_Army_Hut': ['ArmyHut'], 'SM_Army_Barrier': ['ArmyBarrier'], 'SM_Army_Mast': ['ArmyMast']}
+TRANS = 'SM_Army_HutGlass'; SNOW = {'snow': 'SM_Army_HutSnow', 'polesnow': 'SM_Army_BarrierSnow', 'roofsnow': 'SM_Snow_Roof', 'mound': 'SM_Snow_Mound', 'mastsnow': 'SM_Army_MastSnow'}
 
 
 def grp(n): GROUP[0] = n
@@ -108,6 +108,31 @@ def barrier():
     grp('polesnow'); drift(rect(-.034, -3.4, .034, 3.3, .02), lambda x, y: (x, y, z + .043 - 9 * x * x), h=.030, seed=3, edge=.03, step=.022, lump=1.1); drift(rect(-.16, -3.63, .16, -3.27, .05), lambda x, y: (x, y, 1.03), h=.07, seed=5, edge=.08, step=.03)
 
 
+def mast():
+    """A lamp mast lying across the road: the pole along Y, its foot torn off at +Y, the four lamps at -Y. The ground is .24 below its origin."""
+    grp('mast'); at = lambda y, up=0: (0, y, -.15 + (3.4 - y) / 5.6 * .21 + up); a, b = at(3.4), at(-2.2)
+    cyl(a, at(1.2), .085, 'cabinet', 28, .003, .076); cyl(at(1.24), b, .070, 'cabinet', 28, .003, .056)
+    lathe([(.076, 0), (.092, .004), (.092, .06), (.076, .064)], at(1.24), (0, -1, 0), 'steel', 28, cap=False)
+    # the foot plate, bent, with two bolts still in it and the cable torn out of the pole
+    box((.02, 3.43, -.10), (.36, .022, .34), 'cabinet', .006, (0, 14, 9)); [cyl((x, 3.38, z), (x * 1.1, 3.56, z - .01), .014, 'steel', 10) for x, z in ((.13, .02), (-.11, -.20))]
+    for i, (dx, dz) in enumerate(((.05, -.10), (-.07, -.13), (.13, -.12))): tube([(0, 3.36, -.13), (dx * .5, 3.62, -.12 - .02 * i), (dx, 3.84, dz - .10), (dx * 2.2, 4.0 + .1 * i, -.225)], .009, 'rubber', n=8)
+    # a hatch, a band of tape, climbing pegs
+    panel(rect(-.05, 2.35, .05, 2.75, .02), lambda u, v: (u, v, at(v)[2] + .083 - 5 * u * u), .006, 'cabinet', .003, .1)
+    for y in (.62, .50): cyl(at(y), at(y - .06), .0745, 'poleband' if y > .55 else 'markwhite', 28, .001)
+    for i in range(7): y = .1 - i * .28; s = 1 if i % 2 else -1; cyl((s * .05, y, at(y)[2]), (s * .19, y, at(y)[2] + .02), .009, 'steel', 8)
+    # crossarm and lamps: one hangs by its cable, one lies in the snow with its glass up
+    box((0, -2.06, b[2]), (1.30, .07, .07), 'cabinet', .008, (0, 7, 0)); box((0, -2.06, b[2]), (.20, .16, .16), 'steel', .01, (0, 7, 0))
+    for i, (x, y, z, rot) in enumerate(((-.50, -2.26, .075, (52, 4, 6)), (-.17, -2.30, .06, (38, 2, -4)), (.20, -2.27, .02, (58, -3, 5)), (.60, -2.46, -.10, (12, 8, 31)))):
+        old = set(bpy.data.objects)
+        box((0, 0, 0), (.30, .24, .12), 'huttrim', .018, seg=3); [box((0, -.085 + k * .034, -.075), (.24, .008, .04), 'huttrim', .002) for k in range(6)]
+        box((0, 0, .061), (.29, .23, .008), 'steel', .006); box((0, 0, .0655), (.25, .19, .004), 'mirror', .004)
+        for s in (-1, 1): box((s * .162, .02, 0), (.010, .05, .20), 'steel', .003)
+        for o in set(bpy.data.objects) - old: move(o, (x, y, z), rot)
+        tube([(x * .8, -2.08, b[2] - .02), (x * .9, -2.13, b[2] - .07), (x, y + .05, z - .05)], .008, 'rubber', n=8)
+    grp('mastsnow'); drift(rect(-.045, -1.95, .045, 2.30, .03), lambda x, y: (x, y, at(y)[2] + .066 - 7 * x * x), h=.035, seed=31, edge=.045, step=.026, lump=1.2)
+    for x, y, w, d, k in ((-.33, -2.45, .55, .30, 33), (.62, -2.50, .34, .26, 35), (.10, 3.62, .42, .24, 37)): drift(rect(x - w, y - d, x + w, y + d, .18), lambda u, v: (u, v, -.245), h=.13, seed=k, edge=.24, step=.05, soft=True)
+
+
 def loose():
     """Snow that is used by itself. roofsnow: a cap for a car roof, 2 by 2 m around the middle, the game stretches it to the roof's size; its rim
     hangs lower than its middle, as a roof does. mound: trodden snow for the ground, 5.2 by 2.4 m, thin at the rim."""
@@ -117,7 +142,7 @@ def loose():
 
 
 def build():
-    reset(); helmet(); hut(); barrier(); loose(); out = {}
+    reset(); helmet(); hut(); barrier(); mast(); loose(); out = {}
     for o in list(bpy.data.objects): out.setdefault(o['group'], []).append(o)
     for g, L in out.items():
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]; bpy.ops.object.join(); L[0].name = g; L[0].data.name = g; out[g] = L[0]

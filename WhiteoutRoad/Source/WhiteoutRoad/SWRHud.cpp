@@ -146,15 +146,15 @@ int32 SWRMap::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlate
 		FSlateDrawElement::MakeLines(Out, LayerId, Geo.ToPaintGeometry(), Pts, ESlateDrawEffect::None,
 			bOpen ? FLinearColor(1.f, 0.85f, 0.5f, 0.95f) : (bDriven ? FLinearColor(0.55f, 0.7f, 1.f, 0.8f) : FLinearColor(0.4f, 0.44f, 0.5f, 0.45f)), true, bOpen ? 2.5f : 1.5f);
 	}
-	const FSlateFontInfo Small = Font(10);
+	const FSlateFontInfo Small = Font(12);
 	for (const FWRMapNode& N : Nodes)
 	{
 		const FVector2D P = ToLocal(N.X, N.Y);
 		const float S = N.bCurrent ? 16.f : (N.bReachable ? 12.f : 9.f);
 		const FLinearColor C = N.bCurrent ? ColAmber : (N.bReachable ? FLinearColor::White : (N.bVisited ? FLinearColor(0.55f, 0.7f, 1.f) : FLinearColor(0.42f, 0.46f, 0.52f)));
 		FSlateDrawElement::MakeBox(Out, LayerId + 1, Geo.ToPaintGeometry(FVector2D(S, S), FSlateLayoutTransform(P - FVector2D(S * 0.5f, S * 0.5f))), White(), ESlateDrawEffect::None, C);
-		const float LabelW = N.Name.Len() * 5.9f;
-		FSlateDrawElement::MakeText(Out, LayerId + 2, Geo.ToPaintGeometry(FVector2D(LabelW + 10, 16), FSlateLayoutTransform(FVector2D(FMath::Clamp(P.X - LabelW * 0.5f, 2.f, Size.X - LabelW - 4.f), P.Y + S * 0.5f + 2))),
+		const float LabelW = N.Name.Len() * 7.f;
+		FSlateDrawElement::MakeText(Out, LayerId + 2, Geo.ToPaintGeometry(FVector2D(LabelW + 10, 19), FSlateLayoutTransform(FVector2D(FMath::Clamp(P.X - LabelW * 0.5f, 2.f, Size.X - LabelW - 4.f), P.Y + S * 0.5f + 2))),
 			N.Name, Small, ESlateDrawEffect::None, N.bCurrent || N.bReachable ? ColText : ColDim);
 	}
 	return LayerId + 3;
@@ -537,8 +537,8 @@ TSharedRef<SWidget> SWRHud::BuildStatus()
 		Row1->AddSlot().AutoWidth().Padding(0, 0, 26, 0)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)[Text(Label.ToUpper(), 10, ColDim, TEXT("Bold"), false)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(Value, 15, Color, TEXT("Bold"), false)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)[Text(Label.ToUpper(), 12, ColDim, TEXT("Bold"), false)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(Value, 17, Color, TEXT("Bold"), false)]
 		];
 	};
 	auto Low = [](int32 V, int32 Warn) { return V <= 0 ? ColRed : (V <= Warn ? ColAmber : ColText); };
@@ -566,12 +566,12 @@ TSharedRef<SWidget> SWRHud::BuildStatus()
 		const bool bFine = P.Condition == TEXT("fine");
 		const bool bBad = P.Condition.Contains(TEXT("critical")) || P.Condition.Contains(TEXT("weak"));
 		TSharedRef<SHorizontalBox> Chip = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(P.Name, 14, FLinearColor::White, TEXT("Bold"), false)];
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(P.Name, 15, FLinearColor::White, TEXT("Bold"), false)];
 		if (!P.Skill.IsEmpty())
 		{
-			Chip->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(7, 0, 0, 0)[Text(P.Skill + TEXT(" / ") + P.Flaw, 12, ColDim, TEXT("Regular"), false)];
+			Chip->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(7, 0, 0, 0)[Text(P.Skill + TEXT(" / ") + P.Flaw, 13, ColDim, TEXT("Regular"), false)];
 		}
-		Chip->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(7, 0, 0, 0)[Text(P.Condition, 12, bFine ? ColGood : (bBad ? ColRed : ColAmber), TEXT("Regular"), false)];
+		Chip->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(7, 0, 0, 0)[Text(P.Condition, 14, bFine ? ColGood : (bBad ? ColRed : ColAmber), TEXT("Regular"), false)];
 		Row2->AddSlot().AutoWidth().Padding(0, 0, 12, 0)
 		[
 			SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor(0.08f, 0.10f, 0.14f, 0.9f)).Padding(FMargin(10, 4))[Chip]
@@ -591,7 +591,7 @@ TSharedRef<SWidget> SWRHud::BuildMap()
 	[
 		Panel(
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("THE ROAD TO PORT ANSEL"), 10, ColDim, TEXT("Bold"))]
+			+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("THE ROAD TO PORT ANSEL"), 12, ColDim, TEXT("Bold"))]
 			+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SWRMap).Director(Director)],
 			FMargin(10, 8), FLinearColor(0.f, 0.004f, 0.01f, 0.72f))
 	];
@@ -619,7 +619,7 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 		BodyBox = Go;
 		return Panel(
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 28, 0)[Text(S.Title.ToUpper(), 12, ColDim, TEXT("Bold"), false)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 28, 0)[Text(S.Title.ToUpper(), 14, ColDim, TEXT("Bold"), false)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 28, 0)[Go]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[BuildCorner()],
 			FMargin(18, 8), FLinearColor(0.f, 0.004f, 0.01f, 0.66f));
@@ -735,7 +735,7 @@ TSharedRef<SWidget> SWRHud::BuildLinePanel()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(S.Title.ToUpper(), 12, ColDim, TEXT("Bold"), false)]
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(S.Title.ToUpper(), 14, ColDim, TEXT("Bold"), false)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[BuildCorner()]
 		];
 	if (!S.Because.IsEmpty()) { Col->AddSlot().AutoHeight()[Reminder(S.Because, 16 + SubSize * 2)]; }
@@ -754,7 +754,7 @@ TSharedRef<SWidget> SWRHud::BuildLinePanel()
 		]
 	];
 	Col->AddSlot().AutoHeight().Padding(0, 6, 0, 0).HAlign(HAlign_Right)
-		[Text(FString::Printf(TEXT("%d / %d      click or Space: next      right-click: skip"), LineIdx + 1, Lines.Num()), 11, ColDim, TEXT("Regular"), false)];
+		[Text(FString::Printf(TEXT("%d / %d      click or Space: next      right-click: skip"), LineIdx + 1, Lines.Num()), 13, ColDim, TEXT("Regular"), false)];
 	return SNew(SBox).WidthOverride(1100)[Panel(Col, FMargin(26, 16), FLinearColor(0.f, 0.004f, 0.01f, S.Because.IsEmpty() ? 0.66f : 0.80f))];
 }
 
