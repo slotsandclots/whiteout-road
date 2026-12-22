@@ -16,8 +16,8 @@
   {"id": "steps", "lead": 1.2, "tail": 1.3, "min": 9, "talk": [{"id": "skis", "who": "stranger_woman", "text": "They cost more than the car.", "gap": 0.5, "label": "Guest"}, {"id": "seats", "who": "walt", "text": "Then sit on them. People first.", "gap": 0.2}, {"id": "rope", "who": "priya", "text": "Dale. Who took my rope down?", "gap": 0.4}, {"id": "run", "who": "dale", "text": "They paid for one run, Priya.", "gap": 0.4}, {"id": "back", "who": "priya", "text": "And how many came back?", "gap": 0.4}], "cams": [{"from": [[1530, 90, 150], [1500, 40, 150]], "look": [[600, 60, 112], [600, 40, 112]], "mm": 32, "focus": 800}, {"t": "steps.rope-0.25", "from": [[850, -20, 152], [830, -26, 152]], "look": [[440, -84, 138], [440, -84, 138]], "mm": 42, "focus": 400}]},
   {"id": "hum", "lead": 1.2, "tail": 0.7, "min": 14.2, "talk": [{"id": "hear", "who": "irene", "text": "Listen. The glasses.", "gap": 0.5}, {"id": "wind", "who": "dale", "text": "It's the wind.", "gap": 1.3}, {"id": "nowind", "who": "irene", "text": "There isn't any wind.", "gap": 0.2}, {"id": "shout", "line": "avalanche_priya", "gap": 0.7}], "cams": [{"from": [[-6000, -3, 121], [-5996, -1, 121]], "look": [[-5864, 0, 118], [-5864, 1, 118]], "mm": 85, "focus": 136, "shake": 0.05}, {"t": "hum+5.2", "from": [[13980, 0, 122], [14000, 0, 122]], "look": [[14600, 0, 166], [14600, 0, 174]], "mm": 28, "focus": 2000, "shake": 0.12}]},
   {"id": "white", "min": 4.4, "cams": [{"from": [[14000, 0, 122], [13990, 0, 118]], "look": [[14600, 0, 174], [14600, 0, 168]], "mm": 28, "focus": 400, "shake": 2.2}]},
-  {"id": "under", "lead": 1.8, "tail": 1.4, "min": 13, "talk": [{"id": "count", "who": "priya", "text": "Nobody move. I'm counting.", "gap": 0.5}, {"id": "table", "who": "irene", "text": "Somebody's breathing. Under the table.", "gap": 0.4}, {"id": "where", "who": "vivian", "text": "Where is the shuttle?", "gap": 0.7}, {"id": "there", "who": "dale", "text": "It was right there.", "gap": 0.7}, {"id": "walt", "who": "priya", "text": "Walt was in it.", "gap": 0.5}], "cams": [{"from": [[7958, 8, 30], [7962, 8, 31]], "look": [[8600, -20, 108], [8600, -10, 112]], "mm": 24, "focus": 640, "roll": [15, 11], "shake": 0.08}]},
-  {"id": "ring", "lead": 2, "tail": 1.9, "min": 14, "talk": [{"id": "gus", "who": "irene", "text": "That's Gus. Under the floor.", "gap": 0.3}, {"id": "that", "who": "dale", "text": "And that's Walt.", "gap": 1.8}, {"id": "done", "who": "vivian", "text": "Is it over?", "gap": 2.6}, {"id": "no", "who": "priya", "text": "No.", "gap": 0.5}], "cams": [{"from": [[8168, 150, 50], [8200, 146, 52]], "look": [[8760, 28, 102], [8760, 28, 104]], "mm": 32, "focus": 560, "roll": [-3, -1], "shake": 0.05}]}
+  {"id": "under", "lead": 1.8, "tail": 1.4, "min": 13, "talk": [{"id": "count", "who": "priya", "text": "Nobody move. I'm counting.", "gap": 0.5}, {"id": "table", "who": "irene", "text": "Somebody's breathing. Under the table.", "gap": 0.4}, {"id": "breathe", "who": "priya", "text": "Then keep breathing. I'll come back.", "gap": 0.7}, {"id": "where", "who": "vivian", "text": "Where is the shuttle?", "gap": 1.6}, {"id": "walt", "who": "priya", "text": "Walt was in it.", "gap": 0.9}], "cams": [{"from": [[7958, 8, 30], [7962, 8, 31]], "look": [[8600, -20, 108], [8600, -10, 112]], "mm": 24, "focus": 640, "roll": [15, 11], "shake": 0.08}]},
+  {"id": "ring", "lead": 2, "tail": 1.9, "min": 14, "talk": [{"id": "gus", "who": "irene", "text": "That's under the floor.", "gap": 0.3}, {"id": "that", "who": "dale", "text": "That one isn't.", "gap": 1.8}, {"id": "done", "who": "vivian", "text": "Is it over?", "gap": 2.6}, {"id": "no", "who": "priya", "text": "No.", "gap": 0.5}], "cams": [{"from": [[8168, 150, 50], [8200, 146, 52]], "look": [[8760, 28, 102], [8760, 28, 104]], "mm": 32, "focus": 560, "roll": [-3, -1], "shake": 0.05}]}
  ],
  "cars": [
   {"id": "shuttle", "v": "minivan", "at": [960, 330], "yaw": 0, "paint": [0.42, 0.43, 0.44], "snow": [-45, 170, 76], "lamps": [{"head": 26, "tail": 2.4, "cabin": 1.6, "off": "hum"}]}
@@ -608,6 +608,7 @@
   {"at": [14500, 120, 270], "cd": 6, "radius": 700, "color": [1, 0.66, 0.34], "on": "hum", "off": "under", "flicker": 0.1, "levels": [["white+0.05", 1], ["white+0.12", 0]]},
   {"in": "lantern", "at": [0, 0, -238], "cd": 16, "radius": 1900, "color": [1, 0.6, 0.28], "shadow": true, "haze": 1.1, "flicker": 0.14, "on": "under"},
   {"at": [8500, 1500, 1500], "to": [8800, 150, 40], "cd": 190, "radius": 4200, "cone": 26, "haze": 1.5, "color": [0.48, 0.62, 1], "shadow": true, "on": "under"},
+  {"at": [8120, -150, 60], "to": [8245, -6, 85], "cd": 3.2, "radius": 420, "cone": 30, "haze": 0, "color": [1, 0.66, 0.36], "on": "under", "off": "ring"},
   {"at": [8060, -80, 330], "to": [8640, 40, 60], "cd": 5, "radius": 1500, "cone": 44, "haze": 0, "color": [0.5, 0.64, 1], "on": "under"}
  ],
  "cast": [
@@ -626,7 +627,7 @@
   {"who": "irene", "at": [8700, -46, 4], "yaw": 118, "coat": [0.17, 0.05, 0.07], "does": [{"t": "ring", "ready": "ring", "move": "sort_hear", "hold": true, "in": 0}], "from": "ring"},
   {"who": "vivian", "at": [8800, -158, 4], "yaw": 160, "coat": [0.3, 0.24, 0.16], "does": [{"t": "ring", "ready": "ring", "move": "case_hear", "hold": true, "in": 0}], "from": "ring"},
   {"who": "player", "at": [7942, 10], "yaw": 0, "from": "under", "until": "ring", "does": [{"t": "under-1", "move": "dig_prone"}]},
-  {"who": "priya", "at": [8165, -250], "yaw": 82, "coat": [0.45, 0.02, 0.02], "wears": [{"bone": "calf_l", "at": [-22, 0, 0], "rot": [90, 0, 0], "size": [17, 17, 34], "color": [0.62, 0.66, 0.74]}, {"bone": "calf_r", "at": [22, 0, 0], "rot": [90, 0, 0], "size": [17, 17, 34], "color": [0.62, 0.66, 0.74]}], "from": "under", "until": "ring", "does": [{"t": "under+4.6", "go": [[8185, 150], [8600, 140]], "speed": 88}]},
+  {"who": "priya", "at": [8165, -250], "yaw": 82, "coat": [0.45, 0.02, 0.02], "wears": [{"bone": "calf_l", "at": [-22, 0, 0], "rot": [90, 0, 0], "size": [17, 17, 34], "color": [0.62, 0.66, 0.74]}, {"bone": "calf_r", "at": [22, 0, 0], "rot": [90, 0, 0], "size": [17, 17, 34], "color": [0.62, 0.66, 0.74]}], "from": "under", "until": "ring", "does": [{"t": "under.table-0.2", "go": [[8252, -6]], "speed": 92}, {"t": "under.breathe-0.55", "face": 180, "over": 0.7}, {"t": "under.breathe-0.35", "move": "crouch_look"}, {"t": "under.breathe.said+0.9", "go": [[8262, 150], [8600, 140]], "speed": 100}]},
   {"who": "dale", "at": [8880, 184], "yaw": 160, "coat": [0.55, 0.17, 0.02], "from": "under", "until": "ring", "does": [{"t": "under-1", "move": "heave"}]},
   {"who": "priya", "at": [8700, 104], "yaw": 150, "coat": [0.45, 0.02, 0.02], "wears": [{"bone": "calf_l", "at": [-22, 0, 0], "rot": [90, 0, 0], "size": [17, 17, 34], "color": [0.62, 0.66, 0.74]}, {"bone": "calf_r", "at": [22, 0, 0], "rot": [90, 0, 0], "size": [17, 17, 34], "color": [0.62, 0.66, 0.74]}], "from": "ring", "does": [{"t": "ring", "ready": "ring", "move": "probe_hear", "mirror": true, "hold": true, "in": 0}]},
   {"who": "dale", "at": [8880, 184], "yaw": 160, "coat": [0.55, 0.17, 0.02], "from": "ring", "does": [{"t": "ring-3.6", "move": "heave"}, {"t": "ring+1.2", "stop": true}, {"t": "ring+2.0", "move": "look_down", "hold": true}, {"t": "ring+5.7", "in": 0, "move": "hear_horn", "hold": true}]}
@@ -653,8 +654,9 @@
   {"t": "hum+7.6", "loop": "extra", "sound": "av_clink", "vol": 0.25},
   {"t": "hum+10.5", "loop": "extra", "sound": "av_clink", "vol": 0.6},
   {"t": "hum+6.6", "once": "av_creak", "vol": 0.5},
-  {"t": "hum+8.0", "loop": "bed", "sound": "av_slide", "vol": 0.16},
-  {"t": "hum+10.2", "loop": "bed", "sound": "av_slide", "vol": 0.38},
+  {"t": "hum.nowind-1.0", "loop": "wind", "sound": ""},
+  {"t": "hum.nowind.said+0.1", "loop": "bed", "sound": "av_slide", "vol": 0.2},
+  {"t": "hum.shout+0.2", "loop": "bed", "sound": "av_slide", "vol": 0.38},
   {"t": "hum.end-0.6", "loop": "bed", "sound": "av_slide", "vol": 0.7},
   {"t": "white", "loop": "bed", "sound": "av_slide", "vol": 1},
   {"t": "white+0.1", "loop": "extra", "sound": ""},
@@ -669,10 +671,13 @@
   {"t": "white+2.4", "loop": "extra", "sound": "av_breath", "vol": 0.5},
   {"t": "under", "loop": "wind", "sound": "wind1", "vol": 0.3},
   {"t": "under+0.5", "loop": "extra", "sound": "av_breath", "vol": 0.75},
-  {"t": "under+5.2", "once": "step1", "vol": 0.4},
-  {"t": "under+5.9", "once": "step2", "vol": 0.45},
-  {"t": "under+6.6", "once": "step1", "vol": 0.4},
-  {"t": "under+7.3", "once": "step2", "vol": 0.3},
+  {"t": "under.table+0.3", "once": "step1", "vol": 0.4},
+  {"t": "under.table+1.0", "once": "step2", "vol": 0.45},
+  {"t": "under.table+1.7", "once": "step1", "vol": 0.45},
+  {"t": "under.table+2.4", "once": "step2", "vol": 0.45},
+  {"t": "under.breathe.said+1.2", "once": "step1", "vol": 0.4},
+  {"t": "under.breathe.said+1.9", "once": "step2", "vol": 0.35},
+  {"t": "under.breathe.said+2.6", "once": "step1", "vol": 0.25},
   {"t": "under+10.4", "once": "av_creak", "vol": 0.4},
   {"t": "under.said+0.55", "once": "av_knock", "vol": 0.6},
   {"t": "ring", "loop": "extra", "sound": ""},

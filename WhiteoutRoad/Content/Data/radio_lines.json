@@ -37,7 +37,7 @@
         { "id": "iceroad_tove_1", "label": "Tove", "start": 20, "pauseAfter": 1, "text": "Landing to the Corrow rig. You're the last truck on the ice tonight.", "voice": "af_bella", "pace": 1.12,
           "drop": [ { "at": 0.0, "len": 0.14, "kind": "static" } ] },
         { "id": "iceroad_tove_2", "label": "Tove", "start": 28, "pauseAfter": 1, "text": "I flagged it myself this morning. Don't stop for anything.", "voice": "af_bella", "pace": 1.12 },
-        { "id": "iceroad_tove_3", "label": "Tove", "start": 40, "pauseAfter": 0, "text": "It's got me too. I can't get to you. I can't...", "voice": "af_bella", "pace": 1.05, "end": "dead",
+        { "id": "iceroad_tove_3", "label": "Tove", "start": 40, "pauseAfter": 0, "text": "Landing here. It's got me too. I can't get to you. I can't...", "voice": "af_bella", "pace": 1.05, "end": "dead",
           "drop": [ { "word": "too", "len": 0.2, "kind": "flutter" } ] },
         { "id": "iceroad_radio_1", "start": 0, "pauseAfter": 1.5, "text": "...the crossing is open and safe.",
           "drop": [ { "at": 0.0, "len": 0.16, "kind": "static" } ] },
