@@ -135,6 +135,7 @@
           "/Game/Vehicles/Plow/SM_Plow_Snow",
           "/Game/Vehicles/Plow/SM_Plow_BladeSnow"
         ],
+        "else": "truck",
         "paint": [0.47, 0.125, 0.012],
         "lamp": [600, 84, 194],
         "front": 770,
@@ -146,6 +147,72 @@
           [393, 67, 207],
           [325, 0, 212]
         ]
+      },
+      "ambulance": {
+        "parts": [
+          "/Game/Vehicles/Ambulance/SM_Amb_Body",
+          "/Game/Vehicles/Ambulance/SM_Amb_Trans",
+          "/Game/Vehicles/Ambulance/SM_Amb_Snow"
+        ],
+        "else": "minivan",
+        "paint": [0.62, 0.62, 0.6],
+        "lamp": [244, 74, 86],
+        "tail": -297,
+        "seats": [
+          [10, -42, 98],
+          [10, 42, 98],
+          [-87, -44, 98],
+          [-87, 44, 98],
+          [-87, 0, 98]
+        ]
+      },
+      "hearse": {
+        "parts": [
+          "/Game/Vehicles/Hearse/SM_Hearse_Body",
+          "/Game/Vehicles/Hearse/SM_Hearse_Trans",
+          "/Game/Vehicles/Hearse/SM_Hearse_Snow"
+        ],
+        "else": "minivan",
+        "paint": [0.008, 0.008, 0.01],
+        "lamp": [293, 64, 69],
+        "tail": -315,
+        "seats": [
+          [2, -40, 68],
+          [2, 40, 68],
+          [-82, -40, 68],
+          [-82, 40, 68]
+        ]
+      },
+      "snowcat": {
+        "parts": [
+          "/Game/Vehicles/Snowcat/SM_Cat_Body",
+          "/Game/Vehicles/Snowcat/SM_Cat_Trans",
+          "/Game/Vehicles/Snowcat/SM_Cat_Snow"
+        ],
+        "else": "pickup",
+        "paint": [0.42, 0.022, 0.016],
+        "lamp": [222, 62, 146],
+        "front": 345,
+        "tail": -243,
+        "seats": [
+          [23, -46, 148],
+          [23, 46, 148],
+          [-60, -44, 148],
+          [-60, 44, 148]
+        ]
+      },
+      "tent": {
+        "parts": [
+          "/Game/Vehicles/Tent/SM_Tent_Cloth",
+          "/Game/Vehicles/Tent/SM_Tent_Things",
+          "/Game/Vehicles/Tent/SM_Tent_Trans",
+          "/Game/Vehicles/Tent/SM_Tent_Snow"
+        ],
+        "else": "",
+        "paint": [],
+        "lamp": [0, 0, 200],
+        "tail": 0,
+        "seats": []
       },
       "truck": {
         "parts": [

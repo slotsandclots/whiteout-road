@@ -56,6 +56,12 @@ def boxuv(o, s):
         for l in p.loop_indices: v = o.data.vertices[o.data.loops[l].vertex_index].co; u[l].uv = (v[i] / s, v[j] / s)
 
 
+def note(V, name):
+    """what import_vehicle.py needs to know: where it goes, its meshes, its texture sets and how bright the baked paint of each is"""
+    json.dump({'folder': '/Game/Vehicles/' + getattr(V, 'FOLDER', name.capitalize()), 'meshes': list(dict.fromkeys(list(V.PARTS) + [V.TRANS] + list(V.SNOW.values()))), 'paint': getattr(V, 'PAINT', (.47, .125, .012)),
+               'sets': {st: json.load(open(WORK + 'luma_%s.json' % st)) for st in V.SETS}}, open(WORK + 'out/' + name + '/vehicle.json', 'w'), indent=1)
+
+
 def export(V, name):
     import shutil
     OUT = WORK + 'out/' + name + '/'; os.makedirs(OUT, exist_ok=True); bpy.ops.wm.open_mainfile(filepath=WORK + name + '.blend'); lit = []
@@ -88,8 +94,7 @@ def export(V, name):
     for m in bpy.data.materials: m.name = m.name if m.name.startswith('M_') else 'M_' + m.name
     for st in V.SETS:
         for k in 'D', 'N', 'ORM': shutil.copy(WORK + 'T_%s_%s.png' % (st, k), OUT)
-        shutil.copy(WORK + 'luma_%s.json' % st, OUT)
-    bpy.ops.wm.save_as_mainfile(filepath=WORK + name + '_baked.blend')
+    note(V, name); bpy.ops.wm.save_as_mainfile(filepath=WORK + name + '_baked.blend')
     for o in final:
         o.data.transform(Matrix.Scale(100, 4)); act(o); bpy.context.scene.unit_settings.scale_length = .01
         bm = bmesh.new(); n = len(o.data.polygons)
