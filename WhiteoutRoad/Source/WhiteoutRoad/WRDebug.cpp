@@ -220,6 +220,7 @@ void AWRDirector::DebugClear()
 	ClearSeqProps();
 	Hold = NextHold = FWRHold();
 	PendingEvent.Reset(); FocusId.Reset(); AfterSound.Reset(); ResetSound();
+	LeadNow = LeadDone = 0;
 	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = AfterBlack = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
 	CardTime = -1.f; CardBlack = 0.f; EndingBlack = EndingBlackTarget = 0.f; LastCardTitle.Reset();
 	bMenu = false;
@@ -260,7 +261,7 @@ void AWRDirector::DebugEvent(const FString& Id)
 	// everybody in their places there first: a moment begins from where people stand
 	CurStage = StageFor(Game->GetScreen().Stage); CurShot = 0; ShotFlip = 0; CurCine.Reset();
 	ApplyStage();
-	if (TSharedPtr<FWRSequence> Next = BuildEventIntro(Id)) { PlaySequence(Next); }
+	if (TSharedPtr<FWRSequence> Next = BuildEventIntro(Id)) { SayDuring(*Next, Id); PlaySequence(Next); }
 	else { OnScreenChanged(true); }
 }
 

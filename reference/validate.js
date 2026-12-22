@@ -88,6 +88,18 @@ for (const [id, o] of Object.entries(data.openings)) {
     if (s.then && !scenes[s.then]) errs.push(`scenes ${id}: "then" names ${s.then}, which is not there`);
   }
 }
+// talk.json: every scene, every line that waits for a picture and every camera cut it names is there
+{
+  const fs = require('fs'), path = require('path'), read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
+  const t = read('data/talk.json'), cuts = read('tools/check/scene_lengths.json'), looks = read('data/crew_people.json').people, who = read('data/config.json').speakers, events = [...read('data/events.json'), ...read('data/events_more.json')];
+  for (const [k, list] of Object.entries(t.faces)) { if (!who[k]) errs.push(`talk faces: there is no speaker "${k}"`); for (const l of list) if (!looks[l]) errs.push(`talk faces ${k}: there is no look "${l}"`); }
+  for (const [key, marks] of Object.entries(t.scenes)) {
+    const [id, choice] = key.split('/'), ev = events.find(e => e.id === id), from = ev && (choice ? ev.choices.find(c => c.id === choice) : ev), most = Math.max(0, ...Object.keys(cuts).filter(k => k === key || (choice && k.startsWith(key + '/'))).map(k => cuts[k][3].length));
+    if (!from) { errs.push(`talk: there is no scene ${key}`); continue; }
+    const said = JSON.stringify(choice ? from.outcomes.map(o => o.text) : [from.text, from.openers, from.opener]);
+    for (const [words, cut] of marks) { if (!said.includes(JSON.stringify(words).slice(1, -1)) && !said.includes('"@' + words + ' ')) errs.push(`talk ${key}: nobody says "${words}"`); if (cut >= most) errs.push(`talk ${key}: the scene has no cut ${cut}`); }
+  }
+}
 // sound.json: every sound, event, choice and spoken line it names is there
 {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8').replace(/^\uFEFF/, ''));
