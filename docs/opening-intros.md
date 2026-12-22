@@ -1,6 +1,6 @@
 # Intros for the other five openings: shot lists
 
-The Checkpoint is written (`data/intro_checkpoint.json`, format in `docs/intro-format.md`); the other four are plan only. P1 to P4 are the four `cinematic` paragraphs in `data/opening_<id>.json`, played word for word.
+The Checkpoint, the Hospital and the Funeral are written (`data/intro_<opening>.json`, format in `docs/intro-format.md`); the Avalanche and the Ice Road are plan only here. P1 to P4 are the four `cinematic` paragraphs in `data/opening_<id>.json`, played word for word.
 Times assume about 2.8 spoken words a second, close to the Wreck. A line is never cut off, so cuts follow the voice: treat the times as targets.
 Camera heights are above the ground the people stand on. Lens is full-frame equivalent.
 
@@ -43,22 +43,18 @@ Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanch
 - **Missing:** soldiers' uniforms, army trucks, barrier, floodlight masts.
 - **Way around it:** soldiers are silhouettes in backlight. Trucks are the pack's heavy vehicles, unlit, long lens, half hidden by cars. Barrier is a striped pole on two boxes. Masts stay out of frame; only their light is seen.
 
-## The Hospital (about 45 s)
+## The Hospital (as built, about 69 s)
 
-| Time | Camera | Action | Light | Sound | Text |
-| --- | --- | --- | --- | --- | --- |
-| 0-8 | 60 cm, 35 mm, looking straight up | Ceiling tiles, an empty drip bag turning on its hook | Sickly tube light, one flicker | Slow drip that has already stopped by the first line | P1 |
-| 8-20 | 110 cm, 35 mm, slow pan | Stripped beds, whiteboard with the order, clock at ten past nine | Same, colder at the window | Curtain rings, wind | P2 |
-| 20-32 | 40 cm, 24 mm, slow glide forward | Corridor floor: a line of snow, wheel tracks and prints leading away to a dark end | One working tube, then none | Wheels squeak far off, then not | P3 |
-| 32-41 | 150 cm, 50 mm, static | The dark end. Light sinks brown and returns. A call lamp comes on over a door | Red call lamp | Generator cough, call bell | P4 |
-| 41-45 | Group shot | Mara, Agnes, Toby on his drip stand; Sam seated; Irene on the edge | Specimen burner and a torch, low left | Bell stops. A flat hand knocks on glass, off screen | none |
+| Shot | Camera | What happens |
+| --- | --- | --- |
+| `ceiling`, P1 | from the bed, looking up | An empty drip bag turns on its hook, the tube light flickers once |
+| `ward`, P2 | slow pan, then the wall | Stripped beds, snow behind the glass. Cut: whiteboard "ALL PATIENTS OUT BY 6", clock at ten past nine. The tannoy calls Doctor Hale and dies in mid-sentence |
+| `hall`, P3 | low over the corridor floor | A line of snow, wheel tracks and shoe prints that lead away, squeaking wheels far off. After the narration, a second view: bare, wet footprints that come back in |
+| `call`, P4 | the dark end | The generator coughs, the lights sink to brown and return, a red call lamp comes on over a door, the bell starts |
+| `ring`, no text | 35 mm down the corridor | Five doorways, one person each: Mara, Irene at the burner, Toby on the drip stand, Sam under the red blanket, Agnes with the ledger. One after another they look round at the bell. It is still ringing when the player gets up |
 
-- **Strong colour:** the red blanket around Sam.
-- **Unexplained:** one set of footprints in the snow is barefoot, and points back in.
-- **Voices:** a tannoy says a doctor's name twice and cuts out. No radio.
-- **Movements:** `dazed_look`, `stagger_walk` for Toby, `kneel_head_hold` only if a seated pose is not available for Sam.
-- **Missing:** the whole interior: beds, drip stand, doors, wall panels, gowns. Interiors are lit and close, so simple boxes will show.
-- **Way around it:** two walls, a ceiling grid, one bed frame and a curtain; depth of field and dark for the rest. This still needs a prop pack to look good.
+- **Changed from the plan:** nobody stands in a group, because the text says each person is alone. No knock on the glass, because it belongs to the later dilemma.
+- **Missing:** a hospital prop pack. Rooms and furniture are simple boxes with real surfaces and little light. Mara's splint is not modelled.
 
 ## The Ice Road (about 50 s)
 
@@ -82,22 +78,19 @@ Joss and the player are in the truck, so they are not in the ring.
 - **Missing:** plow blade, ice material with cracks and water, fishing huts, flags, tow truck.
 - **Way around it:** flags are sticks with cloth. Ice is a dark glossy ground with thin snow; the crack is a black strip revealed by a mask. Huts are two dark blocks with lamps in haze. Hide the front of the truck behind its own glare: the text says it has a blade. Tove's truck stays off screen, heard only.
 
-## The Funeral (about 38 s)
+## The Funeral (as built, about 60 s)
 
-| Time | Camera | Action | Light | Sound | Text |
-| --- | --- | --- | --- | --- | --- |
-| 0-9 | 110 cm, 50 mm, slow push | Pine box on trestles, rows of dark backs either side, stove at the end | Stove glow, pale tall windows | Coughs, wind, a low voice | P1 |
-| 9-19 | 160 cm, 85 mm, static | A window goes grey, then white; heads turn toward it one at a time | Daylight draining | The voice rises, wind rises over it | P2 |
-| 19-26 | 160 cm, 35 mm, static, then shake | Black except the stove. A pause. Dust, then the roof comes in | Stove, then a shaft of cold light | A long intake of air, then timber | P3 |
-| 26-34 | 30 cm, 28 mm, slow tilt up | Snow falling through dust into the aisle; a shape in black comes through it toward us | Cold shaft from above | Ringing, your name, muffled | P4 |
-| 34-38 | Group shot | Conrad with a hand on the coffin, June by the side door, Emil kneeling in the aisle, Irene, Vivian at the back | Stove, low left | Bell rings once by itself | none |
+| Shot | Camera | What happens |
+| --- | --- | --- |
+| `box`, P1 | slow push up the aisle | The coffin, rows of seated backs, Emil reading, the stove |
+| `windows`, P2 | 85 mm along the windows | They go from grey to white one after another; heads turn one at a time |
+| `roof`, P3 | from the aisle, static | The lamps go out. Silence. The right half of the roof falls; black on the impact |
+| `name`, P4 | on the floor, rolled 11 degrees | Snow through the hole. Conrad staggers toward us and shouts the name twice, muffled |
+| `ring`, no text | aisle floor, 24 mm | Vivian with the steel case, Emil tying his purple stole round a stranger's thigh, Conrad with a hand on the coffin, Irene with the sandwiches, June at the side door. Three still figures under the beams. The bell rings once by itself |
 
-- **Strong colour:** Emil's purple stole.
-- **Unexplained:** the coffin lid has a line of melted snow along its edge, as if it were warm inside.
-- **Voices:** a priest's half-heard reading. No radio.
-- **Movements:** `kneel_head_hold` for Emil, `dazed_look`, `stagger_walk` for Conrad.
-- **Missing:** church, pews, coffin, stove, black mourning clothes, hearse.
-- **Way around it:** pews and a coffin are planks, so simple boxes with a real wood material work in the dark. Windows are pale upright cards. Dark city coats pass for mourning. The hearse stays outside, unseen.
+- **Changed from the plan:** it is morning and half the roof is gone, so the last shot has a cold shaft of daylight with the stove as warm side light. The coffin is not warm inside.
+- **Kept against the review:** the congregation stays seated for the prayer. The seated movements turn the heads.
+- **Missing:** church props and mourning clothes. Pews, beams and coffin are planks with a wood surface.
 
 ## What is on disk, and shared gaps
 

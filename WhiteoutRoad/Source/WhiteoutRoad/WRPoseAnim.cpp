@@ -110,6 +110,7 @@ FVector FWRMove::At(ETrack Track, float Time) const
 		const auto Tangent = [&](int32 k) -> double
 		{
 			if (k <= 0 || k >= T.Num() - 1) { return 0.0; }
+			if (T[k] - T[k - 1] < 1e-4f || T[k + 1] - T[k] < 1e-4f) { return 0.0; } // two keys at one time: a jump on purpose, see swap() in leave_bus.js
 			const double A = Slope(k - 1), B = Slope(k);
 			if (A * B <= 0.0) { return 0.0; }
 			const double H0 = T[k] - T[k - 1], H1 = T[k + 1] - T[k], W1 = 2 * H1 + H0, W2 = H1 + 2 * H0;
@@ -176,13 +177,10 @@ void UWRMoveAnim::Setup(UAnimSequence* InWalk, UAnimSequence* InIdle)
 	P.Walk = InWalk; P.Idle = InIdle;
 }
 
-void FWRMoveProxy::PoseMove(FPoseContext& Output) const
+void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, bool bM) const
 {
 	Output.ResetToRefPose();
 	FCompactPose& Pose = Output.Pose;
-	const FWRMove& M = *State.Move;
-	const float T = State.MoveTime;
-	const bool bM = State.bMirror;
 	const auto Point = [&](FWRMove::ETrack L, FWRMove::ETrack R, bool bLeft) { FVector V = M.At(bLeft != bM ? L : R, T); if (bM) { V.X = -V.X; } return V; };
 	const auto Num = [&](FWRMove::ETrack L, FWRMove::ETrack R, bool bLeft) { return (float)M.At(bLeft != bM ? L : R, T).X; };
 	const float Sign = bM ? -1.f : 1.f;
@@ -249,16 +247,32 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output) const
 				const FQuat Lower = PairTurn(E0, H0, Tip - Mid, Hinge);
 				Aim(Pose, L, Lower * LR.GetRotation());
 				FQuat HandTurn = Lower;
-				const float Palm = FMath::Clamp(Num(FWRMove::PalmL, FWRMove::PalmR, bLeft), 0.f, 1.f);
-				if (Palm > 0.f && F.GetInt() != INDEX_NONE && FI.GetInt() != INDEX_NONE && FP.GetInt() != INDEX_NONE)
+				FVector GripAxis = FVector::ZeroVector;
+				// 1: flat on the snow. Below 0: the fingers close, round a post, a handle or an arm
+				const float PalmBy = Num(FWRMove::PalmL, FWRMove::PalmR, bLeft), Palm = FMath::Clamp(PalmBy, 0.f, 1.f), Grip = FMath::Clamp(-PalmBy, 0.f, 1.f);
+				if ((Palm > 0.f || Grip > 0.f) && F.GetInt() != INDEX_NONE && FI.GetInt() != INDEX_NONE && FP.GetInt() != INDEX_NONE)
 				{
 					// palm down on the snow, fingers forward and a little outward
 					const FVector F0 = (RefOf(Pose, F).GetLocation() - HR.GetLocation()).GetSafeNormal(), Across = RefOf(Pose, FI).GetLocation() - RefOf(Pose, FP).GetLocation();
 					const FVector N0 = (bLeft ? Across ^ F0 : F0 ^ Across).GetSafeNormal();
+					GripAxis = (F0 ^ N0).GetSafeNormal();
 					FVector F1 = Tip - Mid; F1.Z = 0; F1 = F1.GetSafeNormal() + FVector(bLeft ? 0.25f : -0.25f, 1.f, 0.f);
 					HandTurn = FQuat::Slerp(Lower, PairTurn(F0, N0, F1.GetSafeNormal() + FVector(0, 0, -0.12f), FVector(0, 0, -1)), Palm);
 				}
 				Aim(Pose, H, HandTurn * HR.GetRotation());
+				if (Grip > 0.f && !GripAxis.IsNearlyZero())
+				{
+					static const TCHAR* Fingers[] = { TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky") };
+					static const float Close[] = { 45.f, 100.f, 135.f };
+					for (const TCHAR* Finger : Fingers)
+					{
+						for (int32 j = 0; j < 3; ++j)
+						{
+							const FCompactPoseBoneIndex I = Bone(*FString::Printf(TEXT("%s_0%d"), Finger, j + 1));
+							if (I.GetInt() != INDEX_NONE) { Aim(Pose, I, HandTurn * FQuat(GripAxis, FMath::DegreesToRadians(Close[j] * Grip)) * RefOf(Pose, I).GetRotation()); }
+						}
+					}
+				}
 			}
 		}
 		{
@@ -309,10 +323,15 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 		Turn(Output, TEXT("upperarm_l"), FVector::YAxisVector, U * (-9.f + 5.f * FMath::Sin(C * 1.7f)));
 		Turn(Output, TEXT("upperarm_r"), FVector::YAxisVector, U * (9.f + 5.f * FMath::Sin(C * 2.1f)));
 	}
-	if (State.Move.IsValid() && State.MoveWeight > 0.01f)
+	const auto Over = [&](const TSharedPtr<const FWRMove, ESPMode::ThreadSafe>& M, float Time, bool bSwap, float W)
 	{
-		if (State.MoveWeight > 0.99f) { PoseMove(Output); }
-		else { FPoseContext Other(Output); PoseMove(Other); Mix(Output, Other, State.MoveWeight); }
-	}
+		if (!M.IsValid() || W <= 0.01f) { return; }
+		if (W > 0.99f) { PoseMove(Output, *M, Time, bSwap); return; }
+		FPoseContext Other(Output);
+		PoseMove(Other, *M, Time, bSwap);
+		Mix(Output, Other, W);
+	};
+	if (State.Hold.IsValid()) { Over(State.Hold, FMath::Fmod(State.HoldTime, State.Hold->Length), State.bHoldMirror, State.HoldWeight); }
+	Over(State.Move, State.MoveTime, State.bMirror, State.MoveWeight);
 	return true;
 }
