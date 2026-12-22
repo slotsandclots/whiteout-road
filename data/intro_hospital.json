@@ -422,6 +422,7 @@
   "in_cough": {"len": 2.6, "peak": 0.6, "layers": [{"noise": 21, "low": 200, "fade": 9, "vol": 1}, {"hz": [42, 30], "harm": 4, "fade": 7, "vol": 0.8}, {"noise": 22, "low": 220, "at": 0.42, "fade": 8, "vol": 0.9}, {"hz": [44, 28], "harm": 4, "at": 0.42, "fade": 6, "vol": 0.8}, {"noise": 23, "low": 180, "at": 1.15, "fade": 5, "vol": 1}, {"hz": [40, 55], "harm": 4, "at": 1.3, "in": 0.5, "vol": 0.6}]},
   "in_callbell": {"len": 3, "loop": true, "peak": 0.4, "layers": [{"hz": 1318, "harm": 3, "at": 0, "fade": 7}, {"hz": 1046, "harm": 3, "at": 0.22, "fade": 6, "vol": 0.9}, {"hz": 1318, "harm": 3, "at": 0.5, "fade": 7}, {"hz": 1046, "harm": 3, "at": 0.72, "fade": 6, "vol": 0.9}, {"hz": 1318, "harm": 3, "at": 1, "fade": 7}, {"hz": 1046, "harm": 3, "at": 1.22, "fade": 6, "vol": 0.9}]}
  },
+ "after": {"sound": "in_callbell", "vol": 0.4},
  "sounds": [
   {"t": 0, "loop": "wind", "sound": "wind1", "vol": 0.35},
   {"t": 0, "loop": "bed", "sound": "in_tube", "vol": 0.5},
