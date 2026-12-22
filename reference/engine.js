@@ -23,15 +23,24 @@ function crewOf(data, opening) {
   return opening.crew.map(c => ({ ...(data.companions.find(x => x.id === c.id) || {}), ...c }));
 }
 
+// The map of this run: every stop is one of the places that can stand there, and the roads between them are one of the
+// shapes. Draws from its own numbers, never from the run's. Ids, days, fuel and positions stay those of the stop.
+function mapOf(map, r) {
+  const draw = list => list[Math.floor(r() * list.length)];
+  const edges = map.shapes ? draw([map.edges, ...map.shapes]) : map.edges;
+  return { ...map, edges, nodes: map.nodes.map(n => (n.places ? { ...n, ...draw([{}, ...n.places]) } : n)) };
+}
+
 class Game {
-  constructor(data, seed, openingId) {
+  // recent: { event id: runs ago } from the profile, 0 for the last run. Those events come up less. Without it nothing is held back
+  constructor(data, seed, openingId, recent) {
     // the run plays with one opening and that opening's crew; everything below reads this.D
     const opening = data.openings[openingId || 'wreck'];
     if (!opening) throw new Error('unknown opening ' + openingId);
     this.all = data;
-    this.D = { ...data, opening, companions: crewOf(data, opening) };
+    this.seed = (seed >>> 0) || 1; this.recent = recent || null;
+    this.D = { ...data, opening, companions: crewOf(data, opening), map: mapOf(data.map, mulberry32((this.seed ^ 0x2C7B91A3) >>> 0)) };
     data = this.D;
-    this.seed = (seed >>> 0) || 1;
     this.rand = mulberry32(this.seed);
     this.snow = mulberry32((this.seed ^ 0x5E3D1F07) >>> 0); // everything about "one over" draws from here, never from the run's own numbers
     const c = data.config;
@@ -42,7 +51,7 @@ class Game {
       party: [], people: {}, ledger: [], seen: [], recentDead: [], guards: [], watch: 0,
       camp: null, restNight: false, pendingCost: 0, over: null, fever: 0,
       marks: [], behind: [], metBehind: null, heard: null, stayed: false, next: null,
-      oneOver: null, overWhere: '', leftOver: null, signs: [], signDay: 0, asideDay: 0, counted: false, doubted: []
+      oneOver: null, overWhere: '', leftOver: null, signs: [], signDay: 0, asideDay: 0, counted: false, gateAt: 0, fates: {}, doubted: []
     };
     this.S.people.player = this.newPerson({ id: 'player', short: 'you', name: 'You', skill: null, flaw: null });
     for (const comp of data.companions) this.S.people[comp.id] = this.newPerson(comp);
@@ -135,6 +144,12 @@ class Game {
         // one over: somebody in the car who is not who they were. Never shown before the last page
         case 'actorOver': ok = (!!ctx.actor && ctx.actor === S.oneOver) === v; break;
         case 'overAboard': ok = this.overAboard() === v; break;
+        // endings: how many you put out or named, taken back or not; how many you helped can still come; one over you doubted, kept, and who trusts you
+        case 'putOutMin': ok = this.outs() >= v; break;
+        case 'putOutMax': ok = this.outs() <= v; break;
+        case 'helpedMin': ok = this.D.config.over.helped.filter(f => S.flags[f]).length >= v; break;
+        case 'overKept': ok = this.overAboard() && this.kept().includes(S.oneOver) === v; break;
+        case 'aloneOrMorale': ok = !this.comps().length || S.morale <= v; break;
         case 'leftClash': ok = !!this.clash(ctx.left) === v; break;
         case 'leftRefuses': ok = !!ctx.left && (this.comp(ctx.left).refuses || []).includes(this.clash(ctx.left)) === v; break; // which of the two says no
         case 'secret': ok = (this.hidden().length > 0) === v; break;
@@ -220,6 +235,8 @@ class Game {
     if (typeof text === 'object') return this.test(text.if, ctx) ? this.say(text.text, ctx) : []; // said only when the condition holds
     const whole = /^\{([a-zA-Z]+)\}$/.exec(text); const from = whole && [ctx.secret, ctx.friend].find(x => x && Array.isArray(x[whole[1]]));
     if (whole && whole[1] === 'recalls') return this.say((ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).recalls) || this.D.config.lines.recalls, ctx); // what they say about the first night
+    if (whole && whole[1] === 'answers') return this.comps().map(id => `@${id} ${this.P(id).name}.`); // everybody in the car says their own name
+    if (whole && whole[1] === 'roll') return this.S.ledger.map(l => `# ${l.name}.`); // everybody in the ledger, as silent text
     if (from) return this.say(from[whole[1]], { ...ctx, own: from === ctx.secret ? ctx.actor : ctx.left });
     if (text.startsWith('# ')) return ['# ' + this.fmt(text.slice(2), ctx)];
     if (text[0] !== '@') return [this.fmt(text, ctx)];
@@ -282,6 +299,8 @@ class Game {
           if (e) e.line += ' ' + line; else S.ledger.push({ name, line }); notes.push('Added to the ledger'); break; }
         case 'ledgerAmend': { const e = S.ledger.find(l => l.name === ctx.deadName); if (e) e.line += f.text; break; }
         case 'flag': S.flags[f.flag] = true; break;
+        case 'unflag': delete S.flags[f.flag || ctx.mark]; break; // without a flag: the mark this event answers
+        case 'fate': S.fates[f.ending] = this.fmt(f.line, ctx); break; // your own last line, if the run ends that way
         case 'pflag': for (const id of who) { const p = this.P(id); p.flags[f.flag] = (p.flags[f.flag] || 0) + 1; } break;
         case 'car': { const v = Math.max(0, Math.min(c.car.maxCondition, S.carCond + f.n)); if (v !== S.carCond) notes.push(f.n < 0 ? 'The car is damaged' : 'The car is repaired'); S.carCond = v; break; }
         // the road behind you: a mark is written when you do something that can come back, and closed when it does
@@ -354,6 +373,9 @@ class Game {
     return out;
   }
   // the last rows of the last page: whoever you doubted for nothing, and the one who was over, with where it happened. The only proof there is
+  outs() { return this.D.companions.filter(c => this.S.doubted.includes(c.id) || this.P(c.id).flags.putOut).length; }
+  // whoever you took aside at some point, kept, and who trusts you, the closest first
+  kept() { return this.comps().filter(id => this.P(id).flags.aside && this.P(id).bond >= 1).sort((a, b) => this.P(b).bond - this.P(a).bond); }
   truth(ledger) {
     const S = this.S; const O = this.D.ending.over;
     for (const id of S.doubted) if (id !== S.oneOver) ledger.push({ name: this.P(id).name, line: this.fmt(O.real, { actor: id }) });
@@ -683,6 +705,12 @@ class Game {
 
   // ================= EVENTS =================
   event(id) { return this.D.events.find(e => e.id === id); }
+  // how much of its weight an event keeps after recent runs showed it. What answers something you did in this run is never held back
+  fresh(e) {
+    const F = this.D.config.fresh; if (!this.recent || e.if && (e.if.flag || e.if.leftBehind)) return 1;
+    const ago = this.recent[e.id]; if (ago === undefined) return F.never;
+    const k = ago < F.after.length ? F.after[ago] : 1; return F.core.includes(e.id) ? Math.max(k, F.coreAtLeast) : k;
+  }
   drawEvent(deck) {
     const S = this.S;
     let pool = this.D.events.filter(e => e.deck === deck && this.test(e.if, {}));
@@ -695,7 +723,7 @@ class Game {
       if (e.weightByExposure) w *= e.weightByExposure[exposure] || 0;
       if (e.markedBonus && S.flags.marked) w += e.markedBonus;
       if (e.weightIfMoraleMax && S.morale <= e.weightIfMoraleMax[0]) w = e.weightIfMoraleMax[1];
-      return w;
+      return w * this.fresh(e);
     });
   }
   because(m) { return this.fmt(this.D.config.rules.because, { line: m.text }).replace('{n}', m.day); }
@@ -778,7 +806,7 @@ class Game {
       if (!ids.length) return this.cont({ title: n.name, stage: 'car_interior', paras: this.line('nobodyGoes', this.about()) }, this.night);
       const pool0 = this.D.events.filter(e => e.deck === 'stop' && this.test(e.if, {}));
       const fresh = pool0.filter(e => !S.seen.includes(e.id));
-      const ev = this.pick(fresh.length ? fresh : pool0);
+      const ev = this.weighted(fresh.length ? fresh : pool0, e => e.weight * this.fresh(e));
       S.lastStopEvent = ev.id;
       this.runEvent(ev, { scav: ids }, () => (S.over ? this.endFail() : this.scavenge(ids)), []);
     });
@@ -883,7 +911,7 @@ class Game {
     choices.push({ id: 'back', label: 'Nobody' });
     this.show({ type: 'scene', title: `Night ${S.day}: aside`, stage: 'campfire', paras: this.line('aside', this.about()), choices }, id => {
       if (id === 'back') return this.night([]);
-      S.asideDay = S.day;
+      S.asideDay = S.day; this.P(id.slice(6)).flags.aside = 1;
       this.runEvent(this.event('x_aside'), { actor: id.slice(6) }, () => (S.over ? this.endFail() : this.night([])), []);
     });
   }
@@ -918,16 +946,30 @@ class Game {
   summary() {
     const S = this.S;
     return { opening: this.D.opening.id, seed: this.seed, result: this.screen.result, day: S.day, place: this.node().name,
-      alive: this.comps().map(id => this.P(id).short), ledger: S.ledger.length, fever: S.fever, emptyTank: S.seen.includes('x_empty_tank') };
+      alive: this.comps().map(id => this.P(id).short), ledger: S.ledger.length, fever: S.fever, emptyTank: S.seen.includes('x_empty_tank'), events: S.seen.slice() };
   }
   ledgerOut() { return this.S.ledger.map(l => ({ name: l.name, line: l.line })); }
   comeIn(said) { const S = this.S; const a = this.D.ending.arrival; return [...this.say(a.open, said), ...this.sayBoth(S.car.arrival || a.car[S.car.id], a.condition[S.carCond], said)]; }
   // the last count: how many are you? Whoever you name stays on the dock, and says the same whoever they are
-  gate() {
-    const S = this.S; const a = this.D.ending.arrival; const g = a.gate; S.counted = true;
-    const choices = [{ id: 'gate_all', label: g.all, hint: g.allHint }, ...this.comps().map(id => ({ id: 'gate_' + id, label: this.fmt(g.one, { actor: id }), hint: g.oneHint }))];
-    this.show({ type: 'scene', title: 'Port Ansel', stage: a.stage, paras: [...this.comeIn({ ...this.about(), names: this.names(this.comps()) }), ...this.say(g.ask, this.about())], choices }, id => {
-      if (id === 'gate_all') return this.endArrival();
+  // First what somebody already has you down for (gate.first), one question at a time; then the count, with what you have earned (gate.more)
+  gate(lead) {
+    const S = this.S; const a = this.D.ending.arrival; const g = a.gate; const said = { ...this.about(), names: this.names(this.comps()) };
+    if (!S.counted) { S.counted = true; S.gateAt = 0; lead = this.comeIn(said); }
+    const show = (paras, choices, then) => this.show({ type: 'scene', title: 'Port Ansel', stage: a.stage, paras, choices }, then);
+    const asChoice = c => ({ id: c.id, label: c.label, hint: this.sayText(c.hint, {}) }); // a hint can be a list with conditions
+    while (S.gateAt < g.first.length) {
+      const q = g.first[S.gateAt++]; if (!this.test(q.if, {})) continue;
+      return show([...lead, ...this.say(q.ask, said)], q.choices.map(asChoice), id => {
+        const c = q.choices.find(x => x.id === id); this.applyFx(c.fx, {}); if (S.over) return this.endFail();
+        this.gate(this.say(c.text, this.about()));
+      });
+    }
+    const more = g.more.filter(c => this.test(c.if, {})); const comps = this.comps(); const alone = !comps.length;
+    show([...lead, ...this.say(alone ? g.askAlone : g.ask, this.about())], [{ id: 'gate_all', label: alone ? g.allAlone : g.all, hint: alone ? undefined : g.allHint },
+      ...comps.map(id => ({ id: 'gate_' + id, label: this.fmt(g.one, { actor: id }), hint: this.test(g.twice.if, {}) ? g.twice.hint : g.oneHint })), ...more.map(asChoice)], id => {
+      const c = more.find(x => x.id === id); if (c) this.applyFx(c.fx, {});
+      if (S.over) return this.endFail();
+      if (c || id === 'gate_all') return this.endArrival();
       const who = id.slice(5); const paras = this.say(g.wait, this.about(who)); this.gone(who, this.fmt(g.line, { actor: who })); S.doubted.push(who); if (who !== S.oneOver) S.flags.leftAtGate = true;
       this.cont({ title: 'Port Ansel', stage: a.stage, cine: 'scene', paras }, this.endArrival);
     });
@@ -935,7 +977,8 @@ class Game {
   endArrival() {
     const S = this.S; const E = this.D.ending; const a = E.arrival; S.phase = 'ending';
     if (S.stayed) return this.endStayed();
-    const gate = S.counted; if (!gate && this.comps().length) return this.gate();
+    if (this.test(a.refused.if, {})) { S.over = a.refused.ending; return this.endFail(); } // the car speaks for itself
+    const gate = S.counted; if (!gate && (this.comps().length || [...a.gate.first, ...a.gate.more].some(c => this.test(c.if, {})))) return this.gate();
     const comps = this.comps(); const names = this.names(comps);
     const seat = !comps.length ? a.seats.alone : (comps.length >= S.car.seats ? a.seats.full : a.seats.few);
     const said = { ...this.about(), names };
@@ -944,14 +987,15 @@ class Game {
     paras.push(...this.say(a.close, said));
     if (S.doubted.some(id => id !== S.oneOver)) S.flags.oneShort = true; // a real person was put out or named, and never taken back
     const bad = E.bad.find(b => this.test(b.if, {}));
-    const epilogues = bad && bad.replacesEpilogues ? [] : comps.map(id => {
+    const kept = this.kept(); if (!bad && kept.length) paras.push(...this.say(a.glove, { ...said, ...this.about(kept[0]), names }));
+    const epilogues = bad && bad.replacesEpilogues ? [] : comps.filter(id => id !== S.oneOver).map(id => {
       const c = this.D.companions.find(x => x.id === id);
       const ep = c.epilogues.find(e => this.test(e.if, { person: this.P(id) }));
       return { name: c.name, id: ep.id, text: this.sayBoth(ep.text, this.secretEnd(id), { ...this.about(id), own: id }).join('\n') };
     });
     const ledger = this.truth(this.ledgerOut());
-    const player = this.sayText(E.player.find(p => this.test(p.if, {})).text, said);
-    this.show({ type: 'ending', result: bad ? bad.id : 'arrived', title: bad ? bad.title : 'Port Ansel', stage: a.stage, paras, bad: bad ? this.say(bad.text, said) : null,
+    const player = bad && bad.replacesPlayer ? null : this.sayText(E.player.find(p => this.test(p.if, {})).text, said);
+    this.show({ type: 'ending', result: bad ? bad.id : 'arrived', title: bad ? bad.title : 'Port Ansel', stage: a.stage, paras, bad: bad ? this.say(bad.text, bad.id === 'save_a_seat' ? { ...this.about(S.oneOver), names } : said) : null,
       ledgerTitle: E.ledger.title, ledgerIntro: this.sayText(S.ledger.length || S.oneOver ? E.ledger.intro : E.ledger.empty), ledger, epilogues, player, road: this.roadOut(), seed: this.seed, choices: [] }, null);
   }
   secretEnd(id) { const f = this.P(id).flags; const s = this.comp(id).secret; const b = this.P(id).bond; return s && f.kept && b >= 0 ? s.kept : (s && f.told && b <= 0 ? s.told : ''); }
@@ -975,7 +1019,8 @@ class Game {
     const ctx = { names: best ? this.P(best).short : 'nobody' };
     const ledger = this.ledgerOut();
     if (f.others) for (const id of this.comps()) ledger.push({ name: this.P(id).name, line: this.fmt(f.others, ctx) }); // they were in the car
-    ledger.push({ name: 'You', line: this.fmt(f.line, ctx) }); this.truth(ledger);
+    ledger.push({ name: 'You', line: S.fates[S.over] || this.fmt(f.line, ctx) }); this.truth(ledger);
+    if (f.after) ledger.push({ name: 'You', line: f.after });
     this.show({ type: 'ending', result: S.over, title: f.title, stage: f.stage, paras: this.say(f.text, { ...this.about(best), ...ctx }), bad: null,
       ledgerTitle: E.ledger.title, ledgerIntro: this.sayText(E.ledger.intro), ledger, epilogues: [], player: null, road: this.roadOut(), seed: this.seed, choices: [] }, null);
   }
@@ -983,6 +1028,6 @@ class Game {
 
 function loadData(dir) {
   const fs = require('fs'); const rd = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
-  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: rd('events'), ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks') };
+  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: [...rd('events'), ...(fs.existsSync(`${dir}/events_more.json`) ? rd('events_more') : [])], ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks') };
 }
 module.exports = { Game, loadData };

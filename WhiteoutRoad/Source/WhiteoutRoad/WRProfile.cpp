@@ -9,7 +9,7 @@ namespace
 {
 	const TCHAR* WRCounters[] = { TEXT("runs"), TEXT("arrived"), TEXT("alone"), TEXT("fever"), TEXT("emptyTank"), TEXT("saved"), TEXT("ledger") };
 
-	bool WRReachedCoast(const FString& Result) { return Result == TEXT("arrived") || Result == TEXT("what_you_ate") || Result == TEXT("one_over") || Result == TEXT("one_short"); }
+	bool WRReachedCoast(const FString& Result) { return Result == TEXT("arrived") || Result == TEXT("what_you_ate") || Result == TEXT("one_over") || Result == TEXT("one_short") || Result == TEXT("save_a_seat") || Result == TEXT("everybody_answers"); }
 
 	FString WRQuote(const FString& S)
 	{
@@ -90,6 +90,16 @@ TArray<FString> FWRProfile::Record(const FWRRunSummary& S)
 	return Refresh();
 }
 
+bool FWRProfile::Recent(TMap<FString, int32>& Out) const
+{
+	Out.Reset();
+	for (int32 i = History.Num() - 1; i >= 0; --i)
+	{
+		for (const FString& Id : History[i].Events) { if (!Out.Contains(Id)) { Out.Add(Id, History.Num() - 1 - i); } }
+	}
+	return History.Num() > 0;
+}
+
 FString FWRProfile::PickRandom(double Roll) const
 {
 	TArray<FString> List;
@@ -122,8 +132,9 @@ FString FWRProfile::Line(const FWRRunSummary& S) const
 	const bool bHome = WRReachedCoast(S.Result);
 	const FWRJ& Known = (*Rules)[TEXT("results")][S.Result];
 	FString Out = Known.Truthy() ? Known.S() : S.Result;
-	// whoever stayed or fell at the bridge never got to the place the car was driving to
-	if (!bHome && S.Result != TEXT("you_stayed") && S.Result != TEXT("the_gap")) { Out += TEXT(" at ") + S.Place; }
+	// these say themselves where it was, or never got to the place the car was driving to
+	static const TArray<FString> NoPlace = { TEXT("you_stayed"), TEXT("the_gap"), TEXT("everyone_but_you"), TEXT("all_home"), TEXT("mr_pell"), TEXT("the_lamplight"), TEXT("the_names") };
+	if (!bHome && !NoPlace.Contains(S.Result)) { Out += TEXT(" at ") + S.Place; }
 	if (!bHome) { Out += FString::Printf(TEXT(", day %d"), S.Day); }
 	Out += TEXT(". ");
 	if (bHome) { Out += (S.Alive.Num() ? TEXT("With ") + FString::Join(S.Alive, TEXT(", ")) : FString(TEXT("Alone"))) + TEXT(". "); }
@@ -167,7 +178,7 @@ FString FWRProfile::ToJson() const
 	{
 		FString One = FString::Printf(TEXT("{\"opening\": %s, \"seed\": %lld, \"result\": %s, "), *WRQuote(S.Opening), S.Seed, *WRQuote(S.Result));
 		One += FString::Printf(TEXT("\"day\": %d, \"place\": %s, \"alive\": %s, "), S.Day, *WRQuote(S.Place), *WRQuoteList(S.Alive));
-		One += FString::Printf(TEXT("\"ledger\": %d, \"fever\": %d, \"emptyTank\": %s, \"date\": %s}"), S.Ledger, S.Fever, S.bEmptyTank ? TEXT("true") : TEXT("false"), *WRQuote(S.Date));
+		One += FString::Printf(TEXT("\"ledger\": %d, \"fever\": %d, \"emptyTank\": %s, \"events\": %s, \"date\": %s}"), S.Ledger, S.Fever, S.bEmptyTank ? TEXT("true") : TEXT("false"), *WRQuoteList(S.Events), *WRQuote(S.Date));
 		Bits.Add(One);
 	}
 	return Out + FString::Join(Bits, TEXT(",\n")) + TEXT("\n]\n}\n");
@@ -193,7 +204,7 @@ bool FWRProfile::FromJson(const FString& Text)
 		FWRRunSummary S;
 		S.Opening = H[TEXT("opening")].S(); S.Seed = (int64)H[TEXT("seed")].N(); S.Result = H[TEXT("result")].S();
 		S.Day = WRCount(H[TEXT("day")]); S.Place = H[TEXT("place")].S(); S.Alive = H[TEXT("alive")].Strings();
-		S.Ledger = WRCount(H[TEXT("ledger")]); S.Fever = WRCount(H[TEXT("fever")]); S.bEmptyTank = H[TEXT("emptyTank")].Truthy(); S.Date = H[TEXT("date")].S();
+		S.Ledger = WRCount(H[TEXT("ledger")]); S.Fever = WRCount(H[TEXT("fever")]); S.bEmptyTank = H[TEXT("emptyTank")].Truthy(); S.Events = H[TEXT("events")].Strings(); S.Date = H[TEXT("date")].S();
 		History.Add(S);
 	}
 	Refresh(); // the rules may have changed since it was written

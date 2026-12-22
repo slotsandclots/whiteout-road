@@ -3807,6 +3807,10 @@
               {
                 "op": "came",
                 "text": "Three men in grey coats came looking for him."
+              },
+              {
+                "op": "unflag",
+                "flag": "bagHidden"
               }
             ],
             "w": 1,
@@ -4349,6 +4353,31 @@
             ],
             "w": 1,
             "cine": "vignette"
+          }
+        ]
+      },
+      {
+        "id": "coat",
+        "label": "Take your coat off",
+        "hint": "You won't want to get up again. It ends here.",
+        "requires": {
+          "aloneOrMorale": 2
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": [
+              "@waitress Give me that, hon. You won't need it."
+            ],
+            "see": "She takes your coat and hangs it with the others.",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "the_lamplight"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
           }
         ]
       }
@@ -7456,9 +7485,10 @@
               "@redbag Seats.",
               "@you Where are the people?",
               "@redbag Home. It says.",
-              "@redbag I'll take it back now. No, don't get up."
+              "@redbag I'll take it back now. No, don't get up. Keep that page, though. Somebody should.",
+              "@you It's only names."
             ],
-            "see": "Car keys. Forty or fifty sets, each with a paper label, and on each label a number of seats. He watches you read them. Then he zips the bag up, quite gently, and goes back out into the dark with it.",
+            "see": "Car keys. Forty or fifty sets, each with a paper label, and on each label a number of seats. He watches you read them. Then he tears a page out and leaves it by you, zips the bag up, quite gently, and goes back out into the dark with it.",
             "fx": [
               {
                 "op": "morale",
@@ -7482,6 +7512,10 @@
                 "op": "mark",
                 "id": "bagRefused",
                 "text": "You let the man with the red bag go back out into the dark."
+              },
+              {
+                "op": "flag",
+                "flag": "hasList"
               }
             ],
             "w": 1,
@@ -8644,6 +8678,15 @@
                 "flag": "otherName"
               },
               {
+                "op": "flag",
+                "flag": "answeredName"
+              },
+              {
+                "op": "fate",
+                "ending": "all_home",
+                "line": "Answered to another name at {place}, night {day}."
+              },
+              {
                 "op": "mark",
                 "id": "nameTaken",
                 "text": "You answered to another name in the church hall."
@@ -9782,6 +9825,9 @@
                 "n": -2
               },
               {
+                "op": "unflag"
+              },
+              {
                 "op": "ledger",
                 "name": "{lostName}",
                 "line": "Helped you hold the bridge at the Narrows. Did not make the jump."
@@ -9867,6 +9913,9 @@
                 "n": -2
               },
               {
+                "op": "unflag"
+              },
+              {
                 "op": "ledger",
                 "name": "{lostName}",
                 "line": "Helped you hold the bridge at the Narrows. Did not make the jump."
@@ -9894,6 +9943,9 @@
             "w": 2,
             "cine": "death",
             "fx": [
+              {
+                "op": "unflag"
+              },
               {
                 "op": "ledger",
                 "name": "{lostName}",
@@ -11664,7 +11716,20 @@
       {
         "id": "out",
         "label": "Put {actor} out",
-        "hint": "You may be wrong. Nobody lasts long out there.",
+        "hint": [
+          {
+            "if": {
+              "putOutMax": 0
+            },
+            "text": "You may be wrong. Nobody lasts long out there."
+          },
+          {
+            "if": {
+              "putOutMin": 1
+            },
+            "text": "That would be the second one. The others are watching you."
+          }
+        ],
         "outcomes": [
           {
             "text": [
@@ -11674,7 +11739,22 @@
               "@actor What did I do?",
               "@you I don't know. Get out.",
               "@actor All right. Can I keep the blanket?",
-              "@other What if you were wrong?"
+              {
+                "if": {
+                  "putOutMin": 1
+                },
+                "text": [
+                  "@other We've been talking. Not you."
+                ]
+              },
+              {
+                "if": {
+                  "putOutMax": 0
+                },
+                "text": [
+                  "@other What if you were wrong?"
+                ]
+              }
             ],
             "see": "{actor} stands by the car for a minute, then walks off along the road with a blanket round their shoulders. Nobody in the car says anything until the shape is gone.",
             "fx": [

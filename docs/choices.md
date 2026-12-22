@@ -63,6 +63,25 @@ one person in the car is "one over", picked after boarding. The game never says 
 - **A person and a one over always say the same words** when asked, put out, holding the bridge or named at the gate. Only the last rows of the ledger on the last page tell the truth ("Found at the bus, the first night."; "It really was Conrad." for a real person you put out or named; "The count: There was never one too many."). Keep this rule when you change any of these lines.
 - The one you left who comes back can be one over too (40%; 70% if you put them out yourself), but not on the night you put them out. One who is over gets something wrong on the way in 75% of the time (`returnedOdd`), a person as often as they slip at camp. Turn one away and the last page says what it was.
 - **The dead of one morning**: the first is a scene, any others are a few words (`lines.alsoDead`).
+
+## Endings you earn
+
+Seven endings come from something the player did. Words, conditions, last pictures (`see`) and last-page lines are all in `ending.json`; to drop one, remove its entry and the choice that leads to it.
+
+| Ending | How | Where in the data |
+|---|---|---|
+| `save_a_seat` | one over is aboard, trusts you (1 or more), you took them aside once and kept them, and you say "All of us." Survives | `bad`, condition `overKept` |
+| `everybody_answers` | two helped people can still come (`config.json`, `over.helped`), you put nobody out, and you say "Ask them." With one over aboard it leads to `one_over` instead. Survives | `arrival.gate.more`, `bad` |
+| `everyone_but_you` | you put out or named two people, taken back or not, and nobody aboard has trust above -1 | `arrival.refused`, `fail` |
+| `all_home` | you answered to Thomas Ware yourself, and say "That's right." at the gate | `arrival.gate.first`, `fail` |
+| `mr_pell` | you gave up the man with the red bag, and take the pen | `arrival.gate.first`, `fail` |
+| `the_lamplight` | "Take your coat off" at the diner, offered when you are alone or morale is 2 or less | `r_diner`, `fail` |
+| `the_names` | you have the list (the red bag, or the vestry in the Funeral), and stay to read it | `arrival.gate.more`, `fail` |
+
+- **The gate** asks `gate.first` in order, each only if its `if` holds, then the count with the choices of `gate.more` that are open. A player who is alone meets the gate only when one of these is open.
+- **Order after the gate:** `what_you_ate`, `save_a_seat`, `everybody_answers`, `one_over`, `one_short`. `everyone_but_you` comes before all of them unless you ate.
+- Conditions: `putOutMin/Max`, `helpedMin`, `overKept`, `aloneOrMorale` (alone, or morale at most this). Ops: `unflag { flag? }` (without a flag: the mark the event answers), `fate { ending, line }` (your last line if the run ends that way). Tokens that become lines: `{answers}` (everybody aboard says their name), `{roll}` (every name in the ledger, silent).
+- How often, 800 runs of each opening on the larger event pool: `everybody_answers` 2 to 9% for players who help. A player who aims for it gets `save_a_seat` in about 3% and `everyone_but_you` in about 8%. The others are rare unless chosen.
 - Not built: the rare ending with the list of names.
 
 Paying attention is worth it: a player who never notices the slips takes a one over aboard about twice as often, and one who put somebody out every night did worst (measured before the softening).

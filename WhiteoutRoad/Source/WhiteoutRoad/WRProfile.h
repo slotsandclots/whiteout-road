@@ -11,6 +11,8 @@ struct FWRRunSummary
 	int32 Day = 0, Ledger = 0, Fever = 0;
 	bool bEmptyTank = false;
 	TArray<FString> Alive;
+	/** The events it showed, for Recent(). Empty in runs saved before this was kept. */
+	TArray<FString> Events;
 	/** The day it was played, 2026-12-21. Only for the history list; no rule reads it. */
 	FString Date;
 };
@@ -35,6 +37,8 @@ public:
 	TArray<FString> Record(const FWRRunSummary& S);
 	/** A random unlocked opening, Roll in [0, 1): never the one just played unless it is the only one; less played is likelier. */
 	FString PickRandom(double Roll) const;
+	/** How many runs ago each event was last seen, 0 for the last run: what the next run holds back. False before the first run. */
+	bool Recent(TMap<FString, int32>& Out) const;
 	bool IsUnlocked(const FString& Id) const { return Unlocked.Contains(Id); }
 	/** How a locked opening is opened. */
 	FString Hint(const FString& Id) const;

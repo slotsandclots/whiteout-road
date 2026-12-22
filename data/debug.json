@@ -60,6 +60,17 @@
      ]
     },
     {
+     "name": "Repeats between runs",
+     "note": "How much of its usual chance an event keeps after you have seen it. Counts from the next run.",
+     "knobs": [
+      {"label": "Hold back events from the last runs", "path": "rules.fresh", "switch": true, "default": 1},
+      {"label": "Seen in the last run", "path": "config/fresh/after/0", "min": 0, "max": 1, "step": 0.02},
+      {"label": "Seen two runs ago", "path": "config/fresh/after/1", "min": 0, "max": 1, "step": 0.02},
+      {"label": "Never seen", "path": "config/fresh/never", "min": 1, "max": 5, "step": 0.1},
+      {"label": "Raids and wolves, at least", "path": "config/fresh/coreAtLeast", "min": 0, "max": 1, "step": 0.05}
+     ]
+    },
+    {
      "name": "Weather: how likely",
      "note": "Drawn every morning. Twice the number is twice as likely.",
      "knobs": [

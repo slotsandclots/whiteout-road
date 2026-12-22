@@ -58,6 +58,9 @@
       "ask": [
         "@priya I can read snow. I can tell you which bends will come down on us and which won't. My probe's going in the back."
       ],
+      "recalls": [
+        "@priya Probing. In, out, one step left. I stopped feeling the pole after a while. I couldn't tell you when."
+      ],
       "needsFreed": false,
       "refuses": [
         "dale"
@@ -123,6 +126,11 @@
       ],
       "ask": [
         "@gus Thirty winters I've kept engines alive up here. Let me sit near the heater, and I'll keep one more."
+      ],
+      "recalls": [
+        "@gus The knocking. Three, then a rest, then three.",
+        "@you That was you, Gus.",
+        "@gus Was it? I thought somebody was answering."
       ],
       "needsFreed": true,
       "refuses": [],

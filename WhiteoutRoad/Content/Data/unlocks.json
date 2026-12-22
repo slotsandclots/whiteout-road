@@ -61,6 +61,13 @@
     "you_stayed": "Held the bridge, and stayed",
     "the_gap": "Fell short at the last bridge",
     "one_over": "Reached Port Ansel, one too many",
-    "one_short": "Reached Port Ansel, one short"
+    "one_short": "Reached Port Ansel, one short",
+    "save_a_seat": "Reached Port Ansel. Somebody waited on the dock",
+    "everyone_but_you": "Turned away at Port Ansel",
+    "all_home": "Went by another name",
+    "mr_pell": "Signed for everybody at Port Ansel",
+    "the_lamplight": "Stayed at the Lamplight",
+    "the_names": "Stayed at Port Ansel, and read the names",
+    "everybody_answers": "Reached Port Ansel, and everybody answered"
   }
 }

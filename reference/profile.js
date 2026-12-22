@@ -7,7 +7,8 @@
 // nobody else in the car. fever: companions lost to sickness. emptyTank: runs in which the tank ran dry.
 // saved: companions brought to the coast. ledger: names left behind.
 const COUNTERS = ['runs', 'arrived', 'alone', 'fever', 'emptyTank', 'saved', 'ledger'];
-const ARRIVED = ['arrived', 'what_you_ate', 'one_over', 'one_short'];
+const ARRIVED = ['arrived', 'what_you_ate', 'one_over', 'one_short', 'save_a_seat', 'everybody_answers'];
+const NO_PLACE = ['you_stayed', 'the_gap', 'everyone_but_you', 'all_home', 'mr_pell', 'the_lamplight', 'the_names']; // they say themselves where it was
 
 class Profile {
   constructor(data) {
@@ -42,6 +43,12 @@ class Profile {
     while (this.history.length > this.R.historyMax) this.history.shift();
     return this.refresh();
   }
+  // How many runs ago each event was last seen, 0 for the last run: what the next run holds back (Game, "recent"). Null before the first run
+  recent() {
+    if (!this.history.length) return null;
+    const out = {}; this.history.slice().reverse().forEach((s, ago) => (s.events || []).forEach(id => { if (!(id in out)) out[id] = ago; }));
+    return out;
+  }
   // A random unlocked opening, roll in [0, 1): never the one just played (unless it is the only one), and the less
   // often one has been played the likelier it is.
   pickRandom(roll) {
@@ -61,7 +68,7 @@ class Profile {
   // One line of the run history.
   line(s) {
     const home = ARRIVED.includes(s.result);
-    const what = (this.R.results[s.result] || s.result) + (home ? '' : (['you_stayed', 'the_gap'].includes(s.result) ? '' : ` at ${s.place}`) + `, day ${s.day}`);
+    const what = (this.R.results[s.result] || s.result) + (home ? '' : (NO_PLACE.includes(s.result) ? '' : ` at ${s.place}`) + `, day ${s.day}`);
     const who = home ? (s.alive.length ? `With ${s.alive.join(', ')}` : 'Alone') + '. ' : '';
     return `${what}. ${who}${s.ledger} in the ledger.`;
   }
