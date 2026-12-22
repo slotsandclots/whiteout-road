@@ -247,6 +247,18 @@
 "gain": 0.2737,
 "wide": 0.7
 },
+"horn": {
+"gain": 0.4421,
+"wide": 0.6
+},
+"strike": {
+"gain": 0.3579,
+"wide": 0.2
+},
+"ship": {
+"gain": 0.4199,
+"wide": 0.3
+},
 "m_road": {
 "gain": 0.1214,
 "wide": 0.8

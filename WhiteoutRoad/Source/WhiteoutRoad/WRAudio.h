@@ -51,9 +51,9 @@ public:
 	void SetLoop(int32 Channel, FName Sound, float Volume);
 	/** Plays a sound once on the next free effects channel. Side: -1 from the left, 1 from the right. */
 	void PlayOnce(FName Sound, float Volume = 1.f, float Side = 0.f);
-	/** Plays a 16-bit PCM WAV from disk as a voice line. Returns its length in seconds, 0 if it could not be played. */
-	float PlayVoice(const FString& WavPath, float Gain = 1.f, float Pan = 0.f);
-	/** The place voices are heard in from the next line on: "car", "room", "hall", or none for outdoors. */
+	/** Plays a 16-bit PCM WAV from disk as a voice line. Far: metres from the camera. Returns its length in seconds, 0 if it could not be played. */
+	float PlayVoice(const FString& WavPath, float Gain = 1.f, float Pan = 0.f, float Far = 1.6f);
+	/** The place voices are heard in from the next line on: "car", "bus", "room", "hall", "out", or none to leave the recordings as they are. */
 	void SetVoiceRoom(FName Room) { VoiceRoom = Room; }
 	/** Reads a voice file (16-bit PCM or mono IMA ADPCM) as 16-bit samples. */
 	static bool LoadWav(const FString& WavPath, TArray<uint8>& Pcm16, int32& SampleRate, int32& Channels);
@@ -72,7 +72,9 @@ public:
 
 	/** The debug menu: how loud one channel is, 1 as it was made, and what is left of everything else while somebody speaks. */
 	void SetTrim(int32 Channel, float Volume) { Trim[Channel] = Volume; }
-	float DuckTo = 0.3f;
+	float DuckTo = 0.55f;
+	/** How much of the place is heard on voices: 1 as it was made, 0 the recordings as they are. */
+	float PlaceMuch = 1.f;
 	/** Everything back at full strength at once, for a blow that lands right after a line. */
 	void LiftDuck() { Duck = 1.f; }
 

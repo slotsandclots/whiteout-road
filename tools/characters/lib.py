@@ -43,4 +43,5 @@ def shot(path,target,dist,az,el=0,lens=70,res=(900,1100),samples=40):
     bpy.ops.render.render(write_still=True); bpy.data.objects.remove(o)
 WEAR={'walt':('shirt_open_collar','slacks','body','loafers','walt_face'),'toby':('m_tal_unw_turtleneck','m_tal_unw_jeans','m_tal_unw_body','m_tal_unw_oxfords','m_005_nrw_FaceMesh'),
  'dale':('shirt_open_collar','m_tal_ovw_jeansLong','body','loafers','m_004_nrw_FaceMesh'),'mara':('f_tal_nrw_turtleneck','f_tal_nrw_slacks','f_tal_nrw_body','f_tal_nrw_oxfords','f_001_nrw_FaceMesh'),
- 'irene':('f_tal_ovw_turtleneck','f_tal_ovw_slacks','f_tal_ovw_body','f_tal_ovw_loafers','f_006_nrw_FaceMesh'),'vivian':('f_tal_unw_turtleneck','f_tal_unw_slacks','f_tal_unw_body','f_tal_unw_loafers','f_003_nrw_FaceMesh')}[WHO]     # top, trousers, hands, shoes, face
+ 'irene':('f_tal_ovw_turtleneck','f_tal_ovw_slacks','f_tal_ovw_body','f_tal_ovw_loafers','f_006_nrw_FaceMesh'),'vivian':('f_tal_unw_turtleneck','f_tal_unw_slacks','f_tal_unw_body','f_tal_unw_loafers','f_003_nrw_FaceMesh'),
+ 'player':('m_tal_nrw_turtleneck','m_tal_nrw_slacks','m_tal_nrw_body','m_tal_nrw_oxfords','m_003_nrw_FaceMesh')}[WHO]     # top, trousers, hands, shoes, face

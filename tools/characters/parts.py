@@ -177,5 +177,5 @@ def trouser_folds(A,R,F,amp=1.):
     dx=np.abs(A[:,0]); dz=z-(hip-.075); a=np.arctan2(dz,dx+.02); d=np.hypot(dx,dz); o+=.0075*ridge(a*11+w*1.1+s)*np.exp(-((d-.055)/.075)**2)*(np.abs(A[:,1])>.03)
     o+=.0080*ridge((z-k)*2*np.pi/.040+1.5*np.abs(np.sin(th/2))+w)*np.exp(-((z-k+.005)/.060)**2)*np.clip(.25-np.cos(th),0,1)       # behind the knee
     o+=.0045*ridge((z-k)*2*np.pi/.055+1.3*th*s+w)*np.exp(-((z-k-.045)/.05)**2)*np.clip(np.cos(th),0,1)                              # above the kneecap
-    o+=.0100*ridge((z-.05)*2*np.pi/.043+.9*np.sin(th*1.0+s)+w*1.2)*np.clip((.235-z)/.12,0,1)*np.clip((z-.068)/.02,0,1)               # stacked over the shoe
+    o+=(.0060 if WHO=='player' else .0100)*ridge((z-.05)*2*np.pi/(.085 if WHO=='player' else .043)+(2.2 if WHO=='player' else .9)*np.sin(th*1.0+s)+w*1.2)*np.clip((.235-z)/.12,0,1)*np.clip((z-.068)/.02,0,1)               # stacked over the shoe
     o+=.0040*ridge(3*th+17*z*s+w)*np.exp(-((z-(k+hip)/2)/.13)**2); return R+n*(o*amp)[:,None]

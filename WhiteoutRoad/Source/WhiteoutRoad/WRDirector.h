@@ -647,6 +647,18 @@ private:
 	void HallOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	/** The ten nights in WRNights.inl: around a fire, in the room with the stove, in the car. */
 	friend struct FWRNight;
+	/** The endings you earn, acted (WREndings.inl). Null: this one is only read. */
+	friend struct FWREnding;
+	TSharedPtr<FWRSequence> BuildEnding();
+	/** The last picture of an acted ending is on the set. */
+	bool ShowsEnding() const;
+	/** What the moment on the set belongs to is over: another event, or no ending any more. */
+	bool PropsAreOld() const;
+	/** The scene leaves the set, for what the page shows next. */
+	void LeaveEnding();
+	void EndEnding();
+	void AddCandle(const FVector& At);
+	void DinerDoor();
 	void NightIntro(FWRSequence& S, const FString& EventId, const FVector& C);
 	void NightOutcome(FWRSequence& S, const FString& EventId, const FVector& C, const FString& ChoiceId, const FString& Text);
 	USceneComponent* AddDog(const FVector& At, float Yaw, bool bLies = false);
@@ -678,7 +690,7 @@ private:
 	void AddOpeningSubs(FWRSequence& S, bool bToVoice = false);
 	/** Puts a line of data/radio_lines.json at this second. Returns when it has been said. */
 	float Say(FWRSequence& S, const FString& Id, float At);
-	float VoicePan(const FString& Who) const;
+	float VoicePan(const FString& Who, float* Away = nullptr) const;
 	float LeaverT = 0.f;
 	/** The shot of the last picture, to notice a cut. */
 	int32 SeqCamWas = INDEX_NONE;

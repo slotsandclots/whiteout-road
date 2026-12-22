@@ -156,7 +156,8 @@ void AWRDirector::ApplyTuning()
 		Audio->SetTrim(UWRAudio::Extra, Tune(TEXT("sound.extra"), 1.f));
 		Audio->SetTrim(UWRAudio::Music, Tune(TEXT("sound.music"), 1.f));
 		for (int32 i = UWRAudio::Sfx0; i < UWRAudio::NumChannels; ++i) { Audio->SetTrim(i, Tune(TEXT("sound.sfx"), 1.f)); }
-		Audio->DuckTo = Tune(TEXT("sound.duck"), 0.3f);
+		Audio->DuckTo = Tune(TEXT("sound.duck"), 0.55f);
+		Audio->PlaceMuch = Tune(TEXT("sound.place"), 1.f);
 	}
 }
 
@@ -245,6 +246,7 @@ void AWRDirector::DebugGo(const FString& Where)
 	DebugClear();
 	if (!Game->DebugGo(Where)) { UE_LOG(LogWhiteout, Warning, TEXT("Debug menu: nowhere called '%s'."), *Where); }
 	OnScreenChanged(true);
+	if (Game->GetScreen().Type == EWRScreenType::Ending) { if (TSharedPtr<FWRSequence> Next = BuildEnding()) { PlaySequence(Next); CardTime = -1.f; CardBlack = 0.f; } }
 	if (Where.StartsWith(TEXT("scavenge"))) { BeginWalk(); if (bWalking && DebugPanel.IsValid()) { ToggleDebug(); } }
 }
 

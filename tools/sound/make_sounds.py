@@ -438,6 +438,37 @@ def _(): y = zeros(6.); [add(y, modes(3.2, [392, 787, 1083, 1571, 2210], [2.6, 1
 def _(): y = zeros(.9); add(y, creak(.6, 481, 26, 11, 1.25), 0, .8); add(y, modes(.2, [160, 350], [.1, .06], [1, .4], 482), .47, .5); return fade(wet(y, 'hall', .7, 2.2), .02, .8)
 
 
+# ------------------------------------------------------------------ the endings
+@sound('horn', .42, .6, rate=16000)
+def _():
+    """A ship's horn from across the water: one low note, rough with air, that sinks when the valve shuts; and the hills giving it back."""
+    n = int(3.4 * SR); x = np.arange(n) / SR; y = np.zeros(n); shut = np.maximum(0, (x - x[-1] + .25) / .25)
+    for k, (hz, v) in enumerate(((130, 1.), (130.8, .8))):
+        turns = np.cumsum(hz * (1 - .05 * np.exp(-x / .1) - .05 * shut) * (1 + .004 * wander(n, 601 + k, 9, -1, 1))) / SR
+        y += v * sum(np.sin(TAU * h * turns + 1.7 * h * h) / h ** .4 for h in range(1, 30))
+    y = unit(y); y += .4 * unit(bp(rng(603).normal(size=n), 250, 3000)) * (1 + .27 * y)
+    y *= np.minimum(1, x / .12) * np.minimum(1, (x[-1] - x) / .2) * (1 + .1 * wander(n, 604, 14, -1, 1))
+    return fade(lp(wet(y, 'far', .3, 3.2), 2000), .01, 1.8)
+
+@sound('strike', .34, .2)
+def _():
+    """A pen drawn once through a line: the nib is put down, and the paper's tooth goes by. The scene draws it in 0.7 seconds."""
+    y = zeros(1.15); f = .7; n = int(f * SR); press = np.sin(np.pi * np.arange(n) / n) ** .6
+    tooth = unit(grains(f, 1500, 1300, 6000, .001, .004, 611, lambda u: np.sin(np.pi * u), 1.5))
+    drag = unit(bp(rng(613).normal(size=n), 1300, 6000) * np.abs(lp(rng(614).normal(size=n), 60)))
+    add(y, (tooth + .7 * drag) * press, .04); add(y, modes(.06, [310, 720, 1650], [.03, .02, .01], [1, .6, .3], 612), .02, 1.5)
+    return fade(y, .002, .2)
+
+@sound('ship', -34, .3, True, 24000)
+def _():
+    """On the deck of a ferry: the diesel comes up through the plates, and now and then the water slaps past below. No hiss in it, or it is wind."""
+    n = 12 * SR; y = engine(n, 24, 621, .6, .12) + .6 * engine(n, 36, 622, .4, .1); w = np.zeros(n)
+    y = unit(np.fft.irfft(np.fft.rfft(y) / (1 + (np.fft.rfftfreq(n, 1 / SR) / 500) ** 2), n)); y += .15 * unit(cnoise(n, 627, band(500, 2200, -.4)) * np.maximum(0, y) ** 2)
+    for k in range(9):
+        r = rng(630 + k); m = int(r.uniform(.7, 1.6) * SR); ring_add(w, bp(r.normal(size=m), 260, 1500) * np.sin(np.pi * (np.arange(m) / m) ** .5) ** 2, r.uniform(0, 12), r.uniform(.4, 1))
+    return y + .12 * unit(w)
+
+
 # ------------------------------------------------------------------ music: as little as possible
 def note(m): return 440 * 2 ** ((m - 69) / 12)
 
