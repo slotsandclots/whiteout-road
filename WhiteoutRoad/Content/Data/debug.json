@@ -98,7 +98,9 @@
       {"label": "Most signs in one evening", "path": "config/over/signsPerNight", "min": 0, "max": 6, "step": 1},
       {"label": "Somebody left behind comes back so", "path": "config/over/returned", "min": 0, "max": 1, "step": 0.05},
       {"label": "... if you put them out", "path": "config/over/returnedPutOut", "min": 0, "max": 1, "step": 0.05},
-      {"label": "... how often it shows when they come back", "path": "config/over/returnedOdd", "min": 0, "max": 1, "step": 0.05}
+      {"label": "... how often it shows when they come back", "path": "config/over/returnedOdd", "min": 0, "max": 1, "step": 0.05},
+      {"label": "The harbor refuses you after putting out", "path": "ending/arrival/refused/if/putOutMin", "min": 1, "max": 6, "step": 1, "hint": "So many people put out, and the others say: everyone but the driver."},
+      {"label": "You can ask them all after helping", "path": "ending/arrival/gate/more/gate_ask/if/helpedMin", "min": 0, "max": 6, "step": 1, "hint": "So many people helped on the road before the choice Ask them appears at the gate."}
      ]
     },
     {
