@@ -1,20 +1,23 @@
 """Toby, 15: a younger face shaped from the pack's one (same change on every part, so eyes and teeth stay in place), and his own messy hair. Saves work/face.blend"""
 from parts import *
 from face_sculpt import tools,strands
+from hair import flow
 sm=lambda t:(lambda t:t*t*(3-2*t))(np.clip(t,0,1))
 def young(P):
     P=P.copy()
     # shorter lower face: everything under the nose moves up, and fades out down the neck
-    f=sm((1.660-P[:,2])/.062)*sm((P[:,2]-1.500)/.060); P[:,2]+=.0150*f*sm((-.005-P[:,1])/.05)
-    c=np.array([.0350,-.0960,1.6975]); s=np.where(P[:,0]>=0,1,-1.); q=np.c_[np.abs(P[:,0]),P[:,1:]]-c; w=np.exp(-(np.linalg.norm(q/[.021,.022,.017],axis=1))**4)[:,None]; P+=w*q*.09*np.c_[s,np.ones((len(P),2))]    # larger eyes, ball and lids together
+    f=sm((1.660-P[:,2])/.062)*sm((P[:,2]-1.500)/.060); P[:,2]+=.0185*f*sm((-.005-P[:,1])/.05)
+    c=np.array([.0350,-.0960,1.6975]); s=np.where(P[:,0]>=0,1,-1.); q=np.c_[np.abs(P[:,0]),P[:,1:]]-c; w=np.exp(-(np.linalg.norm(q/[.021,.022,.017],axis=1))**4)[:,None]; P+=w*q*.17*np.c_[s,np.ones((len(P),2))]    # larger eyes, ball and lids together
     return P
 def skin_only(P):
     D,X,push,scale,groove=tools(P)
-    scale((0,-.128,1.657),(.017,.018,.013),(.78,.78,.84)); push((0,-.137,1.657),(.011,.012,.009),(0,.0030,.0030)); push((0,-.122,1.684),(.008,.012,.012),(0,.0032,0))      # small, short nose
+    scale((0,-.128,1.657),(.017,.018,.013),(.70,.72,.78)); push((0,-.137,1.657),(.011,.012,.009),(0,.0030,.0030)); push((0,-.122,1.684),(.008,.012,.012),(0,.0032,0))      # small, short nose
     push((.030,-.114,1.717),(.022,.014,.008),(0,.0032,.0012)); push((0,-.118,1.713),(.012,.012,.010),(0,.0018,0)); push((0,-.105,1.745),(.040,.020,.020),(0,-.0022,0))         # flat brow, round forehead
-    push((.046,-.086,1.647),(.017,.020,.016),(.0042,-.0042,-.0010)); push((.040,-.095,1.625),(.014,.016,.014),(.0034,-.0032,0))                                                     # full cheeks
+    push((.046,-.086,1.647),(.017,.020,.016),(.0052,-.0056,-.0016)); push((.040,-.095,1.625),(.014,.016,.014),(.0050,-.0052,0))                                                     # full cheeks
     push((.056,-.058,1.612),(.018,.028,.018),(-.0090,0,.0030)); push((.034,-.092,1.597),(.015,.018,.012),(-.0010,.0010,.002)); push((0,-.112,1.597),(.016,.014,.011),(0,.0050,.002))    # narrow jaw, small chin
     scale((0,-.118,1.6225),(.018,.012,.0085),(.90,.96,.84)); push((0,-.121,1.618),(.022,.012,.012),(0,.0018,0)); push((.038,-.104,1.680),(.014,.010,.006),(0,-.0014,0))
+    push((.030,-.100,1.676),(.013,.012,.006),(0,-.0024,0)); push((.050,-.085,1.668),(.014,.014,.010),(.0015,-.0022,0))                                                                 # no hollows under the eyes
+    push((.024,-.108,1.640),(.007,.010,.016),(0,-.0024,0)); push((.030,-.098,1.612),(.010,.012,.012),(.0006,-.0022,0))                                                                    # no fold from nose to mouth
     n=sm((1.585-P[:,2])/.03)*sm((P[:,2]-1.44)/.05); D[:,0]-=.13*P[:,0]*n; D[:,1]-=.13*(P[:,1]+.005)*n; push((0,-.060,1.546),(.014,.02,.014),(0,.0030,0))                          # thin neck, no Adam's apple
     return P+D
 def hair_dir(p,n):
@@ -36,18 +39,21 @@ if __name__=='__main__':
     Pn=coords(o)@M[:3,:3].T+M[:3,3]; F=[tuple(p.vertices) for p in o.data.polygons if 'head_shader' in mats[p.material_index]]; N=normals(Pn,F); used=np.zeros(len(Pn),bool); used[np.unique(np.concatenate([np.array(f) for f in F]))]=True
     X,y,z=np.abs(Pn[:,0]),Pn[:,1],Pn[:,2]
     line=np.interp(y,[-.115,-.095,-.070,-.045,-.022,.000,.020,.040,.075],[1.758,1.760,1.752,1.722,1.672,1.690,1.690,1.645,1.630]); ear=(X>.080)&(y>-.03)&(y<.03)&(z<1.712)      # hairline
-    hs=used&(z>line)&~ear; top=hs&(z>1.735); low=hs&(z<=1.735); brow=used&(y<-.085)&(X>.014)&(X<.055)&(np.abs(z-(1.7165+.13*(X-.014)-12*np.clip(X-.036,0,1)**2))<.0034)
+    hs=used&(z>line)&~ear; top=hs&(z>1.735); low=hs&(z<=1.735); brow=used&(y<-.085)&(X>.014)&(X<.055)&(np.abs(z-(1.7165+.13*(X-.014)-12*np.clip(X-.036,0,1)**2))<.0023)
     sx=lambda p:np.sign(p[0]) if abs(p[0])>.001 else 1
     crown=hs&(np.hypot(Pn[:,0]-.012,y-.040)<.042)&(z>1.76)
-    sets=[(top,6200,lambda p:.024+.012*np.clip((-p[1]-.02)/.06,0,1),hair_dir,21,.0012,.95,.9,.0004),(low,4600,lambda p:.0095+.010*np.clip((p[2]-1.70)/.035,0,1),lambda p,n:(0,.45 if p[1]>-.04 else .05,-1),22,.0012,.95,.5,.0006),(brow,560,lambda p:.0088,lambda p,n:(sx(p),0,.20-10*max(0,abs(p[0])-.036)),23,.00055,.42,.2,.0010),
-          (top,1500,lambda p:.030,lambda p,n:(1.4*math.sin(p[0]*90+p[1]*70),-.6,.6),24,.0012,1.3,.8,.0002)]
+    sets=[(brow,430,lambda p:.0082,lambda p,n:(sx(p),0,.20-10*max(0,abs(p[0])-.036)),23,.0006,.30,.2,.0008)]
+    K=np.array([.012,.046,1.800]); lift=lambda q:np.where(line_ok,.0015+.0085*np.clip((q[:,2]-1.725)/.030,0,1),0)[:,None]; line_ok=hs; PH=Pn+N*lift(Pn)
+    def goal(p,n):
+        d=p-K; d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-6; fr=np.clip((-p[:,1]-.01)/.07,0,1); d=d*[1,1,.8]; d[:,1]-=.55*fr; d[:,0]+=.75*fr; d[:,2]-=.5*np.clip((1.735-p[:,2])/.03,0,1); return d
+    end=lambda p:(p[:,2]<1.7395+.009*np.sin(p[:,0]*55+1))&(p[:,1]<-.070)
+    laid=[flow(PH,N,top,5200,goal,5,.0125,.0027,21,(.0015,.0085),end,.26),flow(PH,N,top&(y<.02),1300,goal,5,.0130,.0024,25,(.0040,.0120),end,.38),flow(PH,N,low&~((X>.070)&(y>-.034)&(y<.034)&(z<1.722)),3800,goal,3,.0052,.0019,22,(.0004,.0024),None,.22)]
     HP,HF,HU,HR,nn=[],[],[],[],len(o.data.vertices); n0=nn
     # a thin under-layer so no scalp shows between the locks
-    hf=[f for f in F if all(hs[list(f)])]; ids=np.unique(np.concatenate([np.array(f) for f in hf])); ix={int(i):k for k,i in enumerate(ids)}; HP.append(Pn[ids]+N[ids]*np.where(z[ids]>1.735,.0016,.0006)[:,None]); HF+=[tuple(ix[i]+nn for i in f) for f in hf]; HU.append(np.c_[(np.arctan2(Pn[ids,0],Pn[ids,1]-.02)*3)%1*.22+.01,np.full(len(ids),.04)]); HR.append(ids); nn+=len(ids)
-    for g,(ms,n,L,d,sd,w_,lf,gv,cu) in enumerate(sets):
-        a,b,u,r=strands(Pn,N,None,ms,n,L,d,sd,w_,4 if g in(0,3) else 3,lf,cu,gv); u=np.c_[u[:,0]*.23+.25*(0 if g==3 else g)+.01,u[:,1]]
-        if g!=2: a=clump(a,5 if g in(0,3) else 4,sd)
-        HF+=[tuple(x+nn for x in f) for f in b]; HP.append(a); HU.append(u); HR.append(r); nn+=len(a); print('hair',g,int(ms.sum()),len(b)*2)
+    hf=[f for f in F if all(hs[list(f)])]; ids=np.unique(np.concatenate([np.array(f) for f in hf])); ix={int(i):k for k,i in enumerate(ids)}; HP.append(Pn[ids]+N[ids]*np.maximum(.0006,lift(Pn)[ids])); HF+=[tuple(ix[i]+nn for i in f) for f in hf]; HU.append(np.c_[(np.arctan2(Pn[ids,0],Pn[ids,1]-.02)*3)%1*.22+.01,np.full(len(ids),.04)]); HR.append(ids); nn+=len(ids)
+    for ms,n,L,d,sd,w_,lf,gv,cu in sets:
+        a,b,u,r=strands(Pn,N,None,ms,n,L,d,sd,w_,3,lf,cu,gv); HF+=[tuple(x+nn for x in f) for f in b]; HP.append(a); HU.append(np.c_[u[:,0]*.23+.51,u[:,1]]); HR.append(r); nn+=len(a)
+    for a,b,u,r in laid: HF+=[tuple(x+nn for x in f) for f in b]; HP.append(a); HU.append(np.c_[u[:,0]*.23+.01,u[:,1]]); HR.append(r); nn+=len(a); print('hair',len(b)*2)
     HP=np.vstack(HP);HU=np.vstack(HU);HR=np.concatenate(HR); h=obj('hair',(HP-M[:3,3])@Mi[:3,:3].T,[tuple(x-n0 for x in f) for f in HF]); lay=h.data.uv_layers.new(name=o.data.uv_layers[0].name); lay.data.foreach_set('uv',HU[np.concatenate([np.array(f)-n0 for f in HF])].astype(np.float32).ravel())
     h.data.materials.append(bpy.data.materials.new('M_Toby_Hair')); h.data.polygons.foreach_set('use_smooth',[1]*len(h.data.polygons)); names=[g.name for g in o.vertex_groups]; gs={}
     for q,r in enumerate(HR):
@@ -57,5 +63,5 @@ if __name__=='__main__':
     h.matrix_world=o.matrix_world; active(o); h.select_set(True); bpy.ops.object.join(); bpy.ops.wm.save_as_mainfile(filepath=WORK+'face1.blend')
     S=128; r=np.random.default_rng(3); c=np.zeros((S,S,3))
     for g,(b,t) in enumerate((((.030,.017,.009),(.115,.066,.034)),((.026,.015,.008),(.085,.050,.026)),((.045,.026,.014),(.10,.06,.034)),((.03,.017,.009),(.1,.06,.03)))):
-        x0,x1=g*S//4,(g+1)*S//4; f=np.linspace(1,0,S)[:,None,None]; c[:,x0:x1]=(np.array(b)*(1-f)+np.array(t)*f)*(r.uniform(.55,1.35,(1,x1-x0,1)))
+        x0,x1=g*S//4,(g+1)*S//4; f=np.linspace(1,0,S)[:,None,None]; c[:,x0:x1]=(np.array(b)*(1-f)+np.array(t)*f)*(r.uniform(.45,1.45,(1,x1-x0,1)))
     save('Toby_Hair',c,np.zeros((S,S)),np.full((S,S),.85),1)

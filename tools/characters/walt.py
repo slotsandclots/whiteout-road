@@ -10,7 +10,9 @@ def eyemat(cx):
     g=n.nodes.new('ShaderNodeNewGeometry'); v=n.nodes.new('ShaderNodeVectorMath'); v.operation='SUBTRACT'; v.inputs[1].default_value=cx; n.links.new(g.outputs['Position'],v.inputs[0]); s=n.nodes.new('ShaderNodeSeparateXYZ'); n.links.new(v.outputs[0],s.inputs[0])
     c=n.nodes.new('ShaderNodeCombineXYZ'); n.links.new(s.outputs[0],c.inputs[0]); n.links.new(s.outputs[2],c.inputs[2]); l=n.nodes.new('ShaderNodeVectorMath'); l.operation='LENGTH'; n.links.new(c.outputs[0],l.inputs[0]); r=n.nodes.new('ShaderNodeValToRGB'); r.color_ramp.interpolation='LINEAR'
     e=r.color_ramp.elements; e[0].position=.0021; e[0].color=(.004,.004,.004,1); e[1].position=.0026; e[1].color=(.12,.17,.20,1)
-    for p,co in((.0052,(.16,.24,.29,1)),(.0062,(.04,.05,.06,1)),(.0068,(.62,.56,.52,1))): x=e.new(p); x.color=co
+    BR=WHO in('vivian','mara','toby')
+    if BR: e[1].color=(.030,.013,.006,1)
+    for p,co in((.0052,(.075,.034,.015,1) if BR else (.16,.24,.29,1)),(.0062,(.04,.05,.06,1)),(.0068,(.62,.56,.52,1))): x=e.new(p); x.color=co
     n.links.new(l.outputs['Value'],r.inputs[0]); n.links.new(r.outputs[0],b.inputs['Base Color']); return m
 def plaid():
     m=bpy.data.materials.new('plaidP'); m.use_nodes=True; n=m.node_tree; b=n.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=.95; 
@@ -25,9 +27,11 @@ def add_face(M=None,hair=True):
     if L[:,2].max()<1: L=np.c_[L[:,0],-L[:,2],L[:,1]]
     if L[np.argmin(np.abs(L[:,2]-1.655)+0),1]>9: pass
     if M is not None: L=skin(L,smooth_weights(L,12,.02),M)
-    o.matrix_world=Matrix.Identity(4); o.data.vertices.foreach_set('co',L.ravel()); sk=skinmat(); hid=bpy.data.materials.new('hid'); hid.use_nodes=True; t=hid.node_tree.nodes.new('ShaderNodeBsdfTransparent'); hid.node_tree.links.new(t.outputs[0],hid.node_tree.nodes['Material Output'].inputs[0])
+    o.matrix_world=Matrix.Identity(4); o.data.vertices.foreach_set('co',L.ravel()); sk=skinmat(); own=os.path.exists(TEX+'T_%s_Skin_D.png'%WHO.title())
+    def eye(k): q=L[np.unique([v for p in o.data.polygons if k in o.data.materials[p.material_index].name for v in p.vertices])]; f=q[q[:,1]<q[:,1].min()+.0015].mean(0); return eyemat((float(f[0]),float(f[1]),float(f[2])))
+    el_,er_=eye('eyeLeft'),eye('eyeRight'); hid=bpy.data.materials.new('hid'); hid.use_nodes=True; t=hid.node_tree.nodes.new('ShaderNodeBsdfTransparent'); hid.node_tree.links.new(t.outputs[0],hid.node_tree.nodes['Material Output'].inputs[0])
     for i,x in enumerate(o.data.materials):
-        k=x.name; o.data.materials[i]=tmat(k) if k.endswith('_Hair') else eyemat((.0349,-.107,1.696)) if 'eyeLeft' in k else eyemat((-.0349,-.107,1.696)) if 'eyeRight' in k else mat('teeth',(.6,.5,.38),.3) if 'teeth' in k else hid if any(q in k for q in('saliva','eyeshell','eyeEdge','Hide','eyelash')) else sk
+        k=x.name; o.data.materials[i]=tmat(k) if k.endswith('_Hair') else el_ if 'eyeLeft' in k else er_ if 'eyeRight' in k else tmat('M_%s_Skin'%WHO.title()) if own and 'head_shader' in k else mat('teeth',(.6,.5,.38),.3) if 'teeth' in k else hid if any(q in k for q in('saliva','eyeshell','eyeEdge','Hide','eyelash')) else sk
     return o,L
 def shirt_faces():
     """the part of the shirt that shows: collar, front strip and the last bit of the sleeves"""

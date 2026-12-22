@@ -12,7 +12,7 @@ for M_ in(None,arms):                                    # stay under the jacket
             q,nn,_x,d=bv.find_nearest(Vector(R[i])); sd=(Vector(R[i])-q).dot(nn)
             if sd>-.012 and d<.06: R[i]-=np.array(nn)*(sd+.012)
         R=np.where((A[:,2]>.86)[:,None],lap(R,F,2,.4)[0],R)
-mid=(np.abs(R[:,0])<.012)&(np.abs(R[:,1]+.02)<.09)&(R[:,2]<.95); web=R[mid,2].min(); L_=V[int(D['sizes'][0]):int(D['sizes'][:2].sum())]; cr=L_[(np.abs(L_[:,0])<.008)&(L_[:,2]>.5),2].min()-.004; print('crotch cloth',round(web,3),'body',round(cr,3))
+mid=(np.abs(R[:,0])<.012)&(np.abs(R[:,1]+.02)<.09)&(R[:,2]<.95)&(A[:,2]>.55); web=R[mid,2].min(); L_=V[int(D['sizes'][0]):int(D['sizes'][:2].sum())]; cr=L_[(np.abs(L_[:,0])<.008)&(L_[:,2]>.5),2].min()-.004; print('crotch cloth',round(web,3),'body',round(cr,3))
 lift=max(0,cr-web); R[:,2]+=lift*np.exp(-(R[:,0]/.040)**2)*np.clip((cr+.12-R[:,2])/(.12+lift),0,1)*(R[:,2]>web-.12); A=A.copy()       # the cloth between the thighs goes up to where the legs part
 R=trouser_folds(A,R,F,1.5*np.clip((1.0-A[:,2])/.04,0,1)); n=normals(R,F); hemd=A[:,2]-.055; R2=R+n*(.0016*np.clip(1-np.abs(hemd-.014)/.016,0,1)**.5)[:,None]
 fc=np.array([A[list(f)].mean(0) for f in F]); sx=fc[:,0]>0; lx=np.interp(fc[:,2],[.05,.5,.93],[.141,.123,.10]); yy=np.interp(fc[:,2],[.05,.5,.93,1.08],[.02,-.02,-.02,-.03]); reg=sx*2+(fc[:,1]<yy)

@@ -14,12 +14,21 @@ def loops_of(be):
             L.append(q[0]);seen.add(q[0])
         out.append(np.array(L))
     return out
+def open_cuffs(A,R,F,at=.86):
+    """a sleeve the simulation left closed over the hand is cut off at the wrist"""
+    E_,H_=B[bi('lowerarm_l')][:3,3],B[bi('hand_l')][:3,3]; d=(H_-E_)/np.linalg.norm(H_-E_); q=np.c_[np.abs(A[:,0]),A[:,1:]]; t=(q-E_)@d-np.linalg.norm(H_-E_)*at; off=np.linalg.norm(q-E_-((q-E_)@d)[:,None]*d,axis=1)
+    from collections import Counter
+    c=Counter(tuple(sorted((f[i],f[(i+1)%len(f)]))) for f in F for i in range(len(f))); b=np.array([k for k,n in c.items() if n==1]); 
+    if (np.abs(q[b[:,0],2]-H_[2])<.12).any(): return A,R,F
+    G=[f for f in F if not(t[list(f)].mean()>0 and off[list(f)].mean()<.085 and q[list(f),0].mean()>E_[0])]; print('cuffs opened',len(F)-len(G)); u=np.unique(np.concatenate([np.array(f) for f in G])); ix={int(i):k for k,i in enumerate(u)}; return A[u],R[u],[tuple(ix[i] for i in f) for f in G]
 class Coat:
     def __init__(s):
-        J=np.load(WORK+'coat_sim.npz'); s.arms=J['arms']; A,R=J['A'],J['R']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]; NS,NP=int(D['sizes'][0]),int(D['sizes'][1])
+        J=np.load(WORK+'coat_sim.npz'); s.arms=J['arms']; A,R=J['A'],J['R']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]; A,R,F=open_cuffs(A,R,F); NS,NP=int(D['sizes'][0]),int(D['sizes'][1])
         w=sleeve_weights(R,A,F,J['Q'],NS,on_sleeve(A,F)); hip=B[bi('thigh_l')][2,3]; s.S,s.E,s.H,s.N=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l','neck_01')]
         k=np.clip((hip+.10-A[:,2])/.22,0,1)*(np.abs(A[:,0])<.36); k=k*k*(3-2*k); L=slice(NS,NS+NP); wl=smooth_weights(R,60,.075,cKDTree(V[L]),W[L]); s.w=w*(1-k[:,None])+wl*k[:,None]       # the skirt of a long coat goes with the legs
-        s.R,bd,be=lap(R,F,3,.4); s.A=lap(A,F,10,.5)[0]; s.R=np.where(bd[:,None],lap(s.R,F,10,.5)[0],s.R); s.F=F
+        if WHO=='irene':      # her arms came out of the sleeves while the coat fell: below the shoulder the sleeve follows the arm from its start shape, with folds of its own
+            q=np.c_[np.abs(A[:,0]),A[:,1:]]; dr=(s.E-s.S)/np.linalg.norm(s.E-s.S); al=(q-s.S)@dr; m=on_sleeve(A,F)*np.clip((al-.03)/.14,0,1); m=(m*m*(3-2*m))[:,None]; nn=normals(A,F); nn=nn if (nn*(A-A.mean(0))).sum()>0 else -nn; an=np.arctan2(A[:,1]-s.E[1],A[:,2]-1.2); el=np.linalg.norm(s.E-s.S); fo=.0050*np.maximum(0,np.sin(al*2*np.pi/.055+1.6*np.sin(an+A[:,0]*5)))**1.5*np.exp(-((al-el)/.10)**2)+.0030*np.sin(al*70+an*2); R=R*(1-m)+skin(A+nn*(.004+fo)[:,None],w,s.arms)*m
+        s.R,bd,be=lap(R,F,{'irene':14,'vivian':9,'mara':9}.get(WHO,3),.5 if WHO!='dale' else .4); s.A=lap(A,F,10,.5)[0]; s.R=np.where(bd[:,None],lap(s.R,F,10,.5)[0],s.R); s.F=F
         if (normals(s.R,F)*(s.R-s.R.mean(0))).sum()<0: s.F=[f[::-1] for f in F]
         s.n=normals(s.R,s.F); lo=[l for l in loops_of(be) if len(l)>14]; c=[s.A[l].mean(0) for l in lo]; s.neck=lo[int(np.argmax([q[2] for q in c]))]; s.hem=lo[int(np.argmin([q[2] for q in c]))]; s.cuffs=[l for l,q in zip(lo,c) if abs(q[0])>.28]; print('edges',[(len(l),q.round(2).tolist()) for l,q in zip(lo,c)])
         d=lambda l:cKDTree(s.R[l]).query(s.R)[0]; s.dH,s.dN,s.dC=d(s.hem),d(s.neck),np.minimum(*[d(l) for l in s.cuffs])

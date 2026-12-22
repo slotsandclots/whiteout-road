@@ -193,7 +193,12 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 			Made = C;
 		}
 		const FWRJ& Mats = Part[TEXT("mats")];
-		for (int32 i = 0; i < Mats.Len(); ++i) { if (UMaterialInterface* M = RealMaterial(Mats[i])) { Made->SetMaterial(i, M); } }
+		for (int32 i = 0; i < Mats.Len(); ++i)
+		{
+			// our own faces name the slot: Unreal does not always keep the order Blender wrote them in
+			const int32 Named = Mats[i].Has(TEXT("slot")) ? Made->GetMaterialIndex(FName(*Mats[i][TEXT("slot")].S())) : INDEX_NONE;
+			if (UMaterialInterface* M = RealMaterial(Mats[i])) { Made->SetMaterial(Named == INDEX_NONE ? i : Named, M); }
+		}
 		Made->SetLightingChannels(true, true, false);
 		Made->RegisterComponent();
 		Keep(Made);
