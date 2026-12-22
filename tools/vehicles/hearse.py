@@ -25,21 +25,21 @@ def shell():
     S = [(-3.10, .30), (2.80, .30), (2.86, hood_z(2.84))] + [(x, hood_z(x)) for x in (2.4, 1.9, 1.5)] + [(1.06, .955), (.42, 1.525), (-3.00, 1.525), (-3.12, .95)]
     fd = P2([(-.42, .34), (1.02, .34), (1.05, .60), (1.04, .93), (.415, 1.475), (-.42, 1.475)], .04); fw = P2([(-.36, .965), (.93, .965), (.375, 1.435), (-.36, 1.435)], .035)
     rd = P2([(-1.36, .34), (-.49, .34), (-.49, 1.475), (-1.36, 1.475)], .04); rw = P2([(-1.30, .965), (-.55, .965), (-.55, 1.435), (-1.30, 1.435)], .035); lw = P2([(-2.62, .975), (-1.47, .975), (-1.47, 1.435), (-2.56, 1.435)], .06)
-    fa, ra = disc(FA, R + .01, .425), disc(RA, R + .01, .425).intersection(P2([(-2.6, 0), (-1.4, 0), (-1.4, .70), (-2.6, .70)], 0))
+    fa, ra = disc(FA, R + .01, .425), P2([(-2.52, -.2), (-1.52, -.2), (-1.545, .30), (-1.66, .715), (-2.38, .715), (-2.495, .30)], .12)
     with both():
         panel(P2(S, .015).difference(fa).difference(ra).difference(fd.buffer(.0045)).difference(rd.buffer(.0045)).difference(lw), S_(0), .03, 'paint', .005, .09)
         for d, w in ((fd, fw), (rd, rw)): panel(d.difference(w), S_(.001), .035, 'paint', .005, .08); panel(d.buffer(.02).difference(d.buffer(-.02)), S_(-.036), .012, 'rubber', .003, .2); pane(w, S_, seal='chrome', w=.012)
         pane(lw, S_, seal='chrome', w=.012)
         for x, z1 in ((FA, 172), (RA, 0)):
             if z1: tube([(x + .427 * math.cos(a), ys(x + .427 * math.cos(a), R + .427 * math.sin(a)) + .002, R + .01 + .427 * math.sin(a)) for a in np.radians(np.linspace(-6, 186, 32))], .010, 'chrome', .0001, 8)
-            else: tube([(x + dx, ys(x + dx, .7) + .002, .703) for dx in np.linspace(-.27, .27, 8)], .009, 'chrome', .0001, 8)
+            else: tube([(-u, ys(-u, v) + .002, v) for u, v in sorted(ring(ra.exterior, .03).tolist(), key=lambda p: math.atan2(p[1] - .32, p[0] + RA)) if v > .325], .009, 'chrome', .0001, 8)
             arch(x, R + .01, .44, .50, .955)
         # bright lines: along the shoulder, the sill and a rubbing strip
         for a, b in ((-3.10, -1.368), (-1.352, -.497), (-.481, 1.03), (1.045, 2.82)):
             tube([(x, ys(x, .885) + .003, .885) for x in np.linspace(a, b, 7)], .0065, 'chrome', .0001, 8)
             if b < 1.04 and a > -1.4 or a > 2: tube([(x, ys(x, .36) + .003, .36) for x in np.linspace(a, b, 7)], .010, 'chrome', .0001, 8)
         [tube([(a, ys(a, .31) - .004, .305), (b, ys(b, .31) - .004, .305)], .012, 'steel', n=8) for a, b in ((-3.08, -2.47), (-1.57, 1.43), (2.30, 2.78))]
-        for a, b in ((-3.0, -2.47), (-1.57, -1.37), (-1.35, -.50), (-.48, 1.02), (1.05, 1.42), (2.31, 2.80)): V = [(x, ys(x, .56) + o, z) for x in np.linspace(a, b, 5) for z, o in ((.535, .001), (.542, .012), (.578, .012), (.585, .001))]; add(V, [(i * 4 + j, i * 4 + 4 + j, i * 4 + 5 + j, i * 4 + 1 + j) for i in range(4) for j in range(3)] + [(0, 1, 2, 3), (16, 19, 18, 17)], 'rubber')
+        for a, b in ((-3.0, -2.49), (-1.55, -1.37), (-1.35, -.50), (-.48, 1.02), (1.05, 1.42), (2.31, 2.80)): V = [(x, ys(x, .56) + o, z) for x in np.linspace(a, b, 5) for z, o in ((.535, .001), (.542, .012), (.578, .012), (.585, .001))]; add(V, [(i * 4 + j, i * 4 + 4 + j, i * 4 + 5 + j, i * 4 + 1 + j) for i in range(4) for j in range(3)] + [(0, 1, 2, 3), (16, 19, 18, 17)], 'rubber')
         handle(-.29, ys(-.3, .82), .82); handle(-1.20, ys(-1.2, .82), .82)
         # mirror
         box((.93, .985, 1.0), (.09, .05, .05), 'paint', .012); box((.92, 1.075, 1.03), (.10, .17, .115), 'paint', .03, seg=3); box((.866, 1.075, 1.03), (.004, .145, .092), 'mirror', .001)
@@ -64,6 +64,11 @@ def shell():
     front(); back(); under(); inside()
 
 
+def surround(x, y, z, w, h, t, d):
+    """a chrome frame of four bars, w wide and h high outside, t thick and d deep"""
+    for q in (1, -1): box((x, y, z + q * (h - t) / 2), (d, w, t), 'chrome', t * .3); box((x, y + q * (w - t) / 2, z), (d - .002, t, h - t), 'chrome', t * .3)
+
+
 def front():
     X = 2.86; box((X - .05, 0, .66), (.06, 1.80, .42), 'black', .01)
     panel(poly([(-.925, .795), (.925, .795), (.915, .895), (-.915, .895)], .01), lambda y, z: (X + .002 - .05 * (y / .92) ** 4, y, z), .04, 'paint', .008, .08); box((X - .03, 0, .57), (.05, 1.80, .06), 'chrome', .01)
@@ -73,8 +78,8 @@ def front():
     for z in (.575, .68, .785): box((X + .042, 0, z), (.03, .66, .008), 'chrome', .002, seg=1)
     tube([(X + .02, 0, .925), (X + .03, 0, .965)], .006, 'chrome'); lathe([(.030, 0), (.034, .004), (.034, .010), (.030, .013), (.026, .010), (.026, .004), (.030, 0)], (X + .024, 0, .995), (1, 0, 0), 'chrome', 28, cap=False)
     for s in (1, -1):
-        box((X + .005, s * .645, .69), (.06, .50, .23), 'chrome', .02, seg=3); box((X + .032, s * .645, .69), (.02, .46, .19), 'black', .012)
-        for y in (.53, .745): box((X + .045, s * y, .69), (.035, .195, .135), 'chrome', .016, seg=3); box((X + .060, s * y, .69), (.022, .175, .115), 'lens', .016, seg=3)
+        surround(X + .010, s * .645, .69, .50, .23, .020, .050); box((X + .005, s * .645, .69), (.02, .46, .19), 'black', .006)
+        for y in (.53, .745): surround(X + .047, s * y, .69, .196, .136, .013, .050); headlight(rect(s * y - .086, .634, s * y + .086, .746, .014), lambda off: (lambda a, b: (X + .068 + off, a, b)), n=16)
         box((2.805, s * (ys(2.80, .69) - .005), .69), (.13, .03, .20), 'chrome', .01, (0, 0, s * -6)); box((2.805, s * (ys(2.80, .69) + .010), .69), (.105, .02, .165), 'amber', .008, (0, 0, s * -6), 3)
         box((X + .115, s * .55, .42), (.04, .26, .07), 'chrome', .01); box((X + .135, s * .55, .42), (.012, .23, .045), 'amber', .008, seg=3); box((X + .15, s * .27, .455), (.07, .07, .16), 'rubber', .018, seg=3)
     bumper(1, X + .08, .44); box((X + .150, 0, .38), (.01, .31, .15), 'signplate', .003); text('REST 01', .062, 'markdark', lambda u, v: (X + .1562, u, .38 + v))
@@ -82,7 +87,7 @@ def front():
 
 
 def bumper(s, x, z):
-    P = smooth_path([(x - s * .42, -.985, z), (x - s * .10, -.975, z), (x, -.80, z), (x + s * .03, 0, z), (x, .80, z), (x - s * .10, .975, z), (x - s * .42, .985, z)], .16)
+    P = smooth_path([(x - s * .52, -.88, z), (x - s * .40, -.975, z), (x - s * .10, -.975, z), (x, -.80, z), (x + s * .03, 0, z), (x, .80, z), (x - s * .10, .975, z), (x - s * .40, .975, z), (x - s * .52, .88, z)], .16)
     P = P if s > 0 else P[::-1]; sweep(P, [(-.04, -.085), (.018, -.085), (.034, -.05), (.036, 0), (.034, .05), (.018, .085), (-.04, .085)], 'chrome'); sweep([p + Vector((s * .036, 0, 0)) for p in P[8:-8]], [(-.004, -.014), (.008, -.010), (.008, .010), (-.004, .014)], 'rubber')
 
 
@@ -145,14 +150,17 @@ def inside():
 def lilies():
     """funeral flowers along the glass, stiff with frost"""
     rng = np.random.default_rng(8)
-    for i in range(13):
-        x = -2.55 + i * .088 + rng.normal(0, .015); y = .685 + rng.normal(0, .02); z0 = .665; top = Vector((x + rng.normal(0, .06), y + rng.uniform(-.02, .05), rng.uniform(.90, 1.10))); tube([(x, y, z0), ((x + top.x) / 2, y - .02, (z0 + top.z) / 2), top], .0035, 'leaf', .08, 5)
-        d = Vector((rng.normal(0, .5), rng.uniform(-.7, .5), rng.uniform(.3, 1))).normalized(); u, v, d = basis(d)
+    for i in range(17):
+        x = -2.56 + i * .067 + rng.normal(0, .015); y = .685 + rng.normal(0, .02); z0 = .665; top = Vector((x + rng.normal(0, .06), y + rng.uniform(-.02, .05), rng.uniform(1.00, 1.22))); tube([(x, y, z0), ((x + top.x) / 2, y - .02, (z0 + top.z) / 2), top], .0035, 'leaf', .08, 5)
+        d = Vector((rng.normal(0, .6), rng.uniform(-.4, 1.0), rng.uniform(-.5, .6))).normalized(); u, v, d = basis(d)
+        if i % 4 == 3:           # still a bud
+            lathe([(0, 0), (.008, .01), (.014, .045), (.011, .085), (0, .11)], top, d, 'lily', 10); continue
+        for k in range(5): a = k * 1.257; e = top + d * .075 + (u * math.cos(a) + v * math.sin(a)) * .018; tube([top, e], .0012, 'leaf', n=4); lathe([(0, -.006), (.0035, 0), (0, .006)], e, u, 'amberpaint', 6)
         for k in range(6):          # six petals, bent back at the tips
             a = k * math.pi / 3; o = u * math.cos(a) + v * math.sin(a); s = d.cross(o); V = []
-            for t, w, out, up in ((0, .003, .004, 0), (.25, .012, .012, .025), (.55, .017, .030, .050), (.8, .011, .055, .060), (1, .001, .075, .050)): V += [top + o * out + d * up - s * w, top + o * (out + .003) + d * (up - .003), top + o * out + d * up + s * w]
+            for t, w, out, up in ((0, .004, .005, 0), (.25, .017, .015, .040), (.55, .026, .040, .078), (.8, .018, .078, .092), (1, .001, .108, .072)): V += [top + o * out + d * up - s * w, top + o * (out + .004) + d * (up - .007), top + o * out + d * up + s * w]
             F = [(j * 3 + q, j * 3 + q + 1, j * 3 + q + 4, j * 3 + q + 3) for j in range(4) for q in range(2)]; q = add(V, F, 'lily', fix=False); e = q.data.copy(); e.flip_normals(); b = bpy.data.objects.new('p', e); b['group'] = 'body'; bpy.context.collection.objects.link(b)
-        for k in range(3):
+        for k in range(2):
             c = Vector((x, y, rng.uniform(.70, .90))); o = Vector((rng.normal(), rng.normal() * .4, rng.uniform(.2, .8))).normalized(); s = o.cross(Vector((0, 0, 1))).normalized(); V = [c, c + o * .06 + s * .012, c + o * .13, c + o * .06 - s * .012]; add(V + V, [(0, 1, 2, 3), (7, 6, 5, 4)], 'leaf', fix=False)
 
 

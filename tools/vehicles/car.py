@@ -98,6 +98,17 @@ def arch(x, z, r, y0, y1, m='steel'):
     o = add(V, F, m, fix=False); me = o.data.copy(); me.flip_normals(); d = bpy.data.objects.new('p', me); d['group'] = GROUP[0]; bpy.context.collection.objects.link(d); return o
 
 
+def headlight(shape, surf, body='body', deep=.055, n=22):
+    """a lamp behind ribbed glass: bright bowl, bulb with its cap. surf(off): the surface the glass lies in"""
+    x0, y0, x1, y1 = shape.bounds; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; V, F = [], []; grp(body); f = surf(0); S = shape.buffer(-.002); q = ring(S.exterior, .012); k = 7
+    nrm = (Vector(f(cx + .001, cy)) - Vector(f(cx, cy))).cross(Vector(f(cx, cy + .001)) - Vector(f(cx, cy))).normalized()
+    for t in np.linspace(1, .06, k): V += [Vector(f(cx + (a - cx) * t, cy + (b - cy) * t)) - nrm * (.006 + deep * (1 - t ** 2)) for a, b in q]
+    m = len(q); F = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(k - 1) for j in range(m)]; o = add(V, F, 'chrome', fix=False)
+    if o.data.polygons[0].normal.dot(nrm) < 0 and o.data.polygons[-1].normal.dot(nrm) < 0: o.data.flip_normals()
+    c = Vector(f(cx, cy)); lathe([(.011, 0), (.013, .012), (.013, .024), (.008, .032), (0, .034)], c - nrm * (deep + .004), nrm, 'lens', 18); lathe([(0, .0385), (.0125, .0375), (.0135, .030), (.0125, .028)], c - nrm * (deep + .004), nrm, 'chrome', 18, cap=False)
+    grp('trans'); w = x1 - x0; panel(S, lambda u, v: Vector(f(u, v)) + nrm * (.0018 * math.sin((u - x0) / w * math.pi * 2 * n) * (1 if abs(v - cy) < (y1 - y0) * .42 else 0)), .004, 'headglass', .0015, .0055, back=False); grp(body)
+
+
 def handle(x, y, z, L=.15, m='chrome'):
     box((x, y - .006, z), (L + .03, .016, .055), 'black', .006); tube([(x - L / 2, y - .005, z), (x - L / 2, y + .022, z), (x + L / 2, y + .022, z), (x + L / 2, y - .005, z)], .008, m, .015, 8)
 

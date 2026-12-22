@@ -4,7 +4,7 @@ SETS = {'TentCloth': (['cloth'], 2048), 'TentThings': (['things'], 1024)}
 WHEELSETS = (); WHEELS = {}
 PARTS = {'SM_Tent_Cloth': ['TentCloth'], 'SM_Tent_Things': ['TentThings']}; TRANS = 'SM_Tent_Trans'; SNOW = {'snow': 'SM_Tent_Snow'}
 PAINT = (.10, .10, .06); SPRAY = (); SEAMS = ((1.70, .5), (2.7, .4)); LOW = .9
-LAMPS = [(2.9, .0, -5)]; CABIN = (.3, 0, 2.05); GLOW = [((-1.2, -.3, 1.6), (1, .62, .28))]; GROUND = -9
+LAMPS = [(2.9, .0, -5)]; CABIN = (.3, 0, 2.05); GLOW = [((-1.7, -.55, .5), (1, .62, .28))]; GROUND = -9
 VIEWS = {'q': ((8.0, 5.4, 1.9), (0, 0, 1.2), 42), 'back': ((-7.4, -5.6, 2.2), (0, 0, 1.2), 42), 'side': ((0, 10, 1.7), (0, 0, 1.3), 44), 'nose': ((5.4, 1.0, 1.6), (0, 0, 1.2), 34), 'inside': ((2.2, .1, 1.7), (-1.5, 0, 1.0), 19)}
 LX, LY, EZ, RZ = 2.6, 2.2, 1.68, 2.72
 POLES = (-2.55, 0, 2.55)
@@ -57,6 +57,15 @@ def canvas():
                 z = 1.99 * v; tie = math.exp(-((z - 1.15) / .33) ** 2); half = .27 * (1 - .74 * tie) * (.85 + .3 * (z < 1.1)); y = q * (door + .06) + (u - .5) * 2 * half * s * 1.0; a = math.sin(u * math.pi * 7 + z * .6); return (X + s * (.07 + .05 * tie + (.055 - .02 * tie) * a + .02 * noise3((u * 3, z, q), 2, 3)), y, z + .008)
             cloth(g, 46, 40); grp('cloth'); tube([(X + s * (.12 + .075 * math.sin(t)), q * (door + .06) + .085 * math.cos(t), 1.15 + .008 * math.sin(3 * t)) for t in np.linspace(0, 2 * math.pi, 15)], .008, 'rope', .0001, 6)
     end(LX, 1, .62); end(-LX, -1, 0)
+    # corners: a strip laced round where two walls meet
+    for X, s in ((LX, 1), (-LX, -1)):
+        for q in (1, -1):
+            def c(u, v, X=X, s=s, q=q):
+                h = max(0, v); z = -.02 + (eave(q, X) + .0) * v; a = Vector((X - s * .16, wall_y(q, X - s * .16, h) + q * .012, z)); b = Vector((X + s * (.115 + .05 * (1 - v)), q * (abs(wall_y(1, X * .98, h)) + .075), z)); e = Vector((X + s * (.055 + .05 * (1 - v) + .04 * math.sin(math.pi * v) + .022), q * (LY - .20), z)); return a * (1 - u) ** 2 + b * 2 * u * (1 - u) * 1 + e * u * u
+            cloth(c if s * q < 0 else (lambda u, v, c=c: c(1 - u, v)), 10, 26); grp('cloth')
+    # a strip sewn over the tops of the door cloths
+    def head(u, v): y = (2 * u - 1) * 1.02; return (LX + .035 + .155 * math.sin((1 - v) * 1.45) ** .8 + .010 * math.sin(y * 16) * (1 - v), y, 1.84 + .24 * v + .012 * math.cos(y * 7))
+    cloth(head, 60, 8); grp('cloth'); [bolt((LX + .05, y, 2.065), (1, 0, .3), .012, 'bare') for y in np.linspace(-.95, .95, 9)]
     # ridge seam and patches
     grp('cloth')
     for x, t, s, w, h in ((-1.3, .45, 1, .24, .18), (1.7, .7, -1, .20, .26)): panel(rect(x - w / 2, t - h / 4, x + w / 2, t + h / 4, .01), (lambda s: lambda u, v: roof(s, u, -v if 0 else v, .010))(s) if s < 0 else (lambda u, v: roof(1, -u if 0 else u, v, .010)), .003, 'canvas', .001, .05)
@@ -101,8 +110,8 @@ def things():
     for a, b in ((2.12, -1.55), (2.10, -1.80)): box((a, b, .24), (.34, .17, .44), 'oxygen', .03, seg=3); tube([(a - .10, b, .46), (a - .10, b, .51), (a + .08, b, .51), (a + .08, b, .46)], .011, 'oxygen', .03, 8)
     lathe([(0, 0), (.13, .01), (.17, .06), (.18, .4), (.16, .62), (.07, .70), (.05, .74), (.08, .80), (0, .79)], (1.35, -.95, .0), (.12, .05, 1), 'canvas', 22)
     # iron stove with a pipe that goes out through the back
-    sx = -2.05; lathe([(0, .16), (.19, .16), (.21, .19), (.21, .62), (.19, .66), (.05, .70), (0, .70)], (sx, 0, 0), (0, 0, 1), 'steel', 30); [tube([(sx + .15 * math.cos(a), .15 * math.sin(a), .18), (sx + .20 * math.cos(a), .20 * math.sin(a), 0)], .014, 'steel', n=8) for a in (.8, 2.4, 3.9, 5.5)]
-    box((sx + .205, 0, .36), (.03, .17, .17), 'steel', .01); [box((sx + .222, 0, .32 + i * .035), (.006, .11, .014), 'amber', .002) for i in range(3)]; tube([(sx, 0, .69), (sx, 0, 1.55), (-3.0, 0, 1.75), (-3.0, 0, 2.75)], .055, 'steel', .12, 16); lathe([(.0, .10), (.10, .03), (.10, .02), (0, .06)], (-3.0, 0, 2.76), (0, 0, 1), 'steel', 20); lathe([(.055, 0), (.13, 0), (.13, .012), (.055, .012)], (-2.68, 0, 1.688), (-1, 0, .2), 'alu', 24, cap=False)
+    sx = -2.05; SY = -.55; lathe([(0, .16), (.19, .16), (.21, .19), (.21, .62), (.19, .66), (.05, .70), (0, .70)], (sx, SY, 0), (0, 0, 1), 'steel', 30); [tube([(sx + .15 * math.cos(a), SY + .15 * math.sin(a), .18), (sx + .20 * math.cos(a), SY + .20 * math.sin(a), 0)], .014, 'steel', n=8) for a in (.8, 2.4, 3.9, 5.5)]
+    box((sx + .205, SY, .36), (.03, .17, .17), 'steel', .01); [box((sx + .222, SY, .32 + i * .035), (.006, .11, .014), 'amber', .002) for i in range(3)]; tube([(sx, SY, .69), (sx, SY, 1.55), (-3.0, SY, 1.75), (-3.0, SY, 2.75)], .055, 'steel', .12, 16); lathe([(.0, .10), (.10, .03), (.10, .02), (0, .06)], (-3.0, SY, 2.76), (0, 0, 1), 'steel', 20); lathe([(.055, 0), (.13, 0), (.13, .012), (.055, .012)], (-2.68, SY, 1.688), (-1, 0, .2), 'alu', 24, cap=False)
     # lantern under the ridge, over the middle
     z = 2.02; tube([(.3, 0, 2.50), (.3, 0, z + .16)], .003, 'steel', n=5); tube([(.3 + .06 * math.cos(a), .06 * math.sin(a), z + .06 + .10 * math.sin(max(0, math.pi * 1))) for a in np.linspace(0, 6.28, 12)], .003, 'steel', .0001, 5); lathe([(0, .12), (.05, .10), (.062, .06), (.03, .05)], (.3, 0, z), (0, 0, 1), 'steel', 22); lathe([(.030, .05), (.045, .0), (.036, -.07), (.03, -.08)], (.3, 0, z), (0, 0, 1), 'lens', 22, cap=False); lathe([(.03, -.08), (.062, -.085), (.066, -.14), (.05, -.16), (0, -.16)], (.3, 0, z), (0, 0, 1), 'steel', 22)
     for k in range(4): a = k * math.pi / 2; tube([(.3 + .056 * math.cos(a), .056 * math.sin(a), z + .06), (.3 + .060 * math.cos(a), .060 * math.sin(a), z - .09)], .0025, 'steel', n=5)
@@ -116,12 +125,12 @@ def snow():
     grp('snow')
     for s in (1, -1):
         for t0, t1, a, b, h, sd in ((.02, .93, -2.55, -.15, .15, 1), (.30, .99, .10, 2.5, .13, 2)):
-            sh = poly([(a, s * t0 * LY), (b, s * t0 * LY), (b, s * t1 * LY), (a, s * t1 * LY)], .10); drift(rough(sh, .22, 1.5, sd), lambda x, y, s=s: roof(s, x, abs(y) / (LY * 1.05)), h=h, seed=sd + (s > 0) * 4, edge=.20, step=.06, lump=.5)
-        # slid off and blown up against the walls
-        drift(poly([(-3.3, s * 2.29), (3.0, s * 2.29), (2.9, s * 2.75), (.9, s * 3.15), (-1.1, s * 2.95), (-3.2, s * 3.2)], .10), lambda x, y, s=s: (x, y, max(-.05, (.46 + .10 * math.sin(x * 1.7 + s)) * max(0, 1 - (abs(y) - 2.27) / .85) ** 1.7 * min(1, max(0, (3.05 - abs(x)) / .7)) - .04)), h=.05, seed=9 + s, edge=.12, step=.07, lump=.9)
-    drift(poly([(-2.69, -2.7), (-3.45, -2.6), (-3.4, -.4), (-3.6, 1.1), (-3.45, 2.6), (-2.69, 2.7)], .10), lambda x, y: (x, y, max(-.05, (.44 + .08 * math.sin(y * 2)) * max(0, 1 - (abs(x) - 2.68) / .75) ** 1.7 * min(1, max(0, (2.75 - abs(y)) / .5)) - .04)), h=.05, seed=20, edge=.12, step=.07, lump=.9)
-    for s in (1, -1): drift(poly([(2.69, s * .95), (3.2, s * 1.0), (3.45, s * 1.9), (3.3, s * 2.6), (2.69, s * 2.7)], .10), lambda x, y: (x, y, max(-.05, .34 * max(0, 1 - (abs(x) - 2.68) / .7) ** 1.6 * min(1, max(0, (abs(y) - 1.0) / .6)) * min(1, max(0, (2.7 - abs(y)) / .4)) - .04)), h=.045, seed=30 + s, edge=.10, step=.06, lump=.9)
-    icicles([((-2.5, s * 2.31, EZ - .27), (5, 0, 0), 9, .8) for s in (1, -1)])
+            sh = poly([(a, s * t0 * LY), (b, s * t0 * LY), (b, s * t1 * LY), (a, s * t1 * LY)], .10); drift(rough(sh, .22, 1.5, sd), lambda x, y, s=s: roof(s, x, abs(y) / (LY * 1.05)), h=h, seed=sd + (s > 0) * 4, edge=.34, step=.05, lump=.6, soft=True)
+        # slid off and blown up against the walls, round the corners as well
+        def bank(x, y):
+            d = math.hypot(max(0, abs(x) - LX - .10), max(0, abs(y) - LY - .07)); w = .46 + .09 * math.sin(x * 1.7 + s * 2) + .07 * math.sin(y * 2.1); door = 1 if x < 2.6 else min(1, max(0, (abs(y) - .95) / .75)); return (x, y, max(-.05, w * max(0, 1 - d / .90) ** 1.7 * door - .035))
+        drift(poly([(2.74, s * .92), (2.74, s * 2.30), (-2.72, s * 2.30), (-2.72, -s * .02), (-3.70, -s * .02), (-3.65, s * 3.05), (-3.3, s * 3.25), (3.3, s * 3.25), (3.68, s * 3.0), (3.65, s * .92)], .04), bank, h=.045, seed=9 + s, edge=.05, step=.065, lump=.9)
+    icicles([((x, roof(s, x, 1)[1] + s * .012, roof(s, x + .11, 1)[2] - .150), (.22, 0, 0), 1, .7) for s in (1, -1) for x in (-2.4, -1.8, -1.35, -.9, -.2, .5, 1.1, 1.5, 2.2)])
 
 
 if __name__ == '__main__':

@@ -6,7 +6,7 @@ Textures per set: D colour under the paint, ORM = paint mask, roughness, metal, 
 import sys, importlib, json
 from kit import *
 import weather
-KEEP = ('glass', 'lens', 'amber', 'lampred', 'reverse', 'snow', 'ice')         # these stay plain materials
+KEEP = ('glass', 'headglass', 'lens', 'amber', 'lampred', 'reverse', 'snow', 'ice')         # these stay plain materials
 
 
 def split(o, names, new):

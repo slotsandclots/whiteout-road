@@ -9,7 +9,7 @@ TABLE = {
     'steel':      ((.022, .022, .025), .62, .2, 0, .5, .7, 1.0, .3),
     'bare':       ((.34, .33, .32), .42, .9, 0, .3, .75, .5, .5),
     'alu':        ((.50, .51, .53), .36, .95, 0, 0, 0, 1.0, .15),
-    'chrome':     ((.60, .61, .63), .20, 1, 0, 0, .22, .7, .05),
+    'chrome':     ((.62, .63, .65), .13, 1, 0, 0, .18, .38, .04),
     'mirror':     ((.75, .78, .80), .05, 1, 0, 0, 0, .15, 0),
     'rim':        ((.52, .52, .50), .45, .1, 0, .5, .6, 1.0, .2),
     'rubber':     ((.018, .018, .019), .82, 0, 0, 0, 0, .75, .35),
@@ -94,6 +94,8 @@ def nodes(m, out='look', paint=None, lit=0):
             if hasattr(x, 'links'): L(x, n.inputs[i])
             else: n.inputs[i].default_value = (*x, 1)
         return n.outputs[2]
+    if name == 'headglass':
+        B.inputs['Base Color'].default_value = (.92, .95, .95, 1); B.inputs['Roughness'].default_value = .04; B.inputs['Transmission Weight'].default_value = 1; B.inputs['IOR'].default_value = 1.25; return
     if name in ('glass',):
         B.inputs['Base Color'].default_value = (.75, .85, .83, 1); B.inputs['Roughness'].default_value = .04; B.inputs['Transmission Weight'].default_value = 1; B.inputs['IOR'].default_value = 1.12
         d = N('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = (.35, .37, .38, 1); s = N('ShaderNodeMixShader')

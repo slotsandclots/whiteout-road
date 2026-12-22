@@ -251,7 +251,7 @@ def rough(shape, amp=.10, size=2.5, seed=0):
     g = Polygon(out).buffer(-.012).buffer(.024).buffer(-.012); return max(g.geoms, key=lambda a: a.area) if hasattr(g, 'geoms') else g
 
 
-def drift(shape, base, m='snow', h=.05, step=.035, edge=.06, seed=0, lump=.35, lean=(0, 0)):
+def drift(shape, base, m='snow', h=.05, step=.035, edge=.06, seed=0, lump=.35, lean=(0, 0), soft=False):
     """Snow lying on something: thickest in the middle, rounded at the rim. base(u,v) -> xyz of what it lies on"""
     x0, y0, x1, y1 = shape.bounds; pts, ed = [], []
     c = ring(shape.exterior, step); pts = [tuple(p) for p in c]; ed = [(i, (i + 1) % len(c)) for i in range(len(c))]
@@ -262,7 +262,7 @@ def drift(shape, base, m='snow', h=.05, step=.035, edge=.06, seed=0, lump=.35, l
     v, _, f, *_ = delaunay_2d_cdt([Vector(p) for p in pts], ed, [], 0, 1e-7); full = prep(shape)
     V = []
     for a in v:
-        d = shape.exterior.distance(Point(a.x, a.y)); q = min(1, d / edge); q = math.sqrt(max(0, 1 - (1 - q) ** 2))
+        d = shape.exterior.distance(Point(a.x, a.y)); q = min(1, d / edge); q = q * q * (3 - 2 * q) if soft else math.sqrt(max(0, 1 - (1 - q) ** 2))
         b = Vector(base(a.x, a.y)); n = noise3(b, 3.2, seed) + .5 * noise3(b, 9, seed)
         V.append(b + Vector((lean[0], lean[1], 1)) * (q * h * (1 + lump * n)) - Vector((0, 0, .004)))
     F = [t for t in f if full.contains(Point(np.mean([(v[i].x, v[i].y) for i in t], 0)))]

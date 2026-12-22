@@ -49,6 +49,7 @@ def shell():
         box((-2.93, .62, 2.30), (.06, .20, .13), 'chrome', .018); box((-2.955, .62, 2.30), (.04, .17, .10), 'lampred', .018, seg=3)
     # raised roof, windscreen
     dome(-2.955, .80, .925, 2.02, .60, 'paint', .13, .30, front=.38, crown=.02)
+    dome(-2.90, .70, .845, 2.02, .53, 'cabinet', .13, .30, front=.38).data.flip_normals()          # its lining
     o = [(-.965, 1.20), (.965, 1.20), (.905, 2.03), (-.905, 2.03)]; op = poly([(-.90, 1.255), (.90, 1.255), (.845, 1.945), (-.845, 1.945)], .07)
     panel(poly(o, .01).difference(op), lambda y, z: ws(y, z), .035, 'paint', .005, .09); pane(op, lambda off: (lambda y, z: ws(y, z, off)))
     wiper(ws(.70, 1.29), ws(.10, 1.36), (1.47, .20, 1.215)); wiper(ws(-.05, 1.29), ws(-.62, 1.40), (1.47, -.50, 1.215)); box((1.455, 0, 1.196), (.12, 1.72, .03), 'plastic', .01)
@@ -74,7 +75,7 @@ def front():
     for i in range(6): sweep([f(y, .775 + i * .033, -.018) for y in np.linspace(-.55, .55, 15)], [(-.012, -.006), (.012, -.003), (.012, .003), (-.012, .006)], 'plastic')
     panel(g.buffer(.008).difference(g.buffer(-.014)), lambda y, z: f(y, z, .006), .02, 'chrome', .004, .1)
     for s in (1, -1):
-        h = lh[0 if s > 0 else 1]; panel(h.buffer(.006).difference(h.buffer(-.014)), lambda y, z: f(y, z, .005), .03, 'chrome', .004, .1); panel(h.buffer(-.012), lambda y, z: f(y, z, -.006), .01, 'lens', .004, .05)
+        h = lh[0 if s > 0 else 1]; panel(h.buffer(.006).difference(h.buffer(-.014)), lambda y, z: f(y, z, .005), .03, 'chrome', .004, .1); headlight(h.buffer(-.012), lambda off: (lambda y, z: f(y, z, -.002 + off)))
         box((2.31, s * (ys(2.31, .85) + .002), .855), (.11, .022, .12), 'amber', .008, (0, 0, s * -13), 3)
         lamp((2.478, s * .36, .70), .035, 'lampred', .02)            # flashers in the grille
     P = [(2.30, -.985, .56), (2.42, -.94, .56), (2.52, -.70, .56), (2.545, 0, .56), (2.52, .70, .56), (2.42, .94, .56), (2.30, .985, .56)]
@@ -89,7 +90,8 @@ def back():
         panel(d.difference(w), lambda u, v: (X - .012 - .02 * (1 - (u / .9) ** 2), -u, v), .035, 'paint', .007, .1); pane(w, lambda off: (lambda u, v: (X - .012 - .02 * (1 - (u / .9) ** 2) - off, -u, v)))
         for z in (.80, 1.30, 1.82): cyl((X - .018, s * .872, z - .045), (X - .018, s * .872, z + .045), .013, 'steel', 10)
     panel(rect(-.94, .47, .94, 2.03, .02).difference(rect(-.865, .595, .865, 1.985, .04)), lambda u, v: (X, -u, v), .04, 'paint', .004, .2)
-    box((X - .045, .08, 1.13), (.03, .05, .20), 'chrome', .01)
+    box((X - .045, .08, 1.13), (.03, .05, .20), 'chrome', .01); box((X - .038, -.42, .74), (.012, .32, .16), 'signplate', .003); text('EMS 207', .07, 'markdark', lambda u, v: (X - .0445, -.42 - u, .74 + v))
+    for s in (1, -1): tube([(X - .03, s * .80, 1.15), (X - .085, s * .80, 1.18), (X - .085, s * .80, 1.72), (X - .03, s * .80, 1.75)], .012, 'chrome', .03, 8)
     box((X - .16, 0, .47), (.30, 1.90, .07), 'steel', .012); box((X - .16, 0, .51), (.28, 1.84, .012), 'alu', .003)
     for i in range(12): box((X - .28 + i * .022, 0, .519), (.006, 1.80, .008), 'alu', .002, seg=1)
     box((X - .315, 0, .47), (.012, 1.86, .055), 'tapered', .003)
@@ -112,7 +114,7 @@ def letters():
     box((.60, 0, 2.115), (.02, .02, .02), 'paint', .001)
     box((-2.985, 0, 2.20), (.012, .98, .14), 'paint', .004); text('AMBULANCE', .115, 'markred', lambda u, v: (-2.9918, -u, 2.20 + v))
     # mirrored on the bonnet, to be read in a driving mirror
-    text('AMBULANCE', .135, 'markred', lambda u, v: (2.03 + v * 1.0, -u, hood_z(2.03 + v) + .035 * (1 - (abs(u) / .86) ** 3) + .0016))
+    text('AMBULANCE', .135, 'markred', lambda u, v: (2.24 - v, -u, hood_z(2.24 - v) + .035 * (1 - (abs(u) / .86) ** 3) + .0016)).data.flip_normals()
 
 
 def inside():
@@ -146,7 +148,7 @@ def bar():
 def snow():
     top = onto('body'); grp('snow')
     drift(rough(rect(-2.84, -.82, -.02, .82, .15), .10, 2, 1), top, h=.13, seed=1, edge=.18, step=.05)
-    drift(poly([(1.56, -.80), (2.0, -.72), (2.12, -.30), (1.92, .15), (2.15, .55), (1.95, .76), (1.56, .80)], .12), top, h=.06, seed=2, edge=.10)
+    drift(poly([(1.56, -.80), (1.90, -.72), (2.02, -.30), (1.86, .15), (2.04, .55), (1.88, .76), (1.56, .80)], .12), top, h=.06, seed=2, edge=.10)
     drift(rect(1.44, -.86, 1.56, .86, .03), lambda x, y: (x, y, 1.21), h=.055, seed=3, edge=.05)
     drift(rect(-3.23, -.90, -2.99, .90, .04), lambda x, y: (x, y, .52), h=.06, seed=4, edge=.07); drift(rect(.02, -.64, .22, .64, .05), lambda x, y: (x, y, 2.787), h=.05, seed=5, edge=.06)
     with both(): drift(rect(-1.32, .90, .55, 1.03, .03), lambda x, y: (x, y, .348), h=.035, seed=6, edge=.04, step=.04)
