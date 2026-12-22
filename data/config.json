@@ -933,8 +933,8 @@
         ],
         "w": 6,
         "text": [
-          "@you It's coming down hard.",
-          "@actor What is?",
+          "@you Look at all that snow.",
+          "@actor All what?",
           "@you The snow, {actor}."
         ]
       },
