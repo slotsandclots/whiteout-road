@@ -62,7 +62,7 @@
   {"shape": "box", "at": [0, -345, 55], "size": [36, 36, 110]},
   {"shape": "box", "at": [0, 345, 55], "size": [36, 36, 110]},
   {"shape": "box", "at": [330, -560, 115], "size": [220, 240, 230], "color": [0.05, 0.055, 0.05]},
-  {"shape": "cylinder", "at": [230, 520, 16], "rot": [90, 12, 0], "size": [16, 16, 820], "on": "trucks"},
+  {"shape": "cylinder", "at": [-78, -60, 24], "rot": [90, 90, 0], "size": [16, 16, 560], "on": "trucks"},
   {"shape": "box", "at": [-235, 15, 7], "rot": [0, 28, 0], "size": [21, 7, 5], "color": [0.015, 0.015, 0.018]},
   {"shape": "sphere", "at": [-227, 20, 10.5], "size": [1.6, 1.6, 1.6], "color": [0.1, 1, 0.25], "glow": 6},
   {"in": "a3", "shape": "sphere", "at": [15, -97, 106], "size": [130, 8, 11], "color": [0.8, 0.84, 0.92]},
@@ -103,7 +103,7 @@
   {"who": "lucille", "at": [-325, 112], "yaw": 262, "scale": 0.95, "coat": [0.12, 0.14, 0.2], "from": "ring", "does": [{"t": "ring+3.5", "move": "glance_down", "rate": 0.9, "in": 0.5}]},
   {"who": "toby", "at": [-235, -78], "yaw": 100, "coat": [0.05, 0.2, 0.12], "from": "ring", "does": [{"t": "ring-3", "move": "hug_cold"}, {"t": "ring.quiet+0.5", "stop": true}, {"t": "ring.quiet+1.1", "move": "step_round", "hold": true}]},
   {"who": "vivian", "at": [-150, 58], "yaw": -155, "coat": [0.2, 0.2, 0.18], "from": "ring", "does": [{"t": "ring-0.8", "move": "look_up_left", "in": 0, "hold": true}]},
-  {"who": "by_man", "at": [-100, -30], "yaw": 6, "from": "ring"},
+  {"who": "by_man", "at": [-168, -22], "yaw": 6, "from": "ring"},
   {"who": "mara", "in": "mara_car", "seat": 1, "at": [0, 0], "from": "ring"}
  ],
  "sounds": [
