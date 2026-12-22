@@ -655,6 +655,8 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 		if (bSit) { RealSitting.Add(Who); } else { RealSitting.Remove(Who); }
 		PoseReal(Base, Who, bSit, bSit && bDrive, (float)(GetTypeHash(Who) % 97) * 0.31f);
 	}
+	// a night in the car: whoever is not on watch sleeps in their seat
+	if (UWRSitAnim* Sit = bInCar ? Cast<UWRSitAnim>(Base->GetAnimInstance()) : nullptr) { Sit->Rest(Game && Game->IsAsleep(Who), FadeState != 0); }
 }
 
 // ------------------------------------------------------------------ the bus crash, with the real bus

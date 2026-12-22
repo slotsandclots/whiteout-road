@@ -36,6 +36,7 @@ void FWRPoseProxy::PreUpdate(UAnimInstance* In, float DeltaSeconds)
 {
 	FAnimInstanceProxy::PreUpdate(In, DeltaSeconds);
 	Now += DeltaSeconds;
+	Sleep = FMath::FInterpConstantTo(Sleep, SleepTo, DeltaSeconds, SleepTo > Sleep ? 0.35f : 1.1f);
 }
 
 bool FWRPoseProxy::Evaluate(FPoseContext& Output)
@@ -58,9 +59,14 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 			Turn(Output, Bone(TEXT("lowerarm")), Z, S * (bDrive ? 6.f : 24.f));
 		}
 		Turn(Output, TEXT("spine_01"), X, 5.f);
-		Turn(Output, TEXT("spine_04"), X, -7.f + Breath * 0.7f);
-		Turn(Output, TEXT("neck_01"), X, -5.f - Breath * 0.4f);
-		Turn(Output, TEXT("head"), Z, Look * 9.f);
+		// asleep: slower and deeper, the chin on the chest and over to one side, each to their own
+		const float A = FMath::SmoothStep(0.f, 1.f, Sleep), Deep = FMath::Sin((Now + Phase) * 0.95f), Side = FMath::Sin(Phase * 12.9f) > 0.f ? 1.f : -1.f, Far = 0.75f + 0.25f * FMath::Sin(Phase * 7.3f);
+		Turn(Output, TEXT("spine_04"), X, FMath::Lerp(-7.f + Breath * 0.7f, -10.f + Deep * 1.3f, A));
+		Turn(Output, TEXT("spine_04"), Y, A * Side * 6.f * Far);
+		Turn(Output, TEXT("neck_01"), X, FMath::Lerp(-5.f - Breath * 0.4f, -20.f - Deep * 0.8f, A));
+		Turn(Output, TEXT("neck_01"), Y, A * Side * 13.f * Far);
+		Turn(Output, TEXT("head"), X, A * -13.f * Far);
+		Turn(Output, TEXT("head"), Z, Look * 9.f * (1.f - A));
 		return true;
 	}
 	// the character faces +Y, so swinging an arm down is a turn about the Y axis
