@@ -1,0 +1,198 @@
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogCsvProfiler: Display: Metadata set : commandline="" "F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" -game -RenderOffscreen -ExecCmds="t.MaxFPS 30" -windowed -resx=1920 -resy=1080 -saveddirsuffix=ppl -WRSeed=7 -WRShots=999 -WRShotName=ppl -WRQuitAt=0 -WRSave=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/save_ppl.json -abslog=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/f_ppl.log -WRScript=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/tour/ppl.txt""
+LogPluginManager: Mounting Engine plugin GeometryScripting
+LogPluginManager: Mounting Engine plugin EditorScriptingUtilities
+LogPluginManager: Mounting Engine plugin SequencerScripting
+LogPluginManager: Mounting Engine plugin PythonScriptPlugin
+LogModuleManager: InternalLoadLibrary: 'PythonScriptPluginPreload' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Experimental/PythonScriptPlugin/Binaries/Win64/UnrealEditor-PythonScriptPluginPreload.dll')
+LogModuleManager: InternalLoadLibrary: 'MeshModelingToolsetShaders' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Runtime/MeshModelingToolset/Binaries/Win64/UnrealEditor-MeshModelingToolsetShaders.dll')
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogModuleManager: InternalLoadLibrary: 'NiagaraShader' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/FX/Niagara/Binaries/Win64/UnrealEditor-NiagaraShader.dll')
+LogModuleManager: InternalLoadLibrary: 'TmvMediaShaders' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Media/TmvMedia/Binaries/Win64/UnrealEditor-TmvMediaShaders.dll')
+LogModuleManager: InternalLoadLibrary: 'NNEDenoiserShaders' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/NNE/NNEDenoiser/Binaries/Win64/UnrealEditor-NNEDenoiserShaders.dll')
+LogWindows: Failed to load 'WinPixGpuCapturer.dll' (GetLastError=126)
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogInit: Command Line: -RenderOffscreen -ExecCmds="t.MaxFPS 30" -windowed -resx=1920 -resy=1080 -saveddirsuffix=ppl -WRSeed=7 -WRShots=999 -WRShotName=ppl -WRQuitAt=0 -WRSave=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/save_ppl.json -abslog=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/f_ppl.log -WRScript=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/tour/ppl.txt -game
+LogConfig: Set CVar [[r.PSOPrecache.GlobalShaders:1]]
+LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+LogConfig: Set CVar [[r.Shaders.RemoveUnusedInterpolators:1]]
+LogConfig: Set CVar [[r.Shadow.DetectVertexShaderLayerAtRuntime:1]]
+LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+LogConfig: CVar [[FixedBootOrder:/Script/Engine/Default__SoundBase]] deferred - dummy variable created
+LogConfig: CVar [[FixedBootOrder:/Script/Engine/Default__MaterialInterface]] deferred - dummy variable created
+LogConfig: CVar [[FixedBootOrder:/Script/Engine/Default__DeviceProfileManager]] deferred - dummy variable created
+LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+LogConfig: CVar [[ClassesExcludedOnDedicatedServer:NiagaraScript]] deferred - dummy variable created
+LogConfig: CVar [[VersionedIntRValues:r.Shaders.Symbols]] deferred - dummy variable created
+LogConfig: CVar [[VersionedIntRValues:r.Shaders.GenerateSymbols]] deferred - dummy variable created
+LogConfig: CVar [[VersionedIntRValues:r.Shaders.WriteSymbols]] deferred - dummy variable created
+LogConfig: CVar [[VersionedIntRValues:r.Shaders.AllowUniqueSymbols]] deferred - dummy variable created
+LogConfig: CVar [[VersionedIntRValues:r.Shaders.ExtraData]] deferred - dummy variable created
+LogConfig: CVar [[VersionedIntRValues:r.Shaders.Optimize]] deferred - dummy variable created
+LogConfig: CVar [[VersionedIntRValues:r.CompileShadersForDevelopment]] deferred - dummy variable created
+LogConsoleManager: Warning: Setting the console variable 'r.VolumetricFog' with 'SetByScalability' was ignored as it is lower priority than the previous 'SetByProjectSetting'. Value remains '1'
+LogD3D12RHI: Shader Model 6.6 atomic64 is supported
+LogD3D12RHI: NVIDIA Shader Execution Reordering interface supported!
+LogTurnkeySupport: Running Turnkey SDK detection: ' -ScriptsForProject="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" Turnkey -utf8output -WaitForUATMutex -command=VerifySdk -ReportFilename="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyReport_0.log" -log="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyLog_0.log" -project="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject"  -platform=all'
+LogMonitoredProcess: Running Serialized UAT: [ cmd.exe /c ""C:/Users/P/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUAT.bat"  -ScriptsForProject="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" Turnkey -utf8output -WaitForUATMutex -command=VerifySdk -ReportFilename="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyReport_0.log" -log="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyLog_0.log" -project="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject"  -platform=all" ]
+LogModuleManager: InternalLoadLibrary: 'ShaderFormatD3D' ('C:/Users/P/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ShaderFormatD3D.dll')
+LogModuleManager: InternalLoadLibrary: 'ShaderFormatOpenGL' ('C:/Users/P/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ShaderFormatOpenGL.dll')
+LogModuleManager: InternalLoadLibrary: 'VulkanShaderFormat' ('C:/Users/P/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-VulkanShaderFormat.dll')
+LogModuleManager: InternalLoadLibrary: 'ShaderFormatVectorVM' ('C:/Users/P/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ShaderFormatVectorVM.dll')
+LogModuleManager: InternalLoadLibrary: 'ShaderPreprocessor' ('C:/Users/P/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ShaderPreprocessor.dll')
+LogShaderCompilers: Guid format shader working directory is 12 characters bigger than the processId version (F:/Whiteout Road/WhiteoutRoad/Intermediate/Shaders/WorkingDirectory/23696/).
+LogShaderCompilers: Cleaned the shader compiler working directory 'C:/Users/P/AppData/Local/Temp/UnrealShaderWorkingDir/A7011488437BE49D94AFF3B3587B591F/'.
+LogShaderCompilers: Display: No distributed shader compiler controller found
+LogShaderCompilers: Display: Using 8 local workers for shader compilation
+LogModuleManager: InternalLoadLibrary: 'MetalShaderFormat' ('C:/Users/P/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-MetalShaderFormat.dll')
+LogModuleManager: InternalLoadLibrary: 'ShaderFormatWGSL' ('C:/Users/P/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ShaderFormatWGSL.dll')
+LogShaderCompilers: Display: Compiling shader autogen file: F:/Whiteout Road/WhiteoutRoad/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+LogInit: Running DelayedAutoRegister Phase ShaderTypesReady
+LogTurnkeySupport: Running Turnkey device detection: ' -ScriptsForProject="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" Turnkey -utf8output -WaitForUATMutex -command=VerifySdk -ReportFilename="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyReport_1.log" -log="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyLog_1.log" -project="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject"  -Device=Win64@DESKTOP-L4FBBIA'
+LogMonitoredProcess: Running Serialized UAT: [ cmd.exe /c ""C:/Users/P/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUAT.bat"  -ScriptsForProject="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" Turnkey -utf8output -WaitForUATMutex -command=VerifySdk -ReportFilename="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyReport_1.log" -log="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyLog_1.log" -project="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject"  -Device=Win64@DESKTOP-L4FBBIA" -nocompile -nocompileuat ]
+LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+LogShaderCompilers: Display: Compiling shader autogen file: F:/Whiteout Road/WhiteoutRoad/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+LogModuleManager: InternalLoadLibrary: 'ScriptableEditorWidgets' ('C:/Users/P/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ScriptableEditorWidgets.dll')
+LogModuleManager: InternalLoadLibrary: 'GeometryScriptingCore' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Runtime/GeometryScripting/Binaries/Win64/UnrealEditor-GeometryScriptingCore.dll')
+LogModuleManager: InternalLoadLibrary: 'PythonScriptPlugin' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Experimental/PythonScriptPlugin/Binaries/Win64/UnrealEditor-PythonScriptPlugin.dll')
+LogModuleManager: InternalLoadLibrary: 'SequencerScripting' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/MovieScene/SequencerScripting/Binaries/Win64/UnrealEditor-SequencerScripting.dll')
+LogModuleManager: InternalLoadLibrary: 'TemplateSequenceScripting' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/MovieScene/TemplateSequence/Binaries/Win64/UnrealEditor-TemplateSequenceScripting.dll')
+LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+LogTemp: Error test: UE::UnifiedErrorTest::Empty: [Empty error]
+LogTemp: Error with param: UE::UnifiedErrorTest::WithInt: [Error with int -7]
+LogTemp: Error with context: UE::UnifiedErrorTest::Empty: [Empty error]
+LogTemp: FError that has been invalidated: ::: []
+LogTemp: FError that has been moved from: ::: []
+LogTextureGraph: Warning: serialize Var v-1: NOT FOUND for None
+LogGameFeatures: Loading 324 BuiltIn GameFeaturePlugins. Not Amortized. [AudioInsightsRuntime, AudioInsights, AudioModulationInsights, BaseMaterial, Bridge, ChaosCloth, ChaosClothAsset, ChaosClothAssetDataflowNodes, ChaosClothAssetEditorCore, ChaosInsights, ChaosVD, CmdLinkServer, Dataflow, DerivedDataBuildController, EnhancedInput, Fab, IoStoreInsights, MassInsights, MeshPainting, Mutable, PCG, RenderGraphInsights, RenderTraceInsights, TextureGraph, TraceUtilities, UbaController, WorldMetrics, XGEController, ActorLayerUtilities, AndroidDeviceProfileSelector, AndroidFileServer, AndroidMoviePlayer, AppleImageUtils, AndroidPermission, ArchVisCharacter, AppleMoviePlayer, AssetTags, AudioCapture, AudioSynesthesia, CableComponent, CommonUI, AudioWidgets, ChunkDownloader, CustomMeshComponent, ComputeFramework, DataRegistry, ExampleDeviceProfileSelector, GameFeatures, GameplayAbilities, GeometryCache, GameplayStateTree, GeometryScripting, GeometryProcessing, GooglePAD, HairStrands, GoogleCloudMessaging, IOSDeviceProfileSelector, InputDebugging, LocationServicesBPLibrary, LinuxDeviceProfileSelector, MeshModelingToolset, ModelViewViewModel, Metasound, MobilePatchingUtils, ModularGameplay, MsQuic, ProceduralMeshComponent, PropertyBindingUtils, PropertyAccessEditor, ResonanceAudio, RigVM, SignificanceManager, SkeletalMerging, SoundFields, StateTree, USDCore, Synthesis, WaveTable, WindowsDeviceProfileSelector, WebMMoviePlayer, WindowsMoviePlayer, WorldConditions, Takes, CompositeCore, AssetReferenceRestrictions, AssetManagerEditor, BlueprintHeaderView, BlueprintMaterialTextureNodes, OpenColorIO, ConsoleVariables, ChangelistReview, CryptoKeys, ColorGrading, CurveEditorTools, DataValidation, EditorDebugTools, FacialAnimation, GameplayTagsEditor, GeometryMode, ImageWidgets, EditorScriptingUtilities, GPUReshapeEditor, EngineAssetDefinitions, MacGraphicsSwitching, MeshLODToolset, MaterialAssetWizard, MaterialAnalyzer, ModelingToolsEditorMode, MobileLauncherProfileWizard, ProxyLODPlugin, UVEditor, SequencerAnimTools, WorldPartitionHLODUtilities, StylusInput, InterchangeAssets, InterchangeEditor, LauncherChunkInstaller, Interchange, UMGWidgetPreview, DatasmithContent, PluginBrowser, SpeedTreeImporter, GLTFExporter, VariantManager, Cascade, Niagara, NiagaraInsights, VariantManagerContent, NiagaraPreviewContent, AndroidMedia, AvfMedia, NiagaraSimCaching, MediaCompositing, ImgMedia, MediaPlate, MP4Utilities, MediaPlayerEditor, TmvMedia, WebMMedia, WmfMedia, ActorSequence, LevelSequenceEditor, MovieRenderPipeline, SequencerScripting, SequenceValidator, TemplateSequence, AutomatedPerfTestTools, InterchangeTests, AlembicImporter, MetaHumanSDK, EOSShared, OnlineBase, OnlineServices, OnlineSubsystem, OnlineSubsystemNull, OnlineSubsystemUtils, NNERuntimeORT, NNEDenoiser, Paper2D, AISupport, EnvironmentQueryEditor, AnimationData, ACLPlugin, AnimationModifierLibrary, AnimatorKit, BlendStack, BlendSpaceMotionAnalysis, ControlRigModules, ControlRig, ControlRigSpline, DeformerGraph, EaseCurveTool, GameplayInsights, IKRig, LiveLinkDevice, LiveLink, PhysicsControl, RigLogic, SkeletalMeshModelingTools, TweeningUtils, EngineCameras, CameraShakePreviewer, GameplayCameras, AnimationSharing, OodleNetwork, CodeLiteSourceCodeAccess, CLionSourceCodeAccess, DumpGPUServices, KDevelopSourceCodeAccess, NullSourceCodeAccess, GitSourceControl, NamingTokens, N10XSourceCodeAccess, PerforceSourceControl, PixWinPlugin, PlasticSourceControl, PluginUtils, PropertyAccessNode, ProjectLauncher, RenderDocPlugin, RiderSourceCodeAccess, SubversionSourceControl, UObjectPlugin, VisualStudioSourceCodeAccess, VisualStudioCodeSourceCodeAccess, XCodeSourceCodeAccess, AdvancedRenamer, AgentCapability, AIAssistant, AutomationUtils, BackChannel, Buoyancy, ChaosCaching, ChaosEditor, ChaosNiagara, ChaosSolverPlugin, CharacterAI, ChaosUserDataPT, CommonConversation, ControlRigPhysics, DebugDraw, DynamicWind, EditorDataStorage, EditorDataStorageFeatures, EditorPerformance, EditorTelemetry, EditorTRSGizmo, Fracture, FullBodyIK, GeometryCollectionPlugin, GeometryDataflow, GeometryFlow, GizmoFramework, GlobalConfigurationData, GraphDsl, HttpInsights, Landmass, LevelSequenceNavigatorBridge, LocalizableMessage, LoreCore, LowLevelNetTrace, LoreSourceControl, MeshModelingToolsetExp, MeshResizing, ModelContextProtocol, NFORDenoise, PlatformCrypto, PlanarCut, ProceduralVegetationEditor, PythonScriptPlugin, RuntimeTelemetry, SequenceNavigator, SkeletalReduction, SlateDebugger, SlateIM, ToolPresets, ToolsetRegistry, Water, WidgetExecutor, WidgetFinder, WidgetHelper, TcpMessaging, UdpMessaging, PortableObjectFileDataSource, OnlineSubsystemGooglePlay, OnlineSubsystemIOS, SQLiteCore, LightMixer, ObjectMixer, Scribble, InterchangeOpenUSD, InterchangeOpenVDB, XInputDevice, ContentBrowserClassDataSource, ContentBrowserAssetDataSource, FileSandbox, ContentBrowserFileDataSource, BaseCharacterFXEditor, AIModuleToolset, AgentPluginToolset, AllToolsets, AnimationAssistantToolset, AnimBlueprintToolset, AutomationTestToolset, BlueprintToolsets, CheatsToolset, ChaosClothAssetToolset, ConfigSettingsToolset, DataflowAgent, CommonUIToolset, DataRegistryToolset, FileSystemToolset, ConversationToolset, EditorToolset, GameFeaturesToolset, GASToolsets, GameplayTagsToolset, InputToolset, LiveCodingToolset, MediaToolset, MovieRenderPipelineToolset, MCPClientToolset, MutableAgentSkills, MetaSoundToolset, NavMeshToolset, MVVMToolset, PCGToolset, NiagaraToolsets, PerfToolset, PluginToolset, RewindDebuggerToolset, PhysicsToolsets, SceneCaptureToolset, ShellToolset, SlateInspectorToolset, StateTreeToolset, TextureGraphToolset, WidgetStaticAnalysisToolset, WorldConditionsToolset, InterchangeAxfAssets, ConcertMain, ConcertSyncClient, ConcertSyncCore, ConcertSharedSlate].
+LogModelContextProtocol: Warning: Data transmitted via this plugin to your connected LLM service is Licensed Technology under the UE EULA. You are responsible for ensuring your LLM provider does not use it as training input. See Section 6(e) of the UE EULA for full terms.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'ActorLayersWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'AlertWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'AlertHeaderWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'UObjectLabelWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'FolderCompatibilityWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'DiskSizeWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'ItemAttributeWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'ItemAttributeWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'AssetDataItemTypeWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'AssetDataLabelWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'AssetDataVirtualPathWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'AssetNameWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'DynamicAssetDataColumnBaseWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'DynamicAssetDataColumnBaseWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'DynamicAssetDataColumnBaseWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'DynamicAssetDataColumnBaseWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'DynamicAssetDataColumnBaseWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'StaticMeshTrianglesWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'OutlinerUnsavedWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'OutlinerUnsavedHeaderConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'SocketWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'TypeInfoWidgetConstructor' as purpose '0' isn't registered.
+LogEditorDataStorageUI: Warning: Unable to register widget factory 'VisibilityWidgetConstructor' as purpose '0' isn't registered.
+LogSpawn: Warning: SpawnActor failed because no class was specified
+LogWhiteout: Display: Art: the wreck uses its realistic look (333 assets, all here).
+LogWhiteout: Display: Art: slot 'snow_ground' uses /Game/Fab/Megascans/Surfaces/Fresh_Snow_ugkieimdy/Low/ugkieimdy_tier_3/Materials/MI_ugkieimdy (MaterialInstanceConstant).
+LogWhiteout: Display: Art: slot 'guardrail' uses /Game/Fab/Megascans/3D/Modular_Metal_Guardrail_uh1kaewga/Low/SM_uh1kaewga_tier_3/StaticMeshes/SM_uh1kaewga_tier_3 (StaticMesh).
+LogWhiteout: Display: Art: slot 'rock_b' uses /Game/Fab/Megascans/3D/Snowy_Rocks_Pile_vcykbjsva/Low/vcykbjsva_tier_3/StaticMeshes/vcykbjsva_tier_3 (StaticMesh).
+LogWhiteout: Display: Art: slot 'rock_a' uses /Game/Fab/Megascans/3D/Granite_Rock_oicpN/Low/oicpN_tier_3/StaticMeshes/oicpN_tier_3 (StaticMesh).
+LogWhiteout: Display: Art: slot 'campfire_logs' uses /Game/Fab/Megascans/3D/Firewood_tiukbj3qx/Low/tiukbj3qx_tier_3/StaticMeshes/tiukbj3qx_tier_3 (StaticMesh).
+LogWhiteout: Display: Art: slot 'cb_radio' uses /Game/Vehicles/CbRadio/SM_Cb_Radio (StaticMesh).
+LogWhiteout: Display: Art: slot 'cb_handset' uses /Game/Vehicles/CbRadio/SM_Cb_Handset (StaticMesh).
+LogWhiteout: Display: Art: slot 'snow_clod_a' uses /Game/Vehicles/WreckBits/SM_Snow_ClodA (StaticMesh).
+LogWhiteout: Display: Art: slot 'snow_clod_b' uses /Game/Vehicles/WreckBits/SM_Snow_ClodB (StaticMesh).
+LogWhiteout: Display: Art: slot 'bus_debris' uses /Game/Vehicles/WreckBits/SM_Bus_Trim (StaticMesh).
+LogWhiteout: Display: Art: the seat in 'campfire' was 70 cm high and is now 42.
+LogWhiteout: Display: Art: the scene 'campfire' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'roadside' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'car_interior' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'checkpoint' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'cabin' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'town_street' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'coast' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'night_car' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'iceroad' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'church_steps' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'church_hall' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'back_room' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'narrows' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'gas_stop' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'diner' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'avalanche' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'hospital' uses its realistic look.
+LogWhiteout: Display: Art: the scene 'funeral' uses its realistic look.
+LogWhiteout: Display: Art: slot 'ice' uses /Game/Own/Shared/M_Ice (Material).
+LogWhiteout: Display: Art: the scene 'iceroad_lake' uses its realistic look.
+LogWhiteout: Display: Storm: ready, 6 parts.
+LogWhiteout: Display: Art: the realistic wreck was ready after 0.2 s.
+LogWhiteout: Display: Art: the realistic wreck was ready after 0.0 s.
+LogWhiteout: Display: Art: 33 slots, 11 filled in art.json, 11 loaded, 0 missing. Everything else is a basic-shape stand-in.
+LogPython: Display: Running start-up script C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Experimental/PythonScriptPlugin/Content/Python/init_unreal.py... started...
+LogPython: Python Content Module 'PythonScriptPlugin' loading
+LogPython: Display: Running start-up script C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Experimental/PythonScriptPlugin/Content/Python/init_unreal.py... took 348 us
+LogWhiteout: Display: Script: 36 steps.
+LogWhiteout: Display: Script 3.0 s: opening wreck now
+LogWhiteout: Display: Script 5.0 s: join walt
+LogWhiteout: Display: Script 5.2 s: join mara
+LogWhiteout: Display: Script 5.4 s: join toby
+LogWhiteout: Display: Script 5.6 s: join irene
+LogWhiteout: Display: Script 6.0 s: go night
+LogWhiteout: Display: Script 14.0 s: shot ppl_1
+LogWhiteout: Display: Script 17.0 s: shot ppl_2
+LogWhiteout: Display: Script 20.0 s: shot ppl_3
+LogWhiteout: Display: Script 23.0 s: shot ppl_4
+LogWhiteout: Display: Script 26.0 s: shot ppl_5
+LogWhiteout: Display: Script 29.0 s: shot ppl_6
+LogWhiteout: Display: Script 32.0 s: shot ppl_7
+LogWhiteout: Display: Script 35.0 s: shot ppl_8
+LogWhiteout: Display: Script 38.0 s: state 
+LogWhiteout: Display: Script state: 'Night 1: camp' at campfire, day 1, car minivan, in it: walt mara irene toby ; choices: car car_heater building alarm ; walking 0, cinematic none, menu 0, frozen 0, test run 1, debug open 0, mouse shown 1; 28 frames a second, slowest 400 ms
+LogWhiteout: Display: Script who: player at V(X=132.00, Y=119842.00), under Root, sits 0, plays WRMoveAnim, moves 1, paused 0, hips 92
+LogWhiteout: Display: Script who: walt at V(X=128.00, Y=120086.00), under Root, sits 0, plays WRMoveAnim, moves 1, paused 0, hips 28
+LogWhiteout: Display: Script who: mara at V(X=338.00, Y=120226.00), under Root, sits 0, plays WRMoveAnim, moves 1, paused 0, hips 50
+LogWhiteout: Display: Script who: irene at V(X=446.00, Y=120034.00), under Root, sits 0, plays WRMoveAnim, moves 1, paused 0, hips 89
+LogWhiteout: Display: Script who: toby at V(X=250.00, Y=120312.00), under Root, sits 0, plays WRMoveAnim, moves 1, paused 0, hips 83
+LogWhiteout: Display: Script 39.0 s: go road
+LogWhiteout: Display: Script 48.0 s: shot ppl_9
+LogWhiteout: Display: Script 51.0 s: shot ppl_10
+LogWhiteout: Display: Script 54.0 s: shot ppl_11
+LogWhiteout: Display: Script 57.0 s: shot ppl_12
+LogWhiteout: Display: Script 60.0 s: shot ppl_13
+LogWhiteout: Display: Script 63.0 s: shot ppl_14
+LogWhiteout: Display: Script 66.0 s: state 
+LogWhiteout: Display: Script state: 'Day 1: the road' at car_interior, day 1, car minivan, in it: walt mara irene toby ; choices: kessler harlow ; walking 0, cinematic none, menu 0, frozen 0, test run 1, debug open 0, mouse shown 1; 28 frames a second, slowest 375 ms
+LogWhiteout: Display: Script who: player at V(X=10.00, Y=29958.00, Z=-6.90), under SceneComponent_788, sits 1, plays WRSitAnim, moves 1, paused 0, hips 96
+LogWhiteout: Display: Script who: walt at V(X=10.00, Y=30042.00, Z=-6.90), under SceneComponent_788, sits 1, plays WRSitAnim, moves 1, paused 0, hips 96
+LogWhiteout: Display: Script who: mara at V(X=-87.00, Y=29958.00, Z=-3.98), under SceneComponent_788, sits 1, plays WRSitAnim, moves 1, paused 0, hips 92
+LogWhiteout: Display: Script who: irene at V(X=-87.00, Y=30042.00, Z=-3.98), under SceneComponent_788, sits 1, plays WRSitAnim, moves 1, paused 0, hips 92
+LogWhiteout: Display: Script who: toby at V(X=-87.00, Y=30000.00, Z=-7.90), under SceneComponent_788, sits 1, plays WRSitAnim, moves 1, paused 0, hips 84
+LogWhiteout: Display: Script 67.0 s: leave walt
+LogWhiteout: Display: Script 67.2 s: leave mara
+LogWhiteout: Display: Script 67.4 s: join dale
+LogWhiteout: Display: Script 67.6 s: join vivian
+LogWhiteout: Display: Script 68.0 s: go night
+LogWhiteout: Display: Script 76.0 s: shot ppl_15
+LogWhiteout: Display: Script 79.0 s: shot ppl_16
+LogWhiteout: Display: Script 82.0 s: shot ppl_17
+LogWhiteout: Display: Script 85.0 s: shot ppl_18
+LogWhiteout: Display: Script 88.0 s: shot ppl_19
+LogWhiteout: Display: Script 91.0 s: shot ppl_20
+LogWhiteout: Display: Script 94.0 s: state 
+LogWhiteout: Display: Script state: 'Night 1: camp' at campfire, day 1, car minivan, in it: irene toby dale vivian ; choices: car car_heater building alarm ; walking 0, cinematic none, menu 0, frozen 0, test run 1, debug open 0, mouse shown 1; 28 frames a second, slowest 292 ms
+LogWhiteout: Display: Script who: player at V(X=132.00, Y=119842.00), under Root, sits 0, plays WRMoveAnim, moves 1, paused 0, hips 92
+LogWhiteout: Display: Script who: dale at V(X=128.00, Y=120086.00), under Root, sits 0, plays WRMoveAnim, moves 1, paused 0, hips 28
+LogWhiteout: Display: Script who: irene at V(X=446.00, Y=120034.00), under Root, sits 0, plays WRMoveAnim, moves 1, paused 0, hips 89
+LogWhiteout: Display: Script who: toby at V(X=250.00, Y=120312.00), under Root, sits 0, plays WRMoveAnim, moves 1, paused 0, hips 82
+LogWhiteout: Display: Script who: vivian at V(X=338.00, Y=120226.00), under Root, sits 0, plays WRMoveAnim, moves 1, paused 0, hips 50
+LogWhiteout: Display: Script 95.0 s: quit 
+LogPython: Python Content Module 'GeometryScripting' unloading (interpreter shutdown)
+LogPython: Python Content Module 'SequencerScripting' unloading (interpreter shutdown)
+LogPython: Python Content Module 'PythonScriptPlugin' unloading (interpreter shutdown)
+LogShaderCompilers: Display: Exiting ShaderCompilingThread
