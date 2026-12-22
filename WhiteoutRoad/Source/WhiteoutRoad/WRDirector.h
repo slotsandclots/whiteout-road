@@ -682,7 +682,7 @@ private:
 	/** What data/sound.json says about the event on screen. */
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
-	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false; };
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false; };
 	TArray<FSoundCue> SoundCues;
 	/** The place that is heard, the page whose cues are running, the choice made last, and the single sound heard last. */
 	FString SoundPlace, SoundPage, LastChoice, SinglePlace, LastSingle;
