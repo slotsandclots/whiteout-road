@@ -246,7 +246,7 @@ void AWRDirector::UpdateAudio()
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	const FString Phase = Game->GetPhase();
 	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort"),
-		TEXT("n_window"), TEXT("r_walker"), TEXT("n_walker"), TEXT("r_roadcrew"), TEXT("r_grey_coats"), TEXT("r_stew"), TEXT("n_red_bag") };
+		TEXT("n_window"), TEXT("n_walker"), TEXT("n_voice"), TEXT("n_ribbon"), TEXT("n_frequency"), TEXT("r_walker"), TEXT("r_standing"), TEXT("r_roadcrew"), TEXT("r_grey_coats"), TEXT("r_stew"), TEXT("n_red_bag") };
 	bTense = false;
 	if (!bEnding && S.Choices.Num() > 1 && Game->GetSeenEvents().Num())
 	{
@@ -266,16 +266,22 @@ void AWRDirector::UpdateAudio()
 	const bool bParked = Stage == TEXT("car_interior") && (NextHold.Drive < 0 || (NextHold.Drive == 0 && HasStopped()));
 	const bool bDriving = Stage == TEXT("car_interior") && !bParked;
 	const bool bFire = Stage == TEXT("campfire") || Stage == TEXT("cabin");
-	Audio->SetLoop(UWRAudio::Wind, WindName, WindVol * (bInCar ? 0.5f : (Stage == TEXT("cabin") ? 0.6f : 1.f)));
+	FString RoomStage;
+	const FSceneLook* Room = OpeningRoom(&RoomStage);
+	const bool bInRoom = Room && Stage == RoomStage;
+	const FSceneLook* Here = RealSets.Contains(Stage) ? SceneLooks.Find(Stage) : nullptr;
+	const float Indoors = Here ? Here->Wind : 1.f;
+	Audio->SetLoop(UWRAudio::Wind, Indoors < 1.f ? FName(TEXT("wind1")) : WindName, Indoors < 1.f ? Indoors : WindVol * (bInCar ? 0.5f : (Stage == TEXT("cabin") ? 0.6f : 1.f)));
 	if (bEnding) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
 	else if (bParked) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
 	else if (bDriving) { Audio->SetLoop(UWRAudio::Bed, TEXT("drive"), 0.8f); }
 	else if (bInCar) { const bool bHeater = Phase == TEXT("night") && Game->GetCamp() == TEXT("car_heater"); Audio->SetLoop(UWRAudio::Bed, bHeater ? FName(TEXT("idle")) : NAME_None, bHeater ? 0.3f : 0.f); }
 	else if (bFire) { Audio->SetLoop(UWRAudio::Bed, TEXT("fire"), Stage == TEXT("cabin") ? 0.4f : 0.85f); }
-	else if (Game->HasCar() && Phase != TEXT("night") && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
+	else if (Game->HasCar() && !bInRoom && Phase != TEXT("night") && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
 	else { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
-	const bool bAfter = !bTense && !bEnding && Game->GetDay() <= 0 && !AfterSound.IsEmpty();
+	const bool bAfter = !bTense && !bEnding && Game->GetDay() <= 0 && !AfterSound.IsEmpty() && (!Room || bInRoom);
 	if (bAfter) { Audio->SetLoop(UWRAudio::Extra, FName(*AfterSound), AfterVolume); }
+	else if (!bTense && !bEnding && Here && Audio->HasSound(Here->Loop)) { Audio->SetLoop(UWRAudio::Extra, Here->Loop, Here->LoopVol); }
 	else { Audio->SetLoop(UWRAudio::Extra, bTense ? FName(TEXT("heart")) : NAME_None, 0.7f); }
 
 	if (bEnding) { Audio->SetLoop(UWRAudio::Music, (S.Result == TEXT("arrived") && EndingBlackTarget <= 0.f) ? TEXT("m_arrival") : TEXT("m_still"), 1.f); }
@@ -520,7 +526,7 @@ void AWRDirector::TickSequence(float Dt)
 		{
 			Sub.bStarted = true;
 			const FString File = Sub.File.IsEmpty() ? WRLines::FindVoiceFile(Sub.Line) : Sub.File;
-			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File) : 0.f;
+			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, Sub.File.IsEmpty() ? 1.f : 1.6f) : 0.f;
 			SeqSubNow = Sub.Line.Text;
 			SeqSubLeft = Voice > 0.f ? Voice + 0.3f : FMath::Max(0.5f, Sub.T1 - Sub.T0);
 		}

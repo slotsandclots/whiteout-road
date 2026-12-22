@@ -3,6 +3,7 @@
 
 #include "WRDirector.h"
 #include "WhiteoutRoad.h"
+#include "WRAudio.h"
 #include "WRPoseAnim.h"
 #include "Components/SkeletalMeshComponent.h"
 
@@ -16,11 +17,11 @@ FString AWRDirector::StageFor(const FString& Raw) const
 	{
 		// an opening with a realistic place of its own plays there until the first morning
 		const FString* Own = Stage == Game->GetOpening()[TEXT("stage")].S() ? OpeningStages.Find(Game->GetOpeningId()) : nullptr;
-		const FSceneLook* Room = Own ? SceneLooks.Find(*Own) : nullptr;
-		if (Room && !Room->Until.IsEmpty())
+		if (const FSceneLook* Room = Own ? OpeningRoom() : nullptr)
 		{
-			// a room is left for good when they go to the car, or already when the opening's choice is made outside
-			const bool bOut = Game->IsAtCar() || (Room->Until == TEXT("dilemma") && (Game->HasCar() || Game->GetScreen().Title == Game->GetOpening()[TEXT("dilemma")][TEXT("title")].S()));
+			// a room is left for good when they go to the car, when the opening's choice has been made, or already when it is put to them outside
+			const bool bOut = Game->IsAtCar() || (Room->Until != TEXT("car") && Game->HasCar())
+				|| (Room->Until == TEXT("dilemma") && Game->GetScreen().Title == Game->GetOpening()[TEXT("dilemma")][TEXT("title")].S());
 			if (bOut) { return Stages.Contains(Room->Then) ? Room->Then : Stage; }
 		}
 		return Own ? *Own : Stage;
@@ -30,6 +31,30 @@ FString AWRDirector::StageFor(const FString& Raw) const
 	const bool bInCar = Stage == TEXT("car_interior");
 	const FString* Night = bInCar ? NightStages.Find(TEXT("car")) : (Stage == TEXT("campfire") ? NightStages.Find(Game->GetCamp()) : nullptr);
 	return Night && RealSets.Contains(*Night) ? *Night : Stage;
+}
+
+const AWRDirector::FSceneLook* AWRDirector::OpeningRoom(FString* OutStage) const
+{
+	const FString* Own = Game ? OpeningStages.Find(Game->GetOpeningId()) : nullptr;
+	const FSceneLook* Room = Own && RealSets.Contains(*Own) ? SceneLooks.Find(*Own) : nullptr;
+	if (!Room || Room->Until.IsEmpty()) { return nullptr; }
+	if (OutStage) { *OutStage = *Own; }
+	return Room;
+}
+
+/** The sounds of a place that come back: somebody knocking under the floor for as long as nobody has let them out. */
+void AWRDirector::TickCalls()
+{
+	FSceneLook* Look = !Seq.IsValid() && Audio && Game && !bWalking ? SceneLooks.Find(CurStage) : nullptr;
+	if (!Look || !IsRealStage(CurStage)) { return; }
+	for (FSceneLook::FCall& C : Look->Calls)
+	{
+		if (!C.Who.IsEmpty() && !Game->IsPinned(C.Who)) { continue; }
+		if (C.Next < 0.f || C.Next > Clock + FMath::Max(C.First, C.Every) || C.Next < Clock - 5.f) { C.Next = Clock + C.First; }
+		if (Clock < C.Next) { continue; }
+		Audio->PlayOnce(C.Sound, C.Vol);
+		C.Next = Clock + C.Every;
+	}
 }
 
 bool AWRDirector::HasStopped() const
@@ -68,7 +93,12 @@ bool AWRDirector::SomebodyNew() const
 void AWRDirector::FitToCar(const FString& Stage)
 {
 	const FSceneLook* Look = SceneLooks.Find(Stage);
-	if (!Look || !Look->bLong || !Stages.Contains(Stage)) { return; }
+	if (!Look || !Stages.Contains(Stage)) { return; }
+	for (const FSceneLook::FOwn& O : Look->Owns)
+	{
+		if (Game && Game->HasCar() && Game->GetCarId() == O.Id) { Stages[Stage].CarPos = O.At; Stages[Stage].CarYaw = O.Yaw; }
+	}
+	if (!Look->bLong) { return; }
 	const int32 k = RealCar && WreckArt[TEXT("vehicles")][RealCarId][TEXT("lamp")][0].N() > 400.0 ? 1 : 0; // the lamps are at the front
 	FWRStageDef& D = Stages[Stage];
 	D.CarPos = Look->CarAt[k]; D.CarYaw = Look->CarTurn[k]; D.Shots = Look->ShotsFor[k];
@@ -108,7 +138,7 @@ void AWRDirector::StageReal(const FString& Who, USceneComponent* Fig, bool bNewP
 	FStaged& P = Staged.FindOrAdd(Who);
 	if (bNewPlace) { P = FStaged(); }
 	const bool bWasLying = P.bLie;
-	P.bLie = P.bDead = P.bFace = P.bSeat = P.bCaught = false; P.Move.Reset(); P.MoveAt = -1.f;
+	P.bLie = P.bDead = P.bFace = P.bSeat = P.bCaught = P.bMirror = false; P.Move.Reset(); P.MoveAt = -1.f;
 	if (Look && Look->bPinned && Game->IsPinned(Who))
 	{
 		// caught under something, propped up on one elbow: the last picture of the intro, held
@@ -132,6 +162,7 @@ void AWRDirector::StageReal(const FString& Who, USceneComponent* Fig, bool bNewP
 	if (Spot != INDEX_NONE && !Hold.bAlarm) // whatever they were doing, they have got up from it
 	{
 		if (const FString* Move = Look->Moves.Find(Spot)) { P.Move = *Move; if (const float* At = Look->MoveAts.Find(Spot)) { P.MoveAt = *At; } }
+		P.bMirror = Look->Mirrors.Contains(Spot);
 		if (const float* Face = Look->Faces.Find(Spot)) { P.bFace = true; P.Face = *Face; }
 		if (const FRotator* Lean = Look->Leans.Find(Spot)) { Fig->SetRelativeRotation(*Lean); P.bLie = true; P.bFresh = false; }
 	}
@@ -218,7 +249,7 @@ void AWRDirector::HoldStaged(const FString& Who, FWRMoveState& St)
 	if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = RealMove(P->Move); M.IsValid())
 	{
 		St.Hold = M;
-		St.bHoldMirror = false;
+		St.bHoldMirror = P->bMirror;
 		St.HoldWeight = 1.f;
 		if (P->MoveAt >= 0.f) { St.HoldTime = P->MoveAt; }
 	}

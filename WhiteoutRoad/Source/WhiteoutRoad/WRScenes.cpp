@@ -218,6 +218,9 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	FSceneLook& Look = SceneLooks.Add(Stage, FSceneLook());
 	Look.Moon = ScNum(J, TEXT("moon"), 0.13f);
 	Look.Exposure = ScNum(J, TEXT("exposure"), 0.9f);
+	if (J.Has(TEXT("haze"))) { Look.Haze = FLinearColor(J[TEXT("haze")][0].N(), J[TEXT("haze")][1].N(), J[TEXT("haze")][2].N()); }
+	if (J.Has(TEXT("moontint"))) { Look.MoonTint = FLinearColor(J[TEXT("moontint")][0].N(), J[TEXT("moontint")][1].N(), J[TEXT("moontint")][2].N()); }
+	if (J.Has(TEXT("moonfrom"))) { Look.MoonFrom = FRotator(J[TEXT("moonfrom")][0].N(), J[TEXT("moonfrom")][1].N(), 0); }
 	if (J.Has(TEXT("fill"))) { Look.Fill = FRotator(J[TEXT("fill")][0].N(), J[TEXT("fill")][1].N(), 0); Look.FillIntensity = J[TEXT("fill")][2].N(); }
 
 	const FWRJ& Car = J[TEXT("car")];
@@ -235,6 +238,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		{
 			if (S.Has(TEXT("yaw"))) { Look.Faces.Add(D.Spots.Num(), S[TEXT("yaw")].N()); }
 			if (S.Has(TEXT("move"))) { Look.Moves.Add(D.Spots.Num(), S[TEXT("move")].S()); }
+			if (S[TEXT("mirror")].B()) { Look.Mirrors.Add(D.Spots.Num()); }
 			if (S.Has(TEXT("pitch"))) { Look.Leans.Add(D.Spots.Num(), FRotator(S[TEXT("pitch")].N(), S[TEXT("yaw")].N(), S[TEXT("roll")].N())); }
 			if (S.Has(TEXT("moveAt"))) { Look.MoveAts.Add(D.Spots.Num(), S[TEXT("moveAt")].N()); }
 			if (S.Has(TEXT("sit"))) { Look.Sits.Add(D.Spots.Num(), FVector2D(S[TEXT("sit")].N(), S[TEXT("yaw")].N())); }
@@ -255,6 +259,16 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	Look.Then = J[TEXT("then")].S();
 	for (const FString& Id : J[TEXT("only")].Strings()) { Look.Only.Add(Id); }
 	Look.bNoBodies = J[TEXT("nobodies")].B();
+	const FWRJ& Snd = J[TEXT("sound")];
+	Look.Wind = ScNum(Snd, TEXT("wind"), 1.f);
+	if (Snd.Has(TEXT("loop"))) { Look.Loop = FName(*Snd[TEXT("loop")].S()); Look.LoopVol = ScNum(Snd, TEXT("vol"), 0.5f); }
+	for (const FWRJ& E : Snd[TEXT("calls")].Arr)
+	{
+		FSceneLook::FCall C;
+		C.Sound = FName(*E[TEXT("sound")].S()); C.Who = E[TEXT("who")].S();
+		C.First = ScNum(E, TEXT("first"), 3.f); C.Every = ScNum(E, TEXT("every"), 10.f); C.Vol = ScNum(E, TEXT("vol"), 1.f);
+		Look.Calls.Add(C);
+	}
 	if (J.Has(TEXT("playerseat")))
 	{
 		const FWRJ& P = J[TEXT("playerseat")];
@@ -285,6 +299,13 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	}
 
 	if (J.Has(TEXT("set"))) { TMap<FString, USceneComponent*> Named; BuildSet(J[TEXT("set")], R, true, Named); } // written like the set of an intro
+	if (J.Has(TEXT("before")))
+	{
+		TMap<FString, USceneComponent*> Named;
+		USceneComponent* B = AddGroup(R, FVector::ZeroVector);
+		BuildSet(J[TEXT("before")], B, true, Named);
+		Look.Before = B;
+	}
 
 	// ---------- the road, the rail beside it, the forest
 	for (const FWRJ& Road : J[TEXT("roads")].Arr)
@@ -358,6 +379,12 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	{
 		const FString& Id = V[TEXT("v")].S();
 		USceneComponent* G = AddRealVehicle(R, Id, FVector(V[TEXT("at")][0].N(), V[TEXT("at")][1].N(), ScNum(V, TEXT("z"), 0.f)), FRotator(ScNum(V, TEXT("pitch"), 0.f), ScNum(V, TEXT("yaw"), 0.f), ScNum(V, TEXT("roll"), 0.f)));
+		if (G && V[TEXT("own")].B())
+		{
+			FSceneLook::FOwn O;
+			O.Id = Id; O.Group = G; O.At = FVector(V[TEXT("at")][0].N(), V[TEXT("at")][1].N(), 0); O.Yaw = ScNum(V, TEXT("yaw"), 0.f);
+			Look.Owns.Add(O);
+		}
 		if (G && V.Has(TEXT("lamps"))) { AddRealLamps(G, Id, V[TEXT("lamps")].N(), 0.6f, 0.6f); }
 		if (!G) { UE_LOG(LogWhiteout, Warning, TEXT("Art: '%s' has no vehicle '%s'."), *Stage, *Id); continue; }
 		if (!V.Has(TEXT("snow"))) { continue; }
@@ -382,7 +409,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		// lying down or bent double, the body is not where the figure stands: without this it would be culled
 		TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
 		for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(3.f); } }
-		FPosed P; P.Stage = Stage; P.Move = E[TEXT("move")].S(); P.Base = Base; P.At = ScNum(E, TEXT("moveAt"), 0.f); P.Phase = Phase * 7.f;
+		FPosed P; P.Stage = Stage; P.Move = E[TEXT("move")].S(); P.Base = Base; P.At = ScNum(E, TEXT("moveAt"), 0.f); P.Phase = Phase * 7.f; P.bMirror = E[TEXT("mirror")].B();
 		Posed.Add(P);
 	}
 
@@ -709,6 +736,12 @@ void AWRDirector::ShowRealScene(bool bReal)
 {
 	const bool bHere = bReal && !bRealIntro && RealSets.Contains(CurStage);
 	for (const TPair<FString, TObjectPtr<USceneComponent>>& S : RealSets) { if (S.Value) { S.Value->SetHiddenInGame(!(bHere && S.Key == CurStage), true); } }
+	if (bHere && Game)
+	{
+		const FSceneLook& Now = SceneLooks[CurStage];
+		if (USceneComponent* B = Now.Before.Get()) { B->SetHiddenInGame(Game->HasCar(), true); }
+		for (const FSceneLook::FOwn& O : Now.Owns) { if (USceneComponent* V = O.Group.Get()) { V->SetHiddenInGame(Game->HasCar() && Game->GetCarId() == O.Id, true); } }
+	}
 	// nobody pays for people who are not on show
 	for (const TPair<FString, TObjectPtr<USkeletalMeshComponent>>& B : Bystanders)
 	{
@@ -731,6 +764,7 @@ void AWRDirector::ShowRealScene(bool bReal)
 
 void AWRDirector::TickScene(float Dt)
 {
+	TickCalls();
 	if (!bLookReal || !Camera || !FlameCards.Num() || !RealSets.Contains(CurStage)) { return; }
 	const FVector Eye = Camera->GetActorLocation();
 	for (USceneComponent* C : FlameCards)

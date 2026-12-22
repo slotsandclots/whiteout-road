@@ -18,7 +18,7 @@
   "hauler":    { "like": "snowplow", "paint": [0.09, 0.10, 0.12] },
   "left":      { "like": "minivan", "paint": [0.22, 0.21, 0.19] }
  },
- "sites": { "on": true },
+ "sites": { "on": true, "watcher": "raider4" },
  "nights": { "car": "night_car", "car_heater": "night_car", "cabin": "cabin", "building": "town_street" },
  "scenes": {
   "campfire": {
@@ -29,7 +29,7 @@
     {"at": [128, 86], "move": "hold_kneel", "yaw": -26},
     {"at": [338, 226], "sit": 42, "yaw": -110, "move": "sit_fire"},
     {"at": [446, 34]},
-    {"at": [176, 330]},
+    {"at": [250, 312]},
     {"at": [498, -32]},
     {"at": [652, 262], "yaw": 28},
     {"at": [-40, 10]},
@@ -73,9 +73,9 @@
     { "at": [222, 62] },
     { "at": [344, -78] },
     { "at": [70, 112] },
-    { "at": [452, 58] },
+    { "at": [390, 96] },
     { "at": [148, 196] },
-    { "at": [322, 168] },
+    { "at": [296, 214] },
     { "at": [545, -40] },
     { "at": [-20, 210] }
    ],
@@ -142,7 +142,7 @@
    "shots": [
     {"from": [-1000, 20, 255], "look": [-300, 0, 122], "fov": 54},
     {"from": [170, -190, 156], "look": [-400, 40, 138], "fov": 54},
-    {"from": [-720, 300, 152], "look": [-250, -110, 134], "fov": 58},
+    {"from": [-790, 190, 152], "look": [-230, -90, 134], "fov": 60},
     {"from": [-600, 200, 235], "look": [-134, -28, 74], "fov": 54}
    ],
    "set": {
@@ -282,7 +282,7 @@
    "bags": [ { "mesh": "/Game/CitySampleCrowd/Character/Accessories/backpackA", "at": [168, 128], "yaw": 70 } ]
   },
   "coast": {
-   "on": true, "moon": 0.12, "exposure": 0.9, "fill": [-24, 30, 1.5],
+   "on": true, "moon": 0.24, "haze": [0.05, 0.056, 0.084], "moonfrom": [-9, 152], "moontint": [1, 0.66, 0.56], "exposure": 0.9, "fill": [-24, 30, 1.5],
    "car": { "at": [160, -150], "yaw": -62, "lamps": 0.5, "cabin": 1.6 },
    "seated": true,
    "long": { "car": {"at": [492, -521], "yaw": 150}, "shots": [
@@ -393,8 +393,8 @@
    "shots": [
     {"from": [195, -560, 142], "look": [185, 40, 142], "fov": 64},
     {"from": [760, -300, 146], "look": [90, 80, 138], "fov": 50},
-    {"from": [-180, 520, 176], "look": [420, -300, 120], "fov": 60},
-    {"from": [-330, -420, 130], "look": [330, 90, 138], "fov": 54}
+    {"from": [40, -520, 134], "look": [840, -400, 122], "fov": 54},
+    {"from": [-90, 470, 150], "look": [420, -260, 128], "fov": 60}
    ],
    "trees": { "seed": 909, "count": 80, "gap": 340, "size": [0.42, 0.9], "area": [-4600, 1300, 5600, 5200], "keep": [], "clear": [] },
    "buildings": [
@@ -443,10 +443,82 @@
    },
    "bags": [ { "mesh": "/Game/CitySampleCrowd/Character/Accessories/backpackA", "at": [168, 128], "yaw": 70 } ]
   },
+  "church_steps": {
+   "on": true,
+   "origin": [0, 480000, 0],
+   "moon": 0.15,
+   "exposure": 0.9,
+   "fill": [-26, 78, 1.5],
+   "car": {"at": [-150, -250], "yaw": 4, "lamps": 0.6, "cabin": 0.6, "shadows": true},
+   "player": [140, -190],
+   "sound": {"wind": 0.8, "calls": [{"sound": "in_crumble", "first": 3, "every": 13, "vol": 0.5}]},
+   "spots": [
+    {"at": [74, 46, 32]},
+    {"at": [326, 52, 32]},
+    {"at": [120, 118, 48]},
+    {"at": [58, -22, 16]},
+    {"at": [560, -60]},
+    {"at": [462, -66]}
+   ],
+   "shots": [
+    {"from": [700, -620, 150], "look": [150, 160, 166], "fov": 50},
+    {"from": [330, -60, 165], "look": [-150, -250, 124], "fov": 50},
+    {"from": [300, -590, 142], "look": [246, 60, 150], "fov": 56},
+    {"from": [232, 166, 226], "look": [206, -190, 158], "fov": 66}
+   ],
+   "roads": [{"from": [-7500, -420], "to": [8500, -420]}],
+   "trees": {"seed": 611, "count": 70, "gap": 340, "size": [0.4, 0.8], "area": [-5200, 900, 5600, 5200], "keep": [[-700, 0, 1100, 2300]], "clear": []},
+   "buildings": [
+    {"of": "brick", "at": [200, 900], "yaw": -90, "size": [720, 1400, 560], "gable": 360, "color": [0.2, 0.19, 0.175], "trim": [0.32, 0.31, 0.29], "windows": [], "seed": 3, "door": {"y": 0, "open": true, "cd": 150, "cone": 42, "aim": 0, "pitch": -9}, "z": 0},
+    {"of": "brick", "at": [-330, 420], "yaw": -90, "size": [320, 320, 1350], "gable": 420, "color": [0.18, 0.17, 0.16], "trim": [0.3, 0.29, 0.27], "windows": [1, 3, 70, 150, 220], "lit": 0, "seed": 5},
+    {"of": "boards", "at": [-1500, -1250], "yaw": 90, "size": [640, 560, 560], "color": [0.2, 0.22, 0.22], "trim": [0.36, 0.36, 0.34], "windows": [4, 2, 95, 150, 92], "lit": 0.1, "seed": 8, "door": {"y": 0}},
+    {"of": "brick", "at": [-700, -1270], "yaw": 90, "size": [760, 600, 600], "color": [0.2, 0.065, 0.045], "trim": [0.3, 0.29, 0.27], "windows": [4, 2, 95, 150, 92], "lit": 0, "seed": 6, "door": {"y": 0}},
+    {"of": "boards", "at": [1500, -1300], "yaw": 90, "size": [700, 560, 340], "gable": 200, "color": [0.16, 0.15, 0.12], "trim": [0.32, 0.31, 0.29], "windows": [3, 1, 95, 130, 92], "lit": 0.3, "seed": 2, "door": {"y": 0}}
+   ],
+   "vehicles": [
+    {"v": "hearse", "at": [-150, -250], "yaw": 4, "own": true},
+    {"v": "sedan", "at": [-720, -262], "yaw": 2, "own": true},
+    {"v": "left", "at": [1300, -560], "yaw": 184, "snow": [-40, 150, 80]}
+   ],
+   "lights": [
+    {"at": [-560, -420, 520], "to": [180, -20, 60], "cd": 210, "radius": 2600, "cone": 36, "color": [1, 0.72, 0.42], "haze": 0.8, "shadow": true}
+   ],
+   "set": { "props": [
+    {"shape": "box", "at": [200, 175, 32], "size": [560, 60, 64], "color": [0.3, 0.29, 0.27]},
+    {"shape": "box", "at": [200, 115, 24], "size": [600, 60, 48], "color": [0.3, 0.29, 0.27]},
+    {"shape": "box", "at": [200, 55, 16], "size": [640, 60, 32], "color": [0.3, 0.29, 0.27]},
+    {"shape": "box", "at": [200, -5, 8], "size": [680, 60, 16], "color": [0.3, 0.29, 0.27]},
+    {"shape": "box", "at": [-90, 110, 42], "size": [34, 200, 84], "color": [0.2, 0.19, 0.18]},
+    {"shape": "sphere", "at": [-90, 110, 84], "size": [42, 210, 18], "color": [0.8, 0.84, 0.92], "surface": "snow_ground", "tile": 2},
+    {"shape": "box", "at": [490, 110, 42], "size": [34, 200, 84], "color": [0.2, 0.19, 0.18]},
+    {"shape": "sphere", "at": [490, 110, 84], "size": [42, 210, 18], "color": [0.8, 0.84, 0.92], "surface": "snow_ground", "tile": 2},
+    {"shape": "box", "at": [-1200, 300, 34], "size": [46, 12, 68], "color": [0.16, 0.16, 0.155]},
+    {"shape": "box", "at": [-1030, 390, 34], "size": [46, 12, 68], "color": [0.16, 0.16, 0.155]},
+    {"shape": "box", "at": [-860, 480, 34], "size": [46, 12, 68], "color": [0.16, 0.16, 0.155]},
+    {"shape": "box", "at": [-690, 300, 34], "size": [46, 12, 68], "color": [0.16, 0.16, 0.155]},
+    {"shape": "box", "at": [-900, 60, 40], "size": [1300, 30, 80], "color": [0.2, 0.19, 0.18]},
+    {"shape": "box", "at": [1150, 60, 40], "size": [1000, 30, 80], "color": [0.2, 0.19, 0.18]},
+    {"shape": "box", "at": [-420, -20, 12], "size": [34, 30, 24], "color": [0.24, 0.23, 0.21]},
+    {"shape": "box", "at": [-330, 33, 12], "size": [41, 30, 29], "color": [0.24, 0.23, 0.21]},
+    {"shape": "box", "at": [-240, 16, 12], "size": [48, 30, 24], "color": [0.24, 0.23, 0.21]},
+    {"shape": "box", "at": [-150, -1, 12], "size": [34, 30, 29], "color": [0.24, 0.23, 0.21]},
+    {"shape": "box", "at": [-60, -18, 12], "size": [41, 30, 24], "color": [0.24, 0.23, 0.21]},
+    {"shape": "box", "at": [-560, -440, 260], "size": [12, 12, 520], "color": [0.05, 0.05, 0.055]},
+    {"shape": "box", "at": [-540, -420, 524], "size": [40, 26, 14], "color": [1, 0.75, 0.45], "glow": 6}
+   ] },
+   "before": { "props": [
+    {"shape": "box", "at": [200, 40, 54], "size": [205, 62, 42], "color": [0.22, 0.13, 0.06]},
+    {"shape": "box", "at": [200, 40, 79], "size": [213, 68, 8], "color": [0.25, 0.15, 0.07]},
+    {"shape": "sphere", "at": [170, 40, 88], "size": [34, 22, 14], "color": [0.42, 0.03, 0.03]},
+    {"shape": "sphere", "at": [205, 36, 88], "size": [28, 20, 12], "color": [0.6, 0.55, 0.45]},
+    {"shape": "sphere", "at": [232, 42, 87], "size": [22, 18, 10], "color": [0.42, 0.03, 0.03]}
+   ] }
+  },
   "avalanche": {
    "on": true,
    "opening": "avalanche",
    "until": "car",
+   "sound": {"wind": 0.5, "calls": [{"sound": "av_knock", "who": "gus", "first": 2.5, "every": 7.5, "vol": 0.6}, {"sound": "av_horn", "who": "walt", "first": 5.6, "every": 11, "vol": 0.42}]},
    "origin": [0, 360000, 0],
    "moon": 0.13,
    "exposure": 0.9,
@@ -454,7 +526,7 @@
    "car": {"at": [0, 0], "yaw": 0, "lamps": 0, "cabin": 0},
    "player": [8330, 176],
    "spots": [
-    {"at": [8700, 104], "yaw": 150, "move": "probe_hear", "moveAt": 9.59},
+    {"at": [8700, 104], "yaw": 150, "move": "probe_hear", "moveAt": 9.59, "mirror": true},
     {"at": [8640, 215], "yaw": 200},
     {"at": [8700, -290, 4], "yaw": 60},
     {"at": [8880, 184], "yaw": 160, "move": "hear_horn", "moveAt": 4.99},
@@ -464,7 +536,7 @@
    "shots": [
     {"from": [8008, 10, 40], "look": [8740, 24, 176], "fov": 50},
     {"from": [8395, -200, 142], "look": [8752, -76, 118], "fov": 50},
-    {"from": [8130, -205, 165], "look": [8740, 70, 146], "fov": 52},
+    {"from": [8130, -20, 165], "look": [8760, 8, 146], "fov": 50},
     {"from": [9060, -50, 156], "look": [8560, 40, 128], "fov": 58}
    ],
    "dry": [[7660, -560, 0, 9340, -5, 450]],
@@ -565,8 +637,8 @@
      {"shape": "box", "at": [-4, 38, 44], "size": [62, 13, 30], "color": [0.09, 0.028, 0.022], "in": "chair"},
      {"shape": "box", "at": [24, 0, 69], "size": [13, 46, 30], "color": [0.3, 0.31, 0.33], "in": "chair"},
      {"shape": "box", "at": [24, 0, 86], "size": [3, 12, 3], "color": [0.02, 0.02, 0.025], "in": "chair"},
-     {"shape": "sphere", "at": [8700.73, 117.61, 27.43], "rot": [-167.22, -32.11, 0], "size": [17, 17, 34], "color": [0.62, 0.66, 0.74]},
-     {"shape": "sphere", "at": [8691.57, 94.01, 27.14], "rot": [-163.69, -31.49, 0], "size": [17, 17, 34], "color": [0.62, 0.66, 0.74]}
+     {"shape": "sphere", "at": [8704.43, 116.29, 27.14], "rot": [-163.69, -28.51, 0], "size": [17, 17, 34], "color": [0.62, 0.66, 0.74]},
+     {"shape": "sphere", "at": [8688.57, 96.56, 27.43], "rot": [-167.22, -27.89, 0], "size": [17, 17, 34], "color": [0.62, 0.66, 0.74]}
     ],
     "lights": [
      {"in": "lantern", "at": [0, 0, -238], "cd": 16, "radius": 1900, "color": [1, 0.6, 0.28], "shadow": true, "haze": 1.1},
@@ -579,6 +651,7 @@
    "on": true,
    "opening": "hospital",
    "until": "car",
+   "sound": {"wind": 0.35, "calls": [{"sound": "in_cough", "first": 14, "every": 23, "vol": 0.22}]},
    "origin": [0, 390000, 900],
    "moon": 0.13,
    "exposure": 0.9,
@@ -751,6 +824,8 @@
    "on": true,
    "opening": "funeral",
    "until": "dilemma",
+   "then": "church_steps",
+   "sound": {"wind": 0.7, "loop": "fire", "vol": 0.2, "calls": [{"sound": "in_crumble", "first": 6, "every": 19, "vol": 0.35}, {"sound": "in_toll", "first": 12, "every": 26, "vol": 0.35}]},
    "origin": [0, 420000, 4],
    "moon": 0.13,
    "exposure": 0.9,
@@ -1077,8 +1152,9 @@
   "iceroad_lake": {
    "on": true,
    "opening": "iceroad",
-   "until": "car",
+   "until": "choice",
    "then": "iceroad",
+   "sound": {"wind": 0.55, "loop": "ic_water", "vol": 0.5, "calls": [{"sound": "ic_groan", "first": 5, "every": 16, "vol": 0.45}]},
    "only": ["joss"],
    "nobodies": true,
    "origin": [0, 450000, 0],

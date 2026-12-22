@@ -268,6 +268,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealHazard;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealFill;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealRim;
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealKey;
 	/** What a survivor carries: hangs from the hand. */
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> RealCase;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FrostMat;
@@ -318,6 +319,9 @@ private:
 	{
 		float Moon = 0.13f, Exposure = 0.9f, FillIntensity = 1.7f, Lamps = 1.f, Cabin = 1.f, ScrollSpeed = 0.f, ScrollSpan = 0.f;
 		FRotator Fill = FRotator(-26, 78, 0);
+		/** The colour of the air, and where the moon (or the first daylight) comes from. */
+		FLinearColor Haze = FLinearColor(0.018f, 0.026f, 0.05f), MoonTint = FLinearColor(0.55f, 0.68f, 1.f);
+		FRotator MoonFrom = FRotator(-38, 55, 0);
 		bool bLampShadows = false;
 		/** Spot number -> how high the seat is, and which way they face. */
 		TMap<int32, FVector2D> Sits;
@@ -326,6 +330,19 @@ private:
 		TMap<int32, FString> Moves;
 		/** Spot number -> where in that movement they stay. Without it the movement runs. */
 		TMap<int32, float> MoveAts;
+		/** Spots whose movement is played with left and right swapped. */
+		TSet<int32> Mirrors;
+		/** How much of the wind is heard here, a sound that goes on, and sounds that come back every so often (with a Who: only while that person is caught). */
+		float Wind = 1.f;
+		FName Loop = NAME_None;
+		float LoopVol = 0.f;
+		struct FCall { FName Sound; FString Who; float First = 0.f, Every = 10.f, Vol = 1.f, Next = -1.f; };
+		TArray<FCall> Calls;
+		/** Vehicles standing here that the party can take: once it is theirs, their own car stands in that place instead. */
+		struct FOwn { FString Id; TWeakObjectPtr<USceneComponent> Group; FVector At; float Yaw = 0.f; };
+		TArray<FOwn> Owns;
+		/** What is here only until the opening's choice is made. */
+		TWeakObjectPtr<USceneComponent> Before;
 		/** Rooms: no snow falls in here. In the world. */
 		TArray<FBox> Dry;
 		/** A place without the car. An opening leaves it for the stage its file names once they go to the car ("car") or face its choice ("dilemma"). */
@@ -363,7 +380,7 @@ private:
 	TMap<FString, FString> OpeningStages;
 	TArray<TPair<FString, TObjectPtr<USkeletalMeshComponent>>> Bystanders;
 	/** Bystanders who hold a pose of their own instead of only standing there. */
-	struct FPosed { FString Stage, Move; TWeakObjectPtr<USkeletalMeshComponent> Base; float At = 0.f, Phase = 0.f; };
+	struct FPosed { FString Stage, Move; TWeakObjectPtr<USkeletalMeshComponent> Base; float At = 0.f, Phase = 0.f; bool bMirror = false; };
 	TArray<FPosed> Posed;
 	TArray<FCarLamp> CarLamps;
 	TArray<FEmber> Embers;
@@ -404,6 +421,9 @@ private:
 	/** Puts the car and the cameras of a scene where the present vehicle needs them. */
 	void FitToCar(const FString& Stage);
 	bool bRealDriving = false;
+	/** The room this run's opening is played in, until it is left. Null: it has none. */
+	const FSceneLook* OpeningRoom(FString* OutStage = nullptr) const;
+	void TickCalls();
 	int32 FigDownDay = -1;
 	/** The stage a screen is played on: an opening's own place, or tonight's shelter instead of the camp fire. */
 	FString StageFor(const FString& Raw) const;
@@ -415,6 +435,7 @@ private:
 	{
 		/** Instead of their own way of standing. Empty: their own. */
 		FString Move;
+		bool bMirror = false;
 		/** Where in that movement they stay. Below 0: it runs. */
 		float MoveAt = -1.f;
 		float Face = 0.f;
@@ -610,6 +631,20 @@ private:
 	bool bSiteReal = false;
 	void AddRealPickup(USceneComponent* Grp, const FString& Kind, const FLinearColor& Col);
 	TArray<FBox2D> WalkBlocks;
+	/** How high each of WalkBlocks is; nothing is seen through the high ones. 0: low or unknown. */
+	TArray<float> WalkTops;
+	bool WalkSees(const FVector2D& To) const;
+	bool WalkSees(const FVector2D& From, const FVector2D& To) const;
+	/** Somebody beside a tree outside the fence. Noticed or come close to, they turn and walk off into the snow, and stand somewhere else later. */
+	struct FWatchSpot { FVector2D At, Away; };
+	TWeakObjectPtr<USceneComponent> Watcher;
+	TWeakObjectPtr<USkeletalMeshComponent> WatcherBody;
+	TArray<FWatchSpot> WatchSpots;
+	int32 WatchAt = 0;
+	enum class EWatch : uint8 { Stands, Leaves, Gone } WatchState = EWatch::Stands;
+	float WatchTime = 0.f, WatchYaw = 0.f, WatchGaze = 0.f, WatchPace = 0.f, WatchSteps = 0.f;
+	void PlaceWatcher(USceneComponent* G, const TArray<FVector2D>& Trunks, int32 SiteSeed);
+	void TickWatcher(const FVector2D& Ahead, float Dt);
 	TArray<FWalkPoint> WalkPoints;
 	TArray<FWalkPickup> WalkPickups;
 	TArray<int32> WalkCarried;

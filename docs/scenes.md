@@ -29,21 +29,24 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | --- | --- |
 | `on` | use the realistic look |
 | `moon`, `exposure` | strength of the moon; camera exposure |
+| `haze`, `moonfrom`, `moontint` | colour of the air; `[pitch, yaw]` and colour of the moon, or of the first daylight at the harbour |
 | `fill` | `[pitch, yaw, strength]` of the cold light that touches only people and vehicles, without shadows |
 | `car` | the party's own car: `at`, `yaw`, strength of its `lamps` and `cabin` light (0 is off), `shadows` from its headlights. A vehicle longer than a van moves back by itself so that its front stays where the van's is |
 | `seated` | people are in the car |
 | `origin` | a place of its own, built at this point of the world. With `opening`, that opening plays here until the first morning, instead of on the stage its file names |
-| `until` | for a room: the car is not in it, and the opening leaves it for the stage its file names when they go to the car (`car`) or already at the opening's choice (`dilemma`) |
+| `until` | for a room: the car is not in it, and the opening leaves it when they go to the car (`car`), when the opening's choice has been made (`choice`) or already when it is put to them (`dilemma`). After an acted intro the room starts on the opening's second page |
 | `then` | for a room: the scene the opening goes on in when it leaves the room, if not the stage its file names |
 | `only` | only these companions are here; the others are out of sight |
 | `nobodies` | whoever dies here is gone, no body stays (the lake) |
 | `long` | the same scene with a vehicle as long as the snowplow: its own `car` (`at`, `yaw`) and `shots`. Its seats are high and far ahead of its middle, so the ordinary cameras miss them |
 | `playerseat` | the player sits in a wrecked vehicle: `at` of the hips, `yaw`, `pitch`, `roll` |
+| `sound` | `wind` (below 1: how much of it is heard inside), `loop` with `vol`, and `calls`: sounds that come back `every` so many seconds, with `who` only until that person is freed |
+| `before` | things written like `set` that are here only until the opening's choice is made (the coffin) |
 | `dry` | boxes (two corners, `x y z x y z`) where no snow falls |
 | `set` | roads, cars, props and lights written like the set of an intro (`docs/intro-format.md`), without times |
 | `pinned` | somebody who is caught, until they are freed: `at` is where the hips of the one lying there are, `seat` where the hips of the one in a wrecked vehicle are; `yaw`, `pitch` |
 | `player` | where the player stands. The event sequences are placed around this spot |
-| `spots` | where the others stand, in order. With `sit` (height of the seat) and `yaw` that person sits; with `yaw` alone they keep facing that way; `move` is a movement from `data/moves*.json` they do there, and with `moveAt` they stay at that second of it. A third number in `at` is the height of the floor; `pitch` and `roll` lean somebody on a tilted floor, who then does not turn. After the opening the spots go, in this order, to those who are present |
+| `spots` | where the others stand, in order. With `sit` (height of the seat) and `yaw` that person sits; with `yaw` alone they keep facing that way; `move` is a movement from `data/moves*.json` they do there, and with `moveAt` they stay at that second of it; `mirror` swaps left and right. A third number in `at` is the height of the floor; `pitch` and `roll` lean somebody on a tilted floor, who then does not turn. After the opening the spots go, in this order, to those who are present |
 | `wayin` | `[x, y]`, the direction the strangers come from at night |
 | `shots` | cameras: `from`, `look`, `fov`. The first is the wide one |
 | `roads`, `rails` | stretches of road and guard rail, `from` and `to` |
@@ -52,7 +55,7 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | `snow` | one piece, or a list of pieces, of the shaped snow around the people: `flat` places and `trails` of footprints |
 | `crowd` | people who are only there: `who`, `at`, `yaw`, and `move` with `moveAt` for a pose |
 | `fires` | `logs` width (60 or less: no logs, for a drum), height `z`, light `cd`, and `flames` as `[x, y, width, height]` |
-| `rocks`, `bags`, `vehicles`, `lights` | things that stand there. A rock with `seat` is raised or sunk to that height. A vehicle can have `z`, `pitch`, `roll` and `lamps` |
+| `rocks`, `bags`, `vehicles`, `lights` | things that stand there. A rock with `seat` is raised or sunk to that height. A vehicle with `own` is one the party can take: then their car stands in its place. A vehicle can have `z`, `pitch`, `roll` and `lamps` |
 | `scroll` | the drive: pieces of road with trees that go by |
 
 Somebody who is caught (`needsFreed`) and has no `pinned` place is out of sight until they are freed. They, and whoever
@@ -89,6 +92,9 @@ fire, almost dark unless the heater runs. Only sleeping outside keeps the camp f
 ## `sites`
 
 The scavenging walks (`WRWalk.cpp`) in the same look. The game lays them out itself; `"on": false` keeps them low-poly.
+`watcher` is somebody from `crew_people.json` who stands beside a tree outside the fence at about half the sites. Their eyes
+follow the player. Looked at for two seconds, or come close to, they turn and walk off into the snow, and stand somewhere
+else later. They never come in. Leave it out for no watcher.
 
 ## How people move on a stage
 
@@ -103,7 +109,6 @@ body in other clothes and with other hair.
 
 ## What still has no realistic version
 
-- After the car is saved on the Ice Road, the lake still shows it tilted until the next screen.
 - Places: the Avalanche, Hospital and Funeral openings play in the room their intro ends in until the car, then outside at
   the cabin and in the town. The hospital's basement and garage and the lodge's garage are only told.
 - Things: a child, a wolf (only eyes in the dark), a tent (an army truck stands there instead), a plough blade, winter

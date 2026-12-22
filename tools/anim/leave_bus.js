@@ -34,6 +34,8 @@ class Line {
   // a hand, foot or knee lifted from where it is and put down somewhere else
   step(t0, t1, n, to, up) { const a = this.last(n); this.hold(t0, [n]); this.k((t0 + t1) / 2, { [n]: [(a[0] + to[0]) / 2, (a[1] + to[1]) / 2, Math.max(a[2], to[2]) + up] }); this.k(t1, { [n]: to }); return this; }
   tail(t, name, cut) { const src = all[name], p = {}; for (const n of TR) p[n] = ev(src.tracks[n], cut); this.k(t, p); for (const n of TR) for (const key of src.tracks[n]) if (key[0] > cut + 0.05) this.t[n].push([t + key[0] - cut, ...key.slice(1)]); this.length = t + src.length - cut; return this; }
+  // ends the movement earlier
+  trim(len) { for (const n of TR) { const v = ev(this.t[n], len); this.t[n] = this.t[n].filter(a => a[0] < len - 0.01); this.t[n].push([len, ...v]); } this.length = len; return this; }
   out() { const r = {}; for (const n of TR) r[n] = this.t[n].map(a => a.map(x => +x.toFixed(2))); return { length: +this.length.toFixed(2), tracks: r }; }
 }
 const PRONE = y => ({ hips: [0, y, 22], lean: 88, bend: -4, head: [66, 24], handL: [27, y + 76, 7], handR: [-31, y + 50, 7], elbowL: [44, y + 40, 8], elbowR: [-46, y + 20, 8], palmL: 1, palmR: 1, footL: [15, y - 83, 14], footR: [-16, y - 82, 14], kneeL: [17, y - 42, 13], kneeR: [-20, y - 41, 13], legL: 1, legR: 1, soleL: 165, soleR: 165 });
@@ -76,7 +78,7 @@ const M = {};
   L.hold(6.7, ['handR', 'handL', 'hips', 'elbowR', 'elbowL', 'palmR', 'kneeL', 'kneeR', 'footL', 'footR', 'twist', 'tilt']).k(6.5, { head: [34, 2] });
   L.k(7.6, { hips: [2, -240, 30], bend: -24, twist: -6, tilt: 4, head: [10, -12] }).step(6.7, 7.6, 'kneeR', [-24, -272, 12], 1).step(6.7, 7.6, 'footR', [-17, -312, 14], 1);
   L.step(7.5, 8.4, 'handL', [17, -140, 7], 12).k(8.4, { elbowL: [38, -176, 10] }).hold(8.0, ['handR', 'elbowR', 'palmR']).k(8.4, { handR: [-24, -174, 26], palmR: 0 });
-  L.tail(8.9, 'crawl_out', 0); M.dale_out = L.out();
+  L.tail(8.9, 'crawl_out', 0).trim(20.6); M.dale_out = L.out();
 }
 { // the boy: sat in the dark corner by the driver's door with his knees up; gets up, turns, one hand on the post, steps out
   const L = new Line({ hips: [100, -254, 16], lean: -6, turn: 90, bend: 34, head: [56, 84], handL: [-6, 30, -16], handR: [6, 32, -20], elbowL: [30, 20, -26], elbowR: [-30, 20, -28], chestL: 1, chestR: 1, footL: [44, -243, 9], footR: [44, -265, 9], kneeL: [64, -243, 44], kneeR: [64, -265, 44] });
@@ -88,7 +90,7 @@ const M = {};
   L.step(t + 1.9, t + 2.6, 'footR', [-14, -206, 9], 9).k(t + 2.6, { hips: [8, -230, 77], turn: 16, kneeR: [-24, -140, 60], tilt: 5, head: [28, 0], handR: [-20, 34, -4] });
   L.step(t + 2.7, t + 3.15, 'footL', [12, -238, 9], 3);
   L.k(t + 3.3, { hips: [-5, -218, 80], turn: -4, lean: 56, bend: 19, twist: 5 }).swap(t + 2.65, 'R', false).k(t + 3.3, { handR: [-46, -172, 118], elbowR: [-60, -190, 80], palmR: -0.9 });
-  L.tail(t + 3.6, 'stoop_out', 0); M.toby_out = L.out();
+  L.tail(t + 3.6, 'stoop_out', 0).trim(25.9); M.toby_out = L.out();
 }
 const LOOK = (i, n) => [i % 3 === 1 ? 46 : 26, i % 4 < 2 ? 8 : -8];
 { // the woman with the case (mirrored in the game: the case is in her right hand): on her knees further in; crawls, gets up by the dashboard
@@ -98,7 +100,7 @@ const LOOK = (i, n) => [i % 3 === 1 ? 46 : 26, i % 4 < 2 ? 8 : -8];
   // the hand with the case stays down at her side the whole way out
   for (const n of ['handL', 'elbowL', 'chestL', 'palmL']) L.t[n] = L.t[n].filter(a => a[0] < e - 0.01);
   for (const [a, hx, hy, hz] of L.t.hips.filter(a => a[0] >= e - 0.01)) { const up = Math.max(0, Math.min(1, (hz - 78) / 16)); L.k(a, { handL: [hx + 31, hy + 24 - 22 * up, hz - 4], elbowL: [hx + 38, hy - 10 - 16 * up, hz + 22], chestL: 0, palmL: -1 }); }
-  M.vivian_out = L.out(); console.log('vivian at the hole', e.toFixed(1));
+  L.trim(32.9); M.vivian_out = L.out(); console.log('vivian at the hole', e.toFixed(1));
 }
 { // the nurse with the hurt arm: behind the case; crawls, stands without a hand to spare, and falls on her knees outside
   const x = 18, y = -528, L = new Line(KNEEL(x, y)); L.k(4, { head: [66, -6], bend: 38 }).k(6, { head: [20, -16], bend: 26 }).k(9, { head: [16, 12] }).k(11, { head: [60, 4], bend: 36 }).k(17, { head: [56, -6] }).k(18.6, { head: [8, 6], bend: 20 });

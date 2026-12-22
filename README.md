@@ -135,12 +135,16 @@ new screen, so it can never change an outcome; right-click or Escape skips it.
 | Sequence | When |
 | --- | --- |
 | The bus crash | every new run (the Wreck opening); its subtitles are the opening's four paragraphs. In the realistic look the survivors then come out of the bus one by one while the radio breaks up |
-| Headlights, doors, five figures walking in | `n_headlights` comes up; then one scene per choice (slip, pay, shoot, fight) |
+| Headlights, doors, five figures walking in | `n_headlights` comes up; then one scene per choice (slip, pay, shoot, fight), by how it ends |
 | Checkpoint; ramming the barrier | `r_checkpoint`, and its `ram` choice |
-| The man with the flare | `r_flare` |
-| The woman carrying the boy; her leaving | `n_strangers`, and its `away` choice |
+| The man with the flare; driving past him | `r_flare`, and its `pass` choice |
+| The woman carrying the boy; the food; her leaving | `n_strangers`, and its `share` and `away` choices |
 | Eyes at the edge of the firelight; driven off | `n_wolves`, and its `fire` and `shot` choices |
+| Men standing round the car, looking in | `n_window`; then one scene per choice, by how it ends |
+| The man in the long coat | `r_walker`; then one scene per choice |
 | The ditch; the ice crossing | the bad roll of `r_whiteout` push; `r_ice` cross |
+
+How these moments are made: `docs/moments.md`.
 
 The five other intros are data, `data/intro_<opening>.json`, played by `WRIntro.cpp` (`docs/intro-format.md`).
 

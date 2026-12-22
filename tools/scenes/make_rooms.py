@@ -25,8 +25,11 @@ ROOMS = {
         'shots': [
             {'from': [8008, 10, 40], 'look': [8740, 24, 176], 'fov': 50},
             {'from': [8395, -200, 142], 'look': [8752, -76, 118], 'fov': 50},
-            {'from': [8130, -205, 165], 'look': [8740, 70, 146], 'fov': 52},
+            {'from': [8130, -20, 165], 'look': [8760, 8, 146], 'fov': 50},
             {'from': [9060, -50, 156], 'look': [8560, 40, 128], 'fov': 58}],
+        'sound': {'wind': 0.5, 'calls': [
+            {'sound': 'av_knock', 'who': 'gus', 'first': 2.5, 'every': 7.5, 'vol': 0.6},
+            {'sound': 'av_horn', 'who': 'walt', 'first': 5.6, 'every': 11, 'vol': 0.42}]},
         'dry': [[7660, -560, 0, 9340, -5, 450]]},
     'hospital': {
         'origin': [0, 390000, 900], 'until': 'car', 'moon': 0.13, 'fill': [-30, 10, 0.25],
@@ -36,20 +39,22 @@ ROOMS = {
             {'from': [206, 2530, 146], 'look': [470, 2486, 132], 'fov': 56},
             {'from': [40, 2466, 146], 'look': [330, 2536, 146], 'fov': 58},
             {'from': [880, 2446, 162], 'look': [330, 2520, 140], 'fov': 52}],
+        'sound': {'wind': 0.35, 'calls': [{'sound': 'in_cough', 'first': 14, 'every': 23, 'vol': 0.22}]},
         'dry': [[-300, 2070, -20, 1300, 2930, 400]]},
     'funeral': {
-        'origin': [0, 420000, 4], 'until': 'dilemma', 'moon': 0.13, 'fill': [-30, 20, 0.3],
+        'origin': [0, 420000, 4], 'until': 'dilemma', 'then': 'church_steps', 'moon': 0.13, 'fill': [-30, 20, 0.3],
         'part': lambda at: True, 'player': [-146, -14],
         'shots': [
             {'from': [-66, -18, 98], 'look': [330, 24, 160], 'fov': 70},
             {'from': [40, 74, 138], 'look': [240, -50, 100], 'fov': 56},
             {'from': [10, 40, 150], 'look': [360, -20, 146], 'fov': 58},
             {'from': [560, -120, 172], 'look': [120, 40, 140], 'fov': 62}],
+        'sound': {'wind': 0.7, 'loop': 'fire', 'vol': 0.2, 'calls': [{'sound': 'in_crumble', 'first': 6, 'every': 19, 'vol': 0.35}, {'sound': 'in_toll', 'first': 12, 'every': 26, 'vol': 0.35}]},
         'dry': [[-654, -346, -20, 668, -30, 680], [190, -31, -20, 668, 346, 680]]},
 }
 
 # The Ice Road starts in the truck out on the lake, not in a room: the player and Joss in the tilted cab, the trailer going
-# under. The others are on the shore, 300 yards off; the landing ('iceroad' in scenes.json) comes when they have reached it.
+# under. The others are on the shore, 300 yards off; the landing ('iceroad' in scenes.json) comes once the choice is made.
 LAKE_AT = 88500
 LAKE_SHOTS = [
     {'from': [1010, -150, 300], 'look': [392, 60, 334], 'fov': 42},
@@ -91,6 +96,13 @@ def world(person, p):
     fwd, left = p[1], p[0]
     return [at[0] + math.cos(y) * fwd + math.sin(y) * left, at[1] + math.sin(y) * fwd - math.cos(y) * left, at[2] + p[2]]
 
+def mirrored(body):
+    """The same pose with left and right swapped."""
+    swap = {'L': 'R', 'R': 'L'}
+    other = lambda k: k[:-1] + swap[k[-1]] if k[-1] in swap and k[:-1] + swap[k[-1]] in body else k
+    flip = lambda v: [-v[0], *v[1:]] if isinstance(v, (list, tuple)) and len(v) >= 3 else v
+    return {k: flip(body[other(k)]) for k in body}
+
 # which joints a bone lies between, and how far along the middle of what is worn on it is
 BONES = {'calf_l': ('knL', 'ftL'), 'calf_r': ('knR', 'ftR'), 'thigh_l': ('hpL', 'knL'), 'thigh_r': ('hpR', 'knR'), 'spine_04': ('hips', 'neck')}
 
@@ -129,15 +141,16 @@ def room(name, spec):
         since = float(start[4:] or 0) if start.startswith('ring') else -1e3
         at = min(mv[act['move']]['length'] - 0.01, length - since)
         body = moves.pose(mv[act['move']]['tracks'], at)
+        if act.get('mirror'): body = mirrored(body)
         props += worn(person, body)
         if 'torch' in person:
             t = person['torch']; lamp = world(person, [-22, 38, 112]); y, q = math.radians(person['yaw'] + t['yaw']), math.radians(t['pitch'])
             lights.append({'at': near(lamp), 'to': near([lamp[0] + 300 * math.cos(y), lamp[1] + 300 * math.sin(y), lamp[2] + 300 * math.tan(q)]), 'cd': t['cd'], 'radius': 2600, 'cone': 15, 'haze': 3, 'color': [1, 0.95, 0.85]})
-        end[person['who']] = {'at': person['at'], 'yaw': person['yaw'], 'move': act['move'], 'moveAt': round(at, 2)}
+        end[person['who']] = {'at': person['at'], 'yaw': person['yaw'], 'move': act['move'], 'moveAt': round(at, 2), **({'mirror': True} if act.get('mirror') else {})}
     # those who are still caught somewhere out of sight come in here once they are free
     free = {'avalanche': {'gus': {'at': [8640, 215], 'yaw': 200}, 'walt': {'at': [8700, -290, 4], 'yaw': 60}}, 'hospital': {'walt': {'at': [905, 2392], 'yaw': 165}}, 'funeral': {'walt': {'at': [150, 90], 'yaw': 0}}}[name]
     spots = [end.pop(who, None) or free[who] for who in crew]
-    scene = {'on': True, 'opening': name, 'until': spec['until'], 'origin': spec['origin'], 'moon': spec['moon'], 'exposure': 0.9, 'fill': spec['fill'],
+    scene = {'on': True, 'opening': name, 'until': spec['until'], **({'then': spec['then']} if 'then' in spec else {}), 'sound': spec['sound'], 'origin': spec['origin'], 'moon': spec['moon'], 'exposure': 0.9, 'fill': spec['fill'],
              'car': {'at': [0, 0], 'yaw': 0, 'lamps': 0, 'cabin': 0}, 'player': spec['player'], 'spots': spots, 'shots': spec['shots'], 'dry': spec['dry']}
     if end: scene['crowd'] = [{'who': 'mourner_' + who[2:], **v} for who, v in end.items() if who in ('m_hurt', 'm_girl', 'm_man2', 'm_woman')]
     if intro.get('trees') and name == 'avalanche': scene['set_trees'] = intro['trees']
@@ -177,7 +190,7 @@ def lake():
     joss = {'at': in_truck([393, 67, 157]), 'yaw': lean[1], 'pitch': lean[0], 'roll': lean[2], 'move': 'sit_door', 'moveAt': round(mv['sit_door']['length'] - 0.01, 2)}
     crew = [c['id'] for c in load('opening_iceroad.json')['crew']]
     spots = [joss if who == 'joss' else {'at': [300 + 90 * i, -400]} for i, who in enumerate(crew)]
-    return {'on': True, 'opening': 'iceroad', 'until': 'car', 'then': 'iceroad', 'only': ['joss'], 'nobodies': True, 'origin': [0, 450000, 0], 'moon': 0.14, 'exposure': 0.9, 'fill': [-26, 200, 0.7],
+    return {'on': True, 'opening': 'iceroad', 'until': 'choice', 'then': 'iceroad', 'sound': {'wind': 0.55, 'loop': 'ic_water', 'vol': 0.5, 'calls': [{'sound': 'ic_groan', 'first': 5, 'every': 16, 'vol': 0.45}]}, 'only': ['joss'], 'nobodies': True, 'origin': [0, 450000, 0], 'moon': 0.14, 'exposure': 0.9, 'fill': [-26, 200, 0.7],
             'car': {'at': [0, 0], 'yaw': 0, 'lamps': 0, 'cabin': 0}, 'player': [393, 18], 'playerseat': {'at': in_truck([393, -67, 207]), 'yaw': lean[1], 'pitch': lean[0], 'roll': lean[2]}, 'spots': spots, 'shots': LAKE_SHOTS,
             'vehicles': [{'v': 'hauler', 'at': truck[:2], 'z': truck[2], 'yaw': lean[1], 'pitch': lean[0], 'roll': lean[2], 'lamps': 95}], 'set': {'props': props, 'lights': lights}}
 

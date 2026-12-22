@@ -242,6 +242,8 @@ void AWRDirector::NewRun()
 			ReadyRealWreck();
 		}
 	}
+	// the acted intro has told what the title's page tells: the first page in the room is the one after it, with a button that fits the picture
+	if (Seq.IsValid() && OpeningRoom()) { Game->ActChoice(TEXT("continue")); }
 	OnScreenChanged(true);
 	// after the screen has set its own sound and weather: the sequence's are the ones to be left standing
 	if (Seq.IsValid()) { JumpSequence(); }
@@ -264,7 +266,10 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	int32 Shot = (ShotFlip++ % 2) ? 3 : 0;
 	if (Stage != CurStage) { Shot = 0; ShotFlip = 1; }
 	FString Cine = S.Cine;
-	if (Cine == TEXT("scene")) { Shot = 2; }
+	FString Room;
+	// in a room the first picture shows everybody, and the next one is another camera
+	if (OpeningRoom(&Room) && Stage == Room) { Shot = !bImmediate && Stage == CurStage && CurShot == 0 ? 2 : 0; if (Cine == TEXT("vignette")) { Shot = 1; } }
+	else if (Cine == TEXT("scene")) { Shot = 2; }
 	else if (Cine == TEXT("vignette")) { Shot = 1; }
 	else if (Cine == TEXT("death") || bFail) { Shot = 0; Cine = TEXT("death"); }
 
@@ -990,6 +995,12 @@ void AWRDirector::PlacePeople()
 	if (!Game || !Stages.Contains(CurStage)) { return; }
 	const FWRStageDef& D = Stages[CurStage];
 	if (CarRoot) { CarRoot->SetVisibility(ShowsCar(), true); }
+	if (const FSceneLook* Here = SceneLooks.Find(CurStage); Here && Here->Owns.Num() && CarRoot && RealSets.Contains(CurStage))
+	{
+		// the car they have just taken is one that already stood here
+		FitToCar(CurStage);
+		CarRoot->SetWorldLocationAndRotation(D.Origin + CarStand(D), FRotator(0, D.CarYaw, 0));
+	}
 
 	const TArray<FString> Present = Game->GetPresentCompanions();
 	const TArray<FString> Party = Game->GetPartyIds();
@@ -1032,6 +1043,8 @@ void AWRDirector::PlacePeople()
 	{
 		if (bInCar && bHasCar) { Seat(Pl, 0); } else { StageReal(TEXT("player"), Pl, Stand(Pl, Hold.bOut && Hold.Spots.Num() ? Hold.Spots[0] : D.PlayerSpot)); }
 		PlaceReal(TEXT("player"), Pl, bInCar && bHasCar ? 0 : INDEX_NONE);
+		// at the wreck the camera is you: a sixth person out of nowhere would only puzzle
+		if (IsRealStage(CurStage) && CurStage == TEXT("bus_wreck")) { Pl->SetVisibility(false, true); }
 	}
 	// people who belong to another opening are never on the set
 	for (const auto& Other : Figures)
@@ -1266,7 +1279,12 @@ void AWRDirector::Tick(float DeltaSeconds)
 		}
 	}
 	if (HazardLight) { HazardLight->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 5.f : 0.f); }
-	if (RealHazard) { RealHazard->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 9.f : 0.f); }
+	if (RealHazard)
+	{
+		// the bulb warms up and dies away
+		const float P = FMath::Fmod(Clock, 1.1f);
+		RealHazard->SetIntensity(2.6f * FMath::SmoothStep(0.f, 0.18f, P) * (1.f - FMath::SmoothStep(0.5f, 0.7f, P)));
+	}
 
 	TickScene(Dt);
 	if (CurStage == TEXT("car_interior") && IsRealStage(CurStage) && !bRealIntro) { if (bSeqScroll || (!Seq.IsValid() && !IsParked())) { ScrollScene(Dt); } }
@@ -1322,6 +1340,13 @@ void AWRDirector::Tick(float DeltaSeconds)
 		const FString Path = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Screenshots"), FString::Printf(TEXT("%s_%d.png"), AutoShotName.IsEmpty() ? TEXT("shot") : *AutoShotName, AutoShotIndex));
 		FScreenshotRequest::RequestScreenshot(Path, true, false);
 		UE_LOG(LogWhiteout, Display, TEXT("Screenshot requested: %s"), *Path);
+	}
+	// -WRFilm: every frame as a picture, subtitles and fades included (-dumpmovie leaves those out). Use with -benchmark -fps=24
+	static const bool bFilm = FParse::Param(FCommandLine::Get(), TEXT("WRFilm"));
+	if (bFilm)
+	{
+		static int32 Frame = 0;
+		FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Screenshots"), TEXT("WindowsEditor"), FString::Printf(TEXT("MovieFrame%05d.png"), Frame++)), true, false);
 	}
 	if (AutoShotAt > 0.f && !bAutoShot && Clock > AutoShotAt)
 	{

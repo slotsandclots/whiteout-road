@@ -520,11 +520,11 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 		{
 			const FVector Off = InVec(Again[1]) * (double)(n % Many) + InVec(Again[3]) * (double)(n / Many);
 			FVector At = InVec(P[TEXT("at")]) + Off; FRotator Rot = InRot(P[TEXT("rot")]);
-			USceneComponent* Hold = On;
+			USceneComponent* HangOn = On;
 			if (P.Has(TEXT("sway")))
 			{
-				Hold = AddGroup(On, At, Rot);
-				if (Hooks) { Hooks->Sway(Hold, Rot, InRot(P[TEXT("sway")])); }
+				HangOn = AddGroup(On, At, Rot);
+				if (Hooks) { Hooks->Sway(HangOn, Rot, InRot(P[TEXT("sway")])); }
 				At = InVec(P[TEXT("hang")]); Rot = FRotator::ZeroRotator;
 			}
 			// planks and tiles are never all the same: five shades around the colour
@@ -534,7 +534,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			FVector Scale(1.0), Pivot(0.0);
 			if (P.Has(TEXT("kit")) || Shape == TEXT("group"))
 			{
-				C = AddGroup(Hold, At, Rot);
+				C = AddGroup(HangOn, At, Rot);
 				Switch(C, P); // before its parts, so that they are switched after it
 				if (P.Has(TEXT("kit")))
 				{
@@ -546,7 +546,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			else if (Shape == TEXT("art"))
 			{
 				// a scanned thing from art.json, "high" centimetres high; nothing if it is not on this machine
-				C = PlaceArtMesh(Hold, P[TEXT("slot")].S(), At, Rot, InNum(P, TEXT("high"), 80.f), true);
+				C = PlaceArtMesh(HangOn, P[TEXT("slot")].S(), At, Rot, InNum(P, TEXT("high"), 80.f), true);
 				if (!C) { continue; }
 				Scale = C->GetRelativeScale3D();
 				// its pivot may be anywhere: whatever moves it has to keep it standing where it stands now
@@ -557,7 +557,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			{
 				// powder in the air. It has to be turned to the camera all the time, so a set without a timeline goes without
 				const FWRJ& Size = P[TEXT("size")];
-				C = Hooks ? AddPuff(Hold, At, (float)Size[0].N(), (float)Size[1].N(), Plain, InNum(P, TEXT("opacity"), 0.5f)) : nullptr;
+				C = Hooks ? AddPuff(HangOn, At, (float)Size[0].N(), (float)Size[1].N(), Plain, InNum(P, TEXT("opacity"), 0.5f)) : nullptr;
 				if (!C) { continue; }
 				Scale = C->GetRelativeScale3D();
 				Switch(C, P);
@@ -566,7 +566,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			else if (Shape == TEXT("strokes"))
 			{
 				// drawn lines on a flat surface that faces the prop's x: every line is a row of [right, up] points as seen by the reader
-				C = AddGroup(Hold, At, Rot);
+				C = AddGroup(HangOn, At, Rot);
 				Switch(C, P);
 				const float Wide = InNum(P, TEXT("wide"), 1.2f), Thick = InNum(P, TEXT("thick"), 0.4f);
 				float Whole = 0.f, Done = 0.f;
@@ -590,7 +590,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				const float Glow = InNum(P, TEXT("glow"), 0.f);
 				Scale = InVec(P[TEXT("size")]) / 100.0;
 				const FLinearColor Color = Plain * (Glow > 0.f ? Glow : 1.f);
-				UStaticMeshComponent* S1 = AddShape(Hold, Mesh, At, Rot, Scale, Color, Glow > 0.f);
+				UStaticMeshComponent* S1 = AddShape(HangOn, Mesh, At, Rot, Scale, Color, Glow > 0.f);
 				if (Glow > 0.f) { Dim(nullptr, S1, Color, 1.f, P); }
 				else if (P.Has(TEXT("surface"))) { ApplyArtSurface(S1, P[TEXT("surface")].S(), InNum(P, TEXT("tile"), 1.f)); }
 				C = S1;

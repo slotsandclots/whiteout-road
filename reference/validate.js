@@ -66,4 +66,15 @@ for (const [id, o] of Object.entries(data.openings)) {
   if (!listed.includes(u.first)) errs.push('unlocks: "first" is not one of the openings');
   for (const r of ['arrived', ...data.ending.bad.map(b => b.id), ...Object.keys(data.ending.fail)]) if (!u.results[r]) errs.push(`unlocks: no text for the result ${r}`);
 }
+// scenes.json: every movement somebody holds there is in a file that RealMove (WRWreck.cpp) reads
+{
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8').replace(/^\uFEFF/, ''));
+  const cpp = fs.readFileSync(path.join(root, 'WhiteoutRoad/Source/WhiteoutRoad/WRWreck.cpp'), 'utf8');
+  const files = [...cpp.slice(cpp.indexOf('::RealMove(')).split('\n').find(l => l.includes('moves.json')).matchAll(/"(moves[a-z_]*\.json)"/g)].map(m => m[1]);
+  const known = new Set(files.flatMap(f => Object.keys(read('data/' + f)))), scenes = read('data/scenes.json').scenes;
+  for (const [id, s] of Object.entries(scenes)) {
+    for (const x of [...(s.spots || []), ...(s.crowd || [])]) if (x.move && !known.has(x.move)) errs.push(`scenes ${id}: no movement "${x.move}" in ${files.join(', ')}`);
+    if (s.then && !scenes[s.then]) errs.push(`scenes ${id}: "then" names ${s.then}, which is not there`);
+  }
+}
 errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : 'openings OK'); process.exit(errs.length ? 1 : 0);
