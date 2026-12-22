@@ -42,3 +42,6 @@ __pycache__/
 # our own characters: made from Epic content, so only on this PC (see tools/characters/README.md)
 /WhiteoutRoad/Content/Characters/
 /_blender/
+
+# our own rooms: imported on the PC from the branch room-files (tools/rooms/README.md)
+/WhiteoutRoad/Content/Own/

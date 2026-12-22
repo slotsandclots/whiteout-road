@@ -96,8 +96,8 @@ def snow(f):        # 200 cm
     save(f, 'Snow', flat([0.80, 0.84, 0.90]) * (1 + 0.04 * noise(94, 0.2))[..., None], h, 0.55, 0.72 + 0.08 * noise(95, 0.01))
 def frost(f):       # one pane: colour with how thick the frost is in alpha
     y, x = np.mgrid[0:N, 0:N] / N; e = np.minimum(np.minimum(x, 1 - x), 1 - y) ; low = 1 - y
-    fern = np.abs(noise(101, 0.10)) + 0.5 * np.abs(noise(102, 0.03)); a = step(0.30, 0.0, 1) * 0 + np.clip(1.15 - (np.minimum(np.minimum(x, 1 - x) * 5.0, (1 - y) * 2.6)) - 0.85 * fern + 0.35 * noise(103, 0.3), 0, 1)
-    a = np.clip(a + 0.05 + 0.05 * noise(104, 0.2), 0.03, 0.97)
+    fern = np.abs(noise(101, 0.10)) + 0.5 * np.abs(noise(102, 0.03)); a = step(0.30, 0.0, 1) * 0 + np.clip(1.15 - (np.minimum(np.minimum(x, 1 - x) * 8.0, (1 - y) * 5.0)) - 0.85 * fern + 0.35 * noise(103, 0.3), 0, 1)
+    a = np.clip(a + 0.03 + 0.02 * noise(104, 0.2), 0.01, 0.97)
     Image.fromarray(np.dstack([(srgb(flat([0.72, 0.80, 0.90]) * (1 + 0.1 * noise(105, 0.02))[..., None]) * 255).astype(np.uint8), (a * 255).astype(np.uint8)])).save(f'{f}/T_Frost_D.png')
 
 ALL = [floor, vinyl, steel, quilt, formica, enamel, tile, wood, plain, wool, snow, frost]
