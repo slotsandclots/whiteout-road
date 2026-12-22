@@ -109,6 +109,10 @@ public:
 	// ----- read-only state for the UI and the stage -----
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int64 GetSeed() const { return Seed; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetDay() const { return Day; }
+	/** Hours until the harbor freezes, or -1 while nobody counts them. */
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetHoursLeft() const { return Day > 0 && ClockOn() ? FMath::Max(0, Hours) : -1; }
+	/** Hours to spare once the driving and the nights are taken off. */
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetHoursSpare() const { return Hours - NeedHours(); }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetPhase() const { return Phase; }
 	/** Where they sleep tonight (config.json "camps"). Empty until it is chosen. */
 	const FString& GetCamp() const { return Camp; }
@@ -134,6 +138,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPresentCompanions() const;
 	/** The one whose voice this event is about: somebody who was left behind. */
 	const FString& GetHeard() const { return Heard; }
+	/** Who turned up at the last event somebody can turn up at: the mark it answered, and for somebody left behind who that is. For the picture only. */
+	const FString& GetMetMark() const { return MetMark; }
+	const FString& GetMetBehind() const { return MetBehind; }
+	/** Under eighteen, as "actorChild" in the rules has it: what the picture must not show happening to them. */
+	bool IsChild(const FString& Id) const { return Id != TEXT("player") && CompJ(Id)[TEXT("age")].I() < 18; }
 	/** Still stuck in the bus at the wreck (for the picture only; no rule reads this). */
 	bool IsPinned(const FString& Id) const;
 	/** For the picture only: asleep at this moment of the night. Somebody the page talks about is awake. */
@@ -174,6 +183,7 @@ public:
 	/** Plays an event now. What it asks for is made true first; afterwards the run goes on from there. */
 	bool DebugEvent(const FString& Id);
 	void DebugRes(const FString& Id, int32 N);
+	void DebugHours(int32 N) { Hours = N; }
 	void DebugMorale(int32 N);
 	void DebugCarCondition(int32 N);
 	void DebugItem(const FString& Id, bool bHave);
@@ -254,8 +264,18 @@ private:
 	FWRJ Side;
 	TArray<FString> SidesSeen;
 	int32 SideN = 0;
+	/** Hours until the harbor freezes (config.json "clock"), and how many of its ice reports have been on the radio. */
+	int32 Hours = 0, IceSaid = 0;
+	/** The alarm is set for tonight. */
+	bool bAlarm = false;
+	/** The stop you can see but have not made out yet, and whether you drove past it today. */
+	FString Ahead;
+	bool bPassed = false;
+	/** The hour for stopping to look has been counted. */
+	bool bLooked = false;
 	TArray<FString> Visited;
 	TArray<FWRMark> Marks;
+	FString MetMark;
 	/** Left behind alive in the opening, and not met again yet. */
 	TArray<FString> Behind;
 	FString MetBehind;
@@ -370,8 +390,20 @@ private:
 	TArray<FString> Starving() const;
 	void Rations(const TArray<FString>& Error);
 	int32 LegCost(const FWRJ& N) const;
+	bool ClockOn() const;
+	bool UnknownOn() const;
+	int32 LegHours(const FWRJ& N) const;
+	int32 NeedHours() const;
+	TArray<FString> HoursLine() const;
+	TArray<FString> IceReport();
+	FString PlaceName() const;
+	FString RoadLabel(const FWRJ& N) const;
+	const FWRJ* DrawStop();
+	void Approach();
 	void Road(const TArray<FString>& Paras);
-	void Travel(const FWRJ* N);
+	/** Shown: the fuel the player was told it takes, or -1 to work it out now. */
+	void Travel(const FWRJ* N, int32 Shown = -1);
+	void EndNight();
 	void FinalLeg(const TArray<FString>& Report);
 	const FWRJ* Event(const FString& Id) const;
 	const FWRJ* DrawEvent(const FString& Deck);

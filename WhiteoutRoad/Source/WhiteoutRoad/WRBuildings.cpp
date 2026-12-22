@@ -269,6 +269,7 @@ void AWRDirector::AddGable(USceneComponent* G, float Wide, float Deep, float Hig
 		End.Cols = 0; End.Drift = 0.f; End.Seed += 5.f + s;
 		AddWall(G, FVector(0, s * Wide * 0.5f, High), FRotator(0, s * 90.f, 0), Deep, Rise, End, true);
 	}
+	AddRoofSnow(G, FVector(0, 0, High + Rise + 34.f), FVector2D(60.f, Wide));
 }
 
 void AWRDirector::BuildHouse(USceneComponent* Parent, const FWRJ& J)
@@ -313,6 +314,7 @@ void AWRDirector::BuildHouse(USceneComponent* Parent, const FWRJ& J)
 	{
 		Beam(FVector(0, 0, H + 14.f), FVector(D + 26.f, W + 26.f, 28));
 		Snowed(FVector(0, 0, H + 38.f), FVector(D + 20.f, W + 20.f, 24));
+		AddRoofSnow(G, FVector(0, 0, H + 50.f), FVector2D(D, W));
 	}
 
 	if (J.Has(TEXT("door")))
