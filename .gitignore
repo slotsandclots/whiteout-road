@@ -30,3 +30,6 @@ node_modules/
 # Fab packs used by the realistic wreck scene (local only, see ART.md)
 /WhiteoutRoad/Content/TileableForestRoad/
 /WhiteoutRoad/Content/CitySample*/
+
+# Python leftovers
+__pycache__/

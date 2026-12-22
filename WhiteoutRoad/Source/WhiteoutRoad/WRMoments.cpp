@@ -2001,6 +2001,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 		S.Fades.StableSort([](const FWRSeqFade& X, const FWRSeqFade& Y) { return X.T0 < Y.T0; });
 		// nobody is out there any more: the set goes back to its own cameras
 		S.After = FWRHold(); S.After.Stage = Stage;
+		if (ChoiceId == TEXT("horn") || ChoiceId == TEXT("drive")) { S.During.bAlarm = S.After.bAlarm = true; } // nobody sleeps through that
 		if (bPrints) { Stay(W(Seat.X + 24, -300, Seat.Z + 58), W(Seat.X - 28, -90, Seat.Z + 66), 40.f); }
 	}
 	else if (EventId == TEXT("r_walker"))

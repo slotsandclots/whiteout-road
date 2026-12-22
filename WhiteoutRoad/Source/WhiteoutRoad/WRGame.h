@@ -112,6 +112,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPresentCompanions() const;
 	/** Still stuck in the bus at the wreck (for the picture only; no rule reads this). */
 	bool IsPinned(const FString& Id) const;
+	/** For the picture only: asleep at this moment of the night. Somebody the page talks about is awake. */
+	bool IsAsleep(const FString& Id) const;
 	/** Living companions in the car, in boarding order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Comps(); }
 	/** Ids of everyone in this run's opening, in file order. */
@@ -168,6 +170,8 @@ private:
 	TArray<FString> Seen;
 	TArray<FString> RecentDead;
 	TArray<FString> Guards;
+	/** The watch has been set and the night is not over: whoever is not on it sleeps. Only for what is shown. */
+	bool bWatchSet = false;
 	int32 Watch = 0;
 	FString Camp;
 	bool bRestNight = false;

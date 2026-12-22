@@ -736,7 +736,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	Items.Reset(); Flags.Reset(); Morale = C[TEXT("start")][TEXT("morale")].I();
 	Car = nullptr; CarCond = C[TEXT("car")][TEXT("maxCondition")].I();
 	Templates.Reset();
-	Party.Reset(); People.Reset(); Ledger.Reset(); Seen.Reset(); RecentDead.Reset(); Guards.Reset(); Watch = 0;
+	Party.Reset(); People.Reset(); Ledger.Reset(); Seen.Reset(); RecentDead.Reset(); Guards.Reset(); Watch = 0; bWatchSet = false;
 	Camp.Reset(); bRestNight = false; PendingCost = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset();
 	Visited.Reset(); Visited.Add(Node);
 	SalvLeft = 0; SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset(); SalvLost.Reset(); SalvTotal = 0; SalvBonus = 0; bSalvLoad = true; bBoardingStarted = false; Left.Reset(); Queue.Reset();
@@ -1114,7 +1114,7 @@ void UWRGame::Dawn()
 			}
 		}
 	}
-	Guards.Reset(); Watch = 0; bRestNight = false; Camp.Reset(); Flags.Remove(TEXT("hosted")); LastStopEvent.Reset();
+	Guards.Reset(); Watch = 0; bWatchSet = false; bRestNight = false; Camp.Reset(); Flags.Remove(TEXT("hosted")); LastStopEvent.Reset();
 
 	// 5. weather for the day
 	{
@@ -1811,7 +1811,7 @@ void UWRGame::WatchPick(const TArray<FString>& InParas)
 	Show(S, [this](const FWRInput& In)
 	{
 		const FWRJ& R = D->Config[TEXT("rules")];
-		Guards = In.Ids; Watch = 0;
+		Guards = In.Ids; Watch = 0; bWatchSet = true;
 		TArray<FString> Lead;
 		for (const FString& Id : In.Ids)
 		{
@@ -2009,6 +2009,15 @@ TArray<FString> UWRGame::GetPresentCompanions() const
 		Out.Add(Id);
 	}
 	return Out;
+}
+
+bool UWRGame::IsAsleep(const FString& Id) const
+{
+	const FWRPerson* Pn = People.Find(Id);
+	if (!Pn || !Pn->bAlive || !bWatchSet || Phase != TEXT("night") || Id == TEXT("player")) { return false; }
+	if (Guards.Contains(Id) && Pn->bAwake) { return false; }
+	for (const FString& Para : Screen.Paras) { if (Para.Contains(Pn->Short, ESearchCase::CaseSensitive)) { return false; } }
+	return true;
 }
 
 bool UWRGame::IsPinned(const FString& Id) const

@@ -21,6 +21,8 @@ struct FWRPoseProxy : public FAnimInstanceProxy
 	bool bDrive = false;
 	/** Seconds, offset per person so that nobody breathes in step. */
 	float Phase = 0.f, Now = 0.f;
+	/** Asleep in the seat, 0 to 1, and where that is going: nobody drops off or wakes from one picture to the next. */
+	float Sleep = 0.f, SleepTo = 0.f;
 };
 
 UCLASS(Transient, NotBlueprintable)
@@ -36,7 +38,8 @@ class UWRSitAnim : public UAnimInstance
 {
 	GENERATED_BODY()
 public:
-	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; }
+	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; }
+	void Rest(bool bAsleep, bool bAtOnce) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.SleepTo = bAsleep ? 1.f : 0.f; if (bAtOnce) { P.Sleep = P.SleepTo; } }
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { FWRPoseProxy* P = new FWRPoseProxy(this); P->bSit = true; return P; }
 };
