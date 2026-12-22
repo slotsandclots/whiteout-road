@@ -166,8 +166,8 @@ def cushion(c, s, rot=(0, 0, 0), m='vinyl', puff=.022, tufts=4):
 def seats():
     for y, w in ((.67, .52), (0, .44), (-.67, .52)):
         cushion((3.95, y, 1.915), (.50, w, .15), (0, -4, 0)); box((3.93, y, 1.70), (.42, w * .8, .30), 'plastic', .02)
+        if y == 0: continue          # no back in the middle: whoever sits on the bunk has their knees there, and the camera looks through
         cushion((3.655, y, 2.33), (.68, w, .13), (0, 81, 0), tufts=5); box((3.60, y, 2.31), (.03, w * .86, .56), 'plastic', .014, (0, -9, 0), 3)
-        if y == 0: continue          # nothing in the way of the picture from the back
         cushion((3.60, y, 2.77), (.17, w * .55, .10), (0, 84, 0), tufts=1)
         for s in (-.07, .07): tube([(3.60, y + s, 2.60), (3.585, y + s, 2.75)], .007, 'chrome', n=8)
     for y in (.95, -.95): tube([(3.52, y, 2.78), (3.60, y * .93, 2.40), (3.76, y * .97, 1.92)], .012, 'rubber', .1, 6)
