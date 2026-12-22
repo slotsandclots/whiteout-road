@@ -160,6 +160,7 @@ void AWRDirector::InitRealScenes()
 	const FWRJ& Cars = ScenesData[TEXT("cars")];
 	for (int32 i = 0; i < Cars.Keys.Num(); ++i)
 	{
+		if (Vehicles[Cars.Keys[i]].Has(TEXT("else"))) { continue; } // a model of our own that is on this machine: no repainted stand-in
 		FWRJ V = Vehicles[Cars.Vals[i][TEXT("like")].S()];
 		if (!V.IsObj()) { continue; }
 		if (Cars.Vals[i][TEXT("paint")].Len() == 3) { ScPut(V, TEXT("paint"), Cars.Vals[i][TEXT("paint")]); }
