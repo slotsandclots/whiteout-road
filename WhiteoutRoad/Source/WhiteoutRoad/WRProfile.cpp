@@ -9,7 +9,7 @@ namespace
 {
 	const TCHAR* WRCounters[] = { TEXT("runs"), TEXT("arrived"), TEXT("alone"), TEXT("fever"), TEXT("emptyTank"), TEXT("saved"), TEXT("ledger") };
 
-	bool WRReachedCoast(const FString& Result) { return Result == TEXT("arrived") || Result == TEXT("what_you_ate") || Result == TEXT("one_over") || Result == TEXT("one_short"); }
+	bool WRReachedCoast(const FString& Result) { return Result == TEXT("arrived") || Result == TEXT("what_you_ate") || Result == TEXT("one_over") || Result == TEXT("one_short") || Result == TEXT("save_a_seat") || Result == TEXT("everybody_answers"); }
 
 	FString WRQuote(const FString& S)
 	{
@@ -122,8 +122,9 @@ FString FWRProfile::Line(const FWRRunSummary& S) const
 	const bool bHome = WRReachedCoast(S.Result);
 	const FWRJ& Known = (*Rules)[TEXT("results")][S.Result];
 	FString Out = Known.Truthy() ? Known.S() : S.Result;
-	// whoever stayed or fell at the bridge never got to the place the car was driving to
-	if (!bHome && S.Result != TEXT("you_stayed") && S.Result != TEXT("the_gap")) { Out += TEXT(" at ") + S.Place; }
+	// these say themselves where it was, or never got to the place the car was driving to
+	static const TArray<FString> NoPlace = { TEXT("you_stayed"), TEXT("the_gap"), TEXT("everyone_but_you"), TEXT("all_home"), TEXT("mr_pell"), TEXT("the_lamplight"), TEXT("the_names") };
+	if (!bHome && !NoPlace.Contains(S.Result)) { Out += TEXT(" at ") + S.Place; }
 	if (!bHome) { Out += FString::Printf(TEXT(", day %d"), S.Day); }
 	Out += TEXT(". ");
 	if (bHome) { Out += (S.Alive.Num() ? TEXT("With ") + FString::Join(S.Alive, TEXT(", ")) : FString(TEXT("Alone"))) + TEXT(". "); }

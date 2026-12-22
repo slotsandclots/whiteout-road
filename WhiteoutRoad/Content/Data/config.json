@@ -1080,6 +1080,14 @@
         ]
       }
     ],
-    "returnedOdd": 0.75
+    "returnedOdd": 0.75,
+    "helped": [
+      "flareHelped",
+      "familyHelped",
+      "womanHelped",
+      "hostHelped",
+      "townHelped",
+      "bagHidden"
+    ]
   }
 }

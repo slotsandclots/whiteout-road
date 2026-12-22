@@ -547,13 +547,18 @@
         "cost": 1,
         "text": [
           "@you There's an army kit behind the wine.",
-          "@emil It's older than you are. I changed everything in it at Easter. Take it."
+          "@emil It's older than you are. I changed everything in it at Easter. Take it.",
+          "@conrad That's his list, in with the bandages. Leave it. No. Take it."
         ],
         "fx": [
           {
             "op": "res",
             "res": "med",
             "n": 3
+          },
+          {
+            "op": "flag",
+            "flag": "hasList"
           }
         ]
       },

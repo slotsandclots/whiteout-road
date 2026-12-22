@@ -253,6 +253,10 @@ private:
 	/** Everybody you put out or named at the gate. */
 	TArray<FString> Doubted;
 	int32 SignDay = 0, AsideDay = 0;
+	/** The next of the questions at the gate. */
+	int32 GateAt = 0;
+	/** Your own last line in the ledger, by ending, when it was settled earlier on the road. */
+	TMap<FString, FString> Fates;
 	bool bBoarded = false;
 	/** The marshal has asked how many you are. */
 	bool bCounted = false;
@@ -362,7 +366,11 @@ private:
 	void EndArrival();
 	void EndStayed();
 	TArray<FString> ComeIn(const FWRCtx& Ctx) const;
-	void Gate();
+	void Gate(TArray<FString> Lead = TArray<FString>());
+	/** How many people you put out or named, taken back or not. */
+	int32 Outs() const;
+	/** Whoever you took aside at some point, kept, and who trusts you, the closest first. */
+	TArray<FString> Kept() const;
 	void Aside();
 	bool OverAboard() const { return !OneOver.IsEmpty() && Party.Contains(OneOver); }
 	void ChooseOver();

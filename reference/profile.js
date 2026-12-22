@@ -7,7 +7,8 @@
 // nobody else in the car. fever: companions lost to sickness. emptyTank: runs in which the tank ran dry.
 // saved: companions brought to the coast. ledger: names left behind.
 const COUNTERS = ['runs', 'arrived', 'alone', 'fever', 'emptyTank', 'saved', 'ledger'];
-const ARRIVED = ['arrived', 'what_you_ate', 'one_over', 'one_short'];
+const ARRIVED = ['arrived', 'what_you_ate', 'one_over', 'one_short', 'save_a_seat', 'everybody_answers'];
+const NO_PLACE = ['you_stayed', 'the_gap', 'everyone_but_you', 'all_home', 'mr_pell', 'the_lamplight', 'the_names']; // they say themselves where it was
 
 class Profile {
   constructor(data) {
@@ -61,7 +62,7 @@ class Profile {
   // One line of the run history.
   line(s) {
     const home = ARRIVED.includes(s.result);
-    const what = (this.R.results[s.result] || s.result) + (home ? '' : (['you_stayed', 'the_gap'].includes(s.result) ? '' : ` at ${s.place}`) + `, day ${s.day}`);
+    const what = (this.R.results[s.result] || s.result) + (home ? '' : (NO_PLACE.includes(s.result) ? '' : ` at ${s.place}`) + `, day ${s.day}`);
     const who = home ? (s.alive.length ? `With ${s.alive.join(', ')}` : 'Alone') + '. ' : '';
     return `${what}. ${who}${s.ledger} in the ledger.`;
   }

@@ -65,8 +65,138 @@
         "@actor It's all right. I'll wait here.",
         "@marshal Go through. Don't look back at them."
       ],
-      "line": "Left on the dock at Port Ansel."
-    }
+      "line": "Left on the dock at Port Ansel.",
+      "askAlone": [
+        "@marshal That's all of you? Then drive straight on. There's room."
+      ],
+      "allAlone": "Drive on to the ferry.",
+      "twice": {
+        "if": {
+          "putOutMin": 1
+        },
+        "hint": "That would be the second one. The others are listening to you."
+      },
+      "first": [
+        {
+          "id": "name",
+          "if": {
+            "flag": "answeredName"
+          },
+          "ask": [
+            "@marshal I've got you down already. Thomas Ware. It says you got home."
+          ],
+          "choices": [
+            {
+              "id": "name_yes",
+              "label": "That's right.",
+              "hint": "He'll stop looking for you.",
+              "fx": [
+                {
+                  "op": "fail",
+                  "ending": "all_home"
+                }
+              ]
+            },
+            {
+              "id": "name_no",
+              "label": "That isn't my name.",
+              "hint": "The people in your car will hear you argue with him.",
+              "fx": [
+                {
+                  "op": "bond",
+                  "who": "all",
+                  "n": -1
+                }
+              ],
+              "text": [
+                "@you That isn't my name.",
+                "@marshal It says here you got home. Oh. No, that can't be the right year.",
+                "@other|random Why have they got you written down?"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pen",
+          "if": {
+            "flag": "toldThem"
+          },
+          "ask": [
+            "@grey I need you to sign this, Mr. Pell. It says that everybody got home."
+          ],
+          "choices": [
+            {
+              "id": "pen_yes",
+              "label": "Give me the pen.",
+              "hint": "A warm room, and everybody in your car goes to the front of the line.",
+              "fx": [
+                {
+                  "op": "fail",
+                  "ending": "mr_pell"
+                }
+              ]
+            },
+            {
+              "id": "pen_no",
+              "label": "No.",
+              "hint": "He will keep the page for you.",
+              "fx": [],
+              "text": [
+                "@you No. I'm not signing that.",
+                "@grey That's quite all right. We'll keep it for you."
+              ]
+            }
+          ]
+        }
+      ],
+      "more": [
+        {
+          "id": "gate_ask",
+          "label": "Ask them.",
+          "hint": "Let everybody say their own name. You can't take it back afterwards.",
+          "if": {
+            "helpedMin": 2,
+            "putOutMax": 0,
+            "noFlag": "ate"
+          },
+          "fx": [
+            {
+              "op": "flag",
+              "flag": "askedThem"
+            }
+          ]
+        },
+        {
+          "id": "gate_names",
+          "label": "Stay and read the names.",
+          "hint": "The ferry won't wait for you.",
+          "if": {
+            "flag": "hasList"
+          },
+          "fx": [
+            {
+              "op": "fail",
+              "ending": "the_names"
+            }
+          ]
+        }
+      ]
+    },
+    "refused": {
+      "if": {
+        "putOutMin": 2,
+        "minCompanions": 1,
+        "noBondMin": 0,
+        "noFlag": "ate"
+      },
+      "ending": "everyone_but_you"
+    },
+    "glove": [
+      "@actor I left my glove in the car. Save me a seat.",
+      "@you It's in your hand.",
+      "@actor The other one. Go on. I'm coming.",
+      "@actor Got it."
+    ]
   },
   "ledger": {
     "title": "The ledger",
@@ -95,7 +225,8 @@
     },
     {
       "if": {
-        "flag": "otherName"
+        "flag": "otherName",
+        "noFlag": "answeredName"
       },
       "text": [
         "@marshal I've got you down already. Thomas Ware.",
@@ -177,6 +308,85 @@
         "@you We could all get the same boat.",
         "@you No. No, I suppose not."
       ]
+    },
+    {
+      "id": "save_a_seat",
+      "title": "Save me a seat",
+      "if": {
+        "overKept": true
+      },
+      "replacesEpilogues": false,
+      "text": [
+        "@actor I left my glove in the car. Save me a seat.",
+        "@you It's in your hand.",
+        "@actor Go on. I'll catch up."
+      ],
+      "see": "The ramp. Everybody walks on. {actor} stops one step short of it. Then, from the stern, the dock getting smaller, and one person beside your car with snow lying on their shoulders. They wave with the glove."
+    },
+    {
+      "id": "everybody_answers",
+      "title": "Everybody answers",
+      "if": {
+        "flag": "askedThem",
+        "overAboard": false
+      },
+      "replacesEpilogues": false,
+      "replacesPlayer": true,
+      "text": [
+        "@marshal How many? I have to hear you say it.",
+        "@you Ask them.",
+        {
+          "if": {
+            "flag": "townHelped"
+          },
+          "text": [
+            "@townsman Peter Lund. I drive the school bus."
+          ]
+        },
+        {
+          "if": {
+            "flag": "flareHelped"
+          },
+          "text": [
+            "@flare Arthur Bell. You stopped for me."
+          ]
+        },
+        {
+          "if": {
+            "flag": "familyHelped"
+          },
+          "text": [
+            "@market_father Luis Ortega. And my three. Say it, kids. Loud."
+          ]
+        },
+        {
+          "if": {
+            "flag": "womanHelped"
+          },
+          "text": [
+            "@mother Dana Kell.",
+            "@boy I'm Owen."
+          ]
+        },
+        {
+          "if": {
+            "flag": "hostHelped"
+          },
+          "text": [
+            "@hatchet Edna Thorne. Spell it right."
+          ]
+        },
+        {
+          "if": {
+            "flag": "bagHidden"
+          },
+          "text": [
+            "@redbag Samuel Price. I've got all their keys."
+          ]
+        },
+        "{answers}"
+      ],
+      "see": "Headlights come down the hill behind you. One at a time, out of the dark, people walk up to the marshal and say their own names. Then everybody in your car. The marshal looks at you. The deck, crowded, everybody looking back at the mountain. No snow is falling."
     },
     {
       "id": "one_over",
@@ -279,6 +489,77 @@
         "@harbour Cast off."
       ],
       "others": "In the car with you at the Narrows on day {day}."
+    },
+    "everyone_but_you": {
+      "title": "Everyone but you",
+      "stage": "coast",
+      "line": "Left on the dock at Port Ansel.",
+      "after": "It really was you.",
+      "text": [
+        "@marshal How many? I want to hear it from them.",
+        "@actor Everyone but the driver.",
+        "@you I'm right here. Tell him. Tell him!",
+        "@marshal They all say the same."
+      ],
+      "see": "The marshal does not ask you. He leans in at the back window. Then you on the dock, the boat's lights going, and your own footprints filling up."
+    },
+    "all_home": {
+      "title": "All home",
+      "stage": "coast",
+      "line": "Answered to another name.",
+      "text": [
+        "@marshal Thomas Ware. That's you done.",
+        "@you You missed one.",
+        "@marshal That's everybody.",
+        "@other|random Whose car is this?",
+        "@clerk Thomas Ware.",
+        "@you Here.",
+        "@townswoman All home."
+      ],
+      "see": "The marshal ticks the page. He counts the car, and his finger passes over you. Then the church hall, dark. You are on your chair. The row of chairs from behind, every one of them taken."
+    },
+    "mr_pell": {
+      "title": "Mr. Pell",
+      "stage": "coast",
+      "line": "Signed for everybody at Port Ansel.",
+      "text": [
+        "@you This message concerns the ongoing situation. Everybody is accounted for. The roads are open, and safe.",
+        "@grey Once more, please.",
+        "@you The roads are open. And safe."
+      ],
+      "see": "A small warm office over the harbor, with a chair bolted to the floor, a microphone and a page. Through the window behind you, far up the mountain, a line of headlights is coming down."
+    },
+    "the_lamplight": {
+      "title": "The Lamplight",
+      "stage": "roadside",
+      "line": "Stayed at the Lamplight diner, day {day}.",
+      "others": "Stayed at the Lamplight diner with you, day {day}.",
+      "text": [
+        "@waitress There. That's everybody.",
+        "@you What time is it?",
+        "@waitress Ten past, hon."
+      ],
+      "see": "The waitress lays exactly the right number of places. From the road, the lit window with all of you in it. Your car outside is already white. Another car's headlights slow down."
+    },
+    "the_names": {
+      "title": "The names",
+      "stage": "coast",
+      "line": "Stayed at Port Ansel. Reads the names.",
+      "text": [
+        "@marshal You'll miss the boat.",
+        "@you I know.",
+        "@marshal Speak up, then.",
+        "@you Thomas Ware. Did not get home.",
+        "@you Ruth Ware. Did not get home.",
+        "# Edith Ware.",
+        "# Amos Tull.",
+        "# Clara Tull.",
+        "# John Lund.",
+        "# Harriet Lund.",
+        "{roll}",
+        "@marshal That's all of them. Same again next winter?"
+      ],
+      "see": "The dock at first light. The ferry pulls out behind you. People stand in the snow on the hill, evenly spaced, facing you. We never see a face. One figure turns around and walks up the hill. Then another, until the hill is empty. The page in your hand: \"Pinegate, 1911. Thirty-three. All home. S. Pell, clerk.\" You cross out \"All home\"."
     }
   },
   "rules": {
