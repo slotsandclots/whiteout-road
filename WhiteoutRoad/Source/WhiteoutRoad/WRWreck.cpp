@@ -795,7 +795,7 @@ TSharedPtr<FWRMove, ESPMode::ThreadSafe> AWRDirector::RealMove(const FString& Mo
 	FWRJ All;
 	TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = MakeShared<FWRMove, ESPMode::ThreadSafe>();
 	bool bRead = false;
-	for (const TCHAR* File : { TEXT("moves.json"), TEXT("moves_scenes.json"), TEXT("moves_checkpoint.json") })
+	for (const TCHAR* File : { TEXT("moves.json"), TEXT("moves_scenes.json"), TEXT("moves_checkpoint.json"), TEXT("moves_avalanche.json"), TEXT("moves_hospital.json"), TEXT("moves_funeral.json") })
 	{
 		bRead = bRead || (FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), File), All) && All.Has(*Move) && M->Read(All[Move]));
 	}
@@ -848,7 +848,7 @@ void AWRDirector::TickHolds()
 	for (const TPair<FString, TObjectPtr<USkeletalMeshComponent>>& P : RealBase)
 	{
 		const USceneComponent* Fig = Figures.FindRef(P.Key);
-		if (!P.Value || !Fig || !Fig->IsVisible() || Fig->GetAttachParent() != Root || RealSitting.Contains(P.Key) || (FigDown.Contains(P.Key) && !Staged.Contains(P.Key)) || !WreckPeople[P.Key].Has(TEXT("stand"))) { continue; }
+		if (!P.Value || !Fig || !Fig->IsVisible() || Fig->GetAttachParent() != Root || RealSitting.Contains(P.Key) || (FigDown.Contains(P.Key) && !Staged.Contains(P.Key)) || (!WreckPeople[P.Key].Has(TEXT("stand")) && Staged.FindOrAdd(P.Key).Move.IsEmpty())) { continue; }
 		if (!Cast<UWRMoveAnim>(P.Value->GetAnimInstance())) { SetupMoveAnim(P.Value, P.Key); }
 		FWRMoveState St;
 		St.Clock = Clock + (GetTypeHash(P.Key) % 50);
@@ -856,6 +856,18 @@ void AWRDirector::TickHolds()
 		HoldOf(P.Key, 1.f, St);
 		HoldStaged(P.Key, St);
 		if (UWRMoveAnim* A = Cast<UWRMoveAnim>(P.Value->GetAnimInstance())) { A->Set(St); }
+	}
+	for (const FPosed& P : Posed)
+	{
+		UWRMoveAnim* A = P.Stage == CurStage && P.Base.IsValid() ? Cast<UWRMoveAnim>(P.Base->GetAnimInstance()) : nullptr;
+		if (!A) { continue; }
+		FWRMoveState St;
+		St.Clock = Clock + P.Phase;
+		St.IdleTime = St.Clock * 0.9f;
+		St.Hold = RealMove(P.Move);
+		St.HoldWeight = St.Hold.IsValid() ? 1.f : 0.f;
+		St.HoldTime = P.At;
+		A->Set(St);
 	}
 }
 

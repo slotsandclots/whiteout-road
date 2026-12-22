@@ -290,6 +290,12 @@ private:
 		/** Spot number -> which way somebody there keeps facing, and a movement from data/moves*.json they do there. */
 		TMap<int32, float> Faces;
 		TMap<int32, FString> Moves;
+		/** Spot number -> where in that movement they stay. Without it the movement runs. */
+		TMap<int32, float> MoveAts;
+		/** Rooms: no snow falls in here. In the world. */
+		TArray<FBox> Dry;
+		/** A place without the car. An opening leaves it for the stage its file names once they go to the car ("car") or face its choice ("dilemma"). */
+		FString Until;
 		/** The way somebody comes into the scene on foot (the strangers at night). Zero: the usual one. */
 		FVector WayIn = FVector::ZeroVector;
 		/** Where somebody lies who is caught under something, until they are freed. */
@@ -306,6 +312,9 @@ private:
 	TMap<FString, FSceneLook> SceneLooks;
 	TMap<FString, FString> OpeningStages;
 	TArray<TPair<FString, TObjectPtr<USkeletalMeshComponent>>> Bystanders;
+	/** Bystanders who hold a pose of their own instead of only standing there. */
+	struct FPosed { FString Stage, Move; TWeakObjectPtr<USkeletalMeshComponent> Base; float At = 0.f, Phase = 0.f; };
+	TArray<FPosed> Posed;
 	TArray<FCarLamp> CarLamps;
 	TArray<FEmber> Embers;
 	TArray<FSeqWalker> SeqWalkers;
@@ -339,6 +348,10 @@ private:
 	/** The car is on the road scene but stands still: every screen there except the driving itself. */
 	bool IsParked() const;
 	bool HasStopped() const;
+	/** The car is somewhere in this scene. */
+	bool ShowsCar() const;
+	/** Somebody was freed or has come since the last screen: they may only change places in the black. */
+	bool SomebodyNew() const;
 	/** The stage a screen is played on: an opening's own place, or tonight's shelter instead of the camp fire. */
 	FString StageFor(const FString& Raw) const;
 	/** Shelter (config.json "camps") -> the scene that shows it. */

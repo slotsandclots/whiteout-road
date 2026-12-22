@@ -235,8 +235,9 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		{
 			if (S.Has(TEXT("yaw"))) { Look.Faces.Add(D.Spots.Num(), S[TEXT("yaw")].N()); }
 			if (S.Has(TEXT("move"))) { Look.Moves.Add(D.Spots.Num(), S[TEXT("move")].S()); }
+			if (S.Has(TEXT("moveAt"))) { Look.MoveAts.Add(D.Spots.Num(), S[TEXT("moveAt")].N()); }
 			if (S.Has(TEXT("sit"))) { Look.Sits.Add(D.Spots.Num(), FVector2D(S[TEXT("sit")].N(), S[TEXT("yaw")].N())); }
-			D.Spots.Add(FVector(S[TEXT("at")][0].N(), S[TEXT("at")][1].N(), 0));
+			D.Spots.Add(FVector(S[TEXT("at")][0].N(), S[TEXT("at")][1].N(), S[TEXT("at")][2].N())); // the third may be left out: on the ground
 		}
 	}
 	if (J.Has(TEXT("pinned")))
@@ -249,6 +250,8 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Look.PinnedYaw = ScNum(J[TEXT("pinned")], TEXT("yaw"), 0.f);
 	}
 	if (J.Has(TEXT("wayin"))) { Look.WayIn = FVector(J[TEXT("wayin")][0].N(), J[TEXT("wayin")][1].N(), 0).GetSafeNormal(); }
+	Look.Until = J[TEXT("until")].S();
+	for (const FWRJ& B : J[TEXT("dry")].Arr) { Look.Dry.Add(FBox(D.Origin + FVector(B[0].N(), B[1].N(), B[2].N()), D.Origin + FVector(B[3].N(), B[4].N(), B[5].N()))); }
 	D.Shots.Reset();
 	for (const FWRJ& S : J[TEXT("shots")].Arr)
 	{
@@ -345,9 +348,18 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	// ---------- people who only stand there
 	for (const FWRJ& E : J[TEXT("crowd")].Arr)
 	{
-		USceneComponent* G = AddGroup(R, FVector(E[TEXT("at")][0].N(), E[TEXT("at")][1].N(), 0), FRotator(0, ScNum(E, TEXT("yaw"), 0.f), 0));
+		USceneComponent* G = AddGroup(R, FVector(E[TEXT("at")][0].N(), E[TEXT("at")][1].N(), E[TEXT("at")][2].N()), FRotator(0, ScNum(E, TEXT("yaw"), 0.f), 0));
 		const float Phase = 1.f + Bystanders.Num() * 1.9f;
-		if (USkeletalMeshComponent* Base = AddRealPerson(G, E[TEXT("who")].S(), Phase)) { Bystanders.Add({ Stage, Base }); }
+		USkeletalMeshComponent* Base = AddRealPerson(G, E[TEXT("who")].S(), Phase);
+		if (!Base) { UE_LOG(LogWhiteout, Warning, TEXT("Art: '%s' has no realistic person '%s'."), *Stage, *E[TEXT("who")].S()); continue; }
+		Bystanders.Add({ Stage, Base });
+		if (!E.Has(TEXT("move"))) { continue; }
+		SetupMoveAnim(Base, E[TEXT("who")].S());
+		// lying down or bent double, the body is not where the figure stands: without this it would be culled
+		TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
+		for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(3.f); } }
+		FPosed P; P.Stage = Stage; P.Move = E[TEXT("move")].S(); P.Base = Base; P.At = ScNum(E, TEXT("moveAt"), 0.f); P.Phase = Phase * 7.f;
+		Posed.Add(P);
 	}
 
 	// ---------- stones, bags

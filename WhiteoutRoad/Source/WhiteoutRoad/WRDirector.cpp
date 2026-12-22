@@ -285,6 +285,12 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine;
 		FadeState = 1;
 	}
+	else if (FadeState != 1 && SomebodyNew())
+	{
+		// the same place, but somebody has been freed: they are put on their feet while the picture is black
+		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine;
+		FadeState = 1;
+	}
 	else
 	{
 		if (Shot != CurShot || Cine != CurCine)
@@ -970,7 +976,7 @@ void AWRDirector::ApplyStage()
 	if (CarRoot)
 	{
 		CarRoot->SetWorldLocationAndRotation(D.Origin + CarStand(D), FRotator(0, D.CarYaw, 0));
-		CarRoot->SetVisibility(Game->HasCar(), true);
+		CarRoot->SetVisibility(ShowsCar(), true);
 	}
 	PlacePeople();
 }
@@ -979,12 +985,12 @@ void AWRDirector::PlacePeople()
 {
 	if (!Game || !Stages.Contains(CurStage)) { return; }
 	const FWRStageDef& D = Stages[CurStage];
-	if (CarRoot) { CarRoot->SetVisibility(Game->HasCar(), true); }
+	if (CarRoot) { CarRoot->SetVisibility(ShowsCar(), true); }
 
 	const TArray<FString> Present = Game->GetPresentCompanions();
 	const TArray<FString> Party = Game->GetPartyIds();
 	const TArray<FString> All = Game->GetAllCompanionIds();
-	const bool bHasCar = Game->HasCar() && CarSeats.Num() > 0;
+	const bool bHasCar = ShowsCar() && CarSeats.Num() > 0;
 	const bool bAtWreck = CurStage == TEXT("bus_wreck") || Game->GetPhase() == TEXT("opening");
 	if (LastPlaceStage != CurStage || CurCine != TEXT("death")) { FigDown.Reset(); }
 	LastPlaceStage = CurStage;
@@ -1026,6 +1032,9 @@ void AWRDirector::PlacePeople()
 		if (!Fig) { continue; }
 		const FSceneLook* Look = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
 		const bool bLeftLying = Look && Look->bPinned && Game->IsPinned(All[i]); // nobody freed them: they are still there while you load the car
+		// caught where this place does not show it (under the floor, in a buried bus): only heard, until somebody frees them
+		const bool bOutOfSight = Look && RealSets.Contains(CurStage) && !Look->bPinned && Game->IsPinned(All[i]);
+		if (bOutOfSight) { Fig->SetVisibility(false, true); continue; }
 		if (!Present.Contains(All[i]) && !bLeftLying)
 		{
 			const bool bFell = CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !D.bSeated;
@@ -1171,6 +1180,7 @@ void AWRDirector::UpdateSnow(float Dt)
 	FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
 	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
+	const FSceneLook* Within = !Seq.IsValid() && IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
 	const int32 Active = FMath::RoundToInt32(Flakes.Num() * SnowAmount);
 	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
 	const bool bSnowParked = Active == LastActive && bSoft == bSoftSnow;
@@ -1194,6 +1204,7 @@ void AWRDirector::UpdateSnow(float Dt)
 			const FVector In = Dry->GetComponentTransform().InverseTransformPosition(P);
 			if (FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f) { P = FVector(0, 0, -10000); }
 		}
+		if (Within) { for (const FBox& Room : Within->Dry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
 		if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
 		if (bSoft && i < Active && P.Z > -9000.f)
 		{

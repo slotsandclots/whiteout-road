@@ -16,6 +16,13 @@ FString AWRDirector::StageFor(const FString& Raw) const
 	{
 		// an opening with a realistic place of its own plays there until the first morning
 		const FString* Own = Stage == Game->GetOpening()[TEXT("stage")].S() ? OpeningStages.Find(Game->GetOpeningId()) : nullptr;
+		const FSceneLook* Room = Own ? SceneLooks.Find(*Own) : nullptr;
+		if (Room && !Room->Until.IsEmpty())
+		{
+			// a room is left for good when they go to the car, or already when the opening's choice is made outside
+			const bool bOut = Game->IsAtCar() || (Room->Until == TEXT("dilemma") && (Game->HasCar() || Game->GetScreen().Title == Game->GetOpening()[TEXT("dilemma")][TEXT("title")].S()));
+			if (bOut) { return Stage; }
+		}
 		return Own ? *Own : Stage;
 	}
 	if (Phase != TEXT("night")) { return Stage; }
@@ -32,6 +39,25 @@ bool AWRDirector::HasStopped() const
 }
 
 bool AWRDirector::IsParked() const { return CurStage == TEXT("car_interior") && HasStopped(); }
+
+bool AWRDirector::ShowsCar() const
+{
+	const FSceneLook* Look = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
+	return Game->HasCar() && !(Look && !Look->Until.IsEmpty());
+}
+
+bool AWRDirector::SomebodyNew() const
+{
+	if (!IsRealStage(CurStage) || !RealSets.Contains(CurStage) || Stages[CurStage].bSeated) { return false; }
+	for (const FString& Id : Game->GetPresentCompanions())
+	{
+		const USceneComponent* Fig = Figures.FindRef(Id);
+		if (!Fig || Game->IsPinned(Id)) { continue; }
+		const FStaged* P = Staged.Find(Id);
+		if (!Fig->IsVisible() || (P && P->bLie && !P->bDead)) { return true; }
+	}
+	return false;
+}
 
 // ------------------------------------------------------------------ whose spot is whose
 
@@ -81,7 +107,7 @@ void AWRDirector::StageReal(const FString& Who, USceneComponent* Fig, bool bNewP
 	const int32 Spot = Look && Who != TEXT("player") ? SpotOf(Who) : INDEX_NONE;
 	if (Spot != INDEX_NONE)
 	{
-		if (const FString* Move = Look->Moves.Find(Spot)) { P.Move = *Move; }
+		if (const FString* Move = Look->Moves.Find(Spot)) { P.Move = *Move; if (const float* At = Look->MoveAts.Find(Spot)) { P.MoveAt = *At; } }
 		if (const float* Face = Look->Faces.Find(Spot)) { P.bFace = true; P.Face = *Face; }
 	}
 	// whoever is hurt holds it, whatever their usual way of standing is
@@ -149,7 +175,9 @@ void AWRDirector::TurnReal(const FString& Who, USceneComponent* Fig, float Aim, 
 	}
 	else { P.Wait = 0.f; }
 	// somebody who keeps facing one way still glances round, but not at what is behind them
-	const float Want = P.bFace && FMath::Abs(Off) > 100.f ? 0.f : FMath::Clamp(Off, -58.f, 58.f);
+	// hands that are busy with something keep the shoulders where they are: only a small look
+	const float Most = P.MoveAt >= 0.f ? 28.f : 58.f;
+	const float Want = P.bFace && FMath::Abs(Off) > 100.f ? 0.f : FMath::Clamp(Off, -Most, Most);
 	P.Look = FMath::FInterpTo(P.Look, Want, Dt, 3.f);
 }
 

@@ -122,6 +122,8 @@ public:
 	FWRRunSummary GetSummary() const;
 	const FWRData* GetData() const { return D.Get(); }
 	const FString& GetOpeningId() const { return OpeningId; }
+	/** In the opening: they have come to the car, and what is left is to load it and go. */
+	bool IsAtCar() const { return SalvTotal > 0; }
 	/** This run's opening and its crew. Only valid once a run has started. */
 	const FWRJ& GetOpening() const { return *OpeningData; }
 	const FWRJ& GetCrew() const { return *CrewData; }
