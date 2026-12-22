@@ -1,7 +1,7 @@
-"""The player's slate blue-grey winter parka: closed over a storm flap, stand collar with fleece inside, hood down on the back, two roomy pockets. Nothing on it says who wears it."""
+"""The player's faded grey-green winter parka: closed over a storm flap, stand collar with fleece inside, hood down on the back, two roomy pockets. Nothing on it says who wears it."""
 from wool import *
 reset(); c=Coat(); hz=c.A[c.hem][:,2].mean(); uv=unwrap(c.R,c.F,c.region()); zt=c.R[c.neck][:,2].min()-.004; print('front',zt,'hem',hz)
-BASE,PALE=(.088,.108,.130),(.18,.20,.225); LINE=(.24,.225,.20)
+BASE,PALE=(.190,.190,.150),(.36,.355,.30); LINE=(.56,.52,.44)
 c.top((.02,.66,.40,.18),1.30)
 # stand collar, open at the throat by a finger's width
 c.close=.86; a=np.linspace(.06,2*np.pi-.06,110)
@@ -30,16 +30,16 @@ def side(s):          # how far the front of the coat reaches before it turns to
     return min(m)
 lim=min(side(1),side(-1)); PW=min(.135,lim-.040); PX=min(.136,lim-PW/2-.004); print('front reaches',lim,'pocket',PX,PW)
 for s in(1,-1):
-    n0=len(c.L); r=(.62+.18*(s<0),.24,.17,.20); c.patch(s*PX,.868,PW,.155,.0050,r,puff=.014); c.patch(s*PX,.940,PW+.008,.052,.0200,(r[0],.46,.17,.08),t=.0045)
-    q,n=c.hit(s*PX,.925,.0240); c.disc(q,n,.0070,.0032,(.97,.97))
+    n0=len(c.L); r=(.62+.18*(s<0),.24,.17,.20); c.patch(s*PX,.868,PW,.155,.0040,r,puff=.006,shape=lambda u,v:(u*(1+.05*(1-v)/2),v-.045*(1-u*u)*(1-v)/2)); c.patch(s*PX,.940,PW+.008,.052,.0108,(r[0],.46,.17,.08),t=.0045)
+    q,n=c.hit(s*PX,.925,.0150); c.disc(q,n,.0070,.0032,(.97,.97))
     for q_ in c.L[n0:]: q_[3][:]=c.near(q_[0]-[0,0,.015])
     welt(c,s,.104,1.215,(.62+.18*(s<0),.56,.17,.06),w=.022,h=.140,lean=.16)
 c.knit_cuffs((.02,.86,.6,.045),.024,.030,.35)
-c.put(uv,.0055,.075); paint(c,uv,BASE,PALE,dirt=.40,nappy=.30,lines=(1.335,1.045),fold=1)
+c.put(uv,.0055,.075); paint(c,uv,BASE,PALE,dirt=.50,nappy=.30,lines=(1.335,1.045),fold=1)
 # --- paint of the small pieces
 SZ=1024; yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; wv=noise(SZ,.7,1,(2.4,.6))+noise(SZ,.7,2,(.6,2.4)); C_=np.array(BASE)*(1+.04*wv+.07*noise(SZ,40,9))[...,None]; H=.00006*wv+.0002*noise(SZ,14,14)*(yy<.42); ro=np.full((SZ,SZ),.88); me=np.zeros((SZ,SZ))
 hems(C_,H,xx,yy,((.62,.02,.36,.08,.72,.060),(.62,.24,.17,.20,.135,.155),(.80,.24,.17,.20,.135,.155),(.62,.46,.17,.08,.143,.052),(.80,.46,.17,.08,.143,.052),(.62,.56,.17,.06,.14,.022),(.80,.56,.17,.06,.14,.022)),(.005,.011))
 fl=noise(SZ,2.2,4)+.6*noise(SZ,1,5); m=(xx<.61)&(yy>.02+.16*1.7/11)&(yy<.02+.16*4.4/11); C_[m]=(np.array(LINE)*(1+.16*fl)[...,None])[m]; H[m]=(.0005*fl)[m]; ro[m]=.97
 wa=np.sin(xx*2*np.pi*150); m=(yy>.65)&(yy<.85)&(xx<.44); C_[m]=(np.array([.060,.058,.056])*(1+.18*wa)[...,None])[m]; H[m]=(.0003*wa)[m]
 m=(xx>.885)&(yy>.85)&(xx<.94); C_[m]=[.05,.055,.06]; m=(xx>.95)&(yy>.93); C_[m]=[.12,.12,.12]; me[m]=.85; ro[m]=.4; m=(xx>.98)&(yy>.88)&(yy<.93); C_[m]=[.03,.03,.03]; ro[m]=.5
-ribs(C_,H,xx,yy,(.02,.86,.6,.045),(.045,.055,.068)); save('Player_JacketTrim',np.clip(C_,0,1),H,ro,.0007,1,me)
+ribs(C_,H,xx,yy,(.02,.86,.6,.045),(.060,.058,.048)); save('Player_JacketTrim',np.clip(C_,0,1),H,ro,.0007,1,me)
