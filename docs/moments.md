@@ -41,6 +41,8 @@ The diner (`DinerIntro`, `DinerOutcome`) is the model for a new event. `r_kid`/`
 - The church hall is kind first: a hand taken in both of hers, a chair patted, a smile held too long. Only then do all the heads turn. No lit shot looks back past x 480 there: the back rows are coats, and they are for the lamp to find.
 - `coat_<id>` in `crew_people.json` is the woman who comes to the car in that person's coat. A new companion needs one, or she comes as the townswoman.
 - Walking ends an act, so hands swing: put a walk with something in both hands (a coat, a box) behind a cut.
+- The church hall says its own page during the opening (`S.Subs`, `bTextShown`): "All home" falls on the shot of whoever says it, and the lamps go on the clerk's line. If that text changes, look at the times in `HallIntro`.
+- A fire lit for an event is `SeqNamed["fire"]`, so `DouseFire` puts it out as well.
 
 ## Somebody on the road
 
