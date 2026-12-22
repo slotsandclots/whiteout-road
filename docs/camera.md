@@ -33,6 +33,9 @@ A place can say what is filmed while somebody speaks who is not there to be seen
 `"voices": [{"who": "gus", "from": [x, y, z], "look": [x, y, z], "fov": 40}]` in `data/scenes.json`. It is used only as long as they
 are out of sight; with `"always": true` it also replaces the close-up of somebody who can be seen.
 
+A close-up brings a weak light of its own (`AimFaceKey`, `look.face`): from the far side of the face, on people only, without shadow.
+It is there for faces with their back to the lamp and is not meant to be seen. A scene should still light its speakers itself.
+
 ## In acted moments (WRMoments.cpp)
 
 `MoCut` returns the shot, so it can be wrapped:

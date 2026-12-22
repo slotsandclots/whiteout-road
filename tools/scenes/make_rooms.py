@@ -30,7 +30,7 @@ ROOMS = {
             {'from': [8008, 10, 40], 'look': [8740, 24, 176], 'fov': 50},
             {'from': [8395, -200, 142], 'look': [8752, -76, 118], 'fov': 50},
             {'from': [8130, -20, 165], 'look': [8760, 8, 146], 'fov': 50},
-            {'from': [9060, -50, 156], 'look': [8560, 40, 128], 'fov': 58}],
+            {'from': [9060, -50, 156], 'look': [8560, 40, 148], 'fov': 58}],
         'sound': {'wind': 0.5, 'calls': [
             {'sound': 'av_knock', 'who': 'gus', 'first': 2.5, 'every': 7.5, 'vol': 0.6},
             {'sound': 'av_horn', 'who': 'walt', 'first': 5.6, 'every': 11, 'vol': 0.42}]},
@@ -40,18 +40,18 @@ ROOMS = {
         'part': lambda at: at[1] > 2050, 'player': [-70, 2596],
         'shots': [
             {'from': [-130, 2508, 152], 'look': [420, 2504, 176], 'fov': 55},
-            {'from': [206, 2530, 146], 'look': [470, 2486, 132], 'fov': 56},
-            {'from': [40, 2466, 146], 'look': [330, 2536, 146], 'fov': 58},
-            {'from': [880, 2446, 162], 'look': [330, 2520, 140], 'fov': 52}],
+            {'from': [206, 2530, 146], 'look': [470, 2486, 164], 'fov': 56},
+            {'from': [-63, 2467, 146], 'look': [336, 2488, 176], 'fov': 62},
+            {'from': [880, 2446, 162], 'look': [330, 2520, 154], 'fov': 52}],
         'sound': {'wind': 0.35, 'calls': [{'sound': 'in_cough', 'first': 14, 'every': 23, 'vol': 0.22}]},
         'dry': [[-300, 2070, -20, 1300, 2930, 400]]},
     'funeral': {
         'origin': [0, 420000, 4], 'until': 'dilemma', 'then': 'church_steps', 'moon': 0.13, 'fill': [-30, 20, 0.3],
         'part': lambda at: True, 'player': [-146, -14],
         'shots': [
-            {'from': [-60, -18, 94], 'look': [330, 14, 98], 'fov': 74},
-            {'from': [40, 74, 138], 'look': [240, -50, 100], 'fov': 56},
-            {'from': [10, 40, 150], 'look': [360, -20, 146], 'fov': 58},
+            {'from': [-110, -30, 150], 'look': [290, 20, 170], 'fov': 72},
+            {'from': [40, 74, 138], 'look': [240, -50, 115], 'fov': 56},
+            {'from': [-29, -53, 150], 'look': [335, 112, 172], 'fov': 64},
             {'from': [560, -120, 172], 'look': [120, 40, 140], 'fov': 62}],
         'sound': {'wind': 0.7, 'loop': 'fire', 'vol': 0.2, 'calls': [{'sound': 'in_crumble', 'first': 6, 'every': 19, 'vol': 0.35}, {'sound': 'in_toll', 'first': 12, 'every': 26, 'vol': 0.35}]},
         'dry': [[-654, -346, -20, 668, -30, 680], [190, -31, -20, 668, 346, 680]]},
@@ -119,13 +119,13 @@ def mirrored(body):
     return {k: flip(body[other(k)]) for k in body}
 
 # which joints a bone lies between, and how far along the middle of what is worn on it is
-BONES = {'calf_l': ('knL', 'ftL'), 'calf_r': ('knR', 'ftR'), 'thigh_l': ('hpL', 'knL'), 'thigh_r': ('hpR', 'knR'), 'spine_04': ('hips', 'neck'), 'neck_01': ('neck', 'head')}
+BONES = {'hand_r': ('elR', 'haR'), 'hand_l': ('elL', 'haL'), 'calf_l': ('knL', 'ftL'), 'calf_r': ('knR', 'ftR'), 'thigh_l': ('hpL', 'knL'), 'thigh_r': ('hpR', 'knR'), 'spine_04': ('hips', 'neck'), 'neck_01': ('neck', 'head')}
 
 def worn(person, body):
     """What somebody wears is a shape that hangs on a bone in the intro. Here they hold still, so it stands where the bone is."""
     for w in person.get('wears', []):
         a, b = (world(person, body[k]) for k in BONES[w['bone']])
-        part = {'spine_04': 0.62, 'neck_01': 0.15}.get(w['bone'], 0.55)
+        part = {'spine_04': 0.62, 'neck_01': 0.15, 'hand_r': 1.5, 'hand_l': 1.5}.get(w['bone'], 0.55)
         mid = [a[i] + (b[i] - a[i]) * part for i in range(3)]
         x, y, z = w['size']
         if w['bone'] == 'spine_04': rot, size = [0, person['yaw'], 0], [y, z, x]
@@ -167,7 +167,7 @@ def room(name, spec):
         end[person['who']] = {'at': person['at'], 'yaw': person['yaw'], 'move': act['move'], 'moveAt': round(at, 2), **({'mirror': True} if act.get('mirror') else {})}
     for who, new in spec.get('place', {}).items(): end[who] = {**{k: v for k, v in end[who].items() if k in ('at', 'yaw')}, **new}
     # those who are still caught somewhere out of sight come in here once they are free
-    free = {'avalanche': {'gus': {'at': [8640, 215], 'yaw': 200}, 'walt': {'at': [8700, -290, 4], 'yaw': 60}}, 'hospital': {'walt': {'at': [905, 2392], 'yaw': 165}}, 'funeral': {'walt': {'at': [150, 90], 'yaw': 0}}}[name]
+    free = {'avalanche': {'gus': {'at': [8640, 215], 'yaw': 200}, 'walt': {'at': [8700, -290, 4], 'yaw': 60}}, 'hospital': {'walt': {'at': [905, 2392], 'yaw': 165}}, 'funeral': {'walt': {'at': [150, 90], 'yaw': -72}}}[name]
     spots = [end.pop(who, None) or free[who] for who in crew]
     scene = {'on': True, 'opening': name, 'until': spec['until'], **({'then': spec['then']} if 'then' in spec else {}), 'sound': spec['sound'], 'origin': spec['origin'], 'moon': spec['moon'], 'exposure': 0.9, 'fill': spec['fill'], **({'haze': spec['haze']} if 'haze' in spec else {}), **({'voices': [raised(v) for v in spec['voices']]} if 'voices' in spec else {}),
              'car': {'at': [0, 0], 'yaw': 0, 'lamps': 0, 'cabin': 0}, 'player': spec['player'], 'spots': spots, 'shots': spec['shots'], 'dry': spec['dry']}

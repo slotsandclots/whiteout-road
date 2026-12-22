@@ -9,9 +9,10 @@ def load(name,lod=0):
     bpy.ops.import_scene.fbx(filepath=SRC+name+'.fbx')
     new=[o for o in bpy.data.objects if o not in before]
     arm=next(o for o in new if o.type=='ARMATURE'); keep=None
+    ms=[o for o in new if o.type=='MESH']; one=len(ms)==1          # exported without lower levels: then it has no LOD in its name
     for o in new:
         if o.type=='MESH':
-            if o.name.split('.')[0].endswith('LOD%d'%lod): keep=o
+            if one or o.name.split('.')[0].endswith('LOD%d'%lod): keep=o
             else: bpy.data.objects.remove(o)
         elif o.type=='EMPTY': pass
     return keep,arm
@@ -43,4 +44,5 @@ def shot(path,target,dist,az,el=0,lens=70,res=(900,1100),samples=40):
     bpy.ops.render.render(write_still=True); bpy.data.objects.remove(o)
 WEAR={'walt':('shirt_open_collar','slacks','body','loafers','walt_face'),'toby':('m_tal_unw_turtleneck','m_tal_unw_jeans','m_tal_unw_body','m_tal_unw_oxfords','m_005_nrw_FaceMesh'),
  'dale':('shirt_open_collar','m_tal_ovw_jeansLong','body','loafers','m_004_nrw_FaceMesh'),'mara':('f_tal_nrw_turtleneck','f_tal_nrw_slacks','f_tal_nrw_body','f_tal_nrw_oxfords','f_001_nrw_FaceMesh'),
- 'irene':('f_tal_ovw_turtleneck','f_tal_ovw_slacks','f_tal_ovw_body','f_tal_ovw_loafers','f_006_nrw_FaceMesh'),'vivian':('f_tal_unw_turtleneck','f_tal_unw_slacks','f_tal_unw_body','f_tal_unw_loafers','f_003_nrw_FaceMesh')}[WHO]     # top, trousers, hands, shoes, face
+ 'irene':('f_tal_ovw_turtleneck','f_tal_ovw_slacks','f_tal_ovw_body','f_tal_ovw_loafers','f_006_nrw_FaceMesh'),'vivian':('f_tal_unw_turtleneck','f_tal_unw_slacks','f_tal_unw_body','f_tal_unw_loafers','f_003_nrw_FaceMesh'),
+ 'player':('m_tal_nrw_turtleneck','m_tal_nrw_slacks','m_tal_nrw_body','m_tal_nrw_oxfords','m_003_nrw_FaceMesh')}[WHO]     # top, trousers, hands, shoes, face
