@@ -68,6 +68,9 @@ struct FMoPlayer
 	/** At, Z and Yaw are measured from the party's car. */
 	bool bOnCar = false;
 	bool bGivenBack = false;
+	/** Until then they sit in the party's car, at this place in it, wherever the keys have them. */
+	float InCar = -1.e6f;
+	FVector Sits = FVector::ZeroVector;
 	/** How high the ground is under them, where it is not level or not still: at a time, at a place in the world. */
 	TFunction<float(float, const FVector2D&)> Lift;
 };
@@ -702,10 +705,11 @@ void AWRDirector::TickMoment(float Dt)
 		const FMoKey* Doing = MoStateAt(P, T, Run, Pos, Yaw, Gone, St);
 		USkeletalMeshComponent* Base = P.Base.Get();
 		const float High = P.Lift ? P.Lift(T, Pos) : 0.f;
-		if (P.bOnCar && CarRoot)
+		const bool bSits = T < P.InCar;
+		if ((P.bOnCar || bSits) && CarRoot)
 		{
 			const FTransform Car = CarRoot->GetComponentTransform();
-			Fig->SetWorldLocationAndRotation(Car.TransformPosition(FVector(Pos.X, Pos.Y, P.Z)), CarRoot->GetComponentRotation() + FRotator(0, Yaw, 0)); // tips with it
+			Fig->SetWorldLocationAndRotation(Car.TransformPosition(bSits ? P.Sits : FVector(Pos.X, Pos.Y, P.Z)), CarRoot->GetComponentRotation() + FRotator(0, bSits ? 0.f : Yaw, 0)); // tips with it
 			if (UWRMoveAnim* A = Base ? Cast<UWRMoveAnim>(Base->GetAnimInstance()) : nullptr) { A->Set(St); }
 		}
 		else if (Base)
