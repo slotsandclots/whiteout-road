@@ -53,6 +53,14 @@ for (const [id, o] of Object.entries(data.openings)) {
   for (const x of o.salvage.options) { need(x, ['id', 'label', 'cost', 'text', 'fx'], `${w} salvage ${x.id}`); fxOk(x.fx, `${w} salvage ${x.id}`); }
   if (id !== 'wreck') { need(o.salvage, ['timeUp', 'intro', 'lurch', 'lurchAfter', 'actions'], w + ' salvage'); need(o.boarding, ['waiting'], w + ' boarding'); }
 }
+// config.json, fresh: real events, and endings that have a name
+{
+  const F = data.config.fresh;
+  for (const [id, to] of Object.entries(F.leads)) {
+    if (!data.events.some(e => e.id === id)) errs.push(`fresh.leads: there is no event ${id}`);
+    for (const x of to) if (!data.unlocks.results[x]) errs.push(`fresh.leads ${id}: there is no ending ${x}`);
+  }
+}
 // unlocks.json: every opening is there once, can be reached, and every way a run can end has a name
 {
   const { COUNTERS } = require('./profile.js'); const u = data.unlocks; const listed = u.openings.map(x => x.id);

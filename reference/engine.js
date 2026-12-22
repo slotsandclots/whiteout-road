@@ -32,7 +32,8 @@ function mapOf(map, r) {
 }
 
 class Game {
-  // recent: { event id: runs ago } from the profile, 0 for the last run. Those events come up less. Without it nothing is held back
+  // recent: what the profile knows of earlier runs (Profile.recent). Events seen lately come up less, and those that lead to an
+  // ending not seen yet come up more. Without it every event keeps its own weight
   constructor(data, seed, openingId, recent) {
     // the run plays with one opening and that opening's crew; everything below reads this.D
     const opening = data.openings[openingId || 'wreck'];
@@ -705,11 +706,12 @@ class Game {
 
   // ================= EVENTS =================
   event(id) { return this.D.events.find(e => e.id === id); }
-  // how much of its weight an event keeps after recent runs showed it. What answers something you did in this run is never held back
+  // how much of its weight an event keeps after recent runs showed it, and more if it leads to an ending nobody has seen yet. What answers something you did in this run is never held back
   fresh(e) {
     const F = this.D.config.fresh; if (!this.recent || e.if && (e.if.flag || e.if.leftBehind)) return 1;
-    const ago = this.recent[e.id]; if (ago === undefined) return F.never;
-    const k = ago < F.after.length ? F.after[ago] : 1; return F.core.includes(e.id) ? Math.max(k, F.coreAtLeast) : k;
+    const ago = this.recent.ago[e.id]; const lead = (F.leads[e.id] || []).some(id => !this.recent.found.includes(id)) ? F.leadBoost : 1;
+    if (ago === undefined) return F.never * lead;
+    const k = ago < F.after.length ? F.after[ago] : 1; return (F.core.includes(e.id) ? Math.max(k, F.coreAtLeast) : k) * lead;
   }
   drawEvent(deck) {
     const S = this.S;

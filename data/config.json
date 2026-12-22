@@ -145,7 +145,23 @@
       "n_headlights",
       "n_wolves"
     ],
-    "coreAtLeast": 0.6
+    "coreAtLeast": 0.6,
+    "leadBoost": 1.5,
+    "leads": {
+      "s_market": ["everybody_answers"],
+      "s_host": ["everybody_answers"],
+      "r_flare": ["everybody_answers"],
+      "n_strangers": ["everybody_answers"],
+      "s_ambulance": ["everybody_answers"],
+      "s_cashier": ["everybody_answers"],
+      "s_vet": ["everybody_answers"],
+      "s_digger": ["everybody_answers"],
+      "s_hunter": ["everybody_answers"],
+      "s_ham": ["everybody_answers"],
+      "n_red_bag": ["mr_pell", "the_names", "everybody_answers"],
+      "n_meeting": ["all_home", "everybody_answers"],
+      "r_diner": ["the_lamplight"]
+    }
   },
   "weather": [
     {

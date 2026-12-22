@@ -36,7 +36,7 @@ void FWRProfile::Init(const FWRJ& InRules, const TMap<FString, FWRJ>& InOpenings
 {
 	Rules = &InRules;
 	Files = &InOpenings;
-	Unlocked.Reset(); Totals.Reset(); Openings.Reset(); History.Reset();
+	Unlocked.Reset(); Totals.Reset(); Openings.Reset(); History.Reset(); Found.Reset();
 	Refresh();
 }
 
@@ -85,17 +85,25 @@ TArray<FString> FWRProfile::Record(const FWRRunSummary& S)
 	FWROpeningStats& O = Openings.FindOrAdd(S.Opening);
 	O.Plays += 1;
 	if (bHome) { O.Arrived += 1; O.Best = FMath::Max(O.Best, S.Alive.Num()); }
+	Found.AddUnique(S.Result);
 	History.Add(S);
 	while (History.Num() > (*Rules)[TEXT("historyMax")].I()) { History.RemoveAt(0); }
 	return Refresh();
 }
 
-bool FWRProfile::Recent(TMap<FString, int32>& Out) const
+int32 FWRProfile::EndingsFound() const
 {
-	Out.Reset();
+	int32 N = 0;
+	for (const FString& Id : (*Rules)[TEXT("results")].Keys) { N += Found.Contains(Id) ? 1 : 0; }
+	return N;
+}
+
+bool FWRProfile::Recent(FWRPast& Out) const
+{
+	Out.Ago.Reset(); Out.Found = Found;
 	for (int32 i = History.Num() - 1; i >= 0; --i)
 	{
-		for (const FString& Id : History[i].Events) { if (!Out.Contains(Id)) { Out.Add(Id, History.Num() - 1 - i); } }
+		for (const FString& Id : History[i].Events) { if (!Out.Ago.Contains(Id)) { Out.Ago.Add(Id, History.Num() - 1 - i); } }
 	}
 	return History.Num() > 0;
 }
@@ -148,7 +156,7 @@ FString FWRProfile::Describe(const FWRRunSummary& S, const TArray<FString>& Won,
 	Out += TEXT("YW:") + FString::Join(Won, TEXT(",")) + TEXT("\n");
 	TArray<FString> Bits;
 	for (const TCHAR* K : WRCounters) { Bits.Add(FString::FromInt(Total(K))); }
-	Out += FString::Printf(TEXT("YT:%s|%s|%d\n"), *FString::Join(Bits, TEXT(",")), *FString::Join(Unlocked, TEXT(",")), History.Num());
+	Out += FString::Printf(TEXT("YT:%s|%s|%d|%d/%d\n"), *FString::Join(Bits, TEXT(",")), *FString::Join(Unlocked, TEXT(",")), History.Num(), EndingsFound(), EndingsAll());
 	Out += TEXT("YR:") + PickRandom(Roll) + TEXT("\n");
 	for (const FString& Id : Ids()) { if (!Unlocked.Contains(Id)) { Out += FString::Printf(TEXT("YL:%s|%s\n"), *Id, *Hint(Id)); } }
 	return Out;
@@ -172,7 +180,7 @@ FString FWRProfile::ToJson() const
 	{
 		Bits.Add(FString::Printf(TEXT("%s: {\"plays\": %d, \"arrived\": %d, \"best\": %d}"), *WRQuote(O.Key), O.Value.Plays, O.Value.Arrived, O.Value.Best));
 	}
-	Out += FString::Join(Bits, TEXT(", ")) + TEXT("},\n\"history\": [\n");
+	Out += FString::Join(Bits, TEXT(", ")) + TEXT("},\n\"endings\": ") + WRQuoteList(Found) + TEXT(",\n\"history\": [\n");
 	Bits.Reset();
 	for (const FWRRunSummary& S : History)
 	{
@@ -188,7 +196,7 @@ bool FWRProfile::FromJson(const FString& Text)
 {
 	FWRJ J;
 	if (!FWRJ::Parse(Text, J) || !J.IsObj() || J[TEXT("version")].I() < 1 || !J[TEXT("totals")].IsObj()) { return false; }
-	Unlocked.Reset(); Totals.Reset(); Openings.Reset(); History.Reset();
+	Unlocked.Reset(); Totals.Reset(); Openings.Reset(); History.Reset(); Found.Reset();
 	// an opening whose file is missing today stays unlocked for the day it is back
 	for (const FString& Id : J[TEXT("unlocked")].Strings()) { if (!Id.IsEmpty()) { Unlocked.AddUnique(Id); } }
 	for (const TCHAR* K : WRCounters) { Totals.Add(FString(K), WRCount(J[TEXT("totals")][K])); }
@@ -199,6 +207,7 @@ bool FWRProfile::FromJson(const FString& Text)
 		O.Plays = WRCount(Os.Vals[i][TEXT("plays")]); O.Arrived = WRCount(Os.Vals[i][TEXT("arrived")]); O.Best = WRCount(Os.Vals[i][TEXT("best")]);
 		Openings.Add(Os.Keys[i], O);
 	}
+	for (const FString& Id : J[TEXT("endings")].Strings()) { if (!Id.IsEmpty()) { Found.AddUnique(Id); } }
 	for (const FWRJ& H : J[TEXT("history")].Arr)
 	{
 		FWRRunSummary S;
@@ -206,6 +215,7 @@ bool FWRProfile::FromJson(const FString& Text)
 		S.Day = WRCount(H[TEXT("day")]); S.Place = H[TEXT("place")].S(); S.Alive = H[TEXT("alive")].Strings();
 		S.Ledger = WRCount(H[TEXT("ledger")]); S.Fever = WRCount(H[TEXT("fever")]); S.bEmptyTank = H[TEXT("emptyTank")].Truthy(); S.Events = H[TEXT("events")].Strings(); S.Date = H[TEXT("date")].S();
 		History.Add(S);
+		if (!S.Result.IsEmpty()) { Found.AddUnique(S.Result); } // a file from before the endings were kept
 	}
 	Refresh(); // the rules may have changed since it was written
 	return true;

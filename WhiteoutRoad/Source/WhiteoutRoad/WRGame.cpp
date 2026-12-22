@@ -1121,7 +1121,7 @@ void UWRGame::DrawMap()
 	}
 }
 
-void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening, const TMap<FString, int32>* InRecent)
+void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening, const FWRPast* InRecent)
 {
 	D = InData;
 	check(D.IsValid());
@@ -1137,7 +1137,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	RngState = Seed;
 	SnowState = Seed ^ 0x5E3D1F07u;
 	bRecent = InRecent != nullptr;
-	Recent = InRecent ? *InRecent : TMap<FString, int32>();
+	Recent = InRecent ? *InRecent : FWRPast();
 	DrawMap();
 	OneOver.Reset(); OverWhere.Reset(); LeftOver.Reset(); SignsUsed.Reset(); Doubted.Reset(); bBoarded = false; SignDay = 0; AsideDay = 0; bCounted = false; GateAt = 0; Fates.Reset();
 	const FWRJ& C = D->Config;
@@ -1866,16 +1866,18 @@ const FWRJ* UWRGame::Event(const FString& Id) const
 	return E.IsNull() ? nullptr : &E;
 }
 
-/** How much of its weight an event keeps after recent runs showed it. What answers something you did in this run is never held back. */
+/** How much of its weight an event keeps after recent runs showed it, and more if it leads to an ending nobody has seen yet. What answers something you did in this run is never held back. */
 double UWRGame::FreshOf(const FWRJ& E) const
 {
 	const FWRJ& F = D->Config[TEXT("fresh")];
 	if (!bRecent || E[TEXT("if")][TEXT("flag")].Truthy() || E[TEXT("if")][TEXT("leftBehind")].Truthy()) { return 1.0; }
 	const FString& Id = E[TEXT("id")].S();
-	const int32* Ago = Recent.Find(Id);
-	if (!Ago) { return F[TEXT("never")].N(); }
+	double Lead = 1.0;
+	for (const FString& Ending : F[TEXT("leads")][Id].Strings()) { if (!Recent.Found.Contains(Ending)) { Lead = F[TEXT("leadBoost")].N(); break; } }
+	const int32* Ago = Recent.Ago.Find(Id);
+	if (!Ago) { return F[TEXT("never")].N() * Lead; }
 	const double K = *Ago < F[TEXT("after")].Len() ? F[TEXT("after")][*Ago].N() : 1.0;
-	return F[TEXT("core")].Includes(Id) ? FMath::Max(K, F[TEXT("coreAtLeast")].N()) : K;
+	return (F[TEXT("core")].Includes(Id) ? FMath::Max(K, F[TEXT("coreAtLeast")].N()) : K) * Lead;
 }
 
 const FWRJ* UWRGame::DrawEvent(const FString& Deck)

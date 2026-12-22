@@ -114,7 +114,7 @@ A run is recorded when it ends; leaving one halfway records nothing.
 A run draws about 9 events. Two things keep runs apart; both are in `reference/engine.js` and `WRGame.cpp`.
 
 - **The map.** Each stop is one of four places, and the roads between them one of three layouts, drawn from the seed with its own random numbers (`mapOf`, `DrawMap`). A place keeps the day, fuel cost, position and id of its stop, so events and the debug menu still use the ids in `map.json`.
-- **What you saw lately.** The profile keeps the events of each run. An event of the last run keeps 8% of its chance, then 20, 40, 60 and 80%; one never seen gets 1.5 times its chance (`config.json`, `fresh`). Raids and wolves keep at least 60%, so a second run is not a safer one. Events that answer something you did in this run are never held back. A run started with `-WRSeed=` ignores the history, so a seed gives the same run every time.
+- **What you saw lately.** The profile keeps the events of each run. An event of the last run keeps 8% of its chance, then 20, 40, 60 and 80%; one never seen gets 1.5 times its chance (`config.json`, `fresh`). Events that lead to an ending the player has not seen get another 1.5 times (`leadBoost`, `leads`: event, then its endings); the start screen says how many endings have been found. Raids and wolves keep at least 60%, so a second run is not a safer one. Events that answer something you did in this run are never held back. A run started with `-WRSeed=` ignores the history, so a seed gives the same run every time.
 
 An event must also work for a player with nobody left: use `{ "if": { "maxCompanions": 0 }, "text": [...] }` beside the version for several people, or the player answers their own questions.
 
