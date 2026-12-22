@@ -203,7 +203,7 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 		const FTransform Parent = P.GetInt() != INDEX_NONE ? SpaceOf(Pose, P) : FTransform::Identity;
 		Pose[Pelvis].SetTranslation(Parent.InverseTransformPosition(Hips));
 	}
-	const float Bend = M.At(FWRMove::Bend, T).X + Breath * 1.6f + Shiver, Twist = Sign * M.At(FWRMove::Twist, T).X;
+	const float Bend = M.At(FWRMove::Bend, T).X + Breath * 1.6f + Shiver, Twist = Sign * M.At(FWRMove::Twist, T).X + State.Look * 0.3f;
 	FQuat Chest = Body;
 	static const FName Spine[] = { TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("spine_04"), TEXT("spine_05") };
 	for (int32 i = 0; i < 5; ++i)
@@ -215,7 +215,9 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 		Aim(Pose, I, Chest * RefOf(Pose, I).GetRotation());
 	}
 	const FVector Look = M.At(FWRMove::Head, T);
-	const FQuat HeadRot = RotZ(Sign * Look.Y) * RotX(-(Look.X + Breath * 0.8f + Shiver * 2.f));
+	// whoever looks at somebody stops looking round
+	const float Around = Sign * Look.Y * (1.f - FMath::Min(1.f, FMath::Abs(State.Look) / 45.f)) + State.Look;
+	const FQuat HeadRot = RotZ(Around) * RotX(-(Look.X + Breath * 0.8f + Shiver * 2.f));
 	static const FName Neck[] = { TEXT("neck_01"), TEXT("neck_02"), TEXT("head") };
 	static const float NeckShare[] = { 0.35f, 0.65f, 1.f };
 	for (int32 i = 0; i < 3; ++i)
@@ -282,13 +284,14 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 				const FTransform UR = RefOf(Pose, U), LR = RefOf(Pose, L), HR = RefOf(Pose, H);
 				const FVector D0 = LR.GetLocation() - UR.GetLocation(), E0 = HR.GetLocation() - LR.GetLocation(), H0(-1, 0, 0);
 				const FVector A = SpaceOf(Pose, U).GetLocation();
-				SolveLimb(A, D0.Size(), E0.Size(), Point(FWRMove::FootL, FWRMove::FootR, bLeft) * K, Point(FWRMove::KneeL, FWRMove::KneeR, bLeft) * K, Num(FWRMove::LegL, FWRMove::LegR, bLeft), Mid, Tip, Hinge);
+				const FQuat Under = RotZ(State.FootTurn[s]);
+				SolveLimb(A, D0.Size(), E0.Size(), Under.RotateVector(Point(FWRMove::FootL, FWRMove::FootR, bLeft) * K) + FVector(0, 0, State.FootLift[s]), Under.RotateVector(Point(FWRMove::KneeL, FWRMove::KneeR, bLeft) * K), Num(FWRMove::LegL, FWRMove::LegR, bLeft), Mid, Tip, Hinge);
 				Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
 				Aim(Pose, L, PairTurn(E0, H0, Tip - Mid, Hinge) * LR.GetRotation());
-				const float Sole = Num(FWRMove::SoleL, FWRMove::SoleR, bLeft), Out = (bLeft ? 6.f : -6.f) - Sign * Num(FWRMove::ToeL, FWRMove::ToeR, bLeft);
+				const float Sole = Num(FWRMove::SoleL, FWRMove::SoleR, bLeft), Out = (bLeft ? 6.f : -6.f) - Sign * Num(FWRMove::ToeL, FWRMove::ToeR, bLeft) - State.FootTurn[s];
 				Aim(Pose, H, RotZ(-Out) * RotX(-Sole) * HR.GetRotation());
-				// the toes stay on the ground when the heel comes up
-				if (Toe.GetInt() != INDEX_NONE) { Aim(Pose, Toe, RotZ(-Out) * RotX(-(Sole < 60.f ? 0.f : (Sole < 120.f ? (Sole - 60.f) * 2.f : Sole))) * RefOf(Pose, Toe).GetRotation()); }
+				// the toes stay on the ground when the heel comes up; on a foot that lies on its heel they point up with it
+				if (Toe.GetInt() != INDEX_NONE) { Aim(Pose, Toe, RotZ(-Out) * RotX(-(Sole < 0.f ? Sole : Sole < 60.f ? 0.f : (Sole < 120.f ? (Sole - 60.f) * 2.f : Sole))) * RefOf(Pose, Toe).GetRotation()); }
 			}
 		}
 	}

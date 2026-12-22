@@ -164,6 +164,15 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 		OutFOV = 34.f; OutFocus = FVector::Dist(OutPos, Face);
 		return true;
 	}
+	if (const FStaged* Held = bLookReal ? Staged.Find(FocusId) : nullptr; Held && Held->bSeat)
+	{
+		// at the wheel of a wreck that belongs to the place: through its windscreen
+		const FVector Face = RealBase.FindRef(FocusId)->GetBoneLocation(TEXT("head"));
+		OutPos = Face + Fig->GetForwardVector() * 300.f + Fig->GetRightVector() * 60.f + FVector(0, 0, 20.f);
+		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= 3.f;
+		OutFOV = 32.f; OutFocus = FVector::Dist(OutPos, Face);
+		return true;
+	}
 	if (bLookReal && bSeatedFig && RealCar && CurStage != TEXT("bus_wreck"))
 	{
 		// a real car has a roof and doors: the front row is seen through the windscreen, whoever sits behind through their own window
@@ -242,14 +251,16 @@ void AWRDirector::UpdateAudio()
 		Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), 0.5f);
 		return;
 	}
-	const FString& Stage = S.Stage;
-	const bool bDriving = Stage == TEXT("car_interior");
+	const FString Stage = StageFor(S.Stage);
+	const bool bInCar = Stage != TEXT("coast") && Stages.Contains(Stage) && Stages[Stage].bSeated;
+	const bool bDriving = Stage == TEXT("car_interior") && !HasStopped();
 	const bool bFire = Stage == TEXT("campfire") || Stage == TEXT("cabin");
-	Audio->SetLoop(UWRAudio::Wind, WindName, WindVol * (bDriving ? 0.5f : (Stage == TEXT("cabin") ? 0.6f : 1.f)));
+	Audio->SetLoop(UWRAudio::Wind, WindName, WindVol * (bInCar ? 0.5f : (Stage == TEXT("cabin") ? 0.6f : 1.f)));
 	if (bEnding) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
 	else if (bDriving) { Audio->SetLoop(UWRAudio::Bed, TEXT("drive"), 0.8f); }
+	else if (bInCar) { const bool bHeater = Phase == TEXT("night") && Game->GetCamp() == TEXT("car_heater"); Audio->SetLoop(UWRAudio::Bed, bHeater ? FName(TEXT("idle")) : NAME_None, bHeater ? 0.3f : 0.f); }
 	else if (bFire) { Audio->SetLoop(UWRAudio::Bed, TEXT("fire"), Stage == TEXT("cabin") ? 0.4f : 0.85f); }
-	else if (Game->HasCar() && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
+	else if (Game->HasCar() && Phase != TEXT("night") && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
 	else { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
 	const bool bAfter = !bTense && !bEnding && Game->GetDay() <= 0 && !AfterSound.IsEmpty();
 	if (bAfter) { Audio->SetLoop(UWRAudio::Extra, FName(*AfterSound), AfterVolume); }
@@ -260,7 +271,7 @@ void AWRDirector::UpdateAudio()
 	else if (bTense) { Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), 0.9f); }
 	else if (bFire) { Audio->SetLoop(UWRAudio::Music, TEXT("m_warm"), 0.8f); }
 	else if (Game->GetDay() <= 0) { Audio->SetLoop(UWRAudio::Music, TEXT("m_still"), 0.8f); }
-	else { Audio->SetLoop(UWRAudio::Music, TEXT("m_road"), bDriving ? 0.9f : 0.55f); }
+	else { Audio->SetLoop(UWRAudio::Music, TEXT("m_road"), bInCar ? 0.9f : 0.55f); }
 }
 
 void AWRDirector::Flash(const FVector& At, const FLinearColor& Color, float Candelas)
@@ -374,8 +385,7 @@ void AWRDirector::TickFigures(float Dt)
 				if (Others.Num()) { At = Others[(Index * 3 + FMath::FloorToInt32((Clock + Index * 2.7f) / (9.f + Index * 1.3f))) % Others.Num()]->GetComponentLocation(); }
 			}
 			const float Aim = (At - C->GetComponentLocation()).Rotation().Yaw;
-			const float Off = FMath::Abs(FRotator::NormalizeAxis(Aim - Now.Yaw));
-			C->SetRelativeRotation(FRotator(0.f, Off > (Fig.Key == FocusId ? 6.f : 24.f) ? FMath::FixedTurn(Now.Yaw, Aim, (ShotTime < 0.3f ? 4000.f : FMath::Clamp(Off, 14.f, 60.f)) * Dt) : Now.Yaw, 0.f));
+			TurnReal(Fig.Key, C, Aim, Dt);
 			continue;
 		}
 		const float Yaw = FMath::FixedTurn(Now.Yaw, WantYaw, 140.f * Dt);
@@ -420,6 +430,7 @@ void AWRDirector::ClearSeqProps()
 		if (!ArtActors[i] || !ArtActors[i]->GetAttachParentActor()) { if (ArtActors[i]) { ArtActors[i]->Destroy(); } ArtActors.RemoveAt(i); }
 	}
 	PropsEvent.Reset();
+	bClearAtBlack = false;
 	SeqWalkers.Reset();
 }
 
@@ -652,8 +663,8 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	if (!bKnown) { return nullptr; }
 
 	ClearSeqProps();
-	FString Stage = Game->GetScreen().Stage;
-	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
+	const FString Stage = StageFor(Game->GetScreen().Stage);
+	const FSceneLook* Look = SceneLooks.Find(Stage);
 	const FWRStageDef& St = Stages[Stage];
 	const FVector O = St.Origin;
 	const FVector C = O + (St.bSeated ? St.CarPos : St.PlayerSpot);
@@ -750,7 +761,8 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		// a woman walks into the camp out of the dark with a small boy on her back, and stops well short
 		S.Name = TEXT("strangers at the fire");
 		S.Length = 12.f;
-		const FVector D = FVector(0.3f, 0.95f, 0).GetSafeNormal();
+		const FVector D = Look && !Look->WayIn.IsZero() ? Look->WayIn : FVector(0.3f, 0.95f, 0).GetSafeNormal();
+		const FVector Past = St.bSeated ? FVector(-D.Y, D.X, 0) * 320.f : FVector(120, 0, 0); // with the car in the middle of the picture, past its side
 		const float Yaw = (-D).Rotation().Yaw;
 		// a real person walks no faster than people do, so she starts nearer
 		const FVector Start = C + D * (bReal ? 1500.f : 2300.f);
@@ -758,7 +770,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		if (!bReal) { AddFigure(Woman, FVector(-20, 0, 66), FLinearColor(0.12f, 0.2f, 0.28f), 0.52f); } // there is no realistic child: the camera keeps its distance instead
 		SeqNamed.Add(TEXT("woman"), Woman);
 		AddMove(S, Woman, 0.8f, 10.5f, Start, C + D * 560, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
-		S.Cams.Add(Cut(0.f, C - D * 430 + FVector(120, 0, 150), C - D * 400 + FVector(100, 0, 148), C + D * 1200 + Up * 110, C + D * 900 + Up * 110, 30.f, 0.2f));
+		S.Cams.Add(Cut(0.f, C - D * 430 + Past + Up * 150, C - D * 400 + Past * 0.9f + Up * 148, C + D * 1200 + Up * 110, C + D * 900 + Up * 110, 30.f, 0.2f));
 		if (!bReal) S.Cams.Add(Cut(7.5f, C + D * 180 + FVector(-260, 0, 120), C + D * 200 + FVector(-240, 0, 122), C + D * 700 + Up * 120, C + D * 580 + Up * 120, 24.f, 0.15f));
 		OpenAndClose(S, 0.5f);
 	}
@@ -792,8 +804,9 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 			AddCue(S, 1.6f + i * 0.95f, [Wolf]() { Wolf->SetVisibility(true, true); });
 			AddMove(S, Wolf, 1.6f + i * 0.95f, 10.5f, At + (At - C).GetSafeNormal() * 160.f, At, Turned, Turned);
 		}
-		S.Cams.Add(Cut(0.f, C + FVector(-60, 0, 150), C + FVector(-60, 0, 150), C + FVector(500, -700, 50), C + FVector(700, 350, 50), 36.f, 0.25f));
-		S.Cams.Add(Cut(6.5f, C + FVector(40, 60, 140), C + FVector(40, 60, 140), C + FVector(-300, 700, 50), C + FVector(-700, 100, 50), 36.f, 0.25f));
+		const float Eyes = St.bSeated ? 240.f : 145.f; // over the roof of the car they sit in
+		S.Cams.Add(Cut(0.f, C + FVector(-60, 0, Eyes), C + FVector(-60, 0, Eyes), C + FVector(500, -700, 50), C + FVector(700, 350, 50), 36.f, 0.25f));
+		S.Cams.Add(Cut(6.5f, C + FVector(40, 60, Eyes), C + FVector(40, 60, Eyes), C + FVector(-300, 700, 50), C + FVector(-700, 100, 50), 36.f, 0.25f));
 		OpenAndClose(S, 0.5f);
 		AddCue(S, 0.6f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("wolves"), 1.f); } }, true);
 	}
@@ -815,8 +828,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 	const FWRScreen& Now = Game->GetScreen();
 	const FString Text = FString::Join(Now.Paras, TEXT(" "));
 	const bool bDies = Now.Cine == TEXT("death") || Now.Type == EWRScreenType::Ending;
-	FString Stage = Now.Stage;
-	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
+	FString Stage = StageFor(Now.Stage);
 	// the outcome is acted on the set the event started on, which is where its props are
 	if (!CurStage.IsEmpty() && Stages.Contains(CurStage) && EventId != TEXT("r_whiteout")) { Stage = CurStage; }
 	const FWRStageDef& St = Stages[Stage];
@@ -902,7 +914,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 				if (USceneComponent* F = Named(FString::Printf(TEXT("f%d"), i)))
 				{
 					const float A = FMath::DegreesToRadians(72.f * i);
-					AddMove(S, F, 0.4f, 3.6f, F->GetComponentLocation(), C + FVector(FMath::Cos(A), FMath::Sin(A), 0) * 130.f, FRotator(0, Yaw, 0), FRotator(0, Yaw + 40.f * i, 0));
+					AddMove(S, F, 0.4f, 3.6f, F->GetComponentLocation(), C + FVector(FMath::Cos(A), FMath::Sin(A), 0) * (St.bSeated ? 290.f : 130.f), FRotator(0, Yaw, 0), FRotator(0, Yaw + 40.f * i, 0));
 					if (i < 3) { AddPointLight(F, FVector(30, 0, 140), FLinearColor(1.f, 0.7f, 0.4f), 5.f, 700.f); }
 				}
 			}
@@ -981,9 +993,11 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 		USceneComponent* Woman = Named(TEXT("woman"));
 		if (!Woman) { bCaptureSeq = false; return nullptr; }
 		S.Length = 10.f;
-		const FVector D = FVector(0.3f, 0.95f, 0).GetSafeNormal();
+		const FSceneLook* Look = SceneLooks.Find(Stage);
+		const FVector D = Look && !Look->WayIn.IsZero() ? Look->WayIn : FVector(0.3f, 0.95f, 0).GetSafeNormal();
+		const FVector Past = St.bSeated ? FVector(-D.Y, D.X, 0) * 320.f : FVector(120, 0, 0);
 		AddMove(S, Woman, 1.f, 9.5f, Woman->GetComponentLocation(), C + D * (IsRealStage(Stage) ? 1400.f : 2400.f), FRotator(0, D.Rotation().Yaw, 0), FRotator(0, D.Rotation().Yaw, 0));
-		S.Cams.Add(Cut(0.f, C - D * 380 + FVector(120, 0, 150), C - D * 380 + FVector(120, 0, 150), C + D * 600 + Up * 110, C + D * 1700 + Up * 110, 28.f, 0.15f));
+		S.Cams.Add(Cut(0.f, C - D * 380 + Past + Up * 150, C - D * 380 + Past + Up * 150, C + D * 600 + Up * 110, C + D * 1700 + Up * 110, 28.f, 0.15f));
 		OpenAndClose(S);
 	}
 	else

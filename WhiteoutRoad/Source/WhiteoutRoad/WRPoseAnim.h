@@ -68,6 +68,10 @@ struct FWRMoveState
 	/** How badly they sway while walking and standing, 0 to 1. */
 	float Unsteady = 0.f;
 	float Clock = 0.f;
+	/** The head, and the chest a little, turned towards somebody (degrees); the feet stay where they are. */
+	float Look = 0.f;
+	/** Left and right foot while the body turns over them: how far each still points another way, and how high it is lifted. */
+	float FootTurn[2] = { 0.f, 0.f }, FootLift[2] = { 0.f, 0.f };
 };
 
 struct FWRMoveProxy : public FAnimInstanceProxy

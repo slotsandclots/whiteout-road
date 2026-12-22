@@ -456,7 +456,8 @@ void SWRHud::Rebuild()
 	}
 	else if (!bEnding)
 	{
-		if (G->GetDay() > 0) { Root->AddSlot().VAlign(VAlign_Top).HAlign(HAlign_Right).Padding(0, 86, 24, 0)[BuildMap()]; }
+		// only when the way is chosen: on every other screen it would lie over somebody's face
+		if (G->GetDay() > 0 && G->GetScreen().bMap) { Root->AddSlot().VAlign(VAlign_Top).HAlign(HAlign_Right).Padding(0, 86, 24, 0)[BuildMap()]; }
 		Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Center).Padding(0, 0, 0, 30)[bTextDone ? BuildPanel() : BuildLinePanel()];
 		if (bLogOpen) { Root->AddSlot().VAlign(VAlign_Center).HAlign(HAlign_Center)[BuildLog()]; }
 		if (bSettingsOpen) { Root->AddSlot().VAlign(VAlign_Center).HAlign(HAlign_Center)[BuildSettings()]; }

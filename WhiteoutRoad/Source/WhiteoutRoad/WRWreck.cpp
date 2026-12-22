@@ -622,7 +622,7 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 	// until somebody pulls the driver free, the driver hangs behind the wheel of the bus
 	const bool bPinned = CurStage == TEXT("bus_wreck") && Seat == INDEX_NONE && RealBus && Fig->IsVisible() && Game->IsPinned(Who);
 	const bool bInCar = !bPinned && Seat != INDEX_NONE && RealSeats.Num() > 0;
-	const bool bSit = bPinned || bInCar || (Seat == INDEX_NONE && !LieAtSpot(Who, Fig) && SitAtSpot(Who, Fig, Base));
+	const bool bSit = bPinned || bInCar || (Seat == INDEX_NONE && (Staged.FindOrAdd(Who).bSeat || (!Staged[Who].bLie && SitAtSpot(Who, Fig, Base))));
 	if (bPinned)
 	{
 		Fig->AttachToComponent(RealBus, FAttachmentTransformRules::KeepRelativeTransform);
@@ -636,7 +636,7 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 	if (bSit != RealSitting.Contains(Who))
 	{
 		if (bSit) { RealSitting.Add(Who); } else { RealSitting.Remove(Who); }
-		PoseReal(Base, Who, bSit, bSit && (bPinned || Seat == 0), (float)(GetTypeHash(Who) % 97) * 0.31f);
+		PoseReal(Base, Who, bSit, bSit && (bPinned || Seat == 0 || Staged.FindOrAdd(Who).bSeat), (float)(GetTypeHash(Who) % 97) * 0.31f);
 	}
 }
 
@@ -794,7 +794,12 @@ TSharedPtr<FWRMove, ESPMode::ThreadSafe> AWRDirector::RealMove(const FString& Mo
 	if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe>* Have = RealMoves.Find(Move)) { return *Have; }
 	FWRJ All;
 	TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = MakeShared<FWRMove, ESPMode::ThreadSafe>();
-	if (!FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("moves.json")), All) || !M->Read(All[Move])) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no movement '%s' in moves.json."), *Move); M.Reset(); }
+	bool bRead = false;
+	for (const TCHAR* File : { TEXT("moves.json"), TEXT("moves_scenes.json"), TEXT("moves_checkpoint.json") })
+	{
+		bRead = bRead || (FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), File), All) && All.Has(*Move) && M->Read(All[Move]));
+	}
+	if (!bRead) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no movement '%s' in moves*.json."), *Move); M.Reset(); }
 	RealMoves.Add(Move, M); // a missing one is remembered too: said once, not every frame
 	return M;
 }
@@ -843,12 +848,13 @@ void AWRDirector::TickHolds()
 	for (const TPair<FString, TObjectPtr<USkeletalMeshComponent>>& P : RealBase)
 	{
 		const USceneComponent* Fig = Figures.FindRef(P.Key);
-		if (!P.Value || !Fig || !Fig->IsVisible() || Fig->GetAttachParent() != Root || RealSitting.Contains(P.Key) || FigDown.Contains(P.Key) || !WreckPeople[P.Key].Has(TEXT("stand"))) { continue; }
+		if (!P.Value || !Fig || !Fig->IsVisible() || Fig->GetAttachParent() != Root || RealSitting.Contains(P.Key) || (FigDown.Contains(P.Key) && !Staged.Contains(P.Key)) || !WreckPeople[P.Key].Has(TEXT("stand"))) { continue; }
 		if (!Cast<UWRMoveAnim>(P.Value->GetAnimInstance())) { SetupMoveAnim(P.Value, P.Key); }
 		FWRMoveState St;
 		St.Clock = Clock + (GetTypeHash(P.Key) % 50);
 		St.IdleTime = St.Clock * 0.9f;
 		HoldOf(P.Key, 1.f, St);
+		HoldStaged(P.Key, St);
 		if (UWRMoveAnim* A = Cast<UWRMoveAnim>(P.Value->GetAnimInstance())) { A->Set(St); }
 	}
 }

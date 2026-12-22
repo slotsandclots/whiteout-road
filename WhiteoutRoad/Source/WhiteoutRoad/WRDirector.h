@@ -272,10 +272,17 @@ private:
 		bool bLampShadows = false;
 		/** Spot number -> how high the seat is, and which way they face. */
 		TMap<int32, FVector2D> Sits;
+		/** Spot number -> which way somebody there keeps facing, and a movement from data/moves*.json they do there. */
+		TMap<int32, float> Faces;
+		TMap<int32, FString> Moves;
+		/** The way somebody comes into the scene on foot (the strangers at night). Zero: the usual one. */
+		FVector WayIn = FVector::ZeroVector;
 		/** Where somebody lies who is caught under something, until they are freed. */
 		bool bPinned = false;
 		FVector PinnedAt = FVector::ZeroVector;
-		float PinnedYaw = 0.f;
+		float PinnedYaw = 0.f, PinnedPitch = 0.f;
+		/** They are not on the ground but in a seat, and PinnedAt is where the hips are. */
+		bool bPinnedSeat = false;
 	};
 	struct FCarLamp { TWeakObjectPtr<UPointLightComponent> Light; float Base = 0.f; bool bCabin = false; bool bShadow = false; };
 	struct FEmber { TWeakObjectPtr<UStaticMeshComponent> Dot; FVector From; float Phase = 0.f, Life = 1.f; };
@@ -314,8 +321,43 @@ private:
 	void BuildHouse(USceneComponent* Parent, const FWRJ& J);
 	/** Where the car stands. A real one longer than a van stands further back, so that its front, and not its middle, stays clear of the people. */
 	FVector CarStand(const FWRStageDef& D) const;
-	/** Sleeping in the car: it stands still, with its lamps off. */
+	/** The car is on the road scene but stands still: every screen there except the driving itself. */
 	bool IsParked() const;
+	bool HasStopped() const;
+	/** The stage a screen is played on: an opening's own place, or tonight's shelter instead of the camp fire. */
+	FString StageFor(const FString& Raw) const;
+	/** Shelter (config.json "camps") -> the scene that shows it. */
+	TMap<FString, FString> NightStages;
+	/** The props of an event are cleared when the picture is black, not on the click. */
+	bool bClearAtBlack = false;
+
+	// how the realistic people hold themselves on a stage (WRStaging.cpp)
+	struct FStaged
+	{
+		/** Instead of their own way of standing. Empty: their own. */
+		FString Move;
+		/** Where in that movement they stay. Below 0: it runs. */
+		float MoveAt = -1.f;
+		float Face = 0.f;
+		bool bFace = false, bLie = false, bDead = false, bFresh = true;
+		/** Caught in the seat of a vehicle that is part of the place. */
+		bool bSeat = false;
+		float Look = 0.f, Wait = 0.f;
+		/** Turning round: seconds since it began, below 0 when they stand. */
+		float TurnT = -1.f, TurnLength = 1.f, From = 0.f, By = 0.f;
+		int32 Steps = 2;
+		float FootTurn[2] = { 0.f, 0.f }, FootLift[2] = { 0.f, 0.f };
+	};
+	TMap<FString, FStaged> Staged;
+	TMap<FString, int32> SpotTaken;
+	FString SpotStage;
+	/** Which spot of the stage somebody has. Handed out in order to those who are there, and kept while the stage lasts. */
+	int32 SpotOf(const FString& Who);
+	void StageReal(const FString& Who, USceneComponent* Fig, bool bNewPlace);
+	void LieDead(const FString& Who, USceneComponent* Fig, float Yaw);
+	/** Eyes and chest first; the feet follow, step by step, only if that is not enough. */
+	void TurnReal(const FString& Who, USceneComponent* Fig, float Aim, float Dt);
+	void HoldStaged(const FString& Who, struct FWRMoveState& St);
 	bool IsRealStage(const FString& Stage) const { return Stage == TEXT("bus_wreck") ? bRealWreck : RealSets.Contains(Stage); }
 	void InitRealScenes();
 	void BuildRealScenes();
@@ -328,7 +370,6 @@ private:
 	void TickScene(float Dt);
 	void ScrollScene(float Dt);
 	/** Sits somebody down at their spot if the scene has a seat there. */
-	bool LieAtSpot(const FString& Who, USceneComponent* Fig);
 	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
 	USceneComponent* AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas);
 	USceneComponent* AddSeqPerson(bool bReal, const TCHAR* RealId, const TCHAR* Slot, const FVector& Loc, float Yaw, const FLinearColor& Coat, float Scale);

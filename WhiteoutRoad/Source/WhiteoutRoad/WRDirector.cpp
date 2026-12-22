@@ -253,10 +253,7 @@ void AWRDirector::GiveRations(const TMap<FString, FString>& Levels) { AfterInput
 void AWRDirector::OnScreenChanged(bool bImmediate)
 {
 	const FWRScreen& S = Game->GetScreen();
-	FString Stage = S.Stage;
-	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
-	// an opening with a realistic place of its own plays there until the first morning
-	if (const FString* Own = Game->GetPhase() == TEXT("opening") && Stage == Game->GetOpening()[TEXT("stage")].S() ? OpeningStages.Find(Game->GetOpeningId()) : nullptr) { Stage = *Own; }
+	const FString Stage = StageFor(S.Stage);
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	if (bEnding) { RecordRun(); }
 	bEndingLayout = bEnding;
@@ -322,7 +319,11 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	}
 	if (bEnding) { LastCardTitle = S.Title; } else { LastCardTitle.Reset(); EndingBlack = EndingBlackTarget = 0.f; }
 	LastDay = Game->GetDay(); LastPhase = Phase;
-	if (!PropsEvent.IsEmpty() && (!Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent || Stage != CurStage)) { ClearSeqProps(); }
+	if (!PropsEvent.IsEmpty() && (!Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent || Stage != CurStage))
+	{
+		// on the way to another place they stay until the picture is black: nobody vanishes on the click
+		if (Stage != CurStage && FadeState == 1) { bClearAtBlack = true; } else { ClearSeqProps(); }
+	}
 	UpdateAudio();
 	if (Hud.IsValid()) { Hud->OnNewScreen(); }
 }
@@ -792,7 +793,7 @@ void AWRDirector::BuildCar(const FString& CarId)
 	FSpec S{ 460, 190, 35, 95, -190, 120, 178, FLinearColor(0.16f, 0.24f, 0.34f), { 2, 2, 1 } };
 	if (CarId == TEXT("pickup")) { S = FSpec{ 520, 195, 40, 100, -60, 130, 180, FLinearColor(0.42f, 0.07f, 0.05f), { 2, 2 } }; }
 	else if (CarId == TEXT("cruiser")) { S = FSpec{ 470, 185, 30, 85, -100, 90, 150, FLinearColor(0.03f, 0.03f, 0.04f), { 2, 2 } }; }
-	else if (CarId == TEXT("snowplow")) { S = FSpec{ 560, 230, 60, 140, 50, 200, 240, FLinearColor(0.8f, 0.36f, 0.03f), { 3 } }; }
+	else if (CarId == TEXT("snowplow")) { S = FSpec{ 560, 230, 60, 140, 50, 200, 240, FLinearColor(0.8f, 0.36f, 0.03f), { 3, 1 } }; } // the last one on the bunk behind the seats
 
 	auto Part = [this](UStaticMeshComponent* C) { CarParts.Add(C); return C; };
 	const float BodyH = S.Z1 - S.Z0;
@@ -957,15 +958,21 @@ void AWRDirector::PlacePeople()
 	};
 	auto Stand = [&](USceneComponent* Fig, const FVector& Spot)
 	{
+		// whoever stands there already keeps facing the way they were: the next screen is not a new entrance
+		const FVector Want = D.Origin + Spot;
+		const bool bSame = Fig->GetAttachParent() == Root && Fig->IsVisible() && FVector::Dist2D(Fig->GetRelativeLocation(), Want) < 2.0;
+		const FRotator Keep = bSame ? FRotator(0, Fig->GetRelativeRotation().Yaw, 0) : FRotator::ZeroRotator;
 		Fig->AttachToComponent(Root, FAttachmentTransformRules::KeepRelativeTransform);
-		Fig->SetRelativeLocationAndRotation(D.Origin + Spot, FRotator::ZeroRotator);
+		Fig->SetRelativeLocationAndRotation(Want, Keep);
 		Fig->SetRelativeScale3D(FVector(1.0));
 		Fig->SetVisibility(true, true);
+		return !bSame;
 	};
+	auto SpotAt = [&](const FString& Who, int32 i) { const int32 k = SpotOf(Who); return D.Spots.IsValidIndex(k) ? D.Spots[k] : FVector(200 + 90 * i, -200, 0); };
 
 	if (USceneComponent* Pl = Figures.FindRef(TEXT("player")))
 	{
-		if (D.bSeated && bHasCar) { Seat(Pl, 0); } else { Stand(Pl, D.PlayerSpot); }
+		if (D.bSeated && bHasCar) { Seat(Pl, 0); } else { StageReal(TEXT("player"), Pl, Stand(Pl, D.PlayerSpot)); }
 		PlaceReal(TEXT("player"), Pl, D.bSeated && bHasCar ? 0 : INDEX_NONE);
 	}
 	// people who belong to another opening are never on the set
@@ -977,7 +984,9 @@ void AWRDirector::PlacePeople()
 	{
 		USceneComponent* Fig = Figures.FindRef(All[i]);
 		if (!Fig) { continue; }
-		if (!Present.Contains(All[i]))
+		const FSceneLook* Look = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
+		const bool bLeftLying = Look && Look->bPinned && Game->IsPinned(All[i]); // nobody freed them: they are still there while you load the car
+		if (!Present.Contains(All[i]) && !bLeftLying)
 		{
 			const bool bFell = CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !D.bSeated;
 			if (bFell || FigDown.Contains(All[i]))
@@ -987,11 +996,10 @@ void AWRDirector::PlacePeople()
 					FigDown.Add(All[i]);
 					if (USkeletalMeshComponent* Base = IsRealStage(CurStage) ? RealBase.FindRef(All[i]).Get() : nullptr)
 					{
-						// off the seat first, and then quite still
-						if (RealSitting.Contains(All[i])) { RealSitting.Remove(All[i]); PoseReal(Base, All[i], false, false, 0.f); Fig->SetRelativeLocation(D.Origin + D.Spots[i % D.Spots.Num()] + (D.Spots[i % D.Spots.Num()] - D.PlayerSpot).GetSafeNormal2D() * 120.f - FVector(0, 0, 10)); }
-						Base->bPauseAnims = true;
+						if (RealSitting.Remove(All[i])) { PoseReal(Base, All[i], false, false, 0.f); }
+						LieDead(All[i], Fig, 35.f * i);
 					}
-					Fig->SetRelativeLocationAndRotation(Fig->GetRelativeLocation() + FVector(0, 0, 22), FRotator(86, 35.f * i, 0));
+					else { Fig->SetRelativeLocationAndRotation(Fig->GetRelativeLocation() + FVector(0, 0, 22), FRotator(86, 35.f * i, 0)); }
 				}
 			}
 			else { Fig->SetVisibility(false, true); }
@@ -1001,7 +1009,8 @@ void AWRDirector::PlacePeople()
 		// At the wreck, whoever has been let in is already sitting in the car; the rest wait by the bus.
 		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (D.bSeated || bAtWreck) && PartyIndex + 1 < CarSeats.Num();
 		if (bSit) { Seat(Fig, PartyIndex + 1); }
-		else { Stand(Fig, D.Spots.Num() ? D.Spots[i % D.Spots.Num()] : FVector(200 + 90 * i, -200, 0)); }
+		else if (D.bSeated && bHasCar) { Fig->SetVisibility(false, true); continue; } // no seat left: never on the road beside a moving car
+		else { const bool bNew = Stand(Fig, SpotAt(All[i], i)); StageReal(All[i], Fig, bNew); }
 		PlaceReal(All[i], Fig, bSit ? PartyIndex + 1 : INDEX_NONE);
 	}
 	UseLook();
@@ -1048,6 +1057,7 @@ void AWRDirector::UpdateCamera(float Dt)
 			CurStage = PendingStage; CurShot = PendingShot; CurCine = PendingCine;
 			ShotTime = 0.f; BlendT = 1.f;
 			bDeath = CurCine == TEXT("death"); DeathFade = 0.f;
+			if (bClearAtBlack) { ClearSeqProps(); }
 			ApplyStage();
 		}
 	}

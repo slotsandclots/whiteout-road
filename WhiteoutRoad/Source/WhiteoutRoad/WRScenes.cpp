@@ -156,6 +156,8 @@ void AWRDirector::InitRealScenes()
 		ScPut(Vehicles, Cars.Keys[i], V);
 	}
 	ScPut(WreckArt, TEXT("vehicles"), Vehicles);
+	const FWRJ& Nights = ScenesData[TEXT("nights")];
+	for (int32 i = 0; i < Nights.Keys.Num(); ++i) { NightStages.Add(Nights.Keys[i], Nights.Vals[i].S()); }
 }
 
 void AWRDirector::BuildRealScenes()
@@ -182,7 +184,7 @@ void AWRDirector::BuildRealScenes()
 	for (int32 i = 0; i < All.Keys.Num(); ++i)
 	{
 		const FString& Stage = All.Keys[i];
-		const bool bOwn = All.Vals[i].Has(TEXT("opening")); // a stage of its own, for one opening
+		const bool bOwn = All.Vals[i].Has(TEXT("origin")); // a place the basic shapes do not have: for one opening, or for the night
 		if ((!bOwn && !Stages.Contains(Stage)) || !All.Vals[i][TEXT("on")].B()) { continue; }
 		TSet<FString> Paths;
 		ScPaths(All.Vals[i], Paths);
@@ -197,7 +199,7 @@ void AWRDirector::BuildRealScenes()
 			FWRStageDef Def;
 			Def.Origin = ScVec(All.Vals[i][TEXT("origin")]);
 			Stages.Add(Stage, Def);
-			OpeningStages.Add(All.Vals[i][TEXT("opening")].S(), Stage);
+			if (All.Vals[i].Has(TEXT("opening"))) { OpeningStages.Add(All.Vals[i][TEXT("opening")].S(), Stage); }
 		}
 		BuildRealScene(Stage, All.Vals[i]);
 		UE_LOG(LogWhiteout, Display, TEXT("Art: the scene '%s' uses its realistic look."), *Stage);
@@ -231,6 +233,8 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		D.Spots.Reset();
 		for (const FWRJ& S : J[TEXT("spots")].Arr)
 		{
+			if (S.Has(TEXT("yaw"))) { Look.Faces.Add(D.Spots.Num(), S[TEXT("yaw")].N()); }
+			if (S.Has(TEXT("move"))) { Look.Moves.Add(D.Spots.Num(), S[TEXT("move")].S()); }
 			if (S.Has(TEXT("sit"))) { Look.Sits.Add(D.Spots.Num(), FVector2D(S[TEXT("sit")].N(), S[TEXT("yaw")].N())); }
 			D.Spots.Add(FVector(S[TEXT("at")][0].N(), S[TEXT("at")][1].N(), 0));
 		}
@@ -238,9 +242,13 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	if (J.Has(TEXT("pinned")))
 	{
 		Look.bPinned = true;
-		Look.PinnedAt = FVector(J[TEXT("pinned")][TEXT("at")][0].N(), J[TEXT("pinned")][TEXT("at")][1].N(), 0);
+		const FWRJ& Pin = J[TEXT("pinned")];
+		Look.bPinnedSeat = Pin.Has(TEXT("seat"));
+		Look.PinnedAt = Look.bPinnedSeat ? ScVec(Pin[TEXT("seat")]) : FVector(Pin[TEXT("at")][0].N(), Pin[TEXT("at")][1].N(), 0);
+		Look.PinnedPitch = ScNum(Pin, TEXT("pitch"), 0.f);
 		Look.PinnedYaw = ScNum(J[TEXT("pinned")], TEXT("yaw"), 0.f);
 	}
+	if (J.Has(TEXT("wayin"))) { Look.WayIn = FVector(J[TEXT("wayin")][0].N(), J[TEXT("wayin")][1].N(), 0).GetSafeNormal(); }
 	D.Shots.Reset();
 	for (const FWRJ& S : J[TEXT("shots")].Arr)
 	{
@@ -311,6 +319,9 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 				const float Yaw = Rng.FRandRange(0.f, 360.f), Size = Rng.FRandRange(0.45f, 0.9f);
 				AddRealTree(G, FVector(Along, Side * Out, -6), Yaw, Size);
 			}
+			// they rush past: moving shadows would flicker over the road, and cost a new shadow map every frame
+			TArray<USceneComponent*> Pines; G->GetChildrenComponents(true, Pines);
+			for (USceneComponent* P : Pines) { if (USkeletalMeshComponent* Pine = Cast<USkeletalMeshComponent>(P)) { Pine->SetCastShadow(false); } }
 			SceneScrollers.Add(G);
 		}
 	}
@@ -319,7 +330,8 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	for (const FWRJ& V : J[TEXT("vehicles")].Arr)
 	{
 		const FString& Id = V[TEXT("v")].S();
-		USceneComponent* G = AddRealVehicle(R, Id, FVector(V[TEXT("at")][0].N(), V[TEXT("at")][1].N(), 0), FRotator(0, ScNum(V, TEXT("yaw"), 0.f), 0));
+		USceneComponent* G = AddRealVehicle(R, Id, FVector(V[TEXT("at")][0].N(), V[TEXT("at")][1].N(), ScNum(V, TEXT("z"), 0.f)), FRotator(ScNum(V, TEXT("pitch"), 0.f), ScNum(V, TEXT("yaw"), 0.f), ScNum(V, TEXT("roll"), 0.f)));
+		if (G && V.Has(TEXT("lamps"))) { AddRealLamps(G, Id, V[TEXT("lamps")].N(), 0.6f, 0.6f); }
 		if (!G) { UE_LOG(LogWhiteout, Warning, TEXT("Art: '%s' has no vehicle '%s'."), *Stage, *Id); continue; }
 		if (!V.Has(TEXT("snow"))) { continue; }
 		const FWRJ& Cap = V[TEXT("snow")]; // where its middle is, half its length, half its width
@@ -644,8 +656,6 @@ FVector AWRDirector::CarStand(const FWRStageDef& D) const
 	return D.CarPos - FRotator(0, D.CarYaw, 0).RotateVector(FVector(FMath::Max(0.f, Front - 240.f), 0, 0));
 }
 
-bool AWRDirector::IsParked() const { return Game && CurStage == TEXT("car_interior") && Game->GetPhase() == TEXT("night"); }
-
 void AWRDirector::ShowRealScene(bool bReal)
 {
 	const bool bHere = bReal && !bRealIntro && RealSets.Contains(CurStage);
@@ -658,7 +668,9 @@ void AWRDirector::ShowRealScene(bool bReal)
 	}
 	const FSceneLook Plain; // the wreck: its lamps as they were made
 	FSceneLook Look = bHere ? SceneLooks[CurStage] : Plain;
-	if (bHere && IsParked()) { Look.Lamps = 0.f; Look.Cabin *= 0.6f; }
+	if (bHere && IsParked()) { Look.Lamps *= Game->GetPhase() == TEXT("night") ? 0.f : 0.5f; Look.Cabin *= 0.6f; }
+	// asleep in the car with the engine off: only what is left of a torch. The heater keeps the dashboard lit
+	if (bHere && Game && Stages[CurStage].bSeated && Game->GetPhase() == TEXT("night") && Game->GetCamp() == TEXT("car")) { Look.Cabin *= 0.4f; }
 	if (SceneFill)
 	{
 		SceneFill->SetHiddenInGame(!bHere);
@@ -702,26 +714,17 @@ void AWRDirector::ScrollScene(float Dt)
 	}
 }
 
-/** Whoever is still caught under something lies there, on their back, until they are freed. */
-bool AWRDirector::LieAtSpot(const FString& Who, USceneComponent* Fig)
-{
-	const FSceneLook* Look = SceneLooks.Find(CurStage);
-	if (!Look || !Look->bPinned || !Game->IsPinned(Who)) { return false; }
-	Fig->SetRelativeLocationAndRotation(Stages[CurStage].Origin + Look->PinnedAt + FVector(0, 0, 14), FRotator(86, Look->PinnedYaw, 0));
-	FigDown.Add(Who); // so that nothing turns them; PlacePeople starts it afresh on every screen
-	return true;
-}
-
+/** Sits somebody down at their spot if the scene has a seat there. */
 bool AWRDirector::SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base)
 {
 	const FSceneLook* Look = SceneLooks.Find(CurStage);
 	const FWRStageDef& D = Stages[CurStage];
-	const int32 Index = Game->GetAllCompanionIds().IndexOfByKey(Who);
-	if (!Look || Index == INDEX_NONE || !D.Spots.Num()) { return false; }
-	const FVector2D* Sit = Look->Sits.Find(Index % D.Spots.Num());
-	if (!Sit) { return false; }
+	const int32 Index = Who == TEXT("player") ? INDEX_NONE : SpotOf(Who);
+	if (!Look || !D.Spots.IsValidIndex(Index)) { return false; }
+	const FVector2D* Sit = Look->Sits.Find(Index);
+	if (!Sit || Look->Moves.Contains(Index)) { return false; } // a movement of its own brings the height of the seat with it
 	// the hips are about 10 cm above what they rest on
-	Fig->SetRelativeLocationAndRotation(D.Origin + D.Spots[Index % D.Spots.Num()] + FVector(0, 0, Sit->X + 10.0 - RealHips(Base)), FRotator(0, Sit->Y, 0));
+	Fig->SetRelativeLocationAndRotation(D.Origin + D.Spots[Index] + FVector(0, 0, Sit->X + 10.0 - RealHips(Base)), FRotator(0, Sit->Y, 0));
 	return true;
 }
 
