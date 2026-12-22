@@ -122,9 +122,34 @@ def sleeve_weights(P,A0_,F,VV,nshirt,geo=None):
     for _ in range(7): w=.5*w+.5*(G_@w)/dg
     return w/w.sum(1,keepdims=True)
 
-def armpit(Pa,A,F,wa,start=None):
-    """Draping with the arms down drags the cloth under the arm towards the waist, and a raised arm would turn that into a wing. Under the arm the finished piece goes back to its start shape."""
-    S_=B[bi('upperarm_l')][:3,3]; q=np.c_[np.abs(A[:,0]),A[:,1:]]; c=S_+[.030,.0,-.120]; r=np.linalg.norm((q-c)/[.115,.16,.125],axis=1); u=np.clip(1.45-r,0,.9)/.9; u=u*u*(3-2*u); return Pa+(u*.92)[:,None]*(A-Pa)
+def armpit(Pa,A,F,wa,pull=1.):
+    """Draping with the arms down drags the cloth under the arm towards the waist, and a raised arm would turn that into a wing. Under the arm the finished piece goes back to its start shape, and the hollow is lifted to just under the arm, the way a real armhole sits."""
+    from mathutils.bvhtree import BVHTree
+    S_=B[bi('upperarm_l')][:3,3]; E_=B[bi('lowerarm_l')][:3,3]; q=np.c_[np.abs(A[:,0]),A[:,1:]]; c=S_+[.030,.0,-.120]; r=np.linalg.norm((q-c)/[.115,.16,.125],axis=1); u=np.clip(1.45-r,0,.9)/.9; u=u*u*(3-2*u); Pa=Pa+(u*.92*pull)[:,None]*(A-Pa)
+    m=(np.abs(q[:,1]-S_[1])<.035)&(q[:,0]>S_[0]-.01)&(q[:,0]<S_[0]+.10)&(q[:,2]<S_[2]-.05)&(q[:,2]>S_[2]-.24); m&=np.abs(q[:,2]-S_[2])<.24
+    if not m.any(): return Pa
+    top=q[m]; pit=top[top[:,2].argmax()]; dr=(E_-S_)/np.linalg.norm(E_-S_); d_=-(dr+[0,0,-1.]); d_/=np.linalg.norm(d_); goal=S_+[.012,0,-.082]; up=max(0,min(.06,(goal-pit)@d_)); g=np.exp(-(((q-pit)@d_)/.085)**2-(np.linalg.norm((q-pit)-((q-pit)@d_)[:,None]*d_,axis=1)/.070)**2)
+    P2=Pa+(up*g)[:,None]*d_*np.c_[np.sign(A[:,0]),np.ones((len(A),2))]; NS=int(D['sizes'][0]); bv=BVHTree.FromPolygons([tuple(v) for v in V[:NS]],[tuple(int(i) for i in t) for t in T if max(t)<NS]); n=0
+    for i in np.nonzero(g*up>.0015)[0]:
+        h,nn,_,d=bv.find_nearest(Vector(P2[i])); sd=(Vector(P2[i])-h).dot(nn)
+        if sd<.007: P2[i]+=np.array(nn)*(.007-sd); n+=1
+    print('armpit lifted cm',round(up*100,1),'kept off the body',n); return P2
+def sleeve_folds(A,R,F,amp=1.,room=1.):
+    """Folds a heavy sleeve gets from being worn: across the crook of the elbow, stacked above the cuff, fanning out from the armpit to chest and back; and a shoulder that rests on the body instead of standing round."""
+    S_,E_,H_=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l')]; s=np.where(A[:,0]>=0,1,-1.); q=np.c_[np.abs(A[:,0]),A[:,1:]]; L1,L2=np.linalg.norm(E_-S_),np.linalg.norm(H_-E_); d1,d2=(E_-S_)/L1,(H_-E_)/L2
+    al=(q-S_)@d1; k=np.clip((al-L1+.03)/.06,0,1); v=(q-S_-al[:,None]*d1)*(1-k)[:,None]+(q-E_-((q-E_)@d2)[:,None]*d2)*k[:,None]; al=al*(1-k)+(L1+(q-E_)@d2)*k; side=np.cross(d1,[0,1,0]); th=np.arctan2(v[:,1],v@side); sl=on_sleeve(A,F)*np.clip((al-.02)/.05,0,1)
+    if (normals(R,F)*(R-R.mean(0))).sum()<0: n=-normals(R,F)
+    else: n=normals(R,F)
+    ridge=lambda p:np.maximum(0,np.sin(p))**1.4; w=.8*np.sin(2.1*th+13*al+s)+.6*np.sin(3.3*th-21*al+2*s); crook=np.clip(.35-.95*np.sin(th),0,1.2); o=np.zeros(len(A))
+    o+=sl*.0095*ridge((al-L1)*2*np.pi/.044+1.5*np.sin(th*.5+s)+w)*np.exp(-((al-L1)/.062)**2)*(.25+crook)                       # elbow
+    o+=sl*.0080*ridge((al-L1)*2*np.pi/.050+.9*np.sin(th+s)+w)*np.exp(-((al-(L1+L2*.78))/.055)**2)                                 # above the cuff
+    o+=sl*.0060*ridge(2*th+27*al*s+w)*np.exp(-((al-L1*.52)/.085)**2)                                                             # twisting down the upper arm
+    p0=S_+[-.005,0,-.095]; dx,dz=q[:,0]-p0[0],q[:,2]-p0[2]; a=np.arctan2(dz,-dx); d=np.hypot(dx,dz); face=np.clip((np.abs(q[:,1]-p0[1])-.02)/.03,0,1)
+    o+=.0100*ridge(a*7.5+.7*np.sin(d*40+s)+1.1*s+np.where(q[:,1]<0,0,1.7))*np.exp(-((d-.075)/.060)**2)*face                       # fanning out from the armpit
+    o+=.0045*ridge(q[:,0]*38+q[:,2]*24+w*.5)*np.exp(-((q[:,2]-(S_[2]-.19))/.11)**2)*(1-sl)*np.clip((q[:,0]-.05)/.05,0,1)          # slanting over the ribs
+    top=np.exp(-(np.linalg.norm((q-S_-[.012,0,.045])/[.055,.075,.050],axis=1))**2); o-=.013*room*top                             # the shoulder settles
+    o+=.0045*np.exp(-((al-.050)/.012)**2)*np.clip((q[:,2]-S_[2]+.05)/.05,0,1)*(q[:,0]>S_[0]-.01)-.0045*np.exp(-((al-.030)/.010)**2)*np.clip((q[:,2]-S_[2]+.09)/.05,0,1)*(q[:,0]>S_[0]-.02)   # the sleeve head stands a little over its seam
+    return R+n*(o*amp)[:,None]
 def trouser_folds(A,R,F,amp=1.):
     """wrinkles where trousers get them: fanning out from the crotch, across the back of the knee, stacked on the shoe. Outwards only, so nothing sinks into the leg"""
     z=A[:,2]; s=np.where(A[:,0]>=0,1,-1.); cx=np.interp(z,[.05,.5,.93],[.141,.123,.10]); x=np.abs(A[:,0])-cx; y=A[:,1]-np.interp(z,[.05,.5,.93,1.08],[.02,-.02,-.02,-.03]); th=np.arctan2(x,-y); k=B[bi('calf_l')][2,3]; hip=B[bi('thigh_l')][2,3]

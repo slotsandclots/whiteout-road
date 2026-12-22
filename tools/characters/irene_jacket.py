@@ -29,6 +29,7 @@ def tail(x0,x1,z0,z1,w,off):
     for u in np.linspace(-.92,.92,13):
         q,n=c.hit(x1+.006*math.sin(5)+u*w/2,z1+.004,off+.003); P_=[c.hit(q[0]+.004*math.sin(u*9+j),z1+.004-.013*j,off+.003-.0004*j)[0] for j in range(5)]; c.tube(P_,[.0030,.0036,.0034,.0032,.0024],(.03,.60,.03,.05),6)
 tail(-.030,-.058,zt+.015,1.02,.115,.013); tail(.035,.070,zt+.005,1.11,.110,.020)
+c.knit_cuffs((0.62, 0.8, 0.24, 0.05))
 c.put(uv,.0050); paint(c,uv,BASE,PALE,dirt=.25)
 SZ=1024; yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; C_,H=cloth(SZ,BASE,PALE); ro=np.full((SZ,SZ),.9); me=np.zeros((SZ,SZ))
 hems(C_,H,xx,yy,((.02,.80,.58,.17,.85,.106),(.62,.24,.17,.22,.135,.15),(.80,.24,.17,.22,.135,.15),(.62,.50,.17,.07,.142,.04),(.80,.50,.17,.07,.142,.04),(.02,.02,.96,.20,.75,.17)))
@@ -37,4 +38,4 @@ def knit(m,rx,ry,rw,rh,nu,nv,ribs,long_x):
     a=(xx-rx)/rw; b=(yy-ry)/rh; u=b*nu; v=a*nv; f=u%1; leg=np.abs(f-.5); q=(v+leg*1.1)%1; st=np.sin(np.pi*q)**.7*np.clip(np.sin(np.pi*np.clip((f*2)%1,0,1)),0,1)**.45; rb=.5+.5*np.sin(b*2*np.pi*ribs); h=(st*(.55+.45*rb)); cc=np.array([.60,.545,.43]); band=((a*6.2)%1<.22); cc=np.where(band[...,None],[.25,.075,.085],cc); C_[m]=(cc*(.45+.62*h)[...,None]*(1+.08*noise(SZ,1.0,31))[...,None])[m]; H[m]=(.0022*h)[m]; ro[m]=.95
 m=(xx<.61)&(yy>.23)&(yy<.51); knit(m,.02,.24,.58,.26,16,95,8,True); m=(xx<.61)&(yy>=.51)&(yy<.79); knit(m,.02,.52,.58,.26,15,52,7,True)
 m=(yy>.65)&(xx>.61)&(xx<.94)&(yy<.79); C_[m]=(np.array([.30,.27,.22])*(1+.08*noise(SZ,1.2,4))[...,None])[m]
-m=(xx>.9)&(yy>.9); C_[m]=[.045,.020,.026]; ro[m]=.32; H[m]=0; save('Irene_JacketTrim',np.clip(C_,0,1),H,ro,.0007,1,me)
+m=(xx>.9)&(yy>.9); C_[m]=[.045,.020,.026]; ro[m]=.32; H[m]=0; ribs(C_,H,xx,yy,(0.62, 0.8, 0.24, 0.05),(0.2, 0.17, 0.14)); save('Irene_JacketTrim',np.clip(C_,0,1),H,ro,.0007,1,me)

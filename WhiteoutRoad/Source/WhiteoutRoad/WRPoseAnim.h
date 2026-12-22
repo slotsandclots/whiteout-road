@@ -82,6 +82,9 @@ struct FWRFaceProxy : public FAnimInstanceProxy
 	virtual bool Evaluate(FPoseContext& Output) override;
 	const UAnimSequence* Mood = nullptr;
 	float Now = 0.f, EyeYaw = 0.f, EyePitch = 0.f;
+	/** How large the head is on this body: a child's head is nearly as large as a grown person's. */
+	float HeadSize = 1.f;
+	int32 HeadBone = INDEX_NONE;
 	bool bHeld = false;
 	FWRMouth Mouth;
 	TArray<int32> BodyBone, BodyParent;
@@ -97,6 +100,7 @@ public:
 	void Setup(UAnimSequence* InMood, float Phase) { Mood = InMood; FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); P.Mood = InMood; P.Now = Phase; }
 	/** Another mood at once, so on a cut or in the dark. Held: the face stays as it is, and nothing in it moves any more. */
 	void Wear(UAnimSequence* InMood, bool bHeld) { FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); if (InMood) { Mood = InMood; P.Mood = InMood; } P.bHeld = bHeld; }
+	void SizeHead(float Size) { GetProxyOnGameThread<FWRFaceProxy>().HeadSize = Size; }
 	void Speak(const FWRMouth& M) { GetProxyOnGameThread<FWRFaceProxy>().Mouth = M; }
 	/** Degrees, to the person's right and up. */
 	void LookWithEyes(float Yaw, float Pitch) { FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); P.EyeYaw = Yaw; P.EyePitch = Pitch; }

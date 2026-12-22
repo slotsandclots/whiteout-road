@@ -53,6 +53,7 @@ ed=c.sweep(a,lambda x:[(lambda b,H,O:(O*.62,H*.92+.006))(1-(lambda k:k**2*(3-2*k
 ns=10; rad=np.c_[np.sin(a),-np.cos(a),0*a]; sw=np.clip(np.minimum(np.arange(120),119-np.arange(120))/7,.25,1); FT=np.array([[ed[i]+(rad[i]*math.cos(t)*.017+np.array([0,0,1.])*math.sin(t)*.014)*sw[i] for t in np.arange(ns+1)*2*np.pi/ns] for i in range(120)]); c.sheet(FT,(.02,.86,.60,.12)); fp=FT.reshape(-1,3); fN=normals(fp,grid(120,ns+1)); fN=fN if ((fp-ed.repeat(ns+1,0))*fN).sum()>0 else -fN
 from face_sculpt import strands
 p,f,u,r=strands(fp,fN,None,np.ones(len(fp),bool),5200,lambda q:.026,lambda q,m:(q[0]*3,.6,-.5),5,.0021,2,1.0,.007,.6); c.L.append((p,f,np.c_[.68+.16*u[:,0],.84+.14*u[:,1]][np.array([x for q in f for x in q])],c.near(p)))
+c.knit_cuffs((0.02, 0.8, 0.6, 0.045))
 c.put(uv,.0050,.075); paint(c,uv,BASE,PALE,dirt=.45,nappy=.35,lines=(1.045,),fold=1)
 # --- paint
 SZ=1024; yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; wv=noise(SZ,.7,1,(2.4,.6))+noise(SZ,.7,2,(.6,2.4)); C_=np.array(BASE)*(1+.04*wv+.07*noise(SZ,40,9))[...,None]; H=.00006*wv; ro=np.full((SZ,SZ),.88); me=np.zeros((SZ,SZ))
@@ -61,6 +62,6 @@ m=((xx<.61)&(yy>.23)&(yy<.80)); C_[m]=(np.array(TEAL)*(1+.05*wv+.08*noise(SZ,30,
 hems(C_,H,xx,yy,((.02,.24,.44,.36,.33,.64),(.02,.62,.14,.14,.076,.09),(.50,.24,.10,.36,.12,.017)),(.004,))
 m=(xx>.61)&(xx<.81)&(yy>.61)&(yy<.80); wa=np.sin(xx*2*np.pi*170)*np.sin(yy*2*np.pi*170); C_[m]=(np.array(GREY)*(1+.16*wa)[...,None])[m]; H[m]=(.0003*wa)[m]
 m=(xx>.81)&(yy>.61)&(yy<.83); C_[m]=[.70,.70,.68]; ro[m]=.25; H[m]=0; u_,v_=(xx-.82)/.15,(yy-.62)/.20; q=m&(v_>.80); C_[q]=[.02,.16,.26]; q=m&(np.hypot((u_-.5)*.75,v_-.55)<.17); C_[q]=[.13,.065,.04]; q=m&(np.hypot((u_-.5)*.75,(v_-.36)*1.4)<.17)&(v_<.42)&(v_>.30); C_[q]=[.012,.125,.13]; q=m&(np.abs(v_-.20)<.025)&(np.abs(u_-.5)<.33); C_[q]=[.03,.03,.03]; q=m&(np.abs(v_-.11)<.014)&(np.abs(u_-.5)<.25); C_[q]=[.10,.10,.10]
-m=(yy>.83)&(xx<.88); fu=noise(SZ,1.6,5,(.6,3)); C_[m]=(np.array([.17,.125,.080])*(1+.30*fu)[...,None])[m]; m=(yy>.83)&(xx>.66)&(xx<.86); C_[m]=((np.array([.10,.07,.043])+(np.array([.42,.34,.24])-np.array([.10,.07,.043]))*np.clip((yy-.84)/.14,0,1)[...,None])*(1+.25*fu)[...,None])[m]; ro[(yy>.83)]=.95
+m=(yy>.83)&(xx<.88); fu=noise(SZ,1.6,5,(.6,3)); C_[m]=(np.array([.17,.125,.080])*(1+.30*fu)[...,None])[m]; m=(yy>.83)&(xx>.66)&(xx<.86); C_[m]=((np.array([.16,.115,.072])+(np.array([.66,.56,.42])-np.array([.16,.115,.072]))*np.clip((yy-.84)/.14,0,1)[...,None])*(1+.25*fu)[...,None])[m]; ro[(yy>.83)]=.95
 m=(xx>.885)&(yy>.85); C_[m]=[.012,.012,.014]; ro[m]=.45; H[m]=0; m=(xx>.95)&(yy>.93); C_[m]=[.30,.29,.27]; me[m]=.9; ro[m]=.33; m=(xx>.98)&(yy>.88)&(yy<.93); C_[m]=[.12,.10,.06]; me[m]=.8; ro[m]=.4
-save('Mara_JacketTrim',np.clip(C_,0,1),H,ro,.0007,1,me)
+ribs(C_,H,xx,yy,(0.02, 0.8, 0.6, 0.045),(0.04, 0.042, 0.022)); save('Mara_JacketTrim',np.clip(C_,0,1),H,ro,.0007,1,me)

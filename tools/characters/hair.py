@@ -3,9 +3,9 @@ from parts import *
 from face_sculpt import strands
 def flow(P,N,mask,n,goal,steps=9,step=.013,width=.0034,seed=1,off=(.0008,.0030),stop=None,spread=.10):
     """locks that lie on the head and follow it; goal(p,normal)->direction at many points at once, stop(p)->true where a lock ends"""
-    r=np.random.default_rng(seed); t=cKDTree(P); ids=np.nonzero(mask)[0]; i=r.choice(ids,n); p=P[i]+r.normal(0,.0035,(n,3)); up=r.uniform(*off,n); wd=width*r.uniform(.6,1.25,n); tw=r.normal(0,spread,(n,3)); L=[];alive=np.ones(n,bool); ln=r.uniform(.7,1.15,n)
+    r=np.random.default_rng(seed); t=cKDTree(P); ids=np.nonzero(mask)[0]; i=r.choice(ids,n); N=np.nan_to_num(N); p=P[i]+r.normal(0,.0035,(n,3)); up=r.uniform(*off,n); wd=width*r.uniform(.6,1.25,n); tw=r.normal(0,spread,(n,3)); L=[];alive=np.ones(n,bool); ln=r.uniform(.7,1.15,n)
     for k in range(steps+1):
-        d,j=t.query(p,6); w=1/(d+.002); w/=w.sum(1,keepdims=True); nn=(N[j]*w[...,None]).sum(1); nn/=np.linalg.norm(nn,axis=1,keepdims=True); c=(P[j]*w[...,None]).sum(1); p=p-nn*((p-c)*nn).sum(1)[:,None]; f=k/steps; g=goal(p,nn)+tw; g-=nn*(g*nn).sum(1)[:,None]; g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9
+        d,j=t.query(p,6); w=1/(d+.002); w/=w.sum(1,keepdims=True); nn=(N[j]*w[...,None]).sum(1); nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-9; c=(P[j]*w[...,None]).sum(1); p=p-nn*((p-c)*nn).sum(1)[:,None]; f=k/steps; g=goal(p,nn)+tw; g-=nn*(g*nn).sum(1)[:,None]; g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9
         b=np.cross(g,nn); q=p+nn*(up*(.35+.65*min(1,k/2)))[:,None]; ww=wd*(1-.72*f**2)*(.55 if k==0 else 1); L.append(np.stack([q-b*ww[:,None]/2,q+nn*(ww*.16)[:,None],q+b*ww[:,None]/2],1)); 
         if stop is not None: alive&=~stop(p)
         p=p+g*(step*ln*alive)[:,None]
@@ -27,7 +27,7 @@ def rope(path,wa,wb,rad,turns,up,sq=.80,nr=9,ns=170):
 def clump(a,rows,seed,size,hold):
     G=a.reshape(-1,rows,2,3); mid=G.mean(2); r=np.random.default_rng(seed); lead=r.choice(len(G),max(1,len(G)//size),False); near=lead[cKDTree(mid[lead,0]).query(mid[:,0])[1]]
     f=np.linspace(0,1,rows)[None,:,None]**1.3*r.uniform(.4,1,(len(G),1,1))*hold; return (G+((mid[near]-mid)*f)[:,:,None]).reshape(-1,3)
-def grow(skin_shape,all_shape,sets,cut,tones,cap=None,extra=None,thick_=None):
+def grow(skin_shape,all_shape,sets,cut,tones,cap=None,extra=None,thick_=None,grey=0):
     """sets(P,N,used) -> (mask,count,length,direction,seed,width,lift,gravity,curl,clumping); cap(P): where a thin dark layer covers the scalp; extra(P,N): ready-made hair pieces as (P,F,texture strip 0-3, root vertex)"""
     reset(); bpy.ops.import_scene.fbx(filepath=SRC+WEAR[4]+'.fbx')
     for o in [x for x in bpy.data.objects if x.type=='MESH' and not x.name.endswith('LOD0')]: bpy.data.objects.remove(o)
@@ -57,4 +57,5 @@ def grow(skin_shape,all_shape,sets,cut,tones,cap=None,extra=None,thick_=None):
     h.matrix_world=o.matrix_world; active(o); h.select_set(True); bpy.ops.object.join(); bpy.ops.wm.save_as_mainfile(filepath=WORK+'face1.blend')
     S=128; r=np.random.default_rng(3); c=np.zeros((S,S,3))
     for g,(b,t) in enumerate(tones): x0,x1=g*S//4,(g+1)*S//4; f=np.linspace(1,0,S)[:,None,None]; c[:,x0:x1]=(np.array(b)*(1-f)+np.array(t)*f)*(r.uniform(.45,1.45,(1,x1-x0,1)))
+    if grey: m=r.random(S)<grey; c[:,m]=np.array([.26,.24,.22])*np.linspace(1.15,.8,S)[:,None,None]
     save(WHO.title()+'_Hair',c,np.zeros((S,S)),np.full((S,S),.85),1)

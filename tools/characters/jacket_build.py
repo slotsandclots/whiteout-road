@@ -2,7 +2,7 @@ from parts import *
 reset(); J=np.load(WORK+'jacket_sim.npz'); A,R,wj,arms=J['A'],J['R'],J['wj'],J['arms']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]
 
 wj=sleeve_weights(R,A,F,J['Q'],9181)     # measured on the draped jacket against the body in the same pose
-R,bd,be=lap(R,F,3,.4); A0,_,_=lap(A,F,12,.5); R=np.where(bd[:,None],lap(R,F,10,.5)[0],R)
+R,bd,be=lap(R,F,3,.4); A0,_,_=lap(A,F,12,.5); R=np.where(bd[:,None],lap(R,F,10,.5)[0],R); R=sleeve_folds(A0,R,F,.8,.6)
 # --- edges: each boundary loop as an ordered list
 nb={}
 for a,b in be: nb.setdefault(a,[]).append(b); nb.setdefault(b,[]).append(a)
