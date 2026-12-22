@@ -332,7 +332,7 @@ class Game {
     for (const id of this.comps()) {
       const p = this.P(id); const chance = (p.flags.asked ? O.asked : O)[id === S.oneOver ? 'sign' : 'humanSign']; // somebody you asked watches what they say, if they can
       if (this.snow() >= chance || n >= O.signsPerNight) continue;
-      const free = O.signs.filter(s => !S.signs.includes(s.id) && !(s.not || []).includes(id) && !(s.slept && (S.day < 2 || this.P(s.slept === 'you' ? 'player' : id).flags.watchedOn === S.day - 1)) && !(s.ate && p.flags.ateOn !== S.day));
+      const free = O.signs.filter(s => !S.signs.includes(s.id) && !(s.not || []).includes(id) && !(s.slept && (S.day < 2 || this.P(s.slept === 'you' ? 'player' : id).flags.watchedOn === S.day - 1)) && !(s.ate && p.flags.ateOn !== S.day) && (!s.only || s.only.includes(id))).flatMap(s => Array(s.w || 1).fill(s)); // in the hat once for every point of weight
       const fresh = free.filter(s => !p.flags['sign_' + s.group]); const pool = fresh.length ? fresh : free;
       if (!pool.length) continue;
       const s = pool[Math.floor(this.snow() * pool.length)];
