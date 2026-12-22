@@ -24,7 +24,7 @@ def main():
         level = np.sqrt(np.convolve(x ** 2, np.ones(1600) / 1600, 'same')); y[:len(x)] += x * loud / rms(x[level > level.max() * .15])
     n = int(.012 * SR); y[end - n:end] *= np.linspace(1, 0, n); y = norm(fade(wet(y, 'room', .2, .1)[:len(y)], .03, .15), .95)
     write_adpcm(os.path.join(OUT, 'di_laugh.wav'), y, SR)
-    path = os.path.join(OUT, 'index.json'); index = json.load(open(path)); index['di_laugh'] = dict(gain=.55, wide=0)
+    path = os.path.join(OUT, 'index.json'); index = json.load(open(path)); index['di_laugh'] = dict(gain=.9, wide=0)
     with open(path, 'w', newline='\n') as f: json.dump(index, f, indent=0); f.write('\n')
 
 

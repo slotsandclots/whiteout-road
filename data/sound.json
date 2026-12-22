@@ -42,7 +42,7 @@
     ],
     "ask": [
      {"at": 0.0, "loop": "bed", "sound": "", "vol": 0},
-     {"at": 0.0, "loop": "extra", "sound": "", "vol": 0},
+     {"at": 0.0, "loop": "extra", "sound": "air", "vol": 0.7},
      {"at": 0.0, "loop": "wind", "sound": "", "vol": 0}
     ],
     "decline": [
