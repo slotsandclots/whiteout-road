@@ -241,6 +241,8 @@ private:
 	/** Left behind alive in the opening, and not met again yet. */
 	TArray<FString> Behind;
 	FString MetBehind;
+	/** Left behind, and heard on the radio since: the one who turns up, if anybody does. */
+	FString Heard;
 	/** You held the bridge and the car went on without you. */
 	bool bStayed = false;
 	/** One over: the companion who is not who they were, and where it happened ("opening" or "left"). Only the last page may show it. */
@@ -321,6 +323,7 @@ private:
 	void Kill(const FString& Id, const FString& Line, TArray<FString>* Notes);
 	void Gone(const FString& Id, const FString& Line, TArray<FString>* Notes);
 	void Join(const FString& Id, TArray<FString>& Notes);
+	void ReturnOdds(const FString& Id);
 
 	// phases
 	void Opening();

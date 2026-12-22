@@ -23,10 +23,10 @@ json.dump({'folder': '/Game/Own/' + name.capitalize(), 'models': models, 'surfac
 print(len(models), 'models', tris, 'triangles', round(sum(os.path.getsize(OUT + f) for f in os.listdir(OUT)) / 1e6, 1), 'MB')
 # the set as data/scenes.json wants it
 folder = '/Game/Own/%s/SM_' % name.capitalize()
-props = [{'id': 'power', 'shape': 'group', 'at': [0, 0, 0]}] + [{**({'id': p['id']} if p.get('id') else {}), 'shape': 'model', 'mesh': folder + p['model'], 'at': p['at'], **({'rot': [0, p['yaw'], 0]} if p['yaw'] else {})} for p in PLACED]
+props = [{**({'id': p['id']} if p.get('id') else {}), 'shape': 'model', 'mesh': folder + p['model'], 'at': p['at'], **({'rot': [0, p['yaw'], 0]} if p['yaw'] else {})} for p in PLACED if p.get('id') not in room.ACTED]
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scenes')); import make_rooms
-path = os.path.join(make_rooms.ROOT, 'data', 'scenes.json'); text = open(path, encoding='utf-8', newline='').read(); start = ',\n  "%s": {' % name; mark = ',\n  "avalanche": {'      # own rooms stand before those that make_rooms.py writes
-if start in text: a = text.index(start); b = text.index('\n  }', a + len(start)) + 4; text = text[:a] + text[b:]
-text = text.replace(mark, ',\n  "%s": %s' % (name, make_rooms.write({**room.SCENE, 'set': {'props': props, 'lights': room.GAME_LIGHTS}})) + mark, 1); json.loads(text)
+path = os.path.join(make_rooms.ROOT, 'data', 'scenes.json'); text = open(path, encoding='utf-8', newline='').read(); a = text.index(',\n  "%s": {' % name); b = text.index('\n  }', a + 8) + 4
+stage = json.loads(text)['scenes'][name]; stage['own'] = {'props': props, 'lights': room.GAME_LIGHTS}      # beside the plain "set", which is used until the models are imported
+text = text[:a] + ',\n  "%s": %s' % (name, make_rooms.write(stage)) + text[b:]; json.loads(text)
 for p in (path, os.path.join(make_rooms.ROOT, 'WhiteoutRoad', 'Content', 'Data', 'scenes.json')): open(p, 'w', encoding='utf-8', newline='').write(text)
 print('data/scenes.json: scene', name)

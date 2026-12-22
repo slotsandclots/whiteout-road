@@ -288,6 +288,10 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	else if (Cine == TEXT("vignette")) { Shot = 1; }
 	else if (Cine == TEXT("death") || bFail) { Shot = 0; Cine = TEXT("death"); }
 
+	// a frightening choice is seen from out where it comes from, with everybody small in the picture
+	const FSceneLook* Far = IsRealStage(Stage) ? SceneLooks.Find(Stage) : nullptr;
+	if (Far && Far->bWatched && !bEnding && Cine != TEXT("death") && IsTenseChoice()) { Shot = 9; } // past the end: RestShot takes the last one
+
 	SetWeatherLook();
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
@@ -1111,9 +1115,10 @@ void AWRDirector::GetShotView(float Time, FVector& OutPos, FRotator& OutRot, flo
 {
 	const FWRStageDef* D = Stages.Find(CurStage);
 	if (!D || !D->Shots.Num()) { OutPos = FVector(-800, 0, 300); OutRot = FRotator(-10, 0, 0); OutFOV = 60; return; }
-	const FWRShot& Sh = Hold.bShot ? Hold.Shot : D->Shots[FMath::Clamp(CurShot, 0, D->Shots.Num() - 1)];
+	const FWRShot& Sh = *RestShot();
 	const FVector Dir = Sh.Look - Sh.Pos;
 	FVector Pos = Sh.Pos;
+	float FOV = Sh.FOV;
 	if (bDeath)
 	{
 		// slow pull-back and rise
@@ -1123,15 +1128,18 @@ void AWRDirector::GetShotView(float Time, FVector& OutPos, FRotator& OutRot, flo
 	}
 	else
 	{
-		// slow push-in with a little sideways drift
-		const float A = FMath::InterpEaseOut(0.f, 1.f, FMath::Clamp(Time / 26.f, 0.f, 1.f), 2.f);
+		// The camera stands still. Only when the player lingers does it come closer, so slowly that it is felt before it is
+		// seen. In front of a frightening choice it does not walk: the lens closes in, and what is behind them comes along.
+		const float Late = FMath::Max(0.f, Time - Tune(TEXT("cam.wait"), 5.f)), Drift = Tune(TEXT("cam.drift"), 0.f);
+		if (bTense) { FOV *= FMath::Lerp(1.f, Tune(TEXT("cam.creep"), 0.8f), FMath::SmoothStep(0.f, 45.f, Late)); }
+		else { Pos += Dir * (bEndingLayout ? 0.04f : 0.07f) * Tune(TEXT("cam.push"), 1.f) * FMath::SmoothStep(0.f, 40.f, Late); }
 		const FVector Side = FVector::CrossProduct(Dir.GetSafeNormal(), FVector::UpVector);
-		Pos += Dir * (bEndingLayout ? 0.04f : 0.13f) * Tune(TEXT("cam.push"), 1.f) * A + Side * (FMath::Sin(Time * 0.21f) * 14.f) + FVector(0, 0, FMath::Sin(Time * 0.33f) * 5.f);
+		Pos += Side * (Drift * 14.f * FMath::Sin(Time * 0.21f)) + FVector(0, 0, Drift * 5.f * FMath::Sin(Time * 0.33f));
 	}
 	OutPos = D->Origin + Pos;
 	OutRot = (D->Origin + Sh.Look - OutPos).Rotation();
-	if (bEndingLayout) { OutRot.Yaw += Sh.FOV * 0.20f; } else { OutRot.Pitch -= Sh.FOV * 0.12f; }
-	OutFOV = Sh.FOV;
+	if (bEndingLayout) { OutRot.Yaw += FOV * 0.20f; } else { OutRot.Pitch -= FOV * 0.12f; } // room for the text, also while the lens closes in
+	OutFOV = FOV;
 	TuneShot(OutPos, OutRot, OutFOV);
 }
 
@@ -1168,9 +1176,10 @@ void AWRDirector::UpdateCamera(float Dt)
 		Rot = FQuat::Slerp(BlendFromRot.Quaternion(), Rot.Quaternion(), A).Rotator();
 		FOV = FMath::Lerp(BlendFromFOV, FOV, A);
 	}
-	float FocusDistance = FMath::Max(150.f, (float)FVector::Dist(Pos, Stages.Contains(CurStage) && Stages[CurStage].Shots.Num() ? Stages[CurStage].Origin + Stages[CurStage].Shots[FMath::Clamp(CurShot, 0, Stages[CurStage].Shots.Num() - 1)].Look : Pos + Rot.Vector() * 800.f));
-	float Aperture = 2.8f;
-	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = SeqFocus; Aperture = 4.f; }
+	const FWRShot* Rest = RestShot();
+	float FocusDistance = FMath::Max(150.f, (float)FVector::Dist(Pos, Rest ? Stages[CurStage].Origin + Rest->Look : Pos + Rot.Vector() * 800.f));
+	float Aperture = Tune(TEXT("cam.stop"), 8.f); // the trees behind them are as sharp as they are: the player starts to search the picture
+	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = SeqFocus; Aperture = SeqStop; }
 	else if (bMirror)
 	{
 		// the last look: pulling away from the people left at the bus, seen small in the mirror, lit red
@@ -1180,11 +1189,11 @@ void AWRDirector::UpdateCamera(float Dt)
 		Pos = O + FVector(0, -350, 150) + Away * (1500.f + FMath::Min(4200.f, MirrorTime * 150.f));
 		Rot = (Group - Pos).Rotation(); Rot.Pitch -= 2.4f; FOV = 28.f; FocusDistance = FVector::Dist(Pos, Group); Aperture = 4.f;
 	}
-	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = 1.8f; FOV *= Tune(TEXT("cam.close"), 1.f); }
+	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = bTense ? 5.6f : 1.8f; FOV *= Tune(TEXT("cam.close"), 1.f); }
 	if (bTense && !bWalking && !Seq.IsValid())
 	{
-		// a little handheld sway when things are tense
-		const float Sway = Tune(TEXT("cam.sway"), 1.f);
+		// a handheld sway when things are tense. Off unless somebody turns it on: an unsteady camera is kept for the moment when somebody loses control
+		const float Sway = Tune(TEXT("cam.sway"), 0.f);
 		Rot.Pitch += Sway * (0.22f * FMath::Sin(Clock * 1.7f) + 0.12f * FMath::Sin(Clock * 4.3f));
 		Rot.Yaw += Sway * (0.25f * FMath::Sin(Clock * 1.3f + 1.f) + 0.1f * FMath::Sin(Clock * 3.7f));
 	}

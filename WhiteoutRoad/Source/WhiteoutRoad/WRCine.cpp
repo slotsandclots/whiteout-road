@@ -132,7 +132,9 @@ FLinearColor AWRDirector::GetSpeakerColor(const FString& SpeakerId) const
 float AWRDirector::StartLine(const FWRLine& Line)
 {
 	USceneComponent* Fig = Line.About.IsEmpty() ? nullptr : Figures.FindRef(Line.About);
+	const FString Before = FocusId;
 	FocusId = (Fig && Fig->IsVisible() && !FigDown.Contains(Line.About) && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending) ? Line.About : FString();
+	if (FocusId != Before) { FocusSide = 0.f; }
 	if (!Audio) { return 0.f; }
 	Audio->StopVoice();
 	const FString File = WRLines::FindVoiceFile(Line);
@@ -212,7 +214,17 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	OutRot = (Head - OutPos).Rotation();
 	if (bLookReal) { OutPos += Toward * 50.f; }
 	OutRot.Pitch -= bLookReal ? 3.f : 5.f; // the lower third of the frame belongs to the text
-	OutFOV = 26.f;
+	OutFOV = bTense ? 34.f : 26.f;
+	if (bLookReal && !bSeatedFig && !bEndingLayout)
+	{
+		// Calm: the room in the picture is in front of the face. Tense: it is behind the head, where they cannot see
+		if (FocusSide == 0.f)
+		{
+			const FVector Right = FVector::CrossProduct(FVector::UpVector, OutRot.Vector());
+			FocusSide = FVector::DotProduct(Fig->GetForwardVector(), Right) >= 0.f ? 1.f : -1.f; // the side they face
+		}
+		OutRot.Yaw -= FocusSide * (bTense ? 5.5f : -2.5f) * Tune(TEXT("cam.empty"), 1.f);
+	}
 	if (bEndingLayout) { OutRot.Yaw += OutFOV * 0.22f; } // the right half belongs to the text
 	OutFocus = FVector::Dist(OutPos, Head);
 	return true;
@@ -252,6 +264,23 @@ void AWRDirector::OnEndingReveal(int32 Block)
 	UpdateAudio();
 }
 
+bool AWRDirector::IsTenseChoice() const
+{
+	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort"),
+		TEXT("n_window"), TEXT("n_walker"), TEXT("n_voice"), TEXT("n_ribbon"), TEXT("n_frequency"), TEXT("r_walker"), TEXT("r_standing"), TEXT("r_roadcrew"), TEXT("r_grey_coats"), TEXT("r_stew"), TEXT("n_red_bag") };
+	const FWRScreen& S = Game->GetScreen();
+	if (S.Type == EWRScreenType::Ending || S.Choices.Num() < 2 || !Game->GetSeenEvents().Num()) { return false; }
+	for (const TCHAR* E : TenseEvents) { if (Game->GetSeenEvents().Last() == E) { return true; } }
+	return false;
+}
+
+const FWRShot* AWRDirector::RestShot() const
+{
+	if (Hold.bShot) { return &Hold.Shot; }
+	const FWRStageDef* D = Stages.Find(CurStage);
+	return D && D->Shots.Num() ? &D->Shots[FMath::Clamp(CurShot, 0, D->Shots.Num() - 1)] : nullptr;
+}
+
 void AWRDirector::UpdateAudio()
 {
 	if (!Audio || !Game) { return; }
@@ -261,13 +290,7 @@ void AWRDirector::UpdateAudio()
 	const float WindVol = W == TEXT("clear") ? 0.45f : (W == TEXT("flurry") ? 0.7f : 1.f);
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	const FString Phase = Game->GetPhase();
-	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort"),
-		TEXT("n_window"), TEXT("n_walker"), TEXT("n_voice"), TEXT("n_ribbon"), TEXT("n_frequency"), TEXT("r_walker"), TEXT("r_standing"), TEXT("r_roadcrew"), TEXT("r_grey_coats"), TEXT("r_stew"), TEXT("n_red_bag") };
-	bTense = false;
-	if (!bEnding && S.Choices.Num() > 1 && Game->GetSeenEvents().Num())
-	{
-		for (const TCHAR* E : TenseEvents) { bTense = bTense || Game->GetSeenEvents().Last() == E; }
-	}
+	bTense = IsTenseChoice();
 
 	if (bWalking)
 	{
@@ -565,7 +588,8 @@ void AWRDirector::TickSequence(float Dt)
 	{
 		const FWRSeqCam& C = S.Cams[Cur];
 		const float End = S.Cams.IsValidIndex(Cur + 1) ? S.Cams[Cur + 1].T : S.Length;
-		const float A = FMath::Clamp((T - C.T) / FMath::Max(0.01f, End - C.T), 0.f, 1.f);
+		float A = FMath::Clamp((T - C.T - C.Wait) / FMath::Max(0.01f, End - C.T - C.Wait), 0.f, 1.f);
+		if (C.Wait > 0.f) { A = A * A * (2.f - A); } // out of standing still, and still going when the cut comes
 		SeqCamPos = FMath::Lerp(C.P0, C.P1, A);
 		FVector SeqLook = FMath::Lerp(C.L0, C.L1, A);
 		if (C.bOnCar && CarRoot) { const FTransform Car = CarRoot->GetComponentTransform(); SeqCamPos = Car.TransformPosition(SeqCamPos); SeqLook = Car.TransformPosition(SeqLook); }
@@ -583,7 +607,8 @@ void AWRDirector::TickSequence(float Dt)
 			SeqCamRot.Yaw += 7.f * J * FMath::Sin(S1 * 41.f);
 		}
 		SeqCamFOV = FMath::Lerp(C.FOV0, C.FOV1, A);
-		SeqFocus = C.Focus;
+		SeqFocus = C.Focus1 > 0.f ? FMath::Lerp(C.Focus, C.Focus1, Smooth((T - C.T - C.FocusAt) / 0.8f)) : C.Focus;
+		SeqStop = C.Stop;
 	}
 	if (T >= S.Length) { FinishSequence(); }
 }

@@ -268,7 +268,7 @@ bool UWRGame::DebugEvent(const FString& Id)
 	else if (Deck == TEXT("night"))
 	{
 		Phase = TEXT("night");
-		DebugStand(FString());
+		DebugStand(Types.Arr.Num() ? Types[0].S() : FString());
 		const FString Wanted = Camp;
 		DebugCamp();
 		if ((*E)[TEXT("if")][TEXT("camp")].Includes(Wanted)) { Camp = Wanted; }
@@ -287,6 +287,14 @@ bool UWRGame::DebugEvent(const FString& Id)
 		FWRCtx Extra;
 		Extra.Actor = OverAboard() ? OneOver : Comps()[0];
 		RunEvent(E, Extra, [this]() { if (!Over.IsEmpty()) { EndFail(); } else { Night(TArray<FString>(), false); } }, TArray<FString>());
+	}
+	else if (Id == TEXT("x_kid"))
+	{
+		// what follows on the road when you have stopped for her
+		Phase = TEXT("road");
+		DebugStand(FString());
+		if (!Marks.ContainsByPredicate([](const FWRMark& M) { return M.Id == TEXT("kidTaken"); })) { Marks.Add({ TEXT("kidTaken"), Day, Fmt(DbMarkText(D->Events, TEXT("kidTaken")), AboutCtx()), FString() }); Flags.Add(TEXT("kidTaken")); }
+		RunEvent(E, FWRCtx(), ToStop, TArray<FString>());
 	}
 	else if (Id == TEXT("x_empty_tank"))
 	{

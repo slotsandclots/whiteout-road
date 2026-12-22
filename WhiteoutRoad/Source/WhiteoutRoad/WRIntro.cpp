@@ -614,7 +614,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				Scale = InVec(P[TEXT("size")]) / 100.0;
 				const FLinearColor Color = Plain * (Glow > 0.f ? Glow : 1.f);
 				UStaticMeshComponent* S1 = AddShape(HangOn, Mesh, At, Rot, Scale, Color, Glow > 0.f);
-				if (Glow > 0.f) { Dim(nullptr, S1, Color, 1.f, P); }
+				if (Glow > 0.f) { S1->ComponentTags.Add(TEXT("lamp")); Dim(nullptr, S1, Color, 1.f, P); }
 				else if (P.Has(TEXT("surface"))) { ApplyArtSurface(S1, P[TEXT("surface")].S(), InNum(P, TEXT("tile"), 1.f)); }
 				C = S1;
 				Switch(C, P);
@@ -958,7 +958,10 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 				FInCarried R; R.By = By; R.Time = X.T; R.P0 = X.P0 - O; R.P1 = X.P1 - O; R.L0 = X.L0 - O; R.L1 = X.L1 - O; R.Roll0 = X.Roll0; R.Roll1 = X.Roll1;
 				Scene->Carried.Add(R);
 			}
-			X.FOV0 = X.FOV1 = Fov(C); X.Shake = InNum(C, TEXT("shake"), 0.f); X.Focus = InNum(C, TEXT("focus"), 1500.f);
+			X.FOV0 = X.FOV1 = Fov(C); X.Shake = InNum(C, TEXT("shake"), 0.f);
+			if (C.Has(TEXT("mmTo"))) { X.FOV1 = FMath::RadiansToDegrees(2.f * FMath::Atan(18.f / (float)C[TEXT("mmTo")].N())); }
+			X.Focus = InNum(C, TEXT("focus"), 1500.f); X.Focus1 = InNum(C, TEXT("focusTo"), 0.f); X.FocusAt = InNum(C, TEXT("focusAt"), 0.f);
+			X.Stop = InNum(C, TEXT("stop"), 4.f); X.Wait = InNum(C, TEXT("wait"), 0.f);
 			S.Cams.Add(X);
 		}
 	}

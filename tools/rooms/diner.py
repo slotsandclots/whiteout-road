@@ -94,7 +94,7 @@ def facade():
     m.box((66, o - 120, -6), (209, o, -1.2), 'Plain', (0.20, 0.20, 0.19), 1.5)
     for x in (74, 201): m.tube([(x, o - 104, -10), (x, o - 104, 78), (x, o - 96, 86), (x, o - 10, 86), (x, o, 86)], 2, 'Chrome')
     def bank(u, v, a=0, b=0):
-        x = a + (b - a) * u; e = min(1, 9 * u, 9 * (1 - u)) ** 0.5; h = (20 + 9 * math.sin(x * 0.013) + 5 * math.sin(x * 0.041 + 1)) * e; return (x, o - 3 - 95 * v * (0.8 + 0.2 * math.sin(x * 0.02)), -6 + h * (1 - v) ** 1.7 + 1.2 * math.sin(x * 0.11 + v * 9) * (1 - v))
+        x = a + (b - a) * u; e = min(1, 9 * u, 9 * (1 - u)) ** 0.5; h = (20 + 9 * math.sin(x * 0.013) + 5 * math.sin(x * 0.041 + 1)) * e; return (x, o - 3 - 95 * v * (0.8 + 0.2 * math.sin(x * 0.02)), -6 + h * (1 - v) ** 1.7 + 1.2 * math.sin(x * 0.11 + v * 9) * (1 - v) - 26 * v ** 3)
     for a_, b_ in ((-T - 40, 70), (205, L + T + 60)): m.sheet(lambda u, v, a=a_, b=b_: bank(u, v, a, b), int((b_ - a_) / 12), 10, 'Snow', size=(b_ - a_, 110))
     # a frame on the roof for the name
     for x in range(250, 960, 100): m.tube([(x, -4, 236), (x, -4, 336)], 2, 'Plain', (0.03, 0.03, 0.03)); m.tube([(x, 60, 304), (x, -4, 326)], 1.5, 'Plain', (0.03, 0.03, 0.03))
@@ -251,7 +251,7 @@ def fittings():
     for i, k in ((0, 'slip1'), (2, 'slip2'), (5, 'slip3'), (7, 'slip2'), (9, 'slip1')):
         t = i * 2 * math.pi / 11; c, s = math.cos(t), math.sin(t); P_ = lambda a, z: (15.4 * c - a * s, 15.4 * s + a * c, z); [m.card([P_(q * 4, -9), P_(-q * 4, -9), P_(-q * 4, 8), P_(q * 4, 8)], 'Sign', SPOT[k]) for q in (1, -1)]
     m = Model('Diner_Clock'); m.at((0, 0, 0), (90, 0, 0)); m.lathe([[18.6, 0], [20, 1], [20, 4], [18.4, 6], [17.6, 5]], 'Chrome', seg=40); k = 24; u0, v0, u1, v1 = SPOT['clock']; r = 18; V = [(-r * math.cos(2 * math.pi * i / k), r * math.sin(2 * math.pi * i / k), 5.1) for i in range(k)]; m.add(V, [list(range(k))], 'Sign', uv=[[((u0 + u1) / 2 + (u1 - u0) / 2 * math.cos(2 * math.pi * i / k), (v0 + v1) / 2 + (v1 - v0) / 2 * math.sin(2 * math.pi * i / k)) for i in range(k)]])
-    for a, l, w in ((-32, 9.5, 0.7), (75, 14.5, 0.5)): a = math.radians(a); d = (-math.sin(a), math.cos(a)); m.tube([(-d[0] * 2, -d[1] * 2, 5.6), (d[0] * l, d[1] * l, 5.6)], w, 'Plain', DARK, seg=6)
+    for a, l, w in ((-55, 9.5, 0.7), (60, 14.5, 0.5)): a = math.radians(a); d = (-math.sin(a), math.cos(a)); m.tube([(-d[0] * 2, -d[1] * 2, 5.6), (d[0] * l, d[1] * l, 5.6)], w, 'Plain', DARK, seg=6)
 
 def jukebox():
     m = Model('Diner_Jukebox'); w = 40; prof = [(-w, 0), (w, 0), (w, 108)] + [(w * math.cos(t), 108 + 42 * math.sin(t)) for t in np.linspace(0.12, math.pi - 0.12, 17)] + [(-w, 108)]
@@ -325,14 +325,14 @@ def build():
     shell(); facade(); door(); bench(); table(); stool(); counter(); backbar(); things(); fittings(); jukebox(); phone(); coats(); kitchen(); panes()
     letters('Diner_Name', 'LAMPLIGHT', 46, 9, 'Enamel', (0.40, 0.03, 0.02), 'NeonAmber', r=1.0, gap=1.12); letters('Diner_Word', 'DINER', 28, 7, 'Enamel', (0.42, 0.42, 0.38), 'NeonRed', r=0.8, gap=1.5); letters('Diner_Open', 'OPEN', 16, 0, None, None, 'NeonRed', r=0.75, gap=1.1)
     b = Model('Diner_Boards')
-    for i in range(3): x = 372 + i * 146; b.box((x - 60, W - 7, 182), (x + 60, W - 1, 214) if False else (x + 60, W - 1, 256), 'Steel', bevel=1); b.card([(x + 57, W - 7.3, 185), (x - 57, W - 7.3, 185), (x - 57, W - 7.3, 253), (x + 57, W - 7.3, 253)], 'Sign', SPOT['menu%d' % (i + 1)])
+    for i in range(3): x = (362, 502, 678)[i]; b.box((x - 60, W - 7, 182), (x + 60, W - 1, 214) if False else (x + 60, W - 1, 256), 'Steel', bevel=1); b.card([(x + 57, W - 7.3, 185), (x - 57, W - 7.3, 185), (x - 57, W - 7.3, 253), (x + 57, W - 7.3, 253)], 'Sign', SPOT['menu%d' % (i + 1)])
     b.box((760, W - 5, 182), (876, W - 1, 256), 'Wood', bevel=1); b.card([(873, W - 5.3, 186), (763, W - 5.3, 186), (763, W - 5.3, 252), (873, W - 5.3, 252)], 'Sign', SPOT['board'])
     def hung(x, y0, z0, w, h, key, s, frame='Wood'):     # on an end wall; s: which way it looks
         b.box((x, y0, z0), (x + s * 2, y0 + w, z0 + h), frame, bevel=0.6); q = 2.4 if frame == 'Wood' else 0.2; a0, a1 = (y0 + w - q, y0 + q) if s > 0 else (y0 + q, y0 + w - q); b.card([(x + s * 2.2, a0, z0 + q), (x + s * 2.2, a1, z0 + q), (x + s * 2.2, a1, z0 + h - q), (x + s * 2.2, a0, z0 + h - q)], 'Sign', SPOT[key])
     hung(L, 246, 218, 98, 28, 'toilets', -1, 'Plain'); hung(L, 60, 130, 44, 34, 'photo1', -1); hung(L, 118, 134, 44, 34, 'photo2', -1); hung(L, 178, 128, 38, 50, 'poster', -1); hung(L, 372, 130, 34, 46, 'calendar', -1); hung(0, 470, 184, 80, 32, 'plate', 1); hung(0, 28, 132, 50, 40, 'photo2', 1)
     # ---- where everything stands
     for n in ('Shell', 'Facade', 'Kitchen', 'Counter', 'BackBar', 'Boards', 'Glass', 'Frost', 'SillSnow', 'Eaves'): place('Diner_' + n)
-    place('Diner_Name', (520, -10, 276)); place('Diner_Word', (860, -10, 280)); place('Diner_Open', (228 + 412, -2, 176)) if False else place('Diner_Open', (470, -1.5, 176), id='open_sign')
+    place('Diner_Name', (680, -10, 276)); place('Diner_Word', (390, -10, 280)); place('Diner_Open', (228 + 412, -2, 176)) if False else place('Diner_Open', (470, -1.5, 176), id='open_sign')
     place('Diner_Door', (91, -8, 0), 0, 'front_door'); place('Diner_SwingDoor', (941, W + 7, 0), 0, 'kitchen_door')
     for i, x in enumerate(TABLES):
         place('Diner_Table', (x, 75, 0)); place('Diner_Bench', (x, 75, 0)); place('Diner_Bench', (x, 75, 0), 180); place('Diner_Pendant', (x, 75, 158), id='lamp%d' % (i + 1))
@@ -344,7 +344,7 @@ def build():
     place('Diner_Register', (322, 408, 92), 180); place('Diner_Brewer', (330, 588, 89)); place('Diner_PieCase', (430, 586, 89)); place('Diner_PieCase', (812, 586, 89)); place('Diner_Wheel', (590, W - 14, 158)); place('Diner_Bell', (672, 604, 111), id='hatch_bell')
     c = Model('Diner_ClockStand'); place('Diner_Jukebox', (2, 520, 0)); place('Diner_Phone', (0, 415, 118)); place('Diner_Receiver', (9, 401, 134), id='receiver'); place('Diner_Cord', (10, 402, 134)); MODELS.pop('Diner_ClockStand')
     for i, y in enumerate(HOOKS): place('Diner_Coat' + 'ABCDEB'[i], (0, 240 + y, 171), id='coat%d' % (i + 1))
-    place('Diner_CoatRail', (0, 240, 171)); place('Diner_Clock', (L - 1, 295, 266), -90); place('Diner_GasCan', (44, 40, 0), 25, 'gas_can')
+    place('Diner_CoatRail', (0, 240, 171)); place('Diner_Clock', (590, W - 7, 262)); place('Diner_GasCan', (44, 232, 0), 25, 'gas_can')
     # the party's table is laid for one more than sat down; the other tables have a few used things
     for i, (a, b) in enumerate(((-20, 58), (-20, 92), (20, 58), (20, 92), (0, 112))): place('Diner_Plate', (640 + a, b, 75), id='plate%d' % (i + 1)); place('Diner_Pie', (640 + a, b, 75.6), 40 + 70 * i, 'pie%d' % (i + 1)); place('Diner_Mug', (640 + a * 0.62, b + (15 if i < 4 else -3) - 3 + (9 if i == 4 else 0) * 0, 75) if i < 4 else (640 + 13, 116, 75), 50 * i, 'mug%d' % (i + 1)); place('Diner_Fork', (640 + a * 1.0 + (0 if i < 4 else -14), b - (13.5 if i < 4 else 0), 75), 180 if a > 0 else 0, 'fork%d' % (i + 1))
     place('Diner_Mug', (318, 70, 75), 30, 'mug6'); place('Diner_Mug', (454, 402, 92), 200, 'mug7'); place('Diner_Mug', (640, 402, 92), 160, 'mug8'); place('Diner_Plate', (516 - 62 + 14, 396, 92), 0, 'plate6'); place('Diner_Coffee', (560, 412, 92), 30, 'coffee_pot'); place('Diner_Pad', (600, 416, 92), 200, 'order_pad'); place('Diner_Check', (690, 404, 92), 170, 'check')
@@ -360,21 +360,18 @@ def lamps():
     for x in TABLES: lamp((x, 75, 157), 60, (1, 0.76, 0.50), 8, to=(x, 75, 0), cone=125); lamp((x, 75, 150), 2.5, (1, 0.76, 0.50), 5)
     for x in (370, 505, 665, 800): lamp((x, 405, 178), 20, (1, 0.80, 0.58), 13)
     lamp((660, 755, 230), 26, (0.72, 0.95, 0.82), (180, 18), to=(660, 755, 0), kind='AREA'); [lamp((x, W + 22, 154), 6, (1, 0.45, 0.14), 4, to=(x, W + 20, 100), cone=110) for x in (540, 640)]
-    lamp((62, 520, 80), 4, (1, 0.36, 0.08), 20); lamp((470, -12, 182), 1.6, (1, 0.08, 0.04), 8); lamp((1330, 300, 215), 1.0, (0.7, 0.8, 0.75), 6); lamp((520, -60, 300), 10, (1, 0.45, 0.12), 60); lamp((118, 240, 188), 15, (1, 0.80, 0.58), 13)
+    lamp((62, 520, 80), 4, (1, 0.36, 0.08), 20); lamp((470, -12, 182), 1.6, (1, 0.08, 0.04), 8); lamp((1330, 300, 215), 1.0, (0.7, 0.8, 0.75), 6); lamp((680, -60, 300), 10, (1, 0.45, 0.12), 60); lamp((118, 240, 188), 15, (1, 0.80, 0.58), 13)
 
-# the stage in data/scenes.json; people and props of the acted scene are written in the event itself
-SCENE = {'on': True, 'origin': [0, 510000, 4], 'moon': 0.12, 'exposure': 0.9, 'fill': [-24, 60, 0.5], 'car': {'at': [40, -430], 'yaw': 8, 'lamps': 0, 'cabin': 0}, 'player': [585, 160],
-    'sound': {'wind': 0.35}, 'dry': [[-14, -8, -20, 1440, 948, 300]], 'spots': [{'at': [560, 200]}, {'at': [640, 210]}, {'at': [700, 190]}, {'at': [500, 230]}, {'at': [760, 230]}, {'at': [440, 210]}],
-    'shots': [{'from': [190, 330, 150], 'look': [620, 100, 108], 'fov': 58}, {'from': [1060, 295, 135], 'look': [90, 295, 118], 'fov': 60}, {'from': [610, 505, 150], 'look': [560, 160, 105], 'fov': 66}, {'from': [1050, -820, 150], 'look': [560, 180, 135], 'fov': 54}],
-    'trees': {'seed': 77, 'count': 60, 'gap': 340, 'size': [0.45, 0.85], 'area': [-4200, -5200, 5200, 4200], 'keep': [[-600, -2300, 2200, 1500]], 'clear': []}}
-# the same light for the game, all of it on "power" so that it can go out at once
-GAME_LIGHTS = [{'in': 'power', 'at': [x, 75, 156], 'to': [x, 75, 0], 'cd': 26, 'radius': 700, 'cone': 62, 'color': [1, 0.74, 0.46], 'haze': 0.6, 'shadow': True} for x in TABLES] \
-    + [{'in': 'power', 'at': [x, 405, 178], 'cd': 7, 'radius': 900, 'color': [1, 0.79, 0.55], 'haze': 0.2, 'shadow': i in (1, 3)} for i, x in enumerate((370, 505, 665, 800))] \
-    + [{'in': 'power', 'at': [118, 240, 188], 'cd': 6, 'radius': 800, 'color': [1, 0.79, 0.55], 'haze': 0.2, 'shadow': True}, {'in': 'power', 'at': [660, 755, 225], 'to': [660, 755, 0], 'cd': 14, 'radius': 700, 'cone': 75, 'color': [0.72, 0.95, 0.82]}, {'in': 'power', 'at': [590, 644, 150], 'to': [590, 640, 100], 'cd': 5, 'radius': 200, 'cone': 60, 'color': [1, 0.45, 0.14]}, \
-       {'in': 'power', 'at': [66, 520, 80], 'cd': 1.6, 'radius': 350, 'color': [1, 0.36, 0.08]}, {'in': 'power', 'at': [470, -14, 182], 'cd': 0.9, 'radius': 260, 'color': [1, 0.08, 0.04]}, {'in': 'power', 'at': [1330, 300, 215], 'cd': 0.35, 'radius': 420, 'color': [0.7, 0.8, 0.75]}, \
-       {'in': 'power', 'at': [520, -60, 300], 'cd': 5, 'radius': 700, 'color': [1, 0.45, 0.12]}, {'in': 'power', 'at': [860, -50, 296], 'cd': 2.5, 'radius': 500, 'color': [1, 0.1, 0.05]}]
+# what the acted scene brings itself (WRMoments.cpp): the door that swings, the laid places and the pot in her hand
+ACTED = {'front_door', 'coffee_pot', 'check'} | {k + str(i) for k in ('plate', 'pie', 'mug', 'fork') for i in range(1, 6)}
+# the same light for the game
+GAME_LIGHTS = [{'at': [x, 75, 156], 'to': [x, 75, 0], 'cd': 26, 'radius': 700, 'cone': 62, 'color': [1, 0.74, 0.46], 'haze': 0.6, 'shadow': True} for x in TABLES] \
+    + [{'at': [x, 405, 178], 'cd': 7, 'radius': 900, 'color': [1, 0.79, 0.55], 'haze': 0.2, 'shadow': i in (1, 3)} for i, x in enumerate((370, 505, 665, 800))] \
+    + [{'at': [118, 240, 188], 'cd': 6, 'radius': 800, 'color': [1, 0.79, 0.55], 'haze': 0.2, 'shadow': True}, {'at': [660, 755, 225], 'to': [660, 755, 0], 'cd': 14, 'radius': 700, 'cone': 75, 'color': [0.72, 0.95, 0.82]}, {'at': [590, 644, 150], 'to': [590, 640, 100], 'cd': 5, 'radius': 200, 'cone': 60, 'color': [1, 0.45, 0.14]}, \
+       {'at': [66, 520, 80], 'cd': 1.6, 'radius': 350, 'color': [1, 0.36, 0.08]}, {'at': [470, -14, 182], 'cd': 0.9, 'radius': 260, 'color': [1, 0.08, 0.04]}, {'at': [1330, 300, 215], 'cd': 0.35, 'radius': 420, 'color': [0.7, 0.8, 0.75]}, \
+       {'at': [680, -60, 300], 'cd': 5, 'radius': 700, 'color': [1, 0.45, 0.12]}, {'at': [390, -50, 296], 'cd': 2.5, 'radius': 500, 'color': [1, 0.1, 0.05]}]
 
-SHOTS = {'ceil': ((640, 300, 200), (640, 60, 262), 50, 0.6), 'open': ((1050, -820, 150), (560, 180, 135), 54, 1.0), 'choice': ((190, 330, 150), (620, 100, 108), 58, 0.3), 'end': ((1060, 295, 135), (90, 295, 118), 60, 0.3), 'table': ((585, 165, 122), (645, 62, 80), 62, 0.2), 'counter': ((610, 505, 150), (560, 160, 105), 66, 0.3), 'hatch': ((770, 250, 145), (560, 640, 135), 58, 0.3), 'door': ((330, 300, 140), (20, 200, 120), 62, 0.4), 'near': ((640, 140, 95), (640, 78, 78), 60, 0.2)}
+SHOTS = {'ceil': ((640, 300, 200), (640, 60, 262), 50, 0.6), 'open': ((1050, -820, 150), (560, 180, 150), 54, 1.0), 'choice': ((190, 330, 150), (620, 100, 108), 58, 0.3), 'end': ((1060, 295, 135), (90, 295, 118), 60, 0.3), 'table': ((585, 165, 122), (645, 62, 80), 62, 0.2), 'counter': ((610, 505, 150), (560, 160, 105), 66, 0.3), 'hatch': ((770, 250, 145), (560, 640, 135), 58, 0.3), 'door': ((330, 300, 140), (20, 200, 120), 62, 0.4), 'near': ((640, 140, 95), (640, 78, 78), 60, 0.2)}
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); build()
     if sys.argv[1] == 'look':

@@ -165,6 +165,23 @@ void AWRDirector::InitRealScenes()
 		ScPut(Vehicles, Cars.Keys[i], V);
 	}
 	ScPut(WreckArt, TEXT("vehicles"), Vehicles);
+	// a place with a room of our own ("own", see tools/rooms) uses it once all of it is on this machine, and its plain "set" until then
+	FWRJ Places = ScenesData[TEXT("scenes")];
+	for (int32 i = 0; i < Places.Keys.Num(); ++i)
+	{
+		FWRJ& Place = Places.Vals[i];
+		const int32 At = Place.Keys.IndexOfByKey(TEXT("own"));
+		if (At == INDEX_NONE) { continue; }
+		const FWRJ Ours = Place.Vals[At];
+		Place.Keys.RemoveAt(At); Place.Vals.RemoveAt(At);
+		TSet<FString> Models;
+		ScPaths(Ours, Models);
+		int32 Gone = 0;
+		for (const FString& P : Models) { Gone += FPackageName::DoesPackageExist(P) ? 0 : 1; }
+		if (Gone == 0) { ScPut(Place, TEXT("set"), Ours); }
+		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: '%s' keeps its plain set, %d of our own models are not on this machine."), *Places.Keys[i], Gone); }
+	}
+	ScPut(ScenesData, TEXT("scenes"), Places);
 	const FWRJ& Nights = ScenesData[TEXT("nights")];
 	for (int32 i = 0; i < Nights.Keys.Num(); ++i) { NightStages.Add(Nights.Keys[i], Nights.Vals[i].S()); }
 }
@@ -286,15 +303,18 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Look.PlayerSeatRot = FRotator(ScNum(P, TEXT("pitch"), 0.f), ScNum(P, TEXT("yaw"), 0.f), ScNum(P, TEXT("roll"), 0.f));
 	}
 	for (const FWRJ& B : J[TEXT("dry")].Arr) { Look.Dry.Add(FBox(D.Origin + FVector(B[0].N(), B[1].N(), B[2].N()), D.Origin + FVector(B[3].N(), B[4].N(), B[5].N()))); }
-	const auto Film = [](const FWRJ& List, TArray<FWRShot>& Out)
+	Look.bWatched = J.Has(TEXT("watched"));
+	const auto Film = [&J](const FWRJ& List, TArray<FWRShot>& Out)
 	{
 		Out.Reset();
-		for (const FWRJ& S : List.Arr)
+		const auto Add = [&Out](const FWRJ& S)
 		{
 			FWRShot Shot;
 			Shot.Pos = ScVec(S[TEXT("from")]); Shot.Look = ScVec(S[TEXT("look")]); Shot.FOV = ScNum(S, TEXT("fov"), 55.f);
 			Out.Add(Shot);
-		}
+		};
+		for (const FWRJ& S : List.Arr) { Add(S); }
+		if (J.Has(TEXT("watched"))) { Add(J[TEXT("watched")]); }
 	};
 	Film(J[TEXT("shots")], D.Shots);
 	if (J.Has(TEXT("long")))
@@ -800,17 +820,6 @@ USceneComponent* AWRDirector::ScenePart(const FString& Stage, const FString& Id)
 	const FSceneLook* Look = SceneLooks.Find(Stage);
 	const TWeakObjectPtr<USceneComponent>* Part = Look ? Look->Named.Find(Id) : nullptr;
 	return Part ? Part->Get() : nullptr;
-}
-
-/** All the lamps of a place at once: those that hang on its "power", and whatever of our own models shines. */
-void AWRDirector::SetScenePower(const FString& Stage, bool bOn)
-{
-	if (USceneComponent* Lamps = ScenePart(Stage, TEXT("power"))) { Lamps->SetVisibility(bOn, true); }
-	USceneComponent* Set = RealSets.FindRef(Stage);
-	if (!Set) { return; }
-	TArray<USceneComponent*> Parts;
-	Set->GetChildrenComponents(true, Parts);
-	for (USceneComponent* P : Parts) { if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(P)) { Mesh->SetScalarParameterValueOnMaterials(TEXT("Power"), bOn ? 1.f : 0.f); } }
 }
 
 void AWRDirector::ScrollScene(float Dt)

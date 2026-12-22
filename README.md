@@ -5,7 +5,7 @@ and whoever fits, and drive three days for the ferry at Port Ansel. You click th
 hard calls, and watch what they cost. Everyone you leave behind is counted in the ledger at the end.
 
 This repository holds the first playable demo: six openings (The Wreck, and five that unlock), a branching map with 8 stops,
-6 companions and 11 people who belong to one opening, 38 events (10 stop, 13 road, 13 night, plus 2 special), the arrival ending with ledger and
+6 companions and 11 people who belong to one opening, 49 events (10 stop, 16 road, 17 night, plus 6 special), the arrival ending with ledger and
 epilogues, five ways to fail, and one bad arrival.
 
 ## Layout
@@ -59,6 +59,10 @@ Some choices set a run flag, and a heavily weighted later event waits for it. Th
 | `r_walker` (the man in the long coat) | `walker`, `walkerTruth` | `n_walker` |
 | `r_roadcrew` | `ribbon` if you pay, `marked` if you break through | `n_ribbon`, or more `n_headlights` |
 | `r_stew` | `stew`, `stewKnown` | `n_stew`, a closing line |
+| `r_diner` | `dinerBoxes`: they have food from there | `n_boxes` |
+| `r_kid` | `kidLeft` | she is in `r_diner`, looking fine; if you took her, `x_kid` follows at once |
+| `r_voice` (somebody you left, on the radio) | `voiceTold`, `voiceFed`, `voiceOff` | the same person in `n_left` |
+| `n_meeting` | `townHelped`, `otherName` | the man from the hall at `x_narrows`; a closing line |
 | `n_red_bag` | `redBag`, `hidBag`, `toldThem` | `r_grey_coats`, a closing line |
 
 The radio and the men are never explained; keep it that way. Crews differ by opening, so events never name a companion. There is no narrator: every line starts with who says it (`docs/choices.md`, Speech), and a stranger needs a name in `config.json` `speakers` and a voice in `voices.json`.

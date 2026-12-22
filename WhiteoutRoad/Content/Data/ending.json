@@ -95,6 +95,16 @@
     },
     {
       "if": {
+        "flag": "otherName"
+      },
+      "text": [
+        "@marshal I've got you down already. Thomas Ware.",
+        "@you That isn't my name.",
+        "@marshal It says here you got home. Oh. No, that can't be the right year."
+      ]
+    },
+    {
+      "if": {
         "flag": "leftFriend",
         "minCompanions": 1
       },
@@ -189,9 +199,26 @@
       },
       "replacesEpilogues": false,
       "text": [
-        "@harbour There's one still standing on the dock at Port Ansel. They've asked if anybody has a blanket.",
-        "@you Can we go back?",
-        "@marshal No."
+        {
+          "if": {
+            "flag": "leftAtGate"
+          },
+          "text": [
+            "@harbour There's one still standing on the dock at Port Ansel. They've asked if anybody has a blanket.",
+            "@you Can we go back?",
+            "@marshal No."
+          ]
+        },
+        {
+          "if": {
+            "noFlag": "leftAtGate"
+          },
+          "text": [
+            "@harbour The plow crew found somebody by the mountain road. Sitting up, with a blanket round them.",
+            "@you Are they all right?",
+            "@marshal No."
+          ]
+        }
       ]
     }
   ],

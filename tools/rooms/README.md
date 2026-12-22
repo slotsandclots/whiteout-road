@@ -26,7 +26,12 @@ Copy `<work>/export/diner` to `_blender/import/diner` next to the Unreal project
 Its last line must read `0 faults`. It checks the size and side of every model against Blender's.
 
 ## In the game
-A prop with `"shape": "model"` and a `"mesh"` is one of ours. If a mesh is missing the whole stage is left out and the plain set is used, so the game runs without the import.
+In `data/scenes.json` a place can have two sets: `set`, made of boxes, and `own`, made of our models. `own` is used when every
+one of its models has been imported, otherwise `set`. `export.py` writes only `own`; cameras, spots and the rest of the scene
+belong to the event.
 
-`ScenePart("diner", id)` finds a part by name. `SetScenePower("diner", false)` puts out every lamp and everything that glows at once.
-Names in the diner: `front_door kitchen_door open_sign hatch_bell receiver coffee_pot order_pad check gas_can`, `lamp1..5 globe1..5 coat1..6 plate1..6 pie1..5 fork1..5 mug1..8 box1..8`.
+A prop with `"shape": "model"` and a `"mesh"` is one of ours. `ScenePart("diner", id)` finds a part by name.
+`DouseLamps("diner", true)` puts out every lamp and everything that glows at once.
+What the acted scene brings itself is in `ACTED` in `diner.py`: the front door, the laid places and the coffee pot. It uses our
+models for them too (`DinerModel` in WRMoments.cpp).
+Names in the diner: `kitchen_door open_sign hatch_bell receiver order_pad gas_can`, `lamp1..5 globe1..5 coat1..6 mug6..8 plate6 box1..8`.
