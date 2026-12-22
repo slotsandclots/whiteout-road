@@ -4,11 +4,13 @@
   "SM_Army_Helmet",
   "SM_Army_Hut",
   "SM_Army_Barrier",
+  "SM_Army_Mast",
   "SM_Army_HutGlass",
   "SM_Army_HutSnow",
   "SM_Army_BarrierSnow",
   "SM_Snow_Roof",
-  "SM_Snow_Mound"
+  "SM_Snow_Mound",
+  "SM_Army_MastSnow"
  ],
  "paint": [
   0.1,
@@ -18,6 +20,7 @@
  "sets": {
   "ArmyHelmet": 1,
   "ArmyHut": 1,
-  "ArmyBarrier": 1
+  "ArmyBarrier": 1,
+  "ArmyMast": 1
  }
 }
