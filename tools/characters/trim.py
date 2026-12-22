@@ -37,7 +37,7 @@ class Coat:
         if WHO=='irene':      # her arms came out of the sleeves while the coat fell: below the shoulder the sleeve follows the arm from its start shape, with folds of its own
             q=np.c_[np.abs(A[:,0]),A[:,1:]]; dr=(s.E-s.S)/np.linalg.norm(s.E-s.S); al=(q-s.S)@dr; m=on_sleeve(A,F)*np.clip((al-.03)/.14,0,1); m=(m*m*(3-2*m))[:,None]; nn=normals(A,F); nn=nn if (nn*(A-A.mean(0))).sum()>0 else -nn; an=np.arctan2(A[:,1]-s.E[1],A[:,2]-1.2); el=np.linalg.norm(s.E-s.S); fo=.0050*np.maximum(0,np.sin(al*2*np.pi/.055+1.6*np.sin(an+A[:,0]*5)))**1.5*np.exp(-((al-el)/.10)**2)+.0030*np.sin(al*70+an*2); R=R*(1-m)+skin(A+nn*(.004+fo)[:,None],w,s.arms)*m
         s.R,bd,be=lap(R,F,{'irene':14,'vivian':9,'mara':9,'player':6}.get(WHO,3),.5 if WHO!='dale' else .4); s.A=lap(A,F,10,.5)[0]; s.R=np.where(bd[:,None],lap(s.R,F,10,.5)[0],s.R); s.F=F
-        s.R=sleeve_folds(A,s.R,F,{'dale':1.25,'vivian':.9,'player':1.5}.get(WHO,1.),{'dale':1.5,'player':1.7}.get(WHO,1.))
+        s.R=sleeve_folds(A,s.R,F,{'dale':1.25,'vivian':.9,'player':1.1}.get(WHO,1.),{'dale':1.5,'player':.9}.get(WHO,1.))
         if (normals(s.R,F)*(s.R-s.R.mean(0))).sum()<0: s.F=[f[::-1] for f in F]
         s.n=normals(s.R,s.F); lo=[l for l in loops_of(be) if len(l)>14]; c=[s.A[l].mean(0) for l in lo]; s.neck=lo[int(np.argmax([q[2] for q in c]))]; s.neckP=s.R[s.neck].copy(); s.hem=lo[int(np.argmin([q[2] for q in c]))]; s.cuffs=[l for l,q in zip(lo,c) if abs(q[0])>.28]; print('edges',[(len(l),q.round(2).tolist()) for l,q in zip(lo,c)])
         d=lambda l:cKDTree(s.R[l]).query(s.R)[0]; s.dH,s.dN,s.dC=d(s.hem),d(s.neck),np.minimum(*[d(l) for l in s.cuffs])

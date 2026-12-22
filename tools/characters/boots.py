@@ -68,7 +68,7 @@ ln=np.maximum.reduce([np.exp(-((q-o_)/.0011)**2) for q in(toe,heelc,coll) for o_
 cr=np.exp(-(np.abs(noise(SZ,5,3,(2,1)))/.12)**2)*np.exp(-((y+.115)/.035)**2); gr=noise(SZ,1.6,1)
 col=np.array(tone)*(1+.12*noise(SZ,40,2)+.06*gr)[...,None]; sc=np.clip(np.exp(-(y+.215)/.03)*.6+.35*np.clip(noise(SZ,16,5),0,1)*(z<.07),0,1); col=col+(np.array([.21,.135,.08])-col)*((.10 if WHO=='vivian' else .6)*sc)[...,None]
 salt=np.clip(1-np.abs(z-.022-.006*noise(SZ,30,9))/.012,0,1); col=col+(np.array([.33,.31,.28])-col)*((.12 if WHO=='vivian' else .38)*salt)[...,None]
-snow=np.clip((.016+.007*noise(SZ,9,31)-z)/.006,0,1)*(WHO=='player'); col*=(1-.6*g-.3*ln-.10*cr)[...,None]; col[coll*0+z>.200]=[.03,.018,.01]
+snow=np.clip((.004+.004*noise(SZ,5,31)-z)/.004,0,1)*(WHO=='player'); col*=(1-.6*g-.3*ln-.10*cr)[...,None]; col[coll*0+z>.200]=[.03,.018,.01]
 rb=np.clip((rubber+.012*np.clip((-.10-y)/.06,0,1)-z)/.0015,0,1) if rubber else np.zeros_like(z); col=col*(1-rb)[...,None]+(np.array(solec)*1.25*(1+.10*noise(SZ,20,8)[...,None]))*rb[...,None]; col=col+(np.array([.62,.64,.66])-col)*(.5*gf(snow,2))[...,None]; hgt=-.0007*ln-.0010*g-.0003*cr+.00009*gr; ro=np.clip((.46 if WHO=='vivian' else .55)+.2*salt+.12*sc+.04*gr,0,1)
 yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; m=yy<.235; col[m]=(np.array(solec)*(1+.2*noise(SZ,8,11))[...,None])[m]; hgt[m]=0; ro[m]=.85; w=m&(np.abs(yy-.185)<.006); col[w]=weltc
 m=(xx>.8)&(yy>.8); col[m]=laces or tone; hgt[m]=0; ro[m]=.9
