@@ -100,7 +100,27 @@ def frost(f):       # one pane: colour with how thick the frost is in alpha
     a = np.clip(a + 0.03 + 0.02 * noise(104, 0.2), 0.01, 0.97)
     Image.fromarray(np.dstack([(srgb(flat([0.72, 0.80, 0.90]) * (1 + 0.1 * noise(105, 0.02))[..., None]) * 255).astype(np.uint8), (a * 255).astype(np.uint8)])).save(f'{f}/T_Frost_D.png')
 
-ALL = [floor, vinyl, steel, quilt, formica, enamel, tile, wood, plain, wool, snow, frost]
+def pine(f):        # 120 cm of an old dry softwood board, grain along u; pale, so that the vertex colour can make it anything
+    w = noise(111, 0.6, stretch=(0.22, 1)); y = np.arange(N)[:, None] / N; ring = np.sin(2 * np.pi * (y * 14 + 0.7 * w)); fibre = noise(112, 0.4, stretch=(0.05, 22), rough=0.4); split = step(0.95, 1.35, noise(113, 0.3, stretch=(0.10, 14), rough=0.4)); worn = step(0.1, 1.2, noise(114, 0.3))
+    knot = np.zeros((N, N)); r = np.random.default_rng(115); yy, xx = np.mgrid[0:N, 0:N]
+    for _ in range(9):
+        a, b, q = r.uniform(0, N), r.uniform(0, N), r.uniform(7, 17); dx, dy = (xx - a + N / 2) % N - N / 2, (yy - b + N / 2) % N - N / 2; knot = np.maximum(knot, np.exp(-((dx / (q * 1.5)) ** 2 + (dy / q) ** 2) ** 1.5))
+    c = mix(flat([0.46, 0.33, 0.22]), flat([0.62, 0.48, 0.34]), np.clip(0.5 + 0.30 * ring + 0.28 * fibre, 0, 1)); c = mix(c, flat([0.40, 0.37, 0.33]), worn * 0.45); c = mix(c, flat([0.20, 0.11, 0.06]), knot * 0.8); c = mix(c, flat([0.09, 0.06, 0.045]), split * 0.8)
+    save(f, 'Pine', c, 0.7 * ring + 1.1 * fibre - 3.2 * split - 0.8 * knot, 0.55, 0.60 + 0.08 * fibre + 0.16 * worn + 0.15 * split)
+def plaster(f):     # 240 cm of old lime plaster, trowelled, cracked and stained from above
+    cr = np.abs(noise(121, 0.35, rough=1.3)); crack = (1 - step(0.0, 0.010, cr)) * step(0.1, 0.8, noise(122, 0.4)); fine = (1 - step(0, 0.02, np.abs(noise(123, 0.12, rough=1.2)))) * step(0.6, 1.2, noise(124, 0.3))
+    run = step(0.1, 1.3, noise(125, 0.5, stretch=(3.2, 0.5), rough=1.4)); big = noise(126, 0.5); chip = step(1.22, 1.30, noise(127, 0.09) + 0.35 * noise(128, 0.02))
+    c = flat([0.60, 0.565, 0.48]) * (1 + 0.09 * big + 0.03 * noise(129, 0.03))[..., None]; c = mix(c, flat([0.34, 0.27, 0.18]), run * 0.24); c = mix(c, flat([0.12, 0.10, 0.08]), np.clip(crack * 0.75 + fine * 0.3, 0, 1)); c = mix(c, flat([0.42, 0.36, 0.28]), chip)
+    save(f, 'Plaster', c, 2.2 * noise(130, 0.10, stretch=(2, 1)) + 0.5 * noise(131, 0.01) - 3 * crack - fine - 2.2 * chip, 0.5, 0.82 + 0.06 * big - 0.12 * run)
+def shingle(f):     # 160 cm of split wooden shingles, ten rows, each row over the one below it
+    r = np.random.default_rng(141); y, x = np.mgrid[0:N, 0:N]; row = (y * 10 // N); inrow = (y * 10 / N) % 1; ident = np.zeros((N, N)); gap = np.zeros((N, N))
+    for j in range(10):
+        e = np.cumsum(r.uniform(0.6, 1.4, 13)); e = (e / e[-1] * N + r.uniform(0, N)) % N; e = np.sort(e); m = row == j; xs = x[m]; k = np.searchsorted(e, xs) % 13; d = np.min([np.abs((xs - q + N / 2) % N - N / 2) for q in e], axis=0); gap[m] = np.exp(-(d / 2.2) ** 2); ident[m] = r.uniform(-1, 1, 13)[k]
+    fibre = noise(142, 0.4, stretch=(20, 0.05), rough=0.4); moss = step(0.5, 1.3, noise(143, 0.12)); edge = step(0.90, 1.0, inrow)
+    c = flat([0.20, 0.185, 0.17]) * (1 + 0.30 * ident + 0.16 * fibre)[..., None]; c = mix(c, flat([0.10, 0.11, 0.06]), moss * 0.35); c = mix(c, flat([0.02, 0.018, 0.016]), np.clip(gap + edge * 0.8, 0, 1))
+    save(f, 'Shingle', c, 9 * inrow * (1 - edge) + 1.4 * ident + fibre - 4 * gap, 0.6, 0.85)
+
+ALL = [floor, vinyl, steel, quilt, formica, enamel, tile, wood, plain, wool, snow, frost, pine, plaster, shingle]
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)
     for t in ALL:
