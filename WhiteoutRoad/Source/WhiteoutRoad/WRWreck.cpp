@@ -157,6 +157,16 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 		{
 			USkeletalMesh* Mesh = WkLoad<USkeletalMesh>(Part[TEXT("mesh")].S());
 			if (!Mesh) { continue; }
+			if (Part.Has(TEXT("dna")))
+			{
+				// a face of our own comes out of Blender without the data that turns "smile" into bones: it borrows that of the face it was made from
+				const auto Dna = [](USkeletalMesh* M) -> UAssetUserData* { if (M) { for (UAssetUserData* D : *M->GetAssetUserDataArray()) { if (D && D->GetClass()->GetName() == TEXT("DNAAsset")) { return D; } } } return nullptr; };
+				if (!Dna(Mesh))
+				{
+					if (UAssetUserData* From = Dna(WkLoad<USkeletalMesh>(Part[TEXT("dna")].S()))) { Mesh->AddAssetUserData(From); }
+					else { UE_LOG(LogWhiteout, Warning, TEXT("Art: no face data for %s. The face will not move."), *Who); }
+				}
+			}
 			USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
 			C->SetMobility(EComponentMobility::Movable);
 			C->SetupAttachment(Base ? (USceneComponent*)Base : Parent);
