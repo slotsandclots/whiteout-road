@@ -490,6 +490,64 @@ M['kneel_work'] = dict(length=1.6, loop=True, tracks={**KNEEL, 'lean': key((0, 1
 M['pull_down'] = dict(length=2.4, loop=True, tracks=dict(hips=key((0, 0, 0, 94), (0.6, 0, 0, 95), (1.4, 0, -4, 88), (2.4, 0, 0, 94)), lean=key((0, 2), (0.6, -2), (1.4, 8), (2.4, 2)), bend=key((0, 4), (0.6, 0), (1.4, 12), (2.4, 4)), head=key((0, -14, 0), (0.6, -20, 0), (1.4, -4, 0), (2.4, -14, 0)),
     handR=key((0, -8, 34, 150), (0.6, -8, 32, 166), (1.4, -8, 32, 118), (2.4, -8, 34, 150)), elbowR=key((0, -36, 14, 126), (0.6, -36, 14, 134), (1.4, -38, 6, 106), (2.4, -36, 14, 126)),
     handL=key((0, 8, 34, 140), (0.6, 8, 32, 156), (1.4, 8, 32, 108), (2.4, 8, 34, 140)), elbowL=key((0, 36, 14, 120), (0.6, 36, 14, 130), (1.4, 38, 6, 102), (2.4, 36, 14, 120))))
+# ---------------------------------------------------------------- at the stops. The shovel lies in both hands: its grip in the right, the shaft on past the left
+
+# Into the ground, prised loose, lifted, thrown out to the left. A loop.
+M['dig'] = dict(length=3.4, loop=True, tracks=dict(
+    hips=key((0, 0, 0, 93), (0.7, 0, 4, 88), (1.4, 0, -4, 85), (2.0, 0, -2, 91), (2.4, 3, 0, 94), (3.4, 0, 0, 93)), lean=key((0, 10), (0.7, 24), (1.4, 22), (2.0, 12), (2.4, 4), (3.4, 10)), bend=key((0, 10), (0.7, 18), (1.4, 22), (2.4, 6), (3.4, 10)),
+    twist=key((0, 0), (1.4, 0), (2.0, -8), (2.4, -34), (2.7, -30), (3.4, 0)), head=key((0, 18, 0), (0.7, 22, 0), (1.6, 18, 0), (2.4, 6, -14), (3.4, 18, 0)),
+    handR=key((0, -8, 26, 116), (0.7, -6, 36, 98), (1.4, -8, 22, 88), (2.0, -10, 20, 106), (2.4, 2, 28, 122), (2.7, 0, 28, 118), (3.4, -8, 26, 116)), elbowR=key((0, -42, -2, 118), (0.7, -44, 6, 108), (1.4, -44, -6, 100), (2.4, -36, 0, 122), (3.4, -42, -2, 118)),
+    handL=key((0, 10, 46, 80), (0.7, 6, 52, 56), (1.4, 8, 50, 58), (2.0, 16, 48, 84), (2.4, 38, 42, 108), (2.7, 38, 40, 104), (3.4, 10, 46, 80)), elbowL=key((0, 38, 16, 88), (0.7, 36, 22, 74), (1.4, 38, 18, 74), (2.4, 52, 12, 104), (3.4, 38, 16, 88)),
+    footL=still(3.4, 13, 14, 9), footR=still(3.4, -14, -12, 9)))
+# Both hands on the end of the shovel, the weight on it, breathing. A loop.
+M['lean_shovel'] = dict(length=4.4, loop=True, tracks=dict(hips=key((0, 3, 0, 93), (2.2, 3, 0, 92.4), (4.4, 3, 0, 93)), lean=key((0, 12), (2.2, 14), (4.4, 12)), bend=still(4.4, 12), head=key((0, 4, -10), (2.0, 8, -6), (4.4, 4, -10)),
+    handR=still(4.4, -4, 32, 116), elbowR=still(4.4, -42, 4, 112), handL=still(4.4, 5, 33, 110), elbowL=still(4.4, 42, 6, 108), footL=still(4.4, 14, 6, 9), footR=still(4.4, -11, -8, 9)))
+# One hand stays on it, the other arm goes straight out: that one. Holds.
+M['point_out'] = dict(length=1.8, tracks=dict(hips=key((0, 3, 0, 93), (1.8, 2, 0, 94)), lean=key((0, 12), (0.8, 6), (1.8, 6)), bend=key((0, 12), (0.8, 6), (1.8, 6)), head=key((0, 4, 0), (0.7, 6, 4), (1.8, 6, 4)),
+    handL=still(1.8, 6, 33, 111), elbowL=still(1.8, 42, 6, 108), handR=key((0, -4, 32, 116), (0.4, -22, 34, 122), (0.8, -20, 58, 134), (1.8, -20, 58, 132)), elbowR=key((0, -42, 4, 112), (0.5, -46, 10, 116), (0.8, -34, 32, 126), (1.8, -34, 32, 125)), footL=still(1.8, 14, 6, 9), footR=still(1.8, -11, -8, 9)))
+# Waiting in the cold: hands deep in the pockets, the weight going from one foot to the other. A loop.
+M['cold_feet'] = dict(length=3.2, loop=True, tracks=dict(hips=key((0, 4, 0, 93), (0.8, 5, 0, 94), (1.6, -4, 0, 93), (2.4, -5, 0, 94), (3.2, 4, 0, 93)), lean=still(3.2, 3), bend=still(3.2, 5), head=key((0, 7, -5), (1.0, 5, 4), (2.2, 9, 8), (3.2, 7, -5)),
+    handR=still(3.2, -21, 13, 93), elbowR=still(3.2, -34, -12, 112), handL=still(3.2, 21, 13, 93), elbowL=still(3.2, 34, -12, 112), footL=key((0, 12, 3, 9), (1.4, 12, 3, 9), (1.9, 12, 5, 14), (2.4, 12, 3, 9), (3.2, 12, 3, 9)), footR=key((0, -12, -2, 9), (0.4, -12, 0, 14), (0.9, -12, -2, 9), (3.2, -12, -2, 9))))
+# Breath into both hands, and rubbing them. A loop.
+M['warm_hands'] = dict(length=4.6, loop=True, tracks=dict(hips=key((0, 0, 0, 94), (2.3, 2, 0, 93), (4.6, 0, 0, 94)), lean=still(4.6, 4), bend=key((0, 8), (1.6, 11), (4.6, 8)), head=key((0, 6, 0), (0.6, 18, 0), (1.9, 18, 0), (2.6, 6, 6), (4.6, 6, 0)),
+    handR=key((0, -4, 27, 122), (0.6, -5, 23, 142), (1.9, -5, 23, 142), (2.5, -3, 28, 124), (2.9, -4, 32, 121), (3.3, -3, 26, 124), (3.7, -4, 32, 121), (4.1, -3, 26, 124), (4.6, -4, 27, 122)), elbowR=key((0, -36, 2, 112), (0.6, -30, 8, 118), (1.9, -30, 8, 118), (2.5, -36, 2, 112), (4.6, -36, 2, 112)),
+    handL=key((0, 4, 29, 120), (0.6, 5, 23, 141), (1.9, 5, 23, 141), (2.5, 3, 28, 121), (2.9, 4, 25, 123), (3.3, 3, 32, 120), (3.7, 4, 25, 123), (4.1, 3, 32, 120), (4.6, 4, 29, 120)), elbowL=key((0, 36, 2, 110), (0.6, 30, 8, 116), (1.9, 30, 8, 116), (2.5, 36, 2, 110), (4.6, 36, 2, 110)), footL=still(4.6, 13, 4, 9), footR=still(4.6, -12, -3, 9)))
+# On one knee, a hand rubbed clean in the snow, hard. A loop.
+M['wipe_snow'] = dict(length=1.6, loop=True, tracks={**KNEEL, 'lean': key((0, 30), (0.8, 33), (1.6, 30)), 'bend': still(1.6, 30), 'head': key((0, 26, 0), (0.8, 28, -4), (1.6, 26, 0)),
+    'handR': key((0, -22, 42, 8), (0.4, -8, 48, 7), (0.8, -20, 40, 8), (1.2, -6, 45, 7), (1.6, -22, 42, 8)), 'elbowR': still(1.6, -38, 14, 34), 'handL': still(1.6, 14, 26, 58), 'elbowL': still(1.6, 38, 4, 66)})
+# Leaning on a ledge with one forearm and writing with the other hand. A loop.
+M['write_on'] = dict(length=2.8, loop=True, tracks=dict(hips=still(2.8, 0, -8, 91), lean=still(2.8, 18), bend=still(2.8, 14), head=key((0, 26, 2), (1.4, 28, -4), (2.8, 26, 2)), handL=still(2.8, 14, 34, 110), elbowL=still(2.8, 38, 14, 112),
+    handR=key((0, -14, 38, 111), (0.4, -10, 39, 112), (0.8, -7, 38, 111), (1.2, -3, 39, 112), (1.6, 0, 38, 111), (2.0, -14, 37, 113), (2.4, -10, 38, 111), (2.8, -14, 38, 111)), elbowR=still(2.8, -40, 12, 112)))
+# A hand comes up and stays on something at the height of the chest: a door, a post, a lid. Holds.
+M['hand_on'] = dict(length=1.6, tracks=dict(hips=key((0, 0, 0, 95), (1.6, 2, 2, 94)), lean=key((0, 2), (0.8, 7), (1.6, 7)), head=key((0, 4, 0), (0.8, 14, 0), (1.6, 14, -4)),
+    handR=key((0, -24, 3, 89), (0.5, -26, 30, 112), (0.9, -14, 50, 124), (1.6, -14, 50, 124)), elbowR=key((0, -40, -40, 108), (0.6, -44, 0, 112), (0.9, -40, 22, 110), (1.6, -40, 22, 110))))
+# The same against a window, higher up, the head close to it. Holds.
+M['palm_high'] = dict(length=3.0, tracks=dict(hips=key((0, 0, 0, 95), (3.0, 2, 4, 94)), lean=key((0, 2), (1.6, 7), (3.0, 8)), head=key((0, 0, 0), (1.6, 4, -8), (3.0, 10, -8)),
+    handR=key((0, -24, 3, 89), (0.8, -26, 26, 122), (1.5, -20, 40, 150), (1.8, -16, 46, 152), (3.0, -16, 46, 151)), elbowR=key((0, -40, -40, 108), (0.9, -44, -2, 114), (1.8, -38, 18, 122), (3.0, -38, 18, 121))))
+# Taking things out of something at the height of the hips, one after the other, and handing them back past the side. A loop.
+M['take_out'] = dict(length=2.2, loop=True, tracks=dict(hips=key((0, 0, 0, 93), (0.7, 0, 3, 90), (1.5, -3, 0, 93), (2.2, 0, 0, 93)), lean=key((0, 10), (0.7, 20), (1.5, 6), (2.2, 10)), bend=key((0, 8), (0.7, 14), (1.5, 6), (2.2, 8)), twist=key((0, 0), (0.7, 0), (1.5, 34), (2.2, 0)), head=key((0, 18, 0), (0.7, 22, 0), (1.5, 14, 20), (2.2, 18, 0)),
+    handR=key((0, -12, 40, 96), (0.6, -8, 58, 92), (0.9, -8, 56, 94), (1.5, -44, 20, 100), (1.75, -44, 18, 98), (2.2, -12, 40, 96)), elbowR=key((0, -42, 6, 100), (0.7, -38, 26, 96), (1.5, -58, -4, 104), (2.2, -42, 6, 100)),
+    handL=still(2.2, 20, 44, 104), elbowL=still(2.2, 42, 14, 104)))
+# ---------------- moves of the stops in WRStopsA.inl
+
+
+
+# ---------------- moves of the stops in WRStopsB.inl
+
+
+
+# ---------------- moves of the stops in WRStopsC.inl
+
+
+
+# ---------------- moves of the stops in WRStopsD.inl
+
+
+
+# ---------------- moves of the stops in WRStopsE.inl
+
+
+
 # Three knocks over the head with a fist, and listening.
 M['knock_up'] = dict(length=4.0, tracks=dict(head=key((0, -10, 0), (0.7, -32, 0), (2.2, -32, 0), (2.9, -28, 12), (4, -28, 12)), lean=key((0, 2), (0.8, -3), (4, -3)),
     handR=key((0, -26, 6, 90), (0.5, -28, 26, 134), (0.95, -14, 18, 184), (1.1, -14, 18, 196), (1.26, -14, 18, 184), (1.42, -14, 18, 196), (1.58, -14, 18, 184), (1.74, -14, 18, 196), (2.0, -16, 18, 180), (3.0, -24, 20, 150), (4, -24, 20, 150)), elbowR=key((0, -40, -40, 108), (0.5, -48, -10, 128), (0.95, -44, 8, 158), (4, -46, 4, 132))))

@@ -85,3 +85,14 @@ The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `Guest
 - What `S.Tick` moves or lights also needs a cue at the very end, or a skipped scene stops halfway.
 - Locals must not be called `C`, `Car`, `Seat` or another member of `FWRNight`: Unreal treats that as an error.
 - Whoever drives off is taken from the fire first (`Board`), and footprints appear on the cut (`Prints`).
+
+## The stops
+
+`WRStops.inl` (and `WRStopsA.inl` to `E`): the stops of `events_more.json`, one opening shot, the choice, a short outcome for each answer. `FWRStop` is an `FWRNight` for the day: same cuts, held pictures, props.
+
+- Everything is placed from `Site`, a spot past the parked car: `Here(Near, Right, High)` as somebody sees it who walks up to it. The parked car, up to the blade of a snowplow, takes Near 210 and more with Right between -375 and 5: no feet, no camera, no table there. A wide shot from the road side, `Here(560, -430, 145)`, is free with every car.
+- `Onlookers()` places everybody who does nothing, each with a pose and a turn of their own. Give them places beside the line from the camera to what matters, never on it; five of them plus the player must fit.
+- `Reach()` puts somebody so that the hand of a move lands on a thing: `Ahead` and `Right` are where that hand is, seen from their feet.
+- What the text says happened must be seen: the hand on the thing, the shelf empty, the flag down. The second picture shows what it means, not the same again.
+- Whoever drives off is given back first (`DriveOn()`), or they stand in the snow while the car leaves.
+- `Small()` shows and hides by scale: what hangs on a person comes back with that person's visibility.
