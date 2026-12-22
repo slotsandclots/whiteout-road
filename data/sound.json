@@ -52,7 +52,7 @@
    "after": {"decline": "car"}
   },
   "n_meeting": {
-   "quiet": {"on": "Nobody's stopped smiling", "dread": 0.8},
+   "quiet": {"on": "still looking at us", "dread": 0.8},
    "place": "hall",
    "cues": [
     {"on": "Sit, sit", "at": 0.3, "sound": "chair", "vol": 0.5, "side": 0.6},

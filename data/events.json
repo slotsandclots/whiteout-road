@@ -4391,7 +4391,7 @@
           "@alone That's her. In the window booth. That's the kid.",
           "@kid Hi. Somebody stopped. I'm having pancakes. How many are you now?"
         ],
-        "see": "In the booth by the window, with her red snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
+        "see": "In the booth by the window, with her purple snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
       },
       {
         "mark": "kidFed",
@@ -4400,7 +4400,7 @@
           "@alone That's her. In the window booth. That's the kid.",
           "@kid Hi. Somebody stopped. I'm having pancakes. I've still got your blanket. How many are you now?"
         ],
-        "see": "In the booth by the window, with her red snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
+        "see": "In the booth by the window, with her purple snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
       }
     ],
     "weightIfFlag": [
@@ -4574,7 +4574,7 @@
               "@alone Oh, no. Oh, {left}. You're frozen right through.",
               "@left Can you see me yet?"
             ],
-            "see": "{left} is sitting against a marker post with snow up to the chest and frost on both eyes. You kneel there. Then, from the car, through the open door, the radio speaks.",
+            "see": "{left} is sitting against a marker post with snow up to the chest, the head bowed and the hood pulled down over the face. You kneel there. Then, from the car, through the open door, the radio speaks.",
             "fx": [
               {
                 "op": "res",
@@ -4757,7 +4757,7 @@
       "@radio Drive on. Do not stop for the child.",
       "@kid Hey! Hey, wait! How many are you?"
     ],
-    "see": "The radio says it before you see anything. Then the headlights find a mile marker, and a girl of about seven next to it in a red snowsuit, stamping her feet. She is a real, cold, frightened kid. Her nose has run and frozen on her lip. She is holding on to the post with one mitten.",
+    "see": "The radio says it before you see anything. Then the headlights find a mile marker, and a girl of about seven next to it in a purple snowsuit, stamping her feet. She is a real, cold, frightened kid. Her nose has run and frozen on her lip. She is holding on to the post with one mitten.",
     "choices": [
       {
         "id": "stop",
@@ -8559,8 +8559,8 @@
       "@clerk Good evening! Sit, sit. We kept them warm for you. Are we all home?",
       "@townsman All home.",
       "@townswoman All home.",
-      "@other|random They're still smiling. Nobody's stopped smiling. And that's not my name on the chair.",
-      "@alone They're still smiling. Nobody's stopped smiling. And that's not my name on the chair.",
+      "@other|random Why are they all still looking at us? And that's not my name on the chair.",
+      "@alone Why are they all still looking at us? And that's not my name on the chair.",
       "@clerk All settled? Then we'll put the lamps out, and read the names. Somebody answers for each one. You're Thomas Ware tonight. It's only a name. He won't mind."
     ],
     "see": "The church hall in the town. The lamps are lit and the doors stand open to the snow. People in their coats sit in rows with their hands on their knees, quite at ease, and an old register lies open on the clerk's table. On the back of every chair there is a paper with a name. There are exactly enough empty chairs for you. A row of coats hangs along the wall, more coats than people. Everybody smiles at you, warmly, and goes on smiling a little too long. Then the lamps go out, all but one small candle on the clerk's table.",
@@ -11995,7 +11995,7 @@
               "@other|random It's only the ditch. Climb! Give me your hand!",
               "@you My boot's full. I can't feel my foot."
             ],
-            "see": "You go after a scrap of red at the bottom of the bank. It is a rag on a wire. The ditch under it is not frozen all the way through.",
+            "see": "You go after a scrap of purple at the bottom of the bank. It is a rag on a wire. The ditch under it is not frozen all the way through.",
             "fx": [
               {
                 "op": "hurt",
