@@ -729,7 +729,7 @@ struct FWREnding
 			}
 			const float Size = Face ? Face->Size : 1.f;
 			// two places for the camera, one after the other
-			if (n % 2) { Still(On, W(1010, 96, 150), W(792, -40, 148 * (0.35 + 0.65 * Size)), 40.f); } else { Still(On, W(1040, -120, 152), W(792, -30, 148 * (0.35 + 0.65 * Size)), 40.f); }
+			if (n % 2) { Still(On, W(1010, 96, 150), W(792, -40, 148 * (0.6 + 0.4 * Size)), 40.f); } else { Still(On, W(1040, -120, 152), W(792, -30, 148 * (0.6 + 0.4 * Size)), 40.f); }
 			T = Say(On + 1.f) + 0.25f;
 			if (P) { MoPlace(*P, T, Behind, MoYaw(Behind, At(1160, -30))); }
 			++n;
