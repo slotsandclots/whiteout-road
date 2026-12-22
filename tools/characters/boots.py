@@ -1,8 +1,16 @@
 from parts import *
+# every person has their own footwear: upper, laces (None: none), sole, welt, rubber up to a height, how thick the upper and the sole stand off the foot
+STYLE={'walt':((.085,.042,.018),(.16,.10,.04),(.030,.026,.022),(.30,.21,.10),0,.006,.0065),
+ 'toby':((.050,.055,.066),(.55,.53,.48),(.50,.47,.41),(.16,.02,.018),0,.006,.0055),
+ 'dale':((.20,.115,.050),(.045,.040,.030),(.022,.022,.020),(.022,.022,.020),.070,.0085,.0085),
+ 'mara':((.42,.42,.41),(.60,.60,.58),(.58,.56,.52),(.03,.16,.16),0,.0045,.0050),
+ 'irene':((.19,.16,.135),None,(.050,.040,.034),(.050,.040,.034),.040,.0095,.0070),
+ 'vivian':((.012,.011,.012),None,(.012,.011,.011),(.012,.011,.011),0,.0030,.0025)}
+tone,laces,solec,weltc,rubber,offu,offs=STYLE[WHO]
 reset(); o,_=load(WEAR[3]); L=np.array([o.matrix_world@v.co for v in o.data.vertices]); o.data.calc_loop_triangles(); t=np.array([x.vertices for x in o.data.loop_triangles])
 s=L[:,0]>0; tt=t[s[t].all(1)]; S=sample(L,tt,.004); S=S[S[:,2]>-.012]
 h=.0045; lo,hi=np.array((.03,-.30,-.05)),np.array((.27,.13,.27)); ax=[np.arange(lo[i],hi[i],h) for i in range(3)]; G=np.stack(np.meshgrid(*ax,indexing='ij'),-1); sh=G.shape[:3]
-d=cKDTree(S).query(G.reshape(-1,3),workers=-1)[0].reshape(sh)-.006
+d=cKDTree(S).query(G.reshape(-1,3),workers=-1)[0].reshape(sh)-offu
 # fill inside of the shoe
 f=gf(d,.6); lab=label(f>0,connectivity=1); f=np.where(lab==lab[0,0,-1],f,np.minimum(f,-.004))
 an=B[bi('foot_l')][:3,3]; ca=B[bi('calf_l')][:3,3]; 
@@ -13,7 +21,7 @@ ty=np.clip((an[1]-.02-G[...,1])/.10,0,1); br=np.sqrt(((G[...,0]-(an[0]+.008*ty))
 smin=lambda a,b,k:-k*np.log(np.exp(-a/k)+np.exp(-b/k))
 up=gf(smin(smin(f,shaft,.007),br,.008),.8)
 fp=np.minimum(gf(np.where(zz>0,0,0)+f,.1).min(2),9); foot2=f[:,:,(ax[2]>-.02)&(ax[2]<.03)].min(2)[...,None]*np.ones(sh); heel=G[...,1]>-.005
-sole=np.maximum(foot2-.0065,np.maximum(zz-.010,-(zz+.024))); sole=np.maximum(sole,np.where((G[...,1]>-.045)&(G[...,1]<-.005),-(zz+.012),-1)); sole=gf(sole,.5)
+sole=np.maximum(foot2-offs,np.maximum(zz-.010,-(zz+.024))); sole=np.maximum(sole,np.where((G[...,1]>-.045)&(G[...,1]<-.005),-(zz+.012),-1)); sole=gf(sole,.5)
 Pcs=[]
 for q,mt in((up,0),(sole,1)):
     P,F,_,_=marching_cubes(q,0,spacing=(h,)*3); P=P+lo; vol=np.einsum('ij,ij->i',P[F[:,0]],np.cross(P[F[:,1]],P[F[:,2]])).sum(); F=F if vol>0 else F[:,::-1]
@@ -21,10 +29,10 @@ for q,mt in((up,0),(sole,1)):
     if mt==0: F=[x for x in F if P[list(x),2].max()>-.004]
     Pcs.append((P,F))
 # opening at the top: drop the lid
-P,F=Pcs[0]; F=[x for x in F if P[list(x),2].mean()<.2125]; u=np.unique(np.concatenate([list(x) for x in F])); mp=-np.ones(len(P),int); mp[u]=np.arange(len(u)); Pcs[0]=(P[u],[tuple(mp[list(x)]) for x in F])
+P,F=Pcs[0]; F=[x for x in F if P[list(x),2].mean()<(.2125 if WHO=='walt' else .150)]; u=np.unique(np.concatenate([list(x) for x in F])); mp=-np.ones(len(P),int); mp[u]=np.arange(len(u)); Pcs[0]=(P[u],[tuple(mp[list(x)]) for x in F])
 # laces: short bars across the instep and a bow is left out under the trousers
 bars=[]
-for k in range(7):
+for k in range((7 if WHO=='walt' else 5) if laces else 0):
     yy=an[1]-.128+.017*k if k<5 else None
     c0=np.array([an[0],an[1]-.118+.0155*k,.0]) if k<5 else np.array([an[0],0,.135+.025*(k-5)])
     pts=[]
@@ -56,9 +64,9 @@ SZ=1024; (p,),mask,tx=raster(ups[2],ups[1],[ups[0]],SZ);
 z=p[...,2]; y=p[...,1]; toe=np.abs(y+.165-.10*np.clip((z-.02),0,1)*3); heelc=np.abs(y-.040+.0*z); coll=np.abs(z-.198); mid=np.where(np.abs(p[...,0]-an[0]-.004)<.030,1,0)
 ln=np.maximum.reduce([np.exp(-((q-o_)/.0011)**2) for q in(toe,heelc,coll) for o_ in(.0018,.006)]); g=np.maximum.reduce([np.exp(-(q/.0012)**2) for q in(toe,heelc)])
 cr=np.exp(-(np.abs(noise(SZ,5,3,(2,1)))/.12)**2)*np.exp(-((y+.115)/.035)**2); gr=noise(SZ,1.6,1)
-tone={'walt':(.085,.042,.018),'toby':(.020,.021,.024),'dale':(.050,.034,.020)}.get(WHO,(.022,.018,.016)); col=np.array(tone)*(1+.12*noise(SZ,40,2)+.06*gr)[...,None]; sc=np.clip(np.exp(-(y+.215)/.03)*.6+.35*np.clip(noise(SZ,16,5),0,1)*(z<.07),0,1); col=col+(np.array([.21,.135,.08])-col)*(.6*sc)[...,None]
+col=np.array(tone)*(1+.12*noise(SZ,40,2)+.06*gr)[...,None]; sc=np.clip(np.exp(-(y+.215)/.03)*.6+.35*np.clip(noise(SZ,16,5),0,1)*(z<.07),0,1); col=col+(np.array([.21,.135,.08])-col)*(.6*sc)[...,None]
 salt=np.clip(1-np.abs(z-.022-.006*noise(SZ,30,9))/.012,0,1); col=col+(np.array([.33,.31,.28])-col)*(.38*salt)[...,None]; col*=(1-.6*g-.3*ln-.10*cr)[...,None]; col[coll*0+z>.200]=[.03,.018,.01]
-hgt=-.0007*ln-.0010*g-.0003*cr+.00009*gr; ro=np.clip(.55+.2*salt+.12*sc+.04*gr,0,1)
-yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; m=yy<.235; col[m]=(np.array([.030,.026,.022])*(1+.2*noise(SZ,8,11))[...,None])[m]; hgt[m]=0; ro[m]=.85; w=m&(np.abs(yy-.185)<.006); col[w]=[.30,.21,.10]
-m=(xx>.8)&(yy>.8); col[m]=[.16,.10,.04] if WHO=='walt' else [.30,.04,.02]; hgt[m]=0; ro[m]=.9
+rb=np.clip((rubber+.012*np.clip((-.10-y)/.06,0,1)-z)/.0015,0,1) if rubber else np.zeros_like(z); col=col*(1-rb)[...,None]+(np.array(solec)*1.25*(1+.10*noise(SZ,20,8)[...,None]))*rb[...,None]; hgt=-.0007*ln-.0010*g-.0003*cr+.00009*gr; ro=np.clip((.34 if WHO=='vivian' else .55)+.2*salt+.12*sc+.04*gr,0,1)
+yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; m=yy<.235; col[m]=(np.array(solec)*(1+.2*noise(SZ,8,11))[...,None])[m]; hgt[m]=0; ro[m]=.85; w=m&(np.abs(yy-.185)<.006); col[w]=weltc
+m=(xx>.8)&(yy>.8); col[m]=laces or tone; hgt[m]=0; ro[m]=.9
 save(WHO.title()+'_Boots',col,hgt,ro,tx)

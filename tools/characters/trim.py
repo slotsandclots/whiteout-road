@@ -25,10 +25,13 @@ class Coat:
     def __init__(s):
         J=np.load(WORK+'coat_sim.npz'); s.arms=J['arms']; A,R=J['A'],J['R']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]; A,R,F=open_cuffs(A,R,F); NS,NP=int(D['sizes'][0]),int(D['sizes'][1])
         w=sleeve_weights(R,A,F,J['Q'],NS,on_sleeve(A,F)); hip=B[bi('thigh_l')][2,3]; s.S,s.E,s.H,s.N=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l','neck_01')]
-        k=np.clip((hip+.10-A[:,2])/.22,0,1)*(np.abs(A[:,0])<.36); k=k*k*(3-2*k); L=slice(NS,NS+NP); wl=smooth_weights(R,60,.075,cKDTree(V[L]),W[L]); s.w=w*(1-k[:,None])+wl*k[:,None]       # the skirt of a long coat goes with the legs
+        k=np.clip((hip+.10-A[:,2])/.22,0,1)*(np.abs(A[:,0])<.36); k=k*k*(3-2*k); L=slice(NS,NS+NP); WL=W[L].copy()
+        for a_ in('_l','_r'): WL[:,bi('thigh'+a_)]+=WL[:,bi('calf'+a_)]; WL[:,bi('calf'+a_)]=0      # a skirt doesn't bend at the knee
+        wl=smooth_weights(R,90,.105,cKDTree(V[L]),WL); s.w=w*(1-k[:,None])+wl*k[:,None]       # the skirt of a long coat goes with the legs
         if WHO=='irene':      # her arms came out of the sleeves while the coat fell: below the shoulder the sleeve follows the arm from its start shape, with folds of its own
             q=np.c_[np.abs(A[:,0]),A[:,1:]]; dr=(s.E-s.S)/np.linalg.norm(s.E-s.S); al=(q-s.S)@dr; m=on_sleeve(A,F)*np.clip((al-.03)/.14,0,1); m=(m*m*(3-2*m))[:,None]; nn=normals(A,F); nn=nn if (nn*(A-A.mean(0))).sum()>0 else -nn; an=np.arctan2(A[:,1]-s.E[1],A[:,2]-1.2); el=np.linalg.norm(s.E-s.S); fo=.0050*np.maximum(0,np.sin(al*2*np.pi/.055+1.6*np.sin(an+A[:,0]*5)))**1.5*np.exp(-((al-el)/.10)**2)+.0030*np.sin(al*70+an*2); R=R*(1-m)+skin(A+nn*(.004+fo)[:,None],w,s.arms)*m
         s.R,bd,be=lap(R,F,{'irene':14,'vivian':9,'mara':9}.get(WHO,3),.5 if WHO!='dale' else .4); s.A=lap(A,F,10,.5)[0]; s.R=np.where(bd[:,None],lap(s.R,F,10,.5)[0],s.R); s.F=F
+        s.R=sleeve_folds(A,s.R,F,{'dale':1.25,'vivian':.9}.get(WHO,1.),{'dale':1.5}.get(WHO,1.))
         if (normals(s.R,F)*(s.R-s.R.mean(0))).sum()<0: s.F=[f[::-1] for f in F]
         s.n=normals(s.R,s.F); lo=[l for l in loops_of(be) if len(l)>14]; c=[s.A[l].mean(0) for l in lo]; s.neck=lo[int(np.argmax([q[2] for q in c]))]; s.neckP=s.R[s.neck].copy(); s.hem=lo[int(np.argmin([q[2] for q in c]))]; s.cuffs=[l for l,q in zip(lo,c) if abs(q[0])>.28]; print('edges',[(len(l),q.round(2).tolist()) for l,q in zip(lo,c)])
         d=lambda l:cKDTree(s.R[l]).query(s.R)[0]; s.dH,s.dN,s.dC=d(s.hem),d(s.neck),np.minimum(*[d(l) for l in s.cuffs])
@@ -81,7 +84,10 @@ class Coat:
     def sweep(s,a,prof): c=s.ring(a); rad=np.c_[np.sin(a),-np.cos(a),0*a]; return np.array([[c[i]+rad[i]*p[0]+[0,0,p[1]] for p in prof(a[i])] for i in range(len(a))])
     def sheet(s,Q,rect,wrap=False,t=None,lift=None,w=None,keep=True):
         """a grid of points as cloth; rect: its place on the texture; t: thickness, none for a closed shape"""
-        nu,nv=Q.shape[:2]; p=Q.reshape(-1,3); p=p if lift is None else s.out(p,lift); f=grid(nu,nv,wrap); q=normals(p,f)
+        nu,nv=Q.shape[:2]; p=Q.reshape(-1,3)
+        if lift is not None:            # lifted off the coat as one piece of cloth: point by point it would tear
+            for k_ in range(3): e_=(s.out(p,lift)-p).reshape(nu,nv,3); e_=np.stack([gf(e_[...,i],(2.2,.8),mode='nearest') for i in range(3)],-1).reshape(-1,3)*1.12; p=p+e_
+        f=grid(nu,nv,wrap); q=normals(p,f)
         d,i=s.surf.query(p); side=(q*(p-np.array([0,.01,0])*1.)*[1,1,.0]).sum()
         if side<0: f=[x[::-1] for x in f]
         U=np.array([(rect[0]+rect[2]*(x//nv)/(nu-1),rect[1]+rect[3]*(x%nv)/(nv-1)) for g in f for x in g]); w=s.near(p) if w is None else np.repeat(w,len(p),0); X=thick(p,f,U,w,t) if t else (p,f,U,w)
@@ -115,6 +121,14 @@ class Coat:
             h,n,_,d=allbv.find_nearest(Vector(p[i])); sd=(Vector(p[i])-h).dot(n)
             if sd>-.010 and d<.05 and p[i][2]<top_-.01: p[i]-=np.array(n)*(sd+.010)
         x,z=V[u,0],V[u,2]; U=np.c_[rect[0]+rect[2]*np.clip(x/wide*.5+.5,0,1),rect[1]+rect[3]*np.clip((z-low)/(V[:NS,2].max()-low),0,1)]; s.L.append((p,f,U[np.array([i for t in f for i in t])],W[u]))
+    def knit_cuffs(s,rect,past=.022,up=.085,room=1.):
+        """a ribbed inner cuff that closes round the wrist, so no sleeve looks empty"""
+        J=np.load(WORK+'coat_sim.npz')['Q']; a_,b_=np.cumsum(D['sizes'])[1:3]; Hq=J[a_:b_]; Wm=s.arms
+        for sd in('_l','_r'):
+            E_,H_=[(Wm[bi(b+sd)]@np.r_[B[bi(b+sd)][:3,3],1])[:3] for b in('lowerarm','hand')]; L=np.linalg.norm(H_-E_); d=(H_-E_)/L; u=np.cross(d,[0,1,0]); u/=np.linalg.norm(u); v=np.cross(d,u); z=(Hq-E_)@d; m=(np.abs(z-L)<.020)&(np.linalg.norm(Hq-H_,axis=1)<.075); q=Hq[m]; c=E_+d*L; x,y=(q-c)@u,(q-c)@v; cx,cy=(x.max()+x.min())/2,(y.max()+y.min())/2; rx,ry=(x.max()-x.min())/2,(y.max()-y.min())/2; ts=np.array([-up,-up*.7,-up*.42,-up*.14,.0,past*.6,past,past+.001,past-.006]); ad=np.array([.013*room,.012*room,.010*room,.0075,.0060,.0050,.0045,.0015,.0005]); ns=24; G=np.zeros((len(ts),ns+1,3))
+            for i,(t_,k) in enumerate(zip(ts,ad)):
+                for j in range(ns+1): th=j/ns*2*np.pi; G[i,j]=c+d*t_+u*(cx+(rx+k)*math.cos(th))+v*(cy+(ry+k)*math.sin(th))
+            p=G.reshape(-1,3); f=grid(len(ts),ns+1); f=f if (normals(p,f)*(p-c-((p-c)@d)[:,None]*d)).sum()>0 else [g[::-1] for g in f]; U=np.array([(rect[0]+rect[2]*(g%(ns+1))/ns,rect[1]+rect[3]*(g//(ns+1))/(len(ts)-1)) for h in f for g in h]); w=np.zeros((len(p),len(BN)),np.float32); k=np.repeat(np.clip((ts+.012)/.05,0,.6),ns+1); w[:,bi('lowerarm'+sd)]=1-k; w[:,bi('hand'+sd)]=k; s.L.append((p,f,U,w))
     def disc(s,c,n,r,h,uv,ks=14):
         n=n/np.linalg.norm(n); a=np.cross(n,[0,0,1.]); a/=np.linalg.norm(a); b=np.cross(n,a); P=[c+n*h*.7]
         for rr,hh in((.62,h*.7),(.80,h),(1,h*.6),(1,-.001)):
@@ -130,4 +144,7 @@ class Coat:
         """turns everything back to the A-pose and stores it as part_jacket and part_jackettrim"""
         N=WHO.title(); dO=s.dO/2.6 if hasattr(s,'dO') else s.dH; keep=np.array([min(s.dH[list(f)].min(),s.dC[list(f)].min(),s.dN[list(f)].min(),dO[list(f)].min()) for f in s.F])<inner; X=thick(s.R,s.F,uv,s.w,t,keep); Pa=skin(X[0],X[3],s.arms,True); Pa=armpit(Pa,np.vstack([s.A,s.A-normals(s.A,s.F)*t]),s.F,None); store('jacket',Pa,X[1],X[2],X[3],'M_%s_Jacket'%N)
         T_=concat(s.L); store('jackettrim',skin(T_[0],T_[3],s.arms,True),T_[1],T_[2],T_[3],'M_%s_JacketTrim'%N); print('jacket',sum(len(f)-2 for f in X[1]),'trim',sum(len(f)-2 for f in T_[1]))
+def ribs(C_,H,xx,yy,rect,col,n=26):
+    """paints the inner cuffs"""
+    m=(xx>=rect[0]-.004)&(xx<=rect[0]+rect[2]+.004)&(yy>=rect[1]-.004)&(yy<=rect[1]+rect[3]+.004); r=np.sin((xx-rect[0])/rect[2]*2*np.pi*n); C_[m]=(np.array(col)*(1+.32*r)[...,None])[m]; H[m]=(.0005*r)[m]
 def stitch(d,at,w=.0011): return np.exp(-((d-at)/w)**2)

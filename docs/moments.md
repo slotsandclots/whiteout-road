@@ -41,14 +41,19 @@ The diner (`DinerIntro`, `DinerOutcome`) is the model for a new event. `r_kid`/`
 - The church hall is kind first: a hand taken in both of hers, a chair patted, a smile held too long. Only then do all the heads turn. No lit shot looks back past x 480 there: the back rows are coats, and they are for the lamp to find.
 - `coat_<id>` in `crew_people.json` is the woman who comes to the car in that person's coat. A new companion needs one, or she comes as the townswoman.
 - Walking ends an act, so hands swing: put a walk with something in both hands (a coat, a box) behind a cut.
+- The church hall says its own page during the opening (`S.Subs`, `bTextShown`): "All home" falls on the shot of whoever says it, and the lamps go on the clerk's line. If that text changes, look at the times in `HallIntro`.
+- A fire lit for an event is `SeqNamed["fire"]`, so `DouseFire` puts it out as well.
 
 ## Somebody on the road
 
 The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `GuestOutcome` in `WRMoments.cpp`). The table `MoGuests` holds what differs: where they are, whether they sit, what they do before and after they see the car, and the picture of the choice. `GuestPlace` puts up what stands around them (parts that change have a name in `SeqNamed`), `GuestThings` what they carry.
 
 - Opening, 13 s: them, with headlights a long way off; what the car sees, too small to be sure of; the picture of the choice.
-- They ride: the car stops, they walk to the back door, and the last picture is the place with nobody in it (Holt's helmet, Joss's footprints, the boxes that were thrown out).
+- They ride: the car stops, they walk to their own door, two seconds of the place with nobody in it, and the last picture is them in the car, seen through the glass, with something of their own (Priya's pole, Emil's cake on somebody else's lap). It is their own body (`BorrowPlayer`), seated with a movement, so they can look back. `GuestThings` with `bSeated` is what they have in the car.
+- Things on a figure that come later are hidden by scale, not by visibility: showing the figure shows all that is on it.
+- `CarSeat(n)` is where somebody sits. One more than there are seats is squeezed in between the others; before, they vanished.
+- Sam cannot walk: somebody gets out and bends down to them, and the rest is a door.
+- `count`, `med` and `bag`: the player gets out, so it does not look like driving past.
 - They stay: a word at the window, or the car goes by. The last picture is them, back at what they were doing.
 - Own outcomes: `follow` and `round` (Priya), `pull` (Tove, the chain holds or parts).
 - Sam is never seen before the van is opened, only the van and its light.
-- The rules put a new passenger in the car before the picture starts, so the seated figure stays hidden until the door has shut.

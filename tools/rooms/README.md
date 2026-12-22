@@ -10,6 +10,7 @@ Rooms and buildings we model ourselves. Everything is written in code in game ce
 | `diner.py look <shots> [full]` | The Lamplight Diner, as pictures: `open choice end table counter hatch door near ceil` |
 | `export.py diner` | FBX, surfaces and `room.json`, and writes the scene `diner` into both copies of `data/scenes.json` |
 | `import_room.py diner` | runs inside Unreal: brings all of it to `/Game/Own/Diner` and `/Game/Own/Shared` |
+| `make_ice.py` | runs inside Unreal, once: the glossy lake ice of the Ice Road intro, `/Game/Own/Shared/M_Ice` (`ice` in `art.json`) |
 
 ## Making it again
 Needs Python with `bpy` (Blender as a package), `numpy` and `pillow`. `ROOM_WORK` is the work folder, outside the repository.

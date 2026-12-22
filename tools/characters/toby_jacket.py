@@ -57,6 +57,7 @@ edge=np.minimum(np.minimum(ds,da),np.minimum(np.maximum(dH-.030,0),np.maximum(dC
 puck=np.sin(rd*2*np.pi/.021+2.5*np.sin(rd*31+row*2.1)+row*1.7)*np.exp(-edge/.012)
 slim=1-.55*np.clip((A[:,2]-1.33)/.06,0,1)*np.clip((np.abs(A[:,0])-.12)/.06,0,1)*np.clip((.30-np.abs(A[:,0]))/.06,0,1); R=A+n*(.0175*slim*puff*(1+.38*lump)+.0016*puck*np.clip(edge/.006,0,1)-.004)[:,None]
 R-=n*(.010*np.exp(-(np.maximum(dH-.015,0)/.018)**2)+.006*np.exp(-(np.maximum(dC-.012,0)/.018)**2))[:,None]
+R=armpit(R,A,F,None,.0)
 np.savez_compressed(WORK+'puffer.npz',A=A,R=R,F=np.array([f if len(f)==4 else f+(f[-1],) for f in F]),wj=wj,n=n,neck=neck)
 nR=normals(R,F); surf=cKDTree(R); BB=np.nonzero(~sl)[0]; sb=cKDTree(R[BB])
 def near(p): d,i=sb.query(p,10); w=1/(d+.006); w=(wj[BB[i]]*w[...,None]).sum(1); return w/w.sum(1,keepdims=True)

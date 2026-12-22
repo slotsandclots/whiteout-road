@@ -511,14 +511,16 @@ void AWRDirector::AddRoad(USceneComponent* Parent, float Length, float Width, co
 void AWRDirector::AddFire(USceneComponent* Parent, const FVector& Loc, float Candelas)
 {
 	USceneComponent* G = AddGroup(Parent, Loc);
+	if (bCaptureSeq) { SeqNamed.Add(TEXT("fire"), G); }
 	if (!PlaceArtMesh(G, TEXT("campfire_logs"), FVector::ZeroVector, FRotator::ZeroRotator, 110.f, false))
 	{
 		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 20, 90), FVector(0.16, 0.16, 0.9), ColWood);
 		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 80, 90), FVector(0.16, 0.16, 0.9), ColWood);
 		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 140, 90), FVector(0.16, 0.16, 0.9), ColWood);
 	}
-	AddShape(G, Cone, FVector(0, 0, 38), FRotator::ZeroRotator, FVector(0.42, 0.42, 0.6), ColFire * 6.f, true);
-	AddShape(G, Cone, FVector(8, 6, 30), FRotator::ZeroRotator, FVector(0.25, 0.25, 0.4), FLinearColor(1.f, 0.7f, 0.15f) * 8.f, true);
+	UStaticMeshComponent* Flames[] = { AddShape(G, Cone, FVector(0, 0, 38), FRotator::ZeroRotator, FVector(0.42, 0.42, 0.6), ColFire * 6.f, true),
+		AddShape(G, Cone, FVector(8, 6, 30), FRotator::ZeroRotator, FVector(0.25, 0.25, 0.4), FLinearColor(1.f, 0.7f, 0.15f) * 8.f, true) };
+	for (UStaticMeshComponent* C : Flames) { C->ComponentTags.Add(TEXT("flame")); }
 	UPointLightComponent* L = AddPointLight(G, FVector(0, 0, 60), ColFire, Candelas, 2200.f, true);
 	FlickerLights.Add(L);
 	FlickerBase.Add(Candelas);
@@ -1043,7 +1045,7 @@ void AWRDirector::PlacePeople()
 	auto Seat = [&](USceneComponent* Fig, int32 SeatIndex)
 	{
 		Fig->AttachToComponent(CarRoot, FAttachmentTransformRules::KeepRelativeTransform);
-		Fig->SetRelativeLocationAndRotation(CarSeats[FMath::Clamp(SeatIndex, 0, CarSeats.Num() - 1)] + FVector(8, 0, -30), FRotator::ZeroRotator);
+		Fig->SetRelativeLocationAndRotation((SeatIndex < CarSeats.Num() ? CarSeats[FMath::Max(0, SeatIndex)] : CarSeats.Last() + FVector(24, 0, 9)) + FVector(8, 0, -30), FRotator::ZeroRotator);
 		Fig->SetRelativeScale3D(FVector(0.9, 0.9, 0.5));
 		Fig->SetVisibility(true, true);
 	};
@@ -1108,7 +1110,7 @@ void AWRDirector::PlacePeople()
 		}
 		const int32 PartyIndex = Party.IndexOfByKey(All[i]);
 		// At the wreck, whoever has been let in is already sitting in the car; the rest wait by the bus.
-		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (bInCar || bAtWreck) && PartyIndex + 1 < CarSeats.Num();
+		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (bInCar || bAtWreck) && PartyIndex + 1 <= CarSeats.Num(); // one more than there are seats can be squeezed in
 		if (bSit) { Seat(Fig, PartyIndex + 1); }
 		else if (bInCar && bHasCar) { Fig->SetVisibility(false, true); continue; } // no seat left: never on the road beside a moving car
 		else { const bool bNew = Stand(Fig, SpotAt(All[i], i)); StageReal(All[i], Fig, bNew); }

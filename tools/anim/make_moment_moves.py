@@ -355,6 +355,12 @@ M['probe'] = dict(length=2.6, loop=True, tracks=dict(hips=key((0, 0, 0, 95), (0.
 # An arm straight out to the side, for a ride, and hopping a little from foot to foot. A loop.
 M['thumb'] = dict(length=2.0, loop=True, tracks=dict(hips=key((0, -2, 0, 95), (1, 2, 0, 94.5), (2, -2, 0, 95)), head=key((0, -2, -6), (1, -4, 4), (2, -2, -6)),
     handL=key((0, 62, 16, 128), (1, 64, 16, 132), (2, 62, 16, 128)), elbowL=still(2, 44, 6, 118)))
+# One flat palm, straight out: stop there. Holds.
+M['halt'] = dict(length=1.4, tracks=dict(head=key((0, 3, 0), (0.5, -2, 0), (1.4, 0, 0)), lean=key((0, 2), (0.6, 4), (1.4, 3)),
+    handR=key((0, -24, 3, 89), (0.5, -26, 34, 118), (0.9, -14, 56, 142), (1.4, -14, 54, 140)), elbowR=key((0, -40, -40, 108), (0.6, -44, 2, 112), (1.4, -38, 24, 118))))
+# Bent over an arm held tight against the body. A loop.
+M['hold_arm'] = dict(length=3.0, loop=True, tracks=dict(hips=key((0, 0, -3, 92), (1.5, 1, -4, 91), (3, 0, -3, 92)), lean=still(3, 12), bend=key((0, 20), (1.5, 24), (3, 20)), head=key((0, 24, 4), (1.5, 28, -4), (3, 24, 4)),
+    handR=still(3, 4, 26, 104), elbowR=still(3, -30, 14, 96), handL=still(3, -10, 28, 108), elbowL=still(3, 30, 12, 98)))
 # Sitting in the snow against a marker post, knees drawn up, arms round them, the head down between. Holds.
 SAT = dict(hips=(0, 0, 17), lean=(-4,), bend=(26,), footL=(10, 47, 9), footR=(-10, 45, 9), kneeL=(13, 44, 70), kneeR=(-13, 42, 70))
 ROUND = dict(handL=(-3, 45, 38), elbowL=(33, 26, 38), handR=(4, 47, 34), elbowR=(-33, 26, 36))

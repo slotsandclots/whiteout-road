@@ -13,8 +13,9 @@ Q=c.closed(c.sweep(a,col)); c.sheet(Q,(.02,.02,.96,.24),lift=.0045)
 for i,z in enumerate((zb-.035,zb-.150,zb-.265)): [button(c,x,z,.0135,(.95,.95),.0115 if x>0 else .0075) for x in(.052,-.052)]
 for s in(1,-1): welt(c,s,.135,zb-.13,(.62+.12*(s<0),.30,.11,.24))
 for s in(1,-1): pass
+c.knit_cuffs((0.8, 0.985, 0.08, 0.012),.024,.050,.5)
 c.put(uv,.0045); paint(c,uv,BASE,PALE,dirt=.30)
 SZ=1024; yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; C_,H=cloth(SZ,BASE,PALE); ro=np.full((SZ,SZ),.9); me=np.zeros((SZ,SZ))
 hems(C_,H,xx,yy,((.02,.80,.58,.17,.85,.163),(.02,.30,.278,.115,.22,.09),(.3216,.30,.278,.115,.22,.09),(.62,.30,.11,.24,.03,.15),(.74,.30,.11,.24,.03,.15)))
 m=((yy>.61)&(xx>.61)&(xx<.99)&(yy<.79))|((yy>.79)&(xx>.61)&(xx<.88)); rib=np.where(yy>.79,np.sin(yy*2*np.pi*150),np.sin(xx*2*np.pi*95)); C_[m]=(np.array([.016,.016,.018])*(1+.30*rib+.1*noise(SZ,1.2,4))[...,None])[m]; H[m]=(.0004*rib)[m]
-m=(xx>.9)&(yy>.9); C_[m]=[.075,.045,.022]; ro[m]=.35; H[m]=0; save('Vivian_JacketTrim',np.clip(C_,0,1),H,ro,.0007,1,me)
+m=(xx>.9)&(yy>.9); C_[m]=[.075,.045,.022]; ro[m]=.35; H[m]=0; ribs(C_,H,xx,yy,(0.8, 0.985, 0.08, 0.012),(0.016, 0.016, 0.018)); save('Vivian_JacketTrim',np.clip(C_,0,1),H,ro,.0007,1,me)

@@ -285,7 +285,11 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 			if (FPackageName::DoesPackageExist(Path)) { Mood = Path; }
 			else { UE_LOG(LogWhiteout, Warning, TEXT("Art: no smiling face for %s in Anims/Facial."), *Who); }
 		}
-		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance())) { A->Setup(WkLoad<UAnimSequence>(Mood), Phase * 2.3f); }
+		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance()))
+		{
+			A->Setup(WkLoad<UAnimSequence>(Mood), Phase * 2.3f);
+			if (P.Has(TEXT("head"))) { A->SizeHead((float)P[TEXT("head")].N()); } // a child's head is large for the body
+		}
 		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: the face of %s will not move."), *Who); }
 	}
 	PoseReal(Base, Who, false, false, Phase);
@@ -841,7 +845,7 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 	USkeletalMeshComponent* Base = RealBase.FindRef(Who);
 	if (!Base || !Fig || !bRealWreck || !IsRealStage(CurStage)) { return; }
 	Base->bPauseAnims = false;
-	if (Seat != INDEX_NONE && RealSeats.Num() && Seat >= RealSeats.Num()) { Fig->SetVisibility(false, true); return; } // more people than this vehicle has seats: two never share one
+	if (Seat != INDEX_NONE && RealSeats.Num() && Seat > RealSeats.Num()) { Fig->SetVisibility(false, true); return; } // one can be squeezed in, no more
 	// until somebody pulls the driver free, the driver hangs behind the wheel of the bus
 	const bool bPinned = CurStage == TEXT("bus_wreck") && Seat == INDEX_NONE && RealBus && Fig->IsVisible() && Game->IsPinned(Who);
 	const bool bInCar = !bPinned && Seat != INDEX_NONE && RealSeats.Num() > 0;
@@ -854,7 +858,7 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 	else if (bInCar)
 	{
 		Fig->SetRelativeScale3D(FVector(1.0));
-		Fig->SetRelativeLocationAndRotation(RealSeats[FMath::Clamp(Seat, 0, RealSeats.Num() - 1)] - FVector(0, 0, RealHips(Base)), FRotator::ZeroRotator);
+		Fig->SetRelativeLocationAndRotation(CarSeat(Seat) - FVector(0, 0, RealHips(Base)), FRotator::ZeroRotator);
 	}
 	// hands on the wheel only while the car is going
 	const bool bDrive = bPinned || Staged.FindOrAdd(Who).bSeat || (Seat == 0 && !(RealSets.Contains(CurStage) && (IsParked() || CurStage != TEXT("car_interior"))));

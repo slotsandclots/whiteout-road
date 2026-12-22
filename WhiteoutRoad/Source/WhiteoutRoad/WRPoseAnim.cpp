@@ -197,6 +197,7 @@ void FWRFaceProxy::PreUpdate(UAnimInstance* In, float DeltaSeconds)
 		MapFor = Body->GetSkeletalMeshAsset();
 		const FReferenceSkeleton& Mine = Face->GetSkeletalMeshAsset()->GetRefSkeleton();
 		const FReferenceSkeleton& Theirs = Body->GetSkeletalMeshAsset()->GetRefSkeleton();
+		HeadBone = Mine.FindBoneIndex(TEXT("head"));
 		BodyBone.SetNum(Mine.GetNum()); BodyParent.SetNum(Mine.GetNum());
 		for (int32 i = 0; i < Mine.GetNum(); ++i) { BodyBone[i] = Theirs.FindBoneIndex(Mine.GetBoneName(i)); BodyParent[i] = BodyBone[i] == INDEX_NONE ? INDEX_NONE : Theirs.GetParentIndex(BodyBone[i]); }
 	}
@@ -221,6 +222,7 @@ bool FWRFaceProxy::Evaluate(FPoseContext& Output)
 		if (!BodyPose.IsValidIndex(B)) { continue; }
 		const int32 P = BodyParent[Mesh];
 		Output.Pose[I] = BodyPose.IsValidIndex(P) && Bones.GetParentBoneIndex(I) != INDEX_NONE ? BodyPose[B].GetRelativeTransform(BodyPose[P]) : BodyPose[B];
+		if (Mesh == HeadBone) { Output.Pose[I].SetScale3D(Output.Pose[I].GetScale3D() * HeadSize); }
 	}
 	Output.Pose.NormalizeRotations();
 	const auto Both = [&Output](const TCHAR* Name, std::initializer_list<const TCHAR*> Ends, float V, bool bReplace)

@@ -28,6 +28,9 @@ def add_face(M=None,hair=True):
     P=coords(o); s=.01 if np.abs(P).max()>10 else 1; o.parent=None; o.modifiers.clear(); L=P*s
     if L[:,2].max()<1: L=np.c_[L[:,0],-L[:,2],L[:,1]]
     if L[np.argmin(np.abs(L[:,2]-1.655)+0),1]>9: pass
+    hs={'toby':1.13}.get(WHO)
+    if hs:                 # the game does the same with "head" in the recipe
+        M=np.stack([np.eye(4)]*len(BN)) if M is None else np.array(M).copy(); c_=B[bi('head')][:3,3]; Z_=np.eye(4); Z_[:3,:3]*=hs; Z_[:3,3]=c_*(1-hs); M[bi('head')]=M[bi('head')]@Z_
     if M is not None: L=skin(L,smooth_weights(L,12,.02),M)
     o.matrix_world=Matrix.Identity(4); o.data.vertices.foreach_set('co',L.ravel()); sk=skinmat(); own=os.path.exists(TEX+'T_%s_Skin_D.png'%WHO.title())
     def eye(k): q=L[np.unique([v for p in o.data.polygons if k in o.data.materials[p.material_index].name for v in p.vertices])]; f=q[q[:,1]<q[:,1].min()+.0015].mean(0); return eyemat((float(f[0]),float(f[1]),float(f[2])))

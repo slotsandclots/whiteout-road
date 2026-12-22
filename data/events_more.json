@@ -11180,7 +11180,7 @@
     "outcomes": [
      {
       "text": [
-       "@you Hold on. I think there's room on the right.",
+       "@you Hold on. I think there's room on the left.",
        "@us There. See? Road.",
        "@alone There. That's road.",
        "@priya Nine. Ten."
@@ -11210,7 +11210,7 @@
        "@priya I said! I said that's not road!",
        "@you It's only the wheel. It's up. It's up."
       ],
-      "see": "The right side drops. Something under the car hits rock before the tires find a grip again.",
+      "see": "The left side drops. Something under the car hits rock before the tires find a grip again.",
       "fx": [
        {
         "op": "car",
@@ -11730,7 +11730,7 @@
    "@you Whose are these?",
    "@lucille Not mine. I'm Lucille, I just do the glove boxes."
   ],
-  "see": "Eleven cars stand along the shoulder with their doors open. A woman with a crowbar and a flashlight is working her way down the line.",
+  "see": "Eleven cars stand along the shoulder, nose to tail, snowed in up to the door handles. A woman with a crowbar and a flashlight is working her way down the line.",
   "choices": [
    {
     "id": "take",

@@ -12,6 +12,7 @@
 
 #include "WRDirector.h"
 #include "WhiteoutRoad.h"
+#include "WRLines.h"
 #include "WRAudio.h"
 #include "WRPoseAnim.h"
 #include "Animation/AnimSequence.h"
@@ -760,6 +761,20 @@ void AWRDirector::MeasureCar(bool bReal, float& Front, float& Back, FVector& Dri
 	bTall = Driver.Z > 150.f;
 }
 
+/** Where somebody sits in the party's car, by number: 0 is you. One more than there are seats still fits in the back row. */
+FVector AWRDirector::CarSeat(int32 Seat) const
+{
+	const TArray<FVector>& All = IsRealStage(CurStage) && RealSeats.Num() ? RealSeats : CarSeats;
+	if (!All.Num()) { return FVector(-87, 0, 88); }
+	if (Seat < All.Num()) { return All[FMath::Max(0, Seat)]; }
+	const FVector Last = All.Last();
+	int32 Row = 0; double Low = Last.Y, High = Last.Y;
+	for (const FVector& V : All) { if (FMath::Abs(V.X - Last.X) < 20.) { ++Row; Low = FMath::Min(Low, V.Y); High = FMath::Max(High, V.Y); } }
+	if (Row == 1) { return Last + FVector(0, 48, 0); }
+	if (Row == 2) { return FVector(Last.X, (Low + High) * 0.5, Last.Z); }
+	return FVector(Last.X + 32., High * 0.5, Last.Z - 12.); // on the edge between two of them, bent low
+}
+
 /** A car that came nose first backs away the way it came. One of the two swings round further out, and its lights with it. Along: the way it came. */
 void AWRDirector::DriveAway(FWRSequence& S, USceneComponent* Car, float T, const FVector& From, const FVector& Along, bool bTurn)
 {
@@ -1363,8 +1378,10 @@ void AWRDirector::SeatKid(FMoPlayer& Kid)
 	MoAct(*Moment, Kid, -1.f, TEXT("kid_sleep"), false, 0.f);
 	if (USceneComponent* Fig = Kid.Fig.Get())
 	{
-		AddShape(Fig, Sphere, FVector(26, 0, 66), FRotator(-8, 0, 0), FVector(0.66f, 0.6f, 0.2f), FLinearColor(0.2f, 0.17f, 0.12f));
-		AddShape(Fig, Sphere, FVector(8, 0, 88), FRotator(66, 0, 0), FVector(0.5f, 0.56f, 0.16f), FLinearColor(0.2f, 0.17f, 0.12f));
+		USceneComponent* Blanket = AddGroup(Fig, FVector(12, 0, 58));
+		SeqNamed.Add(TEXT("blanket"), Blanket);
+		AddShape(Blanket, Sphere, FVector(14, 0, 8), FRotator(-8, 0, 0), FVector(0.66f, 0.6f, 0.2f), FLinearColor(0.2f, 0.17f, 0.12f));
+		AddShape(Blanket, Sphere, FVector(-4, 0, 30), FRotator(66, 0, 0), FVector(0.5f, 0.56f, 0.16f), FLinearColor(0.2f, 0.17f, 0.12f));
 	}
 }
 
@@ -1451,6 +1468,16 @@ void AWRDirector::KidOutcome(FWRSequence& S, const FString& ChoiceId, const FStr
 		MoAct(M, *In, Climb, TEXT("bench_in"), true, 0.f, 1.f, true);
 		MoAct(M, *In, bLost ? Climb + 3.1f : Climb + 4.4f, TEXT("kid_sleep"), false, 1.f);
 		In->From = Climb;
+		// the blanket is a bundle in her lap until she sits, and then it goes up to her chin
+		if (USceneComponent* Blanket = SeqNamed.FindRef(TEXT("blanket")).Get())
+		{
+			TWeakObjectPtr<USceneComponent> Wool = Blanket;
+			const float Up = Climb + 2.9f;
+			const auto Pull = [Wool, Up](float T) { if (Wool.IsValid()) { const float A = MoEase((T - Up) / 1.3f); Wool->SetRelativeScale3D(T < Up ? FVector(0.001) : FVector(0.4 + 0.6 * A, 0.45 + 0.55 * A, 0.2 + 0.8 * A)); } };
+			TFunction<void(float)> Before = S.Tick;
+			S.Tick = [Before, Pull](float T) { if (Before) { Before(T); } Pull(T); };
+			MoCue(S, 1000.f, [Pull]() { Pull(1000.f); }); // skipped: she is asleep under it
+		}
 		Kid->Until = Climb;
 		const FVector Eye(Seat.X + 88, 6, Seat.Z + 62), Look(Seat.X - 100, 0, Seat.Z + 30);
 		const auto Inside = [&](float T)
@@ -1499,6 +1526,7 @@ void AWRDirector::KidOutcome(FWRSequence& S, const FString& ChoiceId, const FStr
 			});
 			TArray<TWeakObjectPtr<USceneComponent>> Prints;
 			AddTracks({ C(Seat.X - 60, 176, 0), C(Seat.X + 90, 560, 0), C(Seat.X + 330, 1500, 0) }, 0.7f, &Prints);
+			for (int32 i = 0; i < 7; ++i) { const double Y = 330 + 34 * i + 9 * (i % 3); AddTracks({ C(Seat.X - 420 - 30 * i, Y, 0), C(Seat.X + 700, Y + 14 * (i % 2 ? 1 : -1), 0), C(Seat.X + 1900, Y - 30, 0) }, i % 2 ? 1.f : 0.86f, &Prints); } // everybody else who walked here
 			for (const TWeakObjectPtr<USceneComponent>& P : Prints) { MoCue(S, 0.f, [P]() { if (P.IsValid()) { P->SetVisibility(false, true); } }); MoCue(S, 17.3f, [P]() { if (P.IsValid()) { P->SetVisibility(true, true); } }); }
 			Still(10.2f, C(Front + 330, -330, 140), C(Front - 150, 130, 104), 50.f);
 			Keep(17.4f, C(Seat.X - 330, 236, 158), C(Seat.X + 130, 480, 66), 58.f);
@@ -1593,8 +1621,8 @@ namespace
 	const FMoGuest MoGuests[] =
 	{
 		{ TEXT("priya"), { 0, -34 }, 0.f, 0.f, TEXT("probe"), TEXT("call_out"), FVector(-560, -120, 134), 124.f, 42.f },
-		{ TEXT("gus"), { 150, 120 }, -90.f, 0.f, TEXT("open_hands"), TEXT("wave"), FVector(-420, -400, 136), 128.f, 48.f },
-		{ TEXT("holt"), { 40, -36 }, 180.f, 0.f, TEXT("stand_dead"), TEXT("hands_up"), FVector(-560, -50, 130), 124.f, 44.f },
+		{ TEXT("gus"), { 147, 214 }, 28.f, 0.f, TEXT("open_hands"), TEXT("wave"), FVector(-420, -400, 136), 128.f, 48.f },
+		{ TEXT("holt"), { 40, -36 }, 180.f, 0.f, TEXT("stand_dead"), TEXT("halt"), FVector(-560, -50, 130), 124.f, 44.f },
 		{ TEXT("lucille"), { 250, -22 }, 90.f, 0.f, TEXT("look_in"), TEXT("open_hands"), FVector(-560, -110, 136), 122.f, 44.f },
 		{ TEXT("sam"), { 120, 60 }, -90.f, 0.f, TEXT("stand_dead"), TEXT("stand_dead"), FVector(-520, -330, 126), 150.f, 50.f },
 		{ TEXT("agnes"), { 60, 62 }, -90.f, 46.f, TEXT("hall_sit"), TEXT("hall_turn"), FVector(-310, -400, 118), 108.f, 44.f },
@@ -1619,7 +1647,7 @@ void AWRDirector::GuestPlace(const FString& Id, bool bReal)
 	if (Id == TEXT("gus"))
 	{
 		// the cat has stopped half off the road. The fire is on the floor of the cab
-		USceneComponent* Cat = AddSeqVehicle(bReal, TEXT("snowcat"), At(318, 236, 0), 62.f, FLinearColor(0.42f, 0.022f, 0.016f), 0.f);
+		USceneComponent* Cat = AddSeqVehicle(bReal, TEXT("snowcat"), At(290, 222, 0), 118.f, FLinearColor(0.42f, 0.022f, 0.016f), 0.f);
 		Glow(Cat, FVector(60, 0, 150), 26.f, 900.f);
 	}
 	else if (Id == TEXT("holt"))
@@ -1635,7 +1663,7 @@ void AWRDirector::GuestPlace(const FString& Id, bool bReal)
 	else if (Id == TEXT("lucille"))
 	{
 		const TCHAR* Cars[] = { TEXT("hatchback"), TEXT("estate"), TEXT("sedan"), TEXT("suv") };
-		for (int32 i = 0; i < 4; ++i) { AddSeqVehicle(bReal, Cars[i], At(300 + 560 * i, 118 + (i % 2) * 14, 0), 2.f - 3.f * (i % 3), FLinearColor(0.1f, 0.1f, 0.12f), 0.f); }
+		for (int32 i = 0; i < 6; ++i) { AddSeqVehicle(bReal, Cars[i % 4], At(300 + 560 * i, 118 + (i % 2) * 14, 0), 2.f - 3.f * (i % 3), FLinearColor(0.1f, 0.1f, 0.12f), 0.f); }
 	}
 	else if (Id == TEXT("sam"))
 	{
@@ -1670,21 +1698,34 @@ void AWRDirector::GuestPlace(const FString& Id, bool bReal)
 		Box(G, FVector(0, -66, 92), FVector(66, 3, 150), FLinearColor(0.02f, 0.02f, 0.022f)); // the open door
 		Box(G, FVector(0, -86, 18), FVector(110, 44, 36), FLinearColor(0.2f, 0.2f, 0.2f));
 		Box(G, FVector(0, -68, 262), FVector(4, 4, 40), Wood); Box(G, FVector(0, -68, 268), FVector(24, 4, 4), Wood);
-		Glow(G, FVector(24, -64, 128), 12.f, 800.f);
+		Glow(G, FVector(52, -78, 150), 12.f, 800.f); // beside the door
 	}
 }
 
-/** What they have in their hands. On the figure, so it goes where they go. */
-void AWRDirector::GuestThings(FMoPlayer& P, const FString& Id)
+/** What they have in their hands. On the figure, so it goes where they go. Seated: how they have it in the car. */
+USceneComponent* AWRDirector::GuestThings(FMoPlayer& P, const FString& Id, bool bSeated)
 {
 	USceneComponent* Fig = P.Fig.Get();
-	if (!Fig) { return; }
-	const FLinearColor Steel(0.3f, 0.31f, 0.33f);
-	if (Id == TEXT("priya")) { AddShape(Fig, Cylinder, FVector(40, 6, 118), FRotator(-7, 0, 0), FVector(0.025f, 0.025f, 2.5f), FLinearColor(0.5f, 0.12f, 0.02f)); }
-	else if (Id == TEXT("agnes")) { USceneComponent* B = AddGroup(Fig, FVector(28, 0, 74)); Box(B, FVector::ZeroVector, FVector(16, 38, 26), FLinearColor(0.06f, 0.025f, 0.02f)); SeqNamed.Add(TEXT("bag"), B); }
-	else if (Id == TEXT("emil")) { AddShape(Fig, Cylinder, FVector(34, 0, 74), FRotator::ZeroRotator, FVector(0.27f, 0.27f, 0.015f), FLinearColor(0.6f, 0.6f, 0.58f)); AddShape(Fig, Cylinder, FVector(34, 0, 79), FRotator::ZeroRotator, FVector(0.17f, 0.17f, 0.08f), FLinearColor(0.2f, 0.09f, 0.03f)); }
-	else if (Id == TEXT("lucille")) { AddSpotLight(Fig, FVector(24, 14, 112), FRotator(-14, 0, 0), FLinearColor(1.f, 0.95f, 0.8f), 60.f, 900.f, 16.f, false); }
-	else if (Id == TEXT("joss")) { HoldProp(&P, FMoProp::Bag); }
+	if (!Fig) { return nullptr; }
+	USceneComponent* G = AddGroup(Fig, FVector::ZeroVector);
+	const FLinearColor Steel(0.3f, 0.31f, 0.33f), Leather(0.06f, 0.025f, 0.02f);
+	if (Id == TEXT("priya")) { AddShape(G, Cylinder, bSeated ? FVector(46, 0, 88) : FVector(40, 6, 118), bSeated ? FRotator(-78, 14, 0) : FRotator(-7, 0, 0), FVector(0.025f, 0.025f, bSeated ? 1.9f : 2.5f), FLinearColor(0.5f, 0.12f, 0.02f)); }
+	else if (Id == TEXT("agnes"))
+	{
+		Box(G, bSeated ? FVector(26, 0, 78) : FVector(28, 0, 74), FVector(16, 38, 26), Leather);
+		if (bSeated) { AddShape(G, Cylinder, FVector(50, 15, 90), FRotator::ZeroRotator, FVector(0.05f, 0.05f, 0.1f), FLinearColor(0.6f, 0.2f, 0.02f)); } // her fare
+	}
+	else if (Id == TEXT("emil") && !bSeated) { AddShape(G, Cylinder, FVector(34, 0, 74), FRotator::ZeroRotator, FVector(0.27f, 0.27f, 0.015f), FLinearColor(0.6f, 0.6f, 0.58f)); AddShape(G, Cylinder, FVector(34, 0, 79), FRotator::ZeroRotator, FVector(0.17f, 0.17f, 0.08f), FLinearColor(0.2f, 0.09f, 0.03f)); }
+	else if (Id == TEXT("lucille") && !bSeated) { AddSpotLight(G, FVector(24, 14, 112), FRotator(-14, 0, 0), FLinearColor(1.f, 0.95f, 0.8f), 60.f, 900.f, 16.f, false); }
+	else if (Id == TEXT("lucille")) { AddShape(G, Sphere, FVector(42, 0, 4), FRotator::ZeroRotator, FVector(0.46f, 0.5f, 0.34f), FLinearColor(0.2f, 0.16f, 0.1f)); } // the sack of cans, under her boots
+	else if (Id == TEXT("sam") && bSeated)
+	{
+		AddShape(G, Cylinder, FVector(2, 0, 110), FRotator(8, 0, 0), FVector(0.24f, 0.24f, 0.025f), MoDark); // headphones, round the neck
+		for (const float Y : { -11.f, 11.f }) { AddShape(G, Cylinder, FVector(8, Y, 107), FRotator(90, 0, 0), FVector(0.08f, 0.08f, 0.04f), Steel); }
+	}
+	else if (Id == TEXT("tove") && bSeated) { Box(G, FVector(44, 0, 85), FVector(4, 40, 2.5f), Steel, FRotator(0, 14, 0)); Box(G, FVector(39, -20, 85), FVector(9, 9, 3), Steel); }
+	else if (Id == TEXT("joss") && !bSeated) { HoldProp(&P, FMoProp::Bag); }
+	return G;
 }
 
 void AWRDirector::GuestIntro(FWRSequence& S, const FString& EventId)
@@ -1705,7 +1746,7 @@ void AWRDirector::GuestIntro(FWRSequence& S, const FString& EventId)
 	{
 		// the hips of somebody sitting are 56 cm up, and about 10 above the seat
 		FMoPlayer* P = AddPlayer(bReal, TEXT("guest"), *Id, Id == TEXT("gus") || Id == TEXT("holt") || Id == TEXT("emil") ? TEXT("stranger_male") : TEXT("stranger_female"), Where + FVector(0, 0, G.Sit > 0.f ? G.Sit - 46.f : 0.f), G.Yaw, MoDark, 1.f);
-		GuestThings(*P, Id);
+		if (USceneComponent* Things = GuestThings(*P, Id)) { SeqNamed.Add(TEXT("things"), Things); }
 		MoAct(M, *P, 0.f, G.Waits, G.Sit <= 0.f, 0.f);
 		if (Id == TEXT("tove")) { for (const float T : { 1.9f, 3.8f, 5.9f, 7.6f }) { MoAct(M, *P, T, G.Waits, false, 0.2f); } }
 		if (Id == TEXT("lucille")) { MoStop(*P, 4.6f); MoFace(*P, 6.4f, 178.f, 0.9f); }
@@ -1749,43 +1790,117 @@ void AWRDirector::GuestOutcome(FWRSequence& S, const FString& EventId, const FSt
 	const auto Aboard = [&](double X0, double X1) { MoAboard(S.During, FVector(X0, KidLane, 0)); MoAboard(S.After, FVector(X1, KidLane, 0)); };
 	/** Something of the place that comes or goes at a time. */
 	const auto Show = [&](const TCHAR* Name, float T, bool bOn) { if (const TWeakObjectPtr<USceneComponent>* C = SeqNamed.Find(Name)) { TWeakObjectPtr<USceneComponent> W = *C; MoCue(S, T, [W, bOn]() { if (W.IsValid()) { W->SetVisibility(bOn, true); } }); } };
+	/** The bar goes up for the car and comes down behind it. */
+	const auto LiftBar = [&](float Up, float Down)
+	{
+		USceneComponent* Bar = SeqNamed.FindRef(TEXT("bar")).Get();
+		if (!Bar) { return; }
+		const FVector B = Bar->GetComponentLocation();
+		MoSlide(S, Bar, Up, Up + 1.2f, B, B, FRotator::ZeroRotator, FRotator(0, 0, 80));
+		MoSlide(S, Bar, Down, Down + 1.4f, B, B, FRotator(0, 0, 80), FRotator::ZeroRotator);
+	};
 	const double Come = -560., Gone = KidMark.X + 5200.;
 
 	FMoPlayer* P = M.Player(TEXT("guest"));
 	const bool bRides = Game->GetPresentCompanions().Contains(Id); // the rules have put them in the car already
 	if (bRides)
 	{
-		// the car comes up; they walk to the back door; a door; and the place where they were, with nobody in it
-		S.Length = 12.5f;
-		const double Stop = Where.X - O.X - (Seat.X - 92.) - 40.;
-		const FVector2D Door = MoFlat(Lane(Stop + Seat.X - 92., KidLane + 142.));
+		// the car stops; they walk to their door; the place where they were, with nobody in it; and them in the car, through the window
+		const TArray<FString> Party = Game->GetPresentCompanions();
+		const int32 Mine = Party.IndexOfByKey(Id) + 1;
+		const FVector Place = CarSeat(Mine);
+		const bool bSits = G.Sit > 0.f, bCarried = Id == TEXT("sam"), bBar = Id == TEXT("holt");
+		// beside the door. At the barrier the car goes through first, and he closes it behind
+		const double Stop = Where.X - O.X - Place.X + (bBar ? 330. : -40.);
+		const FVector2D Door = MoFlat(Lane(Stop + Place.X, KidLane + 142.));
+		const FVector2D From = bCarried ? MoFlat(K + FVector(150, 76, 0)) : Spot;
 		if (P) { P->Until = 0.f; }
-		FMoPlayer* W = AddPlayer(bReal, TEXT("guest_walks"), *Id, Id == TEXT("gus") || Id == TEXT("holt") || Id == TEXT("emil") ? TEXT("stranger_male") : TEXT("stranger_female"), FVector(Spot.X, Spot.Y - (G.Sit > 0.f ? 62. : 0.), O.Z), G.Sit > 0.f || Id == TEXT("sam") ? -90.f : 180.f, MoDark, 1.f);
-		if (Id == TEXT("priya") || Id == TEXT("joss") || Id == TEXT("lucille")) { GuestThings(*W, Id); }
-		MoGo(*W, 2.6f, { Door }, 88.f);
-		MoFace(*W, 4.7f, -90.f, 0.4f);
-		W->Until = 5.8f;
-		// the one in the seat is only there once the door has shut
-		if (USceneComponent* Own = Figures.FindRef(Id).Get()) { TWeakObjectPtr<USceneComponent> F = Own; MoCue(S, 0.f, [F]() { if (F.IsValid()) { F->SetVisibility(false, true); } }); MoCue(S, 5.8f, [F]() { if (F.IsValid()) { F->SetVisibility(true, true); } }); }
-		Drive(0.f, 2.4f, Come, Stop);
-		Drive(6.6f, 12.5f, Stop, Gone);
-		Aboard(Come, Gone);
-		Sound(4.9f, TEXT("door"), 0.8f); Sound(6.f, TEXT("door"), 0.9f);
+		// their own body: the rules have already given them a seat
+		FMoPlayer* W = BorrowPlayer(Id);
+		if (!W) { return; }
+		W->Keys.Reset();
+		const float Floor = W->Z;
+		const float Off = bCarried ? 4.4f : bBar ? 5.f : bSits ? 4.6f : 2.6f;
+		const float There = MoArrive(Off, From, { Door }, 88.f), In = bCarried ? 5.6f : There + 0.9f, Inside = In + 2.2f;
+		S.Length = Inside + 5.f;
+		MoPlace(*W, 0.f, From, bSits || bCarried ? -90.f : Id == TEXT("gus") ? G.Yaw : 180.f);
+		if (bSits || bCarried)
+		{
+			W->Z = Floor + (bCarried ? 0.f : G.Sit - 46.f);
+			MoAct(M, *W, 0.02f, TEXT("hall_sit"), false, 0.f);
+			if (bSits) { MoAct(M, *W, Off - 2.6f, TEXT("hall_rise"), true, 0.4f); }
+		}
+		if (Id == TEXT("gus")) { MoAct(M, *W, 0.3f, TEXT("stamp"), false, 0.3f); Show(TEXT("glow"), 1.5f, false); } // you should never leave one going
+		if (bBar)
+		{
+			LiftBar(0.1f, 3.4f);
+			if (ChoiceId == TEXT("relieve")) { Show(TEXT("helmet"), 4.9f, true); }
+		}
+		USceneComponent* Held = GuestThings(*W, Id);
+		if (bCarried)
+		{
+			// they do not walk: somebody has got out, and bends down to them. The rest is a door
+			FMoPlayer* Help = BorrowPlayer(Party.Num() > 1 ? Party[0] : FString(TEXT("player")));
+			if (Help && Help != W)
+			{
+				Help->Keys.Reset();
+				const FVector2D Beside = From + FVector2D(-20, -74);
+				MoPlace(*Help, 0.f, MoFlat(Lane(Stop + Front + 60., KidLane + 120.)), 60.f);
+				MoGo(*Help, 0.2f, { Beside }, 90.f);
+				MoFace(*Help, 2.4f, 90.f, 0.5f);
+				MoAct(M, *Help, 3.f, TEXT("pick_up"), true, 0.4f);
+				Help->Until = In; // back in their seat, on the cut
+			}
+			Show(TEXT("glow"), In, false);
+		}
+		else
+		{
+			MoGo(*W, Off, { Door }, 88.f);
+			MoFace(*W, There - 0.2f, -90.f, 0.4f);
+		}
+		// on the cut they are in their seat
+		const FVector Sit = Lane(Stop) + Place;
+		MoPlace(*W, In, MoFlat(Sit), 0.f);
+		MoAct(M, *W, In + 0.01f, TEXT("hall_sit"), false, 0.f);
+		if (bBar || Id == TEXT("joss")) { MoAct(M, *W, Inside + 0.6f, TEXT("hall_back"), true, 0.4f, 1.f, Place.Y < 0.f); }
+		else if (Id == TEXT("agnes")) { MoAct(M, *W, Inside + 0.8f, TEXT("hall_turn"), true, 0.4f, 1.f, Place.Y > 0.f); }
+		TWeakObjectPtr<USceneComponent> Out = Held, Lap = GuestThings(*W, Id, true);
+		const float Height = (float)Sit.Z - 56.f;
+		if (Lap.IsValid()) { Lap->SetRelativeScale3D(FVector(0.001)); } // not by visibility: showing the figure shows all that is on it
+		MoCue(S, In, [this, Id, Height, Out, Lap]()
+		{
+			if (FMoPlayer* Q = Moment.IsValid() ? Moment->Player(Id) : nullptr) { Q->Z = Height; for (FMoProp& H : Q->Props) { H.DropT = -1.e5f; H.DropAt = FVector(0, 0, -4000); } }
+			if (Out.IsValid()) { Out->SetVisibility(false, true); }
+			if (Lap.IsValid()) { Lap->SetRelativeScale3D(FVector(1.0)); }
+		});
+		if (Id == TEXT("emil"))
+		{
+			// somebody else has to hold the plate
+			int32 Lap2 = Mine;
+			for (int32 i = 1; i <= Party.Num(); ++i) { if (i != Mine && FMath::Abs(CarSeat(i).X - Place.X) < 40.) { Lap2 = i; } }
+			USceneComponent* Cake = AddGroup(Root, Lane(Stop) + CarSeat(Lap2) + FVector(36, 0, 24));
+			AddShape(Cake, Cylinder, FVector::ZeroVector, FRotator::ZeroRotator, FVector(0.27f, 0.27f, 0.015f), FLinearColor(0.6f, 0.6f, 0.58f)); AddShape(Cake, Cylinder, FVector(0, 0, 5), FRotator::ZeroRotator, FVector(0.17f, 0.17f, 0.08f), FLinearColor(0.2f, 0.09f, 0.03f));
+			SeqNamed.Add(TEXT("cake"), Cake);
+			Show(TEXT("cake"), 0.f, false); Show(TEXT("cake"), In, true);
+		}
+		if (bCarried) { Drive(0.f, 0.1f, Stop, Stop); } else { Drive(0.f, 2.4f, Come, Stop); }
+		Aboard(bCarried ? Stop : Come, Stop);
+		Sound(In - 0.8f, TEXT("door"), 0.8f); Sound(In + 0.2f, TEXT("door"), 0.9f);
 		if (ChoiceId == TEXT("squeeze") || Text.Contains(TEXT("boxes")))
 		{
 			// what had to go, in a row on the road
 			for (int32 i = 0; i < 4; ++i) { Box(Root, Lane(Stop + Back - 60. - 58. * i, KidLane + 60. - 9. * (i % 2)) + FVector(0, 0, 18), FVector(44, 36, 36), FLinearColor(0.16f, 0.11f, 0.06f), FRotator(0, 8 * i - 10, 0)); }
 			for (int32 i = 0; i < 3; ++i) { AddShape(Root, Cylinder, Lane(Stop + Back - 84. - 58. * i, KidLane + 108.) + FVector(0, 0, 17), FRotator::ZeroRotator, FVector(0.2f, 0.2f, 0.34f), FLinearColor(0.12f, 0.2f, 0.28f)); }
 		}
-		if (Id == TEXT("holt"))
-		{
-			if (USceneComponent* Bar = SeqNamed.FindRef(TEXT("bar")).Get()) { const FVector B = Bar->GetComponentLocation(); MoSlide(S, Bar, 0.2f, 1.6f, B, B, FRotator::ZeroRotator, FRotator(0, 0, 80)); }
-			if (ChoiceId == TEXT("relieve")) { Show(TEXT("helmet"), 5.8f, true); }
-		}
-		if (Id == TEXT("gus") || Id == TEXT("sam")) { Show(TEXT("glow"), 5.8f, false); }
+		// the lamp in the roof
+		AddPointLight(Root, Sit + FVector(44, Place.Y < 0. ? 22 : -22, 74), MoWarm, 5.f, 420.f, false);
 		const double X = Where.X - O.X;
-		Still(0.f, Lane(X - 640., KidMark.Y + 90.) + FVector(0, 0, 142), Lane(X + 10., KidLane + 130.) + FVector(0, 0, 92), 48.f);
-		Keep(5.8f, Lane(X + 660., KidLane - 330.) + FVector(0, 0, 146), Where + FVector(-10, 30, 92), 46.f);
+		Still(0.f, bCarried ? K + FVector(-420, 40, 138) : Lane(X - 640., KidMark.Y + 90.) + FVector(0, 0, 142), bCarried ? K + FVector(130, 20, 84) : Lane(X + (bBar ? 120. : 10.), KidLane + 130.) + FVector(0, 0, 92), 48.f);
+		Still(In, Where + FVector(-430, 60, 140), Where + FVector(60, 40, 84), 44.f);
+		// the front row and whoever sits in the middle through the windshield, the others through their own window
+		const FVector Head = Sit + FVector(4, 0, 64);
+		const bool bGlass = Mine < 2 || FMath::Abs(Place.Y) < 30.;
+		Keep(Inside, bGlass ? Lane(Stop + Front + 70.) + FVector(0, Mine > 1 && Place.Y > 5. ? -50 : Place.Y < 0. ? -70 : 70, Head.Z - O.Z + 14.) : Head + FVector(80, Place.Y < 0. ? -150 : 124, 8), Head + FVector(0, 0, 3), bGlass ? 36.f : 48.f);
 		return;
 	}
 	if (Id == TEXT("tove") && ChoiceId == TEXT("pull"))
@@ -1801,45 +1916,60 @@ void AWRDirector::GuestOutcome(FWRSequence& S, const FString& EventId, const FSt
 		Box(Chain, FVector::ZeroVector, FVector((Tail - Hook).Size(), 3, 3), FLinearColor(0.05f, 0.05f, 0.055f));
 		TWeakObjectPtr<USceneComponent> WChain = Chain;
 		P->Keys.Reset();
-		MoPlace(*P, 0.f, MoFlat(K + FVector(-60, 90, 0)), -20.f);
+		MoPlace(*P, 0.f, MoFlat(K + FVector(-60, 230, 0)), -20.f); // clear of what comes backward out of the ditch
 		MoAct(M, *P, 0.2f, TEXT("wave"), false, 0.3f);
 		MoSlide(S, CarRoot, 0.f, 0.1f, Lane(Stop), Lane(Stop), FRotator::ZeroRotator, FRotator::ZeroRotator);
 		Drive(1.4f, 5.4f, Stop, Stop - 90.);
 		Sound(1.2f, TEXT("mo_spin"), 0.5f);
-		Still(0.f, K + FVector(-190, 620, 150), K + FVector(60, 20, 70), 56.f);
 		if (bSnaps)
 		{
-			S.Length = 9.f;
+			// the loose end comes back over the hood, and there was somebody beside it
+			S.Length = 11.f;
+			const double At = Stop - 70.;
+			FString Who;
+			for (const FWRPersonStatus& Q : Game->GetPeopleStatus()) { if (Who.IsEmpty() && Q.Condition.Contains(TEXT("hurt"))) { Who = Q.Id; } }
+			if (Who.IsEmpty()) { const TArray<FString> Party = Game->GetPresentCompanions(); Who = Party.Num() ? Party[0] : FString(TEXT("player")); }
+			const FVector2D Mark = MoFlat(Lane(At + Front - 30., KidLane + 150.));
+			if (FMoPlayer* Hit = BorrowPlayer(Who))
+			{
+				Hit->Keys.Reset();
+				MoPlace(*Hit, 0.f, Mark, 20.f);
+				MoAct(M, *Hit, 4.66f, TEXT("reel"), true, 0.1f);
+				MoPlace(*Hit, 6.4f, Mark, 60.f);
+				MoAct(M, *Hit, 6.41f, TEXT("hold_arm"), true, 0.f);
+			}
+			USceneComponent* Whip = AddGroup(Root, Lane(At + Front) + FVector(0, 0, 50));
+			Box(Whip, FVector(120, 0, 0), FVector(240, 4, 4), FLinearColor(0.05f, 0.05f, 0.055f));
+			SeqNamed.Add(TEXT("whip"), Whip);
+			Show(TEXT("whip"), 0.f, false); Show(TEXT("whip"), 4.6f, true);
+			const FVector End = Whip->GetComponentLocation();
+			MoSlide(S, Whip, 4.6f, 4.9f, End, End, FRotator(8, 24, 0), FRotator(160, 14, 0));
 			MoSlide(S, Truck, 2.4f, 4.6f, Down, Down + FVector(-46, -18, 12), FRotator(-13, 24, 4), FRotator(-10, 24, 3));
 			MoSlide(S, Truck, 4.62f, 5.1f, Down + FVector(-46, -18, 12), Down + FVector(14, 6, -22), FRotator(-10, 24, 3), FRotator(-17, 24, 6));
 			MoCue(S, 4.6f, [WChain]() { if (WChain.IsValid()) { WChain->SetVisibility(false, true); } });
 			Sound(4.6f, TEXT("crash"), 0.9f);
-			MoStop(*P, 3.6f); MoAct(M, *P, 4.65f, TEXT("flinch"), false, 0.1f);
+			MoStop(*P, 3.6f); MoAct(M, *P, 4.7f, TEXT("flinch"), false, 0.1f); MoFace(*P, 6.4f, 200.f, 0.8f);
 			Aboard(Stop, Stop - 90.);
-			Keep(5.6f, K + FVector(-400, 400, 138), K + FVector(180, 110, 92), 50.f);
+			Still(0.f, K + FVector(-190, 620, 150), K + FVector(60, 20, 70), 56.f);
+			Still(3.4f, FVector(Mark.X + 330., Mark.Y + 330., O.Z + 142.), FVector(Mark.X - 10., Mark.Y - 60., O.Z + 96.), 50.f);
+			Keep(6.4f, FVector(Mark.X - 400., Mark.Y + 170., O.Z + 142.), FVector(Mark.X + 150., Mark.Y + 90., O.Z + 116.), 52.f);
 			return;
 		}
 		S.Length = 14.f;
 		MoSlide(S, Truck, 2.2f, 5.6f, Down, Up, FRotator(-13, 24, 4), FRotator(0, 0, 0));
 		MoCue(S, 5.5f, [WChain]() { if (WChain.IsValid()) { WChain->SetVisibility(false, true); } });
-		P->Until = 6.2f; // at the wheel
-		MoSlide(S, Truck, 7.4f, 14.f, Up, Up + FVector(4200, -160, 0), FRotator::ZeroRotator, FRotator::ZeroRotator);
-		if (USceneComponent* Lamp = AddGroup(Truck, FVector(236, 66, 86))) { AddSpotLight(Lamp, FVector::ZeroVector, FRotator(-3, 0, 0), FLinearColor(1.f, 0.9f, 0.7f), 700.f, 5000.f, 24.f, false); TWeakObjectPtr<USceneComponent> L = Lamp; MoCue(S, 0.f, [L]() { if (L.IsValid()) { L->SetVisibility(false, true); } }); MoCue(S, 6.2f, [L]() { if (L.IsValid()) { L->SetVisibility(true, true); } }); }
-		Sound(6.8f, TEXT("engines"), 0.5f);
+		P->Until = 7.f; // at the wheel
+		// turned round on the cut: she goes back the way you came
+		const FVector Turned = Lane(KidMark.X + 160., KidLane - 270.);
+		MoSlide(S, Truck, 7.f, 7.02f, Turned, Turned, FRotator(0, 180, 0), FRotator(0, 180, 0));
+		MoSlide(S, Truck, 7.4f, 14.f, Turned, Turned - FVector(5200, 0, 0), FRotator(0, 180, 0), FRotator(0, 180, 0));
+		if (USceneComponent* Lamp = AddGroup(Truck, FVector(236, 66, 86))) { AddSpotLight(Lamp, FVector::ZeroVector, FRotator(-3, 0, 0), FLinearColor(1.f, 0.9f, 0.7f), 700.f, 5000.f, 24.f, false); TWeakObjectPtr<USceneComponent> L = Lamp; MoCue(S, 0.f, [L]() { if (L.IsValid()) { L->SetVisibility(false, true); } }); MoCue(S, 7.f, [L]() { if (L.IsValid()) { L->SetVisibility(true, true); } }); }
+		Sound(7.2f, TEXT("engines"), 0.5f);
 		Aboard(Stop, Stop - 90.);
-		Keep(6.2f, K + FVector(-620, 60, 142), K + FVector(900, -60, 70), 46.f);
+		Still(0.f, K + FVector(-190, 620, 150), K + FVector(60, 20, 70), 56.f);
+		Keep(7.f, K + FVector(760, 90, 146), K + FVector(-700, -230, 84), 46.f);
 		return;
 	}
-
-	/** The bar goes up for the car and comes down behind it. */
-	const auto LiftBar = [&](float Up, float Down)
-	{
-		USceneComponent* Bar = SeqNamed.FindRef(TEXT("bar")).Get();
-		if (!Bar) { return; }
-		const FVector B = Bar->GetComponentLocation();
-		MoSlide(S, Bar, Up, Up + 1.2f, B, B, FRotator::ZeroRotator, FRotator(0, 0, 80));
-		MoSlide(S, Bar, Down, Down + 1.4f, B, B, FRotator(0, 0, 80), FRotator::ZeroRotator);
-	};
 
 	// they stay where they are
 	const auto Resume = [&](float T) // what they were doing before you came
@@ -1848,7 +1978,7 @@ void AWRDirector::GuestOutcome(FWRSequence& S, const FString& EventId, const FSt
 		if (G.Sit > 0.f) { MoAct(M, *P, T, G.Waits, false, 0.9f); return; }
 		MoStop(*P, T);
 		MoFace(*P, T + 0.3f, Id == TEXT("priya") || Id == TEXT("joss") || Id == TEXT("holt") ? 0.f : G.Yaw, 0.9f);
-		MoAct(M, *P, T + 1.6f, Id == TEXT("joss") || Id == TEXT("holt") ? TEXT("stand_dead") : G.Waits, true, 0.8f);
+		MoAct(M, *P, T + 1.6f, Id == TEXT("holt") ? TEXT("stand_dead") : G.Waits, true, 0.8f);
 	};
 	if (P) { P->Keys.Reset(); if (G.Sit <= 0.f) { MoPlace(*P, 0.f, Spot, 180.f); } MoAct(M, *P, 0.02f, G.Sees, true, 0.f); }
 	if (ChoiceId == TEXT("follow"))
@@ -1861,8 +1991,8 @@ void AWRDirector::GuestOutcome(FWRSequence& S, const FString& EventId, const FSt
 			MoPlace(*P, 0.f, MoFlat(Lane(KidMark.X - 260.)), 0.f);
 			MoGo(*P, 0.1f, { MoFlat(Lane(KidMark.X + 180.)) }, 70.f);
 			MoPlace(*P, 7.f, MoFlat(Lane(KidMark.X + 200., KidLane + 190.)), -110.f);
-			MoAct(M, *P, 9.4f, TEXT("wave"), false, 0.5f);
-			MoFace(*P, 11.6f, 0.f, 0.8f);
+			MoAct(M, *P, 7.3f, TEXT("wave"), false, 0.3f);
+			MoFace(*P, 9.8f, 0.f, 0.8f);
 		}
 		MoSlide(S, CarRoot, 0.f, 7.f, Lane(Come - 240.), Lane(KidMark.X - 380.), FRotator::ZeroRotator, FRotator::ZeroRotator);
 		Drive(7.f, 13.f, KidMark.X - 380., Gone);
@@ -1875,7 +2005,7 @@ void AWRDirector::GuestOutcome(FWRSequence& S, const FString& EventId, const FSt
 	{
 		// out past her, on the side where nobody can see the edge
 		S.Length = 11.f;
-		const bool bDrops = Text.Contains(TEXT("right side drops"));
+		const bool bDrops = Text.Contains(TEXT("left side drops"));
 		const double Wide = KidLane - 90.;
 		if (P) { MoPlace(*P, 0.01f, Spot, 0.f); MoAct(M, *P, 0.03f, G.Waits, false, 0.f); }
 		MoSlide(S, CarRoot, 0.f, 3.f, Lane(Come), Lane(KidMark.X - 300., Wide), FRotator::ZeroRotator, FRotator(0, -3, 0));
@@ -1900,9 +2030,32 @@ void AWRDirector::GuestOutcome(FWRSequence& S, const FString& EventId, const FSt
 		// a word through the window, or something handed over. Then you go, and they stay
 		S.Length = 13.5f;
 		const double Stop = Where.X - O.X - Seat.X - 46.;
-		Drive(0.f, 2.2f, Come, Stop);
-		Drive(6.8f, 13.5f, Stop, Gone);
-		Aboard(Come, Gone);
+		// for these you have to get out
+		const bool bOut = ChoiceId == TEXT("count") || ChoiceId == TEXT("med") || ChoiceId == TEXT("bag");
+		if (bOut) { Drive(0.f, 0.1f, Stop, Stop); } else { Drive(0.f, 2.2f, Come, Stop); }
+		Drive(7.f, 13.5f, Stop, Gone);
+		Aboard(bOut ? Stop : Come, Gone);
+		if (FMoPlayer* You = bOut ? BorrowPlayer(TEXT("player")) : nullptr)
+		{
+			You->Keys.Reset();
+			You->Until = 6.8f; // back at the wheel, on the cut
+			if (ChoiceId == TEXT("count"))
+			{
+				You->Z += G.Sit - 46.f;
+				MoPlace(*You, 0.f, Spot + FVector2D(-54, 2), -90.f);
+				MoAct(M, *You, 0.02f, TEXT("hall_sit"), false, 0.f);
+				MoAct(M, *You, 1.6f, TEXT("hall_turn"), true, 0.5f, 1.f, true);
+			}
+			else
+			{
+				const FVector2D To = ChoiceId == TEXT("med") ? MoFlat(K + FVector(150, 58, 0)) : Spot + FVector2D(-8, -86);
+				MoPlace(*You, 0.f, MoFlat(Lane(Stop + Front + 40., KidLane + 110.)), 60.f);
+				MoGo(*You, 0.2f, { To }, 96.f);
+				MoFace(*You, 1.9f, 90.f, 0.5f);
+				MoAct(M, *You, 2.8f, ChoiceId == TEXT("med") ? TEXT("look_in") : TEXT("pick_up"), true, 0.4f);
+				if (ChoiceId == TEXT("bag")) { MoStop(*You, 4.6f); MoFace(*You, 4.9f, -100.f, 0.7f); MoGo(*You, 5.4f, { MoFlat(Lane(Stop + Front + 40., KidLane + 110.)) }, 100.f); }
+			}
+		}
 		if (P && G.Sit <= 0.f)
 		{
 			const FVector2D Window = MoFlat(Lane(Stop + Seat.X, KidLane + 138.));
@@ -1911,10 +2064,10 @@ void AWRDirector::GuestOutcome(FWRSequence& S, const FString& EventId, const FSt
 			MoFace(*P, 3.8f, -90.f, 0.5f);
 			MoAct(M, *P, 4.4f, Id == TEXT("joss") ? TEXT("open_hands") : TEXT("look_in"), true, 0.5f);
 			MoPlace(*P, 6.8f, Spot, Id == TEXT("lucille") || Id == TEXT("gus") ? G.Yaw : 0.f);
-			MoAct(M, *P, 6.81f, Id == TEXT("lucille") || Id == TEXT("gus") ? G.Waits : TEXT("stand_dead"), true, 0.f);
+			MoAct(M, *P, 6.81f, Id == TEXT("lucille") || Id == TEXT("gus") || Id == TEXT("joss") ? G.Waits : TEXT("stand_dead"), true, 0.f);
 		}
-		LiftBar(5.4f, 9.4f);
-		if (ChoiceId == TEXT("bag")) { Show(TEXT("bag"), 6.8f, false); }
+		LiftBar(0.2f, 9.4f);
+		if (ChoiceId == TEXT("bag")) { Show(TEXT("things"), 3.7f, false); }
 		if (ChoiceId == TEXT("med")) { Sound(3.2f, TEXT("door"), 0.6f); }
 		// what was given stands there afterwards
 		if (ChoiceId == TEXT("trade") || ChoiceId == TEXT("med"))
@@ -1941,9 +2094,12 @@ void AWRDirector::GuestOutcome(FWRSequence& S, const FString& EventId, const FSt
 	else { Drive(0.f, 5.2f, Come, KidMark.X + 3400.); }
 	Drive(5.2f, 10.5f, KidMark.X + 3400., Gone + 2600.);
 	Aboard(Come, Gone + 2600.);
-	Resume(3.f);
+	if (Id == TEXT("lucille") && P) { MoStop(*P, 3.f); MoPlace(*P, 4.8f, MoFlat(Lane(Where.X - O.X - 40., KidLane + 60.)), 0.f); MoAct(M, *P, 4.81f, TEXT("stand_dead"), true, 0.f); } // out in the road, looking after you
+	else { Resume(3.f); }
 	Sound(1.f, TEXT("engines"), 0.5f);
-	Still(0.f, Lane(Where.X - O.X + 560., KidLane - 250.) + FVector(0, 0, 138), Where + FVector(-40, -50, 96), 50.f);
+	if (Id == TEXT("holt")) { Still(0.f, K + FVector(620, 170, 142), Where + FVector(-60, -130, 90), 50.f); }
+	else if (Id == TEXT("gus")) { Still(0.f, Lane(Where.X - O.X - 420., KidLane + 300.) + FVector(0, 0, 138), Where + FVector(60, -70, 100), 56.f); }
+	else { Still(0.f, Lane(Where.X - O.X + 560., KidLane - 250.) + FVector(0, 0, 138), Where + FVector(-40, -50, 96), 50.f); }
 	Keep(4.8f, Where + FVector(-580, 50, 134), Where + FVector(520, -100, 112), 44.f);
 }
 
@@ -1963,16 +2119,19 @@ void AWRDirector::GasIntro(FWRSequence& S)
 	// they come back from the shop, one behind the other, with what there was
 	TArray<FString> Party = Game->GetPresentCompanions();
 	Party.Insert(TEXT("player"), 0);
-	const FVector2D Spots[7] = { At(232, 416), At(-66, 446), At(330, 474), At(-140, 380), At(330, 350), At(-190, 460), At(-120, 500) };
+	const FVector2D Spots[7] = { At(232, 416), At(-66, 446), At(330, 474), At(-140, 380), At(420, 370), At(-190, 460), At(-120, 520) };
 	for (int32 i = 0; i < Party.Num(); ++i)
 	{
 		FMoPlayer* P = BorrowPlayer(Party[i]);
 		if (!P) { continue; }
 		const FVector2D Spot = Spots[i % 7];
-		P->At = At(200 - 74 * (i % 3) + 30 * i, 500 + 26 * i); P->Yaw = -110.f;
+		// out of the door and along the front of the shop, not through it
+		static const float Out[7][4] = { { 200, 500, 262, 470 }, { 130, 530, -36, 470 }, { 262, 525, 360, 490 }, { 66, 505, -110, 515 }, { 350, 535, 420, 450 }, { 0, 530, -160, 530 }, { -60, 535, -90, 530 } };
+		const float* Q = Out[i % 7];
+		P->At = At(Q[0], Q[1]); P->Yaw = -110.f;
 		const float T = 0.2f + 0.5f * i;
-		MoGo(*P, T, { At(Spot.X - O.X + 30, 470), Spot }, 96.f);
-		MoFace(*P, FMath::Max(8.4f, MoArrive(T, P->At, { At(Spot.X - O.X + 30, 470), Spot }, 96.f)), MoYaw(Spot, i ? At(150, 700) : At(60, 640)), 0.8f);
+		MoGo(*P, T, { At(Q[2], Q[3]), Spot }, 96.f);
+		MoFace(*P, FMath::Max(8.4f, MoArrive(T, P->At, { At(Q[2], Q[3]), Spot }, 96.f)), MoYaw(Spot, i ? At(150, 700) : At(60, 640)), 0.8f);
 		if (i == 0) { HoldProp(P, FMoProp::Can); }
 	}
 	AddTracks({ C(Seat.X - 60, 150, 0), W(70, 190, 0), W(96, 440, 0), W(520, 520, 0), W(640, 900, 0) }, 0.7f);
@@ -2060,7 +2219,8 @@ void AWRDirector::GasOutcome(FWRSequence& S, const FString& ChoiceId, const FStr
 		Lost->Keys.Reset(); Lost->Until = -1.f;
 		for (int32 i = 0; i < Party.Num(); ++i)
 		{
-			const FVector2D Spot = i ? At(-150 + 96 * (i - 1), 150 + 40 * (i % 2)) : At(-250, 170);
+			static const float Back7[7][2] = { { -300, 150 }, { -150, 262 }, { 60, 262 }, { -20, 400 }, { 140, 300 }, { -90, 345 }, { -200, 400 } }; // between the pumps and the shop
+			const FVector2D Spot = At(Back7[i % 7][0], Back7[i % 7][1]);
 			Put(*Party[i], At(-520 - 50 * i, 420 + 60 * (i % 3)), -20.f);
 			const float T = 0.3f + 1.1f * i;
 			MoGo(*Party[i], T, { Spot }, 124.f);
@@ -2088,8 +2248,10 @@ void AWRDirector::GasOutcome(FWRSequence& S, const FString& ChoiceId, const FStr
 	MoAct(M, You, Got + 0.8f, TEXT("stand_dead"), true, 0.8f);
 	for (int32 i = 1; i < Party.Num(); ++i)
 	{
-		Put(*Party[i], At(40 + 130 * i, 380 + 50 * (i % 3)), 60.f + 70.f * i);
-		MoGo(*Party[i], 0.3f + 0.4f * i, { At(-300 + 280 * i, 560 + 90 * (i % 2)) }, 104.f);
+		static const float Seek[7][4] = { { 0, 0, 0, 0 }, { 170, 430, -120, 480 }, { 300, 480, 340, 340 }, { 430, 380, 650, 520 }, { 560, 430, 820, 560 }, { 690, 480, 960, 380 }, { 820, 380, 1040, 300 } };
+		const float* Q = Seek[i % 7];
+		Put(*Party[i], At(Q[0], Q[1]), 60.f + 70.f * i);
+		MoGo(*Party[i], 0.3f + 0.4f * i, { At(Q[2], Q[3]) }, 104.f);
 		MoPlace(*Party[i], 5.2f, At(790 + 60 * (i % 2), 260 + 120 * i), -60.f);
 		MoGo(*Party[i], 5.5f + 0.7f * i, { At(1000 - 110 * i, -210 + 90 * i) }, 112.f);
 	}
@@ -2313,8 +2475,8 @@ void AWRDirector::VoiceRoad(FWRSequence& S, const FString& ChoiceId, const FStri
 	{
 		// you kneel there. Then, behind you, through the open door, the radio
 		S.Length = 19.f;
-		AddShape(Root, Sphere, At(-36, 0, 4), FRotator(0, 14, 0), FVector(1.1f, 1.0f, 0.74f), FLinearColor(0.72f, 0.78f, 0.86f));
-		AddShape(Root, Sphere, At(-20, 18, 6), FRotator(0, 60, 0), FVector(0.8f, 0.7f, 0.92f), FLinearColor(0.72f, 0.78f, 0.86f));
+		AddShape(Root, Sphere, At(-36, 0, 4), FRotator(0, 14, 0), FVector(1.15f, 1.05f, 1.12f), FLinearColor(0.72f, 0.78f, 0.86f));
+		AddShape(Root, Sphere, At(-20, 18, 6), FRotator(0, 60, 0), FVector(0.85f, 0.75f, 1.16f), FLinearColor(0.72f, 0.78f, 0.86f));
 		const FVector2D From = MoFlat(Car + FVector(Seat.X + 150, 130, 0)), Spot = Flat(-104, -8);
 		GetOut(6.4f, [this, From, Spot](FMoPlayer& You)
 		{
@@ -2403,9 +2565,10 @@ void AWRDirector::HallIntro(FWRSequence& S)
 	const FVector O = Stages[MomentStage].Origin;
 	const auto At = [&](double X, double Y) { return FVector2D(O.X + X, O.Y + Y); };
 	S.Name = TEXT("all home");
-	S.Length = 28.f;
+	S.Length = 35.5f;
 	// outside; taken by the hand; a chair is patted; her smile, too long; every head; the clerk, and out go the lamps
-	const float Meet = 4.2f, Pat = 9.2f, Beam = 12.8f, In = 16.6f, Desk = 20.2f, Dark = 23.4f, Night = 24.8f;
+	const float Meet = 4.2f, Pat = 9.2f, Beam = 12.8f, In = 16.6f, Desk = 22.6f, Dark = 26.6f, Night = 28.f;
+	const float Chair = 10.f; // alone, nobody has a chair patted for them: from her hands straight to her smile
 
 	TArray<FString> Party = Game->GetPresentCompanions();
 	Party.Insert(TEXT("player"), 0);
@@ -2442,8 +2605,9 @@ void AWRDirector::HallIntro(FWRSequence& S)
 	Hostess->Keys.Reset(); Hostess->At = At(500, 10); Hostess->Yaw = 180.f;
 	MoAct(M, *Hostess, 0.f, TEXT("hall_beam"), true, 0.f);
 	MoAct(M, *Hostess, Meet + 1.7f, TEXT("hall_welcome"), true, 0.5f);
-	MoPlace(*Hostess, Beam, At(668, 60), MoYaw(FVector2D(668, 60), FVector2D(590, 112)));
-	MoAct(M, *Hostess, Beam + 0.01f, TEXT("hall_beam"), true, 0.f, 0.5f);
+	const float Smile = Party.Num() > 1 ? Beam : Chair;
+	MoPlace(*Hostess, Smile, At(668, 60), MoYaw(FVector2D(668, 60), FVector2D(590, 112)));
+	MoAct(M, *Hostess, Smile + 0.01f, TEXT("hall_beam"), true, 0.f, 0.5f);
 	MoPlace(*Hostess, In, At(HaPlaces[1].X, HaPlaces[1].Y), 0.f);
 	MoAct(M, *Hostess, In + 0.01f, TEXT("hall_sit"), false, 0.f);
 	if (Party.Num() > 1)
@@ -2468,7 +2632,7 @@ void AWRDirector::HallIntro(FWRSequence& S)
 			MoGo(*P, Meet + 0.05f, { At(412, 2) }, 88.f);
 			MoAct(M, *P, Meet + 2.4f, TEXT("hall_give"), true, 0.4f);
 			if (Party.Num() > 1) { MoPlace(*P, Pat, At(Seat.X, Seat.Y), 0.f); MoAct(M, *P, Pat + 0.01f, TEXT("hall_sit"), false, 0.f); }
-			MoPlace(*P, Party.Num() > 1 ? Beam : Pat, At(-260, -420), 0.f); // these are your eyes
+			MoPlace(*P, Smile, At(-260, -420), 0.f); // these are your eyes
 		}
 		else if (i == 1)
 		{
@@ -2486,13 +2650,32 @@ void AWRDirector::HallIntro(FWRSequence& S)
 	MoStill(MoCut(S, 0.f, O + FVector(-900, -170, 150), FVector::ZeroVector, O + FVector(0, 20, 150), FVector::ZeroVector, 46.f, 0.f));
 	// from here to the dark no shot looks toward the back rows: those are coats, and nobody may see it yet
 	MoStill(MoCut(S, Meet, O + FVector(388, -156, 150), FVector::ZeroVector, O + FVector(462, 6, 142), FVector::ZeroVector, 54.f, 0.f));
-	if (Party.Num() > 1) { MoStill(MoCut(S, Pat, O + FVector(424, 10, 142), FVector::ZeroVector, O + FVector(584, 172, 130), FVector::ZeroVector, 60.f, 0.f)); }
-	MoStill(MoCut(S, Party.Num() > 1 ? Beam : Pat + 0.8f, O + FVector(586, 116, 126), FVector::ZeroVector, O + FVector(664, 62, 162), FVector::ZeroVector, 46.f, 0.f));
-	MoStill(MoCut(S, In, O + FVector(436, 26, 136), FVector::ZeroVector, O + FVector(700, 18, 104), FVector::ZeroVector, 66.f, 0.f));
+	if (Party.Num() > 1) { MoStill(MoCut(S, Pat, O + FVector(420, 6, 146), FVector::ZeroVector, O + FVector(578, 178, 116), FVector::ZeroVector, 62.f, 0.f)); }
+	MoStill(MoCut(S, Smile, O + FVector(586, 116, 126), FVector::ZeroVector, O + FVector(664, 62, 162), FVector::ZeroVector, 46.f, 0.f));
+	MoStill(MoCut(S, In, O + FVector(408, 0, 190), FVector::ZeroVector, O + FVector(700, 20, 96), FVector::ZeroVector, 84.f, 0.f));
 	MoStill(MoCut(S, Desk, O + FVector(520, 6, 124), FVector::ZeroVector, O + FVector(900, 0, 108), FVector::ZeroVector, 38.f, 0.f));
 	const FVector Eye(1010, 100, 142), Look(560, -10, 102);
 	MoStill(MoCut(S, Night, O + Eye, FVector::ZeroVector, O + Look, FVector::ZeroVector, 62.f, 0.f));
 	DiHold(S.After, Eye, Look, 62.f);
+	// it is all said here, and not again on the page behind it. He and she answer while they are in the picture; the lamps go when the clerk says so
+	{
+		struct FSaid { const TCHAR* Key; float T; };
+		const FSaid When[] = { { TEXT("Good evening"), 4.8f }, { TEXT("All settled"), Desk + 0.1f }, { TEXT("still looking at us"), In + 1.3f } };
+		float Next = 0.4f; int32 Homes = 0;
+		for (const FString& Para : Game->GetScreen().Paras)
+		{
+			for (const FWRLine& L : WRLines::Split(Para, Game->FindTemplate(Para), NameToId))
+			{
+				float From = Next;
+				for (const FSaid& W : When) { if (L.Text.Contains(W.Key)) { From = FMath::Max(From, W.T); } }
+				if (L.Text.StartsWith(TEXT("All home"))) { From = FMath::Max(From, Homes++ ? 14.4f : 11.2f); }
+				FWRSeqSub Sub; Sub.Line = L; Sub.Who = L.Speaker; Sub.T0 = From; Sub.T1 = From + 1.4f + 0.055f * L.Text.Len();
+				S.Subs.Add(Sub);
+				Next = Sub.T1;
+			}
+		}
+		S.bTextShown = Homes > 0;
+	}
 	const FString Stage = MomentStage;
 	// the lamps go, the smiles stay: nothing in those faces moves from here on
 	MoCue(S, Dark, [this, Stage]() { DouseLamps(Stage, true); for (const TCHAR* L : HaLocals) { SetMood(L, nullptr, true); } SetMood(TEXT("clerk"), nullptr, true); });
@@ -2504,6 +2687,8 @@ void AWRDirector::HallIntro(FWRSequence& S)
 	MoCue(S, Meet, [Room]() { Room(TEXT("wind1"), 0.35f, 0.25f); });
 	Sound((Party.Num() > 1 ? Pat : In) + 0.5f, TEXT("chair"), 0.5f);
 	MoCue(S, In + 0.7f, [Room]() { Room(TEXT("wind1"), 0.2f, 1.f); });
+	Sound(10.4f, TEXT("all_home"), 0.6f); // she has asked, and the whole room says it
+	MoCue(S, Dark, [this]() { HushNow(); });
 	Sound(Dark, TEXT("click"), 0.7f);
 	MoCue(S, Dark, [Room]() { Room(TEXT("wind1"), 0.05f, 0.f); });
 	MoCue(S, Night + 0.6f, [Room]() { Room(TEXT("wind1"), 0.35f, 1.f); });
@@ -2595,7 +2780,7 @@ void AWRDirector::HallOutcome(FWRSequence& S, const FString& ChoiceId, const FSt
 		MoAct(M, *Man, 8.4f, TEXT("hall_rise"), true, 0.4f, 0.42f);
 		MoAct(M, *Clerk, 0.f, TEXT("hall_fold"), false, 0.5f);
 		Still(0.f, FVector(960, -80, 134), FVector(590, 90, 126), 46.f);
-		Still(7.f, FVector(650, 30, 128), FVector(490, -122, 124), 52.f);
+		Still(7.f, FVector(470, 60, 128), FVector(503, -116, 126), 50.f); // from the side: the coats behind him are for the lamp
 		Still(13.6f, FVector(700, 40, 122), FVector(945, 0, 106), 36.f);
 		Keep(16.6f, Front, Across + FVector(0, 0, 14), 62.f);
 	}
@@ -2614,7 +2799,7 @@ void AWRDirector::HallOutcome(FWRSequence& S, const FString& ChoiceId, const FSt
 		for (FMoPlayer* Q : Party) { if (Q != You && Q != Lost && FMath::Abs(Q->At.Y - Lost->At.Y - 60 * Side) < 6) { MoPlace(*Q, Cut, Lost->At + FVector2D(-54, 64 * Side), (float)(Side * -48.)); } } // up, and behind them
 		MoAct(M, *Lost, Cut + 2.f, TEXT("hall_turn"), true, 0.5f, 0.8f, Side < 0);
 		MoAct(M, *Lost, 13.4f, TEXT("hall_sit"), false, 1.4f);
-		Keep(Cut, FVector(P.X + 88, P.Y - 16 * Side, 126), FVector(P.X, P.Y + 22 * Side, 114), 76.f);
+		Keep(Cut, FVector(P.X + 88, P.Y - 16 * Side, 128), FVector(P.X, P.Y + 22 * Side, 126), 76.f);
 	}
 	else if (ChoiceId == TEXT("answer"))
 	{
@@ -2900,7 +3085,7 @@ void AWRDirector::BoxOutcome(FWRSequence& S, const FVector& C, const FString& Ch
 		Wide(7.2f);
 		if (bGone)
 		{
-			Show(TEXT("last"), 7.2f, false); Later(AddPieBox(Crate, FVector(46, 0, 28), 262.f, 1), 7.2f);
+			Show(TEXT("last"), 10.4f, false); Later(AddPieBox(Crate, FVector(46, 0, 28), 262.f, 1), 10.4f); // not before the fork has been heard
 			Sound(8.4f, TEXT("mo_scratch"), 0.35f); Sound(9.3f, TEXT("mo_scratch"), 0.35f);
 			Keep(10.4f, Near, Last, 46.f);
 		}
