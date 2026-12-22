@@ -175,6 +175,8 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	Toward.Z = 0.f;
 	const FVector Line = Toward.GetSafeNormal();
 	Toward = Line.RotateAngleAxis(26.f, FVector::UpVector);
+	// how far the camera aims below the head, in degrees: more of it lifts the face, and the black bar at the top takes the hair
+	const float Below = Tune(TEXT("cam.below"), 1.f);
 	if (bLookReal && Fig->GetAttachParent() == RealBus && RealBus)
 	{
 		// pinned at the wheel: from the hole where the windscreen was
@@ -190,7 +192,7 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 		// at the wheel of a wreck that belongs to the place: through its windscreen
 		const FVector Face = RealBase.FindRef(FocusId)->GetBoneLocation(TEXT("head"));
 		OutPos = Face + Fig->GetForwardVector() * 300.f + Fig->GetRightVector() * 60.f + FVector(0, 0, 20.f);
-		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= 3.f;
+		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= Below;
 		OutFOV = 32.f; OutFocus = FVector::Dist(OutPos, Face);
 		return true;
 	}
@@ -203,7 +205,7 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 		const float Side = In.Y < 0.f ? -1.f : 1.f;
 		const FVector Face = Car.TransformPosition(In);
 		OutPos = Car.TransformPosition(In + (bFront ? FVector(330.f, Side * 60.f, 12.f) : FVector(95.f, Side * 280.f, 6.f)));
-		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= 3.f;
+		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= Below;
 		OutFOV = bTenseShot ? 32.f : 26.f; OutFocus = FVector::Dist(OutPos, Face);
 		return true;
 	}
@@ -227,7 +229,7 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	// nearer because of a wall or somebody in the way: a wider lens, so that the face stays as large
 	OutFOV = bLookReal && !bSeatedFig ? FMath::RadiansToDegrees(2.f * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Lens0 * 0.5f)) * 320.f / Far)) : Lens0;
 	const float Wider = OutFOV / Lens0;
-	OutRot.Pitch -= (bLookReal ? 3.f : 5.f) * Wider; // the lower third of the frame belongs to the text
+	OutRot.Pitch -= (!bLookReal ? 5.f : bEndingLayout ? 3.f : bTenseShot ? Below * 2.f : Below) * Wider; // the lower third of the frame belongs to the text
 	if (bLookReal && !bSeatedFig && !bEndingLayout)
 	{
 		// Calm: the room in the picture is in front of the face. Tense: it is behind the head, where they cannot see
