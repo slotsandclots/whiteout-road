@@ -16,7 +16,12 @@ mid=(np.abs(R[:,0])<.012)&(np.abs(R[:,1]+.02)<.09)&(R[:,2]<.95)&(A[:,2]>.55); we
 lift=max(0,cr-web); R[:,2]+=lift*np.exp(-(R[:,0]/.040)**2)*np.clip((cr+.12-R[:,2])/(.12+lift),0,1)*(R[:,2]>web-.12); A=A.copy()       # the cloth between the thighs goes up to where the legs part
 R=trouser_folds(A,R,F,1.5*np.clip((1.0-A[:,2])/.04,0,1)); n=normals(R,F); hemd=A[:,2]-.055; R2=R+n*(.0016*np.clip(1-np.abs(hemd-.014)/.016,0,1)**.5)[:,None]
 fc=np.array([A[list(f)].mean(0) for f in F]); sx=fc[:,0]>0; lx=np.interp(fc[:,2],[.05,.5,.93],[.141,.123,.10]); yy=np.interp(fc[:,2],[.05,.5,.93,1.08],[.02,-.02,-.02,-.03]); reg=sx*2+(fc[:,1]<yy)
-uv=unwrap(R2,F,reg); d0=hemd[np.array([f[0] for f in F])]; X=thick(R2,F,uv,w,.0035,d0<.05); store('pants',X[0],X[1],X[2],X[3],'M_%s_Pants'%WHO.title()); print('pants',len(X[0]),sum(len(f)-2 for f in X[1]))
+uv=unwrap(R2,F,reg); d0=hemd[np.array([f[0] for f in F])]
+TOP={'irene':.62,'vivian':.52}.get(WHO)
+if TOP:       # nothing under a closed long coat, so nothing can come through it
+    kf=np.array([A[list(f),2].max()<TOP for f in F]); cor=np.cumsum([0]+[len(f) for f in F]); uv_=np.concatenate([uv[cor[i]:cor[i+1]] for i in np.nonzero(kf)[0]]); F_=[f for f,k in zip(F,kf) if k]; u_=np.unique(np.concatenate([np.array(f) for f in F_])); ix={int(i):k for k,i in enumerate(u_)}; X=thick(R2[u_],[tuple(ix[i] for i in f) for f in F_],uv_,w[u_],.0035,d0[kf]<.05)
+else: X=thick(R2,F,uv,w,.0035,d0<.05)
+store('pants',X[0],X[1],X[2],X[3],'M_%s_Pants'%WHO.title()); print('pants',len(X[0]),sum(len(f)-2 for f in X[1]))
 SZ=2048; ax=np.abs(A[:,0]); sidey=A[:,1]-np.interp(A[:,2],[.05,.5,.93,1.08],[.02,-.02,-.02,-.03])
 (p,sd),mask,tx=raster(uv,F,[A,sidey],SZ); x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; lxx=np.interp(z,[.05,.5,.93],[.141,.123,.10]); outer=x>lxx
 L=lambda d,at:np.exp(-((d-at)/.0011)**2); 

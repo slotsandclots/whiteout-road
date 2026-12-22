@@ -16,6 +16,7 @@ for s in(1,-1):
     q,n=c.hit(s*.138,1.042,.0265); c.disc(q,n,.0075,.0035,(.95,.95))
 c.patch(.115,1.300,.105,.120,.0050,(.54,.25,.20,.24),puff=.006); c.patch(.115,1.352,.112,.040,.0125,(.54,.51,.20,.08),t=.004); q,n=c.hit(.115,1.342,.016); c.disc(q,n,.0065,.003,(.95,.95))
 c.patch(0,1.235,.095,.115,.004,(.78,.25,.19,.24),t=.0015,back=True)           # licence tag on the back
+c.knit_cuffs((0.02, 0.985, 0.6, 0.012))
 c.put(uv,.006)
 # --- cloth
 SZ=2048; (p,h,k,nk,al),mask,tx=raster(uv,c.F,[c.A,c.dH,c.dC,c.dN,c.along],SZ); x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; S=c.S; sl=(al>.035)&(x>S[0]+.015); arm=np.where(x>S[0]-.02,np.abs(al-.035),1)
@@ -35,4 +36,4 @@ for rx,ry,rw,rh,wm,hm in((.02,.25,.23,.26,.15,.165),(.27,.25,.23,.26,.15,.165),(
     e=np.minimum(np.minimum(xx-rx,rx+rw-xx)*wm/rw,np.minimum(yy-ry,ry+rh-yy)*hm/rh); i=e>-.004; l=np.where(i,np.maximum(stitch(e,.005),stitch(e,.011)),0); w=np.where(i,np.exp(-np.clip(e,0,1)/.003),0); d=np.where(i,np.clip(.35*np.clip(noise(SZ,30,7),0,2)+.4*np.exp(-np.clip(yy-ry,0,1)/.05),0,1),0); C_=C_+(np.array([.085,.05,.028])-C_)*(.35*d+.12*w)[...,None]; C_*=(1-.3*l)[...,None]; H-=.0008*l
 m=(xx>.77)&(yy>.24)&(yy<.50); C_[m]=[.62,.60,.54]; q=m&(np.abs((yy*46)%1-.5)<.16)&(xx>.80)&(xx<.95)&(yy<.41); C_[q]=[.05,.05,.05]; q=m&(yy>.44)&(yy<.475)&(xx>.80)&(xx<.95); C_[q]=[.10,.16,.09]; ro[m]=.35; H[m]=0
 m=(yy>.65)&(yy<.885)&(xx<.44); u_,v_=(xx-.02)/.40*.34,(yy-.66)/.22*.27; b1=(np.sin(u_*2*np.pi/.030)>.1)*1.; b2=(np.sin(v_*2*np.pi/.030)>.1)*1.; q=np.array([.018,.050,.032])*(1-.42*(b1+b2))[...,None]*(1+.06*wv)[...,None]+np.array([.20,.17,.10])*((np.abs(np.sin(u_*np.pi/.030+.4))<.035)|(np.abs(np.sin(v_*np.pi/.030+.4))<.035))[...,None]*.5; C_[m]=q[m]; H[m]=(.00005*wv)[m]
-m=(xx>.9)&(yy>.9); C_[m]=[.10,.095,.09]; me[m]=.8; ro[m]=.42; H[m]=0; save('Dale_JacketTrim',np.clip(C_,0,1),H,ro,.0007,1,me)
+m=(xx>.9)&(yy>.9); C_[m]=[.10,.095,.09]; me[m]=.8; ro[m]=.42; H[m]=0; ribs(C_,H,xx,yy,(0.02, 0.985, 0.6, 0.012),(0.02, 0.02, 0.022)); save('Dale_JacketTrim',np.clip(C_,0,1),H,ro,.0007,1,me)

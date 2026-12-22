@@ -10,6 +10,6 @@ def depth(P): return np.clip((P[:,2]-line(P))/.040,0,1)
 def brows(P,used,rise,thin): X=np.abs(P[:,0]); return used&(P[:,1]<-.06)&(X>.013)&(X<.052)&(np.abs(P[:,2]-(rise+.10*(X-.013)-11*np.clip(X-.034,0,1)**2))<thin)
 def smooth_goal(tie,part,strong):
     def g(p,n):
-        d=tie-p; d/=np.linalg.norm(d,axis=1,keepdims=True); x=p[:,0]-part; k=np.exp(-(x/.028)**2)*np.clip((.035-p[:,1])/.06,0,1)*strong; d=d.copy(); d[:,0]+=np.where(x>=0,1,-1)*k; return d
+        d=tie-p; d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-6; x=p[:,0]-part; k=np.exp(-(x/.028)**2)*np.clip((.035-p[:,1])/.06,0,1)*strong; d=d.copy(); d[:,0]+=np.where(x>=0,1,-1)*k; return d
     return g
 sx=lambda p:np.sign(p[0]) if abs(p[0])>.001 else 1
