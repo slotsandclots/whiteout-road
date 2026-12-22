@@ -811,7 +811,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	AddRealLamps(Bus, TEXT("bus"), 120.f, 1.2f, 0.f);
 	TArray<TWeakObjectPtr<UPointLightComponent>> Lamps;
 	for (int32 i = -2; i <= 2; ++i) { Lamps.Add(AddPointLight(Bus, FVector(i * 200.f, 0, 205), FLinearColor(1.f, 0.82f, 0.60f), 3.2f, 460.f)); }
-	AddPointLight(Bus, FVector(505, -55, 128), FLinearColor(1.f, 0.72f, 0.45f), 0.22f, 200.f); // the dashboard
+	AddPointLight(Bus, FVector(505, -55, 128), FLinearColor(1.f, 0.72f, 0.45f), 0.08f, 200.f); // the dashboard
 	// the glow on the lamps, for whoever looks into them
 	TArray<TWeakObjectPtr<USceneComponent>> Glows;
 	{
@@ -1144,7 +1144,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			if (C->GetVisibleFlag() != bOn) { C->SetVisibility(bOn); }
 			if (!bOn) { continue; }
 			C->SetWorldLocation(X.P + X.V * (T - X.Born)); C->SetWorldScale3D(FVector(FMath::Lerp(X.Size0, X.Size1, FMath::Sqrt(A)) / 100.f));
-			Thick(C, FLinearColor(0.26f, 0.29f, 0.34f), 0.5f * X.Opacity * FMath::SmoothStep(0.f, 0.12f, A)); Face(C, i * 1.3f);
+			Thick(C, FLinearColor(0.26f, 0.29f, 0.34f), 0.5f * X.Opacity * FMath::SmoothStep(0.f, 0.12f, A) * FMath::SmoothStep(90.f, 230.f, (float)FVector::Dist(C->GetComponentLocation(), Eye))); Face(C, i * 1.3f); // never so close that its edge shows
 		}
 		// banks of snow coming at the glass, faster and thicker
 		const float Deep = FMath::SmoothStep(Driver - 1.f, Road + 1.6f, T);

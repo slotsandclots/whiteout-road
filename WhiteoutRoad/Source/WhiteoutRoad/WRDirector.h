@@ -316,6 +316,8 @@ private:
 	float Say(FWRSequence& S, const FString& Id, float At);
 	float VoicePan(const FString& Who) const;
 	float LeaverT = 0.f;
+	/** The shot of the last picture, to notice a cut. */
+	int32 SeqCamWas = INDEX_NONE;
 	/** The wreck opening plays: the snow comes thick and hard. */
 	bool bRealStorm = false;
 	/** An acted intro written as data, data/intro_<opening>.json (WRIntro.cpp). Null if this opening has none. */
