@@ -1061,8 +1061,8 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		TurnTo(*Party[0], 0, Cut - 0.6f, Seat.X, Seat.Y);
 		for (int32 i = 1; i < FMath::Min(Party.Num(), 3); ++i) { TurnTo(*Party[i], DiSeatOf(i), Cut + 0.7f * i, 664, 112); }
 		if (Party.Num() > 1) { TurnTo(*Party[0], 0, Cut + 2.8f, 704, 20); TurnTo(*Party[1], 2, Cut + 3.4f, 576, 108); }
-		Still(Cut, FVector(772, 228, 146), FVector(624, 88, 106), 48.f);
-		DiHold(S.After, FVector(772, 228, 146), FVector(624, 88, 118), 48.f);
+		Still(Cut, FVector(772, 236, 152), FVector(634, 92, 96), 54.f);
+		DiHold(S.After, FVector(772, 236, 152), FVector(634, 92, 102), 54.f);
 		// steam, over a full cup
 		const FVector Cup = One->GetComponentTransform().TransformPosition(FVector(-6, 0, 10));
 		TArray<TWeakObjectPtr<USceneComponent>> Steam;
