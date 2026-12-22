@@ -33,11 +33,11 @@ def sculpt(P):
     return P+D
 def strands(P,N,Wrow,mask,n,length,direc,seed,width=.0006,segs=4,lift=.35,curl=.0015,gravity=0):
     """ribbons rooted on masked vertices. direc(p,n)->direction. returns P,F,uv,root vertex per point"""
-    r=np.random.default_rng(seed); ids=np.nonzero(mask)[0]; pick=r.choice(ids,n); T3=[];F=[];U=[];R=[]
+    r=np.random.default_rng(seed); ids=np.nonzero(mask)[0]; tree=cKDTree(P); ar=tree.query(P[ids],6)[0][:,1:].mean(1)**2; pick=r.choice(ids,n,p=ar/ar.sum()); wild=.06 if width<.0004 else .2; T3=[];F=[];U=[];R=[]
     tree=cKDTree(P)
     for q,i in enumerate(pick):
-        j=r.choice(tree.query(P[i],6)[1]); t=r.random(); p=P[i]*(1-t)+P[j]*t; nn=N[i]; d=np.array(direc(p,nn),float); d-=nn*(d@nn); d/=np.linalg.norm(d)+1e-9
-        d=d+r.normal(0,.2,3); L=length(p)*r.triangular(.45,.95,1.15); v=nn*lift+d; v/=np.linalg.norm(v); st=L/segs; c=p-nn*.0008; base=len(T3); tw=r.uniform(-.7,.7); cv=r.normal(0,1,3)
+        j=r.choice(tree.query(P[i],6)[1]); t=r.random(); j2=r.choice(tree.query(P[i],6)[1]); t2=r.random()*(1-t); p=P[i]*(1-t-t2)+P[j]*t+P[j2]*t2; nn=N[i]; d=np.array(direc(p,nn),float); d-=nn*(d@nn); d/=np.linalg.norm(d)+1e-9
+        d=d+r.normal(0,wild,3); L=length(p)*r.triangular(.45,.95,1.15); v=nn*lift+d; v/=np.linalg.norm(v); st=L/segs; c=p-nn*.0008; base=len(T3); tw=r.uniform(-.7,.7)*(wild>.1); cv=r.normal(0,1,3)*(wild>.1)
         for k in range(segs+1):
             f=k/segs; side=np.cross(v,nn); side/=np.linalg.norm(side)+1e-9; side=side*math.cos(tw)+nn*math.sin(tw)
             wd=width*(1-f**2*.85)

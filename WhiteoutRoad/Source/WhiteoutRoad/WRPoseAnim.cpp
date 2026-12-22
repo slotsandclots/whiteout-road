@@ -213,6 +213,7 @@ bool FWRFaceProxy::Evaluate(FPoseContext& Output)
 		FAnimationPoseData Data(Clip);
 		Mood->GetAnimationPose(Data, FAnimExtractContext((double)FMath::Fmod(FMath::Max(0.f, Now), Mood->GetPlayLength()), false, {}, true));
 		Output.Curve.CopyFrom(Clip.Curve);
+		if (Feel < 1.f) { Clip.Curve.ForEachElement([this, &Output](const UE::Anim::FCurveElement& E) { Output.Curve.Set(E.Name, E.Value * Feel); }); }
 	}
 	const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
 	for (const FCompactPoseBoneIndex I : Output.Pose.ForEachBoneIndex())
@@ -229,21 +230,22 @@ bool FWRFaceProxy::Evaluate(FPoseContext& Output)
 	{
 		for (const TCHAR* E : Ends) { const FName C(*(FString(TEXT("CTRL_expressions_")) + Name + E)); Output.Curve.Set(C, FMath::Clamp(bReplace ? V : Output.Curve.Get(C) + V, 0.f, 1.f)); }
 	};
+	const float Say = 0.5f * (1.f + Feel); // speech must stay readable
 	if (Mouth.Loud > 0.001f || Mouth.Open > 0.001f)
 	{
-		Both(TEXT("jawOpen"), { TEXT("") }, 0.5f * Mouth.Open * (1.f - 0.85f * Mouth.Shut), false);
-		Both(TEXT("mouthLowerLipDepress"), { TEXT("L"), TEXT("R") }, 0.42f * Mouth.Open * (1.f - Mouth.Shut) * (1.f - 0.6f * Mouth.Round), false);
-		Both(TEXT("mouthUpperLipRaise"), { TEXT("L"), TEXT("R") }, 0.2f * Mouth.Open * (1.f - Mouth.Shut), false);
-		Both(TEXT("mouthFunnel"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.55f * Mouth.Round, false);
-		Both(TEXT("mouthLipsPurse"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.3f * Mouth.Round, false);
-		Both(TEXT("mouthStretch"), { TEXT("L"), TEXT("R") }, 0.35f * Mouth.Wide, false);
+		Both(TEXT("jawOpen"), { TEXT("") }, Say * 0.5f * Mouth.Open * (1.f - 0.85f * Mouth.Shut), false);
+		Both(TEXT("mouthLowerLipDepress"), { TEXT("L"), TEXT("R") }, Say * 0.42f * Mouth.Open * (1.f - Mouth.Shut) * (1.f - 0.6f * Mouth.Round), false);
+		Both(TEXT("mouthUpperLipRaise"), { TEXT("L"), TEXT("R") }, Say * 0.2f * Mouth.Open * (1.f - Mouth.Shut), false);
+		Both(TEXT("mouthFunnel"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, Say * 0.55f * Mouth.Round, false);
+		Both(TEXT("mouthLipsPurse"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, Say * 0.3f * Mouth.Round, false);
+		Both(TEXT("mouthStretch"), { TEXT("L"), TEXT("R") }, Say * 0.35f * Mouth.Wide, false);
 		Both(TEXT("mouthLipsTogether"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.9f * Mouth.Shut, false);
-		Both(TEXT("browRaiseIn"), { TEXT("L"), TEXT("R") }, 0.16f * Mouth.Loud, false);
+		Both(TEXT("browRaiseIn"), { TEXT("L"), TEXT("R") }, Say * 0.16f * Mouth.Loud, false);
 	}
 	if (FMath::Abs(EyeYaw) > 0.5f || FMath::Abs(EyePitch) > 0.5f)
 	{
-		Both(TEXT("eyeLookRight"), { TEXT("L"), TEXT("R") }, FMath::Clamp(EyeYaw / 40.f, 0.f, 0.8f), true);
-		Both(TEXT("eyeLookLeft"), { TEXT("L"), TEXT("R") }, FMath::Clamp(-EyeYaw / 40.f, 0.f, 0.8f), true);
+		Both(TEXT("eyeLookRight"), { TEXT("L"), TEXT("R") }, FMath::Clamp(EyeYaw / 40.f, 0.f, 0.55f), true);
+		Both(TEXT("eyeLookLeft"), { TEXT("L"), TEXT("R") }, FMath::Clamp(-EyeYaw / 40.f, 0.f, 0.55f), true);
 		Both(TEXT("eyeLookUp"), { TEXT("L"), TEXT("R") }, FMath::Clamp(EyePitch / 35.f, 0.f, 0.8f), true);
 		Both(TEXT("eyeLookDown"), { TEXT("L"), TEXT("R") }, FMath::Clamp(-EyePitch / 35.f, 0.f, 0.8f), true);
 	}

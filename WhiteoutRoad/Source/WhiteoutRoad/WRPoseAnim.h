@@ -84,6 +84,8 @@ struct FWRFaceProxy : public FAnimInstanceProxy
 	float Now = 0.f, EyeYaw = 0.f, EyePitch = 0.f;
 	/** How large the head is on this body: a child's head is nearly as large as a grown person's. */
 	float HeadSize = 1.f;
+	/** How much of a mood and of speech reaches the face. The clips were acted by grown-ups; on a small face the same movement is a grimace. */
+	float Feel = 1.f;
 	int32 HeadBone = INDEX_NONE;
 	bool bHeld = false;
 	FWRMouth Mouth;
@@ -101,6 +103,7 @@ public:
 	/** Another mood at once, so on a cut or in the dark. Held: the face stays as it is, and nothing in it moves any more. */
 	void Wear(UAnimSequence* InMood, bool bHeld) { FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); if (InMood) { Mood = InMood; P.Mood = InMood; } P.bHeld = bHeld; }
 	void SizeHead(float Size) { GetProxyOnGameThread<FWRFaceProxy>().HeadSize = Size; }
+	void SoftenFace(float Share) { GetProxyOnGameThread<FWRFaceProxy>().Feel = Share; }
 	void Speak(const FWRMouth& M) { GetProxyOnGameThread<FWRFaceProxy>().Mouth = M; }
 	/** Degrees, to the person's right and up. */
 	void LookWithEyes(float Yaw, float Pitch) { FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); P.EyeYaw = Yaw; P.EyePitch = Pitch; }

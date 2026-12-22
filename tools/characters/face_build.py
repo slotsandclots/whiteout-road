@@ -26,7 +26,7 @@ for l in range(8):
     hr&=~((X>.074)&(y<.034)); hr&=(y>.020)|((y<-.012)&(X<.074)); st=fr&(z<1.62)&(z>1.572)&(X<.07)&~((X<.03)&(np.abs(z-1.617)<.008))|used&(y<-.02)&(y>-.09)&(X>.045)&(z<1.645)&(z>1.585)
     sx=lambda p:np.sign(p[0]) if abs(p[0])>.001 else 1
     sets=[(sides,int(3600*k),lambda p:.0125+.013*min(abs(p[0])/.034,1)-.25*max(0,1.632-p[2]),lambda p,n:(sx(p)*(.06+34*abs(p[0])),-.35,-.95),11,wd*.72,.42,2.4),
-          (br,int(420*k),lambda p:.0095,lambda p,n:(sx(p)*1.,0,.30-14*max(0,abs(p[0])-.03)),12,wd*.8,.55,.3),
+          (br,int(800*k),lambda p:.0095,lambda p,n:(sx(p)*1.,0,.30-14*max(0,abs(p[0])-.03)),12,wd*.55,.10,.2),
           (hr,int(4200*k),lambda p:.013,lambda p,n:(0,.75,-.9),13,wd*.95,.22,.5),(st,int(1500*k),lambda p:.0022,lambda p,n:(0,-.2,-1),14,wd*.38,.5,0)]
     HP,HF,HU,HR,nn=[],[],[],[],len(o.data.vertices)
     for g,(ms,n,L,d,sd,w_,lf,gv) in enumerate(sets):

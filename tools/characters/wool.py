@@ -7,7 +7,13 @@ def fold_line(v,top,mid): return mid+(top-mid)*(1-v)**1.05
 def lapels(c,zt,zb,top,mid,width,rect,inner):
     """the V of the opening: what shows inside, and the two turned-back fronts"""
     vs=np.linspace(0,1,34); z=lambda v:zt+(zb-zt)*v
-    G=np.array([[c.hit(mid*0+x,z(v),.0030)[0] for x in np.linspace(-fold_line(v,top,.004)-.012,fold_line(v,top,.004)+.012,13)] for v in vs]); G=np.concatenate([[G[0]+[0,.020,.024]],[G[0]+[0,.006,.012]],G]); c.sheet(G,inner,t=.0015)
+    NS=int(D['sizes'][0]); KP=np.load(WORK+'coat_sim.npz')['Q'][:NS]; kn=BVHTree.FromPolygons([tuple(q) for q in KP],[tuple(int(i) for i in t) for t in T[(T<NS).all(1)]]); sm_=lambda t:(lambda t:t*t*(3-2*t))(np.clip(t,0,1)); vi=np.r_[np.linspace(-.33,-.03,12),vs]
+    def inside(x,v):        # below the neck it fills the opening of the coat, above that it slopes back to the sweater, so the two become one
+        if v>=0: return c.hit(x,z(v),.0030)[0]
+        q=c.hit(x,z(0),.0030)[0]; h=kn.ray_cast(Vector((x,-.7,z(v))),Vector((0,1,0))); k=sm_(-v/.30); y=h[0][1]-.0005 if h[0] else q[1]+.06; return np.array([x,q[1]*(1-k)+y*k,z(v)])
+    G=np.array([[inside(x,v) for x in np.linspace(-fold_line(max(0,v),top,.004)-.012,fold_line(max(0,v),top,.004)+.012,13)] for v in vi]); G[0]+=[0,.006,0]
+    for _ in range(2): G[1:-1]=.5*G[1:-1]+.25*(G[2:]+G[:-2])
+    c.sheet(G,inner,t=.0015)
     for s in(1,-1):
         us=np.linspace(0,1,12); H=[]
         for v in vs:
