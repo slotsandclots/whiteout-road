@@ -35,3 +35,7 @@ Rules: only stop programs you started; never touch `Saved\SaveGames`; test with 
 12. **Clean up** test pictures, temp files, logs and intermediates; look inside anything you didn't create before removing it. Report disk size, also of `/Game/Outfits` (no longer used, don't delete yet).
 
 Report after 1, 3, 4 and 6, then when something is broken or at the end. The scene with Walt pinned at the wheel waits until it is asked for. The long voice recording waits until it is asked for: the style is approved, but the text and the new voice maker are not finished.
+
+**Five sound recordings (about 16 MB; Noble's yes on a card, Dec 22 20:12 UTC).** Light work, no Unreal and no graphics card. From branch `wip/recordings-2`:
+`powershell -ExecutionPolicy Bypass -File tools\sound\recordings\fetch.ps1 -List list-2.json -MaxMB 30 -To "F:\Whiteout Road\_recordings"`
+Commit the files as they are to a new branch `recordings-files-2`, folder `recordings/`, and push it (never merged). Then delete the folder on the PC. A file that fails is left out; no replacement from elsewhere.

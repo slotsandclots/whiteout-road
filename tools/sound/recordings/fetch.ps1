@@ -1,10 +1,10 @@
-# Fetches the recordings of tools/sound/recordings/list.json into a folder. All of them are CC0. Nothing else is downloaded.
+# Fetches the recordings of tools/sound/recordings/list.json (or -List list-2.json) into a folder. All of them are CC0. Nothing else is downloaded.
 #   powershell -ExecutionPolicy Bypass -File tools\sound\recordings\fetch.ps1 -To "F:\Whiteout Road\_recordings"
-param([string]$To = "_recordings", [double]$MaxMB = 90)
+param([string]$To = "_recordings", [double]$MaxMB = 90, [string]$List = "list.json")
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 New-Item -ItemType Directory -Force $To | Out-Null
-$list = Get-Content (Join-Path $PSScriptRoot 'list.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$list = Get-Content (Join-Path $PSScriptRoot $List) -Raw -Encoding UTF8 | ConvertFrom-Json
 $items = @{}; $total = 0; $bad = 0
 foreach ($r in $list) {
     try {
