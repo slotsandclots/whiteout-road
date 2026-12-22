@@ -147,12 +147,16 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	Audio->StopVoice();
 	const FString File = WRLines::FindVoiceFile(Line);
 	const float Voice = File.IsEmpty() ? 0.f : Audio->PlayVoice(File, VoiceTrim(Line.Speaker));
+	const FString Lips = Line.Speaker.IsEmpty() ? Line.About : Line.Speaker;
+	BeginTalk(Line.bDialogue && Voice > 0.f ? Lips : FString(), File, Line.Text); // nobody: only ends the line before
+	if (Line.bDialogue) { CabinSays(Lips, Line.Text, Voice > 0.f ? Voice : 1.2f + 0.055f * Line.Text.Len()); } else { CabinQuiet(); }
 	SoundOnLine(Line.Text, Voice > 0.f ? Voice : 1.6f + 0.062f * Line.Text.Len()); // without a voice: as long as SWRHud leaves it up
 	return Voice;
 }
 
 void AWRDirector::EndLines()
 {
+	EndTalk(); CabinQuiet();
 	SoundLineOver();
 	if (Game && Game->GetScreen().Type != EWRScreenType::Ending)
 	{
@@ -200,10 +204,20 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	{
 		// a real car has a roof and doors: the front row is seen through the windscreen, whoever sits behind through their own window
 		const FTransform Car = CarRoot->GetComponentTransform();
-		const FVector In = Car.InverseTransformPosition(RealBase.FindRef(FocusId)->GetBoneLocation(TEXT("head")));
+		// where the head is when it is still: a camera that follows every nod makes the viewer seasick
+		const FVector* Still = CabinEyes.Find(FocusId);
+		const FVector In = Still ? *Still : Car.InverseTransformPosition(RealBase.FindRef(FocusId)->GetBoneLocation(TEXT("head")));
 		const bool bFront = !RealSeats.Num() || In.X > RealSeats[0].X - 45.f || FMath::Abs(In.Y) < 20.f;
 		const float Side = In.Y < 0.f ? -1.f : 1.f;
 		const FVector Face = Car.TransformPosition(In);
+		if (IsCabinView())
+		{
+			// from the dashboard on the other side of the car, with whoever sits behind in the picture; the back row from between the front seats
+			OutPos = Car.TransformPosition(bFront ? FVector(In.X + 66.f, FMath::Abs(In.Y) < 20.f ? 34.f : -In.Y * 0.35f, In.Z - 1.f) : FVector(In.X + 72.f, FMath::Abs(In.Y) < 20.f ? 6.f : -In.Y * 0.1f, In.Z + 3.f));
+			OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= Below + 3.5f;
+			OutFOV = bFront ? 66.f : 64.f; OutFocus = FVector::Dist(OutPos, Face);
+			return true;
+		}
 		OutPos = Car.TransformPosition(In + (bFront ? FVector(330.f, Side * 60.f, 12.f) : FVector(95.f, Side * 280.f, 6.f)));
 		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= Below;
 		OutFOV = bTenseShot ? 32.f : 26.f; OutFocus = FVector::Dist(OutPos, Face);
@@ -675,6 +689,7 @@ void AWRDirector::TickSequence(float Dt)
 			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, (Sub.File.IsEmpty() ? 1.f : 1.6f) * VoiceTrim(Sub.Who.IsEmpty() ? Sub.Line.Speaker : Sub.Who), VoicePan(Sub.Who)) : 0.f;
 			FString Said = Sub.Line.Text; Said.Split(TEXT(": "), nullptr, &Said);
 			BeginTalk(Sub.Who, File, Said);
+			if (Sub.Line.bDialogue) { CabinSays(Sub.Who.IsEmpty() ? Sub.Line.Speaker : Sub.Who, Said, Voice > 0.f ? Voice : 1.2f + 0.055f * Said.Len()); }
 			// a marked line has no quotation marks to show that somebody says it: put the name in front, unless the intro has done so
 			const FString Who = Sub.Line.bDialogue && Said == Sub.Line.Text && !Sub.Line.Text.StartsWith(TEXT("\"")) ? GetSpeakerLabel(Sub.Line.Speaker) : FString();
 			SeqSubNow = Who.IsEmpty() ? Sub.Line.Text : Who + TEXT(": ") + Sub.Line.Text;

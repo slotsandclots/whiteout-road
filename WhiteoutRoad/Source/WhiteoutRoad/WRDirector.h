@@ -7,6 +7,7 @@
 #include "WRGame.h"
 #include "WRLines.h"
 #include "WRTuning.h"
+#include "WRCabin.h"
 #include "WRDirector.generated.h"
 
 class UStaticMesh;
@@ -335,6 +336,22 @@ private:
 	void SetMood(const FString& Who, const TCHAR* Clip, bool bHeld);
 	void BeginTalk(const FString& Who, const FString& File, const FString& Text);
 	void TickTalk(float Dt);
+	// people in the car (WRCabin.cpp says what they do, WRCabinStage.cpp who they are)
+	FWRCabin CarFolk;
+	FWRSpoken CabinSaid;
+	bool bCabinRead = false;
+	/** Which seat somebody is in, and where their eyes are while they sit still, in the space of the car. */
+	TMap<FString, int32> CabinSeat;
+	TMap<FString, FVector> CabinEyes;
+	TSet<FString> CabinLive;
+	/** How much the car rocks: it comes and goes when they drive off and stop. */
+	float CabinRide = 0.f;
+	void TickCabin(float Dt);
+	/** Somebody has begun to say this, and it lasts so long. */
+	void CabinSays(const FString& Who, const FString& Text, float Length);
+	void CabinQuiet() { CabinSaid.Who.Reset(); }
+	/** The close-up is filmed from inside the car. */
+	bool IsCabinView() const;
 	/** How far the mouth of this person is open now, 0 when they are silent. */
 	float TalkLoud(const FString& Who) const;
 	void EndTalk();

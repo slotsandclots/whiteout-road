@@ -1219,7 +1219,7 @@ void AWRDirector::UpdateCamera(float Dt)
 		FOV = Tune(TEXT("cam.walk"), 82.f);
 	}
 	if (FaceLineUp(Pos, Rot, FOV, FocusDistance)) { Aperture = 11.f; }
-	Pos += RideShake();
+	Pos += RideShake() * (IsCabinView() ? 0.15f : 1.f); // in the car the lens rides along with them
 	if (Camera)
 	{
 		Camera->SetActorLocationAndRotation(Pos, Rot);
@@ -1330,6 +1330,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	UpdateCamera(Dt);
 	if (!bWalking) { TickFigures(Dt); } // on a walk TickWalk moves whoever came along
 	TickHolds();
+	TickCabin(Dt);
 	UpdateSnow(Dt);
 
 	const float Fires = Tune(TEXT("look.fire"), 1.f);
