@@ -6,7 +6,7 @@
     "walt": {"energy": 0.75, "talkHands": 0.5, "fidget": 0.35, "window": 0.6, "lap": 0.2, "broad": true, "habit": "heavy"},
     "mara": {"energy": 1.05, "talkHands": 0.8, "fidget": 0.7, "window": 0.4, "lap": 0.3, "habit": "exact"},
     "dale": {"energy": 1.25, "talkHands": 0.9, "fidget": 0.6, "window": 0.7, "lap": 0.05, "broad": true},
-    "irene": {"energy": 0.7, "talkHands": 0.55, "fidget": 0.45, "window": 0.35, "lap": 0.4, "habit": "fingers"},
+    "irene": {"energy": 0.7, "talkHands": 0.35, "fidget": 0.45, "window": 0.45, "lap": 0.15, "habit": "fingers"},
     "toby": {"energy": 1.15, "talkHands": 0.65, "fidget": 1.0, "window": 0.8, "lap": 0.35, "habit": "small"},
     "vivian": {"energy": 0.85, "talkHands": 0.7, "fidget": 0.25, "window": 0.45, "lap": 0.1}
   }

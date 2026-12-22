@@ -62,7 +62,7 @@ void FWRCabin::LookTo(FMind& M, const FWRSeated& P, const TArray<FWRSeated>& Peo
 	{
 	case ELook::Road: M.YawTo = 3.f * Off - P.Window * 2.f; M.PitchTo = -2.f + Off; break;
 	case ELook::Window: M.YawTo = P.Window * (58.f + 14.f * Off); M.PitchTo = -3.f + 2.f * Off; break;
-	case ELook::Lap: M.YawTo = 8.f * Off; M.PitchTo = -30.f + 5.f * Off; break;
+	case ELook::Lap: M.YawTo = 8.f * Off; M.PitchTo = -20.f + 4.f * Off; break;
 	case ELook::Mirror: M.YawTo = P.Window < 0.f ? 27.f : -27.f; M.PitchTo = 7.f; break;
 	case ELook::Person:
 		{
@@ -82,10 +82,11 @@ void FWRCabin::LookTo(FMind& M, const FWRSeated& P, const TArray<FWRSeated>& Peo
 	if (P.bDrives) { M.YawTo = FMath::Clamp(M.YawTo, -46.f, 46.f); }
 	// no two turns alike: quick or slow, a small one now and then with the eyes alone, a long one with a stop half way
 	const float Way = FMath::Abs(M.YawTo - Was);
+	if (Way > 8.f) { M.HeldFor = 0.f; } // the same face again is still the same stare
 	M.bEyesOnly = !P.bDrives && Way < 26.f && Way > 4.f && M.Rng.FRand() < 0.4f;
-	M.TurnTime = (P.bDrives ? 0.2f : FMath::Lerp(0.2f, 0.4f, FMath::Clamp(Way / 90.f, 0.f, 1.f))) * M.Rng.FRandRange(0.75f, 1.3f);
+	M.TurnTime = (P.bDrives ? 0.2f : FMath::Lerp(0.22f, 0.62f, FMath::Clamp((Way - 15.f) / 70.f, 0.f, 1.f))) * M.Rng.FRandRange(0.75f, 1.3f);
 	M.ViaLeft = 0.f;
-	if (Way > 90.f) { M.Via = FMath::Lerp(Was, M.YawTo, M.Rng.FRandRange(0.42f, 0.55f)); M.ViaLeft = M.Rng.FRandRange(0.45f, 0.6f); }
+	if (Way > 90.f) { M.Via = FMath::Lerp(Was, M.YawTo, M.Rng.FRandRange(0.42f, 0.55f)); M.ViaLeft = M.Rng.FRandRange(0.6f, 0.8f); }
 }
 
 /** Nobody speaks, or they have looked at the speaker for long enough: where the eyes wander. */
@@ -123,7 +124,7 @@ void FWRCabin::Begin(FMind& M, const FWRSeated& P, const FWRSeatNature& N, EHand
 	M.Beats = M.Rng.FRand() < 0.5f ? 1 : 2;
 	M.HandsVary = M.Rng.FRandRange(-1.f, 1.f);
 	// a driver keeps the outer hand on the wheel; the others use the hand on the inside, where there is room, and now and then the other
-	M.bLeft = P.bDrives ? P.Window > 0.f : P.Window != 0.f ? (P.Window > 0.f) != (M.Rng.FRand() < 0.2f) : M.Rng.FRand() < 0.5f;
+	M.bLeft = P.bDrives ? P.Window > 0.f : P.Window != 0.f ? (P.Window > 0.f) != (M.Rng.FRand() < 0.35f) : M.Rng.FRand() < 0.5f;
 	if (What == EHands::Wipe || What == EHands::Brace) { M.bLeft = P.Window < 0.f; }
 	M.HandsBig = FMath::Clamp(0.8f + 0.3f * N.Energy + M.Rng.FRandRange(-0.12f, 0.12f), 0.7f, 1.25f);
 }
@@ -213,7 +214,8 @@ void FWRCabin::PoseHands(FMind& M, const FWRSeated& P, const FWRSeatNature& N, f
 	{
 		const bool bRises = Want[h] > M.HandUp[h].X;
 		M.HandUp[h].To(Want[h], bRises ? (M.Hands == EHands::Brace ? 0.13f : Up) * 1.35f : Down * 1.35f, Dt);
-		M.Grip[h].To(Close[h], 0.2f, Dt);
+		// fingers that do not lie still for ever
+		M.Grip[h].To(Close[h] + (M.FingersLeft > 0.f && !P.bDrives ? 0.22f * FMath::Sin(M.FingersLeft * 9.f + 2.f * h) : 0.f), 0.14f, Dt);
 		A.HandWeight[h] = FMath::Clamp(M.HandUp[h].X, 0.f, 1.f); A.Curl[h] = FMath::Clamp(M.Grip[h].X, 0.f, 1.f);
 		A.Hand[h] = FVector(M.HandAt[h][0].X, M.HandAt[h][1].X, M.HandAt[h][2].X); A.Palm[h] = FVector(M.PalmAt[h][0].X, M.PalmAt[h][1].X, M.PalmAt[h][2].X);
 	}
@@ -333,7 +335,7 @@ void FWRCabin::Tick(float Dt, float Clock, const TArray<FWRSeated>& People, cons
 		}
 		else if (bSpeaks && !P.bAsleep && !bTense && M.HandsRest <= 0.f && Loud > 0.5f && Left > 0.7f)
 		{
-			if (M.Rng.FRand() < (0.2f + N.TalkHands) * Dial.Hands * (P.bDrives ? 0.7f : 1.f))
+			if (M.Rng.FRand() < (0.15f + N.TalkHands) * Dial.Hands * (P.bDrives ? 0.7f : 1.f))
 			{
 				// something large at most every third line
 				const float R = M.Rng.FRand(), Long = P.bDrives ? M.Rng.FRandRange(0.9f, 1.3f) : FMath::Clamp(M.Rng.FRandRange(1.5f, 2.6f), 1.4f, FMath::Max(1.4f, Left + 0.5f));
@@ -346,7 +348,7 @@ void FWRCabin::Tick(float Dt, float Clock, const TArray<FWRSeated>& People, cons
 		}
 		// ----- what people do when they have sat for a while
 		const FWRRide Felt = bMoving ? RideAt(Clock - 0.1f - 0.035f * (Index % 4)) : FWRRide();
-		M.IdleIn -= Dt * Dial.Idle * (0.5f + N.Fidget) * (bTense || bSpeaks || P.bAsleep ? 0.f : 1.f);
+		M.IdleIn -= Dt * Dial.Idle * (0.5f + N.Fidget) * (bTense || bSpeaks || P.bAsleep || M.Jolt > 0.f ? 0.f : 1.f);
 		if (M.IdleIn <= 0.f)
 		{
 			M.IdleIn = M.Rng.FRandRange(5.f, 13.f);
@@ -364,17 +366,34 @@ void FWRCabin::Tick(float Dt, float Clock, const TArray<FWRSeated>& People, cons
 			// one of them holds on, on the side of the door
 			if (M.Rng.FRand() < 0.4f) { BraceAgo = 0.f; Begin(M, P, N, EHands::Brace, M.Rng.FRandRange(1.3f, 2.f)); } else { M.HandsRest = 2.5f; }
 		}
+		// a jolt stays in the bones for a while: shoulders up, a look at what is out there, hands still
+		M.Jolt -= Dt;
+		if (Felt.Hole > 0.62f && M.Jolt < 1.5f && !P.bAsleep)
+		{
+			if (M.Jolt <= 0.f && !P.bDrives && !bSpeaks && M.Rng.FRand() < 0.6f) { LookTo(M, P, People, Said, P.Window != 0.f && M.Rng.FRand() < 0.6f ? ELook::Window : ELook::Road, FString(), M.Rng.FRandRange(0.8f, 1.6f)); }
+			M.Jolt = M.Rng.FRandRange(2.f, 3.f);
+		}
+		M.Shrug.To(M.Jolt > 0.f && Dial.Road > 0.f ? 5.f * FMath::Min(1.f, M.Jolt) : 0.f, M.Jolt > 1.5f ? 0.15f : 0.6f, Dt);
 		// ----- nobody only listens: a nod, a look away, the head over to the other side, never two of them at once
 		if (!P.bAsleep && !bSpeaks && !P.bDrives) { M.SmallIn -= Dt; }
 		if (M.SmallIn <= 0.f && SmallAgo > 0.3f)
 		{
-			SmallAgo = 0.f; M.SmallIn = M.Rng.FRandRange(1.2f, 3.f);
+			SmallAgo = 0.f; M.SmallIn = M.Rng.FRandRange(1.f, 2.4f);
 			const float R = M.Rng.FRand(), Way = M.Rng.FRand() < 0.5f ? -1.f : 1.f;
-			if (R < 0.3f && bSaid && !bTense) { M.NodAge = 0.f; M.NodDeep = M.Rng.FRandRange(3.f, 6.f); }
-			else if (R < 0.55f) { M.TiltTo = Way * M.Rng.FRandRange(2.f, 4.f); }
-			else if (R < 0.85f) { M.AwayLeft = M.Rng.FRandRange(0.3f, 0.6f); M.AwayYaw = Way * M.Rng.FRandRange(9.f, 18.f); M.AwayPitch = M.Rng.FRandRange(-12.f, 4.f); }
-			else { M.SideTo = FMath::Clamp(M.SideTo + Way * M.Rng.FRandRange(1.f, 2.f), -3.f, 3.f); M.ForwardTo = M.Rng.FRandRange(-1.f, 2.5f); }
+			if (R < 0.3f && bSaid && !bTense) { M.NodAge = 0.f; M.NodDeep = M.Rng.FRandRange(5.f, 9.f); }
+			else if (R < 0.55f) { M.TiltTo = (M.TiltTo > 0.f ? -1.f : 1.f) * M.Rng.FRandRange(3.f, 6.f); }
+			else if (R < 0.85f) { M.AwayLeft = M.Rng.FRandRange(0.3f, 0.6f); M.AwayYaw = Way * M.Rng.FRandRange(12.f, 24.f); M.AwayPitch = M.Rng.FRandRange(-12.f, 4.f); }
+			else { M.SideTo = FMath::Clamp(M.SideTo + Way * M.Rng.FRandRange(1.5f, 3.f), -3.5f, 3.5f); M.ForwardTo = M.Rng.FRandRange(-2.f, 4.f); }
+			if (M.Rng.FRand() < 0.5f) { M.FingersLeft = M.Rng.FRandRange(0.5f, 1.1f); }
 		}
+		// nobody stares: after two seconds at most the eyes go somewhere else for a moment, whoever it is
+		M.HeldFor = M.AwayLeft > 0.f ? 0.f : M.HeldFor + Dt;
+		if (!P.bDrives && !P.bAsleep && M.HeldFor > M.HeldMax)
+		{
+			M.HeldMax = M.Rng.FRandRange(1.4f, 2.f); M.HeldFor = 0.f;
+			M.AwayLeft = M.Rng.FRandRange(0.3f, 0.6f); M.AwayYaw = (M.Rng.FRand() < 0.5f ? -1.f : 1.f) * M.Rng.FRandRange(12.f, 22.f); M.AwayPitch = M.Rng.FRandRange(-10.f, 5.f);
+		}
+		M.FingersLeft -= Dt;
 		M.AwayLeft -= Dt;
 		if (P.bDrives)
 		{
@@ -394,7 +413,7 @@ void FWRCabin::Tick(float Dt, float Clock, const TArray<FWRSeated>& People, cons
 		// a small turn is done with the eyes; from about fifteen degrees on the head comes along and stops a little short
 		const float Way = FMath::Abs(M.GazeYaw.X), Head = Way < 8.f ? 0.35f * Way : FMath::Min(2.8f + (Way - 8.f) * 0.92f, P.bDrives ? 35.f : 80.f);
 		const float HeadTo = M.GazeYaw.X < 0.f ? -Head : Head;
-		if (!(bAway || M.bEyesOnly) || FMath::Abs(HeadTo - M.Yaw.X) > 22.f) { M.Yaw.To(HeadTo, M.TurnTime * Quick, Dt); } else { M.Yaw.To(M.Yaw.X + (HeadTo - M.Yaw.X) * 0.25f, M.TurnTime * Quick, Dt); }
+		if (!(bAway || M.bEyesOnly) || FMath::Abs(HeadTo - M.Yaw.X) > 22.f) { M.Yaw.To(HeadTo, M.TurnTime * Quick, Dt); } else { M.Yaw.To(M.Yaw.X + (HeadTo - M.Yaw.X) * 0.5f, M.TurnTime * Quick, Dt); }
 		M.Pitch.To(M.GazePitch.X * 0.7f, 0.34f * Quick, Dt);
 		M.Chest.To(FMath::Clamp(M.Yaw.X * 0.32f, -25.f, 25.f) * (P.bDrives ? 0.35f : 1.f), 0.42f * Quick, Dt);
 		M.Tilt.To(M.TiltTo, 0.5f, Dt); M.Side.To(M.SideTo, 0.8f, Dt); M.Forward.To(M.ForwardTo, 0.55f * Quick, Dt); M.Fold.To(M.FoldTo, 0.7f, Dt);
@@ -414,6 +433,7 @@ void FWRCabin::Tick(float Dt, float Clock, const TArray<FWRSeated>& People, cons
 		// ----- the road, felt from the hips up; the head tries to stay level
 		const float Ride = Dial.Road * FMath::Min(1.f, Dial.Life);
 		A.Wheel = M.Wheel.X;
+		A.Shrug = M.Shrug.X * FMath::Min(1.f, Dial.Life);
 		A.Chest = M.Chest.X + 0.3f * M.Wheel.X;
 		A.HeadYaw = A.Chest + FMath::Clamp(M.Yaw.X - A.Chest, -62.f, 62.f); // no neck turns further
 		A.HeadPitch = M.Pitch.X - Nod - M.Stress.X * 3.2f * N.Energy - Ride * (3.4f * Felt.Hole + 0.9f * FMath::Clamp(Felt.Up, -2.f, 2.f));

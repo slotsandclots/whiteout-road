@@ -21,6 +21,8 @@ struct FWRSeatAct
 	FVector Palm[2] = { FVector(0, 0, -1), FVector(0, 0, -1) };
 	/** 0: an open hand, 1: a loose fist. */
 	float Curl[2] = { 0.35f, 0.35f };
+	/** Shoulders drawn up, degrees. */
+	float Shrug = 0.f;
 	/** Whoever drives: how far the wheel is turned, degrees to the right. */
 	float Wheel = 0.f;
 	/** How the hands rest: 0 on the thighs, 1 one in the other. */
@@ -104,7 +106,9 @@ private:
 		bool bEyesOnly = false;
 		/** Whoever drives: how long the eyes have been back on the road, and the hands' next correction. */
 		float RoadFor = 9.f, WheelIn = 1.f, WheelTo = 0.f;
-		FEase Wheel, Shut, Stress;
+		FEase Wheel, Shut, Stress, Shrug;
+		/** How long the eyes have rested on the same thing, how long the fingers still move, how long a jolt stays in the bones. */
+		float HeldFor = 0.f, HeldMax = 1.8f, FingersLeft = 0.f, Jolt = 0.f;
 		/** The next small thing somebody does while they only listen. */
 		float SmallIn = 1.5f, AwayLeft = 0.f, AwayYaw = 0.f, AwayPitch = 0.f;
 		FEase GazeYaw, GazePitch, Yaw, Pitch, Tilt, Chest, Forward, Side, Fold;
