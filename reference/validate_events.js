@@ -58,7 +58,7 @@ const text = (t, w, silent) => {
 {
   const names = data.map.nodes.flatMap(n => [n, ...(n.places || [])]).map(n => n.name);
   for (const n of data.map.sides) {
-    const w = 'side ' + n.name; keys(n, ['name', 'type', 'desc', 'hint'], w); text(n.desc, w); if (!n.hint) errs.push(`${w}: no hint`);
+    const w = 'side ' + n.name; keys(n, ['name', 'type', 'shape', 'desc', 'hint'], w); text(n.desc, w); if (!n.hint) errs.push(`${w}: no hint`); if (!n.shape) errs.push(`${w}: no shape`);
     if (names.includes(n.name)) errs.push(`${w}: used twice`); names.push(n.name);
     if (!data.scavenge.sites[n.type]) errs.push(`${w}: type ${n.type}`);
   }
@@ -68,7 +68,7 @@ const seen = new Set();
 for (const e of data.events) {
   guest = e.meets === 'guest' ? e.if.guest : null;
   const w = e.id; if (seen.has(w)) errs.push(`${w}: used twice`); seen.add(w);
-  keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'weightIfFlag', 'answers', 'meets', 'hears', 'other', 'see'], w); if (e.other && e.other !== 'asleep') errs.push(`${w}: other ${e.other}`);
+  keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'weightIfFlag', 'answers', 'meets', 'hears', 'other', 'see', 'glimpse'], w); if ((e.deck === 'stop') !== !!e.glimpse) errs.push(`${w}: every stop, and nothing else, has a glimpse`); if (e.glimpse) text(e.glimpse, w + ' glimpse'); if (e.other && e.other !== 'asleep') errs.push(`${w}: other ${e.other}`);
   for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend', 'see', 'voice', 'chance', 'guest'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
   if (e.meets && !['left', 'guest'].includes(e.meets)) errs.push(`${w}: meets ${e.meets}`);
   if (e.weightIfFlag && (!setFlags.has(e.weightIfFlag[0]) || !(e.weightIfFlag[1] > 0))) errs.push(`${w}: weightIfFlag ${e.weightIfFlag}`);

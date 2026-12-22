@@ -504,6 +504,7 @@
     {
       "name": "The Car Wash",
       "type": "highway",
+      "shape": "Brushes, standing up like trees",
       "desc": [
         "@you Everything's frozen halfway. The brushes, the hoses. There's still a car in there."
       ],
@@ -512,6 +513,7 @@
     {
       "name": "Gus's Tire and Tow",
       "type": "highway",
+      "shape": "A yard full of hooks",
       "desc": [
         "@you Four tow trucks, all still here. So who's out getting people?"
       ],
@@ -520,6 +522,7 @@
     {
       "name": "The Drive-In",
       "type": "highway",
+      "shape": "One huge white square",
       "desc": [
         "@you Three rows of cars, all facing the screen. The screen's just white."
       ],
@@ -528,6 +531,7 @@
     {
       "name": "Fireworks Outlet",
       "type": "highway",
+      "shape": "Black marks all over the snow",
       "desc": [
         "@you Somebody's set off half the stock. You can see the burns in the snow. They wanted to be seen."
       ],
@@ -536,6 +540,7 @@
     {
       "name": "The Funeral Home",
       "type": "town",
+      "shape": "One lit window, and an engine running",
       "desc": [
         "@you The lights are on. They've got their own generator. I guess they would."
       ],
@@ -544,6 +549,7 @@
     {
       "name": "Swim Center",
       "type": "town",
+      "shape": "A long wall of fogged glass",
       "desc": [
         "@you The windows are all fogged up. It's warm in there. Why's it warm in there?"
       ],
@@ -552,6 +558,7 @@
     {
       "name": "The Bowling Alley",
       "type": "town",
+      "shape": "Something falling over, again and again",
       "desc": [
         "@you I can hear the pins from here. Something's knocking them down."
       ],
@@ -560,6 +567,7 @@
     {
       "name": "St. Brendan's Thrift Shop",
       "type": "town",
+      "shape": "People standing in a window",
       "desc": [
         "@you They've dressed the dummies for the cold. All but one."
       ],
@@ -568,6 +576,7 @@
     {
       "name": "The Christmas Tree Farm",
       "type": "backroads",
+      "shape": "A crowd, standing in rows",
       "desc": [
         "@you They're all still in their nets, stood up in rows. From the road I thought they were people."
       ],
@@ -576,6 +585,7 @@
     {
       "name": "Pet Cemetery",
       "type": "backroads",
+      "shape": "Little stones, with no snow on them",
       "desc": [
         "@you Little stones, and every one of them's been swept. Today."
       ],
@@ -584,6 +594,7 @@
     {
       "name": "The Corn Maze",
       "type": "backroads",
+      "shape": "A gap in a wall of corn",
       "desc": [
         "@you Somebody cut it back in October. There's one set of tracks going in."
       ],
@@ -592,6 +603,7 @@
     {
       "name": "Feed Store",
       "type": "backroads",
+      "shape": "A door propped open",
       "desc": [
         "@you The door's propped open with a bag of salt. There's more salt in a line behind it."
       ],
@@ -600,6 +612,7 @@
     {
       "name": "Scout Camp",
       "type": "cabin",
+      "shape": "A flag, going up",
       "desc": [
         "@you Eight little cabins and a flagpole. The flag's up. It wasn't up when I first looked."
       ],
@@ -608,6 +621,7 @@
     {
       "name": "The Ice Fishing Huts",
       "type": "cabin",
+      "shape": "Boxes on a lake, one of them smoking",
       "desc": [
         "@you Nine huts, right out on the lake. One of them's got smoke coming out of it."
       ],
@@ -616,6 +630,7 @@
     {
       "name": "The Fire Lookout",
       "type": "cabin",
+      "shape": "A small room, high up in the air",
       "desc": [
         "@you That's a lot of stairs. You'd see the whole county from up there. It'd see you."
       ],
@@ -624,6 +639,7 @@
     {
       "name": "The Honeymoon Cabins",
       "type": "cabin",
+      "shape": "Six of the same door",
       "desc": [
         "@you Six cabins, six doormats, six pairs of boots outside. No tracks anywhere."
       ],

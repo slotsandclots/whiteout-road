@@ -169,6 +169,79 @@
     "fuel": 1,
     "light": -15
   },
+  "clock": {
+    "on": 1,
+    "hours": 66,
+    "drive": 2,
+    "last": 2,
+    "weather": {
+      "storm": 1,
+      "whiteout": 2
+    },
+    "look": 1,
+    "inside": 2,
+    "side": 2,
+    "night": 12,
+    "alarm": 4,
+    "push": {
+      "hours": 2,
+      "car": 1
+    },
+    "ice": [
+      {
+        "under": 1000,
+        "text": [
+          "@harbour Port Ansel harbor. There's ice on the pilings this morning. The ferry's still running."
+        ]
+      },
+      {
+        "under": 50,
+        "text": [
+          "@harbour Port Ansel harbor. The ice is out to the first buoy. She's keeping a lane open."
+        ]
+      },
+      {
+        "under": 28,
+        "text": [
+          "@harbour Port Ansel harbor. The lane's closing up behind her now. If you're coming, come."
+        ]
+      }
+    ]
+  },
+  "unknown": {
+    "on": 1,
+    "camps": [
+      "car",
+      "car_heater",
+      "fire"
+    ],
+    "roads": {
+      "highway": "Stay on the highway",
+      "town": "Take the road into town",
+      "backroads": "Take the back road",
+      "cabin": "Take the road up into the trees"
+    },
+    "north": " (the north fork)",
+    "south": " (the south fork)",
+    "glimpse": {
+      "highway": [
+        "@other|you There's something at the side of the road.",
+        "@you It's too square to be snow."
+      ],
+      "town": [
+        "@other|you Roofs. There's one light on.",
+        "@you Only one."
+      ],
+      "backroads": [
+        "@other|you Something's standing in that field.",
+        "@you It hasn't moved."
+      ],
+      "cabin": [
+        "@other|you There's a roof, back in the trees.",
+        "@you I can't see a light."
+      ]
+    }
+  },
   "fresh": {
     "after": [
       0.08,
@@ -672,6 +745,20 @@
     "nobodyGoes": [
       "@us Nobody's going in. Lock the doors. We'll watch it from here until the light goes.",
       "@alone I'm not going in. I'll lock the doors and watch it until the light goes."
+    ],
+    "hours": "# {hours} hours until the harbor freezes. Driving and sleeping will take {need} of them.",
+    "hoursShort": "# {hours} hours until the harbor freezes. Driving and sleeping alone will take {need}.",
+    "hoursLate": "# By your count, the harbor is already frozen.",
+    "lastLegHours": "# {hours} hours until the harbor freezes. The last leg takes {need}.",
+    "whereSleepRoad": "# The side of the road, a few miles on. The light is going. Where do you sleep?",
+    "alarmSet": [
+      "@us I've set the alarm. We'll be driving before it's light.",
+      "@alone I've set the alarm. I'll be driving before it's light."
+    ],
+    "drivenPast": [
+      "@us Keep going. Don't slow down.",
+      "@other I was only looking.",
+      "@alone Keep going. Don't slow down. Don't look at it."
     ],
     "whereSleep": "# {place}. The light is going. Where do you sleep?",
     "frailSick": [

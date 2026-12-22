@@ -4,6 +4,10 @@
   "deck": "stop",
   "title": "Lights still on",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you Something red. There. It goes away and comes back.",
+   "@you It's going around."
+  ],
   "if": {
    "nodeType": [
     "highway"
@@ -251,6 +255,10 @@
   "deck": "stop",
   "title": "Exact change",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you Everything's dark but that. It's lit up like it's open.",
+   "@you Somebody's standing in the middle of it."
+  ],
   "if": {
    "nodeType": [
     "highway"
@@ -453,6 +461,10 @@
   "deck": "stop",
   "title": "Nobody got off",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you Long shapes, nose to tail.",
+   "@you All the doors are open."
+  ],
   "if": {
    "nodeType": [
     "highway"
@@ -666,6 +678,10 @@
   "deck": "stop",
   "title": "The pay phone",
   "stage": "town_street",
+  "glimpse": [
+   "@other|you Turn the heater down. Can you hear that?",
+   "@you It's ringing."
+  ],
   "if": {
    "nodeType": [
     "town"
@@ -829,6 +845,10 @@
   "deck": "stop",
   "title": "Warm clothes",
   "stage": "town_street",
+  "glimpse": [
+   "@other|you There's a window with something going around in it.",
+   "@you Round and round. It's steaming."
+  ],
   "if": {
    "nodeType": [
     "town"
@@ -1079,6 +1099,10 @@
   "deck": "stop",
   "title": "One cell locked",
   "stage": "town_street",
+  "glimpse": [
+   "@other|you There's a star on that door.",
+   "@you The door's wide open."
+  ],
   "if": {
    "nodeType": [
     "town"
@@ -1297,6 +1321,10 @@
   "deck": "stop",
   "title": "The animal clinic",
   "stage": "town_street",
+  "glimpse": [
+   "@other|you Listen. Is that dogs?",
+   "@you That's a lot of dogs."
+  ],
   "if": {
    "nodeType": [
     "town"
@@ -1479,6 +1507,10 @@
   "deck": "stop",
   "title": "Hard ground",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you There's a man out in that field.",
+   "@you I can only see the top half of him."
+  ],
   "if": {
    "nodeType": [
     "backroads"
@@ -1670,6 +1702,10 @@
   "deck": "stop",
   "title": "The cellar door",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you There's writing on something, low down. Big letters.",
+   "@you I only got the first word. Don't."
+  ],
   "if": {
    "nodeType": [
     "backroads"
@@ -1843,6 +1879,10 @@
   "deck": "stop",
   "title": "The honesty box",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you There's a little roof by the road. Just a roof.",
+   "@you Something's laid out under it."
+  ],
   "if": {
    "nodeType": [
     "backroads"
@@ -2102,6 +2142,10 @@
   "deck": "stop",
   "title": "The table is laid",
   "stage": "cabin",
+  "glimpse": [
+   "@other|you There's a light on. And smoke.",
+   "@you I can smell food. With the windows up."
+  ],
   "if": {
    "nodeType": [
     "cabin"
@@ -2348,6 +2392,10 @@
   "deck": "stop",
   "title": "One boot on",
   "stage": "cabin",
+  "glimpse": [
+   "@other|you That's a roof, back in the trees. No smoke.",
+   "@you There's one set of tracks. They only go in."
+  ],
   "if": {
    "nodeType": [
     "cabin"
@@ -2545,6 +2593,10 @@
   "deck": "stop",
   "title": "The woman at the radio",
   "stage": "cabin",
+  "glimpse": [
+   "@other|you What's that, up above the trees? It's like a mast.",
+   "@you There's a wire coming down off it. And a light at the bottom."
+  ],
   "if": {
    "nodeType": [
     "cabin"
@@ -2731,6 +2783,10 @@
   "deck": "stop",
   "title": "Forty sets of keys",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you Low building. Glass doors.",
+   "@you Something's shining in there. Lots of little somethings."
+  ],
   "if": {
    "nodeType": [
     "highway"
@@ -2978,6 +3034,10 @@
   "deck": "stop",
   "title": "You are here",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you There's a board with a roof on it.",
+   "@you It's covered in something. It's all moving in the wind."
+  ],
   "if": {
    "nodeType": [
     "highway"
@@ -3194,6 +3254,10 @@
   "deck": "stop",
   "title": "Correct change",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you There's a light down there. Blue.",
+   "@you It's humming. I can hear it from here."
+  ],
   "if": {
    "nodeType": [
     "highway"
@@ -3437,6 +3501,10 @@
   "deck": "stop",
   "title": "Something that matters",
   "stage": "town_street",
+  "glimpse": [
+   "@other|you Candles. In a shop window.",
+   "@you Somebody just moved one."
+  ],
   "if": {
    "nodeType": [
     "town"
@@ -3643,6 +3711,10 @@
   "deck": "stop",
   "title": "The bell",
   "stage": "town_street",
+  "glimpse": [
+   "@other|you Can you hear that?",
+   "@you It's a bell. It isn't keeping time."
+  ],
   "if": {
    "nodeType": [
     "town"
@@ -3893,6 +3965,10 @@
   "deck": "stop",
   "title": "The vault",
   "stage": "town_street",
+  "glimpse": [
+   "@other|you There's something round in there, behind the glass. It's bigger than a man.",
+   "@you It moved."
+  ],
   "if": {
    "nodeType": [
     "town"
@@ -4154,6 +4230,10 @@
   "deck": "stop",
   "title": "All the flags are up",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you Red. Little red things, all in a row.",
+   "@you They're all pointing up."
+  ],
   "if": {
    "nodeType": [
     "backroads"
@@ -4372,6 +4452,10 @@
   "deck": "stop",
   "title": "The loft",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you Something tall, out in that field.",
+   "@you You can see daylight through it."
+  ],
   "if": {
    "nodeType": [
     "backroads"
@@ -4610,6 +4694,10 @@
   "deck": "stop",
   "title": "Round and round",
   "stage": "roadside",
+  "glimpse": [
+   "@other|you Something's going around in that field.",
+   "@you There's no snow where it's been."
+  ],
   "if": {
    "nodeType": [
     "backroads"
@@ -4821,6 +4909,10 @@
   "deck": "stop",
   "title": "Under the floor",
   "stage": "cabin",
+  "glimpse": [
+   "@other|you A cabin. No light, no smoke.",
+   "@you Somebody's swept the step."
+  ],
   "if": {
    "nodeType": [
     "cabin"
@@ -5039,6 +5131,10 @@
   "deck": "stop",
   "title": "Forty yards out",
   "stage": "cabin",
+  "glimpse": [
+   "@other|you Something's out there, on the flat.",
+   "@you That isn't a field."
+  ],
   "if": {
    "nodeType": [
     "cabin"
@@ -5282,6 +5378,10 @@
   "deck": "stop",
   "title": "Somebody's stacking",
   "stage": "cabin",
+  "glimpse": [
+   "@other|you I thought that was a wall.",
+   "@you It's firewood. They've stacked it right over the windows."
+  ],
   "if": {
    "nodeType": [
     "cabin"
