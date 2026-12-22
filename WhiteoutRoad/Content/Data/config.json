@@ -714,7 +714,9 @@
         "group": "knows",
         "not": [
           "conrad",
-          "june"
+          "june",
+          "emil",
+          "irene"
         ],
         "text": [
           "@actor Your mother's name was Helen.",
@@ -750,18 +752,11 @@
       },
       {
         "id": "truck",
-        "group": "knows",
-        "not": [
-          "dale",
-          "june",
-          "priya",
-          "lucille",
-          "tove"
-        ],
+        "group": "story",
         "text": [
-          "@actor There's a red truck on its side, past the next bend.",
-          "@you How do you know?",
-          "@actor It isn't there yet."
+          "@actor That red truck back there. Was anybody in it?",
+          "@other|you There wasn't a truck.",
+          "@actor No. I must have dreamed it."
         ]
       },
       {
@@ -809,11 +804,12 @@
         ]
       },
       {
-        "id": "breath",
+        "id": "gloves",
         "group": "body",
         "text": [
-          "@you I can see my breath. I can't see yours.",
-          "@actor It's not that cold."
+          "@you Where are your gloves?",
+          "@actor Which gloves?",
+          "@you The ones you had on."
         ]
       },
       {
@@ -821,7 +817,7 @@
         "group": "body",
         "text": [
           "@you Take your hand off that. It's burning hot!",
-          "@actor Is it?"
+          "@actor I can't feel it."
         ]
       },
       {
@@ -936,9 +932,9 @@
         ],
         "w": 6,
         "text": [
-          "@you Look at all that snow.",
-          "@actor All what?",
-          "@you The snow, {actor}."
+          "@you What does one long whistle mean, again?",
+          "@actor I don't remember.",
+          "@you You taught it to me."
         ]
       },
       {
