@@ -27,7 +27,10 @@
   "firstClick": "Dig yourself out",
   "survivors": {
     "intro": [
-      "@you Hello? Is anybody alive in here?"
+      "@you Hello? Is anybody alive in here?",
+      "@priya Shh. That's eight breathing. There's seven of us.",
+      "@irene Count again.",
+      "@priya I have."
     ],
     "after": [
       "@priya That crack was the ridge. It hasn't finished."
