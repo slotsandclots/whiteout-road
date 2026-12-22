@@ -4,6 +4,7 @@ PEOPLE = {
     'Walt': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hat', 'Hair'), bodies=('SK_Walt_Outfit',), hat='SM_Walt_Hat', face='/Male/m_002/Face/m_002_nrw_FaceMesh', top='/Male/OverWeight/Meshes/m_tal_ovw_buttonOpen'),
     'Dale': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hat', 'Hair'), bodies=('SK_Dale_Outfit',), hat='SM_Dale_Hat', face='/Male/m_004/Face/m_004_nrw_FaceMesh', top='/Male/OverWeight/Meshes/m_tal_ovw_buttonOpen'),
     'Toby': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Pack', 'Hair', 'Skin'), bodies=('SK_Toby_Outfit', 'SK_Toby_Pack'), hat=None, face='/Male/m_005/Face/m_005_nrw_FaceMesh', top='/Male/UnderWeight/Meshes/m_tal_unw_buttonOpen'),
+    'Player': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots'), bodies=('SK_Player_Outfit',), hat=None, face=None, top='/Male/NormalWeight/Meshes/m_tal_nrw_turtleneck_blazer'),     # keeps the pack's face and hair
     'Mara': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hair'), bodies=('SK_Mara_Outfit',), hat=None, face='/Female/f_001/Face/f_001_nrw_FaceMesh', top='/Female/NormalWeight/Meshes/f_tal_nrw_turtleneck_blazer'),
     'Irene': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hair'), bodies=('SK_Irene_Outfit',), hat=None, face='/Female/f_006/Face/f_006_nrw_FaceMesh', top='/Female/OverWeight/Meshes/f_tal_ovw_turtleneck_blazer'),
     'Vivian': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hair'), bodies=('SK_Vivian_Outfit',), hat=None, face='/Female/f_003/Face/f_003_nrw_FaceMesh', top='/Female/UnderWeight/Meshes/f_tal_unw_turtleneck_blazer'),
@@ -30,7 +31,7 @@ for s in sets:
         tex.set_editor_property('flip_green_channel', k == 'N')          # Blender writes OpenGL normals
         lib.save_loaded_asset(tex)
 
-old = lib.load_asset(CROWD + ME['face'])
+old = lib.load_asset(CROWD + ME['face']) if ME['face'] else None
 
 def skin_material():
     """skin we painted ourselves: the same light scattering as the pack's heads, without their wrinkles"""
@@ -70,7 +71,7 @@ for s in sets:
     lib.save_loaded_asset(i); own['M_%s_%s' % (WHO, s)] = i
 
 # the crowd calls its slots head_shader_shader, the export shader_head_shader: same parts, same order, so the first nine go by position
-theirs = dict(zip(('shader_head_shader', 'shader_teeth_shader', 'shader_saliva_shader', 'shader_eyeLeft_shader', 'shader_eyeRight_shader', 'shader_eyeshell_shader', 'shader_eyelashes_shader', 'shader_eyeEdge_shader_7', 'shader_cartilage_shader'), [x.get_editor_property('material_interface') for x in old.get_editor_property('materials')]))
+theirs = {} if not old else dict(zip(('shader_head_shader', 'shader_teeth_shader', 'shader_saliva_shader', 'shader_eyeLeft_shader', 'shader_eyeRight_shader', 'shader_eyeshell_shader', 'shader_eyelashes_shader', 'shader_eyeEdge_shader_7', 'shader_cartilage_shader'), [x.get_editor_property('material_interface') for x in old.get_editor_property('materials')]))
 if 'Skin' in sets: theirs['shader_head_shader'] = own['M_%s_Skin' % WHO]
 top = lib.load_asset(CROWD + ME['top'])
 own['M_ButtonOpen'] = top.get_editor_property('materials')[0].get_editor_property('material_interface')
@@ -88,11 +89,11 @@ def skeletal(name, skeleton):
     mesh.set_editor_property('materials', mats); return mesh
 
 bodies = [skeletal(b + '.fbx', top.get_editor_property('skeleton')) for b in ME['bodies']]
-face = skeletal('SK_%s_Face.fbx' % WHO, old.get_editor_property('skeleton'))
-face.set_editor_property('post_process_anim_blueprint', old.get_editor_property('post_process_anim_blueprint'))
+faces = [skeletal('SK_%s_Face.fbx' % WHO, old.get_editor_property('skeleton'))] if old else []
+for f in faces: f.set_editor_property('post_process_anim_blueprint', old.get_editor_property('post_process_anim_blueprint'))
 sub = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem)
-for m in bodies + [face]: sub.regenerate_lod(m, 4, False, False); lib.save_loaded_asset(m)
-for m in bodies + [face]: unreal.log('%s %s slots %s bounds %s' % (WHO.upper(), m.get_name(), [str(x.get_editor_property('material_slot_name')) for x in m.get_editor_property('materials')], m.get_bounds().box_extent))
+for m in bodies + faces: sub.regenerate_lod(m, 4, False, False); lib.save_loaded_asset(m)
+for m in bodies + faces: unreal.log('%s %s slots %s bounds %s' % (WHO.upper(), m.get_name(), [str(x.get_editor_property('material_slot_name')) for x in m.get_editor_property('materials')], m.get_bounds().box_extent))
 if ME['hat']:
     o = unreal.FbxImportUI(); o.import_mesh = True; o.import_as_skeletal = False; o.import_materials = False; o.import_textures = False; o.mesh_type_to_import = unreal.FBXImportType.FBXIT_STATIC_MESH
     hat = lib.load_asset(task(ME['hat'] + '.fbx', o)); hat.set_material(0, own['M_%s_Hat' % WHO]); lib.save_loaded_asset(hat)
