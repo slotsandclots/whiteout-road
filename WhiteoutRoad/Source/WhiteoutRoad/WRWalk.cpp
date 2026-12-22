@@ -92,7 +92,8 @@ void AWRDirector::SetDaylight(float Light, bool bWalkLook)
 	}
 	const float L = FMath::Clamp(Light, 0.f, 1.f);
 	Moon->SetIntensity(FMath::Lerp(0.08f, 1.5f, L) * (bSiteReal ? 0.57f : 1.f)); // the realistic look is filmed with a wider lens opening
-	Fog->SetFogInscatteringColor(FMath::Lerp(FLinearColor(0.006f, 0.009f, 0.02f), FLinearColor(0.07f, 0.085f, 0.13f), L));
+	WalkHaze = FMath::Lerp(FLinearColor(0.006f, 0.009f, 0.02f), FLinearColor(0.07f, 0.085f, 0.13f), L);
+	Fog->SetFogInscatteringColor(WalkHaze);
 }
 
 // ------------------------------------------------------------------ the four kinds of place
@@ -101,6 +102,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 {
 	WalkBlocks.Reset();
 	WalkTops.Reset();
+	WalkDry.Reset();
 	WalkPoints.Reset();
 	bCaptureParts = true;
 
@@ -158,6 +160,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 	{
 		const float T = 24.f;
 		Rooms.Add({ CX, CY, W, D, Door });
+		WalkDry.Add(FBox::BuildAABB(SiteOrigin() + V(CX, CY, H * 0.5f), FVector(W * 0.5f, D * 0.5f, H * 0.5f)));
 		for (int32 Side = -1; Side <= 1; Side += 2)
 		{
 			const float Y = CY + Side * D * 0.5f;
