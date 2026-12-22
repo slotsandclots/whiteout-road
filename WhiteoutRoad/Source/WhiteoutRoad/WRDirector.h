@@ -807,6 +807,8 @@ private:
 	bool bInputSet = false;
 	bool bEndingLayout = false;
 	float FogDensity = 0.02f, FogTarget = 0.02f;
+	FLinearColor AirHaze = FLinearColor(0.018f, 0.026f, 0.05f); // of the scene on show
+	bool bOwnHaze = false;
 
 	// camera state
 	FString CurStage, CurCine;
