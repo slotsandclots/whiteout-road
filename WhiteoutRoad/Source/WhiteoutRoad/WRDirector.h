@@ -23,11 +23,48 @@ class USkeletalMeshComponent;
 class UWRAudio;
 
 /** A staged sequence: a big moment acted out in 3D for 10 to 30 seconds. All positions are world space. */
-struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; };
+struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; /** Positions are measured from the party's car and move with it. */ bool bOnCar = false; };
 struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; };
 struct FWRSeqCue { float T = 0.f; TFunction<void()> Fn; bool bSound = false; bool bDone = false; };
 struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; };
 struct FWRSeqFade { float T0 = 0.f, T1 = 1.f, A0 = 0.f, A1 = 0.f; };
+/** One camera set-up on a stage, relative to the stage origin. The camera pushes slowly from Pos towards Look. */
+struct FWRShot
+{
+	FVector Pos = FVector::ZeroVector;
+	FVector Look = FVector::ZeroVector;
+	float FOV = 60.f;
+};
+
+/** What a moment (WRMoments.cpp) changes about the set while it plays and while its text is read, until the next choice. */
+struct FWRHold
+{
+	/** The stage, when it is not the screen's own. */
+	FString Stage;
+	/** The party sits in the car although this stage has them on their feet. */
+	bool bSeated = false;
+	/** There is nobody left on the set. */
+	bool bEmpty = false;
+	/** Whoever has a seat has got up from it. */
+	bool bAlarm = false;
+	/** When nobody speaks they look at LookAt; bLookOut: away from it. */
+	bool bLook = false, bLookOut = false;
+	FVector LookAt = FVector::ZeroVector;
+	/** On the driving stage: 1 on the road whatever the hour, -1 standing still. */
+	int32 Drive = 0;
+	/** Where the car stands, relative to the stage. */
+	bool bCar = false;
+	FVector CarAt = FVector::ZeroVector;
+	float CarYaw = 0.f;
+	FRotator CarTilt = FRotator::ZeroRotator;
+	/** The camera, instead of the stage's. */
+	bool bShot = false;
+	FWRShot Shot;
+	/** Strangers stand close round the car: nobody inside is filmed from out there. */
+	bool bMen = false;
+	bool IsSet() const { return !Stage.IsEmpty() || bSeated || bEmpty || bAlarm || bLook || Drive != 0 || bCar || bShot || bMen; }
+};
+
 struct FWRSequence
 {
 	FString Name;
@@ -36,6 +73,8 @@ struct FWRSequence
 	bool bKeepProps = false;
 	/** The text of the screen behind the sequence was shown as its subtitles, so it is not played again. */
 	bool bTextShown = false;
+	/** The set during the sequence, and after it. */
+	FWRHold During, After;
 	TArray<FWRSeqCam> Cams;
 	TArray<FWRSeqMove> Moves;
 	TArray<FWRSeqCue> Cues;
@@ -54,14 +93,6 @@ struct FWRSetHooks
 	TFunction<void(USceneComponent*, const FWRJ&, const FVector&, float)> Ride;
 	/** A part that moves in the wind: at rest, and how far it swings. */
 	TFunction<void(USceneComponent*, const FRotator&, const FRotator&)> Sway;
-};
-
-/** One camera set-up on a stage, relative to the stage origin. The camera pushes slowly from Pos towards Look. */
-struct FWRShot
-{
-	FVector Pos = FVector::ZeroVector;
-	FVector Look = FVector::ZeroVector;
-	float FOV = 60.f;
 };
 
 /** One label floating over something that can be picked up. Screen is in viewport pixels. */
@@ -267,13 +298,11 @@ private:
 	};
 	struct FCarLamp { TWeakObjectPtr<UPointLightComponent> Light; float Base = 0.f; bool bCabin = false; bool bShadow = false; };
 	struct FEmber { TWeakObjectPtr<UStaticMeshComponent> Dot; FVector From; float Phase = 0.f, Life = 1.f; };
-	struct FSeqWalker { TWeakObjectPtr<USceneComponent> Fig; TWeakObjectPtr<USkeletalMeshComponent> Base; FVector Last; float Gone = 0.f, Weight = 0.f, ClipSpeed = 130.f, Phase = 0.f, Yaw = 0.f; };
 	FWRJ ScenesData;
 	TMap<FString, FSceneLook> SceneLooks;
 	TMap<FString, FString> OpeningStages;
 	TArray<FCarLamp> CarLamps;
 	TArray<FEmber> Embers;
-	TArray<FSeqWalker> SeqWalkers;
 	TWeakObjectPtr<USceneComponent> CarLampsOf;
 	/** The scenes that are built with the realistic look. */
 	UPROPERTY(Transient) TMap<FString, TObjectPtr<USceneComponent>> RealSets;
@@ -301,8 +330,31 @@ private:
 	bool LieAtSpot(const FString& Who, USceneComponent* Fig);
 	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
 	USceneComponent* AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas);
-	USceneComponent* AddSeqPerson(bool bReal, const TCHAR* RealId, const TCHAR* Slot, const FVector& Loc, float Yaw, const FLinearColor& Coat, float Scale);
-	void TickSeqPeople(float Dt);
+
+	// the acted moments (WRMoments.cpp)
+	/** Who acts in the moment on the set now, and what they do. Null: none. */
+	TSharedPtr<struct FWRMoment> Moment;
+	FString MomentStage;
+	/** The choice has been made and acted out: the next click ends the moment. */
+	bool bMomentOver = false;
+	/** What the moment changes about the set now, and what is to come once the picture has changed. */
+	FWRHold Hold, NextHold;
+	struct FMoPlayer* AddPlayer(bool bReal, const FString& Name, const TCHAR* RealId, const TCHAR* Slot, const FVector& Loc, float Yaw, const FLinearColor& Coat, float Scale);
+	struct FMoPlayer* BorrowPlayer(const FString& Who);
+	void ReadyPlayer(struct FMoPlayer& P, const FString& RealId);
+	void GiveBack(struct FMoPlayer& P);
+	/** Somebody of the party is acting: nothing else moves them. */
+	bool IsActing(const FString& Who) const;
+	void StartMoment(const FString& EventId, const FString& Stage);
+	void SettleMoment();
+	void EndMoment();
+	void TickMoment(float Dt);
+	void HoldProp(struct FMoPlayer* P, int32 Kind, float From = -1.e6f, float DropT = 1.e6f, const FVector& DropAt = FVector::ZeroVector, float DropYaw = 0.f);
+	FTransform CarPlace(const FString& Stage) const;
+	void MeasureCar(bool bReal, float& Front, float& Back, FVector& Driver, bool& bTall) const;
+	float DriveAway(FWRSequence& S, USceneComponent* Car, float T, const FVector& From, const FVector& Along, float Turn);
+	TArray<FString> PartyOnFeet() const;
+	FString WhoFell() const;
 	UMaterialInterface* RealMaterial(const FWRJ& M);
 	USkeletalMeshComponent* AddRealPerson(USceneComponent* Parent, const FString& Who, float Phase);
 	void PoseReal(USkeletalMeshComponent* Base, const FString& Who, bool bSit, bool bDrive, float Phase);

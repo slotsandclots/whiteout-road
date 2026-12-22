@@ -627,12 +627,13 @@ void AWRDirector::SetCarLamps(const FSceneLook& Look)
 
 FVector AWRDirector::CarStand(const FWRStageDef& D) const
 {
+	if (Hold.bCar) { return Hold.CarAt; }
 	if (D.bSeated || !RealCar || !Game || !RealSets.Contains(CurStage)) { return D.CarPos; }
 	const float Front = (float)WreckArt[TEXT("vehicles")][RealCarId][TEXT("lamp")][0].N(); // the lamps are at the front
 	return D.CarPos - FRotator(0, D.CarYaw, 0).RotateVector(FVector(FMath::Max(0.f, Front - 240.f), 0, 0));
 }
 
-bool AWRDirector::IsParked() const { return Game && CurStage == TEXT("car_interior") && Game->GetPhase() == TEXT("night"); }
+bool AWRDirector::IsParked() const { return Game && CurStage == TEXT("car_interior") && (Hold.Drive < 0 || (Hold.Drive == 0 && Game->GetPhase() == TEXT("night"))); }
 
 void AWRDirector::ShowRealScene(bool bReal)
 {
@@ -702,12 +703,18 @@ bool AWRDirector::SitAtSpot(const FString& Who, USceneComponent* Fig, const USke
 	if (!Look || Index == INDEX_NONE || !D.Spots.Num()) { return false; }
 	const FVector2D* Sit = Look->Sits.Find(Index % D.Spots.Num());
 	if (!Sit) { return false; }
+	if (Hold.bAlarm)
+	{
+		// on their feet, a step in front of where they sat
+		Fig->SetRelativeLocation(D.Origin + D.Spots[Index % D.Spots.Num()] + FRotator(0, Sit->Y, 0).RotateVector(FVector(62, 0, 0)));
+		return false;
+	}
 	// the hips are about 10 cm above what they rest on
 	Fig->SetRelativeLocationAndRotation(D.Origin + D.Spots[Index % D.Spots.Num()] + FVector(0, 0, Sit->X + 10.0 - RealHips(Base)), FRotator(0, Sit->Y, 0));
 	return true;
 }
 
-// ------------------------------------------------------------------ people and cars of the events
+// ------------------------------------------------------------------ cars of the events. The people are in WRMoments.cpp
 
 USceneComponent* AWRDirector::AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas)
 {
@@ -715,61 +722,4 @@ USceneComponent* AWRDirector::AddSeqVehicle(bool bReal, const TCHAR* RealId, con
 	if (!G) { return AddVehicle(Root, Loc, Yaw, Color, Candelas); }
 	if (Candelas > 0.f) { AddRealLamps(G, RealId, Candelas, 0.6f, 0.f); }
 	return G;
-}
-
-USceneComponent* AWRDirector::AddSeqPerson(bool bReal, const TCHAR* RealId, const TCHAR* Slot, const FVector& Loc, float Yaw, const FLinearColor& Coat, float Scale)
-{
-	if (bReal && WreckPeople[RealId].IsObj())
-	{
-		USceneComponent* G = AddGroup(Root, Loc, FRotator(0, Yaw, 0));
-		G->SetRelativeScale3D(FVector(Scale));
-		FSeqWalker W;
-		W.Phase = 1.f + SeqWalkers.Num() * 2.3f;
-		USkeletalMeshComponent* Base = AddRealPerson(G, RealId, W.Phase);
-		if (Base)
-		{
-			UAnimSequence* Walk = ScLoad<UAnimSequence>(WreckPeople[RealId][TEXT("walk")].S());
-			if (Walk)
-			{
-				const float Speed = (float)Walk->ExtractRootMotionFromRange(0.0, Walk->GetPlayLength(), FAnimExtractContext()).GetTranslation().Size2D() / Walk->GetPlayLength();
-				if (Speed > 20.f) { W.ClipSpeed = Speed; }
-			}
-			Base->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; // posed while hidden, so the first frame on screen is right
-			Base->SetAnimInstanceClass(UWRMoveAnim::StaticClass());
-			if (UWRMoveAnim* A = Cast<UWRMoveAnim>(Base->GetAnimInstance())) { A->Setup(Walk, ScLoad<UAnimSequence>(WreckPeople[RealId][TEXT("idle")].S())); }
-			W.Fig = G; W.Base = Base; W.Last = Loc; W.Yaw = Yaw;
-			SeqWalkers.Add(W);
-		}
-		return G;
-	}
-	USceneComponent* F = AddFigure(Root, Loc, Coat, Scale);
-	F->SetWorldRotation(FRotator(0, Yaw, 0));
-	DressFigure(F, Slot);
-	return F;
-}
-
-/** The sequences slide people from place to place. A real person walks there: the steps follow the ground they cover, and they face where they are going. */
-void AWRDirector::TickSeqPeople(float Dt)
-{
-	for (FSeqWalker& W : SeqWalkers)
-	{
-		USceneComponent* Fig = W.Fig.Get();
-		USkeletalMeshComponent* Base = W.Base.Get();
-		if (!Fig || !Base || Dt <= 0.f) { continue; }
-		const FVector Now = Fig->GetComponentLocation(), Way = Now - W.Last;
-		float Moved = (float)Way.Size2D();
-		W.Last = Now;
-		if (Moved > 100.f) { Moved = 0.f; } // put somewhere else, not walked
-		const float Speed = Moved / Dt;
-		W.Gone += Moved / FMath::Max(0.1f, (float)Fig->GetRelativeScale3D().X);
-		W.Weight = FMath::FInterpTo(W.Weight, FMath::Clamp(Speed / 60.f, 0.f, 1.f), Dt, 7.f);
-		W.Yaw = FMath::FixedTurn(W.Yaw, Speed > 20.f ? (float)Way.Rotation().Yaw : (float)Fig->GetComponentRotation().Yaw, 200.f * Dt);
-		Base->SetWorldRotation(FRotator(0, W.Yaw - 90.f, 0)); // characters are authored facing +Y
-		FWRMoveState St;
-		St.WalkTime = W.Gone / W.ClipSpeed;
-		St.WalkWeight = W.Weight;
-		St.Clock = Clock + W.Phase;
-		St.IdleTime = St.Clock * 0.9f;
-		if (UWRMoveAnim* A = Cast<UWRMoveAnim>(Base->GetAnimInstance())) { A->Set(St); }
-	}
 }

@@ -61,8 +61,10 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	const int32 SeenBefore = Game->GetSeenEvents().Num();
 	const FString EventBefore = PendingEvent;
 	const bool bHadChoices = Game->GetScreen().Choices.Num() > 1;
+	const bool bWasOver = bMomentOver;
 	Act();
 
+	NextHold = FWRHold();
 	TSharedPtr<FWRSequence> Next;
 	const TArray<FString>& Seen = Game->GetSeenEvents();
 	if (Seen.Num() > SeenBefore)
@@ -76,7 +78,11 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 		PendingEvent.Reset();
 	}
 	if (Next.IsValid()) { PlaySequence(Next); }
-	else { OnScreenChanged(false); }
+	else
+	{
+		if (bWasOver) { PropsEvent = TEXT("-"); } // read to the end: OnScreenChanged takes the moment off the set, at the cut or in the black
+		OnScreenChanged(false);
+	}
 }
 
 void AWRDirector::ShowCard(const FString& Text)
@@ -124,7 +130,7 @@ void AWRDirector::EndLines()
 
 bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV, float& OutFocus) const
 {
-	if (FocusId.IsEmpty() || bWalking) { return false; }
+	if (FocusId.IsEmpty() || bWalking || Hold.bMen) { return false; }
 	USceneComponent* Fig = Figures.FindRef(FocusId);
 	const FWRStageDef* D = Stages.Find(CurStage);
 	if (!Fig || !Fig->IsVisible() || !D || !D->Shots.Num()) { return false; }
@@ -206,7 +212,8 @@ void AWRDirector::UpdateAudio()
 	const float WindVol = W == TEXT("clear") ? 0.45f : (W == TEXT("flurry") ? 0.7f : 1.f);
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	const FString Phase = Game->GetPhase();
-	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort") };
+	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort"),
+		TEXT("n_window"), TEXT("r_walker"), TEXT("n_walker"), TEXT("r_roadcrew"), TEXT("r_grey_coats"), TEXT("r_stew"), TEXT("n_red_bag") };
 	bTense = false;
 	if (!bEnding && S.Choices.Num() > 1 && Game->GetSeenEvents().Num())
 	{
@@ -221,11 +228,12 @@ void AWRDirector::UpdateAudio()
 		Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), 0.5f);
 		return;
 	}
-	const FString& Stage = S.Stage;
-	const bool bDriving = Stage == TEXT("car_interior");
+	const FString& Stage = NextHold.Stage.IsEmpty() ? S.Stage : NextHold.Stage;
+	const bool bDriving = Stage == TEXT("car_interior"), bParked = bDriving && (NextHold.Drive < 0 || (NextHold.Drive == 0 && Phase == TEXT("night")));
 	const bool bFire = Stage == TEXT("campfire") || Stage == TEXT("cabin");
 	Audio->SetLoop(UWRAudio::Wind, WindName, WindVol * (bDriving ? 0.5f : (Stage == TEXT("cabin") ? 0.6f : 1.f)));
 	if (bEnding) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
+	else if (bParked) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
 	else if (bDriving) { Audio->SetLoop(UWRAudio::Bed, TEXT("drive"), 0.8f); }
 	else if (bFire) { Audio->SetLoop(UWRAudio::Bed, TEXT("fire"), Stage == TEXT("cabin") ? 0.4f : 0.85f); }
 	else if (Game->HasCar() && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
@@ -314,7 +322,7 @@ void AWRDirector::TickCine(float Dt)
 	}
 
 	if (Seq.IsValid()) { TickSequence(Dt); }
-	TickSeqPeople(Dt);
+	TickMoment(Dt);
 	if (Audio) { Audio->Tick(Dt); }
 
 	// -WRAutoChoice=shoot -WRAutoChoiceAt=30 : make a choice by itself, for checking an outcome sequence
@@ -335,8 +343,16 @@ void AWRDirector::TickFigures(float Dt)
 	{
 		++Index;
 		USceneComponent* C = Fig.Value;
-		if (!C || !C->IsVisible() || C->GetAttachParent() != Root || FigDown.Contains(Fig.Key)) { continue; }
-		const FVector To = FocusAt - C->GetComponentLocation();
+		if (!C || !C->IsVisible() || C->GetAttachParent() != Root || FigDown.Contains(Fig.Key) || IsActing(Fig.Key)) { continue; }
+		FVector To = FocusAt - C->GetComponentLocation();
+		const auto SomebodyElse = [&]() // people look at each other, a different one every so often; hardly ever at the camera
+		{
+			TArray<USceneComponent*> Others;
+			for (const TPair<FString, TObjectPtr<USceneComponent>>& O : Figures) { if (O.Value && O.Value != C && O.Value->IsVisible() && O.Value->GetAttachParent() == Root) { Others.Add(O.Value); } }
+			return Others.Num() ? Others[(Index * 3 + FMath::FloorToInt32((Clock + Index * 2.7f) / (9.f + Index * 1.3f))) % Others.Num()]->GetComponentLocation() : FocusAt;
+		};
+		const FVector Watch = Hold.bLookOut ? C->GetComponentLocation() * 2.0 - Hold.LookAt : Hold.LookAt; // what a moment gives them to look at
+		if (FocusId.IsEmpty()) { To = (Hold.bLook ? Watch : SomebodyElse()) - C->GetComponentLocation(); }
 		const float WantYaw = (Fig.Key == FocusId && Camera) ? (Camera->GetActorLocation() - C->GetComponentLocation()).Rotation().Yaw : To.Rotation().Yaw;
 		const FRotator Now = C->GetRelativeRotation();
 		if (bLookReal && RealBase.Contains(Fig.Key))
@@ -346,12 +362,7 @@ void AWRDirector::TickFigures(float Dt)
 			// other, a different one every so often; hardly ever at the camera
 			FVector At = FocusAt;
 			if (Fig.Key == FocusId) { At = C->GetComponentLocation() + (Camera->GetActorLocation() - C->GetComponentLocation()).RotateAngleAxis(Index % 2 ? 34.f : -34.f, FVector::UpVector); }
-			else if (FocusId.IsEmpty())
-			{
-				TArray<USceneComponent*> Others;
-				for (const TPair<FString, TObjectPtr<USceneComponent>>& O : Figures) { if (O.Value && O.Value != C && O.Value->IsVisible() && O.Value->GetAttachParent() == Root) { Others.Add(O.Value); } }
-				if (Others.Num()) { At = Others[(Index * 3 + FMath::FloorToInt32((Clock + Index * 2.7f) / (9.f + Index * 1.3f))) % Others.Num()]->GetComponentLocation(); }
-			}
+			else if (FocusId.IsEmpty()) { At = Hold.bLook ? Watch : SomebodyElse(); }
 			const float Aim = (At - C->GetComponentLocation()).Rotation().Yaw;
 			const float Off = FMath::Abs(FRotator::NormalizeAxis(Aim - Now.Yaw));
 			C->SetRelativeRotation(FRotator(0.f, Off > (Fig.Key == FocusId ? 6.f : 24.f) ? FMath::FixedTurn(Now.Yaw, Aim, (ShotTime < 0.3f ? 4000.f : FMath::Clamp(Off, 14.f, 60.f)) * Dt) : Now.Yaw, 0.f));
@@ -371,7 +382,9 @@ void AWRDirector::PlaySequence(TSharedPtr<FWRSequence> InSeq)
 	Seq = InSeq;
 	SeqTime = 0.f; SeqSubLeft = 0.f; SeqSubNow.Reset();
 	SeqFade = 1.f;
+	NextHold = Seq->During;
 	OnScreenChanged(true);
+	TickMoment(0.f); // everybody in their first pose while it is still black
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' started (%.0f seconds)."), *Seq->Name, Seq->Length);
 	JumpSequence();
 }
@@ -391,6 +404,7 @@ void AWRDirector::JumpSequence()
 
 void AWRDirector::ClearSeqProps()
 {
+	EndMoment();
 	for (int32 i = SeqParts.Num() - 1; i >= 0; --i) { if (SeqParts[i]) { SeqParts[i]->DestroyComponent(); } }
 	SeqParts.Reset();
 	SeqNamed.Reset();
@@ -399,7 +413,6 @@ void AWRDirector::ClearSeqProps()
 		if (!ArtActors[i] || !ArtActors[i]->GetAttachParentActor()) { if (ArtActors[i]) { ArtActors[i]->Destroy(); } ArtActors.RemoveAt(i); }
 	}
 	PropsEvent.Reset();
-	SeqWalkers.Reset();
 }
 
 void AWRDirector::SkipSequence()
@@ -419,6 +432,8 @@ void AWRDirector::FinishSequence()
 	const FString Name = Seq->Name;
 	bTextShown = Seq->bTextShown;
 	const bool bKeep = Seq->bKeepProps;
+	if (Moment.IsValid()) { SeqTime = Seq->Length; TickMoment(0.f); } // skipped or not, they are where they end up
+	NextHold = Seq->After;
 	EndLeavers();
 	Seq.Reset();
 	bSeqScroll = false;
@@ -485,7 +500,9 @@ void AWRDirector::TickSequence(float Dt)
 		const float End = S.Cams.IsValidIndex(Cur + 1) ? S.Cams[Cur + 1].T : S.Length;
 		const float A = FMath::Clamp((T - C.T) / FMath::Max(0.01f, End - C.T), 0.f, 1.f);
 		SeqCamPos = FMath::Lerp(C.P0, C.P1, A);
-		SeqCamRot = (FMath::Lerp(C.L0, C.L1, A) - SeqCamPos).Rotation();
+		FVector SeqLook = FMath::Lerp(C.L0, C.L1, A);
+		if (C.bOnCar && CarRoot) { const FTransform Car = CarRoot->GetComponentTransform(); SeqCamPos = Car.TransformPosition(SeqCamPos); SeqLook = Car.TransformPosition(SeqLook); }
+		SeqCamRot = (SeqLook - SeqCamPos).Rotation();
 		SeqCamRot.Roll = FMath::Lerp(C.Roll0, C.Roll1, Smooth(A));
 		SeqCamRot.Pitch += C.Shake * 0.5f * (FMath::Sin(T * 13.1f) + FMath::Sin(T * 7.7f + 1.f));
 		SeqCamRot.Yaw += C.Shake * 0.5f * (FMath::Sin(T * 11.3f + 2.f) + FMath::Sin(T * 5.9f));
@@ -618,379 +635,5 @@ TSharedPtr<FWRSequence> AWRDirector::BuildCrashSequence()
 	AddCue(S, 18.7f, [this]() { bSeqScroll = false; if (Audio) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); } });
 	AddCue(S, 19.5f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true);
 	AddCue(S, 23.5f, [this, Bus]() { Bus->SetVisibility(false, true); FogTarget = 0.035f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.8f); } });
-	return Out;
-}
-
-// ------------------------------------------------------------------ event intros
-
-TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
-{
-	static const TCHAR* Known[] = { TEXT("n_headlights"), TEXT("r_checkpoint"), TEXT("r_flare"), TEXT("n_strangers"), TEXT("n_wolves") };
-	bool bKnown = false;
-	for (const TCHAR* K : Known) { bKnown = bKnown || EventId == K; }
-	if (!bKnown) { return nullptr; }
-
-	ClearSeqProps();
-	FString Stage = Game->GetScreen().Stage;
-	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
-	const FWRStageDef& St = Stages[Stage];
-	const FVector O = St.Origin;
-	const FVector C = O + (St.bSeated ? St.CarPos : St.PlayerSpot);
-	TSharedPtr<FWRSequence> Out = MakeShared<FWRSequence>();
-	FWRSequence& S = *Out;
-	S.bKeepProps = true;
-	PropsEvent = EventId;
-	const FVector Up(0, 0, 1);
-	const bool bReal = IsRealStage(Stage); // the people and cars of the event look like the scene they come into
-	bCaptureSeq = true;
-
-	if (EventId == TEXT("n_headlights"))
-	{
-		// two sets of headlights turn off the road and creep in; doors; four or five figures, black against their own lights
-		S.Name = TEXT("raid: headlights");
-		S.Length = 20.f;
-		const FVector D = FVector(0.82f, -0.57f, 0).GetSafeNormal();
-		const FVector Side(-D.Y, D.X, 0);
-		const float Yaw = (-D).Rotation().Yaw;
-		const FVector End1 = C + D * 800 + Side * 200, End2 = C + D * 980 - Side * 260; // inside the clearing, in front of the tree line
-		USceneComponent* V1 = AddSeqVehicle(bReal, TEXT("raiders_a"), End1 + D * 3200, Yaw, CnShadow, 130.f);
-		USceneComponent* V2 = AddSeqVehicle(bReal, TEXT("raiders_b"), End2 + D * 3600, Yaw, CnShadow, 130.f);
-		SeqNamed.Add(TEXT("v1"), V1); SeqNamed.Add(TEXT("v2"), V2);
-		AddMove(S, V1, 0.f, 9.f, End1 + D * 3200, End1, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
-		AddMove(S, V2, 0.5f, 9.6f, End2 + D * 3600, End2, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
-		for (int32 i = 0; i < 5; ++i)
-		{
-			const FVector From = (i % 2 ? End2 : End1) + Side * ((i % 2 ? -1.f : 1.f) * (130.f + 25.f * i)) - D * 60.f;
-			const FVector To = C + D * (430.f + 40.f * (i % 3)) + Side * (-300.f + 150.f * i);
-			USceneComponent* F = AddSeqPerson(bReal, *FString::Printf(TEXT("raider%d"), i + 1), TEXT("raider"), From, Yaw, CnShadow, 1.03f + 0.03f * (i % 3));
-			F->SetVisibility(false, true);
-			SeqNamed.Add(FString::Printf(TEXT("f%d"), i), F);
-			AddMove(S, F, 10.6f + 0.35f * i, 19.6f, From, To, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
-			AddCue(S, 10.4f, [F]() { F->SetVisibility(true, true); }); // on the cut: they got out while the camera was elsewhere
-		}
-		S.Cams.Add(Cut(0.f, C - D * 540 + Side * 130 + Up * 178, C - D * 500 + Side * 110 + Up * 172, C + D * 2200 + Up * 130, C + D * 1800 + Up * 130, 38.f, 0.35f));
-		S.Cams.Add(Cut(7.2f, C + D * 1500 + Side * 560 + Up * 95, C + D * 1460 + Side * 530 + Up * 95, C + Up * 110, C + Up * 110, 28.f, 0.2f));
-		S.Cams.Add(Cut(10.4f, C - D * 330 + Side * 260 + Up * 150, C - D * 320 + Side * 250 + Up * 150, C + D * 800 + Up * 130, C + D * 800 + Up * 130, 34.f, 0.5f));
-		OpenAndClose(S);
-		AddCue(S, 0.f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("engines"), 1.f); } }, true);
-		AddCue(S, 0.f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), 0.9f); Audio->SetLoop(UWRAudio::Extra, TEXT("heart"), 0.5f); } });
-		AddCue(S, 9.4f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("door"), 0.8f); } }, true);
-		AddCue(S, 10.1f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("door"), 0.7f); } }, true);
-	}
-	else if (EventId == TEXT("r_checkpoint"))
-	{
-		// concrete blocks, a striped barrier, a tent sagging under snow, one soldier
-		S.Name = TEXT("checkpoint");
-		S.Length = 7.5f;
-		USceneComponent* Barrier = AddGroup(Root, O + FVector(900, -300, 100));
-		for (int32 i = -4; i <= 4; ++i) { Box(Barrier, FVector(0, i * 80, 0), FVector(14, 80, 16), (i & 1) ? FLinearColor(0.7f, 0.05f, 0.04f) : FLinearColor(0.85f, 0.85f, 0.85f)); }
-		SeqNamed.Add(TEXT("barrier"), Barrier);
-		Box(Root, O + FVector(900, -690, 60), FVector(20, 20, 120), CnDark);
-		Box(Root, O + FVector(900, 90, 60), FVector(20, 20, 120), CnDark);
-		for (int32 i = 0; i < 4; ++i) { Box(Root, O + FVector(700 + 130 * (i % 2), i < 2 ? -760 : 150, 45), FVector(200, 80, 90), FLinearColor(0.3f, 0.3f, 0.32f)); }
-		if (bReal) { AddSeqVehicle(true, TEXT("armytruck"), O + FVector(1700, 400, 0), 180.f, CnDark, 0.f); } // there is no realistic tent
-		else
-		{
-			Box(Root, O + FVector(1200, 330, 95), FVector(320, 420, 190), FLinearColor(0.1f, 0.13f, 0.07f));
-			Box(Root, O + FVector(1200, 330, 198), FVector(340, 440, 18), CnSnow, FRotator(0, 0, 4));
-		}
-		// facing the car that is coming
-		USceneComponent* Soldier = AddSeqPerson(bReal, TEXT("roadsoldier"), TEXT("stranger_male"), O + FVector(820, 40, 0), 180.f, FLinearColor(0.12f, 0.16f, 0.08f), 0.95f);
-		SeqNamed.Add(TEXT("soldier"), Soldier);
-		AddPointLight(Root, O + FVector(1000, 150, 220), FLinearColor(1.f, 0.75f, 0.5f), 6.f, 1500.f);
-		S.Cams.Add(Cut(0.f, O + FVector(-420, -430, 135), O + FVector(-150, -410, 132), O + FVector(900, -220, 110), O + FVector(900, -150, 110), 40.f, 0.15f));
-		S.Cams.Add(Cut(4.2f, O + FVector(380, -260, 140), O + FVector(400, -240, 140), O + FVector(820, 40, 118), O + FVector(820, 40, 118), 26.f, 0.2f));
-		OpenAndClose(S, 0.5f);
-	}
-	else if (EventId == TEXT("r_flare"))
-	{
-		// a red light swinging in the road; a man beside a car that has gone nose-first into the drift
-		S.Name = TEXT("the man with the flare");
-		S.Length = 9.f;
-		USceneComponent* Man = AddSeqPerson(bReal, TEXT("flareman"), TEXT("stranger_male"), O + FVector(980, -150, 0), 180.f, FLinearColor(0.16f, 0.14f, 0.12f), 1.f);
-		SeqNamed.Add(TEXT("man"), Man);
-		USceneComponent* Flare = AddGroup(Root, O + FVector(1010, -110, 175));
-		AddShape(Flare, Sphere, FVector::ZeroVector, FRotator::ZeroRotator, FVector(0.09f), FLinearColor(1.f, 0.08f, 0.04f) * 30.f, true);
-		AddPointLight(Flare, FVector(0, 0, 10), FLinearColor(1.f, 0.1f, 0.05f), 28.f, 2600.f, true);
-		for (int32 i = 0; i < 6; ++i)
-		{
-			const FVector A = O + FVector(1010, -110 + ((i & 1) ? 70.f : -40.f), 175 + ((i & 1) ? 25.f : 0.f));
-			const FVector B = O + FVector(1010, -110 + ((i & 1) ? -40.f : 70.f), 175 + ((i & 1) ? 0.f : 25.f));
-			AddMove(S, Flare, i * 1.45f, i * 1.45f + 1.4f, A, B, FRotator::ZeroRotator, FRotator::ZeroRotator);
-		}
-		USceneComponent* Saloon = AddSeqVehicle(bReal, TEXT("stuck"), O + FVector(1230, 190, -22), 38.f, FLinearColor(0.1f, 0.12f, 0.16f), 0.f);
-		Saloon->SetWorldRotation(FRotator(-13, 38, 4));
-		S.Cams.Add(Cut(0.f, O + FVector(-700, -300, 128), O + FVector(-250, -300, 126), O + FVector(980, -150, 125), O + FVector(980, -150, 125), 34.f, 0.25f));
-		S.Cams.Add(Cut(5.6f, O + FVector(620, -420, 140), O + FVector(640, -400, 140), O + FVector(980, -150, 128), O + FVector(980, -150, 128), 24.f, 0.15f));
-		OpenAndClose(S, 0.5f);
-	}
-	else if (EventId == TEXT("n_strangers"))
-	{
-		// a woman walks into the camp out of the dark with a small boy on her back, and stops well short
-		S.Name = TEXT("strangers at the fire");
-		S.Length = 12.f;
-		const FVector D = FVector(0.3f, 0.95f, 0).GetSafeNormal();
-		const float Yaw = (-D).Rotation().Yaw;
-		// a real person walks no faster than people do, so she starts nearer
-		const FVector Start = C + D * (bReal ? 1500.f : 2300.f);
-		USceneComponent* Woman = AddSeqPerson(bReal, TEXT("woman"), TEXT("stranger_female"), Start, Yaw, FLinearColor(0.2f, 0.16f, 0.13f), 0.97f);
-		if (!bReal) { AddFigure(Woman, FVector(-20, 0, 66), FLinearColor(0.12f, 0.2f, 0.28f), 0.52f); } // there is no realistic child: the camera keeps its distance instead
-		SeqNamed.Add(TEXT("woman"), Woman);
-		AddMove(S, Woman, 0.8f, 10.5f, Start, C + D * 560, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
-		S.Cams.Add(Cut(0.f, C - D * 430 + FVector(120, 0, 150), C - D * 400 + FVector(100, 0, 148), C + D * 1200 + Up * 110, C + D * 900 + Up * 110, 30.f, 0.2f));
-		if (!bReal) S.Cams.Add(Cut(7.5f, C + D * 180 + FVector(-260, 0, 120), C + D * 200 + FVector(-240, 0, 122), C + D * 700 + Up * 120, C + D * 580 + Up * 120, 24.f, 0.15f));
-		OpenAndClose(S, 0.5f);
-	}
-	else if (EventId == TEXT("n_wolves"))
-	{
-		// something moving just outside the light: eyes, low to the snow, on every side
-		S.Name = TEXT("wolves at the edge of the light");
-		S.Length = 11.f;
-		for (int32 i = 0; i < 8; ++i)
-		{
-			const float A = FMath::DegreesToRadians(-70.f + i * 47.f);
-			const float R = (500.f + 70.f * (i % 3)) * (bReal ? 1.75f : 1.f);
-			const FVector At = C + FVector(FMath::Cos(A) * R, FMath::Sin(A) * R, 0);
-			USceneComponent* Wolf = AddGroup(Root, At, FRotator(0, (C - At).Rotation().Yaw, 0));
-			const float Eye = bReal ? 0.03f : 0.06f;
-			AddShape(Wolf, Sphere, FVector(27, Eye * 100.f, 55), FRotator::ZeroRotator, FVector(Eye), FLinearColor(0.75f, 1.f, 0.35f) * 9.f, true, false);
-			AddShape(Wolf, Sphere, FVector(27, -Eye * 100.f, 55), FRotator::ZeroRotator, FVector(Eye), FLinearColor(0.75f, 1.f, 0.35f) * 9.f, true, false);
-			SeqNamed.Add(FString::Printf(TEXT("wolf%d"), i), Wolf);
-			const FRotator Turned = Wolf->GetComponentRotation();
-			if (bReal)
-			{
-				// there is no realistic wolf: only the eyes are seen, coming in between the trees, there from the first frame
-				const FVector Far = At + (At - C).GetSafeNormal() * 650.f;
-				Wolf->SetWorldLocation(Far);
-				AddMove(S, Wolf, 0.3f + i * 0.4f, 8.f + i * 0.3f, Far, At, Turned, Turned);
-				continue;
-			}
-			AddShape(Wolf, Sphere, FVector(-45, 0, 42), FRotator::ZeroRotator, FVector(1.15f, 0.34f, 0.42f), FLinearColor(0.01f, 0.01f, 0.012f));
-			AddShape(Wolf, Sphere, FVector(14, 0, 52), FRotator::ZeroRotator, FVector(0.3f, 0.22f, 0.22f), FLinearColor(0.01f, 0.01f, 0.012f));
-			Wolf->SetVisibility(false, true);
-			AddCue(S, 1.6f + i * 0.95f, [Wolf]() { Wolf->SetVisibility(true, true); });
-			AddMove(S, Wolf, 1.6f + i * 0.95f, 10.5f, At + (At - C).GetSafeNormal() * 160.f, At, Turned, Turned);
-		}
-		S.Cams.Add(Cut(0.f, C + FVector(-60, 0, 150), C + FVector(-60, 0, 150), C + FVector(500, -700, 50), C + FVector(700, 350, 50), 36.f, 0.25f));
-		S.Cams.Add(Cut(6.5f, C + FVector(40, 60, 140), C + FVector(40, 60, 140), C + FVector(-300, 700, 50), C + FVector(-700, 100, 50), 36.f, 0.25f));
-		OpenAndClose(S, 0.5f);
-		AddCue(S, 0.6f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("wolves"), 1.f); } }, true);
-	}
-	bCaptureSeq = false;
-	return Out;
-}
-
-// ------------------------------------------------------------------ what you chose, acted out
-
-TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, const FString& ChoiceId)
-{
-	const FString Key = EventId + TEXT("/") + ChoiceId;
-	static const TCHAR* Known[] = { TEXT("n_headlights/slip"), TEXT("n_headlights/pay"), TEXT("n_headlights/shoot"), TEXT("n_headlights/fight"), TEXT("r_whiteout/push"),
-		TEXT("r_ice/cross"), TEXT("r_checkpoint/ram"), TEXT("n_strangers/away"), TEXT("n_wolves/fire"), TEXT("n_wolves/shot") };
-	bool bKnown = false;
-	for (const TCHAR* K : Known) { bKnown = bKnown || Key == K; }
-	if (!bKnown) { return nullptr; }
-
-	const FWRScreen& Now = Game->GetScreen();
-	const FString Text = FString::Join(Now.Paras, TEXT(" "));
-	const bool bDies = Now.Cine == TEXT("death") || Now.Type == EWRScreenType::Ending;
-	FString Stage = Now.Stage;
-	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
-	// the outcome is acted on the set the event started on, which is where its props are
-	if (!CurStage.IsEmpty() && Stages.Contains(CurStage) && EventId != TEXT("r_whiteout")) { Stage = CurStage; }
-	const FWRStageDef& St = Stages[Stage];
-	const FVector O = St.Origin;
-	const FVector C = O + (St.bSeated ? St.CarPos : St.PlayerSpot);
-	const FVector Up(0, 0, 1);
-	TSharedPtr<FWRSequence> Out = MakeShared<FWRSequence>();
-	FWRSequence& S = *Out;
-	S.bKeepProps = true;
-	S.Name = Key;
-	auto Named = [this](const FString& Name) { return SeqNamed.FindRef(Name).Get(); };
-	auto HideParty = [this]()
-	{
-		for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures) { if (Fig.Value && Fig.Value->GetAttachParent() == Root) { Fig.Value->SetVisibility(false, true); } }
-	};
-	bCaptureSeq = true;
-
-	if (EventId == TEXT("n_headlights"))
-	{
-		const FVector D = FVector(0.82f, -0.57f, 0).GetSafeNormal();
-		const FVector Side(-D.Y, D.X, 0);
-		const float Yaw = (-D).Rotation().Yaw;
-		if (ChoiceId == TEXT("slip"))
-		{
-			// lights off, engine barely turning, gone before they reach the fire
-			S.Length = 10.f;
-			S.Cams.Add(Cut(0.f, C + D * 1750 + Side * 300 + Up * 165, C + D * 1700 + Side * 280 + Up * 165, C + Up * 100, C - D * 900 + Up * 100, 30.f, 0.25f));
-			AddCue(S, 0.f, HideParty); // while the picture is still black
-			if (CarRoot && Game->HasCar())
-			{
-				const FVector From = O + CarStand(St);
-				AddMove(S, CarRoot, 1.5f, 9.5f, From, From - D * 3000 - Side * 500, FRotator(0, St.CarYaw, 0), FRotator(0, (-D).Rotation().Yaw, 0));
-			}
-		}
-		else if (ChoiceId == TEXT("pay"))
-		{
-			// hands up; they go through the camp without hurry
-			S.Length = 10.f;
-			S.Cams.Add(Cut(0.f, C - D * 950 + Side * 750 + Up * 540, C - D * 900 + Side * 700 + Up * 520, C + D * 350, C + D * 300, 34.f, 0.15f));
-			for (int32 i = 0; i < 5; ++i)
-			{
-				if (USceneComponent* F = Named(FString::Printf(TEXT("f%d"), i)))
-				{
-					const float A = FMath::DegreesToRadians(-60.f + 38.f * i);
-					AddMove(S, F, 0.5f + 0.3f * i, 8.f, F->GetComponentLocation(), C + D * 240 + FVector(FMath::Cos(A), FMath::Sin(A), 0) * 190.f, FRotator(0, Yaw, 0), FRotator(0, Yaw, 0));
-				}
-			}
-		}
-		else if (ChoiceId == TEXT("shoot"))
-		{
-			// one shot into the air; either they think better of it, or they answer
-			S.Length = bDies ? 12.f : 9.f;
-			S.Cams.Add(Cut(0.f, C - D * 330 + Side * 260 + Up * 165, C - D * 320 + Side * 250 + Up * 165, C + D * 800 + Up * 140, C + D * 800 + Up * 140, 34.f, 0.9f));
-			AddCue(S, 1.5f, [this, C]() { Flash(C + FVector(0, 0, 210), FLinearColor(1.f, 0.85f, 0.6f), 500.f); });
-			AddCue(S, 1.5f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("shot"), 1.f); } }, true);
-			if (bDies)
-			{
-				S.Cams.Add(Cut(3.6f, C - D * 2400 + Side * 1500 + Up * 700, C - D * 2500 + Side * 1560 + Up * 730, C + D * 300, C + D * 300, 22.f, 0.2f));
-				for (int32 k = 0; k < 3; ++k)
-				{
-					AddCue(S, 4.2f + 0.45f * k, [this, C, D, k]() { Flash(C + D * 700 + FVector(0, 80.f * k, 150), FLinearColor(1.f, 0.85f, 0.6f), 400.f); });
-					AddCue(S, 4.2f + 0.45f * k, [this]() { if (Audio) { Audio->PlayOnce(TEXT("shot"), 0.6f); } }, true);
-				}
-			}
-			else
-			{
-				for (int32 i = 0; i < 5; ++i)
-				{
-					if (USceneComponent* F = Named(FString::Printf(TEXT("f%d"), i)))
-					{
-						AddMove(S, F, 3.f, 8.f, F->GetComponentLocation(), F->GetComponentLocation() + D * 620, FRotator(0, Yaw, 0), FRotator(0, Yaw + 180.f, 0));
-					}
-				}
-			}
-		}
-		else
-		{
-			// the fight, from a long way off: torches and shapes, and then it is over
-			S.Length = bDies ? 13.f : 10.f;
-			S.Cams.Add(Cut(0.f, C - D * 2400 + Side * 1500 + Up * 720, C - D * 2550 + Side * 1600 + Up * 760, C + D * 300, C + D * 250, 20.f, 0.3f));
-			for (int32 i = 0; i < 5; ++i)
-			{
-				if (USceneComponent* F = Named(FString::Printf(TEXT("f%d"), i)))
-				{
-					const float A = FMath::DegreesToRadians(72.f * i);
-					AddMove(S, F, 0.4f, 3.6f, F->GetComponentLocation(), C + FVector(FMath::Cos(A), FMath::Sin(A), 0) * 130.f, FRotator(0, Yaw, 0), FRotator(0, Yaw + 40.f * i, 0));
-					if (i < 3) { AddPointLight(F, FVector(30, 0, 140), FLinearColor(1.f, 0.7f, 0.4f), 5.f, 700.f); }
-				}
-			}
-			AddCue(S, 3.6f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 0.5f); } }, true);
-		}
-		AddFade(S, 0.f, 0.8f, 1.f, 0.f);
-		AddFade(S, S.Length - (bDies ? 4.f : 1.f), S.Length, 0.f, 1.f);
-	}
-	else if (EventId == TEXT("r_whiteout"))
-	{
-		// only the bad roll is acted: the road bends and the car does not
-		if (!Text.Contains(TEXT("ditch")) || !CarRoot) { bCaptureSeq = false; return nullptr; }
-		S.bKeepProps = false;
-		S.Length = 9.5f;
-		const FVector R = Stages[TEXT("car_interior")].Origin;
-		S.Cams.Add(Cut(0.f, R + FVector(-720, -170, 92), R + FVector(-640, -200, 96), R + FVector(220, -60, 110), R + FVector(200, -260, 90), 58.f, 0.9f));
-		S.Cams.Add(Cut(5.2f, R + FVector(700, -980, 170), R + FVector(680, -950, 170), R + FVector(120, -360, 60), R + FVector(120, -360, 60), 36.f, 0.15f));
-		AddMove(S, CarRoot, 1.2f, 4.8f, R, R + FVector(140, -360, -14), FRotator::ZeroRotator, FRotator(-4, -22, 9));
-		AddCue(S, 0.f, [this]() { bSeqScroll = true; SnowTarget = 1.f; FogTarget = 0.06f; });
-		AddCue(S, 4.4f, [this]() { bSeqScroll = false; });
-		AddCue(S, 4.6f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 0.55f); } }, true);
-		OpenAndClose(S);
-	}
-	else if (EventId == TEXT("r_ice"))
-	{
-		// two miles of ice, windows down, nobody breathing
-		if (!CarRoot) { bCaptureSeq = false; return nullptr; }
-		S.bKeepProps = false;
-		S.Length = 12.5f;
-		const bool bDrops = Text.Contains(TEXT("back end drops"));
-		AddShape(Root, Plane, O + FVector(0, -4300, 9), FRotator::ZeroRotator, FVector(95, 42, 1), FLinearColor(0.3f, 0.4f, 0.5f), false, false);
-		const FVector A = O + FVector(-3000, -4300, 10), B = O + FVector(2800, -4300, 10), Mid = FMath::Lerp(A, B, 0.5f), Mid2 = FMath::Lerp(A, B, 0.6f);
-		AddCue(S, 0.f, HideParty);
-		if (bDrops)
-		{
-			AddMove(S, CarRoot, 0.8f, 6.f, A, Mid, FRotator::ZeroRotator, FRotator::ZeroRotator);
-			AddMove(S, CarRoot, 6.3f, 6.8f, Mid, Mid + FVector(20, 0, -38), FRotator::ZeroRotator, FRotator(12, 0, 3));
-			AddMove(S, CarRoot, 7.1f, 9.f, Mid + FVector(20, 0, -38), Mid2, FRotator(12, 0, 3), FRotator::ZeroRotator);
-			AddMove(S, CarRoot, 9.3f, 12.f, Mid2, B, FRotator::ZeroRotator, FRotator::ZeroRotator);
-			AddCue(S, 6.2f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 0.8f); } }, true);
-		}
-		else
-		{
-			AddMove(S, CarRoot, 0.8f, 12.f, A, B, FRotator::ZeroRotator, FRotator::ZeroRotator);
-			AddCue(S, 4.f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 0.3f); } }, true);
-			AddCue(S, 8.f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 0.3f); } }, true);
-		}
-		S.Cams.Add(Cut(0.f, O + FVector(-1500, -2700, 620), O + FVector(-900, -2700, 580), A + FVector(400, 0, 0), Mid, 42.f, 0.1f));
-		S.Cams.Add(Cut(6.f, Mid + FVector(900, 700, 110), Mid + FVector(880, 690, 110), Mid, Mid2, 30.f, bDrops ? 0.8f : 0.2f));
-		OpenAndClose(S);
-	}
-	else if (EventId == TEXT("r_checkpoint"))
-	{
-		// straight through: the barrier goes over the roof in two pieces
-		if (!CarRoot) { bCaptureSeq = false; return nullptr; }
-		S.Length = 7.5f;
-		const bool bFires = Text.Contains(TEXT("He fires"));
-		AddCue(S, 0.f, HideParty);
-		AddMove(S, CarRoot, 0.8f, 4.4f, O + FVector(-1500, -300, 0), O + FVector(3600, -300, 0), FRotator::ZeroRotator, FRotator::ZeroRotator);
-		if (USceneComponent* Barrier = Named(TEXT("barrier")))
-		{
-			AddMove(S, Barrier, 2.48f, 3.6f, O + FVector(900, -300, 100), O + FVector(1350, -120, 330), FRotator::ZeroRotator, FRotator(70, 40, 130));
-		}
-		AddCue(S, 2.48f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 0.9f); } }, true);
-		if (bFires)
-		{
-			AddCue(S, 3.3f, [this, O]() { Flash(O + FVector(830, 40, 150), FLinearColor(1.f, 0.85f, 0.6f), 450.f); });
-			AddCue(S, 3.3f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("shot"), 0.9f); } }, true);
-		}
-		S.Cams.Add(Cut(0.f, O + FVector(1600, -950, 125), O + FVector(1560, -900, 125), O + FVector(700, -300, 100), O + FVector(1100, -300, 100), 44.f, 1.f));
-		OpenAndClose(S);
-	}
-	else if (EventId == TEXT("n_strangers"))
-	{
-		// she does not argue; she shifts the boy higher on her back and walks out the way she came
-		USceneComponent* Woman = Named(TEXT("woman"));
-		if (!Woman) { bCaptureSeq = false; return nullptr; }
-		S.Length = 10.f;
-		const FVector D = FVector(0.3f, 0.95f, 0).GetSafeNormal();
-		AddMove(S, Woman, 1.f, 9.5f, Woman->GetComponentLocation(), C + D * (IsRealStage(Stage) ? 1400.f : 2400.f), FRotator(0, D.Rotation().Yaw, 0), FRotator(0, D.Rotation().Yaw, 0));
-		S.Cams.Add(Cut(0.f, C - D * 380 + FVector(120, 0, 150), C - D * 380 + FVector(120, 0, 150), C + D * 600 + Up * 110, C + D * 1700 + Up * 110, 28.f, 0.15f));
-		OpenAndClose(S);
-	}
-	else
-	{
-		// wolves: the fire goes up, or one round into the dark, and the eyes are gone
-		S.Length = 6.f;
-		const bool bShot = ChoiceId == TEXT("shot");
-		S.Cams.Add(Cut(0.f, C + FVector(-420, -360, 190), C + FVector(-400, -340, 188), C + FVector(500, 300, 60), C + FVector(500, 300, 60), 40.f, 0.3f));
-		if (bShot)
-		{
-			AddCue(S, 1.4f, [this, C]() { Flash(C + FVector(0, 0, 200), FLinearColor(1.f, 0.85f, 0.6f), 500.f); });
-			AddCue(S, 1.4f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("shot"), 1.f); } }, true);
-		}
-		for (int32 i = 0; i < 8; ++i)
-		{
-			if (USceneComponent* Wolf = Named(FString::Printf(TEXT("wolf%d"), i)))
-			{
-				if (IsRealStage(Stage)) // they run; nothing blinks out
-				{
-					const FVector At = Wolf->GetComponentLocation();
-					AddMove(S, Wolf, bShot ? 1.5f + 0.05f * i : 2.f + 0.25f * i, bShot ? 3.4f + 0.05f * i : 4.2f + 0.15f * i, At, At + (At - C).GetSafeNormal2D() * 1500.f, Wolf->GetComponentRotation(), Wolf->GetComponentRotation() + FRotator(0, 180, 0));
-					continue;
-				}
-				AddCue(S, bShot ? 1.55f : 2.2f + 0.3f * i, [Wolf]() { Wolf->SetVisibility(false, true); });
-			}
-		}
-		OpenAndClose(S);
-	}
-	bCaptureSeq = false;
 	return Out;
 }

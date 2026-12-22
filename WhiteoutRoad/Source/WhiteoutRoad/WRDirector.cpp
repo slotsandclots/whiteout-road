@@ -225,6 +225,7 @@ void AWRDirector::NewRun()
 	ClearSeqProps();
 	// nothing of the last run's sequence may leak into this one: a skipped line would hold up the first line here, and still be on screen
 	Seq.Reset();
+	Hold = NextHold = FWRHold();
 	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
 	AfterSound.Reset();
 	if (bMenu) { ShowMenuBackdrop(); return; }
@@ -256,6 +257,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
 	// an opening with a realistic place of its own plays there until the first morning
 	if (const FString* Own = Game->GetPhase() == TEXT("opening") && Stage == Game->GetOpening()[TEXT("stage")].S() ? OpeningStages.Find(Game->GetOpeningId()) : nullptr) { Stage = *Own; }
+	if (!NextHold.Stage.IsEmpty() && Stages.Contains(NextHold.Stage)) { Stage = NextHold.Stage; } // a moment has taken the party somewhere else
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	if (bEnding) { RecordRun(); }
 	bEndingLayout = bEnding;
@@ -275,6 +277,10 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
 
+	// a moment that is over leaves the set on the cut, or in the black between two places (ApplyStage)
+	const bool bOver = !PropsEvent.IsEmpty() && (!Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent);
+	if (bOver && (bImmediate || CurStage.IsEmpty() || Stage == CurStage)) { ClearSeqProps(); }
+	const bool bNewHold = Hold.IsSet() || NextHold.IsSet();
 	if (bImmediate || CurStage.IsEmpty())
 	{
 		CurStage = Stage; CurShot = Shot; CurCine = Cine;
@@ -289,7 +295,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	}
 	else
 	{
-		if (Shot != CurShot || Cine != CurCine)
+		if (Shot != CurShot || Cine != CurCine || bNewHold)
 		{
 			float F = 60.f;
 			GetShotView(ShotTime, BlendFromPos, BlendFromRot, F);
@@ -299,7 +305,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 			bDeath = Cine == TEXT("death");
 			if (!bDeath) { DeathFade = 0.f; }
 		}
-		PlacePeople();
+		if (bNewHold) { ApplyStage(); } else { PlacePeople(); }
 	}
 	// ----- cinematic layer: who is hurt, title cards, the mirror, sound
 	FigHurt.Reset();
@@ -321,7 +327,6 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	}
 	if (bEnding) { LastCardTitle = S.Title; } else { LastCardTitle.Reset(); EndingBlack = EndingBlackTarget = 0.f; }
 	LastDay = Game->GetDay(); LastPhase = Phase;
-	if (!PropsEvent.IsEmpty() && (!Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent || Stage != CurStage)) { ClearSeqProps(); }
 	UpdateAudio();
 	if (Hud.IsValid()) { Hud->OnNewScreen(); }
 }
@@ -894,10 +899,12 @@ void AWRDirector::BuildSnow()
 
 void AWRDirector::ApplyStage()
 {
+	Hold = NextHold;
+	if (!PropsEvent.IsEmpty() && (CurStage != MomentStage || !Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent)) { ClearSeqProps(); }
 	const FWRStageDef& D = Stages[CurStage];
 	if (CarRoot)
 	{
-		CarRoot->SetWorldLocationAndRotation(D.Origin + CarStand(D), FRotator(0, D.CarYaw, 0));
+		CarRoot->SetWorldLocationAndRotation(D.Origin + CarStand(D), Hold.bCar ? FRotator(Hold.CarTilt.Pitch, Hold.CarYaw, Hold.CarTilt.Roll) : FRotator(0, D.CarYaw, 0));
 		CarRoot->SetVisibility(Game->HasCar(), true);
 	}
 	PlacePeople();
@@ -912,7 +919,7 @@ void AWRDirector::PlacePeople()
 	const TArray<FString> Present = Game->GetPresentCompanions();
 	const TArray<FString> Party = Game->GetPartyIds();
 	const TArray<FString> All = Game->GetAllCompanionIds();
-	const bool bHasCar = Game->HasCar() && CarSeats.Num() > 0;
+	const bool bHasCar = Game->HasCar() && CarSeats.Num() > 0, bInCar = D.bSeated || Hold.bSeated;
 	const bool bAtWreck = CurStage == TEXT("bus_wreck") || Game->GetPhase() == TEXT("opening");
 	if (LastPlaceStage != CurStage || CurCine != TEXT("death")) { FigDown.Reset(); }
 	LastPlaceStage = CurStage;
@@ -932,10 +939,10 @@ void AWRDirector::PlacePeople()
 		Fig->SetVisibility(true, true);
 	};
 
-	if (USceneComponent* Pl = Figures.FindRef(TEXT("player")))
+	if (USceneComponent* Pl = IsActing(TEXT("player")) ? nullptr : Figures.FindRef(TEXT("player")).Get())
 	{
-		if (D.bSeated && bHasCar) { Seat(Pl, 0); } else { Stand(Pl, D.PlayerSpot); }
-		PlaceReal(TEXT("player"), Pl, D.bSeated && bHasCar ? 0 : INDEX_NONE);
+		if (bInCar && bHasCar) { Seat(Pl, 0); } else { Stand(Pl, D.PlayerSpot); }
+		PlaceReal(TEXT("player"), Pl, bInCar && bHasCar ? 0 : INDEX_NONE);
 	}
 	// people who belong to another opening are never on the set
 	for (const auto& Other : Figures)
@@ -945,10 +952,10 @@ void AWRDirector::PlacePeople()
 	for (int32 i = 0; i < All.Num(); ++i)
 	{
 		USceneComponent* Fig = Figures.FindRef(All[i]);
-		if (!Fig) { continue; }
+		if (!Fig || IsActing(All[i])) { continue; } // a moment has them, dead or alive
 		if (!Present.Contains(All[i]))
 		{
-			const bool bFell = CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !D.bSeated;
+			const bool bFell = CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !bInCar;
 			if (bFell || FigDown.Contains(All[i]))
 			{
 				if (!FigDown.Contains(All[i]))
@@ -968,11 +975,12 @@ void AWRDirector::PlacePeople()
 		}
 		const int32 PartyIndex = Party.IndexOfByKey(All[i]);
 		// At the wreck, whoever has been let in is already sitting in the car; the rest wait by the bus.
-		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (D.bSeated || bAtWreck) && PartyIndex + 1 < CarSeats.Num();
+		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (bInCar || bAtWreck) && PartyIndex + 1 < CarSeats.Num();
 		if (bSit) { Seat(Fig, PartyIndex + 1); }
 		else { Stand(Fig, D.Spots.Num() ? D.Spots[i % D.Spots.Num()] : FVector(200 + 90 * i, -200, 0)); }
 		PlaceReal(All[i], Fig, bSit ? PartyIndex + 1 : INDEX_NONE);
 	}
+	if (Hold.bEmpty) { for (const auto& Fig : Figures) { if (Fig.Value && !IsActing(Fig.Key)) { Fig.Value->SetVisibility(false, true); } } }
 	UseLook();
 }
 
@@ -982,7 +990,7 @@ void AWRDirector::GetShotView(float Time, FVector& OutPos, FRotator& OutRot, flo
 {
 	const FWRStageDef* D = Stages.Find(CurStage);
 	if (!D || !D->Shots.Num()) { OutPos = FVector(-800, 0, 300); OutRot = FRotator(-10, 0, 0); OutFOV = 60; return; }
-	const FWRShot& Sh = D->Shots[FMath::Clamp(CurShot, 0, D->Shots.Num() - 1)];
+	const FWRShot& Sh = Hold.bShot ? Hold.Shot : D->Shots[FMath::Clamp(CurShot, 0, D->Shots.Num() - 1)];
 	const FVector Dir = Sh.Look - Sh.Pos;
 	FVector Pos = Sh.Pos;
 	if (bDeath)
@@ -1181,6 +1189,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 		{
 			PendingEvent = AutoEvent;
 			Seq = BuildEventIntro(AutoEvent);
+			NextHold = Seq.IsValid() ? Seq->During : FWRHold();
 			SeqTime = 0.f;
 			UE_LOG(LogWhiteout, Display, TEXT("Reached event '%s'; staged intro %s."), *AutoEvent, Seq.IsValid() ? *Seq->Name : TEXT("(none)"));
 		}
