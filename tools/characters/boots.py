@@ -17,7 +17,9 @@ an=B[bi('foot_l')][:3,3]; ca=B[bi('calf_l')][:3,3];
 zz=G[...,2]; k=np.clip((zz-an[2])/(ca[2]-an[2]),-.2,1); cx=an[0]+(ca[0]-an[0])*k; cy=an[1]+(ca[1]-an[1])*k+.012
 rr=np.sqrt(((G[...,0]-cx)/.92)**2+((G[...,1]-cy)/1.12)**2); r0=np.interp(zz,[0,.07,.11,.16,.23],[.040,.047,.050,.056,.062]); shaft=np.maximum(rr-r0,np.maximum(zz-.215,.02-zz))
 # instep bridge from shaft to toes
-ty=np.clip((an[1]-.02-G[...,1])/.10,0,1); br=np.sqrt(((G[...,0]-(an[0]+.008*ty))/1.0)**2+(zz-(.115-.055*ty))**2)-(.043-.004*ty); br=np.where((G[...,1]>an[1])|(G[...,1]<an[1]-.13),.05,br)
+ty=np.clip((an[1]-.02-G[...,1])/.10,0,1); br=np.sqrt(((G[...,0]-(an[0]+.008*ty))/1.0)**2+(zz-(.115-(.055 if laces else .062)*ty))**2)-(.043-.004*ty if laces else .037-.017*ty); br=np.where((G[...,1]>an[1])|(G[...,1]<an[1]-(.13 if laces else .16)),.05,br)
+if not laces:       # a plain closed boot: one even slope from the ankle down to the toes, no tongue
+    t_=np.clip((an[1]+.015-G[...,1])/.150,0,1); top=.132-.090*t_**.8; hw=.0385-.004*t_; br=(np.sqrt(((G[...,0]-(an[0]+.008*t_))/hw)**2+((zz-.018)/(top-.018))**2)-1)*.032; br=np.where((G[...,1]>an[1]+.015)|(G[...,1]<an[1]-.135)|(zz<.0),.05,br)
 smin=lambda a,b,k:-k*np.log(np.exp(-a/k)+np.exp(-b/k))
 up=gf(smin(smin(f,shaft,.007),br,.008),.8)
 fp=np.minimum(gf(np.where(zz>0,0,0)+f,.1).min(2),9); foot2=f[:,:,(ax[2]>-.02)&(ax[2]<.03)].min(2)[...,None]*np.ones(sh); heel=G[...,1]>-.005
