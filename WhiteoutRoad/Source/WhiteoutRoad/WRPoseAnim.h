@@ -64,6 +64,8 @@ struct FWRMoveState
 	TSharedPtr<const FWRMove, ESPMode::ThreadSafe> Hold;
 	float HoldTime = 0.f, HoldWeight = 0.f;
 	bool bHoldMirror = false;
+	/** Hold is a movement they come from, not one that repeats. */
+	bool bHoldOnce = false;
 	float WalkTime = 0.f, WalkWeight = 0.f, IdleTime = 0.f;
 	/** How badly they sway while walking and standing, 0 to 1. */
 	float Unsteady = 0.f;

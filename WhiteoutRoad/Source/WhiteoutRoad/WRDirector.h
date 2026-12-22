@@ -45,6 +45,8 @@ struct FWRSequence
 	TFunction<void(float)> Tick;
 };
 
+class ULightComponent;
+
 /** How an intro puts the parts of its set on its timeline. A stage has none. See BuildSet in WRIntro.cpp. */
 struct FWRSetHooks
 {
@@ -54,6 +56,12 @@ struct FWRSetHooks
 	TFunction<void(USceneComponent*, const FWRJ&, const FVector&, float)> Ride;
 	/** A part that moves in the wind: at rest, and how far it swings. */
 	TFunction<void(USceneComponent*, const FRotator&, const FRotator&)> Sway;
+	/** A part or vehicle with "keys" or "swing": its place, turn and size at rest, and how far this copy is from the first. */
+	TFunction<void(USceneComponent*, const FWRJ&, const FVector&, const FRotator&, const FVector&, const FVector&)> Mover;
+	/** A light, or a shape that glows, with "levels" or "flicker": its colour and full strength. */
+	TFunction<void(ULightComponent*, UStaticMeshComponent*, const FLinearColor&, float, const FWRJ&)> Dim;
+	/** One line of "strokes" that are drawn bit by bit: [from, to], and how much was drawn before it, 0 to 1. */
+	TFunction<void(USceneComponent*, const FWRJ&, float)> Grow;
 };
 
 /** One camera set-up on a stage, relative to the stage origin. The camera pushes slowly from Pos towards Look. */
@@ -229,6 +237,10 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> RealScrollers;
 	/** The bus of the crash sequence: no snow falls inside it. */
 	TWeakObjectPtr<USceneComponent> SnowBus;
+	/** Rooms of an acted intro: no snow falls inside these either. World space. */
+	TArray<FBox> SnowDry;
+	/** How the air goes past a camera that travels with something in an intro, centimetres a second. */
+	FVector SnowRun = FVector::ZeroVector;
 	TArray<FVector> RealSeats;
 	TSet<FString> RealSitting;
 	void InitRealWreck();
