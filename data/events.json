@@ -2549,7 +2549,7 @@
     "text": [
       "@actor Shut the window.",
       "@other I didn't open the window.",
-      "@actor You didn't do anything. That's what you do. You sat in the car at the last stop and did nothing.",
+      "@actor You didn't do anything. That's what you do. You sit there and you do nothing.",
       "@other And who ate more than me this morning?",
       "@actor You should never have been let in this car!"
     ],
@@ -4868,9 +4868,9 @@
     "weight": 1,
     "actor": "flaw:frail|random",
     "text": [
-      "@you {actor}, you've stopped shivering.",
+      "@you {actor}? You're burning up.",
       "@actor Is Mom back yet?",
-      "@you You're burning up. Look at me. Do you know where you are?"
+      "@you Your mom's not here. That's the fever. Look at me. Do you know where you are?"
     ],
     "see": "{actor} has stopped shivering, which is worse. Their forehead is hot enough to feel through a glove, and they are talking to someone who is not in the car.",
     "choices": [
@@ -5288,7 +5288,7 @@
       {
         "id": "let",
         "label": "Let him count",
-        "hint": "He remembers the number you gave him.",
+        "hint": "He already has a number in mind.",
         "outcomes": [
           {
             "text": [
@@ -5385,7 +5385,7 @@
           },
           {
             "text": [
-              "@coat That's not the number you gave me. Never mind. We can put it right.",
+              "@coat That isn't the number. Never mind. We can put it right.",
               "@you Who was on this side? Where's {random}?",
               "@you He's scratched it on the hood. The number. It's right now."
             ],
@@ -7924,7 +7924,7 @@
               "@alone It's all right. You tried."
             ],
             "see": "The deck comes down with a long groan. Halfway over, the handle starts to turn the other way. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
-            "w": 1.2,
+            "w": 1.8,
             "if": {
               "carMin": 2
             },

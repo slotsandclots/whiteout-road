@@ -1119,7 +1119,7 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 				+ SVerticalBox::Slot().AutoHeight().Padding(18, 2, 0, 0)[Text(R.Came, 15, ColAmber)]);
 		}
 	}
-	const TCHAR* Closing = bArrived || S.Result == TEXT("what_you_ate") || S.Result == TEXT("one_over") ? TEXT("You reached the coast.") : (S.Result == TEXT("you_stayed") ? TEXT("They reached the coast.") : TEXT("The road ends here."));
+	const TCHAR* Closing = bArrived || S.Result == TEXT("what_you_ate") || S.Result == TEXT("one_over") || S.Result == TEXT("one_short") ? TEXT("You reached the coast.") : (S.Result == TEXT("you_stayed") ? TEXT("They reached the coast.") : TEXT("The road ends here."));
 	Timed.Add(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)
 		[

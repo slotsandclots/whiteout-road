@@ -38,32 +38,33 @@ Do not tune the overall number further until real people have played. You surviv
 
 | Player | Survives | Every real person who got in gets home, you as well |
 |---|---|---|
-| sensible (nothing cruel, nothing reckless while there is another way) | 47 to 51% in all six openings | 6 to 10% |
-| thoughtful (reads the hints, counts what people let slip) | 48 to 63% | 3 to 8% |
-| skilled (knows what each night asks for) | 45 to 56% | 8 to 21% |
-| learned (has played 6,000 runs and takes the answer that ended best) | 51 to 63% | 0 to 3% |
-| kind (always "All of us", and often stays at the bridge) | 10 to 28% | 3 to 12% |
-| cold | 36 to 50% | 2 to 4% |
+| sensible (nothing cruel, nothing reckless while there is another way) | 41 to 47% in all six openings, 3 to 5 points of it one short | 4 to 7% |
+| thoughtful (reads the hints, counts what people let slip) | 48 to 58%, 3 to 5 points of it one short | 2 to 7% |
+| unaware (the same, but never notices the slips) | 43 to 51% | 2 to 7% |
+| skilled (knows what each night asks for) | 37 to 49% | 4 to 13% |
+| learned (has played 6,000 runs and takes the answer that ended best) | 51 to 64%, about half of it one short | 0 to 2% |
+| kind (always "All of us", and often stays at the bridge) | 12 to 34% | 4 to 13% |
+| cold | 35 to 46% | 2 to 3% |
 
 "learned" is there to find safe answers: if it nears 100%, some choice has stopped being one. The old "careful" player picks among the harmless
 answers without reading them, and often stays at the bridge; do not balance on it.
 
 ## One over
 
-The story (chosen by Noble on Dec 22 2026): the snow takes people nobody is counting and sends them home almost right. In about two runs of three
+The story (chosen by Noble on Dec 22 2026): the snow takes people nobody is counting and sends them home almost right. In about half the runs
 one person in the car is "one over", picked after boarding. The game never says so before the last page.
 
 - **Everything about it draws from its own random numbers** (`Game.snow`, `SnowState`), so the rest of a run does not change.
-- **Signs.** At camp somebody may say something that is not quite right (`config.json`, `over.signs`). One who is over does it on 80% of evenings, a person on 15%. One slip proves nothing; two are a reason, never proof. The code counts them in the flag `signs`, which is never shown.
-- **Take somebody aside**, once a night from the second. Asking costs trust, and makes anybody slip more on the evenings after: 90% for one who is over, 35% for a person. It is never a test. Putting them out may cost you a real person, and the others trust you less. A real person you put out can find you again, and is then often one over.
+- **Signs.** At camp somebody may say something that is not quite right (`config.json`, `over.signs`). One who is over does it on 60% of evenings, a person on 25%. One slip proves nothing; two are a reason, never proof. The code counts them in the flag `signs`, which is never shown. `not`: people it does not fit; `only`: people it belongs to; `w`: weight, 1 if left out; `slept`: only if `them` or `you` slept the night before; `ate`: only if they were given food that day. Give a sign several versions rather than one that comes back.
+- **Take somebody aside**, once a night from the second. Asking costs trust, and makes the evenings after easier to read: one who is over then slips 85% of the time, a person 8%. That can nearly clear somebody, but never proves anything. Putting them out may cost you a real person, and the others trust you less. A real person you put out can find you again, and is then often one over.
 - **Nights** that can lose somebody are 1.25 times as likely to while one over is in the car.
 - **The Narrows.** A trusted one over offers to hold the bridge in the same words as anybody, and more often lets go.
-- **The harbor.** The marshal asks how many you are. Say "All of us" with one over aboard and the run ends as `one_over`; name somebody and they stay on the dock.
-- **A person and a one over always say the same words** when asked, put out, holding the bridge or named at the gate. Only the ledger on the last page tells the truth ("Found at the bus, the first night."). Keep this rule when you change any of these lines.
-- The one you left who comes back can be one over too (40%; 70% if you put them out yourself).
+- **The harbor.** The marshal asks how many you are. Say "All of us" with one over aboard and the run ends as `one_over`; name somebody and they stay on the dock. Name a real person and the run ends as `one_short`.
+- **A person and a one over always say the same words** when asked, put out, holding the bridge or named at the gate. Only the ledger on the last page tells the truth ("Found at the bus, the first night."; "Was Conrad." for a real person you put out or named; "The count: Nobody was over."). Keep this rule when you change any of these lines.
+- The one you left who comes back can be one over too (40%; 70% if you put them out yourself), but not on the night you put them out.
 - Not built: the rare ending with the list of names.
 
-Paying attention is worth it: a player who never counts the slips survives 10 to 19 points less often, and one who puts somebody out every night does worst.
+Paying attention is worth it: a player who never notices the slips takes a one over aboard about twice as often, and one who put somebody out every night did worst (measured before the softening).
 
 ## Data
 

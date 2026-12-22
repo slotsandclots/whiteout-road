@@ -395,7 +395,8 @@ FString UWRGame::ClashWith(const FString& Id) const
 TArray<FString> UWRGame::CanReturn() const
 {
 	TArray<FString> Out;
-	for (const FString& Id : Behind) { if (!CompJ(Id)[TEXT("noReturn")].Truthy()) { Out.Add(Id); } }
+	// not the night you put them out
+	for (const FString& Id : Behind) { if (!CompJ(Id)[TEXT("noReturn")].Truthy() && P(Id).Flags.FindRef(TEXT("putOut")) != Day) { Out.Add(Id); } }
 	return Out;
 }
 
@@ -936,7 +937,8 @@ void UWRGame::PutOut(const FString& Id, const FString& Line, TArray<FString>& No
 {
 	if (Id == TEXT("player") || !Party.Contains(Id)) { return; }
 	Gone(Id, Line, &Notes);
-	if (Id != OneOver) { Behind.Add(Id); P(Id).Flags.Add(TEXT("putOut"), 1); }
+	Doubted.Add(Id);
+	if (Id != OneOver) { Behind.Add(Id); P(Id).Flags.Add(TEXT("putOut"), Day); }
 }
 
 // ------------------------------------------------------------------ one over
@@ -945,6 +947,7 @@ void UWRGame::PutOut(const FString& Id, const FString& Line, TArray<FString>& No
 void UWRGame::ChooseOver()
 {
 	const TArray<FString> Cs = Comps();
+	bBoarded = Cs.Num() > 0;
 	if (Cs.Num() && Mulberry(SnowState) < D->Config[TEXT("over")][TEXT("chance")].N())
 	{
 		OneOver = Cs[FMath::FloorToInt32(Mulberry(SnowState) * Cs.Num())];
@@ -963,15 +966,22 @@ TArray<FString> UWRGame::Signs()
 	for (const FString& Id : Comps())
 	{
 		FWRPerson& Pn = P(Id);
-		// being suspected makes anybody slip more
+		// somebody you asked watches what they say, if they can
 		const double Chance = (Pn.Flags.FindRef(TEXT("asked")) ? O[TEXT("asked")] : O)[Id == OneOver ? TEXT("sign") : TEXT("humanSign")].N();
 		if (Mulberry(SnowState) >= Chance || N >= O[TEXT("signsPerNight")].I()) { continue; }
 		TArray<const FWRJ*> Free, Fresh;
 		for (const FWRJ& Sign : O[TEXT("signs")].Arr)
 		{
 			if (SignsUsed.Contains(Sign[TEXT("id")].S()) || Sign[TEXT("not")].Includes(Id)) { continue; }
-			Free.Add(&Sign);
-			if (!Pn.Flags.FindRef(TEXT("sign_") + Sign[TEXT("group")].S())) { Fresh.Add(&Sign); }
+			if (Sign[TEXT("slept")].Truthy() && (Day < 2 || P(Sign[TEXT("slept")].S() == TEXT("you") ? FString(TEXT("player")) : Id).Flags.FindRef(TEXT("watchedOn")) == Day - 1)) { continue; }
+			if (Sign[TEXT("ate")].Truthy() && Pn.Flags.FindRef(TEXT("ateOn")) != Day) { continue; }
+			if (Sign[TEXT("only")].Truthy() && !Sign[TEXT("only")].Includes(Id)) { continue; }
+			const bool bFresh = !Pn.Flags.FindRef(TEXT("sign_") + Sign[TEXT("group")].S());
+			for (int32 k = FMath::Max(1, Sign[TEXT("w")].I()); k > 0; --k) // in the hat once for every point of weight
+			{
+				Free.Add(&Sign);
+				if (bFresh) { Fresh.Add(&Sign); }
+			}
 		}
 		const TArray<const FWRJ*>& Pool = Fresh.Num() ? Fresh : Free;
 		if (!Pool.Num()) { continue; }
@@ -985,11 +995,20 @@ TArray<FString> UWRGame::Signs()
 	return Out;
 }
 
-// the one who was over is always on the last page, with where it happened: the only proof there is
+// the one who was over is always on the last page, with where it happened, and so is whoever you doubted for nothing: the only proof there is
 void UWRGame::AddTruth(FWRScreen& S) const
 {
-	if (OneOver.IsEmpty()) { return; }
 	const FWRJ& O = D->Ending[TEXT("over")];
+	for (const FString& Id : Doubted)
+	{
+		FWRLedgerEntry* Le = Id == OneOver ? nullptr : S.Ledger.FindByPredicate([this, &Id](const FWRLedgerEntry& L) { return L.Name == P(Id).Name; });
+		if (Le) { FWRCtx Ctx; Ctx.Actor = Id; Le->Line += TEXT(" ") + Fmt(O[TEXT("real")].S(), Ctx); }
+	}
+	if (OneOver.IsEmpty())
+	{
+		if (bBoarded) { FWRLedgerEntry Count; Count.Name = O[TEXT("count")].S(); Count.Line = O[TEXT("nobody")].S(); S.Ledger.Add(Count); }
+		return;
+	}
 	const FString& Line = OverWhere == TEXT("left") ? O[TEXT("left")].S() : O[TEXT("found")][GetOpening()[TEXT("id")].S()].S();
 	const FString& Name = P(OneOver).Name;
 	int32 At = S.Ledger.Num();
@@ -1011,6 +1030,7 @@ void UWRGame::Join(const FString& Id, TArray<FString>& Notes)
 	Behind.Remove(Id);
 	Ledger.RemoveAll([&Pn](const FWRLedgerLine& L) { return L.Name == Pn.Name; });
 	Pn.Bond = -1; Pn.Hunger = 3; Pn.bTired = true; Pn.bTiredNight = true;
+	Doubted.Remove(Id);
 	if (Id == LeftOver) { OneOver = Id; OverWhere = TEXT("left"); }
 	Notes.Add(Pn.Short + TEXT(" is off the ledger"));
 }
@@ -1032,7 +1052,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	Seed = InSeed ? InSeed : 1;
 	RngState = Seed;
 	SnowState = Seed ^ 0x5E3D1F07u;
-	OneOver.Reset(); OverWhere.Reset(); LeftOver.Reset(); SignsUsed.Reset(); SignDay = 0; AsideDay = 0; bCounted = false;
+	OneOver.Reset(); OverWhere.Reset(); LeftOver.Reset(); SignsUsed.Reset(); Doubted.Reset(); bBoarded = false; SignDay = 0; AsideDay = 0; bCounted = false;
 	const FWRJ& C = D->Config;
 
 	Day = 0; Phase = TEXT("opening"); Node = D->Map[TEXT("start")].S(); Weather = TEXT("whiteout");
@@ -1628,6 +1648,7 @@ void UWRGame::Rations(const TArray<FString>& Error)
 			const FWRJ& L = Rc[TEXT("levels")].FindId(LevelOf(Id));
 			const FString& Lid = L[TEXT("id")].S();
 			Pn.Hunger = FMath::Max(0, Pn.Hunger + L[TEXT("hunger")].I());
+			if (Lid != TEXT("none")) { Pn.Flags.Add(TEXT("ateOn"), Day); }
 			if (Id == TEXT("player")) { continue; }
 			if (Rank(Lid) < Best)
 			{
@@ -2329,6 +2350,7 @@ void UWRGame::WatchPick(const TArray<FString>& InParas)
 		{
 			FWRPerson& Pn = P(Id);
 			Pn.Flags.FindOrAdd(TEXT("stoodWatch")) += 1;
+			Pn.Flags.Add(TEXT("watchedOn"), Day);
 			if (Pn.bTired && Rand() < 0.5)
 			{
 				Pn.bAwake = false;
@@ -2404,6 +2426,8 @@ void UWRGame::Gate()
 		FWRCtx One;
 		One.Actor = Who;
 		Gone(Who, Fmt(A2[TEXT("gate")][TEXT("line")].S(), One), nullptr);
+		Doubted.Add(Who);
+		if (Who != OneOver) { Flags.Add(TEXT("oneShort")); }
 		Cont(Scene(TEXT("Port Ansel"), A2[TEXT("stage")].S(), Paras2, TEXT("scene")), [this]() { EndArrival(); });
 	});
 }
@@ -2495,7 +2519,8 @@ void UWRGame::EndStayed()
 		Ep.Name = P(Id).Name;
 		FWRCtx EpCtx = AboutCtx(Id);
 		EpCtx.Own = Id; EpCtx.Names = Ctx.Names;
-		if (P(Id).Bond >= 0) { Ep.Id = Id + TEXT("_stayed"); Ep.Text = SayText(CompJ(Id)[TEXT("stayed")], EpCtx); }
+		if (Id == OneOver) { Ep.Id = Id + TEXT("_over"); Ep.Text = SayText(X[TEXT("over")], AboutCtx(Id)); }
+		else if (P(Id).Bond >= 0) { Ep.Id = Id + TEXT("_stayed"); Ep.Text = SayText(CompJ(Id)[TEXT("stayed")], EpCtx); }
 		else { Ep.Id = Id + TEXT("_stayed_low"); Ep.Text = SayText(X[TEXT("low")][Low++], EpCtx); }
 		S.Epilogues.Add(Ep);
 	}
