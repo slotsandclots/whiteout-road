@@ -126,7 +126,7 @@
     { "from": [-1500, -640, 540], "look": [520, 0, 70], "fov": 44 },
     { "from": [360, -500, 138], "look": [-10, 0, 116], "fov": 50 }
    ],
-   "scroll": { "tiles": 12, "trees": 6, "speed": 1300, "seed": 212 }
+   "scroll": { "tiles": 17, "back": 0.36, "trees": 5, "speed": 1300, "seed": 212 }
   },
   "checkpoint": {
    "on": true, "opening": "checkpoint", "origin": [0, 210000, 0], "moon": 0.12, "exposure": 0.9, "fill": [-24, 20, 1.5],

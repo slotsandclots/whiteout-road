@@ -34,6 +34,15 @@ namespace
 {
 	const float ScTile = 1540.f; // one piece of the road, as AddRealRoadTile lays it
 
+	/** Where tree k of a piece of the drive stands: the first four close to the road, the others behind them. */
+	FVector ScRoadside(FRandomStream& Rng, int32 k, int32 Trees, float& Yaw, float& Size)
+	{
+		const float Out = k < 4 ? Rng.FRandRange(950.f, 1500.f) : Rng.FRandRange(1700.f, 2700.f);
+		const float Along = -1540.f * (k / 2 + Rng.FRandRange(0.1f, 0.9f)) / FMath::Max(1.f, Trees * 0.5f);
+		Yaw = Rng.FRandRange(0.f, 360.f); Size = Rng.FRandRange(0.45f, 0.9f);
+		return FVector(Along, ((k % 2) ? 1.f : -1.f) * Out, -6);
+	}
+
 	template <class T> T* ScLoad(const FString& Path)
 	{
 		return Path.IsEmpty() ? nullptr : LoadObject<T>(nullptr, *(Path + TEXT(".") + FPackageName::GetShortName(Path)), nullptr, LOAD_NoWarn | LOAD_Quiet);
@@ -357,22 +366,21 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		const int32 Tiles = FMath::Max(2, S[TEXT("tiles")].I()), Trees = S[TEXT("trees")].I();
 		Look.ScrollSpeed = ScNum(S, TEXT("speed"), 1300.f);
 		Look.ScrollSpan = Tiles * ScTile;
+		Look.ScrollBack = FMath::Clamp(ScNum(S, TEXT("back"), 0.42f), 0.1f, 0.9f);
 		FRandomStream Rng(S[TEXT("seed")].I());
 		for (int32 i = 0; i < Tiles; ++i)
 		{
-			USceneComponent* G = AddGroup(R, FVector((i - Tiles * 0.42f) * ScTile, 0, 0));
+			USceneComponent* G = AddGroup(R, FVector((i - Tiles * Look.ScrollBack) * ScTile, 0, 0));
 			AddRealRoadTile(G, 0, 0);
 			for (int32 k = 0; k < Trees; ++k)
 			{
-				const float Side = (k % 2) ? 1.f : -1.f;
-				const float Out = k < 4 ? Rng.FRandRange(950.f, 1500.f) : Rng.FRandRange(1700.f, 2700.f);
-				const float Along = -ScTile * (k / 2 + Rng.FRandRange(0.1f, 0.9f)) / FMath::Max(1.f, Trees * 0.5f);
-				const float Yaw = Rng.FRandRange(0.f, 360.f), Size = Rng.FRandRange(0.45f, 0.9f);
-				AddRealTree(G, FVector(Along, Side * Out, -6), Yaw, Size);
+				float Yaw, Size;
+				const FVector At = ScRoadside(Rng, k, Trees, Yaw, Size);
+				AddRealTree(G, At, Yaw, Size);
 			}
 			// they rush past: moving shadows would flicker over the road, and cost a new shadow map every frame
 			TArray<USceneComponent*> Pines; G->GetChildrenComponents(true, Pines);
-			for (USceneComponent* P : Pines) { if (USkeletalMeshComponent* Pine = Cast<USkeletalMeshComponent>(P)) { Pine->SetCastShadow(false); } }
+			for (USceneComponent* P : Pines) { if (USkeletalMeshComponent* Pine = Cast<USkeletalMeshComponent>(P)) { Pine->SetCastShadow(false); PineSize.Add(Pine, (float)Pine->GetRelativeScale3D().X); } }
 			SceneScrollers.Add(G);
 		}
 	}
@@ -789,15 +797,47 @@ void AWRDirector::ScrollScene(float Dt)
 {
 	const FSceneLook* Look = SceneLooks.Find(CurStage);
 	if (!Look || Look->ScrollSpan <= 0.f) { return; }
-	const float Back = -Look->ScrollSpan * 0.42f - ScTile;
+	const float Back = -Look->ScrollSpan * Look->ScrollBack - ScTile, Front = Back + Look->ScrollSpan;
 	for (USceneComponent* G : SceneScrollers)
 	{
 		if (!G) { continue; }
 		FVector P = G->GetRelativeLocation();
 		P.X -= Look->ScrollSpeed * Dt;
-		if (P.X < Back) { P.X += Look->ScrollSpan; }
+		// a piece that has gone by comes again far ahead with its trees set anew: the player may sit here for an hour and never pass the same wood twice
+		const bool bAgain = P.X < Back;
+		if (bAgain) { P.X += Look->ScrollSpan; }
 		G->SetRelativeLocation(P);
+		// at both ends, far out in the haze, the trees come up and go down slowly, so none of them pops in or out
+		const float Tall = FMath::SmoothStep(0.f, 3600.f, Front - (float)P.X) * FMath::SmoothStep(0.f, 2400.f, (float)P.X - Back);
+		if (Tall >= 1.f && G->ComponentTags.Num()) { continue; } // full grown, and has been told so
+		G->ComponentTags.Reset();
+		if (Tall >= 1.f) { G->ComponentTags.Add(TEXT("Tall")); }
+		int32 k = 0;
+		const int32 Trees = G->GetAttachChildren().Num() - 1; // the first child is the road itself
+		for (USceneComponent* C : G->GetAttachChildren())
+		{
+			float* Size = PineSize.Find(C);
+			if (!Size) { continue; }
+			if (bAgain)
+			{
+				float Yaw;
+				const FVector At = ScRoadside(RoadRng, k, Trees, Yaw, *Size);
+				C->SetRelativeLocationAndRotation(At, FRotator(0, Yaw, 0));
+			}
+			++k;
+			C->SetRelativeScale3D(FVector(FMath::Max(0.004f, *Size * Tall)));
+		}
 	}
+}
+
+/** What the lens of the car that drives beside them does: it rides on the same bad road, so theirs sways against it, and the far wood does not. */
+FVector AWRDirector::RideShake() const
+{
+	if (CurStage != TEXT("car_interior") || Seq.IsValid() || IsParked()) { return FVector::ZeroVector; }
+	const float Rough = 0.65f + 0.35f * FMath::Sin(Clock * 0.37f) * FMath::Sin(Clock * 0.23f + 1.f);
+	return Rough * FVector(1.6f * FMath::Sin(Clock * 0.53f),
+		1.5f * FMath::Sin(Clock * 1.9f) + 0.5f * FMath::Sin(Clock * 5.3f + 2.f),
+		1.7f * FMath::Sin(Clock * 3.1f + 1.f) + 0.9f * FMath::Sin(Clock * 7.7f) * FMath::Sin(Clock * 0.9f));
 }
 
 /** Sits somebody down at their spot if the scene has a seat there. */

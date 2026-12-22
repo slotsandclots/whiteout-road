@@ -57,7 +57,7 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | `crowd` | people who are only there: `who`, `at`, `yaw`, and `move` with `moveAt` for a pose |
 | `fires` | `logs` width (60 or less: no logs, for a drum), height `z`, light `cd`, and `flames` as `[x, y, width, height]` |
 | `rocks`, `bags`, `vehicles`, `lights` | things that stand there. A rock with `seat` is raised or sunk to that height. A vehicle with `own` is one the party can take: then their car stands in its place. A vehicle can have `z`, `pitch`, `roll` and `lamps` |
-| `scroll` | the drive: pieces of road with trees that go by |
+| `scroll` | the drive: `tiles` pieces of road (15.4 m each) with `trees` trees that go by at `speed`; `back` is the share of them behind the car. It never ends: a piece that has gone by comes again far ahead with new trees, which rise and sink slowly at both ends |
 
 Somebody who is caught (`needsFreed`) and has no `pinned` place is out of sight until they are freed. They, and whoever
 is pulled free, get to their spot while the picture is black.
