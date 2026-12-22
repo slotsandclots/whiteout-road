@@ -41,6 +41,7 @@
       ],
       "boardText": "Conrad gets in and pulls the door shut hard enough to shake snow off the roof. He looks straight ahead. He is still keeping count.",
       "ledgerLeft": "Left at the church, with your father. He said he was used to being the one who stayed.",
+      "stayed": "Conrad has two names to give the registrar now. He gives your father's first. He gets as far as the first letter of yours, and has to go outside.",
       "epilogues": [
         {
           "id": "conrad_buried",
@@ -87,6 +88,7 @@
       ],
       "refuseText": "\"He held the door shut. People were still coming, and he held it shut and said it was for me.\" June will not get in a car with her father. One of them stays.",
       "ledgerLeft": "Left at the church. Nineteen. She told you which road to take, and then she told you again in case you forgot.",
+      "stayed": "June goes back with the road crews in the thaw, first in line, with the red flag. She has asked for the stretch with the bridge on it.",
       "epilogues": [
         {
           "id": "june_hungry",
@@ -131,6 +133,7 @@
       "needsFreed": false,
       "refuses": [],
       "ledgerLeft": "Left at the church. He said somebody ought to stay with the ones inside, and made it sound like his idea.",
+      "stayed": "Father Emil will not say a service for you. He says he has not been told there is any need for one. He keeps a place at the table, and does not touch what is on the plate.",
       "epilogues": [
         {
           "id": "emil_treated",

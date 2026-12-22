@@ -800,7 +800,7 @@ class Game {
     const ledger = this.ledgerOut(); ledger.push({ name: 'You', line: this.fmt(x.line, { names }) });
     // each has their own line; those who had stopped trusting you share a list, and no line is used twice
     let low = 0; const epilogues = comps.map(id => { const c = this.comp(id);
-      return this.P(id).bond >= 0 ? { name: c.name, id: id + '_stayed', text: c.stayed } : { name: c.name, id: 'stayed_low_' + (++low), text: x.low[low - 1] };
+      return this.P(id).bond >= 0 ? { name: c.name, id: id + '_stayed', text: c.stayed } : { name: c.name, id: id + '_stayed_low', text: x.low[low++] };
     });
     this.show({ type: 'ending', result: 'you_stayed', title: x.title, stage: x.stage, paras: x.text.map(t => this.fmt(t, { names })), bad: null,
       ledgerTitle: E.ledger.title, ledgerIntro: E.ledger.intro, ledger, epilogues, player: null, road: this.roadOut(), seed: this.seed, choices: [] }, null);

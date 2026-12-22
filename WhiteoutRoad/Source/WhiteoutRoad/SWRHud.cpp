@@ -278,6 +278,7 @@ void SWRHud::OnNewScreen()
 			if (!D->IsSequencePlaying())
 			{
 				History.Add(TEXT("\u2014 ") + S.Title.ToUpper() + TEXT(" \u2014"));
+				if (!S.Because.IsEmpty()) { History.Add(S.Because); }
 				for (const FString& P : S.Paras) { History.Add(P); }
 				if (S.Notes.Num()) { History.Add(FString::Join(S.Notes, TEXT("   \u00B7   "))); }
 				while (History.Num() > 160) { History.RemoveAt(0); }
@@ -361,7 +362,9 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 		if (!bSpeaking) { RevealClock += InDeltaTime; }
 		// the ledger is read slowly, one name at a time; the epilogues get longer still
 		const int32 LedgerEnd = G->GetScreen().Ledger.Num() + 1;
-		const float Wait = bEndVoiced ? 0.9f : ((bBusy || Revealed == 0) ? 4.5f : (Revealed <= LedgerEnd ? 2.6f : 5.f));
+		const int32 RoadStart = LedgerEnd + (G->GetScreen().Epilogues.Num() ? 1 + G->GetScreen().Epilogues.Num() : 0) + (G->GetScreen().PlayerText.IsEmpty() ? 0 : 1);
+		const bool bShortRead = Revealed <= LedgerEnd || Revealed > RoadStart; // a name in the ledger, or a line of the last page
+		const float Wait = bEndVoiced ? 0.9f : ((bBusy || Revealed == 0) ? 4.5f : (bShortRead ? 2.6f : 5.f));
 		if (bBusy) { RevealClock = 0.f; }
 		if (RevealClock >= Wait)
 		{
@@ -564,6 +567,10 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 		Paras->AddSlot().Padding(0, 2, 14, 6)[Text(FString::Join(S.Notes, TEXT("   \u00B7   ")), 15, ColAmber, TEXT("Bold"))];
 	}
 
+	// what you did that led here: small, above the text, and only when there is something
+	TSharedRef<SWidget> Why = SNullWidget::NullWidget;
+	if (!S.Because.IsEmpty()) { Why = SNew(SBox).Padding(FMargin(0, 0, 0, 8))[Text(S.Because, 13, ColDim, TEXT("Italic"))]; }
+
 	TSharedRef<SWidget> Body = S.Type == EWRScreenType::Pick ? BuildPickBody() : (S.Type == EWRScreenType::Ration ? BuildRationBody() : (S.Type == EWRScreenType::Scavenge ? BuildScavengeBody() : BuildSceneBody()));
 
 	TSharedRef<SBox> Fading = SNew(SBox)[Body];
@@ -579,6 +586,7 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(S.Title, 26, FLinearColor::White, TEXT("Bold"))]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[BuildCorner()]
 			]
+			+ SVerticalBox::Slot().AutoHeight()[Why]
 			+ SVerticalBox::Slot().AutoHeight().MaxHeight(300)[Paras]
 			+ SVerticalBox::Slot().AutoHeight().MaxHeight(330).Padding(0, 10, 0, 0)[Fading])
 	];
@@ -648,6 +656,7 @@ TSharedRef<SWidget> SWRHud::BuildLinePanel()
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(S.Title.ToUpper(), 12, ColDim, TEXT("Bold"), false)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[BuildCorner()]
 		];
+	if (!S.Because.IsEmpty()) { Col->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Text(S.Because, 13, ColDim, TEXT("Italic"))]; }
 	if (!Who.IsEmpty()) { Col->AddSlot().AutoHeight().Padding(0, 0, 0, 3)[Text(Who.ToUpper(), 13, WhoColor, TEXT("Bold"), false)]; }
 	Col->AddSlot().AutoHeight()
 	[
@@ -1041,10 +1050,22 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 	{
 		Timed.Add(SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)[Text(S.PlayerText, 17, FLinearColor::White)]);
 	}
+	if (S.Road.Num())
+	{
+		// the last page: what you did on the road, and what came of each
+		Timed.Add(SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)[Text(G->GetData()->Ending[TEXT("road")][TEXT("title")].S().ToUpper(), 22, ColAmber, TEXT("Bold"))]);
+		for (const FWRRoadEntry& R : S.Road)
+		{
+			Timed.Add(SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[Text(R.Day > 0 ? FString::Printf(TEXT("Day %d. %s"), R.Day, *R.Text) : R.Text, 15, FLinearColor::White)]
+				+ SVerticalBox::Slot().AutoHeight()[Text(R.Came, 15, ColText)]);
+		}
+	}
+	const TCHAR* Closing = bArrived || S.Result == TEXT("what_you_ate") ? TEXT("You reached the coast.") : (S.Result == TEXT("you_stayed") ? TEXT("They reached the coast.") : TEXT("The road ends here."));
 	Timed.Add(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)
 		[
-			Text(FString::Printf(TEXT("%s   \u00B7   Seed %lld"), bArrived ? TEXT("You reached the coast.") : (S.Result == TEXT("what_you_ate") ? TEXT("You reached the coast.") : TEXT("The road ends here.")), S.Seed), 13, ColDim)
+			Text(FString::Printf(TEXT("%s   \u00B7   Seed %lld"), Closing, S.Seed), 13, ColDim)
 		]);
 	if (Dir.IsValid())
 	{

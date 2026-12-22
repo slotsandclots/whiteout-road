@@ -1035,6 +1035,8 @@ void AWRDirector::PlacePeople()
 		else { Stand(Fig, D.Spots.Num() ? D.Spots[i % D.Spots.Num()] : FVector(200 + 90 * i, -200, 0)); }
 		PlaceReal(All[i], Fig, bSit ? PartyIndex + 1 : INDEX_NONE);
 	}
+	// they reached the harbour without you
+	if (Game->GetScreen().Result == TEXT("you_stayed")) { if (USceneComponent* Pl = Figures.FindRef(TEXT("player"))) { Pl->SetVisibility(false, true); } }
 	UseLook();
 }
 

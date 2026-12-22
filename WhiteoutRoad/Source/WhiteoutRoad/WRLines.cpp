@@ -217,7 +217,7 @@ TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, co
 
 int32 WRLines::EndingSteps(const FWRScreen& S)
 {
-	return 1 + 1 + S.Ledger.Num() + (S.Epilogues.Num() ? 1 + S.Epilogues.Num() : 0) + (S.PlayerText.IsEmpty() ? 0 : 1) + 1;
+	return 1 + 1 + S.Ledger.Num() + (S.Epilogues.Num() ? 1 + S.Epilogues.Num() : 0) + (S.PlayerText.IsEmpty() ? 0 : 1) + (S.Road.Num() ? 1 + S.Road.Num() : 0) + 1;
 }
 
 TArray<FString> WRLines::EndingParas(const FWRScreen& S, int32 Step)

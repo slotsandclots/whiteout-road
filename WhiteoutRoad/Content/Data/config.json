@@ -84,7 +84,13 @@
     ],
     "weakAt": 4,
     "deathAt": 6,
-    "notes": "Hunger is checked at dawn. Weak people cannot scavenge or stand watch. Anyone given less than the best-fed person loses 1 bond."
+    "notes": "Hunger is checked at dawn. Weak people cannot scavenge or stand watch. Anyone given less than the best-fed person loses 1 bond.",
+    "warn": {
+      "full": "{actor} will not wake up tomorrow on anything less than a full share.",
+      "half": "{actor} will not wake up tomorrow with nothing today.",
+      "fullPlayer": "You will not wake up tomorrow on anything less than a full share.",
+      "halfPlayer": "You will not wake up tomorrow with nothing today."
+    }
   },
   "health": {
     "levels": [
@@ -430,6 +436,14 @@
     "asleepOnWatch": {
       "text": "{actor} was already worn out. Somewhere past midnight their head goes down.",
       "textPlayer": "You were already worn out. Somewhere past midnight your head goes down."
-    }
+    },
+    "because": "Day {n}. {line}",
+    "trust": {
+      "nearAt": 2,
+      "apartAt": -2,
+      "near": "{actor} has kept the place next to you.",
+      "apart": "{actor} has put their blanket down on the far side of the car, away from the rest of you."
+    },
+    "mutinyWarning": "They stop talking when you come near. One of them has the car key, and nobody will say who."
   }
 }

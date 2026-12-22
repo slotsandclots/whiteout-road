@@ -44,6 +44,7 @@
       ],
       "boardText": "Joss sits very close to the heater and does not make anything up for almost a mile.",
       "ledgerLeft": "Left at the north landing. You had already saved them once and thought that covered it.",
+      "stayed": "Joss tells people about you, and for once the story is the same every time.",
       "epilogues": [
         {
           "id": "joss_hungry",
@@ -89,6 +90,7 @@
       "refuses": [],
       "ledgerLeft": "Left at the north landing. She threw a wrench at your tail lights and it hit.",
       "ledgerPinned": "Still pinned in her tow truck when the shore ice let go. You could hear her swearing, and then you could not.",
+      "stayed": "Tove borrows a tow truck and does not ask. She hauls the deck down with a chain and leaves it down. She says somebody should have done it years ago.",
       "epilogues": [
         {
           "id": "tove_fought",

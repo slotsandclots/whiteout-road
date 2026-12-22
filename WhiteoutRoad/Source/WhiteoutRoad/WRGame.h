@@ -36,6 +36,14 @@ struct FWRLedgerLine
 	FString Name, Line;
 };
 
+/** Something you did that can come back, and what came of it (empty until it does). */
+struct FWRMark
+{
+	FString Id;
+	int32 Day = 0;
+	FString Text, Came;
+};
+
 /** Who is who in the event being played. Empty string means "nobody" (null in the reference). */
 struct FWRCtx
 {
@@ -43,6 +51,11 @@ struct FWRCtx
 	TArray<FString> Scav;
 	FString Dead, DeadName, Names, Line, Inside, Outside;
 	const FWRPerson* Person = nullptr;
+	/** Somebody you left behind, the mark this event answers, and the name in the ledger of whoever that is. */
+	FString Left, Mark, Met;
+	// both point into the data files
+	const FWRJ* Secret = nullptr;
+	const FWRJ* Friend = nullptr;
 };
 
 /** One input to the game: a choice id, a list of people, or a ration level per person. */
@@ -173,6 +186,14 @@ private:
 	int32 Fever = 0;
 	FString LastStopEvent;
 	TArray<FString> Visited;
+	TArray<FWRMark> Marks;
+	/** Left behind alive in the opening, and not met again yet. */
+	TArray<FString> Behind;
+	FString MetBehind;
+	/** You held the bridge and the car went on without you. */
+	bool bStayed = false;
+	/** The event that follows the one being played. */
+	FString NextEvent;
 
 	// opening
 	int32 SalvLeft = 0;
@@ -219,12 +240,18 @@ private:
 
 	bool Test(const FWRJ& Cond, const FWRCtx& Ctx) const;
 	bool TestRes(const FWRJ& ResCond) const;
-	TArray<FString> Resolve(const FString& Sel, const FWRCtx& Ctx) const;
-	TArray<FString> Resolve1(const FString& Sel, const FWRCtx& Ctx) const;
+	const FWRJ& CompJ(const FString& Id) const { return GetCrew().FindId(Id); }
+	TArray<FString> Hidden() const;
+	FString ClashWith(const FString& Id) const;
+	TArray<FString> CanReturn() const;
+	TArray<FString> Resolve(const FString& Sel, const FWRCtx& Ctx);
+	TArray<FString> Resolve1(const FString& Sel, const FWRCtx& Ctx);
 	FString Fmt(const FString& Text, const FWRCtx& Ctx) const;
 	void ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes);
 	TArray<FString> ApplyFx(const FWRJ& Fx, const FWRCtx& Ctx);
 	void Kill(const FString& Id, const FString& Line, TArray<FString>* Notes);
+	void Gone(const FString& Id, const FString& Line, TArray<FString>* Notes);
+	void Join(const FString& Id, TArray<FString>& Notes);
 
 	// phases
 	void Opening();
@@ -241,6 +268,7 @@ private:
 	void Dawn();
 	void Morning(const TArray<FString>& Report);
 	void Treat(const FString& Id);
+	TArray<FString> Starving() const;
 	void Rations(const FString& Error);
 	int32 LegCost(const FWRJ& N) const;
 	void Road(const TArray<FString>& Paras);
@@ -248,12 +276,18 @@ private:
 	void FinalLeg(const TArray<FString>& Report);
 	const FWRJ* Event(const FString& Id) const;
 	const FWRJ* DrawEvent(const FString& Deck);
+	FString Because(const FWRMark& M) const;
 	void RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FString>& Lead);
 	void Stop();
 	void Scavenge(const TArray<FString>& Ids);
 	void AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes);
-	void Night(const TArray<FString>& Lead);
+	void Night(const TArray<FString>& Lead, bool bSeats = true);
+	bool Mutinous() const;
+	TArray<FString> Seats();
 	void WatchPick(const TArray<FString>& Paras);
+	FString SecretEnd(const FString& Id) const;
+	void AddRoad(FWRScreen& S) const;
 	void EndArrival();
+	void EndStayed();
 	void EndFail();
 };

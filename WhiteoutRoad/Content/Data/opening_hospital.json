@@ -82,6 +82,7 @@
         }
       ],
       "ledgerLeft": "Left at St. Brennock's. He signed off properly, with the time and the temperature.",
+      "stayed": "Sam gets five minutes on the ship's radio. He gives the time and the temperature, and then he describes a winch hut, and asks anyone who passes it to knock.",
       "epilogues": [
         {
           "id": "sam_watch",
@@ -158,6 +159,7 @@
       "ask": "\"Forty-four years behind that counter. I know every dose in the building.\" Agnes has a handbag on each arm. She arrived with one. \"I came to sit with a friend. The friend has no more need of me.\"",
       "refuseText": "\"That man has been at my shelves. Ask him where the morphine went.\" Agnes will not sit in a car with Walt. Walt looks at the second handbag and says nothing. One of them stays.",
       "ledgerLeft": "Left at St. Brennock's. She straightened her badge and went back to the counter.",
+      "stayed": "Agnes makes up a parcel with everything a person would need for a night in the cold, with the doses written out. She asks each boat going back if it will take it. One does.",
       "epilogues": [
         {
           "id": "agnes_treated",

@@ -658,6 +658,11 @@
               {
                 "op": "morale",
                 "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "familyHelped",
+                "text": "You asked the family at the market before you took anything."
               }
             ],
             "w": 3,
@@ -673,6 +678,11 @@
                 "op": "res",
                 "res": "food",
                 "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "familyHelped",
+                "text": "You asked the family at the market before you took anything."
               }
             ],
             "w": 2,
@@ -707,6 +717,11 @@
                 "op": "hurt",
                 "who": "scavFlaw:hothead",
                 "kind": "injured"
+              },
+              {
+                "op": "mark",
+                "id": "familyWronged",
+                "text": "You left a father on the floor of the market."
               }
             ],
             "w": 3,
@@ -742,6 +757,11 @@
                 "op": "bond",
                 "who": "actor",
                 "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "familyHelped",
+                "text": "You split the market fairly with a family."
               }
             ],
             "w": 1,
@@ -782,6 +802,11 @@
                 "op": "ledger",
                 "name": "The family at the market",
                 "line": "Sent out into the street with nothing. You took the sled as well."
+              },
+              {
+                "op": "mark",
+                "id": "familyWronged",
+                "text": "You took a family's food at gunpoint, and their sled."
               }
             ],
             "w": 1,
@@ -1313,6 +1338,11 @@
               {
                 "op": "morale",
                 "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "hostHelped",
+                "text": "You paid the woman at the cabin what she asked."
               }
             ],
             "w": 1,
@@ -1345,6 +1375,11 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "hostWronged",
+                "text": "You robbed the woodshed while the woman at the cabin watched."
               }
             ],
             "w": 1,
@@ -1391,6 +1426,11 @@
                 "op": "hunger",
                 "who": "all",
                 "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "hostHelped",
+                "text": "You paid the woman at the cabin what she asked."
               }
             ],
             "w": 1,
@@ -1433,6 +1473,11 @@
                 "op": "ledger",
                 "name": "The woman at the cabin",
                 "line": "Put out into the snow so that you could have her stove."
+              },
+              {
+                "op": "mark",
+                "id": "hostWronged",
+                "text": "You put a woman out of her own cabin into the snow."
               }
             ],
             "w": 1,
@@ -1624,6 +1669,11 @@
               {
                 "op": "morale",
                 "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "flareHelped",
+                "text": "You stopped for the man with the flare."
               }
             ],
             "w": 1,
@@ -1662,6 +1712,11 @@
                 "op": "bond",
                 "who": "actor",
                 "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "flareHelped",
+                "text": "You stopped for the man with the flare."
               }
             ],
             "w": 1,
@@ -1700,6 +1755,11 @@
                 "op": "ledger",
                 "name": "The man with the flare",
                 "line": "Left on the road on day {day}, beside a car you had emptied."
+              },
+              {
+                "op": "mark",
+                "id": "flareWronged",
+                "text": "You emptied the car of the man with the flare, and drove away."
               }
             ],
             "w": 1,
@@ -1722,6 +1782,11 @@
                 "op": "ledger",
                 "name": "The man with the flare",
                 "line": "Day {day}. You did not slow down."
+              },
+              {
+                "op": "mark",
+                "id": "flareWronged",
+                "text": "You did not slow down for the man with the flare."
               }
             ],
             "w": 1,
@@ -2558,6 +2623,11 @@
               {
                 "op": "flag",
                 "flag": "walkerTruth"
+              },
+              {
+                "op": "mark",
+                "id": "walkerMet",
+                "text": "You told the man in the long coat how many you were."
               }
             ],
             "w": 1,
@@ -2579,6 +2649,11 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "walkerMet",
+                "text": "You lied to the man in the long coat."
               }
             ],
             "w": 1,
@@ -2596,6 +2671,11 @@
               {
                 "op": "flag",
                 "flag": "walker"
+              },
+              {
+                "op": "mark",
+                "id": "walkerMet",
+                "text": "You drove away from the man in the long coat."
               }
             ],
             "w": 3,
@@ -2611,6 +2691,11 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "walkerMet",
+                "text": "You drove away from the man in the long coat."
               }
             ],
             "w": 2,
@@ -2628,6 +2713,11 @@
               {
                 "op": "flag",
                 "flag": "walker"
+              },
+              {
+                "op": "mark",
+                "id": "walkerMet",
+                "text": "You showed the man in the long coat a rifle."
               }
             ],
             "w": 1,
@@ -2666,6 +2756,11 @@
               {
                 "op": "flag",
                 "flag": "ribbon"
+              },
+              {
+                "op": "mark",
+                "id": "ribbonPaid",
+                "text": "You paid the road crew, and they tied a ribbon to the car."
               }
             ],
             "w": 1,
@@ -2693,6 +2788,11 @@
               {
                 "op": "flag",
                 "flag": "ribbon"
+              },
+              {
+                "op": "mark",
+                "id": "ribbonPaid",
+                "text": "You paid the road crew, and they tied a ribbon to the car."
               }
             ],
             "w": 1,
@@ -2808,6 +2908,11 @@
               {
                 "op": "flag",
                 "flag": "stew"
+              },
+              {
+                "op": "mark",
+                "id": "stewEaten",
+                "text": "You sat down and ate with the two men."
               }
             ],
             "w": 1,
@@ -3029,6 +3134,10 @@
                 "op": "ledger",
                 "name": "The man with the red bag",
                 "line": "You had hidden him. On day {day} you told them which way he went."
+              },
+              {
+                "op": "came",
+                "text": "Three men in grey coats came looking for him."
               }
             ],
             "w": 1,
@@ -3052,6 +3161,10 @@
               {
                 "op": "flag",
                 "flag": "toldThem"
+              },
+              {
+                "op": "came",
+                "text": "Three men in grey coats came looking for him."
               }
             ],
             "w": 1,
@@ -3076,6 +3189,10 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "came",
+                "text": "Three men in grey coats came looking for him."
               }
             ],
             "w": 2,
@@ -3086,7 +3203,12 @@
           },
           {
             "text": "He believes you, or he is tired. The van backs out of the way. All three of them wave, not quite in time with each other.",
-            "fx": [],
+            "fx": [
+              {
+                "op": "came",
+                "text": "Three men in grey coats came looking for him."
+              }
+            ],
             "w": 1,
             "cine": "vignette"
           }
@@ -3098,7 +3220,12 @@
         "outcomes": [
           {
             "text": "Two wheels in the ditch and two on the road, and then you are past. Nobody chases you. One of them takes a photograph of the car.",
-            "fx": [],
+            "fx": [
+              {
+                "op": "came",
+                "text": "Three men in grey coats came looking for him."
+              }
+            ],
             "w": 3,
             "cine": "vignette"
           },
@@ -3108,12 +3235,24 @@
               {
                 "op": "car",
                 "n": -1
+              },
+              {
+                "op": "came",
+                "text": "Three men in grey coats came looking for him."
               }
             ],
             "w": 2,
             "cine": "vignette"
           }
         ]
+      }
+    ],
+    "answers": [
+      {
+        "mark": "bagHidden"
+      },
+      {
+        "mark": "bagRefused"
       }
     ]
   },
@@ -3197,11 +3336,11 @@
             "cine": "scene"
           },
           {
-            "text": "They shoot back. It lasts only seconds. When the engines have gone, {random} is lying on their side by the wheel and does not answer.",
+            "text": "They shoot back. It lasts only seconds. {actor} was the last one to get down. When the engines have gone, {actor} does not answer.",
             "fx": [
               {
                 "op": "kill",
-                "who": "random",
+                "who": "actor",
                 "line": "Shot in a raid at {place}, night {day}. You fired first."
               },
               {
@@ -3223,12 +3362,53 @@
         ],
         "requires": {
           "item": "rifle"
-        }
+        },
+        "actor": "lowBond"
       },
       {
         "id": "fight",
         "label": "Fight them with what you have",
         "outcomes": [
+          {
+            "text": "{actor} is in front of you before you have found your feet, swinging the wheel brace. You did not ask. The men came for tins, not for this, and they go. {actor} sits down in the snow afterwards and looks at the blood as if it were somebody else's.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": 1
+              }
+            ],
+            "w": 4,
+            "cine": "scene",
+            "if": {
+              "anyBondMin": 2
+            },
+            "actor": "highBond"
+          },
+          {
+            "text": "{actor} is in front of you before you have found your feet. You did not ask. It works. The trucks go. {actor} is still holding on to your sleeve when you understand that they are not going to get up.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "actor",
+                "line": "Stood in front of you in a raid at {place}, night {day}. You had not asked."
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "death",
+            "if": {
+              "anyBondMin": 2
+            },
+            "actor": "highBond"
+          },
           {
             "text": "It is a mess of torches and shouting and a jack handle. They did not expect any trouble at all, and they leave. Not everyone gets up straight away.",
             "fx": [
@@ -3246,15 +3426,16 @@
             "cine": "scene",
             "if": {
               "minWatch": 1,
-              "minCompanions": 1
+              "minCompanions": 1,
+              "noBondMin": 2
             }
           },
           {
-            "text": "It is over quickly. They take everything they can carry, and they leave {random} face down in the snow as a lesson.",
+            "text": "It is over quickly. {actor} is on the far side of the camp when it starts, on their own, and nobody gets there in time. They take everything they can carry and leave {actor} face down in the snow as a lesson.",
             "fx": [
               {
                 "op": "kill",
-                "who": "random",
+                "who": "actor",
                 "line": "Beaten to death in a raid at {place}, night {day}. You chose to fight."
               },
               {
@@ -3277,7 +3458,8 @@
             "w": 2,
             "cine": "death",
             "if": {
-              "minCompanions": 1
+              "minCompanions": 1,
+              "noBondMin": 2
             }
           },
           {
@@ -3306,10 +3488,12 @@
             "cine": "death",
             "if": {
               "maxWatch": 0,
-              "minCompanions": 1
+              "minCompanions": 1,
+              "noBondMin": 2
             }
           }
-        ]
+        ],
+        "actor": "lowBond"
       }
     ],
     "weightByExposure": [
@@ -3716,6 +3900,11 @@
               {
                 "op": "morale",
                 "n": 2
+              },
+              {
+                "op": "mark",
+                "id": "womanHelped",
+                "text": "You let a woman and her boy into your camp."
               }
             ],
             "w": 3,
@@ -3742,6 +3931,11 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "womanHelped",
+                "text": "You let a woman and her boy into your camp."
               }
             ],
             "w": 1,
@@ -3783,6 +3977,11 @@
                 "op": "bond",
                 "who": "actor",
                 "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "womanHelped",
+                "text": "You let a woman and her boy into your camp."
               }
             ],
             "w": 1,
@@ -3811,6 +4010,11 @@
                 "op": "ledger",
                 "name": "The woman and her boy",
                 "line": "Turned away from your camp at {place}, night {day}."
+              },
+              {
+                "op": "mark",
+                "id": "womanWronged",
+                "text": "You sent a woman and her boy back into the dark."
               }
             ],
             "w": 1,
@@ -3851,6 +4055,10 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "came",
+                "text": "He came to your camp to count."
               }
             ],
             "w": 1,
@@ -3874,6 +4082,10 @@
               {
                 "op": "morale",
                 "n": -2
+              },
+              {
+                "op": "came",
+                "text": "He came to your camp to count."
               }
             ],
             "w": 1,
@@ -3893,6 +4105,10 @@
               {
                 "op": "morale",
                 "n": -2
+              },
+              {
+                "op": "came",
+                "text": "He came to your camp to count."
               }
             ],
             "w": 1,
@@ -3923,6 +4139,10 @@
               {
                 "op": "morale",
                 "n": 1
+              },
+              {
+                "op": "came",
+                "text": "He came to your camp to count."
               }
             ],
             "w": 1,
@@ -3944,6 +4164,10 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "came",
+                "text": "He came to your camp to count."
               }
             ],
             "w": 3,
@@ -3956,6 +4180,10 @@
                 "op": "hurt",
                 "who": "actor",
                 "kind": "injured"
+              },
+              {
+                "op": "came",
+                "text": "He came to your camp to count."
               }
             ],
             "w": 2,
@@ -3978,6 +4206,10 @@
                 "op": "ledger",
                 "name": "The man in the long coat",
                 "line": "Shot at {place}, night {day}. You found the coat."
+              },
+              {
+                "op": "came",
+                "text": "He came to your camp to count."
               }
             ],
             "w": 1,
@@ -3988,6 +4220,11 @@
           "item": "rifle"
         },
         "hideIfLocked": true
+      }
+    ],
+    "answers": [
+      {
+        "mark": "walkerMet"
       }
     ]
   },
@@ -4009,7 +4246,12 @@
         "outcomes": [
           {
             "text": "They argue in whispers for ten minutes. Then the torches go out one by one and the truck rolls back down to the road. Someone has straightened your ribbon.",
-            "fx": [],
+            "fx": [
+              {
+                "op": "came",
+                "text": "Somebody else saw the ribbon, and came to ask who you had paid."
+              }
+            ],
             "w": 3,
             "cine": "vignette"
           },
@@ -4030,6 +4272,10 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "came",
+                "text": "Somebody else saw the ribbon, and came to ask who you had paid."
               }
             ],
             "w": 2,
@@ -4052,6 +4298,10 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "came",
+                "text": "Somebody else saw the ribbon, and came to ask who you had paid."
               }
             ],
             "w": 1,
@@ -4079,6 +4329,10 @@
                 "op": "bond",
                 "who": "actor",
                 "n": 1
+              },
+              {
+                "op": "came",
+                "text": "Somebody else saw the ribbon, and came to ask who you had paid."
               }
             ],
             "w": 1,
@@ -4089,6 +4343,11 @@
           "minWatch": 1
         },
         "actor": "watcher"
+      }
+    ],
+    "answers": [
+      {
+        "mark": "ribbonPaid"
       }
     ]
   },
@@ -4134,6 +4393,10 @@
                 "op": "ledger",
                 "name": "Whoever wore the ring",
                 "line": "Buried at {place}, night {day}, as much of them as you had."
+              },
+              {
+                "op": "came",
+                "text": "There was a ring in the jar."
               }
             ],
             "w": 1,
@@ -4165,6 +4428,10 @@
               {
                 "op": "flag",
                 "flag": "stewKnown"
+              },
+              {
+                "op": "came",
+                "text": "There was a ring in the jar."
               }
             ],
             "w": 1,
@@ -4187,6 +4454,10 @@
               {
                 "op": "flag",
                 "flag": "stewKnown"
+              },
+              {
+                "op": "came",
+                "text": "There was a ring in the jar."
               }
             ],
             "w": 1,
@@ -4197,6 +4468,11 @@
           "minCompanions": 2
         },
         "hideIfLocked": true
+      }
+    ],
+    "answers": [
+      {
+        "mark": "stewEaten"
       }
     ]
   },
@@ -4507,6 +4783,11 @@
               {
                 "op": "flag",
                 "flag": "hidBag"
+              },
+              {
+                "op": "mark",
+                "id": "bagHidden",
+                "text": "You hid the man with the red bag."
               }
             ],
             "w": 1,
@@ -4548,6 +4829,11 @@
               {
                 "op": "flag",
                 "flag": "hidBag"
+              },
+              {
+                "op": "mark",
+                "id": "bagHidden",
+                "text": "You hid the man with the red bag."
               }
             ],
             "w": 1,
@@ -4585,6 +4871,11 @@
                 "op": "ledger",
                 "name": "The man with the red bag",
                 "line": "Went back into the dark at {place}, night {day}, after you looked in his bag."
+              },
+              {
+                "op": "mark",
+                "id": "bagRefused",
+                "text": "You let the man with the red bag go back out into the dark."
               }
             ],
             "w": 1,
@@ -4611,6 +4902,11 @@
                 "op": "ledger",
                 "name": "The man with the red bag",
                 "line": "Sent away bleeding from your camp at {place}, night {day}."
+              },
+              {
+                "op": "mark",
+                "id": "bagRefused",
+                "text": "You let the man with the red bag go back out into the dark."
               }
             ],
             "w": 1,
@@ -4716,6 +5012,391 @@
     ]
   },
   {
+    "id": "n_secret",
+    "deck": "night",
+    "title": "What they carry",
+    "stage": "campfire",
+    "if": {
+      "secret": true,
+      "dayMin": 2
+    },
+    "weight": 5,
+    "actor": "secret",
+    "text": "{find} When you look up, {actor} is watching you.",
+    "choices": [
+      {
+        "id": "keep",
+        "label": "Give it back. Say nothing to the others.",
+        "outcomes": [
+          {
+            "text": "You hold it out. {actor} takes it, and after a while tells you the rest. {truth} You say it stays between the two of you.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 2
+              },
+              {
+                "op": "tired",
+                "who": "player"
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "kept"
+              },
+              {
+                "op": "mark",
+                "id": "secretKept",
+                "text": "You found out what {actor} was hiding, and kept it to yourself."
+              },
+              {
+                "op": "came",
+                "id": "secretKept",
+                "text": "{actor} did not forget it."
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          },
+          {
+            "text": "You hold it out. {actor} takes it, and after a while tells you the rest. {truth} You say it stays between the two of you. In the morning {other} asks you what the two of you were whispering about, and does not believe the answer.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 2
+              },
+              {
+                "op": "bond",
+                "who": "other",
+                "n": -1
+              },
+              {
+                "op": "tired",
+                "who": "player"
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "kept"
+              },
+              {
+                "op": "mark",
+                "id": "secretKept",
+                "text": "You found out what {actor} was hiding, and kept it to yourself."
+              },
+              {
+                "op": "came",
+                "id": "secretKept",
+                "text": "{actor} did not forget it."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "minCompanions": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "expose",
+        "label": "Wake the others and show them",
+        "outcomes": [
+          {
+            "text": "{expose}",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "others",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "told"
+              },
+              {
+                "op": "mark",
+                "id": "secretTold",
+                "text": "You told the whole car what {actor} was hiding."
+              },
+              {
+                "op": "came",
+                "id": "secretTold",
+                "text": "{actor} did not forget it."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "minCompanions": 2
+        },
+        "hideIfLocked": true
+      },
+      {
+        "id": "back",
+        "label": "Put it back and lie down",
+        "outcomes": [
+          {
+            "text": "You put it back exactly as it was and lie down with your back turned. You can tell from the breathing that nobody is asleep. In the morning neither of you mentions it.",
+            "fx": [
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "n_left",
+    "deck": "night",
+    "title": "The one you left",
+    "stage": "campfire",
+    "if": {
+      "leftBehind": true,
+      "dayMin": 2
+    },
+    "weight": 8,
+    "actor": "left",
+    "meets": "left",
+    "text": "Someone is standing at the edge of the light with snow to the knees. It takes you a moment, because you have been trying not to think about that face. {left} has walked, or been driven, or both, and has found you anyway. Nobody speaks. {left} looks at the car, and at who is in it.",
+    "choices": [
+      {
+        "id": "take_in",
+        "label": "Let them in",
+        "requires": {
+          "freeSeat": true,
+          "leftClash": false
+        },
+        "outcomes": [
+          {
+            "text": "{left} sits down among you without a word and holds out both hands to get warm. It is an hour before anybody says the name.",
+            "fx": [
+              {
+                "op": "join",
+                "who": "left"
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "leftTaken",
+                "text": "You left {left} behind, and then opened the door."
+              },
+              {
+                "op": "came",
+                "id": "leftTaken",
+                "text": "{left} rode with you after that."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "hideIfLocked": true
+      },
+      {
+        "id": "squeeze",
+        "label": "Throw out supplies until there is room",
+        "requires": {
+          "freeSeat": false,
+          "leftClash": false
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "You put half of what is keeping you alive out into the snow, and there is a gap the width of a person. {left} looks at the boxes on the ground, and then gets in over them.",
+            "fx": [
+              {
+                "op": "loseHalf",
+                "res": [
+                  "food",
+                  "water"
+                ]
+              },
+              {
+                "op": "join",
+                "who": "left"
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": 1
+              },
+              {
+                "op": "mark",
+                "id": "leftTaken",
+                "text": "You left {left} behind, and then threw out half your food to make room."
+              },
+              {
+                "op": "came",
+                "id": "leftTaken",
+                "text": "{left} rode with you after that."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "swap",
+        "label": "Let {left} in, and let {clash} go",
+        "requires": {
+          "leftClash": true
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "{clash} is already taking a bag out of the back. They pass each other at the edge of the light, and neither of them looks round. The blanket is still warm.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "clash",
+                "line": "Walked away from the camp at {place}, night {day}, rather than ride with somebody you let back in."
+              },
+              {
+                "op": "join",
+                "who": "left"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "leftTaken",
+                "text": "You left {left} behind, and then let them in, and somebody else walked out."
+              },
+              {
+                "op": "came",
+                "id": "leftTaken",
+                "text": "{left} rode with you after that."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "feed",
+        "label": "Share a meal. Say there is no room.",
+        "requires": {
+          "res": {
+            "food": 2
+          }
+        },
+        "outcomes": [
+          {
+            "text": "{left} eats standing up, and nods at the part about the room, and nods again. In the morning there are tracks going the same way you are.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "leftFed",
+                "text": "{left} found you again. You gave what you could spare, and drove on."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          },
+          {
+            "text": "{left} eats standing up, and nods, and nods again. In the morning you pass a place by the road where somebody sat down to rest. Both tins are there. One of them has not been opened.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "ledger",
+                "name": "{leftName}",
+                "line": "Found you again at {place}, night {day}. You gave them two tins, and drove past them in the morning."
+              },
+              {
+                "op": "mark",
+                "id": "leftLost",
+                "text": "{left} found you again. You gave what you could spare, and drove on."
+              },
+              {
+                "op": "came",
+                "id": "leftLost",
+                "text": "{left} did not get much further."
+              }
+            ],
+            "w": 1,
+            "cine": "death"
+          }
+        ]
+      },
+      {
+        "id": "shut_out",
+        "label": "Turn them away",
+        "outcomes": [
+          {
+            "text": "You shake your head. {left} waits a little longer, in case that was not what it meant. Towards morning you look again, and there is only a place where somebody stood for a long time.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "mark",
+                "id": "leftShut",
+                "text": "{left} found you again. You sent them away a second time."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "x_empty_tank",
     "deck": "special",
     "title": "The gauge",
@@ -4727,8 +5408,30 @@
     "choices": [
       {
         "id": "send",
-        "label": "Send someone ahead on foot with the can",
+        "label": "Let {actor} go ahead with the can",
         "outcomes": [
+          {
+            "text": "{actor} is gone for five hours, and comes back grey-faced with a can in each hand. \"I said I'd come back,\" {actor} says.",
+            "fx": [
+              {
+                "op": "fuelToCost"
+              },
+              {
+                "op": "tired",
+                "who": "actor"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 6,
+            "cine": "scene",
+            "if": {
+              "actorBondMin": 2
+            }
+          },
           {
             "text": "{actor} is gone for five hours. They come back grey-faced with a can in each hand and will not say where it came from.",
             "fx": [
@@ -4746,7 +5449,11 @@
               }
             ],
             "w": 3,
-            "cine": "scene"
+            "cine": "scene",
+            "if": {
+              "actorBondMin": -1,
+              "actorBondMax": 1
+            }
           },
           {
             "text": "{actor} does not come back. At first light you follow the tracks and find the can first, full, standing upright in the road. Then, a little further on, you find them.",
@@ -4764,19 +5471,143 @@
                 "n": -2
               }
             ],
-            "w": 2,
-            "cine": "death"
+            "w": 1.5,
+            "cine": "death",
+            "if": {
+              "actorBondMin": -1
+            }
+          },
+          {
+            "text": "{actor} does not come back. The tracks go to a filling station, and there is a full can standing by the pump with your car's cap balanced on top. Then the tracks go on, at an even pace, the other way.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Went for fuel on day {day}. Left you the can, and kept walking."
+              },
+              {
+                "op": "fuelToCost"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "actorBondMax": -2
+            }
           }
         ],
         "requires": {
           "minCompanions": 1
         },
-        "actor": "skill:scout|highBond|random"
+        "actor": "highBond|random"
+      },
+      {
+        "id": "order",
+        "label": "Send {actor}",
+        "requires": {
+          "minCompanions": 2
+        },
+        "actor": "lowBond",
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "{actor} goes without arguing. It takes all day. The can is only half full, but it is enough, and {actor} puts it down at your feet rather than in your hand.",
+            "fx": [
+              {
+                "op": "fuelToCost"
+              },
+              {
+                "op": "tired",
+                "who": "actor"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": -1
+              }
+            ],
+            "w": 3,
+            "cine": "scene",
+            "if": {
+              "actorBondMin": -1
+            }
+          },
+          {
+            "text": "{actor} does not come back. At first light you follow the tracks and find the can, full, and then the glove that was carrying it. They were nearly home.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "actor",
+                "line": "Sent for fuel on day {day}. Froze within sight of the car."
+              },
+              {
+                "op": "fuelToCost"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 2,
+            "cine": "death",
+            "if": {
+              "actorBondMin": -1
+            }
+          },
+          {
+            "text": "{actor} looks at the can, and at you, and takes it. The tracks go to a filling station, where the can is standing full by the pump. Then they go on, at an even pace, the other way.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Sent for fuel on day {day}. Left you the can, and kept walking."
+              },
+              {
+                "op": "fuelToCost"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "actorBondMax": -2
+            }
+          }
+        ]
       },
       {
         "id": "wait",
         "label": "Stay with the car and wait for someone to pass",
         "outcomes": [
+          {
+            "text": "Near dark a logging truck slows down, and goes past, and stops. A man climbs out of the cab with a can in each hand. You know the way he walks. \"I told him,\" he says. \"I said, that's the car that stopped.\"",
+            "fx": [
+              {
+                "op": "fuelToCost"
+              },
+              {
+                "op": "morale",
+                "n": 1
+              },
+              {
+                "op": "came",
+                "id": "flareHelped",
+                "text": "He made a truck stop for you, when your tank was dry."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "flag": "flareHelped"
+            }
+          },
           {
             "text": "Near dark a logging truck stops. The driver wants food for fuel and he wants a lot of it. You pay.",
             "fx": [
@@ -4795,7 +5626,10 @@
               }
             ],
             "w": 1,
-            "cine": "vignette"
+            "cine": "vignette",
+            "if": {
+              "noFlag": "flareHelped"
+            }
           },
           {
             "text": "Nobody passes. The cold comes up through the floor of the car. You burn the seats, then the door cards, then the map. On the second morning there is nothing left to burn.",
@@ -4806,9 +5640,13 @@
               }
             ],
             "w": 1,
-            "cine": "death"
+            "cine": "death",
+            "if": {
+              "noFlag": "flareHelped"
+            }
           }
-        ]
+        ],
+        "hint": "If nobody comes, it ends here."
       },
       {
         "id": "walk",
@@ -4825,7 +5663,8 @@
             "w": 1,
             "cine": "death"
           }
-        ]
+        ],
+        "hint": "Nobody gets far on foot in this."
       }
     ]
   },
@@ -4893,6 +5732,1295 @@
             ],
             "w": 1,
             "cine": "scene"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "x_narrows",
+    "deck": "special",
+    "title": "The Narrows",
+    "stage": "roadside",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "answers": [
+      {
+        "mark": "leftFed",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": "Someone is sitting on the step of the hut. {left} found a lift, and got here first, and gets up when the car stops.",
+        "friend": {
+          "stays": "When you look back, {left} is still holding the handle, and there is nobody on that side to hold it for them.",
+          "ride": "",
+          "cross": "{left} lands beside you.",
+          "lost": "You turn round to reach for the next hand, and there is only the gap."
+        }
+      },
+      {
+        "mark": "leftShut",
+        "flags": [
+          "narrowsMet",
+          "narrowsGrudge"
+        ],
+        "text": "There is somebody sitting on the winch, with the pin of the handle in one hand. {left} found a lift, and got here first."
+      },
+      {
+        "mark": "flareHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": "A red light starts to swing in the door of the hut. You know how he holds it. He has been waiting here for a car that would stop, and he already has one hand on the winch.",
+        "met": "The man with the flare",
+        "friend": {
+          "stays": "When you look back there is a red light in the door of the hut, held up, and quite still.",
+          "ride": "",
+          "cross": "He lands beside you, and stays down there for a while, laughing.",
+          "lost": "You turn round to reach for him, and there is only the gap, and something red going out in the water."
+        }
+      },
+      {
+        "mark": "flareWronged",
+        "flags": [
+          "narrowsMet",
+          "narrowsGrudge"
+        ],
+        "text": "A red light comes on inside the winch hut. He is sitting on the winch with a flare in one hand and the pin of the handle in the other. \"I remember the car,\" he says.",
+        "met": "The man with the flare"
+      },
+      {
+        "mark": "womanHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": "There is a small boy with one mitten on the step of the hut. He sees the car and shouts, and his mother comes out behind him with her sleeves already rolled.",
+        "met": "The woman and her boy",
+        "friend": {
+          "stays": "When you look back she is still holding the handle, and the boy is beside her, waving with the hand that has the mitten on.",
+          "ride": " The boy goes over in the car, on somebody's knees.",
+          "cross": "She lands beside you, and is up and running for the car before you are.",
+          "lost": "You turn round to reach for her, and there is only the gap. The boy is watching through the back window.",
+          "lostName": "The boy's mother"
+        }
+      },
+      {
+        "mark": "womanWronged",
+        "flags": [
+          "narrowsMet",
+          "narrowsGrudge"
+        ],
+        "text": "There is a woman sitting on the winch, with the pin of the handle in her lap and a small coat folded beside it. There is no boy. She looks at the car for as long as she needs to.",
+        "met": "The woman and her boy"
+      },
+      {
+        "mark": "familyHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": "A plastic sled is leaning against the hut. The man beside it looks at your car, puts down his tyre iron, and takes hold of the winch.",
+        "met": "The family at the market",
+        "friend": {
+          "stays": "When you look back he is still holding the handle. His children are sitting on the sled beside the hut, with their backs to you.",
+          "ride": " His wife and children go over in the car, three on one seat.",
+          "cross": "He lands beside you, and lies there counting them through the glass.",
+          "lost": "You turn round to reach for him, and there is only the gap. Nobody in the car has understood it yet.",
+          "lostName": "The father from the market"
+        }
+      },
+      {
+        "mark": "familyWronged",
+        "flags": [
+          "narrowsMet",
+          "narrowsGrudge"
+        ],
+        "text": "A man is standing in front of the winch with a tyre iron. He has the pin of the handle in his belt. Behind him two children are looking at your car, and at what is in the back of it.",
+        "met": "The family at the market"
+      },
+      {
+        "mark": "hostHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": "A woman of about sixty is standing at the hut with a hatchet in her belt. She looks at each of you, the way she did at her own door, and then she spits on her hands and takes hold of the winch.",
+        "met": "The woman at the cabin",
+        "friend": {
+          "stays": "When you look back she is still holding the handle. She has not looked round.",
+          "ride": "",
+          "cross": "She lands beside you, hatchet and all, and says a word you had not expected.",
+          "lost": "You turn round to reach for her, and there is only the gap, and a hatchet lying at the edge of it."
+        }
+      },
+      {
+        "mark": "hostWronged",
+        "flags": [
+          "narrowsMet",
+          "narrowsGrudge"
+        ],
+        "text": "A woman of about sixty is sitting on the winch with a hatchet across her knees. She has the pin of the handle in her fist. \"You found the coast, then,\" she says.",
+        "met": "The woman at the cabin"
+      }
+    ],
+    "text": "The last bridge before Port Ansel is a drawbridge, and it is up. There is a hand winch in a hut on this side. It will bring the deck down, but the catch has gone, and the moment anyone lets go of the handle it starts to rise again. Somebody has to stay on it while the car goes over. Across the water you can hear the ferry's horn.",
+    "choices": [
+      {
+        "id": "thank",
+        "label": "Let them hold it for you",
+        "requires": {
+          "flag": "narrowsFriend"
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "The deck comes down with a long groan and stays down. You drive across at walking pace. {stays} In the car nobody will look at you.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "leftFriend"
+              },
+              {
+                "op": "ledger",
+                "name": "{met}",
+                "line": "Held the bridge at the Narrows for you, and was left on the wrong side of it."
+              },
+              {
+                "op": "came",
+                "text": "They held the bridge for you, and could not cross it themselves."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "minCompanions": 1
+            }
+          },
+          {
+            "text": "The deck comes down with a long groan and stays down. You drive across at walking pace. {stays}",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "leftFriend"
+              },
+              {
+                "op": "ledger",
+                "name": "{met}",
+                "line": "Held the bridge at the Narrows for you, and was left on the wrong side of it."
+              },
+              {
+                "op": "came",
+                "text": "They held the bridge for you, and could not cross it themselves."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "maxCompanions": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "together",
+        "label": "Hold it together, send the car, and run",
+        "requires": {
+          "flag": "narrowsFriend",
+          "minCompanions": 1
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. You land on your arm. {cross}",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": 2
+              },
+              {
+                "op": "offLedger",
+                "name": "{met}"
+              },
+              {
+                "op": "came",
+                "text": "You held the bridge together, and you both got across."
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          },
+          {
+            "text": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. You land on your arm. {lost}",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "ledger",
+                "name": "{lostName}",
+                "line": "Helped you hold the bridge at the Narrows. Did not make the jump."
+              },
+              {
+                "op": "came",
+                "text": "You held the bridge together. Only one of you made the jump."
+              }
+            ],
+            "w": 1,
+            "cine": "death"
+          },
+          {
+            "text": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. {cross} {actor} has come back to the edge to catch you, and does. Then the edge goes. You are lying on the road with an empty glove in your hand.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "actor",
+                "line": "Came back to the edge at the Narrows to catch you, and went in."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "offLedger",
+                "name": "{met}"
+              },
+              {
+                "op": "came",
+                "text": "You held the bridge together, and you both got across. The one who came back to catch you did not."
+              }
+            ],
+            "w": 1.5,
+            "cine": "death",
+            "actor": "highBond",
+            "if": {
+              "anyBondMin": 1
+            }
+          },
+          {
+            "text": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. You land on your arm. {lost}",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "ledger",
+                "name": "{lostName}",
+                "line": "Helped you hold the bridge at the Narrows. Did not make the jump."
+              },
+              {
+                "op": "came",
+                "text": "You held the bridge together. Only one of you made the jump."
+              }
+            ],
+            "w": 1.5,
+            "cine": "death",
+            "if": {
+              "noBondMin": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "leap",
+        "label": "Tell them to stand back, and drive at the gap",
+        "outcomes": [
+          {
+            "text": "The wedge holds for nine seconds. The gap is wider than it looked. The car lands on the far side harder than any car should, and rolls to a stop, and for a while all you can hear is the engine ticking.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -1
+              },
+              {
+                "op": "came",
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
+              }
+            ],
+            "w": 3,
+            "cine": "scene",
+            "if": {
+              "carMin": 2
+            }
+          },
+          {
+            "text": "The wedge holds for nine seconds, and the car is slower than it was three days ago. The front wheels make it, and for a moment that is all that does. Then the back ones find something, and climb. Somebody hits the roof, hard.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -3
+              },
+              {
+                "op": "hurt",
+                "who": "random",
+                "kind": "injured"
+              },
+              {
+                "op": "came",
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "carMax": 1
+            }
+          },
+          {
+            "text": "The wedge holds for six seconds. You land crooked, against the rail, on the side where {actor} was sitting. The horn is sounding across the water, and no one in the car wants to be the first to turn round.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "actor",
+                "line": "Killed at the Narrows. You drove at the gap."
+              },
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "came",
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
+              }
+            ],
+            "w": 2,
+            "cine": "death",
+            "if": {
+              "minCompanions": 1
+            },
+            "actor": "lowBond"
+          },
+          {
+            "text": "The wedge holds for six seconds. You land crooked, against the rail, and sit there with your hands on the wheel until you are sure they are both yours.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "came",
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "maxCompanions": 0
+            }
+          }
+        ],
+        "requires": {
+          "flag": "narrowsFriend",
+          "maxCompanions": 0
+        },
+        "hideIfLocked": true
+      },
+      {
+        "id": "own",
+        "label": "Put down everything you have, and ask",
+        "requires": {
+          "flag": "narrowsGrudge"
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "You put it down on the floor of the hut. It is looked at, and not touched. Everyone in the car hears what you did, from the beginning. After a long time the pin goes back in the handle. Nobody offers to hold it for you.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -99
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": -99
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "came",
+                "text": "They were waiting at the Narrows, and told the whole car what you had done."
+              },
+              {
+                "op": "next",
+                "event": "x_narrows_hold"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "minCompanions": 1
+            }
+          },
+          {
+            "text": "You put it down on the floor of the hut. It is looked at, and not touched. You say what you did, out loud, from the beginning, because there is nobody left in the car to say it for you. After a long time the pin goes back in the handle. Nobody offers to hold it.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -99
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": -99
+              },
+              {
+                "op": "came",
+                "text": "They were waiting at the Narrows. You said what you had done, and they gave you the pin."
+              },
+              {
+                "op": "next",
+                "event": "x_narrows_hold"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "maxCompanions": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "force",
+        "label": "Show them the rifle. Take the pin.",
+        "requires": {
+          "flag": "narrowsGrudge",
+          "item": "rifle"
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "The pin is put down on the floor of the hut, not in your hand. You keep the rifle up until there is nobody near the winch but you.",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "came",
+                "text": "They were waiting at the Narrows. You took the pin at gunpoint."
+              },
+              {
+                "op": "next",
+                "event": "x_narrows_hold"
+              }
+            ],
+            "w": 2,
+            "cine": "scene"
+          },
+          {
+            "text": "There is a struggle over the pin, in a hut the size of a cupboard, and {actor} comes in to help you. You get the pin. {actor} is holding one hand inside the other, and there is blood on the winch.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "came",
+                "text": "They were waiting at the Narrows. You fought them for the pin."
+              },
+              {
+                "op": "next",
+                "event": "x_narrows_hold"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "minCompanions": 1
+            },
+            "actor": "highBond"
+          }
+        ]
+      },
+      {
+        "id": "stay_with",
+        "label": "Offer to hold it yourself",
+        "requires": {
+          "flag": "narrowsGrudge",
+          "minCompanions": 1
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "The pin is put in your hand. You are watched while you bring the deck down, and while the car goes over, and while it goes up again. Then somebody sits down next to you, not close. It is enough, or it is all there is.",
+            "fx": [
+              {
+                "op": "stay"
+              },
+              {
+                "op": "came",
+                "text": "They were waiting at the Narrows. You sent the car on, and stayed there with them."
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ]
+      },
+      {
+        "id": "jam",
+        "label": "Jam the handle and drive at the gap",
+        "requires": {
+          "flag": "narrowsGrudge"
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "You put your shoulder to the handle before anyone can stop you, jam it with the jack, and run for the car. A hand slaps the side window as you go by. You land hard, on the right side of the water. Nobody behind you shouts. That is the part you will remember.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -1
+              },
+              {
+                "op": "hurt",
+                "who": "random",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "came",
+                "text": "They were waiting for you at the Narrows. You drove past them and jumped the gap."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {}
+          },
+          {
+            "text": "You jam the handle with the jack and run for the car. Somebody pulls the jack out again before you are across. You land crooked, against the rail, on the side where {actor} was sitting, and no one in the car wants to be the first to turn round.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "actor",
+                "line": "Killed at the Narrows. Somebody you had wronged let the bridge go."
+              },
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "came",
+                "text": "They were waiting for you at the Narrows, and they let the bridge go."
+              }
+            ],
+            "w": 1,
+            "cine": "death",
+            "if": {
+              "minCompanions": 1
+            },
+            "actor": "lowBond"
+          },
+          {
+            "text": "You jam the handle with the jack and run for the car. Somebody pulls the jack out again before you are across. You land crooked, against the rail, and sit there with your hands on the wheel until you are sure they are both yours.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "came",
+                "text": "They were waiting for you at the Narrows, and they let the bridge go."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "maxCompanions": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "offer",
+        "label": "Let {actor} hold it. They are already out of the car.",
+        "requires": {
+          "anyBondMin": 2,
+          "noFlag": "narrowsMet"
+        },
+        "hideIfLocked": true,
+        "actor": "highBond",
+        "outcomes": [
+          {
+            "text": "{actor} holds it until your back wheels are over, and then lets go and runs. The deck is a yard up and climbing by the time {actor} jumps. You have hold of a sleeve, and then an arm, and then all of them.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": 2
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "{actor} holds it until your back wheels are over. Then the deck goes up between you, and it does not come down. {actor} raises a hand, once, from the far side. The horn goes again. You have to go.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Held the bridge at the Narrows so that the rest of you could cross."
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "death"
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "label": "Tell {actor} to get out and hold it",
+        "requires": {
+          "minCompanions": 1,
+          "anyBondMax": 1,
+          "noFlag": "narrowsMet"
+        },
+        "hideIfLocked": true,
+        "actor": "lowBond",
+        "outcomes": [
+          {
+            "text": "{actor} looks round the car to see if anyone will say anything. Nobody does. {actor} holds it all the way down, and all the way across, and is still holding it when you lose sight of the hut.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Held it."
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "actorBondMin": 0
+            }
+          },
+          {
+            "text": "{actor} brings the deck down and lets you get halfway. You see the face in the hut window, quite calm. Then {actor} lets go of the handle. You make it. {random} was on the side that hit.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Let go of it, and walked away."
+              },
+              {
+                "op": "kill",
+                "who": "random",
+                "line": "Killed on the bridge at the Narrows, when the handle was let go."
+              },
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 2,
+            "cine": "death",
+            "if": {
+              "actorBondMax": -1,
+              "minCompanions": 2
+            }
+          },
+          {
+            "text": "{actor} brings the deck down and lets you get halfway. You see the face in the hut window, quite calm. Then {actor} lets go of the handle. You make it over, just, with the back of the car folded in.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Let go of it, and walked away."
+              },
+              {
+                "op": "hurt",
+                "who": "everyone",
+                "kind": "injured"
+              },
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "actorBondMax": -1,
+              "maxCompanions": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "stay",
+        "label": "Hold it yourself. Send the car across.",
+        "requires": {
+          "minCompanions": 1,
+          "noFlag": "narrowsMet"
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "You hold it until they are over. The tail lights stop on the far bank. A door opens. {actor} comes back across the deck at a run and takes hold of your collar. You both jump. {actor} lands badly, and does not let go.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": 2
+              },
+              {
+                "op": "flag",
+                "flag": "cameBack"
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "anyBondMin": 2
+            },
+            "actor": "highBond"
+          },
+          {
+            "text": "You hold it until they are over. The tail lights stop on the far bank. {actor} comes back across the deck at a run, and gets to you, and then the gap is too wide for both of you. {actor} sits down against the wall of the hut. \"Well,\" {actor} says. \"I wasn't going to sit in the car.\"",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Came back across the bridge at the Narrows for you. There was no time to cross it again."
+              },
+              {
+                "op": "stay"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "anyBondMin": 2,
+              "minCompanions": 2
+            },
+            "actor": "highBond"
+          },
+          {
+            "text": "You hold it until they are over. The tail lights stop on the far bank, and for a moment somebody is standing in them, looking back. The deck is already too high. You wave them on. After a while, they go.",
+            "fx": [
+              {
+                "op": "stay"
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "anyBondMin": 2
+            }
+          },
+          {
+            "text": "You hold it until they are over. You had thought the tail lights might stop. They do not stop. When your arms give out, the deck goes up quite slowly, and then there is only the water.",
+            "fx": [
+              {
+                "op": "stay"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "noBondMin": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "jump",
+        "label": "Wedge the handle and drive at the gap",
+        "outcomes": [
+          {
+            "text": "The wedge holds for nine seconds. The gap is wider than it looked. The car lands on the far side harder than any car should, and rolls to a stop, and for a while all you can hear is the engine ticking.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -1
+              }
+            ],
+            "w": 3,
+            "cine": "scene",
+            "if": {
+              "carMin": 2
+            }
+          },
+          {
+            "text": "The wedge holds for nine seconds, and the car is slower than it was three days ago. The front wheels make it, and for a moment that is all that does. Then the back ones find something, and climb. Somebody hits the roof, hard.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -3
+              },
+              {
+                "op": "hurt",
+                "who": "random",
+                "kind": "injured"
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "carMax": 1
+            }
+          },
+          {
+            "text": "The wedge holds for six seconds. You land crooked, against the rail, on the side where {actor} was sitting. The horn is sounding across the water, and no one in the car wants to be the first to turn round.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "actor",
+                "line": "Killed at the Narrows. You drove at the gap."
+              },
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 2,
+            "cine": "death",
+            "if": {
+              "minCompanions": 1
+            },
+            "actor": "lowBond"
+          },
+          {
+            "text": "The wedge holds for six seconds. You land crooked, against the rail, and sit there with your hands on the wheel until you are sure they are both yours.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "maxCompanions": 0
+            }
+          }
+        ],
+        "requires": {
+          "noFlag": "narrowsMet"
+        },
+        "hideIfLocked": true
+      }
+    ]
+  },
+  {
+    "id": "x_narrows_hold",
+    "deck": "special",
+    "title": "The Narrows",
+    "stage": "roadside",
+    "if": {},
+    "weight": 1,
+    "actor": null,
+    "text": "The pin is back in the handle. It still has to be held, and nobody else is going to do it.",
+    "choices": [
+      {
+        "id": "offer",
+        "label": "Let {actor} hold it. They are already out of the car.",
+        "requires": {
+          "anyBondMin": 2
+        },
+        "hideIfLocked": true,
+        "actor": "highBond",
+        "outcomes": [
+          {
+            "text": "{actor} holds it until your back wheels are over, and then lets go and runs. The deck is a yard up and climbing by the time {actor} jumps. You have hold of a sleeve, and then an arm, and then all of them.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "morale",
+                "n": 2
+              }
+            ],
+            "w": 3,
+            "cine": "scene"
+          },
+          {
+            "text": "{actor} holds it until your back wheels are over. Then the deck goes up between you, and it does not come down. {actor} raises a hand, once, from the far side. The horn goes again. You have to go.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Held the bridge at the Narrows so that the rest of you could cross."
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ],
+            "w": 2,
+            "cine": "death"
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "label": "Tell {actor} to get out and hold it",
+        "requires": {
+          "minCompanions": 1,
+          "anyBondMax": 1
+        },
+        "hideIfLocked": true,
+        "actor": "lowBond",
+        "outcomes": [
+          {
+            "text": "{actor} looks round the car to see if anyone will say anything. Nobody does. {actor} holds it all the way down, and all the way across, and is still holding it when you lose sight of the hut.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Held it."
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "actorBondMin": 0
+            }
+          },
+          {
+            "text": "{actor} brings the deck down and lets you get halfway. You see the face in the hut window, quite calm. Then {actor} lets go of the handle. You make it. {random} was on the side that hit.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Let go of it, and walked away."
+              },
+              {
+                "op": "kill",
+                "who": "random",
+                "line": "Killed on the bridge at the Narrows, when the handle was let go."
+              },
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 2,
+            "cine": "death",
+            "if": {
+              "actorBondMax": -1,
+              "minCompanions": 2
+            }
+          },
+          {
+            "text": "{actor} brings the deck down and lets you get halfway. You see the face in the hut window, quite calm. Then {actor} lets go of the handle. You make it over, just, with the back of the car folded in.",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Let go of it, and walked away."
+              },
+              {
+                "op": "hurt",
+                "who": "everyone",
+                "kind": "injured"
+              },
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "actorBondMax": -1,
+              "maxCompanions": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "stay",
+        "label": "Hold it yourself. Send the car across.",
+        "requires": {
+          "minCompanions": 1
+        },
+        "hideIfLocked": true,
+        "outcomes": [
+          {
+            "text": "You hold it until they are over. The tail lights stop on the far bank. A door opens. {actor} comes back across the deck at a run and takes hold of your collar. You both jump. {actor} lands badly, and does not let go.",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "actor",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": 2
+              },
+              {
+                "op": "flag",
+                "flag": "cameBack"
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "anyBondMin": 2
+            },
+            "actor": "highBond"
+          },
+          {
+            "text": "You hold it until they are over. The tail lights stop on the far bank. {actor} comes back across the deck at a run, and gets to you, and then the gap is too wide for both of you. {actor} sits down against the wall of the hut. \"Well,\" {actor} says. \"I wasn't going to sit in the car.\"",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Came back across the bridge at the Narrows for you. There was no time to cross it again."
+              },
+              {
+                "op": "stay"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "anyBondMin": 2,
+              "minCompanions": 2
+            },
+            "actor": "highBond"
+          },
+          {
+            "text": "You hold it until they are over. The tail lights stop on the far bank, and for a moment somebody is standing in them, looking back. The deck is already too high. You wave them on. After a while, they go.",
+            "fx": [
+              {
+                "op": "stay"
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "anyBondMin": 2
+            }
+          },
+          {
+            "text": "You hold it until they are over. You had thought the tail lights might stop. They do not stop. When your arms give out, the deck goes up quite slowly, and then there is only the water.",
+            "fx": [
+              {
+                "op": "stay"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "noBondMin": 2
+            }
+          }
+        ]
+      },
+      {
+        "id": "jump",
+        "label": "Wedge the handle and drive at the gap",
+        "outcomes": [
+          {
+            "text": "The wedge holds for nine seconds. The gap is wider than it looked. The car lands on the far side harder than any car should, and rolls to a stop, and for a while all you can hear is the engine ticking.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -1
+              }
+            ],
+            "w": 3,
+            "cine": "scene",
+            "if": {
+              "carMin": 2
+            }
+          },
+          {
+            "text": "The wedge holds for nine seconds, and the car is slower than it was three days ago. The front wheels make it, and for a moment that is all that does. Then the back ones find something, and climb. Somebody hits the roof, hard.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -3
+              },
+              {
+                "op": "hurt",
+                "who": "random",
+                "kind": "injured"
+              }
+            ],
+            "w": 2,
+            "cine": "scene",
+            "if": {
+              "carMax": 1
+            }
+          },
+          {
+            "text": "The wedge holds for six seconds. You land crooked, against the rail, on the side where {actor} was sitting. The horn is sounding across the water, and no one in the car wants to be the first to turn round.",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "actor",
+                "line": "Killed at the Narrows. You drove at the gap."
+              },
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ],
+            "w": 2,
+            "cine": "death",
+            "if": {
+              "minCompanions": 1
+            },
+            "actor": "lowBond"
+          },
+          {
+            "text": "The wedge holds for six seconds. You land crooked, against the rail, and sit there with your hands on the wheel until you are sure they are both yours.",
+            "fx": [
+              {
+                "op": "car",
+                "n": -2
+              },
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "maxCompanions": 0
+            }
           }
         ]
       }

@@ -1,7 +1,7 @@
 # How choices matter across a run
 
-Prototype in the reference rules and data. **Not in the C++ yet**: do not merge before the port, or `Check.bat` and the game will stop on
-conditions and effects they do not know.
+The rules are in `reference/engine.js` and, the same, in `WRGame.cpp`; `Check.bat` compares them. The C++ has been compiled and compared
+in the cloud with stand-in Unreal types only: the Unreal build, and how the screens look, still have to be checked on the PC.
 
 ## The rules
 
@@ -35,12 +35,11 @@ conditions and effects they do not know.
 
 `node reference/impact.js 2000 all` compares play styles. `node reference/impact.js 40 wreck 100` replays runs from each choice and counts the ones that move somebody's odds.
 
-## What the Unreal port needs
+## In Unreal
 
-- `WRGame`: the conditions, effects, selectors and tokens above; the lists `marks`, `behind`, and `metBehind`; `answers` and `meets` in `RunEvent`;
-  outcome `actor`; labels using the choice's actor; `Starving()`, `Seats()`, `Gone()`, `Join()`, `Clash()`, `Mutinous()`; `next`; the event before arrival; `EndStayed()`.
-- `WRScreen.h` and `WRCheckCommandlet`: `because` on a scene and `road` on the ending, printed as `BC:` and `RD:` like `reference/trace.js`.
-- `SWRHud`: the small line at the top of a scene, and the last page. `WRProfile`: nothing (the result text is in `unlocks.json`; staying at the bridge does not count as arriving).
-- `WRDirector`: at camp, the person who trusts you least stands furthest away. One new set, the drawbridge.
+- Done: all the rules in `WRGame`; `Because` and `Road` in `WRScreen.h`; the small line above the text and the last page in `SWRHud`; the harbour
+  without you when you stay (`WRDirector`). The small line and the last page are read, not spoken.
+- `WRProfile` needs nothing: the result text is in `unlocks.json`, and staying at the bridge does not count as arriving.
+- To do, in `WRDirector`: at camp, the person who trusts you least stands furthest away. One new set, the drawbridge; until then the Narrows plays at the roadside.
 - Scenes worth staging, in order: the Narrows (friend, grudge, somebody stays, you stay, the jump), the one you left, a person stepping in front of you in a raid.
-- Voices: new lines need `VoiceLines.bat` and `GenerateVoices.bat`.
+- Voices: the lists are up to date; the new lines still have to be made with `GenerateVoices.bat`.

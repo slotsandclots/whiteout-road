@@ -38,6 +38,19 @@
     },
     {
       "if": {
+        "flag": "cameBack"
+      },
+      "text": "You board with the others. Somebody has hold of your sleeve, and has had since the bridge. Neither of you mentions it. When the ferry pulls out you can see the Narrows, and the little hut, with its door open."
+    },
+    {
+      "if": {
+        "flag": "leftFriend",
+        "minCompanions": 1
+      },
+      "text": "You board last. From the upper deck you can see the Narrows, and the hut, and the bridge standing straight up. You had expected the light to be out by now. Somebody from the car comes to stand near you, and then thinks better of it."
+    },
+    {
+      "if": {
         "maxCompanions": 0
       },
       "text": "You board alone. On deck a stranger asks whether you came down the mountain road and who you were travelling with. You say the weather was bad, and leave it at that."
@@ -136,5 +149,26 @@
   "rules": {
     "mutiny": "At dawn, if morale is at or below config.morale.mutinyAt and at least two companions are alive and every one of them has bond <= -1, they take the car: ending fail.abandoned.",
     "lastResort": "At dawn, if someone died that dawn or in the night just gone, food is 0 and at least one companion is still alive, event x_last_resort plays. Choosing to eat sets flag \"ate\", which swaps the epilogues for bad.what_you_ate on arrival."
+  },
+  "road": {
+    "title": "What it came to",
+    "nothing": "Nothing came of it. Not this time."
+  },
+  "stayed": {
+    "title": "The other side",
+    "stage": "coast",
+    "line": "Held the bridge at the Narrows. Got the car across.",
+    "text": [
+      "Port Ansel, first light. A white ferry with its ramp down. The car comes down the hill road with somebody else at the wheel, and stops at the gate with the driver's seat pushed too far forward.",
+      "The marshal with the clipboard looks in through the glass. He asks who was driving. It takes them a while to answer.",
+      "Across the water, at the Narrows, there is a small light in the window of the winch hut. It is there when the ferry pulls out. It is there for as long as anyone on deck can see the shore."
+    ],
+    "low": [
+      "The registrar is told that there was no one else in the car. After a minute somebody goes back and changes it.",
+      "People at the camp hear that you wanted to stay. It gets a little truer every time it is told.",
+      "The front seat had been taken before the bridge was out of sight.",
+      "At the gate there is one question about you, and it is about who owns the car now.",
+      "The car key goes for a carton of cigarettes. The ring it was on is kept."
+    ]
   }
 }
