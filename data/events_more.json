@@ -9082,5 +9082,1973 @@
     ]
    }
   ]
+ },
+ {
+  "id": "g_priya",
+  "deck": "road",
+  "title": "The pole",
+  "stage": "roadside",
+  "if": {
+   "guest": "priya"
+  },
+  "meets": "guest",
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@other|random There's somebody walking in front of us. She's sticking a pole in the road.",
+   "@alone Is that a person? What's she doing with that pole?",
+   "@priya Seven. Eight. Stop! Stop the car!",
+   "@you I nearly hit you!",
+   "@priya You nearly went off the edge. I'm Priya, I'm patrol. The road's over here. It's under me."
+  ],
+  "see": "A woman in a patrol jacket walks ahead of the headlights, pushing a long pole into the snow at every step. The road markers stop here.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Tell her to get in",
+    "hint": "She knows snow. One more person eats and drinks.",
+    "requires": {
+     "freeSeat": true
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you Can you do that from in here?",
+       "@priya I can tell you when to be scared. Go left. More left.",
+       "@other|random|you Where did you walk from?",
+       "@priya A lodge. I closed the slope above it, and somebody took my rope down.",
+       "@you How many people?",
+       "@priya I'm still counting. Left."
+      ],
+      "see": "She gets in with the pole across her knees and her face close to the windshield.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You stopped for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "squeeze",
+    "label": "Throw out supplies until there is room",
+    "hint": "Half the food and half the water.",
+    "requires": {
+     "freeSeat": false
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@you The boxes are going out. Get in.",
+       "@priya That's your water.",
+       "@you Then find us a short way.",
+       "@priya There's short, and there's road. Pick."
+      ],
+      "see": "Boxes in the snow. She climbs in where they were, and the pole goes in after her.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You threw out half of what you had to make room for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "follow",
+    "label": "Follow her, one step at a time",
+    "hint": "Slow, and slow takes gas. She stays behind.",
+    "requires": {
+     "res": {
+      "fuel": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@priya There. You've got a rail on both sides from here. That's road.",
+       {
+        "if": {
+         "freeSeat": true
+        },
+        "text": [
+         "@you Aren't you getting in?",
+         "@priya You didn't ask. No, go. I've got to do the next bit anyway."
+        ]
+       },
+       {
+        "if": {
+         "freeSeat": false
+        },
+        "text": [
+         "@you I don't have a seat. I'm sorry.",
+         "@priya I can count. Go. I've got to do the next bit anyway."
+        ]
+       }
+      ],
+      "see": "The headlights crawl along behind her until a guard rail comes up out of the snow. She waves the car past.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestPriya",
+        "text": "{left} found you the road. You drove on without her."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "round",
+    "label": "Drive around her",
+    "hint": "You can't see the edge. Half the time you will find it, and damage the car.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Hold on. I think there's room on the right.",
+       "@us There. See? Road.",
+       "@alone There. That's road.",
+       "@priya Nine. Ten."
+      ],
+      "see": "The car goes by her with a hand's width to spare. She does not look up from the pole.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLeft",
+        "text": "You drove around {left} in the snow."
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     },
+     {
+      "text": [
+       "@you Hold on. I think there's room on the...",
+       "@priya I said! I said that's not road!",
+       "@you It's only the wheel. It's up. It's up."
+      ],
+      "see": "The right side drops. Something under the car hits rock before the tires find a grip again.",
+      "fx": [
+       {
+        "op": "car",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLeft",
+        "text": "You drove around {left} in the snow."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g_gus",
+  "deck": "road",
+  "title": "A fire in the snowcat",
+  "stage": "roadside",
+  "if": {
+   "guest": "gus"
+  },
+  "meets": "guest",
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@other|random There's a fire in that snowcat. Inside the cab.",
+   "@alone That snowcat's on fire. No. Somebody's lit a fire in it.",
+   "@gus It's only the seat! Gus Lindqvist. I'm quite all right!",
+   "@you You're soaked through.",
+   "@gus Yes, well. It was a boiler room, and then it was a lake. You've a knock in that engine, did you know?"
+  ],
+  "see": "A snowcat stands across half the road with its tracks frozen in. An old man stands at the open door of the cab, holding his hands to a small, neat fire of foam and springs.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Get him out of there",
+    "hint": "He is 62 and wet to the waist, so he comes in sick and will need medicine. He can fix an engine.",
+    "requires": {
+     "freeSeat": true
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you Come on. Leave the fire.",
+       "@gus I'll just put it out. You should never leave one going. There. Would you pop the hood for me?",
+       "@other|random|you You can't feel your fingers.",
+       "@gus They know the way."
+      ],
+      "see": "He stamps out the fire before he will leave it. Then he bends over the engine with both sleeves dripping.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You stopped for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "car",
+        "n": 1
+       },
+       {
+        "op": "hurt",
+        "who": "left",
+        "kind": "sick"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "squeeze",
+    "label": "Throw out supplies until there is room",
+    "hint": "Half the food and half the water. He comes in sick, and will need medicine.",
+    "requires": {
+     "freeSeat": false
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@you Half of this can stay here. Get in.",
+       "@gus Oh, now, I don't need all that room. I'll fold up.",
+       "@you Get in, before I start reading the labels."
+      ],
+      "see": "Cans and jugs stand in a row beside the snowcat. He climbs in with his knees up and his hands under his arms.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You threw out half of what you had to make room for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "hurt",
+        "who": "left",
+        "kind": "sick"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "trade",
+    "label": "Give him food, and ask about the knock",
+    "hint": "Two food. He fixes the car, and stays here.",
+    "requires": {
+     "res": {
+      "food": 2
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@gus It's your fan belt. It was your fan belt. Now it's two feet of hose and a hinge.",
+       "@you There's soup in the bag. The lid's tight, you'll have to...",
+       "@gus Go on, go on. I've got the other seat yet."
+      ],
+      "see": "He shuts the hood with his elbow. The bag of tins stands on the snowcat's track, where he can see it.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -2
+       },
+       {
+        "op": "car",
+        "n": 1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestGus",
+        "text": "{left} fixed your car. You left him two cans and drove on."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "Wave, and drive on",
+    "outcomes": [
+     {
+      "text": [
+       "@you He says he's all right.",
+       "@other|random He's burning the seats.",
+       "@gus Mind that knock!"
+      ],
+      "see": "He holds up one hand in the window, with the fire behind it.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLeft",
+        "text": "{left} said he was all right. You drove on."
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g_holt",
+  "deck": "road",
+  "title": "Hold for the convoy",
+  "stage": "roadside",
+  "if": {
+   "guest": "holt"
+  },
+  "meets": "guest",
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@holt Halt! Engine off! Is it just you? Is it just the one car?",
+   "@us It's just us.",
+   "@alone It's just me.",
+   "@holt Corporal Holt. I thought you were them. They'll be back for the barrier. It's signed for.",
+   "@other|random How long has he been standing there?",
+   "@alone How long have you been standing here?",
+   "@holt Since they stepped over me."
+  ],
+  "see": "A soldier stands at a striped barrier with nothing on either side of it. The barrier would be easy to drive around.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Tell him to get in",
+    "hint": "He knows engines. If there is shooting, he may run.",
+    "requires": {
+     "freeSeat": true
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you Nobody's coming back. Get in the car.",
+       "@holt I can't leave the barrier.",
+       "@you Then bring it.",
+       "@holt No. No, it's fine there. It's... Can I sit by a door?"
+      ],
+      "see": "He lifts the barrier for the car, walks through after it, and lowers it again behind him.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You stopped for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "squeeze",
+    "label": "Throw out supplies until there is room",
+    "hint": "Half the food and half the water.",
+    "requires": {
+     "freeSeat": false
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@you I'm making room. Take that end.",
+       "@holt You're throwing out food for me?",
+       "@you Is there something wrong with you?",
+       "@holt No, sir. Ma'am. No."
+      ],
+      "see": "He carries the boxes out himself and stacks them square, beside the barrier.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You threw out half of what you had to make room for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "bond",
+        "who": "left",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "relieve",
+    "label": "Tell him he is relieved",
+    "hint": [
+     {
+      "if": {
+       "freeSeat": true
+      },
+      "text": "He comes with you."
+     },
+     {
+      "if": {
+       "freeSeat": false
+      },
+      "text": "He comes with you. Half the food and half the water go out to make room."
+     }
+    ],
+    "requires": {
+     "skill": "negotiator"
+    },
+    "outcomes": [
+     {
+      "if": {
+       "freeSeat": true
+      },
+      "text": [
+       "@actor|you Corporal. How long have you been on your own?",
+       "@holt I stopped looking at the watch.",
+       "@actor|you You held it, Holt. You're relieved. Fall out.",
+       "@holt Is that... Can you do that?",
+       "@actor|you I just did."
+      ],
+      "see": "He looks at the barrier for a while. Then he takes off his helmet and leaves it hanging on the end.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You told {left} he was relieved."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "bond",
+        "who": "left",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "freeSeat": false
+      },
+      "text": [
+       "@actor|you Corporal. How long have you been on your own?",
+       "@holt I stopped looking at the watch.",
+       "@actor|you You held it, Holt. You're relieved. Fall out, and help us with these boxes.",
+       "@holt Is that... Can you do that?",
+       "@actor|you I just did."
+      ],
+      "see": "He stacks the boxes square beside the barrier. Then he takes off his helmet and leaves it hanging on the end.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You told {left} he was relieved, and threw out half of what you had."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "bond",
+        "who": "left",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "fuel",
+    "label": "Ask what the army left behind",
+    "hint": "Gas for the car, and he goes on standing here.",
+    "outcomes": [
+     {
+      "text": [
+       "@holt There's a can under the tarp. It's signed for.",
+       "@you I'll sign for it.",
+       "@holt If you pass them. If you see trucks. Would you say I'm still at the barrier?"
+      ],
+      "see": "A green can comes out from under a tarp. You write a name in a wet notebook, under a lot of empty lines.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestHolt",
+        "text": "You signed for the gas, and left {left} at the barrier."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "Drive around the barrier",
+    "outcomes": [
+     {
+      "text": [
+       "@holt Wait. Is that your engine? Are you leaving?",
+       "@you I have to go. I'm sorry.",
+       "@holt Carry on, then. That's all right. Carry on."
+      ],
+      "see": "The car goes around the end of the barrier. In the mirror he is putting it straight.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLeft",
+        "text": "You drove around {left} and the barrier."
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g_lucille",
+  "deck": "road",
+  "title": "Anything left in there",
+  "stage": "roadside",
+  "if": {
+   "guest": "lucille"
+  },
+  "meets": "guest",
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@other|random Somebody's in that car. No, she's in the next one. She's doing all of them.",
+   "@alone There's somebody going through those cars. One after the other.",
+   "@lucille That one's empty. That one's empty. Yours is running, so I guess you're still using it.",
+   "@you Whose are these?",
+   "@lucille Not mine. I'm Lucille, I just do the glove boxes."
+  ],
+  "see": "Eleven cars stand along the shoulder with their doors open. A woman with a crowbar and a flashlight is working her way down the line.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Ask her to come along",
+    "hint": "She finds things. She also has pills, and counts them.",
+    "requires": {
+     "freeSeat": true
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you There's a seat. What's in the bag?",
+       "@lucille Peaches. Batteries. Somebody's good gloves. And those are mine, those stay in my pocket.",
+       "@other|random|you What are they?",
+       "@lucille They're for my back."
+      ],
+      "see": "She drops a sack of cans on the floor of the car and sits with her boots on it.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You stopped for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "squeeze",
+    "label": "Throw out supplies until there is room",
+    "hint": "Half the food and half the water.",
+    "requires": {
+     "freeSeat": false
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@you Give me a hand. This has to go.",
+       "@lucille You're going to leave that? In the road? Good cans?",
+       "@you It's that or you.",
+       "@lucille I'd have left me."
+      ],
+      "see": "She cannot help looking back at the boxes until they are out of sight.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You threw out half of what you had to make room for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "trade",
+    "label": "Trade her water for food",
+    "hint": "Two water for three food.",
+    "requires": {
+     "res": {
+      "water": 2
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@lucille Two jugs. Okay. That's corn, that's corn, and that one lost its label.",
+       "@you Where will you sleep?",
+       "@lucille I've got eleven cars."
+      ],
+      "see": "The cans change hands through the window. She puts the water in the nearest trunk and shuts it with care.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "water",
+        "n": -2
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": 3
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLucille",
+        "text": "You traded with {left}, and left her with the cars."
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "Keep moving",
+    "outcomes": [
+     {
+      "text": [
+       "@lucille Wait. Whoa, wait, which way are you going?",
+       "@you To the coast.",
+       "@lucille Huh. That's where they were all going."
+      ],
+      "see": "She stands in the road with the flashlight pointed at the ground. All eleven cars face the same way as yours.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLeft",
+        "text": "You left {left} with the empty cars."
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g_sam",
+  "deck": "road",
+  "title": "You're passing me now",
+  "stage": "roadside",
+  "if": {
+   "guest": "sam"
+  },
+  "meets": "guest",
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@sam This is Sam Whitlock. And if you're on the county road tonight, you'll pass me in about a minute. I'm in the white van. I'd love it if you didn't.",
+   "@other|random That was the radio. The radio just said that.",
+   "@alone Did the radio just say that?",
+   "@you There's a white van.",
+   "@sam That was you. You went by. That's all right. People do."
+  ],
+  "see": "A white van with a mast on its roof sits in a turnout. One small light is on inside. The voice comes from the car radio.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Back up, and open the van",
+    "hint": "Very sick, and due on a dialysis machine. He will need medicine. People open doors for that voice.",
+    "requires": {
+     "freeSeat": true
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@sam Oh. Oh, hello. I'm on the air. Say hello.",
+       "@you Hello.",
+       "@sam That's the first one tonight. You'll have to lift me. It's my ankles.",
+       "@other|random|you Who were you talking to?",
+       "@sam You, it turns out."
+      ],
+      "see": "Headphones, a blanket, a thermos lid with ice in it. The van's light goes out behind you and the car radio goes quiet.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You heard {left} on the radio, and backed up."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "hurt",
+        "who": "left",
+        "kind": "sick"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "squeeze",
+    "label": "Throw out supplies until there is room",
+    "hint": "Half the food and half the water. He comes in sick, and will need medicine.",
+    "requires": {
+     "freeSeat": false
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@you Hold the door. I'm making room.",
+       "@sam Is that your water? Don't do that. I'm not allowed much water.",
+       "@you Then you'll be cheap to feed."
+      ],
+      "see": "The jugs go out into the turnout one by one. The voice counts them, softly, out of habit.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You threw out half of what you had to make room for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "hurt",
+        "who": "left",
+        "kind": "sick"
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "med",
+    "label": "Leave medicine in the van",
+    "hint": "One medicine. You will have company on the radio for a while.",
+    "requires": {
+     "res": {
+      "med": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@sam Somebody stopped just now. I won't say who. I'd like to play them something.",
+       "@other|random It's for us.",
+       "@you Turn it up."
+      ],
+      "see": "The mast light blinks in the mirror. A slow record plays, and lasts nearly to the next town.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "med",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestSam",
+        "text": "You left {left} medicine, and listened until it faded."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "Keep driving, and leave it on",
+    "outcomes": [
+     {
+      "text": [
+       "@sam It's ten past nine. This is Sam Whitlock.",
+       "@other|random It was ten past nine before.",
+       "@you Leave it on."
+      ],
+      "see": "The voice goes on reading the weather until the hills take it.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLeft",
+        "text": "You heard {left} on the radio, and drove by."
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g_agnes",
+  "deck": "road",
+  "title": "The number nine",
+  "stage": "roadside",
+  "if": {
+   "guest": "agnes"
+  },
+  "meets": "guest",
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@agnes Is this the number nine?",
+   "@you Ma'am, there aren't any buses.",
+   "@agnes There's a timetable, dear. Agnes Bello, for the coast. I've been very patient.",
+   "@other|random Is it me, or does she clink?",
+   "@alone What have you got in there? It clinks.",
+   "@agnes That's only my handbag."
+  ],
+  "see": "An old woman sits upright in a bus shelter with a large handbag on her knees. The snow has drifted up to the seat on either side of her.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Tell her this is the number nine",
+    "hint": "She was a pharmacist for 44 years. She is lying about the bag.",
+    "requires": {
+     "freeSeat": true
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you This is the number nine.",
+       "@agnes You're late.",
+       "@you It's the snow.",
+       "@agnes It's always the snow. Here. You look like a person with a headache."
+      ],
+      "see": "She pays her fare. It is a full bottle, with somebody else's name on the label.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You told {left} you were the number nine bus."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "res",
+        "res": "med",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "squeeze",
+    "label": "Throw out supplies until there is room",
+    "hint": "Half the food and half the water. She has something in that bag.",
+    "requires": {
+     "freeSeat": false
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@you One minute, ma'am. I'm just making room.",
+       "@agnes You don't throw food off a bus.",
+       "@you It's a very full bus.",
+       "@agnes Then you'll want something for your head."
+      ],
+      "see": "She waits while the boxes go into the drift, holding out a bottle of pills where a ticket would be.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You threw out half of what you had to make room for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "res",
+        "res": "med",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "bag",
+    "label": "Take the bag",
+    "hint": [
+     {
+      "if": {
+       "minCompanions": 1
+      },
+      "text": "It is medicine. Everybody will watch you do it."
+     },
+     {
+      "if": {
+       "maxCompanions": 0
+      },
+      "text": "It is medicine. She will watch you do it."
+     }
+    ],
+    "outcomes": [
+     {
+      "text": [
+       "@agnes That's private. That's private, that's not even mine!",
+       "@other|random Give it back to her.",
+       "@you There's morphine in here. There's enough for a ward.",
+       "@agnes I was putting it straight. I was going to put it all straight."
+      ],
+      "see": "The strap breaks. She keeps hold of the piece that is left, and goes on sitting there with it.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "med",
+        "n": 3
+       },
+       {
+        "op": "morale",
+        "n": -2
+       },
+       {
+        "op": "bond",
+        "who": "all",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestAgnes",
+        "text": "You took the bag from {left}, and left her in the shelter."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "Say it isn't, and drive on",
+    "outcomes": [
+     {
+      "text": [
+       "@you No, ma'am. This isn't the number nine.",
+       "@agnes Then I'll wait. There'll be one behind you. There generally is.",
+       "@other|random There's nothing behind us."
+      ],
+      "see": "She leans out a little, to see past the car.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLeft",
+        "text": "{left} asked if you were the bus. You said no."
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g_joss",
+  "deck": "road",
+  "title": "My brother's right behind me",
+  "stage": "roadside",
+  "if": {
+   "guest": "joss"
+  },
+  "meets": "guest",
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@joss Hi! Hey! It's fine, I'm not alone. My brother's right behind me.",
+   "@you I don't see anybody.",
+   "@joss My sister. She's slow. She's got the map.",
+   "@other|random There's one set of footprints.",
+   "@alone There's only one set of footprints.",
+   "@joss So you've got room, is what I'm hearing. I'm Joss. That part's true."
+  ],
+  "see": "A young person in a borrowed coat walks backward along the road with a thumb out. One line of footprints leads away behind them.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Say yes, brother or no brother",
+    "hint": "You know nothing true about this one. Good at finding things.",
+    "requires": {
+     "freeSeat": true
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you Get in. Both of you.",
+       "@joss Ha. Okay. So it's just me.",
+       "@you I know.",
+       "@joss I brought sandwiches. They're not mine. It's a long story, and I haven't made it up yet."
+      ],
+      "see": "The coat has a hospital laundry mark on the collar. The pockets are full of vending machine food.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You stopped for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "squeeze",
+    "label": "Throw out supplies until there is room",
+    "hint": "Half the food and half the water.",
+    "requires": {
+     "freeSeat": false
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@you I'd have to throw things out.",
+       "@joss You'd do that? For me and my sister?",
+       "@you For you.",
+       "@joss Yeah. Okay. For me."
+      ],
+      "see": "The boxes go out onto the road. The talking stops, for the first time, until they are all out.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You threw out half of what you had to make room for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "bond",
+        "who": "left",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "truth",
+    "label": "One true thing first, then you can get in",
+    "hint": [
+     {
+      "if": {
+       "freeSeat": true
+      },
+      "text": "You may just get another story, and nobody gets in."
+     },
+     {
+      "if": {
+       "freeSeat": false
+      },
+      "text": "You may just get another story. If it is true, half the food and half the water go out to make room."
+     }
+    ],
+    "outcomes": [
+     {
+      "if": {
+       "freeSeat": true
+      },
+      "text": [
+       "@joss I walked across a lake. There was a truck on it with the lights on. Then there wasn't.",
+       "@you Get in.",
+       "@joss That one's true.",
+       "@you I know. Get in."
+      ],
+      "see": "It comes out quickly, and there is no joke at the end of it.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You asked {left} for one true thing, and got it."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "bond",
+        "who": "left",
+        "n": 2
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "freeSeat": false
+      },
+      "text": [
+       "@joss I walked across a lake. There was a truck on it with the lights on. Then there wasn't.",
+       "@you Hold these. I'm making room.",
+       "@joss That one's true.",
+       "@you I know. That's why I'm making room."
+      ],
+      "see": "It comes out quickly, and there is no joke at the end of it. The boxes go out onto the road.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You asked {left} for one true thing, got it, and threw out half of what you had."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "bond",
+        "who": "left",
+        "n": 2
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@joss One true thing. I'm allergic to bees.",
+       "@you Try again.",
+       "@joss You know what? I'll wait for my brother."
+      ],
+      "see": "The smile stays on. The thumb goes out again, at a road with nothing on it.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestJoss",
+        "text": "You asked {left} for one true thing, and drove on without it."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "Say you hope they catch up, and go",
+    "outcomes": [
+     {
+      "text": [
+       "@you I hope they catch up with you.",
+       "@joss Who? Oh. Yeah! Any minute!",
+       "@other|random There's two of them now. No. No, it's just the one."
+      ],
+      "see": "A wave in the mirror. The road behind is hard to see.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLeft",
+        "text": "{left} said there was a brother coming. You drove on."
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g_tove",
+  "deck": "road",
+  "title": "Forty-one trucks",
+  "stage": "roadside",
+  "if": {
+   "guest": "tove"
+  },
+  "meets": "guest",
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@tove You rotten, useless, stinking... Don't just sit there with your lights in my eyes!",
+   "@you Are you hurt?",
+   "@tove I'm Tove Halvorsen, and I'm embarrassed! Forty trucks I've pulled out of holes! Forty! And this one's mine!",
+   "@other|random It's half under the ice.",
+   "@alone It's half under the ice.",
+   "@tove I can see that. That tire of yours is soft."
+  ],
+  "see": "A tow truck hangs nose down in a flooded ditch, with ice closing around the hood. A woman stands behind it, kicking the tailgate.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Tell her to forget the truck and get in",
+    "hint": "She fixes cars. She also starts fights.",
+    "requires": {
+     "freeSeat": true
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you It's gone. Get in.",
+       "@tove Don't you tell me it's gone. It was a good truck. Shove over, I want to look at that tire.",
+       "@other|random|you You're bleeding.",
+       "@tove Not much. Not as much as the truck."
+      ],
+      "see": "She takes one wrench off the truck, throws the rest at it, and gets down on her knees beside your wheel.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You stopped for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "car",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "squeeze",
+    "label": "Throw out supplies until there is room",
+    "hint": "Half the food and half the water.",
+    "requires": {
+     "freeSeat": false
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@you Stop kicking it and help me clear a seat.",
+       "@tove That's good water.",
+       "@you So was yours.",
+       "@tove Ha! You can drive."
+      ],
+      "see": "She slings the jugs into the ditch after the truck, harder than she needs to.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You threw out half of what you had to make room for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "pull",
+    "label": "Hook up, and pull her truck out",
+    "hint": "One gas. About one time in three the chain snaps, and hurts somebody.",
+    "requires": {
+     "res": {
+      "fuel": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@tove Slow! Slow! Now! Now, now, now, keep going!",
+       "@you It's coming!",
+       "@tove Forty-one! That's forty-one! Hold your can out, I'll fill it."
+      ],
+      "see": "The truck comes up out of the ice, streaming. She fills your cans from its tank and drives off the other way with one headlight.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": 3
+       },
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "mark",
+        "id": "truckOut",
+        "text": "You pulled {left}'s tow truck out of the ice."
+       },
+       {
+        "op": "came",
+        "id": "truckOut",
+        "text": "She drove off the other way with one headlight."
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@tove Stop! Stop, it's going, get down!",
+       "@actor|you My arm. It got my arm.",
+       "@tove Get in the car and go. Go on, get that wrapped. I'm not leaving it."
+      ],
+      "see": "The chain parts with a sound like a shot. The loose end comes back over the hood.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "hurt",
+        "who": "actor",
+        "kind": "injured"
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestTove",
+        "text": "You tried to pull {left}'s truck out. The chain snapped."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "Leave her to it",
+    "outcomes": [
+     {
+      "text": [
+       "@you I can't stop here.",
+       "@tove Did I ask? Did I ask you to? Watch that tire!",
+       "@other|random She's still yelling at it."
+      ],
+      "see": "You can hear her for longer than you can see her.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLeft",
+        "text": "You left {left} yelling at her truck."
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g_emil",
+  "deck": "road",
+  "title": "Thirty-one",
+  "stage": "roadside",
+  "if": {
+   "guest": "emil"
+  },
+  "meets": "guest",
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@emil One moment. One moment, please. I'm on thirty-one.",
+   "@you Thirty-one what?",
+   "@emil People. Father Emil, how do you do. There were forty in the pews when the roof came in, and I can get as far as thirty-one. Would you like some cake?",
+   "@other|random He's got a cake. He's got a whole cake out here.",
+   "@alone You've got a cake out here.",
+   "@emil It was for after."
+  ],
+  "see": "A priest sits on the step of a roadside chapel no bigger than a closet, with a plate on his knees. He is counting on his fingers.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Ask him to count in the car",
+    "hint": "He was a medic. When he is frightened, he eats.",
+    "requires": {
+     "freeSeat": true
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you You can count in the car.",
+       "@emil Would there be somebody to check me? I lose my place at the Miltons.",
+       "@other|random|you I'll check you.",
+       "@emil Then hold the plate. No, hold it lower. I can see it there."
+      ],
+      "see": "He leaves the chapel door open and the lamp burning. The plate rides on somebody's lap.",
+      "fx": [
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You stopped for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "squeeze",
+    "label": "Throw out supplies until there is room",
+    "hint": "Half the food and half the water.",
+    "requires": {
+     "freeSeat": false
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@you I'm making room. Give me a minute.",
+       "@emil You're throwing away bread.",
+       "@you It's only cans, Father.",
+       "@emil Yes. I know what it is."
+      ],
+      "see": "He says something short and quiet over the boxes before he gets in.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You threw out half of what you had to make room for {left}."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "count",
+    "label": "Sit down and help him count",
+    "hint": [
+     {
+      "if": {
+       "minCompanions": 1
+      },
+      "text": "It takes time and warmth. Everybody will be tired."
+     },
+     {
+      "if": {
+       "maxCompanions": 0
+      },
+      "text": "It takes time and warmth. You will be tired."
+     }
+    ],
+    "outcomes": [
+     {
+      "text": [
+       "@you Who was by the door?",
+       "@emil Oh. Oh, the Haskell girls. That's three. Thirty-four.",
+       "@you And behind them?",
+       "@emil Go on. I have it now, I think. I'll stay until I have them all. Take the cake. Please take it."
+      ],
+      "see": "It is a long time before he gets to thirty-eight. He is still on the step when the car pulls out, with his fingers moving.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "tired",
+        "who": "everyone"
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestEmil",
+        "text": "You helped {left} count as far as thirty-eight."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "Leave him counting",
+    "outcomes": [
+     {
+      "text": [
+       "@you Father, I have to go.",
+       "@emil Of course. Of course. How many are you?",
+       "@you Why?",
+       "@emil So I can put you after them."
+      ],
+      "see": "He holds up a finger for the car as it goes by.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestLeft",
+        "text": "{left} asked how many you were. You drove on."
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
  }
 ]

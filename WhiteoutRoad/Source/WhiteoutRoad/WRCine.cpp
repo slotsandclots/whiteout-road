@@ -146,6 +146,7 @@ float AWRDirector::StartLine(const FWRLine& Line)
 
 void AWRDirector::EndLines()
 {
+	SoundLineOver();
 	if (Game && Game->GetScreen().Type != EWRScreenType::Ending)
 	{
 		if (!FocusId.IsEmpty()) { ShotTime = 0.f; }

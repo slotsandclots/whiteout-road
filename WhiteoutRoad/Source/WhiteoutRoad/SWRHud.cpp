@@ -691,7 +691,13 @@ void SWRHud::FinishText(bool bBySkip)
 	DoneClock = bBySkip ? 1.f : 0.f;
 	if (AWRDirector* D = Director.Get())
 	{
-		if (bBySkip && D->GetAudio()) { D->GetAudio()->StopVoice(); }
+		if (bBySkip)
+		{
+			if (D->GetAudio()) { D->GetAudio()->StopVoice(); }
+			TArray<FString> Rest;
+			for (int32 i = FMath::Max(LineIdx, 0); i < Lines.Num(); ++i) { Rest.Add(Lines[i].Text); }
+			D->SoundSkipLines(Rest);
+		}
 		D->EndLines();
 	}
 	Rebuild();

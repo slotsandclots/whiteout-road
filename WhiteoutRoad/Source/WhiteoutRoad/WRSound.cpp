@@ -47,6 +47,7 @@ void AWRDirector::UpdateAudio()
 	{
 		SoundPlace = TEXT("walk"); bHush = false; MusicNow = NAME_None;
 		L[Music] = { TEXT("m_tense"), 0.6f };
+		bMusicRest = false; MusicClock = 0.f; MusicWant = L[Music].Name; MusicWantVol = L[Music].Vol; // or the road's music would come back in the middle of it
 		Audio->SetVoiceRoom(NAME_None);
 		Play();
 		return;
@@ -69,7 +70,7 @@ void AWRDirector::UpdateAudio()
 	const auto Line = [bAlone](const FWRJ& J, const TCHAR* Key) { return bAlone && J.Has(TEXT("alone")) ? J[TEXT("alone")].S() : J[Key].S(); };
 	if (Page != SoundPage)
 	{
-		SoundPage = Page; SoundCues.Reset(); SoundClock = 0.f; bHushHeard = false;
+		SoundPage = Page; SoundCues.Reset(); SoundClock = 0.f; bHushHeard = false; HushAt = -1.f;
 		for (FLoopSaid& Q : LoopSaid) { Q = FLoopSaid(); }
 		const FWRJ& Cues = bChosen ? Ev[TEXT("choices")][LastChoice] : Ev[TEXT("cues")];
 		for (const FWRJ& C : Cues.Arr)
@@ -134,10 +135,12 @@ void AWRDirector::UpdateAudio()
 	// It begins with the line that says so, not with the page, or the page itself would be the warning
 	const FWRJ& Quiet = Ev[TEXT("quiet")];
 	HushOn = Quiet.IsNull() ? FString() : Line(Quiet, TEXT("on"));
-	bHush = !bEnding && (bTense || (!Quiet.IsNull() && !bChosen)) && (HushOn.IsEmpty() || bHushHeard);
+	HushDelay = SndNum(Quiet, TEXT("at"), 0.f);
+	const float Depth = SndNum(Quiet, TEXT("depth"), 1.f); // not the same everywhere, and not always there: a quiet that never fails is a warning
+	bHush = !bEnding && Depth > 0.f && (bTense || (!Quiet.IsNull() && !bChosen)) && (HushOn.IsEmpty() || bHushHeard);
 	if (bHush)
 	{
-		const float Hush = Tune(TEXT("sound.hush"), 0.85f), Heart = Tune(TEXT("sound.heart"), 0.f);
+		const float Hush = Tune(TEXT("sound.hush"), 0.85f) * Depth, Heart = Tune(TEXT("sound.heart"), 0.f);
 		L[Wind].Vol *= FMath::Square(1.f - Hush);
 		if (!bDriving && !Place.Has(TEXT("bed"))) { L[Bed].Vol *= 1.f - 0.5f * Hush; }
 		L[Music] = { TEXT("m_tense"), Tune(TEXT("sound.dread"), 0.6f) * SndNum(Quiet, TEXT("dread"), 1.f) };
@@ -159,20 +162,64 @@ void AWRDirector::UpdateAudio()
 void AWRDirector::SoundOnLine(const FString& Text, float Seconds)
 {
 	LineHold = 0.f;
+	SoundLineOver();
 	for (FSoundCue& Q : SoundCues)
 	{
 		if (Q.On.IsEmpty() || !Text.Contains(Q.On)) { continue; }
 		Q.On.Reset();
+		Q.Delay = Q.At;
 		Q.At += SoundClock + (Q.bEnd ? Seconds : 0.f);
 		if (!Q.bBare || !Moment.IsValid()) { LineHold = FMath::Max(LineHold, Q.Hold); }
 	}
-	if (!bHushHeard && !HushOn.IsEmpty() && Text.Contains(HushOn)) { bHushHeard = true; UpdateAudio(); }
+	if (!bHushHeard && !HushOn.IsEmpty() && Text.Contains(HushOn))
+	{
+		if (HushDelay > 0.f) { HushAt = SoundClock + HushDelay; } else { HushNow(); }
+	}
+}
+
+/** The storm goes: on a line, or when an acted scene shows what is there. */
+void AWRDirector::HushNow()
+{
+	HushAt = -1.f;
+	if (!bHushHeard) { bHushHeard = true; UpdateAudio(); }
+}
+
+/** A line is over, perhaps sooner than it was timed because somebody clicked: what waits for its end does not wait any longer. */
+void AWRDirector::SoundLineOver()
+{
+	for (FSoundCue& Q : SoundCues)
+	{
+		if (!Q.On.IsEmpty() || !Q.bEnd) { continue; }
+		Q.At = FMath::Min(Q.At, SoundClock + Q.Delay);
+		Q.bEnd = false;
+	}
+	if (HushAt >= 0.f) { HushNow(); }
+}
+
+/** The rest of the page is not going to be spoken. The single sounds go with it; what it would have changed for good is changed now. */
+void AWRDirector::SoundSkipLines(const TArray<FString>& Rest)
+{
+	const auto Said = [&Rest](const FString& On) { return Rest.ContainsByPredicate([&On](const FString& T) { return T.Contains(On); }); };
+	const bool bQuiet = HushAt >= 0.f || (!bHushHeard && !HushOn.IsEmpty() && Said(HushOn));
+	TArray<FSoundCue> Was = MoveTemp(SoundCues);
+	SoundCues.Reset();
+	for (const FSoundCue& Q : Was) { if (Q.Loop >= 0 && (Q.On.IsEmpty() || Said(Q.On))) { PlayCue(Q); } }
+	LineHold = 0.f;
+	if (bQuiet) { HushNow(); }
+}
+
+void AWRDirector::PlayCue(const FSoundCue& Q)
+{
+	if (!Audio || (Q.bBare && Moment.IsValid())) { return; } // it was heard in the acted scene
+	if (Q.Loop < 0) { Audio->PlayOnce(Q.Sound, Q.Vol, Q.Side); return; }
+	LoopSaid[Q.Loop].bSaid = true; LoopSaid[Q.Loop].Name = Q.Sound; LoopSaid[Q.Loop].Vol = Q.Vol;
+	Audio->SetLoop(Q.Loop, Q.Sound, Q.Vol);
 }
 
 void AWRDirector::ResetSound()
 {
 	SoundPage.Reset(); SoundCues.Reset(); SoundClock = 0.f; LastChoice.Reset();
-	NextSingle = -1.f; MusicClock = 0.f; bMusicRest = false; bHush = bHushHeard = false; HushOn.Reset(); LineHold = 0.f;
+	NextSingle = -1.f; MusicClock = 0.f; bMusicRest = false; bHush = bHushHeard = false; HushOn.Reset(); HushAt = -1.f; LineHold = 0.f;
 	for (FLoopSaid& Q : LoopSaid) { Q = FLoopSaid(); }
 }
 
@@ -186,14 +233,9 @@ void AWRDirector::TickSound(float Dt)
 		const FSoundCue Q = SoundCues[i];
 		if (!Q.On.IsEmpty() || SoundClock < Q.At) { continue; }
 		SoundCues.RemoveAt(i--);
-		if (Q.bBare && Moment.IsValid()) { continue; } // it was heard in the acted scene
-		if (Q.Loop >= 0)
-		{
-			LoopSaid[Q.Loop].bSaid = true; LoopSaid[Q.Loop].Name = Q.Sound; LoopSaid[Q.Loop].Vol = Q.Vol;
-			Audio->SetLoop(Q.Loop, Q.Sound, Q.Vol);
-		}
-		else { Audio->PlayOnce(Q.Sound, Q.Vol, Q.Side); }
+		PlayCue(Q);
 	}
+	if (HushAt >= 0.f && SoundClock >= HushAt) { HushNow(); }
 
 	if (bMusicRest || MusicNow == TEXT("m_road") || MusicNow == TEXT("m_warm"))
 	{
@@ -217,7 +259,8 @@ void AWRDirector::TickSound(float Dt)
 		SinglePlace = SoundPlace;
 		NextSingle = FMath::FRandRange((float)Place[TEXT("every")][0].N(), (float)Place[TEXT("every")][1].N()) / Often;
 	}
-	if (bHush || Audio->IsVoicePlaying()) { return; }
+	const FLoopSaid& Bed = LoopSaid[UWRAudio::Bed];
+	if (bHush || (Bed.bSaid && Bed.Vol <= 0.f) || Audio->IsVoicePlaying()) { return; } // nor in a room that has gone silent
 	NextSingle -= Dt;
 	if (NextSingle > 0.f) { return; }
 	int32 Pick = FMath::RandRange(0, Singles.Num() - 1);

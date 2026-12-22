@@ -71,7 +71,7 @@ Seven endings come from something the player did. Words, conditions, last pictur
 | Ending | How | Where in the data |
 |---|---|---|
 | `save_a_seat` | one over is aboard, trusts you (1 or more), you took them aside once and kept them, and you say "All of us." Survives. The words are the same as those of a real person you doubted, who only adds "Got it." | `bad`, condition `overKept` |
-| `everybody_answers` | two helped people can still come (`ending.json`, `helpers`), you put nobody out, and you say "Ask them." With one over aboard it leads to `one_over` instead. Survives | `arrival.gate.more`, `bad` |
+| `everybody_answers` | three helped people can still come (`ending.json`, `helpers`), you put nobody out, and you say "Ask them." With one over aboard it leads to `one_over` instead. Survives | `arrival.gate.more`, `bad` |
 | `everyone_but_you` | you put out or named two people, taken back or not, and nobody aboard has trust above -1 | `arrival.refused`, `fail` |
 | `all_home` | you answered to Thomas Ware yourself, and say "That's right." at the gate | `arrival.gate.first`, `fail` |
 | `mr_pell` | you gave up the man with the red bag, and take the pen | `arrival.gate.first`, `fail` |
@@ -79,11 +79,12 @@ Seven endings come from something the player did. Words, conditions, last pictur
 | `the_names` | you have the list (the red bag, or the vestry in the Funeral), and stay to read it | `arrival.gate.more`, `fail` |
 
 - **The gate** asks `gate.first` in order, each only if its `if` holds, then the count with the choices of `gate.more` that are open. A player who is alone meets the gate only when one of these is open.
-- **`helpers`** in `ending.json`: everybody the player can help, with the flag that says so, their name in the ledger, their own name and what they say at the harbor. When they answer they leave the ledger, and their mark closes with `helpersCame`. Add a helper with a `mark` of the same id, and take the flag away with `unflag` if they can no longer come.
+- **`helpers`** in `ending.json`: everybody the player can help, with the flag that says so, their name in the ledger (and `lost`, if somebody else is written down when the bridge takes them), their own name and what they say at the harbor. When they answer they leave the ledger, and their mark closes with `helpersCame`. Add a helper with a `mark` of the same id, and take the flag away with `unflag` if they can no longer come.
 - **`why`** on an ending adds a row to "What it came to" when no mark explains it. **`ferry`** gives the people who got on without you a line.
 - **Order after the gate:** `what_you_ate`, `save_a_seat`, `everybody_answers`, `one_over`, `one_short`. `everyone_but_you` comes before all of them unless you ate.
 - Conditions: `putOutMin/Max`, `helpedMin`, `overKept`, `aloneOrMorale` (alone, or morale at most this). Ops: `unflag { flag? }` (without a flag: the mark the event answers), `fate { ending, line }` (your last line if the run ends that way). Tokens that become lines: `{answers}` (the helpers who can come, then everybody aboard, say their names), `{roll}` (everybody in the ledger who has a name, silent).
-- How often, 800 runs of each opening on the larger event pool: `everybody_answers` 2 to 9% for players who help. A player who aims for it gets `save_a_seat` in about 3% and `everyone_but_you` in about 8%. The others are rare unless chosen.
+- How often: `everybody_answers` about 1% for careful players, 1 to 3% for kind ones, 4 to 5% for a test player who takes every chance to help. A player who aims for it gets `save_a_seat` in about 3% and `everyone_but_you` in about 7%. The others are rare unless chosen.
+- `save_a_seat` is titled "Port Ansel" like an ordinary arrival, so the title does not give away who is one over.
 
 Paying attention is worth it: a player who never notices the slips takes a one over aboard about twice as often, and one who put somebody out every night did worst (measured before the softening).
 
@@ -91,6 +92,7 @@ Paying attention is worth it: a player who never notices the slips takes a one o
 
 - `mark { id, text }`: writes a line on the road behind you and sets the flag `id`. `came { text, id? }`: closes it (without `id`: the mark this event answers). The last page lists only the marks that led to something.
 - `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `putOut { who, line }`: sent out into the snow. `stay`: you hold the bridge. `lost { who }`: somebody left behind is found dead and cannot come back (add a `ledger` line yourself). `next { event }`: another event follows at once. `offLedger { name }`: takes a name off the ledger.
+- `guest: true` on an entry of `answers`: only if the one who comes is the person met on the road this run. Conditions `left`, `notLeft`: it is (not) this person who has come. `knew` on a sign: not on the day they got in (nor any sign with `slept`).
 - `chance` on an entry of `answers`: this person only turns up so often (0.5: half the time); otherwise the next older mark is tried. Condition `noItem`: you do not have this item.
 - Event `answers: [{ mark, flags?, text?, met? }]`: the newest unanswered mark in the list decides the extra paragraph and flags; `met` is that person's name in the ledger (`{met}`), `friend` what is said of them at the bridge (`{stays}`, `{ride}`, `{cross}`, `{lost}`, `{lostName}`). `ledger` adds to a person's entry if they already have one. `meets: "left"`: picks somebody left behind, and they are here. `hears: "left"`: picks somebody left behind who only speaks (`{left}`, `@left`), from wherever they are; if anybody turns up later it is that person. Whether they are still themselves is drawn once, the first time you hear or meet them. `weightIfFlag: [flag, weight]`: the weight once that flag is set.
 - An outcome may have its own `actor`. A choice's `actor` is now also used in its label, and may have a `hint`. `{random}` and `{other}` are never the actor.

@@ -136,14 +136,34 @@
     {
       "id": "head counts",
       "most": 3,
-      "events": ["s_buses", "s_table", "s_digger", "n_otherfire", "r_diner", "n_meeting", "s_host", "r_walker", "r_kid"]
+      "events": ["s_buses", "s_table", "s_digger", "n_otherfire", "r_diner", "n_meeting", "s_host", "r_walker", "r_kid", "g_emil"]
     },
     {
       "id": "reading what strangers wrote",
       "most": 1,
       "events": ["s_keys", "s_pins", "s_mail"]
+    },
+    {
+      "id": "a ride for somebody",
+      "most": 1,
+      "events": ["r_hitch", "g_priya", "g_gus", "g_holt", "g_lucille", "g_sam", "g_agnes", "g_joss", "g_tove", "g_emil"]
     }
   ],
+  "guest": {
+    "weight": 8,
+    "over": 0.25,
+    "people": [
+      {"id": "priya", "from": "avalanche", "ledgerLeft": "Left on the road, day {day}. Last seen probing the snow."},
+      {"id": "gus", "from": "avalanche", "ledgerLeft": "Left at a snowcat, day {day}. In wet clothes.", "recalls": ["@gus The knocking. Three, then a rest, then three.", "@you Who was knocking?", "@gus I was. Then I stopped, and it went on."]},
+      {"id": "holt", "from": "checkpoint", "ledgerLeft": "Left at a barrier, day {day}."},
+      {"id": "lucille", "from": "checkpoint", "ledgerLeft": "Left with eleven empty cars, day {day}."},
+      {"id": "sam", "from": "hospital", "ledgerLeft": "Left in a van, day {day}. Due on dialysis."},
+      {"id": "agnes", "from": "hospital", "ledgerLeft": "Left at a bus stop, day {day}."},
+      {"id": "joss", "from": "iceroad", "ledgerLeft": "Left on the road, day {day}. Alone.", "recalls": ["@joss The water. Then the ice, and I'm lying on it. There's a bit missing in the middle.", "@you What bit?", "@joss If I knew that, it wouldn't be missing."]},
+      {"id": "tove", "from": "iceroad", "ledgerLeft": "Left at her truck, day {day}."},
+      {"id": "emil", "from": "funeral", "ledgerLeft": "Left at a chapel, day {day}."}
+    ]
+  },
   "side": {
     "perDay": 1,
     "fuel": 1,
@@ -932,6 +952,7 @@
       },
       {
         "id": "count",
+        "knew": true,
         "group": "count",
         "text": [
           "@actor How many are we now?",
@@ -1126,6 +1147,7 @@
       },
       {
         "id": "own_tove",
+        "knew": true,
         "group": "story",
         "only": [
           "tove"

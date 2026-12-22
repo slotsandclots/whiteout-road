@@ -680,7 +680,7 @@ void AWRDirector::BuildSceneFire(USceneComponent* Parent, const FWRJ& J)
 {
 	USceneComponent* G = AddGroup(Parent, FVector(J[TEXT("at")][0].N(), J[TEXT("at")][1].N(), ScNum(J, TEXT("z"), 0.f)));
 	const float Wide = ScNum(J, TEXT("logs"), 110.f), Cd = ScNum(J, TEXT("cd"), 22.f);
-	if (!bCaptureSeq && Wide > 60.f) { CampFire = G; }
+	if (Wide > 60.f) { if (bCaptureSeq) { SeqNamed.Add(TEXT("fire"), G); } else { CampFire = G; } } // one lit for an event can go out too
 	if (Wide > 60.f) { PlaceArtMesh(G, TEXT("campfire_logs"), FVector::ZeroVector, FRotator::ZeroRotator, Wide, false); } // a smaller one burns in a drum
 	// the coals, glowing between the logs
 	AddShape(G, Sphere, FVector(0, 0, 5), FRotator::ZeroRotator, FVector(Wide * 0.0055f, Wide * 0.0048f, 0.16f), FLinearColor(1.f, 0.16f, 0.02f) * 2.2f, true);
@@ -726,10 +726,12 @@ void AWRDirector::BuildSceneFire(USceneComponent* Parent, const FWRJ& J)
 
 void AWRDirector::DouseFire(bool bOut)
 {
-	USceneComponent* G = CampFire.Get();
-	if (!G) { return; }
-	const auto Of = [G](const USceneComponent* C) { return C && C->GetAttachParent() == G; };
+	const USceneComponent* Camp = CampFire.Get();
+	const USceneComponent* Lit = SeqNamed.FindRef(TEXT("fire")).Get();
+	if (!Camp && !Lit) { return; }
+	const auto Of = [Camp, Lit](const USceneComponent* C) { const USceneComponent* On = C ? C->GetAttachParent() : nullptr; return On && (On == Camp || On == Lit); };
 	for (USceneComponent* C : FlameCards) { if (Of(C)) { C->SetVisibility(!bOut); } }
+	if (Lit) { for (USceneComponent* C : Lit->GetAttachChildren()) { if (C && C->ComponentHasTag(TEXT("flame"))) { C->SetVisibility(!bOut); } } }
 	for (const FEmber& E : Embers) { if (UStaticMeshComponent* Dot = E.Dot.Get()) { if (Of(Dot)) { Dot->SetVisibility(!bOut); } } }
 	for (UPointLightComponent* L : FlickerLights) { if (Of(L)) { L->SetVisibility(!bOut); } }
 }

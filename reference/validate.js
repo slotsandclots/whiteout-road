@@ -19,7 +19,7 @@ for (const [id, o] of Object.entries(data.openings)) {
   need(o, ['id', 'title', 'stage', 'cinematic', 'firstClick', 'survivors', 'carReveal', 'salvage', 'boarding', 'lastLook'], w);
   if (o.id !== id) errs.push(w + ': id does not match the file name');
   if (!ids('stages').includes(o.stage)) errs.push(`${w}: stage ${o.stage} is not in config.json`);
-  const crew = new Game(data, 1, id).D.companions; const crewIds = crew.map(c => c.id);
+  const crew = new Game(data, 1, id).D.crew; const crewIds = crew.map(c => c.id);
   const freed = [...o.salvage.options.map(x => x.frees), ...(o.dilemma ? o.dilemma.choices.flatMap(x => x.frees || []) : [])].filter(Boolean);
   if (crew.length < 5 || crew.length > 7) errs.push(`${w}: crew should be 5 to 7 people`);
   for (const c of crew) {
@@ -112,7 +112,7 @@ for (const [id, o] of Object.entries(data.openings)) {
     const ev = events.find(x => x.id === id); if (!ev) { errs.push(`sound: there is no event ${id}`); continue; }
     if (e.place && !s.places[e.place]) errs.push(`sound ${id}: there is no place ${e.place}`);
     loops(e, id); cues(e.cues, ev.text, id);
-    if (e.quiet) heard(e.quiet, ev.text, id + '/quiet');
+    if (e.quiet) { heard(e.quiet, ev.text, id + '/quiet'); const d = e.quiet.depth; if (d !== undefined && !(d >= 0 && d <= 1)) errs.push(`sound ${id}: "depth" goes from 0 to 1`); if (d !== 0 && !e.quiet.on) errs.push(`sound ${id}: the quiet has no line to begin on`); }
     for (const [c, p] of Object.entries(e.after || {})) if (!s.places[p] || !ev.choices.some(x => x.id === c)) errs.push(`sound ${id}: "after" names ${c}/${p}, which is not there`);
     for (const [c, list] of Object.entries(e.choices || {})) { const ch = ev.choices.find(x => x.id === c); if (!ch) errs.push(`sound ${id}: there is no choice ${c}`); else cues(list, ch.outcomes.map(o => o.text), id + '/' + c); }
   }

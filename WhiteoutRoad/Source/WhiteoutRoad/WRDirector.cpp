@@ -234,6 +234,8 @@ void AWRDirector::NewRun()
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();
 	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
+	const FWRJ& Guest = Game->GetGuest(); // and whoever can be met on the road
+	if (!Guest.IsNull()) { NameToId.Add(Guest[TEXT("short")].S().ToLower(), Guest[TEXT("id")].S()); }
 	ClearSeqProps();
 	// nothing of the last run's sequence may leak into this one: a skipped line would hold up the first line here, and still be on screen
 	Seq.Reset();
@@ -509,14 +511,16 @@ void AWRDirector::AddRoad(USceneComponent* Parent, float Length, float Width, co
 void AWRDirector::AddFire(USceneComponent* Parent, const FVector& Loc, float Candelas)
 {
 	USceneComponent* G = AddGroup(Parent, Loc);
+	if (bCaptureSeq) { SeqNamed.Add(TEXT("fire"), G); }
 	if (!PlaceArtMesh(G, TEXT("campfire_logs"), FVector::ZeroVector, FRotator::ZeroRotator, 110.f, false))
 	{
 		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 20, 90), FVector(0.16, 0.16, 0.9), ColWood);
 		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 80, 90), FVector(0.16, 0.16, 0.9), ColWood);
 		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 140, 90), FVector(0.16, 0.16, 0.9), ColWood);
 	}
-	AddShape(G, Cone, FVector(0, 0, 38), FRotator::ZeroRotator, FVector(0.42, 0.42, 0.6), ColFire * 6.f, true);
-	AddShape(G, Cone, FVector(8, 6, 30), FRotator::ZeroRotator, FVector(0.25, 0.25, 0.4), FLinearColor(1.f, 0.7f, 0.15f) * 8.f, true);
+	UStaticMeshComponent* Flames[] = { AddShape(G, Cone, FVector(0, 0, 38), FRotator::ZeroRotator, FVector(0.42, 0.42, 0.6), ColFire * 6.f, true),
+		AddShape(G, Cone, FVector(8, 6, 30), FRotator::ZeroRotator, FVector(0.25, 0.25, 0.4), FLinearColor(1.f, 0.7f, 0.15f) * 8.f, true) };
+	for (UStaticMeshComponent* C : Flames) { C->ComponentTags.Add(TEXT("flame")); }
 	UPointLightComponent* L = AddPointLight(G, FVector(0, 0, 60), ColFire, Candelas, 2200.f, true);
 	FlickerLights.Add(L);
 	FlickerBase.Add(Candelas);
@@ -1237,14 +1241,19 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (!SnowFlakes.Num() || !Camera) { return; }
 	SnowAmount = FMath::FInterpTo(SnowAmount, SnowTarget, Dt, 0.8f);
 	FogDensity = FMath::FInterpTo(FogDensity, FogTarget, Dt, 0.8f);
-	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
-
 	const FVector CamPos = Camera->GetActorLocation();
+	const FSceneLook* Within = !bRealIntro && IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
+	// the thick air of the blizzard is outside: with the lens in a room it stays as the scene asks for, from one frame to the next, so that a cut is a cut
+	FBox House(ForceInit); // all its rooms together: under a hole in the roof is still inside
+	if (Within) { for (const FBox& Room : Within->Dry) { House += Room; } }
+	if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { House += Room; } }
+	const bool bRoom = House.IsValid && House.IsInside(CamPos);
+	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * (bRoom ? 1.f : Tune(TEXT("look.storm"), 1.f)) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
+
 	FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
 	Wind *= Tune(TEXT("look.blow"), 1.f);
 	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
-	const FSceneLook* Within = !bRealIntro && IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
 	const int32 Active = FMath::RoundToInt32((bLookReal ? Flakes.Num() : FMath::Min(360, Flakes.Num())) * FMath::Clamp(SnowAmount * Tune(TEXT("look.snow"), 1.f), 0.f, 1.f));
 	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
 	const bool bSnowParked = Active == LastActive && bSoft == bSoftSnow;
