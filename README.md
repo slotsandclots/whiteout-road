@@ -65,7 +65,7 @@ The radio and the men are never explained; keep it that way. Crews differ by ope
 
 ### Choices that matter across a run
 
-Trust, secrets, people who come back, the last bridge and the page that shows what your choices led to: see `docs/choices.md`. **The C++ does not have these rules yet.**
+Trust, secrets, people who come back, the last bridge and the page that shows what your choices led to: see `docs/choices.md`. The C++ has the same rules, not yet built in Unreal.
 
 ### Openings
 
