@@ -1,0 +1,1 @@
+Voice tool for Whiteout Road (Qwen3-TTS). Safe to delete this whole folder.

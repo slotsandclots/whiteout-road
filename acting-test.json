@@ -1,0 +1,108 @@
+{
+ "note": "Test lines for the new voice tool: the same 13 lines as game-voices-now.mp3. 'voice' stays fixed per person; 'direction' changes per line. Make three takes of each and keep the best. Voices and ages not stated in the game are Claude's choice. Never direct a line so that it hints who is one over.",
+ "output": "dry, mono, 24 kHz WAV",
+ "voices": {
+  "player": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+  "walt": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+  "mara": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+  "toby": "American boy of 15, light voice that has only just broken, a little hoarse.",
+  "agnes": "American woman of 64, soft, precise and polite, thin with age, a pharmacist used to discretion.",
+  "kid": "American girl of about seven, small clear voice, matter-of-fact and stubborn.",
+  "waitress": "American woman in her fifties, warm small-town diner voice, bright and motherly.",
+  "townsman": "American man in his fifties, ordinary, friendly, slightly nasal small-town voice.",
+  "tove": "American woman of about fifty, dry, flat and low, a tow operator who has seen everything."
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "player",
+   "level_dbfs": -17,
+   "text": "There's a winch in here. The handle brings it down.",
+   "direction": "Working it out aloud, tired, practical."
+  },
+  {
+   "id": "02",
+   "who": "player",
+   "level_dbfs": -17,
+   "text": "I hit the roof. I can taste blood. I'm over.",
+   "direction": "Dazed and hurt, short of breath, each sentence a slow discovery."
+  },
+  {
+   "id": "03",
+   "who": "player",
+   "level_dbfs": -23,
+   "text": "They're breathing. I can see it. Why is nobody moving?",
+   "direction": "Frightened whisper, barely any voice, afraid of being heard."
+  },
+  {
+   "id": "04",
+   "who": "player",
+   "level_dbfs": -17,
+   "text": "It's wired! That's my arm. All right. Get it open. Breathe.",
+   "direction": "Cry of pain first, then panting through clenched teeth, forcing calm."
+  },
+  {
+   "id": "05",
+   "who": "walt",
+   "level_dbfs": -13,
+   "text": "Hold on! Everybody, hold on!",
+   "direction": "Shouting at full volume over an engine, terrified."
+  },
+  {
+   "id": "06",
+   "who": "mara",
+   "level_dbfs": -13,
+   "text": "Heads down! Get your heads down!",
+   "direction": "Shouting an urgent order, voice straining."
+  },
+  {
+   "id": "07",
+   "who": "mara",
+   "level_dbfs": -17,
+   "text": "There were forty-one of us.",
+   "direction": "Quiet shock, almost no expression, after counting the living."
+  },
+  {
+   "id": "08",
+   "who": "toby",
+   "level_dbfs": -17,
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "Trembling, close to tears, calling into the dark."
+  },
+  {
+   "id": "09",
+   "who": "agnes",
+   "level_dbfs": -23,
+   "text": "Nobody answer it.",
+   "direction": "Tense whisper, a warning."
+  },
+  {
+   "id": "10",
+   "who": "kid",
+   "level_dbfs": -17,
+   "text": "Hey! Hey, wait! How many are you?",
+   "direction": "Calls out across a road, then asks plainly. An ordinary child."
+  },
+  {
+   "id": "11",
+   "who": "waitress",
+   "level_dbfs": -17,
+   "text": "Come in, come in, you're letting the warm out! How many are you, hon?",
+   "direction": "Cheerful and sincere, a wide smile."
+  },
+  {
+   "id": "12",
+   "who": "townsman",
+   "level_dbfs": -17,
+   "text": "I'm not him. I'm not. I'm Peter Lund. I drive the school bus. How long have I been sitting here?",
+   "direction": "Waking from a daze, voice cracking, rising to panic on the last question."
+  },
+  {
+   "id": "13",
+   "who": "tove",
+   "level_dbfs": -17,
+   "text": "Landing here. It's got me too. I can't get to you. I can't...",
+   "direction": "Speaking through tears, trying to stay steady, breaking off at the end."
+  }
+ ]
+}
