@@ -5,7 +5,7 @@ and whoever fits, and drive three days for the ferry at Port Ansel. You click th
 hard calls, and watch what they cost. Everyone you leave behind is counted in the ledger at the end.
 
 This repository holds the first playable demo: six openings (The Wreck, and five that unlock), a branching map drawn anew every run (8 stops from 32 places, three road layouts),
-6 companions and 11 people who belong to one opening, 89 events (35 stop, 23 road, 25 night, plus 6 special), the arrival ending with ledger and
+6 companions and 11 people who belong to one opening, 90 events (35 stop, 23 road, 24 night, plus 8 special), the arrival ending with ledger and
 epilogues, five ways to fail, and one bad arrival.
 
 ## Layout
@@ -65,8 +65,8 @@ Some choices set a run flag, and a heavily weighted later event waits for it. Th
 | `n_meeting` | `townHelped`, `otherName` | the man from the hall at `x_narrows`; a closing line |
 | `n_red_bag` | `redBag`, `hidBag`, `toldThem` | `r_grey_coats`, a closing line |
 | `s_phone`, if you accept the call | `called` | `n_ringing` |
-| `s_cells` | `cell`, with `cellOpened` or `cellLeft` | `n_cell`: the same man, for good or ill |
-| `s_cellar`, if you break the lock | `cellarOpened` | `n_ellen` |
+| `s_cells`, `x_cell_file` | `cell`, `cellOpened` or `cellLeft`, and `cellFreed` or `cellKeys` | `n_cell`, from the next day on: the same man, for good or ill |
+| `s_cellar`, `x_cellar_door`, if you break the lock | `cellarOpened` | `n_ellen` |
 
 The radio and the men are never explained; keep it that way. Crews differ by opening, so events never name a companion. There is no narrator: every line starts with who says it (`docs/choices.md`, Speech), and a stranger needs a name in `config.json` `speakers` and a voice in `voices.json`.
 `node reference/validate_events.js` checks the event file.
@@ -114,7 +114,7 @@ A run is recorded when it ends; leaving one halfway records nothing.
 A run draws about 11 events, two or three of them at a second stop. These things keep runs apart; they are in `reference/engine.js` and `WRGame.cpp`.
 
 - **The map.** Each stop is one of four places, and the roads between them one of three layouts, drawn from the seed with its own random numbers (`mapOf`, `DrawMap`). A place keeps the day, fuel cost, position and id of its stop, so events and the debug menu still use the ids in `map.json`.
-- **What you saw lately.** The profile keeps the events of each run. An event of the last run keeps 8% of its chance, then 20, 40, 60 and 80%; one never seen gets 1.5 times its chance (`config.json`, `fresh`). Events that lead to an ending the player has not seen get another 1.5 times (`leadBoost`, `leads`: event, then its endings); the start screen says how many endings have been found. Raids and wolves keep at least 60%, so a second run is not a safer one. Events that answer something you did in this run are never held back. A run started with `-WRSeed=` ignores the history, so a seed gives the same run every time.
+- **What you saw lately.** The profile keeps the events of each run. An event of the last run keeps 8% of its chance, then 20, 40, 60 and 80%; one never seen gets 1.5 times its chance (`config.json`, `fresh`). Events that lead to an ending the player has not seen get another 1.5 times (`leadBoost`, `leads`: event, then its endings); the start screen says how many endings have been found. Raids and wolves keep at least 60%, so a second run is not a safer one. Events that answer something you did in this run are never held back. `alike` lists scenes built on the same idea (counting heads) and how many of them one run may show. A run started with `-WRSeed=` ignores the history, so a seed gives the same run every time.
 
 - **A second stop.** After the day's stop there may be light for one more place (`beforeDark`): two of the 16 in `map.json`, `sides`, are offered. It costs 1 fuel, gives 15 seconds less light, and whoever goes in is worn out that night; come back late from the first stop and it is not offered (`config.json`, `side`).
 

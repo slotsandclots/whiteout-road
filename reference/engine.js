@@ -135,6 +135,8 @@ class Game {
         case 'anyBondMin': ok = this.comps().some(id => this.P(id).bond >= v); break;
         case 'anyBondMax': ok = this.comps().some(id => this.P(id).bond <= v); break;
         case 'noBondMin': ok = !this.comps().some(id => this.P(id).bond >= v); break;
+        case 'anyHurt': ok = this.everyone().some(id => this.P(id).health > 0) === v; break;
+        case 'markBefore': ok = S.marks.some(m => v.includes(m.id) && m.day < S.day); break; // one of these was done on an earlier day
         case 'dayMax': ok = S.day <= v; break;
         case 'otherFlag': ok = !!ctx.other && !!this.P(ctx.other).flags[v]; break;
         case 'dayMin': ok = S.day >= v; break;
@@ -714,10 +716,12 @@ class Game {
     if (ago === undefined) return F.never * lead;
     const k = ago < F.after.length ? F.after[ago] : 1; return (F.core.includes(e.id) ? Math.max(k, F.coreAtLeast) : k) * lead;
   }
+  // some scenes play with the same idea: only so many of them in one run (config.json, alike)
+  tooAlike(e) { return this.D.config.alike.some(g => g.events.includes(e.id) && g.events.filter(x => this.S.seen.includes(x)).length >= g.most); }
   drawEvent(deck) {
     const S = this.S;
     let pool = this.D.events.filter(e => e.deck === deck && this.test(e.if, {}));
-    const fresh = pool.filter(e => !S.seen.includes(e.id)); if (fresh.length) pool = fresh;
+    const fresh = pool.filter(e => !S.seen.includes(e.id) && !this.tooAlike(e)); if (fresh.length) pool = fresh;
     if (!pool.length) return null;
     const exposure = S.camp ? this.cfg('camps', S.camp).exposure : 0;
     return this.weighted(pool, e => {
@@ -808,7 +812,7 @@ class Game {
     this.show({ type: 'pick', title: n.name, stage: n.type === 'town' ? 'town_street' : (n.type === 'cabin' ? 'cabin' : 'roadside'), paras: [...this.say(n.desc, this.about()), ...this.line('whoGoes', this.about())], options, min: 0, max: 2, confirm: 'Send them', none: 'Nobody goes. Stay with the car.' }, ids => {
       if (!ids.length) return this.cont({ title: n.name, stage: 'car_interior', paras: this.line('nobodyGoes', this.about()) }, this.beforeDark);
       const pool0 = this.D.events.filter(e => e.deck === 'stop' && this.test(e.if, {}));
-      const fresh = pool0.filter(e => !S.seen.includes(e.id));
+      const fresh = pool0.filter(e => !S.seen.includes(e.id) && !this.tooAlike(e));
       const ev = this.weighted(fresh.length ? fresh : pool0, e => e.weight * this.fresh(e));
       if (!S.side) S.lastStopEvent = ev.id; // it decides whether you can sleep there
       this.runEvent(ev, { scav: ids }, () => (S.over ? this.endFail() : this.scavenge(ids)), []);

@@ -68,6 +68,7 @@
       {"label": "Seen two runs ago", "path": "config/fresh/after/1", "min": 0, "max": 1, "step": 0.02},
       {"label": "Never seen", "path": "config/fresh/never", "min": 1, "max": 5, "step": 0.1},
       {"label": "Leads to an unseen ending", "path": "config/fresh/leadBoost", "min": 1, "max": 5, "step": 0.1},
+      {"label": "Head-count scenes in one run, at most", "path": "config/alike/0/most", "min": 0, "max": 6, "step": 1},
       {"label": "Raids and wolves, at least", "path": "config/fresh/coreAtLeast", "min": 0, "max": 1, "step": 0.05}
      ]
     },

@@ -359,6 +359,14 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("noBondMin")) { bOk = !AnyBond([&V](int32 B) { return B >= V.I(); }); }
 		else if (K == TEXT("dayMax")) { bOk = Day <= V.I(); }
 		else if (K == TEXT("otherFlag")) { bOk = !Ctx.Other.IsEmpty() && P(Ctx.Other).Flags.FindRef(V.S()) != 0; }
+		else if (K == TEXT("anyHurt"))
+		{
+			bOk = Everyone().ContainsByPredicate([this](const FString& Id) { return P(Id).Health > 0; }) == V.B();
+		}
+		else if (K == TEXT("markBefore")) // one of these was done on an earlier day
+		{
+			bOk = Marks.ContainsByPredicate([this, &V](const FWRMark& M) { return V.Includes(M.Id) && M.Day < Day; });
+		}
 		else if (K == TEXT("dayMin")) { bOk = Day >= V.I(); }
 		else if (K == TEXT("carMin")) { bOk = CarCond >= V.I(); }
 		else if (K == TEXT("carMax")) { bOk = CarCond <= V.I(); }
@@ -1880,6 +1888,19 @@ double UWRGame::FreshOf(const FWRJ& E) const
 	return (F[TEXT("core")].Includes(Id) ? FMath::Max(K, F[TEXT("coreAtLeast")].N()) : K) * Lead;
 }
 
+/** Some scenes play with the same idea: only so many of them in one run (config.json, alike). */
+bool UWRGame::TooAlike(const FWRJ& E) const
+{
+	for (const FWRJ& G : D->Config[TEXT("alike")].Arr)
+	{
+		if (!G[TEXT("events")].Includes(E[TEXT("id")].S())) { continue; }
+		int32 N = 0;
+		for (const FString& Id : G[TEXT("events")].Strings()) { N += Seen.Contains(Id) ? 1 : 0; }
+		if (N >= G[TEXT("most")].I()) { return true; }
+	}
+	return false;
+}
+
 const FWRJ* UWRGame::DrawEvent(const FString& Deck)
 {
 	TArray<const FWRJ*> Pool;
@@ -1888,7 +1909,7 @@ const FWRJ* UWRGame::DrawEvent(const FString& Deck)
 		if (E[TEXT("deck")].S() == Deck && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); }
 	}
 	TArray<const FWRJ*> Fresh;
-	for (const FWRJ* E : Pool) { if (!Seen.Contains((*E)[TEXT("id")].S())) { Fresh.Add(E); } }
+	for (const FWRJ* E : Pool) { if (!Seen.Contains((*E)[TEXT("id")].S()) && !TooAlike(*E)) { Fresh.Add(E); } }
 	if (Fresh.Num()) { Pool = Fresh; }
 	if (!Pool.Num()) { return nullptr; }
 	const int32 Exposure = !Camp.IsEmpty() ? Cfg(TEXT("camps"), Camp)[TEXT("exposure")].I() : 0;
@@ -2159,7 +2180,7 @@ void UWRGame::Stop()
 		{
 			if (E[TEXT("deck")].S() == TEXT("stop") && Test(E[TEXT("if")], FWRCtx())) { Pool0.Add(&E); }
 		}
-		for (const FWRJ* E : Pool0) { if (!Seen.Contains((*E)[TEXT("id")].S())) { Fresh.Add(E); } }
+		for (const FWRJ* E : Pool0) { if (!Seen.Contains((*E)[TEXT("id")].S()) && !TooAlike(*E)) { Fresh.Add(E); } }
 		if (Fresh.Num()) { Pool0 = Fresh; }
 		TArray<double> Ws;
 		for (const FWRJ* E : Pool0) { Ws.Add((*E)[TEXT("weight")].N() * FreshOf(*E)); }

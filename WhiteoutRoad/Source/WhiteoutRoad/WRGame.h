@@ -214,6 +214,7 @@ private:
 	FWRPast Recent;
 	void DrawMap();
 	double FreshOf(const FWRJ& E) const;
+	bool TooAlike(const FWRJ& E) const;
 
 	// ----- state (S in the reference) -----
 	int32 Day = 0;

@@ -132,6 +132,13 @@
     "limpAt": 1,
     "limpFuel": 1
   },
+  "alike": [
+    {
+      "id": "head counts",
+      "most": 3,
+      "events": ["s_buses", "s_table", "s_digger", "n_otherfire", "r_diner", "n_meeting"]
+    }
+  ],
   "side": {
     "perDay": 1,
     "fuel": 1,
