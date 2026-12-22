@@ -100,7 +100,20 @@
             {
               "id": "name_no",
               "label": "That isn't my name.",
-              "hint": "The people in your car will hear you argue with him.",
+              "hint": [
+                {
+                  "if": {
+                    "minCompanions": 1
+                  },
+                  "text": "The people in your car will hear you argue with him."
+                },
+                {
+                  "if": {
+                    "maxCompanions": 0
+                  },
+                  "text": "He won't like it."
+                }
+              ],
               "fx": [
                 {
                   "op": "bond",
@@ -556,7 +569,7 @@
       "stage": "coast",
       "line": "Answered to another name.",
       "text": [
-        "@marshal Thomas Ware. That's you done.",
+        "@marshal Thomas Ware. You're all set.",
         "@you You missed one.",
         "@marshal That's everybody.",
         "@other|random Whose car is this?",
@@ -605,7 +618,9 @@
         "# John Lund.",
         "# Harriet Lund.",
         "{roll}",
-        "@marshal That's all of them. Same again next winter?"
+        "@marshal That's all of them. Same again next winter?",
+        "# Pinegate, 1911. Thirty-three. All home.",
+        "# S. Pell, clerk."
       ],
       "see": "The dock at first light. The ferry pulls out behind you. People stand in the snow on the hill, evenly spaced, facing you. We never see a face. One figure turns around and walks up the hill. Then another, until the hill is empty. The page in your hand: \"Pinegate, 1911. Thirty-three. All home. S. Pell, clerk.\" You cross out \"All home\"."
     }

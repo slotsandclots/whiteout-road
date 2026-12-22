@@ -598,7 +598,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				Scale = InVec(P[TEXT("size")]) / 100.0;
 				const FLinearColor Color = Plain * (Glow > 0.f ? Glow : 1.f);
 				UStaticMeshComponent* S1 = AddShape(HangOn, Mesh, At, Rot, Scale, Color, Glow > 0.f);
-				if (Glow > 0.f) { Dim(nullptr, S1, Color, 1.f, P); }
+				if (Glow > 0.f) { S1->ComponentTags.Add(TEXT("lamp")); Dim(nullptr, S1, Color, 1.f, P); }
 				else if (P.Has(TEXT("surface"))) { ApplyArtSurface(S1, P[TEXT("surface")].S(), InNum(P, TEXT("tile"), 1.f)); }
 				C = S1;
 				Switch(C, P);

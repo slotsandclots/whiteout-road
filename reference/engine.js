@@ -151,6 +151,7 @@ class Game {
         case 'overKept': ok = this.overAboard() && this.kept().includes(S.oneOver) === v; break;
         case 'aloneOrMorale': ok = !this.comps().length || S.morale <= v; break;
         case 'leftClash': ok = !!this.clash(ctx.left) === v; break;
+        case 'leftRefuses': ok = !!ctx.left && (this.comp(ctx.left).refuses || []).includes(this.clash(ctx.left)) === v; break; // which of the two says no
         case 'secret': ok = (this.hidden().length > 0) === v; break;
         case 'pflagMin': ok = !!ctx.person && Object.entries(v).every(([f, n]) => (ctx.person.flags[f] || 0) >= n); break;
         default: throw new Error('unknown condition ' + k);
@@ -737,7 +738,7 @@ class Game {
       if (m) { const a = ev.answers.find(q => q.mark === m.id); ctx.mark = m.id; because = this.because(m); opener = a.text || null; if (ctx.mark.startsWith('left')) ctx.met = this.P(S.metBehind).name; else ctx.met = a.met || ''; ctx.friend = a.friend; ctx.voice = a.voice; for (const f of a.flags || []) S.flags[f] = true; }
     }
     if (ev.hears === 'left') { // one of them is heard, from wherever they are: they can speak and be named, but they are not here
-      const far = this.canReturn(); ctx.left = far.length ? this.pick(far) : null; S.heard = ctx.left;
+      const far = this.canReturn(); ctx.left = far.includes(S.heard) ? S.heard : far.length ? this.pick(far) : null; S.heard = ctx.left; // always the same voice
       if (ctx.left) { this.P(ctx.left).alive = true; this.returnOdds(ctx.left); }
     } else if (ev.meets === 'left') { const far = this.canReturn(); ctx.left = far.includes(S.heard) ? S.heard : this.pick(far); S.metBehind = ctx.left; // whoever you heard is the one who comes
       S.behind = S.behind.filter(id => id !== ctx.left); const x = this.clash(ctx.left);
@@ -955,7 +956,7 @@ class Game {
     const S = this.S; const a = this.D.ending.arrival; const g = a.gate; const said = { ...this.about(), names: this.names(this.comps()) };
     if (!S.counted) { S.counted = true; S.gateAt = 0; lead = this.comeIn(said); }
     const show = (paras, choices, then) => this.show({ type: 'scene', title: 'Port Ansel', stage: a.stage, paras, choices }, then);
-    const asChoice = c => ({ id: c.id, label: c.label, hint: c.hint });
+    const asChoice = c => ({ id: c.id, label: c.label, hint: this.sayText(c.hint, {}) }); // a hint can be a list with conditions
     while (S.gateAt < g.first.length) {
       const q = g.first[S.gateAt++]; if (!this.test(q.if, {})) continue;
       return show([...lead, ...this.say(q.ask, said)], q.choices.map(asChoice), id => {
