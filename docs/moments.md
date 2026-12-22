@@ -75,7 +75,11 @@ The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `Guest
 - Buried in the car (`Snowed`) is filmed from in there (`Inside`: down on the dashboard, the roof over them, white glass behind them). From outside there is only the pipe, and the arm that comes through.
 - The wide picture from across the fire is for the opening. An outcome ends on what has changed: a face, the snow between their boots, the fire seen from the trees.
 - At the cabin and in the town the far side of the fire (`Base`) is the way strangers come, not the house.
-- `Leave` takes the car out along its own length first. A vehicle that drives off never drives longer than the scene, or it vanishes in the picture.
+- `Leave` takes the car straight out along its own length, then in a wide curve into the camp's tree-free lane ("clear" and "keep" in `data/scenes.json`). It never drives longer than the scene, or it vanishes in the picture. At `night_car` nobody can sit in front of a parked car, so there the whole night turns round it (`Clear`).
+- In the town more cars are parked: whoever walks off takes `Gone`, which goes away from them.
+- An act that belongs to a `Place` starts at the SAME time as it, or the person stands up for one frame. `MoSettle` pulls an act within 0.03 s of its place onto it.
+- The held picture is tipped to leave room for the text. `Keep` lifts it back (0.12), so it is the same as the last frame.
+- The snowplow is taller and longer than the minivan (`bTall`): pictures in the car or on the bonnet have their own cameras for it. Check both.
 - What `S.Tick` moves or lights also needs a cue at the very end, or a skipped scene stops halfway.
 - Locals must not be called `C`, `Car`, `Seat` or another member of `FWRNight`: Unreal treats that as an error.
 - Whoever drives off is taken from the fire first (`Board`), and footprints appear on the cut (`Prints`).

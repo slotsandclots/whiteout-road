@@ -508,7 +508,7 @@ M['cradle'] = dict(length=3.6, loop=True, tracks=dict(head=key((0, 30, 10), (1.8
 # One hand on the other shoulder, where something hit it. A loop.
 M['hold_shoulder'] = dict(length=2.4, loop=True, tracks=dict(head=key((0, 14, 24), (1.2, 18, 26), (2.4, 14, 24)), lean=still(2.4, 3), tilt=key((0, 5), (1.2, 7), (2.4, 5)), bend=still(2.4, 9), handR=still(2.4, 14, 17, 141), elbowR=still(2.4, -14, 30, 119), handL=still(2.4, 22, 12, 88), elbowL=still(2.4, 27, -6, 112)))
 # In a seat, and not waking up: the head has gone over to the side, one hand lies open. Holds.
-M['seat_gone'] = seated(2.0, BENCH, 56, lean=still(2, -6), bend=still(2, 12), tilt=still(2, 15), twist=still(2, 8), head=still(2, 30, 18), handR=still(2, -13, 44, 62), elbowR=still(2, -30, 14, 72), handL=still(2, 33, 14, 56), elbowL=still(2, 36, -4, 80))
+M['seat_gone'] = seated(2.0, BENCH, 56, lean=still(2, 2), bend=still(2, 24), tilt=still(2, 13), twist=still(2, 6), head=still(2, 46, 14), handR=still(2, -29, 12, 50), elbowR=still(2, -33, -8, 76), handL=still(2, 30, 16, 49), elbowL=still(2, 35, -4, 74))
 # In a seat, both boots against the glass, twice.
 M['seat_kick'] = seated(2.0, BENCH, 50, lean=still(2, -24), bend=still(2, 10), head=still(2, 14, 0), handL=still(2, 32, -8, 60), elbowL=still(2, 48, -26, 84), handR=still(2, -32, -8, 60), elbowR=still(2, -48, -26, 84))
 M['seat_kick']['tracks'].update(footL=key((0, 11, 34, 76), (0.4, 11, 28, 88), (0.66, 11, 66, 97), (1.0, 11, 36, 86), (1.32, 11, 30, 88), (1.6, 11, 66, 98), (2, 11, 60, 93)), footR=key((0, -11, 34, 76), (0.4, -11, 28, 88), (0.66, -11, 66, 97), (1.0, -11, 36, 86), (1.32, -11, 30, 88), (1.6, -11, 66, 98), (2, -11, 60, 93)), kneeL=still(2, 16, 36, 132), kneeR=still(2, -16, 36, 132))

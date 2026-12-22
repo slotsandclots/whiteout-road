@@ -258,7 +258,7 @@ void FWRNight::Cell(const FString& ChoiceId, const FString& Text)
 		Still(0.f, Woods(410, 150, 150), Woods(190, -10, 56), 52.f); // over his shoulder, at all of them
 		Still(4.2f, Woods(176, -70, 122), Woods(262, 24, 34), 54.f);
 		if (Man->Props.Num()) { Show(Man->Props.Last().G.Get(), 7.4f, true); } Show(TEXT("over"), 7.4f, true);
-		MoPlace(*Man, 7.4f, MoFlat(Woods(330, 20)), In(0)); MoStop(*Man, 7.41f); MoGo(*Man, 7.6f, { MoFlat(Woods(1000, 190)) }, 84.f);
+		MoPlace(*Man, 7.4f, MoFlat(Woods(330, 20)), In(0)); MoStop(*Man, 7.41f); MoGo(*Man, 7.6f, { MoFlat(Gone(1000, 190)) }, 84.f);
 		Keep(7.4f, Woods(92, -70, 126), Woods(420, 50, 78), 54.f); // what he has left of it, and his back
 		return;
 	}
@@ -288,12 +288,9 @@ void FWRNight::Cell(const FString& ChoiceId, const FString& Text)
 		// two square holes in the snow, where the cans stood
 		const FTransform Car1 = D.CarPlace(Stage); const FVector P0 = Car1.GetLocation(), To = (Fire - P0).GetSafeNormal2D(), R(-To.Y, To.X, 0), Spot = P0 + To * (Measured() + 40.);
 		for (const float Y : { -24.f, 24.f }) { Later(D.Box(D.Root, Spot + R * Y + FVector(0, 0, 1), FVector(34, 20, 1.2f), FLinearColor(0.16f, 0.19f, 0.25f), FRotator(0, (float)To.Rotation().Yaw + 90.f, 0)), T); }
-		USceneComponent* Left = D.AddGroup(D.Root, Spot + To * 44 + R * 52 + FVector(0, 0, 8), FRotator(0, (float)To.Rotation().Yaw + 30.f, 0)); // the empty one he did not want
-		D.Box(Left, FVector::ZeroVector, FVector(34, 33, 15), FLinearColor(0.32f, 0.022f, 0.012f)); D.Box(Left, FVector(19, 0, 0), FVector(2.4f, 22, 2.4f), FLinearColor(0.32f, 0.022f, 0.012f)); D.AddShape(Left, D.Cylinder, FVector(18, 14, 0), FRotator(80, 0, 0), FVector(0.05f, 0.05f, 0.05f), FLinearColor(0.02f, 0.021f, 0.024f));
-		Later(Left, T);
 		Aside(T, Spot);
 		Prints(T, { Spot + R * 60, Spot + R * 360 - To * 160, Spot + R * 1500 - To * 900 });
-		Put(You, T, Spot + To * 36 - R * 124, (float)R.Rotation().Yaw, TEXT("look_down"), true);
+		Put(You, T, Spot + To * 30 - R * 96, (float)R.Rotation().Yaw, TEXT("kneel_by"), true);
 		Keep(T, Spot + To * 340 + R * 110 + FVector(0, 0, 160), Spot - R * 34 + FVector(0, 0, 74), 60.f);
 		return;
 	}
@@ -307,11 +304,13 @@ void FWRNight::Cell(const FString& ChoiceId, const FString& Text)
 		if (!P) { return; }
 		D.HoldProp(P, FMoProp::Rifle, 0.f);
 		MoAct(M, *Man, 0.3f, TEXT("open_hands"), true, 0.5f); MoAct(M, *Man, 2.f, TEXT("step_back"), true, 0.3f); 
-		Still(0.f, Woods(112, 2, 164), Woods(340, -36, 126), 62.f);
+		Still(0.f, Woods(150, -64, 150), Woods(330, 4, 132), 62.f);
 		if (!bStays)
 		{
-			MoFace(*Man, 4.f, In(0), 0.9f); MoGo(*Man, 5.f, { MoFlat(Woods(1000, -160)) }, 104.f);
+			// further out on the cut, and backwards all the way: he does not turn his back on it
+			MoPlace(*Man, 3.8f, MoFlat(Woods(410, -52)), In(180)); MoAct(M, *Man, 3.8f, TEXT("step_back"), true, 0.f, 0.8f);
 			Beyond(3.8f, false);
+			MoFade(S, 6.5f, 7.2f, 0.f, 1.f); MoFade(S, 7.3f, 7.9f, 1.f, 0.f);
 			// where he stood
 			S.Length = 11.f;
 			Man->Until = 7.2f;
@@ -325,7 +324,7 @@ void FWRNight::Cell(const FString& ChoiceId, const FString& Text)
 		// from behind him, and he is still there
 		Dark(8.2f, 1.4f);
 		Ring(8.2f, TEXT("ground_turn"), TEXT("ground_turn"), TEXT("ground_turn"));
-		Keep(8.2f, Woods(730, 64, 158), Woods(380, -60, 104), 44.f);
+		Keep(8.2f, Woods(830, 84, 164), Woods(380, -50, 112), 44.f);
 		return;
 	}
 	// rushed
@@ -351,8 +350,8 @@ void FWRNight::Cell(const FString& ChoiceId, const FString& Text)
 			Later(Prop, 1.2f);
 		}
 		Still(1.f, Woods(186, 60, 24), Woods(320, 4, 24), 60.f); // low, and they come towards you
-		MoPlace(*P, 5.2f, MoFlat(Woods(236, -84)), In(0) + 40.f); MoAct(M, *P, 5.21f, TEXT("stand_dead"), true, 0.f);
-		Keep(5.2f, Woods(60, 116, 146), Woods(310, -30, 50), 52.f);
+		MoPlace(*P, 5.2f, MoFlat(Woods(286, -112)), In(0) + 50.f); MoAct(M, *P, 5.2f, TEXT("kneel_by"), true, 0.f);
+		Keep(5.2f, Woods(60, 116, 146), Woods(310, -36, 60), 54.f);
 		return;
 	}
 	// two shapes, and then one of them runs
@@ -360,25 +359,25 @@ void FWRNight::Cell(const FString& ChoiceId, const FString& Text)
 	const FString H = Hurt();
 	FMoPlayer* Q = H == You ? P : D.BorrowPlayer(H);
 	if (!Q) { return; }
-	if (H != You) { MoPlace(*P, 1.f, MoFlat(Woods(360, -120)), In(180)); MoAct(M, *P, 1.01f, TEXT("reel"), false, 0.f); }
+	if (H != You) { MoPlace(*P, 1.f, MoFlat(Woods(246, -118)), In(0) - 30.f); MoAct(M, *P, 1.01f, TEXT("reel"), false, 0.f); }
 	MoPlace(*Q, 1.f, MoFlat(Woods(296, -20)), In(0)); MoAct(M, *Q, 1.01f, TEXT("swing"), false, 0.f, 1.1f);
-	MoPlace(*Man, 1.f, MoFlat(Woods(356, -24)), In(180)); MoAct(M, *Man, 1.02f, TEXT("swing"), false, 0.f, 1.2f, true);
+	MoPlace(*Man, 1.f, MoFlat(Woods(384, -24)), In(180)); MoAct(M, *Man, 1.02f, TEXT("swing"), false, 0.f, 1.2f, true);
 	MoAct(M, *Q, 2.4f, TEXT("reel"), false, 0.1f);
 	Still(1.f, Woods(150, 200, 96), Woods(326, -20, 110), 44.f);
 	Sound(2.35f, TEXT("mo_pat"), 0.9f);
 	// for a moment there is a blade
-	USceneComponent* Knife = D.AddGroup(D.Root, Woods(330, -26, 112), FRotator(-12, In(150), 0));
-	D.Box(Knife, FVector(9, 0, 0), FVector(15, 0.5f, 2.6f), FLinearColor(0.75f, 0.8f, 0.86f)); D.Box(Knife, FVector(-4, 0, 0), FVector(11, 2.4f, 3), FLinearColor(0.05f, 0.03f, 0.02f)); D.AddShape(Knife, D.Sphere, FVector(-5, 0, 0), FRotator::ZeroRotator, FVector(0.1f, 0.085f, 0.1f), FLinearColor(0.02f, 0.02f, 0.022f)); D.AddShape(Knife, D.Cylinder, FVector(-26, 0, -5), FRotator(76, 0, 0), FVector(0.11f, 0.11f, 0.4f), FLinearColor(0.07f, 0.07f, 0.08f));
+	USceneComponent* Knife = D.AddGroup(D.Root, Woods(340, -2, 120), FRotator(-12, In(150), 0));
+	D.Box(Knife, FVector(9, 0, 0), FVector(17, 0.5f, 3.f), FLinearColor(1.5f, 1.6f, 1.75f)); D.Box(Knife, FVector(-4, 0, 0), FVector(11, 2.4f, 3), FLinearColor(0.05f, 0.03f, 0.02f)); D.AddShape(Knife, D.Sphere, FVector(-5, 0, 0), FRotator::ZeroRotator, FVector(0.1f, 0.085f, 0.1f), FLinearColor(0.02f, 0.02f, 0.022f)); D.AddShape(Knife, D.Cylinder, FVector(-26, 0, -5), FRotator(76, 0, 0), FVector(0.11f, 0.11f, 0.4f), FLinearColor(0.07f, 0.07f, 0.08f));
 	Later(Knife, 1.9f); Show(Knife, 2.7f, false);
-	Still(1.9f, Woods(296, 58, 124), Woods(328, -24, 111), 30.f); Still(2.7f, Woods(150, 200, 96), Woods(326, -20, 110), 44.f);
+	Still(1.9f, Woods(352, 74, 124), Woods(338, -6, 119), 32.f); Still(2.7f, Woods(150, 200, 96), Woods(326, -20, 110), 44.f);
 	Drop(3.f); Later(Sack(Woods(330, 40)), 3.f);
-	MoFace(*Man, 3.2f, In(0), 0.4f); MoGo(*Man, 3.7f, { MoFlat(Woods(1200, 120)) }, 300.f, true);
+	MoFace(*Man, 3.2f, In(0), 0.4f); MoGo(*Man, 3.7f, { MoFlat(Gone(1200, 120)) }, 300.f, true);
 	MoPlace(*Q, 5.2f, MoFlat(Woods(250, 0)), In(180)); MoAct(M, *Q, 5.21f, TEXT("hold_arm"), false, 0.f);
 	if (H != You) { MoPlace(*P, 5.2f, MoFlat(Woods(268, -76)), In(180) - 60.f); }
 	const FLinearColor Blood(0.16f, 0.004f, 0.003f);
 	for (int32 i = 0; i < 9; ++i) { Later(D.AddShape(D.Root, D.Sphere, Woods(214 + 11 * (i % 3), 8 + 9 * (i / 3) + 5 * (i % 2), 1.3f), FRotator(0, 50.f * i, 0), FVector(0.05f + 0.02f * (i % 3), 0.05f, 0.012f), Blood, false, false), 5.2f); }
 	Later(D.AddShape(Q->Fig.Get(), D.Sphere, FVector(15, -13, 112), FRotator::ZeroRotator, FVector(0.13f, 0.13f, 0.2f), Blood * 0.5f, false, false), 5.2f); // through the sleeve, under the other hand
-	Keep(5.2f, Woods(-50, 110, 156), Woods(248, -20, 98), 52.f);
+	Keep(5.2f, Woods(-50, 110, 156), Woods(248, -20, 116), 52.f);
 }
 
 void FWRNight::Ringing(const FString& ChoiceId, const FString& Text)
@@ -389,9 +388,8 @@ void FWRNight::Ringing(const FString& ChoiceId, const FString& Text)
 	{
 		// the pot stays
 		S.Length = 11.f;
-		const FVector At0 = D.CarPlace(Stage).GetLocation(), To = (Fire - At0).GetSafeNormal2D(), R(-To.Y, To.X, 0);
 		Board();
-		Leave(0.8f, At0 + To * 560 + R * 240 + FVector(0, 0, 150), At0 + FVector(0, 0, 96), 52.f);
+		Leave(0.8f, 1.);
 		const FVector P0 = At(24, 82);
 		USceneComponent* Pot = D.AddGroup(D.Root, P0, FRotator(0, Base + 60.f, 0));
 		if (!D.DinerModel(Pot, TEXT("Coffee"), FVector::ZeroVector)) { D.AddShape(Pot, D.Cylinder, FVector(0, 0, 10), FRotator::ZeroRotator, FVector(0.18f, 0.18f, 0.2f), FLinearColor(0.1f, 0.1f, 0.11f)); D.Box(Pot, FVector(-13, 0, 11), FVector(8, 2.4f, 13), FLinearColor(0.03f, 0.03f, 0.03f)); }
@@ -453,7 +451,7 @@ void FWRNight::Ringing(const FString& ChoiceId, const FString& Text)
 	Still(Off, Woods(640, 170, 132), Woods(750, 18, 96), 46.f);
 	MoFace(*P, Off + 2.3f, In(180), 0.4f);
 	MoPlace(*P, Off + 2.4f, MoFlat(Woods(560, -10)), In(180)); MoGo(*P, Off + 2.42f, { MoFlat(Woods(250, -30)) }, 90.f);
-	Keep(Off + 2.4f, Woods(884, 74, 112), Woods(620, 8, 86), 74.f);
+	Keep(Off + 2.4f, Gone(884, 74, 112), Woods(620, 8, 86), 74.f);
 }
 
 void FWRNight::Ellen(const FString& ChoiceId, const FString& Text)
@@ -467,18 +465,17 @@ void FWRNight::Ellen(const FString& ChoiceId, const FString& Text)
 	const auto Off = [&](float T, float Fast = 66.f)
 	{
 		MoStop(*She, T); MoStop(*He, T);
-		MoGo(*He, T + 0.2f, { MoFlat(Woods(1100, 150)) }, Fast); MoFace(*She, T, In(0), 0.7f); MoGo(*She, T + 0.75f, { MoFlat(Woods(1090, 86)) }, Fast + 3.f);
+		MoGo(*He, T + 0.2f, { MoFlat(Gone(1100, Stage == TEXT("town_street") ? 100. : 150.)) }, Fast); MoFace(*She, T, In(0), 0.7f); MoGo(*She, T + 0.75f, { MoFlat(Gone(1090, Stage == TEXT("town_street") ? 164. : 86.)) }, Fast + 3.f);
 	};
 	if (ChoiceId == TEXT("drive"))
 	{
 		// they wave. He does it with his back to you
 		S.Length = 10.5f;
-		const FVector At0 = D.CarPlace(Stage).GetLocation(), To = (Fire - At0).GetSafeNormal2D(), R0(-To.Y, To.X, 0), R = (At0 + To * 560 + R0 * 240 - His).Size2D() > (At0 + To * 560 - R0 * 240 - His).Size2D() ? R0 : -R0; // from the side where he does not stand
-		Board();
-		Leave(0.6f, At0 + To * 560 + R * 240 + FVector(0, 0, 150), At0 + FVector(0, 0, 96), 52.f);
 		const FTransform C1 = D.CarPlace(Stage);
-		Measure();
-		D.Box(D.CarRoot, FVector(Seat.X + 64, (C1.InverseTransformPosition(Fire).Y > 0 ? 1. : -1.) * 126, 92), FVector(84, 6, 84), FLinearColor(0.08f, 0.09f, 0.12f), FRotator(0, C1.InverseTransformPosition(Fire).Y > 0 ? 58 : -58, 0)); // one door still open
+		const FVector To = (Fire - C1.GetLocation()).GetSafeNormal2D(), Him = His - C1.GetLocation();
+		Board();
+		Leave(0.6f, Him.Y * To.X - Him.X * To.Y > 0. ? -1. : 1.); // from the side where he does not stand
+		D.Box(D.CarRoot, FVector(Seat.X + 64, (C1.InverseTransformPosition(Fire).Y > 0 ? 1. : -1.) * (bTall ? 140. : 126.), bTall ? 200. : 92.), FVector(84, 6, 84), FLinearColor(0.08f, 0.09f, 0.12f), FRotator(0, C1.InverseTransformPosition(Fire).Y > 0 ? 58 : -58, 0)); // one door still open
 		MoAct(M, *She, 0.f, TEXT("wave"), true, 0.f, 0.7f); MoAct(M, *He, 0.2f, TEXT("wave"), true, 0.f, 0.7f);
 		MoPlace(*She, 4.6f, MoFlat(Hers), In(180)); MoAct(M, *She, 4.61f, TEXT("wave"), false, 0.f, 0.7f); MoPlace(*He, 4.6f, MoFlat(His), In(0)); MoAct(M, *He, 4.61f, TEXT("wave"), false, 0.f, 0.72f);
 		MoAct(M, *She, 7.4f, TEXT("wave"), true, 0.2f, 0.7f); MoAct(M, *He, 7.4f, TEXT("wave"), true, 0.2f, 0.7f);
@@ -508,7 +505,7 @@ void FWRNight::Ellen(const FString& ChoiceId, const FString& Text)
 		MoAct(M, *She, 4.f, TEXT("hall_pat"), true, 0.f);
 		Still(4.f, Woods(196, 66, 156), Woods(352, -8, 152), 36.f);
 		MoPlace(*He, 8.4f, MoFlat(His), In(0)); MoPlace(*She, 8.4f, MoFlat(Hers), In(0));
-		MoGo(*He, 8.42f, { MoFlat(Woods(1100, 150)) }, 66.f); MoGo(*She, 8.42f, { MoFlat(Woods(1090, 86)) }, 68.f);
+		Off(8.4f, 66.f);
 		Ring(8.4f, TEXT("ground_turn"), TEXT("ground_turn"), TEXT("ground_turn"));
 		Keep(8.4f, Woods(40, -150, 128), Woods(520, 20, 116), 42.f);
 		return;
@@ -607,8 +604,11 @@ void FWRNight::Awake(const FString& ChoiceId, const FString& Text)
 	Heads(3.4f, false);
 	// and from the other side: wide awake
 	const FVector Turned = At(216, 196), F = FRotator(0, In(216) + 180.f, 0).RotateVector(FVector(1, 0, 0)), Head = Turned - FVector(-F.Y, F.X, 0) * 62;
-	Moon(Turned + F * 260 + FVector(0, 0, 200), 7.f);
-	Keep(6.4f, Head + F * 220 + FVector(0, 0, 54), Head + FVector(0, 0, 30), 44.f);
+	Moon(Turned + F * 200 + FVector(0, 0, 200), 7.f);
+	Measure();
+	FVector Eye = Head + F * 220;
+	for (const float Deg : { 0.f, -30.f, 30.f, -55.f, 55.f, -75.f }) { Eye = Head + FRotator(0, Deg, 0).RotateVector(F) * 200; if (!InCar(Eye, 40.)) { break; } }
+	Keep(6.4f, Eye + FVector(0, 0, 54), Head + FVector(0, 0, 30), 46.f);
 }
 
 void FWRNight::Birthday(const FString& ChoiceId, const FString& Text)
@@ -636,7 +636,7 @@ void FWRNight::Birthday(const FString& ChoiceId, const FString& Text)
 		Still(3.6f, At(238, 74, 78), Lap + FVector(0, 0, 4), 36.f);
 		// it burns, and nobody blows it out yet
 		Act(L, 6.4f, TEXT("ground_nod"));
-		Keep(6.2f, At(262, 62, 88), FMath::Lerp(Sits + FVector(0, 0, 80), Lap, 0.35f), 50.f);
+		Keep(6.2f, At(262, 62, 88), FMath::Lerp(Sits + FVector(0, 0, 88), Lap, 0.35f), 52.f);
 		return;
 	}
 	if (ChoiceId == TEXT("sing"))
@@ -679,7 +679,7 @@ void FWRNight::Birthday(const FString& ChoiceId, const FString& Text)
 	Put(You, 0.f, Kneels, In(152), TEXT("kneel_work"));
 	Act(L, 1.4f, TEXT("ground_away"));
 	Across(0.f, false, 42.f);
-	Act(L, 4.f, TEXT("ground_sit"), false, 0.f); Face(4.f, 194, false, 80.f, 32.f);
+	Act(L, 4.f, TEXT("ground_sit"), false, 0.f); Face(4.f, 194, false, 80.f, 32.f, -30.f);
 	// the others have gone to sleep. One has not
 	S.Length = 12.f;
 	Dark(7.4f);
@@ -708,10 +708,10 @@ void FWRNight::Fumes(const FString& ChoiceId, const FString& Text)
 			FMoPlayer* P = Stand(You, 0.f, W(Seat.X - 6, Side * 150), Yaw + Side * 90.f, TEXT("fall_face"));
 			if (!P) { return; }
 			int32 n = 0;
-			for (const FString& Who : Party) { const FVector P0 = n ? W(Seat.X - 110 - 80 * n, Side * (170 + 20 * n)) : W(Seat.X - 74, Side * 214); if (FMoPlayer* Q = Stand(Who, 0.f, P0, MoYaw(MoFlat(P0), MoFlat(W(Seat.X - 6, Side * 230))))) { MoAct(M, *Q, n ? 2.8f : 1.8f, n ? TEXT("look_down") : TEXT("kneel_by"), true, 0.5f); } ++n; }
+			for (const FString& Who : Party) { const FVector P0 = n ? W(Seat.X - 110 - 80 * n, Side * (170 + 20 * n)) : W(Seat.X - 74, Side * 214); if (FMoPlayer* Q = Stand(Who, 0.f, P0, MoYaw(MoFlat(P0), MoFlat(W(Seat.X - 6, Side * 230))))) { MoAct(M, *Q, n ? 2.8f : 1.8f, TEXT("kneel_by"), true, 0.5f); } ++n; }
 			Still(0.f, W(Seat.X + 260, Side * 420, 120), W(Seat.X - 10, Side * 170, 70), 46.f);
 			MoPlace(*P, 4.4f, MoFlat(W(Seat.X - 6, Side * 206)), Yaw + Side * 90.f); MoAct(M, *P, 4.41f, TEXT("lie_wake"), true, 0.f); // up on one elbow, and breathing
-			Keep(4.4f, W(Seat.X + 70, Side * 420, 104), W(Seat.X - 14, Side * 206, 34), 48.f);
+			Keep(4.4f, W(Seat.X + 80, Side * 450, 112), W(Seat.X - 24, Side * 206, 62), 54.f);
 			return;
 		}
 		// on hands and knees at the back of it
@@ -738,7 +738,7 @@ void FWRNight::Fumes(const FString& ChoiceId, const FString& Text)
 		// the key, the window, and then everybody breathing
 		Sit(You, 0.f, TEXT("seat_feel")); if (FMoPlayer* P = D.BorrowPlayer(Lead())) { MoAct(M, *P, 0.4f, TEXT("hall_turn"), true, 0.3f, 1.4f, CarY(Party.IndexOfByKey(Lead()) + 1) > 0.); }
 		Sound(1.9f, TEXT("click"), 0.8f);
-		Inside(0.f, false, 76.f);
+		Inside(0.f, false, 66.f);
 		for (int32 i = 0; i < All.Num(); ++i) { if (FMoPlayer* P = D.BorrowPlayer(All[i])) { MoAct(M, *P, 4.4f + 0.3f * i, TEXT("hall_back"), true, 0.6f, 1.f, CarY(i) > 0.); } }
 		Keep(4.2f, W(Seat.X + 170, Side * 330, Seat.Z + 74), W(Seat.X - 20, 0, Seat.Z + 52), 40.f);
 		return;
@@ -795,6 +795,17 @@ void FWRNight::Fumes(const FString& ChoiceId, const FString& Text)
 	// the head against the side, one hand open
 	if (FMoPlayer* P = D.BorrowPlayer(Dead)) { MoAct(M, *P, T, TEXT("seat_gone"), true, 0.f, 1.f, Dy < 0.); }
 	Inside(T, false);
+	if (FMoPlayer* P = D.BorrowPlayer(Dead); P && Dead != You)
+	{
+		// somebody's hand on their shoulder
+		const float To = Dy < 0. ? 1.f : -1.f;
+		const FLinearColor Coat(0.05f, 0.06f, 0.08f), Glove(0.1f, 0.05f, 0.025f);
+		USceneComponent* Hand0 = D.AddGroup(P->Fig.Get(), FVector(21, To * 14, 95));
+		D.AddShape(Hand0, D.Sphere, FVector::ZeroVector, FRotator(20, 0, 0), FVector(0.13f, 0.1f, 0.06f), Glove, false, false);
+		const FVector Arm(26, To * 30, -9);
+		D.AddShape(Hand0, D.Cylinder, Arm * 0.5 + FVector(2, 0, 0), FRotationMatrix::MakeFromZ(Arm).Rotator(), FVector(0.1f, 0.1f, 0.42f), Coat, false, false);
+		Later(Hand0, T + 4.f);
+	}
 	Keep(T + 4.f, W(D.CarSeat(k).X + 64, Dy * 0.5 + (Dy < 0. ? 30. : -30.), D.CarSeat(k).Z + 66), W(D.CarSeat(k).X + 4, Dy, D.CarSeat(k).Z + 46), 90.f);
 }
 
@@ -895,8 +906,8 @@ void FWRNight::OtherFire(const FString& ChoiceId, const FString& Text)
 		// and at yours, as many as you are
 		const FLinearColor Shape(0.01f, 0.01f, 0.012f);
 		for (int32 i = 0; i < All.Num(); ++i) { const FVector P0 = At(150.f + 44.f * i - 22.f * All.Num() + 180.f * (i % 2), 146); USceneComponent* G = D.AddGroup(D.Root, P0); D.AddShape(G, D.Sphere, FVector(0, 0, 34), FRotator::ZeroRotator, FVector(0.52f, 0.5f, 0.78f), Shape); D.AddShape(G, D.Sphere, FVector(0, 0, 84), FRotator::ZeroRotator, FVector(0.24f, 0.24f, 0.28f), Shape); Later(G, 4.8f); }
-		Still(4.8f, Up(-120, 60, 190), Fire + FVector(0, 0, 50), 34.f);
-		Keep(8.4f, Up(-150, 50, 184), Fire + FVector(0, 0, 56), 24.f);
+		Still(4.8f, Up(-250, 60, 190), Fire + FVector(0, 0, 50), 34.f);
+		Keep(8.4f, Up(-260, 50, 184), Fire + FVector(0, 0, 56), 24.f);
 		return;
 	}
 	// people, going the other way

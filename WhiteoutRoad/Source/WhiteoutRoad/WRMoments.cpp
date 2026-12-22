@@ -159,9 +159,11 @@ namespace
 		for (int32 i = 4; i < Curve.Num(); ++i) { Way.Add(Curve[i]); }
 		float Long = 0.f;
 		for (int32 i = 1; i < Way.Num(); ++i) { Long += (float)FVector::Dist(Way[i - 1], Way[i]); }
+		const FVector First = Curve[1] - Curve[0];
+		const float Begin = (float)(First.Size2D() > 1. ? First : Way[1] - Way[0]).Rotation().Yaw;
 		TWeakObjectPtr<USceneComponent> W = Comp;
 		const TFunction<void(float)> Before = S.Tick;
-		const TFunction<void(float)> Drive = [W, Way, Long, T0, T1, bReverse](float T)
+		const TFunction<void(float)> Drive = [W, Way, Begin, Long, T0, T1, bReverse](float T)
 		{
 			USceneComponent* C = W.Get();
 			if (!C || T < T0) { return; }
@@ -171,10 +173,10 @@ namespace
 			for (; i < Way.Num() - 1; ++i) { const float L = (float)FVector::Dist(Way[i - 1], Way[i]); if (Left <= L) { break; } Left -= L; }
 			const FVector Leg = Way[i] - Way[i - 1];
 			const double L = FMath::Max(0.01, Leg.Size());
-			// the nose comes round between one piece of the curve and the next
-			const FVector Next = i + 1 < Way.Num() ? Way[i + 1] - Way[i] : Leg;
-			const float Y0 = (float)Leg.Rotation().Yaw, Y1 = (float)Next.Rotation().Yaw, K = FMath::Clamp((float)(Left / L), 0.f, 1.f);
-			C->SetWorldLocationAndRotation(Way[i - 1] + Leg * (double)K, FRotator(0, Y0 + FRotator::NormalizeAxis(Y1 - Y0) * K * 0.5f + (bReverse ? 180.f : 0.f), 0));
+			// the nose comes round evenly: at every point of the curve it is half way between the piece before and the piece after
+			const auto Turned = [&Way, Begin](int32 k) { const float A = (float)(Way[FMath::Max(1, k)] - Way[FMath::Max(1, k) - 1]).Rotation().Yaw; return k < 1 ? Begin : k + 1 >= Way.Num() ? A : A + FRotator::NormalizeAxis((float)(Way[k + 1] - Way[k]).Rotation().Yaw - A) * 0.5f; };
+			const float Y0 = Turned(i - 1), Y1 = Turned(i), K = FMath::Clamp((float)(Left / L), 0.f, 1.f);
+			C->SetWorldLocationAndRotation(Way[i - 1] + Leg * (double)K, FRotator(0, Y0 + FRotator::NormalizeAxis(Y1 - Y0) * K + (bReverse ? 180.f : 0.f), 0));
 		};
 		S.Tick = [Before, Drive](float T) { if (Before) { Before(T); } Drive(T); };
 		MoCue(S, FMath::Min(T1, S.Length - 0.001f), [Drive, T1]() { Drive(T1); }); // where it ends, also when it is skipped
@@ -215,6 +217,17 @@ namespace
 		FMoKey& K = MoAdd(P, FMoKey::Act, T);
 		K.Move = Move; K.Name = Name; K.bHold = bHold; K.In = In; K.Rate = Rate; K.bMirror = bMirror; K.bLoop = M.Moves[Name][TEXT("loop")].B();
 	}
+	/** All keys in order. Whatever they do on being put somewhere begins with it: a frame between the two shows them on their feet. */
+	void MoSettle(FMoPlayer& P)
+	{
+		P.Keys.StableSort([](const FMoKey& X, const FMoKey& Y) { return X.T < Y.T; });
+		float Put = -1.e6f;
+		for (FMoKey& K : P.Keys)
+		{
+			if (K.Kind == FMoKey::Place) { Put = K.T; }
+			else if (K.Kind == FMoKey::Act && K.T - Put < 0.03f) { K.T = Put; }
+		}
+	}
 	/** When somebody who sets off at T with this speed gets there. */
 	float MoArrive(float T, const FVector2D& From, const TArray<FVector2D>& Path, float Speed)
 	{
@@ -229,6 +242,7 @@ namespace
 		Pos = P.At; Yaw = P.Yaw; Gone = P.Gone;
 		float Pace = 0.f, Turn = 0.f, ActEnd = 0.f;
 		bool bRun = false;
+		float Set = 0.f; // when they set off
 		const FMoKey* Act = nullptr;
 		const FMoKey* Was = nullptr; // the movement before this one, and when it ends
 		float WasEnd = 0.f;
@@ -257,7 +271,7 @@ namespace
 				else if (G < Cruise) { Pace = 1.f; Done = G - 0.5f * Ease; }
 				else if (G < Cruise + Ease) { Pace = (Cruise + Ease - G) / Ease; Done = Cruise - 0.5f * (Cruise + Ease - G) * Pace; }
 				else { Pace = 0.f; Done = Cruise; }
-				bRun = K.bRun;
+				bRun = K.bRun; Set = K.T;
 				float Left = FMath::Clamp(Done * K.Speed, 0.f, Len);
 				Gone += Left;
 				From = Pos;
@@ -296,10 +310,9 @@ namespace
 		}
 		if (bRun && Pace > 0.f && Run.IsValid())
 		{
-			St.Move = Run; St.bMirror = false;
-			St.MoveTime = FMath::Fmod(Gone, MoRunStride) / MoRunStride * Run->Length;
-			St.MoveWeight = FMath::SmoothStep(0.f, 0.6f, Pace);
-			Doing = nullptr;
+			const float Stride = FMath::Fmod(Gone, MoRunStride) / MoRunStride * Run->Length, Much = FMath::SmoothStep(0.f, 0.6f, Pace);
+			if (Act && Act->T > Set && St.MoveWeight > 0.f) { St.Hold = Run; St.bHoldMirror = false; St.bHoldOnce = false; St.HoldTime = Stride; St.HoldWeight = Much; } // it begins while they still run: out of the run, not after it
+			else { St.Move = Run; St.bMirror = false; St.MoveTime = Stride; St.MoveWeight = Much; Doing = nullptr; }
 		}
 		return Doing;
 	}
@@ -845,7 +858,7 @@ namespace
 	/** The seat of the first, second, third of the party; the player is the first. */
 	int32 DiSeatOf(int32 k) { return k ? FMath::Min(k + 1, 8) : 0; }
 	/** The picture behind the text, where the last shot stood. That view is tilted down to make room for the text; looking a little higher keeps the heads in it. */
-	void DiHold(FWRHold& H, const FVector& Pos, const FVector& Look, float FOV) { H.bShot = true; H.Shot.Pos = Pos; H.Shot.Look = Look + FVector(0, 0, FVector::Dist2D(Pos, Look) * FMath::Tan(FMath::DegreesToRadians(FOV * 0.07f))); H.Shot.FOV = FOV; }
+	void DiHold(FWRHold& H, const FVector& Pos, const FVector& Look, float FOV, float Lift = 0.07f) { H.bShot = true; H.Shot.Pos = Pos; H.Shot.Look = Look + FVector(0, 0, FVector::Dist2D(Pos, Look) * FMath::Tan(FMath::DegreesToRadians(FOV * Lift))); H.Shot.FOV = FOV; }
 }
 
 /** The lamps of a realistic set, and everything in it that glows, off or on again. */
@@ -3561,7 +3574,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		Hush(4.7f); // over his shoulder
 	}
 	bCaptureSeq = false;
-	for (const TSharedPtr<FMoPlayer>& P : M.Players) { P->Keys.StableSort([](const FMoKey& X, const FMoKey& Y) { return X.T < Y.T; }); }
+	for (const TSharedPtr<FMoPlayer>& P : M.Players) { MoSettle(*P); }
 	return Out;
 }
 
@@ -3680,7 +3693,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 		bCaptureSeq = true;
 		VoiceRoad(S, ChoiceId, Text);
 		bCaptureSeq = false;
-		for (const TSharedPtr<FMoPlayer>& P : Moment->Players) { P->Keys.StableSort([](const FMoKey& X, const FMoKey& Y) { return X.T < Y.T; }); }
+		for (const TSharedPtr<FMoPlayer>& P : Moment->Players) { MoSettle(*P); }
 		return Out;
 	}
 	SettleMoment();
@@ -3702,7 +3715,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 	const auto Finish = [&]()
 	{
 		bCaptureSeq = false;
-		for (const TSharedPtr<FMoPlayer>& P : M.Players) { P->Keys.StableSort([](const FMoKey& X, const FMoKey& Y) { return X.T < Y.T; }); }
+		for (const TSharedPtr<FMoPlayer>& P : M.Players) { MoSettle(*P); }
 	};
 	const auto Pick = [&](const TArray<TPair<FVector, FVector>>& Views, float FOV) { return PickView(Stage, Hold.bOut, Views, FOV); };
 	const auto View = [](const FVector& Eye, const FVector& At) { return TPair<FVector, FVector>(Eye, At); };
