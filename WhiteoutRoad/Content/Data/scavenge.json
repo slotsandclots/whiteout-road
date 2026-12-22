@@ -19,7 +19,7 @@
     "intro": [
       "@you We've got as long as the light lasts."
     ],
-    "hint": "Walk: W A S D. Look: mouse. Pick up: E or click. Go back to the car and press E to leave.",
+    "hint": "# Walk: W A S D. Look: mouse. Pick up: E or click. Go back to the car and press E to leave.",
     "back": [
       "@you Right. Load it up."
     ],

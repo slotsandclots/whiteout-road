@@ -14,13 +14,13 @@
     "@joss Why did they say it twice?",
     "@joss There were more flags than this.",
     "@joss Is it supposed to sing like that?",
-    "@joss My brother says it sings when it moves.",
+    "@joss It does that at my brother's. That's where I'm going.",
     "@joss What was that?",
     "@joss We're going backwards.",
     "@toby I've got a rope!",
     "@dale Stay off it! It won't hold you!",
-    "@tove It's got me too. I can't get to you. I can't...",
-    "@joss It's over my boots. Say something."
+    "@tove Landing here. It's got me too. I can't get to you. I can't...",
+    "@joss My door won't open. Say something."
   ],
   "firstClick": "Kill the engine",
   "survivors": {
@@ -50,7 +50,7 @@
       "skill": "scrounger",
       "flaw": "liar",
       "look": [
-        "@joss Is the door meant to be doing that? My sister's going to kill me. My brother. Is that water?"
+        "@joss I can't shift this door. My sister's going to kill me. My brother. Is that more water?"
       ],
       "ask": [
         "@joss You already picked me up once tonight. It'd be weird to stop now."
@@ -284,7 +284,7 @@
   "dilemma": {
     "title": "The ice gives way",
     "text": [
-      "@joss The door won't open. It won't open!",
+      "@joss It's up to my knees. I'm kicking the door and it's not moving!",
       "@you The trailer's pulling us in. If I drop it, the truck might climb out. Your side goes under first.",
       "@joss Then get me out of your window!",
       "@you Then the truck goes.",
