@@ -41,6 +41,8 @@ public:
 	/** Plays a 16-bit PCM WAV from disk as a voice line. Returns its length in seconds, 0 if it could not be played. */
 	float PlayVoice(const FString& WavPath);
 	void StopVoice();
+	/** Cuts off whatever PlayOnce is still playing. */
+	void StopOnce();
 	bool IsVoicePlaying() const { return VoiceLeft > 0.f; }
 
 	float GetBus(int32 Bus) const { return BusVolume[Bus]; }
