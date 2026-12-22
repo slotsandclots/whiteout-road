@@ -104,10 +104,17 @@ for (const [id, o] of Object.entries(data.openings)) {
   };
   const cues = (list, texts, w) => (list || []).forEach(c => { sound(c.sound, w); if (c.loop && !LOOPS.includes(c.loop)) errs.push(`sound ${w}: unknown loop "${c.loop}"`); heard(c, texts, w); });
   // names played by the code: a file, or made in the code itself
-  const src = path.join(root, 'WhiteoutRoad/Source/WhiteoutRoad'), code = fs.readdirSync(src).filter(f => f.endsWith('.cpp')).map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
+  const src = path.join(root, 'WhiteoutRoad/Source/WhiteoutRoad'), code = fs.readdirSync(src).filter(f => /\.(cpp|inl)$/.test(f)).map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
   const made = new Set([...code.matchAll(/Add\(TEXT\("([a-z_0-9]+)"\), B/g)].map(m => m[1]));
   for (const m of code.matchAll(/(?:PlayOnce\(|\bSound\([^;"]*?, |SetLoop\([^;"]*?, )TEXT\("([a-z_0-9]+)"\)/g)) if (!made.has(m[1])) sound(m[1], 'in the code');
   for (const [id, p] of Object.entries(s.places)) { loops(p, id); (p.singles || []).forEach(n => sound(n, id)); if (p.singles && !(p.every && p.every.length === 2)) errs.push(`sound ${id}: "singles" without "every"`); }
+  // the acted endings: each moment is called by the scene, and each call has its sounds
+  const scenes = fs.readFileSync(path.join(src, 'WREndings.inl'), 'utf8'), called = new Set([...scenes.matchAll(/\bCues\(\w+, TEXT\("(\w+)"\)/g)].map(m => m[1])), used = new Set();
+  for (const [id, marks] of Object.entries(s.endings || {})) {
+    if (!scenes.includes(`Result == TEXT("${id}")`)) errs.push(`sound: ${id} is not an acted ending`);
+    for (const [m, list] of Object.entries(marks)) { used.add(m); if (!called.has(m)) errs.push(`sound ${id}: no scene calls "${m}"`); cues(list, [], id + '/' + m); }
+  }
+  for (const m of called) if (!used.has(m)) errs.push(`sound: a scene calls "${m}", which has no sounds`);
   for (const [id, e] of Object.entries(s.events)) {
     const ev = events.find(x => x.id === id); if (!ev) { errs.push(`sound: there is no event ${id}`); continue; }
     if (e.place && !s.places[e.place]) errs.push(`sound ${id}: there is no place ${e.place}`);
