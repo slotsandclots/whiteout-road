@@ -36,5 +36,8 @@ The diner (`DinerIntro`, `DinerOutcome`) is the model for a new event. `r_kid`/`
 - People with `"mood": "glad"` in `crew_people.json` smile, if one of the clips named in `AddRealPerson` is on the machine; otherwise the log says so.
 - Somebody of the party who walks out of the picture goes on to a place out of sight. `Until` gives them back at once, and they may be in view.
 - The empty place in the diner is always seat 1, across from the player (`DiExtra`); the party fills the others in the order of `DiSeatOf`.
-- What an answer to an earlier choice adds (`answers` in `events.json`) has a `see` of its own. It is put after the `see` of the event, so staging can look for its words ("red snowsuit").
+- What an answer to an earlier choice adds (`answers` in `events.json`) has a `see` of its own. It is put after the `see` of the event, so staging can look for its words ("snowsuit hung over").
 - `SetMood` changes a face: only on a cut or in the dark, because it does not blend. Held, the face stops moving. The clips that exist are Crowd_Happy, Crowd_Neutral, Crowd_Stare, Crowd_Concerned, Crowd_Angry and Crowd_Reaction_002.
+- The church hall is kind first: a hand taken in both of hers, a chair patted, a smile held too long. Only then do all the heads turn. No lit shot looks back past x 480 there: the back rows are coats, and they are for the lamp to find.
+- `coat_<id>` in `crew_people.json` is the woman who comes to the car in that person's coat. A new companion needs one, or she comes as the townswoman.
+- Walking ends an act, so hands swing: put a walk with something in both hands (a coat, a box) behind a cut.

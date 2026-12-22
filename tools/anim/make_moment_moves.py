@@ -300,6 +300,26 @@ M['hall_rise'] = dict(length=3.0, tracks=dict(
 M['hall_lamp'] = dict(length=2.6, tracks=dict(hips=still(2.6, 0, 30, 94.5), lean=still(2.6, 2), bend=still(2.6, 5), head=key((0, 26, -8), (0.8, 24, -8), (1.8, 0, -4), (2.6, 0, -4)),
     footL=still(2.6, 13, 40, 9), footR=still(2.6, -14, 34, 9), handL=still(2.6, 24, 34, 88), elbowL=still(2.6, 42, -8, 108),
     handR=key((0, -8, 60, 112), (0.8, -8, 60, 112), (1.8, -20, 66, 146), (2.6, -20, 66, 146)), elbowR=key((0, -36, 40, 104), (0.8, -36, 40, 104), (1.8, -40, 50, 118), (2.6, -40, 50, 118))))
+# Both hands out for somebody's hand, and then round it, and not letting go. The head a little to one side. Holds.
+M['hall_welcome'] = dict(length=3.0, tracks=dict(lean=key((0, 0), (1, 7), (3, 7)), bend=key((0, 2), (1, 7), (3, 7)), tilt=key((0, 0), (1.4, 4), (3, 4)), head=key((0, 0, 0), (1.2, 2, 5), (3, 2, 5)),
+    handL=key((0, 9, 26, 104), (0.9, 8, 45, 105), (1.7, 4, 45, 104), (3, 4, 45, 104)), elbowL=key((0, 34, 4, 104), (0.9, 32, 14, 104), (3, 32, 14, 104)), handR=key((0, -9, 26, 104), (0.9, -10, 45, 102), (1.7, -5, 45, 101), (3, -5, 45, 101)), elbowR=key((0, -34, 4, 104), (0.9, -34, 14, 102), (3, -34, 14, 102))))
+# One hand given. Holds.
+M['hall_give'] = dict(length=1.6, tracks=dict(lean=key((0, 0), (0.9, 4), (1.6, 4)), head=key((0, 0, 0), (0.9, 6, 0), (1.6, 4, 0)), handR=key((0, -22, 8, 90), (0.9, -4, 42, 104), (1.6, -4, 42, 104)), elbowR=key((0, -36, -14, 108), (0.9, -36, 8, 104), (1.6, -36, 8, 104))))
+# Hands folded, bending down to somebody in a chair, very slowly, as if they were a child. Holds.
+M['hall_beam'] = dict(length=3.0, tracks=dict(lean=key((0, 2), (2.6, 10), (3, 10)), bend=key((0, 4), (2.6, 14), (3, 14)), tilt=key((0, 0), (2.4, 7), (3, 7)), head=key((0, 4, 0), (2.4, 10, 0), (3, 10, 0)),
+    handL=key((0, 4, 26, 98), (2.6, 4, 28, 97), (3, 4, 28, 97)), elbowL=still(3, 34, 2, 102), handR=key((0, -4, 27, 101), (2.6, -4, 29, 100), (3, -4, 29, 100)), elbowR=still(3, -34, 2, 103)))
+# Pats the back of a chair, twice, and looks up at whoever it is for. Holds.
+M['hall_pat'] = dict(length=3.0, tracks=dict(lean=still(3, 9), bend=still(3, 16), head=key((0, 26, 0), (1.5, 26, 0), (2.2, -6, 16), (3, -6, 16)), handR=key((0, -6, 52, 90), (0.35, -6, 50, 98), (0.7, -6, 52, 90), (1.05, -6, 50, 98), (1.4, -6, 52, 90), (3, -6, 52, 90)), elbowR=still(3, -36, 20, 104),
+    handL=still(3, 24, 14, 90), elbowL=still(3, 40, -14, 106)))
+# From behind: a coat off somebody's shoulders, back and down. Holds it up.
+M['coat_off'] = dict(length=3.6, tracks=dict(lean=key((0, 4), (1.4, 2), (3.6, 0)), bend=key((0, 6), (1.4, 4), (3.6, 4)), head=key((0, 8, 10), (2.0, 14, 0), (2.8, 0, 14), (3.6, 0, 14)), handL=key((0, 18, 34, 138), (0.8, 20, 32, 137), (2.0, 22, 25, 122), (3.6, 21, 26, 124)), elbowL=still(3.6, 42, 2, 118),
+    handR=key((0, -18, 34, 138), (0.8, -20, 32, 137), (2.0, -22, 25, 122), (3.6, -21, 26, 124)), elbowR=still(3.6, -42, 2, 118)))
+# A coat up on a peg; the hands stay on it a moment and smooth it. Holds.
+M['coat_hang'] = dict(length=3.4, tracks=dict(lean=key((0, 0), (1.2, 5), (3.4, 3)), head=key((0, 0, 0), (1.2, -10, 0), (2.6, 6, 0), (3.4, 6, 0)), handL=key((0, 20, 28, 126), (1.3, 14, 41, 160), (1.8, 14, 41, 160), (3.0, 14, 40, 118), (3.4, 14, 40, 118)), elbowL=still(3.4, 40, 14, 124),
+    handR=key((0, -20, 28, 126), (1.3, -14, 41, 160), (1.8, -14, 41, 160), (3.0, -14, 40, 118), (3.4, -14, 40, 118)), elbowR=still(3.4, -40, 14, 124)))
+# A box in the left hand, a fork in the right: down to it, up to the mouth, and a while with nothing but chewing. A loop.
+M['eat_box'] = dict(length=5.2, loop=True, tracks=dict(lean=still(5.2, 3), bend=key((0, 12), (1.2, 16), (2.2, 10), (5.2, 12)), head=key((0, 24, 0), (0.9, 26, 0), (1.7, 10, 0), (2.4, 8, 0), (3.4, 4, 14), (4.4, 6, 14), (5.2, 24, 0)), handL=still(5.2, 6, 30, 114), elbowL=still(5.2, 34, 4, 102),
+    handR=key((0, -4, 32, 122), (0.8, -2, 33, 120), (1.7, -5, 23, 150), (2.2, -5, 24, 149), (3.2, -10, 32, 124), (5.2, -4, 32, 122)), elbowR=still(5.2, -38, 4, 116)))
 # The face away from the light, all of a sudden. Holds.
 M['hall_away'] = seated(1.2, BENCH, 56, lean=key((0, -2), (0.4, 4), (1.2, 4)), bend=key((0, 6), (0.45, 18), (1.2, 18)), twist=key((0, 0), (0.45, 26), (1.2, 26)), head=key((0, 0, 0), (0.4, 26, 74), (1.2, 26, 74)), **held(1.2, KNEES))
 # Both hands over the ears, bent over their knees, the way they were taught to. Holds.
