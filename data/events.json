@@ -5752,7 +5752,13 @@
           "narrowsMet",
           "narrowsFriend"
         ],
-        "text": "Someone is sitting on the step of the hut. {left} found a lift, and got here first, and gets up when the car stops."
+        "text": "Someone is sitting on the step of the hut. {left} found a lift, and got here first, and gets up when the car stops.",
+        "friend": {
+          "stays": "When you look back, {left} is still holding the handle, and there is nobody on that side to hold it for them.",
+          "ride": "",
+          "cross": "{left} lands beside you.",
+          "lost": "You turn round to reach for the next hand, and there is only the gap."
+        }
       },
       {
         "mark": "leftShut",
@@ -5769,7 +5775,13 @@
           "narrowsFriend"
         ],
         "text": "A red light starts to swing in the door of the hut. You know how he holds it. He has been waiting here for a car that would stop, and he already has one hand on the winch.",
-        "met": "The man with the flare"
+        "met": "The man with the flare",
+        "friend": {
+          "stays": "When you look back there is a red light in the door of the hut, held up, and quite still.",
+          "ride": "",
+          "cross": "He lands beside you, and stays down there for a while, laughing.",
+          "lost": "You turn round to reach for him, and there is only the gap, and something red going out in the water."
+        }
       },
       {
         "mark": "flareWronged",
@@ -5787,7 +5799,14 @@
           "narrowsFriend"
         ],
         "text": "There is a small boy with one mitten on the step of the hut. He sees the car and shouts, and his mother comes out behind him with her sleeves already rolled.",
-        "met": "The woman and her boy"
+        "met": "The woman and her boy",
+        "friend": {
+          "stays": "When you look back she is still holding the handle, and the boy is beside her, waving with the hand that has the mitten on.",
+          "ride": " The boy goes over in the car, on somebody's knees.",
+          "cross": "She lands beside you, and is up and running for the car before you are.",
+          "lost": "You turn round to reach for her, and there is only the gap. The boy is watching through the back window.",
+          "lostName": "The boy's mother"
+        }
       },
       {
         "mark": "womanWronged",
@@ -5805,7 +5824,14 @@
           "narrowsFriend"
         ],
         "text": "A plastic sled is leaning against the hut. The man beside it looks at your car, puts down his tyre iron, and takes hold of the winch.",
-        "met": "The family at the market"
+        "met": "The family at the market",
+        "friend": {
+          "stays": "When you look back he is still holding the handle. His children are sitting on the sled beside the hut, with their backs to you.",
+          "ride": " His wife and children go over in the car, three on one seat.",
+          "cross": "He lands beside you, and lies there counting them through the glass.",
+          "lost": "You turn round to reach for him, and there is only the gap. Nobody in the car has understood it yet.",
+          "lostName": "The father from the market"
+        }
       },
       {
         "mark": "familyWronged",
@@ -5823,7 +5849,13 @@
           "narrowsFriend"
         ],
         "text": "A woman of about sixty is standing at the hut with a hatchet in her belt. She looks at each of you, the way she did at her own door, and then she spits on her hands and takes hold of the winch.",
-        "met": "The woman at the cabin"
+        "met": "The woman at the cabin",
+        "friend": {
+          "stays": "When you look back she is still holding the handle. She has not looked round.",
+          "ride": "",
+          "cross": "She lands beside you, hatchet and all, and says a word you had not expected.",
+          "lost": "You turn round to reach for her, and there is only the gap, and a hatchet lying at the edge of it."
+        }
       },
       {
         "mark": "hostWronged",
@@ -5846,11 +5878,20 @@
         "hideIfLocked": true,
         "outcomes": [
           {
-            "text": "The deck comes down with a long groan and stays down. You drive across at walking pace. When you look back the handle is still being held, and there is nobody left on that side to hold it for them.",
+            "text": "The deck comes down with a long groan and stays down. You drive across at walking pace. {stays} In the car nobody will look at you.",
             "fx": [
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "bond",
+                "who": "all",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "leftFriend"
               },
               {
                 "op": "ledger",
@@ -5863,7 +5904,37 @@
               }
             ],
             "w": 1,
-            "cine": "scene"
+            "cine": "scene",
+            "if": {
+              "minCompanions": 1
+            }
+          },
+          {
+            "text": "The deck comes down with a long groan and stays down. You drive across at walking pace. {stays}",
+            "fx": [
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "flag",
+                "flag": "leftFriend"
+              },
+              {
+                "op": "ledger",
+                "name": "{met}",
+                "line": "Held the bridge at the Narrows for you, and was left on the wrong side of it."
+              },
+              {
+                "op": "came",
+                "text": "They held the bridge for you, and could not cross it themselves."
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "maxCompanions": 0
+            }
           }
         ]
       },
@@ -5877,7 +5948,7 @@
         "hideIfLocked": true,
         "outcomes": [
           {
-            "text": "With two of you on the handle the car is over in no time. Then you both let go, and run, and jump. You land on your arm. Everyone from the car is on the right side of the water, and one more.",
+            "text": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. You land on your arm. {cross}",
             "fx": [
               {
                 "op": "hurt",
@@ -5901,7 +5972,7 @@
             "cine": "scene"
           },
           {
-            "text": "With two of you on the handle the car is over in no time. Then you both let go, and run. You jump first. You land on your arm, and turn round to reach for the next hand, and there is only the gap.",
+            "text": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. You land on your arm. {lost}",
             "fx": [
               {
                 "op": "hurt",
@@ -5914,7 +5985,7 @@
               },
               {
                 "op": "ledger",
-                "name": "{met}",
+                "name": "{lostName}",
                 "line": "Helped you hold the bridge at the Narrows. Did not make the jump."
               },
               {
@@ -5926,7 +5997,7 @@
             "cine": "death"
           },
           {
-            "text": "With two of you on the handle the car is over in no time. Then you both let go, and run. {actor} has come back to the edge to catch you, and does. The edge goes. You are lying on the road with an empty glove in your hand.",
+            "text": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. {cross} {actor} has come back to the edge to catch you, and does. Then the edge goes. You are lying on the road with an empty glove in your hand.",
             "fx": [
               {
                 "op": "kill",
@@ -5943,12 +6014,43 @@
               },
               {
                 "op": "came",
-                "text": "You held the bridge together, and somebody from the car paid for it."
+                "text": "You held the bridge together, and you both got across. The one who came back to catch you did not."
               }
             ],
             "w": 1.5,
             "cine": "death",
-            "actor": "highBond"
+            "actor": "highBond",
+            "if": {
+              "anyBondMin": 1
+            }
+          },
+          {
+            "text": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. You land on your arm. {lost}",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": -2
+              },
+              {
+                "op": "ledger",
+                "name": "{lostName}",
+                "line": "Helped you hold the bridge at the Narrows. Did not make the jump."
+              },
+              {
+                "op": "came",
+                "text": "You held the bridge together. Only one of you made the jump."
+              }
+            ],
+            "w": 1.5,
+            "cine": "death",
+            "if": {
+              "noBondMin": 1
+            }
           }
         ]
       },
@@ -5965,7 +6067,7 @@
               },
               {
                 "op": "came",
-                "text": "They were waiting to hold the bridge for you, and you did not let them."
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
               }
             ],
             "w": 3,
@@ -5988,7 +6090,7 @@
               },
               {
                 "op": "came",
-                "text": "They were waiting to hold the bridge for you, and you did not let them."
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
               }
             ],
             "w": 2,
@@ -6015,7 +6117,7 @@
               },
               {
                 "op": "came",
-                "text": "They were waiting to hold the bridge for you, and you did not let them."
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
               }
             ],
             "w": 2,
@@ -6039,7 +6141,7 @@
               },
               {
                 "op": "came",
-                "text": "They were waiting to hold the bridge for you, and you did not let them."
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
               }
             ],
             "w": 1,
@@ -6091,7 +6193,38 @@
               }
             ],
             "w": 1,
-            "cine": "scene"
+            "cine": "scene",
+            "if": {
+              "minCompanions": 1
+            }
+          },
+          {
+            "text": "You put it down on the floor of the hut. It is looked at, and not touched. You say what you did, out loud, from the beginning, because there is nobody left in the car to say it for you. After a long time the pin goes back in the handle. Nobody offers to hold it.",
+            "fx": [
+              {
+                "op": "res",
+                "res": "food",
+                "n": -99
+              },
+              {
+                "op": "res",
+                "res": "water",
+                "n": -99
+              },
+              {
+                "op": "came",
+                "text": "They were waiting at the Narrows. You said what you had done, and they gave you the pin."
+              },
+              {
+                "op": "next",
+                "event": "x_narrows_hold"
+              }
+            ],
+            "w": 1,
+            "cine": "scene",
+            "if": {
+              "maxCompanions": 0
+            }
           }
         ]
       },

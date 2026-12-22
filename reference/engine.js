@@ -188,6 +188,8 @@ class Game {
       s: you ? '' : 's', es: you ? '' : 'es', ies: you ? 'y' : 'ies', is: you ? 'are' : 'is', has: you ? 'have' : 'has',
       they: you ? 'you' : 'they', their: you ? 'your' : 'their', them: you ? 'you' : 'them'
     };
+    for (const k of ['stays', 'ride', 'cross', 'lost']) map[k] = ctx.friend ? ctx.friend[k].replace('{left}', nm(ctx.left)) : '';
+    map.lostName = (ctx.friend && ctx.friend.lostName) || map.met;
     let t = text;
     if (you) t = t.replace(/\{actor\}'s/g, 'your');
     t = t.replace(/\{([a-zA-Z]+)\}/g, (m, k) => (k in map ? map[k] : m));
@@ -583,7 +585,7 @@ class Game {
     let because = null, opener = null;
     if (ev.answers) {
       const m = S.marks.slice().reverse().find(x => !x.came && ev.answers.some(a => a.mark === x.id));
-      if (m) { const a = ev.answers.find(q => q.mark === m.id); ctx.mark = m.id; because = this.because(m); opener = a.text || null; if (ctx.mark.startsWith('left')) ctx.met = this.P(S.metBehind).name; else ctx.met = a.met || ''; for (const f of a.flags || []) S.flags[f] = true; }
+      if (m) { const a = ev.answers.find(q => q.mark === m.id); ctx.mark = m.id; because = this.because(m); opener = a.text || null; if (ctx.mark.startsWith('left')) ctx.met = this.P(S.metBehind).name; else ctx.met = a.met || ''; ctx.friend = a.friend; for (const f of a.flags || []) S.flags[f] = true; }
     }
     if (ev.meets === 'left') { ctx.left = this.pick(this.canReturn()); S.metBehind = ctx.left; S.behind = S.behind.filter(id => id !== ctx.left); const x = this.clash(ctx.left);
       if (x) opener = this.comp((this.comp(x).refuses || []).includes(ctx.left) ? x : ctx.left).refuseText; }

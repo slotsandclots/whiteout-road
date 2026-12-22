@@ -44,6 +44,13 @@
     },
     {
       "if": {
+        "flag": "leftFriend",
+        "minCompanions": 1
+      },
+      "text": "You board last. From the upper deck you can see the Narrows, and the hut, and the bridge standing straight up. You had expected the light to be out by now. Somebody from the car comes to stand near you, and then thinks better of it."
+    },
+    {
+      "if": {
         "maxCompanions": 0
       },
       "text": "You board alone. On deck a stranger asks whether you came down the mountain road and who you were travelling with. You say the weather was bad, and leave it at that."
