@@ -43,9 +43,9 @@ function decide(g, style, r) {
       const gate = open.find(c => c.id === 'gate_all');
       if (gate) return style === 'kind' || p < (style === 'cold' ? 0.25 : 0.5) ? 'gate_all' : 'gate_' + top;
       if (s.title.endsWith(': aside')) return top ? 'aside_' + top : 'back';
-      if (s.title === 'A word') return p >= 0.8 ? 'out' : 'remember';
+      if (s.title === 'A word') return p >= 0.8 ? 'out' : open.some(c => c.id === 'remember') ? 'remember' : 'nothing';
       const aside = open.find(c => c.id === 'aside');
-      if (aside) { if (style === 'thoughtful' && (p >= 0.8 || (p >= 0.3 && !g.P(top).flags.asked))) return 'aside'; open.splice(open.indexOf(aside), 1); }
+      if (aside) { if (style === 'thoughtful' && (p >= 0.8 || (p >= 0.3 && g.S.day < g.D.config.days && !g.P(top).flags.asked))) return 'aside'; open.splice(open.indexOf(aside), 1); }
       if (style === 'thoughtful') { // reads every hint and weighs it; at the bridge a trusted friend, if nothing seems wrong with them
         const bridge = g.S.node === g.D.map.goal; const hold = g.resolve('highBond', {})[0];
         const list = bridge ? ['together', ...(hold && !(hold === top && p >= 0.3) ? ['offer'] : []), 'thank', 'order', 'own', 'jam', ...(g.S.carCond >= 2 ? ['jump'] : []), 'offer'] : SKILLED;
@@ -97,7 +97,7 @@ function play(opening, seed, style, r, script, spy) {
   g.log = log; return g;
 }
 const crewOf = g => g.D.companions.map(c => c.id);
-const home = g => ['arrived', 'what_you_ate', 'one_short'].includes(g.screen.result); // you got there, and nothing came with you
+const home = g => ['arrived', 'what_you_ate'].includes(g.screen.result); // you got there with nothing extra in the car, and nobody real was put out for good
 const carHome = g => home(g) || g.screen.result === 'you_stayed'; // the people in the car got there
 function cause(line) { if (/^Put out|^Left on the dock/.test(line)) return 'you sent them away'; if (/Starved/.test(line)) return 'hunger'; if (/^Died of/.test(line)) return 'untreated wound or fever'; if (/Walked off/.test(line)) return 'deserted'; return 'an event'; }
 

@@ -335,6 +335,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		// trust: how the people in the car feel about you decides what they do when it counts
 		else if (K == TEXT("actorBondMin")) { bOk = !Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && P(Ctx.Actor).Bond >= V.I(); }
 		else if (K == TEXT("actorBondMax")) { bOk = !Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && P(Ctx.Actor).Bond <= V.I(); }
+		else if (K == TEXT("actorChild")) { bOk = (!Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && CompJ(Ctx.Actor)[TEXT("age")].I() < 18) == V.B(); }
 		else if (K == TEXT("actorAwake")) { bOk = (!Ctx.Actor.IsEmpty() && P(Ctx.Actor).bAwake) == V.B(); }
 		else if (K == TEXT("asleepBeside"))
 		{
@@ -346,6 +347,8 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("anyBondMin")) { bOk = AnyBond([&V](int32 B) { return B >= V.I(); }); }
 		else if (K == TEXT("anyBondMax")) { bOk = AnyBond([&V](int32 B) { return B <= V.I(); }); }
 		else if (K == TEXT("noBondMin")) { bOk = !AnyBond([&V](int32 B) { return B >= V.I(); }); }
+		else if (K == TEXT("dayMax")) { bOk = Day <= V.I(); }
+		else if (K == TEXT("otherFlag")) { bOk = !Ctx.Other.IsEmpty() && P(Ctx.Other).Flags.FindRef(V.S()) != 0; }
 		else if (K == TEXT("dayMin")) { bOk = Day >= V.I(); }
 		else if (K == TEXT("carMin")) { bOk = CarCond >= V.I(); }
 		else if (K == TEXT("carMax")) { bOk = CarCond <= V.I(); }
@@ -356,6 +359,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("overAboard")) { bOk = OverAboard() == V.B(); }
 		else if (K == TEXT("leftBehind")) { bOk = (CanReturn().Num() > 0) == V.B(); }
 		else if (K == TEXT("leftClash")) { bOk = ClashWith(Ctx.Left).IsEmpty() != V.B(); }
+		else if (K == TEXT("leftRefuses")) { bOk = !Ctx.Left.IsEmpty() && CompJ(Ctx.Left)[TEXT("refuses")].Includes(ClashWith(Ctx.Left)) == V.B(); } // which of the two says no
 		else if (K == TEXT("secret")) { bOk = (Hidden().Num() > 0) == V.B(); }
 		else if (K == TEXT("pflagMin"))
 		{
@@ -649,6 +653,12 @@ TArray<FString> UWRGame::SayOne(const FString& Text, const FWRCtx& Ctx) const
 	{
 		// a token on its own can stand for several lines: a secret's, or a friend's at the bridge
 		const FString Key = Text.Mid(1, Text.Len() - 2);
+		if (Key == TEXT("recalls"))
+		{
+			// what they say about the first night
+			const bool bOwn = !Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && CompJ(Ctx.Actor)[TEXT("recalls")].IsArr();
+			return Say(bOwn ? CompJ(Ctx.Actor)[TEXT("recalls")] : D->Config[TEXT("lines")][TEXT("recalls")], Ctx);
+		}
 		for (const FWRJ* From : { Ctx.Secret, Ctx.Friend })
 		{
 			if (!From || !(*From)[Key].IsArr()) { continue; }
@@ -999,31 +1009,26 @@ TArray<FString> UWRGame::Signs()
 	return Out;
 }
 
-// the one who was over is always on the last page, with where it happened, and so is whoever you doubted for nothing: the only proof there is
+// the last rows of the last page: whoever you doubted for nothing, and the one who was over, with where it happened. The only proof there is
 void UWRGame::AddTruth(FWRScreen& S) const
 {
 	const FWRJ& O = D->Ending[TEXT("over")];
+	auto Row = [&S](const FString& Name, const FString& Line) { FWRLedgerEntry Le; Le.Name = Name; Le.Line = Line; S.Ledger.Add(Le); };
 	for (const FString& Id : Doubted)
 	{
-		FWRLedgerEntry* Le = Id == OneOver ? nullptr : S.Ledger.FindByPredicate([this, &Id](const FWRLedgerEntry& L) { return L.Name == P(Id).Name; });
-		if (Le) { FWRCtx Ctx; Ctx.Actor = Id; Le->Line += TEXT(" ") + Fmt(O[TEXT("real")].S(), Ctx); }
+		if (Id == OneOver) { continue; }
+		FWRCtx Ctx;
+		Ctx.Actor = Id;
+		Row(P(Id).Name, Fmt(O[TEXT("real")].S(), Ctx));
 	}
-	if (OneOver.IsEmpty())
+	// or somebody who came back like that and was turned away
+	const FString& Who = OneOver.IsEmpty() ? LeftOver : OneOver;
+	if (Who.IsEmpty())
 	{
-		if (bBoarded) { FWRLedgerEntry Count; Count.Name = O[TEXT("count")].S(); Count.Line = O[TEXT("nobody")].S(); S.Ledger.Add(Count); }
+		if (bBoarded) { Row(O[TEXT("count")].S(), O[TEXT("nobody")].S()); }
 		return;
 	}
-	const FString& Line = OverWhere == TEXT("left") ? O[TEXT("left")].S() : O[TEXT("found")][GetOpening()[TEXT("id")].S()].S();
-	const FString& Name = P(OneOver).Name;
-	int32 At = S.Ledger.Num();
-	for (int32 i = 0; i < S.Ledger.Num(); ++i)
-	{
-		if (S.Ledger[i].Name == Name) { S.Ledger[i].Line += TEXT(" ") + Line; return; }
-		if (S.Ledger[i].Name == TEXT("You") && At == S.Ledger.Num()) { At = i; }
-	}
-	FWRLedgerEntry Le;
-	Le.Name = Name; Le.Line = Line;
-	S.Ledger.Insert(Le, At);
+	Row(P(Who).Name, Who == LeftOver ? O[TEXT("left")].S() : O[TEXT("found")][GetOpening()[TEXT("id")].S()].S());
 }
 
 /** Is whoever you left still themselves? Drawn once for each of them, the first time you hear or meet them. */
@@ -1382,6 +1387,7 @@ void UWRGame::Dawn()
 	TArray<FString> Report;
 	TMap<FString, TArray<FString>> SaidOf;
 	Phase = TEXT("dawn");
+	int32 Deaths = 0; // the first death of a morning is a scene; the others are a few words
 
 	if (Day > 1)
 	{
@@ -1392,7 +1398,7 @@ void UWRGame::Dawn()
 			if (Pn.Hunger >= C[TEXT("rations")][TEXT("deathAt")].I())
 			{
 				if (Id == TEXT("player")) { Over = TEXT("starved"); EndFail(); return; }
-				Report.Append(SayLine(TEXT("starved"), AboutCtx(Id)));
+				Report.Append(SayLine(Deaths++ ? TEXT("alsoDead") : TEXT("starved"), AboutCtx(Id)));
 				Kill(Id, FString::Printf(TEXT("%s at %s, day %d."), Res.FindRef(TEXT("water")) > 0 ? TEXT("Starved") : TEXT("Died of thirst"), *NodeJ()[TEXT("name")].S(), Day)
 					+ (Pn.Flags.FindRef(TEXT("fedLess")) ? TEXT(" Others ate that morning.") : TEXT("")), nullptr);
 			}
@@ -1423,7 +1429,7 @@ void UWRGame::Dawn()
 				if (Pn.Health >= 3)
 				{
 					if (Id == TEXT("player")) { Over = TEXT("killed"); EndFail(); return; }
-					Report.Append(SayLine(bSick ? TEXT("diedFever") : TEXT("diedWound"), AboutCtx(Id)));
+					Report.Append(SayLine(Deaths++ ? TEXT("alsoDead") : bSick ? TEXT("diedFever") : TEXT("diedWound"), AboutCtx(Id)));
 					if (bSick) { Fever += 1; }
 					Kill(Id, FString::Printf(TEXT("Died of %s at %s, day %d."), bSick ? TEXT("fever") : TEXT("an untreated wound"), *NodeJ()[TEXT("name")].S(), Day), nullptr);
 				}
@@ -1864,8 +1870,8 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	if (E[TEXT("hears")].S() == TEXT("left"))
 	{
 		const TArray<FString> Can = CanReturn();
-		if (Can.Num()) { Far = Pick(Can); P(Far).bAlive = true; ReturnOdds(Far); }
-		Heard = Far;
+		if (Can.Num()) { Far = Can.Contains(Heard) ? Heard : Pick(Can); P(Far).bAlive = true; ReturnOdds(Far); }
+		Heard = Far; // always the same voice
 	}
 	else if (E[TEXT("meets")].S() == TEXT("left"))
 	{
@@ -1878,7 +1884,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 		FWRPerson& Pn = P(MetBehind);
 		Pn.bAlive = true;
 		ReturnOdds(MetBehind);
-		Ctx.bOdd = LeftOver == MetBehind || Mulberry(SnowState) < O[TEXT("humanSign")].N();
+		Ctx.bOdd = Mulberry(SnowState) < O[LeftOver == MetBehind ? TEXT("returnedOdd") : TEXT("humanSign")].N();
 		if (Ctx.bOdd) { Pn.Flags.FindOrAdd(TEXT("signs")) += 1; }
 	}
 	Ctx.Left = E[TEXT("hears")].Truthy() ? Far : MetBehind;
@@ -2450,7 +2456,7 @@ void UWRGame::Gate()
 		One.Actor = Who;
 		Gone(Who, Fmt(A2[TEXT("gate")][TEXT("line")].S(), One), nullptr);
 		Doubted.Add(Who);
-		if (Who != OneOver) { Flags.Add(TEXT("oneShort")); }
+		if (Who != OneOver) { Flags.Add(TEXT("leftAtGate")); }
 		Cont(Scene(TEXT("Port Ansel"), A2[TEXT("stage")].S(), Paras2, TEXT("scene")), [this]() { EndArrival(); });
 	});
 }
@@ -2474,6 +2480,8 @@ void UWRGame::EndArrival()
 	if (Flags.Contains(TEXT("promisedDriver"))) { S.Paras.Append(Say(A[TEXT("promisedDriver")], NamesCtx)); }
 	S.Paras.Append(Say(A[TEXT("close")], NamesCtx));
 
+	// a real person was put out or named, and never taken back
+	for (const FString& Id : Doubted) { if (Id != OneOver) { Flags.Add(TEXT("oneShort")); } }
 	const FWRJ* Bad = nullptr;
 	for (const FWRJ& B : E[TEXT("bad")].Arr) { if (ForcedBad.IsEmpty() ? Test(B[TEXT("if")], FWRCtx()) : B[TEXT("id")].S() == ForcedBad) { Bad = &B; break; } }
 	if (!(Bad && (*Bad)[TEXT("replacesEpilogues")].Truthy()))

@@ -2550,7 +2550,12 @@
       "@actor Shut the window.",
       "@other I didn't open the window.",
       "@actor You didn't do anything. That's what you do. You sit there and you do nothing.",
-      "@other And who ate more than me this morning?",
+      {
+        "if": {
+          "otherFlag": "fedLess"
+        },
+        "text": "@other And who ate more than me this morning?"
+      },
       "@actor You should never have been let in this car!"
     ],
     "see": "It starts over who had the window open. By the next mile the two of them are shouting about something else entirely: who got more this morning, who did nothing at the last stop, who should never have been let into the car.",
@@ -3954,7 +3959,7 @@
     "title": "The Lamplight",
     "stage": "diner",
     "if": {},
-    "weight": 3,
+    "weight": 2,
     "actor": null,
     "text": [
       "@you There's a diner. With its lights on.",
@@ -3994,10 +3999,6 @@
               },
               {
                 "op": "flag",
-                "flag": "diner"
-              },
-              {
-                "op": "flag",
                 "flag": "dinerBoxes"
               },
               {
@@ -4008,6 +4009,10 @@
               {
                 "op": "came",
                 "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
               }
             ],
             "w": 3,
@@ -4038,10 +4043,6 @@
               },
               {
                 "op": "flag",
-                "flag": "diner"
-              },
-              {
-                "op": "flag",
                 "flag": "dinerBoxes"
               },
               {
@@ -4052,6 +4053,10 @@
               {
                 "op": "came",
                 "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
               }
             ],
             "w": 2,
@@ -4081,15 +4086,11 @@
               {
                 "op": "res",
                 "res": "food",
-                "n": 2
+                "n": 4
               },
               {
                 "op": "morale",
                 "n": -2
-              },
-              {
-                "op": "flag",
-                "flag": "diner"
               },
               {
                 "op": "flag",
@@ -4103,6 +4104,10 @@
               {
                 "op": "came",
                 "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
               }
             ],
             "w": 1,
@@ -4113,15 +4118,15 @@
       {
         "id": "warm",
         "label": "Stay until everyone is properly warm",
-        "hint": "It is very comfortable. Somebody who is tired of you may not want to get up again.",
+        "hint": "It is very comfortable. Somebody may not want to get up again.",
         "outcomes": [
           {
             "text": [
               "@waitress There's no hurry. There's never any hurry.",
               "@you My hands have stopped hurting.",
               "@other|random What time is it?",
-              "@you That clock said ten past when we came in.",
-              "@alone It said ten past when I came in. It still does."
+              "@us That clock said ten past when we came in.",
+              "@alone That clock said ten past when I came in. It still does."
             ],
             "see": "The coffee stays hot. Nobody asks you for anything. It takes far too long for somebody to notice the clock over the hatch, which has not moved.",
             "fx": [
@@ -4136,10 +4141,6 @@
               },
               {
                 "op": "flag",
-                "flag": "diner"
-              },
-              {
-                "op": "flag",
                 "flag": "dinerBoxes"
               },
               {
@@ -4150,6 +4151,10 @@
               {
                 "op": "came",
                 "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
               }
             ],
             "w": 3,
@@ -4180,10 +4185,6 @@
                 "n": -2
               },
               {
-                "op": "flag",
-                "flag": "diner"
-              },
-              {
                 "op": "mark",
                 "id": "dinerLost",
                 "text": "You stayed too long at the Lamplight."
@@ -4196,6 +4197,10 @@
               {
                 "op": "came",
                 "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
               }
             ],
             "w": 3,
@@ -4231,10 +4236,6 @@
               },
               {
                 "op": "flag",
-                "flag": "diner"
-              },
-              {
-                "op": "flag",
                 "flag": "dinerBoxes"
               },
               {
@@ -4245,6 +4246,10 @@
               {
                 "op": "came",
                 "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
               }
             ],
             "w": 3,
@@ -4280,10 +4285,6 @@
                 "n": -1
               },
               {
-                "op": "flag",
-                "flag": "diner"
-              },
-              {
                 "op": "mark",
                 "id": "dinerAsked",
                 "text": "You asked at the Lamplight why nobody was leaving."
@@ -4296,6 +4297,10 @@
               {
                 "op": "came",
                 "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
               }
             ],
             "w": 1,
@@ -4324,10 +4329,6 @@
                 "n": -1
               },
               {
-                "op": "flag",
-                "flag": "diner"
-              },
-              {
                 "op": "mark",
                 "id": "dinerBill",
                 "text": "You walked out of the Lamplight."
@@ -4340,6 +4341,10 @@
               {
                 "op": "came",
                 "text": "She was in the diner, eating pancakes. She looked fine."
+              },
+              {
+                "op": "offLedger",
+                "name": "The kid at the mile marker"
               }
             ],
             "w": 1,
@@ -4354,7 +4359,16 @@
         "text": [
           "@other|random Look. In the window booth. That's her. That's the kid.",
           "@alone That's her. In the window booth. That's the kid.",
-          "@kid Hi. I'm having pancakes. How many are you now?"
+          "@kid Hi. Somebody stopped. I'm having pancakes. How many are you now?"
+        ],
+        "see": "In the booth by the window, with her red snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
+      },
+      {
+        "mark": "kidFed",
+        "text": [
+          "@other|random Look. In the window booth. That's her. That's the kid.",
+          "@alone That's her. In the window booth. That's the kid.",
+          "@kid Hi. Somebody stopped. I'm having pancakes. I've still got your blanket. How many are you now?"
         ],
         "see": "In the booth by the window, with her red snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
       }
@@ -4373,11 +4387,12 @@
       "leftBehind": true,
       "dayMin": 2
     },
-    "weight": 6,
+    "weight": 4,
     "actor": null,
     "text": [
-      "@you Who's touching the radio?",
+      "@us Who's touching the radio?",
       "@other|random Nobody.",
+      "@alone I didn't touch that. I didn't touch the radio.",
       "@left Hello? Can anybody hear this? It's me.",
       "@you That's {left}.",
       "@left I can see a road. I think it's your road. Will you turn around? Please. I'm so cold."
@@ -4435,11 +4450,27 @@
           {
             "text": [
               "@you There. By the post. {left}, get in!",
-              "@left Who's that in there with you? No. Not with {clash}.",
-              "@you You'll die out here.",
+              {
+                "if": {
+                  "leftRefuses": true
+                },
+                "text": [
+                  "@left Who's that in there with you? No. Not with {clash}.",
+                  "@you You'll die out here."
+                ]
+              },
+              {
+                "if": {
+                  "leftRefuses": false
+                },
+                "text": [
+                  "@clash No. Not {left}. I said so the first time. If they get in, I get out.",
+                  "@left It's all right. I heard."
+                ]
+              },
               "@left Then leave me something. I'll walk behind."
             ],
-            "see": "{left} has the door open and one foot in the car, and then sees who else is in it, and takes the foot out again.",
+            "see": "{left} has the door open and one foot in the car, and then one of the two says no, and {left} takes the foot out again.",
             "fx": [
               {
                 "op": "res",
@@ -4463,7 +4494,7 @@
               {
                 "op": "came",
                 "id": "voiceTurned",
-                "text": "{left} was there, and would not get in with {clash}."
+                "text": "{left} was there, and did not get in. {clash} was in the car."
               }
             ],
             "w": 3,
@@ -4476,7 +4507,8 @@
             "text": [
               "@you These are footprints. They come out as far as here.",
               "@other|random And then where?",
-              "@you Nowhere. They just stop.",
+              "@us Nowhere. They just stop.",
+              "@alone And then they stop. There's nothing after that.",
               "@left You drove right past me."
             ],
             "see": "One line of footprints comes out of the trees to the edge of the road. It stops there, in the middle of clean snow, with the last two prints side by side. Behind you, in the car, the radio is still on.",
@@ -4506,12 +4538,13 @@
           },
           {
             "text": [
-              "@you Don't look. Stay in the car.",
-              "@other|random How long?",
-              "@you Days. They're frozen right through.",
+              "@us Don't look. Stay in the car.",
+              "@other|random Is it {left}?",
+              "@us It was. They're frozen right through.",
+              "@alone Oh, no. Oh, {left}. You're frozen right through.",
               "@left Can you see me yet?"
             ],
-            "see": "{left} is sitting against a marker post with snow up to the chest and frost on both eyes, and has been there for a long time. You kneel there. Then, from the car, through the open door, the radio speaks.",
+            "see": "{left} is sitting against a marker post with snow up to the chest and frost on both eyes. You kneel there. Then, from the car, through the open door, the radio speaks.",
             "fx": [
               {
                 "op": "res",
@@ -4539,7 +4572,7 @@
               {
                 "op": "came",
                 "id": "voiceDead",
-                "text": "{left} had been dead for days."
+                "text": "{left} was already dead."
               }
             ],
             "w": 2,
@@ -4660,10 +4693,6 @@
             "see": "You turn the knob until it clicks. The light behind the dial goes out. Nobody in the car looks at you for the rest of the afternoon.",
             "fx": [
               {
-                "op": "morale",
-                "n": -1
-              },
-              {
                 "op": "bond",
                 "who": "all",
                 "n": -1
@@ -4688,7 +4717,7 @@
     "title": "The kid at the mile marker",
     "stage": "roadside",
     "if": {},
-    "weight": 3,
+    "weight": 2,
     "actor": null,
     "text": [
       "@radio Do not stop for the child.",
@@ -4743,8 +4772,9 @@
               "@you Get in, quick. You're freezing. What's your name?",
               "@kid How many are you?",
               "@other|random She's asleep. I'll hold on to her.",
-              "@you Two minutes. I only stopped to clear the windshield. Which way did she go?",
+              "@us Two minutes. I only stopped to clear the windshield. Which way did she go?",
               "@other|random I shut my eyes. She was right here. I only shut my eyes.",
+              "@alone Two minutes. I only stopped to clear the windshield. She was right here.",
               "@you Kid? Kid!"
             ],
             "see": "She sleeps for most of the way. You stop to scrape the ice off, and you are out for two minutes. When you get back in the door on the far side is not quite shut. Small boot prints go to the edge of the road, where a hundred other prints go past.",
@@ -4797,6 +4827,11 @@
                 "op": "mark",
                 "id": "kidLeft",
                 "text": "You talked to the kid by the road, and left her there."
+              },
+              {
+                "op": "ledger",
+                "name": "The kid at the mile marker",
+                "line": "Left there on day {day}."
               }
             ],
             "w": 1,
@@ -4823,13 +4858,18 @@
                 "n": -2
               },
               {
-                "op": "morale",
-                "n": -1
+                "op": "mark",
+                "id": "kidFed",
+                "text": "You left food for the kid by the road, and drove on."
               },
               {
-                "op": "mark",
-                "id": "kidLeft",
-                "text": "You left food for the kid by the road, and drove on."
+                "op": "flag",
+                "flag": "kidLeft"
+              },
+              {
+                "op": "ledger",
+                "name": "The kid at the mile marker",
+                "line": "Left there on day {day}."
               }
             ],
             "w": 1,
@@ -4869,6 +4909,11 @@
                 "op": "mark",
                 "id": "kidLeft",
                 "text": "You did not stop for the kid by the road."
+              },
+              {
+                "op": "ledger",
+                "name": "The kid at the mile marker",
+                "line": "Left there on day {day}."
               }
             ],
             "w": 1,
@@ -5317,7 +5362,27 @@
     "choices": [
       {
         "id": "fire",
-        "label": "Build the fire up with whatever will burn",
+        "label": [
+          {
+            "if": {
+              "camp": [
+                "building",
+                "fire",
+                "cabin"
+              ]
+            },
+            "text": "Build the fire up with whatever will burn"
+          },
+          {
+            "if": {
+              "camp": [
+                "car",
+                "car_heater"
+              ]
+            },
+            "text": "Light a fire outside the car with whatever will burn"
+          }
+        ],
         "hint": "There is not enough wood for a whole night.",
         "outcomes": [
           {
@@ -8272,9 +8337,11 @@
         "outcomes": [
           {
             "text": [
-              "@you Pass it round. It's only pie.",
+              "@us Pass it round. It's only pie.",
+              "@alone It's only pie.",
               "@other|random It's cold. Ours were hot. Why's this one cold?",
-              "@you Eat it anyway."
+              "@us Eat it anyway.",
+              "@alone This one's cold. Mine was hot."
             ],
             "see": "The last one is frozen to the middle, though it came out of the same warm bag. You eat it with your teeth aching.",
             "fx": [
@@ -8299,7 +8366,8 @@
           },
           {
             "text": [
-              "@you Pass it round. It's only pie.",
+              "@us Pass it round. It's only pie.",
+              "@alone It's only pie.",
               "@waitress Hon? That one wasn't yours.",
               "@other|random|you Where is she? That was right by my ear.",
               "@you The bag's gone. And the bag of cans that was next to it."
@@ -8362,6 +8430,33 @@
             ],
             "w": 1,
             "cine": "scene"
+          },
+          {
+            "text": [
+              "@you There. That's yours. Whoever you are.",
+              "@other|random It's still there. It's still shut. There's prints all round it.",
+              "@us Somebody walked round it all night.",
+              "@alone It's still shut. There's prints all round it. Somebody walked round it all night."
+            ],
+            "see": "In the morning the box is where you put it, with the lid closed. The snow round it has been trodden flat, in a circle, by one pair of feet.",
+            "fx": [
+              {
+                "op": "hunger",
+                "who": "everyone",
+                "n": -1
+              },
+              {
+                "op": "morale",
+                "n": -1
+              },
+              {
+                "op": "came",
+                "id": "dinerMet",
+                "text": "She sent you off with one box too many. You put it out, and somebody walked round it all night."
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
           }
         ]
       },
@@ -8374,13 +8469,15 @@
               "@you I don't want to know. Get it away from us.",
               "@other|random You've just burned dinner.",
               "@us I know what I did.",
-              "@alone I've just burned my dinner."
+              "@other|random Good.",
+              "@alone I've just burned my dinner. Good."
             ],
-            "see": "It burns with a blue edge and smells of sugar. Nobody says anything about how hungry they are, which is worse than if they had.",
+            "see": "It burns with a blue edge and smells of sugar. Everybody is hungry, and nobody says it was wrong.",
             "fx": [
               {
-                "op": "morale",
-                "n": -1
+                "op": "bond",
+                "who": "all",
+                "n": 1
               },
               {
                 "op": "came",
@@ -8404,7 +8501,7 @@
   {
     "id": "n_meeting",
     "deck": "night",
-    "title": "The town meeting",
+    "title": "All home",
     "stage": "campfire",
     "if": {
       "nodeType": [
@@ -8417,33 +8514,21 @@
     "text": [
       {
         "if": {
-          "camp": [
-            "building"
-          ]
+          "minWatch": 1
         },
         "text": [
-          "@you Wake up. There's people in here. They've put chairs all round us."
+          "@other|random I counted them go in, one after another. Nobody's come out."
         ]
       },
-      {
-        "if": {
-          "camp": [
-            "car",
-            "car_heater"
-          ]
-        },
-        "text": [
-          "@you The church hall's full of people. They're sitting in the dark. They've kept seats for us."
-        ]
-      },
+      "@you The church hall's lit up. It's full of people.",
       "@clerk Good evening! Sit, sit. We kept them warm for you. Are we all home?",
       "@townsman All home.",
       "@townswoman All home.",
       "@other|random They're still smiling. Nobody's stopped smiling. And that's not my name on the chair.",
       "@alone They're still smiling. Nobody's stopped smiling. And that's not my name on the chair.",
-      "@clerk We put the lamps out and we read the names, and somebody answers for each one. You're Thomas Ware tonight. It's only a name. He won't mind."
+      "@clerk All settled? Then we'll put the lamps out, and read the names. Somebody answers for each one. You're Thomas Ware tonight. It's only a name. He won't mind."
     ],
-    "see": "The church hall in the town. Every lamp is out and the doors stand open to the snow. People in their coats sit in rows with their hands on their knees, quite at ease, with one small candle on the clerk's table and an old register open beside it. On the back of every chair there is a paper with a name. There are exactly enough empty chairs for you. A row of coats hangs along the wall, more coats than people. Everybody smiles at you, warmly, and goes on smiling a little too long.",
+    "see": "The church hall in the town. The lamps are lit and the doors stand open to the snow. People in their coats sit in rows with their hands on their knees, quite at ease, and an old register lies open on the clerk's table. On the back of every chair there is a paper with a name. There are exactly enough empty chairs for you. A row of coats hangs along the wall, more coats than people. Everybody smiles at you, warmly, and goes on smiling a little too long. Then the lamps go out, all but one small candle on the clerk's table.",
     "choices": [
       {
         "id": "own",
@@ -8454,7 +8539,7 @@
             "text": [
               "@you I'm not Thomas Ware. I'll tell you who I am.",
               "@clerk Please sit down. You'll wake them.",
-              "@other|random And I'm not Ruth, either.",
+              "@other|random And that's not my name, either.",
               "@townsman I'm not him. I'm not. I'm Peter Lund. I drive the school bus. How long have I been sitting here?",
               "@clerk Peter. Sit down."
             ],
@@ -8528,17 +8613,17 @@
       {
         "id": "answer",
         "label": "Sit down, and answer to the name",
-        "hint": "They feed whoever answers. Somebody might like being answered for.",
+        "hint": "They feed whoever answers. Somebody may go on answering.",
         "outcomes": [
           {
             "text": [
               "@clerk Thomas Ware.",
               "@you Here.",
               "@townswoman All home.",
-              "@other|random They've written that down. Look at the top of the page. It says nineteen-eleven.",
-              "@alone They've written that down. It says nineteen-eleven at the top of the page."
+              "@other|random They've written that down. It's the same handwriting. All the way up the page.",
+              "@alone They've written that down. It's the same handwriting. All the way up the page."
             ],
-            "see": "You say it. It costs nothing. A sigh goes along the rows, and somebody puts a warm dish in your lap. The clerk makes a small neat tick. The ink on the rest of the page is brown.",
+            "see": "You say it. It costs nothing. A sigh goes along the rows, and somebody puts a warm dish in your lap. The clerk makes a small neat tick. The whole page is in one hand, and the ink at the top of it is brown.",
             "fx": [
               {
                 "op": "hunger",
@@ -8574,7 +8659,7 @@
           },
           {
             "text": [
-              "@clerk Ruth Ware.",
+              "@clerk Marion Ware.",
               "@actor Here.",
               "@you That's enough now. We're going. {actor}, come on.",
               "@townswoman There's nobody here called that, hon.",
@@ -8684,12 +8769,12 @@
       {
         "id": "lamp",
         "label": "Light the lamp",
-        "hint": "They have put them out for a reason.",
+        "hint": "They put them out for a reason.",
         "outcomes": [
           {
             "text": [
               "@clerk Put it out! They'll see that there's somebody home!",
-              "@you Who will? Who's knocking?",
+              "@us Who will? Who's knocking?",
               "@townswoman We don't answer that. We never answered that.",
               "@other|random How many of them are out there?",
               "@alone That's more than one. How many of them are out there?"
@@ -8722,9 +8807,9 @@
             "text": [
               "@you There. Let's see you.",
               "@other|random Half of them are only coats. It's just coats on chairs.",
-              "@you Then who's been saying it?",
+              "@us Then who's been saying it?",
               "@alone Half of these are only coats. Then who's been saying it?",
-              "@clerk You've spoiled it now. Take your food and go."
+              "@clerk Oh, now you've seen. Never mind. Take something for the road."
             ],
             "see": "In the light the back rows are only coats, buttoned over the chair backs, with a name on each. You counted forty voices. The clerk pushes a box of tins across the table to you without looking up.",
             "fx": [
@@ -8756,11 +8841,25 @@
       {
         "id": "slip",
         "label": "Get your people up and walk out",
-        "hint": "The doors are open. It is dark, and nobody is easy to tell apart.",
+        "hint": [
+          {
+            "if": {
+              "minWatch": 1
+            },
+            "text": "The doors are open, and somebody has been awake to keep count of you."
+          },
+          {
+            "if": {
+              "maxWatch": 0
+            },
+            "text": "The doors are open. It is dark, and nobody is easy to tell apart."
+          }
+        ],
         "outcomes": [
           {
             "text": [
-              "@you Get up. We're going. One, two... Why's everybody gone quiet?",
+              "@us Get up. We're going. One, two... Why's everybody gone quiet?",
+              "@alone I'm going. I'm only going.",
               "@townsman Good night, Thomas. Sleep well!",
               "@us Don't answer him. Keep walking.",
               "@alone Keep walking. Don't answer him."
@@ -8820,7 +8919,8 @@
             "w": 1,
             "cine": "scene",
             "if": {
-              "minCompanions": 2
+              "minCompanions": 2,
+              "maxWatch": 0
             }
           }
         ]
@@ -9700,15 +9800,31 @@
               "@met Both hands. On three.",
               "@you Car's across. Let go and run. Run!",
               "@actor Jump! I've got your hand!",
-              "@you {actor}, the edge! Get back from the edge!",
-              "@you It's just the glove. I've only got the glove."
+              {
+                "if": {
+                  "actorChild": true
+                },
+                "text": [
+                  "@you {actor}, the edge! Get back from the edge!",
+                  "@you It's just the glove. I've only got the glove."
+                ]
+              },
+              {
+                "if": {
+                  "actorChild": false
+                },
+                "text": [
+                  "@you {actor}, the deck! It's coming back up! Get off the edge!",
+                  "@you I've got your hand. I've still got your hand."
+                ]
+              }
             ],
-            "see": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. {cross} {actor} has come back to the edge to catch you, and does. Then the edge goes. You are lying on the road with an empty glove in your hand.",
+            "see": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. {cross} {actor} has come back to the edge to catch you, and does. An adult: the edge of the rising deck catches {actor}. One short, clear shot, then only the faces in the car. A child: nothing is shown. The edge goes, and you are lying on the road with an empty glove in your hand.",
             "fx": [
               {
                 "op": "kill",
                 "who": "actor",
-                "line": "Came back to the edge at the Narrows to catch you, and went in."
+                "line": "Came back to the edge at the Narrows to catch you. Did not get back."
               },
               {
                 "op": "morale",
@@ -11505,9 +11621,7 @@
           {
             "text": [
               "@you The first night. What do you remember?",
-              "@actor The cold. Then you.",
-              "@you Before that.",
-              "@actor Why? What do you remember?"
+              "{recalls}"
             ],
             "see": "{actor} answers without looking away.",
             "fx": [
@@ -11525,7 +11639,11 @@
             "w": 1,
             "cine": "scene"
           }
-        ]
+        ],
+        "requires": {
+          "dayMax": 2
+        },
+        "hideIfLocked": true
       },
       {
         "id": "nothing",
@@ -11591,11 +11709,12 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@you Everybody back in. That's all the gas they had.",
+      "@us Everybody back in. That's all the gas they had.",
+      "@alone That's all the gas they had.",
       "@other|random Where's the kid?",
-      "@you She was asleep.",
+      "@us She was asleep.",
       "@other|random Well, she's not now. She's taken the blanket.",
-      "@alone She's not here. She's taken the blanket."
+      "@alone She was asleep. She's not here now. She's taken the blanket."
     ],
     "see": "A shut-up gas station, late in the afternoon. You have been out of the car for five minutes. The back door is open and the seat is still warm. Small boot prints go off between the pumps, not in any hurry.",
     "choices": [
@@ -11608,7 +11727,7 @@
             "text": [
               "@you Kid! Hey! Kid!",
               "@other|random Her prints go out to the road. Then there's tire marks.",
-              "@you Somebody's picked her up. That's good. That's good, isn't it?",
+              "@us Somebody's picked her up. That's good. That's good, isn't it?",
               "@alone Tire marks. Somebody's picked her up. That's good. That has to be good."
             ],
             "see": "The prints go round the back, stop at a window, and go on out to the road. A car has pulled up there and pulled away again. You stand and look at the marks until you cannot see them any more.",
@@ -11629,7 +11748,8 @@
           {
             "text": [
               "@you Kid! Hey! Oh. Oh, no. The ice. I'm in the water!",
-              "@other|random|you It's only the ditch. Climb! My boot's full. I can't feel my foot."
+              "@other|random It's only the ditch. Climb! Give me your hand!",
+              "@you My boot's full. I can't feel my foot."
             ],
             "see": "You go after a scrap of red at the bottom of the bank. It is a rag on a wire. The ditch under it is not frozen all the way through.",
             "fx": [
@@ -11689,10 +11809,11 @@
         "outcomes": [
           {
             "text": [
-              "@you We can't. It's nearly dark.",
+              "@us We can't. It's nearly dark.",
               "@other|random She's a little kid.",
-              "@you She got out by herself. She took the blanket. She wasn't scared.",
-              "@other|random She didn't even tell us her name."
+              "@us She got out by herself. She took the blanket. She wasn't scared.",
+              "@other|random She didn't even tell us her name.",
+              "@alone It's nearly dark. I can't. She got out by herself. She took the blanket. She wasn't scared."
             ],
             "see": "You sound the horn, three times, and wait after each. Then you drive. For the rest of the day somebody keeps turning round to look at the seat.",
             "fx": [
