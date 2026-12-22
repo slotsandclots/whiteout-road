@@ -70,6 +70,10 @@
   "coat_conrad": {"like": "rider2", "tint": {"Top": [0.045, 0.047, 0.055], "Bottom": [0.05, 0.05, 0.055]}, "hair": {"melanin": 0.3, "white": 0.4}, "mood": "glad"},
   "coat_june": {"like": "rider2", "tint": {"Top": [0.025, 0.025, 0.03], "Bottom": [0.05, 0.05, 0.055]}, "hair": {"melanin": 0.3, "white": 0.4}, "mood": "glad"},
   "coat_emil": {"like": "rider2", "tint": {"Top": [0.015, 0.015, 0.018], "Bottom": [0.05, 0.05, 0.055]}, "hair": {"melanin": 0.3, "white": 0.4}, "mood": "glad"},
+  "kid_rust": {"like": "rider4", "tint": {"Top": [0.3, 0.09, 0.03], "Bottom": [0.08, 0.08, 0.1]}, "hair": {"melanin": 0.7, "white": 0}},
+  "kid_navy": {"like": "rider1", "tint": {"Top": [0.03, 0.05, 0.14], "Bottom": [0.1, 0.09, 0.07]}, "hair": {"melanin": 0.75, "white": 0}},
+  "kid_green": {"like": "rider3", "tint": {"Top": [0.05, 0.16, 0.07], "Bottom": [0.07, 0.07, 0.09]}, "hair": {"melanin": 0.35, "white": 0}},
+  "kid_yellow": {"like": "rider2", "tint": {"Top": [0.42, 0.28, 0.04], "Bottom": [0.09, 0.1, 0.14]}, "hair": {"melanin": 0.3, "white": 0}},
   "kiddiner": {"like": "rider2", "tint": {"Top": [0.42, 0.4, 0.35], "Bottom": [0.1, 0.12, 0.17]}, "hair": {"melanin": 0.4, "white": 0}},
   "roadkid": {"like": "rider2", "tint": {"Top": [0.17, 0.035, 0.3], "Bottom": [0.15, 0.03, 0.27]}, "hair": {"melanin": 0.4, "white": 0}}
  }

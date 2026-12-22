@@ -239,7 +239,7 @@ struct FWREnding
 		const FString Who = First != INDEX_NONE && Party.Contains(Lines[First].Speaker) ? Lines[First].Speaker : FString();
 		if (Who.IsEmpty()) { return; }
 		const bool bCatchUp = Id == TEXT("arrived");
-		InCar(FVector(bTall ? 740 : 860, -170, 0));
+		InCar(FVector(bTall ? 740 : 860, bTall ? -270 : -170, 0));
 		S.Name = TEXT("save me a seat");
 		TArray<FString> Going; for (const FString& P : Party) { if (P != Who) { Going.Add(P); } } Going.Add(TEXT("player")); Going.Add(Who); // the order they walk in
 		TArray<FMoPlayer*> Walk, Mates;
@@ -267,11 +267,15 @@ struct FWREnding
 		if (Next < Glove)
 		{
 			const float Pierside = T;
-			float Long = 0.8f; for (int32 i = Next; i < Glove; ++i) { Long += 1.6f + 0.055f * Lines[i].Text.Len(); }
+			// what is said about the engine is said in the car, so not here: it is on the page
+			const auto InCarOnly = [](const FWRLine& L) { return L.Text.Contains(TEXT("open a door")); };
+			float Long = 0.8f; for (int32 i = Next; i < Glove; ++i) { if (!InCarOnly(Lines[i])) { Long += 1.6f + 0.055f * Lines[i].Text.Len(); } }
 			Line(Pierside, 78.f, FMath::Max(1240., 2020. - 78. * Long));
 			Still(Pierside, W(2420, -120, 60 + 154), W(1700, 48, 60 + 122), 36.f);
 			D.AddPointLight(D.Root, W(2060, -150, 370), FLinearColor(1.f, 0.78f, 0.52f), 40.f, 1000.f, true);
-			T = Until(TEXT("glove"), Pierside + 0.4f) + 0.2f;
+			T = Pierside + 0.4f;
+			while (Next < Glove) { if (InCarOnly(Lines[Next])) { ++Next; } else { T = Say(T) + 0.2f; } }
+			T = FMath::Max(T + 0.2f, Pierside + 3.f);
 		}
 		const float Ramp = T;
 
@@ -802,12 +806,24 @@ struct FWREnding
 			const float On = T; const int32 Before = All.Num(); const bool bLeft = Shot % 2 != 0;
 			if (!bOurs && Shot >= Alone)
 			{
-				if (!Called) { Still(On, W(1090, -10, 164), W(600, -34, 118), 52.f); }
+				if (!Called)
+				{
+					// everybody who calls stands there from the cut on, and whoever came with them
+					Still(On, W(1090, -10, 164), W(600, -34, 118), 52.f);
+					const auto Stands = [&](const TCHAR* Look, float Size) { const int32 At1 = All.Num(); FMoPlayer* P = Extra(Look, Size); MoPlace(*P, On, Behind(At1), 0.f); P->From = On; };
+					int32 Many = 0;
+					for (int32 i = Next; i < Voices && Many < Calls; ++i)
+					{
+						const FFace* Caller = nullptr; for (const FFace& F : Faces) { if (Lines[i].Speaker == F.Voice) { Caller = &F; } }
+						if (!Caller || Party.Contains(Lines[i].Speaker)) { continue; }
+						const bool bBen = Lines[i].Text.Contains(TEXT("Ben Avery"));
+						Stands(bBen ? TEXT("kid_green") : Caller->Look, bBen ? 0.8f : Caller->Size);
+						if (bBen) { Stands(TEXT("kid_yellow"), 0.68f); }
+						if (Lines[i].Speaker == TEXT("paramedic")) { Stands(TEXT("queue_man"), 1.f); } // on his feet
+						++Many;
+					}
+				}
 				if (Called >= Calls) { ++Next; continue; } // too many for one evening: they are on the page
-				const bool bBen = Lines[Next].Text.Contains(TEXT("Ben Avery"));
-				FMoPlayer* P = Extra(Face->Look, bBen ? 0.8f : Face->Size);
-				MoPlace(*P, On, Behind(Before), 0.f); P->From = On;
-				if (bBen) { FMoPlayer* Lily = Extra(TEXT("roadkid"), 0.68f); MoPlace(*Lily, On, Behind(Before + 1), 0.f); Lily->From = On; }
 				T = Say(On + (Called ? 0.f : 0.5f)) + 0.05f;
 				++Called;
 				continue;
@@ -821,7 +837,7 @@ struct FWREnding
 				const FFace* Now = nullptr; for (const FFace& F : Faces) { if (Name == F.Voice) { Now = &F; } }
 				const bool bBen = Lines[Next].Text.Contains(TEXT("Ben Avery"));
 				const float Size = Now ? (bBen ? 0.8f : Now->Size) : 1.f;
-				FMoPlayer* P = bOurs ? D.BorrowPlayer(Name) : Extra(Now->Look, Size);
+				FMoPlayer* P = bOurs ? D.BorrowPlayer(Name) : Extra(bBen ? TEXT("kid_green") : Now->Look, Size);
 				const FVector2D Up = At(792, bPair ? (k ? 12 : -80) : -34);
 				const float Step = On + 0.9f * k;
 				if (P)
@@ -830,9 +846,10 @@ struct FWREnding
 					Come1(P, On, Up, (bPair ? k == 1 : bLeft) ? 150 : -150);
 				}
 				Low = FMath::Min(Low, Size);
-				// a father and his three
-				if (Name == TEXT("market_father")) { static const FVector Kid[3] = { { 764, 28, 0.7 }, { 752, -98, 0.6 }, { 726, 74, 0.78 } }; for (int32 i = 0; i < 3; ++i) { FMoPlayer* C = Extra(i == 1 ? TEXT("roadkid") : TEXT("kiddiner"), (float)Kid[i].Z); C->From = On; Come1(C, On, At(Kid[i].X, Kid[i].Y), bLeft ? 150 : -150); } Low = 0.8f; }
-				if (bBen) { FMoPlayer* Lily = Extra(TEXT("roadkid"), 0.66f); Lily->From = On; Come1(Lily, On, At(764, 28), bLeft ? 150 : -150); }
+				// a father and his three: their mother and two children
+				if (Name == TEXT("market_father")) { static const FVector Kid[3] = { { 748, 36, 0.96 }, { 780, -86, 0.66 }, { 806, 18, 0.74 } }; static const TCHAR* const Kin[3] = { TEXT("townswoman"), TEXT("kid_rust"), TEXT("kid_navy") }; for (int32 i = 0; i < 3; ++i) { FMoPlayer* C = Extra(Kin[i], (float)Kid[i].Z); C->From = On; Come1(C, On, At(Kid[i].X, Kid[i].Y), bLeft ? 150 : -150); } Low = 0.8f; }
+				if (Name == TEXT("paramedic")) { FMoPlayer* Mate = Extra(TEXT("queue_man"), 1.f); Mate->From = On; Come1(Mate, On, At(740, 44), bLeft ? 150 : -150); } // on his feet
+				if (bBen) { FMoPlayer* Lily = Extra(TEXT("kid_yellow"), 0.66f); Lily->From = On; Come1(Lily, On, At(764, 28), bLeft ? 150 : -150); }
 				T = Say(FMath::Max(T + (k ? 0.05f : 0.7f), Step)) + (k || !bPair ? 0.2f : 0.f);
 			}
 			// two places for the camera, one after the other
