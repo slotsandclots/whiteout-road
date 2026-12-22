@@ -1,15 +1,19 @@
 # Sound
 
-`make_sounds.py` makes every storm, engine, step, crash and piece of music in the game out of noise and sines. No recordings, so no licences.
+Two scripts fill the same folder:
+
+- `recordings/cut.py` cuts the storms, engines, crashes, glass, creaking metal and the ship's horn from real recordings, all CC0. `recordings/list.json` names them and `recordings/fetch.ps1` downloads them (about 70 MB, not in the repository). They must be 32 kHz mono wav: `ffmpeg -i x.wav -ac 1 -ar 32000 out/x.wav`.
+- `make_sounds.py` makes everything else, for now, out of noise and sines.
+
 It needs Python with numpy and scipy (`pip install numpy scipy`); the game itself does not, because the files are in the repository.
 
     python tools/sound/make_sounds.py                 all of them, about a minute
-    python tools/sound/make_sounds.py crash_bus wind3   only these
+    python tools/sound/make_sounds.py belt bell   only these
 
 Out come `WhiteoutRoad/Content/Audio/Sfx/<name>.wav` (mono IMA ADPCM, about 9 MB together) and `index.json`, which says how loud (`gain`) and how wide each one is played.
 The same script always makes the same sounds.
 
-One sound is not made here: `di_laugh` is acted laughter from the voice tool, put together by `mix_laugh.py`. `make_sounds.py` leaves it alone.
+`di_laugh` is made by neither script. It is acted laughter from the voice tool, put together by `mix_laugh.py`. `make_sounds.py` leaves alone what it does not make.
 
 `synth.py` holds the building blocks. Loops are built on a circle, so they close without a seam.
 

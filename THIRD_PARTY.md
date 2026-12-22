@@ -26,3 +26,12 @@ On the developer's PC only (git-ignored); not in this repository. See `ART.md`.
 | --- | --- | --- |
 | Tileable Forest Road, by Serkan CINAR | Fab | Creative Commons Attribution (CC BY). **A released game must credit the author.** |
 | City Sample Vehicles, City Sample Crowds, by Epic Games | Fab | For use in Unreal Engine projects only |
+
+## Sound recordings in the game
+
+Cut and mixed by `tools/sound/recordings/cut.py`; the results are in `WhiteoutRoad/Content/Audio/Sfx/`. All are CC0 (public domain): no payment and no credit needed.
+
+| What | Source | Licence |
+| --- | --- | --- |
+| Crash, metal, glass, bus, skid | USC Cinema and Sunset Editorial sound libraries: https://archive.org/details/SSE_Library_METAL, SSE_Library_VEHICLES, SSE_Library_GLASS, GOLD_TAPE_26_Crashes | CC0 |
+| Storm outdoors and from inside, mirror, ship's horn | BigSoundBank by Joseph Sardin: https://bigsoundbank.com (sounds 1450, 1714, 0387, 0261) | CC0 |
