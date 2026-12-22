@@ -112,7 +112,9 @@ fl_=trim[3][0][:225].reshape(15,15,3); c=fl_[7,3]; zipP.append(disc(c,nR[surf.qu
 Tr=concat([collar]+trim+zipP); body=concat(canvas)
 back=lambda X:(X[0],lambda w:skin(X[0],w,arms,True))
 for nm,X,m in(('jacket',body,'M_Walt_Jacket'),('jackettrim',Tr,'M_Walt_JacketTrim')):
-    Pa=skin(X[0],X[3],arms,True); store(nm,Pa,X[1],X[2],X[3],m); print(nm,len(X[0]),sum(len(f)-2 for f in X[1]))
+    Pa=skin(X[0],X[3],arms,True)
+    if nm=='jacket': A2=np.vstack([A0,A0-normals(A0,F)*.0055]); Pa=armpit(Pa,A2,F,None)
+    store(nm,Pa,X[1],X[2],X[3],m); print(nm,len(X[0]),sum(len(f)-2 for f in X[1]))
 # --- textures -------------------------------------------------------------
 SZ=2048
 seamd=np.minimum(np.abs(al-.035)+(fq[:,0]<.205)*1,1)

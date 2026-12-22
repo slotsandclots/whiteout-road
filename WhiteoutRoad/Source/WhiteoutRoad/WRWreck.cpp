@@ -174,7 +174,12 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 			C->SetSkeletalMeshAsset(Mesh);
 			C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			C->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-			if (!Base) { Base = C; C->SetRelativeRotation(FRotator(0, -90, 0)); } // characters are authored facing +Y
+			if (!Base)
+			{
+				Base = C;
+				C->SetRelativeRotation(FRotator(0, -90, 0)); // characters are authored facing +Y
+				if (P.Has(TEXT("size"))) { C->SetRelativeScale3D(FVector(P[TEXT("size")].N())); } // all bodies are the tall ones; a child is smaller
+			}
 			if (Name == TEXT("Face"))
 			{
 				// the head has a rig of its own: it follows the neck of the body it hangs on and drives the face

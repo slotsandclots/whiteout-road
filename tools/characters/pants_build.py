@@ -12,7 +12,9 @@ for M_ in(None,arms):                                    # stay under the jacket
             q,nn,_x,d=bv.find_nearest(Vector(R[i])); sd=(Vector(R[i])-q).dot(nn)
             if sd>-.012 and d<.06: R[i]-=np.array(nn)*(sd+.012)
         R=np.where((A[:,2]>.86)[:,None],lap(R,F,2,.4)[0],R)
-n=normals(R,F); hemd=A[:,2]-.055; R2=R+n*(.0016*np.clip(1-np.abs(hemd-.014)/.016,0,1)**.5)[:,None]
+mid=(np.abs(R[:,0])<.012)&(np.abs(R[:,1]+.02)<.09)&(R[:,2]<.95); web=R[mid,2].min(); L_=V[int(D['sizes'][0]):int(D['sizes'][:2].sum())]; cr=L_[(np.abs(L_[:,0])<.008)&(L_[:,2]>.5),2].min()-.004; print('crotch cloth',round(web,3),'body',round(cr,3))
+lift=max(0,cr-web); R[:,2]+=lift*np.exp(-(R[:,0]/.040)**2)*np.clip((cr+.12-R[:,2])/(.12+lift),0,1)*(R[:,2]>web-.12); A=A.copy()       # the cloth between the thighs goes up to where the legs part
+R=trouser_folds(A,R,F,1.5*np.clip((1.0-A[:,2])/.04,0,1)); n=normals(R,F); hemd=A[:,2]-.055; R2=R+n*(.0016*np.clip(1-np.abs(hemd-.014)/.016,0,1)**.5)[:,None]
 fc=np.array([A[list(f)].mean(0) for f in F]); sx=fc[:,0]>0; lx=np.interp(fc[:,2],[.05,.5,.93],[.141,.123,.10]); yy=np.interp(fc[:,2],[.05,.5,.93,1.08],[.02,-.02,-.02,-.03]); reg=sx*2+(fc[:,1]<yy)
 uv=unwrap(R2,F,reg); d0=hemd[np.array([f[0] for f in F])]; X=thick(R2,F,uv,w,.0035,d0<.05); store('pants',X[0],X[1],X[2],X[3],'M_%s_Pants'%WHO.title()); print('pants',len(X[0]),sum(len(f)-2 for f in X[1]))
 SZ=2048; ax=np.abs(A[:,0]); sidey=A[:,1]-np.interp(A[:,2],[.05,.5,.93,1.08],[.02,-.02,-.02,-.03])
@@ -26,6 +28,6 @@ backp=np.where((y>.06),np.maximum(L(np.maximum(np.abs(x-.095)/.062,np.abs(z-.93)
 ln=np.maximum.reduce([np.where(sm<.5,np.maximum(L(sm,.003),L(sm,.009)),0)*outer,wb,hem,kn,pk,fly,backp]); g=np.exp(-(sm/.0013)**2); cs=np.where((np.abs(p[...,0])<.02)&(z>.80),np.abs(p[...,0]-.001),1); g=np.maximum(g,np.exp(-(cs/.0013)**2)); ln=np.maximum(ln,np.where(z<.875,L(cs,.004),0))
 th=noise(SZ,.7,21,(.7,3)); pu=noise(SZ,12,22)*np.clip(np.exp(-sm/.02)+np.exp(-np.abs(z-.07)/.02),0,1); fade=np.clip(np.exp(-((z-.53)/.09)**2-((x-lxx)/.045)**2)*front*.8+.5*np.exp(-((z-.78)/.12)**2-((x-lxx)/.05)**2)*front+.12*noise(SZ,60,23),0,1)
 dirt=np.clip(np.exp(-(z-.05)/.09)*.8+.25*np.clip(noise(SZ,35,24),0,2)*(z<.6),0,1)
-base,pale=[np.array(c) for c in {'walt':((.022,.027,.036),(.085,.095,.11)),'toby':((.036,.058,.098),(.19,.25,.32))}[WHO]]; col=base*(1+.16*th+.10*noise(SZ,90,25))[...,None]+(pale-base)*(.55*fade+.12*np.clip(pu,0,1))[...,None]; col=col+(np.array([.055,.045,.036])-col)*(.5*dirt)[...,None]
+base,pale=[np.array(c) for c in {'walt':((.022,.027,.036),(.085,.095,.11)),'toby':((.036,.058,.098),(.19,.25,.32)),'dale':((.040,.032,.022),(.11,.092,.066))}.get(WHO,((.018,.018,.020),(.05,.05,.055)))]; col=base*(1+.16*th+.10*noise(SZ,90,25))[...,None]+(pale-base)*({'walt':.20,'toby':.34}.get(WHO,.25)*fade+.10*np.clip(pu,0,1))[...,None]; col=col+(np.array([.055,.045,.036])-col)*(.5*dirt)[...,None]
 st=ln*(np.sin((p.sum(-1))*2*np.pi/.0042)>-.3); col=col*(1-.5*g-.25*ln)[...,None]+np.array([.20,.13,.06])*.45*st[...,None]
 save(WHO.title()+'_Pants',col,.00009*th-.0008*ln-.0014*g+.0003*pu+.0006*knee,np.clip(.9-.05*fade,0,1),tx)

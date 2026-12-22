@@ -40,7 +40,7 @@ def slab(t0,t1,z0,z1,off,h,uv,n=5,m=7,tip=False):
     if (normals(P,F)@d).sum()<0: F=[f[::-1] for f in F]
     U=np.array([(uv[0]+uv[2]*(x//m)/(n-1),uv[1]+uv[3]*(x%m)/(m-1)) for f in F for x in f]); return thick(P,F,U,near(P),h)
 arc=lambda m,t:m/np.interp(t%(2*np.pi),th,r,period=2*np.pi)
-for t in(.42,1.15,1.95,math.pi,-1.95,-1.15,-.42): w=arc(.006,t); pieces.append(slab(t-w,t+w,-wbh-.004,wbh+.003,.0085,.0022,(.02,.90,.10,.06),3,7))
+for t in(.42,1.15,-1.15,-.42): w=arc(.006,t); pieces.append(slab(t-w,t+w,-wbh-.004,wbh+.003,.0085,.0022,(.02,.90,.10,.06),3,7))
 # belt end that comes through the buckle, then the keeper
 pieces.append(slab(arc(.018,0),arc(.125,0),-bh*.93,bh*.93,.0086,.0032,(.05,.70,.16,.08),12,7,True)); pieces.append(slab(arc(.040,0),arc(.050,0),-bh-.002,bh+.002,.0118,.0022,(.30,.71,.02,.06),3,7))
 def tube(pts,rad_,closed=True,k=8):
@@ -55,7 +55,15 @@ fr=[]; W2,H2=.021,.0245
 for q in range(28):
     a=2*math.pi*q/28; e=.42; x=W2*np.sign(math.cos(a))*abs(math.cos(a))**e; z=H2*np.sign(math.sin(a))*abs(math.sin(a))**e; fr.append(surf(arc(x,0),.0150,z))
 pieces.append(tube(fr,.0027)); pieces.append(tube([surf(arc(-.021+.042*k/7,0),.0165+.0012*math.sin(math.pi*k/7),0) for k in range(8)],.0019,False))
-X=concat(pieces); store('belt',X[0],X[1],X[2],X[3],'M_Walt_JacketTrim'); print('belt',len(X[0]),sum(len(f)-2 for f in X[1]))
+X=list(concat(pieces)); from mathutils.bvhtree import BVHTree
+JF=[tuple(dict.fromkeys(f)) for f in JZ['F'].tolist()]; JF=[f for f in JF if max(f)<len(JP)]; arms=pose({'upperarm_l':((0,1,0),28),'upperarm_r':((0,1,0),-28),'lowerarm_l':((0,1,0),-4),'lowerarm_r':((0,1,0),4)}); under=np.nonzero(dA(ang(X[0]),0)>.62)[0]
+for M_ in(None,arms):                                  # everything the coat covers stays well under it
+    q=JP if M_ is None else skin(JP,JZ['W'][:len(JP)],M_); bv=BVHTree.FromPolygons([tuple(p) for p in q],JF)
+    for _ in range(3):
+        for i in under:
+            h,n,_x,d=bv.find_nearest(Vector(X[0][i])); sd=(Vector(X[0][i])-h).dot(n)
+            if d<.07 and sd>-.018: X[0][i]-=np.array(n)*(sd+.018)
+store('belt',X[0],X[1],X[2],X[3],'M_Walt_JacketTrim'); print('belt',len(X[0]),sum(len(f)-2 for f in X[1]))
 # --- trousers: what the waistband covers goes, the rest runs up under it
 def edge(P): a=ang(P)%(2*np.pi); return np.interp(a,th,r,period=2*np.pi),np.interp(a,th,zc,period=2*np.pi)
 F=[tuple(dict.fromkeys(f)) for f in Z['F'].tolist()]; uv=Z['uv']; R_,zz=edge(PP); R0=rad(PP); k=np.clip((PP[:,2]-(zz-wbh-.055))/.05,0,1); k=k*k*(3-2*k); inn=np.arange(len(PP))>=nk; tgt=R_+.0015-.0035*inn; nr=R0+(tgt-R0)*k; PP[:,:2]=C+(PP[:,:2]-C)*(nr/R0)[:,None]
