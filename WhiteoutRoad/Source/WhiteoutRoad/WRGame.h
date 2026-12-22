@@ -56,6 +56,8 @@ struct FWRCtx
 	// both point into the data files
 	const FWRJ* Secret = nullptr;
 	const FWRJ* Friend = nullptr;
+	/** The one you left who is back got something wrong. */
+	bool bOdd = false;
 	/** Whose own words these are: they may speak although they are not in the car. */
 	FString Own;
 	/** Who speaks for the one waiting at the bridge, if it is not a companion you left. */
@@ -166,6 +168,8 @@ private:
 	FString OpeningId;
 	uint32 Seed = 1;
 	uint32 RngState = 1;
+	/** Everything about "one over" draws from here, never from the run's own numbers. */
+	uint32 SnowState = 1;
 
 	// ----- state (S in the reference) -----
 	int32 Day = 0;
@@ -202,6 +206,14 @@ private:
 	FString MetBehind;
 	/** You held the bridge and the car went on without you. */
 	bool bStayed = false;
+	/** One over: the companion who is not who they were, and where it happened ("opening" or "left"). Only the last page may show it. */
+	FString OneOver, OverWhere;
+	/** Somebody left behind who came back as one over, until they get in. */
+	FString LeftOver;
+	TArray<FString> SignsUsed;
+	int32 SignDay = 0, AsideDay = 0;
+	/** The marshal has asked how many you are. */
+	bool bCounted = false;
 	/** The event that follows the one being played. */
 	FString NextEvent;
 
@@ -306,5 +318,13 @@ private:
 	void AddRoad(FWRScreen& S) const;
 	void EndArrival();
 	void EndStayed();
+	TArray<FString> ComeIn(const FWRCtx& Ctx) const;
+	void Gate();
+	void Aside();
+	bool OverAboard() const { return !OneOver.IsEmpty() && Party.Contains(OneOver); }
+	void ChooseOver();
+	TArray<FString> Signs();
+	void AddTruth(FWRScreen& S) const;
+	void PutOut(const FString& Id, const FString& Line, TArray<FString>& Notes);
 	void EndFail();
 };

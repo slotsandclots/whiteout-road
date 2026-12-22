@@ -2,6 +2,7 @@
 // Usage: node reference/impact.js [runs] [opening|all] [forks]
 // 1. Styles: the same seeds played by a careful, a sensible, a skilled, a kind, a cold and a random player, and by one who has learned the game:
 //    "learned" has played thousands of runs, remembers how often each answer in each scene ended well, and takes the best one. It shows safe answers.
+//    "thoughtful" reads every hint, counts the odd things people say and acts on them.
 // 2. Losses: what each companion lost after the opening died of, and whether the player had any say in who it was.
 // 3. Forks: at a choice, the same run is continued many times from every open option. The choice "matters" if one
 //    companion's chance of reaching the coast, or the player's own, differs by at least 25 points between two
@@ -30,7 +31,22 @@ function decide(g, style, r) {
     const open = s.choices.filter(c => !c.locked); if (open.length === 1) return open[0].id;
     if (style === 'random') return any(open).id;
     const chore = open.find(c => /^treat_|^repair$/.test(c.id)) || open.find(c => c.id === 'board' || (c.id === 'take' && g.S.phase === 'opening')); if (chore) return chore.id;
-    if (style === 'learned') {
+    if (style !== 'learned') { // somebody in the car may not be who they were: count what each of them has let slip
+      const slips = id => g.P(id).flags.signs || 0; const top = g.comps().reduce((a, b) => (a && slips(a) >= slips(b) ? a : b), null); const n = top ? slips(top) : 0;
+      const gate = open.find(c => c.id === 'gate_all');
+      if (gate) return style === 'kind' || n < (style === 'cold' ? 1 : 2) ? 'gate_all' : 'gate_' + top;
+      if (s.title.endsWith(': aside')) return top ? 'aside_' + top : 'back';
+      if (s.title === 'A word') return n >= 3 ? 'out' : 'remember';
+      const aside = open.find(c => c.id === 'aside');
+      if (aside) { if (style === 'thoughtful' && (n >= 3 || (n >= 1 && !g.P(top).flags.asked))) return 'aside'; open.splice(open.indexOf(aside), 1); }
+      if (style === 'thoughtful') { // reads every hint and weighs it; at the bridge a trusted friend, if nothing seems wrong with them
+        const bridge = g.S.node === g.D.map.goal; const hold = g.resolve('highBond', {})[0];
+        const list = bridge ? ['together', ...(hold && slips(hold) < 2 ? ['offer'] : []), 'thank', 'order', 'own', 'jam', ...(g.S.carCond >= 2 ? ['jump'] : []), 'offer'] : SKILLED;
+        const best = list.map(id => open.find(c => c.id === id)).find(Boolean); if (best) return best.id;
+        const calm = open.filter(c => !BAD.includes(c.id) && !RISKY.includes(c.id)); if (calm.length) return any(calm).id;
+      }
+    }
+    if (style === 'learned') { if (s.title.endsWith(': aside')) open.pop(); // no way back: it would go round for ever
       const table = learned[g.D.opening.id]; const key = c => s.title + '/' + c.id + '/' + Math.min(2, g.S.carCond); const score = c => { const t = table[key(c)]; return t ? t[0] / t[1] : 1; };
       const x = learning && r() < 0.2 ? any(open) : open.reduce((a, b) => (score(b) > score(a) ? b : a)); if (learning) learning.push(key(x)); return x.id;
     }
@@ -74,26 +90,27 @@ function play(opening, seed, style, r, script, spy) {
   g.log = log; return g;
 }
 const crewOf = g => g.D.companions.map(c => c.id);
-const home = g => ['arrived', 'what_you_ate'].includes(g.screen.result); // you got there
+const home = g => ['arrived', 'what_you_ate'].includes(g.screen.result); // you got there, and nothing came with you
 const carHome = g => home(g) || g.screen.result === 'you_stayed'; // the people in the car got there
-function cause(line) { if (/Starved/.test(line)) return 'hunger'; if (/^Died of/.test(line)) return 'untreated wound or fever'; if (/Walked off/.test(line)) return 'deserted'; return 'an event'; }
+function cause(line) { if (/^Put out|^Left on the dock/.test(line)) return 'you sent them away'; if (/Starved/.test(line)) return 'hunger'; if (/^Died of/.test(line)) return 'untreated wound or fever'; if (/Walked off/.test(line)) return 'deserted'; return 'an event'; }
 
 if (!forks) for (const op of openings) {
   console.log(`\n== ${op}, ${runs} runs of each style`);
   learn(op, 6000);
-  for (const style of ['careful', 'sensible', 'skilled', 'learned', 'kind', 'cold', 'random']) {
+  for (const style of ['careful', 'sensible', 'thoughtful', 'skilled', 'learned', 'kind', 'cold', 'random']) {
     const res = {}; const how = {}; let took = 0, back = 0, lossless = 0, all = 0, arrived = 0; const endings = {};
     for (let i = 1; i <= runs; i++) {
       let aboard = null; const seed = (i * 7919) >>> 0;
       const g = play(op, seed, style, rng(seed ^ 0x51ED), null, q => { if (!aboard && q.S.day === 1) aboard = new Set(q.S.party); });
       res[g.screen.result] = (res[g.screen.result] || 0) + 1; aboard = aboard || new Set(); took += aboard.size;
+      if (g.S.oneOver) aboard.delete(g.S.oneOver); // nobody could have brought that one home
       const h = carHome(g); arrived += h; if (h) back += g.comps().length;
       if (h && [...aboard].every(id => g.P(id).alive)) { lossless++; if (home(g)) all++; }
       for (const id of aboard) if (!g.P(id).alive) { const l = g.S.ledger.find(x => x.name === g.P(id).name); const c = l ? cause(l.line) : 'other'; how[c] = (how[c] || 0) + 1; }
       if (h) { const k = g.screen.epilogues.map(e => e.id).join(',') + '|' + (g.screen.player || '').slice(0, 24); endings[k] = 1; }
     }
     const pc = n => (100 * n / runs).toFixed(0) + '%';
-    console.log(`${style.padEnd(8)} car reached the coast ${pc(arrived)}, with everyone who got in ${pc(lossless)}, you as well ${pc(all)}; of ${(took / runs).toFixed(2)} taken, ${(back / runs).toFixed(2)} got there. endings: ${Object.entries(res).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + pc(n)).join(', ')}`);
+    console.log(`${style.padEnd(10)} car reached the coast ${pc(arrived)}, with everyone who got in ${pc(lossless)}, you as well ${pc(all)}; of ${(took / runs).toFixed(2)} taken, ${(back / runs).toFixed(2)} got there. endings: ${Object.entries(res).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + pc(n)).join(', ')}`);
     console.log(`         companions lost on the way, per 100 runs: ${Object.entries(how).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + (100 * n / runs).toFixed(0)).join(', ') || 'none'}`);
   }
 }

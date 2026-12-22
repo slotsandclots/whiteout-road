@@ -16,7 +16,8 @@
         "@you Three cylinders. Just to the gate. There. You can stop now."
       ],
       [
-        "@you One headlight and no mirrors. We made it, though. Look at the state of you."
+        "@us One headlight and no mirrors. We made it, though. Look at the state of you.",
+        "@alone One headlight and no mirrors. It got me here."
       ],
       [
         "@you It's dented, it's filthy, and it still goes straight."
@@ -32,7 +33,7 @@
         "@marshal Is that seat for somebody?"
       ],
       "few": [
-        "@marshal How many? And those seats? Were they always empty?",
+        "@marshal And those seats? Were they always empty?",
         "@you No."
       ],
       "full": [
@@ -51,6 +52,20 @@
       "pickup": "The pickup comes down the hill road with snow packed a foot deep in the bed.",
       "cruiser": "The cruiser comes down the hill road, light bar dark, and for a moment the crowd at the gate parts for it out of habit.",
       "snowplow": "The plow comes down the hill road with its blade up, pushing a bow wave of slush ahead of it."
+    },
+    "gate": {
+      "ask": [
+        "@marshal How many? I have to hear you say it."
+      ],
+      "all": "All of us.",
+      "allHint": "If one of you isn't who they were, it comes aboard with you.",
+      "one": "Everyone but {actor}.",
+      "oneHint": "You may be wrong. The ferry does not come back.",
+      "wait": [
+        "@actor It's all right. I'll wait here.",
+        "@marshal Go through. Don't look back at them."
+      ],
+      "line": "Left on the dock at Port Ansel."
     }
   },
   "ledger": {
@@ -119,7 +134,7 @@
       },
       "text": [
         "@grey Thank you, Mr. Pell.",
-        "@you Don't turn round. Just look at the hills."
+        "@you Don't turn around. Just look at the hills."
       ]
     },
     {
@@ -152,13 +167,26 @@
         "@you We could all get the same boat.",
         "@you No. No, I suppose not."
       ]
+    },
+    {
+      "id": "one_over",
+      "title": "One over",
+      "if": {
+        "overAboard": true
+      },
+      "replacesEpilogues": true,
+      "text": [
+        "@passenger Is there a window open?",
+        "@you No.",
+        "@passenger Then why's it snowing in here?"
+      ]
     }
   ],
   "fail": {
     "starved": {
       "title": "The last morning",
       "stage": "car_interior",
-      "line": "Never woke up in the driver's seat on day {day}, with the keys in your hand.",
+      "line": "Died in the driver's seat on the morning of day {day}.",
       "text": [
         "@you I'll have mine later. I said that yesterday.",
         "@you I can't lift my arm. That's funny. Look at the frost. Look at that."
@@ -246,5 +274,16 @@
         "@passenger A carton for the car key. You're keeping the ring it was on? Suit yourself."
       ]
     ]
+  },
+  "over": {
+    "left": "Found where you left them.",
+    "found": {
+      "wreck": "Found at the bus, the first night.",
+      "avalanche": "Found at the lodge, the first night.",
+      "checkpoint": "Found at the checkpoint, the first night.",
+      "hospital": "Found at St. Brennock's, the first night.",
+      "iceroad": "Found at the north landing, the first night.",
+      "funeral": "Found at the church, the first night."
+    }
   }
 }

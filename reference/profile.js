@@ -7,7 +7,7 @@
 // nobody else in the car. fever: companions lost to sickness. emptyTank: runs in which the tank ran dry.
 // saved: companions brought to the coast. ledger: names left behind.
 const COUNTERS = ['runs', 'arrived', 'alone', 'fever', 'emptyTank', 'saved', 'ledger'];
-const ARRIVED = ['arrived', 'what_you_ate'];
+const ARRIVED = ['arrived', 'what_you_ate', 'one_over'];
 
 class Profile {
   constructor(data) {

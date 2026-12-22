@@ -9,7 +9,7 @@ namespace
 {
 	const TCHAR* WRCounters[] = { TEXT("runs"), TEXT("arrived"), TEXT("alone"), TEXT("fever"), TEXT("emptyTank"), TEXT("saved"), TEXT("ledger") };
 
-	bool WRReachedCoast(const FString& Result) { return Result == TEXT("arrived") || Result == TEXT("what_you_ate"); }
+	bool WRReachedCoast(const FString& Result) { return Result == TEXT("arrived") || Result == TEXT("what_you_ate") || Result == TEXT("one_over"); }
 
 	FString WRQuote(const FString& S)
 	{
