@@ -25,7 +25,7 @@ def unwrap(P,F,region,margin=.004):
     for e in bm.edges:
         lf=e.link_faces; e.seam=bool(len(lf)==2 and region[lf[0].index]!=region[lf[1].index])
     bm.to_mesh(o.data); bm.free(); o.data.uv_layers.new(name='DiffuseUV'); active(o)
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='ANGLE_BASED',margin=margin); bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='MINIMUM_STRETCH' if WHO=='player' else 'ANGLE_BASED',margin=margin); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=margin); bpy.ops.object.mode_set(mode='OBJECT')
     uv=np.empty(len(o.data.loops)*2); o.data.uv_layers[0].data.foreach_get('uv',uv); bpy.data.objects.remove(o); return uv.reshape(-1,2)
 def tris(F,ang=None):
