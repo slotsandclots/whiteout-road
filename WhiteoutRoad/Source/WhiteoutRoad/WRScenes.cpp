@@ -698,7 +698,20 @@ void AWRDirector::BuildSceneFire(USceneComponent* Parent, const FWRJ& J)
 	USceneComponent* G = AddGroup(Parent, FVector(J[TEXT("at")][0].N(), J[TEXT("at")][1].N(), ScNum(J, TEXT("z"), 0.f)));
 	const float Wide = ScNum(J, TEXT("logs"), 110.f), Cd = ScNum(J, TEXT("cd"), 22.f);
 	if (Wide > 60.f) { if (bCaptureSeq) { SeqNamed.Add(TEXT("fire"), G); } else { CampFire = G; } } // one lit for an event can go out too
-	if (Wide > 60.f) { PlaceArtMesh(G, TEXT("campfire_logs"), FVector::ZeroVector, FRotator::ZeroRotator, Wide, false); } // a smaller one burns in a drum
+	if (Wide > 60.f) // a smaller one burns in a drum
+	{
+		// three crossed, not one big one. The flames stand right on them and would burn them out to white, so they have a weak light of their own
+		const float Long = Wide * 0.68f;
+		const FVector At[] = { FVector(-6, -9, 0), FVector(8, 6, 3), FVector(-2, 4, 12) };
+		const FRotator Turn[] = { FRotator(0, 14, 0), FRotator(4, 82, 0), FRotator(-9, 141, 0) };
+		for (int32 i = 0; i < 3; ++i)
+		{
+			if (UStaticMeshComponent* Log = PlaceArtMesh(G, TEXT("campfire_logs"), At[i], Turn[i], Long, false)) { Log->SetLightingChannels(false, false, true); }
+		}
+		UPointLightComponent* Low = AddPointLight(G, FVector(0, 0, 70), FLinearColor(1.f, 0.42f, 0.14f), 1.4f, 200.f, false);
+		Low->SetLightingChannels(false, false, true);
+		FlickerLights.Add(Low); FlickerBase.Add(1.4f);
+	}
 	// the coals, glowing between the logs
 	AddShape(G, Sphere, FVector(0, 0, 5), FRotator::ZeroRotator, FVector(Wide * 0.0055f, Wide * 0.0048f, 0.16f), FLinearColor(1.f, 0.16f, 0.02f) * 2.2f, true);
 

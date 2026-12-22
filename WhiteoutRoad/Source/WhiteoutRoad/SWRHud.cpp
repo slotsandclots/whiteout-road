@@ -147,6 +147,7 @@ int32 SWRMap::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlate
 			bOpen ? FLinearColor(1.f, 0.85f, 0.5f, 0.95f) : (bDriven ? FLinearColor(0.55f, 0.7f, 1.f, 0.8f) : FLinearColor(0.4f, 0.44f, 0.5f, 0.45f)), true, bOpen ? 2.5f : 1.5f);
 	}
 	const FSlateFontInfo Small = Font(12);
+	TArray<FBox2D> Written; // two names never on top of each other
 	for (const FWRMapNode& N : Nodes)
 	{
 		const FVector2D P = ToLocal(N.X, N.Y);
@@ -154,7 +155,11 @@ int32 SWRMap::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlate
 		const FLinearColor C = N.bCurrent ? ColAmber : (N.bReachable ? FLinearColor::White : (N.bVisited ? FLinearColor(0.55f, 0.7f, 1.f) : FLinearColor(0.42f, 0.46f, 0.52f)));
 		FSlateDrawElement::MakeBox(Out, LayerId + 1, Geo.ToPaintGeometry(FVector2D(S, S), FSlateLayoutTransform(P - FVector2D(S * 0.5f, S * 0.5f))), White(), ESlateDrawEffect::None, C);
 		const float LabelW = N.Name.Len() * 7.f;
-		FSlateDrawElement::MakeText(Out, LayerId + 2, Geo.ToPaintGeometry(FVector2D(LabelW + 10, 19), FSlateLayoutTransform(FVector2D(FMath::Clamp(P.X - LabelW * 0.5f, 2.f, Size.X - LabelW - 4.f), P.Y + S * 0.5f + 2))),
+		FVector2D At(FMath::Clamp(P.X - LabelW * 0.5f, 2.f, Size.X - LabelW - 4.f), P.Y + S * 0.5f + 2);
+		const FVector2D Room(LabelW, 17);
+		if (Written.ContainsByPredicate([&At, &Room](const FBox2D& B) { return B.Intersect(FBox2D(At, At + Room)); })) { At.Y = P.Y - S * 0.5f - 20; }
+		Written.Add(FBox2D(At, At + Room));
+		FSlateDrawElement::MakeText(Out, LayerId + 2, Geo.ToPaintGeometry(FVector2D(LabelW + 10, 19), FSlateLayoutTransform(At)),
 			N.Name, Small, ESlateDrawEffect::None, N.bCurrent || N.bReachable ? ColText : ColDim);
 	}
 	return LayerId + 3;

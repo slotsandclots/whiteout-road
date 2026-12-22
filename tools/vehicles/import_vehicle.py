@@ -36,7 +36,7 @@ def paint():
     u = ex(unreal.MaterialExpressionMultiply, -500, -150); mel.connect_material_expressions(b, '', u, 'A'); mel.connect_material_expressions(v, '', u, 'B')
     l = ex(unreal.MaterialExpressionLinearInterpolate, -300, 0); mel.connect_material_expressions(d, 'RGB', l, 'A'); mel.connect_material_expressions(u, '', l, 'B'); mel.connect_material_expressions(o, 'R', l, 'Alpha')
     mel.connect_material_property(l, '', P.MP_BASE_COLOR); mel.connect_material_property(n, 'RGB', P.MP_NORMAL); mel.connect_material_property(o, 'G', P.MP_ROUGHNESS); mel.connect_material_property(o, 'B', P.MP_METALLIC)
-    mel.recompile_material(m); lib.save_loaded_asset(m); return m
+    m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); lib.save_loaded_asset(m); return m
 
 
 def plain(name, col, rough, glow=0, opacity=None):
@@ -48,7 +48,7 @@ def plain(name, col, rough, glow=0, opacity=None):
     if glow:
         k = mel.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -400, 400); k.set_editor_property('parameter_name', 'Glow'); k.set_editor_property('default_value', glow); u = mel.create_material_expression(m, unreal.MaterialExpressionMultiply, -200, 300)
         mel.connect_material_expressions(c, '', u, 'A'); mel.connect_material_expressions(k, '', u, 'B'); mel.connect_material_property(u, '', P.MP_EMISSIVE_COLOR)
-    mel.recompile_material(m); lib.save_loaded_asset(m); return m
+    m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); lib.save_loaded_asset(m); return m
 
 
 def bring(name):
