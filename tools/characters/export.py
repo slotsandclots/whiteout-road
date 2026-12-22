@@ -20,7 +20,7 @@ def finish(objs,arm,path):
     print(path,round(os.path.getsize(OUTD+path)/1e6,1),'MB',{m.name:sum(p.material_index==i for p in o.data.polygons) for o in objs for i,m in enumerate(o.data.materials)})
 def bring(name):
     Z=np.load(WORK+'part_%s.npz'%name); F=[tuple(dict.fromkeys(f)) for f in Z['F'].tolist()]; o=obj(name,Z['P'],F); u=o.data.uv_layers.new(name='DiffuseUV'); u.data.foreach_set('uv',Z['uv'].astype(np.float32).ravel())
-    o.data.materials.append(bpy.data.materials.new(str(Z['mat']))); o.data.polygons.foreach_set('use_smooth',[1]*len(F)); w=Z['W'].copy(); th=np.sort(w,1)[:,-6][:,None]; w[(w<th)|(w<.01)]=0; w/=w.sum(1,keepdims=True)
+    o.data.materials.append(bpy.data.materials.get(str(Z['mat'])) or bpy.data.materials.new(str(Z['mat']))); o.data.polygons.foreach_set('use_smooth',[1]*len(F)); w=Z['W'].copy(); th=np.sort(w,1)[:,-6][:,None]; w[(w<th)|(w<.01)]=0; w/=w.sum(1,keepdims=True)
     for b in range(w.shape[1]):
         i=np.nonzero(w[:,b])[0]
         if len(i): g=o.vertex_groups.new(name=str(BN[b])); [g.add([int(k)],float(w[k,b]),'REPLACE') for k in i]
