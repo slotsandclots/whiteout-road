@@ -5,7 +5,7 @@ and whoever fits, and drive three days for the ferry at Port Ansel. You click th
 hard calls, and watch what they cost. Everyone you leave behind is counted in the ledger at the end.
 
 This repository holds the first playable demo: six openings (The Wreck, and five that unlock), a branching map drawn anew every run (8 stops from 32 places, three road layouts),
-6 companions and 11 people who belong to one opening, 77 events (23 stop, 23 road, 25 night, plus 6 special), the arrival ending with ledger and
+6 companions and 11 people who belong to one opening, 89 events (35 stop, 23 road, 25 night, plus 6 special), the arrival ending with ledger and
 epilogues, five ways to fail, and one bad arrival.
 
 ## Layout

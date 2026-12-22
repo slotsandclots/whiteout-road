@@ -163,6 +163,9 @@
       "s_digger": ["everybody_answers"],
       "s_hunter": ["everybody_answers"],
       "s_ham": ["everybody_answers"],
+      "s_bell": ["everybody_answers"],
+      "s_ring": ["everybody_answers"],
+      "s_under": ["everybody_answers"],
       "n_red_bag": ["mr_pell", "the_names", "everybody_answers"],
       "n_meeting": ["all_home", "everybody_answers"],
       "r_diner": ["the_lamplight"]
@@ -711,7 +714,10 @@
     "ham": "Woman at the radio",
     "plowman": "Plow driver",
     "hitcher": "Hitchhiker",
-    "sawyer": "Man with the saw"
+    "sawyer": "Man with the saw",
+    "pawn": "Pawnbroker",
+    "ringer": "Man at the bell",
+    "tractor": "Woman on the tractor"
   },
   "over": {
     "chance": 0.5,
@@ -1167,7 +1173,10 @@
       "vetHelped",
       "diggerHelped",
       "hunterHelped",
-      "hamHelped"
+      "hamHelped",
+      "ringerHelped",
+      "ringHelped",
+      "kidsHelped"
     ]
   }
 }
