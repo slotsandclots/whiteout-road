@@ -30,7 +30,12 @@
     "tin": "",
     "bottle": "",
     "medkit": "",
-    "scrap": ""
+    "scrap": "",
+    "cb_radio": "/Game/Vehicles/CbRadio/SM_Cb_Radio",
+    "cb_handset": "/Game/Vehicles/CbRadio/SM_Cb_Handset",
+    "snow_clod_a": "/Game/Vehicles/WreckBits/SM_Snow_ClodA",
+    "snow_clod_b": "/Game/Vehicles/WreckBits/SM_Snow_ClodB",
+    "bus_debris": "/Game/Vehicles/WreckBits/SM_Bus_Trim"
   },
   "wreck": {
     "note": "The opening wreck scene has two looks. look = realistic uses the packs named here and in wreck_people.json; look = lowpoly keeps the basic shapes. If anything named here is not on this machine the whole scene falls back to lowpoly, so the two are never mixed. paint = red, green, blue from 0 to 1. seats and lamps are centimetres from the middle of the vehicle: forward, right, up.",

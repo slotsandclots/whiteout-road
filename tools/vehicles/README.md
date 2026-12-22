@@ -12,6 +12,8 @@ Made so far: `snowplow`, `ambulance`, `hearse`, `snowcat`, `tent`, `army_truck` 
 4. `python3 bake.py hearse export` writes the FBX and PNG files and `vehicle.json` to `out/hearse/`.
 5. On the PC: put that folder in `_blender/import/hearse/` and run `import_vehicle.py hearse` inside Unreal, then `CopyData.bat`. Without a name it imports every folder that has a `vehicle.json`.
 
+Small props work the same way (`cb_radio.py`, `wreck_bits.py`, `checkpoint_props.py`). They are modelled too big, because the wear is made for things the size of a truck, and `SCALE` brings them back; `MOVE` puts each mesh on its own origin. `CHIP` is the colour under worn paint, `SCRATCH` how scratched it is. A material named `lamp` keeps that slot name; its scalar `Glow` switches it on.
+
 - The red of `ORM` is the paint mask. `paint` in `art.json` colours only that, so rust, salt and lettering stay.
 - Blade and snow are meshes of their own, so the blade can be lifted and the snow left off indoors (`parts` in `art.json`).
 - `front` in `art.json`: how far a vehicle reaches ahead of its lamps. People and cameras keep clear of it. `bonnet`: where something can lie on it.
