@@ -39,8 +39,10 @@ public:
 	/** Plays a sound once on the next free effects channel. */
 	void PlayOnce(FName Sound, float Volume = 1.f);
 	/** Plays a 16-bit PCM WAV from disk as a voice line. Returns its length in seconds, 0 if it could not be played. */
-	float PlayVoice(const FString& WavPath);
+	float PlayVoice(const FString& WavPath, float Gain = 1.f);
 	void StopVoice();
+	/** Cuts off whatever PlayOnce is still playing. */
+	void StopOnce();
 	bool IsVoicePlaying() const { return VoiceLeft > 0.f; }
 
 	float GetBus(int32 Bus) const { return BusVolume[Bus]; }
@@ -67,6 +69,7 @@ private:
 	float BusVolume[4] = { 0.9f, 0.7f, 0.8f, 1.f };
 	float Duck = 1.f;
 	float VoiceLeft = 0.f;
+	float VoiceGain = 1.f;
 	int32 NextSfx = 0;
 
 	/** -WRSoundTrack=<file.wav>: writes everything that is played to a file, on the game's own clock. For videos recorded with -dumpmovie. */

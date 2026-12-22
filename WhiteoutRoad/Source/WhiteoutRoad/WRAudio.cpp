@@ -367,8 +367,19 @@ void UWRAudio::PlayOnce(FName Sound, float Volume)
 	if (Track.IsValid()) { Track->Pos[Channel] = 0; }
 }
 
-float UWRAudio::PlayVoice(const FString& WavPath)
+void UWRAudio::StopOnce()
 {
+	for (int32 Channel = Sfx0; Channel < Feeds.Num(); ++Channel)
+	{
+		FScopeLock Guard(&Feeds[Channel]->Lock);
+		Feeds[Channel]->Data.Reset();
+		Feeds[Channel]->Pos = 0;
+	}
+}
+
+float UWRAudio::PlayVoice(const FString& WavPath, float Gain)
+{
+	VoiceGain = Gain;
 	TArray<uint8> File;
 	if (!VoiceComponent || !FFileHelper::LoadFileToArray(File, *WavPath) || File.Num() < 44) { return 0.f; }
 	// walk the RIFF chunks: we need "fmt " (16-bit PCM, or mono IMA ADPCM which is a quarter of the size) and "data"
@@ -439,7 +450,7 @@ float UWRAudio::PlayVoice(const FString& WavPath)
 		for (int32 k = 0; k + Channels <= DataLen / 2; k += Channels) { Track->Voice.Add(Pcm[k] / 32768.f); }
 	}
 	VoiceComponent->SetSound(VoiceWave);
-	VoiceComponent->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * BusVolume[BusVoice]));
+	VoiceComponent->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * BusVolume[BusVoice] * VoiceGain));
 	VoiceComponent->Play();
 	VoiceLeft = (float)DataLen / (SampleRate * Channels * 2);
 	UE_LOG(LogWhiteout, Display, TEXT("Voice: %s/%s, %.1f s"), *FPaths::GetCleanFilename(FPaths::GetPath(WavPath)), *FPaths::GetCleanFilename(WavPath), VoiceLeft);
@@ -512,7 +523,7 @@ void UWRAudio::RecordTrack(float Dt)
 	for (int32 k = 0; k < Count && R.VoicePos + 1.0 < R.Voice.Num(); ++k, R.VoicePos += R.VoiceRate / Rate)
 	{
 		const int32 At = (int32)R.VoicePos;
-		R.Mix[From + k] += BusVolume[BusMaster] * BusVolume[BusVoice] * FMath::Lerp(R.Voice[At], R.Voice[At + 1], (float)(R.VoicePos - At));
+		R.Mix[From + k] += BusVolume[BusMaster] * BusVolume[BusVoice] * VoiceGain * FMath::Lerp(R.Voice[At], R.Voice[At + 1], (float)(R.VoicePos - At));
 	}
 	// saved every second, so it is whole however the game ends
 	if (R.Mix.Num() - R.Saved < Rate) { return; }

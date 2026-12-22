@@ -914,6 +914,46 @@ void AWRDirector::BuildSnow()
 		C->RegisterComponent();
 		SoftFlakes.Add(C);
 	}
+	// the same, large and uneven, for powder: a round spot with cloud noise in it
+	const int32 N = 128;
+	PuffTexture = UTexture2D::CreateTransient(N, N, PF_B8G8R8A8);
+	if (!PuffTexture) { return; }
+	PuffTexture->SRGB = false;
+	FRandomStream Lump(77);
+	float Grid[4][17][17];
+	for (auto& Layer : Grid) { for (auto& Line : Layer) { for (float& V : Line) { V = Lump.FRand(); } } }
+	FColor* Cx = static_cast<FColor*>(PuffTexture->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));
+	for (int32 i = 0; i < N * N; ++i)
+	{
+		const float U = (i % N + 0.5f) / N, V = (i / N + 0.5f) / N;
+		float Noise = 0.f, Amp = 0.5f;
+		for (int32 k = 0; k < 4; ++k, Amp *= 0.55f)
+		{
+			const int32 Cells = 2 << k; // 2, 4, 8, 16
+			const float X = U * Cells, Y = V * Cells;
+			const int32 X0 = FMath::Min((int32)X, Cells - 1), Y0 = FMath::Min((int32)Y, Cells - 1);
+			const float FX = FMath::SmoothStep(0.f, 1.f, X - X0), FY = FMath::SmoothStep(0.f, 1.f, Y - Y0);
+			Noise += Amp * FMath::Lerp(FMath::Lerp(Grid[k][Y0][X0], Grid[k][Y0][X0 + 1], FX), FMath::Lerp(Grid[k][Y0 + 1][X0], Grid[k][Y0 + 1][X0 + 1], FX), FY);
+		}
+		const float R = FVector2D(U - 0.5f, V - 0.5f).Size() * 2.06f, Round = FMath::Square(FMath::Clamp(1.f - R * R, 0.f, 1.f));
+		Cx[i] = FColor(255, 255, 255, FMath::RoundToInt32(255.f * FMath::Clamp(Round * (0.35f + 1.3f * Noise), 0.f, 1.f)));
+	}
+	PuffTexture->GetPlatformData()->Mips[0].BulkData.Unlock();
+	PuffTexture->UpdateResource();
+	PuffPlane = Plane;
+	PuffMaterial = Soft;
+}
+
+UStaticMeshComponent* AWRDirector::AddPuff(USceneComponent* Parent, const FVector& Loc, float Wide, float High, const FLinearColor& Color, float Opacity)
+{
+	if (!PuffMaterial || !PuffPlane || !PuffTexture) { return nullptr; }
+	UStaticMeshComponent* C = AddShape(Parent, PuffPlane, Loc, FRotator::ZeroRotator, FVector(Wide / 100.0, High / 100.0, 1.0), Color, true, false);
+	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(PuffMaterial, this);
+	Mid->SetTextureParameterValue(TEXT("SlateUI"), PuffTexture);
+	Mid->SetScalarParameterValue(TEXT("OpacityFromTexture"), 1.f);
+	Mid->SetVectorParameterValue(TEXT("TintColorAndOpacity"), FLinearColor(Color.R, Color.G, Color.B, Opacity));
+	C->SetMaterial(0, Mid);
+	return C;
 }
 
 // ------------------------------------------------------------------ putting people and the car on a stage
@@ -962,6 +1002,8 @@ void AWRDirector::PlacePeople()
 	{
 		if (D.bSeated && bHasCar) { Seat(Pl, 0); } else { Stand(Pl, D.PlayerSpot); }
 		PlaceReal(TEXT("player"), Pl, INDEX_NONE);
+		// at the wreck the camera is you: a sixth person out of nowhere would only puzzle
+		if (bLookReal && CurStage == TEXT("bus_wreck")) { Pl->SetVisibility(false, true); }
 	}
 	// people who belong to another opening are never on the set
 	for (const auto& Other : Figures)
@@ -1107,7 +1149,8 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f)); }
 
 	const FVector CamPos = Camera->GetActorLocation();
-	const FVector Wind(-90.f - 260.f * SnowAmount - ((CurStage == TEXT("car_interior") || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	FVector Wind(-90.f - 260.f * SnowAmount - ((CurStage == TEXT("car_interior") || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
 	const int32 Active = FMath::RoundToInt32(Flakes.Num() * SnowAmount);
 	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
@@ -1132,6 +1175,7 @@ void AWRDirector::UpdateSnow(float Dt)
 			const FVector In = Dry->GetComponentTransform().InverseTransformPosition(P);
 			if (FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f) { P = FVector(0, 0, -10000); }
 		}
+		if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
 		if (bSoft && i < Active && P.Z > -9000.f)
 		{
 			// nothing right in front of the lens; further off, small, and longer the faster it goes past
@@ -1180,7 +1224,12 @@ void AWRDirector::Tick(float DeltaSeconds)
 		}
 	}
 	if (HazardLight) { HazardLight->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 5.f : 0.f); }
-	if (RealHazard) { RealHazard->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 9.f : 0.f); }
+	if (RealHazard)
+	{
+		// the bulb warms up and dies away
+		const float P = FMath::Fmod(Clock, 1.1f);
+		RealHazard->SetIntensity(2.6f * FMath::SmoothStep(0.f, 0.18f, P) * (1.f - FMath::SmoothStep(0.5f, 0.7f, P)));
+	}
 
 	if (bSeqScroll && bLookReal) { ScrollReal(Dt); }
 	else if ((CurStage == TEXT("car_interior") && !Seq.IsValid()) || bSeqScroll)
@@ -1233,6 +1282,13 @@ void AWRDirector::Tick(float DeltaSeconds)
 		const FString Path = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Screenshots"), FString::Printf(TEXT("%s_%d.png"), AutoShotName.IsEmpty() ? TEXT("shot") : *AutoShotName, AutoShotIndex));
 		FScreenshotRequest::RequestScreenshot(Path, true, false);
 		UE_LOG(LogWhiteout, Display, TEXT("Screenshot requested: %s"), *Path);
+	}
+	// -WRFilm: every frame as a picture, subtitles and fades included (-dumpmovie leaves those out). Use with -benchmark -fps=24
+	static const bool bFilm = FParse::Param(FCommandLine::Get(), TEXT("WRFilm"));
+	if (bFilm)
+	{
+		static int32 Frame = 0;
+		FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Screenshots"), TEXT("WindowsEditor"), FString::Printf(TEXT("MovieFrame%05d.png"), Frame++)), true, false);
 	}
 	if (AutoShotAt > 0.f && !bAutoShot && Clock > AutoShotAt)
 	{
