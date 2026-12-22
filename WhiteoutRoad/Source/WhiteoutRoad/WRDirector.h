@@ -189,6 +189,8 @@ public:
 	UWRAudio* GetAudio() const { return Audio; }
 	/** The HUD starts a subtitle line: plays its voice file if there is one and aims the camera. Returns the voice length, 0 if silent. */
 	float StartLine(const FWRLine& Line);
+	/** How much longer than the voice the line stays, for a sound that comes after it. */
+	float GetLineHold() const { return LineHold; }
 	/** The text of the screen has finished. */
 	void EndLines();
 	/** Lower-case short name -> companion id, for working out who speaks. */
@@ -326,6 +328,7 @@ private:
 	FString TalkWho;
 	TSharedPtr<struct FWRSpeech> Talk;
 	float TalkTime = 0.f;
+	void SetMood(const FString& Who, const TCHAR* Clip, bool bHeld);
 	void BeginTalk(const FString& Who, const FString& File, const FString& Text);
 	void TickTalk(float Dt);
 	/** How far the mouth of this person is open now, 0 when they are silent. */
@@ -688,7 +691,16 @@ private:
 	/** What data/sound.json says about the event on screen. */
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
-	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false; };
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false; float Hold = 0.f; };
+	/** What a cue has made of a loop, until the page changes. */
+	struct FLoopSaid { bool bSaid = false; FName Name; float Vol = 0.f; };
+	FLoopSaid LoopSaid[4];
+	/** The line that starts the quiet, and whether it has been said. */
+	FString HushOn;
+	bool bHushHeard = false;
+	FName MusicWant;
+	float MusicWantVol = 0.f;
+	float LineHold = 0.f;
 	TArray<FSoundCue> SoundCues;
 	/** The place that is heard, the page whose cues are running, the choice made last, and the single sound heard last. */
 	FString SoundPlace, SoundPage, LastChoice, SinglePlace, LastSingle;

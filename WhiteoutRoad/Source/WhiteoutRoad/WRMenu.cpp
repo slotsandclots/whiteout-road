@@ -34,7 +34,7 @@ void AWRDirector::ShowMenuBackdrop()
 void AWRDirector::OpenMenu()
 {
 	if (bWalking || IsBusy()) { return; }
-	if (Audio) { Audio->StopVoice(); Audio->PlayOnce(TEXT("click"), 0.8f); }
+	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); Audio->PlayOnce(TEXT("click"), 0.8f); }
 	MenuOpening = Game->GetOpeningId();
 	bMenu = true;
 	NewRun();

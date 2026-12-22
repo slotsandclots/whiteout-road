@@ -50,10 +50,10 @@ void AWRDirector::TickCalls()
 	for (FSceneLook::FCall& C : Look->Calls)
 	{
 		if (!C.Who.IsEmpty() && !Game->IsPinned(C.Who)) { continue; }
-		if (C.Next < 0.f || C.Next > Clock + FMath::Max(C.First, C.Every) || C.Next < Clock - 5.f) { C.Next = Clock + C.First; }
+		if (C.Next < 0.f || C.Next > Clock + 1.4f * FMath::Max(C.First, C.Every) || C.Next < Clock - 5.f) { C.Next = Clock + C.First; }
 		if (Clock < C.Next) { continue; }
 		Audio->PlayOnce(C.Sound, C.Vol);
-		C.Next = Clock + C.Every;
+		C.Next = Clock + C.Every * FMath::FRandRange(0.75f, 1.35f);
 	}
 }
 

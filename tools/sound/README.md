@@ -9,6 +9,8 @@ It needs Python with numpy and scipy (`pip install numpy scipy`); the game itsel
 Out come `WhiteoutRoad/Content/Audio/Sfx/<name>.wav` (mono IMA ADPCM, about 9 MB together) and `index.json`, which says how loud (`gain`) and how wide each one is played.
 The same script always makes the same sounds.
 
+One sound is not made here: `di_laugh` is acted laughter from the voice tool, put together by `mix_laugh.py`. `make_sounds.py` leaves it alone.
+
 `synth.py` holds the building blocks. Loops are built on a circle, so they close without a seam.
 
 | Kind | `level` in `@sound(name, level, wide, loop)` |
