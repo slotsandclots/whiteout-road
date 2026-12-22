@@ -629,6 +629,10 @@
     "chance": 0.67,
     "sign": 0.8,
     "humanSign": 0.15,
+    "asked": {
+      "sign": 0.9,
+      "humanSign": 0.35
+    },
     "signsPerNight": 2,
     "nights": 1.25,
     "returned": 0.4,
