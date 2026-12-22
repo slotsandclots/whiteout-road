@@ -20,4 +20,4 @@ The FBX files, and the meshes made from them, are Epic content for Unreal projec
 
 ## Stand-ins
 
-Every companion in `wreck_people.json` has an `"else"`: the name of their earlier look (`mara_plain`), which is used while any of their own files is missing on the machine. Extras that are "like" a companion copy the plain one, or they would walk around in that companion's own clothes.
+Every companion except Walt (whose model was in the game first) has in `wreck_people.json` an `"else"`: the name of their earlier look (`mara_plain`), which is used while any of their own files is missing on the machine. Extras that are "like" a companion copy the plain one, or they would walk around in that companion's own clothes.
