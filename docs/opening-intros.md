@@ -1,6 +1,6 @@
 # Intros for the other five openings: shot lists
 
-The Checkpoint is written (`data/intro_checkpoint.json`, format in `docs/intro-format.md`); the other four are plan only. P1 to P4 are the four `cinematic` paragraphs in `data/opening_<id>.json`, played word for word.
+The Checkpoint is written (`data/intro_checkpoint.json`, format in `docs/intro-format.md`); the other four are plan only. P1 to P4 are the narrated paragraphs of the first plan; the narrator is gone (Dec 22), and `cinematic` now lists the spoken lines.
 Times assume about 2.8 spoken words a second, close to the Wreck. A line is never cut off, so cuts follow the voice: treat the times as targets.
 Camera heights are above the ground the people stand on. Lens is full-frame equivalent.
 
@@ -26,7 +26,15 @@ Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanch
 - **Missing:** lodge, ski-resort props, snowcat, real avalanche simulation.
 - **Way around it:** never show the lodge whole. Porch is three posts, a step and a lamp. The hall is a table, two broken beams and darkness. The slide is a rising wall of white fog, particles and shake for under two seconds.
 
-## The Checkpoint (about 40 s)
+## The Checkpoint (about 70 s)
+
+**As built (no narrator).** The list below is the first plan, kept for the pictures; the words are now these, in `data/intro_checkpoint.json` and `data/radio_lines.json`:
+
+1. The line: a loudspeaker says that the bridge is closed.
+2. The window: a woman and Dale, in the next car, talk about asking the soldier again. He taps the roof: "Twenty minutes." Dale: "You said that at noon!"
+3. The lights die, engines start. "Are we moving?" "No. They are."
+4. The trucks: Lucille sees that they drive without lights. Holt shouts for them. A hand shuts the canvas.
+5. The ring: Toby, "There's nobody on the gate." Holt, "They're coming back. They know I'm here." Then his radio, then the horn.
 
 | Time | Camera | Action | Light | Sound | Text |
 | --- | --- | --- | --- | --- | --- |

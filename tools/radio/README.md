@@ -38,5 +38,5 @@ Loudness of the loud half of a file: lines -25 dBFS, bursts -28, bed -42. Narrat
 
     "radio": { "voice": "af_sky", "pace": 1.06, "about": "Emergency control: calm, official, reading from a sheet" }
 
-A line can have its own `voice` and `pace`, and `"fx": "glass"` for somebody speaking outside a closed car window instead of on a radio.
+A line can have its own `voice` and `pace`, and `"fx": "glass"` for somebody speaking outside a closed car window instead of on a radio. `"fx": "tannoy"` is a loudspeaker across an open road.
 The Checkpoint's two lines: `node tools/radio/radio_fx.js --scene checkpoint --say`.

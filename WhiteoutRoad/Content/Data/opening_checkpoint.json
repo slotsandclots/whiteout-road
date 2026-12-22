@@ -4,10 +4,13 @@
   "stage": "roadside",
   "unlock": "Reach the coast once",
   "cinematic": [
-    "Tamsin Bridge, the Route 9 roadblock. Two hundred cars in one line, engines off to save petrol, and floodlights that make the snow look like static.",
-    "You have been here nine hours. Every twenty minutes a soldier walks the line and says it will be twenty minutes.",
-    "Then the floodlights go out, all at once. Up at the barrier, big engines start. Nobody is shouting orders. That is the part that frightens you.",
-    "The trucks pull away across the bridge, one after another, with their lights off. The barrier is still down. There is no one standing behind it."
+    "@june Are we moving?",
+    "@dale No. They are.",
+    "@lucille No lights. They don't want to be followed.",
+    "@holt Hey! Man down! I'm still here!",
+    "@holt You can see me! I know you can see me!",
+    "@toby There's nobody on the gate.",
+    "@holt They're coming back. They know I'm here."
   ],
   "firstClick": "Look around",
   "start": {
