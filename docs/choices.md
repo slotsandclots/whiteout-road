@@ -72,7 +72,7 @@ Paying attention is worth it: a player who never notices the slips takes a one o
 - `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `putOut { who, line }`: sent out into the snow. `stay`: you hold the bridge. `next { event }`: another event follows at once. `offLedger { name }`: takes a name off the ledger.
 - Event `answers: [{ mark, flags?, text?, met? }]`: the newest unanswered mark in the list decides the extra paragraph and flags; `met` is that person's name in the ledger (`{met}`), `friend` what is said of them at the bridge (`{stays}`, `{ride}`, `{cross}`, `{lost}`, `{lostName}`). `ledger` adds to a person's entry if they already have one. `meets: "left"`: picks somebody left behind.
 - An outcome may have its own `actor`. A choice's `actor` is now also used in its label, and may have a `hint`. `{random}` and `{other}` are never the actor.
-- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `asleepBeside` (somebody other than this selector is asleep), `dayMin`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `leftOdd` (who came back got something wrong), `actorOver`, `overAboard`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
+- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `actorChild` (under 18), `asleepBeside` (somebody other than this selector is asleep), `dayMin`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `leftOdd` (who came back got something wrong), `actorOver`, `overAboard`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
 - Companion: `secret { find, truth, expose, kept, told }`, `stayed` (their line if you stay at the bridge), `noReturn: true` (cannot find you again). `ending.json`: `road`, `stayed`. `config.json`: `rations.warn` (`too`: what the second, third and later person says), `rules.because`, `rules.trust`, `rules.mutinyWarning`.
 
 `node reference/impact.js 2000 all` compares play styles. `node reference/impact.js 40 wreck 100` replays runs from each choice and counts the ones that move somebody's odds.
@@ -101,5 +101,11 @@ One marked line is one recording, named after its words without the mark. The le
   without you when you stay (`WRDirector`). The small line and the last page are read, not spoken.
 - `WRProfile` needs nothing: the result text is in `unlocks.json`, and staying at the bridge does not count as arriving.
 - To do, in `WRDirector`: at camp, the person who trusts you least stands furthest away. One new set, the drawbridge; until then the Narrows plays at the roadside.
+- **Blood at the Narrows.** Only two scenes in the whole game are gory: Walt at the wheel after the crash, and one death here (agreed with Noble on Dec 22 2026). It is
+  `x_narrows`/`together`, the outcome where somebody comes back to the edge to catch you. The staging below is a suggestion Noble has not seen:
+  the edge of the rising deck catches them in one short, clear shot, then we stay on the faces in the car.
+  - If it is Toby, or anybody under 18, nothing is shown: only the empty glove. The words already differ (`actorChild`).
+  - One over is hurt exactly like a person. Blood never tells who was real.
+  - Every other death at the bridge stays implied.
 - Scenes worth staging, in order: the Narrows (friend, grudge, somebody stays, you stay, the jump), the one you left, a person stepping in front of you in a raid.
 - Voices: the lists are up to date; the new lines still have to be made with `GenerateVoices.bat`.

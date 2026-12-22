@@ -118,6 +118,7 @@ class Game {
         // trust: how the people in the car feel about you decides what they do when it counts
         case 'actorBondMin': ok = !!ctx.actor && ctx.actor !== 'player' && this.P(ctx.actor).bond >= v; break;
         case 'actorBondMax': ok = !!ctx.actor && ctx.actor !== 'player' && this.P(ctx.actor).bond <= v; break;
+        case 'actorChild': ok = (!!ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).age < 18) === v; break;
         case 'actorAwake': ok = (!!ctx.actor && !!this.P(ctx.actor).awake) === v; break;
         case 'asleepBeside': { const a = this.resolve(v, {})[0]; ok = this.comps().some(id => id !== a && !this.P(id).awake); break; }
         case 'anyBondMin': ok = this.comps().some(id => this.P(id).bond >= v); break;

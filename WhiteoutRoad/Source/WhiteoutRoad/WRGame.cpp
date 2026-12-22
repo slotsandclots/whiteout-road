@@ -335,6 +335,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		// trust: how the people in the car feel about you decides what they do when it counts
 		else if (K == TEXT("actorBondMin")) { bOk = !Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && P(Ctx.Actor).Bond >= V.I(); }
 		else if (K == TEXT("actorBondMax")) { bOk = !Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && P(Ctx.Actor).Bond <= V.I(); }
+		else if (K == TEXT("actorChild")) { bOk = (!Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && CompJ(Ctx.Actor)[TEXT("age")].I() < 18) == V.B(); }
 		else if (K == TEXT("actorAwake")) { bOk = (!Ctx.Actor.IsEmpty() && P(Ctx.Actor).bAwake) == V.B(); }
 		else if (K == TEXT("asleepBeside"))
 		{
