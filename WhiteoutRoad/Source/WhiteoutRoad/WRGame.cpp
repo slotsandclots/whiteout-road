@@ -696,7 +696,7 @@ TArray<FString> UWRGame::SayOne(const FString& Text, const FWRCtx& Ctx) const
 			{
 				FString Name;
 				for (const auto& Pair : People) { if (Pair.Value.Name == L.Name) { Name = L.Name; } }
-				for (const FWRJ& Hp : D->Ending[TEXT("helpers")].Arr) { if (Name.IsEmpty() && Hp[TEXT("ledger")].S() == L.Name) { Name = Hp[TEXT("person")].S(); } }
+				for (const FWRJ& Hp : D->Ending[TEXT("helpers")].Arr) { if (Name.IsEmpty() && (Hp[TEXT("ledger")].S() == L.Name || Hp[TEXT("lost")].S() == L.Name)) { Name = Hp[TEXT("person")].S(); } }
 				if (!Name.IsEmpty()) { Out.Add(TEXT("# ") + Name + TEXT(".")); }
 			}
 			return Out;
@@ -2693,7 +2693,7 @@ void UWRGame::EndArrival()
 	if (!bCounted) { S.Paras.Append(ComeIn(NamesCtx)); }
 	const bool bAsked = Flags.Contains(TEXT("askedThem"));
 	if (!bAsked) { S.Paras.Append(Say(Seat, NamesCtx)); }
-	if (Flags.Contains(TEXT("promisedDriver"))) { S.Paras.Append(Say(A[TEXT("promisedDriver")], NamesCtx)); }
+	if (Flags.Contains(TEXT("promisedDriver")) && !Flags.Contains(TEXT("askedThem"))) { S.Paras.Append(Say(A[TEXT("promisedDriver")], NamesCtx)); }
 	if (bAsked)
 	{
 		// they came down the hill: they are not missing any more

@@ -10139,6 +10139,9 @@
             "see": "The wedge holds for nine seconds. The gap is wider than it looked. The car lands on the far side harder than any car should, and rolls to a stop, and for a while all you can hear is the engine ticking.",
             "fx": [
               {
+                "op": "unflag"
+              },
+              {
                 "op": "car",
                 "n": -1
               },
@@ -10162,6 +10165,9 @@
             ],
             "see": "The wedge holds for nine seconds, and the car is slower than it was three days ago. The front wheels make it, and for a moment that is all that does. Then the back ones find something, and climb. Somebody hits the roof, hard.",
             "fx": [
+              {
+                "op": "unflag"
+              },
               {
                 "op": "car",
                 "n": -3
@@ -10190,6 +10196,9 @@
             ],
             "see": "The wedge holds for six seconds. You land crooked, against the rail, on the side where {actor} was sitting. The horn is sounding across the water, and no one in the car wants to be the first to turn round.",
             "fx": [
+              {
+                "op": "unflag"
+              },
               {
                 "op": "kill",
                 "who": "actor",
@@ -10222,6 +10231,9 @@
             ],
             "see": "The wedge holds for six seconds. You land crooked, against the rail, and sit there with your hands on the wheel until you are sure they are both yours.",
             "fx": [
+              {
+                "op": "unflag"
+              },
               {
                 "op": "car",
                 "n": -2
