@@ -4,7 +4,7 @@ Vehicles modelled in Blender by script, with no bought or downloaded parts. Ever
 
 Needs `pip install bpy shapely scipy`. Work folder: `VEHICLE_WORK` (default `~/vehicle-work`).
 
-Made so far: `snowplow`, `ambulance`, `hearse`, `snowcat`, `tent`, `army_truck` (its curtain, `SM_Army_Flap`, is a mesh of its own: narrowed along y it is drawn open) and `checkpoint_props` (helmet, guard hut, barrier, a snow cap for car roofs, a mound of trodden snow). Each is one file. `kit.py` holds the helpers (bent panels with rounded edges, tubes, turned parts, lying snow), `car.py` the parts vehicles share (wheels, arches, headlights, panes, seats, wipers, icicles), `weather.py` the wear.
+Made so far: `snowplow`, `ambulance`, `hearse`, `snowcat`, `tent`, `army_truck` (its curtain, `SM_Army_Flap`, is a mesh of its own: narrowed along y it is drawn open) and `checkpoint_props` (helmet, guard hut, barrier, a fallen lamp mast, a snow cap for car roofs, a mound of trodden snow). Each is one file. `kit.py` holds the helpers (bent panels with rounded edges, tubes, turned parts, lying snow), `car.py` the parts vehicles share (wheels, arches, headlights, panes, seats, wipers, icicles), `weather.py` the wear.
 
 1. `python3 hearse.py` builds the shapes (seconds). Its `SETS` name the texture sets, `PARTS` which sets end up in which mesh, `PAINT` its colour, `WEAR`, `DIRT`, `LOW`, `SPRAY` and `SEAMS` how worn it is.
 2. `python3 look.py hearse night q back` takes pictures. `--clay` without colours, `--baked` with the game's textures, `--paint r,g,b` in another colour.
