@@ -281,6 +281,8 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Look.PinnedAt = Look.bPinnedSeat ? ScVec(Pin[TEXT("seat")]) : FVector(Pin[TEXT("at")][0].N(), Pin[TEXT("at")][1].N(), 0);
 		Look.PinnedPitch = ScNum(Pin, TEXT("pitch"), 0.f);
 		Look.PinnedYaw = ScNum(J[TEXT("pinned")], TEXT("yaw"), 0.f);
+		Look.PinnedMove = Pin[TEXT("move")].S();
+		Look.PinnedMoveAt = ScNum(Pin, TEXT("moveAt"), 0.f);
 	}
 	if (J.Has(TEXT("wayin"))) { Look.WayIn = FVector(J[TEXT("wayin")][0].N(), J[TEXT("wayin")][1].N(), 0).GetSafeNormal(); }
 	Look.Until = J[TEXT("until")].S();
@@ -440,7 +442,14 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	// ---------- people who only stand there
 	for (const FWRJ& E : J[TEXT("crowd")].Arr)
 	{
-		USceneComponent* G = AddGroup(R, FVector(E[TEXT("at")][0].N(), E[TEXT("at")][1].N(), E[TEXT("at")][2].N()), FRotator(0, ScNum(E, TEXT("yaw"), 0.f), 0));
+		// "before": they leave with what is only there until the opening's choice is made
+		USceneComponent* On = R;
+		if (E[TEXT("before")].B())
+		{
+			if (!Look.Before.IsValid()) { Look.Before = AddGroup(R, FVector::ZeroVector); }
+			On = Look.Before.Get();
+		}
+		USceneComponent* G = AddGroup(On, FVector(E[TEXT("at")][0].N(), E[TEXT("at")][1].N(), E[TEXT("at")][2].N()), FRotator(0, ScNum(E, TEXT("yaw"), 0.f), 0));
 		const float Phase = 1.f + Bystanders.Num() * 1.9f;
 		USkeletalMeshComponent* Base = AddRealPerson(G, E[TEXT("who")].S(), Phase);
 		if (!Base) { UE_LOG(LogWhiteout, Warning, TEXT("Art: '%s' has no realistic person '%s'."), *Stage, *E[TEXT("who")].S()); continue; }
