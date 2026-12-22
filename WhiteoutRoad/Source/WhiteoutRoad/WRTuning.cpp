@@ -62,6 +62,7 @@ FWRJ* FWRTuning::Find(const FString& Path) const
 	if (Steps[0] == TEXT("config")) { At = &Data->Config; }
 	else if (Steps[0] == TEXT("scavenge")) { At = &Data->Scavenge; }
 	else if (Steps[0] == TEXT("map")) { At = &Data->Map; }
+	else if (Steps[0] == TEXT("ending")) { At = &Data->Ending; }
 	else if (Steps[0] == TEXT("events")) { At = &Data->Events; }
 	else if (Steps[0].StartsWith(TEXT("opening_"))) { At = Data->Openings.Find(Steps[0].Mid(8)); }
 	for (int32 i = 1; At && i < Steps.Num(); ++i)
