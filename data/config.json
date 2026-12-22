@@ -448,19 +448,34 @@
   "rules": {
     "desertion": {
       "text": [
-        "@you Where's {actor}?",
-        "@other|you Gone. So are two tins and a bottle. The tracks go back the way we came."
+        {
+          "if": {
+            "minCompanions": 2
+          },
+          "text": [
+            "@you Where's {actor}?",
+            "@other|you Gone. So are two tins and a bottle. The tracks go back the way we came."
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 1
+          },
+          "text": "@you Two tins gone, and a bottle. Those are {actor}'s tracks. They go back the way we came."
+        }
       ],
       "line": "Walked off into the snow before dawn on day {day}."
     },
     "stormScavenge": {
       "text": [
-        "@you You're covered in ice. Sit down, all of you, before you fall down."
+        "@us You're covered in ice. Sit down before you fall down.",
+        "@alone I'm covered in ice. Sit down. Just for a minute."
       ]
     },
     "coldNight": {
       "text": [
-        "@you It's got into the car, the cold. I don't think anybody's sleeping."
+        "@us It's got into the car, the cold. I don't think anybody's sleeping.",
+        "@alone It's got into the car, the cold. I can't feel my feet."
       ]
     },
     "cook": {
@@ -545,12 +560,13 @@
       "@you I'm awake! That's the shoulder. I shut my eyes for one second. Something's bent underneath."
     ],
     "lastLeg": [
-      "@you This is the last of it. {goal} is two hours away."
+      "@you This is the last stretch. {goal} is two hours away."
     ],
     "lastLegFuel": "# Fuel: {fuel}. The last leg takes {cost}.",
     "whoGoes": "# Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
     "nobodyGoes": [
-      "@you Nobody's going in. Lock the doors. We'll watch it from here until the light goes."
+      "@us Nobody's going in. Lock the doors. We'll watch it from here until the light goes.",
+      "@alone I'm not going in. I'll lock the doors and watch it until the light goes."
     ],
     "whereSleep": "# {place}. The light is going. Where do you sleep?",
     "frailSick": [
@@ -573,6 +589,9 @@
     "waterShort": [
       "@us We've got food, but the water won't go around.",
       "@alone I've got food, but hardly any water to go with it."
+    ],
+    "aside": [
+      "# Who do you take aside?"
     ]
   },
   "speakers": {
@@ -605,5 +624,91 @@
     "harbour": "Loudspeaker",
     "radio": "Radio",
     "stranger_woman": "Woman"
+  },
+  "over": {
+    "chance": 0.67,
+    "sign": 0.8,
+    "humanSign": 0.15,
+    "signsPerNight": 2,
+    "nights": 1.25,
+    "returned": 0.4,
+    "returnedPutOut": 0.7,
+    "signs": [
+      {
+        "id": "birthday",
+        "group": "story",
+        "text": [
+          "@actor It's my birthday Thursday.",
+          "@other|you You said it was last week.",
+          "@actor Did I?"
+        ]
+      },
+      {
+        "id": "dog",
+        "group": "story",
+        "text": [
+          "@actor We had a dog that did that. Biscuit.",
+          "@other|you You said you never had a dog.",
+          "@actor No. We didn't."
+        ]
+      },
+      {
+        "id": "crying",
+        "group": "knows",
+        "text": [
+          "@actor You were crying last night.",
+          "@you You were asleep.",
+          "@actor Yes."
+        ]
+      },
+      {
+        "id": "barn",
+        "group": "knows",
+        "not": [
+          "dale",
+          "june",
+          "priya"
+        ],
+        "text": [
+          "@actor It's left at the white barn, tomorrow.",
+          "@you Have you been here before?",
+          "@actor No."
+        ]
+      },
+      {
+        "id": "ate",
+        "group": "body",
+        "text": [
+          "@you You haven't touched that.",
+          "@actor I had mine.",
+          "@you I'm the one who hands it out."
+        ]
+      },
+      {
+        "id": "salt",
+        "group": "body",
+        "text": [
+          "@actor Does this taste salty to you?",
+          "@other|you It's water."
+        ]
+      },
+      {
+        "id": "coat",
+        "group": "body",
+        "text": [
+          "@you Your coat's wide open. Aren't you cold?",
+          "@actor Should I be?"
+        ]
+      },
+      {
+        "id": "count",
+        "group": "count",
+        "text": [
+          "@actor How many are we now?",
+          "@you Same as this morning.",
+          "@actor Oh. Good."
+        ]
+      }
+    ]
   }
 }

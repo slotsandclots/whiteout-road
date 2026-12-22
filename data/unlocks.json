@@ -13,30 +13,40 @@
     {
       "id": "avalanche",
       "card": "The last night at a ski lodge. Then the mountain comes down.",
-      "when": { "runs": 1 }
+      "when": {
+        "runs": 1
+      }
     },
     {
       "id": "checkpoint",
       "card": "Two hundred cars, one bridge, and soldiers who have stopped answering questions.",
-      "when": { "arrived": 1 },
+      "when": {
+        "arrived": 1
+      },
       "after": 2
     },
     {
       "id": "iceroad",
       "card": "Eleven miles of plowed ice, and yours is the last truck on it.",
-      "when": { "emptyTank": 1 },
+      "when": {
+        "emptyTank": 1
+      },
       "after": 3
     },
     {
       "id": "hospital",
       "card": "You wake up in a ward. Almost everybody else has gone.",
-      "when": { "fever": 1 },
+      "when": {
+        "fever": 1
+      },
       "after": 4
     },
     {
       "id": "funeral",
       "card": "Your father's funeral. Halfway through the prayers, the roof comes down.",
-      "when": { "alone": 1 },
+      "when": {
+        "alone": 1
+      },
       "after": 5
     }
   ],
@@ -49,6 +59,7 @@
     "killed": "Died of wounds",
     "abandoned": "Left behind by the crew",
     "you_stayed": "Held the bridge, and stayed",
-    "the_gap": "Fell short at the last bridge"
+    "the_gap": "Fell short at the last bridge",
+    "one_over": "Reached Port Ansel, one too many"
   }
 }

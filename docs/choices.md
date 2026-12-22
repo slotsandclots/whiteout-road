@@ -33,26 +33,45 @@ Narrows, not in hunger.
   reason to trust you. That ends the run ("The gap"), and everyone in the car goes into the ledger. Each answer's hint says what can go wrong.
 - **Nights warn first.** Every answer that can cost a person has a hint. Somebody awake on watch always makes a night safer, never worse.
 
-Measured with `impact.js 800 <opening>` on Dec 22, after the second difficulty review. An independent reviewer's thoughtful player lands higher (65 to 70%).
+Measured with `impact.js 800 <opening>` on Dec 22, with one over in the rules.
 Do not tune the overall number further until real people have played. You survive:
 
-| Player | Survives | Everyone who got in gets home, you as well |
+| Player | Survives | Every real person who got in gets home, you as well |
 |---|---|---|
-| sensible (nothing cruel, nothing reckless while there is another way) | 48 to 54% in all six openings | 5 to 10% |
-| skilled (knows what each night asks for) | 48 to 62% | 7 to 23% |
-| learned (has played 6,000 runs and takes the answer that ended best) | 71 to 75% | 8 to 27% |
-| cold | 37 to 52% | 2 to 4% |
+| sensible (nothing cruel, nothing reckless while there is another way) | 47 to 51% in all six openings | 6 to 10% |
+| thoughtful (reads the hints, counts what people let slip) | 49 to 63% | 3 to 8% |
+| skilled (knows what each night asks for) | 45 to 56% | 8 to 21% |
+| learned (has played 6,000 runs and takes the answer that ended best) | 51 to 63% | 0 to 3% |
+| kind (always "All of us", and often stays at the bridge) | 10 to 28% | 3 to 12% |
+| cold | 36 to 50% | 2 to 4% |
 
 "learned" is there to find safe answers: if it nears 100%, some choice has stopped being one. The old "careful" player picks among the harmless
 answers without reading them, and often stays at the bridge; do not balance on it.
 
+## One over
+
+The story (chosen by Noble on Dec 22 2026): the snow takes people nobody is counting and sends them home almost right. In about two runs of three
+one person in the car is "one over", picked after boarding. The game never says so before the last page.
+
+- **Everything about it draws from its own random numbers** (`Game.snow`, `SnowState`), so the rest of a run does not change.
+- **Signs.** At camp somebody may say something that is not quite right (`config.json`, `over.signs`). One who is over does it on 80% of evenings, a person on 15%. One slip proves nothing; two are a reason, never proof. The code counts them in the flag `signs`, which is never shown.
+- **Take somebody aside**, once a night from the second. Asking costs trust, and somebody who is over then always slips the next evening. Putting them out may cost you a real person, and the others trust you less. A real person you put out can find you again, and is then often one over.
+- **Nights** that can lose somebody are 1.25 times as likely to while one over is in the car.
+- **The Narrows.** A trusted one over offers to hold the bridge in the same words as anybody, and more often lets go.
+- **The harbor.** The marshal asks how many you are. Say "All of us" with one over aboard and the run ends as `one_over`; name somebody and they stay on the dock.
+- **A person and a one over always say the same words** when asked, put out, holding the bridge or named at the gate. Only the ledger on the last page tells the truth ("Found at the bus, the first night."). Keep this rule when you change any of these lines.
+- The one you left who comes back can be one over too (40%; 70% if you put them out yourself).
+- Not built: the rare ending with the list of names.
+
+Paying attention is worth it: a player who never counts the slips survives 10 to 19 points less often, and one who puts somebody out every night does worst.
+
 ## Data
 
 - `mark { id, text }`: writes a line on the road behind you and sets the flag `id`. `came { text, id? }`: closes it (without `id`: the mark this event answers). The last page lists only the marks that led to something.
-- `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `stay`: you hold the bridge. `next { event }`: another event follows at once. `offLedger { name }`: takes a name off the ledger.
+- `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `putOut { who, line }`: sent out into the snow. `stay`: you hold the bridge. `next { event }`: another event follows at once. `offLedger { name }`: takes a name off the ledger.
 - Event `answers: [{ mark, flags?, text?, met? }]`: the newest unanswered mark in the list decides the extra paragraph and flags; `met` is that person's name in the ledger (`{met}`), `friend` what is said of them at the bridge (`{stays}`, `{ride}`, `{cross}`, `{lost}`, `{lostName}`). `ledger` adds to a person's entry if they already have one. `meets: "left"`: picks somebody left behind.
 - An outcome may have its own `actor`. A choice's `actor` is now also used in its label, and may have a `hint`. `{random}` and `{other}` are never the actor.
-- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `asleepBeside` (somebody other than this selector is asleep), `dayMin`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
+- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `asleepBeside` (somebody other than this selector is asleep), `dayMin`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `leftOdd` (who came back got something wrong), `actorOver`, `overAboard`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
 - Companion: `secret { find, truth, expose, kept, told }`, `stayed` (their line if you stay at the bridge), `noReturn: true` (cannot find you again). `ending.json`: `road`, `stayed`. `config.json`: `rations.warn` (`too`: what the second, third and later person says), `rules.because`, `rules.trust`, `rules.mutinyWarning`.
 
 `node reference/impact.js 2000 all` compares play styles. `node reference/impact.js 40 wreck 100` replays runs from each choice and counts the ones that move somebody's odds.

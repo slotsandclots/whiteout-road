@@ -47,7 +47,8 @@
         "@conrad Leave the lid alone. I've got him. You're not hurt, then. No. You wouldn't be."
       ],
       "ask": [
-        "@conrad You weren't here for any of it. Not the hospital, not the nights. I'll ride with you. Don't mistake it for anything."
+        "@conrad You weren't here for any of it. Not the hospital, not the nights. I'll ride with you. Don't mistake it for anything.",
+        "@conrad He wanted me to read out his list this year. First snow. I told him it was foolish."
       ],
       "needsFreed": false,
       "refuses": [],

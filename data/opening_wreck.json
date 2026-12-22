@@ -12,7 +12,10 @@
   "firstClick": "Look around",
   "survivors": {
     "intro": [
-      "@you Seven of us, with the driver. Out of forty-one."
+      "@you Seven of us, with the driver. Out of forty-one.",
+      "@irene I've been along the seats. Thirty-five that won't wake up.",
+      "@you Thirty-five and seven. That's forty-two.",
+      "@irene Then I've done one twice. It's dark, hon."
     ],
     "after": [
       "@you Those headlights haven't moved. The engine's running. That's a car."
