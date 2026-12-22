@@ -128,6 +128,7 @@ function hall(line, w) {
 }
 
 function treat(line, w) {
+  if (line.fx === 'tannoy') return tannoy(line, w);
   if (line.fx === 'glass') return glass(line, w);
   if (line.fx === 'hall') return hall(line, w);
   const rate = w.rate, rnd = mulberry(seedOf(line.id)), sec = t => Math.round(t * rate), clock = speechClock(w.s, rate);
@@ -183,6 +184,14 @@ function burst(k, rate) {
   const len = [0.18, 0.35, 0.6][k - 1], n = Math.round(len * rate), rnd = mulberry(seedOf('burst' + k)), a = noise(n, rate, rnd, 120), hold = Math.round(rate * 0.03); let g = 1;
   for (let i = 0; i < n; i++) { if (i % hold === 0) g = 0.35 + 0.65 * rnd(); a[i] *= g * Math.min(1, i / (rate * 0.004), (n - i) / (rate * 0.05)); }
   return { rate, s: level(a, rate, BURST_DB) };
+}
+
+// A loudspeaker on a pole across an open road: narrow and a little overdriven, then two late echoes off the bridge. No radio noise.
+function tannoy(line, w) {
+  const n = w.s.length + Math.round(w.rate * 0.9), v = level(band(w.s, w.rate), w.rate, -14).map(x => Math.tanh(x * 3) / 3), o = new Float32Array(n);
+  for (const [ms, g] of [[0, 1], [230, 0.38], [610, 0.16]]) { const d = Math.round(w.rate * ms / 1000), a = 1 - Math.exp(-2 * Math.PI * (ms ? 1400 : 9000) / w.rate); let y = 0; for (let i = d; i < n; i++) { y += a * ((v[i - d] || 0) - y); o[i] += g * y; } }
+  const s = level(o, w.rate, VOICE_DB); let peak = 0; for (const x of s) peak = Math.max(peak, Math.abs(x));
+  const g = peak > PEAK ? PEAK / peak : 1, edge = Math.round(w.rate * 0.01); return { rate: w.rate, s: s.map((x, i) => x * g * Math.min(1, i / edge, (n - 1 - i) / edge)), log: ['loudspeaker'], cut: null };
 }
 
 // ---- --say: make the clean voices first, with the offline voice tool in tools/tts

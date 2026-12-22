@@ -98,12 +98,12 @@ namespace
 		return Voice > 0.f ? Voice + 0.3f : 0.7f + Sub.Line.Text.Len() * 0.062f;
 	}
 
-	/** Where each shot starts, where its narration ends, where everything in it has been said, and where it ends. */
-	struct FInShot { float Start = 0.f, Said = 0.f, Quiet = 0.f, End = 0.f; };
+	/** Where each shot starts, where its talk ends, where everything in it has been said, where it ends, and from when to when each line with an id is spoken. */
+	struct FInShot { float Start = 0.f, Said = 0.f, Quiet = 0.f, End = 0.f; TMap<FString, FVector2D> Lines; };
 	struct FInClock
 	{
 		TMap<FString, FInShot> Shots;
-		/** A plain number of seconds, or "shot", "shot+1.5", "shot.said-0.4", "shot.quiet", "shot.end". */
+		/** A plain number of seconds, or "shot", "shot+1.5", "shot.said-0.4", "shot.quiet", "shot.end", "shot.line", "shot.line.said". */
 		float At(const FWRJ& J, float Default = 0.f) const
 		{
 			if (J.Type == FWRJ::EType::Num) { return (float)J.N(); }
@@ -117,6 +117,13 @@ namespace
 			if (Name.FindChar(TEXT('.'), Dot)) { Mark = Name.Mid(Dot + 1); Name = Name.Left(Dot); }
 			const FInShot* Shot = Shots.Find(Name);
 			if (!Shot) { UE_LOG(LogWhiteout, Warning, TEXT("Intro: there is no shot '%s' (in '%s')."), *Name, *S); return Default; }
+			if (!Mark.IsEmpty() && Mark != TEXT("said") && Mark != TEXT("quiet") && Mark != TEXT("end"))
+			{
+				const bool bEnd = Mark.RemoveFromEnd(TEXT(".said"));
+				const FVector2D* Line = Shot->Lines.Find(Mark);
+				if (!Line) { UE_LOG(LogWhiteout, Warning, TEXT("Intro: no line '%s' in shot '%s' (in '%s')."), *Mark, *Name, *S); return Default; }
+				return (float)(bEnd ? Line->Y : Line->X) + Off;
+			}
 			return (Mark == TEXT("said") ? Shot->Said : Mark == TEXT("quiet") ? Shot->Quiet : Mark == TEXT("end") ? Shot->End : Shot->Start) + Off;
 		}
 	};
@@ -696,21 +703,40 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			{
 				for (const FWRLine& L : WRLines::Split(Paras[Shot[TEXT("say")].I()].S(), FString(), NameToId)) { FWRSeqSub Sub; Sub.Line = L; Say(Sub, At); }
 			}
-			X.Said = At;
-			for (const FWRJ& E : Shot[TEXT("then")].Arr)
+			const auto Speak = [&](const FWRJ& E)
 			{
-				// words that are not the narrator's: a line of data/radio_lines.json, with a sound file of its own
-				const FWRJ& Radio = RadioLines[TEXT("scenes")][OpeningId][TEXT("lines")].FindId(E[TEXT("line")].S());
-				if (!Radio.IsObj()) { UE_LOG(LogWhiteout, Warning, TEXT("Intro: no line '%s' in radio_lines.json."), *E[TEXT("line")].S()); continue; }
-				FWRSeqSub Sub; Sub.Line.Text = (Radio.Has(TEXT("label")) ? Radio[TEXT("label")].S() + TEXT(": ") : FString()) + Radio[TEXT("text")].S();
-				Sub.File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Audio"), TEXT("Radio"), Radio[TEXT("id")].S() + TEXT(".wav"));
+				FWRSeqSub Sub;
+				FString Label;
+				if (E.Has(TEXT("line")))
+				{
+					// a radio, a loudspeaker, a voice through glass: a line of data/radio_lines.json, with a sound file of its own
+					const FWRJ& Radio = RadioLines[TEXT("scenes")][OpeningId][TEXT("lines")].FindId(E[TEXT("line")].S());
+					if (!Radio.IsObj()) { UE_LOG(LogWhiteout, Warning, TEXT("Intro: no line '%s' in radio_lines.json."), *E[TEXT("line")].S()); return; }
+					Label = Radio[TEXT("label")].S(); Sub.Line.Text = Radio[TEXT("text")].S();
+					Sub.File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Audio"), TEXT("Radio"), Radio[TEXT("id")].S() + TEXT(".wav"));
+				}
+				else
+				{
+					// somebody in the scene, in their own voice. The id is that of quoted speech, so tools/voice_lines.js and the generator treat it like any other line
+					const FString Text = E[TEXT("text")].S(), Quoted = TEXT("\"") + Text + TEXT("\"");
+					Label = E.Has(TEXT("label")) ? E[TEXT("label")].S() : GetSpeakerLabel(E[TEXT("who")].S());
+					Sub.Line.Text = Text; Sub.Line.Source = Quoted; Sub.Line.bDialogue = true;
+					Sub.Line.Speaker = E.Has(TEXT("voice")) ? E[TEXT("voice")].S() : E[TEXT("who")].S();
+					Sub.Line.Id = WRLines::Hash(TEXT("D|") + Quoted);
+				}
+				if (!Label.IsEmpty()) { Sub.Line.Text = Label + TEXT(": ") + Sub.Line.Text; }
 				At += InNum(E, TEXT("gap"), 0.4f);
+				const float From = At;
 				Say(Sub, At);
-			}
+				if (E.Has(TEXT("id"))) { X.Lines.Add(E[TEXT("id")].S(), FVector2D(From, S.Subs.Last().T1)); }
+			};
+			for (const FWRJ& E : Shot[TEXT("talk")].Arr) { Speak(E); }
+			X.Said = At;
+			for (const FWRJ& E : Shot[TEXT("then")].Arr) { Speak(E); }
 			X.Quiet = At;
 			X.End = T = FMath::Max(X.Quiet + InNum(Shot, TEXT("tail"), 0.6f), X.Start + InNum(Shot, TEXT("min"), 2.f));
 			Clk.Shots.Add(Shot[TEXT("id")].S(), X);
-			UE_LOG(LogWhiteout, Display, TEXT("Intro: shot '%s' %.1f to %.1f s, narration ends %.1f, quiet from %.1f."), *Shot[TEXT("id")].S(), X.Start, X.End, X.Said, X.Quiet);
+			UE_LOG(LogWhiteout, Display, TEXT("Intro: shot '%s' %.1f to %.1f s, talk ends %.1f, quiet from %.1f."), *Shot[TEXT("id")].S(), X.Start, X.End, X.Said, X.Quiet);
 		}
 		S.Length = T;
 	}

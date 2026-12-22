@@ -19,13 +19,14 @@ Shots last as long as what is said in them, so times are written relative to a s
 | --- | --- |
 | `12.5` | seconds from the start |
 | `"dark"`, `"dark+1.6"` | the start of that shot, and after it |
-| `"window.said-0.4"` | the end of its narration |
+| `"window.said-0.4"` | the end of its `talk` (or narration) |
+| `"window.yes"`, `"window.yes.said+0.2"` | the start and the end of the line with the `id` `yes` |
 | `"window.quiet+1"` | the end of everything said in it |
 | `"ring.end"` | its cut |
 
 ## The parts
 
-- `shots`: `say` is the paragraph of the opening's `cinematic` it speaks. `then` adds lines of `data/radio_lines.json` (the scene named after the opening), each `gap` seconds after the last. `lead`, `tail`, `min`: seconds before the voice, after it, and at least. `cams`: `from` and `look` are where the camera starts and ends, `mm` the lens, `focus` the distance that is sharp, `shake`, and `t` for a second camera in the same shot. `roll`: degrees at the start and the end. `in`: a car or prop it travels with; `from` and `look` are then relative to that, and it leans with it.
+- `shots`: `talk` is what the people in it say, one line after another: `{"id": "yes", "who": "june", "text": "...", "gap": 0.6}`. `who` is a person of `data/voices.json`, `gap` the pause before it (0.4 unless it says otherwise). A stranger can borrow a voice with `voice`, and `label` is the name in the subtitle if it is not `who`'s. No `-`, `+` or `.` in an `id`. `{"line": ...}` in `talk` plays a line of `data/radio_lines.json` between them. `say` is the older way: the paragraph of the opening's `cinematic` that a narrator reads. `then` adds lines of `data/radio_lines.json` (the scene named after the opening), each `gap` seconds after the last. `lead`, `tail`, `min`: seconds before the voice, after it, and at least. `cams`: `from` and `look` are where the camera starts and ends, `mm` the lens, `focus` the distance that is sharp, `shake`, and `t` for a second camera in the same shot. `roll`: degrees at the start and the end. `in`: a car or prop it travels with; `from` and `look` are then relative to that, and it leans with it.
 - `people`: somebody new, `like` a person of `wreck_people.json` with other clothes colours in `tint`. `hold`: a mesh in the right hand. `crew`: use the crew's own recipe for that name if there is one.
 - `roads`, `rails`, `trees` (`keep`: rectangles left empty).
 - `cars`: `v` is a vehicle of `art.json`. `paint`, `snow` (middle, half length, half width of the snow on its roof), `lamps` (`head`, `tail`, `cabin` in candela, `on`, `off`), `ride` (`t`, `to`, `speed`), or `keys` as for props.
