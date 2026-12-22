@@ -14,9 +14,9 @@ function rng(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.
 
 // Choice ids by manner. Anything not listed counts as neutral.
 const KIND = ['share', 'sit', 'treat', 'help', 'ask', 'pay', 'med', 'medic', 'quiet', 'promise', 'listen', 'bury', 'hide', 'hold', 'wake', 'deal', 'cook', 'leave', 'wood', 'talk', 'trade', 'send',
-  'take_in', 'squeeze', 'feed', 'keep', 'own', 'thank', 'offer', 'stay'];
+  'take_in', 'squeeze', 'feed', 'keep', 'own', 'together', 'offer', 'stay', 'stay_with'];
 const COLD = ['take', 'rob', 'gun', 'evict', 'pass', 'away', 'trailer', 'kitchen', 'confront', 'ration', 'honest', 'excuse', 'tell', 'woodshed', 'ram', 'rope', 'barn', 'ignore', 'fight', 'eat',
-  'shut_out', 'expose', 'go', 'order', 'force', 'jump'];
+  'shut_out', 'expose', 'go', 'order', 'force', 'jump', 'jam', 'thank'];
 const BAD = ['walk', 'eat', 'rob', 'gun', 'evict', 'take', 'pass', 'fight'];
 // "careful" is the policy "sensible" of simulate.js, kept as the balance yardstick
 function decide(g, style, r) {

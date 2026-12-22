@@ -7,10 +7,10 @@ const data = loadData(path.join(__dirname, '..', 'data')); const errs = [];
 const ids = list => data.config[list].map(x => x.id);
 const DECKS = ['stop', 'road', 'night', 'special'];
 const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'ledgerMax',
-  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'dayMin', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'secret'];
-const FX = { res: ['res', 'n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], join: ['who'], stay: [] };
-const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|(flaw|skill|scavFlaw|id):\w+)$/;
-const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
+  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'dayMin', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'leftClash', 'secret'];
+const FX = { res: ['res', 'n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], join: ['who'], stay: [], next: ['event'] };
+const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
+const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'met', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
 const keys = (o, allowed, where) => { for (const k of Object.keys(o)) if (!allowed.includes(k)) errs.push(`${where}: unknown key "${k}"`); };
 // flags set by the engine itself, by an event, or by an opening
 const setFlags = new Set(['hosted', 'case', 'caseLeft']); const marks = new Set(); // a mark sets the flag of the same name
@@ -40,17 +40,17 @@ const seen = new Set();
 for (const e of data.events) {
   const w = e.id; if (seen.has(w)) errs.push(`${w}: used twice`); seen.add(w);
   keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'answers', 'meets'], w);
-  for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
+  for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
   if (e.meets && e.meets !== 'left') errs.push(`${w}: meets ${e.meets}`);
   if (!DECKS.includes(e.deck)) errs.push(`${w}: deck ${e.deck}`);
   if (!ids('stages').includes(e.stage)) errs.push(`${w}: stage ${e.stage}`);
   if (!(e.weight > 0)) errs.push(`${w}: weight`);
   if (e.actor) who(e.actor, w);
   cond(e.if, w); text(e.title, w); text(e.text, w);
-  if (!e.choices.some(c => !c.requires)) errs.push(`${w}: no choice is always open`);
+  if (!e.answers && !e.choices.some(c => !c.requires)) errs.push(`${w}: no choice is always open`);
   if (new Set(e.choices.map(c => c.id)).size !== e.choices.length) errs.push(`${w}: two choices share an id`);
   for (const c of e.choices) {
-    const cw = `${w}/${c.id}`; keys(c, ['id', 'label', 'requires', 'outcomes', 'actor', 'hideIfLocked', 'keepActor'], cw);
+    const cw = `${w}/${c.id}`; keys(c, ['id', 'label', 'requires', 'outcomes', 'actor', 'hideIfLocked', 'keepActor', 'hint'], cw); if (c.hint) text(c.hint, cw);
     text(c.label, cw); cond(c.requires, cw); if (c.actor) who(c.actor, cw);
     if (!c.outcomes.length) errs.push(`${cw}: no outcomes`);
     for (const [i, o] of c.outcomes.entries()) {
@@ -64,12 +64,14 @@ for (const e of data.events) {
         if (f.op === 'mark' || f.op === 'came') text(f.text, ow); if (f.op === 'came' && f.id && !marks.has(f.id)) errs.push(`${ow}: came "${f.id}", which nothing marks`);
         if (f.res) for (const r of [].concat(f.res)) if (!ids('resources').includes(r)) errs.push(`${ow}: resource ${r}`);
         if (f.item && !ids('items').includes(f.item)) errs.push(`${ow}: item ${f.item}`);
+        if (f.op === 'next' && !data.events.some(q => q.id === f.event)) errs.push(`${ow}: next ${f.event}`);
         if (f.ending && !data.ending.fail[f.ending]) errs.push(`${ow}: ending ${f.ending}`);
       }
     }
   }
 }
 for (const p of [...data.ending.player, ...data.ending.bad]) cond(p.if, 'ending.json');
-for (const c of data.companions) if (c.secret) for (const k of ['find', 'truth', 'kept', 'told']) if (!c.secret[k]) errs.push(`companion ${c.id}: secret without "${k}"`);
-for (const m of marks) if (!data.events.some(e => (e.answers || []).some(a => a.mark === m) || JSON.stringify(e).includes(`"op":"came","id":"${m}"`)) && !['secretKept', 'secretTold'].includes(m)) errs.push(`mark "${m}" is never answered`);
+for (const c of data.companions) if (c.secret) for (const k of ['find', 'truth', 'expose', 'kept', 'told']) if (!c.secret[k]) errs.push(`companion ${c.id}: secret without "${k}"`);
+for (const id of Object.keys(data.openings)) for (const c of new Game(data, 1, id).D.companions) if (!c.stayed) errs.push(`${id} ${c.id}: no "stayed" line`);
+for (const m of marks) if (!data.events.some(e => (e.answers || []).some(a => a.mark === m) || JSON.stringify(e).includes(`"op":"came","id":"${m}"`))) errs.push(`mark "${m}" is never answered`);
 errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : `events OK (${data.events.length})`); process.exit(errs.length ? 1 : 0);

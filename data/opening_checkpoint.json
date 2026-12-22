@@ -33,6 +33,7 @@
       "refuses": [],
       "ledgerLeft": "Left at the checkpoint. He put his helmet back on and stood by the barrier, as if somebody might come to relieve him.",
       "ledgerPinned": "Still under the lamp mast at the barrier when you drove away. That made it twice in one night.",
+      "stayed": "Holt tells them that somebody stayed so that he could go. He says it to every officer who will stand still. Most of them have heard about the trucks by then, and do not know where to look.",
       "epilogues": [
         {
           "id": "holt_high",
@@ -75,6 +76,7 @@
       "needsFreed": false,
       "refuses": [],
       "ledgerLeft": "Left at the checkpoint. She climbed back into her cab, and the reading light came on.",
+      "stayed": "Lucille takes the first truck back that anyone will lend her. She finds the hut empty and the stove still warm. She leaves her crowbar on the winch, where a person might need it.",
       "epilogues": [
         {
           "id": "lucille_used",

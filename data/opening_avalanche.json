@@ -33,6 +33,7 @@
       "refuses": ["dale"],
       "refuseText": "\"He took paying guests under my rope. My rope. Ask him how many he brought back.\" Priya will not get in a car with Dale. One of them stays.",
       "ledgerLeft": "Left at the lodge. She had gone back to probing the snow before you found the gear.",
+      "stayed": "Priya writes down the time you let the car go, and the wind, and how long the light stayed on. She gives the search party a circle on the map, and goes with them.",
       "epilogues": [
         {
           "id": "priya_watch",
@@ -70,6 +71,7 @@
       "refuses": [],
       "ledgerLeft": "Left at the lodge, in wet clothes. He said he would see about getting the boiler lit.",
       "ledgerPinned": "Still knocking in the boiler room when the second slide came. Three, then a rest, then three.",
+      "stayed": "Gus says the winch only wanted a new catch. He makes one that winter, out of a hinge, and keeps it in his pocket until somebody will drive him up there.",
       "epilogues": [
         {
           "id": "gus_hungry",

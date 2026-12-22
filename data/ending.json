@@ -156,28 +156,12 @@
       "The marshal with the clipboard looks in through the glass. He asks who was driving. It takes them a while to answer.",
       "Across the water, at the Narrows, there is a small light in the window of the winch hut. It is there when the ferry pulls out. It is there for as long as anyone on deck can see the shore."
     ],
-    "after": {
-      "high": [
-        "They go down to the quay every morning for a month, when the boats come in, and stand where the first people off can see.",
-        "They give the registrar your name, and spell it, and will not sign anything until it is written under survivors.",
-        "They walk back to the Narrows when the thaw comes. The handle has been tied down with a scarf.",
-        "They keep your seat. On the ferry, at the canteen, on the train inland: one chair, with a coat on it.",
-        "They learn to drive that winter, and never say what for."
-      ],
-      "mid": [
-        "They tell the registrar how many were in the car, and get the number wrong, and have to start again.",
-        "They sleep for a day and a night, and wake up asking whose turn it is to drive.",
-        "They have your gloves, and do not remember being given them.",
-        "They never say your name, and never let anybody else in the car say it wrong.",
-        "They count the people coming off the ferry, twice, and are one short both times."
-      ],
-      "low": [
-        "They say there was no one else in the car. After a minute they go back and change it.",
-        "They tell people that you wanted to stay. It gets a little truer every time.",
-        "They moved into the front seat before the bridge was out of sight.",
-        "They ask what will happen to the car.",
-        "They sell the car key for a carton of cigarettes, and keep the ring."
-      ]
-    }
+    "low": [
+      "The registrar is told that there was no one else in the car. After a minute somebody goes back and changes it.",
+      "People at the camp hear that you wanted to stay. It gets a little truer every time it is told.",
+      "The front seat had been taken before the bridge was out of sight.",
+      "At the gate there is one question about you, and it is about who owns the car now.",
+      "The car key goes for a carton of cigarettes. The ring it was on is kept."
+    ]
   }
 }
