@@ -6,6 +6,7 @@ Code: `WRStorm.cpp`. Everything is drawn by shaders made there; no pack, no down
 |---|---|
 | Falling snow | One mesh of cards for each of four depths (3, 12, 34 and 85 m wide around the lens). The graphics card moves them; lamps light them. They are drawn out along the way they fly. |
 | Loose snow on the ground | Six thin sheets, 3 to 47 cm above the ground, torn into streaks that run with the wind. |
+| Snow off roofs | `AddRoofSnow`: six cards behind every ridge and flat roof of `WRBuildings.cpp`, streaming with the gusts. Follows the slider for snow over the ground. |
 | Banks of fog | A box of volume fog that goes with the lens. Noise in it drifts with the wind and hides trees and lights for a while. Thinner within 9 m of the lens, so faces stay readable. |
 | Even fog | The height fog as before. New: near air shines in the haze color too (`VolumetricFogEmissive`), otherwise thick air is only dark. |
 | Snow on people | An overlay on clothes, hats and hair (never the face) that gathers outside and melts inside. |

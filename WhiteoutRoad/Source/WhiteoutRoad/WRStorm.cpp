@@ -121,6 +121,20 @@ dens *= (1.0 - 0.75 * up) * smoothstep(60.0, 260.0, away) * (1.0 - smoothstep(Wi
 //</sheet>
 return saturate(dens * Much * air);
 )");
+	// Snow that the wind takes off a roof. UV.x runs down the wind from the ridge; UV1.x is 1 on the upright cards
+	const TCHAR* StPlume = TEXT(R"(
+//<plume>
+float2 p = At.xy - Blow.xy * 1.15;
+float a = dot(p, Dir.xy), b = dot(p, float2(-Dir.y, Dir.x)), z = At.z + UV.x * 90.0;
+float s1 = W.n(float3(a / 210.0, b / 70.0, z / 48.0)), s2 = W.n(float3(a / 80.0, b / 26.0, z / 17.0 + 4.0));
+float dens = smoothstep(0.58 - 0.22 * Gust, 0.95, s1 * 0.62 + s2 * 0.38 + 0.12 * (1.0 - UV.x));
+float side = smoothstep(0.0, 0.2, min(UV.y, 1.0 - UV.y));
+// upright it clings to the ridge and only lifts off further down the wind
+float lift = 1.0 - smoothstep(0.08 + 0.2 * UV.x, 0.35 + 0.6 * UV.x, abs(UV.y - 0.12 - 0.25 * UV.x));
+dens *= pow(1.0 - UV.x, 1.3) * smoothstep(0.0, 0.22, UV.x + 0.2 * s2 - 0.08) * lerp(side, lift, UV1.x);
+//</plume>
+return saturate(dens * Much);
+)");
 	// Banks of fog. At is a place in the world, the answer how thick the air is there, for each metre
 	const TCHAR* StFogA = TEXT(R"(
 float3 R = At - Eye;
@@ -257,6 +271,28 @@ return lies * smoothstep(0.0, 0.12, Much) * 0.93;
 		return G.M;
 	}
 
+	UMaterial* StPlumeMaterial(UObject* Outer)
+	{
+		FStGraph G(Outer);
+		G.UV(TEXT("UV"), 0); G.UV(TEXT("UV1"), 1);
+		UMaterialExpressionWorldPosition* Place = G.Add<UMaterialExpressionWorldPosition>();
+		G.Add<UMaterialExpressionTruncateLWC>(TEXT("At"))->Input.Connect(0, Place);
+		G.Vec(TEXT("Blow")); G.Vec(TEXT("Dir"), FLinearColor(-1, 0, 0));
+		G.Num(TEXT("Gust"), 0.f); G.Num(TEXT("Much"), 0.f);
+		UMaterialExpressionCustom* Drawn = G.Node(FString(StShared) + StPlume, CMOT_Float1, G.In);
+		G.Vec(TEXT("Glow"));
+		UMaterialExpressionDepthFade* Meets = G.Add<UMaterialExpressionDepthFade>();
+		Meets->InOpacity.Connect(0, Drawn);
+		Meets->FadeDistanceDefault = 20.f;
+		UMaterialEditorOnlyData* Out = G.Snow(TLM_VolumetricNonDirectional);
+		Out->Opacity.Connect(0, Meets);
+		Out->EmissiveColor.Connect(0, G.Node(TEXT("return Glow;"), CMOT_Float3, G.Only({ TEXT("Glow") })));
+		G.M->bComputeFogPerPixel = true;
+		G.M->bEnableResponsiveAA = true;
+		G.M->PostEditChange();
+		return G.M;
+	}
+
 	UMaterial* StSettledMaterial(UObject* Outer)
 	{
 		FStGraph G(Outer);
@@ -374,6 +410,40 @@ void AWRDirector::BuildStorm()
 #endif
 }
 
+/** The wind takes snow off a roof. At is the middle of its ridge or of its flat top, Wide how long it is across the wind. */
+void AWRDirector::AddRoofSnow(USceneComponent* Parent, const FVector& At, const FVector2D& Size)
+{
+#if WITH_EDITOR
+	if (!bRealWreck || !Parent) { return; }
+	if (!PlumeMid)
+	{
+		UMaterial* Mat = StPlumeMaterial(this);
+		PlumeMid = UMaterialInstanceDynamic::Create(Mat, this);
+		// three sheets that lie on the wind and sink a little, and three that stand in it. One metre wide, stretched to the roof
+		TArray<FStCard> Cards;
+		for (int32 i = 0; i < 3; ++i) { Cards.Add({ FVector3f(240, 0, i * 14.f - 38.f), FVector3f(480, 0, -90), FVector3f(0, 100, 0), FVector2f(0, 0), FVector2f(0, 0) }); }
+		for (int32 i = 0; i < 3; ++i) { Cards.Add({ FVector3f(240, (i - 1) * 34.f, 4), FVector3f(480, 0, -90), FVector3f(0, 0, 130), FVector2f(1, 0), FVector2f(0, 0) }); }
+		PlumeMesh = StCards(this, Mat, Cards);
+	}
+	// how wide the roof is as the wind sees it
+	const FVector Out = Parent->GetComponentTransform().InverseTransformVectorNoScale(StormWind()).GetSafeNormal2D();
+	const float Wide = FMath::Abs((float)Out.Y) * (float)Size.X + FMath::Abs((float)Out.X) * (float)Size.Y;
+	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+	C->SetMobility(EComponentMobility::Movable);
+	C->SetupAttachment(Parent);
+	C->SetStaticMesh(PlumeMesh);
+	C->bDisallowNanite = true;
+	C->SetMaterial(0, PlumeMid);
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->SetCastShadow(false);
+	C->SetRelativeLocationAndRotation(At, FRotator(0, Out.Rotation().Yaw, 0));
+	C->SetRelativeScale3D(FVector(1.0, FMath::Max(1.f, Wide * 0.0088f), 1.0));
+	C->RegisterComponent();
+	if (bCaptureParts) { WalkParts.Add(C); }
+	if (bCaptureSeq) { SeqParts.Add(C); }
+#endif
+}
+
 /** A piece of clothing that snow can lie on. */
 void AWRDirector::LetSettle(UMeshComponent* Cloth)
 {
@@ -454,7 +524,7 @@ bool AWRDirector::TickStorm(float Dt, bool bRoom, const FLinearColor& Air)
 	if (Seq.IsValid() || ShowsEnding()) { Rooms.Append(SnowDry); }
 	TickSettled(Dt, Rooms, bCut);
 	TickBeams(Dt);
-	if (!bOn) { return false; }
+	if (!bOn) { if (PlumeMid) { PlumeMid->SetScalarParameterValue(TEXT("Much"), 0.f); } return false; }
 
 	const FVector Eye = Camera->GetActorLocation();
 	const float Snow = FMath::Clamp(SnowAmount, 0.f, 1.f), Gusts = Tune(TEXT("look.gusts"), 1.f);
@@ -538,6 +608,15 @@ bool AWRDirector::TickStorm(float Dt, bool bRoom, const FLinearColor& Air)
 	const float Loose = 0.42f * Snow * (0.35f + 0.65f * FMath::Min(1.5f, Gust * Gusts)) * (1.f - 0.95f * Calm) * Tune(TEXT("look.drift"), 1.f);
 	Sheets->SetScalarParameterValue(TEXT("Much"), Loose);
 	StormParts[StormSheets]->SetVisibility(Loose > 0.01f);
+
+	if (PlumeMid)
+	{
+		PlumeMid->SetVectorParameterValue(TEXT("Blow"), FLinearColor((float)StormBlow.X, (float)StormBlow.Y, 0));
+		PlumeMid->SetVectorParameterValue(TEXT("Dir"), FLinearColor((float)StormWind().X, (float)StormWind().Y, 0));
+		PlumeMid->SetVectorParameterValue(TEXT("Glow"), Dim);
+		PlumeMid->SetScalarParameterValue(TEXT("Gust"), Gust * Gusts);
+		PlumeMid->SetScalarParameterValue(TEXT("Much"), 1.3f * Loose);
+	}
 
 	UMaterialInstanceDynamic* Banks = StormMids[StormFog];
 	StormParts[StormFog]->SetWorldLocation(FVector(Eye.X, Eye.Y, Floor + 600.f));
