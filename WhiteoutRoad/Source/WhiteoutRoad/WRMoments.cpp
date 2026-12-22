@@ -43,7 +43,7 @@ struct FMoKey
 /** Something in somebody's hands, until they let go of it. */
 struct FMoProp
 {
-	enum EKind { Rifle, Can, Flare, Bag, Bar, Pot, Coats, Coat, SootCoat, PieBox, Fork } Kind = Rifle;
+	enum EKind { Rifle, Can, Flare, Bag, Bar, Pot, Coats, Coat, SootCoat, PieBox, Fork, Bundle } Kind = Rifle;
 	TWeakObjectPtr<USceneComponent> G;
 	float From = -1.e6f, DropT = 1.e6f;
 	FVector DropAt = FVector::ZeroVector;
@@ -81,6 +81,8 @@ struct FWRMoment
 	float T = 0.f;
 	FWRJ Moves;
 	TMap<FString, FMoMove> Known;
+	/** Who was hurt before it began, to tell a new wound from an old one. */
+	TArray<FString> WasHurt;
 
 	FMoMove Find(const FString& Name)
 	{
@@ -546,6 +548,7 @@ void AWRDirector::StartMoment(const FString& EventId, const FString& Stage)
 	MoSounds(Audio);
 	PropsEvent = EventId;
 	MomentStage = Stage;
+	for (const FWRPersonStatus& P : Game->GetPeopleStatus()) { if (P.Condition.Contains(TEXT("hurt"))) { Moment->WasHurt.Add(P.Id); } }
 	FitToCar(Stage);
 }
 
@@ -650,6 +653,12 @@ void AWRDirector::HoldProp(FMoPlayer* P, int32 Kind, float From, float DropT, co
 		const FLinearColor Bright(0.55f, 0.56f, 0.58f);
 		Box(G, FVector(3, 0, 0), FVector(13, 1.f, 0.5f), Bright, FRotator(-24, 0, 0)); Box(G, FVector(12, 0, -4), FVector(6, 2.6f, 0.5f), Bright, FRotator(-24, 0, 0));
 	}
+	else if (Kind == FMoProp::Bundle) // somebody very small, in what used to be a coat, along the arms
+	{
+		const FLinearColor Cloth(0.3f, 0.12f, 0.05f);
+		AddShape(G, Sphere, FVector(-2, 0, 6), FRotator::ZeroRotator, FVector(0.24f, 0.5f, 0.2f), Cloth); AddShape(G, Sphere, FVector(-3, 17, 8), FRotator(0, 0, 14), FVector(0.21f, 0.24f, 0.21f), Cloth * 0.8f);
+		Box(G, FVector(4, -4, -5), FVector(3, 26, 22), Cloth * 0.9f, FRotator(8, 4, 0));
+	}
 	else if (Kind == FMoProp::PieBox) { AddPieBox(G, FVector(4, 0, 2), 180.f, 2); }
 	else { AddShape(G, Cylinder, FVector(0, 0, 22), FRotator::ZeroRotator, FVector(0.022f, 0.022f, 0.62f), Steel); }
 	bCaptureSeq = bWas;
@@ -711,7 +720,7 @@ void AWRDirector::TickMoment(float Dt)
 				G->SetWorldLocationAndRotation(R, (bBoth ? L - R : (Base ? Hang : Low)).Rotation());
 			}
 			else if (H.Kind == FMoProp::PieBox) { G->SetWorldLocationAndRotation(L, FRotator(0, Yaw, 0)); }
-			else if (H.Kind == FMoProp::Coats || H.Kind == FMoProp::Coat || H.Kind == FMoProp::SootCoat || (H.Kind == FMoProp::Bag && Doing && Doing->Name == TEXT("pick_up"))) { G->SetWorldLocationAndRotation((R + L) * 0.5f, FRotator(0, Yaw, 0)); }
+			else if (H.Kind == FMoProp::Bundle || H.Kind == FMoProp::Coats || H.Kind == FMoProp::Coat || H.Kind == FMoProp::SootCoat || (H.Kind == FMoProp::Bag && Doing && Doing->Name == TEXT("pick_up"))) { G->SetWorldLocationAndRotation((R + L) * 0.5f, FRotator(0, Yaw, 0)); }
 			else if (H.Kind == FMoProp::Bar && Base) { G->SetWorldLocationAndRotation(R, FRotationMatrix::MakeFromZ(R - Base->GetBoneLocation(TEXT("lowerarm_r")) + FVector(0, 0, 14)).Rotator()); }
 			else { G->SetWorldLocationAndRotation(R, FRotator(0, Yaw, 0)); }
 		}

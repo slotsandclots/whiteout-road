@@ -72,4 +72,10 @@ The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `Guest
 - `WRNightsMore.inl` has seven more: `n_cell`, `n_ringing`, `n_ellen`, `n_awake`, `n_birthday`, `n_otherfire` round the fire, `n_exhaust` in the car.
 - The other fire (`Ridge`) is a hill 23 m off with plain shapes on it, as many as you are, only ever seen from far away. For this night the camera goes round to the side where no trees are in between (`Base` 143.4).
 - The husband (`n_ellen`) is never seen from the front, not even when he waves.
+- Buried in the car (`Snowed`) is filmed from in there (`Inside`: down on the dashboard, the roof over them, white glass behind them). From outside there is only the pipe, and the arm that comes through.
+- The wide picture from across the fire is for the opening. An outcome ends on what has changed: a face, the snow between their boots, the fire seen from the trees.
+- At the cabin and in the town the far side of the fire (`Base`) is the way strangers come, not the house.
+- `Leave` takes the car out along its own length first. A vehicle that drives off never drives longer than the scene, or it vanishes in the picture.
+- What `S.Tick` moves or lights also needs a cue at the very end, or a skipped scene stops halfway.
+- Locals must not be called `C`, `Car`, `Seat` or another member of `FWRNight`: Unreal treats that as an error.
 - Whoever drives off is taken from the fire first (`Board`), and footprints appear on the cut (`Prints`).
