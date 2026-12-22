@@ -37,9 +37,9 @@ ROOMS = {
         'dry': [[7660, -560, 0, 9340, -5, 450]]},
     'hospital': {
         'origin': [0, 390000, 900], 'until': 'car', 'moon': 0.13, 'fill': [-30, 10, 0.1],
-        'part': lambda at: at[1] > 2050, 'player': [-70, 2596],
+        'part': lambda at: at[1] > 2050, 'player': [-160, 2632],
         'shots': [
-            {'from': [-130, 2508, 152], 'look': [420, 2504, 176], 'fov': 55},
+            {'from': [-236, 2516, 150], 'look': [420, 2478, 184], 'fov': 56},
             {'from': [206, 2530, 146], 'look': [470, 2486, 164], 'fov': 56},
             {'from': [-63, 2467, 146], 'look': [336, 2488, 176], 'fov': 62},
             {'from': [880, 2446, 162], 'look': [330, 2520, 154], 'fov': 52}],
@@ -79,7 +79,7 @@ SHORE_VOICES = [
 
 def rest(prop):
     """The prop as the last picture has it: its keys and levels come to an end, and its times go."""
-    p = {k: v for k, v in prop.items() if k not in ('keys', 'on', 'off', 'levels', 'flicker', 'phase', 'swing', 'grow')}
+    p = {k: v for k, v in prop.items() if k not in ('keys', 'on', 'off', 'levels', 'grow')}     # what flickers or swings goes on doing so
     scale = [1, 1, 1]
     for key in prop.get('keys', []):
         for name in ('at', 'rot'):

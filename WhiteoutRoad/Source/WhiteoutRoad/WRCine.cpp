@@ -704,12 +704,13 @@ void AWRDirector::TickSequence(float Dt)
 	SeqOver += Was + Dt - SeqTime;
 	const float T = SeqTime;
 
+	if (S.Before) { S.Before(T); }
 	for (FWRSeqMove& M : S.Moves)
 	{
 		USceneComponent* C = M.Comp.Get();
 		if (!C || M.bDone || T < M.T0) { continue; }
 		M.bDone = T >= M.T1;
-		const float A = Smooth((T - M.T0) / FMath::Max(0.01f, M.T1 - M.T0));
+		const float Began = M.From > 0.f ? M.From : M.T0, A = Smooth((T - Began) / FMath::Max(0.01f, M.T1 - Began));
 		C->SetWorldLocationAndRotation(FMath::Lerp(M.A, M.B, A), FQuat::Slerp(M.RA.Quaternion(), M.RB.Quaternion(), A).Rotator());
 	}
 	if (S.Tick) { S.Tick(T + SeqOver); }
@@ -767,7 +768,7 @@ void AWRDirector::TickSequence(float Dt)
 		SeqCamRot.Roll += Shake * 0.4f * FMath::Sin(T * 9.1f);
 		if (C.Jolt > 0.f)
 		{
-			const float S1 = T - C.T, J = C.Jolt * Tune(TEXT("cam.shake"), 1.f) * FMath::Exp(-4.f * S1);
+			const float S1 = T - C.T, J = C.Jolt * Tune(TEXT("cam.shake"), 1.f) * FMath::Exp(-C.Calms * S1);
 			SeqCamPos += FRotationMatrix(SeqCamRot).TransformVector(FVector(16.f * FMath::Sin(S1 * 21.f), 11.f * FMath::Sin(S1 * 37.f), -14.f * FMath::Sin(S1 * 29.f))) * J;
 			SeqCamRot.Pitch -= 9.f * J * FMath::Sin(S1 * 33.f);
 			SeqCamRot.Yaw += 7.f * J * FMath::Sin(S1 * 41.f);
