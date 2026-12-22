@@ -378,6 +378,8 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("carMin")) { bOk = CarCond >= V.I(); }
 		else if (K == TEXT("carMax")) { bOk = CarCond <= V.I(); }
 		else if (K == TEXT("freeSeat")) { bOk = (Comps().Num() < GetCarSeats()) == V.B(); }
+		else if (K == TEXT("left")) { bOk = Ctx.Left == V.S(); } // it is this one who has come
+		else if (K == TEXT("notLeft")) { bOk = Ctx.Left != V.S(); }
 		else if (K == TEXT("leftOdd")) { bOk = Ctx.bOdd == V.B(); }
 		// one over: somebody in the car who is not who they were. Never shown before the last page
 		else if (K == TEXT("actorOver")) { bOk = (!Ctx.Actor.IsEmpty() && Ctx.Actor == OneOver) == V.B(); }
@@ -1055,6 +1057,7 @@ TArray<FString> UWRGame::Signs()
 		{
 			if (SignsUsed.Contains(Sign[TEXT("id")].S()) || Sign[TEXT("not")].Includes(Id)) { continue; }
 			if (Sign[TEXT("slept")].Truthy() && (Day < 2 || P(Sign[TEXT("slept")].S() == TEXT("you") ? FString(TEXT("player")) : Id).Flags.FindRef(TEXT("watchedOn")) == Day - 1)) { continue; }
+			if ((Sign[TEXT("slept")].Truthy() || Sign[TEXT("knew")].Truthy()) && Pn.Flags.FindRef(TEXT("met")) == Day) { continue; } // they only got in today
 			if (Sign[TEXT("ate")].Truthy() && Pn.Flags.FindRef(TEXT("ateOn")) != Day) { continue; }
 			if (Sign[TEXT("only")].Truthy() && !Sign[TEXT("only")].Includes(Id)) { continue; }
 			const bool bFresh = !Pn.Flags.FindRef(TEXT("sign_") + Sign[TEXT("group")].S());
@@ -2035,11 +2038,13 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	FString Why;
 	FString Also; // what else there is to see because of it
 	const FWRJ* Opener = nullptr;
+	if (E[TEXT("meets")].S() == TEXT("left")) { const TArray<FString> Can = CanReturn(); MetBehind = Can.Contains(Heard) ? Heard : Pick(Can); } // whoever you heard is the one who comes
 	const TArray<FWRJ>& Answers = E[TEXT("answers")].Arr;
 	auto AnswerTo = [&Answers](const FWRMark& M) { return Answers.FindByPredicate([&M](const FWRJ& A) { return A[TEXT("mark")].S() == M.Id; }); };
 	for (int32 i = Marks.Num() - 1; i >= 0; --i)
 	{
 		const FWRJ* A = Marks[i].Came.IsEmpty() ? AnswerTo(Marks[i]) : nullptr;
+		if (A && (*A)[TEXT("guest")].Truthy() && (GuestId().IsEmpty() || MetBehind != GuestId())) { A = nullptr; } // said by the one you met on the road, and nobody else
 		if (!A || ((*A)[TEXT("chance")].Truthy() && Rand() >= (*A)[TEXT("chance")].N())) { continue; } // some of them only sometimes
 		Ctx.Mark = Marks[i].Id;
 		Why = Because(Marks[i]);
@@ -2060,8 +2065,6 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	}
 	else if (E[TEXT("meets")].S() == TEXT("left"))
 	{
-		const TArray<FString> Can = CanReturn();
-		MetBehind = Can.Contains(Heard) ? Heard : Pick(Can); // whoever you heard is the one who comes
 		Behind.Remove(MetBehind);
 		const FString X = ClashWith(MetBehind);
 		if (!X.IsEmpty()) { Opener = &CompJ(CompJ(X)[TEXT("refuses")].Includes(MetBehind) ? X : MetBehind)[TEXT("refuseText")]; }

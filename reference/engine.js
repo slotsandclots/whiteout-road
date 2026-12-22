@@ -161,6 +161,8 @@ class Game {
         case 'freeSeat': ok = (this.comps().length < S.car.seats) === v; break;
         case 'guest': ok = !!this.guest && this.guest.id === v && !this.P(v).flags.met; break; // the one who can be met this time, and has not been
         case 'leftBehind': ok = (this.canReturn().length > 0) === v; break;
+        case 'left': ok = ctx.left === v; break; // it is this one who has come
+        case 'notLeft': ok = ctx.left !== v; break;
         case 'leftOdd': ok = !!ctx.odd === v; break;
         // one over: somebody in the car who is not who they were. Never shown before the last page
         case 'actorOver': ok = (!!ctx.actor && ctx.actor === S.oneOver) === v; break;
@@ -385,7 +387,7 @@ class Game {
     for (const id of this.comps()) {
       const p = this.P(id); const chance = (p.flags.asked ? O.asked : O)[id === S.oneOver ? 'sign' : 'humanSign']; // somebody you asked watches what they say, if they can
       if (this.snow() >= chance || n >= O.signsPerNight) continue;
-      const free = O.signs.filter(s => !S.signs.includes(s.id) && !(s.not || []).includes(id) && !(s.slept && (S.day < 2 || this.P(s.slept === 'you' ? 'player' : id).flags.watchedOn === S.day - 1)) && !(s.ate && p.flags.ateOn !== S.day) && (!s.only || s.only.includes(id))).flatMap(s => Array(s.w || 1).fill(s)); // in the hat once for every point of weight
+      const free = O.signs.filter(s => !S.signs.includes(s.id) && !(s.not || []).includes(id) && !(s.slept && (S.day < 2 || this.P(s.slept === 'you' ? 'player' : id).flags.watchedOn === S.day - 1)) && !((s.slept || s.knew) && p.flags.met === S.day) && !(s.ate && p.flags.ateOn !== S.day) && (!s.only || s.only.includes(id))).flatMap(s => Array(s.w || 1).fill(s)); // in the hat once for every point of weight
       const fresh = free.filter(s => !p.flags['sign_' + s.group]); const pool = fresh.length ? fresh : free;
       if (!pool.length) continue;
       const s = pool[Math.floor(this.snow() * pool.length)];
@@ -768,14 +770,15 @@ class Game {
     const ctx = { scav: [], ...extra };
     // who turns up depends on the newest mark this event answers; "because" reminds the player what it was
     let because = null, opener = null;
+    if (ev.meets === 'left') { const far = this.canReturn(); S.metBehind = far.includes(S.heard) ? S.heard : this.pick(far); } // whoever you heard is the one who comes
     if (ev.answers) {
-      const m = S.marks.slice().reverse().find(x => { const a = !x.came && ev.answers.find(q => q.mark === x.id); return a && (!a.chance || this.rand() < a.chance); }); // some of them only sometimes
+      const m = S.marks.slice().reverse().find(x => { const a = !x.came && ev.answers.find(q => q.mark === x.id); return a && (!a.guest || this.guest && S.metBehind === this.guest.id) && (!a.chance || this.rand() < a.chance); }); // some of them only sometimes
       if (m) { const a = ev.answers.find(q => q.mark === m.id); ctx.mark = m.id; because = this.because(m); opener = a.text || null; if (ctx.mark.startsWith('left')) ctx.met = this.P(S.metBehind).name; else ctx.met = a.met || ''; ctx.friend = a.friend; ctx.voice = a.voice; for (const f of a.flags || []) S.flags[f] = true; }
     }
     if (ev.hears === 'left') { // one of them is heard, from wherever they are: they can speak and be named, but they are not here
       const far = this.canReturn(); ctx.left = far.includes(S.heard) ? S.heard : far.length ? this.pick(far) : null; S.heard = ctx.left; // always the same voice
       if (ctx.left) { this.P(ctx.left).alive = true; this.returnOdds(ctx.left); }
-    } else if (ev.meets === 'left') { const far = this.canReturn(); ctx.left = far.includes(S.heard) ? S.heard : this.pick(far); S.metBehind = ctx.left; // whoever you heard is the one who comes
+    } else if (ev.meets === 'left') { ctx.left = S.metBehind;
       S.behind = S.behind.filter(id => id !== ctx.left); const x = this.clash(ctx.left);
       const p = this.P(ctx.left); const O = this.D.config.over; p.alive = true; this.returnOdds(ctx.left);
       ctx.odd = this.snow() < (S.leftOver === ctx.left ? O.returnedOdd : O.humanSign); if (ctx.odd) p.flags.signs = (p.flags.signs || 0) + 1;

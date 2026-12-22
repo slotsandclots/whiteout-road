@@ -7,7 +7,7 @@ const data = loadData(path.join(__dirname, '..', 'data')); const errs = [];
 const ids = list => data.config[list].map(x => x.id);
 const DECKS = ['stop', 'road', 'night', 'special'];
 const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'noItem', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'ledgerMax',
-  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret'];
+  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'left', 'notLeft', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret'];
 const FX = { res: ['res', 'n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], unflag: [], fate: ['ending', 'line'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], putOut: ['who', 'line'], join: ['who'], leave: ['who'], lost: ['who'], stay: [], next: ['event'], offLedger: ['name'] };
 const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
 const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'recalls', 'answers', 'roll', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
@@ -69,7 +69,7 @@ for (const e of data.events) {
   guest = e.meets === 'guest' ? e.if.guest : null;
   const w = e.id; if (seen.has(w)) errs.push(`${w}: used twice`); seen.add(w);
   keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'weightIfFlag', 'answers', 'meets', 'hears', 'other', 'see'], w); if (e.other && e.other !== 'asleep') errs.push(`${w}: other ${e.other}`);
-  for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend', 'see', 'voice', 'chance'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
+  for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend', 'see', 'voice', 'chance', 'guest'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
   if (e.meets && !['left', 'guest'].includes(e.meets)) errs.push(`${w}: meets ${e.meets}`);
   if (e.weightIfFlag && (!setFlags.has(e.weightIfFlag[0]) || !(e.weightIfFlag[1] > 0))) errs.push(`${w}: weightIfFlag ${e.weightIfFlag}`);
   if (e.hears && e.hears !== 'left') errs.push(`${w}: hears ${e.hears}`);

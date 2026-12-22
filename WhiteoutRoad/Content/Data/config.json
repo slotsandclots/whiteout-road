@@ -952,6 +952,7 @@
       },
       {
         "id": "count",
+        "knew": true,
         "group": "count",
         "text": [
           "@actor How many are we now?",
@@ -1146,6 +1147,7 @@
       },
       {
         "id": "own_tove",
+        "knew": true,
         "group": "story",
         "only": [
           "tove"

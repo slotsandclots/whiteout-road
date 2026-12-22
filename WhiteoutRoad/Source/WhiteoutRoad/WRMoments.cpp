@@ -1727,7 +1727,7 @@ void AWRDirector::GuestOutcome(FWRSequence& S, const FString& EventId, const FSt
 		Drive(6.6f, 12.5f, Stop, Gone);
 		Aboard(Come, Gone);
 		Sound(4.9f, TEXT("door"), 0.8f); Sound(6.f, TEXT("door"), 0.9f);
-		if (ChoiceId == TEXT("squeeze"))
+		if (ChoiceId == TEXT("squeeze") || Text.Contains(TEXT("boxes")))
 		{
 			// what had to go, in a row on the road
 			for (int32 i = 0; i < 4; ++i) { Box(Root, Lane(Stop + Back - 60. - 58. * i, KidLane + 60. - 9. * (i % 2)) + FVector(0, 0, 18), FVector(44, 36, 36), FLinearColor(0.16f, 0.11f, 0.06f), FRotator(0, 8 * i - 10, 0)); }

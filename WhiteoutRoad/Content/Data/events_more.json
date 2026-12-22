@@ -9099,7 +9099,7 @@
    "@alone Is that a person? What's she doing with that pole?",
    "@priya Seven. Eight. Stop! Stop the car!",
    "@you I nearly hit you!",
-   "@priya You nearly went off the edge. The road's over here. It's under me."
+   "@priya You nearly went off the edge. I'm Priya, I'm patrol. The road's over here. It's under me."
   ],
   "see": "A woman in a patrol jacket walks ahead of the headlights, pushing a long pole into the snow at every step. The road markers stop here.",
   "choices": [
@@ -9160,7 +9160,7 @@
        "@you The boxes are going out. Get in.",
        "@priya That's your water.",
        "@you Then find us a short way.",
-       "@priya There isn't one. There's only one that holds."
+       "@priya There's short, and there's road. Pick."
       ],
       "see": "Boxes in the snow. She climbs in where they were, and the pole goes in after her.",
       "fx": [
@@ -9194,7 +9194,7 @@
    {
     "id": "follow",
     "label": "Follow her, one step at a time",
-    "hint": "Slow, and slow takes gas.",
+    "hint": "Slow, and slow takes gas. She stays behind.",
     "requires": {
      "res": {
       "fuel": 1
@@ -9240,7 +9240,7 @@
        },
        {
         "op": "mark",
-        "id": "guestLeft",
+        "id": "guestPriya",
         "text": "{left} found you the road. You drove on without her."
        }
       ],
@@ -9252,7 +9252,7 @@
    {
     "id": "round",
     "label": "Drive around her",
-    "hint": "You can't see the edge. Half the time you will find it.",
+    "hint": "You can't see the edge. Half the time you will find it, and damage the car.",
     "outcomes": [
      {
       "text": [
@@ -9327,7 +9327,7 @@
   "text": [
    "@other|random There's a fire in that snowcat. Inside the cab.",
    "@alone That snowcat's on fire. No. Somebody's lit a fire in it.",
-   "@gus It's only the seat! I'm only burning the one seat! I'm quite all right!",
+   "@gus It's only the seat! Gus Lindqvist. I'm quite all right!",
    "@you You're soaked through.",
    "@gus Yes, well. It was a boiler room, and then it was a lake. You've a knock in that engine, did you know?"
   ],
@@ -9336,7 +9336,7 @@
    {
     "id": "take",
     "label": "Get him out of there",
-    "hint": "He is 62 and wet to the waist, so he comes in sick. He can fix an engine.",
+    "hint": "He is 62 and wet to the waist, so he comes in sick and will need medicine. He can fix an engine.",
     "requires": {
      "freeSeat": true
     },
@@ -9382,7 +9382,7 @@
    {
     "id": "squeeze",
     "label": "Throw out supplies until there is room",
-    "hint": "Half the food and half the water.",
+    "hint": "Half the food and half the water. He comes in sick, and will need medicine.",
     "requires": {
      "freeSeat": false
     },
@@ -9461,7 +9461,7 @@
        },
        {
         "op": "mark",
-        "id": "guestLeft",
+        "id": "guestGus",
         "text": "{left} fixed your car. You left him two cans and drove on."
        }
       ],
@@ -9518,7 +9518,7 @@
    "@holt Halt! Engine off! Is it just you? Is it just the one car?",
    "@us It's just us.",
    "@alone It's just me.",
-   "@holt I thought you were them. They'll be back for the barrier. It's signed for.",
+   "@holt Corporal Holt. I thought you were them. They'll be back for the barrier. It's signed for.",
    "@other|random How long has he been standing there?",
    "@alone How long have you been standing here?",
    "@holt Since they stepped over me."
@@ -9619,19 +9619,34 @@
    {
     "id": "relieve",
     "label": "Tell him he is relieved",
-    "keepActor": true,
+    "hint": [
+     {
+      "if": {
+       "freeSeat": true
+      },
+      "text": "He comes with you."
+     },
+     {
+      "if": {
+       "freeSeat": false
+      },
+      "text": "He comes with you. Half the food and half the water go out to make room."
+     }
+    ],
     "requires": {
-     "skill": "negotiator",
-     "freeSeat": true
+     "skill": "negotiator"
     },
     "outcomes": [
      {
+      "if": {
+       "freeSeat": true
+      },
       "text": [
-       "@other|random Corporal. What's your name?",
-       "@holt Holt.",
-       "@you You held it, Holt. You're relieved. Fall out.",
+       "@actor|you Corporal. How long have you been on your own?",
+       "@holt I stopped looking at the watch.",
+       "@actor|you You held it, Holt. You're relieved. Fall out.",
        "@holt Is that... Can you do that?",
-       "@you I just did."
+       "@actor|you I just did."
       ],
       "see": "He looks at the barrier for a while. Then he takes off his helmet and leaves it hanging on the end.",
       "fx": [
@@ -9643,6 +9658,49 @@
         "op": "mark",
         "id": "guestIn",
         "text": "You told {left} he was relieved."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "bond",
+        "who": "left",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "freeSeat": false
+      },
+      "text": [
+       "@actor|you Corporal. How long have you been on your own?",
+       "@holt I stopped looking at the watch.",
+       "@actor|you You held it, Holt. You're relieved. Fall out, and help us with these boxes.",
+       "@holt Is that... Can you do that?",
+       "@actor|you I just did."
+      ],
+      "see": "He stacks the boxes square beside the barrier. Then he takes off his helmet and leaves it hanging on the end.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You told {left} he was relieved, and threw out half of what you had."
        },
        {
         "op": "came",
@@ -9688,7 +9746,7 @@
        },
        {
         "op": "mark",
-        "id": "guestLeft",
+        "id": "guestHolt",
         "text": "You signed for the gas, and left {left} at the barrier."
        }
       ],
@@ -9746,7 +9804,7 @@
    "@alone There's somebody going through those cars. One after the other.",
    "@lucille That one's empty. That one's empty. Yours is running, so I guess you're still using it.",
    "@you Whose are these?",
-   "@lucille They didn't leave a note."
+   "@lucille Not mine. I'm Lucille, I just do the glove boxes."
   ],
   "see": "Eleven cars stand along the shoulder with their doors open. A woman with a crowbar and a flashlight is working her way down the line.",
   "choices": [
@@ -9871,7 +9929,7 @@
        },
        {
         "op": "mark",
-        "id": "guestLeft",
+        "id": "guestLucille",
         "text": "You traded with {left}, and left her with the cars."
        }
       ],
@@ -9925,7 +9983,7 @@
   "weight": 1,
   "actor": null,
   "text": [
-   "@sam And if you're on the county road tonight, you'll pass me in about a minute. I'm in the white van. I'd love it if you didn't.",
+   "@sam This is Sam Whitlock. And if you're on the county road tonight, you'll pass me in about a minute. I'm in the white van. I'd love it if you didn't.",
    "@other|random That was the radio. The radio just said that.",
    "@alone Did the radio just say that?",
    "@you There's a white van.",
@@ -9936,7 +9994,7 @@
    {
     "id": "take",
     "label": "Back up, and open the van",
-    "hint": "Very sick, and due at a hospital. People open doors for that voice.",
+    "hint": "Very sick, and due on a dialysis machine. He will need medicine. People open doors for that voice.",
     "requires": {
      "freeSeat": true
     },
@@ -9983,7 +10041,7 @@
    {
     "id": "squeeze",
     "label": "Throw out supplies until there is room",
-    "hint": "Half the food and half the water.",
+    "hint": "Half the food and half the water. He comes in sick, and will need medicine.",
     "requires": {
      "freeSeat": false
     },
@@ -10066,7 +10124,7 @@
        },
        {
         "op": "mark",
-        "id": "guestLeft",
+        "id": "guestSam",
         "text": "You left {left} medicine, and listened until it faded."
        }
       ],
@@ -10122,7 +10180,7 @@
   "text": [
    "@agnes Is this the number nine?",
    "@you Ma'am, there aren't any buses.",
-   "@agnes There's a timetable, dear. I've been very patient.",
+   "@agnes There's a timetable, dear. Agnes Bello, for the coast. I've been very patient.",
    "@other|random Is it me, or does she clink?",
    "@alone What have you got in there? It clinks.",
    "@agnes That's only my handbag."
@@ -10174,7 +10232,7 @@
    {
     "id": "squeeze",
     "label": "Throw out supplies until there is room",
-    "hint": "Half the food and half the water.",
+    "hint": "Half the food and half the water. She has something in that bag.",
     "requires": {
      "freeSeat": false
     },
@@ -10184,9 +10242,10 @@
       "text": [
        "@you One minute, ma'am. I'm just making room.",
        "@agnes You don't throw food off a bus.",
-       "@you It's a very full bus."
+       "@you It's a very full bus.",
+       "@agnes Then you'll want something for your head."
       ],
-      "see": "She waits with her ticket hand out while the boxes go into the drift.",
+      "see": "She waits while the boxes go into the drift, holding out a bottle of pills where a ticket would be.",
       "fx": [
        {
         "op": "loseHalf",
@@ -10223,7 +10282,20 @@
    {
     "id": "bag",
     "label": "Take the bag",
-    "hint": "It is medicine. Everybody will watch you do it.",
+    "hint": [
+     {
+      "if": {
+       "minCompanions": 1
+      },
+      "text": "It is medicine. Everybody will watch you do it."
+     },
+     {
+      "if": {
+       "maxCompanions": 0
+      },
+      "text": "It is medicine. She will watch you do it."
+     }
+    ],
     "outcomes": [
      {
       "text": [
@@ -10254,7 +10326,7 @@
        },
        {
         "op": "mark",
-        "id": "guestLeft",
+        "id": "guestAgnes",
         "text": "You took the bag from {left}, and left her in the shelter."
        }
       ],
@@ -10313,7 +10385,7 @@
    "@joss My sister. She's slow. She's got the map.",
    "@other|random There's one set of footprints.",
    "@alone There's only one set of footprints.",
-   "@joss So you've got room, is what I'm hearing."
+   "@joss So you've got room, is what I'm hearing. I'm Joss. That part's true."
   ],
   "see": "A young person in a borrowed coat walks backward along the road with a thumb out. One line of footprints leads away behind them.",
   "choices": [
@@ -10412,14 +10484,27 @@
    {
     "id": "truth",
     "label": "One true thing first, then you can get in",
-    "hint": "You may just get another story, and nobody gets in.",
-    "requires": {
-     "freeSeat": true
-    },
+    "hint": [
+     {
+      "if": {
+       "freeSeat": true
+      },
+      "text": "You may just get another story, and nobody gets in."
+     },
+     {
+      "if": {
+       "freeSeat": false
+      },
+      "text": "You may just get another story. If it is true, half the food and half the water go out to make room."
+     }
+    ],
     "outcomes": [
      {
+      "if": {
+       "freeSeat": true
+      },
       "text": [
-       "@joss I walked across a lake. There was a car on it with the lights on. Then there wasn't.",
+       "@joss I walked across a lake. There was a truck on it with the lights on. Then there wasn't.",
        "@you Get in.",
        "@joss That one's true.",
        "@you I know. Get in."
@@ -10434,6 +10519,48 @@
         "op": "mark",
         "id": "guestIn",
         "text": "You asked {left} for one true thing, and got it."
+       },
+       {
+        "op": "came",
+        "id": "guestIn",
+        "text": "{left} rode with you after that."
+       },
+       {
+        "op": "bond",
+        "who": "left",
+        "n": 2
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "freeSeat": false
+      },
+      "text": [
+       "@joss I walked across a lake. There was a truck on it with the lights on. Then there wasn't.",
+       "@you Hold these. I'm making room.",
+       "@joss That one's true.",
+       "@you I know. That's why I'm making room."
+      ],
+      "see": "It comes out quickly, and there is no joke at the end of it. The boxes go out onto the road.",
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water"
+        ]
+       },
+       {
+        "op": "join",
+        "who": "left"
+       },
+       {
+        "op": "mark",
+        "id": "guestIn",
+        "text": "You asked {left} for one true thing, got it, and threw out half of what you had."
        },
        {
         "op": "came",
@@ -10467,7 +10594,7 @@
        },
        {
         "op": "mark",
-        "id": "guestLeft",
+        "id": "guestJoss",
         "text": "You asked {left} for one true thing, and drove on without it."
        }
       ],
@@ -10523,7 +10650,7 @@
   "text": [
    "@tove You rotten, useless, stinking... Don't just sit there with your lights in my eyes!",
    "@you Are you hurt?",
-   "@tove I'm embarrassed! Forty trucks I've pulled out of holes! Forty! And this one's mine!",
+   "@tove I'm Tove Halvorsen, and I'm embarrassed! Forty trucks I've pulled out of holes! Forty! And this one's mine!",
    "@other|random It's half under the ice.",
    "@alone It's half under the ice.",
    "@tove I can see that. That tire of yours is soft."
@@ -10541,7 +10668,7 @@
      {
       "text": [
        "@you It's gone. Get in.",
-       "@tove Don't you tell me it's gone. It's gone. All right. Shove over, I want to look at that tire.",
+       "@tove Don't you tell me it's gone. It was a good truck. Shove over, I want to look at that tire.",
        "@other|random|you You're bleeding.",
        "@tove Not much. Not as much as the truck."
       ],
@@ -10619,7 +10746,7 @@
    {
     "id": "pull",
     "label": "Hook up, and pull her truck out",
-    "hint": "One gas. A chain under load can snap, about one time in three.",
+    "hint": "One gas. About one time in three the chain snaps, and hurts somebody.",
     "requires": {
      "res": {
       "fuel": 1
@@ -10681,7 +10808,7 @@
        },
        {
         "op": "mark",
-        "id": "guestLeft",
+        "id": "guestTove",
         "text": "You tried to pull {left}'s truck out. The chain snapped."
        }
       ],
@@ -10737,7 +10864,7 @@
   "text": [
    "@emil One moment. One moment, please. I'm on thirty-one.",
    "@you Thirty-one what?",
-   "@emil People. There were forty in the pews when the roof came in, and I can get as far as thirty-one. Would you like some cake?",
+   "@emil People. Father Emil, how do you do. There were forty in the pews when the roof came in, and I can get as far as thirty-one. Would you like some cake?",
    "@other|random He's got a cake. He's got a whole cake out here.",
    "@alone You've got a cake out here.",
    "@emil It was for after."
@@ -10838,7 +10965,20 @@
    {
     "id": "count",
     "label": "Sit down and help him count",
-    "hint": "It takes time and warmth. Everybody will be tired.",
+    "hint": [
+     {
+      "if": {
+       "minCompanions": 1
+      },
+      "text": "It takes time and warmth. Everybody will be tired."
+     },
+     {
+      "if": {
+       "maxCompanions": 0
+      },
+      "text": "It takes time and warmth. You will be tired."
+     }
+    ],
     "outcomes": [
      {
       "text": [
@@ -10868,7 +11008,7 @@
        },
        {
         "op": "mark",
-        "id": "guestLeft",
+        "id": "guestEmil",
         "text": "You helped {left} count as far as thirty-eight."
        }
       ],

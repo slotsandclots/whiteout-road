@@ -7903,7 +7903,22 @@
       "@left You know who it is.",
       "@us {left}. How did you find us?",
       "@alone {left}. How did you find me?",
-      "@left I walked. Somebody gave me a ride. Then I walked. Is that my seat?",
+      {
+        "if": {
+          "left": "sam"
+        },
+        "text": [
+          "@left Somebody put me down here. They said you'd be along. Is that my seat?"
+        ]
+      },
+      {
+        "if": {
+          "notLeft": "sam"
+        },
+        "text": [
+          "@left I walked. Somebody gave me a ride. Then I walked. Is that my seat?"
+        ]
+      },
       {
         "if": {
           "leftOdd": true
@@ -8272,8 +8287,72 @@
       },
       {
         "mark": "guestLeft",
+        "guest": true,
         "text": [
           "@left You slowed down. I saw you slow down."
+        ]
+      },
+      {
+        "mark": "guestPriya",
+        "guest": true,
+        "text": [
+          "@left I ran out of road to check. So I followed yours."
+        ]
+      },
+      {
+        "mark": "guestGus",
+        "guest": true,
+        "text": [
+          "@left How's that hinge holding?"
+        ]
+      },
+      {
+        "mark": "guestHolt",
+        "guest": true,
+        "text": [
+          "@left They didn't come back for the barrier."
+        ]
+      },
+      {
+        "mark": "guestLucille",
+        "guest": true,
+        "text": [
+          "@left I ran out of cars."
+        ]
+      },
+      {
+        "mark": "guestSam",
+        "guest": true,
+        "text": [
+          "@left I played you a record. Did you hear the end?"
+        ]
+      },
+      {
+        "mark": "guestAgnes",
+        "guest": true,
+        "text": [
+          "@left You have my bag, dear."
+        ]
+      },
+      {
+        "mark": "guestJoss",
+        "guest": true,
+        "text": [
+          "@left I thought of another true one."
+        ]
+      },
+      {
+        "mark": "guestTove",
+        "guest": true,
+        "text": [
+          "@left The ditch won. Is somebody's arm all right?"
+        ]
+      },
+      {
+        "mark": "guestEmil",
+        "guest": true,
+        "text": [
+          "@left I got to forty. Then I started on you."
         ]
       }
     ]
