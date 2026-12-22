@@ -207,7 +207,8 @@ Any `-WR...` flag skips the start screen; `-WRMenu` shows it anyway. Runs that p
 | `WRIntro.cpp` | Plays an acted intro written as data, `data/intro_<opening>.json`. See `docs/intro-format.md`. |
 | `WRPoseAnim` | Movement in code: standing, breathing, and the movements of `data/moves.json`. |
 | `WRArt.cpp` | Art slots: loads what `data/art.json` names, falls back to the basic-shape stand-in. |
-| `WRAudio` | All sound and music, synthesised in memory at startup; four volume buses; plays voice files. |
+| `WRAudio` | The mixer: loops, single sounds and voices, four volume buses, the room round a voice. The sounds are small files made by `tools/sound`. |
+| `WRSound.cpp` | Which sound belongs to which place and event, from `data/sound.json`. See `docs/sound.md`. |
 | `WRLines` | Cuts a paragraph into subtitle lines, works out who speaks, gives each line its voice id. |
 | `WRVoiceCommandlet`, `WRFindArtCommandlet` | The tools behind `VoiceLines.bat` and `FindArt.bat`. |
 | `SWRHud` | The interface in Slate: status strip, map, text and choices, people picker, rations, the walk overlay, ending and ledger. |

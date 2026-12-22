@@ -661,6 +661,21 @@ private:
 	void TickCine(float Dt);
 	void TickFigures(float Dt);
 	void UpdateAudio();
+	void TickSound(float Dt);
+	void SoundOnLine(const FString& Text, float Seconds);
+	void ResetSound();
+	/** What data/sound.json says about the event on screen. */
+	const FWRJ& SoundEvent() const;
+	FWRJ SoundData;
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false; };
+	TArray<FSoundCue> SoundCues;
+	/** The place that is heard, the page whose cues are running, the choice made last, and the single sound heard last. */
+	FString SoundPlace, SoundPage, LastChoice, SinglePlace, LastSingle;
+	float SoundClock = 0.f, NextSingle = -1.f;
+	bool bHush = false, bMusicRest = false;
+	float MusicClock = 0.f;
+	FName MusicNow;
+	int32 WiperBeat = 0;
 	/** Which way the turned-away face of the speaker looks in the picture: 1 to the right, -1 to the left. */
 	float FacingSide(const USceneComponent* Fig, const FRotator& View) const;
 	/** Whether the choice on screen belongs to one of the frightening events. bTenseShot is the same for the camera, and changes only on its cut. */

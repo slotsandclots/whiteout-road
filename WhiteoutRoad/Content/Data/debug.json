@@ -229,7 +229,19 @@
       {"label": "Heartbeat and sounds of the place", "path": "sound.extra", "min": 0, "max": 2, "step": 0.05},
       {"label": "Music", "path": "sound.music", "min": 0, "max": 2, "step": 0.05},
       {"label": "Footsteps, doors, shots", "path": "sound.sfx", "min": 0, "max": 2, "step": 0.05},
-      {"label": "Everything else while somebody speaks", "path": "sound.duck", "min": 0, "max": 1, "step": 0.05, "default": 0.4}
+      {"label": "Everything else while somebody speaks", "path": "sound.duck", "min": 0, "max": 1, "step": 0.05, "default": 0.3},
+      {"label": "Windshield wipers", "path": "sound.wipers", "min": 0, "max": 1.5, "step": 0.05, "default": 0.3},
+      {"label": "How long the music rests (seconds)", "path": "sound.rest", "min": 0, "max": 400, "step": 10, "default": 100, "hint": "On the road and at the fire. 0 is music all the time."},
+      {"label": "Trees, boards and other single sounds: how often", "path": "sound.often", "min": 0, "max": 4, "step": 0.1, "default": 1, "hint": "0 is never, 2 is twice as often."}
+     ]
+    },
+    {
+     "name": "When something is wrong",
+     "note": "In frightening choices the storm is taken away.",
+     "knobs": [
+      {"label": "How quiet it gets", "path": "sound.hush", "min": 0, "max": 1, "step": 0.05, "default": 0.85},
+      {"label": "The low music under it", "path": "sound.dread", "min": 0, "max": 2, "step": 0.05, "default": 0.6},
+      {"label": "Heartbeat", "path": "sound.heart", "min": 0, "max": 2, "step": 0.05, "default": 0, "hint": "Off as the game is made. It used to be 0.7."}
      ]
     }
    ]
