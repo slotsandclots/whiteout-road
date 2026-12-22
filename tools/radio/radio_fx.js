@@ -190,14 +190,28 @@ function say() {
   const VOICES = ['af', 'af_bella', 'af_nicole', 'af_sarah', 'af_sky', 'am_adam', 'am_michael', 'bf_emma', 'bf_isabella', 'bm_george', 'bm_lewis'], T = path.join(ROOT, 'tools', 'tts'), M = path.join(T, 'model');
   const exe = path.join(T, 'tool', 'bin', 'sherpa-onnx-offline-tts.exe'); if (!fs.existsSync(exe)) { console.log('The voice tool is not in tools/tts. See tools/README.md.'); process.exit(1); }
   fs.mkdirSync(IN, { recursive: true });
-  for (const l of scene.lines) {
-    const text = l.text.replace(/\.\.\./g, ' ').replace(/\b9\b/g, 'nine').replace(/\s+/g, ' ').trim().replace(/([^.!?])$/, '$1.');
+  // --only <id>: one line. "gap": the line is said in pieces, split at "...", with that many seconds of quiet between them
+  for (const l of scene.lines.filter(l => !opt('only') || l.id === opt('only'))) {
+   const pieces = l.gap ? l.text.split('...') : [l.text], made = [];
+   for (const piece of pieces) {
+    const text = piece.replace(/\.\.\./g, ' ').replace(/\b9\b/g, 'nine').replace(/\s+/g, ' ').trim().replace(/([^.!?])$/, '$1.');
     const r = spawnSync(exe, ['--kokoro-model=' + path.join(M, 'model.int8.onnx'), '--kokoro-voices=' + path.join(M, 'voices.bin'), '--kokoro-tokens=' + path.join(M, 'tokens.txt'), '--kokoro-lexicon=' + path.join(ROOT, 'tools', 'lexicon-extra.txt') + ',' + path.join(M, 'lexicon-en-us.txt'),
       '--num-threads=2', '--sid=' + VOICES.indexOf(l.voice || cfg.voice.voice), '--kokoro-length-scale=' + (l.pace || cfg.voice.pace), '--tts-silence-scale=0.35', '--output-filename=' + path.join(IN, l.id + '.wav'), text], { stdio: 'ignore', windowsHide: true });
     if (r.status !== 0) { console.log('The voice tool failed on ' + l.id); process.exit(1); }
+    if (l.gap) { // without the tool's own quiet before and after the word
+      const w = readWav(path.join(IN, l.id + '.wav')), loud = v => Math.abs(v) > 0.012; let i0 = 0, i1 = w.s.length;
+      while (i0 < i1 && !loud(w.s[i0])) i0++; while (i1 > i0 && !loud(w.s[i1 - 1])) i1--;
+      const pad = Math.round(w.rate * 0.03); made.push({ rate: w.rate, s: Array.from(w.s).slice(Math.max(0, i0 - pad), i1 + pad) });
+    }
+   }
+   if (l.gap) {
+     const s = []; made.forEach((w, i) => { if (i) for (let k = 0; k < w.rate * l.gap; k++) s.push(0); for (const v of w.s) s.push(v); });
+     fs.writeFileSync(path.join(IN, l.id + '.wav'), pcmWav({ rate: made[0].rate, s: Float64Array.from(s) }));
+   }
   }
 }
 
+if (opt('only')) scene.lines = scene.lines.filter(l => l.id === opt('only'));
 if (flag('say')) say();
 const missing = scene.lines.filter(l => !fs.existsSync(path.join(IN, l.id + '.wav')));
 if (missing.length) { console.log('Missing in ' + IN + ': ' + missing.map(l => l.id + '.wav').join(', ')); process.exit(1); }

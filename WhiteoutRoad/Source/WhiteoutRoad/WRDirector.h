@@ -243,6 +243,12 @@ private:
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RealStage;
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RealBus;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealHazard;
+	/** What the car down the road throws on the snow: from the end of the opening until the first scene is over. */
+	UPROPERTY(Transient) TObjectPtr<USpotLightComponent> RealGlow;
+	bool bCarComes = false;
+	/** The lamp in the way out of the bus, and the two along its ceiling. */
+	UPROPERTY(Transient) TObjectPtr<USpotLightComponent> RealDoor;
+	UPROPERTY(Transient) TArray<TObjectPtr<UPointLightComponent>> RealInside;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealFill;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealRim;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealKey;
