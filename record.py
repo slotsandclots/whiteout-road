@@ -3,6 +3,7 @@
   <Folder>\\env\\Scripts\\python.exe record.py --folder <Folder> --lines <jobs.json> --refs <Folder>\\refs --out <Folder>\\<name>
 
 jobs.json: refs {person: file in --refs}; design {person: {voice, text, direction}} for voices to invent first;
+blend {person: [first, second, share]} for a voice between two others, share 0 is the first and 1 the second;
 jobs [{id, who, voice_text, text, direction, dbfs, every_take, direct}]. Files that already exist are kept, so it can be stopped and started again.
 Writes dry mono WAV files:
   voices/  the invented voices
@@ -120,6 +121,7 @@ for take in range(1, a.takes + 1):
 
     voices = {w: speaker(os.path.join(a.refs, f)) for w, f in plan["refs"].items()}
     voices.update({w: speaker(out("voices", w)) for w in design})
+    voices.update({w: voices[x] * (1 - share) + voices[y] * share for w, (x, y, share) in plan.get("blend", {}).items()})
 
     def speak(batch, paths, limit):
         prompts = model.create_voice_clone_prompt([p.replace(os.sep + "spoken" + os.sep, os.sep + "acted" + os.sep) for p in paths], [j["text"] for j in batch])

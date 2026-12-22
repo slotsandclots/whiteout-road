@@ -1,0 +1,485 @@
+{
+ "note": "Noble (Dec 22) on voice 4: \"Toby sounds like a girl not a boy\". The voice before it \"sounds like a grown man\". Four different descriptions, three tries each, and two voices between those two.",
+ "refs": {
+  "player": "player.wav",
+  "walt": "walt.wav",
+  "mara": "mara.wav",
+  "dale": "dale.wav",
+  "irene": "irene.wav",
+  "vivian": "vivian.wav",
+  "radio": "radio.wav",
+  "townsman": "townsman.wav",
+  "kid": "kid.wav",
+  "boy": "boy.wav",
+  "toby": "toby.wav",
+  "toby_first": "toby_first.wav"
+ },
+ "design": {
+  "toby_a1": {
+   "voice": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_a2": {
+   "voice": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_a3": {
+   "voice": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_b1": {
+   "voice": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_b2": {
+   "voice": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_b3": {
+   "voice": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_c1": {
+   "voice": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_c2": {
+   "voice": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_c3": {
+   "voice": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_d1": {
+   "voice": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_d2": {
+   "voice": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  "toby_d3": {
+   "voice": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Is it always like this up here? I was going to my cousin's. My mom thinks I'm there already. It's fine. I'm fine.",
+   "direction": "A high school boy on a bus in a storm, talking to an old woman he has just met. Low and offhand, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  }
+ },
+ "blend": {
+  "toby_m5": [
+   "toby",
+   "toby_first",
+   0.5
+  ],
+  "toby_m7": [
+   "toby",
+   "toby_first",
+   0.75
+  ]
+ },
+ "jobs": [
+  {
+   "id": "talk_toby_like_this__toby_a1",
+   "who": "toby_a1",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_a1",
+   "who": "toby_a1",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_a1",
+   "who": "toby_a1",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_a1",
+   "who": "toby_a1",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_a2",
+   "who": "toby_a2",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_a2",
+   "who": "toby_a2",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_a2",
+   "who": "toby_a2",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_a2",
+   "who": "toby_a2",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_a3",
+   "who": "toby_a3",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_a3",
+   "who": "toby_a3",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_a3",
+   "who": "toby_a3",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_a3",
+   "who": "toby_a3",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_b1",
+   "who": "toby_b1",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_b1",
+   "who": "toby_b1",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_b1",
+   "who": "toby_b1",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_b1",
+   "who": "toby_b1",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_b2",
+   "who": "toby_b2",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_b2",
+   "who": "toby_b2",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_b2",
+   "who": "toby_b2",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_b2",
+   "who": "toby_b2",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_b3",
+   "who": "toby_b3",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_b3",
+   "who": "toby_b3",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_b3",
+   "who": "toby_b3",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_b3",
+   "who": "toby_b3",
+   "voice_text": "American teenage boy of 15 with a low, flat, mumbling voice that is new to him. Slightly nasal, breathy at the edges, swallows the ends of his words.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_c1",
+   "who": "toby_c1",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_c1",
+   "who": "toby_c1",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_c1",
+   "who": "toby_c1",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_c1",
+   "who": "toby_c1",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_c2",
+   "who": "toby_c2",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_c2",
+   "who": "toby_c2",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_c2",
+   "who": "toby_c2",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_c2",
+   "who": "toby_c2",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_c3",
+   "who": "toby_c3",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_c3",
+   "who": "toby_c3",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_c3",
+   "who": "toby_c3",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_c3",
+   "who": "toby_c3",
+   "voice_text": "Skinny American high school boy, 15, scratchy and rough young male voice, uneven pitch that slips up and drops back down.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_d1",
+   "who": "toby_d1",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_d1",
+   "who": "toby_d1",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_d1",
+   "who": "toby_d1",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_d1",
+   "who": "toby_d1",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_d2",
+   "who": "toby_d2",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_d2",
+   "who": "toby_d2",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_d2",
+   "who": "toby_d2",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_d2",
+   "who": "toby_d2",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_d3",
+   "who": "toby_d3",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_d3",
+   "who": "toby_d3",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_d3",
+   "who": "toby_d3",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_d3",
+   "who": "toby_d3",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_m5",
+   "who": "toby_m5",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_m5",
+   "who": "toby_m5",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_m5",
+   "who": "toby_m5",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_m5",
+   "who": "toby_m5",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_like_this__toby_m7",
+   "who": "toby_m7",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Is it always like this up here?",
+   "direction": "Low and offhand to the woman next to him, hiding that he is worried. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_hello__toby_m7",
+   "who": "toby_m7",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "In the dark after a crash. The first word is almost nothing, the last one is a hoarse shout. Scared, winded, still in his chest voice. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_take_hand__toby_m7",
+   "who": "toby_m7",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "Here. Take my hand.",
+   "direction": "Out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. A real moment caught on a microphone, not a performance."
+  },
+  {
+   "id": "talk_toby_didnt_touch__toby_m7",
+   "who": "toby_m7",
+   "voice_text": "American teenage boy of 15 whose voice broke a few months ago. Clearly male, light tenor, a bit husky, now and then it cracks. Not a child, not a grown man.",
+   "text": "I didn't touch it.",
+   "direction": "Quick and defensive under his breath, a teenager who thinks he is about to be blamed. A real moment caught on a microphone, not a performance."
+  }
+ ]
+}
