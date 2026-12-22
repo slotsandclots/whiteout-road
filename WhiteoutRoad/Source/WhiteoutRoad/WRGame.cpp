@@ -1956,6 +1956,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	FWRCtx Ctx = Extra;
 	// who turns up depends on the newest mark this event answers; "because" reminds the player what it was
 	FString Why;
+	FString Also; // what else there is to see because of it
 	const FWRJ* Opener = nullptr;
 	const TArray<FWRJ>& Answers = E[TEXT("answers")].Arr;
 	auto AnswerTo = [&Answers](const FWRMark& M) { return Answers.FindByPredicate([&M](const FWRJ& A) { return A[TEXT("mark")].S() == M.Id; }); };
@@ -1966,6 +1967,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 		Ctx.Mark = Marks[i].Id;
 		Why = Because(Marks[i]);
 		Opener = &(*A)[TEXT("text")];
+		Also = (*A)[TEXT("see")].S();
 		Ctx.Met = Ctx.Mark.StartsWith(TEXT("left"), ESearchCase::CaseSensitive) ? P(MetBehind).Name : (*A)[TEXT("met")].S();
 		Ctx.Voice = (*A)[TEXT("voice")].S();
 		Ctx.Friend = (*A)[TEXT("friend")].Truthy() ? &(*A)[TEXT("friend")] : nullptr;
@@ -2041,6 +2043,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	if (Opener) { Paras.Append(Say(*Opener, Ctx)); }
 	FWRScreen S = Scene(E[TEXT("title")].S(), E[TEXT("stage")].S(), Paras);
 	S.See = Fmt(SeeOf(E, Paras), Ctx);
+	if (!Also.IsEmpty()) { S.See += TEXT(" ") + Fmt(Also, Ctx); }
 	S.Because = Why;
 	for (const FWRJ& Ch : E[TEXT("choices")].Arr)
 	{

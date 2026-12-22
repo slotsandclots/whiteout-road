@@ -328,6 +328,7 @@ private:
 	FString TalkWho;
 	TSharedPtr<struct FWRSpeech> Talk;
 	float TalkTime = 0.f;
+	void SetMood(const FString& Who, const TCHAR* Clip, bool bHeld);
 	void BeginTalk(const FString& Who, const FString& File, const FString& Text);
 	void TickTalk(float Dt);
 	/** How far the mouth of this person is open now, 0 when they are silent. */

@@ -4324,9 +4324,10 @@
               "@other|random There's something under the wiper. It's a check.",
               "@us How many dinners?",
               "@other|random One more than us.",
-              "@alone There's a check under the wiper. Two dinners."
+              "@alone There's a check under the wiper. Two dinners.",
+              "@you Their lights just went out. All of them."
             ],
-            "see": "She does not mind at all. Nobody comes after you. There is already a check under the windshield wiper, dry, although it is snowing. It is for one more dinner than there are people in the car.",
+            "see": "She does not mind at all. Nobody comes after you. There is already a check under the windshield wiper, dry, although it is snowing. It is for one more dinner than there are people in the car. Then every light in the diner goes out.",
             "fx": [
               {
                 "op": "morale",

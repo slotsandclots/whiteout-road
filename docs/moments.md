@@ -35,3 +35,6 @@ The diner (`DinerIntro`, `DinerOutcome`) is the model for a new event. `r_kid`/`
 - An act that follows an act now goes over from that pose, not through standing.
 - People with `"mood": "glad"` in `crew_people.json` smile, if one of the clips named in `AddRealPerson` is on the machine; otherwise the log says so.
 - Somebody of the party who walks out of the picture goes on to a place out of sight. `Until` gives them back at once, and they may be in view.
+- The empty place in the diner is always seat 1, across from the player (`DiExtra`); the party fills the others in the order of `DiSeatOf`.
+- What an answer to an earlier choice adds (`answers` in `events.json`) has a `see` of its own. It is put after the `see` of the event, so staging can look for its words ("red snowsuit").
+- `SetMood` changes a face: only on a cut or in the dark, because it does not blend. Held, the face stops moving. The clips that exist are Crowd_Happy, Crowd_Neutral, Crowd_Stare, Crowd_Concerned, Crowd_Angry and Crowd_Reaction_002.
