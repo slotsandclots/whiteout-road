@@ -1131,7 +1131,7 @@ void AWRDirector::GetShotView(float Time, FVector& OutPos, FRotator& OutRot, flo
 	{
 		// The camera stands still. Only when the player lingers does it come closer, so slowly that it is felt before it is
 		// seen. In front of a frightening choice it does not walk: the lens closes in, and what is behind them comes along.
-		const float Late = FMath::Max(0.f, Time - Tune(TEXT("cam.wait"), 5.f)), Drift = Tune(TEXT("cam.drift"), 0.f);
+		const float Late = !FocusId.IsEmpty() ? 0.f : FMath::Max(0.f, Time - Tune(TEXT("cam.wait"), 5.f)), Drift = Tune(TEXT("cam.drift"), 0.f);
 		if (bTenseShot) { FOV *= FMath::Lerp(1.f, Tune(TEXT("cam.creep"), 0.8f), FMath::SmoothStep(0.f, 45.f, Late)); }
 		else { Pos += Dir * (bEndingLayout ? 0.04f : 0.07f) * Tune(TEXT("cam.push"), 1.f) * FMath::SmoothStep(0.f, 40.f, Late); }
 		const FVector Side = FVector::CrossProduct(Dir.GetSafeNormal(), FVector::UpVector);

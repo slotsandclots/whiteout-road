@@ -613,6 +613,18 @@ private:
 	void TickCine(float Dt);
 	void TickFigures(float Dt);
 	void UpdateAudio();
+	/** Whether somebody stays turned the way they are while they speak: sitting, lying, acting, or busy with something. */
+	bool KeepsFacing(const FString& Who) const;
+	/** From where a close-up is filmed: the side that shows the face, with nobody and nothing in the way. */
+	struct FFocusPick
+	{
+		FString Who, Stage;
+		FVector At = FVector::ZeroVector, Way = FVector::ForwardVector;
+		float Far = 320.f;
+		bool bBack = false;
+	};
+	FFocusPick PickFocus(const USceneComponent* Fig, const FVector& Head, const FVector& Line) const;
+	mutable FFocusPick FocusPick;
 	/** Which way the turned-away face of the speaker looks in the picture: 1 to the right, -1 to the left. */
 	float FacingSide(const USceneComponent* Fig, const FRotator& View) const;
 	/** Whether the choice on screen belongs to one of the frightening events. bTenseShot is the same for the camera, and changes only on its cut. */
