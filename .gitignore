@@ -35,3 +35,6 @@ node_modules/
 
 # Python leftovers
 __pycache__/
+# our own characters: made from Epic content, so only on this PC (see tools/characters/README.md)
+/WhiteoutRoad/Content/Characters/
+/_blender/
