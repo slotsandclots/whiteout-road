@@ -60,7 +60,7 @@ one person in the car is "one over", picked after boarding. The game never says 
 - **Nights** that can lose somebody are 1.25 times as likely to while one over is in the car.
 - **The Narrows.** A trusted one over offers to hold the bridge in the same words as anybody, and more often lets go.
 - **The harbor.** The marshal asks how many you are. Say "All of us" with one over aboard and the run ends as `one_over`; name somebody and they stay on the dock. Name a real person and the run ends as `one_short`.
-- **A person and a one over always say the same words** when asked, put out, holding the bridge or named at the gate. Only the ledger on the last page tells the truth ("Found at the bus, the first night."; "Was Conrad." for a real person you put out or named; "The count: Nobody was over."). Keep this rule when you change any of these lines.
+- **A person and a one over always say the same words** when asked, put out, holding the bridge or named at the gate. Only the ledger on the last page tells the truth ("Found at the bus, the first night."; "It really was Conrad." for a real person you put out or named; "The count: There was never one too many."). Keep this rule when you change any of these lines.
 - The one you left who comes back can be one over too (40%; 70% if you put them out yourself), but not on the night you put them out.
 - Not built: the rare ending with the list of names.
 

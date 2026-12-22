@@ -302,8 +302,8 @@
       "iceroad": "Found at the north landing, the first night.",
       "funeral": "Found at the church, the first night."
     },
-    "real": "Was {actor}.",
+    "real": "It really was {actor}.",
     "count": "The count",
-    "nobody": "Nobody was over."
+    "nobody": "There was never one too many."
   }
 }
