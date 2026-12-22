@@ -1,6 +1,6 @@
 # Intros for the other five openings: shot lists
 
-The Checkpoint, the Hospital and the Funeral are written (`data/intro_<opening>.json`, format in `docs/intro-format.md`); the Avalanche and the Ice Road are plan only here. P1 to P4 are the four `cinematic` paragraphs in `data/opening_<id>.json`, played word for word.
+The Checkpoint, the Hospital and the Funeral are written (`data/intro_<opening>.json`, format in `docs/intro-format.md`); the Avalanche and the Ice Road are plan only here. There is no narrator: the people in the scene talk (`talk` in the intro file; `cinematic` in `data/opening_<id>.json` holds the same lines). Where a plan below still says P1 to P4, it means the narrator's old paragraphs.
 Times assume about 2.8 spoken words a second, close to the Wreck. A line is never cut off, so cuts follow the voice: treat the times as targets.
 Camera heights are above the ground the people stand on. Lens is full-frame equivalent.
 
@@ -43,17 +43,17 @@ Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanch
 - **Missing:** soldiers' uniforms, army trucks, barrier, floodlight masts.
 - **Way around it:** soldiers are silhouettes in backlight. Trucks are the pack's heavy vehicles, unlit, long lens, half hidden by cars. Barrier is a striped pole on two boxes. Masts stay out of frame; only their light is seen.
 
-## The Hospital (as built, about 69 s)
+## The Hospital (as built, about 79 s)
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
-| `ceiling`, P1 | from the bed, looking up | An empty drip bag turns on its hook, the tube light flickers once |
-| `ward`, P2 | slow pan, the wall, then the far corner | Stripped beds. Cut: whiteboard "ALL PATIENTS OUT BY 6", clock at ten past nine. Cut: an open, dark doorway and an empty wheelchair, while the tannoy over the door calls Doctor Hale and dies in mid-sentence |
-| `hall`, P3 | low over the corridor floor | A line of snow, wheel tracks and shoe prints that lead away, squeaking wheels far off. After the narration, a second view: bare, wet footprints that come back in |
-| `call`, P4 | the dark end, then the floor by that door | The generator coughs, the lights sink to brown and return, a red call lamp comes on over a door, the bell starts. Cut: two feet come and stand in the light under the door |
-| `ring`, no text | 35 mm down the corridor | Five doorways, one person each: Mara, Irene at the burner, Toby on the drip stand, Sam under the red blanket, Agnes with the ledger. One after another they look round at the bell. Mara looks from the bell to Irene, Agnes shuts the ledger. The bell is still ringing when the player gets up |
+| `ceiling` | from the bed, looking up | An empty drip bag turns on its hook, the tube light flickers once. Two voices in the doorway: is that one dead, and should we wake them |
+| `ward` | slow pan, the wall, then the far corner | Stripped beds. Sam, somewhere, reads the notice aloud: nobody will be left behind. Cut: whiteboard "ALL PATIENTS OUT BY 6", clock at ten past nine. Cut: an open, dark doorway and an empty wheelchair, while the tannoy over the door calls Doctor Hale and dies in mid-sentence |
+| `hall` | low over the corridor floor | A line of snow, wheel tracks and shoe prints that lead away, squeaking wheels far off. Agnes and Toby talk about them; Toby asks who is walking about with no shoes on. Cut: bare, wet footprints that come back in |
+| `call` | the dark end, then the floor by that door | The generator coughs, the lights sink to brown and return, a red call lamp comes on over a door, the bell starts. "Who's ringing that?" "Nobody. That room's empty." Cut: two feet come and stand in the light under the door |
+| `ring` | 35 mm down the corridor | Five doorways, one person each: Mara, Irene at the burner, Toby on the drip stand, Sam under the red blanket, Agnes with the ledger. One after another they look round at the bell. Agnes: nobody answer it. Sam: somebody has to. Mara looks from the bell to Irene, Agnes shuts the ledger. The bell is still ringing when the player gets up |
 
-- **Changed from the plan:** nobody stands in a group, because the text says each person is alone. No knock on the glass, because it belongs to the later dilemma.
+- **Changed from the plan:** nobody stands in a group, each has a doorway of their own. No knock on the glass, because it belongs to the later dilemma.
 - **Missing:** a hospital prop pack. Rooms and furniture are simple boxes with real surfaces and little light. Mara's splint is not modelled.
 
 ## The Ice Road (about 50 s)
@@ -78,15 +78,15 @@ Joss and the player are in the truck, so they are not in the ring.
 - **Missing:** plow blade, ice material with cracks and water, fishing huts, flags, tow truck.
 - **Way around it:** flags are sticks with cloth. Ice is a dark glossy ground with thin snow; the crack is a black strip revealed by a mask. Huts are two dark blocks with lamps in haze. Hide the front of the truck behind its own glare: the text says it has a blade. Tove's truck stays off screen, heard only.
 
-## The Funeral (as built, about 60 s)
+## The Funeral (as built, about 73 s)
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
-| `box`, P1 | slow push up the aisle | The coffin, rows of seated backs, Emil reading, the stove |
-| `windows`, P2 | from behind, then across the front row | The windows go from grey to white one after another; heads turn one at a time. Cut: the faces of June and Conrad |
-| `roof`, P3 | from the altar, 24 mm, tilting up | The lamps go out; faces in the light of the stove, Vivian alone in the back pew. June gets up and runs for the side door. People duck. The right half of the roof falls on "comes down", a full second of it in view; black on the impact |
-| `name`, P4 | on the floor, rolled 11 degrees | Snow through the hole. A muffled shout in the dark. Conrad staggers toward us, shouts again, then sees us |
-| `ring`, no text | low in the aisle, 24 mm | Vivian with the steel case, Emil tying his purple stole round a stranger's thigh, Conrad with a hand on the coffin, Irene with the sandwiches, June at the side door. Three still figures under the beams. The bell rings once by itself |
+| `box` | slow push up the aisle | The coffin, rows of seated backs, Emil reading, the stove. June whispers to Conrad that you came, after nine years; he will say hello "after" |
+| `windows` | from behind, then across the front row | The windows go from grey to white one after another; heads turn one at a time. Cut: the faces of June and Conrad. "It's only snow." "Then why can't I see out?" |
+| `roof` | from the altar, 24 mm, tilting up | The lamps go out; faces in the light of the stove, Vivian alone in the back pew. June gets up and runs for the side door. People duck. The right half of the roof falls as June shouts, a full second of it in view; black on the impact |
+| `name` | on the floor, rolled 11 degrees | Snow through the hole. A muffled shout in the dark. Conrad staggers toward us, calls again, then sees us: "Nine years. Don't you dare." |
+| `ring` | low in the aisle, 24 mm | Vivian with the steel case, Emil tying his purple stole round a stranger's thigh, Conrad with a hand on the coffin, Irene with the sandwiches, June at the side door. Three still figures under the beams. The bell rings once by itself. June: the bell rope is on the floor |
 
 - **Changed from the plan:** it is morning and half the roof is gone, so the last shot has a cold shaft of daylight with the stove as warm side light. The coffin is not warm inside.
 - **Kept against the review:** the congregation stays seated for the prayer. The seated movements turn the heads.
