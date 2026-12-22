@@ -32,6 +32,8 @@ namespace
 	}
 }
 
+static void HandsTo(FPoseContext& Output, const FVector& Left, const FVector& Right, float W);
+
 void FWRPoseProxy::PreUpdate(UAnimInstance* In, float DeltaSeconds)
 {
 	FAnimInstanceProxy::PreUpdate(In, DeltaSeconds);
@@ -52,15 +54,18 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 			const auto Bone = [Side](const TCHAR* Name) { return FName(*(FString(Name) + Side)); };
 			Turn(Output, Bone(TEXT("thigh")), X, 82.f);
 			Turn(Output, Bone(TEXT("calf")), X, -80.f);
-			Turn(Output, Bone(TEXT("upperarm")), Y, S * (ArmDrop + 6.f));
-			Turn(Output, Bone(TEXT("upperarm")), X, bDrive ? 38.f : 14.f);
+			Turn(Output, Bone(TEXT("upperarm")), Y, S * (ArmDrop + 6.f) * (1.f - 0.9f * Flail));
+			Turn(Output, Bone(TEXT("upperarm")), X, (bDrive ? 38.f + S * Steer * 26.f : 14.f) + Flail * (30.f + S * 22.f));
 			Turn(Output, Bone(TEXT("lowerarm")), X, bDrive ? 42.f : 58.f);
 			Turn(Output, Bone(TEXT("lowerarm")), Z, S * (bDrive ? 6.f : 24.f));
 		}
 		Turn(Output, TEXT("spine_01"), X, 5.f);
 		Turn(Output, TEXT("spine_04"), X, -7.f + Breath * 0.7f);
+		Turn(Output, TEXT("spine_04"), Y, Steer * 10.f + Flail * 16.f);
 		Turn(Output, TEXT("neck_01"), X, -5.f - Breath * 0.4f);
-		Turn(Output, TEXT("head"), Z, Look * 9.f);
+		Turn(Output, TEXT("neck_01"), Y, Flail * 22.f);
+		Turn(Output, TEXT("head"), Z, Look * 9.f * (1.f - Flail));
+		if (bWheel && Flail < 0.99f) { HandsTo(Output, WheelL, WheelR, 1.f - Flail); }
 		return true;
 	}
 	// the character faces +Y, so swinging an arm down is a turn about the Y axis
@@ -168,6 +173,47 @@ namespace
 		Tip = A + N * L;
 		Hinge = -(N ^ Side);
 	}
+}
+
+/** Both hands closed round something, the elbows down and a little out. */
+static void HandsTo(FPoseContext& Output, const FVector& Left, const FVector& Right, float W)
+{
+	FCompactPose& Pose = Output.Pose;
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const TCHAR* Side = s == 0 ? TEXT("_l") : TEXT("_r");
+		const auto Bone = [&](const TCHAR* Name) { return PoseBone(Pose, FName(*(FString(Name) + Side))); };
+		const FCompactPoseBoneIndex U = Bone(TEXT("upperarm")), L = Bone(TEXT("lowerarm")), H = Bone(TEXT("hand")), F = Bone(TEXT("middle_01")), FI = Bone(TEXT("index_01")), FP = Bone(TEXT("pinky_01"));
+		if (U.GetInt() == INDEX_NONE || L.GetInt() == INDEX_NONE || H.GetInt() == INDEX_NONE) { continue; }
+		const FTransform UR = RefOf(Pose, U), LR = RefOf(Pose, L), HR = RefOf(Pose, H);
+		const FVector D0 = LR.GetLocation() - UR.GetLocation(), E0 = HR.GetLocation() - LR.GetLocation(), A = SpaceOf(Pose, U).GetLocation();
+		const FVector End = FMath::Lerp(SpaceOf(Pose, H).GetLocation(), s == 0 ? Left : Right, W);
+		const FVector Pole = (A + End) * 0.5f + FVector(s == 0 ? 14.f : -14.f, -6.f, -30.f);
+		FVector Mid, Tip, Hinge;
+		SolveLimb(A, D0.Size(), E0.Size(), End, Pole, 0.f, Mid, Tip, Hinge);
+		const FVector H0 = (D0 ^ E0).GetSafeNormal();
+		Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
+		const FQuat Lower = PairTurn(E0, H0, Tip - Mid, Hinge);
+		Aim(Pose, L, Lower * LR.GetRotation());
+		if (F.GetInt() == INDEX_NONE || FI.GetInt() == INDEX_NONE || FP.GetInt() == INDEX_NONE) { continue; }
+		const FVector F0 = (RefOf(Pose, F).GetLocation() - HR.GetLocation()).GetSafeNormal(), Across = RefOf(Pose, FI).GetLocation() - RefOf(Pose, FP).GetLocation();
+		const FVector N0 = (s == 0 ? Across ^ F0 : F0 ^ Across).GetSafeNormal();
+		const FVector GripAxis = (F0 ^ N0).GetSafeNormal();
+		// the palm on the rim: down and inward, the fingers going over it
+		const FQuat HandTurn = PairTurn(F0, N0, FVector(0, 1.f, 0.35f).GetSafeNormal(), FVector(s == 0 ? -0.75f : 0.75f, 0.2f, -0.6f).GetSafeNormal());
+		Aim(Pose, H, HandTurn * HR.GetRotation());
+		static const TCHAR* Fingers[] = { TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky") };
+		static const float Close[] = { 40.f, 95.f, 125.f };
+		for (const TCHAR* Finger : Fingers)
+		{
+			for (int32 j = 0; j < 3; ++j)
+			{
+				const FCompactPoseBoneIndex I = Bone(*FString::Printf(TEXT("%s_0%d"), Finger, j + 1));
+				if (I.GetInt() != INDEX_NONE) { Aim(Pose, I, HandTurn * FQuat(GripAxis, FMath::DegreesToRadians(Close[j])) * RefOf(Pose, I).GetRotation()); }
+			}
+		}
+	}
+	Pose.NormalizeRotations();
 }
 
 void UWRMoveAnim::Setup(UAnimSequence* InWalk, UAnimSequence* InIdle)
@@ -333,5 +379,23 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 	};
 	if (State.Hold.IsValid()) { Over(State.Hold, (State.bHoldOnce ? FMath::Clamp(State.HoldTime, 0.f, State.Hold->Length) : FMath::Fmod(State.HoldTime, State.Hold->Length)), State.bHoldMirror, State.HoldWeight); }
 	Over(State.Move, State.MoveTime, State.bMirror, State.MoveWeight);
+	if (FMath::Abs(State.LookYaw) > 0.5f)
+	{
+		const float Y = FMath::Clamp(State.LookYaw, -100.f, 100.f);
+		Turn(Output, TEXT("spine_03"), FVector::ZAxisVector, Y * 0.3f);
+		Turn(Output, TEXT("neck_01"), FVector::ZAxisVector, Y * 0.25f);
+		Turn(Output, TEXT("head"), FVector::ZAxisVector, Y * 0.3f);
+	}
+	if (State.Startle > 0.01f)
+	{
+		const float U = State.Startle;
+		Turn(Output, TEXT("spine_01"), FVector::XAxisVector, U * -9.f);
+		Turn(Output, TEXT("spine_03"), FVector::XAxisVector, U * -13.f);
+		Turn(Output, TEXT("neck_01"), FVector::XAxisVector, U * 14.f);
+		Turn(Output, TEXT("upperarm_l"), FVector::YAxisVector, U * -20.f);
+		Turn(Output, TEXT("upperarm_r"), FVector::YAxisVector, U * 20.f);
+		Turn(Output, TEXT("lowerarm_l"), FVector::XAxisVector, U * 30.f);
+		Turn(Output, TEXT("lowerarm_r"), FVector::XAxisVector, U * 30.f);
+	}
 	return true;
 }

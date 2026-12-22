@@ -544,6 +544,7 @@ void AWRDirector::AddOpeningSubs(FWRSequence& S, bool bToVoice)
 	const TArray<FWRJ>& Paras = Game->GetOpening()[TEXT("cinematic")].Arr;
 	for (int32 p = 0; p < Paras.Num() && p < 4; ++p)
 	{
+		if (bToVoice && p == 2) { continue; } // black, and a ringing: you hear it, nobody has to say it
 		const TArray<FWRLine> Lines = WRLines::Split(Paras[p].S(), FString(), NameToId);
 		int32 Total = 0;
 		for (const FWRLine& L : Lines) { Total += L.Text.Len() + 20; }

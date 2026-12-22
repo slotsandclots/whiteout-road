@@ -266,6 +266,11 @@ private:
 	void CheckPops(float T);
 	void TickLeavers(float T);
 	void AimRealKey();
+	/** Where the car they find comes to a stop, far off. */
+	FVector WkLights() const;
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FarLights;
+	FTransform BusHome;
+	bool bBusHome = false;
 	void EndLeavers();
 	/** Where the broken windscreen is, on the snow, pointing out of the bus. */
 	FTransform RealExit() const;

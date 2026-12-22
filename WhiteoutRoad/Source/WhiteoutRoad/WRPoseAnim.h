@@ -21,6 +21,11 @@ struct FWRPoseProxy : public FAnimInstanceProxy
 	bool bDrive = false;
 	/** Seconds, offset per person so that nobody breathes in step. */
 	float Phase = 0.f, Now = 0.f;
+	/** The wheel pulled over, -1 to 1; thrown about, 0 to 1. */
+	float Steer = 0.f, Flail = 0.f;
+	/** Where the wrists go to hold the wheel, in the space of the body. */
+	FVector WheelL = FVector::ZeroVector, WheelR = FVector::ZeroVector;
+	bool bWheel = false;
 };
 
 UCLASS(Transient, NotBlueprintable)
@@ -37,6 +42,8 @@ class UWRSitAnim : public UAnimInstance
 	GENERATED_BODY()
 public:
 	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; }
+	void Act(float Steer, float Flail) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Steer = Steer; P.Flail = Flail; }
+	void HoldWheel(const FVector& L, const FVector& R) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.WheelL = L; P.WheelR = R; P.bWheel = true; }
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { FWRPoseProxy* P = new FWRPoseProxy(this); P->bSit = true; return P; }
 };
@@ -70,6 +77,8 @@ struct FWRMoveState
 	/** How badly they sway while walking and standing, 0 to 1. */
 	float Unsteady = 0.f;
 	float Clock = 0.f;
+	/** Over everything else: turned to look at something (degrees to the right), and flinching, 0 to 1. */
+	float LookYaw = 0.f, Startle = 0.f;
 };
 
 struct FWRMoveProxy : public FAnimInstanceProxy
