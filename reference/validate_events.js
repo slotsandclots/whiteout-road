@@ -8,9 +8,9 @@ const ids = list => data.config[list].map(x => x.id);
 const DECKS = ['stop', 'road', 'night', 'special'];
 const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'ledgerMax',
   'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'dayMin', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'leftClash', 'secret'];
-const FX = { res: ['res', 'n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], join: ['who'], stay: [], next: ['event'] };
+const FX = { res: ['res', 'n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], join: ['who'], stay: [], next: ['event'], offLedger: ['name'] };
 const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
-const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'met', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
+const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'met', 'leftName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
 const keys = (o, allowed, where) => { for (const k of Object.keys(o)) if (!allowed.includes(k)) errs.push(`${where}: unknown key "${k}"`); };
 // flags set by the engine itself, by an event, or by an opening
 const setFlags = new Set(['hosted', 'case', 'caseLeft']); const marks = new Set(); // a mark sets the flag of the same name

@@ -444,7 +444,6 @@
       "near": "{actor} has kept the place next to you.",
       "apart": "{actor} has put their blanket down on the far side of the car, away from the rest of you."
     },
-    "mutinyWarning": "They stop talking when you come near. One of them has the car key, and nobody will say who.",
-    "clash": "{clash} is already standing up. You have heard what {clash} thinks about this, and it has not changed. One of them stays."
+    "mutinyWarning": "They stop talking when you come near. One of them has the car key, and nobody will say who."
   }
 }

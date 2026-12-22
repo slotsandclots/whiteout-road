@@ -14,10 +14,10 @@
     "ledgerLeft": "Left at the bus. He was still apologising when you shut the door.",
     "ledgerPinned": "Still pinned behind the wheel when the bus went over. You spent the time on other things.",
     "secret": {
-      "find": "A wallet has slipped out of a coat in the dark. There is a driving licence in it with a hole punched through the photograph.",
+      "find": "A wallet has slipped out onto the floor in the dark. There is a driving licence in it with a hole punched through the photograph.",
       "truth": "The licence was taken away in the spring, after a night Walt does not remember. He never told the people he drives for, and they never asked.",
       "expose": "You hold the licence up where everyone can see the hole in it. Nobody says anything. Walt looks at his hands until they stop.",
-      "kept": "He tells them about the licence himself, before they can ask.",
+      "kept": "He tells them about the licence himself, before they can ask, and lets them decide.",
       "told": "Somebody from the car has told them about the licence before he gets to the desk."
     },
     "stayed": "Walt parks the car facing the water. He will not let them move it. He checks the oil every morning, in case somebody comes for it.",
@@ -70,7 +70,7 @@
       "find": "There is a hospital form folded small inside a glove that is not yours. It has a child's name on it, and a dose, and an empty line for a signature.",
       "truth": "There was a boy, and a decimal point, at the end of a double shift. Mara filled in the form herself. She has carried it since the spring, and has not signed it.",
       "expose": "You read it out, as far as the dose. Mara says that it is true. Nobody shouts. The next person who needs a bandage puts it on alone.",
-      "kept": "The form goes in at the harbour, with her name on it.",
+      "kept": "She hands in the form at the harbour, with her name on it.",
       "told": "At the field hospital they have already heard about the form. She hands it over before they ask."
     },
     "stayed": "Mara asks at the field hospital every day for a month whether anyone has been brought in from the Narrows. She asks for you by your coat, because that is what she would have to go on.",

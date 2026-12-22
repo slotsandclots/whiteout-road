@@ -183,7 +183,7 @@ class Game {
       actor: nm(ctx.actor), other: nm(ctx.other), random: nm(ctx.random), medic: nm(medic), dead: ctx.dead || 'someone',
       place: this.node().name, day: String(S.day), names: ctx.names || '', line: ctx.line || '',
       left: nm(ctx.left), find: ctx.secret ? ctx.secret.find : '', truth: ctx.secret ? ctx.secret.truth : '', expose: ctx.secret ? ctx.secret.expose : '',
-      met: ctx.met || '', clash: nm(this.clash(ctx.left)),
+      met: ctx.met || '', leftName: ctx.left ? this.P(ctx.left).name : '', clash: nm(this.clash(ctx.left)),
       inside: ctx.inside || '', outside: ctx.outside || '', carDesc: S.car ? S.car.desc : '',
       s: you ? '' : 's', es: you ? '' : 'es', ies: you ? 'y' : 'ies', is: you ? 'are' : 'is', has: you ? 'have' : 'has',
       they: you ? 'you' : 'they', their: you ? 'your' : 'their', them: you ? 'you' : 'them'
@@ -230,6 +230,7 @@ class Game {
         case 'gone': for (const id of who) this.gone(id, this.fmt(f.line, ctx), notes); break;
         case 'join': for (const id of who) this.join(id, notes); break;
         case 'stay': S.stayed = true; break;
+        case 'offLedger': { const name = this.fmt(f.name, ctx); S.ledger = S.ledger.filter(l => l.name !== name); break; }
         case 'next': S.next = f.event; break; // another event follows this one at once
         case 'fail': S.over = f.ending; break;
         default: throw new Error('unknown op ' + f.op);
@@ -584,7 +585,8 @@ class Game {
       const m = S.marks.slice().reverse().find(x => !x.came && ev.answers.some(a => a.mark === x.id));
       if (m) { const a = ev.answers.find(q => q.mark === m.id); ctx.mark = m.id; because = this.because(m); opener = a.text || null; if (ctx.mark.startsWith('left')) ctx.met = this.P(S.metBehind).name; else ctx.met = a.met || ''; for (const f of a.flags || []) S.flags[f] = true; }
     }
-    if (ev.meets === 'left') { ctx.left = this.pick(this.canReturn()); S.metBehind = ctx.left; S.behind = S.behind.filter(id => id !== ctx.left); if (this.clash(ctx.left)) opener = this.D.config.rules.clash; }
+    if (ev.meets === 'left') { ctx.left = this.pick(this.canReturn()); S.metBehind = ctx.left; S.behind = S.behind.filter(id => id !== ctx.left); const x = this.clash(ctx.left);
+      if (x) opener = this.comp((this.comp(x).refuses || []).includes(ctx.left) ? x : ctx.left).refuseText; }
     else ctx.left = S.metBehind;
     ctx.random = comps.length ? this.pick(comps) : 'player';
     if (!ctx.actor) ctx.actor = (ev.actor ? this.resolve(ev.actor, ctx)[0] : null) || ctx.scav[0] || ctx.random;
