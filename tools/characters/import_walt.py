@@ -42,7 +42,8 @@ for s in sets:
     lib.save_loaded_asset(i); own['M_Walt_' + s] = i
 
 old = lib.load_asset(CROWD + '/Male/m_002/Face/m_002_nrw_FaceMesh')
-theirs = {str(x.get_editor_property('material_slot_name')): x.get_editor_property('material_interface') for x in old.get_editor_property('materials')}
+# the crowd calls its slots head_shader_shader, the export shader_head_shader: same parts, same order, so the first nine go by position
+theirs = dict(zip(('shader_head_shader', 'shader_teeth_shader', 'shader_saliva_shader', 'shader_eyeLeft_shader', 'shader_eyeRight_shader', 'shader_eyeshell_shader', 'shader_eyelashes_shader', 'shader_eyeEdge_shader_7', 'shader_cartilage_shader'), [x.get_editor_property('material_interface') for x in old.get_editor_property('materials')]))
 top = lib.load_asset(CROWD + '/Male/OverWeight/Meshes/m_tal_ovw_buttonOpen')
 own['M_ButtonOpen'] = top.get_editor_property('materials')[0].get_editor_property('material_interface')
 
@@ -50,8 +51,9 @@ def skeletal(name, skeleton):
     o = unreal.FbxImportUI(); o.import_mesh = True; o.import_as_skeletal = True; o.import_materials = False; o.import_textures = False; o.import_animations = False; o.create_physics_asset = False
     o.mesh_type_to_import = unreal.FBXImportType.FBXIT_SKELETAL_MESH; o.skeleton = skeleton
     d = o.skeletal_mesh_import_data; d.set_editor_property('normal_import_method', unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS); d.set_editor_property('update_skeleton_reference_pose', False); d.set_editor_property('use_t0_as_ref_pose', False)
-    mesh = lib.load_asset(task(name, o)); mats = mesh.get_editor_property('materials')
-    for x in mats:
+    mesh = lib.load_asset(task(name, o)); mats = []
+    for x in mesh.get_editor_property('materials'):
+        x = x.copy(); mats.append(x)          # an element of the list itself cannot be changed: the change would be lost
         slot = str(x.get_editor_property('material_slot_name')); m = own.get(slot) or theirs.get(slot)
         if m: x.set_editor_property('material_interface', m)
         else: unreal.log_warning('WALT no material for slot ' + slot)
