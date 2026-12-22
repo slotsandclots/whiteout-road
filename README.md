@@ -15,6 +15,7 @@ epilogues, five ways to fail, and one bad arrival.
 | `data/` | All demo content as JSON. This is the single source of truth; the game loads it at runtime. |
 | `reference/engine.js` | The rules, as a small headless engine. The UE5 game logic is a port of this file. |
 | `reference/simulate.js` | Plays thousands of random runs to check balance and catch broken text. `node reference/simulate.js 3000 sensible` |
+| `reference/impact.js` | Measures how often a choice changes who lives and how it ends. |
 | `WhiteoutRoad/` | The UE5 project. |
 
 ## Data files
@@ -61,6 +62,10 @@ Some choices set a run flag, and a heavily weighted later event waits for it. Th
 
 The radio and the men are never explained; keep it that way. Crews differ by opening, so events never name a companion. A stranger's quote must not share a paragraph with `{actor}`, `{other}` or `{random}`, or the companion's voice reads it.
 `node reference/validate_events.js` checks the event file.
+
+### Choices that matter across a run
+
+Trust, secrets, people who come back, the last bridge and the page that shows what your choices led to: see `docs/choices.md`. **The C++ does not have these rules yet.**
 
 ### Openings
 

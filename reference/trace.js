@@ -19,6 +19,7 @@ function mulberry32(a) {
 function describe(s) {
   let o = `#${s.type}|${s.title}|${s.stage}|${s.cine || ''}|${s.map ? 1 : 0}\n`;
   for (const p of s.paras || []) o += 'P:' + p + '\n';
+  if (s.because) o += 'BC:' + s.because + '\n';
   for (const n of s.notes || []) o += 'N:' + n + '\n';
   for (const c of s.choices || []) o += `C:${c.id}|${c.label}|${c.locked ? 1 : 0}|${c.hint || ''}\n`;
   if (s.type === 'pick') { for (const x of s.options) o += `O:${x.id}|${x.label}\n`; o += `M:${s.min}|${s.max}|${s.confirm}|${s.none}\n`; }
@@ -30,6 +31,7 @@ function describe(s) {
     o += 'LT:' + s.ledgerTitle + '\n'; o += 'LI:' + s.ledgerIntro + '\n';
     for (const l of s.ledger) o += `L:${l.name}|${l.line}\n`;
     for (const e of s.epilogues) o += `EP:${e.name}|${e.id}|${e.text}\n`;
+    for (const m of s.road || []) o += `RD:${m.day}|${m.text}|${m.came}\n`;
     o += 'PL:' + (s.player || '') + '\n';
   }
   return o;

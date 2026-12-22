@@ -13,6 +13,12 @@
     "refuses": [],
     "ledgerLeft": "Left at the bus. He was still apologising when you shut the door.",
     "ledgerPinned": "Still pinned behind the wheel when the bus went over. You spent the time on other things.",
+    "secret": {
+      "find": "A wallet has slipped out of a coat in the dark. There is a driving licence in it with a hole punched through the photograph.",
+      "truth": "The licence was taken away in the spring, after a night Walt does not remember. He never told the company, and the company never asked. He has driven people every day since.",
+      "kept": "Nobody at the harbour ever learns about the licence from you. In the end Walt tells them himself.",
+      "told": "The licence is the first thing they ask Walt about at the harbour. Somebody in the car had told them."
+    },
     "epilogues": [
       {
         "id": "walt_watch",
@@ -58,6 +64,12 @@
     "needsFreed": false,
     "refuses": [],
     "ledgerLeft": "Left at the bus. She had finished her own splint and started on someone else's.",
+    "secret": {
+      "find": "There is a letter folded small inside a glove that is not yours. It is from the nursing board, and the first word you can read is REVOKED.",
+      "truth": "There was a boy, and a decimal point, at the end of a double shift. Mara has not been a nurse since March. She has not told anyone here, because they kept needing one.",
+      "kept": "The board's letter goes into the harbour, folded small. Mara watches it until it sinks. She has not asked whether you will tell anyone, and you have not.",
+      "told": "At the field hospital they ask Mara for her registration number. She looks at the people she came in with, and picks up her bag, and goes to stand with the patients."
+    },
     "epilogues": [
       {
         "id": "mara_treated",
@@ -106,6 +118,12 @@
     ],
     "refuseText": "\"He put that bus in the ravine. I could smell it on him.\" Dale will not get in a car with Walt. One of them stays.",
     "ledgerLeft": "Left at the bus. He walked into the trees rather than watch you go.",
+    "secret": {
+      "find": "A newspaper cutting has fallen out of a hunting jacket. It is a year old. There is a photograph of a young man smiling, and the word ACCIDENT.",
+      "truth": "It was the first day of the season and the light was bad. The inquest said nobody was to blame. Dale has never told anyone that he heard a voice before he fired.",
+      "kept": "Before the ferry goes, Dale asks you for a pen. The letter is to the young man's mother, and it is one line long.",
+      "told": "At the harbour somebody asks Dale if he is the one from the newspaper. He says yes. It is the first time he has said it."
+    },
     "epilogues": [
       {
         "id": "dale_fought",
@@ -150,6 +168,12 @@
     "needsFreed": false,
     "refuses": [],
     "ledgerLeft": "Left at the bus. She pressed her tins into your hands first.",
+    "secret": {
+      "find": "There is a napkin under the spare blanket with four days of crackers in it, counted out, and beside it a handkerchief that has been folded so the red does not show.",
+      "truth": "Irene has not been eating her share. She has been putting it back in the bag at night, a little at a time. The doctor gave her until Christmas, and she did not see the sense in wasting it.",
+      "kept": "Irene has a bad week, and then a better one. She tells the camp doctor that somebody on the road made her finish her plate.",
+      "told": "People in the camp keep bringing Irene food, and speaking to her softly. She says she liked it better when nobody knew."
+    },
     "epilogues": [
       {
         "id": "irene_hungry",
@@ -194,6 +218,12 @@
     "needsFreed": false,
     "refuses": [],
     "ledgerLeft": "Left at the bus. Fifteen years old. He said it was fine.",
+    "secret": {
+      "find": "One of the bags has a hole cut in the lining. Inside are six labels peeled off tins, and on the back of each, in biro: TOBY WENT THIS WAY.",
+      "truth": "He has been leaving one at every stop, with a tin on top of it. The people he was with told him to wait, and he didn't. Toby would like it if somebody came looking.",
+      "kept": "In the spring a road crew finds a label under a tin, forty miles back, and then another. They post them on to the camp. Toby pins them over his bed in order.",
+      "told": "Toby stops leaving things for people to find. When a woman comes to the camp in February asking after a boy, it takes her four days to work out which one he is."
+    },
     "epilogues": [
       {
         "id": "toby_promise",
@@ -248,6 +278,12 @@
     "refuses": [],
     "hasCase": true,
     "ledgerLeft": "Left at the bus. She was still holding the case.",
+    "secret": {
+      "find": "There are two ferry passes sewn into the hem of a good wool coat, and the stitching has come loose. They are stamped, and they are real. One of them has no name on it.",
+      "truth": "The second one was for somebody who did not come. Vivian has been trying to decide which of you to give it to, and has not liked any of the reasons she came up with.",
+      "kept": "Vivian writes a name on the blank pass at last. It belongs to a child three places behind you in the queue, whom none of you had met.",
+      "told": "At the gate Vivian hands over both passes before anyone can ask, and joins the long queue with everyone else. She does not stand near the car."
+    },
     "epilogues": [
       {
         "id": "vivian_case",

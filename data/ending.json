@@ -38,6 +38,12 @@
     },
     {
       "if": {
+        "flag": "cameBack"
+      },
+      "text": "You board with the others. Somebody has hold of your sleeve, and has had since the bridge. Neither of you mentions it. When the ferry pulls out you can see the Narrows, and the little hut, with its door open."
+    },
+    {
+      "if": {
         "maxCompanions": 0
       },
       "text": "You board alone. On deck a stranger asks whether you came down the mountain road and who you were travelling with. You say the weather was bad, and leave it at that."
@@ -136,5 +142,42 @@
   "rules": {
     "mutiny": "At dawn, if morale is at or below config.morale.mutinyAt and at least two companions are alive and every one of them has bond <= -1, they take the car: ending fail.abandoned.",
     "lastResort": "At dawn, if someone died that dawn or in the night just gone, food is 0 and at least one companion is still alive, event x_last_resort plays. Choosing to eat sets flag \"ate\", which swaps the epilogues for bad.what_you_ate on arrival."
+  },
+  "road": {
+    "title": "What it came to",
+    "nothing": "Nothing came of it. Not this time."
+  },
+  "stayed": {
+    "title": "The other side",
+    "stage": "coast",
+    "line": "Held the bridge at the Narrows. Got the car across.",
+    "text": [
+      "Port Ansel, first light. A white ferry with its ramp down. The car comes down the hill road with somebody else at the wheel, and stops at the gate with the driver's seat pushed too far forward.",
+      "The marshal with the clipboard looks in through the glass. He asks who was driving. It takes them a while to answer.",
+      "Across the water, at the Narrows, there is a small light in the window of the winch hut. It is there when the ferry pulls out. It is there for as long as anyone on deck can see the shore."
+    ],
+    "after": {
+      "high": [
+        "They go down to the quay every morning for a month, when the boats come in, and stand where the first people off can see.",
+        "They give the registrar your name, and spell it, and will not sign anything until it is written under survivors.",
+        "They walk back to the Narrows when the thaw comes. The handle has been tied down with a scarf.",
+        "They keep your seat. On the ferry, at the canteen, on the train inland: one chair, with a coat on it.",
+        "They learn to drive that winter, and never say what for."
+      ],
+      "mid": [
+        "They tell the registrar how many were in the car, and get the number wrong, and have to start again.",
+        "They sleep for a day and a night, and wake up asking whose turn it is to drive.",
+        "They have your gloves, and do not remember being given them.",
+        "They never say your name, and never let anybody else in the car say it wrong.",
+        "They count the people coming off the ferry, twice, and are one short both times."
+      ],
+      "low": [
+        "They say there was no one else in the car. After a minute they go back and change it.",
+        "They tell people that you wanted to stay. It gets a little truer every time.",
+        "They moved into the front seat before the bridge was out of sight.",
+        "They ask what will happen to the car.",
+        "They sell the car key for a carton of cigarettes, and keep the ring."
+      ]
+    }
   }
 }

@@ -1,0 +1,42 @@
+# How choices matter across a run
+
+Prototype in the reference rules and data. **Not in the C++ yet**: do not merge before the port, or `Check.bat` and the game will stop on
+conditions and effects they do not know.
+
+## The rules
+
+1. **Trust decides the crises.** Trust is the existing bond, -3 to 3. In a raid the person who trusts you most steps in front of you, and the
+   person who trusts you least is the one standing too far away. With a dry tank, a trusted person is likelier to come back with the can, and one
+   you have treated badly fills it, leaves it for you and keeps walking. There is no meter: at camp the game says who has kept the place next to
+   you (trust 2 or more) and who has moved away (-2 or less).
+2. **Secrets.** Each of the six companions has one (`secret` in `companions.json`). A night event finds it. Keep it, tell the car, or put it back.
+   It moves trust a lot, and it changes how that person's story ends.
+3. **People come back.** The man with the flare, the woman and her boy, the family at the market and the woman at the cabin remember you. So does
+   somebody you refused a seat in the opening, who can walk into camp on night 2 or 3.
+4. **The Narrows.** The last leg always ends at a drawbridge that somebody has to hold down. Who is waiting there depends on the last unanswered
+   thing you did to somebody. A friend holds it. Someone you wronged has the handle pin. Nobody: a person in the car stays, or you do, or you
+   drive at the gap. If you stay and somebody trusts you, they usually come back for you. If not, the car goes on without you: a new ending.
+5. **How the player learns.** Small writing at the top of a scene names the day and the thing you did ("Day 1. You did not slow down for the man
+   with the flare."). The last page, "What it came to", lists each of those and what came of it, or "Nothing came of it. Not this time."
+6. **Nobody starves by surprise.** The ration screen says who will not wake up tomorrow without food.
+
+## Data
+
+- `mark { id, text }`: writes a line on the road behind you and sets the flag `id`. `came { text, id? }`: closes it (without `id`: the mark this event answers).
+- `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `stay`: you hold the bridge.
+- Event `answers: [{ mark, flags?, text? }]`: the newest unanswered mark in the list decides the extra paragraph and flags. `meets: "left"`: picks somebody left behind.
+- An outcome may have its own `actor`. A choice's `actor` is now also used in its label.
+- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `dayMin`, `carMin/Max`, `freeSeat`, `leftBehind`, `secret`. Selectors: `secret`, `left`. Tokens: `{left}`, `{find}`, `{truth}`.
+- Companion `noReturn: true`: cannot find you again. `ending.json`: `road`, `stayed`. `config.json`: `rations.warn`, `rules.because`, `rules.trust`.
+
+`node reference/impact.js 2000 all` compares play styles. `node reference/impact.js 40 wreck 100` replays runs from each choice and counts the ones that move somebody's odds.
+
+## What the Unreal port needs
+
+- `WRGame`: the conditions, effects, selectors and tokens above; the lists `marks`, `behind`, and `metBehind`; `answers` and `meets` in `RunEvent`;
+  outcome `actor`; labels using the choice's actor; `Starving()`, `Seats()`, `Gone()`, `Join()`; the event before arrival; `EndStayed()`.
+- `WRScreen.h` and `WRCheckCommandlet`: `because` on a scene and `road` on the ending, printed as `BC:` and `RD:` like `reference/trace.js`.
+- `SWRHud`: the small line at the top of a scene, and the last page. `WRProfile`: nothing (the result text is in `unlocks.json`; staying at the bridge does not count as arriving).
+- `WRDirector`: at camp, the person who trusts you least stands furthest away. One new set, the drawbridge.
+- Scenes worth staging, in order: the Narrows (friend, grudge, somebody stays, you stay, the jump), the one you left, a person stepping in front of you in a raid.
+- Voices: new lines need `VoiceLines.bat` and `GenerateVoices.bat`.
