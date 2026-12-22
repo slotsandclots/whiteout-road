@@ -2,7 +2,9 @@
 from pieces import *
 def skinmat():
     m=bpy.data.materials.new('skinP'); m.use_nodes=True; n=m.node_tree; b=n.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=.5; b.inputs['Subsurface Weight'].default_value=.12; b.inputs['Subsurface Radius'].default_value=(.010,.004,.002); b.inputs['Subsurface Scale'].default_value=1
-    g=n.nodes.new('ShaderNodeNewGeometry'); a=n.nodes.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value=38; a.inputs['Detail'].default_value=8; r=n.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color=(.40,.19,.13,1); r.color_ramp.elements[1].color=(.60,.36,.27,1); r.color_ramp.elements[0].position=.3; r.color_ramp.elements[1].position=.7
+    g=n.nodes.new('ShaderNodeNewGeometry'); a=n.nodes.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value=38; a.inputs['Detail'].default_value=8; r=n.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color=(.40,.19,.13,1); r.color_ramp.elements[1].color=(.60,.36,.27,1); 
+    if WHO=='mara': r.color_ramp.elements[0].color=(.115,.052,.030,1); r.color_ramp.elements[1].color=(.190,.095,.058,1)
+    r.color_ramp.elements[0].position=.3; r.color_ramp.elements[1].position=.7
     n.links.new(g.outputs['Position'],a.inputs[0]); n.links.new(a.outputs[0],r.inputs[0]); n.links.new(r.outputs[0],b.inputs['Base Color'])
     q=n.nodes.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=900; q.inputs['Detail'].default_value=3; u=n.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.18; u.inputs['Distance'].default_value=.0006; n.links.new(g.outputs['Position'],q.inputs[0]); n.links.new(q.outputs[0],u.inputs['Height']); n.links.new(u.outputs[0],b.inputs['Normal']); return m
 def eyemat(cx):

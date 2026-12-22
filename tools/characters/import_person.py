@@ -4,7 +4,7 @@ PEOPLE = {
     'Walt': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hat', 'Hair'), bodies=('SK_Walt_Outfit',), hat='SM_Walt_Hat', face='/Male/m_002/Face/m_002_nrw_FaceMesh', top='/Male/OverWeight/Meshes/m_tal_ovw_buttonOpen'),
     'Dale': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hat', 'Hair'), bodies=('SK_Dale_Outfit',), hat='SM_Dale_Hat', face='/Male/m_004/Face/m_004_nrw_FaceMesh', top='/Male/OverWeight/Meshes/m_tal_ovw_buttonOpen'),
     'Toby': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Pack', 'Hair', 'Skin'), bodies=('SK_Toby_Outfit', 'SK_Toby_Pack'), hat=None, face='/Male/m_005/Face/m_005_nrw_FaceMesh', top='/Male/UnderWeight/Meshes/m_tal_unw_buttonOpen'),
-    'Mara': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hair', 'Scrubs'), bodies=('SK_Mara_Outfit',), hat=None, face='/Female/f_001/Face/f_001_nrw_FaceMesh', top='/Female/NormalWeight/Meshes/f_tal_nrw_turtleneck_blazer'),
+    'Mara': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hair'), bodies=('SK_Mara_Outfit',), hat=None, face='/Female/f_001/Face/f_001_nrw_FaceMesh', top='/Female/NormalWeight/Meshes/f_tal_nrw_turtleneck_blazer'),
     'Irene': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hair'), bodies=('SK_Irene_Outfit',), hat=None, face='/Female/f_006/Face/f_006_nrw_FaceMesh', top='/Female/OverWeight/Meshes/f_tal_ovw_turtleneck_blazer'),
     'Vivian': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hair'), bodies=('SK_Vivian_Outfit',), hat=None, face='/Female/f_003/Face/f_003_nrw_FaceMesh', top='/Female/UnderWeight/Meshes/f_tal_unw_turtleneck_blazer'),
 }

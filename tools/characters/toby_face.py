@@ -47,7 +47,7 @@ if __name__=='__main__':
     def goal(p,n):
         d=p-K; d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-6; fr=np.clip((-p[:,1]-.01)/.07,0,1); d=d*[1,1,.8]; d[:,1]-=.55*fr; d[:,0]+=.75*fr; d[:,2]-=.5*np.clip((1.735-p[:,2])/.03,0,1); return d
     end=lambda p:(p[:,2]<1.7395+.009*np.sin(p[:,0]*55+1))&(p[:,1]<-.070)
-    laid=[flow(PH,N,top,5200,goal,5,.0125,.0027,21,(.0015,.0085),end,.26),flow(PH,N,top&(y<.02),1300,goal,5,.0130,.0024,25,(.0040,.0120),end,.38),flow(PH,N,low&~((X>.070)&(y>-.034)&(y<.034)&(z<1.722)),3800,goal,3,.0052,.0019,22,(.0004,.0024),None,.22)]
+    laid=[flow(PH,N,top,3700,goal,5,.0125,.0032,21,(.0015,.0085),end,.26),flow(PH,N,top&(y<.02),1000,goal,5,.0130,.0026,25,(.0040,.0120),end,.38),flow(PH,N,low&~((X>.070)&(y>-.034)&(y<.034)&(z<1.722)),2900,goal,3,.0052,.0022,22,(.0004,.0024),None,.22)]
     HP,HF,HU,HR,nn=[],[],[],[],len(o.data.vertices); n0=nn
     # a thin under-layer so no scalp shows between the locks
     hf=[f for f in F if all(hs[list(f)])]; ids=np.unique(np.concatenate([np.array(f) for f in hf])); ix={int(i):k for k,i in enumerate(ids)}; HP.append(Pn[ids]+N[ids]*np.maximum(.0006,lift(Pn)[ids])); HF+=[tuple(ix[i]+nn for i in f) for f in hf]; HU.append(np.c_[(np.arctan2(Pn[ids,0],Pn[ids,1]-.02)*3)%1*.22+.01,np.full(len(ids),.04)]); HR.append(ids); nn+=len(ids)
