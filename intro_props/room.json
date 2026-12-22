@@ -1,0 +1,192 @@
+{
+ "folder": "/Game/Own/Intro_props",
+ "models": {
+  "Blanket": {
+   "min": [
+    4.8,
+    -33.7,
+    2.3
+   ],
+   "max": [
+    87.9,
+    33.7,
+    73.4
+   ],
+   "slots": [
+    "Wool"
+   ]
+  },
+  "Case": {
+   "min": [
+    -7.7,
+    -20.1,
+    -14.7
+   ],
+   "max": [
+    7.7,
+    20.1,
+    17.7
+   ],
+   "slots": [
+    "Steel",
+    "Plain"
+   ]
+  },
+  "Drip_Bag": {
+   "min": [
+    -2.4,
+    -7.6,
+    -116.0
+   ],
+   "max": [
+    2.7,
+    7.6,
+    1.3
+   ],
+   "slots": [
+    "Plain",
+    "Steel"
+   ]
+  },
+  "Plank_A": {
+   "min": [
+    -5.7,
+    -55.0,
+    -1.8
+   ],
+   "max": [
+    5.7,
+    64.7,
+    5.7
+   ],
+   "slots": [
+    "Wood",
+    "Plain",
+    "Snow"
+   ]
+  },
+  "Plank_B": {
+   "min": [
+    -6.2,
+    -46.0,
+    -1.4
+   ],
+   "max": [
+    5.2,
+    47.0,
+    3.5
+   ],
+   "slots": [
+    "Wood",
+    "Plain",
+    "Snow"
+   ]
+  },
+  "Rafter_Half": {
+   "min": [
+    -7.3,
+    -88.0,
+    -9.8
+   ],
+   "max": [
+    8.3,
+    89.7,
+    13.5
+   ],
+   "slots": [
+    "Wood",
+    "Plain",
+    "Snow"
+   ]
+  },
+  "Rafter_Long": {
+   "min": [
+    -9.3,
+    -197.4,
+    -11.3
+   ],
+   "max": [
+    8.3,
+    194.9,
+    15.5
+   ],
+   "slots": [
+    "Wood",
+    "Plain",
+    "Snow"
+   ]
+  },
+  "Rafter_Stub": {
+   "min": [
+    -9.9,
+    -65.7,
+    -9.9
+   ],
+   "max": [
+    8.4,
+    64.0,
+    13.0
+   ],
+   "slots": [
+    "Wood",
+    "Plain",
+    "Snow"
+   ]
+  },
+  "Tray": {
+   "min": [
+    -16.5,
+    -23.5,
+    -0.4
+   ],
+   "max": [
+    16.5,
+    23.5,
+    12.7
+   ],
+   "slots": [
+    "Enamel",
+    "Wool",
+    "Plain"
+   ]
+  }
+ },
+ "surfaces": {
+  "Enamel": {
+   "of": "solid",
+   "from": "Enamel",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Plain": {
+   "of": "solid",
+   "from": "Plain",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Snow": {
+   "of": "solid",
+   "from": "Snow",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Steel": {
+   "of": "solid",
+   "from": "Steel",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Wood": {
+   "of": "solid",
+   "from": "Wood",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Wool": {
+   "of": "solid",
+   "from": "Wool",
+   "rough": 1.0,
+   "bump": 1.0
+  }
+ }
+}
