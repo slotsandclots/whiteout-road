@@ -4,10 +4,23 @@
   "stage": "roadside",
   "unlock": "Run the tank dry on the road",
   "cinematic": [
-    "Lake Corrow, eleven miles of plowed ice and the only road left to the coast. You have hauled this crossing for six winters. Tonight yours is the last truck on it.",
-    "Two miles out, a figure in the headlights with a thumb up and no bag. You stop. Nobody should be standing out here. Joss climbs in, says thanks, and holds both hands flat against the heater.",
-    "The snow comes in sideways. The marker flags go by, then every other flag, then none. Joss asks if the ice is supposed to sing like that.",
-    "It is not. The sound runs ahead of you in the dark, one long note, and a black line opens across the lights. The back of the truck sits down, gently, like something tired."
+    "# Lake Corrow. Eleven miles of ice.",
+    "@tove Landing to the Corrow rig. You're the last truck on the ice tonight.",
+    "@tove I flagged it myself this morning. Don't stop for anything.",
+    "@joss Thank you. I couldn't feel my feet.",
+    "@joss I'm going to my sister's.",
+    "@radio ...the crossing is open and safe.",
+    "@radio The crossing is open. And safe.",
+    "@joss Why did they say it twice?",
+    "@joss There were more flags than this.",
+    "@joss Is it supposed to sing like that?",
+    "@joss It does that at my brother's. That's where I'm going.",
+    "@joss What was that?",
+    "@joss We're going backwards.",
+    "@toby I've got a rope!",
+    "@dale Stay off it! It won't hold you!",
+    "@tove Landing here. It's got me too. I can't get to you. I can't...",
+    "@joss My door won't open. Say something."
   ],
   "firstClick": "Kill the engine",
   "survivors": {

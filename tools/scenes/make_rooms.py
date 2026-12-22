@@ -55,7 +55,7 @@ ROOMS = {
 
 # The Ice Road starts in the truck out on the lake, not in a room: the player and Joss in the tilted cab, the trailer going
 # under. The others are on the shore, 300 yards off; the landing ('iceroad' in scenes.json) comes once the choice is made.
-LAKE_AT = 88500
+LAKE_AT = 0 # where the truck ends in the intro, so that the cameras below keep to it; lake() reads it
 LAKE_SHOTS = [
     {'from': [1010, -150, 300], 'look': [392, 60, 334], 'fov': 42},
     {'from': [760, 330, 250], 'look': [392, 84, 332], 'fov': 46},
@@ -170,9 +170,11 @@ def turn(rot, p):
     return [p[0] * x[i] + p[1] * y[i] + p[2] * z[i] for i in range(3)]
 
 def lake():
+    global LAKE_AT
     intro, mv = load('intro_iceroad.json'), load('moves_iceroad.json')
     ids = {p['id']: p for p in intro['props'] if 'id' in p}
     last = rest(next(c for c in intro['cars'] if c['id'] == 'truck'))
+    LAKE_AT = last['at'][0]
     truck, lean = near([last['at'][0] - LAKE_AT] + last['at'][1:]), last['rot']
     in_truck = lambda p: near([a + b for a, b in zip(truck, turn(lean, p))])
     def here(t):
