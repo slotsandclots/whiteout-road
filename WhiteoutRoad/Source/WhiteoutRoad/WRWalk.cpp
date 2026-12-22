@@ -335,7 +335,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		// a farm off the back roads: barn, farmhouse, a tractor in the yard
 		Room(1000, 700, 1200, 900, 450, 0, FLinearColor(0.3f, 0.07f, 0.05f), 320.f);
 		Room(600, -1000, 900, 700, 300, 3, FLinearColor(0.5f, 0.5f, 0.46f));
-		if (!Big(TEXT("snowcat"), -160, 500, 590, 300, 240, 180.f)) { Blk(-200, 500, 300, 180, 200, FLinearColor(0.1f, 0.3f, 0.12f)); }
+		if (!Big(TEXT("snowcat"), -160, 500, 600, 330, 240, 180.f)) { Blk(-200, 500, 300, 180, 200, FLinearColor(0.1f, 0.3f, 0.12f)); }
 		Blk(-700, -500, 150, 150, 120, FLinearColor(0.6f, 0.5f, 0.2f));
 		Blk(-520, -570, 150, 150, 120, FLinearColor(0.6f, 0.5f, 0.2f));
 		Blk(200, -200, 250, 80, 60, WkMetal);
