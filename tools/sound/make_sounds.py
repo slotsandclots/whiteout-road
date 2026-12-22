@@ -357,6 +357,26 @@ def _():
         add(y, murmur(r.uniform(1.5, 2.3), 600 + p, f, f * r.uniform(.72, .84), ((560 * k, 90, 1.), (980 * k, 120, .55), (2500 * k, 200, .16))), .035 * p + .05 * r.uniform(), .2)
     return fade(wet(y, 'hall', .4, 1.2), .02, .8)
 
+def ha(sec, seed, f, vowel):
+    """One beat of a laugh: breath first, then the voice falling out of it."""
+    n = int(sec * SR); u = np.arange(n) / n; r = rng(seed); hz = f * (1.06 - .2 * u) * (1 + .015 * wander(n, seed, 30, -1, 1)); ph = np.cumsum(hz) / SR; y = np.zeros(n)
+    for h in range(1, int(4800 / f)): y += np.sin(TAU * h * ph + h * h) / h ** .8 * sum(v / (1 + ((f * h - c) / (b * .6)) ** 2) for c, b, v in vowel)
+    w = r.normal(size=n); air = unit(sum(v * sosfilt(butter(1, [c * .8, min(c * 1.2, SR * .45)], 'band', fs=SR, output='sos'), w) for c, b, v in vowel))
+    return y / rms(y) * np.clip((u - .22) / .2, 0, 1) * np.clip((1 - u) / .5, 0, 1) ** 1.3 + .55 * air * np.minimum(1, u / .1) * (1 - u) ** 1.2
+
+@sound('di_laugh', .5, .8)
+def _():
+    """A whole diner laughing, warmly. In the last second they fall into step, and at 4.7 seconds all of them stop. WRMoments.cpp stops them in the picture at the same time."""
+    stop = 4.7; y = zeros(5.2); people = ((128, 0., 4.9, 1.), (104, .12, 4.4, .9), (146, .3, 5.3, .7), (232, .05, 5.1, .95), (118, .45, 4.7, .6))
+    for i, (low, at, pace, loud) in enumerate(people):
+        r = rng(700 + i); k = r.uniform(.94, 1.12) * (1.13 if low > 200 else 1.); vowel = ((720 * k, 110, 1.), (1230 * k, 140, .6), (2600 * k, 220, .22), (3500 * k, 300, .1)); beat = 0; run = int(r.integers(6, 10))
+        while at < stop - 1.25:
+            u = beat / run; add(y, ha(.17, 720 + 37 * i + beat, low * (1.75 - .55 * u) * r.uniform(.96, 1.04), vowel), at, loud * (.9 - .45 * u) * r.uniform(.8, 1.1) * .12); at += r.uniform(.94, 1.06) / pace; beat += 1
+            if beat >= run: n = int(.3 * SR); add(y, bp(r.normal(size=n), 900 * k, 3800) * np.sin(np.pi * np.arange(n) / n) ** 2, at, .05 * loud); at += .38; beat = 0; run = int(r.integers(5, 9))
+        for b in range(6): add(y, ha(.17, 900 + 11 * i + b, low * (1.62 - .05 * b), vowel), stop - 1.2 + .2 * b, loud * .1)
+    y[int(stop * SR):] = 0
+    return fade(wet(y, 'room', .22, .1), .02, .1)
+
 @sound('chair', .36, .4)
 def _(): y = zeros(1.1); add(y, creak(.62, 395, 130, 165, .8), 0, 1.); n = int(.6 * SR); add(y, bp(rng(396).normal(size=n), 700, 3200) * np.sin(np.pi * np.arange(n) / n) ** .5 * wander(n, 3961, 30, .2, 1.), 0, .3); add(y, board_step(397, 100), .6, .6); return fade(wet(y, 'hall', .5, 1.5), .01, .6)
 

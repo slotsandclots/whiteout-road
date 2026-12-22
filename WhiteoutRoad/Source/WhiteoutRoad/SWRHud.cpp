@@ -486,7 +486,11 @@ void SWRHud::Rebuild()
 		];
 		if (Dir->IsSequencePlaying())
 		{
-			Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Right).Padding(0, 0, 34, 26)[Text(TEXT("right-click to skip"), 12, ColDim, TEXT("Regular"), false)];
+			Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Right).Padding(0, 0, 34, 26)
+			[
+				// for the first seconds only
+				SNew(SBox).Visibility_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return D && D->GetSequenceTime() < 5.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[Text(TEXT("right-click to skip"), 17, ColDim, TEXT("Regular"), false)]
+			];
 		}
 		ChildSlot[Root];
 		SettleNew();

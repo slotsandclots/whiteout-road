@@ -238,7 +238,7 @@ void AWRDirector::NewRun()
 	// nothing of the last run's sequence may leak into this one: a skipped line would hold up the first line here, and still be on screen
 	Seq.Reset();
 	Hold = NextHold = FWRHold();
-	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
+	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = AfterBlack = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
 	AfterSound.Reset(); ResetSound();
 	if (bMenu) { ShowMenuBackdrop(); return; }
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
@@ -1283,6 +1283,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (!Game || !Data.IsValid()) { return; }
 	TickDebug(DeltaSeconds);
+	TickScript(DeltaSeconds);
 	const float Dt = bFrozen ? 0.f : FMath::Min(DeltaSeconds, 0.1f);
 	Clock += Dt;
 

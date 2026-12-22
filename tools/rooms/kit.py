@@ -9,6 +9,13 @@ TEX = WORK + 'tex/'
 SIZE = {'Floor': 120, 'Vinyl': 50, 'Steel': 60, 'Quilt': 40, 'Formica': 60, 'Enamel': 150, 'Tile': 100, 'Wood': 100, 'Plain': 40, 'Chrome': 60, 'Snow': 200, 'Wool': 30}
 MODELS, PLACED = {}, []
 
+def curve(P, n=4):
+    """A smooth line through the points (or through any numbers that go with them)."""
+    P = [np.atleast_1d(np.asarray(p, float)) for p in P]; Q = [2 * P[0] - P[1], *P, 2 * P[-1] - P[-2]]; out = []
+    for i in range(1, len(Q) - 2):
+        for t in np.arange(n) / n: a, b, c, d = Q[i - 1:i + 3]; out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    out.append(P[-1]); return [tuple(p) if len(p) > 1 else float(p[0]) for p in out]
+
 def R(rot):         # game rotation [pitch, yaw, roll] is not needed for shapes: yaw about z, plus tilts about x and y, in degrees
     return Euler([math.radians(a) for a in rot]).to_matrix()
 
@@ -16,7 +23,7 @@ class Model:
     """One mesh of the game. Its own zero is where it is placed."""
     def __init__(self, name):
         self.name, self.bm = name, bmesh.new(); self.uv = self.bm.loops.layers.uv.new('UVMap'); self.col = self.bm.loops.layers.float_color.new('Tint'); self.mats = []
-        self.M = Matrix.Identity(4); MODELS[name] = self
+        self.M = Matrix.Identity(4); self.boxes = 0; MODELS[name] = self
     def slot(self, mat):
         if mat not in self.mats: self.mats.append(mat)
         return self.mats.index(mat)
@@ -46,7 +53,8 @@ class Model:
     # ---- shapes
     def box(self, a, b, mat, tint=(1, 1, 1), bevel=0.6, seg=2, **k):
         """From corner a to corner b, with worn edges."""
-        a, b = np.minimum(a, b), np.maximum(a, b); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+        a, b = np.minimum(a, b).astype(float), np.maximum(a, b).astype(float); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+        if float(min(b - a)) > 1.5: self.boxes += 1; e = 0.03 * (self.boxes % 5); a -= e; b += e      # two boxes that meet never share a face, or they would flicker
         for v in bm.verts: v.co = Vector([(a[i] + b[i]) / 2 + v.co[i] * (b[i] - a[i]) for i in range(3)])
         bevel = min(bevel, 0.45 * float(min(b - a)))
         if bevel > 0.05: bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=seg, profile=0.5, affect='EDGES')
@@ -81,6 +89,10 @@ class Model:
                 i2, j2 = (i + 1) % n, (j + 1) % seg; F.append([i * seg + j, i * seg + j2, i2 * seg + j2, i2 * seg + j]); u0 = Ls[i]; u1 = Ls[i + 1] if i + 1 < n else Ls[i] + 0.1; U.append([(u0, j / seg), (u0, (j + 1) / seg), (u1, (j + 1) / seg), (u1, j / seg)])
         self.add(V, F, mat, tint, uv=U, smooth=True, **k)
         if not closed: self.add(V[:seg], [list(range(seg))[::-1]], mat, tint); self.add(V[-seg:], [list(range(seg))], mat, tint)
+    def strip(self, S, mat, tint=(1, 1, 1), seg=8):
+        """A flat bar with round edges, bent up and down. S: [x, y, z, half width, half height] along it."""
+        n = len(S); V = [(x, y + w * math.cos(2 * math.pi * j / seg), z + h * math.sin(2 * math.pi * j / seg)) for x, y, z, w, h in S for j in range(seg)]
+        self.add(V, [[i * seg + (j + 1) % seg, i * seg + j, (i + 1) * seg + j, (i + 1) * seg + (j + 1) % seg] for i in range(n - 1) for j in range(seg)] + [list(range(seg)), list(range((n - 1) * seg, n * seg))[::-1]], mat, tint, smooth=True)
     def extrude(self, prof, axis, a, b, mat, tint=(1, 1, 1), smooth=False, closed=True, cuts=1, bend=None, **k):
         """A flat outline (the other two axes, in order) pulled along axis from a to b."""
         o = [i for i in range(3) if i != axis]; n = len(prof); size = SIZE.get(mat, 100); L = [0]

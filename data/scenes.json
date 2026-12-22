@@ -248,7 +248,7 @@
     { "from": [-330, 330, 150], "look": [250, -10, 134], "fov": 58 },
     { "from": [560, -470, 128], "look": [130, 60, 136], "fov": 54 }
    ],
-   "watched": {"from": [1502, 267, 165], "look": [221, 41, 140], "fov": 44},
+   "watched": {"from": [1450, -580, 165], "look": [170, 25, 140], "fov": 44},
    "roads": [ { "from": [-7500, -235], "to": [8500, -235] } ],
    "trees": { "seed": 404, "count": 60, "gap": 380, "size": [0.5, 0.95], "area": [-5200, -4200, 6400, 4200], "keep": [ [-9000, -1900, 9000, 1500] ], "clear": [] },
    "buildings": [
@@ -1147,7 +1147,7 @@
      {"id": "coat5", "shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_CoatE", "at": [0.0, 297.0, 171.0]},
      {"id": "coat6", "shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_CoatB", "at": [0.0, 335.0, 171.0]},
      {"shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_CoatRail", "at": [0.0, 240.0, 171.0]},
-     {"shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_Clock", "at": [590.0, 613.0, 262.0]},
+     {"shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_Clock", "at": [590.0, 613.0, 231.0]},
      {"id": "gas_can", "shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_GasCan", "at": [44.0, 232.0, 0.0], "rot": [0, 25, 0]},
      {"id": "mug6", "shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_Mug", "at": [318.0, 70.0, 75.0], "rot": [0, 30, 0]},
      {"id": "mug7", "shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_Mug", "at": [454.0, 402.0, 92.0], "rot": [0, 200, 0]},

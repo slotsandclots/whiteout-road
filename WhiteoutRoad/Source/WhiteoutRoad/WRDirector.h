@@ -27,7 +27,7 @@ class USkeletalMeshComponent;
 class UWRAudio;
 
 /** A staged sequence: a big moment acted out in 3D for 10 to 30 seconds. All positions are world space. */
-struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; /** What becomes sharp instead, FocusAt seconds into the shot. 0: nothing. */ float Focus1 = 0.f, FocusAt = 0.f; /** The f-stop: 8 and more keeps the background sharp. */ float Stop = 4.f; /** Seconds the camera stands still before it starts to move or zoom. */ float Wait = 0.f; /** Positions are measured from the party's car and move with it. */ bool bOnCar = false; };
+struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; /** What becomes sharp instead, FocusAt seconds into the shot. 0: nothing. */ float Focus1 = 0.f, FocusAt = 0.f; /** Somebody of the party whose face stays sharp through the whole shot, whatever Focus says. */ FString Track; /** The f-stop: 8 and more keeps the background sharp. */ float Stop = 4.f; /** Seconds the camera stands still before it starts to move or zoom. */ float Wait = 0.f; /** Positions are measured from the party's car and move with it. */ bool bOnCar = false; };
 struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; /** Reached its end: from then on it leaves the thing alone. */ bool bDone = false; };
 struct FWRSeqCue { float T = 0.f; TFunction<void()> Fn; bool bSound = false; bool bDone = false; };
 struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; /** Who says it, for the mouth and for where the voice comes from: a person, "radio", or nobody. */ FString Who; };
@@ -206,6 +206,8 @@ public:
 	float GetLetterbox() const { return Letterbox; }
 	bool IsMirrorShot() const { return bMirror && !Seq.IsValid(); }
 	FString GetSeqSubtitle() const;
+	/** Seconds into the sequence on screen; 0 without one. */
+	float GetSequenceTime() const { return Seq.IsValid() ? SeqTime : 0.f; }
 	/** True once, right after a sequence that already showed the screen's text. */
 	bool ConsumeTextShown() { const bool b = bTextShown; bTextShown = false; return b; }
 	/** The ending shows its ledger and epilogues one block at a time; the HUD says which block is up. */
@@ -252,6 +254,8 @@ private:
 	void InitDebug();
 	void SaveTuning();
 	void TickDebug(float RealDt);
+	/** -WRScript=<file>: plays a list of steps by itself (WRScript.cpp). */
+	void TickScript(float RealDt);
 	void Tuned();
 	void ApplyTuning();
 	void TuneLight();
@@ -357,7 +361,7 @@ private:
 	void ReadyRealWreck();
 	void JumpSequence();
 	/** Somebody getting out of the bus: a movement out of the windscreen, then an unsteady walk to their place in the ring. */
-	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; /** Stands still for a while on the way. */ float Pause0 = 0.f, Pause1 = 0.f; float LookNow = 0.f; };
+	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; /** Stands still for a while on the way. */ float Pause0 = 0.f, Pause1 = 0.f; float LookNow = 0.f; /** How far the whole body has turned to see something the neck cannot reach. */ float BodyNow = 0.f; };
 	TArray<FRealLeaver> RealLeavers;
 	TMap<FString, TSharedPtr<struct FWRMove, ESPMode::ThreadSafe>> RealMoves;
 	/** A movement of data/moves.json, read once. */
@@ -665,6 +669,8 @@ private:
 	float FlashTime = 0.f;
 	void Flash(const FVector& At, const FLinearColor& Color, float Candelas);
 	float SeqTime = 0.f;
+	/** Seconds of black left after a sequence, while everybody takes up their pose for the screen that follows. */
+	float AfterBlack = 0.f;
 	/** The sequence subtitle on screen now, and how long it still has: a voiced line lasts as long as its voice. */
 	FString SeqSubNow;
 	float SeqSubLeft = 0.f;
@@ -682,7 +688,7 @@ private:
 	/** What data/sound.json says about the event on screen. */
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
-	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false; };
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false; };
 	TArray<FSoundCue> SoundCues;
 	/** The place that is heard, the page whose cues are running, the choice made last, and the single sound heard last. */
 	FString SoundPlace, SoundPage, LastChoice, SinglePlace, LastSingle;
