@@ -87,6 +87,7 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 
 void AWRDirector::ShowCard(const FString& Text)
 {
+	if (Tune(TEXT("pace.cards"), 1.f) < 0.5f) { return; }
 	CardText = Text;
 	CardTime = 0.f;
 }
@@ -134,7 +135,7 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	if (!Audio) { return 0.f; }
 	Audio->StopVoice();
 	const FString File = WRLines::FindVoiceFile(Line);
-	return File.IsEmpty() ? 0.f : Audio->PlayVoice(File);
+	return File.IsEmpty() ? 0.f : Audio->PlayVoice(File, VoiceTrim(Line.Speaker));
 }
 
 void AWRDirector::EndLines()
@@ -518,6 +519,7 @@ void AWRDirector::TickSequence(float Dt)
 	SeqSubLeft -= Dt;
 	bool bUnsaid = SeqSubLeft > 0.f;
 	for (const FWRSeqSub& Sub : S.Subs) { bUnsaid = bUnsaid || !Sub.bStarted; }
+	Dt *= Tune(TEXT("pace.sequence"), 1.f); // after the words: a voice always takes as long as it takes
 	SeqTime = bUnsaid ? FMath::Min(SeqTime + Dt, FMath::Max(SeqTime, S.Length - 0.05f)) : SeqTime + Dt;
 	const float T = SeqTime;
 
@@ -541,7 +543,7 @@ void AWRDirector::TickSequence(float Dt)
 		{
 			Sub.bStarted = true;
 			const FString File = Sub.File.IsEmpty() ? WRLines::FindVoiceFile(Sub.Line) : Sub.File;
-			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, Sub.File.IsEmpty() ? 1.f : 1.6f) : 0.f;
+			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, (Sub.File.IsEmpty() ? 1.f : 1.6f) * VoiceTrim(Sub.Line.Speaker)) : 0.f;
 			// a marked line has no quotation marks to show that somebody says it: put the name in front
 			const FString Who = Sub.Line.bDialogue && !Sub.Line.Text.StartsWith(TEXT("\"")) ? GetSpeakerLabel(Sub.Line.Speaker) : FString();
 			SeqSubNow = Who.IsEmpty() ? Sub.Line.Text : Who + TEXT(": ") + Sub.Line.Text;
@@ -568,12 +570,13 @@ void AWRDirector::TickSequence(float Dt)
 		if (C.bOnCar && CarRoot) { const FTransform Car = CarRoot->GetComponentTransform(); SeqCamPos = Car.TransformPosition(SeqCamPos); SeqLook = Car.TransformPosition(SeqLook); }
 		SeqCamRot = (SeqLook - SeqCamPos).Rotation();
 		SeqCamRot.Roll = FMath::Lerp(C.Roll0, C.Roll1, C.RollEase == 1 ? A * A : C.RollEase == 2 ? 1.f - FMath::Pow(1.f - A, 3.f) : Smooth(A));
-		SeqCamRot.Pitch += C.Shake * 0.5f * (FMath::Sin(T * 13.1f) + FMath::Sin(T * 7.7f + 1.f));
-		SeqCamRot.Yaw += C.Shake * 0.5f * (FMath::Sin(T * 11.3f + 2.f) + FMath::Sin(T * 5.9f));
-		SeqCamRot.Roll += C.Shake * 0.4f * FMath::Sin(T * 9.1f);
+		const float Shake = C.Shake * Tune(TEXT("cam.shake"), 1.f);
+		SeqCamRot.Pitch += Shake * 0.5f * (FMath::Sin(T * 13.1f) + FMath::Sin(T * 7.7f + 1.f));
+		SeqCamRot.Yaw += Shake * 0.5f * (FMath::Sin(T * 11.3f + 2.f) + FMath::Sin(T * 5.9f));
+		SeqCamRot.Roll += Shake * 0.4f * FMath::Sin(T * 9.1f);
 		if (C.Jolt > 0.f)
 		{
-			const float S1 = T - C.T, J = C.Jolt * FMath::Exp(-4.f * S1);
+			const float S1 = T - C.T, J = C.Jolt * Tune(TEXT("cam.shake"), 1.f) * FMath::Exp(-4.f * S1);
 			SeqCamPos += FRotationMatrix(SeqCamRot).TransformVector(FVector(16.f * FMath::Sin(S1 * 21.f), 11.f * FMath::Sin(S1 * 37.f), -14.f * FMath::Sin(S1 * 29.f))) * J;
 			SeqCamRot.Pitch -= 9.f * J * FMath::Sin(S1 * 33.f);
 			SeqCamRot.Yaw += 7.f * J * FMath::Sin(S1 * 41.f);

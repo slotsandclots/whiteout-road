@@ -62,6 +62,8 @@ public:
 	void Advance();
 	/** Right-click or Escape: show the whole screen at once. */
 	void SkipText();
+	/** The numbers on screen have changed; the text goes on where it is. */
+	void Refresh() { Rebuild(); }
 
 private:
 	TWeakObjectPtr<AWRDirector> Director;

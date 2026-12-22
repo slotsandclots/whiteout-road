@@ -634,9 +634,8 @@ void AWRDirector::BeginWalk()
 		*S.Title, *S.Site, S.Pickups.Num(), S.TimeLimit, S.CarryLimit, WalkFollowers.Num());
 }
 
-void AWRDirector::EndWalk(bool bLate)
+void AWRDirector::CloseSite()
 {
-	if (!bWalking) { return; }
 	bWalking = false;
 	Watcher.Reset(); WatcherBody.Reset(); WatchSpots.Reset();
 	// the parts of a vehicle or a person hang under their group and go with it
@@ -661,6 +660,12 @@ void AWRDirector::EndWalk(bool bLate)
 		PC->SetInputMode(Mode);
 		PC->bShowMouseCursor = true;
 	}
+}
+
+void AWRDirector::EndWalk(bool bLate)
+{
+	if (!bWalking) { return; }
+	CloseSite();
 	const int32 Carried = WalkCarried.Num();
 	if (Audio) { Audio->PlayOnce(TEXT("door"), 0.8f); }
 	Game->ActScavenge(WalkCarried, bLate);
@@ -835,8 +840,9 @@ void AWRDirector::TickWalk(float Dt)
 	// look
 	float MX = 0.f, MY = 0.f;
 	PC->GetInputMouseDelta(MX, MY);
-	WalkYaw = FRotator::NormalizeAxis(WalkYaw + MX * 2.2f);
-	WalkPitch = FMath::Clamp(WalkPitch + MY * 2.2f, -70.f, 70.f);
+	const float Mouse = 2.2f * Tune(TEXT("pace.mouse"), 1.f);
+	WalkYaw = FRotator::NormalizeAxis(WalkYaw + MX * Mouse);
+	WalkPitch = FMath::Clamp(WalkPitch + MY * Mouse, -70.f, 70.f);
 
 	// walk, sliding along whatever is in the way
 	const float Fwd = ((PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up)) ? 1.f : 0.f) - ((PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down)) ? 1.f : 0.f);
@@ -847,7 +853,7 @@ void AWRDirector::TickWalk(float Dt)
 	FVector2D Move = Ahead * Fwd + Rightward * Side;
 	if (!Move.IsNearlyZero())
 	{
-		Move = Move.GetSafeNormal() * (PC->IsInputKeyDown(EKeys::LeftShift) ? 600.f : 430.f) * Dt;
+		Move = Move.GetSafeNormal() * (PC->IsInputKeyDown(EKeys::LeftShift) ? 600.f : 430.f) * Tune(TEXT("pace.walk"), 1.f) * Dt;
 		if (!WalkCollides(FVector2D(WalkPos.X + Move.X, WalkPos.Y), PlayerRadius)) { WalkPos.X += Move.X; }
 		if (!WalkCollides(FVector2D(WalkPos.X, WalkPos.Y + Move.Y), PlayerRadius)) { WalkPos.Y += Move.Y; }
 		WalkBob += Dt * 11.f;

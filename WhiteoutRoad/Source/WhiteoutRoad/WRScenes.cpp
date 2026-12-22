@@ -718,7 +718,7 @@ void AWRDirector::SetCarLamps(const FSceneLook& Look)
 	{
 		if (UPointLightComponent* L = C.Light.Get())
 		{
-			L->SetIntensity(C.Base * (C.bCabin ? Look.Cabin : Look.Lamps));
+			L->SetIntensity(C.Base * (C.bCabin ? Look.Cabin : Look.Lamps) * Tune(TEXT("look.lamps"), 1.f));
 			L->SetCastShadows(C.bShadow || (Look.bLampShadows && L->IsA<USpotLightComponent>()));
 		}
 	}

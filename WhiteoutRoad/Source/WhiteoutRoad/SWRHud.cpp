@@ -79,6 +79,14 @@ namespace
 	{
 		return FSimpleDelegate::CreateLambda([Dir]() { if (AWRDirector* D = Dir.Get()) { if (D->GetAudio()) { D->GetAudio()->PlayOnce(TEXT("hover"), 0.35f); } } });
 	}
+	/** Opens the debug menu, as F8 does. Not there if data/debug.json has "button" off. */
+	TSharedRef<SWidget> DebugButton(TWeakObjectPtr<AWRDirector> Dir, int32 Size, const FLinearColor& Color)
+	{
+		if (!Dir.IsValid() || !Dir->GetTuning().HasButton()) { return SNullWidget::NullWidget; }
+		return SNew(SButton).IsFocusable(false).ButtonStyle(&ChoiceStyle())
+			.OnClicked_Lambda([Dir]() { if (AWRDirector* D = Dir.Get()) { D->ToggleDebug(); } return FReply::Handled(); })
+			[Text(TEXT("Debug (F8)"), Size, Color, TEXT("Bold"), false)];
+	}
 	/** What you did that led to this scene: an amber edge and one line, above the text. */
 	TSharedRef<SWidget> Reminder(const FString& S, int32 Size)
 	{
@@ -342,7 +350,7 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	AWRDirector* D = Director.Get();
 	const bool bBusy = D && D->IsBusy();
 	if (bBusy != bWasBusy) { bWasBusy = bBusy; Rebuild(); }
-	if (D && G && !bBusy && !D->IsWalking() && !D->IsMenu() && G->GetScreen().Type != EWRScreenType::Ending)
+	if (D && G && !bBusy && !D->IsFrozen() && !D->IsWalking() && !D->IsMenu() && G->GetScreen().Type != EWRScreenType::Ending)
 	{
 		if (!bTextDone && !bLogOpen && !bSettingsOpen && Lines.IsValidIndex(LineIdx))
 		{
@@ -354,7 +362,7 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 				const float Voice = D->StartLine(Lines[LineIdx]);
 				bLineVoiced = Voice > 0.f;
 				// with a voice file the line lasts as long as the voice; without one it is timed by its length
-				LineLength = bLineVoiced ? Voice + 0.35f : 1.6f + Lines[LineIdx].Text.Len() * 0.062f;
+				LineLength = bLineVoiced ? Voice + D->Tune(TEXT("pace.pause"), 0.35f) : (1.6f + Lines[LineIdx].Text.Len() * 0.062f) * D->Tune(TEXT("pace.text"), 1.f);
 				Rebuild();
 			}
 			LineClock += InDeltaTime;
@@ -379,7 +387,7 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 			else { EndScroll->ScrollToEnd(); }
 		}
 	}
-	if (G && G->GetScreen().Type == EWRScreenType::Ending && Revealed < RevealTotal)
+	if (G && G->GetScreen().Type == EWRScreenType::Ending && Revealed < RevealTotal && !(D && D->IsFrozen()))
 	{
 		// read aloud first: the next piece waits for the voice, and then only a breath
 		if (EndLeft > 0.f) { EndLeft -= InDeltaTime; }
@@ -676,7 +684,8 @@ TSharedRef<SWidget> SWRHud::BuildCorner()
 			SNew(SButton).ButtonStyle(&ChoiceStyle())
 			.OnClicked_Lambda([this]() { bSettingsOpen = !bSettingsOpen; bLogOpen = false; Rebuild(); return FReply::Handled(); })
 			[Text(TEXT("Settings"), 12, ColDim, TEXT("Bold"), false)]
-		];
+		]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(6, 0, 0, 0)[DebugButton(Director, 12, ColDim)];
 }
 
 TSharedRef<SWidget> SWRHud::BuildLinePanel()
@@ -1003,7 +1012,8 @@ TSharedRef<SWidget> SWRHud::BuildMenu()
 			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&ChoiceStyle())
 			.OnClicked_Lambda([]() { FPlatformMisc::RequestExit(false); return FReply::Handled(); })
 			[Text(TEXT("Quit"), 14, ColText, TEXT("Bold"), false)]
-		];
+		]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(8, 0, 0, 0)[DebugButton(Director, 14, ColDim)];
 
 	TSharedRef<SHorizontalBox> Columns = SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(700)[List]];

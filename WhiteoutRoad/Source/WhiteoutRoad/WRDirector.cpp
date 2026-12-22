@@ -1,6 +1,7 @@
 #include "WRDirector.h"
 #include "WhiteoutRoad.h"
 #include "SWRHud.h"
+#include "SWRDebug.h"
 #include "WRAudio.h"
 #include "CineCameraActor.h"
 #include "CineCameraComponent.h"
@@ -124,6 +125,7 @@ void AWRDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("WRWalkTimeScale="), WalkTimeScale);
 
 	InitProfile();
+	InitDebug();
 	Game = NewObject<UWRGame>(this);
 	{
 		TArray<FString> Places;
@@ -181,6 +183,7 @@ void AWRDirector::BeginPlay()
 	}
 
 	GAreScreenMessagesEnabled = false; // the engine's own technical notes are not for players; they are still in the log
+	ApplyTuning();
 	NewRun();
 	ReadyRealWreck();
 	ReportArt();
@@ -194,6 +197,9 @@ void AWRDirector::EndPlay(const EEndPlayReason::Type Reason)
 		GEngine->GameViewport->RemoveViewportWidgetContent(Hud.ToSharedRef());
 	}
 	Hud.Reset();
+	if (DebugPanel.IsValid() && GEngine && GEngine->GameViewport) { GEngine->GameViewport->RemoveViewportWidgetContent(DebugPanel.ToSharedRef()); }
+	DebugPanel.Reset();
+	if (TuningDirty >= 0.f) { SaveTuning(); }
 	Super::EndPlay(Reason);
 }
 
@@ -218,7 +224,7 @@ void AWRDirector::NewRun()
 	FString OpeningId = MenuOpening;
 	static bool bFlagRead = false;
 	if (!bFlagRead) { bFlagRead = true; FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); } // -WROpening=avalanche: the first run only
-	bRecorded = false; NewlyUnlocked.Reset();
+	bRecorded = false; bTestRun = false; NewlyUnlocked.Reset();
 	Game->NewRun(Data, Seed, OpeningId);
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();
@@ -231,7 +237,7 @@ void AWRDirector::NewRun()
 	AfterSound.Reset();
 	if (bMenu) { ShowMenuBackdrop(); return; }
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
-	if (!bNoIntro)
+	if (!bNoIntro && (bForceIntro || Tune(TEXT("pace.intro"), 1.f) > 0.5f))
 	{
 		// the wreck is the bus crash; the others are described in data/intro_<id>.json, or start on their first screen
 		Seq = Game->GetOpeningId() == TEXT("wreck") ? BuildCrashSequence() : BuildIntro(Game->GetOpeningId());
@@ -253,6 +259,14 @@ void AWRDirector::Choose(const FString& Id) { AfterInput([&]() { Game->ActChoice
 void AWRDirector::PickPeople(const TArray<FString>& Ids) { AfterInput([&]() { Game->ActPick(Ids); }, FString()); }
 void AWRDirector::GiveRations(const TMap<FString, FString>& Levels) { AfterInput([&]() { Game->ActRation(Levels); }, FString()); }
 
+/** The weather on screen: how much snow falls and how thick the air is. */
+void AWRDirector::SetWeatherLook()
+{
+	const FString W = Game->GetWeatherId();
+	SnowTarget = W == TEXT("clear") ? 0.08f : (W == TEXT("flurry") ? 0.4f : 1.0f);
+	FogTarget = W == TEXT("clear") ? 0.012f : (W == TEXT("flurry") ? 0.02f : (W == TEXT("storm") ? 0.035f : 0.055f));
+}
+
 void AWRDirector::OnScreenChanged(bool bImmediate)
 {
 	const FWRScreen& S = Game->GetScreen();
@@ -273,10 +287,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	else if (Cine == TEXT("vignette")) { Shot = 1; }
 	else if (Cine == TEXT("death") || bFail) { Shot = 0; Cine = TEXT("death"); }
 
-	// weather on screen: how much snow falls and how thick the air is
-	const FString W = Game->GetWeatherId();
-	SnowTarget = W == TEXT("clear") ? 0.08f : (W == TEXT("flurry") ? 0.4f : 1.0f);
-	FogTarget = W == TEXT("clear") ? 0.012f : (W == TEXT("flurry") ? 0.02f : (W == TEXT("storm") ? 0.035f : 0.055f));
+	SetWeatherLook();
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
 
@@ -1114,12 +1125,13 @@ void AWRDirector::GetShotView(float Time, FVector& OutPos, FRotator& OutRot, flo
 		// slow push-in with a little sideways drift
 		const float A = FMath::InterpEaseOut(0.f, 1.f, FMath::Clamp(Time / 26.f, 0.f, 1.f), 2.f);
 		const FVector Side = FVector::CrossProduct(Dir.GetSafeNormal(), FVector::UpVector);
-		Pos += Dir * (bEndingLayout ? 0.04f : 0.13f) * A + Side * (FMath::Sin(Time * 0.21f) * 14.f) + FVector(0, 0, FMath::Sin(Time * 0.33f) * 5.f);
+		Pos += Dir * (bEndingLayout ? 0.04f : 0.13f) * Tune(TEXT("cam.push"), 1.f) * A + Side * (FMath::Sin(Time * 0.21f) * 14.f) + FVector(0, 0, FMath::Sin(Time * 0.33f) * 5.f);
 	}
 	OutPos = D->Origin + Pos;
 	OutRot = (D->Origin + Sh.Look - OutPos).Rotation();
 	if (bEndingLayout) { OutRot.Yaw += Sh.FOV * 0.20f; } else { OutRot.Pitch -= Sh.FOV * 0.12f; }
 	OutFOV = Sh.FOV;
+	TuneShot(OutPos, OutRot, OutFOV);
 }
 
 void AWRDirector::UpdateCamera(float Dt)
@@ -1167,19 +1179,21 @@ void AWRDirector::UpdateCamera(float Dt)
 		Pos = O + FVector(0, -350, 150) + Away * (1500.f + FMath::Min(4200.f, MirrorTime * 150.f));
 		Rot = (Group - Pos).Rotation(); Rot.Pitch -= 2.4f; FOV = 28.f; FocusDistance = FVector::Dist(Pos, Group); Aperture = 4.f;
 	}
-	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = 1.8f; }
+	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = 1.8f; FOV *= Tune(TEXT("cam.close"), 1.f); }
 	if (bTense && !bWalking && !Seq.IsValid())
 	{
 		// a little handheld sway when things are tense
-		Rot.Pitch += 0.22f * FMath::Sin(Clock * 1.7f) + 0.12f * FMath::Sin(Clock * 4.3f);
-		Rot.Yaw += 0.25f * FMath::Sin(Clock * 1.3f + 1.f) + 0.1f * FMath::Sin(Clock * 3.7f);
+		const float Sway = Tune(TEXT("cam.sway"), 1.f);
+		Rot.Pitch += Sway * (0.22f * FMath::Sin(Clock * 1.7f) + 0.12f * FMath::Sin(Clock * 4.3f));
+		Rot.Yaw += Sway * (0.25f * FMath::Sin(Clock * 1.3f + 1.f) + 0.1f * FMath::Sin(Clock * 3.7f));
 	}
+	FOV *= Tune(TEXT("cam.zoom"), 1.f);
 	if (bWalking)
 	{
 		Aperture = 8.f; FocusDistance = 1200.f;
 		Pos = SiteOrigin() + FVector(WalkPos.X, WalkPos.Y, 165.f + FMath::Sin(WalkBob) * 3.f);
 		Rot = FRotator(WalkPitch, WalkYaw, 0.f);
-		FOV = 82.f;
+		FOV = Tune(TEXT("cam.walk"), 82.f);
 	}
 	if (FaceLineUp(Pos, Rot, FOV, FocusDistance)) { Aperture = 11.f; }
 	if (Camera)
@@ -1203,14 +1217,15 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (!SnowFlakes.Num() || !Camera) { return; }
 	SnowAmount = FMath::FInterpTo(SnowAmount, SnowTarget, Dt, 0.8f);
 	FogDensity = FMath::FInterpTo(FogDensity, FogTarget, Dt, 0.8f);
-	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f)); }
+	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
 
 	const FVector CamPos = Camera->GetActorLocation();
 	FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	Wind *= Tune(TEXT("look.blow"), 1.f);
 	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
 	const FSceneLook* Within = !Seq.IsValid() && IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
-	const int32 Active = FMath::RoundToInt32(Flakes.Num() * SnowAmount);
+	const int32 Active = FMath::RoundToInt32(Flakes.Num() * FMath::Clamp(SnowAmount * Tune(TEXT("look.snow"), 1.f), 0.f, 1.f));
 	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
 	const bool bSnowParked = Active == LastActive && bSoft == bSoftSnow;
 	LastActive = Active;
@@ -1251,7 +1266,8 @@ void AWRDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!Game || !Data.IsValid()) { return; }
-	const float Dt = FMath::Min(DeltaSeconds, 0.1f);
+	TickDebug(DeltaSeconds);
+	const float Dt = bFrozen ? 0.f : FMath::Min(DeltaSeconds, 0.1f);
 	Clock += Dt;
 
 	if (!bInputSet)
@@ -1267,19 +1283,20 @@ void AWRDirector::Tick(float DeltaSeconds)
 			bInputSet = true;
 		}
 	}
-	if (bWalking) { TickWalk(Dt); }
+	if (bWalking && !DebugPanel.IsValid()) { TickWalk(Dt); } // the light does not run out while the debug menu is open
 	TickCine(Dt);
 	UpdateCamera(Dt);
 	if (!bWalking) { TickFigures(Dt); } // on a walk TickWalk moves whoever came along
 	TickHolds();
 	UpdateSnow(Dt);
 
+	const float Fires = Tune(TEXT("look.fire"), 1.f);
 	for (int32 i = 0; i < FlickerLights.Num(); ++i)
 	{
 		if (UPointLightComponent* L = FlickerLights[i])
 		{
 			const float N = 0.78f + 0.14f * FMath::Sin(Clock * 9.1f + i * 1.7f) + 0.10f * FMath::Sin(Clock * 23.3f + i * 4.1f) + 0.06f * FMath::Sin(Clock * 41.f + i);
-			L->SetIntensity(FlickerBase[i] * N);
+			L->SetIntensity(FlickerBase[i] * N * Fires);
 		}
 	}
 	if (HazardLight) { HazardLight->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 5.f : 0.f); }
@@ -1291,6 +1308,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	}
 
 	TickScene(Dt);
+	TuneLight();
 	if (CurStage == TEXT("car_interior") && IsRealStage(CurStage) && !bRealIntro) { if (bSeqScroll || (!Seq.IsValid() && !IsParked())) { ScrollScene(Dt); } }
 	else if (bSeqScroll && bLookReal) { ScrollReal(Dt); }
 	else if ((CurStage == TEXT("car_interior") && !Seq.IsValid() && !IsParked()) || bSeqScroll)

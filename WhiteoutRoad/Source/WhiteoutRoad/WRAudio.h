@@ -53,6 +53,10 @@ public:
 	/** Adds a sound made elsewhere, 22 kHz mono, scaled so that its loudest moment is Peak. */
 	void Add(FName Name, TArray<float>& Samples, float Peak);
 
+	/** The debug menu: how loud one channel is, 1 as it was made, and what is left of everything else while somebody speaks. */
+	void SetTrim(int32 Channel, float Volume) { Trim[Channel] = Volume; }
+	float DuckTo = 0.4f;
+
 private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UAudioComponent>> Components;
 	UPROPERTY(Transient) TArray<TObjectPtr<USoundWaveProcedural>> Waves;
@@ -67,6 +71,7 @@ private:
 	float Level[NumChannels] = {};
 	float Fade[NumChannels] = {};
 	float BusVolume[4] = { 0.9f, 0.7f, 0.8f, 1.f };
+	float Trim[NumChannels] = { 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f };
 	float Duck = 1.f;
 	float VoiceLeft = 0.f;
 	float VoiceGain = 1.f;

@@ -482,7 +482,7 @@ void UWRAudio::Tick(float Dt)
 		VoiceLeft -= Dt;
 		if (VoiceLeft <= 0.f && VoiceComponent) { VoiceComponent->Stop(); }
 	}
-	Duck = FMath::FInterpTo(Duck, VoiceLeft > 0.f ? 0.4f : 1.f, Dt, 5.f);
+	Duck = FMath::FInterpTo(Duck, VoiceLeft > 0.f ? DuckTo : 1.f, Dt, 5.f);
 
 	for (int32 i = 0; i < NumChannels; ++i)
 	{
@@ -507,7 +507,7 @@ void UWRAudio::Tick(float Dt)
 			Level[i] = FMath::FInterpTo(Level[i], WantedVolume[i], Dt, 2.f);
 		}
 		const float Bus = i == Music ? BusVolume[BusMusic] : BusVolume[BusEffects];
-		Components[i]->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * Bus * Duck * Level[i] * Fade[i]));
+		Components[i]->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * Bus * Duck * Level[i] * Fade[i] * Trim[i]));
 	}
 	if (Track.IsValid()) { RecordTrack(Dt); }
 }
@@ -523,7 +523,7 @@ void UWRAudio::RecordTrack(float Dt)
 	{
 		const TSharedPtr<const TArray<int16>> Data = Feeds[i]->Data;
 		if (!Data.IsValid() || Data->Num() == 0) { continue; }
-		const float Gain = BusVolume[BusMaster] * BusVolume[i == Music ? BusMusic : BusEffects] * Duck * Level[i] * Fade[i] / 32768.f;
+		const float Gain = BusVolume[BusMaster] * BusVolume[i == Music ? BusMusic : BusEffects] * Duck * Level[i] * Fade[i] * Trim[i] / 32768.f;
 		for (int32 k = 0; k < Count; ++k)
 		{
 			if (R.Pos[i] >= Data->Num()) { if (i >= Sfx0) { break; } R.Pos[i] = 0; }

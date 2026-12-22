@@ -163,6 +163,34 @@ public:
 	/** One step of the mulberry32 generator; shared with the policy. */
 	static double Mulberry(uint32& State);
 
+	// ----- the debug menu (WRGameDebug.cpp)
+	/** Goes there at once, from anywhere: morning, rations, road, stop[:type], scavenge[:type], night, lastleg, gate, arrived, stayed, bad:<id>, fail:<id>. False if there is no such place. */
+	bool DebugGo(const FString& Where);
+	/** Plays an event now. What it asks for is made true first; afterwards the run goes on from there. */
+	bool DebugEvent(const FString& Id);
+	void DebugDay(int32 N);
+	void DebugRes(const FString& Id, int32 N);
+	void DebugMorale(int32 N);
+	void DebugCarCondition(int32 N);
+	void DebugItem(const FString& Id, bool bHave);
+	bool DebugHasItem(const FString& Id) const;
+	void DebugWeather(const FString& Id);
+	/** The cars this run can have: its opening's own, then the usual ones. */
+	TArray<const FWRJ*> DebugCars() const;
+	void DebugCar(const FString& Id);
+	/** Into the car, back from the dead if need be. False if it is full. */
+	bool DebugJoin(const FString& Id);
+	void DebugLeave(const FString& Id);
+	/** Who is not who they were. Empty: nobody. */
+	void DebugOver(const FString& Id);
+	const FString& DebugGetOver() const { return OneOver; }
+	const FWRPerson* DebugPerson(const FString& Id) const;
+	/** What: trust, hunger, health, sick, tired, known. */
+	void DebugSet(const FString& Id, const FString& What, int32 N);
+	int32 DebugMaxHunger() const;
+	/** How many are awake when the menu goes to a night event. */
+	int32 DebugWatchers = 1;
+
 private:
 	typedef TFunction<void()> FThen;
 	typedef TFunction<void(const FWRInput&)> FHandler;
@@ -335,4 +363,12 @@ private:
 	void AddTruth(FWRScreen& S) const;
 	void PutOut(const FString& Id, const FString& Line, TArray<FString>& Notes);
 	void EndFail();
+
+	/** The debug menu asked for this bad arrival, or for "none". Empty: the rules decide. */
+	FString ForcedBad;
+	void DebugReady();
+	void DebugStand(const FString& Type);
+	void DebugStandBefore();
+	void DebugCamp();
+	void DebugMeet(const FWRJ& E);
 };

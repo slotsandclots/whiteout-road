@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "WRGame.h"
 #include "WRLines.h"
+#include "WRTuning.h"
 #include "WRDirector.generated.h"
 
 class UStaticMesh;
@@ -21,6 +22,7 @@ class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
 class ACameraActor;
 class SWRHud;
+class SWRDebug;
 class USkeletalMeshComponent;
 class UWRAudio;
 
@@ -210,7 +212,57 @@ public:
 	void OnEndingReveal(int32 Block);
 	void SkipSequence();
 
+	// ----- the debug menu (WRDebug.cpp; the window is SWRDebug.cpp)
+	/** F8 or the Debug button. */
+	void ToggleDebug();
+	bool IsDebugOpen() const { return DebugPanel.IsValid(); }
+	const FWRTuning& GetTuning() const { return Tuning; }
+	/** A setting of the menu, or Default if nobody has changed it. */
+	float Tune(const TCHAR* Key, float Default) const { return Tuning.Num() ? (float)Tuning.Get(Key, Default) : Default; }
+	void SetTuned(const FString& Path, double Value, double Default);
+	/** An empty path: all of them. */
+	void ResetTuned(const FString& Path);
+	void CopyTuning() const;
+	/** Everything stands still, words included, except the camera while it is being moved. */
+	bool IsFrozen() const { return bFrozen; }
+	void SetFrozen(bool bOn) { bFrozen = bOn; }
+	/** The menu has changed this run or started it: it is not written to the saved game. */
+	bool IsTestRun() const { return bTestRun; }
+	void DebugOpening(const FString& Id, bool bIntro);
+	void DebugGo(const FString& Where);
+	void DebugEvent(const FString& Id);
+	void DebugChanged();
+	const FString& GetPlace() const { return CurStage; }
+	bool HasPlaceLight() const { return SceneLooks.Contains(CurStage) && !bWalking && !bRealIntro; }
+	float PlaceDefault(const FString& Stage, const FString& What);
+	/** "shot/<stage>/<camera>/" while one of the stage's own cameras is on, else empty. */
+	FString GetShotKey() const;
+	bool IsCloseUp() const { return !FocusId.IsEmpty(); }
+
 private:
+	FWRTuning Tuning;
+	FString TuningPath;
+	/** Seconds since the last change that is not in the file yet. Below 0: all of it is. */
+	float TuningDirty = -1.f;
+	TSharedPtr<SWRDebug> DebugPanel;
+	bool bFrozen = false, bTestRun = false, bForceIntro = false;
+	TMap<FString, float> PlaceBase;
+	struct FHeld { float Base = 0.f, Applied = -1.e9f; };
+	FHeld HeldMoon, HeldFill, HeldWreckFill, HeldExposure;
+	void InitDebug();
+	void SaveTuning();
+	void TickDebug(float RealDt);
+	void Tuned();
+	void ApplyTuning();
+	void TuneLight();
+	void TuneShot(FVector& Pos, FRotator& Rot, float& FOV) const;
+	static const TArray<FString>& PlaceFields();
+	/** Reads a number of how a place is lit, or writes it. */
+	float PlaceValue(const FString& Stage, const FString& What, const float* Set = nullptr);
+	void DebugClear();
+	void SetWeatherLook();
+	float VoiceTrim(const FString& Speaker) const { return Tuning.Num() ? (float)Tuning.Get(TEXT("voice/") + (Speaker.IsEmpty() ? FString(TEXT("player")) : Speaker), 1.0) : 1.f; }
+
 	UPROPERTY(Transient) TObjectPtr<UWRGame> Game;
 
 	// the start screen and the profile (WRMenu.cpp)
@@ -670,6 +722,8 @@ private:
 
 	void BuildSite(const FString& SiteId, int32 SiteSeed);
 	void EndWalk(bool bLate);
+	/** Takes the site away again, whatever was picked up. */
+	void CloseSite();
 	void TickWalk(float Dt);
 	void AutoWalk(float Dt);
 	bool WalkCollides(const FVector2D& P, float Radius) const;
