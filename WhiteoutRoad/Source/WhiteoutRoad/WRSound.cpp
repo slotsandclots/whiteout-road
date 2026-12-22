@@ -128,7 +128,7 @@ void AWRDirector::UpdateAudio()
 			FSoundCue Q;
 			Q.At = SndNum(C, TEXT("at"), 0.f); Q.Vol = SndNum(C, TEXT("vol"), 1.f); Q.Side = SndNum(C, TEXT("side"), 0.f);
 			for (int32 i = 0; i < 4; ++i) { if (C[TEXT("loop")].S() == LoopNames[i]) { Q.Loop = i; } }
-			Q.On = C[TEXT("on")].S(); Q.bEnd = C[TEXT("end")].B();
+			Q.On = C[TEXT("on")].S(); Q.bEnd = C[TEXT("end")].B(); Q.bBare = C[TEXT("bare")].B();
 			Q.Sound = FName(*C[TEXT("sound")].S());
 			if (!C[TEXT("sound")].S().IsEmpty() && !Audio->HasSound(Q.Sound)) { UE_LOG(LogWhiteout, Warning, TEXT("sound.json: there is no sound '%s'."), *Q.Sound.ToString()); }
 			SoundCues.Add(Q);
@@ -163,6 +163,7 @@ void AWRDirector::TickSound(float Dt)
 		const FSoundCue Q = SoundCues[i];
 		if (!Q.On.IsEmpty() || SoundClock < Q.At) { continue; }
 		SoundCues.RemoveAt(i--);
+		if (Q.bBare && Moment.IsValid()) { continue; } // it was heard in the acted scene
 		if (Q.Loop >= 0) { Audio->SetLoop(Q.Loop, Q.Sound, Q.Vol); }
 		else { Audio->PlayOnce(Q.Sound, Q.Vol, Q.Side); }
 	}

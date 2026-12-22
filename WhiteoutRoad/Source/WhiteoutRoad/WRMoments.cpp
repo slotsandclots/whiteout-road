@@ -335,16 +335,6 @@ namespace
 			Audio->Add(TEXT("mo_spin"), B, 0.6f);
 		}
 		{
-			// the bell over a shop door: three small strikes that ring on
-			TArray<float> B = Make(1.8f, [&](float T)
-			{
-				float V = 0.f;
-				for (const float At : { 0.f, 0.11f, 0.27f }) { const float G = T - At; if (G > 0.f) { V += (Sin(2210.f, G) + 0.6f * Sin(3370.f, G) + 0.3f * Sin(5480.f, G)) * FMath::Exp(-G * 5.5f) * FMath::Min(1.f, G / 0.001f) * (1.f - At * 1.5f); } }
-				return V;
-			});
-			Audio->Add(TEXT("di_bell"), B, 0.5f);
-		}
-		{
 			// a bare hand on a car roof, heard from inside
 			float Y = 0.f;
 			TArray<float> B = Make(0.4f, [&](float T) { return Low(Y, Noise(), 420.f) * 1.4f * FMath::Exp(-T * 55.f) + (Sin(98.f, T) + 0.5f * Sin(161.f, T)) * FMath::Exp(-T * 18.f) * FMath::Min(1.f, T / 0.002f); });
@@ -949,7 +939,13 @@ void AWRDirector::DinerIntro(FWRSequence& S)
 	// the choice: everybody it concerns, and the table that is already laid
 	MoStill(MoCut(S, 15.6f, O + FVector(748, 146, 150), FVector::ZeroVector, O + FVector(350, 196, 116), FVector::ZeroVector, 58.f, 0.f));
 	DiHold(S.After, FVector(748, 146, 150), FVector(350, 196, 116), 58.f);
-	Sound(Bell, TEXT("di_bell"), 0.7f); Sound(Bell - 0.2f, TEXT("door"), 0.35f);
+	Sound(Bell, TEXT("diner_bell"), 0.7f); Sound(Bell - 0.2f, TEXT("door"), 0.35f); Sound(Bell + 0.4f, TEXT("turn"), 0.9f);
+	// from the road only the storm, and a little of the tune. It stops when they turn round, and goes on when she speaks to you
+	const auto Inside = [this](float Wind, float Room, float Tune1) { if (Audio) { Audio->SetLoop(UWRAudio::Wind, Wind > 0.5f ? TEXT("wind2") : TEXT("wind_car"), Wind); Audio->SetLoop(UWRAudio::Bed, TEXT("diner"), Room); Audio->SetLoop(UWRAudio::Extra, Tune1 > 0.f ? FName(TEXT("diner_tune")) : FName(NAME_None), Tune1); } };
+	MoCue(S, 0.f, [Inside]() { Inside(0.9f, 0.f, 0.15f); });
+	MoCue(S, 6.f, [Inside]() { Inside(0.35f, 1.f, 1.f); });
+	MoCue(S, Bell + 0.4f, [Inside]() { Inside(0.35f, 1.f, 0.f); });
+	MoCue(S, Over + 1.f, [Inside]() { Inside(0.35f, 1.f, 1.f); });
 	MoFade(S, 0.f, 1.6f, 1.f, 0.f);
 	MoFade(S, S.Length - 0.02f, S.Length, 0.f, 0.f);
 }
@@ -1096,7 +1092,7 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		for (int32 i = 0; i < Party.Num(); ++i) { TurnTo(*Party[i], i, Down - 0.5f + 0.17f * i, Seat.X, Seat.Y); }
 		S.Length = Down + 3.6f;
 		Keep(0.f, FVector(1060, 235, 135), FVector(140, 120, 115), 58.f);
-		Sound(In + 0.5f, TEXT("di_bell"), 0.45f);
+		Sound(In + 0.5f, TEXT("diner_bell"), 0.45f);
 	}
 	else if (ChoiceId == TEXT("warm") && Text.Contains(TEXT("clock")))
 	{
@@ -1175,7 +1171,7 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		FWRSeqCam& Low = MoCut(S, 0.f, W(772, 236, 104), W(716, 176, 106), W(586, 62, 102), W(580, 50, 106), 48.f, 0.f);
 		Low.Wait = 2.f;
 		Keep(Cut, FVector(566, -470, 146), FVector(634, 40, 116), 44.f);
-		Sound(4.4f, TEXT("di_bell"), 0.4f);
+		Sound(4.4f, TEXT("diner_bell"), 0.4f);
 	}
 	else if (ChoiceId == TEXT("ask"))
 	{
@@ -1225,7 +1221,7 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		Glass.Focus = 78.f; Glass.Focus1 = 640.f; Glass.FocusAt = 2.8f; Glass.Stop = 2.f;
 		DiHold(S.After, Eye - O, FMath::Lerp(Eye, Far, 0.3f) - FVector(0, 0, 14) - O, 50.f);
 		MoCue(S, 12.f, [this]() { DouseLamps(TEXT("diner"), true); });
-		Sound(1.4f, TEXT("di_bell"), 0.45f); Sound(Cut - 0.4f, TEXT("door"), 0.6f);
+		Sound(1.4f, TEXT("diner_bell"), 0.45f); Sound(Cut - 0.4f, TEXT("door"), 0.6f);
 	}
 	MoFade(S, 0.f, 0.6f, 1.f, 0.f);
 }
