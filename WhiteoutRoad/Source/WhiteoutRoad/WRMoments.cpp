@@ -2104,6 +2104,17 @@ void AWRDirector::HallIntro(FWRSequence& S)
 	const FString Stage = MomentStage;
 	// the lamps go, the smiles stay: nothing in those faces moves from here on
 	MoCue(S, Dark, [this, Stage]() { DouseLamps(Stage, true); for (const TCHAR* L : HaLocals) { SetMood(L, nullptr, true); } SetMood(TEXT("clerk"), nullptr, true); });
+	// the storm stays outside with the door; one chair, for you. The breathing comes up with the heads, and stops with the lamps
+	const auto Sound = [this, &S](float T, const TCHAR* Name, float Vol) { const FName N(Name); MoCue(S, T, [this, N, Vol]() { if (Audio) { Audio->PlayOnce(N, Vol); } }, true); };
+	const auto Room = [this](const TCHAR* Storm, float Wind, float Breath) { if (Audio) { Audio->SetLoop(UWRAudio::Wind, Storm, Wind); Audio->SetLoop(UWRAudio::Bed, Breath > 0.f ? FName(TEXT("hall")) : FName(NAME_None), Breath); Audio->SetLoop(UWRAudio::Extra, TEXT("air"), 0.7f); } };
+	MoCue(S, 0.f, [Room]() { Room(TEXT("wind2"), 0.8f, 0.f); });
+	Sound(Meet - 0.3f, TEXT("door"), 0.4f);
+	MoCue(S, Meet, [Room]() { Room(TEXT("wind1"), 0.35f, 0.25f); });
+	Sound((Party.Num() > 1 ? Pat : In) + 0.5f, TEXT("chair"), 0.5f);
+	MoCue(S, In + 0.7f, [Room]() { Room(TEXT("wind1"), 0.2f, 1.f); });
+	Sound(Dark, TEXT("click"), 0.7f);
+	MoCue(S, Dark, [Room]() { Room(TEXT("wind1"), 0.05f, 0.f); });
+	MoCue(S, Night + 0.6f, [Room]() { Room(TEXT("wind1"), 0.35f, 1.f); });
 	MoFade(S, 0.f, 1.4f, 1.f, 0.f);
 }
 
