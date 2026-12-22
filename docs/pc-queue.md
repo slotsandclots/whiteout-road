@@ -24,4 +24,4 @@ Rules: only stop programs you started; never touch `Saved\SaveGames`; test with 
 11. **Low priority.** Road meetings: g_priya "take", g_sam "take", g_tove "pull" (both outcomes), a "squeeze" with a full car, then g_gus, g_holt, g_agnes. Nights: n_buried (all outcomes, with minivan and with snowplow), n_keys (snowplow), n_ellen "drive" at the parked-car camp, n_chimney in back_room when the stove goes out.
 12. **Clean up** test pictures, temp files, logs and intermediates; look inside anything you didn't create before removing it. Report disk size, also of `/Game/Outfits` (no longer used, don't delete yet).
 
-Report after 1, 3, 4 and 6, then when something is broken or at the end. The scene with Walt pinned at the wheel and the long voice recording wait until they are asked for.
+Report after 1, 3, 4 and 6, then when something is broken or at the end. The scene with Walt pinned at the wheel waits until it is asked for. The long voice recording waits for Noble's yes to the third voice test (first-try voices with more energy, folder `first`).
