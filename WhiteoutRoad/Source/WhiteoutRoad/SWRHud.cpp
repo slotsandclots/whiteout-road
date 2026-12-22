@@ -260,6 +260,12 @@ void SWRHud::QueueEnding(int32 Step)
 	for (const FString& P : WRLines::EndingParas(G->GetScreen(), Step)) { EndQueue.Append(WRLines::Split(P, G->FindTemplate(P), D->GetNameMap())); }
 }
 
+FString SWRHud::Readable(const FString& Text) const
+{
+	const AWRDirector* Dir = Director.Get();
+	return Dir ? Dir->GetReadable(Text) : Text;
+}
+
 UWRGame* SWRHud::Game() const
 {
 	const AWRDirector* Dir = Director.Get();
@@ -280,7 +286,7 @@ void SWRHud::OnNewScreen()
 		const FWRScreen& S = G->GetScreen();
 		AWRDirector* D = Director.Get();
 		Lines.Reset();
-		LineIdx = 0; LineClock = 0.f; DoneClock = 0.f; bLineStarted = false; bSkipped = false; bLogOpen = false;
+		LineIdx = 0; LineClock = 0.f; DoneClock = 0.f; bLineStarted = false; bSkipped = bAlreadySaid = false; bLogOpen = false;
 		const bool bWalk = D && (D->IsWalking() || D->IsMenu());
 		if (D && D->IsMenu()) { History.Reset(); } // the log is of one run
 		if (D && S.Type != EWRScreenType::Ending && !bWalk)
@@ -290,7 +296,7 @@ void SWRHud::OnNewScreen()
 			{
 				History.Add(TEXT("\u2014 ") + S.Title.ToUpper() + TEXT(" \u2014"));
 				if (!S.Because.IsEmpty()) { History.Add(TEXT("\u2014 ") + S.Because); } // set apart in the log, like a heading
-				for (const FString& P : S.Paras) { History.Add(P); }
+				for (const FString& P : S.Paras) { History.Add(D->GetReadable(P)); }
 				if (S.Notes.Num()) { History.Add(FString::Join(S.Notes, TEXT("   \u00B7   "))); }
 				while (History.Num() > 160) { History.RemoveAt(0); }
 			}
@@ -299,7 +305,7 @@ void SWRHud::OnNewScreen()
 		EndQueue.Reset(); EndIdx = 0; EndLeft = 0.f; bEndVoiced = false;
 		if (S.Type == EWRScreenType::Ending) { QueueEnding(0); }
 		// a staged sequence that already spoke this screen's text: go straight to the choices
-		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = true; DoneClock = 1.f; }
+		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = bAlreadySaid = true; DoneClock = 1.f; }
 		bWasBusy = D && D->IsBusy();
 		if (S.Type == EWRScreenType::Ration)
 		{
@@ -382,7 +388,9 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 		const int32 RoadStart = LedgerEnd + (G->GetScreen().Epilogues.Num() ? 1 + G->GetScreen().Epilogues.Num() : 0) + (G->GetScreen().PlayerText.IsEmpty() ? 0 : 1);
 		const TArray<FWRRoadEntry>& Road = G->GetScreen().Road;
 		const int32 RoadIdx = Revealed - RoadStart - 2; // after the heading of the last page
+		const TArray<FWRLedgerEntry>& Gone = G->GetScreen().Ledger;
 		float Silent = Revealed <= LedgerEnd ? 2.6f : 5.f;
+		if (Gone.IsValidIndex(Revealed - 2)) { Silent = FMath::Clamp(1.6f + 0.055f * (Gone[Revealed - 2].Name.Len() + Gone[Revealed - 2].Line.Len()), 2.6f, 8.f); }
 		if (Road.IsValidIndex(RoadIdx)) { Silent = FMath::Clamp(1.5f + 0.055f * (Road[RoadIdx].Text.Len() + Road[RoadIdx].Came.Len()), 4.f, 10.f); }
 		else if (Road.Num() && RoadIdx == -1) { Silent = 1.5f; }
 		const float Wait = bEndVoiced ? 0.9f : ((bBusy || Revealed == 0) ? 4.5f : Silent);
@@ -575,14 +583,17 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 	const FWRScreen& S = G->GetScreen();
 
 	TSharedRef<SScrollBox> Paras = SNew(SScrollBox);
-	if (bSkipped || !Lines.Num())
+	if (bAlreadySaid) {} // the acted scene said it: only what to do next
+	else if (bSkipped || !Lines.Num())
 	{
-		for (const FString& P : S.Paras) { Paras->AddSlot().Padding(0, 0, 14, 9)[Text(P, 17)]; }
+		for (const FString& P : S.Paras) { Paras->AddSlot().Padding(0, 0, 14, 9)[Text(Readable(P), 17)]; }
 	}
 	else
 	{
 		// read through line by line: keep only the last thing said on screen; the Log has the rest
-		Paras->AddSlot().Padding(0, 0, 14, 9)[Text(Lines.Last().Text, 15 + SubSize * 2, Lines.Last().bDialogue ? FLinearColor::White : ColText, Lines.Last().bDialogue ? TEXT("Regular") : TEXT("Italic"))];
+		const FWRLine& Last = Lines.Last();
+		const FString Who = Last.bDialogue && !Last.Text.StartsWith(TEXT("\"")) && Director.IsValid() ? Director->GetSpeakerLabel(Last.Speaker) : FString();
+		Paras->AddSlot().Padding(0, 0, 14, 9)[Text(Who.IsEmpty() ? Last.Text : Who + TEXT(": ") + Last.Text, 15 + SubSize * 2, Last.bDialogue ? FLinearColor::White : ColText, Last.bDialogue ? TEXT("Regular") : TEXT("Italic"))];
 	}
 	if (S.Notes.Num())
 	{
@@ -1059,8 +1070,8 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 
 	TSharedRef<SScrollBox> Box = SNew(SScrollBox);
 	Box->AddSlot().Padding(0, 0, 16, 12)[Text(S.Title, 36, FLinearColor::White, TEXT("Bold"))];
-	for (const FString& P : S.Paras) { Box->AddSlot().Padding(0, 0, 16, 10)[Text(P, 17)]; }
-	for (const FString& P : S.BadParas) { Box->AddSlot().Padding(0, 0, 16, 10)[Text(P, 17, FLinearColor(0.9f, 0.78f, 0.74f))]; }
+	for (const FString& P : S.Paras) { Box->AddSlot().Padding(0, 0, 16, 10)[Text(Readable(P), 17)]; }
+	for (const FString& P : S.BadParas) { Box->AddSlot().Padding(0, 0, 16, 10)[Text(Readable(P), 17, FLinearColor(0.9f, 0.78f, 0.74f))]; }
 
 	// Everything below arrives one piece at a time.
 	TArray<TSharedRef<SWidget>> Timed;
@@ -1081,12 +1092,12 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 		{
 			Timed.Add(SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[Text(E.Name, 18, FLinearColor::White, TEXT("Bold"))]
-				+ SVerticalBox::Slot().AutoHeight()[Text(E.Text, 15, ColText)]);
+				+ SVerticalBox::Slot().AutoHeight()[Text(Readable(E.Text), 15, ColText)]);
 		}
 	}
 	if (!S.PlayerText.IsEmpty())
 	{
-		Timed.Add(SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)[Text(S.PlayerText, 17, FLinearColor::White)]);
+		Timed.Add(SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)[Text(Readable(S.PlayerText), 17, FLinearColor::White)]);
 	}
 	if (S.Road.Num())
 	{

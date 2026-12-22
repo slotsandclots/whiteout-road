@@ -48,6 +48,21 @@ with `impact.js 2000 all`, you survive:
 
 `node reference/impact.js 2000 all` compares play styles. `node reference/impact.js 40 wreck 100` replays runs from each choice and counts the ones that move somebody's odds.
 
+## Speech
+
+There is no narrator: people say things. Any text a player reads can be a string (shown as it is) or an array of lines, each marked with who says it:
+
+- `"@other|you Words."` is said by the first of these who can say it. If nobody can, the line is left out. Who speaks never uses the run's random numbers, so words can change without changing a run.
+- `@you` is the player. `@self`: the player, if the scene is about them. `@alone`: the player, if there is nobody else left.
+- `@actor`, `@other`, `@random`, `@left`, `@clash`, `@medic`: that companion, if alive. `@met`: whoever waits at the bridge (the `voice` of the matched entry in `answers`, or else the companion you left).
+- A companion's id (`@walt`): only while they are in the car, during the opening, or in their own texts. A stranger's id from `speakers` in `config.json` (id: name on screen): always.
+- `"# Words."` is on the screen and silent.
+- A line that is only a token, such as `"{truth}"` or `"{stays}"`, becomes that text's own lines when it is an array.
+
+`see` on an event or an outcome says what happens there. It is never shown. The staging looks for words in it: "ditch" (r_whiteout), "back end drops" (r_ice), "He fires" (r_checkpoint).
+Sentences the game puts together itself are in `config.json`, `lines`: about one person (`{actor}`), with `other` somebody else in the car.
+One marked line is one recording, named after its words without the mark. The ledger and the last page are read, never spoken: names and `line` texts take no marks.
+
 ## In Unreal
 
 - Done: all the rules in `WRGame`; `Because` and `Road` in `WRScreen.h`; the small line above the text and the last page in `SWRHud`; the harbour
