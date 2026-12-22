@@ -138,7 +138,7 @@ const SKIP = ['label', 'hint', 'desc', 'notes', 'role', 'name', 'id', 'short', '
 function walk(v, key, out) {
   if (typeof v === 'string') { if (!SKIP.includes(key) && v.length > 24 && v.includes(' ')) out.push(v); }
   else if (Array.isArray(v)) for (const x of v) walk(x, key, out);
-  else if (v && typeof v === 'object') for (const k of Object.keys(v)) walk(v[k], k, out);
+  else if (v && typeof v === 'object') for (const k of Object.keys(v)) walk(v[k], k === 'text' && SKIP.includes(key) ? key : k, out); // { if, text } inside a label or hint is still a label
   return out;
 }
 

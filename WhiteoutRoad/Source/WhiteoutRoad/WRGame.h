@@ -197,6 +197,8 @@ private:
 	FString Camp;
 	bool bRestNight = false;
 	int32 PendingCost = 0;
+	/** The day the others were first seen to have turned on you; they leave without you on a later one. */
+	int32 MutinyDay = 0;
 	FString Over;
 	/** Companions lost to sickness. */
 	int32 Fever = 0;

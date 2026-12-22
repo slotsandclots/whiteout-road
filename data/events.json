@@ -4184,7 +4184,20 @@
       {
         "id": "fight",
         "label": "Fight them with what you have",
-        "hint": "Nobody will stand in front of you unless they trust you.",
+        "hint": [
+          {
+            "if": {
+              "minCompanions": 1
+            },
+            "text": "Nobody will stand in front of you unless they trust you."
+          },
+          {
+            "if": {
+              "maxCompanions": 0
+            },
+            "text": "There are five of them, and one of you."
+          }
+        ],
         "outcomes": [
           {
             "text": [
@@ -4496,12 +4509,50 @@
       },
       {
         "id": "car",
-        "label": "Everyone into the car. Lock the doors.",
+        "label": [
+          {
+            "if": {
+              "camp": [
+                "building",
+                "fire",
+                "cabin"
+              ]
+            },
+            "text": "Everyone into the car. Lock the doors."
+          },
+          {
+            "if": {
+              "camp": [
+                "car",
+                "car_heater"
+              ]
+            },
+            "text": "Stay in the car. Lock the doors."
+          }
+        ],
         "hint": "Whoever is slowest to wake will be last to the door.",
         "outcomes": [
           {
             "text": [
-              "@us In the car, all of you. Lock it.",
+              {
+                "if": {
+                  "camp": [
+                    "building",
+                    "fire",
+                    "cabin"
+                  ]
+                },
+                "text": "@us In the car, all of you. Lock it."
+              },
+              {
+                "if": {
+                  "camp": [
+                    "car",
+                    "car_heater"
+                  ]
+                },
+                "text": "@us Nobody opens a door. Lock it."
+              },
               "@other|random They're in the bags. They're eating our food.",
               "@us Let them. It's not us.",
               "@alone Lock it. They're in the bags. Let them. It's not me."
@@ -4544,9 +4595,70 @@
           },
           {
             "text": [
-              "@you Wake up! In the car! Everybody in the car!",
-              "@you Who's that by the fire? Who's still by the fire?",
-              "@you {actor}! Get up!",
+              {
+                "if": {
+                  "camp": [
+                    "building",
+                    "fire",
+                    "cabin"
+                  ]
+                },
+                "text": "@you Wake up! In the car! Everybody in the car!"
+              },
+              {
+                "if": {
+                  "camp": [
+                    "car",
+                    "car_heater"
+                  ]
+                },
+                "text": "@you Wake up! Lock the doors!"
+              },
+              {
+                "if": {
+                  "camp": [
+                    "fire"
+                  ]
+                },
+                "text": "@you Who's that by the fire? Who's still by the fire?"
+              },
+              {
+                "if": {
+                  "camp": [
+                    "building",
+                    "cabin"
+                  ]
+                },
+                "text": "@you Who's that in the doorway? Who's still in there?"
+              },
+              {
+                "if": {
+                  "camp": [
+                    "car",
+                    "car_heater"
+                  ]
+                },
+                "text": "@you Why is that door open? Who got out?"
+              },
+              {
+                "if": {
+                  "camp": [
+                    "building",
+                    "fire",
+                    "cabin"
+                  ]
+                },
+                "text": "@you {actor}! Get up!"
+              },
+              {
+                "if": {
+                  "camp": [
+                    "car",
+                    "car_heater"
+                  ]
+                },
+                "text": "@you {actor}! Get back in!"
+              },
               "@you Don't look. Nobody look."
             ],
             "see": "Nobody was awake to call it. You are all in the car before you see that {actor} is still asleep by the fire. There is nothing to be done from behind the glass except not look.",
@@ -4571,7 +4683,25 @@
           },
           {
             "text": [
-              "@us Wake up! Everybody in! Why was nobody awake?",
+              {
+                "if": {
+                  "camp": [
+                    "building",
+                    "fire",
+                    "cabin"
+                  ]
+                },
+                "text": "@us Wake up! Everybody in! Why was nobody awake?"
+              },
+              {
+                "if": {
+                  "camp": [
+                    "car",
+                    "car_heater"
+                  ]
+                },
+                "text": "@us Wake up! Shut that door! Why was nobody awake?"
+              },
               "@other|random Your leg. What happened to your leg?",
               "@alone I fell asleep. My leg. I left some of my leg out there."
             ],
@@ -4854,8 +4984,24 @@
     "weight": 1,
     "actor": "guard|random",
     "text": [
-      "@actor You can't sleep either.",
-      "@you No.",
+      {
+        "if": {
+          "actorAwake": false
+        },
+        "text": [
+          "@actor You can't sleep either.",
+          "@you No."
+        ]
+      },
+      {
+        "if": {
+          "actorAwake": true
+        },
+        "text": [
+          "@actor Go to sleep. It's my watch.",
+          "@you I can't."
+        ]
+      },
       "@actor Whatever happens tomorrow. Whatever we've got left. Promise me I eat. A full share. I can do the rest if I know that."
     ],
     "see": "{actor} cannot sleep either. For a while you both watch your breath. Then, not looking at you: \"Whatever happens tomorrow. Whatever we've got left. Promise me I eat. A full share. I can do the rest if I know that.\"",
@@ -6010,7 +6156,8 @@
     "title": "Somebody calling",
     "stage": "campfire",
     "if": {
-      "minCompanions": 2
+      "minCompanions": 2,
+      "asleepBeside": "highBond"
     },
     "weight": 5,
     "actor": "highBond",
@@ -6183,7 +6330,8 @@
           }
         ]
       }
-    ]
+    ],
+    "other": "asleep"
   },
   {
     "id": "n_red_bag",
@@ -6518,13 +6666,37 @@
     "choices": [
       {
         "id": "keep",
-        "label": "Give it back. Say nothing to the others.",
+        "label": [
+          {
+            "if": {
+              "minCompanions": 2
+            },
+            "text": "Give it back. Say nothing to the others."
+          },
+          {
+            "if": {
+              "maxCompanions": 1
+            },
+            "text": "Give it back. Say you won't bring it up again."
+          }
+        ],
         "outcomes": [
           {
             "text": [
               "@you Here. Take it.",
               "{truth}",
-              "@you I won't tell the others."
+              {
+                "if": {
+                  "minCompanions": 2
+                },
+                "text": "@you I won't tell the others."
+              },
+              {
+                "if": {
+                  "maxCompanions": 1
+                },
+                "text": "@you I won't bring it up again."
+              }
             ],
             "see": "You hold it out. {actor} takes it, and after a while tells you the rest. {truth} You say it stays between the two of you.",
             "fx": [
@@ -6841,7 +7013,20 @@
       },
       {
         "id": "feed",
-        "label": "Share a meal. Say there is no room.",
+        "label": [
+          {
+            "if": {
+              "freeSeat": false
+            },
+            "text": "Share a meal. Say there is no room."
+          },
+          {
+            "if": {
+              "freeSeat": true
+            },
+            "text": "Share a meal. Say they can't come."
+          }
+        ],
         "requires": {
           "res": {
             "food": 2
@@ -6850,8 +7035,33 @@
         "outcomes": [
           {
             "text": [
-              "@you Sit down and eat. There's no room. I'm sorry. I've looked at it every way.",
-              "@left No. I can see that. It's all right.",
+              {
+                "if": {
+                  "freeSeat": false
+                },
+                "text": "@you Sit down and eat. There's no room. I'm sorry. I've looked at it every way."
+              },
+              {
+                "if": {
+                  "freeSeat": true
+                },
+                "text": "@you Sit down and eat. But you can't come with us. I'm sorry."
+              },
+              {
+                "if": {
+                  "freeSeat": false
+                },
+                "text": "@left No. I can see that. It's all right."
+              },
+              {
+                "if": {
+                  "freeSeat": true
+                },
+                "text": [
+                  "@left There's a seat right there.",
+                  "@you I know there is."
+                ]
+              },
               "@you There's tracks this morning. They're going the same way we are."
             ],
             "see": "{left} eats standing up, and nods at the part about the room, and nods again. In the morning there are tracks going the same way you are.",
@@ -6876,8 +7086,33 @@
           },
           {
             "text": [
-              "@you Sit down and eat. There's no room. I'm sorry.",
-              "@left No. I can see that. It's all right.",
+              {
+                "if": {
+                  "freeSeat": false
+                },
+                "text": "@you Sit down and eat. There's no room. I'm sorry."
+              },
+              {
+                "if": {
+                  "freeSeat": true
+                },
+                "text": "@you Sit down and eat. But you can't come with us. I'm sorry."
+              },
+              {
+                "if": {
+                  "freeSeat": false
+                },
+                "text": "@left No. I can see that. It's all right."
+              },
+              {
+                "if": {
+                  "freeSeat": true
+                },
+                "text": [
+                  "@left There's a seat right there.",
+                  "@you I know there is."
+                ]
+              },
               "@you Stop the car. That's them. Both the tins are here. One's not even open."
             ],
             "see": "{left} eats standing up, and nods, and nods again. In the morning you pass a place by the road where somebody sat down to rest. Both tins are there. One of them has not been opened.",
@@ -7077,7 +7312,8 @@
         "requires": {
           "minCompanions": 1
         },
-        "actor": "highBond|random"
+        "actor": "highBond|random",
+        "hint": "It is a long walk in this. Not everyone comes back."
       },
       {
         "id": "order",
@@ -7169,7 +7405,8 @@
               "actorBondMax": -2
             }
           }
-        ]
+        ],
+        "hint": "It is a long walk in this. Not everyone comes back, and not everyone wants to."
       },
       {
         "id": "wait",
@@ -7866,7 +8103,7 @@
               "@random I can't see either of them."
             ],
             "see": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. The tail lights stop on the far bank. Nobody is standing in them.",
-            "w": 1,
+            "w": 2,
             "cine": "death",
             "fx": [
               {
@@ -8463,6 +8700,11 @@
             "cine": "death",
             "fx": [
               {
+                "op": "gone",
+                "who": "actor",
+                "line": "Held the bridge at the Narrows. Was still on the bank when the car went in."
+              },
+              {
                 "op": "fail",
                 "ending": "the_gap"
               }
@@ -8482,6 +8724,11 @@
             },
             "cine": "death",
             "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Held the bridge at the Narrows. Was still on the bank when the car went in."
+              },
               {
                 "op": "fail",
                 "ending": "the_gap"
@@ -8684,7 +8931,20 @@
       {
         "id": "stay",
         "label": "Hold it yourself. Send the car across.",
-        "hint": "They may stop for you on the other side. They may not.",
+        "hint": [
+          {
+            "if": {
+              "anyBondMin": 2
+            },
+            "text": "They may stop for you on the other side. They may not."
+          },
+          {
+            "if": {
+              "noBondMin": 2
+            },
+            "text": "Nobody in that car has kept you a place."
+          }
+        ],
         "requires": {
           "minCompanions": 1,
           "noFlag": "narrowsMet"
@@ -9019,6 +9279,11 @@
             "cine": "death",
             "fx": [
               {
+                "op": "gone",
+                "who": "actor",
+                "line": "Held the bridge at the Narrows. Was still on the bank when the car went in."
+              },
+              {
                 "op": "fail",
                 "ending": "the_gap"
               }
@@ -9038,6 +9303,11 @@
             },
             "cine": "death",
             "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Held the bridge at the Narrows. Was still on the bank when the car went in."
+              },
               {
                 "op": "fail",
                 "ending": "the_gap"
@@ -9239,7 +9509,20 @@
       {
         "id": "stay",
         "label": "Hold it yourself. Send the car across.",
-        "hint": "They may stop for you on the other side. They may not.",
+        "hint": [
+          {
+            "if": {
+              "anyBondMin": 2
+            },
+            "text": "They may stop for you on the other side. They may not."
+          },
+          {
+            "if": {
+              "noBondMin": 2
+            },
+            "text": "Nobody in that car has kept you a place."
+          }
+        ],
         "requires": {
           "minCompanions": 1
         },

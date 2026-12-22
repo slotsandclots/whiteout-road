@@ -7,7 +7,7 @@ const data = loadData(path.join(__dirname, '..', 'data')); const errs = [];
 const ids = list => data.config[list].map(x => x.id);
 const DECKS = ['stop', 'road', 'night', 'special'];
 const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'ledgerMax',
-  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'dayMin', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'leftClash', 'secret'];
+  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'actorAwake', 'asleepBeside', 'dayMin', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'leftClash', 'secret'];
 const FX = { res: ['res', 'n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], join: ['who'], stay: [], next: ['event'], offLedger: ['name'] };
 const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
 const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
@@ -25,7 +25,7 @@ const cond = (c, w) => { for (const [k, v] of Object.entries(c || {})) {
   if (/skill/i.test(k) && !ids('skills').includes(v)) errs.push(`${w}: skill ${v}`);
   if (/flaw/i.test(k) && !ids('flaws').includes(v)) errs.push(`${w}: flaw ${v}`);
   if (k === 'item' && !ids('items').includes(v)) errs.push(`${w}: item ${v}`);
-  if (k === 'res') for (const r of Object.keys(v)) if (!ids('resources').includes(r)) errs.push(`${w}: resource ${r}`);
+  if (k === 'res' || k === 'resMax') for (const r of Object.keys(v)) if (!ids('resources').includes(r)) errs.push(`${w}: resource ${r}`);
   if (k === 'camp') for (const x of v) if (!ids('camps').includes(x)) errs.push(`${w}: camp ${x}`);
   if (k === 'weather') for (const x of v) if (!ids('weather').includes(x)) errs.push(`${w}: weather ${x}`);
   if ((k === 'flag' || k === 'noFlag') && !setFlags.has(v)) errs.push(`${w}: flag "${v}" is never set`);
@@ -38,14 +38,16 @@ for (const s of Object.keys(strangers)) if (!cast[s]) errs.push(`speaker "${s}" 
 const said = (list, w, people) => {
   if (!Array.isArray(list)) return errs.push(`${w}: must be a list of spoken lines; there is no narrator`);
   for (const l of list) {
+    if (l && typeof l === 'object') { keys(l, ['if', 'text'], w); cond(l.if, w); said([].concat(l.text), w, people); continue; }
     if (/^\{\w+\}$/.test(l) || l.startsWith('# ')) continue;
     const m = l.match(/^@([\w|]+) (.+)$/); if (!m) { errs.push(`${w}: nobody says "${l}"`); continue; }
     for (const s of m[1].split('|')) if (!ROLES.includes(s) && !strangers[s] && !(people || []).includes(s)) errs.push(`${w}: unknown speaker @${s}`);
     if (/"[^"]*$/.test(m[2].replace(/"[^"]*"/g, ''))) errs.push(`${w}: unbalanced quotes`);
   }
 };
-const text = (t, w) => {
-  if (Array.isArray(t)) { said(t, w); return t.forEach(l => text(l, w)); }
+const text = (t, w, silent) => {
+  if (Array.isArray(t)) { if (!silent) said(t, w); return t.forEach(l => text(l, w, silent)); }
+  if (t && typeof t === 'object') { keys(t, ['if', 'text'], w); cond(t.if, w); return text(t.text, w, silent); } // only when the condition holds
   if (typeof t !== 'string' || !t) return errs.push(`${w}: missing text`);
   for (const m of t.matchAll(/\{(\w*)\}/g)) if (!TOKENS.includes(m[1])) errs.push(`${w}: token {${m[1]}}`);
   for (const m of t.toLowerCase().matchAll(/[a-z]+/g)) if (names.has(m[0])) errs.push(`${w}: names a companion ("${m[0]}"); crews differ by opening, use {actor}`);
@@ -54,7 +56,7 @@ const text = (t, w) => {
 const seen = new Set();
 for (const e of data.events) {
   const w = e.id; if (seen.has(w)) errs.push(`${w}: used twice`); seen.add(w);
-  keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'answers', 'meets', 'see'], w);
+  keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'answers', 'meets', 'other', 'see'], w); if (e.other && e.other !== 'asleep') errs.push(`${w}: other ${e.other}`);
   for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend', 'see', 'voice'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
   if (e.meets && e.meets !== 'left') errs.push(`${w}: meets ${e.meets}`);
   if (!DECKS.includes(e.deck)) errs.push(`${w}: deck ${e.deck}`);
@@ -65,8 +67,8 @@ for (const e of data.events) {
   if (!e.answers && !e.choices.some(c => !c.requires)) errs.push(`${w}: no choice is always open`);
   if (new Set(e.choices.map(c => c.id)).size !== e.choices.length) errs.push(`${w}: two choices share an id`);
   for (const c of e.choices) {
-    const cw = `${w}/${c.id}`; keys(c, ['id', 'label', 'requires', 'outcomes', 'actor', 'hideIfLocked', 'keepActor', 'hint'], cw); if (c.hint) text(c.hint, cw);
-    text(c.label, cw); cond(c.requires, cw); if (c.actor) who(c.actor, cw);
+    const cw = `${w}/${c.id}`; keys(c, ['id', 'label', 'requires', 'outcomes', 'actor', 'hideIfLocked', 'keepActor', 'hint'], cw); if (c.hint) text(c.hint, cw, true);
+    text(c.label, cw, true); cond(c.requires, cw); if (c.actor) who(c.actor, cw);
     if (!c.outcomes.length) errs.push(`${cw}: no outcomes`);
     for (const [i, o] of c.outcomes.entries()) {
       const ow = `${cw}#${i + 1}`; keys(o, ['text', 'fx', 'w', 'cine', 'if', 'actor', 'see'], ow); if (o.actor) who(o.actor, ow); said(o.text, ow); text(o.text, ow); cond(o.if, ow);
