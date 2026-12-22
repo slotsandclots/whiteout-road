@@ -508,6 +508,10 @@
       "label": "Gas station"
     },
     {
+      "id": "narrows",
+      "label": "The last bridge"
+    },
+    {
       "id": "church_hall",
       "label": "Church hall"
     },

@@ -289,6 +289,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	Look.Then = J[TEXT("then")].S();
 	for (const FString& Id : J[TEXT("only")].Strings()) { Look.Only.Add(Id); }
 	Look.bNoBodies = J[TEXT("nobodies")].B();
+	Look.bNoField = J[TEXT("nofield")].B();
 	for (const FWRJ& V : J[TEXT("voices")].Arr)
 	{
 		FWRShot Shot;

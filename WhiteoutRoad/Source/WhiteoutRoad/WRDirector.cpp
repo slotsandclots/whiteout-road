@@ -531,7 +531,8 @@ void AWRDirector::AddFire(USceneComponent* Parent, const FVector& Loc, float Can
 void AWRDirector::BuildWorld()
 {
 	// One snowfield under everything.
-	ApplyArtSurface(AddShape(Root, Plane, FVector(0, StageSpacing * 3, 0), FRotator::ZeroRotator, FVector(4000, 4000, 1), ColSnow, false, false), TEXT("snow_ground"), 1000.f);
+	SnowField = AddShape(Root, Plane, FVector(0, StageSpacing * 3, 0), FRotator::ZeroRotator, FVector(4000, 4000, 1), ColSnow, false, false);
+	ApplyArtSurface(SnowField, TEXT("snow_ground"), 1000.f);
 
 	Moon = NewObject<UDirectionalLightComponent>(this);
 	Moon->SetMobility(EComponentMobility::Movable);
