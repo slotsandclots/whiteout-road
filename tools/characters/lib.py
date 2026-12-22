@@ -31,7 +31,8 @@ def studio():
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True
     w.node_tree.nodes['Background'].inputs[0].default_value=(.09,.11,.15,1)
     light('key',(-1.8,-2.6,2.7),(0,0,1.3),1.2,130,(1,.93,.84)); light('rim',(1.8,1.8,2.4),(0,0,1.3),.8,130,(.75,.85,1)); light('fill',(2.4,-2.2,1.4),(0,0,1.1),2,30,(.8,.88,1))
-    bpy.ops.mesh.primitive_plane_add(size=20); bpy.context.object.data.materials.append(mat('floor',(.12,.12,.13)))
+    bpy.ops.mesh.primitive_plane_add(size=20,location=(0,0,-.0245));     # the pack's own soles reach 2 to 2.5 cm under the origin
+    bpy.context.object.data.materials.append(mat('floor',(.12,.12,.13)))
 def shot(path,target,dist,az,el=0,lens=70,res=(900,1100),samples=40):
     sc=bpy.context.scene; sc.cycles.samples=samples
     c=bpy.data.cameras.new('c'); c.lens=lens; o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o)
@@ -40,4 +41,6 @@ def shot(path,target,dist,az,el=0,lens=70,res=(900,1100),samples=40):
     o.rotation_euler=(t-o.location).to_track_quat('-Z','Y').to_euler(); sc.camera=o
     sc.render.resolution_x,sc.render.resolution_y=res; sc.render.image_settings.file_format='JPEG'; sc.render.filepath=path
     bpy.ops.render.render(write_still=True); bpy.data.objects.remove(o)
-WEAR={'walt':('shirt_open_collar','slacks','body','loafers','walt_face'),'toby':('m_tal_unw_turtleneck','m_tal_unw_jeans','m_tal_unw_body','m_tal_unw_oxfords','m_005_nrw_FaceMesh')}[WHO]     # top, trousers, hands, shoes, face
+WEAR={'walt':('shirt_open_collar','slacks','body','loafers','walt_face'),'toby':('m_tal_unw_turtleneck','m_tal_unw_jeans','m_tal_unw_body','m_tal_unw_oxfords','m_005_nrw_FaceMesh'),
+ 'dale':('shirt_open_collar','m_tal_ovw_jeansLong','body','loafers','m_004_nrw_FaceMesh'),'mara':('f_tal_nrw_turtleneck','f_tal_nrw_slacks','f_tal_nrw_body','f_tal_nrw_oxfords','f_001_nrw_FaceMesh'),
+ 'irene':('f_tal_ovw_turtleneck','f_tal_ovw_slacks','f_tal_ovw_body','f_tal_ovw_loafers','f_006_nrw_FaceMesh'),'vivian':('f_tal_unw_turtleneck','f_tal_unw_slacks','f_tal_unw_body','f_tal_unw_loafers','f_003_nrw_FaceMesh')}[WHO]     # top, trousers, hands, shoes, face

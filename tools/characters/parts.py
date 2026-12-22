@@ -107,9 +107,22 @@ def sleeve_weights(P,A0_,F,VV,nshirt):
     wa=smooth_weights(P,24,.03,cKDTree(VV[a_]),W[a_]); wb=smooth_weights(P,24,.03,cKDTree(VV[b_]),W[b_])
     S_,E1,H_=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l')]; q=np.c_[np.abs(A0_[:,0]),A0_[:,1:]]; dr=(E1-S_)/np.linalg.norm(E1-S_); al=(q-S_)@dr
     def seg(a,b): t=np.clip((q-a)@(b-a)/((b-a)@(b-a)),0,1); return np.linalg.norm(q-a-t[:,None]*(b-a),axis=1)
-    dist=np.minimum(seg(S_,E1),seg(E1,H_+(H_-E1)*.2)); dt=cKDTree(V[b_&(V[:,2]<1.42)]).query(A0_)[0]
-    m=np.clip((al+.005)/.07,0,1)*np.clip((dt-dist+.075)/.05,0,1); m=np.where(q[:,0]>.32,1,m); m=m*m*(3-2*m); w=wa*m[:,None]+wb*(1-m[:,None])
+    dist=np.minimum(seg(S_,E1),seg(E1,H_+(H_-E1)*.2)); dt=cKDTree(V[b_&(V[:,2]<S_[2]-.016)]).query(A0_)[0]
+    m=np.clip((al+.005)/.07,0,1)*np.clip((dt-dist+.075)/.05,0,1); m=np.where(q[:,0]>E1[0]-.03,1,m); m=m*m*(3-2*m); w=wa*m[:,None]+wb*(1-m[:,None])
     from scipy.sparse import coo_matrix
     e=np.array([(f[i],f[(i+1)%len(f)]) for f in F for i in range(len(f))]); one=np.ones(len(e)); G_=((coo_matrix((one,(e[:,0],e[:,1])),(len(P),)*2)+coo_matrix((one,(e[:,1],e[:,0])),(len(P),)*2)).tocsr()>0).astype(float); dg=np.asarray(G_.sum(1)).clip(1)
     for _ in range(7): w=.5*w+.5*(G_@w)/dg
     return w/w.sum(1,keepdims=True)
+
+def armpit(Pa,A,F,wa,start=None):
+    """Draping with the arms down drags the cloth under the arm towards the waist, and a raised arm would turn that into a wing. Under the arm the finished piece goes back to its start shape."""
+    S_=B[bi('upperarm_l')][:3,3]; q=np.c_[np.abs(A[:,0]),A[:,1:]]; c=S_+[.030,.0,-.120]; r=np.linalg.norm((q-c)/[.115,.16,.125],axis=1); u=np.clip(1.45-r,0,.9)/.9; u=u*u*(3-2*u); return Pa+(u*.92)[:,None]*(A-Pa)
+def trouser_folds(A,R,F,amp=1.):
+    """wrinkles where trousers get them: fanning out from the crotch, across the back of the knee, stacked on the shoe. Outwards only, so nothing sinks into the leg"""
+    z=A[:,2]; s=np.where(A[:,0]>=0,1,-1.); cx=np.interp(z,[.05,.5,.93],[.141,.123,.10]); x=np.abs(A[:,0])-cx; y=A[:,1]-np.interp(z,[.05,.5,.93,1.08],[.02,-.02,-.02,-.03]); th=np.arctan2(x,-y); k=B[bi('calf_l')][2,3]; hip=B[bi('thigh_l')][2,3]
+    ridge=lambda p:np.maximum(0,np.sin(p))**1.5; n=normals(R,F); o=np.zeros(len(A)); w=.7*np.sin(3.1*th+9*z+s)+.5*np.sin(1.7*th-14*z+2*s)
+    dx=np.abs(A[:,0]); dz=z-(hip-.075); a=np.arctan2(dz,dx+.02); d=np.hypot(dx,dz); o+=.0075*ridge(a*11+w*1.1+s)*np.exp(-((d-.055)/.075)**2)*(np.abs(A[:,1])>.03)
+    o+=.0080*ridge((z-k)*2*np.pi/.040+1.5*np.abs(np.sin(th/2))+w)*np.exp(-((z-k+.005)/.060)**2)*np.clip(.25-np.cos(th),0,1)       # behind the knee
+    o+=.0045*ridge((z-k)*2*np.pi/.055+1.3*th*s+w)*np.exp(-((z-k-.045)/.05)**2)*np.clip(np.cos(th),0,1)                              # above the kneecap
+    o+=.0100*ridge((z-.05)*2*np.pi/.043+.9*np.sin(th*1.0+s)+w*1.2)*np.clip((.235-z)/.12,0,1)*np.clip((z-.068)/.02,0,1)               # stacked over the shoe
+    o+=.0040*ridge(3*th+17*z*s+w)*np.exp(-((z-(k+hip)/2)/.13)**2); return R+n*(o*amp)[:,None]

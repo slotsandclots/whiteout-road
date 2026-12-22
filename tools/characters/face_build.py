@@ -21,13 +21,13 @@ for l in range(8):
     if l>3: continue
     k=1/(1,1.8,4,8)[l]; wd=(.00062,.0009,.0016,.0026)[l]; Pn=coords(o)@M[:3,:3].T+M[:3,3]; F=[tuple(p.vertices) for p in o.data.polygons if 'head_shader' in mats[p.material_index]]; N=normals(Pn,F); used=np.zeros(len(Pn),bool); used[np.unique(np.concatenate([np.array(f) for f in F]))]=True
     X=np.abs(Pn[:,0]); y,z=Pn[:,1],Pn[:,2]; fr=used&(y<-.085)
-    sides=fr&(X<.037)&(z<1.6445-.12*X)&(z>1.6265-.10*X)&~((X<.0025)&(z>1.638)); br=fr&(X>.013)&(X<.058)&(np.abs(z-(1.7135+.10*(X-.013)-3.6*np.clip(X-.036,0,1)**2*4))<.0042)
+    sides=fr&(X<.037)&(z<1.6445-.12*X)&(z>1.6265-.10*X); br=fr&(X>.013)&(X<.058)&(np.abs(z-(1.7135+.10*(X-.013)-3.6*np.clip(X-.036,0,1)**2*4))<.0042)
     hr=used&(N[:,1]*0+1>0)&(z<1.742)&(((y>.022)&(z>1.600-.10*np.clip(y-.02,0,1))&(X<.095))|((y<=.022)&(y>-.036)&(X>.066)&(X<.080)&(z>1.655+.55*np.clip(-y-.02,0,1))))
-    hr&=~((X>.079)&(y<.030)); st=fr&(z<1.62)&(z>1.572)&(X<.07)&~((X<.03)&(np.abs(z-1.617)<.008))|used&(y<-.02)&(y>-.09)&(X>.045)&(z<1.645)&(z>1.585)
+    hr&=~((X>.074)&(y<.034)); hr&=(y>.020)|((y<-.012)&(X<.074)); st=fr&(z<1.62)&(z>1.572)&(X<.07)&~((X<.03)&(np.abs(z-1.617)<.008))|used&(y<-.02)&(y>-.09)&(X>.045)&(z<1.645)&(z>1.585)
     sx=lambda p:np.sign(p[0]) if abs(p[0])>.001 else 1
-    sets=[(sides,int(2300*k),lambda p:.0125+.013*min(abs(p[0])/.034,1)-.25*max(0,1.632-p[2]),lambda p,n:(sx(p)*(.30+34*abs(p[0])),-.35,-.95),11,wd*.95,.5,2.6),
+    sets=[(sides,int(3600*k),lambda p:.0125+.013*min(abs(p[0])/.034,1)-.25*max(0,1.632-p[2]),lambda p,n:(sx(p)*(.06+34*abs(p[0])),-.35,-.95),11,wd*.72,.42,2.4),
           (br,int(420*k),lambda p:.0095,lambda p,n:(sx(p)*1.,0,.30-14*max(0,abs(p[0])-.03)),12,wd*.8,.55,.3),
-          (hr,int(2000*k),lambda p:.013,lambda p,n:(0,.75,-.9),13,wd*1.5,.30,.4),(st,int(1500*k),lambda p:.0022,lambda p,n:(0,-.2,-1),14,wd*.38,.5,0)]
+          (hr,int(4200*k),lambda p:.013,lambda p,n:(0,.75,-.9),13,wd*.95,.22,.5),(st,int(1500*k),lambda p:.0022,lambda p,n:(0,-.2,-1),14,wd*.38,.5,0)]
     HP,HF,HU,HR,nn=[],[],[],[],len(o.data.vertices)
     for g,(ms,n,L,d,sd,w_,lf,gv) in enumerate(sets):
         a,b,u,r=fs.strands(Pn,N,None,ms,n,L,d,sd+l*20,w_,4 if l<2 and g<3 else 2,lf,gravity=gv); u=np.c_[u[:,0]*.23+.25*g+.01,u[:,1]]
@@ -43,6 +43,6 @@ for l in range(8):
     nm=o.name; h.matrix_world=o.matrix_world; active(o); h.select_set(True); bpy.ops.object.join(); print(nm,len(o.data.vertices),sum(len(p.vertices)-2 for p in o.data.polygons))
 bpy.ops.wm.save_as_mainfile(filepath=WORK+'face%d.blend'%lods)
 S=128; r=np.random.default_rng(3); c=np.zeros((S,S,3))
-for g,(b,t) in enumerate((((.40,.385,.36),(.74,.73,.71)),((.20,.18,.16),(.46,.44,.41)),((.26,.25,.24),(.56,.555,.55)),((.35,.33,.31),(.6,.59,.57)))):
+for g,(b,t) in enumerate((((.13,.120,.108),(.36,.345,.325)),((.085,.075,.065),(.22,.205,.19)),((.10,.094,.088),(.25,.245,.24)),((.16,.15,.14),(.30,.29,.28)))):
     x0,x1=g*S//4,(g+1)*S//4; f=np.linspace(1,0,S)[:,None,None]; c[:,x0:x1]=(np.array(b)*(1-f)+np.array(t)*f)*(r.uniform(.72,1.15,(1,x1-x0,1)))
-save('Walt_Hair',c,np.zeros((S,S)),np.full((S,S),.5),1)
+save('Walt_Hair',c,np.zeros((S,S)),np.full((S,S),.8),1)

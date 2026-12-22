@@ -75,6 +75,7 @@
    "stand": {"move":"hold_breath","mirror":true,"rate":1.08}
   },
   "toby": {
+   "size": 0.93,
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Idle_C",
    "walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Walk_F_VarB",
    "parts": [

@@ -4,7 +4,7 @@ reset(); NS=int(D['sizes'][0]); z=V[:,2]; top=np.arange(len(V))<NS; r_=np.random
 S_,E1,H_=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l')]; dr=(E1-S_)/np.linalg.norm(E1-S_); d2=(H_-E1)/np.linalg.norm(H_-E1); L1=np.linalg.norm(E1-S_)
 tk=(top|((z>.80)&(z<1.12)&(np.abs(V[:,0])<.24)&(np.arange(len(V))<NS+int(D['sizes'][1]))))[T].all(1); pts=sample(V,T[tk],.007)
 def offs(G):
-    x,zz=np.abs(G[...,0]),G[...,2]; o=np.where(zz>1.32,.034-(zz-1.32)*.10,.034).clip(.014); o=np.where(x>.22,np.minimum(o,.024),o)
+    x,zz=np.abs(G[...,0]),G[...,2]; o=np.where(zz>1.32,.034-(zz-1.32)*.16,.034).clip(.010); o=np.where(x>.22,np.minimum(o,.024),o)
     return np.where((x>.13)&(x<.30)&(zz<1.40),o-.012*np.clip(np.minimum((x-.13)/.04,(.30-x)/.04),0,1),o)
 def hang(d,G,h):
     d=d.copy(); tor=np.abs(G[:,:,0,0])<.20
@@ -55,7 +55,7 @@ rnd=lambda f,k,sd:np.sin(f*k+np.random.default_rng(sd).uniform(0,6))
 lump=sum(rnd(A[:,0]+.7*A[:,2],k,k)*rnd(A[:,1]*1.3+.5*A[:,2],k*1.2,k+1)*rnd(A[:,2]*1.1-A[:,0],k*.9,k+2) for k in(28,47,75))/1.6
 edge=np.minimum(np.minimum(ds,da),np.minimum(np.maximum(dH-.030,0),np.maximum(dC-.028,0))); edge=np.minimum(edge,np.maximum(dZ-.016,0)*1.4+.004); puff=(1-(1-np.clip(edge/.034,0,1))**2.4)
 puck=np.sin(rd*2*np.pi/.021+2.5*np.sin(rd*31+row*2.1)+row*1.7)*np.exp(-edge/.012)
-R=A+n*(.0175*puff*(1+.38*lump)+.0016*puck*np.clip(edge/.006,0,1)-.004)[:,None]
+slim=1-.55*np.clip((A[:,2]-1.33)/.06,0,1)*np.clip((np.abs(A[:,0])-.12)/.06,0,1)*np.clip((.30-np.abs(A[:,0]))/.06,0,1); R=A+n*(.0175*slim*puff*(1+.38*lump)+.0016*puck*np.clip(edge/.006,0,1)-.004)[:,None]
 R-=n*(.010*np.exp(-(np.maximum(dH-.015,0)/.018)**2)+.006*np.exp(-(np.maximum(dC-.012,0)/.018)**2))[:,None]
 np.savez_compressed(WORK+'puffer.npz',A=A,R=R,F=np.array([f if len(f)==4 else f+(f[-1],) for f in F]),wj=wj,n=n,neck=neck)
 nR=normals(R,F); surf=cKDTree(R); BB=np.nonzero(~sl)[0]; sb=cKDTree(R[BB])
@@ -67,7 +67,7 @@ uv=unwrap(R,F,reg); inner=np.array([min(dH[list(f)].min(),dC[list(f)].min(),dN[l
 # --- collar, hoodie neckband, hood and strings, all swept round the neck; a=0 is the front
 C=A[neck]; ang=np.arctan2(C[:,0],-(C[:,1]-.012)); od=np.argsort(ang); C=C[od]; ang=ang[od]
 def ring(a): 
-    aa=np.r_[ang-2*np.pi,ang,ang+2*np.pi]; CC=np.vstack([C]*3); CC=np.stack([gf(CC[:,i],4) for i in range(3)],1); return np.stack([np.interp(a,aa,CC[:,i]) for i in range(3)],1)
+    aa=np.r_[ang-2*np.pi,ang,ang+2*np.pi]; CC=np.vstack([C]*3); CC=np.stack([gf(CC[:,i],4) for i in range(3)],1); q=np.stack([np.interp(a,aa,CC[:,i]) for i in range(3)],1); c0=np.array([0,.010]); q[:,:2]=c0+(q[:,:2]-c0)*.90; return q          # the collar sits closer to the neck than the cut edge
 def sweep(a,prof,name=None):
     """prof(a)->(k,2) list of (outwards, up)"""
     c=ring(a); rad=np.c_[np.sin(a),-np.cos(a),0*a]; Q=np.array([[c[i]+rad[i]*p[0]+[0,0,p[1]] for p in prof(a[i])] for i in range(len(a))]); return Q
@@ -75,15 +75,20 @@ def finish(Q,rect,wrap=False,t=.004,lift=None,shell_=True):
     nu,nv=Q.shape[:2]; p=Q.reshape(-1,3); p=p if lift is None else out(p,lift); f=grid(nu,nv,wrap); q=normals(p,f); c0=np.array([0,.012,0])
     if ((q*[1,1,0])*((p-c0)*[1,1,0])).sum()<0: f=[x[::-1] for x in f]
     U=np.array([(rect[0]+rect[2]*(x//nv)/(nu-1),rect[1]+rect[3]*(x%nv)/(nv-1)) for g in f for x in g]); return thick(p,f,U,near(p),t) if shell_ else (p,f,U,near(p))
-piecesT=[]; gap=.115; a=np.linspace(gap,2*np.pi-gap,120); t=np.linspace(-1,1,120); fl=np.clip((np.abs(t)-.72)/.28,0,1)     # the collar falls open at the front
+piecesT=[]; gap=.055; a=np.linspace(gap,2*np.pi-gap,120); t=np.linspace(-1,1,120); fl=np.clip((np.abs(t)-.72)/.28,0,1)     # the collar falls open at the front
 def col(x):
-    k=abs(x-np.pi)/np.pi; f=np.clip((k-.70)/.27,0,1); lean=.006+.020*f; h=.072-.010*f; pk=1+.12*np.sin(x*41)+.08*np.sin(x*67+1); L=[]
-    for i in range(11): v=i/10; b=abs(math.sin(math.pi*v*2)); L.append((lean*v**1.5+.002+.0125*b**.6*pk,-.006+h*v))
+    k=abs(x-np.pi)/np.pi; f=np.clip((k-.70)/.27,0,1); lean=-.002+.013*f; h=.072-.010*f; pk=1+.12*np.sin(x*41)+.08*np.sin(x*67+1); L=[]
+    for i in range(11): v=i/10; b=abs(math.sin(math.pi*v*2)); L.append((lean*v**1.5+.002+.015*max(0,1-v/.30)**2+.0125*b**.6*pk,-.006+h*v))
     L+= [(lean-.004,h+.001),(lean-.012,h-.006)]
     for v in(.75,.5,.25,0): L.append((lean*v-.013-.004*math.sin(math.pi*v),h*v-.004))
     return L
-piecesT.append(finish(sweep(a,col),(.02,.02,.96,.20),shell_=False))
-a2=np.linspace(0,2*np.pi,97)[:-1]; nbp=lambda x:[(-.030,-.030),(-.0235,-.010),(-.021,.008),(-.0215,.024+.010*(1-math.cos(x))/2),(-.0255,.029+.010*(1-math.cos(x))/2),(-.0295,.024+.010*(1-math.cos(x))/2),(-.031,.004)]
+def closed(Q):
+    """rounds off and shuts both ends of a sweep"""
+    Q=Q.copy(); st=[(0,.02,.0045),(1,.55,.0040),(2,.80,.0025),(3,.94,.0008)]; m=len(Q)-1; d0=Q[0].mean(0)-Q[6].mean(0); d1=Q[m].mean(0)-Q[m-6].mean(0); d0/=np.linalg.norm(d0); d1/=np.linalg.norm(d1); c0,c1=Q[3].mean(0),Q[m-3].mean(0); p0,p1=Q[3].copy(),Q[m-3].copy()
+    for i,k,e in st: Q[i]=c0+(p0-c0)*k+d0*(e+.006); Q[m-i]=c1+(p1-c1)*k+d1*(e+.006)
+    return Q
+piecesT.append(finish(closed(sweep(a,col)),(.02,.02,.96,.20),shell_=False))
+a2=np.linspace(0,2*np.pi,97)[:-1]; nbp=lambda x:[(-.030,-.030),(-.0215,-.014),(-.019,.004),(-.0215,.024+.010*(1-math.cos(x))/2),(-.0255,.029+.010*(1-math.cos(x))/2),(-.0295,.024+.010*(1-math.cos(x))/2),(-.031,.004)]
 piecesT.append(finish(sweep(a2,nbp),(.02,.26,.96,.09),True,shell_=False))
 a3=np.linspace(np.pi*.36,np.pi*1.64,110)
 def hood(x):
@@ -115,9 +120,9 @@ rib=np.sin(rd*2*np.pi/.0046)*band; pz=np.where((p[...,1]<0)&~sl,np.abs(np.abs(p[
 H=.00125*fold-.0014*g-.0003*st-.00035*crk*np.exp(-e/.03)+.00045*rib-.0012*zipw+.00002*noise(SZ,.7,6)
 up=(p[...,2]>1.385); up=np.where(sl,arm<.064,up); mus=np.array([.37,.160,.017]); nav=np.array([.016,.022,.036]); C_=np.where(up[...,None],nav,mus); C_=np.where(band[...,None],nav,C_)*(1+.05*noise(SZ,70,7)+.03*fold)[...,None]; C_*=(1-.45*g-.12*st)[...,None]
 grime=np.clip(np.exp(-c_/.05)*.55+np.exp(-h_/.05)*.35+.16*np.clip(noise(SZ,45,8),0,2),0,1); C_=C_+(np.array([.05,.035,.022])-C_)*(.42*grime)[...,None]; C_=C_*(1-.9*zipw)[...,None]
-save('Toby_Jacket',C_,H,np.clip(np.where(up|band,.60,.56)+.10*grime+.03*noise(SZ,5,9),0,1),tx); print('texel mm',tx*1000)
+save('Toby_Jacket',C_,H,np.clip(np.where(up|band,.68,.62)+.10*grime+.03*noise(SZ,5,9),0,1),tx); print('texel mm',tx*1000)
 SZ=1024; y,x=np.mgrid[0:SZ,0:SZ]/SZ; y=1-y; C_=np.zeros((SZ,SZ,3)); H=np.zeros((SZ,SZ)); ro=np.full((SZ,SZ),.93); me=np.zeros((SZ,SZ))
-m=y<.24; v=(y-.02)/.20*16; sd=np.minimum.reduce([np.abs(v-q) for q in(0,5,10)])*.0075; C_[m]=(nav*(1+.05*noise(SZ,30,1))[...,None]*(1-.4*np.exp(-(sd/.0012)**2))[...,None])[m]; H[m]=(.0009*np.sin(x*62*2*np.pi+3*np.sin(x*40))*np.exp(-sd/.010)-.001*np.exp(-(sd/.0012)**2))[m]; ro[m]=.52
+m=y<.24; v=(y-.02)/.20*16; sd=np.minimum.reduce([np.abs(v-q) for q in(0,5,10)])*.0075; C_[m]=(nav*(1+.05*noise(SZ,30,1))[...,None]*(1-.4*np.exp(-(sd/.0012)**2))[...,None])[m]; H[m]=(.00035*np.sin(x*62*2*np.pi+3*np.sin(x*40))*np.exp(-sd/.010)-.001*np.exp(-(sd/.0012)**2))[m]; ro[m]=.72
 gr=np.array([.125,.125,.13]); kn=noise(SZ,.8,11,(.6,2.2)); m=(y>=.24)&(y<.36); rb=np.sin(x*150*2*np.pi); C_[m]=(gr*(1+.18*rb+.08*kn)[...,None])[m]; H[m]=(.0006*rb)[m]
 m=(y>=.36)&(y<.66); hm=np.exp(-(((y-.38)/.26*15-4.6)/.10)**2); C_[m]=(gr*(1+.13*kn+.10*noise(SZ,30,12)-.35*hm)[...,None])[m]; H[m]=(.00012*kn+.0002*noise(SZ,6,13)-.0008*hm)[m]
 m=(x>=.68)&(x<.82)&(y>=.66); q=(x-.70)/.10; teeth=(np.abs(q-.5)<.16); th=np.sin(y*.55/.30/.0030*2*np.pi)>0; C_[m]=np.where(teeth[...,None],np.where((th&teeth)[...,None],np.array([.30,.29,.27]),np.array([.02,.02,.02])),nav*.8)[m]; me[m]=(teeth&th)[m]*.9; ro[m]=np.where(teeth&th,.4,.85)[m]; H[m]=(.0007*(teeth&th))[m]
