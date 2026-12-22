@@ -512,6 +512,15 @@ void AWRDirector::TickSequence(float Dt)
 		}
 		SeqCamFOV = FMath::Lerp(C.FOV0, C.FOV1, A);
 		SeqFocus = C.Focus;
+		if (Cur != SeqCamWas)
+		{
+			// a real cut, not a shot that goes on: say so, or the engine leaves out for one picture whatever was hidden in the last shot (a head, say)
+			const FWRSeqCam* P = S.Cams.IsValidIndex(SeqCamWas) && SeqCamWas < Cur ? &S.Cams[SeqCamWas] : nullptr;
+			const bool bGoesOn = P && FVector::Dist(P->P1, C.P0) < 5.f && FVector::Dist(P->L1, C.L0) < 5.f;
+			APlayerController* PC = GetWorld()->GetFirstPlayerController();
+			if (!bGoesOn && PC && PC->PlayerCameraManager) { PC->PlayerCameraManager->SetGameCameraCutThisFrame(); }
+			SeqCamWas = Cur;
+		}
 	}
 	if (T >= S.Length) { FinishSequence(); }
 }

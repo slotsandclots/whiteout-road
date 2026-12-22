@@ -604,11 +604,17 @@ void AWRDirector::BuildRealStage()
 		RealHazard->SetIntensity(2.6f);
 		// the one strong light of the scene: low, warm, from inside the bus, cut by the window frame
 		USpotLightComponent* Door = AddSpotLight(RealBus, FVector(455, -10, 175), FRotator(0, 0, 0), FLinearColor(1.f, 0.80f, 0.50f), 105.f, 2600.f, 50.f, true);
+		RealDoor = Door;
 		Door->SetSourceRadius(14.f);
 		Door->SetVolumetricScatteringIntensity(0.8f);
-		AddPointLight(RealBus, FVector(330, -20, 180), FLinearColor(1.f, 0.80f, 0.52f), 4.f, 700.f)->SetVolumetricScatteringIntensity(0.15f);
-		AddPointLight(RealBus, FVector(-100, -20, 200), FLinearColor(1.f, 0.78f, 0.52f), 3.f, 800.f)->SetVolumetricScatteringIntensity(0.15f);
+		RealInside.Reset();
+		RealInside.Add(AddPointLight(RealBus, FVector(330, -20, 180), FLinearColor(1.f, 0.80f, 0.52f), 4.f, 700.f));
+		RealInside.Add(AddPointLight(RealBus, FVector(-100, -20, 200), FLinearColor(1.f, 0.78f, 0.52f), 3.f, 800.f));
+		RealInside[0]->SetVolumetricScatteringIntensity(0.15f);
+		RealInside[1]->SetVolumetricScatteringIntensity(0.15f);
 	}
+	RealGlow = AddSpotLight(R, FVector(2500, -540, 190), (FVector(420, 60, 70) - FVector(2500, -540, 190)).Rotation(), FLinearColor(1.f, 0.9f, 0.72f), 0.f, 4200.f, 24.f, true);
+	RealGlow->SetSourceRadius(40.f);
 	// the snow is ten times brighter than a dark coat. This weak cold fill reaches only people and vehicles (lighting
 	// channel 1), so that the dark side of a face still reads and the night stays night
 	RealFill = NewObject<UDirectionalLightComponent>(this);
@@ -686,6 +692,7 @@ void AWRDirector::BuildRealStage()
 		if (P.X > -1350 && P.X < 1950 && P.Y > -1650 && P.Y < 1000) { continue; }
 		if (FMath::Abs(P.Y - RoadY) < 800) { continue; }
 		if (FVector2D::Distance(P, FMath::ClosestPointOnSegment2D(P, LookA, LookB)) < 620) { continue; }
+		if (FVector2D::Distance(P, FMath::ClosestPointOnSegment2D(P, FVector2D(0, 0), FVector2D(4700, -960))) < 430) { continue; } // nor before the lights at the end of the opening
 		bool bTight = false;
 		for (const FVector2D& T : Trunks) { if (FVector2D::Distance(P, T) < 330) { bTight = true; break; } }
 		if (bTight) { continue; }
@@ -804,7 +811,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	AddRealLamps(Bus, TEXT("bus"), 120.f, 1.2f, 0.f);
 	TArray<TWeakObjectPtr<UPointLightComponent>> Lamps;
 	for (int32 i = -2; i <= 2; ++i) { Lamps.Add(AddPointLight(Bus, FVector(i * 200.f, 0, 205), FLinearColor(1.f, 0.82f, 0.60f), 3.2f, 460.f)); }
-	AddPointLight(Bus, FVector(505, -55, 128), FLinearColor(1.f, 0.72f, 0.45f), 0.22f, 200.f); // the dashboard
+	AddPointLight(Bus, FVector(505, -55, 128), FLinearColor(1.f, 0.72f, 0.45f), 0.08f, 200.f); // the dashboard
 	// the glow on the lamps, for whoever looks into them
 	TArray<TWeakObjectPtr<USceneComponent>> Glows;
 	{
@@ -996,6 +1003,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 
 	bCaptureSeq = true;
 	FarLights.Reset();
+	bCarComes = true;
 	bBusHome = false;
 	for (int32 i = 0; i < 4; ++i)
 	{
@@ -1077,9 +1085,9 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 				const FVector P = Eye + FVector(Wrap(Seed.X + Blow.X * T - Eye.X, 2000), Wrap(Seed.Y + Blow.Y * T - Eye.Y, 1600), Wrap(Seed.Z + Blow.Z * T, 350) + 120);
 				const FVector To = P - Eye;
 				const float Size = 320.f + 380.f * FMath::Frac(i * 0.41f), Far = To.Size();
-				float A = (0.10f + 0.14f * FMath::Frac(i * 0.27f)) * FMath::SmoothStep(260.f, 700.f, Far) * (1.f - FMath::SmoothStep(1500.f, 1950.f, Far));
+				float A = (0.10f + 0.14f * FMath::Frac(i * 0.27f)) * FMath::SmoothStep(bDrive ? 260.f : 640.f, bDrive ? 700.f : 1050.f, Far) * (1.f - FMath::SmoothStep(1500.f, 1950.f, Far));
 				if (bDrive && Bus) { const FVector In = Bus->GetComponentTransform().InverseTransformPosition(P); if (FMath::Abs(In.X) < 640.f && FMath::Abs(In.Y) < 210.f) { A = 0.f; } }
-				if (!bDrive) { const FVector In = Way.InverseTransformPosition(P); if (In.X < 160.f && In.X > -1300.f && FMath::Abs(In.Y) < 260.f) { A = 0.f; } }
+				if (!bDrive) { const FVector In = Way.InverseTransformPosition(P); const float Off = FVector2D(FMath::Max3(In.X - 60.0, -1250.0 - In.X, 0.0), FMath::Max(FMath::Abs(In.Y) - 150.0, 0.0)).Size(); A *= FMath::SmoothStep(Size * 0.55f, Size * 0.95f, Off); } // it must not cut through the wreck
 				const bool bOn = A > 0.004f && P.Z > -40.f + (bDrive ? O.Z : Way.GetLocation().Z);
 				if (C->GetVisibleFlag() != bOn) { C->SetVisibility(bOn); }
 				if (!bOn) { continue; }
@@ -1136,7 +1144,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			if (C->GetVisibleFlag() != bOn) { C->SetVisibility(bOn); }
 			if (!bOn) { continue; }
 			C->SetWorldLocation(X.P + X.V * (T - X.Born)); C->SetWorldScale3D(FVector(FMath::Lerp(X.Size0, X.Size1, FMath::Sqrt(A)) / 100.f));
-			Thick(C, FLinearColor(0.26f, 0.29f, 0.34f), 0.5f * X.Opacity * FMath::SmoothStep(0.f, 0.12f, A)); Face(C, i * 1.3f);
+			Thick(C, FLinearColor(0.26f, 0.29f, 0.34f), 0.5f * X.Opacity * FMath::SmoothStep(0.f, 0.12f, A) * FMath::SmoothStep(90.f, 230.f, (float)FVector::Dist(C->GetComponentLocation(), Eye))); Face(C, i * 1.3f); // never so close that its edge shows
 		}
 		// banks of snow coming at the glass, faster and thicker
 		const float Deep = FMath::SmoothStep(Driver - 1.f, Road + 1.6f, T);
@@ -1198,12 +1206,16 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		S.Cams.Add(WkCut(WkOut, At(128, -28, 34), At(120, -24, 36), At(-80, 38, 36), At(-80, 38, 50), 47.f, 0.2f));
 		S.Cams.Add(WkCut(44.8f, At(120, -24, 36), At(320, -34, 42), At(-80, 38, 50), At(95, 28, 60), 47.f, 0.2f));
 		S.Cams.Add(WkCut(50.55f, At(334, -190, 104), At(322, -180, 118), At(86, 20, 90), At(120, 36, 142), 46.f, 0.25f));
-		S.Cams.Add(WkCut(55.5f, At(48, 216, 160), At(54, 211, 160), At(158, 88, 150), At(161, 91, 150), 44.f, 0.25f));
+		S.Cams.Add(WkCut(55.5f, At(48, 216, 160), At(54, 211, 160), At(160, 88, 154), At(163, 91, 154), 48.f, 0.25f));
 		S.Cams.Add(WkCut(58.f, At(262, -124, 92), At(292, -112, 122), At(-40, 28, 110), At(118, 31, 120), 47.f, 0.25f));
+		// he hears "stay with your vehicles", and looks at his
+		S.Cams.Add(WkCut(61.9f, At(208, 172, 156), At(214, 177, 156), At(286, 260, 158), At(286, 260, 158), 47.f, 0.2f));
 		// the nurse: out, on her knees, counting; then the number, looking at the bus
-		S.Cams.Add(WkCut(65.3f, At(262, -62, 104), At(246, -56, 88), At(-4, 27, 122), At(112, 27, 84), 47.f, 0.25f));
-		S.Cams.Add(WkCut(71.f, At(246, -22, 88), At(240, -12, 110), At(116, 38, 82), At(130, 36, 128), 47.f, 0.2f));
-		S.Cams.Add(WkCut(74.6f, At(22, -112, 152), At(26, -106, 152), At(110, 30, 146), At(110, 30, 146), 42.f, 0.2f));
+		S.Cams.Add(WkCut(65.3f, At(264, -62, 106), At(260, -60, 106), At(-4, 27, 122), At(62, 24, 128), 47.f, 0.25f));
+		S.Cams.Add(WkCut(67.1f, At(260, -60, 106), At(252, -54, 92), At(62, 24, 128), At(112, 27, 78), 47.f, 0.25f));
+		S.Cams.Add(WkCut(68.7f, At(252, -54, 92), At(246, -48, 88), At(112, 27, 78), At(116, 28, 82), 47.f, 0.25f));
+		S.Cams.Add(WkCut(71.f, At(252, -22, 90), At(262, -10, 134), At(116, 38, 82), At(130, 36, 144), 47.f, 0.2f));
+		S.Cams.Add(WkCut(74.6f, At(262, 44, 150), At(258, 34, 150), At(110, 29, 146), At(124, 14, 146), 38.f, 0.2f));
 		// the last one, and the boy's hand
 		S.Cams.Add(WkCut(77.9f, At(356, 176, 112), At(342, 166, 130), At(104, 60, 88), At(128, 60, 122), 50.f, 0.25f));
 		S.Cams.Add(WkCut(82.3f, At(330, -96, 148), At(318, -88, 148), At(120, 22, 142), At(150, 14, 144), 36.f, 0.2f));
@@ -1212,7 +1224,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		// the one they are talking about
 		{ const FTransform B = RealBus->GetComponentTransform(); const FVector Eye = B.TransformPosition(FVector(676, 18, 168)), Eye1 = B.TransformPosition(FVector(664, 12, 164)), Him = At(-142, 4, 214); S.Cams.Add(WkCut(90.7f, Eye, Eye1, Him, Him, 34.f, 0.2f)); }
 		S.Cams.Add(WkCut(93.3f, W + FVector(-92, 56, 145), W + FVector(-70, 52, 145), W + FVector(430, 84, 122), W + FVector(430, 80, 122), 58.f, 0.2f));
-		S.Cams.Add(WkCut(96.6f, At(420, 40, 112), At(410, 42, 112), At(180, 54, 113), At(180, 54, 113), 44.f, 0.2f));
+		S.Cams.Add(WkCut(96.6f, At(420, 40, 112), At(410, 42, 112), At(180, 54, 121), At(180, 54, 121), 53.f, 0.2f));
 		S.Cams.Add(WkCut(100.7f, W + FVector(-64, 50, 145), W + FVector(-52, 47, 145), W + FVector(430, 78, 122), W + FVector(430, 70, 122), 58.f, 0.2f));
 		S.Cams.Add(WkCut(WkLurch, W + FVector(-52, 47, 145), W + FVector(-30, 42, 145), W + FVector(430, 70, 122), W + FVector(430, 50, 122), 58.f, 0.45f));
 		S.Cams.Last().Jolt = 0.22f;
@@ -1457,7 +1469,7 @@ void AWRDirector::TickLeavers(float T)
 			struct FGlance { const TCHAR* Who; float T0, T1; const TCHAR* At; };
 			static const FGlance Glances[] = {
 				{ TEXT("dale"), 55.2f, 58.f, TEXT("bus") }, { TEXT("toby"), 61.8f, 65.4f, TEXT("vivian") },
-				{ TEXT("mara"), 70.8f, 71.7f, TEXT("dale") }, { TEXT("mara"), 71.7f, 72.7f, TEXT("vivian") }, { TEXT("mara"), 72.7f, 74.3f, TEXT("toby") }, { TEXT("mara"), 74.8f, 77.6f, TEXT("bus") },
+				{ TEXT("mara"), 70.8f, 71.7f, TEXT("dale") }, { TEXT("mara"), 71.7f, 72.7f, TEXT("vivian") }, { TEXT("mara"), 72.7f, 74.3f, TEXT("toby") }, { TEXT("mara"), 77.f, 78.2f, TEXT("bus") }, { TEXT("dale"), 61.6f, 65.6f, TEXT("bus") },
 				{ TEXT("toby"), 77.6f, 82.4f, TEXT("irene") }, { TEXT("irene"), 82.2f, 84.6f, TEXT("vivian") }, { TEXT("irene"), 84.9f, 88.2f, TEXT("dale") }, { TEXT("dale"), 82.6f, 87.8f, TEXT("irene") },
 				{ TEXT("mara"), 87.6f, 91.f, TEXT("bus") }, { TEXT("irene"), 92.4f, 95.6f, TEXT("bus") }, { TEXT("dale"), 92.8f, 95.8f, TEXT("bus") }, { TEXT("irene"), 96.3f, 99.4f, TEXT("toby") }, { TEXT("toby"), 97.4f, 101.4f, TEXT("irene") },
 				{ TEXT("vivian"), WkLurch + 1.9f, 999.f, TEXT("lights") }, { TEXT("dale"), WkLurch + 2.9f, 999.f, TEXT("lights") }, { TEXT("irene"), WkLurch + 3.2f, 999.f, TEXT("lights") }, { TEXT("mara"), WkLurch + 3.0f, 999.f, TEXT("lights") }, { TEXT("toby"), WkLurch + 3.5f, 999.f, TEXT("lights") } };
@@ -1531,7 +1543,15 @@ void AWRDirector::AimRealKey()
 		const FTransform Eye = Camera->GetActorTransform();
 		const float Side = FVector::DotProduct(Exit.GetLocation() - Eye.GetLocation(), Eye.GetUnitAxis(EAxis::Y)) > 0.f ? -1.f : 1.f;
 		RealKey->SetWorldLocation(Eye.TransformPosition(FVector(60.f, 170.f * Side, 60.f)));
-		RealKey->SetIntensity(T >= WkOut && (T < 90.7f || T >= 93.3f) ? (T > 65.f && T < 90.7f ? 2.6f : 1.5f) : 0.f);
+		RealKey->SetIntensity(T >= WkOut && (T < 90.7f || T >= 93.3f) ? (T >= 55.5f && T < 58.f ? 0.25f : T >= 61.9f && T < 65.3f ? 0.7f : T > 65.f && T < 90.7f ? 2.1f : 1.5f) : 0.f);
+		if (RealGlow)
+		{
+			if (!Seq.IsValid() && (Game->GetPhase() != TEXT("opening") || CurStage != TEXT("bus_wreck"))) { bCarComes = false; }
+			RealGlow->SetIntensity(!bCarComes ? 0.f : 420.f * (Seq.IsValid() ? FMath::SmoothStep(WkLurch + 0.8f, WkLurch + 5.f, SeqTime) : 1.f));
+		}
+		// the lamps are close to the first face you see, and to the man who stops right in the way out
+		if (RealDoor) { RealDoor->SetIntensity(T >= 55.5f && T < 58.f ? 38.f : 105.f); }
+		for (int32 i = 0; i < RealInside.Num(); ++i) { if (RealInside[i]) { RealInside[i]->SetIntensity((i ? 3.f : 4.f) * (T > 0.f && T < WkOut ? 0.3f : 1.f)); } }
 	}
 }
 
