@@ -33,6 +33,22 @@ TABLE = {
     'markdark':   ((.012, .012, .012), .5, 0, 0, 0, .2, .5, 0),
     'amberpaint': ((.70, .22, .01), .4, 0, 0, 0, 0, .4, 0),
     'flag':       ((.55, .05, .008), .9, 0, 0, 0, 0, .3, .6),
+    'markorange': ((.60, .115, .008), .4, 0, 0, 0, .15, .9, 0),
+    'markred':    ((.42, .010, .010), .4, 0, 0, 0, .15, .8, 0),
+    'cabinet':    ((.55, .56, .54), .5, 0, 0, .15, .1, .1, .1),
+    'frost':      ((.60, .63, .64), .6, 0, 0, 0, 0, .2, .1),
+    'oxygen':     ((.05, .20, .09), .4, 0, 0, .3, .1, .1, .1),
+    'wood':       ((.085, .035, .014), .25, 0, 0, 0, 0, 0, .15),
+    'curtain':    ((.20, .19, .17), .95, 0, 0, 0, 0, 0, .8),
+    'coffin':     ((.060, .022, .010), .22, 0, 0, 0, 0, 0, .1),
+    'lily':       ((.70, .70, .62), .7, 0, 0, 0, 0, 0, .2),
+    'leaf':       ((.030, .055, .022), .6, 0, 0, 0, 0, 0, .3),
+    'velvet':     ((.048, .010, .014), .95, 0, 0, 0, 0, 0, .4),
+    'carpet':     ((.030, .028, .028), .98, 0, 0, 0, 0, .25, 1.0),
+    'vinylroof':  ((.012, .012, .013), .55, 0, 0, 0, 0, .35, .5),
+    'canvas':     ((.105, .100, .060), .92, 0, 0, 0, 0, .25, 2.2),
+    'rope':       ((.26, .22, .15), .95, 0, 0, 0, 0, .2, 1.5),
+    'woodraw':    ((.21, .13, .065), .85, 0, 0, 0, 0, .3, 1.2),
     'salt':       ((.19, .135, .085), .95, 0, 0, 0, 0, 0, 2.5),
 }
 LIT = {'reverse': (.75, .75, .72), 'lens': (1, .86, .62), 'amber': (1, .36, .02), 'lampred': (.8, .012, .008)}
@@ -40,6 +56,18 @@ LIT = {'reverse': (.75, .75, .72), 'lens': (1, .86, .62), 'amber': (1, .36, .02)
 
 SEAMS = ((2.25, .55), (2.085, .30), (3.03, .25), (1.30, .12))              # height of a seam that leaks rust, and how far it runs
 SPRAY = ((4.9, 1.9, 1.75), (-.75, 2.4, 1.75), (6.3, .9, 1.1))               # where a wheel's spray starts, how far back it goes, how high
+
+
+WEAR = DIRT = 1        # how much chipping and dirt the paint has
+LOW = 2.6              # below this height salt gathers
+
+
+def use(V):
+    """a vehicle may say where its own seams and wheels are"""
+    global SEAMS, SPRAY, WEAR, DIRT, LOW
+    DIRT, LOW = getattr(V, 'DIRT', 1), getattr(V, 'LOW', 2.6)
+    WEAR = getattr(V, 'WEAR', 1)
+    SEAMS, SPRAY = getattr(V, 'SEAMS', SEAMS), getattr(V, 'SPRAY', SPRAY)
 
 
 def nodes(m, out='look', paint=None, lit=0):
@@ -81,6 +109,7 @@ def nodes(m, out='look', paint=None, lit=0):
         B.inputs['Base Color'].default_value = (.80, .84, .90, 1); B.inputs['Roughness'].default_value = .75; B.inputs['Subsurface Weight'].default_value = .25; B.inputs['Subsurface Radius'].default_value = (.03, .045, .06); B.inputs['Subsurface Scale'].default_value = 1
         b = N('ShaderNodeBump'); b.inputs['Distance'].default_value = .012; b.inputs['Strength'].default_value = .7; L(noise(26, 6), b.inputs['Height']); L(b.outputs[0], B.inputs['Normal']); return
     col, ro, me, painted, chip, rust, dirt, bump = TABLE[name]; metalish = me > .5 or name == 'rim'
+    if painted: chip, rust, dirt = chip * WEAR, rust * WEAR, dirt * DIRT
     if painted and paint: col = paint
     sep = N('ShaderNodeSeparateXYZ'); L(pos, sep.inputs[0]); z = sep.outputs[2]
     nor = N('ShaderNodeNewGeometry').outputs['Normal']; sn = N('ShaderNodeSeparateXYZ'); L(nor, sn.inputs[0])
@@ -93,7 +122,7 @@ def nodes(m, out='look', paint=None, lit=0):
     base = mix(math('MULTIPLY', ramp(mid, .35, .75), .12 if painted else .30), col, [c * .62 for c in col])
     base = mix(math('MULTIPLY', ramp(big, .42, .70), .22), base, [min(1, c * 1.15 + .02) for c in col]) if name not in ('plastic', 'black', 'gauge') else base
     # rust: on worn edges, in spots, running down
-    low = ramp(math('SUBTRACT', 2.6, z), 0, 2.2)
+    low = ramp(math('SUBTRACT', LOW, z), 0, LOW * .85)
     spots = ramp(math('ADD', math('MULTIPLY', mid, .6), math('MULTIPLY', fine, .5)), .66, .72)
     e = math('MULTIPLY', edge, ramp(math('ADD', math('MULTIPLY', fine, .6), math('MULTIPLY', mid, .6)), .56, .68))
     thin = noise(30, 4, (1, 1, .035), 7); under = 0          # rust runs start at a seam and fade on the way down
@@ -114,7 +143,7 @@ def nodes(m, out='look', paint=None, lit=0):
         d = math('SUBTRACT', wx, x); f = math('MULTIPLY', ramp(d, -.55, -.05), ramp(math('SUBTRACT', L_, d), 0, L_ * .8)); f = math('MULTIPLY', f, ramp(math('SUBTRACT', math('ADD', top, math('MULTIPLY', dry, .5)), z), .1, .95)); fan = math('MAXIMUM', fan, f)
     fan = math('MULTIPLY', fan, ramp(ay, .55, .95)); film = math('MULTIPLY', fan, ramp(math('ADD', dry, math('MULTIPLY', fan, .45)), .52, .95)); spots2 = math('MULTIPLY', ramp(math('ADD', drops, math('MULTIPLY', fan, .20)), .70, .76), ramp(fan, .05, .3))
     if painted: salt = math('MULTIPLY', salt, .55)
-    s = math('MAXIMUM', salt, math('MULTIPLY', math('MAXIMUM', math('MULTIPLY', film, .85), math('MULTIPLY', spots2, .8)), min(1, dirt)), clamp=True)
+    s = math('MAXIMUM', salt, math('MULTIPLY', math('MAXIMUM', math('MULTIPLY', film, .85), math('MULTIPLY', spots2, .8)), min(1, dirt / (DIRT if painted else 1))), clamp=True)
     c = mix(s, c, mix(math('MULTIPLY', ramp(math('ADD', math('MULTIPLY', dry, .5), math('MULTIPLY', fine, .5)), .38, .66), .85), (.105, .080, .058), (.42, .41, .39) if painted or metalish else (.17, .163, .152)))
     rough = math('ADD', math('ADD', ro, math('MULTIPLY', r1, .4)), math('ADD', math('MULTIPLY', s, .45), math('MULTIPLY', math('SUBTRACT', mid, .5), .25)), clamp=True)
     metal = math('MULTIPLY', me, math('SUBTRACT', 1, math('MAXIMUM', r1, s)), clamp=True)
