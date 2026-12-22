@@ -1,0 +1,127 @@
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogCsvProfiler: Display: Metadata set : commandline="" "F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" -game -windowed -resx=1920 -resy=1080 -saveddirsuffix=haze -WRSeed=7 -WRShots=999 -WRShotName=haze -WRQuitAt=0 -WRSave=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/save_haze.json -abslog=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/f_haze.log -WRNoIntro -WRScript=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/tour/haze.txt""
+LogPluginManager: Mounting Engine plugin EditorScriptingUtilities
+LogPluginManager: Mounting Engine plugin PythonScriptPlugin
+LogPluginManager: Mounting Engine plugin SequencerScripting
+LogPluginManager: Mounting Engine plugin GeometryScripting
+LogModuleManager: InternalLoadLibrary: 'PythonScriptPluginPreload' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Experimental/PythonScriptPlugin/Binaries/Win64/UnrealEditor-PythonScriptPluginPreload.dll')
+LogWindows: Failed to load 'WinPixGpuCapturer.dll' (GetLastError=126)
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogInit: Command Line: -windowed -resx=1920 -resy=1080 -saveddirsuffix=haze -WRSeed=7 -WRShots=999 -WRShotName=haze -WRQuitAt=0 -WRSave=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/save_haze.json -abslog=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/f_haze.log -WRNoIntro -WRScript=C:/Users/P/AppData/Local/Temp/claude/s/211429650315/scratchpad/tour/haze.txt -game
+[2026.12.22-17.36.25:967][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.22-17.36.25:968][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.22-17.36.25:968][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.22-17.36.25:968][  0]LogConfig: CVar [[FixedBootOrder:/Script/Engine/Default__SoundBase]] deferred - dummy variable created
+[2026.12.22-17.36.25:968][  0]LogConfig: CVar [[FixedBootOrder:/Script/Engine/Default__MaterialInterface]] deferred - dummy variable created
+[2026.12.22-17.36.25:968][  0]LogConfig: CVar [[FixedBootOrder:/Script/Engine/Default__DeviceProfileManager]] deferred - dummy variable created
+[2026.12.22-17.36.25:968][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.22-17.36.25:968][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.22-17.36.25:968][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.22-17.36.25:968][  0]LogConfig: CVar [[ClassesExcludedOnDedicatedServer:NiagaraScript]] deferred - dummy variable created
+[2026.12.22-17.36.26:108][  0]LogConsoleManager: Warning: Setting the console variable 'r.VolumetricFog' with 'SetByScalability' was ignored as it is lower priority than the previous 'SetByProjectSetting'. Value remains '1'
+[2026.12.22-17.36.28:159][  0]LogTurnkeySupport: Running Turnkey SDK detection: ' -ScriptsForProject="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" Turnkey -utf8output -WaitForUATMutex -command=VerifySdk -ReportFilename="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyReport_0.log" -log="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyLog_0.log" -project="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject"  -platform=all'
+[2026.12.22-17.36.28:159][  0]LogMonitoredProcess: Running Serialized UAT: [ cmd.exe /c ""C:/Users/P/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUAT.bat"  -ScriptsForProject="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" Turnkey -utf8output -WaitForUATMutex -command=VerifySdk -ReportFilename="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyReport_0.log" -log="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyLog_0.log" -project="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject"  -platform=all" ]
+[2026.12.22-17.36.35:320][  0]LogTurnkeySupport: Running Turnkey device detection: ' -ScriptsForProject="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" Turnkey -utf8output -WaitForUATMutex -command=VerifySdk -ReportFilename="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyReport_1.log" -log="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyLog_1.log" -project="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject"  -Device=Win64@DESKTOP-L4FBBIA'
+[2026.12.22-17.36.35:320][  0]LogMonitoredProcess: Running Serialized UAT: [ cmd.exe /c ""C:/Users/P/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUAT.bat"  -ScriptsForProject="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject" Turnkey -utf8output -WaitForUATMutex -command=VerifySdk -ReportFilename="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyReport_1.log" -log="F:/Whiteout Road/WhiteoutRoad/Intermediate/TurnkeyLog_1.log" -project="F:/Whiteout Road/WhiteoutRoad/WhiteoutRoad.uproject"  -Device=Win64@DESKTOP-L4FBBIA" -nocompile -nocompileuat ]
+[2026.12.22-17.36.37:882][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.22-17.36.37:939][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.22-17.36.38:016][  0]LogModuleManager: InternalLoadLibrary: 'ScriptableEditorWidgets' ('C:/Users/P/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ScriptableEditorWidgets.dll')
+[2026.12.22-17.36.38:628][  0]LogModuleManager: InternalLoadLibrary: 'PythonScriptPlugin' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Experimental/PythonScriptPlugin/Binaries/Win64/UnrealEditor-PythonScriptPlugin.dll')
+[2026.12.22-17.36.38:871][  0]LogModuleManager: InternalLoadLibrary: 'GeometryScriptingCore' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Runtime/GeometryScripting/Binaries/Win64/UnrealEditor-GeometryScriptingCore.dll')
+[2026.12.22-17.36.39:148][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.22-17.36.39:466][  0]LogModuleManager: InternalLoadLibrary: 'SequencerScripting' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/MovieScene/SequencerScripting/Binaries/Win64/UnrealEditor-SequencerScripting.dll')
+[2026.12.22-17.36.39:467][  0]LogModuleManager: InternalLoadLibrary: 'TemplateSequenceScripting' ('C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/MovieScene/TemplateSequence/Binaries/Win64/UnrealEditor-TemplateSequenceScripting.dll')
+[2026.12.22-17.36.39:919][  0]LogTemp: Error test: UE::UnifiedErrorTest::Empty: [Empty error]
+[2026.12.22-17.36.39:919][  0]LogTemp: Error with param: UE::UnifiedErrorTest::WithInt: [Error with int -7]
+[2026.12.22-17.36.39:919][  0]LogTemp: Error with context: UE::UnifiedErrorTest::Empty: [Empty error]
+[2026.12.22-17.36.39:919][  0]LogTemp: FError that has been invalidated: ::: []
+[2026.12.22-17.36.39:919][  0]LogTemp: FError that has been moved from: ::: []
+[2026.12.22-17.36.39:960][  0]LogTextureGraph: Warning: serialize Var v-1: NOT FOUND for None
+[2026.12.22-17.36.40:471][  0]LogGameFeatures: Loading 324 BuiltIn GameFeaturePlugins. Not Amortized. [AudioInsights, AudioInsightsRuntime, AudioModulationInsights, BaseMaterial, Bridge, ChaosCloth, ChaosClothAsset, ChaosClothAssetDataflowNodes, ChaosClothAssetEditorCore, ChaosInsights, ChaosVD, CmdLinkServer, Dataflow, DerivedDataBuildController, EnhancedInput, Fab, IoStoreInsights, MassInsights, MeshPainting, Mutable, PCG, RenderGraphInsights, RenderTraceInsights, TraceUtilities, TextureGraph, UbaController, WorldMetrics, XGEController, OodleNetwork, CodeLiteSourceCodeAccess, CLionSourceCodeAccess, DumpGPUServices, GitSourceControl, N10XSourceCodeAccess, NamingTokens, NullSourceCodeAccess, KDevelopSourceCodeAccess, PixWinPlugin, PerforceSourceControl, PlasticSourceControl, PluginUtils, PropertyAccessNode, ProjectLauncher, RenderDocPlugin, RiderSourceCodeAccess, AnimationSharing, SubversionSourceControl, UObjectPlugin, VisualStudioCodeSourceCodeAccess, VisualStudioSourceCodeAccess, XCodeSourceCodeAccess, DatasmithContent, GLTFExporter, VariantManager, VariantManagerContent, Cascade, Niagara, NiagaraInsights, NiagaraPreviewContent, NiagaraSimCaching, AlembicImporter, AndroidMedia, AvfMedia, ImgMedia, MediaCompositing, MediaPlate, MediaPlayerEditor, MP4Utilities, TmvMedia, WebMMedia, WmfMedia, MetaHumanSDK, NNEDenoiser, NNERuntimeORT, EOSShared, OnlineBase, OnlineServices, OnlineSubsystemNull, OnlineSubsystemUtils, LauncherChunkInstaller, InterchangeTests, Paper2D, AISupport, EnvironmentQueryEditor, AnimationData, AnimationModifierLibrary, AnimatorKit, BlendSpaceMotionAnalysis, BlendStack, ControlRig, ControlRigModules, ControlRigSpline, DeformerGraph, EaseCurveTool, GameplayInsights, IKRig, LiveLink, LiveLinkDevice, PhysicsControl, SkeletalMeshModelingTools, TweeningUtils, RigLogic, CameraShakePreviewer, EngineCameras, GameplayCameras, CompositeCore, OpenColorIO, AssetManagerEditor, AssetReferenceRestrictions, BlueprintHeaderView, BlueprintMaterialTextureNodes, ChangelistReview, ColorGrading, ConsoleVariables, CryptoKeys, DataValidation, CurveEditorTools, EditorDebugTools, EditorScriptingUtilities, EngineAssetDefinitions, FacialAnimation, OnlineSubsystem, GameplayTagsEditor, GeometryMode, GPUReshapeEditor, ImageWidgets, MacGraphicsSwitching, MaterialAnalyzer, ModelingToolsEditorMode, MobileLauncherProfileWizard, MaterialAssetWizard, MeshLODToolset, PluginBrowser, ProxyLODPlugin, SequencerAnimTools, SpeedTreeImporter, StylusInput, UMGWidgetPreview, UVEditor, ACLPlugin, WorldPartitionHLODUtilities, AdvancedRenamer, AgentCapability, AIAssistant, AutomationUtils, BackChannel, Buoyancy, ChaosCaching, ChaosEditor, ChaosNiagara, ChaosSolverPlugin, ChaosUserDataPT, CharacterAI, CommonConversation, ControlRigPhysics, DebugDraw, DynamicWind, EditorDataStorage, EditorDataStorageFeatures, EditorPerformance, EditorTelemetry, Fracture, EditorTRSGizmo, FullBodyIK, GeometryCollectionPlugin, GeometryDataflow, GizmoFramework, GeometryFlow, GlobalConfigurationData, HttpInsights, Landmass, LevelSequenceNavigatorBridge, GraphDsl, LocalizableMessage, LoreCore, LowLevelNetTrace, LoreSourceControl, MeshModelingToolsetExp, MeshResizing, ModelContextProtocol, NFORDenoise, PlanarCut, PlatformCrypto, ProceduralVegetationEditor, PythonScriptPlugin, RuntimeTelemetry, SequenceNavigator, SkeletalReduction, SlateIM, SlateDebugger, ToolPresets, ToolsetRegistry, Water, WidgetExecutor, WidgetFinder, WidgetHelper, InterchangeAssets, InterchangeEditor, Interchange, TcpMessaging, UdpMessaging, ActorSequence, LevelSequenceEditor, MovieRenderPipeline, SequencerScripting, SequenceValidator, TemplateSequence, AutomatedPerfTestTools, ActorLayerUtilities, AndroidFileServer, AndroidMoviePlayer, AndroidDeviceProfileSelector, AndroidPermission, AppleImageUtils, AppleMoviePlayer, AssetTags, ArchVisCharacter, AudioCapture, AudioSynesthesia, ChunkDownloader, CommonUI, ComputeFramework, CustomMeshComponent, DataRegistry, CableComponent, ExampleDeviceProfileSelector, GameFeatures, GameplayAbilities, GameplayStateTree, GeometryCache, GeometryProcessing, GoogleCloudMessaging, GeometryScripting, GooglePAD, HairStrands, InputDebugging, LinuxDeviceProfileSelector, LocationServicesBPLibrary, IOSDeviceProfileSelector, MeshModelingToolset, Metasound, ModelViewViewModel, ModularGameplay, MsQuic, AudioWidgets, ProceduralMeshComponent, PropertyBindingUtils, ResonanceAudio, MobilePatchingUtils, RigVM, SignificanceManager, PropertyAccessEditor, SkeletalMerging, SoundFields, StateTree, Synthesis, USDCore, WebMMoviePlayer, WaveTable, WindowsDeviceProfileSelector, WindowsMoviePlayer, WorldConditions, Takes, Scribble, SQLiteCore, FileSandbox, OnlineSubsystemIOS, ContentBrowserAssetDataSource, ContentBrowserClassDataSource, ContentBrowserFileDataSource, ObjectMixer, LightMixer, BaseCharacterFXEditor, AgentPluginToolset, AIModuleToolset, AllToolsets, AnimationAssistantToolset, AnimBlueprintToolset, AutomationTestToolset, BlueprintToolsets, CommonUIToolset, ChaosClothAssetToolset, CheatsToolset, ConfigSettingsToolset, ConversationToolset, DataRegistryToolset, EditorToolset, DataflowAgent, FileSystemToolset, GameplayTagsToolset, GASToolsets, GameFeaturesToolset, InputToolset, LiveCodingToolset, MCPClientToolset, MetaSoundToolset, MediaToolset, MutableAgentSkills, MovieRenderPipelineToolset, MVVMToolset, NiagaraToolsets, NavMeshToolset, PerfToolset, PhysicsToolsets, PCGToolset, PluginToolset, RewindDebuggerToolset, SceneCaptureToolset, SlateInspectorToolset, ShellToolset, StateTreeToolset, WidgetStaticAnalysisToolset, TextureGraphToolset, WorldConditionsToolset, InterchangeOpenUSD, InterchangeOpenVDB, OnlineSubsystemGooglePlay, ConcertMain, PortableObjectFileDataSource, InterchangeAxfAssets, XInputDevice, ConcertSharedSlate, ConcertSyncClient, ConcertSyncCore].
+[2026.12.22-17.36.40:743][  0]LogModelContextProtocol: Warning: Data transmitted via this plugin to your connected LLM service is Licensed Technology under the UE EULA. You are responsible for ensuring your LLM provider does not use it as training input. See Section 6(e) of the UE EULA for full terms.
+[2026.12.22-17.36.41:297][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'ActorLayersWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:297][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'AlertWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:297][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'AlertHeaderWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:297][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'UObjectLabelWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:298][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'FolderCompatibilityWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'DiskSizeWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'ItemAttributeWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'ItemAttributeWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'AssetDataItemTypeWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'AssetDataLabelWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'AssetDataVirtualPathWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'AssetNameWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'DynamicAssetDataColumnBaseWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'DynamicAssetDataColumnBaseWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'DynamicAssetDataColumnBaseWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'DynamicAssetDataColumnBaseWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'DynamicAssetDataColumnBaseWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'StaticMeshTrianglesWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'OutlinerUnsavedWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'OutlinerUnsavedHeaderConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'SocketWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'TypeInfoWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:299][  0]LogEditorDataStorageUI: Warning: Unable to register widget factory 'VisibilityWidgetConstructor' as purpose '0' isn't registered.
+[2026.12.22-17.36.41:355][  0]LogSpawn: Warning: SpawnActor failed because no class was specified
+[2026.12.22-17.36.41:658][  0]LogWhiteout: Display: Art: the wreck uses its realistic look (332 assets, all here).
+[2026.12.22-17.36.41:725][  0]LogWhiteout: Display: Art: slot 'snow_ground' uses /Game/Fab/Megascans/Surfaces/Fresh_Snow_ugkieimdy/Low/ugkieimdy_tier_3/Materials/MI_ugkieimdy (MaterialInstanceConstant).
+[2026.12.22-17.36.41:749][  0]LogWhiteout: Display: Art: slot 'guardrail' uses /Game/Fab/Megascans/3D/Modular_Metal_Guardrail_uh1kaewga/Low/SM_uh1kaewga_tier_3/StaticMeshes/SM_uh1kaewga_tier_3 (StaticMesh).
+[2026.12.22-17.36.41:759][  0]LogWhiteout: Display: Art: slot 'rock_b' uses /Game/Fab/Megascans/3D/Snowy_Rocks_Pile_vcykbjsva/Low/vcykbjsva_tier_3/StaticMeshes/vcykbjsva_tier_3 (StaticMesh).
+[2026.12.22-17.36.41:772][  0]LogWhiteout: Display: Art: slot 'rock_a' uses /Game/Fab/Megascans/3D/Granite_Rock_oicpN/Low/oicpN_tier_3/StaticMeshes/oicpN_tier_3 (StaticMesh).
+[2026.12.22-17.36.41:796][  0]LogWhiteout: Display: Art: slot 'campfire_logs' uses /Game/Fab/Megascans/3D/Firewood_tiukbj3qx/Low/tiukbj3qx_tier_3/StaticMeshes/tiukbj3qx_tier_3 (StaticMesh).
+[2026.12.22-17.36.47:549][  0]LogWhiteout: Display: Art: the seat in 'campfire' was 70 cm high and is now 42.
+[2026.12.22-17.36.48:002][  0]LogWhiteout: Display: Art: the scene 'campfire' uses its realistic look.
+[2026.12.22-17.36.54:764][  0]LogWhiteout: Display: Art: the scene 'roadside' uses its realistic look.
+[2026.12.22-17.36.54:802][  0]LogWhiteout: Display: Art: the scene 'car_interior' uses its realistic look.
+[2026.12.22-17.36.55:788][  0]LogWhiteout: Display: Art: the scene 'checkpoint' uses its realistic look.
+[2026.12.22-17.36.56:090][  0]LogWhiteout: Display: Art: the scene 'cabin' uses its realistic look.
+[2026.12.22-17.36.56:233][  0]LogWhiteout: Display: Art: the scene 'town_street' uses its realistic look.
+[2026.12.22-17.37.04:111][  0]LogWhiteout: Display: Art: the scene 'coast' uses its realistic look.
+[2026.12.22-17.37.04:341][  0]LogWhiteout: Display: Art: the scene 'night_car' uses its realistic look.
+[2026.12.22-17.37.04:619][  0]LogWhiteout: Display: Art: the scene 'iceroad' uses its realistic look.
+[2026.12.22-17.37.04:664][  0]LogMaterial: Warning: Material /Game/Vehicles/Hearse/MI_HearseBody.MI_HearseBody missing usage flag Nanite! Default Material will be used in game.
+[2026.12.22-17.37.04:664][  0]LogMaterial: Warning:      The material instance will recompile every editor launch until resaved.
+[2026.12.22-17.37.04:664][  0]LogMaterial: Warning: Material /Game/Vehicles/Hearse/MI_HearseWheel.MI_HearseWheel missing usage flag Nanite! Default Material will be used in game.
+[2026.12.22-17.37.04:664][  0]LogMaterial: Warning:      The material instance will recompile every editor launch until resaved.
+[2026.12.22-17.37.04:702][  0]LogWhiteout: Display: Art: the scene 'church_steps' uses its realistic look.
+[2026.12.22-17.37.04:741][  0]LogWhiteout: Display: Art: the scene 'church_hall' uses its realistic look.
+[2026.12.22-17.37.04:777][  0]LogWhiteout: Display: Art: the scene 'back_room' uses its realistic look.
+[2026.12.22-17.37.04:829][  0]LogWhiteout: Display: Art: the scene 'gas_stop' uses its realistic look.
+[2026.12.22-17.37.05:147][  0]LogWhiteout: Display: Art: the scene 'diner' uses its realistic look.
+[2026.12.22-17.37.05:212][  0]LogWhiteout: Display: Art: the scene 'avalanche' uses its realistic look.
+[2026.12.22-17.37.05:218][  0]LogWhiteout: Display: Art: the scene 'hospital' uses its realistic look.
+[2026.12.22-17.37.06:321][  0]LogWhiteout: Display: Art: the scene 'funeral' uses its realistic look.
+[2026.12.22-17.37.06:326][  0]LogWhiteout: Display: Art: slot 'ice' uses /Game/Own/Shared/M_Ice (Material).
+[2026.12.22-17.37.06:364][  0]LogMaterial: Warning: Material /Game/Vehicles/Plow/MI_PlowCab.MI_PlowCab missing usage flag Nanite! Default Material will be used in game.
+[2026.12.22-17.37.06:364][  0]LogMaterial: Warning:      The material instance will recompile every editor launch until resaved.
+[2026.12.22-17.37.06:364][  0]LogMaterial: Warning: Material /Game/Vehicles/Plow/MI_PlowBody.MI_PlowBody missing usage flag Nanite! Default Material will be used in game.
+[2026.12.22-17.37.06:364][  0]LogMaterial: Warning:      The material instance will recompile every editor launch until resaved.
+[2026.12.22-17.37.06:364][  0]LogMaterial: Warning: Material /Game/Vehicles/Plow/MI_PlowWheel.MI_PlowWheel missing usage flag Nanite! Default Material will be used in game.
+[2026.12.22-17.37.06:364][  0]LogMaterial: Warning:      The material instance will recompile every editor launch until resaved.
+[2026.12.22-17.37.06:386][  0]LogMaterial: Warning: Material /Game/Vehicles/Plow/MI_PlowBlade.MI_PlowBlade missing usage flag Nanite! Default Material will be used in game.
+[2026.12.22-17.37.06:386][  0]LogMaterial: Warning:      The material instance will recompile every editor launch until resaved.
+[2026.12.22-17.37.06:407][  0]LogMaterial: Warning: Material /Game/Vehicles/Plow/M_Plow_Snow.M_Plow_Snow missing usage flag Nanite! Default Material will be used in game.
+[2026.12.22-17.37.06:408][  0]LogMaterial: Warning:      The material will recompile every editor launch until resaved.
+[2026.12.22-17.37.06:408][  0]LogWhiteout: Display: Art: the scene 'iceroad_lake' uses its realistic look.
+[2026.12.22-17.37.11:420][  0]LogWhiteout: Display: Art: the realistic wreck was ready after 0.1 s.
+[2026.12.22-17.37.11:420][  0]LogWhiteout: Display: Art: 28 slots, 6 filled in art.json, 6 loaded, 0 missing. Everything else is a basic-shape stand-in.
+[2026.12.22-17.37.12:657][  0]LogPython: Display: Running start-up script C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Experimental/PythonScriptPlugin/Content/Python/init_unreal.py... started...
+[2026.12.22-17.37.12:657][  0]LogPython: Python Content Module 'PythonScriptPlugin' loading
+[2026.12.22-17.37.12:657][  0]LogPython: Display: Running start-up script C:/Users/P/Epic Games/UE_5.9/Engine/Plugins/Experimental/PythonScriptPlugin/Content/Python/init_unreal.py... took 265 us
+[2026.12.22-17.37.12:677][  1]LogWhiteout: Display: Script: 9 steps.
+[2026.12.22-17.37.20:417][ 60]LogWhiteout: Display: Script 8.1 s: opening wreck x
+[2026.12.22-17.37.30:418][135]LogWhiteout: Display: Script 18.1 s: shot haze_1
+[2026.12.22-17.37.31:681][142]LogWhiteout: Display: Script 19.1 s: go night
+[2026.12.22-17.37.42:616][224]LogWhiteout: Display: Script 30.1 s: shot haze_2
+[2026.12.22-17.37.43:795][231]LogWhiteout: Display: Script 31.1 s: go road
+[2026.12.22-17.37.54:725][313]LogWhiteout: Display: Script 42.0 s: shot haze_3
+[2026.12.22-17.37.55:871][320]LogWhiteout: Display: Script 43.1 s: opening wreck
+[2026.12.22-17.37.56:211][320]LogWhiteout: Display: Art: the realistic wreck was ready after 0.0 s.
+[2026.12.22-17.38.16:842][476]LogWhiteout: Display: Script 64.0 s: shot haze_4
+[2026.12.22-17.38.17:985][483]LogWhiteout: Display: Script 65.1 s: quit 
+[2026.12.22-17.38.19:332][484]LogPython: Python Content Module 'PythonScriptPlugin' unloading (interpreter shutdown)
+[2026.12.22-17.38.19:332][484]LogPython: Python Content Module 'SequencerScripting' unloading (interpreter shutdown)
+[2026.12.22-17.38.19:332][484]LogPython: Python Content Module 'GeometryScripting' unloading (interpreter shutdown)
