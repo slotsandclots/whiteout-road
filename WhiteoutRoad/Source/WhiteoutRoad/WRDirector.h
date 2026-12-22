@@ -501,6 +501,8 @@ private:
 		/** Where in that movement they stay. Below 0: it runs. */
 		float MoveAt = -1.f;
 		float Face = 0.f;
+		/** How far the pose they stay in turns the head, in degrees to the right. */
+		float HeadYaw = 0.f;
 		bool bFace = false, bLie = false, bDead = false, bFresh = true;
 		/** Caught in the seat of a vehicle that is part of the place. */
 		bool bSeat = false;
@@ -615,13 +617,17 @@ private:
 	void UpdateAudio();
 	/** Whether somebody stays turned the way they are while they speak: sitting, lying, acting, or busy with something. */
 	bool KeepsFacing(const FString& Who) const;
+	/** How far beside the camera somebody who can turn looks while they speak (TickFigures). */
+	float BesideCamera(const USceneComponent* Fig) const;
 	/** From where a close-up is filmed: the side that shows the face, with nobody and nothing in the way. */
 	struct FFocusPick
 	{
 		FString Who, Stage;
 		FVector At = FVector::ZeroVector, Way = FVector::ForwardVector;
-		float Far = 320.f;
-		bool bBack = false;
+		/** The way the face looks, and how far away the camera is. */
+		float Face = 0.f, Far = 320.f;
+		/** No side is any good: no close-up. */
+		bool bNone = false;
 	};
 	FFocusPick PickFocus(const USceneComponent* Fig, const FVector& Head, const FVector& Line) const;
 	mutable FFocusPick FocusPick;
