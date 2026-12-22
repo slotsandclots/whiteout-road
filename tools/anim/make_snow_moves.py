@@ -110,6 +110,18 @@ AVA['step_back'] = dict(length=2.2, tracks=dict(
     kneeL=[[0, 14, 40, 50], [2.2, 14, 10, 50]], kneeR=[[0, -14, 40, 50], [2.2, -14, 10, 50]],
     handL=[[0, 24, 3, 89], [0.6, 30, 8, 96], [1.5, 28, -22, 94], [2.2, 25, -26, 90]], handR=[[0, -24, 3, 89], [0.6, -30, 6, 97], [1.5, -29, -22, 95], [2.2, -25, -27, 90]],
     elbowL=[[0, 40, -40, 108], [2.2, 40, -70, 108]], elbowR=[[0, -40, -40, 108], [2.2, -40, -70, 108]]))
+def later(move, to, at=0):
+    """The same movement with its times moved: `to` is a list of [old, new], in the shot's time; the movement starts at `at` in both."""
+    def new(t):
+        for (a, b), (c, d) in zip(to, to[1:]):
+            if t + at <= c + 1e-6: return b + (t + at - a) * (d - b) / (c - a)
+    start = new(0)
+    return dict(move, length=round(new(move['length']) - start, 3), tracks={k: [[round(new(r[0]) - start, 3)] + r[1:] for r in v] for k, v in move['tracks'].items()})
+
+# What they hear in the last shot was first timed without words. Now they speak between the sounds: knocks 0.9, horn 5.3, knocks again 10.0.
+SPOKEN = [[0, 0], [2.6, 2.6], [4.0, 5.3], [5.6, 6.9], [5.7, 10.0], [7.2, 11.5], [9.6, 13.9]]
+for name, at in (('sort_hear', 0), ('case_hear', 0), ('probe_hear', 0), ('hear_horn', 4.4)): AVA[name] = later(AVA[name], SPOKEN, at)
+
 AVA['hug_cold'] = SHARED['hug_cold']
 STAND_AT = dict(footL=[[0, 12, 2, 9], [1.6, 12, 2, 9]], footR=[[0, -13, -3, 9], [1.6, -13, -3, 9]], kneeL=[[0, 14, 40, 50], [1.6, 14, 40, 50]], kneeR=[[0, -14, 40, 50], [1.6, -14, 40, 50]])
 AVA['recoil_back'] = dict(length=1.6, tracks=back({**AVA['recoil']['tracks'], **STAND_AT}, -30))
