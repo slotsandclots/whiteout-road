@@ -20,6 +20,7 @@ How scenes are filmed. The reasons and the films behind it are in the "Whiteout 
 | Where from | the stage's `shots` | the stage's `watched` shot in `scenes.json`, unless the moment holds a picture of its own |
 | Close-up | long lens, soft background, room in front of the face | wider and sharper, room behind the head (`cam.empty`) |
 
+The camera aims `cam.below` degrees under the head (twice that in a frightening choice): with more, the black bar at the top cuts the hair.
 All of it can be changed in the debug menu (F8), on the camera page.
 
 `PickFocus` chooses the side of a close-up when somebody starts to speak and keeps it until they stop. Whoever stands freely turns to

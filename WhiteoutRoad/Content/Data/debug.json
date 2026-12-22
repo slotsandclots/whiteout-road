@@ -225,6 +225,7 @@
      "knobs": [
       {"label": "Lens in scenes", "path": "cam.zoom", "min": 0.6, "max": 1.5, "step": 0.02, "hint": "Below 1 is closer, above 1 shows more."},
       {"label": "Lens on a face", "path": "cam.close", "min": 0.6, "max": 2, "step": 0.02},
+      {"label": "Room above a face", "path": "cam.below", "min": -1, "max": 4, "step": 0.1, "default": 1, "hint": "In close-ups. The smaller, the lower the face stands and the more room there is above the hair."},
       {"label": "Seconds the camera stands still", "path": "cam.wait", "min": 0, "max": 20, "step": 0.5, "default": 5, "hint": "Behind the text, before it starts to come closer."},
       {"label": "Slow push in", "path": "cam.push", "min": 0, "max": 4, "step": 0.1, "hint": "In calm scenes, after it has stood still."},
       {"label": "How far the lens closes in on a tense choice", "path": "cam.creep", "min": 0.5, "max": 1, "step": 0.02, "default": 0.8, "hint": "1 is not at all. The smaller, the closer it gets while you hesitate."},
