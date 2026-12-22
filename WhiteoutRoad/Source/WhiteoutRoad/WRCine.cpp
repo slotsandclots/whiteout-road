@@ -211,7 +211,7 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 			FocusPick = PickFocus(Fig, Head, Line);
 			FocusSide = 0.f;
 		}
-		if (FocusPick.bBack) { return false; } // only the back of the head is to be had: the wide picture stays
+		if (FocusPick.bNone) { return false; } // only the back of the head is to be had, or something is in the way everywhere: the wide picture stays
 		Toward = FocusPick.Way; Far = FocusPick.Far;
 	}
 	else if (bLookReal) { Far += 50.f; }
@@ -280,55 +280,83 @@ AWRDirector::FFocusPick AWRDirector::PickFocus(const USceneComponent* Fig, const
 	FFocusPick Pick;
 	Pick.Who = FocusId; Pick.Stage = CurStage; Pick.At = Fig->GetComponentLocation();
 
-	// which way they look, and how far the head can come round (TurnReal). Somebody lying down is seen from any side
+	// Which way the face looks: the body, the head of the pose they stay in, and the glance at the camera (TurnReal, PoseMove).
 	const FStaged* Held = Staged.Find(FocusId);
-	const bool bFixed = KeepsFacing(FocusId) && !(Held && Held->bLie);
-	const float Faces = Held && Held->bFace && !IsActing(FocusId) ? Held->Face : (float)Fig->GetForwardVector().Rotation().Yaw;
-	const float Glance = !Held || !Held->bFace || RealSitting.Contains(FocusId) || IsActing(FocusId) ? 0.f : Held->MoveAt >= 0.f ? 28.f : 58.f;
+	const bool bFixed = KeepsFacing(FocusId) && !(Held && Held->bDead);
+	const bool bGlance = Held && Held->bFace && !Held->bLie && !RealLeavers.Num() && !RealSitting.Contains(FocusId) && !IsActing(FocusId);
+	const float Body = bGlance ? Held->Face : (float)Fig->GetForwardVector().Rotation().Yaw;
+	const float HeadYaw = Held && !RealSitting.Contains(FocusId) && !IsActing(FocusId) ? Held->HeadYaw : 0.f;
+	const float Most = Held && Held->MoveAt >= 0.f ? 28.f : 58.f, Beside = BesideCamera(Fig);
+	const auto FaceFrom = [&](float Way) // for a camera on that side of them
+	{
+		float Glance = bGlance ? FRotator::NormalizeAxis(Way + Beside - Body) : 0.f;
+		Glance = FMath::Abs(Glance) > 100.f ? 0.f : FMath::Clamp(Glance, -Most, Most);
+		return Body + HeadYaw * (1.f - FMath::Min(1.f, FMath::Abs(Glance) / 45.f)) + Glance;
+	};
 
-	// what stands about: the set and the parked car. Whatever has the head inside its box (a room, a cab) is not in the way
+	// Who and what stands about: people and trunks as points, the rest as boxes. Whatever they stand on or in (the ground, a room,
+	// a cab) is not in the way, and neither is what somebody wears or carries, nor anybody much lower than the face.
 	struct FBlock { FTransform T; FBox Box; };
 	TArray<FBlock> Blocks;
-	const auto Gather = [&Blocks, &Head](const USceneComponent* From)
+	TArray<FVector> Others;
+	const auto Stands = [&Others, &Head](const USceneComponent* At, const USkeletalMeshComponent* Base)
 	{
-		if (!From) { return; }
+		if (Base && Base->GetBoneIndex(TEXT("head")) != INDEX_NONE && Base->GetBoneLocation(TEXT("head")).Z < Head.Z - 60.f) { return; }
+		Others.Add(At->GetComponentLocation());
+	};
+	for (const TPair<FString, TObjectPtr<USceneComponent>>& O : Figures)
+	{
+		if (O.Value && O.Value.Get() != Fig && O.Value->IsVisible()) { Stands(O.Value.Get(), RealBase.FindRef(O.Key).Get()); }
+	}
+	const auto Look = [&](const USceneComponent* C)
+	{
+		if (!C || !C->IsVisible() || C->bHiddenInGame) { return; }
+		for (const TPair<FString, TObjectPtr<USceneComponent>>& O : Figures) { if (O.Value && C->IsAttachedTo(O.Value.Get())) { return; } }
+		if (const USkeletalMeshComponent* Base = Cast<USkeletalMeshComponent>(C))
+		{
+			if (!Cast<USkeletalMeshComponent>(C->GetAttachParent())) { Stands(C, Base); } // not the clothes one by one
+			return;
+		}
+		const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(C);
+		if (!Mesh || !Mesh->GetStaticMesh() || Mesh->IsA<UInstancedStaticMeshComponent>() || Cast<USkeletalMeshComponent>(C->GetAttachParent())) { return; }
+		FVector Min, Max;
+		Mesh->GetLocalBounds(Min, Max);
+		FBlock B; B.T = Mesh->GetComponentTransform(); B.Box = FBox(Min, Max);
+		// straight up and down through them
+		const FVector Low = B.T.InverseTransformPosition(Head - FVector(0, 0, 250)), High = B.T.InverseTransformPosition(Head + FVector(0, 0, 600));
+		if (!FMath::LineBoxIntersection(B.Box, Low, High, High - Low)) { Blocks.Add(B); }
+	};
+	for (const USceneComponent* From : { (const USceneComponent*)RealSets.FindRef(CurStage).Get(), (const USceneComponent*)StageRoots.FindRef(CurStage).Get(), (const USceneComponent*)RealCar.Get(), (const USceneComponent*)RealStage.Get() })
+	{
+		if (!From) { continue; }
 		TArray<USceneComponent*> Parts;
 		From->GetChildrenComponents(true, Parts);
-		for (const USceneComponent* C : Parts)
-		{
-			const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(C);
-			if (!Mesh || !Mesh->GetStaticMesh() || !Mesh->IsVisible() || Mesh->bHiddenInGame || Mesh->IsA<UInstancedStaticMeshComponent>()) { continue; }
-			FVector Min, Max;
-			Mesh->GetLocalBounds(Min, Max);
-			FBlock B; B.T = Mesh->GetComponentTransform(); B.Box = FBox(Min, Max);
-			if (!B.Box.IsInside(B.T.InverseTransformPosition(Head))) { Blocks.Add(B); }
-		}
-	};
-	Gather(RealSets.FindRef(CurStage).Get());
-	Gather(RealCar);
+		for (const USceneComponent* C : Parts) { Look(C); }
+	}
+	for (const TObjectPtr<USceneComponent>& C : SeqParts) { Look(C.Get()); } // what an event has brought along
 	FBox Room(ForceInit); // the places without snow, taken together, are the inside of a room
-	if (const FSceneLook* Look = SceneLooks.Find(CurStage)) { for (const FBox& B : Look->Dry) { Room += B; } }
+	if (const FSceneLook* Place = SceneLooks.Find(CurStage)) { for (const FBox& Dry : Place->Dry) { Room += Dry; } }
 	const bool bInside = Room.IsValid && Room.IsInside(Head);
 
 	const FVector Chin(0, 0, 12.f); // the whole face has to be clear, not only the eyes
+	// the last close-up here: this one should stay on its side of the line between the two, so that they look at each other
+	const bool bPair = FocusPick.Stage == CurStage && !FocusPick.bNone && FVector::Dist2D(FocusPick.At, Pick.At) > 20.f;
+	const FVector Pair = Pick.At - FocusPick.At;
+	const auto SideOf = [&](const FVector& P) { return Pair.X * (P.Y - FocusPick.At.Y) - Pair.Y * (P.X - FocusPick.At.X); };
+	const double Was = bPair ? SideOf(FocusPick.At + FocusPick.Way * FocusPick.Far) : 0.0;
 	float Least = 1.e6f, Order = 0.f;
 	for (const float Turn : { 26.f, -26.f, 0.f, 48.f, -48.f, 70.f, -70.f, 95.f, -95.f, 120.f, -120.f, 150.f, -150.f, 180.f })
 	{
 		const FVector Way = Line.RotateAngleAxis(Turn, FVector::UpVector);
-		float Away = 0.f; // how far the face is turned from this side, after the glance
-		if (bFixed)
-		{
-			Away = FMath::Abs(FRotator::NormalizeAxis((float)Way.Rotation().Yaw - Faces));
-			if (Away <= 100.f) { Away = FMath::Max(0.f, Away - Glance); }
-		}
-		else if (FMath::Abs(Turn) > 71.f) { continue; } // they turn to the camera: no need to go round them
+		if (!bFixed && FMath::Abs(Turn) > 71.f) { continue; } // they turn to the camera: no need to go round them
+		const float WayYaw = (float)Way.Rotation().Yaw, Face = bFixed ? FaceFrom(WayYaw) : WayYaw;
+		const float Away = FMath::Abs(FRotator::NormalizeAxis(WayYaw - Face)); // how far the face is turned from this side
 		for (const float Far : { 320.f, 240.f, 170.f })
 		{
 			float Clear = 1000.f;
-			for (const TPair<FString, TObjectPtr<USceneComponent>>& O : Figures)
+			for (const FVector& O : Others)
 			{
-				if (!O.Value || O.Value.Get() == Fig || !O.Value->IsVisible()) { continue; }
-				const FVector To = (O.Value->GetComponentLocation() - Fig->GetComponentLocation()) * FVector(1, 1, 0);
+				const FVector To = (O - Pick.At) * FVector(1, 1, 0);
 				const float Along = (float)FVector::DotProduct(To, Way);
 				if (Along > 20.f && Along < Far + (Far > 300.f ? 160.f : 60.f)) { Clear = FMath::Min(Clear, (float)(To - Way * Along).Size()); }
 			}
@@ -339,27 +367,28 @@ AWRDirector::FFocusPick AWRDirector::PickFocus(const USceneComponent* Fig, const
 				const FVector A = Blocks[b].T.InverseTransformPosition(Head - Chin), E = Blocks[b].T.InverseTransformPosition(Eye - Chin);
 				bBlocked = FMath::LineBoxIntersection(Blocks[b].Box, A, E, E - A);
 			}
-			const float Bad = FMath::Max(0.f, Away - 35.f) + Order + (320.f - Far) * 0.1f + FMath::Max(0.f, (Far > 300.f ? 85.f : 65.f) - Clear) * 1.5f + (bBlocked ? 80.f : 0.f);
-			if (Bad < Least) { Least = Bad; Pick.Way = Way; Pick.Far = Far; Pick.bBack = Away > 90.f; }
+			const float Bad = FMath::Max(0.f, Away - 35.f) + Order + (320.f - Far) * 0.1f + FMath::Max(0.f, (Far > 300.f ? 85.f : 65.f) - Clear) * 1.5f
+				+ (bBlocked ? 400.f : 0.f) + (bPair && Was * SideOf(Pick.At + Way * Far) < 0.0 ? 12.f : 0.f);
+			if (Bad < Least) { Least = Bad; Pick.Way = Way; Pick.Far = Far; Pick.Face = Face; Pick.bNone = bBlocked || Away > 90.f; }
 		}
 		Order += 3.f;
 	}
 	return Pick;
 }
 
+float AWRDirector::BesideCamera(const USceneComponent* Fig) const
+{
+	int32 Index = 0;
+	for (const TPair<FString, TObjectPtr<USceneComponent>>& F : Figures) { ++Index; if (F.Value.Get() == Fig) { break; } }
+	return Index % 2 ? 34.f : -34.f;
+}
+
 float AWRDirector::FacingSide(const USceneComponent* Fig, const FRotator& View) const
 {
-	// somebody who stands is turned a little away from the camera while they speak (TickFigures), and may not have got there yet
-	int32 Index = 0;
-	for (const TPair<FString, TObjectPtr<USceneComponent>>& F : Figures)
-	{
-		++Index;
-		if (F.Value.Get() != Fig) { continue; }
-		if (RealBase.Contains(F.Key) && !KeepsFacing(F.Key)) { return Index % 2 ? -1.f : 1.f; }
-		break;
-	}
+	// somebody who stands freely may not have turned yet
+	if (!KeepsFacing(FocusId)) { return BesideCamera(Fig) > 0.f ? -1.f : 1.f; }
 	const FVector Right = FVector::CrossProduct(FVector::UpVector, View.Vector());
-	return FVector::DotProduct(Fig->GetForwardVector(), Right) >= 0.f ? 1.f : -1.f;
+	return FVector::DotProduct(FRotator(0, FocusPick.Face, 0).Vector(), Right) >= 0.f ? 1.f : -1.f;
 }
 
 bool AWRDirector::IsTenseChoice() const
