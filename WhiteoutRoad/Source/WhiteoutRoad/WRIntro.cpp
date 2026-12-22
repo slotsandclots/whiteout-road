@@ -13,7 +13,6 @@
 #include "WRAudio.h"
 #include "WRPoseAnim.h"
 #include "Animation/AnimSequence.h"
-#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
@@ -1030,7 +1029,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 		if (E.Has(TEXT("haze"))) // the colour of the air from here on: lighter than the sky, it reads as blown snow
 		{
 			const FLinearColor Tone((float)E[TEXT("haze")][0].N(), (float)E[TEXT("haze")][1].N(), (float)E[TEXT("haze")][2].N());
-			Cue(Clk.At(E[TEXT("t")]), [this, Tone]() { if (Fog && bLookReal) { Fog->SetFogInscatteringColor(Tone); } });
+			Cue(Clk.At(E[TEXT("t")]), [this, Tone]() { AirHaze = Tone; bOwnHaze = true; });
 		}
 	}
 	// no snow falls inside the car the camera sits in
