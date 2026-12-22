@@ -404,6 +404,7 @@ void AWRDirector::TickCine(float Dt)
 
 	if (Seq.IsValid()) { TickSequence(Dt); }
 	TickMoment(Dt);
+	TickTalk(Dt);
 	if (Audio) { Audio->Tick(Dt); }
 
 	// -WRAutoChoice=shoot -WRAutoChoiceAt=30 : make a choice by itself, for checking an outcome sequence
@@ -508,6 +509,7 @@ void AWRDirector::SkipSequence()
 	for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { C->SetWorldLocationAndRotation(M.B, M.RB); } }
 	for (FWRSeqCue& C : Seq->Cues) { if (!C.bDone && !C.bSound && C.Fn) { C.Fn(); } C.bDone = true; }
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
+	EndTalk();
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' skipped at %.1f s."), *Seq->Name, SeqTime);
 	FinishSequence();
 }
@@ -524,6 +526,7 @@ void AWRDirector::FinishSequence()
 	Seq.Reset();
 	bSeqScroll = false;
 	bRealIntro = false;
+	bRealStorm = false;
 	SeqFade = 0.f;
 	if (!bKeep) { ClearSeqProps(); }
 	OnScreenChanged(true);
@@ -567,7 +570,9 @@ void AWRDirector::TickSequence(float Dt)
 		{
 			Sub.bStarted = true;
 			const FString File = Sub.File.IsEmpty() ? WRLines::FindVoiceFile(Sub.Line) : Sub.File;
-			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, (Sub.File.IsEmpty() ? 1.f : 1.6f) * VoiceTrim(Sub.Line.Speaker)) : 0.f;
+			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, (Sub.File.IsEmpty() ? 1.f : 1.6f) * VoiceTrim(Sub.Who.IsEmpty() ? Sub.Line.Speaker : Sub.Who), VoicePan(Sub.Who)) : 0.f;
+			FString Said = Sub.Line.Text; Said.Split(TEXT(": "), nullptr, &Said);
+			BeginTalk(Sub.Who, File, Said);
 			// a marked line has no quotation marks to show that somebody says it: put the name in front
 			const FString Who = Sub.Line.bDialogue && !Sub.Line.Text.StartsWith(TEXT("\"")) ? GetSpeakerLabel(Sub.Line.Speaker) : FString();
 			SeqSubNow = Who.IsEmpty() ? Sub.Line.Text : Who + TEXT(": ") + Sub.Line.Text;
@@ -609,6 +614,15 @@ void AWRDirector::TickSequence(float Dt)
 		SeqCamFOV = FMath::Lerp(C.FOV0, C.FOV1, A);
 		SeqFocus = C.Focus1 > 0.f ? FMath::Lerp(C.Focus, C.Focus1, Smooth((T - C.T - C.FocusAt) / 0.8f)) : C.Focus;
 		SeqStop = C.Stop;
+		if (Cur != SeqCamWas)
+		{
+			// a real cut, not a shot that goes on: say so, or the engine leaves out for one picture whatever was hidden in the last shot (a head, say)
+			const FWRSeqCam* P = S.Cams.IsValidIndex(SeqCamWas) && SeqCamWas < Cur ? &S.Cams[SeqCamWas] : nullptr;
+			const bool bGoesOn = P && FVector::Dist(P->P1, C.P0) < 5.f && FVector::Dist(P->L1, C.L0) < 5.f;
+			APlayerController* PC = GetWorld()->GetFirstPlayerController();
+			if (!bGoesOn && PC && PC->PlayerCameraManager) { PC->PlayerCameraManager->SetGameCameraCutThisFrame(); }
+			SeqCamWas = Cur;
+		}
 	}
 	if (T >= S.Length) { FinishSequence(); }
 }

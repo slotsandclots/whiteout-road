@@ -30,7 +30,7 @@ class UWRAudio;
 struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; /** What becomes sharp instead, FocusAt seconds into the shot. 0: nothing. */ float Focus1 = 0.f, FocusAt = 0.f; /** The f-stop: 8 and more keeps the background sharp. */ float Stop = 4.f; /** Seconds the camera stands still before it starts to move or zoom. */ float Wait = 0.f; /** Positions are measured from the party's car and move with it. */ bool bOnCar = false; };
 struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; /** Reached its end: from then on it leaves the thing alone. */ bool bDone = false; };
 struct FWRSeqCue { float T = 0.f; TFunction<void()> Fn; bool bSound = false; bool bDone = false; };
-struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; };
+struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; /** Who says it, for the mouth and for where the voice comes from: a person, "radio", or nobody. */ FString Who; };
 struct FWRSeqFade { float T0 = 0.f, T1 = 1.f, A0 = 0.f, A1 = 0.f; };
 /** One camera set-up on a stage, relative to the stage origin. The camera pushes slowly from Pos towards Look. */
 struct FWRShot
@@ -316,10 +316,27 @@ private:
 	/** It is on show now. */
 	bool bLookReal = false;
 	UPROPERTY(Transient) TMap<FString, TObjectPtr<USkeletalMeshComponent>> RealBase;
+	/** Every head of a person that is built now: in a sequence somebody can be there twice, on the bus and at the wreck. */
+	TMap<FString, TArray<TWeakObjectPtr<USkeletalMeshComponent>>> RealFaces;
+	/** Who is speaking now, and since when. */
+	FString TalkWho;
+	TSharedPtr<struct FWRSpeech> Talk;
+	float TalkTime = 0.f;
+	void BeginTalk(const FString& Who, const FString& File, const FString& Text);
+	void TickTalk(float Dt);
+	/** How far the mouth of this person is open now, 0 when they are silent. */
+	float TalkLoud(const FString& Who) const;
+	void EndTalk();
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RealCar;
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RealStage;
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RealBus;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealHazard;
+	/** What the car down the road throws on the snow: from the end of the opening until the first scene is over. */
+	UPROPERTY(Transient) TObjectPtr<USpotLightComponent> RealGlow;
+	bool bCarComes = false;
+	/** The lamp in the way out of the bus, and the two along its ceiling. */
+	UPROPERTY(Transient) TObjectPtr<USpotLightComponent> RealDoor;
+	UPROPERTY(Transient) TArray<TObjectPtr<UPointLightComponent>> RealInside;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealFill;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealRim;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealKey;
@@ -340,7 +357,7 @@ private:
 	void ReadyRealWreck();
 	void JumpSequence();
 	/** Somebody getting out of the bus: a movement out of the windscreen, then an unsteady walk to their place in the ring. */
-	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; };
+	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; /** Stands still for a while on the way. */ float Pause0 = 0.f, Pause1 = 0.f; float LookNow = 0.f; };
 	TArray<FRealLeaver> RealLeavers;
 	TMap<FString, TSharedPtr<struct FWRMove, ESPMode::ThreadSafe>> RealMoves;
 	/** A movement of data/moves.json, read once. */
@@ -584,11 +601,18 @@ private:
 	bool FaceLineUp(FVector& Pos, FRotator& Rot, float& FOV, float& Focus);
 	USceneComponent* AddRealVehicle(USceneComponent* Parent, const FString& Id, const FVector& Loc, const FRotator& Rot, bool bBroken = false);
 	void AddRealLamps(USceneComponent* Vehicle, const FString& Id, float Head, float Tail, float Cabin);
-	void AddRealRoadTile(USceneComponent* Parent, float X, float Y);
+	void AddRealRoadTile(USceneComponent* Parent, float X, float Y, float Under = 21.f);
 	void AddRealTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale);
 	TSharedPtr<FWRSequence> BuildRealCrash();
 	void AddOpeningSubs(FWRSequence& S, bool bToVoice = false);
-	void AddRadioSubs(FWRSequence& S, float Crash);
+	/** Puts a line of data/radio_lines.json at this second. Returns when it has been said. */
+	float Say(FWRSequence& S, const FString& Id, float At);
+	float VoicePan(const FString& Who) const;
+	float LeaverT = 0.f;
+	/** The shot of the last picture, to notice a cut. */
+	int32 SeqCamWas = INDEX_NONE;
+	/** The wreck opening plays: the snow comes thick and hard. */
+	bool bRealStorm = false;
 	/** An acted intro written as data, data/intro_<opening>.json (WRIntro.cpp). Null if this opening has none. */
 	TSharedPtr<FWRSequence> BuildIntro(const FString& OpeningId);
 	void BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMap<FString, USceneComponent*>& Named, const FWRSetHooks* Hooks = nullptr);

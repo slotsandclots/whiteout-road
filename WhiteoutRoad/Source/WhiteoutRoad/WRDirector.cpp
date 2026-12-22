@@ -1265,7 +1265,7 @@ void AWRDirector::UpdateSnow(float Dt)
 		{
 			// nothing right in front of the lens; further off, small, and longer the faster it goes past
 			const FVector To = CamPos - P, Go = (Wind + FVector(0, 0, -F.Speed)) * 0.55f;
-			const float Size = 0.015f * (0.7f + 0.6f * FMath::Frac(i * 0.618f)) * FMath::SmoothStep(110.f, 260.f, (float)To.Size());
+			const float Size = (bRealStorm ? 0.023f : 0.015f) * (0.7f + 0.6f * FMath::Frac(i * 0.618f)) * FMath::SmoothStep(110.f, 260.f, (float)To.Size());
 			if (Size < 0.001f) { P = FVector(0, 0, -10000); }
 			else { SoftFlakes[i]->SetWorldScale3D(FVector(Size * (1.f + (float)Go.Size() / 260.f), Size, 1.f)); SoftFlakes[i]->SetWorldRotation(FRotationMatrix::MakeFromZX(To, Go).Rotator()); }
 		}
