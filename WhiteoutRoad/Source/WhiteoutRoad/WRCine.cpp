@@ -212,7 +212,8 @@ void AWRDirector::UpdateAudio()
 	const float WindVol = W == TEXT("clear") ? 0.45f : (W == TEXT("flurry") ? 0.7f : 1.f);
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	const FString Phase = Game->GetPhase();
-	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort") };
+	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort"),
+		TEXT("n_window"), TEXT("n_walker"), TEXT("n_voice"), TEXT("n_ribbon"), TEXT("n_frequency"), TEXT("r_walker"), TEXT("r_standing"), TEXT("r_grey_coats") };
 	bTense = false;
 	if (!bEnding && S.Choices.Num() > 1 && Game->GetSeenEvents().Num())
 	{
@@ -470,7 +471,7 @@ void AWRDirector::TickSequence(float Dt)
 		{
 			Sub.bStarted = true;
 			const FString File = Sub.File.IsEmpty() ? WRLines::FindVoiceFile(Sub.Line) : Sub.File;
-			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File) : 0.f;
+			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, Sub.File.IsEmpty() ? 1.f : 1.6f) : 0.f;
 			SeqSubNow = Sub.Line.Text;
 			SeqSubLeft = Voice > 0.f ? Voice + 0.3f : FMath::Max(0.5f, Sub.T1 - Sub.T0);
 		}
