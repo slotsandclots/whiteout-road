@@ -167,7 +167,7 @@ def room(name, spec):
         end[person['who']] = {'at': person['at'], 'yaw': person['yaw'], 'move': act['move'], 'moveAt': round(at, 2), **({'mirror': True} if act.get('mirror') else {})}
     for who, new in spec.get('place', {}).items(): end[who] = {**{k: v for k, v in end[who].items() if k in ('at', 'yaw')}, **new}
     # those who are still caught somewhere out of sight come in here once they are free
-    free = {'avalanche': {'gus': {'at': [8640, 215], 'yaw': 200}, 'walt': {'at': [8700, -290, 4], 'yaw': 60}}, 'hospital': {'walt': {'at': [905, 2392], 'yaw': 165}}, 'funeral': {'walt': {'at': [150, 90], 'yaw': 0}}}[name]
+    free = {'avalanche': {'gus': {'at': [8640, 215], 'yaw': 200}, 'walt': {'at': [8700, -290, 4], 'yaw': 60}}, 'hospital': {'walt': {'at': [905, 2392], 'yaw': 165}}, 'funeral': {'walt': {'at': [150, 90], 'yaw': -72}}}[name]
     spots = [end.pop(who, None) or free[who] for who in crew]
     scene = {'on': True, 'opening': name, 'until': spec['until'], **({'then': spec['then']} if 'then' in spec else {}), 'sound': spec['sound'], 'origin': spec['origin'], 'moon': spec['moon'], 'exposure': 0.9, 'fill': spec['fill'], **({'haze': spec['haze']} if 'haze' in spec else {}), **({'voices': [raised(v) for v in spec['voices']]} if 'voices' in spec else {}),
              'car': {'at': [0, 0], 'yaw': 0, 'lamps': 0, 'cabin': 0}, 'player': spec['player'], 'spots': spots, 'shots': spec['shots'], 'dry': spec['dry']}

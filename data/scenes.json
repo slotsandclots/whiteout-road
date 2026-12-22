@@ -2073,7 +2073,7 @@
     {"at": [470, 268], "yaw": 90, "move": "june_door", "moveAt": 12.32},
     {"at": [196, -52], "yaw": 52, "move": "emil_tie", "moveAt": 12.32},
     {"at": [256, 98], "yaw": 205, "move": "irene_tray", "moveAt": 12.32},
-    {"at": [150, 90], "yaw": 0},
+    {"at": [150, 90], "yaw": -72},
     {"at": [282, -136], "yaw": 24, "move": "vivian_case", "moveAt": 12.32}
    ],
    "shots": [
