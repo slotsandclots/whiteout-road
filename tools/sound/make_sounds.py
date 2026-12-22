@@ -330,7 +330,7 @@ def _(): y = modes(.7, [1730, 2960, 4480, 6900], [.32, .2, .12, .06], [1, .7, .4
 
 
 # ------------------------------------------------------------------ the church hall
-@sound('hall', -46, .8, True)
+@sound('hall', -46, 0, True)
 def _():
     """A big cold room with the doors open, and everybody in it breathing in time."""
     n = 26 * SR; g = wander(n, 371, .2, .3, 1.); y = cnoise(n, 372, band(30, 110, -.3)) * (.6 + .4 * g) + .22 * whistle(n, 373, 196 * (.96 + .08 * g), 5) * g ** 2 + .10 * whistle(n, 374, 294 * (.96 + .08 * g), 6) * g ** 3
@@ -357,25 +357,35 @@ def _():
         add(y, murmur(r.uniform(1.5, 2.3), 600 + p, f, f * r.uniform(.72, .84), ((560 * k, 90, 1.), (980 * k, 120, .55), (2500 * k, 200, .16))), .035 * p + .05 * r.uniform(), .2)
     return fade(wet(y, 'hall', .4, 1.2), .02, .8)
 
-def ha(sec, seed, f, vowel):
-    """One beat of a laugh: breath first, then the voice falling out of it."""
-    n = int(sec * SR); u = np.arange(n) / n; r = rng(seed); hz = f * (1.06 - .2 * u) * (1 + .015 * wander(n, seed, 30, -1, 1)); ph = np.cumsum(hz) / SR; y = np.zeros(n)
-    for h in range(1, int(4800 / f)): y += np.sin(TAU * h * ph + h * h) / h ** .8 * sum(v / (1 + ((f * h - c) / (b * .6)) ** 2) for c, b, v in vowel)
-    w = r.normal(size=n); air = unit(sum(v * sosfilt(butter(1, [c * .8, min(c * 1.2, SR * .45)], 'band', fs=SR, output='sos'), w) for c, b, v in vowel))
-    return y / rms(y) * np.clip((u - .22) / .2, 0, 1) * np.clip((1 - u) / .5, 0, 1) ** 1.3 + .55 * air * np.minimum(1, u / .1) * (1 - u) ** 1.2
-
-@sound('di_laugh', .5, .8)
+@sound('phone', -30, .2, True)
 def _():
-    """A whole diner laughing, warmly. In the last second they fall into step, and at 4.7 seconds all of them stop. WRMoments.cpp stops them in the picture at the same time."""
-    stop = 4.7; y = zeros(5.2); people = ((128, 0., 4.9, 1.), (104, .12, 4.4, .9), (146, .3, 5.3, .7), (232, .05, 5.1, .95), (118, .45, 4.7, .6))
-    for i, (low, at, pace, loud) in enumerate(people):
-        r = rng(700 + i); k = r.uniform(.94, 1.12) * (1.13 if low > 200 else 1.); vowel = ((720 * k, 110, 1.), (1230 * k, 140, .6), (2600 * k, 220, .22), (3500 * k, 300, .1)); beat = 0; run = int(r.integers(6, 10))
-        while at < stop - 1.25:
-            u = beat / run; add(y, ha(.17, 720 + 37 * i + beat, low * (1.75 - .55 * u) * r.uniform(.96, 1.04), vowel), at, loud * (.9 - .45 * u) * r.uniform(.8, 1.1) * .12); at += r.uniform(.94, 1.06) / pace; beat += 1
-            if beat >= run: n = int(.3 * SR); add(y, bp(r.normal(size=n), 900 * k, 3800) * np.sin(np.pi * np.arange(n) / n) ** 2, at, .05 * loud); at += .38; beat = 0; run = int(r.integers(5, 9))
-        for b in range(6): add(y, ha(.17, 900 + 11 * i + b, low * (1.62 - .05 * b), vowel), stop - 1.2 + .2 * b, loud * .1)
-    y[int(stop * SR):] = 0
-    return fade(wet(y, 'room', .22, .1), .02, .1)
+    """A pay phone nobody should be able to ring: two brass bells and a clapper, two seconds of it and four without."""
+    n = 6 * SR; k = np.zeros(n); r = rng(801)
+    for i in range(40): f = (1096, 2790, 4480) if i % 2 else (1318, 3350, 5210); ring_add(k, modes(.9, f, [.42, .2, .09], [1, .55, .3], 802 + i % 2) * r.uniform(.85, 1.), .05 + i / 20.)
+    return wet_loop(k, 'forest', .2)
+
+@sound('dryers', -37, .5, True)
+def _():
+    """Six dryers in a warm room: motors, the drums going round, and a zip that comes over the top each time."""
+    n = 12 * SR; y = .35 * csine(n, 58) + .25 * csine(n, 117, 1) + .8 * cnoise(n, 811, band(60, 500, -.6)) * wander(n, 812, 1., .75, 1.) + .2 * cnoise(n, 813, band(500, 2600, -.8)); k = np.zeros(n); r = rng(814)
+    for d, turns in enumerate((10, 11, 9)):
+        for i in range(turns): at = 12. * i / turns + .3 * d; ring_add(k, modes(.25, [74 + 9 * d, 148, 260], [.08, .05, .03], [1.4, .7, .3], 815 + d) * r.uniform(.6, 1.), at); ring_add(k, modes(.05, [2100 + 300 * d, 4100], [.012, .008], [.5, .3], 818 + d) * r.uniform(.1, .7), at + .09)
+    return y / rms(y) + 1.1 * k / rms(k)
+
+@sound('belt', -34, .2, True)
+def _():
+    """The other noise the car makes: a belt that has begun to go, slapping once a turn, with a dry chirp now and then."""
+    n = 8 * SR; k = np.zeros(n); r = rng(821)
+    for i in range(44):
+        at = 8. * i / 44 + r.uniform(-.008, .008); m = int(.05 * SR); ring_add(k, bp(rng(822 + i).normal(size=m), 500, 3200) * env(m, .001, .012) * r.uniform(.6, 1.), at)
+        if r.uniform() < .4: ring_add(k, .5 * squeak(.09, 870 + i, 1500, 1750), at + .02)
+    return k
+
+@sound('bell', .6, .3)
+def _():
+    """A church bell close by, in a tower with snow on it. One stroke."""
+    y = modes(7., [147, 294, 352, 441, 588, 882, 1190], [3.4, 2.6, 1.9, 1.7, 1.3, .8, .5], [.8, 1., .7, .5, .6, .35, .2], 831); n = int(.05 * SR); add(y, bp(rng(832).normal(size=n), 400, 3500) * env(n, .001, .012), 0, .7)
+    return fade(wet(y, 'forest', .35, .5), .001, 1.5)
 
 @sound('chair', .36, .4)
 def _(): y = zeros(1.1); add(y, creak(.62, 395, 130, 165, .8), 0, 1.); n = int(.6 * SR); add(y, bp(rng(396).normal(size=n), 700, 3200) * np.sin(np.pi * np.arange(n) / n) ** .5 * wander(n, 3961, 30, .2, 1.), 0, .3); add(y, board_step(397, 100), .6, .6); return fade(wet(y, 'hall', .5, 1.5), .01, .6)
@@ -474,11 +484,11 @@ def main():
     os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(SOUNDS); path = os.path.join(OUT, 'index.json')
     unknown = [n for n in names if n not in SOUNDS]
     if unknown: sys.exit('No such sound: ' + ', '.join(unknown))
-    index = json.load(open(path)) if os.path.exists(path) and sys.argv[1:] else {}
+    old = json.load(open(path)) if os.path.exists(path) else {}; index = dict(old) if sys.argv[1:] else {}
     with multiprocessing.Pool() as pool:
         for name, sec, gain, wide in pool.imap_unordered(render, names):
             index[name] = dict(gain=gain, wide=wide); print(f"{name:12s} {sec:6.2f} s  gain {gain:.3f}{'  TOO LOUD' if gain > 1.06 else ''}", flush=True)
-    index = {k: index[k] for k in SOUNDS if k in index}
+    index = {**{k: index[k] for k in SOUNDS if k in index}, **{k: v for k, v in old.items() if k not in SOUNDS and os.path.exists(os.path.join(OUT, k + '.wav'))}} # the ones that are not made here stay
     with open(path, 'w', newline='\n') as f: json.dump(index, f, indent=0); f.write('\n')
     print(f"{len(index)} sounds, {sum(os.path.getsize(os.path.join(OUT, k + '.wav')) for k in index) / 1e6:.1f} MB")
 

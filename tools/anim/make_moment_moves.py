@@ -365,6 +365,9 @@ M['sit_up_at'] = seated(2.4, BENCH, 56, lean=still(2.4, 4), bend=key((0, 14), (1
 # Quite still, the eyes on the place across the table. Holds.
 M['sit_stare'] = seated(2.0, BENCH, 56, lean=still(2, 3), bend=still(2, 10), head=key((0, 6, 0), (1.2, 10, 0), (2, 10, 0)), **cup(2, 84))
 # Turned to somebody on their right, and staying on them. Holds.
+# Down to the fork beside the plate, takes hold of it, and only then looks up at whoever sits across. Holds.
+M['sit_fork'] = seated(4.0, BENCH, 56, lean=key((0, 5), (1.2, 9), (4, 8)), bend=key((0, 14), (1.2, 18), (2.6, 12), (4, 12)), head=key((0, 6, 0), (0.8, 30, -8), (2.0, 30, -8), (3.0, -2, 0), (4, -2, 0)),
+    **dict(cup(4, 84), handR=key((0, -6, 37, 84), (1.2, -12, 40, 80), (4, -12, 40, 80))))
 M['sit_look'] = seated(2.2, BENCH, 56, lean=still(2.2, 4), bend=key((0, 14), (1, 8), (2.2, 8)), twist=key((0, 0), (1.0, 18), (2.2, 18)), head=key((0, 6, 0), (0.8, 0, 44), (2.2, 0, 46)), **cup(2.2, 84))
 # The bell, for somebody on a bench with their back to the door: round over the right shoulder, at the same moment as the ones on the stools. Holds.
 M['sit_turn'] = seated(3.0, BENCH, 56, lean=still(3, 3), bend=key((0, 14), (0.8, 6), (3, 6)), twist=key((0, 0), (0.35, 0), (0.95, 34), (3, 34)), head=key((0, 26, 0), (0.3, 6, 0), (0.95, 0, 62), (3, 0, 62)), **cup(3, 84, 34))
