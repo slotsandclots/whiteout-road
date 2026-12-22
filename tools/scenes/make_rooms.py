@@ -45,7 +45,7 @@ ROOMS = {
         'origin': [0, 420000, 4], 'until': 'dilemma', 'then': 'church_steps', 'moon': 0.13, 'fill': [-30, 20, 0.3],
         'part': lambda at: True, 'player': [-146, -14],
         'shots': [
-            {'from': [-66, -18, 98], 'look': [330, 24, 160], 'fov': 70},
+            {'from': [-66, -18, 98], 'look': [330, 24, 72], 'fov': 70},
             {'from': [40, 74, 138], 'look': [240, -50, 100], 'fov': 56},
             {'from': [10, 40, 150], 'look': [360, -20, 146], 'fov': 58},
             {'from': [560, -120, 172], 'look': [120, 40, 140], 'fov': 62}],

@@ -42,7 +42,7 @@ struct FMoKey
 /** Something in somebody's hands, until they let go of it. */
 struct FMoProp
 {
-	enum EKind { Rifle, Can, Flare, Bag, Bar, Pot, Coats, Coat, PieBox } Kind = Rifle;
+	enum EKind { Rifle, Can, Flare, Bag, Bar, Pot, Coats, Coat, PieBox, Fork } Kind = Rifle;
 	TWeakObjectPtr<USceneComponent> G;
 	float From = -1.e6f, DropT = 1.e6f;
 	FVector DropAt = FVector::ZeroVector;
@@ -644,6 +644,11 @@ void AWRDirector::HoldProp(FMoPlayer* P, int32 Kind, float From, float DropT, co
 		Box(G, FVector(0, 0, -44), FVector(9, 45, 82), Cloth); Box(G, FVector(0, 0, -84), FVector(11, 50, 8), Cloth * 0.8f);
 		for (const float Y : { -25.f, 25.f }) { Box(G, FVector(1, Y, -34), FVector(10, 11, 62), Cloth * 0.9f, FRotator(0, 0, Y > 0 ? -5.f : 5.f)); }
 	}
+	else if (Kind == FMoProp::Fork)
+	{
+		const FLinearColor Bright(0.55f, 0.56f, 0.58f);
+		Box(G, FVector(3, 0, 0), FVector(13, 1.f, 0.5f), Bright, FRotator(-24, 0, 0)); Box(G, FVector(12, 0, -4), FVector(6, 2.6f, 0.5f), Bright, FRotator(-24, 0, 0));
+	}
 	else if (Kind == FMoProp::PieBox) { AddPieBox(G, FVector(4, 0, 2), 180.f, 2); }
 	else { AddShape(G, Cylinder, FVector(0, 0, 22), FRotator::ZeroRotator, FVector(0.022f, 0.022f, 0.62f), Steel); }
 	bCaptureSeq = bWas;
@@ -1129,7 +1134,7 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		const FVector2D Side = At(Seat.X, Seat.Y + 58); // that seat is on the aisle: he has nobody to climb over
 		FMoPlayer* Late = AddPlayer(true, TEXT("latecomer"), TEXT("latecomer"), TEXT("stranger_male"), W(137, -190, 0), 90.f, MoDark, 1.02f);
 		const float In = 3.f;
-		const TArray<FVector2D> Way = { MoFlat(O) + DiDoor, MoFlat(O) + DiInside, At(Seat.X - 90, 214), Side };
+		const TArray<FVector2D> Way = { MoFlat(O) + DiDoor, MoFlat(O) + DiInside, At(250, 206), At(Seat.X - 90, 214), Side };
 		SwingDoor(S, In + 0.4f, In + 3.f);
 		MoGo(*Late, In - 0.6f, Way, 96.f);
 		const float There = MoArrive(In - 0.6f, Late->At, Way, 96.f);
@@ -1138,6 +1143,7 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		MoAct(M, *Late, There + 0.8f, TEXT("bench_in"), true, 0.f, 1.f, Seat.Z == 0.f);
 		const float Down = There + 0.8f + 3.f;
 		MoAct(M, *Late, Down + 0.6f, TEXT("sit_fork"), true, 0.3f);
+		HoldProp(Late, FMoProp::Fork, Down + 0.9f); // off the table, as the hand comes to it
 		for (int32 i = 0; i < Party.Num(); ++i) { TurnTo(*Party[i], DiSeatOf(i), Down - 0.5f + 0.17f * i, Seat.X, Seat.Y); }
 		S.Length = Down + 5.6f;
 		Still(0.f, FVector(1060, 235, 135), FVector(140, 120, 115), 58.f);
@@ -1198,7 +1204,7 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		for (FMoPlayer* P : Party) { if (P != Party[0] && !Here.Contains(P->Who)) { Sits = P; } }
 		if (!Sits) { return; }
 		SitAt(*Sits, 3); Lay(3); Lay(1);
-		const FVector2D Stand[8] = { At(652, 186), At(540, 214), At(716, 206), At(470, 176), At(600, 262), At(410, 220), At(520, 288), At(350, 180) };
+		const FVector2D Stand[8] = { At(652, 186), At(540, 214), At(420, 226), At(478, 170), At(612, 276), At(410, 220), At(520, 288), At(350, 180) };
 		const FVector2D Look[8] = { At(502, -196), At(708, -214), At(448, -232), At(420, -160), At(812, -262), At(476, -278), At(850, -200), At(390, -250) };
 		const float Cut = 11.5f;
 		SwingDoor(S, 4.4f, Cut + 0.2f);
@@ -1208,7 +1214,9 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 			if (P == Sits) { continue; }
 			const FVector2D S0 = Stand[k % 8], Out = Look[k % 8];
 			Clear(*P, S0, MoYaw(S0, At(576, 44)));
-			const float T = k ? 2.4f + 0.7f * k : 7.6f; // you are the last to go
+			int32 Ahead = 0; // the nearest to the door first, and you last
+			for (int32 i = 1; i < Party.Num() - 1; ++i) { if (Stand[i % 8].X < S0.X) { ++Ahead; } }
+			const float T = k ? 3.1f + 0.75f * Ahead : FMath::Max(7.6f, 3.6f + 0.75f * (Party.Num() - 2));
 			MoGo(*P, T, { At(FMath::Min(480., S0.X - O.X - 40), 214), MoFlat(O) + DiInside, MoFlat(O) + DiDoor, At(150, -260) }, 128.f);
 			MoPlace(*P, Cut, Out, MoYaw(Out, At(600, 40)));
 			++k;
@@ -1251,7 +1259,7 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		// the can by the door, and the man at the counter who does not turn round
 		MoAct(M, *Regular, 13.2f, TEXT("stool_nod"), true, 0.4f);
 		MoAct(M, *Waitress, 12.6f, TEXT("pot_stand"), false, 0.6f);
-		const FVector2D Going[8] = { At(122, 178), At(178, 132), At(222, 176), At(122, 112), At(236, 128), At(172, 206), At(70, 130), At(270, 160) };
+		const FVector2D Going[8] = { At(122, 178), At(178, 132), At(222, 176), At(122, 112), At(290, 190), At(172, 206), At(70, 130), At(270, 160) };
 		for (int32 i = 0; i < Party.Num(); ++i) { MoPlace(*Party[i], 12.6f, Going[i % 8], MoYaw(Going[i % 8], At(44, 232))); }
 		Keep(12.6f, FVector(566, 326, 148), FVector(120, 236, 92), 56.f);
 	}
@@ -1262,10 +1270,20 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		const float Cut = 6.6f;
 		Eating();
 		SwingDoor(S, 1.5f, Cut + 0.3f);
-		for (int32 i = 0; i < Party.Num(); ++i)
+		// whoever is nearest to the door goes first, and the others come round by the aisle: nobody walks through anybody
+		TArray<FMoPlayer*> Line;
+		for (FMoPlayer* P : Party)
 		{
-			FMoPlayer& P = *Party[Party.Num() - 1 - i]; // whoever came in last is nearest to the door
-			MoGo(P, 1.1f + 0.75f * i, { MoFlat(O) + DiInside, MoFlat(O) + DiDoor, At(150, -300) }, 128.f);
+			int32 n = 0;
+			while (n < Line.Num() && FVector2D::Distance(Line[n]->At, MoFlat(O) + DiInside) <= FVector2D::Distance(P->At, MoFlat(O) + DiInside)) { ++n; }
+			Line.Insert(P, n);
+		}
+		for (int32 i = 0; i < Line.Num(); ++i)
+		{
+			FMoPlayer& P = *Line[i];
+			TArray<FVector2D> Way = { MoFlat(O) + DiInside, MoFlat(O) + DiDoor, At(150, -300) };
+			if (P.At.X > O.X + 340) { Way.Insert(At(300, 200), 0); }
+			MoGo(P, 1.1f + 0.75f * i, Way, 128.f);
 			P.Until = Cut;
 		}
 		const FTransform Car = CarPlace(MomentStage);
@@ -1292,7 +1310,7 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		// near enough to count; then the faces that are counting; then past it, to the lamps
 		const FVector Near = Paper + (Eye - Paper).GetSafeNormal() * 52.f;
 		MoStill(MoCut(S, Cut, Near, Near, Paper, Paper, 34.f, 0.f)).Stop = 8.f;
-		const FVector Hood = Car.TransformPosition(FVector(Seat.X + 176, -26, Seat.Z + 66)), Faces = Car.TransformPosition(FVector(Seat.X, -4, Seat.Z + 64));
+		const FVector Hood = Car.TransformPosition(FVector(Seat.X + 172, 6, Seat.Z + 63)), Faces = Car.TransformPosition(FVector(Seat.X, -4, Seat.Z + 64));
 		MoStill(MoCut(S, 9.8f, Hood, Hood, Faces, Faces, 44.f, 0.f));
 		FWRSeqCam& Glass = MoStill(MoCut(S, 12.2f, Eye, Eye, FMath::Lerp(Eye, Far, 0.3f) - FVector(0, 0, 14), Far, 50.f, 0.f));
 		Glass.Focus = 640.f; Glass.Stop = 4.f;
@@ -2468,7 +2486,7 @@ void AWRDirector::BoxOutcome(FWRSequence& S, const FVector& C, const FString& Ch
 			if (!i) { You = P; }
 			MoAct(*Moment, *P, T - 1.3f * i, TEXT("eat_box"), false, 0.f, 0.94f + 0.05f * (i % 3));
 			P->Keys.Last().In = 0.f;
-			HoldProp(P, FMoProp::PieBox, T);
+			HoldProp(P, FMoProp::PieBox, T); HoldProp(P, FMoProp::Fork, T);
 		}
 		return You;
 	};
