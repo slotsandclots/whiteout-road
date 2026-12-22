@@ -4,6 +4,7 @@
   "scenes": {
     "wreck_talk": {
       "note": "What the survivors say in the wreck opening. There is no narrator. 'when' says where a line belongs: its place follows the picture, so 'start' only spaces the files and the game must not use it.",
+      "talkDb": -3,
       "length": 115,
       "lines": [
         {"id": "talk_toby_like_this", "label": "Toby", "who": "toby", "start": 0, "pauseAfter": 0, "text": "Is it always like this up here?", "voice": "am_michael", "pace": 0.88, "fx": "dry", "when": "aisle shot, 1 s in"},
