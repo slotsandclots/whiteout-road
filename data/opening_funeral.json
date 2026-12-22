@@ -5,20 +5,23 @@
   "unlock": "Reach the coast with nobody else in the car",
   "cinematic": [
     "@emil We brought nothing into this world.",
-    "@june They came, Dad. At the back.",
+    "@june They came, Dad. For Grandad.",
     "@conrad I saw.",
-    "@june It's been nine years. Are you going to say hello?",
-    "@conrad After.",
+    "@june Are you going to say hello?",
+    "@conrad Nine years. It'll keep.",
     "@emil In the midst of life we are in death.",
     "@june Dad. Look at the windows.",
     "@conrad It's only snow.",
     "@june Then why can't I see out?",
     "@emil Stay in your seats, please. It's only the power.",
     "@june Get up. Dad, get up!",
+    "@june Dad, open it! They're still coming!",
+    "@conrad No. Stay with me.",
     "@conrad Where are you? Answer me!",
     "@conrad Nine years. Don't you dare.",
     "@emil Hold still. I've done this before.",
-    "@june The bell rope's on the floor."
+    "@june There's nobody on the rope.",
+    "@conrad No. That's the tower moving."
   ],
   "firstClick": "Stand up",
   "start": {
