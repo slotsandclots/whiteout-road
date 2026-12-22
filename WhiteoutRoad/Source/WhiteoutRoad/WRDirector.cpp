@@ -157,6 +157,7 @@ void AWRDirector::BeginPlay()
 		PP.bOverride_AutoExposureApplyPhysicalCameraExposure = true; PP.AutoExposureApplyPhysicalCameraExposure = false;
 		PP.bOverride_AutoExposureBias = true; PP.AutoExposureBias = 0.1f;
 		PP.bOverride_VignetteIntensity = true; PP.VignetteIntensity = 0.6f;
+		PP.bOverride_MotionBlurAmount = true; PP.MotionBlurAmount = 0.f; PP.bOverride_MotionBlurMax = true; PP.MotionBlurMax = 2.5f; // on for films only: see TickSequence
 		PP.bOverride_BloomIntensity = true; PP.BloomIntensity = 1.5f;
 		// the look: a little drained and cold, grain, a soft frame
 		PP.bOverride_ColorSaturation = true; PP.ColorSaturation = FVector4(0.86f, 0.88f, 0.92f, 1.f);
@@ -1229,6 +1230,7 @@ void AWRDirector::UpdateCamera(float Dt)
 			if (UCineCameraComponent* Cine = Cast<UCineCameraComponent>(Cam))
 			{
 				Cine->FocusSettings.ManualFocusDistance = FocusDistance;
+				Cine->PostProcessSettings.MotionBlurAmount = Seq.IsValid() ? 0.4f : 0.f;
 				Cine->CurrentAperture = Aperture;
 			}
 		}
