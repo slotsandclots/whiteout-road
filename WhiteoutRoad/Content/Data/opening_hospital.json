@@ -1,0 +1,412 @@
+{
+  "id": "hospital",
+  "title": "The Hospital",
+  "stage": "town_street",
+  "unlock": "Lose a companion to sickness",
+  "cinematic": [
+    "A ceiling. A drip bag, empty, turning slowly on its hook. You have been asleep for longer than you meant to be.",
+    "St. Brennock's, third floor. The beds on either side are stripped to the mattress. On the whiteboard somebody has written ALL PATIENTS OUT BY 6, and underlined it. The clock says ten past nine.",
+    "Snow has come in through a broken window and lies along the corridor in a clean white line. There are wheel tracks in it, and footprints. All of them lead away from you.",
+    "The lights sink to brown, think about it, and come back. Far below, a generator is coughing. Somewhere on this floor a call bell starts to ring."
+  ],
+  "firstClick": "Pull out the drip",
+  "start": {
+    "res": {
+      "food": 3,
+      "water": 8,
+      "med": 5
+    }
+  },
+  "survivors": {
+    "title": "Who they left",
+    "intro": "You follow the bell with one hand on the wall. The evacuation had a list, and the list had mistakes. You find six of them.",
+    "after": "From the stairwell window you can see down into the garage. One ambulance is still there, plugged into the wall, a small green light on its dash.",
+    "next": "Go down to it"
+  },
+  "crew": [
+    {
+      "id": "mara",
+      "look": "A nurse in scrubs under a parka, going bed to bed with a torch in her teeth. Her forearm is splinted with a rolled magazine. The others got on the last helicopter. She says she missed it.",
+      "ask": "\"I'm a nurse. I'm useful.\" Mara looks at the ambulance, not at you. \"I didn't miss that helicopter. I hid from it, because it meant going outside. Don't ask me to be brave twice.\"",
+      "ledgerLeft": "Left at St. Brennock's. She went back upstairs to the people who could not be moved.",
+      "epilogues": [
+        {
+          "id": "mara_treated",
+          "if": {
+            "pflagMin": {
+              "treated": 1
+            },
+            "bondMin": 1
+          },
+          "text": "Mara walks straight past the rest tents into the field hospital and asks where they need hands. She works two days without sleeping. When she finally does, it is with the light on."
+        },
+        {
+          "id": "mara_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "Mara hugs you once, hard, and is embarrassed by it. Months later a letter arrives from a clinic inland. It says only: \"I stood a night watch here last week. Thought you should know.\""
+        },
+        {
+          "id": "mara_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Mara gives her statement to the camp registrar in a flat voice. She leaves the line for who she travelled with blank."
+        },
+        {
+          "id": "mara_mid",
+          "if": {},
+          "text": "Mara writes down every patient she can remember from the fourth floor, with bed numbers. She hands the list to a marshal and asks who is going back. He takes the list."
+        }
+      ]
+    },
+    {
+      "id": "sam",
+      "name": "Sam Whitlock",
+      "short": "Sam",
+      "age": 38,
+      "role": "Dialysis patient, once on the radio",
+      "skill": "negotiator",
+      "flaw": "frail",
+      "needsFreed": false,
+      "refuses": [],
+      "look": "A thin man in a cardigan beside a dead dialysis machine, reading the evacuation notice aloud to an empty ward. You know the voice. Half the county used to drive to work with it.",
+      "ask": "\"Sam Whitlock, good morning, wherever you are.\" The voice is perfect. The hand on the ambulance door is not. \"I'm due on the machine tomorrow. I won't pretend otherwise. But people open doors for this voice.\"",
+      "boardText": "Sam has to be lifted over the step. His ankles are swollen tight and his skin is hot through the cardigan.",
+      "boardFx": [
+        {
+          "op": "hurt",
+          "who": "actor",
+          "kind": "sick"
+        }
+      ],
+      "ledgerLeft": "Left at St. Brennock's. He signed off properly, with the time and the temperature.",
+      "epilogues": [
+        {
+          "id": "sam_watch",
+          "if": {
+            "pflagMin": {
+              "stoodWatch": 1
+            },
+            "bondMin": 1
+          },
+          "text": "Sam gets a chair and a working machine on the hospital ship. He asks for the night slot, since you got him used to sitting up. He spends it reading out the names of the missing over the ship's radio, slowly, so nobody has to ask twice."
+        },
+        {
+          "id": "sam_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "Sam talks the harbour office out of a transmitter. At six the next morning every radio in the camp says good morning. He plays one song, for the driver of an ambulance, and does not say why."
+        },
+        {
+          "id": "sam_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "A nurse wheels Sam toward the ship. He tells her the whole journey in that warm, easy voice, and he leaves you out of it."
+        },
+        {
+          "id": "sam_mid",
+          "if": {},
+          "text": "Sam is carried aboard on a stretcher with a tag on his wrist. He asks what time it is. Someone tells him. He says it again, properly, to nobody."
+        }
+      ]
+    },
+    {
+      "id": "irene",
+      "look": "An older woman with a silver braid, in a hospital gown and somebody's overcoat, boiling water for tea on a specimen burner. Her chart says pneumonia. She has set out five cups.",
+      "ask": "\"They fed us toast for nine days. Toast.\" Irene stops to cough, and it takes a while. \"I've fed forty truckers out of one pot. Get me out of here and I'll make whatever you have last.\"",
+      "boardText": "Irene climbs in by herself and will not be helped. The breath she brings with her is wet and short.",
+      "boardFx": [
+        {
+          "op": "hurt",
+          "who": "actor",
+          "kind": "sick"
+        }
+      ],
+      "ledgerLeft": "Left at St. Brennock's. She filled your flask before you went."
+    },
+    {
+      "id": "toby",
+      "look": "A boy of about fifteen with a drip stand for a walking stick, emptying a vending machine through a hole he did not make by accident. He was in for his appendix. Nobody came to sign him out.",
+      "ask": "\"I don't take up much room.\" Toby holds his side when he laughs. \"They had me on no food before the operation. Then there wasn't an operation. So, you know. I could eat.\"",
+      "boardText": "Toby folds himself into the corner behind the seats. He has not had a meal in two days, and he watches where the food goes.",
+      "boardFx": [
+        {
+          "op": "hunger",
+          "who": "actor",
+          "n": 1
+        }
+      ],
+      "ledgerLeft": "Left at St. Brennock's. Fifteen years old. He went back in to wait for his mother."
+    },
+    {
+      "id": "agnes",
+      "name": "Agnes Bello",
+      "short": "Agnes",
+      "age": 71,
+      "role": "Retired pharmacist",
+      "skill": "medic",
+      "flaw": "liar",
+      "needsFreed": false,
+      "refuses": [
+        "walt"
+      ],
+      "look": "A small, upright woman in a buttoned coat, visiting hours badge still on, writing in the pharmacy ledger. She closes it when your light reaches the page.",
+      "ask": "\"Forty-four years behind that counter. I know every dose in the building.\" Agnes has a handbag on each arm. She arrived with one. \"I came to sit with a friend. The friend has no more need of me.\"",
+      "refuseText": "\"That man has been at my shelves. Ask him where the morphine went.\" Agnes will not sit in a car with Walt. Walt looks at the second handbag and says nothing. One of them stays.",
+      "ledgerLeft": "Left at St. Brennock's. She straightened her badge and went back to the counter.",
+      "epilogues": [
+        {
+          "id": "agnes_treated",
+          "if": {
+            "pflagMin": {
+              "treated": 1
+            },
+            "bondMin": 1
+          },
+          "text": "Agnes empties the second handbag onto a table in the medical tent. Morphine, insulin, everything the hospital thought it had lost. \"I was keeping it safe,\" she says. For once somebody believes her, and for once it is nearly true."
+        },
+        {
+          "id": "agnes_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": "Agnes runs the camp dispensary from a folding table. She takes you aside to tell you who really emptied the hospital shelves. Then she asks you to check her count every evening, and you do."
+        },
+        {
+          "id": "agnes_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": "Agnes tells the registrar she travelled alone, and that she has nothing to declare. The handbag clinks when she picks it up."
+        },
+        {
+          "id": "agnes_mid",
+          "if": {},
+          "text": "Agnes gives her occupation as pharmacist and her age as sixty-four. She walks to the ferry with a handbag on each arm and does not let anyone carry either."
+        }
+      ]
+    },
+    {
+      "id": "walt",
+      "role": "Bus driver, drying out",
+      "needsFreed": true,
+      "look": "Behind the wired glass of the locked ward, a heavy man in a hospital robe and work boots. Nine days dry, says the board by his bed. He lays his palm flat on the glass and leaves it there.",
+      "ask": "Walt has his ear to the ambulance bonnet before he has his coat done up. \"She's running rich. I can keep her going.\" His hands shake until they are on the engine. \"That's what I'm good for.\"",
+      "boardText": "Walt sweats through his shirt before the doors are shut. He has not slept since they locked him in.",
+      "boardFx": [
+        {
+          "op": "tired",
+          "who": "actor"
+        }
+      ],
+      "ledgerLeft": "Left at St. Brennock's. You let him out of one locked door and shut another.",
+      "ledgerPinned": "Still behind the glass of the locked ward when the power went. You had one door's worth of light and spent it elsewhere."
+    }
+  ],
+  "cars": [
+    {
+      "id": "ambulance",
+      "label": "Ambulance",
+      "seats": 4,
+      "cargo": 54,
+      "fuel": 10,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [
+        "blankets"
+      ],
+      "arrival": "The ambulance comes down the hill road with its siren broken and its lights still turning, and people at the gate start clearing a path before they know who is in it.",
+      "desc": "A county ambulance, high and white and square, with blankets folded on the stretcher. Seats four besides you."
+    }
+  ],
+  "dilemma": {
+    "title": "The last of the power",
+    "text": [
+      "In the basement the generator is shaking itself off its bolts. Mara reads the panel by torchlight. \"There's enough left for one circuit. One door. After that this building is a cold box.\"",
+      "Three switches, labelled in marker. LOCKED WARD. PHARMACY. GARAGE. Upstairs, a flat hand begins to knock on glass, slow and regular.",
+      "The needle drops while you are looking at it."
+    ],
+    "choices": [
+      {
+        "id": "ward",
+        "label": "Open the locked ward",
+        "hint": "Walt gets out. The garage door has to be cranked by hand.",
+        "frees": [
+          "walt"
+        ],
+        "actions": -1,
+        "cine": "scene",
+        "text": "The lock lets go with a sound like a dropped spoon. Walt comes down four flights in the dark, holding the rail with both hands. \"I'd stopped knocking for me,\" he says. \"I just didn't want it to be quiet.\"",
+        "fx": [
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "pharmacy",
+        "label": "Open the pharmacy",
+        "hint": "Medicine. Nobody opens the ward.",
+        "text": "The shutter climbs halfway and dies there. You go under it on your stomach and sweep the shelves into a pillowcase. When you stand up the building is black from top to bottom. The knocking goes on a while longer.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "med",
+            "n": 5
+          },
+          {
+            "op": "morale",
+            "n": -1
+          }
+        ]
+      },
+      {
+        "id": "garage",
+        "label": "Open the garage door",
+        "hint": "More time to load, and the fuel pump runs. Nobody opens the ward.",
+        "actions": 1,
+        "text": "The big door rolls up on a wall of blowing snow. For half a minute the fuel pump by the ramp has power too, and you hold the nozzle until it stops. Then the lights go. Nobody mentions the knocking.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "fuel",
+            "n": 3
+          },
+          {
+            "op": "morale",
+            "n": -1
+          }
+        ]
+      }
+    ]
+  },
+  "carReveal": "You go down to the garage by the handrail. {carDesc} The keys are on a hook with a paper tag: RETURN WITH FULL TANK. Not everyone is going to fit.",
+  "salvage": {
+    "title": "The dark floors",
+    "actions": 5,
+    "lurchAfter": 3,
+    "intro": "Without power the cold comes down through the building one floor at a time. You can hear pipes bursting above you. There is time to fetch a few things. Not all of them.",
+    "lurch": "A main goes on the second floor. Water comes down the stairwell in a sheet and is already slush when it reaches your boots. In a few minutes those stairs will be ice.",
+    "timeUp": "There is no more time. The stairs have frozen over, and the snow is coming in under the garage door.",
+    "options": [
+      {
+        "id": "kitchen",
+        "label": "Search the hospital kitchen",
+        "cost": 1,
+        "text": "The fridges are open and bare. Behind the flour bins, a case the cooks forgot: soup, pears, custard in tins the size of paint cans.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 9
+          }
+        ]
+      },
+      {
+        "id": "trays",
+        "label": "Go through the ward lockers",
+        "cost": 1,
+        "text": "Get-well baskets. Biscuits, bottled water, a card signed by a whole class. You leave the card.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 5
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "water",
+        "label": "Drain the water coolers",
+        "cost": 1,
+        "text": "Four coolers, one on every floor that still has a floor. You carry the bottles down on your shoulder, two steps at a time.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "water",
+            "n": 12
+          }
+        ]
+      },
+      {
+        "id": "crashcart",
+        "label": "Strip the crash cart",
+        "cost": 1,
+        "text": "Every drawer has a label and every label is true. Dressings, antibiotics, a sealed tray you hope never to open.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "med",
+            "n": 3
+          }
+        ]
+      },
+      {
+        "id": "siphon",
+        "label": "Siphon the generator tank",
+        "cost": 1,
+        "text": "It is no use to the generator now. You fill what cans you can find and try not to look at the ceiling.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "fuel",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "workshop",
+        "label": "Break into the porters' workshop",
+        "cost": 1,
+        "text": "Hose clips, a socket set, chain, the good tape. Somebody's coat is still on the back of the chair.",
+        "fx": [
+          {
+            "op": "res",
+            "res": "scrap",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "fourth",
+        "label": "Go up to the fourth floor",
+        "cost": 2,
+        "text": "The ones who could not be moved. There is nothing to carry down from here. You close the windows, find every blanket there is, and sit with a man who thinks you are his son until he falls asleep. Mara was waiting on the stairs. She saw.",
+        "fx": [
+          {
+            "op": "morale",
+            "n": 2
+          },
+          {
+            "op": "flag",
+            "flag": "fourthFloor"
+          }
+        ]
+      }
+    ]
+  },
+  "boarding": {
+    "intro": "They come down to the garage in slippers and borrowed coats, holding on to the wall and to each other.",
+    "waiting": "Still by the wall",
+    "board": "Get in.",
+    "refuse": "There's no room.",
+    "full": "The ambulance is full. The ones still by the wall look at the stretcher, the seats, the doors. They have been left behind once today already. They know how it goes.",
+    "swapKeep": "{inside} stays. {outside} doesn't come.",
+    "swapOut": "Put {inside} out. {outside} gets in."
+  },
+  "lastLook": {
+    "someone": "You pull out up the ramp. In the mirror: {names}, in the mouth of the garage, lit red by your tail lights. Someone lifts a hand. Then the snow closes, and there is only the road.",
+    "noone": "You pull out up the ramp. In the mirror the hospital stands with every window dark. Nobody is waiting at the door. You keep checking anyway.",
+    "alone": "You pull out alone, in a vehicle built to carry other people. In the mirror: {names}, in the mouth of the garage, watching you go."
+  }
+}

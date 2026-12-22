@@ -122,6 +122,7 @@ void AWRDirector::BeginPlay()
 	bNoIntro = AutoSteps > 0 || !AutoEvent.IsEmpty() || FParse::Param(Cmd, TEXT("WRNoIntro"));
 	FParse::Value(Cmd, TEXT("WRWalkTimeScale="), WalkTimeScale);
 
+	InitProfile();
 	Game = NewObject<UWRGame>(this);
 	{
 		TArray<FString> Places;
@@ -132,11 +133,7 @@ void AWRDirector::BeginPlay()
 	Audio->Init(this);
 	{
 		int32 Index = 0;
-		for (const FWRJ& C : Data->Companions.Arr)
-		{
-			NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S());
-			CoatOf.Add(C[TEXT("id")].S(), Coats[Index++ % UE_ARRAY_COUNT(Coats)]);
-		}
+		for (const FWRJ* C : Data->AllPeople()) { CoatOf.Add((*C)[TEXT("id")].S(), Coats[Index++ % UE_ARRAY_COUNT(Coats)]); }
 	}
 	InitRealWreck();
 	BuildWorld();
@@ -215,17 +212,35 @@ void AWRDirector::NewRun()
 		Seed = Seed % 1000000u + 1u; // short enough to read out and type back in
 	}
 	AutoPolicy = Seed ^ 0x9E3779B9u;
-	Game->NewRun(Data, Seed);
+	FString OpeningId = MenuOpening;
+	static bool bFlagRead = false;
+	if (!bFlagRead) { bFlagRead = true; FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); } // -WROpening=avalanche: the first run only
+	bRecorded = false; NewlyUnlocked.Reset();
+	Game->NewRun(Data, Seed, OpeningId);
+	// only this opening's people: a name from another one could be an ordinary word in these lines
+	NameToId.Reset();
+	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
 	ClearSeqProps();
+	// nothing of the last run's sequence may leak into this one: a skipped line would hold up the first line here, and still be on screen
+	Seq.Reset();
+	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
+	AfterSound.Reset();
+	if (bMenu) { ShowMenuBackdrop(); return; }
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
 	if (!bNoIntro)
 	{
-		// every opening gets its own acted sequence; the wreck is the bus crash
-		Seq = BuildCrashSequence();
+		// the wreck is the bus crash; the others are described in data/intro_<id>.json, or start on their first screen
+		Seq = Game->GetOpeningId() == TEXT("wreck") ? BuildCrashSequence() : BuildIntro(Game->GetOpeningId());
 		SeqTime = 0.f;
-		if (Seq.IsValid()) { JumpSequence(); }
+		if (Seq.IsValid())
+		{
+			// from the start screen the sequence is only built now, long after BeginPlay waited for its materials
+			ReadyRealWreck();
+		}
 	}
 	OnScreenChanged(true);
+	// after the screen has set its own sound and weather: the sequence's are the ones to be left standing
+	if (Seq.IsValid()) { JumpSequence(); }
 }
 
 void AWRDirector::Choose(const FString& Id) { AfterInput([&]() { Game->ActChoice(Id); }, Id); }
@@ -238,6 +253,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	FString Stage = S.Stage;
 	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
 	const bool bEnding = S.Type == EWRScreenType::Ending;
+	if (bEnding) { RecordRun(); }
 	bEndingLayout = bEnding;
 	const bool bFail = bEnding && S.Stage != TEXT("coast");
 
@@ -748,8 +764,9 @@ void AWRDirector::BuildFigures()
 {
 	Figures.Add(TEXT("player"), AddFigure(Root, FVector::ZeroVector, FLinearColor(0.75f, 0.76f, 0.8f)));
 	int32 i = 0;
-	for (const FWRJ& C : Data->Companions.Arr)
+	for (const FWRJ* Person : Data->AllPeople())
 	{
+		const FWRJ& C = *Person;
 		Figures.Add(C[TEXT("id")].S(), AddFigure(Root, FVector::ZeroVector, Coats[i % UE_ARRAY_COUNT(Coats)]));
 		DressFigure(Figures[C[TEXT("id")].S()], C[TEXT("id")].S());
 		++i;
@@ -897,6 +914,46 @@ void AWRDirector::BuildSnow()
 		C->RegisterComponent();
 		SoftFlakes.Add(C);
 	}
+	// the same, large and uneven, for powder: a round spot with cloud noise in it
+	const int32 N = 128;
+	PuffTexture = UTexture2D::CreateTransient(N, N, PF_B8G8R8A8);
+	if (!PuffTexture) { return; }
+	PuffTexture->SRGB = false;
+	FRandomStream Lump(77);
+	float Grid[4][17][17];
+	for (auto& Layer : Grid) { for (auto& Line : Layer) { for (float& V : Line) { V = Lump.FRand(); } } }
+	FColor* Cx = static_cast<FColor*>(PuffTexture->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));
+	for (int32 i = 0; i < N * N; ++i)
+	{
+		const float U = (i % N + 0.5f) / N, V = (i / N + 0.5f) / N;
+		float Noise = 0.f, Amp = 0.5f;
+		for (int32 k = 0; k < 4; ++k, Amp *= 0.55f)
+		{
+			const int32 Cells = 2 << k; // 2, 4, 8, 16
+			const float X = U * Cells, Y = V * Cells;
+			const int32 X0 = FMath::Min((int32)X, Cells - 1), Y0 = FMath::Min((int32)Y, Cells - 1);
+			const float FX = FMath::SmoothStep(0.f, 1.f, X - X0), FY = FMath::SmoothStep(0.f, 1.f, Y - Y0);
+			Noise += Amp * FMath::Lerp(FMath::Lerp(Grid[k][Y0][X0], Grid[k][Y0][X0 + 1], FX), FMath::Lerp(Grid[k][Y0 + 1][X0], Grid[k][Y0 + 1][X0 + 1], FX), FY);
+		}
+		const float R = FVector2D(U - 0.5f, V - 0.5f).Size() * 2.06f, Round = FMath::Square(FMath::Clamp(1.f - R * R, 0.f, 1.f));
+		Cx[i] = FColor(255, 255, 255, FMath::RoundToInt32(255.f * FMath::Clamp(Round * (0.35f + 1.3f * Noise), 0.f, 1.f)));
+	}
+	PuffTexture->GetPlatformData()->Mips[0].BulkData.Unlock();
+	PuffTexture->UpdateResource();
+	PuffPlane = Plane;
+	PuffMaterial = Soft;
+}
+
+UStaticMeshComponent* AWRDirector::AddPuff(USceneComponent* Parent, const FVector& Loc, float Wide, float High, const FLinearColor& Color, float Opacity)
+{
+	if (!PuffMaterial || !PuffPlane || !PuffTexture) { return nullptr; }
+	UStaticMeshComponent* C = AddShape(Parent, PuffPlane, Loc, FRotator::ZeroRotator, FVector(Wide / 100.0, High / 100.0, 1.0), Color, true, false);
+	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(PuffMaterial, this);
+	Mid->SetTextureParameterValue(TEXT("SlateUI"), PuffTexture);
+	Mid->SetScalarParameterValue(TEXT("OpacityFromTexture"), 1.f);
+	Mid->SetVectorParameterValue(TEXT("TintColorAndOpacity"), FLinearColor(Color.R, Color.G, Color.B, Opacity));
+	C->SetMaterial(0, Mid);
+	return C;
 }
 
 // ------------------------------------------------------------------ putting people and the car on a stage
@@ -922,7 +979,7 @@ void AWRDirector::PlacePeople()
 	const TArray<FString> Party = Game->GetPartyIds();
 	const TArray<FString> All = Game->GetAllCompanionIds();
 	const bool bHasCar = Game->HasCar() && CarSeats.Num() > 0;
-	const bool bAtWreck = CurStage == TEXT("bus_wreck");
+	const bool bAtWreck = CurStage == TEXT("bus_wreck") || Game->GetPhase() == TEXT("opening");
 	if (LastPlaceStage != CurStage || CurCine != TEXT("death")) { FigDown.Reset(); }
 	LastPlaceStage = CurStage;
 
@@ -947,6 +1004,11 @@ void AWRDirector::PlacePeople()
 		PlaceReal(TEXT("player"), Pl, INDEX_NONE);
 		// at the wreck the camera is you: a sixth person out of nowhere would only puzzle
 		if (bLookReal && CurStage == TEXT("bus_wreck")) { Pl->SetVisibility(false, true); }
+	}
+	// people who belong to another opening are never on the set
+	for (const auto& Other : Figures)
+	{
+		if (Other.Key != TEXT("player") && !All.Contains(Other.Key) && Other.Value) { Other.Value->SetVisibility(false, true); }
 	}
 	for (int32 i = 0; i < All.Num(); ++i)
 	{
@@ -1040,7 +1102,7 @@ void AWRDirector::UpdateCamera(float Dt)
 	}
 	float FocusDistance = FMath::Max(150.f, (float)FVector::Dist(Pos, Stages.Contains(CurStage) && Stages[CurStage].Shots.Num() ? Stages[CurStage].Origin + Stages[CurStage].Shots[FMath::Clamp(CurShot, 0, Stages[CurStage].Shots.Num() - 1)].Look : Pos + Rot.Vector() * 800.f));
 	float Aperture = 2.8f;
-	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = 1500.f; Aperture = 4.f; }
+	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = SeqFocus; Aperture = 4.f; }
 	else if (bMirror)
 	{
 		// the last look: pulling away from the people left at the bus, seen small in the mirror, lit red
@@ -1088,7 +1150,8 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f)); }
 
 	const FVector CamPos = Camera->GetActorLocation();
-	const FVector Wind(-90.f - 260.f * SnowAmount - ((CurStage == TEXT("car_interior") || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	FVector Wind(-90.f - 260.f * SnowAmount - ((CurStage == TEXT("car_interior") || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
 	const int32 Active = FMath::RoundToInt32(Flakes.Num() * SnowAmount);
 	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
@@ -1113,6 +1176,7 @@ void AWRDirector::UpdateSnow(float Dt)
 			const FVector In = Dry->GetComponentTransform().InverseTransformPosition(P);
 			if (FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f) { P = FVector(0, 0, -10000); }
 		}
+		if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
 		if (bSoft && i < Active && P.Z > -9000.f)
 		{
 			// nothing right in front of the lens; further off, small, and longer the faster it goes past

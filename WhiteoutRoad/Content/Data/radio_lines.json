@@ -16,6 +16,14 @@
         { "id": "wreck_5", "start": 49.0, "pauseAfter": 0, "text": "...ongoing situation. We are no longer able to...", "end": "dead",
           "drop": [ { "word": "We", "len": 0.14, "kind": "static" }, { "word": "longer", "len": 0.12, "kind": "flutter" } ] }
       ]
+    },
+    "checkpoint": {
+      "length": 60,
+      "lines": [
+        { "id": "checkpoint_soldier", "label": "Soldier", "start": 0, "pauseAfter": 0, "text": "Twenty minutes.", "voice": "am_adam", "pace": 1.12, "fx": "glass" },
+        { "id": "checkpoint_radio", "start": 30, "pauseAfter": 0, "text": "...hold all civilian traffic. Do not tell them why. Repeat, do not...", "end": "dead",
+          "drop": [ { "word": "civilian", "len": 0.16, "kind": "flutter" }, { "word": "Repeat", "len": 0.18, "kind": "static" } ] }
+      ]
     }
   }
 }

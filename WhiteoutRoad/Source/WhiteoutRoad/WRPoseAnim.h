@@ -44,7 +44,7 @@ protected:
 /** One movement from data/moves.json: where hips, hands, feet and head are over time. See the note in that file. */
 struct FWRMove
 {
-	enum ETrack { Hips, Lean, TurnBy, Tilt, Bend, Twist, Head, HandL, HandR, ElbowL, ElbowR, PalmL, PalmR, ArmL, ArmR, FootL, FootR, KneeL, KneeR, LegL, LegR, SoleL, SoleR, ChestL, ChestR, Count };
+	enum ETrack { Hips, Lean, TurnBy, Tilt, Bend, Twist, Head, HandL, HandR, ElbowL, ElbowR, PalmL, PalmR, ArmL, ArmR, FootL, FootR, KneeL, KneeR, LegL, LegR, SoleL, SoleR, ChestL, ChestR, ToeL, ToeR, Count };
 	struct FTrack { TArray<float> T; TArray<FVector> V; };
 	float Length = 0.f;
 	FTrack Tracks[Count];
@@ -64,6 +64,8 @@ struct FWRMoveState
 	TSharedPtr<const FWRMove, ESPMode::ThreadSafe> Hold;
 	float HoldTime = 0.f, HoldWeight = 0.f;
 	bool bHoldMirror = false;
+	/** Hold is a movement they come from, not one that repeats. */
+	bool bHoldOnce = false;
 	float WalkTime = 0.f, WalkWeight = 0.f, IdleTime = 0.f;
 	/** How badly they sway while walking and standing, 0 to 1. */
 	float Unsteady = 0.f;

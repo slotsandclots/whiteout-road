@@ -13,13 +13,40 @@ FString UWRGame::DefaultDataDir()
 	return FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Data"));
 }
 
+namespace
+{
+	// An opening without a "crew" uses companions.json as it is. Otherwise each crew entry is laid over the
+	// companion of the same id (one level deep), or is a whole new companion.
+	FWRJ WRCrewOf(const FWRJ& Companions, const FWRJ& Opening)
+	{
+		const FWRJ& Crew = Opening[TEXT("crew")];
+		if (!Crew.Truthy()) { return Companions; }
+		FWRJ Out;
+		Out.Type = FWRJ::EType::Arr;
+		for (const FWRJ& C : Crew.Arr)
+		{
+			FWRJ Merged = Companions.FindId(C[TEXT("id")].S());
+			Merged.Type = FWRJ::EType::Obj;
+			for (int32 i = 0; i < C.Keys.Num(); ++i)
+			{
+				int32 At = INDEX_NONE;
+				for (int32 k = 0; k < Merged.Keys.Num(); ++k) { if (Merged.Keys[k].Equals(C.Keys[i], ESearchCase::CaseSensitive)) { At = k; break; } }
+				if (At != INDEX_NONE) { Merged.Vals[At] = C.Vals[i]; }
+				else { Merged.Keys.Add(C.Keys[i]); Merged.Vals.Add(C.Vals[i]); }
+			}
+			Out.Arr.Add(MoveTemp(Merged));
+		}
+		return Out;
+	}
+}
+
 TSharedPtr<const FWRData> UWRGame::LoadData(const FString& Dir, FString& OutError)
 {
 	TSharedPtr<FWRData> Data = MakeShared<FWRData>();
 	struct FFile { const TCHAR* Name; FWRJ* Target; };
 	const FFile Files[] = {
-		{ TEXT("config"), &Data->Config }, { TEXT("companions"), &Data->Companions }, { TEXT("opening_wreck"), &Data->Opening },
-		{ TEXT("map"), &Data->Map }, { TEXT("events"), &Data->Events }, { TEXT("ending"), &Data->Ending }, { TEXT("scavenge"), &Data->Scavenge } };
+		{ TEXT("config"), &Data->Config }, { TEXT("companions"), &Data->Companions },
+		{ TEXT("map"), &Data->Map }, { TEXT("events"), &Data->Events }, { TEXT("ending"), &Data->Ending }, { TEXT("scavenge"), &Data->Scavenge }, { TEXT("unlocks"), &Data->Unlocks } };
 	for (const FFile& F : Files)
 	{
 		const FString Path = FPaths::Combine(Dir, FString(F.Name) + TEXT(".json"));
@@ -29,7 +56,38 @@ TSharedPtr<const FWRData> UWRGame::LoadData(const FString& Dir, FString& OutErro
 			return nullptr;
 		}
 	}
+	// the openings: only the wreck has to be there
+	for (const TCHAR* Id : { TEXT("wreck"), TEXT("avalanche"), TEXT("checkpoint"), TEXT("hospital"), TEXT("iceroad"), TEXT("funeral") })
+	{
+		const FString Path = FPaths::Combine(Dir, FString(TEXT("opening_")) + Id + TEXT(".json"));
+		if (Data->OpeningIds.Num() && !FPaths::FileExists(Path)) { continue; }
+		FWRJ O;
+		if (!FWRJ::Load(Path, O))
+		{
+			OutError = FString::Printf(TEXT("Could not read or parse %s"), *Path);
+			return nullptr;
+		}
+		Data->Crews.Add(Id, WRCrewOf(Data->Companions, O));
+		Data->Openings.Add(Id, MoveTemp(O));
+		Data->OpeningIds.Add(Id);
+	}
 	return Data;
+}
+
+TArray<const FWRJ*> FWRData::AllPeople() const
+{
+	TArray<const FWRJ*> Out;
+	TSet<FString> Taken;
+	auto TakeAll = [&](const FWRJ& List)
+	{
+		for (const FWRJ& C : List.Arr)
+		{
+			if (!Taken.Contains(C[TEXT("id")].S())) { Taken.Add(C[TEXT("id")].S()); Out.Add(&C); }
+		}
+	};
+	TakeAll(Companions);
+	for (const FString& Id : OpeningIds) { TakeAll(Crews.FindChecked(Id)); }
+	return Out;
 }
 
 // ------------------------------------------------------------------ random numbers (mulberry32)
@@ -655,10 +713,18 @@ void UWRGame::Kill(const FString& Id, const FString& Line, TArray<FString>* Note
 
 // ================================================================== NEW RUN
 
-void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed)
+void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening)
 {
 	D = InData;
 	check(D.IsValid());
+	OpeningId = InOpening;
+	if (!D->Openings.Contains(OpeningId))
+	{
+		if (!OpeningId.IsEmpty()) { UE_LOG(LogWhiteout, Warning, TEXT("Unknown opening '%s'; playing the wreck."), *OpeningId); }
+		OpeningId = TEXT("wreck");
+	}
+	OpeningData = &D->Openings.FindChecked(OpeningId);
+	CrewData = &D->Crews.FindChecked(OpeningId);
 	Seed = InSeed ? InSeed : 1;
 	RngState = Seed;
 	const FWRJ& C = D->Config;
@@ -671,15 +737,21 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed)
 	Car = nullptr; CarCond = C[TEXT("car")][TEXT("maxCondition")].I();
 	Templates.Reset();
 	Party.Reset(); People.Reset(); Ledger.Reset(); Seen.Reset(); RecentDead.Reset(); Guards.Reset(); Watch = 0;
-	Camp.Reset(); bRestNight = false; PendingCost = 0; Over.Reset(); LastStopEvent.Reset();
+	Camp.Reset(); bRestNight = false; PendingCost = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset();
 	Visited.Reset(); Visited.Add(Node);
-	SalvLeft = 0; SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset(); bBoardingStarted = false; Left.Reset(); Queue.Reset();
+	SalvLeft = 0; SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset(); SalvLost.Reset(); SalvTotal = 0; SalvBonus = 0; bSalvLoad = true; bBoardingStarted = false; Left.Reset(); Queue.Reset();
 
 	People.Add(TEXT("player"), NewPerson(TEXT("player"), TEXT("you"), TEXT("You"), FString(), FString()));
-	for (const FWRJ& Comp : D->Companions.Arr)
+	for (const FWRJ& Comp : GetCrew().Arr)
 	{
 		People.Add(Comp[TEXT("id")].S(), NewPerson(Comp[TEXT("id")].S(), Comp[TEXT("short")].S(), Comp[TEXT("name")].S(), Comp[TEXT("skill")].S(), Comp[TEXT("flaw")].S()));
 	}
+	const FWRJ& Start = GetOpening()[TEXT("start")];
+	const FWRJ& OwnRes = Start[TEXT("res")];
+	for (int32 i = 0; i < OwnRes.Keys.Num(); ++i) { Res.Add(OwnRes.Keys[i], OwnRes.Vals[i].I()); }
+	if (Start.Has(TEXT("morale"))) { Morale = Start[TEXT("morale")].I(); }
+	for (const FWRJ& It : Start[TEXT("items")].Arr) { Items.Add(It.S()); }
+	for (const FWRJ& Fl : Start[TEXT("flags")].Arr) { Flags.Add(Fl.S()); }
 	Screen = FWRScreen();
 	Handler = nullptr;
 	Opening();
@@ -689,53 +761,112 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed)
 
 void UWRGame::Opening()
 {
-	const FWRJ& O = D->Opening;
+	const FWRJ& O = GetOpening();
 	Cont(Scene(O[TEXT("title")].S(), O[TEXT("stage")].S(), O[TEXT("cinematic")].Strings(), TEXT("scene")), [this]() { OpenSurvivors(); }, O[TEXT("firstClick")].S());
 }
 
 void UWRGame::OpenSurvivors()
 {
-	const FWRJ& O = D->Opening;
+	const FWRJ& O = GetOpening();
 	TArray<FString> Paras;
 	Paras.Add(O[TEXT("survivors")][TEXT("intro")].S());
-	for (const FWRJ& C : D->Companions.Arr) { Paras.Add(C[TEXT("look")].S()); }
+	for (const FWRJ& C : GetCrew().Arr) { Paras.Add(C[TEXT("look")].S()); }
 	Paras.Add(O[TEXT("survivors")][TEXT("after")].S());
-	Cont(Scene(TEXT("Who's alive"), O[TEXT("stage")].S(), Paras, TEXT("scene")), [this]() { OpenCar(); }, TEXT("Go down to it"));
+	const FWRJ& Sv = O[TEXT("survivors")];
+	Cont(Scene(Sv[TEXT("title")].Truthy() ? Sv[TEXT("title")].S() : FString(TEXT("Who's alive")), O[TEXT("stage")].S(), Paras, TEXT("scene")),
+		[this]() { if (GetOpening()[TEXT("dilemma")].Truthy()) { OpenDilemma(); } else { OpenCar(); } },
+		Sv[TEXT("next")].Truthy() ? Sv[TEXT("next")].S() : FString(TEXT("Go down to it")));
+}
+
+const TArray<FWRJ>& UWRGame::OpenCars() const
+{
+	const FWRJ& Own = GetOpening()[TEXT("cars")];
+	return Own.IsArr() ? Own.Arr : D->Config[TEXT("cars")].Arr;
+}
+
+void UWRGame::TakeCar(const FWRJ& InCar)
+{
+	Car = &InCar;
+	Res.FindOrAdd(TEXT("fuel")) += InCar[TEXT("fuel")].I();
+	for (const FWRJ& It : InCar[TEXT("items")].Arr) { Items.Add(It.S()); }
+}
+
+// The opening's signature choice, on a clock. It is made before the car is loaded and can pick the car,
+// free or lose people, give or cost salvage actions, and throw away the random load.
+void UWRGame::OpenDilemma()
+{
+	const FWRJ& O = GetOpening();
+	const FWRJ& Dl = O[TEXT("dilemma")];
+	FWRScreen S = Scene(Dl[TEXT("title")].S(), O[TEXT("stage")].S(), Dl[TEXT("text")].Strings(), TEXT("scene"));
+	for (const FWRJ& X : Dl[TEXT("choices")].Arr) { S.Choices.Add(Choice(X[TEXT("id")].S(), X[TEXT("label")].S(), X[TEXT("hint")].S())); }
+	Show(S, [this](const FWRInput& In)
+	{
+		const FWRJ& Dl2 = GetOpening()[TEXT("dilemma")];
+		const FWRJ& X = Dl2[TEXT("choices")].FindId(In.Id);
+		if (X[TEXT("car")].Truthy())
+		{
+			for (const FWRJ& C : OpenCars()) { if (C[TEXT("id")].S() == X[TEXT("car")].S()) { TakeCar(C); break; } }
+		}
+		else { TakeCar(Pick(OpenCars())); }
+		SalvFreed.Append(X[TEXT("frees")].Strings());
+		SalvBonus = X[TEXT("actions")].I();
+		if (X.Has(TEXT("load")) && !X[TEXT("load")].Truthy()) { bSalvLoad = false; }
+		for (const FWRJ& L : X[TEXT("lost")].Arr)
+		{
+			SalvLost.Add(L[TEXT("id")].S());
+			Ledger.Add({ GetCrew().FindId(L[TEXT("id")].S())[TEXT("name")].S(), L[TEXT("line")].S() });
+		}
+		const TArray<FString> Notes = ApplyFx(X[TEXT("fx")], FWRCtx());
+		TArray<FString> Paras;
+		Paras.Add(X[TEXT("text")].S());
+		FWRScreen Next = Scene(Dl2[TEXT("title")].S(), GetOpening()[TEXT("stage")].S(), Paras, X[TEXT("cine")].Truthy() ? X[TEXT("cine")].S() : FString(TEXT("vignette")));
+		Next.Notes = Notes;
+		Cont(Next, [this]() { OpenCar(); });
+	});
 }
 
 void UWRGame::OpenCar()
 {
-	const FWRJ& O = D->Opening;
-	const TArray<FWRJ>& Cars = D->Config[TEXT("cars")].Arr;
-	Car = &Cars[FMath::FloorToInt32(Rand() * Cars.Num())];
-	Res.FindOrAdd(TEXT("fuel")) += (*Car)[TEXT("fuel")].I();
-	for (const FWRJ& It : (*Car)[TEXT("items")].Arr) { Items.Add(It.S()); }
-	SalvLeft = O[TEXT("salvage")][TEXT("actions")].I(); SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset();
-	TArray<FString> Paras;
+	const FWRJ& O = GetOpening();
+	if (!Car) { TakeCar(Pick(OpenCars())); }
+	TArray<FString> Paras, Notes;
 	Paras.Add(Fmt(O[TEXT("carReveal")].S(), FWRCtx()));
+	if (O[TEXT("loads")].Truthy() && bSalvLoad)
+	{
+		const FWRJ& Load = Pick(O[TEXT("loads")].Arr);
+		Paras.Add(Load[TEXT("text")].S());
+		Notes = ApplyFx(Load[TEXT("fx")], FWRCtx());
+	}
 	Paras.Add(O[TEXT("salvage")][TEXT("intro")].S());
-	Cont(Scene(TEXT("The car"), O[TEXT("stage")].S(), Paras), [this]() { OpenSalvage(TArray<FString>()); });
+	SalvTotal = O[TEXT("salvage")][TEXT("actions")].I() + SalvBonus;
+	SalvLeft = SalvTotal;
+	FWRScreen S = Scene(TEXT("The car"), O[TEXT("stage")].S(), Paras);
+	S.Notes = Notes;
+	Cont(S, [this]() { OpenSalvage(TArray<FString>()); });
 }
 
 void UWRGame::OpenSalvage(TArray<FString> Paras)
 {
-	const FWRJ& O = D->Opening[TEXT("salvage")];
-	const int32 Spent = O[TEXT("actions")].I() - SalvLeft;
+	const FWRJ& O = GetOpening()[TEXT("salvage")];
+	const FString& Stage = GetOpening()[TEXT("stage")].S();
+	const FString Title = O[TEXT("title")].Truthy() ? O[TEXT("title")].S() : FString(TEXT("Salvage"));
+	const int32 Spent = SalvTotal - SalvLeft;
 	if (!bSalvLurched && Spent >= O[TEXT("lurchAfter")].I()) { bSalvLurched = true; Paras.Add(O[TEXT("lurch")].S()); }
 
 	TArray<const FWRJ*> Opts;
 	for (const FWRJ& X : O[TEXT("options")].Arr)
 	{
+		if (X[TEXT("frees")].Truthy() && SalvLost.Contains(X[TEXT("frees")].S())) { continue; }
 		if (!SalvDone.Contains(X[TEXT("id")].S()) && X[TEXT("cost")].I() <= SalvLeft) { Opts.Add(&X); }
 	}
 	if (!Opts.Num())
 	{
-		Paras.Add(TEXT("There is no more time. The bus is going."));
-		Cont(Scene(TEXT("Salvage"), TEXT("bus_wreck"), Paras), [this]() { OpenBoarding(); }, TEXT("Get to the car"));
+		Paras.Add(O[TEXT("timeUp")].Truthy() ? O[TEXT("timeUp")].S() : FString(TEXT("There is no more time. The bus is going.")));
+		Cont(Scene(Title, Stage, Paras), [this]() { OpenBoarding(); }, TEXT("Get to the car"));
 		return;
 	}
 	Paras.Add(FString::Printf(TEXT("Time for %d more %s."), SalvLeft, SalvLeft > 1 ? TEXT("things") : TEXT("thing")));
-	FWRScreen S = Scene(TEXT("Salvage"), TEXT("bus_wreck"), Paras);
+	FWRScreen S = Scene(Title, Stage, Paras);
 	for (const FWRJ* X : Opts)
 	{
 		const int32 Cost = (*X)[TEXT("cost")].I();
@@ -745,7 +876,7 @@ void UWRGame::OpenSalvage(TArray<FString> Paras)
 	Show(S, [this](const FWRInput& In)
 	{
 		if (In.Id == TEXT("done")) { OpenBoarding(); return; }
-		const FWRJ& X = D->Opening[TEXT("salvage")][TEXT("options")].FindId(In.Id);
+		const FWRJ& X = GetOpening()[TEXT("salvage")][TEXT("options")].FindId(In.Id);
 		SalvLeft -= X[TEXT("cost")].I();
 		SalvDone.Add(In.Id);
 		if (X[TEXT("frees")].Truthy()) { SalvFreed.Add(X[TEXT("frees")].S()); }
@@ -762,22 +893,24 @@ void UWRGame::OpenBoarding()
 	bBoardingStarted = true;
 	Left.Reset();
 	TArray<FString> Q;
-	for (const FWRJ& C : D->Companions.Arr)
+	for (const FWRJ& C : GetCrew().Arr)
 	{
 		const FString& Id = C[TEXT("id")].S();
+		if (SalvLost.Contains(Id)) { continue; }
 		if (C[TEXT("needsFreed")].Truthy() && !SalvFreed.Contains(Id)) { Ledger.Add({ C[TEXT("name")].S(), C[TEXT("ledgerPinned")].S() }); }
 		else { Q.Add(Id); }
 	}
 	Queue = Shuffle(Q);
 	TArray<FString> Paras;
-	Paras.Add(D->Opening[TEXT("boarding")][TEXT("intro")].S());
+	Paras.Add(GetOpening()[TEXT("boarding")][TEXT("intro")].S());
 	BoardNext(Paras);
 }
 
 void UWRGame::BoardNext(TArray<FString> Paras)
 {
-	const FWRJ& B = D->Opening[TEXT("boarding")];
-	auto Comp = [this](const FString& Id) -> const FWRJ& { return D->Companions.FindId(Id); };
+	const FWRJ& B = GetOpening()[TEXT("boarding")];
+	const FString& Stage = GetOpening()[TEXT("stage")].S();
+	auto Comp = [this](const FString& Id) -> const FWRJ& { return GetCrew().FindId(Id); };
 	const int32 Seats = (*Car)[TEXT("seats")].I();
 
 	if (!Queue.Num() || Party.Num() >= Seats)
@@ -785,7 +918,7 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 		if (Queue.Num()) { Paras.Add(B[TEXT("full")].S()); }
 		Left.Append(Queue);
 		Queue.Reset();
-		Cont(Scene(TEXT("Who comes"), TEXT("bus_wreck"), Paras), [this]() { OpenLastLook(); }, TEXT("Drive"));
+		Cont(Scene(TEXT("Who comes"), Stage, Paras), [this]() { OpenLastLook(); }, TEXT("Drive"));
 		return;
 	}
 	const FString Id = Queue[0];
@@ -793,7 +926,7 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 	const FWRJ& C = Comp(Id);
 	const int32 SeatsLeft = Seats - Party.Num();
 	const FString Info = FString::Printf(TEXT("Seats left: %d."), SeatsLeft)
-		+ (Queue.Num() ? FString::Printf(TEXT(" Still on the slope: %s."), *Names(Queue)) : FString(TEXT(" Nobody else is waiting.")));
+		+ (Queue.Num() ? FString::Printf(TEXT(" %s: %s."), B[TEXT("waiting")].Truthy() ? *B[TEXT("waiting")].S() : TEXT("Still on the slope"), *Names(Queue)) : FString(TEXT(" Nobody else is waiting.")));
 
 	FString Clash;
 	for (const FString& X : Party)
@@ -803,7 +936,7 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 
 	Paras.Add(C[TEXT("ask")].S());
 	Paras.Add(Info);
-	FWRScreen S = Scene(C[TEXT("name")].S(), TEXT("bus_wreck"), Paras);
+	FWRScreen S = Scene(C[TEXT("name")].S(), Stage, Paras);
 
 	if (!Clash.IsEmpty())
 	{
@@ -815,8 +948,8 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 		S.Choices.Add(Choice(TEXT("swap"), Fmt(B[TEXT("swapOut")].S(), T)));
 		Show(S, [this, Id, Clash](const FWRInput& In)
 		{
-			if (In.Id == TEXT("swap")) { Party.Remove(Clash); Left.Add(Clash); Party.Add(Id); }
-			else { Left.Add(Id); }
+			if (In.Id == TEXT("swap")) { Party.Remove(Clash); Left.Add(Clash); BoardNext(SeatPerson(Id)); return; }
+			Left.Add(Id);
 			BoardNext(TArray<FString>());
 		});
 		return;
@@ -829,9 +962,9 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 		S.Choices.Add(Choice(TEXT("refuse"), CC[TEXT("refuse")].S()));
 		Show(S, [this, Id](const FWRInput& In)
 		{
-			const FWRJ& CC2 = D->Opening[TEXT("boarding")][TEXT("caseChoice")];
+			const FWRJ& CC2 = GetOpening()[TEXT("boarding")][TEXT("caseChoice")];
 			if (In.Id == TEXT("refuse")) { Left.Add(Id); BoardNext(TArray<FString>()); return; }
-			Party.Add(Id);
+			SeatPerson(Id);
 			TArray<FString> Next;
 			if (In.Id == TEXT("take"))
 			{
@@ -851,17 +984,33 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 	S.Choices.Add(Choice(TEXT("refuse"), B[TEXT("refuse")].S()));
 	Show(S, [this, Id](const FWRInput& In)
 	{
-		if (In.Id == TEXT("board")) { Party.Add(Id); } else { Left.Add(Id); }
+		if (In.Id == TEXT("board")) { BoardNext(SeatPerson(Id)); return; }
+		Left.Add(Id);
 		BoardNext(TArray<FString>());
 	});
 }
 
+// Somebody gets in: some of them bring trouble with them (a fever, an old grudge). Returns what to say about it.
+TArray<FString> UWRGame::SeatPerson(const FString& Id)
+{
+	Party.Add(Id);
+	TArray<FString> Out;
+	const FWRJ& C = GetCrew().FindId(Id);
+	if (!C[TEXT("boardFx")].Truthy()) { return Out; }
+	FWRCtx Ctx;
+	Ctx.Actor = Id;
+	const TArray<FString> Notes = ApplyFx(C[TEXT("boardFx")], Ctx);
+	if (C[TEXT("boardText")].Truthy()) { Out.Add(C[TEXT("boardText")].S()); }
+	if (Notes.Num()) { Out.Add(TEXT("[") + FString::Join(Notes, WR_DOT) + TEXT("]")); }
+	return Out;
+}
+
 void UWRGame::OpenLastLook()
 {
-	const FWRJ& L = D->Opening[TEXT("lastLook")];
+	const FWRJ& L = GetOpening()[TEXT("lastLook")];
 	for (const FString& Id : Left)
 	{
-		const FWRJ& C = D->Companions.FindId(Id);
+		const FWRJ& C = GetCrew().FindId(Id);
 		Ledger.Add({ C[TEXT("name")].S(), C[TEXT("ledgerLeft")].S() });
 	}
 	FWRCtx Ctx;
@@ -869,7 +1018,7 @@ void UWRGame::OpenLastLook()
 	const FString& Text = !Left.Num() ? L[TEXT("noone")].S() : (Party.Num() ? L[TEXT("someone")].S() : L[TEXT("alone")].S());
 	TArray<FString> Paras;
 	Paras.Add(Fmt(Text, Ctx));
-	Cont(Scene(TEXT("The last look"), TEXT("bus_wreck"), Paras, TEXT("scene")), [this]() { Day = 1; Dawn(); });
+	Cont(Scene(TEXT("The last look"), GetOpening()[TEXT("stage")].S(), Paras, TEXT("scene")), [this]() { Day = 1; Dawn(); });
 }
 
 // ================================================================== DAWN
@@ -922,6 +1071,7 @@ void UWRGame::Dawn()
 				{
 					if (Id == TEXT("player")) { Over = TEXT("killed"); EndFail(); return; }
 					Report.Add(FString::Printf(TEXT("%s died in the night. The %s was never treated."), *Pn.Short, bSick ? TEXT("fever") : TEXT("wound")));
+					if (bSick) { Fever += 1; }
 					Kill(Id, FString::Printf(TEXT("Died of %s at %s, day %d."), bSick ? TEXT("fever") : TEXT("an untreated wound"), *NodeJ()[TEXT("name")].S(), Day), nullptr);
 				}
 				else
@@ -1697,7 +1847,9 @@ void UWRGame::EndArrival()
 	FWRScreen S;
 	S.Type = EWRScreenType::Ending;
 	S.Paras.Add(A[TEXT("open")].S());
-	S.Paras.Add(A[TEXT("car")][(*Car)[TEXT("id")].S()].S() + TEXT(" ") + A[TEXT("condition")][CarCond].S());
+	// an opening's own car brings its own arrival line
+	const FString& CarLine = (*Car)[TEXT("arrival")].Truthy() ? (*Car)[TEXT("arrival")].S() : A[TEXT("car")][(*Car)[TEXT("id")].S()].S();
+	S.Paras.Add(CarLine + TEXT(" ") + A[TEXT("condition")][CarCond].S());
 	S.Paras.Add(Fmt(Seat, NamesCtx));
 	if (Flags.Contains(TEXT("promisedDriver"))) { S.Paras.Add(A[TEXT("promisedDriver")].S()); }
 	S.Paras.Add(A[TEXT("close")].S());
@@ -1708,7 +1860,7 @@ void UWRGame::EndArrival()
 	{
 		for (const FString& Id : Cs)
 		{
-			const FWRJ& C = D->Companions.FindId(Id);
+			const FWRJ& C = GetCrew().FindId(Id);
 			FWRCtx PCtx;
 			PCtx.Person = &P(Id);
 			for (const FWRJ& Ep : C[TEXT("epilogues")].Arr)
@@ -1759,6 +1911,15 @@ void UWRGame::EndFail()
 	S.Ledger.Add(You);
 	S.Seed = Seed;
 	Show(S, nullptr);
+}
+
+FWRRunSummary UWRGame::GetSummary() const
+{
+	FWRRunSummary S;
+	S.Opening = OpeningId; S.Seed = Seed; S.Result = Screen.Result; S.Day = Day; S.Place = NodeJ()[TEXT("name")].S();
+	for (const FString& Id : Comps()) { S.Alive.Add(P(Id).Short); }
+	S.Ledger = Ledger.Num(); S.Fever = Fever; S.bEmptyTank = Seen.Contains(TEXT("x_empty_tank"));
+	return S;
 }
 
 // ================================================================== UI state
@@ -1830,7 +1991,7 @@ TArray<FString> UWRGame::GetAllCompanionIds() const
 {
 	TArray<FString> Out;
 	if (!D.IsValid()) { return Out; }
-	for (const FWRJ& C : D->Companions.Arr) { Out.Add(C[TEXT("id")].S()); }
+	for (const FWRJ& C : GetCrew().Arr) { Out.Add(C[TEXT("id")].S()); }
 	return Out;
 }
 
@@ -1838,12 +1999,12 @@ TArray<FString> UWRGame::GetPresentCompanions() const
 {
 	if (!D.IsValid()) { return TArray<FString>(); }
 	if (Day > 0 || Phase == TEXT("ending")) { return Comps(); }
-	// At the wreck: everyone who has not been refused, and (once boarding starts) is not still pinned in the bus.
+	// In the opening: everyone who has not been refused or lost, and (once boarding starts) is not still trapped.
 	TArray<FString> Out;
-	for (const FWRJ& C : D->Companions.Arr)
+	for (const FWRJ& C : GetCrew().Arr)
 	{
 		const FString& Id = C[TEXT("id")].S();
-		if (Left.Contains(Id)) { continue; }
+		if (Left.Contains(Id) || SalvLost.Contains(Id)) { continue; }
 		if (bBoardingStarted && C[TEXT("needsFreed")].Truthy() && !SalvFreed.Contains(Id)) { continue; }
 		Out.Add(Id);
 	}
@@ -1852,7 +2013,7 @@ TArray<FString> UWRGame::GetPresentCompanions() const
 
 bool UWRGame::IsPinned(const FString& Id) const
 {
-	return D.IsValid() && Day <= 0 && Phase != TEXT("ending") && D->Companions.FindId(Id)[TEXT("needsFreed")].Truthy() && !SalvFreed.Contains(Id);
+	return D.IsValid() && Day <= 0 && Phase != TEXT("ending") && GetCrew().FindId(Id)[TEXT("needsFreed")].Truthy() && !SalvFreed.Contains(Id);
 }
 
 // ================================================================== headless helpers

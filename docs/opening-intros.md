@@ -1,6 +1,6 @@
 # Intros for the other five openings: shot lists
 
-Plan only; nothing here is built. P1 to P4 are the four `cinematic` paragraphs in `data/opening_<id>.json`, played word for word.
+The Checkpoint is written (`data/intro_checkpoint.json`, format in `docs/intro-format.md`); the other four are plan only. P1 to P4 are the four `cinematic` paragraphs in `data/opening_<id>.json`, played word for word.
 Times assume about 2.8 spoken words a second, close to the Wreck. A line is never cut off, so cuts follow the voice: treat the times as targets.
 Camera heights are above the ground the people stand on. Lens is full-frame equivalent.
 

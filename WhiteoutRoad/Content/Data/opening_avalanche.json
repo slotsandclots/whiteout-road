@@ -1,0 +1,304 @@
+{
+  "id": "avalanche",
+  "title": "The Avalanche",
+  "stage": "cabin",
+  "unlock": "Finish any run",
+  "cinematic": [
+    "Harrow Peak Lodge, the last night of the season. The evacuation shuttle is loading at the front steps, and somebody is still arguing about skis.",
+    "The windows hum first. Then the glasses behind the bar. Up on the ridge a line appears in the snow, thin as a pencil mark, and everything below it starts to move.",
+    "White. Then black. Then a weight, everywhere at once.",
+    "You are lying under a dining table with snow packed to your ribs. Half the roof is gone. Where the shuttle stood there is only a smooth white slope, and it is very quiet."
+  ],
+  "firstClick": "Dig yourself out",
+  "survivors": {
+    "intro": "You claw through to what is left of the great hall. A lantern still swings from the one good beam. Under it, and under the floor, there are people.",
+    "after": "Uphill, something cracks like a rifle shot. The slope is not finished.",
+    "next": "Listen"
+  },
+  "start": {
+    "res": { "food": 4, "water": 6 }
+  },
+  "crew": [
+    {
+      "id": "priya",
+      "name": "Priya Nair",
+      "short": "Priya",
+      "age": 29,
+      "role": "Ski patroller",
+      "skill": "scout",
+      "flaw": "hothead",
+      "look": "A young woman in a red patrol jacket is already pushing a probe into the snow, counting under her breath. She closed that slope this morning. Someone took the rope down.",
+      "ask": "\"I can read snow. I can tell you which bends will come down on us and which won't.\" Priya throws her probe in the back without waiting for an answer.",
+      "needsFreed": false,
+      "refuses": ["dale"],
+      "refuseText": "\"He took paying guests under my rope. My rope. Ask him how many he brought back.\" Priya will not get in a car with Dale. One of them stays.",
+      "ledgerLeft": "Left at the lodge. She had gone back to probing the snow before you found the gear.",
+      "epilogues": [
+        {
+          "id": "priya_watch",
+          "if": { "pflagMin": { "stoodWatch": 2 }, "bondMin": 1 },
+          "text": "Priya cannot sleep indoors, so she walks the camp fence at night with a torch. By the end of the week the children wait up to see her pass. She pretends not to notice them."
+        },
+        {
+          "id": "priya_high",
+          "if": { "bondMin": 2 },
+          "text": "Priya unpicks the white cross from her patrol jacket and gives it to you. \"You went back for people, when you could.\" In spring she is on the first crew up to Harrow Peak, and she writes to tell you every name they find."
+        },
+        {
+          "id": "priya_low",
+          "if": { "bondMax": -1 },
+          "text": "Priya tells the registrar exactly what you did, in order, with times. She is a good witness. She does not raise her voice once."
+        },
+        {
+          "id": "priya_mid",
+          "if": {},
+          "text": "Priya asks for a map of the mountain and a pencil. She marks where the rope was, then where the snow stopped, and sits looking at the distance between them."
+        }
+      ]
+    },
+    {
+      "id": "gus",
+      "name": "Gus Lindqvist",
+      "short": "Gus",
+      "age": 62,
+      "role": "Lodge handyman",
+      "skill": "mechanic",
+      "flaw": "frail",
+      "look": "Below the floorboards, a slow knocking. Three, then a rest, then three. An old man's voice says he is in the boiler room, he is quite all right, and the water is up to his knees.",
+      "ask": "Gus is wet to the waist and will not stop shivering. \"Thirty winters I've kept engines alive up here. Let me sit near the heater and I'll keep one more.\"",
+      "needsFreed": true,
+      "refuses": [],
+      "ledgerLeft": "Left at the lodge, in wet clothes. He said he would see about getting the boiler lit.",
+      "ledgerPinned": "Still knocking in the boiler room when the second slide came. Three, then a rest, then three.",
+      "epilogues": [
+        {
+          "id": "gus_hungry",
+          "if": { "pflagMin": { "fedLess": 2 } },
+          "text": "The camp doctor weighs Gus twice, and asks what he had been eating on the road. \"Oh, plenty,\" he says, and does up his coat. He does not look across the tent at you. That is how you know he could."
+        },
+        {
+          "id": "gus_high",
+          "if": { "bondMin": 2 },
+          "text": "Gus gives you the lodge's master key, worn smooth. \"Doesn't open anything now. Still.\" He gets a small room by the harbour, with a radiator, and spends the winter keeping everyone else's working."
+        },
+        {
+          "id": "gus_low",
+          "if": { "bondMax": -1 },
+          "text": "Gus thanks you, politely, the way he used to thank guests who left the room in a state. Then he asks the marshal for a seat in a different row."
+        },
+        {
+          "id": "gus_mid",
+          "if": {},
+          "text": "Gus finds the camp's coughing generator before he finds his bed. He rests a palm on the casing and listens for a while. \"She'll do,\" he says, to nobody."
+        }
+      ]
+    },
+    {
+      "id": "walt",
+      "role": "Shuttle driver",
+      "look": "Out under the new slope, a horn. Short, muffled, then short again. The shuttle is down there, and the driver is still in it.",
+      "ask": "Walt comes across the snow holding his ribs, and stops to listen to the engine before he looks at you. There is whisky on his breath. \"She's running rich. I can keep her going. That's what I'm good for.\"",
+      "needsFreed": true,
+      "ledgerLeft": "Left at the lodge. You had dug him out with your hands an hour before.",
+      "ledgerPinned": "Still in the shuttle, under the snow. The horn went on for a while after you stopped digging."
+    },
+    {
+      "id": "dale",
+      "look": "A big man in blaze orange is throwing broken beams off the doorway, one after another, much harder than he needs to. He will not look at the red jacket.",
+      "ask": "\"I know this country. Every fire road between here and the water.\" Dale looks at the seats, counting.",
+      "refuses": [],
+      "refuseText": "",
+      "ledgerLeft": "Left at the lodge. He turned uphill, toward the place where he had last seen his guests."
+    },
+    {
+      "id": "irene",
+      "role": "Lodge cook",
+      "look": "An older woman with a silver braid sits on the kitchen step, sorting unbroken jars from broken ones by feel. Plaster dust has whitened her face, and her breath rattles.",
+      "ask": "\"I've fed a full lodge out of one pot with the power out. I can make whatever you have last.\" Irene coughs into her sleeve and pretends she didn't.",
+      "ledgerLeft": "Left at the lodge. She went back in to turn off the stove."
+    },
+    {
+      "id": "vivian",
+      "role": "Lodge guest. Says she is a doctor. Or a lawyer.",
+      "look": "A woman in a good wool coat, sitting very straight in the only upright armchair, both arms around a locked steel case. The register has her down as a doctor. She has just told the cook she is a lawyer.",
+      "ask": "\"I can talk us through anything on that road.\" Vivian's knuckles are white on the handle of the steel case. \"The case comes with me.\"",
+      "ledgerLeft": "Left at the lodge, standing on the front steps with the case, as if a taxi might still come."
+    }
+  ],
+  "cars": [
+    {
+      "id": "snowcat",
+      "label": "Snowcat",
+      "seats": 3,
+      "cargo": 50,
+      "fuel": 13,
+      "fuelMod": 1,
+      "weatherProof": true,
+      "items": [],
+      "desc": "The resort's snowcat, tracks half buried, cab lights still on. Seats three besides you and drinks fuel, but storms do not slow it.",
+      "arrival": "The snowcat comes down the hill road on bare tarmac, tracks shrieking, shedding the last of the mountain behind it."
+    },
+    {
+      "id": "suv",
+      "label": "Guest's SUV",
+      "seats": 4,
+      "cargo": 54,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "Some guest's big silver SUV, ski rack torn off, a rental tag on the mirror. Seats four besides you.",
+      "arrival": "The silver SUV comes down the hill road with the rental tag still swinging from the mirror, four days overdue."
+    }
+  ],
+  "dilemma": {
+    "title": "Voices under the snow",
+    "text": [
+      "Everyone holds still. The horn, out under the slope. The knocking, under the floor. They do not know about each other.",
+      "Above you the ridge groans and lets go of a little powder. Another slide is coming. Every minute spent digging is a minute not spent on anything else."
+    ],
+    "choices": [
+      {
+        "id": "dig_both",
+        "label": "Dig for both of them",
+        "hint": "Costs 2 salvage actions. Wears you out.",
+        "text": "You dig with skis, with trays, with your hands. Gus comes up through the floor blue-lipped and apologising. Then the shuttle's roof hatch, and Walt's arm coming out of it, feeling for the air.",
+        "fx": [
+          { "op": "tired", "who": "player" },
+          { "op": "morale", "n": 1 }
+        ],
+        "frees": ["gus", "walt"],
+        "actions": -2,
+        "cine": "scene"
+      },
+      {
+        "id": "dig_near",
+        "label": "Dig for the one under the floor",
+        "hint": "Costs 1 salvage action. The horn is too deep.",
+        "text": "The boards come up in four pulls and Gus comes up after them, dripping. He thanks everybody twice. Then he hears the horn, and he looks at you, and nobody explains it to him.",
+        "fx": [],
+        "frees": ["gus"],
+        "lost": [
+          { "id": "walt", "line": "Under the snow in the shuttle, sounding the horn. You chose the one who was closer." }
+        ],
+        "actions": -1,
+        "cine": "scene"
+      },
+      {
+        "id": "leave",
+        "label": "Leave them. Load up before the next slide",
+        "hint": "Keeps all your time. Everyone hears you decide.",
+        "text": "You say it out loud, so that it is yours. Nobody argues. They pick up what they can carry and walk away from the knocking, and it keeps perfect time behind them.",
+        "fx": [
+          { "op": "morale", "n": -2 }
+        ],
+        "lost": [
+          { "id": "gus", "line": "Under the lodge floor, knocking. You heard him, and you left before the next slide." },
+          { "id": "walt", "line": "Under the snow in the shuttle, sounding the horn. You heard him, and you left before the next slide." }
+        ],
+        "cine": "scene"
+      }
+    ]
+  },
+  "carReveal": "The far end of the garage is still standing. {carDesc} The keys are on the board by the door. Not everyone is going to fit.",
+  "salvage": {
+    "title": "What the lodge has left",
+    "actions": 5,
+    "lurchAfter": 3,
+    "intro": "Snow is sifting down through the broken roof, a little faster than before. There is time to do a few things. Not all of them.",
+    "lurch": "The ridge booms. The main beam drops an arm's length and holds, and the lantern goes out. Whatever you do next, do it fast.",
+    "timeUp": "There is no more time. The whole slope is coming down.",
+    "options": [
+      {
+        "id": "kitchen",
+        "label": "Empty the lodge kitchen",
+        "cost": 1,
+        "text": "Tinned peaches, catering beans, a whole ham in a cloth. You leave the wedding cake.",
+        "fx": [
+          { "op": "res", "res": "food", "n": 12 },
+          { "op": "res", "res": "water", "n": 2 }
+        ]
+      },
+      {
+        "id": "bar",
+        "label": "Clear out the bar",
+        "cost": 1,
+        "text": "Crates of bottled water behind the counter, mixers, salted nuts. One good bottle is already missing from the shelf.",
+        "fx": [
+          { "op": "res", "res": "water", "n": 12 },
+          { "op": "res", "res": "food", "n": 2 }
+        ]
+      },
+      {
+        "id": "patrol",
+        "label": "Break into the patrol hut",
+        "cost": 1,
+        "text": "Splints, painkillers, a trauma bag with its seal unbroken. Six jackets on six hooks, and only one person to wear them.",
+        "fx": [
+          { "op": "res", "res": "med", "n": 3 }
+        ]
+      },
+      {
+        "id": "gear",
+        "label": "Raid the ski room",
+        "cost": 1,
+        "text": "Wool blankets from the sleigh rides, a waxing bench, a drawer of buckles, wire and binding screws.",
+        "fx": [
+          { "op": "res", "res": "scrap", "n": 3 },
+          { "op": "item", "item": "blankets" }
+        ]
+      },
+      {
+        "id": "lift",
+        "label": "Drain the chairlift generator",
+        "cost": 1,
+        "text": "The lift house is leaning, but the tank is sound. Overhead the empty chairs knock together while the cans fill.",
+        "fx": [
+          { "op": "res", "res": "fuel", "n": 5 }
+        ]
+      },
+      {
+        "id": "radio",
+        "label": "Try the patrol radio",
+        "cost": 1,
+        "text": "Static, then a looped voice: the last ferry leaves Port Ansel at dawn, four days from now. It lists which stops on the coast road still have fuel.",
+        "fx": [
+          { "op": "flag", "flag": "radio" },
+          { "op": "morale", "n": 1 }
+        ]
+      },
+      {
+        "id": "rooms",
+        "label": "Search the guest rooms",
+        "cost": 2,
+        "text": "Doors hang open on made beds. Chocolates on the pillows, pills in the bathrooms, a toolkit under a sink. In one room the phone is ringing. It stops when you reach it.",
+        "fx": [
+          { "op": "res", "res": "food", "n": 5 },
+          { "op": "res", "res": "med", "n": 2 },
+          { "op": "res", "res": "scrap", "n": 3 }
+        ]
+      }
+    ]
+  },
+  "boarding": {
+    "intro": "They come across the garage in ones and twos, brushing snow off each other.",
+    "waiting": "Still at the garage door",
+    "board": "Get in.",
+    "refuse": "There's no room.",
+    "full": "There are no seats left. The ones at the garage door stop brushing the snow off. They understand before you say anything.",
+    "caseChoice": {
+      "take": "Get in. Bring the case.",
+      "leave": "You can come. The case stays.",
+      "refuse": "There's no room.",
+      "takeText": "The case goes in the back. It takes the space of a week's water.",
+      "leaveText": "Vivian sets the case down on the garage floor as if it might break. She does not speak to you for an hour."
+    },
+    "swapKeep": "{inside} stays. {outside} doesn't come.",
+    "swapOut": "Put {inside} out. {outside} gets in."
+  },
+  "lastLook": {
+    "someone": "You pull away. In the mirror: {names}, small under the broken roof, lit red by your tail lights. Then the ridge lets go, and there is only white.",
+    "noone": "You pull away. In the mirror the ridge lets go, almost gently, and covers the lodge to its chimneys. Nobody is standing where it was.",
+    "alone": "You pull away alone. The passenger seat is empty. In the mirror: {names}, watching you go, with the mountain moving behind them."
+  }
+}

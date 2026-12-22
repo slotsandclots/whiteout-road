@@ -2,6 +2,7 @@
 #include "WRDirector.h"
 #include "WRGame.h"
 #include "WRAudio.h"
+#include "HAL/PlatformMisc.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Brushes/SlateColorBrush.h"
 #include "Fonts/FontMeasure.h"
@@ -276,7 +277,8 @@ void SWRHud::OnNewScreen()
 		AWRDirector* D = Director.Get();
 		Lines.Reset();
 		LineIdx = 0; LineClock = 0.f; DoneClock = 0.f; bLineStarted = false; bSkipped = false; bLogOpen = false;
-		const bool bWalk = D && D->IsWalking();
+		const bool bWalk = D && (D->IsWalking() || D->IsMenu());
+		if (D && D->IsMenu()) { History.Reset(); } // the log is of one run
 		if (D && S.Type != EWRScreenType::Ending && !bWalk)
 		{
 			for (const FString& P : S.Paras) { Lines.Append(WRLines::Split(P, G->FindTemplate(P), D->GetNameMap())); }
@@ -322,7 +324,7 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	AWRDirector* D = Director.Get();
 	const bool bBusy = D && D->IsBusy();
 	if (bBusy != bWasBusy) { bWasBusy = bBusy; Rebuild(); }
-	if (D && G && !bBusy && !D->IsWalking() && G->GetScreen().Type != EWRScreenType::Ending)
+	if (D && G && !bBusy && !D->IsWalking() && !D->IsMenu() && G->GetScreen().Type != EWRScreenType::Ending)
 	{
 		if (!bTextDone && !bLogOpen && !bSettingsOpen && Lines.IsValidIndex(LineIdx))
 		{
@@ -444,6 +446,13 @@ void SWRHud::Rebuild()
 		}
 		ChildSlot[Root];
 		SettleNew();
+		return;
+	}
+	if (Dir.IsValid() && Dir->IsMenu())
+	{
+		Root->AddSlot().VAlign(VAlign_Center).HAlign(HAlign_Center)[BuildMenu()];
+		if (bSettingsOpen) { Root->AddSlot().VAlign(VAlign_Center).HAlign(HAlign_Center)[BuildSettings()]; }
+		ChildSlot[Root];
 		return;
 	}
 	Root->AddSlot().VAlign(VAlign_Top).HAlign(HAlign_Fill)[BuildStatus()];
@@ -738,6 +747,15 @@ TSharedRef<SWidget> SWRHud::BuildSettings()
 		GConfig->SetBool(HudSection, TEXT("On"), bSubtitles, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni);
 	});
 	Col->AddSlot().AutoHeight().Padding(0, 2, 0, 0)[Text(TEXT("Subtitles off only hides lines that have a recorded voice."), 12, ColDim, TEXT("Italic"), false)];
+	if (Dir.IsValid() && !Dir->IsMenu())
+	{
+		Col->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 14, 0, 0)
+		[
+			SNew(SButton).IsFocusable(false).ButtonStyle(&ChoiceStyle())
+			.OnClicked_Lambda([this, Dir]() { bSettingsOpen = false; if (AWRDirector* D = Dir.Get()) { D->OpenMenu(); } return FReply::Handled(); })
+			[Text(TEXT("Leave this run (it will not be saved)"), 14, ColText, TEXT("Bold"), false)]
+		];
+	}
 	Col->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0, 12, 0, 0)
 	[
 		SNew(SButton).ButtonStyle(&GoStyle())
@@ -883,6 +901,113 @@ TSharedRef<SWidget> SWRHud::BuildRationBody()
 	return List;
 }
 
+// ------------------------------------------------------------------ the start screen
+
+TSharedRef<SWidget> SWRHud::BuildMenu()
+{
+	TWeakObjectPtr<AWRDirector> Dir = Director;
+	const FWRProfile& Pr = Dir->GetProfile();
+	const FWRJ& Random = Pr.GetRules()[TEXT("random")];
+
+	TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+	int32 Open = 0;
+	for (const FString& Id : Pr.Ids())
+	{
+		const bool bOpen = Pr.IsUnlocked(Id);
+		const FWROpeningStats St = Pr.Stats(Id);
+		if (bOpen) { ++Open; }
+		FString Side = TEXT("LOCKED");
+		if (bOpen && !St.Plays) { Side = TEXT("NEW"); }
+		else if (bOpen) { Side = FString::Printf(TEXT("%d of %d reached the coast"), St.Arrived, St.Plays); }
+		List->AddSlot().AutoHeight().Padding(0, 0, 0, 7)
+		[
+			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&ChoiceStyle()).IsEnabled(bOpen)
+			.OnClicked_Lambda([this, Dir, Id]() { bSettingsOpen = false; if (AWRDirector* D = Dir.Get()) { D->StartRun(Id); } return FReply::Handled(); })
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(Pr.Title(Id), 18, bOpen ? FLinearColor::White : ColDim, TEXT("Bold"), false)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(Side, 12, bOpen && !St.Plays ? ColAmber : ColDim, TEXT("Bold"), false)]
+				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Text(bOpen ? Pr.Card(Id) : Pr.Hint(Id) + TEXT("."), 14, bOpen ? ColText : ColDim, bOpen ? TEXT("Regular") : TEXT("Italic"))]
+			]
+		];
+	}
+	if (Open > 1)
+	{
+		List->AddSlot().AutoHeight().Padding(0, 5, 0, 0)
+		[
+			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&GoStyle())
+			.OnClicked_Lambda([this, Dir]() { bSettingsOpen = false; if (AWRDirector* D = Dir.Get()) { D->StartRandomRun(); } return FReply::Handled(); })
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Text(Random[TEXT("label")].S(), 18, FLinearColor::White, TEXT("Bold"), false)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 0)[Text(Random[TEXT("hint")].S(), 13, ColText)]
+			]
+		];
+	}
+
+	TSharedRef<SHorizontalBox> Foot = SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)
+		[
+			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&ChoiceStyle())
+			.OnClicked_Lambda([this]() { bSettingsOpen = !bSettingsOpen; Rebuild(); return FReply::Handled(); })
+			[Text(TEXT("Settings"), 14, ColText, TEXT("Bold"), false)]
+		]
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&ChoiceStyle())
+			.OnClicked_Lambda([]() { FPlatformMisc::RequestExit(false); return FReply::Handled(); })
+			[Text(TEXT("Quit"), 14, ColText, TEXT("Bold"), false)]
+		];
+
+	TSharedRef<SHorizontalBox> Columns = SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(700)[List]];
+	// nothing to show on the right until a run has been finished
+	if (Pr.GetHistory().Num())
+	{
+		Columns->AddSlot().AutoWidth().Padding(30, 0, 0, 0)[SNew(SBox).WidthOverride(470).MaxDesiredHeight(560)[BuildRunHistory()]];
+	}
+	return Panel(
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("WHITEOUT ROAD"), 38, FLinearColor::White, TEXT("Light"), false)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 18)[Text(TEXT("Three days to the ferry at Port Ansel. How does it start?"), 15, ColDim, TEXT("Italic"), false)]
+		+ SVerticalBox::Slot().AutoHeight()[Columns]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 16, 0, 0)[Foot],
+		FMargin(36, 26), FLinearColor(0.f, 0.004f, 0.01f, 0.82f));
+}
+
+TSharedRef<SWidget> SWRHud::BuildRunHistory()
+{
+	const FWRProfile& Pr = Director->GetProfile();
+	const int32 Runs = Pr.Total(TEXT("runs"));
+	TSharedRef<SScrollBox> Box = SNew(SScrollBox);
+	const TArray<FWRRunSummary>& All = Pr.GetHistory();
+	for (int32 i = All.Num() - 1; i >= 0; --i)
+	{
+		const FWRRunSummary& S = All[i];
+		// the oldest runs drop off the list, but they keep their number
+		const int32 Number = Runs - (All.Num() - 1 - i);
+		Box->AddSlot().Padding(0, 0, 14, 10)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Text(FString::Printf(TEXT("%d.  %s"), Number, *Pr.Title(S.Opening)), 15, FLinearColor::White, TEXT("Bold"))]
+			+ SVerticalBox::Slot().AutoHeight()[Text(Pr.Line(S), 13, ColText)]
+			+ SVerticalBox::Slot().AutoHeight()[Text(FString::Printf(TEXT("%s   \u00B7   seed %lld"), *S.Date, S.Seed), 11, ColDim)]
+		];
+	}
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("YOUR RUNS"), 14, ColAmber, TEXT("Bold"), false)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 12)
+		[
+			Text(FString::Printf(TEXT("%d finished, %d reached the coast. %d people brought to the ferry, %d names in the ledger."),
+				Runs, Pr.Total(TEXT("arrived")), Pr.Total(TEXT("saved")), Pr.Total(TEXT("ledger"))), 14, ColDim)
+		]
+		+ SVerticalBox::Slot().FillHeight(1.f)[Box];
+}
+
 // ------------------------------------------------------------------ ending
 
 TSharedRef<SWidget> SWRHud::BuildEnding()
@@ -928,6 +1053,16 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 		[
 			Text(FString::Printf(TEXT("%s   \u00B7   Seed %lld"), bArrived ? TEXT("You reached the coast.") : (S.Result == TEXT("what_you_ate") ? TEXT("You reached the coast.") : TEXT("The road ends here.")), S.Seed), 13, ColDim)
 		]);
+	if (Dir.IsValid())
+	{
+		for (const FString& Id : Dir->GetNewlyUnlocked())
+		{
+			Timed.Add(SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[Text(TEXT("NEW OPENING"), 12, ColAmber, TEXT("Bold"))]
+				+ SVerticalBox::Slot().AutoHeight()[Text(Dir->GetProfile().Title(Id), 20, FLinearColor::White, TEXT("Bold"))]
+				+ SVerticalBox::Slot().AutoHeight()[Text(Dir->GetProfile().Card(Id), 15, ColText)]);
+		}
+	}
 	RevealTotal = Timed.Num();
 	const int32 Shown = FMath::Min(Revealed, RevealTotal);
 	for (int32 i = 0; i < Shown; ++i) { Box->AddSlot().Padding(0, 0, 16, 0)[Timed[i]]; }
@@ -952,7 +1087,7 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 				+ SHorizontalBox::Slot().AutoWidth()
 				[
 					SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&GoStyle())
-					.OnClicked_Lambda([Dir]() { if (AWRDirector* D = Dir.Get()) { D->NewRun(); } return FReply::Handled(); })
+					.OnClicked_Lambda([Dir]() { if (AWRDirector* D = Dir.Get()) { D->OpenMenu(); } return FReply::Handled(); })
 					[Text(TEXT("New run"), 17, FLinearColor::White, TEXT("Bold"))]
 				]
 			],

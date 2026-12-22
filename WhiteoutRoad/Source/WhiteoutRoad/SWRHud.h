@@ -108,4 +108,7 @@ private:
 	TSharedRef<SWidget> BuildRationBody();
 	TSharedRef<SWidget> BuildScavengeBody();
 	TSharedRef<SWidget> BuildEnding();
+	/** The start screen: the openings, what is locked and why, and the runs so far. */
+	TSharedRef<SWidget> BuildMenu();
+	TSharedRef<SWidget> BuildRunHistory();
 };

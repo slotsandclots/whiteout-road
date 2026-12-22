@@ -1,0 +1,69 @@
+// Checks every data/opening_*.json: known keys, known ids, and that every crew member can be used by the game.
+// Usage: node reference/validate.js [opening]
+'use strict';
+const path = require('path'); const { Game, loadData } = require('./engine.js');
+const data = loadData(path.join(__dirname, '..', 'data')); const errs = [];
+const OPS = ['res', 'loseHalf', 'item', 'bond', 'morale', 'hurt', 'heal', 'tired', 'hunger', 'flag', 'pflag', 'car'];
+const ids = (list) => data.config[list].map(x => x.id);
+const keys = (o, allowed, where) => { for (const k of Object.keys(o)) if (!allowed.includes(k)) errs.push(`${where}: unknown key "${k}"`); };
+const need = (o, req, where) => { for (const k of req) if (o[k] === undefined) errs.push(`${where}: missing "${k}"`); };
+const fxOk = (fx, where) => { for (const f of fx || []) {
+  if (!OPS.includes(f.op)) errs.push(`${where}: op "${f.op}" not allowed in an opening`);
+  if (f.op === 'res' && !ids('resources').includes(f.res)) errs.push(`${where}: resource ${f.res}`);
+  if (f.op === 'item' && !ids('items').includes(f.item)) errs.push(`${where}: item ${f.item}`);
+} };
+for (const [id, o] of Object.entries(data.openings)) {
+  if (process.argv[2] && process.argv[2] !== id) continue;
+  const w = 'opening_' + id;
+  keys(o, ['id', 'title', 'stage', 'unlock', 'cinematic', 'firstClick', 'survivors', 'start', 'crew', 'cars', 'dilemma', 'carReveal', 'loads', 'salvage', 'boarding', 'lastLook', 'radio'], w);
+  need(o, ['id', 'title', 'stage', 'cinematic', 'firstClick', 'survivors', 'carReveal', 'salvage', 'boarding', 'lastLook'], w);
+  if (o.id !== id) errs.push(w + ': id does not match the file name');
+  if (!ids('stages').includes(o.stage)) errs.push(`${w}: stage ${o.stage} is not in config.json`);
+  const crew = new Game(data, 1, id).D.companions; const crewIds = crew.map(c => c.id);
+  const freed = [...o.salvage.options.map(x => x.frees), ...(o.dilemma ? o.dilemma.choices.flatMap(x => x.frees || []) : [])].filter(Boolean);
+  if (crew.length < 5 || crew.length > 7) errs.push(`${w}: crew should be 5 to 7 people`);
+  for (const c of crew) {
+    const cw = `${w} crew ${c.id}`;
+    need(c, ['id', 'name', 'short', 'age', 'role', 'skill', 'flaw', 'look', 'ask', 'needsFreed', 'refuses', 'ledgerLeft', 'epilogues'], cw);
+    if (!ids('skills').includes(c.skill)) errs.push(`${cw}: skill ${c.skill}`);
+    if (!ids('flaws').includes(c.flaw)) errs.push(`${cw}: flaw ${c.flaw}`);
+    for (const r of c.refuses || []) if (!crewIds.includes(r)) errs.push(`${cw}: refuses ${r}, who is not in this crew`);
+    if ((c.refuses || []).length && !c.refuseText) errs.push(`${cw}: refuses without refuseText`);
+    if (c.needsFreed) { need(c, ['ledgerPinned'], cw); if (!freed.includes(c.id)) errs.push(`${cw}: needsFreed but nothing frees them`); }
+    const last = (c.epilogues || [])[c.epilogues.length - 1];
+    if (!last || Object.keys(last.if).length) errs.push(`${cw}: the last epilogue must have an empty "if"`);
+    fxOk(c.boardFx, cw);
+    if (id !== 'wreck' && /\bbus\b/i.test([c.look, c.ask, c.ledgerLeft, c.ledgerPinned, c.refuseText, ...(c.epilogues || []).map(e => e.text)].join(' '))) errs.push(`${cw}: still mentions the bus`);
+  }
+  for (const f of freed) if (!crewIds.includes(f)) errs.push(`${w}: frees ${f}, who is not in this crew`);
+  const cars = o.cars || data.config.cars;
+  for (const c of cars) need(c, ['id', 'label', 'seats', 'cargo', 'fuel', 'fuelMod', 'weatherProof', 'items', 'desc'], `${w} car ${c.id}`);
+  for (const c of cars) if (!c.arrival && !data.ending.arrival.car[c.id]) errs.push(`${w} car ${c.id}: no arrival line here or in ending.json`);
+  for (const x of o.dilemma ? o.dilemma.choices : []) {
+    const xw = `${w} dilemma ${x.id}`;
+    keys(x, ['id', 'label', 'hint', 'text', 'fx', 'car', 'frees', 'lost', 'actions', 'load', 'cine'], xw); need(x, ['id', 'label', 'text', 'fx'], xw);
+    if (x.car && !cars.some(c => c.id === x.car)) errs.push(`${xw}: car ${x.car}`);
+    for (const l of x.lost || []) if (!crewIds.includes(l.id) || !l.line) errs.push(`${xw}: lost ${l.id}`);
+    fxOk(x.fx, xw);
+  }
+  for (const l of o.loads || []) fxOk(l.fx, `${w} load ${l.id}`);
+  for (const x of o.salvage.options) { need(x, ['id', 'label', 'cost', 'text', 'fx'], `${w} salvage ${x.id}`); fxOk(x.fx, `${w} salvage ${x.id}`); }
+  if (id !== 'wreck') { need(o.salvage, ['timeUp', 'intro', 'lurch', 'lurchAfter', 'actions'], w + ' salvage'); need(o.boarding, ['waiting'], w + ' boarding'); }
+}
+// unlocks.json: every opening is there once, can be reached, and every way a run can end has a name
+{
+  const { COUNTERS } = require('./profile.js'); const u = data.unlocks; const listed = u.openings.map(x => x.id);
+  if (new Set(listed).size !== listed.length) errs.push('unlocks: an opening is listed twice');
+  for (const id of Object.keys(data.openings)) if (!listed.includes(id)) errs.push(`unlocks: ${id} is missing`);
+  for (const id of listed) if (!data.openings[id]) errs.push(`unlocks: there is no opening_${id}.json`);
+  for (const x of u.openings) {
+    keys(x, ['id', 'card', 'when', 'after'], 'unlocks ' + x.id); need(x, ['card'], 'unlocks ' + x.id);
+    if (x.id === u.first) { if (x.when || x.after) errs.push(`unlocks ${x.id}: the first opening cannot be locked`); continue; }
+    if (!x.when || !Object.keys(x.when).length) errs.push(`unlocks ${x.id}: missing "when"`);
+    for (const k of Object.keys(x.when || {})) if (!COUNTERS.includes(k)) errs.push(`unlocks ${x.id}: unknown counter "${k}"`);
+    if (data.openings[x.id] && !data.openings[x.id].unlock) errs.push(`opening_${x.id}: missing "unlock", the text shown while it is locked`);
+  }
+  if (!listed.includes(u.first)) errs.push('unlocks: "first" is not one of the openings');
+  for (const r of ['arrived', ...data.ending.bad.map(b => b.id), ...Object.keys(data.ending.fail)]) if (!u.results[r]) errs.push(`unlocks: no text for the result ${r}`);
+}
+errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : 'openings OK'); process.exit(errs.length ? 1 : 0);

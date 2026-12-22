@@ -237,7 +237,9 @@ void AWRDirector::UpdateAudio()
 	else if (bFire) { Audio->SetLoop(UWRAudio::Bed, TEXT("fire"), Stage == TEXT("cabin") ? 0.4f : 0.85f); }
 	else if (Game->HasCar() && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
 	else { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
-	Audio->SetLoop(UWRAudio::Extra, bTense ? FName(TEXT("heart")) : NAME_None, 0.7f);
+	const bool bAfter = !bTense && !bEnding && Game->GetDay() <= 0 && !AfterSound.IsEmpty();
+	if (bAfter) { Audio->SetLoop(UWRAudio::Extra, FName(*AfterSound), AfterVolume); }
+	else { Audio->SetLoop(UWRAudio::Extra, bTense ? FName(TEXT("heart")) : NAME_None, 0.7f); }
 
 	if (bEnding) { Audio->SetLoop(UWRAudio::Music, (S.Result == TEXT("arrived") && EndingBlackTarget <= 0.f) ? TEXT("m_arrival") : TEXT("m_still"), 1.f); }
 	else if (S.Cine == TEXT("death")) { Audio->SetLoop(UWRAudio::Music, TEXT("m_still"), 1.f); }
@@ -398,6 +400,8 @@ void AWRDirector::ClearSeqProps()
 	for (int32 i = SeqParts.Num() - 1; i >= 0; --i) { if (SeqParts[i]) { SeqParts[i]->DestroyComponent(); } }
 	SeqParts.Reset();
 	SeqNamed.Reset();
+	SnowDry.Reset();
+	SnowRun = FVector::ZeroVector;
 	for (int32 i = ArtActors.Num() - 1; i >= 0; --i)
 	{
 		if (!ArtActors[i] || !ArtActors[i]->GetAttachParentActor()) { if (ArtActors[i]) { ArtActors[i]->Destroy(); } ArtActors.RemoveAt(i); }
@@ -411,7 +415,7 @@ void AWRDirector::SkipSequence()
 	// jump to the end state: everything that moves is where it would have ended, nothing noisy fires late
 	for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { C->SetWorldLocationAndRotation(M.B, M.RB); } }
 	for (FWRSeqCue& C : Seq->Cues) { if (!C.bDone && !C.bSound && C.Fn) { C.Fn(); } C.bDone = true; }
-	if (Audio) { Audio->StopVoice(); }
+	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' skipped at %.1f s."), *Seq->Name, SeqTime);
 	FinishSequence();
 }
@@ -425,6 +429,7 @@ void AWRDirector::FinishSequence()
 	EndLeavers();
 	Seq.Reset();
 	bSeqScroll = false;
+	bRealIntro = false;
 	SeqFade = 0.f;
 	if (!bKeep) { ClearSeqProps(); }
 	OnScreenChanged(true);
@@ -501,6 +506,7 @@ void AWRDirector::TickSequence(float Dt)
 			SeqCamRot.Yaw += 7.f * J * FMath::Sin(S1 * 41.f);
 		}
 		SeqCamFOV = FMath::Lerp(C.FOV0, C.FOV1, A);
+		SeqFocus = C.Focus;
 	}
 	if (T >= S.Length) { FinishSequence(); }
 }
@@ -535,7 +541,7 @@ void AWRDirector::AddOpeningSubs(FWRSequence& S, bool bToVoice)
 	const float Old[] = { 0.8f, 10.f, 19.3f, 24.2f }, OldEnd[] = { 9.6f, 18.4f, 23.2f, 29.6f }, New[] = { 0.8f, 12.2f, 26.2f, 30.f }, NewEnd[] = { 12.f, 24.6f, 28.8f, 39.4f };
 	const float* Start = bToVoice ? New : Old;
 	const float* End = bToVoice ? NewEnd : OldEnd;
-	const TArray<FWRJ>& Paras = Data->Opening[TEXT("cinematic")].Arr;
+	const TArray<FWRJ>& Paras = Game->GetOpening()[TEXT("cinematic")].Arr;
 	for (int32 p = 0; p < Paras.Num() && p < 4; ++p)
 	{
 		const TArray<FWRLine> Lines = WRLines::Split(Paras[p].S(), FString(), NameToId);

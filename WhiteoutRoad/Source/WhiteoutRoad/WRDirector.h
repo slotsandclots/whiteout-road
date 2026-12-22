@@ -13,6 +13,8 @@ class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 class UInstancedStaticMeshComponent;
+class ULightComponent;
+class UTexture2D;
 class UPointLightComponent;
 class USpotLightComponent;
 class UDirectionalLightComponent;
@@ -23,7 +25,7 @@ class USkeletalMeshComponent;
 class UWRAudio;
 
 /** A staged sequence: a big moment acted out in 3D for 10 to 30 seconds. All positions are world space. */
-struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f; };
+struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; };
 struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; /** Reached its end: from then on it leaves the thing alone. */ bool bDone = false; };
 struct FWRSeqCue { float T = 0.f; TFunction<void()> Fn; bool bSound = false; bool bDone = false; };
 struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; };
@@ -43,6 +45,26 @@ struct FWRSequence
 	TArray<FWRSeqFade> Fades;
 	/** Anything that has to be worked out every frame from the time in the sequence. */
 	TFunction<void(float)> Tick;
+};
+
+
+/** How an intro puts the parts of its set on its timeline. A stage has none. See BuildSet in WRIntro.cpp. */
+struct FWRSetHooks
+{
+	/** A part with "on" or "off". */
+	TFunction<void(USceneComponent*, const FWRJ&)> Switch;
+	/** A vehicle that drives: the vehicle, its "ride", where it starts, which way it faces. */
+	TFunction<void(USceneComponent*, const FWRJ&, const FVector&, float)> Ride;
+	/** A part that moves in the wind: at rest, and how far it swings. */
+	TFunction<void(USceneComponent*, const FRotator&, const FRotator&)> Sway;
+	/** A part or vehicle with "keys" or "swing": its place, turn and size at rest, and how far this copy is from the first. */
+	TFunction<void(USceneComponent*, const FWRJ&, const FVector&, const FRotator&, const FVector&, const FVector&)> Mover;
+	/** A light, or a shape that glows, with "levels" or "flicker": its colour and full strength. */
+	TFunction<void(ULightComponent*, UStaticMeshComponent*, const FLinearColor&, float, const FWRJ&)> Dim;
+	/** A "puff", which always faces the camera, and how far it is turned round, in degrees. */
+	TFunction<void(USceneComponent*, float)> Face;
+	/** One line of "strokes" that are drawn bit by bit: [from, to], and how much was drawn before it, 0 to 1. */
+	TFunction<void(USceneComponent*, const FWRJ&, float)> Grow;
 };
 
 /** One camera set-up on a stage, relative to the stage origin. The camera pushes slowly from Pos towards Look. */
@@ -106,6 +128,18 @@ public:
 	void GiveRations(const TMap<FString, FString>& Levels);
 	void NewRun();
 
+	// The start screen (WRMenu.cpp).
+	/** The menu is up: the run behind it is only a backdrop. */
+	bool IsMenu() const { return bMenu; }
+	/** Leaves the run, finished or not, and goes back to the menu. */
+	void OpenMenu();
+	/** Starts a run with an unlocked opening. */
+	void StartRun(const FString& OpeningId);
+	void StartRandomRun();
+	const FWRProfile& GetProfile() const { return Profile; }
+	/** What the run that just ended unlocked. */
+	const TArray<FString>& GetNewlyUnlocked() const { return NewlyUnlocked; }
+
 	// Hands-on scavenging: the player walks the site in first person.
 	/** Leaves the car and starts the walk. Only does something on a scavenge screen. */
 	void BeginWalk();
@@ -142,6 +176,18 @@ public:
 
 private:
 	UPROPERTY(Transient) TObjectPtr<UWRGame> Game;
+
+	// the start screen and the profile (WRMenu.cpp)
+	FWRProfile Profile;
+	FString SavePath;
+	/** The opening of the next run, and the set behind the menu. */
+	FString MenuOpening = TEXT("wreck");
+	TArray<FString> NewlyUnlocked;
+	bool bMenu = false, bSaveRuns = true, bRecorded = false;
+	void InitProfile();
+	void ShowMenuBackdrop();
+	void RecordRun();
+
 	UPROPERTY(Transient) TObjectPtr<UWRAudio> Audio;
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> SeqParts;
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> Wipers;
@@ -195,6 +241,10 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> RealScrollers;
 	/** The bus of the crash sequence: no snow falls inside it. */
 	TWeakObjectPtr<USceneComponent> SnowBus;
+	/** Rooms of an acted intro: no snow falls inside these either. World space. */
+	TArray<FBox> SnowDry;
+	/** How the air goes past a camera that travels with something in an intro, centimetres a second. */
+	FVector SnowRun = FVector::ZeroVector;
 	TArray<FVector> RealSeats;
 	TSet<FString> RealSitting;
 	void InitRealWreck();
@@ -239,6 +289,15 @@ private:
 	TSharedPtr<FWRSequence> BuildRealCrash();
 	void AddOpeningSubs(FWRSequence& S, bool bToVoice = false);
 	void AddRadioSubs(FWRSequence& S, float Crash);
+	/** An acted intro written as data, data/intro_<opening>.json (WRIntro.cpp). Null if this opening has none. */
+	TSharedPtr<FWRSequence> BuildIntro(const FString& OpeningId);
+	void BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMap<FString, USceneComponent*>& Named, const FWRSetHooks* Hooks = nullptr);
+	/** Such an intro is playing with the realistic people and vehicles, whatever stage the game is on. */
+	bool bRealIntro = false;
+	/** A sound of the intro that goes on until the first day (the horn down the line). Empty: none. */
+	FString AfterSound;
+	float AfterVolume = 0.f;
+	float SeqFocus = 1500.f;
 
 	TArray<float> AutoShots; int32 AutoShotIndex = 0;
 	TMap<FString, TWeakObjectPtr<USceneComponent>> SeqNamed;
@@ -291,6 +350,11 @@ private:
 	/** The flakes of the realistic look: soft specks that face the camera, drawn out along the wind. */
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> SoftFlakes;
 	bool bSoftSnow = false;
+	/** Powder in the air: "puff" shapes of the intros. Null where the engine material is missing or the look is low-poly. */
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> PuffPlane;
+	UPROPERTY(Transient) TObjectPtr<UTexture2D> PuffTexture;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> PuffMaterial;
+	UStaticMeshComponent* AddPuff(USceneComponent* Parent, const FVector& Loc, float Wide, float High, const FLinearColor& Color, float Opacity);
 	UPROPERTY(Transient) TObjectPtr<UExponentialHeightFogComponent> Fog;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> Moon;
 	UPROPERTY(Transient) TObjectPtr<ACameraActor> Camera;

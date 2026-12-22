@@ -41,12 +41,17 @@ public:
 	/** Plays a 16-bit PCM WAV from disk as a voice line. Returns its length in seconds, 0 if it could not be played. */
 	float PlayVoice(const FString& WavPath, float Gain = 1.f);
 	void StopVoice();
+	/** Cuts off whatever PlayOnce is still playing. */
+	void StopOnce();
 	bool IsVoicePlaying() const { return VoiceLeft > 0.f; }
 
 	float GetBus(int32 Bus) const { return BusVolume[Bus]; }
 	void SetBus(int32 Bus, float Volume);
 	int32 GetSoundCount() const { return Sounds.Num(); }
 	float GetTotalSeconds() const;
+	bool HasSound(FName Name) const { return Sounds.Contains(Name); }
+	/** Adds a sound made elsewhere, 22 kHz mono, scaled so that its loudest moment is Peak. */
+	void Add(FName Name, TArray<float>& Samples, float Peak);
 
 private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UAudioComponent>> Components;
@@ -73,5 +78,4 @@ private:
 	void RecordTrack(float Dt);
 
 	void Generate();
-	void Add(FName Name, TArray<float>& Samples, float Peak);
 };

@@ -226,7 +226,7 @@ void AWRDirector::BuildRealFigures()
 	{
 		Phase += 1.37f;
 		if (USkeletalMeshComponent* Base = AddRealPerson(Fig.Value, Fig.Key, Phase)) { RealBase.Add(Fig.Key, Base); }
-		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic person for '%s'."), *Fig.Key); }
+		else if (Fig.Key == TEXT("player") || Data->Companions.FindId(Fig.Key).IsObj()) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic person for '%s'."), *Fig.Key); } // the other openings' people never stand at the wreck
 	}
 }
 
@@ -582,7 +582,7 @@ void AWRDirector::ReadyRealWreck()
 void AWRDirector::UseLook()
 {
 	if (!bRealWreck) { return; }
-	const bool bReal = CurStage == TEXT("bus_wreck");
+	const bool bReal = CurStage == TEXT("bus_wreck") || bRealIntro;
 	if (bReal != bLookReal && Moon)
 	{
 		if (bReal) { MoonKept = Moon->Intensity; Moon->SetIntensity(0.13f); }

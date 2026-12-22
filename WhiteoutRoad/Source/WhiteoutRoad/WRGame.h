@@ -3,13 +3,23 @@
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
 #include "WRJson.h"
+#include "WRProfile.h"
 #include "WRScreen.h"
 #include "WRGame.generated.h"
 
 /** All content files, parsed once and shared between runs. */
 struct FWRData
 {
-	FWRJ Config, Companions, Opening, Map, Events, Ending, Scavenge;
+	FWRJ Config, Companions, Map, Events, Ending, Scavenge, Unlocks;
+	/** Every opening_<id>.json that is present, by id. */
+	TMap<FString, FWRJ> Openings;
+	/** Who is in each opening: its "crew" laid over companions.json, or the companions as they are. */
+	TMap<FString, FWRJ> Crews;
+	/** Ids of the openings that are present, in a fixed order. */
+	TArray<FString> OpeningIds;
+
+	/** Everybody who can appear in any opening, each id once: the companions first, then the new faces. */
+	TArray<const FWRJ*> AllPeople() const;
 };
 
 struct FWRPerson
@@ -59,11 +69,11 @@ class WHITEOUTROAD_API UWRGame : public UObject
 public:
 	/** <Project>/Content/Data */
 	static FString DefaultDataDir();
-	/** Loads the six JSON files. Returns nullptr and fills OutError on failure. */
+	/** Loads the JSON files. Openings that are not there are left out (the wreck must be). Returns nullptr and fills OutError on failure. */
 	static TSharedPtr<const FWRData> LoadData(const FString& Dir, FString& OutError);
 
-	/** Starts a new run on the given data. Seed 0 is treated as 1, like the reference. */
-	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed);
+	/** Starts a new run on the given data. Seed 0 is treated as 1, like the reference. An unknown opening becomes the wreck. */
+	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"));
 
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") const FWRScreen& GetScreen() const { return Screen; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActChoice(const FString& Id);
@@ -102,11 +112,17 @@ public:
 	bool IsPinned(const FString& Id) const;
 	/** Living companions in the car, in boarding order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Comps(); }
-	/** Ids of every companion in the data, in file order. */
+	/** Ids of everyone in this run's opening, in file order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetNodeType() const;
 	const TArray<FString>& GetSeenEvents() const { return Seen; }
+	/** What the profile keeps of this run. Only valid on the ending screen. */
+	FWRRunSummary GetSummary() const;
 	const FWRData* GetData() const { return D.Get(); }
+	const FString& GetOpeningId() const { return OpeningId; }
+	/** This run's opening and its crew. Only valid once a run has started. */
+	const FWRJ& GetOpening() const { return *OpeningData; }
+	const FWRJ& GetCrew() const { return *CrewData; }
 	/** The data-file wording (with its {tokens}) of a paragraph on screen, or empty if it had none to fill in. */
 	FString FindTemplate(const FString& Shown) const { const FString* T = Templates.Find(Shown); return T ? *T : FString(); }
 
@@ -123,6 +139,10 @@ private:
 	typedef TFunction<void(const FWRInput&)> FHandler;
 
 	TSharedPtr<const FWRData> D;
+	// both point into D, which never changes once loaded
+	const FWRJ* OpeningData = nullptr;
+	const FWRJ* CrewData = nullptr;
+	FString OpeningId;
 	uint32 Seed = 1;
 	uint32 RngState = 1;
 
@@ -149,6 +169,8 @@ private:
 	bool bRestNight = false;
 	int32 PendingCost = 0;
 	FString Over;
+	/** Companions lost to sickness. */
+	int32 Fever = 0;
 	FString LastStopEvent;
 	TArray<FString> Visited;
 
@@ -157,6 +179,10 @@ private:
 	TArray<FString> SalvDone;
 	bool bSalvLurched = false;
 	TArray<FString> SalvFreed;
+	TArray<FString> SalvLost;
+	int32 SalvTotal = 0;
+	int32 SalvBonus = 0;
+	bool bSalvLoad = true;
 	bool bBoardingStarted = false;
 	TArray<FString> Left;
 	TArray<FString> Queue;
@@ -203,10 +229,14 @@ private:
 	// phases
 	void Opening();
 	void OpenSurvivors();
+	const TArray<FWRJ>& OpenCars() const;
+	void TakeCar(const FWRJ& InCar);
+	void OpenDilemma();
 	void OpenCar();
 	void OpenSalvage(TArray<FString> Paras);
 	void OpenBoarding();
 	void BoardNext(TArray<FString> Paras);
+	TArray<FString> SeatPerson(const FString& Id);
 	void OpenLastLook();
 	void Dawn();
 	void Morning(const TArray<FString>& Report);

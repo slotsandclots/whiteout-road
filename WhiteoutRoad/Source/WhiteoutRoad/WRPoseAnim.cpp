@@ -77,7 +77,7 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 
 bool FWRMove::Read(const FWRJ& J)
 {
-	static const TCHAR* Names[Count] = { TEXT("hips"), TEXT("lean"), TEXT("turn"), TEXT("tilt"), TEXT("bend"), TEXT("twist"), TEXT("head"), TEXT("handL"), TEXT("handR"), TEXT("elbowL"), TEXT("elbowR"), TEXT("palmL"), TEXT("palmR"), TEXT("armL"), TEXT("armR"), TEXT("footL"), TEXT("footR"), TEXT("kneeL"), TEXT("kneeR"), TEXT("legL"), TEXT("legR"), TEXT("soleL"), TEXT("soleR"), TEXT("chestL"), TEXT("chestR") };
+	static const TCHAR* Names[Count] = { TEXT("hips"), TEXT("lean"), TEXT("turn"), TEXT("tilt"), TEXT("bend"), TEXT("twist"), TEXT("head"), TEXT("handL"), TEXT("handR"), TEXT("elbowL"), TEXT("elbowR"), TEXT("palmL"), TEXT("palmR"), TEXT("armL"), TEXT("armR"), TEXT("footL"), TEXT("footR"), TEXT("kneeL"), TEXT("kneeR"), TEXT("legL"), TEXT("legR"), TEXT("soleL"), TEXT("soleR"), TEXT("chestL"), TEXT("chestR"), TEXT("toeL"), TEXT("toeR") };
 	Length = J[TEXT("length")].N();
 	for (int32 i = 0; i < Count; ++i)
 	{
@@ -86,6 +86,8 @@ bool FWRMove::Read(const FWRJ& J)
 			Tracks[i].T.Add(K[0].N());
 			Tracks[i].V.Add(FVector(K[1].N(), K[2].N(), K[3].N()));
 		}
+		// which way the feet point is only written down for somebody who steps round
+		if (Tracks[i].T.Num() == 0 && i >= ToeL) { Tracks[i].T.Add(0.f); Tracks[i].V.Add(FVector::ZeroVector); }
 		if (Tracks[i].T.Num() == 0) { return false; }
 	}
 	return Length > 0.f;
@@ -283,7 +285,7 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 				SolveLimb(A, D0.Size(), E0.Size(), Point(FWRMove::FootL, FWRMove::FootR, bLeft) * K, Point(FWRMove::KneeL, FWRMove::KneeR, bLeft) * K, Num(FWRMove::LegL, FWRMove::LegR, bLeft), Mid, Tip, Hinge);
 				Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
 				Aim(Pose, L, PairTurn(E0, H0, Tip - Mid, Hinge) * LR.GetRotation());
-				const float Sole = Num(FWRMove::SoleL, FWRMove::SoleR, bLeft), Out = bLeft ? 6.f : -6.f;
+				const float Sole = Num(FWRMove::SoleL, FWRMove::SoleR, bLeft), Out = (bLeft ? 6.f : -6.f) - Sign * Num(FWRMove::ToeL, FWRMove::ToeR, bLeft);
 				Aim(Pose, H, RotZ(-Out) * RotX(-Sole) * HR.GetRotation());
 				// the toes stay on the ground when the heel comes up
 				if (Toe.GetInt() != INDEX_NONE) { Aim(Pose, Toe, RotZ(-Out) * RotX(-(Sole < 60.f ? 0.f : (Sole < 120.f ? (Sole - 60.f) * 2.f : Sole))) * RefOf(Pose, Toe).GetRotation()); }
@@ -329,7 +331,7 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 		PoseMove(Other, *M, Time, bSwap);
 		Mix(Output, Other, W);
 	};
-	if (State.Hold.IsValid()) { Over(State.Hold, FMath::Fmod(State.HoldTime, State.Hold->Length), State.bHoldMirror, State.HoldWeight); }
+	if (State.Hold.IsValid()) { Over(State.Hold, (State.bHoldOnce ? FMath::Clamp(State.HoldTime, 0.f, State.Hold->Length) : FMath::Fmod(State.HoldTime, State.Hold->Length)), State.bHoldMirror, State.HoldWeight); }
 	Over(State.Move, State.MoveTime, State.bMirror, State.MoveWeight);
 	return true;
 }
