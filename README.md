@@ -60,7 +60,7 @@ Some choices set a run flag, and a heavily weighted later event waits for it. Th
 | `r_stew` | `stew`, `stewKnown` | `n_stew`, a closing line |
 | `n_red_bag` | `redBag`, `hidBag`, `toldThem` | `r_grey_coats`, a closing line |
 
-The radio and the men are never explained; keep it that way. Crews differ by opening, so events never name a companion. A stranger's quote must not share a paragraph with `{actor}`, `{other}` or `{random}`, or the companion's voice reads it.
+The radio and the men are never explained; keep it that way. Crews differ by opening, so events never name a companion. There is no narrator: every line starts with who says it (`docs/choices.md`, Speech), and a stranger needs a name in `config.json` `speakers` and a voice in `voices.json`.
 `node reference/validate_events.js` checks the event file.
 
 ### Choices that matter across a run
@@ -153,7 +153,7 @@ everything said so far, **Settings** for the four volumes and the subtitles.
 
 ### Voices
 
-Every line has a stable id: an FNV-1a hash (8 hex digits) of `N|` (narration) or `D|` (speech) followed by the line as it is
+Every line has a stable id: an FNV-1a hash (8 hex digits) of `N|` (silent text without a speaker) or `D|` (speech) followed by the line as it is
 written in the data file, before names are filled in. A line with names in it also has a variant: the same hash of the final
 words. The game looks for `WhiteoutRoad/Content/Audio/VO/<speaker>/<id>_<variant>.wav`, then `<id>.wav` (mono WAV, 16-bit or IMA ADPCM).
 The voices in the repository are synthetic placeholders made by `GenerateVoices.bat`; a recording dropped over a file replaces it.
