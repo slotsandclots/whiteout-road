@@ -382,8 +382,12 @@ private:
 	void TickCase();
 	void AddLeaver(const FString& Who, const FString& Move, float T0, float Rate, bool bSwap, float Pace);
 	void CheckPops(float T);
-	void TickLeavers(float T);
+	void TickLeavers(float Film);
 	void AimRealKey();
+	/** The two-way radio of the crashed bus, once there is a model of it: the set, its lamp, the handset that swings. */
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> RealRadio;
+	UPROPERTY() TObjectPtr<USceneComponent> RealHandset;
+	UPROPERTY() TObjectPtr<UPointLightComponent> RealRadioLamp;
 	/** Where the car they find comes to a stop, far off. */
 	FVector WkLights() const;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FarLights;
