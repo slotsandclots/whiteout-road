@@ -509,14 +509,16 @@ void AWRDirector::AddRoad(USceneComponent* Parent, float Length, float Width, co
 void AWRDirector::AddFire(USceneComponent* Parent, const FVector& Loc, float Candelas)
 {
 	USceneComponent* G = AddGroup(Parent, Loc);
+	if (bCaptureSeq) { SeqNamed.Add(TEXT("fire"), G); }
 	if (!PlaceArtMesh(G, TEXT("campfire_logs"), FVector::ZeroVector, FRotator::ZeroRotator, 110.f, false))
 	{
 		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 20, 90), FVector(0.16, 0.16, 0.9), ColWood);
 		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 80, 90), FVector(0.16, 0.16, 0.9), ColWood);
 		AddShape(G, Cylinder, FVector(0, 0, 8), FRotator(0, 140, 90), FVector(0.16, 0.16, 0.9), ColWood);
 	}
-	AddShape(G, Cone, FVector(0, 0, 38), FRotator::ZeroRotator, FVector(0.42, 0.42, 0.6), ColFire * 6.f, true);
-	AddShape(G, Cone, FVector(8, 6, 30), FRotator::ZeroRotator, FVector(0.25, 0.25, 0.4), FLinearColor(1.f, 0.7f, 0.15f) * 8.f, true);
+	UStaticMeshComponent* Flames[] = { AddShape(G, Cone, FVector(0, 0, 38), FRotator::ZeroRotator, FVector(0.42, 0.42, 0.6), ColFire * 6.f, true),
+		AddShape(G, Cone, FVector(8, 6, 30), FRotator::ZeroRotator, FVector(0.25, 0.25, 0.4), FLinearColor(1.f, 0.7f, 0.15f) * 8.f, true) };
+	for (UStaticMeshComponent* C : Flames) { C->ComponentTags.Add(TEXT("flame")); }
 	UPointLightComponent* L = AddPointLight(G, FVector(0, 0, 60), ColFire, Candelas, 2200.f, true);
 	FlickerLights.Add(L);
 	FlickerBase.Add(Candelas);
