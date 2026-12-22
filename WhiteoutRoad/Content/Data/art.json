@@ -148,6 +148,21 @@
           [325, 0, 212]
         ]
       },
+      "armytruck": {
+        "parts": [
+          "/Game/Vehicles/ArmyTruck/SM_Army_Truck",
+          "/Game/Vehicles/ArmyTruck/SM_Army_Trans",
+          "/Game/Vehicles/ArmyTruck/SM_Army_Snow"
+        ],
+        "else": "truck",
+        "paint": [0.06, 0.068, 0.045],
+        "lamp": [362, 70, 120],
+        "tail": -362,
+        "seats": [
+          [112, -52, 162],
+          [112, 52, 162]
+        ]
+      },
       "ambulance": {
         "parts": [
           "/Game/Vehicles/Ambulance/SM_Amb_Body",

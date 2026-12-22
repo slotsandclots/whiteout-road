@@ -128,7 +128,7 @@
   "checkpoint": {
    "on": true, "opening": "checkpoint", "origin": [0, 210000, 0], "moon": 0.12, "exposure": 0.9, "fill": [-24, 20, 1.5],
    "car": { "at": [-610, 400], "yaw": 0, "lamps": 0, "cabin": 0.6 },
-   "player": [-560, 122],
+   "player": [-560, 262],
    "pinned": { "at": [-134, -28], "yaw": 0 },
    "spots": [
     { "at": [-130, -165] },
@@ -164,23 +164,15 @@
       {"id": "cp_a6", "v": "minivan", "at": [-4873, -178], "yaw": -3, "paint": [0.45, 0.44, 0.4], "snow": [-45, 170, 76]},
       {"id": "cp_b6", "v": "minivan", "at": [-4862, 182], "yaw": -3, "paint": [0.02, 0.1, 0.09], "snow": [-45, 170, 76]},
       {"id": "cp_mara_car", "v": "minivan", "at": [-310, -330], "yaw": 0, "paint": [0.12, 0.13, 0.15], "snow": [-45, 170, 76], "lamps": [{"cabin": 1.6}]},
-      {"id": "cp_key", "v": "minivan", "at": [18, 527], "yaw": -114, "paint": [0.05, 0.05, 0.06], "snow": [-45, 170, 76], "lamps": [{"head": 80, "pitch": -1}]}
+      {"id": "cp_key", "v": "minivan", "at": [43, 587], "yaw": -114, "paint": [0.05, 0.05, 0.06], "snow": [-45, 170, 76], "lamps": [{"head": 80, "pitch": -1}]}
      ],
      "props": [
-      {"shape": "box", "at": [0, -300, 105], "size": [9, 60, 11], "color": [0.62, 0.62, 0.6]},
-      {"shape": "box", "at": [0, -240, 105], "size": [9, 60, 11], "color": [0.36, 0.02, 0.015]},
-      {"shape": "box", "at": [0, -180, 105], "size": [9, 60, 11], "color": [0.62, 0.62, 0.6]},
-      {"shape": "box", "at": [0, -120, 105], "size": [9, 60, 11], "color": [0.36, 0.02, 0.015]},
-      {"shape": "box", "at": [0, -60, 105], "size": [9, 60, 11], "color": [0.62, 0.62, 0.6]},
-      {"shape": "box", "at": [0, 0, 105], "size": [9, 60, 11], "color": [0.36, 0.02, 0.015]},
-      {"shape": "box", "at": [0, 60, 105], "size": [9, 60, 11], "color": [0.62, 0.62, 0.6]},
-      {"shape": "box", "at": [0, 120, 105], "size": [9, 60, 11], "color": [0.36, 0.02, 0.015]},
-      {"shape": "box", "at": [0, 180, 105], "size": [9, 60, 11], "color": [0.62, 0.62, 0.6]},
-      {"shape": "box", "at": [0, 240, 105], "size": [9, 60, 11], "color": [0.36, 0.02, 0.015]},
-      {"shape": "box", "at": [0, 300, 105], "size": [9, 60, 11], "color": [0.62, 0.62, 0.6]},
-      {"shape": "box", "at": [0, -345, 55], "size": [36, 36, 110]},
-      {"shape": "box", "at": [0, 345, 55], "size": [36, 36, 110]},
-      {"shape": "box", "at": [330, -560, 115], "size": [220, 240, 230], "color": [0.05, 0.055, 0.05]},
+      {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Army_Barrier", "at": [0, 0, 0], "rot": [0, 180, 0]},
+      {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Army_BarrierSnow", "at": [0, 0, 0], "rot": [0, 180, 0]},
+      {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Army_Hut", "at": [330, -560, 0], "rot": [0, 90, 0]},
+      {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Army_HutGlass", "at": [330, -560, 0], "rot": [0, 90, 0]},
+      {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Army_HutSnow", "at": [330, -560, 0], "rot": [0, 90, 0]},
+      {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Snow_Mound", "at": [-330, -8, 0], "surface": "snow_ground", "tile": 3},
       {"shape": "cylinder", "at": [-78, -60, 24], "rot": [90, 90, 0], "size": [16, 16, 560]}
      ]
    }
