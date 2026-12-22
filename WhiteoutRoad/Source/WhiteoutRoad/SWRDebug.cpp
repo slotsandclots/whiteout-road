@@ -12,6 +12,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SNullWidget.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -140,7 +141,6 @@ void SWRDebug::BuildFrame()
 		];
 
 	// a click or a turn of the wheel on the window is the window's: under it lies the game, where a click goes on to the next line
-	const auto Mine = [](const FGeometry&, const FPointerEvent&) { return FReply::Handled(); };
 	ChildSlot
 	[
 		SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
@@ -149,7 +149,8 @@ void SWRDebug::BuildFrame()
 			SNew(SBox).WidthOverride(520)
 			[
 				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.006f, 0.008f, 0.014f, 0.93f)).Padding(FMargin(16, 12))
-				.OnMouseButtonDown_Lambda(Mine).OnMouseDoubleClick_Lambda(Mine)
+				.OnMouseButtonDown_Lambda([](const FGeometry&, const FPointerEvent&) { return FReply::Handled(); })
+				.OnMouseDoubleClick_Lambda([](const FGeometry&, const FPointerEvent&) { return FReply::Handled(); })
 				[Col]
 			]
 		]
@@ -226,7 +227,7 @@ void SWRDebug::Slider(const FString& Label, const FString& Hint, double Min, dou
 {
 	const double Span = FMath::Max(1.e-6, Max - Min);
 	const auto Put = [this, Min, Max, Step, Get, Set](double V) { const double To = FWRTuning::Snap(V, Min, Max, Step); if (FMath::Abs(To - Get()) > 1.e-6) { bCopied = false; Set(To); } };
-	const auto Nudge = [Put, Get, Step](const TCHAR* Sign, double By) -> TSharedRef<SWidget>
+	const auto Nudge = [Put, Get](const TCHAR* Sign, double By) -> TSharedRef<SWidget>
 	{
 		return SNew(SButton).IsFocusable(false).ButtonStyle(&DbPlain()).OnClicked_Lambda([Put, Get, By]() { Put(Get() + By); return FReply::Handled(); })[DbLabel(Sign, 11, DbText, TEXT("Bold"), false)];
 	};
@@ -499,16 +500,16 @@ void SWRDebug::PagePeople()
 			Slider(Label, Hint, Min, Max, 1, [this, Id, Get]() { const UWRGame* X = Game(); const FWRPerson* Pn = X ? X->DebugPerson(Id) : nullptr; return Pn ? (double)Get(*Pn) : 0.0; },
 				[Do, Id, What](double V) { const int32 N = FMath::RoundToInt32(V); Do([Id, What, N](UWRGame& X) { X.DebugSet(Id, What, N); }); });
 		};
-		const auto Tick = [&](const FString& Label, const FString& What, TFunction<bool(const FWRPerson&)> Get)
+		const auto Check = [&](const FString& Label, const FString& What, TFunction<bool(const FWRPerson&)> Get)
 		{
 			Switch(Label, FString(), [this, Id, Get]() { const UWRGame* X = Game(); const FWRPerson* Pn = X ? X->DebugPerson(Id) : nullptr; return Pn && Get(*Pn); }, [Do, Id, What](bool bOn) { Do([Id, What, bOn](UWRGame& X) { X.DebugSet(Id, What, bOn ? 1 : 0); }); });
 		};
 		if (!bYou) { Row(TEXT("Trust in you"), TEXT("Low trust means they refuse, steal or leave."), Bond[TEXT("min")].I(), Bond[TEXT("max")].I(), TEXT("trust"), [](const FWRPerson& X) { return X.Bond; }); }
 		Row(TEXT("Hunger"), TEXT("At the highest they starve the next morning."), 0, G->DebugMaxHunger(), TEXT("hunger"), [](const FWRPerson& X) { return X.Hunger; });
 		Row(TEXT("Hurt or sick"), TEXT("0 is well, 1 hurt, 2 critical. It gets worse every night without medicine."), 0, 2, TEXT("health"), [](const FWRPerson& X) { return X.Health; });
-		Tick(TEXT("It is a fever, not a wound"), TEXT("sick"), [](const FWRPerson& X) { return X.Kind == TEXT("sick"); });
-		Tick(TEXT("Worn out"), TEXT("tired"), [](const FWRPerson& X) { return X.bTired; });
-		if (!bYou && G->GetCrew().FindId(Id)[TEXT("secret")].Truthy()) { Tick(TEXT("Their secret is out"), TEXT("known"), [](const FWRPerson& X) { return X.Flags.FindRef(TEXT("known")) > 0; }); }
+		Check(TEXT("It is a fever, not a wound"), TEXT("sick"), [](const FWRPerson& X) { return X.Kind == TEXT("sick"); });
+		Check(TEXT("Worn out"), TEXT("tired"), [](const FWRPerson& X) { return X.bTired; });
+		if (!bYou && G->GetCrew().FindId(Id)[TEXT("secret")].Truthy()) { Check(TEXT("Their secret is out"), TEXT("known"), [](const FWRPerson& X) { return X.Flags.FindRef(TEXT("known")) > 0; }); }
 	}
 }
 

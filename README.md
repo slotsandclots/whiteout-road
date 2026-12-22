@@ -170,6 +170,8 @@ Test flags: `-WRAutoEvent=<event id|mirror|ending>` plays on until that comes up
 makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the crash,
 `-WRSeqFrom=<sec>` starts it part way through, `-WRLowPoly` forces the simple look of the wreck.
 `-WROpening=<id>` starts with another opening (default `wreck`), locked or not.
+**F8** opens the debug menu: go to any scene, change the run, and set light, camera, sound, pace and odds while playing (`docs/debug-menu.md`).
+
 Any `-WR...` flag skips the start screen; `-WRMenu` shows it anyway. Runs that play themselves are never recorded; `-WRNoSave` does the same for any run, and `-WRSave=<file>` uses another save file.
 
 | Source file (`WhiteoutRoad/Source/WhiteoutRoad`) | Role |
@@ -193,5 +195,6 @@ Any `-WR...` flag skips the start screen; `-WRMenu` shows it anyway. Runs that p
 | `WRLines` | Cuts a paragraph into subtitle lines, works out who speaks, gives each line its voice id. |
 | `WRVoiceCommandlet`, `WRFindArtCommandlet` | The tools behind `VoiceLines.bat` and `FindArt.bat`. |
 | `SWRHud` | The interface in Slate: status strip, map, text and choices, people picker, rations, the walk overlay, ending and ledger. |
+| `SWRDebug`, `WRDebug.cpp`, `WRGameDebug.cpp`, `WRTuning` | The debug menu (F8). See `docs/debug-menu.md`. |
 | `WRCheckCommandlet` | The headless check (`-run=WRCheck`). |
 | `reference/trace.js` | Writes the same transcript from the reference, for the comparison. |
