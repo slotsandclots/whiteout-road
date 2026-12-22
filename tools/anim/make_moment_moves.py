@@ -207,7 +207,7 @@ M['kneel_by'] = dict(length=3.4, tracks=dict(
 # A boot, lifted over whoever lies there, and down.
 M['stamp'] = dict(length=1.4, tracks=dict(
     hips=key((0, 0, 0, 95), (0.45, 5, -4, 94), (0.75, 5, 2, 93), (1.4, 5, 8, 86)), lean=key((0, 6), (0.45, -4), (0.75, 4), (1.4, 16)), bend=key((0, 14), (1.4, 22)), head=still(1.4, 34, 0),
-    footL=still(1.4, 12, -4, 9), footR=key((0, -13, -4, 9), (0.4, -10, 30, 46), (0.7, -8, 44, 44), (0.95, -6, 50, 22), (1.4, -6, 50, 12)), soleR=key((0, 0), (0.4, -24), (0.7, -34), (0.95, -20), (1.4, 0)), kneeR=still(1.4, -16, 70, 70),
+    footL=still(1.4, 12, -4, 9), footR=key((0, -13, -4, 9), (0.4, -10, 30, 46), (0.7, -6, 48, 44), (0.95, -4, 56, 32), (1.4, -4, 57, 18)), soleR=key((0, 0), (0.4, -24), (0.7, -38), (0.95, -36), (1.4, -14)), kneeR=still(1.4, -16, 70, 70),
     handL=key((0, 24, 3, 89), (0.5, 34, 12, 104), (1.4, 32, 6, 100)), handR=key((0, -24, 3, 89), (0.5, -36, 6, 104), (1.4, -32, -6, 100))))
 
 # One shot from the shoulder, and still pointing it.
@@ -225,6 +225,10 @@ M['kneel_warm'] = dict(length=6.0, loop=True, tracks=dict(
 M['open_hands'] = dict(length=1.6, tracks=dict(head=key((0, 4, 0), (1.6, 2, 0)), bend=still(1.6, 10), lean=still(1.6, 6),
     handL=key((0, 24, 3, 89), (0.8, 40, 22, 104), (1.6, 40, 24, 108)), elbowL=key((0, 40, -40, 108), (1.6, 46, -20, 100)),
     handR=key((0, -24, 3, 89), (0.9, -40, 22, 102), (1.6, -40, 24, 106)), elbowR=key((0, -40, -40, 108), (1.6, -46, -20, 100))))
+
+# A flare held low, away from the coat. Hold the last frame.
+M['flare_low'] = dict(length=2.0, tracks=dict(head=still(2, 14, 0), bend=still(2, 9), lean=still(2, 2), handL=still(2, 21, 3, 87),
+    handR=still(2, -56, 36, 98), elbowR=still(2, -48, 2, 108)))
 
 # Two steps back from what is out there, eyes on it, an arm out to keep the others behind. Hold the last frame.
 M['step_back'] = dict(length=2.4, tracks=dict(

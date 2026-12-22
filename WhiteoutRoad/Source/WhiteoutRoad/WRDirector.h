@@ -469,6 +469,12 @@ private:
 	struct FMoPlayer* BorrowPlayer(const FString& Who);
 	/** Whoever of the companions stands nearest to that place on the stage of the moment, borrowed. */
 	struct FMoPlayer* NextTo(const FVector& Place);
+	/** Where the player, first, and the companions present stand on that stage while a moment plays, on their feet. */
+	TArray<FVector> PartyPlaces(const FString& Stage, bool bGotOut);
+	/** The first of these views, each from where and at what, that neither the party's car nor somebody's back stands in. */
+	FWRShot PickView(const FString& Stage, bool bGotOut, const TArray<TPair<FVector, FVector>>& Views, float FOV);
+	/** A hand in frost on a window. Hidden until it is shown. */
+	USceneComponent* AddPrint(const FVector& At, float Yaw, bool bLeft = false);
 	void ReadyPlayer(struct FMoPlayer& P, const FString& RealId);
 	void GiveBack(struct FMoPlayer& P);
 	/** Somebody of the party is acting: nothing else moves them. */
