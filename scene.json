@@ -211,6 +211,33 @@
    "direction": "A county dispatcher whose voice gives out as she reads. She stops. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
    "dbfs": -17,
    "direct": true
+  },
+  {
+   "id": "hold_on__torn",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, a smoker's voice, very gravelly, hoarse and torn.",
+   "text": "Hold on! Everybody, hold on!",
+   "direction": "A bus driver feels the wheels let go on ice with eleven people behind him. He sees the crash coming and screams it over his shoulder. His throat tears, the voice rasps and cracks and he runs out of breath. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "hold_on__growl",
+   "who": "walt",
+   "voice_text": "Old, heavy American bus driver, rough as sandpaper, deep chest voice with a rattle in it.",
+   "text": "Hold on! Everybody, hold on!",
+   "direction": "He roars it with everything he has, fighting the steering wheel, voice breaking into a rasp. Terror, not anger. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "hold_on__raw",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58, worn-out raspy voice, sounds as if he has been shouting all night.",
+   "text": "Hold on! Everybody, hold on!",
+   "direction": "Raw, ragged panicked yelling. The first word bursts out, the last one is half gone because he has no air left. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
   }
  ]
 }
