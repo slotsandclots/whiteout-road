@@ -400,6 +400,7 @@ void AWRDirector::ClearSeqProps()
 	SeqParts.Reset();
 	SeqNamed.Reset();
 	SnowDry.Reset();
+	SnowRun = FVector::ZeroVector;
 	for (int32 i = ArtActors.Num() - 1; i >= 0; --i)
 	{
 		if (!ArtActors[i] || !ArtActors[i]->GetAttachParentActor()) { if (ArtActors[i]) { ArtActors[i]->Destroy(); } ArtActors.RemoveAt(i); }
@@ -413,7 +414,7 @@ void AWRDirector::SkipSequence()
 	// jump to the end state: everything that moves is where it would have ended, nothing noisy fires late
 	for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { C->SetWorldLocationAndRotation(M.B, M.RB); } }
 	for (FWRSeqCue& C : Seq->Cues) { if (!C.bDone && !C.bSound && C.Fn) { C.Fn(); } C.bDone = true; }
-	if (Audio) { Audio->StopVoice(); }
+	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' skipped at %.1f s."), *Seq->Name, SeqTime);
 	FinishSequence();
 }

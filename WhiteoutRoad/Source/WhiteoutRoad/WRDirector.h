@@ -45,6 +45,8 @@ struct FWRSequence
 	TFunction<void(float)> Tick;
 };
 
+class ULightComponent;
+
 /** How an intro puts the parts of its set on its timeline. A stage has none. See BuildSet in WRIntro.cpp. */
 struct FWRSetHooks
 {
@@ -237,6 +239,8 @@ private:
 	TWeakObjectPtr<USceneComponent> SnowBus;
 	/** Rooms of an acted intro: no snow falls inside these either. World space. */
 	TArray<FBox> SnowDry;
+	/** How the air goes past a camera that travels with something in an intro, centimetres a second. */
+	FVector SnowRun = FVector::ZeroVector;
 	TArray<FVector> RealSeats;
 	TSet<FString> RealSitting;
 	void InitRealWreck();

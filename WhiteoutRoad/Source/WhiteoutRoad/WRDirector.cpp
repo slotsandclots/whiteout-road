@@ -1107,7 +1107,8 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f)); }
 
 	const FVector CamPos = Camera->GetActorLocation();
-	const FVector Wind(-90.f - 260.f * SnowAmount - ((CurStage == TEXT("car_interior") || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	FVector Wind(-90.f - 260.f * SnowAmount - ((CurStage == TEXT("car_interior") || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
 	const int32 Active = FMath::RoundToInt32(Flakes.Num() * SnowAmount);
 	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
