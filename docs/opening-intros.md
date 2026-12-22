@@ -70,15 +70,15 @@ The player has not met anyone yet, so the last view stays low and shows the peop
 
 Tove is not seen, only her truck; she is heard on the radio.
 
-## The Funeral (as built, about 80 s)
+## The Funeral (as built, about 85 s)
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
 | `box` | slow push up the aisle | The coffin, rows of seated backs, Emil reading, the stove. June looks back at you and whispers that you came, for Grandad; Conrad half-turns: "Nine years. It'll keep." |
 | `windows` | from behind, then across the front row | The windows go from grey to white one after another; heads turn one at a time. Cut: the faces of June and Conrad. "It's only snow." "Then why can't I see out?" |
 | `roof` | from the altar, 24 mm, tilting up | The lamps go out; faces in the light of the stove, Vivian alone in the back pew. June gets up and runs for the side door. People duck. The right half of the roof falls as June shouts, a full second of it in view; black on the impact |
-| `name` | on the floor, rolled 11 degrees | Black, fists on a door. June: "Dad, open it! They're still coming!" Conrad: "No. Stay with me." Then snow through the hole; Conrad comes from the door, calls, then sees us: "Nine years. Don't you dare." |
-| `ring` | low in the aisle, 24 mm | Vivian with the steel case, Emil tying his purple stole round a stranger's thigh, Conrad with a hand on the coffin, Irene with a folded blanket for them, June at the side door. Three still figures under the beams. The bell rings once by itself. "There's nobody on the rope." "No. That's the tower moving." |
+| `name` | towards the damage, 20 mm, then on the floor, rolled 11 degrees | Black, fists on a door. June: "Dad, open it! They're still coming!" Conrad: "No. Stay with me." Cut: the pews under the fallen rafters, people still bent under them. Cut: from the floor, snow through the hole; Conrad comes from the door, calls, then sees us: "Nine years. Don't you dare." |
+| `ring` | low in the aisle, 24 mm | Vivian with the steel case, Emil tying his purple stole round a stranger's thigh, Conrad with a hand on the coffin, Irene with a folded blanket for them, June at the side door. A broken rafter lies over the aisle, the bell rope hangs by the altar. Three still figures under the beams. The bell rings once by itself. "There's nobody on the rope." "No. That's the tower moving." |
 
 - **Changed from the plan:** it is morning and half the roof is gone, so the last shot has a cold shaft of daylight with the stove as warm side light. The coffin is not warm inside.
 - **Kept against the review:** the congregation stays seated for the prayer. The seated movements turn the heads.

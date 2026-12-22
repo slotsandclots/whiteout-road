@@ -17,3 +17,7 @@ Toby (`CHARACTER=toby`): `body.py`, `toby_face.py`, `toby_jacket.py`, `toby_pack
 - In Unreal: put the FBX and PNG files in `_blender/import/` and run `import_walt.py`, then `import_toby.py` (it borrows Walt's cloth material).
 
 The FBX files, and the meshes made from them, are Epic content for Unreal projects only: never commit or publish them.
+
+## Stand-ins
+
+Every companion except Walt (whose model was in the game first) has in `wreck_people.json` an `"else"`: the name of their earlier look (`mara_plain`), which is used while any of their own files is missing on the machine. Extras that are "like" a companion copy the plain one, or they would walk around in that companion's own clothes.

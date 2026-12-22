@@ -8,6 +8,7 @@ RNG = np.random.default_rng(14)
 WHEELS = {'wheel_f': [(5.40, 1.03)], 'wheel_r': [(-.33, 1.0), (-1.68, 1.0)]}        # left side; the right side is mirrored
 HUB = .53
 # texture sets: groups and size. Then the meshes the game loads and what goes into them
+FOLDER = 'Plow'
 SETS = {'PlowCab': (['cab'], 2048), 'PlowBody': (['chassis'], 2048), 'PlowBlade': (['blade'], 2048), 'PlowWheel': (['wheel_f', 'wheel_r'], 1024)}
 WHEELSETS = ('PlowWheel',)
 PARTS = {'SM_Plow_Truck': ['PlowCab', 'PlowBody', 'PlowWheel'], 'SM_Plow_Blade': ['PlowBlade']}
