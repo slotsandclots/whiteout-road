@@ -175,7 +175,7 @@ bool UWRGame::Able(const FString& Id) const
 
 const FWRJ& UWRGame::NodeJ(const FString& Id) const
 {
-	return MapNodes.FindId(Id.IsEmpty() ? Node : Id);
+	return Id.IsEmpty() && !Side.IsNull() ? Side : MapNodes.FindId(Id.IsEmpty() ? Node : Id);
 }
 
 const FWRJ& UWRGame::Cfg(const TCHAR* List, const FString& Id) const
@@ -1150,7 +1150,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	Car = nullptr; CarCond = C[TEXT("car")][TEXT("maxCondition")].I();
 	Templates.Reset();
 	Party.Reset(); People.Reset(); Ledger.Reset(); Seen.Reset(); RecentDead.Reset(); Guards.Reset(); Watch = 0; bWatchSet = false;
-	Camp.Reset(); bRestNight = false; PendingCost = 0; MutinyDay = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset();
+	Camp.Reset(); bRestNight = false; PendingCost = 0; MutinyDay = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset(); Side = FWRJ(); SidesSeen.Reset(); SideN = 0;
 	Visited.Reset(); Visited.Add(Node);
 	Marks.Reset(); Behind.Reset(); MetBehind.Reset(); Heard.Reset(); bStayed = false; NextEvent.Reset(); ForcedBad.Reset();
 	SalvLeft = 0; SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset(); SalvLost.Reset(); SalvTotal = 0; SalvBonus = 0; bSalvLoad = true; bBoardingStarted = false; Left.Reset(); Queue.Reset();
@@ -1537,7 +1537,7 @@ void UWRGame::Dawn()
 			}
 		}
 	}
-	Guards.Reset(); Watch = 0; bWatchSet = false; bRestNight = false; Camp.Reset(); Flags.Remove(TEXT("hosted")); LastStopEvent.Reset();
+	Guards.Reset(); Watch = 0; bWatchSet = false; bRestNight = false; Camp.Reset(); Flags.Remove(TEXT("hosted")); LastStopEvent.Reset(); SideN = 0;
 
 	// 5. weather for the day
 	{
@@ -2151,7 +2151,7 @@ void UWRGame::Stop()
 		const FWRJ& N2 = NodeJ();
 		if (!Ids.Num())
 		{
-			Cont(Scene(N2[TEXT("name")].S(), TEXT("car_interior"), SayLine(TEXT("nobodyGoes"), AboutCtx())), [this]() { Night(TArray<FString>()); });
+			Cont(Scene(N2[TEXT("name")].S(), TEXT("car_interior"), SayLine(TEXT("nobodyGoes"), AboutCtx())), [this]() { BeforeDark(); });
 			return;
 		}
 		TArray<const FWRJ*> Pool0, Fresh;
@@ -2164,10 +2164,43 @@ void UWRGame::Stop()
 		TArray<double> Ws;
 		for (const FWRJ* E : Pool0) { Ws.Add((*E)[TEXT("weight")].N() * FreshOf(*E)); }
 		const FWRJ* Ev = Pool0[Weighted(Ws)];
-		LastStopEvent = (*Ev)[TEXT("id")].S();
+		if (Side.IsNull()) { LastStopEvent = (*Ev)[TEXT("id")].S(); } // it decides whether you can sleep there
 		FWRCtx Extra;
 		Extra.Scav = Ids;
 		RunEvent(Ev, Extra, [this, Ids]() { if (!Over.IsEmpty()) { EndFail(); } else { Scavenge(Ids); } }, TArray<FString>());
+	});
+}
+
+// once a day there may be light left for a second place. It costs fuel, and whoever goes in is worn out by the night
+void UWRGame::BeforeDark(bool bLate)
+{
+	const FWRJ& C = D->Config[TEXT("side")];
+	Side = FWRJ();
+	const int32 Cost = C[TEXT("fuel")].I(), Fuel = Res.FindRef(TEXT("fuel"));
+	TArray<FWRJ> Free, Other, Two;
+	for (const FWRJ& N : D->Map[TEXT("sides")].Arr) { if (!SidesSeen.Contains(N[TEXT("name")].S())) { Free.Add(N); } }
+	if (bLate || SideN >= C[TEXT("perDay")].I() || Fuel < Cost || !Free.Num()) { Night(TArray<FString>()); return; }
+	Two.Add(Pick(Free));
+	for (const FWRJ& N : Free) { if (N[TEXT("type")].S() != Two[0][TEXT("type")].S()) { Other.Add(N); } }
+	if (Other.Num()) { Two.Add(Pick(Other)); }
+
+	TArray<FString> Paras = SayLine(TEXT("beforeDark"), AboutCtx(FString(), { { TEXT("fuel"), FString::FromInt(Fuel) } }));
+	Paras.Add(StatusLine());
+	FWRScreen S = Scene(FString::Printf(TEXT("Day %d: before dark"), Day), TEXT("car_interior"), Paras);
+	for (int32 i = 0; i < Two.Num(); ++i)
+	{
+		const FWRJ& N = Two[i];
+		S.Choices.Add(Choice(FString::Printf(TEXT("side_%d"), i), FString::Printf(TEXT("%s (%s): %d fuel"), *N[TEXT("name")].S(), *N[TEXT("type")].S(), Cost), N[TEXT("hint")].S()));
+	}
+	S.Choices.Add(Choice(TEXT("camp"), TEXT("Stop for the night")));
+	Show(S, [this, Two, Cost](const FWRInput& In)
+	{
+		if (In.Id == TEXT("camp")) { Night(TArray<FString>()); return; }
+		Side = Two[In.Id == TEXT("side_1") ? 1 : 0];
+		SidesSeen.Add(Side[TEXT("name")].S());
+		++SideN;
+		Res.FindOrAdd(TEXT("fuel")) -= Cost;
+		Stop();
 	});
 }
 
@@ -2252,7 +2285,7 @@ void UWRGame::Scavenge(const TArray<FString>& Ids)
 	S.Paras.Append(Say(V[TEXT("text")][TEXT("intro")], SeenCtx));
 	S.Paras.Append(Say(V[TEXT("text")][TEXT("hint")], SeenCtx));
 	S.Pickups = Pickups;
-	S.TimeLimit = V[TEXT("timer")][TEXT("base")].I() + V[TEXT("timer")][TEXT("weather")][Weather].I() + (bScout ? V[TEXT("timer")][TEXT("scoutBonus")].I() : 0);
+	S.TimeLimit = V[TEXT("timer")][TEXT("base")].I() + (Side.IsNull() ? 0 : D->Config[TEXT("side")][TEXT("light")].I()) + V[TEXT("timer")][TEXT("weather")][Weather].I() + (bScout ? V[TEXT("timer")][TEXT("scoutBonus")].I() : 0);
 	S.CarryLimit = V[TEXT("carryPerScavenger")].I() * FMath::Max(1, Live.Num());
 	S.SiteSeed = (int32)(int64)FMath::FloorToDouble(Rand() * 2147483647.0);
 	S.Site = SiteId;
@@ -2292,11 +2325,11 @@ void UWRGame::Scavenge(const TArray<FString>& Ids)
 		for (const FString& It : GotItems) { ApplyOne(WRFx(TEXT("item"), TEXT("item"), WRJStr(It)), FWRCtx(), Notes); }
 		TArray<FString> Back = Say(V2[TEXT("text")][Picked.Num() ? TEXT("back") : TEXT("backEmpty")], SeenCtx);
 		Back.Append(Paras);
-		AfterScavenge(Ids, Back, Notes);
+		AfterScavenge(Ids, Back, Notes, In.bLate);
 	});
 }
 
-void UWRGame::AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes)
+void UWRGame::AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes, bool bLate)
 {
 	const FWRJ& R = D->Config[TEXT("rules")];
 	TArray<FString> Paras = Lead, Notes = LeadNotes;
@@ -2329,10 +2362,11 @@ void UWRGame::AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& L
 			for (const FString& Id : Live) { P(Id).bTired = true; }
 		}
 	}
-	if (!Paras.Num()) { Night(TArray<FString>()); return; }
+	if (!Side.IsNull()) { for (const FString& Id : Ids) { if (P(Id).bAlive) { P(Id).bTired = true; } } }
+	if (!Paras.Num()) { BeforeDark(bLate); return; }
 	FWRScreen S = Scene(TEXT("Back at the car"), TEXT("car_interior"), Paras);
 	S.Notes = Notes;
-	Cont(S, [this]() { Night(TArray<FString>()); });
+	Cont(S, [this, bLate]() { BeforeDark(bLate); });
 }
 
 // ================================================================== NIGHT
@@ -2357,6 +2391,7 @@ void UWRGame::Aside()
 void UWRGame::Night(const TArray<FString>& Lead, bool bSeats)
 {
 	Phase = TEXT("night");
+	Side = FWRJ();
 	const FWRJ& N = NodeJ();
 	TArray<FString> Paras = Lead;
 	Paras.Append(SayLine(TEXT("whereSleep"), AboutCtx()));

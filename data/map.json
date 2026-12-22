@@ -500,6 +500,136 @@
       "hint": "The ferry."
     }
   ],
+  "sides": [
+    {
+      "name": "The Car Wash",
+      "type": "highway",
+      "desc": [
+        "@you Everything's frozen halfway. The brushes, the hoses. There's still a car in there."
+      ],
+      "hint": "Scrap, if you can chip it out."
+    },
+    {
+      "name": "Gus's Tire and Tow",
+      "type": "highway",
+      "desc": [
+        "@you Four tow trucks, all still here. So who's out getting people?"
+      ],
+      "hint": "Tools and parts."
+    },
+    {
+      "name": "The Drive-In",
+      "type": "highway",
+      "desc": [
+        "@you Three rows of cars, all facing the screen. The screen's just white."
+      ],
+      "hint": "A lot of cars to go through."
+    },
+    {
+      "name": "Fireworks Outlet",
+      "type": "highway",
+      "desc": [
+        "@you Somebody's set off half the stock. You can see the burns in the snow. They wanted to be seen."
+      ],
+      "hint": "Right on the highway. No food."
+    },
+    {
+      "name": "The Funeral Home",
+      "type": "town",
+      "desc": [
+        "@you The lights are on. They've got their own generator. I guess they would."
+      ],
+      "hint": "The only lit window in town."
+    },
+    {
+      "name": "Swim Center",
+      "type": "town",
+      "desc": [
+        "@you The windows are all fogged up. It's warm in there. Why's it warm in there?"
+      ],
+      "hint": "Warm, by the look of it."
+    },
+    {
+      "name": "The Bowling Alley",
+      "type": "town",
+      "desc": [
+        "@you I can hear the pins from here. Something's knocking them down."
+      ],
+      "hint": "A snack bar, and a first aid kit."
+    },
+    {
+      "name": "St. Brendan's Thrift Shop",
+      "type": "town",
+      "desc": [
+        "@you They've dressed the dummies for the cold. All but one."
+      ],
+      "hint": "Canned food in the back."
+    },
+    {
+      "name": "The Christmas Tree Farm",
+      "type": "backroads",
+      "desc": [
+        "@you They're all still in their nets, stood up in rows. From the road I thought they were people."
+      ],
+      "hint": "A stand, a shed and a truck."
+    },
+    {
+      "name": "Pet Cemetery",
+      "type": "backroads",
+      "desc": [
+        "@you Little stones, and every one of them's been swept. Today."
+      ],
+      "hint": "There's a caretaker's shed."
+    },
+    {
+      "name": "The Corn Maze",
+      "type": "backroads",
+      "desc": [
+        "@you Somebody cut it back in October. There's one set of tracks going in."
+      ],
+      "hint": "A barn behind it."
+    },
+    {
+      "name": "Feed Store",
+      "type": "backroads",
+      "desc": [
+        "@you The door's propped open with a bag of salt. There's more salt in a line behind it."
+      ],
+      "hint": "Parts, and something you could eat."
+    },
+    {
+      "name": "Scout Camp",
+      "type": "cabin",
+      "desc": [
+        "@you Eight little cabins and a flagpole. The flag's up. It wasn't up when I first looked."
+      ],
+      "hint": "Bunks, blankets, a nurse's office."
+    },
+    {
+      "name": "The Ice Fishing Huts",
+      "type": "cabin",
+      "desc": [
+        "@you Nine huts, right out on the lake. One of them's got smoke coming out of it."
+      ],
+      "hint": "Small, and close together."
+    },
+    {
+      "name": "The Fire Lookout",
+      "type": "cabin",
+      "desc": [
+        "@you That's a lot of stairs. You'd see the whole county from up there. It'd see you."
+      ],
+      "hint": "One room at the top."
+    },
+    {
+      "name": "The Honeymoon Cabins",
+      "type": "cabin",
+      "desc": [
+        "@you Six cabins, six doormats, six pairs of boots outside. No tracks anywhere."
+      ],
+      "hint": "Six kitchens."
+    }
+  ],
   "edges": [
     [
       "wreck",

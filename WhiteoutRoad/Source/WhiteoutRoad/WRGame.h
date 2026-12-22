@@ -243,6 +243,10 @@ private:
 	/** Companions lost to sickness. */
 	int32 Fever = 0;
 	FString LastStopEvent;
+	/** The second stop of the day while you are there, otherwise null. Its names so far, and how many today. */
+	FWRJ Side;
+	TArray<FString> SidesSeen;
+	int32 SideN = 0;
 	TArray<FString> Visited;
 	TArray<FWRMark> Marks;
 	/** Left behind alive in the opening, and not met again yet. */
@@ -296,6 +300,7 @@ private:
 	TArray<FString> Comps() const;
 	TArray<FString> Everyone() const;
 	bool Able(const FString& Id) const;
+	/** Without an id: where you are, which is the second stop of the day while you are there. */
 	const FWRJ& NodeJ(const FString& Id = FString()) const;
 	const FWRJ& Cfg(const TCHAR* List, const FString& Id) const;
 	FString HasSkill(const FString& Skill, const TArray<FString>* Ids = nullptr) const;
@@ -362,8 +367,9 @@ private:
 	FString Because(const FWRMark& M) const;
 	void RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FString>& Lead);
 	void Stop();
+	void BeforeDark(bool bLate = false);
 	void Scavenge(const TArray<FString>& Ids);
-	void AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes);
+	void AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes, bool bLate);
 	void Night(const TArray<FString>& Lead, bool bSeats = true);
 	bool Mutinous() const;
 	TArray<FString> Seats();

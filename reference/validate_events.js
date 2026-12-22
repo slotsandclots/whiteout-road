@@ -53,6 +53,14 @@ const text = (t, w, silent) => {
   for (const m of t.toLowerCase().matchAll(/[a-z]+/g)) if (names.has(m[0])) errs.push(`${w}: names a companion ("${m[0]}"); crews differ by opening, use {actor}`);
   if ((t.match(/"/g) || []).length % 2) errs.push(`${w}: unbalanced quotes`);
 };
+{
+  const names = data.map.nodes.flatMap(n => [n, ...(n.places || [])]).map(n => n.name);
+  for (const n of data.map.sides) {
+    const w = 'side ' + n.name; keys(n, ['name', 'type', 'desc', 'hint'], w); text(n.desc, w); if (!n.hint) errs.push(`${w}: no hint`);
+    if (names.includes(n.name)) errs.push(`${w}: used twice`); names.push(n.name);
+    if (!data.scavenge.sites[n.type]) errs.push(`${w}: type ${n.type}`);
+  }
+}
 const seen = new Set();
 for (const e of data.events) {
   const w = e.id; if (seen.has(w)) errs.push(`${w}: used twice`); seen.add(w);
