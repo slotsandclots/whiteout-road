@@ -2550,7 +2550,12 @@
       "@actor Shut the window.",
       "@other I didn't open the window.",
       "@actor You didn't do anything. That's what you do. You sit there and you do nothing.",
-      "@other And who ate more than me this morning?",
+      {
+        "if": {
+          "otherFlag": "fedLess"
+        },
+        "text": "@other And who ate more than me this morning?"
+      },
       "@actor You should never have been let in this car!"
     ],
     "see": "It starts over who had the window open. By the next mile the two of them are shouting about something else entirely: who got more this morning, who did nothing at the last stop, who should never have been let into the car.",
@@ -4387,7 +4392,27 @@
     "choices": [
       {
         "id": "fire",
-        "label": "Build the fire up with whatever will burn",
+        "label": [
+          {
+            "if": {
+              "camp": [
+                "building",
+                "fire",
+                "cabin"
+              ]
+            },
+            "text": "Build the fire up with whatever will burn"
+          },
+          {
+            "if": {
+              "camp": [
+                "car",
+                "car_heater"
+              ]
+            },
+            "text": "Light a fire outside the car with whatever will burn"
+          }
+        ],
         "hint": "There is not enough wood for a whole night.",
         "outcomes": [
           {
@@ -9867,9 +9892,7 @@
           {
             "text": [
               "@you The first night. What do you remember?",
-              "@actor The cold. Then you.",
-              "@you Before that.",
-              "@actor Why? What do you remember?"
+              "{recalls}"
             ],
             "see": "{actor} answers without looking away.",
             "fx": [
@@ -9887,7 +9910,11 @@
             "w": 1,
             "cine": "scene"
           }
-        ]
+        ],
+        "requires": {
+          "dayMax": 2
+        },
+        "hideIfLocked": true
       },
       {
         "id": "nothing",
