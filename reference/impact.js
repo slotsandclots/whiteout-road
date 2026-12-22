@@ -1,6 +1,7 @@
 // Measures how much the player's choices change a run: who lives, who leaves, which ending.
 // Usage: node reference/impact.js [runs] [opening|all] [forks]
-// 1. Styles: the same seeds played by a careful, a skilled, a kind, a cold and a random player.
+// 1. Styles: the same seeds played by a careful, a sensible, a skilled, a kind, a cold and a random player, and by one who has learned the game:
+//    "learned" has played thousands of runs, remembers how often each answer in each scene ended well, and takes the best one. It shows safe answers.
 // 2. Losses: what each companion lost after the opening died of, and whether the player had any say in who it was.
 // 3. Forks: at a choice, the same run is continued many times from every open option. The choice "matters" if one
 //    companion's chance of reaching the coast, or the player's own, differs by at least 25 points between two
@@ -18,6 +19,8 @@ const KIND = ['share', 'sit', 'treat', 'help', 'ask', 'pay', 'med', 'medic', 'qu
 const COLD = ['take', 'rob', 'gun', 'evict', 'pass', 'away', 'trailer', 'kitchen', 'confront', 'ration', 'honest', 'excuse', 'tell', 'woodshed', 'ram', 'rope', 'barn', 'ignore', 'fight', 'eat',
   'shut_out', 'expose', 'go', 'order', 'force', 'jump', 'jam', 'thank', 'leap'];
 const BAD = ['walk', 'eat', 'rob', 'gun', 'evict', 'take', 'pass', 'fight'];
+// what somebody careful leaves alone while there is another way: giving themselves up, chasing, opening the window, thin ice
+const RISKY = ['stay', 'stay_with', 'chase', 'crack', 'cross', 'push', 'ram', 'rope', 'jam', 'barn', 'let', 'go'];
 // "skilled" knows what each night asks for and what the last bridge costs (a sound car may jump, a trusted friend may hold it); first one that is open wins, anything else as "kind"
 const SKILLED = ['slip', 'listen', 'keep', 'medic', 'med', 'trade', 'fire', 'shot', 'wake', 'watch', 'drive', 'horn', 'take_in', 'send', 'wait', 'thank', 'own'];
 // "careful" is the policy "sensible" of simulate.js, kept as the balance yardstick
@@ -27,6 +30,13 @@ function decide(g, style, r) {
     const open = s.choices.filter(c => !c.locked); if (open.length === 1) return open[0].id;
     if (style === 'random') return any(open).id;
     const chore = open.find(c => /^treat_|^repair$/.test(c.id)) || open.find(c => c.id === 'board' || (c.id === 'take' && g.S.phase === 'opening')); if (chore) return chore.id;
+    if (style === 'learned') {
+      const table = learned[g.D.opening.id]; const key = c => s.title + '/' + c.id + '/' + Math.min(2, g.S.carCond); const score = c => { const t = table[key(c)]; return t ? t[0] / t[1] : 1; };
+      const x = learning && r() < 0.2 ? any(open) : open.reduce((a, b) => (score(b) > score(a) ? b : a)); if (learning) learning.push(key(x)); return x.id;
+    }
+    if (style === 'sensible') { // reads the scene: nothing cruel, nothing reckless while there is another way
+      const calm = open.filter(c => !BAD.includes(c.id) && !RISKY.includes(c.id)); if (calm.length) return any(calm).id;
+    }
     if (style === 'skilled') {
       const best = g.S.node === g.D.map.goal ? null : SKILLED.map(id => open.find(c => c.id === id)).find(Boolean); if (best) return best.id;
       const last = ['thank', 'own', ...(g.S.carCond >= 2 && r() < 0.5 ? ['jump'] : ['offer', 'jump'])].map(id => open.find(c => c.id === id)).find(Boolean); if (last) return last.id;
@@ -46,6 +56,12 @@ function decide(g, style, r) {
   for (let k = 0; over() && k < 100; k++) lv[order[k % order.length]] = k < order.length ? 'half' : 'none';
   return lv;
 }
+const learned = {}; let learning = null;
+function learn(op, n) {
+  const t = learned[op] = {};
+  for (let i = 1; i <= n; i++) { learning = []; const seed = (i * 15485863) >>> 0; const g = play(op, seed, 'learned', rng(seed ^ 0x1EA2)); const won = home(g) ? 1 : 0; for (const k of learning) { const x = t[k] = t[k] || [0, 0]; x[0] += won; x[1]++; } }
+  learning = null;
+}
 const isPick = s => s.type === 'scene' && s.choices.filter(c => !c.locked).length > 1;
 function play(opening, seed, style, r, script, spy) {
   const g = new Game(data, seed, opening); const log = []; let i = 0;
@@ -64,7 +80,8 @@ function cause(line) { if (/Starved/.test(line)) return 'hunger'; if (/^Died of/
 
 if (!forks) for (const op of openings) {
   console.log(`\n== ${op}, ${runs} runs of each style`);
-  for (const style of ['careful', 'skilled', 'kind', 'cold', 'random']) {
+  learn(op, 6000);
+  for (const style of ['careful', 'sensible', 'skilled', 'learned', 'kind', 'cold', 'random']) {
     const res = {}; const how = {}; let took = 0, back = 0, lossless = 0, all = 0, arrived = 0; const endings = {};
     for (let i = 1; i <= runs; i++) {
       let aboard = null; const seed = (i * 7919) >>> 0;

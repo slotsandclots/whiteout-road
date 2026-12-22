@@ -1243,6 +1243,7 @@ void UWRGame::Dawn()
 	const FWRJ& C = D->Config;
 	const FWRJ& R = C[TEXT("rules")];
 	TArray<FString> Report;
+	TMap<FString, TArray<FString>> SaidOf;
 	Phase = TEXT("dawn");
 
 	if (Day > 1)
@@ -1276,7 +1277,8 @@ void UWRGame::Dawn()
 				FWRPerson& Pn = P(Id);
 				if (!Saved.IsEmpty() && Id == Saved)
 				{
-					Report.Append(Say(R[TEXT("medicNight")][Id == TEXT("player") ? TEXT("textPlayer") : TEXT("text")], AboutCtx(Id)));
+					SaidOf.Add(Id, Say(R[TEXT("medicNight")][Id == TEXT("player") ? TEXT("textPlayer") : TEXT("text")], AboutCtx(Id)));
+					Report.Append(SaidOf[Id]);
 					continue;
 				}
 				Pn.Health += 1;
@@ -1290,7 +1292,8 @@ void UWRGame::Dawn()
 				}
 				else
 				{
-					Report.Append(SayLine(Id == TEXT("player") ? TEXT("worseYou") : TEXT("worse"), AboutCtx(Id)));
+					SaidOf.Add(Id, SayLine(Id == TEXT("player") ? TEXT("worseYou") : TEXT("worse"), AboutCtx(Id)));
+					Report.Append(SaidOf[Id]);
 				}
 			}
 		}
@@ -1316,6 +1319,7 @@ void UWRGame::Dawn()
 			if (Low.Num() && P(Low[0]).Bond <= C[TEXT("bond")][TEXT("desertAt")].I())
 			{
 				const FString Id = Low[0];
+				for (const FString& L : SaidOf.FindRef(Id)) { Report.RemoveSingle(L); } // nobody is worse this morning and gone in the next line
 				Report.Append(Say(R[TEXT("desertion")][TEXT("text")], AboutCtx(Id)));
 				Gone(Id, Fmt(R[TEXT("desertion")][TEXT("line")].S(), FWRCtx()), nullptr);
 				int32& Food = Res.FindOrAdd(TEXT("food")); Food = FMath::Max(0, Food - 2);
@@ -2316,6 +2320,11 @@ void UWRGame::EndFail()
 	S.LedgerTitle = E[TEXT("ledger")][TEXT("title")].S();
 	S.LedgerIntro = SayText(E[TEXT("ledger")][TEXT("intro")], FWRCtx());
 	for (const FWRLedgerLine& L : Ledger) { FWRLedgerEntry Le; Le.Name = L.Name; Le.Line = L.Line; S.Ledger.Add(Le); }
+	if (F[TEXT("others")].Truthy())
+	{
+		// they were in the car
+		for (const FString& Id : Comps()) { FWRLedgerEntry Le; Le.Name = P(Id).Name; Le.Line = Fmt(F[TEXT("others")].S(), Ctx); S.Ledger.Add(Le); }
+	}
 	FWRLedgerEntry You;
 	You.Name = TEXT("You"); You.Line = Fmt(F[TEXT("line")].S(), Ctx);
 	S.Ledger.Add(You);

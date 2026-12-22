@@ -55,12 +55,8 @@
   },
   "ledger": {
     "title": "The ledger",
-    "intro": [
-      "# Everyone this road touched who is not on the ferry."
-    ],
-    "empty": [
-      "# No names."
-    ],
+    "intro": "Everyone this road touched who is not on the ferry.",
+    "empty": "No names.",
     "you": "You. {line}"
   },
   "epiloguesTitle": "After",
@@ -122,7 +118,7 @@
         "flag": "toldThem"
       },
       "text": [
-        "@grey Thank you, Mr. Hale.",
+        "@grey Thank you, Mr. Pell.",
         "@you Don't turn round. Just look at the hills."
       ]
     },
@@ -211,7 +207,8 @@
       "text": [
         "@harbour This is the last call for the Port Ansel ferry. Is there anybody else on the road? Is there anybody else?",
         "@harbour Cast off."
-      ]
+      ],
+      "others": "In the car with you at the Narrows on day {day}."
     }
   },
   "rules": {
