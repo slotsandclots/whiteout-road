@@ -880,10 +880,10 @@ class Game {
   // something at the roadside, before anybody knows what it is: stop, or drive on and sleep in the car
   approach() {
     const S = this.S; const c = this.D.config.clock; const U = this.D.config.unknown; if (!U.on) return this.stop();
-    S.phase = 'stop'; const n = this.node(); const ev = this.drawStop(); S.ahead = ev.id;
+    S.phase = 'road'; const n = this.node(); const ev = this.drawStop(); S.ahead = ev.id;
     const choices = [{ id: 'pull_over', label: 'Stop' + (c.on ? `: ${this.hoursText(c.look)}` : ''), hint: c.on ? `${this.hoursText(c.inside)} more if anybody goes in.` : '' },
       { id: 'drive_on', label: 'Drive on', hint: 'You find nothing, and sleep at the side of the road.' }];
-    this.show({ type: 'scene', title: 'Something ahead', stage: 'car_interior', paras: [...this.say(ev.glimpse || U.glimpse[n.type], this.about()), ...this.hoursLine()], choices }, id => {
+    this.show({ type: 'scene', title: 'Something ahead', stage: 'car_interior', paras: this.say(ev.glimpse || U.glimpse[n.type], this.about()), choices }, id => {
       if (id === 'pull_over') { S.hours -= c.look; return this.stop(); }
       S.passed = true; S.ahead = null;
       this.cont({ title: 'The road', stage: 'car_interior', paras: this.line('drivenPast', this.about()) }, () => this.beforeDark());
@@ -910,7 +910,7 @@ class Game {
     const two = [this.pick(left)]; const other = left.filter(n => n.type !== two[0].type); if (other.length) two.push(this.pick(other));
     const choices = two.map((n, i) => ({ id: 'side_' + i, label: `${U.on ? n.shape : `${n.name} (${n.type})`}: ${c.fuel} fuel${clock.on ? ', ' + this.hoursText(clock.side) : ''}`, hint: U.on ? '' : n.hint }));
     choices.push({ id: 'camp', label: 'Stop for the night' });
-    this.show({ type: 'scene', title: `Day ${S.day}: before dark`, stage: 'car_interior', paras: [...this.line('beforeDark', this.about(null, { fuel: S.res.fuel })), ...this.hoursLine(), this.status()], choices }, id => {
+    this.show({ type: 'scene', title: `Day ${S.day}: before dark`, stage: 'car_interior', paras: [...this.line('beforeDark', this.about(null, { fuel: S.res.fuel })), this.status()], choices }, id => {
       if (id === 'camp') return this.night();
       S.side = two[+id.slice(5)]; S.sides.push(S.side.name); S.sideN += 1; S.res.fuel -= c.fuel; S.hours -= clock.side; this.stop();
     });

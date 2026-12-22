@@ -2326,14 +2326,12 @@ const FWRJ* UWRGame::DrawStop()
 void UWRGame::Approach()
 {
 	if (!UnknownOn()) { Stop(); return; }
-	Phase = TEXT("stop");
+	Phase = TEXT("road"); // the car is still moving
 	const FWRJ& C = D->Config[TEXT("clock")];
 	const FWRJ& Ev = *DrawStop();
 	Ahead = Ev[TEXT("id")].S();
 	const FWRJ& Seen1 = Ev[TEXT("glimpse")].Truthy() ? Ev[TEXT("glimpse")] : D->Config[TEXT("unknown")][TEXT("glimpse")][*NodeJ()[TEXT("type")].S()];
-	TArray<FString> Paras = Say(Seen1, AboutCtx());
-	Paras.Append(HoursLine());
-	FWRScreen S = Scene(TEXT("Something ahead"), TEXT("car_interior"), Paras);
+	FWRScreen S = Scene(TEXT("Something ahead"), TEXT("car_interior"), Say(Seen1, AboutCtx()));
 	const int32 Look = C[TEXT("look")].I();
 	S.Choices.Add(Choice(TEXT("pull_over"), ClockOn() ? TEXT("Stop: ") + HoursText(Look) : FString(TEXT("Stop")), ClockOn() ? HoursText(C[TEXT("inside")].I()) + TEXT(" more if anybody goes in.") : FString()));
 	S.Choices.Add(Choice(TEXT("drive_on"), TEXT("Drive on"), TEXT("You find nothing, and sleep at the side of the road.")));
@@ -2405,7 +2403,6 @@ void UWRGame::BeforeDark(bool bLate)
 	if (Other.Num()) { Two.Add(Pick(Other)); }
 
 	TArray<FString> Paras = SayLine(TEXT("beforeDark"), AboutCtx(FString(), { { TEXT("fuel"), FString::FromInt(Fuel) } }));
-	Paras.Append(HoursLine());
 	Paras.Add(StatusLine());
 	FWRScreen S = Scene(FString::Printf(TEXT("Day %d: before dark"), Day), TEXT("car_interior"), Paras);
 	for (int32 i = 0; i < Two.Num(); ++i)

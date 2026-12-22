@@ -133,3 +133,22 @@ One marked line is one recording, named after its words without the mark. The le
   - Every other death at the bridge stays implied.
 - Scenes worth staging, in order: the Narrows (friend, grudge, somebody stays, you stay, the jump), the one you left, a person stepping in front of you in a raid.
 - Voices: the lists are up to date; the new lines still have to be made with `GenerateVoices.bat`.
+
+## Hours until the harbor freezes
+
+`config.json` `clock`. A run starts with `hours`; every road (`drive`, plus one for each gas of the leg, plus `weather`), stop (`look`, then `inside` if anybody goes in), second stop (`side`) and night takes some. The road and the camp say how many are left and how many the driving and the nights will take; the rest is what stops can cost. The top bar always shows them: amber under 4 to spare, red when it is not enough.
+
+- **The alarm** at camp saves `alarm` hours, and everybody is worn out the next day.
+- **Flat out**: only on the last leg, and only when you are too late. Saves `push.hours`, costs `push.car` condition, just before the bridge.
+- **Too late** at the harbor is the ending `too_late` ("Solid"), before the Narrows.
+- `ice`: the harbor on the radio, each report once, when fewer than `under` hours are left.
+
+## Stops you see before you know what they are
+
+`config.json` `unknown`. The road is chosen by its kind (`roads`), with the hint of the place only if you have the radio; the map shows "?" until you have been there. On arrival the car is still moving (`Something ahead`), the stop event is already drawn, and its `glimpse` says what can be made out. **Every stop event needs a `glimpse`**: two short lines, `@other|you` and `@you`, about a shape, a light or a sound, never what it is. A second stop has a `shape` in `map.json` for its button. Whoever drives on finds nothing and sleeps at the side of the road: no building, no cabin (`camps`).
+
+Both are switched off in the debug menu (F8, Rules) or with `on: 0`; then the game is as it was, with the same random numbers.
+
+## How long it takes from a choice to the next
+
+`node reference/pace.js` adds up the acted scenes and the spoken words and lists the slowest. The lengths of the scenes are in `tools/check/scene_lengths.json`, measured in the preview tool on Dec 22 2026: measure again after changing a scene.
