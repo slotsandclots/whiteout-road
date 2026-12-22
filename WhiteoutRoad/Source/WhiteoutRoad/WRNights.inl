@@ -29,6 +29,8 @@ struct FWRNight
 	/** The way the camera is from the fire. Behind the fire there are trees, not the car. */
 	float Base = -70.f;
 	TArray<FString> Party;
+	/** They sit round the fire, not in the car or a room. */
+	bool bFireside = false;
 
 	FWRNight(AWRDirector& InD, FWRSequence& InS, const FVector& InC, const FString& EventId) : D(InD), S(InS), M(*InD.Moment), Stage(InD.MomentStage), C(InC)
 	{
@@ -36,14 +38,19 @@ struct FWRNight
 		if (Stage == TEXT("campfire")) { Base = EventId == TEXT("n_otherfire") ? 143.4f : -88.f; } // the other fire is where there are no trees in between
 		else if (Stage == TEXT("cabin") || Stage == TEXT("town_street")) { Base = (float)MoWayIn(Stage).Rotation().Yaw - 180.f; } // away from the house: strangers come and go where there is no wall
 		Party = D.Game->GetPresentCompanions();
-		if (Stage == TEXT("night_car") && MoNight(EventId) == 1) { Clear(); }
+		Measure();
+		bFireside = MoNight(EventId) == 1;
+		if (Stage == TEXT("night_car") && bFireside) { Clear(EventId == TEXT("n_ellen")); }
 	}
 	/** Is this place in the car, or closer to it than that? */
-	bool InCar(const FVector& P, double Far) const { const FVector Q = Car.InverseTransformPosition(P); return Q.X > Back - Far && Q.X < Front + Far && FMath::Abs(Q.Y) < (bTall ? 125. : 98.) + Far; }
+	bool InCar(const FVector& P, double Far) const { const FVector Q = Car.InverseTransformPosition(P); return Q.X > Back - Far && Q.X < Front + Far && FMath::Abs(Q.Y) < (bTall ? (Q.X > Front - 140. ? 190. : 125.) : 98.) + Far; }
+	/** A camera beside the fire is never inside the car or the blade of a plow: it comes closer until it is out of it. */
+	FVector Out(FVector Eye, const FVector& Look) const { for (int32 i = 0; bFireside && i < 24 && InCar(Eye, 45.); ++i) { Eye += (Look - Eye).GetSafeNormal() * 15.; } return Eye; }
 	/** Here the car stands beside the fire, and a snowplow is as long as three of the others. What happens at the edge of the light, and where the cameras are, goes round the fire until it is not in the way. */
-	void Clear()
+	void Clear(bool bLane)
 	{
-		Measure();
+		FVector Way; bool bBack = false;
+		const TArray<FVector> Road = Lane(Way, bBack);
 		const float From = Base;
 		for (int32 i = 0; i < 24; ++i)
 		{
@@ -51,6 +58,7 @@ struct FWRNight
 			bool bFree = true;
 			for (int32 k = 0; k < 15; ++k) { if (InCar(Woods(200 + 130 * (k / 3), -100 + 100 * (k % 3)), 45.)) { bFree = false; } }
 			for (const float Deg : { -28.f, 0.f, 28.f }) { if (InCar(At(Deg, 460), 40.)) { bFree = false; } }
+			if (bLane) { for (const FVector& P : { Hers(), His() }) { for (int32 k = 0; k < 40; ++k) { if (FVector::Dist2D(P, MoBend(Road, k / 40.)) < 98. + 200.) { bFree = false; } } } }
 			if (bFree) { return; }
 		}
 		Base = From;
@@ -61,9 +69,9 @@ struct FWRNight
 		AWRDirector* Dir = &D; const FName N(Name);
 		MoCue(S, T, [Dir, N, Vol]() { if (Dir->Audio) { Dir->Audio->PlayOnce(N, Vol); } }, true);
 	}
-	void Still(float T, const FVector& Eye, const FVector& Look, float FOV) { MoStill(MoCut(S, T, Eye, Eye, Look, Look, FOV, 0.f)); }
+	void Still(float T, const FVector& Eye, const FVector& Look, float FOV) { const FVector From = Out(Eye, Look); MoStill(MoCut(S, T, From, From, Look, Look, FOV, 0.f)); }
 	/** The last shot, and the picture behind the text. It stays exactly as it was: the 0.12 is what GetShotView() turns down for the text, and that cuts heads off. */
-	void Keep(float T, const FVector& Eye, const FVector& Look, float FOV) { DiHold(S.After, Eye - O, Look - O, FOV, 0.12f); Still(T, Eye, Look, FOV); }
+	void Keep(float T, const FVector& Eye, const FVector& Look, float FOV) { DiHold(S.After, Out(Eye, Look) - O, Look - O, FOV, 0.12f); Still(T, Eye, Look, FOV); }
 	void Show(USceneComponent* P, float T, bool bShow) { TWeakObjectPtr<USceneComponent> W = P; MoCue(S, T, [W, bShow]() { if (W.IsValid()) { W->SetVisibility(bShow, true); } }); }
 	void Show(const TCHAR* Name, float T, bool bShow) { Show(D.SeqNamed.FindRef(Name).Get(), T, bShow); }
 	/** Something that is there from T on. */
@@ -179,6 +187,11 @@ struct FWRNight
 	void InCar(const FString& Id);
 	void Buried(const FString& ChoiceId, const FString& Text);
 	void Lost(const FString& ChoiceId, const FString& Text);
+	/** The husband and the woman from the cellar, at the edge of the light. */
+	FVector Hers() const { return Woods(330, -58); }
+	FVector His() const { return Woods(352, 6); }
+	/** Where the car leaves by: a good way straight out along its own length, and only then slowly round into a lane without trees ("clear" in data/scenes.json). */
+	TArray<FVector> Lane(FVector& Way, bool& bBack) const;
 	/** The car drives off. bAfter: beside the parked car, also seen from behind; not when another shot follows soon. */
 	void Leave(float T, double Side, bool bAfter = true);
 	// WRNightsMore.inl
@@ -496,12 +509,10 @@ void FWRNight::Tooth(const FString& ChoiceId, const FString& Text)
 }
 
 /** The car drives off with everybody in it, and what is left is the place. Side: from which side of it, seen from the fire. */
-void FWRNight::Leave(float T, double Side, bool bAfter)
+TArray<FVector> FWRNight::Lane(FVector& Way, bool& bBack) const
 {
-	Measure();
-	// the lanes without trees in data/scenes.json ("clear"), and at which end of the car they begin
-	FVector Start(-250, 520, 0), Way(-0.888, 0.46, 0);
-	bool bBack = true;
+	FVector Start(-250, 520, 0); // where the lane begins
+	Way = FVector(-0.888, 0.46, 0); bBack = true;
 	if (Stage == TEXT("cabin")) { Start = FVector(-470, -190, 0); Way = FVector(-0.964, -0.267, 0); }
 	else if (Stage == TEXT("town_street")) { Start = FVector(-420, -290, 0); Way = FVector(-1, 0, 0); } // past the minibus
 	else if (Stage == TEXT("night_car"))
@@ -510,27 +521,40 @@ void FWRNight::Leave(float T, double Side, bool bAfter)
 		bBack = bTall;
 		Start = bTall ? FVector::ZeroVector : FVector(230, 328, 0); Way = bTall ? FVector(-0.79, -0.614, 0) : FVector(0.82, -0.572, 0);
 	}
+	const FVector From = Car.GetLocation(), Nose = FRotator(0, D.Stages[Stage].CarYaw, 0).RotateVector(FVector(bBack ? -1 : 1, 0, 0)), Gap = From - O - Start;
+	const FVector Beside = O + Start + Way * (Gap.X * Way.X + Gap.Y * Way.Y);
+	return { From, From + Nose * 420., Beside + Way * 1150., Beside + Way * 2200., Beside + Way * 3600. };
+}
+
+void FWRNight::Leave(float T, double Side, bool bAfter)
+{
+	Measure();
+	FVector Way; bool bBack = false;
+	const TArray<FVector> Road = Lane(Way, bBack);
 	S.During.bSeated = true; S.During.bOut = false;
 	S.After.bOut = false; S.After.bSeated = true; S.After.bCar = true; S.After.CarAt = Car.GetLocation() + Way * 9000 - O; S.After.CarYaw = D.Stages[Stage].CarYaw;
-	// a good way straight out along its own length, and only then slowly round
-	const FVector From = Car.GetLocation(), Nose = FRotator(0, D.Stages[Stage].CarYaw, 0).RotateVector(FVector(bBack ? -1 : 1, 0, 0)), Off = From - O - Start;
-	const double Along = Off.X * Way.X + Off.Y * Way.Y;
-	const auto Lane = [&](double X) { return O + Start + Way * (Along + X); };
-	MoDrive(S, D.CarRoot, T, S.Length - 0.05f, { From, From + Nose * 420., Lane(1150), Lane(2200), Lane(3600) }, bBack);
+	const FVector From = Road[0], Nose = (Road[1] - Road[0]).GetSafeNormal2D();
 	// from beside the fire, clear of the blade of a plow, at the people in it
 	const FVector Mid = W((Front + Back) * 0.5, 0), To = (Fire - Mid).GetSafeNormal2D(), R(-To.Y, To.X, 0);
 	const double Reach = FMath::Abs(To.X * Nose.X + To.Y * Nose.Y) * (Front - Back) * 0.5 + FMath::Abs(To.Y * Nose.X - To.X * Nose.Y) * (bTall ? 190. : 98.);
-	if (Stage == TEXT("night_car"))
+	const FVector Eye = bBack ? Mid + To * (Reach + 330.) + R * Side * 240. + FVector(0, 0, 150) : Mid + To * 120. - R * 420. + FVector(0, 0, 150);
+	const FVector Look = !bBack ? Mid + To * 60. + FVector(0, 0, 96) : bTall ? W(Seat.X - 40, 0, Seat.Z - 40) : Mid + FVector(0, 0, 96);
+	const float FOV = bBack ? 52.f : 60.f;
+	if (!bAfter) { MoDrive(S, D.CarRoot, T, S.Length - 0.05f, Road, bBack); Keep(0.f, Eye, Look, FOV); return; }
+	// and then from behind, down the lane it leaves by. What had to back out has turned round by then
+	const float Cut = T + (bBack ? 0.28f : 0.33f) * (S.Length - T);
+	const FVector Aside(-Way.Y, Way.X, 0), Begin = Road[2] - Way * 1150.;
+	if (bBack)
 	{
-		// it goes past the camera, so then from behind, down the lane it leaves by
-		if (bTall) { Still(0.f, Mid + To * (Reach + 330.) + R * Side * 240. + FVector(0, 0, 150), W(Seat.X - 40, 0, Seat.Z - 40), 52.f); }
-		else { Still(0.f, Mid + To * 120. - R * 420. + FVector(0, 0, 150), Mid + To * 60. + FVector(0, 0, 96), 60.f); }
-		if (!bAfter) { return; }
-		const FVector Aside(-Way.Y, Way.X, 0);
-		Keep(T + (bTall ? 0.26f : 0.294f) * (S.Length - T), Lane(bTall ? -480 : 120) + Aside * 90. + FVector(0, 0, bTall ? 210 : 165), Lane(2600) + FVector(0, 0, 60), 46.f);
-		return;
+		MoDrive(S, D.CarRoot, T, Cut, { From, From + Nose * 200., From + Nose * 420., FMath::Lerp(From + Nose * 420., Road[2], 0.35) }, true);
+		TWeakObjectPtr<USceneComponent> Goes = D.CarRoot.Get(); const FVector There = Begin + Way * 900.; const FRotator Round(0, (float)Way.Rotation().Yaw, 0);
+		MoCue(S, Cut, [Goes, There, Round]() { if (Goes.IsValid()) { Goes->SetWorldLocationAndRotation(There, Round); } }); // on the cut, not a frame after it
+		MoDrive(S, D.CarRoot, Cut, S.Length - 0.05f, { Begin + Way * 900., Begin + Way * 1400., Begin + Way * 2000., Begin + Way * 3000. });
 	}
-	Keep(0.f, Mid + To * (Reach + 330.) + R * Side * 240. + FVector(0, 0, 150), bTall ? W(Seat.X - 40, 0, Seat.Z - 40) : Mid + FVector(0, 0, 96), 52.f);
+	else { MoDrive(S, D.CarRoot, T, S.Length - 0.05f, Road); }
+	Still(0.f, Eye, Look, FOV);
+	bFireside = false; // the car is gone, so its place is free for a camera
+	Keep(Cut, Begin + Way * (bBack ? 60. : 120.) + Aside * 90. + FVector(0, 0, 165), Begin + Way * 2600. + FVector(0, 0, 60), 46.f);
 }
 
 void FWRNight::Trees(const FString& ChoiceId, const FString& Text)
@@ -684,7 +708,7 @@ void FWRNight::Dog(const FString& ChoiceId, const FString& Text)
 		if (Text.Contains(TEXT("goes on along")))
 		{
 			MoAct(M, *Man, 0.4f, TEXT("look_down"), false, 0.4f);
-			MoGo(*Man, 3.2f, { MoFlat(Woods(430, -200)), MoFlat(Woods(520, -900)) }, 92.f);
+			MoGo(*Man, 3.2f, { MoFlat(Woods(490, -200)), MoFlat(Woods(600, -900)) }, 92.f);
 			Still(0.f, Woods(120, 70, 122), Edge + FVector(0, 0, 134), 56.f);
 			Beyond(3.4f, true);
 			return;
@@ -1574,6 +1598,8 @@ void FWRNight::Lost(const FString& ChoiceId, const FString& Text)
 	if (bTall) { const FWRJ& V = D.WreckArt[TEXT("vehicles")][D.RealCarId]; Hood = V.Has(TEXT("bonnet")) ? V[TEXT("bonnet")][2].N() : Seat.Z + 7.; }
 	const FTransform Edge(FRotator(0, Yaw, 0), bTall ? W(560, -100) : W(Front, 0));
 	const auto H = [&](double A, double B, double Z = 0.) { return Edge.TransformPosition(FVector(A, B, Z)); };
+	/** Where somebody stands. Beside a plow, "to the side" is along the truck: not into the blade, and not into the cab. */
+	const auto Spot = [&](double A, double B) { return bTall ? H(FMath::Max(A, 52.), FMath::Min(B, 38.)) : H(A, B); };
 	S.During.bSeated = S.After.bSeated = false;
 	S.During.bOut = S.After.bOut = true; MoGetOut(S.During); MoGetOut(S.After);
 	D.AddPointLight(D.Root, H(160, -220, 260), FLinearColor(0.6f, 0.72f, 1.f), 20.f, 1100.f, true);
@@ -1587,7 +1613,7 @@ void FWRNight::Lost(const FString& ChoiceId, const FString& Text)
 	const auto Others = [&](float T, const FVector& Look)
 	{
 		int32 n = 0;
-		for (const FString& Who : Party) { if (Who == L) { continue; } const FVector P0 = H((bTall ? 40 : -40) - 96 * (n / 2) * (bTall ? -1 : 1), n % 2 ? -150 - 30 * (n / 2) : 150 + 30 * (n / 2)); Stand(Who, T, P0, MoYaw(MoFlat(P0), MoFlat(Look))); ++n; }
+		for (const FString& Who : Party) { if (Who == L) { continue; } const FVector P0 = bTall ? H(56 + 14 * (n % 2), -182 - 84 * n) : H(-40 - 96 * (n / 2), n % 2 ? -150 - 30 * (n / 2) : 150 + 30 * (n / 2)); Stand(Who, T, P0, MoYaw(MoFlat(P0), MoFlat(Look))); ++n; }
 	};
 	if (ChoiceId == TEXT("ask"))
 	{
@@ -1595,26 +1621,26 @@ void FWRNight::Lost(const FString& ChoiceId, const FString& Text)
 		const FVector Mine = H(190, -20);
 		Stand(You, 0.f, Mine, Yaw);
 		Others(0.f, Mine);
-		FMoPlayer* P = Stand(L, 0.f, H(20, 126), Yaw - 60.f);
+		FMoPlayer* P = Stand(L, 0.f, bTall ? H(60, -78) : H(20, 126), Yaw - 60.f);
 		if (!P) { return; }
 		// your back to all of them
 		Still(0.f, H(420, -110, 146), H(60, 10, 122), 46.f);
 		if (Text.Contains(TEXT("folded glove")))
 		{
-			MoGo(*P, 2.4f, { MoFlat(H(44, 40)) }, 60.f);
+			MoGo(*P, 2.4f, { MoFlat(Spot(44, 40)) }, 60.f);
 			USceneComponent* G = D.AddGroup(D.Root, Glove, FRotator(0, Yaw + 25.f, 0));
 			D.Box(G, FVector(0, 0, 1.6f), FVector(19, 11, 3), FLinearColor(0.05f, 0.025f, 0.015f)); D.Box(G, FVector(3, 2, 4), FVector(12, 9, 2), FLinearColor(0.06f, 0.03f, 0.018f));
 			Keys(G, FVector(0, 0, 5.4f));
 			Later(G, 5.2f);
 			MoFace(*D.BorrowPlayer(You), 5.2f, Yaw + 180.f, 0.6f);
-			MoPlace(*P, 5.2f, MoFlat(H(10, 150)), Yaw - 90.f);
+			MoPlace(*P, 5.2f, MoFlat(Spot(10, 150)), Yaw - 90.f);
 			Still(5.2f, H(40, -112, Hood + 62), Glove, 40.f);
 			Stand(You, 7.6f, H(76, -66), Yaw + 160.f, TEXT("look_down"));
 			Keep(7.6f, H(330, -240, 146), H(-10, 20, 112), 46.f);
 			return;
 		}
 		// a hand opens, and there they are
-		const FVector Theirs = H(96, 30);
+		const FVector Theirs = Spot(96, 30);
 		MoFace(*D.BorrowPlayer(You), 4.6f, Yaw + 170.f, 0.7f);
 		MoPlace(*P, 4.6f, MoFlat(Theirs), MoYaw(MoFlat(Theirs), MoFlat(Mine))); MoAct(M, *P, 4.8f, TEXT("hall_give"), true, 0.8f);
 		USceneComponent* G = Keys(P->Fig.Get(), FVector(46, 6, 104));
@@ -1630,7 +1656,7 @@ void FWRNight::Lost(const FString& ChoiceId, const FString& Text)
 		const bool bOwn = Text.Contains(TEXT("own coat"));
 		const FLinearColor Cloth[5] = { FLinearColor(0.1f, 0.12f, 0.07f), FLinearColor(0.2f, 0.05f, 0.03f), FLinearColor(0.05f, 0.07f, 0.12f), FLinearColor(0.16f, 0.13f, 0.08f), FLinearColor(0.09f, 0.06f, 0.1f) };
 		for (int32 i = 0; i < FMath::Min(Party.Num(), 5); ++i) { D.Box(D.Root, H(-74 + 24 * (i % 2), -56 + 32 * i, Hood + 3 + 3 * (i % 2)), FVector(66, 48, 7), Cloth[i], FRotator(4 * (i % 3) - 4, Yaw + 24 * i - 40, 0)); D.Box(D.Root, H(-34, -60 + 32 * i, Hood - 8), FVector(24, 13, 6), Cloth[i], FRotator(-50, Yaw + 9 * i, 0)); }
-		const FVector Mine = H(70, -40), Theirs = H(60, 90);
+		const FVector Mine = bTall ? H(66, -94) : H(70, -40), Theirs = Spot(60, 90);
 		FMoPlayer* Me = Stand(You, 0.f, Mine, Yaw + 180.f, TEXT("lay_place"));
 		FMoPlayer* P = Stand(L, 0.f, Theirs, MoYaw(MoFlat(Theirs), MoFlat(Mine)));
 		Others(0.f, Mine);
@@ -1642,7 +1668,7 @@ void FWRNight::Lost(const FString& ChoiceId, const FString& Text)
 		if (!bOwn) { MoAct(M, *Me, 5.f, TEXT("stand_dead"), true, 0.6f); }
 		USceneComponent* G = Keys(Has->Fig.Get(), FVector(46, 6, 104));
 		G->SetRelativeScale3D(FVector(0.001)); TWeakObjectPtr<USceneComponent> K = G; MoCue(S, 5.6f, [K]() { if (K.IsValid()) { K->SetRelativeScale3D(FVector(1.0)); } });
-		Still(4.8f, H(330, bOwn ? 40 : 200, 144), H(40, 20, 116), 46.f);
+		Still(4.8f, H(330, bOwn ? 40 : 200, 144), H(40, bTall ? -26 : 20, 116), 46.f);
 		// your own, with all of them behind you; or one hand, close
 		if (bOwn) { Both(7.8f, Mine, MoYaw(MoFlat(Mine), MoFlat(H(400, 60))), -70.f, 150.f, 66.f); }
 		else { Hand(7.8f, Theirs, MoYaw(MoFlat(Theirs), MoFlat(Mine))); }
@@ -1665,7 +1691,7 @@ void FWRNight::Lost(const FString& ChoiceId, const FString& Text)
 	const float T = 5.f;
 	Dark(T); Morning(T, H(0, 0));
 	Others(T, Glove);
-	Stand(L, T, H(44, 158), Yaw + 230.f, TEXT("look_down"));
+	Stand(L, T, Spot(44, 158), Yaw + 230.f, TEXT("look_down"));
 	if (L != You) { Stand(You, T, H(64, -120), Yaw + 140.f, TEXT("look_down")); }
 	USceneComponent* Pot = D.AddGroup(D.Root, Glove, FRotator(0, Yaw + 160.f, 0));
 	if (!D.DinerModel(Pot, TEXT("Coffee"), FVector::ZeroVector)) { D.AddShape(Pot, D.Cylinder, FVector(0, 0, 10), FRotator::ZeroRotator, FVector(0.16f, 0.16f, 0.2f), FLinearColor(0.1f, 0.12f, 0.2f)); D.Box(Pot, FVector(-11, 0, 11), FVector(6, 2.4f, 13), FLinearColor(0.03f, 0.03f, 0.03f)); D.AddShape(Pot, D.Cone, FVector(11, 0, 13), FRotator(-60, 0, 0), FVector(0.05f, 0.05f, 0.1f), FLinearColor(0.1f, 0.12f, 0.2f)); }

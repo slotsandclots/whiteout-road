@@ -75,7 +75,9 @@ The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `Guest
 - Buried in the car (`Snowed`) is filmed from in there (`Inside`: down on the dashboard, the roof over them, white glass behind them). From outside there is only the pipe, and the arm that comes through.
 - The wide picture from across the fire is for the opening. An outcome ends on what has changed: a face, the snow between their boots, the fire seen from the trees.
 - At the cabin and in the town the far side of the fire (`Base`) is the way strangers come, not the house.
-- `Leave` takes the car straight out along its own length, then in a wide curve into the camp's tree-free lane ("clear" and "keep" in `data/scenes.json`). It never drives longer than the scene, or it vanishes in the picture. At `night_car` nobody can sit in front of a parked car, so there the whole night turns round it (`Clear`).
+- `Leave` takes the car straight out along its own length, then in a wide curve into the camp's tree-free lane (`Lane`). A car that has to back out is seen reversing for a moment; after the cut it has turned round and drives off forwards, seen from behind. It never drives longer than the scene, or it vanishes in the picture. Nobody may stand on the lane: `Clear(true)` turns the night until the couple of `n_ellen` is clear of it.
+- At `night_car` nobody can sit in front of a parked car, so there the whole night turns round it (`Clear`). A camera by the fire is moved out of the car and the plow's blade by itself (`Out`).
+- Beside the snowplow, in `Lost`, "to the side" is along the truck. Places there go through `Spot`, which keeps people out of the blade and the cab.
 - In the town more cars are parked: whoever walks off takes `Gone`, which goes away from them.
 - An act that belongs to a `Place` starts at the SAME time as it, or the person stands up for one frame. `MoSettle` pulls an act within 0.03 s of its place onto it.
 - The held picture is tipped to leave room for the text. `Keep` lifts it back (0.12), so it is the same as the last frame.

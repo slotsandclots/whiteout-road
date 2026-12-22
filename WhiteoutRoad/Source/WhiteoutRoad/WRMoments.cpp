@@ -146,6 +146,8 @@ namespace
 		S.Cues.Add(MoveTemp(C));
 	}
 	void MoFade(FWRSequence& S, float T0, float T1, float A0, float A1) { FWRSeqFade F; F.T0 = T0; F.T1 = T1; F.A0 = A0; F.A1 = A1; S.Fades.Add(F); }
+	/** A place on the curve of four points that MoDrive takes, A from 0 to 1. */
+	FVector MoBend(const TArray<FVector>& P, double A) { const double B = 1. - A; return P[0] * (B * B * B) + P[1] * (3. * B * B * A) + P[2] * (3. * B * A * A) + P[3] * (A * A * A); }
 	/** Something that drives a curve: it gets under way over the first part and is still rolling at the end. The nose, or in reverse the tail, points along the road. */
 	void MoDrive(FWRSequence& S, USceneComponent* Comp, float T0, float T1, const TArray<FVector>& Curve, bool bReverse = false)
 	{
@@ -153,8 +155,7 @@ namespace
 		TArray<FVector> Way; // four points make a curve, any more are straight on from there
 		for (int32 i = 0; i <= 40; ++i)
 		{
-			const float A = i / 40.f, B = 1.f - A;
-			Way.Add(Curve[0] * (B * B * B) + Curve[1] * (3.f * B * B * A) + Curve[2] * (3.f * B * A * A) + Curve[3] * (A * A * A));
+			Way.Add(MoBend(Curve, i / 40.));
 		}
 		for (int32 i = 4; i < Curve.Num(); ++i) { Way.Add(Curve[i]); }
 		float Long = 0.f;
