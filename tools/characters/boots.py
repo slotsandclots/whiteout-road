@@ -5,7 +5,7 @@ STYLE={'walt':((.085,.042,.018),(.16,.10,.04),(.030,.026,.022),(.30,.21,.10),0,.
  'dale':((.20,.115,.050),(.045,.040,.030),(.022,.022,.020),(.022,.022,.020),.070,.0085,.0085),
  'mara':((.42,.42,.41),(.60,.60,.58),(.58,.56,.52),(.03,.16,.16),0,.0045,.0050),
  'irene':((.19,.16,.135),None,(.050,.040,.034),(.050,.040,.034),.040,.0095,.0070),
- 'vivian':((.012,.011,.012),None,(.012,.011,.011),(.012,.011,.011),0,.0030,.0025)}
+ 'vivian':((.012,.011,.012),None,(.012,.011,.011),(.012,.011,.011),0,.0062,.0045)}
 tone,laces,solec,weltc,rubber,offu,offs=STYLE[WHO]
 reset(); o,_=load(WEAR[3]); L=np.array([o.matrix_world@v.co for v in o.data.vertices]); o.data.calc_loop_triangles(); t=np.array([x.vertices for x in o.data.loop_triangles])
 s=L[:,0]>0; tt=t[s[t].all(1)]; S=sample(L,tt,.004); S=S[S[:,2]>-.012]
@@ -64,9 +64,9 @@ SZ=1024; (p,),mask,tx=raster(ups[2],ups[1],[ups[0]],SZ);
 z=p[...,2]; y=p[...,1]; toe=np.abs(y+.165-.10*np.clip((z-.02),0,1)*3); heelc=np.abs(y-.040+.0*z); coll=np.abs(z-.198); mid=np.where(np.abs(p[...,0]-an[0]-.004)<.030,1,0)
 ln=np.maximum.reduce([np.exp(-((q-o_)/.0011)**2) for q in(toe,heelc,coll) for o_ in(.0018,.006)]); g=np.maximum.reduce([np.exp(-(q/.0012)**2) for q in(toe,heelc)])
 cr=np.exp(-(np.abs(noise(SZ,5,3,(2,1)))/.12)**2)*np.exp(-((y+.115)/.035)**2); gr=noise(SZ,1.6,1)
-col=np.array(tone)*(1+.12*noise(SZ,40,2)+.06*gr)[...,None]; sc=np.clip(np.exp(-(y+.215)/.03)*.6+.35*np.clip(noise(SZ,16,5),0,1)*(z<.07),0,1); col=col+(np.array([.21,.135,.08])-col)*(.6*sc)[...,None]
-salt=np.clip(1-np.abs(z-.022-.006*noise(SZ,30,9))/.012,0,1); col=col+(np.array([.33,.31,.28])-col)*(.38*salt)[...,None]; col*=(1-.6*g-.3*ln-.10*cr)[...,None]; col[coll*0+z>.200]=[.03,.018,.01]
-rb=np.clip((rubber+.012*np.clip((-.10-y)/.06,0,1)-z)/.0015,0,1) if rubber else np.zeros_like(z); col=col*(1-rb)[...,None]+(np.array(solec)*1.25*(1+.10*noise(SZ,20,8)[...,None]))*rb[...,None]; hgt=-.0007*ln-.0010*g-.0003*cr+.00009*gr; ro=np.clip((.34 if WHO=='vivian' else .55)+.2*salt+.12*sc+.04*gr,0,1)
+col=np.array(tone)*(1+.12*noise(SZ,40,2)+.06*gr)[...,None]; sc=np.clip(np.exp(-(y+.215)/.03)*.6+.35*np.clip(noise(SZ,16,5),0,1)*(z<.07),0,1); col=col+(np.array([.21,.135,.08])-col)*((.10 if WHO=='vivian' else .6)*sc)[...,None]
+salt=np.clip(1-np.abs(z-.022-.006*noise(SZ,30,9))/.012,0,1); col=col+(np.array([.33,.31,.28])-col)*((.12 if WHO=='vivian' else .38)*salt)[...,None]; col*=(1-.6*g-.3*ln-.10*cr)[...,None]; col[coll*0+z>.200]=[.03,.018,.01]
+rb=np.clip((rubber+.012*np.clip((-.10-y)/.06,0,1)-z)/.0015,0,1) if rubber else np.zeros_like(z); col=col*(1-rb)[...,None]+(np.array(solec)*1.25*(1+.10*noise(SZ,20,8)[...,None]))*rb[...,None]; hgt=-.0007*ln-.0010*g-.0003*cr+.00009*gr; ro=np.clip((.46 if WHO=='vivian' else .55)+.2*salt+.12*sc+.04*gr,0,1)
 yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; m=yy<.235; col[m]=(np.array(solec)*(1+.2*noise(SZ,8,11))[...,None])[m]; hgt[m]=0; ro[m]=.85; w=m&(np.abs(yy-.185)<.006); col[w]=weltc
 m=(xx>.8)&(yy>.8); col[m]=laces or tone; hgt[m]=0; ro[m]=.9
 save(WHO.title()+'_Boots',col,hgt,ro,tx)

@@ -19,7 +19,7 @@ c.patch(0,1.235,.095,.115,.004,(.78,.25,.19,.24),t=.0015,back=True)           # 
 c.knit_cuffs((0.02, 0.985, 0.6, 0.012))
 c.put(uv,.006)
 # --- cloth
-SZ=2048; (p,h,k,nk,al),mask,tx=raster(uv,c.F,[c.A,c.dH,c.dC,c.dN,c.along],SZ); x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; S=c.S; sl=(al>.035)&(x>S[0]+.015); arm=np.where(x>S[0]-.02,np.abs(al-.035),1)
+SZ=2048; (p,h,k,nk,al,os_),mask,tx=raster(uv,c.F,[c.A,c.dH,c.dC,c.dN,c.along,on_sleeve(c.A,c.F)*1.],SZ); x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; S=c.S; sl=(al>.035)&(x>S[0]+.015)&(os_>.5); arm=np.where(x>S[0]-.02,np.abs(al-.035),1)
 yoke=(z>S[2]-.085-.03*np.clip(x/.2,0,1)); yoke=np.where(sl,al<.10,yoke); ys=np.where(sl,np.abs(al-.10),np.abs(z-(S[2]-.085-.03*np.clip(x/.2,0,1)))); elb=sl&(np.abs(al-np.linalg.norm(c.E-c.S))<.10)&(y>.02)&(x>S[0]+.045)
 quilt=np.where(sl|yoke,1,np.minimum(np.abs(((z-1.0)/.115)%1-.5)*.115,1)); quilt=np.where(sl|yoke,1,quilt)
 ln=np.maximum.reduce([stitch(h,.030),stitch(h,.036),stitch(k,.034),stitch(k,.040),stitch(arm,.004),stitch(arm,.010),stitch(ys,.004)]); gr=np.maximum.reduce([np.exp(-(arm/.0013)**2),np.exp(-(ys/.0013)**2),.0*quilt])

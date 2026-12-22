@@ -24,10 +24,16 @@ def open_cuffs(A,R,F,at=.86):
 class Coat:
     def __init__(s):
         J=np.load(WORK+'coat_sim.npz'); s.arms=J['arms']; A,R=J['A'],J['R']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]; A,R,F=open_cuffs(A,R,F); NS,NP=int(D['sizes'][0]),int(D['sizes'][1])
-        w=sleeve_weights(R,A,F,J['Q'],NS,on_sleeve(A,F)); hip=B[bi('thigh_l')][2,3]; s.S,s.E,s.H,s.N=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l','neck_01')]
-        k=np.clip((hip+.10-A[:,2])/.22,0,1)*(np.abs(A[:,0])<.36); k=k*k*(3-2*k); L=slice(NS,NS+NP); WL=W[L].copy()
+        os_=on_sleeve(A,F); w=sleeve_weights(R,A,F,J['Q'],NS,os_); hip=B[bi('thigh_l')][2,3]; s.S,s.E,s.H,s.N=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l','neck_01')]
+        k=np.clip((hip+(.13 if WHO=='mara' else .10)-A[:,2])/(.13 if WHO=='mara' else .22),0,1)*(np.abs(A[:,0])<.36)*(1-np.clip(os_*2,0,1)); k=k*k*(3-2*k); L=slice(NS,NS+NP); WL=W[L].copy()
         for a_ in('_l','_r'): WL[:,bi('thigh'+a_)]+=WL[:,bi('calf'+a_)]; WL[:,bi('calf'+a_)]=0      # a skirt doesn't bend at the knee
-        wl=smooth_weights(R,90,.105,cKDTree(V[L]),WL); s.w=w*(1-k[:,None])+wl*k[:,None]       # the skirt of a long coat goes with the legs
+        wl=smooth_weights(R,*((40,.045) if WHO=='mara' else (90,.105)),cKDTree(V[L]),WL)
+        h_=np.clip(.5+R[:,0]/.15,0,1); h_=h_*h_*(3-2*h_); lg=[wl[:,bi('thigh'+a_)]+sum(wl[:,bi('thigh_twist_0%d%s'%(i_,a_))] for i_ in(1,2)) for a_ in('_l','_r')]; g_=np.clip((hip-.02-A[:,2])/.12,0,1)[:,None]; tot=lg[0]+lg[1]; wl=wl*(1-g_); tot=tot*(1-g_[:,0])+g_[:,0]      # between the legs the cloth changes over evenly from one to the other, or it tears behind the knee
+        for a_ in('_l','_r'):
+            for b_ in('thigh','thigh_twist_01','thigh_twist_02'): wl[:,bi(b_+a_)]=0
+        cf=.85*np.clip((B[bi('calf_l')][2,3]+(.10 if WHO=='irene' else .035)-A[:,2])/.13,0,1); cf=cf*cf*(3-2*cf)*np.clip(.45-R[:,1]/.12,.3,1)          # a coat past the knee hangs down from it when seated
+        for a_,q_ in(('_l',h_),('_r',1-h_)): wl[:,bi('thigh'+a_)]=tot*q_*(1-cf); wl[:,bi('calf'+a_)]=tot*q_*cf
+        s.w=w*(1-k[:,None])+wl*k[:,None]       # the skirt of a long coat goes with the legs
         if WHO=='irene':      # her arms came out of the sleeves while the coat fell: below the shoulder the sleeve follows the arm from its start shape, with folds of its own
             q=np.c_[np.abs(A[:,0]),A[:,1:]]; dr=(s.E-s.S)/np.linalg.norm(s.E-s.S); al=(q-s.S)@dr; m=on_sleeve(A,F)*np.clip((al-.03)/.14,0,1); m=(m*m*(3-2*m))[:,None]; nn=normals(A,F); nn=nn if (nn*(A-A.mean(0))).sum()>0 else -nn; an=np.arctan2(A[:,1]-s.E[1],A[:,2]-1.2); el=np.linalg.norm(s.E-s.S); fo=.0050*np.maximum(0,np.sin(al*2*np.pi/.055+1.6*np.sin(an+A[:,0]*5)))**1.5*np.exp(-((al-el)/.10)**2)+.0030*np.sin(al*70+an*2); R=R*(1-m)+skin(A+nn*(.004+fo)[:,None],w,s.arms)*m
         s.R,bd,be=lap(R,F,{'irene':14,'vivian':9,'mara':9}.get(WHO,3),.5 if WHO!='dale' else .4); s.A=lap(A,F,10,.5)[0]; s.R=np.where(bd[:,None],lap(s.R,F,10,.5)[0],s.R); s.F=F
@@ -122,13 +128,7 @@ class Coat:
             if sd>-.010 and d<.05 and p[i][2]<top_-.01: p[i]-=np.array(n)*(sd+.010)
         x,z=V[u,0],V[u,2]; U=np.c_[rect[0]+rect[2]*np.clip(x/wide*.5+.5,0,1),rect[1]+rect[3]*np.clip((z-low)/(V[:NS,2].max()-low),0,1)]; s.L.append((p,f,U[np.array([i for t in f for i in t])],W[u]))
     def knit_cuffs(s,rect,past=.022,up=.085,room=1.):
-        """a ribbed inner cuff that closes round the wrist, so no sleeve looks empty"""
-        J=np.load(WORK+'coat_sim.npz')['Q']; a_,b_=np.cumsum(D['sizes'])[1:3]; Hq=J[a_:b_]; Wm=s.arms
-        for sd in('_l','_r'):
-            E_,H_=[(Wm[bi(b+sd)]@np.r_[B[bi(b+sd)][:3,3],1])[:3] for b in('lowerarm','hand')]; L=np.linalg.norm(H_-E_); d=(H_-E_)/L; u=np.cross(d,[0,1,0]); u/=np.linalg.norm(u); v=np.cross(d,u); z=(Hq-E_)@d; m=(np.abs(z-L)<.020)&(np.linalg.norm(Hq-H_,axis=1)<.075); q=Hq[m]; c=E_+d*L; x,y=(q-c)@u,(q-c)@v; cx,cy=(x.max()+x.min())/2,(y.max()+y.min())/2; rx,ry=(x.max()-x.min())/2,(y.max()-y.min())/2; ts=np.array([-up,-up*.7,-up*.42,-up*.14,.0,past*.6,past,past+.001,past-.006]); ad=np.array([.013*room,.012*room,.010*room,.0075,.0060,.0050,.0045,.0015,.0005]); ns=24; G=np.zeros((len(ts),ns+1,3))
-            for i,(t_,k) in enumerate(zip(ts,ad)):
-                for j in range(ns+1): th=j/ns*2*np.pi; G[i,j]=c+d*t_+u*(cx+(rx+k)*math.cos(th))+v*(cy+(ry+k)*math.sin(th))
-            p=G.reshape(-1,3); f=grid(len(ts),ns+1); f=f if (normals(p,f)*(p-c-((p-c)@d)[:,None]*d)).sum()>0 else [g[::-1] for g in f]; U=np.array([(rect[0]+rect[2]*(g%(ns+1))/ns,rect[1]+rect[3]*(g//(ns+1))/(len(ts)-1)) for h in f for g in h]); w=np.zeros((len(p),len(BN)),np.float32); k=np.repeat(np.clip((ts+.012)/.05,0,.6),ns+1); w[:,bi('lowerarm'+sd)]=1-k; w[:,bi('hand'+sd)]=k; s.L.append((p,f,U,w))
+        J=np.load(WORK+'coat_sim.npz')['Q']; a_,b_=np.cumsum(D['sizes'])[1:3]; s.L+=wrist_cuffs(J[a_:b_],s.arms,rect,past,up,room)
     def disc(s,c,n,r,h,uv,ks=14):
         n=n/np.linalg.norm(n); a=np.cross(n,[0,0,1.]); a/=np.linalg.norm(a); b=np.cross(n,a); P=[c+n*h*.7]
         for rr,hh in((.62,h*.7),(.80,h),(1,h*.6),(1,-.001)):

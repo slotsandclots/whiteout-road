@@ -14,7 +14,7 @@ for s in(1,-1):
 # scarf: two loose turns and two hanging ends
 KN=(.02,.24,.58,.26)
 def turn(r0,z0,rad,tilt,ph,rect):
-    a=np.linspace(0,2*np.pi,121); C=c.ring(a); u=np.c_[np.sin(a),-np.cos(a),0*a]; p=C+u*r0+np.c_[0*a,0*a,z0+tilt*np.cos(a+ph)+.004*np.sin(3*a+ph)]; p=np.stack([gf(p[:,i],2,mode='wrap') for i in range(3)],1); ns=18; p[-1]=p[0]; u[-1]=u[0]; G=np.zeros((121,ns+1,3))
+    a=np.linspace(np.pi,3*np.pi,121); C=c.ring(a%(2*np.pi)); u=np.c_[np.sin(a),-np.cos(a),0*a]; p=C+u*r0+np.c_[0*a,0*a,z0+tilt*np.cos(a+ph)+.004*np.sin(3*a+ph)]; p=np.stack([gf(p[:,i],2,mode='wrap') for i in range(3)],1); ns=18; p[-1]=p[0]; u[-1]=u[0]; G=np.zeros((121,ns+1,3))
     for i in range(121):
         for j in range(ns+1): t=j/ns*2*np.pi; k=1+.10*math.sin((a[i]%(2*np.pi-1e-9))*7+ph+2*math.sin(t)); G[i,j]=p[i]+u[i]*rad*.62*math.cos(t)*k+np.array([0,0,1.])*rad*math.sin(t)*k
     c.sheet(np.concatenate([G,G[1:2]]) if 0 else G,rect)
@@ -22,13 +22,13 @@ turn(.014,.034,.034,.010,.4,KN); turn(.028,.002,.036,-.012,2.2,KN)
 def tail(x0,x1,z0,z1,w,off):
     zz=np.linspace(z0,z1,40); us=np.linspace(-1,1,11); G=[]
     for i,z in enumerate(zz):
-        k=i/39; cx=x0+(x1-x0)*k+.006*math.sin(k*5); ww=w*(.55+.45*min(1,k*3)); G.append([c.hit(cx+u*ww/2,z,off+.010*(1-k)*0+.006*math.cos(u*4.6)+.018*max(0,1-k*5))[0] for u in us])
+        k=i/39; cx=x0+(x1-x0)*k+.006*math.sin(k*5); ww=w*(.55+.45*min(1,k*3)); G.append([c.hit(cx+u*ww/2,z,off+.010*(1-k)*0+.006*math.cos(u*4.6)-.006*max(0,1-k*5))[0] for u in us])
     G=np.array(G); 
     for _ in range(3): G[1:-1]=.5*G[1:-1]+.25*(G[2:]+G[:-2])
     c.sheet(G,(.02,.52,.58,.26),t=.009)
     for u in np.linspace(-.92,.92,13):
         q,n=c.hit(x1+.006*math.sin(5)+u*w/2,z1+.004,off+.003); P_=[c.hit(q[0]+.004*math.sin(u*9+j),z1+.004-.013*j,off+.003-.0004*j)[0] for j in range(5)]; c.tube(P_,[.0030,.0036,.0034,.0032,.0024],(.03,.60,.03,.05),6)
-tail(-.030,-.058,zt+.015,1.02,.115,.013); tail(.035,.070,zt+.005,1.11,.110,.020)
+tail(-.030,-.058,zt+.030,1.02,.115,.013); tail(.035,.070,zt+.026,1.11,.110,.020)
 c.knit_cuffs((0.62, 0.8, 0.24, 0.05))
 c.put(uv,.0050); paint(c,uv,BASE,PALE,dirt=.25)
 SZ=1024; yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; C_,H=cloth(SZ,BASE,PALE); ro=np.full((SZ,SZ),.9); me=np.zeros((SZ,SZ))
