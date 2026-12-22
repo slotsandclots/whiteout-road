@@ -13,6 +13,7 @@
   },
   "environment": {
     "snow_ground": "/Game/Fab/Megascans/Surfaces/Fresh_Snow_ugkieimdy/Low/ugkieimdy_tier_3/Materials/MI_ugkieimdy",
+    "ice": "/Game/Own/Shared/M_Ice",
     "road_surface": "",
     "pine_tree_a": "",
     "pine_tree_b": "",

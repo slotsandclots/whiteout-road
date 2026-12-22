@@ -8,11 +8,11 @@ def sets(P,N,used): return [(brows(P,used,1.5945,.0026),300,lambda p:.0085,lambd
 def extra(P,N):
     s=scalp(P); H=P+N*np.where(s,th(P),0)[:,None]
     def back(p,n): d=np.c_[p[:,0]*1.2,np.full(len(p),.75),np.where(p[:,1]>.02,.55,.15)+0*p[:,0]]; return d/np.linalg.norm(d,axis=1,keepdims=True)
-    out=[flow(H,N,s,3600,back,8,.013,.0040,5,(.0006,.0024),None,.10),flow(H,N,s&(P[:,2]<line(P)+.011),1300,back,6,.012,.0022,6,(.0002,.0014),None,.16)]
+    out=[flow(H,N,s,3600,back,8,.013,.0040,5,(.0006,.0024),None,.10),flow(H,N,s&(P[:,2]<line(P)+.011),1300,back,6,.012,.0022,6,(.0002,.0014),None,.20),flow(H,N,s,420,back,6,.012,.0014,11,(.0030,.0075),None,.45)]
     t=cKDTree(H); path=[]
     for a in np.linspace(0,2*np.pi,90):
         q=RING(a); d,j=t.query(q,8); c=H[j].mean(0); n=N[j].mean(0); n/=np.linalg.norm(n); path.append(c+n*.0085)
     path=np.array(path); path=np.stack([gf(path[:,k],3,mode='wrap') for k in range(3)],1); path=np.roll(path[:-1],45,0); path=np.vstack([path,path[:1]]); top=int(np.nonzero(s)[0][P[s][:,2].argmax()])
-    for v,f,u in rope(path,.0078,.0046,.0088,12,lambda c:(c-C0)*[1,1,.5],.75,9,330): out.append((v,f,u,np.full(len(v),top)))
+    for v,f,u in rope(path,.0066,.0040,.0068,17,lambda c:(c-C0)*[1,1,.5],.75,9,330): out.append((v,f,u,np.full(len(v),top)))
     return [(a,b,np.c_[u_[:,0]*.23+.01,u_[:,1]],r) for a,b,u_,r in out]
-if __name__=='__main__': grow(shape,None,sets,cut=lambda Q:(Q[:,2]<1.350)|((Q[:,2]<1.385)&(np.abs(Q[:,0])>.075)),tones=(((.10,.097,.095),(.52,.51,.50)),)*4,cap=scalp,extra=extra,thick_=th)
+if __name__=='__main__': grow(shape,None,sets,cut=lambda Q:(Q[:,2]<1.350)|((Q[:,2]<1.385)&(np.abs(Q[:,0])>.075)),tones=(((.055,.053,.052),(.40,.39,.38)),((.10,.097,.095),(.62,.61,.60)),((.045,.044,.044),(.30,.29,.28)),((.12,.115,.11),(.58,.57,.56))),cap=scalp,extra=extra,thick_=th)

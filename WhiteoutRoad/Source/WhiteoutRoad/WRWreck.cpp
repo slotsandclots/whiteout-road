@@ -285,7 +285,11 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 			if (FPackageName::DoesPackageExist(Path)) { Mood = Path; }
 			else { UE_LOG(LogWhiteout, Warning, TEXT("Art: no smiling face for %s in Anims/Facial."), *Who); }
 		}
-		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance())) { A->Setup(WkLoad<UAnimSequence>(Mood), Phase * 2.3f); }
+		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance()))
+		{
+			A->Setup(WkLoad<UAnimSequence>(Mood), Phase * 2.3f);
+			if (P.Has(TEXT("head"))) { A->SizeHead((float)P[TEXT("head")].N()); } // a child's head is large for the body
+		}
 		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: the face of %s will not move."), *Who); }
 	}
 	PoseReal(Base, Who, false, false, Phase);

@@ -62,10 +62,10 @@ The player has not met anyone yet, so the last view stays low and shows the peop
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
-| `drive` | carried by the truck, 28 mm | Truck and trailer alone on the ice. A second pair of tyre tracks runs beside ours and stops. Tove on the radio: she flagged the ice herself this morning; do not stop for anything |
+| `drive` | carried by the truck, 28 mm | The orange plow and its trailer alone on the ice (our own snowplow, as on the next screens). A second pair of tyre tracks runs beside ours and stops. Tove on the radio: she flagged the ice herself this morning; do not stop for anything |
 | `pickup` | in the cab, 35 mm, then 24 mm | Joss in the headlights, thumb out; the truck brakes. Cut: Joss beside us, hands at the heater. The radio says the crossing is open and safe. Cut to the radio as it says it again, slower, and back to Joss, who asks why they said it twice |
 | `flags` | in the cab, 32 mm, then outside the side window, 50 mm | Marker flags on both sides, then one, then none. Joss looks down at the floor and asks if it should sing like that. The sister of the last scene is a brother now |
-| `crack` | 30 cm, 24 mm, then raised, 24 mm | A black line bursts towards us, stops, then runs under the lens in half a second; the truck brakes. Cut: cab and trailer from the side; the plates tilt, black water opens, the trailer goes under first |
+| `crack` | 30 cm, 24 mm, then raised, 24 mm | A black line bursts towards us, stops, then runs under the lens in half a second; the truck brakes. Cut: plow and trailer from the side; the plates tilt, black water opens, the trailer goes under first |
 | `ring` | the shore, 34 mm; the cab from outside, 40 mm; two views in the cab | Irene at the cook shack, Mara works on a man, Toby runs out until Dale shouts, Dale lies flat far out with a lantern, Tove's tow truck is nose-down with its amber light on; beyond them, tilted headlights. Cut: the cab leans to Joss's side over black water and broken ice. Cut: water comes in around the boots. Over these, Tove on the radio: it has her too. Cut: Joss, a hand on the door, to us: "Say something." |
 
 Tove is not seen, only her truck; she is heard on the radio.

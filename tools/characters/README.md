@@ -21,3 +21,7 @@ The FBX files, and the meshes made from them, are Epic content for Unreal projec
 ## Stand-ins
 
 Every companion except Walt (whose model was in the game first) has in `wreck_people.json` an `"else"`: the name of their earlier look (`mara_plain`), which is used while any of their own files is missing on the machine. Extras that are "like" a companion copy the plain one, or they would walk around in that companion's own clothes.
+
+## Proportions
+
+`"size"` in the recipe scales a whole person; `"head"` scales only the head (the face's own rig does it, `FWRFaceProxy`). Toby is `.88` with a head of `1.13`: a grown person's head on a smaller body is what makes someone read as a child.
