@@ -5,6 +5,8 @@
 #include "SWRDebug.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
+#include "Animation/AnimInstance.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
@@ -95,6 +97,13 @@ void AWRDirector::TickScript(float RealDt)
 			UE_LOG(LogWhiteout, Display, TEXT("Script state: '%s' at %s, day %d, car %s, in it: %s; choices: %s; walking %d, cinematic %s, menu %d, frozen %d, test run %d, debug open %d, mouse shown %d; %.0f frames a second, slowest %.0f ms"),
 				*Now.Title, *CurStage, Game->GetDay(), *Game->GetCarId(), *In, *Can, bWalking, Seq.IsValid() ? *Seq->Name : TEXT("none"), bMenu, bFrozen, bTestRun, DebugPanel.IsValid(),
 				GetWorld()->GetFirstPlayerController()->bShowMouseCursor, ScriptFrames / FMath::Max(ScriptSlowSum, 0.001f), ScriptSlowMost * 1000.f);
+			for (const auto& P : RealBase)
+			{
+				const USceneComponent* Fig = Figures.FindRef(P.Key);
+				if (!P.Value || !Fig || !Fig->IsVisible()) { continue; }
+				UE_LOG(LogWhiteout, Display, TEXT("Script who: %s at %s, under %s, sits %d, plays %s, moves %d, paused %d, hips %.0f"), *P.Key, *Fig->GetComponentLocation().ToCompactString(), *GetNameSafe(Fig->GetAttachParent()), RealSitting.Contains(P.Key),
+					*GetNameSafe(P.Value->GetAnimInstance() ? P.Value->GetAnimInstance()->GetClass() : nullptr), P.Value->IsComponentTickEnabled(), P.Value->bPauseAnims, P.Value->GetBoneLocation(TEXT("pelvis")).Z - Fig->GetComponentLocation().Z);
+			}
 			ScriptFrames = 0; ScriptSlowSum = ScriptSlowMost = 0.f;
 		}
 		else if (S.Word == TEXT("quit")) { FPlatformMisc::RequestExit(false); }

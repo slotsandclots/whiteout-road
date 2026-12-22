@@ -962,9 +962,14 @@ void AWRDirector::DinerIntro(FWRSequence& S)
 		MoAct(M, *Girl, Kid + 1.6f, TEXT("sit_look"), true, 0.9f, 1.f); // she has seen you
 		// her snowsuit, over the back of the seat across the table to dry
 		USceneComponent* Suit = AddGroup(Root, O + FVector(385, 108, 0));
-		const FLinearColor Red(0.17f, 0.035f, 0.3f);
-		Box(Suit, FVector(0, 0, 113), FVector(17, 34, 5), Red); Box(Suit, FVector(9, 0, 97), FVector(4, 32, 32), Red);
-		Box(Suit, FVector(10, -20, 98), FVector(4, 8, 26), Red); Box(Suit, FVector(10, 20, 100), FVector(4, 8, 22), Red);
+		const FLinearColor Purple(0.17f, 0.035f, 0.3f);
+		UStaticMesh* Quilted = bRealWreck && IsRealStage(MomentStage) ? MoLoad<UStaticMesh>(TEXT("/Game/Own/Diner/SM_Diner_CoatD")) : nullptr;
+		if (Quilted) { AddShape(Suit, Quilted, FVector(3, 0, 114), FRotator(0, 0, 3), FVector(0.8f, 0.74f, 0.74f), FLinearColor(0.085f, 0.022f, 0.15f)); }
+		else
+		{
+			Box(Suit, FVector(0, 0, 113), FVector(17, 34, 5), Purple); Box(Suit, FVector(9, 0, 97), FVector(4, 32, 32), Purple);
+			Box(Suit, FVector(10, -20, 98), FVector(4, 8, 26), Purple); Box(Suit, FVector(10, 20, 100), FVector(4, 8, 22), Purple);
+		}
 		USceneComponent* Plate = AddGroup(Root, O + FVector(450, 50, 75.5f));
 		AddShape(Plate, Cylinder, FVector(0, 0, 0.8f), FRotator::ZeroRotator, FVector(0.24f, 0.24f, 0.016f), FLinearColor(0.62f, 0.6f, 0.55f));
 		for (int32 i = 0; i < 3; ++i) { AddShape(Plate, Cylinder, FVector(0.6f * i, -0.5f * i, 2.3f + 1.5f * i), FRotator::ZeroRotator, FVector(0.15f, 0.15f, 0.014f), FLinearColor(0.42f, 0.2f, 0.06f)); }

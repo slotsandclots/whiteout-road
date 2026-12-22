@@ -822,6 +822,7 @@ void AWRDirector::UseLook()
 	{
 		USkeletalMeshComponent* Base = RealBase.FindRef(Fig.Key);
 		if (!Base || !Fig.Value) { continue; }
+		Fig.Value->SetHiddenInGame(false); // whoever hung at the wheel was hidden together with the bus, and would count as unseen for good
 		for (USceneComponent* Child : Fig.Value->GetAttachChildren()) { Child->SetHiddenInGame((Child == Base) != bReal, true); }
 		// the clothes, the head and the hair follow the body: when it is not on show, none of it needs to move
 		TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
