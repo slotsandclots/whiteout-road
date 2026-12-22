@@ -141,5 +141,7 @@ void AWRDirector::ApplyArtSurface(UStaticMeshComponent* Comp, const FString& Slo
 	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Mat, this);
 	// scanned surfaces are a couple of metres across; the names of the tiling control differ from pack to pack
 	for (const TCHAR* Name : { TEXT("Tiling"), TEXT("UV Tiling"), TEXT("UVTiling"), TEXT("Tiling/Offset"), TEXT("Tile") }) { Mid->SetScalarParameterValue(Name, Tiling); }
+	Comp->bDisallowNanite = true; // the scans were made without it: on a Nanite mesh they turn into the default material
 	Comp->SetMaterial(0, Mid);
+	Comp->MarkRenderStateDirty();
 }
