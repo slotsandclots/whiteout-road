@@ -30,7 +30,22 @@ const cond = (c, w) => { for (const [k, v] of Object.entries(c || {})) {
   if (k === 'weather') for (const x of v) if (!ids('weather').includes(x)) errs.push(`${w}: weather ${x}`);
   if ((k === 'flag' || k === 'noFlag') && !setFlags.has(v)) errs.push(`${w}: flag "${v}" is never set`);
 } };
+// spoken text is a list of lines, each starting with who says it: "@you ...", "@actor ...", "@other|you ...", "@coat ..."
+const ROLES = ['you', 'self', 'alone', 'actor', 'other', 'random', 'left', 'clash', 'medic', 'met'];
+const cast = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'voices.json'), 'utf8')).cast;
+const strangers = data.config.speakers || {};
+for (const s of Object.keys(strangers)) if (!cast[s]) errs.push(`speaker "${s}" has no voice in voices.json`);
+const said = (list, w, people) => {
+  if (!Array.isArray(list)) return errs.push(`${w}: must be a list of spoken lines; there is no narrator`);
+  for (const l of list) {
+    if (/^\{\w+\}$/.test(l) || l.startsWith('# ')) continue;
+    const m = l.match(/^@([\w|]+) (.+)$/); if (!m) { errs.push(`${w}: nobody says "${l}"`); continue; }
+    for (const s of m[1].split('|')) if (!ROLES.includes(s) && !strangers[s] && !(people || []).includes(s)) errs.push(`${w}: unknown speaker @${s}`);
+    if (/"[^"]*$/.test(m[2].replace(/"[^"]*"/g, ''))) errs.push(`${w}: unbalanced quotes`);
+  }
+};
 const text = (t, w) => {
+  if (Array.isArray(t)) { said(t, w); return t.forEach(l => text(l, w)); }
   if (typeof t !== 'string' || !t) return errs.push(`${w}: missing text`);
   for (const m of t.matchAll(/\{(\w*)\}/g)) if (!TOKENS.includes(m[1])) errs.push(`${w}: token {${m[1]}}`);
   for (const m of t.toLowerCase().matchAll(/[a-z]+/g)) if (names.has(m[0])) errs.push(`${w}: names a companion ("${m[0]}"); crews differ by opening, use {actor}`);
@@ -39,14 +54,14 @@ const text = (t, w) => {
 const seen = new Set();
 for (const e of data.events) {
   const w = e.id; if (seen.has(w)) errs.push(`${w}: used twice`); seen.add(w);
-  keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'answers', 'meets'], w);
-  for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
+  keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'answers', 'meets', 'see'], w);
+  for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend', 'see', 'voice'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
   if (e.meets && e.meets !== 'left') errs.push(`${w}: meets ${e.meets}`);
   if (!DECKS.includes(e.deck)) errs.push(`${w}: deck ${e.deck}`);
   if (!ids('stages').includes(e.stage)) errs.push(`${w}: stage ${e.stage}`);
   if (!(e.weight > 0)) errs.push(`${w}: weight`);
   if (e.actor) who(e.actor, w);
-  cond(e.if, w); text(e.title, w); text(e.text, w);
+  cond(e.if, w); text(e.title, w); said(e.text, w); text(e.text, w);
   if (!e.answers && !e.choices.some(c => !c.requires)) errs.push(`${w}: no choice is always open`);
   if (new Set(e.choices.map(c => c.id)).size !== e.choices.length) errs.push(`${w}: two choices share an id`);
   for (const c of e.choices) {
@@ -54,7 +69,7 @@ for (const e of data.events) {
     text(c.label, cw); cond(c.requires, cw); if (c.actor) who(c.actor, cw);
     if (!c.outcomes.length) errs.push(`${cw}: no outcomes`);
     for (const [i, o] of c.outcomes.entries()) {
-      const ow = `${cw}#${i + 1}`; keys(o, ['text', 'fx', 'w', 'cine', 'if', 'actor'], ow); if (o.actor) who(o.actor, ow); text(o.text, ow); cond(o.if, ow);
+      const ow = `${cw}#${i + 1}`; keys(o, ['text', 'fx', 'w', 'cine', 'if', 'actor', 'see'], ow); if (o.actor) who(o.actor, ow); said(o.text, ow); text(o.text, ow); cond(o.if, ow);
       if (!['vignette', 'scene', 'death'].includes(o.cine)) errs.push(`${ow}: cine ${o.cine}`);
       if (!(o.w > 0)) errs.push(`${ow}: w`);
       for (const f of o.fx) {
@@ -70,6 +85,11 @@ for (const e of data.events) {
     }
   }
 }
+for (const id of Object.keys(data.openings)) { const o = data.openings[id], crew = new Game(data, 1, id).D.companions, all = crew.map(c => c.id);
+  for (const c of crew) { for (const k of ['look', 'ask', 'stayed', ...(c.refuses && c.refuses.length ? ['refuseText'] : []), ...(c.boardText ? ['boardText'] : [])]) said(c[k], `${id} ${c.id} ${k}`, all);
+    for (const e of c.epilogues) said(e.text, `${id} ${c.id} ${e.id}`, all); for (const k of c.secret ? ['find', 'truth', 'expose', 'kept', 'told'] : []) said(c.secret[k], `${id} ${c.id} secret ${k}`, all); }
+  for (const [k, v] of [['survivors.intro', o.survivors.intro], ['survivors.after', o.survivors.after], ['carReveal', o.carReveal], ['salvage.intro', o.salvage.intro], ['salvage.lurch', o.salvage.lurch], ['boarding.intro', o.boarding.intro], ['boarding.full', o.boarding.full],
+    ...(o.dilemma ? [['dilemma', o.dilemma.text], ...o.dilemma.choices.map(x => ['dilemma ' + x.id, x.text])] : []), ...(o.loads || []).map(x => ['load ' + x.id, x.text]), ...o.salvage.options.map(x => ['salvage ' + x.id, x.text]), ...Object.entries(o.lastLook).map(([q, x]) => ['lastLook ' + q, x])]) said(v, `${id} ${k}`, all); }
 for (const p of [...data.ending.player, ...data.ending.bad]) cond(p.if, 'ending.json');
 for (const c of data.companions) if (c.secret) for (const k of ['find', 'truth', 'expose', 'kept', 'told']) if (!c.secret[k]) errs.push(`companion ${c.id}: secret without "${k}"`);
 for (const id of Object.keys(data.openings)) for (const c of new Game(data, 1, id).D.companions) if (!c.stayed) errs.push(`${id} ${c.id}: no "stayed" line`);

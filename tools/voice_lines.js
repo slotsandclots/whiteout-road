@@ -62,7 +62,20 @@ function cut(para) {
   flush(para.length, false);
   return out;
 }
+// "@walt Words.": one line, one file, said by walt. "# Words.": on-screen text, never said.
+const TAG = /^@(\w+) /;
+// said by whoever has that part in the scene, so only the test runs can tell who
+const ROLE = /^@(actor|other|random|left|clash|medic|met|self|alone|[^ ]*\|)/;
+const untag = text => text.replace(TAG, '');
 function split(final, template, names, places) {
+  if (final.startsWith('# ')) return [{ text: final.slice(2), dialogue: false, speaker: '', readout: true }];
+  const tag = final.match(TAG);
+  if (tag) {
+    const text = untag(final), pat = template ? { source: untag(template), changed: template.includes('{') } : pattern(text, names, places);
+    const l = { text, dialogue: true, speaker: tag[1] === 'you' ? 'player' : tag[1], readout: false, source: pat.source, tokens: pat.changed, id: hash('D|' + pat.source) };
+    if (l.tokens) l.variant = hash(text);
+    return [l];
+  }
   const pieces = cut(final), tp = template ? cut(template) : [], aligned = tp.length === pieces.length;
   const who = mentioned(final, names), quoteSpeaker = who.length === 1 ? who[0] : !who.length && playerSpeaks(pieces) ? 'player' : 'unknown';
   return pieces.map((p, i) => {
@@ -78,7 +91,7 @@ function endingParas(s) { // in the order the ending is read
   const out = [...s.paras, ...(s.bad || [])]; if (s.ledgerIntro) out.push(s.ledgerIntro);
   for (const l of s.ledger) { out.push(l.name + '.'); if (l.line) out.push(l.line); }
   out.push(...s.epilogues.map(e => e.text)); if (s.player) out.push(s.player);
-  return out;
+  return out.flatMap(p => p.split('\n'));
 }
 
 // ---- playing: the policy of UWRGame::AutoStep and reference/trace.js
@@ -109,12 +122,12 @@ const namesOf = people => people.map(c => [c.short.toLowerCase(), c.id]);
 /** Plays one run and calls say(line, title, templateOrEmpty, paragraph) for every line shown. */
 function play(data, opening, seed, places, say, careful) {
   const templates = new Map(), names = [];
-  class Listening extends Game { fmt(text, ctx) { const done = super.fmt(text, ctx); if (done !== text) templates.set(done, text); return done; } }
+  class Listening extends Game { fmt(text, ctx) { const done = super.fmt(text, ctx); if (untag(done) !== untag(text)) templates.set(untag(done), untag(text)); return done; } }
   const g = new Listening(data, seed, opening), r = stream((seed ^ 0x9E3779B9) >>> 0);
   names.push(...namesOf(g.D.companions));
   for (let guard = 0; guard < 500; guard++) {
     const s = g.screen, end = s.type === 'ending', title = (end ? 'Ending: ' : '') + s.title;
-    for (const p of end ? endingParas(s) : s.paras) { const t = templates.get(p) || ''; for (const l of split(p, t, names, places)) say(l, title, t, p); }
+    for (const p of end ? endingParas(s) : s.paras) { const t = templates.get(untag(p)) || ''; for (const l of split(p, t, names, places)) say(l, title, t, p); }
     if (end) return;
     step(g, r, careful);
   }
@@ -122,7 +135,7 @@ function play(data, opening, seed, places, say, careful) {
 const placesOf = data => data.map.nodes.map(n => n.name).sort((a, b) => b.length - a.length);
 
 // text a person reads or hears, as opposed to labels, buttons, hints and rule descriptions
-const SKIP = ['label', 'hint', 'desc', 'notes', 'role', 'name', 'id', 'short', 'stage', 'cine', 'unlock', 'take', 'leave', 'refuse'];
+const SKIP = ['label', 'hint', 'desc', 'notes', 'role', 'name', 'id', 'short', 'stage', 'cine', 'unlock', 'take', 'leave', 'refuse', 'see', 'board', 'swapKeep', 'swapOut', 'waiting', 'firstClick', 'title', 'line', 'ledgerLeft', 'ledgerPinned', 'came', 'answers', 'voice'];
 function walk(v, key, out) {
   if (typeof v === 'string') { if (!SKIP.includes(key) && v.length > 24 && v.includes(' ')) out.push(v); }
   else if (Array.isArray(v)) for (const x of v) walk(x, key, out);
@@ -146,7 +159,7 @@ function collectOne(data, o, runs, first = 1) {
   // 2. lines in the data that those runs never reached, with the id the game would look for. Text with {tokens} is left out: its words are not known here
   const people = new Game(data, 1, o).D.companions, names = namesOf(people), { crew, ...opening } = data.openings[o];
   for (const [name, json] of [['opening_' + o, opening], ['crew of ' + o, people], ['events', data.events], ['scavenge', data.scavenge], ['ending', { ...data.ending, rules: null }]])
-    for (const t of walk(json, '', [])) if (!t.includes('{')) for (const l of split(t, '', names, places)) if (!rows.has(l.id)) take(l, name + ' (not met in the test runs)', false);
+    for (const t of walk(json, '', [])) if (!t.includes('{') && !ROLE.test(t)) for (const l of split(t, '', names, places)) if (!rows.has(l.id)) take(l, name + ' (not met in the test runs)', false);
   return rows;
 }
 /** All openings, one thread each. The wreck first, so its lines keep their place in the list. */

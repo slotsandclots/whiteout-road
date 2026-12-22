@@ -33,7 +33,7 @@ for (const [id, o] of Object.entries(data.openings)) {
     const last = (c.epilogues || [])[c.epilogues.length - 1];
     if (!last || Object.keys(last.if).length) errs.push(`${cw}: the last epilogue must have an empty "if"`);
     fxOk(c.boardFx, cw);
-    if (id !== 'wreck' && /\bbus\b/i.test([c.look, c.ask, c.ledgerLeft, c.ledgerPinned, c.refuseText, ...(c.epilogues || []).map(e => e.text)].join(' '))) errs.push(`${cw}: still mentions the bus`);
+    if (id !== 'wreck' && /\bbus\b/i.test([c.look, c.ask, c.ledgerLeft, c.ledgerPinned, c.refuseText, ...(c.epilogues || []).map(e => e.text)].flat().join(' '))) errs.push(`${cw}: still mentions the bus`);
   }
   for (const f of freed) if (!crewIds.includes(f)) errs.push(`${w}: frees ${f}, who is not in this crew`);
   const cars = o.cars || data.config.cars;
