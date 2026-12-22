@@ -282,7 +282,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	if (bEnding) { RecordRun(); }
 	bEndingLayout = bEnding;
-	const bool bFail = bEnding && S.Stage != TEXT("coast");
+	const bool bFail = bEnding && S.Stage != TEXT("coast") && !ShowsEnding();
 
 	int32 Shot = (ShotFlip++ % 2) ? 3 : 0;
 	if (Stage != CurStage) { Shot = 0; ShotFlip = 1; }
@@ -300,11 +300,12 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	if (Far && Far->bWatched && !bEnding && Cine != TEXT("death") && bTenseNow) { Shot = 9; } // past the end: RestShot takes the last one
 
 	SetWeatherLook();
+	if (ShowsEnding() && S.Result == TEXT("everybody_answers")) { SnowTarget = 0.f; } // it has stopped
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
 
 	// a moment that is over leaves the set on the cut, or in the black between two places (ApplyStage)
-	const bool bOver = !PropsEvent.IsEmpty() && (!Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent);
+	const bool bOver = PropsAreOld();
 	if (bOver && (bImmediate || CurStage.IsEmpty() || Stage == CurStage)) { ClearSeqProps(); }
 	const bool bNewHold = Hold.IsSet() || NextHold.IsSet();
 	if (bImmediate || CurStage.IsEmpty())
@@ -1009,7 +1010,7 @@ void AWRDirector::ApplyStage()
 {
 	FitToCar(CurStage);
 	Hold = NextHold;
-	if (!PropsEvent.IsEmpty() && (CurStage != MomentStage || !Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent)) { ClearSeqProps(); }
+	if (PropsAreOld() || (!PropsEvent.IsEmpty() && CurStage != MomentStage)) { ClearSeqProps(); }
 	const FWRStageDef& D = Stages[CurStage];
 	if (CarRoot)
 	{

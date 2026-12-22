@@ -531,6 +531,40 @@ def reach(m, tracks):
         else: rows.append([round(at, 2), *new]); rows.sort()
         if m.get('loop') and near and near[0] in (rows[0], rows[-1]): rows[0][1:] = new; rows[-1][1:] = new
 
+# ---------------------------------------------------------------- the endings at the harbor
+
+PAGE = dict(handL=(11, 33, 112), elbowL=(36, 6, 106), handR=(-11, 33, 112), elbowR=(-36, 6, 106)) # both hands, a clipboard
+# A glove in the right hand: up it comes, and they look at it. Holds.
+M['glove_look'] = dict(length=2.2, tracks=dict(head=key((0, 3, 0), (0.7, 20, -6), (2.2, 24, -6)), bend=key((0, 4), (0.8, 10), (2.2, 10)),
+    handR=key((0, -24, 3, 89), (0.8, -12, 32, 118), (2.2, -12, 32, 119)), elbowR=key((0, -40, -40, 108), (0.8, -36, 4, 106), (2.2, -36, 4, 106))))
+# Waving with it, slowly, from the elbow, over the shoulder. A loop.
+M['wave_glove'] = dict(length=3.4, loop=True, tracks=dict(head=still(3.4, -3, 0),
+    handR=key((0, -36, 16, 172), (0.85, -52, 12, 168), (1.7, -36, 16, 172), (2.55, -52, 12, 168), (3.4, -36, 16, 172)), elbowR=still(3.4, -46, 6, 140)))
+# Both hands on a rail in front of them, the weight on it a little, looking out. Holds.
+M['rail'] = dict(length=3.0, tracks=dict(lean=key((0, 7), (1.5, 8), (3, 7)), bend=still(3, 8), head=still(3, 4, 0),
+    handL=still(3, 24, 38, 107), elbowL=still(3, 38, 8, 112), handR=still(3, -24, 38, 107), elbowR=still(3, -38, 8, 112)))
+# Bent to a car window, a hand on the roof, the face at the glass. Holds.
+M['window_ask'] = dict(length=3.0, tracks=dict(hips=still(3, 0, -9, 91), lean=key((0, 24), (1.5, 26), (3, 24)), bend=still(3, 18), head=key((0, 4, -8), (1.0, 4, 10), (2.0, 4, -4), (3, 4, -8)),
+    handL=still(3, 26, 40, 149), elbowL=still(3, 40, 14, 124), handR=still(3, -18, 38, 104), elbowR=still(3, -38, 10, 104)))
+# A clipboard, and a tick on it. Holds, looking up at whoever it was.
+M['page_tick'] = dict(length=3.0, tracks=dict(lean=still(3, 6), bend=still(3, 12), handL=still(3, *PAGE['handL']), elbowL=still(3, *PAGE['elbowL']), elbowR=still(3, *PAGE['elbowR']),
+    head=key((0, 30, 0), (1.9, 30, 0), (2.5, 8, 0), (3, 8, 0)), handR=key((0, -11, 33, 112), (0.7, -3, 35, 118), (1.3, -3, 34, 116), (1.6, 0, 37, 119), (2.1, -11, 33, 112), (3, -11, 33, 112))))
+# Counting them with a finger: one, two, three. Then the hand is back on the page. Holds.
+M['page_count'] = dict(length=4.4, tracks=dict(lean=still(4.4, 12), bend=still(4.4, 12), handL=still(4.4, *PAGE['handL']), elbowL=still(4.4, *PAGE['elbowL']),
+    head=key((0, 6, 26), (1.2, 6, 26), (1.5, 6, 6), (2.1, 6, 6), (2.5, 6, -22), (3.4, 6, -22), (4.0, 28, 0), (4.4, 28, 0)),
+    handR=key((0, -11, 33, 112), (0.5, -26, 48, 134), (1.2, -26, 49, 135), (1.6, -14, 52, 135), (2.1, -14, 52, 135), (2.5, 4, 51, 134), (3.1, 4, 51, 134), (3.9, -11, 33, 112), (4.4, -11, 33, 112)), elbowR=key((0, -36, 6, 106), (0.5, -42, 18, 114), (3.1, -30, 26, 116), (3.9, -36, 6, 106), (4.4, -36, 6, 106))))
+# Both are done bent down to a car window, so the hands and the page come along.
+for n in ('page_tick', 'page_count'):
+    s, tr = M[n]['length'], M[n]['tracks']
+    for k in ('handL', 'elbowL', 'handR', 'elbowR'): tr[k] = [[a, x, y + 13, z - 13] for a, x, y, z in tr[k]]
+    tr.update(hips=still(s, 0, -9, 91), lean=still(s, 24), bend=still(s, 20))
+# Reading aloud from a page in both hands, a look up now and then. A loop.
+M['page_read'] = dict(length=8.0, loop=True, tracks=dict(lean=still(8, 3), bend=still(8, 9), head=key((0, 26, 0), (2.6, 28, 3), (3.2, 2, 0), (4.4, 2, 0), (5.0, 26, -2), (8, 26, 0)),
+    **{k: still(8, *v) for k, v in PAGE.items()}))
+# Seated at a desk, both hands flat on it on either side of a page, reading into a microphone. A loop.
+M['desk_read'] = seated(6.0, BENCH, 56, lean=still(6, 6), bend=key((0, 14), (3, 15), (6, 14)), head=key((0, 20, 0), (2.4, 22, 3), (4.2, 20, -3), (6, 20, 0)),
+    handL=still(6, 20, 44, 78), elbowL=still(6, 38, 16, 82), handR=still(6, -20, 44, 78), elbowR=still(6, -38, 16, 82)); M['desk_read']['loop'] = True
+
 if __name__ == '__main__':
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'moves_moments.json')
     rows = ['{', '"note": "Movements of the acted moments (WRMoments.cpp). Same format as moves.json. Written by tools/anim/make_moment_moves.py: change them there.",']

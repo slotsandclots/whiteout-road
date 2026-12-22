@@ -70,7 +70,9 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	NextHold = FWRHold();
 	TSharedPtr<FWRSequence> Next;
 	const TArray<FString>& Seen = Game->GetSeenEvents();
-	if (Seen.Num() > SeenBefore)
+	if (Game->GetScreen().Type == EWRScreenType::Ending) { Next = BuildEnding(); }
+	if (Next.IsValid()) { PendingEvent.Reset(); }
+	else if (Seen.Num() > SeenBefore)
 	{
 		PendingEvent = Seen.Last();
 		Next = BuildEventIntro(PendingEvent);
@@ -255,8 +257,11 @@ void AWRDirector::OnEndingReveal(int32 Block)
 	{
 		EndingBlackTarget = 0.f;
 		const int32 Index = Block - LedgerBlocks - 2;
-		if (S.Epilogues.IsValidIndex(Index) && Stages.Contains(TEXT("coast")))
+		// who did not get on the boat stays in the last picture; the others are lines on the page
+		const bool bStays = ShowsEnding() && S.Result != TEXT("arrived") && S.Result != TEXT("save_a_seat") && S.Result != TEXT("everybody_answers");
+		if (!bStays && S.Epilogues.IsValidIndex(Index) && Stages.Contains(TEXT("coast")))
 		{
+			LeaveEnding();
 			// each epilogue gets its own shot: that one person, alone under the harbour lights
 			for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures) { if (Fig.Value && Fig.Value->GetAttachParent() == Root) { Fig.Value->SetVisibility(false, true); } } // the one before them
 			for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures)

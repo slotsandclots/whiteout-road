@@ -245,6 +245,7 @@ void AWRDirector::DebugGo(const FString& Where)
 	DebugClear();
 	if (!Game->DebugGo(Where)) { UE_LOG(LogWhiteout, Warning, TEXT("Debug menu: nowhere called '%s'."), *Where); }
 	OnScreenChanged(true);
+	if (Game->GetScreen().Type == EWRScreenType::Ending) { if (TSharedPtr<FWRSequence> Next = BuildEnding()) { PlaySequence(Next); } }
 	if (Where.StartsWith(TEXT("scavenge"))) { BeginWalk(); if (bWalking && DebugPanel.IsValid()) { ToggleDebug(); } }
 }
 
