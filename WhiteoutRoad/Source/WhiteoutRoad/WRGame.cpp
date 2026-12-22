@@ -175,7 +175,7 @@ bool UWRGame::Able(const FString& Id) const
 
 const FWRJ& UWRGame::NodeJ(const FString& Id) const
 {
-	return MapNodes.FindId(Id.IsEmpty() ? Node : Id);
+	return Id.IsEmpty() && !Side.IsNull() ? Side : MapNodes.FindId(Id.IsEmpty() ? Node : Id);
 }
 
 const FWRJ& UWRGame::Cfg(const TCHAR* List, const FString& Id) const
@@ -359,6 +359,14 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("noBondMin")) { bOk = !AnyBond([&V](int32 B) { return B >= V.I(); }); }
 		else if (K == TEXT("dayMax")) { bOk = Day <= V.I(); }
 		else if (K == TEXT("otherFlag")) { bOk = !Ctx.Other.IsEmpty() && P(Ctx.Other).Flags.FindRef(V.S()) != 0; }
+		else if (K == TEXT("anyHurt"))
+		{
+			bOk = Everyone().ContainsByPredicate([this](const FString& Id) { return P(Id).Health > 0; }) == V.B();
+		}
+		else if (K == TEXT("markBefore")) // one of these was done on an earlier day
+		{
+			bOk = Marks.ContainsByPredicate([this, &V](const FWRMark& M) { return V.Includes(M.Id) && M.Day < Day; });
+		}
 		else if (K == TEXT("dayMin")) { bOk = Day >= V.I(); }
 		else if (K == TEXT("carMin")) { bOk = CarCond >= V.I(); }
 		else if (K == TEXT("carMax")) { bOk = CarCond <= V.I(); }
@@ -1121,7 +1129,7 @@ void UWRGame::DrawMap()
 	}
 }
 
-void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening, const TMap<FString, int32>* InRecent)
+void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening, const FWRPast* InRecent)
 {
 	D = InData;
 	check(D.IsValid());
@@ -1137,7 +1145,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	RngState = Seed;
 	SnowState = Seed ^ 0x5E3D1F07u;
 	bRecent = InRecent != nullptr;
-	Recent = InRecent ? *InRecent : TMap<FString, int32>();
+	Recent = InRecent ? *InRecent : FWRPast();
 	DrawMap();
 	OneOver.Reset(); OverWhere.Reset(); LeftOver.Reset(); SignsUsed.Reset(); Doubted.Reset(); bBoarded = false; SignDay = 0; AsideDay = 0; bCounted = false; GateAt = 0; Fates.Reset();
 	const FWRJ& C = D->Config;
@@ -1150,7 +1158,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	Car = nullptr; CarCond = C[TEXT("car")][TEXT("maxCondition")].I();
 	Templates.Reset();
 	Party.Reset(); People.Reset(); Ledger.Reset(); Seen.Reset(); RecentDead.Reset(); Guards.Reset(); Watch = 0; bWatchSet = false;
-	Camp.Reset(); bRestNight = false; PendingCost = 0; MutinyDay = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset();
+	Camp.Reset(); bRestNight = false; PendingCost = 0; MutinyDay = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset(); Side = FWRJ(); SidesSeen.Reset(); SideN = 0;
 	Visited.Reset(); Visited.Add(Node);
 	Marks.Reset(); Behind.Reset(); MetBehind.Reset(); Heard.Reset(); bStayed = false; NextEvent.Reset(); ForcedBad.Reset();
 	SalvLeft = 0; SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset(); SalvLost.Reset(); SalvTotal = 0; SalvBonus = 0; bSalvLoad = true; bBoardingStarted = false; Left.Reset(); Queue.Reset();
@@ -1537,7 +1545,7 @@ void UWRGame::Dawn()
 			}
 		}
 	}
-	Guards.Reset(); Watch = 0; bWatchSet = false; bRestNight = false; Camp.Reset(); Flags.Remove(TEXT("hosted")); LastStopEvent.Reset();
+	Guards.Reset(); Watch = 0; bWatchSet = false; bRestNight = false; Camp.Reset(); Flags.Remove(TEXT("hosted")); LastStopEvent.Reset(); SideN = 0;
 
 	// 5. weather for the day
 	{
@@ -1866,16 +1874,31 @@ const FWRJ* UWRGame::Event(const FString& Id) const
 	return E.IsNull() ? nullptr : &E;
 }
 
-/** How much of its weight an event keeps after recent runs showed it. What answers something you did in this run is never held back. */
+/** How much of its weight an event keeps after recent runs showed it, and more if it leads to an ending nobody has seen yet. What answers something you did in this run is never held back. */
 double UWRGame::FreshOf(const FWRJ& E) const
 {
 	const FWRJ& F = D->Config[TEXT("fresh")];
 	if (!bRecent || E[TEXT("if")][TEXT("flag")].Truthy() || E[TEXT("if")][TEXT("leftBehind")].Truthy()) { return 1.0; }
 	const FString& Id = E[TEXT("id")].S();
-	const int32* Ago = Recent.Find(Id);
-	if (!Ago) { return F[TEXT("never")].N(); }
+	double Lead = 1.0;
+	for (const FString& Ending : F[TEXT("leads")][Id].Strings()) { if (!Recent.Found.Contains(Ending)) { Lead = F[TEXT("leadBoost")].N(); break; } }
+	const int32* Ago = Recent.Ago.Find(Id);
+	if (!Ago) { return F[TEXT("never")].N() * Lead; }
 	const double K = *Ago < F[TEXT("after")].Len() ? F[TEXT("after")][*Ago].N() : 1.0;
-	return F[TEXT("core")].Includes(Id) ? FMath::Max(K, F[TEXT("coreAtLeast")].N()) : K;
+	return (F[TEXT("core")].Includes(Id) ? FMath::Max(K, F[TEXT("coreAtLeast")].N()) : K) * Lead;
+}
+
+/** Some scenes play with the same idea: only so many of them in one run (config.json, alike). */
+bool UWRGame::TooAlike(const FWRJ& E) const
+{
+	for (const FWRJ& G : D->Config[TEXT("alike")].Arr)
+	{
+		if (!G[TEXT("events")].Includes(E[TEXT("id")].S())) { continue; }
+		int32 N = 0;
+		for (const FString& Id : G[TEXT("events")].Strings()) { N += Seen.Contains(Id) ? 1 : 0; }
+		if (N >= G[TEXT("most")].I()) { return true; }
+	}
+	return false;
 }
 
 const FWRJ* UWRGame::DrawEvent(const FString& Deck)
@@ -1886,7 +1909,7 @@ const FWRJ* UWRGame::DrawEvent(const FString& Deck)
 		if (E[TEXT("deck")].S() == Deck && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); }
 	}
 	TArray<const FWRJ*> Fresh;
-	for (const FWRJ* E : Pool) { if (!Seen.Contains((*E)[TEXT("id")].S())) { Fresh.Add(E); } }
+	for (const FWRJ* E : Pool) { if (!Seen.Contains((*E)[TEXT("id")].S()) && !TooAlike(*E)) { Fresh.Add(E); } }
 	if (Fresh.Num()) { Pool = Fresh; }
 	if (!Pool.Num()) { return nullptr; }
 	const int32 Exposure = !Camp.IsEmpty() ? Cfg(TEXT("camps"), Camp)[TEXT("exposure")].I() : 0;
@@ -2149,7 +2172,7 @@ void UWRGame::Stop()
 		const FWRJ& N2 = NodeJ();
 		if (!Ids.Num())
 		{
-			Cont(Scene(N2[TEXT("name")].S(), TEXT("car_interior"), SayLine(TEXT("nobodyGoes"), AboutCtx())), [this]() { Night(TArray<FString>()); });
+			Cont(Scene(N2[TEXT("name")].S(), TEXT("car_interior"), SayLine(TEXT("nobodyGoes"), AboutCtx())), [this]() { BeforeDark(); });
 			return;
 		}
 		TArray<const FWRJ*> Pool0, Fresh;
@@ -2157,15 +2180,48 @@ void UWRGame::Stop()
 		{
 			if (E[TEXT("deck")].S() == TEXT("stop") && Test(E[TEXT("if")], FWRCtx())) { Pool0.Add(&E); }
 		}
-		for (const FWRJ* E : Pool0) { if (!Seen.Contains((*E)[TEXT("id")].S())) { Fresh.Add(E); } }
+		for (const FWRJ* E : Pool0) { if (!Seen.Contains((*E)[TEXT("id")].S()) && !TooAlike(*E)) { Fresh.Add(E); } }
 		if (Fresh.Num()) { Pool0 = Fresh; }
 		TArray<double> Ws;
 		for (const FWRJ* E : Pool0) { Ws.Add((*E)[TEXT("weight")].N() * FreshOf(*E)); }
 		const FWRJ* Ev = Pool0[Weighted(Ws)];
-		LastStopEvent = (*Ev)[TEXT("id")].S();
+		if (Side.IsNull()) { LastStopEvent = (*Ev)[TEXT("id")].S(); } // it decides whether you can sleep there
 		FWRCtx Extra;
 		Extra.Scav = Ids;
 		RunEvent(Ev, Extra, [this, Ids]() { if (!Over.IsEmpty()) { EndFail(); } else { Scavenge(Ids); } }, TArray<FString>());
+	});
+}
+
+// once a day there may be light left for a second place. It costs fuel, and whoever goes in is worn out by the night
+void UWRGame::BeforeDark(bool bLate)
+{
+	const FWRJ& C = D->Config[TEXT("side")];
+	Side = FWRJ();
+	const int32 Cost = C[TEXT("fuel")].I(), Fuel = Res.FindRef(TEXT("fuel"));
+	TArray<FWRJ> Free, Other, Two;
+	for (const FWRJ& N : D->Map[TEXT("sides")].Arr) { if (!SidesSeen.Contains(N[TEXT("name")].S())) { Free.Add(N); } }
+	if (bLate || SideN >= C[TEXT("perDay")].I() || Fuel < Cost || !Free.Num()) { Night(TArray<FString>()); return; }
+	Two.Add(Pick(Free));
+	for (const FWRJ& N : Free) { if (N[TEXT("type")].S() != Two[0][TEXT("type")].S()) { Other.Add(N); } }
+	if (Other.Num()) { Two.Add(Pick(Other)); }
+
+	TArray<FString> Paras = SayLine(TEXT("beforeDark"), AboutCtx(FString(), { { TEXT("fuel"), FString::FromInt(Fuel) } }));
+	Paras.Add(StatusLine());
+	FWRScreen S = Scene(FString::Printf(TEXT("Day %d: before dark"), Day), TEXT("car_interior"), Paras);
+	for (int32 i = 0; i < Two.Num(); ++i)
+	{
+		const FWRJ& N = Two[i];
+		S.Choices.Add(Choice(FString::Printf(TEXT("side_%d"), i), FString::Printf(TEXT("%s (%s): %d fuel"), *N[TEXT("name")].S(), *N[TEXT("type")].S(), Cost), N[TEXT("hint")].S()));
+	}
+	S.Choices.Add(Choice(TEXT("camp"), TEXT("Stop for the night")));
+	Show(S, [this, Two, Cost](const FWRInput& In)
+	{
+		if (In.Id == TEXT("camp")) { Night(TArray<FString>()); return; }
+		Side = Two[In.Id == TEXT("side_1") ? 1 : 0];
+		SidesSeen.Add(Side[TEXT("name")].S());
+		++SideN;
+		Res.FindOrAdd(TEXT("fuel")) -= Cost;
+		Stop();
 	});
 }
 
@@ -2250,7 +2306,7 @@ void UWRGame::Scavenge(const TArray<FString>& Ids)
 	S.Paras.Append(Say(V[TEXT("text")][TEXT("intro")], SeenCtx));
 	S.Paras.Append(Say(V[TEXT("text")][TEXT("hint")], SeenCtx));
 	S.Pickups = Pickups;
-	S.TimeLimit = V[TEXT("timer")][TEXT("base")].I() + V[TEXT("timer")][TEXT("weather")][Weather].I() + (bScout ? V[TEXT("timer")][TEXT("scoutBonus")].I() : 0);
+	S.TimeLimit = V[TEXT("timer")][TEXT("base")].I() + (Side.IsNull() ? 0 : D->Config[TEXT("side")][TEXT("light")].I()) + V[TEXT("timer")][TEXT("weather")][Weather].I() + (bScout ? V[TEXT("timer")][TEXT("scoutBonus")].I() : 0);
 	S.CarryLimit = V[TEXT("carryPerScavenger")].I() * FMath::Max(1, Live.Num());
 	S.SiteSeed = (int32)(int64)FMath::FloorToDouble(Rand() * 2147483647.0);
 	S.Site = SiteId;
@@ -2290,11 +2346,11 @@ void UWRGame::Scavenge(const TArray<FString>& Ids)
 		for (const FString& It : GotItems) { ApplyOne(WRFx(TEXT("item"), TEXT("item"), WRJStr(It)), FWRCtx(), Notes); }
 		TArray<FString> Back = Say(V2[TEXT("text")][Picked.Num() ? TEXT("back") : TEXT("backEmpty")], SeenCtx);
 		Back.Append(Paras);
-		AfterScavenge(Ids, Back, Notes);
+		AfterScavenge(Ids, Back, Notes, In.bLate);
 	});
 }
 
-void UWRGame::AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes)
+void UWRGame::AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes, bool bLate)
 {
 	const FWRJ& R = D->Config[TEXT("rules")];
 	TArray<FString> Paras = Lead, Notes = LeadNotes;
@@ -2327,10 +2383,11 @@ void UWRGame::AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& L
 			for (const FString& Id : Live) { P(Id).bTired = true; }
 		}
 	}
-	if (!Paras.Num()) { Night(TArray<FString>()); return; }
+	if (!Side.IsNull()) { for (const FString& Id : Ids) { if (P(Id).bAlive) { P(Id).bTired = true; } } }
+	if (!Paras.Num()) { BeforeDark(bLate); return; }
 	FWRScreen S = Scene(TEXT("Back at the car"), TEXT("car_interior"), Paras);
 	S.Notes = Notes;
-	Cont(S, [this]() { Night(TArray<FString>()); });
+	Cont(S, [this, bLate]() { BeforeDark(bLate); });
 }
 
 // ================================================================== NIGHT
@@ -2355,6 +2412,7 @@ void UWRGame::Aside()
 void UWRGame::Night(const TArray<FString>& Lead, bool bSeats)
 {
 	Phase = TEXT("night");
+	Side = FWRJ();
 	const FWRJ& N = NodeJ();
 	TArray<FString> Paras = Lead;
 	Paras.Append(SayLine(TEXT("whereSleep"), AboutCtx()));

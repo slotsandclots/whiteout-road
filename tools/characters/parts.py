@@ -101,14 +101,22 @@ def concat(L):
     P,F,U,Wt,n=[],[],[],[],0
     for p,f,u,w in L: P.append(p);F+= [tuple(x+n for x in q) for q in f];U.append(u);Wt.append(w);n+=len(p)
     return np.vstack(P),F,np.vstack(U),np.vstack(Wt)
-def sleeve_weights(P,A0_,F,VV,nshirt):
+def on_sleeve(A,F):
+    """0 to 1: is a point on a sleeve, told by the way along the cloth to the cuffs and to the hem. A wide skirt reaches as far out as the elbow, so position alone cannot tell."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    from collections import Counter
+    c=Counter(tuple(sorted((f[i],f[(i+1)%len(f)]))) for f in F for i in range(len(f))); e=np.array(list(c)); b=np.unique(np.array([k for k,n in c.items() if n==1])); L=np.linalg.norm(A[e[:,0]]-A[e[:,1]],axis=1); G=coo_matrix((L,(e[:,0],e[:,1])),(len(A),)*2).tocsr()
+    H_=B[bi('hand_l')][:3,3]; S_=B[bi('upperarm_l')][:3,3]; q=np.c_[np.abs(A[:,0]),A[:,1:]]; cuff=b[np.linalg.norm(q[b]-H_,axis=1)<.16]; hem=b[(q[b,2]<S_[2]-.3)&~np.isin(b,cuff)]
+    dc,dh=[dijkstra(G,directed=False,indices=i,min_only=True) for i in(cuff,hem)]; d=dh-dc; pit=cKDTree(q).query(S_+[.030,0,-.120],8)[1]; m=np.clip((d-np.median(d[pit])+.17)/.15,0,1); print('sleeve share',round(float(m.mean()),2),'cuff',len(cuff),'hem',len(hem)); return m*m*(3-2*m)
+def sleeve_weights(P,A0_,F,VV,nshirt,geo=None):
     """Which part a point belongs to is read off the flat start shape A0_ (sleeve or body); how far down the arm it sits, off the drape P."""
     aw=W[:,[i for i,b in enumerate(BN) if b.startswith(('upperarm','lowerarm','hand'))]].sum(1); sh_=np.arange(len(V))<nshirt; a_,b_=sh_&(aw>.75),sh_&(aw<.25)
     wa=smooth_weights(P,24,.03,cKDTree(VV[a_]),W[a_]); wb=smooth_weights(P,24,.03,cKDTree(VV[b_]),W[b_])
     S_,E1,H_=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l')]; q=np.c_[np.abs(A0_[:,0]),A0_[:,1:]]; dr=(E1-S_)/np.linalg.norm(E1-S_); al=(q-S_)@dr
     def seg(a,b): t=np.clip((q-a)@(b-a)/((b-a)@(b-a)),0,1); return np.linalg.norm(q-a-t[:,None]*(b-a),axis=1)
     dist=np.minimum(seg(S_,E1),seg(E1,H_+(H_-E1)*.2)); dt=cKDTree(V[b_&(V[:,2]<S_[2]-.016)]).query(A0_)[0]
-    m=np.clip((al+.005)/.07,0,1)*np.clip((dt-dist+.075)/.05,0,1); m=np.where(q[:,0]>E1[0]-.03,1,m); m=m*m*(3-2*m); w=wa*m[:,None]+wb*(1-m[:,None])
+    m=np.clip((al+.005)/.07,0,1)*np.clip((dt-dist+.075)/.05,0,1); m=np.where(q[:,0]>E1[0]-.03,1,m); m=m*m*(3-2*m); m=m if geo is None else m*geo; w=wa*m[:,None]+wb*(1-m[:,None])
     from scipy.sparse import coo_matrix
     e=np.array([(f[i],f[(i+1)%len(f)]) for f in F for i in range(len(f))]); one=np.ones(len(e)); G_=((coo_matrix((one,(e[:,0],e[:,1])),(len(P),)*2)+coo_matrix((one,(e[:,1],e[:,0])),(len(P),)*2)).tocsr()>0).astype(float); dg=np.asarray(G_.sum(1)).clip(1)
     for _ in range(7): w=.5*w+.5*(G_@w)/dg

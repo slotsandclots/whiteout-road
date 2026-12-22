@@ -68,7 +68,10 @@
     "ham": { "voice": "bf_emma", "pace": 1.08, "about": "Old woman at the radio: precise, glad of company" },
     "plowman": { "voice": "am_michael", "pace": 1.14, "about": "Plow driver on the CB: cheerful, a long way off" },
     "hitcher": { "voice": "af_nicole", "pace": 0.95, "about": "Hitchhiker: friendly, gives nothing away" },
-    "sawyer": { "voice": "bm_lewis", "pace": 1.0, "about": "Man with the saw: neighborly" }
+    "sawyer": { "voice": "bm_lewis", "pace": 1.0, "about": "Man with the saw: neighborly" },
+    "pawn": { "voice": "am_adam", "pace": 1.08, "about": "Pawnbroker: soft, fussy, a little too interested" },
+    "ringer": { "voice": "am_michael", "pace": 1.14, "about": "Old man at the bell: out of breath, cheerful past the end of his strength" },
+    "tractor": { "voice": "bf_emma", "pace": 0.98, "about": "Old woman on the tractor: shouting over an engine, matter of fact" }
   },
   "unknownSpeakers": {
     "default": "stranger_man_a"

@@ -93,9 +93,9 @@ public:
 	/** Loads the JSON files. Openings that are not there are left out (the wreck must be). Returns nullptr and fills OutError on failure. */
 	static TSharedPtr<const FWRData> LoadData(const FString& Dir, FString& OutError);
 
-	/** InRecent: how many runs ago each event was last seen (FWRProfile::Recent). Those come up less; without it nothing is held back. */
+	/** InRecent: what the profile knows of earlier runs (FWRProfile::Recent). Events seen lately come up less, those that lead to an unseen ending more. */
 	/** Starts a new run on the given data. Seed 0 is treated as 1, like the reference. An unknown opening becomes the wreck. */
-	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"), const TMap<FString, int32>* InRecent = nullptr);
+	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"), const FWRPast* InRecent = nullptr);
 
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") const FWRScreen& GetScreen() const { return Screen; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActChoice(const FString& Id);
@@ -211,9 +211,10 @@ private:
 	/** The stops and roads of this run, drawn from map.json. Not touched again before the next run: the rules keep pointers into them. */
 	FWRJ MapNodes, MapEdges;
 	bool bRecent = false;
-	TMap<FString, int32> Recent;
+	FWRPast Recent;
 	void DrawMap();
 	double FreshOf(const FWRJ& E) const;
+	bool TooAlike(const FWRJ& E) const;
 
 	// ----- state (S in the reference) -----
 	int32 Day = 0;
@@ -245,6 +246,10 @@ private:
 	/** Companions lost to sickness. */
 	int32 Fever = 0;
 	FString LastStopEvent;
+	/** The second stop of the day while you are there, otherwise null. Its names so far, and how many today. */
+	FWRJ Side;
+	TArray<FString> SidesSeen;
+	int32 SideN = 0;
 	TArray<FString> Visited;
 	TArray<FWRMark> Marks;
 	/** Left behind alive in the opening, and not met again yet. */
@@ -298,6 +303,7 @@ private:
 	TArray<FString> Comps() const;
 	TArray<FString> Everyone() const;
 	bool Able(const FString& Id) const;
+	/** Without an id: where you are, which is the second stop of the day while you are there. */
 	const FWRJ& NodeJ(const FString& Id = FString()) const;
 	const FWRJ& Cfg(const TCHAR* List, const FString& Id) const;
 	FString HasSkill(const FString& Skill, const TArray<FString>* Ids = nullptr) const;
@@ -364,8 +370,9 @@ private:
 	FString Because(const FWRMark& M) const;
 	void RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FString>& Lead);
 	void Stop();
+	void BeforeDark(bool bLate = false);
 	void Scavenge(const TArray<FString>& Ids);
-	void AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes);
+	void AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& Lead, const TArray<FString>& LeadNotes, bool bLate);
 	void Night(const TArray<FString>& Lead, bool bSeats = true);
 	bool Mutinous() const;
 	TArray<FString> Seats();

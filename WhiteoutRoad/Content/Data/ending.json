@@ -293,6 +293,16 @@
     },
     {
       "if": {
+        "flag": "mailCarried"
+      },
+      "text": [
+        "@marshal What's in the bag?",
+        "@you Mail. Forty-one letters. Somebody had put the flags up.",
+        "@marshal All right. Put it over there, with the rest."
+      ]
+    },
+    {
+      "if": {
         "flag": "heard"
       },
       "text": [
@@ -592,7 +602,7 @@
     },
     "the_lamplight": {
       "title": "The Lamplight",
-      "stage": "roadside",
+      "stage": "diner",
       "line": "Stayed at the Lamplight diner, day {day}.",
       "others": "Stayed at the Lamplight diner with you, day {day}.",
       "text": [

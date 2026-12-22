@@ -610,6 +610,14 @@ private:
 	void VoiceOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	void VoiceRoad(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	UPointLightComponent* AddRadio(const FVector& Seat);
+	/** The town meeting in the church hall. */
+	void HallIntro(FWRSequence& S);
+	USceneComponent* AddChair(const FVector& At);
+	/** The boxes the waitress sent along. Inside: 0 shut, 1 open and empty, 2 open with pie. */
+	USceneComponent* AddPieBox(USceneComponent* On, const FVector& At, float Yaw, int32 Inside = 0);
+	void BoxIntro(FWRSequence& S, const FVector& C, bool bGotOut);
+	void BoxOutcome(FWRSequence& S, const FVector& C, const FString& ChoiceId, const FString& Text);
+	void HallOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	/** Whose voice it is. */
 	FString VoiceOf;
 	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);
@@ -680,7 +688,7 @@ private:
 	/** What data/sound.json says about the event on screen. */
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
-	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false; };
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false; };
 	TArray<FSoundCue> SoundCues;
 	/** The place that is heard, the page whose cues are running, the choice made last, and the single sound heard last. */
 	FString SoundPlace, SoundPage, LastChoice, SinglePlace, LastSingle;

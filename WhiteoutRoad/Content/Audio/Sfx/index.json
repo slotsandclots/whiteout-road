@@ -179,6 +179,10 @@
 "gain": 0.3579,
 "wide": 0.9
 },
+"di_laugh": {
+"gain": 0.5263,
+"wide": 0.8
+},
 "chair": {
 "gain": 0.3789,
 "wide": 0.4

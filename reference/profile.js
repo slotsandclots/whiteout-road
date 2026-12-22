@@ -14,7 +14,7 @@ class Profile {
   constructor(data) {
     this.D = data; this.R = data.unlocks;
     this.unlocked = []; this.totals = Object.fromEntries(COUNTERS.map(k => [k, 0]));
-    this.openings = {}; this.history = [];
+    this.openings = {}; this.history = []; this.found = [];
     this.refresh();
   }
   // the openings that are really there, in the order of unlocks.json
@@ -39,15 +39,19 @@ class Profile {
     const o = { ...this.stats(s.opening) };
     o.plays += 1; if (home) { o.arrived += 1; o.best = Math.max(o.best, s.alive.length); }
     this.openings[s.opening] = o;
+    if (!this.found.includes(s.result)) this.found.push(s.result);
     this.history.push(s);
     while (this.history.length > this.R.historyMax) this.history.shift();
     return this.refresh();
   }
-  // How many runs ago each event was last seen, 0 for the last run: what the next run holds back (Game, "recent"). Null before the first run
+  // The ways a run can end that have happened, and how many there are
+  endings() { const all = Object.keys(this.R.results); return { found: all.filter(id => this.found.includes(id)).length, of: all.length }; }
+  // What the next run is weighed by (Game, "recent"). ago: how many runs ago each event was last seen, 0 for the last run.
+  // found: the endings that have happened. Null before the first run
   recent() {
     if (!this.history.length) return null;
-    const out = {}; this.history.slice().reverse().forEach((s, ago) => (s.events || []).forEach(id => { if (!(id in out)) out[id] = ago; }));
-    return out;
+    const ago = {}; this.history.slice().reverse().forEach((s, i) => (s.events || []).forEach(id => { if (!(id in ago)) ago[id] = i; }));
+    return { ago, found: this.found };
   }
   // A random unlocked opening, roll in [0, 1): never the one just played (unless it is the only one), and the less
   // often one has been played the likelier it is.
@@ -74,9 +78,9 @@ class Profile {
   }
   // For the comparison with the C++: the run, what it unlocked, the state after it, one random pick.
   describe(s, won, roll) {
-    const t = this.totals;
+    const t = this.totals; const e = this.endings();
     return `Y:${s.opening}|${s.seed}|${s.result}|${s.day}|${s.place}|${s.alive.join(',')}|${s.ledger}|${s.fever}|${s.emptyTank ? 1 : 0}\n`
-      + `YH:${this.line(s)}\n` + `YW:${won.join(',')}\n` + `YT:${COUNTERS.map(k => t[k]).join(',')}|${this.unlocked.join(',')}|${this.history.length}\n`
+      + `YH:${this.line(s)}\n` + `YW:${won.join(',')}\n` + `YT:${COUNTERS.map(k => t[k]).join(',')}|${this.unlocked.join(',')}|${this.history.length}|${e.found}/${e.of}\n`
       + `YR:${this.pickRandom(roll)}\n` + this.rules().filter(x => !this.unlocked.includes(x.id)).map(x => `YL:${x.id}|${this.hint(x.id)}\n`).join('');
   }
 }

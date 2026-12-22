@@ -32,7 +32,8 @@ function mapOf(map, r) {
 }
 
 class Game {
-  // recent: { event id: runs ago } from the profile, 0 for the last run. Those events come up less. Without it nothing is held back
+  // recent: what the profile knows of earlier runs (Profile.recent). Events seen lately come up less, and those that lead to an
+  // ending not seen yet come up more. Without it every event keeps its own weight
   constructor(data, seed, openingId, recent) {
     // the run plays with one opening and that opening's crew; everything below reads this.D
     const opening = data.openings[openingId || 'wreck'];
@@ -50,7 +51,7 @@ class Game {
       car: null, carCond: c.car.maxCondition,
       party: [], people: {}, ledger: [], seen: [], recentDead: [], guards: [], watch: 0,
       camp: null, restNight: false, pendingCost: 0, over: null, fever: 0,
-      marks: [], behind: [], metBehind: null, heard: null, stayed: false, next: null,
+      side: null, sides: [], sideN: 0, marks: [], behind: [], metBehind: null, heard: null, stayed: false, next: null,
       oneOver: null, overWhere: '', leftOver: null, signs: [], signDay: 0, asideDay: 0, counted: false, gateAt: 0, fates: {}, doubted: []
     };
     this.S.people.player = this.newPerson({ id: 'player', short: 'you', name: 'You', skill: null, flaw: null });
@@ -82,7 +83,8 @@ class Game {
   comps() { return this.S.party.filter(id => this.P(id).alive); }
   everyone() { return ['player', ...this.comps()]; }
   able(id) { const p = this.P(id); return p.alive && p.health < 2 && p.hunger < this.D.config.rations.weakAt; }
-  node(id) { return this.D.map.nodes.find(n => n.id === (id || this.S.node)); }
+  // where you are: the second stop of the day while you are there, otherwise the place on the map
+  node(id) { return !id && this.S.side ? this.S.side : this.D.map.nodes.find(n => n.id === (id || this.S.node)); }
   cfg(list, id) { return this.D.config[list].find(x => x.id === id); }
   hasSkill(skill, ids) { return (ids || this.comps()).find(id => id !== 'player' && this.P(id).skill === skill && this.able(id)) || null; }
   hasFlaw(flaw, ids) { return (ids || this.comps()).find(id => id !== 'player' && this.P(id).flaw === flaw) || null; }
@@ -133,6 +135,8 @@ class Game {
         case 'anyBondMin': ok = this.comps().some(id => this.P(id).bond >= v); break;
         case 'anyBondMax': ok = this.comps().some(id => this.P(id).bond <= v); break;
         case 'noBondMin': ok = !this.comps().some(id => this.P(id).bond >= v); break;
+        case 'anyHurt': ok = this.everyone().some(id => this.P(id).health > 0) === v; break;
+        case 'markBefore': ok = S.marks.some(m => v.includes(m.id) && m.day < S.day); break; // one of these was done on an earlier day
         case 'dayMax': ok = S.day <= v; break;
         case 'otherFlag': ok = !!ctx.other && !!this.P(ctx.other).flags[v]; break;
         case 'dayMin': ok = S.day >= v; break;
@@ -570,7 +574,7 @@ class Game {
         }
       }
     }
-    S.guards = []; S.watch = 0; S.restNight = false; S.camp = null; delete S.flags.hosted; S.lastStopEvent = null;
+    S.guards = []; S.watch = 0; S.restNight = false; S.camp = null; delete S.flags.hosted; S.lastStopEvent = null; S.sideN = 0;
     // 5. weather for the day
     S.weather = this.weighted(c.weather, w => w.w).id;
     const after = () => { S.recentDead = []; if (S.over) return this.endFail(); S.day > c.days ? this.finalLeg(report) : this.morning(report); };
@@ -705,16 +709,19 @@ class Game {
 
   // ================= EVENTS =================
   event(id) { return this.D.events.find(e => e.id === id); }
-  // how much of its weight an event keeps after recent runs showed it. What answers something you did in this run is never held back
+  // how much of its weight an event keeps after recent runs showed it, and more if it leads to an ending nobody has seen yet. What answers something you did in this run is never held back
   fresh(e) {
     const F = this.D.config.fresh; if (!this.recent || e.if && (e.if.flag || e.if.leftBehind)) return 1;
-    const ago = this.recent[e.id]; if (ago === undefined) return F.never;
-    const k = ago < F.after.length ? F.after[ago] : 1; return F.core.includes(e.id) ? Math.max(k, F.coreAtLeast) : k;
+    const ago = this.recent.ago[e.id]; const lead = (F.leads[e.id] || []).some(id => !this.recent.found.includes(id)) ? F.leadBoost : 1;
+    if (ago === undefined) return F.never * lead;
+    const k = ago < F.after.length ? F.after[ago] : 1; return (F.core.includes(e.id) ? Math.max(k, F.coreAtLeast) : k) * lead;
   }
+  // some scenes play with the same idea: only so many of them in one run (config.json, alike)
+  tooAlike(e) { return this.D.config.alike.some(g => g.events.includes(e.id) && g.events.filter(x => this.S.seen.includes(x)).length >= g.most); }
   drawEvent(deck) {
     const S = this.S;
     let pool = this.D.events.filter(e => e.deck === deck && this.test(e.if, {}));
-    const fresh = pool.filter(e => !S.seen.includes(e.id)); if (fresh.length) pool = fresh;
+    const fresh = pool.filter(e => !S.seen.includes(e.id) && !this.tooAlike(e)); if (fresh.length) pool = fresh;
     if (!pool.length) return null;
     const exposure = S.camp ? this.cfg('camps', S.camp).exposure : 0;
     return this.weighted(pool, e => {
@@ -803,12 +810,25 @@ class Game {
     const options = able.length ? able.map(id => ({ id, label: `${this.P(id).short} (${this.cfg('skills', this.P(id).skill).label}, ${this.cfg('flaws', this.P(id).flaw).label})${this.P(id).tired ? ', worn out' : ''}` }))
       : [{ id: 'player', label: 'Go yourself' }];
     this.show({ type: 'pick', title: n.name, stage: n.type === 'town' ? 'town_street' : (n.type === 'cabin' ? 'cabin' : 'roadside'), paras: [...this.say(n.desc, this.about()), ...this.line('whoGoes', this.about())], options, min: 0, max: 2, confirm: 'Send them', none: 'Nobody goes. Stay with the car.' }, ids => {
-      if (!ids.length) return this.cont({ title: n.name, stage: 'car_interior', paras: this.line('nobodyGoes', this.about()) }, this.night);
+      if (!ids.length) return this.cont({ title: n.name, stage: 'car_interior', paras: this.line('nobodyGoes', this.about()) }, this.beforeDark);
       const pool0 = this.D.events.filter(e => e.deck === 'stop' && this.test(e.if, {}));
-      const fresh = pool0.filter(e => !S.seen.includes(e.id));
+      const fresh = pool0.filter(e => !S.seen.includes(e.id) && !this.tooAlike(e));
       const ev = this.weighted(fresh.length ? fresh : pool0, e => e.weight * this.fresh(e));
-      S.lastStopEvent = ev.id;
+      if (!S.side) S.lastStopEvent = ev.id; // it decides whether you can sleep there
       this.runEvent(ev, { scav: ids }, () => (S.over ? this.endFail() : this.scavenge(ids)), []);
+    });
+  }
+  // once a day there may be light left for a second place. It costs fuel, and whoever goes in is worn out by the night
+  beforeDark(late) {
+    const S = this.S; const c = this.D.config.side; S.side = null;
+    const left = this.D.map.sides.filter(n => !S.sides.includes(n.name));
+    if (late || S.sideN >= c.perDay || S.res.fuel < c.fuel || !left.length) return this.night();
+    const two = [this.pick(left)]; const other = left.filter(n => n.type !== two[0].type); if (other.length) two.push(this.pick(other));
+    const choices = two.map((n, i) => ({ id: 'side_' + i, label: `${n.name} (${n.type}): ${c.fuel} fuel`, hint: n.hint }));
+    choices.push({ id: 'camp', label: 'Stop for the night' });
+    this.show({ type: 'scene', title: `Day ${S.day}: before dark`, stage: 'car_interior', paras: [...this.line('beforeDark', this.about(null, { fuel: S.res.fuel })), this.status()], choices }, id => {
+      if (id === 'camp') return this.night();
+      S.side = two[+id.slice(5)]; S.sides.push(S.side.name); S.sideN += 1; S.res.fuel -= c.fuel; this.stop();
     });
   }
   // ---------- hands-on scavenging: the site is generated here, walked in the game, and the haul comes back as input
@@ -834,7 +854,7 @@ class Game {
     order.forEach((i, rank) => { pickups[i].reach = rank < far ? 2 : (rank < far + mid ? 1 : 0); });
     for (const p of pickups) p.label = p.kind === 'item' ? this.cfg('items', p.item).label : V.visuals[p.kind].label;
     const scout = !!this.hasSkill(V.glowSkill, live);
-    const timeLimit = V.timer.base + (V.timer.weather[S.weather] || 0) + (scout ? V.timer.scoutBonus : 0);
+    const timeLimit = V.timer.base + (S.side ? this.D.config.side.light : 0) + (V.timer.weather[S.weather] || 0) + (scout ? V.timer.scoutBonus : 0);
     const carryLimit = V.carryPerScavenger * Math.max(1, live.length);
     const siteSeed = Math.floor(this.rand() * 2147483647);
     const stage = n.type === 'town' ? 'town_street' : (n.type === 'cabin' ? 'cabin' : 'roadside'); const seen = this.about(live[0]);
@@ -854,10 +874,10 @@ class Game {
       for (const r of this.D.config.resources) if (got[r.id]) notes.push(...this.applyFx([{ op: 'res', res: r.id, n: got[r.id] }], {}));
       for (const it of items) notes.push(...this.applyFx([{ op: 'item', item: it }], {}));
       paras.unshift(...this.say(picked.length ? V.text.back : V.text.backEmpty, seen));
-      this.afterScavenge(ids, paras, notes);
+      this.afterScavenge(ids, paras, notes, !!input.late);
     });
   }
-  afterScavenge(ids, lead, leadNotes) {
+  afterScavenge(ids, lead, leadNotes, late) {
     const S = this.S; const R = this.D.config.rules; const paras = [...(lead || [])]; const notes = [...(leadNotes || [])];
     for (const id of ids) {
       if (id === 'player' || !this.P(id).alive) continue;
@@ -872,13 +892,14 @@ class Game {
       const live = ids.filter(id => this.P(id).alive);
       if (live.length) { paras.push(...this.say(R.stormScavenge.text, this.about(live[0]))); for (const id of live) this.P(id).tired = true; }
     }
-    if (!paras.length) return this.night();
-    this.cont({ title: 'Back at the car', stage: 'car_interior', paras, notes }, this.night);
+    if (S.side) for (const id of ids) if (this.P(id).alive) this.P(id).tired = true;
+    if (!paras.length) return this.beforeDark(late);
+    this.cont({ title: 'Back at the car', stage: 'car_interior', paras, notes }, () => this.beforeDark(late));
   }
 
   // ================= NIGHT =================
   night(lead) {
-    const S = this.S; const c = this.D.config; S.phase = 'night'; const n = this.node();
+    const S = this.S; const c = this.D.config; S.phase = 'night'; S.side = null; const n = this.node();
     const choices = [];
     for (const id of n.camps) {
       const camp = this.cfg('camps', id);

@@ -82,7 +82,6 @@ Seven endings come from something the player did. Words, conditions, last pictur
 - **Order after the gate:** `what_you_ate`, `save_a_seat`, `everybody_answers`, `one_over`, `one_short`. `everyone_but_you` comes before all of them unless you ate.
 - Conditions: `putOutMin/Max`, `helpedMin`, `overKept`, `aloneOrMorale` (alone, or morale at most this). Ops: `unflag { flag? }` (without a flag: the mark the event answers), `fate { ending, line }` (your last line if the run ends that way). Tokens that become lines: `{answers}` (everybody aboard says their name), `{roll}` (every name in the ledger, silent).
 - How often, 800 runs of each opening on the larger event pool: `everybody_answers` 2 to 9% for players who help. A player who aims for it gets `save_a_seat` in about 3% and `everyone_but_you` in about 8%. The others are rare unless chosen.
-- Not built: the rare ending with the list of names.
 
 Paying attention is worth it: a player who never notices the slips takes a one over aboard about twice as often, and one who put somebody out every night did worst (measured before the softening).
 

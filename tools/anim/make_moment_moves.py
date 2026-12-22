@@ -279,6 +279,46 @@ def seated(length, seat, high, **t):
 def cup(length, z, y=38): # both hands round it
     return dict(handL=still(length, 6, y, z), handR=still(length, -6, y - 1, z), elbowL=still(length, 32, 14, z - 6), elbowR=still(length, -32, 14, z - 6))
 
+# ---------------------------------------------------------------- the church hall. On a chair, hands on the knees, quite at ease
+
+KNEES = dict(handL=(15, 48, 82), elbowL=(33, 12, 88), handR=(-15, 48, 82), elbowR=(-33, 12, 88))
+FOLDED = dict(handL=(2, 40, 81), elbowL=(32, 14, 80), handR=(-2, 38, 83), elbowR=(-32, 14, 80))
+def held(length, p): return {k: still(length, *v) for k, v in p.items()}
+M['hall_sit'] = seated(6.0, BENCH, 56, lean=still(6, -2), bend=key((0, 5), (3, 7), (6, 5)), head=still(6, 0, 0), **held(6, KNEES)); M['hall_sit']['loop'] = True
+# Round to somebody at their side, and staying on them. Holds.
+M['hall_turn'] = seated(2.4, BENCH, 56, lean=still(2.4, -2), bend=still(2.4, 5), twist=key((0, 0), (1.4, 22), (2.4, 22)), head=key((0, 0, 0), (1.3, 0, 52), (2.4, 0, 52)), **held(2.4, KNEES))
+# Right round to the doors behind them. Holds.
+M['hall_back'] = seated(3.4, BENCH, 56, lean=still(3.4, -2), bend=still(3.4, 4), twist=key((0, 0), (2.4, 44), (3.4, 44)), head=key((0, 0, 0), (2.3, 0, 118), (3.4, 0, 118)),
+    handL=still(3.4, 6, 46, 84), elbowL=still(3.4, 30, 26, 88), handR=key((0, -15, 48, 82), (2.2, -30, 26, 78), (3.4, -30, 26, 78)), elbowR=key((0, -33, 12, 88), (2.2, -46, 0, 92), (3.4, -46, 0, 92)))
+# Up from the chair, a hand on the knee. Holds.
+M['hall_rise'] = dict(length=3.0, tracks=dict(
+    hips=key((0, 0, 0, 56), (0.7, 0, 12, 60), (1.5, 0, 28, 82), (2.1, 0, 30, 94), (3, 0, 30, 94.5)), lean=key((0, -2), (0.7, 26), (1.5, 22), (2.2, 4), (3, 2)), bend=key((0, 6), (0.8, 18), (2.2, 6), (3, 5)), head=key((0, 0, 0), (0.8, 6, 0), (2.2, 0, 0), (3, 0, 0)),
+    footL=still(3, 13, 40, 9), footR=still(3, -14, 34, 9), kneeL=still(3, 16, 90, 60), kneeR=still(3, -16, 90, 60),
+    handL=key((0, 15, 48, 82), (0.9, 17, 50, 74), (2.0, 24, 36, 88), (3, 24, 34, 88)), elbowL=key((0, 33, 12, 88), (0.9, 38, 20, 92), (2.0, 42, -6, 108), (3, 42, -8, 108)),
+    handR=key((0, -15, 48, 82), (0.9, -17, 50, 74), (2.0, -24, 36, 88), (3, -24, 34, 88)), elbowR=key((0, -33, 12, 88), (0.9, -38, 20, 92), (2.0, -42, -6, 108), (3, -42, -8, 108))))
+# On their feet already, a light held up at arm's length. Holds.
+M['hall_lamp'] = dict(length=2.6, tracks=dict(hips=still(2.6, 0, 30, 94.5), lean=still(2.6, 2), bend=still(2.6, 5), head=key((0, 26, -8), (0.8, 24, -8), (1.8, 0, -4), (2.6, 0, -4)),
+    footL=still(2.6, 13, 40, 9), footR=still(2.6, -14, 34, 9), handL=still(2.6, 24, 34, 88), elbowL=still(2.6, 42, -8, 108),
+    handR=key((0, -8, 60, 112), (0.8, -8, 60, 112), (1.8, -20, 66, 146), (2.6, -20, 66, 146)), elbowR=key((0, -36, 40, 104), (0.8, -36, 40, 104), (1.8, -40, 50, 118), (2.6, -40, 50, 118))))
+# The face away from the light, all of a sudden. Holds.
+M['hall_away'] = seated(1.2, BENCH, 56, lean=key((0, -2), (0.4, 4), (1.2, 4)), bend=key((0, 6), (0.45, 18), (1.2, 18)), twist=key((0, 0), (0.45, 26), (1.2, 26)), head=key((0, 0, 0), (0.4, 26, 74), (1.2, 26, 74)), **held(1.2, KNEES))
+# Both hands over the ears, bent over their knees, the way they were taught to. Holds.
+M['hall_ears'] = seated(2.0, BENCH, 56, lean=key((0, 2), (0.9, 12), (2, 14)), bend=key((0, 8), (0.9, 30), (2, 32)), head=key((0, 0, 0), (0.8, 40, 0), (2, 46, 0)),
+    handL=key((0, 15, 48, 82), (0.9, 13, 48, 105), (2, 13, 50, 102)), elbowL=key((0, 33, 12, 88), (0.9, 40, 54, 88), (2, 40, 56, 84)), handR=key((0, -15, 48, 82), (0.9, -13, 48, 105), (2, -13, 50, 102)), elbowR=key((0, -33, 12, 88), (0.9, -40, 54, 88), (2, -40, 56, 84)))
+# Held on the chair by both wrists, and pulling. A loop.
+M['hall_held'] = seated(2.4, BENCH, 56, hips=key((0, 0, 2, 57), (0.6, 4, 6, 60), (1.2, 0, 2, 57), (1.8, -4, 6, 60), (2.4, 0, 2, 57)), lean=key((0, 4), (0.6, 14), (1.2, 4), (1.8, 14), (2.4, 4)), bend=still(2.4, 8), twist=key((0, 0), (0.6, 12), (1.2, 0), (1.8, -12), (2.4, 0)),
+    head=key((0, 4, 0), (0.6, -6, 24), (1.2, 4, 0), (1.8, -6, -24), (2.4, 4, 0)), handL=still(2.4, 40, 22, 86), elbowL=still(2.4, 44, -10, 100), handR=still(2.4, -40, 22, 86), elbowR=still(2.4, -44, -10, 100)); M['hall_held']['loop'] = True
+# On their feet, bent, both hands round somebody's wrist. Not in a hurry. A loop.
+M['hall_grip'] = dict(length=4.0, loop=True, tracks=dict(lean=still(4, 14), bend=key((0, 22), (2, 24), (4, 22)), head=still(4, 22, 0), handL=still(4, 6, 44, 86), elbowL=still(4, 34, 14, 92), handR=still(4, -6, 42, 88), elbowR=still(4, -34, 14, 92)))
+# Behind a chair, one hand on a shoulder, the other over somebody's hair, again and again. A loop.
+M['hall_stroke'] = dict(length=3.6, loop=True, tracks=dict(lean=still(3.6, 6), bend=still(3.6, 12), tilt=still(3.6, 3), head=still(3.6, 22, 0), handL=still(3.6, 16, 46, 110), elbowL=still(3.6, 36, 18, 104),
+    handR=key((0, -2, 50, 138), (1.6, -5, 38, 126), (2.2, -8, 38, 134), (2.9, -4, 48, 142), (3.6, -2, 50, 138)), elbowR=still(3.6, -36, 20, 116)))
+# At the table: a small neat tick. A loop. And hands folded, looking at whoever it is, for as long as it takes.
+M['hall_write'] = seated(3.0, BENCH, 56, lean=still(3, 6), bend=still(3, 20), head=key((0, 30, 4), (1.5, 32, 0), (3, 30, 4)), handL=still(3, 14, 38, 81), elbowL=still(3, 36, 12, 80), handR=key((0, -4, 40, 82), (0.8, -1, 42, 81.5), (1.4, -6, 39, 82), (2.2, -3, 40, 85), (3, -4, 40, 82)), elbowR=still(3, -34, 12, 80)); M['hall_write']['loop'] = True
+M['hall_fold'] = seated(5.0, BENCH, 56, lean=still(5, 2), bend=key((0, 8), (2.5, 10), (5, 8)), tilt=still(5, 3), head=still(5, 0, 0), **held(5, FOLDED)); M['hall_fold']['loop'] = True
+# Straightens, as if somebody had called their name. Holds.
+M['hall_sit_up'] = seated(2.2, BENCH, 56, lean=key((0, 4), (1.6, -4), (2.2, -4)), bend=key((0, 20), (1.6, 2), (2.2, 2)), head=key((0, 26, 6), (0.5, 26, 6), (1.6, -3, 0), (2.2, -3, 0)), **held(2.2, KNEES))
+
 # ---------------------------------------------------------------- the kid by the road. Written for a grown body; she is drawn at 0.72 of it
 
 # Arms wrapped round herself, from one foot to the other. A loop.

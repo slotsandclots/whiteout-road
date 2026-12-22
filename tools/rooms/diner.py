@@ -62,7 +62,7 @@ def shell():
             if x == L and 243 < y < 347: continue
             m.box((x, y - 0.7, 14), (x + s * 0.9, y + 0.7, 114), 'Wood', (0.6, 0.6, 0.6), 0.3, along=2)
         for a, b in (((0, W),) if x == 0 else ((0, 243), (347, W))): m.box((x, a, 114), (x + s * 3, b, 119.5), 'Wood', bevel=1, along=1); m.box((x, a, 0), (x + s * 2, b, 13), 'Plain', DARK, 0.4)
-    for y0, y1, z0, z1 in ((243, 250, 0, 214), (340, 347, 0, 214), (243, 347, 207, 214)): m.box((L - 2.5, y0, z0), (L + T + 2, y1, z1), 'Wood', bevel=0.8, along=1 if y1 - y0 > 10 else 2)
+    for y0, y1, z0, z1 in ((243, 250.6, 0, 214), (339.4, 347, 0, 214), (243, 347, 206.4, 214)): m.box((L - 2.5, y0, z0), (L + T + 2, y1, z1), 'Wood', bevel=0.8, along=1 if y1 - y0 > 10 else 2)
     # passage
     m.box((L + T, 236, 0), (L + 340, 250, 240), 'Enamel', (0.62, 0.62, 0.56), 0); m.box((L + T, 340, 0), (L + 340, 354, 240), 'Enamel', (0.62, 0.62, 0.56), 0); m.box((L + T, 236, 236), (L + 340, 354, 246), 'Enamel', (0.5, 0.5, 0.45), 0); m.box((L + 330, 236, 0), (L + 340, 354, 240), 'Enamel', (0.62, 0.62, 0.56), 0)
     m.box((L + 326, 258, 0), (L + 331, 332, 203), 'Wood', bevel=0.8, along=2); m.ball((L + 322, 322, 98), 3, 'Chrome'); m.box((L + 324.5, 283, 150), (L + 327, 307, 162), 'Plain', (0.75, 0.70, 0.55), 0.3)
@@ -205,14 +205,15 @@ def backbar():
                 else: cup(m, WHITE)
                 m.at()
     return m
-def cup(m, tint=WHITE): m.lathe([[2.6, 0], [3.0, 0.4], [3.9, 3], [4.2, 9], [4.05, 9.3], [3.8, 9], [3.5, 3], [0.1, 1.2]], 'Plain', tint, seg=20, cap=False); m.tube([(4.0, 0, 7.6), (6.0, 0, 7.8), (7.0, 0, 6.0), (6.4, 0, 3.8), (3.9, 0, 2.6)], 0.55, 'Plain', tint, seg=7)
+def cup(m, tint=WHITE): m.lathe([[2.6, 0], [3.0, 0.4], [3.9, 3], [4.2, 9], [4.05, 9.3], [3.8, 9], [3.5, 3], [0.1, 1.2]], 'Plain', tint, seg=28, cap=False); m.tube(curve([(3.8, 0, 7.4), (5.9, 0, 7.7), (7.0, 0, 6.0), (6.2, 0, 3.8), (3.6, 0, 2.6)], 4), 0.55, 'Plain', tint, seg=8)
 
 def things():
     """Everything small enough to be picked up."""
-    m = Model('Diner_Mug'); cup(m); m.lathe([[3.55, 7.4], [0.1, 7.4]], 'Plain', (0.035, 0.014, 0.006), seg=20, cap=False)
+    m = Model('Diner_Mug'); cup(m); m.add([(3.8 * math.cos(math.pi * i / 14), 3.8 * math.sin(math.pi * i / 14), 7.4) for i in range(28)], [list(range(28))], 'Plain', (0.035, 0.014, 0.006))
     m = Model('Diner_Plate'); m.lathe([[5, 0], [6, 0.3], [9.4, 1.5], [10.6, 2.1], [10.6, 2.4], [9.2, 2.0], [6.2, 0.9], [0.1, 0.8]], 'Plain', WHITE, seg=36, cap=False); m.lathe([[9.9, 2.23], [10.3, 2.37]], 'Plain', (0.28, 0.02, 0.016), seg=36, cap=False)
     m = Model('Diner_Pie'); pie(m)
-    m = Model('Diner_Fork'); m.tube([(-9, 0, 0.5), (-5, 0, 0.9), (1, 0, 0.5), (4, 0, 0.4)], [0.55, 0.5, 0.35, 0.55], 'Chrome', seg=6); m.box((3.6, -1.1, 0.2), (5.6, 1.1, 0.5), 'Chrome', bevel=0.1); [m.box((5.4, y - 0.18, 0.25), (9.4, y + 0.18, 0.5), 'Chrome', bevel=0.05) for y in (-0.9, -0.3, 0.3, 0.9)]
+    m = Model('Diner_Fork'); m.strip(curve([(-9.4, 0, 0.5, 0.75, 0.16), (-7, 0, 0.75, 0.7, 0.16), (-3, 0, 0.9, 0.42, 0.17), (1.6, 0, 0.55, 0.3, 0.19), (3.4, 0, 0.3, 0.75, 0.16), (4.6, 0, 0.25, 1.12, 0.13), (5.7, 0, 0.35, 1.16, 0.11)], 3), 'Chrome')
+    for y in (-0.93, -0.31, 0.31, 0.93): m.strip([(5.3, y, 0.33, 0.21, 0.1), (7, y, 0.42, 0.2, 0.09), (8.6, y, 0.7, 0.17, 0.08), (9.6, y, 0.98, 0.07, 0.05)], 'Chrome', seg=6)
     m = Model('Diner_Napkins'); m.box((-6, -4.5, 0), (6, 4.5, 14), 'Chrome', bevel=1.2, seg=3); [m.box((-4.2, s * 4.4, 2.5), (4.2, s * 4.75, 11.5), 'Plain', (0.9, 0.9, 0.87), 0.1) for s in (-1, 1)]
     m = Model('Diner_Sugar'); m.lathe([[3.6, 0], [3.8, 0.6], [3.8, 10], [3.2, 12]], 'Glass', seg=16, cap=False); m.lathe([[3.4, 0.6], [3.4, 8.2], [0.1, 8.8]], 'Plain', (0.9, 0.88, 0.84), seg=16, cap=False); m.lathe([[3.4, 11.8], [3.4, 13], [2, 14.4], [0.8, 14.8], [0.7, 17], [0.4, 17]], 'Chrome', seg=16)
     for n, t in (('Salt', (0.9, 0.9, 0.88)), ('Pepper', (0.05, 0.045, 0.04))): m = Model('Diner_' + n); m.lathe([[2, 0], [2.1, 0.4], [1.7, 6]], 'Glass', seg=12, cap=False); m.lathe([[1.7, 0.4], [1.5, 4.4], [0.1, 4.6]], 'Plain', t, seg=12, cap=False); m.lathe([[1.9, 5.8], [1.9, 7], [1.2, 8], [0.1, 8.2]], 'Chrome', seg=12)
@@ -227,12 +228,23 @@ def things():
     m.add([(-a, -a, 0), (a, -a, 0), (a, a, 0), (-a, a, 0), (-b, -b, h), (b, -b, h), (b, b, h), (-b, b, h)], [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [0, 3, 2, 1]], 'Plain', w); m.add([(-b - .3, -b - .3, h), (b + .3, -b - .3, h), (b + .3, b + .3, h), (-b - .3, b + .3, h), (-b + 1, -b + 1, h + 1.6), (b - 1, -b + 1, h + 1.6), (b - 1, b - 1, h + 1.6), (-b + 1, b - 1, h + 1.6)], [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], 'Plain', w); q = b - 1; m.card([(q, -q, h + 1.62), (-q, -q, h + 1.62), (-q, q, h + 1.62), (q, q, h + 1.62)], 'Sign', SPOT['box'])
     m = Model('Diner_GasCan'); r = (0.32, 0.022, 0.014); m.box((-12, -8, 0), (12, 8, 27), 'Enamel', r, 2.4, seg=3); [m.tube([(x, -8.1, 4), (x, -8.4, 5), (x, -8.4, 22), (x, -8.1, 23)], 0.7, 'Enamel', r) for x in (-6, 0, 6)]; m.tube([(-7, 0, 27), (-7, 0, 32), (6, 0, 32), (6, 0, 27)], 1.1, 'Plain', DARK); m.lathe([[2.4, 0], [2.4, 2], [1.9, 2.2]], 'Plain', DARK) if False else None; m.tube([(9, 0, 26), (10, 0, 30), (17, 0, 40)], [2.2, 1.6, 1.1], 'Plain', (0.55, 0.42, 0.03))
 def pie(m):
-    a = math.radians(48); n = 8; c = (0.42, 0.21, 0.075); f = (0.13, 0.010, 0.012); r = 11; O = -6.2; top = lambda i: (O + r * math.cos(a * (i / n - 0.5)), r * math.sin(a * (i / n - 0.5)))
-    V = [(O, 0, 1.0), (O, 0, 3.6)] + [(*top(i), z) for i in range(n + 1) for z in (1.0, 4.0)]; m.add(V, [[1, 2 + 2 * i + 1, 2 + 2 * i + 3] for i in range(n)] + [[2 + 2 * i, 2 + 2 * i + 2, 2 + 2 * i + 3, 2 + 2 * i + 1] for i in range(n)], 'Plain', c); m.add(V, [[0, 2, 3, 1], [0, 1, 3 + 2 * n, 2 + 2 * n]], 'Plain', f)
-    m.tube([(*[q * 1.0 for q in top(i)], 4.0) for i in range(n + 1)], [1.0 + 0.18 * (i % 2) for i in range(n + 1)], 'Plain', (0.34, 0.15, 0.05), seg=8)
-    for i in range(1, 4): t = i / 4; y = r * t * math.sin(a / 2) * 0.9; m.tube([(O + r * t, -y, 3.8), (O + r * t + 0.5, 0, 4.25), (O + r * t, y, 3.8)], 0.55, 'Plain', (0.40, 0.19, 0.065), seg=6)
+    """A cherry slice: a bottom, a filling that has sunk and run a little, a lattice of crust and the rim."""
+    a = math.radians(48); n = 10; CR = (0.50, 0.30, 0.135); FI = (0.16, 0.008, 0.010); O = -6.2; rnd = random.Random(5)
+    ring = lambda r, i, z: (O + r * math.cos(a * (i / n - 0.5)), r * math.sin(a * (i / n - 0.5)), z)
+    m.add([(O, 0, 0.9), (O, 0, 1.5)] + [ring(11, i, z) for i in range(n + 1) for z in (0.9, 1.6 if i % 2 else 1.4)], [[1, 3 + 2 * i, 5 + 2 * i] for i in range(n)] + [[2 + 2 * i, 4 + 2 * i, 5 + 2 * i, 3 + 2 * i] for i in range(n)] + [[0, 2, 3, 1], [0, 1, 3 + 2 * n, 2 + 2 * n]], 'Snow', CR)
+    def body(u, v):       # u along the cut and round, v up and over to the middle
+        i = u * n; r = 10.5; e = 0.22 * math.sin(u * 40 + v * 9) + 0.15 * math.sin(u * 23); p = ring(r + e, i, 0); q = min(1, v / 0.55); w = max(0, (v - 0.55) / 0.45); k = 1 - 0.96 * w; return (O + 0.5 + (p[0] - O - 0.5) * k, p[1] * k, 1.4 + 2.1 * q + 0.18 * math.sin(u * 31 + w * 14) * w)
+    m.sheet(body, 20, 10, 'Plain', FI)
+    for s in (-1, 1):     # the two cut faces, cherries showing
+        g = lambda u, v, s=s: (O + 0.35 + 10.2 * u * math.cos(a / 2) + 0.0, s * (10.2 * u * math.sin(a / 2) + 0.02 + 0.16 * math.sin(u * 19 + s) * math.sin(v * 7 + 1)), 1.35 + 2.2 * v)
+        m.sheet(g if s < 0 else (lambda u, v: g(1 - u, v)), 16, 5, 'Plain', FI)
+        for _ in range(7): u = rnd.uniform(0.2, 0.95); m.ball((O + 0.35 + 10.2 * u * math.cos(a / 2), s * (10.2 * u * math.sin(a / 2) - 0.28), rnd.uniform(1.9, 3.1)), rnd.uniform(0.5, 0.75), 'Plain', (0.24, 0.012, 0.012), seg=8, rings=6)
+    for k in (0.36, 0.60, 0.84): y = 10.6 * k * math.sin(a / 2); x = O + 10.6 * k; m.tube(curve([(x - 0.5, -y - 0.12, 3.3), (x, -y * 0.5, 3.95), (x + 0.15, 0, 3.8), (x, y * 0.5, 4.0), (x - 0.5, y + 0.12, 3.3)], 3), curve([0.40, 0.46, 0.42, 0.46, 0.40], 3), 'Snow', CR, seg=8)
+    m.tube(curve([(O + 2.6, 0.2, 3.5), (O + 6, -0.3, 4.15), (O + 10.4, 0.1, 3.9)], 4), 0.42, 'Snow', CR, seg=8)
+    m.tube([(*ring(10.9, i / 2, 0)[:2], 3.5 + 0.2 * math.sin(i * 1.9)) for i in range(2 * n + 1)], [0.72 + 0.1 * math.sin(i * 1.7) for i in range(2 * n + 1)], 'Snow', (0.42, 0.235, 0.095), seg=9)
+    m.add([ring(10.7, i, z) for i in range(n + 1) for z in (1.2, 3.4)], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(n)], 'Snow', (0.46, 0.265, 0.115), smooth=True)
 def pot(m):
-    m.lathe([[6.4, 0], [7.6, 1.2], [8, 4], [7.4, 8], [5.6, 12], [5.0, 14]], 'Glass', seg=24, cap=False); m.lathe([[6.2, 0.6], [7.4, 1.6], [7.7, 4], [7.2, 7.4], [0.1, 7.4]], 'Plain', (0.02, 0.008, 0.004), seg=24, cap=False); m.lathe([[5.1, 13.8], [5.5, 14.2], [5.5, 15.6], [4, 16.2], [0.1, 16.4]], 'Plain', (0.30, 0.09, 0.02), seg=24, cap=False); m.lathe([[7.6, 7.2], [7.8, 7.6], [7.4, 8.4]], 'Chrome', seg=24, cap=False); m.tube([(5.2, 0, 14.6), (11, 0, 14.8), (12.6, 0, 12.6), (12.2, 0, 7), (11, 0, 4.4), (8, 0, 7.6)], [0.9, 1.2, 1.3, 1.2, 1.0, 0.8], 'Plain', DARK, seg=8)
+    m.lathe([[6.4, 0], [7.6, 1.2], [8, 4], [7.4, 8], [5.6, 12], [5.0, 14]], 'Glass', seg=24, cap=False); m.lathe([[6.2, 0.6], [7.4, 1.6], [7.7, 4], [7.2, 7.4], [0.1, 7.4]], 'Plain', (0.02, 0.008, 0.004), seg=24, cap=False); m.lathe([[5.1, 13.8], [5.5, 14.2], [5.5, 15.6], [4, 16.2], [0.1, 16.4]], 'Plain', (0.30, 0.09, 0.02), seg=24, cap=False); m.lathe([[7.6, 7.2], [7.8, 7.6], [7.4, 8.4]], 'Chrome', seg=24, cap=False); m.tube(curve([(5.2, 0, 14.6), (11, 0, 14.8), (12.6, 0, 12.6), (12.2, 0, 7), (11, 0, 4.4), (8, 0, 7.6)], 4), curve([0.9, 1.2, 1.3, 1.2, 1.0, 0.8], 4), 'Plain', DARK, seg=10)
 
 def fittings():
     m = Model('Diner_Pendant'); m.tube([(0, 0, 17), (0, 0, 130)], 0.45, 'Plain', DARK, seg=6); m.lathe([[15, 0], [15.4, 0.3], [14.6, 3], [11, 9], [6, 13], [3.4, 15], [3, 19], [2, 20]], 'Enamel', GREEN, seg=32, cap=False); m.lathe([[14.7, 0.2], [14, 3], [10.4, 8.6], [5.6, 12.4], [0.1, 13]], 'Enamel', WHITE, seg=32, cap=False); m.lathe([[14.9, -0.2], [15.6, 0.1], [15.2, 0.8]], 'Chrome', seg=32, cap=False); m.ball((0, 0, 6.5), 3.6, 'Bulb'); m.lathe([[1.6, 9], [1.8, 13]], 'Chrome', seg=10)
@@ -249,7 +261,7 @@ def fittings():
     m.at()
     m = Model('Diner_Wheel'); m.tube([(0, 0, 8), (0, 0, 26)], 0.7, 'Chrome'); ring = lambda r, z: [(r * math.cos(t), r * math.sin(t), z) for t in np.linspace(0, 2 * math.pi, 29)[:-1]]; m.tube(ring(15, 8), 0.6, 'Chrome', closed=True); [m.tube([(0, 0, 8), (15 * math.cos(t), 15 * math.sin(t), 8)], 0.5, 'Chrome') for t in np.linspace(0, 2 * math.pi, 7)[:-1]]
     for i, k in ((0, 'slip1'), (2, 'slip2'), (5, 'slip3'), (7, 'slip2'), (9, 'slip1')):
-        t = i * 2 * math.pi / 11; c, s = math.cos(t), math.sin(t); P_ = lambda a, z: (15.4 * c - a * s, 15.4 * s + a * c, z); [m.card([P_(q * 4, -9), P_(-q * 4, -9), P_(-q * 4, 8), P_(q * 4, 8)], 'Sign', SPOT[k]) for q in (1, -1)]
+        t = i * 2 * math.pi / 11; c, s = math.cos(t), math.sin(t); P_ = lambda a, z: (15.4 * c - a * s, 15.4 * s + a * c, z); m.card([P_(4, -9), P_(-4, -9), P_(-4, 8), P_(4, 8)], 'Sign', SPOT[k]); B = [(x - 0.08 * c, y - 0.08 * s, z) for x, y, z in (P_(-4, -9), P_(4, -9), P_(4, 8), P_(-4, 8))]; m.add(B, [[0, 1, 2, 3]], 'Plain', (0.74, 0.70, 0.52))      # written on towards the room, bare behind
     m = Model('Diner_Clock'); m.at((0, 0, 0), (90, 0, 0)); m.lathe([[18.6, 0], [20, 1], [20, 4], [18.4, 6], [17.6, 5]], 'Chrome', seg=40); k = 24; u0, v0, u1, v1 = SPOT['clock']; r = 18; V = [(-r * math.cos(2 * math.pi * i / k), r * math.sin(2 * math.pi * i / k), 5.1) for i in range(k)]; m.add(V, [list(range(k))], 'Sign', uv=[[((u0 + u1) / 2 + (u1 - u0) / 2 * math.cos(2 * math.pi * i / k), (v0 + v1) / 2 + (v1 - v0) / 2 * math.sin(2 * math.pi * i / k)) for i in range(k)]])
     for a, l, w in ((-55, 9.5, 0.7), (60, 14.5, 0.5)): a = math.radians(a); d = (-math.sin(a), math.cos(a)); m.tube([(-d[0] * 2, -d[1] * 2, 5.6), (d[0] * l, d[1] * l, 5.6)], w, 'Plain', DARK, seg=6)
 
@@ -344,7 +356,7 @@ def build():
     place('Diner_Register', (322, 408, 92), 180); place('Diner_Brewer', (330, 588, 89)); place('Diner_PieCase', (430, 586, 89)); place('Diner_PieCase', (812, 586, 89)); place('Diner_Wheel', (590, W - 14, 158)); place('Diner_Bell', (672, 604, 111), id='hatch_bell')
     c = Model('Diner_ClockStand'); place('Diner_Jukebox', (2, 520, 0)); place('Diner_Phone', (0, 415, 118)); place('Diner_Receiver', (9, 401, 134), id='receiver'); place('Diner_Cord', (10, 402, 134)); MODELS.pop('Diner_ClockStand')
     for i, y in enumerate(HOOKS): place('Diner_Coat' + 'ABCDEB'[i], (0, 240 + y, 171), id='coat%d' % (i + 1))
-    place('Diner_CoatRail', (0, 240, 171)); place('Diner_Clock', (590, W - 7, 262)); place('Diner_GasCan', (44, 232, 0), 25, 'gas_can')
+    place('Diner_CoatRail', (0, 240, 171)); place('Diner_Clock', (590, W - 7, 231)); place('Diner_GasCan', (44, 232, 0), 25, 'gas_can')
     # the party's table is laid for one more than sat down; the other tables have a few used things
     for i, (a, b) in enumerate(((-20, 58), (-20, 92), (20, 58), (20, 92), (0, 112))): place('Diner_Plate', (640 + a, b, 75), id='plate%d' % (i + 1)); place('Diner_Pie', (640 + a, b, 75.6), 40 + 70 * i, 'pie%d' % (i + 1)); place('Diner_Mug', (640 + a * 0.62, b + (15 if i < 4 else -3) - 3 + (9 if i == 4 else 0) * 0, 75) if i < 4 else (640 + 13, 116, 75), 50 * i, 'mug%d' % (i + 1)); place('Diner_Fork', (640 + a * 1.0 + (0 if i < 4 else -14), b - (13.5 if i < 4 else 0), 75), 180 if a > 0 else 0, 'fork%d' % (i + 1))
     place('Diner_Mug', (318, 70, 75), 30, 'mug6'); place('Diner_Mug', (454, 402, 92), 200, 'mug7'); place('Diner_Mug', (640, 402, 92), 160, 'mug8'); place('Diner_Plate', (516 - 62 + 14, 396, 92), 0, 'plate6'); place('Diner_Coffee', (560, 412, 92), 30, 'coffee_pot'); place('Diner_Pad', (600, 416, 92), 200, 'order_pad'); place('Diner_Check', (690, 404, 92), 170, 'check')
@@ -371,7 +383,7 @@ GAME_LIGHTS = [{'at': [x, 75, 156], 'to': [x, 75, 0], 'cd': 26, 'radius': 700, '
        {'at': [66, 520, 80], 'cd': 1.6, 'radius': 350, 'color': [1, 0.36, 0.08]}, {'at': [470, -14, 182], 'cd': 0.9, 'radius': 260, 'color': [1, 0.08, 0.04]}, {'at': [1330, 300, 215], 'cd': 0.35, 'radius': 420, 'color': [0.7, 0.8, 0.75]}, \
        {'at': [680, -60, 300], 'cd': 5, 'radius': 700, 'color': [1, 0.45, 0.12]}, {'at': [390, -50, 296], 'cd': 2.5, 'radius': 500, 'color': [1, 0.1, 0.05]}]
 
-SHOTS = {'ceil': ((640, 300, 200), (640, 60, 262), 50, 0.6), 'open': ((1050, -820, 150), (560, 180, 150), 54, 1.0), 'choice': ((190, 330, 150), (620, 100, 108), 58, 0.3), 'end': ((1060, 295, 135), (90, 295, 118), 60, 0.3), 'table': ((585, 165, 122), (645, 62, 80), 62, 0.2), 'counter': ((610, 505, 150), (560, 160, 105), 66, 0.3), 'hatch': ((770, 250, 145), (560, 640, 135), 58, 0.3), 'door': ((330, 300, 140), (20, 200, 120), 62, 0.4), 'near': ((640, 140, 95), (640, 78, 78), 60, 0.2)}
+SHOTS = {'ceil': ((640, 300, 200), (640, 60, 262), 50, 0.6), 'open': ((1050, -820, 150), (560, 180, 150), 54, 1.0), 'choice': ((190, 330, 150), (620, 100, 108), 58, 0.3), 'end': ((1060, 295, 135), (90, 295, 118), 60, 0.3), 'table': ((585, 165, 122), (645, 62, 80), 62, 0.2), 'counter': ((610, 505, 150), (560, 160, 105), 66, 0.3), 'hatch': ((770, 250, 145), (560, 640, 135), 58, 0.3), 'door': ((330, 300, 140), (20, 200, 120), 62, 0.4), 'pie': ((612, 128, 104), (634, 84, 77), 42, 0.2), 'near': ((640, 140, 95), (640, 78, 78), 60, 0.2)}
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); build()
     if sys.argv[1] == 'look':
