@@ -296,6 +296,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 
 	// a frightening choice is seen from out where it comes from, with everybody small in the picture
 	const bool bTenseNow = IsTenseChoice();
+	CabinScreen();
 	const FSceneLook* Far = IsRealStage(Stage) ? SceneLooks.Find(Stage) : nullptr;
 	if (Far && Far->bWatched && !bEnding && Cine != TEXT("death") && bTenseNow) { Shot = 9; } // past the end: RestShot takes the last one
 

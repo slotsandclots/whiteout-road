@@ -154,9 +154,9 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	return Voice;
 }
 
-void AWRDirector::EndLines()
+void AWRDirector::EndLines(bool bCut)
 {
-	EndTalk(); CabinQuiet();
+	if (bCut) { EndTalk(); CabinQuiet(); }
 	SoundLineOver();
 	if (Game && Game->GetScreen().Type != EWRScreenType::Ending)
 	{
@@ -214,8 +214,8 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 		{
 			// from the dashboard on the other side of the car, with whoever sits behind in the picture; the back row from between the front seats
 			OutPos = Car.TransformPosition(bFront ? FVector(In.X + 66.f, FMath::Abs(In.Y) < 20.f ? 34.f : -In.Y * 0.35f, In.Z - 1.f) : FVector(In.X + 72.f, FMath::Abs(In.Y) < 20.f ? 6.f : -In.Y * 0.1f, In.Z + 3.f));
-			OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= Below + 3.5f;
-			OutFOV = bFront ? 66.f : 64.f; OutFocus = FVector::Dist(OutPos, Face);
+			OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= Below + 2.f;
+			OutFOV = bFront ? 73.f : 71.f; OutFocus = FVector::Dist(OutPos, Face);
 			return true;
 		}
 		OutPos = Car.TransformPosition(In + (bFront ? FVector(330.f, Side * 60.f, 12.f) : FVector(95.f, Side * 280.f, 6.f)));
@@ -623,7 +623,7 @@ void AWRDirector::SkipSequence()
 	for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { C->SetWorldLocationAndRotation(M.B, M.RB); } }
 	for (FWRSeqCue& C : Seq->Cues) { if (!C.bDone && !C.bSound && C.Fn) { C.Fn(); } C.bDone = true; }
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
-	EndTalk();
+	EndTalk(); CabinQuiet();
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' skipped at %.1f s."), *Seq->Name, SeqTime);
 	FinishSequence();
 }

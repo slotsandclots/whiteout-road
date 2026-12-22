@@ -438,7 +438,8 @@ static void PoseSeatAct(FPoseContext& Output, const FWRSeatAct& Act, float Up, b
 		{
 			// left and right on the rim, not folded in front of it
 			const FVector Hub = (HeldHand[0] + HeldHand[1]) * 0.5f;
-			RestAt = Hub + FVector(15.f * Out, 1.f, s == 0 ? 1.5f : -1.f) * K;
+			const float Round = FMath::DegreesToRadians(Act.Wheel); // the rim leans away from them at the top
+			RestAt = Hub + FVector(15.f * FMath::Cos(Round) * Out, 1.f + 6.f * FMath::Sin(Round) * Out, 14.f * FMath::Sin(Round) * Out) * K;
 			RestPole = (A + RestAt) * 0.5f + FVector(12.f * Out, -6.f, -30.f) * K;
 		}
 		else

@@ -193,7 +193,8 @@ public:
 	/** How much longer than the voice the line stays, for a sound that comes after it. */
 	float GetLineHold() const { return LineHold; }
 	/** The text of the screen has finished. */
-	void EndLines();
+	/** bCut: the voice was stopped too. Otherwise it speaks to its end, and so do the lips. */
+	void EndLines(bool bCut = false);
 	/** The rest of the page is not going to be spoken. */
 	void SoundSkipLines(const TArray<FString>& Rest);
 	/** Lower-case short name -> companion id, for working out who speaks. */
@@ -346,6 +347,13 @@ private:
 	TSet<FString> CabinLive;
 	/** How much the car rocks: it comes and goes when they drive off and stop. */
 	float CabinRide = 0.f;
+	TWeakObjectPtr<USceneComponent> CabinWheelsOf;
+	TArray<TWeakObjectPtr<USceneComponent>> CabinWheels;
+	FVector CabinPlace = FVector::ZeroVector;
+	/** Pages for which they are still afraid. */
+	int32 CabinFear = 0;
+	FString CabinPage;
+	void CabinScreen();
 	void TickCabin(float Dt);
 	/** Somebody has begun to say this, and it lasts so long. */
 	void CabinSays(const FString& Who, const FString& Text, float Length);

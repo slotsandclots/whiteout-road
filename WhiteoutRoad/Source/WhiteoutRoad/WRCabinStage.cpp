@@ -6,12 +6,24 @@
 #include "WRAudio.h"
 #include "WRPoseAnim.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Misc/Paths.h"
 
 void AWRDirector::CabinSays(const FString& Who, const FString& Text, float Length)
 {
 	CabinSaid.Who = Who; ++CabinSaid.Line; CabinSaid.Age = 0.f; CabinSaid.Length = Length; CabinSaid.Loud = 0.f;
 	CabinSaid.bAsks = Text.EndsWith(TEXT("?")); CabinSaid.bHot = Text.Contains(TEXT("!"));
+}
+
+void AWRDirector::CabinScreen()
+{
+	// what frightened them is not over with the answer: it lasts through the page that tells what came of it
+	const FWRScreen& S = Game->GetScreen();
+	const FString Page = S.Title + TEXT("|") + (S.Paras.Num() ? S.Paras[0] : FString());
+	if (IsTenseChoice()) { CabinFear = 2; }
+	else if (Page != CabinPage && CabinFear > 0) { --CabinFear; }
+	CabinPage = Page;
 }
 
 bool AWRDirector::IsCabinView() const
@@ -35,6 +47,8 @@ void AWRDirector::TickCabin(float Dt)
 				const auto Num = [&](const TCHAR* Key) { return (float)(P.Has(Key) ? P[Key].N() : J[TEXT("default")][Key].N()); };
 				FWRSeatNature N;
 				N.Energy = Num(TEXT("energy")); N.TalkHands = Num(TEXT("talkHands")); N.Fidget = Num(TEXT("fidget")); N.Window = Num(TEXT("window")); N.Lap = Num(TEXT("lap")); N.bBroad = P[TEXT("broad")].B();
+				const FString Habit = P[TEXT("habit")].S();
+				N.Habit = Habit == TEXT("heavy") ? EWRHabit::Heavy : Habit == TEXT("small") ? EWRHabit::Small : Habit == TEXT("exact") ? EWRHabit::Exact : Habit == TEXT("fingers") ? EWRHabit::Fingers : EWRHabit::Open;
 				CarFolk.SetNature(Id, N);
 			}
 		}
@@ -45,7 +59,12 @@ void AWRDirector::TickCabin(float Dt)
 	if (!CabinSaid.Who.IsEmpty() && CabinSaid.Age > CabinSaid.Length) { CabinQuiet(); }
 
 	const bool bCar = CarRoot && RealCar && RealSeats.Num() && !bWalking && bLookReal && IsRealStage(CurStage);
-	const bool bMoving = bCar && CurStage == TEXT("car_interior") && (Seq.IsValid() ? bSeqScroll : !IsParked());
+	// in a film it can be the car itself that is moved
+	const FVector Place = CarRoot ? CarRoot->GetComponentLocation() : FVector::ZeroVector;
+	const double Speed = FVector::Dist(Place, CabinPlace) / Dt;
+	CabinPlace = Place;
+	const bool bDriven = Seq.IsValid() && Speed > 60.0 && Speed < 6000.0;
+	const bool bMoving = bCar && (bDriven || (CurStage == TEXT("car_interior") && (Seq.IsValid() ? bSeqScroll : !IsParked())));
 	FWRCabinDial Dial;
 	Dial.Life = Tune(TEXT("cabin.life"), 1.f); Dial.Look = Tune(TEXT("cabin.look"), 1.f); Dial.Hands = Tune(TEXT("cabin.hands"), 1.f); Dial.Idle = Tune(TEXT("cabin.idle"), 1.f); Dial.Road = Tune(TEXT("cabin.road"), 1.f);
 
@@ -54,7 +73,21 @@ void AWRDirector::TickCabin(float Dt)
 	const FWRRide R = FWRCabin::RideAt(Clock);
 	const float Rock = CabinRide * Dial.Road;
 	const FTransform Ride(FRotator(R.Pitch * Rock, 0.f, R.Roll * Rock), FVector(0, 0, R.Up * Rock));
-	if (RealCar) { RealCar->SetRelativeTransform(Ride); }
+	if (RealCar)
+	{
+		RealCar->SetRelativeTransform(Ride);
+		if (CabinWheelsOf.Get() != RealCar)
+		{
+			CabinWheelsOf = RealCar; CabinWheels.Reset();
+			for (USceneComponent* Part : RealCar->GetAttachChildren())
+			{
+				const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Part);
+				if (Mesh && Mesh->GetStaticMesh() && Mesh->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Wheel_"))) { CabinWheels.Add(Part); }
+			}
+		}
+		// the wheels stay on the road: only what stands on the springs rocks
+		for (const TWeakObjectPtr<USceneComponent>& W : CabinWheels) { if (W.IsValid()) { W->SetRelativeTransform(Ride.Inverse()); } }
+	}
 
 	TArray<FWRSeated> People;
 	TArray<USkeletalMeshComponent*> Bodies;
@@ -71,9 +104,22 @@ void AWRDirector::TickCabin(float Dt)
 		P.Eyes = Seat.GetLocation() + FVector(5.f, 0, Hips * 1.73f);
 		P.bDrives = Fig.Key == TEXT("player") && bRealDriving;
 		P.bAsleep = Game && !Hold.bAlarm && Hold.Drive == 0 && Game->IsAsleep(Fig.Key);
-		P.Window = FMath::Abs(P.Eyes.Y) < 20.0 ? 0.f : P.Eyes.Y < 0.0 ? -1.f : 1.f;
 		CabinEyes.Add(P.Who, P.Eyes);
 		People.Add(P); Bodies.Add(Base);
+	}
+
+	for (FWRSeated& P : People)
+	{
+		// the window belongs to whoever sits outermost in the row
+		bool bOutermost = FMath::Abs(P.Eyes.Y) >= 20.0;
+		for (const FWRSeated& O : People)
+		{
+			if (O.Who == P.Who || FMath::Abs(O.Eyes.X - P.Eyes.X) > 45.0) { continue; }
+			const double Off = O.Eyes.Y - P.Eyes.Y;
+			if (FMath::Abs(Off) < 60.0) { P.bBeside[Off < 0.0 ? 0 : 1] = true; }
+			if (Off * P.Eyes.Y > 0.0) { bOutermost = false; }
+		}
+		P.Window = !bOutermost ? 0.f : P.Eyes.Y < 0.0 ? -1.f : 1.f;
 	}
 
 	FWRSpoken Said = CabinSaid;
@@ -86,7 +132,7 @@ void AWRDirector::TickCabin(float Dt)
 		for (const FWRSeated& P : People) { bHere = bHere || P.Who == Said.Who; }
 		if (!bHere) { Said.Who.Reset(); } // out there somewhere, or words on the page
 	}
-	CarFolk.Tick(Dt, Clock, People, Said, bMoving, bTenseShot || Hold.bMen, Dial);
+	CarFolk.Tick(Dt, Clock, People, Said, bMoving, bTenseShot || Hold.bMen || CabinFear > 0, Dial);
 
 	TSet<FString> Now;
 	const auto Eyes = [this](const FString& Who, bool bOn, const FWRSeatAct& A)

@@ -21,12 +21,17 @@ struct FWRSeatAct
 	FVector Palm[2] = { FVector(0, 0, -1), FVector(0, 0, -1) };
 	/** 0: an open hand, 1: a loose fist. */
 	float Curl[2] = { 0.35f, 0.35f };
+	/** Whoever drives: how far the wheel is turned, degrees to the right. */
+	float Wheel = 0.f;
 	/** How the hands rest: 0 on the thighs, 1 one in the other. */
 	float Folded = 0.f;
 };
 
+/** How somebody uses their hands: openly, one heavy hand, small and close to the body, exactly, only the fingers. */
+enum class EWRHabit : uint8 { Open, Heavy, Small, Exact, Fingers };
+
 /** How somebody is, from data/cabin.json. */
-struct FWRSeatNature { float Energy = 1.f, TalkHands = 0.7f, Fidget = 0.6f, Window = 0.5f, Lap = 0.2f; bool bBroad = false; };
+struct FWRSeatNature { EWRHabit Habit = EWRHabit::Open; float Energy = 1.f, TalkHands = 0.7f, Fidget = 0.6f, Window = 0.5f, Lap = 0.2f; bool bBroad = false; };
 
 /** The car on a bad road: centimetres up, degrees nose up, degrees over to the right; Hole: 1 when a wheel has just dropped into one, dying away. */
 struct FWRRide { float Up = 0.f, Pitch = 0.f, Roll = 0.f, Hole = 0.f; };
@@ -42,6 +47,8 @@ struct FWRSeated
 	bool bAsleep = false;
 	/** Which side their window is on: -1 left, 1 right, 0 none. */
 	float Window = 0.f;
+	/** Somebody sits close on that side, left and right: no hand goes over there. */
+	bool bBeside[2] = { false, false };
 };
 
 /** Who is speaking. Who is empty when nobody is; somebody who is not in the car (a radio) is looked at where Voice is. */
@@ -92,12 +99,22 @@ private:
 		/** Seconds until they look somewhere else, and until they notice that somebody has begun to speak. */
 		float LookLeft = 0.f, Notice = -1.f;
 		float YawTo = 0.f, PitchTo = 0.f;
+		/** A long turn stops for a moment on the way; how long a turn takes; a look with the eyes alone. */
+		float Via = 0.f, ViaLeft = 0.f, TurnTime = 0.32f;
+		bool bEyesOnly = false;
+		/** Whoever drives: how long the eyes have been back on the road, and the hands' next correction. */
+		float RoadFor = 9.f, WheelIn = 1.f, WheelTo = 0.f;
+		FEase Wheel, Shut, Stress;
+		/** The next small thing somebody does while they only listen. */
+		float SmallIn = 1.5f, AwayLeft = 0.f, AwayYaw = 0.f, AwayPitch = 0.f;
 		FEase GazeYaw, GazePitch, Yaw, Pitch, Tilt, Chest, Forward, Side, Fold;
 		float TiltTo = 0.f, SideTo = 0.f, ForwardTo = 0.f, FoldTo = 0.f;
 		float BlinkIn = 1.f, BlinkAge = 9.f;
 		float NodAge = 9.f, NodDeep = 0.f, NodIn = -1.f;
 		EHands Hands = EHands::None;
-		bool bLeft = false;
+		bool bLeft = false, bSinks = false;
+		FEase HandUp[2], HandAt[2][3], PalmAt[2][3], Grip[2];
+		int32 LinesSinceBig = 9, Beats = 1;
 		float HandsAge = 0.f, HandsLength = 0.f, HandsRest = 2.f, HandsBig = 1.f, HandsVary = 0.f;
 		float IdleIn = 4.f;
 	};
@@ -107,9 +124,11 @@ private:
 	/** Who speaks, and who spoke before: that is who they are talking to. */
 	FString Speaker, Before;
 	bool bSaid = false;
+	/** Since anybody did a small thing, and since anybody held on: never two at once. */
+	float SmallAgo = 9.f, BraceAgo = 9.f;
 
 	void Choose(FMind& M, const FWRSeated& P, const TArray<FWRSeated>& People, const FWRSeatNature& N, bool bMoving, bool bTense);
 	void LookTo(FMind& M, const FWRSeated& P, const TArray<FWRSeated>& People, const FWRSpoken& Said, ELook What, const FString& At, float For);
 	void Begin(FMind& M, const FWRSeated& P, const FWRSeatNature& N, EHands What, float Length);
-	void PoseHands(FMind& M, const FWRSeated& P, const FWRSeatNature& N, float Loud, float Clock, float Much);
+	void PoseHands(FMind& M, const FWRSeated& P, const FWRSeatNature& N, float Dt, float Much);
 };
