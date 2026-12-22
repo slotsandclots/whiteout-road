@@ -101,6 +101,23 @@ void AWRDirector::InitRealWreck()
 		return;
 	}
 	WreckPeople = People[TEXT("people")];
+	// a vehicle of our own ("else", see tools/vehicles) that is not on this machine yet gives its place to the ready-made one it replaced, in its own colour
+	FWRJ Vehicles = WreckArt[TEXT("vehicles")];
+	const FWRJ Made = Vehicles;
+	for (int32 i = 0; i < Made.Keys.Num(); ++i)
+	{
+		if (!Made.Vals[i].Has(TEXT("else"))) { continue; }
+		int32 Gone = 0;
+		for (const FWRJ& Part : Made.Vals[i][TEXT("parts")].Arr) { Gone += FPackageName::DoesPackageExist(Part.S()) ? 0 : 1; }
+		if (Gone == 0) { continue; }
+		FWRJ V = Made[Made.Vals[i][TEXT("else")].S()];
+		const int32 Paint = V.Keys.IndexOfByKey(TEXT("paint"));
+		if (Paint != INDEX_NONE) { V.Vals[Paint] = Made.Vals[i][TEXT("paint")]; }
+		Vehicles.Vals[i] = V; // nothing at all if there is no other: then it is simply not there
+		UE_LOG(LogWhiteout, Warning, TEXT("Art: our own '%s' is not on this machine (%d parts missing), '%s' stands in."), *Made.Keys[i], Gone, *Made.Vals[i][TEXT("else")].S());
+	}
+	const int32 AtVehicles = WreckArt.Keys.IndexOfByKey(TEXT("vehicles"));
+	if (AtVehicles != INDEX_NONE) { WreckArt.Vals[AtVehicles] = Vehicles; }
 	TSet<FString> Paths;
 	WkPaths(WreckArt, Paths); WkPaths(WreckPeople, Paths); Paths.Add(WkMood);
 	int32 Missing = 0;

@@ -18,7 +18,8 @@ X, 90 along Y. Unreal is left-handed: a camera that looks along +Y has +X on its
 ## `cars`
 
 `name: { "like": <vehicle in art.json>, "paint": [r, g, b] }`. A vehicle of the wreck in another colour. Several are
-stand-ins with the wrong body, because no pack has the right one: hatchback, estate, ambulance, hearse, snowcat.
+stand-ins with the wrong body, because no pack has the right one: hatchback, estate. The ambulance, hearse, snowcat, snowplow and tent are our
+own models with recipes in `art.json` (see `tools/vehicles/README.md`).
 
 ## `scenes`
 
