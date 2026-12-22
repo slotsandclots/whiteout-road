@@ -2252,7 +2252,7 @@ void UWRGame::EndArrival()
 	S.Stage = A[TEXT("stage")].S();
 	if (Bad) { S.BadParas = Say((*Bad)[TEXT("text")], NamesCtx); }
 	S.LedgerTitle = E[TEXT("ledger")][TEXT("title")].S();
-	S.LedgerIntro = Ledger.Num() ? E[TEXT("ledger")][TEXT("intro")].S() : E[TEXT("ledger")][TEXT("empty")].S();
+	S.LedgerIntro = SayText(E[TEXT("ledger")][Ledger.Num() ? TEXT("intro") : TEXT("empty")], FWRCtx());
 	for (const FWRLedgerLine& L : Ledger) { FWRLedgerEntry Le; Le.Name = L.Name; Le.Line = L.Line; S.Ledger.Add(Le); }
 	AddRoad(S);
 	S.Seed = Seed;
@@ -2276,7 +2276,7 @@ void UWRGame::EndStayed()
 	S.Stage = X[TEXT("stage")].S();
 	S.Paras = Say(X[TEXT("text")], Ctx);
 	S.LedgerTitle = E[TEXT("ledger")][TEXT("title")].S();
-	S.LedgerIntro = E[TEXT("ledger")][TEXT("intro")].S();
+	S.LedgerIntro = SayText(E[TEXT("ledger")][TEXT("intro")], FWRCtx());
 	for (const FWRLedgerLine& L : Ledger) { FWRLedgerEntry Le; Le.Name = L.Name; Le.Line = L.Line; S.Ledger.Add(Le); }
 	FWRLedgerEntry You;
 	You.Name = TEXT("You"); You.Line = Fmt(X[TEXT("line")].S(), Ctx);
@@ -2314,7 +2314,7 @@ void UWRGame::EndFail()
 	S.Stage = F[TEXT("stage")].S();
 	S.Paras = Say(F[TEXT("text")], Ctx);
 	S.LedgerTitle = E[TEXT("ledger")][TEXT("title")].S();
-	S.LedgerIntro = E[TEXT("ledger")][TEXT("intro")].S();
+	S.LedgerIntro = SayText(E[TEXT("ledger")][TEXT("intro")], FWRCtx());
 	for (const FWRLedgerLine& L : Ledger) { FWRLedgerEntry Le; Le.Name = L.Name; Le.Line = L.Line; S.Ledger.Add(Le); }
 	FWRLedgerEntry You;
 	You.Name = TEXT("You"); You.Line = Fmt(F[TEXT("line")].S(), Ctx);

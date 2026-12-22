@@ -102,9 +102,9 @@ function add(folder, name, text, id) {
   if (sid < 0) { problems.push(`no voice in data/voices.json for ${folder} ${id}: ${text}`); return; }
   jobs.push({ file: fileOf(folder, name), text: spoken(text), sid, pace: c.pace, who: folder });
 }
-// A sentence that lists several people has hundreds of wordings. It gets one recording that says "the people you left" instead;
+// A sentence that lists several people has hundreds of wordings. It gets one recording that says "all of them" instead;
 // the game plays <id>.wav when there is no file for the exact names. With one person in it, the name is said.
-const inGroup = text => text.replace(/\{names\}|\{name\}(?:, \{name\})* and \{name\}/, /In the mirror/.test(text) ? 'the people you left' : 'all of you');
+const inGroup = text => text.replace(/\{names\}|\{name\}(?:, \{name\})* and \{name\}/, 'all of them');
 const named = text => PEOPLE.filter(n => new RegExp('\\b' + n + '\\b').test(text)).length;
 const wordings = {};
 for (const [id, speaker, kind, filled, n, context, text] of lines) {
@@ -117,10 +117,10 @@ for (const [id, variant, speaker, text] of variants) {
   const w = wordings[id]; if (!w) { problems.push('voice_variants.csv has a line that voice_lines.csv does not: ' + id); continue; }
   if (w.group && named(text) > 1) keep.add(fileOf(speaker, id + '_' + variant)); else add(speaker, id + '_' + variant, text, id);
 }
-// two people in one car must not share a voice, nor sound like the narrator
+// two people in one car must not share a voice, nor sound like the player
 const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
 for (const f of fs.readdirSync(path.join(ROOT, 'data')).filter(f => /^opening_.*\.json$/.test(f))) {
-  const by = { [cfg.cast.narrator.voice]: 'the narrator' };
+  const by = { [cfg.cast.player.voice]: 'you' };
   for (const { id } of read(f).crew || read('companions.json')) { const c = cfg.cast[id]; if (!c) problems.push(`${f}: nobody is cast as ${id}`); else if (by[c.voice]) problems.push(`${f}: ${id} has the same voice as ${by[c.voice]}`); else by[c.voice] = id; }
 }
 const only = opt('only', '');
@@ -135,7 +135,7 @@ const planned = new Set(jobs.map(j => j.file)), unused = have.filter(f => { cons
 const MB = b => (b / 1048576).toFixed(1) + ' MB', sizeOf = list => list.reduce((a, f) => a + fs.statSync(f).size, 0);
 // 787 bytes a letter at pace 1: measured on the first 942 files (within 2 %)
 const guess = todo.reduce((a, j) => a + j.text.length * j.pace * 787, 0);
-console.log(`${jobs.length} voice files in the plan (${lines.length} lines; ${grouped.length} of them list several people and say "the people you left" or "all of you"), ${jobs.filter(j => fs.existsSync(j.file)).length} already there (${MB(sizeOf(have))}), ${todo.length} to make (about ${MB(guess)}).`);
+console.log(`${jobs.length} voice files in the plan (${lines.length} lines; ${grouped.length} of them list several people and say "all of them"), ${jobs.filter(j => fs.existsSync(j.file)).length} already there (${MB(sizeOf(have))}), ${todo.length} to make (about ${MB(guess)}).`);
 if (unused.length) console.log(`${unused.length} files (${MB(sizeOf(unused))}) belong to lines the game no longer has.` + (flag('prune') ? ' Deleted.' : ' Delete them with --prune.'));
 if (oov.size) console.log(`${jobs.filter(j => j.cannot).length} lines are not made because of words the tool cannot say. Add these to tools/lexicon-extra.txt: ` + [...oov.keys()].join(' '));
 for (const p of problems) console.log('  PROBLEM', p);

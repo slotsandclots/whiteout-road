@@ -11,13 +11,21 @@
   "late": {
     "dropFraction": 0.5,
     "morale": -1,
-    "text": "The light goes before you are back. You find the car by its headlights, falling twice, and half of what you were carrying is somewhere behind you in the snow."
+    "text": [
+      "@you Where's the car? Where are the lights? There. I dropped half of it. I heard it go."
+    ]
   },
   "text": {
-    "intro": "The place is yours for as long as the light holds. Whatever you can carry back to the car before dark, you keep.",
+    "intro": [
+      "@you We've got as long as the light lasts."
+    ],
     "hint": "Walk: W A S D. Look: mouse. Pick up: E or click. Go back to the car and press E to leave.",
-    "back": "You load what you carried into the car.",
-    "backEmpty": "You come back to the car with empty hands."
+    "back": [
+      "@you Right. Load it up."
+    ],
+    "backEmpty": [
+      "@you Nothing. Don't ask. There was nothing."
+    ]
   },
   "value": {
     "food": 2,

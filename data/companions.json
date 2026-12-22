@@ -7,20 +7,39 @@
     "role": "Bus driver",
     "skill": "mechanic",
     "flaw": "addict",
-    "look": "The driver, pinned behind the wheel, one hand working a flat bottle deeper into his coat.",
-    "ask": "Walt limps to the car with a hand on the wing, already listening to the engine. \"She's running rich. I can keep her going. That's what I'm good for.\"",
+    "look": [
+      "@walt I'm down here. I'm all right. My legs are caught. Don't, don't worry about the bottle."
+    ],
+    "ask": [
+      "@walt Hear that? She's running rich. I can keep her going. That's what I'm good for."
+    ],
     "needsFreed": true,
     "refuses": [],
     "ledgerLeft": "Left at the bus. He was still apologising when you shut the door.",
     "ledgerPinned": "Still pinned behind the wheel when the bus went over. You spent the time on other things.",
     "secret": {
-      "find": "A wallet has slipped out onto the floor in the dark. There is a driving licence in it with a hole punched through the photograph.",
-      "truth": "The licence was taken away in the spring, after a night Walt does not remember. He never told the people he drives for, and they never asked.",
-      "expose": "You hold the licence up where everyone can see the hole in it. Nobody says anything. Walt looks at his hands until they stop.",
-      "kept": "He tells them about the licence himself, before they can ask, and lets them decide.",
-      "told": "Somebody from the car has told them about the licence before he gets to the desk."
+      "find": [
+        "@you Is this your wallet? This licence has got a hole punched through the photo."
+      ],
+      "truth": [
+        "@walt They took it off me in the spring. There was a night I don't remember. I never told them at the depot, and they never asked."
+      ],
+      "expose": [
+        "@you Wake up. Look at this. It's Walt's licence. Look at the hole in it.",
+        "@walt They took it off me in the spring.",
+        "@you You drove a bus.",
+        "@walt I know what I drove."
+      ],
+      "kept": [
+        "@walt I told them about the licence. Before they asked. They're thinking about it."
+      ],
+      "told": [
+        "@walt They'd already heard about the licence when I got to the desk."
+      ]
     },
-    "stayed": "Walt parks the car facing the water. He will not let them move it. He checks the oil every morning, in case somebody comes for it.",
+    "stayed": [
+      "@walt Leave the car where it is. No, facing the water. I check the oil every morning. Somebody might come for it."
+    ],
     "epilogues": [
       {
         "id": "walt_watch",
@@ -30,26 +49,34 @@
           },
           "bondMin": 1
         },
-        "text": "Walt takes a job driving the camp shuttle. Night runs, by request. He tells the dispatcher he got used to being the one awake. The bottle stays in a drawer, and the drawer stays shut."
+        "text": [
+          "@walt They've put me on the shuttle. Nights. I asked for nights. I told them I'd got used to being the one awake. The bottle's in a drawer. The drawer's shut."
+        ]
       },
       {
         "id": "walt_high",
         "if": {
           "bondMin": 2
         },
-        "text": "Walt finds you in the intake line and presses the car key into your hand. \"Keep it. I don't ever want to drive again.\" A week later he is fixing the camp generator and asking after you."
+        "text": [
+          "@walt Here, the key. Keep it. I don't ever want to drive again. They've got a generator here that sounds terrible, though. I might just have a look."
+        ]
       },
       {
         "id": "walt_low",
         "if": {
           "bondMax": -1
         },
-        "text": "Walt is last seen outside the canteen tent, trading his coat for something in a paper bag. He does not look up when you pass."
+        "text": [
+          "@walt It's a good coat. It's warm. What'll you give me for it? No, I'm not with them. I don't know them."
+        ]
       },
       {
         "id": "walt_mid",
         "if": {},
-        "text": "Walt signs the evacuation register with a steady hand, then sits down on the kerb and does not get up for a long time. Someone brings him tea."
+        "text": [
+          "@walt I signed the form. I'm just going to sit on this kerb a minute. Is that tea? Is that for me?"
+        ]
       }
     ]
   },
@@ -61,19 +88,38 @@
     "role": "Nurse",
     "skill": "medic",
     "flaw": "coward",
-    "look": "A woman in scrubs under a parka, splinting her own forearm with a rolled magazine. She does not look up when someone screams.",
-    "ask": "\"I'm a nurse. I'm useful.\" Mara keeps her eyes on the car, not on you. \"Just don't ask me to be brave. I used all of that up tonight.\"",
+    "look": [
+      "@mara Hold this end of the bandage. It's my own arm, I can do it. Is anybody else bleeding? Say if you're bleeding."
+    ],
+    "ask": [
+      "@mara I'm a nurse. I'm useful. Just don't ask me to be brave. I used all of that up tonight."
+    ],
     "needsFreed": false,
     "refuses": [],
     "ledgerLeft": "Left at the bus. She had finished her own splint and started on someone else's.",
     "secret": {
-      "find": "There is a hospital form folded small inside a glove that is not yours. It has a child's name on it, and a dose, and an empty line for a signature.",
-      "truth": "There was a boy, and a decimal point, at the end of a double shift. Mara filled in the form herself. She has carried it since the spring, and has not signed it.",
-      "expose": "You read it out, as far as the dose. Mara says that it is true. Nobody shouts. The next person who needs a bandage puts it on alone.",
-      "kept": "She hands in the form at the harbour, with her name on it.",
-      "told": "At the field hospital they have already heard about the form. She hands it over before they ask."
+      "find": [
+        "@you There's a form folded up in this glove. It's a child's name, and a dose. Nobody's signed it."
+      ],
+      "truth": [
+        "@mara There was a boy. I'd done a double shift, and I put a decimal point in the wrong place. I filled that in myself, in the spring. I can't seem to sign it."
+      ],
+      "expose": [
+        "@you Everybody should hear this. It's a hospital form. A boy, and a dose. Is it true?",
+        "@mara Yes. It's true.",
+        "@you That's all you're going to say?",
+        "@mara If anybody needs a bandage, I'll show you how to do it yourselves."
+      ],
+      "kept": [
+        "@mara I signed it. The form. I handed it in, with my name on."
+      ],
+      "told": [
+        "@mara They'd heard about the form already. I gave it to them before they had to ask."
+      ]
     },
-    "stayed": "Mara asks at the field hospital every day for a month whether anyone has been brought in from the Narrows. She asks for you by your coat, because that is what she would have to go on.",
+    "stayed": [
+      "@mara Has anybody come in from the Narrows? I asked yesterday, I know. A dark coat. That's all I can tell you, a dark coat. I'll ask again tomorrow."
+    ],
     "epilogues": [
       {
         "id": "mara_treated",
@@ -83,26 +129,34 @@
           },
           "bondMin": 1
         },
-        "text": "Mara walks straight past the rest tents into the field hospital and asks where they need hands. She works two days without sleeping. When she finally does, it is with the light on."
+        "text": [
+          "@mara Where do you need hands? No, I don't want the tent. I've had a rest. Where do you need hands?"
+        ]
       },
       {
         "id": "mara_high",
         "if": {
           "bondMin": 2
         },
-        "text": "Mara hugs you once, hard, and is embarrassed by it. Months later a letter arrives from a clinic inland. It says only: \"I stood a night watch here last week. Thought you should know.\""
+        "text": [
+          "@mara Come here. There. Don't make a thing of it. I'll write to you, if I ever do something brave."
+        ]
       },
       {
         "id": "mara_low",
         "if": {
           "bondMax": -1
         },
-        "text": "Mara gives her statement to the camp registrar in a flat voice. She leaves the line for who she travelled with blank."
+        "text": [
+          "@mara Okafor. Nurse. No, leave that line blank. I didn't travel with anyone."
+        ]
       },
       {
         "id": "mara_mid",
         "if": {},
-        "text": "Mara is given a cot and a number. She sits on the edge of it re-wrapping her own arm, slowly, the way she did on the bus."
+        "text": [
+          "@mara They gave me a bed and a number. I'm all right. I just want to do this bandage again. It isn't straight."
+        ]
       }
     ]
   },
@@ -114,22 +168,44 @@
     "role": "Hunting guide",
     "skill": "scout",
     "flaw": "hothead",
-    "look": "A big man in blaze orange kicks the emergency hatch open in two blows, then stands there breathing like he wants a third.",
-    "ask": "\"I know this country. Every fire road between here and the water.\" Dale looks at the seats, counting.",
+    "look": [
+      "@dale I've been round the back. There's nobody else coming out of there. I looked, all right? I looked."
+    ],
+    "ask": [
+      "@dale I know this country. Every fire road between here and the water. How many seats is that?"
+    ],
     "needsFreed": false,
     "refuses": [
       "walt"
     ],
-    "refuseText": "\"He put that bus in the ravine. I could smell it on him.\" Dale will not get in a car with Walt. One of them stays.",
+    "refuseText": [
+      "@dale He put that bus in the ravine. I could smell it on him. It's him or me.",
+      "@walt He's not wrong."
+    ],
     "ledgerLeft": "Left at the bus. He walked into the trees rather than watch you go.",
     "secret": {
-      "find": "A newspaper cutting has fallen out of a hunting jacket. It is a year old. There is a photograph of a young man smiling, and the word ACCIDENT.",
-      "truth": "It was the first day of the season, in bad light, and he took a man for a deer. The paper says nobody was to blame. Dale has never told anyone that he heard a voice before he fired.",
-      "expose": "You read the cutting out loud. A guide took a man for a deer, it says, and nobody was to blame. Dale listens as if he had not heard it for a while.",
-      "kept": "Before the ferry goes he asks you for a pen. The letter is to the young man's mother, and it is one line long.",
-      "told": "By then everyone in the queue knows about the cutting."
+      "find": [
+        "@you This fell out of the hunting jacket. It's from a newspaper. There's a young man smiling, and it says \"accident\"."
+      ],
+      "truth": [
+        "@dale First day of the season. Bad light. I took him for a deer. The paper says nobody was to blame. I heard a voice before I fired. I never told anybody that."
+      ],
+      "expose": [
+        "@you Listen to this, all of you. \"A guide took a man for a deer.\" That's you, Dale.",
+        "@dale Read the rest.",
+        "@you \"Nobody was to blame.\"",
+        "@dale That's what it says."
+      ],
+      "kept": [
+        "@dale Have you got a pen? It's to his mother. It's only one line."
+      ],
+      "told": [
+        "@dale Everybody in that queue knows about the cutting. You can see them knowing."
+      ]
     },
-    "stayed": "Dale goes back up the road on the first day they let anyone through. The handle has been tied down with a scarf. He brings the scarf back, and does not say what else he looked for.",
+    "stayed": [
+      "@dale I went back up. First day they let us. Somebody had tied the handle down with a scarf. This is it. That's all there was. I did look."
+    ],
     "epilogues": [
       {
         "id": "dale_fought",
@@ -138,26 +214,34 @@
             "fought": 1
           }
         },
-        "text": "Dale is held overnight by the camp marshals after an argument in the food line. In the morning he is quiet. He asks whether the family from the road made it in. Nobody can tell him."
+        "text": [
+          "@dale They kept me in overnight. I hit a man over a bread roll. That family on the road, with the kids. Did they get in? Does anybody know if they got in?"
+        ]
       },
       {
         "id": "dale_high",
         "if": {
           "bondMin": 2
         },
-        "text": "Dale volunteers for the search parties going back up the mountain road. Before he leaves he hands you a folded map with your whole route inked in. \"So somebody remembers which way we came.\""
+        "text": [
+          "@dale They want people for the search parties, so I'm going back up. Take the map. I've inked in the whole way. So somebody remembers which way we came."
+        ]
       },
       {
         "id": "dale_low",
         "if": {
           "bondMax": -1
         },
-        "text": "Dale tells the story of the drive in the mess tent, loudly, to anyone. In his version you made every wrong call."
+        "text": [
+          "@dale You want to hear about the drive? Every single turn, I said left. Every single turn. Ask me which way we went."
+        ]
       },
       {
         "id": "dale_mid",
         "if": {},
-        "text": "Dale stands at the harbour rail and watches the hills for an hour. Then he goes to find out who is in charge of firewood."
+        "text": [
+          "@dale That's the hills, there. That's where we were. Right. Who's in charge of firewood?"
+        ]
       }
     ]
   },
@@ -169,19 +253,38 @@
     "role": "Diner cook",
     "skill": "cook",
     "flaw": "frail",
-    "look": "An older woman with a silver braid, gathering spilled tins into her handbag by feel. Her breath rattles.",
-    "ask": "\"I've fed forty truckers out of one pot. I can make whatever you have last.\" Irene coughs into her sleeve and pretends she didn't.",
+    "look": [
+      "@irene Has anybody got a light? There's tins all over the floor. I'm finding them, I'm just doing it by feel."
+    ],
+    "ask": [
+      "@irene I've fed forty truckers out of one pot. I can make whatever you have last. That's not a cough. That's just the cold."
+    ],
     "needsFreed": false,
     "refuses": [],
     "ledgerLeft": "Left at the bus. She pressed her tins into your hands first.",
     "secret": {
-      "find": "There is a napkin under the spare blanket with crackers in it, counted out, and beside it a handkerchief that has been folded so the red does not show.",
-      "truth": "Irene has not been eating all of her share. She has been putting it back in the bag at night. The doctor gave her until the spring, and she does not see the sense in wasting food on it.",
-      "expose": "You say it as gently as you can, and it makes no difference. Everyone looks at the handkerchief. Irene says she would have liked to be the cook for a little longer.",
-      "kept": "She tells the camp doctor about the handkerchief herself.",
-      "told": "People keep bringing her food, and speaking to her softly. She says she liked it better when nobody knew."
+      "find": [
+        "@you There's crackers in this napkin. They've been counted out. And that handkerchief's got blood on it."
+      ],
+      "truth": [
+        "@irene I put some of mine back in the bag, nights. The doctor gave me until the spring. I don't see the sense in wasting food on it."
+      ],
+      "expose": [
+        "@you I'm sorry. They need to know. Irene's ill. She's been putting her food back.",
+        "@irene Well. That's that, then.",
+        "@you I said it as gently as I could.",
+        "@irene You did, love. I'd just have liked to be the cook a bit longer."
+      ],
+      "kept": [
+        "@irene I showed the doctor my handkerchief. I thought, well, somebody should see it."
+      ],
+      "told": [
+        "@irene They keep bringing me soup and talking quietly. I liked it better when nobody knew."
+      ]
     },
-    "stayed": "Irene puts out one more plate than there are people. The army cooks tell her about it twice, and then they stop telling her.",
+    "stayed": [
+      "@irene I know how many we are. I can count. That plate's for somebody who's late."
+    ],
     "epilogues": [
       {
         "id": "irene_hungry",
@@ -190,26 +293,34 @@
             "wentHungry": 1
           }
         },
-        "text": "Irene eats her first camp meal slowly and wraps half of it in a napkin for later. She will do that at every meal for the rest of her life."
+        "text": [
+          "@irene I'll just wrap half of this up. For later. No, I know there's more. I'll just wrap it up."
+        ]
       },
       {
         "id": "irene_high",
         "if": {
           "bondMin": 2
         },
-        "text": "Within a week Irene is running the camp kitchen and shouting at army cooks half her age. She keeps a stool by the stove for you. Nobody else is allowed to sit on it."
+        "text": [
+          "@irene Who taught you to boil an egg, the army? Out of my way. Not that stool! That stool's taken. Come and sit down, love, I've kept it for you."
+        ]
       },
       {
         "id": "irene_low",
         "if": {
           "bondMax": -1
         },
-        "text": "Irene thanks the ferry crew, the registrar and the boy who carries her bag. She does not thank you."
+        "text": [
+          "@irene Thank you, captain. Thank you, dear. And thank you for carrying my bag. No. That's everyone I had to thank."
+        ]
       },
       {
         "id": "irene_mid",
         "if": {},
-        "text": "Irene spends her first evening at the coast writing out recipes from memory on the back of evacuation forms, in case she forgets them too."
+        "text": [
+          "@irene A pound of flour, and the good lard. Have you got another of those forms? I'm writing them down, in case I forget them too."
+        ]
       }
     ]
   },
@@ -221,19 +332,38 @@
     "role": "Schoolboy",
     "skill": "scrounger",
     "flaw": "glutton",
-    "look": "A boy of about fifteen, already through a gap nobody else would fit, handing things out: a torch, a boot, somebody's glasses.",
-    "ask": "\"I don't take up much room.\" Toby's stomach growls loudly enough that he laughs at it.",
+    "look": [
+      "@toby I can still fit through the gap. I got a torch out. Whose boot is this? I've got somebody's glasses."
+    ],
+    "ask": [
+      "@toby I don't take up much room. Sorry. That was my stomach."
+    ],
     "needsFreed": false,
     "refuses": [],
     "ledgerLeft": "Left at the bus. Fifteen years old. He said it was fine.",
     "secret": {
-      "find": "One of the bags has a hole cut in the lining. Inside are labels peeled off tins, and on the back of each, in biro: TOBY WENT THIS WAY.",
-      "truth": "He has been leaving one at every stop, with a tin on top of it, in case anybody is behind him. He does not say who. Toby has not decided who.",
-      "expose": "You lay the labels out in the light, and everyone does the same sum, in tins. Toby says it was his own share. It was.",
-      "kept": "In the spring a road crew finds one of his labels under a tin, forty miles back, and posts it on.",
-      "told": "He has stopped leaving things for people to find."
+      "find": [
+        "@you This bag's got a hole in the lining. It's labels, off the tins. \"Toby went this way.\""
+      ],
+      "truth": [
+        "@toby I leave one at every stop, with a tin on it. In case there's anybody behind me. I don't know who. I haven't decided who."
+      ],
+      "expose": [
+        "@you Everybody look at these. That's a label for every stop. And there was a tin on every one.",
+        "@toby It was my share. I only used my share.",
+        "@you Did you?",
+        "@toby Count them. It was mine."
+      ],
+      "kept": [
+        "@toby A road crew found one! Forty miles back, under the tin. They posted it. Look, that's my writing."
+      ],
+      "told": [
+        "@toby I don't leave things any more. It was stupid."
+      ]
     },
-    "stayed": "Toby leaves a tin on the end of the quay with a label under it. It says which tent, and which bed, and that he waited.",
+    "stayed": [
+      "@toby I've left a tin on the end of the quay. It says which tent, and which bed. And it says I waited."
+    ],
     "epilogues": [
       {
         "id": "toby_promise",
@@ -242,7 +372,9 @@
             "keptPromise": 1
           }
         },
-        "text": "Toby's aunt is on the list at the second gate. Before he runs to her he turns back and empties his pockets into your hands: a torch, a tin opener, a toffee. \"You said I'd eat. I ate.\""
+        "text": [
+          "@toby That's my aunt! She's on the list! Wait, here. That's my torch, and that's the tin opener, and there's a toffee. You said I'd eat. I ate."
+        ]
       },
       {
         "id": "toby_hungry",
@@ -251,26 +383,34 @@
             "wentHungry": 1
           }
         },
-        "text": "Toby is placed with a family inland. They write to the camp that he hides bread under his mattress, and ask whether anyone knows why."
+        "text": [
+          "@toby They're nice, the family. They found the bread under my mattress. They asked me what it was for. I said it was for later."
+        ]
       },
       {
         "id": "toby_high",
         "if": {
           "bondMin": 2
         },
-        "text": "Toby refuses to board the children's ferry until he is told you are on the next one. He waits at the rail the whole crossing."
+        "text": [
+          "@toby I'm not getting on. Not until somebody tells me they're on the next one. No, tell me their name. Say their name, and I'll get on."
+        ]
       },
       {
         "id": "toby_low",
         "if": {
           "bondMax": -1
         },
-        "text": "Toby goes with the child-welfare officer without looking back. He has learned not to expect much from adults in cars."
+        "text": [
+          "@toby It's fine. I'll go with her. You don't have to say anything. People don't, usually."
+        ]
       },
       {
         "id": "toby_mid",
         "if": {},
-        "text": "Toby falls asleep in the registration queue, standing up, with a ration bar in each fist."
+        "text": [
+          "@toby I'm not asleep. I'm just standing with my eyes shut. Is it still our turn?"
+        ]
       }
     ]
   },
@@ -282,20 +422,39 @@
     "role": "Says she is a doctor. Or a lawyer.",
     "skill": "negotiator",
     "flaw": "liar",
-    "look": "A woman in a good wool coat, sitting very straight, both arms around a locked steel case. She tells one person she is a doctor. She tells the next she is a lawyer.",
-    "ask": "\"I can talk us through anything on that road.\" Vivian's knuckles are white on the handle of the steel case. \"The case comes with me.\"",
+    "look": [
+      "@vivian I'm a doctor, please don't touch the case. No, a lawyer. Did I say doctor? Please don't touch the case."
+    ],
+    "ask": [
+      "@vivian I can talk us through anything on that road. The case comes with me."
+    ],
     "needsFreed": false,
     "refuses": [],
     "hasCase": true,
     "ledgerLeft": "Left at the bus. She was still holding the case.",
     "secret": {
-      "find": "There are two ferry passes sewn into the hem of a good wool coat, and the stitching has come loose. They are stamped, and they are real. One of them has no name on it.",
-      "truth": "The second one was for somebody who did not come. Vivian has been trying to decide which of you to give it to, and has not liked any of the reasons she came up with.",
-      "expose": "You hold both passes up so that everyone can read the stamps. Nobody asks who the second one is for. Vivian puts her coat back on, and does up every button.",
-      "kept": "The blank ferry pass is gone by then. It has a child's name on it, and the child is already aboard.",
-      "told": "She had given up both passes at the gate, before anyone could ask for them."
+      "find": [
+        "@you There's something sewn in this hem. Ferry passes. Two of them, and they're real. One's got no name on it."
+      ],
+      "truth": [
+        "@vivian The other one was for somebody who didn't come. I've been deciding which of you to give it to. I haven't liked any of my reasons."
+      ],
+      "expose": [
+        "@you Ferry passes. Look. Stamped and everything. Two of them.",
+        "@vivian May I have my coat?",
+        "@you Who's the second one for?",
+        "@vivian I'd like my coat, please."
+      ],
+      "kept": [
+        "@vivian The spare pass? There was a little girl at the gate. She's on board. I put her name on it."
+      ],
+      "told": [
+        "@vivian I gave both the passes up at the gate. I thought I'd save everyone the trouble of asking."
+      ]
     },
-    "stayed": "Vivian gives the registrar one true name that day. It is yours. She spells it for them, and will not leave until it is written under survivors.",
+    "stayed": [
+      "@vivian I'm going to give you one true name today, and I'll spell it for you. No. Not under missing. Under survivors. I'll wait."
+    ],
     "epilogues": [
       {
         "id": "vivian_case",
@@ -303,7 +462,9 @@
           "flag": "case",
           "bondMin": 1
         },
-        "text": "At the harbour Vivian finally opens the case, on a bench, with you watching. Passports. Eleven of them, eleven names, and a child's drawing folded at the bottom. \"One of these is true,\" she says. \"I'll tell you which if you ask.\" Then she waits to see whether you will."
+        "text": [
+          "@vivian Sit down. I'll open it. They're passports. Eleven of them, eleven names, and that's my daughter's drawing. One of these is true. I'll tell you which, if you ask."
+        ]
       },
       {
         "id": "vivian_noCase",
@@ -311,26 +472,34 @@
           "flag": "caseLeft",
           "bondMax": 0
         },
-        "text": "Vivian is on the first truck heading back up the mountain road, against the flow, arguing with the driver. She is going back for the case. She does not say goodbye."
+        "text": [
+          "@vivian I don't care which way you're going. I'll pay you to go the other way. I left something on that road."
+        ]
       },
       {
         "id": "vivian_high",
         "if": {
           "bondMin": 2
         },
-        "text": "Vivian talks the two of you onto an earlier ferry with a story about a sick mother. On deck she says, \"That was the last one.\" You almost believe her."
+        "text": [
+          "@vivian Officer, it's our mother. She's very ill. The early boat, if you possibly could. There. That was the last one. I promise."
+        ]
       },
       {
         "id": "vivian_low",
         "if": {
           "bondMax": -1
         },
-        "text": "Vivian gives the registrar a name you have never heard, and a different account of who was driving."
+        "text": [
+          "@vivian Margaret Hale. H, A, L, E. And I'm afraid you've been told the wrong thing about who was driving."
+        ]
       },
       {
         "id": "vivian_mid",
         "if": {},
-        "text": "Vivian shakes your hand like the end of a business meeting, and is gone into the crowd before you have let go."
+        "text": [
+          "@vivian Well. Thank you. That was very satisfactory. Goodbye."
+        ]
       }
     ]
   }
