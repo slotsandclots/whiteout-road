@@ -596,6 +596,16 @@ M['table_stop'] = seated(3.4, BENCH, 56, lean=key((0, 10), (1.6, 4), (3.4, 2)), 
 
 
 
+# On one knee: both hands low behind something on the floor, and push it away as far as the arms go. Holds.
+M['cells_push'] = dict(length=3.4, tracks={**{x: still(3.4, *v[-1][1:]) for x, v in M['kneel_by']['tracks'].items()}, 'lean': key((0, 30), (1.5, 30), (2.6, 50), (3.4, 34)), 'bend': key((0, 24), (1.5, 24), (2.6, 34), (3.4, 26)), 'head': key((0, 30, 0), (2.6, 12, 0), (3.4, 6, 0)),
+    'handR': key((0, -13, 28, 12), (1.5, -13, 28, 11), (2.6, -13, 78, 11), (3.4, -14, 52, 22)), 'elbowR': still(3.4, -40, 20, 40), 'handL': key((0, 13, 28, 12), (1.5, 13, 28, 11), (2.6, 13, 78, 11), (3.4, 14, 52, 22)), 'elbowL': still(3.4, 40, 20, 40)})
+# Turns the cover of a file over to the left, from 1.2 to 1.9 s, and leaves the hand on it. Holds.
+M['cells_page'] = dict(length=2.8, tracks=dict(lean=key((0, 12), (1.0, 24), (2.8, 24)), bend=key((0, 10), (1.0, 18), (2.8, 18)), head=key((0, 24, 0), (1.2, 28, -6), (1.9, 28, 6), (2.8, 26, 0)),
+    handR=key((0, -20, 28, 98), (0.9, -22, 50, 82), (1.2, -22, 50, 82), (1.55, 0, 50, 105), (1.9, 20, 50, 84), (2.8, 20, 50, 83)), elbowR=key((0, -42, -4, 98), (1.2, -42, 18, 96), (1.9, -32, 20, 102), (2.8, -32, 20, 102)),
+    handL=still(2.8, 30, 36, 84), elbowL=still(2.8, 46, 4, 98)))
+# In a car, something as big as a pot on the knees, both hands round it. A loop.
+M['table_hold'] = seated(4.0, BENCH, 56, lean=still(4, 2), bend=key((0, 10), (2, 12), (4, 10)), head=key((0, 14, 0), (1.6, 16, 6), (4, 14, 0)), handL=still(4, 18, 35, 80), elbowL=still(4, 34, 10, 84), handR=still(4, -18, 35, 80), elbowR=still(4, -34, 10, 84))
+M['table_hold']['loop'] = True
 # ---------------- moves of the stops in WRStopsC.inl
 # The hunter on his floor, leaning back on his right hand. The left knee is up; the right leg lies the way no leg lies. A loop.
 def down(length, straight=False, **t):

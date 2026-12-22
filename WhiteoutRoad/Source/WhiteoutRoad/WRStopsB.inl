@@ -275,27 +275,30 @@ void FWRStopB::Cells(const FString& ChoiceId)
 		Lamp(G, FVector(-34, 124, 212), 8.f, 520.f); // over the door
 		const FVector Out0 = Pl(-90, 60);
 		Him(8.6f, -60, 60, 180, nullptr);
-		MoGo(*He, 8.7f, { MoFlat(Out0), MoFlat(Pl(-230, -40)), MoFlat(Pl(-300, -500)), MoFlat(Pl(-330, -2200)) }, 118.f);
-		USceneComponent* Worn = D.AddGroup(He->Fig.Get(), FVector(0, 0, 0)); // over the shoulder
-		D.Box(Worn, FVector(12, -19, 122), FVector(6, 24, 50), FLinearColor(0.09f, 0.06f, 0.03f), FRotator(4, 0, 0)); D.Box(Worn, FVector(-14, -19, 112), FVector(6, 26, 68), FLinearColor(0.09f, 0.06f, 0.03f), FRotator(-3, 0, 0)); D.Box(Worn, FVector(-1, -19, 148), FVector(28, 24, 5), FLinearColor(0.09f, 0.06f, 0.03f));
+		MoGo(*He, 8.7f, { MoFlat(Out0), MoFlat(Pl(-220, 0)), MoFlat(Pl(-900, -1000)), MoFlat(Pl(-2000, -2700)) }, 80.f);
+		USceneComponent* Worn = D.AddGroup(He->Fig.Get(), FVector(11, -24, 102)); // folded over his arm
+		const FLinearColor Hide0(0.13f, 0.085f, 0.045f);
+		D.AddShape(Worn, D.Cylinder, FVector(0, 0, 0), FRotator(90, 0, 0), FVector(0.14f, 0.14f, 0.3f), Hide0);
+		for (int32 i = 0; i < 4; ++i) { D.AddShape(Worn, D.Sphere, FVector(-10 + 7 * i, i % 2 ? 6 : -6, -20 - 5 * ((i * 3) % 4)), FRotator(4 * i - 6, 0, i % 2 ? -5 : 5), FVector(0.16f, 0.07f, 0.54f + 0.1f * ((i * 3) % 4)), Hide0 * (0.75f + 0.12f * i)); } // the folds, and one sleeve
 		Small(Worn, 8.6f, true);
-		Put(You, 8.6f, Pl(-40, 84), Tu(200)); if (FMoPlayer* P = D.BorrowPlayer(You)) { MoStop(*P, 8.6f); MoFace(*P, 9.8f, Tu(238), 1.4f); }
+		Put(You, 8.6f, Pl(-46, 84), Tu(150)); if (FMoPlayer* P = D.BorrowPlayer(You)) { MoStop(*P, 8.6f); MoFace(*P, 9.8f, Tu(206), 1.4f); }
 		Onlookers(8.6f, { Pl(36, 74), Pl(120, 20), Pl(80, -170), Pl(130, -120), Pl(170, 90) }, Pl(-300, 420), { You });
-		Prints(8.6f, { Pl(-100, 62), Pl(-230, -40), Pl(-300, -460) });
-		Keep(8.6f, Pl(-316, 214, 152), Pl(-70, -44, 116), 66.f);
+		Prints(8.6f, { Pl(-100, 62), Pl(-220, 0), Pl(-450, -338) });
+		D.AddPointLight(G, FVector(-520, -260, 330), SbCold, 22.f, 1000.f, true);
+		Keep(8.6f, Pl(-30, 330, 158), Pl(-206, 0, 110), 60.f);
 		return;
 	}
 	if (ChoiceId == TEXT("share"))
 	{
 		S.Length = 13.f;
 		// under the bars: a can, a bottle, on a plate of tin
-		USceneComponent* Meal = D.AddGroup(D.Root, Pl(476, 80, 2), FRotator(0, Turned, 0));
+		USceneComponent* Meal = D.AddGroup(D.Root, Pl(486, 80, 2), FRotator(0, Turned, 0));
 		D.Box(Meal, FVector(0, 0, 0), FVector(30, 38, 1.5f), StTin); Tin(Meal, FVector(0, 9, 6), 0, true); Tin(Meal, FVector(5, -1, 6), 1, true); D.AddShape(Meal, D.Cylinder, FVector(0, -11, 12), FRotator::ZeroRotator, FVector(0.08f, 0.08f, 0.22f), FLinearColor(0.2f, 0.32f, 0.42f));
-		Shift(Meal, 1.5f, 2.6f, Pl(562, 80) - Pl(476, 80)); Sound(1.5f, TEXT("mo_scratch"), 0.35f);
-		if (FMoPlayer* P = Put(You, 0.f, Pl(424, 84), Tu(0), TEXT("kneel_work"))) { (void)P; }
+		Shift(Meal, 1.5f, 2.6f, Pl(536, 80) - Pl(486, 80)); Sound(1.5f, TEXT("mo_scratch"), 0.35f);
+		Put(You, 0.f, Pl(442, 80), Tu(0), TEXT("cells_push"));
 		Him(0.f, 640, 196, 215, TEXT("kid_cold"));
 		Onlookers(0.f, { Pl(300, 200), Pl(250, -10), Pl(210, 120), Pl(330, -100), Pl(170, 20) }, Pl(560, 120), { You });
-		Still(0.f, Pl(712, -76, 112), Pl(500, 90, 62), 66.f);
+		Still(0.f, Pl(712, -76, 112), Pl(500, 90, 51), 67.f);
 		// the ring comes along the boards, and stops too soon
 		Show(Hoop, 0.f, false);
 		USceneComponent* Slid = D.AddGroup(D.Root, Pl(250, 196, 2), FRotator(0, Turned, 0));
@@ -307,12 +310,12 @@ void FWRStopB::Cells(const FString& ChoiceId)
 		if (FMoPlayer* P = Put(You, 4.6f, Pl(206, 184), Tu(0), TEXT("bow"))) { P->Keys.Last().T = 4.6f; }
 		Him(4.6f, 690, 250, 190, TEXT("look_down"));
 		Onlookers(4.6f, { Pl(-40, 62), Pl(-110, 20), Pl(-160, 90), Pl(-220, 20), Pl(-260, 100) }, Pl(520, 180), { You });
-		Still(4.6f, Pl(640, 120, 40), Pl(300, 182, 66), 66.f);
+		Still(4.6f, Pl(640, 120, 58), Pl(300, 182, 54), 76.f);
 		// an arm's length, and it is not his arm that is too short. It is the bars
 		Him(7.6f, 612, 180, 180, TEXT("cells_floor"));
 		Onlookers(7.6f, { Pl(-300, 60), Pl(-360, 130), Pl(-420, 0), Pl(-340, -60), Pl(-460, 80), Pl(-500, 40) }, Pl(-900, 60));
 		Swing(TEXT("leaf"), 7.6f, 7.61f, 96.f, 0.f);
-		Keep(7.6f, Pl(352, 70, 46), Pl(476, 176, 26), 56.f);
+		Keep(7.6f, Pl(352, 70, 52), Pl(476, 176, 16), 56.f);
 		return;
 	}
 	if (ChoiceId == TEXT("read"))
@@ -320,11 +323,11 @@ void FWRStopB::Cells(const FString& ChoiceId)
 		S.Length = 12.f;
 		USceneComponent* Cover = Part(TEXT("cover"));
 		// thin: one page, and somebody's name on the front
-		Reach(L, 0.f, Pl(222, -174), Tu(180), TEXT("lay_place"), 51., 12., 0.8f);
+		Put(L, 0.f, Pl(258, -160), Tu(180), TEXT("cells_page"));
 		if (Cover) { const FVector X = Cover->GetComponentLocation(); MoSlide(S, Cover, 1.2f, 1.9f, X, X, FRotator(0, Turned, 0), FRotator(0, Turned, 176)); }
 		Him(0.f, 545, 176, 176, TEXT("cells_bars"));
 		Onlookers(0.f, { Pl(330, 20), Pl(360, 130), Pl(250, 190), Pl(400, 40), Pl(110, 190) }, Pl(210, -180), { L });
-		Still(0.f, Pl(84, -44, 162), Pl(226, -186, 100), 60.f);
+		Still(0.f, Pl(56, -4, 172), Pl(236, -176, 118), 58.f);
 		// what lay under it. He can hear the page
 		Show(File, 5.f, false);
 		if (FMoPlayer* P = Put(L, 5.f, Pl(296, -196), Tu(176), TEXT("tie_bag")))
@@ -342,14 +345,13 @@ void FWRStopB::Cells(const FString& ChoiceId)
 	// the drawer, the white box on the wall. He is watching you do it
 	S.Length = 12.5f;
 	Shift(Part(TEXT("drawer0")), 0.7f, 1.3f, Pl(30, 0) - Pl(0, 0)); Sound(0.8f, TEXT("mo_scratch"), 0.4f);
-	const double Take = 13.;
-	Reach(You, 0.f, Pl(262, -238), Tu(180), TEXT("lay_place"), 50., Take, 1.f);
+	Reach(You, 0.f, Pl(254, -238), Tu(180), TEXT("kneel_work"), 43., 0., 0.8f); // down to it, both hands in
 	for (int32 k = 0; k < 2; ++k) { if (USceneComponent* X = Part(*FString::Printf(TEXT("bit%d"), k))) { Show(X, 1.5f + 2.8f * k, false); } }
 	if (H != You) { Reach(H, 0.f, Pl(394, -284), Tu(-90), TEXT("take_out"), 50., 10., 0.9f); Swing(TEXT("flap"), 0.f, 0.01f, 0.f, 118.f); for (int32 k = 0; k < 3; ++k) { if (USceneComponent* X = Part(*FString::Printf(TEXT("roll%d"), 3 - k))) { Show(X, 1.1f + 1.3f * k, false); } } }
 	else { Swing(TEXT("flap"), 0.f, 0.01f, 0.f, 118.f); for (int32 k = 0; k < 4; ++k) { if (USceneComponent* X = Part(*FString::Printf(TEXT("roll%d"), k))) { Show(X, 0.f, false); } } }
 	Him(0.f, 545, 170, 200, TEXT("cells_bars"));
 	Onlookers(0.f, { Pl(130, 60), Pl(90, -40), Pl(120, 170), Pl(60, 220), Pl(60, -110) }, Pl(540, 180), { You, H });
-	Still(0.f, Pl(270, 0, 146), Pl(330, -240, 98), 60.f);
+	Still(0.f, Pl(296, 150, 172), Pl(330, -240, 100), 52.f);
 	// through the pane of the door, when it is shut
 	Onlookers(5.4f, { Pl(-520, -60), Pl(-560, 60), Pl(-600, -160), Pl(-640, 0), Pl(-560, 160), Pl(-700, 80) }, Pl(-1500, 0));
 	Him(5.4f, 545, 188, 180, TEXT("cells_bars"));
@@ -412,11 +414,11 @@ void FWRStopB::Vet(const FString& ChoiceId)
 		S.Length = 12.5f;
 		// the lower row, one after the other: a door open, a bowl filled
 		Swing(TEXT("cagedoor1"), 0.f, 0.01f, 0.f, 100.f, 90.f);
-		if (FMoPlayer* P = Put(You, 0.f, Pl(312, -176), Tu(-94), TEXT("kneel_work"))) { P->Keys.Last().Rate = 0.8f; USceneComponent* Sack0 = D.AddGroup(P->Fig.Get(), FVector(40, -6, 52), FRotator(-34, 0, 0)); D.Box(Sack0, FVector::ZeroVector, FVector(14, 18, 26), FLinearColor(0.3f, 0.2f, 0.09f)); D.Box(Sack0, FVector(-7.4f, 0, 2), FVector(0.6f, 12, 12), StRed); Small(Sack0, 5.f, false); }
+		if (FMoPlayer* P = Put(You, 0.f, Pl(332, -150), Tu(-122), TEXT("kneel_work"))) { P->Keys.Last().Rate = 0.8f; USceneComponent* Sack0 = D.AddGroup(P->Fig.Get(), FVector(42, 0, 40), FRotator(-16, 0, 0)); D.AddShape(Sack0, D.Cylinder, FVector(0, 0, 12), FRotator::ZeroRotator, FVector(0.27f, 0.27f, 0.24f), StTin * 1.5f); D.AddShape(Sack0, D.Cylinder, FVector(0, 0, 24), FRotator::ZeroRotator, FVector(0.29f, 0.29f, 0.02f), StTin); D.AddShape(Sack0, D.Sphere, FVector(0, 0, 23), FRotator::ZeroRotator, FVector(0.25f, 0.25f, 0.08f), FLinearColor(0.32f, 0.15f, 0.06f)); Small(Sack0, 5.f, false); }
 		Filled(0, 0.f); Filled(1, 2.2f); Filled(2, 5.f); Filled(3, 5.f); Filled(4, 5.f); Filled(7, 5.f); Filled(9, 5.f); Filled(5, 5.f);
 		Her(0.f, 520, -170, -90, TEXT("take_out"), 0.7f);
 		Onlookers(0.f, { Pl(150, 40), Pl(250, 60), Pl(120, 160), Pl(210, 190), Pl(90, -40) }, Pl(320, -240), { You });
-		Still(0.f, Pl(136, -176, 112), Pl(330, -208, 72), 60.f);
+		Still(0.f, Pl(96, -96, 138), Pl(330, -186, 84), 62.f);
 		// that one does not let anybody touch her
 		const FVector Stood = Pl(250, -70);
 		USceneComponent* Lean = Part(TEXT("hound17"));
@@ -444,16 +446,16 @@ void FWRStopB::Vet(const FString& ChoiceId)
 		// bound, and the price of it: two cans, on the floor
 		Her(6.f, 486, -32, 196, TEXT("kneel_work"), 0.6f);
 		USceneComponent* Paid = D.AddGroup(G, FVector(420, -60, 0.5)); for (int32 i = 0; i < 2; ++i) { D.AddShape(Paid, D.Cylinder, FVector(-6, -34 + 68 * i, 3), FRotator::ZeroRotator, FVector(0.24f, 0.24f, 0.06f), StTin); D.AddShape(Paid, D.Sphere, FVector(-6, -34 + 68 * i, 6), FRotator::ZeroRotator, FVector(0.2f, 0.2f, 0.07f), FLinearColor(0.32f, 0.15f, 0.06f)); Tin(Paid, FVector(22, -12 + 22 * i, 6), i, i == 0); }
+		// one of them sits and waits until she has filled both. The other stands further back
 		for (int32 i = 0; i < 2; ++i)
 		{
-			USceneComponent* X = Part(i ? TEXT("hound18") : TEXT("hound17")); USceneComponent* Hd = Part(i ? TEXT("muzzle18") : TEXT("muzzle17")); if (!X || !Hd) { continue; }
-			const float Yw = Tu(i ? -34 : 24); const FVector To = Pl(414, i ? -26 : -94) - FRotator(0, Yw, 0).RotateVector(FVector(58, 0, 0));
+			USceneComponent* X = Part(i ? TEXT("hound18") : TEXT("hound16")); if (!X) { continue; }
+			const float Yw = Tu(i ? 200 : -62); const FVector To = i ? Pl(590, -120, 0.5) : Pl(384, 14, 0.5);
 			MoSlide(S, X, 6.f, 6.001f, To, To, FRotator(0, Yw, 0), FRotator(0, Yw, 0));
-			TWeakObjectPtr<USceneComponent> Nose = Hd; MoCue(S, 6.f, [Nose]() { if (Nose.IsValid()) { Nose->SetRelativeLocation(FVector(43, 0, 30)); Nose->SetRelativeRotation(FRotator(-58, 0, 0)); } }); // heads down
 		}
 		Later(Paid, 6.f);
 		Onlookers(6.f, { Pl(520, 150), Pl(560, 60), Pl(500, 240), Pl(590, 170), Pl(250, 230) }, Pl(390, 90), { Ill });
-		Keep(6.f, Pl(176, -196, 138), Pl(404, 30, 98), 66.f);
+		Keep(6.f, Pl(176, -196, 138), Pl(404, 26, 89), 77.f);
 		return;
 	}
 	if (ChoiceId == TEXT("open"))
@@ -489,12 +491,12 @@ void FWRStopB::Vet(const FString& ChoiceId)
 	Barking(0.f, S.Length - 1.2f);
 	Still(0.f, Pl(470, 104, 160), Pl(310, 274, 122), 58.f);
 	// that one is his
-	Her(5.4f, 330, -166, -100, TEXT("kneel_work"), 0.6f); MoFace(*She, 7.4f, Tu(-206), 1.2f);
-	Swing(TEXT("cagedoor1"), 5.4f, 5.41f, 0.f, 104.f, 90.f);
+	Her(5.4f, 540, -40, 6, TEXT("kneel_work"), 0.6f); MoFace(*She, 7.4f, Tu(-136), 1.2f);
+	Swing(TEXT("cagedoor10"), 5.4f, 5.41f, 0.f, 104.f, 180.f);
 	const TArray<FVector> Going = { Pl(-120, 60), Pl(-190, 130), Pl(-240, 20), Pl(-300, 90), Pl(-330, -30), Pl(-400, 60) };
 	const TArray<FString> All = Everybody();
 	for (int32 i = 0; i < All.Num() && i < 6; ++i) { Put(All[i], 5.4f, Going[i], Tu(180)); }
-	Keep(5.4f, Pl(26, 40, 140), Pl(330, -124, 82), 52.f);
+	Keep(5.4f, Pl(16, 16, 150), Pl(390, 150, 104), 70.f); // and the cabinet, with nothing in it
 }
 
 // ------------------------------------------------------------------ the cellar door
@@ -581,11 +583,11 @@ void FWRStopB::Cellar(const FString& ChoiceId)
 		Onlookers(4.6f, { Here(60, -196), Here(80, 196), Here(150, -170), Here(170, 210), Here(-20, 230), Here(200, 130) }, Here(-40, 0));
 		Still(4.6f, Here(350, 64, 142), Here(-30, 0, 98), 52.f);
 		// home. She does not hurry
-		MoPlace(*She, 10.2f, MoFlat(Here(-40, 400)), 90.f); MoGo(*She, 10.21f, { MoFlat(Here(-46, 900)), MoFlat(Here(-160, 3600)) }, 62.f);
-		Prints(10.2f, { Here(56, 30), Here(20, 190), Here(-34, 300), Here(-40, 420) }, 0.8f);
-		Onlookers(10.2f, { Here(64, 176), Here(134, 96), Here(196, 160), Here(230, 40), Here(160, -40), Here(270, 120) }, Here(-60, 800));
+		MoPlace(*She, 10.2f, MoFlat(Here(84, 330)), 90.f); MoGo(*She, 10.21f, { MoFlat(Here(112, 900)), MoFlat(Here(160, 3600)) }, 62.f);
+		Prints(10.2f, { Here(56, 30), Here(74, 170), Here(84, 330), Here(98, 620) }, 0.8f);
+		Onlookers(10.2f, { Here(182, 110), Here(266, 124), Here(336, 100), Here(236, 250), Here(310, 250), Here(-60, 236) }, Here(-60, 800));
 		D.AddPointLight(D.Root, Here(-330, 660, 330), SbCold, 26.f, 1300.f, true);
-		Keep(10.2f, Here(-196, 790, 150), Here(34, 110, 92), 44.f); // past us, and they do not take their eyes off her
+		Keep(10.2f, Here(40, -330, 176), Here(66, 420, 96), 50.f); // over the open boards. They do not take their eyes off her
 		return;
 	}
 	if (ChoiceId == TEXT("ask"))
@@ -593,9 +595,9 @@ void FWRStopB::Cellar(const FString& ChoiceId)
 		S.Length = 12.5f;
 		// bent over it, an ear to the boards. Not a hand on them
 		Put(You, 0.f, Here(48, 40), 18.f, TEXT("look_down"));
-		Onlookers(0.f, { Here(20, -168), Here(-60, 178), Here(100, -110), Here(130, 130), Here(-40, -180) }, Site, { You });
+		Onlookers(0.f, { Here(20, -168), Here(-60, 178), Here(88, -124), Here(64, 192), Here(-40, -180) }, Site, { You });
 		Rattle({ 2.6f, 7.8f });
-		Still(0.f, Here(-330, -50, 230), Here(20, 14, 82), 62.f);
+		Still(0.f, Here(-280, -60, 420), Here(30, 6, 58), 70.f);
 		// the lock hangs there. All of them could reach it
 		Onlookers(5.8f, { Here(24, -174), Here(-90, 190), Here(100, -126), Here(-76, -184), Here(-6, 200), Here(-170, 220) }, Here(-20, 0));
 		if (FMoPlayer* P = D.BorrowPlayer(You)) { MoAct(M, *P, 8.6f, TEXT("step_back"), true, 0.3f); }
@@ -715,7 +717,7 @@ void FWRStopB::Table(const FString& ChoiceId, const FString& Text)
 			Still(0.f, Pl(-130, 158, 152), Pl(Mid, -6, 98), 40.f); // from out there it looks like somebody's family
 			for (int32 i = 0; i < N; ++i) { if (USceneComponent* X = Part(*FString::Printf(TEXT("food%d"), i))) { Small(X, 5.2f + (i % 3 == 1 ? 3.f : 0.f), false); } }
 			SitAll(5.2f, TEXT("sit_cup"));
-			Keep(5.2f, Pl(Deep - 20, -70, 152), Pl(Mid - 40, 4, 88), 56.f);
+			Keep(5.2f, Pl(FMath::Min(Mid + Long * 0.5 + 190., Deep - 12.), 0, 214), Pl(N > 4 ? Mid + 20 : Mid - 20, 0, N > 4 ? 88 : 94), N > 4 ? 80.f : 57.f);
 			return;
 		}
 		Still(0.f, Pl(Deep - 18, 24, 146), Pl(Mid - 20, -4, 92), 48.f);
@@ -739,15 +741,17 @@ void FWRStopB::Table(const FString& ChoiceId, const FString& Text)
 		Measure();
 		const FVector Rear = Car.TransformPosition(D.CarSeat(bTall ? 1 : 3));
 		if (!bDrive) { Keep(5.2f, Pl(-300, 40, 146), Pl(60, -40, 110), 50.f); return; }
-		USceneComponent* In0 = D.AddGroup(D.Root, Rear + FVector(0, 0, bTall ? -10 : -12));
+		Show(Pot0, 5.2f, false);
+		// on somebody's knees, both hands round it
+		if (FMoPlayer* P = Sit(L, 5.2f, TEXT("table_hold"))) { MoPlace(*P, 5.2f, MoFlat(Rear), D.Stages[Stage].CarYaw); MoAct(M, *P, 5.2f, TEXT("table_hold"), true, 0.f); }
+		USceneComponent* In0 = D.AddGroup(D.Root, Rear + FRotator(0, D.Stages[Stage].CarYaw, 0).RotateVector(FVector(35, 0, 10)), FRotator(0, D.Stages[Stage].CarYaw, 0)); Later(In0, 5.2f);
 		D.AddShape(In0, D.Cylinder, FVector(0, 0, 11), FRotator::ZeroRotator, FVector(0.32f, 0.32f, 0.22f), FLinearColor(0.12f, 0.02f, 0.015f)); D.AddShape(In0, D.Cylinder, FVector(0, 0, 24), FRotator::ZeroRotator, FVector(0.33f, 0.33f, 0.025f), FLinearColor(0.12f, 0.02f, 0.015f)); for (const float A : { 20.f, 110.f }) { D.Box(In0, FVector(0, 0, 25.6f), FVector(36, 5, 1.2f), StPaper, FRotator(0, A, 0)); for (const float X : { -17.f, 17.f }) { D.Box(In0, FRotator(0, A, 0).RotateVector(FVector(X, 0, 12)), FVector(1.2f, 5, 27), StPaper, FRotator(0, A, 0)); } } D.AddShape(In0, D.Sphere, FVector(0, 0, 29), FRotator::ZeroRotator, FVector(0.09f, 0.07f, 0.05f), StPaper);
 		if (USceneComponent* Steam = D.AddPuff(In0, FVector(0, 0, 40), 18.f, 26.f, FLinearColor(0.6f, 0.6f, 0.62f), 0.12f)) { (void)Steam; }
 		D.AddPointLight(D.Root, Rear + FVector(10, -40, 60), MoWarm, 3.f, 260.f, false);
-		Onlookers(5.2f, { Pl(-210, -170), Pl(-290, -140), Pl(-160, -230), Pl(-320, -220), Pl(-240, -270), Pl(-120, 170) }, Pl(-600, -100));
-		const FVector To = Pl(0, -90, 110), Way = (To - Rear).GetSafeNormal2D();
+		Onlookers(5.2f, { Pl(-210, -170), Pl(-290, -140), Pl(-160, -230), Pl(-320, -220), Pl(-240, -270), Pl(-120, 170) }, Pl(-600, -100), { L });
 		// from the far side of the car, across the seat
-		const double Off = (Car.InverseTransformPosition(Rear).Y + (bTall ? 240. : 150.)) / FMath::Max(0.3, FMath::Sin(FMath::DegreesToRadians((double)Way.Rotation().Yaw - (double)D.Stages[Stage].CarYaw)));
-		Keep(5.2f, Rear - Way * Off + FVector(0, 0, 40), Rear + Way * 200. + FVector(0, 0, 14), 50.f);
+		const FVector Local = Car.InverseTransformPosition(Rear);
+		Keep(5.2f, Car.TransformPosition(FVector(Local.X + 84., bTall ? -250. : -205., Local.Z + 46.)), Car.TransformPosition(Local + FVector(26, 0, 26)), 58.f);
 		return;
 	}
 	if (ChoiceId == TEXT("search"))
@@ -826,7 +830,7 @@ void FWRStopB::Intro(const FString& Id)
 		Rattle({ 6.2f });
 		Still(4.2f, Here(170, 26, 196), Here(-34, 0, 54), 58.f);
 		Onlookers(8.f, Came, Site);
-		Keep(8.f, Here(10, -330, 164), Here(62, 50, 96), 68.f);
+		Keep(8.f, Here(64, -372, 236), Here(50, 30, 90), 69.f);
 	}
 	else if (Id == TEXT("s_table"))
 	{
