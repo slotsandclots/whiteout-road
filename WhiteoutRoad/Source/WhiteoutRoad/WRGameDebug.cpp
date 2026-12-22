@@ -134,6 +134,7 @@ void UWRGame::DebugReady()
 /** Stands at a stop of that kind, on this day if there is one, else on the next day that has one. Empty: any kind. */
 void UWRGame::DebugStand(const FString& Type)
 {
+	Side = FWRJ();
 	const auto Fits = [&Type](const FWRJ& N) { return Type.IsEmpty() ? N[TEXT("type")].S() != TEXT("goal") && N[TEXT("day")].I() > 0 : N[TEXT("type")].S() == Type; };
 	if (Fits(NodeJ()) && NodeJ()[TEXT("day")].I() == Day) { return; }
 	const FWRJ* Any = nullptr;
@@ -153,6 +154,7 @@ void UWRGame::DebugStand(const FString& Type)
 /** At yesterday's stop, from where today's road starts. */
 void UWRGame::DebugStandBefore()
 {
+	Side = FWRJ();
 	if (NodeJ()[TEXT("day")].I() == Day - 1) { return; }
 	for (int32 i = Visited.Num() - 1; i >= 0; --i) { if (NodeJ(Visited[i])[TEXT("day")].I() == Day - 1) { Node = Visited[i]; return; } }
 	for (const FWRJ& N : MapNodes.Arr) { if (N[TEXT("day")].I() == Day - 1) { Node = N[TEXT("id")].S(); Visited.AddUnique(Node); return; } }
@@ -374,6 +376,7 @@ bool UWRGame::DebugGo(const FString& Where)
 	else if (Kind == TEXT("rations")) { DebugStandBefore(); Phase = TEXT("morning"); Rations(TArray<FString>()); }
 	else if (Kind == TEXT("road")) { DebugStandBefore(); Road(TArray<FString>()); }
 	else if (Kind == TEXT("stop")) { DebugStand(Id); Stop(); }
+	else if (Kind == TEXT("beforedark")) { DebugStand(FString()); Phase = TEXT("stop"); SideN = 0; BeforeDark(); }
 	else if (Kind == TEXT("scavenge"))
 	{
 		DebugStand(Id);

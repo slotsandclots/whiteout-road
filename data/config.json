@@ -132,6 +132,18 @@
     "limpAt": 1,
     "limpFuel": 1
   },
+  "alike": [
+    {
+      "id": "head counts",
+      "most": 3,
+      "events": ["s_buses", "s_table", "s_digger", "n_otherfire", "r_diner", "n_meeting"]
+    }
+  ],
+  "side": {
+    "perDay": 1,
+    "fuel": 1,
+    "light": -15
+  },
   "fresh": {
     "after": [
       0.08,
@@ -145,7 +157,26 @@
       "n_headlights",
       "n_wolves"
     ],
-    "coreAtLeast": 0.6
+    "coreAtLeast": 0.6,
+    "leadBoost": 1.5,
+    "leads": {
+      "s_market": ["everybody_answers"],
+      "s_host": ["everybody_answers"],
+      "r_flare": ["everybody_answers"],
+      "n_strangers": ["everybody_answers"],
+      "s_ambulance": ["everybody_answers"],
+      "s_cashier": ["everybody_answers"],
+      "s_vet": ["everybody_answers"],
+      "s_digger": ["everybody_answers"],
+      "s_hunter": ["everybody_answers"],
+      "s_ham": ["everybody_answers"],
+      "s_bell": ["everybody_answers"],
+      "s_ring": ["everybody_answers"],
+      "s_under": ["everybody_answers"],
+      "n_red_bag": ["mr_pell", "the_names", "everybody_answers"],
+      "n_meeting": ["all_home", "everybody_answers"],
+      "r_diner": ["the_lamplight"]
+    }
   },
   "weather": [
     {
@@ -591,6 +622,24 @@
     ],
     "lastLegFuel": "# Fuel: {fuel}. The last leg takes {cost}.",
     "whoGoes": "# Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
+    "beforeDark": [
+      {"if": {"dayMax": 1}, "text": [
+        "@us There's maybe an hour of light left. We could look at one more place.",
+        "@other I'd sooner stop while we can still see each other.",
+        "@alone There's maybe an hour of light left. I could look at one more place."
+      ]},
+      {"if": {"dayMin": 2, "dayMax": 2}, "text": [
+        "@other It gets dark earlier than it did yesterday. That's not me, is it?",
+        "@us No. So we go in somewhere now, or we don't go in.",
+        "@alone It's getting dark earlier than it did yesterday. In somewhere now, or not at all."
+      ]},
+      {"if": {"dayMin": 3}, "text": [
+        "@us This is the last light we get before the harbor.",
+        "@other Then let's be quick, or let's be asleep.",
+        "@alone This is the last light I get before the harbor."
+      ]},
+      "# Fuel: {fuel}. Whoever goes in will be worn out tonight."
+    ],
     "nobodyGoes": [
       "@us Nobody's going in. Lock the doors. We'll watch it from here until the light goes.",
       "@alone I'm not going in. I'll lock the doors and watch it until the light goes."
@@ -676,7 +725,10 @@
     "ham": "Woman at the radio",
     "plowman": "Plow driver",
     "hitcher": "Hitchhiker",
-    "sawyer": "Man with the saw"
+    "sawyer": "Man with the saw",
+    "pawn": "Pawnbroker",
+    "ringer": "Man at the bell",
+    "tractor": "Woman on the tractor"
   },
   "over": {
     "chance": 0.5,
@@ -1132,7 +1184,10 @@
       "vetHelped",
       "diggerHelped",
       "hunterHelped",
-      "hamHelped"
+      "hamHelped",
+      "ringerHelped",
+      "ringHelped",
+      "kidsHelped"
     ]
   }
 }

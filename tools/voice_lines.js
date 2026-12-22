@@ -131,7 +131,7 @@ function play(data, opening, seed, places, say, careful) {
     step(g, r, careful);
   }
 }
-const placesOf = data => data.map.nodes.flatMap(n => [n, ...(n.places || [])]).map(n => n.name).sort((a, b) => b.length - a.length);
+const placesOf = data => [...data.map.nodes.flatMap(n => [n, ...(n.places || [])]), ...data.map.sides].map(n => n.name).sort((a, b) => b.length - a.length);
 
 // text a person reads or hears, as opposed to labels, buttons, hints and rule descriptions
 const SKIP = ['label', 'hint', 'desc', 'notes', 'role', 'name', 'id', 'short', 'stage', 'cine', 'unlock', 'take', 'leave', 'refuse', 'see', 'board', 'swapKeep', 'swapOut', 'waiting', 'firstClick', 'title', 'line', 'ledgerLeft', 'ledgerPinned', 'came', 'answers', 'voice'];

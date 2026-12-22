@@ -227,8 +227,8 @@ void AWRDirector::NewRun()
 	if (!bFlagRead) { bFlagRead = true; FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); } // -WROpening=avalanche: the first run only
 	bRecorded = false; bFrozen = false; NewlyUnlocked.Reset();
 	bTestRun = Tuning.ChangesRules(); // with other odds or supplies it is not the same game: it is not recorded
-	// events of the last runs are held back, but not when a seed is replayed: it has to give the same run
-	TMap<FString, int32> Recent;
+	// events of the last runs are held back and unseen endings favored, but not when a seed is replayed: it has to give the same run
+	FWRPast Recent;
 	const bool bRecent = !bSeedGiven && Tune(TEXT("rules.fresh"), 1.f) > 0.5f && Profile.Recent(Recent);
 	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr);
 	// only this opening's people: a name from another one could be an ordinary word in these lines

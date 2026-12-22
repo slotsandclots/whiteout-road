@@ -9621,6 +9621,156 @@
           ]
         },
         "voice": "townsman"
+      },
+      {
+        "mark": "paramedicHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@paramedic Fever broke yesterday. We're both walking. He's asleep in the back, so keep your voice down. Where's this handle?"
+        ],
+        "see": "An ambulance is parked by the hut, light bar off. A woman in a uniform jacket has the winch cover open already.",
+        "met": "The paramedic",
+        "friend": {
+          "stays": [
+            "@paramedic No, go! I've got a patient! Go on!"
+          ],
+          "ride": [],
+          "cross": [
+            "@paramedic I'm over. I'm over. Oh, my legs."
+          ],
+          "lost": [
+            "@you Give me your hand! Where'd she go? Her bag's still here."
+          ]
+        },
+        "voice": "paramedic"
+      },
+      {
+        "mark": "vetHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@vet Oh, it's you. Good hands. Get over here and put them on this."
+        ],
+        "see": "A woman in a stained coat is at the winch. A pack of dogs sits around the hut and watches your car.",
+        "met": "The vet",
+        "friend": {
+          "stays": [
+            "@vet Who'd feed them? Go on, get out of here!"
+          ],
+          "ride": [],
+          "cross": [
+            "@vet That's all of us. Who's counting dogs? I'm counting dogs."
+          ],
+          "lost": [
+            "@you Grab my hand! Where is she? Why are the dogs all looking at the water?"
+          ]
+        },
+        "voice": "vet"
+      },
+      {
+        "mark": "diggerHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@digger I filled the last one. Nobody in it. Thought I'd come and see the sea. This wants two hands, does it?"
+        ],
+        "see": "A man leans on a shovel beside the hut. He puts it down and takes hold of the winch.",
+        "met": "The man with the shovel",
+        "friend": {
+          "stays": [
+            "@digger I'm in no hurry! Mind how you go!"
+          ],
+          "ride": [],
+          "cross": [
+            "@digger Well. I didn't expect that."
+          ],
+          "lost": [
+            "@you Take my hand! Where is he? There's only the shovel."
+          ]
+        },
+        "voice": "digger"
+      },
+      {
+        "mark": "hunterHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@hunter Leg's no good, but there's nothing wrong with my arms. Point me at it."
+        ],
+        "see": "A snowmobile is pulled up by the hut. A big man sits on the winch housing with one leg out straight.",
+        "met": "The hunter",
+        "friend": {
+          "stays": [
+            "@hunter With this leg? Don't be stupid! Go!"
+          ],
+          "ride": [],
+          "cross": [
+            "@hunter Forty years of bears. And then a bridge."
+          ],
+          "lost": [
+            "@you Reach! Reach for me! Where is he?"
+          ]
+        },
+        "voice": "hunter"
+      },
+      {
+        "mark": "hamHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@ham There you are. I had you down for this road. I've got a pen here, a flask, and a very strong grip."
+        ],
+        "see": "An old woman in two coats is standing in the hut, with a radio on her back and a notebook in her hand.",
+        "met": "The woman at the radio",
+        "friend": {
+          "stays": [
+            "@ham Somebody has to tell them you're coming! Go on, dear!"
+          ],
+          "ride": [],
+          "cross": [
+            "@ham Write that down. No, I'll do it. I'll do it."
+          ],
+          "lost": [
+            "@you Give me your hand! Where is she? The radio's still talking."
+          ]
+        },
+        "voice": "ham"
+      },
+      {
+        "mark": "ringerHelped",
+        "flags": [
+          "narrowsMet",
+          "narrowsFriend"
+        ],
+        "text": [
+          "@ringer Four days on a rope. You think I can't turn a handle? Stand back!"
+        ],
+        "see": "A big old man with bandaged hands is at the winch. He's grinning.",
+        "met": "The man at the bell",
+        "friend": {
+          "stays": [
+            "@ringer Go on! I'll sing out when you're over!"
+          ],
+          "ride": [],
+          "cross": [
+            "@ringer Ha! Ha! Did you hear me yelling? I never stopped yelling!"
+          ],
+          "lost": [
+            "@you Give me your hand! Keep yelling! Where are you? Keep yelling!"
+          ]
+        },
+        "voice": "ringer"
       }
     ],
     "text": [
