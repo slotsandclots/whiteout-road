@@ -1,0 +1,134 @@
+{
+ "note": "Noble (Dec 22) on the crash: \"the 'hold on, everybody' voice sounds too mechanical and not panicky enough\". One step, four wordings, two directions; the wreck's other raised voices too.",
+ "refs": {
+  "player": "player.wav",
+  "walt": "walt.wav",
+  "mara": "mara.wav",
+  "dale": "dale.wav",
+  "irene": "irene.wav",
+  "vivian": "vivian.wav",
+  "toby": "toby.wav",
+  "townsman": "townsman.wav",
+  "waitress": "waitress.wav",
+  "kid": "kid.wav"
+ },
+ "jobs": [
+  {
+   "id": "hold_on__plain_crack",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Hold on! Everybody, hold on!",
+   "direction": "A bus driver feels the wheels let go on ice with eleven people behind him. He sees the crash coming and screams it over his shoulder. His voice cracks and jumps up in pitch, he runs out of breath before the end. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "hold_on__plain_fight",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Hold on! Everybody, hold on!",
+   "direction": "Pure panic. A heavy man fighting a steering wheel with both arms, gasping, yelling through clenched teeth, the words tumbling over each other faster and faster. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "hold_on__god_crack",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Oh God. Oh God, hold on! Everybody, hold on!",
+   "direction": "A bus driver feels the wheels let go on ice with eleven people behind him. He sees the crash coming and screams it over his shoulder. His voice cracks and jumps up in pitch, he runs out of breath before the end. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "hold_on__god_fight",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Oh God. Oh God, hold on! Everybody, hold on!",
+   "direction": "Pure panic. A heavy man fighting a steering wheel with both arms, gasping, yelling through clenched teeth, the words tumbling over each other faster and faster. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "hold_on__no_crack",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "No, no, no, no! Hold on! Everybody!",
+   "direction": "A bus driver feels the wheels let go on ice with eleven people behind him. He sees the crash coming and screams it over his shoulder. His voice cracks and jumps up in pitch, he runs out of breath before the end. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "hold_on__no_fight",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "No, no, no, no! Hold on! Everybody!",
+   "direction": "Pure panic. A heavy man fighting a steering wheel with both arms, gasping, yelling through clenched teeth, the words tumbling over each other faster and faster. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "hold_on__cut_crack",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Hold on! Hold on! Every... hold ON!",
+   "direction": "A bus driver feels the wheels let go on ice with eleven people behind him. He sees the crash coming and screams it over his shoulder. His voice cracks and jumps up in pitch, he runs out of breath before the end. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "hold_on__cut_fight",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Hold on! Hold on! Every... hold ON!",
+   "direction": "Pure panic. A heavy man fighting a steering wheel with both arms, gasping, yelling through clenched teeth, the words tumbling over each other faster and faster. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "heads_down__plain",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "Heads down! Get your heads down!",
+   "direction": "A nurse in a bus that is tipping over screams at the people round her. Shrill, hoarse, no time, her voice tears on the last word. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "heads_down__fast",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "Down! Get down! Heads down! Heads...",
+   "direction": "A nurse in a bus that is tipping over screams at the people round her. Shrill, hoarse, no time, her voice tears on the last word. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -13,
+   "direct": true
+  },
+  {
+   "id": "walt_road__plain",
+   "who": "walt",
+   "voice_text": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+   "text": "Come on. Come on, where's the road?",
+   "direction": "A bus driver leaning into the windscreen in a whiteout, muttering to himself, breathing fast through his nose, scared and hiding it. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "glass_out__plain",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "Glass is out. We can get out this way.",
+   "direction": "A man on his side in a wrecked bus, coughing and winded, calling to people he cannot see. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -15,
+   "direct": true
+  },
+  {
+   "id": "toby_hello__plain",
+   "who": "toby",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "A teenage boy in the dark just after a crash. A whisper, then a choked breath, then a hoarse shout that breaks. Recorded for real in the moment, distorted by the effort, not acted, not an announcement.",
+   "dbfs": -15,
+   "direct": true
+  }
+ ]
+}
