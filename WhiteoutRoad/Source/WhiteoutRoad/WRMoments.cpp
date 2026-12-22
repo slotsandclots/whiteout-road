@@ -1709,7 +1709,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		S.After.bCar = S.During.bCar = bCar; S.After.CarAt = S.During.CarAt = Halt - O; S.After.CarYaw = S.During.CarYaw = 0.f;
 		if (bCar) { MoSlide(S, CarRoot, 0.f, 4.f, Halt - FVector(1500, 0, 0), Halt, FRotator::ZeroRotator, FRotator::ZeroRotator); }
 		MoCut(S, 0.f, O + FVector(1240, -520, 150), O + FVector(1205, -505, 150), O + FVector(470, -270, 108), O + FVector(470, -270, 108), 44.f, 0.2f);
-		MoZoom(MoCut(S, 4.6f, O + FVector(350, -400, 146), O + FVector(385, -385, 146), O + FVector(745, -205, 142), O + FVector(745, -205, 142), 32.f, 0.3f), 1.f, 27.f);
+		MoZoom(MoCut(S, 4.6f, O + FVector(350, -400, 146), O + FVector(385, -385, 146), O + FVector(745, -205, 142), O + FVector(745, -205, 142), 32.f, 0.3f), 1.f, 30.f);
 		MoStill(MoCut(S, 8.f, O + FVector(620, -860, 148), O + FVector(630, -840, 148), O + FVector(430, -250, 110), O + FVector(430, -250, 110), 62.f, 0.2f));
 		Stay(O + FVector(630, -840, 148), O + FVector(430, -250, 110), 56.f);
 		MoOpenAndClose(S, 0.4f);
@@ -2932,7 +2932,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 		else if (ChoiceId == TEXT("gun"))
 		{
 			// he looks at it the way you would look at a child's drawing
-			S.Length = 15.f;
+			S.Length = 12.f;
 			Close(0.f, 46.f);
 			Man->Keys.Reset();
 			MoAct(M, *Man, -100.f, TEXT("look_in"), true, 0.f);

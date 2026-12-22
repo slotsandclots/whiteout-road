@@ -38,12 +38,14 @@
 
 namespace
 {
-	const TCHAR* WkHeadAnim = TEXT("/Game/CitySampleCrowd/Character/Shared/Rig/ABP_CrowdCharacter_Head");
+	const TCHAR* WkMood = TEXT("/Game/CitySampleCrowd/Character/Anims/Facial/Crowd_Concerned");
 	const FLinearColor WkLamp(1.f, 0.90f, 0.72f);
 	/** Where the drive before the crash is filmed: a stretch of road of its own, far from every stage. */
 	const FVector WkDrive(0, 230000, 0);
 	/** When the wreck settles under everybody, at the end of the opening. */
-	const float WkLurch = 78.9f;
+	// the opening, in seconds: the bus lands on its side, the picture goes, comes back inside, goes outside; from WkWake everybody moves
+	const float WkHit = 27.4f, WkBlack = 27.85f, WkBack = 30.5f, WkOut = 41.4f, WkRate = 1.18f, WkWake = WkOut - 4.88f / WkRate;
+	const float WkLurch = 101.4f;
 	const float WkRoadScale = 2.f, WkTile = 770.f * WkRoadScale;
 	const int32 WkTiles = 12;
 
@@ -100,7 +102,7 @@ void AWRDirector::InitRealWreck()
 	}
 	WreckPeople = People[TEXT("people")];
 	TSet<FString> Paths;
-	WkPaths(WreckArt, Paths); WkPaths(WreckPeople, Paths); Paths.Add(WkHeadAnim);
+	WkPaths(WreckArt, Paths); WkPaths(WreckPeople, Paths); Paths.Add(WkMood);
 	int32 Missing = 0;
 	for (const FString& P : Paths)
 	{
@@ -167,8 +169,11 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 			{
 				// the head has a rig of its own: it follows the neck of the body it hangs on and drives the face
 				Face = C;
-				if (UClass* Anim = LoadClass<UAnimInstance>(nullptr, *(FString(WkHeadAnim) + TEXT(".") + FPackageName::GetShortName(WkHeadAnim) + TEXT("_C")))) { C->SetAnimInstanceClass(Anim); }
-				else { C->SetLeaderPoseComponent(Base); }
+				C->SetAnimInstanceClass(UWRFaceAnim::StaticClass());
+				C->AddTickPrerequisiteComponent(Base);
+				TArray<TWeakObjectPtr<USkeletalMeshComponent>>& Heads = RealFaces.FindOrAdd(Who);
+				Heads.RemoveAll([](const TWeakObjectPtr<USkeletalMeshComponent>& H) { return !H.IsValid(); });
+				Heads.Add(C);
 			}
 			else if (C != Base) { C->SetLeaderPoseComponent(Base); }
 			Made = C;
@@ -218,8 +223,64 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 		Keep(C);
 		RealCase = C;
 	}
+	if (USkeletalMeshComponent* Head = Cast<USkeletalMeshComponent>(Face))
+	{
+		// nobody here has anything to smile about
+		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance())) { A->Setup(WkLoad<UAnimSequence>(WkMood), Phase * 2.3f); }
+		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: the face of %s will not move."), *Who); }
+	}
 	PoseReal(Base, Who, false, false, Phase);
 	return Base;
+}
+
+void AWRDirector::BeginTalk(const FString& Who, const FString& File, const FString& Text)
+{
+	EndTalk();
+	if (Who.IsEmpty() || File.IsEmpty() || !bRealWreck) { return; }
+	TSharedPtr<FWRSpeech> S = MakeShared<FWRSpeech>();
+	if (S->Load(File, Text)) { Talk = S; TalkWho = Who; }
+}
+
+void AWRDirector::EndTalk()
+{
+	if (const TArray<TWeakObjectPtr<USkeletalMeshComponent>>* Heads = TalkWho.IsEmpty() ? nullptr : RealFaces.Find(TalkWho))
+	{
+		for (const TWeakObjectPtr<USkeletalMeshComponent>& H : *Heads) { if (UWRFaceAnim* A = H.IsValid() ? Cast<UWRFaceAnim>(H->GetAnimInstance()) : nullptr) { A->Speak(FWRMouth()); } }
+	}
+	Talk.Reset(); TalkWho.Reset(); TalkTime = 0.f;
+}
+
+/** How far left or right the voice is: where the head of the speaker is, seen from the camera. */
+float AWRDirector::VoicePan(const FString& Who) const
+{
+	if (Who.IsEmpty() || !Camera || SeqFade > 0.98f) { return 0.f; }
+	FVector At = Who == TEXT("radio") && RealBus && !SeqNamed.FindRef(TEXT("bus")).IsValid() ? RealExit().GetLocation() : FVector::ZeroVector;
+	if (Who == TEXT("radio") && RealBus) { At = RealExit().TransformPosition(FVector(-150, 0, 150)); }
+	if (const TArray<TWeakObjectPtr<USkeletalMeshComponent>>* Heads = RealFaces.Find(Who))
+	{
+		float Best = 5000.f; // the same person can be on the bus and at the wreck: the near one speaks
+		for (const TWeakObjectPtr<USkeletalMeshComponent>& H : *Heads)
+		{
+			if (!H.IsValid()) { continue; }
+			const FVector P = H->GetBoneLocation(TEXT("head")); const float Far = FVector::Dist(P, Camera->GetActorLocation());
+			if (Far < Best) { Best = Far; At = P; }
+		}
+	}
+	return At.IsZero() ? 0.f : 0.7f * FVector::DotProduct((At - Camera->GetActorLocation()).GetSafeNormal(), Camera->GetActorRightVector());
+}
+
+float AWRDirector::TalkLoud(const FString& Who) const { return Talk.IsValid() && Who == TalkWho ? Talk->At(TalkTime).Loud : 0.f; }
+
+void AWRDirector::TickTalk(float Dt)
+{
+	if (!Talk.IsValid()) { return; }
+	TalkTime += Dt;
+	const bool bDone = TalkTime > Talk->Length;
+	if (const TArray<TWeakObjectPtr<USkeletalMeshComponent>>* Heads = RealFaces.Find(TalkWho))
+	{
+		for (const TWeakObjectPtr<USkeletalMeshComponent>& H : *Heads) { if (UWRFaceAnim* A = H.IsValid() ? Cast<UWRFaceAnim>(H->GetAnimInstance()) : nullptr) { A->Speak(bDone ? FWRMouth() : Talk->At(TalkTime)); } }
+	}
+	if (bDone) { EndTalk(); }
 }
 
 bool AWRDirector::FaceLineUp(FVector& Pos, FRotator& Rot, float& FOV, float& Focus)
@@ -248,6 +309,11 @@ bool AWRDirector::FaceLineUp(FVector& Pos, FRotator& Rot, float& FOV, float& Foc
 		AddPointLight(G, FVector(-260, 60, 280), FLinearColor(0.8f, 0.88f, 1.f), 20.f, 2000.f, false);
 	}
 	if (!Who.Num()) { return false; }
+	{
+		// -WRSay=talk_mara_heads_down: the first one says this recording over and over
+		FString Say;
+		if (!Talk.IsValid() && FParse::Value(FCommandLine::Get(), TEXT("WRSay="), Say)) { BeginTalk(Who[0], FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Audio"), TEXT("Radio"), Say + TEXT(".wav")), TEXT("Heads down get your heads down")); }
+	}
 	Pos = O + FVector(Far, 0, Up); Rot = FRotator(0, 180, 0); FOV = 50.f; Focus = Far;
 	return true;
 }
@@ -311,6 +377,11 @@ USceneComponent* AWRDirector::AddRealVehicle(USceneComponent* Parent, const FStr
 		C->SetStaticMesh(Mesh);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetLightingChannels(true, true, false);
+		// parts of the driver's place in the bus have no material of their own and show a checkerboard: the matte plastic of the rest
+		const int32 Bare = C->GetMaterialIndex(TEXT("Default_Material")), Matte = C->GetMaterialIndex(TEXT("veh_plastic_matte"));
+		const int32 Sign = Id == TEXT("bus") ? C->GetMaterialIndex(TEXT("veh_sign")) : INDEX_NONE, Gloss = C->GetMaterialIndex(TEXT("veh_plastic_gloss"));
+		if (Sign != INDEX_NONE && Gloss != INDEX_NONE) { C->SetMaterial(Sign, C->GetMaterial(Gloss)); } // it does not go downtown
+		if (Bare != INDEX_NONE && Matte != INDEX_NONE) { C->SetMaterial(Bare, C->GetMaterial(Matte)); }
 		for (int32 i = 0; i < C->GetNumMaterials(); ++i)
 		{
 			UMaterialInterface* M = C->GetMaterial(i);
@@ -361,7 +432,7 @@ void AWRDirector::BuildRealCar(const FString& CarId)
 
 // ------------------------------------------------------------------ the place
 
-void AWRDirector::AddRealRoadTile(USceneComponent* Parent, float X, float Y)
+void AWRDirector::AddRealRoadTile(USceneComponent* Parent, float X, float Y, float Under)
 {
 	UStaticMesh* Mesh = WkLoad<UStaticMesh>(WreckArt[TEXT("road")].S());
 	if (!Mesh) { return; }
@@ -370,7 +441,7 @@ void AWRDirector::AddRealRoadTile(USceneComponent* Parent, float X, float Y)
 	C->SetupAttachment(Parent);
 	C->SetStaticMesh(Mesh);
 	// sunk into the snowfield, so snow lies over it and only the higher ground of the track shows through
-	C->SetRelativeLocation(FVector(X, Y, -21.f));
+	C->SetRelativeLocation(FVector(X, Y, -Under));
 	C->SetRelativeScale3D(FVector(WkRoadScale));
 	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	C->RegisterComponent();
@@ -538,11 +609,17 @@ void AWRDirector::BuildRealStage()
 		RealHazard->SetIntensity(2.6f);
 		// the one strong light of the scene: low, warm, from inside the bus, cut by the window frame
 		USpotLightComponent* Door = AddSpotLight(RealBus, FVector(455, -10, 175), FRotator(0, 0, 0), FLinearColor(1.f, 0.80f, 0.50f), 105.f, 2600.f, 50.f, true);
+		RealDoor = Door;
 		Door->SetSourceRadius(14.f);
 		Door->SetVolumetricScatteringIntensity(0.8f);
-		AddPointLight(RealBus, FVector(330, -20, 180), FLinearColor(1.f, 0.80f, 0.52f), 4.f, 700.f)->SetVolumetricScatteringIntensity(0.15f);
-		AddPointLight(RealBus, FVector(-100, -20, 200), FLinearColor(1.f, 0.78f, 0.52f), 3.f, 800.f)->SetVolumetricScatteringIntensity(0.15f);
+		RealInside.Reset();
+		RealInside.Add(AddPointLight(RealBus, FVector(330, -20, 180), FLinearColor(1.f, 0.80f, 0.52f), 4.f, 700.f));
+		RealInside.Add(AddPointLight(RealBus, FVector(-100, -20, 200), FLinearColor(1.f, 0.78f, 0.52f), 3.f, 800.f));
+		RealInside[0]->SetVolumetricScatteringIntensity(0.15f);
+		RealInside[1]->SetVolumetricScatteringIntensity(0.15f);
 	}
+	RealGlow = AddSpotLight(R, FVector(2500, -540, 190), (FVector(420, 60, 70) - FVector(2500, -540, 190)).Rotation(), FLinearColor(1.f, 0.9f, 0.72f), 0.f, 4200.f, 24.f, true);
+	RealGlow->SetSourceRadius(40.f);
 	// the snow is ten times brighter than a dark coat. This weak cold fill reaches only people and vehicles (lighting
 	// channel 1), so that the dark side of a face still reads and the night stays night
 	RealFill = NewObject<UDirectionalLightComponent>(this);
@@ -597,6 +674,7 @@ void AWRDirector::BuildRealStage()
 		{
 			At = FVector(Rng.FRandRange(150, 760), Rng.FRandRange(-60, 560), 0);
 			const FVector Local = RealExit().InverseTransformPosition(D.Origin + At);
+			if (FVector::Dist2D(At, FVector(523, 74, 0)) < 170.f) { continue; } // behind whoever helps the last one out
 			bool bFree = !(Local.X > -80 && Local.X < 640 && Local.Y > -190 && Local.Y < 190);
 			for (const FVector& Spot : D.Spots) { bFree = bFree && FVector::Dist2D(At, Spot) > 70.f; }
 			if (bFree) { break; }
@@ -619,6 +697,7 @@ void AWRDirector::BuildRealStage()
 		if (P.X > -1350 && P.X < 1950 && P.Y > -1650 && P.Y < 1000) { continue; }
 		if (FMath::Abs(P.Y - RoadY) < 800) { continue; }
 		if (FVector2D::Distance(P, FMath::ClosestPointOnSegment2D(P, LookA, LookB)) < 620) { continue; }
+		if (FVector2D::Distance(P, FMath::ClosestPointOnSegment2D(P, FVector2D(0, 0), FVector2D(4700, -960))) < 430) { continue; } // nor before the lights at the end of the opening
 		bool bTight = false;
 		for (const FVector2D& T : Trunks) { if (FVector2D::Distance(P, T) < 330) { bTight = true; break; } }
 		if (bTight) { continue; }
@@ -729,7 +808,6 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	TSharedPtr<FWRSequence> Out = MakeShared<FWRSequence>();
 	FWRSequence& S = *Out;
 	S.Name = TEXT("the wreck: bus crash");
-	S.Length = 52.f;
 	S.bTextShown = true;
 
 	bCaptureSeq = true;
@@ -739,7 +817,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	for (int32 i = 0; i < WkTiles; ++i)
 	{
 		USceneComponent* G = AddGroup(Land, FVector(-WkTiles * WkTile * 0.42f + i * WkTile, 0, 0));
-		AddRealRoadTile(G, 0, 0);
+		AddRealRoadTile(G, 0, 0, 60.f); // snowed under: nobody can see where the road is
 		for (int32 k = 0; k < 6; ++k)
 		{
 			const float Side = (k % 2) ? 1.f : -1.f;
@@ -754,7 +832,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	AddRealLamps(Bus, TEXT("bus"), 120.f, 1.2f, 0.f);
 	TArray<TWeakObjectPtr<UPointLightComponent>> Lamps;
 	for (int32 i = -2; i <= 2; ++i) { Lamps.Add(AddPointLight(Bus, FVector(i * 200.f, 0, 205), FLinearColor(1.f, 0.82f, 0.60f), 3.2f, 460.f)); }
-	AddPointLight(Bus, FVector(505, -55, 128), FLinearColor(1.f, 0.72f, 0.45f), 0.8f, 200.f); // the dashboard
+	AddPointLight(Bus, FVector(505, -55, 128), FLinearColor(1.f, 0.72f, 0.45f), 0.08f, 200.f); // the dashboard
 	// the glow on the lamps, for whoever looks into them
 	TArray<TWeakObjectPtr<USceneComponent>> Glows;
 	{
@@ -766,14 +844,16 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	// powder: thrown up by the wheels as it slides, and the white-out in front of the windscreen
 	struct FPowder { TWeakObjectPtr<UStaticMeshComponent> C; float Born, Life, Size0, Size1, Opacity; FVector P, V; };
 	TArray<FPowder> Spray, White;
-	const float Slide0 = 18.f, Slide1 = 22.3f;
+	const float Aisle = 5.f, Seats2 = 8.f, Driver = 14.8f, Road = 16.4f, Wheel0 = 19.9f, Pull = 20.45f, Slide0 = 21.4f, Slide1 = 24.8f;
 	const auto SlideAt = [O, Slide0](float T) -> FTransform
 	{
-		// it comes down the road, the rear steps out, it goes on sideways; the front end leads the way
-		const float U = T - Slide0, Yaw = -40.f * FMath::SmoothStep(0.3f, 3.5f, U);
-		const FVector Nose = O + FVector(-650.f + 1120.f * U - 105.f * U * U, -60.f * FMath::SmoothStep(1.f, 4.f, U), 0);
-		const FRotator Rot(0, Yaw, 5.f * FMath::SmoothStep(1.6f, 3.4f, U) + 1.2f * FMath::Sin(U * 7.f) * FMath::SmoothStep(0.8f, 2.f, U));
-		return FTransform(Rot, Nose - FRotator(0, Yaw, 0).Vector() * 330.f);
+		// it comes down the road at thirty kilometres an hour, the rear steps out, it goes on sideways to the edge, hardly slower;
+		// the right wheels drop off the road, and it is still going over when the picture cuts
+		const float U = T - Slide0, Yaw = -40.f * FMath::SmoothStep(0.3f, 3.1f, U), Off = FMath::SmoothStep(2.35f, 3.7f, U);
+		const FVector Nose = O + FVector(-650.f + 850.f * U - 12.f * U * U, 270.f * FMath::SmoothStep(0.7f, 3.5f, U), 0);
+		const float Roll = 6.f * FMath::SmoothStep(1.2f, 2.4f, U) + 1.2f * FMath::Sin(U * 7.f) * FMath::SmoothStep(0.8f, 2.f, U) + 34.f * Off * Off;
+		const FTransform Flat(FRotator(0, Yaw, 0), Nose - FRotator(0, Yaw, 0).Vector() * 330.f - FVector(0, 0, 45.f * Off));
+		return FTransform(FVector(0, -130, 0)) * FTransform(FRotator(0, 0, Roll)) * FTransform(FVector(0, 130, 0)) * Flat; // it goes over about its right wheels
 	};
 	{
 		FRandomStream Fly(5);
@@ -783,6 +863,15 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			const FTransform At = SlideAt(X.Born);
 			X.P = At.TransformPosition(FVector(i % 4 ? Fly.FRandRange(-560, -250) : 300.f, 130.f, 22.f));
 			X.V = FVector(Fly.FRandRange(250, 620), Fly.FRandRange(60, 330), Fly.FRandRange(60, 210));
+			X.C = AddPuff(Root, X.P, 100.f, 100.f, FLinearColor(0.24f, 0.28f, 0.36f), 0.f);
+			if (X.C.IsValid()) { X.C->SetVisibility(false); Spray.Add(X); }
+		}
+		// the bank: a wall of snow where the wheels go in
+		for (int32 i = 0; i < 34; ++i)
+		{
+			FPowder X; X.Born = Slide0 + 2.35f + i * 0.03f; X.Life = Fly.FRandRange(1.0f, 1.7f); X.Size0 = 90.f; X.Size1 = Fly.FRandRange(360, 720); X.Opacity = Fly.FRandRange(0.7f, 0.95f);
+			X.P = SlideAt(X.Born).TransformPosition(FVector(Fly.FRandRange(-480, 480), 140.f, 20.f));
+			X.V = FVector(Fly.FRandRange(300, 800), Fly.FRandRange(120, 480), Fly.FRandRange(220, 560));
 			X.C = AddPuff(Root, X.P, 100.f, 100.f, FLinearColor(0.24f, 0.28f, 0.36f), 0.f);
 			if (X.C.IsValid()) { X.C->SetVisibility(false); Spray.Add(X); }
 		}
@@ -800,7 +889,43 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		Key->SetVolumetricScatteringIntensity(0.f);
 	}
 	// it turns faster and faster, hits, and goes over onto its right side: that is how it lies in the snow afterwards
-	const float Hit = 24.7f, Black = 25.4f;
+	const float Hit = WkHit, Black = WkBlack;
+	const auto TiltAt = [Slide1, Hit](float T) { return T < Slide1 ? 0.f : 16.f + 68.f * FMath::Square(FMath::Clamp((T - Slide1) / (Hit - Slide1), 0.f, 1.f)); };
+	// straps on the rail, true to gravity while the bus is not; and what bursts in when it lands: glass and snow
+	TArray<TWeakObjectPtr<USceneComponent>> Straps;
+	for (int32 i = 0; i < 10; ++i)
+	{
+		USceneComponent* G = AddGroup(Bus, FVector(-170.f + 62.f * i, i % 2 ? 34.f : -34.f, 236.f));
+		const FLinearColor Dark(0.03f, 0.03f, 0.035f);
+		Box(G, FVector(0, 0, -11), FVector(3.2f, 0.7f, 22), Dark);
+		Box(G, FVector(0, 0, -23), FVector(9, 1.6f, 1.6f), Dark); Box(G, FVector(0, 0, -34), FVector(12, 1.6f, 1.6f), Dark);
+		Box(G, FVector(-5.2f, 0, -28.5f), FVector(1.6f, 1.6f, 11), Dark, FRotator(12, 0, 0)); Box(G, FVector(5.2f, 0, -28.5f), FVector(1.6f, 1.6f, 11), Dark, FRotator(-12, 0, 0));
+		Straps.Add(G);
+	}
+	struct FShard { TWeakObjectPtr<USceneComponent> C; FVector P, V; FRotator Spin; float Late; };
+	TArray<FShard> Shards;
+	TArray<FPowder> Burst;
+	{
+		FRandomStream Fly(17);
+		for (int32 i = 0; i < 130; ++i)
+		{
+			// two thirds come in from the side it lands on, the rest rain from the windows above
+			const bool bLow = i % 3 != 0;
+			FShard X; X.Late = Fly.FRandRange(0.f, 0.09f);
+			X.P = FVector(Fly.FRandRange(-330, 520), bLow ? 122.f : -122.f, Fly.FRandRange(125, 225));
+			X.V = FVector(Fly.FRandRange(-420, 120), bLow ? -Fly.FRandRange(250, 900) : Fly.FRandRange(150, 420), Fly.FRandRange(-160, 260));
+			X.Spin = FRotator(Fly.FRandRange(-900, 900), Fly.FRandRange(-900, 900), Fly.FRandRange(-900, 900));
+			USceneComponent* C = Box(Root, O + X.P, FVector(Fly.FRandRange(1.5f, 6.f), Fly.FRandRange(1.5f, 7.f), 0.4f), FLinearColor(0.55f, 0.66f, 0.72f));
+			if (C) { C->SetVisibility(false); X.C = C; Shards.Add(X); }
+		}
+		for (int32 i = 0; i < 16; ++i)
+		{
+			FPowder X; X.Born = Hit + 0.01f * (i % 6); X.Life = 0.9f; X.Size0 = 50.f; X.Size1 = Fly.FRandRange(240, 420); X.Opacity = Fly.FRandRange(0.6f, 0.9f);
+			X.P = O + FVector(-300.f + 52.f * i, 125.f, Fly.FRandRange(120, 220)); X.V = FVector(Fly.FRandRange(-260, 60), -Fly.FRandRange(260, 620), Fly.FRandRange(-60, 120));
+			X.C = AddPuff(Root, X.P, 100.f, 100.f, FLinearColor(0.7f, 0.74f, 0.8f), 0.f);
+			if (X.C.IsValid()) { X.C->SetVisibility(false); Burst.Add(X); }
+		}
+	}
 	const auto Throw = [&S, Hit](USceneComponent* C, const FVector& From, const FRotator& RotFrom, const FVector& By, const FRotator& Turn, float Late, float Takes)
 	{
 		FWRSeqMove M; M.T0 = Hit + Late; M.T1 = M.T0 + Takes; M.Comp = C; M.A = From; M.B = From + By; M.RA = RotFrom; M.RB = RotFrom + Turn;
@@ -824,6 +949,9 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	// bags on the empty seats: they fly
 	{
 		const TArray<FString> Bags = WreckArt[TEXT("luggage")].Strings();
+		{ // the first to go: off its seat and across the aisle before anything else moves
+			FWRSeqMove M; M.T0 = Hit - 0.95f; M.T1 = Hit; M.A = O + FVector(-92, 50, 78); M.B = O + FVector(-86, 108, 62); M.RB = FRotator(0, 40, 70); M.Comp = nullptr; S.Moves.Add(M);
+		}
 		const FVector BagAt[] = { FVector(-9, -53, 78), FVector(-92, 55, 78), FVector(-177, -53, 78), FVector(-252, -104, 78), FVector(75, -60, 78) };
 		for (int32 i = 0; i < UE_ARRAY_COUNT(BagAt) && Bags.Num(); ++i)
 		{
@@ -841,6 +969,13 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			C->SetLightingChannels(true, true, false);
 			C->RegisterComponent();
 			SeqParts.Add(C);
+			if (i == 0)
+			{
+				FWRSeqMove& First = S.Moves[S.Moves.IndexOfByPredicate([](const FWRSeqMove& M) { return !M.Comp.IsValid(); })];
+				First.Comp = G; First.A = O + BagAt[0]; First.B = O + BagAt[0] + FVector(10, 96, -14); First.RA = FRotator::ZeroRotator; First.RB = FRotator(-10, 30, 60);
+				Throw(G, First.B, First.RB, FVector(90, 40, 60), FRotator(-70, 50, 95), 0.f, 0.4f);
+				continue;
+			}
 			Throw(G, O + BagAt[i], FRotator::ZeroRotator, FVector(70.f + 25.f * i, 105.f - BagAt[i].Y, 45.f + 18.f * (i % 3)), FRotator(-70.f, 50.f, 95.f), 0.02f * i, 0.36f + 0.05f * (i % 3));
 		}
 	}
@@ -848,29 +983,48 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	SeqNamed.Add(TEXT("bus"), Bus);
 	SnowBus = Bus;
 
-	AddOpeningSubs(S, true);
-	const float Crash = 25.1f;
-	AddRadioSubs(S, Crash);
+	// Everything that is said, and when. Nobody tells the story: it is only what the people on the bus say, and the radio
+	Say(S, TEXT("talk_toby_like_this"), Aisle + 1.f);
+	{ const float E = Say(S, TEXT("talk_irene_forty_years"), Seats2 + 0.22f); Say(S, TEXT("talk_dale_too_fast"), E + 0.8f); }
+	Say(S, TEXT("talk_walt_road"), Road + 0.5f);
+	Say(S, TEXT("talk_walt_hold_on"), Pull - 0.05f); // carries across the cut to the outside
+	Say(S, TEXT("talk_mara_heads_down"), Slide1 + 0.15f);
+	Say(S, TEXT("talk_toby_hello"), Hit + 1.2f);
+	{ const float E = Say(S, TEXT("talk_mara_feel_hands"), WkBack + 0.9f); const float F = Say(S, TEXT("talk_mara_unclip"), E + 0.9f); Say(S, TEXT("talk_dale_glass_out"), F + 0.5f); }
+	Say(S, TEXT("wreck_1"), WkOut + 1.6f);
+	{ const float E = Say(S, TEXT("wreck_2"), 49.4f); Say(S, TEXT("talk_dale_what"), E + 0.7f); }
+	Say(S, TEXT("talk_vivian_case"), 59.2f);
+	Say(S, TEXT("wreck_4"), 62.2f);
+	{ const float E = Say(S, TEXT("wreck_3"), 66.4f); Say(S, TEXT("talk_mara_count"), E + 0.6f); }
+	Say(S, TEXT("talk_mara_forty_one"), 75.2f);
+	Say(S, TEXT("talk_toby_take_hand"), 78.9f);
+	{ const float E = Say(S, TEXT("talk_irene_driver"), 82.6f); const float F = Say(S, TEXT("talk_dale_wheel"), E + 0.8f); Say(S, TEXT("talk_mara_breathing"), F + 0.6f); }
+	{ const float E = Say(S, TEXT("wreck_5"), 92.2f); const float F = Say(S, TEXT("talk_irene_turn_on"), E + 1.5f); Say(S, TEXT("talk_toby_didnt_touch"), F + 0.8f); }
+	{ const float E = Say(S, TEXT("talk_vivian_lights"), WkLurch + 2.6f); S.Length = Say(S, TEXT("talk_dale_nobody_wave"), E + 0.8f) + 1.1f; }
+	S.Subs.Sort([](const FWRSeqSub& A, const FWRSeqSub& B) { return A.T0 < B.T0; });
 
 	// headlights coming through the pines; down the aisle; the driver; the slide, from outside; the roll, from
 	// inside; then the wreck, seen from the snow with the world on its side
 	S.Cams.Add(WkCut(0.f, O + FVector(2700, -520, 330), O + FVector(1550, -460, 240), O + FVector(100, 40, 170), O + FVector(100, 20, 170), 38.f));
-	S.Cams.Add(WkCut(6.9f, O + FVector(-420, 4, 200), O + FVector(-345, 4, 198), O + FVector(700, -10, 150), O + FVector(700, -10, 150), 72.f, 0.25f));
-	S.Cams.Add(WkCut(10.7f, O + FVector(512, 12, 178), O + FVector(507, 6, 177), O + FVector(438, -88, 160), O + FVector(437, -88, 160), 62.f, 0.3f));
+	S.Cams.Add(WkCut(Aisle, O + FVector(-420, 4, 200), O + FVector(-375, 4, 198), O + FVector(700, -10, 150), O + FVector(700, -10, 150), 68.f, 0.25f));
+	// from the front: who said that, and who answers
+	S.Cams.Add(WkCut(Seats2, O + FVector(120, 8, 168), O + FVector(108, 2, 166), O + FVector(-40, -86, 148), O + FVector(-46, -82, 148), 44.f, 0.3f));
+	S.Cams.Add(WkCut(Driver, O + FVector(512, 12, 178), O + FVector(507, 6, 177), O + FVector(438, -88, 160), O + FVector(437, -88, 160), 62.f, 0.3f));
 	// over his shoulder: nothing but white; then the wheel goes over
-	S.Cams.Add(WkCut(13.f, O + FVector(388, -22, 186), O + FVector(404, -28, 182), O + FVector(900, -60, 118), O + FVector(900, -60, 118), 70.f, 0.5f));
-	S.Cams.Add(WkCut(16.2f, O + FVector(538, 16, 170), O + FVector(531, 6, 168), O + FVector(462, -84, 146), O + FVector(462, -84, 146), 78.f, 1.3f, 0.f, -5.f));
+	S.Cams.Add(WkCut(Road, O + FVector(388, -22, 186), O + FVector(404, -28, 182), O + FVector(900, -60, 118), O + FVector(900, -60, 118), 70.f, 0.5f));
+	S.Cams.Add(WkCut(Wheel0, O + FVector(538, 16, 170), O + FVector(531, 6, 168), O + FVector(462, -84, 146), O + FVector(462, -84, 146), 78.f, 1.3f, 0.f, -5.f));
 	// locked, low, at the edge of the road
 	S.Cams.Add(WkCut(Slide0, O + FVector(3000, 700, 52), O + FVector(3000, 700, 52), O + FVector(1500, 40, 125), O + FVector(1500, 40, 125), 50.f));
-	S.Cams.Add(WkCut(Slide1, O + FVector(-380, 6, 198), O + FVector(-360, 12, 194), O + FVector(700, 0, 160), O + FVector(700, 110, 130), 74.f, 1.7f, 0.f, -34.f));
+	S.Cams.Add(WkCut(Slide1, O + FVector(-380, 6, 198), O + FVector(-360, 12, 194), O + FVector(700, 0, 160), O + FVector(700, 60, 140), 74.f, 1.7f, -16.f, -84.f));
 	S.Cams.Last().RollEase = 1;
-	S.Cams.Add(WkCut(Hit, O + FVector(-360, 12, 194), O + FVector(-338, 34, 176), O + FVector(700, 110, 130), O + FVector(700, 90, 95), 74.f, 2.2f, -34.f, -86.f));
+	S.Cams.Add(WkCut(Hit, O + FVector(-360, 12, 194), O + FVector(-338, 40, 176), O + FVector(700, 60, 140), O + FVector(700, 90, 110), 74.f, 2.2f, -84.f, -92.f));
 	S.Cams.Last().RollEase = 2;
-	S.Cams.Last().Jolt = 1.f;
+	S.Cams.Last().Jolt = 1.8f;
 	S.Cams.Add(WkCut(Black, O + FVector(-380, 6, 198), O + FVector(-380, 6, 198), O + FVector(700, 0, 160), O + FVector(700, 0, 160), 74.f));
 
 	bCaptureSeq = true;
 	FarLights.Reset();
+	bCarComes = true;
 	bBusHome = false;
 	for (int32 i = 0; i < 4; ++i)
 	{
@@ -883,13 +1037,49 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	// nobody is ever switched on or moved while the camera looks. One clock and one pace for all, because the movements are
 	// timed against each other (tools/anim/leave_bus.js). Walt stays behind the wheel
 	RealLeavers.Reset();
-	const float Wake = 27.2f, Rate = 1.06f;
+	const float Wake = WkWake, Rate = WkRate;
 	AddLeaver(TEXT("dale"), TEXT("dale_out"), Wake, Rate, false, 0.72f);
 	AddLeaver(TEXT("toby"), TEXT("toby_out"), Wake, Rate, false, 0.8f);
 	AddLeaver(TEXT("vivian"), TEXT("vivian_out"), Wake, Rate, true, 0.7f);
 	AddLeaver(TEXT("mara"), TEXT("mara_out"), Wake, Rate, false, 0.7f);
-	AddLeaver(TEXT("irene"), TEXT("irene_out"), Wake, Rate, true, 0.6f);
-	S.Tick = [this, Lamps, Hit, Bus, Bodies, Spray, White, Glows, SlideAt, Slide0, Slide1, O, SideKey](float T)
+	AddLeaver(TEXT("irene"), TEXT("irene_out"), Wake + 3.f, Rate, true, 0.6f);
+	for (FRealLeaver& L : RealLeavers)
+	{
+		if (L.Who == TEXT("dale")) { L.Pause0 = 55.2f; L.Pause1 = 57.8f; } // stops at the radio's half a sentence
+		if (L.Who == TEXT("mara")) { L.Pause0 = 75.1f; L.Pause1 = 77.7f; }
+		if (L.Who == TEXT("toby")) { L.Spot = RealExit().TransformPosition(FVector(178, 112, 0)); } // near the way out, to help the last one
+	}
+	{
+		// the ones who do not get up, in the half dark; and a little light for a face that leans in to you
+		bCaptureSeq = true;
+		const FTransform Exit = RealExit();
+		static const TCHAR* Still[] = { TEXT("rider1"), TEXT("rider3") };
+		const FVector StillAt[] = { FVector(-196, -96, 0), FVector(-470, -70, 0) };
+		for (int32 i = 0; i < 2; ++i)
+		{
+			USceneComponent* G = AddGroup(Root, Exit.TransformPosition(StillAt[i]), FRotator(0, Exit.Rotator().Yaw + (i ? 160.f : 40.f), 0));
+			USkeletalMeshComponent* Base = AddRealPerson(G, Still[i], 3.f + i);
+			if (!Base) { continue; }
+			SetupMoveAnim(Base, Still[i]);
+			FWRMoveState St; St.Move = RealMove(TEXT("still_lie")); St.MoveWeight = St.Move.IsValid() ? 1.f : 0.f; St.bMirror = i == 1; St.Clock = 0.4f;
+			if (UWRMoveAnim* A = Cast<UWRMoveAnim>(Base->GetAnimInstance())) { A->Set(St); }
+			G->SetVisibility(false, true);
+			WkCue(S, Black + 0.2f, [G = TWeakObjectPtr<USceneComponent>(G)]() { if (G.IsValid()) { G->SetVisibility(true, true); } });
+		}
+		UPointLightComponent* Near = AddPointLight(Root, Exit.TransformPosition(FVector(-345, 62, 172)), FLinearColor(1.f, 0.80f, 0.58f), 0.f, 260.f);
+		Near->SetSourceRadius(18.f); Near->SetVolumetricScatteringIntensity(0.f);
+		WkCue(S, Black + 0.2f, [Near = TWeakObjectPtr<UPointLightComponent>(Near)]() { if (Near.IsValid()) { Near->SetIntensity(0.42f); } });
+		WkCue(S, WkOut, [Near = TWeakObjectPtr<UPointLightComponent>(Near)]() { if (Near.IsValid()) { Near->SetIntensity(0.f); } });
+		bCaptureSeq = false;
+	}
+	const TSharedRef<TArray<float>> Turned = MakeShared<TArray<float>>(); Turned->SetNumZeroed(UE_ARRAY_COUNT(Riders));
+	const TSharedRef<float> TurnedAt = MakeShared<float>(0.f);
+	// the storm between you and everything: torn sheets of blown snow, the same in every shot out of doors
+	TArray<TWeakObjectPtr<UStaticMeshComponent>> Haze;
+	bCaptureSeq = true;
+	for (int32 i = 0; i < 46; ++i) { if (UStaticMeshComponent* C = AddPuff(Root, O, 100.f, 100.f, FLinearColor(0.2f, 0.23f, 0.3f), 0.f)) { C->SetVisibility(false); Haze.Add(C); } }
+	bCaptureSeq = false;
+	S.Tick = [this, Haze, Lamps, Hit, Bus, Bodies, Spray, White, Glows, SlideAt, Slide0, Slide1, O, SideKey, Straps, Shards, Burst, TiltAt, Turned, TurnedAt, Seats2, Driver, Pull, Road](float T)
 	{
 		const FVector Eye = Camera ? Camera->GetActorLocation() : FVector::ZeroVector;
 		const auto Face = [&Eye](USceneComponent* C, float Turn)
@@ -902,6 +1092,32 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			if (UMaterialInstanceDynamic* Mid = Cast<UMaterialInstanceDynamic>(C->GetMaterial(0))) { Mid->SetVectorParameterValue(TEXT("TintColorAndOpacity"), FLinearColor(Col.R, Col.G, Col.B, A)); }
 		};
 		const bool bSlide = T >= Slide0 && T < Slide1;
+		{
+			const FTransform Way = RealExit();
+			const bool bDrive = T < WkBlack, bScroll = bDrive && !bSlide;
+			const FVector Blow = bScroll ? FVector(-1500, 120, -40) : FVector(-560, -230, -40);
+			for (int32 i = 0; i < Haze.Num(); ++i)
+			{
+				UStaticMeshComponent* C = Haze[i].Get();
+				if (!C) { continue; }
+				// each has its place in a box that goes with the camera and wraps round
+				const auto Wrap = [](double X, double Half) { return FMath::Fmod(FMath::Fmod(X, Half * 2) + Half * 2, Half * 2) - Half; };
+				const FVector Seed(FMath::Frac(i * 0.754877f) * 4000.f, FMath::Frac(i * 0.569840f) * 3200.f, FMath::Frac(i * 0.324717f) * 700.f);
+				const FVector P = Eye + FVector(Wrap(Seed.X + Blow.X * T - Eye.X, 2000), Wrap(Seed.Y + Blow.Y * T - Eye.Y, 1600), Wrap(Seed.Z + Blow.Z * T, 350) + 120);
+				const FVector To = P - Eye;
+				const float Size = 320.f + 380.f * FMath::Frac(i * 0.41f), Far = To.Size();
+				float A = (0.10f + 0.14f * FMath::Frac(i * 0.27f)) * FMath::SmoothStep(bDrive ? 260.f : 640.f, bDrive ? 700.f : 1050.f, Far) * (1.f - FMath::SmoothStep(1500.f, 1950.f, Far));
+				if (bDrive && Bus) { const FVector In = Bus->GetComponentTransform().InverseTransformPosition(P); if (FMath::Abs(In.X) < 640.f && FMath::Abs(In.Y) < 210.f) { A = 0.f; } }
+				if (!bDrive) { const FVector In = Way.InverseTransformPosition(P); const float Off = FVector2D(FMath::Max3(In.X - 60.0, -1250.0 - In.X, 0.0), FMath::Max(FMath::Abs(In.Y) - 150.0, 0.0)).Size(); A *= FMath::SmoothStep(Size * 0.55f, Size * 0.95f, Off); } // it must not cut through the wreck
+				const bool bOn = A > 0.004f && P.Z > -40.f + (bDrive ? O.Z : Way.GetLocation().Z);
+				if (C->GetVisibleFlag() != bOn) { C->SetVisibility(bOn); }
+				if (!bOn) { continue; }
+				C->SetWorldLocation(P); C->SetWorldScale3D(FVector(Size * 1.7f / 100.f, Size / 100.f, 1.f));
+				Thick(C, FLinearColor(0.17f, 0.20f, 0.27f), A);
+				// lying along the wind
+				C->SetWorldRotation(FRotationMatrix::MakeFromZX(-To, Blow).Rotator());
+			}
+		}
 		if (Bus && T < Hit) { Bus->SetWorldTransform(bSlide ? SlideAt(T) : FTransform(O)); }
 		if (SideKey) { SideKey->SetIntensity(bSlide ? 420.f : 0.f); }
 		for (const TWeakObjectPtr<USceneComponent>& G : Glows)
@@ -928,14 +1144,37 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			Thick(C, FLinearColor(0.33f, 0.38f, 0.49f), X.Opacity * FMath::SmoothStep(0.f, 0.12f, A) * FMath::Square(1.f - A));
 			Face(C, i * 1.7f);
 		}
+		for (int32 i = 0; i < Straps.Num(); ++i)
+		{
+			const float Over = T > Hit ? 84.f + 40.f * FMath::Exp(-5.f * (T - Hit)) * FMath::Sin(26.f * (T - Hit)) : TiltAt(T);
+			if (Straps[i].IsValid()) { Straps[i]->SetRelativeRotation(FRotator(5.f * FMath::Sin(T * 2.3f + i), 0, -Over + 4.f * FMath::Sin(T * 3.1f + i * 0.7f))); }
+		}
+		for (const FShard& X : Shards)
+		{
+			const float U = T - Hit - X.Late;
+			if (!X.C.IsValid()) { continue; }
+			const bool bOn = U > 0.f && T < WkBlack;
+			if (X.C->GetVisibleFlag() != bOn) { X.C->SetVisibility(bOn); }
+			if (bOn) { X.C->SetWorldLocationAndRotation(O + X.P + X.V * U + FVector(0, 490.f * U * U, 0), X.Spin * U); }
+		}
+		for (int32 i = 0; i < Burst.Num(); ++i)
+		{
+			const FPowder& X = Burst[i]; UStaticMeshComponent* C = X.C.Get();
+			if (!C) { continue; }
+			const float A = (T - X.Born) / X.Life; const bool bOn = A > 0.f && T < WkBlack;
+			if (C->GetVisibleFlag() != bOn) { C->SetVisibility(bOn); }
+			if (!bOn) { continue; }
+			C->SetWorldLocation(X.P + X.V * (T - X.Born)); C->SetWorldScale3D(FVector(FMath::Lerp(X.Size0, X.Size1, FMath::Sqrt(A)) / 100.f));
+			Thick(C, FLinearColor(0.26f, 0.29f, 0.34f), 0.5f * X.Opacity * FMath::SmoothStep(0.f, 0.12f, A) * FMath::SmoothStep(90.f, 230.f, (float)FVector::Dist(C->GetComponentLocation(), Eye))); Face(C, i * 1.3f); // never so close that its edge shows
+		}
 		// banks of snow coming at the glass, faster and thicker
-		const float Deep = FMath::SmoothStep(10.5f, 14.f, T);
+		const float Deep = FMath::SmoothStep(Driver - 1.f, Road + 1.6f, T);
 		for (int32 i = 0; i < White.Num(); ++i)
 		{
 			const FPowder& X = White[i];
 			UStaticMeshComponent* C = X.C.Get();
 			if (!C) { continue; }
-			const bool bOn = T > 10.7f && T < Slide0;
+			const bool bOn = T > Driver && T < Slide0;
 			if (C->GetVisibleFlag() != bOn) { C->SetVisibility(bOn); }
 			if (!bOn) { continue; }
 			const float A = FMath::Frac(X.Born + T * 0.62f);
@@ -949,7 +1188,22 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			UWRSitAnim* A = Bodies[i].IsValid() ? Cast<UWRSitAnim>(Bodies[i]->GetAnimInstance()) : nullptr;
 			if (!A) { continue; }
 			const float Late = Hit + 0.05f + 0.03f * (i % 4);
-			const float Wheel = FMath::SmoothStep(16.75f, 17.f, T) - 1.7f * FMath::SmoothStep(17.35f, 17.6f, T);
+			const float Wheel = FMath::SmoothStep(Pull, Pull + 0.25f, T) - 1.7f * FMath::SmoothStep(Pull + 0.6f, Pull + 0.85f, T);
+			{
+				// heads turn to whoever speaks; when it goes over, everybody hangs to the low side, and goes down when Mara shouts
+				static const float ToRight[] = { 0.f, 62.f, -48.f, 24.f, -50.f, 14.f, 8.f, 0.f, 0.f, -40.f };
+				float Want = i == 4 ? 34.f : 0.f; // the boy looks out of his window
+				if (i == 1 && T > 6.7f && T < 11.6f) { Want = T < 9.6f || T > 10.4f ? ToRight[1] : 30.f; }
+				if (i == 4 && T > 7.4f && T < 11.f) { Want = ToRight[4]; }
+				if (i == 2 && T > 10.4f && T < 13.f) { Want = ToRight[2]; }
+				if (i == 3 && T > 9.f && T < 12.2f) { Want = ToRight[3]; }
+				if (i == 9 && T > 13.2f && T < 15.f) { Want = ToRight[9]; }
+				float& Is = (*Turned)[i];
+				Is = FMath::FInterpTo(Is, Want, FMath::Clamp(T - *TurnedAt, 0.f, 0.1f), 2.6f + 0.3f * (i % 3));
+				A->LookAt(Is, 6.f * TalkLoud(Riders[i]));
+				const float Mine = 0.09f * ((i * 5) % 7), Over = FMath::SmoothStep(4.f, 62.f, TiltAt(T + 0.25f - Mine));
+				A->Hang(Over * (i == 0 ? 0.7f : 1.f), i == 0 ? 0.f : FMath::SmoothStep(Slide1 + 0.75f + Mine, Slide1 + 1.35f + Mine, T) * (i == 2 ? 0.35f : i % 4 == 3 ? 0.6f : 1.f) * (1.f - FMath::SmoothStep(Hit, Hit + 0.15f, T)));
+			}
 			if (i == 0 && Bus)
 			{
 				// the rim of the wheel in the model of the bus: its middle, its slope, its size; the wrists sit a hand behind it
@@ -958,6 +1212,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			}
 			A->Act(i == 0 ? Wheel : 0.f, (i == 0 ? 0.6f : 1.f) * FMath::SmoothStep(Late, Late + 0.22f, T));
 		}
+		*TurnedAt = T;
 		// the lamps stutter and go out
 		const float On = T < Hit ? 1.f : T > Hit + 0.5f ? 0.f : (FMath::Sin((T - Hit) * 71.f) + FMath::Sin((T - Hit) * 43.f) > 0.f ? 1.2f : 0.12f);
 		for (const TWeakObjectPtr<UPointLightComponent>& L : Lamps) { if (L.IsValid()) { L->SetIntensity(3.2f * On); } }
@@ -966,68 +1221,103 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	{
 		const FTransform Exit = RealExit();
 		const auto At = [&](float F, float Side, float Z) { return Exit.TransformPosition(FVector(F, Side, Z)); };
-		// a hand out of the dark; back with him as he drags himself out; from the side; the case; the nurse; the last; all of them
-		// hanging in the seat belt: the others below you in the light, the way out behind them
-		S.Cams.Add(WkCut(29.f, At(-352, 6, 158), At(-340, 10, 154), At(-95, 34, 34), At(-90, 34, 32), 64.f, 0.25f, 24.f, 17.f));
-		S.Cams.Add(WkCut(31.8f, At(128, -28, 34), At(120, -24, 36), At(-80, 38, 36), At(-80, 38, 50), 47.f, 0.2f));
-		S.Cams.Add(WkCut(35.6f, At(120, -24, 36), At(335, -34, 40), At(-80, 38, 50), At(95, 28, 52), 47.f, 0.2f));
-		S.Cams.Add(WkCut(42.f, At(270, -430, 78), At(300, -410, 90), At(70, 10, 82), At(140, 10, 96), 48.f, 0.25f));
-		S.Cams.Add(WkCut(49.6f, At(70, 190, 60), At(125, 258, 88), At(-60, 28, 76), At(116, 31, 90), 57.f, 0.25f));
-		S.Cams.Add(WkCut(57.2f, At(85, -170, 62), At(127, -160, 59), At(-30, 25, 92), At(60, 28, 74), 50.f, 0.25f));
-		S.Cams.Add(WkCut(62.f, At(127, -160, 59), At(165, -150, 56), At(60, 28, 74), At(83, 30, 73), 50.f, 0.25f));
-		S.Cams.Add(WkCut(66.4f, At(62, 192, 46), At(100, 222, 70), At(-34, 28, 48), At(28, 30, 78), 52.f, 0.25f));
-		S.Cams.Add(WkCut(71.6f, W + FVector(-340, 95, 146), W + FVector(-235, 100, 144), W + FVector(430, 170, 112), W + FVector(430, 165, 112), 50.f, 0.2f));
-		S.Cams.Add(WkCut(WkLurch, W + FVector(-235, 100, 144), W + FVector(-228, 100, 144), W + FVector(430, 165, 112), W + FVector(430, 150, 110), 50.f, 0.5f));
+		// hanging in the belt: Mara leans in and speaks to you, the others in the light behind her, the way out behind them
+		S.Cams.Add(WkCut(WkBack - 0.6f, At(-352, 6, 158), At(-342, 9, 154), At(-255, 18, 104), At(-250, 18, 100), 58.f, 0.25f, 17.f, 9.f));
+		// a hand out of the dark; back with him as he drags himself out; from the side; he stops at the radio; the case
+		S.Cams.Add(WkCut(WkOut, At(128, -28, 34), At(120, -24, 36), At(-80, 38, 36), At(-80, 38, 50), 47.f, 0.2f));
+		S.Cams.Add(WkCut(44.8f, At(120, -24, 36), At(320, -34, 42), At(-80, 38, 50), At(95, 28, 60), 47.f, 0.2f));
+		S.Cams.Add(WkCut(50.55f, At(334, -190, 104), At(322, -180, 118), At(86, 20, 90), At(120, 36, 142), 46.f, 0.25f));
+		S.Cams.Add(WkCut(55.5f, At(48, 216, 160), At(54, 211, 160), At(160, 88, 154), At(163, 91, 154), 48.f, 0.25f));
+		S.Cams.Add(WkCut(58.f, At(262, -124, 92), At(292, -112, 122), At(-40, 28, 110), At(118, 31, 120), 47.f, 0.25f));
+		// he hears "stay with your vehicles", and looks at his
+		S.Cams.Add(WkCut(61.9f, At(208, 172, 156), At(214, 177, 156), At(286, 260, 158), At(286, 260, 158), 47.f, 0.2f));
+		// the nurse: out, on her knees, counting; then the number, looking at the bus
+		S.Cams.Add(WkCut(65.3f, At(264, -62, 106), At(260, -60, 106), At(-4, 27, 122), At(62, 24, 128), 47.f, 0.25f));
+		S.Cams.Add(WkCut(67.1f, At(260, -60, 106), At(252, -54, 92), At(62, 24, 128), At(112, 27, 78), 47.f, 0.25f));
+		S.Cams.Add(WkCut(68.7f, At(252, -54, 92), At(246, -48, 88), At(112, 27, 78), At(116, 28, 82), 47.f, 0.25f));
+		S.Cams.Add(WkCut(71.f, At(252, -22, 90), At(262, -10, 134), At(116, 38, 82), At(130, 36, 144), 47.f, 0.2f));
+		S.Cams.Add(WkCut(74.6f, At(262, 44, 150), At(258, 34, 150), At(110, 29, 146), At(124, 14, 146), 38.f, 0.2f));
+		// the last one, and the boy's hand
+		S.Cams.Add(WkCut(77.9f, At(356, 176, 112), At(342, 166, 130), At(104, 60, 88), At(128, 60, 122), 50.f, 0.25f));
+		S.Cams.Add(WkCut(82.3f, At(330, -96, 148), At(318, -88, 148), At(120, 22, 142), At(150, 14, 144), 36.f, 0.2f));
+		S.Cams.Add(WkCut(85.3f, At(342, 128, 156), At(336, 134, 156), At(290, 257, 154), At(290, 257, 154), 40.f, 0.2f));
+		S.Cams.Add(WkCut(88.f, At(338, -22, 150), At(334, -30, 150), At(270, -131, 143), At(270, -131, 143), 38.f, 0.2f));
+		// the one they are talking about
+		{ const FTransform B = RealBus->GetComponentTransform(); const FVector Eye = B.TransformPosition(FVector(676, 18, 168)), Eye1 = B.TransformPosition(FVector(664, 12, 164)), Him = At(-142, 4, 214); S.Cams.Add(WkCut(90.7f, Eye, Eye1, Him, Him, 34.f, 0.2f)); }
+		S.Cams.Add(WkCut(93.3f, W + FVector(-92, 56, 145), W + FVector(-70, 52, 145), W + FVector(430, 84, 122), W + FVector(430, 80, 122), 58.f, 0.2f));
+		S.Cams.Add(WkCut(96.6f, At(420, 40, 112), At(410, 42, 112), At(180, 54, 121), At(180, 54, 121), 53.f, 0.2f));
+		S.Cams.Add(WkCut(100.7f, W + FVector(-64, 50, 145), W + FVector(-52, 47, 145), W + FVector(430, 78, 122), W + FVector(430, 70, 122), 58.f, 0.2f));
+		S.Cams.Add(WkCut(WkLurch, W + FVector(-52, 47, 145), W + FVector(-30, 42, 145), W + FVector(430, 70, 122), W + FVector(430, 50, 122), 58.f, 0.45f));
 		S.Cams.Last().Jolt = 0.22f;
 	}
-	S.Length = WkLurch + 1.75f;
 
 	WkFade(S, 0.f, 1.8f, 1.f, 0.f);
-	WkFade(S, Black - 0.08f, Black, 0.f, 1.f);
-	WkFade(S, 29.f, 31.5f, 1.f, 0.f);
-	WkFade(S, WkLurch + 1.55f, WkLurch + 1.6f, 0.f, 1.f);
+	WkFade(S, Black, Black + 0.01f, 0.f, 1.f); // on the blow, not after it
+	WkFade(S, WkBack - 0.3f, WkBack + 0.9f, 1.f, 0.f);
+	WkFade(S, S.Length - 0.12f, S.Length - 0.08f, 0.f, 1.f);
 	WkCue(S, 0.f, [this]()
 	{
-		bSeqScroll = true; SnowTarget = 0.35f; FogTarget = 0.02f;
-		if (Audio) { Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 0.85f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.45f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
+		bSeqScroll = true; bRealStorm = true; SnowAmount = SnowTarget = 1.f; FogTarget = 0.035f;
+		if (Audio) { Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 0.7f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.45f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
 	});
-	WkCue(S, 12.6f, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind3"), 0.8f); } });
+	WkCue(S, Driver, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind3"), 0.7f); } });
 	WkCue(S, Slide0, [this]() { bSeqScroll = false; if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.6f); } });
+	WkCue(S, Slide0 + 2.4f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("bank"), 0.65f); } }, true); // the snowbank
 	WkCue(S, Slide1, [this]() { bSeqScroll = true; });
-	WkCue(S, Slide1, [this]() { if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.5f); } }, true);
-	WkCue(S, 16.75f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("door"), 0.5f); } }, true);
-	for (const float T : { 26.6f, 29.4f, 32.3f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("breath"), 0.8f); } }, true); }
-	WkCue(S, Hit - 0.1f, [this]() { if (Audio) { Audio->StopOnce(); Audio->PlayOnce(TEXT("crash_bus"), 1.f); } }, true); // the whole crash, from the hit to the last thing that falls
+	WkCue(S, Slide1, [this]() { if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.5f); } }, true); // the same slide, from inside
+	WkCue(S, Pull, [this]() { if (Audio) { Audio->PlayOnce(TEXT("door"), 0.5f); } }, true);
+	WkCue(S, Hit - 0.9f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("door"), 0.6f); } }, true);
+	WkCue(S, Hit, [this, Bus]()
+	{
+		if (!Bus) { return; }
+		TArray<USceneComponent*> Parts; Bus->GetChildrenComponents(true, Parts); // every window goes
+		for (USceneComponent* P : Parts) { const UStaticMeshComponent* C = Cast<UStaticMeshComponent>(P); if (C && C->GetStaticMesh() && C->GetStaticMesh()->GetName().Contains(TEXT("_Trans"))) { P->SetVisibility(false); } }
+	});
+	WkCue(S, Hit - 0.1f, [this]() { if (Audio) { Audio->StopOnce(); Audio->LiftDuck(); Audio->PlayOnce(TEXT("crash_bus"), 1.45f); } }, true); // the whole crash, from the hit to the last thing that falls
 	WkCue(S, Hit, [this]() { bSeqScroll = false; if (Audio) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); } });
-	WkCue(S, Black + 0.6f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true);
-	WkCue(S, 29.f, [this, Bus, Land]() { Bus->SetVisibility(false, true); Land->SetVisibility(false, true); FogTarget = 0.035f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.8f); } });
+	WkCue(S, Black + 0.5f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true); // carries on into the picture
+	for (const float T : { Black + 0.9f, WkBack + 0.4f, 38.4f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("breath"), 0.6f); } }, true); }
+	WkCue(S, Black + 0.2f, [this, Bus, Land]() { Bus->SetVisibility(false, true); Land->SetVisibility(false, true); });
+	// from here on it is quiet between the voices
+	WkCue(S, WkBack, [this]() { SnowTarget = 1.f; FogTarget = 0.04f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.22f); } });
+	WkCue(S, Hit + 1.f, [this]() { SnowRun = FVector(-520, -260, 0); });
+	WkCue(S, WkOut, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.36f); } });
+	WkCue(S, WkOut + 0.3f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, TEXT("radio"), 0.35f); } });
+	WkCue(S, 95.4f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); } });
 	// the wreck settles, and everybody hears it
 	WkCue(S, WkLurch, [this]() { if (Audio) { Audio->PlayOnce(TEXT("settle"), 1.f); } }, true);
 	// the engine, cooling
-	for (const float T : { 27.6f, 28.3f, 29.4f, 30.1f, 31.5f, 32.6f, 34.4f, 36.1f, 38.6f, 42.4f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("a_metal"), 0.35f); } }, true); }
-	// hands and feet in the snow
-	for (const float T : { 30.2f, 31.2f, 34.6f, 37.4f, 38.9f, 41.8f, 43.2f, 44.f, 45.6f, 46.9f, 48.f, 48.9f, 50.6f, 51.9f, 53.1f, 54.4f, 55.3f, 57.4f, 58.6f, 60.1f, 61.4f, 64.f, 66.3f, 67.2f, 68.1f, 69.3f, 72.f, 73.8f, 75.2f }) { WkCue(S, T, [this, T]() { if (Audio) { Audio->PlayOnce(FMath::Frac(T * 5.f) < 0.5f ? TEXT("step1") : TEXT("step2"), 0.5f); } }, true); }
+	for (const float T : { 30.9f, 32.2f, 35.1f, 35.4f, 39.f, 40.8f, 42.7f, 45.2f, 48.8f, 52.4f, 60.4f, 74.2f, 77.3f, 91.4f, 96.1f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("a_metal"), 0.35f); } }, true); }
+	// hands and feet in the snow, at the times of the movements
+	for (const float T : { 30.2f, 31.2f, 34.6f, 37.4f, 38.9f, 41.8f, 43.2f, 44.f, 45.6f, 46.9f, 48.f, 48.9f, 50.6f, 51.9f, 53.1f, 54.4f, 55.3f, 57.4f, 58.6f, 60.1f, 61.4f, 64.f, 66.3f, 67.2f, 68.1f }) { const float N = WkWake + (T - 27.2f) * 1.06f / WkRate; WkCue(S, N, [this, T]() { if (Audio) { Audio->PlayOnce(FMath::Frac(T * 5.f) < 0.5f ? TEXT("step1") : TEXT("step2"), 0.35f); } }, true); }
 	return Out;
 }
 
-/** The voice on the bus radio: data/radio_lines.json. In the same queue as the narrator, so they never talk over each other. */
-void AWRDirector::AddRadioSubs(FWRSequence& S, float Crash)
+float AWRDirector::Say(FWRSequence& S, const FString& Id, float At)
 {
-	FWRJ J;
-	if (!FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("radio_lines.json")), J)) { return; }
-	const TArray<FWRJ>& Lines = J[TEXT("scenes")][TEXT("wreck")][TEXT("lines")].Arr;
-	for (int32 i = 0; i < Lines.Num(); ++i)
+	static FWRJ J;
+	static bool bRead = false;
+	if (!bRead) { bRead = true; FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("radio_lines.json")), J); }
+	for (const TCHAR* Scene : { TEXT("wreck_talk"), TEXT("wreck") })
 	{
-		FWRSeqSub Sub;
-		Sub.Line.Text = TEXT("Radio: ") + Lines[i][TEXT("text")].S();
-		Sub.File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Audio"), TEXT("Radio"), Lines[i][TEXT("id")].S() + TEXT(".wav"));
-		Sub.T0 = Crash + Lines[i][TEXT("start")].N();
-		Sub.T1 = Sub.T0 + 4.5f;
-		S.Subs.Add(Sub);
-		if (i == 0) { WkCue(S, Sub.T0 - 1.4f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, TEXT("radio"), 0.8f); Audio->PlayOnce(TEXT("static"), 0.8f); } }); }
-		else { WkCue(S, Sub.T0 - 0.5f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("static"), 0.7f); } }, true); }
-		if (i + 1 == Lines.Num()) { WkCue(S, Sub.T0 + 3.1f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); } }); }
+		for (const FWRJ& L : J[TEXT("scenes")][Scene][TEXT("lines")].Arr)
+		{
+			if (L[TEXT("id")].S() != Id) { continue; }
+			const bool bRadio = L[TEXT("who")].S().IsEmpty();
+			FWRSeqSub Sub;
+			Sub.Who = bRadio ? FString(TEXT("radio")) : L[TEXT("who")].S();
+			Sub.Line.Text = (bRadio ? FString(TEXT("Radio")) : L[TEXT("label")].S()) + TEXT(": ") + L[TEXT("text")].S();
+			Sub.File = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Audio"), TEXT("Radio"), Id + TEXT(".wav"));
+			TArray<uint8> Pcm; int32 SampleRate = 0, Channels = 0;
+			const float Long = UWRAudio::LoadWav(Sub.File, Pcm, SampleRate, Channels) ? Pcm.Num() / (2.f * Channels * SampleRate) : 2.5f;
+			Sub.T0 = At; Sub.T1 = At + Long;
+			S.Subs.Add(Sub);
+			if (bRadio) { WkCue(S, At - 0.45f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("static"), 0.6f); } }, true); }
+			return Sub.T1;
+		}
 	}
+	UE_LOG(LogWhiteout, Warning, TEXT("Wreck: no line '%s' in radio_lines.json."), *Id);
+	return At;
 }
 
 // ------------------------------------------------------------------ getting out of the bus
@@ -1148,6 +1438,7 @@ void AWRDirector::TickLeavers(float T)
 {
 	const FTransform Exit = RealExit();
 	const FVector Ring = Stages[TEXT("bus_wreck")].Origin + FVector(330, 60, 0);
+	const float Gap = FMath::Clamp(T - LeaverT, 0.f, 0.1f); LeaverT = T;
 	if (USceneComponent* Me = Figures.FindRef(TEXT("player"))) { if (Me->IsVisible()) { Me->SetVisibility(false, true); } }
 	for (FRealLeaver& L : RealLeavers)
 	{
@@ -1163,15 +1454,23 @@ void AWRDirector::TickLeavers(float T)
 			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* P = Cast<UPrimitiveComponent>(C)) { P->SetBoundsScale(8.f); } }
 			Fig->AttachToComponent(Root, FAttachmentTransformRules::KeepWorldTransform);
 		}
-		const float Time = (T - L.T0) * L.Rate;
-		if (Time < 0.f) { if (Fig->IsVisible()) { Fig->SetVisibility(false, true); } continue; } // still on the road: the wreck is not on screen
+		float Time = (T - L.T0) * L.Rate;
+		if (T < WkBlack) { if (Fig->IsVisible()) { Fig->SetVisibility(false, true); } continue; } // still on the road: the wreck is not on screen
+		Time = FMath::Max(0.f, Time); // nobody moves off before their time; they only breathe
 		if (!Fig->IsVisible()) { Fig->SetVisibility(true, true); } // in the black after the crash
 		const FWRMove& Move = *RealMoves[L.Move];
 		// where every movement ends (END and SIDE of tools/anim/leave_bus.js); they start further back, in the bus
 		const FVector From = Exit.TransformPosition(FVector(104, 28, 0));
 		const FVector Way = L.Spot - From;
 		const float Dist = Way.Size2D(), Ease = 0.9f, Cruise = Dist / L.WalkSpeed; // speeds up and slows down over Ease seconds
-		const float Going = (Time - (Move.Length - 0.5f)) / L.Rate;
+		float Going = (Time - (Move.Length - 0.5f)) / L.Rate, Still = 0.f;
+		if (L.Pause1 > L.Pause0)
+		{
+			// slows to a stop and sets off again, half a second each way
+			const auto Ramp = [](float X) { return X <= 0.f ? 0.f : X < 0.5f ? X * X : X - 0.25f; };
+			Going -= Ramp(T - L.Pause0) - Ramp(T - L.Pause1);
+			Still = FMath::Clamp((T - L.Pause0) * 2.f, 0.f, 1.f) - FMath::Clamp((T - L.Pause1) * 2.f, 0.f, 1.f);
+		}
 		float Gone = 0.f, Speed = 0.f;
 		if (Going > 0.f)
 		{
@@ -1181,6 +1480,7 @@ void AWRDirector::TickLeavers(float T)
 			else { Gone = Cruise; }
 			Gone = FMath::Min(Dist, Gone * L.WalkSpeed);
 		}
+		Speed *= 1.f - Still;
 		const float YawOut = Exit.Rotator().Yaw, YawWay = Way.Rotation().Yaw, YawIn = (Ring - L.Spot).Rotation().Yaw;
 		float Yaw = YawOut + FRotator::NormalizeAxis(YawWay - YawOut) * FMath::SmoothStep(-0.2f, 1.2f, Going);
 		Yaw += FRotator::NormalizeAxis(YawIn - Yaw) * FMath::SmoothStep(Cruise - 0.2f, Cruise + 1.4f, Going);
@@ -1196,16 +1496,49 @@ void AWRDirector::TickLeavers(float T)
 		St.Clock = T + (GetTypeHash(L.Who) % 50);
 		St.IdleTime = St.Clock * 0.9f;
 		St.Unsteady = 1.f - 0.6f * FMath::SmoothStep(Cruise, Cruise + 4.f, Going);
-		HoldOf(L.Who, FMath::SmoothStep(Cruise + 0.5f, Cruise + 3.f, Going), St);
+		HoldOf(L.Who, FMath::SmoothStep(Cruise + 0.5f, Cruise + 3.f, Going) * (L.Who == TEXT("toby") ? FMath::SmoothStep(83.5f, 86.f, T) : 1.f), St);
+		if (L.Who == TEXT("mara") && T < WkOut)
+		{
+			// first she is with the one in the belt, who is you: facing the other way, in front of the camera. The cut to the outside hides her going back
+			Fig->SetWorldLocationAndRotation(Exit.TransformPosition(FVector(-262, 22, 0)), FRotator(0, YawOut + 180.f, 0));
+			if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> With = RealMove(TEXT("mara_talk"))) { St.Move = With; St.MoveTime = FMath::Max(0.f, T - WkBack + 0.1f); St.bMirror = false; }
+		}
+		else
 		{
 			// the bus moves: everybody flinches and looks round, nobody at the same moment; then two of them see the lights
 			const float Late = WkLurch + 0.1f + 0.07f * (GetTypeHash(L.Who) % 5), Flinch = FMath::SmoothStep(Late, Late + 0.22f, T);
 			const auto Toward = [&](const FVector& P) { return FMath::FindDeltaAngleDegrees(Yaw, (float)(P - Fig->GetComponentLocation()).Rotation().Yaw); };
-			float Look = Toward(Exit.TransformPosition(FVector(-60, 30, 0))) * Flinch;
-			if (L.Who == TEXT("dale") || L.Who == TEXT("vivian")) { Look = FMath::Lerp(Look, Toward(WkLights()), FMath::SmoothStep(WkLurch + 0.95f, WkLurch + 1.25f, T)); }
-			// "do not stop for...": he stops and looks back at the voice
-			if (L.Who == TEXT("dale")) { Look += Toward(Exit.GetLocation()) * FMath::SmoothStep(51.6f, 52.3f, T) * (1.f - FMath::SmoothStep(55.f, 56.f, T)); }
-			St.LookYaw = Look;
+			// who looks where, and from when to when. Otherwise whoever is up looks at the one who speaks
+			struct FGlance { const TCHAR* Who; float T0, T1; const TCHAR* At; };
+			static const FGlance Glances[] = {
+				{ TEXT("dale"), 55.2f, 58.f, TEXT("bus") }, { TEXT("toby"), 61.8f, 65.4f, TEXT("vivian") },
+				{ TEXT("mara"), 70.8f, 71.7f, TEXT("dale") }, { TEXT("mara"), 71.7f, 72.7f, TEXT("vivian") }, { TEXT("mara"), 72.7f, 74.3f, TEXT("toby") }, { TEXT("mara"), 77.f, 78.2f, TEXT("bus") }, { TEXT("dale"), 61.6f, 65.6f, TEXT("bus") },
+				{ TEXT("toby"), 77.6f, 82.4f, TEXT("irene") }, { TEXT("irene"), 82.2f, 84.6f, TEXT("vivian") }, { TEXT("irene"), 84.9f, 88.2f, TEXT("dale") }, { TEXT("dale"), 82.6f, 87.8f, TEXT("irene") },
+				{ TEXT("mara"), 87.6f, 91.f, TEXT("bus") }, { TEXT("irene"), 92.4f, 95.6f, TEXT("bus") }, { TEXT("dale"), 92.8f, 95.8f, TEXT("bus") }, { TEXT("irene"), 96.3f, 99.4f, TEXT("toby") }, { TEXT("toby"), 97.4f, 101.4f, TEXT("irene") },
+				{ TEXT("vivian"), WkLurch + 1.9f, 999.f, TEXT("lights") }, { TEXT("dale"), WkLurch + 2.9f, 999.f, TEXT("lights") }, { TEXT("irene"), WkLurch + 3.2f, 999.f, TEXT("lights") }, { TEXT("mara"), WkLurch + 3.0f, 999.f, TEXT("lights") }, { TEXT("toby"), WkLurch + 3.5f, 999.f, TEXT("lights") } };
+			const auto HeadOf = [this](const FString& Of) { const USkeletalMeshComponent* B = RealBase.FindRef(Of); return B ? B->GetBoneLocation(TEXT("head")) : FVector::ZeroVector; };
+			float Want = 0.f; bool bTold = false;
+			for (const FGlance& G : Glances)
+			{
+				if (L.Who != G.Who || T < G.T0 || T >= G.T1) { continue; }
+				const FString To = G.At; bTold = true;
+				Want = Toward(To == TEXT("bus") ? Exit.TransformPosition(FVector(-60, 30, 0)) : To == TEXT("lights") ? WkLights() : HeadOf(To));
+			}
+			if (!bTold && Going > 0.5f && !TalkWho.IsEmpty() && TalkWho != L.Who && RealBase.Contains(TalkWho) && T < WkLurch) { Want = 0.8f * Toward(HeadOf(TalkWho)); }
+			L.LookNow = FMath::FInterpTo(L.LookNow, FMath::Clamp(Want, -100.f, 100.f), Gap, 3.4f);
+			St.LookYaw = L.LookNow + (Toward(Exit.TransformPosition(FVector(-60, 30, 0))) - L.LookNow) * 0.8f * Flinch * (1.f - FMath::SmoothStep(WkLurch + 1.3f, WkLurch + 2.f, T));
+			St.Nod = 6.f * TalkLoud(L.Who);
+			if (L.Who == TEXT("toby"))
+			{
+				// "here, take my hand"
+				St.ReachWeight = FMath::SmoothStep(78.6f, 79.5f, T) * (1.f - FMath::SmoothStep(82.2f, 83.4f, T));
+				if (St.ReachWeight > 0.f)
+				{
+					const FTransform Me = Base->GetComponentTransform(); const FVector Her = HeadOf(TEXT("irene")), From0 = Me.TransformPosition(FVector(-18, 8, 128));
+					St.Reach = Me.InverseTransformPosition(From0 + (Her - FVector(0, 0, 12) - From0).GetSafeNormal() * 54.f);
+					St.Unsteady *= 0.4f;
+				}
+			}
 			St.Startle = Flinch * (1.f - 0.6f * FMath::SmoothStep(Late + 0.5f, Late + 1.3f, T));
 		}
 		if (UWRMoveAnim* A = Cast<UWRMoveAnim>(Base->GetAnimInstance())) { A->Set(St); }
@@ -1226,11 +1559,13 @@ void AWRDirector::TickLeavers(float T)
 		// a car, a long way off, coming this way
 		UStaticMeshComponent* C = FarLights[i];
 		if (!C || !Camera) { continue; }
-		const float U = T - WkLurch - 0.55f;
+		const float U = T - WkLurch - 0.5f;
 		C->SetVisibility(U > 0.f);
 		if (U <= 0.f) { continue; }
-		C->SetWorldLocation(WkLights() + FVector(-260.f * U, (i % 2 ? 70.f : -70.f), 6.f * FMath::Sin(U * 5.f)));
-		const float Size = (i < 2 ? 0.7f : 2.1f) * FMath::SmoothStep(0.f, 0.35f, U);
+		// it comes on, straight at whoever looks: it stays in the gap between two people
+		const FVector Seen = Stages[TEXT("bus_wreck")].Origin + FVector(-40, 45, 120);
+		C->SetWorldLocation(FMath::Lerp(WkLights(), Seen, 0.05f * U) + FVector(0, (i % 2 ? 62.f : -62.f), 6.f * FMath::Sin(U * 5.f)));
+		const float Size = (i < 2 ? 0.7f : 2.4f) * FMath::SmoothStep(0.f, 0.5f, U) * (1.f + 0.05f * U);
 		C->SetWorldScale3D(FVector(FMath::Max(0.01f, Size)));
 		const FVector To = Camera->GetActorLocation() - C->GetComponentLocation();
 		C->SetWorldRotation(FRotationMatrix::MakeFromZX(To, FVector::CrossProduct(FVector(0, 0, 1), To).GetSafeNormal()).Rotator());
@@ -1239,7 +1574,7 @@ void AWRDirector::TickLeavers(float T)
 	if (bCheck) { CheckPops(T); }
 }
 
-FVector AWRDirector::WkLights() const { return Stages[TEXT("bus_wreck")].Origin + FVector(4300, -925, 120); }
+FVector AWRDirector::WkLights() const { return Stages[TEXT("bus_wreck")].Origin + FVector(4300, -880, 120); }
 
 void AWRDirector::AimRealKey()
 {
@@ -1251,7 +1586,15 @@ void AWRDirector::AimRealKey()
 		const FTransform Eye = Camera->GetActorTransform();
 		const float Side = FVector::DotProduct(Exit.GetLocation() - Eye.GetLocation(), Eye.GetUnitAxis(EAxis::Y)) > 0.f ? -1.f : 1.f;
 		RealKey->SetWorldLocation(Eye.TransformPosition(FVector(60.f, 170.f * Side, 60.f)));
-		RealKey->SetIntensity(T >= 31.8f && T < 71.6f ? 1.1f : 0.f);
+		RealKey->SetIntensity(T >= WkOut && (T < 90.7f || T >= 93.3f) ? (T >= 55.5f && T < 58.f ? 0.25f : T >= 61.9f && T < 65.3f ? 0.7f : T > 65.f && T < 90.7f ? 2.1f : 1.5f) : 0.f);
+		if (RealGlow)
+		{
+			if (!Seq.IsValid() && (Game->GetPhase() != TEXT("opening") || CurStage != TEXT("bus_wreck"))) { bCarComes = false; }
+			RealGlow->SetIntensity(!bCarComes ? 0.f : 420.f * (Seq.IsValid() ? FMath::SmoothStep(WkLurch + 0.8f, WkLurch + 5.f, SeqTime) : 1.f));
+		}
+		// the lamps are close to the first face you see, and to the man who stops right in the way out
+		if (RealDoor) { RealDoor->SetIntensity(T >= 55.5f && T < 58.f ? 38.f : 105.f); }
+		for (int32 i = 0; i < RealInside.Num(); ++i) { if (RealInside[i]) { RealInside[i]->SetIntensity((i ? 3.f : 4.f) * (T > 0.f && T < WkOut ? 0.3f : 1.f)); } }
 	}
 }
 

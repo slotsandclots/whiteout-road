@@ -52,9 +52,11 @@ public:
 	/** Plays a sound once on the next free effects channel. Side: -1 from the left, 1 from the right. */
 	void PlayOnce(FName Sound, float Volume = 1.f, float Side = 0.f);
 	/** Plays a 16-bit PCM WAV from disk as a voice line. Returns its length in seconds, 0 if it could not be played. */
-	float PlayVoice(const FString& WavPath, float Gain = 1.f);
+	float PlayVoice(const FString& WavPath, float Gain = 1.f, float Pan = 0.f);
 	/** The place voices are heard in from the next line on: "car", "room", "hall", or none for outdoors. */
 	void SetVoiceRoom(FName Room) { VoiceRoom = Room; }
+	/** Reads a voice file (16-bit PCM or mono IMA ADPCM) as 16-bit samples. */
+	static bool LoadWav(const FString& WavPath, TArray<uint8>& Pcm16, int32& SampleRate, int32& Channels);
 	void StopVoice();
 	/** Cuts off whatever PlayOnce is still playing. */
 	void StopOnce();
@@ -71,6 +73,8 @@ public:
 	/** The debug menu: how loud one channel is, 1 as it was made, and what is left of everything else while somebody speaks. */
 	void SetTrim(int32 Channel, float Volume) { Trim[Channel] = Volume; }
 	float DuckTo = 0.3f;
+	/** Everything back at full strength at once, for a blow that lands right after a line. */
+	void LiftDuck() { Duck = 1.f; }
 
 private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UAudioComponent>> Components;
@@ -95,7 +99,7 @@ private:
 	float VoiceGain = 1.f;
 
 	/** -WRSoundTrack=<file.wav>: writes everything that is played to a file, on the game's own clock. For videos recorded with -dumpmovie. */
-	struct FTrack { FString File; TArray<float> Mix; double Clock = 0.0; double Pos[NumChannels] = {}; TArray<float> Voice; float VoiceRate = 1.f; double VoicePos = 0.0; int32 Saved = 0; };
+	struct FTrack { FString File; TArray<float> Mix; double Clock = 0.0; double Pos[NumChannels] = {}; TArray<float> Voice; float VoiceRate = 1.f, VoiceL = 1.f, VoiceR = 1.f; double VoicePos = 0.0; int32 Saved = 0; };
 	TSharedPtr<FTrack> Track;
 	void RecordTrack(float Dt);
 

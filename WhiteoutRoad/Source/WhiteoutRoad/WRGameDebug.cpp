@@ -102,7 +102,7 @@ void UWRGame::DebugReady()
 {
 	const bool bOpening = Day <= 0 || !Car;
 	Over.Reset(); NextEvent.Reset(); RecentDead.Reset(); ForcedBad.Reset(); bStayed = false; MutinyDay = 0;
-	Flags.Remove(TEXT("oneShort"));
+	Flags.Remove(TEXT("oneShort")); Flags.Remove(TEXT("leftAtGate"));
 	Day = FMath::Clamp(DebugWantDay > 0 ? DebugWantDay : Day, 1, D->Config[TEXT("days")].I());
 	DebugWantDay = 0;
 	if (!Car) { TakeCar(OpenCars()[0]); }
@@ -356,6 +356,7 @@ bool UWRGame::DebugGo(const FString& Where)
 			One.Actor = Who;
 			Gone(Who, Fmt(D->Ending[TEXT("arrival")][TEXT("gate")][TEXT("line")].S(), One), nullptr);
 			Doubted.Add(Who);
+			Flags.Add(TEXT("leftAtGate"));
 		}
 		ForcedBad = Bad; bCounted = true;
 		EndArrival();

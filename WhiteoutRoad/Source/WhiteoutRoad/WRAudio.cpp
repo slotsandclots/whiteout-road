@@ -292,18 +292,30 @@ void UWRAudio::StopOnce()
 	}
 }
 
-float UWRAudio::PlayVoice(const FString& WavPath, float Gain)
+bool UWRAudio::LoadWav(const FString& WavPath, TArray<uint8>& Pcm16, int32& SampleRate, int32& Channels)
 {
-	VoiceGain = Gain;
 	TArray<uint8> File;
-	if (!VoiceComponent || !FFileHelper::LoadFileToArray(File, *WavPath)) { return 0.f; }
+	if (!FFileHelper::LoadFileToArray(File, *WavPath)) { return false; }
 	TArray<int16> Pcm;
-	int32 Channels = 0, SampleRate = 0;
 	if (!ReadWav(File, Pcm, Channels, SampleRate))
 	{
 		UE_LOG(LogWhiteout, Warning, TEXT("Voice file is not 16-bit PCM or mono IMA ADPCM WAV, skipped: %s"), *WavPath);
-		return 0.f;
+		return false;
 	}
+	Pcm16.SetNumUninitialized(Pcm.Num() * 2);
+	FMemory::Memcpy(Pcm16.GetData(), Pcm.GetData(), Pcm16.Num());
+	return true;
+}
+
+float UWRAudio::PlayVoice(const FString& WavPath, float Gain, float Pan)
+{
+	VoiceGain = Gain;
+	TArray<uint8> File;
+	int32 Channels = 0, SampleRate = 0;
+	if (!VoiceComponent || !LoadWav(WavPath, File, SampleRate, Channels)) { return 0.f; }
+	TArray<int16> Pcm;
+	Pcm.SetNumUninitialized(File.Num() / 2);
+	FMemory::Memcpy(Pcm.GetData(), File.GetData(), Pcm.Num() * 2);
 	const float Length = (float)Pcm.Num() / (SampleRate * Channels);
 	// a radio, a loudspeaker or somebody behind glass has its own sound already
 	const bool bTreated = WavPath.Contains(TEXT("/Radio/")) && !FPaths::GetCleanFilename(WavPath).StartsWith(TEXT("talk_"));
@@ -317,6 +329,19 @@ float UWRAudio::PlayVoice(const FString& WavPath, float Gain)
 			if (A > 0.6f) { V = (int16)(FMath::Sign(X) * (0.6f + 0.35f * FMath::Tanh((A - 0.6f) / 0.35f)) * 32768.f / Gain); }
 		}
 	}
+	const float Turned = (FMath::Clamp(Pan, -1.f, 1.f) + 1.f) * PI / 4.f, Left = FMath::Cos(Turned) * UE_SQRT_2, Right = FMath::Sin(Turned) * UE_SQRT_2;
+	if (Track.IsValid())
+	{
+		Track->Voice.Reset(); Track->VoicePos = 0.0; Track->VoiceRate = SampleRate; Track->VoiceL = Left; Track->VoiceR = Right;
+		for (int32 k = 0; k + Channels <= Pcm.Num(); k += Channels) { Track->Voice.Add(Pcm[k] / 32768.f); }
+	}
+	if (Channels == 1 && FMath::Abs(Pan) > 0.02f)
+	{
+		// from where the speaker is
+		TArray<int16> Wide; Wide.SetNumUninitialized(Pcm.Num() * 2);
+		for (int32 k = 0; k < Pcm.Num(); ++k) { Wide[k * 2] = (int16)FMath::Clamp(Pcm[k] * Left, -32767.f, 32767.f); Wide[k * 2 + 1] = (int16)FMath::Clamp(Pcm[k] * Right, -32767.f, 32767.f); }
+		Pcm = MoveTemp(Wide); Channels = 2;
+	}
 	VoiceComponent->Stop();
 	VoiceWave = NewObject<USoundWaveProcedural>(this);
 	VoiceWave->SetSampleRate(SampleRate);
@@ -325,11 +350,6 @@ float UWRAudio::PlayVoice(const FString& WavPath, float Gain)
 	VoiceWave->SoundGroup = SOUNDGROUP_Voice;
 	VoiceWave->bLooping = false;
 	VoiceWave->QueueAudio((const uint8*)Pcm.GetData(), Pcm.Num() * sizeof(int16));
-	if (Track.IsValid())
-	{
-		Track->Voice.Reset(); Track->VoicePos = 0.0; Track->VoiceRate = SampleRate;
-		for (int32 k = 0; k + Channels <= Pcm.Num(); k += Channels) { Track->Voice.Add(Pcm[k] / 32768.f); }
-	}
 	VoiceComponent->SetSound(VoiceWave);
 	VoiceComponent->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * BusVolume[BusVoice] * VoiceGain));
 	VoiceComponent->Play();
@@ -400,7 +420,7 @@ void UWRAudio::RecordTrack(float Dt)
 	{
 		const int32 At = (int32)R.VoicePos;
 		const float V = BusVolume[BusMaster] * BusVolume[BusVoice] * VoiceGain * FMath::Lerp(R.Voice[At], R.Voice[At + 1], (float)(R.VoicePos - At));
-		R.Mix[2 * (From + k)] += V; R.Mix[2 * (From + k) + 1] += V;
+		R.Mix[2 * (From + k)] += V * R.VoiceL; R.Mix[2 * (From + k) + 1] += V * R.VoiceR;
 	}
 	// saved every second, so it is whole however the game ends
 	if (R.Mix.Num() - R.Saved < Rate * 2) { return; }

@@ -172,6 +172,14 @@ def _():
     y = drive(norm(y) * 2.4, 1.4); y *= np.where(np.arange(len(y)) < int((h - .001) * SR), 0, 1)
     return fade(wet(y, 'metal', .16, .1), .0005, .9)
 
+@sound('bank', .7, .4)
+def _():
+    """The back of the bus swings into the snowbank: one dull, heavy blow, the frame answering, and the snow it throws up."""
+    y = zeros(2.2); n = int(1.6 * SR); r = rng(186)
+    add(y, modes(.8, [38, 57, 86, 131], [.35, .3, .2, .12], [1.6, 1.3, .8, .4], 187, .6), 0); add(y, lp(r.normal(size=n), 420) * env(n, .003, .22), 0, 1.4)
+    add(y, bp(r.normal(size=n), 700, 4200) * env(n, .05, .5), .03, .35); add(y, modes(.4, [210, 480, 930, 1700], [.14, .1, .07, .04], [1, .8, .5, .3], 188), .04, .5); add(y, shatter(.5, 189, 9), .1, .03)
+    return fade(wet(drive(norm(y) * 1.8, 1.2), 'metal', .12, .1), .001, .5)
+
 @sound('settle', .6, .4)
 def _():
     y = zeros(4.4); add(y, groan(1.9, 191, 330, 225), 0, 1.2); add(y, modes(.9, [44, 71, 122], [.5, .4, .2], [1.2, .9, .4], 192, .4), 1.75, .8)
