@@ -53,7 +53,7 @@ class Game {
       car: null, carCond: c.car.maxCondition,
       party: [], people: {}, ledger: [], seen: [], recentDead: [], guards: [], watch: 0,
       camp: null, restNight: false, pendingCost: 0, over: null, fever: 0,
-      side: null, sides: [], sideN: 0, marks: [], behind: [], metBehind: null, heard: null, stayed: false, next: null,
+      side: null, sides: [], sideN: 0, hours: c.clock.hours, ice: 0, alarm: false, ahead: null, passed: false, looked: false, marks: [], behind: [], metBehind: null, heard: null, stayed: false, next: null,
       oneOver: null, overWhere: '', leftOver: null, signs: [], signDay: 0, asideDay: 0, counted: false, gateAt: 0, fates: {}, doubted: []
     };
     this.S.people.player = this.newPerson({ id: 'player', short: 'you', name: 'You', skill: null, flaw: null });
@@ -234,7 +234,7 @@ class Game {
     const medic = this.hasSkill('medic'); const part = k => (ctx.secret && typeof ctx.secret[k] === 'string' ? ctx.secret[k] : '');
     const map = {
       actor: nm(ctx.actor), other: nm(ctx.other), random: nm(ctx.random), medic: nm(medic), dead: ctx.dead || 'someone',
-      place: this.node().name, day: String(S.day), names: ctx.names || '', line: ctx.line || '',
+      place: this.placeName(), day: String(S.day), names: ctx.names || '', line: ctx.line || '',
       left: nm(ctx.left), find: part('find'), truth: part('truth'), expose: part('expose'),
       met: ctx.met || '', leftName: ctx.left ? this.P(ctx.left).name : '', clash: nm(this.clash(ctx.left)),
       inside: ctx.inside || '', outside: ctx.outside || '', carDesc: S.car ? S.car.desc : '',
@@ -308,6 +308,7 @@ class Game {
           else n = -Math.min(S.res[f.res], -n);
           S.res[f.res] += n; if (n) notes.push(`${n > 0 ? '+' : ''}${n} ${label(f.res)}`); break;
         }
+        case 'hours': S.hours -= f.n; if (c.clock.on) notes.push('-' + this.hoursText(f.n)); break; // off the time before the harbor freezes
         case 'loseHalf': for (const r of f.res) { const n = Math.ceil(S.res[r] / 2); S.res[r] -= n; if (n) notes.push(`-${n} ${label(r)}`); } break;
         case 'fuelToCost': if (S.res.fuel < S.pendingCost) { S.res.fuel = S.pendingCost; notes.push('Enough fuel for this leg'); } break;
         case 'loseItem': if (S.items[f.item]) { delete S.items[f.item]; notes.push('Gone: ' + this.cfg('items', f.item).label); } break;
@@ -566,7 +567,7 @@ class Game {
         if (p.hunger >= c.rations.deathAt) {
           if (id === 'player') { S.over = 'starved'; return this.endFail(); }
           report.push(...this.line(dead++ ? 'alsoDead' : 'starved', this.about(id)));
-          this.kill(id, `${S.res.water > 0 ? 'Starved' : 'Died of thirst'} at ${this.node().name}, day ${S.day}.` + (p.flags.fedLess ? ' Others ate that morning.' : ''));
+          this.kill(id, `${S.res.water > 0 ? 'Starved' : 'Died of thirst'} at ${this.placeName()}, day ${S.day}.` + (p.flags.fedLess ? ' Others ate that morning.' : ''));
         }
       }
       // 2. untreated injuries and sickness get worse (not after a night of real rest)
@@ -582,12 +583,12 @@ class Game {
             if (id === 'player') { S.over = 'killed'; return this.endFail(); }
             report.push(...this.line(dead++ ? 'alsoDead' : p.kind === 'sick' ? 'diedFever' : 'diedWound', this.about(id)));
             if (p.kind === 'sick') S.fever += 1;
-            this.kill(id, `Died of ${p.kind === 'sick' ? 'fever' : 'an untreated wound'} at ${this.node().name}, day ${S.day}.`);
+            this.kill(id, `Died of ${p.kind === 'sick' ? 'fever' : 'an untreated wound'} at ${this.placeName()}, day ${S.day}.`);
           } else report.push(...(said[id] = this.line(id === 'player' ? 'worseYou' : 'worse', this.about(id))));
         }
       }
       // 3. tiredness: cleared by sleep, kept by anyone who stood watch or lost the night
-      for (const id of this.everyone()) { const p = this.P(id); p.tired = p.tiredNight || S.guards.includes(id); p.tiredNight = false; p.awake = false; }
+      for (const id of this.everyone()) { const p = this.P(id); p.tired = p.tiredNight || S.alarm || S.guards.includes(id); p.tiredNight = false; p.awake = false; }
       // 4. mutiny, then desertion
       if (this.mutinous()) {
         // never without a warning, and a whole day to do something about it
@@ -605,7 +606,7 @@ class Game {
         }
       }
     }
-    S.guards = []; S.watch = 0; S.restNight = false; S.camp = null; delete S.flags.hosted; S.lastStopEvent = null; S.sideN = 0;
+    S.guards = []; S.watch = 0; S.restNight = false; S.camp = null; delete S.flags.hosted; S.lastStopEvent = null; S.sideN = 0; S.alarm = false; S.ahead = null; S.passed = false; S.looked = false;
     // 5. weather for the day
     S.weather = this.weighted(c.weather, w => w.w).id;
     const after = () => { S.recentDead = []; if (S.over) return this.endFail(); S.day > c.days ? this.finalLeg(report) : this.morning(report); };
@@ -706,26 +707,54 @@ class Game {
     const S = this.S; const c = this.D.config; const w = this.cfg('weather', S.weather);
     return n.fuel + S.car.fuelMod + (S.car.weatherProof ? 0 : w.fuel) + (S.carCond <= c.car.limpAt ? c.car.limpFuel : 0);
   }
+  // ---------- hours until the harbor freezes (config.json, clock) and stops you see before you know what they are (unknown)
+  placeName() { return (this.S.passed && !this.S.side ? 'the roadside past ' : '') + this.node().name; }
+  legHours(n) { const c = this.D.config.clock; return (n.type === 'goal' ? c.last : c.drive + n.fuel) + (c.weather[this.S.weather] || 0); }
+  // what the rest of the way takes at the least: today's road unless it is behind you, tonight, the days after, and the last leg
+  needHours() {
+    const S = this.S; const c = this.D.config.clock; const left = this.D.config.days - S.day + 1;
+    if (left <= 0) return S.node === this.D.map.goal ? 0 : this.legHours(this.node(this.D.map.goal));
+    const driven = this.node().day === S.day;
+    return left * c.night + (left - (driven ? 1 : 0)) * (c.drive + 2) + (driven ? 0 : c.weather[S.weather] || 0) + c.last - (S.alarm ? c.alarm : 0);
+  }
+  hoursLine() {
+    const S = this.S; if (!this.D.config.clock.on) return [];
+    const need = this.needHours(); return this.line(S.hours <= 0 ? 'hoursLate' : need > S.hours ? 'hoursShort' : 'hours', this.about(null, { hours: S.hours, need }));
+  }
+  // the harbor on the radio: how far the ice has come, each report once
+  iceReport() {
+    const S = this.S; const c = this.D.config.clock; if (!c.on) return [];
+    let n = S.ice; while (n < c.ice.length && S.hours < c.ice[n].under) n++;
+    if (n === S.ice) return []; S.ice = n; return this.say(c.ice[n - 1].text, this.about());
+  }
+  hoursText(n) { return n + (n === 1 ? ' hour' : ' hours'); }
+  // you see which kind of road it is, not what stands on it
+  roadLabel(n, all) {
+    const U = this.D.config.unknown; if (!U.on) return `${n.name} (${n.type})`;
+    const twin = all.find(x => x !== n && x.type === n.type); return U.roads[n.type] + (twin ? (n.y < twin.y ? U.north : U.south) : '');
+  }
   nextNodes() { return this.D.map.edges.filter(e => e[0] === this.S.node).map(e => this.node(e[1])); }
   road(paras) {
     const S = this.S; S.phase = 'road';
-    const choices = this.nextNodes().map(n => {
+    const clock = this.D.config.clock; paras = [...paras, ...this.iceReport()];
+    const choices = this.nextNodes().map((n, i, all) => {
       const cost = this.legCost(n);
-      return { id: n.id, label: `${n.name} (${n.type}): ${cost} fuel`, hint: (S.flags.radio ? n.hint : '') + (cost > S.res.fuel ? ' You do not have the fuel to get there.' : '') };
+      return { id: n.id, label: `${this.roadLabel(n, all)}: ${cost} fuel${clock.on ? ', ' + this.hoursText(this.legHours(n)) : ''}`, hint: (S.flags.radio ? n.hint : '') + (cost > S.res.fuel ? ' You do not have the fuel to get there.' : '') };
     });
-    this.show({ type: 'scene', title: `Day ${S.day}: the road`, stage: 'car_interior', paras: [...paras, ...this.line('whereNext', this.about(null, { fuel: S.res.fuel }))], choices, map: true }, id => this.travel(this.node(id)));
+    this.show({ type: 'scene', title: `Day ${S.day}: the road`, stage: 'car_interior', paras: [...paras, ...this.line('whereNext', this.about(null, { fuel: S.res.fuel })), ...this.hoursLine()], choices, map: true }, id => this.travel(this.node(id)));
   }
-  travel(n) {
-    const S = this.S; const cost = this.legCost(n);
+  travel(n, shown) {
+    const S = this.S; const cost = shown === undefined ? this.legCost(n) : shown; const hours = this.legHours(n);
     const go = () => {
       if (S.over) return this.endFail();
-      S.res.fuel = Math.max(0, S.res.fuel - cost);
+      S.res.fuel = Math.max(0, S.res.fuel - cost); S.hours -= hours;
       const paras = this.say(this.cfg('weather', S.weather).drive, this.about());
       if (this.P('player').tired && this.rand() < 0.25) { S.carCond = Math.max(0, S.carCond - 1); paras.push(...this.line('drift', this.about())); }
       S.node = n.id;
+      if (n.type === 'goal' && this.D.config.clock.on && S.hours < 0) { S.over = 'too_late'; return this.endFail(); }
       if (n.type === 'goal') return this.runEvent(this.event('x_narrows'), {}, () => (S.over ? this.endFail() : this.endArrival()), paras);
       const ev = this.drawEvent('road');
-      const then = () => (S.over ? this.endFail() : this.stop());
+      const then = () => (S.over ? this.endFail() : this.approach());
       ev ? this.runEvent(ev, {}, then, paras) : this.cont({ title: 'The road', stage: 'car_interior', paras }, then);
     };
     if (S.res.fuel < cost) { S.pendingCost = cost; return this.runEvent(this.event('x_empty_tank'), {}, go, []); }
@@ -735,7 +764,16 @@ class Game {
     const S = this.S; S.phase = 'road';
     const n = this.node(this.D.map.goal);
     const paras = [...report, ...this.line(S.res.food > 0 ? 'lastLeg' : 'lastLegEmpty', this.about(null, { goal: n.name })), ...this.line('lastLegFuel', this.about(null, { fuel: S.res.fuel, cost: this.legCost(n) }))];
-    this.cont({ title: 'The last leg', stage: 'car_interior', paras }, () => this.travel(n), 'Drive');
+    const c = this.D.config.clock; const need = this.legHours(n); const cost = this.legCost(n);
+    const lost = S.hours + c.push.hours < need; // not even flat out
+    if (c.on) paras.push(...this.line(lost ? 'hoursLate' : 'lastLegHours', this.about(null, { hours: S.hours, need })));
+    if (!c.on || S.hours >= need) return this.cont({ title: 'The last leg', stage: 'car_interior', paras }, () => this.travel(n), 'Drive');
+    // too slow by an hour or two: the car can still pay for it
+    const choices = [{ id: 'push', label: `Drive it flat out: saves ${this.hoursText(c.push.hours)}`, hint: lost ? 'Even flat out, you would be too late.' : S.carCond >= c.push.car ? 'The car takes damage, and there is a bridge ahead.' : 'The car would not survive it.', locked: lost || S.carCond < c.push.car }, { id: 'drive', label: 'Drive', hint: 'You will be too late.' }];
+    this.show({ type: 'scene', title: 'The last leg', stage: 'car_interior', paras, choices }, id => {
+      if (id === 'push') { S.hours += c.push.hours; S.carCond -= c.push.car; }
+      this.travel(n, cost); // the damage comes on the way: the fuel is what was said
+    });
   }
 
   // ================= EVENTS =================
@@ -838,31 +876,48 @@ class Game {
   }
 
   // ================= STOP =================
+  drawStop() {
+    const S = this.S; const pool0 = this.D.events.filter(e => e.deck === 'stop' && this.test(e.if, {}));
+    const fresh = pool0.filter(e => !S.seen.includes(e.id) && !this.tooAlike(e));
+    return this.weighted(fresh.length ? fresh : pool0, e => e.weight * this.fresh(e));
+  }
+  // something at the roadside, before anybody knows what it is: stop, or drive on and sleep in the car
+  approach() {
+    const S = this.S; const c = this.D.config.clock; const U = this.D.config.unknown; if (!U.on) return this.stop();
+    S.phase = 'road'; const n = this.node(); const ev = this.drawStop(); S.ahead = ev.id;
+    const choices = [{ id: 'pull_over', label: 'Stop' + (c.on ? `: ${this.hoursText(c.look)}` : ''), hint: c.on ? `${this.hoursText(c.inside)} more if anybody goes in.` : '' },
+      { id: 'drive_on', label: 'Drive on', hint: 'You won\'t find out what it was. Tonight you sleep by the road.' }];
+    this.show({ type: 'scene', title: 'Something ahead', stage: 'car_interior', paras: this.say(S.weather === 'whiteout' && !U.heard.includes(ev.id) ? U.blind : ev.glimpse || U.glimpse[n.type], this.about()), choices }, id => {
+      if (id === 'pull_over') { S.hours -= c.look; S.looked = true; return this.stop(); }
+      S.passed = true; S.ahead = null;
+      this.cont({ title: 'The road', stage: 'car_interior', paras: this.line('drivenPast', this.about()) }, () => this.beforeDark());
+    });
+  }
   stop() {
-    const S = this.S; S.phase = 'stop'; const n = this.node();
+    const S = this.S; S.phase = 'stop'; const n = this.node(); const c = this.D.config.clock;
     const able = this.comps().filter(id => this.able(id));
     const options = able.length ? able.map(id => ({ id, label: `${this.P(id).short} (${this.cfg('skills', this.P(id).skill).label}, ${this.cfg('flaws', this.P(id).flaw).label})${this.P(id).tired ? ', worn out' : ''}` }))
       : [{ id: 'player', label: 'Go yourself' }];
     this.show({ type: 'pick', title: n.name, stage: n.type === 'town' ? 'town_street' : (n.type === 'cabin' ? 'cabin' : 'roadside'), paras: [...this.say(n.desc, this.about()), ...this.line('whoGoes', this.about())], options, min: 0, max: 2, confirm: 'Send them', none: 'Nobody goes. Stay with the car.' }, ids => {
+      if (!ids.length && !S.side && S.ahead) S.lastStopEvent = S.ahead; // whoever lives there still has not let you in
       if (!ids.length) return this.cont({ title: n.name, stage: 'car_interior', paras: this.line('nobodyGoes', this.about()) }, this.beforeDark);
-      const pool0 = this.D.events.filter(e => e.deck === 'stop' && this.test(e.if, {}));
-      const fresh = pool0.filter(e => !S.seen.includes(e.id) && !this.tooAlike(e));
-      const ev = this.weighted(fresh.length ? fresh : pool0, e => e.weight * this.fresh(e));
+      const ev = S.ahead ? this.event(S.ahead) : this.drawStop(); S.ahead = null;
+      if (!S.side) S.hours -= c.inside + (S.looked ? 0 : c.look);
       if (!S.side) S.lastStopEvent = ev.id; // it decides whether you can sleep there
       this.runEvent(ev, { scav: ids }, () => (S.over ? this.endFail() : this.scavenge(ids)), []);
     });
   }
   // once a day there may be light left for a second place. It costs fuel, and whoever goes in is worn out by the night
   beforeDark(late) {
-    const S = this.S; const c = this.D.config.side; S.side = null;
+    const S = this.S; const c = this.D.config.side; const clock = this.D.config.clock; const U = this.D.config.unknown; S.side = null; S.ahead = null;
     const left = this.D.map.sides.filter(n => !S.sides.includes(n.name));
     if (late || S.sideN >= c.perDay || S.res.fuel < c.fuel || !left.length) return this.night();
     const two = [this.pick(left)]; const other = left.filter(n => n.type !== two[0].type); if (other.length) two.push(this.pick(other));
-    const choices = two.map((n, i) => ({ id: 'side_' + i, label: `${n.name} (${n.type}): ${c.fuel} fuel`, hint: n.hint }));
+    const choices = two.map((n, i) => ({ id: 'side_' + i, label: `${U.on ? n.shape : `${n.name} (${n.type})`}: ${c.fuel} fuel${clock.on ? ', ' + this.hoursText(clock.side) : ''}`, hint: U.on ? '' : n.hint }));
     choices.push({ id: 'camp', label: 'Stop for the night' });
     this.show({ type: 'scene', title: `Day ${S.day}: before dark`, stage: 'car_interior', paras: [...this.line('beforeDark', this.about(null, { fuel: S.res.fuel })), this.status()], choices }, id => {
       if (id === 'camp') return this.night();
-      S.side = two[+id.slice(5)]; S.sides.push(S.side.name); S.sideN += 1; S.res.fuel -= c.fuel; this.stop();
+      S.side = two[+id.slice(5)]; S.sides.push(S.side.name); S.sideN += 1; S.res.fuel -= c.fuel; S.hours -= clock.side; this.stop();
     });
   }
   // ---------- hands-on scavenging: the site is generated here, walked in the game, and the haul comes back as input
@@ -936,6 +991,7 @@ class Game {
     const S = this.S; const c = this.D.config; S.phase = 'night'; S.side = null; const n = this.node();
     const choices = [];
     for (const id of n.camps) {
+      if (S.passed && !c.unknown.camps.includes(id)) continue; // you drove past the roof
       const camp = this.cfg('camps', id);
       if (id === 'cabin' && S.lastStopEvent === 's_host' && !S.flags.hosted) continue; // she did not let you in
       const ok = Object.entries(camp.cost).every(([r, k]) => S.res[r] >= k);
@@ -943,9 +999,11 @@ class Game {
     }
     if (S.res.med > 0) for (const id of this.everyone()) if (this.P(id).health >= 1) choices.push({ id: 'treat_' + id, label: `Treat ${id === 'player' ? 'yourself' : this.P(id).short} (1 medicine)` });
     if (S.day >= 2 && this.comps().length && S.asideDay !== S.day) choices.push({ id: 'aside', label: 'Take somebody aside' });
+    if (c.clock.on && !S.alarm) choices.push({ id: 'alarm', label: `Set the alarm: saves ${this.hoursText(c.clock.alarm)}`, hint: 'Everybody is worn out tomorrow, and morale drops.' });
     const odd = this.signs();
-    this.show({ type: 'scene', title: `Night ${S.day}: camp`, stage: 'campfire', paras: [...(lead || []), ...this.line('whereSleep', this.about()), this.status(), ...(lead ? [] : this.seats()), ...odd], choices }, id => {
+    this.show({ type: 'scene', title: `Night ${S.day}: camp`, stage: 'campfire', paras: [...(lead || []), ...this.line(S.passed ? 'whereSleepRoad' : 'whereSleep', this.about()), ...this.hoursLine(), this.status(), ...(lead ? [] : this.seats()), ...odd], choices }, id => {
       if (id === 'aside') return this.aside();
+      if (id === 'alarm') { S.alarm = true; S.morale = Math.max(c.morale.min, S.morale - c.clock.alarmMorale); return this.night(this.line('alarmSet', this.about())); }
       if (id.startsWith('treat_')) { this.treat(id.slice(6)); return this.night([]); }
       const camp = this.cfg('camps', id); S.camp = id; const paras = [];
       for (const [r, k] of Object.entries(camp.cost)) S.res[r] -= k;
@@ -991,7 +1049,7 @@ class Game {
         else { p.awake = true; S.watch += 1; }
       }
       const ev = this.drawEvent('night');
-      const then = () => { if (S.over) return this.endFail(); S.day += 1; this.dawn(); };
+      const then = () => { if (S.over) return this.endFail(); S.hours -= this.D.config.clock.night - (S.alarm ? this.D.config.clock.alarm : 0); S.day += 1; this.dawn(); };
       this.runEvent(ev, {}, then, lead);
     });
   }

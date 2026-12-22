@@ -51,6 +51,7 @@
     "marshal": { "voice": "af_bella", "pace": 1.0, "about": "Harbour marshal with the clipboard" },
     "passenger": { "voice": "am_michael", "pace": 1.06, "about": "Somebody on the ferry" },
     "harbour": { "voice": "af_sky", "pace": 1.12, "about": "Harbour loudspeaker" },
+    "harbor_radio": { "voice": "af_sky", "pace": 1.12, "about": "The same harbor voice, on the car radio" },
     "waitress": { "voice": "af_bella", "pace": 1.08, "about": "Waitress at the Lamplight: warm, unhurried, never surprised" },
     "regular": { "voice": "am_michael", "pace": 1.12, "about": "Man in the diner: easy, at home" },
     "kid": { "voice": "af_nicole", "pace": 0.84, "about": "The kid at the mile marker, about seven: cold, stubborn" },
