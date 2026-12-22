@@ -1147,7 +1147,7 @@
      {"id": "coat5", "shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_CoatE", "at": [0.0, 297.0, 171.0]},
      {"id": "coat6", "shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_CoatB", "at": [0.0, 335.0, 171.0]},
      {"shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_CoatRail", "at": [0.0, 240.0, 171.0]},
-     {"shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_Clock", "at": [590.0, 613.0, 262.0]},
+     {"shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_Clock", "at": [590.0, 613.0, 231.0]},
      {"id": "gas_can", "shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_GasCan", "at": [44.0, 232.0, 0.0], "rot": [0, 25, 0]},
      {"id": "mug6", "shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_Mug", "at": [318.0, 70.0, 75.0], "rot": [0, 30, 0]},
      {"id": "mug7", "shape": "model", "mesh": "/Game/Own/Diner/SM_Diner_Mug", "at": [454.0, 402.0, 92.0], "rot": [0, 200, 0]},
