@@ -324,8 +324,9 @@
         "line": "Sent home from {place}, day {day}. He lived nine miles away."
        },
        {
-        "op": "flag",
-        "flag": "cashierHelped"
+        "op": "mark",
+        "id": "cashierHelped",
+        "text": "You told the boy at the register he could go home."
        }
       ],
       "w": 1,
@@ -4599,8 +4600,9 @@
         "n": 1
        },
        {
-        "op": "flag",
-        "flag": "ringHelped"
+        "op": "mark",
+        "id": "ringHelped",
+        "text": "You helped the woman on the tractor."
        }
       ],
       "w": 1,
@@ -4696,8 +4698,9 @@
         "n": 1
        },
        {
-        "op": "flag",
-        "flag": "ringHelped"
+        "op": "mark",
+        "id": "ringHelped",
+        "text": "You helped the woman on the tractor."
        }
       ],
       "w": 1,
@@ -4804,8 +4807,9 @@
         "n": 2
        },
        {
-        "op": "flag",
-        "flag": "kidsHelped"
+        "op": "mark",
+        "id": "kidsHelped",
+        "text": "You looked after the children under the floor."
        }
       ],
       "w": 1,
@@ -4860,8 +4864,9 @@
         "n": 1
        },
        {
-        "op": "flag",
-        "flag": "kidsHelped"
+        "op": "mark",
+        "id": "kidsHelped",
+        "text": "You looked after the children under the floor."
        }
       ],
       "w": 1,

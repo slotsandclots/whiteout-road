@@ -13,7 +13,7 @@ const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBo
 const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'recalls', 'answers', 'roll', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
 const keys = (o, allowed, where) => { for (const k of Object.keys(o)) if (!allowed.includes(k)) errs.push(`${where}: unknown key "${k}"`); };
 // flags set by the engine itself, by an event, or by an opening
-const setFlags = new Set(['oneShort', 'leftAtGate', 'hosted', 'case', 'caseLeft']); const marks = new Set(); // a mark sets the flag of the same name
+const setFlags = new Set(['oneShort', 'leftAtGate', 'saidAll', 'hosted', 'case', 'caseLeft']); const marks = new Set(); // a mark sets the flag of the same name
 const collect = o => { if (o && typeof o === 'object') { if (o.op === 'flag') setFlags.add(o.flag); if (o.op === 'mark') { marks.add(o.id); setFlags.add(o.id); } if (o.mark) (o.flags || []).forEach(f => setFlags.add(f)); Object.values(o).forEach(collect); } };
 collect(data.events); collect(data.openings); collect(data.ending);
 for (const o of Object.values(data.openings)) for (const f of (o.start || {}).flags || []) setFlags.add(f);
@@ -109,5 +109,6 @@ for (const o of Object.keys(data.openings)) if (!data.ending.over.found[o]) errs
 for (const p of [...data.ending.player, ...data.ending.bad]) cond(p.if, 'ending.json');
 for (const c of data.companions) if (c.secret) for (const k of ['find', 'truth', 'expose', 'kept', 'told']) if (!c.secret[k]) errs.push(`companion ${c.id}: secret without "${k}"`);
 for (const id of Object.keys(data.openings)) for (const c of new Game(data, 1, id).D.companions) if (!c.stayed) errs.push(`${id} ${c.id}: no "stayed" line`);
-for (const m of marks) if (!data.events.some(e => (e.answers || []).some(a => a.mark === m) || JSON.stringify(e).includes(`"op":"came","id":"${m}"`))) errs.push(`mark "${m}" is never answered`);
+for (const h of data.ending.helpers) if (!setFlags.has(h.flag)) errs.push(`ending.json helpers: nothing sets "${h.flag}"`);
+for (const m of marks) if (!data.ending.helpers.some(h => h.flag === m) && !data.events.some(e => (e.answers || []).some(a => a.mark === m) || JSON.stringify(e).includes(`"op":"came","id":"${m}"`))) errs.push(`mark "${m}" is never answered`);
 errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : `events OK (${data.events.length})`); process.exit(errs.length ? 1 : 0);

@@ -9815,6 +9815,9 @@
                 "flag": "leftFriend"
               },
               {
+                "op": "unflag"
+              },
+              {
                 "op": "ledger",
                 "name": "{met}",
                 "line": "Held the bridge at the Narrows. Did not cross."
@@ -9845,6 +9848,9 @@
               {
                 "op": "flag",
                 "flag": "leftFriend"
+              },
+              {
+                "op": "unflag"
               },
               {
                 "op": "ledger",
@@ -10727,11 +10733,12 @@
           },
           {
             "text": [
-              "@actor I've got it. Go on.",
+              "@actor I've got it! Drive!",
               "@you Halfway. Keep it down.",
-              "@actor I can't feel it. How long have I been out here?"
+              "@actor The handle's iced up! I can't... Go! Just go!",
+              "@you Hold on. Everybody hold on."
             ],
-            "see": "Halfway over, the handle starts to turn the other way. {actor} is still holding it, and does not seem to notice. Then the hood lifts, very slowly, until there is nothing in the windshield but snow.",
+            "see": "{actor} holds it until the ice on the handle takes it away. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
             "w": 4,
             "if": {
               "actorOver": true
