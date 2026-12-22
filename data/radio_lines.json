@@ -48,15 +48,16 @@
     "hospital": {
       "length": 60,
       "lines": [
-        { "id": "hospital_tannoy", "start": 0, "pauseAfter": 0, "text": "Doctor Hale to the third floor. Doctor Hale to the third...", "end": "dead", "pace": 1.12,
+        { "id": "hospital_tannoy", "label": "Tannoy", "start": 0, "pauseAfter": 0, "text": "Doctor Hale to the third floor. Doctor Hale to the third...", "end": "dead", "pace": 1.12,
           "drop": [ { "word": "third", "nth": 2, "len": 0.2, "kind": "flutter" } ] }
       ]
     },
     "funeral": {
       "length": 60,
       "lines": [
-        { "id": "funeral_priest_1", "start": 0, "pauseAfter": 0, "text": "We brought nothing into this world.", "voice": "am_michael", "pace": 1.18, "fx": "hall" },
-        { "id": "funeral_priest_2", "start": 14, "pauseAfter": 0, "text": "In the midst of life we are in death.", "voice": "am_michael", "pace": 1.1, "fx": "hall" }
+        { "id": "funeral_priest_1", "label": "Emil", "start": 0, "pauseAfter": 0, "text": "We brought nothing into this world.", "voice": "am_michael", "pace": 1.18, "fx": "hall" },
+        { "id": "funeral_priest_2", "label": "Emil", "start": 14, "pauseAfter": 0, "text": "In the midst of life we are in death.", "voice": "am_michael", "pace": 1.1, "fx": "hall" },
+        { "id": "funeral_priest_3", "label": "Emil", "start": 28, "pauseAfter": 0, "text": "Stay in your seats, please. It's only the power.", "voice": "am_michael", "pace": 1.1, "fx": "hall" }
       ]
     }
   }

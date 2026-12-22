@@ -4,10 +4,21 @@
   "stage": "town_street",
   "unlock": "Reach the coast with nobody else in the car",
   "cinematic": [
-    "St Brendan's, Harrow Fork. Forty people in black, one coal stove, and your father in a pine box he would have said cost too much.",
-    "The priest raises his voice over the wind, then raises it again. The tall windows go from grey to white, one after another, as if somebody were drawing blinds.",
-    "The lights go. In the dark, the roof takes a breath. Then half of it comes down.",
-    "Snow is falling inside the church. Your brother is shouting your name. He has not said it in nine years."
+    "@emil We brought nothing into this world.",
+    "@june They came, Dad. At the back.",
+    "@conrad I saw.",
+    "@june It's been nine years. Are you going to say hello?",
+    "@conrad After.",
+    "@emil In the midst of life we are in death.",
+    "@june Dad. Look at the windows.",
+    "@conrad It's only snow.",
+    "@june Then why can't I see out?",
+    "@emil Stay in your seats, please. It's only the power.",
+    "@june Get up. Dad, get up!",
+    "@conrad Where are you? Answer me!",
+    "@conrad Nine years. Don't you dare.",
+    "@emil Hold still. I've done this before.",
+    "@june The bell rope's on the floor."
   ],
   "firstClick": "Stand up",
   "start": {

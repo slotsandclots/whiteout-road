@@ -4,10 +4,21 @@
   "stage": "town_street",
   "unlock": "Lose a companion to sickness",
   "cinematic": [
-    "A ceiling. A drip bag, empty, turning slowly on its hook. You have been asleep for longer than you meant to be.",
-    "St. Brennock's, third floor. The beds on either side are stripped to the mattress. On the whiteboard somebody has written ALL PATIENTS OUT BY 6, and underlined it. The clock says ten past nine.",
-    "Snow has come in through a broken window and lies along the corridor in a clean white line. There are wheel tracks in it, and footprints. All of them lead away from you.",
-    "The lights sink to brown, think about it, and come back. Far below, a generator is coughing. Somewhere on this floor a call bell starts to ring."
+    "@toby Is that one dead?",
+    "@mara Asleep. Leave the drip alone.",
+    "@toby Should we wake them up?",
+    "@mara And tell them what?",
+    "@sam All patients will be out of the building by six.",
+    "@sam Nobody will be left behind.",
+    "# Tannoy: Doctor Hale to the third floor. Doctor Hale to the third...",
+    "@agnes They took the ones on wheels first.",
+    "@toby Then who's walking about with no shoes on?",
+    "@mara That's the last of the diesel.",
+    "@irene Then I'll boil the kettle while we can.",
+    "@toby Who's ringing that?",
+    "@mara Nobody. That room's empty.",
+    "@agnes Nobody answer it.",
+    "@sam Somebody has to."
   ],
   "firstClick": "Pull out the drip",
   "start": {

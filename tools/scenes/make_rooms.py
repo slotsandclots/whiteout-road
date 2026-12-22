@@ -133,7 +133,10 @@ def room(name, spec):
     lights = [rest(l) for l in intro['lights'] if here(l)]
     end = {}
     shot = intro['shots'][-1]
-    length = max(shot['min'], shot['tail'] + shot['lead'])
+    # the last picture lasts as long as what is said in it (WRIntro.cpp reckons the same way while a line has no voice yet)
+    said = {l['id']: l['text'] for l in load('radio_lines.json')['scenes'].get(name, {}).get('lines', [])}
+    talk = sum(l.get('gap', 0.4) + 0.7 + 0.062 * len(l['text'] if 'text' in l else said[l['line']]) for l in shot.get('talk', []) + shot.get('then', []))
+    length = max(shot['min'], shot['lead'] + talk + shot['tail'])
     for person in intro['cast']:
         if person.get('from') != 'ring' or person['who'] == 'player': continue
         act = [d for d in person['does'] if d.get('hold')][-1]

@@ -526,12 +526,12 @@
    "car": {"at": [0, 0], "yaw": 0, "lamps": 0, "cabin": 0},
    "player": [8330, 176],
    "spots": [
-    {"at": [8700, 104], "yaw": 150, "move": "probe_hear", "moveAt": 9.59, "mirror": true},
+    {"at": [8700, 104], "yaw": 150, "move": "probe_hear", "moveAt": 13.89, "mirror": true},
     {"at": [8640, 215], "yaw": 200},
     {"at": [8700, -290, 4], "yaw": 60},
-    {"at": [8880, 184], "yaw": 160, "move": "hear_horn", "moveAt": 4.99},
-    {"at": [8700, -46, 4], "yaw": 118, "move": "sort_hear", "moveAt": 9.59},
-    {"at": [8800, -158, 4], "yaw": 160, "move": "case_hear", "moveAt": 9.59}
+    {"at": [8880, 184], "yaw": 160, "move": "hear_horn", "moveAt": 7.99},
+    {"at": [8700, -46, 4], "yaw": 118, "move": "sort_hear", "moveAt": 13.89},
+    {"at": [8800, -158, 4], "yaw": 160, "move": "case_hear", "moveAt": 13.89}
    ],
    "shots": [
     {"from": [8008, 10, 40], "look": [8740, 24, 176], "fov": 50},
@@ -659,11 +659,11 @@
    "car": {"at": [0, 0], "yaw": 0, "lamps": 0, "cabin": 0},
    "player": [-70, 2596],
    "spots": [
-    {"at": [150, 2412], "yaw": 262, "move": "mara_torch", "moveAt": 8.6},
-    {"at": [520, 2560], "yaw": 160, "move": "sam_chair", "moveAt": 8.6},
-    {"at": [436, 2404], "yaw": 230, "move": "irene_pot", "moveAt": 8.6},
-    {"at": [640, 2488], "yaw": 130, "move": "toby_stand", "moveAt": 8.6},
-    {"at": [262, 2606], "yaw": 165, "move": "agnes_ledger", "moveAt": 8.6},
+    {"at": [150, 2412], "yaw": 262, "move": "mara_torch", "moveAt": 9.15},
+    {"at": [520, 2560], "yaw": 160, "move": "sam_chair", "moveAt": 9.15},
+    {"at": [436, 2404], "yaw": 230, "move": "irene_pot", "moveAt": 9.15},
+    {"at": [640, 2488], "yaw": 130, "move": "toby_stand", "moveAt": 9.15},
+    {"at": [262, 2606], "yaw": 165, "move": "agnes_ledger", "moveAt": 9.15},
     {"at": [905, 2392], "yaw": 165}
    ],
    "shots": [
@@ -807,7 +807,7 @@
      {"shape": "box", "at": [330, 2460, 1.2], "size": [21, 29, 0.6], "color": [0.55, 0.55, 0.52], "rot": [0, 24, 0]},
      {"shape": "box", "at": [210, 2520, 1.2], "size": [21, 29, 0.6], "color": [0.55, 0.55, 0.52], "rot": [0, -50, 0]},
      {"shape": "sphere", "at": [560, 2380, 6], "size": [60, 40, 11], "color": [0.34, 0.37, 0.36]},
-     {"shape": "sphere", "at": [511.61, 2563.05, 89.7], "rot": [0, 160, 0], "size": [31, 45, 34], "color": [0.42, 0.012, 0.016]}
+     {"shape": "sphere", "at": [511.57, 2563.07, 89.69], "rot": [0, 160, 0], "size": [31, 45, 34], "color": [0.42, 0.012, 0.016]}
     ],
     "lights": [
      {"at": [431, 2363.8, 122], "cd": 15, "radius": 1500, "color": [1, 0.55, 0.2], "haze": 1.2, "shadow": true},
@@ -833,12 +833,12 @@
    "car": {"at": [0, 0], "yaw": 0, "lamps": 0, "cabin": 0},
    "player": [-146, -14],
    "spots": [
-    {"at": [424, 62], "yaw": -90, "move": "conrad_lid", "moveAt": 9.0},
-    {"at": [470, 268], "yaw": 90, "move": "june_door", "moveAt": 9.0},
-    {"at": [196, -52], "yaw": 52, "move": "emil_tie", "moveAt": 9.0},
-    {"at": [256, 98], "yaw": 205, "move": "irene_tray", "moveAt": 9.0},
+    {"at": [424, 62], "yaw": -90, "move": "conrad_lid", "moveAt": 9.09},
+    {"at": [470, 268], "yaw": 90, "move": "june_door", "moveAt": 9.41},
+    {"at": [196, -52], "yaw": 52, "move": "emil_tie", "moveAt": 9.19},
+    {"at": [256, 98], "yaw": 205, "move": "irene_tray", "moveAt": 9.41},
     {"at": [150, 90], "yaw": 0},
-    {"at": [282, -136], "yaw": 24, "move": "vivian_case", "moveAt": 9.0}
+    {"at": [282, -136], "yaw": 24, "move": "vivian_case", "moveAt": 9.39}
    ],
    "shots": [
     {"from": [-66, -18, 98], "look": [330, 24, 160], "fov": 70},
@@ -851,7 +851,7 @@
     {"who": "mourner_girl", "at": [-164, 98], "yaw": 0, "move": "pew_roof", "moveAt": 3.59},
     {"who": "mourner_man2", "at": [-64, 106], "yaw": 0, "move": "pew_roof", "moveAt": 3.59},
     {"who": "mourner_woman", "at": [-64, 170], "yaw": 0, "move": "pew_roof", "moveAt": 3.59},
-    {"who": "mourner_hurt", "at": [248, -22, 1], "yaw": 196, "move": "lie_hurt", "moveAt": 9.0}
+    {"who": "mourner_hurt", "at": [248, -22, 1], "yaw": 196, "move": "lie_hurt", "moveAt": 9.29}
    ],
    "set": {
     "kits": {
