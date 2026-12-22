@@ -854,6 +854,7 @@ class Game {
     const best = this.resolve('highBond', {})[0];
     const ctx = { names: best ? this.P(best).short : 'nobody' };
     const ledger = this.ledgerOut();
+    if (f.others) for (const id of this.comps()) ledger.push({ name: this.P(id).name, line: this.fmt(f.others, ctx) }); // they were in the car
     ledger.push({ name: 'You', line: this.fmt(f.line, ctx) });
     this.show({ type: 'ending', result: S.over, title: f.title, stage: f.stage, paras: this.say(f.text, { ...this.about(best), ...ctx }), bad: null,
       ledgerTitle: E.ledger.title, ledgerIntro: this.sayText(E.ledger.intro), ledger, epilogues: [], player: null, road: this.roadOut(), seed: this.seed, choices: [] }, null);

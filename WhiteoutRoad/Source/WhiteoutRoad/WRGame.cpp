@@ -2316,6 +2316,11 @@ void UWRGame::EndFail()
 	S.LedgerTitle = E[TEXT("ledger")][TEXT("title")].S();
 	S.LedgerIntro = SayText(E[TEXT("ledger")][TEXT("intro")], FWRCtx());
 	for (const FWRLedgerLine& L : Ledger) { FWRLedgerEntry Le; Le.Name = L.Name; Le.Line = L.Line; S.Ledger.Add(Le); }
+	if (F[TEXT("others")].Truthy())
+	{
+		// they were in the car
+		for (const FString& Id : Comps()) { FWRLedgerEntry Le; Le.Name = P(Id).Name; Le.Line = Fmt(F[TEXT("others")].S(), Ctx); S.Ledger.Add(Le); }
+	}
 	FWRLedgerEntry You;
 	You.Name = TEXT("You"); You.Line = Fmt(F[TEXT("line")].S(), Ctx);
 	S.Ledger.Add(You);
