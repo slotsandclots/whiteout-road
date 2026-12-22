@@ -13,7 +13,7 @@ const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBo
 const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
 const keys = (o, allowed, where) => { for (const k of Object.keys(o)) if (!allowed.includes(k)) errs.push(`${where}: unknown key "${k}"`); };
 // flags set by the engine itself, by an event, or by an opening
-const setFlags = new Set(['hosted', 'case', 'caseLeft']); const marks = new Set(); // a mark sets the flag of the same name
+const setFlags = new Set(['oneShort', 'hosted', 'case', 'caseLeft']); const marks = new Set(); // a mark sets the flag of the same name
 const collect = o => { if (o && typeof o === 'object') { if (o.op === 'flag') setFlags.add(o.flag); if (o.op === 'mark') { marks.add(o.id); setFlags.add(o.id); } if (o.mark) (o.flags || []).forEach(f => setFlags.add(f)); Object.values(o).forEach(collect); } };
 collect(data.events); collect(data.openings);
 for (const o of Object.values(data.openings)) for (const f of (o.start || {}).flags || []) setFlags.add(f);
@@ -92,7 +92,7 @@ for (const id of Object.keys(data.openings)) { const o = data.openings[id], crew
     for (const e of c.epilogues) said(e.text, `${id} ${c.id} ${e.id}`, all); for (const k of c.secret ? ['find', 'truth', 'expose', 'kept', 'told'] : []) said(c.secret[k], `${id} ${c.id} secret ${k}`, all); }
   for (const [k, v] of [['survivors.intro', o.survivors.intro], ['survivors.after', o.survivors.after], ['carReveal', o.carReveal], ['salvage.intro', o.salvage.intro], ['salvage.lurch', o.salvage.lurch], ['boarding.intro', o.boarding.intro], ['boarding.full', o.boarding.full],
     ...(o.dilemma ? [['dilemma', o.dilemma.text], ...o.dilemma.choices.map(x => ['dilemma ' + x.id, x.text])] : []), ...(o.loads || []).map(x => ['load ' + x.id, x.text]), ...o.salvage.options.map(x => ['salvage ' + x.id, x.text]), ...Object.entries(o.lastLook).map(([q, x]) => ['lastLook ' + q, x])]) said(v, `${id} ${k}`, all); }
-for (const s of data.config.over.signs) { text(s.text, `sign ${s.id}`); for (const n of s.not || []) if (!data.companions.some(c => c.id === n) && !Object.values(data.openings).some(o => (o.crew || []).some(c => c.id === n))) errs.push(`sign ${s.id}: not "${n}"`); }
+for (const s of data.config.over.signs) { text(s.text, `sign ${s.id}`); for (const n of [...(s.not || []), ...(s.only || [])]) if (!data.companions.some(c => c.id === n) && !Object.values(data.openings).some(o => (o.crew || []).some(c => c.id === n))) errs.push(`sign ${s.id}: not "${n}"`); }
 for (const o of Object.keys(data.openings)) if (!data.ending.over.found[o]) errs.push(`ending.json over.found: nothing for ${o}`);
 for (const p of [...data.ending.player, ...data.ending.bad]) cond(p.if, 'ending.json');
 for (const c of data.companions) if (c.secret) for (const k of ['find', 'truth', 'expose', 'kept', 'told']) if (!c.secret[k]) errs.push(`companion ${c.id}: secret without "${k}"`);

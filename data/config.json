@@ -506,7 +506,7 @@
       "nearAt": 2,
       "apartAt": -2,
       "near": [
-        "@actor Over here. I kept your place."
+        "@actor Come and sit on this side. It's out of the wind."
       ],
       "apart": [
         "@you {actor}? Why are you sleeping right over there?",
@@ -626,12 +626,12 @@
     "stranger_woman": "Woman"
   },
   "over": {
-    "chance": 0.67,
-    "sign": 0.8,
-    "humanSign": 0.15,
+    "chance": 0.5,
+    "sign": 0.6,
+    "humanSign": 0.25,
     "asked": {
-      "sign": 0.9,
-      "humanSign": 0.35
+      "sign": 0.85,
+      "humanSign": 0.08
     },
     "signsPerNight": 2,
     "nights": 1.25,
@@ -645,6 +645,25 @@
           "@actor It's my birthday Thursday.",
           "@other|you You said it was last week.",
           "@actor Did I?"
+        ],
+        "not": [
+          "conrad",
+          "june"
+        ]
+      },
+      {
+        "id": "sister",
+        "group": "story",
+        "not": [
+          "conrad",
+          "june",
+          "joss",
+          "dale"
+        ],
+        "text": [
+          "@actor My sister Ruth used to say that.",
+          "@other|you You said you were an only child.",
+          "@actor I am."
         ]
       },
       {
@@ -654,6 +673,30 @@
           "@actor We had a dog called Biscuit. He hated the snow.",
           "@other|you You said you never had a dog.",
           "@actor No. We didn't."
+        ],
+        "not": [
+          "conrad",
+          "june"
+        ]
+      },
+      {
+        "id": "home",
+        "group": "story",
+        "not": [
+          "conrad",
+          "june",
+          "dale",
+          "priya",
+          "lucille",
+          "gus",
+          "irene",
+          "tove",
+          "emil"
+        ],
+        "text": [
+          "@actor I've never seen snow before this year.",
+          "@other|you You said you grew up out here.",
+          "@actor That's right. I did."
         ]
       },
       {
@@ -663,7 +706,33 @@
           "@actor You were crying last night.",
           "@you You were asleep.",
           "@actor Yes."
+        ],
+        "slept": "them"
+      },
+      {
+        "id": "mother",
+        "group": "knows",
+        "not": [
+          "conrad",
+          "june",
+          "emil",
+          "irene"
+        ],
+        "text": [
+          "@actor Your mother's name was Helen.",
+          "@you I never told you that.",
+          "@actor Didn't you?"
         ]
+      },
+      {
+        "id": "sleep",
+        "group": "knows",
+        "text": [
+          "@actor You talk in your sleep.",
+          "@you What did I say?",
+          "@actor You were counting."
+        ],
+        "slept": "you"
       },
       {
         "id": "barn",
@@ -671,12 +740,23 @@
         "not": [
           "dale",
           "june",
-          "priya"
+          "priya",
+          "lucille",
+          "tove"
         ],
         "text": [
           "@actor It's left at the white barn, tomorrow.",
           "@you Have you been here before?",
           "@actor No."
+        ]
+      },
+      {
+        "id": "truck",
+        "group": "story",
+        "text": [
+          "@actor That red truck back there. Was anybody in it?",
+          "@other|you There wasn't a truck.",
+          "@actor No. I must have dreamed it."
         ]
       },
       {
@@ -686,6 +766,16 @@
           "@you You haven't touched that.",
           "@actor I had mine.",
           "@you I'm the one who hands it out."
+        ],
+        "ate": true
+      },
+      {
+        "id": "hand",
+        "group": "body",
+        "text": [
+          "@actor Is there anything to eat?",
+          "@you It's in your hand.",
+          "@actor So it is."
         ]
       },
       {
@@ -697,11 +787,37 @@
         ]
       },
       {
+        "id": "candles",
+        "group": "body",
+        "text": [
+          "@actor Who blew the candles out?",
+          "@other|you There aren't any candles.",
+          "@actor I can smell them."
+        ]
+      },
+      {
         "id": "coat",
         "group": "body",
         "text": [
           "@you Your coat's wide open. Aren't you cold?",
           "@actor Should I be?"
+        ]
+      },
+      {
+        "id": "gloves",
+        "group": "body",
+        "text": [
+          "@you Where are your gloves?",
+          "@actor Which gloves?",
+          "@you The ones you had on."
+        ]
+      },
+      {
+        "id": "hot",
+        "group": "body",
+        "text": [
+          "@you Take your hand off that. It's burning hot!",
+          "@actor I can't feel it."
         ]
       },
       {
@@ -711,6 +827,242 @@
           "@actor How many are we now?",
           "@you Same as this morning.",
           "@actor Oh. Good."
+        ]
+      },
+      {
+        "id": "seat",
+        "group": "count",
+        "text": [
+          "@actor Who's sitting there?",
+          "@you Nobody. That's a box.",
+          "@actor I'll leave some room anyway."
+        ]
+      },
+      {
+        "id": "heads",
+        "group": "count",
+        "text": [
+          "@you What are you counting?",
+          "@actor Us. I keep getting a different answer."
+        ]
+      },
+      {
+        "id": "own_walt",
+        "group": "story",
+        "only": [
+          "walt"
+        ],
+        "w": 6,
+        "text": [
+          "@actor What's that noise? Up at the front.",
+          "@you That's the engine, {actor}.",
+          "@actor Is it meant to do that?"
+        ]
+      },
+      {
+        "id": "own_mara",
+        "group": "story",
+        "only": [
+          "mara"
+        ],
+        "w": 6,
+        "text": [
+          "@you Your hand's bleeding.",
+          "@actor Is that bad?",
+          "@you You're the nurse."
+        ]
+      },
+      {
+        "id": "own_dale",
+        "group": "story",
+        "only": [
+          "dale"
+        ],
+        "w": 6,
+        "text": [
+          "@actor Which way's north?",
+          "@you You're the guide.",
+          "@actor I know what I am."
+        ]
+      },
+      {
+        "id": "own_irene",
+        "group": "story",
+        "only": [
+          "irene"
+        ],
+        "w": 6,
+        "text": [
+          "@actor What do I do with this?",
+          "@you That's a can opener, {actor}.",
+          "@actor I know that. I was just asking."
+        ]
+      },
+      {
+        "id": "own_toby",
+        "group": "story",
+        "only": [
+          "toby"
+        ],
+        "w": 6,
+        "text": [
+          "@you There's a bit left. Do you want it?",
+          "@actor No, thank you.",
+          "@you You always want it."
+        ]
+      },
+      {
+        "id": "own_vivian",
+        "group": "story",
+        "only": [
+          "vivian"
+        ],
+        "w": 6,
+        "text": [
+          "@actor What did I tell you I was?",
+          "@you Which time?",
+          "@actor The first time."
+        ]
+      },
+      {
+        "id": "own_priya",
+        "group": "story",
+        "only": [
+          "priya"
+        ],
+        "w": 6,
+        "text": [
+          "@you What does one long whistle mean, again?",
+          "@actor I don't remember.",
+          "@you You taught it to me."
+        ]
+      },
+      {
+        "id": "own_gus",
+        "group": "story",
+        "only": [
+          "gus"
+        ],
+        "w": 6,
+        "text": [
+          "@you She's running rough. Listen.",
+          "@actor Who is?",
+          "@you The engine, {actor}."
+        ]
+      },
+      {
+        "id": "own_holt",
+        "group": "story",
+        "only": [
+          "holt"
+        ],
+        "w": 6,
+        "text": [
+          "@actor The ones who left me. What were they wearing?",
+          "@you The same as you, {actor}."
+        ]
+      },
+      {
+        "id": "own_lucille",
+        "group": "story",
+        "only": [
+          "lucille"
+        ],
+        "w": 6,
+        "text": [
+          "@actor I never did learn to drive.",
+          "@you You drive a truck.",
+          "@actor So I do."
+        ]
+      },
+      {
+        "id": "own_sam",
+        "group": "story",
+        "only": [
+          "sam"
+        ],
+        "w": 6,
+        "text": [
+          "@you What time is it, {actor}?",
+          "@actor I couldn't tell you.",
+          "@you You always tell me."
+        ]
+      },
+      {
+        "id": "own_agnes",
+        "group": "story",
+        "only": [
+          "agnes"
+        ],
+        "w": 6,
+        "text": [
+          "@you Which one's this for?",
+          "@actor They're all the same, dear.",
+          "@you You told me never to mix them up."
+        ]
+      },
+      {
+        "id": "own_joss",
+        "group": "story",
+        "only": [
+          "joss"
+        ],
+        "w": 6,
+        "text": [
+          "@actor Where was it you picked me up?",
+          "@you On the road. You were there.",
+          "@actor Yes. I remember the headlights."
+        ]
+      },
+      {
+        "id": "own_tove",
+        "group": "story",
+        "only": [
+          "tove"
+        ],
+        "w": 6,
+        "text": [
+          "@you You haven't sworn all day.",
+          "@actor Should I have?"
+        ]
+      },
+      {
+        "id": "own_conrad",
+        "group": "story",
+        "only": [
+          "conrad"
+        ],
+        "w": 6,
+        "text": [
+          "@actor What did you use to call me? When we were small.",
+          "@you You hated it.",
+          "@actor What was it, though?"
+        ]
+      },
+      {
+        "id": "own_june",
+        "group": "story",
+        "only": [
+          "june"
+        ],
+        "w": 6,
+        "text": [
+          "@actor What was his name? The man in the box.",
+          "@you That's your grandfather, {actor}.",
+          "@actor Yes. Him."
+        ]
+      },
+      {
+        "id": "own_emil",
+        "group": "story",
+        "only": [
+          "emil"
+        ],
+        "w": 6,
+        "text": [
+          "@actor How does it end, the prayer?",
+          "@you You're the priest.",
+          "@actor Yes. How does it end?"
         ]
       }
     ]

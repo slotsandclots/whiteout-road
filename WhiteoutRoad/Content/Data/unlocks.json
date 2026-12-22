@@ -60,6 +60,7 @@
     "abandoned": "Left behind by the crew",
     "you_stayed": "Held the bridge, and stayed",
     "the_gap": "Fell short at the last bridge",
-    "one_over": "Reached Port Ansel, one too many"
+    "one_over": "Reached Port Ansel, one too many",
+    "one_short": "Reached Port Ansel, one short"
   }
 }

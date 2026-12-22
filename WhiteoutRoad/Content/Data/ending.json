@@ -180,6 +180,19 @@
         "@you No.",
         "@passenger Then why's it snowing in here?"
       ]
+    },
+    {
+      "id": "one_short",
+      "title": "One short",
+      "if": {
+        "flag": "oneShort"
+      },
+      "replacesEpilogues": false,
+      "text": [
+        "@harbour There's one still standing on the dock at Port Ansel. They've asked if anybody has a blanket.",
+        "@you Can we go back?",
+        "@marshal No."
+      ]
     }
   ],
   "fail": {
@@ -273,6 +286,10 @@
       [
         "@passenger A carton for the car key. You're keeping the ring it was on? Suit yourself."
       ]
+    ],
+    "over": [
+      "@passenger Is there a window open? There's snow on your seat.",
+      "@passenger You're not even cold, are you?"
     ]
   },
   "over": {
@@ -284,6 +301,9 @@
       "hospital": "Found at St. Brennock's, the first night.",
       "iceroad": "Found at the north landing, the first night.",
       "funeral": "Found at the church, the first night."
-    }
+    },
+    "real": "It really was {actor}.",
+    "count": "The count",
+    "nobody": "There was never one too many."
   }
 }

@@ -2,7 +2,7 @@
 // Usage: node reference/impact.js [runs] [opening|all] [forks]
 // 1. Styles: the same seeds played by a careful, a sensible, a skilled, a kind, a cold and a random player, and by one who has learned the game:
 //    "learned" has played thousands of runs, remembers how often each answer in each scene ended well, and takes the best one. It shows safe answers.
-//    "thoughtful" reads every hint, counts the odd things people say and acts on them.
+//    "thoughtful" reads every hint, weighs the odd things people say and acts on them; "unaware" does the same but never notices them.
 // 2. Losses: what each companion lost after the opening died of, and whether the player had any say in who it was.
 // 3. Forks: at a choice, the same run is continued many times from every open option. The choice "matters" if one
 //    companion's chance of reaching the coast, or the player's own, differs by at least 25 points between two
@@ -32,16 +32,23 @@ function decide(g, style, r) {
     if (style === 'random') return any(open).id;
     const chore = open.find(c => /^treat_|^repair$/.test(c.id)) || open.find(c => c.id === 'board' || (c.id === 'take' && g.S.phase === 'opening')); if (chore) return chore.id;
     if (style !== 'learned') { // somebody in the car may not be who they were: count what each of them has let slip
-      const slips = id => g.P(id).flags.signs || 0; const top = g.comps().reduce((a, b) => (a && slips(a) >= slips(b) ? a : b), null); const n = top ? slips(top) : 0;
+      const seen = g.watched = g.watched || {}; const O = g.D.config.over; const slips = id => g.P(id).flags.signs || 0;
+      if (/^Night \d+: camp$/.test(s.title) && seen.day !== g.S.day) { // what a quiet evening or a slip says about each of them
+        seen.day = g.S.day; seen.odds = seen.odds || {}; seen.slips = seen.slips || {};
+        for (const id of g.comps()) { const hit = slips(id) > (seen.slips[id] || 0); const [a, b] = g.P(id).flags.asked ? [O.asked.sign, O.asked.humanSign] : [O.sign, O.humanSign]; seen.odds[id] = (seen.odds[id] || 1) * (hit ? a / b : (1 - a) / (1 - b)); seen.slips[id] = slips(id); }
+      }
+      const odds = id => (style === 'unaware' ? 0 : ((seen.odds || {})[id] || 1)); const top = g.comps().reduce((a, b) => (a && odds(a) >= odds(b) ? a : b), null);
+      const all = g.comps().reduce((t, id) => t + odds(id), 0); const p = top ? O.chance * odds(top) / (O.chance * all + (1 - O.chance) * g.comps().length) : 0; // how likely it is them
+      if (style === 'unaware') style = 'thoughtful';
       const gate = open.find(c => c.id === 'gate_all');
-      if (gate) return style === 'kind' || n < (style === 'cold' ? 1 : 2) ? 'gate_all' : 'gate_' + top;
+      if (gate) return style === 'kind' || p < (style === 'cold' ? 0.25 : 0.5) ? 'gate_all' : 'gate_' + top;
       if (s.title.endsWith(': aside')) return top ? 'aside_' + top : 'back';
-      if (s.title === 'A word') return n >= 3 ? 'out' : 'remember';
+      if (s.title === 'A word') return p >= 0.8 ? 'out' : 'remember';
       const aside = open.find(c => c.id === 'aside');
-      if (aside) { if (style === 'thoughtful' && (n >= 3 || (n >= 1 && !g.P(top).flags.asked))) return 'aside'; open.splice(open.indexOf(aside), 1); }
+      if (aside) { if (style === 'thoughtful' && (p >= 0.8 || (p >= 0.3 && !g.P(top).flags.asked))) return 'aside'; open.splice(open.indexOf(aside), 1); }
       if (style === 'thoughtful') { // reads every hint and weighs it; at the bridge a trusted friend, if nothing seems wrong with them
         const bridge = g.S.node === g.D.map.goal; const hold = g.resolve('highBond', {})[0];
-        const list = bridge ? ['together', ...(hold && slips(hold) < 2 ? ['offer'] : []), 'thank', 'order', 'own', 'jam', ...(g.S.carCond >= 2 ? ['jump'] : []), 'offer'] : SKILLED;
+        const list = bridge ? ['together', ...(hold && !(hold === top && p >= 0.3) ? ['offer'] : []), 'thank', 'order', 'own', 'jam', ...(g.S.carCond >= 2 ? ['jump'] : []), 'offer'] : SKILLED;
         const best = list.map(id => open.find(c => c.id === id)).find(Boolean); if (best) return best.id;
         const calm = open.filter(c => !BAD.includes(c.id) && !RISKY.includes(c.id)); if (calm.length) return any(calm).id;
       }
@@ -90,14 +97,14 @@ function play(opening, seed, style, r, script, spy) {
   g.log = log; return g;
 }
 const crewOf = g => g.D.companions.map(c => c.id);
-const home = g => ['arrived', 'what_you_ate'].includes(g.screen.result); // you got there, and nothing came with you
+const home = g => ['arrived', 'what_you_ate', 'one_short'].includes(g.screen.result); // you got there, and nothing came with you
 const carHome = g => home(g) || g.screen.result === 'you_stayed'; // the people in the car got there
 function cause(line) { if (/^Put out|^Left on the dock/.test(line)) return 'you sent them away'; if (/Starved/.test(line)) return 'hunger'; if (/^Died of/.test(line)) return 'untreated wound or fever'; if (/Walked off/.test(line)) return 'deserted'; return 'an event'; }
 
 if (!forks) for (const op of openings) {
   console.log(`\n== ${op}, ${runs} runs of each style`);
   learn(op, 6000);
-  for (const style of ['careful', 'sensible', 'thoughtful', 'skilled', 'learned', 'kind', 'cold', 'random']) {
+  for (const style of ['careful', 'sensible', 'thoughtful', 'unaware', 'skilled', 'learned', 'kind', 'cold', 'random']) {
     const res = {}; const how = {}; let took = 0, back = 0, lossless = 0, all = 0, arrived = 0; const endings = {};
     for (let i = 1; i <= runs; i++) {
       let aboard = null; const seed = (i * 7919) >>> 0;
