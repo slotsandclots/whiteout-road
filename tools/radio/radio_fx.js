@@ -117,8 +117,19 @@ function glass(line, w) {
   const g = peak > PEAK ? PEAK / peak : 1, edge = Math.round(w.rate * 0.01); return { rate: w.rate, s: v.map((x, i) => x * g * Math.min(1, i / edge, (v.length - 1 - i) / edge)), log: ['through glass'], cut: null };
 }
 
+// Somebody reading aloud at the far end of a stone hall: dulled, and the walls answer for a second and a half. No radio noise.
+function hall(line, w) {
+  const tail = Math.round(w.rate * 1.5), n = w.s.length + tail, a = 1 - Math.exp(-2 * Math.PI * 2100 / w.rate), dry = new Float32Array(n); let y = 0;
+  for (let i = 0; i < w.s.length; i++) dry[i] = (y += a * (w.s[i] - y));
+  const wet = new Float32Array(n); // four echoes that feed themselves, none a multiple of another, each darker than the last
+  for (const [ms, back] of [[43.7, 0.80], [57.1, 0.77], [71.9, 0.74], [89.3, 0.70]]) { const d = Math.round(w.rate * ms / 1000), e = new Float32Array(n); let z = 0; for (let i = d; i < n; i++) { z += 0.45 * (e[i - d] - z); e[i] = dry[i - d] + back * z; wet[i] += e[i] / 4; } }
+  const v = level(dry.map((x, i) => x * 0.6 + wet[i] * 0.75), w.rate, VOICE_DB + 2); let peak = 0; for (const x of v) peak = Math.max(peak, Math.abs(x));
+  const g = peak > PEAK ? PEAK / peak : 1, edge = Math.round(w.rate * 0.01), out = Math.round(w.rate * 0.4); return { rate: w.rate, s: v.map((x, i) => x * g * Math.min(1, i / edge, (n - 1 - i) / out)), log: ['in a hall'], cut: null };
+}
+
 function treat(line, w) {
   if (line.fx === 'glass') return glass(line, w);
+  if (line.fx === 'hall') return hall(line, w);
   const rate = w.rate, rnd = mulberry(seedOf(line.id)), sec = t => Math.round(t * rate), clock = speechClock(w.s, rate);
   const pre = sec(0.16), endDead = line.end === 'dead', endStatic = line.end === 'static';
   // a line that dies is cut while the last word is still sounding
