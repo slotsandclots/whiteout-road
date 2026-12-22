@@ -1248,7 +1248,7 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (Within) { for (const FBox& Room : Within->Dry) { House += Room; } }
 	if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { House += Room; } }
 	const bool bRoom = House.IsValid && House.IsInside(CamPos);
-	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * (bRoom ? 1.f : Tune(TEXT("look.storm"), 1.f)) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
+	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * (bRoom ? 1.f : 3.f * Tune(TEXT("look.storm"), 1.f)) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
 
 	FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
 	Wind *= Tune(TEXT("look.blow"), 1.f);

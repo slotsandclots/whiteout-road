@@ -10,7 +10,7 @@
 namespace
 {
 	/** What all channels are played at, in stereo, whatever rate a sound was made at. */
-	const int32 Rate = 32000;
+	const int32 MixRate = 32000;
 	/** Sounds made in code by the intros and the moments (Add). */
 	const int32 MadeRate = 22050;
 	const TCHAR* BusKeys[] = { TEXT("VolumeMaster"), TEXT("VolumeMusic"), TEXT("VolumeEffects"), TEXT("VolumeVoice") };
@@ -40,7 +40,7 @@ namespace
 			L = Side > 0.f ? Far : Near; R = Side < 0.f ? Far : Near;
 		}
 		L *= S.Gain; R *= S.Gain;
-		Pos += (double)S.Rate / Rate;
+		Pos += (double)S.Rate / MixRate;
 		return true;
 	}
 
@@ -192,7 +192,7 @@ void UWRAudio::Init(AActor* Owner)
 		TSharedPtr<FWRChannelFeed> Feed = MakeShared<FWRChannelFeed>();
 		Feeds.Add(Feed);
 		USoundWaveProcedural* Wave = NewObject<USoundWaveProcedural>(this);
-		Wave->SetSampleRate(Rate);
+		Wave->SetSampleRate(MixRate);
 		Wave->NumChannels = 2;
 		Wave->Duration = INDEFINITELY_LOOPING_DURATION;
 		Wave->SoundGroup = SOUNDGROUP_Default;
@@ -210,7 +210,7 @@ void UWRAudio::Init(AActor* Owner)
 					if (!Sample(*Feed->Data, Feed->Pos, Feed->bLoop, Feed->Side, L, R)) { break; }
 					if (Feed->bStop)
 					{
-						Feed->Cut -= 100.f / Rate;
+						Feed->Cut -= 100.f / MixRate;
 						if (Feed->Cut <= 0.f) { Feed->Data.Reset(); break; }
 						L *= Feed->Cut; R *= Feed->Cut;
 					}
@@ -406,7 +406,7 @@ void UWRAudio::RecordTrack(float Dt)
 {
 	FTrack& R = *Track;
 	R.Clock += Dt;
-	const int32 From = R.Mix.Num() / 2, Count = (int32)(R.Clock * Rate) - From;
+	const int32 From = R.Mix.Num() / 2, Count = (int32)(R.Clock * MixRate) - From;
 	if (Count <= 0) { return; }
 	R.Mix.AddZeroed(Count * 2);
 	for (int32 i = 0; i < NumChannels; ++i)
@@ -417,19 +417,19 @@ void UWRAudio::RecordTrack(float Dt)
 		float Left = 0.f, Right = 0.f;
 		for (int32 k = 0; k < Count && Sample(*Data, R.Pos[i], i < Sfx0, Feeds[i]->Side, Left, Right); ++k) { R.Mix[2 * (From + k)] += Gain * Left; R.Mix[2 * (From + k) + 1] += Gain * Right; }
 	}
-	for (int32 k = 0; k < Count && R.VoicePos + 1.0 < R.Voice.Num(); ++k, R.VoicePos += R.VoiceRate / Rate)
+	for (int32 k = 0; k < Count && R.VoicePos + 1.0 < R.Voice.Num(); ++k, R.VoicePos += R.VoiceRate / MixRate)
 	{
 		const int32 At = (int32)R.VoicePos;
 		const float V = BusVolume[BusMaster] * BusVolume[BusVoice] * VoiceGain * FMath::Lerp(R.Voice[At], R.Voice[At + 1], (float)(R.VoicePos - At));
 		R.Mix[2 * (From + k)] += V * R.VoiceL; R.Mix[2 * (From + k) + 1] += V * R.VoiceR;
 	}
 	// saved every second, so it is whole however the game ends
-	if (R.Mix.Num() - R.Saved < Rate * 2) { return; }
+	if (R.Mix.Num() - R.Saved < MixRate * 2) { return; }
 	R.Saved = R.Mix.Num();
 	TArray<uint8> Out;
 	const auto Put = [&Out](uint32 V, int32 Bytes) { for (int32 b = 0; b < Bytes; ++b) { Out.Add((uint8)(V >> (8 * b))); } };
 	const uint32 Bytes = R.Mix.Num() * 2;
-	Put(0x46464952, 4); Put(36 + Bytes, 4); Put(0x45564157, 4); Put(0x20746D66, 4); Put(16, 4); Put(1, 2); Put(2, 2); Put(Rate, 4); Put(Rate * 4, 4); Put(4, 2); Put(16, 2); Put(0x61746164, 4); Put(Bytes, 4);
+	Put(0x46464952, 4); Put(36 + Bytes, 4); Put(0x45564157, 4); Put(0x20746D66, 4); Put(16, 4); Put(1, 2); Put(2, 2); Put(MixRate, 4); Put(MixRate * 4, 4); Put(4, 2); Put(16, 2); Put(0x61746164, 4); Put(Bytes, 4);
 	// a film must not crackle: if anything goes over, the whole of it is turned down
 	float Peak = 0.f;
 	for (const float V : R.Mix) { Peak = FMath::Max(Peak, FMath::Abs(V)); }
