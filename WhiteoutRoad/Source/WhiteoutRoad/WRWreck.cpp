@@ -809,10 +809,17 @@ void AWRDirector::BuildRealStage()
 	if (RealBus && ArtAsset(TEXT("cb_radio")) && ArtAsset(TEXT("cb_handset")))
 	{
 		// the set on the dashboard, right of the driver; its handset has come off the hook and swings
-		RealRadio = PlaceArtMesh(RealBus, TEXT("cb_radio"), WkRadio, FRotator::ZeroRotator, 19.f, false);
+		RealRadio = PlaceArtMesh(RealBus, TEXT("cb_radio"), WkRadio, FRotator::ZeroRotator, 0.f, false);
+		RealRadioGlow = nullptr;
+		if (RealRadio)
+		{
+			const int32 Lens = RealRadio->GetMaterialIndex(TEXT("lamp"));
+			if (Lens != INDEX_NONE) { RealRadioGlow = RealRadio->CreateDynamicMaterialInstance(Lens); }
+		}
 		RealRadioLamp = AddPointLight(RealBus, WkRadio + FVector(-10, 6, 3), FLinearColor(1.f, 0.16f, 0.05f), 0.06f, 60.f);
 		RealHandset = AddGroup(RealBus, WkRadio + FVector(-9, -7, 2));
-		PlaceArtMesh(RealHandset, TEXT("cb_handset"), FVector::ZeroVector, FRotator::ZeroRotator, 45.f, true);
+		// it hangs from its origin, the upper end of the cord, and does not stand on its lowest point
+		if (UStaticMeshComponent* Mic = PlaceArtMesh(RealHandset, TEXT("cb_handset"), FVector::ZeroVector, FRotator::ZeroRotator, 0.f, true)) { Mic->SetRelativeLocation(FVector::ZeroVector); }
 	}
 	RealGlow = AddSpotLight(R, FVector(2500, -540, 190), (FVector(420, 60, 70) - FVector(2500, -540, 190)).Rotation(), FLinearColor(1.f, 0.9f, 0.72f), 0.f, 4200.f, 24.f, true);
 	RealGlow->SetSourceRadius(40.f);
@@ -893,8 +900,8 @@ void AWRDirector::BuildRealStage()
 		static const TCHAR* Lumps[] = { TEXT("snow_clod_a"), TEXT("snow_clod_b"), TEXT("snow_clod_a"), TEXT("snow_clod_b"), TEXT("snow_clod_a"), TEXT("bus_debris") };
 		const FString Slot = Lumps[i % 6];
 		if (!ArtAsset(Slot)) { continue; }
-		const FVector At = R->GetComponentTransform().InverseTransformPosition(RealExit().TransformPosition(FVector(Glass.FRandRange(-1150.f, -70.f), Glass.FRandRange(240.f, 380.f), 0.f)));
-		PlaceArtMesh(R, Slot, At, FRotator(0, Glass.FRandRange(0.f, 360.f), 0), i % 6 == 5 ? 90.f : Glass.FRandRange(14.f, 48.f), false);
+		const FVector At = R->GetComponentTransform().InverseTransformPosition(RealExit().TransformPosition(FVector(Glass.FRandRange(-1150.f, -70.f), Glass.FRandRange(240.f, 380.f), -1.5f)));
+		PlaceArtMesh(R, Slot, At, FRotator(0, Glass.FRandRange(0.f, 360.f), 0), 0.f, false);
 	}
 	static const TCHAR* Rocks[] = { TEXT("rock_a"), TEXT("rock_b") };
 	const FVector RockAt[] = { FVector(-560, 330, -8), FVector(1650, -260, -8), FVector(-1250, -420, -8), FVector(280, 900, -8), FVector(2050, 700, -8), FVector(-300, 1000, -8) };
@@ -1926,7 +1933,10 @@ void AWRDirector::TickLeavers(float Film)
 	if (RealRadio)
 	{
 		const bool bAlive = T < 95.4f;
-		if (RealRadioLamp) { RealRadioLamp->SetIntensity(!bAlive ? 0.f : 0.06f * (FMath::Frac(Film * 1.7f) < 0.55f ? 1.f : 0.15f)); }
+		// bright and restless while a voice comes out of it, a spark in between, dark once it has died
+		const float Lit = !bAlive ? 0.f : TalkWho == TEXT("radio") ? 0.75f + 0.25f * FMath::Sin(Film * 23.f) * FMath::Sin(Film * 7.f) : 0.12f;
+		if (RealRadioLamp) { RealRadioLamp->SetIntensity(0.06f * Lit); }
+		if (RealRadioGlow) { RealRadioGlow->SetScalarParameterValue(TEXT("Glow"), 5.f * Lit); }
 		if (RealHandset) { const float Swing = 16.f * FMath::Exp(-0.02f * FMath::Max(0.f, T - WkStoryOut)) * FMath::Sin(T * 5.1f); RealHandset->SetWorldRotation(FRotator(Swing, RealBus ? RealBus->GetComponentRotation().Yaw : 0.f, 0.35f * Swing)); }
 	}
 	if (USceneComponent* Me = Figures.FindRef(TEXT("player"))) { if (Me->IsVisible()) { Me->SetVisibility(false, true); } }

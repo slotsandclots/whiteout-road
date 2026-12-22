@@ -39,16 +39,19 @@ def paint():
     m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); lib.save_loaded_asset(m); return m
 
 
-def plain(name, col, rough, glow=0, opacity=None):
+def plain(name, col, rough, glow=0, opacity=None, switch=False):
     m = new_material(name); m.set_editor_property('two_sided', opacity is not None)
     c = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0); c.set_editor_property('constant', unreal.LinearColor(*col, 1)); mel.connect_material_property(c, '', P.MP_BASE_COLOR)
     def num(v, y, prop): e = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, y); e.set_editor_property('r', v); mel.connect_material_property(e, '', prop)
     num(rough, 200, P.MP_ROUGHNESS)
     if opacity is not None: m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT); m.set_editor_property('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING); num(opacity, 300, P.MP_OPACITY)
-    if glow:
+    if glow or switch:        # the scalar `Glow` turns it on
         k = mel.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -400, 400); k.set_editor_property('parameter_name', 'Glow'); k.set_editor_property('default_value', glow); u = mel.create_material_expression(m, unreal.MaterialExpressionMultiply, -200, 300)
         mel.connect_material_expressions(c, '', u, 'A'); mel.connect_material_expressions(k, '', u, 'B'); mel.connect_material_property(u, '', P.MP_EMISSIVE_COLOR)
     m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); lib.save_loaded_asset(m); return m
+
+
+LAMPS = ('cb_radio',)        # props with a lamp that a scene switches
 
 
 def bring(name):
@@ -64,6 +67,7 @@ def bring(name):
         mel.set_material_instance_scalar_parameter_value(i, 'PaintLuma', luma); lib.save_loaded_asset(i); own['M_' + s] = i
     own['M_glass'] = plain(tag + 'Glass', (.30, .34, .35), .05, 0, .16); own['M_headglass'] = plain(tag + 'HeadGlass', (.55, .56, .55), .06, 0, .22); own['M_lens'] = plain(tag + 'Lens', (.80, .74, .62), .12, .15); own['M_reverse'] = plain(tag + 'Reverse', (.60, .60, .58), .15)
     own['M_amber'] = plain(tag + 'Amber', (.80, .26, .02), .15, .8); own['M_lampred'] = plain(tag + 'Red', (.50, .012, .008), .15, .3)
+    if name in LAMPS: own['lamp'] = plain(tag + 'Lamp', (.55, .022, .010), .15, 0, None, True)
     own['M_snow'] = plain(tag + 'Snow', (.74, .78, .84), .80); own['M_ice'] = plain(tag + 'Ice', (.62, .72, .78), .08, 0, .45)
 
     for name in INFO['meshes']:
