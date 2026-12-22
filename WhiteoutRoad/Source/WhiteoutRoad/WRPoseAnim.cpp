@@ -188,7 +188,7 @@ FWRMouth FWRSpeech::At(float Time) const
 void FWRFaceProxy::PreUpdate(UAnimInstance* In, float DeltaSeconds)
 {
 	FAnimInstanceProxy::PreUpdate(In, DeltaSeconds);
-	Now += DeltaSeconds;
+	if (!bHeld) { Now += DeltaSeconds; }
 	const USkeletalMeshComponent* Face = In->GetSkelMeshComponent();
 	const USkeletalMeshComponent* Body = Face ? Cast<USkeletalMeshComponent>(Face->GetAttachParent()) : nullptr;
 	if (!Body || !Body->GetSkeletalMeshAsset() || !Face->GetSkeletalMeshAsset()) { BodyPose.Reset(); return; }

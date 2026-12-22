@@ -245,19 +245,25 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 		FString Mood = WkMood;
 		if (P[TEXT("mood")].S() == TEXT("glad"))
 		{
-			bool bGlad = false;
-			for (const TCHAR* Name : { TEXT("Crowd_Happy"), TEXT("Crowd_Smile"), TEXT("Crowd_Joy"), TEXT("Crowd_Content") })
-			{
-				const FString Path = FString(TEXT("/Game/CitySampleCrowd/Character/Anims/Facial/")) + Name;
-				if (FPackageName::DoesPackageExist(Path)) { Mood = Path; bGlad = true; break; }
-			}
-			if (!bGlad) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no smiling face for %s in Anims/Facial."), *Who); }
+			const FString Path = TEXT("/Game/CitySampleCrowd/Character/Anims/Facial/Crowd_Happy");
+			if (FPackageName::DoesPackageExist(Path)) { Mood = Path; }
+			else { UE_LOG(LogWhiteout, Warning, TEXT("Art: no smiling face for %s in Anims/Facial."), *Who); }
 		}
 		if (UWRFaceAnim* A = Cast<UWRFaceAnim>(Head->GetAnimInstance())) { A->Setup(WkLoad<UAnimSequence>(Mood), Phase * 2.3f); }
 		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: the face of %s will not move."), *Who); }
 	}
 	PoseReal(Base, Who, false, false, Phase);
 	return Base;
+}
+
+/** Another look on somebody's face, on a cut or in the dark: a clip of Anims/Facial, or none to keep the one they have. Held, it does not move any more: a smile that stays too long. */
+void AWRDirector::SetMood(const FString& Who, const TCHAR* Clip, bool bHeld)
+{
+	const TArray<TWeakObjectPtr<USkeletalMeshComponent>>* Heads = RealFaces.Find(Who);
+	if (!Heads) { return; }
+	const FString Path = FString(TEXT("/Game/CitySampleCrowd/Character/Anims/Facial/")) + (Clip ? Clip : TEXT(""));
+	UAnimSequence* Mood = Clip && FPackageName::DoesPackageExist(Path) ? WkLoad<UAnimSequence>(Path) : nullptr;
+	for (const TWeakObjectPtr<USkeletalMeshComponent>& H : *Heads) { if (UWRFaceAnim* A = H.IsValid() ? Cast<UWRFaceAnim>(H->GetAnimInstance()) : nullptr) { A->Wear(Mood, bHeld); } }
 }
 
 void AWRDirector::BeginTalk(const FString& Who, const FString& File, const FString& Text)
