@@ -24,7 +24,7 @@ print(len(models), 'models', tris, 'triangles', round(sum(os.path.getsize(OUT + 
 if not getattr(room, 'SCENE', True): sys.exit()      # single things, not a place
 # the set as data/scenes.json wants it
 folder = '/Game/Own/%s/SM_' % name.capitalize()
-props = [{**({'id': p['id']} if p.get('id') else {}), 'shape': 'model', 'mesh': folder + p['model'], 'at': p['at'], **({'rot': [0, p['yaw'], 0]} if p['yaw'] else {})} for p in PLACED if p.get('id') not in room.ACTED]
+props = [{**({'id': p['id']} if p.get('id') else {}), 'shape': 'model', 'mesh': folder + p['model'], 'at': p['at'], **({'rot': p.get('rot') or [0, p['yaw'], 0]} if p.get('rot') or p['yaw'] else {})} for p in PLACED if p.get('id') not in room.ACTED]
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scenes')); import make_rooms
 path = os.path.join(make_rooms.ROOT, 'data', 'scenes.json'); text = open(path, encoding='utf-8', newline='').read(); a = text.index(',\n  "%s": {' % name); b = text.index('\n  }', a + 8) + 4
 stage = json.loads(text)['scenes'][name]; stage.update(getattr(room, 'STAGE', {})); stage['own'] = {'ready': '/Game/Own/%s/Ready' % name.capitalize(), 'props': props, 'lights': room.GAME_LIGHTS}      # beside the plain "set", which is used until the models are imported
