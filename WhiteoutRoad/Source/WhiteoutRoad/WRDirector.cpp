@@ -1197,6 +1197,7 @@ void AWRDirector::UpdateCamera(float Dt)
 		FOV = Tune(TEXT("cam.walk"), 82.f);
 	}
 	if (FaceLineUp(Pos, Rot, FOV, FocusDistance)) { Aperture = 11.f; }
+	Pos += RideShake();
 	if (Camera)
 	{
 		Camera->SetActorLocationAndRotation(Pos, Rot);

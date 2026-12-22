@@ -377,7 +377,7 @@ private:
 	/** How one of those scenes is lit, and where people sit down in it. */
 	struct FSceneLook
 	{
-		float Moon = 0.13f, Exposure = 0.9f, FillIntensity = 1.7f, Lamps = 1.f, Cabin = 1.f, ScrollSpeed = 0.f, ScrollSpan = 0.f;
+		float Moon = 0.13f, Exposure = 0.9f, FillIntensity = 1.7f, Lamps = 1.f, Cabin = 1.f, ScrollSpeed = 0.f, ScrollSpan = 0.f, ScrollBack = 0.42f;
 		FRotator Fill = FRotator(-26, 78, 0);
 		/** The colour of the air, and where the moon (or the first daylight) comes from. */
 		FLinearColor Haze = FLinearColor(0.018f, 0.026f, 0.05f), MoonTint = FLinearColor(0.55f, 0.68f, 1.f);
@@ -448,6 +448,9 @@ private:
 	/** The scenes that are built with the realistic look. */
 	UPROPERTY(Transient) TMap<FString, TObjectPtr<USceneComponent>> RealSets;
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> SceneScrollers;
+	/** The pines of the drive and how big each is when it is full grown. */
+	TMap<const USceneComponent*, float> PineSize;
+	FRandomStream RoadRng = FRandomStream(9041);
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> FlameCards;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> SceneFill;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FlameMat;
@@ -534,6 +537,7 @@ private:
 	void SetCarLamps(const FSceneLook& Look);
 	void TickScene(float Dt);
 	void ScrollScene(float Dt);
+	FVector RideShake() const;
 	/** Sits somebody down at their spot if the scene has a seat there. */
 	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
 	USceneComponent* AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas);
