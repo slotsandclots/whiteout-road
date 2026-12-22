@@ -48,4 +48,6 @@ Fingers, face, clothing and snow are not in the data: curl the fingers slightly,
 ## Movements in the game's own format
 
 `make_intro_moves.py` writes `data/moves_checkpoint.json` (getting out of a car, tapping a roof, looking back, hugging against the cold, a hand out of a truck).
+`make_room_moves.py` writes `data/moves_hospital.json` and `data/moves_funeral.json` (turning round in a doorway, sitting, kneeling, staggering up an aisle).
 `check_game_moves.py <file> [--draw out.png]` checks any `data/moves*.json`.
+`make_snow_moves.py` writes `data/moves_avalanche.json` and `data/moves_iceroad.json` the same way.

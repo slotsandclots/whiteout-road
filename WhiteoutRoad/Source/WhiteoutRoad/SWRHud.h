@@ -62,6 +62,10 @@ public:
 	void Advance();
 	/** Right-click or Escape: show the whole screen at once. */
 	void SkipText();
+	/** The numbers on screen have changed; the text goes on where it is. */
+	void Refresh() { Rebuild(); }
+	/** Settings and the log would hold up the text of the next screen. */
+	void CloseWindows() { bLogOpen = bSettingsOpen = false; }
 
 private:
 	TWeakObjectPtr<AWRDirector> Director;
@@ -77,15 +81,20 @@ private:
 	int32 EndIdx = 0;
 	float EndLeft = 0.f;
 	bool bEndVoiced = false;
+	void ShowAllEnding();
 	void QueueEnding(int32 Step);
 	int32 ScrollFrames = 0;
+	/** Where to scroll to once laid out: this offset if it is not negative, else the last page if asked for, else the end. */
+	float KeepOffset = -1.f;
+	bool bToRoad = false;
+	TSharedPtr<SWidget> RoadHeading;
 	TSharedPtr<class SScrollBox> EndScroll;
 
 	// subtitles: the text of a screen arrives one line at a time
 	TArray<FWRLine> Lines;
 	int32 LineIdx = 0;
 	float LineClock = 0.f, LineLength = 3.f, DoneClock = 0.f, ViewHeight = 1080.f;
-	bool bLineStarted = false, bLineVoiced = false, bTextDone = true, bSkipped = false, bWasBusy = false;
+	bool bLineStarted = false, bLineVoiced = false, bTextDone = true, bSkipped = false, bAlreadySaid = false, bWasBusy = false;
 	bool bLogOpen = false, bSettingsOpen = false, bSubtitles = true;
 	int32 SubSize = 1;
 	TArray<FString> History;
@@ -98,6 +107,8 @@ private:
 	TSharedRef<SWidget> BuildCorner();
 
 	UWRGame* Game() const;
+	/** The words of a line as they are printed, with the name of whoever says them in front. */
+	FString Readable(const FString& Text) const;
 	void Rebuild();
 	void SettleNew();
 	TSharedRef<SWidget> BuildStatus();

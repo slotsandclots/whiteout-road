@@ -11,8 +11,19 @@ struct FWRRunSummary
 	int32 Day = 0, Ledger = 0, Fever = 0;
 	bool bEmptyTank = false;
 	TArray<FString> Alive;
+	/** The events it showed, for Recent(). Empty in runs saved before this was kept. */
+	TArray<FString> Events;
 	/** The day it was played, 2026-12-21. Only for the history list; no rule reads it. */
 	FString Date;
+};
+
+/** What the next run is weighed by. */
+struct FWRPast
+{
+	/** How many runs ago each event was last seen, 0 for the last run. */
+	TMap<FString, int32> Ago;
+	/** The endings that have happened. */
+	TArray<FString> Found;
 };
 
 struct FWROpeningStats
@@ -35,6 +46,11 @@ public:
 	TArray<FString> Record(const FWRRunSummary& S);
 	/** A random unlocked opening, Roll in [0, 1): never the one just played unless it is the only one; less played is likelier. */
 	FString PickRandom(double Roll) const;
+	/** What the next run is weighed by. False before the first run. */
+	bool Recent(FWRPast& Out) const;
+	/** How many of the ways a run can end have happened, and how many there are. */
+	int32 EndingsFound() const;
+	int32 EndingsAll() const { return (*Rules)[TEXT("results")].Keys.Num(); }
 	bool IsUnlocked(const FString& Id) const { return Unlocked.Contains(Id); }
 	/** How a locked opening is opened. */
 	FString Hint(const FString& Id) const;
@@ -70,6 +86,8 @@ private:
 	TMap<FString, int32> Totals;
 	TMap<FString, FWROpeningStats> Openings;
 	TArray<FWRRunSummary> History;
+	/** The endings that have happened, in the order they did. */
+	TArray<FString> Found;
 
 	const FWRJ& Rule(const FString& Id) const { return (*Rules)[TEXT("openings")].FindId(Id); }
 	bool Met(const FWRJ& R) const;

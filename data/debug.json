@@ -1,0 +1,288 @@
+{
+ "note": "The controls of the debug menu (F8 in the game). A line here is a new control: 'path' is a number in another data file (file/key/key, lists by id or by position) or a setting the code reads. See docs/debug-menu.md. Set 'button' to false to hide the button; F8 still works.",
+ "button": true,
+ "tabs": [
+  {
+   "name": "Go to",
+   "panel": "goto",
+   "groups": []
+  },
+  {
+   "name": "This run",
+   "panel": "run",
+   "groups": []
+  },
+  {
+   "name": "People",
+   "panel": "people",
+   "groups": []
+  },
+  {
+   "name": "This event",
+   "panel": "event",
+   "groups": []
+  },
+  {
+   "name": "Rules",
+   "groups": [
+    {
+     "name": "What a new run starts with",
+     "note": "Counts from the next run. An opening can bring its own numbers instead.",
+     "knobs": [
+      {"label": "Food", "path": "config/start/res/food", "min": 0, "max": 30, "step": 1},
+      {"label": "Water", "path": "config/start/res/water", "min": 0, "max": 30, "step": 1},
+      {"label": "Gas", "path": "config/start/res/fuel", "min": 0, "max": 30, "step": 1},
+      {"label": "Medicine", "path": "config/start/res/med", "min": 0, "max": 30, "step": 1},
+      {"label": "Scrap", "path": "config/start/res/scrap", "min": 0, "max": 30, "step": 1},
+      {"label": "Morale", "path": "config/start/morale", "min": 0, "max": 10, "step": 1},
+      {"label": "Hunger", "path": "config/start/hunger", "min": 0, "max": 5, "step": 1}
+     ]
+    },
+    {
+     "name": "Food and hunger",
+     "knobs": [
+      {"label": "Food for a full share", "path": "config/rations/levels/full/food", "min": 0, "max": 6, "step": 1},
+      {"label": "Water for a full share", "path": "config/rations/levels/full/water", "min": 0, "max": 6, "step": 1},
+      {"label": "Food for half a share", "path": "config/rations/levels/half/food", "min": 0, "max": 4, "step": 1},
+      {"label": "Water for half a share", "path": "config/rations/levels/half/water", "min": 0, "max": 4, "step": 1},
+      {"label": "Hunger after a day with nothing", "path": "config/rations/levels/none/hunger", "min": 0, "max": 5, "step": 1},
+      {"label": "Weak with hunger at", "path": "config/rations/weakAt", "min": 2, "max": 8, "step": 1},
+      {"label": "Starves at", "path": "config/rations/deathAt", "min": 3, "max": 12, "step": 1}
+     ]
+    },
+    {
+     "name": "The car",
+     "knobs": [
+      {"label": "Scrap for a repair", "path": "config/car/repairScrap", "min": 0, "max": 8, "step": 1},
+      {"label": "Scrap with a mechanic", "path": "config/car/mechanicRepairScrap", "min": 0, "max": 8, "step": 1},
+      {"label": "Extra gas when badly damaged", "path": "config/car/limpFuel", "min": 0, "max": 5, "step": 1},
+      {"label": "Gas for the last leg", "path": "map/finalLegFuel", "min": 0, "max": 8, "step": 1}
+     ]
+    },
+    {
+     "name": "Repeats between runs",
+     "note": "How much of its usual chance an event keeps after you have seen it. Counts from the next run.",
+     "knobs": [
+      {"label": "Hold back events from the last runs", "path": "rules.fresh", "switch": true, "default": 1},
+      {"label": "Seen in the last run", "path": "config/fresh/after/0", "min": 0, "max": 1, "step": 0.02},
+      {"label": "Seen two runs ago", "path": "config/fresh/after/1", "min": 0, "max": 1, "step": 0.02},
+      {"label": "Never seen", "path": "config/fresh/never", "min": 1, "max": 5, "step": 0.1},
+      {"label": "Leads to an unseen ending", "path": "config/fresh/leadBoost", "min": 1, "max": 5, "step": 0.1},
+      {"label": "Head-count scenes in one run, at most", "path": "config/alike/0/most", "min": 0, "max": 6, "step": 1},
+      {"label": "Raids and wolves, at least", "path": "config/fresh/coreAtLeast", "min": 0, "max": 1, "step": 0.05}
+     ]
+    },
+    {
+     "name": "Weather: how likely",
+     "note": "Drawn every morning. Twice the number is twice as likely.",
+     "knobs": [
+      {"label": "Clear", "path": "config/weather/clear/w", "min": 0, "max": 10, "step": 0.5},
+      {"label": "Flurries", "path": "config/weather/flurry/w", "min": 0, "max": 10, "step": 0.5},
+      {"label": "Storm", "path": "config/weather/storm/w", "min": 0, "max": 10, "step": 0.5},
+      {"label": "Whiteout", "path": "config/weather/whiteout/w", "min": 0, "max": 10, "step": 0.5}
+     ]
+    },
+    {
+     "name": "Trust and morale",
+     "knobs": [
+      {"label": "They turn on you at this morale", "path": "config/morale/mutinyAt", "min": 0, "max": 6, "step": 1},
+      {"label": "Somebody leaves at this morale", "path": "config/morale/desertAt", "min": 0, "max": 6, "step": 1},
+      {"label": "... if their trust is at most", "path": "config/bond/desertAt", "min": -3, "max": 1, "step": 1}
+     ]
+    },
+    {
+     "name": "One over",
+     "note": "The passenger who is not who they were. Who it is in this run is set under People.",
+     "knobs": [
+      {"label": "Chance that somebody is", "path": "config/over/chance", "min": 0, "max": 1, "step": 0.01},
+      {"label": "How often they give a sign", "path": "config/over/sign", "min": 0, "max": 1, "step": 0.05},
+      {"label": "How often a person seems odd too", "path": "config/over/humanSign", "min": 0, "max": 1, "step": 0.05},
+      {"label": "Most signs in one evening", "path": "config/over/signsPerNight", "min": 0, "max": 6, "step": 1},
+      {"label": "Somebody left behind comes back so", "path": "config/over/returned", "min": 0, "max": 1, "step": 0.05},
+      {"label": "... if you put them out", "path": "config/over/returnedPutOut", "min": 0, "max": 1, "step": 0.05},
+      {"label": "... how often it shows when they come back", "path": "config/over/returnedOdd", "min": 0, "max": 1, "step": 0.05},
+      {"label": "The harbor refuses you after putting out", "path": "ending/arrival/refused/if/putOutMin", "min": 1, "max": 6, "step": 1, "hint": "So many people put out, and the others say: everyone but the driver."},
+      {"label": "You can ask them all after helping", "path": "ending/arrival/gate/more/gate_ask/if/helpedMin", "min": 0, "max": 6, "step": 1, "hint": "So many people helped on the road before the choice Ask them appears at the gate."}
+     ]
+    },
+    {
+     "name": "Second stop before dark",
+     "note": "Offered after the day's stop, unless you came back late.",
+     "knobs": [
+      {"label": "How many a day", "path": "config/side/perDay", "min": 0, "max": 3, "step": 1},
+      {"label": "Gas it costs", "path": "config/side/fuel", "min": 0, "max": 5, "step": 1},
+      {"label": "Change in seconds of light", "path": "config/side/light", "min": -60, "max": 30, "step": 5}
+     ]
+    },
+    {
+     "name": "Searching on foot",
+     "note": "Counts from the next time you get out.",
+     "knobs": [
+      {"label": "Seconds of light", "path": "scavenge/timer/base", "min": 20, "max": 300, "step": 5},
+      {"label": "Change in a storm", "path": "scavenge/timer/weather/storm", "min": -60, "max": 30, "step": 5},
+      {"label": "Change in a whiteout", "path": "scavenge/timer/weather/whiteout", "min": -60, "max": 30, "step": 5},
+      {"label": "Things each person can carry", "path": "scavenge/carryPerScavenger", "min": 1, "max": 20, "step": 1},
+      {"label": "Share dropped when late", "path": "scavenge/late/dropFraction", "min": 0, "max": 1, "step": 0.05}
+     ]
+    },
+    {
+     "name": "What lies around: Highway stop",
+     "knobs": [
+      {"label": "Fewest things", "path": "scavenge/sites/highway/pickups/0", "min": 0, "max": 20, "step": 1},
+      {"label": "Most things", "path": "scavenge/sites/highway/pickups/1", "min": 0, "max": 25, "step": 1},
+      {"label": "Food: how often", "path": "scavenge/sites/highway/loot/food", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Water: how often", "path": "scavenge/sites/highway/loot/water", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Gas: how often", "path": "scavenge/sites/highway/loot/fuel", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Medicine: how often", "path": "scavenge/sites/highway/loot/med", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Scrap: how often", "path": "scavenge/sites/highway/loot/scrap", "min": 0, "max": 8, "step": 0.1}
+     ]
+    },
+    {
+     "name": "What lies around: Town",
+     "knobs": [
+      {"label": "Fewest things", "path": "scavenge/sites/town/pickups/0", "min": 0, "max": 20, "step": 1},
+      {"label": "Most things", "path": "scavenge/sites/town/pickups/1", "min": 0, "max": 25, "step": 1},
+      {"label": "Food: how often", "path": "scavenge/sites/town/loot/food", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Water: how often", "path": "scavenge/sites/town/loot/water", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Gas: how often", "path": "scavenge/sites/town/loot/fuel", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Medicine: how often", "path": "scavenge/sites/town/loot/med", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Scrap: how often", "path": "scavenge/sites/town/loot/scrap", "min": 0, "max": 8, "step": 0.1}
+     ]
+    },
+    {
+     "name": "What lies around: Farm and back roads",
+     "knobs": [
+      {"label": "Fewest things", "path": "scavenge/sites/backroads/pickups/0", "min": 0, "max": 20, "step": 1},
+      {"label": "Most things", "path": "scavenge/sites/backroads/pickups/1", "min": 0, "max": 25, "step": 1},
+      {"label": "Food: how often", "path": "scavenge/sites/backroads/loot/food", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Water: how often", "path": "scavenge/sites/backroads/loot/water", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Gas: how often", "path": "scavenge/sites/backroads/loot/fuel", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Medicine: how often", "path": "scavenge/sites/backroads/loot/med", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Scrap: how often", "path": "scavenge/sites/backroads/loot/scrap", "min": 0, "max": 8, "step": 0.1}
+     ]
+    },
+    {
+     "name": "What lies around: Cabin",
+     "knobs": [
+      {"label": "Fewest things", "path": "scavenge/sites/cabin/pickups/0", "min": 0, "max": 20, "step": 1},
+      {"label": "Most things", "path": "scavenge/sites/cabin/pickups/1", "min": 0, "max": 25, "step": 1},
+      {"label": "Food: how often", "path": "scavenge/sites/cabin/loot/food", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Water: how often", "path": "scavenge/sites/cabin/loot/water", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Gas: how often", "path": "scavenge/sites/cabin/loot/fuel", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Medicine: how often", "path": "scavenge/sites/cabin/loot/med", "min": 0, "max": 8, "step": 0.1},
+      {"label": "Scrap: how often", "path": "scavenge/sites/cabin/loot/scrap", "min": 0, "max": 8, "step": 0.1}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Light",
+   "panel": "place",
+   "groups": [
+    {
+     "name": "Everywhere",
+     "note": "1 is the game as it is.",
+     "knobs": [
+      {"label": "Brightness", "path": "look.brightness", "min": -2, "max": 3, "step": 0.1, "default": 0, "hint": "In stops of the camera: 1 is twice as bright."},
+      {"label": "Moonlight", "path": "look.moon", "min": 0, "max": 4, "step": 0.05},
+      {"label": "Light on faces", "path": "look.fill", "min": 0, "max": 4, "step": 0.05, "hint": "The soft light that is only on people and cars."},
+      {"label": "Fires", "path": "look.fire", "min": 0, "max": 4, "step": 0.05},
+      {"label": "Car lamps", "path": "look.lamps", "min": 0, "max": 4, "step": 0.05},
+      {"label": "Fog", "path": "look.fog", "min": 0, "max": 4, "step": 0.05},
+      {"label": "Snow in the air", "path": "look.snow", "min": 0, "max": 3, "step": 0.05, "hint": "In a whiteout the air is full already: only less can be seen there."},
+      {"label": "Wind on the snow", "path": "look.blow", "min": 0, "max": 3, "step": 0.05}
+     ]
+    },
+    {
+     "name": "The picture",
+     "knobs": [
+      {"label": "Color", "path": "look.saturation", "min": 0, "max": 2, "step": 0.05},
+      {"label": "Contrast", "path": "look.contrast", "min": 0.7, "max": 1.5, "step": 0.01},
+      {"label": "Film grain", "path": "look.grain", "min": 0, "max": 1, "step": 0.02, "default": 0.28},
+      {"label": "Dark corners", "path": "look.vignette", "min": 0, "max": 1.5, "step": 0.05, "default": 0.6},
+      {"label": "Glow around lights", "path": "look.bloom", "min": 0, "max": 5, "step": 0.1, "default": 1.5}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Camera",
+   "panel": "shot",
+   "groups": [
+    {
+     "name": "Everywhere",
+     "knobs": [
+      {"label": "Lens in scenes", "path": "cam.zoom", "min": 0.6, "max": 1.5, "step": 0.02, "hint": "Below 1 is closer, above 1 shows more."},
+      {"label": "Lens on a face", "path": "cam.close", "min": 0.6, "max": 2, "step": 0.02},
+      {"label": "Seconds the camera stands still", "path": "cam.wait", "min": 0, "max": 20, "step": 0.5, "default": 5, "hint": "Behind the text, before it starts to come closer."},
+      {"label": "Slow push in", "path": "cam.push", "min": 0, "max": 4, "step": 0.1, "hint": "In calm scenes, after it has stood still."},
+      {"label": "How far the lens closes in on a tense choice", "path": "cam.creep", "min": 0.5, "max": 1, "step": 0.02, "default": 0.8, "hint": "1 is not at all. The smaller, the closer it gets while you hesitate."},
+      {"label": "Empty space behind a face", "path": "cam.empty", "min": 0, "max": 2, "step": 0.1, "default": 1, "hint": "In tense close-ups the face stands to one side, with the dark behind it. 0 puts it in the middle."},
+      {"label": "Sharp background", "path": "cam.stop", "min": 1.4, "max": 16, "step": 0.2, "default": 8, "hint": "The f-stop behind the text. Low blurs the background."},
+      {"label": "Drifting camera", "path": "cam.drift", "min": 0, "max": 2, "step": 0.1, "default": 0, "hint": "1 is how it used to float."},
+      {"label": "Unsteady hand when it is tense", "path": "cam.sway", "min": 0, "max": 5, "step": 0.1, "default": 0},
+      {"label": "Shaking in the cinematics", "path": "cam.shake", "min": 0, "max": 3, "step": 0.1},
+      {"label": "Lens on foot, in degrees", "path": "cam.walk", "min": 50, "max": 110, "step": 1, "default": 82}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sound",
+   "panel": "sound",
+   "groups": [
+    {
+     "name": "The parts of the mix",
+     "note": "1 is the game as it is.",
+     "knobs": [
+      {"label": "Wind", "path": "sound.wind", "min": 0, "max": 2, "step": 0.05},
+      {"label": "Engine and fire", "path": "sound.bed", "min": 0, "max": 2, "step": 0.05},
+      {"label": "Heartbeat and sounds of the place", "path": "sound.extra", "min": 0, "max": 2, "step": 0.05},
+      {"label": "Music", "path": "sound.music", "min": 0, "max": 2, "step": 0.05},
+      {"label": "Footsteps, doors, shots", "path": "sound.sfx", "min": 0, "max": 2, "step": 0.05},
+      {"label": "Everything else while somebody speaks", "path": "sound.duck", "min": 0, "max": 1, "step": 0.05, "default": 0.3},
+      {"label": "Windshield wipers", "path": "sound.wipers", "min": 0, "max": 1.5, "step": 0.05, "default": 0.3},
+      {"label": "How long the music rests (seconds)", "path": "sound.rest", "min": 0, "max": 400, "step": 10, "default": 100, "hint": "On the road and at the fire. 0 is music all the time."},
+      {"label": "Trees, boards and other single sounds: how often", "path": "sound.often", "min": 0, "max": 4, "step": 0.1, "default": 1, "hint": "0 is never, 2 is twice as often."}
+     ]
+    },
+    {
+     "name": "When something is wrong",
+     "note": "In frightening choices the storm is taken away.",
+     "knobs": [
+      {"label": "How quiet it gets", "path": "sound.hush", "min": 0, "max": 1, "step": 0.05, "default": 0.85},
+      {"label": "The low music under it", "path": "sound.dread", "min": 0, "max": 2, "step": 0.05, "default": 0.6},
+      {"label": "Heartbeat", "path": "sound.heart", "min": 0, "max": 2, "step": 0.05, "default": 0, "hint": "Off as the game is made. It used to be 0.7."}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Pace",
+   "groups": [
+    {
+     "name": "Cinematics",
+     "knobs": [
+      {"label": "Speed", "path": "pace.sequence", "min": 0.25, "max": 4, "step": 0.05, "hint": "A spoken line is never cut off: a fast scene waits for it."},
+      {"label": "Play the intro of an opening", "path": "pace.intro", "switch": true, "default": 1},
+      {"label": "Show the title cards (DAY 2, NIGHT)", "path": "pace.cards", "switch": true, "default": 1}
+     ]
+    },
+    {
+     "name": "Reading",
+     "knobs": [
+      {"label": "Time for a line without a voice", "path": "pace.text", "min": 0.3, "max": 3, "step": 0.05},
+      {"label": "Pause after a spoken line, in seconds", "path": "pace.pause", "min": 0, "max": 3, "step": 0.05, "default": 0.35}
+     ]
+    },
+    {
+     "name": "On foot",
+     "knobs": [
+      {"label": "Walking speed", "path": "pace.walk", "min": 0.5, "max": 3, "step": 0.05},
+      {"label": "Mouse", "path": "pace.mouse", "min": 0.2, "max": 4, "step": 0.05}
+     ]
+    }
+   ]
+  }
+ ]
+}

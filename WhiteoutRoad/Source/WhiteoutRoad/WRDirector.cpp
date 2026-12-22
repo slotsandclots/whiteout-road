@@ -1,6 +1,7 @@
 #include "WRDirector.h"
 #include "WhiteoutRoad.h"
 #include "SWRHud.h"
+#include "SWRDebug.h"
 #include "WRAudio.h"
 #include "CineCameraActor.h"
 #include "CineCameraComponent.h"
@@ -10,6 +11,7 @@
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
@@ -123,10 +125,11 @@ void AWRDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("WRWalkTimeScale="), WalkTimeScale);
 
 	InitProfile();
+	InitDebug();
 	Game = NewObject<UWRGame>(this);
 	{
 		TArray<FString> Places;
-		for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); }
+		for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); for (const FWRJ& X : N[TEXT("places")].Arr) { Places.Add(X[TEXT("name")].S()); } }
 		WRLines::SetPlaces(Places);
 	}
 	Audio = NewObject<UWRAudio>(this);
@@ -136,9 +139,11 @@ void AWRDirector::BeginPlay()
 		for (const FWRJ* C : Data->AllPeople()) { CoatOf.Add((*C)[TEXT("id")].S(), Coats[Index++ % UE_ARRAY_COUNT(Coats)]); }
 	}
 	InitRealWreck();
+	InitRealScenes();
 	BuildWorld();
 	BuildStages();
 	BuildRealStage();
+	BuildRealScenes();
 	BuildFigures();
 	BuildRealFigures();
 	BuildSnow();
@@ -178,6 +183,7 @@ void AWRDirector::BeginPlay()
 	}
 
 	GAreScreenMessagesEnabled = false; // the engine's own technical notes are not for players; they are still in the log
+	ApplyTuning();
 	NewRun();
 	ReadyRealWreck();
 	ReportArt();
@@ -191,6 +197,9 @@ void AWRDirector::EndPlay(const EEndPlayReason::Type Reason)
 		GEngine->GameViewport->RemoveViewportWidgetContent(Hud.ToSharedRef());
 	}
 	Hud.Reset();
+	if (DebugPanel.IsValid() && GEngine && GEngine->GameViewport) { GEngine->GameViewport->RemoveViewportWidgetContent(DebugPanel.ToSharedRef()); }
+	DebugPanel.Reset();
+	if (TuningDirty >= 0.f) { SaveTuning(); }
 	Super::EndPlay(Reason);
 }
 
@@ -199,11 +208,12 @@ void AWRDirector::EndPlay(const EEndPlayReason::Type Reason)
 void AWRDirector::NewRun()
 {
 	uint32 Seed = 0;
+	bool bSeedGiven = false;
 	static bool bFirst = true;
 	if (bFirst)
 	{
 		int64 Fixed = 0;
-		if (FParse::Value(FCommandLine::Get(), TEXT("WRSeed="), Fixed)) { Seed = (uint32)Fixed; }
+		if (FParse::Value(FCommandLine::Get(), TEXT("WRSeed="), Fixed)) { Seed = (uint32)Fixed; bSeedGiven = Seed != 0; }
 		bFirst = false;
 	}
 	if (Seed == 0)
@@ -215,19 +225,24 @@ void AWRDirector::NewRun()
 	FString OpeningId = MenuOpening;
 	static bool bFlagRead = false;
 	if (!bFlagRead) { bFlagRead = true; FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); } // -WROpening=avalanche: the first run only
-	bRecorded = false; NewlyUnlocked.Reset();
-	Game->NewRun(Data, Seed, OpeningId);
+	bRecorded = false; bFrozen = false; NewlyUnlocked.Reset();
+	bTestRun = Tuning.ChangesRules(); // with other odds or supplies it is not the same game: it is not recorded
+	// events of the last runs are held back and unseen endings favored, but not when a seed is replayed: it has to give the same run
+	FWRPast Recent;
+	const bool bRecent = !bSeedGiven && Tune(TEXT("rules.fresh"), 1.f) > 0.5f && Profile.Recent(Recent);
+	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr);
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();
 	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
 	ClearSeqProps();
 	// nothing of the last run's sequence may leak into this one: a skipped line would hold up the first line here, and still be on screen
 	Seq.Reset();
-	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
-	AfterSound.Reset();
+	Hold = NextHold = FWRHold();
+	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = AfterBlack = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
+	AfterSound.Reset(); ResetSound();
 	if (bMenu) { ShowMenuBackdrop(); return; }
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
-	if (!bNoIntro)
+	if (!bNoIntro && (bForceIntro || Tune(TEXT("pace.intro"), 1.f) > 0.5f))
 	{
 		// the wreck is the bus crash; the others are described in data/intro_<id>.json, or start on their first screen
 		Seq = Game->GetOpeningId() == TEXT("wreck") ? BuildCrashSequence() : BuildIntro(Game->GetOpeningId());
@@ -238,6 +253,8 @@ void AWRDirector::NewRun()
 			ReadyRealWreck();
 		}
 	}
+	// the acted intro has told what the title's page tells: the first page in the room is the one after it, with a button that fits the picture
+	if (Seq.IsValid() && OpeningRoom()) { Game->ActChoice(TEXT("continue")); }
 	OnScreenChanged(true);
 	// after the screen has set its own sound and weather: the sequence's are the ones to be left standing
 	if (Seq.IsValid()) { JumpSequence(); }
@@ -247,11 +264,19 @@ void AWRDirector::Choose(const FString& Id) { AfterInput([&]() { Game->ActChoice
 void AWRDirector::PickPeople(const TArray<FString>& Ids) { AfterInput([&]() { Game->ActPick(Ids); }, FString()); }
 void AWRDirector::GiveRations(const TMap<FString, FString>& Levels) { AfterInput([&]() { Game->ActRation(Levels); }, FString()); }
 
+/** The weather on screen: how much snow falls and how thick the air is. */
+void AWRDirector::SetWeatherLook()
+{
+	const FString W = Game->GetWeatherId();
+	SnowTarget = W == TEXT("clear") ? 0.08f : (W == TEXT("flurry") ? 0.4f : 1.0f);
+	FogTarget = W == TEXT("clear") ? 0.012f : (W == TEXT("flurry") ? 0.02f : (W == TEXT("storm") ? 0.035f : 0.055f));
+}
+
 void AWRDirector::OnScreenChanged(bool bImmediate)
 {
 	const FWRScreen& S = Game->GetScreen();
-	FString Stage = S.Stage;
-	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
+	FString Stage = StageFor(S.Stage);
+	if (!NextHold.Stage.IsEmpty() && Stages.Contains(NextHold.Stage)) { Stage = NextHold.Stage; } // a moment has taken the party somewhere else
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	if (bEnding) { RecordRun(); }
 	bEndingLayout = bEnding;
@@ -260,42 +285,57 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	int32 Shot = (ShotFlip++ % 2) ? 3 : 0;
 	if (Stage != CurStage) { Shot = 0; ShotFlip = 1; }
 	FString Cine = S.Cine;
-	if (Cine == TEXT("scene")) { Shot = 2; }
+	FString Room;
+	// in a room the first picture shows everybody, and the next one is another camera
+	if (OpeningRoom(&Room) && Stage == Room) { Shot = !bImmediate && Stage == CurStage && CurShot == 0 ? 2 : 0; if (Cine == TEXT("vignette")) { Shot = 1; } }
+	else if (Cine == TEXT("scene")) { Shot = 2; }
 	else if (Cine == TEXT("vignette")) { Shot = 1; }
 	else if (Cine == TEXT("death") || bFail) { Shot = 0; Cine = TEXT("death"); }
 
-	// weather on screen: how much snow falls and how thick the air is
-	const FString W = Game->GetWeatherId();
-	SnowTarget = W == TEXT("clear") ? 0.08f : (W == TEXT("flurry") ? 0.4f : 1.0f);
-	FogTarget = W == TEXT("clear") ? 0.012f : (W == TEXT("flurry") ? 0.02f : (W == TEXT("storm") ? 0.035f : 0.055f));
+	// a frightening choice is seen from out where it comes from, with everybody small in the picture
+	const bool bTenseNow = IsTenseChoice();
+	const FSceneLook* Far = IsRealStage(Stage) ? SceneLooks.Find(Stage) : nullptr;
+	if (Far && Far->bWatched && !bEnding && Cine != TEXT("death") && bTenseNow) { Shot = 9; } // past the end: RestShot takes the last one
+
+	SetWeatherLook();
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
 
+	// a moment that is over leaves the set on the cut, or in the black between two places (ApplyStage)
+	const bool bOver = !PropsEvent.IsEmpty() && (!Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent);
+	if (bOver && (bImmediate || CurStage.IsEmpty() || Stage == CurStage)) { ClearSeqProps(); }
+	const bool bNewHold = Hold.IsSet() || NextHold.IsSet();
 	if (bImmediate || CurStage.IsEmpty())
 	{
-		CurStage = Stage; CurShot = Shot; CurCine = Cine;
+		CurStage = Stage; CurShot = Shot; CurCine = Cine; bTenseShot = bTenseNow;
 		ShotTime = 0.f; BlendT = 1.f; FadeState = 2; CutFade = 1.f;
 		bDeath = Cine == TEXT("death"); DeathFade = 0.f;
 		ApplyStage();
 	}
 	else if (Stage != CurStage)
 	{
-		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine;
+		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine; bPendingTense = bTenseNow;
+		FadeState = 1;
+	}
+	else if (FadeState != 1 && SomebodyNew())
+	{
+		// the same place, but somebody has been freed: they are put on their feet while the picture is black
+		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine; bPendingTense = bTenseNow;
 		FadeState = 1;
 	}
 	else
 	{
-		if (Shot != CurShot || Cine != CurCine)
+		if (Shot != CurShot || Cine != CurCine || bNewHold || bTenseNow != bTenseShot)
 		{
 			float F = 60.f;
 			GetShotView(ShotTime, BlendFromPos, BlendFromRot, F);
 			BlendFromFOV = F;
 			BlendT = 1.f; ShotTime = 0.f; // a cut: the film grammar is cuts on choices, not glides
-			CurShot = Shot; CurCine = Cine;
+			CurShot = Shot; CurCine = Cine; bTenseShot = bTenseNow;
 			bDeath = Cine == TEXT("death");
 			if (!bDeath) { DeathFade = 0.f; }
 		}
-		PlacePeople();
+		if (bNewHold) { ApplyStage(); } else { PlacePeople(); }
 	}
 	// ----- cinematic layer: who is hurt, title cards, the mirror, sound
 	FigHurt.Reset();
@@ -304,7 +344,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 		if (P.Condition.Contains(TEXT("hurt")) || P.Condition.Contains(TEXT("critical")) || P.Condition.Contains(TEXT("wound")) || P.Condition.Contains(TEXT("weak"))) { FigHurt.Add(P.Id); }
 	}
 	FocusId.Reset();
-	bMirror = S.Stage == TEXT("bus_wreck") && S.Paras.Num() && S.Paras[0].StartsWith(TEXT("You pull away"));
+	bMirror = S.Stage == TEXT("bus_wreck") && S.Title == TEXT("The last look");
 	MirrorTime = 0.f;
 	if (bMirror && CarRoot) { CarRoot->SetVisibility(false, true); }
 	const FString Phase = Game->GetPhase();
@@ -317,7 +357,6 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	}
 	if (bEnding) { LastCardTitle = S.Title; } else { LastCardTitle.Reset(); EndingBlack = EndingBlackTarget = 0.f; }
 	LastDay = Game->GetDay(); LastPhase = Phase;
-	if (!PropsEvent.IsEmpty() && (!Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent || Stage != CurStage)) { ClearSeqProps(); }
 	UpdateAudio();
 	if (Hud.IsValid()) { Hud->OnNewScreen(); }
 }
@@ -787,7 +826,7 @@ void AWRDirector::BuildCar(const FString& CarId)
 	FSpec S{ 460, 190, 35, 95, -190, 120, 178, FLinearColor(0.16f, 0.24f, 0.34f), { 2, 2, 1 } };
 	if (CarId == TEXT("pickup")) { S = FSpec{ 520, 195, 40, 100, -60, 130, 180, FLinearColor(0.42f, 0.07f, 0.05f), { 2, 2 } }; }
 	else if (CarId == TEXT("cruiser")) { S = FSpec{ 470, 185, 30, 85, -100, 90, 150, FLinearColor(0.03f, 0.03f, 0.04f), { 2, 2 } }; }
-	else if (CarId == TEXT("snowplow")) { S = FSpec{ 560, 230, 60, 140, 50, 200, 240, FLinearColor(0.8f, 0.36f, 0.03f), { 3 } }; }
+	else if (CarId == TEXT("snowplow")) { S = FSpec{ 560, 230, 60, 140, 50, 200, 240, FLinearColor(0.8f, 0.36f, 0.03f), { 3, 1 } }; } // the last one on the bunk behind the seats
 
 	auto Part = [this](UStaticMeshComponent* C) { CarParts.Add(C); return C; };
 	const float BodyH = S.Z1 - S.Z0;
@@ -960,11 +999,14 @@ UStaticMeshComponent* AWRDirector::AddPuff(USceneComponent* Parent, const FVecto
 
 void AWRDirector::ApplyStage()
 {
+	FitToCar(CurStage);
+	Hold = NextHold;
+	if (!PropsEvent.IsEmpty() && (CurStage != MomentStage || !Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent)) { ClearSeqProps(); }
 	const FWRStageDef& D = Stages[CurStage];
 	if (CarRoot)
 	{
-		CarRoot->SetWorldLocationAndRotation(D.Origin + D.CarPos, FRotator(0, D.CarYaw, 0));
-		CarRoot->SetVisibility(Game->HasCar(), true);
+		CarRoot->SetWorldLocationAndRotation(D.Origin + CarStand(D), Hold.bCar ? FRotator(Hold.CarTilt.Pitch, Hold.CarYaw, Hold.CarTilt.Roll) : FRotator(0, D.CarYaw, 0));
+		CarRoot->SetVisibility(ShowsCar(), true);
 	}
 	PlacePeople();
 }
@@ -973,14 +1015,23 @@ void AWRDirector::PlacePeople()
 {
 	if (!Game || !Stages.Contains(CurStage)) { return; }
 	const FWRStageDef& D = Stages[CurStage];
-	if (CarRoot) { CarRoot->SetVisibility(Game->HasCar(), true); }
+	if (CarRoot) { CarRoot->SetVisibility(ShowsCar(), true); }
+	if (const FSceneLook* Here = SceneLooks.Find(CurStage); Here && Here->Owns.Num() && CarRoot && RealSets.Contains(CurStage))
+	{
+		// the car they have just taken is one that already stood here
+		FitToCar(CurStage);
+		CarRoot->SetWorldLocationAndRotation(D.Origin + CarStand(D), FRotator(0, D.CarYaw, 0));
+	}
 
 	const TArray<FString> Present = Game->GetPresentCompanions();
 	const TArray<FString> Party = Game->GetPartyIds();
 	const TArray<FString> All = Game->GetAllCompanionIds();
-	const bool bHasCar = Game->HasCar() && CarSeats.Num() > 0;
+	const bool bHasCar = ShowsCar() && CarSeats.Num() > 0, bInCar = (D.bSeated && !Hold.bOut) || Hold.bSeated;
 	const bool bAtWreck = CurStage == TEXT("bus_wreck") || Game->GetPhase() == TEXT("opening");
-	if (LastPlaceStage != CurStage || CurCine != TEXT("death")) { FigDown.Reset(); }
+	// whoever died here lies here until the others go somewhere else, or another day comes
+	const bool bKeepDown = LastPlaceStage == CurStage && (CurCine == TEXT("death") || (RealSets.Contains(CurStage) && FigDownDay == Game->GetDay()));
+	if (!bKeepDown) { FigDown.Reset(); }
+	FigDownDay = Game->GetDay();
 	LastPlaceStage = CurStage;
 
 	auto Seat = [&](USceneComponent* Fig, int32 SeatIndex)
@@ -992,18 +1043,29 @@ void AWRDirector::PlacePeople()
 	};
 	auto Stand = [&](USceneComponent* Fig, const FVector& Spot)
 	{
+		// whoever stands there already keeps facing the way they were: the next screen is not a new entrance
+		const FVector Want = D.Origin + Spot;
+		const bool bSame = Fig->GetAttachParent() == Root && Fig->IsVisible() && FVector::Dist2D(Fig->GetRelativeLocation(), Want) < 2.0;
+		const FRotator Keep = bSame ? FRotator(0, Fig->GetRelativeRotation().Yaw, 0) : FRotator::ZeroRotator;
 		Fig->AttachToComponent(Root, FAttachmentTransformRules::KeepRelativeTransform);
-		Fig->SetRelativeLocationAndRotation(D.Origin + Spot, FRotator::ZeroRotator);
+		Fig->SetRelativeLocationAndRotation(Want, Keep);
 		Fig->SetRelativeScale3D(FVector(1.0));
 		Fig->SetVisibility(true, true);
+		return !bSame;
+	};
+	auto SpotAt = [&](const FString& Who, int32 i)
+	{
+		if (Hold.bOut && Hold.Spots.Num() > 1) { return Hold.Spots[1 + FMath::Max(0, Present.IndexOfByKey(Who)) % (Hold.Spots.Num() - 1)]; }
+		const int32 k = SpotOf(Who);
+		return D.Spots.IsValidIndex(k) ? D.Spots[k] : FVector(200 + 90 * i, -200, 0);
 	};
 
-	if (USceneComponent* Pl = Figures.FindRef(TEXT("player")))
+	if (USceneComponent* Pl = IsActing(TEXT("player")) ? nullptr : Figures.FindRef(TEXT("player")).Get())
 	{
-		if (D.bSeated && bHasCar) { Seat(Pl, 0); } else { Stand(Pl, D.PlayerSpot); }
-		PlaceReal(TEXT("player"), Pl, INDEX_NONE);
+		if (bInCar && bHasCar) { Seat(Pl, 0); } else { StageReal(TEXT("player"), Pl, Stand(Pl, Hold.bOut && Hold.Spots.Num() ? Hold.Spots[0] : D.PlayerSpot)); }
+		PlaceReal(TEXT("player"), Pl, bInCar && bHasCar ? 0 : INDEX_NONE);
 		// at the wreck the camera is you: a sixth person out of nowhere would only puzzle
-		if (bLookReal && CurStage == TEXT("bus_wreck")) { Pl->SetVisibility(false, true); }
+		if (IsRealStage(CurStage) && CurStage == TEXT("bus_wreck")) { Pl->SetVisibility(false, true); }
 	}
 	// people who belong to another opening are never on the set
 	for (const auto& Other : Figures)
@@ -1013,16 +1075,26 @@ void AWRDirector::PlacePeople()
 	for (int32 i = 0; i < All.Num(); ++i)
 	{
 		USceneComponent* Fig = Figures.FindRef(All[i]);
-		if (!Fig) { continue; }
-		if (!Present.Contains(All[i]))
+		if (!Fig || IsActing(All[i])) { continue; } // a moment has them, dead or alive
+		const FSceneLook* Look = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
+		const bool bLeftLying = Look && Look->bPinned && Game->IsPinned(All[i]); // nobody freed them: they are still there while you load the car
+		// caught where this place does not show it (under the floor, in a buried bus): only heard, until somebody frees them
+		const bool bOutOfSight = Look && RealSets.Contains(CurStage) && ((!Look->bPinned && Game->IsPinned(All[i])) || (Look->Only.Num() && !Look->Only.Contains(All[i])));
+		if (bOutOfSight) { Fig->SetVisibility(false, true); continue; }
+		if (!Present.Contains(All[i]) && !bLeftLying)
 		{
-			const bool bFell = CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !D.bSeated;
+			const bool bFell = !(Look && Look->bNoBodies) && CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !bInCar;
 			if (bFell || FigDown.Contains(All[i]))
 			{
 				if (!FigDown.Contains(All[i]))
 				{
 					FigDown.Add(All[i]);
-					Fig->SetRelativeLocationAndRotation(Fig->GetRelativeLocation() + FVector(0, 0, 22), FRotator(86, 35.f * i, 0));
+					if (USkeletalMeshComponent* Base = IsRealStage(CurStage) ? RealBase.FindRef(All[i]).Get() : nullptr)
+					{
+						if (RealSitting.Remove(All[i])) { PoseReal(Base, All[i], false, false, 0.f); }
+						LieDead(All[i], Fig, 35.f * i);
+					}
+					else { Fig->SetRelativeLocationAndRotation(Fig->GetRelativeLocation() + FVector(0, 0, 22), FRotator(86, 35.f * i, 0)); }
 				}
 			}
 			else { Fig->SetVisibility(false, true); }
@@ -1030,11 +1102,15 @@ void AWRDirector::PlacePeople()
 		}
 		const int32 PartyIndex = Party.IndexOfByKey(All[i]);
 		// At the wreck, whoever has been let in is already sitting in the car; the rest wait by the bus.
-		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (D.bSeated || bAtWreck) && PartyIndex + 1 < CarSeats.Num();
+		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (bInCar || bAtWreck) && PartyIndex + 1 < CarSeats.Num();
 		if (bSit) { Seat(Fig, PartyIndex + 1); }
-		else { Stand(Fig, D.Spots.Num() ? D.Spots[i % D.Spots.Num()] : FVector(200 + 90 * i, -200, 0)); }
+		else if (bInCar && bHasCar) { Fig->SetVisibility(false, true); continue; } // no seat left: never on the road beside a moving car
+		else { const bool bNew = Stand(Fig, SpotAt(All[i], i)); StageReal(All[i], Fig, bNew); }
 		PlaceReal(All[i], Fig, bSit ? PartyIndex + 1 : INDEX_NONE);
 	}
+	if (Hold.bEmpty) { for (const auto& Fig : Figures) { if (Fig.Value && !IsActing(Fig.Key)) { Fig.Value->SetVisibility(false, true); } } }
+	// they reached the harbour without you
+	if (Game->GetScreen().Result == TEXT("you_stayed")) { if (USceneComponent* Pl = Figures.FindRef(TEXT("player"))) { Pl->SetVisibility(false, true); } }
 	UseLook();
 }
 
@@ -1044,9 +1120,10 @@ void AWRDirector::GetShotView(float Time, FVector& OutPos, FRotator& OutRot, flo
 {
 	const FWRStageDef* D = Stages.Find(CurStage);
 	if (!D || !D->Shots.Num()) { OutPos = FVector(-800, 0, 300); OutRot = FRotator(-10, 0, 0); OutFOV = 60; return; }
-	const FWRShot& Sh = D->Shots[FMath::Clamp(CurShot, 0, D->Shots.Num() - 1)];
+	const FWRShot& Sh = *RestShot();
 	const FVector Dir = Sh.Look - Sh.Pos;
 	FVector Pos = Sh.Pos;
+	float FOV = Sh.FOV;
 	if (bDeath)
 	{
 		// slow pull-back and rise
@@ -1056,15 +1133,19 @@ void AWRDirector::GetShotView(float Time, FVector& OutPos, FRotator& OutRot, flo
 	}
 	else
 	{
-		// slow push-in with a little sideways drift
-		const float A = FMath::InterpEaseOut(0.f, 1.f, FMath::Clamp(Time / 26.f, 0.f, 1.f), 2.f);
+		// The camera stands still. Only when the player lingers does it come closer, so slowly that it is felt before it is
+		// seen. In front of a frightening choice it does not walk: the lens closes in, and what is behind them comes along.
+		const float Late = FMath::Max(0.f, Time - Tune(TEXT("cam.wait"), 5.f)), Drift = Tune(TEXT("cam.drift"), 0.f);
+		if (bTenseShot) { FOV *= FMath::Lerp(1.f, Tune(TEXT("cam.creep"), 0.8f), FMath::SmoothStep(0.f, 45.f, Late)); }
+		else { Pos += Dir * (bEndingLayout ? 0.04f : 0.07f) * Tune(TEXT("cam.push"), 1.f) * FMath::SmoothStep(0.f, 40.f, Late); }
 		const FVector Side = FVector::CrossProduct(Dir.GetSafeNormal(), FVector::UpVector);
-		Pos += Dir * (bEndingLayout ? 0.04f : 0.13f) * A + Side * (FMath::Sin(Time * 0.21f) * 14.f) + FVector(0, 0, FMath::Sin(Time * 0.33f) * 5.f);
+		Pos += Side * (Drift * 14.f * FMath::Sin(Time * 0.21f)) + FVector(0, 0, Drift * 5.f * FMath::Sin(Time * 0.33f));
 	}
 	OutPos = D->Origin + Pos;
 	OutRot = (D->Origin + Sh.Look - OutPos).Rotation();
-	if (bEndingLayout) { OutRot.Yaw += Sh.FOV * 0.20f; } else { OutRot.Pitch -= Sh.FOV * 0.12f; }
-	OutFOV = Sh.FOV;
+	if (bEndingLayout) { OutRot.Yaw += FOV * 0.20f; } else { OutRot.Pitch -= FOV * 0.12f; } // room for the text, also while the lens closes in
+	OutFOV = FOV;
+	TuneShot(OutPos, OutRot, OutFOV);
 }
 
 void AWRDirector::UpdateCamera(float Dt)
@@ -1076,7 +1157,7 @@ void AWRDirector::UpdateCamera(float Dt)
 		if (CutFade >= 1.f)
 		{
 			CutFade = 1.f; FadeState = 2;
-			CurStage = PendingStage; CurShot = PendingShot; CurCine = PendingCine;
+			CurStage = PendingStage; CurShot = PendingShot; CurCine = PendingCine; bTenseShot = bPendingTense;
 			ShotTime = 0.f; BlendT = 1.f;
 			bDeath = CurCine == TEXT("death"); DeathFade = 0.f;
 			ApplyStage();
@@ -1100,9 +1181,10 @@ void AWRDirector::UpdateCamera(float Dt)
 		Rot = FQuat::Slerp(BlendFromRot.Quaternion(), Rot.Quaternion(), A).Rotator();
 		FOV = FMath::Lerp(BlendFromFOV, FOV, A);
 	}
-	float FocusDistance = FMath::Max(150.f, (float)FVector::Dist(Pos, Stages.Contains(CurStage) && Stages[CurStage].Shots.Num() ? Stages[CurStage].Origin + Stages[CurStage].Shots[FMath::Clamp(CurShot, 0, Stages[CurStage].Shots.Num() - 1)].Look : Pos + Rot.Vector() * 800.f));
-	float Aperture = 2.8f;
-	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = SeqFocus; Aperture = 4.f; }
+	const FWRShot* Rest = RestShot();
+	float FocusDistance = FMath::Max(150.f, (float)FVector::Dist(Pos, Rest ? Stages[CurStage].Origin + Rest->Look : Pos + Rot.Vector() * 800.f));
+	float Aperture = Tune(TEXT("cam.stop"), 8.f); // the trees behind them are as sharp as they are: the player starts to search the picture
+	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = SeqFocus; Aperture = SeqStop; }
 	else if (bMirror)
 	{
 		// the last look: pulling away from the people left at the bus, seen small in the mirror, lit red
@@ -1112,21 +1194,24 @@ void AWRDirector::UpdateCamera(float Dt)
 		Pos = O + FVector(0, -350, 150) + Away * (1500.f + FMath::Min(4200.f, MirrorTime * 150.f));
 		Rot = (Group - Pos).Rotation(); Rot.Pitch -= 2.4f; FOV = 28.f; FocusDistance = FVector::Dist(Pos, Group); Aperture = 4.f;
 	}
-	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = 1.8f; }
-	if (bTense && !bWalking && !Seq.IsValid())
+	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = bTenseShot ? 5.6f : 1.8f; FOV *= Tune(TEXT("cam.close"), 1.f); }
+	if (bTenseShot && !bWalking && !Seq.IsValid())
 	{
-		// a little handheld sway when things are tense
-		Rot.Pitch += 0.22f * FMath::Sin(Clock * 1.7f) + 0.12f * FMath::Sin(Clock * 4.3f);
-		Rot.Yaw += 0.25f * FMath::Sin(Clock * 1.3f + 1.f) + 0.1f * FMath::Sin(Clock * 3.7f);
+		// a handheld sway when things are tense. Off unless somebody turns it on: an unsteady camera is kept for the moment when somebody loses control
+		const float Sway = Tune(TEXT("cam.sway"), 0.f);
+		Rot.Pitch += Sway * (0.22f * FMath::Sin(Clock * 1.7f) + 0.12f * FMath::Sin(Clock * 4.3f));
+		Rot.Yaw += Sway * (0.25f * FMath::Sin(Clock * 1.3f + 1.f) + 0.1f * FMath::Sin(Clock * 3.7f));
 	}
+	FOV *= Tune(TEXT("cam.zoom"), 1.f);
 	if (bWalking)
 	{
 		Aperture = 8.f; FocusDistance = 1200.f;
 		Pos = SiteOrigin() + FVector(WalkPos.X, WalkPos.Y, 165.f + FMath::Sin(WalkBob) * 3.f);
 		Rot = FRotator(WalkPitch, WalkYaw, 0.f);
-		FOV = 82.f;
+		FOV = Tune(TEXT("cam.walk"), 82.f);
 	}
 	if (FaceLineUp(Pos, Rot, FOV, FocusDistance)) { Aperture = 11.f; }
+	Pos += RideShake();
 	if (Camera)
 	{
 		Camera->SetActorLocationAndRotation(Pos, Rot);
@@ -1148,13 +1233,15 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (!SnowFlakes.Num() || !Camera) { return; }
 	SnowAmount = FMath::FInterpTo(SnowAmount, SnowTarget, Dt, 0.8f);
 	FogDensity = FMath::FInterpTo(FogDensity, FogTarget, Dt, 0.8f);
-	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f)); }
+	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
 
 	const FVector CamPos = Camera->GetActorLocation();
-	FVector Wind(-90.f - 260.f * SnowAmount - ((CurStage == TEXT("car_interior") || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	Wind *= Tune(TEXT("look.blow"), 1.f);
 	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
-	const int32 Active = FMath::RoundToInt32(Flakes.Num() * SnowAmount);
+	const FSceneLook* Within = !Seq.IsValid() && IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
+	const int32 Active = FMath::RoundToInt32(Flakes.Num() * FMath::Clamp(SnowAmount * Tune(TEXT("look.snow"), 1.f), 0.f, 1.f));
 	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
 	const bool bSnowParked = Active == LastActive && bSoft == bSoftSnow;
 	LastActive = Active;
@@ -1177,6 +1264,7 @@ void AWRDirector::UpdateSnow(float Dt)
 			const FVector In = Dry->GetComponentTransform().InverseTransformPosition(P);
 			if (FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f) { P = FVector(0, 0, -10000); }
 		}
+		if (Within) { for (const FBox& Room : Within->Dry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
 		if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
 		if (bSoft && i < Active && P.Z > -9000.f)
 		{
@@ -1194,7 +1282,9 @@ void AWRDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!Game || !Data.IsValid()) { return; }
-	const float Dt = FMath::Min(DeltaSeconds, 0.1f);
+	TickDebug(DeltaSeconds);
+	TickScript(DeltaSeconds);
+	const float Dt = bFrozen ? 0.f : FMath::Min(DeltaSeconds, 0.1f);
 	Clock += Dt;
 
 	if (!bInputSet)
@@ -1210,19 +1300,20 @@ void AWRDirector::Tick(float DeltaSeconds)
 			bInputSet = true;
 		}
 	}
-	if (bWalking) { TickWalk(Dt); }
+	if (bWalking && !DebugPanel.IsValid()) { TickWalk(Dt); } // the light does not run out while the debug menu is open
 	TickCine(Dt);
 	UpdateCamera(Dt);
-	TickFigures(Dt);
+	if (!bWalking) { TickFigures(Dt); } // on a walk TickWalk moves whoever came along
 	TickHolds();
 	UpdateSnow(Dt);
 
+	const float Fires = Tune(TEXT("look.fire"), 1.f);
 	for (int32 i = 0; i < FlickerLights.Num(); ++i)
 	{
 		if (UPointLightComponent* L = FlickerLights[i])
 		{
 			const float N = 0.78f + 0.14f * FMath::Sin(Clock * 9.1f + i * 1.7f) + 0.10f * FMath::Sin(Clock * 23.3f + i * 4.1f) + 0.06f * FMath::Sin(Clock * 41.f + i);
-			L->SetIntensity(FlickerBase[i] * N);
+			L->SetIntensity(FlickerBase[i] * N * Fires);
 		}
 	}
 	if (HazardLight) { HazardLight->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 5.f : 0.f); }
@@ -1233,8 +1324,11 @@ void AWRDirector::Tick(float DeltaSeconds)
 		RealHazard->SetIntensity(2.6f * FMath::SmoothStep(0.f, 0.18f, P) * (1.f - FMath::SmoothStep(0.5f, 0.7f, P)));
 	}
 
-	if (bSeqScroll && bLookReal) { ScrollReal(Dt); }
-	else if ((CurStage == TEXT("car_interior") && !Seq.IsValid()) || bSeqScroll)
+	TickScene(Dt);
+	TuneLight();
+	if (CurStage == TEXT("car_interior") && IsRealStage(CurStage) && !bRealIntro) { if (bSeqScroll || (!Seq.IsValid() && !IsParked())) { ScrollScene(Dt); } }
+	else if (bSeqScroll && bLookReal) { ScrollReal(Dt); }
+	else if ((CurStage == TEXT("car_interior") && !Seq.IsValid() && !IsParked()) || bSeqScroll)
 	{
 		for (USceneComponent* G : Scrollers)
 		{
@@ -1257,7 +1351,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 		for (int32 i = 0; !AutoEvent.IsEmpty() && i < 900 && Game->GetScreen().Type != EWRScreenType::Ending; ++i)
 		{
 			// -WRAutoEvent=mirror stops on the last look back at the wreck
-			if (AutoEvent == TEXT("mirror") && Game->GetScreen().Paras.Num() && Game->GetScreen().Paras[0].StartsWith(TEXT("You pull away"))) { break; }
+			if (AutoEvent == TEXT("mirror") && Game->GetScreen().Title == TEXT("The last look")) { break; }
 			if (Game->GetSeenEvents().Num() && Game->GetSeenEvents().Last() == AutoEvent && Game->GetScreen().Choices.Num() > 1) { bFoundEvent = true; break; }
 			Game->AutoStep(AutoPolicy);
 		}
@@ -1265,6 +1359,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 		{
 			PendingEvent = AutoEvent;
 			Seq = BuildEventIntro(AutoEvent);
+			NextHold = Seq.IsValid() ? Seq->During : FWRHold();
 			SeqTime = 0.f;
 			UE_LOG(LogWhiteout, Display, TEXT("Reached event '%s'; staged intro %s."), *AutoEvent, Seq.IsValid() ? *Seq->Name : TEXT("(none)"));
 		}

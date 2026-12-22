@@ -34,7 +34,7 @@ void AWRDirector::ShowMenuBackdrop()
 void AWRDirector::OpenMenu()
 {
 	if (bWalking || IsBusy()) { return; }
-	if (Audio) { Audio->StopVoice(); Audio->PlayOnce(TEXT("click"), 0.8f); }
+	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); Audio->PlayOnce(TEXT("click"), 0.8f); }
 	MenuOpening = Game->GetOpeningId();
 	bMenu = true;
 	NewRun();
@@ -58,7 +58,7 @@ void AWRDirector::RecordRun()
 {
 	if (bRecorded || bMenu) { return; }
 	bRecorded = true;
-	if (!bSaveRuns) { return; }
+	if (!bSaveRuns || bTestRun) { return; } // nor one the debug menu had a hand in
 	FWRRunSummary S = Game->GetSummary();
 	S.Date = FDateTime::Now().ToString(TEXT("%Y-%m-%d"));
 	NewlyUnlocked = Profile.Record(S);

@@ -6,15 +6,16 @@ const path = require('path'); const { Game, loadData } = require('./engine.js');
 const data = loadData(path.join(__dirname, '..', 'data')); const errs = [];
 const ids = list => data.config[list].map(x => x.id);
 const DECKS = ['stop', 'road', 'night', 'special'];
-const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'ledgerMax'];
-const FX = { res: ['res', 'n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'] };
-const WHO = /^(actor|other|random|player|all|everyone|guard|watcher|lowBond|highBond|(flaw|skill|scavFlaw|id):\w+)$/;
-const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
+const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'noItem', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'ledgerMax',
+  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret'];
+const FX = { res: ['res', 'n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], unflag: [], fate: ['ending', 'line'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], putOut: ['who', 'line'], join: ['who'], lost: ['who'], stay: [], next: ['event'], offLedger: ['name'] };
+const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
+const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'recalls', 'answers', 'roll', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
 const keys = (o, allowed, where) => { for (const k of Object.keys(o)) if (!allowed.includes(k)) errs.push(`${where}: unknown key "${k}"`); };
 // flags set by the engine itself, by an event, or by an opening
-const setFlags = new Set(['hosted', 'case', 'caseLeft']);
-const collect = o => { if (o && typeof o === 'object') { if (o.op === 'flag') setFlags.add(o.flag); Object.values(o).forEach(collect); } };
-collect(data.events); collect(data.openings);
+const setFlags = new Set(['oneShort', 'leftAtGate', 'saidAll', 'hosted', 'case', 'caseLeft']); const marks = new Set(); // a mark sets the flag of the same name
+const collect = o => { if (o && typeof o === 'object') { if (o.op === 'flag') setFlags.add(o.flag); if (o.op === 'mark') { marks.add(o.id); setFlags.add(o.id); } if (o.mark) (o.flags || []).forEach(f => setFlags.add(f)); Object.values(o).forEach(collect); } };
+collect(data.events); collect(data.openings); collect(data.ending);
 for (const o of Object.values(data.openings)) for (const f of (o.start || {}).flags || []) setFlags.add(f);
 const names = new Set();
 for (const id of Object.keys(data.openings)) for (const c of new Game(data, 1, id).D.companions) names.add(c.short.toLowerCase());
@@ -23,47 +24,91 @@ const cond = (c, w) => { for (const [k, v] of Object.entries(c || {})) {
   if (!CONDS.includes(k)) errs.push(`${w}: unknown condition "${k}"`);
   if (/skill/i.test(k) && !ids('skills').includes(v)) errs.push(`${w}: skill ${v}`);
   if (/flaw/i.test(k) && !ids('flaws').includes(v)) errs.push(`${w}: flaw ${v}`);
-  if (k === 'item' && !ids('items').includes(v)) errs.push(`${w}: item ${v}`);
-  if (k === 'res') for (const r of Object.keys(v)) if (!ids('resources').includes(r)) errs.push(`${w}: resource ${r}`);
+  if (k === 'markBefore') for (const x of v) if (!marks.has(x)) errs.push(`${w}: nothing marks "${x}"`);
+  if ((k === 'item' || k === 'noItem') && !ids('items').includes(v)) errs.push(`${w}: item ${v}`);
+  if (k === 'res' || k === 'resMax') for (const r of Object.keys(v)) if (!ids('resources').includes(r)) errs.push(`${w}: resource ${r}`);
   if (k === 'camp') for (const x of v) if (!ids('camps').includes(x)) errs.push(`${w}: camp ${x}`);
   if (k === 'weather') for (const x of v) if (!ids('weather').includes(x)) errs.push(`${w}: weather ${x}`);
   if ((k === 'flag' || k === 'noFlag') && !setFlags.has(v)) errs.push(`${w}: flag "${v}" is never set`);
 } };
-const text = (t, w) => {
+// spoken text is a list of lines, each starting with who says it: "@you ...", "@actor ...", "@other|you ...", "@coat ..."
+const ROLES = ['you', 'us', 'self', 'alone', 'actor', 'other', 'random', 'left', 'clash', 'medic', 'met'];
+const cast = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'voices.json'), 'utf8')).cast;
+const strangers = data.config.speakers || {};
+for (const s of Object.keys(strangers)) if (!cast[s]) errs.push(`speaker "${s}" has no voice in voices.json`);
+const said = (list, w, people) => {
+  if (!Array.isArray(list)) return errs.push(`${w}: must be a list of spoken lines; there is no narrator`);
+  for (const l of list) {
+    if (l && typeof l === 'object') { keys(l, ['if', 'text'], w); cond(l.if, w); said([].concat(l.text), w, people); continue; }
+    if (/^\{\w+\}$/.test(l) || l.startsWith('# ')) continue;
+    const m = l.match(/^@([\w|]+) (.+)$/); if (!m) { errs.push(`${w}: nobody says "${l}"`); continue; }
+    for (const s of m[1].split('|')) if (!ROLES.includes(s) && !strangers[s] && !(people || []).includes(s)) errs.push(`${w}: unknown speaker @${s}`);
+    if (/"[^"]*$/.test(m[2].replace(/"[^"]*"/g, ''))) errs.push(`${w}: unbalanced quotes`);
+  }
+};
+const text = (t, w, silent) => {
+  if (Array.isArray(t)) { if (!silent) said(t, w); return t.forEach(l => text(l, w, silent)); }
+  if (t && typeof t === 'object') { keys(t, ['if', 'text'], w); cond(t.if, w); return text(t.text, w, silent); } // only when the condition holds
   if (typeof t !== 'string' || !t) return errs.push(`${w}: missing text`);
   for (const m of t.matchAll(/\{(\w*)\}/g)) if (!TOKENS.includes(m[1])) errs.push(`${w}: token {${m[1]}}`);
   for (const m of t.toLowerCase().matchAll(/[a-z]+/g)) if (names.has(m[0])) errs.push(`${w}: names a companion ("${m[0]}"); crews differ by opening, use {actor}`);
   if ((t.match(/"/g) || []).length % 2) errs.push(`${w}: unbalanced quotes`);
 };
+{
+  const names = data.map.nodes.flatMap(n => [n, ...(n.places || [])]).map(n => n.name);
+  for (const n of data.map.sides) {
+    const w = 'side ' + n.name; keys(n, ['name', 'type', 'desc', 'hint'], w); text(n.desc, w); if (!n.hint) errs.push(`${w}: no hint`);
+    if (names.includes(n.name)) errs.push(`${w}: used twice`); names.push(n.name);
+    if (!data.scavenge.sites[n.type]) errs.push(`${w}: type ${n.type}`);
+  }
+}
+for (const g of data.config.alike) for (const x of g.events) if (!data.events.some(e => e.id === x)) errs.push(`alike ${g.id}: no event ${x}`);
 const seen = new Set();
 for (const e of data.events) {
   const w = e.id; if (seen.has(w)) errs.push(`${w}: used twice`); seen.add(w);
-  keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax'], w);
+  keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'weightIfFlag', 'answers', 'meets', 'hears', 'other', 'see'], w); if (e.other && e.other !== 'asleep') errs.push(`${w}: other ${e.other}`);
+  for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend', 'see', 'voice', 'chance'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
+  if (e.meets && e.meets !== 'left') errs.push(`${w}: meets ${e.meets}`);
+  if (e.weightIfFlag && (!setFlags.has(e.weightIfFlag[0]) || !(e.weightIfFlag[1] > 0))) errs.push(`${w}: weightIfFlag ${e.weightIfFlag}`);
+  if (e.hears && e.hears !== 'left') errs.push(`${w}: hears ${e.hears}`);
   if (!DECKS.includes(e.deck)) errs.push(`${w}: deck ${e.deck}`);
   if (!ids('stages').includes(e.stage)) errs.push(`${w}: stage ${e.stage}`);
   if (!(e.weight > 0)) errs.push(`${w}: weight`);
   if (e.actor) who(e.actor, w);
-  cond(e.if, w); text(e.title, w); text(e.text, w);
-  if (!e.choices.some(c => !c.requires)) errs.push(`${w}: no choice is always open`);
+  cond(e.if, w); text(e.title, w); said(e.text, w); text(e.text, w);
+  if (!e.answers && !e.choices.some(c => !c.requires)) errs.push(`${w}: no choice is always open`);
   if (new Set(e.choices.map(c => c.id)).size !== e.choices.length) errs.push(`${w}: two choices share an id`);
   for (const c of e.choices) {
-    const cw = `${w}/${c.id}`; keys(c, ['id', 'label', 'requires', 'outcomes', 'actor', 'hideIfLocked', 'keepActor'], cw);
-    text(c.label, cw); cond(c.requires, cw); if (c.actor) who(c.actor, cw);
+    const cw = `${w}/${c.id}`; keys(c, ['id', 'label', 'requires', 'outcomes', 'actor', 'hideIfLocked', 'keepActor', 'hint'], cw); if (c.hint) text(c.hint, cw, true);
+    text(c.label, cw, true); cond(c.requires, cw); if (c.actor) who(c.actor, cw);
     if (!c.outcomes.length) errs.push(`${cw}: no outcomes`);
     for (const [i, o] of c.outcomes.entries()) {
-      const ow = `${cw}#${i + 1}`; keys(o, ['text', 'fx', 'w', 'cine', 'if'], ow); text(o.text, ow); cond(o.if, ow);
+      const ow = `${cw}#${i + 1}`; keys(o, ['text', 'fx', 'w', 'cine', 'if', 'actor', 'see'], ow); if (o.actor) who(o.actor, ow); said(o.text, ow); text(o.text, ow); cond(o.if, ow);
       if (!['vignette', 'scene', 'death'].includes(o.cine)) errs.push(`${ow}: cine ${o.cine}`);
       if (!(o.w > 0)) errs.push(`${ow}: w`);
       for (const f of o.fx) {
         if (!FX[f.op]) { errs.push(`${ow}: op "${f.op}"`); continue; }
         for (const k of FX[f.op]) if (f[k] === undefined) errs.push(`${ow}: ${f.op} needs "${k}"`);
         if (f.who) who(f.who, ow); if (f.line) text(f.line, ow);
+        if (f.op === 'mark' || f.op === 'came') text(f.text, ow); if (f.op === 'came' && f.id && !marks.has(f.id)) errs.push(`${ow}: came "${f.id}", which nothing marks`);
         if (f.res) for (const r of [].concat(f.res)) if (!ids('resources').includes(r)) errs.push(`${ow}: resource ${r}`);
         if (f.item && !ids('items').includes(f.item)) errs.push(`${ow}: item ${f.item}`);
+        if (f.op === 'next' && !data.events.some(q => q.id === f.event)) errs.push(`${ow}: next ${f.event}`);
         if (f.ending && !data.ending.fail[f.ending]) errs.push(`${ow}: ending ${f.ending}`);
       }
     }
   }
 }
+for (const id of Object.keys(data.openings)) { const o = data.openings[id], crew = new Game(data, 1, id).D.companions, all = crew.map(c => c.id);
+  for (const c of crew) { for (const k of ['look', 'ask', 'stayed', ...(c.refuses && c.refuses.length ? ['refuseText'] : []), ...(c.boardText ? ['boardText'] : [])]) said(c[k], `${id} ${c.id} ${k}`, all);
+    for (const e of c.epilogues) said(e.text, `${id} ${c.id} ${e.id}`, all); for (const k of c.secret ? ['find', 'truth', 'expose', 'kept', 'told'] : []) said(c.secret[k], `${id} ${c.id} secret ${k}`, all); }
+  for (const [k, v] of [['survivors.intro', o.survivors.intro], ['survivors.after', o.survivors.after], ['carReveal', o.carReveal], ['salvage.intro', o.salvage.intro], ['salvage.lurch', o.salvage.lurch], ['boarding.intro', o.boarding.intro], ['boarding.full', o.boarding.full],
+    ...(o.dilemma ? [['dilemma', o.dilemma.text], ...o.dilemma.choices.map(x => ['dilemma ' + x.id, x.text])] : []), ...(o.loads || []).map(x => ['load ' + x.id, x.text]), ...o.salvage.options.map(x => ['salvage ' + x.id, x.text]), ...Object.entries(o.lastLook).map(([q, x]) => ['lastLook ' + q, x])]) said(v, `${id} ${k}`, all); }
+for (const s of data.config.over.signs) { text(s.text, `sign ${s.id}`); for (const n of [...(s.not || []), ...(s.only || [])]) if (!data.companions.some(c => c.id === n) && !Object.values(data.openings).some(o => (o.crew || []).some(c => c.id === n))) errs.push(`sign ${s.id}: not "${n}"`); }
+for (const o of Object.keys(data.openings)) if (!data.ending.over.found[o]) errs.push(`ending.json over.found: nothing for ${o}`);
 for (const p of [...data.ending.player, ...data.ending.bad]) cond(p.if, 'ending.json');
+for (const c of data.companions) if (c.secret) for (const k of ['find', 'truth', 'expose', 'kept', 'told']) if (!c.secret[k]) errs.push(`companion ${c.id}: secret without "${k}"`);
+for (const id of Object.keys(data.openings)) for (const c of new Game(data, 1, id).D.companions) if (!c.stayed) errs.push(`${id} ${c.id}: no "stayed" line`);
+for (const h of data.ending.helpers) if (!setFlags.has(h.flag)) errs.push(`ending.json helpers: nothing sets "${h.flag}"`);
+for (const m of marks) if (!data.ending.helpers.some(h => h.flag === m) && !data.events.some(e => (e.answers || []).some(a => a.mark === m) || JSON.stringify(e).includes(`"op":"came","id":"${m}"`))) errs.push(`mark "${m}" is never answered`);
 errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : `events OK (${data.events.length})`); process.exit(errs.length ? 1 : 0);

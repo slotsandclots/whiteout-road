@@ -1,0 +1,274 @@
+{
+"wind1": {
+"gain": 0.1605,
+"wide": 0.9
+},
+"wind2": {
+"gain": 0.311,
+"wide": 0.9
+},
+"wind3": {
+"gain": 0.4952,
+"wide": 0.9
+},
+"wind_car": {
+"gain": 0.2609,
+"wide": 0.7
+},
+"air": {
+"gain": 0.0224,
+"wide": 0.9
+},
+"idle": {
+"gain": 0.3208,
+"wide": 0.2
+},
+"drive": {
+"gain": 0.3504,
+"wide": 0.4
+},
+"wipe1": {
+"gain": 0.2316,
+"wide": 0.1
+},
+"wipe2": {
+"gain": 0.2316,
+"wide": 0.1
+},
+"wipe3": {
+"gain": 0.2316,
+"wide": 0.1
+},
+"wipe4": {
+"gain": 0.2316,
+"wide": 0.1
+},
+"skid": {
+"gain": 0.6526,
+"wide": 0.3
+},
+"bus": {
+"gain": 0.2351,
+"wide": 0.5
+},
+"engines": {
+"gain": 0.5789,
+"wide": 0.3
+},
+"door": {
+"gain": 0.7368,
+"wide": 0.15
+},
+"crash": {
+"gain": 0.8947,
+"wide": 0.3
+},
+"crash_bus": {
+"gain": 1.0316,
+"wide": 0.55
+},
+"bank": {
+"gain": 0.7368,
+"wide": 0.4
+},
+"settle": {
+"gain": 0.6316,
+"wide": 0.4
+},
+"ring": {
+"gain": 0.2526,
+"wide": 0.6
+},
+"glass": {
+"gain": 0.5263,
+"wide": 0.3
+},
+"step1": {
+"gain": 0.3158,
+"wide": 0.0
+},
+"step2": {
+"gain": 0.3158,
+"wide": 0.0
+},
+"step3": {
+"gain": 0.3158,
+"wide": 0.0
+},
+"step4": {
+"gain": 0.3158,
+"wide": 0.0
+},
+"board1": {
+"gain": 0.3368,
+"wide": 0.0
+},
+"board2": {
+"gain": 0.3368,
+"wide": 0.0
+},
+"breath": {
+"gain": 0.3158,
+"wide": 0
+},
+"heart": {
+"gain": 0.4416,
+"wide": 0
+},
+"knock": {
+"gain": 0.5263,
+"wide": 0.15
+},
+"shot": {
+"gain": 1.0211,
+"wide": 0.4
+},
+"wolves": {
+"gain": 0.3579,
+"wide": 0.5
+},
+"tick": {
+"gain": 0.3158,
+"wide": 0.0
+},
+"click": {
+"gain": 0.2947,
+"wide": 0.0
+},
+"hover": {
+"gain": 0.1053,
+"wide": 0.0
+},
+"radio": {
+"gain": 0.0589,
+"wide": 0.1
+},
+"static": {
+"gain": 0.2947,
+"wide": 0.1
+},
+"fire": {
+"gain": 0.4692,
+"wide": 0.4
+},
+"diner": {
+"gain": 0.0457,
+"wide": 0.5
+},
+"diner_tune": {
+"gain": 0.0492,
+"wide": 0.15
+},
+"diner_bell": {
+"gain": 0.3579,
+"wide": 0.3
+},
+"turn": {
+"gain": 0.3158,
+"wide": 0.6
+},
+"cup": {
+"gain": 0.3368,
+"wide": 0.2
+},
+"hall": {
+"gain": 0.0492,
+"wide": 0
+},
+"all_home": {
+"gain": 0.3579,
+"wide": 0.9
+},
+"phone": {
+"gain": 0.2242,
+"wide": 0.2
+},
+"dryers": {
+"gain": 0.4626,
+"wide": 0.5
+},
+"belt": {
+"gain": 0.4254,
+"wide": 0.2
+},
+"bell": {
+"gain": 0.6316,
+"wide": 0.3
+},
+"chair": {
+"gain": 0.3789,
+"wide": 0.4
+},
+"page": {
+"gain": 0.2316,
+"wide": 0.3
+},
+"a_trunk": {
+"gain": 0.4421,
+"wide": 0.7
+},
+"a_snowfall": {
+"gain": 0.3579,
+"wide": 0.6
+},
+"a_far": {
+"gain": 0.2105,
+"wide": 0.8
+},
+"a_wire": {
+"gain": 0.2526,
+"wide": 0.7
+},
+"a_metal": {
+"gain": 0.2105,
+"wide": 0.3
+},
+"a_board": {
+"gain": 0.2737,
+"wide": 0.5
+},
+"a_sign": {
+"gain": 0.2737,
+"wide": 0.6
+},
+"a_shutter": {
+"gain": 0.3789,
+"wide": 0.7
+},
+"a_ice": {
+"gain": 0.4211,
+"wide": 0.7
+},
+"a_buoy": {
+"gain": 0.2947,
+"wide": 0.7
+},
+"a_pew": {
+"gain": 0.2737,
+"wide": 0.7
+},
+"m_road": {
+"gain": 0.1214,
+"wide": 0.8
+},
+"m_tense": {
+"gain": 0.0604,
+"wide": 0.9
+},
+"m_warm": {
+"gain": 0.1108,
+"wide": 0.7
+},
+"m_still": {
+"gain": 0.032,
+"wide": 0.9
+},
+"m_arrival": {
+"gain": 0.2062,
+"wide": 0.8
+},
+"di_laugh": {
+"gain": 0.9,
+"wide": 0
+}
+}

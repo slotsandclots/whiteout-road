@@ -1,32 +1,34 @@
 # Intros for the other five openings: shot lists
 
-The Checkpoint is written (`data/intro_checkpoint.json`, format in `docs/intro-format.md`); the other four are plan only. P1 to P4 are the four `cinematic` paragraphs in `data/opening_<id>.json`, played word for word.
+All five are written (`data/intro_<opening>.json`, format in `docs/intro-format.md`). There is no narrator (Noble, Dec 22): in the finished intros people talk to each other, and their lines are in the intro file itself (`talk`). P1 to P4 are the four `cinematic` paragraphs of the first plan.
 Times assume about 2.8 spoken words a second, close to the Wreck. A line is never cut off, so cuts follow the voice: treat the times as targets.
 Camera heights are above the ground the people stand on. Lens is full-frame equivalent.
 
-**Every intro ends on a group shot.** Camera at 150 cm, 35 mm, slow push of 20 cm. A loose ring at three depths, one or two people with backs to us, heads and eyes on each other. One low warm source to the side or behind, long shadows toward the lens, weak cold fill so faces read, near-black behind. Idles out of step. One strong clothing colour.
+**The first plan for every last shot** (the Avalanche and the Ice Road differ on purpose, so that they do not all end alike). Camera at 150 cm, 35 mm, slow push of 20 cm. A loose ring at three depths, one or two people with backs to us, heads and eyes on each other. One low warm source to the side or behind, long shadows toward the lens, weak cold fill so faces read, near-black behind. Idles out of step. One strong clothing colour.
 
-Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanche), Holt (Checkpoint), Walt (Hospital), Tove (Ice Road), Walt (Funeral).
+While they are trapped, people (`needsFreed`) are not seen, only heard: Gus and Walt (Avalanche), Holt (Checkpoint), Walt (Hospital), Tove (Ice Road), Walt (Funeral).
 
-## The Avalanche (about 40 s)
+## The Avalanche (as built, about 79 s)
 
-| Time | Camera | Action | Light | Sound | Text |
-| --- | --- | --- | --- | --- | --- |
-| 0-9 | 160 cm, 35 mm, slow drift right | Van at the lodge steps, side door open, people loading bags | Warm porch lamp, blue dusk | Idling engine, murmurs, a laugh | P1 |
-| 9-14 | 120 cm, 85 mm, static | Row of glasses on a sill, dark slope behind, out of focus | Porch lamp through glass | Glass hum, rising | P2, first half |
-| 14-21 | 170 cm, 50 mm, slow tilt up | Backs of three guests turning to the ridge; a thin line, then the slope moves | Cold moonlight | Hum drops to a low roar | P2, second half |
-| 21-24 | Same, hard shake | White fills frame, cut to black | None | Roar, then nothing | P3 |
-| 24-36 | 20 cm, 24 mm, 15 degree roll, barely moving | From under a table: table legs, snow, a boot passing, a hole in the roof with snow falling in | One lantern swinging | Muffled breath, slow knocking | P4 |
-| 36-40 | Group shot | Priya, Dale, Irene, Vivian under the lantern. Priya and Dale face away from each other | Lantern, low left | Knocking stops, all look down | none |
+| Shot | Camera | What happens |
+| --- | --- | --- |
+| `steps` | 150 cm, 32 mm, slow drift, then 42 mm | From beside the shuttle, the lodge behind on the right. A guest and Walt, who drives the shuttle, disagree about skis; Vivian carries her steel case towards us. Cut: Priya asks Dale who took down her rope, and how many of his guests came back. He turns away |
+| `hum` | 121 cm, 85 mm, then from inside the hall | Glasses tremble behind the bar and one walks off the edge. Cut: the slope through the hall window, Dale and Irene with their backs to us, Priya outside. Dale says it is the wind; Irene says there is none. A thin line runs along the ridge; Irene puts a hand to her mouth, Dale steps back, powder shows, Priya beats on the glass and shouts, then runs |
+| `white`, no words | the same place, shaking | The window bursts inwards, Dale and Irene cover their faces, the lantern dies and a beam falls. White, then black and silence |
+| `under` | 21 cm, 24 mm, rolled 15 degrees | From under the table, our own arm and snow in the foreground: Vivian in the armchair, Irene sorting jars, Dale throwing timber, Priya counts; Irene hears somebody breathing under the table, which is us; Priya crouches, looks at us, promises to come back and walks on. Walt was in the shuttle. Then the knocking |
+| `ring` | low on the floor, away from the table, 32 mm | Three knocks: dust and jars jump, everybody looks down. A horn from the slope: they look there. The knocking comes back, harder, over the horn; powder sifts through the roof; Priya looks at Dale, the others at the roof. Vivian: "Is it over?" Priya: "No." A crack uphill, and black on the same frame |
 
-- **Strong colour:** Priya's red patrol jacket. Keep Dale's orange in shadow here.
-- **Unexplained:** the horn under the snow answers the knocking once, in the same rhythm.
-- **Voices:** background murmur in shot 1 only. No radio.
-- **Movements:** `crawl_out_getup` for the player's view (camera only), `dazed_look`, `kneel_head_hold` for Irene.
-- **Missing:** lodge, ski-resort props, snowcat, real avalanche simulation.
-- **Way around it:** never show the lodge whole. Porch is three posts, a step and a lamp. The hall is a table, two broken beams and darkness. The slide is a rising wall of white fog, particles and shake for under two seconds.
+The player has not met anyone yet, so the last view stays low and shows the people where the next screen describes them.
 
-## The Checkpoint (about 40 s)
+## The Checkpoint (about 70 s)
+
+**As built (no narrator).** The list below is the first plan, kept for the pictures; the words are now these, in `data/intro_checkpoint.json` and `data/radio_lines.json`:
+
+1. The line: a loudspeaker says that the bridge is closed.
+2. The window: a woman and Dale, in the next car, talk about asking the soldier again. He taps the roof: "Twenty minutes." Dale: "You said that at noon!"
+3. The lights die, engines start. "Are we moving?" "No. They are."
+4. The trucks: Lucille sees that they drive without lights. Holt shouts for them. A hand shuts the canvas.
+5. The ring: Holt, "The mast's on my leg. Somebody lift it." Toby, "There's nobody on the gate." Holt, "They're coming back. They know I'm here." Then his radio, then the horn.
 
 | Time | Camera | Action | Light | Sound | Text |
 | --- | --- | --- | --- | --- | --- |
@@ -43,61 +45,44 @@ Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanch
 - **Missing:** soldiers' uniforms, army trucks, barrier, floodlight masts.
 - **Way around it:** soldiers are silhouettes in backlight. Trucks are the pack's heavy vehicles, unlit, long lens, half hidden by cars. Barrier is a striped pole on two boxes. Masts stay out of frame; only their light is seen.
 
-## The Hospital (about 45 s)
+## The Hospital (as built, about 80 s)
 
-| Time | Camera | Action | Light | Sound | Text |
-| --- | --- | --- | --- | --- | --- |
-| 0-8 | 60 cm, 35 mm, looking straight up | Ceiling tiles, an empty drip bag turning on its hook | Sickly tube light, one flicker | Slow drip that has already stopped by the first line | P1 |
-| 8-20 | 110 cm, 35 mm, slow pan | Stripped beds, whiteboard with the order, clock at ten past nine | Same, colder at the window | Curtain rings, wind | P2 |
-| 20-32 | 40 cm, 24 mm, slow glide forward | Corridor floor: a line of snow, wheel tracks and prints leading away to a dark end | One working tube, then none | Wheels squeak far off, then not | P3 |
-| 32-41 | 150 cm, 50 mm, static | The dark end. Light sinks brown and returns. A call lamp comes on over a door | Red call lamp | Generator cough, call bell | P4 |
-| 41-45 | Group shot | Mara, Agnes, Toby on his drip stand; Sam seated; Irene on the edge | Specimen burner and a torch, low left | Bell stops. A flat hand knocks on glass, off screen | none |
+| Shot | Camera | What happens |
+| --- | --- | --- |
+| `ceiling` | from the bed, looking up, then at the two over it | An empty drip bag turns on its hook, the tube light flickers once. A boy's voice: is that one dead? Cut: Toby and Mara lean over the bed, look at us and at each other: should we wake them? And tell them what? |
+| `ward` | slow pan, the wall, then the far corner | Stripped beds, and Sam in a wheelchair under a red blanket: they told me six, nobody gets left behind. Cut: whiteboard "ALL PATIENTS OUT BY 6", clock at ten past nine. Cut: Sam with an open, dark doorway behind them, while the tannoy over the door calls Doctor Hale and dies in mid-sentence |
+| `hall` | low over the corridor floor | A line of snow, wheel tracks and shoe prints that lead away, squeaking wheels far off. Agnes stands beyond the broken window. Agnes and Toby talk about them; Toby asks who is walking about with no shoes on. Cut: bare, wet footprints that come back in |
+| `call` | the dark end, then the floor by that door | The generator coughs, the lights sink to brown and return, a red call lamp comes on over a door, the bell starts. "Who's ringing that?" "Nobody. That room's empty." Cut: two feet come and stand in the light under the door |
+| `ring` | 35 mm down the corridor | Five doorways, one person each: Mara, Irene at the burner, Toby on the drip stand, Sam under the red blanket, Agnes with the ledger. One after another they look round at the bell. Agnes: nobody answer it. Sam: somebody has to. Mara looks from the bell to Irene, Agnes shuts the ledger. The bell is still ringing when the player gets up |
 
-- **Strong colour:** the red blanket around Sam.
-- **Unexplained:** one set of footprints in the snow is barefoot, and points back in.
-- **Voices:** a tannoy says a doctor's name twice and cuts out. No radio.
-- **Movements:** `dazed_look`, `stagger_walk` for Toby, `kneel_head_hold` only if a seated pose is not available for Sam.
-- **Missing:** the whole interior: beds, drip stand, doors, wall panels, gowns. Interiors are lit and close, so simple boxes will show.
-- **Way around it:** two walls, a ceiling grid, one bed frame and a curtain; depth of field and dark for the rest. This still needs a prop pack to look good.
+- **Changed from the plan:** nobody stands in a group, each has a doorway of their own. No knock on the glass, because it belongs to the later dilemma.
+- **Missing:** a hospital prop pack. Rooms and furniture are simple boxes with real surfaces and little light. Mara's splint is not modelled.
 
-## The Ice Road (about 50 s)
+## The Ice Road (as built, about 91 s)
 
-The narration alone is about 46 s, so this one runs past 45 s unless Noble approves shorter lines.
+| Shot | Camera | What happens |
+| --- | --- | --- |
+| `drive` | carried by the truck, 28 mm | Truck and trailer alone on the ice. A second pair of tyre tracks runs beside ours and stops. Tove on the radio: she flagged the ice herself this morning; do not stop for anything |
+| `pickup` | in the cab, 35 mm, then 24 mm | Joss in the headlights, thumb out; the truck brakes. Cut: Joss beside us, hands at the heater. The radio says the crossing is open and safe. Cut to the radio as it says it again, slower, and back to Joss, who asks why they said it twice |
+| `flags` | in the cab, 32 mm, then outside the side window, 50 mm | Marker flags on both sides, then one, then none. Joss looks down at the floor and asks if it should sing like that. The sister of the last scene is a brother now |
+| `crack` | 30 cm, 24 mm, then raised, 24 mm | A black line bursts towards us, stops, then runs under the lens in half a second; the truck brakes. Cut: cab and trailer from the side; the plates tilt, black water opens, the trailer goes under first |
+| `ring` | the shore, 34 mm; the cab from outside, 40 mm; two views in the cab | Irene at the cook shack, Mara works on a man, Toby runs out until Dale shouts, Dale lies flat far out with a lantern, Tove's tow truck is nose-down with its amber light on; beyond them, tilted headlights. Cut: the cab leans to Joss's side over black water and broken ice. Cut: water comes in around the boots. Over these, Tove on the radio: it has her too. Cut: Joss, a hand on the door, to us: "Say something." |
 
-| Time | Camera | Action | Light | Sound | Text |
-| --- | --- | --- | --- | --- | --- |
-| 0-11 | 600 cm, 28 mm, slow follow | One heavy truck alone on a flat white plain, marker flags passing | Its headlights only | Engine, wind, tyres on ice | P1 |
-| 11-24 | 130 cm, 35 mm, inside the cab | A figure in the lights, thumb up. Cut: the figure in the seat, hands on the heater | Warm dashboard | Door, heater fan | P2 |
-| 24-34 | 120 cm, 50 mm, through the windscreen | Flags thin out, then none; Joss's face in the side glass | Dash glow, snow in the beams | A long, low singing note under the engine | P3 |
-| 34-39 | 15 cm, 24 mm, static on the ice | A black line runs toward us and under the lens | Headlights raking the ice | One crack like a rifle, note stops | P4, first half |
-| 39-46 | 100 cm, 50 mm, slow tilt with the cab | The back sinks, the lights rise into empty snow | Beams pointing at the sky | Water, a groan of metal | P4, second half |
-| 46-50 | Group shot, on the shore | Dale, Irene, Toby with rope at the ice edge; Mara kneeling. All look out at two tilted headlights | One lantern on the snow, low right | Pot beaten with a ladle | none |
+Tove is not seen, only her truck; she is heard on the radio.
 
-Joss and the player are in the truck, so they are not in the ring.
+## The Funeral (as built, about 85 s)
 
-- **Strong colour:** Dale's blaze orange.
-- **Unexplained:** when the camera is outside, a second set of tyre tracks runs beside the truck's and simply ends.
-- **Radio:** yes, in the cab: "...the crossing is open and safe..." twice, the second time slower.
-- **Movements:** pack idles, `kneel_head_hold` adapted for Mara, `dazed_look`.
-- **Missing:** plow blade, ice material with cracks and water, fishing huts, flags, tow truck.
-- **Way around it:** flags are sticks with cloth. Ice is a dark glossy ground with thin snow; the crack is a black strip revealed by a mask. Huts are two dark blocks with lamps in haze. Hide the front of the truck behind its own glare: the text says it has a blade. Tove's truck stays off screen, heard only.
+| Shot | Camera | What happens |
+| --- | --- | --- |
+| `box` | slow push up the aisle | The coffin, rows of seated backs, Emil reading, the stove. June looks back at you and whispers that you came, for Grandad; Conrad half-turns: "Nine years. It'll keep." |
+| `windows` | from behind, then across the front row | The windows go from grey to white one after another; heads turn one at a time. Cut: the faces of June and Conrad. "It's only snow." "Then why can't I see out?" |
+| `roof` | from the altar, 24 mm, tilting up | The lamps go out; faces in the light of the stove, Vivian alone in the back pew. June gets up and runs for the side door. People duck. The right half of the roof falls as June shouts, a full second of it in view; black on the impact |
+| `name` | towards the damage, 20 mm, then on the floor, rolled 11 degrees | Black, fists on a door. June: "Dad, open it! They're still coming!" Conrad: "No. Stay with me." Cut: the pews under the fallen rafters, people still bent under them. Cut: from the floor, snow through the hole; Conrad comes from the door, calls, then sees us: "Nine years. Don't you dare." |
+| `ring` | low in the aisle, 24 mm | Vivian with the steel case, Emil tying his purple stole round a stranger's thigh, Conrad with a hand on the coffin, Irene with a folded blanket for them, June at the side door. A broken rafter lies over the aisle, the bell rope hangs by the altar. Three still figures under the beams. The bell rings once by itself. "There's nobody on the rope." "No. That's the tower moving." |
 
-## The Funeral (about 38 s)
-
-| Time | Camera | Action | Light | Sound | Text |
-| --- | --- | --- | --- | --- | --- |
-| 0-9 | 110 cm, 50 mm, slow push | Pine box on trestles, rows of dark backs either side, stove at the end | Stove glow, pale tall windows | Coughs, wind, a low voice | P1 |
-| 9-19 | 160 cm, 85 mm, static | A window goes grey, then white; heads turn toward it one at a time | Daylight draining | The voice rises, wind rises over it | P2 |
-| 19-26 | 160 cm, 35 mm, static, then shake | Black except the stove. A pause. Dust, then the roof comes in | Stove, then a shaft of cold light | A long intake of air, then timber | P3 |
-| 26-34 | 30 cm, 28 mm, slow tilt up | Snow falling through dust into the aisle; a shape in black comes through it toward us | Cold shaft from above | Ringing, your name, muffled | P4 |
-| 34-38 | Group shot | Conrad with a hand on the coffin, June by the side door, Emil kneeling in the aisle, Irene, Vivian at the back | Stove, low left | Bell rings once by itself | none |
-
-- **Strong colour:** Emil's purple stole.
-- **Unexplained:** the coffin lid has a line of melted snow along its edge, as if it were warm inside.
-- **Voices:** a priest's half-heard reading. No radio.
-- **Movements:** `kneel_head_hold` for Emil, `dazed_look`, `stagger_walk` for Conrad.
-- **Missing:** church, pews, coffin, stove, black mourning clothes, hearse.
-- **Way around it:** pews and a coffin are planks, so simple boxes with a real wood material work in the dark. Windows are pale upright cards. Dark city coats pass for mourning. The hearse stays outside, unseen.
+- **Changed from the plan:** it is morning and half the roof is gone, so the last shot has a cold shaft of daylight with the stove as warm side light. The coffin is not warm inside.
+- **Kept against the review:** the congregation stays seated for the prayer. The seated movements turn the heads.
+- **Missing:** church props and mourning clothes. Pews, beams and coffin are planks with a wood surface.
 
 ## What is on disk, and shared gaps
 

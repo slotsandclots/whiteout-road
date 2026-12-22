@@ -127,9 +127,21 @@ function glass(line, w) {
   const g = peak > PEAK ? PEAK / peak : 1, edge = Math.round(w.rate * 0.01); return { rate: w.rate, s: v.map((x, i) => x * g * Math.min(1, i / edge, (v.length - 1 - i) / edge)), log: ['through glass'], cut: null };
 }
 
+// Somebody reading aloud at the far end of a stone hall: dulled, and the walls answer for a second and a half. No radio noise.
+function hall(line, w) {
+  const tail = Math.round(w.rate * 1.5), n = w.s.length + tail, a = 1 - Math.exp(-2 * Math.PI * 2100 / w.rate), dry = new Float32Array(n); let y = 0;
+  for (let i = 0; i < w.s.length; i++) dry[i] = (y += a * (w.s[i] - y));
+  const wet = new Float32Array(n); // four echoes that feed themselves, none a multiple of another, each darker than the last
+  for (const [ms, back] of [[43.7, 0.80], [57.1, 0.77], [71.9, 0.74], [89.3, 0.70]]) { const d = Math.round(w.rate * ms / 1000), e = new Float32Array(n); let z = 0; for (let i = d; i < n; i++) { z += 0.45 * (e[i - d] - z); e[i] = dry[i - d] + back * z; wet[i] += e[i] / 4; } }
+  const v = level(dry.map((x, i) => x * 0.6 + wet[i] * 0.75), w.rate, VOICE_DB + 2); let peak = 0; for (const x of v) peak = Math.max(peak, Math.abs(x));
+  const g = peak > PEAK ? PEAK / peak : 1, edge = Math.round(w.rate * 0.01), out = Math.round(w.rate * 0.4); return { rate: w.rate, s: v.map((x, i) => x * g * Math.min(1, i / edge, (n - 1 - i) / out)), log: ['in a hall'], cut: null };
+}
+
 function treat(line, w) {
+  if (line.fx === 'tannoy') return tannoy(line, w);
   if (line.fx === 'dry' || line.fx === 'ears') return talk(line, w);
   if (line.fx === 'glass') return glass(line, w);
+  if (line.fx === 'hall') return hall(line, w);
   const rate = w.rate, rnd = mulberry(seedOf(line.id)), sec = t => Math.round(t * rate), clock = speechClock(w.s, rate);
   const pre = sec(0.16), endDead = line.end === 'dead', endStatic = line.end === 'static';
   // a line that dies is cut while the last word is still sounding
@@ -183,6 +195,14 @@ function burst(k, rate) {
   const len = [0.18, 0.35, 0.6][k - 1], n = Math.round(len * rate), rnd = mulberry(seedOf('burst' + k)), a = noise(n, rate, rnd, 120), hold = Math.round(rate * 0.03); let g = 1;
   for (let i = 0; i < n; i++) { if (i % hold === 0) g = 0.35 + 0.65 * rnd(); a[i] *= g * Math.min(1, i / (rate * 0.004), (n - i) / (rate * 0.05)); }
   return { rate, s: level(a, rate, BURST_DB) };
+}
+
+// A loudspeaker on a pole across an open road: narrow and a little overdriven, then two late echoes off the bridge. No radio noise.
+function tannoy(line, w) {
+  const n = w.s.length + Math.round(w.rate * 0.9), v = level(band(w.s, w.rate), w.rate, -14).map(x => Math.tanh(x * 3) / 3), o = new Float32Array(n);
+  for (const [ms, g] of [[0, 1], [230, 0.38], [610, 0.16]]) { const d = Math.round(w.rate * ms / 1000), a = 1 - Math.exp(-2 * Math.PI * (ms ? 1400 : 9000) / w.rate); let y = 0; for (let i = d; i < n; i++) { y += a * ((v[i - d] || 0) - y); o[i] += g * y; } }
+  const s = level(o, w.rate, VOICE_DB); let peak = 0; for (const x of s) peak = Math.max(peak, Math.abs(x));
+  const g = peak > PEAK ? PEAK / peak : 1, edge = Math.round(w.rate * 0.01); return { rate: w.rate, s: s.map((x, i) => x * g * Math.min(1, i / edge, (n - 1 - i) / edge)), log: ['loudspeaker'], cut: null };
 }
 
 // ---- --say: make the clean voices first, with the offline voice tool in tools/tts

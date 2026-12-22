@@ -21,6 +21,8 @@ struct FWRPoseProxy : public FAnimInstanceProxy
 	bool bDrive = false;
 	/** Seconds, offset per person so that nobody breathes in step. */
 	float Phase = 0.f, Now = 0.f;
+	/** Asleep in the seat, 0 to 1, and where that is going: nobody drops off or wakes from one picture to the next. */
+	float Sleep = 0.f, SleepTo = 0.f;
 	/** The wheel pulled over, -1 to 1; thrown about, 0 to 1. */
 	float Steer = 0.f, Flail = 0.f;
 	/** Going over: how far they hang to their right, -1 to 1; heads down behind the seat in front, 0 to 1. */
@@ -45,7 +47,8 @@ class UWRSitAnim : public UAnimInstance
 {
 	GENERATED_BODY()
 public:
-	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; }
+	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; }
+	void Rest(bool bAsleep, bool bAtOnce) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.SleepTo = bAsleep ? 1.f : 0.f; if (bAtOnce) { P.Sleep = P.SleepTo; } }
 	void Hang(float Lean, float Duck) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Lean = Lean; P.Duck = Duck; }
 	void LookAt(float Yaw, float Nod) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.LookYaw = Yaw; P.Nod = Nod; }
 	void Act(float Steer, float Flail) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Steer = Steer; P.Flail = Flail; }
@@ -79,6 +82,7 @@ struct FWRFaceProxy : public FAnimInstanceProxy
 	virtual bool Evaluate(FPoseContext& Output) override;
 	const UAnimSequence* Mood = nullptr;
 	float Now = 0.f, EyeYaw = 0.f, EyePitch = 0.f;
+	bool bHeld = false;
 	FWRMouth Mouth;
 	TArray<int32> BodyBone, BodyParent;
 	TArray<FTransform> BodyPose;
@@ -91,6 +95,8 @@ class UWRFaceAnim : public UAnimInstance
 	GENERATED_BODY()
 public:
 	void Setup(UAnimSequence* InMood, float Phase) { Mood = InMood; FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); P.Mood = InMood; P.Now = Phase; }
+	/** Another mood at once, so on a cut or in the dark. Held: the face stays as it is, and nothing in it moves any more. */
+	void Wear(UAnimSequence* InMood, bool bHeld) { FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); if (InMood) { Mood = InMood; P.Mood = InMood; } P.bHeld = bHeld; }
 	void Speak(const FWRMouth& M) { GetProxyOnGameThread<FWRFaceProxy>().Mouth = M; }
 	/** Degrees, to the person's right and up. */
 	void LookWithEyes(float Yaw, float Pitch) { FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); P.EyeYaw = Yaw; P.EyePitch = Pitch; }
@@ -128,6 +134,10 @@ struct FWRMoveState
 	/** How badly they sway while walking and standing, 0 to 1. */
 	float Unsteady = 0.f;
 	float Clock = 0.f;
+	/** The head, and the chest a little, turned towards somebody (degrees); the feet stay where they are. */
+	float Look = 0.f;
+	/** Left and right foot while the body turns over them: how far each still points another way, and how high it is lifted. */
+	float FootTurn[2] = { 0.f, 0.f }, FootLift[2] = { 0.f, 0.f };
 	/** Over everything else: turned to look at something (degrees to the right), and flinching, 0 to 1. */
 	float LookYaw = 0.f, Startle = 0.f;
 	/** The head going down on a word, degrees. */

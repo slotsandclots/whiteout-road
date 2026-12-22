@@ -68,8 +68,11 @@ int32 UWRCheckCommandlet::Main(const FString& Params)
 	{
 		const uint32 Seed = (uint32)i * 7919u;
 		uint32 Policy = Seed ^ 0x9E3779B9u;
-		Game->NewRun(Data, Seed, OpeningId);
 		const bool bTrace = !TracePath.IsEmpty() && i <= TraceRuns;
+		// every other traced run remembers the ones before it, as in reference/trace.js
+		FWRPast Recent;
+		const bool bRecent = bTrace && i % 2 == 0 && Profile.Recent(Recent);
+		Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr);
 		if (bTrace) { Trace += FString::Printf(TEXT("== seed %u\n"), Seed); }
 
 		int32 Guard = 0;

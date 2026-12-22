@@ -1,0 +1,107 @@
+"""Paints the tiling surfaces of our own rooms: colour, normal (OpenGL) and occlusion/roughness/metal, all seamless.
+Usage: python textures.py <folder> [names]"""
+import sys, os
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+N = 1024
+FONTS = '/usr/share/fonts/truetype/'
+
+def noise(seed, size, n=N, stretch=(1, 1), rough=1.0):
+    """Seamless noise, 0 mean, about -1 to 1. size: how big its largest spots are, as a share of the picture."""
+    r = np.random.default_rng(seed); f = np.fft.fft2(r.standard_normal((n, n)))
+    y, x = np.meshgrid(np.fft.fftfreq(n) * n / stretch[1], np.fft.fftfreq(n) * n / stretch[0], indexing='ij')
+    k = np.hypot(x, y); k0 = 1 / size
+    out = np.fft.ifft2(f * 1 / (1 + (k / k0) ** 2) ** (0.5 + 0.5 * rough)).real
+    return np.clip((out - out.mean()) / (out.std() * 2.2), -1.6, 1.6)
+
+def step(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def mix(a, b, t): return a + (b - a) * (t[..., None] if np.ndim(a) == 3 or np.ndim(b) == 3 or np.ndim(a) == 1 else t)
+def flat(c, n=N): return np.ones((n, n, 3)) * np.array(c, float)
+def normal(h, strength):
+    """h in pixels of height."""
+    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5 * strength; dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.5 * strength
+    v = np.dstack([-dx, dy, np.ones_like(h)]); return v / np.linalg.norm(v, axis=2, keepdims=True) * 0.5 + 0.5
+def srgb(c): c = np.clip(c, 0, 1); return np.where(c < 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+def save(folder, name, color, h, strength, rough, metal=0.0, ao=1.0):
+    """color is linear."""
+    n = h.shape[0]; one = np.ones((n, n))
+    Image.fromarray((srgb(color) * 255).astype(np.uint8)).save(f'{folder}/T_{name}_D.png')
+    Image.fromarray((normal(h, strength) * 255).astype(np.uint8)).save(f'{folder}/T_{name}_N.png')
+    Image.fromarray((np.clip(np.dstack([one * ao, one * rough, one * metal]), 0, 1) * 255).astype(np.uint8)).save(f'{folder}/T_{name}_ORM.png')
+def grid(n, count):
+    """How far every pixel is from the nearest joint of a count x count grid (in pixels), and which tile it is in."""
+    p = np.arange(n) + 0.5; w = n / count; d = np.minimum(p % w, w - p % w); i = (p // w).astype(int)
+    return np.minimum.outer(d, d), i[:, None], i[None, :]
+def scratches(seed, count, n=N, length=(40, 260), slope=None):
+    r = np.random.default_rng(seed); im = Image.new('L', (n, n)); d = ImageDraw.Draw(im)
+    for _ in range(count):
+        x, y = r.uniform(0, n, 2); a = r.uniform(0, 6.28) if slope is None else r.normal(slope, 0.12); l = r.uniform(*length); c = int(r.uniform(60, 255))
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n): d.line([x + ox, y + oy, x + ox + np.cos(a) * l, y + oy + np.sin(a) * l], fill=c)
+    return np.asarray(im.filter(ImageFilter.GaussianBlur(0.6))) / 255.0
+
+def floor(f):       # 120 cm: 4 x 4 worn vinyl tiles
+    d, i, j = grid(N, 4); r = np.random.default_rng(2); shade = r.uniform(0.82, 1.12, (4, 4))[i, j]
+    dark = (i + j) % 2 == 0
+    spots = noise(3, 0.02); veins = noise(4, 0.12, stretch=(1, 3))
+    c = np.where(dark[..., None], flat([0.022, 0.021, 0.022]), flat([0.40, 0.355, 0.27])) * shade[..., None] * (1 + 0.16 * spots + 0.10 * veins)[..., None]
+    joint = 1 - step(0.6, 2.4, d); wear = step(0.1, 1.1, noise(5, 0.4)); dirt = step(-0.1, 1.2, noise(6, 0.25) + 1.0 * np.exp(-d / 12))
+    s = scratches(7, 260); c = mix(c, flat([0.13, 0.115, 0.095]), wear * 0.28); c = mix(c, flat([0.035, 0.028, 0.02]), np.clip(dirt * 0.45 + joint * 0.8, 0, 1)); c = c * (1 + 0.5 * s)[..., None]
+    h = -2.2 * joint + 0.35 * noise(8, 0.05) + 1.2 * r.uniform(-1, 1, (4, 4))[i, j] * step(0, 5, d) - 0.5 * s
+    save(f, 'Floor', c, h, 1.0, 0.30 + 0.30 * wear + 0.22 * dirt + 0.3 * joint + 0.25 * s + 0.05 * spots, 0, 1 - 0.5 * joint)
+def vinyl(f):       # 50 cm of oxblood vinyl
+    g = noise(11, 0.012); g2 = noise(12, 0.03); wear = step(0.35, 1.3, noise(13, 0.35)); cr = np.abs(noise(14, 0.10)); crack = (1 - step(0.0, 0.035, cr)) * step(0.2, 0.9, noise(15, 0.3))
+    c = flat([0.215, 0.016, 0.014]) * (1 + 0.10 * g + 0.10 * noise(16, 0.3))[..., None]; c = mix(c, flat([0.33, 0.07, 0.05]), wear * 0.35); c = mix(c, flat([0.045, 0.01, 0.008]), crack * 0.75)
+    save(f, 'Vinyl', c, g * 0.9 + g2 * 0.9 - crack * 2.2, 0.55, 0.36 + 0.10 * g + 0.18 * wear + 0.25 * crack)
+def steel(f):       # 60 cm, brushed along u
+    b = noise(21, 0.5, stretch=(0.02, 14), rough=0.4); b2 = noise(22, 0.3, stretch=(0.03, 40), rough=0.3); smudge = step(0, 1.3, noise(23, 0.3)); s = scratches(24, 90, slope=0.0)
+    c = flat([0.50, 0.50, 0.49]) * (1 + 0.07 * b + 0.05 * b2)[..., None]; c = mix(c, flat([0.30, 0.28, 0.25]), smudge * 0.35)
+    save(f, 'Steel', c, 0.35 * b + 0.3 * b2 - 0.6 * s, 0.35, 0.24 + 0.05 * b + 0.20 * smudge + 0.15 * s, 1.0)
+def quilt(f):       # 40 cm: stainless steel pressed in diamonds, 5 across
+    y, x = np.mgrid[0:N, 0:N] / N * 5; u = (x + y) % 1; v = (x - y) % 1
+    a, b = np.minimum(u, 1 - u), np.minimum(v, 1 - v); e = np.minimum(a, b); puff = np.sqrt(np.clip(np.sin(np.pi * u) * np.sin(np.pi * v), 0, 1))
+    grease = step(0.0, 1.2, noise(31, 0.3)); c = flat([0.52, 0.52, 0.50]) * (1 + 0.05 * noise(32, 0.05))[..., None]; seam = 1 - step(0.0, 0.05, e); c = mix(c, flat([0.12, 0.09, 0.06]), np.clip(seam * 0.55 + grease * 0.28, 0, 1))
+    save(f, 'Quilt', c, puff * 17, 0.8, 0.20 + 0.26 * grease + 0.3 * seam, 1.0, 1 - 0.4 * seam)
+def formica(f):     # 60 cm of pale laminate with a fine fleck
+    r = np.random.default_rng(41); im = Image.new('L', (N, N), 128); d = ImageDraw.Draw(im)
+    for _ in range(2600):
+        x, y = r.uniform(0, N, 2); a = r.uniform(0, 6.28); l = r.uniform(4, 13); v = int(r.choice([70, 95, 180, 205]))
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N): d.line([x + ox, y + oy, x + ox + np.cos(a) * l, y + oy + np.sin(a) * l], fill=v, width=2)
+    fl = np.asarray(im.filter(ImageFilter.GaussianBlur(0.7))) / 128.0 - 1; s = scratches(42, 240); wear = step(0.2, 1.3, noise(43, 0.35)); ring = np.zeros((N, N)); y, x = np.mgrid[0:N, 0:N]
+    for _ in range(7):
+        cx, cy = r.uniform(120, N - 120, 2); q = np.hypot(x - cx, y - cy); ang = np.arctan2(y - cy, x - cx); ring = np.maximum(ring, np.exp(-((q - 62) / 3.0) ** 2) * step(-0.8, 0.5, np.sin(ang + r.uniform(0, 6)))*r.uniform(.4, 1))
+    c = flat([0.50, 0.455, 0.36]) * (1 + 0.24 * fl)[..., None]; c = mix(c, flat([0.34, 0.28, 0.19]), wear * 0.35); c = mix(c, flat([0.13, 0.075, 0.035]), ring * 0.4); c = c * (1 - 0.22 * s)[..., None]
+    save(f, 'Formica', c, -0.5 * s, 0.6, 0.22 + 0.25 * wear + 0.3 * s + 0.15 * ring)
+def enamel(f):      # 150 cm of old painted metal, stained; tinted by the vertex colour
+    big = noise(51, 0.5); run = step(0.2, 1.4, noise(52, 0.5, stretch=(9, 0.6))); spots = step(1.0, 1.25, noise(53, 0.04)); rust = step(1.12, 1.5, noise(54, 0.10) + 0.25 * noise(55, 0.02))
+    c = flat([0.70, 0.66, 0.56]) * (1 + 0.07 * big + 0.02 * noise(56, 0.02))[..., None]; c = mix(c, flat([0.40, 0.31, 0.19]), run * 0.38); c = mix(c, flat([0.20, 0.16, 0.12]), spots * 0.25); c = mix(c, flat([0.17, 0.075, 0.035]), rust * 0.75)
+    save(f, 'Enamel', c, 0.8 * noise(57, 0.02) + 1.2 * noise(58, 0.15) - 2.5 * rust, 0.28, 0.34 + 0.18 * run + 0.4 * rust + 0.05 * big)
+def tile(f):        # 100 cm: 8 x 8 glazed wall tiles
+    d, i, j = grid(N, 8); r = np.random.default_rng(61); t = r.uniform(0.86, 1.08, (8, 8))[i, j]; joint = 1 - step(2.0, 4.0, d); cr = (1 - step(0, 0.03, np.abs(noise(62, 0.12)))) * (r.uniform(0, 1, (8, 8))[i, j] > 0.72)
+    c = flat([0.55, 0.56, 0.50]) * t[..., None] * (1 + 0.03 * noise(63, 0.1))[..., None]; g = step(-0.2, 1.2, noise(64, 0.3) + 0.9 * np.exp(-d / 9)); c = mix(c, flat([0.24, 0.19, 0.12]), g * 0.35); c = mix(c, flat([0.10, 0.085, 0.065]), np.clip(joint + 0.6 * cr, 0, 1))
+    save(f, 'Tile', c, 4 * step(1, 11, d) + 1.3 * r.uniform(-1, 1, (8, 8))[i, j] * (d > 4) - cr, 0.8, 0.14 + 0.22 * g + 0.65 * joint, 0, 1 - 0.5 * joint)
+def wood(f):        # 100 cm of dark varnished wood, grain along u
+    w = noise(71, 0.6, stretch=(0.25, 1)); y = np.arange(N)[:, None] / N; ring = np.sin(2 * np.pi * (y * 11 + 0.55 * w)); fibre = noise(72, 0.4, stretch=(0.05, 20), rough=0.4); pore = step(0.7, 1.3, noise(73, 0.12, stretch=(0.08, 10), rough=0.4))
+    c = mix(flat([0.075, 0.027, 0.012]), flat([0.135, 0.055, 0.023]), 0.5 + 0.22 * ring + 0.22 * fibre); c = mix(c, flat([0.02, 0.009, 0.005]), pore * 0.6); wear = step(0.5, 1.4, noise(74, 0.2)); c = mix(c, flat([0.26, 0.15, 0.08]), wear * 0.3)
+    save(f, 'Wood', c, 0.5 * fibre - 1.4 * pore, 0.6, 0.30 + 0.08 * fibre + 0.2 * pore + 0.25 * wear)
+def plain(f):       # 40 cm, nearly white: its colour is the vertex colour
+    n = noise(81, 0.02); g = step(0.1, 1.3, noise(82, 0.3)); s = scratches(83, 120)
+    save(f, 'Plain', flat([0.94, 0.94, 0.94]) * (1 - 0.14 * g - 0.08 * s + 0.03 * n)[..., None], 0.5 * n - 0.4 * s, 0.35, 0.34 + 0.20 * g + 0.2 * s)
+def wool(f):        # 30 cm of heavy cloth
+    y, x = np.mgrid[0:N, 0:N] / N * 2 * np.pi; w = np.sin(x * 60 + 0.6 * np.sin(y * 60)) * np.sin(y * 60); n = noise(85, 0.015); lint = step(0.9, 1.4, noise(86, 0.008))
+    save(f, 'Wool', flat([0.95, 0.94, 0.92]) * (0.86 + 0.10 * w + 0.12 * n + 0.10 * noise(87, 0.2) + 0.5 * lint)[..., None], 0.8 * w + 1.4 * n, 0.5, 0.93)
+def snow(f):        # 200 cm
+    h = 14 * noise(91, 0.3) + 5 * noise(92, 0.08) + 1.0 * noise(93, 0.01)
+    save(f, 'Snow', flat([0.80, 0.84, 0.90]) * (1 + 0.04 * noise(94, 0.2))[..., None], h, 0.55, 0.72 + 0.08 * noise(95, 0.01))
+def frost(f):       # one pane: colour with how thick the frost is in alpha
+    y, x = np.mgrid[0:N, 0:N] / N; e = np.minimum(np.minimum(x, 1 - x), 1 - y) ; low = 1 - y
+    fern = np.abs(noise(101, 0.10)) + 0.5 * np.abs(noise(102, 0.03)); a = step(0.30, 0.0, 1) * 0 + np.clip(1.15 - (np.minimum(np.minimum(x, 1 - x) * 8.0, (1 - y) * 5.0)) - 0.85 * fern + 0.35 * noise(103, 0.3), 0, 1)
+    a = np.clip(a + 0.03 + 0.02 * noise(104, 0.2), 0.01, 0.97)
+    Image.fromarray(np.dstack([(srgb(flat([0.72, 0.80, 0.90]) * (1 + 0.1 * noise(105, 0.02))[..., None]) * 255).astype(np.uint8), (a * 255).astype(np.uint8)])).save(f'{f}/T_Frost_D.png')
+
+ALL = [floor, vinyl, steel, quilt, formica, enamel, tile, wood, plain, wool, snow, frost]
+if __name__ == '__main__':
+    os.makedirs(sys.argv[1], exist_ok=True)
+    for t in ALL:
+        if len(sys.argv) < 3 or t.__name__ in sys.argv[2:]: t(sys.argv[1]); print(t.__name__)
