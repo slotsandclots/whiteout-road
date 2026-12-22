@@ -58,9 +58,9 @@ ROOMS = {
 LAKE_AT = 0 # where the truck ends in the intro, so that the cameras below keep to it; lake() reads it
 LAKE_SHOTS = [
     {'from': [1010, -150, 300], 'look': [392, 60, 334], 'fov': 42},
-    {'from': [760, 330, 250], 'look': [392, 84, 332], 'fov': 46},
-    {'from': [1240, -560, 210], 'look': [230, 0, 292], 'fov': 54},
-    {'from': [1500, 40, 44], 'look': [420, 85, 300], 'fov': 42}]
+    {'from': [603, 373, 243], 'look': [392, 84, 332], 'fov': 54},      # behind the plow's mirror, through the side window
+    {'from': [1240, -560, 320], 'look': [230, 0, 292], 'fov': 54},      # this one and the next look over the plow's bonnet and its lamps
+    {'from': [1500, 40, 150], 'look': [420, 85, 300], 'fov': 42}]
 
 def rest(prop):
     """The prop as the last picture has it: its keys and levels come to an end, and its times go."""
