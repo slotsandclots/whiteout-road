@@ -307,7 +307,12 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Film(L[TEXT("shots")], Look.ShotsFor[1]);
 	}
 
-	if (J.Has(TEXT("set"))) { TMap<FString, USceneComponent*> Named; BuildSet(J[TEXT("set")], R, true, Named); } // written like the set of an intro
+	if (J.Has(TEXT("set"))) // written like the set of an intro
+	{
+		TMap<FString, USceneComponent*> Named;
+		BuildSet(J[TEXT("set")], R, true, Named);
+		for (const TPair<FString, USceneComponent*>& N : Named) { Look.Named.Add(N.Key, N.Value); }
+	}
 	if (J.Has(TEXT("before")))
 	{
 		TMap<FString, USceneComponent*> Named;
@@ -788,6 +793,24 @@ void AWRDirector::TickScene(float Dt)
 		Dot->SetRelativeLocation(E.From + FVector(-34.f * A * T + 7.f * FMath::Sin(T * 3.1f + E.Phase), 9.f * FMath::Sin(T * 2.3f + E.Phase * 2.f), 75.f * T));
 		Dot->SetRelativeScale3D(FVector(0.007f * (1.f - A * A)));
 	}
+}
+
+USceneComponent* AWRDirector::ScenePart(const FString& Stage, const FString& Id) const
+{
+	const FSceneLook* Look = SceneLooks.Find(Stage);
+	const TWeakObjectPtr<USceneComponent>* Part = Look ? Look->Named.Find(Id) : nullptr;
+	return Part ? Part->Get() : nullptr;
+}
+
+/** All the lamps of a place at once: those that hang on its "power", and whatever of our own models shines. */
+void AWRDirector::SetScenePower(const FString& Stage, bool bOn)
+{
+	if (USceneComponent* Lamps = ScenePart(Stage, TEXT("power"))) { Lamps->SetVisibility(bOn, true); }
+	USceneComponent* Set = RealSets.FindRef(Stage);
+	if (!Set) { return; }
+	TArray<USceneComponent*> Parts;
+	Set->GetChildrenComponents(true, Parts);
+	for (USceneComponent* P : Parts) { if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(P)) { Mesh->SetScalarParameterValueOnMaterials(TEXT("Power"), bOn ? 1.f : 0.f); } }
 }
 
 void AWRDirector::ScrollScene(float Dt)

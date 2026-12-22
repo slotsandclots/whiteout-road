@@ -401,6 +401,8 @@ private:
 		/** Vehicles standing here that the party can take: once it is theirs, their own car stands in that place instead. */
 		struct FOwn { FString Id; TWeakObjectPtr<USceneComponent> Group; FVector At; float Yaw = 0.f; };
 		TArray<FOwn> Owns;
+		/** Things of the set that have a name ("id"), for scenes that move, hide or count them. */
+		TMap<FString, TWeakObjectPtr<USceneComponent>> Named;
 		/** What is here only until the opening's choice is made. */
 		TWeakObjectPtr<USceneComponent> Before;
 		/** Rooms: no snow falls in here. In the world. */
@@ -537,6 +539,8 @@ private:
 	void SetCarLamps(const FSceneLook& Look);
 	void TickScene(float Dt);
 	void ScrollScene(float Dt);
+	USceneComponent* ScenePart(const FString& Stage, const FString& Id) const;
+	void SetScenePower(const FString& Stage, bool bOn);
 	FVector RideShake() const;
 	/** Sits somebody down at their spot if the scene has a seat there. */
 	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
