@@ -78,7 +78,7 @@ Joss and the player are in the truck, so they are not in the ring.
 - **Missing:** plow blade, ice material with cracks and water, fishing huts, flags, tow truck.
 - **Way around it:** flags are sticks with cloth. Ice is a dark glossy ground with thin snow; the crack is a black strip revealed by a mask. Huts are two dark blocks with lamps in haze. Hide the front of the truck behind its own glare: the text says it has a blade. Tove's truck stays off screen, heard only.
 
-## The Funeral (as built, about 82 s)
+## The Funeral (as built, about 80 s)
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
