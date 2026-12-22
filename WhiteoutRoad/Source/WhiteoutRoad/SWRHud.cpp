@@ -614,7 +614,7 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 		// nothing left to read and one way on: a low strip, so the people of the acted scene stay in sight
 		TWeakObjectPtr<AWRDirector> Dir = Director;
 		const FString Id = S.Choices[0].Id;
-		TSharedRef<SBox> Go = SNew(SBox)
+		TSharedRef<SBox> Go = SNew(SBox).Visibility(this, &SWRHud::BodyShown)
 		[
 			SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&GoStyle()).IsEnabled(!S.Choices[0].bLocked)
 			.OnClicked_Lambda([Dir, Id]() { if (AWRDirector* D = Dir.Get()) { D->Choose(Id); } return FReply::Handled(); })
@@ -653,7 +653,7 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 
 	TSharedRef<SWidget> Body = S.Type == EWRScreenType::Pick ? BuildPickBody() : (S.Type == EWRScreenType::Ration ? BuildRationBody() : (S.Type == EWRScreenType::Scavenge ? BuildScavengeBody() : BuildSceneBody()));
 
-	TSharedRef<SBox> Fading = SNew(SBox)[Body];
+	TSharedRef<SBox> Fading = SNew(SBox).Visibility(this, &SWRHud::BodyShown)[Body];
 	Fading->SetRenderOpacity(FMath::Clamp((DoneClock - 0.25f) / 0.6f, 0.f, 1.f));
 	BodyBox = Fading;
 	return SNew(SBox).WidthOverride(1360)
@@ -689,11 +689,18 @@ void SWRHud::SkipText()
 	if (!bTextDone) { FinishText(true); }
 }
 
+EVisibility SWRHud::BodyShown() const
+{
+	// what can hardly be seen yet takes no clicks: whoever clicks through the lines quickly must not pick a choice with the last click
+	const AWRDirector* D = Director.Get();
+	return DoneClock < 0.7f && !(D && D->IsFrozen()) ? EVisibility::HitTestInvisible : EVisibility::SelfHitTestInvisible;
+}
+
 void SWRHud::FinishText(bool bBySkip)
 {
 	bTextDone = true;
 	bSkipped = bBySkip;
-	DoneClock = bBySkip ? 1.f : 0.f;
+	DoneClock = bBySkip ? 0.25f : 0.f; // after a skip they fade in at once, but nobody clicks what they have not seen
 	if (AWRDirector* D = Director.Get())
 	{
 		if (bBySkip)

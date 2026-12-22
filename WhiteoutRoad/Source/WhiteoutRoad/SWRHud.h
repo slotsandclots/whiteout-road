@@ -101,6 +101,7 @@ private:
 	TSharedPtr<SWidget> BodyBox;
 
 	void FinishText(bool bBySkip);
+	EVisibility BodyShown() const;
 	TSharedRef<SWidget> BuildLinePanel();
 	TSharedRef<SWidget> BuildLog();
 	TSharedRef<SWidget> BuildSettings();

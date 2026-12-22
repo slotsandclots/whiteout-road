@@ -4,7 +4,7 @@
 
 1. The storm is always there, so its absence is the threat. When something is frightening, the wind is taken away, and the single sounds of the place stop too. It starts on the line that makes it so, not when the page opens, and most of the time no low tone comes with it: the same signal every time would be a warning.
 2. No sound hit when something appears. The picture shows it; the sound only gets quieter. In an acted scene the quiet begins with the picture that shows it (`Hush` in WRMoments.cpp). It must not become a warning: the depth differs, some threats come in full storm (`depth` 0), and it also goes quiet a few times when nothing is wrong.
-3. Speech stands at least 10 dB above everything else while somebody talks. Voices are recorded dry, and the game puts the place round them (car, room, hall).
+3. Speech stands at least 10 dB above everything else while somebody talks. Voices are recorded dry, and the game puts the place round them (car, room, hall, open air): first echoes, less top and less level with the distance from the camera. The storm gives way to speech slowly and only by half; a bed that jumps out of the way of every line sounds like a studio.
 4. Each place has a few single sounds of its own, one at a time, half a minute or more apart, from one side.
 5. Nothing repeats by the clock: the music of the road plays once and then rests.
 6. Sound never treats the one who is "one over" differently from the others.
@@ -14,7 +14,7 @@
 
 `places` are stages (`campfire`, `cabin`, ...), `car` for any seat in a car, and `diner` and `hall`, which only events use.
 
-- `voice`: `car`, `room` or `hall`. Left out: outdoors, dry.
+- `voice`: `car`, `bus`, `room` or `hall`. Left out: outdoors.
 - `singles`, `every`, `vol`: the sounds that come now and then, the shortest and longest wait in seconds, and how loud.
 - `wind`, `bed`, `extra`, `music`: `{"sound": "...", "vol": 1}` instead of what the game would play there, or `{"times": 0.5}` to change only the volume.
 

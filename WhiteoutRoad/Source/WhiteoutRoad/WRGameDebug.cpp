@@ -144,7 +144,7 @@ void UWRGame::DebugStand(const FString& Type)
 		if (N[TEXT("day")].I() == Day) { Any = &N; break; }
 		if (!Any || ((*Any)[TEXT("day")].I() < Day && N[TEXT("day")].I() > Day)) { Any = &N; }
 	}
-	if (!Any) { return; }
+	if (!Any) { if (!Type.IsEmpty()) { DebugStand(FString()); } return; } // no such stop on this map at all: any stop, or there would be nothing to choose
 	// no such stop on this day: then it is the day of that stop, or the road would end a day early
 	if ((*Any)[TEXT("day")].I() > 0) { Day = (*Any)[TEXT("day")].I(); }
 	Node = (*Any)[TEXT("id")].S();
@@ -212,6 +212,9 @@ void UWRGame::DebugMeet(const FWRJ& E)
 			Behind.Remove(V.S());
 			if (OneOver == V.S()) { OneOver.Reset(); OverWhere.Reset(); }
 			if (LeftOver == V.S()) { LeftOver.Reset(); }
+			// nothing may still name somebody who is about to be taken out of the run
+			const FString Old = GuestId();
+			MetBehind.Reset(); Heard.Reset(); Doubted.Remove(Old); Guards.Remove(Old); Doubted.Remove(V.S()); Guards.Remove(V.S());
 			if (GuestId() != V.S()) { DebugLeave(GuestId()); Behind.Remove(GuestId()); People.Remove(GuestId()); }
 			SetGuest(G);
 			People.Add(V.S(), NewPerson(V.S(), Guest[TEXT("short")].S(), Guest[TEXT("name")].S(), Guest[TEXT("skill")].S(), Guest[TEXT("flaw")].S()));

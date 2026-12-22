@@ -49,7 +49,7 @@ void AWRDirector::UpdateAudio()
 		SoundPlace = TEXT("walk"); bHush = false; MusicNow = NAME_None;
 		L[Music] = { TEXT("m_tense"), 0.6f };
 		bMusicRest = false; MusicClock = 0.f; MusicWant = L[Music].Name; MusicWantVol = L[Music].Vol; // or the road's music would come back in the middle of it
-		Audio->SetVoiceRoom(NAME_None);
+		Audio->SetVoiceRoom(TEXT("out"));
 		Play();
 		return;
 	}
@@ -155,7 +155,7 @@ void AWRDirector::UpdateAudio()
 	MusicWant = L[Music].Name; MusicWantVol = L[Music].Vol;
 	if (bMusicRest && (L[Music].Name == TEXT("m_road") || L[Music].Name == TEXT("m_warm"))) { L[Music].Vol = 0.f; }
 	MusicNow = L[Music].Vol > 0.f ? L[Music].Name : FName(NAME_None);
-	Audio->SetVoiceRoom(FName(*Place[TEXT("voice")].S()));
+	Audio->SetVoiceRoom(Place.Has(TEXT("voice")) ? FName(*Place[TEXT("voice")].S()) : FName(TEXT("out")));
 	Play();
 }
 

@@ -690,7 +690,7 @@ private:
 	void AddOpeningSubs(FWRSequence& S, bool bToVoice = false);
 	/** Puts a line of data/radio_lines.json at this second. Returns when it has been said. */
 	float Say(FWRSequence& S, const FString& Id, float At);
-	float VoicePan(const FString& Who) const;
+	float VoicePan(const FString& Who, float* Away = nullptr) const;
 	float LeaverT = 0.f;
 	/** The shot of the last picture, to notice a cut. */
 	int32 SeqCamWas = INDEX_NONE;
