@@ -355,6 +355,12 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 			for (const FVector2D& T : Trunks) { bNo = bNo || FVector2D::Distance(P, T) < Gap; }
 			if (bNo) { continue; }
 			Trunks.Add(P);
+			if (J.Has(TEXT("watched")))
+			{
+				// nothing in front of the camera out there. The place stays taken, so that all the other trees stand where they stood
+				const FVector2D Eye = ScFlat(J[TEXT("watched")][TEXT("from")]), At = ScFlat(J[TEXT("watched")][TEXT("look")]);
+				if (FVector2D::Distance(P, Eye) < 450.f || FVector2D::Distance(P, FMath::ClosestPointOnSegment2D(P, Eye, At)) < 300.f) { continue; }
+			}
 			AddRealTree(R, FVector(P.X, P.Y, -6), Yaw, Size);
 		}
 	}
