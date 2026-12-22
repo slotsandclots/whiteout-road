@@ -2,7 +2,7 @@
 from garment import *
 import time; t0=time.time(); reset()
 # hem: height of the lower edge; room: air at the chest; arm: air round the sleeve; flare: how fast it widens downwards; stiff: how much the cloth resists folding
-COATS={'dale':dict(hem=.835,room=.034,arm=.026,flare=.02,stiff=1.5,quads=9500,cuff=.94),'mara':dict(hem=.660,room=.036,arm=.027,flare=.05,stiff=1.4,quads=9500,cuff=.95),
+COATS={'player':dict(hem=.715,room=.036,arm=.027,flare=.035,stiff=1.5,quads=9500,cuff=.945),'dale':dict(hem=.835,room=.034,arm=.026,flare=.02,stiff=1.5,quads=9500,cuff=.94),'mara':dict(hem=.660,room=.036,arm=.027,flare=.05,stiff=1.4,quads=9500,cuff=.95),
  'irene':dict(hem=.500,room=.028,arm=.021,flare=.07,stiff=1.2,quads=10500,cuff=.93),'vivian':dict(hem=.380,room=.024,arm=.017,flare=.09,stiff=1.0,quads=10500,cuff=.93)}
 C_=COATS[WHO]; NS,NP=int(D['sizes'][0]),int(D['sizes'][1]); id_=np.arange(len(V)); z=V[:,2]
 S_,E1,H_,NK=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l','neck_01')]; sz,sx=S_[2],S_[0]
