@@ -159,7 +159,9 @@ namespace
 	struct FInCarried { TWeakObjectPtr<USceneComponent> By; int32 Cam = 0; float Time = 0.f; FVector P0, P1, L0, L1; float Roll0 = 0.f, Roll1 = 0.f; };
 	/** Something loose that moves in the wind: cloth, a hanging lamp. Turns round the point it hangs from. */
 	struct FInSway { TWeakObjectPtr<USceneComponent> Part; FRotator Rest, By; };
-	struct FInScene { FVector O; TArray<FInActor> Actors; TArray<FInRide> Rides; TArray<FInMover> Movers; TArray<FInLamp> Lamps; TArray<FInSwitch> Switches; TArray<FInDry> Dry; TArray<FInCarried> Carried; TArray<FInSway> Sways; };
+	/** Powder: a soft spot that faces the camera. */
+	struct FInPuff { TWeakObjectPtr<USceneComponent> C; float Turn = 0.f; };
+	struct FInScene { FVector O; TArray<FInActor> Actors; TArray<FInRide> Rides; TArray<FInMover> Movers; TArray<FInLamp> Lamps; TArray<FInSwitch> Switches; TArray<FInDry> Dry; TArray<FInCarried> Carried; TArray<FInSway> Sways; TArray<FInPuff> Puffs; };
 
 	void InMoverAt(const FInMover& M, float T, FInPose& Out)
 	{
@@ -551,6 +553,16 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				Pivot = C->GetRelativeLocation() - At;
 				Switch(C, P);
 			}
+			else if (Shape == TEXT("puff"))
+			{
+				// powder in the air. It has to be turned to the camera all the time, so a set without a timeline goes without
+				const FWRJ& Size = P[TEXT("size")];
+				C = Hooks ? AddPuff(Hold, At, (float)Size[0].N(), (float)Size[1].N(), Plain, InNum(P, TEXT("opacity"), 0.5f)) : nullptr;
+				if (!C) { continue; }
+				Scale = C->GetRelativeScale3D();
+				Switch(C, P);
+				Hooks->Face(C, Shades.FRandRange(0.f, 360.f) * (Size[0].N() == Size[1].N() ? 1.f : 0.f));
+			}
 			else if (Shape == TEXT("strokes"))
 			{
 				// drawn lines on a flat surface that faces the prop's x: every line is a row of [right, up] points as seen by the reader
@@ -767,6 +779,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 		X.T0 = Clk.At(R[TEXT("t")]); X.T1 = X.T0 + (float)FVector::Dist(X.A, X.B) / FMath::Max(1.f, InNum(R, TEXT("speed"), 400.f));
 		Scene->Rides.Add(X);
 	};
+	Hooks.Face = [&](USceneComponent* C, float Turn) { Scene->Puffs.Add({ C, FMath::DegreesToRadians(Turn) }); };
 	Hooks.Sway = [&](USceneComponent* Part, const FRotator& Rest, const FRotator& By) { Scene->Sways.Add({ Part, Rest, By }); };
 	BuildSet(J, Land, bReal, Named, &Hooks);
 
@@ -788,6 +801,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 	for (const FWRJ& P : J[TEXT("cast")].Arr)
 	{
 		++Index;
+		if (P[TEXT("real")].B() && !bReal) { continue; } // somebody the basic shapes cannot show, such as a man lying down
 		const FString Who = P[TEXT("who")].S();
 		FInActor A;
 		A.Phase = 1.f + Index * 2.3f;
@@ -1023,6 +1037,22 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			}
 		}
 		LastBy = By0; LastT = T;
+		if (Scene->Puffs.Num() && Playing->Cams.Num())
+		{
+			int32 Now = 0;
+			while (Playing->Cams.IsValidIndex(Now + 1) && T >= Playing->Cams[Now + 1].T) { ++Now; }
+			const FWRSeqCam& C = Playing->Cams[Now];
+			const float End = Playing->Cams.IsValidIndex(Now + 1) ? Playing->Cams[Now + 1].T : Playing->Length;
+			const FVector Eye = C.P0 + (C.P1 - C.P0) * FMath::Clamp((T - C.T) / FMath::Max(0.01f, End - C.T), 0.f, 1.f);
+			for (const FInPuff& X : Scene->Puffs)
+			{
+				USceneComponent* P = X.C.Get();
+				if (!P || !P->GetVisibleFlag()) { continue; }
+				const FVector To = Eye - P->GetComponentTransform().GetTranslation();
+				const FVector Side = FVector::CrossProduct(FVector(0, 0, 1), To).GetSafeNormal(), Over = FVector::CrossProduct(To, Side).GetSafeNormal();
+				P->SetWorldRotation(FRotationMatrix::MakeFromZX(To, Side * FMath::Cos(X.Turn) + Over * FMath::Sin(X.Turn)).Rotator());
+			}
+		}
 	};
 	S.Tick(0.f);
 	return Out;
