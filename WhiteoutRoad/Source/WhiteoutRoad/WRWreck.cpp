@@ -186,6 +186,7 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 				Heads.Add(C);
 			}
 			else if (C != Base) { C->SetLeaderPoseComponent(Base); }
+			if (Name == TEXT("Pack")) { C->ComponentTags.Add(TEXT("Pack")); }
 			Made = C;
 		}
 		const FWRJ& Mats = Part[TEXT("mats")];
@@ -331,6 +332,8 @@ bool AWRDirector::FaceLineUp(FVector& Pos, FRotator& Rot, float& FOV, float& Foc
 void AWRDirector::PoseReal(USkeletalMeshComponent* Base, const FString& Who, bool bSit, bool bDrive, float Phase)
 {
 	if (!Base) { return; }
+	// nobody sits down with a backpack on: it would go through the seat (made tiny, because scenes switch everything on a person visible again)
+	for (USceneComponent* C : Base->GetAttachChildren()) { if (C && C->ComponentHasTag(TEXT("Pack"))) { C->SetRelativeScale3D(FVector(bSit ? 0.001f : 1.f)); } }
 	if (bSit)
 	{
 		Base->SetAnimInstanceClass(UWRSitAnim::StaticClass());
