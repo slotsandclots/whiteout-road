@@ -145,8 +145,8 @@ namespace
 		{ 13.35f, 65.3f },   // Mara comes out
 		{ 15.35f, 72.1f },   // what she sees
 		{ 17.35f, 71.9f },   // she counts; the way in, where nothing moves
-		{ 22.75f, 79.f },    // the boy
-		{ 24.05f, 80.85f },  // his hand and hers, and on to the end
+		{ 22.75f, 79.3f },  // the boy; what he says goes on over the next
+		{ 23.75f, 80.85f },  // his hand and hers, and on to the end
 	};
 	float WkStory(float Film)
 	{
@@ -1924,20 +1924,20 @@ void AWRDirector::AddLeaver(const FString& Who, const FString& Move, float T0, f
 
 void AWRDirector::TickLeavers(float Film)
 {
-	const float T = WkStory(Film);
+	const float Now = WkStory(Film);
 	const FTransform Exit = RealExit();
 	const FVector Ring = Stages[TEXT("bus_wreck")].Origin + FVector(330, 60, 0);
 	// a cut to another time: heads and bodies are there at once, and so are the bones, or the first picture shows the old pose in the new place
-	const bool bJump = FMath::Abs(T - LeaverT) > 0.3f;
-	const float Gap = bJump ? 10.f : FMath::Clamp(T - LeaverT, 0.f, 0.1f); LeaverT = T;
+	const bool bJump = FMath::Abs(Now - LeaverT) > 0.3f;
+	const float Gap = bJump ? 10.f : FMath::Clamp(Now - LeaverT, 0.f, 0.1f); LeaverT = Now;
 	if (RealRadio)
 	{
-		const bool bAlive = T < 95.4f;
+		const bool bAlive = Now < 95.4f;
 		// bright and restless while a voice comes out of it, a spark in between, dark once it has died
 		const float Lit = !bAlive ? 0.f : TalkWho == TEXT("radio") ? 0.75f + 0.25f * FMath::Sin(Film * 23.f) * FMath::Sin(Film * 7.f) : 0.12f;
 		if (RealRadioLamp) { RealRadioLamp->SetIntensity(0.06f * Lit); }
 		if (RealRadioGlow) { RealRadioGlow->SetScalarParameterValue(TEXT("Glow"), 5.f * Lit); }
-		if (RealHandset) { const float Swing = 16.f * FMath::Exp(-0.02f * FMath::Max(0.f, T - WkStoryOut)) * FMath::Sin(T * 5.1f); RealHandset->SetWorldRotation(FRotator(Swing, RealBus ? RealBus->GetComponentRotation().Yaw : 0.f, 0.35f * Swing)); }
+		if (RealHandset) { const float Swing = 16.f * FMath::Exp(-0.02f * FMath::Max(0.f, Now - WkStoryOut)) * FMath::Sin(Now * 5.1f); RealHandset->SetWorldRotation(FRotator(Swing, RealBus ? RealBus->GetComponentRotation().Yaw : 0.f, 0.35f * Swing)); }
 	}
 	if (USceneComponent* Me = Figures.FindRef(TEXT("player"))) { if (Me->IsVisible()) { Me->SetVisibility(false, true); } }
 	for (FRealLeaver& L : RealLeavers)
@@ -1954,6 +1954,9 @@ void AWRDirector::TickLeavers(float Film)
 			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* P = Cast<UPrimitiveComponent>(C)) { P->SetBoundsScale(8.f); } }
 			Fig->AttachToComponent(Root, FAttachmentTransformRules::KeepWorldTransform);
 		}
+		// whoever has been shown outside stays outside: her time goes on from there while the others are still climbing
+		const float Shown = Film - WkOut - 8.85f;
+		const float T = L.Who == TEXT("vivian") && Shown >= 0.f && Film < WkOut + 17.35f ? 72.f + Shown : Now;
 		float Time = (T - L.T0) * L.Rate;
 		if (Film < WkBlack || (T < WkDaleOut && (L.Who == TEXT("vivian") || (L.Who == TEXT("mara") && Film >= WkOut)))) { if (Fig->IsVisible()) { Fig->SetVisibility(false, true); } continue; } // still on the road: the wreck is not on screen
 		Time = FMath::Max(0.f, Time); // nobody moves off before their time; they only breathe
@@ -2060,7 +2063,7 @@ void AWRDirector::TickLeavers(float Film)
 	{
 		// it settles: a drop, a roll, a shudder
 		if (!bBusHome) { BusHome = RealBus->GetComponentTransform(); bBusHome = true; }
-		const float U = T - WkLurch;
+		const float U = Now - WkLurch;
 		if (U > 0.f)
 		{
 			const float Roll = 4.f * (1.f - FMath::Exp(-7.f * U)) + 1.3f * FMath::Exp(-4.f * U) * FMath::Sin(23.f * U);
@@ -2072,7 +2075,7 @@ void AWRDirector::TickLeavers(float Film)
 		// a car, a long way off, coming this way
 		UStaticMeshComponent* C = FarLights[i];
 		if (!C || !Camera) { continue; }
-		const float U = T - WkLurch - 0.9f, Out = FMath::SmoothStep(0.f, 2.6f, U);
+		const float U = Now - WkLurch - 0.9f, Out = FMath::SmoothStep(0.f, 2.6f, U);
 		C->SetVisibility(U > 0.f);
 		if (U <= 0.f) { continue; }
 		// it comes on, straight at whoever looks: it stays in the gap between two people
