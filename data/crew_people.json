@@ -32,6 +32,8 @@
   "wife": {"like": "rider4", "tint": {"Top": [0.12, 0.05, 0.07], "Bottom": [0.04, 0.04, 0.05]}, "hair": {"melanin": 0.6, "white": 0}},
   "roofer": {"like": "rider1", "tint": {"Top": [0.22, 0.09, 0.02], "Bottom": [0.04, 0.045, 0.06]}, "hair": {"melanin": 0.3, "white": 0.3}},
   "digger": {"like": "rider3", "tint": {"Top": [0.09, 0.07, 0.045], "Bottom": [0.05, 0.05, 0.055]}, "hair": {"melanin": 0.4, "white": 0.7}},
+  "ringwoman": {"like": "rider4", "tint": {"Top": [0.2, 0.05, 0.035], "Bottom": [0.05, 0.05, 0.055]}, "hair": {"melanin": 0.1, "white": 0.95}},
+  "lanternwoman": {"like": "rider4", "tint": {"Top": [0.5, 0.48, 0.45], "Bottom": [0.48, 0.46, 0.43]}, "hair": {"melanin": 0.2, "white": 0.8}},
   "cellman": {"like": "rider3", "tint": {"Top": [0.17, 0.085, 0.03], "Bottom": [0.09, 0.08, 0.06]}, "hair": {"melanin": 0.8, "white": 0.1}},
   "cellarwoman": {"like": "rider4", "tint": {"Top": [0.34, 0.3, 0.33], "Bottom": [0.3, 0.27, 0.3]}, "hair": {"melanin": 0.2, "white": 0.8}},
   "cellarman": {"like": "rider1", "tint": {"Top": [0.03, 0.03, 0.035], "Bottom": [0.025, 0.025, 0.03]}, "hair": {"melanin": 0.9, "white": 0.2}},
