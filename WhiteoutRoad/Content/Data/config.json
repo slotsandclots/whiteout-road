@@ -623,7 +623,13 @@
     "passenger": "Passenger",
     "harbour": "Loudspeaker",
     "radio": "Radio",
-    "stranger_woman": "Woman"
+    "stranger_woman": "Woman",
+    "waitress": "Waitress",
+    "regular": "Man in the diner",
+    "kid": "Kid",
+    "clerk": "Town clerk",
+    "townsman": "Man in the hall",
+    "townswoman": "Woman in the hall"
   },
   "over": {
     "chance": 0.5,

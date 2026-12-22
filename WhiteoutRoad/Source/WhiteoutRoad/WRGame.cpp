@@ -870,6 +870,10 @@ void UWRGame::ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes)
 	{
 		for (const FString& Id : Who) { PutOut(Id, Fmt(F[TEXT("line")].S(), Ctx), Notes); }
 	}
+	else if (Op == TEXT("lost")) // left behind, and found dead: they cannot come back
+	{
+		for (const FString& Id : Who) { Behind.Remove(Id); P(Id).bAlive = false; if (Heard == Id) { Heard.Reset(); } }
+	}
 	else if (Op == TEXT("join"))
 	{
 		for (const FString& Id : Who) { Join(Id, Notes); }
@@ -1022,6 +1026,16 @@ void UWRGame::AddTruth(FWRScreen& S) const
 	S.Ledger.Insert(Le, At);
 }
 
+/** Is whoever you left still themselves? Drawn once for each of them, the first time you hear or meet them. */
+void UWRGame::ReturnOdds(const FString& Id)
+{
+	FWRPerson& Pn = P(Id);
+	if (Pn.Flags.FindRef(TEXT("drawn"))) { return; }
+	Pn.Flags.Add(TEXT("drawn"), 1);
+	const FWRJ& O = D->Config[TEXT("over")];
+	if (OneOver.IsEmpty() && Mulberry(SnowState) < O[Pn.Flags.FindRef(TEXT("putOut")) ? TEXT("returnedPutOut") : TEXT("returned")].N()) { LeftOver = Id; }
+}
+
 void UWRGame::Join(const FString& Id, TArray<FString>& Notes)
 {
 	if (Party.Contains(Id)) { return; }
@@ -1065,7 +1079,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	Party.Reset(); People.Reset(); Ledger.Reset(); Seen.Reset(); RecentDead.Reset(); Guards.Reset(); Watch = 0; bWatchSet = false;
 	Camp.Reset(); bRestNight = false; PendingCost = 0; MutinyDay = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset();
 	Visited.Reset(); Visited.Add(Node);
-	Marks.Reset(); Behind.Reset(); MetBehind.Reset(); bStayed = false; NextEvent.Reset(); ForcedBad.Reset();
+	Marks.Reset(); Behind.Reset(); MetBehind.Reset(); Heard.Reset(); bStayed = false; NextEvent.Reset(); ForcedBad.Reset();
 	SalvLeft = 0; SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset(); SalvLost.Reset(); SalvTotal = 0; SalvBonus = 0; bSalvLoad = true; bBoardingStarted = false; Left.Reset(); Queue.Reset();
 
 	People.Add(TEXT("player"), NewPerson(TEXT("player"), TEXT("you"), TEXT("You"), FString(), FString()));
@@ -1795,6 +1809,7 @@ const FWRJ* UWRGame::DrawEvent(const FString& Deck)
 	{
 		const FWRJ& E = *EP;
 		double W = E[TEXT("weight")].N();
+		if (E[TEXT("weightIfFlag")].Truthy() && Flags.Contains(E[TEXT("weightIfFlag")][0].S())) { W = E[TEXT("weightIfFlag")][1].N(); }
 		if (E[TEXT("weightByExposure")].Truthy()) { W *= E[TEXT("weightByExposure")][Exposure].N(); }
 		if (E[TEXT("markedBonus")].Truthy() && Flags.Contains(TEXT("marked"))) { W += E[TEXT("markedBonus")].N(); }
 		if (E[TEXT("weightIfMoraleMax")].Truthy() && Morale <= E[TEXT("weightIfMoraleMax")][0].I()) { W = E[TEXT("weightIfMoraleMax")][1].N(); }
@@ -1845,20 +1860,28 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 		for (const FWRJ& Fl : (*A)[TEXT("flags")].Arr) { Flags.Add(Fl.S()); }
 		break;
 	}
-	if (E[TEXT("meets")].S() == TEXT("left"))
+	FString Far; // somebody you left who is heard, from wherever they are: they can speak and be named, but they are not here
+	if (E[TEXT("hears")].S() == TEXT("left"))
 	{
-		MetBehind = Pick(CanReturn());
+		const TArray<FString> Can = CanReturn();
+		if (Can.Num()) { Far = Pick(Can); P(Far).bAlive = true; ReturnOdds(Far); }
+		Heard = Far;
+	}
+	else if (E[TEXT("meets")].S() == TEXT("left"))
+	{
+		const TArray<FString> Can = CanReturn();
+		MetBehind = Can.Contains(Heard) ? Heard : Pick(Can); // whoever you heard is the one who comes
 		Behind.Remove(MetBehind);
 		const FString X = ClashWith(MetBehind);
 		if (!X.IsEmpty()) { Opener = &CompJ(CompJ(X)[TEXT("refuses")].Includes(MetBehind) ? X : MetBehind)[TEXT("refuseText")]; }
 		const FWRJ& O = D->Config[TEXT("over")];
 		FWRPerson& Pn = P(MetBehind);
 		Pn.bAlive = true;
-		if (OneOver.IsEmpty() && Mulberry(SnowState) < O[Pn.Flags.FindRef(TEXT("putOut")) ? TEXT("returnedPutOut") : TEXT("returned")].N()) { LeftOver = MetBehind; }
+		ReturnOdds(MetBehind);
 		Ctx.bOdd = LeftOver == MetBehind || Mulberry(SnowState) < O[TEXT("humanSign")].N();
 		if (Ctx.bOdd) { Pn.Flags.FindOrAdd(TEXT("signs")) += 1; }
 	}
-	Ctx.Left = MetBehind;
+	Ctx.Left = E[TEXT("hears")].Truthy() ? Far : MetBehind;
 	// at a stop, the ones who got out do the talking; whoever stayed in the car only if there is nobody else
 	const bool bStop = E[TEXT("deck")].S() == TEXT("stop");
 	auto OnSite = [bStop, &Ctx](const TArray<FString>& L)

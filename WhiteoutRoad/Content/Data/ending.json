@@ -95,6 +95,16 @@
     },
     {
       "if": {
+        "flag": "otherName"
+      },
+      "text": [
+        "@marshal I've got you down already. Thomas Ware.",
+        "@you That isn't my name.",
+        "@marshal It says here you got home. Oh. No, that can't be the right year."
+      ]
+    },
+    {
+      "if": {
         "flag": "leftFriend",
         "minCompanions": 1
       },

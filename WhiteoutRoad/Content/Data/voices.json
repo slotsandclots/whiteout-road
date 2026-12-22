@@ -50,7 +50,13 @@
     "old_patient": { "voice": "bm_lewis", "pace": 1.28, "about": "Old man on the fourth floor" },
     "marshal": { "voice": "af_bella", "pace": 1.0, "about": "Harbour marshal with the clipboard" },
     "passenger": { "voice": "am_michael", "pace": 1.06, "about": "Somebody on the ferry" },
-    "harbour": { "voice": "af_sky", "pace": 1.12, "about": "Harbour loudspeaker" }
+    "harbour": { "voice": "af_sky", "pace": 1.12, "about": "Harbour loudspeaker" },
+    "waitress": { "voice": "af_bella", "pace": 1.08, "about": "Waitress at the Lamplight: warm, unhurried, never surprised" },
+    "regular": { "voice": "am_michael", "pace": 1.12, "about": "Man in the diner: easy, at home" },
+    "kid": { "voice": "af_nicole", "pace": 0.84, "about": "The kid at the mile marker, about seven: cold, stubborn" },
+    "clerk": { "voice": "bf_emma", "pace": 1.06, "about": "Town clerk: patient, exact, like a teacher" },
+    "townsman": { "voice": "bm_lewis", "pace": 1.0, "about": "Man in the church hall: slow and contented, then lost" },
+    "townswoman": { "voice": "af_sarah", "pace": 1.0, "about": "Woman in the church hall: motherly, soft" }
   },
   "unknownSpeakers": {
     "default": "stranger_man_a"

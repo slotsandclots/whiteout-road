@@ -16,12 +16,12 @@ function rng(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.
 
 // Choice ids by manner. Anything not listed counts as neutral.
 const KIND = ['share', 'sit', 'treat', 'help', 'ask', 'pay', 'med', 'medic', 'quiet', 'promise', 'listen', 'bury', 'hide', 'hold', 'wake', 'deal', 'cook', 'leave', 'wood', 'talk', 'trade', 'send',
-  'take_in', 'squeeze', 'feed', 'keep', 'own', 'together', 'offer', 'stay', 'stay_with'];
+  'take_in', 'squeeze', 'feed', 'keep', 'own', 'together', 'offer', 'stay', 'stay_with', 'stop', 'turn', 'search', 'own', 'count', 'out'];
 const COLD = ['take', 'rob', 'gun', 'evict', 'pass', 'away', 'trailer', 'kitchen', 'confront', 'ration', 'honest', 'excuse', 'tell', 'woodshed', 'ram', 'rope', 'barn', 'ignore', 'fight', 'eat',
-  'shut_out', 'expose', 'go', 'order', 'force', 'jump', 'jam', 'thank', 'leap'];
-const BAD = ['walk', 'eat', 'rob', 'gun', 'evict', 'take', 'pass', 'fight'];
+  'shut_out', 'expose', 'go', 'order', 'force', 'jump', 'jam', 'thank', 'leap', 'strike', 'sign', 'off', 'onward', 'slip'];
+const BAD = ['walk', 'eat', 'rob', 'gun', 'evict', 'take', 'pass', 'fight', 'strike', 'off'];
 // what somebody careful leaves alone while there is another way: giving themselves up, chasing, opening the window, thin ice
-const RISKY = ['stay', 'stay_with', 'chase', 'crack', 'cross', 'push', 'ram', 'rope', 'jam', 'barn', 'let', 'go'];
+const RISKY = ['stay', 'stay_with', 'chase', 'crack', 'cross', 'push', 'ram', 'rope', 'jam', 'barn', 'let', 'go', 'search', 'warm'];
 // "skilled" knows what each night asks for and what the last bridge costs (a sound car may jump, a trusted friend may hold it); first one that is open wins, anything else as "kind"
 const SKILLED = ['slip', 'listen', 'keep', 'medic', 'med', 'trade', 'fire', 'shot', 'wake', 'watch', 'drive', 'horn', 'take_in', 'send', 'wait', 'thank', 'own'];
 // "careful" is the policy "sensible" of simulate.js, kept as the balance yardstick

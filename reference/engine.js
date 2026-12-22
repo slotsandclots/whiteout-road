@@ -41,7 +41,7 @@ class Game {
       car: null, carCond: c.car.maxCondition,
       party: [], people: {}, ledger: [], seen: [], recentDead: [], guards: [], watch: 0,
       camp: null, restNight: false, pendingCost: 0, over: null, fever: 0,
-      marks: [], behind: [], metBehind: null, stayed: false, next: null,
+      marks: [], behind: [], metBehind: null, heard: null, stayed: false, next: null,
       oneOver: null, overWhere: '', leftOver: null, signs: [], signDay: 0, asideDay: 0, counted: false, doubted: []
     };
     this.S.people.player = this.newPerson({ id: 'player', short: 'you', name: 'You', skill: null, flaw: null });
@@ -285,6 +285,7 @@ class Game {
         case 'gone': for (const id of who) this.gone(id, this.fmt(f.line, ctx), notes); break;
         case 'putOut': for (const id of who) this.putOut(id, this.fmt(f.line, ctx), notes); break;
         case 'join': for (const id of who) this.join(id, notes); break;
+        case 'lost': for (const id of who) { S.behind = S.behind.filter(x => x !== id); this.P(id).alive = false; if (S.heard === id) S.heard = null; } break; // left behind, and found dead: they cannot come back
         case 'stay': S.stayed = true; break;
         case 'offLedger': { const name = this.fmt(f.name, ctx); S.ledger = S.ledger.filter(l => l.name !== name); break; }
         case 'next': S.next = f.event; break; // another event follows this one at once
@@ -318,6 +319,12 @@ class Game {
   }
 
   // ---------- one over ----------
+  // is whoever you left still themselves? Drawn once for each of them, the first time you hear or meet them
+  returnOdds(id) {
+    const S = this.S; const O = this.D.config.over; const p = this.P(id); if (p.flags.drawn) return;
+    p.flags.drawn = 1;
+    if (!S.oneOver && this.snow() < (p.flags.putOut ? O.returnedPutOut : O.returned)) S.leftOver = id;
+  }
   overAboard() { return !!this.S.oneOver && this.S.party.includes(this.S.oneOver); }
   // once everybody is in the car: is one of them not who they were?
   chooseOver() {
@@ -681,6 +688,7 @@ class Game {
     const exposure = S.camp ? this.cfg('camps', S.camp).exposure : 0;
     return this.weighted(pool, e => {
       let w = e.weight;
+      if (e.weightIfFlag && S.flags[e.weightIfFlag[0]]) w = e.weightIfFlag[1];
       if (e.weightByExposure) w *= e.weightByExposure[exposure] || 0;
       if (e.markedBonus && S.flags.marked) w += e.markedBonus;
       if (e.weightIfMoraleMax && S.morale <= e.weightIfMoraleMax[0]) w = e.weightIfMoraleMax[1];
@@ -698,9 +706,12 @@ class Game {
       const m = S.marks.slice().reverse().find(x => !x.came && ev.answers.some(a => a.mark === x.id));
       if (m) { const a = ev.answers.find(q => q.mark === m.id); ctx.mark = m.id; because = this.because(m); opener = a.text || null; if (ctx.mark.startsWith('left')) ctx.met = this.P(S.metBehind).name; else ctx.met = a.met || ''; ctx.friend = a.friend; ctx.voice = a.voice; for (const f of a.flags || []) S.flags[f] = true; }
     }
-    if (ev.meets === 'left') { ctx.left = this.pick(this.canReturn()); S.metBehind = ctx.left; S.behind = S.behind.filter(id => id !== ctx.left); const x = this.clash(ctx.left);
-      const p = this.P(ctx.left); const O = this.D.config.over; p.alive = true;
-      if (!S.oneOver && this.snow() < (p.flags.putOut ? O.returnedPutOut : O.returned)) S.leftOver = ctx.left;
+    if (ev.hears === 'left') { // one of them is heard, from wherever they are: they can speak and be named, but they are not here
+      const far = this.canReturn(); ctx.left = far.length ? this.pick(far) : null; S.heard = ctx.left;
+      if (ctx.left) { this.P(ctx.left).alive = true; this.returnOdds(ctx.left); }
+    } else if (ev.meets === 'left') { const far = this.canReturn(); ctx.left = far.includes(S.heard) ? S.heard : this.pick(far); S.metBehind = ctx.left; // whoever you heard is the one who comes
+      S.behind = S.behind.filter(id => id !== ctx.left); const x = this.clash(ctx.left);
+      const p = this.P(ctx.left); const O = this.D.config.over; p.alive = true; this.returnOdds(ctx.left);
       ctx.odd = S.leftOver === ctx.left || this.snow() < O.humanSign; if (ctx.odd) p.flags.signs = (p.flags.signs || 0) + 1;
       if (x) opener = this.comp((this.comp(x).refuses || []).includes(ctx.left) ? x : ctx.left).refuseText; }
     else ctx.left = S.metBehind;
