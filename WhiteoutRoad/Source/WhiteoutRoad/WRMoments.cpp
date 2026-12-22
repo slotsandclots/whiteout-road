@@ -1074,8 +1074,8 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		MoAct(M, *Waitress, 4.1f, TEXT("pot_stand"), false, 0.6f);
 		MoGo(*Waitress, 5.4f, { At(912, 262), At(912, 480), At(800, 490) }, 112.f);
 		Still(0.f, FVector(462, 240, 142), FVector(668, 88, 106), 58.f);
-		FWRSeqCam& Clock = MoCut(S, 6.8f, W(704, -210, 130), W(704, -210, 130), W(604, 330, 168), W(604, 330, 168), 38.f, 0.f);
-		Clock.Focus = 330.f; Clock.Focus1 = 830.f; Clock.FocusAt = 3.2f; Clock.Stop = 2.f;
+		FWRSeqCam& ClockCam = MoCut(S, 6.8f, W(704, -210, 130), W(704, -210, 130), W(604, 330, 168), W(604, 330, 168), 38.f, 0.f);
+		ClockCam.Focus = 330.f; ClockCam.Focus1 = 830.f; ClockCam.FocusAt = 3.2f; ClockCam.Stop = 2.f;
 		DiHold(S.After, FVector(704, -210, 130), FVector(604, 330, 168), 38.f);
 	}
 	else if (ChoiceId == TEXT("warm") && Text.Contains(TEXT("coats")))
@@ -2637,7 +2637,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 				MoCue(S, 0.f, [Thing]() { if (Thing.IsValid()) { Thing->SetVisibility(false, true); } });
 				MoCue(S, 11.4f, [this, Thing, Dawn]() { DouseFire(true); if (Thing.IsValid()) { Thing->SetVisibility(true, true); } if (Dawn.IsValid()) { Dawn->SetIntensity(70.f); } });
 				MoFade(S, 10.f, 11.2f, 0.f, 1.f); MoFade(S, 11.8f, 13.4f, 1.f, 0.f);
-				const FVector Eye0 = Car.TransformPosition(FVector(Front + 96, -150, High + 48)), Eye1 = Car.TransformPosition(FVector(Front + 78, -134, High + 42));
+				const FVector Eye0 = Car.TransformPosition(FVector(Front + 96, -150, Bonnet.Z + 48)), Eye1 = Car.TransformPosition(FVector(Front + 78, -134, Bonnet.Z + 42));
 				MoCut(S, 11.4f, Eye0, Eye1, On + Up * 3, On + Up * 3, 34.f, 0.04f);
 				S.After.bEmpty = true;
 				Stay(Eye1, On + Up * 3, 36.f);
