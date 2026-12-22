@@ -9,7 +9,7 @@ def finish(objs,arm,path):
         if o not in objs+[arm]: bpy.data.objects.remove(o)
     arm.animation_data_clear(); arm.parent=None
     for o in objs:
-        mw=o.matrix_world.copy(); o.parent=None; o.data.transform(mw); o.matrix_world=Matrix.Identity(4)
+        mw=o.matrix_world.copy(); o.parent=None; o.data.transform(mw); o.matrix_world=Matrix.Identity(4); o.data.transform(Matrix.Scale(100,4))      # metres to centimetres; the bones are in centimetres already
     active(arm); am=arm.matrix_world.copy(); arm.matrix_world=Matrix.Identity(4); arm.data.transform(am); arm.name='root'
     for o in objs:
         o.modifiers.clear(); m=o.modifiers.new('a','ARMATURE'); m.object=arm; o.parent=arm
