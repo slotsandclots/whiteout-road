@@ -266,6 +266,8 @@ private:
 	/** The stop you can see but have not made out yet, and whether you drove past it today. */
 	FString Ahead;
 	bool bPassed = false;
+	/** The hour for stopping to look has been counted. */
+	bool bLooked = false;
 	TArray<FString> Visited;
 	TArray<FWRMark> Marks;
 	/** Left behind alive in the opening, and not met again yet. */
@@ -393,7 +395,9 @@ private:
 	const FWRJ* DrawStop();
 	void Approach();
 	void Road(const TArray<FString>& Paras);
-	void Travel(const FWRJ* N);
+	/** Shown: the fuel the player was told it takes, or -1 to work it out now. */
+	void Travel(const FWRJ* N, int32 Shown = -1);
+	void EndNight();
 	void FinalLeg(const TArray<FString>& Report);
 	const FWRJ* Event(const FString& Id) const;
 	const FWRJ* DrawEvent(const FString& Deck);

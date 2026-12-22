@@ -610,10 +610,27 @@
       "stage": "coast",
       "line": "Reached Port Ansel after the harbor froze.",
       "text": [
-        "@other|you Where's the water?",
-        "@you That is the water.",
-        "@other|you There's people out there. They're walking over.",
-        "@you Which way are they walking?"
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@other|you Where's the water?",
+            "@you That is the water.",
+            "@other|you There's people out there. They're walking over.",
+            "@you Which way are they walking?"
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 0
+          },
+          "text": [
+            "@you That's the harbor. That's all of it. It's white.",
+            "@you There's people out there. They're walking.",
+            "@you They're not walking away."
+          ]
+        }
       ],
       "see": "Port Ansel from the hill road. The ferry, still lit, locked in white from the dock to the horizon. Far out on the ice, a line of small dark figures. They are not walking away from the town.",
       "others": "In the car with you at Port Ansel, after the harbor froze.",

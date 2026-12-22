@@ -33,7 +33,7 @@ function decide(g, style, r) {
     const chore = open.find(c => /^treat_|^repair$/.test(c.id)) || open.find(c => c.id === 'board' || (c.id === 'take' && g.S.phase === 'opening')); if (chore) return chore.id;
     // the hours: everybody but the random player keeps enough of them for the road and the nights
     const C = g.D.config.clock; const spare = C.on ? g.S.hours - g.needHours() : 99; const has = id => open.some(c => c.id === id); const drop = id => { const i = open.findIndex(c => c.id === id); if (i >= 0) open.splice(i, 1); };
-    if (has('push')) return 'push';
+    if (has('push') && s.title === 'The last leg') return 'push';
     if (has('pull_over')) return spare >= C.look + C.inside - C.alarm * (g.S.day < 3 ? 1 : 0) ? 'pull_over' : 'drive_on';
     if (has('side_0') && spare < C.side + (C.look + C.inside) * (g.D.config.days - g.S.day)) return 'camp';
     if (has('alarm')) { if (spare < 0) return 'alarm'; drop('alarm'); if (open.length === 1) return open[0].id; }

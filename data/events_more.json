@@ -256,7 +256,7 @@
   "title": "Exact change",
   "stage": "roadside",
   "glimpse": [
-   "@other|you Everything's dark but that. It's lit up like it's open.",
+   "@other|you That one's lit up. Right to the back.",
    "@you Somebody's standing in the middle of it."
   ],
   "if": {
@@ -679,8 +679,8 @@
   "title": "The pay phone",
   "stage": "town_street",
   "glimpse": [
-   "@other|you Turn the heater down. Can you hear that?",
-   "@you It's ringing."
+   "@other|you Something's making a noise out there.",
+   "@you It stops. Then it starts again."
   ],
   "if": {
    "nodeType": [
@@ -1322,8 +1322,8 @@
   "title": "The animal clinic",
   "stage": "town_street",
   "glimpse": [
-   "@other|you Listen. Is that dogs?",
-   "@you That's a lot of dogs."
+   "@other|you Turn the heater down. Listen.",
+   "@you That's not the wind. There's too many of them."
   ],
   "if": {
    "nodeType": [
@@ -2394,7 +2394,7 @@
   "stage": "cabin",
   "glimpse": [
    "@other|you That's a roof, back in the trees. No smoke.",
-   "@you There's one set of tracks. They only go in."
+   "@you The snow's all scraped up by the step. Like something got dragged."
   ],
   "if": {
    "nodeType": [
@@ -3712,8 +3712,8 @@
   "title": "The bell",
   "stage": "town_street",
   "glimpse": [
-   "@other|you Can you hear that?",
-   "@you It's a bell. It isn't keeping time."
+   "@other|you There. That. Wait for it.",
+   "@you There it is again. It isn't keeping time."
   ],
   "if": {
    "nodeType": [
@@ -4911,7 +4911,7 @@
   "stage": "cabin",
   "glimpse": [
    "@other|you A cabin. No light, no smoke.",
-   "@you Somebody's swept the step."
+   "@you There's a path dug to the door. Just wide enough for one."
   ],
   "if": {
    "nodeType": [
@@ -5380,7 +5380,7 @@
   "stage": "cabin",
   "glimpse": [
    "@other|you I thought that was a wall.",
-   "@you It's firewood. They've stacked it right over the windows."
+   "@you It's a house. I can't find the windows."
   ],
   "if": {
    "nodeType": [

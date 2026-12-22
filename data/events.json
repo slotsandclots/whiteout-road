@@ -342,7 +342,7 @@
     "title": "Jackknifed",
     "stage": "roadside",
     "glimpse": [
-      "@other|you Something's lying right across the road.",
+      "@other|you Something's lying on its side, half off the road.",
       "@you There's a light on inside it. Just a small one."
     ],
     "if": {
@@ -566,7 +566,7 @@
     "stage": "town_street",
     "glimpse": [
       "@other|you There's a green light over there. It keeps flickering.",
-      "@you It's the only thing lit on the whole street."
+      "@you Everything else on that street is holding still."
     ],
     "if": {
       "nodeType": [
@@ -1177,6 +1177,10 @@
                 "op": "pflag",
                 "who": "actor",
                 "flag": "treated"
+              },
+              {
+                "op": "hours",
+                "n": 1
               }
             ],
             "w": 1,
@@ -1805,7 +1809,7 @@
     "stage": "cabin",
     "glimpse": [
       "@other|you There's a door standing open back there.",
-      "@you You can see the warm coming out of it."
+      "@you You can see the heat coming out of it."
     ],
     "if": {
       "nodeType": [
@@ -2384,6 +2388,10 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "hours",
+                "n": 2
               }
             ],
             "w": 1,
@@ -2567,6 +2575,10 @@
                 "op": "res",
                 "res": "fuel",
                 "n": -1
+              },
+              {
+                "op": "hours",
+                "n": 1
               }
             ],
             "w": 1,
@@ -9118,10 +9130,10 @@
           {
             "text": [
               "@actor I said I'd come back.",
-              "@you That was five hours. Sit down, you're grey.",
+              "@you You were gone a long time. Sit down, you're grey.",
               "@actor Two cans. Don't spill it."
             ],
-            "see": "{actor} is gone for five hours, and comes back grey-faced with a can in each hand. \"I said I'd come back,\" {actor} says.",
+            "see": "{actor} is gone for a long time, and comes back grey-faced with a can in each hand. \"I said I'd come back,\" {actor} says.",
             "fx": [
               {
                 "op": "fuelToCost"
@@ -9148,7 +9160,7 @@
               "@you Where did you get them?",
               "@actor Don't ask me that."
             ],
-            "see": "{actor} is gone for five hours. They come back grey-faced with a can in each hand and will not say where it came from.",
+            "see": "{actor} is gone for a long time. They come back grey-faced with a can in each hand and will not say where it came from.",
             "fx": [
               {
                 "op": "fuelToCost"

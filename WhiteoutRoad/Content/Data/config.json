@@ -171,7 +171,7 @@
   },
   "clock": {
     "on": 1,
-    "hours": 66,
+    "hours": 64,
     "drive": 2,
     "last": 2,
     "weather": {
@@ -183,6 +183,7 @@
     "side": 2,
     "night": 12,
     "alarm": 4,
+    "alarmMorale": 2,
     "push": {
       "hours": 2,
       "car": 1
@@ -191,25 +192,30 @@
       {
         "under": 1000,
         "text": [
-          "@harbour Port Ansel harbor. There's ice on the pilings this morning. The ferry's still running."
+          "@harbor_radio Port Ansel harbor. There's ice on the pilings this morning. The ferry's still running."
         ]
       },
       {
         "under": 50,
         "text": [
-          "@harbour Port Ansel harbor. The ice is out to the first buoy. She's keeping a lane open."
+          "@harbor_radio Port Ansel harbor. The ice is out to the first buoy. She's keeping a lane open."
         ]
       },
       {
         "under": 28,
         "text": [
-          "@harbour Port Ansel harbor. The lane's closing up behind her now. If you're coming, come."
+          "@harbor_radio Port Ansel harbor. The lane's closing up behind her now. If you're coming, come."
         ]
       }
     ]
   },
   "unknown": {
     "on": 1,
+    "heard": ["s_phone", "s_bell", "s_vet", "s_machines"],
+    "blind": [
+      "@other|you Slow down. There's something right beside us.",
+      "@you I can't see it. The wind's just gone quiet on that side."
+    ],
     "camps": [
       "car",
       "car_heater",
@@ -720,15 +726,15 @@
       "@you I'm awake! That's the shoulder. I shut my eyes for one second. Something's bent underneath."
     ],
     "lastLeg": [
-      "@you This is the last stretch. {goal} is two hours away."
+      "@you This is the last stretch. After this, it's {goal}."
     ],
     "lastLegFuel": "# Fuel: {fuel}. The last leg takes {cost}.",
     "whoGoes": "# Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
     "beforeDark": [
       {"if": {"dayMax": 1}, "text": [
-        "@us There's maybe an hour of light left. We could look at one more place.",
+        "@us There's a little light left. We could look at one more place.",
         "@other I'd sooner stop while we can still see each other.",
-        "@alone There's maybe an hour of light left. I could look at one more place."
+        "@alone There's a little light left. I could look at one more place."
       ]},
       {"if": {"dayMin": 2, "dayMax": 2}, "text": [
         "@other It gets dark earlier than it did yesterday. That's not me, is it?",
@@ -773,7 +779,7 @@
     "seatsLeft": "# Seats left: {n}. {waiting}: {names}.",
     "seatsLeftLast": "# Seats left: {n}. Nobody else is waiting.",
     "lastLegEmpty": [
-      "@you That's the last of the food gone. It doesn't matter. {goal} is two hours away."
+      "@you That's the last of the food gone. It doesn't matter. The next stop's {goal}."
     ],
     "fedLessMore": [
       "@actor So some of us eat, and the rest of us watch. All right."
@@ -822,6 +828,7 @@
     "marshal": "Marshal",
     "passenger": "Passenger",
     "harbour": "Loudspeaker",
+    "harbor_radio": "Harbor radio",
     "radio": "Radio",
     "stranger_woman": "Woman",
     "waitress": "Waitress",

@@ -772,6 +772,7 @@ FWRCtx UWRGame::AboutCtx(const FString& Id, const TMap<FString, FString>& Vars) 
 
 // ------------------------------------------------------------------ effects
 
+static FString HoursText(int32 N) { return FString::Printf(TEXT("%d %s"), N, N == 1 ? TEXT("hour") : TEXT("hours")); }
 void UWRGame::ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes)
 {
 	const FWRJ& C = D->Config;
@@ -803,6 +804,11 @@ void UWRGame::ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes)
 		}
 		Res.FindOrAdd(R) += N;
 		if (N) { Notes.Add(FString::Printf(TEXT("%s%d %s"), N > 0 ? TEXT("+") : TEXT(""), N, *Label(R))); }
+	}
+	else if (Op == TEXT("hours")) // off the time before the harbor freezes
+	{
+		Hours -= F[TEXT("n")].I();
+		if (ClockOn()) { Notes.Add(TEXT("-") + HoursText(F[TEXT("n")].I())); }
 	}
 	else if (Op == TEXT("loseHalf"))
 	{
@@ -1246,7 +1252,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	Templates.Reset();
 	Party.Reset(); People.Reset(); Ledger.Reset(); Seen.Reset(); RecentDead.Reset(); Guards.Reset(); Watch = 0; bWatchSet = false;
 	Camp.Reset(); bRestNight = false; PendingCost = 0; MutinyDay = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset(); Side = FWRJ(); SidesSeen.Reset(); SideN = 0;
-	Hours = D->Config[TEXT("clock")][TEXT("hours")].I(); IceSaid = 0; bAlarm = false; Ahead.Reset(); bPassed = false;
+	Hours = D->Config[TEXT("clock")][TEXT("hours")].I(); IceSaid = 0; bAlarm = false; Ahead.Reset(); bPassed = bLooked = false;
 	Visited.Reset(); Visited.Add(Node);
 	Marks.Reset(); Behind.Reset(); MetBehind.Reset(); Heard.Reset(); bStayed = false; NextEvent.Reset(); ForcedBad.Reset();
 	SalvLeft = 0; SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset(); SalvLost.Reset(); SalvTotal = 0; SalvBonus = 0; bSalvLoad = true; bBoardingStarted = false; Left.Reset(); Queue.Reset();
@@ -1634,7 +1640,7 @@ void UWRGame::Dawn()
 			}
 		}
 	}
-	Guards.Reset(); Watch = 0; bWatchSet = false; bRestNight = false; Camp.Reset(); Flags.Remove(TEXT("hosted")); LastStopEvent.Reset(); SideN = 0; bAlarm = false; Ahead.Reset(); bPassed = false;
+	Guards.Reset(); Watch = 0; bWatchSet = false; bRestNight = false; Camp.Reset(); Flags.Remove(TEXT("hosted")); LastStopEvent.Reset(); SideN = 0; bAlarm = false; Ahead.Reset(); bPassed = bLooked = false;
 
 	// 5. weather for the day
 	{
@@ -1893,19 +1899,22 @@ int32 UWRGame::LegCost(const FWRJ& N) const
 // ---------- hours until the harbor freezes (config.json, clock) and stops you see before you know what they are (unknown)
 bool UWRGame::ClockOn() const { return D.IsValid() && D->Config[TEXT("clock")][TEXT("on")].Truthy(); }
 bool UWRGame::UnknownOn() const { return D.IsValid() && D->Config[TEXT("unknown")][TEXT("on")].Truthy(); }
-static FString HoursText(int32 N) { return FString::Printf(TEXT("%d %s"), N, N == 1 ? TEXT("hour") : TEXT("hours")); }
-FString UWRGame::PlaceName() const { return (bPassed ? FString(TEXT("the roadside past ")) : FString()) + NodeJ()[TEXT("name")].S(); }
+FString UWRGame::PlaceName() const { return (bPassed && Side.IsNull() ? FString(TEXT("the roadside past ")) : FString()) + NodeJ()[TEXT("name")].S(); }
 int32 UWRGame::LegHours(const FWRJ& N) const
 {
 	const FWRJ& C = D->Config[TEXT("clock")];
 	return (N[TEXT("type")].S() == TEXT("goal") ? C[TEXT("last")].I() : C[TEXT("drive")].I() + N[TEXT("fuel")].I()) + C[TEXT("weather")][*Weather].I();
 }
-// what the rest of the way takes at the least: today's road and night, those of the days after, and the last leg
+// what the rest of the way takes at the least: today's road unless it is behind you, tonight, the days after, and the last leg
 int32 UWRGame::NeedHours() const
 {
 	const FWRJ& C = D->Config[TEXT("clock")];
 	const int32 DaysLeft = D->Config[TEXT("days")].I() - Day + 1;
-	return DaysLeft * (C[TEXT("drive")].I() + 2 + C[TEXT("night")].I()) + C[TEXT("weather")][*Weather].I() + C[TEXT("last")].I();
+	const FString& Goal = D->Map[TEXT("goal")].S();
+	if (DaysLeft <= 0) { return Node == Goal ? 0 : LegHours(NodeJ(Goal)); }
+	const bool bDriven = NodeJ()[TEXT("day")].I() == Day;
+	return DaysLeft * C[TEXT("night")].I() + (DaysLeft - (bDriven ? 1 : 0)) * (C[TEXT("drive")].I() + 2) + (bDriven ? 0 : C[TEXT("weather")][*Weather].I())
+		+ C[TEXT("last")].I() - (bAlarm ? C[TEXT("alarm")].I() : 0);
 }
 TArray<FString> UWRGame::HoursLine() const
 {
@@ -1962,9 +1971,9 @@ void UWRGame::Road(const TArray<FString>& InParas)
 	Show(S, [this](const FWRInput& In) { Travel(&NodeJ(In.Id)); });
 }
 
-void UWRGame::Travel(const FWRJ* N)
+void UWRGame::Travel(const FWRJ* N, int32 Shown)
 {
-	const int32 Cost = LegCost(*N);
+	const int32 Cost = Shown < 0 ? LegCost(*N) : Shown;
 	const int32 Took = LegHours(*N);
 	FThen Go = [this, N, Cost, Took]()
 	{
@@ -2007,10 +2016,12 @@ void UWRGame::FinalLeg(const TArray<FString>& Report)
 	TArray<FString> Paras = Report;
 	Paras.Append(SayLine(Res.FindRef(TEXT("food")) > 0 ? TEXT("lastLeg") : TEXT("lastLegEmpty"), AboutCtx(FString(), { { TEXT("goal"), (*N)[TEXT("name")].S() } })));
 	Paras.Append(SayLine(TEXT("lastLegFuel"), AboutCtx(FString(), { { TEXT("fuel"), FString::FromInt(Res.FindRef(TEXT("fuel"))) }, { TEXT("cost"), FString::FromInt(LegCost(*N)) } })));
-	const int32 Need = LegHours(*N);
+	const int32 Need = LegHours(*N), Cost = LegCost(*N);
+	const int32 Saves = D->Config[TEXT("clock")][TEXT("push")][TEXT("hours")].I(), Harm = D->Config[TEXT("clock")][TEXT("push")][TEXT("car")].I();
+	const bool bLost = Hours + Saves < Need; // not even flat out
 	if (ClockOn())
 	{
-		Paras.Append(SayLine(Hours <= 0 ? TEXT("hoursLate") : TEXT("lastLegHours"), AboutCtx(FString(), { { TEXT("hours"), FString::FromInt(Hours) }, { TEXT("need"), FString::FromInt(Need) } })));
+		Paras.Append(SayLine(bLost ? TEXT("hoursLate") : TEXT("lastLegHours"), AboutCtx(FString(), { { TEXT("hours"), FString::FromInt(Hours) }, { TEXT("need"), FString::FromInt(Need) } })));
 	}
 	if (!ClockOn() || Hours >= Need)
 	{
@@ -2018,14 +2029,13 @@ void UWRGame::FinalLeg(const TArray<FString>& Report)
 		return;
 	}
 	// too slow by an hour or two: the car can still pay for it
-	const int32 Saves = D->Config[TEXT("clock")][TEXT("push")][TEXT("hours")].I(), Harm = D->Config[TEXT("clock")][TEXT("push")][TEXT("car")].I();
 	FWRScreen S = Scene(TEXT("The last leg"), TEXT("car_interior"), Paras);
-	S.Choices.Add(Choice(TEXT("push"), TEXT("Drive it flat out: saves ") + HoursText(Saves), CarCond >= Harm ? TEXT("The car takes damage, and there is a bridge ahead.") : TEXT("The car would not survive it."), CarCond < Harm));
+	S.Choices.Add(Choice(TEXT("push"), TEXT("Drive it flat out: saves ") + HoursText(Saves), bLost ? TEXT("Even flat out, you would be too late.") : CarCond >= Harm ? TEXT("The car takes damage, and there is a bridge ahead.") : TEXT("The car would not survive it."), bLost || CarCond < Harm));
 	S.Choices.Add(Choice(TEXT("drive"), TEXT("Drive"), TEXT("You will be too late.")));
-	Show(S, [this, N, Saves, Harm](const FWRInput& In)
+	Show(S, [this, N, Saves, Harm, Cost](const FWRInput& In)
 	{
 		if (In.Id == TEXT("push")) { Hours += Saves; CarCond -= Harm; }
-		Travel(N);
+		Travel(N, Cost); // the damage comes on the way: the fuel is what was said
 	});
 }
 
@@ -2330,14 +2340,16 @@ void UWRGame::Approach()
 	const FWRJ& C = D->Config[TEXT("clock")];
 	const FWRJ& Ev = *DrawStop();
 	Ahead = Ev[TEXT("id")].S();
-	const FWRJ& Seen1 = Ev[TEXT("glimpse")].Truthy() ? Ev[TEXT("glimpse")] : D->Config[TEXT("unknown")][TEXT("glimpse")][*NodeJ()[TEXT("type")].S()];
+	const FWRJ& U = D->Config[TEXT("unknown")];
+	const FWRJ& Seen1 = Weather == TEXT("whiteout") && !U[TEXT("heard")].Includes(Ahead) ? U[TEXT("blind")]
+		: Ev[TEXT("glimpse")].Truthy() ? Ev[TEXT("glimpse")] : U[TEXT("glimpse")][*NodeJ()[TEXT("type")].S()];
 	FWRScreen S = Scene(TEXT("Something ahead"), TEXT("car_interior"), Say(Seen1, AboutCtx()));
 	const int32 Look = C[TEXT("look")].I();
 	S.Choices.Add(Choice(TEXT("pull_over"), ClockOn() ? TEXT("Stop: ") + HoursText(Look) : FString(TEXT("Stop")), ClockOn() ? HoursText(C[TEXT("inside")].I()) + TEXT(" more if anybody goes in.") : FString()));
-	S.Choices.Add(Choice(TEXT("drive_on"), TEXT("Drive on"), TEXT("You find nothing, and sleep at the side of the road.")));
+	S.Choices.Add(Choice(TEXT("drive_on"), TEXT("Drive on"), TEXT("You won't find out what it was. Tonight you sleep by the road.")));
 	Show(S, [this, Look](const FWRInput& In)
 	{
-		if (In.Id == TEXT("pull_over")) { Hours -= Look; Stop(); return; }
+		if (In.Id == TEXT("pull_over")) { Hours -= Look; bLooked = true; Stop(); return; }
 		bPassed = true; Ahead.Reset();
 		Cont(Scene(TEXT("The road"), TEXT("car_interior"), SayLine(TEXT("drivenPast"), AboutCtx())), [this]() { BeforeDark(); });
 	});
@@ -2375,12 +2387,13 @@ void UWRGame::Stop()
 		const FWRJ& N2 = NodeJ();
 		if (!Ids.Num())
 		{
+			if (Side.IsNull() && !Ahead.IsEmpty()) { LastStopEvent = Ahead; } // whoever lives there still has not let you in
 			Cont(Scene(N2[TEXT("name")].S(), TEXT("car_interior"), SayLine(TEXT("nobodyGoes"), AboutCtx())), [this]() { BeforeDark(); });
 			return;
 		}
 		const FWRJ* Ev = Ahead.IsEmpty() ? DrawStop() : Event(Ahead);
 		Ahead.Reset();
-		if (Side.IsNull()) { const FWRJ& C = D->Config[TEXT("clock")]; Hours -= C[TEXT("inside")].I() + (UnknownOn() ? 0 : C[TEXT("look")].I()); }
+		if (Side.IsNull()) { const FWRJ& C = D->Config[TEXT("clock")]; Hours -= C[TEXT("inside")].I() + (bLooked ? 0 : C[TEXT("look")].I()); }
 		if (Side.IsNull()) { LastStopEvent = (*Ev)[TEXT("id")].S(); } // it decides whether you can sleep there
 		FWRCtx Extra;
 		Extra.Scav = Ids;
@@ -2639,12 +2652,12 @@ void UWRGame::Night(const TArray<FString>& Lead, bool bSeats)
 		}
 	}
 	if (Day >= 2 && Comps().Num() && AsideDay != Day) { S.Choices.Add(Choice(TEXT("aside"), TEXT("Take somebody aside"))); }
-	if (ClockOn() && !bAlarm) { S.Choices.Add(Choice(TEXT("alarm"), TEXT("Set the alarm: saves ") + HoursText(D->Config[TEXT("clock")][TEXT("alarm")].I()), TEXT("Everybody is worn out tomorrow."))); }
+	if (ClockOn() && !bAlarm) { S.Choices.Add(Choice(TEXT("alarm"), TEXT("Set the alarm: saves ") + HoursText(D->Config[TEXT("clock")][TEXT("alarm")].I()), TEXT("Everybody is worn out tomorrow, and morale drops."))); }
 	Show(S, [this](const FWRInput& In)
 	{
 		const FWRJ& C = D->Config;
 		if (In.Id == TEXT("aside")) { Aside(); return; }
-		if (In.Id == TEXT("alarm")) { bAlarm = true; Night(SayLine(TEXT("alarmSet"), AboutCtx()), false); return; }
+		if (In.Id == TEXT("alarm")) { bAlarm = true; Morale = FMath::Max(D->Config[TEXT("morale")][TEXT("min")].I(), Morale - D->Config[TEXT("clock")][TEXT("alarmMorale")].I()); Night(SayLine(TEXT("alarmSet"), AboutCtx()), false); return; }
 		if (In.Id.StartsWith(TEXT("treat_"), ESearchCase::CaseSensitive)) { Treat(In.Id.Mid(6)); Night(TArray<FString>(), false); return; }
 		const FWRJ& CampJ = Cfg(TEXT("camps"), In.Id);
 		Camp = In.Id;
@@ -2698,6 +2711,14 @@ TArray<FString> UWRGame::Seats()
 	return Out;
 }
 
+void UWRGame::EndNight()
+{
+	if (!Over.IsEmpty()) { EndFail(); return; }
+	const FWRJ& C = D->Config[TEXT("clock")];
+	Hours -= C[TEXT("night")].I() - (bAlarm ? C[TEXT("alarm")].I() : 0);
+	Day += 1;
+	Dawn();
+}
 void UWRGame::WatchPick(const TArray<FString>& InParas)
 {
 	FWRScreen S;
@@ -2734,7 +2755,7 @@ void UWRGame::WatchPick(const TArray<FString>& InParas)
 			else { Pn.bAwake = true; Watch += 1; }
 		}
 		const FWRJ* Ev = DrawEvent(TEXT("night"));
-		RunEvent(Ev, FWRCtx(), [this]() { if (!Over.IsEmpty()) { EndFail(); return; } const FWRJ& C = D->Config[TEXT("clock")]; Hours -= C[TEXT("night")].I() - (bAlarm ? C[TEXT("alarm")].I() : 0); Day += 1; Dawn(); }, Lead);
+		RunEvent(Ev, FWRCtx(), [this]() { EndNight(); }, Lead);
 	});
 }
 

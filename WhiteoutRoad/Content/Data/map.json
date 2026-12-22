@@ -29,7 +29,7 @@
         "building"
       ],
       "desc": [
-        "@you Four pumps, and a shop with its shutters down."
+        "@you Four pumps, and a shop. The shutters are halfway down."
       ],
       "hint": "Quick. Fuel, maybe.",
       "places": [
@@ -114,7 +114,7 @@
             "fire"
           ],
           "desc": [
-            "@you One mailbox, one barn. The rest is a hole in the ground with snow in it."
+            "@you One barn, and a hole in the ground with snow in it. That's the whole road."
           ],
           "hint": "The long way round. No traffic."
         },

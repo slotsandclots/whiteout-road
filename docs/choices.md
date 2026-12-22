@@ -138,14 +138,15 @@ One marked line is one recording, named after its words without the mark. The le
 
 `config.json` `clock`. A run starts with `hours`; every road (`drive`, plus one for each gas of the leg, plus `weather`), stop (`look`, then `inside` if anybody goes in), second stop (`side`) and night takes some. The road and the camp say how many are left and how many the driving and the nights will take; the rest is what stops can cost. The top bar always shows them: amber under 4 to spare, red when it is not enough.
 
-- **The alarm** at camp saves `alarm` hours, and everybody is worn out the next day.
+- **The alarm** at camp saves `alarm` hours, costs `alarmMorale`, and everybody is worn out the next day.
 - **Flat out**: only on the last leg, and only when you are too late. Saves `push.hours`, costs `push.car` condition, just before the bridge.
 - **Too late** at the harbor is the ending `too_late` ("Solid"), before the Narrows.
+- An event can take time too: the effect `hours`. If somebody says how long it took, use it.
 - `ice`: the harbor on the radio, each report once, when fewer than `under` hours are left.
 
 ## Stops you see before you know what they are
 
-`config.json` `unknown`. The road is chosen by its kind (`roads`), with the hint of the place only if you have the radio; the map shows "?" until you have been there. On arrival the car is still moving (`Something ahead`), the stop event is already drawn, and its `glimpse` says what can be made out. **Every stop event needs a `glimpse`**: two short lines, `@other|you` and `@you`, about a shape, a light or a sound, never what it is. A second stop has a `shape` in `map.json` for its button. Whoever drives on finds nothing and sleeps at the side of the road: no building, no cabin (`camps`).
+`config.json` `unknown`. The road is chosen by its kind (`roads`), with the hint of the place only if you have the radio; the map shows "?" until you have been there. On arrival the car is still moving (`Something ahead`), the stop event is already drawn, and its `glimpse` says what can be made out. **Every stop event needs a `glimpse`**: two short lines, `@other|you` and `@you`, about a shape, a light or a sound, never what it is, and nothing that a place's own line on the next screen denies. In a whiteout nothing is seen: `blind` is said instead, except for the sounds in `heard`. A second stop has a `shape` in `map.json` for its button. Whoever drives on sleeps at the side of the road: no building, no cabin (`camps`).
 
 Both are switched off in the debug menu (F8, Rules) or with `on: 0`; then the game is as it was, with the same random numbers.
 
