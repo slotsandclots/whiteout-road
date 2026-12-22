@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Writes data/moves_moments.json: the movements of the raid, the men around the car, the man in the long coat and the
+other acted moments of the road and the night, in the format of data/moves.json.
+
+Usage: python3 make_moment_moves.py            (no packages needed) ; then check_game_moves.py ../../data/moves_moments.json
+
+Same conventions as make_intro_moves.py: centimetres, +y is the way they face, +x is their LEFT, positive turn and head
+turn go to their RIGHT. Only what differs from quiet standing is written. "loop": the movement repeats. "stride": it is
+played by the distance covered, that many centimetres for each time round (so its feet move back under the body, and the
+checker's "foot slides" does not apply).
+"""
+import json, os
+from make_intro_moves import STAND, fill
+
+M = {}
+def key(*rows): return [list(r) for r in rows]
+def still(length, *v): return [[0, *v], [length, *v]]
+
+# ---------------------------------------------------------------- giving up, being hit
+
+M['hands_up'] = dict(length=1.6, tracks=dict(
+    hips=key((0, 0, 0, 95), (0.5, 0, -2, 94), (1.6, 0, -2, 94)),
+    lean=key((0, 2), (0.6, -2), (1.6, -1)), head=key((0, 3, 0), (0.5, -2, 0), (1.6, 4, 0)),
+    handL=key((0, 24, 3, 89), (0.45, 38, 22, 120), (1.1, 34, 14, 166), (1.6, 33, 13, 164)), elbowL=key((0, 40, -40, 108), (0.5, 52, -4, 108), (1.6, 52, 0, 122)),
+    handR=key((0, -24, 3, 89), (0.55, -38, 22, 118), (1.25, -35, 13, 162), (1.6, -34, 13, 160)), elbowR=key((0, -40, -40, 108), (0.6, -52, -4, 108), (1.6, -52, 0, 120))))
+
+# Hit in the chest: thrown back a little, the knees go, down on one hip, over onto the side. Hold the last frame.
+M['fall'] = dict(length=2.3, tracks=dict(
+    hips=key((0, 0, 0, 95), (0.16, 0, -9, 92), (0.5, -4, -14, 74), (0.85, -12, -16, 42), (1.15, -18, -14, 21), (1.6, -20, -12, 17), (2.3, -20, -12, 17)),
+    lean=key((0, 2), (0.16, -10), (0.5, 8), (0.85, 12), (1.2, 12), (2.3, 12)),
+    tilt=key((0, 0), (0.3, -4), (0.6, -16), (0.9, -40), (1.3, -73), (1.6, -78), (2.3, -78)),
+    bend=key((0, 3), (0.16, 16), (0.6, 26), (1.2, 20), (2.3, 18)),
+    twist=key((0, 0), (0.2, 10), (0.9, 4), (2.3, 4)),
+    head=key((0, 3, 0), (0.16, 24, 8), (0.6, 30, 4), (2.3, 26, 4)),
+    chestL=still(2.3, 1), chestR=still(2.3, 1),
+    handL=key((0, 8, 6, -38), (0.2, -4, 22, -6), (0.9, 0, 22, -10), (1.6, 2, 32, -16), (2.3, 2, 32, -16)), elbowL=key((0, 40, -40, -20), (0.3, 46, 0, -34), (2.3, 40, 10, -34)),
+    handR=key((0, -8, 6, -38), (0.3, -14, 18, -16), (0.7, -14, 26, -16), (1.2, -6, 38, -4), (2.3, -6, 38, -4)), elbowR=key((0, -40, -40, -20), (0.3, -46, 0, -34), (0.7, -34, 20, -34), (1.2, -6, 40, -36), (2.3, -6, 40, -36)),
+    footL=key((0, 12, 2, 9), (0.75, 12, 2, 9), (1.3, 22, 14, 14), (1.7, 34, 22, 15), (2.3, 34, 22, 15)), footR=key((0, -13, -3, 9), (0.75, -13, -3, 9), (1.4, 20, -4, 9), (1.7, 30, -10, 9), (2.3, 30, -10, 9)),
+    kneeL=key((0, 14, 40, 50), (0.6, 18, 60, 46), (1.2, 20, 60, 34), (2.3, 26, 60, 30)), kneeR=key((0, -14, 40, 50), (0.6, -14, 60, 46), (1.2, -2, 60, 20), (2.3, 6, 60, 16)),
+    legL=still(2.3, 0), soleL=key((0, 0), (0.6, 0), (0.75, 4), (1.4, 70), (2.3, 70)), soleR=key((0, 0), (0.6, 0), (0.75, 4), (1.4, 60), (2.3, 60))))
+
+# On one knee after the fight, a hand to the ribs; gets up slowly.
+M['get_up'] = dict(length=6.0, tracks=dict(
+    hips=key((0, 0, -10, 50), (1.6, 1, -10, 49), (2.6, 2, -2, 56), (3.6, 1, -2, 78), (4.6, 0, 0, 91), (5.4, 0, 0, 94), (6, 0, 0, 95)),
+    lean=key((0, 18), (1.6, 24), (2.6, 34), (3.6, 26), (4.6, 12), (6, 4)), bend=key((0, 30), (1.6, 36), (3, 28), (4.6, 18), (6, 8)),
+    head=key((0, 44, -4), (1.4, 50, 4), (2.6, 20, 8), (3.8, 28, 0), (5, 6, -14), (6, 4, 0)),
+    handL=key((0, 6, 22, 82), (2.6, 6, 26, 88), (4.6, 4, 24, 110), (6, 8, 22, 108)), elbowL=key((0, 40, 0, 84), (6, 42, 0, 108)),
+    handR=key((0, -14, 32, 50), (2.4, -14, 32, 52), (3.4, -16, 28, 62), (4.4, -26, 8, 88), (6, -24, 3, 89)), elbowR=key((0, -44, 0, 70), (3.4, -46, -6, 84), (6, -40, -40, 108)),
+    footL=key((0, 14, -42, 16), (2.6, 14, -42, 16), (3.3, 13, -20, 20), (3.9, 12, 2, 9), (6, 12, 2, 9)), soleL=key((0, 78), (2.6, 78), (3.3, 40), (3.95, 2), (4.1, 0), (6, 0)),
+    kneeL=key((0, 14, 40, 0), (2.6, 14, 40, 4), (3.6, 14, 40, 40), (6, 14, 40, 50)),
+    footR=still(6, -13, 24, 9), kneeR=still(6, -16, 70, 56)))
+
+# ---------------------------------------------------------------- the rifle. It lies in both hands: butt side in the right, barrel on the left
+
+READY = dict(handR=(-14, 16, 98), elbowR=(-42, -8, 104), handL=(12, 34, 116), elbowL=(40, 10, 100))
+AIM = dict(handR=(-11, 25, 140), elbowR=(-46, 14, 128), handL=(-3, 52, 143), elbowL=(16, 34, 104))
+SKY = dict(handR=(-14, 20, 138), elbowR=(-46, 6, 126), handL=(0, 38, 168), elbowL=(22, 34, 132))
+def hold(p, t): return {k: [t, *v] for k, v in p.items()}
+def gun(*rows): return {k: [[t, *p[k]] for t, p in rows] for k in READY}
+def moved(p, y, z): return {k: (v[0], v[1] + y, v[2] + z) for k, v in p.items()}
+
+M['rifle_sky'] = dict(length=5.0, tracks=dict(gun((0, READY), (0.6, READY), (1.25, SKY), (1.5, SKY), (1.58, moved(SKY, -5, -4)), (1.95, SKY), (2.7, SKY), (3.5, AIM), (5, AIM)),
+    hips=key((0, 0, 0, 94), (1.5, 0, 0, 94), (1.6, 0, -3, 93.5), (2.1, 0, 0, 94), (5, 0, -1, 93.5)),
+    turn=key((0, 0), (5, 0)), twist=key((0, 6), (1.3, 14), (5, 16)), lean=key((0, 2), (1.4, -3), (1.6, -6), (2.2, -2), (3.5, 4), (5, 4)),
+    head=key((0, 4, 0), (1.3, -6, 0), (1.6, -2, 0), (2.4, 0, 0), (3.5, 10, -2), (5, 10, -2)),
+    footL=still(5, 13, 14, 9), footR=still(5, -14, -12, 9)))
+# Pointing it, not steadily: he is nineteen. A loop.
+M['rifle_aim'] = dict(length=4.0, loop=True, tracks=dict(gun((0, AIM), (0.7, moved(AIM, 1, -1.6)), (1.3, moved(AIM, 0, 1)), (2.1, moved(AIM, -1, -2.2)), (2.9, moved(AIM, 1, .6)), (4, AIM)),
+    hips=key((0, 0, -1, 93.5), (2, 1.2, -1, 93.2), (4, 0, -1, 93.5)), twist=key((0, 16), (2, 14), (4, 16)), lean=key((0, 5), (2, 6), (4, 5)), head=key((0, 11, -2), (1.8, 9, -4), (4, 11, -2)),
+    footL=still(4, 13, 14, 9), footR=still(4, -14, -12, 9)))
+M['rifle_hang'] = dict(length=2.6, tracks=dict(gun((0, AIM), (0.6, AIM), (1.8, dict(handR=(-20, 10, 88), elbowR=(-42, -30, 104), handL=(2, 26, 84), elbowL=(38, 0, 96))), (2.6, dict(handR=(-20, 10, 87), elbowR=(-42, -30, 104), handL=(2, 26, 83), elbowL=(38, 0, 96)))),
+    twist=key((0, 16), (1.8, 4), (2.6, 4)), head=key((0, 11, -2), (1.6, 8, 0), (2.6, 14, 0)), lean=key((0, 5), (1.8, 1), (2.6, 1)), footL=still(2.6, 13, 14, 9), footR=still(2.6, -14, -12, 9)))
+
+# ---------------------------------------------------------------- a fight
+
+M['swing'] = dict(length=1.7, tracks=dict(
+    hips=key((0, 0, 0, 94), (0.45, 0, -7, 92), (0.8, 1, 10, 88), (1.1, 1, 11, 88), (1.7, 0, 2, 93)),
+    twist=key((0, 0), (0.45, 34), (0.8, -30), (1.1, -34), (1.7, -4)), lean=key((0, 3), (0.45, -6), (0.82, 22), (1.1, 24), (1.7, 6)), bend=key((0, 5), (0.45, 0), (0.85, 22), (1.7, 8)),
+    head=key((0, 3, 0), (0.45, 2, 4), (0.85, 20, 0), (1.7, 6, 0)),
+    handR=key((0, -24, 14, 100), (0.42, -34, -8, 160), (0.68, -20, 32, 150), (0.95, 2, 46, 104), (1.15, 8, 42, 92), (1.7, -20, 16, 96)), elbowR=key((0, -52, 0, 106), (0.45, -60, 0, 146), (0.95, -70, 20, 120), (1.7, -56, 0, 106)),
+    handL=key((0, 26, 14, 104), (0.45, 32, 34, 128), (0.85, 36, 4, 104), (1.7, 28, 14, 104)), elbowL=key((0, 44, -10, 106), (0.85, 50, -20, 112), (1.7, 44, -10, 106)),
+    footL=still(1.7, 14, 22, 9), footR=still(1.7, -14, -16, 9)))
+# Takes a blow: head and shoulders go, bent double, an arm over the head.
+M['reel'] = dict(length=2.2, tracks=dict(
+    hips=key((0, 0, 0, 94), (0.2, 4, -10, 90), (0.7, 4, -16, 84), (1.4, 2, -12, 86), (2.2, 0, -6, 90)),
+    lean=key((0, 2), (0.2, 12), (0.7, 34), (1.4, 30), (2.2, 16)), bend=key((0, 4), (0.25, 24), (0.8, 40), (1.5, 36), (2.2, 20)), twist=key((0, 0), (0.2, -20), (0.9, -10), (2.2, 0)), tilt=key((0, 0), (0.25, 10), (2.2, 2)),
+    head=key((0, 3, 0), (0.18, 10, -34), (0.7, 58, -14), (1.5, 52, -8), (2.2, 28, 0)),
+    handL=key((0, 24, 3, 89), (0.35, 20, 34, 140), (0.8, 10, 38, 122), (1.5, 10, 38, 120), (2.2, 18, 26, 104)), elbowL=key((0, 46, -20, 108), (0.5, 54, 10, 112), (2.2, 48, 0, 104)),
+    handR=key((0, -24, 3, 89), (0.35, -30, 28, 118), (0.9, -12, 38, 104), (2.2, -20, 20, 94)), elbowR=key((0, -40, -40, 108), (0.6, -50, 14, 106), (2.2, -44, -8, 104)),
+    footL=still(2.2, 14, 6, 9), footR=still(2.2, -15, -20, 9), kneeR=still(2.2, -16, 30, 48)))
+# A start: the shoulders jump, half a step back, one arm up.
+M['flinch'] = dict(length=1.8, tracks=dict(
+    hips=key((0, 0, 0, 95), (0.14, 0, -6, 88), (0.7, 0, -7, 89), (1.8, 0, -3, 93)), lean=key((0, 2), (0.14, 12), (0.8, 8), (1.8, 3)), bend=key((0, 3), (0.14, 20), (0.8, 14), (1.8, 5)),
+    head=key((0, 3, 0), (0.14, 26, 12), (0.7, 4, 6), (1.8, 0, 0)),
+    handL=key((0, 24, 3, 89), (0.24, 24, 30, 128), (0.9, 26, 26, 112), (1.8, 25, 8, 92)), elbowL=key((0, 40, -40, 108), (0.3, 50, 0, 108), (1.8, 42, -30, 108)),
+    handR=key((0, -24, 3, 89), (0.24, -30, 16, 104), (1.8, -25, 6, 90)), elbowR=key((0, -40, -40, 108), (0.3, -50, -10, 108), (1.8, -40, -36, 108)),
+    footL=still(1.8, 13, 4, 9), footR=still(1.8, -14, -10, 9)))
+# An open hand on somebody's cheek, twice, without hurry. The other stands 58 cm in front.
+M['pat_cheek'] = dict(length=3.2, tracks=dict(
+    hips=key((0, 0, 0, 95), (0.8, 0, 5, 94.5), (2.2, 0, 5, 94.5), (3.2, 0, 0, 95)), lean=key((0, 2), (0.8, 6), (2.2, 6), (3.2, 2)), twist=key((0, 0), (0.8, -10), (2.2, -10), (3.2, 0)),
+    head=key((0, 3, 0), (0.8, 2, 8), (2.2, 0, 10), (3.2, 3, 0)),
+    handR=key((0, -24, 3, 89), (0.45, -26, 26, 120), (0.85, -14, 46, 148), (1.05, -9, 49, 150), (1.3, -16, 47, 148), (1.5, -9, 49, 150), (2.0, -10, 48, 149), (2.6, -26, 22, 108), (3.2, -24, 3, 89)),
+    elbowR=key((0, -40, -40, 108), (0.6, -50, 6, 112), (0.95, -48, 20, 118), (2.0, -48, 20, 118), (3.2, -40, -40, 108))))
+# Down to something on the ground in front, both hands on it, up with it. Backwards, it is putting something down.
+M['pick_up'] = dict(length=2.8, tracks=dict(
+    hips=key((0, 0, 0, 95), (0.5, 0, -6, 84), (1.1, 0, -16, 54), (1.6, 0, -16, 53), (2.2, 0, -8, 80), (2.8, 0, 0, 94)),
+    lean=key((0, 3), (0.5, 18), (1.1, 36), (1.6, 36), (2.2, 20), (2.8, 3)), bend=key((0, 4), (0.6, 16), (1.1, 26), (1.6, 26), (2.8, 8)), head=key((0, 14, 0), (0.6, 36, 0), (1.5, 46, 0), (2.3, 22, 0), (2.8, 8, 0)),
+    handR=key((0, -24, 3, 89), (0.5, -20, 22, 72), (1.1, -12, 40, 26), (1.6, -12, 40, 26), (2.2, -13, 32, 64), (2.8, -13, 28, 96)), elbowR=key((0, -40, -40, 108), (1.1, -44, 10, 54), (1.6, -44, 10, 54), (2.8, -44, -10, 100)),
+    handL=key((0, 24, 3, 89), (0.5, 20, 22, 72), (1.1, 12, 40, 26), (1.6, 12, 40, 26), (2.2, 13, 32, 64), (2.8, 13, 28, 96)), elbowL=key((0, 40, -40, 108), (1.1, 44, 10, 54), (1.6, 44, 10, 54), (2.8, 44, -10, 100)),
+    kneeL=still(2.8, 24, 60, 50), kneeR=still(2.8, -24, 60, 50), footL=still(2.8, 14, 4, 9), footR=still(2.8, -14, -6, 9)))
+
+# ---------------------------------------------------------------- at a car window. The glass is 34 cm in front of the hips
+
+LOW = dict(hips=(0, -18, 88), lean=(26,), bend=(20,))
+# The man in the long coat: bends from the hips with his hands behind his back, looks along the seats, stays there.
+M['look_in'] = dict(length=3.0, tracks=dict(
+    hips=key((0, 0, 0, 95), (0.9, 0, -17, 90), (3, 0, -18, 89.5)), lean=key((0, 1), (0.9, 25), (3, 26)), bend=key((0, 1), (0.9, 17), (3, 18)),
+    head=key((0, 2, 0), (0.9, 6, -14), (1.6, 5, -14), (2.4, 4, 16), (3, 4, 16)),
+    handL=key((0, 10, -17, 94), (0.9, 8, -32, 98), (3, 8, -32, 98)), handR=key((0, -10, -17, 94), (0.9, -8, -32, 98), (3, -8, -32, 98)),
+    elbowL=key((0, 46, -30, 112), (0.9, 46, -34, 116), (3, 46, -34, 116)), elbowR=key((0, -46, -30, 112), (0.9, -46, -34, 116), (3, -46, -34, 116))))
+# Bent at the window: one bare hand comes round and is laid flat on the glass, stays, is taken away. Then he stands up.
+M['palm_glass'] = dict(length=6.4, tracks=dict(
+    hips=key((0, 0, -18, 89.5), (4.6, 0, -18, 89.5), (5.8, 0, 0, 95), (6.4, 0, 0, 95)), lean=key((0, 26), (4.6, 26), (5.8, 2), (6.4, 2)), bend=key((0, 18), (4.6, 18), (5.8, 3), (6.4, 3)),
+    head=key((0, 4, 0), (1.2, 6, -4), (4.4, 2, 4), (5.8, 3, 0), (6.4, 3, 0)),
+    handR=key((0, -8, -32, 98), (0.7, -34, 4, 108), (1.5, -17, 33, 128), (1.9, -17, 34.5, 129), (4.0, -17, 34.5, 129), (4.8, -28, 14, 108), (5.8, -24, 3, 89), (6.4, -24, 3, 89)),
+    elbowR=key((0, -46, -34, 116), (0.8, -50, -20, 104), (1.6, -46, 0, 96), (4.0, -46, 0, 96), (5.8, -40, -40, 108), (6.4, -40, -40, 108)),
+    handL=key((0, 8, -32, 98), (4.6, 8, -32, 98), (5.8, 24, 3, 89), (6.4, 24, 3, 89)), elbowL=key((0, 46, -34, 116), (4.6, 46, -34, 116), (5.8, 40, -40, 108), (6.4, 40, -40, 108))))
+# The nearest of the men: the face almost on the glass, breathes on it, wipes it with a sleeve, breathes again. A loop.
+M['breathe_wipe'] = dict(length=7.0, loop=True, tracks=dict(
+    hips=key((0, 0, -10, 91), (1.4, 0, -8, 90.5), (2.4, 0, -11, 91), (5.2, 0, -8, 90.5), (7, 0, -10, 91)), lean=key((0, 17), (1.4, 21), (2.4, 16), (4, 16), (5.4, 21), (7, 17)), bend=key((0, 16), (1.4, 20), (2.4, 15), (5.4, 20), (7, 16)),
+    head=key((0, 6, 2), (1.4, 2, 0), (2.4, 8, 6), (4, 8, -4), (5.4, 2, 0), (7, 6, 2)),
+    handR=key((0, -24, 6, 84), (1.7, -24, 6, 84), (2.4, -20, 32, 128), (2.8, 4, 34, 133), (3.2, -20, 34, 126), (3.6, 2, 34, 130), (4.4, -24, 12, 92), (5.2, -24, 6, 84), (7, -24, 6, 84)),
+    elbowR=key((0, -42, -30, 104), (1.7, -42, -30, 104), (2.5, -50, 14, 116), (3.6, -46, 14, 116), (4.6, -42, -30, 104), (7, -42, -30, 104)),
+    handL=still(7, 25, 2, 87)))
+# Puts his mouth to the gap at the top of the glass and looks past whoever sits there, at the back of the car.
+M['whisper'] = dict(length=5.0, tracks=dict(
+    hips=key((0, 0, -10, 91), (1.2, 2, -8, 90), (5, 2, -8, 90)), lean=key((0, 17), (1.2, 22), (5, 22)), bend=key((0, 16), (1.2, 18), (5, 18)), tilt=key((0, 0), (1.2, 7), (5, 7)),
+    head=key((0, 6, 0), (1.0, 0, 4), (2.0, 0, 6), (2.8, 2, -36), (5, 2, -40)), handL=still(5, 25, 2, 87), handR=still(5, -24, 6, 84)))
+# Quite still, arms hanging, the head a little down. Holds.
+M['stand_dead'] = dict(length=2.0, tracks=dict(head=still(2, 13, 0), bend=still(2, 7), lean=still(2, 2), handL=still(2, 21, 3, 87), handR=still(2, -21, 3, 87)))
+# Hands folded in front, head bowed, as for a hearse.
+M['bow'] = dict(length=1.8, tracks=dict(head=key((0, 8, 0), (1.2, 30, 0), (1.8, 30, 0)), bend=key((0, 4), (1.2, 12), (1.8, 12)),
+    handL=key((0, 24, 3, 89), (1.0, 3, 24, 88), (1.8, 3, 24, 88)), handR=key((0, -24, 3, 89), (1.0, -3, 26, 86), (1.8, -3, 26, 86)), elbowL=key((0, 40, -40, 108), (1.0, 42, -10, 104), (1.8, 42, -10, 104)), elbowR=key((0, -40, -40, 108), (1.0, -42, -10, 104), (1.8, -42, -10, 104))))
+
+# ---------------------------------------------------------------- the man in the long coat: the can, the roof, the wave
+
+# Goes down on his haunches with a can in the right hand, sets it beside him, lets go, stands. It is on the ground from 1.5 s on.
+M['set_can'] = dict(length=3.8, tracks=dict(
+    hips=key((0, 0, 0, 95), (0.6, -2, -8, 78), (1.3, -4, -16, 50), (1.9, -4, -16, 50), (2.9, 0, -4, 86), (3.8, 0, 0, 95)), lean=key((0, 2), (1.2, 26), (1.9, 26), (3, 8), (3.8, 2)), bend=key((0, 3), (1.2, 18), (1.9, 18), (3.8, 3)), tilt=key((0, -3), (1.3, -8), (1.9, -8), (2.8, 0), (3.8, 0)),
+    head=key((0, 6, 0), (1.1, 34, 20), (1.8, 30, 20), (2.6, -4, 0), (3.8, 0, 0)),
+    handR=key((0, -26, 4, 86), (0.6, -28, 14, 70), (1.4, -27, 26, 40), (1.7, -27, 26, 40), (2.4, -25, 14, 62), (3.2, -24, 3, 89), (3.8, -24, 3, 89)), elbowR=key((0, -40, -40, 108), (1.4, -48, -8, 60), (1.7, -48, -8, 60), (3.2, -40, -40, 108), (3.8, -40, -40, 108)),
+    handL=key((0, 24, 3, 89), (1.3, 20, 24, 56), (1.9, 20, 24, 56), (3.1, 24, 3, 89), (3.8, 24, 3, 89)), elbowL=key((0, 40, -40, 108), (1.3, 46, 0, 76), (1.9, 46, 0, 76), (3.1, 40, -40, 108), (3.8, 40, -40, 108)),
+    kneeL=still(3.8, 24, 60, 50), kneeR=still(3.8, -22, 60, 50), footL=still(3.8, 14, 4, 9), footR=still(3.8, -14, -6, 9)))
+# A hand rests on the roof of a car in front, then pats it twice: at 4.0 and 4.45 s.
+M['pat_roof'] = dict(length=6.0, tracks=dict(
+    hips=still(6, 0, -2, 95), head=key((0, 8, 0), (2, 10, 12), (3.6, 10, 12), (6, 6, 0)), twist=key((0, -8), (5, -8), (6, 0)),
+    handR=key((0, -18, 38, 160), (3.6, -18, 38, 160), (3.82, -18, 36, 170), (4.0, -18, 38, 160), (4.26, -18, 36, 169), (4.45, -18, 38, 160), (5.0, -20, 30, 150), (5.7, -24, 6, 92), (6, -24, 3, 89)),
+    elbowR=key((0, -48, 10, 132), (4.6, -48, 10, 132), (5.7, -40, -40, 108), (6, -40, -40, 108))))
+M['wave'] = dict(length=3.6, loop=True, tracks=dict(
+    hips=still(3.6, 0, 0, 95), head=still(3.6, 0, 0),
+    handR=key((0, -40, 14, 176), (0.9, -52, 12, 170), (1.8, -40, 14, 176), (2.7, -26, 16, 176), (3.6, -40, 14, 176)), elbowR=still(3.6, -56, 4, 132)))
+M['flare_wave'] = dict(length=2.9, loop=True, tracks=dict(
+    hips=key((0, 0, 0, 95), (0.7, 2, 0, 94.5), (1.45, 0, 0, 95), (2.2, -2, 0, 94.5), (2.9, 0, 0, 95)), tilt=key((0, 0), (0.7, -3), (1.45, 0), (2.2, 3), (2.9, 0)), head=still(2.9, 2, 0),
+    handR=key((0, -26, 20, 190), (0.72, -58, 18, 172), (1.45, -26, 20, 190), (2.2, -2, 22, 186), (2.9, -26, 20, 190)), elbowR=key((0, -50, 8, 150), (0.72, -56, 6, 140), (1.45, -50, 8, 150), (2.2, -40, 14, 152), (2.9, -50, 8, 150))))
+# Brushing the snow off a headlight, bent down to it. A loop.
+M['scrape'] = dict(length=1.8, loop=True, tracks=dict(
+    hips=key((0, 0, -16, 88), (0.9, -2, -16, 87.5), (1.8, 0, -16, 88)), lean=key((0, 34), (0.9, 35), (1.8, 34)), bend=key((0, 22), (0.9, 24), (1.8, 22)), head=still(1.8, 40, 0),
+    handR=key((0, -20, 36, 84), (0.45, 0, 38, 90), (0.9, 10, 38, 82), (1.35, -6, 38, 76), (1.8, -20, 36, 84)), elbowR=still(1.8, -46, 10, 100), handL=still(1.8, 24, 28, 84), elbowL=still(1.8, 46, 0, 104)))
+# Looks up from the work, and straightens.
+M['look_up'] = dict(length=2.0, tracks=dict(
+    hips=key((0, 0, -16, 88), (0.5, 0, -16, 88), (1.5, 0, -1, 95), (2, 0, 0, 95)), lean=key((0, 34), (0.5, 32), (1.5, 4), (2, 2)), bend=key((0, 22), (0.5, 18), (1.5, 4), (2, 3)), head=key((0, 40, 0), (0.45, 4, 0), (1.5, 0, 0), (2, 0, 0)),
+    handR=key((0, -20, 36, 84), (0.5, -20, 34, 84), (1.5, -24, 6, 90), (2, -24, 3, 89)), elbowR=key((0, -46, 10, 100), (1.5, -40, -40, 108), (2, -40, -40, 108)), handL=key((0, 24, 28, 84), (1.5, 24, 6, 90), (2, 24, 3, 89)), elbowL=key((0, 46, 0, 104), (1.5, 40, -40, 108), (2, 40, -40, 108))))
+# Arms full of wood, dropped on the fire from half bent.
+M['feed_fire'] = dict(length=3.4, tracks=dict(
+    hips=key((0, 0, 0, 94), (0.9, 0, -14, 82), (1.7, 0, -15, 80), (2.4, 0, -10, 88), (3.4, 0, -3, 94)), lean=key((0, 4), (0.9, 30), (1.7, 32), (2.4, 14), (3.4, 4)), bend=key((0, 6), (0.9, 20), (1.7, 22), (3.4, 5)), head=key((0, 16, 0), (0.9, 34, 0), (1.6, 34, 0), (2.4, 10, 0), (3.4, 4, 0)),
+    handR=key((0, -14, 28, 104), (0.9, -14, 44, 62), (1.5, -14, 46, 56), (1.9, -30, 40, 74), (2.6, -32, 26, 104), (3.4, -26, 10, 92)), elbowR=key((0, -44, -6, 100), (1.5, -46, 10, 76), (3.4, -42, -30, 106)),
+    handL=key((0, 14, 28, 104), (0.9, 14, 44, 62), (1.5, 14, 46, 56), (1.9, 30, 40, 74), (2.6, 32, 26, 104), (3.4, 26, 10, 92)), elbowL=key((0, 44, -6, 100), (1.5, 46, 10, 76), (3.4, 42, -30, 106)),
+    kneeL=still(3.4, 22, 60, 50), kneeR=still(3.4, -22, 60, 50)))
+
+# ---------------------------------------------------------------- running. One time round is two steps, 230 cm
+
+def run():
+    n, foot, body = 12, [], []
+    # the foot: on the ground under the body going back, up behind, through, down in front. y, z, sole
+    path = [(0.00, 34, 10, 0), (0.12, 12, 9, 0), (0.24, -14, 11, 20), (0.36, -42, 20, 62), (0.50, -52, 44, 88), (0.64, -26, 50, 70), (0.76, 12, 38, 24), (0.88, 38, 22, -4), (1.00, 34, 10, 0)]
+    L = 0.70
+    def foot_at(shift, side):
+        rows = []
+        for i in range(17):
+            u = i / 16; w = (u + shift) % 1.0
+            for a, b in zip(path, path[1:]):
+                if a[0] <= w <= b[0]:
+                    k = (w - a[0]) / (b[0] - a[0]); rows.append((u * L, side * 8, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k)); break
+        rows[-1] = (L,) + rows[0][1:]
+        return [[round(v, 2) for v in r[:4]] for r in rows], [[round(r[0], 2), round(max(0, r[4]), 1)] for r in rows]
+    fl, sl = foot_at(0, 1); fr, sr = foot_at(0.5, -1)
+    q = L / 4
+    return dict(length=L, loop=True, stride=230, tracks=dict(
+        footL=fl, footR=fr, soleL=sl, soleR=sr, kneeL=still(L, 12, 70, 56), kneeR=still(L, -12, 70, 56),
+        hips=key((0, 0, 0, 89), (q, 0, 0, 93), (2 * q, 0, 0, 89), (3 * q, 0, 0, 93), (L, 0, 0, 89)), lean=still(L, 14), bend=still(L, 12), twist=key((0, 12), (2 * q, -12), (L, 12)), head=still(L, 6, 0),
+        handL=key((0, 22, -14, 104), (2 * q, 14, 30, 118), (L, 22, -14, 104)), elbowL=key((0, 40, -34, 116), (2 * q, 38, -10, 104), (L, 40, -34, 116)),
+        handR=key((0, -14, 30, 118), (2 * q, -22, -14, 104), (L, -14, 30, 118)), elbowR=key((0, -38, -10, 104), (2 * q, -40, -34, 116), (L, -38, -10, 104))))
+M['run'] = run()
+
+def reach(m, tracks):
+    """Where a hand is asked for further away than the arm is long, it goes as far as it gets: the key moves there, or a key is added."""
+    from check_game_moves import pose, FPS
+    for _ in range(40):
+        worst, at, side, got = 1.5, 0, '', None
+        for i in range(int(m['length'] * FPS) + 1):
+            f = pose(tracks, i / FPS)
+            for s in 'LR':
+                if f['over']['hand' + s] > worst and not any(r[1] for r in tracks['chest' + s]): worst, at, side, got = f['over']['hand' + s], i / FPS, s, f['ha' + s]
+        if not side: return
+        rows = tracks['hand' + side]; new = [round(v, 1) for v in got]
+        near = [r for r in rows if abs(r[0] - at) < 0.12]
+        if near: near[0][1:] = new
+        else: rows.append([round(at, 2), *new]); rows.sort()
+        if m.get('loop') and near and near[0] in (rows[0], rows[-1]): rows[0][1:] = new; rows[-1][1:] = new
+
+if __name__ == '__main__':
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'moves_moments.json')
+    rows = ['{', '"note": "Movements of the acted moments (WRMoments.cpp). Same format as moves.json. Written by tools/anim/make_moment_moves.py: change them there.",']
+    names = list(M)
+    for n in names:
+        m = M[n]; t = fill(m)
+        if not m.get('stride'): reach(m, t)
+        rows += ['"%s": {' % n, '"length": %s,' % m['length']]
+        if m.get('loop'): rows.append('"loop": true,')
+        if m.get('stride'): rows.append('"stride": %s,' % m['stride'])
+        rows.append('"tracks": {')
+        rows += ['"%s": %s%s' % (k, json.dumps(v, separators=(',', ':')), ',' if i < len(t) - 1 else '') for i, (k, v) in enumerate(t.items())]
+        rows += ['}', '}' + (',' if n != names[-1] else '')]
+    rows.append('}')
+    open(path, 'w', newline='\n').write('\n'.join(rows) + '\n'); json.load(open(path)); print('wrote', os.path.normpath(path), names)
