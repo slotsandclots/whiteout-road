@@ -87,6 +87,8 @@ Where the player stands and the cameras are in the script.
 | `gable`, `chimney`, `porch` | height of a pitched roof (none: flat); a chimney; how deep a porch is |
 | `door` | `y` along the front. With `open` the light of the room falls out: `cd`, `cone`, `aim`, `pitch` |
 
+A building with `"in": "<id>"` hangs on the prop group with that id and moves with it (the ferry at `coast`).
+
 ## `nights`
 
 Which scene shows which shelter (`camps` in `config.json`). In the car it is `night_car`: parked under the pines, no

@@ -43,7 +43,7 @@ struct FMoKey
 /** Something in somebody's hands, until they let go of it. */
 struct FMoProp
 {
-	enum EKind { Rifle, Can, Flare, Bag, Bar, Pot, Coats, Coat, SootCoat, PieBox, Fork, Bundle } Kind = Rifle;
+	enum EKind { Rifle, Can, Flare, Bag, Bar, Pot, Coats, Coat, SootCoat, PieBox, Fork, Bundle, Page, Glove } Kind = Rifle;
 	TWeakObjectPtr<USceneComponent> G;
 	float From = -1.e6f, DropT = 1.e6f;
 	FVector DropAt = FVector::ZeroVector;
@@ -575,6 +575,7 @@ void AWRDirector::StartMoment(const FString& EventId, const FString& Stage)
 void AWRDirector::EndMoment()
 {
 	bMomentOver = false;
+	EndEnding();
 	DouseFire(false);
 	if (!DousedStage.IsEmpty()) { DouseLamps(DousedStage, false); }
 	if (!Moment.IsValid()) { return; }
@@ -678,6 +679,11 @@ void AWRDirector::HoldProp(FMoPlayer* P, int32 Kind, float From, float DropT, co
 		AddShape(G, Sphere, FVector(-2, 0, 6), FRotator::ZeroRotator, FVector(0.24f, 0.5f, 0.2f), Cloth); AddShape(G, Sphere, FVector(-3, 17, 8), FRotator(0, 0, 14), FVector(0.21f, 0.24f, 0.21f), Cloth * 0.8f);
 		Box(G, FVector(4, -4, -5), FVector(3, 26, 22), Cloth * 0.9f, FRotator(8, 4, 0));
 	}
+	else if (Kind == FMoProp::Page) // a clipboard, tipped toward whoever reads it
+	{
+		Box(G, FVector(4, 0, 3), FVector(30, 22, 0.8f), Wood, FRotator(28, 0, 0)); Box(G, FVector(3.6f, 0, 3.7f), FVector(27, 20, 0.4f), FLinearColor(0.55f, 0.52f, 0.43f), FRotator(28, 0, 0));
+	}
+	else if (Kind == FMoProp::Glove) { AddShape(G, Sphere, FVector(1, 0, -5), FRotator::ZeroRotator, FVector(0.09f, 0.05f, 0.15f), Red); AddShape(G, Sphere, FVector(1, 5, -2), FRotator(0, 0, 30), FVector(0.045f, 0.035f, 0.09f), Red); }
 	else if (Kind == FMoProp::PieBox) { AddPieBox(G, FVector(4, 0, 2), 180.f, 2); }
 	else { AddShape(G, Cylinder, FVector(0, 0, 22), FRotator::ZeroRotator, FVector(0.022f, 0.022f, 0.62f), Steel); }
 	bCaptureSeq = bWas;
@@ -741,7 +747,7 @@ void AWRDirector::TickMoment(float Dt)
 				G->SetWorldLocationAndRotation(R, (bBoth ? L - R : (Base ? Hang : Low)).Rotation());
 			}
 			else if (H.Kind == FMoProp::PieBox) { G->SetWorldLocationAndRotation(L, FRotator(0, Yaw, 0)); }
-			else if (H.Kind == FMoProp::Bundle || H.Kind == FMoProp::Coats || H.Kind == FMoProp::Coat || H.Kind == FMoProp::SootCoat || (H.Kind == FMoProp::Bag && Doing && Doing->Name == TEXT("pick_up"))) { G->SetWorldLocationAndRotation((R + L) * 0.5f, FRotator(0, Yaw, 0)); }
+			else if (H.Kind == FMoProp::Page || H.Kind == FMoProp::Bundle || H.Kind == FMoProp::Coats || H.Kind == FMoProp::Coat || H.Kind == FMoProp::SootCoat || (H.Kind == FMoProp::Bag && Doing && Doing->Name == TEXT("pick_up"))) { G->SetWorldLocationAndRotation((R + L) * 0.5f, FRotator(0, Yaw, 0)); }
 			else if (H.Kind == FMoProp::Bar && Base) { G->SetWorldLocationAndRotation(R, FRotationMatrix::MakeFromZ(R - Base->GetBoneLocation(TEXT("lowerarm_r")) + FVector(0, 0, 14)).Rotator()); }
 			else { G->SetWorldLocationAndRotation(R, FRotator(0, Yaw, 0)); }
 		}
@@ -925,6 +931,20 @@ void AWRDirector::SwingDoor(FWRSequence& S, float Open, float Shut)
 	MoSlide(S, Door, Shut, Shut + 1.1f, At, At, FRotator(0, 84, 0), FRotator::ZeroRotator);
 }
 
+/** The door is the moment's own, because it opens. */
+void AWRDirector::DinerDoor()
+{
+	const FLinearColor Frame(0.3f, 0.31f, 0.33f);
+	USceneComponent* Door = AddGroup(Root, Stages[TEXT("diner")].Origin + FVector(91, 0, 0));
+	SeqNamed.Add(TEXT("door"), Door);
+	if (!DinerModel(Door, TEXT("Door"), FVector::ZeroVector))
+	{
+		Box(Door, FVector(4, 0, 107), FVector(8, 5, 214), Frame); Box(Door, FVector(90, 0, 107), FVector(8, 5, 214), Frame);
+		Box(Door, FVector(47, 0, 210), FVector(94, 5, 8), Frame); Box(Door, FVector(47, 0, 14), FVector(94, 5, 28), Frame);
+		Box(Door, FVector(47, 0, 100), FVector(94, 7, 5), Frame);
+	}
+}
+
 void AWRDirector::DinerIntro(FWRSequence& S)
 {
 	FWRMoment& M = *Moment;
@@ -936,16 +956,7 @@ void AWRDirector::DinerIntro(FWRSequence& S)
 	const float Bell = 9.f, Over = 13.8f, Kid = 17.4f, Table = bKid ? Kid + 6.6f : Kid;
 	S.Length = Table + 1.9f;
 
-	// the door is the moment's own, because it opens
-	const FLinearColor Frame(0.3f, 0.31f, 0.33f);
-	USceneComponent* Door = AddGroup(Root, O + FVector(91, 0, 0));
-	SeqNamed.Add(TEXT("door"), Door);
-	if (!DinerModel(Door, TEXT("Door"), FVector::ZeroVector))
-	{
-		Box(Door, FVector(4, 0, 107), FVector(8, 5, 214), Frame); Box(Door, FVector(90, 0, 107), FVector(8, 5, 214), Frame);
-		Box(Door, FVector(47, 0, 210), FVector(94, 5, 8), Frame); Box(Door, FVector(47, 0, 14), FVector(94, 5, 28), Frame);
-		Box(Door, FVector(47, 0, 100), FVector(94, 7, 5), Frame);
-	}
+	DinerDoor();
 	SwingDoor(S, Bell - 0.3f, Bell + 3.4f);
 
 	// the table is laid already, for one more than they are
@@ -2594,6 +2605,17 @@ USceneComponent* AWRDirector::AddChair(const FVector& At, bool bName)
 	return C;
 }
 
+/** The clerk's candle, the one light in the hall that stays. */
+void AWRDirector::AddCandle(const FVector& At)
+{
+	USceneComponent* Candle = AddGroup(Root, At);
+	SeqNamed.Add(TEXT("candle"), Candle);
+	AddShape(Candle, Cylinder, FVector(0, 0, 0.6f), FRotator::ZeroRotator, FVector(0.11f, 0.11f, 0.012f), FLinearColor(0.2f, 0.2f, 0.2f));
+	AddShape(Candle, Cylinder, FVector(0, 0, 6), FRotator::ZeroRotator, FVector(0.028f, 0.028f, 0.11f), FLinearColor(0.7f, 0.66f, 0.52f));
+	AddShape(Candle, Sphere, FVector(0, 0, 14), FRotator::ZeroRotator, FVector(0.014f, 0.014f, 0.036f), FLinearColor(1.f, 0.62f, 0.22f) * 9.f, true);
+	AddPointLight(Candle, FVector(0, 0, 20), FLinearColor(1.f, 0.6f, 0.26f), 12.f, 1300.f, true);
+}
+
 void AWRDirector::HallIntro(FWRSequence& S)
 {
 	FWRMoment& M = *Moment;
@@ -2614,12 +2636,7 @@ void AWRDirector::HallIntro(FWRSequence& S)
 		AddChair(O + HaSeat(i));
 	}
 	// the candle is the only light that stays
-	USceneComponent* Candle = AddGroup(Root, O + HaCandle);
-	SeqNamed.Add(TEXT("candle"), Candle);
-	AddShape(Candle, Cylinder, FVector(0, 0, 0.6f), FRotator::ZeroRotator, FVector(0.11f, 0.11f, 0.012f), FLinearColor(0.2f, 0.2f, 0.2f));
-	AddShape(Candle, Cylinder, FVector(0, 0, 6), FRotator::ZeroRotator, FVector(0.028f, 0.028f, 0.11f), FLinearColor(0.7f, 0.66f, 0.52f));
-	AddShape(Candle, Sphere, FVector(0, 0, 14), FRotator::ZeroRotator, FVector(0.014f, 0.014f, 0.036f), FLinearColor(1.f, 0.62f, 0.22f) * 9.f, true);
-	AddPointLight(Candle, FVector(0, 0, 20), FLinearColor(1.f, 0.6f, 0.26f), 12.f, 1300.f, true);
+	AddCandle(O + HaCandle);
 
 	for (int32 i = 0; i < 7; ++i)
 	{
@@ -3226,6 +3243,8 @@ void AWRDirector::BoxOutcome(FWRSequence& S, const FVector& C, const FString& Ch
 
 #include "WRNights.inl"
 #include "WRBridge.inl"
+
+#include "WREndings.inl"
 
 // ------------------------------------------------------------------ how an event begins
 

@@ -282,7 +282,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	if (bEnding) { RecordRun(); }
 	bEndingLayout = bEnding;
-	const bool bFail = bEnding && S.Stage != TEXT("coast");
+	const bool bFail = bEnding && S.Stage != TEXT("coast") && !ShowsEnding();
 
 	int32 Shot = (ShotFlip++ % 2) ? 3 : 0;
 	if (Stage != CurStage) { Shot = 0; ShotFlip = 1; }
@@ -300,11 +300,12 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	if (Far && Far->bWatched && !bEnding && Cine != TEXT("death") && bTenseNow) { Shot = 9; } // past the end: RestShot takes the last one
 
 	SetWeatherLook();
+	if (ShowsEnding() && S.Result == TEXT("everybody_answers")) { SnowTarget = 0.f; } // it has stopped
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
 
 	// a moment that is over leaves the set on the cut, or in the black between two places (ApplyStage)
-	const bool bOver = !PropsEvent.IsEmpty() && (!Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent);
+	const bool bOver = PropsAreOld();
 	if (bOver && (bImmediate || CurStage.IsEmpty() || Stage == CurStage)) { ClearSeqProps(); }
 	const bool bNewHold = Hold.IsSet() || NextHold.IsSet();
 	if (bImmediate || CurStage.IsEmpty())
@@ -1010,7 +1011,7 @@ void AWRDirector::ApplyStage()
 {
 	FitToCar(CurStage);
 	Hold = NextHold;
-	if (!PropsEvent.IsEmpty() && (CurStage != MomentStage || !Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent)) { ClearSeqProps(); }
+	if (PropsAreOld() || (!PropsEvent.IsEmpty() && CurStage != MomentStage)) { ClearSeqProps(); }
 	const FWRStageDef& D = Stages[CurStage];
 	if (CarRoot)
 	{
@@ -1247,7 +1248,7 @@ void AWRDirector::UpdateSnow(float Dt)
 	// the thick air of the blizzard is outside: with the lens in a room it stays as the scene asks for, from one frame to the next, so that a cut is a cut
 	FBox House(ForceInit); // all its rooms together: under a hole in the roof is still inside
 	if (Within) { for (const FBox& Room : Within->Dry) { House += Room; } }
-	if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { House += Room; } }
+	if (Seq.IsValid() || ShowsEnding()) { for (const FBox& Room : SnowDry) { House += Room; } }
 	bool bRoom = House.IsValid && House.IsInside(CamPos);
 	if (const USceneComponent* Bus = Seq.IsValid() ? SnowBus.Get() : nullptr)
 	{
@@ -1291,7 +1292,7 @@ void AWRDirector::UpdateSnow(float Dt)
 			if (FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f) { P = FVector(0, 0, -10000); }
 		}
 		if (Within) { for (const FBox& Room : Within->Dry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
-		if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
+		if (Seq.IsValid() || ShowsEnding()) { for (const FBox& Room : SnowDry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
 		if (bSoft && i < Active && P.Z > -9000.f)
 		{
 			// nothing right in front of the lens; further off, small, and longer the faster it goes past
