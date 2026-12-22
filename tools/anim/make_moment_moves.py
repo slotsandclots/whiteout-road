@@ -691,6 +691,13 @@ M['sled_haul'] = dict(length=1.8, loop=True, tracks=dict(hips=key((0, 0, -8, 86)
 # In the water to the chest: both arms out over the edge, pulling, slipping back. A loop. The ice is at 118.
 M['sled_cling'] = dict(length=1.6, loop=True, tracks=dict(hips=key((0, 0, 0, 94), (0.6, 0, 3, 99), (1.6, 0, 0, 94)), lean=key((0, 14), (0.6, 20), (1.6, 14)), bend=still(1.6, 10), head=key((0, -16, -6), (0.8, -20, 8), (1.6, -16, -6)),
     handL=key((0, 22, 50, 122), (0.5, 24, 58, 122), (1.0, 22, 44, 121), (1.6, 22, 50, 122)), elbowL=still(1.6, 42, 24, 122), handR=key((0, -22, 48, 122), (0.4, -22, 40, 121), (1.1, -24, 58, 122), (1.6, -22, 48, 122)), elbowR=still(1.6, -42, 24, 122)))
+# Half out of the water on the belly: the legs still hang in the hole, both arms straight out ahead to whoever pulls. A loop.
+M['sled_out'] = dict(length=2.4, loop=True, tracks=dict({k: still(2.4, *v[-1][1:]) for k, v in M['fall_face']['tracks'].items()}, twist=key((0, -4), (1.2, 4), (2.4, -4)), head=key((0, -22, -6), (1.2, -28, 6), (2.4, -22, -6)),
+    handL=still(2.4, 11, 120, 12), elbowL=still(2.4, 24, 98, 10), handR=still(2.4, -11, 120, 12), elbowR=still(2.4, -24, 98, 10),
+    kneeL=still(2.4, 14, -8, -2), kneeR=still(2.4, -14, -8, -2), footL=key((0, 12, -16, -36), (1.2, 12, -8, -36), (2.4, 12, -16, -36)), footR=key((0, -12, -8, -36), (1.2, -12, -16, -36), (2.4, -12, -8, -36))))
+# On the belly at the other end of it: both hands round their wrists, and pulling. A loop.
+M['sled_grip'] = dict(length=2.4, loop=True, tracks=dict({k: still(2.4, *v[-1][1:]) for k, v in M['fall_face']['tracks'].items()}, twist=key((0, 4), (1.2, -4), (2.4, 4)), head=still(2.4, -26, 0),
+    handL=still(2.4, 11, 122, 15), elbowL=still(2.4, 26, 98, 12), handR=still(2.4, -11, 122, 15), elbowR=still(2.4, -26, 98, 12)))
 # A hook on a line, swung back past the side and thrown out over the ice. It leaves the hand at 1.3 s. Holds.
 M['sled_throw'] = dict(length=2.4, tracks=dict(hips=key((0, 0, 0, 93), (0.8, -3, -10, 90), (1.3, 2, 8, 92), (2.4, 0, 6, 93)), lean=key((0, 4), (0.8, -8), (1.3, 14), (2.4, 8)), twist=key((0, 0), (0.8, 34), (1.3, -18), (2.4, -8)), head=key((0, 0, 0), (0.8, 0, -18), (1.3, 0, 8), (2.4, 2, 4)),
     handR=key((0, -26, 12, 92), (0.4, -30, -14, 88), (0.8, -36, -30, 120), (1.1, -28, 8, 172), (1.3, -18, 46, 160), (1.7, -8, 50, 112), (2.4, -10, 44, 104)), elbowR=key((0, -44, -12, 108), (0.7, -58, -18, 122), (1.3, -44, 16, 146), (2.4, -40, 16, 106)), handL=key((0, 18, 26, 96), (0.8, 30, 40, 120), (2.4, 10, 36, 100)), elbowL=still(2.4, 42, 6, 108),
