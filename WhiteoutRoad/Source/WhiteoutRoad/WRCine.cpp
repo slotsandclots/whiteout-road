@@ -606,7 +606,7 @@ void AWRDirector::PlaySequence(TSharedPtr<FWRSequence> InSeq)
 {
 	Seq = InSeq;
 	bTextCut = false;
-	SeqTime = SeqOver = 0.f; SeqSubLeft = 0.f; SeqSubNow.Reset();
+	SeqTime = SeqOver = 0.f; SeqSubLeft = 0.f; SeqSubNow.Reset(); bSeqVoiced = bSeqListen = false;
 	SeqFade = 1.f;
 	NextHold = Seq->During;
 	OnScreenChanged(true);
@@ -655,7 +655,7 @@ void AWRDirector::SkipSequence()
 	for (FWRSeqCue& C : Seq->Cues) { if (!C.bDone && !C.bSound && C.Fn) { C.Fn(); } C.bDone = true; }
 	TArray<FString> Rest;
 	for (const FWRSeqSub& Sub : Seq->Subs) { bTextCut = bTextCut || !Sub.bStarted; if (!Sub.bStarted) { Rest.Add(Sub.Line.Text); } }
-	if (Seq->bPage && Rest.Num()) { SoundSkipLines(Rest); }
+	if (Seq->bPage) { SoundSkipLines(Rest); } // also what was waiting for the end of the last line
 	bTextCut = bTextCut || SeqSubLeft > 0.5f;
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
 	EndTalk();
@@ -685,9 +685,9 @@ void AWRDirector::FinishSequence()
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' finished. Screen: '%s'."), *Name, *Game->GetScreen().Title);
 }
 
-FString AWRDirector::GetSeqSubtitle() const
+FString AWRDirector::GetSeqSubtitle(bool bSubtitles) const
 {
-	if (!Seq.IsValid()) { return FString(); }
+	if (!Seq.IsValid() || (!bSubtitles && bSeqVoiced && Seq->bPage)) { return FString(); }
 	return SeqSubLeft > 0.f ? SeqSubNow : FString();
 }
 
@@ -730,6 +730,7 @@ void AWRDirector::TickSequence(float Dt)
 			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, (Sub.File.IsEmpty() ? 1.f : 1.6f) * VoiceTrim(Sub.Who.IsEmpty() ? Sub.Line.Speaker : Sub.Who), Side, Away) : 0.f;
 			FString Said = Sub.Line.Text; Said.Split(TEXT(": "), nullptr, &Said);
 			BeginTalk(Lips, File, Said);
+			bSeqVoiced = Voice > 0.f; bSeqListen = Sub.bListen;
 			// a marked line has no quotation marks to show that somebody says it: put the name in front, unless the intro has done so
 			const FString Who = Sub.Line.bDialogue && Said == Sub.Line.Text && !Sub.Line.Text.StartsWith(TEXT("\"")) ? GetSpeakerLabel(Sub.Line.Speaker) : FString();
 			SeqSubNow = Who.IsEmpty() ? Sub.Line.Text : Who + TEXT(": ") + Sub.Line.Text;
@@ -749,7 +750,8 @@ void AWRDirector::TickSequence(float Dt)
 	for (int32 i = 0; i < S.Cams.Num(); ++i) { if (T >= S.Cams[i].T) { Cur = i; } }
 	if (Cur != INDEX_NONE)
 	{
-		const FWRSeqCam& C = S.Cams[Cur];
+		const bool bOther = bSeqListen && S.Listen.Num() && Cur == S.Cams.Num() - 1;
+		const FWRSeqCam& C = bOther ? S.Listen[0] : S.Cams[Cur];
 		const float End = S.Cams.IsValidIndex(Cur + 1) ? S.Cams[Cur + 1].T : S.Length;
 		float A = FMath::Clamp((T - C.T - C.Wait) / FMath::Max(0.01f, End - C.T - C.Wait), 0.f, 1.f);
 		if (C.bSettle) { A = 1.f - FMath::Square(1.f - A); }
@@ -774,6 +776,7 @@ void AWRDirector::TickSequence(float Dt)
 		SeqFocus = C.Focus1 > 0.f ? FMath::Lerp(C.Focus, C.Focus1, Smooth((T - C.T - C.FocusAt) / 0.8f)) : C.Focus;
 		if (const USkeletalMeshComponent* Who = C.Track.IsEmpty() ? nullptr : RealBase.FindRef(C.Track).Get()) { SeqFocus = FMath::Max(40.f, (float)FVector::DotProduct(Who->GetBoneLocation(TEXT("head")) - SeqCamPos, SeqCamRot.Vector())); }
 		SeqStop = C.Stop;
+		if (bOther) { Cur = S.Cams.Num(); } // a picture of its own
 		if (Cur != SeqCamWas)
 		{
 			// a real cut, not a shot that goes on: say so, or the engine leaves out for one picture whatever was hidden in the last shot (a head, say)

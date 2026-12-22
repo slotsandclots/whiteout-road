@@ -325,7 +325,7 @@ void SWRHud::OnNewScreen()
 		EndQueue.Reset(); EndIdx = 0; EndLeft = 0.f; bEndVoiced = false;
 		if (S.Type == EWRScreenType::Ending) { QueueEnding(0); }
 		// a staged sequence that already spoke this screen's text: go straight to the choices
-		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = true; bSkipped = D->WasTextCut(); bAlreadySaid = !bSkipped; DoneClock = 1.f; EndQueue.Reset(); }
+		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = true; bSkipped = D->WasTextCut(); bAlreadySaid = !bSkipped; DoneClock = bSkipped ? 0.25f : 0.f; EndQueue.Reset(); }
 		bWasBusy = D && D->IsBusy();
 		if (S.Type == EWRScreenType::Ration)
 		{
@@ -487,7 +487,7 @@ void SWRHud::Rebuild()
 			[
 				SNew(STextBlock).Font(Outlined(SeqSize)).AutoWrapText(true).Justification(ETextJustify::Center)
 				.ShadowOffset(FVector2D(1.5f, 2.f)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.9f)).ColorAndOpacity(ColText)
-				.Text_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return FText::FromString(D ? D->GetSeqSubtitle() : FString()); })
+				.Text_Lambda([this, Dir]() { const AWRDirector* D = Dir.Get(); return FText::FromString(D ? D->GetSeqSubtitle(bSubtitles) : FString()); })
 			]
 		];
 		if (Dir->IsSequencePlaying())

@@ -96,7 +96,7 @@ for (const [id, o] of Object.entries(data.openings)) {
   for (const [key, marks] of Object.entries(t.scenes)) {
     const [id, choice] = key.split('/'), ev = events.find(e => e.id === id), from = ev && (choice ? ev.choices.find(c => c.id === choice) : ev), most = Math.max(0, ...Object.keys(cuts).filter(k => k === key || (choice && k.startsWith(key + '/'))).map(k => cuts[k][3].length));
     if (!from) { errs.push(`talk: there is no scene ${key}`); continue; }
-    const said = JSON.stringify(choice ? from.outcomes.map(o => o.text) : [from.text, from.openers, from.opener]);
+    const said = JSON.stringify(choice ? from.outcomes.map(o => o.text) : { ...from, choices: 0 });
     for (const [words, cut] of marks) { if (!said.includes(JSON.stringify(words).slice(1, -1)) && !said.includes('"@' + words + ' ')) errs.push(`talk ${key}: nobody says "${words}"`); if (cut >= most) errs.push(`talk ${key}: the scene has no cut ${cut}`); }
   }
 }
