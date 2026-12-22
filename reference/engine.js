@@ -110,6 +110,7 @@ class Game {
         case 'actorFlaw': ok = !!ctx.actor && this.P(ctx.actor).flaw === v; break;
         case 'noActorFlaw': ok = !ctx.actor || this.P(ctx.actor).flaw !== v; break;
         case 'item': ok = !!S.items[v]; break;
+        case 'noItem': ok = !S.items[v]; break;
         case 'res': ok = Object.entries(v).every(([r, n]) => S.res[r] >= n); break;
         case 'resMax': ok = Object.entries(v).every(([r, n]) => S.res[r] <= n); break;
         case 'minScav': ok = scav.length >= v; break;
@@ -743,7 +744,7 @@ class Game {
     // who turns up depends on the newest mark this event answers; "because" reminds the player what it was
     let because = null, opener = null;
     if (ev.answers) {
-      const m = S.marks.slice().reverse().find(x => !x.came && ev.answers.some(a => a.mark === x.id));
+      const m = S.marks.slice().reverse().find(x => { const a = !x.came && ev.answers.find(q => q.mark === x.id); return a && (!a.chance || this.rand() < a.chance); }); // some of them only sometimes
       if (m) { const a = ev.answers.find(q => q.mark === m.id); ctx.mark = m.id; because = this.because(m); opener = a.text || null; if (ctx.mark.startsWith('left')) ctx.met = this.P(S.metBehind).name; else ctx.met = a.met || ''; ctx.friend = a.friend; ctx.voice = a.voice; for (const f of a.flags || []) S.flags[f] = true; }
     }
     if (ev.hears === 'left') { // one of them is heard, from wherever they are: they can speak and be named, but they are not here

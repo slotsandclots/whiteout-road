@@ -9646,7 +9646,8 @@
             "@you Give me your hand! Where'd she go? Her bag's still here."
           ]
         },
-        "voice": "paramedic"
+        "voice": "paramedic",
+        "chance": 0.5
       },
       {
         "mark": "vetHelped",
@@ -9671,7 +9672,8 @@
             "@you Grab my hand! Where is she? Why are the dogs all looking at the water?"
           ]
         },
-        "voice": "vet"
+        "voice": "vet",
+        "chance": 0.5
       },
       {
         "mark": "diggerHelped",
@@ -9696,7 +9698,8 @@
             "@you Take my hand! Where is he? There's only the shovel."
           ]
         },
-        "voice": "digger"
+        "voice": "digger",
+        "chance": 0.5
       },
       {
         "mark": "hunterHelped",
@@ -9721,7 +9724,8 @@
             "@you Reach! Reach for me! Where is he?"
           ]
         },
-        "voice": "hunter"
+        "voice": "hunter",
+        "chance": 0.5
       },
       {
         "mark": "hamHelped",
@@ -9746,7 +9750,8 @@
             "@you Give me your hand! Where is she? The radio's still talking."
           ]
         },
-        "voice": "ham"
+        "voice": "ham",
+        "chance": 0.5
       },
       {
         "mark": "ringerHelped",
@@ -9771,7 +9776,8 @@
             "@you Give me your hand! Keep yelling! Where are you? Keep yelling!"
           ]
         },
-        "voice": "ringer"
+        "voice": "ringer",
+        "chance": 0.5
       }
     ],
     "text": [
