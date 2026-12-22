@@ -20,7 +20,15 @@ While they are trapped, people (`needsFreed`) are not seen, only heard: Gus and 
 
 The player has not met anyone yet, so the last view stays low and shows the people where the next screen describes them.
 
-## The Checkpoint (about 40 s)
+## The Checkpoint (about 70 s)
+
+**As built (no narrator).** The list below is the first plan, kept for the pictures; the words are now these, in `data/intro_checkpoint.json` and `data/radio_lines.json`:
+
+1. The line: a loudspeaker says that the bridge is closed.
+2. The window: a woman and Dale, in the next car, talk about asking the soldier again. He taps the roof: "Twenty minutes." Dale: "You said that at noon!"
+3. The lights die, engines start. "Are we moving?" "No. They are."
+4. The trucks: Lucille sees that they drive without lights. Holt shouts for them. A hand shuts the canvas.
+5. The ring: Toby, "There's nobody on the gate." Holt, "They're coming back. They know I'm here." Then his radio, then the horn.
 
 | Time | Camera | Action | Light | Sound | Text |
 | --- | --- | --- | --- | --- | --- |

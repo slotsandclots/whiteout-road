@@ -20,8 +20,12 @@
     "checkpoint": {
       "length": 60,
       "lines": [
-        { "id": "checkpoint_soldier", "label": "Soldier", "start": 0, "pauseAfter": 0, "text": "Twenty minutes.", "voice": "am_adam", "pace": 1.12, "fx": "glass" },
-        { "id": "checkpoint_radio", "start": 30, "pauseAfter": 0, "text": "...hold all civilian traffic. Do not tell them why. Repeat, do not...", "end": "dead",
+        { "id": "checkpoint_tannoy", "label": "Loudspeaker", "start": 0, "pauseAfter": 1, "text": "Tamsin Bridge is closed. Turn off your engines and stay in your vehicles. You will be called.", "pace": 1.12, "fx": "tannoy" },
+        { "id": "checkpoint_ask", "label": "Woman", "start": 10, "pauseAfter": 0, "text": "Ask him again.", "voice": "af", "pace": 0.95, "fx": "glass" },
+        { "id": "checkpoint_asked", "label": "Dale", "start": 12, "pauseAfter": 0, "text": "I've asked him four times.", "voice": "am_adam", "pace": 1.02, "fx": "glass" },
+        { "id": "checkpoint_soldier", "label": "Soldier", "start": 16, "pauseAfter": 0, "text": "Twenty minutes.", "voice": "am_michael", "pace": 1.12, "fx": "glass" },
+        { "id": "checkpoint_noon", "label": "Dale", "start": 19, "pauseAfter": 0, "text": "You said that at noon!", "voice": "am_adam", "pace": 0.98, "fx": "glass" },
+        { "id": "checkpoint_radio", "start": 50, "pauseAfter": 0, "text": "...hold all civilian traffic. Do not tell them why. Repeat, do not...", "end": "dead",
           "drop": [ { "word": "civilian", "len": 0.16, "kind": "flutter" }, { "word": "Repeat", "len": 0.18, "kind": "static" } ] }
       ]
     },
