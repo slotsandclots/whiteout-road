@@ -100,7 +100,7 @@ async function draw(A) {
   const res = [];
   for (const t of String(V.t).split(',').map(Number)) {
     const dir = [-.88, .475, 0], sp = (110 + 330 * V.snow) * (1 + 1.5 * V.gust) * (1 - .94 * V.calm) * V.blow, go = [dir[0] * sp - V.ride, dir[1] * sp, 0], sink = (105 + 30 * V.snow) * (1 - .4 * V.calm);
-    const air = [.018, .026, .05].map(x => x * 2.2 * V.haze), base = V.fog * 4.8 * V.storm * .5 / 1000, power = V.snow * Math.min(1.6, Math.max(.2, V.fog / .055)), thick = V.old ? 0 : power * V.storm * V.banks, past = [go[0], go[1], -sink];
+    const air = [.018, .026, .05].map(x => x * (V.old ? 2.2 : 1.4) * V.haze), base = V.fog * 4.8 * V.storm * .5 / 1000, power = V.snow * Math.min(1.6, Math.max(.2, V.fog / .055)), thick = V.old ? 0 : power * V.storm * V.banks, past = [go[0], go[1], -sink];
     const set = p => { g.useProgram(p); const f = (n, v) => { const l = g.getUniformLocation(p, n); if (l) Array.isArray(v) ? g.uniform3fv(l, v) : g.uniform1f(l, v); };
       f('Eye', eye); f('Blow', go.map(x => x * (t + 20))); f('Dir', dir); f('Fwd', fwd); f('Right', right); f('UpV', up); f('Air', air); f('Go', past); f('Fall', sink * (t + 20)); f('T', t); f('Gust', V.gust); f('Tan', Math.tan(V.fov * Math.PI / 360) * V.h / V.w); f('Asp', V.w / V.h); f('Pixel', 1.1 * Math.tan(V.fov * Math.PI / 360) / V.w); f('Banks', .11 * thick * (1 + .4 * V.gust + .9 * V.calm)); f('Low', .05 * thick * (1 + .8 * V.gust)); f('Base', base); f('Glow0', V.old ? 0 : V.near); f('Lamps', V.lamps); f('Expo', V.expo); return f; };
     g.viewport(0, 0, V.w, V.h); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.disable(g.BLEND); g.enable(g.DEPTH_TEST); g.depthFunc(g.ALWAYS); g.depthMask(true);
