@@ -1,0 +1,216 @@
+{
+ "note": "The wreck scene in one step. Noble (Dec 22, 20:15 UTC) on old against new: \"better\". The shouted lines are in shout.json. The stumbles are only in the recording, not in the subtitles.",
+ "refs": {
+  "player": "player.wav",
+  "walt": "walt.wav",
+  "mara": "mara.wav",
+  "dale": "dale.wav",
+  "irene": "irene.wav",
+  "vivian": "vivian.wav",
+  "toby": "toby.wav",
+  "radio": "radio.wav",
+  "townsman": "townsman.wav",
+  "waitress": "waitress.wav",
+  "kid": "kid.wav"
+ },
+ "jobs": [
+  {
+   "id": "talk_toby_like_this",
+   "who": "toby",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Is it, um... is it always like this up here?",
+   "direction": "A shy high school boy on a bus in a storm, half turned to the old woman beside him, trying to sound casual. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_irene_forty_years",
+   "who": "irene",
+   "voice_text": "American woman of 67, a diner cook, warm, lived-in, slightly cracked voice.",
+   "text": "Forty winters, hon. No. No... not like this.",
+   "direction": "An old diner cook smiling at a nervous boy, then looking out of the window and losing the smile halfway through. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_dale_too_fast",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "He's going too fast.",
+   "direction": "A big man gripping the seat in front of him, under his breath, to nobody. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -20,
+   "direct": true
+  },
+  {
+   "id": "talk_toby_take_hand",
+   "who": "toby",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "Here. Here, take my hand.",
+   "direction": "A shy high school boy out of breath, reaching down to pull a grown-up out of a wreck. Steady because he has to be. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_toby_didnt_touch",
+   "who": "toby",
+   "voice_text": "American boy of 16, warm young male voice, medium low, soft-spoken and shy, plain Midwestern accent. Sounds like a high school sophomore.",
+   "text": "I... I didn't touch it.",
+   "direction": "A shy high school boy, quick and low, scared he is about to be blamed. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_mara_feel_hands",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "Hey. Hey, you, in the belt. Can you feel your hands?",
+   "direction": "A nurse crawling through a wreck to somebody hanging in a seat belt, out of breath, keeping her voice down so they don't panic. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_mara_unclip",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "Good. Okay, good. Then unclip it, and come on.",
+   "direction": "The same nurse lets out a breath she was holding, then hurries them. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_dale_what",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "Do not stop for what?",
+   "direction": "A winded man snapping at a car radio that has just cut out. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_vivian_case",
+   "who": "vivian",
+   "voice_text": "American woman of 41, polished, smooth, expensive-sounding low voice.",
+   "text": "I have it. Nobody touches the case.",
+   "direction": "A woman in shock, hugging a case to her chest, shivering, talking too fast. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_mara_count",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "Three... four... five.",
+   "direction": "A nurse counting people in the snow under her breath, looking for the next one each time, slower and slower. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -20,
+   "direct": true
+  },
+  {
+   "id": "talk_mara_forty_one",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "There were... there were eleven of us.",
+   "direction": "A nurse in the snow who has just counted the living and come up short. She can hardly get it out. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_irene_driver",
+   "who": "irene",
+   "voice_text": "American woman of 67, a diner cook, warm, lived-in, slightly cracked voice.",
+   "text": "I'm all right, I'm all right. Where's the driver?",
+   "direction": "An old woman helped to her feet, panting, pushing the hands away, then remembering him. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_dale_wheel",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "Behind the wheel. Leave him there.",
+   "direction": "A big man with his back turned, breathing hard, not looking at anybody. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_mara_breathing",
+   "who": "mara",
+   "voice_text": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+   "text": "He's breathing. He's... his legs are caught.",
+   "direction": "A nurse leaning into a crushed driver's cab, two fingers on a neck, breathless with relief until she looks down. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "talk_irene_turn_on",
+   "who": "irene",
+   "voice_text": "American woman of 67, a diner cook, warm, lived-in, slightly cracked voice.",
+   "text": "Turn it back on.",
+   "direction": "An old woman staring at a dead radio, barely louder than a breath, begging. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -20,
+   "direct": true
+  },
+  {
+   "id": "talk_vivian_lights",
+   "who": "vivian",
+   "voice_text": "American woman of 41, polished, smooth, expensive-sounding low voice.",
+   "text": "Lights. Down there.",
+   "direction": "A woman who sees headlights in the dark. She nearly doesn't say it. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -21,
+   "direct": true
+  },
+  {
+   "id": "talk_dale_nobody_wave",
+   "who": "dale",
+   "voice_text": "Big American man of 45, a hunting guide, loud chest voice, blunt, rough edges.",
+   "text": "Nobody wave.",
+   "direction": "A hunter who has seen something he doesn't like. Quiet, flat, hardly moving his mouth. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -21,
+   "direct": true
+  },
+  {
+   "id": "wreck_1",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "Repeat, this is not a drill. All units on Route nine, stand by.",
+   "direction": "A county dispatcher at hour twenty of a shift, talking fast into a desk microphone, tired, with people shouting behind her. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "wreck_2",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "Ongoing situation north of the pass. Do not, repeat, do not stop for.",
+   "direction": "A county dispatcher reading from a paper she does not want to read, swallowing before the second sentence. She is cut off. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "wreck_3",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "County Four, County Four, what's your count? County Four?",
+   "direction": "A county dispatcher calling a friend who no longer answers, worse each time. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "wreck_4",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "Residents are asked to remain calm and stay with their vehicles.",
+   "direction": "A county dispatcher reading the same notice for the fiftieth time, worn flat, a small sigh first. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  },
+  {
+   "id": "wreck_5",
+   "who": "radio",
+   "voice_text": "American woman of about 40, an emergency announcer, clear, level, official voice.",
+   "text": "Ongoing situation. We are no longer able to.",
+   "direction": "A county dispatcher whose voice gives out as she reads. She stops. It is a real moment caught on a microphone, not a performance: uneven, breathing, no announcer clarity.",
+   "dbfs": -17,
+   "direct": true
+  }
+ ]
+}

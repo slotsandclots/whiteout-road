@@ -10,6 +10,7 @@ Writes dry mono WAV files:
   acted/   the delivery, <id>_<take>.wav
   spoken/  the same in the person's voice, <id>_<take>.wav
   best/    the best take of each line, <id>.wav
+  vectors.npz  the measured voice of every take and of every person, to compare takes with each other
   report.csv  every take: closeness to the own voice and to the nearest other one, letters per second, whether it was chosen
 A take is good when it is closer to its own voice than to anybody else's and has a believable speed. Lines without a good take are
 tried again, up to --takes. A job with every_take gets every take; --all-takes does that for the whole list.
@@ -95,13 +96,17 @@ def close(x, y):
     return float(torch.nn.functional.cosine_similarity(x.float().flatten(), y.float().flatten(), dim=0))
 
 
+def plain(x):
+    return x.float().flatten().cpu().numpy()
+
+
 def act(model, batch, _, limit):
     return model.generate_voice_design(text=[j["text"] for j in batch], language=["English"] * len(batch),
                                        instruct=[f"{j['direction']} {j['voice_text']}" for j in batch], max_new_tokens=limit)
 
 
 design = {w: dict(d, voice_text=d["voice"]) for w, d in plan.get("design", {}).items()}
-rows, best, left = {}, {}, jobs
+rows, best, left, vectors = {}, {}, jobs, {}
 for take in range(1, a.takes + 1):
     if not left:
         break
@@ -130,12 +135,14 @@ for take in range(1, a.takes + 1):
         return model.generate_voice_clone(text=[j["text"] for j in batch], language=["English"] * len(batch), voice_clone_prompt=prompts, max_new_tokens=limit)
 
     run(f"spoken {take}", [(out("spoken", f"{j['id']}_{take}"), j) for j in left if not j.get("direct")], speak)
+    vectors.update({"voice:" + w: plain(v) for w, v in voices.items()})
     again = []
     for j in left:
         path = out(kind(j), f"{j['id']}_{take}")
         info = sf.info(path)
         speed = len(j["text"]) / (info.frames / info.samplerate)
         e = speaker(path)
+        vectors[f"{j['id']}_{take}"] = plain(e)
         own = close(e, voices[j["who"]])
         # tries for the same person are not rivals of each other
         rivals = {w: close(e, v) for w, v in voices.items() if w.split("_")[0] != j["who"].split("_")[0]}
@@ -154,6 +161,7 @@ for take in range(1, a.takes + 1):
 
 for j in jobs:
     shutil.copyfile(out(kind(j), f"{j['id']}_{best[j['id']][1]}"), out("best", j["id"]))
+np.savez_compressed(os.path.join(a.out, "vectors.npz"), **vectors)
 with open(os.path.join(a.out, "report.csv"), "w", newline="", encoding="utf-8") as f:
     table = csv.writer(f)
     table.writerow(["id", "take", "own_voice", "closest_other", "other", "letters_per_second", "good", "chosen"])
