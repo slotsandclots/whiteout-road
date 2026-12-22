@@ -84,6 +84,7 @@ void AWRDirector::CopyTuning() const
 void AWRDirector::SetTuned(const FString& Path, double Value, double Default)
 {
 	Tuning.Set(Path, Value, Default);
+	if (Tuning.IsData(Path)) { bTestRun = true; }
 	Tuned();
 }
 
@@ -98,7 +99,7 @@ void AWRDirector::Tuned()
 	TuningDirty = 0.f;
 	ApplyTuning();
 	if (!bWalking) { UseLook(); }
-	UpdateAudio();
+	if (!Seq.IsValid()) { UpdateAudio(); } // a cinematic has its own sound
 }
 
 float AWRDirector::PlaceValue(const FString& Stage, const FString& What, const float* Set)
@@ -173,7 +174,7 @@ void AWRDirector::TuneLight()
 	};
 	if (Moon)
 	{
-		if (MoonKept >= 0.f) { MoonKept = 0.5f; } // what the low-poly look goes back to is the plain moonlight, not the changed one
+		if (MoonKept >= 0.f && MoonKept == HeldMoon.Applied) { MoonKept = HeldMoon.Base; } // what the low-poly look goes back to is its own moonlight, not the changed one
 		Moon->SetIntensity(Held(Moon->Intensity, HeldMoon, Tune(TEXT("look.moon"), 1.f), 0.f));
 	}
 	const float Faces = Tune(TEXT("look.fill"), 1.f);
@@ -211,6 +212,7 @@ void AWRDirector::TuneShot(FVector& Pos, FRotator& Rot, float& FOV) const
 void AWRDirector::DebugClear()
 {
 	bFrozen = false;
+	if (Hud.IsValid()) { Hud->CloseWindows(); }
 	if (bWalking) { CloseSite(); }
 	if (Seq.IsValid()) { SkipSequence(); }
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
@@ -264,12 +266,11 @@ void AWRDirector::DebugEvent(const FString& Id)
 void AWRDirector::DebugChanged()
 {
 	bTestRun = true;
-	SetWeatherLook();
+	if (!Seq.IsValid()) { SetWeatherLook(); UpdateAudio(); } // a cinematic has its own; the screen after it sets both anyway
 	if (!bWalking && !Seq.IsValid() && FadeState != 1 && !bMenu)
 	{
 		if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); ApplyStage(); }
 		else { PlacePeople(); }
 	}
-	UpdateAudio();
 	if (Hud.IsValid()) { Hud->Refresh(); }
 }

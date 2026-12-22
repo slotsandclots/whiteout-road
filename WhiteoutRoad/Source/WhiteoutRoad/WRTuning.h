@@ -44,6 +44,8 @@ public:
 	bool IsData(const FString& Path) const { return Find(Path) != nullptr; }
 	bool IsChanged(const FString& Path) const { return Changes.Contains(Path); }
 	int32 Num() const { return Changes.Num(); }
+	/** Whether a number of the rules is changed, and not only how the game looks and sounds. Such a run is not recorded. */
+	bool ChangesRules() const;
 	/** Default: what it was without this menu. Setting it back to that takes the change off the list. */
 	void Set(const FString& Path, double Value, double Default);
 	void Reset(const FString& Path);

@@ -110,6 +110,12 @@ void FWRTuning::ResetAll()
 	Changes.Reset();
 }
 
+bool FWRTuning::ChangesRules() const
+{
+	for (const TPair<FString, FChange>& C : Changes) { if (IsData(C.Key)) { return true; } }
+	return false;
+}
+
 FString FWRTuning::Describe() const
 {
 	FString Out;

@@ -57,6 +57,7 @@ namespace
 void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 {
 	if (!Game || IsBusy()) { return; }
+	bFrozen = false; // whoever goes on playing wants to see it move
 	if (Audio) { Audio->StopVoice(); Audio->PlayOnce(TEXT("click"), 0.8f); }
 	const int32 SeenBefore = Game->GetSeenEvents().Num();
 	const FString EventBefore = PendingEvent;

@@ -168,7 +168,6 @@ public:
 	bool DebugGo(const FString& Where);
 	/** Plays an event now. What it asks for is made true first; afterwards the run goes on from there. */
 	bool DebugEvent(const FString& Id);
-	void DebugDay(int32 N);
 	void DebugRes(const FString& Id, int32 N);
 	void DebugMorale(int32 N);
 	void DebugCarCondition(int32 N);
@@ -190,6 +189,8 @@ public:
 	int32 DebugMaxHunger() const;
 	/** How many are awake when the menu goes to a night event. */
 	int32 DebugWatchers = 1;
+	/** The day the next jump goes to. 0: the day it is. */
+	int32 DebugWantDay = 0;
 
 private:
 	typedef TFunction<void()> FThen;

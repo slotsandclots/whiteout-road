@@ -92,7 +92,11 @@ void SWRDebug::Tick(const FGeometry& AllottedGeometry, const double InCurrentTim
 {
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
 	// never from inside a button that is part of the page
-	if (bRebuild || Signature() != BuiltFor) { BuildPage(); }
+	if (bRebuild || Signature() != BuiltFor) {
+		BuildPage();
+		// built while it is being drawn: without this the new widgets have no size for one frame
+		SlatePrepass(GetPrepassLayoutScaleMultiplier());
+	}
 }
 
 void SWRDebug::BuildFrame()
@@ -120,7 +124,8 @@ void SWRDebug::BuildFrame()
 			{
 				const AWRDirector* D = Dir.Get();
 				if (!D) { return FText::GetEmpty(); }
-				return FText::FromString(D->IsTestRun() ? TEXT("This is a test run: it is not saved and unlocks nothing.") : TEXT("Sliders are kept for next time. Changing the run itself, or jumping, makes it a test run that is not saved."));
+				return FText::FromString(D->GetTuning().ChangesRules() ? TEXT("You have changed rules or odds, so no run is saved or unlocks anything. Undo those sliders and start a new run to play for real.")
+					: (D->IsTestRun() ? TEXT("This is a test run: it is not saved and unlocks nothing.") : TEXT("Light, camera, sound and pace can be set at any time. Jumping, or changing rules or the run, makes it a test run that is not saved.")));
 			})
 			.ColorAndOpacity_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return FSlateColor(D && D->IsTestRun() ? DbAmber : DbDim); })
 		]
@@ -136,7 +141,7 @@ void SWRDebug::BuildFrame()
 			[Button(TAttribute<FText>::CreateLambda([this, Dir]() { const AWRDirector* D = Dir.Get(); return FText::FromString(bCopied ? FString(TEXT("Copied")) : FString::Printf(TEXT("Copy my changes (%d)"), D ? D->GetTuning().Num() : 0)); }),
 				[this, Dir]() { if (AWRDirector* D = Dir.Get()) { D->CopyTuning(); bCopied = true; } }, [this]() { return bCopied; })]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(6, 0, 0, 0)
-			[Button(TAttribute<FText>::CreateLambda([this]() { return FText::FromString(bAskReset ? TEXT("Really? All of them") : TEXT("Undo all")); }),
+			[Button(TAttribute<FText>::CreateLambda([this]() { return FText::FromString(bAskReset ? TEXT("Really, all sliders?") : TEXT("Undo all sliders")); }),
 				[this, Dir]() { AWRDirector* D = Dir.Get(); if (bAskReset && D) { D->ResetTuned(FString()); } bAskReset = !bAskReset; bCopied = false; }, [this]() { return bAskReset; })]
 		];
 
@@ -189,7 +194,9 @@ void SWRDebug::BuildPage()
 	bAskReset = bCopied = false;
 	BuiltFor = Signature();
 	BuildTabs();
+	const float Scrolled = Page->GetScrollOffset();
 	Page->ClearChildren();
+	Page->SetScrollOffset(Scrolled);
 	const AWRDirector* D = Director.Get();
 	if (!D || !Game()) { return; }
 	const TArray<FWRKnobTab>& Tabs = D->GetTuning().GetTabs();
@@ -364,8 +371,9 @@ void SWRDebug::PageGoTo()
 	Buttons(List); Buttons(Quick);
 
 	Heading(TEXT("The day"), TEXT("Goes on with the people, the car and the supplies you have now. In an opening, whoever fits gets in first."));
-	Slider(TEXT("Day"), TEXT("Used by the buttons below."), 1, 3, 1, [this]() { const UWRGame* G = Game(); return G ? (double)FMath::Clamp(G->GetDay(), 1, 3) : 1.0; },
-		[this, Dir](double V) { if (UWRGame* G = Game()) { if (G->GetDay() > 0) { G->DebugDay(FMath::RoundToInt32(V)); Dir->DebugChanged(); } } });
+	const int32 Days = Data->Config[TEXT("days")].I();
+	Slider(TEXT("Go to day"), TEXT("Counts for the next button you press on this page."), 1, Days, 1, [this, Days]() { const UWRGame* G = Game(); return G ? (double)(G->DebugWantDay > 0 ? G->DebugWantDay : FMath::Clamp(G->GetDay(), 1, Days)) : 1.0; },
+		[this](double V) { if (UWRGame* G = Game()) { G->DebugWantDay = FMath::RoundToInt32(V); } });
 	Buttons({ { TEXT("Morning"), Go(TEXT("morning")), nullptr }, { TEXT("Rations"), Go(TEXT("rations")), nullptr }, { TEXT("Choose the road"), Go(TEXT("road")), nullptr },
 		{ TEXT("Arrive at a stop"), Go(TEXT("stop")), nullptr }, { TEXT("Night camp"), Go(TEXT("night")), nullptr }, { TEXT("The last leg"), Go(TEXT("lastleg")), nullptr } });
 	Heading(TEXT("On foot"));
@@ -374,8 +382,9 @@ void SWRDebug::PageGoTo()
 	for (int32 i = 0; i < S.Keys.Num(); ++i) { Sites.Add({ S.Vals[i][TEXT("label")].Truthy() ? S.Vals[i][TEXT("label")].S() : S.Keys[i], Go(TEXT("scavenge:") + S.Keys[i]), nullptr }); }
 	Buttons(Sites, 2);
 
-	const TPair<const TCHAR*, const TCHAR*> Decks[] = { { TEXT("road"), TEXT("On the road") }, { TEXT("stop"), TEXT("At a stop") }, { TEXT("night"), TEXT("At night") }, { TEXT("special"), TEXT("The big ones") } };
-	for (const auto& Deck : Decks)
+	struct FDeck { const TCHAR* Key; const TCHAR* Value; };
+	const FDeck Decks[] = { { TEXT("road"), TEXT("On the road") }, { TEXT("stop"), TEXT("At a stop") }, { TEXT("night"), TEXT("At night") }, { TEXT("special"), TEXT("The big ones") } };
+	for (const FDeck& Deck : Decks)
 	{
 		TArray<FButton> Events;
 		for (const FWRJ& E : Data->Events.Arr)
@@ -552,7 +561,7 @@ void SWRDebug::PagePlace()
 	Row(TEXT("Moon: how high"), TEXT("moonheight"), -90, 0, 1, TEXT("-90 is straight above."));
 	Row(TEXT("Brightness"), TEXT("exposure"), -2, 4, 0.05);
 	Row(TEXT("Light on faces"), TEXT("fill"), 0, 6, 0.05);
-	Row(TEXT("Light on faces: from which side"), TEXT("fillturn"), -180, 180, 5);
+	Row(TEXT("Light on faces: from which side"), TEXT("fillturn"), -180, 360, 5);
 	Row(TEXT("Headlights"), TEXT("lamps"), 0, 4, 0.05);
 	Row(TEXT("Light inside the car"), TEXT("cabin"), 0, 4, 0.05);
 	Row(TEXT("How much wind is heard"), TEXT("wind"), 0, 1, 0.05);
@@ -564,8 +573,15 @@ void SWRDebug::PageShot()
 	const AWRDirector* D = Director.Get();
 	const FString Key = D->GetShotKey();
 	Heading(TEXT("The camera you are looking through"), Key.IsEmpty() ? TEXT("This picture belongs to a cinematic or a walk and cannot be moved here. The sliders below work.")
-		: TEXT("Moves only this one, for good. While somebody speaks in close-up you see that camera instead: wait for the line to end, or freeze the scene."));
+		: TEXT("Moves only this one, and it stays that way."));
 	if (Key.IsEmpty()) { return; }
+	TWeakObjectPtr<AWRDirector> Dir = Director;
+	Page->AddSlot().Padding(0, 0, 8, 5)
+	[
+		SNew(STextBlock).Font(DbFont(11, TEXT("Bold"))).AutoWrapText(true).ColorAndOpacity(DbAmber)
+		.Text(FText::FromString(TEXT("Somebody is in close-up now, so these sliders show nothing yet. Let the line end, then freeze the scene.")))
+		.Visibility_Lambda([Dir]() { const AWRDirector* X = Dir.Get(); return X && X->IsCloseUp() ? EVisibility::Visible : EVisibility::Collapsed; })
+	];
 	Value(TEXT("Nearer (centimeters)"), Key + TEXT("ahead"), -400, 400, 5, 0);
 	Value(TEXT("To the right"), Key + TEXT("side"), -400, 400, 5, 0);
 	Value(TEXT("Higher"), Key + TEXT("up"), -150, 300, 5, 0);
@@ -590,5 +606,12 @@ void SWRDebug::PageSound()
 	for (const FWRJ& C : G->GetCrew().Arr) { Value(C[TEXT("short")].S(), TEXT("voice/") + C[TEXT("id")].S(), 0, 2.5, 0.05, 1); }
 	const FWRJ& Others = G->GetData()->Config[TEXT("speakers")];
 	Heading(TEXT("Strangers and the radio"));
-	for (int32 i = 0; i < Others.Keys.Num(); ++i) { Value(Others.Vals[i].S(), TEXT("voice/") + Others.Keys[i], 0, 2.5, 0.05, 1); }
+	for (int32 i = 0; i < Others.Keys.Num(); ++i)
+	{
+		// two of them are called the same on screen
+		int32 Same = 0;
+		for (const FWRJ& Name : Others.Vals) { Same += Name.S() == Others.Vals[i].S() ? 1 : 0; }
+		const FString Label = Same > 1 ? FString::Printf(TEXT("%s (%s)"), *Others.Vals[i].S(), *Others.Keys[i].Replace(TEXT("_"), TEXT(" "))) : Others.Vals[i].S();
+		Value(Label, TEXT("voice/") + Others.Keys[i], 0, 2.5, 0.05, 1);
+	}
 }

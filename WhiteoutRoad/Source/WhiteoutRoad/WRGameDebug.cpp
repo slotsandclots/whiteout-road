@@ -32,12 +32,6 @@ void UWRGame::DebugCarCondition(int32 N) { CarCond = FMath::Clamp(N, 0, GetCarCo
 void UWRGame::DebugItem(const FString& Id, bool bHave) { if (bHave) { Items.Add(Id); } else { Items.Remove(Id); } }
 void UWRGame::DebugWeather(const FString& Id) { if (!Cfg(TEXT("weather"), Id).IsNull()) { Weather = Id; } }
 
-void UWRGame::DebugDay(int32 N)
-{
-	Day = FMath::Clamp(N, 1, D->Config[TEXT("days")].I());
-	MutinyDay = 0;
-}
-
 TArray<const FWRJ*> UWRGame::DebugCars() const
 {
 	TArray<const FWRJ*> Out;
@@ -107,7 +101,8 @@ void UWRGame::DebugReady()
 {
 	const bool bOpening = Day <= 0 || !Car;
 	Over.Reset(); NextEvent.Reset(); RecentDead.Reset(); ForcedBad.Reset(); bStayed = false; MutinyDay = 0;
-	Day = FMath::Clamp(Day, 1, D->Config[TEXT("days")].I());
+	Day = FMath::Clamp(DebugWantDay > 0 ? DebugWantDay : Day, 1, D->Config[TEXT("days")].I());
+	DebugWantDay = 0;
 	if (!Car) { TakeCar(OpenCars()[0]); }
 	if (bOpening)
 	{
@@ -134,7 +129,7 @@ void UWRGame::DebugReady()
 	}
 }
 
-/** Stands at a stop of that kind, on this day if there is one. Empty: any kind. */
+/** Stands at a stop of that kind, on this day if there is one, else on the next day that has one. Empty: any kind. */
 void UWRGame::DebugStand(const FString& Type)
 {
 	const auto Fits = [&Type](const FWRJ& N) { return Type.IsEmpty() ? N[TEXT("type")].S() != TEXT("goal") && N[TEXT("day")].I() > 0 : N[TEXT("type")].S() == Type; };
@@ -144,9 +139,11 @@ void UWRGame::DebugStand(const FString& Type)
 	{
 		if (!Fits(N)) { continue; }
 		if (N[TEXT("day")].I() == Day) { Any = &N; break; }
-		if (!Any) { Any = &N; }
+		if (!Any || ((*Any)[TEXT("day")].I() < Day && N[TEXT("day")].I() > Day)) { Any = &N; }
 	}
 	if (!Any) { return; }
+	// no such stop on this day: then it is the day of that stop, or the road would end a day early
+	if ((*Any)[TEXT("day")].I() > 0) { Day = (*Any)[TEXT("day")].I(); }
 	Node = (*Any)[TEXT("id")].S();
 	Visited.AddUnique(Node);
 }
@@ -275,6 +272,19 @@ bool UWRGame::DebugEvent(const FString& Id)
 		if ((*E)[TEXT("if")][TEXT("camp")].Includes(Wanted)) { Camp = Wanted; }
 		if ((*E)[TEXT("if")][TEXT("asleepBeside")].Truthy() && Guards.Num() > 1) { for (int32 i = 1; i < Guards.Num(); ++i) { P(Guards[i]).bAwake = false; } Guards.SetNum(1); Watch = 1; }
 		RunEvent(E, FWRCtx(), [this]() { if (!Over.IsEmpty()) { EndFail(); return; } Day += 1; Dawn(); }, TArray<FString>());
+	}
+	else if (Id == TEXT("x_aside"))
+	{
+		// a word with one of them at the camp, before the night
+		if (!Comps().Num()) { for (const FWRJ& C : GetCrew().Arr) { if (DebugJoin(C[TEXT("id")].S())) { break; } } }
+		if (!Comps().Num()) { return false; }
+		Phase = TEXT("night");
+		DebugStand(FString());
+		Camp.Reset();
+		AsideDay = Day;
+		FWRCtx Extra;
+		Extra.Actor = OverAboard() ? OneOver : Comps()[0];
+		RunEvent(E, Extra, [this]() { if (!Over.IsEmpty()) { EndFail(); } else { Night(TArray<FString>(), false); } }, TArray<FString>());
 	}
 	else if (Id == TEXT("x_empty_tank"))
 	{

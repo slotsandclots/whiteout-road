@@ -224,7 +224,8 @@ void AWRDirector::NewRun()
 	FString OpeningId = MenuOpening;
 	static bool bFlagRead = false;
 	if (!bFlagRead) { bFlagRead = true; FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); } // -WROpening=avalanche: the first run only
-	bRecorded = false; bTestRun = false; NewlyUnlocked.Reset();
+	bRecorded = false; bFrozen = false; NewlyUnlocked.Reset();
+	bTestRun = Tuning.ChangesRules(); // with other odds or supplies it is not the same game: it is not recorded
 	Game->NewRun(Data, Seed, OpeningId);
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();

@@ -64,6 +64,8 @@ public:
 	void SkipText();
 	/** The numbers on screen have changed; the text goes on where it is. */
 	void Refresh() { Rebuild(); }
+	/** Settings and the log would hold up the text of the next screen. */
+	void CloseWindows() { bLogOpen = bSettingsOpen = false; }
 
 private:
 	TWeakObjectPtr<AWRDirector> Director;

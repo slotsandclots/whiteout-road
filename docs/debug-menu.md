@@ -13,12 +13,12 @@ Press **F8** at any time, or click **Debug (F8)** in the corner or at the foot o
 | Sound | Volumes, wind, music, and how loud each voice is. |
 | Pace | Speed of the cinematics and the text, skipping the intros and the day cards. |
 
-At the foot: **Freeze** stops the scene, so that light and camera can be set in peace; **Copy my changes** puts a list of them on the clipboard, to paste into the chat; **Undo all** takes every one back. An amber label is a changed value, "undo" beside it takes back only that one.
+At the foot: **Freeze** stops the scene, so that light and camera can be set in peace; **Copy my changes** puts a list of them on the clipboard, to paste into the chat; **Undo all sliders** takes every one back (not what you did to the run). An amber label is a changed value, "undo" beside it takes back only that one.
 
 ## What is kept
 
 - Sliders are kept in `Saved/SaveGames/WhiteoutRoadTuning.json`, one file of their own, and count again the next time the game starts. The data files are never written to. To make a value final, change it in `data/` and undo it in the menu.
-- Jumping, or changing the run itself, makes it a **test run**: it is not recorded, unlocks nothing and does not touch the save file. The next run started from the start screen is a normal one.
+- Jumping, changing the run itself, or changing a number of the rules or odds makes it a **test run**: it is not recorded, unlocks nothing and does not touch the save file. The next run from the start screen is a normal one, unless a rule or the odds of an event are still changed.
 - With `-WRSave=<file>` the sliders are kept beside that file. `-WRTuning=<file>` uses another file, `-WRNoTuning` neither reads nor writes one. Runs that play themselves ignore the sliders unless `-WRTuning` is given.
 
 ## Adding a control
