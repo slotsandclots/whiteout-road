@@ -50,7 +50,7 @@ ROOMS = {
 
 # The Ice Road starts in the truck out on the lake, not in a room: the player and Joss in the tilted cab, the trailer going
 # under. The others are on the shore, 300 yards off; the landing ('iceroad' in scenes.json) comes when they have reached it.
-LAKE_AT, TRUCK, TILT = 88500, [0, 85, -46], 10.4
+LAKE_AT = 88500
 LAKE_SHOTS = [
     {'from': [1010, -150, 300], 'look': [392, 60, 334], 'fov': 42},
     {'from': [760, 330, 250], 'look': [392, 84, 332], 'fov': 46},
@@ -145,13 +145,20 @@ def room(name, spec):
     scene['set'] = {**({'trees': scene.pop('set_trees')} if 'set_trees' in scene else {}), **({'kits': {k: v for k, v in intro['kits'].items() if k in used}} if used else {}), 'props': props, 'lights': lights}
     return scene
 
-def in_truck(p):
-    c, q = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
-    return near([TRUCK[0] + p[0] * c - p[2] * q, TRUCK[1] + p[1], TRUCK[2] + p[0] * q + p[2] * c])
+def turn(rot, p):
+    """A point turned by pitch, yaw and roll the way Unreal does it."""
+    (cp, sp), (cy, sy), (cr, sr) = ((math.cos(math.radians(a)), math.sin(math.radians(a))) for a in rot)
+    x = [cp * cy, cp * sy, sp]
+    y = [sr * sp * cy - cr * sy, sr * sp * sy + cr * cy, -sr * cp]
+    z = [-(cr * sp * cy + sr * sy), cy * sr - cr * sp * sy, cr * cp]
+    return [p[0] * x[i] + p[1] * y[i] + p[2] * z[i] for i in range(3)]
 
 def lake():
     intro, mv = load('intro_iceroad.json'), load('moves_iceroad.json')
     ids = {p['id']: p for p in intro['props'] if 'id' in p}
+    last = rest(next(c for c in intro['cars'] if c['id'] == 'truck'))
+    truck, lean = near([last['at'][0] - LAKE_AT] + last['at'][1:]), last['rot']
+    in_truck = lambda p: near([a + b for a, b in zip(truck, turn(lean, p))])
     def here(t):
         if gone(t): return False
         if t.get('in') == 'truck': return True
@@ -163,16 +170,16 @@ def lake():
             t['at'] = near([t['at'][0] - LAKE_AT] + t['at'][1:])
             if 'to' in t: t['to'] = near([t['to'][0] - LAKE_AT] + t['to'][1:])
         return t
-    props = [{'id': 'truck', 'shape': 'group', 'at': TRUCK, 'rot': [TILT, 0, 0]}] + settle([moved(p) for p in intro['props'] if p.get('shape') != 'puff' and here(p)])
+    props = [{'id': 'truck', 'shape': 'group', 'at': truck, 'rot': lean}] + settle([moved(p) for p in intro['props'] if p.get('shape') != 'puff' and here(p)])
     lights = [moved(l) for l in intro['lights'] if here(l)]
     # the light that shows the open water goes out with that shot of the intro; here the water is still in the picture
     lights += [{'at': [500, -1500, 900], 'to': [-150, 0, 60], 'cd': 150, 'radius': 4200, 'cone': 34, 'haze': 0.5, 'color': [0.45, 0.6, 1]}]
-    joss = {'at': in_truck([393, 67, 157]), 'yaw': 0, 'pitch': TILT, 'roll': 0, 'move': 'sit_door', 'moveAt': round(mv['sit_door']['length'] - 0.01, 2)}
+    joss = {'at': in_truck([393, 67, 157]), 'yaw': lean[1], 'pitch': lean[0], 'roll': lean[2], 'move': 'sit_door', 'moveAt': round(mv['sit_door']['length'] - 0.01, 2)}
     crew = [c['id'] for c in load('opening_iceroad.json')['crew']]
     spots = [joss if who == 'joss' else {'at': [300 + 90 * i, -400]} for i, who in enumerate(crew)]
     return {'on': True, 'opening': 'iceroad', 'until': 'car', 'then': 'iceroad', 'only': ['joss'], 'nobodies': True, 'origin': [0, 450000, 0], 'moon': 0.14, 'exposure': 0.9, 'fill': [-26, 200, 0.7],
-            'car': {'at': [0, 0], 'yaw': 0, 'lamps': 0, 'cabin': 0}, 'player': [393, 18], 'playerseat': {'at': in_truck([393, -67, 207]), 'yaw': 0, 'pitch': TILT}, 'spots': spots, 'shots': LAKE_SHOTS,
-            'vehicles': [{'v': 'hauler', 'at': TRUCK[:2], 'z': TRUCK[2], 'yaw': 0, 'pitch': TILT, 'lamps': 95}], 'set': {'props': props, 'lights': lights}}
+            'car': {'at': [0, 0], 'yaw': 0, 'lamps': 0, 'cabin': 0}, 'player': [393, 18], 'playerseat': {'at': in_truck([393, -67, 207]), 'yaw': lean[1], 'pitch': lean[0], 'roll': lean[2]}, 'spots': spots, 'shots': LAKE_SHOTS,
+            'vehicles': [{'v': 'hauler', 'at': truck[:2], 'z': truck[2], 'yaw': lean[1], 'pitch': lean[0], 'roll': lean[2], 'lamps': 95}], 'set': {'props': props, 'lights': lights}}
 
 def write(scene):
     j = lambda v: json.dumps(v, ensure_ascii=False)
