@@ -207,7 +207,8 @@
       "text": [
         "@harbour This is the last call for the Port Ansel ferry. Is there anybody else on the road? Is there anybody else?",
         "@harbour Cast off."
-      ]
+      ],
+      "others": "In the car with you at the Narrows on day {day}."
     }
   },
   "rules": {

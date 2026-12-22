@@ -460,12 +460,14 @@
     },
     "cook": {
       "text": [
-        "@you That's two tins less than it should have taken. How do you do that?"
+        "@you That should have taken two more tins. How do you do that?",
+        "@actor I put water in it, and I don't tell anybody."
       ]
     },
     "medicNight": {
       "text": [
-        "@medic I sat up with {actor}. It's no worse. It's no better, but it's no worse."
+        "@you How's {actor}?",
+        "@medic I sat up all night with them. It's no better. But it's no worse."
       ],
       "textPlayer": [
         "@medic Don't sit up. I've been here all night. It's no worse than it was."
@@ -495,6 +497,68 @@
       "@you You all stopped talking. Which one of you has got my car key?",
       "@you Nobody? Nobody's going to say?"
     ]
+  },
+  "lines": {
+    "note": "Sentences the game puts together itself. A string, or an array of lines that start with who speaks (docs/choices.md, Speech). {actor} is who it is about; other is somebody else in the car.",
+    "starved": [
+      "@you {actor}? Come on. Breakfast. {actor}?",
+      "@other|you They're cold. They've been cold for hours. It's because there wasn't enough."
+    ],
+    "diedFever": [
+      "@you {actor}? Wake up.",
+      "@other|you It was the fever. We never gave them anything for it."
+    ],
+    "diedWound": [
+      "@you {actor}? Wake up.",
+      "@other|you It was the wound. We never treated it."
+    ],
+    "worse": [
+      "@actor It's worse this morning. I'm not making a fuss. I think I need medicine."
+    ],
+    "worseYou": [
+      "@you It's worse this morning. I need medicine. I can't leave it another night."
+    ],
+    "weather": "# Weather: {what}.",
+    "repaired": [
+      "@you Pass me the wire. That'll hold. For a bit, that'll hold."
+    ],
+    "tooMuch": "# That would take {food} food and {water} water. You have {haveFood} and {haveWater}.",
+    "fedLess": [
+      "@actor No, you all go ahead. I'll just watch."
+    ],
+    "promiseKept": [
+      "@actor That's a full share. You said you would, and you did."
+    ],
+    "promiseBroken": [
+      "@actor Is this it? You promised me."
+    ],
+    "leastShare": [
+      "@other You've given yourself the least. Don't think I didn't see."
+    ],
+    "whereNext": "# Fuel: {fuel}. Where next?",
+    "drift": [
+      "@you I'm awake. I'm awake! That's the verge. I shut my eyes for one second. Something's bent underneath."
+    ],
+    "lastLeg": [
+      "@you That's the last of the food gone. It doesn't matter. {goal} is two hours away."
+    ],
+    "lastLegFuel": "# Fuel: {fuel}. The last leg takes {cost}.",
+    "whoGoes": "# Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
+    "nobodyGoes": [
+      "@you Nobody's going in. Lock the doors. We'll watch it from here until the light goes."
+    ],
+    "whereSleep": "# {place}. The light is going. Where do you sleep?",
+    "frailSick": [
+      "@actor It's only a cough. Am I hot? I feel hot."
+    ],
+    "whoWatches": "# Who stays awake? Whoever stands watch is worn out tomorrow. Nobody on watch means nobody sees what is coming.",
+    "salvageTime": "# Time for {n} more things.",
+    "salvageTimeOne": "# Time for 1 more thing.",
+    "salvageOver": [
+      "@you That's it. There's no more time. Leave it!"
+    ],
+    "seatsLeft": "# Seats left: {n}. {waiting}: {names}.",
+    "seatsLeftLast": "# Seats left: {n}. Nobody else is waiting."
   },
   "speakers": {
     "driver": "Lorry driver",
@@ -526,34 +590,5 @@
     "harbour": "Loudspeaker",
     "radio": "Radio",
     "stranger_woman": "Woman"
-  },
-  "lines": {
-    "note": "Sentences the game puts together itself. A string, or an array of lines that start with who speaks (docs/choices.md, Speech). {actor} is who it is about; other is somebody else in the car.",
-    "starved": "{actor} does not wake up. There was not enough, for too long.",
-    "diedFever": "{actor} died in the night. The fever was never treated.",
-    "diedWound": "{actor} died in the night. The wound was never treated.",
-    "worse": "{actor} is worse this morning. They need medicine.",
-    "worseYou": "You are worse this morning. You need medicine.",
-    "weather": "Weather: {what}.",
-    "repaired": "You get under the car with what you have. It will hold a little longer.",
-    "tooMuch": "That would take {food} food and {water} water. You have {haveFood} and {haveWater}.",
-    "fedLess": "{actor} watches the others eat.",
-    "promiseKept": "{actor} gets the full share you promised, and knows it.",
-    "promiseBroken": "{actor} looks at what is in their hands, and then at you. You promised.",
-    "leastShare": "You take less than anyone. It is noticed.",
-    "whereNext": "Fuel: {fuel}. Where next?",
-    "drift": "You have not slept. You drift onto the verge and wake with the wheel juddering in your hands. Something underneath is bent.",
-    "lastLeg": "Dawn, day {day}. There is nothing left to hand out and no time to do it. {goal} is two hours away.",
-    "lastLegFuel": "Fuel: {fuel}. The last leg takes {cost}.",
-    "whoGoes": "Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
-    "nobodyGoes": "You keep the doors locked and the engine warm, and watch the place through the glass until the light starts to go.",
-    "whereSleep": "{place}. The light is going. Where do you sleep?",
-    "frailSick": "{actor} is coughing by midnight and burning by two.",
-    "whoWatches": "Who stays awake? Whoever stands watch is worn out tomorrow. Nobody on watch means nobody sees what is coming.",
-    "salvageTime": "Time for {n} more things.",
-    "salvageTimeOne": "Time for 1 more thing.",
-    "salvageOver": "There is no more time. The bus is going.",
-    "seatsLeft": "Seats left: {n}. {waiting}: {names}.",
-    "seatsLeftLast": "Seats left: {n}. Nobody else is waiting."
   }
 }

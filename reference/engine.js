@@ -430,7 +430,7 @@ class Game {
   // ================= DAWN =================
   dawn() {
     const S = this.S; const c = this.D.config; const R = c.rules; const report = [];
-    S.phase = 'dawn';
+    S.phase = 'dawn'; const said = {};
     if (S.day > 1) {
       // 1. starvation
       for (const id of this.everyone()) {
@@ -448,14 +448,14 @@ class Game {
         let saved = medic ? hurt.find(id => id !== medic) : null;
         for (const id of hurt) {
           const p = this.P(id);
-          if (id === saved) { report.push(...this.say(id === 'player' ? R.medicNight.textPlayer : R.medicNight.text, this.about(id))); continue; }
+          if (id === saved) { report.push(...(said[id] = this.say(id === 'player' ? R.medicNight.textPlayer : R.medicNight.text, this.about(id)))); continue; }
           p.health += 1;
           if (p.health >= 3) {
             if (id === 'player') { S.over = 'killed'; return this.endFail(); }
             report.push(...this.line(p.kind === 'sick' ? 'diedFever' : 'diedWound', this.about(id)));
             if (p.kind === 'sick') S.fever += 1;
             this.kill(id, `Died of ${p.kind === 'sick' ? 'fever' : 'an untreated wound'} at ${this.node().name}, day ${S.day}.`);
-          } else report.push(...this.line(id === 'player' ? 'worseYou' : 'worse', this.about(id)));
+          } else report.push(...(said[id] = this.line(id === 'player' ? 'worseYou' : 'worse', this.about(id))));
         }
       }
       // 3. tiredness: cleared by sleep, kept by anyone who stood watch or lost the night
@@ -470,6 +470,7 @@ class Game {
         const id = this.resolve('lowBond', {})[0];
         if (id && this.P(id).bond <= c.bond.desertAt) {
           const p = this.P(id);
+          for (const l of said[id] || []) report.splice(report.indexOf(l), 1); // nobody is worse this morning and gone in the next line
           report.push(...this.say(R.desertion.text, this.about(id)));
           this.gone(id, this.fmt(R.desertion.line, {}));
           S.res.food = Math.max(0, S.res.food - 2); S.res.water = Math.max(0, S.res.water - 1);

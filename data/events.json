@@ -3953,6 +3953,7 @@
       {
         "id": "slip",
         "label": "You had warning. Kill the lights and slip away.",
+        "hint": "One pair of eyes cannot watch the road and count heads.",
         "outcomes": [
           {
             "text": [
@@ -4011,6 +4012,7 @@
       {
         "id": "pay",
         "label": "Hands up. Let them take what they want.",
+        "hint": "They are looking at more than the food.",
         "outcomes": [
           {
             "text": [
@@ -4080,6 +4082,7 @@
       {
         "id": "shoot",
         "label": "Fire over their heads",
+        "hint": "They have guns as well.",
         "outcomes": [
           {
             "text": [
@@ -4171,6 +4174,7 @@
       {
         "id": "fight",
         "label": "Fight them with what you have",
+        "hint": "Nobody will stand in front of you unless they trust you.",
         "outcomes": [
           {
             "text": [
@@ -4356,6 +4360,7 @@
       {
         "id": "fire",
         "label": "Build the fire up with whatever will burn",
+        "hint": "There is not enough wood for a whole night.",
         "outcomes": [
           {
             "text": [
@@ -4383,7 +4388,38 @@
             "see": "It works for as long as the wood lasts. Then {random} goes out past the light for one more armful, and drops it.",
             "w": 2,
             "if": {
-              "minCompanions": 1
+              "minCompanions": 1,
+              "maxWatch": 0
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": -1
+              },
+              {
+                "op": "kill",
+                "who": "random",
+                "line": "Went out for more wood at {place}, night {day}. The fire had been keeping something away."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ]
+          },
+          {
+            "text": [
+              "@you We're out of wood.",
+              "@random There's a branch just there. I can reach it. I'll be two seconds.",
+              "@you Leave it. {random}, leave it! {random}!"
+            ],
+            "see": "It works for as long as the wood lasts. Then {random} goes out past the light for one more armful, and drops it.",
+            "w": 1,
+            "if": {
+              "minCompanions": 1,
+              "minWatch": 1
             },
             "cine": "death",
             "fx": [
@@ -4413,6 +4449,7 @@
       {
         "id": "shot",
         "label": "Fire one round into the dark",
+        "hint": "One round, and more than one pair of eyes.",
         "outcomes": [
           {
             "text": [
@@ -4449,6 +4486,7 @@
       {
         "id": "car",
         "label": "Everyone into the car. Lock the doors.",
+        "hint": "Whoever is slowest to wake will be last to the door.",
         "outcomes": [
           {
             "text": [
@@ -4494,28 +4532,30 @@
           },
           {
             "text": [
-              "@actor Get in, all of you. I've got the door. I've got it.",
-              "@you That's everybody! Now you! Now you, come on!",
-              "@you Don't look. Nobody look. Just don't look."
+              "@you Wake up! In the car! Everybody in the car!",
+              "@you Who's that by the fire? Who's still by the fire?",
+              "@you {actor}! {actor}, get up! Get up!",
+              "@you Don't look. Nobody look."
             ],
-            "see": "{actor} holds the door until everyone else is inside. That takes four seconds. It is one second too long, and there is nothing to be done from behind the glass except not look.",
+            "see": "Nobody was awake to call it. You are all in the car before you see that {actor} is still asleep by the fire. There is nothing to be done from behind the glass except not look.",
             "w": 1,
             "if": {
-              "minWatch": 1,
-              "minCompanions": 2
+              "maxWatch": 0,
+              "minCompanions": 1
             },
             "cine": "death",
             "fx": [
               {
                 "op": "kill",
                 "who": "actor",
-                "line": "Held the car door for the others at {place}, night {day}. The wolves were faster."
+                "line": "Asleep by the fire at {place}, night {day}. Nobody was on watch."
               },
               {
                 "op": "morale",
                 "n": -2
               }
-            ]
+            ],
+            "actor": "random"
           },
           {
             "text": [
@@ -5087,6 +5127,7 @@
       {
         "id": "let",
         "label": "Let him count",
+        "hint": "He remembers the number you gave him.",
         "outcomes": [
           {
             "text": [
@@ -5256,6 +5297,7 @@
       {
         "id": "chase",
         "label": "Drive him off",
+        "hint": "He is not running.",
         "outcomes": [
           {
             "text": [
@@ -5362,6 +5404,7 @@
       {
         "id": "still",
         "label": "Keep still. Let them settle it.",
+        "hint": "They do not agree about you.",
         "outcomes": [
           {
             "text": [
@@ -5686,6 +5729,7 @@
       {
         "id": "still",
         "label": "Don't move. Pretend to be asleep.",
+        "hint": "They are trying the doors, one at a time. Somebody has to stay awake.",
         "outcomes": [
           {
             "text": [
@@ -5739,9 +5783,10 @@
               "@you Somebody's folded the blankets."
             ],
             "see": "It lasts until four, and you must have slept, because then it is light. The back door has been opened, and closed again very gently. {random}'s blankets are folded on the seat, with the corners squared.",
-            "w": 2,
+            "w": 3,
             "if": {
-              "minCompanions": 1
+              "minCompanions": 1,
+              "maxWatch": 0
             },
             "cine": "scene",
             "fx": [
@@ -5808,6 +5853,7 @@
       {
         "id": "crack",
         "label": "Open the window an inch and find out what they want",
+        "hint": "An inch is enough for a hand.",
         "outcomes": [
           {
             "text": [
@@ -5853,6 +5899,7 @@
       {
         "id": "drive",
         "label": "Start the engine and go",
+        "hint": "No time to see that everyone is in and every door is shut.",
         "outcomes": [
           {
             "text": [
@@ -5965,6 +6012,7 @@
       {
         "id": "hold",
         "label": "Hold on to {actor}. Nobody goes out there.",
+        "hint": "You can only hold on to one person.",
         "outcomes": [
           {
             "text": [
@@ -6013,6 +6061,7 @@
       {
         "id": "go",
         "label": "Let {actor} go and look",
+        "hint": "It knows how to sound like somebody you trust.",
         "outcomes": [
           {
             "text": [
@@ -6071,6 +6120,7 @@
       {
         "id": "wake",
         "label": "Wake {other}",
+        "hint": "It is their voice it is using.",
         "outcomes": [
           {
             "text": [
@@ -7522,6 +7572,7 @@
       {
         "id": "thank",
         "label": "Let them hold it for you",
+        "hint": "They have been out here all night. If they let go too soon, it ends here. A sound car is quicker.",
         "requires": {
           "flag": "narrowsFriend"
         },
@@ -7559,7 +7610,7 @@
                 "text": "They held the bridge for you, and could not cross it themselves."
               }
             ],
-            "w": 1,
+            "w": 3,
             "cine": "scene",
             "if": {
               "minCompanions": 1
@@ -7591,17 +7642,67 @@
                 "text": "They held the bridge for you, and could not cross it themselves."
               }
             ],
-            "w": 1,
+            "w": 3,
             "cine": "scene",
             "if": {
               "maxCompanions": 0
             }
+          },
+          {
+            "text": [
+              "@met Go on. I've got it. Go!",
+              "@you We're on. Don't stop, don't stop.",
+              "@met It's pulling! I can't... it's going up! Drive!",
+              "@you It's all right. It's all right. Hold on to me.",
+              "@alone It's all right. You tried. It's all right."
+            ],
+            "see": "The deck comes down with a long groan. Halfway over, the handle starts to turn the other way. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 1.2,
+            "if": {
+              "carMin": 2
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "came",
+                "text": "They held the bridge for you, for as long as they could. It was not long enough."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
+          },
+          {
+            "text": [
+              "@met Go on. I've got it. Go!",
+              "@you Come on, faster. Faster!",
+              "@met I can't hold it! It's going up!",
+              "@you She hasn't got the speed."
+            ],
+            "see": "The deck comes down with a long groan. The car is slower than it was three days ago, and the handle starts to turn the other way before you are over. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 3,
+            "if": {
+              "carMax": 1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "came",
+                "text": "They held the bridge for you, for as long as they could. It was not long enough."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
         ]
       },
       {
         "id": "together",
         "label": "Hold it together, send the car, and run",
+        "hint": "It is a long jump for two people who have just let go of a winch.",
         "requires": {
           "flag": "narrowsFriend",
           "minCompanions": 1
@@ -7735,12 +7836,38 @@
             "if": {
               "noBondMin": 1
             }
+          },
+          {
+            "text": [
+              "@met Both hands. On three.",
+              "@you Car's across. Let go and run. Run!",
+              "@random Stop the car. Stop! I can't see them.",
+              "@random I can't see either of them."
+            ],
+            "see": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. The tail lights stop on the far bank. Nobody is standing in them.",
+            "w": 1,
+            "cine": "death",
+            "fx": [
+              {
+                "op": "ledger",
+                "name": "{lostName}",
+                "line": "Helped you hold the bridge at the Narrows. Did not make the jump."
+              },
+              {
+                "op": "came",
+                "text": "You held the bridge together. Neither of you made the jump."
+              },
+              {
+                "op": "stay"
+              }
+            ]
           }
         ]
       },
       {
         "id": "leap",
         "label": "Tell them to stand back, and drive at the gap",
+        "hint": "If the car falls short, it ends here. Even a sound car may not make it.",
         "outcomes": [
           {
             "text": [
@@ -7869,7 +7996,7 @@
             "fx": [
               {
                 "op": "came",
-                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they watched the car go in."
               },
               {
                 "op": "fail",
@@ -7891,7 +8018,7 @@
             "fx": [
               {
                 "op": "came",
-                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they watched the car go in."
               },
               {
                 "op": "fail",
@@ -7904,8 +8031,7 @@
           "flag": "narrowsFriend",
           "maxCompanions": 0
         },
-        "hideIfLocked": true,
-        "hint": "If the car falls short, it ends here. A sound car has a better chance."
+        "hideIfLocked": true
       },
       {
         "id": "own",
@@ -8095,6 +8221,7 @@
       {
         "id": "jam",
         "label": "Jam the handle and drive at the gap",
+        "hint": "If the car falls short, it ends here. Even a sound car may not make it.",
         "requires": {
           "flag": "narrowsGrudge"
         },
@@ -8208,7 +8335,7 @@
             "fx": [
               {
                 "op": "came",
-                "text": "They were waiting for you at the Narrows. You drove past them and jumped the gap."
+                "text": "They were waiting for you at the Narrows. You drove past them, and the car fell short."
               },
               {
                 "op": "fail",
@@ -8231,7 +8358,7 @@
             "fx": [
               {
                 "op": "came",
-                "text": "They were waiting for you at the Narrows. You drove past them and jumped the gap."
+                "text": "They were waiting for you at the Narrows. You drove past them, and the car fell short."
               },
               {
                 "op": "fail",
@@ -8239,12 +8366,12 @@
               }
             ]
           }
-        ],
-        "hint": "If the car falls short, it ends here. A sound car has a better chance."
+        ]
       },
       {
         "id": "offer",
         "label": "Let {actor} hold it. They are already out of the car.",
+        "hint": "They will hold it for you as long as anyone could. If the car is slow, it may not be enough.",
         "requires": {
           "anyBondMin": 2,
           "noFlag": "narrowsMet"
@@ -8320,12 +8447,33 @@
                 "ending": "the_gap"
               }
             ]
+          },
+          {
+            "text": [
+              "@actor I've got it! Drive!",
+              "@you Halfway. Keep it down, keep it down.",
+              "@actor The handle's iced up! I can't... Go! Just go!",
+              "@you Hold on. Everybody hold on."
+            ],
+            "see": "{actor} holds it until the ice on the handle takes it away. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 0.9,
+            "if": {
+              "carMin": 2
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
         ]
       },
       {
         "id": "order",
         "label": "Tell {actor} to get out and hold it",
+        "hint": "Think about why they would keep hold of it.",
         "requires": {
           "minCompanions": 1,
           "anyBondMax": 1,
@@ -8433,12 +8581,90 @@
               "actorBondMax": -1,
               "maxCompanions": 1
             }
+          },
+          {
+            "text": [
+              "@you {actor}. Get out and hold it.",
+              "@actor You're halfway. That's about right.",
+              "@you Hold it! {actor}, hold it!",
+              "@you There's no road. There's no road!"
+            ],
+            "see": "{actor} brings the deck down and lets you get halfway. You see the face in the hut window, quite calm. Then {actor} lets go of the handle. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 1.2,
+            "if": {
+              "actorBondMax": -1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Let go of it, and walked away."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
+          },
+          {
+            "text": [
+              "@you {actor}. Get out and hold it.",
+              "@actor I've never done this! Is it down? Is that down?",
+              "@you Keep hold of it! Keep hold!",
+              "@actor It's slipping! I'm sorry! I'm sorry!"
+            ],
+            "see": "{actor} has the handle, and then the handle has {actor}. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 0.35,
+            "if": {
+              "actorBondMin": 0,
+              "carMin": 2
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Could not."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
+          },
+          {
+            "text": [
+              "@you {actor}. Get out and hold it.",
+              "@actor I've never done this! Is it down? Is that down?",
+              "@you Keep hold of it! Keep hold!",
+              "@actor It's slipping! I'm sorry! I'm sorry!"
+            ],
+            "see": "{actor} has the handle, and then the handle has {actor}. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 0.8,
+            "if": {
+              "actorBondMin": 0,
+              "carMax": 1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Could not."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
         ]
       },
       {
         "id": "stay",
         "label": "Hold it yourself. Send the car across.",
+        "hint": "They may stop for you on the other side. They may not.",
         "requires": {
           "minCompanions": 1,
           "noFlag": "narrowsMet"
@@ -8542,6 +8768,7 @@
       {
         "id": "jump",
         "label": "Wedge the handle and drive at the gap",
+        "hint": "If the car falls short, it ends here. Even a sound car may not make it.",
         "outcomes": [
           {
             "text": [
@@ -8679,8 +8906,7 @@
         "requires": {
           "noFlag": "narrowsMet"
         },
-        "hideIfLocked": true,
-        "hint": "If the car falls short, it ends here. A sound car has a better chance."
+        "hideIfLocked": true
       }
     ]
   },
@@ -8702,6 +8928,7 @@
       {
         "id": "offer",
         "label": "Let {actor} hold it. They are already out of the car.",
+        "hint": "They will hold it for you as long as anyone could. If the car is slow, it may not be enough.",
         "requires": {
           "anyBondMin": 2
         },
@@ -8776,12 +9003,33 @@
                 "ending": "the_gap"
               }
             ]
+          },
+          {
+            "text": [
+              "@actor I've got it! Drive!",
+              "@you Halfway. Keep it down, keep it down.",
+              "@actor The handle's iced up! I can't... Go! Just go!",
+              "@you Hold on. Everybody hold on."
+            ],
+            "see": "{actor} holds it until the ice on the handle takes it away. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 0.9,
+            "if": {
+              "carMin": 2
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
         ]
       },
       {
         "id": "order",
         "label": "Tell {actor} to get out and hold it",
+        "hint": "Think about why they would keep hold of it.",
         "requires": {
           "minCompanions": 1,
           "anyBondMax": 1
@@ -8888,12 +9136,90 @@
               "actorBondMax": -1,
               "maxCompanions": 1
             }
+          },
+          {
+            "text": [
+              "@you {actor}. Get out and hold it.",
+              "@actor You're halfway. That's about right.",
+              "@you Hold it! {actor}, hold it!",
+              "@you There's no road. There's no road!"
+            ],
+            "see": "{actor} brings the deck down and lets you get halfway. You see the face in the hut window, quite calm. Then {actor} lets go of the handle. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 1.2,
+            "if": {
+              "actorBondMax": -1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Let go of it, and walked away."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
+          },
+          {
+            "text": [
+              "@you {actor}. Get out and hold it.",
+              "@actor I've never done this! Is it down? Is that down?",
+              "@you Keep hold of it! Keep hold!",
+              "@actor It's slipping! I'm sorry! I'm sorry!"
+            ],
+            "see": "{actor} has the handle, and then the handle has {actor}. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 0.35,
+            "if": {
+              "actorBondMin": 0,
+              "carMin": 2
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Could not."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
+          },
+          {
+            "text": [
+              "@you {actor}. Get out and hold it.",
+              "@actor I've never done this! Is it down? Is that down?",
+              "@you Keep hold of it! Keep hold!",
+              "@actor It's slipping! I'm sorry! I'm sorry!"
+            ],
+            "see": "{actor} has the handle, and then the handle has {actor}. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 0.8,
+            "if": {
+              "actorBondMin": 0,
+              "carMax": 1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "actor",
+                "line": "Told to hold the bridge at the Narrows. Could not."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
         ]
       },
       {
         "id": "stay",
         "label": "Hold it yourself. Send the car across.",
+        "hint": "They may stop for you on the other side. They may not.",
         "requires": {
           "minCompanions": 1
         },
@@ -8996,6 +9322,7 @@
       {
         "id": "jump",
         "label": "Wedge the handle and drive at the gap",
+        "hint": "If the car falls short, it ends here. Even a sound car may not make it.",
         "outcomes": [
           {
             "text": [
@@ -9129,8 +9456,7 @@
               }
             ]
           }
-        ],
-        "hint": "If the car falls short, it ends here. A sound car has a better chance."
+        ]
       }
     ]
   }

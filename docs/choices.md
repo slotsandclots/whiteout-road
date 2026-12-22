@@ -27,15 +27,23 @@ in the cloud with stand-in Unreal types only: the Unreal build, and how the scre
 ## How hard it is
 
 Noble chose on Dec 22 2026 that a careful player should survive about half the time, with everyone home rare. The danger is in the nights and at the
-Narrows, not in hunger. At night every answer can now go wrong, but the ones that cost something (a second person on watch, scrap, fuel) go wrong
-less often. At the Narrows, a car in bad condition may fall short, which ends the run ("The gap"), so repairs matter; the choice says so. Measured
-with `impact.js 2000 all`, you survive:
+Narrows, not in hunger.
 
-| Player | Survives | Everyone who got in gets home |
+- **No answer at the Narrows is safe.** The car can fall short whoever holds the bridge, more often in a damaged car or when the one holding it has no
+  reason to trust you. That ends the run ("The gap"), and everyone in the car goes into the ledger. Each answer's hint says what can go wrong.
+- **Nights warn first.** Every answer that can cost a person has a hint. Somebody awake on watch always makes a night safer, never worse.
+
+Measured with `impact.js 800 <opening>` after the dialogue went in. You survive:
+
+| Player | Survives | Everyone who got in gets home, you as well |
 |---|---|---|
-| careful | 48 to 52% in all six openings | 5 to 11% |
-| skilled (knows what each night asks for) | 52 to 74% | 7 to 26% (most in the Funeral) |
-| cold | 37 to 52% | 2 to 3% |
+| sensible (nothing cruel, nothing reckless while there is another way) | 49 to 53% in all six openings | 6 to 11% |
+| skilled (knows what each night asks for) | 48 to 61% | 7 to 23% |
+| learned (has played 6,000 runs and takes the answer that ended best) | 76 to 81% | 7 to 27% |
+| cold | 32 to 47% | 2 to 4% |
+
+"learned" is there to find safe answers: if it nears 100%, some choice has stopped being one. The old "careful" player picks among the harmless
+answers without reading them, and often stays at the bridge; do not balance on it.
 
 ## Data
 
