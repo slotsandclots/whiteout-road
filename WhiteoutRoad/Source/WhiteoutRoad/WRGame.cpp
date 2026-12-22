@@ -371,12 +371,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		// endings: how many you put out or named, taken back or not; how many you helped can still come; one over you doubted, kept, and who trusts you
 		else if (K == TEXT("putOutMin")) { bOk = Outs() >= V.I(); }
 		else if (K == TEXT("putOutMax")) { bOk = Outs() <= V.I(); }
-		else if (K == TEXT("helpedMin"))
-		{
-			int32 N = 0;
-			for (const FString& F : D->Config[TEXT("over")][TEXT("helped")].Strings()) { if (Flags.Contains(F)) { ++N; } }
-			bOk = N >= V.I();
-		}
+		else if (K == TEXT("helpedMin")) { bOk = Helped().Num() >= V.I(); }
 		else if (K == TEXT("overKept")) { bOk = OverAboard() && Kept().Contains(OneOver) == V.B(); }
 		else if (K == TEXT("aloneOrMorale")) { bOk = !Comps().Num() || Morale <= V.I(); }
 		else if (K == TEXT("leftClash")) { bOk = ClashWith(Ctx.Left).IsEmpty() != V.B(); }
@@ -680,14 +675,21 @@ TArray<FString> UWRGame::SayOne(const FString& Text, const FWRCtx& Ctx) const
 			const bool bOwn = !Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && CompJ(Ctx.Actor)[TEXT("recalls")].IsArr();
 			return Say(bOwn ? CompJ(Ctx.Actor)[TEXT("recalls")] : D->Config[TEXT("lines")][TEXT("recalls")], Ctx);
 		}
-		if (Key == TEXT("answers")) // everybody in the car says their own name
+		if (Key == TEXT("answers")) // whoever you helped, then everybody in the car, say their own names
 		{
+			for (const FWRJ* Hp : Helped()) { Out.Append(Say((*Hp)[TEXT("says")], Ctx)); }
 			for (const FString& Id : Comps()) { Out.Add(TEXT("@") + Id + TEXT(" ") + P(Id).Name + TEXT(".")); }
 			return Out;
 		}
-		if (Key == TEXT("roll")) // everybody in the ledger, as silent text
+		if (Key == TEXT("roll")) // everybody in the ledger who has a name, as silent text
 		{
-			for (const FWRLedgerLine& L : Ledger) { Out.Add(TEXT("# ") + L.Name + TEXT(".")); }
+			for (const FWRLedgerLine& L : Ledger)
+			{
+				FString Name;
+				for (const auto& Pair : People) { if (Pair.Value.Name == L.Name) { Name = L.Name; } }
+				for (const FWRJ& Hp : D->Ending[TEXT("helpers")].Arr) { if (Name.IsEmpty() && Hp[TEXT("ledger")].S() == L.Name) { Name = Hp[TEXT("person")].S(); } }
+				if (!Name.IsEmpty()) { Out.Add(TEXT("# ") + Name + TEXT(".")); }
+			}
 			return Out;
 		}
 		for (const FWRJ* From : { Ctx.Secret, Ctx.Friend })
@@ -2491,13 +2493,22 @@ const FWRJ& UWRGame::SecretEnd(const FString& Id) const
 }
 
 // "What it came to": the marks of the run that led to something, and what
-void UWRGame::AddRoad(FWRScreen& S) const
+// Why: what brought an ending about, when no mark says it
+void UWRGame::AddRoad(FWRScreen& S, const FWRJ* Why, const FString& Who) const
 {
 	for (const FWRMark& M : Marks)
 	{
 		if (M.Came.IsEmpty()) { continue; }
 		FWRRoadEntry R;
 		R.Day = M.Day; R.Text = M.Text; R.Came = M.Came;
+		S.Road.Add(R);
+	}
+	if (Why && Why->IsObj())
+	{
+		FWRCtx Ctx;
+		Ctx.Actor = Who;
+		FWRRoadEntry R;
+		R.Text = Fmt((*Why)[TEXT("text")].S(), Ctx); R.Came = (*Why)[TEXT("came")].S();
 		S.Road.Add(R);
 	}
 }
@@ -2559,6 +2570,7 @@ void UWRGame::Gate(TArray<FString> Lead)
 		const FWRJ& C = A2[TEXT("gate")][TEXT("more")].FindId(In.Id);
 		if (C.IsObj()) { ApplyFx(C[TEXT("fx")], FWRCtx()); }
 		if (!Over.IsEmpty()) { EndFail(); return; }
+		if (In.Id == TEXT("gate_all")) { Flags.Add(TEXT("saidAll")); }
 		if (C.IsObj() || In.Id == TEXT("gate_all")) { EndArrival(); return; }
 		const FString Who = In.Id.Mid(5);
 		const TArray<FString> Paras2 = Say(A2[TEXT("gate")][TEXT("wait")], AboutCtx(Who));
@@ -2567,8 +2579,16 @@ void UWRGame::Gate(TArray<FString> Lead)
 		Gone(Who, Fmt(A2[TEXT("gate")][TEXT("line")].S(), One), nullptr);
 		Doubted.Add(Who);
 		if (Who != OneOver) { Flags.Add(TEXT("leftAtGate")); }
+		if (Test(A2[TEXT("refused")][TEXT("if")], FWRCtx())) { EndArrival(); return; } // nobody waits to hear them out
 		Cont(Scene(TEXT("Port Ansel"), A2[TEXT("stage")].S(), Paras2, TEXT("scene")), [this]() { EndArrival(); });
 	});
+}
+
+TArray<const FWRJ*> UWRGame::Helped() const
+{
+	TArray<const FWRJ*> Out;
+	for (const FWRJ& Hp : D->Ending[TEXT("helpers")].Arr) { if (Flags.Contains(Hp[TEXT("flag")].S())) { Out.Add(&Hp); } }
+	return Out;
 }
 
 int32 UWRGame::Outs() const
@@ -2609,9 +2629,22 @@ void UWRGame::EndArrival()
 	FWRScreen S;
 	S.Type = EWRScreenType::Ending;
 	if (!bCounted) { S.Paras.Append(ComeIn(NamesCtx)); }
-	S.Paras.Append(Say(Seat, NamesCtx));
+	const bool bAsked = Flags.Contains(TEXT("askedThem"));
+	if (!bAsked) { S.Paras.Append(Say(Seat, NamesCtx)); }
 	if (Flags.Contains(TEXT("promisedDriver"))) { S.Paras.Append(Say(A[TEXT("promisedDriver")], NamesCtx)); }
-	S.Paras.Append(Say(A[TEXT("close")], NamesCtx));
+	if (bAsked)
+	{
+		// they came down the hill: they are not missing any more
+		for (const FWRJ* Hp : Helped())
+		{
+			const FString& Who = (*Hp)[TEXT("ledger")].S();
+			Ledger.RemoveAll([&Who](const FWRLedgerLine& L) { return L.Name == Who; });
+			const FString& Id = (*Hp)[TEXT("flag")].S();
+			FWRMark* M = Marks.FindByPredicate([&Id](const FWRMark& X) { return X.Id == Id; });
+			if (M && M->Came.IsEmpty()) { M->Came = E[TEXT("helpersCame")].S(); }
+		}
+	}
+	else { S.Paras.Append(Say(A[TEXT("close")], NamesCtx)); }
 
 	// a real person was put out or named, and never taken back
 	for (const FString& Id : Doubted) { if (Id != OneOver) { Flags.Add(TEXT("oneShort")); } }
@@ -2662,7 +2695,7 @@ void UWRGame::EndArrival()
 	S.LedgerIntro = SayText(E[TEXT("ledger")][Ledger.Num() || !OneOver.IsEmpty() ? TEXT("intro") : TEXT("empty")], FWRCtx());
 	for (const FWRLedgerLine& L : Ledger) { FWRLedgerEntry Le; Le.Name = L.Name; Le.Line = L.Line; S.Ledger.Add(Le); }
 	AddTruth(S);
-	AddRoad(S);
+	AddRoad(S, Bad ? &(*Bad)[TEXT("why")] : nullptr, S.Result == TEXT("save_a_seat") ? OneOver : FString());
 	S.Seed = Seed;
 	Show(S, nullptr);
 }
@@ -2737,7 +2770,12 @@ void UWRGame::EndFail()
 	S.Ledger.Add(You);
 	AddTruth(S);
 	if (F[TEXT("after")].Truthy()) { You.Line = F[TEXT("after")].S(); S.Ledger.Add(You); }
-	AddRoad(S);
+	// the others got on the boat without you
+	if (F[TEXT("ferry")].Truthy())
+	{
+		for (const FString& Id : Comps()) { FWREpilogue Ep; Ep.Name = P(Id).Name; Ep.Id = Id + TEXT("_ferry"); Ep.Text = SayText(F[TEXT("ferry")], FWRCtx()); S.Epilogues.Add(Ep); }
+	}
+	AddRoad(S, &F[TEXT("why")]);
 	S.Seed = Seed;
 	Show(S, nullptr);
 }

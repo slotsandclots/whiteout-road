@@ -28,8 +28,15 @@
     ],
     "seats": {
       "alone": [
-        "@marshal Just you?",
-        "@you Just me.",
+        {
+          "if": {
+            "noFlag": "saidAll"
+          },
+          "text": [
+            "@marshal Just you?",
+            "@you Just me."
+          ]
+        },
         "@marshal Is that seat for somebody?"
       ],
       "few": [
@@ -67,9 +74,9 @@
       ],
       "line": "Left on the dock at Port Ansel.",
       "askAlone": [
-        "@marshal That's all of you? Then drive straight on. There's room."
+        "@marshal Just you? I have to hear you say it."
       ],
-      "allAlone": "Drive on to the ferry.",
+      "allAlone": "Just me.",
       "twice": {
         "if": {
           "putOutMin": 1
@@ -89,7 +96,7 @@
             {
               "id": "name_yes",
               "label": "That's right.",
-              "hint": "He'll stop looking for you.",
+              "hint": "He'll stop looking for you. You won't be on that boat.",
               "fx": [
                 {
                   "op": "fail",
@@ -141,7 +148,7 @@
             {
               "id": "pen_yes",
               "label": "Give me the pen.",
-              "hint": "A warm room, and everybody in your car goes to the front of the line.",
+              "hint": "A warm room, and everybody in your car goes to the front of the line. You won't be on that boat.",
               "fx": [
                 {
                   "op": "fail",
@@ -182,7 +189,7 @@
         {
           "id": "gate_names",
           "label": "Stay and read the names.",
-          "hint": "The ferry won't wait for you.",
+          "hint": "The ferry won't wait for you. You won't be on it.",
           "if": {
             "flag": "hasList"
           },
@@ -207,7 +214,7 @@
     "glove": [
       "@actor I left my glove in the car. Save me a seat.",
       "@you It's in your hand.",
-      "@actor The other one. Go on. I'm coming.",
+      "@actor Go on. I'll catch up.",
       "@actor Got it."
     ]
   },
@@ -326,7 +333,8 @@
       "id": "save_a_seat",
       "title": "Save me a seat",
       "if": {
-        "overKept": true
+        "overKept": true,
+        "flag": "saidAll"
       },
       "replacesEpilogues": false,
       "text": [
@@ -334,7 +342,11 @@
         "@you It's in your hand.",
         "@actor Go on. I'll catch up."
       ],
-      "see": "The ramp. Everybody walks on. {actor} stops one step short of it. Then, from the stern, the dock getting smaller, and one person beside your car with snow lying on their shoulders. They wave with the glove."
+      "see": "The ramp. Everybody walks on. {actor} stops one step short of it. Then, from the stern, the dock getting smaller, and one person beside your car with snow lying on their shoulders. They wave with the glove.",
+      "why": {
+        "text": "You took {actor} aside, and let them stay.",
+        "came": "They waited beside your car."
+      }
     },
     {
       "id": "everybody_answers",
@@ -346,105 +358,7 @@
       "replacesEpilogues": false,
       "replacesPlayer": true,
       "text": [
-        "@marshal How many? I have to hear you say it.",
         "@you Ask them.",
-        {
-          "if": {
-            "flag": "townHelped"
-          },
-          "text": [
-            "@townsman Peter Lund. I drive the school bus."
-          ]
-        },
-        {
-          "if": {
-            "flag": "flareHelped"
-          },
-          "text": [
-            "@flare Arthur Bell. You stopped for me."
-          ]
-        },
-        {
-          "if": {
-            "flag": "familyHelped"
-          },
-          "text": [
-            "@market_father Luis Ortega. And my three. Say it, kids. Loud."
-          ]
-        },
-        {
-          "if": {
-            "flag": "womanHelped"
-          },
-          "text": [
-            "@mother Dana Kell.",
-            "@boy I'm Owen."
-          ]
-        },
-        {
-          "if": {
-            "flag": "hostHelped"
-          },
-          "text": [
-            "@hatchet Edna Thorne. Spell it right."
-          ]
-        },
-        {
-          "if": {
-            "flag": "bagHidden"
-          },
-          "text": [
-            "@redbag Samuel Price. I've got all their keys."
-          ]
-        },
-        {
-          "if": {
-            "flag": "paramedicHelped"
-          },
-          "text": [
-            "@paramedic Rosa Klein. My partner didn't make it. Write him down too."
-          ]
-        },
-        {
-          "if": {
-            "flag": "cashierHelped"
-          },
-          "text": [
-            "@cashier Um. Kevin Doyle. I closed the store."
-          ]
-        },
-        {
-          "if": {
-            "flag": "vetHelped"
-          },
-          "text": [
-            "@vet Joan Mercer. And nineteen dogs."
-          ]
-        },
-        {
-          "if": {
-            "flag": "diggerHelped"
-          },
-          "text": [
-            "@digger Harold Fitch. I'm the one with the shovel."
-          ]
-        },
-        {
-          "if": {
-            "flag": "hunterHelped"
-          },
-          "text": [
-            "@hunter Roy Tibbets. Somebody hold me up."
-          ]
-        },
-        {
-          "if": {
-            "flag": "hamHelped"
-          },
-          "text": [
-            "@ham Lorna Pike. I've already got the rest of you."
-          ]
-        },
         "{answers}"
       ],
       "see": "Headlights come down the hill behind you. One at a time, out of the dark, people walk up to the marshal and say their own names. Then everybody in your car. The marshal looks at you. The deck, crowded, everybody looking back at the mountain. No snow is falling."
@@ -457,6 +371,15 @@
       },
       "replacesEpilogues": true,
       "text": [
+        {
+          "if": {
+            "flag": "askedThem"
+          },
+          "text": [
+            "@you Ask them.",
+            "{answers}"
+          ]
+        },
         "@passenger Is there a window open?",
         "@you No.",
         "@passenger Then why's it snowing in here?"
@@ -560,9 +483,29 @@
         "@marshal How many? I want to hear it from them.",
         "@actor Everyone but the driver.",
         "@you I'm right here. Tell him. Tell him!",
-        "@marshal They all say the same."
+        {
+          "if": {
+            "minCompanions": 2
+          },
+          "text": [
+            "@marshal They all say the same."
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 1
+          },
+          "text": [
+            "@marshal That's good enough for me."
+          ]
+        }
       ],
-      "see": "The marshal does not ask you. He leans in at the back window. Then you on the dock, the boat's lights going, and your own footprints filling up."
+      "see": "The marshal does not ask you. He leans in at the back window. Then you on the dock, the boat's lights going, and your own footprints filling up.",
+      "ferry": "Took the ferry from Port Ansel.",
+      "why": {
+        "text": "You left somebody behind, and then somebody else.",
+        "came": "The others told the marshal."
+      }
     },
     "all_home": {
       "title": "All home",
@@ -577,7 +520,8 @@
         "@you Here.",
         "@townswoman All home."
       ],
-      "see": "The marshal ticks the page. He counts the car, and his finger passes over you. Then the church hall, dark. You are on your chair. The row of chairs from behind, every one of them taken."
+      "see": "The marshal ticks the page. He counts the car, and his finger passes over you. Then the church hall, dark. You are on your chair. The row of chairs from behind, every one of them taken.",
+      "ferry": "Took the ferry from Port Ansel."
     },
     "mr_pell": {
       "title": "Mr. Pell",
@@ -588,7 +532,12 @@
         "@grey Once more, please.",
         "@you The roads are open. And safe."
       ],
-      "see": "A small warm office over the harbor, with a chair bolted to the floor, a microphone and a page. Through the window behind you, far up the mountain, a line of headlights is coming down."
+      "see": "A small warm office over the harbor, with a chair bolted to the floor, a microphone and a page. Through the window behind you, far up the mountain, a line of headlights is coming down.",
+      "ferry": "Took the ferry from Port Ansel.",
+      "why": {
+        "text": "You told the men in grey coats which way he went.",
+        "came": "They had a page ready for you at Port Ansel."
+      }
     },
     "the_lamplight": {
       "title": "The Lamplight",
@@ -622,7 +571,12 @@
         "# Pinegate, 1911. Thirty-three. All home.",
         "# S. Pell, clerk."
       ],
-      "see": "The dock at first light. The ferry pulls out behind you. People stand in the snow on the hill, evenly spaced, facing you. We never see a face. One figure turns around and walks up the hill. Then another, until the hill is empty. The page in your hand: \"Pinegate, 1911. Thirty-three. All home. S. Pell, clerk.\" You cross out \"All home\"."
+      "see": "The dock at first light. The ferry pulls out behind you. People stand in the snow on the hill, evenly spaced, facing you. We never see a face. One figure turns around and walks up the hill. Then another, until the hill is empty. The page in your hand: \"Pinegate, 1911. Thirty-three. All home. S. Pell, clerk.\" You cross out \"All home\".",
+      "ferry": "Took the ferry from Port Ansel.",
+      "why": {
+        "text": "You kept the page with the names on it.",
+        "came": "You read it out at Port Ansel."
+      }
     }
   },
   "rules": {
@@ -676,5 +630,105 @@
     "real": "It really was {actor}.",
     "count": "The count",
     "nobody": "There was never one too many."
-  }
+  },
+  "helpers": [
+    {
+      "flag": "townHelped",
+      "ledger": "",
+      "person": "Peter Lund",
+      "says": [
+        "@townsman Peter Lund. I drive the school bus."
+      ]
+    },
+    {
+      "flag": "flareHelped",
+      "ledger": "The man with the flare",
+      "person": "Arthur Bell",
+      "says": [
+        "@flare Arthur Bell. You stopped for me."
+      ]
+    },
+    {
+      "flag": "familyHelped",
+      "ledger": "The family at the market",
+      "person": "Luis Ortega",
+      "says": [
+        "@market_father Luis Ortega. And my three. Say it, kids. Loud."
+      ]
+    },
+    {
+      "flag": "womanHelped",
+      "ledger": "The woman and her boy",
+      "person": "Dana Kell",
+      "says": [
+        "@mother Dana Kell.",
+        "@boy I'm Owen."
+      ]
+    },
+    {
+      "flag": "hostHelped",
+      "ledger": "The woman at the cabin",
+      "person": "Edna Thorne",
+      "says": [
+        "@hatchet Edna Thorne. Spell it right."
+      ]
+    },
+    {
+      "flag": "bagHidden",
+      "ledger": "The man with the red bag",
+      "person": "Samuel Price",
+      "says": [
+        "@redbag Samuel Price. I've got all their keys."
+      ]
+    },
+    {
+      "flag": "paramedicHelped",
+      "ledger": "The paramedic",
+      "person": "Rosa Klein",
+      "says": [
+        "@paramedic Rosa Klein. My partner didn't make it. Write him down too."
+      ]
+    },
+    {
+      "flag": "cashierHelped",
+      "ledger": "The cashier",
+      "person": "Kevin Doyle",
+      "says": [
+        "@cashier Um. Kevin Doyle. I closed the store."
+      ]
+    },
+    {
+      "flag": "vetHelped",
+      "ledger": "The vet",
+      "person": "Joan Mercer",
+      "says": [
+        "@vet Joan Mercer. And nineteen dogs."
+      ]
+    },
+    {
+      "flag": "diggerHelped",
+      "ledger": "The man with the shovel",
+      "person": "Harold Fitch",
+      "says": [
+        "@digger Harold Fitch. I'm the one with the shovel."
+      ]
+    },
+    {
+      "flag": "hunterHelped",
+      "ledger": "The hunter",
+      "person": "Roy Tibbets",
+      "says": [
+        "@hunter Roy Tibbets. Somebody hold me up."
+      ]
+    },
+    {
+      "flag": "hamHelped",
+      "ledger": "The woman at the radio",
+      "person": "Lorna Pike",
+      "says": [
+        "@ham Lorna Pike. I've already got the rest of you."
+      ]
+    }
+  ],
+  "helpersCame": "They came down the hill at Port Ansel, and answered."
 }

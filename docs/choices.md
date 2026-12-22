@@ -70,8 +70,8 @@ Seven endings come from something the player did. Words, conditions, last pictur
 
 | Ending | How | Where in the data |
 |---|---|---|
-| `save_a_seat` | one over is aboard, trusts you (1 or more), you took them aside once and kept them, and you say "All of us." Survives | `bad`, condition `overKept` |
-| `everybody_answers` | two helped people can still come (`config.json`, `over.helped`), you put nobody out, and you say "Ask them." With one over aboard it leads to `one_over` instead. Survives | `arrival.gate.more`, `bad` |
+| `save_a_seat` | one over is aboard, trusts you (1 or more), you took them aside once and kept them, and you say "All of us." Survives. The words are the same as those of a real person you doubted, who only adds "Got it." | `bad`, condition `overKept` |
+| `everybody_answers` | two helped people can still come (`ending.json`, `helpers`), you put nobody out, and you say "Ask them." With one over aboard it leads to `one_over` instead. Survives | `arrival.gate.more`, `bad` |
 | `everyone_but_you` | you put out or named two people, taken back or not, and nobody aboard has trust above -1 | `arrival.refused`, `fail` |
 | `all_home` | you answered to Thomas Ware yourself, and say "That's right." at the gate | `arrival.gate.first`, `fail` |
 | `mr_pell` | you gave up the man with the red bag, and take the pen | `arrival.gate.first`, `fail` |
@@ -79,8 +79,10 @@ Seven endings come from something the player did. Words, conditions, last pictur
 | `the_names` | you have the list (the red bag, or the vestry in the Funeral), and stay to read it | `arrival.gate.more`, `fail` |
 
 - **The gate** asks `gate.first` in order, each only if its `if` holds, then the count with the choices of `gate.more` that are open. A player who is alone meets the gate only when one of these is open.
+- **`helpers`** in `ending.json`: everybody the player can help, with the flag that says so, their name in the ledger, their own name and what they say at the harbor. When they answer they leave the ledger, and their mark closes with `helpersCame`. Add a helper with a `mark` of the same id, and take the flag away with `unflag` if they can no longer come.
+- **`why`** on an ending adds a row to "What it came to" when no mark explains it. **`ferry`** gives the people who got on without you a line.
 - **Order after the gate:** `what_you_ate`, `save_a_seat`, `everybody_answers`, `one_over`, `one_short`. `everyone_but_you` comes before all of them unless you ate.
-- Conditions: `putOutMin/Max`, `helpedMin`, `overKept`, `aloneOrMorale` (alone, or morale at most this). Ops: `unflag { flag? }` (without a flag: the mark the event answers), `fate { ending, line }` (your last line if the run ends that way). Tokens that become lines: `{answers}` (everybody aboard says their name), `{roll}` (every name in the ledger, silent).
+- Conditions: `putOutMin/Max`, `helpedMin`, `overKept`, `aloneOrMorale` (alone, or morale at most this). Ops: `unflag { flag? }` (without a flag: the mark the event answers), `fate { ending, line }` (your last line if the run ends that way). Tokens that become lines: `{answers}` (the helpers who can come, then everybody aboard, say their names), `{roll}` (everybody in the ledger who has a name, silent).
 - How often, 800 runs of each opening on the larger event pool: `everybody_answers` 2 to 9% for players who help. A player who aims for it gets `save_a_seat` in about 3% and `everyone_but_you` in about 8%. The others are rare unless chosen.
 - Not built: the rare ending with the list of names.
 
