@@ -76,10 +76,12 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	{
 		PendingEvent = Seen.Last();
 		Next = BuildEventIntro(PendingEvent);
+		if (Next.IsValid()) { SayDuring(*Next, PendingEvent); }
 	}
 	else if (bHadChoices && !ChoiceId.IsEmpty() && !EventBefore.IsEmpty())
 	{
 		Next = BuildEventOutcome(EventBefore, ChoiceId);
+		if (Next.IsValid()) { SayDuring(*Next, EventBefore + TEXT("/") + ChoiceId); }
 		PendingEvent.Reset();
 	}
 	if (Next.IsValid()) { PlaySequence(Next); }
@@ -592,7 +594,8 @@ void AWRDirector::TickFigures(float Dt)
 void AWRDirector::PlaySequence(TSharedPtr<FWRSequence> InSeq)
 {
 	Seq = InSeq;
-	SeqTime = 0.f; SeqSubLeft = 0.f; SeqSubNow.Reset();
+	bTextCut = false;
+	SeqTime = SeqOver = 0.f; SeqSubLeft = 0.f; SeqSubNow.Reset();
 	SeqFade = 1.f;
 	NextHold = Seq->During;
 	OnScreenChanged(true);
@@ -639,6 +642,8 @@ void AWRDirector::SkipSequence()
 	// jump to the end state: everything that moves is where it would have ended, nothing noisy fires late
 	for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { C->SetWorldLocationAndRotation(M.B, M.RB); } }
 	for (FWRSeqCue& C : Seq->Cues) { if (!C.bDone && !C.bSound && C.Fn) { C.Fn(); } C.bDone = true; }
+	for (const FWRSeqSub& Sub : Seq->Subs) { bTextCut = bTextCut || !Sub.bStarted; }
+	bTextCut = bTextCut || SeqSubLeft > 0.5f;
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
 	EndTalk();
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' skipped at %.1f s."), *Seq->Name, SeqTime);
@@ -680,7 +685,9 @@ void AWRDirector::TickSequence(float Dt)
 	bool bUnsaid = SeqSubLeft > 0.f;
 	for (const FWRSeqSub& Sub : S.Subs) { bUnsaid = bUnsaid || !Sub.bStarted; }
 	Dt *= Tune(TEXT("pace.sequence"), 1.f); // after the words: a voice always takes as long as it takes
-	SeqTime = bUnsaid ? FMath::Min(SeqTime + Dt, FMath::Max(SeqTime, S.Length - 0.05f)) : SeqTime + Dt;
+	const float Was = SeqTime;
+	SeqTime = bUnsaid ? FMath::Min(SeqTime + Dt, FMath::Max(SeqTime, S.HoldAt > 0.f ? S.HoldAt : S.Length - 0.05f)) : SeqTime + Dt;
+	SeqOver += Was + Dt - SeqTime;
 	const float T = SeqTime;
 
 	for (FWRSeqMove& M : S.Moves)
@@ -704,10 +711,11 @@ void AWRDirector::TickSequence(float Dt)
 			Sub.bStarted = true;
 			const FString File = Sub.File.IsEmpty() ? WRLines::FindVoiceFile(Sub.Line) : Sub.File;
 			float Away = 1.6f;
-			const float Side = VoicePan(Sub.Who, &Away);
+			const FString Lips = FaceOf(Sub.Who);
+			const float Side = VoicePan(Lips, &Away);
 			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, (Sub.File.IsEmpty() ? 1.f : 1.6f) * VoiceTrim(Sub.Who.IsEmpty() ? Sub.Line.Speaker : Sub.Who), Side, Away) : 0.f;
 			FString Said = Sub.Line.Text; Said.Split(TEXT(": "), nullptr, &Said);
-			BeginTalk(Sub.Who, File, Said);
+			BeginTalk(Lips, File, Said);
 			// a marked line has no quotation marks to show that somebody says it: put the name in front, unless the intro has done so
 			const FString Who = Sub.Line.bDialogue && Said == Sub.Line.Text && !Sub.Line.Text.StartsWith(TEXT("\"")) ? GetSpeakerLabel(Sub.Line.Speaker) : FString();
 			SeqSubNow = Who.IsEmpty() ? Sub.Line.Text : Who + TEXT(": ") + Sub.Line.Text;

@@ -80,6 +80,8 @@ struct FWRSequence
 	bool bKeepProps = false;
 	/** The text of the screen behind the sequence was shown as its subtitles, so it is not played again. */
 	bool bTextShown = false;
+	/** While something is still to be said the scene waits here, before it goes dark; negative: at its end. */
+	float HoldAt = -1.f;
 	/** The set during the sequence, and after it. */
 	FWRHold During, After;
 	TArray<FWRSeqCam> Cams;
@@ -214,6 +216,8 @@ public:
 	float GetSequenceTime() const { return Seq.IsValid() ? SeqTime : 0.f; }
 	/** True once, right after a sequence that already showed the screen's text. */
 	bool ConsumeTextShown() { const bool b = bTextShown; bTextShown = false; return b; }
+	/** The scene that spoke this text was skipped before it was all said: the page shows it to read. */
+	bool WasTextCut() const { return bTextCut; }
 	/** The ending shows its ledger and epilogues one block at a time; the HUD says which block is up. */
 	void OnEndingReveal(int32 Block);
 	void SkipSequence();
@@ -300,7 +304,7 @@ private:
 	float Letterbox = 0.f, SeqFade = 0.f, EndingBlack = 0.f, EndingBlackTarget = 0.f;
 	int32 LastDay = -1, ShotFlip = 0;
 	FString LastPhase, LastCardTitle, PendingEvent, PropsEvent;
-	bool bMirror = false, bTextShown = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bTenseShot = false, bPendingTense = false, bNoIntro = false;
+	bool bMirror = false, bTextShown = false, bTextCut = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bTenseShot = false, bPendingTense = false, bNoIntro = false;
 	float MirrorTime = 0.f, StepClock = 0.f;
 	TSharedPtr<FWRSequence> Seq;
 
@@ -334,6 +338,10 @@ private:
 	float TalkTime = 0.f;
 	void SetMood(const FString& Who, const TCHAR* Clip, bool bHeld);
 	void BeginTalk(const FString& Who, const FString& File, const FString& Text);
+	const FWRJ& ReadTalk();
+	FString FaceOf(const FString& Who);
+	/** What the page behind an acted moment says is spoken over it (WRTalk.cpp). */
+	void SayDuring(FWRSequence& S, const FString& Key);
 	void TickTalk(float Dt);
 	/** How far the mouth of this person is open now, 0 when they are silent. */
 	float TalkLoud(const FString& Who) const;
@@ -716,6 +724,8 @@ private:
 	float FlashTime = 0.f;
 	void Flash(const FVector& At, const FLinearColor& Color, float Candelas);
 	float SeqTime = 0.f;
+	/** How long the last picture has waited for words: people go on moving in it. */
+	float SeqOver = 0.f;
 	/** Seconds of black left after a sequence, while everybody takes up their pose for the screen that follows. */
 	float AfterBlack = 0.f;
 	/** The sequence subtitle on screen now, and how long it still has: a voiced line lasts as long as its voice. */
@@ -737,6 +747,7 @@ private:
 	/** What data/sound.json says about the event on screen. */
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
+	FWRJ TalkData;
 	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false; float Hold = 0.f, Delay = 0.f; };
 	void PlayCue(const FSoundCue& Q);
 	/** What a cue has made of a loop, until the page changes. */

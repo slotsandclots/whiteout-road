@@ -325,7 +325,7 @@ void SWRHud::OnNewScreen()
 		EndQueue.Reset(); EndIdx = 0; EndLeft = 0.f; bEndVoiced = false;
 		if (S.Type == EWRScreenType::Ending) { QueueEnding(0); }
 		// a staged sequence that already spoke this screen's text: go straight to the choices
-		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = bAlreadySaid = true; DoneClock = 1.f; EndQueue.Reset(); }
+		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = true; bSkipped = D->WasTextCut(); bAlreadySaid = !bSkipped; DoneClock = 1.f; EndQueue.Reset(); }
 		bWasBusy = D && D->IsBusy();
 		if (S.Type == EWRScreenType::Ration)
 		{

@@ -690,7 +690,7 @@ void AWRDirector::HoldProp(FMoPlayer* P, int32 Kind, float From, float DropT, co
 void AWRDirector::TickMoment(float Dt)
 {
 	if (!Moment.IsValid()) { return; }
-	if (Seq.IsValid()) { Moment->T = SeqTime; } else { Moment->T += Dt; }
+	if (Seq.IsValid()) { Moment->T = SeqTime + SeqOver; } else { Moment->T += Dt; }
 	const float T = Moment->T;
 	const FMoMove Run = Moment->Find(TEXT("run"));
 	bool bBack = false;
