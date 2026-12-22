@@ -58,7 +58,7 @@
         "@marshal How many? I have to hear you say it."
       ],
       "all": "All of us.",
-      "allHint": "If one of you isn't who they were, it comes aboard with you.",
+      "allHint": "If you're wrong, everybody on that boat finds out.",
       "one": "Everyone but {actor}.",
       "oneHint": "You may be wrong. The ferry does not come back.",
       "wait": [
