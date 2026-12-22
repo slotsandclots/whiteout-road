@@ -836,6 +836,9 @@ private:
 	void BuildStorm();
 	bool TickStorm(float Dt, bool bRoom, const FLinearColor& Air);
 	void TickBeams(float Dt);
+	void AddRoofSnow(USceneComponent* Parent, const FVector& At, const FVector2D& Size);
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> PlumeMid;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> PlumeMesh;
 	void LetSettle(UMeshComponent* Cloth);
 	void TickSettled(float Dt, const TArray<FBox>& Rooms, bool bCut);
 	/** Four depths of flakes, the loose snow on the ground, the banks of fog; and the material of each. */
