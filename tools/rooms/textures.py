@@ -100,7 +100,25 @@ def frost(f):       # one pane: colour with how thick the frost is in alpha
     a = np.clip(a + 0.03 + 0.02 * noise(104, 0.2), 0.01, 0.97)
     Image.fromarray(np.dstack([(srgb(flat([0.72, 0.80, 0.90]) * (1 + 0.1 * noise(105, 0.02))[..., None]) * 255).astype(np.uint8), (a * 255).astype(np.uint8)])).save(f'{f}/T_Frost_D.png')
 
-ALL = [floor, vinyl, steel, quilt, formica, enamel, tile, wood, plain, wool, snow, frost]
+def planks(f):      # 160 cm of worn pine floor, 12 boards, grain along u
+    r = np.random.default_rng(111); y = np.arange(N) + 0.5; w = N / 12; i = (y // w).astype(int); d = np.minimum(y % w, w - y % w)[:, None] * np.ones((1, N)); x = np.arange(N)[None, :]
+    tone = r.uniform(0.74, 1.16, 12)[i][:, None]; ends = np.abs((x - r.uniform(0, N, 12)[i][:, None] + N / 2) % N - N / 2); gap = np.maximum(1 - step(0.8, 2.6, d), 1 - step(0.6, 2.0, ends))
+    g = noise(112, 0.5, stretch=(0.06, 14), rough=0.4); warp = noise(113, 0.5, stretch=(0.3, 2)); ring = np.sin(2 * np.pi * (y[:, None] / N * 48 + r.uniform(0, 1, 12)[i][:, None] * 9 + 1.5 * warp)); wear = step(-0.1, 1.1, noise(114, 0.35)); dirt = step(0.2, 1.4, noise(115, 0.2)); s = scratches(116, 220, slope=0.1)
+    c = flat([0.215, 0.125, 0.062]) * (tone * (1 + 0.20 * g + 0.10 * ring))[..., None]; c = mix(c, flat([0.27, 0.205, 0.145]), wear * 0.55); c = mix(c, flat([0.05, 0.034, 0.022]), np.clip(dirt * 0.5 + gap * 0.92, 0, 1)); nail = np.exp(-((ends - 9) / 2.2) ** 2 - ((d - 16) / 2.2) ** 2); c = mix(c, flat([0.03, 0.025, 0.022]), nail * 0.8)
+    save(f, 'Planks', c * (1 + 0.25 * s)[..., None], -5 * gap + 0.7 * g + 2.2 * (r.uniform(-1, 1, 12)[i])[:, None] * (d > 3) - 0.5 * s - nail, 0.7, np.clip(0.50 + 0.16 * wear + 0.12 * dirt - 0.05 * g, 0, 1), 0, 1 - 0.55 * gap)
+def bead(f):        # 80 cm of painted matchboard, 8 boards side by side along u, upright; tinted by the vertex colour
+    r = np.random.default_rng(121); x = np.arange(N) + 0.5; w = N / 8; i = (x // w).astype(int); q = x % w; groove = np.exp(-((q - 5) / 2.0) ** 2) + 0.8 * np.exp(-((q - 21) / 2.2) ** 2); groove = np.ones((N, 1)) * groove[None, :]; tone = r.uniform(0.93, 1.05, 8)[i][None, :]
+    g = noise(122, 0.5, stretch=(16, 0.08), rough=0.4); run = step(0.3, 1.4, noise(123, 0.5, stretch=(7, 0.7))); chip = step(1.10, 1.28, noise(124, 0.05, stretch=(1.6, 0.6)) + 0.35 * g + 0.25 * groove); y = np.arange(N)[:, None]
+    c = flat([0.74, 0.72, 0.64]) * (tone * (1 + 0.035 * g))[..., None]; c = mix(c, flat([0.42, 0.35, 0.24]), run * 0.35); c = mix(c, flat([0.16, 0.11, 0.07]), np.clip(groove * 0.62, 0, 1)); c = mix(c, flat([0.20, 0.135, 0.085]), chip * 0.85)
+    save(f, 'Bead', c, -6 * groove + 0.6 * g - 1.6 * chip + 0.8 * noise(125, 0.02), 0.6, 0.52 + 0.14 * run + 0.25 * chip, 0, 1 - 0.45 * np.clip(groove, 0, 1))
+def plaid(f):       # 36 cm of heavy checked cloth, red and black
+    y, x = np.mgrid[0:N, 0:N] / N; b = lambda t: step(0.0, 0.04, 0.25 - np.abs(((t * 3) % 1) - 0.5)); tw = np.sin(2 * np.pi * (x + y) * 90); v = np.clip(b(x) * (0.86 + 0.14 * tw) * 0.5 + b(y) * (0.86 - 0.14 * tw) * 0.5, 0, 1); n = noise(131, 0.015)
+    c = mix(flat([0.24, 0.022, 0.018]), flat([0.012, 0.011, 0.012]), v) * (0.9 + 0.12 * n + 0.10 * noise(132, 0.2) + 0.05 * tw)[..., None]; save(f, 'Plaid', c, 0.8 * tw + 1.6 * n, 0.5, 0.93)
+def knit(f):        # 12 cm of ribbed wool, upright ribs of stitches
+    y, x = np.mgrid[0:N, 0:N] / N; k = 12; u = (x * k) % 1; v = y * 16; s = np.abs(np.sin(np.pi * (v + np.abs(u - 0.5) * 1.4))); body = np.sin(np.pi * u) ** 0.6; h = body * (0.55 + 0.45 * s); fuzz = noise(141, 0.02)
+    save(f, 'Knit', flat([0.95, 0.95, 0.93]) * (0.42 + 0.58 * h + 0.08 * fuzz)[..., None], 11 * h + 1.2 * fuzz, 0.7, 0.95, 0, 0.55 + 0.45 * h)
+
+ALL = [floor, vinyl, steel, quilt, formica, enamel, tile, wood, plain, wool, snow, frost, planks, bead, plaid, knit]
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)
     for t in ALL:

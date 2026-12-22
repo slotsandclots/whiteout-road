@@ -8,6 +8,7 @@ Rooms and buildings we model ourselves. Everything is written in code in game ce
 | `signs.py <folder>` | paints everything that is printed: menus, clock, order slips, calendar |
 | `kit.py` | the modelling tools and the camera |
 | `diner.py look <shots> [full]` | The Lamplight Diner, as pictures: `open choice end table counter hatch door near ceil` |
+| `church_hall.py look <shots> [full]` | The church hall of the town meeting: `out greet clerk dark dark2 lamp behind lapels near1-4`; its writing is `hall_signs.py <folder>`. The coats stand on laths tied to the chairs (`Coat`), hats are placed on the lath's end |
 | `intro_props.py look` | single things for the Hospital and Funeral intros: draped blanket, drip bag, tray, steel case, broken rafters and planks. `export.py intro_props` writes no scene; the intros name the models themselves |
 | `export.py diner` | FBX, surfaces and `room.json`, and writes the scene `diner` into both copies of `data/scenes.json` |
 | `import_room.py diner` | runs inside Unreal: brings all of it to `/Game/Own/Diner` and `/Game/Own/Shared` |
