@@ -1254,7 +1254,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	Camp.Reset(); bRestNight = false; PendingCost = 0; MutinyDay = 0; Over.Reset(); Fever = 0; LastStopEvent.Reset(); Side = FWRJ(); SidesSeen.Reset(); SideN = 0;
 	Hours = D->Config[TEXT("clock")][TEXT("hours")].I(); IceSaid = 0; bAlarm = false; Ahead.Reset(); bPassed = bLooked = false;
 	Visited.Reset(); Visited.Add(Node);
-	Marks.Reset(); Behind.Reset(); MetBehind.Reset(); Heard.Reset(); bStayed = false; NextEvent.Reset(); ForcedBad.Reset();
+	Marks.Reset(); Behind.Reset(); MetBehind.Reset(); MetMark.Reset(); Heard.Reset(); bStayed = false; NextEvent.Reset(); ForcedBad.Reset();
 	SalvLeft = 0; SalvDone.Reset(); bSalvLurched = false; SalvFreed.Reset(); SalvLost.Reset(); SalvTotal = 0; SalvBonus = 0; bSalvLoad = true; bBoardingStarted = false; Left.Reset(); Queue.Reset();
 
 	People.Add(TEXT("player"), NewPerson(TEXT("player"), TEXT("you"), TEXT("You"), FString(), FString()));
@@ -2147,6 +2147,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 		for (const FWRJ& Fl : (*A)[TEXT("flags")].Arr) { Flags.Add(Fl.S()); }
 		break;
 	}
+	if (Answers.Num()) { MetMark = Ctx.Mark; }
 	FString Far; // somebody you left who is heard, from wherever they are: they can speak and be named, but they are not here
 	if (E[TEXT("hears")].S() == TEXT("left"))
 	{

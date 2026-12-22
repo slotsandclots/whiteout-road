@@ -437,7 +437,8 @@ bool AWRDirector::IsTenseChoice() const
 	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort"),
 		TEXT("n_window"), TEXT("n_walker"), TEXT("n_voice"), TEXT("n_ribbon"), TEXT("n_frequency"), TEXT("r_walker"), TEXT("r_standing"), TEXT("r_roadcrew"), TEXT("r_grey_coats"), TEXT("r_stew"), TEXT("n_red_bag"),
 		TEXT("r_voice"), TEXT("r_kid"), TEXT("x_kid"), TEXT("n_meeting"), TEXT("n_boxes"),
-		TEXT("n_trees"), TEXT("n_dog"), TEXT("n_buried"), TEXT("n_above"), TEXT("n_chair") };
+		TEXT("n_trees"), TEXT("n_dog"), TEXT("n_buried"), TEXT("n_above"), TEXT("n_chair"),
+		TEXT("x_narrows"), TEXT("x_narrows_hold") };
 	const FWRScreen& S = Game->GetScreen();
 	if (S.Type == EWRScreenType::Ending || S.Choices.Num() < 2) { return false; }
 	for (const TCHAR* E : TenseEvents) { if (PendingEvent == E) { return true; } } // only until it is answered: not the map or the camp after it

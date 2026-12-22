@@ -9,9 +9,10 @@ def load(name,lod=0):
     bpy.ops.import_scene.fbx(filepath=SRC+name+'.fbx')
     new=[o for o in bpy.data.objects if o not in before]
     arm=next(o for o in new if o.type=='ARMATURE'); keep=None
+    ms=[o for o in new if o.type=='MESH']; one=len(ms)==1          # exported without lower levels: then it has no LOD in its name
     for o in new:
         if o.type=='MESH':
-            if o.name.split('.')[0].endswith('LOD%d'%lod): keep=o
+            if one or o.name.split('.')[0].endswith('LOD%d'%lod): keep=o
             else: bpy.data.objects.remove(o)
         elif o.type=='EMPTY': pass
     return keep,arm

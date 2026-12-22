@@ -25,7 +25,7 @@ class Coat:
     def __init__(s):
         J=np.load(WORK+'coat_sim.npz'); s.arms=J['arms']; A,R=J['A'],J['R']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]; A,R,F=open_cuffs(A,R,F); NS,NP=int(D['sizes'][0]),int(D['sizes'][1])
         os_=on_sleeve(A,F); w=sleeve_weights(R,A,F,J['Q'],NS,os_); hip=B[bi('thigh_l')][2,3]; s.S,s.E,s.H,s.N=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l','neck_01')]
-        MA=WHO in('mara','player'); k=np.clip((hip+(.13 if MA else .10)-A[:,2])/(.13 if MA else .22),0,1)*(np.abs(A[:,0])<.36)*(1-np.clip(os_*2,0,1)); k=k*k*(3-2*k); L=slice(NS,NS+NP); WL=W[L].copy()
+        MA=WHO in('mara','player'); k=np.clip((hip+(.13 if MA else .10)-A[:,2])/(.13 if MA else .22),0,1)*(np.abs(A[:,0])<(.46 if WHO=='player' else .36))*(1-np.clip(os_*2,0,1)); k=k*k*(3-2*k); L=slice(NS,NS+NP); WL=W[L].copy()
         for a_ in('_l','_r'): WL[:,bi('thigh'+a_)]+=WL[:,bi('calf'+a_)]; WL[:,bi('calf'+a_)]=0      # a skirt doesn't bend at the knee
         wl=smooth_weights(R,*((40,.045) if MA else (90,.105)),cKDTree(V[L]),WL)
         h_=np.clip(.5+R[:,0]/(.32 if WHO=='dale' else .15),0,1); h_=h_*h_*(3-2*h_); lg=[wl[:,bi('thigh'+a_)]+sum(wl[:,bi('thigh_twist_0%d%s'%(i_,a_))] for i_ in(1,2)) for a_ in('_l','_r')]; g_=np.clip((hip-.02-A[:,2])/.12,0,1)[:,None]; tot=lg[0]+lg[1]; wl=wl*(1-g_); tot=tot*(1-g_[:,0])+g_[:,0]      # between the legs the cloth changes over evenly from one to the other, or it tears behind the knee
