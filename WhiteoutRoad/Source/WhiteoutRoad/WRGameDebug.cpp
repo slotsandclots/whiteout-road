@@ -79,6 +79,7 @@ bool UWRGame::DebugJoin(const FString& Id)
 	Party.Add(Id);
 	Behind.Remove(Id); Left.Remove(Id); SalvLost.Remove(Id);
 	RecentDead.Remove(Pn->Name);
+	Doubted.Remove(Id); Pn->Flags.Remove(TEXT("putOut"));
 	Ledger.RemoveAll([Pn](const FWRLedgerLine& L) { return L.Name == Pn->Name; });
 	return true;
 }
@@ -101,6 +102,7 @@ void UWRGame::DebugReady()
 {
 	const bool bOpening = Day <= 0 || !Car;
 	Over.Reset(); NextEvent.Reset(); RecentDead.Reset(); ForcedBad.Reset(); bStayed = false; MutinyDay = 0;
+	Flags.Remove(TEXT("oneShort"));
 	Day = FMath::Clamp(DebugWantDay > 0 ? DebugWantDay : Day, 1, D->Config[TEXT("days")].I());
 	DebugWantDay = 0;
 	if (!Car) { TakeCar(OpenCars()[0]); }
@@ -338,6 +340,15 @@ bool UWRGame::DebugGo(const FString& Where)
 		Finish();
 		if (Bad == TEXT("one_over")) { if (!OverAboard() && Comps().Num()) { DebugOver(Comps()[0]); } }
 		else if (OverAboard()) { DebugOver(FString()); }
+		if (Bad == TEXT("one_short") && Comps().Num())
+		{
+			// somebody was named at the gate, and it was not them
+			const FString Who = Comps().Last();
+			FWRCtx One;
+			One.Actor = Who;
+			Gone(Who, Fmt(D->Ending[TEXT("arrival")][TEXT("gate")][TEXT("line")].S(), One), nullptr);
+			Doubted.Add(Who);
+		}
 		ForcedBad = Bad; bCounted = true;
 		EndArrival();
 	};
