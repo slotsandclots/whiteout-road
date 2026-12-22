@@ -2,7 +2,7 @@
 
 namespace
 {
-	const FLinearColor StSnow(0.68f, 0.73f, 0.81f), StStraw(0.4f, 0.27f, 0.08f), StSack(0.27f, 0.2f, 0.115f), StBlack(0.004f, 0.004f, 0.005f), StGlow(1.f, 0.56f, 0.22f), StIron(0.05f, 0.052f, 0.058f);
+	const FLinearColor StSnow(0.68f, 0.73f, 0.81f), StStraw(0.4f, 0.27f, 0.08f), StSack(0.27f, 0.2f, 0.115f), StGlow(1.f, 0.56f, 0.22f), StIron(0.05f, 0.052f, 0.058f);
 }
 
 struct FWRStopE : FWRStop
