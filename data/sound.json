@@ -16,6 +16,7 @@
   "funeral": {"voice": "hall", "singles": ["a_pew", "a_board"], "every": [20, 60], "vol": 0.45},
   "diner": {"voice": "room", "wind": {"sound": "wind_car", "vol": 0.35}, "bed": {"sound": "diner", "vol": 1}, "extra": {"sound": "diner_tune", "vol": 1}, "music": {"vol": 0}, "singles": ["cup"], "every": [16, 45], "vol": 0.5},
   "hall": {"voice": "hall", "wind": {"sound": "wind1", "vol": 0.35}, "bed": {"sound": "hall", "vol": 1}, "extra": {"vol": 0}, "music": {"vol": 0}, "singles": ["a_pew", "page"], "every": [14, 38], "vol": 0.45},
+  "narrows": {"singles": ["a_wire", "a_ice", "a_metal"], "every": [14, 44], "vol": 0.6},
   "gas_stop": {"singles": ["a_sign", "a_snowfall", "a_wire"], "every": [18, 60], "vol": 0.5}
  },
  "events": {

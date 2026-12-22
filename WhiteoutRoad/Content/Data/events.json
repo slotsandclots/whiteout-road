@@ -9529,7 +9529,7 @@
     "id": "x_narrows",
     "deck": "special",
     "title": "The Narrows",
-    "stage": "roadside",
+    "stage": "narrows",
     "if": {},
     "weight": 1,
     "actor": null,
@@ -10638,7 +10638,7 @@
         "outcomes": [
           {
             "text": [
-              "@you The tire iron fits where the pin goes. It's down! Go!",
+              "@you The jack fits where the pin goes. It's down! Go!",
               "@met You're doing it again! You're driving off again!",
               "@you That's the other side. Nobody's shouting. Why's nobody shouting?"
             ],
@@ -10668,7 +10668,7 @@
           },
           {
             "text": [
-              "@you The tire iron fits where the pin goes. It's down! Go!",
+              "@you The jack fits where the pin goes. It's down! Go!",
               "@met No, you don't.",
               "@you They've pulled it out! It's going up! Hold on!",
               "@you We're over. {actor}? Say something. {actor}, please."
@@ -10702,7 +10702,7 @@
           },
           {
             "text": [
-              "@you The tire iron fits where the pin goes. It's down! Go!",
+              "@you The jack fits where the pin goes. It's down! Go!",
               "@met No, you don't.",
               "@you It's going up!",
               "@you That's my hand. That's my other hand. All right."
@@ -10731,7 +10731,7 @@
           },
           {
             "text": [
-              "@you The tire iron fits where the pin goes. It's down! Go!",
+              "@you The jack fits where the pin goes. It's down! Go!",
               "@met No, you don't.",
               "@you We touched it. No. No, no."
             ],
@@ -10754,7 +10754,7 @@
           },
           {
             "text": [
-              "@you The tire iron fits where the pin goes. It's down! Go!",
+              "@you The jack fits where the pin goes. It's down! Go!",
               "@met No, you don't.",
               "@you She hasn't got the speed."
             ],
@@ -11371,7 +11371,7 @@
     "id": "x_narrows_hold",
     "deck": "special",
     "title": "The Narrows",
-    "stage": "roadside",
+    "stage": "narrows",
     "if": {},
     "weight": 1,
     "actor": null,

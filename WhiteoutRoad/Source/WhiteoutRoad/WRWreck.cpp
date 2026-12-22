@@ -961,6 +961,7 @@ void AWRDirector::UseLook()
 		bOwnHaze = !Air.Haze.Equals(Plain.Haze);
 	}
 	bLookReal = bReal;
+	if (SnowField) { SnowField->SetHiddenInGame(bReal && Look && Look->bNoField && !bWalking); }
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? (Look ? Look->Exposure : 0.9f) : 0.1f; }
 	if (RealStage) { RealStage->SetHiddenInGame(!(bRealIntro || CurStage == TEXT("bus_wreck")), true); }
 	ShowRealScene(bReal && !bWalking);
