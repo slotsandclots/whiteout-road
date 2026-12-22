@@ -705,7 +705,7 @@ void AWRDirector::TickMoment(float Dt)
 		if (P.bOnCar && CarRoot)
 		{
 			const FTransform Car = CarRoot->GetComponentTransform();
-			Fig->SetWorldLocationAndRotation(Car.TransformPosition(FVector(Pos.X, Pos.Y, P.Z)), FRotator(0, (float)CarRoot->GetComponentRotation().Yaw + Yaw, 0));
+			Fig->SetWorldLocationAndRotation(Car.TransformPosition(FVector(Pos.X, Pos.Y, P.Z)), CarRoot->GetComponentRotation() + FRotator(0, Yaw, 0)); // tips with it
 			if (UWRMoveAnim* A = Base ? Cast<UWRMoveAnim>(Base->GetAnimInstance()) : nullptr) { A->Set(St); }
 		}
 		else if (Base)

@@ -62,11 +62,20 @@ for y in (-470, 470): box([-60, y, 60], [10, 10, 120], STONE); box([-60, y, 110]
 rod([1640, -470, 260], 14, 520, IRON); box([1640, -420, 516], [22, 110, 12], IRON); box([1640, -380, 507], [30, 44, 8], [1, 0.74, 0.42], glow=8)
 light([1640, -384, 496], 150, 1900, [1, 0.72, 0.42], to=[1560, 20, 0], cone=66, haze=1.0, shadow=True)
 rod([2080, 500, 130], 10, 260, STONE); box([2076, 500, 230], [6, 260, 90], [0.02, 0.12, 0.05]); box([2072, 500, 230], [3, 244, 5], [0.6, 0.62, 0.6])
-# Port Ansel, a long way off: a few windows, and the ferry lit up over the water
+# Port Ansel, a long way off: a few windows
 for i in range(16): box([7000 + 260 * (i % 4), 1500 + 330 * i, 60 + 46 * (i % 3)], [10, 30, 26], [1, 0.7, 0.4], glow=6)
-for i in range(11): box([6400, -2600 - 150 * i, 190 + 60 * (i % 2)], [10, 60, 22], [1, 0.84, 0.6], glow=7)
+# where the banks end the sound begins; the ferry lies out there with everything lit
+box([FAR / 2, -17600, WATER - 1], [30000, 20200, 10], [0.004, 0.008, 0.013])
+FX, FY = 2300, -13200
+box([FX, FY, WATER + 150], [4300, 900, 300], [0.012, 0.013, 0.016]); box([FX - 120, FY, WATER + 420], [3500, 760, 240], [0.1, 0.105, 0.115]); box([FX - 200, FY, WATER + 640], [2500, 620, 200], [0.1, 0.105, 0.115]); box([FX + 760, FY, WATER + 830], [420, 520, 180], [0.1, 0.105, 0.115]); rod([FX - 700, FY, WATER + 900], 230, 340, [0.02, 0.02, 0.024])
+for z, x0, n in ((400, -1700, 17), (620, -1280, 11)):
+    for i in range(n): box([FX + x0 + 200 * i, FY + 384, WATER + z], [110, 10, 62], [1, 0.8, 0.52], glow=7)
+box([FX + 760, FY + 264, WATER + 850], [360, 8, 60], [1, 0.8, 0.52], glow=4); ball([FX - 700, FY, WATER + 1180], [40, 40, 40], [1, 0.9, 0.7], glow=10)
+box([FX, FY + 620, WATER + 5.4], [3300, 420, 1], [0.5, 0.33, 0.16], glow=0.5) # and on the water
 # the light in the hut: it falls out of the door across the snow, and that is most of what there is
 light([-196, -520, 204], 9, 700, [1, 0.6, 0.3], haze=0.4, shadow=True)
+# a work lamp on a nail beside the window: without it a face in the window is only a shape
+box([-70, -462, 186], [9, 9, 14], [0.05, 0.05, 0.055]); light([-80, -464, 180], 4, 330, [1, 0.66, 0.36], haze=0.2, shadow=False)
 light([-160, -600, 200], 170, 1500, [1, 0.6, 0.3], to=[-120, -120, 0], cone=58, haze=0.9, shadow=True)
 
 S = dict(on=True, origin=[0, 620000, 0], nofield=True, nobodies=True, moon=0.17, exposure=1.0, fill=[-22, 118, 1.3], car=dict(at=[-900, 70], yaw=0, lamps=0.7, cabin=1.1, shadows=True), player=[-96, -196],
