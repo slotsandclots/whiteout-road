@@ -537,6 +537,42 @@ M['take_out'] = dict(length=2.2, loop=True, tracks=dict(hips=key((0, 0, 0, 93), 
 
 
 # ---------------- moves of the stops in WRStopsC.inl
+# The hunter on his floor, leaning back on his right hand. The left knee is up; the right leg lies the way no leg lies. A loop.
+def down(length, straight=False, **t):
+    k = dict(hips=still(length, 0, -4, 17), lean=still(length, -20), bend=key((0, 22), (length / 2, 24), (length, 22)), head=key((0, 4, 0), (length / 2, 7, 3), (length, 4, 0)),
+        footL=still(length, 13, 46, 9), kneeL=still(length, 16, 42, 70), footR=still(length, -14, 78, 10) if straight else still(length, -30, 64, 9), kneeR=still(length, -14, 40, 60) if straight else still(length, -74, 26, 4),
+        handL=still(length, 14, 34, 50), elbowL=still(length, 40, 4, 40), handR=still(length, -34, -14, 8), elbowR=still(length, -48, -40, 34))
+    k.update(t); return dict(length=length, tracks=k)
+M['hunter_down'] = down(5.0); M['hunter_down']['loop'] = True
+# The same with the leg set. A loop.
+M['hunter_rest'] = down(5.0, True, handR=still(5, -10, 24, 46), elbowR=still(5, -42, 0, 38), head=key((0, -4, 0), (2.5, -7, 4), (5, -4, 0))); M['hunter_rest']['loop'] = True
+# Over to the right for something on the floor, as far as he goes, and it is not far enough.
+M['hunter_reach'] = down(4.2, lean=key((0, -20), (1.3, 2), (2.4, 4), (3.4, -18), (4.2, -20)), tilt=key((0, 0), (1.3, -26), (2.4, -31), (3.4, -4), (4.2, 0)), bend=key((0, 22), (1.3, 28), (3.4, 20), (4.2, 22)),
+    head=key((0, 4, 0), (0.6, 10, 40), (2.5, 6, 46), (3.4, -10, 12), (4.2, 4, 0)), handR=key((0, -34, -14, 8), (0.6, -44, 14, 24), (1.4, -72, 30, 14), (1.9, -74, 31, 9), (2.4, -78, 32, 8), (3.0, -60, 18, 12), (3.6, -36, -8, 12), (4.2, -34, -14, 8)), elbowR=key((0, -48, -40, 34), (1.3, -60, 10, 44), (2.6, -60, 10, 44), (3.8, -48, -40, 34)))
+# His leg is pulled straight at 2.0 s. The head goes back, everything holds on to the floor, and then it is over. Holds.
+M['hunter_set'] = down(5.0, lean=key((0, -20), (1.9, -18), (2.12, -30), (2.7, -28), (3.6, -20), (5, -18)), bend=key((0, 22), (1.9, 20), (2.12, 2), (2.7, 4), (3.6, 20), (5, 24)), head=key((0, 0, 0), (1.9, 2, 0), (2.12, -34, 6), (2.7, -30, 4), (3.6, 6, 0), (5, 14, 0)),
+    footR=key((0, -30, 64, 9), (1.9, -30, 64, 9), (1.96, -29, 65, 13), (2.2, -14, 78, 10), (5, -14, 78, 10)), kneeR=key((0, -74, 26, 4), (1.95, -74, 26, 4), (2.2, -14, 40, 60), (5, -14, 40, 60)),
+    handL=key((0, 14, 34, 50), (1.9, 14, 34, 50), (2.12, 20, 24, 40), (2.7, 20, 24, 40), (3.6, 34, -10, 9), (5, 34, -10, 9)), elbowL=key((0, 40, 4, 40), (2.7, 44, 4, 40), (3.6, 48, -38, 34), (5, 48, -38, 34)))
+# Whoever sets it: on one knee at his boot, both hands round it, and back with it at 2.0 s. Holds.
+M['hunter_pull'] = dict(length=5.0, tracks={**{k: still(5, *v[-1][1:]) for k, v in M['kneel_by']['tracks'].items()}, 'hips': key((0, 0, -8, 50), (1.9, 0, -5, 50), (2.15, 0, -17, 47), (3.0, 0, -15, 48), (5, 0, -12, 49)), 'lean': key((0, 34), (1.9, 38), (2.15, 20), (3.2, 30), (5, 26)), 'bend': key((0, 28), (1.9, 30), (2.15, 18), (5, 24)),
+    'head': key((0, 10, 0), (1.5, 14, 0), (2.15, 24, 0), (3.6, 4, 0), (5, 2, 0)), 'handL': key((0, 7, 44, 17), (1.9, 7, 45, 17), (2.15, 7, 31, 19), (5, 7, 33, 18)), 'elbowL': still(5, 38, 8, 50), 'handR': key((0, -7, 42, 19), (1.9, -7, 43, 19), (2.15, -7, 29, 21), (5, -7, 31, 20)), 'elbowR': still(5, -38, 8, 50)})
+# The left hand out to the stove, the face too. A loop.
+M['hunter_warm'] = down(5.0, handL=key((0, 44, 26, 52), (2.5, 46, 28, 55), (5, 44, 26, 52)), elbowL=still(5, 40, -6, 36), head=key((0, 4, -40), (2.5, 7, -44), (5, 4, -40)), twist=still(5, -12)); M['hunter_warm']['loop'] = True
+# On one knee: a log from the heap at the left, round, and down in front. It lies there at 1.5 s. A loop.
+M['hunter_stack'] = dict(length=2.6, loop=True, tracks={**{k: still(2.6, *v[-1][1:]) for k, v in M['kneel_by']['tracks'].items()}, 'lean': key((0, 22), (0.75, 12), (1.45, 32), (2.6, 22)), 'bend': key((0, 28), (0.75, 16), (1.45, 30), (2.6, 28)), 'twist': key((0, -30), (0.75, -8), (1.45, 4), (1.7, 4), (2.6, -30)), 'head': key((0, 34, -40), (0.8, 24, 0), (1.45, 40, 4), (2.6, 34, -40)),
+    'handL': key((0, 46, 18, 24), (0.75, 20, 32, 58), (1.45, 14, 44, 24), (1.65, 16, 44, 28), (2.6, 46, 18, 24)), 'elbowL': still(2.6, 48, -4, 60), 'handR': key((0, 24, 34, 24), (0.75, -12, 34, 58), (1.45, -16, 42, 24), (1.65, -18, 42, 28), (2.6, 24, 34, 24)), 'elbowR': still(2.6, -40, 14, 60)})
+# Down for something long on the floor with one hand, and up with it into both. Holds.
+M['rifle_up'] = dict(length=2.6, tracks=dict(hips=key((0, 0, 0, 94), (0.9, 0, -12, 62), (1.2, 0, -12, 62), (2.2, 0, 0, 93), (2.6, 0, 0, 94)), lean=key((0, 4), (0.9, 40), (1.2, 40), (2.2, 6), (2.6, 2)), bend=key((0, 6), (0.9, 26), (1.2, 26), (2.2, 8), (2.6, 4)), head=key((0, 26, 0), (1, 36, 0), (2.2, 16, 0), (2.6, 12, 0)),
+    handR=key((0, -22, 8, 88), (0.9, -12, 40, 12), (1.2, -12, 40, 12), (2.0, -20, 16, 84), (2.6, -20, 12, 88)), elbowR=key((0, -42, -20, 106), (0.9, -36, 20, 50), (1.2, -36, 20, 50), (2.2, -42, -26, 104), (2.6, -42, -28, 104)),
+    handL=key((0, 22, 10, 86), (0.9, 18, 42, 13), (1.2, 18, 42, 13), (2.0, 6, 30, 86), (2.6, 4, 27, 86)), elbowL=key((0, 42, -10, 100), (0.9, 40, 22, 52), (1.2, 40, 22, 52), (2.2, 38, 2, 98), (2.6, 38, 0, 97)), kneeL=still(2.6, 20, 60, 50), kneeR=still(2.6, -20, 60, 50)))
+# The woman at the radios. One hand on a dial, one on the cup at her ear. A loop.
+M['ham_listen'] = seated(4.4, BENCH, 56, lean=still(4.4, 6), bend=key((0, 14), (2.2, 16), (4.4, 14)), head=key((0, 10, -6), (2.2, 14, -10), (4.4, 10, -6)), handL=key((0, 10, 48, 92), (1.4, 13, 48, 93), (2.8, 8, 48, 92), (4.4, 10, 48, 92)), elbowL=still(4.4, 38, 18, 84), handR=still(4.4, -11, 16, 124), elbowR=still(4.4, -36, 22, 100)); M['ham_listen']['loop'] = True
+# Beside somebody on a second chair, the head over to the left, one cup of a pair held between two heads. A loop.
+M['ham_share'] = seated(4.4, BENCH, 56, tilt=still(4.4, 9), lean=still(4.4, 8), bend=key((0, 16), (2.2, 18), (4.4, 16)), head=key((0, 16, -8), (2.2, 19, -8), (4.4, 16, -8)), handR=still(4.4, -14, 40, 82), elbowR=still(4.4, -36, 12, 84), handL=still(4.4, 20, 18, 122), elbowL=still(4.4, 42, 22, 100)); M['ham_share']['loop'] = True
+# On her chair, something small held out in the right hand. Holds.
+M['ham_give'] = seated(2.0, BENCH, 56, lean=key((0, 2), (0.9, 12), (2, 12)), bend=key((0, 10), (0.9, 12), (2, 12)), head=key((0, 10, 0), (0.9, -14, 0), (2, -14, 0)), handR=key((0, -8, 34, 84), (0.9, -4, 50, 102), (2, -4, 50, 102)), elbowR=key((0, -36, 8, 86), (0.9, -34, 16, 88), (2, -34, 16, 88)), handL=still(2, 13, 38, 78), elbowL=still(2, 34, 10, 84))
+# Bolt upright, both hands flat on the desk, the way one listens to nothing. Holds.
+M['ham_still'] = seated(2.4, BENCH, 56, lean=key((0, 6), (0.7, -2), (2.4, -2)), bend=key((0, 14), (0.7, 5), (2.4, 5)), head=key((0, 12, -6), (0.7, -2, 0), (2.4, -4, 0)), handL=still(2.4, 15, 42, 80), elbowL=still(2.4, 36, 12, 84), handR=still(2.4, -15, 42, 80), elbowR=still(2.4, -36, 12, 84))
 
 
 
