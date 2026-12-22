@@ -868,6 +868,14 @@ private:
 
 	TMap<FString, FWRStageDef> Stages;
 	TArray<float> FlickerBase;
+	/** What goes on moving in a place of data/scenes.json: a lamp or glowing shape that flickers, a part that swings. */
+	struct FAlive
+	{
+		TWeakObjectPtr<ULightComponent> Light; TWeakObjectPtr<UMaterialInstanceDynamic> Glow; TWeakObjectPtr<USceneComponent> Part;
+		FLinearColor Color = FLinearColor::White; FRotator Rest = FRotator::ZeroRotator, Swing = FRotator::ZeroRotator;
+		float Full = 0.f, Flicker = 0.f, Stutter = 0.f, Phase = 0.f, Every = 3.f;
+	};
+	TArray<FAlive> Alive;
 	TArray<FVector> CarSeats;
 	FString BuiltCarId;
 

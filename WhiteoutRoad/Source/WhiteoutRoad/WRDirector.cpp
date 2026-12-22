@@ -1360,6 +1360,22 @@ void AWRDirector::Tick(float DeltaSeconds)
 			L->SetIntensity(FlickerBase[i] * N * Fires);
 		}
 	}
+	for (const FAlive& A : Alive)
+	{
+		if (USceneComponent* Part = A.Part.Get())
+		{
+			const float W = FMath::Sin(2.f * PI * Clock / A.Every + A.Phase);
+			Part->SetRelativeRotation(FRotator(A.Rest.Pitch + A.Swing.Pitch * W, A.Rest.Yaw + A.Swing.Yaw * W, A.Rest.Roll + A.Swing.Roll * W));
+			continue;
+		}
+		// the same trembling as in the intros (InLevelAt), and now and then a lamp that nearly goes out
+		const float N = 0.5f + 0.23f * FMath::Sin(Clock * 9.1f + A.Phase) + 0.17f * FMath::Sin(Clock * 23.3f + A.Phase * 2.4f) + 0.10f * FMath::Sin(Clock * 41.f + A.Phase * 0.6f);
+		float V = FMath::Max(0.f, 1.f - A.Flicker * N);
+		const float Since = A.Stutter > 0.f ? FMath::Fmod(Clock + A.Phase * 3.1f, A.Stutter) : 1.f;
+		if (Since < 0.45f) { V *= FMath::Sin(Since * 71.f) > 0.f ? 0.15f : 0.8f; }
+		if (ULightComponent* L = A.Light.Get()) { L->SetIntensity(A.Full * V); }
+		if (UMaterialInstanceDynamic* Mid = A.Glow.Get()) { Mid->SetVectorParameterValue(TEXT("Color"), A.Color * V); }
+	}
 	if (HazardLight) { HazardLight->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 5.f : 0.f); }
 	if (RealHazard)
 	{
