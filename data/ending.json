@@ -148,7 +148,20 @@
             {
               "id": "pen_yes",
               "label": "Give me the pen.",
-              "hint": "A warm room, and everybody in your car goes to the front of the line. You won't be on that boat.",
+              "hint": [
+                {
+                  "if": {
+                    "minCompanions": 1
+                  },
+                  "text": "A warm room, and everybody in your car goes to the front of the line. You won't be on that boat."
+                },
+                {
+                  "if": {
+                    "maxCompanions": 0
+                  },
+                  "text": "A warm room, and nobody will ask you anything again. You won't be on that boat."
+                }
+              ],
               "fx": [
                 {
                   "op": "fail",
@@ -175,7 +188,7 @@
           "label": "Ask them.",
           "hint": "Let everybody say their own name. You can't take it back afterwards.",
           "if": {
-            "helpedMin": 2,
+            "helpedMin": 3,
             "putOutMax": 0,
             "noFlag": "ate"
           },
@@ -341,7 +354,7 @@
     },
     {
       "id": "save_a_seat",
-      "title": "Save me a seat",
+      "title": "Port Ansel",
       "if": {
         "overKept": true,
         "flag": "saidAll"
@@ -525,7 +538,7 @@
         "@marshal Thomas Ware. You're all set.",
         "@you You missed one.",
         "@marshal That's everybody.",
-        "@other|random Whose car is this?",
+        "@other|actor Whose car is this?",
         "@clerk Thomas Ware.",
         "@you Here.",
         "@townswoman All home."
@@ -559,7 +572,11 @@
         "@you What time is it?",
         "@waitress Ten past, hon."
       ],
-      "see": "The waitress lays exactly the right number of places. From the road, the lit window with all of you in it. Your car outside is already white. Another car's headlights slow down."
+      "see": "The waitress lays exactly the right number of places. From the road, the lit window with all of you in it. Your car outside is already white. Another car's headlights slow down.",
+      "why": {
+        "text": "You took your coat off at the Lamplight.",
+        "came": "You did not put it on again."
+      }
     },
     "the_names": {
       "title": "The names",
@@ -644,7 +661,7 @@
   "helpers": [
     {
       "flag": "townHelped",
-      "ledger": "",
+      "ledger": "The man from the church hall",
       "person": "Peter Lund",
       "says": [
         "@townsman Peter Lund. I drive the school bus."
@@ -664,7 +681,8 @@
       "person": "Luis Ortega",
       "says": [
         "@market_father Luis Ortega. And my three. Say it, kids. Loud."
-      ]
+      ],
+      "lost": "The father from the market"
     },
     {
       "flag": "womanHelped",
@@ -673,7 +691,8 @@
       "says": [
         "@mother Dana Kell.",
         "@boy I'm Owen."
-      ]
+      ],
+      "lost": "The boy's mother"
     },
     {
       "flag": "hostHelped",
@@ -696,7 +715,7 @@
       "ledger": "The paramedic",
       "person": "Rosa Klein",
       "says": [
-        "@paramedic Rosa Klein. My partner didn't make it. Write him down too."
+        "@paramedic Rosa Klein. And my partner. He's on his feet."
       ]
     },
     {
@@ -741,7 +760,7 @@
     },
     {
       "flag": "ringerHelped",
-      "ledger": "",
+      "ledger": "The man at the bell",
       "person": "Emmett Shaw",
       "says": [
         "@ringer Emmett Shaw. I heard you were short of a bell."
