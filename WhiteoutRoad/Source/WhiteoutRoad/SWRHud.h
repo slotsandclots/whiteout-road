@@ -77,8 +77,13 @@ private:
 	int32 EndIdx = 0;
 	float EndLeft = 0.f;
 	bool bEndVoiced = false;
+	void ShowAllEnding();
 	void QueueEnding(int32 Step);
 	int32 ScrollFrames = 0;
+	/** Where to scroll to once laid out: this offset if it is not negative, else the last page if asked for, else the end. */
+	float KeepOffset = -1.f;
+	bool bToRoad = false;
+	TSharedPtr<SWidget> RoadHeading;
 	TSharedPtr<class SScrollBox> EndScroll;
 
 	// subtitles: the text of a screen arrives one line at a time

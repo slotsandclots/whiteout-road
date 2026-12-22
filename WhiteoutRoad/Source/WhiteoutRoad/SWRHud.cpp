@@ -72,6 +72,16 @@ namespace
 	{
 		return FSimpleDelegate::CreateLambda([Dir]() { if (AWRDirector* D = Dir.Get()) { if (D->GetAudio()) { D->GetAudio()->PlayOnce(TEXT("hover"), 0.35f); } } });
 	}
+	/** What you did that led to this scene: an amber edge and one line, above the text. */
+	TSharedRef<SWidget> Reminder(const FString& S, int32 Size)
+	{
+		return SNew(SBox).Padding(FMargin(0, 2, 0, 10))
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(3)[SNew(SImage).Image(White()).ColorAndOpacity(ColAmber)]]
+			+ SHorizontalBox::Slot().FillWidth(1.f).Padding(10, 0, 0, 0)[Text(S, Size)]
+		];
+	}
 	const TCHAR* HudSection = TEXT("WhiteoutRoad.Subtitles");
 
 	TSharedRef<SWidget> Panel(const TSharedRef<SWidget>& Content, const FMargin& Padding = FMargin(28, 20), const FLinearColor& Color = ColPanel)
@@ -263,7 +273,8 @@ void SWRHud::OnNewScreen()
 	Revealed = 0;
 	RevealClock = 0.f;
 	ScrollFrames = 0;
-	EndScroll.Reset();
+	KeepOffset = -1.f; bToRoad = false;
+	EndScroll.Reset(); RoadHeading.Reset();
 	if (UWRGame* G = Game())
 	{
 		const FWRScreen& S = G->GetScreen();
@@ -278,7 +289,7 @@ void SWRHud::OnNewScreen()
 			if (!D->IsSequencePlaying())
 			{
 				History.Add(TEXT("\u2014 ") + S.Title.ToUpper() + TEXT(" \u2014"));
-				if (!S.Because.IsEmpty()) { History.Add(S.Because); }
+				if (!S.Because.IsEmpty()) { History.Add(TEXT("\u2014 ") + S.Because); } // set apart in the log, like a heading
 				for (const FString& P : S.Paras) { History.Add(P); }
 				if (S.Notes.Num()) { History.Add(FString::Join(S.Notes, TEXT("   \u00B7   "))); }
 				while (History.Num() > 160) { History.RemoveAt(0); }
@@ -322,7 +333,8 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	{
 		if (!bTextDone && !bLogOpen && !bSettingsOpen && Lines.IsValidIndex(LineIdx))
 		{
-			if (!bLineStarted)
+			const bool bReminded = LineIdx > 0 || G->GetScreen().Because.IsEmpty() || LineClock >= 0.5f; // the reminder is there a moment before the first words
+			if (!bLineStarted && bReminded)
 			{
 				bLineStarted = true;
 				LineClock = 0.f;
@@ -333,7 +345,7 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 				Rebuild();
 			}
 			LineClock += InDeltaTime;
-			if (LineClock >= LineLength)
+			if (bLineStarted && LineClock >= LineLength)
 			{
 				if (LineIdx + 1 < Lines.Num()) { ++LineIdx; bLineStarted = false; }
 				else { FinishText(false); }
@@ -347,7 +359,12 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	if (ScrollFrames > 0)
 	{
 		--ScrollFrames;
-		if (EndScroll.IsValid()) { EndScroll->ScrollToEnd(); }
+		if (EndScroll.IsValid())
+		{
+			if (KeepOffset >= 0.f) { EndScroll->SetScrollOffset(KeepOffset); }
+			else if (bToRoad && RoadHeading.IsValid()) { EndScroll->ScrollDescendantIntoView(RoadHeading, false, EDescendantScrollDestination::TopOrLeft); }
+			else { EndScroll->ScrollToEnd(); }
+		}
 	}
 	if (G && G->GetScreen().Type == EWRScreenType::Ending && Revealed < RevealTotal)
 	{
@@ -363,8 +380,12 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 		// the ledger is read slowly, one name at a time; the epilogues get longer still
 		const int32 LedgerEnd = G->GetScreen().Ledger.Num() + 1;
 		const int32 RoadStart = LedgerEnd + (G->GetScreen().Epilogues.Num() ? 1 + G->GetScreen().Epilogues.Num() : 0) + (G->GetScreen().PlayerText.IsEmpty() ? 0 : 1);
-		const bool bShortRead = Revealed <= LedgerEnd || Revealed > RoadStart; // a name in the ledger, or a line of the last page
-		const float Wait = bEndVoiced ? 0.9f : ((bBusy || Revealed == 0) ? 4.5f : (bShortRead ? 2.6f : 5.f));
+		const TArray<FWRRoadEntry>& Road = G->GetScreen().Road;
+		const int32 RoadIdx = Revealed - RoadStart - 2; // after the heading of the last page
+		float Silent = Revealed <= LedgerEnd ? 2.6f : 5.f;
+		if (Road.IsValidIndex(RoadIdx)) { Silent = FMath::Clamp(1.5f + 0.055f * (Road[RoadIdx].Text.Len() + Road[RoadIdx].Came.Len()), 4.f, 10.f); }
+		else if (Road.Num() && RoadIdx == -1) { Silent = 1.5f; }
+		const float Wait = bEndVoiced ? 0.9f : ((bBusy || Revealed == 0) ? 4.5f : Silent);
 		if (bBusy) { RevealClock = 0.f; }
 		if (RevealClock >= Wait)
 		{
@@ -372,6 +393,9 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 			++Revealed;
 			if (D) { D->OnEndingReveal(Revealed); }
 			QueueEnding(Revealed);
+			// follow the text down, unless the player has scrolled back up to read something again
+			KeepOffset = -1.f;
+			if (EndScroll.IsValid() && EndScroll->GetScrollOffset() < EndScroll->GetScrollOffsetOfEnd() - 40.f) { KeepOffset = EndScroll->GetScrollOffset(); }
 			Rebuild();
 			ScrollFrames = 4;
 		}
@@ -516,8 +540,6 @@ TSharedRef<SWidget> SWRHud::BuildStatus()
 		if (!P.Skill.IsEmpty())
 		{
 			Chip->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(7, 0, 0, 0)[Text(P.Skill + TEXT(" / ") + P.Flaw, 12, ColDim, TEXT("Regular"), false)];
-			Chip->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(7, 0, 0, 0)
-				[Text(FString::Printf(TEXT("bond %s%d"), P.Bond > 0 ? TEXT("+") : TEXT(""), P.Bond), 12, P.Bond > 0 ? ColGood : (P.Bond < 0 ? ColRed : ColDim), TEXT("Bold"), false)];
 		}
 		Chip->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(7, 0, 0, 0)[Text(P.Condition, 12, bFine ? ColGood : (bBad ? ColRed : ColAmber), TEXT("Regular"), false)];
 		Row2->AddSlot().AutoWidth().Padding(0, 0, 12, 0)
@@ -567,9 +589,8 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 		Paras->AddSlot().Padding(0, 2, 14, 6)[Text(FString::Join(S.Notes, TEXT("   \u00B7   ")), 15, ColAmber, TEXT("Bold"))];
 	}
 
-	// what you did that led here: small, above the text, and only when there is something
 	TSharedRef<SWidget> Why = SNullWidget::NullWidget;
-	if (!S.Because.IsEmpty()) { Why = SNew(SBox).Padding(FMargin(0, 0, 0, 8))[Text(S.Because, 13, ColDim, TEXT("Italic"))]; }
+	if (!S.Because.IsEmpty()) { Why = Reminder(S.Because, 16 + SubSize * 2); }
 
 	TSharedRef<SWidget> Body = S.Type == EWRScreenType::Pick ? BuildPickBody() : (S.Type == EWRScreenType::Ration ? BuildRationBody() : (S.Type == EWRScreenType::Scavenge ? BuildScavengeBody() : BuildSceneBody()));
 
@@ -656,7 +677,7 @@ TSharedRef<SWidget> SWRHud::BuildLinePanel()
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(S.Title.ToUpper(), 12, ColDim, TEXT("Bold"), false)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[BuildCorner()]
 		];
-	if (!S.Because.IsEmpty()) { Col->AddSlot().AutoHeight().Padding(0, 0, 0, 8)[Text(S.Because, 13, ColDim, TEXT("Italic"))]; }
+	if (!S.Because.IsEmpty()) { Col->AddSlot().AutoHeight()[Reminder(S.Because, 16 + SubSize * 2)]; }
 	if (!Who.IsEmpty()) { Col->AddSlot().AutoHeight().Padding(0, 0, 0, 3)[Text(Who.ToUpper(), 13, WhoColor, TEXT("Bold"), false)]; }
 	Col->AddSlot().AutoHeight()
 	[
@@ -667,13 +688,13 @@ TSharedRef<SWidget> SWRHud::BuildLinePanel()
 			.Text_Lambda([this, Line, bHide]()
 			{
 				// typed out at about 55 letters a second
-				return FText::FromString(bHide ? FString() : Line.Text.Left(FMath::Max(1, (int32)(LineClock * 55.f))));
+				return FText::FromString(bHide || !bLineStarted ? FString() : Line.Text.Left(FMath::Max(1, (int32)(LineClock * 55.f))));
 			})
 		]
 	];
 	Col->AddSlot().AutoHeight().Padding(0, 6, 0, 0).HAlign(HAlign_Right)
 		[Text(FString::Printf(TEXT("%d / %d      click or Space: next      right-click: skip"), LineIdx + 1, Lines.Num()), 11, ColDim, TEXT("Regular"), false)];
-	return SNew(SBox).WidthOverride(1100)[Panel(Col, FMargin(26, 16), FLinearColor(0.f, 0.004f, 0.01f, 0.66f))];
+	return SNew(SBox).WidthOverride(1100)[Panel(Col, FMargin(26, 16), FLinearColor(0.f, 0.004f, 0.01f, S.Because.IsEmpty() ? 0.66f : 0.80f))];
 }
 
 TSharedRef<SWidget> SWRHud::BuildLog()
@@ -1012,6 +1033,23 @@ TSharedRef<SWidget> SWRHud::BuildRunHistory()
 
 // ------------------------------------------------------------------ ending
 
+/** Everything at once, starting at what it came to: the voice stops, and the picture comes back if the ledger had it black. */
+void SWRHud::ShowAllEnding()
+{
+	Revealed = RevealTotal;
+	EndQueue.Reset(); EndIdx = 0; EndLeft = 0.f;
+	if (AWRDirector* D = Director.Get())
+	{
+		if (D->GetAudio()) { D->GetAudio()->StopVoice(); }
+		D->OnEndingReveal(Revealed);
+	}
+	const UWRGame* G = Game();
+	bToRoad = G && G->GetScreen().Road.Num() > 0;
+	KeepOffset = !bToRoad && EndScroll.IsValid() ? EndScroll->GetScrollOffset() : -1.f;
+	Rebuild();
+	ScrollFrames = 4;
+}
+
 TSharedRef<SWidget> SWRHud::BuildEnding()
 {
 	UWRGame* G = Game();
@@ -1053,12 +1091,14 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 	if (S.Road.Num())
 	{
 		// the last page: what you did on the road, and what came of each
-		Timed.Add(SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)[Text(G->GetData()->Ending[TEXT("road")][TEXT("title")].S().ToUpper(), 22, ColAmber, TEXT("Bold"))]);
+		const FString& Nothing = G->GetData()->Ending[TEXT("road")][TEXT("nothing")].S();
+		RoadHeading = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)[Text(G->GetData()->Ending[TEXT("road")][TEXT("title")].S().ToUpper(), 22, ColAmber, TEXT("Bold"))];
+		Timed.Add(RoadHeading.ToSharedRef());
 		for (const FWRRoadEntry& R : S.Road)
 		{
 			Timed.Add(SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[Text(R.Day > 0 ? FString::Printf(TEXT("Day %d. %s"), R.Day, *R.Text) : R.Text, 15, FLinearColor::White)]
-				+ SVerticalBox::Slot().AutoHeight()[Text(R.Came, 15, ColText)]);
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[Text(R.Day > 0 ? FString::Printf(TEXT("Day %d. %s"), R.Day, *R.Text) : R.Text, 15, FLinearColor::White, TEXT("Bold"))]
+				+ SVerticalBox::Slot().AutoHeight().Padding(18, 2, 0, 0)[Text(R.Came, 15, R.Came == Nothing ? ColDim : ColAmber)]);
 		}
 	}
 	const TCHAR* Closing = bArrived || S.Result == TEXT("what_you_ate") ? TEXT("You reached the coast.") : (S.Result == TEXT("you_stayed") ? TEXT("They reached the coast.") : TEXT("The road ends here."));
@@ -1095,7 +1135,7 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)
 				[
 					SNew(SButton).IsFocusable(false).OnHovered(HoverCue(Director)).ButtonStyle(&ChoiceStyle()).Visibility(bAll ? EVisibility::Collapsed : EVisibility::Visible)
-					.OnClicked_Lambda([this]() { Revealed = RevealTotal; Rebuild(); return FReply::Handled(); })
+					.OnClicked_Lambda([this]() { ShowAllEnding(); return FReply::Handled(); })
 					[Text(TEXT("Show all"), 15, ColText, TEXT("Bold"))]
 				]
 				+ SHorizontalBox::Slot().AutoWidth()
