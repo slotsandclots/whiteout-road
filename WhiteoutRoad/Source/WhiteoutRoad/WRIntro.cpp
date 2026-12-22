@@ -788,6 +788,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 	for (const FWRJ& P : J[TEXT("cast")].Arr)
 	{
 		++Index;
+		if (P[TEXT("real")].B() && !bReal) { continue; } // somebody the basic shapes cannot show, such as a man lying down
 		const FString Who = P[TEXT("who")].S();
 		FInActor A;
 		A.Phase = 1.f + Index * 2.3f;
