@@ -378,13 +378,15 @@ private:
 	TArray<FString> Seats();
 	void WatchPick(const TArray<FString>& Paras);
 	const FWRJ& SecretEnd(const FString& Id) const;
-	void AddRoad(FWRScreen& S) const;
+	void AddRoad(FWRScreen& S, const FWRJ* Why = nullptr, const FString& Who = FString()) const;
 	void EndArrival();
 	void EndStayed();
 	TArray<FString> ComeIn(const FWRCtx& Ctx) const;
 	void Gate(TArray<FString> Lead = TArray<FString>());
 	/** How many people you put out or named, taken back or not. */
 	int32 Outs() const;
+	/** The people you helped on the road who can still come: entries of ending.json "helpers". */
+	TArray<const FWRJ*> Helped() const;
 	/** Whoever you took aside at some point, kept, and who trusts you, the closest first. */
 	TArray<FString> Kept() const;
 	void Aside();
