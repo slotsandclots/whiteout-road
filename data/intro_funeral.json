@@ -16,11 +16,11 @@
   "m_girl": {"like": "rider4", "tint": {"Top": [0.02, 0.02, 0.03], "Bottom": [0.014, 0.014, 0.016]}}
  },
  "shots": [
-  {"id": "box", "lead": 1.6, "talk": [{"line": "funeral_priest_1", "gap": 0}, {"who": "june", "text": "They came, Dad. At the back.", "gap": 0.8}, {"who": "conrad", "text": "I saw.", "gap": 0.6}, {"who": "june", "text": "It's been nine years. Are you going to say hello?", "gap": 0.6}, {"who": "conrad", "text": "After.", "gap": 1}], "tail": 1.2, "min": 11, "cams": [{"from": [[-330, 2, 124], [-268, 2, 122]], "look": [[430, -6, 92], [430, -6, 94]], "mm": 40, "focus": 720}]},
+  {"id": "box", "lead": 1.6, "talk": [{"line": "funeral_priest_1", "gap": 0}, {"id": "came", "who": "june", "text": "They came, Dad. For Grandad.", "gap": 1.2}, {"who": "conrad", "text": "I saw.", "gap": 0.6}, {"who": "june", "text": "Are you going to say hello?", "gap": 0.6}, {"id": "keep", "who": "conrad", "text": "Nine years. It'll keep.", "gap": 1.1}], "tail": 1.2, "min": 11, "cams": [{"from": [[-330, 2, 124], [-268, 2, 122]], "look": [[430, -6, 92], [430, -6, 94]], "mm": 40, "focus": 720}]},
   {"id": "windows", "lead": 1.6, "talk": [{"line": "funeral_priest_2", "gap": 0}, {"id": "win", "who": "june", "text": "Dad. Look at the windows.", "gap": 1.6}, {"who": "conrad", "text": "It's only snow.", "gap": 0.7}, {"id": "light", "who": "june", "text": "Then why can't I see out?", "gap": 0.9}], "tail": 1.2, "min": 11, "cams": [{"from": [[-262, -58, 152], [-250, -58, 153]], "look": [[150, 320, 166], [156, 320, 172]], "mm": 36, "focus": 330}, {"t": "windows.win-0.6", "from": [[196, 238, 128], [176, 226, 126]], "look": [[-6, -40, 112], [-6, -34, 112]], "mm": 40, "focus": 210}]},
   {"id": "roof", "lead": 1.3, "talk": [{"line": "funeral_priest_3", "gap": 0}, {"id": "up", "who": "june", "text": "Get up. Dad, get up!", "gap": 1.5}], "tail": 1.35, "min": 6, "cams": [{"from": [[352, -52, 150], [336, -50, 150]], "look": [[-200, 40, 176], [-200, 54, 222]], "mm": 24, "focus": 420}, {"t": "roof.said-0.10", "from": [[336, -50, 150], [336, -50, 146]], "look": [[-200, 54, 222], [-200, 60, 206]], "mm": 24, "focus": 420, "shake": 1.6}]},
-  {"id": "name", "lead": 5.2, "talk": [{"id": "where", "who": "conrad", "text": "Where are you? Answer me!", "gap": 0}, {"id": "dare", "who": "conrad", "text": "Nine years. Don't you dare.", "gap": 1.7}], "tail": 1.8, "min": 10, "cams": [{"from": [[-96, -34, 30], [-92, -34, 34]], "look": [[40, 70, 250], [250, -4, 118]], "mm": 26, "focus": 240, "roll": [11, 5]}]},
-  {"id": "ring", "lead": 0.5, "talk": [{"who": "emil", "text": "Hold still. I've done this before.", "gap": 0}, {"id": "rope", "who": "june", "text": "The bell rope's on the floor.", "gap": 2.7}], "tail": 0.9, "min": 9, "cams": [{"from": [[-74, -18, 84], [-60, -18, 94]], "look": [[330, 14, 98], [330, 14, 98]], "mm": 24, "focus": 340, "roll": [2.5, 0]}]}
+  {"id": "name", "lead": 1, "talk": [{"id": "door", "who": "june", "text": "Dad, open it! They're still coming!", "gap": 0}, {"id": "no", "who": "conrad", "text": "No. Stay with me.", "gap": 0.3}, {"id": "where", "who": "conrad", "text": "Where are you? Answer me!", "gap": 3.3}, {"id": "dare", "who": "conrad", "text": "Nine years. Don't you dare.", "gap": 1.7}], "tail": 1.8, "min": 10, "cams": [{"from": [[-96, -34, 30], [-92, -34, 34]], "look": [[40, 70, 250], [250, -4, 118]], "mm": 26, "focus": 240, "roll": [11, 5]}]},
+  {"id": "ring", "lead": 0.5, "talk": [{"who": "emil", "text": "Hold still. I've done this before.", "gap": 0}, {"id": "rope", "who": "june", "text": "There's nobody on the rope.", "gap": 2.7}, {"id": "tower", "who": "conrad", "text": "No. That's the tower moving.", "gap": 0.6}], "tail": 0.9, "min": 9, "cams": [{"from": [[-74, -18, 84], [-60, -18, 94]], "look": [[330, 14, 98], [330, 14, 98]], "mm": 24, "focus": 340, "roll": [2.5, 0]}]}
  ],
  "kits": {
   "pew": [
@@ -359,14 +359,14 @@
   {"who": "m_wife", "at": [36, 158], "yaw": -1, "from": "box", "until": "roof", "does": [{"t": "windows+5.9", "ready": "box", "move": "pew_window", "rate": 1.05, "hold": true}], "coat": [0.02, 0.02, 0.024]},
   {"who": "m_wife", "at": [36, 158], "yaw": 0, "from": "roof", "until": "name.end", "does": [{"t": "roof.said-2.31", "ready": "roof", "move": "pew_roof", "rate": 1.11, "hold": true}], "coat": [0.02, 0.02, 0.024]},
   {"who": "m_wife", "at": [36, 158], "yaw": 0, "from": "ring", "does": [{"t": "roof", "move": "pew_roof", "in": 0, "hold": true}], "coat": [0.02, 0.02, 0.024]},
-  {"who": "conrad", "at": [36, -92], "yaw": 0, "from": "box", "until": "roof", "does": [{"t": "windows+7.9", "ready": "box", "move": "pew_window", "hold": true}]},
-  {"who": "june", "at": [36, 98], "yaw": 0, "from": "box", "until": "roof", "does": [{"t": "windows+4.4", "ready": "box", "move": "pew_window", "rate": 1.15, "hold": true}]},
+  {"who": "conrad", "at": [36, -92], "yaw": 0, "from": "box", "until": "roof", "does": [{"t": "box.keep-0.8", "ready": "box", "move": "conrad_half", "hold": true}, {"t": "windows+7.9", "move": "pew_window", "hold": true}]},
+  {"who": "june", "at": [36, 98], "yaw": 0, "from": "box", "until": "roof", "does": [{"t": "box.came-1", "ready": "box", "move": "june_glance", "hold": true}, {"t": "windows+4.4", "move": "pew_window", "rate": 1.15, "hold": true}]},
   {"who": "conrad", "at": [36, -92], "yaw": 0, "from": "roof", "until": "name", "does": [{"t": "roof.said-1.70", "ready": "roof", "move": "pew_roof", "hold": true}]},
   {"who": "june", "at": [36, 98], "yaw": 0, "from": "roof", "until": "name", "does": [{"t": "roof.said-1.80", "ready": "roof", "move": "june_up"}, {"t": "roof.said-0.65", "go": [[210, 170], [440, 262]], "speed": 270}]},
   {"who": "vivian", "at": [-564, -112], "yaw": 0, "from": "box", "until": "roof", "does": [{"t": "windows+6.3", "ready": "box", "move": "pew_window", "hold": true}], "coat": [0.16, 0.15, 0.14]},
   {"who": "vivian", "at": [-564, -112], "yaw": 0, "from": "roof", "until": "name", "does": [{"t": "roof.said-1.40", "ready": "roof", "move": "pew_roof", "hold": true}], "coat": [0.16, 0.15, 0.14]},
   {"who": "emil", "at": [548, -14], "yaw": 180, "from": "box", "until": "roof", "does": [{"t": "box", "move": "priest_read", "in": 0, "hold": true}]},
-  {"who": "conrad", "at": [372, 34], "yaw": 180, "from": "name", "until": "name.end", "unsteady": 0.75, "does": [{"t": "name+2.0", "go": [[300, 18], [196, -2]], "speed": 68}, {"t": "name+5.0", "move": "call_out", "in": 0.4}, {"t": "name.dare-0.9", "move": "conrad_sees", "in": 0.5, "hold": true}]},
+  {"who": "conrad", "at": [418, 256], "yaw": 80, "from": "name", "until": "name.end", "unsteady": 0.75, "does": [{"t": "name.no.said-0.3", "go": [[330, 60], [196, -2]], "speed": 110}, {"t": "name.where-0.2", "move": "call_out", "in": 0.4}, {"t": "name.dare-0.9", "move": "conrad_sees", "in": 0.5, "hold": true}]},
   {"who": "june", "at": [470, 262], "yaw": 90, "from": "name", "until": "name.end", "does": [{"t": "name", "move": "june_door", "in": 0, "hold": true}]},
   {"who": "emil", "at": [440, -130], "yaw": 200, "from": "name", "until": "name.end", "unsteady": 1},
   {"who": "conrad", "at": [424, 62], "yaw": -90, "from": "ring", "does": [{"t": "ring", "move": "conrad_lid", "in": 0, "rate": 0.94, "hold": true}], "coat": [0.05, 0.05, 0.055]},
@@ -381,7 +381,7 @@
   "in_breath": {"len": 1.9, "peak": 0.5, "layers": [{"noise": 31, "low": 420, "high": 60, "in": 1.5, "len": 1.8, "vol": 1}, {"hz": [46, 31], "harm": 3, "in": 1.2, "len": 1.85, "vol": 0.6}]},
   "in_roof": {"len": 3.4, "peak": 1, "layers": [{"noise": 41, "low": 260, "in": 0.02, "fade": 1.5, "vol": 1}, {"noise": 42, "low": 1500, "high": 200, "fade": 3.4, "vol": 0.7}, {"hz": [52, 27], "harm": 3, "fade": 2.2, "vol": 0.9}, {"noise": 50, "low": 700, "at": 0.09, "fade": 9, "vol": 0.9}, {"noise": 51, "low": 500, "at": 0.2, "fade": 8, "vol": 0.8}, {"noise": 52, "low": 900, "at": 0.34, "fade": 11, "vol": 0.7}, {"noise": 53, "low": 420, "at": 0.52, "fade": 7, "vol": 0.8}, {"noise": 54, "low": 650, "at": 0.83, "fade": 9, "vol": 0.5}, {"noise": 55, "low": 380, "at": 1.25, "fade": 6, "vol": 0.45}]},
   "in_ears": {"len": 4, "loop": true, "peak": 0.16, "layers": [{"hz": 3150, "vol": 1}, {"hz": 3162, "vol": 0.6}, {"noise": 61, "low": 180, "vol": 0.5}]},
-  "in_calling": {"len": 2.6, "peak": 0.4, "layers": [{"hz": [176, 150], "harm": 9, "low": 420, "at": 0.05, "len": 0.42, "in": 0.07, "vol": 1}, {"hz": [205, 138], "harm": 9, "low": 380, "at": 0.52, "len": 0.6, "in": 0.06, "vol": 1}, {"noise": 71, "low": 600, "high": 200, "at": 0.05, "len": 1.1, "in": 0.1, "vol": 0.12}]},
+  "in_fists": {"len": 1.1, "peak": 0.5, "layers": [{"noise": 101, "low": 210, "at": 0, "fade": 17, "vol": 1}, {"noise": 102, "low": 260, "at": 0.21, "fade": 17, "vol": 0.7}, {"noise": 103, "low": 190, "at": 0.47, "fade": 17, "vol": 0.9}, {"noise": 104, "low": 240, "at": 0.66, "fade": 17, "vol": 0.8}, {"hz": [88, 60], "harm": 3, "at": 0, "fade": 20, "vol": 0.6}, {"hz": [88, 60], "harm": 3, "at": 0.21, "fade": 20, "vol": 0.6}, {"hz": [88, 60], "harm": 3, "at": 0.47, "fade": 20, "vol": 0.6}, {"hz": [88, 60], "harm": 3, "at": 0.66, "fade": 20, "vol": 0.6}]},
   "in_toll": {"len": 5.5, "peak": 0.5, "layers": [{"hz": 196, "fade": 0.7}, {"hz": 392.8, "fade": 1, "vol": 0.7}, {"hz": 466, "fade": 1.2, "vol": 0.55}, {"hz": 588, "fade": 1.7, "vol": 0.4}, {"hz": 1046, "fade": 3, "vol": 0.3}, {"noise": 81, "low": 2500, "high": 500, "fade": 40, "vol": 0.4}]},
   "in_crumble": {"len": 2.4, "peak": 0.25, "layers": [{"noise": 90, "low": 2200, "high": 300, "at": 0, "fade": 18, "vol": 0.8}, {"noise": 91, "low": 1500, "high": 300, "at": 0.28, "fade": 14, "vol": 0.6}, {"noise": 92, "low": 2600, "high": 300, "at": 0.5, "fade": 22, "vol": 0.5}, {"noise": 93, "low": 1200, "high": 300, "at": 1, "fade": 12, "vol": 0.7}, {"noise": 94, "low": 1900, "high": 300, "at": 1.55, "fade": 20, "vol": 0.35}]}
  },
@@ -404,7 +404,9 @@
   {"t": "roof.said+0.85", "once": "in_roof", "vol": 0.8},
   {"t": "name", "loop": "extra", "sound": "in_ears", "vol": 0.6},
   {"t": "name", "loop": "wind", "sound": "wind2", "vol": 0.35},
-  {"t": "name+0.9", "once": "in_calling", "vol": 0.45},
+  {"t": "name+0.3", "once": "in_fists", "vol": 0.7},
+  {"t": "name+1.7", "once": "in_fists", "vol": 0.8},
+  {"t": "name.door.said-0.9", "once": "in_fists", "vol": 0.9},
   {"t": "name+2.2", "once": "in_crumble", "vol": 0.4},
   {"t": "name.dare-1", "loop": "extra", "sound": ""},
   {"t": "ring", "loop": "wind", "sound": "wind2", "vol": 0.7},
@@ -417,7 +419,7 @@
   {"t": 0, "snow": 0.7, "fog": 0.02},
   {"t": "windows+5", "snow": 1, "fog": 0.024},
   {"t": "roof.said+0.65", "snow": 1, "fog": 0.11},
-  {"t": "name+2", "snow": 0.95, "fog": 0.05},
+  {"t": "name.no", "snow": 0.95, "fog": 0.05},
   {"t": "ring", "snow": 0.8, "fog": 0.034}
  ],
  "dry": [
@@ -425,5 +427,5 @@
   {"box": [-654, -346, -20, 668, -30, 680], "from": "name"},
   {"box": [190, -31, -20, 668, 346, 680], "from": "name"}
  ],
- "fades": [[0, 2, 1, 0], ["roof.said+0.90", "roof.said+0.96", 0, 1], ["name", "name+1.2", 1, 1], ["name+1.2", "name+3.2", 1, 0], ["ring.end-0.7", "ring.end", 0, 1]]
+ "fades": [[0, 2, 1, 0], ["roof.said+0.90", "roof.said+0.96", 0, 1], ["name", "name.door.said-0.2", 1, 1], ["name.door.said-0.2", "name.no.said+0.6", 1, 0], ["ring.end-0.7", "ring.end", 0, 1]]
 }
