@@ -833,7 +833,7 @@ class Game {
     });
     const player = this.sayText(E.player.find(p => this.test(p.if, {})).text, said);
     this.show({ type: 'ending', result: bad ? bad.id : 'arrived', title: bad ? bad.title : 'Port Ansel', stage: a.stage, paras, bad: bad ? this.say(bad.text, said) : null,
-      ledgerTitle: E.ledger.title, ledgerIntro: S.ledger.length ? E.ledger.intro : E.ledger.empty, ledger: this.ledgerOut(), epilogues, player, road: this.roadOut(), seed: this.seed, choices: [] }, null);
+      ledgerTitle: E.ledger.title, ledgerIntro: this.sayText(S.ledger.length ? E.ledger.intro : E.ledger.empty), ledger: this.ledgerOut(), epilogues, player, road: this.roadOut(), seed: this.seed, choices: [] }, null);
   }
   secretEnd(id) { const f = this.P(id).flags; const s = this.comp(id).secret; const b = this.P(id).bond; return s && f.kept && b >= 0 ? s.kept : (s && f.told && b <= 0 ? s.told : ''); }
   // "What it came to": every mark of the run, with what it led to, or that nothing came of it
@@ -847,7 +847,7 @@ class Game {
       return this.P(id).bond >= 0 ? { name: c.name, id: id + '_stayed', text: this.sayText(c.stayed, { ...this.about(id), own: id, names }) } : { name: c.name, id: id + '_stayed_low', text: this.sayText(x.low[low++], { ...this.about(id), own: id, names }) };
     });
     this.show({ type: 'ending', result: 'you_stayed', title: x.title, stage: x.stage, paras: this.say(x.text, { ...this.about(), names }), bad: null,
-      ledgerTitle: E.ledger.title, ledgerIntro: E.ledger.intro, ledger, epilogues, player: null, road: this.roadOut(), seed: this.seed, choices: [] }, null);
+      ledgerTitle: E.ledger.title, ledgerIntro: this.sayText(E.ledger.intro), ledger, epilogues, player: null, road: this.roadOut(), seed: this.seed, choices: [] }, null);
   }
   endFail() {
     const S = this.S; const E = this.D.ending; const f = E.fail[S.over]; S.phase = 'ending';
@@ -856,7 +856,7 @@ class Game {
     const ledger = this.ledgerOut();
     ledger.push({ name: 'You', line: this.fmt(f.line, ctx) });
     this.show({ type: 'ending', result: S.over, title: f.title, stage: f.stage, paras: this.say(f.text, { ...this.about(best), ...ctx }), bad: null,
-      ledgerTitle: E.ledger.title, ledgerIntro: E.ledger.intro, ledger, epilogues: [], player: null, road: this.roadOut(), seed: this.seed, choices: [] }, null);
+      ledgerTitle: E.ledger.title, ledgerIntro: this.sayText(E.ledger.intro), ledger, epilogues: [], player: null, road: this.roadOut(), seed: this.seed, choices: [] }, null);
   }
 }
 

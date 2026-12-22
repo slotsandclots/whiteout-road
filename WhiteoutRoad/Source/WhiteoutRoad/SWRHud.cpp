@@ -1077,7 +1077,7 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 	TArray<TSharedRef<SWidget>> Timed;
 	Timed.Add(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 16, 0, 2)[Text(S.LedgerTitle.ToUpper(), 22, ColAmber, TEXT("Bold"))]
-		+ SVerticalBox::Slot().AutoHeight()[Text(S.LedgerIntro, 15, ColDim, TEXT("Italic"))]);
+		+ SVerticalBox::Slot().AutoHeight()[Text(Readable(S.LedgerIntro), 15, ColDim, TEXT("Italic"))]);
 	for (const FWRLedgerEntry& L : S.Ledger)
 	{
 		Timed.Add(SNew(SVerticalBox)
