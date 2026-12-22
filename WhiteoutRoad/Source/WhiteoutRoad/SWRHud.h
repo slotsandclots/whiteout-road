@@ -99,6 +99,7 @@ private:
 
 	UWRGame* Game() const;
 	void Rebuild();
+	void SettleNew();
 	TSharedRef<SWidget> BuildStatus();
 	TSharedRef<SWidget> BuildMap();
 	TSharedRef<SWidget> BuildPanel();
