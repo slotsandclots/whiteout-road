@@ -149,6 +149,16 @@ function collectOne(data, o, runs, first = 1) {
     for (const t of walk(json, '', [])) if (!t.includes('{')) for (const l of split(t, '', names, places)) if (!rows.has(l.id)) take(l, name + ' (not met in the test runs)', false);
   return rows;
 }
+/** What people say in the acted intros: "talk" in data/intro_*.json. Same ids as WRIntro.cpp: quoted speech, whoever it names. */
+function introLines(dir, rows) {
+  const take = adder(rows), voices = JSON.parse(fs.readFileSync(path.join(dir, 'voices.json'), 'utf8')).cast;
+  for (const f of fs.readdirSync(dir).filter(f => /^intro_.*\.json$/.test(f))) for (const shot of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).shots || []) for (const e of [...(shot.talk || []), ...(shot.then || [])]) {
+    if (e.line) continue;
+    const speaker = e.voice || e.who, text = '"' + e.text + '"';
+    if (!voices[speaker]) throw new Error(`${f}, shot ${shot.id}: "${speaker}" has no voice in voices.json. Give the line a "voice".`);
+    take({ text, dialogue: true, speaker, source: text, tokens: false, id: hash('D|' + text) }, `${f.slice(0, -5)}, shot ${shot.id}`, true);
+  }
+}
 /** All openings, one thread each. The wreck first, so its lines keep their place in the list. */
 async function collect(data, runs, first) {
   const parts = await Promise.all(Object.keys(data.openings).map(o => new Promise((ok, bad) => { const w = new Worker(__filename, { workerData: { data, o, runs, first } }); w.on('message', ok); w.on('error', bad); })));
@@ -175,7 +185,8 @@ if (!isMainThread && workerData && workerData.o) parentPort.postMessage(collectO
 else if (require.main === module) (async () => {
   const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
   const root = path.join(__dirname, '..'), out = path.resolve(opt('out', path.join(root, 'data')));
-  const rows = await collect(loadData(path.join(root, 'data')), +opt('runs', 3000)), files = write(rows), check = opt('check', '');
+  const rows = await collect(loadData(path.join(root, 'data')), +opt('runs', 3000)); introLines(path.join(root, 'data'), rows);
+  const files = write(rows), check = opt('check', '');
   if (check) { // what Unreal really said must all be in the list, said by the same people
     const read = (dir, name) => fs.readFileSync(path.join(dir, name), 'utf8').trim().split(/\r?\n/).slice(1);
     const have = new Map([...rows.values()].map(r => [r.id, r])), missing = []; let n = 0;
