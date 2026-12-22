@@ -235,7 +235,7 @@ void AWRDirector::NewRun()
 	Seq.Reset();
 	Hold = NextHold = FWRHold();
 	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
-	AfterSound.Reset();
+	AfterSound.Reset(); ResetSound();
 	if (bMenu) { ShowMenuBackdrop(); return; }
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
 	if (!bNoIntro && (bForceIntro || Tune(TEXT("pace.intro"), 1.f) > 0.5f))

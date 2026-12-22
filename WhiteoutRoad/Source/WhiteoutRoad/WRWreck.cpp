@@ -992,20 +992,19 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		if (Audio) { Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 0.85f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.45f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
 	});
 	WkCue(S, 12.6f, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind3"), 0.8f); } });
-	WkCue(S, Slide0, [this]() { bSeqScroll = false; if (Audio) { Audio->PlayOnce(TEXT("engines"), 0.5f); } });
+	WkCue(S, Slide0, [this]() { bSeqScroll = false; if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.6f); } });
 	WkCue(S, Slide1, [this]() { bSeqScroll = true; });
+	WkCue(S, Slide1, [this]() { if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.5f); } }, true);
 	WkCue(S, 16.75f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("door"), 0.5f); } }, true);
 	for (const float T : { 26.6f, 29.4f, 32.3f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("breath"), 0.8f); } }, true); }
-	WkCue(S, Hit, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 1.f); Audio->PlayOnce(TEXT("shot"), 0.8f); Audio->PlayOnce(TEXT("door"), 1.f); } }, true);
-	WkCue(S, Hit + 0.3f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 0.8f); } }, true);
+	WkCue(S, Hit - 0.1f, [this]() { if (Audio) { Audio->StopOnce(); Audio->PlayOnce(TEXT("crash_bus"), 1.f); } }, true); // the whole crash, from the hit to the last thing that falls
 	WkCue(S, Hit, [this]() { bSeqScroll = false; if (Audio) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); } });
 	WkCue(S, Black + 0.6f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true);
 	WkCue(S, 29.f, [this, Bus, Land]() { Bus->SetVisibility(false, true); Land->SetVisibility(false, true); FogTarget = 0.035f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind2"), 0.8f); } });
 	// the wreck settles, and everybody hears it
-	WkCue(S, WkLurch, [this]() { if (Audio) { Audio->PlayOnce(TEXT("crash"), 0.75f); Audio->PlayOnce(TEXT("door"), 0.9f); } }, true);
-	WkCue(S, WkLurch + 0.7f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("engines"), 0.55f); } }, true);
+	WkCue(S, WkLurch, [this]() { if (Audio) { Audio->PlayOnce(TEXT("settle"), 1.f); } }, true);
 	// the engine, cooling
-	for (const float T : { 27.6f, 28.3f, 29.4f, 30.1f, 31.5f, 32.6f, 34.4f, 36.1f, 38.6f, 42.4f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("tick"), 0.55f); } }, true); }
+	for (const float T : { 27.6f, 28.3f, 29.4f, 30.1f, 31.5f, 32.6f, 34.4f, 36.1f, 38.6f, 42.4f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("a_metal"), 0.35f); } }, true); }
 	// hands and feet in the snow
 	for (const float T : { 30.2f, 31.2f, 34.6f, 37.4f, 38.9f, 41.8f, 43.2f, 44.f, 45.6f, 46.9f, 48.f, 48.9f, 50.6f, 51.9f, 53.1f, 54.4f, 55.3f, 57.4f, 58.6f, 60.1f, 61.4f, 64.f, 66.3f, 67.2f, 68.1f, 69.3f, 72.f, 73.8f, 75.2f }) { WkCue(S, T, [this, T]() { if (Audio) { Audio->PlayOnce(FMath::Frac(T * 5.f) < 0.5f ? TEXT("step1") : TEXT("step2"), 0.5f); } }, true); }
 	return Out;

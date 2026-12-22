@@ -613,6 +613,21 @@ private:
 	void TickCine(float Dt);
 	void TickFigures(float Dt);
 	void UpdateAudio();
+	void TickSound(float Dt);
+	void SoundOnLine(const FString& Text, float Seconds);
+	void ResetSound();
+	/** What data/sound.json says about the event on screen. */
+	const FWRJ& SoundEvent() const;
+	FWRJ SoundData;
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false; };
+	TArray<FSoundCue> SoundCues;
+	/** The place that is heard, the page whose cues are running, the choice made last, and the single sound heard last. */
+	FString SoundPlace, SoundPage, LastChoice, SinglePlace, LastSingle;
+	float SoundClock = 0.f, NextSingle = -1.f;
+	bool bHush = false, bMusicRest = false;
+	float MusicClock = 0.f;
+	FName MusicNow;
+	int32 WiperBeat = 0;
 	/** Whether the choice on screen belongs to one of the frightening events. */
 	bool IsTenseChoice() const;
 	/** The camera behind the text: the moment's own, or the one of the stage. Null if the stage has none. */

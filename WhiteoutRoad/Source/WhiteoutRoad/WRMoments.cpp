@@ -766,7 +766,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 		else if (!bCamp) { AddFire(Root, M.Middle, 20.f); }
 	}
 	const auto Sound = [this, &S](float T, const TCHAR* Name, float Vol) { const FName N(Name); MoCue(S, T, [this, N, Vol]() { if (Audio) { Audio->PlayOnce(N, Vol); } }, true); };
-	const auto Tense = [this, &S]() { MoCue(S, 0.f, [this]() { if (Audio) { Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), 0.9f); Audio->SetLoop(UWRAudio::Extra, TEXT("heart"), 0.5f); } }); };
+	const auto Tense = [this, &S]() { MoCue(S, 0.f, [this]() { if (Audio) { const float Heart = Tune(TEXT("sound.heart"), 0.f); Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), Tune(TEXT("sound.dread"), 0.6f)); Audio->SetLoop(UWRAudio::Extra, Heart > 0.f ? FName(TEXT("heart")) : FName(NAME_None), Heart); } }); };
 	/** The first of these views that nobody and nothing stands in. */
 	const auto Pick = [&](const TArray<TPair<FVector, FVector>>& Views, float FOV) { return PickView(Stage, bGotOut, Views, FOV); };
 	const auto View = [](const FVector& Eye, const FVector& At) { return TPair<FVector, FVector>(Eye, At); };
