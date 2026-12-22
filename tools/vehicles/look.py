@@ -25,10 +25,11 @@ def scene(mode, res, samples, V=None):
         l = bpy.data.lights.new('p', 'POINT'); l.energy = 9; l.color = (1, .72, .42); l.shadow_soft_size = .08; o = bpy.data.objects.new('p', l); bpy.context.collection.objects.link(o); o.location = getattr(V, 'CABIN', (4.0, 0, 2.94))
         for at, gc in getattr(V, 'GLOW', [((4.02, .72, 3.62), (1, .36, .03)), ((4.02, -.72, 3.62), (1, .36, .03))]): l = bpy.data.lights.new('p', 'POINT'); l.energy = 30; l.color = gc; l.shadow_soft_size = .08; o = bpy.data.objects.new('p', l); bpy.context.collection.objects.link(o); o.location = at
     # snow on the ground, ploughed behind the blade
-    n = 170; V = []
+    n = 170; VV, V = V, []
     for i in range(n):
         for j in range(n):
-            x, y = -22 + 48 * i / (n - 1), -24 + 48 * j / (n - 1); q = min(1, max(0, (abs(y) - 1.7) / .8)) if x < getattr(V, 'GROUND', 7.1) else 1
+            x, y = -22 + 48 * i / (n - 1), -24 + 48 * j / (n - 1); q = min(1, max(0, (abs(y) - 1.7) / .8)) if x < getattr(VV, 'GROUND', 7.1) else 1
+            if getattr(VV, 'FLAT', False): q = 0
             V.append((x, y, -.01 + q * (.10 + .10 * noise3((x, y, 0), .7, 3) + .05 * noise3((x, y, 0), 2.1, 4)) + .012 * noise3((x, y, 0), 3, 1)))
     add(V, [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)], 'snow')
 

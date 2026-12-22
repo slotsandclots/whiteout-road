@@ -6,7 +6,7 @@ Textures per set: D colour under the paint, ORM = paint mask, roughness, metal, 
 import sys, importlib, json
 from kit import *
 import weather
-KEEP = ('glass', 'headglass', 'lens', 'amber', 'lampred', 'reverse', 'snow', 'ice')         # these stay plain materials
+KEEP = ('glass', 'headglass', 'lens', 'amber', 'lampred', 'reverse', 'lamp', 'snow', 'ice')         # these stay plain materials
 
 
 def split(o, names, new):
@@ -56,9 +56,9 @@ def boxuv(o, s):
         for l in p.loop_indices: v = o.data.vertices[o.data.loops[l].vertex_index].co; u[l].uv = (v[i] / s, v[j] / s)
 
 
-def note(V, name):
+def note(V, name, meshes):
     """what import_vehicle.py needs to know: where it goes, its meshes, its texture sets and how bright the baked paint of each is"""
-    json.dump({'folder': '/Game/Vehicles/' + getattr(V, 'FOLDER', name.capitalize()), 'meshes': list(dict.fromkeys(list(V.PARTS) + [V.TRANS] + list(V.SNOW.values()))), 'paint': getattr(V, 'PAINT', (.47, .125, .012)),
+    json.dump({'folder': '/Game/Vehicles/' + getattr(V, 'FOLDER', name.capitalize()), 'meshes': meshes, 'paint': getattr(V, 'PAINT', (.47, .125, .012)),
                'sets': {st: json.load(open(WORK + 'luma_%s.json' % st)) for st in V.SETS}}, open(WORK + 'out/' + name + '/vehicle.json', 'w'), indent=1)
 
 
@@ -88,15 +88,16 @@ def export(V, name):
         else: parts[dst].append(o)
     tr = [o for o in [bpy.data.objects.get('trans')] if o] + lit
     for l in tr: boxuv(l, 1)
-    parts[V.TRANS] = tr
+    parts.setdefault(V.TRANS, []).extend(tr)        # a small prop keeps its lamp in the same mesh: TRANS names that mesh
     for g, k in V.SNOW.items(): boxuv(bpy.data.objects[g], .8); parts.setdefault(k, []).append(bpy.data.objects[g])
     final = [join(L, k) for k, L in parts.items() if L]
-    for m in bpy.data.materials: m.name = m.name if m.name.startswith('M_') else 'M_' + m.name
+    for m in bpy.data.materials: m.name = m.name if m.name.startswith('M_') or m.name == 'lamp' else 'M_' + m.name        # `lamp` is a slot the game looks for by name
     for st in V.SETS:
         for k in 'D', 'N', 'ORM': shutil.copy(WORK + 'T_%s_%s.png' % (st, k), OUT)
-    note(V, name); bpy.ops.wm.save_as_mainfile(filepath=WORK + name + '_baked.blend')
+    note(V, name, [o.name for o in final]); bpy.ops.wm.save_as_mainfile(filepath=WORK + name + '_baked.blend')
     for o in final:
-        o.data.transform(Matrix.Scale(100, 4)); act(o); bpy.context.scene.unit_settings.scale_length = .01
+        o.data.transform(Matrix.Translation(getattr(V, 'MOVE', {}).get(o.name, (0, 0, 0))))
+        o.data.transform(Matrix.Scale(100 * getattr(V, 'SCALE', 1), 4)); act(o); bpy.context.scene.unit_settings.scale_length = .01
         bm = bmesh.new(); n = len(o.data.polygons)
         bpy.ops.export_scene.fbx(filepath=OUT + o.name + '.fbx', use_selection=True, object_types={'MESH'}, axis_forward='Y', axis_up='Z', bake_space_transform=True, mesh_smooth_type='OFF', use_tspace=False, use_triangles=True)
         print(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), 'tris', [m.name for m in o.data.materials], round(os.path.getsize(OUT + o.name + '.fbx') / 1e6, 1), 'MB', flush=True)
