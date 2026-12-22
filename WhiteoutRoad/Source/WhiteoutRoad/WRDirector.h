@@ -450,9 +450,9 @@ private:
 		FString Then;
 		/** Only these companions are here; the others are somewhere else. Empty: everybody. */
 		TSet<FString> Only;
-		/** What is filmed while somebody speaks: where the voice comes from. Only as long as they cannot be seen, unless they are in VoicesAlways. */
+		/** What is filmed while somebody speaks: where the voice comes from. Only as long as they cannot be seen, unless they are in VoicesAlways, or trapped here and in VoicesPinned. */
 		TMap<FString, FWRShot> Voices;
-		TSet<FString> VoicesAlways;
+		TSet<FString> VoicesAlways, VoicesPinned;
 		/** Whoever dies here is gone: the water took them. */
 		bool bNoBodies = false;
 		/** It has ground of its own: the snowfield under everything is put away, so that there can be something below 0. */

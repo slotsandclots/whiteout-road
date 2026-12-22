@@ -50,7 +50,8 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | `player` | where the player stands. The event sequences are placed around this spot |
 | `spots` | where the others stand, in order. With `sit` (height of the seat) and `yaw` that person sits; with `yaw` alone they keep facing that way; `move` is a movement from `data/moves*.json` they do there, and with `moveAt` they stay at that second of it; `mirror` swaps left and right. A third number in `at` is the height of the floor; `pitch` and `roll` lean somebody on a tilted floor, who then does not turn. After the opening the spots go, in this order, to those who are present |
 | `wayin` | `[x, y]`, the direction the strangers come from at night |
-| `shots` | cameras: `from`, `look`, `fov`. The first is the wide one |
+| `shots` | cameras: `from`, `look`, `fov`. The first is the wide one, the second is for a vignette, the third for every screen that is a scene (so also the first one after an intro), the fourth takes turns with the first. The game tilts each of them down by 0.12 of its `fov` to leave room for the text: aim that much higher, or heads are cut off |
+| `voices` | a picture of its own for whoever speaks: `who`, `from`, `look`, `fov`. Used while they cannot be seen; with `always` every time; with `pinned` also as long as they are trapped here |
 | `watched` | one more camera, far out where strangers come from, for the frightening choices (`docs/camera.md`). Pines between it and the people are left out by themselves; walls and vehicles are not |
 | `roads`, `rails` | stretches of road and guard rail, `from` and `to` |
 | `trees` | random pines in `area`, none inside a `keep` box or within `r` of a `clear` line |

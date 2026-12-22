@@ -139,7 +139,7 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	const FString Before = FocusId, VoiceBefore = VoiceId;
 	// heard but not seen, or too far off for a close-up: the picture goes to where the voice comes from, if the place says where that is
 	const FSceneLook* Here = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
-	const bool bVoice = Here && Here->Voices.Contains(Line.About) && (Here->VoicesAlways.Contains(Line.About) || !(Fig && Fig->IsVisible()))
+	const bool bVoice = Here && Here->Voices.Contains(Line.About) && (Here->VoicesAlways.Contains(Line.About) || (Here->VoicesPinned.Contains(Line.About) && Game->IsPinned(Line.About)) || !(Fig && Fig->IsVisible()))
 		&& !Hold.bMen && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending;
 	VoiceId = bVoice ? Line.About : FString();
 	if (VoiceId != VoiceBefore) { ShotTime = 0.f; }
