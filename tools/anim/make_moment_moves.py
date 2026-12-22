@@ -534,6 +534,38 @@ M['take_out'] = dict(length=2.2, loop=True, tracks=dict(hips=key((0, 0, 0, 93), 
 
 # ---------------- moves of the stops in WRStopsB.inl
 
+# Both hands on the bars at the height of the chest, the forehead nearly on them. A loop.
+M['cells_bars'] = dict(length=4.0, loop=True, tracks=dict(hips=key((0, 0, -2, 94), (2, 1.5, -2, 94), (4, 0, -2, 94)), lean=key((0, 5), (2, 7), (4, 5)), bend=still(4, 8), head=key((0, 0, 0), (1.6, 0, 4), (4, 0, 0)),
+    handL=still(4, 16, 27, 134), elbowL=still(4, 34, 0, 112), handR=still(4, -14, 27, 128), elbowR=still(4, -34, 0, 108)))
+# One arm through them as far as it goes, to the left, the shoulder against the iron; it gives up a little and tries again. A loop.
+M['cells_reach'] = dict(length=2.8, loop=True, tracks=dict(hips=still(2.8, 0, 0, 94), lean=still(2.8, 4), twist=key((0, 16), (1.2, 22), (2.8, 16)), head=key((0, 0, -34), (1.2, -4, -38), (2.8, 0, -34)),
+    handL=key((0, 34, 46, 146), (1.0, 38, 55, 149), (1.5, 39, 56, 149), (2.8, 34, 46, 146)), elbowL=still(2.8, 46, 24, 132), handR=still(2.8, -16, 24, 124), elbowR=still(2.8, -38, 0, 104)))
+# Flat on the floor behind them, one arm out along the boards. A loop.
+M['cells_floor'] = dict(length=2.6, loop=True, tracks={**{k: [[0, *v[0][1:]], [2.6, *v[0][1:]]] for k, v in M['flat']['tracks'].items()}, 'twist': still(2.6, -8), 'head': key((0, -14, 0), (1.2, -20, 0), (2.6, -14, 0)),
+    'handR': key((0, -20, 118, 8), (1.0, -20, 127, 7), (1.5, -20, 128, 7), (2.6, -20, 118, 8)), 'elbowR': still(2.6, -40, 96, 12)})
+# A hand down at the side, over a head that comes to the hip. A loop.
+M['vet_pet'] = dict(length=3.0, loop=True, tracks=dict(hips=still(3, 2, -2, 92), lean=still(3, 9), bend=still(3, 14), tilt=still(3, 5), head=key((0, 26, 24), (1.5, 30, 26), (3, 26, 24)),
+    handR=key((0, -34, 22, 74), (1.2, -33, 10, 77), (1.8, -33, 8, 80), (3, -34, 22, 74)), elbowR=still(3, -44, -14, 96)))
+# Sewing: the left hand keeps it still, the right goes down and draws the thread up and out. A loop.
+M['vet_stitch'] = dict(length=3.2, loop=True, tracks=dict(hips=still(3.2, 0, -4, 92), lean=still(3.2, 13), bend=still(3.2, 18), head=still(3.2, 26, 0), handL=still(3.2, 9, 42, 121), elbowL=still(3.2, 38, 12, 106),
+    handR=key((0, -4, 42, 124), (0.5, -2, 44, 122), (1.7, -22, 32, 146), (2.1, -22, 32, 146), (3.2, -4, 42, 124)), elbowR=key((0, -40, 12, 108), (1.7, -48, 4, 122), (3.2, -40, 12, 108))))
+# On the edge of something high, one forearm held out, the face turned away from it. A loop.
+M['vet_sits'] = seated(3.0, BENCH, 56, lean=still(3, 2), bend=key((0, 12), (1.5, 15), (3, 12)), head=key((0, 8, 34), (1.6, 4, 38), (3, 8, 34)), handL=still(3, 12, 45, 82), elbowL=still(3, 28, 14, 78), handR=still(3, -18, 44, 84), elbowR=still(3, -36, 12, 82))
+M['vet_sits']['loop'] = True
+# A bar behind the hasp: both hands on it, leaning, a jerk, and it gives. Holds.
+M['cellar_pry'] = dict(length=3.4, tracks=dict(hips=key((0, 0, -8, 86), (1.6, 0, -8, 86), (2.0, 0, -16, 80), (2.2, 0, -14, 82), (3.4, 0, -4, 92)), lean=key((0, 28), (1.7, 32), (2.0, 20), (3.4, 6)), bend=key((0, 18), (2.0, 14), (3.4, 6)), head=key((0, 14, 0), (2.0, 18, 0), (3.4, 26, 0)),
+    handR=key((0, -8, 44, 76), (1.7, -8, 44, 74), (2.0, -10, 24, 82), (3.4, -20, 12, 88)), elbowR=key((0, -40, 12, 88), (2.0, -44, -12, 92), (3.4, -42, -20, 106)),
+    handL=key((0, 6, 42, 86), (1.7, 6, 42, 84), (2.0, 2, 24, 92), (3.4, 22, 8, 90)), elbowL=key((0, 40, 12, 94), (2.0, 42, -10, 98), (3.4, 42, -30, 108))))
+# At a table, gone in the middle of a line: the head on one arm, the other hand still where it wrote. Does not move.
+M['cellar_list'] = seated(2.0, BENCH, 56, lean=still(2, 42), bend=still(2, 30), tilt=still(2, 6), head=still(2, 22, -40), handL=still(2, -4, 54, 80), elbowL=still(2, 36, 44, 80), handR=still(2, -24, 60, 80), elbowR=still(2, -42, 34, 80))
+# Eating with a spoon, and nothing else. A loop.
+M['table_eat'] = seated(4.4, BENCH, 56, lean=key((0, 9), (1.5, 11), (4.4, 9)), bend=key((0, 18), (1.5, 20), (4.4, 18)), head=key((0, 24, 0), (1.4, 12, 0), (2.0, 12, 0), (2.8, 26, 0), (4.4, 24, 0)),
+    handL=still(4.4, 16, 38, 81), elbowL=still(4.4, 36, 14, 80), handR=key((0, -7, 40, 84), (0.5, -6, 41, 83), (1.4, -5, 34, 112), (1.9, -5, 33, 113), (2.8, -7, 40, 85), (4.4, -7, 40, 84)), elbowR=key((0, -36, 14, 82), (1.4, -40, 14, 94), (1.9, -40, 14, 94), (2.8, -36, 14, 82), (4.4, -36, 14, 82)))
+M['table_eat']['loop'] = True
+# The spoon goes down beside the plate. The hand stays on it, and the eyes on the plate. Holds.
+M['table_stop'] = seated(3.4, BENCH, 56, lean=key((0, 10), (1.6, 4), (3.4, 2)), bend=key((0, 20), (1.8, 10), (3.4, 9)), head=key((0, 14, 0), (1.4, 26, 0), (2.4, 22, 0), (3.4, 10, 0)),
+    handL=still(3.4, 16, 38, 81), elbowL=still(3.4, 36, 14, 80), handR=key((0, -6, 38, 96), (1.2, -14, 41, 80), (3.4, -14, 41, 80)), elbowR=still(3.4, -38, 14, 82))
+
 
 
 # ---------------- moves of the stops in WRStopsC.inl
