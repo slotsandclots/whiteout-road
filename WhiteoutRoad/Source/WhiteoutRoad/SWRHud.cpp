@@ -359,7 +359,7 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	{
 		if (!bTextDone && !bLogOpen && !bSettingsOpen && Lines.IsValidIndex(LineIdx))
 		{
-			const bool bReminded = LineIdx > 0 || G->GetScreen().Because.IsEmpty() || LineClock >= 0.5f; // the reminder is there a moment before the first words
+			const bool bReminded = LineIdx > 0 || D->IsLeading() || G->GetScreen().Because.IsEmpty() || LineClock >= 0.5f; // the reminder is there a moment before the first words
 			if (!bLineStarted && bReminded)
 			{
 				bLineStarted = true;
@@ -748,15 +748,17 @@ TSharedRef<SWidget> SWRHud::BuildLinePanel()
 	const FLinearColor WhoColor = Dir.IsValid() ? Dir->GetSpeakerColor(Line.Speaker) : ColText;
 	const bool bHide = !bSubtitles && bLineVoiced;
 	const int32 Size = 18 + SubSize * 3;
+	const bool bOnTheWay = Dir.IsValid() && Dir->IsLeading(); // still driving: neither the name of what is ahead nor why it happens is shown yet
+	const bool bBecause = !bOnTheWay && !S.Because.IsEmpty();
 
 	TSharedRef<SVerticalBox> Col = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(S.Title.ToUpper(), 14, ColDim, TEXT("Bold"), false)]
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(bOnTheWay ? FString() : S.Title.ToUpper(), 14, ColDim, TEXT("Bold"), false)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[BuildCorner()]
 		];
-	if (!S.Because.IsEmpty()) { Col->AddSlot().AutoHeight()[Reminder(S.Because, 16 + SubSize * 2)]; }
+	if (bBecause) { Col->AddSlot().AutoHeight()[Reminder(S.Because, 16 + SubSize * 2)]; }
 	if (!Who.IsEmpty()) { Col->AddSlot().AutoHeight().Padding(0, 0, 0, 3)[Text(Who.ToUpper(), 13, WhoColor, TEXT("Bold"), false)]; }
 	Col->AddSlot().AutoHeight()
 	[
@@ -773,7 +775,7 @@ TSharedRef<SWidget> SWRHud::BuildLinePanel()
 	];
 	Col->AddSlot().AutoHeight().Padding(0, 6, 0, 0).HAlign(HAlign_Right)
 		[Text(FString::Printf(TEXT("%d / %d      click or Space: next      right-click: skip"), LineIdx + 1, Lines.Num()), 13, ColDim, TEXT("Regular"), false)];
-	return SNew(SBox).WidthOverride(1100)[Panel(Col, FMargin(26, 16), FLinearColor(0.f, 0.004f, 0.01f, S.Because.IsEmpty() ? 0.66f : 0.80f))];
+	return SNew(SBox).WidthOverride(1100)[Panel(Col, FMargin(26, 16), FLinearColor(0.f, 0.004f, 0.01f, bBecause ? 0.80f : 0.66f))];
 }
 
 TSharedRef<SWidget> SWRHud::BuildLog()
