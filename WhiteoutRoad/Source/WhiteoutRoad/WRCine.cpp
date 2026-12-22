@@ -133,7 +133,7 @@ float AWRDirector::StartLine(const FWRLine& Line)
 {
 	USceneComponent* Fig = Line.About.IsEmpty() ? nullptr : Figures.FindRef(Line.About);
 	const FString Before = FocusId;
-	FocusId = (Fig && Fig->IsVisible() && !FigDown.Contains(Line.About) && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending) ? Line.About : FString();
+	FocusId = (Fig && !Hold.bMen && Fig->IsVisible() && !FigDown.Contains(Line.About) && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending) ? Line.About : FString();
 	if (FocusId != Before) { FocusSide = 0.f; if (FocusId.IsEmpty()) { ShotTime = 0.f; } } // back to the wide picture: it stands still first
 	if (!Audio) { return 0.f; }
 	Audio->StopVoice();
@@ -275,7 +275,7 @@ float AWRDirector::FacingSide(const USceneComponent* Fig, const FRotator& View) 
 		++Index;
 		if (F.Value.Get() != Fig) { continue; }
 		const FStaged* Fixed = Staged.Find(F.Key);
-		if (RealBase.Contains(F.Key) && !RealLeavers.Num() && !RealSitting.Contains(F.Key) && !(Fixed && (Fixed->bFace || Fixed->bLie))) { return Index % 2 ? -1.f : 1.f; }
+		if (RealBase.Contains(F.Key) && !RealLeavers.Num() && !RealSitting.Contains(F.Key) && !IsActing(F.Key) && !(Fixed && (Fixed->bFace || Fixed->bLie))) { return Index % 2 ? -1.f : 1.f; }
 		break;
 	}
 	const FVector Right = FVector::CrossProduct(FVector::UpVector, View.Vector());
