@@ -122,8 +122,8 @@ FString FWRProfile::Line(const FWRRunSummary& S) const
 	const bool bHome = WRReachedCoast(S.Result);
 	const FWRJ& Known = (*Rules)[TEXT("results")][S.Result];
 	FString Out = Known.Truthy() ? Known.S() : S.Result;
-	// whoever stayed at the bridge never got to the place the car was driving to
-	if (!bHome && S.Result != TEXT("you_stayed")) { Out += TEXT(" at ") + S.Place; }
+	// whoever stayed or fell at the bridge never got to the place the car was driving to
+	if (!bHome && S.Result != TEXT("you_stayed") && S.Result != TEXT("the_gap")) { Out += TEXT(" at ") + S.Place; }
 	if (!bHome) { Out += FString::Printf(TEXT(", day %d"), S.Day); }
 	Out += TEXT(". ");
 	if (bHome) { Out += (S.Alive.Num() ? TEXT("With ") + FString::Join(S.Alive, TEXT(", ")) : FString(TEXT("Alone"))) + TEXT(". "); }

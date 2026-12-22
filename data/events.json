@@ -3262,7 +3262,7 @@
     "title": "Headlights",
     "stage": "campfire",
     "if": {},
-    "weight": 1,
+    "weight": 3,
     "actor": null,
     "text": "Engines. Two sets of headlights turn off the road and come slowly toward where you are sleeping. Doors open before the vehicles have stopped. Four people, maybe five, and they are not hurrying.",
     "choices": [
@@ -3283,8 +3283,28 @@
                 "n": 1
               }
             ],
-            "w": 1,
+            "w": 3,
             "cine": "scene"
+          },
+          {
+            "text": "By the time the torches reach your camp there is only a warm patch in the snow. Five miles on you stop to count heads, and then you count them again. {random} had gone back for the blankets.",
+            "w": 2,
+            "if": {
+              "maxWatch": 1,
+              "minCompanions": 2
+            },
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "random",
+                "line": "Left in the dark at {place}, night {day}. Nobody counted until later."
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ]
           }
         ],
         "requires": {
@@ -3315,8 +3335,38 @@
                 "n": -1
               }
             ],
-            "w": 1,
+            "w": 3,
             "cine": "scene"
+          },
+          {
+            "text": "They take half the food and most of the fuel. Then one of them walks along the line of you with a torch, slowly, looking at hands. They need somebody who can carry. {random} looks back once, from the step of the truck.",
+            "w": 1,
+            "if": {
+              "minCompanions": 1
+            },
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "loseHalf",
+                "res": [
+                  "food"
+                ]
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -2
+              },
+              {
+                "op": "gone",
+                "who": "random",
+                "line": "Taken in a raid at {place}, night {day}. You had your hands up."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ]
           }
         ]
       },
@@ -3353,11 +3403,37 @@
                 "n": -2
               }
             ],
-            "w": 1,
+            "w": 2,
             "cine": "death",
             "if": {
               "minCompanions": 1
             }
+          },
+          {
+            "text": "They shoot back. It lasts only seconds. When the engines have gone you find the hole in your sleeve, and then the one in your arm.",
+            "w": 2,
+            "if": {
+              "maxCompanions": 0
+            },
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              }
+            ]
+          },
+          {
+            "text": "They shoot back. It lasts only seconds. You are on your back in the snow, and somebody is asking you something, over and over, from a long way up.",
+            "w": 1,
+            "cine": "death",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "raided"
+              }
+            ]
           }
         ],
         "requires": {
@@ -3510,7 +3586,7 @@
     "title": "Eyes",
     "stage": "campfire",
     "if": {},
-    "weight": 1,
+    "weight": 3.5,
     "actor": null,
     "text": "Something is moving just outside the light. Then several somethings. Pairs of eyes, low to the snow, on every side of the camp. They are thin, and they are patient.",
     "choices": [
@@ -3527,8 +3603,32 @@
                 "n": -1
               }
             ],
-            "w": 1,
+            "w": 3,
             "cine": "vignette"
+          },
+          {
+            "text": "It works for as long as the wood lasts. Then {random} goes out past the light for one more armful, and drops it.",
+            "w": 2,
+            "if": {
+              "minCompanions": 1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "res",
+                "res": "scrap",
+                "n": -1
+              },
+              {
+                "op": "kill",
+                "who": "random",
+                "line": "Went out for more wood at {place}, night {day}. The fire had been keeping something away."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ]
           }
         ],
         "requires": {
@@ -3544,8 +3644,20 @@
           {
             "text": "The eyes vanish all at once. Nobody sees them again, though everybody listens for them.",
             "fx": [],
-            "w": 1,
+            "w": 3,
             "cine": "vignette"
+          },
+          {
+            "text": "The eyes vanish all at once, except for one pair that was much nearer than the rest. You get the rifle between you and it in time, more or less.",
+            "w": 1,
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              }
+            ]
           }
         ],
         "requires": {
@@ -3587,6 +3699,46 @@
             "if": {
               "minWatch": 1
             }
+          },
+          {
+            "text": "{actor} holds the door until everyone else is inside. That takes four seconds. It is one second too long, and there is nothing to be done from behind the glass except not look.",
+            "w": 1,
+            "if": {
+              "minWatch": 1,
+              "minCompanions": 2
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "kill",
+                "who": "actor",
+                "line": "Held the car door for the others at {place}, night {day}. The wolves were faster."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ]
+          },
+          {
+            "text": "Nobody was awake to call it. You are the last one in, and you leave some of your leg on the outside of the door.",
+            "w": 2,
+            "if": {
+              "maxWatch": 0
+            },
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "res",
+                "res": "food",
+                "n": -2
+              }
+            ]
           }
         ],
         "actor": "guard"
@@ -3787,7 +3939,7 @@
                 "kind": "sick"
               }
             ],
-            "w": 2,
+            "w": 3,
             "cine": "vignette"
           }
         ]
@@ -4117,6 +4269,30 @@
               "noFlag": "walkerTruth",
               "maxCompanions": 0
             }
+          },
+          {
+            "text": "He counts, and it is not the number he wanted. He counts again, slower, and says that this can be put right. In the morning he is gone, and {random} is gone with him. The number he left scratched on the bonnet is correct.",
+            "w": 1,
+            "if": {
+              "noFlag": "walkerTruth",
+              "minCompanions": 1
+            },
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "came",
+                "text": "He came to your camp to count."
+              },
+              {
+                "op": "gone",
+                "who": "random",
+                "line": "Gone in the morning at {place}, night {day}. Somebody had come to make the number right."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ]
           }
         ]
       },
@@ -4170,7 +4346,7 @@
                 "text": "He came to your camp to count."
               }
             ],
-            "w": 3,
+            "w": 1,
             "cine": "vignette"
           },
           {
@@ -4186,7 +4362,7 @@
                 "text": "He came to your camp to count."
               }
             ],
-            "w": 2,
+            "w": 1,
             "cine": "scene"
           }
         ]
@@ -4280,6 +4456,27 @@
             ],
             "w": 2,
             "cine": "scene"
+          },
+          {
+            "text": "The second voice wins. It wants to know who you paid, and it asks you, and it does not like the answer. They are gone before it is light. Two of your fingers point the wrong way.",
+            "w": 2,
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "came",
+                "text": "Somebody else saw the ribbon, and came to ask who you had paid."
+              }
+            ]
           }
         ]
       },
@@ -4487,7 +4684,7 @@
         "car_heater"
       ]
     },
-    "weight": 2,
+    "weight": 6,
     "actor": null,
     "text": "You wake because the car has got darker. There are men standing round it, shoulder to shoulder, close enough to block out the snow. Six of them, or seven. They are not trying the doors. The nearest one breathes on the glass beside your face, wipes it with his sleeve, and breathes on it again.",
     "choices": [
@@ -4530,6 +4727,25 @@
             ],
             "w": 2,
             "cine": "scene"
+          },
+          {
+            "text": "It lasts until four, and you must have slept, because then it is light. The back door has been opened, and closed again very gently. {random}'s blankets are folded on the seat, with the corners squared.",
+            "w": 2,
+            "if": {
+              "minCompanions": 1
+            },
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "random",
+                "line": "Not in the car in the morning at {place}, night {day}. The blankets had been folded."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ]
           }
         ]
       },
@@ -4583,6 +4799,22 @@
             ],
             "w": 1,
             "cine": "scene"
+          },
+          {
+            "text": "A hand comes through the gap, quite slowly, and takes hold of your collar as if to straighten it. It takes both your feet against the door to get the window shut. The men walk away. You do not notice the blood until you try to let go of the handle.",
+            "w": 1,
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "hurt",
+                "who": "player",
+                "kind": "injured"
+              },
+              {
+                "op": "morale",
+                "n": -1
+              }
+            ]
           }
         ]
       },
@@ -4630,6 +4862,30 @@
             ],
             "w": 1,
             "cine": "scene"
+          },
+          {
+            "text": "They step aside in good time, hats in their hands, like people letting a hearse go by. Five miles on you put the light on and look round. {random}'s door is not quite shut, and nobody can say how long that seat has been empty.",
+            "w": 2,
+            "if": {
+              "minCompanions": 1
+            },
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "res",
+                "res": "fuel",
+                "n": -1
+              },
+              {
+                "op": "gone",
+                "who": "random",
+                "line": "Not in the car when it stopped, night {day}. The door was not quite shut."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ]
           }
         ],
         "requires": {
@@ -4648,7 +4904,7 @@
     "if": {
       "minCompanions": 2
     },
-    "weight": 1.5,
+    "weight": 5,
     "actor": "highBond",
     "text": "Someone is calling from the trees. It is {other}'s voice, hurt, and trying not to sound it. {actor} is already up, pulling on a coat and feeling about in the dark for the other boot. Then you both look down. {other} is asleep beside the car, and has been all night.",
     "choices": [
@@ -4668,8 +4924,24 @@
                 "n": -1
               }
             ],
-            "w": 1,
+            "w": 2,
             "cine": "scene"
+          },
+          {
+            "text": "You hold on until your arms shake, and at last it stops. You must have slept then. In the morning there is one line of footprints going out into the trees, and they are {other}'s.",
+            "w": 1,
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "other",
+                "line": "Walked out into the trees at {place}, night {day}. You had been holding on to somebody else."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ]
           }
         ]
       },
@@ -4700,7 +4972,7 @@
                 "n": 1
               }
             ],
-            "w": 3,
+            "w": 1,
             "cine": "scene"
           },
           {
@@ -4716,7 +4988,7 @@
                 "n": -2
               }
             ],
-            "w": 2,
+            "w": 1,
             "cine": "death"
           }
         ]
@@ -4742,8 +5014,24 @@
                 "n": -1
               }
             ],
-            "w": 1,
+            "w": 2,
             "cine": "scene"
+          },
+          {
+            "text": "{other} listens for a while with their head on one side. Then {other} gets up, walks to the edge of the light to tell it to go away, and stops there. It says something short. It is still laughing when the two of them go in under the trees.",
+            "w": 1,
+            "cine": "scene",
+            "fx": [
+              {
+                "op": "gone",
+                "who": "other",
+                "line": "Went into the trees at {place}, night {day}, to talk to somebody with the same voice."
+              },
+              {
+                "op": "morale",
+                "n": -2
+              }
+            ]
           }
         ]
       }
@@ -6070,7 +6358,7 @@
                 "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
               }
             ],
-            "w": 3,
+            "w": 2,
             "cine": "scene",
             "if": {
               "carMin": 2
@@ -6120,7 +6408,7 @@
                 "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
               }
             ],
-            "w": 2,
+            "w": 3,
             "cine": "death",
             "if": {
               "minCompanions": 1
@@ -6149,13 +6437,50 @@
             "if": {
               "maxCompanions": 0
             }
+          },
+          {
+            "text": "The wedge holds for six seconds. The front wheels touch the far side, and for a moment that is where you are. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 5,
+            "if": {
+              "carMin": 2
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "came",
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
+          },
+          {
+            "text": "The wedge holds for six seconds. The front wheels touch the far side, and for a moment that is where you are. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 8,
+            "if": {
+              "carMax": 1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "came",
+                "text": "They were waiting to hold the bridge for you. You told them to stand back, and they were still standing there when you drove away."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
         ],
         "requires": {
           "flag": "narrowsFriend",
           "maxCompanions": 0
         },
-        "hideIfLocked": true
+        "hideIfLocked": true,
+        "hint": "If the car falls short, it ends here. A sound car has a better chance."
       },
       {
         "id": "own",
@@ -6394,8 +6719,45 @@
             "if": {
               "maxCompanions": 0
             }
+          },
+          {
+            "text": "You jam the handle with the jack and run for the car. Somebody pulls the jack out again. The front wheels touch the far side, and for a moment that is where you are. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 1.5,
+            "if": {
+              "carMin": 2
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "came",
+                "text": "They were waiting for you at the Narrows. You drove past them and jumped the gap."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
+          },
+          {
+            "text": "You jam the handle with the jack and run for the car. Somebody pulls the jack out again. The front wheels touch the far side, and for a moment that is where you are. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 3,
+            "if": {
+              "carMax": 1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "came",
+                "text": "They were waiting for you at the Narrows. You drove past them and jumped the gap."
+              },
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
-        ]
+        ],
+        "hint": "If the car falls short, it ends here. A sound car has a better chance."
       },
       {
         "id": "offer",
@@ -6425,7 +6787,7 @@
                 "n": 2
               }
             ],
-            "w": 3,
+            "w": 2,
             "cine": "scene"
           },
           {
@@ -6441,8 +6803,22 @@
                 "n": -1
               }
             ],
-            "w": 2,
+            "w": 3,
             "cine": "death"
+          },
+          {
+            "text": "{actor} holds it for as long as anyone could. The car is slower than it was three days ago, and it is not long enough. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 3,
+            "if": {
+              "carMax": 1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
         ]
       },
@@ -6634,7 +7010,7 @@
                 "n": -1
               }
             ],
-            "w": 3,
+            "w": 2,
             "cine": "scene",
             "if": {
               "carMin": 2
@@ -6676,7 +7052,7 @@
                 "n": -2
               }
             ],
-            "w": 2,
+            "w": 3,
             "cine": "death",
             "if": {
               "minCompanions": 1
@@ -6701,12 +7077,41 @@
             "if": {
               "maxCompanions": 0
             }
+          },
+          {
+            "text": "The wedge holds for six seconds. The front wheels touch the far side, and for a moment that is where you are. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 5,
+            "if": {
+              "carMin": 2
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
+          },
+          {
+            "text": "The wedge holds for six seconds. The front wheels touch the far side, and for a moment that is where you are. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 8,
+            "if": {
+              "carMax": 1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
         ],
         "requires": {
           "noFlag": "narrowsMet"
         },
-        "hideIfLocked": true
+        "hideIfLocked": true,
+        "hint": "If the car falls short, it ends here. A sound car has a better chance."
       }
     ]
   },
@@ -6747,7 +7152,7 @@
                 "n": 2
               }
             ],
-            "w": 3,
+            "w": 2,
             "cine": "scene"
           },
           {
@@ -6763,8 +7168,22 @@
                 "n": -1
               }
             ],
-            "w": 2,
+            "w": 3,
             "cine": "death"
+          },
+          {
+            "text": "{actor} holds it for as long as anyone could. The car is slower than it was three days ago, and it is not long enough. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 3,
+            "if": {
+              "carMax": 1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
         ]
       },
@@ -6954,7 +7373,7 @@
                 "n": -1
               }
             ],
-            "w": 3,
+            "w": 2,
             "cine": "scene",
             "if": {
               "carMin": 2
@@ -6996,7 +7415,7 @@
                 "n": -2
               }
             ],
-            "w": 2,
+            "w": 3,
             "cine": "death",
             "if": {
               "minCompanions": 1
@@ -7021,8 +7440,37 @@
             "if": {
               "maxCompanions": 0
             }
+          },
+          {
+            "text": "The wedge holds for six seconds. The front wheels touch the far side, and for a moment that is where you are. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 5,
+            "if": {
+              "carMin": 2
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
+          },
+          {
+            "text": "The wedge holds for six seconds. The front wheels touch the far side, and for a moment that is where you are. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 8,
+            "if": {
+              "carMax": 1
+            },
+            "cine": "death",
+            "fx": [
+              {
+                "op": "fail",
+                "ending": "the_gap"
+              }
+            ]
           }
-        ]
+        ],
+        "hint": "If the car falls short, it ends here. A sound car has a better chance."
       }
     ]
   }

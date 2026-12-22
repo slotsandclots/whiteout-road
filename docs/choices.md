@@ -24,6 +24,19 @@ in the cloud with stand-in Unreal types only: the Unreal build, and how the scre
 6. **Nobody is lost by surprise.** The ration screen says who will not wake up tomorrow without food. The crew never takes the car without a warning first.
    People who refused to share a car in the opening still refuse when one of them comes back.
 
+## How hard it is
+
+Noble chose on Dec 22 2026 that a careful player should survive about half the time, with everyone home rare. The danger is in the nights and at the
+Narrows, not in hunger. At night every answer can now go wrong, but the ones that cost something (a second person on watch, scrap, fuel) go wrong
+less often. At the Narrows, a car in bad condition may fall short, which ends the run ("The gap"), so repairs matter; the choice says so. Measured
+with `impact.js 2000 all`, you survive:
+
+| Player | Survives | Everyone who got in gets home |
+|---|---|---|
+| careful | 48 to 52% in all six openings | 5 to 11% |
+| skilled (knows what each night asks for) | 52 to 74% | 7 to 26% (most in the Funeral) |
+| cold | 37 to 52% | 2 to 3% |
+
 ## Data
 
 - `mark { id, text }`: writes a line on the road behind you and sets the flag `id`. `came { text, id? }`: closes it (without `id`: the mark this event answers).

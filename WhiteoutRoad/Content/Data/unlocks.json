@@ -48,6 +48,7 @@
     "raided": "Killed in a raid",
     "killed": "Died of wounds",
     "abandoned": "Left behind by the crew",
-    "you_stayed": "Held the bridge, and stayed"
+    "you_stayed": "Held the bridge, and stayed",
+    "the_gap": "Fell short at the last bridge"
   }
 }

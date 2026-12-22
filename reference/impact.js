@@ -1,6 +1,6 @@
 // Measures how much the player's choices change a run: who lives, who leaves, which ending.
 // Usage: node reference/impact.js [runs] [opening|all] [forks]
-// 1. Styles: the same seeds played by a kind, a cold, a random and a careful player.
+// 1. Styles: the same seeds played by a careful, a skilled, a kind, a cold and a random player.
 // 2. Losses: what each companion lost after the opening died of, and whether the player had any say in who it was.
 // 3. Forks: at a choice, the same run is continued many times from every open option. The choice "matters" if one
 //    companion's chance of reaching the coast, or the player's own, differs by at least 25 points between two
@@ -18,6 +18,8 @@ const KIND = ['share', 'sit', 'treat', 'help', 'ask', 'pay', 'med', 'medic', 'qu
 const COLD = ['take', 'rob', 'gun', 'evict', 'pass', 'away', 'trailer', 'kitchen', 'confront', 'ration', 'honest', 'excuse', 'tell', 'woodshed', 'ram', 'rope', 'barn', 'ignore', 'fight', 'eat',
   'shut_out', 'expose', 'go', 'order', 'force', 'jump', 'jam', 'thank', 'leap'];
 const BAD = ['walk', 'eat', 'rob', 'gun', 'evict', 'take', 'pass', 'fight'];
+// "skilled" knows what each night asks for and what the last bridge costs (a sound car may jump, a trusted friend may hold it); first one that is open wins, anything else as "kind"
+const SKILLED = ['slip', 'listen', 'keep', 'medic', 'med', 'trade', 'fire', 'shot', 'wake', 'watch', 'drive', 'horn', 'take_in', 'send', 'wait', 'thank', 'own'];
 // "careful" is the policy "sensible" of simulate.js, kept as the balance yardstick
 function decide(g, style, r) {
   const s = g.screen; const any = a => a[Math.floor(r() * a.length)]; const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -25,8 +27,12 @@ function decide(g, style, r) {
     const open = s.choices.filter(c => !c.locked); if (open.length === 1) return open[0].id;
     if (style === 'random') return any(open).id;
     const chore = open.find(c => /^treat_|^repair$/.test(c.id)) || open.find(c => c.id === 'board' || (c.id === 'take' && g.S.phase === 'opening')); if (chore) return chore.id;
+    if (style === 'skilled') {
+      const best = g.S.node === g.D.map.goal ? null : SKILLED.map(id => open.find(c => c.id === id)).find(Boolean); if (best) return best.id;
+      const last = ['thank', 'own', ...(g.S.carCond >= 2 && r() < 0.5 ? ['jump'] : ['offer', 'jump'])].map(id => open.find(c => c.id === id)).find(Boolean); if (last) return last.id;
+    }
     let pool = open.filter(c => !BAD.includes(c.id));
-    if (style === 'kind') pool = open.filter(c => KIND.includes(c.id)); else if (style === 'cold') pool = open.filter(c => COLD.includes(c.id) && c.id !== 'walk');
+    if (style === 'kind' || style === 'skilled') pool = open.filter(c => KIND.includes(c.id)); else if (style === 'cold') pool = open.filter(c => COLD.includes(c.id) && c.id !== 'walk');
     if (!pool.length) pool = open.filter(c => c.id !== 'walk' && !(style === 'kind' && COLD.includes(c.id)) && !(style === 'cold' && KIND.includes(c.id)));
     return any(pool.length ? pool : open).id;
   }
@@ -58,19 +64,19 @@ function cause(line) { if (/Starved/.test(line)) return 'hunger'; if (/^Died of/
 
 if (!forks) for (const op of openings) {
   console.log(`\n== ${op}, ${runs} runs of each style`);
-  for (const style of ['careful', 'kind', 'cold', 'random']) {
-    const res = {}; const how = {}; let took = 0, back = 0, lossless = 0, arrived = 0; const endings = {};
+  for (const style of ['careful', 'skilled', 'kind', 'cold', 'random']) {
+    const res = {}; const how = {}; let took = 0, back = 0, lossless = 0, all = 0, arrived = 0; const endings = {};
     for (let i = 1; i <= runs; i++) {
       let aboard = null; const seed = (i * 7919) >>> 0;
       const g = play(op, seed, style, rng(seed ^ 0x51ED), null, q => { if (!aboard && q.S.day === 1) aboard = new Set(q.S.party); });
       res[g.screen.result] = (res[g.screen.result] || 0) + 1; aboard = aboard || new Set(); took += aboard.size;
       const h = carHome(g); arrived += h; if (h) back += g.comps().length;
-      if (h && [...aboard].every(id => g.P(id).alive)) lossless++;
+      if (h && [...aboard].every(id => g.P(id).alive)) { lossless++; if (home(g)) all++; }
       for (const id of aboard) if (!g.P(id).alive) { const l = g.S.ledger.find(x => x.name === g.P(id).name); const c = l ? cause(l.line) : 'other'; how[c] = (how[c] || 0) + 1; }
       if (h) { const k = g.screen.epilogues.map(e => e.id).join(',') + '|' + (g.screen.player || '').slice(0, 24); endings[k] = 1; }
     }
     const pc = n => (100 * n / runs).toFixed(0) + '%';
-    console.log(`${style.padEnd(8)} car reached the coast ${pc(arrived)}, with everyone who got in ${pc(lossless)}; of ${(took / runs).toFixed(2)} taken, ${(back / runs).toFixed(2)} got there. endings: ${Object.entries(res).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + pc(n)).join(', ')}`);
+    console.log(`${style.padEnd(8)} car reached the coast ${pc(arrived)}, with everyone who got in ${pc(lossless)}, you as well ${pc(all)}; of ${(took / runs).toFixed(2)} taken, ${(back / runs).toFixed(2)} got there. endings: ${Object.entries(res).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + pc(n)).join(', ')}`);
     console.log(`         companions lost on the way, per 100 runs: ${Object.entries(how).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ' ' + (100 * n / runs).toFixed(0)).join(', ') || 'none'}`);
   }
 }

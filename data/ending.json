@@ -144,6 +144,15 @@
         "You wake because the engine has started. They are all in the car already. The door locks go down, one after another, as you get to your feet.",
         "Nobody inside looks at you except {names}, who looks for a long time and then faces front. The tail lights get smaller, and are gone. They left you a blanket and one tin. It was more than you had left some of them."
       ]
+    },
+    "the_gap": {
+      "title": "The gap",
+      "stage": "roadside",
+      "line": "Went into the water at the Narrows on day {day}.",
+      "text": [
+        "The horn goes on under the water for a little while. Then the lights go, one side first.",
+        "At the Narrows the deck is up again, and the snow has already covered the place where you stopped to think about it. Across the water the ferry blows once, and waits as long as it said it would."
+      ]
     }
   },
   "rules": {
