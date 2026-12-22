@@ -91,6 +91,20 @@ struct FWREnding
 		AWRDirector* Dir = &D; const FName N(Wind), B = Bed ? FName(Bed) : FName(NAME_None);
 		MoCue(S, T, [Dir, N, Vol, B, BedVol]() { if (Dir->Audio) { Dir->Audio->SetLoop(UWRAudio::Wind, N, Vol); Dir->Audio->SetLoop(UWRAudio::Bed, B, BedVol); } });
 	}
+	/** What data/sound.json has for this moment of the ending ("endings", its id, `Mark`), from T. */
+	void Cues(float T, const TCHAR* Mark)
+	{
+		static const TCHAR* Loops[] = { TEXT("wind"), TEXT("bed"), TEXT("extra"), TEXT("music") };
+		AWRDirector* Dir = &D;
+		for (const FWRJ& C : D.SoundData[TEXT("endings")][Id][Mark].Arr)
+		{
+			const float When = T + (float)C[TEXT("at")].N(), Vol = C.Has(TEXT("vol")) ? (float)C[TEXT("vol")].N() : 1.f, Side = (float)C[TEXT("side")].N();
+			const FName N = C[TEXT("sound")].S().IsEmpty() ? FName(NAME_None) : FName(*C[TEXT("sound")].S());
+			const FString Loop = C[TEXT("loop")].S();
+			if (Loop.IsEmpty()) { MoCue(S, When, [Dir, N, Vol, Side]() { if (Dir->Audio) { Dir->Audio->PlayOnce(N, Vol, Side); } }, true); continue; }
+			for (int32 i = 0; i < 4; ++i) { if (Loop == Loops[i]) { MoCue(S, When, [Dir, i, N, Vol]() { if (Dir->Audio) { Dir->Audio->SetLoop(i, N, Vol); } }); } }
+		}
+	}
 	/** Only there from T on, or no longer. By its size: whoever shows the set again shows everything in it. */
 	void Show(USceneComponent* C, float T, bool bShow)
 	{
@@ -309,7 +323,7 @@ struct FWREnding
 			Run([You, Them, Sea, Z, Stern, bBoth](float Now) { if (Now >= Sea) { You->Z = Z + (float)Stern.Z; if (bBoth) { Them->Z = Z + (float)Stern.Z; } } });
 		}
 		Voyage(Rides, Sea, By);
-		Air(0.f, TEXT("wind1"), 0.6f, TEXT("idle"), 0.4f); Air(Ramp, TEXT("wind1"), 0.7f); Air(Sea, TEXT("wind1"), 0.8f, TEXT("engines"), 0.35f);
+		Air(0.f, TEXT("wind1"), 0.6f, TEXT("idle"), 0.4f); Air(Ramp, TEXT("wind1"), 0.7f); Air(Sea, TEXT("wind1"), 0.8f); Cues(Sea, TEXT("deck"));
 		Sound(Ramp - 0.3f, TEXT("door"), 0.5f);
 		Rest(T + 3.f);
 	}
@@ -364,7 +378,7 @@ struct FWREnding
 		Show(White, Dock, true);
 		Keep(Dock, W(1190, 44, 60 + 196), W(2690, 330, 118), 40.f);
 		Marshal->Until = Dock;
-		Air(0.f, TEXT("wind1"), 0.5f, TEXT("idle"), 0.5f); Air(Dock, TEXT("wind2"), 0.9f);
+		Air(0.f, TEXT("wind1"), 0.5f, TEXT("idle"), 0.5f); Air(Dock, TEXT("wind2"), 0.9f); Cues(Dock, TEXT("pier"));
 		Sound(Dock - 0.7f, TEXT("engines"), 0.5f);
 	}
 
@@ -652,7 +666,7 @@ struct FWREnding
 		const float Cross = FMath::Max(Paper + 3.2f, T);
 		S.Length = Cross + 12.f;
 		{ TWeakObjectPtr<USceneComponent> L = Stroke; Run([L, Cross](float Now) { if (L.IsValid()) { L->SetRelativeScale3D(FVector(1, FMath::Max(0.001f, MoEase((Now - Cross) / 0.7f)), 1)); } }); }
-		Sound(Cross, TEXT("mo_scratch"), 0.8f);
+		Cues(Cross, TEXT("line"));
 		// and nobody
 		const float Empty = Cross + 2.f;
 		MoAct(M, *You, Empty, TEXT("stand_dead"), true, 0.f);
@@ -660,7 +674,7 @@ struct FWREnding
 		Keep(Empty, Eye, W(-1300, 240, 250), 40.f);
 		Marshal->Until = Empty;
 		Ground(&FWREnding::Hill, 0.f, S.Length + 1.f);
-		Air(0.f, TEXT("wind1"), 0.6f); Air(Read, TEXT("wind1"), 0.35f); Air(Empty, TEXT("wind1"), 0.15f);
+		Air(0.f, TEXT("wind1"), 0.6f); Air(Read, TEXT("wind1"), 0.35f); Air(Empty, TEXT("wind1"), 0.15f); Cues(Empty, TEXT("empty"));
 		Sound(0.5f, TEXT("engines"), 0.4f);
 		MoOpen(2.f);
 	}
@@ -764,7 +778,7 @@ struct FWREnding
 		Marshal->Until = Sea;
 		{ AWRDirector* Dir = &D; MoCue(S, Sea - 0.4f, [Dir]() { Dir->SnowTarget = 0.f; }); }
 		Keep(Sea, O + Stern + FVector(-440, 40, 142), O + Stern + FVector(40, 116, 128), 48.f);
-		Air(0.f, TEXT("wind2"), 0.7f); Air(There, TEXT("wind1"), 0.6f, TEXT("idle"), 0.5f); Air(Look, TEXT("wind1"), 0.25f); Air(Sea, TEXT("wind1"), 0.f, TEXT("engines"), 0.3f);
+		Air(0.f, TEXT("wind2"), 0.7f); Air(There, TEXT("wind1"), 0.6f, TEXT("idle"), 0.5f); Air(Look, TEXT("wind1"), 0.25f); Cues(Look, TEXT("look")); Air(Sea, TEXT("wind1"), 0.f); Cues(Sea, TEXT("deck"));
 		MoOpen();
 	}
 
