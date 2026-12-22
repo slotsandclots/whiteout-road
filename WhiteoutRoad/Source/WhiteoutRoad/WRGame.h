@@ -211,7 +211,10 @@ private:
 	/** Somebody left behind who came back as one over, until they get in. */
 	FString LeftOver;
 	TArray<FString> SignsUsed;
+	/** Everybody you put out or named at the gate. */
+	TArray<FString> Doubted;
 	int32 SignDay = 0, AsideDay = 0;
+	bool bBoarded = false;
 	/** The marshal has asked how many you are. */
 	bool bCounted = false;
 	/** The event that follows the one being played. */
