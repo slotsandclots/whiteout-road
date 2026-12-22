@@ -105,7 +105,10 @@ struct FWRScreen
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Stage;
 	/** "", "vignette", "scene" or "death". */
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Cine;
+	/** What is said, one line each. "@walt Words." is spoken by Walt, "# Words." is silent; WRLines::Unmark takes the mark off. */
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FString> Paras;
+	/** What happens in this scene, for the staging. Never shown. */
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString See;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FString> Notes;
 	/** The day and the thing you did that brought this scene about, or empty. Shown small, never spoken. */
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Because;

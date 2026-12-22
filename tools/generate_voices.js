@@ -104,7 +104,7 @@ function add(folder, name, text, id) {
 }
 // A sentence that lists several people has hundreds of wordings. It gets one recording that says "all of them" instead;
 // the game plays <id>.wav when there is no file for the exact names. With one person in it, the name is said.
-const inGroup = text => text.replace(/\{names\}|\{name\}(?:, \{name\})* and \{name\}/, 'all of them');
+const inGroup = text => text.replace(/\{names\}|\{name\}(?:, \{name\})* and \{name\}/, 'All of them');
 const named = text => PEOPLE.filter(n => new RegExp('\\b' + n + '\\b').test(text)).length;
 const wordings = {};
 for (const [id, speaker, kind, filled, n, context, text] of lines) {

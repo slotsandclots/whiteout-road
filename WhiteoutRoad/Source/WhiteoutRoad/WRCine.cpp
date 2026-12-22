@@ -98,7 +98,21 @@ FString AWRDirector::GetSpeakerLabel(const FString& SpeakerId) const
 	{
 		if (N.Value == SpeakerId) { return N.Key.Left(1).ToUpper() + N.Key.Mid(1); }
 	}
-	return FString();
+	return Data.IsValid() ? Data->Config[TEXT("speakers")][SpeakerId].S() : FString();
+}
+
+FString AWRDirector::GetReadable(const FString& Text) const
+{
+	TArray<FString> Parts;
+	Text.ParseIntoArray(Parts, TEXT("\n"));
+	for (FString& Part : Parts)
+	{
+		FString Speaker;
+		Part = WRLines::Unmark(Part, Speaker);
+		const FString Who = Speaker.IsEmpty() ? FString() : GetSpeakerLabel(Speaker);
+		if (!Who.IsEmpty()) { Part = Who + TEXT(": ") + Part; }
+	}
+	return FString::Join(Parts, TEXT("\n"));
 }
 
 FLinearColor AWRDirector::GetSpeakerColor(const FString& SpeakerId) const
@@ -472,7 +486,9 @@ void AWRDirector::TickSequence(float Dt)
 			Sub.bStarted = true;
 			const FString File = Sub.File.IsEmpty() ? WRLines::FindVoiceFile(Sub.Line) : Sub.File;
 			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, Sub.File.IsEmpty() ? 1.f : 1.6f) : 0.f;
-			SeqSubNow = Sub.Line.Text;
+			// a marked line has no quotation marks to show that somebody says it: put the name in front
+			const FString Who = Sub.Line.bDialogue && !Sub.Line.Text.StartsWith(TEXT("\"")) ? GetSpeakerLabel(Sub.Line.Speaker) : FString();
+			SeqSubNow = Who.IsEmpty() ? Sub.Line.Text : Who + TEXT(": ") + Sub.Line.Text;
 			SeqSubLeft = Voice > 0.f ? Voice + 0.3f : FMath::Max(0.5f, Sub.T1 - Sub.T0);
 		}
 		break;
@@ -536,7 +552,8 @@ void AWRDirector::AddOpeningSubs(FWRSequence& S, bool bToVoice)
 	const TArray<FWRJ>& Paras = Game->GetOpening()[TEXT("cinematic")].Arr;
 	for (int32 p = 0; p < Paras.Num() && p < 4; ++p)
 	{
-		const TArray<FWRLine> Lines = WRLines::Split(Paras[p].S(), FString(), NameToId);
+		TArray<FWRLine> Lines;
+		for (const FString& P : Game->Speak(Paras[p])) { Lines.Append(WRLines::Split(P, Game->FindTemplate(P), NameToId)); }
 		int32 Total = 0;
 		for (const FWRLine& L : Lines) { Total += L.Text.Len() + 20; }
 		float At = Start[p];
@@ -787,7 +804,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 	if (!bKnown) { return nullptr; }
 
 	const FWRScreen& Now = Game->GetScreen();
-	const FString Text = FString::Join(Now.Paras, TEXT(" "));
+	const FString Text = Now.See;
 	const bool bDies = Now.Cine == TEXT("death") || Now.Type == EWRScreenType::Ending;
 	FString Stage = Now.Stage;
 	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }

@@ -88,8 +88,7 @@ function split(final, template, names, places) {
   });
 }
 function endingParas(s) { // in the order the ending is read
-  const out = [...s.paras, ...(s.bad || [])]; if (s.ledgerIntro) out.push(s.ledgerIntro);
-  for (const l of s.ledger) { out.push(l.name + '.'); if (l.line) out.push(l.line); }
+  const out = [...s.paras, ...(s.bad || [])]; // the ledger is read, never spoken
   out.push(...s.epilogues.map(e => e.text)); if (s.player) out.push(s.player);
   return out.flatMap(p => p.split('\n'));
 }
@@ -159,7 +158,7 @@ function collectOne(data, o, runs, first = 1) {
   // 2. lines in the data that those runs never reached, with the id the game would look for. Text with {tokens} is left out: its words are not known here
   const people = new Game(data, 1, o).D.companions, names = namesOf(people), { crew, ...opening } = data.openings[o];
   for (const [name, json] of [['opening_' + o, opening], ['crew of ' + o, people], ['events', data.events], ['scavenge', data.scavenge], ['ending', { ...data.ending, rules: null }]])
-    for (const t of walk(json, '', [])) if (!t.includes('{') && !ROLE.test(t)) for (const l of split(t, '', names, places)) if (!rows.has(l.id)) take(l, name + ' (not met in the test runs)', false);
+    for (const t of walk(json, '', [])) if (t[0] === '@' && !t.includes('{') && !ROLE.test(t)) for (const l of split(t, '', names, places)) if (!rows.has(l.id)) take(l, name + ' (not met in the test runs)', false);
   return rows;
 }
 /** All openings, one thread each. The wreck first, so its lines keep their place in the list. */
