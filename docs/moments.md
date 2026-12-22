@@ -38,3 +38,14 @@ The diner (`DinerIntro`, `DinerOutcome`) is the model for a new event. `r_kid`/`
 - The empty place in the diner is always seat 1, across from the player (`DiExtra`); the party fills the others in the order of `DiSeatOf`.
 - What an answer to an earlier choice adds (`answers` in `events.json`) has a `see` of its own. It is put after the `see` of the event, so staging can look for its words ("red snowsuit").
 - `SetMood` changes a face: only on a cut or in the dark, because it does not blend. Held, the face stops moving. The clips that exist are Crowd_Happy, Crowd_Neutral, Crowd_Stare, Crowd_Concerned, Crowd_Angry and Crowd_Reaction_002.
+
+## Somebody on the road
+
+The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `GuestOutcome` in `WRMoments.cpp`). The table `MoGuests` holds what differs: where they are, whether they sit, what they do before and after they see the car, and the picture of the choice. `GuestPlace` puts up what stands around them (parts that change have a name in `SeqNamed`), `GuestThings` what they carry.
+
+- Opening, 13 s: them, with headlights a long way off; what the car sees, too small to be sure of; the picture of the choice.
+- They ride: the car stops, they walk to the back door, and the last picture is the place with nobody in it (Holt's helmet, Joss's footprints, the boxes that were thrown out).
+- They stay: a word at the window, or the car goes by. The last picture is them, back at what they were doing.
+- Own outcomes: `follow` and `round` (Priya), `pull` (Tove, the chain holds or parts).
+- Sam is never seen before the van is opened, only the van and its light.
+- The rules put a new passenger in the car before the picture starts, so the seated figure stays hidden until the door has shut.

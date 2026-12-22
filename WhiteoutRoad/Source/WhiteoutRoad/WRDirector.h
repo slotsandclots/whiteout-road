@@ -608,6 +608,11 @@ private:
 	void GasIntro(FWRSequence& S);
 	void GasOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	void SeatKid(struct FMoPlayer& Kid);
+	/** Somebody from another opening, met on the road (events g_...): what stands around them, what they hold, how it begins and how each answer ends. */
+	void GuestPlace(const FString& Id, bool bReal);
+	void GuestThings(struct FMoPlayer& P, const FString& Id);
+	void GuestIntro(FWRSequence& S, const FString& EventId);
+	void GuestOutcome(FWRSequence& S, const FString& EventId, const FString& ChoiceId, const FString& Text);
 	/** The voice on the radio, and what is at the marker post when they go to look. */
 	void VoiceIntro(FWRSequence& S);
 	void VoiceOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);

@@ -328,6 +328,13 @@ M['kid_cold'] = dict(length=1.8, loop=True, tracks=dict(
     handL=still(1.8, -16, 20, 116), elbowL=still(1.8, 26, 16, 108), handR=still(1.8, 16, 23, 110), elbowR=still(1.8, -26, 16, 104)))
 # One hand on the marker post, which is on her left. Looks straight at whoever is there. Holds.
 M['kid_post'] = dict(length=2.0, tracks=dict(hips=still(2, 2, 0, 94.5), tilt=still(2, 2), head=key((0, 4, 0), (0.8, -4, 0), (2, -4, 0)), bend=still(2, 5), handL=key((0, 24, 4, 92), (0.7, 34, 8, 112), (2, 34, 8, 112)), elbowL=key((0, 40, -30, 108), (0.7, 44, -14, 104), (2, 44, -14, 104)), handR=still(2, -22, 6, 88)))
+# Pushing a long pole down into the snow in front, up again, half a step on. A loop.
+M['probe'] = dict(length=2.6, loop=True, tracks=dict(hips=key((0, 0, 0, 95), (0.7, 0, 3, 91), (1.4, 0, 0, 95), (2.6, 0, 0, 95)), bend=key((0, 8), (0.7, 18), (1.4, 8), (2.6, 8)), head=key((0, 20, 0), (0.7, 30, 0), (1.6, 18, 6), (2.6, 20, 0)),
+    handL=key((0, 5, 38, 134), (0.7, 5, 40, 108), (1.4, 5, 38, 134), (2.6, 5, 38, 134)), elbowL=key((0, 34, 14, 122), (0.7, 36, 12, 104), (1.4, 34, 14, 122), (2.6, 34, 14, 122)),
+    handR=key((0, -5, 38, 112), (0.7, -5, 40, 86), (1.4, -5, 38, 112), (2.6, -5, 38, 112)), elbowR=key((0, -36, 8, 106), (0.7, -38, 4, 92), (1.4, -36, 8, 106), (2.6, -36, 8, 106))))
+# An arm straight out to the side, for a ride, and hopping a little from foot to foot. A loop.
+M['thumb'] = dict(length=2.0, loop=True, tracks=dict(hips=key((0, -2, 0, 95), (1, 2, 0, 94.5), (2, -2, 0, 95)), head=key((0, -2, -6), (1, -4, 4), (2, -2, -6)),
+    handL=key((0, 62, 16, 128), (1, 64, 16, 132), (2, 62, 16, 128)), elbowL=still(2, 44, 6, 118)))
 # Sitting in the snow against a marker post, knees drawn up, arms round them, the head down between. Holds.
 SAT = dict(hips=(0, 0, 17), lean=(-4,), bend=(26,), footL=(10, 47, 9), footR=(-10, 45, 9), kneeL=(13, 44, 70), kneeR=(-13, 42, 70))
 ROUND = dict(handL=(-3, 45, 38), elbowL=(33, 26, 38), handR=(4, 47, 34), elbowR=(-33, 26, 36))

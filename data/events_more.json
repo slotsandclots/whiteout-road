@@ -9331,7 +9331,7 @@
    "@you You're soaked through.",
    "@gus Yes, well. It was a boiler room, and then it was a lake. You've a knock in that engine, did you know?"
   ],
-  "see": "A snowcat stands across half the road with its tracks frozen in. An old man sits in the cab beside a small, neat fire of foam and springs.",
+  "see": "A snowcat stands across half the road with its tracks frozen in. An old man stands at the open door of the cab, holding his hands to a small, neat fire of foam and springs.",
   "choices": [
    {
     "id": "take",
@@ -10528,7 +10528,7 @@
    "@alone It's half under the ice.",
    "@tove I can see that. That tire of yours is soft."
   ],
-  "see": "A tow truck hangs nose down in a flooded ditch, with ice closing around the hood. A woman stands on the back of it, kicking it.",
+  "see": "A tow truck hangs nose down in a flooded ditch, with ice closing around the hood. A woman stands behind it, kicking the tailgate.",
   "choices": [
    {
     "id": "take",
