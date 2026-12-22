@@ -1,5 +1,5 @@
 """Builds the dressed-body collider, its skin weights and the starting shapes for garments. Saves work/body.npz"""
-import sys; sys.path.insert(0,''+__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'')
+import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from lib import *
 import numpy as np
 os.makedirs(ROOT+'work',exist_ok=True)
@@ -13,8 +13,9 @@ def data(name,filt=None):
     W=[{names[g.group]:g.weight for g in v.groups} for v in m.vertices]
     return V,T,W,arm
 allV,allT,allW,n=[],[],[],0; bones={}
-for nm,f in (('shirt_open_collar',None),('slacks',None),('body',None),('loafers',None),('walt_face',lambda s:'head_shader' in s)):
-    V,T,W,arm=data(nm,f); allV.append(V); allT.append(T+n); allW+=W; n+=len(V)
+sizes=[]
+for nm,f in zip(WEAR,(None,None,None,None,lambda s:'head_shader' in s)):
+    V,T,W,arm=data(nm,f); allV.append(V); allT.append(T+n); allW+=W; n+=len(V); sizes.append(len(V))
     for b in arm.data.bones:
         if b.name not in bones: bones[b.name]=(np.array(arm.matrix_world@b.matrix_local), b.parent.name if b.parent else '')
 V=np.vstack(allV);T=np.vstack(allT)
@@ -31,5 +32,5 @@ for i,w in enumerate(allW):
         if b not in cache: cache[b]=up(b)
         W[i,cache[b]]+=x
 W/=W.sum(1,keepdims=True).clip(1e-6)
-np.savez_compressed(ROOT+'work/body.npz',V=V,T=T,W=W,bones=np.array(MAIN),B=np.array([bones[b][0] for b in MAIN]),parent=np.array([up(bones[b][1]) if b!='pelvis' else -1 for b in MAIN]))
+np.savez_compressed(ROOT+'work/body.npz',sizes=np.array(sizes),V=V,T=T,W=W,bones=np.array(MAIN),B=np.array([bones[b][0] for b in MAIN]),parent=np.array([up(bones[b][1]) if b!='pelvis' else -1 for b in MAIN]))
 print(V.shape,T.shape,len(MAIN))

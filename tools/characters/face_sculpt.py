@@ -1,7 +1,8 @@
 """Walt's own face: position-based sculpt (same on every LOD), plus hair strands grown on it."""
 from garment import *
-def sculpt(P):
-    P=P.copy(); s=np.where(P[:,0]>=0,1,-1.); X=np.abs(P[:,0])
+def tools(P):
+    """soft brushes that work on both halves of the face; they add up in D"""
+    s=np.where(P[:,0]>=0,1,-1.); X=np.abs(P[:,0])
     def g(c,r): 
         r=np.broadcast_to(r,3); return np.exp(-(((X-c[0])/r[0])**2+((P[:,1]-c[1])/r[1])**2+((P[:,2]-c[2])/r[2])**2)/2)
     def push(c,r,d): 
@@ -14,7 +15,9 @@ def sculpt(P):
         a,b=np.array(a),np.array(b); q=np.c_[X,P[:,1:]]-a; L=b-a; t=np.clip((q@L)/(L@L),0,1); c=a+t[:,None]*L; v=np.c_[X,P[:,1:]]-c
         d=np.sqrt(v[:,0]**2+v[:,2]**2); fade=np.exp(-(v[:,1]/.012)**2)*np.sin(np.pi*np.clip(t*.84+.08,0,1)); D[:,1]+=depth*np.exp(-(d/wd)**2/2)*fade
         if side: D[:,1]-=side*np.exp(-((d-wd*2.4)/(wd*1.5))**2/2)*fade*(v[:,0]>0); D[:,0]+=s*side*.8*np.exp(-((d-wd*2.4)/(wd*1.5))**2/2)*fade*(v[:,0]>0)
-    D=np.zeros_like(P)
+    D=np.zeros_like(P); return D,X,push,scale,groove
+def sculpt(P):
+    P=P.copy(); D,X,push,scale,groove=tools(P)
     scale((0,-.128,1.655),(.016,.016,.012),(1.30,1.22,1.18)); push((0,-.139,1.656),(.010,.012,.008),(0,-.0025,-.0035))
     push((0,-.124,1.685),(.007,.012,.008),(0,-.0030,0)); push((.016,-.12,1.652),(.006,.010,.007),(.0025,-.001,0))
     scale((.080,0,1.67),(.018,.030,.030),(1.18,1.12,1.14)); push((.083,-.012,1.648),(.010,.012,.009),(.001,0,-.004))

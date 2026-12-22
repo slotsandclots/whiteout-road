@@ -1,19 +1,7 @@
 from parts import *
 reset(); J=np.load(WORK+'jacket_sim.npz'); A,R,wj,arms=J['A'],J['R'],J['wj'],J['arms']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]
 
-def jacket_weights(P,A0_):
-    """Which part a point belongs to is read off the flat start shape A0_ (sleeve or body); how far down the arm it sits, off the drape P."""
-    aw=W[:,[i for i,b in enumerate(BN) if b.startswith(('upperarm','lowerarm','hand'))]].sum(1); sh_=np.arange(len(V))<9181; VV=J['Q']; a_,b_=sh_&(aw>.75),sh_&(aw<.25)
-    wa=smooth_weights(P,24,.03,cKDTree(VV[a_]),W[a_]); wb=smooth_weights(P,24,.03,cKDTree(VV[b_]),W[b_])
-    S_,E1,H_=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l')]; q=np.c_[np.abs(A0_[:,0]),A0_[:,1:]]; dr=(E1-S_)/np.linalg.norm(E1-S_); al=(q-S_)@dr
-    def seg(a,b): t=np.clip((q-a)@(b-a)/((b-a)@(b-a)),0,1); return np.linalg.norm(q-a-t[:,None]*(b-a),axis=1)
-    dist=np.minimum(seg(S_,E1),seg(E1,H_+(H_-E1)*.2)); dt=cKDTree(V[b_&(V[:,2]<1.42)]).query(A0_)[0]
-    m=np.clip((al+.005)/.07,0,1)*np.clip((dt-dist+.075)/.05,0,1); m=np.where(q[:,0]>.32,1,m); m=m*m*(3-2*m); w=wa*m[:,None]+wb*(1-m[:,None])
-    from scipy.sparse import coo_matrix
-    e=np.array([(f[i],f[(i+1)%len(f)]) for f in F for i in range(len(f))]); one=np.ones(len(e)); G_=((coo_matrix((one,(e[:,0],e[:,1])),(len(P),)*2)+coo_matrix((one,(e[:,1],e[:,0])),(len(P),)*2)).tocsr()>0).astype(float); dg=np.asarray(G_.sum(1)).clip(1)
-    for _ in range(7): w=.5*w+.5*(G_@w)/dg
-    return w/w.sum(1,keepdims=True)
-wj=jacket_weights(R,A)     # measured on the draped jacket against the body in the same pose
+wj=sleeve_weights(R,A,F,J['Q'],9181)     # measured on the draped jacket against the body in the same pose
 R,bd,be=lap(R,F,3,.4); A0,_,_=lap(A,F,12,.5); R=np.where(bd[:,None],lap(R,F,10,.5)[0],R)
 # --- edges: each boundary loop as an ordered list
 nb={}

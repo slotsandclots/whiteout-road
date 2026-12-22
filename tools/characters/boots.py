@@ -1,5 +1,5 @@
 from parts import *
-reset(); o,_=load('loafers'); L=np.array([o.matrix_world@v.co for v in o.data.vertices]); o.data.calc_loop_triangles(); t=np.array([x.vertices for x in o.data.loop_triangles])
+reset(); o,_=load(WEAR[3]); L=np.array([o.matrix_world@v.co for v in o.data.vertices]); o.data.calc_loop_triangles(); t=np.array([x.vertices for x in o.data.loop_triangles])
 s=L[:,0]>0; tt=t[s[t].all(1)]; S=sample(L,tt,.004); S=S[S[:,2]>-.012]
 h=.0045; lo,hi=np.array((.03,-.30,-.05)),np.array((.27,.13,.27)); ax=[np.arange(lo[i],hi[i],h) for i in range(3)]; G=np.stack(np.meshgrid(*ax,indexing='ij'),-1); sh=G.shape[:3]
 d=cKDTree(S).query(G.reshape(-1,3),workers=-1)[0].reshape(sh)-.006
@@ -51,14 +51,14 @@ one=concat(out); fl=[i for i,b in enumerate(BN)]; sw=[bi(b[:-2]+('_r' if b.endsw
 Fm=[tuple(x) for x in one[1]]; uvm=[];k=0
 for f in Fm: uvm.append(one[2][k:k+len(f)][::-1]);k+=len(f)
 mir=(one[0]*[-1,1,1],[f[::-1] for f in Fm],np.vstack(uvm),one[3][:,sw])
-X=concat([one,mir]); store('boots',X[0],X[1],X[2],X[3],'M_Walt_Boots'); print('boots',len(X[0]),sum(len(f)-2 for f in X[1]),X[0].min(0),X[0].max(0),'bars',len(bars))
+X=concat([one,mir]); store('boots',X[0],X[1],X[2],X[3],'M_%s_Boots'%WHO.title()); print('boots',len(X[0]),sum(len(f)-2 for f in X[1]),X[0].min(0),X[0].max(0),'bars',len(bars))
 SZ=1024; (p,),mask,tx=raster(ups[2],ups[1],[ups[0]],SZ); 
 z=p[...,2]; y=p[...,1]; toe=np.abs(y+.165-.10*np.clip((z-.02),0,1)*3); heelc=np.abs(y-.040+.0*z); coll=np.abs(z-.198); mid=np.where(np.abs(p[...,0]-an[0]-.004)<.030,1,0)
 ln=np.maximum.reduce([np.exp(-((q-o_)/.0011)**2) for q in(toe,heelc,coll) for o_ in(.0018,.006)]); g=np.maximum.reduce([np.exp(-(q/.0012)**2) for q in(toe,heelc)])
 cr=np.exp(-(np.abs(noise(SZ,5,3,(2,1)))/.12)**2)*np.exp(-((y+.115)/.035)**2); gr=noise(SZ,1.6,1)
-col=np.array([.085,.042,.018])*(1+.12*noise(SZ,40,2)+.06*gr)[...,None]; sc=np.clip(np.exp(-(y+.215)/.03)*.6+.35*np.clip(noise(SZ,16,5),0,1)*(z<.07),0,1); col=col+(np.array([.21,.135,.08])-col)*(.6*sc)[...,None]
+tone={'walt':(.085,.042,.018),'toby':(.020,.021,.024)}[WHO]; col=np.array(tone)*(1+.12*noise(SZ,40,2)+.06*gr)[...,None]; sc=np.clip(np.exp(-(y+.215)/.03)*.6+.35*np.clip(noise(SZ,16,5),0,1)*(z<.07),0,1); col=col+(np.array([.21,.135,.08])-col)*(.6*sc)[...,None]
 salt=np.clip(1-np.abs(z-.022-.006*noise(SZ,30,9))/.012,0,1); col=col+(np.array([.33,.31,.28])-col)*(.38*salt)[...,None]; col*=(1-.6*g-.3*ln-.10*cr)[...,None]; col[coll*0+z>.200]=[.03,.018,.01]
 hgt=-.0007*ln-.0010*g-.0003*cr+.00009*gr; ro=np.clip(.55+.2*salt+.12*sc+.04*gr,0,1)
 yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; m=yy<.235; col[m]=(np.array([.030,.026,.022])*(1+.2*noise(SZ,8,11))[...,None])[m]; hgt[m]=0; ro[m]=.85; w=m&(np.abs(yy-.185)<.006); col[w]=[.30,.21,.10]
-m=(xx>.8)&(yy>.8); col[m]=[.16,.10,.04]; hgt[m]=0; ro[m]=.9
-save('Walt_Boots',col,hgt,ro,tx)
+m=(xx>.8)&(yy>.8); col[m]=[.16,.10,.04] if WHO=='walt' else [.30,.04,.02]; hgt[m]=0; ro[m]=.9
+save(WHO.title()+'_Boots',col,hgt,ro,tx)
