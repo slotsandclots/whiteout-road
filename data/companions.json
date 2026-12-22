@@ -23,22 +23,22 @@
     ],
     "secret": {
       "find": [
-        "@you Is this your wallet? This licence has got a hole punched through the photo."
+        "@you Is this your wallet? This license has got a hole punched through the photo."
       ],
       "truth": [
         "@walt They took it off me in the spring. There was a night I don't remember. I never told them at work, and they never asked."
       ],
       "expose": [
-        "@you Wake up. Look at this. It's Walt's licence. Look at the hole in it.",
+        "@you Wake up. Look at this. It's Walt's license. Look at the hole in it.",
         "@walt They took it off me in the spring.",
         "@you You drive for a living.",
         "@walt I know what I do for a living."
       ],
       "kept": [
-        "@walt I told them about the licence. Before they asked. They're thinking about it."
+        "@walt I told them about the license. Before they asked. They're thinking about it."
       ],
       "told": [
-        "@walt They'd already heard about the licence when I got to the desk."
+        "@walt They'd already heard about the license when I got to the desk."
       ]
     },
     "stayed": [
@@ -173,7 +173,7 @@
     "skill": "scout",
     "flaw": "hothead",
     "look": [
-      "@dale I've been round the back. There's nobody else coming out of there. I looked, all right?"
+      "@dale I've been around the back. There's nobody else coming out of there. I looked, all right?"
     ],
     "ask": [
       "@dale I know this country. Every fire road between here and the water. How many seats is that?"
@@ -204,7 +204,7 @@
         "@dale Have you got a pen? It's to his mother. It's only one line."
       ],
       "told": [
-        "@dale Everybody in that line knows about the cutting. You can see them knowing."
+        "@dale Everybody in that line knows about the newspaper. You can see them knowing."
       ]
     },
     "stayed": [
@@ -277,7 +277,7 @@
         "@you I'm sorry. They need to know. Irene's ill. She's been putting her food back.",
         "@irene Well. That's that, then.",
         "@you I said it as gently as I could.",
-        "@irene You did, love. I'd just have liked to be the cook a bit longer."
+        "@irene You did, hon. I'd just have liked to be the cook a bit longer."
       ],
       "kept": [
         "@irene I showed the doctor my handkerchief. I thought, well, somebody should see it."
@@ -307,7 +307,7 @@
           "bondMin": 2
         },
         "text": [
-          "@irene Who taught you to boil an egg, the army? Out of my way. Not that stool! That stool's taken. Come and sit down, love, I've kept it for you."
+          "@irene Who taught you to boil an egg, the army? Out of my way. Not that stool! That stool's taken. Come and sit down, hon, I've kept it for you."
         ]
       },
       {
@@ -366,7 +366,7 @@
       ]
     },
     "stayed": [
-      "@toby I've left a tin on the end of the quay. It says which tent, and which bed. And it says I waited."
+      "@toby I've left a tin on the end of the dock. It says which tent, and which bed. And it says I waited."
     ],
     "epilogues": [
       {

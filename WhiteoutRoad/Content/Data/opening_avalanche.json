@@ -146,7 +146,7 @@
             "bondMin": 2
           },
           "text": [
-            "@gus That's the master key to the lodge. Doesn't open anything now. Still. I've a little room by the harbour. It's got a radiator. You'll come and see it."
+            "@gus That's the master key to the lodge. Doesn't open anything now. Still. I've a little room by the harbor. It's got a radiator. You'll come and see it."
           ]
         },
         {
@@ -197,7 +197,7 @@
       "id": "irene",
       "role": "Lodge cook",
       "look": [
-        "@irene That one's broken. That one's not. That one's broken. Sit down by me, love, you've got plaster in your hair."
+        "@irene That one's broken. That one's not. That one's broken. Sit down by me, hon, you've got plaster in your hair."
       ],
       "ask": [
         "@irene I've fed a full lodge out of one pot with the power out. I can make whatever you have last. That's not a cough. That's plaster."
@@ -376,7 +376,7 @@
         "label": "Clear out the bar",
         "cost": 1,
         "text": [
-          "@you Bottled water, crates of it. Salted nuts. Somebody's already had the good whisky."
+          "@you Bottled water, crates of it. Salted nuts. Somebody's already had the good whiskey."
         ],
         "fx": [
           {

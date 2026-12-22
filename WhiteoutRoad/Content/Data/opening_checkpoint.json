@@ -46,7 +46,7 @@
       "ledgerPinned": "Under the lamp mast at the checkpoint.",
       "pinned": [
         "@holt Is that a car? Don't go! I'm still under here!",
-        "@you I can hear him. I can't get him out. There's no time."
+        "@you I can hear him. I'm not going back over there. Get in the car."
       ],
       "stayed": [
         "@holt Sir. Somebody stayed so I could go. I'm telling every officer who'll stand still. Don't look at your boots, sir. Write it down."
@@ -118,7 +118,7 @@
             "bondMin": 1
           },
           "text": [
-            "@lucille You stand there, so I can't fib. Eleven a day. No, put eleven. Hold on to the bottle for me. No. Throw it in the sea."
+            "@lucille You stand there, so I can't lie. Eleven a day. No, put eleven. Hold on to the bottle for me. No. Throw it in the sea."
           ]
         },
         {
@@ -296,7 +296,7 @@
         "text": [
           "@you Through the gap. That's my fender gone. That's the last truck. Hey! Hey, wait!",
           "@you He saw me. He pulled the canvas shut.",
-          "@you They dropped a crate. All right. Load it, turn round, go back for the others."
+          "@you They dropped a crate. All right. Load it, turn around, go back for the others."
         ],
         "fx": [
           {
@@ -550,7 +550,7 @@
         "label": "Listen to the soldier's set",
         "cost": 1,
         "text": [
-          "@radio All units withdraw to the harbour. The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
+          "@radio All units withdraw to the harbor. The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
           "@you So it's true. Somebody write those stops down."
         ],
         "fx": [

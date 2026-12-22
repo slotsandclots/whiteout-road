@@ -366,7 +366,7 @@
   },
   "carReveal": [
     "@you Solid ground. That's the only thing here that still runs. It won't take everybody.",
-    "@irene There's one ferry left. Port Ansel, four days from now. It won't wait for us, love.",
+    "@irene There's one ferry left. Port Ansel, four days from now. It won't wait for us, hon.",
     "# {carDesc}"
   ],
   "loads": [
@@ -391,7 +391,7 @@
     {
       "id": "fuel",
       "text": [
-        "@you The load came through. Heating fuel. The harbour won't be counting."
+        "@you The load came through. Heating fuel. The harbor won't be counting."
       ],
       "fx": [
         {
