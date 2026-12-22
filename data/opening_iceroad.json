@@ -55,6 +55,11 @@
       "ask": [
         "@joss You already picked me up once tonight. It'd be weird to stop now."
       ],
+      "recalls": [
+        "@joss The water. Then the ice, and you've got hold of me. There's a bit missing in the middle.",
+        "@you What bit?",
+        "@joss If I knew that, it wouldn't be missing."
+      ],
       "needsFreed": false,
       "refuses": [],
       "boardFx": [
@@ -123,6 +128,9 @@
       ],
       "ask": [
         "@tove I've dragged forty trucks off that lake. Drive like you did tonight, and I'll be dragging this one. That tire's soft."
+      ],
+      "recalls": [
+        "@tove Swearing. I could hear somebody swearing. It took me a while to work out it was me."
       ],
       "needsFreed": true,
       "refuses": [],
