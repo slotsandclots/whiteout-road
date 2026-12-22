@@ -57,3 +57,15 @@ The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `Guest
 - They stay: a word at the window, or the car goes by. The last picture is them, back at what they were doing.
 - Own outcomes: `follow` and `round` (Priya), `pull` (Tove, the chain holds or parts).
 - Sam is never seen before the van is opened, only the van and its light.
+
+## The ten nights
+
+`WRNights.inl`: the intros `n_who`, `n_tooth`, `n_trees`, `n_dog`, `n_midwife` (any of the four camps, round the fire), `n_above`, `n_chimney`, `n_chair` (the stage `back_room`, made by `tools/scenes/make_back_room.py`), `n_buried`, `n_keys` (the car at night), and one function for each event's outcomes.
+
+- Round the fire, places are degrees from the side the camera is on and how far out (`At`), so they work in every camp. In the room they are the generator's numbers (`Ro`), in the car the car's own (`W`).
+- People change places only on a cut. `Put` and `Crowd` give an act its own rate instead of a later start: an act that starts before its place is lost.
+- What `bInside` people sit on is a height, `Z`, and that is set by a cue on the cut, like in a car on the road.
+- In the room the doors, the chair, the line of light and the smoke are parts of the intro with names (`SeqNamed`), so the outcome moves the same ones.
+- `Snowed`: snow against every window, and a white hill where the car was. The two are never seen in the same shot.
+- What must stay unseen stays unseen: the tooth coming out, the birth, whoever is on the roof. The roof has footprints from nothing to nothing, and the picture ends there.
+- Two outcomes of one answer are told apart by a few words of `see`. Change those words and the scene must change too.

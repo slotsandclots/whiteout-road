@@ -512,6 +512,10 @@
       "label": "Church hall"
     },
     {
+      "id": "back_room",
+      "label": "Room with a stove"
+    },
+    {
       "id": "town_street",
       "label": "Town street"
     },

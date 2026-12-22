@@ -138,6 +138,7 @@ class Game {
         case 'moraleMax': ok = S.morale <= v; break;
         case 'flag': ok = !!S.flags[v]; break;
         case 'noFlag': ok = !S.flags[v]; break;
+        case 'notStop': ok = !v.includes(S.lastStopEvent); break; // not in the place where this has just happened
         case 'nodeType': ok = v.includes(this.node().type); break;
         case 'ledgerMax': ok = S.ledger.length <= v; break;
         case 'bondMin': ok = !!ctx.person && ctx.person.bond >= v; break;

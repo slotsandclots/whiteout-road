@@ -43,7 +43,7 @@ struct FMoKey
 /** Something in somebody's hands, until they let go of it. */
 struct FMoProp
 {
-	enum EKind { Rifle, Can, Flare, Bag, Bar, Pot, Coats, Coat, PieBox, Fork } Kind = Rifle;
+	enum EKind { Rifle, Can, Flare, Bag, Bar, Pot, Coats, Coat, SootCoat, PieBox, Fork } Kind = Rifle;
 	TWeakObjectPtr<USceneComponent> G;
 	float From = -1.e6f, DropT = 1.e6f;
 	FVector DropAt = FVector::ZeroVector;
@@ -638,9 +638,9 @@ void AWRDirector::HoldProp(FMoPlayer* P, int32 Kind, float From, float DropT, co
 		const FLinearColor Cloth[3] = { FLinearColor(0.1f, 0.12f, 0.07f), FLinearColor(0.2f, 0.05f, 0.03f), FLinearColor(0.05f, 0.07f, 0.12f) };
 		for (int32 i = 0; i < 3; ++i) { Box(G, FVector(-4 + 5 * i, 2 * i - 2, 4 + 4 * i), FVector(26, 46 - 4 * i, 5), Cloth[i], FRotator(3 * i - 3, 4 * i, 0)); Box(G, FVector(8 + 3 * i, 3 * i - 3, -14), FVector(4, 40 - 5 * i, 34), Cloth[i], FRotator(4, 3 * i, 0)); }
 	}
-	else if (Kind == FMoProp::Coat) // held up by its shoulders
+	else if (Kind == FMoProp::Coat || Kind == FMoProp::SootCoat) // held up by its shoulders
 	{
-		const FLinearColor Cloth(0.09f, 0.075f, 0.055f);
+		const FLinearColor Cloth = Kind == FMoProp::Coat ? FLinearColor(0.09f, 0.075f, 0.055f) : FLinearColor(0.006f, 0.006f, 0.007f);
 		AddShape(G, Cylinder, FVector(0, 0, -3), FRotator(0, 0, 90), FVector(0.13f, 0.13f, 0.44f), Cloth);
 		Box(G, FVector(0, 0, -44), FVector(9, 45, 82), Cloth); Box(G, FVector(0, 0, -84), FVector(11, 50, 8), Cloth * 0.8f);
 		for (const float Y : { -25.f, 25.f }) { Box(G, FVector(1, Y, -34), FVector(10, 11, 62), Cloth * 0.9f, FRotator(0, 0, Y > 0 ? -5.f : 5.f)); }
@@ -711,7 +711,7 @@ void AWRDirector::TickMoment(float Dt)
 				G->SetWorldLocationAndRotation(R, (bBoth ? L - R : (Base ? Hang : Low)).Rotation());
 			}
 			else if (H.Kind == FMoProp::PieBox) { G->SetWorldLocationAndRotation(L, FRotator(0, Yaw, 0)); }
-			else if (H.Kind == FMoProp::Coats || H.Kind == FMoProp::Coat || (H.Kind == FMoProp::Bag && Doing && Doing->Name == TEXT("pick_up"))) { G->SetWorldLocationAndRotation((R + L) * 0.5f, FRotator(0, Yaw, 0)); }
+			else if (H.Kind == FMoProp::Coats || H.Kind == FMoProp::Coat || H.Kind == FMoProp::SootCoat || (H.Kind == FMoProp::Bag && Doing && Doing->Name == TEXT("pick_up"))) { G->SetWorldLocationAndRotation((R + L) * 0.5f, FRotator(0, Yaw, 0)); }
 			else if (H.Kind == FMoProp::Bar && Base) { G->SetWorldLocationAndRotation(R, FRotationMatrix::MakeFromZ(R - Base->GetBoneLocation(TEXT("lowerarm_r")) + FVector(0, 0, 14)).Rotator()); }
 			else { G->SetWorldLocationAndRotation(R, FRotator(0, Yaw, 0)); }
 		}
@@ -2548,14 +2548,14 @@ namespace
 }
 
 /** A wooden chair, with a name on the back of it. */
-USceneComponent* AWRDirector::AddChair(const FVector& At)
+USceneComponent* AWRDirector::AddChair(const FVector& At, bool bName)
 {
 	USceneComponent* C = AddGroup(Root, At);
 	const FLinearColor Wood(0.09f, 0.055f, 0.035f);
 	Box(C, FVector(0, 0, 43), FVector(42, 44, 4), Wood); Box(C, FVector(-21, 0, 70), FVector(4, 44, 26), Wood);
 	for (const float X : { -18.f, 18.f }) { for (const float Y : { -19.f, 19.f }) { Box(C, FVector(X, Y, 21), FVector(4, 4, 42), Wood); } }
 	for (const float Y : { -19.f, 19.f }) { Box(C, FVector(-21, Y, 62), FVector(4, 4, 42), Wood); }
-	Box(C, FVector(-24, 0, 74), FVector(0.6f, 18, 9), FLinearColor(0.6f, 0.57f, 0.48f));
+	if (bName) { Box(C, FVector(-24, 0, 74), FVector(0.6f, 18, 9), FLinearColor(0.6f, 0.57f, 0.48f)); }
 	return C;
 }
 
@@ -3189,6 +3189,8 @@ void AWRDirector::BoxOutcome(FWRSequence& S, const FVector& C, const FString& Ch
 	MoFade(S, 0.f, 0.6f, 1.f, 0.f);
 }
 
+#include "WRNights.inl"
+
 // ------------------------------------------------------------------ how an event begins
 
 TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
@@ -3196,20 +3198,23 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	static const TCHAR* Known[] = { TEXT("n_headlights"), TEXT("r_checkpoint"), TEXT("r_flare"), TEXT("n_strangers"), TEXT("n_wolves"), TEXT("n_window"), TEXT("r_walker"), TEXT("r_diner"), TEXT("r_kid"), TEXT("x_kid"), TEXT("r_voice"), TEXT("n_meeting"), TEXT("n_boxes") };
 	bool bKnown = false;
 	for (const TCHAR* K : Known) { bKnown = bKnown || EventId == K; }
-	bKnown = bKnown || MoGuestOf(EventId);
+	const bool bFire = MoNight(EventId) == 1, bRoom = MoNight(EventId) == 2, bInside = MoNight(EventId) == 3; // the nights of WRNights.inl
+	bKnown = bKnown || bFire || bRoom || bInside || MoGuestOf(EventId);
 	if (!bKnown) { return nullptr; }
 	const FString Stage = StageFor(Game->GetScreen().Stage); // at night: where they chose to sleep
 	const bool bCar = CarRoot && Game->HasCar();
 	if ((EventId == TEXT("n_window") || EventId == TEXT("r_walker") || EventId == TEXT("r_kid") || EventId == TEXT("x_kid") || EventId == TEXT("r_voice")) && !bCar) { return nullptr; }
 	if (MoGuestOf(EventId) && !bCar) { return nullptr; }
 	if (EventId == TEXT("r_diner") && (Stage != TEXT("diner") || !IsRealStage(Stage))) { return nullptr; } // there is no diner of basic shapes
+	if (bInside && (!bCar || !Stages[Stage].bSeated)) { return nullptr; }
+	if (bRoom && (Stage != TEXT("back_room") || !IsRealStage(Stage))) { return nullptr; }
 	if (EventId == TEXT("n_meeting") && (Stage != TEXT("church_hall") || !IsRealStage(Stage))) { return nullptr; }
 	if (EventId == TEXT("x_kid") && (Stage != TEXT("gas_stop") || !IsRealStage(Stage))) { return nullptr; }
 
 	StartMoment(EventId, Stage);
 	const FWRStageDef& St = Stages[Stage];
 	// whoever slept in the car gets out for these
-	const bool bGotOut = St.bSeated && (EventId == TEXT("n_headlights") || EventId == TEXT("n_strangers") || EventId == TEXT("n_wolves") || EventId == TEXT("n_boxes"));
+	const bool bGotOut = St.bSeated && (EventId == TEXT("n_headlights") || EventId == TEXT("n_strangers") || EventId == TEXT("n_wolves") || EventId == TEXT("n_boxes") || bFire);
 	const FVector O = St.Origin, Up(0, 0, 1);
 	const bool bReal = IsRealStage(Stage); // the people and cars of the event look like the scene they come into
 	TSharedPtr<FWRSequence> Out = MakeShared<FWRSequence>();
@@ -3219,14 +3224,14 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	if (bGotOut) { MoGetOut(S.During); MoGetOut(S.After); }
 	const FVector C = O + (bGotOut ? S.During.Spots[0] : (St.bSeated ? St.CarPos : St.PlayerSpot));
 	bCaptureSeq = true;
-	if (EventId == TEXT("n_strangers") || EventId == TEXT("n_wolves") || EventId == TEXT("n_boxes"))
+	if (EventId == TEXT("n_strangers") || EventId == TEXT("n_wolves") || EventId == TEXT("n_boxes") || bFire)
 	{
 		// these need a fire. Where they sleep without one there is a small one now, in front of the player
 		const bool bCamp = Stage == TEXT("campfire");
 		M.Middle = bCamp ? O + FVector(260, bReal ? 20 : 0, 0) : C + FVector(112, 62, 0);
 		const FWRJ& Lit = ScenesData[TEXT("scenes")][TEXT("campfire")][TEXT("fires")][0];
-		if (!bCamp && bReal && Lit.IsObj()) { BuildSceneFire(AddGroup(Root, M.Middle - FVector(Lit[TEXT("at")][0].N(), Lit[TEXT("at")][1].N(), 0)), Lit); }
-		else if (!bCamp) { AddFire(Root, M.Middle, 20.f); }
+		if (!bCamp && bReal && Lit.IsObj()) { USceneComponent* Own = AddGroup(Root, M.Middle - FVector(Lit[TEXT("at")][0].N(), Lit[TEXT("at")][1].N(), 0)); BuildSceneFire(Own, Lit); SeqNamed.Add(TEXT("fire"), Own); }
+		else if (!bCamp) { USceneComponent* Own = AddGroup(Root, M.Middle); AddFire(Own, FVector::ZeroVector, 20.f); SeqNamed.Add(TEXT("fire"), Own); }
 	}
 	const auto Sound = [this, &S](float T, const TCHAR* Name, float Vol) { const FName N(Name); MoCue(S, T, [this, N, Vol]() { if (Audio) { Audio->PlayOnce(N, Vol); } }, true); };
 	// the storm goes when the picture shows what is there, not when somebody says so afterwards; also when the scene is skipped
@@ -3245,6 +3250,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	else if (EventId == TEXT("r_voice")) { VoiceIntro(S); }
 	else if (EventId == TEXT("n_meeting")) { HallIntro(S); }
 	else if (EventId == TEXT("n_boxes")) { BoxIntro(S, C, bGotOut); }
+	else if (bFire || bRoom || bInside) { NightIntro(S, EventId, C); }
 	else if (EventId == TEXT("n_headlights"))
 	{
 		// two sets of headlights turn off the road and creep in; doors; five figures, black against their own lights
@@ -3703,6 +3709,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 	else if (EventId == TEXT("r_voice")) { VoiceOutcome(S, ChoiceId, Text); }
 	else if (EventId == TEXT("n_meeting")) { HallOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("n_boxes")) { BoxOutcome(S, C, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
+	else if (MoNight(EventId)) { NightOutcome(S, EventId, C, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("x_kid")) { GasOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("n_headlights"))
 	{

@@ -623,12 +623,17 @@ private:
 	UPointLightComponent* AddRadio(const FVector& Seat);
 	/** The town meeting in the church hall. */
 	void HallIntro(FWRSequence& S);
-	USceneComponent* AddChair(const FVector& At);
+	USceneComponent* AddChair(const FVector& At, bool bName = true);
 	/** The boxes the waitress sent along. Inside: 0 shut, 1 open and empty, 2 open with pie. */
 	USceneComponent* AddPieBox(USceneComponent* On, const FVector& At, float Yaw, int32 Inside = 0);
 	void BoxIntro(FWRSequence& S, const FVector& C, bool bGotOut);
 	void BoxOutcome(FWRSequence& S, const FVector& C, const FString& ChoiceId, const FString& Text);
 	void HallOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	/** The ten nights in WRNights.inl: around a fire, in the room with the stove, in the car. */
+	friend struct FWRNight;
+	void NightIntro(FWRSequence& S, const FString& EventId, const FVector& C);
+	void NightOutcome(FWRSequence& S, const FString& EventId, const FVector& C, const FString& ChoiceId, const FString& Text);
+	USceneComponent* AddDog(const FVector& At, float Yaw, bool bLies = false);
 	/** Whose voice it is. */
 	FString VoiceOf;
 	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);

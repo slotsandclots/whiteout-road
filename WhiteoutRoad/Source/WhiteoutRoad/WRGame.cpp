@@ -345,6 +345,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("moraleMax")) { bOk = Morale <= V.I(); }
 		else if (K == TEXT("flag")) { bOk = Flags.Contains(V.S()); }
 		else if (K == TEXT("noFlag")) { bOk = !Flags.Contains(V.S()); }
+		else if (K == TEXT("notStop")) { bOk = !V.Includes(LastStopEvent); }
 		else if (K == TEXT("nodeType")) { bOk = V.Includes(NodeJ()[TEXT("type")].S()); }
 		else if (K == TEXT("ledgerMax")) { bOk = Ledger.Num() <= V.I(); }
 		else if (K == TEXT("bondMin")) { bOk = Ctx.Person && Ctx.Person->Bond >= V.I(); }
@@ -2129,6 +2130,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	if (Opener) { Paras.Append(Say(*Opener, Ctx)); }
 	FWRScreen S = Scene(E[TEXT("title")].S(), E[TEXT("stage")].S(), Paras);
 	S.See = Fmt(SeeOf(E, Paras), Ctx);
+	S.Lead = Ctx.Actor;
 	if (!Also.IsEmpty()) { S.See += TEXT(" ") + Fmt(Also, Ctx); }
 	S.Because = Why;
 	for (const FWRJ& Ch : E[TEXT("choices")].Arr)
@@ -2217,6 +2219,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 		const TArray<FString> Notes = ApplyFx(O[TEXT("fx")], CCtx);
 		FWRScreen Out = Scene(E2[TEXT("title")].S(), E2[TEXT("stage")].S(), OutParas, O[TEXT("cine")].S());
 		Out.See = Fmt(SeeOf(O, OutParas), CCtx); // the staging looks for the name of whoever it is about
+		Out.Lead = CCtx.Actor;
 		Out.Notes = Notes;
 		Out.Because = OutWhy;
 		Cont(Out, [this, Then]()

@@ -110,6 +110,8 @@ struct FWRScreen
 	/** What happens in this scene, for the staging. Never shown. */
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString See;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FString> Notes;
+	/** Who the event is about (its "actor"), "player" when that is you. For the staging. */
+	FString Lead;
 	/** The day and the thing you did that brought this scene about, or empty. Shown small, never spoken. */
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Because;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FWRChoice> Choices;
