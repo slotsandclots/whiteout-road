@@ -88,7 +88,7 @@ The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `Guest
 
 ## Endings
 
-The seven endings that come from something the player did (`docs/choices.md`, "Endings you earn") have a cutscene each, in `WREndings.inl`. Everything the ending page would say first is spoken in the scene, so the page only shows it again if the scene was skipped. The last picture stays behind the page.
+The seven endings that come from something the player did (`docs/choices.md`, "Endings you earn") have a cutscene each, in `WREndings.inl`. What the ending page says is spoken in the scene first; the page lists it again to read. The last picture stays behind the page.
 
 | Ending | Where | Last picture |
 |---|---|---|
@@ -102,6 +102,7 @@ The seven endings that come from something the player did (`docs/choices.md`, "E
 | `everybody_answers` | the gate, then the deck | everybody at the rail, and it has stopped snowing |
 
 - **To drop one**, take its line out of `Acted()` at the end of `FWREnding`. The ending still exists and is read like the others. To drop the ending itself, see `docs/choices.md`.
+- `everybody_answers` has a limit: one picture each for the first five you helped, up to four more call from the group, the rest are only on the page. Your own answer two at a time. About 45 seconds as a rule, about 60 at the most.
 - `all_home` and `the_names` show nobody dead and nothing done to anybody; the two bloody scenes of the game are elsewhere.
 - The page's text covers the right half, so whoever the last picture is about stands in the left half. `Keep()` holds the picture still when the page comes up.
 - Before the last page nothing in the pictures says who is one over.

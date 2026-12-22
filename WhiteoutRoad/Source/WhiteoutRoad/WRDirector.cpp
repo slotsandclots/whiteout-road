@@ -1247,7 +1247,7 @@ void AWRDirector::UpdateSnow(float Dt)
 	// the thick air of the blizzard is outside: with the lens in a room it stays as the scene asks for, from one frame to the next, so that a cut is a cut
 	FBox House(ForceInit); // all its rooms together: under a hole in the roof is still inside
 	if (Within) { for (const FBox& Room : Within->Dry) { House += Room; } }
-	if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { House += Room; } }
+	if (Seq.IsValid() || ShowsEnding()) { for (const FBox& Room : SnowDry) { House += Room; } }
 	bool bRoom = House.IsValid && House.IsInside(CamPos);
 	if (const USceneComponent* Bus = Seq.IsValid() ? SnowBus.Get() : nullptr)
 	{
@@ -1291,7 +1291,7 @@ void AWRDirector::UpdateSnow(float Dt)
 			if (FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f) { P = FVector(0, 0, -10000); }
 		}
 		if (Within) { for (const FBox& Room : Within->Dry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
-		if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
+		if (Seq.IsValid() || ShowsEnding()) { for (const FBox& Room : SnowDry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
 		if (bSoft && i < Active && P.Z > -9000.f)
 		{
 			// nothing right in front of the lens; further off, small, and longer the faster it goes past

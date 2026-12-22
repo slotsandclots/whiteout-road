@@ -549,12 +549,19 @@ M['window_ask'] = dict(length=3.0, tracks=dict(hips=still(3, 0, -9, 91), lean=ke
 # A clipboard, and a tick on it. Holds, looking up at whoever it was.
 M['page_tick'] = dict(length=3.0, tracks=dict(lean=still(3, 6), bend=still(3, 12), handL=still(3, *PAGE['handL']), elbowL=still(3, *PAGE['elbowL']), elbowR=still(3, *PAGE['elbowR']),
     head=key((0, 30, 0), (1.9, 30, 0), (2.5, 8, 0), (3, 8, 0)), handR=key((0, -11, 33, 112), (0.7, -3, 35, 118), (1.3, -3, 34, 116), (1.6, 0, 37, 119), (2.1, -11, 33, 112), (3, -11, 33, 112))))
-# Counting them with a finger: one, two, three. Then the hand is back on the page. Holds.
-M['page_count'] = dict(length=4.4, tracks=dict(lean=still(4.4, 12), bend=still(4.4, 12), handL=still(4.4, *PAGE['handL']), elbowL=still(4.4, *PAGE['elbowL']),
-    head=key((0, 6, 26), (1.2, 6, 26), (1.5, 6, 6), (2.1, 6, 6), (2.5, 6, -22), (3.4, 6, -22), (4.0, 28, 0), (4.4, 28, 0)),
-    handR=key((0, -11, 33, 112), (0.5, -26, 48, 134), (1.2, -26, 49, 135), (1.6, -14, 52, 135), (2.1, -14, 52, 135), (2.5, 4, 51, 134), (3.1, 4, 51, 134), (3.9, -11, 33, 112), (4.4, -11, 33, 112)), elbowR=key((0, -36, 6, 106), (0.5, -42, 18, 114), (3.1, -30, 26, 116), (3.9, -36, 6, 106), (4.4, -36, 6, 106))))
+# Counting them with a finger, a touch in the air for each: the back, the back, the seat in front. Then a look at the one behind the wheel, and the hand goes home. Holds.
+M['page_count'] = dict(length=4.6, tracks=dict(handL=still(4.6, *PAGE['handL']), elbowL=still(4.6, *PAGE['elbowL']),
+    head=key((0, 6, 28), (1.2, 6, 28), (1.5, 6, 14), (2.1, 6, 14), (2.4, 8, -4), (2.9, 8, -4), (3.1, 0, -6), (3.9, 0, -6), (4.3, 28, 0), (4.6, 28, 0)),
+    handR=key((0, -26, 40, 134), (0.45, -30, 40, 134), (0.7, -31, 56, 131), (0.95, -30, 42, 135), (1.45, -18, 42, 135), (1.7, -18, 58, 131), (1.95, -17, 43, 135), (2.35, -4, 42, 134), (2.6, -4, 57, 129), (2.9, -5, 42, 133), (3.9, -9, 34, 118), (4.3, -11, 33, 112), (4.6, -11, 33, 112)),
+    elbowR=key((0, -42, 18, 114), (1.5, -40, 20, 114), (2.4, -32, 24, 114), (3.9, -36, 8, 107), (4.6, -36, 6, 106))))
+# The page goes under the arm: that is that. Holds, looking at nobody.
+M['page_shut'] = dict(length=2.0, tracks=dict(handL=key((0, *PAGE['handL']), (0.9, 6, 24, 104), (2, 6, 24, 104)), elbowL=still(2, *PAGE['elbowL']), handR=key((0, *PAGE['handR']), (0.9, -14, 24, 104), (2, -14, 24, 104)), elbowR=still(2, *PAGE['elbowR']),
+    head=key((0, 26, 0), (0.7, 8, 4), (1.4, 4, 34), (2, 4, 34))))
+# Out of breath: hands on the knees, the back going up and down. A loop.
+M['winded'] = dict(length=1.5, loop=True, tracks=dict(hips=still(1.5, 0, -13, 86), lean=key((0, 40), (0.7, 36), (1.5, 40)), bend=key((0, 24), (0.7, 18), (1.5, 24)), head=key((0, -22, 0), (0.7, -28, 0), (1.5, -22, 0)),
+    handL=still(1.5, 17, 20, 60), handR=still(1.5, -17, 20, 60), elbowL=still(1.5, 34, 6, 84), elbowR=still(1.5, -34, 6, 84), kneeL=still(1.5, 18, 60, 50), kneeR=still(1.5, -18, 60, 50)))
 # Both are done bent down to a car window, so the hands and the page come along.
-for n in ('page_tick', 'page_count'):
+for n in ('page_tick', 'page_count', 'page_shut'):
     s, tr = M[n]['length'], M[n]['tracks']
     for k in ('handL', 'elbowL', 'handR', 'elbowR'): tr[k] = [[a, x, y + 13, z - 13] for a, x, y, z in tr[k]]
     tr.update(hips=still(s, 0, -9, 91), lean=still(s, 24), bend=still(s, 20))

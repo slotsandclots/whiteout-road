@@ -239,32 +239,49 @@ struct FWREnding
 		const FString Who = First != INDEX_NONE && Party.Contains(Lines[First].Speaker) ? Lines[First].Speaker : FString();
 		if (Who.IsEmpty()) { return; }
 		const bool bCatchUp = Id == TEXT("arrived");
-		InCar(FVector(860, -170, 0));
+		InCar(FVector(bTall ? 740 : 860, -170, 0));
 		S.Name = TEXT("save me a seat");
-		// from behind the car: the boat, all its windows lit. What is said before anybody has opened a door is said here
-		float T = 1.6f;
-		Still(0.f, W(330, -250, 150), W(2400, 60, 235), 50.f);
-		T = FMath::Max(3.6f, Until(TEXT("glove"), T) + 0.4f);
+		TArray<FString> Going; for (const FString& P : Party) { if (P != Who) { Going.Add(P); } } Going.Add(TEXT("player")); Going.Add(Who); // the order they walk in
+		TArray<FMoPlayer*> Walk, Mates;
+		for (const FString& P : Going) { FMoPlayer* X = D.BorrowPlayer(P); if (!X) { return; } Walk.Add(X); Aways.Add(X); if (Walk.Num() < Going.Num() - 1) { Mates.Add(X); } }
+		FMoPlayer* You = Walk[Walk.Num() - 2]; FMoPlayer* Them = Walk.Last();
+		const auto Line = [&](float T, float Speed, double From) // two and two, the last one a little behind
+		{
+			for (int32 i = 0; i < Walk.Num(); ++i)
+			{
+				const int32 Last = Walk.Num() - 1 - i;
+				const FVector2D A = At(From - (Last ? 0 : 60) + 92 * ((Last + 1) / 2), Last % 2 ? 62 + 7 * i : -28 - 5 * i);
+				MoPlace(*Walk[i], T, A, 0.f); MoGo(*Walk[i], T + 0.01f, { A + FVector2D(2000, 0) }, Speed + 2.f * (i % 3));
+			}
+		};
+		// past your car with its doors shut, and past the marshal: the boat, all its windows lit
+		FMoPlayer* Marshal = Stranger(TEXT("marshal"), TEXT("marshal"), W(1190, 196), -150.f, TEXT("page_read"));
+		D.HoldProp(Marshal, FMoProp::Page);
+		Line(0.f, 84.f, 1010);
+		Still(0.f, W(560, 112, 158), W(2400, 60, 235), 50.f);
+		const int32 Glove = Find(TEXT("glove"));
+		float T = 1.2f;
+		if (Next < Glove) { T = Say(T) + 0.2f; }
+		T = FMath::Max(3.8f, T);
+		// from the pier. What is left to say before the glove is said on the way
+		if (Next < Glove)
+		{
+			const float Pierside = T;
+			float Long = 0.8f; for (int32 i = Next; i < Glove; ++i) { Long += 1.6f + 0.055f * Lines[i].Text.Len(); }
+			Line(Pierside, 78.f, FMath::Max(1240., 2020. - 78. * Long));
+			Still(Pierside, W(2420, -120, 60 + 154), W(1700, 48, 60 + 122), 36.f);
+			D.AddPointLight(D.Root, W(2060, -150, 370), FLinearColor(1.f, 0.78f, 0.52f), 40.f, 1000.f, true);
+			T = Until(TEXT("glove"), Pierside + 0.4f) + 0.2f;
+		}
 		const float Ramp = T;
 
 		// up the ramp, one behind the other. You, and somebody who is not coming
-		TArray<FMoPlayer*> Mates;
-		int32 n = 0;
-		for (const FString& P : Party)
+		for (int32 n = 0; n < Mates.Num(); ++n)
 		{
-			if (P == Who) { continue; }
 			const FVector2D From = At(2770 + 76 * (n / 2), n % 2 ? 48 : -52);
-			FMoPlayer* X = D.BorrowPlayer(P);
-			if (!X) { continue; }
-			MoPlace(*X, Ramp, From, 0.f);
-			MoGo(*X, Ramp + 0.05f, { FVector2D(O.X + 3160, From.Y * 0.4 + O.Y * 0.6) }, 88.f); // in at the door in her side
-			Mates.Add(X); Aways.Add(X);
-			++n;
+			MoPlace(*Mates[n], Ramp, From, 0.f);
+			MoGo(*Mates[n], Ramp + 0.05f, { FVector2D(O.X + 3160, From.Y * 0.4 + O.Y * 0.6) }, 88.f); // in at the door in her side
 		}
-		FMoPlayer* You = D.BorrowPlayer(TEXT("player"));
-		FMoPlayer* Them = D.BorrowPlayer(Who);
-		if (!You || !Them) { return; }
-		Aways.Add(You); Aways.Add(Them);
 		MoPlace(*You, Ramp, At(2560, 34), 0.f); MoPlace(*Them, Ramp, At(2330, -12), 0.f);
 		MoGo(*You, Ramp + 0.05f, { At(2842, 32) }, 92.f);
 		MoGo(*Them, Ramp + 0.05f, { At(2636, -6) }, 92.f); // the ramp begins at 2680
@@ -283,48 +300,65 @@ struct FWREnding
 		Still(T + 0.1f, W(2852, -84, 60 + 166), W(2636, 2, 60 + 154), 34.f);
 		T = Say(T + 1.5f) + 1.1f;
 
+		if (bCatchUp)
+		{
+			// and they do: down there is the car, and here they come
+			const float Fetch = T;
+			Dark(Fetch, 0.35f, 0.3f);
+			MoPlace(*You, Fetch, MoFlat(O + Aside), 0.f); for (FMoPlayer* P : Mates) { MoPlace(*P, Fetch, MoFlat(O + Aside), 0.f); }
+			MoPlace(*Them, Fetch, At(1660, 26), 0.f);
+			MoGo(*Them, Fetch + 0.02f, { At(2690, 10), At(2900, 4) }, 300.f, true);
+			Still(Fetch, W(2990, -84, 192 + 150), W(1900, 24, 60 + 96), 40.f);
+			T = Fetch + 3.35f;
+		}
+
 		// from the stern. The boat is behind you now, so the one at the quay is put away
 		const float Sea = T;
-		Dark(Sea, 0.5f, 1.2f);
-		S.Length = Sea + 15.f;
+		Dark(Sea, 0.5f, bCatchUp ? 0.6f : 1.2f);
+		S.Length = Sea + (bCatchUp ? 10.f : 13.f);
 		if (USceneComponent* F = Ferry()) { TWeakObjectPtr<USceneComponent> Boat = F; const FVector Off = O + FVector(0, 60000, 0); MoCue(S, Sea, [Boat, Off]() { if (Boat.IsValid()) { Boat->SetWorldLocation(Off); } }); }
-		const FVector Stern(3300, 0, 300), By(2100, 0, 0), Eye = Stern + FVector(215, 16, 172), Look(1000, 640, 118);
+		const FVector Stern(3300, 0, 300), By(1100, 0, 0);
+		// one below, small, at the left of the picture and you at the right; or both of you at the left, along the rail
+		const FVector Eye = Stern + (bCatchUp ? FVector(240, -120, 168) : FVector(215, 0, 172)), Look = bCatchUp ? Eye + FVector(-879, 477, -90) : FVector(1010, -300, 170);
+		const float FOV = bCatchUp ? 54.f : 30.f;
 		for (FMoPlayer* P : Mates) { MoPlace(*P, Sea, MoFlat(O + Aside), 0.f); }
 		TArray<FWRRide> Rides;
 		OnBoard(Rides, Deck(O + Stern, false));
-		MoPlace(*You, Sea, At(Stern.X + 48, 92), 180.f);
+		MoPlace(*You, Sea, At(Stern.X + 48, bCatchUp ? 0 : -48), 180.f);
 		MoAct(M, *You, Sea + 0.01f, TEXT("rail"), true, 0.f);
-		const FVector2D Beside(1010, 40);
 		if (bCatchUp)
 		{
-			MoPlace(*Them, Sea, At(Stern.X + 330, -330), 150.f);
-			MoGo(*Them, Sea + 2.6f, { At(Stern.X + 120, -60), At(Stern.X + 52, 22) }, 96.f);
-			const float There = MoArrive(Sea + 2.6f, At(Stern.X + 330, -330), { At(Stern.X + 120, -60), At(Stern.X + 52, 22) }, 96.f);
-			MoFace(*Them, There, 180.f, 0.6f);
-			MoAct(M, *Them, There + 0.7f, TEXT("glove_look"), true, 0.6f);
-			Say(There + 0.5f);
+			// bent over, out of breath, then up, and the glove
+			MoPlace(*Them, Sea, At(Stern.X + 50, 92), -102.f);
+			MoAct(M, *Them, Sea + 0.01f, TEXT("winded"), true, 0.f);
+			MoAct(M, *Them, Sea + 2.4f, TEXT("glove_look"), true, 0.8f);
+			Say(Sea + 3.1f);
+			MoFace(*You, Sea + 1.6f, 128.f, 1.1f);
 			OnBoard(Rides, Them);
+			D.AddPointLight(Rides[0].Comp.Get(), FVector(130, -70, 250), FLinearColor(1.f, 0.8f, 0.58f), 14.f, 700.f, true);
 		}
 		else
 		{
+			const FVector2D Beside(1010, 40);
 			MoPlace(*Them, Sea, MoFlat(O) + Beside, 0.f);
-			MoAct(M, *Them, Sea + 4.4f, TEXT("wave_glove"), true, 0.8f);
+			MoAct(M, *Them, Sea + 2.6f, TEXT("wave_glove"), true, 0.8f, 0.9f);
+			MoAct(M, *Them, Sea + 9.4f, TEXT("stand_dead"), true, 1.6f); // and then the arm is down
 			Snowed(MoFlat(O) + Beside, (float)O.Z, 0.f, Sea);
 		}
 		OnBoard(Rides, You);
 		D.AddPointLight(D.Root, W(1240, -20, 330), FLinearColor(1.f, 0.78f, 0.52f), 60.f, 1300.f, true); // the lamp over the quay, where your car is
-		FWRSeqCam& Cam = MoCut(S, Sea, O + Eye, O + Eye + By, O + Look, O + Look, 40.f, 0.f);
-		Cam.Stop = 11.f;
-		Hold(O + Eye + By, O + Look, 40.f, O);
-		Ground(&FWREnding::Pier, Ramp, bCatchUp ? Sea : S.Length + 1.f);
+		Marshal->Until = Ramp;
+		FWRSeqCam& Cam = MoCut(S, Sea, O + Eye, O + Eye + By, O + Look, O + Look + (bCatchUp ? By : FVector::ZeroVector), FOV, 0.f);
+		Cam.Stop = S.Length - Sea;
+		Hold(O + Eye + By, O + Look + (bCatchUp ? By : FVector::ZeroVector), FOV, O);
+		Ground(&FWREnding::Pier, 0.f, bCatchUp ? Sea : S.Length + 1.f);
 		// whoever is on the boat stands on its deck, not on the water
 		{
 			const float Z = (float)O.Z; const bool bBoth = bCatchUp;
 			Run([You, Them, Sea, Z, Stern, bBoth](float Now) { if (Now >= Sea) { You->Z = Z + (float)Stern.Z; if (bBoth) { Them->Z = Z + (float)Stern.Z; } } });
 		}
 		Voyage(Rides, Sea, By);
-		Air(0.f, TEXT("wind1"), 0.6f, TEXT("idle"), 0.4f); Air(Ramp, TEXT("wind1"), 0.7f); Air(Sea, TEXT("wind1"), 0.8f); Cues(Sea, TEXT("deck"));
-		Sound(Ramp - 0.3f, TEXT("door"), 0.5f);
+		Air(0.f, TEXT("wind1"), 0.6f); Air(Ramp, TEXT("wind1"), 0.7f); Air(Sea, TEXT("wind1"), 0.8f); Cues(Sea, TEXT("deck"));
 		Rest(T + 3.f);
 	}
 
@@ -341,8 +375,21 @@ struct FWREnding
 		MoAct(M, *Marshal, 0.f, TEXT("window_ask"), true, 0.f);
 		D.AddPointLight(D.Root, OnCar(Rear.X + 4, 92, Seat.Z + 52), FLinearColor(1.f, 0.86f, 0.66f), 5.f, 420.f, true); // his flashlight
 		Still(0.f, OnCar(Front + 205, -104, Seat.Z + 62), OnCar(Seat.X - 44, 6, Seat.Z + 42), 36.f);
-		float T = Until(TEXT("right here"), 1.6f, 0.5f);
-		const float You = T + 0.3f;
+		float T = 1.6f;
+		// whoever says it, from between the front seats: they look at him, not at you
+		const int32 Tells = Find(TEXT("Everyone but"));
+		int32 At1 = 0; // their seat
+		for (int32 i = 0; i < Party.Num() && Lines.IsValidIndex(Tells); ++i) { if (Party[i] == Lines[Tells].Speaker) { At1 = i + 1; } }
+		if (At1 > 0 && At1 < D.RealSeats.Num() && !bTall) // the cab of a plow is too narrow for it
+		{
+			T = Until(TEXT("Everyone but"), T);
+			const FVector Sits = D.CarSeat(At1);
+			if (Sits.X < Seat.X - 40.f) { Still(T, OnCar(Seat.X - 22, 0, Seat.Z + 78), OnCar(Sits.X, Sits.Y * 0.8 + 6, Sits.Z + 70), 54.f); }
+			else { Still(T, OnCar(Seat.X + 138, -20, Seat.Z + 72), OnCar(Sits.X, Sits.Y + 14, Sits.Z + 66), 40.f); }
+			T += 0.4f;
+		}
+		T = Until(TEXT("right here"), T, 0.5f);
+		const float You = T + 0.2f;
 		Driver(You);
 		T = Rest(You + 0.5f, 0.4f) + 1.f;
 
@@ -357,6 +404,7 @@ struct FWREnding
 		{
 			MoPlace(P, Dock, Mark, 0.f); P.Z = Z;
 			MoAct(Now, P, Dock + 0.01f, TEXT("stand_dead"), true, 0.f);
+			MoGo(P, Dock + 3.6f, { Mark + FVector2D(74, 0) }, 62.f); // one step after it, and no other
 			MoAct(Now, P, Dock + 9.f, TEXT("look_down"), true, 1.2f, 0.7f);
 		});
 		TArray<TWeakObjectPtr<USceneComponent>> Prints;
@@ -395,19 +443,21 @@ struct FWREnding
 		const float Step = bTall ? 112.f : 0.f;
 		FMoPlayer* Marshal = Stranger(TEXT("marshal"), TEXT("marshal"), OnCar(Seat.X + 4, 134, Step), -90.f);
 		D.HoldProp(Marshal, FMoProp::Page);
-		MoAct(M, *Marshal, 0.f, TEXT("page_tick"), true, 0.f);
 		D.AddPointLight(D.Root, OnCar(Seat.X + 60, 104, Seat.Z + 62), FLinearColor(1.f, 0.86f, 0.66f), 3.5f, 480.f, true);
 		Still(0.f, OnCar(Front + 215, -92, Seat.Z + 66), OnCar(Seat.X - 24, 26, Seat.Z + 44), 38.f);
-		float T = Say(2.2f) + 0.3f; // "You're all set."
-		Sound(1.5f, TEXT("mo_scratch"), 0.6f);
-		const float You = T;
-		Driver(You);
-		T = Say(You + 0.3f) + 0.3f; // "You missed one."
-		// his finger goes from one to the next, and past you without stopping
-		const float Count = T;
-		Still(Count, OnCar(Front + 215, -92, Seat.Z + 66), OnCar(Seat.X - 24, 26, Seat.Z + 44), 38.f);
-		MoAct(M, *Marshal, Count + 0.2f, TEXT("page_count"), true, 0.4f);
-		T = Until(TEXT("Thomas Ware"), Count + 2.6f, 0.4f) + 1.2f;
+		// his finger goes from one to the next. Then he looks at your seat, and it goes back to the page without you
+		float T = 2.f;
+		if (Party.Num()) { MoAct(M, *Marshal, 0.f, TEXT("page_count"), true, 0.f); T = 4.6f; }
+		const float Tick = T;
+		MoAct(M, *Marshal, Tick, TEXT("page_tick"), true, 0.4f);
+		Sound(Tick + 1.f, TEXT("mo_scratch"), 0.6f);
+		T = Say(Tick + 0.5f) + 0.3f; // "You're all set."
+		Driver(T);
+		T = Say(T + 0.3f) + 0.3f; // "You missed one."
+		const float Shut = T;
+		Still(Shut, OnCar(Front + 215, -92, Seat.Z + 66), OnCar(Seat.X - 24, 26, Seat.Z + 44), 38.f);
+		MoAct(M, *Marshal, Shut, TEXT("page_shut"), true, 0.3f);
+		T = Until(TEXT("Thomas Ware"), Shut + 0.5f, 0.3f) + 0.7f;
 
 		const float Dim = T;
 		Dark(Dim, 1.f, 1.6f);
@@ -437,7 +487,7 @@ struct FWREnding
 		{ const float Up = T; FWRMoment* Now = &M; MoCue(S, Up, [Now, Up]() { if (FMoPlayer* P = Now->Player(TEXT("player"))) { MoAct(*Now, *P, Up + 0.3f, TEXT("hall_sit_up"), true, 0.5f); } }); }
 		T = Say(T + 1.9f) + 0.5f;
 		const float End = T;
-		Keep(End, In(398, -34, 142), In(700, 190, 84), 58.f, H);
+		Keep(End, In(318, 6, 150), In(318 + 500, 506, 74), 62.f, H);
 		MoAct(M, *Woman, End + 0.5f, TEXT("hall_turn"), true, 0.5f, 0.7f, true);
 		T = Rest(End + 1.1f);
 		S.Length = FMath::Max(End + 7.f, T + 3.5f);
@@ -486,6 +536,11 @@ struct FWREnding
 		for (int32 i = 0; i < 4; ++i) { static const FVector Peak[4] = { { -11500, -5200, -1500 }, { -12500, -1200, -1500 }, { -11000, 2600, -1600 }, { -12000, 7000, -1500 } }; D.AddShape(D.Root, D.Cone, O + Peak[i], FRotator::ZeroRotator, FVector(95 + 8 * i, 110 - 6 * i, 72 - 7 * (i % 3)), FLinearColor(0.004f, 0.005f, 0.008f), false, false); }
 		TArray<FVector> Road = { W(-8100, 300, 1960), W(-7700, 1900, 1730), W(-7100, 500, 1420), W(-6500, 1700, 1130), W(-5900, 700, 860) };
 		float Long = 0.f; for (int32 i = 1; i < Road.Num(); ++i) { Long += (float)FVector::Dist(Road[i - 1], Road[i]); }
+		for (int32 i = 1; i < Road.Num(); ++i) // the snow on it is a little lighter than the mountain
+		{
+			const FVector Way = Road[i] - Road[i - 1];
+			D.Box(D.Root, (Road[i] + Road[i - 1]) * 0.5 - FVector(60, 0, 95), FVector(Way.Size() + 200., 330, 20), FLinearColor(0.05f, 0.058f, 0.075f), Way.Rotation());
+		}
 		TArray<TWeakObjectPtr<USceneComponent>> Cars;
 		for (int32 i = 0; i < 11; ++i)
 		{
@@ -494,6 +549,7 @@ struct FWREnding
 			Cars.Add(C);
 		}
 
+		{ AWRDirector* Dir = &D; const FBox Room(O + R + FVector(-206, -206, -12), O + R + FVector(272, 206, 262)); MoCue(S, 0.f, [Dir, Room]() { Dir->SnowDry.Add(Room); }); } // no snow falls in here
 		FMoPlayer* Grey = Stranger(TEXT("grey"), TEXT("greyman"), In(120, 128, 0), -138.f, TEXT("stand_dead"));
 		FMoPlayer* You = D.BorrowPlayer(TEXT("player"));
 		if (!You) { return; }
@@ -508,7 +564,7 @@ struct FWREnding
 		Still(T, In(-72, -96, 132), In(128, 132, 150), 40.f);
 		T = Say(T + 0.7f) + 0.8f;
 		const float End = T;
-		Keep(End, In(246, -96, 142), In(-206, 96, 118), 54.f);
+		Keep(End, In(246, -96, 142), In(-206, 34, 118), 54.f);
 		T = Rest(End + 1.8f);
 		S.Length = FMath::Max(End + 13.f, T + 5.f);
 		const float Sec = S.Length;
@@ -580,6 +636,12 @@ struct FWREnding
 			TWeakObjectPtr<USceneComponent> C = Other; const float T0 = Road + 2.2f, T1 = Road + 12.6f;
 			Run([C, From, To, T0, T1](float Now) { const float A = FMath::Clamp((Now - T0) / (T1 - T0), 0.f, 1.f); if (C.IsValid()) { C->SetWorldLocation(FMath::Lerp(From, To, (double)(1.f - (1.f - A) * (1.f - A)))); } });
 		}
+		// its headlights go over the front of the diner before it stops
+		{
+			UPointLightComponent* Beam = D.AddPointLight(D.Root, From, FLinearColor(1.f, 0.9f, 0.72f), 46.f, 900.f, false);
+			TWeakObjectPtr<USceneComponent> B = Beam; const FVector A = In(-1900, -760, 110), Z = In(620, -760, 110); const float T0 = Road + 2.2f, T1 = Road + 12.6f;
+			Run([B, A, Z, T0, T1](float Now) { const float X = FMath::Clamp((Now - T0) / (T1 - T0), 0.f, 1.f); if (B.IsValid()) { B->SetWorldLocation(FMath::Lerp(A, Z, (double)(1.f - (1.f - X) * (1.f - X)))); } });
+		}
 		Keep(Road, In(1450, -1890, 168), In(60, 0, 176), 52.f, Di);
 		{
 			AWRDirector* Dir = &D;
@@ -644,6 +706,7 @@ struct FWREnding
 		{
 			FMoPlayer& P = *There[(i * 7 + 2) % There.Num()];
 			const float Go = Read + 3.f + Each * i;
+			MoAct(M, P, Go - 1.5f, TEXT("look_down"), true, 0.8f); MoAct(M, P, Go, TEXT("stand_dead"), true, 0.8f); // the head goes down first
 			MoFace(P, Go, i % 2 ? 176.f : -176.f, 1.3f);
 			MoGo(P, Go + 1.1f, { FVector2D(P.At.X - 3300, P.At.Y * 0.95 + O.Y * 0.05) }, 98.f + 7.f * (i % 3));
 		}
@@ -663,12 +726,12 @@ struct FWREnding
 		D.Box(Stroke, FVector(0, 6.5f, 0), FVector(0.5f, 13, 0.12f), FLinearColor(0.01f, 0.015f, 0.05f));
 		Still(Paper, Held + FVector(25, 0, 949), Held + FVector(3.f, 0, 900), 58.f);
 		T = Rest(Paper + 0.6f);
-		const float Cross = FMath::Max(Paper + 3.2f, T);
-		S.Length = Cross + 12.f;
+		const float Cross = FMath::Max(Paper + 3.2f, T - 0.4f);
+		S.Length = Cross + 8.5f;
 		{ TWeakObjectPtr<USceneComponent> L = Stroke; Run([L, Cross](float Now) { if (L.IsValid()) { L->SetRelativeScale3D(FVector(1, FMath::Max(0.001f, MoEase((Now - Cross) / 0.7f)), 1)); } }); }
 		Cues(Cross, TEXT("line"));
 		// and nobody
-		const float Empty = Cross + 2.f;
+		const float Empty = Cross + 1.6f;
 		MoAct(M, *You, Empty, TEXT("stand_dead"), true, 0.f);
 		for (FMoProp& H : You->Props) { H.From = -1.e6f; }
 		Keep(Empty, Eye, W(-1300, 240, 250), 40.f);
@@ -685,7 +748,7 @@ struct FWREnding
 	void Answers()
 	{
 		S.Name = TEXT("everybody answers");
-		InCar(FVector(980, 330, 0));
+		InCar(FVector(900, 480, 0));
 		struct FFace { const TCHAR* Voice; const TCHAR* Look; float Size; };
 		static const FFace Faces[] = {
 			{ TEXT("townsman"), TEXT("townsman"), 1.02f }, { TEXT("flare"), TEXT("flareman"), 1.f }, { TEXT("market_father"), TEXT("husband"), 1.f }, { TEXT("mother"), TEXT("woman"), 0.97f }, { TEXT("boy"), TEXT("kiddiner"), 0.74f },
@@ -702,7 +765,7 @@ struct FWREnding
 		const bool bBus = Find(TEXT("school bus")) != INDEX_NONE;
 		const TCHAR* Kind = bBus ? TEXT("bus") : TEXT("pickup");
 		USceneComponent* Come = D.AddSeqVehicle(true, Kind, W(-5200, -60, 0), 0.f, bBus ? FLinearColor(0.5f, 0.3f, 0.02f) : FLinearColor(0.1f, 0.1f, 0.12f), 46.f);
-		const float There = 7.4f, StopX = bBus ? -430.f : -130.f;
+		const float There = 5.f, StopX = bBus ? -430.f : -130.f;
 		{
 			TWeakObjectPtr<USceneComponent> C = Come; const FVector From = W(-5200, -60, 0), To = W(StopX, -60, 0);
 			Run([C, From, To, There](float Now) { const float A = FMath::Clamp(Now / There, 0.f, 1.f); if (C.IsValid()) { C->SetWorldLocation(FMath::Lerp(From, To, (double)(1.f - (1.f - A) * (1.f - A)))); } });
@@ -713,40 +776,70 @@ struct FWREnding
 		float T = 1.6f;
 		while (Next < Voices && Lines[Next].Speaker != TEXT("player")) { bool bGuest = false; for (const FFace& F : Faces) { bGuest = bGuest || Lines[Next].Speaker == F.Voice; } if (bGuest) { break; } T = Say(T) + 0.2f; }
 		if (Next < Voices && Lines[Next].Speaker == TEXT("player")) { T = Say(T) + 0.2f; }
-		T = FMath::Max(T, There + 0.6f);
+		T = FMath::Max(T, There + 0.4f);
 
 		D.AddPointLight(D.Root, W(985, -190, 310), FLinearColor(1.f, 0.78f, 0.52f), 60.f, 1100.f, true); // the lamp at the gate: they walk into it
-		TArray<FMoPlayer*> All; int32 n = 0;
-		const FVector2D Up = At(792, -34);
+		TArray<FMoPlayer*> All, Small; int32 Shot = 0;
+		// whoever has answered stands behind the others: from the middle outward, and the next row in the gaps
+		const auto Behind = [this](int32 i) { static const float Y[7] = { 0, -1, 1, -2, 2, -3, 3 }; const int32 Row = i / 7; return At(596 - 88 * Row, -40 + 88 * Y[i % 7] + (Row % 2 ? 44 : 0)); };
+		const auto Come1 = [&](FMoPlayer* P, float On, const FVector2D& Up, double Side) // out of the dark beside the lamps
+		{
+			const FVector2D Start = Up + FVector2D(-96, Side);
+			P->Z = (float)O.Z;
+			MoPlace(*P, On, Start, MoYaw(Start, Up)); MoGo(*P, On + 0.02f, { Up }, 112.f); MoFace(*P, MoArrive(On, Start, { Up }, 112.f) - 0.4f, 0.f, 0.4f);
+		};
+		const auto Extra = [&](const TCHAR* Look, float Size) { FMoPlayer* P = Stranger(*FString::Printf(TEXT("answer%d"), All.Num()), Look, W(0, 0), 0.f, nullptr, Size); P->Z = (float)O.Z; if (Size < 0.9f) { Small.Add(P); } All.Add(P); return P; };
+		// first who you helped, one picture for each, five at the most: whoever is left after that calls from among the others, up to four. Then your own, two and two
+		const int32 Alone = 5, Calls = 4;
+		int32 Called = 0;
 		while (Next < Voices)
 		{
 			const FString Who = Lines[Next].Speaker;
 			const bool bOurs = Party.Contains(Who);
 			const FFace* Face = nullptr;
 			for (const FFace& F : Faces) { if (Who == F.Voice) { Face = &F; } }
-			if (!bOurs && !Face) { T = Say(T) + 0.2f; continue; }
-			// out of the dark between the lamps; whoever has answered stands behind them, a little further back each time
-			const float On = T; const FVector2D Start = At(560, n % 2 ? 60 : -140), Behind = At(610 - 78 * (n / 6), (n % 2 ? 128 : -196) + (n % 2 ? 66 : -66) * ((n % 6) / 2) + 20 * (n / 6));
-			const auto Do = [On, Start, Up, Behind](FMoPlayer& P)
+			if (!bOurs && !Face) { T = Say(T) + 0.1f; continue; }
+			const float On = T; const int32 Before = All.Num(); const bool bLeft = Shot % 2 != 0;
+			if (!bOurs && Shot >= Alone)
 			{
-				MoPlace(P, On, Start, MoYaw(Start, Up));
-				MoGo(P, On + 0.02f, { Up }, 104.f);
-				MoFace(P, MoArrive(On, Start, { Up }, 104.f) - 0.4f, 0.f, 0.5f);
-			};
-			FMoPlayer* P = bOurs ? D.BorrowPlayer(Who) : Stranger(*FString::Printf(TEXT("answer%d"), n), Face->Look, FVector(Start.X, Start.Y, O.Z), 0.f, nullptr, Face->Size);
-			if (P)
-			{
-				P->Z = (float)O.Z;
-				if (bOurs) { Aways.Add(P); } else { P->From = On; }
-				Do(*P);
-				All.Add(P);
+				if (!Called) { Still(On, W(1090, -10, 164), W(600, -34, 118), 52.f); }
+				if (Called >= Calls) { ++Next; continue; } // too many for one evening: they are on the page
+				const bool bBen = Lines[Next].Text.Contains(TEXT("Ben Avery"));
+				FMoPlayer* P = Extra(Face->Look, bBen ? 0.8f : Face->Size);
+				MoPlace(*P, On, Behind(Before), 0.f); P->From = On;
+				if (bBen) { FMoPlayer* Lily = Extra(TEXT("roadkid"), 0.68f); MoPlace(*Lily, On, Behind(Before + 1), 0.f); Lily->From = On; }
+				T = Say(On + (Called ? 0.f : 0.5f)) + 0.05f;
+				++Called;
+				continue;
 			}
-			const float Size = Face ? Face->Size : 1.f;
+			// two in one picture: your own, and a mother with her boy
+			const bool bPair = Next + 1 < Voices && (bOurs ? Party.Contains(Lines[Next + 1].Speaker) : Who == TEXT("mother") && Lines[Next + 1].Speaker == TEXT("boy"));
+			float Low = 1.f;
+			for (int32 k = 0; k < (bPair ? 2 : 1); ++k)
+			{
+				const FString Name = Lines[Next].Speaker;
+				const FFace* Now = nullptr; for (const FFace& F : Faces) { if (Name == F.Voice) { Now = &F; } }
+				const bool bBen = Lines[Next].Text.Contains(TEXT("Ben Avery"));
+				const float Size = Now ? (bBen ? 0.8f : Now->Size) : 1.f;
+				FMoPlayer* P = bOurs ? D.BorrowPlayer(Name) : Extra(Now->Look, Size);
+				const FVector2D Up = At(792, bPair ? (k ? 12 : -80) : -34);
+				const float Step = On + 0.9f * k;
+				if (P)
+				{
+					if (bOurs) { Aways.Add(P); All.Add(P); MoPlace(*P, 0.f, MoFlat(O + Aside), 0.f); } else { P->From = k ? On : Step; }
+					Come1(P, On, Up, (bPair ? k == 1 : bLeft) ? 150 : -150);
+				}
+				Low = FMath::Min(Low, Size);
+				// a father and his three
+				if (Name == TEXT("market_father")) { static const FVector Kid[3] = { { 764, 28, 0.7 }, { 752, -98, 0.6 }, { 726, 74, 0.78 } }; for (int32 i = 0; i < 3; ++i) { FMoPlayer* C = Extra(i == 1 ? TEXT("roadkid") : TEXT("kiddiner"), (float)Kid[i].Z); C->From = On; Come1(C, On, At(Kid[i].X, Kid[i].Y), bLeft ? 150 : -150); } Low = 0.8f; }
+				if (bBen) { FMoPlayer* Lily = Extra(TEXT("roadkid"), 0.66f); Lily->From = On; Come1(Lily, On, At(764, 28), bLeft ? 150 : -150); }
+				T = Say(FMath::Max(T + (k ? 0.05f : 0.7f), Step)) + (k || !bPair ? 0.2f : 0.f);
+			}
 			// two places for the camera, one after the other
-			if (n % 2) { Still(On, W(1010, 96, 150), W(792, -40, 148 * (0.6 + 0.4 * Size)), 40.f); } else { Still(On, W(1040, -120, 152), W(792, -30, 148 * (0.6 + 0.4 * Size)), 40.f); }
-			T = Say(On + 1.f) + 0.25f;
-			if (P) { MoPlace(*P, T, Behind, MoYaw(Behind, At(1160, -30))); }
-			++n;
+			const float High = 148.f * (0.6f + 0.4f * Low), Wide = bPair || Low < 0.9f ? 49.f : 40.f;
+			if (bLeft) { Still(On, W(1010, 96, 150), W(792, -40, High), Wide); } else { Still(On, W(1040, -120, 152), W(792, -30, High), Wide); }
+			for (int32 i = Before; i < All.Num(); ++i) { MoPlace(*All[i], T, Behind(i), 0.f); }
+			++Shot;
 		}
 		// he has nobody left to look at but you
 		const float Look = T;
@@ -756,19 +849,21 @@ struct FWREnding
 		MoFace(*You, Look - 0.01f, MoYaw(You->At, At(1160, -30)), 0.f);
 
 		// the deck. Everybody looks back, and it has stopped snowing
-		const float Sea = Look + 4.2f;
+		const float Sea = Look + 3.f;
 		Dark(Sea, 0.8f, 1.6f);
-		S.Length = Sea + 14.f;
+		S.Length = Sea + 8.f;
 		const FVector Stern(16000, 0, 300);
 		Deck(O + Stern, true);
-		static const float Places[16][2] = { { 46, 10 }, { 48, -58 }, { 44, 82 }, { 104, -22 }, { 106, 48 }, { 46, 150 }, { 100, 116 }, { 50, -126 }, { 104, -92 }, { 160, 14 }, { 158, 84 }, { 102, 184 }, { 162, -56 }, { 158, 152 }, { 48, 218 }, { 106, -160 } };
-		TArray<FMoPlayer*> Crowd = All; Crowd.Insert(You, 0);
+		// the rail first, from the middle outward, the small ones in front; then the rows behind it, in the gaps
+		TArray<FMoPlayer*> Crowd = Small; Crowd.Insert(You, 0);
+		for (FMoPlayer* P : All) { Crowd.AddUnique(P); }
 		for (int32 i = 0; i < Crowd.Num(); ++i)
 		{
+			static const float Y[5] = { 0, 1, -1, 2, -2 };
+			const int32 Row = i / 5; const double Side = -18 + 60 * Y[i % 5] + (Row % 2 ? 30 : 0);
 			FMoPlayer& P = *Crowd[i];
-			if (i >= 16) { P.Until = P.Who.IsEmpty() ? Sea : 1.e6f; MoPlace(P, Sea, At(Stern.X + 230, 300 + 60 * (i - 16)), 180.f); continue; }
-			MoPlace(P, Sea, At(Stern.X + Places[i][0], Places[i][1]), 180.f + (Places[i][1] > 90 ? 9.f : Places[i][1] < -60 ? -9.f : 0.f));
-			MoAct(M, P, Sea + 0.01f, Places[i][0] < 60 ? TEXT("rail") : TEXT("stand_dead"), true, 0.f);
+			MoPlace(P, Sea, At(Stern.X + 46 + 60 * Row + 5 * (i % 3), Side), 180.f + (Side > 60 ? 8.f : Side < -80 ? -8.f : 0.f));
+			MoAct(M, P, Sea + 0.01f, !Row && !Small.Contains(&P) ? TEXT("rail") : TEXT("stand_dead"), true, 0.f);
 		}
 		{
 			const TArray<FMoPlayer*> Aboard = Crowd; const float Z = (float)O.Z;
@@ -776,8 +871,8 @@ struct FWREnding
 		}
 		CarAboard(Sea);
 		Marshal->Until = Sea;
-		{ AWRDirector* Dir = &D; MoCue(S, Sea - 0.4f, [Dir]() { Dir->SnowTarget = 0.f; }); }
-		Keep(Sea, O + Stern + FVector(-440, 40, 142), O + Stern + FVector(40, 116, 128), 48.f);
+		{ AWRDirector* Dir = &D; MoCue(S, 0.f, [Dir]() { Dir->SnowTarget = 1.f; }); MoCue(S, Look + 0.8f, [Dir]() { Dir->SnowTarget = 0.f; }); } // it stops while he looks at you
+		Keep(Sea, O + Stern + FVector(-440, -30, 142), O + Stern + FVector(40, 90, 128), 56.f);
 		Air(0.f, TEXT("wind2"), 0.7f); Air(There, TEXT("wind1"), 0.6f, TEXT("idle"), 0.5f); Air(Look, TEXT("wind1"), 0.25f); Cues(Look, TEXT("look")); Air(Sea, TEXT("wind1"), 0.f); Cues(Sea, TEXT("deck"));
 		MoOpen();
 	}
@@ -832,7 +927,7 @@ void AWRDirector::LeaveEnding()
 	ClearSeqProps();
 	NextHold = FWRHold();
 	ApplyStage();
-	CutFade = 1.f;
+	CutFade = 1.f; FadeState = 2; // and in again
 }
 
 /** The boat is back at the pier. */
