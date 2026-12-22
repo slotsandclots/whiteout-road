@@ -290,7 +290,7 @@ private:
 	float Letterbox = 0.f, SeqFade = 0.f, EndingBlack = 0.f, EndingBlackTarget = 0.f;
 	int32 LastDay = -1, ShotFlip = 0;
 	FString LastPhase, LastCardTitle, PendingEvent, PropsEvent;
-	bool bMirror = false, bTextShown = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bNoIntro = false;
+	bool bMirror = false, bTextShown = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bTenseShot = false, bPendingTense = false, bNoIntro = false;
 	float MirrorTime = 0.f, StepClock = 0.f;
 	TSharedPtr<FWRSequence> Seq;
 
@@ -613,7 +613,9 @@ private:
 	void TickCine(float Dt);
 	void TickFigures(float Dt);
 	void UpdateAudio();
-	/** Whether the choice on screen belongs to one of the frightening events. */
+	/** Which way the turned-away face of the speaker looks in the picture: 1 to the right, -1 to the left. */
+	float FacingSide(const USceneComponent* Fig, const FRotator& View) const;
+	/** Whether the choice on screen belongs to one of the frightening events. bTenseShot is the same for the camera, and changes only on its cut. */
 	bool IsTenseChoice() const;
 	/** The camera behind the text: the moment's own, or the one of the stage. Null if the stage has none. */
 	const FWRShot* RestShot() const;
