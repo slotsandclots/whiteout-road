@@ -5,7 +5,7 @@ Usage: python3 tools/scenes/make_rooms.py        (then copy data/scenes.json wit
 
 The rooms are the last place of each acted intro (data/intro_<opening>.json) as its last picture leaves it: what has been
 switched off is gone, what has moved lies where it came to rest, and everybody holds the pose of that moment. Run it again
-whenever one of those intros changes; it replaces its three scenes and leaves the rest of the file alone. What belongs to
+whenever one of those intros changes; it replaces its scenes and leaves the rest of the file alone. What belongs to
 the room only while it is played (where the player stands, the cameras) is written below.
 """
 import json, math, os, sys
@@ -48,6 +48,15 @@ ROOMS = {
         'dry': [[-654, -346, -20, 668, -30, 680], [190, -31, -20, 668, 346, 680]]},
 }
 
+# The Ice Road starts in the truck out on the lake, not in a room: the player and Joss in the tilted cab, the trailer going
+# under. The others are on the shore, 300 yards off; the landing ('iceroad' in scenes.json) comes when they have reached it.
+LAKE_AT, TRUCK, TILT = 88500, [0, 85, -46], 10.4
+LAKE_SHOTS = [
+    {'from': [1010, -150, 300], 'look': [392, 60, 334], 'fov': 42},
+    {'from': [760, 330, 250], 'look': [392, 84, 332], 'fov': 46},
+    {'from': [1240, -560, 210], 'look': [230, 0, 292], 'fov': 54},
+    {'from': [1500, 40, 44], 'look': [420, 85, 300], 'fov': 42}]
+
 def rest(prop):
     """The prop as the last picture has it: its keys and levels come to an end, and its times go."""
     p = {k: v for k, v in prop.items() if k not in ('keys', 'on', 'off', 'levels', 'flicker', 'phase', 'swing', 'grow')}
@@ -56,12 +65,22 @@ def rest(prop):
         for name in ('at', 'rot'):
             if name in key: p[name] = near(key[name])
         scale = key.get('scale', scale)
-    if scale != [1, 1, 1]: p['size'] = near([a * b for a, b in zip(p['size'], scale)])
+    if scale != [1, 1, 1] and 'size' not in p: p['grown'] = scale
+    elif scale != [1, 1, 1]: p['size'] = near([a * b for a, b in zip(p['size'], scale)])
     level = prop.get('levels', [[0, 1]])[-1][1]
     if level != 1:
         if 'cd' in p: p['cd'] = round(p['cd'] * level, 2)
         elif 'glow' in p: p['glow'] = round(p['glow'] * level, 3)
     return p
+
+def settle(props):
+    """A holder that has grown: BuildSet knows no scale, so what hangs on it takes it over (none of that is turned)."""
+    grown = {p['id']: p.pop('grown') for p in props if 'grown' in p and 'id' in p}
+    for p in props:
+        if p.get('in') in grown:
+            for key in ('at', 'size'):
+                if key in p: p[key] = near([a * b for a, b in zip(p[key], grown[p['in']])])
+    return props
 
 def gone(thing):
     return 'off' in thing and thing['off'] != 'ring.end' or thing.get('cd') == 0 or thing.get('glow') == 0
@@ -98,7 +117,7 @@ def room(name, spec):
         if gone(thing): return False
         if thing.get('in') in ids: return here(ids[thing['in']])
         return 'in' not in thing and spec['part'](thing['at'])
-    props = [rest(p) for p in intro['props'] if p.get('shape') != 'puff' and here(p)]
+    props = settle([rest(p) for p in intro['props'] if p.get('shape') != 'puff' and here(p)])
     lights = [rest(l) for l in intro['lights'] if here(l)]
     end = {}
     shot = intro['shots'][-1]
@@ -126,6 +145,35 @@ def room(name, spec):
     scene['set'] = {**({'trees': scene.pop('set_trees')} if 'set_trees' in scene else {}), **({'kits': {k: v for k, v in intro['kits'].items() if k in used}} if used else {}), 'props': props, 'lights': lights}
     return scene
 
+def in_truck(p):
+    c, q = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
+    return near([TRUCK[0] + p[0] * c - p[2] * q, TRUCK[1] + p[1], TRUCK[2] + p[0] * q + p[2] * c])
+
+def lake():
+    intro, mv = load('intro_iceroad.json'), load('moves_iceroad.json')
+    ids = {p['id']: p for p in intro['props'] if 'id' in p}
+    def here(t):
+        if gone(t): return False
+        if t.get('in') == 'truck': return True
+        if t.get('in') in ids: return here(ids[t['in']])
+        return 'in' not in t and 84500 < t['at'][0] < 93000
+    def moved(t):
+        t = rest(t)
+        if 'in' not in t:
+            t['at'] = near([t['at'][0] - LAKE_AT] + t['at'][1:])
+            if 'to' in t: t['to'] = near([t['to'][0] - LAKE_AT] + t['to'][1:])
+        return t
+    props = [{'id': 'truck', 'shape': 'group', 'at': TRUCK, 'rot': [TILT, 0, 0]}] + settle([moved(p) for p in intro['props'] if p.get('shape') != 'puff' and here(p)])
+    lights = [moved(l) for l in intro['lights'] if here(l)]
+    # the light that shows the open water goes out with that shot of the intro; here the water is still in the picture
+    lights += [{'at': [500, -1500, 900], 'to': [-150, 0, 60], 'cd': 150, 'radius': 4200, 'cone': 34, 'haze': 0.5, 'color': [0.45, 0.6, 1]}]
+    joss = {'at': in_truck([393, 67, 157]), 'yaw': 0, 'pitch': TILT, 'roll': 0, 'move': 'sit_door', 'moveAt': round(mv['sit_door']['length'] - 0.01, 2)}
+    crew = [c['id'] for c in load('opening_iceroad.json')['crew']]
+    spots = [joss if who == 'joss' else {'at': [300 + 90 * i, -400]} for i, who in enumerate(crew)]
+    return {'on': True, 'opening': 'iceroad', 'until': 'car', 'then': 'iceroad', 'only': ['joss'], 'nobodies': True, 'origin': [0, 450000, 0], 'moon': 0.14, 'exposure': 0.9, 'fill': [-26, 200, 0.7],
+            'car': {'at': [0, 0], 'yaw': 0, 'lamps': 0, 'cabin': 0}, 'player': [393, 18], 'playerseat': {'at': in_truck([393, -67, 207]), 'yaw': 0, 'pitch': TILT}, 'spots': spots, 'shots': LAKE_SHOTS,
+            'vehicles': [{'v': 'hauler', 'at': TRUCK[:2], 'z': TRUCK[2], 'yaw': 0, 'pitch': TILT, 'lamps': 95}], 'set': {'props': props, 'lights': lights}}
+
 def write(scene):
     j = lambda v: json.dumps(v, ensure_ascii=False)
     rows = lambda v, pad: '[\n' + ',\n'.join(pad + ' ' + j(x) for x in v) + '\n' + pad + ']'
@@ -146,7 +194,8 @@ if __name__ == '__main__':
     mark = ',\n  "avalanche": {'
     text = text.split(mark)[0] if mark in text else text[:text.rindex('\n }\n}')]
     for name, spec in ROOMS.items(): text += ',\n  "%s": %s' % (name, write(room(name, spec)))
+    text += ',\n  "iceroad_lake": %s' % write(lake())
     text += '\n }\n}\n'
     json.loads(text)
     open(path, 'w', encoding='utf-8', newline='').write(text)
-    print('written:', ', '.join(ROOMS))
+    print('written:', ', '.join(ROOMS) + ', iceroad_lake')

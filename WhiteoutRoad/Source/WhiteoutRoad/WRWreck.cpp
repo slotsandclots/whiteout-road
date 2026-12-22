@@ -633,10 +633,14 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 		Fig->SetRelativeScale3D(FVector(1.0));
 		Fig->SetRelativeLocationAndRotation(RealSeats[FMath::Clamp(Seat, 0, RealSeats.Num() - 1)] - FVector(0, 0, RealHips(Base)), FRotator::ZeroRotator);
 	}
-	if (bSit != RealSitting.Contains(Who))
+	// hands on the wheel only while the car is going
+	const bool bDrive = bPinned || Staged.FindOrAdd(Who).bSeat || (Seat == 0 && !(RealSets.Contains(CurStage) && (IsParked() || CurStage != TEXT("car_interior"))));
+	const bool bOther = Seat == 0 && bSit && RealSitting.Contains(Who) && bDrive != bRealDriving;
+	if (Seat == 0) { bRealDriving = bDrive; }
+	if (bOther || bSit != RealSitting.Contains(Who))
 	{
 		if (bSit) { RealSitting.Add(Who); } else { RealSitting.Remove(Who); }
-		PoseReal(Base, Who, bSit, bSit && (bPinned || Seat == 0 || Staged.FindOrAdd(Who).bSeat), (float)(GetTypeHash(Who) % 97) * 0.31f);
+		PoseReal(Base, Who, bSit, bSit && bDrive, (float)(GetTypeHash(Who) % 97) * 0.31f);
 	}
 }
 

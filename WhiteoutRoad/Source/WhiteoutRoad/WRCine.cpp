@@ -191,6 +191,7 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	if (bLookReal) { OutPos += Toward * 50.f; }
 	OutRot.Pitch -= bLookReal ? 3.f : 5.f; // the lower third of the frame belongs to the text
 	OutFOV = 26.f;
+	if (bEndingLayout) { OutRot.Yaw += OutFOV * 0.22f; } // the right half belongs to the text
 	OutFocus = FVector::Dist(OutPos, Head);
 	return true;
 }
@@ -210,6 +211,7 @@ void AWRDirector::OnEndingReveal(int32 Block)
 		if (S.Epilogues.IsValidIndex(Index) && Stages.Contains(TEXT("coast")))
 		{
 			// each epilogue gets its own shot: that one person, alone under the harbour lights
+			for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures) { if (Fig.Value && Fig.Value->GetAttachParent() == Root) { Fig.Value->SetVisibility(false, true); } } // the one before them
 			for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures)
 			{
 				const bool bThem = S.Epilogues[Index].Id == Fig.Key || S.Epilogues[Index].Id.StartsWith(Fig.Key + TEXT("_"));
@@ -218,7 +220,8 @@ void AWRDirector::OnEndingReveal(int32 Block)
 				Fig.Value->SetRelativeLocationAndRotation(Stages[TEXT("coast")].Origin + FVector(1450, -140, 0), FRotator::ZeroRotator);
 				Fig.Value->SetRelativeScale3D(FVector(1.0));
 				Fig.Value->SetVisibility(true, true);
-				PlaceReal(Fig.Key, Fig.Value, INDEX_NONE); // out of the car seat and on their feet
+				Staged.Add(Fig.Key, FStaged()); // on their feet, whatever they did at the last stop, and turned to us from the start
+				PlaceReal(Fig.Key, Fig.Value, INDEX_NONE);
 				UseLook();
 				FocusId = Fig.Key;
 			}

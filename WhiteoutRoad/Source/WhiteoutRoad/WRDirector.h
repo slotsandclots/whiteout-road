@@ -296,6 +296,23 @@ private:
 		TArray<FBox> Dry;
 		/** A place without the car. An opening leaves it for the stage its file names once they go to the car ("car") or face its choice ("dilemma"). */
 		FString Until;
+		/** Where the opening goes on when it leaves the room. Empty: the stage its file names. */
+		FString Then;
+		/** Only these companions are here; the others are somewhere else. Empty: everybody. */
+		TSet<FString> Only;
+		/** Whoever dies here is gone: the water took them. */
+		bool bNoBodies = false;
+		/** Spot number -> how the floor they are on is tilted. Nobody turns round there. */
+		TMap<int32, FRotator> Leans;
+		/** The player sits in a wrecked vehicle: where the hips are, and how it leans. */
+		bool bPlayerSeat = false;
+		FVector PlayerSeatAt = FVector::ZeroVector;
+		FRotator PlayerSeatRot = FRotator::ZeroRotator;
+		/** A long vehicle has its seats far ahead of its middle, and high: it stands elsewhere and is filmed from elsewhere. */
+		bool bLong = false;
+		FVector CarAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
+		float CarTurn[2] = { 0.f, 0.f };
+		TArray<FWRShot> ShotsFor[2];
 		/** The way somebody comes into the scene on foot (the strangers at night). Zero: the usual one. */
 		FVector WayIn = FVector::ZeroVector;
 		/** Where somebody lies who is caught under something, until they are freed. */
@@ -352,6 +369,10 @@ private:
 	bool ShowsCar() const;
 	/** Somebody was freed or has come since the last screen: they may only change places in the black. */
 	bool SomebodyNew() const;
+	/** Puts the car and the cameras of a scene where the present vehicle needs them. */
+	void FitToCar(const FString& Stage);
+	bool bRealDriving = false;
+	int32 FigDownDay = -1;
 	/** The stage a screen is played on: an opening's own place, or tonight's shelter instead of the camp fire. */
 	FString StageFor(const FString& Raw) const;
 	/** Shelter (config.json "camps") -> the scene that shows it. */
@@ -370,6 +391,8 @@ private:
 		bool bFace = false, bLie = false, bDead = false, bFresh = true;
 		/** Caught in the seat of a vehicle that is part of the place. */
 		bool bSeat = false;
+		/** Caught and not freed yet, where everybody can see them. */
+		bool bCaught = false;
 		float Look = 0.f, Wait = 0.f;
 		/** Turning round: seconds since it began, below 0 when they stand. */
 		float TurnT = -1.f, TurnLength = 1.f, From = 0.f, By = 0.f;

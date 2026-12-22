@@ -235,6 +235,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		{
 			if (S.Has(TEXT("yaw"))) { Look.Faces.Add(D.Spots.Num(), S[TEXT("yaw")].N()); }
 			if (S.Has(TEXT("move"))) { Look.Moves.Add(D.Spots.Num(), S[TEXT("move")].S()); }
+			if (S.Has(TEXT("pitch"))) { Look.Leans.Add(D.Spots.Num(), FRotator(S[TEXT("pitch")].N(), S[TEXT("yaw")].N(), S[TEXT("roll")].N())); }
 			if (S.Has(TEXT("moveAt"))) { Look.MoveAts.Add(D.Spots.Num(), S[TEXT("moveAt")].N()); }
 			if (S.Has(TEXT("sit"))) { Look.Sits.Add(D.Spots.Num(), FVector2D(S[TEXT("sit")].N(), S[TEXT("yaw")].N())); }
 			D.Spots.Add(FVector(S[TEXT("at")][0].N(), S[TEXT("at")][1].N(), S[TEXT("at")][2].N())); // the third may be left out: on the ground
@@ -251,13 +252,36 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	}
 	if (J.Has(TEXT("wayin"))) { Look.WayIn = FVector(J[TEXT("wayin")][0].N(), J[TEXT("wayin")][1].N(), 0).GetSafeNormal(); }
 	Look.Until = J[TEXT("until")].S();
-	for (const FWRJ& B : J[TEXT("dry")].Arr) { Look.Dry.Add(FBox(D.Origin + FVector(B[0].N(), B[1].N(), B[2].N()), D.Origin + FVector(B[3].N(), B[4].N(), B[5].N()))); }
-	D.Shots.Reset();
-	for (const FWRJ& S : J[TEXT("shots")].Arr)
+	Look.Then = J[TEXT("then")].S();
+	for (const FString& Id : J[TEXT("only")].Strings()) { Look.Only.Add(Id); }
+	Look.bNoBodies = J[TEXT("nobodies")].B();
+	if (J.Has(TEXT("playerseat")))
 	{
-		FWRShot Shot;
-		Shot.Pos = ScVec(S[TEXT("from")]); Shot.Look = ScVec(S[TEXT("look")]); Shot.FOV = ScNum(S, TEXT("fov"), 55.f);
-		D.Shots.Add(Shot);
+		const FWRJ& P = J[TEXT("playerseat")];
+		Look.bPlayerSeat = true;
+		Look.PlayerSeatAt = ScVec(P[TEXT("at")]);
+		Look.PlayerSeatRot = FRotator(ScNum(P, TEXT("pitch"), 0.f), ScNum(P, TEXT("yaw"), 0.f), ScNum(P, TEXT("roll"), 0.f));
+	}
+	for (const FWRJ& B : J[TEXT("dry")].Arr) { Look.Dry.Add(FBox(D.Origin + FVector(B[0].N(), B[1].N(), B[2].N()), D.Origin + FVector(B[3].N(), B[4].N(), B[5].N()))); }
+	const auto Film = [](const FWRJ& List, TArray<FWRShot>& Out)
+	{
+		Out.Reset();
+		for (const FWRJ& S : List.Arr)
+		{
+			FWRShot Shot;
+			Shot.Pos = ScVec(S[TEXT("from")]); Shot.Look = ScVec(S[TEXT("look")]); Shot.FOV = ScNum(S, TEXT("fov"), 55.f);
+			Out.Add(Shot);
+		}
+	};
+	Film(J[TEXT("shots")], D.Shots);
+	if (J.Has(TEXT("long")))
+	{
+		const FWRJ& L = J[TEXT("long")];
+		Look.bLong = true;
+		Look.CarAt[0] = D.CarPos; Look.CarTurn[0] = D.CarYaw; Look.ShotsFor[0] = D.Shots;
+		Look.CarAt[1] = FVector(L[TEXT("car")][TEXT("at")][0].N(), L[TEXT("car")][TEXT("at")][1].N(), 0);
+		Look.CarTurn[1] = ScNum(L[TEXT("car")], TEXT("yaw"), 0.f);
+		Film(L[TEXT("shots")], Look.ShotsFor[1]);
 	}
 
 	if (J.Has(TEXT("set"))) { TMap<FString, USceneComponent*> Named; BuildSet(J[TEXT("set")], R, true, Named); } // written like the set of an intro

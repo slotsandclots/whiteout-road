@@ -972,6 +972,7 @@ UStaticMeshComponent* AWRDirector::AddPuff(USceneComponent* Parent, const FVecto
 
 void AWRDirector::ApplyStage()
 {
+	FitToCar(CurStage);
 	const FWRStageDef& D = Stages[CurStage];
 	if (CarRoot)
 	{
@@ -992,7 +993,10 @@ void AWRDirector::PlacePeople()
 	const TArray<FString> All = Game->GetAllCompanionIds();
 	const bool bHasCar = ShowsCar() && CarSeats.Num() > 0;
 	const bool bAtWreck = CurStage == TEXT("bus_wreck") || Game->GetPhase() == TEXT("opening");
-	if (LastPlaceStage != CurStage || CurCine != TEXT("death")) { FigDown.Reset(); }
+	// whoever died here lies here until the others go somewhere else, or another day comes
+	const bool bKeepDown = LastPlaceStage == CurStage && (CurCine == TEXT("death") || (RealSets.Contains(CurStage) && FigDownDay == Game->GetDay()));
+	if (!bKeepDown) { FigDown.Reset(); }
+	FigDownDay = Game->GetDay();
 	LastPlaceStage = CurStage;
 
 	auto Seat = [&](USceneComponent* Fig, int32 SeatIndex)
@@ -1033,11 +1037,11 @@ void AWRDirector::PlacePeople()
 		const FSceneLook* Look = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
 		const bool bLeftLying = Look && Look->bPinned && Game->IsPinned(All[i]); // nobody freed them: they are still there while you load the car
 		// caught where this place does not show it (under the floor, in a buried bus): only heard, until somebody frees them
-		const bool bOutOfSight = Look && RealSets.Contains(CurStage) && !Look->bPinned && Game->IsPinned(All[i]);
+		const bool bOutOfSight = Look && RealSets.Contains(CurStage) && ((!Look->bPinned && Game->IsPinned(All[i])) || (Look->Only.Num() && !Look->Only.Contains(All[i])));
 		if (bOutOfSight) { Fig->SetVisibility(false, true); continue; }
 		if (!Present.Contains(All[i]) && !bLeftLying)
 		{
-			const bool bFell = CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !D.bSeated;
+			const bool bFell = !(Look && Look->bNoBodies) && CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !D.bSeated;
 			if (bFell || FigDown.Contains(All[i]))
 			{
 				if (!FigDown.Contains(All[i]))
