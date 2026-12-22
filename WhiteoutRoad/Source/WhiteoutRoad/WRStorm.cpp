@@ -170,11 +170,11 @@ return lies * smoothstep(0.0, 0.12, Much) * 0.93;
 )");
 
 	/** Still compiling, or it never will. The name of what it asks for has changed between engine versions. */
-	template<class T> bool StNotReady(T* Mat)
+	template<class T> bool StNotReady(T* Mat, bool& bAsked)
 	{
 		if constexpr (requires { Mat->IsCompilingOrHadCompileError(GMaxRHIFeatureLevel); }) { return Mat->IsCompilingOrHadCompileError(GMaxRHIFeatureLevel); }
 		else if constexpr (requires { Mat->IsCompilingOrHadCompileError(GMaxRHIShaderPlatform); }) { return Mat->IsCompilingOrHadCompileError(GMaxRHIShaderPlatform); }
-		else { return false; }
+		else { bAsked = false; return false; }
 	}
 
 	struct FStPlug { FName Name; UMaterialExpression* From; };
@@ -490,8 +490,8 @@ void AWRDirector::TickSettled(float Dt, const TArray<FBox>& Rooms, bool bCut)
 		if (SnowBus.IsValid()) { const FVector In = Bus.InverseTransformPosition(At); bIn = bIn || (FMath::Abs(In.X) < 575.0 && FMath::Abs(In.Y) < 140.0 && In.Z > 0.0 && In.Z < 300.0); }
 		const float Most = bIn ? 0.f : Full * FMath::Clamp(SnowAmount * 1.2f, 0.f, 1.f);
 		const float Was = S.Much;
-		// whoever is already out there when the picture opens has been for a while
-		S.Much = bNew ? Most * 0.7f : FMath::FInterpConstantTo(S.Much, Most, Step, S.Much < Most ? 0.002f : 0.03f);
+		// whoever is already out there when the picture opens has been for a while, and nobody loses snow at a cut
+		S.Much = bNew ? FMath::Clamp(S.Much, Most * 0.7f, Most) : FMath::FInterpConstantTo(S.Much, Most, Step, S.Much < Most ? 0.002f : 0.03f);
 		if (S.Much > 0.f && !S.bOn) { S.bOn = true; C->SetOverlayMaterial(SettledMat); }
 		if (S.bOn && S.Much != Was) { C->SetCustomPrimitiveDataFloat(0, S.Much); }
 	}
@@ -523,15 +523,20 @@ bool AWRDirector::TickStorm(float Dt, bool bRoom, const FLinearColor& Air)
 	if (!bStormReady && StormParts.Num() && Clock > StormAsk)
 	{
 		StormAsk = Clock + 1.f;
-		bool bWait = false;
+		bool bWait = false, bAsked = true;
 #if WITH_EDITOR
 		TArray<UMaterial*> Mats;
 		for (UMaterialInstanceDynamic* Mid : StormMids) { Mats.AddUnique(Mid->GetMaterial()); }
 		if (PlumeMid) { Mats.AddUnique(PlumeMid->GetMaterial()); }
 		if (SettledMat) { Mats.AddUnique(SettledMat->GetMaterial()); }
-		for (UMaterial* Mat : Mats) { bWait = bWait || StNotReady(Mat); }
+		for (UMaterial* Mat : Mats) { bWait = bWait || StNotReady(Mat, bAsked); }
 #endif
-		if (!bWait) { bStormReady = true; UE_LOG(LogWhiteout, Display, TEXT("Storm: the shaders are good.")); }
+		if (!bWait)
+		{
+			bStormReady = true;
+			if (bAsked) { UE_LOG(LogWhiteout, Display, TEXT("Storm: the shaders are good.")); }
+			else { UE_LOG(LogWhiteout, Warning, TEXT("Storm: this engine cannot be asked whether the shaders compiled. The new snow is on, unchecked.")); }
+		}
 		else if (Clock > 60.f && !bStormTold) { bStormTold = true; UE_LOG(LogWhiteout, Warning, TEXT("Storm: a shader is missing or did not compile. The old snow stays.")); }
 	}
 	const bool bOn = bStormReady && bLookReal && StormParts.Num() > 0 && Camera && Tune(TEXT("look.newstorm"), 1.f) > 0.5f;
