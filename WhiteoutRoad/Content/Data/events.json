@@ -8046,15 +8046,31 @@
               "@met Both hands. On three.",
               "@you Car's across. Let go and run. Run!",
               "@actor Jump! I've got your hand!",
-              "@you {actor}, the edge! Get back from the edge!",
-              "@you It's just the glove. I've only got the glove."
+              {
+                "if": {
+                  "actorChild": true
+                },
+                "text": [
+                  "@you {actor}, the edge! Get back from the edge!",
+                  "@you It's just the glove. I've only got the glove."
+                ]
+              },
+              {
+                "if": {
+                  "actorChild": false
+                },
+                "text": [
+                  "@you {actor}, the deck! It's coming back up! Get off the edge!",
+                  "@you I've got your hand. I've still got your hand."
+                ]
+              }
             ],
-            "see": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. {cross} {actor} has come back to the edge to catch you, and does. Then the edge goes. You are lying on the road with an empty glove in your hand.",
+            "see": "With two of you on the handle the car is over in no time.{ride} Then you both let go, and run, and jump. {cross} {actor} has come back to the edge to catch you, and does. An adult: the edge of the rising deck catches {actor}. One short, clear shot, then only the faces in the car. A child: nothing is shown. The edge goes, and you are lying on the road with an empty glove in your hand.",
             "fx": [
               {
                 "op": "kill",
                 "who": "actor",
-                "line": "Came back to the edge at the Narrows to catch you, and went in."
+                "line": "Came back to the edge at the Narrows to catch you. Did not get back."
               },
               {
                 "op": "morale",
