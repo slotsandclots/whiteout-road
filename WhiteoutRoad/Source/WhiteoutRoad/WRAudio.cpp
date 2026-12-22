@@ -367,6 +367,16 @@ void UWRAudio::PlayOnce(FName Sound, float Volume)
 	if (Track.IsValid()) { Track->Pos[Channel] = 0; }
 }
 
+void UWRAudio::StopOnce()
+{
+	for (int32 Channel = Sfx0; Channel < Feeds.Num(); ++Channel)
+	{
+		FScopeLock Guard(&Feeds[Channel]->Lock);
+		Feeds[Channel]->Data.Reset();
+		Feeds[Channel]->Pos = 0;
+	}
+}
+
 float UWRAudio::PlayVoice(const FString& WavPath)
 {
 	TArray<uint8> File;
