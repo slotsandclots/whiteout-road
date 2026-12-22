@@ -234,6 +234,8 @@ void AWRDirector::NewRun()
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();
 	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
+	const FWRJ& Guest = Game->GetGuest(); // and whoever can be met on the road
+	if (!Guest.IsNull()) { NameToId.Add(Guest[TEXT("short")].S().ToLower(), Guest[TEXT("id")].S()); }
 	ClearSeqProps();
 	// nothing of the last run's sequence may leak into this one: a skipped line would hold up the first line here, and still be on screen
 	Seq.Reset();

@@ -61,5 +61,5 @@ console.log('endings:', results, 'avg companions on arrival:', (alive / (results
 console.log('events never seen:', data.events.filter(e => !seenEvents[e.id]).map(e => e.id));
 console.log('special:', seenEvents.x_empty_tank, seenEvents.x_last_resort, '(empty tank in', (100 * (seenEvents.x_empty_tank || 0) / runs).toFixed(0) + '% of runs)');
 console.log('scavenging: sites per run', (scav.sites / runs).toFixed(2), 'pickups per site', (scav.found / (scav.sites || 1)).toFixed(1), 'carried per site', (scav.carried / (scav.sites || 1)).toFixed(1));
-console.log('epilogues never seen:', new Game(data, 1, openingId).D.companions.flatMap(c => c.epilogues.map(e => e.id)).filter(id => !epi[id]));
+console.log('epilogues never seen:', new Game(data, 1, openingId).D.crew.flatMap(c => c.epilogues.map(e => e.id)).filter(id => !epi[id]));
 console.log('text problems:', problems.size); [...problems].slice(0, 25).forEach(p => console.log('  ', p));

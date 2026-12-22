@@ -8269,6 +8269,12 @@
         "text": [
           "@left You turned me off."
         ]
+      },
+      {
+        "mark": "guestLeft",
+        "text": [
+          "@left You slowed down. I saw you slow down."
+        ]
       }
     ]
   },

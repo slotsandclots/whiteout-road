@@ -106,6 +106,14 @@
      ]
     },
     {
+     "name": "Somebody on the road",
+     "note": "One person from another opening can be met in each run.",
+     "knobs": [
+      {"label": "How often you meet them", "path": "config/guest/weight", "min": 0, "max": 40, "step": 1},
+      {"label": "Chance they are not who they were", "path": "config/guest/over", "min": 0, "max": 1, "step": 0.05}
+     ]
+    },
+    {
      "name": "Second stop before dark",
      "note": "Offered after the day's stop, unless you came back late.",
      "knobs": [

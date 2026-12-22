@@ -153,6 +153,8 @@ public:
 	/** This run's opening and its crew. Only valid once a run has started. */
 	const FWRJ& GetOpening() const { return *OpeningData; }
 	const FWRJ& GetCrew() const { return *CrewData; }
+	/** Somebody from another opening who can be met on the road in this run, or Null. */
+	const FWRJ& GetGuest() const { return Guest; }
 	/** The data-file wording (with its {tokens}) of a paragraph on screen, or empty if it had none to fill in. */
 	FString FindTemplate(const FString& Shown) const;
 	/** A text of the data files as paragraphs: who speaks is settled, a line nobody can say is left out. */
@@ -203,6 +205,8 @@ private:
 	// both point into D, which never changes once loaded
 	const FWRJ* OpeningData = nullptr;
 	const FWRJ* CrewData = nullptr;
+	/** Laid together from the crew of their own opening and config.json. */
+	FWRJ Guest;
 	FString OpeningId;
 	uint32 Seed = 1;
 	uint32 RngState = 1;
@@ -323,7 +327,11 @@ private:
 
 	bool Test(const FWRJ& Cond, const FWRCtx& Ctx) const;
 	bool TestRes(const FWRJ& ResCond) const;
-	const FWRJ& CompJ(const FString& Id) const { return GetCrew().FindId(Id); }
+	const FWRJ& CompJ(const FString& Id) const { return !Guest.IsNull() && GuestId() == Id ? Guest : GetCrew().FindId(Id); }
+	const FString& GuestId() const { return Guest[TEXT("id")].S(); }
+	void DrawGuest();
+	void SetGuest(const FWRJ& G);
+	void Welcome(const FString& Id, TArray<FString>& Notes);
 	TArray<FString> Hidden() const;
 	FString ClashWith(const FString& Id) const;
 	TArray<FString> CanReturn() const;

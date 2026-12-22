@@ -19,7 +19,7 @@ for (const [id, o] of Object.entries(data.openings)) {
   need(o, ['id', 'title', 'stage', 'cinematic', 'firstClick', 'survivors', 'carReveal', 'salvage', 'boarding', 'lastLook'], w);
   if (o.id !== id) errs.push(w + ': id does not match the file name');
   if (!ids('stages').includes(o.stage)) errs.push(`${w}: stage ${o.stage} is not in config.json`);
-  const crew = new Game(data, 1, id).D.companions; const crewIds = crew.map(c => c.id);
+  const crew = new Game(data, 1, id).D.crew; const crewIds = crew.map(c => c.id);
   const freed = [...o.salvage.options.map(x => x.frees), ...(o.dilemma ? o.dilemma.choices.flatMap(x => x.frees || []) : [])].filter(Boolean);
   if (crew.length < 5 || crew.length > 7) errs.push(`${w}: crew should be 5 to 7 people`);
   for (const c of crew) {

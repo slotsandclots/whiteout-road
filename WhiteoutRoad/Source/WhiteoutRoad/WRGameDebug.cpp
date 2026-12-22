@@ -68,7 +68,7 @@ void UWRGame::DebugLeave(const FString& Id)
 	Party.Remove(Id);
 	Guards.Remove(Id);
 	if (Pn->bAlive) { Behind.AddUnique(Id); }
-	Ledger.Add({ Pn->Name, CompJ(Id)[TEXT("ledgerLeft")].S() });
+	Ledger.Add({ Pn->Name, Fmt(CompJ(Id)[TEXT("ledgerLeft")].S(), FWRCtx()) });
 }
 
 bool UWRGame::DebugJoin(const FString& Id)
@@ -203,6 +203,21 @@ void UWRGame::DebugMeet(const FWRJ& E)
 		else if (K == TEXT("moraleMax")) { Morale = FMath::Min(Morale, V.I()); }
 		else if (K == TEXT("minCompanions")) { while (Comps().Num() < V.I() && JoinSome([](const FWRJ&) { return true; })) {} }
 		else if (K == TEXT("camp")) { Camp = V[0].S(); }
+		else if (K == TEXT("guest"))
+		{
+			// not met yet, whoever was drawn for this run. Somebody of this opening's own crew cannot be a guest
+			const FWRJ& G = D->Config[TEXT("guest")][TEXT("people")].FindId(V.S());
+			if (G.IsNull() || !GetCrew().FindId(V.S()).IsNull()) { continue; }
+			if (Party.Contains(V.S())) { DebugLeave(V.S()); }
+			Behind.Remove(V.S());
+			if (OneOver == V.S()) { OneOver.Reset(); OverWhere.Reset(); }
+			if (LeftOver == V.S()) { LeftOver.Reset(); }
+			if (GuestId() != V.S()) { DebugLeave(GuestId()); Behind.Remove(GuestId()); People.Remove(GuestId()); }
+			SetGuest(G);
+			People.Add(V.S(), NewPerson(V.S(), Guest[TEXT("short")].S(), Guest[TEXT("name")].S(), Guest[TEXT("skill")].S(), Guest[TEXT("flaw")].S()));
+			const FString Name = P(V.S()).Name;
+			Ledger.RemoveAll([&Name](const FWRLedgerLine& L) { return L.Name == Name; });
+		}
 		else if (K == TEXT("secret") && !Hidden().Num())
 		{
 			for (const FString& Id : Comps()) { if (CompJ(Id)[TEXT("secret")].Truthy()) { P(Id).Flags.Remove(TEXT("known")); break; } }
@@ -244,6 +259,7 @@ bool UWRGame::DebugEvent(const FString& Id)
 	if (!E) { return false; }
 	DebugReady();
 	DebugMeet(*E);
+	if ((*E)[TEXT("meets")].S() == TEXT("guest") && (*E)[TEXT("if")][TEXT("guest")].S() != GuestId()) { return false; } // one of this opening's own people
 	const FString& Deck = (*E)[TEXT("deck")].S();
 	const FWRJ& Types = (*E)[TEXT("if")][TEXT("nodeType")];
 	const FThen ToStop = [this]() { if (!Over.IsEmpty()) { EndFail(); } else { Stop(); } };
