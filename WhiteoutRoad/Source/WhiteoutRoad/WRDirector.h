@@ -192,6 +192,8 @@ public:
 	/** Lower-case short name -> companion id, for working out who speaks. */
 	const TMap<FString, FString>& GetNameMap() const { return NameToId; }
 	FString GetSpeakerLabel(const FString& SpeakerId) const;
+	/** Text as it is printed in the log and on the ending: "@walt Words." becomes "Walt: Words.". */
+	FString GetReadable(const FString& Text) const;
 	FLinearColor GetSpeakerColor(const FString& SpeakerId) const;
 	/** A title card or a staged sequence is on screen: the HUD waits. */
 	bool IsBusy() const { return CardTime >= 0.f || Seq.IsValid(); }

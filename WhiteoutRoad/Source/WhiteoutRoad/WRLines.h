@@ -10,7 +10,8 @@
  *    whoever the line is about. Narration and dialogue with the same words get different ids.
  *  - A line whose words change at runtime ({actor}, {names}, ...) also has a Variant: a hash of the final words.
  *    The game looks for <Id>_<Variant>.wav first, then <Id>.wav.
- *  - Speaker is "narrator", "player", a companion id, or "unknown" when the text does not say who is talking.
+ *  - Speaker is "narrator", "player", a companion id, a stranger from config.json "speakers", or "unknown" when the text does not say who is talking.
+ *  - A paragraph marked "@walt Words." is one line, spoken by that person, with the id of the words alone. "# Words." is silent.
  */
 struct FWRScreen;
 
@@ -35,6 +36,9 @@ namespace WRLines
 	/** Place names from the map, so a line that only differs by where you are keeps one id. Set once at startup. */
 	void SetPlaces(const TArray<FString>& Names);
 
+	/** The words of a paragraph without its mark. OutSpeaker: who says it, "#" if it is silent, empty if it had no mark. */
+	FString Unmark(const FString& Paragraph, FString& OutSpeaker);
+
 	/** Eight hex digits, the same on every machine. */
 	FString Hash(const FString& Text);
 
@@ -49,7 +53,7 @@ namespace WRLines
 
 	/**
 	 * What the ending reads aloud at each step: 0 is the opening paragraphs, then one step per piece that the
-	 * ending screen brings in (ledger intro, each name, each epilogue, the last word). Empty for a step with no words.
+	 * ending screen brings in (each epilogue, the last word). Empty for a step with no words: the ledger is read, not heard.
 	 */
 	TArray<FString> EndingParas(const FWRScreen& S, int32 Step);
 	int32 EndingSteps(const FWRScreen& S);

@@ -3,29 +3,45 @@
   "title": "The Wreck",
   "stage": "bus_wreck",
   "cinematic": [
-    "Evacuation Route 9, the mountain section. Forty-one people on a county bus with the heater on full and the radio telling everyone to stay calm.",
-    "The snow thickens until the headlights are two solid white bars. The driver says something short. The bus begins to turn, slowly, in a way buses should not.",
-    "Black. A high, thin ringing.",
-    "You are hanging sideways in your seat belt. Glass ticks. Somewhere below you a hazard light is still blinking, orange on the snow.",
-    "You get the belt off and climb out through the windscreen. The cold takes your breath away. Nobody is talking."
+    "@toby Is it always like this up here?",
+    "@irene Forty winters, hon. No. Not like this.",
+    "@dale He's going too fast.",
+    "@walt Hold on! Everybody, hold on!",
+    "@mara Hey. You, in the belt. Can you feel your hands? Good. Then unclip it, and come on."
   ],
   "firstClick": "Look around",
   "survivors": {
-    "intro": "Most of the shapes you climbed past did not move. Six did.",
-    "after": "Through the torn side of the bus, down the slope: headlights. A vehicle off the road, engine still running."
+    "intro": [
+      "@you Seven of us, with the driver. Out of forty-one."
+    ],
+    "after": [
+      "@you Those headlights haven't moved. The engine's running. That's a car."
+    ]
   },
-  "carReveal": "You slide down to it. {carDesc} The keys are in it. Not everyone is going to fit.",
+  "carReveal": [
+    "@you It runs. The keys are in it. It won't take all of us.",
+    "@dale There's one ferry left. Port Ansel, four days from now. Miss it, and that's it.",
+    "# {carDesc}"
+  ],
   "salvage": {
     "actions": 5,
     "lurchAfter": 3,
-    "intro": "Behind you the bus groans and shifts an arm's length toward the drop. There is time to do a few things. Not all of them.",
-    "lurch": "Metal shrieks. The bus slides a full length downhill and stops with its nose over the edge. Whatever you do next, do it fast.",
+    "intro": [
+      "@mara The bus is moving.",
+      "@you Then we take what we can, and we're quick."
+    ],
+    "lurch": [
+      "@dale She's going! The nose is over the edge!",
+      "@you One more. Quickly!"
+    ],
     "options": [
       {
         "id": "luggage",
         "label": "Search the luggage hold",
         "cost": 1,
-        "text": "Suitcases, burst open. Under the clothes: tins, crackers, a child's lunchbox.",
+        "text": [
+          "@you Tins. Crackers. That's a child's lunchbox. Take it."
+        ],
         "fx": [
           {
             "op": "res",
@@ -43,7 +59,10 @@
         "id": "driver",
         "label": "Pull the driver free",
         "cost": 2,
-        "text": "It takes both hands and a long minute. The steering column lets go of his legs all at once and he comes out swearing, alive.",
+        "text": [
+          "@you On three. It's going to hurt.",
+          "@walt Just do it. Do it! Ah! Oh, that's my legs. Those are my legs. Thank you."
+        ],
         "frees": "walt",
         "fx": []
       },
@@ -51,7 +70,9 @@
         "id": "firstaid",
         "label": "Grab the first-aid kit",
         "cost": 1,
-        "text": "The green box is still clipped by the door. Inside, everything is in its place.",
+        "text": [
+          "@you First-aid box. It's still clipped by the door. Nobody's touched it."
+        ],
         "fx": [
           {
             "op": "res",
@@ -64,7 +85,9 @@
         "id": "crate",
         "label": "Break open the relief crate",
         "cost": 1,
-        "text": "Stencilled EVAC SUPPLY. The lid splits on the third kick. Water, mostly, and ration bars.",
+        "text": [
+          "@you \"Evac supply.\" One more kick. There. Water, and ration bars."
+        ],
         "fx": [
           {
             "op": "res",
@@ -82,7 +105,9 @@
         "id": "siphon",
         "label": "Siphon the bus tank",
         "cost": 1,
-        "text": "A length of washer hose and a mouthful of petrol. The cans fill slower than you would like.",
+        "text": [
+          "@you Ugh. Gas. It's coming. Hold the can still."
+        ],
         "fx": [
           {
             "op": "res",
@@ -95,7 +120,9 @@
         "id": "tools",
         "label": "Strip the blankets and the tool locker",
         "cost": 1,
-        "text": "Grey emergency blankets, a jack handle, wire, a roll of tape.",
+        "text": [
+          "@you Blankets. Jack handle. Wire, tape. That'll all fit under my arm."
+        ],
         "fx": [
           {
             "op": "res",
@@ -112,7 +139,10 @@
         "id": "radio",
         "label": "Try the driver's radio",
         "cost": 1,
-        "text": "Static, then a looped voice: the last ferry leaves Port Ansel at dawn, four days from now. It lists which stops on the coast road still have fuel.",
+        "text": [
+          "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
+          "@you So it's true. Somebody write those stops down."
+        ],
         "fx": [
           {
             "op": "flag",
@@ -124,26 +154,45 @@
           }
         ]
       }
+    ],
+    "timeUp": [
+      "@you That's it. Leave it. She's going!"
     ]
   },
   "boarding": {
-    "intro": "They come down the slope to the car in ones and twos.",
+    "intro": [
+      "@you One at a time. Mind the slope."
+    ],
     "board": "Get in.",
     "refuse": "There's no room.",
-    "full": "The car is full. The ones still on the slope stop walking. They understand before you say anything.",
+    "full": [
+      "@you That's it. That's every seat. I'm sorry."
+    ],
     "caseChoice": {
       "take": "Get in. Bring the case.",
       "leave": "You can come. The case stays.",
       "refuse": "There's no room.",
-      "takeText": "The case goes in the boot. It takes the space of a week's water.",
-      "leaveText": "Vivian sets the case down in the snow as if it might break. She does not speak to you for an hour."
+      "takeText": [
+        "@you It weighs a ton. That's a week's water, that case.",
+        "@vivian You won't regret it."
+      ],
+      "leaveText": [
+        "@vivian I'll put it here. Gently. Please don't speak to me for a while."
+      ]
     },
     "swapKeep": "{inside} stays. {outside} doesn't come.",
     "swapOut": "Put {inside} out. {outside} gets in."
   },
   "lastLook": {
-    "someone": "You pull away. In the mirror: {names}, small and getting smaller, lit red by your tail lights. Then the snow closes and there is only the road.",
-    "noone": "You pull away. In the mirror the bus tips, very slowly, and is gone. Nobody is standing where it was.",
-    "alone": "You pull away alone. The passenger seat is empty. In the mirror: {names}, watching you go."
+    "someone": [
+      "@you Don't look in the mirror.",
+      "@you They're still standing there. {names}. They're just standing there."
+    ],
+    "noone": [
+      "@you There goes the bus. We got everybody. Everybody who was left."
+    ],
+    "alone": [
+      "@you I can still see them. {names}. All right. Just drive."
+    ]
   }
 }

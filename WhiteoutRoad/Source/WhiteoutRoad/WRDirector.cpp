@@ -323,7 +323,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 		if (P.Condition.Contains(TEXT("hurt")) || P.Condition.Contains(TEXT("critical")) || P.Condition.Contains(TEXT("wound")) || P.Condition.Contains(TEXT("weak"))) { FigHurt.Add(P.Id); }
 	}
 	FocusId.Reset();
-	bMirror = S.Stage == TEXT("bus_wreck") && S.Paras.Num() && S.Paras[0].StartsWith(TEXT("You pull away"));
+	bMirror = S.Stage == TEXT("bus_wreck") && S.Title == TEXT("The last look");
 	MirrorTime = 0.f;
 	if (bMirror && CarRoot) { CarRoot->SetVisibility(false, true); }
 	const FString Phase = Game->GetPhase();
@@ -1088,6 +1088,8 @@ void AWRDirector::PlacePeople()
 		PlaceReal(All[i], Fig, bSit ? PartyIndex + 1 : INDEX_NONE);
 	}
 	if (Hold.bEmpty) { for (const auto& Fig : Figures) { if (Fig.Value && !IsActing(Fig.Key)) { Fig.Value->SetVisibility(false, true); } } }
+	// they reached the harbour without you
+	if (Game->GetScreen().Result == TEXT("you_stayed")) { if (USceneComponent* Pl = Figures.FindRef(TEXT("player"))) { Pl->SetVisibility(false, true); } }
 	UseLook();
 }
 
@@ -1314,7 +1316,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 		for (int32 i = 0; !AutoEvent.IsEmpty() && i < 900 && Game->GetScreen().Type != EWRScreenType::Ending; ++i)
 		{
 			// -WRAutoEvent=mirror stops on the last look back at the wreck
-			if (AutoEvent == TEXT("mirror") && Game->GetScreen().Paras.Num() && Game->GetScreen().Paras[0].StartsWith(TEXT("You pull away"))) { break; }
+			if (AutoEvent == TEXT("mirror") && Game->GetScreen().Title == TEXT("The last look")) { break; }
 			if (Game->GetSeenEvents().Num() && Game->GetSeenEvents().Last() == AutoEvent && Game->GetScreen().Choices.Num() > 1) { bFoundEvent = true; break; }
 			Game->AutoStep(AutoPolicy);
 		}

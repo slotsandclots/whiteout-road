@@ -701,7 +701,10 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			float At = T + InNum(Shot, TEXT("lead"), 0.4f);
 			if (Shot.Has(TEXT("say")) && Paras.IsValidIndex(Shot[TEXT("say")].I()))
 			{
-				for (const FWRLine& L : WRLines::Split(Paras[Shot[TEXT("say")].I()].S(), FString(), NameToId)) { FWRSeqSub Sub; Sub.Line = L; Say(Sub, At); }
+				for (const FString& P : Game->Speak(Paras[Shot[TEXT("say")].I()]))
+				{
+					for (const FWRLine& L : WRLines::Split(P, Game->FindTemplate(P), NameToId)) { FWRSeqSub Sub; Sub.Line = L; Say(Sub, At); }
+				}
 			}
 			const auto Speak = [&](const FWRJ& E)
 			{

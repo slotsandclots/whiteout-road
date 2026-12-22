@@ -13,7 +13,7 @@ for (let i = 1; i <= runs; i++) {
   while (g.screen.type !== 'ending') {
     if (++guard > 500) throw new Error('stuck, seed ' + g.seed);
     const s = g.screen; steps++;
-    (s.paras || []).forEach(p => check(p, s.title)); (s.notes || []).forEach(p => check(p, s.title + ' note'));
+    (s.paras || []).forEach(p => check(p, s.title)); if (s.because) check(s.because, 'because'); (s.notes || []).forEach(p => check(p, s.title + ' note'));
     (s.choices || []).forEach(c => { check(c.label, s.title + ' choice'); if (c.hint) check(c.hint, 'hint'); });
     if (s.type === 'scene') {
       const open = s.choices.filter(c => !c.locked);
@@ -51,12 +51,12 @@ for (let i = 1; i <= runs; i++) {
     }
   }
   const e = g.screen; results[e.result] = (results[e.result] || 0) + 1; if (e.result === 'arrived') { alive += g.comps().length; ledg += e.ledger.length; }
-  e.paras.forEach(p => check(p, 'ending')); e.ledger.forEach(l => check(l.line, 'ledger ' + l.name)); (e.bad || []).forEach(p => check(p, 'bad'));
+  e.paras.forEach(p => check(p, 'ending')); e.ledger.forEach(l => check(l.line, 'ledger ' + l.name)); (e.road || []).forEach(m => { check(m.text, 'mark'); check(m.came, 'came'); }); (e.bad || []).forEach(p => check(p, 'bad'));
   e.epilogues.forEach(x => { check(x.text, 'epilogue'); epi[x.id] = (epi[x.id] || 0) + 1; });
   g.S.seen.forEach(id => seenEvents[id] = (seenEvents[id] || 0) + 1);
 }
 console.log(`${runs} runs, opening ${openingId}, policy ${policy}, ${steps} screens`);
-console.log('arrived', (100 * (results.arrived || 0) / runs).toFixed(1) + '%');
+console.log('arrived', (100 * (results.arrived || 0) / runs).toFixed(1) + '%, or you held the bridge and the car got there', (100 * (results.you_stayed || 0) / runs).toFixed(1) + '%');
 console.log('endings:', results, 'avg companions on arrival:', (alive / (results.arrived || 1)).toFixed(2), 'avg ledger:', (ledg / (results.arrived || 1)).toFixed(2));
 console.log('events never seen:', data.events.filter(e => !seenEvents[e.id]).map(e => e.id));
 console.log('special:', seenEvents.x_empty_tank, seenEvents.x_last_resort, '(empty tank in', (100 * (seenEvents.x_empty_tank || 0) / runs).toFixed(0) + '% of runs)');

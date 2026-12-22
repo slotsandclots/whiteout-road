@@ -15,6 +15,7 @@ epilogues, five ways to fail, and one bad arrival.
 | `data/` | All demo content as JSON. This is the single source of truth; the game loads it at runtime. |
 | `reference/engine.js` | The rules, as a small headless engine. The UE5 game logic is a port of this file. |
 | `reference/simulate.js` | Plays thousands of random runs to check balance and catch broken text. `node reference/simulate.js 3000 sensible` |
+| `reference/impact.js` | Measures how often a choice changes who lives and how it ends. |
 | `WhiteoutRoad/` | The UE5 project. |
 
 ## Data files
@@ -60,8 +61,12 @@ Some choices set a run flag, and a heavily weighted later event waits for it. Th
 | `r_stew` | `stew`, `stewKnown` | `n_stew`, a closing line |
 | `n_red_bag` | `redBag`, `hidBag`, `toldThem` | `r_grey_coats`, a closing line |
 
-The radio and the men are never explained; keep it that way. Crews differ by opening, so events never name a companion. A stranger's quote must not share a paragraph with `{actor}`, `{other}` or `{random}`, or the companion's voice reads it.
+The radio and the men are never explained; keep it that way. Crews differ by opening, so events never name a companion. There is no narrator: every line starts with who says it (`docs/choices.md`, Speech), and a stranger needs a name in `config.json` `speakers` and a voice in `voices.json`.
 `node reference/validate_events.js` checks the event file.
+
+### Choices that matter across a run
+
+Trust, secrets, people who come back, the last bridge and the page that shows what your choices led to: see `docs/choices.md`. The C++ has the same rules, not yet built in Unreal.
 
 ### Openings
 
@@ -75,7 +80,7 @@ One file each: `data/opening_<id>.json` (`wreck`, `avalanche`, `checkpoint`, `ho
 - `dilemma`: `{ title, text[], choices[] }`, the signature choice. A choice is `{ id, label, hint?, text, fx[] }` plus any of `car` (a car id), `frees` (list of crew ids), `lost` (`[{id, line}]`, straight to the ledger), `actions` (added to the salvage actions, may be negative), `load: false` (no random load), `cine`.
 - `loads`: `[{ id, text, fx }]`, one is picked at random when the car is shown.
 - `radio`: optional list of radio lines the opening's cinematic may play; the rules ignore it.
-- `salvage.timeUp`, `boarding.waiting` ("Still on the slope"), `survivors.next` (button), `survivors.title`, `salvage.title`: wording that differs from the wreck.
+- `salvage.timeUp`, `boarding.waiting` ("Still on the slope"), `survivors.next` (button), `survivors.title`, `salvage.title`: wording that differs from the wreck. `pinned` on somebody with `needsFreed`: what is heard when they are left trapped.
 
 ### Unlocking and the profile
 
@@ -153,7 +158,7 @@ everything said so far, **Settings** for the four volumes and the subtitles.
 
 ### Voices
 
-Every line has a stable id: an FNV-1a hash (8 hex digits) of `N|` (narration) or `D|` (speech) followed by the line as it is
+Every line has a stable id: an FNV-1a hash (8 hex digits) of `N|` (silent text without a speaker) or `D|` (speech) followed by the line as it is
 written in the data file, before names are filled in. A line with names in it also has a variant: the same hash of the final
 words. The game looks for `WhiteoutRoad/Content/Audio/VO/<speaker>/<id>_<variant>.wav`, then `<id>.wav` (mono WAV, 16-bit or IMA ADPCM).
 The voices in the repository are synthetic placeholders made by `GenerateVoices.bat`; a recording dropped over a file replaces it.

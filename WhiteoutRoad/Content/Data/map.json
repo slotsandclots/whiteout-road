@@ -28,7 +28,9 @@
         "car_heater",
         "building"
       ],
-      "desc": "A highway services island: four pumps under a sagging canopy and a shop with the shutters down.",
+      "desc": [
+        "@you Four pumps, and a shop with its shutters down."
+      ],
       "hint": "Quick. Fuel, maybe."
     },
     {
@@ -44,7 +46,9 @@
         "car_heater",
         "fire"
       ],
-      "desc": "A single-track lane between drifted fences. Out here the snow has no tyre marks in it at all.",
+      "desc": [
+        "@you Look at that. There's not one tire mark on this road."
+      ],
       "hint": "The long way round. Quieter."
     },
     {
@@ -60,7 +64,9 @@
         "car_heater",
         "building"
       ],
-      "desc": "A logging town of one main street. Half the doors are open. Half the others have been kicked in.",
+      "desc": [
+        "@you Half those doors are open. The other half got kicked in."
+      ],
       "hint": "Shops, and whoever else wants them."
     },
     {
@@ -76,7 +82,9 @@
         "car_heater",
         "cabin"
       ],
-      "desc": "A log cabin at the end of a fire road, snow to the windowsills.",
+      "desc": [
+        "@you That's a cabin. The snow's right up to the windows."
+      ],
       "hint": "Shelter. A long detour."
     },
     {
@@ -92,7 +100,9 @@
         "car_heater",
         "fire"
       ],
-      "desc": "The highway climbs onto a long concrete overpass. Vehicles sit abandoned nose to tail in the slow lane.",
+      "desc": [
+        "@you They've all just stopped. The whole slow lane. Where did everybody go?"
+      ],
       "hint": "Fast. Whatever the army left."
     },
     {
@@ -108,7 +118,9 @@
         "car_heater",
         "building"
       ],
-      "desc": "A fishing town with its back to the hills. You can smell the sea from here, and smoke.",
+      "desc": [
+        "@you Smell that? That's the sea. And something burning."
+      ],
       "hint": "Last town before the coast."
     },
     {
@@ -124,7 +136,9 @@
         "car_heater",
         "fire"
       ],
-      "desc": "A raised gravel road across frozen marsh. Reeds stick up through the ice like stubble.",
+      "desc": [
+        "@you Marsh on both sides, all frozen. Don't step off the road."
+      ],
       "hint": "Empty country. Costs fuel."
     },
     {
@@ -140,7 +154,9 @@
         "car_heater",
         "cabin"
       ],
-      "desc": "A stone house below a dead lighthouse, shutters latched against the wind.",
+      "desc": [
+        "@you That's the lighthouse. It's out. There's a house under it, though."
+      ],
       "hint": "Shelter on the cliffs."
     },
     {

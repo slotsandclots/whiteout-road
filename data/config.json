@@ -84,7 +84,21 @@
     ],
     "weakAt": 4,
     "deathAt": 6,
-    "notes": "Hunger is checked at dawn. Weak people cannot scavenge or stand watch. Anyone given less than the best-fed person loses 1 bond."
+    "notes": "# Hunger is checked at dawn. Weak people cannot scavenge or stand watch. Anyone given less than the best-fed person loses 1 bond.",
+    "warn": {
+      "full": [
+        "@actor I need a full share today. I mean it. I don't think I'll wake up tomorrow without one."
+      ],
+      "half": [
+        "@actor I've got to have something today. Anything. I won't wake up tomorrow if I don't."
+      ],
+      "fullPlayer": [
+        "@you I need a full share today. If I don't get one, I won't wake up tomorrow."
+      ],
+      "halfPlayer": [
+        "@you I've got to eat something today. If I don't, I won't wake up tomorrow."
+      ]
+    }
   },
   "health": {
     "levels": [
@@ -119,28 +133,36 @@
       "label": "Clear",
       "w": 3,
       "fuel": 0,
-      "drive": "The sky is a hard, empty blue. The road shows black through the snow in long stripes."
+      "drive": [
+        "@you Blue sky. I can actually see the road."
+      ]
     },
     {
       "id": "flurry",
       "label": "Flurries",
       "w": 3,
       "fuel": 0,
-      "drive": "Light snow slides across the windscreen. Nobody talks for the first few miles."
+      "drive": [
+        "@you It's only light snow. Keep the wipers going."
+      ]
     },
     {
       "id": "storm",
       "label": "Storm",
       "w": 2,
       "fuel": 1,
-      "drive": "Wind shoves the car sideways. The wipers lose ground with every pass."
+      "drive": [
+        "@you That wind's shoving us about. The wipers can't keep up."
+      ]
     },
     {
       "id": "whiteout",
       "label": "Whiteout",
       "w": 1,
       "fuel": 1,
-      "drive": "The world ends at the bonnet. You steer by the rumble strip."
+      "drive": [
+        "@you I can't see past the hood. I'm steering by the noise of the rumble strip."
+      ]
     }
   ],
   "cars": [
@@ -153,7 +175,7 @@
       "fuelMod": 0,
       "weatherProof": false,
       "items": [],
-      "desc": "A family minivan nosed into the ditch, child seat still strapped in the back. Seats four besides you."
+      "desc": "Family minivan. Seats four besides you."
     },
     {
       "id": "pickup",
@@ -164,7 +186,7 @@
       "fuelMod": 0,
       "weatherProof": false,
       "items": [],
-      "desc": "A crew-cab pickup with a deep bed and a cracked rear window. Seats three besides you and carries the most."
+      "desc": "Crew-cab pickup. Seats three besides you. Carries the most."
     },
     {
       "id": "cruiser",
@@ -177,7 +199,7 @@
       "items": [
         "rifle"
       ],
-      "desc": "A county cruiser, door open, light bar dead. Seats three besides you. There is a rifle in the rack and the key is on the ring."
+      "desc": "County police cruiser. Seats three besides you. Rifle in the rack."
     },
     {
       "id": "snowplow",
@@ -188,7 +210,7 @@
       "fuelMod": 1,
       "weatherProof": true,
       "items": [],
-      "desc": "A highway department plow, blade down, engine ticking. Seats two besides you and drinks fuel, but storms do not slow it."
+      "desc": "Highway snowplow. Seats two besides you. Burns more fuel. Storms do not slow it."
     }
   ],
   "skills": [
@@ -231,7 +253,11 @@
       "hook": {
         "chance": 0.35,
         "when": "afterScavenge",
-        "text": "{actor} come{s} back slow and glassy-eyed. Later you count the medicine twice.",
+        "text": [
+          "@you {actor}? Look at me. Look at my eyes.",
+          "@actor I'm just tired.",
+          "@you I've counted the medicine twice. There's one gone."
+        ],
         "fx": [
           {
             "op": "tired",
@@ -275,7 +301,9 @@
             "whiteout"
           ]
         },
-        "text": "{actor} {is} grey and shaking by the time the car door shuts.",
+        "text": [
+          "@actor I can't stop shaking. Shut the door. Please, shut the door."
+        ],
         "fx": [
           {
             "op": "hurt",
@@ -292,7 +320,10 @@
       "hook": {
         "chance": 0.35,
         "when": "afterScavenge",
-        "text": "There are crumbs on {actor}'s collar. The haul is a tin lighter than it should be.",
+        "text": [
+          "@you There's crumbs on your collar. And we're a tin short.",
+          "@actor It was a small tin."
+        ],
         "fx": [
           {
             "op": "res",
@@ -411,25 +442,153 @@
   ],
   "rules": {
     "desertion": {
-      "text": "{actor} is gone when you wake. So are two tins and a bottle. The tracks head back the way you came.",
-      "line": "Walked off into the snow before dawn on day {day}. You had given them every reason."
+      "text": [
+        "@you Where's {actor}?",
+        "@other|you Gone. So are two tins and a bottle. The tracks go back the way we came."
+      ],
+      "line": "Walked off into the snow before dawn on day {day}."
     },
     "stormScavenge": {
-      "text": "The scavengers come back caked in ice and worn out."
+      "text": [
+        "@you You're covered in ice. Sit down, all of you, before you fall down."
+      ]
     },
     "coldNight": {
-      "text": "The cold gets into the car and stays. Nobody really sleeps."
+      "text": [
+        "@you It's got into the car, the cold. I don't think anybody's sleeping."
+      ]
     },
     "cook": {
-      "text": "The cook makes it go further."
+      "text": [
+        "@you That should have taken two more tins. How do you do that?",
+        "@actor I put water in it, and I don't tell anybody."
+      ]
     },
     "medicNight": {
-      "text": "The medic sits up with {actor} through the night and keeps them from getting worse.",
-      "textPlayer": "The medic sits up with you through the night and keeps you from getting worse."
+      "text": [
+        "@you How's {actor}?",
+        "@medic I sat up all night with them. It's no better. But it's no worse."
+      ],
+      "textPlayer": [
+        "@medic Don't sit up. I've been here all night. It's no worse than it was."
+      ]
     },
     "asleepOnWatch": {
-      "text": "{actor} was already worn out. Somewhere past midnight their head goes down.",
-      "textPlayer": "You were already worn out. Somewhere past midnight your head goes down."
-    }
+      "text": [
+        "@you {actor}? Are you awake? You're supposed to be on watch."
+      ],
+      "textPlayer": [
+        "@you I'm awake. I'm just resting my eyes. I'm awake."
+      ]
+    },
+    "because": "Day {n}. {line}",
+    "trust": {
+      "nearAt": 2,
+      "apartAt": -2,
+      "near": [
+        "@actor Over here. I kept your place."
+      ],
+      "apart": [
+        "@you {actor}? Why are you sleeping right over there?",
+        "@actor I'm fine here."
+      ]
+    },
+    "mutinyWarning": [
+      "@you You all stopped talking. Which one of you has got my car key?",
+      "@you Nobody? Nobody's going to say?"
+    ]
+  },
+  "lines": {
+    "note": "Sentences the game puts together itself. A string, or an array of lines that start with who speaks (docs/choices.md, Speech). {actor} is who it is about; other is somebody else in the car.",
+    "starved": [
+      "@you {actor}? Come on. Breakfast. {actor}?",
+      "@other|you They're cold. They've been cold for hours. It's because there wasn't enough."
+    ],
+    "diedFever": [
+      "@you {actor}? Wake up.",
+      "@other|you It was the fever. We never gave them anything for it."
+    ],
+    "diedWound": [
+      "@you {actor}? Wake up.",
+      "@other|you It was the wound. We never treated it."
+    ],
+    "worse": [
+      "@actor It's worse this morning. I'm not making a fuss. I think I need medicine."
+    ],
+    "worseYou": [
+      "@you It's worse this morning. I need medicine. I can't leave it another night."
+    ],
+    "weather": "# Weather: {what}.",
+    "repaired": [
+      "@you Pass me the wire. That'll hold. For a bit, that'll hold."
+    ],
+    "tooMuch": "# That would take {food} food and {water} water. You have {haveFood} and {haveWater}.",
+    "fedLess": [
+      "@actor No, you all go ahead. I'll just watch."
+    ],
+    "promiseKept": [
+      "@actor That's a full share. You said you would, and you did."
+    ],
+    "promiseBroken": [
+      "@actor Is this it? You promised me."
+    ],
+    "leastShare": [
+      "@other You've given yourself the least. Don't think I didn't see."
+    ],
+    "whereNext": "# Fuel: {fuel}. Where next?",
+    "drift": [
+      "@you I'm awake! That's the shoulder. I shut my eyes for one second. Something's bent underneath."
+    ],
+    "lastLeg": [
+      "@you That's the last of the food gone. It doesn't matter. {goal} is two hours away."
+    ],
+    "lastLegFuel": "# Fuel: {fuel}. The last leg takes {cost}.",
+    "whoGoes": "# Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
+    "nobodyGoes": [
+      "@you Nobody's going in. Lock the doors. We'll watch it from here until the light goes."
+    ],
+    "whereSleep": "# {place}. The light is going. Where do you sleep?",
+    "frailSick": [
+      "@actor It's only a cough. Am I hot? I feel hot."
+    ],
+    "whoWatches": "# Who stays awake? Whoever stands watch is worn out tomorrow. Nobody on watch means nobody sees what is coming.",
+    "salvageTime": "# Time for {n} more things.",
+    "salvageTimeOne": "# Time for 1 more thing.",
+    "salvageOver": [
+      "@you That's it. There's no more time. Leave it!"
+    ],
+    "seatsLeft": "# Seats left: {n}. {waiting}: {names}.",
+    "seatsLeftLast": "# Seats left: {n}. Nobody else is waiting."
+  },
+  "speakers": {
+    "driver": "Man in the cab",
+    "volunteer": "Volunteer",
+    "farmer": "Farmer",
+    "hatchet": "Woman at the cabin",
+    "feeman": "Man from the trees",
+    "market_father": "Father",
+    "market_mother": "Mother",
+    "flare": "Man with the flare",
+    "soldier": "Soldier",
+    "crew": "Road crew",
+    "stew_a": "First man",
+    "stew_b": "Second man",
+    "coat": "Man in the long coat",
+    "standing": "Man in the field",
+    "grey": "Man in the grey coat",
+    "raider": "Raider",
+    "mother": "Woman",
+    "boy": "Boy",
+    "ribbon_a": "Voice",
+    "ribbon_b": "Second voice",
+    "face": "Man at the window",
+    "redbag": "Man with the red bag",
+    "trucker": "Truck driver",
+    "old_patient": "Old man",
+    "marshal": "Marshal",
+    "passenger": "Passenger",
+    "harbour": "Loudspeaker",
+    "radio": "Radio",
+    "stranger_woman": "Woman"
   }
 }

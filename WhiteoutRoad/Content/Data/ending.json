@@ -1,31 +1,62 @@
 {
   "arrival": {
     "stage": "coast",
-    "open": "Port Ansel, first light. A grey harbour, floodlights still burning, a white ferry with its ramp down and a queue that winds back up the hill between oil-drum fires.",
+    "open": [
+      "@harbour Welcome to Port Ansel. Join the line on the hill. Have your names ready.",
+      "@you That's the ferry. It's still here."
+    ],
     "car": {
+      "minivan": [],
+      "pickup": [],
+      "cruiser": [],
+      "snowplow": []
+    },
+    "condition": [
+      [
+        "@you Three cylinders. Just to the gate. There. You can stop now."
+      ],
+      [
+        "@you One headlight and no mirrors. We made it, though. Look at the state of you."
+      ],
+      [
+        "@you It's dented, it's filthy, and it still goes straight."
+      ],
+      [
+        "@marshal Did you come by the mountain? In that? There's hardly a mark on it."
+      ]
+    ],
+    "seats": {
+      "alone": [
+        "@marshal Just you?",
+        "@you Just me.",
+        "@marshal Is that seat for somebody?"
+      ],
+      "few": [
+        "@marshal How many? And those seats? Were they always empty?",
+        "@you No."
+      ],
+      "full": [
+        "@marshal Every seat full. You know how often I see that? Go on. Go on through."
+      ]
+    },
+    "promisedDriver": [
+      "@you There's a truck, on the highway. There's a man in the cab. I said I'd tell you where he is.",
+      "@marshal Which mile? Hold on, I'll write it on my hand."
+    ],
+    "close": [
+      "@you That's the engine off. Somebody has to open a door."
+    ],
+    "see": {
       "minivan": "The minivan comes down the hill road with its sliding door tied shut with a belt.",
       "pickup": "The pickup comes down the hill road with snow packed a foot deep in the bed.",
       "cruiser": "The cruiser comes down the hill road, light bar dark, and for a moment the crowd at the gate parts for it out of habit.",
       "snowplow": "The plow comes down the hill road with its blade up, pushing a bow wave of slush ahead of it."
-    },
-    "condition": [
-      "It is running on three cylinders and trailing something. It makes the gate and dies there for good.",
-      "One headlight, no mirrors, a door that has not closed properly since the second day.",
-      "It is dented and filthy and still pulling straight.",
-      "Apart from the dirt, you would not know where it had been."
-    ],
-    "seats": {
-      "alone": "There is one person in it. The passenger seat has a folded blanket on it, and nothing else.",
-      "few": "A marshal with a clipboard looks in at {names}, and then at the empty seats, and writes something down.",
-      "full": "A marshal with a clipboard counts heads through the glass: {names}. Every seat is filled. He raises his eyebrows and waves you on."
-    },
-    "promisedDriver": "At the gate you tell a marshal about a lorry on the highway and the man in its cab. She writes the mile marker on the back of her hand.",
-    "close": "The engine stops. For a moment nobody opens a door."
+    }
   },
   "ledger": {
     "title": "The ledger",
     "intro": "Everyone this road touched who is not on the ferry.",
-    "empty": "No names. Nobody was left behind. It will almost never happen again.",
+    "empty": "No names.",
     "you": "You. {line}"
   },
   "epiloguesTitle": "After",
@@ -34,41 +65,77 @@
       "if": {
         "flag": "ate"
       },
-      "text": "You are given a cot and a number like everyone else. You eat what is put in front of you. Some nights you get as far as the mess tent door and then find you have somewhere else to be."
+      "text": [
+        "@you No, I've eaten. Thank you. I've already eaten."
+      ]
+    },
+    {
+      "if": {
+        "flag": "cameBack"
+      },
+      "text": [
+        "@you You can let go of my sleeve now.",
+        "@you No. All right. You don't have to."
+      ]
+    },
+    {
+      "if": {
+        "flag": "leftFriend",
+        "minCompanions": 1
+      },
+      "text": [
+        "@you There's still a light on over there. In the hut. I thought it'd be out by now."
+      ]
     },
     {
       "if": {
         "maxCompanions": 0
       },
-      "text": "You board alone. On deck a stranger asks whether you came down the mountain road and who you were travelling with. You say the weather was bad, and leave it at that."
+      "text": [
+        "@passenger Did you come down the mountain road? Who were you with?",
+        "@you The weather was bad."
+      ]
     },
     {
       "if": {
         "ledgerMax": 0
       },
-      "text": "You board last, after the others. There is nobody to count on your fingers. You count them anyway."
+      "text": [
+        "@you That's everybody. I've counted twice. There's nobody missing. I'll just count again."
+      ]
     },
     {
       "if": {
         "flag": "stewKnown"
       },
-      "text": "There is hot food on the ferry. Somebody hands you a bowl and tells you to get it down you. You carry it out on deck and stand there with it until it stops steaming, and then you put it over the side, bowl and all."
+      "text": [
+        "@passenger Here, it's hot. It's stew. Get it down you.",
+        "@you Thank you. I'm just going to take it outside."
+      ]
     },
     {
       "if": {
         "flag": "toldThem"
       },
-      "text": "You board with the others. On the car deck, three rows back, there is a white van with nobody in it. You go up to the top and watch the hills go away, and you do not turn round when someone behind you says thank you, by the wrong name."
+      "text": [
+        "@grey Thank you, Mr. Pell.",
+        "@you Don't turn round. Just look at the hills."
+      ]
     },
     {
       "if": {
         "flag": "heard"
       },
-      "text": "You board with the others. A loudspeaker on the deck asks everyone to remain calm. It is the same voice. It thanks you for your patience during the ongoing situation, and nobody on the whole ferry asks what it means."
+      "text": [
+        "@radio Please remain calm. Thank you for your patience during the ongoing situation.",
+        "@you That's the same voice. Doesn't anybody else... No. All right."
+      ]
     },
     {
       "if": {},
-      "text": "You board with the others. The ferry pulls out and the hills go white, then grey, then away. You find you are saying the names over, in order, the way you might count stairs in the dark."
+      "text": [
+        "@you I'm going to say the names. In order. So I don't lose one."
+      ]
     }
   ],
   "bad": [
@@ -80,9 +147,10 @@
       },
       "replacesEpilogues": true,
       "text": [
-        "You reach the coast. Everyone who was in the car at the end is alive, and fed, and that is the whole of what can be said for it.",
-        "At the gate the marshal asks the usual question: did you lose anyone on the road, and where are they buried? Nobody in the car answers. He asks again. He looks at each face in turn, and whatever he sees there, he stops asking and waves you through.",
-        "They do not travel on together. Nobody says goodbye. Each of them gets on a different ferry, as if that had been agreed."
+        "@marshal Did you lose anyone on the road? Where are they buried? I have to ask. Did you lose anyone?",
+        "@marshal No. All right. Go through.",
+        "@you We could all get the same boat.",
+        "@you No. No, I suppose not."
       ]
     }
   ],
@@ -92,8 +160,8 @@
       "stage": "car_interior",
       "line": "Starved in the driver's seat on day {day}, with the keys in your hand.",
       "text": [
-        "You hand out the rations and there is nothing in your own hands when you finish. You have done that before. This time, when you reach for the ignition, your arm does not come up.",
-        "The windscreen frosts over from the edges inward. It is quite beautiful. You watch it for as long as you can."
+        "@you I'll have mine later. I said that yesterday.",
+        "@you I can't lift my arm. That's funny. Look at the frost. Look at that."
       ]
     },
     "out_of_gas": {
@@ -101,8 +169,8 @@
       "stage": "roadside",
       "line": "Froze beside a car with a dry tank on day {day}.",
       "text": [
-        "Close on the fuel gauge: the needle flat against the pin, the warning light the only colour for miles.",
-        "Snow fills the tyre tracks behind the car. Then it fills the footprints leading away from it."
+        "@radio Mile sixty. One vehicle. No occupants.",
+        "@radio Thank you for remaining calm."
       ]
     },
     "raided": {
@@ -110,8 +178,8 @@
       "stage": "campfire",
       "line": "Killed in a raid at {place}, night {day}.",
       "text": [
-        "The headlights hold steady on the camp while they work. They are not angry about it. One of them turns your engine off before they leave, to save the fuel for later.",
-        "By morning the fire is a black ring and the snow has started to cover it."
+        "@raider Turn their engine off. No sense wasting it.",
+        "@raider Right. Who's hungry?"
       ]
     },
     "killed": {
@@ -119,8 +187,8 @@
       "stage": "roadside",
       "line": "Died of wounds at {place} on day {day}.",
       "text": [
-        "You tell yourself you are only sitting down for a minute. The cold stops hurting, which you know is a bad sign, and find you do not mind.",
-        "The car is still there in the morning. So are you."
+        "@you I'm only sitting down for a minute. It's stopped hurting. That's bad, isn't it?",
+        "@you I don't mind."
       ]
     },
     "abandoned": {
@@ -128,13 +196,54 @@
       "stage": "roadside",
       "line": "Left at the roadside at {place} on day {day}, by the people you were driving.",
       "text": [
-        "You wake because the engine has started. They are all in the car already. The door locks go down, one after another, as you get to your feet.",
-        "Nobody inside looks at you except {names}, who looks for a long time and then faces front. The tail lights get smaller, and are gone. They left you a blanket and one tin. It was more than you had left some of them."
+        "@you Who's started the car? Wait. Wait! Unlock the door!",
+        "@you You left me a blanket. And one tin. That's more than I'd have done."
       ]
+    },
+    "the_gap": {
+      "title": "The gap",
+      "stage": "roadside",
+      "line": "Went into the water at the Narrows on day {day}.",
+      "text": [
+        "@harbour This is the last call for the Port Ansel ferry. Is there anybody else on the road?",
+        "@harbour Cast off."
+      ],
+      "others": "In the car with you at the Narrows on day {day}."
     }
   },
   "rules": {
     "mutiny": "At dawn, if morale is at or below config.morale.mutinyAt and at least two companions are alive and every one of them has bond <= -1, they take the car: ending fail.abandoned.",
     "lastResort": "At dawn, if someone died that dawn or in the night just gone, food is 0 and at least one companion is still alive, event x_last_resort plays. Choosing to eat sets flag \"ate\", which swaps the epilogues for bad.what_you_ate on arrival."
+  },
+  "road": {
+    "title": "What it came to",
+    "nothing": "Nothing came of it. Not this time."
+  },
+  "stayed": {
+    "title": "The other side",
+    "stage": "coast",
+    "line": "Held the bridge at the Narrows. Got the car across.",
+    "text": [
+      "@marshal Who was driving?",
+      "@marshal I said, who was driving? This seat's too far forward for you.",
+      "@harbour This is the last call for the Port Ansel ferry. There's a light on at the Narrows. Is that one of ours?"
+    ],
+    "low": [
+      [
+        "@marshal Nobody else in the car? You're sure? Take a minute. I'll wait."
+      ],
+      [
+        "@passenger I heard they wanted to stay. That's what I heard. That's what everybody's saying."
+      ],
+      [
+        "@marshal You were in the front seat? Since when?"
+      ],
+      [
+        "@marshal That's your only question? Who owns the car?"
+      ],
+      [
+        "@passenger A carton for the car key. You're keeping the ring it was on? Suit yourself."
+      ]
+    ]
   }
 }

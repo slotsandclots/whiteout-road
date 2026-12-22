@@ -61,7 +61,7 @@ class Profile {
   // One line of the run history.
   line(s) {
     const home = ARRIVED.includes(s.result);
-    const what = (this.R.results[s.result] || s.result) + (home ? '' : ` at ${s.place}, day ${s.day}`);
+    const what = (this.R.results[s.result] || s.result) + (home ? '' : (['you_stayed', 'the_gap'].includes(s.result) ? '' : ` at ${s.place}`) + `, day ${s.day}`);
     const who = home ? (s.alive.length ? `With ${s.alive.join(', ')}` : 'Alone') + '. ' : '';
     return `${what}. ${who}${s.ledger} in the ledger.`;
   }

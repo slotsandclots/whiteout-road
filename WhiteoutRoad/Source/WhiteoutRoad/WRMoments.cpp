@@ -1078,7 +1078,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, const FString& ChoiceId)
 {
 	const FWRScreen& Now = Game->GetScreen();
-	const FString Text = FString::Join(Now.Paras, TEXT(" "));
+	const FString Text = Now.See;
 	const bool bDies = Now.Cine == TEXT("death") || Now.Type == EWRScreenType::Ending;
 	const bool bCar = CarRoot && Game->HasCar();
 	const FVector Up(0, 0, 1);
