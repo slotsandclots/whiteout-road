@@ -179,10 +179,6 @@
 "gain": 0.3579,
 "wide": 0.9
 },
-"di_laugh": {
-"gain": 0.5263,
-"wide": 0.8
-},
 "phone": {
 "gain": 0.2242,
 "wide": 0.2
@@ -270,5 +266,9 @@
 "m_arrival": {
 "gain": 0.2062,
 "wide": 0.8
+},
+"di_laugh": {
+"gain": 0.55,
+"wide": 0
 }
 }
