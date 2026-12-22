@@ -134,8 +134,14 @@ FLinearColor AWRDirector::GetSpeakerColor(const FString& SpeakerId) const
 float AWRDirector::StartLine(const FWRLine& Line)
 {
 	USceneComponent* Fig = Line.About.IsEmpty() ? nullptr : Figures.FindRef(Line.About);
-	const FString Before = FocusId;
-	FocusId = (Fig && !Hold.bMen && Fig->IsVisible() && !FigDown.Contains(Line.About) && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending) ? Line.About : FString();
+	const FString Before = FocusId, VoiceBefore = VoiceId;
+	// heard but not seen, or too far off for a close-up: the picture goes to where the voice comes from, if the place says where that is
+	const FSceneLook* Here = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
+	const bool bVoice = Here && Here->Voices.Contains(Line.About) && (Here->VoicesAlways.Contains(Line.About) || !(Fig && Fig->IsVisible()))
+		&& !Hold.bMen && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending;
+	VoiceId = bVoice ? Line.About : FString();
+	if (VoiceId != VoiceBefore) { ShotTime = 0.f; }
+	FocusId = (Fig && !bVoice && !Hold.bMen && Fig->IsVisible() && !FigDown.Contains(Line.About) && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending) ? Line.About : FString();
 	if (FocusId != Before) { FocusSide = 0.f; FocusPick.Who.Reset(); if (FocusId.IsEmpty()) { ShotTime = 0.f; } } // back to the wide picture: it stands still first
 	if (!Audio) { return 0.f; }
 	Audio->StopVoice();
@@ -150,8 +156,8 @@ void AWRDirector::EndLines()
 	SoundLineOver();
 	if (Game && Game->GetScreen().Type != EWRScreenType::Ending)
 	{
-		if (!FocusId.IsEmpty()) { ShotTime = 0.f; }
-		FocusId.Reset();
+		if (!FocusId.IsEmpty() || !VoiceId.IsEmpty()) { ShotTime = 0.f; }
+		FocusId.Reset(); VoiceId.Reset();
 	}
 }
 
@@ -406,6 +412,11 @@ bool AWRDirector::IsTenseChoice() const
 const FWRShot* AWRDirector::RestShot() const
 {
 	if (Hold.bShot) { return &Hold.Shot; }
+	if (!VoiceId.IsEmpty())
+	{
+		const FSceneLook* Here = SceneLooks.Find(CurStage);
+		if (const FWRShot* Theirs = Here ? Here->Voices.Find(VoiceId) : nullptr) { return Theirs; }
+	}
 	const FWRStageDef* D = Stages.Find(CurStage);
 	return D && D->Shots.Num() ? &D->Shots[FMath::Clamp(CurShot, 0, D->Shots.Num() - 1)] : nullptr;
 }

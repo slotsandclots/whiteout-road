@@ -287,6 +287,13 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	Look.Then = J[TEXT("then")].S();
 	for (const FString& Id : J[TEXT("only")].Strings()) { Look.Only.Add(Id); }
 	Look.bNoBodies = J[TEXT("nobodies")].B();
+	for (const FWRJ& V : J[TEXT("voices")].Arr)
+	{
+		FWRShot Shot;
+		Shot.Pos = ScVec(V[TEXT("from")]); Shot.Look = ScVec(V[TEXT("look")]); Shot.FOV = ScNum(V, TEXT("fov"), 45.f);
+		Look.Voices.Add(V[TEXT("who")].S(), Shot);
+		if (V[TEXT("always")].B()) { Look.VoicesAlways.Add(V[TEXT("who")].S()); }
+	}
 	const FWRJ& Snd = J[TEXT("sound")];
 	Look.Wind = ScNum(Snd, TEXT("wind"), 1.f);
 	if (Snd.Has(TEXT("loop"))) { Look.Loop = FName(*Snd[TEXT("loop")].S()); Look.LoopVol = ScNum(Snd, TEXT("vol"), 0.5f); }
