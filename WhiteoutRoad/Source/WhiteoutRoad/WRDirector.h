@@ -609,6 +609,10 @@ private:
 	/** The town meeting in the church hall. */
 	void HallIntro(FWRSequence& S);
 	USceneComponent* AddChair(const FVector& At);
+	/** The boxes the waitress sent along. Inside: 0 shut, 1 open and empty, 2 open with pie. */
+	USceneComponent* AddPieBox(USceneComponent* On, const FVector& At, float Yaw, int32 Inside = 0);
+	void BoxIntro(FWRSequence& S, const FVector& C, bool bGotOut);
+	void BoxOutcome(FWRSequence& S, const FVector& C, const FString& ChoiceId, const FString& Text);
 	void HallOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
 	/** Whose voice it is. */
 	FString VoiceOf;

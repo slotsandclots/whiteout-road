@@ -995,7 +995,24 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 	};
 	const int32 Extra = FMath::Min(Party.Num(), 8); // the place nobody sits at
 
-	if (ChoiceId == TEXT("count") && !Text.Contains(TEXT("dome light")))
+	if (ChoiceId == TEXT("coat"))
+	{
+		// she hangs it with the others. From the road: the lit window, with all of you in it
+		S.Length = 16.f;
+		Eating();
+		for (int32 i = 0; i < Party.Num(); ++i) { SitAt(*Party[i], i); Lay(i); }
+		Clear(*Waitress, At(330, 236), 180.f);
+		HoldProp(Waitress, FMoProp::Coats, 0.f, 6.4f, W(24, 210, 128), 0.f);
+		MoAct(M, *Waitress, 0.f, TEXT("coats"), true, 0.f);
+		MoGo(*Waitress, 0.4f, { At(80, 214) }, 86.f);
+		MoAct(M, *Waitress, 3.4f, TEXT("coats"), true, 0.4f);
+		Still(0.f, FVector(420, 322, 148), FVector(70, 196, 122), 52.f);
+		MoPlace(*Waitress, 6.4f, At(700, 190), -90.f);
+		MoAct(M, *Waitress, 6.41f, TEXT("pot_stand"), false, 0.f);
+		HoldProp(Waitress, FMoProp::Pot, 6.4f);
+		Keep(6.4f, FVector(690, -640, 146), FVector(690, 60, 124), 50.f);
+	}
+	else if (ChoiceId == TEXT("count") && !Text.Contains(TEXT("dome light")))
 	{
 		// everybody is at the table, she lays the last place; then along the hands and cups, one after the other, to where there are no hands
 		S.Length = 15.f;
@@ -2199,11 +2216,197 @@ void AWRDirector::HallOutcome(FWRSequence& S, const FString& ChoiceId, const FSt
 	MoFade(S, 0.f, 0.6f, 1.f, 0.f);
 }
 
+// ------------------------------------------------------------------ boxes to go: the bag from the diner, at the fire
+
+namespace
+{
+	/** Where the crate with the boxes stands: by the fire, on the side of the one who has the bag. */
+	FVector BoSpot(const FVector& Middle, const FVector& C) { const FVector D = (C - Middle).GetSafeNormal2D(); return Middle + FRotator(0, 52, 0).RotateVector(D) * 128.f; }
+	/** Where the light stops. */
+	FVector BoOut(const FVector& Middle, const FString& Stage) { return Middle + MoWayIn(Stage) * 430.f; }
+}
+
+/** A white box from the diner with a name on the lid. Open: the lid stands up, the fork is clean and the napkin is folded, or there is still pie in it. */
+USceneComponent* AWRDirector::AddPieBox(USceneComponent* On, const FVector& At, float Yaw, int32 Inside)
+{
+	USceneComponent* G = AddGroup(On, At, FRotator(0, Yaw, 0));
+	const FLinearColor White(0.62f, 0.6f, 0.55f), Pencil(0.05f, 0.09f, 0.25f);
+	if (Inside == 0)
+	{
+		if (DinerModel(G, TEXT("Box"), FVector::ZeroVector)) { return G; }
+		Box(G, FVector(0, 0, 3.5f), FVector(20, 20, 7), White);
+		Box(G, FVector(0, 0, 7.1f), FVector(3, 9, 0.2f), Pencil);
+		return G;
+	}
+	Box(G, FVector(0, 0, 0.4f), FVector(20, 20, 0.8f), White);
+	for (const float Side : { -9.7f, 9.7f }) { Box(G, FVector(Side, 0, 3), FVector(0.5f, 20, 6), White); Box(G, FVector(0, Side, 3), FVector(20, 0.5f, 6), White); }
+	AddShape(G, Cube, FVector(12.6f, 0, 14.4f), FRotator(-16, 0, 0), FVector(0.005f, 0.2f, 0.19f), White);
+	if (Inside == 1)
+	{
+		Box(G, FVector(2, -3, 1.2f), FVector(7, 7, 0.8f), FLinearColor(0.5f, 0.06f, 0.05f)); // the napkin, in a square
+		Box(G, FVector(-2, 5, 1.2f), FVector(14, 1, 0.4f), FLinearColor(0.5f, 0.5f, 0.52f));
+	}
+	else { AddShape(G, Cylinder, FVector(0, 0, 2.6f), FRotator::ZeroRotator, FVector(0.17f, 0.17f, 0.034f), FLinearColor(0.42f, 0.22f, 0.07f)); }
+	return G;
+}
+
+void AWRDirector::BoxIntro(FWRSequence& S, const FVector& C, bool bGotOut)
+{
+	const FString Stage = MomentStage;
+	const FVector O = Stages[Stage].Origin, Fire = Moment->Middle, B = BoSpot(Fire, C);
+	S.Name = TEXT("boxes to go");
+	S.Length = 13.f;
+	const float Yaw = (float)(Fire - B).Rotation().Yaw;
+	const int32 People = FMath::Min(Game->GetPresentCompanions().Num() + 1, 8);
+	USceneComponent* Crate = AddGroup(Root, B, FRotator(0, Yaw + 90.f, 0));
+	SeqNamed.Add(TEXT("crate"), Crate);
+	Box(Crate, FVector(0, 0, 14), FVector(118, 50, 28), FLinearColor(0.11f, 0.07f, 0.04f));
+	for (const float Z : { 5.f, 14.f, 23.f }) { Box(Crate, FVector(0, 0, Z), FVector(120, 52, 7), FLinearColor(0.16f, 0.1f, 0.055f)); }
+	// two rows; the last one stands a little apart
+	for (int32 i = 0; i < People; ++i) { SeqNamed.Add(FString::Printf(TEXT("pie%d"), i), AddPieBox(Crate, FVector(-46 + 24 * (i / 2), i % 2 ? 12 : -12, 28), 90.f + 5.f * ((i * 5) % 3 - 1))); }
+	SeqNamed.Add(TEXT("last"), AddPieBox(Crate, FVector(46, 0, 28), 82.f));
+	USceneComponent* Bag = AddGroup(Root, B + FRotator(0, Yaw + 90.f, 0).RotateVector(FVector(-86, 6, 0)), FRotator(0, Yaw + 70.f, 0));
+	SeqNamed.Add(TEXT("bag"), Bag);
+	Box(Bag, FVector(0, 0, 17), FVector(30, 19, 34), FLinearColor(0.3f, 0.19f, 0.1f));
+	const FVector D = (B - Fire).GetSafeNormal2D(), R(-D.Y, D.X, 0);
+	const FWRShot Wide = PickView(Stage, bGotOut, { { B + D * 330 + R * 150 + FVector(0, 0, 138), Fire + FVector(0, 0, 74) }, { B + D * 330 - R * 150 + FVector(0, 0, 138), Fire + FVector(0, 0, 74) }, { B + R * 380 + FVector(0, 0, 138), Fire + FVector(0, 0, 74) }, { B - R * 380 + FVector(0, 0, 138), Fire + FVector(0, 0, 74) } }, 54.f);
+	MoStill(MoCut(S, 0.f, Wide.Pos, Wide.Pos, Wide.Look, Wide.Look, 54.f, 0.f));
+	const FVector Eye = B + D * 116 + R * 34 + FVector(0, 0, 118);
+	MoStill(MoCut(S, 5.2f, Eye, Eye, B + FVector(0, 0, 30), B + FVector(0, 0, 30), 52.f, 0.f));
+	MoStill(MoCut(S, 9.4f, Wide.Pos, Wide.Pos, Wide.Look, Wide.Look, 54.f, 0.f));
+	DiHold(S.After, Wide.Pos - O, Wide.Look - O, 54.f);
+	SeqNamed.Add(TEXT("eye"), AddGroup(Root, Wide.Pos)); // the same view again, after the choice
+	MoFade(S, 0.f, 0.9f, 1.f, 0.f);
+}
+
+void AWRDirector::BoxOutcome(FWRSequence& S, const FVector& C, const FString& ChoiceId, const FString& Text)
+{
+	const FString Stage = MomentStage;
+	const FVector O = Stages[Stage].Origin, Fire = Moment->Middle, B = BoSpot(Fire, C), D = (B - Fire).GetSafeNormal2D(), R(-D.Y, D.X, 0);
+	USceneComponent* Crate = SeqNamed.FindRef(TEXT("crate")).Get();
+	USceneComponent* Eye0 = SeqNamed.FindRef(TEXT("eye")).Get();
+	if (!Crate || !Eye0) { return; }
+	const auto Sound = [this, &S](float T, const TCHAR* Name, float Vol) { const FName N(Name); MoCue(S, T, [this, N, Vol]() { if (Audio) { Audio->PlayOnce(N, Vol); } }, true); };
+	const auto Still = [&](float T, const FVector& Eye, const FVector& Look, float FOV) { MoStill(MoCut(S, T, Eye, Eye, Look, Look, FOV, 0.f)); };
+	const auto Keep = [&](float T, const FVector& Eye, const FVector& Look, float FOV) { DiHold(S.After, Eye - O, Look - O, FOV); Still(T, Eye, Look, FOV); };
+	const auto Show = [this, &S](const FString& Name, float T, bool bShow)
+	{
+		TWeakObjectPtr<USceneComponent> P = SeqNamed.FindRef(Name).Get();
+		MoCue(S, T, [P, bShow]() { if (P.IsValid()) { P->SetVisibility(bShow, true); } });
+	};
+	/** Something that is there from the cut on. */
+	const auto Later = [&](USceneComponent* P, float T) { P->SetVisibility(false, true); TWeakObjectPtr<USceneComponent> W = P; MoCue(S, T, [W]() { if (W.IsValid()) { W->SetVisibility(true, true); } }); };
+	const auto Wide = [&](float T) { Still(T, Eye0->GetComponentLocation(), Fire + FVector(0, 0, 74), 54.f); };
+	const FVector Last = Crate->GetComponentTransform().TransformPosition(FVector(46, 0, 32));
+	const FVector Near = Last + D * 86 + R * 30 + FVector(0, 0, 62);
+	const int32 People = FMath::Min(Game->GetPresentCompanions().Num() + 1, 8);
+	const float Cut = 6.f;
+	/** They have eaten: every box open and empty, except the last. */
+	const auto Eaten = [&](float T, int32 Of)
+	{
+		for (int32 i = 0; i < Of; ++i)
+		{
+			Show(FString::Printf(TEXT("pie%d"), i), T, false);
+			Later(AddPieBox(Crate, FVector(-46 + 24 * (i / 2), i % 2 ? 12 : -12, 28), 90.f + 5.f * ((i * 5) % 3 - 1), 1), T);
+		}
+	};
+
+	if (ChoiceId == TEXT("eat"))
+	{
+		// it was shut. Nobody was looking at it
+		const bool bGone = Text.Contains(TEXT("napkin has been folded"));
+		S.Length = 15.f;
+		Still(0.f, Near, Last, 46.f);
+		Wide(4.6f);
+		Eaten(4.6f, People);
+		if (bGone) { Show(TEXT("last"), 4.6f, false); Later(AddPieBox(Crate, FVector(46, 0, 28), 82.f, 1), 4.6f); Sound(8.4f, TEXT("mo_scratch"), 0.35f); Sound(9.3f, TEXT("mo_scratch"), 0.35f); }
+		Keep(10.4f, Near, Last, 46.f);
+	}
+	else if (ChoiceId == TEXT("share"))
+	{
+		const bool bTaken = Text.Contains(TEXT("paper bag has gone"));
+		S.Length = 14.5f;
+		Show(TEXT("last"), 0.f, false);
+		USceneComponent* Open = AddPieBox(Crate, FVector(46, 0, 28), 82.f, 2);
+		SeqNamed.Add(TEXT("open"), Open);
+		Still(0.f, Near, Last, 46.f);
+		Wide(4.8f);
+		Eaten(4.8f, People);
+		Show(TEXT("open"), 4.8f, false); Later(AddPieBox(Crate, FVector(46, 0, 28), 82.f, 1), 4.8f);
+		if (bTaken)
+		{
+			// where the bag stood there is a square without snow on it
+			const float Yaw0 = (float)Crate->GetComponentRotation().Yaw - 20.f;
+			const FVector Was = Crate->GetComponentTransform().TransformPosition(FVector(-86, 6, 0));
+			Show(TEXT("bag"), 10.f, false);
+			AddShape(Root, Cube, Was + FVector(0, 0, 0.8f), FRotator(0, Yaw0, 0), FVector(0.32f, 0.2f, 0.012f), FLinearColor(0.09f, 0.085f, 0.08f), false, false);
+			Keep(10.f, Was + D * 150 + R * 60 + FVector(0, 0, 118), Was + FVector(0, 0, 12), 50.f);
+		}
+		else { Keep(10.f, Near, Last, 46.f); }
+	}
+	else if (ChoiceId == TEXT("out"))
+	{
+		// out where the light stops, with the fire a long way behind it
+		const bool bTrod = Text.Contains(TEXT("trodden flat"));
+		S.Length = 16.f;
+		const FVector Way = MoWayIn(Stage), Side(-Way.Y, Way.X, 0), P = BoOut(Fire, Stage);
+		const float Yaw = (float)Way.Rotation().Yaw;
+		Show(TEXT("last"), 0.f, false);
+		Eaten(0.f, People);
+		USceneComponent* Shut = AddPieBox(Root, P + FVector(0, 0, 3), Yaw + 12.f);
+		SeqNamed.Add(TEXT("shut"), Shut);
+		const FVector Eye = P + Way * 128 + Side * 54 + FVector(0, 0, 66), Look = FMath::Lerp(P, Fire, 0.16f) + FVector(0, 0, 26);
+		Still(0.f, Eye, Look, 48.f);
+		MoFade(S, Cut - 1.f, Cut, 0.f, 1.f); MoFade(S, Cut + 0.6f, Cut + 1.6f, 1.f, 0.f); // the night
+		if (bTrod)
+		{
+			TArray<FVector> Ring;
+			for (int32 i = 0; i <= 14; ++i) { const float A = 2.f * PI * i / 14.f, Far = 62.f + 9.f * FMath::Sin(A * 3.f); Ring.Add(P + FVector(FMath::Cos(A), FMath::Sin(A), 0) * Far); }
+			for (int32 i = 0; i <= 14; ++i) { const float A = 2.f * PI * i / 14.f + 0.2f, Far = 84.f + 7.f * FMath::Sin(A * 2.f); Ring.Add(P + FVector(FMath::Cos(A), FMath::Sin(A), 0) * Far); }
+			TArray<TWeakObjectPtr<USceneComponent>> Prints;
+			AddTracks(Ring, 1.f, &Prints);
+			for (const TWeakObjectPtr<USceneComponent>& T : Prints) { if (T.IsValid()) { T->SetVisibility(false, true); } }
+			MoCue(S, Cut + 0.2f, [Prints]() { for (const TWeakObjectPtr<USceneComponent>& T : Prints) { if (T.IsValid()) { T->SetVisibility(true, true); } } });
+			Keep(Cut + 0.1f, P + Way * 190 + Side * 80 + FVector(0, 0, 150), P + FVector(0, 0, 4), 52.f);
+		}
+		else
+		{
+			Show(TEXT("shut"), Cut + 0.2f, false);
+			Later(AddPieBox(Root, P + FVector(0, 0, 3), Yaw + 12.f, 1), Cut + 0.2f);
+			USceneComponent* Can = AddGroup(Root, P - Side * 34 + FVector(0, 0, 0), FRotator(0, Yaw + 60.f, 0));
+			Box(Can, FVector(0, 0, 18), FVector(17, 30, 36), FLinearColor(0.36f, 0.025f, 0.02f)); Box(Can, FVector(0, 4, 39), FVector(3, 16, 3), FLinearColor(0.36f, 0.025f, 0.02f)); Box(Can, FVector(0, -11, 39), FVector(5, 5, 6), FLinearColor(0.05f, 0.05f, 0.05f));
+			Later(Can, Cut + 0.2f);
+			Keep(Cut + 0.1f, Eye, Look, 48.f);
+		}
+	}
+	else if (ChoiceId == TEXT("burn"))
+	{
+		// all of it, into the fire
+		S.Length = 13.f;
+		for (int32 i = 0; i < People; ++i) { Show(FString::Printf(TEXT("pie%d"), i), 0.f, false); }
+		Show(TEXT("last"), 0.f, false); Show(TEXT("bag"), 0.f, false);
+		for (int32 i = 0; i < 4; ++i) { AddPieBox(Root, Fire + FVector(i % 2 ? 13 : -11, i < 2 ? 9 : -12, 15 + 7 * (i / 2)), 40.f * i); }
+		USceneComponent* Flame = AddGroup(Root, Fire + FVector(0, 0, 34));
+		for (int32 i = 0; i < 3; ++i) { AddShape(Flame, Cone, FVector(9.f * (i - 1), 6.f * (i % 2), 6), FRotator::ZeroRotator, FVector(0.09f, 0.09f, 0.42f), FLinearColor(0.12f, 0.35f, 1.f) * 1.4f, true); }
+		TWeakObjectPtr<UPointLightComponent> Blue = AddPointLight(Root, Fire + FVector(0, 0, 74), FLinearColor(0.55f, 0.7f, 1.f), 6.f, 900.f, false);
+		TWeakObjectPtr<USceneComponent> Edge = Flame;
+		S.Tick = [Blue, Edge](float T)
+		{
+			const float A = 0.75f + 0.25f * FMath::Sin(T * 9.f) * FMath::Sin(T * 5.3f);
+			if (Blue.IsValid()) { Blue->SetIntensity(6.f * A); }
+			if (Edge.IsValid()) { Edge->SetRelativeScale3D(FVector(1.f, 1.f, A)); }
+		};
+		Still(0.f, Fire + D * 150 + R * 40 + FVector(0, 0, 92), Fire + FVector(0, 0, 34), 46.f);
+		Keep(6.f, Eye0->GetComponentLocation(), Fire + FVector(0, 0, 74), 54.f);
+	}
+	MoFade(S, 0.f, 0.6f, 1.f, 0.f);
+}
+
 // ------------------------------------------------------------------ how an event begins
 
 TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 {
-	static const TCHAR* Known[] = { TEXT("n_headlights"), TEXT("r_checkpoint"), TEXT("r_flare"), TEXT("n_strangers"), TEXT("n_wolves"), TEXT("n_window"), TEXT("r_walker"), TEXT("r_diner"), TEXT("r_kid"), TEXT("x_kid"), TEXT("r_voice"), TEXT("n_meeting") };
+	static const TCHAR* Known[] = { TEXT("n_headlights"), TEXT("r_checkpoint"), TEXT("r_flare"), TEXT("n_strangers"), TEXT("n_wolves"), TEXT("n_window"), TEXT("r_walker"), TEXT("r_diner"), TEXT("r_kid"), TEXT("x_kid"), TEXT("r_voice"), TEXT("n_meeting"), TEXT("n_boxes") };
 	bool bKnown = false;
 	for (const TCHAR* K : Known) { bKnown = bKnown || EventId == K; }
 	if (!bKnown) { return nullptr; }
@@ -2217,7 +2420,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	StartMoment(EventId, Stage);
 	const FWRStageDef& St = Stages[Stage];
 	// whoever slept in the car gets out for these
-	const bool bGotOut = St.bSeated && (EventId == TEXT("n_headlights") || EventId == TEXT("n_strangers") || EventId == TEXT("n_wolves"));
+	const bool bGotOut = St.bSeated && (EventId == TEXT("n_headlights") || EventId == TEXT("n_strangers") || EventId == TEXT("n_wolves") || EventId == TEXT("n_boxes"));
 	const FVector O = St.Origin, Up(0, 0, 1);
 	const bool bReal = IsRealStage(Stage); // the people and cars of the event look like the scene they come into
 	TSharedPtr<FWRSequence> Out = MakeShared<FWRSequence>();
@@ -2227,9 +2430,9 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	if (bGotOut) { MoGetOut(S.During); MoGetOut(S.After); }
 	const FVector C = O + (bGotOut ? S.During.Spots[0] : (St.bSeated ? St.CarPos : St.PlayerSpot));
 	bCaptureSeq = true;
-	if (EventId == TEXT("n_strangers") || EventId == TEXT("n_wolves"))
+	if (EventId == TEXT("n_strangers") || EventId == TEXT("n_wolves") || EventId == TEXT("n_boxes"))
 	{
-		// both need a fire. Where they sleep without one there is a small one now, in front of the player
+		// these need a fire. Where they sleep without one there is a small one now, in front of the player
 		const bool bCamp = Stage == TEXT("campfire");
 		M.Middle = bCamp ? O + FVector(260, bReal ? 20 : 0, 0) : C + FVector(112, 62, 0);
 		const FWRJ& Lit = ScenesData[TEXT("scenes")][TEXT("campfire")][TEXT("fires")][0];
@@ -2250,6 +2453,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	else if (EventId == TEXT("x_kid")) { GasIntro(S); }
 	else if (EventId == TEXT("r_voice")) { VoiceIntro(S); }
 	else if (EventId == TEXT("n_meeting")) { HallIntro(S); }
+	else if (EventId == TEXT("n_boxes")) { BoxIntro(S, C, bGotOut); }
 	else if (EventId == TEXT("n_headlights"))
 	{
 		// two sets of headlights turn off the road and creep in; doors; five figures, black against their own lights
@@ -2704,6 +2908,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 	else if (EventId == TEXT("r_kid")) { KidOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("r_voice")) { VoiceOutcome(S, ChoiceId, Text); }
 	else if (EventId == TEXT("n_meeting")) { HallOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
+	else if (EventId == TEXT("n_boxes")) { BoxOutcome(S, C, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("x_kid")) { GasOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("n_headlights"))
 	{
