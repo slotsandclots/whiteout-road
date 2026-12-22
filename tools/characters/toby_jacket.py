@@ -58,6 +58,10 @@ puck=np.sin(rd*2*np.pi/.021+2.5*np.sin(rd*31+row*2.1)+row*1.7)*np.exp(-edge/.012
 slim=1-.55*np.clip((A[:,2]-1.33)/.06,0,1)*np.clip((np.abs(A[:,0])-.12)/.06,0,1)*np.clip((.30-np.abs(A[:,0]))/.06,0,1); R=A+n*(.0175*slim*puff*(1+.38*lump)+.0016*puck*np.clip(edge/.006,0,1)-.004)[:,None]
 R-=n*(.010*np.exp(-(np.maximum(dH-.015,0)/.018)**2)+.006*np.exp(-(np.maximum(dC-.012,0)/.018)**2))[:,None]
 R=armpit(R,A,F,None,.0)
+s1,s2=np.cumsum(D['sizes'])[1:3]; HQ=V[s1:s2]
+for l in cuffs:          # the sleeve ends round the wrist, not beside it
+    sd='_l' if A[l,0].mean()>0 else '_r'; E_,H_=[B[bi(b+sd)][:3,3] for b in('lowerarm','hand')]; d=(H_-E_)/np.linalg.norm(H_-E_); hq=HQ[(np.abs((HQ-H_)@d)<.02)&(np.linalg.norm(HQ-H_,axis=1)<.075)]; c=(hq.max(0)+hq.min(0))/2; g=(R[l].max(0)+R[l].min(0))/2; go=(c-g)-((c-g)@d)*d; z=(R-g)@d; k=np.clip((z+.17)/.15,0,1); k=k*k*(3-2*k)*(np.linalg.norm(R-g-z[:,None]*d,axis=1)<.13)*(np.sign(A[:,0])==np.sign(A[l,0].mean())); R=R+k[:,None]*go; print('cuff moved to the wrist, cm',round(np.linalg.norm(go)*100,1))
+    v=R-(g+go)-((R-g-go)@d)[:,None]*d; kk=np.clip((z+.035)/.03,0,1)*(k>0); R=R-v*(kk*.16)[:,None]
 np.savez_compressed(WORK+'puffer.npz',A=A,R=R,F=np.array([f if len(f)==4 else f+(f[-1],) for f in F]),wj=wj,n=n,neck=neck)
 nR=normals(R,F); surf=cKDTree(R); BB=np.nonzero(~sl)[0]; sb=cKDTree(R[BB])
 def near(p): d,i=sb.query(p,10); w=1/(d+.006); w=(wj[BB[i]]*w[...,None]).sum(1); return w/w.sum(1,keepdims=True)
@@ -112,7 +116,7 @@ for s,ln in((1,.150),(-1,.128)):      # hood strings hang out over the zip
 zz=np.linspace(A[neck][:,2].min()+.004,.903,90); from mathutils.bvhtree import BVHTree
 bv=BVHTree.FromPolygons([tuple(p) for p in R],F); hit=lambda x,q:np.array(bv.ray_cast(Vector((x,-.6,q)),Vector((0,1,0)))[0]); cen=np.array([hit(0,q) for q in zz]); cen[:,1]=gf(cen[:,1],3,mode='nearest')-.0015
 G=np.stack([cen+[x,y,0] for x,y in((-.0125,.004),(-.0095,-.0005),(-.004,-.002),(.004,-.002),(.0095,-.0005),(.0125,.004))],1); piecesT.append(finish(G,(.70,.68,.10,.30),shell_=False)); u=zz[2]; pull=np.array([[x,cen[2,1]-.0045-.001*(j==1),u-.004-.026*j/2] for x in(-.004,0,.004) for j in range(3)]); f=grid(3,3); f=f if normals(pull,f)[:,1].mean()<0 else [x[::-1] for x in f]; piecesT.append(thick(pull,f,np.tile([.97,.97],(sum(map(len,f)),1)),near(pull),.0015))
-X=concat(piecesT); store('jackettrim',X[0],X[1],X[2],X[3],'M_Toby_JacketTrim'); print('trim',len(X[0]),sum(len(f)-2 for f in X[1]))
+piecesT+=wrist_cuffs(HQ,np.stack([np.eye(4)]*len(BN)),(.02,.27,.96,.07),.026,.060,.8); X=concat(piecesT); store('jackettrim',X[0],X[1],X[2],X[3],'M_Toby_JacketTrim'); print('trim',len(X[0]),sum(len(f)-2 for f in X[1]))
 # --- textures
 SZ=2048; (p,h_,c_,nk),mask,tx=raster(uv,F,[A,dH,dC,dN],SZ); sh=p.shape[:2]; sl,ds,da,rd,row,arm=[x.reshape(sh) for x in measure(p.reshape(-1,3).astype(float))]
 e=np.minimum(np.minimum(ds,da),np.minimum(np.abs(h_-.030),np.abs(c_-.028))); band=(h_<.030)|(c_<.028); g=np.exp(-(e/.0011)**2); st=np.exp(-((e-.0022)/.0007)**2)

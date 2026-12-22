@@ -17,7 +17,7 @@ lift=max(0,cr-web); R[:,2]+=lift*np.exp(-(R[:,0]/.040)**2)*np.clip((cr+.12-R[:,2
 R=trouser_folds(A,R,F,1.5*np.clip((1.0-A[:,2])/.04,0,1)); n=normals(R,F); hemd=A[:,2]-.055; R2=R+n*(.0016*np.clip(1-np.abs(hemd-.014)/.016,0,1)**.5)[:,None]
 fc=np.array([A[list(f)].mean(0) for f in F]); sx=fc[:,0]>0; lx=np.interp(fc[:,2],[.05,.5,.93],[.141,.123,.10]); yy=np.interp(fc[:,2],[.05,.5,.93,1.08],[.02,-.02,-.02,-.03]); reg=sx*2+(fc[:,1]<yy)
 uv=unwrap(R2,F,reg); d0=hemd[np.array([f[0] for f in F])]
-TOP={'irene':.62,'vivian':.52}.get(WHO)
+TOP={'irene':.62,'vivian':.47}.get(WHO)
 if TOP:       # nothing under a closed long coat, so nothing can come through it
     kf=np.array([A[list(f),2].max()<TOP for f in F]); cor=np.cumsum([0]+[len(f) for f in F]); uv_=np.concatenate([uv[cor[i]:cor[i+1]] for i in np.nonzero(kf)[0]]); F_=[f for f,k in zip(F,kf) if k]; u_=np.unique(np.concatenate([np.array(f) for f in F_])); ix={int(i):k for k,i in enumerate(u_)}; X=thick(R2[u_],[tuple(ix[i] for i in f) for f in F_],uv_,w[u_],.0035,d0[kf]<.05)
 else: X=thick(R2,F,uv,w,.0035,d0<.05)

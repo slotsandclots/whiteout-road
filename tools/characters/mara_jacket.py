@@ -36,10 +36,11 @@ q=on(.036,1.085,.0100); c.disc(q,np.array([.05,-1,.05]),.0205,.009,(.97,.97),20)
 for s,x in((1,-.006),(-1,.006)): c.tube([on(-.043+x*0,1.19,.0085),on(-.043+s*.010,1.165,.0095),on(-.043+s*.013,1.135,.0100),on(-.043+s*.008,1.112,.0110)],.0026,(.96,.96,.01,.01),6)
 # --- parka: front edges, zip, hood
 for s in(1,-1):
-    zs=np.linspace(zt+.006,hz+.004,64); g=np.array([[c.hit(s*(wd(z)+k),z,.0045-.0065*max(0,(k-.036)/.010))[0] for k in(-.003,.006,.018,.030,.040,.046)] for z in zs]); g[1:-1]=.5*g[1:-1]+.25*(g[2:]+g[:-2]); c.sheet(g,(.62,.02 if s>0 else .115,.36,.08),t=.0045)
-    c.tube(np.array([c.hit(s*(wd(z)-.0045),z,.0010)[0] for z in zs]),.0030,(.985,.90,.01,.02),6)
+    zs=np.linspace(zt+.006,hz+.004,64); g=np.array([[c.hit(s*(wd(z)+k),z,.0045-.0065*max(0,(k-.036)/.010))[0] for k in(.004,.010,.018,.030,.040,.046)] for z in zs]); g[1:-1]=.5*g[1:-1]+.25*(g[2:]+g[:-2]); c.sheet(g,(.62,.02 if s>0 else .115,.36,.08),t=.0045)
+    c.tube(np.array([c.hit(s*(wd(z)+.0040),z,.0030)[0] for z in zs]),.0030,(.985,.90,.01,.02),6)
     for z in np.linspace(zt-.05,hz+.06,6): button(c,s*(wd(z)+.020),z,.0072,(.97,.97),.0095)
-    c.patch(s*.150,.835,.120,.140,.0050,(.62+.18*(s<0),.24,.17,.20),puff=.014); c.patch(s*.150,.900,.128,.050,.0200,(.62+.18*(s<0),.46,.17,.08),t=.0045); button(c,s*.150,.884,.0072,(.97,.97),.0240)
+    n0=len(c.L); c.patch(s*.138,.812,.120,.140,.0050,(.62+.18*(s<0),.24,.17,.20),puff=.014); c.patch(s*.138,.877,.128,.050,.0200,(.62+.18*(s<0),.46,.17,.08),t=.0045); button(c,s*.138,.861,.0072,(.97,.97),.0240)
+    for q_ in c.L[n0:]: q_[3][:]=c.near(q_[0]-[0,0,.07])          # flap and button go with the pocket when the leg bends
 c.close=.99; a=np.linspace(.52,2*np.pi-.52,120)
 def hood(x):
     k=np.clip((abs(x-np.pi))/(np.pi-.52),0,1); b=1-k**2*(3-2*k); H=.030+.022*b; O=.040+.070*b; Dn=.030+.165*b
@@ -53,7 +54,7 @@ ed=c.sweep(a,lambda x:[(lambda b,H,O:(O*.62,H*.92+.006))(1-(lambda k:k**2*(3-2*k
 ns=10; rad=np.c_[np.sin(a),-np.cos(a),0*a]; sw=np.clip(np.minimum(np.arange(120),119-np.arange(120))/7,.25,1); FT=np.array([[ed[i]+(rad[i]*math.cos(t)*.017+np.array([0,0,1.])*math.sin(t)*.014)*sw[i] for t in np.arange(ns+1)*2*np.pi/ns] for i in range(120)]); c.sheet(FT,(.02,.86,.60,.12)); fp=FT.reshape(-1,3); fN=normals(fp,grid(120,ns+1)); fN=fN if ((fp-ed.repeat(ns+1,0))*fN).sum()>0 else -fN
 from face_sculpt import strands
 p,f,u,r=strands(fp,fN,None,np.ones(len(fp),bool),5200,lambda q:.026,lambda q,m:(q[0]*3,.6,-.5),5,.0021,2,1.0,.007,.6); c.L.append((p,f,np.c_[.68+.16*u[:,0],.84+.14*u[:,1]][np.array([x for q in f for x in q])],c.near(p)))
-c.knit_cuffs((0.02, 0.8, 0.6, 0.045))
+c.knit_cuffs((0.02, 0.8, 0.6, 0.045),.024,.030,.35)
 c.put(uv,.0050,.075); paint(c,uv,BASE,PALE,dirt=.45,nappy=.35,lines=(1.045,),fold=1)
 # --- paint
 SZ=1024; yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; wv=noise(SZ,.7,1,(2.4,.6))+noise(SZ,.7,2,(.6,2.4)); C_=np.array(BASE)*(1+.04*wv+.07*noise(SZ,40,9))[...,None]; H=.00006*wv; ro=np.full((SZ,SZ),.88); me=np.zeros((SZ,SZ))

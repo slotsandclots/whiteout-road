@@ -120,6 +120,11 @@ def sleeve_weights(P,A0_,F,VV,nshirt,geo=None):
     from scipy.sparse import coo_matrix
     e=np.array([(f[i],f[(i+1)%len(f)]) for f in F for i in range(len(f))]); one=np.ones(len(e)); G_=((coo_matrix((one,(e[:,0],e[:,1])),(len(P),)*2)+coo_matrix((one,(e[:,1],e[:,0])),(len(P),)*2)).tocsr()>0).astype(float); dg=np.asarray(G_.sum(1)).clip(1)
     for _ in range(7): w=.5*w+.5*(G_@w)/dg
+    # round the elbow the change from upper to lower arm runs evenly along the sleeve, all the way round, or the crook closes on itself
+    L1=np.linalg.norm(E1-S_); d2=(H_-E1)/np.linalg.norm(H_-E1); mid=(dr+d2)/np.linalg.norm(dr+d2); s_=(q-E1)@mid; t=np.clip((s_+.085)/.17,0,1); t=t*t*(3-2*t); k=np.exp(-(s_/.12)**4)*np.clip(m*1.5-.5,0,1)
+    for a_,on in(('_l',A0_[:,0]>0),('_r',A0_[:,0]<=0)):
+        lo=[i for i,b in enumerate(BN) if b.endswith(a_) and b.startswith(('lowerarm','hand'))]; hi=[i for i,b in enumerate(BN) if b.endswith(a_) and b.startswith('upperarm')]; wl,wh=w[:,lo].sum(1),w[:,hi].sum(1); tot=wl+wh; n=w.copy()
+        n[:,lo]*=(tot*t/np.maximum(wl,1e-6))[:,None]; n[:,hi]*=(tot*(1-t)/np.maximum(wh,1e-6))[:,None]; n[:,bi('lowerarm'+a_)]+=np.where(wl<1e-6,tot*t,0); n[:,bi('upperarm'+a_)]+=np.where(wh<1e-6,tot*(1-t),0); kk=(k*on)[:,None]; w=w*(1-kk)+n*kk
     return w/w.sum(1,keepdims=True)
 
 def armpit(Pa,A,F,wa,pull=1.):
@@ -127,13 +132,28 @@ def armpit(Pa,A,F,wa,pull=1.):
     from mathutils.bvhtree import BVHTree
     S_=B[bi('upperarm_l')][:3,3]; E_=B[bi('lowerarm_l')][:3,3]; q=np.c_[np.abs(A[:,0]),A[:,1:]]; c=S_+[.030,.0,-.120]; r=np.linalg.norm((q-c)/[.115,.16,.125],axis=1); u=np.clip(1.45-r,0,.9)/.9; u=u*u*(3-2*u); Pa=Pa+(u*.92*pull)[:,None]*(A-Pa)
     m=(np.abs(q[:,1]-S_[1])<.035)&(q[:,0]>S_[0]-.01)&(q[:,0]<S_[0]+.10)&(q[:,2]<S_[2]-.05)&(q[:,2]>S_[2]-.24); m&=np.abs(q[:,2]-S_[2])<.24
-    if not m.any(): return Pa
-    top=q[m]; pit=top[top[:,2].argmax()]; dr=(E_-S_)/np.linalg.norm(E_-S_); d_=-(dr+[0,0,-1.]); d_/=np.linalg.norm(d_); goal=S_+[.012,0,-.082]; up=max(0,min(.06,(goal-pit)@d_)); g=np.exp(-(((q-pit)@d_)/.085)**2-(np.linalg.norm((q-pit)-((q-pit)@d_)[:,None]*d_,axis=1)/.070)**2)
+    if not m.any(): return slim(Pa,A,F)
+    top=q[m]; pit=top[top[:,2].argmax()]; dr=(E_-S_)/np.linalg.norm(E_-S_); d_=-(dr+[0,0,-1.]); d_/=np.linalg.norm(d_); goal=S_+[.012,0,-.082]; up=max(0,min(.095,(goal-pit)@d_)); g=np.exp(-(((q-pit)@d_)/.085)**2-(np.linalg.norm((q-pit)-((q-pit)@d_)[:,None]*d_,axis=1)/.070)**2)
     P2=Pa+(up*g)[:,None]*d_*np.c_[np.sign(A[:,0]),np.ones((len(A),2))]; NS=int(D['sizes'][0]); bv=BVHTree.FromPolygons([tuple(v) for v in V[:NS]],[tuple(int(i) for i in t) for t in T if max(t)<NS]); n=0
     for i in np.nonzero(g*up>.0015)[0]:
         h,nn,_,d=bv.find_nearest(Vector(P2[i])); sd=(Vector(P2[i])-h).dot(nn)
         if sd<.007: P2[i]+=np.array(nn)*(.007-sd); n+=1
-    print('armpit lifted cm',round(up*100,1),'kept off the body',n); return P2
+    print('armpit lifted cm',round(up*100,1),'kept off the body',n); return slim(P2,A,F)
+def wrist_cuffs(Hq,Wm,rect,past=.022,up=.085,room=1.):
+    """a ribbed inner cuff that closes round the wrist, so no sleeve looks empty"""
+    L_=[]
+    for sd in('_l','_r'):
+        E_,H_=[(Wm[bi(b+sd)]@np.r_[B[bi(b+sd)][:3,3],1])[:3] for b in('lowerarm','hand')]; L=np.linalg.norm(H_-E_); d=(H_-E_)/L; u=np.cross(d,[0,1,0]); u/=np.linalg.norm(u); v=np.cross(d,u); z=(Hq-E_)@d; m=(np.abs(z-L)<.020)&(np.linalg.norm(Hq-H_,axis=1)<.075); q=Hq[m]; c=E_+d*L; x,y=(q-c)@u,(q-c)@v; cx,cy=(x.max()+x.min())/2,(y.max()+y.min())/2; rx,ry=(x.max()-x.min())/2,(y.max()-y.min())/2; ts=np.array([-up,-up*.7,-up*.42,-up*.14,.0,past*.6,past,past+.001,past-.006]); ad=np.array([.013*room,.012*room,.010*room,.0075,.0060,.0050,.0045,.0015,.0005]); ns=24; G=np.zeros((len(ts),ns+1,3))
+        for i,(t_,k) in enumerate(zip(ts,ad)):
+            for j in range(ns+1): th=j/ns*2*np.pi; G[i,j]=c+d*t_+u*(cx+(rx+k)*math.cos(th))+v*(cy+(ry+k)*math.sin(th))
+        p=G.reshape(-1,3); f=grid(len(ts),ns+1); f=f if (normals(p,f)*(p-c-((p-c)@d)[:,None]*d)).sum()>0 else [g[::-1] for g in f]; U=np.array([(rect[0]+rect[2]*(g%(ns+1))/ns,rect[1]+rect[3]*(g//(ns+1))/(len(ts)-1)) for h in f for g in h]); w=np.zeros((len(p),len(BN)),np.float32); k=np.repeat(np.clip((ts+.012)/.05,0,.6),ns+1); w[:,bi('lowerarm'+sd)]=1-k; w[:,bi('hand'+sd)]=k; L_.append((p,f,U,w))
+    return L_
+def slim(Pa,A,F):
+    """a sleeve cut to the arm: what hangs further from the arm than a hand's breadth would show as a wing when the arm goes up"""
+    rm={'walt':.080,'dale':.086,'mara':.066}.get(WHO)
+    if not rm: return Pa
+    S_,E_=B[bi('upperarm_l')][:3,3],B[bi('lowerarm_l')][:3,3]; L1=np.linalg.norm(E_-S_); d=(E_-S_)/L1; sg=np.where(A[:,0]>=0,1,-1.); q=np.c_[Pa[:,0]*sg,Pa[:,1:]]; al=(q-S_)@d; ax=S_+al[:,None]*d; v=q-ax; r=np.linalg.norm(v,axis=1); m_=max(max(f) for f in F)+1; on=np.zeros(len(A)); on[:m_]=on_sleeve(A[:m_],F); on[m_:]=on[cKDTree(A[:m_]).query(A[m_:])[1]] if m_<len(A) else 0
+    k=on*np.clip((al-.045)/.09,0,1)*np.clip((L1+.10-al)/.12,0,1); r2=np.where(r>rm,rm+(r-rm)*.18,r); f=1+(r2/np.maximum(r,1e-6)-1)*k; q=ax+v*f[:,None]; print('sleeve slimmed, most cm',round(((r-r*f).max())*100,1)); return np.c_[q[:,0]*sg,q[:,1:]]
 def sleeve_folds(A,R,F,amp=1.,room=1.):
     """Folds a heavy sleeve gets from being worn: across the crook of the elbow, stacked above the cuff, fanning out from the armpit to chest and back; and a shoulder that rests on the body instead of standing round."""
     S_,E_,H_=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l')]; s=np.where(A[:,0]>=0,1,-1.); q=np.c_[np.abs(A[:,0]),A[:,1:]]; L1,L2=np.linalg.norm(E_-S_),np.linalg.norm(H_-E_); d1,d2=(E_-S_)/L1,(H_-E_)/L2

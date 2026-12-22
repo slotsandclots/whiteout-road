@@ -138,7 +138,12 @@ void AWRDirector::StageReal(const FString& Who, USceneComponent* Fig, bool bNewP
 	FStaged& P = Staged.FindOrAdd(Who);
 	if (bNewPlace) { P = FStaged(); }
 	const bool bWasLying = P.bLie;
-	P.bLie = P.bDead = P.bFace = P.bSeat = P.bCaught = P.bMirror = false; P.Move.Reset(); P.MoveAt = -1.f;
+	P.bLie = P.bDead = P.bFace = P.bSeat = P.bCaught = P.bMirror = false; P.Move.Reset(); P.MoveAt = -1.f; P.HeadYaw = 0.f;
+	const auto ReadHead = [&]()
+	{
+		if (P.MoveAt < 0.f) { return; }
+		if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = RealMove(P.Move); M.IsValid()) { P.HeadYaw = (float)M->At(FWRMove::Head, P.MoveAt).Y * (P.bMirror ? -1.f : 1.f); }
+	};
 	if (Look && Look->bPinned && Game->IsPinned(Who))
 	{
 		// caught under something, propped up on one elbow: the last picture of the intro, held
@@ -149,6 +154,7 @@ void AWRDirector::StageReal(const FString& Who, USceneComponent* Fig, bool bNewP
 		if (P.bSeat) { return; }
 		P.Move = TEXT("pinned_wave");
 		if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = RealMove(P.Move); M.IsValid()) { P.MoveAt = M->Length - 0.01f; }
+		ReadHead();
 		return;
 	}
 	if (Look && Look->bPlayerSeat && Who == TEXT("player"))
@@ -165,6 +171,7 @@ void AWRDirector::StageReal(const FString& Who, USceneComponent* Fig, bool bNewP
 		P.bMirror = Look->Mirrors.Contains(Spot);
 		if (const float* Face = Look->Faces.Find(Spot)) { P.bFace = true; P.Face = *Face; }
 		if (const FRotator* Lean = Look->Leans.Find(Spot)) { Fig->SetRelativeRotation(*Lean); P.bLie = true; P.bFresh = false; }
+		ReadHead();
 	}
 	// whoever is hurt holds it, whatever their usual way of standing is
 	if (P.Move.IsEmpty() && FigHurt.Contains(Who)) { P.Move = TEXT("hold_arm"); }

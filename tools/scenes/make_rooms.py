@@ -21,7 +21,7 @@ def near(v): return [round(x, 2) if x != int(x) else int(x) for x in v]
 ROOMS = {
     'avalanche': {
         'origin': [0, 360000, 0], 'until': 'car', 'moon': 0.13, 'fill': [-24, 60, 0.35],
-        'part': lambda at: 7000 < at[0] < 13000, 'player': [8330, 176],
+        'part': lambda at: 7000 < at[0] < 13000, 'player': [8330, 230],
         'shots': [
             {'from': [8008, 10, 40], 'look': [8740, 24, 176], 'fov': 50},
             {'from': [8395, -200, 142], 'look': [8752, -76, 118], 'fov': 50},
