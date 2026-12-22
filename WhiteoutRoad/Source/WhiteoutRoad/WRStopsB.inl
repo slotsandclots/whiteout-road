@@ -282,7 +282,7 @@ void FWRStopB::Cells(const FString& ChoiceId)
 		Put(You, 8.6f, Pl(-40, 84), Tu(200)); if (FMoPlayer* P = D.BorrowPlayer(You)) { MoStop(*P, 8.6f); MoFace(*P, 9.8f, Tu(238), 1.4f); }
 		Onlookers(8.6f, { Pl(36, 74), Pl(120, 20), Pl(80, -170), Pl(130, -120), Pl(170, 90) }, Pl(-300, 420), { You });
 		Prints(8.6f, { Pl(-100, 62), Pl(-230, -40), Pl(-300, -460) });
-		Keep(8.6f, Pl(-400, 300, 152), Pl(-90, -40, 116), 58.f);
+		Keep(8.6f, Pl(-316, 214, 152), Pl(-70, -44, 116), 66.f);
 		return;
 	}
 	if (ChoiceId == TEXT("share"))
