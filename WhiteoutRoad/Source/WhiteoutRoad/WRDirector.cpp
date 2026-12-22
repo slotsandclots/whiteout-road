@@ -1194,6 +1194,7 @@ void AWRDirector::UpdateCamera(float Dt)
 	const FWRShot* Rest = RestShot();
 	float FocusDistance = FMath::Max(150.f, (float)FVector::Dist(Pos, Rest ? Stages[CurStage].Origin + Rest->Look : Pos + Rot.Vector() * 800.f));
 	float Aperture = Tune(TEXT("cam.stop"), 8.f); // the trees behind them are as sharp as they are: the player starts to search the picture
+	bool bCloseUp = false;
 	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = SeqFocus; Aperture = SeqStop; }
 	else if (bMirror)
 	{
@@ -1204,7 +1205,7 @@ void AWRDirector::UpdateCamera(float Dt)
 		Pos = O + FVector(0, -350, 150) + Away * (1500.f + FMath::Min(4200.f, MirrorTime * 150.f));
 		Rot = (Group - Pos).Rotation(); Rot.Pitch -= 2.4f; FOV = 28.f; FocusDistance = FVector::Dist(Pos, Group); Aperture = 4.f;
 	}
-	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = bTenseShot ? 5.6f : 1.8f; FOV *= Tune(TEXT("cam.close"), 1.f); }
+	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { bCloseUp = true; Aperture = bTenseShot ? 5.6f : 1.8f; FOV *= Tune(TEXT("cam.close"), 1.f); }
 	if (bTenseShot && !bWalking && !Seq.IsValid())
 	{
 		// a handheld sway when things are tense. Off unless somebody turns it on: an unsteady camera is kept for the moment when somebody loses control
@@ -1234,6 +1235,7 @@ void AWRDirector::UpdateCamera(float Dt)
 				Cine->CurrentAperture = Aperture;
 			}
 		}
+		AimFaceKey(bCloseUp && !bWalking);
 		AimRealKey(); // after the camera: a light that is one frame late flashes on every cut
 	}
 }

@@ -169,6 +169,85 @@
     "fuel": 1,
     "light": -15
   },
+  "clock": {
+    "on": 1,
+    "hours": 64,
+    "drive": 2,
+    "last": 2,
+    "weather": {
+      "storm": 1,
+      "whiteout": 2
+    },
+    "look": 1,
+    "inside": 2,
+    "side": 2,
+    "night": 12,
+    "alarm": 4,
+    "alarmMorale": 2,
+    "push": {
+      "hours": 2,
+      "car": 1
+    },
+    "ice": [
+      {
+        "under": 1000,
+        "text": [
+          "@harbor_radio Port Ansel harbor. There's ice on the pilings this morning. The ferry's still running."
+        ]
+      },
+      {
+        "under": 50,
+        "text": [
+          "@harbor_radio Port Ansel harbor. The ice is out to the first buoy. She's keeping a lane open."
+        ]
+      },
+      {
+        "under": 28,
+        "text": [
+          "@harbor_radio Port Ansel harbor. The lane's closing up behind her now. If you're coming, come."
+        ]
+      }
+    ]
+  },
+  "unknown": {
+    "on": 1,
+    "heard": ["s_phone", "s_bell", "s_vet", "s_machines"],
+    "blind": [
+      "@other|you Slow down. There's something right beside us.",
+      "@you I can't see it. The wind's just gone quiet on that side."
+    ],
+    "camps": [
+      "car",
+      "car_heater",
+      "fire"
+    ],
+    "roads": {
+      "highway": "Stay on the highway",
+      "town": "Take the road into town",
+      "backroads": "Take the back road",
+      "cabin": "Take the road up into the trees"
+    },
+    "north": " (the north fork)",
+    "south": " (the south fork)",
+    "glimpse": {
+      "highway": [
+        "@other|you There's something at the side of the road.",
+        "@you It's too square to be snow."
+      ],
+      "town": [
+        "@other|you Roofs. There's one light on.",
+        "@you Only one."
+      ],
+      "backroads": [
+        "@other|you Something's standing in that field.",
+        "@you It hasn't moved."
+      ],
+      "cabin": [
+        "@other|you There's a roof, back in the trees.",
+        "@you I can't see a light."
+      ]
+    }
+  },
   "fresh": {
     "after": [
       0.08,
@@ -651,15 +730,15 @@
       "@you I'm awake! That's the shoulder. I shut my eyes for one second. Something's bent underneath."
     ],
     "lastLeg": [
-      "@you This is the last stretch. {goal} is two hours away."
+      "@you This is the last stretch. After this, it's {goal}."
     ],
     "lastLegFuel": "# Fuel: {fuel}. The last leg takes {cost}.",
     "whoGoes": "# Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
     "beforeDark": [
       {"if": {"dayMax": 1}, "text": [
-        "@us There's maybe an hour of light left. We could look at one more place.",
+        "@us There's a little light left. We could look at one more place.",
         "@other I'd sooner stop while we can still see each other.",
-        "@alone There's maybe an hour of light left. I could look at one more place."
+        "@alone There's a little light left. I could look at one more place."
       ]},
       {"if": {"dayMin": 2, "dayMax": 2}, "text": [
         "@other It gets dark earlier than it did yesterday. That's not me, is it?",
@@ -677,6 +756,20 @@
       "@us Nobody's going in. Lock the doors. We'll watch it from here until the light goes.",
       "@alone I'm not going in. I'll lock the doors and watch it until the light goes."
     ],
+    "hours": "# {hours} hours until the harbor freezes. Driving and sleeping will take {need} of them.",
+    "hoursShort": "# {hours} hours until the harbor freezes. Driving and sleeping alone will take {need}.",
+    "hoursLate": "# By your count, the harbor is already frozen.",
+    "lastLegHours": "# {hours} hours until the harbor freezes. The last leg takes {need}.",
+    "whereSleepRoad": "# The side of the road, a few miles on. The light is going. Where do you sleep?",
+    "alarmSet": [
+      "@us I've set the alarm. We'll be driving before it's light.",
+      "@alone I've set the alarm. I'll be driving before it's light."
+    ],
+    "drivenPast": [
+      "@us Keep going. Don't slow down.",
+      "@other I was only looking.",
+      "@alone Keep going. Don't slow down. Don't look at it."
+    ],
     "whereSleep": "# {place}. The light is going. Where do you sleep?",
     "frailSick": [
       "@actor It's only a cough. Am I hot? I feel hot."
@@ -690,7 +783,7 @@
     "seatsLeft": "# Seats left: {n}. {waiting}: {names}.",
     "seatsLeftLast": "# Seats left: {n}. Nobody else is waiting.",
     "lastLegEmpty": [
-      "@you That's the last of the food gone. It doesn't matter. {goal} is two hours away."
+      "@you That's the last of the food gone. It doesn't matter. The next stop's {goal}."
     ],
     "fedLessMore": [
       "@actor So some of us eat, and the rest of us watch. All right."
@@ -739,6 +832,7 @@
     "marshal": "Marshal",
     "passenger": "Passenger",
     "harbour": "Loudspeaker",
+    "harbor_radio": "Harbor radio",
     "radio": "Radio",
     "stranger_woman": "Woman",
     "waitress": "Waitress",

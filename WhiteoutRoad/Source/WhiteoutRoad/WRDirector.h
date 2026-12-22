@@ -384,6 +384,9 @@ private:
 	void CheckPops(float T);
 	void TickLeavers(float Film);
 	void AimRealKey();
+	/** A weak light that is only there for the face in close-up, so that nobody speaks as a black shape against the light. */
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> FaceKey;
+	void AimFaceKey(bool bCloseUp);
 	/** The two-way radio of the crashed bus, once there is a model of it: the set, its lamp, the handset that swings. */
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> RealRadio;
 	UPROPERTY() TObjectPtr<USceneComponent> RealHandset;
