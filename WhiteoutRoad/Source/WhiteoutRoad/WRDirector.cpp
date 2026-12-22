@@ -147,6 +147,7 @@ void AWRDirector::BeginPlay()
 	BuildFigures();
 	BuildRealFigures();
 	BuildSnow();
+	BuildStorm();
 
 	Camera = GetWorld()->SpawnActor<ACineCameraActor>(ACineCameraActor::StaticClass(), FTransform::Identity);
 	if (UCameraComponent* Cam = Camera->GetCameraComponent())
@@ -532,7 +533,8 @@ void AWRDirector::AddFire(USceneComponent* Parent, const FVector& Loc, float Can
 void AWRDirector::BuildWorld()
 {
 	// One snowfield under everything.
-	ApplyArtSurface(AddShape(Root, Plane, FVector(0, StageSpacing * 3, 0), FRotator::ZeroRotator, FVector(4000, 4000, 1), ColSnow, false, false), TEXT("snow_ground"), 1000.f);
+	SnowField = AddShape(Root, Plane, FVector(0, StageSpacing * 3, 0), FRotator::ZeroRotator, FVector(4000, 4000, 1), ColSnow, false, false);
+	ApplyArtSurface(SnowField, TEXT("snow_ground"), 1000.f);
 
 	Moon = NewObject<UDirectionalLightComponent>(this);
 	Moon->SetMobility(EComponentMobility::Movable);
@@ -1193,6 +1195,7 @@ void AWRDirector::UpdateCamera(float Dt)
 	const FWRShot* Rest = RestShot();
 	float FocusDistance = FMath::Max(150.f, (float)FVector::Dist(Pos, Rest ? Stages[CurStage].Origin + Rest->Look : Pos + Rot.Vector() * 800.f));
 	float Aperture = Tune(TEXT("cam.stop"), 8.f); // the trees behind them are as sharp as they are: the player starts to search the picture
+	bool bCloseUp = false;
 	if (Seq.IsValid()) { Pos = SeqCamPos; Rot = SeqCamRot; FOV = SeqCamFOV; FocusDistance = SeqFocus; Aperture = SeqStop; }
 	else if (bMirror)
 	{
@@ -1203,7 +1206,7 @@ void AWRDirector::UpdateCamera(float Dt)
 		Pos = O + FVector(0, -350, 150) + Away * (1500.f + FMath::Min(4200.f, MirrorTime * 150.f));
 		Rot = (Group - Pos).Rotation(); Rot.Pitch -= 2.4f; FOV = 28.f; FocusDistance = FVector::Dist(Pos, Group); Aperture = 4.f;
 	}
-	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = bTenseShot ? 5.6f : 1.8f; FOV *= Tune(TEXT("cam.close"), 1.f); }
+	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { bCloseUp = true; Aperture = bTenseShot ? 5.6f : 1.8f; FOV *= Tune(TEXT("cam.close"), 1.f); }
 	if (bTenseShot && !bWalking && !Seq.IsValid())
 	{
 		// a handheld sway when things are tense. Off unless somebody turns it on: an unsteady camera is kept for the moment when somebody loses control
@@ -1233,6 +1236,7 @@ void AWRDirector::UpdateCamera(float Dt)
 				Cine->CurrentAperture = Aperture;
 			}
 		}
+		AimFaceKey(bCloseUp && !bWalking);
 		AimRealKey(); // after the camera: a light that is one frame late flashes on every cut
 	}
 }
@@ -1257,6 +1261,18 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * (bRoom ? 1.f : 3.f * Tune(TEXT("look.storm"), 1.f)) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
 	// driven snow catches what light there is: outside it stands paler than the night, so that the ground runs out into it instead of ending at an edge. A scene with a haze of its own keeps it
 	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f)); }
+	const FLinearColor Outside = bWalking ? WalkHaze * Tune(TEXT("look.haze"), 1.f) : AirHaze * (bOwnHaze ? 1.f : 1.4f * Tune(TEXT("look.haze"), 1.f)); // less than the 2.2 above: now the near air shines too
+	const bool bNewStorm = TickStorm(Dt, bRoom, Outside);
+	// that colour only counts beyond the reach of the volumetric fog, 90 m. Nearer than that the air has to be told to shine
+	// itself, or thick air is only dark air: five times the density makes the two meet (density / 1000 / 2 against 1 / 10000)
+	if (Fog) { Fog->SetVolumetricFogEmissive(bNewStorm && !bRoom ? Outside * (Fog->FogDensity * 5.f * Tune(TEXT("look.near"), 1.f)) : FLinearColor::Black); }
+	if (bNewStorm)
+	{
+		if (Fog && !bWalking && !bRoom) { Fog->SetFogInscatteringColor(Outside); } // the same on both sides of the 90 m
+		if (LastActive != 0) { for (UStaticMeshComponent* C : SnowFlakes) { C->SetWorldLocation(FVector(0, 0, -10000)); } for (UStaticMeshComponent* C : SoftFlakes) { C->SetWorldLocation(FVector(0, 0, -10000)); } }
+		LastActive = 0;
+		return;
+	}
 
 	// on the move the snow has to come at least as fast as the ground (1300 a second; the box it flies in is 0.55 of the size, and so is its pace)
 	FVector Wind(-90.f - 260.f * SnowAmount - (bSeqScroll && bLookReal ? 2500.f : CurStage == TEXT("car_interior") && !IsParked() ? 900.f : 0.f), 40.f, 0.f);

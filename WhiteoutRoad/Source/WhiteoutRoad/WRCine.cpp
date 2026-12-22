@@ -139,7 +139,7 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	const FString Before = FocusId, VoiceBefore = VoiceId;
 	// heard but not seen, or too far off for a close-up: the picture goes to where the voice comes from, if the place says where that is
 	const FSceneLook* Here = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
-	const bool bVoice = Here && Here->Voices.Contains(Line.About) && (Here->VoicesAlways.Contains(Line.About) || !(Fig && Fig->IsVisible()))
+	const bool bVoice = Here && Here->Voices.Contains(Line.About) && (Here->VoicesAlways.Contains(Line.About) || (Here->VoicesPinned.Contains(Line.About) && Game->IsPinned(Line.About)) || !(Fig && Fig->IsVisible()))
 		&& !Hold.bMen && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending;
 	VoiceId = bVoice ? Line.About : FString();
 	if (VoiceId != VoiceBefore) { ShotTime = 0.f; }
@@ -243,6 +243,32 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	if (bEndingLayout) { OutRot.Yaw += OutFOV * 0.22f; } // the right half belongs to the text
 	OutFocus = FVector::Dist(OutPos, Head);
 	return true;
+}
+
+void AWRDirector::AimFaceKey(bool bCloseUp)
+{
+	const USceneComponent* Fig = bCloseUp && bLookReal ? Figures.FindRef(FocusId).Get() : nullptr;
+	const USkeletalMeshComponent* Base = Fig ? RealBase.FindRef(FocusId).Get() : nullptr;
+	if (!FaceKey)
+	{
+		if (!Base) { return; }
+		FaceKey = AddPointLight(Root, FVector::ZeroVector, FLinearColor(0.80f, 0.88f, 1.f), 0.f, 260.f);
+		FaceKey->SetSourceRadius(25.f);
+		FaceKey->SetVolumetricScatteringIntensity(0.f);
+		FaceKey->LightingChannels.bChannel0 = false; // people and vehicles only
+		FaceKey->LightingChannels.bChannel1 = true;
+		FaceKey->MarkRenderStateDirty();
+	}
+	if (!Base) { FaceKey->SetIntensity(0.f); return; }
+	// From the far side of the face, a little above it: the side towards the camera stays the darker one. Weak enough to vanish
+	// where the scene has light of its own.
+	const FVector Head = Base->GetBoneLocation(TEXT("head"));
+	const float Eye = (float)(Camera->GetActorLocation() - Head).Rotation().Yaw;
+	const bool bPicked = FocusPick.Who == FocusId && FocusPick.Stage == CurStage && Fig->GetAttachParent() != CarRoot;
+	const float Off = FRotator::NormalizeAxis((bPicked ? FocusPick.Face : (float)Fig->GetForwardVector().Rotation().Yaw) - Eye);
+	const float From = Eye + FMath::Clamp(Off + (Off < 0.f ? -30.f : 30.f), -80.f, 80.f);
+	FaceKey->SetWorldLocation(Head + FRotator(0.f, From, 0.f).Vector() * 105.f + FVector(0, 0, 40.f));
+	FaceKey->SetIntensity(0.4f * Tune(TEXT("look.face"), 1.f));
 }
 
 void AWRDirector::OnEndingReveal(int32 Block)
@@ -409,7 +435,8 @@ bool AWRDirector::IsTenseChoice() const
 	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort"),
 		TEXT("n_window"), TEXT("n_walker"), TEXT("n_voice"), TEXT("n_ribbon"), TEXT("n_frequency"), TEXT("r_walker"), TEXT("r_standing"), TEXT("r_roadcrew"), TEXT("r_grey_coats"), TEXT("r_stew"), TEXT("n_red_bag"),
 		TEXT("r_voice"), TEXT("r_kid"), TEXT("x_kid"), TEXT("n_meeting"), TEXT("n_boxes"),
-		TEXT("n_trees"), TEXT("n_dog"), TEXT("n_buried"), TEXT("n_above"), TEXT("n_chair") };
+		TEXT("n_trees"), TEXT("n_dog"), TEXT("n_buried"), TEXT("n_above"), TEXT("n_chair"),
+		TEXT("x_narrows"), TEXT("x_narrows_hold") };
 	const FWRScreen& S = Game->GetScreen();
 	if (S.Type == EWRScreenType::Ending || S.Choices.Num() < 2) { return false; }
 	for (const TCHAR* E : TenseEvents) { if (PendingEvent == E) { return true; } } // only until it is answered: not the map or the camp after it

@@ -335,6 +335,7 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 		Made->SetLightingChannels(true, true, false);
 		Made->RegisterComponent();
 		Keep(Made);
+		if (Made != Face && !Part.Has(TEXT("groom")) && !Name.Contains(TEXT("Lash"))) { LetSettle(Made); } // snow lies on coats and hoods, never on a face
 	}
 	if (!Base) { return nullptr; }
 	// things worn on one bone, like a hat: placed where they were modelled around the unposed body, then carried by the bone
@@ -362,6 +363,7 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 		C->SetLightingChannels(true, true, false);
 		C->RegisterComponent();
 		Keep(C);
+		LetSettle(C);
 	}
 	if (P.Has(TEXT("hold")))
 	{
@@ -961,6 +963,7 @@ void AWRDirector::UseLook()
 		bOwnHaze = !Air.Haze.Equals(Plain.Haze);
 	}
 	bLookReal = bReal;
+	if (SnowField) { SnowField->SetHiddenInGame(bReal && Look && Look->bNoField && !bWalking); }
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? (Look ? Look->Exposure : 0.9f) : 0.1f; }
 	if (RealStage) { RealStage->SetHiddenInGame(!(bRealIntro || CurStage == TEXT("bus_wreck")), true); }
 	ShowRealScene(bReal && !bWalking);
