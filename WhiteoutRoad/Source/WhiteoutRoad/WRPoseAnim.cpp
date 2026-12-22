@@ -334,7 +334,7 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 		PoseMove(Other, *M, Time, bSwap);
 		Mix(Output, Other, W);
 	};
-	if (State.Hold.IsValid()) { Over(State.Hold, FMath::Fmod(State.HoldTime, State.Hold->Length), State.bHoldMirror, State.HoldWeight); }
+	if (State.Hold.IsValid()) { Over(State.Hold, (State.bHoldOnce ? FMath::Clamp(State.HoldTime, 0.f, State.Hold->Length) : FMath::Fmod(State.HoldTime, State.Hold->Length)), State.bHoldMirror, State.HoldWeight); }
 	Over(State.Move, State.MoveTime, State.bMirror, State.MoveWeight);
 	return true;
 }
