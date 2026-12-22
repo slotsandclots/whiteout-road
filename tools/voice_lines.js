@@ -71,7 +71,7 @@ function split(final, template, names, places) {
   if (final.startsWith('# ')) return [{ text: final.slice(2), dialogue: false, speaker: '', readout: true }];
   const tag = final.match(TAG);
   if (tag) {
-    const text = untag(final), pat = template ? { source: untag(template), changed: template.includes('{') } : pattern(text, names, places);
+    const text = untag(final), pat = { source: template ? untag(template) : text, changed: template.includes('{') }; // no template: nothing was filled in, it is said as written
     const l = { text, dialogue: true, speaker: tag[1] === 'you' ? 'player' : tag[1], readout: false, source: pat.source, tokens: pat.changed, id: hash('D|' + pat.source) };
     if (l.tokens) l.variant = hash(text);
     return [l];
