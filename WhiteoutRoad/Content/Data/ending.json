@@ -501,7 +501,7 @@
         }
       ],
       "see": "The marshal does not ask you. He leans in at the back window. Then you on the dock, the boat's lights going, and your own footprints filling up.",
-      "ferry": "Took the ferry from Port Ansel.",
+      "ferry": "# Took the ferry from Port Ansel.",
       "why": {
         "text": "You left somebody behind, and then somebody else.",
         "came": "The others told the marshal."
@@ -521,7 +521,7 @@
         "@townswoman All home."
       ],
       "see": "The marshal ticks the page. He counts the car, and his finger passes over you. Then the church hall, dark. You are on your chair. The row of chairs from behind, every one of them taken.",
-      "ferry": "Took the ferry from Port Ansel."
+      "ferry": "# Took the ferry from Port Ansel."
     },
     "mr_pell": {
       "title": "Mr. Pell",
@@ -533,7 +533,7 @@
         "@you The roads are open. And safe."
       ],
       "see": "A small warm office over the harbor, with a chair bolted to the floor, a microphone and a page. Through the window behind you, far up the mountain, a line of headlights is coming down.",
-      "ferry": "Took the ferry from Port Ansel.",
+      "ferry": "# Took the ferry from Port Ansel.",
       "why": {
         "text": "You told the men in grey coats which way he went.",
         "came": "They had a page ready for you at Port Ansel."
@@ -572,7 +572,7 @@
         "# S. Pell, clerk."
       ],
       "see": "The dock at first light. The ferry pulls out behind you. People stand in the snow on the hill, evenly spaced, facing you. We never see a face. One figure turns around and walks up the hill. Then another, until the hill is empty. The page in your hand: \"Pinegate, 1911. Thirty-three. All home. S. Pell, clerk.\" You cross out \"All home\".",
-      "ferry": "Took the ferry from Port Ansel.",
+      "ferry": "# Took the ferry from Port Ansel.",
       "why": {
         "text": "You kept the page with the names on it.",
         "came": "You read it out at Port Ansel."
