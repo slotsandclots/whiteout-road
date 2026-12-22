@@ -335,6 +335,8 @@ void UWRAudio::Init(AActor* Owner)
 	VoiceComponent->bIsUISound = true;
 	VoiceComponent->bAutoDestroy = false;
 	VoiceComponent->RegisterComponent();
+	FString TrackFile;
+	if (FParse::Value(FCommandLine::Get(), TEXT("-WRSoundTrack="), TrackFile)) { Track = MakeShared<FTrack>(); Track->File = TrackFile; }
 	UE_LOG(LogWhiteout, Display, TEXT("Sound ready: %d sounds synthesised, %.0f seconds in memory."), Sounds.Num(), GetTotalSeconds());
 }
 
@@ -362,6 +364,17 @@ void UWRAudio::PlayOnce(FName Sound, float Volume)
 	Feeds[Channel]->Pos = 0;
 	Feeds[Channel]->bLoop = false;
 	Level[Channel] = Volume;
+	if (Track.IsValid()) { Track->Pos[Channel] = 0; }
+}
+
+void UWRAudio::StopOnce()
+{
+	for (int32 Channel = Sfx0; Channel < Feeds.Num(); ++Channel)
+	{
+		FScopeLock Guard(&Feeds[Channel]->Lock);
+		Feeds[Channel]->Data.Reset();
+		Feeds[Channel]->Pos = 0;
+	}
 }
 
 float UWRAudio::PlayVoice(const FString& WavPath)
@@ -429,6 +442,12 @@ float UWRAudio::PlayVoice(const FString& WavPath)
 	VoiceWave->SoundGroup = SOUNDGROUP_Voice;
 	VoiceWave->bLooping = false;
 	VoiceWave->QueueAudio(&File[DataAt], DataLen);
+	if (Track.IsValid())
+	{
+		const int16* Pcm = (const int16*)&File[DataAt];
+		Track->Voice.Reset(); Track->VoicePos = 0.0; Track->VoiceRate = SampleRate;
+		for (int32 k = 0; k + Channels <= DataLen / 2; k += Channels) { Track->Voice.Add(Pcm[k] / 32768.f); }
+	}
 	VoiceComponent->SetSound(VoiceWave);
 	VoiceComponent->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * BusVolume[BusVoice]));
 	VoiceComponent->Play();
@@ -440,6 +459,7 @@ float UWRAudio::PlayVoice(const FString& WavPath)
 void UWRAudio::StopVoice()
 {
 	if (VoiceComponent && VoiceLeft > 0.f) { VoiceComponent->Stop(); }
+	if (Track.IsValid()) { Track->Voice.Reset(); }
 	VoiceLeft = 0.f;
 }
 
@@ -469,6 +489,7 @@ void UWRAudio::Tick(float Dt)
 					Feeds[i]->Pos = 0;
 					Feeds[i]->bLoop = true;
 					Current[i] = Wanted[i];
+					if (Track.IsValid()) { Track->Pos[i] = 0; }
 				}
 			}
 			else { Fade[i] = FMath::Min(1.f, Fade[i] + Dt / 1.2f); }
@@ -477,4 +498,39 @@ void UWRAudio::Tick(float Dt)
 		const float Bus = i == Music ? BusVolume[BusMusic] : BusVolume[BusEffects];
 		Components[i]->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * Bus * Duck * Level[i] * Fade[i]));
 	}
+	if (Track.IsValid()) { RecordTrack(Dt); }
+}
+
+void UWRAudio::RecordTrack(float Dt)
+{
+	FTrack& R = *Track;
+	R.Clock += Dt;
+	const int32 From = R.Mix.Num(), Count = (int32)(R.Clock * Rate) - From;
+	if (Count <= 0) { return; }
+	R.Mix.AddZeroed(Count);
+	for (int32 i = 0; i < NumChannels; ++i)
+	{
+		const TSharedPtr<const TArray<int16>> Data = Feeds[i]->Data;
+		if (!Data.IsValid() || Data->Num() == 0) { continue; }
+		const float Gain = BusVolume[BusMaster] * BusVolume[i == Music ? BusMusic : BusEffects] * Duck * Level[i] * Fade[i] / 32768.f;
+		for (int32 k = 0; k < Count; ++k)
+		{
+			if (R.Pos[i] >= Data->Num()) { if (i >= Sfx0) { break; } R.Pos[i] = 0; }
+			R.Mix[From + k] += Gain * (*Data)[R.Pos[i]++];
+		}
+	}
+	for (int32 k = 0; k < Count && R.VoicePos + 1.0 < R.Voice.Num(); ++k, R.VoicePos += R.VoiceRate / Rate)
+	{
+		const int32 At = (int32)R.VoicePos;
+		R.Mix[From + k] += BusVolume[BusMaster] * BusVolume[BusVoice] * FMath::Lerp(R.Voice[At], R.Voice[At + 1], (float)(R.VoicePos - At));
+	}
+	// saved every second, so it is whole however the game ends
+	if (R.Mix.Num() - R.Saved < Rate) { return; }
+	R.Saved = R.Mix.Num();
+	TArray<uint8> Out;
+	const auto Put = [&Out](uint32 V, int32 Bytes) { for (int32 b = 0; b < Bytes; ++b) { Out.Add((uint8)(V >> (8 * b))); } };
+	const uint32 Bytes = R.Mix.Num() * 2;
+	Put(0x46464952, 4); Put(36 + Bytes, 4); Put(0x45564157, 4); Put(0x20746D66, 4); Put(16, 4); Put(1, 2); Put(1, 2); Put(Rate, 4); Put(Rate * 2, 4); Put(2, 2); Put(16, 2); Put(0x61746164, 4); Put(Bytes, 4);
+	for (const float V : R.Mix) { Put((uint16)(int16)(FMath::Clamp(V, -1.f, 1.f) * 32000.f), 2); }
+	FFileHelper::SaveArrayToFile(Out, *R.File);
 }

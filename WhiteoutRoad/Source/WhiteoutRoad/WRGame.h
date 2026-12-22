@@ -88,6 +88,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int64 GetSeed() const { return Seed; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetDay() const { return Day; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetPhase() const { return Phase; }
+	/** Where they sleep tonight (config.json "camps"). Empty until it is chosen. */
+	const FString& GetCamp() const { return Camp; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetWeatherId() const { return Weather; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetWeatherLabel() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetRes(const FString& Id) const { return Res.FindRef(Id); }
@@ -120,6 +122,8 @@ public:
 	FWRRunSummary GetSummary() const;
 	const FWRData* GetData() const { return D.Get(); }
 	const FString& GetOpeningId() const { return OpeningId; }
+	/** In the opening: they have come to the car, and what is left is to load it and go. */
+	bool IsAtCar() const { return SalvTotal > 0; }
 	/** This run's opening and its crew. Only valid once a run has started. */
 	const FWRJ& GetOpening() const { return *OpeningData; }
 	const FWRJ& GetCrew() const { return *CrewData; }

@@ -13,6 +13,8 @@ class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 class UInstancedStaticMeshComponent;
+class ULightComponent;
+class UTexture2D;
 class UPointLightComponent;
 class USpotLightComponent;
 class UDirectionalLightComponent;
@@ -43,6 +45,9 @@ struct FWRHold
 	FString Stage;
 	/** The party sits in the car although this stage has them on their feet. */
 	bool bSeated = false;
+	/** The party has got out of the car it slept in and stands here, the player first. Relative to the stage. */
+	bool bOut = false;
+	TArray<FVector> Spots;
 	/** There is nobody left on the set. */
 	bool bEmpty = false;
 	/** Whoever has a seat has got up from it. */
@@ -62,7 +67,7 @@ struct FWRHold
 	FWRShot Shot;
 	/** Strangers stand close round the car: nobody inside is filmed from out there. */
 	bool bMen = false;
-	bool IsSet() const { return !Stage.IsEmpty() || bSeated || bEmpty || bAlarm || bLook || Drive != 0 || bCar || bShot || bMen; }
+	bool IsSet() const { return !Stage.IsEmpty() || bSeated || bOut || bEmpty || bAlarm || bLook || Drive != 0 || bCar || bShot || bMen; }
 };
 
 struct FWRSequence
@@ -84,6 +89,7 @@ struct FWRSequence
 	TFunction<void(float)> Tick;
 };
 
+
 /** How an intro puts the parts of its set on its timeline. A stage has none. See BuildSet in WRIntro.cpp. */
 struct FWRSetHooks
 {
@@ -93,6 +99,14 @@ struct FWRSetHooks
 	TFunction<void(USceneComponent*, const FWRJ&, const FVector&, float)> Ride;
 	/** A part that moves in the wind: at rest, and how far it swings. */
 	TFunction<void(USceneComponent*, const FRotator&, const FRotator&)> Sway;
+	/** A part or vehicle with "keys" or "swing": its place, turn and size at rest, and how far this copy is from the first. */
+	TFunction<void(USceneComponent*, const FWRJ&, const FVector&, const FRotator&, const FVector&, const FVector&)> Mover;
+	/** A light, or a shape that glows, with "levels" or "flicker": its colour and full strength. */
+	TFunction<void(ULightComponent*, UStaticMeshComponent*, const FLinearColor&, float, const FWRJ&)> Dim;
+	/** A "puff", which always faces the camera, and how far it is turned round, in degrees. */
+	TFunction<void(USceneComponent*, float)> Face;
+	/** One line of "strokes" that are drawn bit by bit: [from, to], and how much was drawn before it, 0 to 1. */
+	TFunction<void(USceneComponent*, const FWRJ&, float)> Grow;
 };
 
 /** One label floating over something that can be picked up. Screen is in viewport pixels. */
@@ -253,10 +267,17 @@ private:
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> RealBus;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> RealHazard;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealFill;
+	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealRim;
+	/** What a survivor carries: hangs from the hand. */
+	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> RealCase;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FrostMat;
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> RealScrollers;
 	/** The bus of the crash sequence: no snow falls inside it. */
 	TWeakObjectPtr<USceneComponent> SnowBus;
+	/** Rooms of an acted intro: no snow falls inside these either. World space. */
+	TArray<FBox> SnowDry;
+	/** How the air goes past a camera that travels with something in an intro, centimetres a second. */
+	FVector SnowRun = FVector::ZeroVector;
 	TArray<FVector> RealSeats;
 	FString RealCarId;
 	TSet<FString> RealSitting;
@@ -264,10 +285,19 @@ private:
 	void ReadyRealWreck();
 	void JumpSequence();
 	/** Somebody getting out of the bus: a movement out of the windscreen, then an unsteady walk to their place in the ring. */
-	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; /** Which way out of the windscreen, in degrees, so that nobody ends up where somebody else stands. */ float Angle = 0.f; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; };
+	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; };
 	TArray<FRealLeaver> RealLeavers;
 	TMap<FString, TSharedPtr<struct FWRMove, ESPMode::ThreadSafe>> RealMoves;
-	void AddLeaver(const FString& Who, const FString& Move, float T0, float Rate, bool bSwap, float Side, float Pace);
+	/** A movement of data/moves.json, read once. */
+	TSharedPtr<struct FWRMove, ESPMode::ThreadSafe> RealMove(const FString& Move);
+	/** Fills in how this person stands about in the cold ("stand" in wreck_people.json). */
+	void HoldOf(const FString& Who, float Weight, struct FWRMoveState& St);
+	void SetupMoveAnim(USkeletalMeshComponent* Base, const FString& Who);
+	/** Everybody standing at the wreck: hunched, holding an arm, on their knees; nobody in step. */
+	void TickHolds();
+	void TickCase();
+	void AddLeaver(const FString& Who, const FString& Move, float T0, float Rate, bool bSwap, float Pace);
+	void CheckPops(float T);
 	void TickLeavers(float T);
 	void EndLeavers();
 	/** Where the broken windscreen is, on the snow, pointing out of the bus. */
@@ -291,16 +321,50 @@ private:
 		bool bLampShadows = false;
 		/** Spot number -> how high the seat is, and which way they face. */
 		TMap<int32, FVector2D> Sits;
+		/** Spot number -> which way somebody there keeps facing, and a movement from data/moves*.json they do there. */
+		TMap<int32, float> Faces;
+		TMap<int32, FString> Moves;
+		/** Spot number -> where in that movement they stay. Without it the movement runs. */
+		TMap<int32, float> MoveAts;
+		/** Rooms: no snow falls in here. In the world. */
+		TArray<FBox> Dry;
+		/** A place without the car. An opening leaves it for the stage its file names once they go to the car ("car") or face its choice ("dilemma"). */
+		FString Until;
+		/** Where the opening goes on when it leaves the room. Empty: the stage its file names. */
+		FString Then;
+		/** Only these companions are here; the others are somewhere else. Empty: everybody. */
+		TSet<FString> Only;
+		/** Whoever dies here is gone: the water took them. */
+		bool bNoBodies = false;
+		/** Spot number -> how the floor they are on is tilted. Nobody turns round there. */
+		TMap<int32, FRotator> Leans;
+		/** The player sits in a wrecked vehicle: where the hips are, and how it leans. */
+		bool bPlayerSeat = false;
+		FVector PlayerSeatAt = FVector::ZeroVector;
+		FRotator PlayerSeatRot = FRotator::ZeroRotator;
+		/** A long vehicle has its seats far ahead of its middle, and high: it stands elsewhere and is filmed from elsewhere. */
+		bool bLong = false;
+		FVector CarAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
+		float CarTurn[2] = { 0.f, 0.f };
+		TArray<FWRShot> ShotsFor[2];
+		/** The way somebody comes into the scene on foot (the strangers at night). Zero: the usual one. */
+		FVector WayIn = FVector::ZeroVector;
 		/** Where somebody lies who is caught under something, until they are freed. */
 		bool bPinned = false;
 		FVector PinnedAt = FVector::ZeroVector;
-		float PinnedYaw = 0.f;
+		float PinnedYaw = 0.f, PinnedPitch = 0.f;
+		/** They are not on the ground but in a seat, and PinnedAt is where the hips are. */
+		bool bPinnedSeat = false;
 	};
 	struct FCarLamp { TWeakObjectPtr<UPointLightComponent> Light; float Base = 0.f; bool bCabin = false; bool bShadow = false; };
 	struct FEmber { TWeakObjectPtr<UStaticMeshComponent> Dot; FVector From; float Phase = 0.f, Life = 1.f; };
 	FWRJ ScenesData;
 	TMap<FString, FSceneLook> SceneLooks;
 	TMap<FString, FString> OpeningStages;
+	TArray<TPair<FString, TObjectPtr<USkeletalMeshComponent>>> Bystanders;
+	/** Bystanders who hold a pose of their own instead of only standing there. */
+	struct FPosed { FString Stage, Move; TWeakObjectPtr<USkeletalMeshComponent> Base; float At = 0.f, Phase = 0.f; };
+	TArray<FPosed> Posed;
 	TArray<FCarLamp> CarLamps;
 	TArray<FEmber> Embers;
 	TWeakObjectPtr<USceneComponent> CarLampsOf;
@@ -311,23 +375,85 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> SceneFill;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FlameMat;
 	UPROPERTY(Transient) TObjectPtr<UStaticMesh> FlameCard;
+	/** Houses, made by one shader on flat cards. See WRBuildings.cpp. */
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> WallMat;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> WallCard;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> GableCard;
+	void MakeWalls();
+	/** What a wall is made of and what is in it. Kind: 0 logs, 1 boards, 2 brick, 3 plaster, 3.3 steel, 4 a lit room. */
+	struct FWallLook
+	{
+		float Kind = 1.f, Seed = 1.f, Lit = 0.f, Glow = 0.9f, Drift = 1.f, WinW = 90.f, WinH = 110.f, Sill = 100.f;
+		int32 Cols = 0, Rows = 0;
+		FLinearColor Tint = FLinearColor(0.2f, 0.2f, 0.2f), Trim = FLinearColor(0.10f, 0.09f, 0.08f);
+	};
+	void AddWall(USceneComponent* Parent, const FVector& At, const FRotator& Rot, float Wide, float High, const FWallLook& Look, bool bGable = false);
+	UStaticMeshComponent* AddSnowed(USceneComponent* Parent, const FVector& At, const FVector& Size, const FRotator& Rot = FRotator::ZeroRotator);
+	void AddBlock(USceneComponent* Parent, const FVector& At, const FVector& Size, const FWallLook& Look, float Cap);
+	void AddGable(USceneComponent* G, float Wide, float Deep, float High, float Rise, const FWallLook& Look);
+	void BuildHouse(USceneComponent* Parent, const FWRJ& J);
 	/** Where the car stands. A real one longer than a van stands further back, so that its front, and not its middle, stays clear of the people. */
 	FVector CarStand(const FWRStageDef& D) const;
-	/** Sleeping in the car: it stands still, with its lamps off. */
+	/** The car is on the road scene but stands still: every screen there except the driving itself. */
 	bool IsParked() const;
+	bool HasStopped() const;
+	/** The car is somewhere in this scene. */
+	bool ShowsCar() const;
+	/** Somebody was freed or has come since the last screen: they may only change places in the black. */
+	bool SomebodyNew() const;
+	/** Puts the car and the cameras of a scene where the present vehicle needs them. */
+	void FitToCar(const FString& Stage);
+	bool bRealDriving = false;
+	int32 FigDownDay = -1;
+	/** The stage a screen is played on: an opening's own place, or tonight's shelter instead of the camp fire. */
+	FString StageFor(const FString& Raw) const;
+	/** Shelter (config.json "camps") -> the scene that shows it. */
+	TMap<FString, FString> NightStages;
+
+	// how the realistic people hold themselves on a stage (WRStaging.cpp)
+	struct FStaged
+	{
+		/** Instead of their own way of standing. Empty: their own. */
+		FString Move;
+		/** Where in that movement they stay. Below 0: it runs. */
+		float MoveAt = -1.f;
+		float Face = 0.f;
+		bool bFace = false, bLie = false, bDead = false, bFresh = true;
+		/** Caught in the seat of a vehicle that is part of the place. */
+		bool bSeat = false;
+		/** Caught and not freed yet, where everybody can see them. */
+		bool bCaught = false;
+		float Look = 0.f, Wait = 0.f;
+		/** Turning round: seconds since it began, below 0 when they stand. */
+		float TurnT = -1.f, TurnLength = 1.f, From = 0.f, By = 0.f;
+		int32 Steps = 2;
+		float FootTurn[2] = { 0.f, 0.f }, FootLift[2] = { 0.f, 0.f };
+	};
+	TMap<FString, FStaged> Staged;
+	TMap<FString, int32> SpotTaken;
+	FString SpotStage;
+	/** Which spot of the stage somebody has. Handed out in order to those who are there, and kept while the stage lasts. */
+	int32 SpotOf(const FString& Who);
+	void StageReal(const FString& Who, USceneComponent* Fig, bool bNewPlace);
+	void LieDead(const FString& Who, USceneComponent* Fig, float Yaw);
+	/** Eyes and chest first; the feet follow, step by step, only if that is not enough. */
+	void TurnReal(const FString& Who, USceneComponent* Fig, float Aim, float Dt);
+	void HoldStaged(const FString& Who, struct FWRMoveState& St);
 	bool IsRealStage(const FString& Stage) const { return Stage == TEXT("bus_wreck") ? bRealWreck : RealSets.Contains(Stage); }
 	void InitRealScenes();
 	void BuildRealScenes();
 	void BuildRealScene(const FString& Stage, const FWRJ& J);
 	void BuildSceneSnow(USceneComponent* Parent, const FWRJ& J, const FWRStageDef& D);
 	void BuildSceneFire(USceneComponent* Parent, const FWRJ& J);
+	/** The fire of the camp goes out, down to the coals, or burns again. */
+	void DouseFire(bool bOut);
+	TWeakObjectPtr<USceneComponent> CampFire;
 	void MakeFlame();
 	void ShowRealScene(bool bReal);
 	void SetCarLamps(const FSceneLook& Look);
 	void TickScene(float Dt);
 	void ScrollScene(float Dt);
 	/** Sits somebody down at their spot if the scene has a seat there. */
-	bool LieAtSpot(const FString& Who, USceneComponent* Fig);
 	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
 	USceneComponent* AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas);
 
@@ -341,6 +467,8 @@ private:
 	FWRHold Hold, NextHold;
 	struct FMoPlayer* AddPlayer(bool bReal, const FString& Name, const TCHAR* RealId, const TCHAR* Slot, const FVector& Loc, float Yaw, const FLinearColor& Coat, float Scale);
 	struct FMoPlayer* BorrowPlayer(const FString& Who);
+	/** Whoever of the companions stands nearest to that place on the stage of the moment, borrowed. */
+	struct FMoPlayer* NextTo(const FVector& Place);
 	void ReadyPlayer(struct FMoPlayer& P, const FString& RealId);
 	void GiveBack(struct FMoPlayer& P);
 	/** Somebody of the party is acting: nothing else moves them. */
@@ -352,7 +480,7 @@ private:
 	void HoldProp(struct FMoPlayer* P, int32 Kind, float From = -1.e6f, float DropT = 1.e6f, const FVector& DropAt = FVector::ZeroVector, float DropYaw = 0.f);
 	FTransform CarPlace(const FString& Stage) const;
 	void MeasureCar(bool bReal, float& Front, float& Back, FVector& Driver, bool& bTall) const;
-	float DriveAway(FWRSequence& S, USceneComponent* Car, float T, const FVector& From, const FVector& Along, float Turn);
+	void DriveAway(FWRSequence& S, USceneComponent* Car, float T, const FVector& From, const FVector& Along, bool bTurn);
 	TArray<FString> PartyOnFeet() const;
 	FString WhoFell() const;
 	UMaterialInterface* RealMaterial(const FWRJ& M);
@@ -424,6 +552,14 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UPointLightComponent>> FlickerLights;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> HazardLight;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> SnowFlakes;
+	/** The flakes of the realistic look: soft specks that face the camera, drawn out along the wind. */
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> SoftFlakes;
+	bool bSoftSnow = false;
+	/** Powder in the air: "puff" shapes of the intros. Null where the engine material is missing or the look is low-poly. */
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> PuffPlane;
+	UPROPERTY(Transient) TObjectPtr<UTexture2D> PuffTexture;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> PuffMaterial;
+	UStaticMeshComponent* AddPuff(USceneComponent* Parent, const FVector& Loc, float Wide, float High, const FLinearColor& Color, float Opacity);
 	UPROPERTY(Transient) TObjectPtr<UExponentialHeightFogComponent> Fog;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> Moon;
 	UPROPERTY(Transient) TObjectPtr<ACameraActor> Camera;
@@ -464,13 +600,16 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> WalkLantern;
 	bool bWalking = false;
 	bool bCaptureParts = false;
+	/** The site being walked is built from the realistic parts. */
+	bool bSiteReal = false;
+	void AddRealPickup(USceneComponent* Grp, const FString& Kind, const FLinearColor& Col);
 	TArray<FBox2D> WalkBlocks;
 	TArray<FWalkPoint> WalkPoints;
 	TArray<FWalkPickup> WalkPickups;
 	TArray<int32> WalkCarried;
 	TArray<FVector2D> WalkTrail;
 	TArray<FString> WalkFollowers;
-	TMap<FString, float> WalkSteps;
+	TMap<FString, float> WalkSteps, WalkWeights;
 	FVector2D WalkPos = FVector2D::ZeroVector;
 	float WalkYaw = 0.f, WalkPitch = 0.f;
 	float WalkTimeLeft = 0.f, WalkTimeTotal = 1.f, WalkClock = 0.f, WalkBob = 0.f;

@@ -16,6 +16,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
@@ -253,10 +254,7 @@ void AWRDirector::GiveRations(const TMap<FString, FString>& Levels) { AfterInput
 void AWRDirector::OnScreenChanged(bool bImmediate)
 {
 	const FWRScreen& S = Game->GetScreen();
-	FString Stage = S.Stage;
-	if (!Stages.Contains(Stage)) { Stage = TEXT("roadside"); }
-	// an opening with a realistic place of its own plays there until the first morning
-	if (const FString* Own = Game->GetPhase() == TEXT("opening") && Stage == Game->GetOpening()[TEXT("stage")].S() ? OpeningStages.Find(Game->GetOpeningId()) : nullptr) { Stage = *Own; }
+	FString Stage = StageFor(S.Stage);
 	if (!NextHold.Stage.IsEmpty() && Stages.Contains(NextHold.Stage)) { Stage = NextHold.Stage; } // a moment has taken the party somewhere else
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	if (bEnding) { RecordRun(); }
@@ -290,6 +288,12 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	}
 	else if (Stage != CurStage)
 	{
+		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine;
+		FadeState = 1;
+	}
+	else if (FadeState != 1 && SomebodyNew())
+	{
+		// the same place, but somebody has been freed: they are put on their feet while the picture is black
 		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine;
 		FadeState = 1;
 	}
@@ -796,7 +800,7 @@ void AWRDirector::BuildCar(const FString& CarId)
 	FSpec S{ 460, 190, 35, 95, -190, 120, 178, FLinearColor(0.16f, 0.24f, 0.34f), { 2, 2, 1 } };
 	if (CarId == TEXT("pickup")) { S = FSpec{ 520, 195, 40, 100, -60, 130, 180, FLinearColor(0.42f, 0.07f, 0.05f), { 2, 2 } }; }
 	else if (CarId == TEXT("cruiser")) { S = FSpec{ 470, 185, 30, 85, -100, 90, 150, FLinearColor(0.03f, 0.03f, 0.04f), { 2, 2 } }; }
-	else if (CarId == TEXT("snowplow")) { S = FSpec{ 560, 230, 60, 140, 50, 200, 240, FLinearColor(0.8f, 0.36f, 0.03f), { 3 } }; }
+	else if (CarId == TEXT("snowplow")) { S = FSpec{ 560, 230, 60, 140, 50, 200, 240, FLinearColor(0.8f, 0.36f, 0.03f), { 3, 1 } }; } // the last one on the bunk behind the seats
 
 	auto Part = [this](UStaticMeshComponent* C) { CarParts.Add(C); return C; };
 	const float BodyH = S.Z1 - S.Z0;
@@ -893,19 +897,90 @@ void AWRDirector::BuildSnow()
 		C->SetMaterial(0, FlakeMat);
 		SnowFlakes.Add(C);
 	}
+	if (!bRealWreck) { return; }
+	UMaterialInterface* Soft = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineMaterials/Widget3DPassThrough_Translucent.Widget3DPassThrough_Translucent"));
+	UTexture2D* Speck = Soft ? UTexture2D::CreateTransient(32, 32, PF_B8G8R8A8) : nullptr;
+	if (!Speck) { return; }
+	Speck->SRGB = false;
+	FColor* Px = static_cast<FColor*>(Speck->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));
+	for (int32 i = 0; i < 1024; ++i)
+	{
+		const float D = FVector2D((i % 32) - 15.5f, (i / 32) - 15.5f).Size() / 15.f, A = FMath::Square(FMath::Clamp(1.f - D * D, 0.f, 1.f));
+		Px[i] = FColor(255, 255, 255, FMath::RoundToInt32(A * 255.f));
+	}
+	Speck->GetPlatformData()->Mips[0].BulkData.Unlock();
+	Speck->UpdateResource();
+	UMaterialInstanceDynamic* SoftMat = UMaterialInstanceDynamic::Create(Soft, this);
+	SoftMat->SetTextureParameterValue(TEXT("SlateUI"), Speck);
+	SoftMat->SetScalarParameterValue(TEXT("OpacityFromTexture"), 1.f);
+	SoftMat->SetVectorParameterValue(TEXT("TintColorAndOpacity"), FLinearColor(0.42f, 0.48f, 0.60f, 0.6f));
+	for (int32 i = 0; i < Flakes.Num(); ++i)
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetupAttachment(Root);
+		C->SetStaticMesh(Plane);
+		C->SetMaterial(0, SoftMat);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCastShadow(false);
+		C->SetRelativeLocation(FVector(0, 0, -10000));
+		C->RegisterComponent();
+		SoftFlakes.Add(C);
+	}
+	// the same, large and uneven, for powder: a round spot with cloud noise in it
+	const int32 N = 128;
+	PuffTexture = UTexture2D::CreateTransient(N, N, PF_B8G8R8A8);
+	if (!PuffTexture) { return; }
+	PuffTexture->SRGB = false;
+	FRandomStream Lump(77);
+	float Grid[4][17][17];
+	for (auto& Layer : Grid) { for (auto& Line : Layer) { for (float& V : Line) { V = Lump.FRand(); } } }
+	FColor* Cx = static_cast<FColor*>(PuffTexture->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));
+	for (int32 i = 0; i < N * N; ++i)
+	{
+		const float U = (i % N + 0.5f) / N, V = (i / N + 0.5f) / N;
+		float Noise = 0.f, Amp = 0.5f;
+		for (int32 k = 0; k < 4; ++k, Amp *= 0.55f)
+		{
+			const int32 Cells = 2 << k; // 2, 4, 8, 16
+			const float X = U * Cells, Y = V * Cells;
+			const int32 X0 = FMath::Min((int32)X, Cells - 1), Y0 = FMath::Min((int32)Y, Cells - 1);
+			const float FX = FMath::SmoothStep(0.f, 1.f, X - X0), FY = FMath::SmoothStep(0.f, 1.f, Y - Y0);
+			Noise += Amp * FMath::Lerp(FMath::Lerp(Grid[k][Y0][X0], Grid[k][Y0][X0 + 1], FX), FMath::Lerp(Grid[k][Y0 + 1][X0], Grid[k][Y0 + 1][X0 + 1], FX), FY);
+		}
+		const float R = FVector2D(U - 0.5f, V - 0.5f).Size() * 2.06f, Round = FMath::Square(FMath::Clamp(1.f - R * R, 0.f, 1.f));
+		Cx[i] = FColor(255, 255, 255, FMath::RoundToInt32(255.f * FMath::Clamp(Round * (0.35f + 1.3f * Noise), 0.f, 1.f)));
+	}
+	PuffTexture->GetPlatformData()->Mips[0].BulkData.Unlock();
+	PuffTexture->UpdateResource();
+	PuffPlane = Plane;
+	PuffMaterial = Soft;
+}
+
+UStaticMeshComponent* AWRDirector::AddPuff(USceneComponent* Parent, const FVector& Loc, float Wide, float High, const FLinearColor& Color, float Opacity)
+{
+	if (!PuffMaterial || !PuffPlane || !PuffTexture) { return nullptr; }
+	UStaticMeshComponent* C = AddShape(Parent, PuffPlane, Loc, FRotator::ZeroRotator, FVector(Wide / 100.0, High / 100.0, 1.0), Color, true, false);
+	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(PuffMaterial, this);
+	Mid->SetTextureParameterValue(TEXT("SlateUI"), PuffTexture);
+	Mid->SetScalarParameterValue(TEXT("OpacityFromTexture"), 1.f);
+	Mid->SetVectorParameterValue(TEXT("TintColorAndOpacity"), FLinearColor(Color.R, Color.G, Color.B, Opacity));
+	C->SetMaterial(0, Mid);
+	return C;
 }
 
 // ------------------------------------------------------------------ putting people and the car on a stage
 
 void AWRDirector::ApplyStage()
 {
+	FitToCar(CurStage);
 	Hold = NextHold;
 	if (!PropsEvent.IsEmpty() && (CurStage != MomentStage || !Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent)) { ClearSeqProps(); }
 	const FWRStageDef& D = Stages[CurStage];
 	if (CarRoot)
 	{
 		CarRoot->SetWorldLocationAndRotation(D.Origin + CarStand(D), Hold.bCar ? FRotator(Hold.CarTilt.Pitch, Hold.CarYaw, Hold.CarTilt.Roll) : FRotator(0, D.CarYaw, 0));
-		CarRoot->SetVisibility(Game->HasCar(), true);
+		CarRoot->SetVisibility(ShowsCar(), true);
 	}
 	PlacePeople();
 }
@@ -914,14 +989,17 @@ void AWRDirector::PlacePeople()
 {
 	if (!Game || !Stages.Contains(CurStage)) { return; }
 	const FWRStageDef& D = Stages[CurStage];
-	if (CarRoot) { CarRoot->SetVisibility(Game->HasCar(), true); }
+	if (CarRoot) { CarRoot->SetVisibility(ShowsCar(), true); }
 
 	const TArray<FString> Present = Game->GetPresentCompanions();
 	const TArray<FString> Party = Game->GetPartyIds();
 	const TArray<FString> All = Game->GetAllCompanionIds();
-	const bool bHasCar = Game->HasCar() && CarSeats.Num() > 0, bInCar = D.bSeated || Hold.bSeated;
+	const bool bHasCar = ShowsCar() && CarSeats.Num() > 0, bInCar = (D.bSeated && !Hold.bOut) || Hold.bSeated;
 	const bool bAtWreck = CurStage == TEXT("bus_wreck") || Game->GetPhase() == TEXT("opening");
-	if (LastPlaceStage != CurStage || CurCine != TEXT("death")) { FigDown.Reset(); }
+	// whoever died here lies here until the others go somewhere else, or another day comes
+	const bool bKeepDown = LastPlaceStage == CurStage && (CurCine == TEXT("death") || (RealSets.Contains(CurStage) && FigDownDay == Game->GetDay()));
+	if (!bKeepDown) { FigDown.Reset(); }
+	FigDownDay = Game->GetDay();
 	LastPlaceStage = CurStage;
 
 	auto Seat = [&](USceneComponent* Fig, int32 SeatIndex)
@@ -933,15 +1011,26 @@ void AWRDirector::PlacePeople()
 	};
 	auto Stand = [&](USceneComponent* Fig, const FVector& Spot)
 	{
+		// whoever stands there already keeps facing the way they were: the next screen is not a new entrance
+		const FVector Want = D.Origin + Spot;
+		const bool bSame = Fig->GetAttachParent() == Root && Fig->IsVisible() && FVector::Dist2D(Fig->GetRelativeLocation(), Want) < 2.0;
+		const FRotator Keep = bSame ? FRotator(0, Fig->GetRelativeRotation().Yaw, 0) : FRotator::ZeroRotator;
 		Fig->AttachToComponent(Root, FAttachmentTransformRules::KeepRelativeTransform);
-		Fig->SetRelativeLocationAndRotation(D.Origin + Spot, FRotator::ZeroRotator);
+		Fig->SetRelativeLocationAndRotation(Want, Keep);
 		Fig->SetRelativeScale3D(FVector(1.0));
 		Fig->SetVisibility(true, true);
+		return !bSame;
+	};
+	auto SpotAt = [&](const FString& Who, int32 i)
+	{
+		if (Hold.bOut && Hold.Spots.Num() > 1) { return Hold.Spots[1 + FMath::Max(0, Present.IndexOfByKey(Who)) % (Hold.Spots.Num() - 1)]; }
+		const int32 k = SpotOf(Who);
+		return D.Spots.IsValidIndex(k) ? D.Spots[k] : FVector(200 + 90 * i, -200, 0);
 	};
 
 	if (USceneComponent* Pl = IsActing(TEXT("player")) ? nullptr : Figures.FindRef(TEXT("player")).Get())
 	{
-		if (bInCar && bHasCar) { Seat(Pl, 0); } else { Stand(Pl, D.PlayerSpot); }
+		if (bInCar && bHasCar) { Seat(Pl, 0); } else { StageReal(TEXT("player"), Pl, Stand(Pl, Hold.bOut && Hold.Spots.Num() ? Hold.Spots[0] : D.PlayerSpot)); }
 		PlaceReal(TEXT("player"), Pl, bInCar && bHasCar ? 0 : INDEX_NONE);
 	}
 	// people who belong to another opening are never on the set
@@ -953,9 +1042,14 @@ void AWRDirector::PlacePeople()
 	{
 		USceneComponent* Fig = Figures.FindRef(All[i]);
 		if (!Fig || IsActing(All[i])) { continue; } // a moment has them, dead or alive
-		if (!Present.Contains(All[i]))
+		const FSceneLook* Look = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
+		const bool bLeftLying = Look && Look->bPinned && Game->IsPinned(All[i]); // nobody freed them: they are still there while you load the car
+		// caught where this place does not show it (under the floor, in a buried bus): only heard, until somebody frees them
+		const bool bOutOfSight = Look && RealSets.Contains(CurStage) && ((!Look->bPinned && Game->IsPinned(All[i])) || (Look->Only.Num() && !Look->Only.Contains(All[i])));
+		if (bOutOfSight) { Fig->SetVisibility(false, true); continue; }
+		if (!Present.Contains(All[i]) && !bLeftLying)
 		{
-			const bool bFell = CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !bInCar;
+			const bool bFell = !(Look && Look->bNoBodies) && CurCine == TEXT("death") && LastPlaceStage == CurStage && Fig->IsVisible() && Fig->GetAttachParent() == Root && !bInCar;
 			if (bFell || FigDown.Contains(All[i]))
 			{
 				if (!FigDown.Contains(All[i]))
@@ -963,11 +1057,10 @@ void AWRDirector::PlacePeople()
 					FigDown.Add(All[i]);
 					if (USkeletalMeshComponent* Base = IsRealStage(CurStage) ? RealBase.FindRef(All[i]).Get() : nullptr)
 					{
-						// off the seat first, and then quite still
-						if (RealSitting.Contains(All[i])) { RealSitting.Remove(All[i]); PoseReal(Base, All[i], false, false, 0.f); Fig->SetRelativeLocation(D.Origin + D.Spots[i % D.Spots.Num()] + (D.Spots[i % D.Spots.Num()] - D.PlayerSpot).GetSafeNormal2D() * 120.f - FVector(0, 0, 10)); }
-						Base->bPauseAnims = true;
+						if (RealSitting.Remove(All[i])) { PoseReal(Base, All[i], false, false, 0.f); }
+						LieDead(All[i], Fig, 35.f * i);
 					}
-					Fig->SetRelativeLocationAndRotation(Fig->GetRelativeLocation() + FVector(0, 0, 22), FRotator(86, 35.f * i, 0));
+					else { Fig->SetRelativeLocationAndRotation(Fig->GetRelativeLocation() + FVector(0, 0, 22), FRotator(86, 35.f * i, 0)); }
 				}
 			}
 			else { Fig->SetVisibility(false, true); }
@@ -977,7 +1070,8 @@ void AWRDirector::PlacePeople()
 		// At the wreck, whoever has been let in is already sitting in the car; the rest wait by the bus.
 		const bool bSit = bHasCar && PartyIndex != INDEX_NONE && (bInCar || bAtWreck) && PartyIndex + 1 < CarSeats.Num();
 		if (bSit) { Seat(Fig, PartyIndex + 1); }
-		else { Stand(Fig, D.Spots.Num() ? D.Spots[i % D.Spots.Num()] : FVector(200 + 90 * i, -200, 0)); }
+		else if (bInCar && bHasCar) { Fig->SetVisibility(false, true); continue; } // no seat left: never on the road beside a moving car
+		else { const bool bNew = Stand(Fig, SpotAt(All[i], i)); StageReal(All[i], Fig, bNew); }
 		PlaceReal(All[i], Fig, bSit ? PartyIndex + 1 : INDEX_NONE);
 	}
 	if (Hold.bEmpty) { for (const auto& Fig : Figures) { if (Fig.Value && !IsActing(Fig.Key)) { Fig.Value->SetVisibility(false, true); } } }
@@ -1095,11 +1189,19 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f)); }
 
 	const FVector CamPos = Camera->GetActorLocation();
-	const FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
+	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
+	const FSceneLook* Within = !Seq.IsValid() && IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
 	const int32 Active = FMath::RoundToInt32(Flakes.Num() * SnowAmount);
-	const bool bSnowParked = Active == LastActive;
+	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
+	const bool bSnowParked = Active == LastActive && bSoft == bSoftSnow;
 	LastActive = Active;
+	if (bSoft != bSoftSnow)
+	{
+		for (UStaticMeshComponent* C : (bSoftSnow ? SoftFlakes : SnowFlakes)) { C->SetWorldLocation(FVector(0, 0, -10000)); }
+		bSoftSnow = bSoft;
+	}
 
 	for (int32 i = 0; i < Flakes.Num(); ++i)
 	{
@@ -1114,7 +1216,17 @@ void AWRDirector::UpdateSnow(float Dt)
 			const FVector In = Dry->GetComponentTransform().InverseTransformPosition(P);
 			if (FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f) { P = FVector(0, 0, -10000); }
 		}
-		if (i < Active || !bSnowParked) { SnowFlakes[i]->SetWorldLocation(P); }
+		if (Within) { for (const FBox& Room : Within->Dry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
+		if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { if (Room.IsInside(P)) { P = FVector(0, 0, -10000); break; } } }
+		if (bSoft && i < Active && P.Z > -9000.f)
+		{
+			// nothing right in front of the lens; further off, small, and longer the faster it goes past
+			const FVector To = CamPos - P, Go = (Wind + FVector(0, 0, -F.Speed)) * 0.55f;
+			const float Size = 0.015f * (0.7f + 0.6f * FMath::Frac(i * 0.618f)) * FMath::SmoothStep(110.f, 260.f, (float)To.Size());
+			if (Size < 0.001f) { P = FVector(0, 0, -10000); }
+			else { SoftFlakes[i]->SetWorldScale3D(FVector(Size * (1.f + (float)Go.Size() / 260.f), Size, 1.f)); SoftFlakes[i]->SetWorldRotation(FRotationMatrix::MakeFromZX(To, Go).Rotator()); }
+		}
+		if (i < Active || !bSnowParked) { (bSoft ? SoftFlakes : SnowFlakes)[i]->SetWorldLocation(P); }
 	}
 }
 
@@ -1142,6 +1254,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	TickCine(Dt);
 	UpdateCamera(Dt);
 	if (!bWalking) { TickFigures(Dt); } // on a walk TickWalk moves whoever came along
+	TickHolds();
 	UpdateSnow(Dt);
 
 	for (int32 i = 0; i < FlickerLights.Num(); ++i)

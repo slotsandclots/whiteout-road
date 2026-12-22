@@ -375,6 +375,13 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	}
 }
 
+/** This is rebuilt while it is being drawn, too late for this frame's layout: without this the new widgets have no size yet, and
+    whatever takes its colour from a function is bright pink for one frame. */
+void SWRHud::SettleNew()
+{
+	SlatePrepass(GetPrepassLayoutScaleMultiplier());
+}
+
 void SWRHud::Rebuild()
 {
 	UWRGame* G = Game();
@@ -431,6 +438,7 @@ void SWRHud::Rebuild()
 			Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Right).Padding(0, 0, 34, 26)[Text(TEXT("right-click to skip"), 12, ColDim, TEXT("Regular"), false)];
 		}
 		ChildSlot[Root];
+		SettleNew();
 		return;
 	}
 	if (Dir.IsValid() && Dir->IsMenu())
@@ -448,7 +456,8 @@ void SWRHud::Rebuild()
 	}
 	else if (!bEnding)
 	{
-		if (G->GetDay() > 0) { Root->AddSlot().VAlign(VAlign_Top).HAlign(HAlign_Right).Padding(0, 86, 24, 0)[BuildMap()]; }
+		// only when the way is chosen: on every other screen it would lie over somebody's face
+		if (G->GetDay() > 0 && G->GetScreen().bMap) { Root->AddSlot().VAlign(VAlign_Top).HAlign(HAlign_Right).Padding(0, 86, 24, 0)[BuildMap()]; }
 		Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Center).Padding(0, 0, 0, 30)[bTextDone ? BuildPanel() : BuildLinePanel()];
 		if (bLogOpen) { Root->AddSlot().VAlign(VAlign_Center).HAlign(HAlign_Center)[BuildLog()]; }
 		if (bSettingsOpen) { Root->AddSlot().VAlign(VAlign_Center).HAlign(HAlign_Center)[BuildSettings()]; }
@@ -458,6 +467,7 @@ void SWRHud::Rebuild()
 		Root->AddSlot().VAlign(VAlign_Fill).HAlign(HAlign_Right).Padding(0, 86, 28, 28)[BuildEnding()];
 	}
 	ChildSlot[Root];
+	SettleNew();
 }
 
 // ------------------------------------------------------------------ status strip

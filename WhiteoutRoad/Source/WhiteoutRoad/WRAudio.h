@@ -41,6 +41,8 @@ public:
 	/** Plays a 16-bit PCM WAV from disk as a voice line. Returns its length in seconds, 0 if it could not be played. */
 	float PlayVoice(const FString& WavPath);
 	void StopVoice();
+	/** Cuts off whatever PlayOnce is still playing. */
+	void StopOnce();
 	bool IsVoicePlaying() const { return VoiceLeft > 0.f; }
 
 	float GetBus(int32 Bus) const { return BusVolume[Bus]; }
@@ -68,6 +70,11 @@ private:
 	float Duck = 1.f;
 	float VoiceLeft = 0.f;
 	int32 NextSfx = 0;
+
+	/** -WRSoundTrack=<file.wav>: writes everything that is played to a file, on the game's own clock. For videos recorded with -dumpmovie. */
+	struct FTrack { FString File; TArray<float> Mix; double Clock = 0.0; int32 Pos[NumChannels] = {}; TArray<float> Voice; float VoiceRate = 1.f; double VoicePos = 0.0; int32 Saved = 0; };
+	TSharedPtr<FTrack> Track;
+	void RecordTrack(float Dt);
 
 	void Generate();
 };

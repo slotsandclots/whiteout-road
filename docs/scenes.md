@@ -22,8 +22,8 @@ stand-ins with the wrong body, because no pack has the right one: hatchback, est
 
 ## `scenes`
 
-One entry for each stage (`campfire`, `roadside`, `car_interior`), and one for each opening that has a place of its own
-(`checkpoint`).
+One entry for each stage (`campfire`, `roadside`, `car_interior`, `cabin`, `town_street`, `coast`), and one for each place the low-poly look does
+not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 
 | Field | Meaning |
 | --- | --- |
@@ -32,18 +32,69 @@ One entry for each stage (`campfire`, `roadside`, `car_interior`), and one for e
 | `fill` | `[pitch, yaw, strength]` of the cold light that touches only people and vehicles, without shadows |
 | `car` | the party's own car: `at`, `yaw`, strength of its `lamps` and `cabin` light (0 is off), `shadows` from its headlights. A vehicle longer than a van moves back by itself so that its front stays where the van's is |
 | `seated` | people are in the car |
-| `opening`, `origin` | a stage of its own: that opening plays here until the first morning, instead of on the stage its file names |
+| `origin` | a place of its own, built at this point of the world. With `opening`, that opening plays here until the first morning, instead of on the stage its file names |
+| `until` | for a room: the car is not in it, and the opening leaves it for the stage its file names when they go to the car (`car`) or already at the opening's choice (`dilemma`) |
+| `then` | for a room: the scene the opening goes on in when it leaves the room, if not the stage its file names |
+| `only` | only these companions are here; the others are out of sight |
+| `nobodies` | whoever dies here is gone, no body stays (the lake) |
+| `long` | the same scene with a vehicle as long as the snowplow: its own `car` (`at`, `yaw`) and `shots`. Its seats are high and far ahead of its middle, so the ordinary cameras miss them |
+| `playerseat` | the player sits in a wrecked vehicle: `at` of the hips, `yaw`, `pitch`, `roll` |
+| `dry` | boxes (two corners, `x y z x y z`) where no snow falls |
 | `set` | roads, cars, props and lights written like the set of an intro (`docs/intro-format.md`), without times |
-| `pinned` | where somebody who is caught lies until they are freed, and which way |
+| `pinned` | somebody who is caught, until they are freed: `at` is where the hips of the one lying there are, `seat` where the hips of the one in a wrecked vehicle are; `yaw`, `pitch` |
 | `player` | where the player stands. The event sequences are placed around this spot |
-| `spots` | where the others stand, in order. With `sit` (height of the seat) and `yaw` that person sits |
+| `spots` | where the others stand, in order. With `sit` (height of the seat) and `yaw` that person sits; with `yaw` alone they keep facing that way; `move` is a movement from `data/moves*.json` they do there, and with `moveAt` they stay at that second of it. A third number in `at` is the height of the floor; `pitch` and `roll` lean somebody on a tilted floor, who then does not turn. After the opening the spots go, in this order, to those who are present |
+| `wayin` | `[x, y]`, the direction the strangers come from at night |
 | `shots` | cameras: `from`, `look`, `fov`. The first is the wide one |
 | `roads`, `rails` | stretches of road and guard rail, `from` and `to` |
 | `trees` | random pines in `area`, none inside a `keep` box or within `r` of a `clear` line |
-| `snow` | the shaped snow around the people: `flat` places and `trails` of footprints |
-| `fires` | `logs` width, light `cd`, and `flames` as `[x, y, width, height]` |
-| `rocks`, `bags`, `vehicles`, `lights` | things that stand there. A rock with `seat` is raised or sunk to that height |
+| `buildings` | houses, see below |
+| `snow` | one piece, or a list of pieces, of the shaped snow around the people: `flat` places and `trails` of footprints |
+| `crowd` | people who are only there: `who`, `at`, `yaw`, and `move` with `moveAt` for a pose |
+| `fires` | `logs` width (60 or less: no logs, for a drum), height `z`, light `cd`, and `flames` as `[x, y, width, height]` |
+| `rocks`, `bags`, `vehicles`, `lights` | things that stand there. A rock with `seat` is raised or sunk to that height. A vehicle can have `z`, `pitch`, `roll` and `lamps` |
 | `scroll` | the drive: pieces of road with trees that go by |
+
+Somebody who is caught (`needsFreed`) and has no `pinned` place is out of sight until they are freed. They, and whoever
+is pulled free, get to their spot while the picture is black.
+
+Whoever dies stays where they fell until the others go somewhere else or another day comes.
+
+## The rooms of the Avalanche, Hospital and Funeral, and the lake of the Ice Road
+
+`tools/scenes/make_rooms.py` writes these four scenes: the last place of each acted intro as its last picture leaves it,
+with everybody in the pose of that moment. Do not edit them by hand. After a change to one of those intros, run it again.
+Where the player stands and the cameras are in the script.
+
+## `buildings`
+
+`WRBuildings.cpp` makes them: walls drawn by one shader in centimetres, with solid roofs, corners and doors.
+
+| Field | Meaning |
+| --- | --- |
+| `at`, `yaw` | the middle of the house; the way its front faces |
+| `size` | along the front, front to back, height of the walls |
+| `of`, `color`, `trim` | `logs`, `boards`, `brick`, `plaster` or `steel`; colour of the wall, and of frames and corners |
+| `windows` | `[columns, rows, width, height, height of the sill]`, on the front only |
+| `lit` | how many of the windows have light, 0 to 1; `seed` changes which |
+| `z`, `drift` | how high it starts (a ship's upper deck); how much snow lies against the wall, 0 to 1 |
+| `gable`, `chimney`, `porch` | height of a pitched roof (none: flat); a chimney; how deep a porch is |
+| `door` | `y` along the front. With `open` the light of the room falls out: `cd`, `cone`, `aim`, `pitch` |
+
+## `nights`
+
+Which scene shows which shelter (`camps` in `config.json`). In the car it is `night_car`: parked under the pines, no
+fire, almost dark unless the heater runs. Only sleeping outside keeps the camp fire.
+
+## `sites`
+
+The scavenging walks (`WRWalk.cpp`) in the same look. The game lays them out itself; `"on": false` keeps them low-poly.
+
+## How people move on a stage
+
+`WRStaging.cpp`. Nobody changes place or direction because the text goes on. They look first; if that takes more than 45
+degrees, the feet follow, one step after the other. Whoever is hurt holds their arm. `tools/anim/make_scene_moves.py`
+writes the movements that belong to spots.
 
 ## `crew_people.json`
 
@@ -52,6 +103,8 @@ body in other clothes and with other hair.
 
 ## What still has no realistic version
 
-- Stages: `cabin`, `town_street`, `coast` and the scavenging sites. They stay low-poly as a whole.
+- After the car is saved on the Ice Road, the lake still shows it tilted until the next screen.
+- Places: the Avalanche, Hospital and Funeral openings play in the room their intro ends in until the car, then outside at
+  the cabin and in the town. The hospital's basement and garage and the lodge's garage are only told.
 - Things: a child, a wolf (only eyes in the dark), a tent (an army truck stands there instead), a plough blade, winter
   coats.

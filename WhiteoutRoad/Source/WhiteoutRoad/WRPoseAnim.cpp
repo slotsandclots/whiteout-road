@@ -110,6 +110,7 @@ FVector FWRMove::At(ETrack Track, float Time) const
 		const auto Tangent = [&](int32 k) -> double
 		{
 			if (k <= 0 || k >= T.Num() - 1) { return 0.0; }
+			if (T[k] - T[k - 1] < 1e-4f || T[k + 1] - T[k] < 1e-4f) { return 0.0; } // two keys at one time: a jump on purpose, see swap() in leave_bus.js
 			const double A = Slope(k - 1), B = Slope(k);
 			if (A * B <= 0.0) { return 0.0; }
 			const double H0 = T[k] - T[k - 1], H1 = T[k + 1] - T[k], W1 = 2 * H1 + H0, W2 = H1 + 2 * H0;
@@ -176,13 +177,10 @@ void UWRMoveAnim::Setup(UAnimSequence* InWalk, UAnimSequence* InIdle)
 	P.Walk = InWalk; P.Idle = InIdle;
 }
 
-void FWRMoveProxy::PoseMove(FPoseContext& Output) const
+void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, bool bM) const
 {
 	Output.ResetToRefPose();
 	FCompactPose& Pose = Output.Pose;
-	const FWRMove& M = *State.Move;
-	const float T = State.MoveTime;
-	const bool bM = State.bMirror;
 	const auto Point = [&](FWRMove::ETrack L, FWRMove::ETrack R, bool bLeft) { FVector V = M.At(bLeft != bM ? L : R, T); if (bM) { V.X = -V.X; } return V; };
 	const auto Num = [&](FWRMove::ETrack L, FWRMove::ETrack R, bool bLeft) { return (float)M.At(bLeft != bM ? L : R, T).X; };
 	const float Sign = bM ? -1.f : 1.f;
@@ -205,7 +203,7 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output) const
 		const FTransform Parent = P.GetInt() != INDEX_NONE ? SpaceOf(Pose, P) : FTransform::Identity;
 		Pose[Pelvis].SetTranslation(Parent.InverseTransformPosition(Hips));
 	}
-	const float Bend = M.At(FWRMove::Bend, T).X + Breath * 1.6f + Shiver, Twist = Sign * M.At(FWRMove::Twist, T).X;
+	const float Bend = M.At(FWRMove::Bend, T).X + Breath * 1.6f + Shiver, Twist = Sign * M.At(FWRMove::Twist, T).X + State.Look * 0.3f;
 	FQuat Chest = Body;
 	static const FName Spine[] = { TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("spine_04"), TEXT("spine_05") };
 	for (int32 i = 0; i < 5; ++i)
@@ -217,7 +215,9 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output) const
 		Aim(Pose, I, Chest * RefOf(Pose, I).GetRotation());
 	}
 	const FVector Look = M.At(FWRMove::Head, T);
-	const FQuat HeadRot = RotZ(Sign * Look.Y) * RotX(-(Look.X + Breath * 0.8f + Shiver * 2.f));
+	// whoever looks at somebody stops looking round
+	const float Around = Sign * Look.Y * (1.f - FMath::Min(1.f, FMath::Abs(State.Look) / 45.f)) + State.Look;
+	const FQuat HeadRot = RotZ(Around) * RotX(-(Look.X + Breath * 0.8f + Shiver * 2.f));
 	static const FName Neck[] = { TEXT("neck_01"), TEXT("neck_02"), TEXT("head") };
 	static const float NeckShare[] = { 0.35f, 0.65f, 1.f };
 	for (int32 i = 0; i < 3; ++i)
@@ -249,16 +249,32 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output) const
 				const FQuat Lower = PairTurn(E0, H0, Tip - Mid, Hinge);
 				Aim(Pose, L, Lower * LR.GetRotation());
 				FQuat HandTurn = Lower;
-				const float Palm = FMath::Clamp(Num(FWRMove::PalmL, FWRMove::PalmR, bLeft), 0.f, 1.f);
-				if (Palm > 0.f && F.GetInt() != INDEX_NONE && FI.GetInt() != INDEX_NONE && FP.GetInt() != INDEX_NONE)
+				FVector GripAxis = FVector::ZeroVector;
+				// 1: flat on the snow. Below 0: the fingers close, round a post, a handle or an arm
+				const float PalmBy = Num(FWRMove::PalmL, FWRMove::PalmR, bLeft), Palm = FMath::Clamp(PalmBy, 0.f, 1.f), Grip = FMath::Clamp(-PalmBy, 0.f, 1.f);
+				if ((Palm > 0.f || Grip > 0.f) && F.GetInt() != INDEX_NONE && FI.GetInt() != INDEX_NONE && FP.GetInt() != INDEX_NONE)
 				{
 					// palm down on the snow, fingers forward and a little outward
 					const FVector F0 = (RefOf(Pose, F).GetLocation() - HR.GetLocation()).GetSafeNormal(), Across = RefOf(Pose, FI).GetLocation() - RefOf(Pose, FP).GetLocation();
 					const FVector N0 = (bLeft ? Across ^ F0 : F0 ^ Across).GetSafeNormal();
+					GripAxis = (F0 ^ N0).GetSafeNormal();
 					FVector F1 = Tip - Mid; F1.Z = 0; F1 = F1.GetSafeNormal() + FVector(bLeft ? 0.25f : -0.25f, 1.f, 0.f);
 					HandTurn = FQuat::Slerp(Lower, PairTurn(F0, N0, F1.GetSafeNormal() + FVector(0, 0, -0.12f), FVector(0, 0, -1)), Palm);
 				}
 				Aim(Pose, H, HandTurn * HR.GetRotation());
+				if (Grip > 0.f && !GripAxis.IsNearlyZero())
+				{
+					static const TCHAR* Fingers[] = { TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky") };
+					static const float Close[] = { 45.f, 100.f, 135.f };
+					for (const TCHAR* Finger : Fingers)
+					{
+						for (int32 j = 0; j < 3; ++j)
+						{
+							const FCompactPoseBoneIndex I = Bone(*FString::Printf(TEXT("%s_0%d"), Finger, j + 1));
+							if (I.GetInt() != INDEX_NONE) { Aim(Pose, I, HandTurn * FQuat(GripAxis, FMath::DegreesToRadians(Close[j] * Grip)) * RefOf(Pose, I).GetRotation()); }
+						}
+					}
+				}
 			}
 		}
 		{
@@ -268,13 +284,14 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output) const
 				const FTransform UR = RefOf(Pose, U), LR = RefOf(Pose, L), HR = RefOf(Pose, H);
 				const FVector D0 = LR.GetLocation() - UR.GetLocation(), E0 = HR.GetLocation() - LR.GetLocation(), H0(-1, 0, 0);
 				const FVector A = SpaceOf(Pose, U).GetLocation();
-				SolveLimb(A, D0.Size(), E0.Size(), Point(FWRMove::FootL, FWRMove::FootR, bLeft) * K, Point(FWRMove::KneeL, FWRMove::KneeR, bLeft) * K, Num(FWRMove::LegL, FWRMove::LegR, bLeft), Mid, Tip, Hinge);
+				const FQuat Under = RotZ(State.FootTurn[s]);
+				SolveLimb(A, D0.Size(), E0.Size(), Under.RotateVector(Point(FWRMove::FootL, FWRMove::FootR, bLeft) * K) + FVector(0, 0, State.FootLift[s]), Under.RotateVector(Point(FWRMove::KneeL, FWRMove::KneeR, bLeft) * K), Num(FWRMove::LegL, FWRMove::LegR, bLeft), Mid, Tip, Hinge);
 				Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
 				Aim(Pose, L, PairTurn(E0, H0, Tip - Mid, Hinge) * LR.GetRotation());
-				const float Sole = Num(FWRMove::SoleL, FWRMove::SoleR, bLeft), Out = (bLeft ? 6.f : -6.f) - Sign * Num(FWRMove::ToeL, FWRMove::ToeR, bLeft);
+				const float Sole = Num(FWRMove::SoleL, FWRMove::SoleR, bLeft), Out = (bLeft ? 6.f : -6.f) - Sign * Num(FWRMove::ToeL, FWRMove::ToeR, bLeft) - State.FootTurn[s];
 				Aim(Pose, H, RotZ(-Out) * RotX(-Sole) * HR.GetRotation());
-				// the toes stay on the ground when the heel comes up
-				if (Toe.GetInt() != INDEX_NONE) { Aim(Pose, Toe, RotZ(-Out) * RotX(-(Sole < 60.f ? 0.f : (Sole < 120.f ? (Sole - 60.f) * 2.f : Sole))) * RefOf(Pose, Toe).GetRotation()); }
+				// the toes stay on the ground when the heel comes up; on a foot that lies on its heel they point up with it
+				if (Toe.GetInt() != INDEX_NONE) { Aim(Pose, Toe, RotZ(-Out) * RotX(-(Sole < 0.f ? Sole : Sole < 60.f ? 0.f : (Sole < 120.f ? (Sole - 60.f) * 2.f : Sole))) * RefOf(Pose, Toe).GetRotation()); }
 			}
 		}
 	}
@@ -309,10 +326,15 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 		Turn(Output, TEXT("upperarm_l"), FVector::YAxisVector, U * (-9.f + 5.f * FMath::Sin(C * 1.7f)));
 		Turn(Output, TEXT("upperarm_r"), FVector::YAxisVector, U * (9.f + 5.f * FMath::Sin(C * 2.1f)));
 	}
-	if (State.Move.IsValid() && State.MoveWeight > 0.01f)
+	const auto Over = [&](const TSharedPtr<const FWRMove, ESPMode::ThreadSafe>& M, float Time, bool bSwap, float W)
 	{
-		if (State.MoveWeight > 0.99f) { PoseMove(Output); }
-		else { FPoseContext Other(Output); PoseMove(Other); Mix(Output, Other, State.MoveWeight); }
-	}
+		if (!M.IsValid() || W <= 0.01f) { return; }
+		if (W > 0.99f) { PoseMove(Output, *M, Time, bSwap); return; }
+		FPoseContext Other(Output);
+		PoseMove(Other, *M, Time, bSwap);
+		Mix(Output, Other, W);
+	};
+	if (State.Hold.IsValid()) { Over(State.Hold, (State.bHoldOnce ? FMath::Clamp(State.HoldTime, 0.f, State.Hold->Length) : FMath::Fmod(State.HoldTime, State.Hold->Length)), State.bHoldMirror, State.HoldWeight); }
+	Over(State.Move, State.MoveTime, State.bMirror, State.MoveWeight);
 	return true;
 }

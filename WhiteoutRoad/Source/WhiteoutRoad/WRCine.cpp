@@ -140,7 +140,26 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	// come in from the side the stage is normally filmed from, a little off the line, on a long lens
 	FVector Toward = (D->Origin + D->Shots[0].Pos) - Head;
 	Toward.Z = 0.f;
-	Toward = Toward.GetSafeNormal().RotateAngleAxis(26.f, FVector::UpVector);
+	const FVector Line = Toward.GetSafeNormal();
+	Toward = Line.RotateAngleAxis(26.f, FVector::UpVector);
+	if (bLookReal)
+	{
+		// from whichever side nobody stands in the way
+		float Best = -1.f;
+		for (const float Turn : { 26.f, -26.f, 0.f, 48.f, -48.f, 70.f, -70.f })
+		{
+			const FVector Way = Line.RotateAngleAxis(Turn, FVector::UpVector);
+			float Clear = 1000.f;
+			for (const TPair<FString, TObjectPtr<USceneComponent>>& O : Figures)
+			{
+				if (!O.Value || O.Value == Fig || !O.Value->IsVisible()) { continue; }
+				const FVector To = (O.Value->GetComponentLocation() - Fig->GetComponentLocation()) * FVector(1, 1, 0);
+				if (FVector::DotProduct(To, Way) > 20.f && To.Size() < 480.f) { Clear = FMath::Min(Clear, (float)(To - Way * FVector::DotProduct(To, Way)).Size()); }
+			}
+			if (Clear > 85.f) { Toward = Way; break; }
+			if (Clear > Best) { Best = Clear; Toward = Way; }
+		}
+	}
 	if (bLookReal && Fig->GetAttachParent() == RealBus && RealBus)
 	{
 		// pinned at the wheel: from the hole where the windscreen was
@@ -149,6 +168,15 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 		OutPos = Bus.TransformPosition(FVector(690, 20, 172));
 		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= 3.f;
 		OutFOV = 34.f; OutFocus = FVector::Dist(OutPos, Face);
+		return true;
+	}
+	if (const FStaged* Held = bLookReal ? Staged.Find(FocusId) : nullptr; Held && Held->bSeat)
+	{
+		// at the wheel of a wreck that belongs to the place: through its windscreen
+		const FVector Face = RealBase.FindRef(FocusId)->GetBoneLocation(TEXT("head"));
+		OutPos = Face + Fig->GetForwardVector() * 300.f + Fig->GetRightVector() * 60.f + FVector(0, 0, 20.f);
+		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= 3.f;
+		OutFOV = 32.f; OutFocus = FVector::Dist(OutPos, Face);
 		return true;
 	}
 	if (bLookReal && bSeatedFig && RealCar && CurStage != TEXT("bus_wreck"))
@@ -169,6 +197,7 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	if (bLookReal) { OutPos += Toward * 50.f; }
 	OutRot.Pitch -= bLookReal ? 3.f : 5.f; // the lower third of the frame belongs to the text
 	OutFOV = 26.f;
+	if (bEndingLayout) { OutRot.Yaw += OutFOV * 0.22f; } // the right half belongs to the text
 	OutFocus = FVector::Dist(OutPos, Head);
 	return true;
 }
@@ -188,6 +217,7 @@ void AWRDirector::OnEndingReveal(int32 Block)
 		if (S.Epilogues.IsValidIndex(Index) && Stages.Contains(TEXT("coast")))
 		{
 			// each epilogue gets its own shot: that one person, alone under the harbour lights
+			for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures) { if (Fig.Value && Fig.Value->GetAttachParent() == Root) { Fig.Value->SetVisibility(false, true); } } // the one before them
 			for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures)
 			{
 				const bool bThem = S.Epilogues[Index].Id == Fig.Key || S.Epilogues[Index].Id.StartsWith(Fig.Key + TEXT("_"));
@@ -196,6 +226,9 @@ void AWRDirector::OnEndingReveal(int32 Block)
 				Fig.Value->SetRelativeLocationAndRotation(Stages[TEXT("coast")].Origin + FVector(1450, -140, 0), FRotator::ZeroRotator);
 				Fig.Value->SetRelativeScale3D(FVector(1.0));
 				Fig.Value->SetVisibility(true, true);
+				Staged.Add(Fig.Key, FStaged()); // on their feet, whatever they did at the last stop, and turned to us from the start
+				PlaceReal(Fig.Key, Fig.Value, INDEX_NONE);
+				UseLook();
 				FocusId = Fig.Key;
 			}
 		}
@@ -228,15 +261,18 @@ void AWRDirector::UpdateAudio()
 		Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), 0.5f);
 		return;
 	}
-	const FString& Stage = NextHold.Stage.IsEmpty() ? S.Stage : NextHold.Stage;
-	const bool bDriving = Stage == TEXT("car_interior"), bParked = bDriving && (NextHold.Drive < 0 || (NextHold.Drive == 0 && Phase == TEXT("night")));
+	const FString Stage = NextHold.Stage.IsEmpty() ? StageFor(S.Stage) : NextHold.Stage;
+	const bool bInCar = Stage != TEXT("coast") && Stages.Contains(Stage) && (Stages[Stage].bSeated || NextHold.bSeated) && !NextHold.bOut;
+	const bool bParked = Stage == TEXT("car_interior") && (NextHold.Drive < 0 || (NextHold.Drive == 0 && HasStopped()));
+	const bool bDriving = Stage == TEXT("car_interior") && !bParked;
 	const bool bFire = Stage == TEXT("campfire") || Stage == TEXT("cabin");
-	Audio->SetLoop(UWRAudio::Wind, WindName, WindVol * (bDriving ? 0.5f : (Stage == TEXT("cabin") ? 0.6f : 1.f)));
+	Audio->SetLoop(UWRAudio::Wind, WindName, WindVol * (bInCar ? 0.5f : (Stage == TEXT("cabin") ? 0.6f : 1.f)));
 	if (bEnding) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
 	else if (bParked) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
 	else if (bDriving) { Audio->SetLoop(UWRAudio::Bed, TEXT("drive"), 0.8f); }
+	else if (bInCar) { const bool bHeater = Phase == TEXT("night") && Game->GetCamp() == TEXT("car_heater"); Audio->SetLoop(UWRAudio::Bed, bHeater ? FName(TEXT("idle")) : NAME_None, bHeater ? 0.3f : 0.f); }
 	else if (bFire) { Audio->SetLoop(UWRAudio::Bed, TEXT("fire"), Stage == TEXT("cabin") ? 0.4f : 0.85f); }
-	else if (Game->HasCar() && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
+	else if (Game->HasCar() && Phase != TEXT("night") && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
 	else { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
 	const bool bAfter = !bTense && !bEnding && Game->GetDay() <= 0 && !AfterSound.IsEmpty();
 	if (bAfter) { Audio->SetLoop(UWRAudio::Extra, FName(*AfterSound), AfterVolume); }
@@ -247,7 +283,7 @@ void AWRDirector::UpdateAudio()
 	else if (bTense) { Audio->SetLoop(UWRAudio::Music, TEXT("m_tense"), 0.9f); }
 	else if (bFire) { Audio->SetLoop(UWRAudio::Music, TEXT("m_warm"), 0.8f); }
 	else if (Game->GetDay() <= 0) { Audio->SetLoop(UWRAudio::Music, TEXT("m_still"), 0.8f); }
-	else { Audio->SetLoop(UWRAudio::Music, TEXT("m_road"), bDriving ? 0.9f : 0.55f); }
+	else { Audio->SetLoop(UWRAudio::Music, TEXT("m_road"), bInCar ? 0.9f : 0.55f); }
 }
 
 void AWRDirector::Flash(const FVector& At, const FLinearColor& Color, float Candelas)
@@ -364,8 +400,7 @@ void AWRDirector::TickFigures(float Dt)
 			if (Fig.Key == FocusId) { At = C->GetComponentLocation() + (Camera->GetActorLocation() - C->GetComponentLocation()).RotateAngleAxis(Index % 2 ? 34.f : -34.f, FVector::UpVector); }
 			else if (FocusId.IsEmpty()) { At = Hold.bLook ? Watch : SomebodyElse(); }
 			const float Aim = (At - C->GetComponentLocation()).Rotation().Yaw;
-			const float Off = FMath::Abs(FRotator::NormalizeAxis(Aim - Now.Yaw));
-			C->SetRelativeRotation(FRotator(0.f, Off > (Fig.Key == FocusId ? 6.f : 24.f) ? FMath::FixedTurn(Now.Yaw, Aim, (ShotTime < 0.3f ? 4000.f : FMath::Clamp(Off, 14.f, 60.f)) * Dt) : Now.Yaw, 0.f));
+			TurnReal(Fig.Key, C, Aim, Dt);
 			continue;
 		}
 		const float Yaw = FMath::FixedTurn(Now.Yaw, WantYaw, 140.f * Dt);
@@ -408,6 +443,12 @@ void AWRDirector::ClearSeqProps()
 	for (int32 i = SeqParts.Num() - 1; i >= 0; --i) { if (SeqParts[i]) { SeqParts[i]->DestroyComponent(); } }
 	SeqParts.Reset();
 	SeqNamed.Reset();
+	// a fire lit for the event has gone with it
+	for (int32 i = FlickerLights.Num() - 1; i >= 0; --i) { if (!IsValid(FlickerLights[i])) { FlickerLights.RemoveAt(i); FlickerBase.RemoveAt(i); } }
+	FlameCards.RemoveAll([](const TObjectPtr<USceneComponent>& C) { return !IsValid(C); });
+	Embers.RemoveAll([](const FEmber& E) { return !E.Dot.IsValid(); });
+	SnowDry.Reset();
+	SnowRun = FVector::ZeroVector;
 	for (int32 i = ArtActors.Num() - 1; i >= 0; --i)
 	{
 		if (!ArtActors[i] || !ArtActors[i]->GetAttachParentActor()) { if (ArtActors[i]) { ArtActors[i]->Destroy(); } ArtActors.RemoveAt(i); }
@@ -421,7 +462,7 @@ void AWRDirector::SkipSequence()
 	// jump to the end state: everything that moves is where it would have ended, nothing noisy fires late
 	for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { C->SetWorldLocationAndRotation(M.B, M.RB); } }
 	for (FWRSeqCue& C : Seq->Cues) { if (!C.bDone && !C.bSound && C.Fn) { C.Fn(); } C.bDone = true; }
-	if (Audio) { Audio->StopVoice(); }
+	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' skipped at %.1f s."), *Seq->Name, SeqTime);
 	FinishSequence();
 }
