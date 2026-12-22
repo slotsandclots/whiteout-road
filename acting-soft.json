@@ -1,0 +1,132 @@
+{
+ "note": "Second acting test. Noble on the first one (Dec 22): \"the voices still somewhat mechanical make it sound softer\". 'reference' is a made-up line that is only used to fix each person's voice; it is not game text.",
+ "style": "Soft, natural and underplayed, like a real person in a quiet film scene, close to the microphone. Relaxed throat, small breaths, uneven timing, words running together a little. Never an announcer, never reading aloud.",
+ "voices": {
+  "player": "American man around forty, warm low voice, tired, a little breathy.",
+  "walt": "American man of 58 from the Northeast, deep, warm, worn voice with a soft rasp.",
+  "mara": "American woman of 34, a nurse, warm mid-low voice, gentle and steady.",
+  "toby": "American boy of 15, light, slightly husky teenage voice.",
+  "agnes": "American woman of 64, soft, thin, kindly voice, careful with every word.",
+  "kid": "American girl of about seven, small, light, everyday voice.",
+  "waitress": "American woman in her fifties, warm, low, honeyed small-town voice.",
+  "townsman": "American man in his fifties, mild, warm, ordinary voice.",
+  "tove": "American woman of 48, low, dry, slightly husky voice."
+ },
+ "references": {
+  "player": "I don't know. I slept for maybe an hour, I think. It's fine. Just let me sit here a minute, and then we'll go.",
+  "walt": "I drove this road for thirty years. You get to know it. It doesn't get to know you, that's all.",
+  "mara": "Okay. Let me see your hand. That's good. No, you're doing fine. Just keep looking at me.",
+  "toby": "My mom thinks I'm at my cousin's. I was going to call her. I just, I didn't know what to say.",
+  "agnes": "Oh, I don't need much, dear. A chair, if there is one. I'll keep my bag with me, thank you.",
+  "kid": "I had a red hat but I lost it. It's okay. I'm not that cold. Do you have a dog?",
+  "waitress": "Sit anywhere you like, hon. Coffee's fresh. You look like you've been out there a good long while.",
+  "townsman": "It's a nice town. Quiet. I've got a route, mornings and afternoons. The kids are pretty good, mostly.",
+  "tove": "It'll hold. It held yesterday. You keep your window down and you don't stop, and that's all there is to it."
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "player",
+   "mode": "normal",
+   "level_dbfs": -17,
+   "text": "There's a winch in here. The handle brings it down.",
+   "direction": "Murmuring to himself while he works it out."
+  },
+  {
+   "id": "02",
+   "who": "player",
+   "mode": "normal",
+   "level_dbfs": -17,
+   "text": "I hit the roof. I can taste blood. I'm over.",
+   "direction": "Dazed, almost under his breath, each sentence slowly arriving."
+  },
+  {
+   "id": "03",
+   "who": "player",
+   "mode": "whisper",
+   "level_dbfs": -23,
+   "text": "They're breathing. I can see it. Why is nobody moving?",
+   "direction": "Whispering with only air and no tone in the voice, scared of being heard."
+  },
+  {
+   "id": "04",
+   "who": "player",
+   "mode": "normal",
+   "level_dbfs": -17,
+   "text": "It's wired! That's my arm. All right. Get it open. Breathe.",
+   "direction": "A short gasp of pain, then talking himself down quietly, breath shaking."
+  },
+  {
+   "id": "05",
+   "who": "walt",
+   "mode": "shout",
+   "level_dbfs": -14,
+   "text": "Hold on! Everybody, hold on!",
+   "direction": "Calling out in real fright, voice cracking, human and not theatrical."
+  },
+  {
+   "id": "06",
+   "who": "mara",
+   "mode": "shout",
+   "level_dbfs": -14,
+   "text": "Heads down! Get your heads down!",
+   "direction": "Calling out urgently to protect people, breath catching, human and not theatrical."
+  },
+  {
+   "id": "07",
+   "who": "mara",
+   "mode": "normal",
+   "level_dbfs": -17,
+   "text": "There were forty-one of us.",
+   "direction": "Barely says it, numb, letting the number sink in."
+  },
+  {
+   "id": "08",
+   "who": "toby",
+   "mode": "normal",
+   "level_dbfs": -17,
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "Small, unsteady and close to tears, calling gently into the dark."
+  },
+  {
+   "id": "09",
+   "who": "agnes",
+   "mode": "whisper",
+   "level_dbfs": -23,
+   "text": "Nobody answer it.",
+   "direction": "Whispering with only air and no tone in the voice, a quick warning."
+  },
+  {
+   "id": "10",
+   "who": "kid",
+   "mode": "normal",
+   "level_dbfs": -17,
+   "text": "Hey! Hey, wait! How many are you?",
+   "direction": "Calls out lightly, a bit out of breath, then asks in an ordinary, curious way."
+  },
+  {
+   "id": "11",
+   "who": "waitress",
+   "mode": "normal",
+   "level_dbfs": -17,
+   "text": "Come in, come in, you're letting the warm out! How many are you, hon?",
+   "direction": "Gentle and smiling, clear and unhurried, as if to an old friend."
+  },
+  {
+   "id": "12",
+   "who": "townsman",
+   "mode": "normal",
+   "level_dbfs": -17,
+   "text": "I'm not him. I'm not. I'm Peter Lund. I drive the school bus. How long have I been sitting here?",
+   "direction": "Quietly waking up, confused, the fear only showing in the last question."
+  },
+  {
+   "id": "13",
+   "who": "tove",
+   "mode": "normal",
+   "level_dbfs": -17,
+   "text": "Landing here. It's got me too. I can't get to you. I can't...",
+   "direction": "Trying to sound steady over a radio, tears underneath, voice giving out at the end."
+  }
+ ]
+}
