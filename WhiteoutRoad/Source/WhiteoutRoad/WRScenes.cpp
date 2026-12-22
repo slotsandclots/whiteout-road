@@ -277,15 +277,18 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Look.PlayerSeatRot = FRotator(ScNum(P, TEXT("pitch"), 0.f), ScNum(P, TEXT("yaw"), 0.f), ScNum(P, TEXT("roll"), 0.f));
 	}
 	for (const FWRJ& B : J[TEXT("dry")].Arr) { Look.Dry.Add(FBox(D.Origin + FVector(B[0].N(), B[1].N(), B[2].N()), D.Origin + FVector(B[3].N(), B[4].N(), B[5].N()))); }
-	const auto Film = [](const FWRJ& List, TArray<FWRShot>& Out)
+	Look.bWatched = J.Has(TEXT("watched"));
+	const auto Film = [&J](const FWRJ& List, TArray<FWRShot>& Out)
 	{
 		Out.Reset();
-		for (const FWRJ& S : List.Arr)
+		const auto Add = [&Out](const FWRJ& S)
 		{
 			FWRShot Shot;
 			Shot.Pos = ScVec(S[TEXT("from")]); Shot.Look = ScVec(S[TEXT("look")]); Shot.FOV = ScNum(S, TEXT("fov"), 55.f);
 			Out.Add(Shot);
-		}
+		};
+		for (const FWRJ& S : List.Arr) { Add(S); }
+		if (J.Has(TEXT("watched"))) { Add(J[TEXT("watched")]); }
 	};
 	Film(J[TEXT("shots")], D.Shots);
 	if (J.Has(TEXT("long")))

@@ -27,7 +27,7 @@ class USkeletalMeshComponent;
 class UWRAudio;
 
 /** A staged sequence: a big moment acted out in 3D for 10 to 30 seconds. All positions are world space. */
-struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; /** Positions are measured from the party's car and move with it. */ bool bOnCar = false; };
+struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; /** What becomes sharp instead, FocusAt seconds into the shot. 0: nothing. */ float Focus1 = 0.f, FocusAt = 0.f; /** The f-stop: 8 and more keeps the background sharp. */ float Stop = 4.f; /** Seconds the camera stands still before it starts to move or zoom. */ float Wait = 0.f; /** Positions are measured from the party's car and move with it. */ bool bOnCar = false; };
 struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; /** Reached its end: from then on it leaves the thing alone. */ bool bDone = false; };
 struct FWRSeqCue { float T = 0.f; TFunction<void()> Fn; bool bSound = false; bool bDone = false; };
 struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; };
@@ -424,6 +424,8 @@ private:
 		FVector CarAt[2] = { FVector::ZeroVector, FVector::ZeroVector };
 		float CarTurn[2] = { 0.f, 0.f };
 		TArray<FWRShot> ShotsFor[2];
+		/** The last of the shots is the one from far away, for the frightening choices. */
+		bool bWatched = false;
 		/** The way somebody comes into the scene on foot (the strangers at night). Zero: the usual one. */
 		FVector WayIn = FVector::ZeroVector;
 		/** Where somebody lies who is caught under something, until they are freed. */
@@ -591,7 +593,7 @@ private:
 	/** A sound of the intro that goes on until the first day (the horn down the line). Empty: none. */
 	FString AfterSound;
 	float AfterVolume = 0.f;
-	float SeqFocus = 1500.f;
+	float SeqFocus = 1500.f, SeqStop = 4.f;
 
 	TArray<float> AutoShots; int32 AutoShotIndex = 0;
 	TMap<FString, TWeakObjectPtr<USceneComponent>> SeqNamed;
@@ -611,6 +613,12 @@ private:
 	void TickCine(float Dt);
 	void TickFigures(float Dt);
 	void UpdateAudio();
+	/** Whether the choice on screen belongs to one of the frightening events. */
+	bool IsTenseChoice() const;
+	/** The camera behind the text: the moment's own, or the one of the stage. Null if the stage has none. */
+	const FWRShot* RestShot() const;
+	/** Where the face in close-up goes in the frame: -1 to the left, 1 to the right. Chosen when the line starts, so that it does not jump when they turn. 0: not chosen yet. */
+	mutable float FocusSide = 0.f;
 	bool GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV, float& OutFocus) const;
 	void PlaySequence(TSharedPtr<FWRSequence> InSeq);
 	void FinishSequence();

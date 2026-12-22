@@ -49,6 +49,7 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | `spots` | where the others stand, in order. With `sit` (height of the seat) and `yaw` that person sits; with `yaw` alone they keep facing that way; `move` is a movement from `data/moves*.json` they do there, and with `moveAt` they stay at that second of it; `mirror` swaps left and right. A third number in `at` is the height of the floor; `pitch` and `roll` lean somebody on a tilted floor, who then does not turn. After the opening the spots go, in this order, to those who are present |
 | `wayin` | `[x, y]`, the direction the strangers come from at night |
 | `shots` | cameras: `from`, `look`, `fov`. The first is the wide one |
+| `watched` | one more camera, far out where strangers come from, for the frightening choices (`docs/camera.md`). Keep it on a `clear` line or in a `keep` box, or a pine can stand in front of it |
 | `roads`, `rails` | stretches of road and guard rail, `from` and `to` |
 | `trees` | random pines in `area`, none inside a `keep` box or within `r` of a `clear` line |
 | `buildings` | houses, see below |
