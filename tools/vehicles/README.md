@@ -4,7 +4,7 @@ Vehicles modelled in Blender by script, with no bought or downloaded parts. Ever
 
 Needs `pip install bpy shapely scipy`. Work folder: `VEHICLE_WORK` (default `~/vehicle-work`).
 
-Made so far: `snowplow`, `ambulance`, `hearse`, `snowcat`, `tent`. Each is one file. `kit.py` holds the helpers (bent panels with rounded edges, tubes, turned parts, lying snow), `car.py` the parts vehicles share (wheels, arches, headlights, panes, seats, wipers, icicles), `weather.py` the wear.
+Made so far: `snowplow`, `ambulance`, `hearse`, `snowcat`, `tent`, `army_truck` (its curtain, `SM_Army_Flap`, is a mesh of its own: narrowed along y it is drawn open) and `checkpoint_props` (helmet, guard hut, barrier, a snow cap for car roofs, a mound of trodden snow). Each is one file. `kit.py` holds the helpers (bent panels with rounded edges, tubes, turned parts, lying snow), `car.py` the parts vehicles share (wheels, arches, headlights, panes, seats, wipers, icicles), `weather.py` the wear.
 
 1. `python3 hearse.py` builds the shapes (seconds). Its `SETS` name the texture sets, `PARTS` which sets end up in which mesh, `PAINT` its colour, `WEAR`, `DIRT`, `LOW`, `SPRAY` and `SEAMS` how worn it is.
 2. `python3 look.py hearse night q back` takes pictures. `--clay` without colours, `--baked` with the game's textures, `--paint r,g,b` in another colour.
@@ -17,4 +17,4 @@ Made so far: `snowplow`, `ambulance`, `hearse`, `snowcat`, `tent`. Each is one f
 - `front` in `art.json`: how far a vehicle reaches ahead of its lamps. People and cameras keep clear of it. `bonnet`: where something can lie on it.
 - `else` in `art.json`: the ready-made vehicle that takes over, in the same colour, while ours is not on the machine. So the order of import and build does not matter.
 - `tent` is loaded like a vehicle: `{ "v": "tent", "at": [x, y], "yaw": 0 }` in a scene. Its door is on +X, the floor is 520 x 440 cm, the ridge 272 cm high. If it is not on the machine nothing is placed.
-- `truck` is the lorry from the City Sample pack that used to stand in for the snowplow. The army trucks, the lorry and the Ice Road's articulated truck still use it.
+- `truck` is the lorry from the City Sample pack that used to stand in for the snowplow. The lorry and the Ice Road's articulated truck still use it.
