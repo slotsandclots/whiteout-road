@@ -90,7 +90,9 @@ void AWRDirector::InitRealWreck()
 		UE_LOG(LogWhiteout, Display, TEXT("Art: the wreck uses its low-poly look (asked for)."));
 		return;
 	}
-	if (!FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("wreck_people.json")), People))
+	FString PeopleFile = FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("wreck_people.json"));
+	FParse::Value(FCommandLine::Get(), TEXT("WRPeople="), PeopleFile); // try other looks without touching the game's own file
+	if (!FWRJ::Load(PeopleFile, People))
 	{
 		UE_LOG(LogWhiteout, Warning, TEXT("Art: no wreck_people.json. The wreck uses its low-poly look."));
 		return;
@@ -177,6 +179,32 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 		Keep(Made);
 	}
 	if (!Base) { return nullptr; }
+	// things worn on one bone, like a hat: placed where they were modelled around the unposed body, then carried by the bone
+	for (const FWRJ& W : P[TEXT("wear")].Arr)
+	{
+		USkeletalMeshComponent* On = Face && W[TEXT("on")].S() != TEXT("Body") ? Cast<USkeletalMeshComponent>(Face) : Base;
+		const FName Bone(*W[TEXT("bone")].S());
+		UStaticMesh* Mesh = WkLoad<UStaticMesh>(W[TEXT("mesh")].S());
+		const FReferenceSkeleton& Rest = On->GetSkeletalMeshAsset()->GetRefSkeleton();
+		int32 At = Rest.FindBoneIndex(Bone);
+		if (!Mesh || At == INDEX_NONE) { UE_LOG(LogWhiteout, Warning, TEXT("Art: %s cannot wear %s."), *Who, *W[TEXT("mesh")].S()); continue; }
+		FTransform BoneAt = FTransform::Identity;
+		for (; At != INDEX_NONE; At = Rest.GetParentIndex(At)) { BoneAt = BoneAt * Rest.GetRefBonePose()[At]; }
+		const FWRJ& L = W[TEXT("loc")];
+		const FWRJ& Z = W[TEXT("scale")];
+		const FTransform Item(FRotator(W[TEXT("pitch")].N(), 0.f, W[TEXT("roll")].N()), FVector(L.Arr[0].N(), L.Arr[1].N(), L.Arr[2].N()), FVector(Z.Arr[0].N(), Z.Arr[1].N(), Z.Arr[2].N()));
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetStaticMesh(Mesh);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetupAttachment(On, Bone);
+		C->SetRelativeTransform(Item.GetRelativeTransform(BoneAt));
+		const FWRJ& Mats = W[TEXT("mats")];
+		for (int32 i = 0; i < Mats.Len(); ++i) { if (UMaterialInterface* M = RealMaterial(Mats[i])) { C->SetMaterial(i, M); } }
+		C->SetLightingChannels(true, true, false);
+		C->RegisterComponent();
+		Keep(C);
+	}
 	if (P.Has(TEXT("hold")))
 	{
 		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
@@ -191,6 +219,36 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 	}
 	PoseReal(Base, Who, false, false, Phase);
 	return Base;
+}
+
+bool AWRDirector::FaceLineUp(FVector& Pos, FRotator& Rot, float& FOV, float& Focus)
+{
+	static TArray<FString> Who;
+	static float Far = 330.f, Turn = 0.f, Up = 160.f;
+	static bool bRead = false;
+	const FVector O(0, 0, 60000); // far above every stage
+	if (!bRead)
+	{
+		bRead = true;
+		FString List;
+		if (!FParse::Value(FCommandLine::Get(), TEXT("WRFaces="), List, false)) { return false; }
+		List.ParseIntoArray(Who, TEXT(","));
+		FParse::Value(FCommandLine::Get(), TEXT("WRFaceFar="), Far);
+		FParse::Value(FCommandLine::Get(), TEXT("WRFaceTurn="), Turn);
+		FParse::Value(FCommandLine::Get(), TEXT("WRFaceUp="), Up);
+		USceneComponent* G = AddGroup(nullptr, O, FRotator::ZeroRotator);
+		for (int32 i = 0; i < Who.Num(); ++i)
+		{
+			USceneComponent* One = AddGroup(nullptr, O + FVector(0, (i - (Who.Num() - 1) * 0.5f) * 72.f, 0), FRotator(0, Turn, 0));
+			if (!AddRealPerson(One, Who[i], 0.f)) { UE_LOG(LogWhiteout, Warning, TEXT("Faces: nobody called %s."), *Who[i]); }
+		}
+		AddPointLight(G, FVector(320, -260, 250), FLinearColor(1.f, 0.96f, 0.9f), 38.f, 2000.f, true);
+		AddPointLight(G, FVector(330, 300, 190), FLinearColor(0.85f, 0.92f, 1.f), 20.f, 2000.f, false);
+		AddPointLight(G, FVector(-260, 60, 280), FLinearColor(0.8f, 0.88f, 1.f), 20.f, 2000.f, false);
+	}
+	if (!Who.Num()) { return false; }
+	Pos = O + FVector(Far, 0, Up); Rot = FRotator(0, 180, 0); FOV = 50.f; Focus = Far;
+	return true;
 }
 
 void AWRDirector::PoseReal(USkeletalMeshComponent* Base, const FString& Who, bool bSit, bool bDrive, float Phase)

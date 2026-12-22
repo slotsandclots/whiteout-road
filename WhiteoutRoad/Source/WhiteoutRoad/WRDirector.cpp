@@ -1126,6 +1126,7 @@ void AWRDirector::UpdateCamera(float Dt)
 		Rot = FRotator(WalkPitch, WalkYaw, 0.f);
 		FOV = 82.f;
 	}
+	if (FaceLineUp(Pos, Rot, FOV, FocusDistance)) { Aperture = 11.f; }
 	if (Camera)
 	{
 		Camera->SetActorLocationAndRotation(Pos, Rot);
@@ -1281,7 +1282,8 @@ void AWRDirector::Tick(float DeltaSeconds)
 	{
 		++AutoShotIndex;
 		const FString Path = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Screenshots"), FString::Printf(TEXT("%s_%d.png"), AutoShotName.IsEmpty() ? TEXT("shot") : *AutoShotName, AutoShotIndex));
-		FScreenshotRequest::RequestScreenshot(Path, true, false);
+		static const bool bPlain = FString(FCommandLine::Get()).Contains(TEXT("-WRFaces="));
+		FScreenshotRequest::RequestScreenshot(Path, !bPlain, false);
 		UE_LOG(LogWhiteout, Display, TEXT("Screenshot requested: %s"), *Path);
 	}
 	// -WRFilm: every frame as a picture, subtitles and fades included (-dumpmovie leaves those out). Use with -benchmark -fps=24
