@@ -607,6 +607,8 @@ private:
 	void TickMoment(float Dt);
 	void HoldProp(struct FMoPlayer* P, int32 Kind, float From = -1.e6f, float DropT = 1.e6f, const FVector& DropAt = FVector::ZeroVector, float DropYaw = 0.f);
 	FTransform CarPlace(const FString& Stage) const;
+	/** How far the party's car reaches forward: its lamps, or what it carries in front of them ("front" in art.json, a plough blade). */
+	float CarFront() const;
 	void MeasureCar(bool bReal, float& Front, float& Back, FVector& Driver, bool& bTall) const;
 	void DriveAway(FWRSequence& S, USceneComponent* Car, float T, const FVector& From, const FVector& Along, bool bTurn);
 	TArray<FString> PartyOnFeet() const;

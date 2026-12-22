@@ -12,10 +12,10 @@
   "raiders_a": { "like": "pickup", "paint": [0.02, 0.02, 0.022] },
   "raiders_b": { "like": "minivan", "paint": [0.03, 0.028, 0.025] },
   "stuck":     { "like": "minivan", "paint": [0.10, 0.12, 0.16] },
-  "armytruck": { "like": "snowplow", "paint": [0.05, 0.06, 0.035] },
-  "lorry":     { "like": "snowplow", "paint": [0.10, 0.14, 0.22] },
+  "armytruck": { "like": "truck", "paint": [0.05, 0.06, 0.035] },
+  "lorry":     { "like": "truck", "paint": [0.10, 0.14, 0.22] },
   "tow":       { "like": "pickup", "paint": [0.35, 0.22, 0.02] },
-  "hauler":    { "like": "snowplow", "paint": [0.09, 0.10, 0.12] },
+  "hauler":    { "like": "truck", "paint": [0.09, 0.10, 0.12] },
   "left":      { "like": "minivan", "paint": [0.22, 0.21, 0.19] }
  },
  "sites": { "on": true, "watcher": "raider4" },
