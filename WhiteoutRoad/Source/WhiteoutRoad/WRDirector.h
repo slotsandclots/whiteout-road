@@ -520,6 +520,8 @@ private:
 	USkeletalMeshComponent* AddRealPerson(USceneComponent* Parent, const FString& Who, float Phase);
 	void PoseReal(USkeletalMeshComponent* Base, const FString& Who, bool bSit, bool bDrive, float Phase);
 	float RealHips(const USkeletalMeshComponent* Base) const;
+	/** -WRFaces=walt,irene: these people side by side in plain light, to judge a face or a coat. True while it owns the camera. */
+	bool FaceLineUp(FVector& Pos, FRotator& Rot, float& FOV, float& Focus);
 	USceneComponent* AddRealVehicle(USceneComponent* Parent, const FString& Id, const FVector& Loc, const FRotator& Rot, bool bBroken = false);
 	void AddRealLamps(USceneComponent* Vehicle, const FString& Id, float Head, float Tail, float Cabin);
 	void AddRealRoadTile(USceneComponent* Parent, float X, float Y);

@@ -109,6 +109,16 @@ function speechClock(s, rate) {
   };
 }
 
+// Somebody in the same place as the listener: the clean voice, only levelled ("dry"). "ears": the same voice heard through ringing ears.
+const TALK_DB = -18;
+function talk(line, w) {
+  let v = w.s; const ears = line.fx === 'ears';
+  if (ears) { const a = 1 - Math.exp(-2 * Math.PI * 1100 / w.rate); for (let pass = 0; pass < 2; pass++) { let y = 0; v = v.map(x => (y += a * (x - y))); } }
+  v = level(v, w.rate, ears ? TALK_DB - 5 : TALK_DB); let peak = 0; for (const x of v) peak = Math.max(peak, Math.abs(x));
+  const g = peak > 0.9 ? 0.9 / peak : 1, edge = Math.round(w.rate * 0.01);
+  return { rate: w.rate, s: v.map((x, i) => x * g * Math.min(1, i / edge, (v.length - 1 - i) / edge)), log: [ears ? 'through ringing ears' : 'clean'], cut: null };
+}
+
 // Somebody talking on the other side of a car window: only the low part of the voice comes through. No radio noise.
 function glass(line, w) {
   const a = 1 - Math.exp(-2 * Math.PI * 650 / w.rate); let v = w.s;
@@ -129,6 +139,7 @@ function hall(line, w) {
 
 function treat(line, w) {
   if (line.fx === 'tannoy') return tannoy(line, w);
+  if (line.fx === 'dry' || line.fx === 'ears') return talk(line, w);
   if (line.fx === 'glass') return glass(line, w);
   if (line.fx === 'hall') return hall(line, w);
   const rate = w.rate, rnd = mulberry(seedOf(line.id)), sec = t => Math.round(t * rate), clock = speechClock(w.s, rate);

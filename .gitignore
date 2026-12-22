@@ -21,6 +21,8 @@ node_modules/
 # Real art is local only (too big for plain git; see ART.md)
 /WhiteoutRoad/Content/MetaHumans/
 /WhiteoutRoad/Content/Fab/
+# free Fab clothes: their licence lets the game use them, not the repository share them
+/WhiteoutRoad/Content/Outfits/
 # The offline voice tool (see tools/README.md)
 /tools/tts/
 
