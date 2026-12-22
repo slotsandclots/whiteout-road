@@ -565,7 +565,7 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 		Turn(Output, TEXT("head"), FVector::ZAxisVector, Y * 0.3f);
 	}
 	if (State.ReachWeight > 0.01f) { HandsTo(Output, FVector::ZeroVector, State.Reach, 0.f, State.ReachWeight, false); }
-	if (State.Nod > 0.05f) { Turn(Output, TEXT("neck_01"), FVector::XAxisVector, State.Nod * -0.4f); Turn(Output, TEXT("head"), FVector::XAxisVector, State.Nod * -0.8f); }
+	if (FMath::Abs(State.Nod) > 0.05f) { Turn(Output, TEXT("neck_01"), FVector::XAxisVector, State.Nod * -0.4f); Turn(Output, TEXT("head"), FVector::XAxisVector, State.Nod * -0.8f); }
 	if (State.Startle > 0.01f)
 	{
 		const float U = State.Startle;

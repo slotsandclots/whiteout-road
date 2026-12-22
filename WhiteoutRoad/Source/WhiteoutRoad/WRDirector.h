@@ -345,6 +345,7 @@ private:
 	bool bCarComes = false;
 	/** The lamp in the way out of the bus, and the two along its ceiling. */
 	UPROPERTY(Transient) TObjectPtr<USpotLightComponent> RealDoor;
+	float DoorHaze = 1.f; // how much its light shows in the air
 	UPROPERTY(Transient) TArray<TObjectPtr<UPointLightComponent>> RealInside;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealFill;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealRim;
