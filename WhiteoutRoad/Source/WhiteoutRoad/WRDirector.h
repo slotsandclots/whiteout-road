@@ -388,6 +388,7 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> RealRadio;
 	UPROPERTY() TObjectPtr<USceneComponent> RealHandset;
 	UPROPERTY() TObjectPtr<UPointLightComponent> RealRadioLamp;
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> RealRadioGlow;
 	/** Where the car they find comes to a stop, far off. */
 	FVector WkLights() const;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FarLights;
