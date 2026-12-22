@@ -1,0 +1,103 @@
+"""Helpers to finish a garment: UVs, texture baking in numpy, saving pieces."""
+from garment import *
+from scipy.ndimage import distance_transform_edt, gaussian_filter as gf
+from PIL import Image
+WORK=ROOT+'work/'; TEX=OUT+'tex/'; os.makedirs(TEX,exist_ok=True)
+def lap(P,F,n,lam=.5,fix=None):
+    """smooths a mesh, boundary along itself"""
+    from collections import Counter
+    E=Counter()
+    for f in F:
+        f=list(dict.fromkeys(f)); 
+        for a,b in zip(f,f[1:]+f[:1]): E[(min(a,b),max(a,b))]+=1
+    e=np.array(list(E)); c=np.array(list(E.values())); bd=np.zeros(len(P),bool); bd[e[c==1].ravel()]=True
+    use=(c==1)|~(bd[e[:,0]]|bd[e[:,1]]); a,b=e[:,0],e[:,1]; P=P.copy()
+    # inner vertices listen to everyone, boundary only to boundary
+    for _ in range(n):
+        S=np.zeros_like(P); N=np.zeros(len(P))
+        for i,j in((a,b),(b,a)):
+            ok=(~bd[i])|(c==1); np.add.at(S,i[ok],P[j[ok]]); np.add.at(N,i[ok],1)
+        Q=S/N[:,None].clip(1); P=P+lam*(Q-P) if fix is None else P+(lam*(1-fix))[:,None]*(Q-P)
+    return P,bd,e[c==1]
+def unwrap(P,F,region,margin=.004):
+    """seams where region changes; returns per-face-corner UV"""
+    o=obj('uv',P,F); bm=bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+    for e in bm.edges:
+        lf=e.link_faces; e.seam=bool(len(lf)==2 and region[lf[0].index]!=region[lf[1].index])
+    bm.to_mesh(o.data); bm.free(); o.data.uv_layers.new(name='DiffuseUV'); active(o)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='ANGLE_BASED',margin=margin); bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=margin); bpy.ops.object.mode_set(mode='OBJECT')
+    uv=np.empty(len(o.data.loops)*2); o.data.uv_layers[0].data.foreach_get('uv',uv); bpy.data.objects.remove(o); return uv.reshape(-1,2)
+def tris(F,ang=None):
+    """polys -> tris as (vertex ids, corner ids)"""
+    t,c,k=[],[],0
+    for f in F:
+        for i in range(1,len(f)-1): t.append((f[0],f[i],f[i+1])); c.append((k,k+i,k+i+1))
+        k+=len(f)
+    return np.array(t),np.array(c)
+def raster(uv,F,attrs,size):
+    """interpolates per-vertex attributes into texture space; returns list, mask, and texel size in metres (needs attrs[0]=positions)"""
+    t,c=tris(F); A=np.hstack([a.reshape(len(a),-1) for a in attrs]).astype(np.float32); img=np.zeros((size,size,A.shape[1]),np.float32); mask=np.zeros((size,size),bool)
+    U=uv[c]*size; U[...,1]=size-U[...,1]
+    for (p,q,r),v in zip(U,t):
+        x0,y0=np.floor(np.minimum(np.minimum(p,q),r)).astype(int)-1; x1,y1=np.ceil(np.maximum(np.maximum(p,q),r)).astype(int)+1
+        x0,y0=max(x0,0),max(y0,0); x1,y1=min(x1,size),min(y1,size)
+        d=(q[1]-r[1])*(p[0]-r[0])+(r[0]-q[0])*(p[1]-r[1])
+        if abs(d)<1e-9 or x1<=x0 or y1<=y0: continue
+        X,Y=np.meshgrid(np.arange(x0,x1)+.5,np.arange(y0,y1)+.5)
+        a=((q[1]-r[1])*(X-r[0])+(r[0]-q[0])*(Y-r[1]))/d; b=((r[1]-p[1])*(X-r[0])+(p[0]-r[0])*(Y-r[1]))/d; g=1-a-b
+        m=(a>-.02)&(b>-.02)&(g>-.02)
+        if m.any(): img[y0:y1,x0:x1][m]=a[m][:,None]*A[v[0]]+b[m][:,None]*A[v[1]]+g[m][:,None]*A[v[2]]; mask[y0:y1,x0:x1][m]=True
+    i=distance_transform_edt(~mask,return_distances=False,return_indices=True); img=img[i[0],i[1]]
+    out=[];k=0
+    for a in attrs: n=a.reshape(len(a),-1).shape[1]; out.append(img[...,k:k+n] if n>1 else img[...,k]); k+=n
+    P3=attrs[0][t]; ar=np.linalg.norm(np.cross(P3[:,1]-P3[:,0],P3[:,2]-P3[:,0]),axis=1).sum()
+    d2=(U[:,1]-U[:,0]); e2=(U[:,2]-U[:,0]); au=np.abs(d2[:,0]*e2[:,1]-d2[:,1]*e2[:,0]).sum()
+    return out,mask,math.sqrt(ar/au)
+def noise(size,scale,seed,aniso=(1,1)):
+    r=np.random.default_rng(seed).standard_normal((size,size)).astype(np.float32); r=gf(r,(scale*aniso[1],scale*aniso[0]),mode='wrap'); return r/r.std()
+def save(name,col,height,rough,texel,strength=1,metal=None):
+    """col: linear 0..1 rgb, height in metres"""
+    s=np.where(col<=.0031308,col*12.92,1.055*np.clip(col,0,1)**(1/2.4)-.055); Image.fromarray((np.clip(s,0,1)*255).astype(np.uint8)).save(TEX+'T_%s_D.png'%name)
+    gy,gx=np.gradient(height/texel); n=np.stack([-gx*strength,gy*strength,np.ones_like(gx)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True)
+    Image.fromarray(((n*.5+.5)*255).astype(np.uint8)).save(TEX+'T_%s_N.png'%name)
+    z=np.zeros_like(rough) if metal is None else metal
+    Image.fromarray((np.clip(np.stack([np.ones_like(rough),rough,z],-1),0,1)*255).astype(np.uint8)).save(TEX+'T_%s_ORM.png'%name)
+def store(name,P,F,uv,w,mat):
+    """piece in bind pose. F padded to quads; mat: material name"""
+    np.savez_compressed(WORK+'part_%s.npz'%name,P=P,F=np.array([tuple(f)+((f[-1],) if len(f)==3 else ()) for f in F]),uv=uv,W=w,mat=mat)
+def grid(nu,nv,wrap=False,flip=False):
+    F=[]
+    for i in range(nu if wrap else nu-1):
+        for j in range(nv-1):
+            a,b=i*nv+j,((i+1)%nu)*nv+j; f=(a,b,b+1,a+1); F.append(f[::-1] if flip else f)
+    return F
+def grid_uv(nu,nv,F,u,v,wrap=False):
+    out=[]
+    for k,f in enumerate(F):
+        i=k//(nv-1)
+        for x in f:
+            a,b=divmod(x,nv); a=nu if wrap and i==nu-1 and a==0 else a; out.append((u(a),v(b)))
+    return np.array(out)
+def thick(P,F,uv,w,t,inner=None):
+    """outer surface, inner surface t below, and a rim. inner: per-face bool, which inner faces are kept"""
+    n=normals(P,F); N=len(P); G=[tuple(f) for f in F]; m=len(G); UV=[];k=0; cor=[]
+    for f in G: cor.append(uv[k:k+len(f)]); k+=len(f)
+    keep=[i for i in range(m) if inner is None or inner[i]]
+    F2=G+[tuple(x+N for x in reversed(G[i])) for i in keep]; UV=[*cor]+[cor[i][::-1] for i in keep]
+    ed={}
+    for i,f in enumerate(G):
+        for a in range(len(f)): 
+            e=(f[a],f[(a+1)%len(f)]); ed[e]=(i,a)
+    for (a,b),(i,j) in ed.items():
+        if (b,a) not in ed: ua,ub=cor[i][j],cor[i][(j+1)%len(G[i])]; F2.append((b,a,a+N,b+N)); UV.append(np.array([ub,ua,ua,ub]))
+    return np.vstack([P,P-n*t]),F2,np.vstack(UV),np.vstack([w,w])
+def normals(P,F):
+    t,_=tris(F); f=np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]); n=np.zeros_like(P)
+    for i in range(3): np.add.at(n,t[:,i],f)
+    return n/np.linalg.norm(n,axis=1,keepdims=True).clip(1e-12)
+def concat(L):
+    """[(P,F,uv,w)] -> one"""
+    P,F,U,Wt,n=[],[],[],[],0
+    for p,f,u,w in L: P.append(p);F+= [tuple(x+n for x in q) for q in f];U.append(u);Wt.append(w);n+=len(p)
+    return np.vstack(P),F,np.vstack(U),np.vstack(Wt)

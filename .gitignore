@@ -32,3 +32,7 @@ node_modules/
 # Fab packs used by the realistic wreck scene (local only, see ART.md)
 /WhiteoutRoad/Content/TileableForestRoad/
 /WhiteoutRoad/Content/CitySample*/
+
+# our own characters: made from Epic content, so only on this PC (see tools/characters/README.md)
+/WhiteoutRoad/Content/Characters/
+/_blender/

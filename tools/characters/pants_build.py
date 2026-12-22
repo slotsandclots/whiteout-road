@@ -1,0 +1,31 @@
+from parts import *
+reset(); J=np.load(WORK+'pants_sim.npz'); A,R,w=J['A'],J['R'],J['wj']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]
+R,bd,be=lap(R,F,5,.5); R=np.where(bd[:,None],lap(R,F,25,.5)[0],R); R=lap(R,F,1,.4)[0]; 
+if (normals(R,F)*np.c_[R[:,0]-np.sign(R[:,0])*.12,R[:,1]+.02,0*R[:,0]]).sum()<0: F=[f[::-1] for f in F]
+JZ=np.load(WORK+'part_jacket.npz'); JF=[tuple(dict.fromkeys(f)) for f in JZ['F'].tolist()]; arms=np.load(WORK+'jacket_sim.npz')['arms']
+from mathutils.bvhtree import BVHTree
+nk=len(JZ['P'])//2                                     # outer layer of the jacket only
+for M_ in(None,arms):                                    # stay under the jacket in both arm poses
+    JP=JZ['P'] if M_ is None else skin(JZ['P'],JZ['W'],M_); bv=BVHTree.FromPolygons([tuple(p) for p in JP[:nk]],[f for f in JF if max(f)<nk])
+    for _ in range(2):
+        for i in np.nonzero((A[:,2]>.875)&~((A[:,1]<0)&(np.abs(A[:,0])<.105)))[0]:
+            q,nn,_x,d=bv.find_nearest(Vector(R[i])); sd=(Vector(R[i])-q).dot(nn)
+            if sd>-.012 and d<.06: R[i]-=np.array(nn)*(sd+.012)
+        R=np.where((A[:,2]>.86)[:,None],lap(R,F,2,.4)[0],R)
+n=normals(R,F); hemd=A[:,2]-.055; R2=R+n*(.0016*np.clip(1-np.abs(hemd-.014)/.016,0,1)**.5)[:,None]
+fc=np.array([A[list(f)].mean(0) for f in F]); sx=fc[:,0]>0; lx=np.interp(fc[:,2],[.05,.5,.93],[.141,.123,.10]); yy=np.interp(fc[:,2],[.05,.5,.93,1.08],[.02,-.02,-.02,-.03]); reg=sx*2+(fc[:,1]<yy)
+uv=unwrap(R2,F,reg); d0=hemd[np.array([f[0] for f in F])]; X=thick(R2,F,uv,w,.0035,d0<.05); store('pants',X[0],X[1],X[2],X[3],'M_Walt_Pants'); print('pants',len(X[0]),sum(len(f)-2 for f in X[1]))
+SZ=2048; ax=np.abs(A[:,0]); sidey=A[:,1]-np.interp(A[:,2],[.05,.5,.93,1.08],[.02,-.02,-.02,-.03])
+(p,sd),mask,tx=raster(uv,F,[A,sidey],SZ); x,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; lxx=np.interp(z,[.05,.5,.93],[.141,.123,.10]); outer=x>lxx
+L=lambda d,at:np.exp(-((d-at)/.0011)**2); 
+sm=np.where((z<1.02),np.abs(sd),1); front=y<-.02
+wb=np.maximum(L(z,1.036),L(z,1.042)); hem=np.maximum(L(z,.079),L(z,.073)); inn=np.where(~outer,1,0)
+knee=front&(z<.665)&(z>.395); kn=np.maximum.reduce([np.where(front,np.maximum(L(z,.66),L(z,.654)),0),np.where(front,np.maximum(L(z,.40),L(z,.406)),0)])     # double knee panel
+kn=kn*(np.abs(sd)>.012); pk=np.where(front&outer,np.maximum(L(z-1.6*(x-.17),.985),L(z-1.6*(x-.17),.976)),0)*(z>.94)*(z<1.034); fly=np.where(front&(p[...,0]>0),np.maximum(L(x,.022),L(x,.028)),0)*(z>.92)*(z<1.034)
+backp=np.where((y>.06),np.maximum(L(np.maximum(np.abs(x-.095)/.062,np.abs(z-.93)/.075)*.07,.069),0),0)
+ln=np.maximum.reduce([np.where(sm<.5,np.maximum(L(sm,.003),L(sm,.009)),0)*outer,wb,hem,kn,pk,fly,backp]); g=np.exp(-(sm/.0013)**2)
+th=noise(SZ,.7,21,(.7,3)); pu=noise(SZ,12,22)*np.clip(np.exp(-sm/.02)+np.exp(-np.abs(z-.07)/.02),0,1); fade=np.clip(np.exp(-((z-.53)/.09)**2-((x-lxx)/.045)**2)*front*.8+.5*np.exp(-((z-.78)/.12)**2-((x-lxx)/.05)**2)*front+.12*noise(SZ,60,23),0,1)
+dirt=np.clip(np.exp(-(z-.05)/.09)*.8+.25*np.clip(noise(SZ,35,24),0,2)*(z<.6),0,1)
+base=np.array([.022,.027,.036]); col=base*(1+.16*th+.10*noise(SZ,90,25))[...,None]+(np.array([.085,.095,.11])-base)*(.55*fade+.12*np.clip(pu,0,1))[...,None]; col=col+(np.array([.055,.045,.036])-col)*(.5*dirt)[...,None]
+st=ln*(np.sin((p.sum(-1))*2*np.pi/.0042)>-.3); col=col*(1-.5*g-.25*ln)[...,None]+np.array([.20,.13,.06])*.45*st[...,None]
+save('Walt_Pants',col,.00009*th-.0008*ln-.0014*g+.0003*pu+.0006*knee,np.clip(.9-.05*fade,0,1),tx)
