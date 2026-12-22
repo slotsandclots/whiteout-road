@@ -380,6 +380,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("overKept")) { bOk = OverAboard() && Kept().Contains(OneOver) == V.B(); }
 		else if (K == TEXT("aloneOrMorale")) { bOk = !Comps().Num() || Morale <= V.I(); }
 		else if (K == TEXT("leftClash")) { bOk = ClashWith(Ctx.Left).IsEmpty() != V.B(); }
+		else if (K == TEXT("leftRefuses")) { bOk = !Ctx.Left.IsEmpty() && CompJ(Ctx.Left)[TEXT("refuses")].Includes(ClashWith(Ctx.Left)) == V.B(); } // which of the two says no
 		else if (K == TEXT("secret")) { bOk = (Hidden().Num() > 0) == V.B(); }
 		else if (K == TEXT("pflagMin"))
 		{
@@ -1949,8 +1950,8 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	if (E[TEXT("hears")].S() == TEXT("left"))
 	{
 		const TArray<FString> Can = CanReturn();
-		if (Can.Num()) { Far = Pick(Can); P(Far).bAlive = true; ReturnOdds(Far); }
-		Heard = Far;
+		if (Can.Num()) { Far = Can.Contains(Heard) ? Heard : Pick(Can); P(Far).bAlive = true; ReturnOdds(Far); }
+		Heard = Far; // always the same voice
 	}
 	else if (E[TEXT("meets")].S() == TEXT("left"))
 	{
