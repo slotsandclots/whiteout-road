@@ -728,7 +728,7 @@ FVector AWRDirector::CarStand(const FWRStageDef& D) const
 {
 	if (Hold.bCar) { return Hold.CarAt; }
 	if (D.bSeated || !RealCar || !Game || !RealSets.Contains(CurStage)) { return D.CarPos; }
-	const float Front = (float)WreckArt[TEXT("vehicles")][RealCarId][TEXT("lamp")][0].N(); // the lamps are at the front
+	const float Front = CarFront();
 	return D.CarPos - FRotator(0, D.CarYaw, 0).RotateVector(FVector(FMath::Max(0.f, Front - 240.f), 0, 0));
 }
 

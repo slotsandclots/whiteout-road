@@ -129,6 +129,25 @@
       },
       "snowplow": {
         "parts": [
+          "/Game/Vehicles/Plow/SM_Plow_Truck",
+          "/Game/Vehicles/Plow/SM_Plow_Trans",
+          "/Game/Vehicles/Plow/SM_Plow_Blade",
+          "/Game/Vehicles/Plow/SM_Plow_Snow",
+          "/Game/Vehicles/Plow/SM_Plow_BladeSnow"
+        ],
+        "paint": [0.47, 0.125, 0.012],
+        "lamp": [600, 84, 194],
+        "front": 770,
+        "bonnet": [540, -20, 214],
+        "tail": -308,
+        "seats": [
+          [393, -67, 207],
+          [393, 0, 207],
+          [393, 67, 207]
+        ]
+      },
+      "truck": {
+        "parts": [
           "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_vehTruck_vehicle11_No_Wheel",
           "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_All_Trans_vehTruck_vehicle11",
           "/Game/CitySampleVehicles/vehicle11_Truck/Mesh/SM_Wheel_Front_L_vehTruck_vehicle11",

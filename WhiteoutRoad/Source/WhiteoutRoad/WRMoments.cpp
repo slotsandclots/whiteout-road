@@ -667,12 +667,18 @@ void AWRDirector::TickMoment(float Dt)
 
 // ------------------------------------------------------------------ things several moments need
 
+float AWRDirector::CarFront() const
+{
+	const FWRJ& V = WreckArt[TEXT("vehicles")][RealCarId];
+	return (float)(V.Has(TEXT("front")) ? V[TEXT("front")] : V[TEXT("lamp")][0]).N();
+}
+
 /** Where the party's car stands on that stage. A real one longer than a van stands further back. */
 FTransform AWRDirector::CarPlace(const FString& Stage) const
 {
 	const FWRStageDef& D = Stages[Stage];
 	FVector At = D.Origin + D.CarPos;
-	if (IsRealStage(Stage) && !D.bSeated && RealCar) { At = At - FRotator(0, D.CarYaw, 0).RotateVector(FVector(FMath::Max(0.f, (float)WreckArt[TEXT("vehicles")][RealCarId][TEXT("lamp")][0].N() - 240.f), 0, 0)); }
+	if (IsRealStage(Stage) && !D.bSeated && RealCar) { At = At - FRotator(0, D.CarYaw, 0).RotateVector(FVector(FMath::Max(0.f, CarFront() - 240.f), 0, 0)); }
 	return FTransform(FRotator(0, D.CarYaw, 0), At);
 }
 
@@ -682,7 +688,7 @@ void AWRDirector::MeasureCar(bool bReal, float& Front, float& Back, FVector& Dri
 	Front = 225.f; Back = -222.f; Driver = FVector(15, -42, 88); bTall = false;
 	if (!bReal || !RealCar) { return; }
 	const FWRJ& V = WreckArt[TEXT("vehicles")][RealCarId];
-	Front = (float)V[TEXT("lamp")][0].N() + 12.f; Back = (float)V[TEXT("tail")].N();
+	Front = CarFront() + 12.f; Back = (float)V[TEXT("tail")].N();
 	if (RealSeats.Num()) { Driver = RealSeats[0]; }
 	bTall = Driver.Z > 150.f;
 }
@@ -1743,8 +1749,14 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 				float Front, Back; FVector Seat; bool bTall;
 				MeasureCar(bReal, Front, Back, Seat, bTall);
 				const FTransform Car = CarPlace(Stage);
-				const float High = bReal && RealCar ? (float)WreckArt[TEXT("vehicles")][RealCarId][TEXT("lamp")][2].N() + (bTall ? 62.f : 33.f) : 100.f; // the bonnet lies about this far above the lamps
-				const FVector On = Car.TransformPosition(FVector(Front - 62, -34, High));
+				FVector Bonnet(Front - 62, -34, 100);
+				if (bReal && RealCar)
+				{
+					const FWRJ& V = WreckArt[TEXT("vehicles")][RealCarId];
+					if (V.Has(TEXT("bonnet"))) { Bonnet = FVector(V[TEXT("bonnet")][0].N(), V[TEXT("bonnet")][1].N(), V[TEXT("bonnet")][2].N()); }
+					else { Bonnet.Z = V[TEXT("lamp")][2].N() + (bTall ? 62.f : 33.f); } // it lies about this far above the lamps
+				}
+				const FVector On = Car.TransformPosition(Bonnet);
 				USceneComponent* Left = AddGroup(Root, On, FRotator(0, St.CarYaw + 24, 0));
 				const FLinearColor Wool(0.4f, 0.05f, 0.035f);
 				AddShape(Left, Sphere, FVector(0, 0, 2), FRotator::ZeroRotator, FVector(0.135f, 0.085f, 0.045f), Wool);

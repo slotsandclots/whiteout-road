@@ -469,7 +469,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 		const FLinearColor Paint = InColor(C[TEXT("paint")], FLinearColor(0.04f, 0.05f, 0.07f));
 		USceneComponent* G = nullptr;
 		if (bReal) { G = AddRealVehicle(Land, Key, At, FRotator(0, Yaw, 0)); }
-		else if (Kind == TEXT("snowplow") || Kind == TEXT("bus"))
+		else if (Kind == TEXT("snowplow") || Kind == TEXT("truck") || Kind == TEXT("bus"))
 		{
 			G = AddGroup(Land, At, FRotator(0, Yaw, 0));
 			Box(G, FVector(-120, 0, 190), FVector(800, 240, 240), Paint);
