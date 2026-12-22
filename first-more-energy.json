@@ -1,0 +1,209 @@
+{
+ "note": "Third test. Noble (Dec 22): \"actually now that I hear it I think the first pass is better\", then \"no first qwen voices, can you make it give it more enthusiasm?\". Read as more energy and emotion in the acting, not more cheerfulness. Each person's voice is the first-try file under 'voice_from'. Lines 01 to 13 are the test lines acted bigger; 14 to 22 are other game lines.",
+ "voices": {
+  "player": "American man around forty, low and plain, worn out, slightly rough, close to the microphone, nothing theatrical.",
+  "walt": "Heavy American man of 58 from the Northeast, gravelly and tired, deep chest voice.",
+  "mara": "American woman of 34, an emergency nurse, clear and clipped, mid-low pitch, in control.",
+  "toby": "American boy of 15, light voice that has only just broken, a little hoarse.",
+  "agnes": "American woman of 64, soft, precise and polite, thin with age, a pharmacist used to discretion.",
+  "kid": "American girl of about seven, small clear voice, matter-of-fact and stubborn.",
+  "waitress": "American woman in her fifties, warm small-town diner voice, bright and motherly.",
+  "townsman": "American man in his fifties, ordinary, friendly, slightly nasal small-town voice.",
+  "tove": "American woman of about fifty, dry, flat and low, a tow operator who has seen everything."
+ },
+ "voice_from": {
+  "player": {
+   "file": "01_player_take2.wav",
+   "text": "There's a winch in here. The handle brings it down."
+  },
+  "walt": {
+   "file": "05_walt_take1.wav",
+   "text": "Hold on! Everybody, hold on!"
+  },
+  "mara": {
+   "file": "07_mara_take3.wav",
+   "text": "There were forty-one of us."
+  },
+  "toby": {
+   "file": "08_toby_take2.wav",
+   "text": "Hello? Is anybody... Hello?"
+  },
+  "agnes": {
+   "file": "09_agnes_take1.wav",
+   "text": "Nobody answer it."
+  },
+  "kid": {
+   "file": "10_kid_take2.wav",
+   "text": "Hey! Hey, wait! How many are you?"
+  },
+  "waitress": {
+   "file": "11_waitress_take3.wav",
+   "text": "Come in, come in, you're letting the warm out! How many are you, hon?"
+  },
+  "townsman": {
+   "file": "12_townsman_take3.wav",
+   "text": "I'm not him. I'm not. I'm Peter Lund. I drive the school bus. How long have I been sitting here?"
+  },
+  "tove": {
+   "file": "13_tove_take1.wav",
+   "text": "Landing here. It's got me too. I can't get to you. I can't..."
+  }
+ },
+ "again": [],
+ "new": [
+  {
+   "id": "01",
+   "who": "player",
+   "level_dbfs": -17,
+   "text": "There's a winch in here. The handle brings it down.",
+   "direction": "Fighting the cold and suddenly hopeful, thinking fast out loud, urgent and alive."
+  },
+  {
+   "id": "02",
+   "who": "player",
+   "level_dbfs": -17,
+   "text": "I hit the roof. I can taste blood. I'm over.",
+   "direction": "In real pain and shock, gasping between sentences, panic breaking through on the last one."
+  },
+  {
+   "id": "03",
+   "who": "player",
+   "level_dbfs": -23,
+   "text": "They're breathing. I can see it. Why is nobody moving?",
+   "direction": "Terrified whisper, fast and shaky, breath trembling, desperate not to be heard."
+  },
+  {
+   "id": "04",
+   "who": "player",
+   "level_dbfs": -17,
+   "text": "It's wired! That's my arm. All right. Get it open. Breathe.",
+   "direction": "Yells in pain, curses under his breath, then pants hard and forces himself on, voice shaking."
+  },
+  {
+   "id": "05",
+   "who": "walt",
+   "level_dbfs": -13,
+   "text": "Hold on! Everybody, hold on!",
+   "direction": "Bellowing over a roaring engine as the bus slides, raw terror, voice cracking at the end."
+  },
+  {
+   "id": "06",
+   "who": "mara",
+   "level_dbfs": -13,
+   "text": "Heads down! Get your heads down!",
+   "direction": "Screaming an order to save lives, fierce and frantic, voice tearing."
+  },
+  {
+   "id": "07",
+   "who": "mara",
+   "level_dbfs": -17,
+   "text": "There were forty-one of us.",
+   "direction": "Horror sinking in, voice shaking, almost breaking on the number."
+  },
+  {
+   "id": "08",
+   "who": "toby",
+   "level_dbfs": -17,
+   "text": "Hello? Is anybody... Hello?",
+   "direction": "Terrified and close to sobbing, calls out louder the second time, voice cracking."
+  },
+  {
+   "id": "09",
+   "who": "agnes",
+   "level_dbfs": -23,
+   "text": "Nobody answer it.",
+   "direction": "Fierce, frightened whisper, a sharp warning hissed through the teeth."
+  },
+  {
+   "id": "10",
+   "who": "kid",
+   "level_dbfs": -17,
+   "text": "Hey! Hey, wait! How many are you?",
+   "direction": "Shouts across the road, running and out of breath, then asks eagerly. An ordinary child."
+  },
+  {
+   "id": "11",
+   "who": "waitress",
+   "level_dbfs": -17,
+   "text": "Come in, come in, you're letting the warm out! How many are you, hon?",
+   "direction": "Delighted and bursting with welcome, big smile, sing-song, waving people in."
+  },
+  {
+   "id": "12",
+   "who": "townsman",
+   "level_dbfs": -17,
+   "text": "I'm not him. I'm not. I'm Peter Lund. I drive the school bus. How long have I been sitting here?",
+   "direction": "Waking up in rising panic, pleading, faster and louder, nearly crying on the last question."
+  },
+  {
+   "id": "13",
+   "who": "tove",
+   "level_dbfs": -17,
+   "text": "Landing here. It's got me too. I can't get to you. I can't...",
+   "direction": "Sobbing and fighting to get the words out, desperate, then breaks down completely."
+  },
+  {
+   "id": "14",
+   "who": "player",
+   "level_dbfs": -17,
+   "text": "I'm not stopping. I can't stop.",
+   "direction": "Pleading with himself, voice rising, guilt and fear tearing at him."
+  },
+  {
+   "id": "15",
+   "who": "mara",
+   "level_dbfs": -17,
+   "text": "He's breathing. His legs are caught.",
+   "direction": "Urgent and breathless, calling the others over, fear and hope together."
+  },
+  {
+   "id": "16",
+   "who": "walt",
+   "level_dbfs": -17,
+   "text": "Come on. Come on, where's the road?",
+   "direction": "Straining to see, growling at the storm, fear climbing with every word."
+  },
+  {
+   "id": "17",
+   "who": "toby",
+   "level_dbfs": -17,
+   "text": "I didn't touch it.",
+   "direction": "Bursts out, scared and defensive, voice cracking."
+  },
+  {
+   "id": "18",
+   "who": "agnes",
+   "level_dbfs": -17,
+   "text": "They took the ones on wheels first.",
+   "direction": "Shaken and bitter, voice trembling with anger she is holding down."
+  },
+  {
+   "id": "19",
+   "who": "kid",
+   "level_dbfs": -17,
+   "text": "That's not very many.",
+   "direction": "Let down and a little cross, blunt. An ordinary child."
+  },
+  {
+   "id": "20",
+   "who": "waitress",
+   "level_dbfs": -17,
+   "text": "Leaving? Honey, we just got home.",
+   "direction": "Laughing as she says it, delighted, playful, a huge smile."
+  },
+  {
+   "id": "21",
+   "who": "townsman",
+   "level_dbfs": -17,
+   "text": "Good night, Thomas. Sleep well!",
+   "direction": "Booming and overjoyed, calling after a friend across a full hall."
+  },
+  {
+   "id": "22",
+   "who": "tove",
+   "level_dbfs": -17,
+   "text": "I flagged it myself this morning. Don't stop for anything.",
+   "direction": "Barking it over a radio, forceful and impatient, meaning every word."
+  }
+ ]
+}
