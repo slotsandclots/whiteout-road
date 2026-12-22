@@ -309,6 +309,7 @@ class Game {
         }
         case 'loseHalf': for (const r of f.res) { const n = Math.ceil(S.res[r] / 2); S.res[r] -= n; if (n) notes.push(`-${n} ${label(r)}`); } break;
         case 'fuelToCost': if (S.res.fuel < S.pendingCost) { S.res.fuel = S.pendingCost; notes.push('Enough fuel for this leg'); } break;
+        case 'loseItem': if (S.items[f.item]) { delete S.items[f.item]; notes.push('Gone: ' + this.cfg('items', f.item).label); } break;
         case 'item': if (!S.items[f.item]) { S.items[f.item] = true; notes.push('Got: ' + this.cfg('items', f.item).label); } break;
         case 'bond': for (const id of who) if (id !== 'player') { const p = this.P(id); const b = Math.max(c.bond.min, Math.min(c.bond.max, p.bond + f.n)); if (b !== p.bond) notes.push(`${p.short}: bond ${f.n > 0 ? 'up' : 'down'}`); p.bond = b; } break;
         case 'morale': { const m = Math.max(c.morale.min, Math.min(c.morale.max, S.morale + f.n)); if (m !== S.morale) notes.push(`Morale ${f.n > 0 ? 'up' : 'down'}`); S.morale = m; break; }

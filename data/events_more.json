@@ -9084,6 +9084,1930 @@
   ]
  },
  {
+  "id": "n_who",
+  "deck": "night",
+  "title": "If it came to it",
+  "stage": "campfire",
+  "if": {
+   "minCompanions": 2,
+   "dayMin": 2
+  },
+  "weight": 1.2,
+  "actor": null,
+  "text": [
+   "@actor Can I ask you something? You have to answer. If it came to it, who would you leave?",
+   "@you Nobody's getting left.",
+   "@actor That isn't what I asked."
+  ],
+  "see": "The fire has burned low. Everybody is lying down, and nobody is asleep.",
+  "choices": [
+   {
+    "id": "me",
+    "label": "\"Me.\"",
+    "hint": "It may sound like something people say.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Me. If it came to it. I'd get out.",
+       "@actor Yeah. I thought you'd say that.",
+       "@actor I just wanted to see how long you took."
+      ],
+      "see": "One of them looks for a long time, and then nods.",
+      "fx": [
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Me.",
+       "@actor Everybody says me."
+      ],
+      "see": "One of them turns to the fire again.",
+      "fx": [
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "nobody",
+    "label": "\"Nobody. I mean it.\"",
+    "outcomes": [
+     {
+      "if": {
+       "actorBondMin": 1
+      },
+      "text": [
+       "@you Nobody. I mean it. I'll throw out the engine first.",
+       "@actor We need the engine.",
+       "@you Then I'll think of something else."
+      ],
+      "see": "Somebody laughs in the dark, who was supposed to be asleep.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": 1
+       },
+       {
+        "op": "bond",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Nobody. I mean it.",
+       "@actor Okay. Then you haven't thought about it. I wish you had."
+      ],
+      "see": "One of them lies down facing the other way.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "truth",
+    "label": "Tell the truth: you have a list",
+    "hint": "They asked for it. The others may be awake.",
+    "outcomes": [
+     {
+      "text": [
+       "@you I've thought about it. I think about it every night. I count the seats.",
+       "@actor Am I on it?",
+       "@you Everybody's on it.",
+       "@actor Okay. Okay. Thank you for not lying."
+      ],
+      "see": "The two of them sit without talking. Neither looks at the others.",
+      "fx": [
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you I've thought about it. I count the seats.",
+       "@actor I knew it. I knew it! Did you hear that? There's a list!"
+      ],
+      "see": "Heads come up all round the fire.",
+      "fx": [
+       {
+        "op": "bond",
+        "who": "all",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_trees",
+  "deck": "night",
+  "title": "Only the trees",
+  "stage": "campfire",
+  "if": {
+   "camp": [
+    "fire",
+    "car"
+   ]
+  },
+  "weight": 2,
+  "actor": null,
+  "text": [
+   "@other|random|you What was that? Was that a shot?",
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@you It's only the trees. The sap freezes, and they split.",
+     "@other|random|you That's two. That's two more.",
+     "@you It's only the trees.",
+     "@other|random|you Trees don't stop to reload."
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you It's only the trees. The sap freezes, and they split.",
+     "@you Two. Two more. Why did it stop? Trees don't stop to reload."
+    ]
+   }
+  ],
+  "see": "Sharp cracks from the woods, far apart. Snow slides from a branch. Then nothing, for exactly as long as it would take.",
+  "choices": [
+   {
+    "id": "low",
+    "label": "Get down, and put the light out",
+    "hint": "A cold night on the ground. Everybody will be tired.",
+    "outcomes": [
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Down. Flat. Don't talk.",
+         "@other|random|you There. It's going away. It's a long way off now.",
+         "@you Stay down."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Down. Flat. It's going away. It's a long way off now. Stay down."
+        ]
+       }
+      ],
+      "see": "Everybody lies in the snow beside a dark fire, and counts between the cracks.",
+      "fx": [
+       {
+        "op": "tired",
+        "who": "everyone"
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Down. Flat.",
+         "@other|random|you It really is the trees. Look at that one. It's split right down to the ground.",
+         "@you I'm not getting up yet."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Down. Flat.",
+         "@you It really is the trees. That one's split right down to the ground. I'm still not getting up."
+        ]
+       }
+      ],
+      "see": "A birch beside the camp has opened from top to bottom.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "look",
+    "label": "Go and see",
+    "hint": "If it is a shot, you will be walking toward it.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Hey! Hold your fire! There's people here!",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random|you Who is it?",
+         "@you There's nobody. There's a rifle leaning on a tree, and the barrel's warm."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you There's nobody. There's a rifle leaning on a tree, and the barrel's warm."
+        ]
+       }
+      ],
+      "see": "A trampled place under a pine. A rifle stands against the trunk. The tracks go on from it without a break, at a walk.",
+      "fx": [
+       {
+        "op": "item",
+        "item": "rifle"
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Hey! Hold your fire! There's people here!",
+       "@you I'm hit. No. No, I can move it. Get back! Get back to the car!"
+      ],
+      "see": "One more crack, much closer. Snow jumps off the branch beside a shoulder.",
+      "fx": [
+       {
+        "op": "hurt",
+        "who": "player",
+        "kind": "injured"
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "drive",
+    "label": "Pack up and move the car",
+    "hint": "One gas, and no sleep for you.",
+    "requires": {
+     "res": {
+      "fuel": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you We're leaving. Take the wood.",
+         "@other|random|you It's only trees.",
+         "@you Then we'll feel stupid somewhere else."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you I'm leaving. If it's only trees, I'll feel stupid somewhere else."
+        ]
+       }
+      ],
+      "see": "The car rolls out with its lights off. Behind it the cracks go on, at even distances.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "tired",
+        "who": "player"
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_dog",
+  "deck": "night",
+  "title": "Have you seen a dog",
+  "stage": "campfire",
+  "if": {
+   "camp": [
+    "fire",
+    "car",
+    "car_heater"
+   ]
+  },
+  "weight": 1.2,
+  "actor": null,
+  "text": [
+   "@dogman Evening. Have you seen a dog?",
+   "@you What kind of dog?",
+   "@dogman About your size.",
+   "@other|random|you That's a big dog.",
+   "@dogman He doesn't like to be looked at. If he comes, I'd look at the fire."
+  ],
+  "see": "A man stands just outside the light with a leash wound round his glove. The collar on the end of it is wide enough for a man's neck.",
+  "choices": [
+   {
+    "id": "help",
+    "label": "Help him look",
+    "hint": "It takes half the night, and it is dark in there.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Here, boy! What's his name?",
+       "@dogman He knows it.",
+       "@you There! That's a dog. That's just a dog. He's enormous.",
+       "@dogman There you are. Say thank you to the people."
+      ],
+      "see": "Something very large and gray comes out from between the trees and puts its head under the man's hand. He leaves a sack beside the fire.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": 1
+       },
+       {
+        "op": "tired",
+        "who": "player"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Here, boy! Come on!",
+       "@dogman Not so loud. That isn't him.",
+       "@you What isn't?",
+       "@dogman Walk back. Don't run. I'll stand here a while."
+      ],
+      "see": "Two people walk back to the fire. One of them walks backward.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -2
+       },
+       {
+        "op": "tired",
+        "who": "player"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "fire",
+    "label": "Tell him to sit by the fire until it comes",
+    "hint": "One food.",
+    "requires": {
+     "res": {
+      "food": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you Sit down. He'll smell the food.",
+       "@dogman That's kind. That's a kind thing to say.",
+       "@you Is that him? Behind you?",
+       "@dogman Look at the fire."
+      ],
+      "see": "The man eats slowly. Snow creaks behind him, and something lies down there with a long breath.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Sit down. He'll smell the food.",
+       "@dogman No, he won't. He's been fed."
+      ],
+      "see": "The man winds the leash one more time round his hand, and goes on along the edge of the trees.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "no",
+    "label": "Say no, and wait for him to go",
+    "outcomes": [
+     {
+      "text": [
+       "@you No. No dog.",
+       "@dogman Well. He's seen you."
+      ],
+      "see": "He lifts the leash, like a man lifting his hat.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "vignette"
+     },
+     {
+      "text": [
+       "@you No. No dog.",
+       "@dogman Then I'll say good night.",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random|you There's hair on the car. Gray hair. All down my side of it."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you There's hair on the car. Gray hair. All down one side."
+        ]
+       }
+      ],
+      "see": "In the morning the snow around the car is packed flat, as if something had slept there.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_midwife",
+  "deck": "night",
+  "title": "Is anybody a doctor",
+  "stage": "campfire",
+  "if": {},
+  "weight": 1.2,
+  "actor": null,
+  "text": [
+   "@husband Is anybody a doctor? Please. My wife's in the truck. It's coming now. It's coming right now!",
+   "@you What is?",
+   "@husband The baby!",
+   "@wife Tell them to bring a light! And tell them to shut that door!"
+  ],
+  "see": "A pickup stands with its engine running and both doors open. A young man has run all the way from it without a coat.",
+  "choices": [
+   {
+    "id": "medic",
+    "label": "Send somebody who knows how",
+    "hint": "One water, for washing.",
+    "requires": {
+     "skill": "medic",
+     "res": {
+      "water": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@actor|you Okay. I'm here. When I say push, not before.",
+       "@wife I'm going to kill him!",
+       "@actor|you You can do that after. Now. Now, push!",
+       "@husband It's crying. Is that good? It's crying!",
+       "@actor|you That's the best noise there is."
+      ],
+      "see": "A lamp swings from the mirror of the truck. The windows are white with breath. Then there is one more voice than there was.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "water",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 3
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 1
+       },
+       {
+        "op": "tired",
+        "who": "actor"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "help",
+    "label": "Go yourself. Somebody has to.",
+    "hint": "One water. You have never done this, and it may end badly.",
+    "requires": {
+     "res": {
+      "water": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you I don't know what I'm doing.",
+       "@wife Neither do I! Hold the light!",
+       "@you It's a girl. I think it's a girl. She's got hold of my finger.",
+       "@husband What do we do now?",
+       "@you You drive. Slowly."
+      ],
+      "see": "Hands that shake, and a coat that will never be a coat again. The truck goes off at ten miles an hour with its hazard lights on.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "water",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "tired",
+        "who": "player"
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you I don't know what I'm doing.",
+       "@wife Is it breathing? Why isn't it crying? Why isn't she crying?",
+       "@husband Give her to me. Give her to me, please.",
+       "@you I'm sorry. I'm so sorry."
+      ],
+      "see": "The engine is switched off. For a long time nobody opens a door.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "water",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -3
+       },
+       {
+        "op": "tired",
+        "who": "player"
+       },
+       {
+        "op": "ledger",
+        "name": "A girl",
+        "line": "Born and died near {place}, night {day}."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "blankets",
+    "label": "Give them your blankets, and the way to the coast",
+    "hint": "You will be cold without them.",
+    "requires": {
+     "item": "blankets"
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you Take these. The coast's that way. There'll be doctors at the ferry.",
+       "@husband How far?",
+       "@you Drive like it's close."
+      ],
+      "see": "The blankets go in through the window. The truck pulls out so fast that the door swings shut by itself.",
+      "fx": [
+       {
+        "op": "loseItem",
+        "item": "blankets"
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "away",
+    "label": "Say there is no doctor here",
+    "outcomes": [
+     {
+      "text": [
+       "@you No. I'm sorry. There's no doctor.",
+       "@husband Then anybody! Anybody at all!",
+       "@wife Get back in! Just drive!"
+      ],
+      "see": "He runs back the way he came, falling twice. You can hear her for as long as you can hear the engine.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_tooth",
+  "deck": "night",
+  "title": "It has to come out",
+  "stage": "campfire",
+  "if": {
+   "minCompanions": 1
+  },
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@actor I can't stand it. I can't stand it anymore. It has to come out.",
+   "@you Open. Show me. How long has it been like that?",
+   "@actor Since before the snow. I had an appointment.",
+   "@other|you There are pliers in the car."
+  ],
+  "see": "One side of a face is swollen tight and shiny. There is a wet glove full of snow pressed against it.",
+  "choices": [
+   {
+    "id": "pull",
+    "label": "Get the pliers",
+    "hint": "If it breaks, it will get worse before it gets better.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Look at the fire. Don't look at me. On three. One...",
+       "@actor You said three!",
+       "@you I lied. There. Look, there it is.",
+       "@actor Oh. Oh, that's... It's stopped. It's stopped!"
+      ],
+      "see": "A short hard twist. Something small goes into the fire and hisses.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": 1
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 2
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you On three. One...",
+       "@actor It broke! It broke, there's half of it still in there!",
+       "@you Hold still. I've got to go back in.",
+       "@actor No. No, no, no. No more."
+      ],
+      "see": "Blood on the snow, and both of them shaking.",
+      "fx": [
+       {
+        "op": "hurt",
+        "who": "actor",
+        "kind": "sick"
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "med",
+    "label": "Give up medicine for it",
+    "hint": "One medicine.",
+    "requires": {
+     "res": {
+      "med": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you Take two. Then two more in the morning.",
+       "@actor Somebody's going to need these for something real.",
+       "@you That's real."
+      ],
+      "see": "The glove of snow comes down. After an hour the breathing slows.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "med",
+        "n": -1
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "wait",
+    "label": "Tell them to hold on until the coast",
+    "hint": "It may turn into a fever.",
+    "outcomes": [
+     {
+      "text": [
+       "@you There'll be a dentist at the ferry.",
+       "@actor Say that again. With a straight face."
+      ],
+      "see": "Someone walks up and down beside the car until it gets light.",
+      "fx": [
+       {
+        "op": "tired",
+        "who": "actor"
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "vignette"
+     },
+     {
+      "text": [
+       "@you There'll be a dentist at the ferry.",
+       "@actor It's in my ear now. It's hot. Feel how hot that is."
+      ],
+      "see": "By morning the eye on that side has closed.",
+      "fx": [
+       {
+        "op": "hurt",
+        "who": "actor",
+        "kind": "sick"
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_keys",
+  "deck": "night",
+  "title": "Where are the keys",
+  "stage": "car_interior",
+  "if": {
+   "minCompanions": 2,
+   "dayMin": 2
+  },
+  "weight": 1,
+  "actor": null,
+  "text": [
+   "@you Where are the keys? They were in the ignition. Who moved the car keys?",
+   "@other|random You had them.",
+   "@you I had them at midnight.",
+   "@random Nobody's been here. There's no tracks but ours."
+  ],
+  "see": "It is still dark. A hand feels along the steering column, and then along the floor.",
+  "choices": [
+   {
+    "id": "ask",
+    "label": "Ask them to put the keys back, and turn around",
+    "outcomes": [
+     {
+      "if": {
+       "actorBondMin": 0
+      },
+      "text": [
+       "@you I'm going to turn round and count to twenty. That's all. I won't ask.",
+       "@you Seventeen. Eighteen. There. Thank you.",
+       "@actor I just wanted to be sure you couldn't go without us."
+      ],
+      "see": "When the driver turns round the keys are on the hood, on a folded glove.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": 1
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 1
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you I'm going to turn round and count to twenty.",
+       "@you Twenty. Where are they?",
+       "@actor You'd have left. I heard you talking in your sleep. You were leaving."
+      ],
+      "see": "A hand opens over the snow, and the keys are in it.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "search",
+    "label": "Turn out everybody's pockets",
+    "hint": "You will find them. They won't forget it.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Pockets. All of you. Now.",
+       "@actor Mine first? Why mine first?",
+       "@you Because you're closest.",
+       "@actor They're here. All right? They're here. I wanted one night when I knew you'd still be here in the morning."
+      ],
+      "see": "Coats lie inside out on the hood of the car. The keys are in the last one.",
+      "fx": [
+       {
+        "op": "bond",
+        "who": "all",
+        "n": -1
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Pockets. All of you. Now.",
+       "@other|random Try your own.",
+       "@you They're... Oh.",
+       "@other|random Yeah. Oh."
+      ],
+      "see": "The keys come out of the driver's own coat.",
+      "fx": [
+       {
+        "op": "bond",
+        "who": "all",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "wire",
+    "label": "Start it without them",
+    "hint": "It won't do the car any good.",
+    "requires": {
+     "skill": "mechanic"
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@actor|you Red to red. Don't touch that one. There.",
+       "@you What did we just learn?",
+       "@actor|you That anybody can take this car."
+      ],
+      "see": "A spark under the dashboard. The keys turn up at breakfast, in the coffee pot, and nobody says a word.",
+      "fx": [
+       {
+        "op": "car",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_buried",
+  "deck": "night",
+  "title": "No doors",
+  "stage": "car_interior",
+  "if": {
+   "camp": [
+    "car",
+    "car_heater"
+   ],
+   "weather": [
+    "storm",
+    "whiteout"
+   ]
+  },
+  "weight": 5,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@other|random|you The door won't open.",
+     "@you Try the other one.",
+     "@other|random|you That is the other one. It's white. It's white on every side.",
+     "@you How long have we been under?"
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you The door won't open. The other one won't either.",
+     "@you It's white. It's white on every side. How long have I been under?"
+    ]
+   }
+  ],
+  "see": "The inside of the car. No window shows anything but snow, lit blue from somewhere above. The voices sound close and flat.",
+  "choices": [
+   {
+    "id": "window",
+    "label": "Wind a window down and dig up",
+    "hint": "If it all comes in at once, somebody will be wet for the rest of the night.",
+    "outcomes": [
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Hands. Pass it back to me. Keep passing it back.",
+         "@other|random|you There's nowhere left to put it.",
+         "@you Sky! That's sky! Give me a push!"
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Up. Just dig up. Put it on the back seat. Keep going.",
+         "@you Sky. That's sky!"
+        ]
+       }
+      ],
+      "see": "The car fills with snow from one side. Then an arm goes through into the wind, up to the shoulder.",
+      "fx": [
+       {
+        "op": "tired",
+        "who": "everyone"
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you It's coming in! Shut it! Shut it!",
+         "@other|random|you It won't shut! Push from this side!"
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you It's coming in! Shut it! Shut it! Push!"
+        ]
+       }
+      ],
+      "see": "The snow comes in like sand and does not stop. It takes hours to dig out, and everything is wet.",
+      "fx": [
+       {
+        "op": "tired",
+        "who": "everyone"
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": -1
+       },
+       {
+        "op": "hurt",
+        "who": "random",
+        "kind": "sick"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "pole",
+    "label": "Push something up through the roof vent for air, and wait",
+    "hint": "One scrap, and a long night.",
+    "requires": {
+     "res": {
+      "scrap": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Tent pole. Up through there. Now blow through it.",
+         "@other|random|you I can feel it. It's cold. That's air.",
+         "@you Then we can wait for light."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Tent pole. Up through there. I can feel it. It's cold. That's air.",
+         "@you Now I can wait for light."
+        ]
+       }
+      ],
+      "see": "One by one they put a cheek to the end of the pole.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "scrap",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "still",
+    "label": "Lie still, and save the air",
+    "hint": "You don't know how much air there is.",
+    "outcomes": [
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Nobody talks. Slow breaths.",
+         "@other|random|you It's getting light. Is that somebody shoveling?",
+         "@you Hey! We're here! We're down here!"
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Slow breaths. Slow.",
+         "@you Is that somebody shoveling? Hey! I'm here! I'm down here!"
+        ]
+       }
+      ],
+      "see": "A clean square of morning opens above the windshield. The wind has done it. Nobody is there.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Slow breaths. Hey. Hey, is everybody still...",
+         "@you Say something! Kick the glass out! Now!"
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Slow breaths. I can't feel my... No. Kick the glass. Kick it!"
+        ]
+       }
+      ],
+      "see": "Someone breaks the windshield from the inside with both boots.",
+      "fx": [
+       {
+        "op": "car",
+        "n": -1
+       },
+       {
+        "op": "hurt",
+        "who": "random",
+        "kind": "sick"
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_above",
+  "deck": "night",
+  "title": "Upstairs",
+  "stage": "campfire",
+  "if": {
+   "camp": [
+    "building"
+   ]
+  },
+  "weight": 5,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@other|random|you There's somebody walking around upstairs.",
+     "@you I went all through this place. There isn't an upstairs.",
+     "@other|random|you Then what's that?",
+     "@you That's the roof."
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you Somebody's walking around upstairs.",
+     "@you There isn't an upstairs. That's the roof."
+    ]
+   }
+  ],
+  "see": "Dust comes down from the ceiling, a little at a time, in a line from one wall to the other. It stops above the fire.",
+  "choices": [
+   {
+    "id": "knock",
+    "label": "Knock on the ceiling",
+    "outcomes": [
+     {
+      "text": [
+       "@you Hey! Who's up there?",
+       "@roofer Is that somebody? Oh, thank God. Is that somebody? I came up to fix the stovepipe, and the ladder went!",
+       "@you When was that?",
+       "@roofer What day is it?"
+      ],
+      "see": "A man comes down through a hole in the ceiling tiles with ice in his beard and a tool bag that he will not put down.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -1
+       },
+       {
+        "op": "res",
+        "res": "scrap",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Hey! Who's up there?",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random|you It knocked back. It knocked the same.",
+         "@you Again. Listen. It's under us now."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you It knocked back. It knocked the same.",
+         "@you Again. It's under me now."
+        ]
+       }
+      ],
+      "see": "Three knocks, from the floor.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "out",
+    "label": "Go outside and look up",
+    "hint": "Somebody has to stand out there in the dark.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Give me the light. There. There's tracks on the roof.",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random|you Where do they come up?",
+         "@you They don't. They start in the middle."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Where do they come up? They don't. They start in the middle."
+        ]
+       }
+      ],
+      "see": "A flat white roof, and one line of footprints across it from nothing to nothing.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "tired",
+        "who": "player"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Give me the light. It's a loose sheet. It's a piece of tin, and the wind's walking it.",
+       "@you I can use that."
+      ],
+      "see": "A strip of roofing lifts, and steps, and lifts again.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "scrap",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "quiet",
+    "label": "Move away from the fire, and don't make a sound",
+    "outcomes": [
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Over here. All of you. Leave the fire.",
+         "@other|random|you It's going round. It's stopping over every place somebody was lying."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Over here. Leave the fire. It's stopping right over the place I was lying."
+        ]
+       }
+      ],
+      "see": "The dust comes down on one empty blanket after the other.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "tired",
+        "who": "everyone"
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Over here. All of you.",
+         "@other|random|you It's stopped.",
+         "@you The roof! The roof's coming in! Move!"
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Over here.",
+         "@you It's stopped. The roof! Move!"
+        ]
+       }
+      ],
+      "see": "A ton of snow and ceiling comes down on the fire, and on the place where everybody had been lying.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_chimney",
+  "deck": "night",
+  "title": "Something in the chimney",
+  "stage": "cabin",
+  "if": {
+   "camp": [
+    "cabin"
+   ]
+  },
+  "weight": 5,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@other|random|you It's smoking. It's all coming back in.",
+     "@you Something's in the pipe. It was drawing fine an hour ago.",
+     "@other|random|you How does something get in there in an hour?"
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you It's smoking. It's all coming back in.",
+     "@you Something's in the pipe. It was fine an hour ago."
+    ]
+   }
+  ],
+  "see": "Brown smoke rolls out of the stove door and along the ceiling. Somebody has opened a window, and the snow comes in to meet it.",
+  "choices": [
+   {
+    "id": "hook",
+    "label": "Pull it down from below",
+    "hint": "The pipe is still hot.",
+    "outcomes": [
+     {
+      "text": [
+       "@you It's cloth. It's a coat. There's a whole coat in here.",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random|you Is there somebody in it?",
+         "@you No. There's pills in the pocket. Who keeps a coat up a chimney?"
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Is there... No. It's empty. There's pills in the pocket. Who keeps a coat up a chimney?"
+        ]
+       }
+      ],
+      "see": "A black coat comes down out of the pipe a sleeve at a time, stiff with soot.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "med",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you I've got it. It's heavy. It's...",
+       "@you My hand! It's all coming down!"
+      ],
+      "see": "Burning soot falls out of the pipe over an arm, and then the roar goes up the chimney and is gone.",
+      "fx": [
+       {
+        "op": "hurt",
+        "who": "player",
+        "kind": "injured"
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "roof",
+    "label": "Climb up and clear it from the top",
+    "hint": "A scout can do it without falling.",
+    "requires": {
+     "skill": "scout"
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@actor|you It's a nest. Something's built a nest up here. It's all hair.",
+       "@you Whose hair?",
+       "@actor|you I'm not picking it up to see."
+      ],
+      "see": "A boot scrapes on the ice of the roof. A gray bundle rolls down past the window.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "tired",
+        "who": "actor"
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     },
+     {
+      "text": [
+       "@actor|you Got it. It's only ice. It's drawing. Can you hear it draw?",
+       "@you Come down. Slowly."
+      ],
+      "see": "The smoke turns round in the room and goes back where it came from.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": 1
+       },
+       {
+        "op": "tired",
+        "who": "actor"
+       }
+      ],
+      "w": 2,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "douse",
+    "label": "Put the fire out, and do without",
+    "hint": "One water. Without a stove, somebody may get sick.",
+    "outcomes": [
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Water on it. Everybody under one blanket.",
+         "@other|random|you I can still hear it. Up in the pipe. It's shifting."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Water on it. One blanket.",
+         "@you I can still hear it. Up in the pipe. It's shifting."
+        ]
+       }
+      ],
+      "see": "The stove ticks as it cools. After that, something else ticks.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "water",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "hurt",
+        "who": "random",
+        "kind": "sick"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_chair",
+  "deck": "night",
+  "title": "The chair under the door",
+  "stage": "cabin",
+  "if": {
+   "camp": [
+    "cabin"
+   ]
+  },
+  "weight": 5,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@other|random|you There's a chair under that door handle.",
+     "@you So?",
+     "@other|random|you It's on this side."
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you There's a chair under that door handle. It's on my side of it."
+    ]
+   },
+   "@sleeper Is it morning? You can take the chair away when it's morning."
+  ],
+  "see": "A bedroom door in the cabin, with a kitchen chair wedged hard under its handle. A line of light shows underneath. Something moves across it.",
+  "choices": [
+   {
+    "id": "open",
+    "label": "Take the chair away",
+    "hint": "Somebody had a reason to put it there.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Who put you in there?",
+       "@sleeper My wife. I asked her to. I walk at night. I'd be out in the snow by now.",
+       "@you Where is she?",
+       "@sleeper She went for the doctor. On Tuesday."
+      ],
+      "see": "An old man in striped pajamas and a coat blinks in the light. He knows where the good jars are, and he gets down every one of them.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Who put you in there?",
+       "@sleeper You did.",
+       "@you I've never seen you before.",
+       "@sleeper You say that every night."
+      ],
+      "see": "An old man in striped pajamas sits down on the chair, puts his hands on his knees, and does not take his eyes off the driver until it gets light.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "talk",
+    "label": "Talk to him through the door",
+    "hint": "You won't get any sleep.",
+    "outcomes": [
+     {
+      "text": [
+       "@you What happens if it isn't morning?",
+       "@sleeper I go looking for her.",
+       "@you Then I'll leave it. I'll sit here. Tell me about her.",
+       "@sleeper She takes the chair away in the morning. That's the nicest part of the day."
+      ],
+      "see": "Two people sit back to back with a door between them. At dawn the chair is taken away, and he comes out and makes coffee.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "water",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       },
+       {
+        "op": "tired",
+        "who": "player"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "leave",
+    "label": "Leave the chair, and sleep in the other room",
+    "outcomes": [
+     {
+      "text": [
+       "@you It isn't morning yet.",
+       "@sleeper No. All right. You'll tell me, won't you?"
+      ],
+      "see": "The line of light under the door goes out. In the morning everybody walks past the chair, and nobody says anything about it.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "ledger",
+        "name": "A man in a cabin",
+        "line": "Left behind a chair at {place}, day {day}."
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you It isn't morning yet.",
+       "@you The chair's moved. It's back at the table. Who moved the chair?",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random|you The front door's open."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you The front door's open."
+        ]
+       }
+      ],
+      "see": "The chair stands at the kitchen table, pushed in. Bare footprints lead off the porch.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -2
+       },
+       {
+        "op": "ledger",
+        "name": "A man in a cabin",
+        "line": "Walked out into the snow at {place}, night {day}."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "g_priya",
   "deck": "road",
   "title": "The pole",

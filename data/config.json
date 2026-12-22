@@ -753,7 +753,12 @@
     "sawyer": "Man with the saw",
     "pawn": "Pawnbroker",
     "ringer": "Man at the bell",
-    "tractor": "Woman on the tractor"
+    "tractor": "Woman on the tractor",
+    "dogman": "Man with a leash",
+    "husband": "Young man",
+    "wife": "Woman in the truck",
+    "roofer": "Voice on the roof",
+    "sleeper": "Voice behind the door"
   },
   "over": {
     "chance": 0.5,

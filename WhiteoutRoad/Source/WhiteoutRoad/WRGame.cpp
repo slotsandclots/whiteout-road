@@ -818,6 +818,11 @@ void UWRGame::ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes)
 		int32& Fuel = Res.FindOrAdd(TEXT("fuel"));
 		if (Fuel < PendingCost) { Fuel = PendingCost; Notes.Add(TEXT("Enough fuel for this leg")); }
 	}
+	else if (Op == TEXT("loseItem"))
+	{
+		const FString& Item = F[TEXT("item")].S();
+		if (Items.Contains(Item)) { Items.Remove(Item); Notes.Add(TEXT("Gone: ") + Cfg(TEXT("items"), Item)[TEXT("label")].S()); }
+	}
 	else if (Op == TEXT("item"))
 	{
 		const FString& Item = F[TEXT("item")].S();

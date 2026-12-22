@@ -71,7 +71,12 @@
     "sawyer": { "voice": "bm_lewis", "pace": 1.0, "about": "Man with the saw: neighborly" },
     "pawn": { "voice": "am_adam", "pace": 1.08, "about": "Pawnbroker: soft, fussy, a little too interested" },
     "ringer": { "voice": "am_michael", "pace": 1.14, "about": "Old man at the bell: out of breath, cheerful past the end of his strength" },
-    "tractor": { "voice": "bf_emma", "pace": 0.98, "about": "Old woman on the tractor: shouting over an engine, matter of fact" }
+    "tractor": { "voice": "bf_emma", "pace": 0.98, "about": "Old woman on the tractor: shouting over an engine, matter of fact" },
+    "dogman": { "voice": "bm_lewis", "pace": 1.12, "about": "Man with a leash: courteous, soft, in no hurry" },
+    "husband": { "voice": "am_adam", "pace": 0.9, "about": "Young father: running, close to tears" },
+    "wife": { "voice": "bf_emma", "pace": 0.92, "about": "Woman in labor: furious, funny, frightened" },
+    "roofer": { "voice": "am_michael", "pace": 0.98, "about": "Man stuck on a roof: hoarse, relieved" },
+    "sleeper": { "voice": "bm_lewis", "pace": 1.2, "about": "Old man behind a door: polite, half asleep" }
   },
   "unknownSpeakers": {
     "default": "stranger_man_a"
