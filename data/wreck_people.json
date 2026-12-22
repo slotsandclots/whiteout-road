@@ -52,7 +52,7 @@
     {"part":"Outfit","mesh":"/Game/Characters/Dale/SK_Dale_Outfit","mats":[{"m":""}]},
     {"part":"Face","mesh":"/Game/Characters/Dale/SK_Dale_Face","dna":"/Game/CitySampleCrowd/Character/Male/m_004/Face/m_004_nrw_FaceMesh","mats":[{"slot":"shader_head_shader","m":"/Game/CitySampleCrowd/Character/Male/m_004/Materials/M_HeadSynthesized","s":{"AtlasSelector":1,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.4145,"SourceV":0.5757,"AlbedoDataMult":0.9,"BeardMelanin":0.5,"BeardRedness":0.25,"EyebrowsMelanin":0.5,"EyebrowsRedness":0.25,"HairMelanin":0.5,"HairRedness":0.25,"MustacheMelanin":0.5,"MustacheRedness":0.25},"t":{"FollicleMaskBeard":"/Game/CitySampleCrowd/Character/Male/m_002/Hair/Hair/Beard_S_Full_FollicleTexture","BeardAttributeMap":"/Game/CitySampleCrowd/Character/Shared/Textures/1x1_BakedGroomTextureBase_VT","EyebrowsAttributeMap":"/Game/CitySampleCrowd/Character/Shared/Textures/1x1_BakedGroomTextureBase_VT","FollicleMaskHair":"/Game/CitySampleCrowd/Character/Male/m_002/Hair/Hair/Hair_S_CurlyFade_FollicleTexture","HairAttributeMap":"/Game/CitySampleCrowd/Character/Male/m_002/Hair/Hair/Hair_S_CurlyFade_Cards/Hair_S_CurlyFade_Textures/Hair_S_CurlyFade_baked","FollicleMaskMustache":"/Game/CitySampleCrowd/Character/Male/m_002/Hair/Hair/Mustache_L_Messy_FollicleTexture","MustacheAttributeMap":"/Game/CitySampleCrowd/Character/Shared/Textures/1x1_BakedGroomTextureBase_VT"}}]}
    ],
-   "stand": {"move":"hold_breath","mirror":false,"rate":0.9},
+   "stand": {"move":"hold_breath","mirror":false,"rate":0.9,"weight":0.3},
    "wear": [
      {"mesh":"/Game/Characters/Dale/SM_Dale_Hat","bone":"head","loc":[0,0,0],"scale":[1,1,1],"pitch":0,"roll":0}]
   },
@@ -71,7 +71,7 @@
   "toby": {
    "else": "toby_plain",
    "size": 0.88,
-   "head": 1.13,
+   "head": 1.13, "feel": 0.6,
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Idle_C",
    "walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Walk_F_VarB",
    "parts": [
@@ -81,7 +81,7 @@
     {"part":"Pack","mesh":"/Game/Characters/Toby/SK_Toby_Pack","mats":[{"m":""}]},
     {"part":"Face","mesh":"/Game/Characters/Toby/SK_Toby_Face","dna": "/Game/CitySampleCrowd/Character/Male/m_005/Face/m_005_nrw_FaceMesh","mats":[{"slot":"shader_head_shader","m":"/Game/Characters/Toby/MI_Toby_Skin"}]}
    ],
-   "stand": {"move":"hold_kneel","mirror":false,"rate":1}
+   "stand": {"move":"hold_hug","mirror":false,"rate":1.1,"weight":0.75}
   },
   "vivian": {
    "else": "vivian_plain",
@@ -182,7 +182,7 @@
   "dale_plain": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTO_Set/MTO_N_Idle_D",
    "walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTO_Set/MTO_N_Walk_F_VarB",
-   "stand": {"move":"hold_breath","mirror":false,"rate":0.9},
+   "stand": {"move":"hold_breath","mirror":false,"rate":0.9,"weight":0.3},
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Male/OverWeight/Meshes/m_tal_ovw_base","mats":[{"m":""}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Male/OverWeight/Meshes/m_tal_ovw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Male/OverWeight/Materials/M_BodySynthesized","s":{"AtlasSelector":1,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.4145,"SourceV":0.5757,"AlbedoDataMult":0.9}}]},
@@ -212,7 +212,7 @@
   "toby_plain": {
    "idle": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Idle_C",
    "walk": "/Game/CitySampleCrowd/Character/Anims/Loco/MTU_Set/MTU_N_Walk_F_VarB",
-   "stand": {"move":"hold_kneel","mirror":false,"rate":1},
+   "stand": {"move":"hold_hug","mirror":false,"rate":1.1,"weight":0.75},
    "parts": [
     {"part":"Base","mesh":"/Game/CitySampleCrowd/Character/Male/UnderWeight/Meshes/m_tal_unw_base","mats":[{"m":""}]},
     {"part":"Body","mesh":"/Game/CitySampleCrowd/Character/Male/UnderWeight/Meshes/m_tal_unw_body","mats":[{"m":"/Game/CitySampleCrowd/Character/Male/UnderWeight/Materials/M_BodySynthesized","s":{"AtlasSelector":3,"MelaninRandomSeed":0,"RednessRandomSeed":0,"SourceU":0.5642,"SourceV":0.2909,"AlbedoDataMult":1.08}}]},

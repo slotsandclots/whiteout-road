@@ -696,6 +696,7 @@ void AWRDirector::TickSequence(float Dt)
 		const FWRSeqCam& C = S.Cams[Cur];
 		const float End = S.Cams.IsValidIndex(Cur + 1) ? S.Cams[Cur + 1].T : S.Length;
 		float A = FMath::Clamp((T - C.T - C.Wait) / FMath::Max(0.01f, End - C.T - C.Wait), 0.f, 1.f);
+		if (C.bSettle) { A = 1.f - FMath::Square(1.f - A); }
 		if (C.Wait > 0.f) { A = A * A * (2.f - A); } // out of standing still, and still going when the cut comes
 		SeqCamPos = FMath::Lerp(C.P0, C.P1, A);
 		FVector SeqLook = FMath::Lerp(C.L0, C.L1, A);

@@ -12,4 +12,11 @@ def smooth_goal(tie,part,strong):
     def g(p,n):
         d=tie-p; d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-6; x=p[:,0]-part; k=np.exp(-(x/.028)**2)*np.clip((.035-p[:,1])/.06,0,1)*strong; d=d.copy(); d[:,0]+=np.where(x>=0,1,-1)*k; return d
     return g
+jit=lambda p,s:np.random.default_rng(len(p)).normal(0,s,len(p))
+def inner(P,by=.011):
+    """the dark layer under the hair stays back from the edge, where single hairs do the work"""
+    return (P[:,2]>line(P)+by)&~ears(P)
+def baby(P,N,goal,n=2600,seed=61):
+    """short fine hairs along the edge of the hair, fewer and fewer towards the skin"""
+    r=np.random.default_rng(seed); d=P[:,2]-line(P); m=(d>-.004)&(d<.013)&~ears(P)&(r.random(len(P))<np.clip((d+.004)/.012,.12,1)); return flow(P,N,m,n,goal,3,.0050,.0009,seed,(.0001,.0010),None,.32,True,(.5,1.3))
 sx=lambda p:np.sign(p[0]) if abs(p[0])>.001 else 1
