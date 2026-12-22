@@ -429,6 +429,10 @@
       "label": "Roadside"
     },
     {
+      "id": "diner",
+      "label": "Diner"
+    },
+    {
       "id": "town_street",
       "label": "Town street"
     },

@@ -3952,7 +3952,7 @@
     "id": "r_diner",
     "deck": "road",
     "title": "The Lamplight",
-    "stage": "roadside",
+    "stage": "diner",
     "if": {},
     "weight": 3,
     "actor": null,

@@ -530,6 +530,9 @@ private:
 	void BuildSceneFire(USceneComponent* Parent, const FWRJ& J);
 	/** The fire of the camp goes out, down to the coals, or burns again. */
 	void DouseFire(bool bOut);
+	/** The lamps of a set, and whatever glows in it, off or on again. */
+	void DouseLamps(const FString& Stage, bool bOut);
+	FString DousedStage;
 	TWeakObjectPtr<USceneComponent> CampFire;
 	void MakeFlame();
 	void ShowRealScene(bool bReal);
@@ -564,6 +567,10 @@ private:
 	bool IsActing(const FString& Who) const;
 	void StartMoment(const FString& EventId, const FString& Stage);
 	void SettleMoment();
+	void DinerIntro(FWRSequence& S);
+	void DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	USceneComponent* LayPlace(int32 i);
+	void SwingDoor(FWRSequence& S, float Open, float Shut);
 	void EndMoment();
 	void TickMoment(float Dt);
 	void HoldProp(struct FMoPlayer* P, int32 Kind, float From = -1.e6f, float DropT = 1.e6f, const FVector& DropAt = FVector::ZeroVector, float DropYaw = 0.f);
