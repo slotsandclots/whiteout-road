@@ -2,10 +2,11 @@
 import sys, json, shutil, importlib, os
 from kit import *
 from PIL import Image
+import intros
 room = importlib.import_module(sys.argv[1]); name = sys.argv[1]; OUT = WORK + 'export/%s/' % name; shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
-bpy.ops.wm.read_factory_settings(use_empty=True); room.build(); bpy.context.scene.unit_settings.system = 'METRIC'; bpy.context.scene.unit_settings.scale_length = 0.01
+bpy.ops.wm.read_factory_settings(use_empty=True); room.build(); intro = intros.module(name); intro and intro.models(); bpy.context.scene.unit_settings.system = 'METRIC'; bpy.context.scene.unit_settings.scale_length = 0.01
 models, used, tris = {}, set(), 0
-for n in sorted({p['model'] for p in PLACED}):
+for n in sorted({p['model'] for p in PLACED} | (intros.used(name) if intro else set())):
     m = MODELS[n]; me = m.build(); me.transform(Matrix.Scale(100, 4)); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3]); bm.to_mesh(me); tris += len(bm.faces); bm.free()
     o = bpy.data.objects.new('SM_' + n, me); bpy.context.collection.objects.link(o); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.export_scene.fbx(filepath=OUT + 'SM_%s.fbx' % n, use_selection=True, object_types={'MESH'}, axis_forward='Y', axis_up='Z', bake_space_transform=True, mesh_smooth_type='OFF', use_tspace=False, colors_type='LINEAR', bake_anim=False)
@@ -31,3 +32,4 @@ stage = json.loads(text)['scenes'][name]; stage.update(getattr(room, 'STAGE', {}
 text = text[:a] + ',\n  "%s": %s' % (name, make_rooms.write(stage)) + text[b:]; json.loads(text)
 for p in (path, os.path.join(make_rooms.ROOT, 'WhiteoutRoad', 'Content', 'Data', 'scenes.json')): open(p, 'w', encoding='utf-8', newline='').write(text)
 print('data/scenes.json: scene', name)
+if intro: intros.write(name)

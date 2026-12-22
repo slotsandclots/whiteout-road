@@ -676,6 +676,22 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 	InSounds(Audio);
 	InMake(Audio, J[TEXT("make")]);
 
+	// ---------- a set of our own models ("own", see tools/rooms) stands in for the plain "props" once all of it is on this machine
+	{
+		const int32 At = J.Keys.IndexOfByKey(TEXT("own"));
+		if (At != INDEX_NONE)
+		{
+			const FWRJ Ours = J.Vals[At];
+			J.Keys.RemoveAt(At); J.Vals.RemoveAt(At);
+			TSet<FString> Models;
+			InPaths(Ours, Models);
+			int32 Gone = 0;
+			for (const FString& P : Models) { Gone += FPackageName::DoesPackageExist(P) ? 0 : 1; }
+			if (bRealWreck && Gone == 0) { InPut(J, TEXT("props"), Ours[TEXT("props")]); }
+			UE_LOG(LogWhiteout, Display, TEXT("Intro '%s': %s set, %d of our own models are not on this machine."), *OpeningId, bRealWreck && Gone == 0 ? TEXT("our own") : TEXT("the plain"), Gone);
+		}
+	}
+
 	// ---------- which look
 	bool bReal = bRealWreck;
 	if (bReal)
