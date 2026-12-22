@@ -955,7 +955,7 @@ class Game {
     const S = this.S; const a = this.D.ending.arrival; const g = a.gate; const said = { ...this.about(), names: this.names(this.comps()) };
     if (!S.counted) { S.counted = true; S.gateAt = 0; lead = this.comeIn(said); }
     const show = (paras, choices, then) => this.show({ type: 'scene', title: 'Port Ansel', stage: a.stage, paras, choices }, then);
-    const asChoice = c => ({ id: c.id, label: c.label, hint: c.hint });
+    const asChoice = c => ({ id: c.id, label: c.label, hint: this.sayText(c.hint, {}) }); // a hint can be a list with conditions
     while (S.gateAt < g.first.length) {
       const q = g.first[S.gateAt++]; if (!this.test(q.if, {})) continue;
       return show([...lead, ...this.say(q.ask, said)], q.choices.map(asChoice), id => {

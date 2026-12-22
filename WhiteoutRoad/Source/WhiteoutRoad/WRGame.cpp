@@ -2520,7 +2520,7 @@ void UWRGame::Gate(TArray<FString> Lead)
 	FWRCtx Ctx = AboutCtx();
 	Ctx.Names = Names(Cs);
 	if (!bCounted) { bCounted = true; GateAt = 0; Lead = ComeIn(Ctx); }
-	const auto AsChoice = [this](const FWRJ& C) { return Choice(C[TEXT("id")].S(), C[TEXT("label")].S(), C[TEXT("hint")].S()); };
+	const auto AsChoice = [this](const FWRJ& C) { return Choice(C[TEXT("id")].S(), C[TEXT("label")].S(), SayText(C[TEXT("hint")], FWRCtx())); }; // a hint can be a list with conditions
 	// first what somebody already has you down for, one question at a time
 	while (GateAt < G[TEXT("first")].Arr.Num())
 	{
