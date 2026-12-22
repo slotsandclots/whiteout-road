@@ -579,6 +579,7 @@ private:
 	void DouseFire(bool bOut);
 	/** The lamps of a set, and whatever glows in it, off or on again. */
 	void DouseLamps(const FString& Stage, bool bOut);
+	bool OwnModel(USceneComponent* On, const FString& Path, const FVector& At, float Yaw = 0.f);
 	bool DinerModel(USceneComponent* On, const TCHAR* Name, const FVector& At, float Yaw = 0.f);
 	FString DousedStage;
 	TWeakObjectPtr<USceneComponent> CampFire;
@@ -639,7 +640,7 @@ private:
 	UPointLightComponent* AddRadio(const FVector& Seat);
 	/** The town meeting in the church hall. */
 	void HallIntro(FWRSequence& S);
-	USceneComponent* AddChair(const FVector& At, bool bName = true);
+	USceneComponent* AddChair(const FVector& At, int32 Name = 0);
 	/** The boxes the waitress sent along. Inside: 0 shut, 1 open and empty, 2 open with pie. */
 	USceneComponent* AddPieBox(USceneComponent* On, const FVector& At, float Yaw, int32 Inside = 0);
 	void BoxIntro(FWRSequence& S, const FVector& C, bool bGotOut);

@@ -14,7 +14,7 @@ surfaces = {}
 for u in sorted(used):
     if u in room.GLOW: surfaces[u] = {'of': 'glow', 'color': room.GLOW[u][0], 'strength': room.GLOW[u][1]}; continue
     if u == 'Glass': surfaces[u] = {'of': 'glass'}; continue
-    kind = {'Sign': 'print', 'Paper': 'print', 'Frost': 'frost'}.get(u, 'solid'); src = 'Steel' if u == 'Chrome' else u; surfaces[u] = {'of': kind, 'from': src, 'rough': 0.38 if u == 'Chrome' else 1.0, 'bump': 0.25 if u == 'Chrome' else 1.0}
+    kind = 'print' if u in PRINTS else 'frost' if u == 'Frost' else 'solid'; src = 'Steel' if u == 'Chrome' else u; surfaces[u] = {'of': kind, 'from': src, 'rough': 0.38 if u == 'Chrome' else 1.0, 'bump': 0.25 if u == 'Chrome' else 1.0}
     for k in ('D',) if kind in ('print', 'frost') else ('D', 'N', 'ORM'):
         im = Image.open(TEX + 'T_%s_%s.png' % (src, k)); f = 'T_%s_%s' % (src, k)
         if im.mode == 'RGBA' or k == 'N': im.save(OUT + f + '.png', optimize=True)
