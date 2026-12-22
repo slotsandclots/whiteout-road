@@ -200,6 +200,16 @@ void UWRAudio::Generate()
 	{ TArray<float> B = Burst(0.30f, 400, 3600, 14, 42); Add(TEXT("step2"), B, 0.3f); }
 	{ TArray<float> B = Burst(0.5f, 20, 260, 9, 43); for (int32 i = 0; i < B.Num(); ++i) { B[i] += 0.6f * FMath::Sin(2.f * PI * 70.f * Tm(i)) * FMath::Exp(-Tm(i) * 14.f); } Add(TEXT("door"), B, 0.7f); }
 	{ TArray<float> B = Burst(1.6f, 15, 180, 2.5f, 44); for (int32 i = 0; i < B.Num(); ++i) { B[i] += 0.8f * FMath::Sin(2.f * PI * 42.f * Tm(i)) * FMath::Exp(-Tm(i) * 3.f); } Add(TEXT("crash"), B, 0.95f); }
+	// one breath in and one out, close to the ear
+	{
+		TArray<float> B = Make(2.7f); FSynth S(77); FLowPass A(1900), C(420), D(900);
+		for (int32 i = 0; i < B.Num(); ++i)
+		{
+			const float T = Tm(i), N = S.Noise(), In = T < 0.95f ? FMath::Sin(PI * T / 0.95f) : 0.f, Out = T > 1.15f && T < 2.6f ? FMath::Sin(PI * FMath::Pow((T - 1.15f) / 1.45f, 0.6f)) : 0.f;
+			B[i] = (A.Run(N) - C.Run(N)) * In * 0.6f + D.Run(N) * Out;
+		}
+		Add(TEXT("breath"), B, 0.3f);
+	}
 	{ TArray<float> B = Burst(0.9f, 200, 5000, 7, 45); for (int32 i = 0; i < B.Num(); ++i) { B[i] *= 1.f + 3.f * FMath::Exp(-Tm(i) * 60.f); } Add(TEXT("shot"), B, 0.95f); }
 	{
 		TArray<float> B = Make(0.14f);

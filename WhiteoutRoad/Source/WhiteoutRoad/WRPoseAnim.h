@@ -23,6 +23,11 @@ struct FWRPoseProxy : public FAnimInstanceProxy
 	float Phase = 0.f, Now = 0.f;
 	/** Asleep in the seat, 0 to 1, and where that is going: nobody drops off or wakes from one picture to the next. */
 	float Sleep = 0.f, SleepTo = 0.f;
+	/** The wheel pulled over, -1 to 1; thrown about, 0 to 1. */
+	float Steer = 0.f, Flail = 0.f;
+	/** Where the wrists go to hold the wheel, in the space of the body. */
+	FVector WheelL = FVector::ZeroVector, WheelR = FVector::ZeroVector;
+	bool bWheel = false;
 };
 
 UCLASS(Transient, NotBlueprintable)
@@ -40,6 +45,8 @@ class UWRSitAnim : public UAnimInstance
 public:
 	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; }
 	void Rest(bool bAsleep, bool bAtOnce) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.SleepTo = bAsleep ? 1.f : 0.f; if (bAtOnce) { P.Sleep = P.SleepTo; } }
+	void Act(float Steer, float Flail) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Steer = Steer; P.Flail = Flail; }
+	void HoldWheel(const FVector& L, const FVector& R) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.WheelL = L; P.WheelR = R; P.bWheel = true; }
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { FWRPoseProxy* P = new FWRPoseProxy(this); P->bSit = true; return P; }
 };
@@ -77,6 +84,8 @@ struct FWRMoveState
 	float Look = 0.f;
 	/** Left and right foot while the body turns over them: how far each still points another way, and how high it is lifted. */
 	float FootTurn[2] = { 0.f, 0.f }, FootLift[2] = { 0.f, 0.f };
+	/** Over everything else: turned to look at something (degrees to the right), and flinching, 0 to 1. */
+	float LookYaw = 0.f, Startle = 0.f;
 };
 
 struct FWRMoveProxy : public FAnimInstanceProxy
