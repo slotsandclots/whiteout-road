@@ -127,11 +127,20 @@ def _():
 def steel(sec, seed, base, count=26, long=.9):
     r = rng(seed); f = base * np.cumprod(1 + r.uniform(.04, .16, count)); return modes(sec, f, long * r.uniform(.3, 1, count) * (base / f) ** .4, r.uniform(.3, 1, count) * (base / f) ** .5, seed)
 
-def shatter(sec, seed, count):
+def shatter(sec, seed, count, crack=1.0, ring=(.04, .16)):
+    """A pane going to pieces. A struck piece has many notes that fit no scale and is dead within a tenth of a second, because it lies against
+    the next one: few clear notes that ring on make a bunch of keys of it. `count` is how many pieces fall, `crack` the pane itself."""
     r = rng(seed); y = zeros(sec)
-    for _ in range(count):
-        at = sec * .85 * r.beta(1., 3.6); L = r.uniform(.03, .22); f = r.uniform(2100, 9500)
-        add(y, modes(L, [f, f * r.uniform(1.3, 1.7), f * r.uniform(2, 2.6)], [L * .8, L * .5, L * .3], [1, .6, .3], int(r.integers(1 << 30))), at, r.uniform(.1, 1) ** 2)
+    if crack > 0:
+        n = int(.05 * SR); add(y, hp(r.normal(size=n), 1100) * env(n, .0002, .03), 0, 1.2 * crack)              # it lets go
+        for _ in range(9): n = int(r.uniform(.006, .02) * SR); add(y, bp(r.normal(size=n), r.uniform(1200, 3000), 13000) * env(n, .0002, n / SR), .09 * r.beta(1, 2), r.uniform(.3, .8) * crack) # the cracks run
+        n = int(.35 * SR); rough = lp(np.abs(r.normal(size=n)) ** 3, 420); add(y, bp(r.normal(size=n), 2300, 12500) * rough / rough.max() * env(n, .002, .3), .006, 2.5 * crack)   # a sheet of it comes down
+    for k in range(3 * count):
+        big = r.uniform() ** 3; f = np.exp(r.uniform(np.log(1900), np.log(5200))) * (1.3 - .5 * big); m = 9; L = r.uniform(*ring) * (.45 + .9 * big)
+        hz = f * np.sort(r.uniform(1, 3.4, m)); n = int(L * SR); g = modes(L, hz, L * r.uniform(.35, 1, m), r.uniform(.2, 1, m) / m ** .5, int(r.integers(1 << 30)))
+        c = int(.0025 * SR); g[:c] += hp(r.normal(size=c), 2500) * np.linspace(1, 0, c) ** 2 * .7
+        add(y, g, .004 + sec * .85 * r.beta(.8, 4.2), (.12 + .88 * big) * r.uniform(.3, 1))
+    add(y, grains(sec, 4 * count / sec, 2600, 11000, .0012, .006, seed + 1, lambda u: np.exp(-4.5 * u), 2.), .01, .35)   # crumbs
     return y
 
 def creak(sec, seed, r0, r1, body=1.0):
@@ -177,13 +186,13 @@ def _():
     """The back of the bus swings into the snowbank: one dull, heavy blow, the frame answering, and the snow it throws up."""
     y = zeros(2.2); n = int(1.6 * SR); r = rng(186)
     add(y, modes(.8, [38, 57, 86, 131], [.35, .3, .2, .12], [1.6, 1.3, .8, .4], 187, .6), 0); add(y, lp(r.normal(size=n), 420) * env(n, .003, .22), 0, 1.4)
-    add(y, bp(r.normal(size=n), 700, 4200) * env(n, .05, .5), .03, .35); add(y, modes(.4, [210, 480, 930, 1700], [.14, .1, .07, .04], [1, .8, .5, .3], 188), .04, .5); add(y, shatter(.5, 189, 9), .1, .03)
+    add(y, bp(r.normal(size=n), 700, 4200) * env(n, .05, .5), .03, .35); add(y, modes(.4, [210, 480, 930, 1700], [.14, .1, .07, .04], [1, .8, .5, .3], 188), .04, .5); add(y, shatter(.5, 189, 9, 0), .1, .06)
     return fade(wet(drive(norm(y) * 1.8, 1.2), 'metal', .12, .1), .001, .5)
 
 @sound('settle', .6, .4)
 def _():
     y = zeros(4.4); add(y, groan(1.9, 191, 330, 225), 0, 1.2); add(y, modes(.9, [44, 71, 122], [.5, .4, .2], [1.2, .9, .4], 192, .4), 1.75, .8)
-    add(y, shatter(1.3, 193, 26), 1.8, .2); add(y, steel(1.4, 194, 230, 14, 1.2), 1.77, .07); return fade(wet(y, 'forest', .22, .1), .05, .7)
+    add(y, shatter(1.3, 193, 26, 0), 1.8, .3); add(y, steel(1.4, 194, 230, 14, 1.2), 1.77, .07); return fade(wet(y, 'forest', .22, .1), .05, .7)
 
 @sound('ring', .24, .6)
 def _():
