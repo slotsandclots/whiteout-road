@@ -40,6 +40,9 @@
       "ask": [
         "@holt I kept those trucks running for two years. I can keep this running. They knew I was down. They stepped over me."
       ],
+      "recalls": [
+        "@holt Boots, going past my face. I counted forty. Then I stopped counting."
+      ],
       "needsFreed": true,
       "refuses": [],
       "ledgerLeft": "Left at the checkpoint. Last seen standing at the barrier.",
@@ -101,6 +104,9 @@
       ],
       "ask": [
         "@lucille Thirty years of truck stops. I know what people leave behind, and where they leave it. They're for my back, before you ask."
+      ],
+      "recalls": [
+        "@lucille A reading light, in a cab, way down the line. I thought, who leaves a light on? It was mine."
       ],
       "needsFreed": false,
       "refuses": [],
