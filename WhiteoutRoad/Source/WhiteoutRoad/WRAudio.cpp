@@ -429,6 +429,10 @@ void UWRAudio::RecordTrack(float Dt)
 	const auto Put = [&Out](uint32 V, int32 Bytes) { for (int32 b = 0; b < Bytes; ++b) { Out.Add((uint8)(V >> (8 * b))); } };
 	const uint32 Bytes = R.Mix.Num() * 2;
 	Put(0x46464952, 4); Put(36 + Bytes, 4); Put(0x45564157, 4); Put(0x20746D66, 4); Put(16, 4); Put(1, 2); Put(2, 2); Put(Rate, 4); Put(Rate * 4, 4); Put(4, 2); Put(16, 2); Put(0x61746164, 4); Put(Bytes, 4);
-	for (const float V : R.Mix) { Put((uint16)(int16)(FMath::Clamp(V, -1.f, 1.f) * 32000.f), 2); }
+	// a film must not crackle: if anything goes over, the whole of it is turned down
+	float Peak = 0.f;
+	for (const float V : R.Mix) { Peak = FMath::Max(Peak, FMath::Abs(V)); }
+	const float Room = Peak > 0.86f ? 0.86f / Peak : 1.f;
+	for (const float V : R.Mix) { Put((uint16)(int16)(FMath::Clamp(V * Room, -1.f, 1.f) * 32000.f), 2); }
 	FFileHelper::SaveArrayToFile(Out, *R.File);
 }

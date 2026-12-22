@@ -381,6 +381,7 @@ void AWRDirector::TickCine(float Dt)
 	}
 
 	if (Seq.IsValid()) { TickSequence(Dt); }
+	else if (AfterBlack > 0.f) { AfterBlack -= FMath::Min(Dt, 0.05f); SeqFade = FMath::Clamp(AfterBlack / 0.35f, 0.f, 1.f); } // counted in short steps: a slow frame must not eat it
 	TickMoment(Dt);
 	TickSound(Dt);
 	TickTalk(Dt);
@@ -501,12 +502,14 @@ void AWRDirector::FinishSequence()
 	const bool bKeep = Seq->bKeepProps;
 	if (Moment.IsValid()) { SeqTime = Seq->Length; TickMoment(0.f); } // skipped or not, they are where they end up
 	NextHold = Seq->After;
+	// they change from the movement of the film to the way they stand on the next screen: that takes a frame or two, and nobody should see it
+	AfterBlack = SeqFade > 0.9f || RealLeavers.Num() ? 0.55f : 0.f;
 	EndLeavers();
 	Seq.Reset();
 	bSeqScroll = false;
 	bRealIntro = false;
 	bRealStorm = false;
-	SeqFade = 0.f;
+	SeqFade = AfterBlack > 0.f ? 1.f : 0.f;
 	if (!bKeep) { ClearSeqProps(); }
 	OnScreenChanged(true);
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' finished. Screen: '%s'."), *Name, *Game->GetScreen().Title);
@@ -592,6 +595,7 @@ void AWRDirector::TickSequence(float Dt)
 		}
 		SeqCamFOV = FMath::Lerp(C.FOV0, C.FOV1, A);
 		SeqFocus = C.Focus1 > 0.f ? FMath::Lerp(C.Focus, C.Focus1, Smooth((T - C.T - C.FocusAt) / 0.8f)) : C.Focus;
+		if (const USkeletalMeshComponent* Who = C.Track.IsEmpty() ? nullptr : RealBase.FindRef(C.Track).Get()) { SeqFocus = FMath::Max(40.f, (float)FVector::DotProduct(Who->GetBoneLocation(TEXT("head")) - SeqCamPos, SeqCamRot.Vector())); }
 		SeqStop = C.Stop;
 		if (Cur != SeqCamWas)
 		{
