@@ -145,7 +145,7 @@
     {"from": [-930, 0, 150], "look": [-300, 0, 166], "fov": 54}
    ],
    "voices": [ {"who": "holt", "from": [-14, -120, 56], "look": [-196, -20, 83], "fov": 36, "pinned": true} ],
-   "crowd": [ {"who": "queue_man", "at": [-114, 56], "yaw": -36, "move": "kneel_lift", "moveAt": 2.4, "before": true} ],
+   "crowd": [ {"who": "queue_man", "at": [-112, 46], "yaw": 236, "move": "kneel_by", "moveAt": 4.4, "before": true} ],
    "set": {
      "roads": [{"from": [-9200, 0], "to": [600, 0]}, {"from": [1150, -4600], "to": [1150, 6400]}],
      "rails": [{"from": [820, 250], "to": [820, 6000]}, {"from": [1480, -600], "to": [1480, 6000]}, {"from": [-7600, 470], "to": [-1100, 470]}],
@@ -174,7 +174,7 @@
       {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Army_Hut", "at": [330, -560, 0], "rot": [0, 90, 0]},
       {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Army_HutGlass", "at": [330, -560, 0], "rot": [0, 90, 0]},
       {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Army_HutSnow", "at": [330, -560, 0], "rot": [0, 90, 0]},
-      {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Snow_Mound", "at": [-330, -8, 0], "surface": "snow_ground", "tile": 3},
+      {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Snow_Mound", "at": [-395, -8, 0], "surface": "snow_ground", "tile": 3},
       {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Army_Mast", "at": [-78, -30, 24]},
       {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Army_MastSnow", "at": [-78, -30, 24], "surface": "snow_ground", "tile": 3},
       {"shape": "model", "mesh": "/Game/Vehicles/Checkpoint/SM_Snow_Mound", "at": [-128, 62, -4], "rot": [0, 78, 0], "surface": "snow_ground", "tile": 3}
