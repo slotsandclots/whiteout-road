@@ -102,7 +102,7 @@ void UWRGame::DebugReady()
 {
 	const bool bOpening = Day <= 0 || !Car;
 	Over.Reset(); NextEvent.Reset(); RecentDead.Reset(); ForcedBad.Reset(); bStayed = false; MutinyDay = 0;
-	Flags.Remove(TEXT("oneShort")); Flags.Remove(TEXT("leftAtGate"));
+	for (const TCHAR* F : { TEXT("oneShort"), TEXT("leftAtGate"), TEXT("askedThem") }) { Flags.Remove(F); }
 	Day = FMath::Clamp(DebugWantDay > 0 ? DebugWantDay : Day, 1, D->Config[TEXT("days")].I());
 	DebugWantDay = 0;
 	if (!Car) { TakeCar(OpenCars()[0]); }
@@ -342,11 +342,19 @@ bool UWRGame::DebugGo(const FString& Where)
 		Node = D->Map[TEXT("goal")].S();
 		Visited.AddUnique(Node);
 	};
-	const auto Arrive = [this, &Finish](const FString& Bad)
+	// endings in which somebody else speaks: there has to be one
+	const auto Need = [this]() { if (!Comps().Num()) { for (const FWRJ& C : GetCrew().Arr) { if (DebugJoin(C[TEXT("id")].S())) { break; } } } };
+	const auto Arrive = [this, &Finish, &Need](const FString& Bad)
 	{
 		// with one who is over in the car every arrival is that ending, so the other two need them gone
 		Finish();
-		if (Bad == TEXT("one_over")) { if (!OverAboard() && Comps().Num()) { DebugOver(Comps()[0]); } }
+		if (Bad != TEXT("none")) { Need(); }
+		if (Bad == TEXT("one_over") || Bad == TEXT("save_a_seat"))
+		{
+			if (!OverAboard() && Comps().Num()) { DebugOver(Comps()[0]); }
+			// the words are theirs: you took them aside once, kept them, and they trust you
+			if (Bad == TEXT("save_a_seat") && OverAboard()) { FWRPerson& Pn = P(OneOver); Pn.Flags.Add(TEXT("aside"), 1); Pn.Bond = FMath::Max(Pn.Bond, 1); }
+		}
 		else if (OverAboard()) { DebugOver(FString()); }
 		if (Bad == TEXT("one_short") && Comps().Num())
 		{
@@ -358,6 +366,7 @@ bool UWRGame::DebugGo(const FString& Where)
 			Doubted.Add(Who);
 			Flags.Add(TEXT("leftAtGate"));
 		}
+		if (Bad == TEXT("everybody_answers")) { Flags.Add(TEXT("askedThem")); }
 		ForcedBad = Bad; bCounted = true;
 		EndArrival();
 	};
@@ -377,10 +386,22 @@ bool UWRGame::DebugGo(const FString& Where)
 	else if (Kind == TEXT("night")) { DebugStand(FString()); Camp.Reset(); Night(TArray<FString>()); }
 	else if (Kind == TEXT("lastleg")) { Day = D->Config[TEXT("days")].I() + 1; DebugStandBefore(); FinalLeg(TArray<FString>()); }
 	else if (Kind == TEXT("arrived")) { Arrive(TEXT("none")); }
-	else if (Kind == TEXT("gate")) { Finish(); EndArrival(); }
+	else if (Kind == TEXT("gate"))
+	{
+		// whoever has put two people out is refused before the question comes
+		Need(); Finish();
+		Doubted.Reset();
+		for (auto& Pair : People) { Pair.Value.Flags.Remove(TEXT("putOut")); }
+		EndArrival();
+	}
 	else if (Kind == TEXT("bad") && !D->Ending[TEXT("bad")].FindId(Id).IsNull()) { Arrive(Id); }
 	else if (Kind == TEXT("stayed")) { Finish(); bStayed = true; EndArrival(); }
-	else if (Kind == TEXT("fail") && D->Ending[TEXT("fail")].Has(*Id)) { DebugStand(FString()); Over = Id; EndFail(); }
+	else if (Kind == TEXT("fail") && D->Ending[TEXT("fail")].Has(*Id))
+	{
+		if (D->Ending[TEXT("fail")][Id][TEXT("stage")].S() == TEXT("coast")) { Need(); Finish(); } else { DebugStand(FString()); }
+		Over = Id;
+		EndFail();
+	}
 	else { return false; }
 	return true;
 }

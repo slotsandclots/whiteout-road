@@ -592,7 +592,7 @@
     },
     "the_lamplight": {
       "title": "The Lamplight",
-      "stage": "roadside",
+      "stage": "diner",
       "line": "Stayed at the Lamplight diner, day {day}.",
       "others": "Stayed at the Lamplight diner with you, day {day}.",
       "text": [

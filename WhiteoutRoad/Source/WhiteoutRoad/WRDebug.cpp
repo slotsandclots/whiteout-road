@@ -155,8 +155,8 @@ void AWRDirector::ApplyTuning()
 		Audio->SetTrim(UWRAudio::Bed, Tune(TEXT("sound.bed"), 1.f));
 		Audio->SetTrim(UWRAudio::Extra, Tune(TEXT("sound.extra"), 1.f));
 		Audio->SetTrim(UWRAudio::Music, Tune(TEXT("sound.music"), 1.f));
-		for (int32 i = UWRAudio::Sfx0; i <= UWRAudio::Sfx2; ++i) { Audio->SetTrim(i, Tune(TEXT("sound.sfx"), 1.f)); }
-		Audio->DuckTo = Tune(TEXT("sound.duck"), 0.4f);
+		for (int32 i = UWRAudio::Sfx0; i < UWRAudio::NumChannels; ++i) { Audio->SetTrim(i, Tune(TEXT("sound.sfx"), 1.f)); }
+		Audio->DuckTo = Tune(TEXT("sound.duck"), 0.3f);
 	}
 }
 
@@ -218,7 +218,7 @@ void AWRDirector::DebugClear()
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
 	ClearSeqProps();
 	Hold = NextHold = FWRHold();
-	PendingEvent.Reset(); FocusId.Reset(); AfterSound.Reset();
+	PendingEvent.Reset(); FocusId.Reset(); AfterSound.Reset(); ResetSound();
 	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
 	CardTime = -1.f; CardBlack = 0.f; EndingBlack = EndingBlackTarget = 0.f; LastCardTitle.Reset();
 	bMenu = false;

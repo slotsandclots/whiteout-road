@@ -7,18 +7,31 @@
 class UAudioComponent;
 class USoundWaveProcedural;
 
+/** One sound in memory: mono, with how loud and how wide it is played. */
+struct FWRSound
+{
+	TArray<int16> Pcm;
+	int32 Rate = 22050;
+	float Gain = 1.f, Wide = 0.f;
+};
+
 /** What one channel is playing. Shared with the audio thread, so it is only swapped under the lock. */
 struct FWRChannelFeed
 {
 	FCriticalSection Lock;
-	TSharedPtr<const TArray<int16>> Data;
-	int32 Pos = 0;
+	TSharedPtr<const FWRSound> Data;
+	double Pos = 0.0;
 	bool bLoop = false;
+	/** -1 from the left, 1 from the right. */
+	float Side = 0.f;
+	/** Being stopped: what is left of it. */
+	bool bStop = false;
+	float Cut = 1.f;
 };
 
 /**
- * All sound in the game. Nothing is loaded from disk except voice lines: every effect and every piece of
- * music is synthesised into memory when the game starts (about 4 MB of 22 kHz mono), so the project ships no audio assets.
+ * All sound in the game. The storm, the engines, the steps, the crash and the music are small mono files in Content/Audio/Sfx,
+ * made by tools/sound; a few more are made in code by the intros and the moments (Add). Which sound belongs to which place is data/sound.json.
  *
  * Four buses (master, music, effects, voice). Music and effects duck while a voice line plays.
  */
@@ -28,7 +41,7 @@ class WHITEOUTROAD_API UWRAudio : public UObject
 	GENERATED_BODY()
 
 public:
-	enum { Wind = 0, Bed = 1, Extra = 2, Music = 3, Sfx0 = 4, Sfx1 = 5, Sfx2 = 6, NumChannels = 7 };
+	enum { Wind = 0, Bed = 1, Extra = 2, Music = 3, Sfx0 = 4, NumChannels = 10 };
 	enum { BusMaster = 0, BusMusic = 1, BusEffects = 2, BusVoice = 3 };
 
 	void Init(AActor* Owner);
@@ -36,10 +49,12 @@ public:
 
 	/** Cross-fades the channel to a looping sound. An empty name fades it out. */
 	void SetLoop(int32 Channel, FName Sound, float Volume);
-	/** Plays a sound once on the next free effects channel. */
-	void PlayOnce(FName Sound, float Volume = 1.f);
+	/** Plays a sound once on the next free effects channel. Side: -1 from the left, 1 from the right. */
+	void PlayOnce(FName Sound, float Volume = 1.f, float Side = 0.f);
 	/** Plays a 16-bit PCM WAV from disk as a voice line. Returns its length in seconds, 0 if it could not be played. */
 	float PlayVoice(const FString& WavPath, float Gain = 1.f, float Pan = 0.f);
+	/** The place voices are heard in from the next line on: "car", "room", "hall", or none for outdoors. */
+	void SetVoiceRoom(FName Room) { VoiceRoom = Room; }
 	/** Reads a voice file (16-bit PCM or mono IMA ADPCM) as 16-bit samples. */
 	static bool LoadWav(const FString& WavPath, TArray<uint8>& Pcm16, int32& SampleRate, int32& Channels);
 	void StopVoice();
@@ -52,12 +67,14 @@ public:
 	int32 GetSoundCount() const { return Sounds.Num(); }
 	float GetTotalSeconds() const;
 	bool HasSound(FName Name) const { return Sounds.Contains(Name); }
-	/** Adds a sound made elsewhere, 22 kHz mono, scaled so that its loudest moment is Peak. */
+	/** Adds a sound made elsewhere, 22 kHz mono, scaled so that its loudest moment is Peak. Ignored if there is a file of that name. */
 	void Add(FName Name, TArray<float>& Samples, float Peak);
 
 	/** The debug menu: how loud one channel is, 1 as it was made, and what is left of everything else while somebody speaks. */
 	void SetTrim(int32 Channel, float Volume) { Trim[Channel] = Volume; }
-	float DuckTo = 0.4f;
+	float DuckTo = 0.3f;
+	/** Everything back at full strength at once, for a blow that lands right after a line. */
+	void LiftDuck() { Duck = 1.f; }
 
 private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UAudioComponent>> Components;
@@ -65,7 +82,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UAudioComponent> VoiceComponent;
 	UPROPERTY(Transient) TObjectPtr<USoundWaveProcedural> VoiceWave;
 
-	TMap<FName, TSharedPtr<const TArray<int16>>> Sounds;
+	TMap<FName, TSharedPtr<const FWRSound>> Sounds;
 	TArray<TSharedPtr<FWRChannelFeed>> Feeds;
 	FName Current[NumChannels];
 	FName Wanted[NumChannels];
@@ -73,16 +90,18 @@ private:
 	float Level[NumChannels] = {};
 	float Fade[NumChannels] = {};
 	float BusVolume[4] = { 0.9f, 0.7f, 0.8f, 1.f };
-	float Trim[NumChannels] = { 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f };
+	float Trim[NumChannels] = { 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f };
 	float Duck = 1.f;
 	float VoiceLeft = 0.f;
+	/** How long the place goes on ringing after the line. */
+	float TailLeft = 0.f;
+	FName VoiceRoom;
 	float VoiceGain = 1.f;
-	int32 NextSfx = 0;
 
 	/** -WRSoundTrack=<file.wav>: writes everything that is played to a file, on the game's own clock. For videos recorded with -dumpmovie. */
-	struct FTrack { FString File; TArray<float> Mix; double Clock = 0.0; int32 Pos[NumChannels] = {}; TArray<float> Voice; float VoiceRate = 1.f, VoiceL = 1.f, VoiceR = 1.f; double VoicePos = 0.0; int32 Saved = 0; };
+	struct FTrack { FString File; TArray<float> Mix; double Clock = 0.0; double Pos[NumChannels] = {}; TArray<float> Voice; float VoiceRate = 1.f, VoiceL = 1.f, VoiceR = 1.f; double VoicePos = 0.0; int32 Saved = 0; };
 	TSharedPtr<FTrack> Track;
 	void RecordTrack(float Dt);
 
-	void Generate();
+	void LoadSounds();
 };

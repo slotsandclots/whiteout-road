@@ -98,7 +98,9 @@
       {"label": "Most signs in one evening", "path": "config/over/signsPerNight", "min": 0, "max": 6, "step": 1},
       {"label": "Somebody left behind comes back so", "path": "config/over/returned", "min": 0, "max": 1, "step": 0.05},
       {"label": "... if you put them out", "path": "config/over/returnedPutOut", "min": 0, "max": 1, "step": 0.05},
-      {"label": "... how often it shows when they come back", "path": "config/over/returnedOdd", "min": 0, "max": 1, "step": 0.05}
+      {"label": "... how often it shows when they come back", "path": "config/over/returnedOdd", "min": 0, "max": 1, "step": 0.05},
+      {"label": "The harbor refuses you after putting out", "path": "ending/arrival/refused/if/putOutMin", "min": 1, "max": 6, "step": 1, "hint": "So many people put out, and the others say: everyone but the driver."},
+      {"label": "You can ask them all after helping", "path": "ending/arrival/gate/more/gate_ask/if/helpedMin", "min": 0, "max": 6, "step": 1, "hint": "So many people helped on the road before the choice Ask them appears at the gate."}
      ]
     },
     {
@@ -227,7 +229,19 @@
       {"label": "Heartbeat and sounds of the place", "path": "sound.extra", "min": 0, "max": 2, "step": 0.05},
       {"label": "Music", "path": "sound.music", "min": 0, "max": 2, "step": 0.05},
       {"label": "Footsteps, doors, shots", "path": "sound.sfx", "min": 0, "max": 2, "step": 0.05},
-      {"label": "Everything else while somebody speaks", "path": "sound.duck", "min": 0, "max": 1, "step": 0.05, "default": 0.4}
+      {"label": "Everything else while somebody speaks", "path": "sound.duck", "min": 0, "max": 1, "step": 0.05, "default": 0.3},
+      {"label": "Windshield wipers", "path": "sound.wipers", "min": 0, "max": 1.5, "step": 0.05, "default": 0.3},
+      {"label": "How long the music rests (seconds)", "path": "sound.rest", "min": 0, "max": 400, "step": 10, "default": 100, "hint": "On the road and at the fire. 0 is music all the time."},
+      {"label": "Trees, boards and other single sounds: how often", "path": "sound.often", "min": 0, "max": 4, "step": 0.1, "default": 1, "hint": "0 is never, 2 is twice as often."}
+     ]
+    },
+    {
+     "name": "When something is wrong",
+     "note": "In frightening choices the storm is taken away.",
+     "knobs": [
+      {"label": "How quiet it gets", "path": "sound.hush", "min": 0, "max": 1, "step": 0.05, "default": 0.85},
+      {"label": "The low music under it", "path": "sound.dread", "min": 0, "max": 2, "step": 0.05, "default": 0.6},
+      {"label": "Heartbeat", "path": "sound.heart", "min": 0, "max": 2, "step": 0.05, "default": 0, "hint": "Off as the game is made. It used to be 0.7."}
      ]
     }
    ]
