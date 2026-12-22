@@ -48,10 +48,10 @@ Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanch
 | Shot | Camera | What happens |
 | --- | --- | --- |
 | `ceiling`, P1 | from the bed, looking up | An empty drip bag turns on its hook, the tube light flickers once |
-| `ward`, P2 | slow pan, then the wall | Stripped beds, snow behind the glass. Cut: whiteboard "ALL PATIENTS OUT BY 6", clock at ten past nine. The tannoy calls Doctor Hale and dies in mid-sentence |
+| `ward`, P2 | slow pan, the wall, then the far corner | Stripped beds. Cut: whiteboard "ALL PATIENTS OUT BY 6", clock at ten past nine. Cut: an open, dark doorway and an empty wheelchair, while the tannoy over the door calls Doctor Hale and dies in mid-sentence |
 | `hall`, P3 | low over the corridor floor | A line of snow, wheel tracks and shoe prints that lead away, squeaking wheels far off. After the narration, a second view: bare, wet footprints that come back in |
-| `call`, P4 | the dark end | The generator coughs, the lights sink to brown and return, a red call lamp comes on over a door, the bell starts |
-| `ring`, no text | 35 mm down the corridor | Five doorways, one person each: Mara, Irene at the burner, Toby on the drip stand, Sam under the red blanket, Agnes with the ledger. One after another they look round at the bell. It is still ringing when the player gets up |
+| `call`, P4 | the dark end, then the floor by that door | The generator coughs, the lights sink to brown and return, a red call lamp comes on over a door, the bell starts. Cut: two feet come and stand in the light under the door |
+| `ring`, no text | 35 mm down the corridor | Five doorways, one person each: Mara, Irene at the burner, Toby on the drip stand, Sam under the red blanket, Agnes with the ledger. One after another they look round at the bell. Mara looks from the bell to Irene, Agnes shuts the ledger. The bell is still ringing when the player gets up |
 
 - **Changed from the plan:** nobody stands in a group, because the text says each person is alone. No knock on the glass, because it belongs to the later dilemma.
 - **Missing:** a hospital prop pack. Rooms and furniture are simple boxes with real surfaces and little light. Mara's splint is not modelled.
@@ -83,10 +83,10 @@ Joss and the player are in the truck, so they are not in the ring.
 | Shot | Camera | What happens |
 | --- | --- | --- |
 | `box`, P1 | slow push up the aisle | The coffin, rows of seated backs, Emil reading, the stove |
-| `windows`, P2 | 85 mm along the windows | They go from grey to white one after another; heads turn one at a time |
-| `roof`, P3 | from the aisle, static | The lamps go out. Silence. The right half of the roof falls; black on the impact |
-| `name`, P4 | on the floor, rolled 11 degrees | Snow through the hole. Conrad staggers toward us and shouts the name twice, muffled |
-| `ring`, no text | aisle floor, 24 mm | Vivian with the steel case, Emil tying his purple stole round a stranger's thigh, Conrad with a hand on the coffin, Irene with the sandwiches, June at the side door. Three still figures under the beams. The bell rings once by itself |
+| `windows`, P2 | from behind, then across the front row | The windows go from grey to white one after another; heads turn one at a time. Cut: the faces of June and Conrad |
+| `roof`, P3 | from the altar, 24 mm, tilting up | The lamps go out; faces in the light of the stove, Vivian alone in the back pew. June gets up and runs for the side door. People duck. The right half of the roof falls on "comes down", a full second of it in view; black on the impact |
+| `name`, P4 | on the floor, rolled 11 degrees | Snow through the hole. A muffled shout in the dark. Conrad staggers toward us, shouts again, then sees us |
+| `ring`, no text | low in the aisle, 24 mm | Vivian with the steel case, Emil tying his purple stole round a stranger's thigh, Conrad with a hand on the coffin, Irene with the sandwiches, June at the side door. Three still figures under the beams. The bell rings once by itself |
 
 - **Changed from the plan:** it is morning and half the roof is gone, so the last shot has a cold shaft of daylight with the stove as warm side light. The coffin is not warm inside.
 - **Kept against the review:** the congregation stays seated for the prayer. The seated movements turn the heads.
