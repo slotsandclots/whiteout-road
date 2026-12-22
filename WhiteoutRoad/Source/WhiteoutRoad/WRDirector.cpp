@@ -241,6 +241,8 @@ void AWRDirector::NewRun()
 			ReadyRealWreck();
 		}
 	}
+	// the acted intro has told what the title's page tells: the first page in the room is the one after it, with a button that fits the picture
+	if (Seq.IsValid() && OpeningRoom()) { Game->ActChoice(TEXT("continue")); }
 	OnScreenChanged(true);
 	// after the screen has set its own sound and weather: the sequence's are the ones to be left standing
 	if (Seq.IsValid()) { JumpSequence(); }
@@ -262,7 +264,10 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	int32 Shot = (ShotFlip++ % 2) ? 3 : 0;
 	if (Stage != CurStage) { Shot = 0; ShotFlip = 1; }
 	FString Cine = S.Cine;
-	if (Cine == TEXT("scene")) { Shot = 2; }
+	FString Room;
+	// in a room the first picture shows everybody, and the next one is another camera
+	if (OpeningRoom(&Room) && Stage == Room) { Shot = !bImmediate && Stage == CurStage && CurShot == 0 ? 2 : 0; if (Cine == TEXT("vignette")) { Shot = 1; } }
+	else if (Cine == TEXT("scene")) { Shot = 2; }
 	else if (Cine == TEXT("vignette")) { Shot = 1; }
 	else if (Cine == TEXT("death") || bFail) { Shot = 0; Cine = TEXT("death"); }
 
@@ -987,6 +992,12 @@ void AWRDirector::PlacePeople()
 	if (!Game || !Stages.Contains(CurStage)) { return; }
 	const FWRStageDef& D = Stages[CurStage];
 	if (CarRoot) { CarRoot->SetVisibility(ShowsCar(), true); }
+	if (const FSceneLook* Here = SceneLooks.Find(CurStage); Here && Here->Owns.Num() && CarRoot && RealSets.Contains(CurStage))
+	{
+		// the car they have just taken is one that already stood here
+		FitToCar(CurStage);
+		CarRoot->SetWorldLocationAndRotation(D.Origin + CarStand(D), FRotator(0, D.CarYaw, 0));
+	}
 
 	const TArray<FString> Present = Game->GetPresentCompanions();
 	const TArray<FString> Party = Game->GetPartyIds();

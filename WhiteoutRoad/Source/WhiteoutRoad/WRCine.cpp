@@ -258,15 +258,21 @@ void AWRDirector::UpdateAudio()
 	const bool bInCar = Stage != TEXT("coast") && Stages.Contains(Stage) && Stages[Stage].bSeated;
 	const bool bDriving = Stage == TEXT("car_interior") && !HasStopped();
 	const bool bFire = Stage == TEXT("campfire") || Stage == TEXT("cabin");
-	Audio->SetLoop(UWRAudio::Wind, WindName, WindVol * (bInCar ? 0.5f : (Stage == TEXT("cabin") ? 0.6f : 1.f)));
+	FString RoomStage;
+	const FSceneLook* Room = OpeningRoom(&RoomStage);
+	const bool bInRoom = Room && Stage == RoomStage;
+	const FSceneLook* Here = RealSets.Contains(Stage) ? SceneLooks.Find(Stage) : nullptr;
+	const float Indoors = Here ? Here->Wind : 1.f;
+	Audio->SetLoop(UWRAudio::Wind, Indoors < 1.f ? FName(TEXT("wind1")) : WindName, Indoors < 1.f ? Indoors : WindVol * (bInCar ? 0.5f : (Stage == TEXT("cabin") ? 0.6f : 1.f)));
 	if (bEnding) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
 	else if (bDriving) { Audio->SetLoop(UWRAudio::Bed, TEXT("drive"), 0.8f); }
 	else if (bInCar) { const bool bHeater = Phase == TEXT("night") && Game->GetCamp() == TEXT("car_heater"); Audio->SetLoop(UWRAudio::Bed, bHeater ? FName(TEXT("idle")) : NAME_None, bHeater ? 0.3f : 0.f); }
 	else if (bFire) { Audio->SetLoop(UWRAudio::Bed, TEXT("fire"), Stage == TEXT("cabin") ? 0.4f : 0.85f); }
-	else if (Game->HasCar() && Phase != TEXT("night") && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
+	else if (Game->HasCar() && !bInRoom && Phase != TEXT("night") && Stage != TEXT("coast") && !bMirror) { Audio->SetLoop(UWRAudio::Bed, TEXT("idle"), 0.35f); }
 	else { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); }
-	const bool bAfter = !bTense && !bEnding && Game->GetDay() <= 0 && !AfterSound.IsEmpty();
+	const bool bAfter = !bTense && !bEnding && Game->GetDay() <= 0 && !AfterSound.IsEmpty() && (!Room || bInRoom);
 	if (bAfter) { Audio->SetLoop(UWRAudio::Extra, FName(*AfterSound), AfterVolume); }
+	else if (!bTense && !bEnding && Here && Audio->HasSound(Here->Loop)) { Audio->SetLoop(UWRAudio::Extra, Here->Loop, Here->LoopVol); }
 	else { Audio->SetLoop(UWRAudio::Extra, bTense ? FName(TEXT("heart")) : NAME_None, 0.7f); }
 
 	if (bEnding) { Audio->SetLoop(UWRAudio::Music, (S.Result == TEXT("arrived") && EndingBlackTarget <= 0.f) ? TEXT("m_arrival") : TEXT("m_still"), 1.f); }

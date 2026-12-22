@@ -60,9 +60,11 @@ bool AWRDirector::WalkCollides(const FVector2D& P, float Radius) const
 }
 
 /** Is there a clear line from the player's eyes to that spot, or a wall in between? */
-bool AWRDirector::WalkSees(const FVector2D& To) const
+bool AWRDirector::WalkSees(const FVector2D& To) const { return WalkSees(WalkPos, To); }
+
+bool AWRDirector::WalkSees(const FVector2D& From, const FVector2D& To) const
 {
-	const FVector2D D = To - WalkPos;
+	const FVector2D D = To - From;
 	for (int32 i = 0; i < WalkBlocks.Num() && i < WalkTops.Num(); ++i)
 	{
 		if (WalkTops[i] < 165.f) { continue; }
@@ -70,8 +72,8 @@ bool AWRDirector::WalkSees(const FVector2D& To) const
 		double In = 0.0, Out = 1.0;
 		for (int32 k = 0; k < 2 && In <= Out; ++k)
 		{
-			if (FMath::Abs(D[k]) < 0.01) { if (WalkPos[k] < B.Min[k] || WalkPos[k] > B.Max[k]) { In = 2.0; } continue; }
-			const double A = (B.Min[k] - WalkPos[k]) / D[k], Z = (B.Max[k] - WalkPos[k]) / D[k];
+			if (FMath::Abs(D[k]) < 0.01) { if (From[k] < B.Min[k] || From[k] > B.Max[k]) { In = 2.0; } continue; }
+			const double A = (B.Min[k] - From[k]) / D[k], Z = (B.Max[k] - From[k]) / D[k];
 			In = FMath::Max(In, FMath::Min(A, Z)); Out = FMath::Min(Out, FMath::Max(A, Z));
 		}
 		if (In <= Out) { return false; }
@@ -116,7 +118,8 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 	Skin.Kind = SiteId == TEXT("cabin") ? 0.f : SiteId == TEXT("town") ? 2.f : SiteId == TEXT("highway") ? 3.f : 1.f;
 	Skin.Seed = 1.f + (SiteSeed % 17);
 	auto Snow = [&](const FVector& At, const FVector& Size) { if (bNew) { AddSnowed(G, At, Size); } else { Box(G, At, Size, WkSnow); } };
-	auto Tree = [&](const FVector& At, float Scale) { if (bNew) { AddRealTree(G, At - FVector(0, 0, 6), Scale * 217.f, Scale * 0.5f); } else { AddTree(G, At, Scale); } };
+	TArray<FVector2D> Trunks;
+	auto Tree = [&](const FVector& At, float Scale) { Trunks.Add(FVector2D(At.X, At.Y)); if (bNew) { AddRealTree(G, At - FVector(0, 0, 6), Scale * 217.f, Scale * 0.5f); } else { AddTree(G, At, Scale); } };
 	auto Road = [&](float From, float To, float Y) { for (float X = From; X <= To; X += 1540.f) { AddRealRoadTile(G, X, Y); } };
 	auto Solid = [&](float X, float Y, float W, float D, float H)
 	{
@@ -208,7 +211,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 			if (USceneComponent* Car = AddRealVehicle(G, Left[WalkBlocks.Num() % 4], V(X, Y), FRotator(0, (bAlongX ? 2.f : 91.f) + (WalkBlocks.Num() % 2 ? 180.f : 0.f), 0)))
 			{
 				AddSnowed(Car, FVector(-45, 0, 172), FVector(230, 142, 16));
-				Solid(X, Y, W, D, 0.f);
+				Solid(X, Y, W, D, 170.f);
 				return;
 			}
 		}
@@ -332,12 +335,13 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		// a farm off the back roads: barn, farmhouse, a tractor in the yard
 		Room(1000, 700, 1200, 900, 450, 0, FLinearColor(0.3f, 0.07f, 0.05f), 320.f);
 		Room(600, -1000, 900, 700, 300, 3, FLinearColor(0.5f, 0.5f, 0.46f));
-		if (!Big(TEXT("snowcat"), -160, 500, 530, 190, 0, 180.f)) { Blk(-200, 500, 300, 180, 200, FLinearColor(0.1f, 0.3f, 0.12f)); }
+		if (!Big(TEXT("snowcat"), -160, 500, 530, 190, 185, 180.f)) { Blk(-200, 500, 300, 180, 200, FLinearColor(0.1f, 0.3f, 0.12f)); }
 		Blk(-700, -500, 150, 150, 120, FLinearColor(0.6f, 0.5f, 0.2f));
 		Blk(-520, -570, 150, 150, 120, FLinearColor(0.6f, 0.5f, 0.2f));
 		Blk(200, -200, 250, 80, 60, WkMetal);
 		Wreck(-900, 900, true, FLinearColor(0.12f, 0.2f, 0.3f));
 		Blk(1700, -300, 260, 260, 10, WkMetal);
+		WalkTops.Last() = 700.f; // the silo on it
 		AddShape(G, Cylinder, V(1700, -300, 350), FRotator::ZeroRotator, FVector(2.6f, 2.6f, 7.f), FLinearColor(0.4f, 0.41f, 0.43f));
 		AddShape(G, Cone, V(1700, -300, 760), FRotator::ZeroRotator, FVector(2.8f, 2.8f, 1.2f), WkSnow);
 
@@ -506,15 +510,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 	}
 
 	WalkLantern = AddPointLight(G, FVector(WalkStart.X, WalkStart.Y, 150.f), FLinearColor(1.f, 0.85f, 0.65f), 2.f, 1300.f, bNew);
-	// at every other place somebody stands among the trees, outside the fence
-	Watcher.Reset(); WatchSpots.Reset(); WatchAt = 0; bWatchSeen = false; WatchTime = 0.f;
-	const FString Stranger = ScenesData[TEXT("sites")][TEXT("watcher")].S();
-	if (bNew && !Stranger.IsEmpty() && (SiteSeed / 2) % 2 == 0)
-	{
-		WatchSpots = { FVector2D(2260, 420 * M), FVector2D(700, 2240 * M), FVector2D(-900, -2200 * M) };
-		USceneComponent* Who = AddGroup(G, FVector(WatchSpots[0].X, WatchSpots[0].Y, 0), FRotator(0, 180, 0));
-		if (AddRealPerson(Who, Stranger, 3.f)) { Watcher = Who; }
-	}
+	if (bNew) { PlaceWatcher(G, Trunks, SiteSeed); }
 	bCaptureParts = false;
 }
 
@@ -642,7 +638,7 @@ void AWRDirector::EndWalk(bool bLate)
 {
 	if (!bWalking) { return; }
 	bWalking = false;
-	Watcher.Reset();
+	Watcher.Reset(); WatcherBody.Reset(); WatchSpots.Reset();
 	// the parts of a vehicle or a person hang under their group and go with it
 	for (int32 i = WalkParts.Num() - 1; i >= 0; --i)
 	{
@@ -674,27 +670,142 @@ void AWRDirector::EndWalk(bool bLate)
 		*Game->GetScreen().Title, *FString::Join(Game->GetScreen().Notes, TEXT("; ")));
 }
 
+/** Finds three places beside a trunk from which much of the lot can be seen, and puts somebody at the first. */
+void AWRDirector::PlaceWatcher(USceneComponent* G, const TArray<FVector2D>& Trunks, int32 SiteSeed)
+{
+	Watcher.Reset(); WatcherBody.Reset(); WatchSpots.Reset(); WatchAt = 0; WatchState = EWatch::Stands;
+	WatchTime = WatchGaze = WatchPace = WatchSteps = 0.f;
+	const FString Stranger = ScenesData[TEXT("sites")][TEXT("watcher")].S();
+	// about half the places; the seed is mixed first, because its low bits already choose the mirror image
+	if (Stranger.IsEmpty() || (((uint32)SiteSeed * 2654435761u) >> 16) % 2 != 0) { return; }
+
+	struct FTry { FWatchSpot Spot; float Seen; };
+	TArray<FTry> Tries;
+	for (const FVector2D& T : Trunks)
+	{
+		const FVector2D Out = T.GetSafeNormal(), Side(-Out.Y, Out.X);
+		// outside the fence, not on the road they came by, and not so deep that nobody could make them out
+		if (FMath::Max(FMath::Abs(T.X), FMath::Abs(T.Y)) < 2350.0 || T.Size() > 3050.0 || (T.X < -1300.0 && FMath::Abs(T.Y) < 1000.0)) { continue; }
+		FTry Try;
+		Try.Spot.At = T + Side * 62.0 - Out * 20.0;
+		// the way off into the snow: the first direction with no trunk in it
+		bool bWay = false;
+		for (const float Turn : { 0.f, 18.f, -18.f, 36.f, -36.f })
+		{
+			const FVector2D Way = Out.GetRotated(Turn);
+			bWay = true;
+			for (const FVector2D& Other : Trunks)
+			{
+				const FVector2D To = Other - Try.Spot.At;
+				const double Along = FVector2D::DotProduct(To, Way);
+				if (Along > -10.0 && Along < 1700.0 && (To - Way * Along).Size() < 58.0) { bWay = false; break; }
+			}
+			if (bWay) { Try.Spot.Away = Way; break; }
+		}
+		if (!bWay) { continue; }
+		int32 Seen = 0, Asked = 0;
+		for (int32 X = -4; X <= 4; ++X)
+		{
+			for (int32 Y = -4; Y <= 4; ++Y)
+			{
+				const FVector2D From(X * 420.0, Y * 420.0);
+				if (WalkCollides(From, PlayerRadius)) { continue; }
+				++Asked; Seen += WalkSees(From, Try.Spot.At) ? 1 : 0;
+			}
+		}
+		Try.Seen = Asked ? (float)Seen / Asked : 0.f;
+		// the first one is where somebody getting out of the car is looking anyway
+		if (Try.Seen >= 0.45f) { Tries.Add(Try); }
+	}
+	while (WatchSpots.Num() < 3)
+	{
+		int32 Best = INDEX_NONE; float BestSeen = -1.f;
+		for (int32 i = 0; i < Tries.Num(); ++i)
+		{
+			bool bFar = true;
+			for (const FWatchSpot& W : WatchSpots) { bFar = bFar && FVector2D::Distance(W.At, Tries[i].Spot.At) > 2400.0; }
+			const float Score = Tries[i].Seen + (WatchSpots.Num() == 0 && Tries[i].Spot.At.X > 1200.0 ? 1.f : 0.f);
+			if (bFar && Score > BestSeen) { Best = i; BestSeen = Score; }
+		}
+		if (Best == INDEX_NONE) { break; }
+		WatchSpots.Add(Tries[Best].Spot);
+	}
+	if (!WatchSpots.Num()) { return; }
+	const FVector2D At = WatchSpots[0].At, To = WalkStart - At;
+	WatchYaw = FMath::RadiansToDegrees(FMath::Atan2((float)To.Y, (float)To.X)) + 20.f;
+	USceneComponent* Who = AddGroup(G, FVector(At.X, At.Y, 0), FRotator(0, WatchYaw, 0));
+	USkeletalMeshComponent* Body = AddRealPerson(Who, Stranger, 3.f);
+	if (!Body) { return; }
+	SetupMoveAnim(Body, Stranger);
+	AddPointLight(Who, FVector(-75, 25, 195), FLinearColor(0.5f, 0.66f, 1.f), 0.7f, 300.f); // a cold edge on the shoulders, so that it is a person and not one more trunk
+	Watcher = Who; WatcherBody = Body;
+	UE_LOG(LogWhiteout, Display, TEXT("Somebody watches this place, from %d spots; the first is at %.0f, %.0f."), WatchSpots.Num(), At.X, At.Y);
+}
+
 void AWRDirector::TickWatcher(const FVector2D& Ahead, float Dt)
 {
 	USceneComponent* Who = Watcher.Get();
 	if (!Who || !WatchSpots.IsValidIndex(WatchAt)) { return; }
 	const auto Facing = [&](const FVector2D& P) { return (float)FVector2D::DotProduct((P - WalkPos).GetSafeNormal(), Ahead); };
-	const FVector2D Here = WatchSpots[WatchAt];
-	const float Dist = (float)FVector2D::Distance(Here, WalkPos);
-	if (Facing(Here) > 0.75f && Dist < 2600.f && WalkSees(Here)) { bWatchSeen = true; }
 	WatchTime += Dt;
-	// 0.3 is far outside the picture, also on a wide screen. Both places have to be: nobody is seen to come or go
-	const bool bUnseen = Facing(Here) < 0.3f;
-	if (bUnseen && (bWatchSeen || Dist < 900.f || WatchTime > 30.f))
+	if (WatchState == EWatch::Gone)
 	{
-		const int32 Next = WatchAt + 1;
-		if (!WatchSpots.IsValidIndex(Next)) { if (bWatchSeen) { Who->SetVisibility(false, true); Watcher.Reset(); } return; }
-		if (Facing(WatchSpots[Next]) >= 0.3f || FVector2D::Distance(WatchSpots[Next], WalkPos) < 900.f) { return; }
-		WatchAt = Next; bWatchSeen = false; WatchTime = 0.f;
-		if (Audio) { Audio->PlayOnce(TEXT("step2"), 0.35f); }
+		// somewhere else, a while later; put there only while the player looks another way (0.3 is far outside the picture, also on a wide screen)
+		const FWatchSpot& Next = WatchSpots[WatchAt];
+		if (WatchTime < 9.f || Facing(Next.At) >= 0.3f || FVector2D::Distance(Next.At, WalkPos) < 1600.0) { return; }
+		const FVector2D To = WalkPos - Next.At;
+		WatchYaw = FMath::RadiansToDegrees(FMath::Atan2((float)To.Y, (float)To.X)) + (WatchAt % 2 ? -25.f : 25.f);
+		Who->SetRelativeLocationAndRotation(FVector(Next.At.X, Next.At.Y, 0), FRotator(0, WatchYaw, 0));
+		Who->SetVisibility(true, true);
+		WatchState = EWatch::Stands; WatchTime = WatchGaze = WatchPace = 0.f;
 	}
-	const FVector2D At = WatchSpots[WatchAt], To = WalkPos - At;
-	Who->SetRelativeLocationAndRotation(FVector(At.X, At.Y, 0), FRotator(0, FMath::RadiansToDegrees(FMath::Atan2((float)To.Y, (float)To.X)), 0));
+	FVector2D At = FVector2D(Who->GetRelativeLocation());
+	const FVector2D To = WalkPos - At;
+	const float Dist = (float)To.Size(), ToMe = FMath::RadiansToDegrees(FMath::Atan2((float)To.Y, (float)To.X));
+	float Gaze = 0.f;
+	if (WatchState == EWatch::Stands)
+	{
+		// the head follows the player, slowly; the body stays as it is
+		Gaze = FMath::Clamp(FRotator::NormalizeAxis(ToMe - WatchYaw), -62.f, 62.f);
+		const bool bLookedAt = Facing(At) > 0.95f && Dist < 3600.f && WalkSees(At);
+		if (!bLookedAt) { WatchTime = FMath::Max(0.f, WatchTime - 2.f * Dt); } // the clock above only runs while somebody looks at them
+		if (WatchTime > 1.8f || Dist < 1500.f) { WatchState = EWatch::Leaves; WatchTime = 0.f; }
+	}
+	else
+	{
+		// caught looking: they turn round and walk off
+		const FVector2D Way = WatchSpots[WatchAt].Away;
+		const float Goal = FMath::RadiansToDegrees(FMath::Atan2((float)Way.Y, (float)Way.X));
+		const float Turned = FMath::Abs(FRotator::NormalizeAxis(Goal - WatchYaw));
+		const bool bFarOff = At.Size() > 4600.0;
+		WatchPace = FMath::FInterpTo(WatchPace, bFarOff ? 0.f : 1.f, Dt, 3.f);
+		WatchYaw = FMath::FixedTurn(WatchYaw, Goal, 105.f * WatchPace * Dt);
+		if (Turned < 70.f)
+		{
+			const float Step = (Dist < 900.f ? 210.f : 125.f) * WatchPace * Dt;
+			At += FVector2D(FMath::Cos(FMath::DegreesToRadians(WatchYaw)), FMath::Sin(FMath::DegreesToRadians(WatchYaw))) * Step;
+			const float Before = WatchSteps; WatchSteps += Step;
+			if (Audio && FMath::FloorToInt32(Before / 75.f) != FMath::FloorToInt32(WatchSteps / 75.f)) { Audio->PlayOnce(FMath::FloorToInt32(WatchSteps / 75.f) % 2 ? TEXT("step1") : TEXT("step2"), 0.3f * FMath::Clamp(1.f - Dist / 2600.f, 0.f, 1.f)); }
+		}
+		if (WatchTime > 3.f && Facing(At) < 0.3f)
+		{
+			Who->SetVisibility(false, true);
+			WatchState = EWatch::Gone; WatchTime = 0.f; ++WatchAt;
+			return;
+		}
+	}
+	WatchGaze = FMath::FInterpTo(WatchGaze, Gaze, Dt, 1.6f);
+	Who->SetRelativeLocationAndRotation(FVector(At.X, At.Y, 0), FRotator(0, WatchYaw, 0));
+	if (UWRMoveAnim* Anim = WatcherBody.IsValid() ? Cast<UWRMoveAnim>(WatcherBody->GetAnimInstance()) : nullptr)
+	{
+		FWRMoveState St;
+		St.WalkTime = WatchSteps / 130.f;
+		St.WalkWeight = WatchPace;
+		St.Clock = Clock + 17.f;
+		St.IdleTime = St.Clock * 0.8f;
+		St.Look = WatchGaze;
+		Anim->Set(St);
+	}
 }
 
 bool AWRDirector::TryPickup()
@@ -799,7 +910,13 @@ void AWRDirector::TickWalk(float Dt)
 	if (WalkLantern)
 	{
 		// carried low in the right hand: from there everything throws a shadow. At the eyes it would throw none that you see
-		const FVector2D Hand = bSiteReal ? WalkPos + Ahead * 30.f + Rightward * 34.f : WalkPos;
+		// Close to a wall the arm comes in, so that the lamp never ends up inside it
+		FVector2D Hand = WalkPos;
+		for (float Reach = bSiteReal ? 1.f : 0.f; Reach > 0.1f; Reach -= 0.25f)
+		{
+			const FVector2D Try = WalkPos + (Ahead * 30.f + Rightward * 34.f) * Reach;
+			if (!WalkCollides(Try, 9.f)) { Hand = Try; break; }
+		}
 		WalkLantern->SetWorldLocation(SiteOrigin() + FVector(Hand.X, Hand.Y, bSiteReal ? 92.f + 2.5f * FMath::Sin(WalkBob * 0.5f) : 150.f));
 		WalkLantern->SetIntensity(4.f + 8.f * (1.f - Light));
 	}
