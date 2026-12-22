@@ -1301,6 +1301,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		S.Moves.Add(M);
 	};
 	TArray<TWeakObjectPtr<USkeletalMeshComponent>> Bodies;
+	SeatedReal.Reset();
 	static const TCHAR* Riders[] = { TEXT("walt"), TEXT("irene"), TEXT("mara"), TEXT("dale"), TEXT("toby"), TEXT("rider1"), TEXT("rider2"), TEXT("rider3"), TEXT("rider4"), TEXT("vivian") };
 	const FWRJ& Seats = WreckArt[TEXT("vehicles")][TEXT("bus")][TEXT("seats")];
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Riders) && i < Seats.Len(); ++i)
@@ -1310,7 +1311,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		if (!Base) { continue; }
 		G->SetRelativeLocation(WkVec(Seats[i]) - FVector(0, 0, RealHips(Base)));
 		PoseReal(Base, Riders[i], true, i == 0, 1.f + i * 2.3f);
-		Bodies.Add(Base);
+		Bodies.Add(Base); SeatedReal.Add(FString(TEXT("seat ")) + Riders[i], Base);
 		// thrown across the aisle, or against the window; the driver hangs in the belt
 		const float Room = i == 0 ? 0.f : FMath::Clamp(100.f - (float)G->GetRelativeLocation().Y, 4.f, 62.f);
 		Throw(G, O + G->GetRelativeLocation(), FRotator::ZeroRotator, FVector(i == 0 ? 0.f : 14.f, Room, Room * 0.25f), FRotator(i == 0 ? -12.f : -16.f, 0, i == 0 ? 16.f : Room > 30.f ? 42.f : 17.f), 0.012f * (i % 4), 0.62f + 0.04f * (i % 3));
@@ -2186,6 +2187,7 @@ void AWRDirector::CheckPops(float T)
 	static FTransform LastCam;
 	static float LastT = 0.f, Biggest = 0.f;
 	static int32 Frames = 0, Faults = 0;
+	static TSet<FString> Watched; // who was really in the picture since the last report: no faults with nobody watched means nothing
 	static const FName Bones[] = { TEXT("pelvis"), TEXT("head"), TEXT("hand_l"), TEXT("hand_r"), TEXT("foot_l"), TEXT("foot_r") };
 	const FTransform Cam = Camera->GetActorTransform();
 	const float Dt = T - LastT;
@@ -2199,19 +2201,24 @@ void AWRDirector::CheckPops(float T)
 	const float HalfFov = FMath::DegreesToRadians(Camera->GetCameraComponent()->FieldOfView * 0.5f) + 0.1f;
 	const bool bBlack = SeqFade > 0.98f;
 	TMap<FString, FVector> Hips;
-	for (const TPair<FString, TObjectPtr<USkeletalMeshComponent>>& P : RealBase)
+	struct FOne { FString Key; const USkeletalMeshComponent* Body; const USceneComponent* Fig; const USceneComponent* Ride; };
+	TArray<FOne> All;
+	for (const TPair<FString, TObjectPtr<USkeletalMeshComponent>>& P : RealBase) { if (const USceneComponent* Fig = Figures.FindRef(P.Key); Fig && P.Value) { All.Add({ P.Key, P.Value, Fig, nullptr }); } }
+	for (const TPair<FString, TWeakObjectPtr<USkeletalMeshComponent>>& P : SeatedReal) { if (const USkeletalMeshComponent* C = P.Value.Get(); C && C->GetAttachParent()) { All.Add({ P.Key, C, C->GetAttachParent(), C->GetAttachParent()->GetAttachParent() }); } }
+	for (const FOne& P : All)
 	{
-		const USceneComponent* Fig = Figures.FindRef(P.Key);
-		if (!Fig || !P.Value) { continue; }
-		FSeen Now; Now.bShown = Fig->IsVisible();
-		for (const FName B : Bones) { Now.At.Add(P.Value->GetBoneLocation(B)); }
+		FSeen Now; Now.bShown = P.Fig->IsVisible() && P.Body->IsVisible();
+		// whoever rides is measured inside the bus, which itself moves at the speed of the road
+		const FTransform Ride = P.Ride ? P.Ride->GetComponentTransform() : FTransform::Identity;
+		for (const FName B : Bones) { Now.At.Add(Ride.InverseTransformPosition(P.Body->GetBoneLocation(B))); }
 		if (const FSeen* Old = Last.Find(P.Key))
 		{
-			const FVector To = Now.At[0] - Cam.GetLocation();
+			const FVector To = Ride.TransformPosition(Now.At[0]) - Cam.GetLocation();
 			const bool bInView = !bBlack && To.Size() < 3000.f && FMath::Acos(FVector::DotProduct(To.GetSafeNormal(), Cam.GetRotation().GetForwardVector())) < HalfFov;
 			if (bInView && !bCut && Old->bShown != Now.bShown) { ++Faults; UE_LOG(LogWhiteout, Display, TEXT("PopCheck FAIL %.2f s: %s %s"), T, *P.Key, Now.bShown ? TEXT("appears") : TEXT("vanishes")); }
 			if (bInView && !bCut && Now.bShown && Old->bShown && Dt > 0.f && Dt < 0.06f)
 			{
+				Watched.Add(P.Key);
 				for (int32 i = 0; i < Now.At.Num(); ++i)
 				{
 					const float Step = FVector::Dist(Now.At[i], Old->At[i]);
@@ -2220,7 +2227,7 @@ void AWRDirector::CheckPops(float T)
 				}
 			}
 		}
-		if (Now.bShown) { Hips.Add(P.Key, Now.At[0]); }
+		if (Now.bShown && !P.Ride) { Hips.Add(P.Key, Now.At[0]); } // people thrown about in the bus do fall on each other
 		Last.Add(P.Key, Now);
 	}
 	static TSet<FString> Told;
@@ -2230,10 +2237,10 @@ void AWRDirector::CheckPops(float T)
 	{
 		// where everybody is, seen from the hole, to place the cameras by
 		FString Line; const FTransform Exit = RealExit();
-		for (const TPair<FString, FSeen>& P : Last) { if (P.Value.bShown) { const FVector A = Exit.InverseTransformPosition(P.Value.At[0]), H = Exit.InverseTransformPosition(P.Value.At[1]); Line += FString::Printf(TEXT(" %s %.0f %.0f %.0f %.0f %.0f %.0f"), *P.Key, A.X, A.Y, A.Z, H.X, H.Y, H.Z); } }
+		for (const TPair<FString, FSeen>& P : Last) { if (P.Value.bShown && !P.Key.StartsWith(TEXT("seat "))) { const FVector A = Exit.InverseTransformPosition(P.Value.At[0]), H = Exit.InverseTransformPosition(P.Value.At[1]); Line += FString::Printf(TEXT(" %s %.0f %.0f %.0f %.0f %.0f %.0f"), *P.Key, A.X, A.Y, A.Z, H.X, H.Y, H.Z); } }
 		UE_LOG(LogWhiteout, Display, TEXT("PopWhere %.1f%s"), T, *Line);
 	}
-	if (FMath::FloorToInt32(T / 10.f) != FMath::FloorToInt32(LastT / 10.f)) { UE_LOG(LogWhiteout, Display, TEXT("PopCheck %.0f s: %d frames, %d faults, biggest step %.1f cm"), T, Frames, Faults, Biggest); }
+	if (FMath::FloorToInt32(T / 2.f) != FMath::FloorToInt32(LastT / 2.f)) { UE_LOG(LogWhiteout, Display, TEXT("PopCheck %.0f s: %d frames, %d faults, biggest step %.1f cm, %d people watched"), T, Frames, Faults, Biggest, Watched.Num()); Watched.Reset(); }
 	LastCam = Cam; LastT = T;
 }
 

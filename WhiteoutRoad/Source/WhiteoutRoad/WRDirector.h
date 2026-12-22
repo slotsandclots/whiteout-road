@@ -384,6 +384,7 @@ private:
 	void TickCase();
 	void AddLeaver(const FString& Who, const FString& Move, float T0, float Rate, bool bSwap, float Pace);
 	void CheckPops(float T);
+	TMap<FString, TWeakObjectPtr<USkeletalMeshComponent>> SeatedReal; // the people of the drive, for CheckPops
 	void TickLeavers(float Film);
 	void AimRealKey();
 	/** A weak light that is only there for the face in close-up, so that nobody speaks as a black shape against the light. */
