@@ -40,7 +40,7 @@ function describe(s) {
 const parts = []; const endings = {}; const profile = new Profile(data);
 for (let i = 1; i <= runs; i++) {
   const seed = (i * 7919) >>> 0; const pr = mulberry32((seed ^ 0x9E3779B9) >>> 0);
-  const g = new Game(data, seed, openingId); parts.push(`== seed ${seed}\n`); let guard = 0;
+  const g = new Game(data, seed, openingId, i % 2 ? null : profile.recent()); parts.push(`== seed ${seed}\n`); let guard = 0;
   for (;;) {
     const s = g.screen; parts.push(describe(s));
     if (s.type === 'ending') break;

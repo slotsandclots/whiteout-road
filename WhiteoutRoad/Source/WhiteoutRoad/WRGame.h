@@ -93,8 +93,9 @@ public:
 	/** Loads the JSON files. Openings that are not there are left out (the wreck must be). Returns nullptr and fills OutError on failure. */
 	static TSharedPtr<const FWRData> LoadData(const FString& Dir, FString& OutError);
 
+	/** InRecent: how many runs ago each event was last seen (FWRProfile::Recent). Those come up less; without it nothing is held back. */
 	/** Starts a new run on the given data. Seed 0 is treated as 1, like the reference. An unknown opening becomes the wreck. */
-	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"));
+	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"), const TMap<FString, int32>* InRecent = nullptr);
 
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") const FWRScreen& GetScreen() const { return Screen; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActChoice(const FString& Id);
@@ -205,6 +206,12 @@ private:
 	uint32 RngState = 1;
 	/** Everything about "one over" draws from here, never from the run's own numbers. */
 	uint32 SnowState = 1;
+	/** The stops and roads of this run, drawn from map.json. Not touched again before the next run: the rules keep pointers into them. */
+	FWRJ MapNodes, MapEdges;
+	bool bRecent = false;
+	TMap<FString, int32> Recent;
+	void DrawMap();
+	double FreshOf(const FWRJ& E) const;
 
 	// ----- state (S in the reference) -----
 	int32 Day = 0;
@@ -253,6 +260,10 @@ private:
 	/** Everybody you put out or named at the gate. */
 	TArray<FString> Doubted;
 	int32 SignDay = 0, AsideDay = 0;
+	/** The next of the questions at the gate. */
+	int32 GateAt = 0;
+	/** Your own last line in the ledger, by ending, when it was settled earlier on the road. */
+	TMap<FString, FString> Fates;
 	bool bBoarded = false;
 	/** The marshal has asked how many you are. */
 	bool bCounted = false;
@@ -362,7 +373,11 @@ private:
 	void EndArrival();
 	void EndStayed();
 	TArray<FString> ComeIn(const FWRCtx& Ctx) const;
-	void Gate();
+	void Gate(TArray<FString> Lead = TArray<FString>());
+	/** How many people you put out or named, taken back or not. */
+	int32 Outs() const;
+	/** Whoever you took aside at some point, kept, and who trusts you, the closest first. */
+	TArray<FString> Kept() const;
 	void Aside();
 	bool OverAboard() const { return !OneOver.IsEmpty() && Party.Contains(OneOver); }
 	void ChooseOver();

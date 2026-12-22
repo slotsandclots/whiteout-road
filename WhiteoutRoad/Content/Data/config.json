@@ -132,6 +132,21 @@
     "limpAt": 1,
     "limpFuel": 1
   },
+  "fresh": {
+    "after": [
+      0.08,
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ],
+    "never": 1.5,
+    "core": [
+      "n_headlights",
+      "n_wolves"
+    ],
+    "coreAtLeast": 0.6
+  },
   "weather": [
     {
       "id": "clear",
@@ -429,6 +444,14 @@
       "label": "Roadside"
     },
     {
+      "id": "diner",
+      "label": "Diner"
+    },
+    {
+      "id": "gas_stop",
+      "label": "Gas station"
+    },
+    {
       "id": "town_street",
       "label": "Town street"
     },
@@ -592,6 +615,14 @@
     ],
     "aside": [
       "# Who do you take aside?"
+    ],
+    "recalls": [
+      "@actor The cold. Then you.",
+      "@you Before that.",
+      "@actor Why? What do you remember?"
+    ],
+    "alsoDead": [
+      "@you {actor}'s gone, too."
     ]
   },
   "speakers": {
@@ -629,15 +660,27 @@
     "kid": "Kid",
     "clerk": "Town clerk",
     "townsman": "Man in the hall",
-    "townswoman": "Woman in the hall"
+    "townswoman": "Woman in the hall",
+    "paramedic": "Paramedic",
+    "cashier": "Cashier",
+    "operator": "Operator",
+    "prisoner": "Man in the cell",
+    "vet": "Vet",
+    "digger": "Man with the shovel",
+    "cellar": "Woman in the cellar",
+    "hunter": "Hunter",
+    "ham": "Woman at the radio",
+    "plowman": "Plow driver",
+    "hitcher": "Hitchhiker",
+    "sawyer": "Man with the saw"
   },
   "over": {
     "chance": 0.5,
-    "sign": 0.6,
-    "humanSign": 0.25,
+    "sign": 0.65,
+    "humanSign": 0.15,
     "asked": {
       "sign": 0.85,
-      "humanSign": 0.08
+      "humanSign": 0.05
     },
     "signsPerNight": 2,
     "nights": 1.25,
@@ -1071,6 +1114,21 @@
           "@actor Yes. How does it end?"
         ]
       }
+    ],
+    "returnedOdd": 0.75,
+    "helped": [
+      "flareHelped",
+      "familyHelped",
+      "womanHelped",
+      "hostHelped",
+      "townHelped",
+      "bagHidden",
+      "paramedicHelped",
+      "cashierHelped",
+      "vetHelped",
+      "diggerHelped",
+      "hunterHelped",
+      "hamHelped"
     ]
   }
 }

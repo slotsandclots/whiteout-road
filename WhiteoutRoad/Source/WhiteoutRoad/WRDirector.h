@@ -377,7 +377,7 @@ private:
 	/** How one of those scenes is lit, and where people sit down in it. */
 	struct FSceneLook
 	{
-		float Moon = 0.13f, Exposure = 0.9f, FillIntensity = 1.7f, Lamps = 1.f, Cabin = 1.f, ScrollSpeed = 0.f, ScrollSpan = 0.f;
+		float Moon = 0.13f, Exposure = 0.9f, FillIntensity = 1.7f, Lamps = 1.f, Cabin = 1.f, ScrollSpeed = 0.f, ScrollSpan = 0.f, ScrollBack = 0.42f;
 		FRotator Fill = FRotator(-26, 78, 0);
 		/** The colour of the air, and where the moon (or the first daylight) comes from. */
 		FLinearColor Haze = FLinearColor(0.018f, 0.026f, 0.05f), MoonTint = FLinearColor(0.55f, 0.68f, 1.f);
@@ -401,6 +401,8 @@ private:
 		/** Vehicles standing here that the party can take: once it is theirs, their own car stands in that place instead. */
 		struct FOwn { FString Id; TWeakObjectPtr<USceneComponent> Group; FVector At; float Yaw = 0.f; };
 		TArray<FOwn> Owns;
+		/** Things of the set that have a name ("id"), for scenes that move, hide or count them. */
+		TMap<FString, TWeakObjectPtr<USceneComponent>> Named;
 		/** What is here only until the opening's choice is made. */
 		TWeakObjectPtr<USceneComponent> Before;
 		/** Rooms: no snow falls in here. In the world. */
@@ -450,6 +452,9 @@ private:
 	/** The scenes that are built with the realistic look. */
 	UPROPERTY(Transient) TMap<FString, TObjectPtr<USceneComponent>> RealSets;
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> SceneScrollers;
+	/** The pines of the drive and how big each is when it is full grown. */
+	TMap<const USceneComponent*, float> PineSize;
+	FRandomStream RoadRng = FRandomStream(9041);
 	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> FlameCards;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> SceneFill;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> FlameMat;
@@ -530,12 +535,18 @@ private:
 	void BuildSceneFire(USceneComponent* Parent, const FWRJ& J);
 	/** The fire of the camp goes out, down to the coals, or burns again. */
 	void DouseFire(bool bOut);
+	/** The lamps of a set, and whatever glows in it, off or on again. */
+	void DouseLamps(const FString& Stage, bool bOut);
+	bool DinerModel(USceneComponent* On, const TCHAR* Name, const FVector& At, float Yaw = 0.f);
+	FString DousedStage;
 	TWeakObjectPtr<USceneComponent> CampFire;
 	void MakeFlame();
 	void ShowRealScene(bool bReal);
 	void SetCarLamps(const FSceneLook& Look);
 	void TickScene(float Dt);
 	void ScrollScene(float Dt);
+	USceneComponent* ScenePart(const FString& Stage, const FString& Id) const;
+	FVector RideShake() const;
 	/** Sits somebody down at their spot if the scene has a seat there. */
 	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
 	USceneComponent* AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas);
@@ -564,6 +575,17 @@ private:
 	bool IsActing(const FString& Who) const;
 	void StartMoment(const FString& EventId, const FString& Stage);
 	void SettleMoment();
+	void DinerIntro(FWRSequence& S);
+	void DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	USceneComponent* LayPlace(int32 i);
+	/** The kid by the road, and the gas stop she gets out at. */
+	void KidIntro(FWRSequence& S);
+	void KidOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void GasIntro(FWRSequence& S);
+	void GasOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void SeatKid(struct FMoPlayer& Kid);
+	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);
+	void SwingDoor(FWRSequence& S, float Open, float Shut);
 	void EndMoment();
 	void TickMoment(float Dt);
 	void HoldProp(struct FMoPlayer* P, int32 Kind, float From = -1.e6f, float DropT = 1.e6f, const FVector& DropAt = FVector::ZeroVector, float DropYaw = 0.f);
