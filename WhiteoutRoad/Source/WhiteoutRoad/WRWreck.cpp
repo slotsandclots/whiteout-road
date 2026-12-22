@@ -702,10 +702,10 @@ void AWRDirector::BuildRealSnow(USceneComponent* Parent, const FWRStageDef& D)
 				// what the bus pushed up in front of its roof as it slid down here, torn and lumpy; never where they climb out
 				const FVector In = RealExit().InverseTransformPosition(Stages[TEXT("bus_wreck")].Origin + FVector(P, 0));
 				const float Ragged = 1.f + 0.45f * FMath::PerlinNoise2D(P / 48.0 + FVector2D(2, 6)) + 0.35f * FMath::PerlinNoise2D(P / 19.0);
-				const float Along = FMath::SmoothStep(-40.f, -170.f, (float)In.X) * FMath::SmoothStep(-1330.f, -1180.f, (float)In.X), Off = (float)In.Y - 205.f - 18.f * FMath::Sin((float)In.X / 95.f);
+				const float Along = (1.f - FMath::SmoothStep(-170.f, -40.f, (float)In.X)) * FMath::SmoothStep(-1330.f, -1180.f, (float)In.X), Off = (float)In.Y - 205.f - 18.f * FMath::Sin((float)In.X / 95.f);
 				Z += 58.f * Along * FMath::Max(0.f, Ragged) * FMath::Exp(-FMath::Square(Off / (Off < 0.f ? 62.f : 48.f)));
 				// and the way it came, scraped down to the old snow, behind it
-				const float Behind = FMath::SmoothStep(-130.f, -190.f, (float)In.Y) * FMath::SmoothStep(-1300.f, -1150.f, (float)In.X) * FMath::SmoothStep(60.f, -60.f, (float)In.X);
+				const float Behind = (1.f - FMath::SmoothStep(-190.f, -130.f, (float)In.Y)) * FMath::SmoothStep(-1300.f, -1150.f, (float)In.X) * (1.f - FMath::SmoothStep(-60.f, 60.f, (float)In.X));
 				Z = FMath::Lerp(Z, 0.6f + 2.5f * FMath::Max(0.f, FMath::PerlinNoise2D(FVector2D(In.X / 30.0, In.Y / 260.0))), 0.85f * Behind);
 			}
 			At(X, Y) = FMath::Lerp(-3.f, FMath::Max(Z, 0.4f), FMath::SmoothStep(0.f, 220.f, Edge));
