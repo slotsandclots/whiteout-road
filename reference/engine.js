@@ -332,7 +332,7 @@ class Game {
     for (const id of this.comps()) {
       const p = this.P(id); const chance = (p.flags.asked ? O.asked : O)[id === S.oneOver ? 'sign' : 'humanSign']; // being suspected makes anybody slip more
       if (this.snow() >= chance || n >= O.signsPerNight) continue;
-      const free = O.signs.filter(s => !S.signs.includes(s.id) && !(s.not || []).includes(id));
+      const free = O.signs.filter(s => !S.signs.includes(s.id) && !(s.not || []).includes(id) && (!s.only || s.only.includes(id))).flatMap(s => Array(s.w || 1).fill(s));
       const fresh = free.filter(s => !p.flags['sign_' + s.group]); const pool = fresh.length ? fresh : free;
       if (!pool.length) continue;
       const s = pool[Math.floor(this.snow() * pool.length)];

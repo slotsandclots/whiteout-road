@@ -54,7 +54,7 @@ The story (chosen by Noble on Dec 22 2026): the snow takes people nobody is coun
 one person in the car is "one over", picked after boarding. The game never says so before the last page.
 
 - **Everything about it draws from its own random numbers** (`Game.snow`, `SnowState`), so the rest of a run does not change.
-- **Signs.** At camp somebody may say something that is not quite right (`config.json`, `over.signs`). One who is over does it on 80% of evenings, a person on 15%. One slip proves nothing; two are a reason, never proof. The code counts them in the flag `signs`, which is never shown.
+- **Signs.** At camp somebody may say something that is not quite right (`config.json`, `over.signs`). One who is over does it on 80% of evenings, a person on 15%. One slip proves nothing; two are a reason, never proof. The code counts them in the flag `signs`, which is never shown. `not`: people it does not fit; `only`: people it belongs to; `w`: weight, 1 if left out. Give a sign several versions rather than one that comes back.
 - **Take somebody aside**, once a night from the second. Asking costs trust, and makes anybody slip more on the evenings after: 90% for one who is over, 35% for a person. It is never a test. Putting them out may cost you a real person, and the others trust you less. A real person you put out can find you again, and is then often one over.
 - **Nights** that can lose somebody are 1.25 times as likely to while one over is in the car.
 - **The Narrows.** A trusted one over offers to hold the bridge in the same words as anybody, and more often lets go.

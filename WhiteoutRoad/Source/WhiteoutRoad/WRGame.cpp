@@ -970,8 +970,13 @@ TArray<FString> UWRGame::Signs()
 		for (const FWRJ& Sign : O[TEXT("signs")].Arr)
 		{
 			if (SignsUsed.Contains(Sign[TEXT("id")].S()) || Sign[TEXT("not")].Includes(Id)) { continue; }
-			Free.Add(&Sign);
-			if (!Pn.Flags.FindRef(TEXT("sign_") + Sign[TEXT("group")].S())) { Fresh.Add(&Sign); }
+			if (Sign[TEXT("only")].Truthy() && !Sign[TEXT("only")].Includes(Id)) { continue; }
+			const bool bFresh = !Pn.Flags.FindRef(TEXT("sign_") + Sign[TEXT("group")].S());
+			for (int32 k = FMath::Max(1, Sign[TEXT("w")].I()); k > 0; --k) // in the hat once for every point of weight
+			{
+				Free.Add(&Sign);
+				if (bFresh) { Fresh.Add(&Sign); }
+			}
 		}
 		const TArray<const FWRJ*>& Pool = Fresh.Num() ? Fresh : Free;
 		if (!Pool.Num()) { continue; }
