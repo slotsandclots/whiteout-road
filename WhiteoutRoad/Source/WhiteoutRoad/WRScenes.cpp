@@ -296,6 +296,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Shot.Pos = ScVec(V[TEXT("from")]); Shot.Look = ScVec(V[TEXT("look")]); Shot.FOV = ScNum(V, TEXT("fov"), 45.f);
 		Look.Voices.Add(V[TEXT("who")].S(), Shot);
 		if (V[TEXT("always")].B()) { Look.VoicesAlways.Add(V[TEXT("who")].S()); }
+		if (V[TEXT("pinned")].B()) { Look.VoicesPinned.Add(V[TEXT("who")].S()); }
 	}
 	const FWRJ& Snd = J[TEXT("sound")];
 	Look.Wind = ScNum(Snd, TEXT("wind"), 1.f);
