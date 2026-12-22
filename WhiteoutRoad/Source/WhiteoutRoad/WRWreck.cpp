@@ -260,6 +260,7 @@ USceneComponent* AWRDirector::AddRealVehicle(USceneComponent* Parent, const FStr
 		}
 		C->RegisterComponent(); // only now: a material changed on a mesh that is already drawn can race the renderer
 		if (bCaptureSeq) { SeqParts.Add(C); }
+		if (bCaptureParts) { WalkParts.Add(C); }
 	}
 	return G;
 }
@@ -313,6 +314,7 @@ void AWRDirector::AddRealRoadTile(USceneComponent* Parent, float X, float Y)
 	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	C->RegisterComponent();
 	if (bCaptureSeq) { SeqParts.Add(C); }
+	if (bCaptureParts) { WalkParts.Add(C); }
 }
 
 void AWRDirector::AddRealTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale)
@@ -340,6 +342,7 @@ void AWRDirector::AddRealTree(USceneComponent* Parent, const FVector& Loc, float
 	}
 	C->RegisterComponent();
 	if (bCaptureSeq) { SeqParts.Add(C); }
+	if (bCaptureParts) { WalkParts.Add(C); }
 }
 
 /** The snow of the clearing: drifts, lumps, and the footprints of everybody who came out of the bus. Shaped here, no asset. */
@@ -576,7 +579,7 @@ void AWRDirector::ReadyRealWreck()
 void AWRDirector::UseLook()
 {
 	if (!bRealWreck) { return; }
-	const bool bReal = bRealIntro || (IsRealStage(CurStage) && !bWalking); // the scavenging sites have no realistic look yet
+	const bool bReal = bRealIntro || (bWalking ? bSiteReal : IsRealStage(CurStage));
 	const FSceneLook* Look = bRealIntro ? nullptr : SceneLooks.Find(CurStage);
 	if (Moon)
 	{
@@ -586,7 +589,7 @@ void AWRDirector::UseLook()
 	bLookReal = bReal;
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr) { Cam->PostProcessSettings.AutoExposureBias = bReal ? (Look ? Look->Exposure : 0.9f) : 0.1f; }
 	if (RealStage) { RealStage->SetHiddenInGame(!(bRealIntro || CurStage == TEXT("bus_wreck")), true); }
-	ShowRealScene(bReal);
+	ShowRealScene(bReal && !bWalking);
 	if (USceneComponent* Old = StageRoots.FindRef(TEXT("bus_wreck"))) { Old->SetHiddenInGame(true, true); }
 	for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures)
 	{
@@ -836,7 +839,7 @@ void AWRDirector::TickCase()
 void AWRDirector::TickHolds()
 {
 	TickCase();
-	if (!bLookReal || !IsRealStage(CurStage) || RealLeavers.Num()) { return; }
+	if (!bLookReal || !IsRealStage(CurStage) || bWalking || RealLeavers.Num()) { return; }
 	for (const TPair<FString, TObjectPtr<USkeletalMeshComponent>>& P : RealBase)
 	{
 		const USceneComponent* Fig = Figures.FindRef(P.Key);

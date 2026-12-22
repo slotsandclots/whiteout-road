@@ -283,6 +283,7 @@ private:
 	FWRJ ScenesData;
 	TMap<FString, FSceneLook> SceneLooks;
 	TMap<FString, FString> OpeningStages;
+	TArray<TPair<FString, TObjectPtr<USkeletalMeshComponent>>> Bystanders;
 	TArray<FCarLamp> CarLamps;
 	TArray<FEmber> Embers;
 	TArray<FSeqWalker> SeqWalkers;
@@ -299,6 +300,17 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UStaticMesh> WallCard;
 	UPROPERTY(Transient) TObjectPtr<UStaticMesh> GableCard;
 	void MakeWalls();
+	/** What a wall is made of and what is in it. Kind: 0 logs, 1 boards, 2 brick, 3 plaster, 3.3 steel, 4 a lit room. */
+	struct FWallLook
+	{
+		float Kind = 1.f, Seed = 1.f, Lit = 0.f, Glow = 0.9f, Drift = 1.f, WinW = 90.f, WinH = 110.f, Sill = 100.f;
+		int32 Cols = 0, Rows = 0;
+		FLinearColor Tint = FLinearColor(0.2f, 0.2f, 0.2f), Trim = FLinearColor(0.10f, 0.09f, 0.08f);
+	};
+	void AddWall(USceneComponent* Parent, const FVector& At, const FRotator& Rot, float Wide, float High, const FWallLook& Look, bool bGable = false);
+	UStaticMeshComponent* AddSnowed(USceneComponent* Parent, const FVector& At, const FVector& Size, const FRotator& Rot = FRotator::ZeroRotator);
+	void AddBlock(USceneComponent* Parent, const FVector& At, const FVector& Size, const FWallLook& Look, float Cap);
+	void AddGable(USceneComponent* G, float Wide, float Deep, float High, float Rise, const FWallLook& Look);
 	void BuildHouse(USceneComponent* Parent, const FWRJ& J);
 	/** Where the car stands. A real one longer than a van stands further back, so that its front, and not its middle, stays clear of the people. */
 	FVector CarStand(const FWRStageDef& D) const;
@@ -433,13 +445,16 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> WalkLantern;
 	bool bWalking = false;
 	bool bCaptureParts = false;
+	/** The site being walked is built from the realistic parts. */
+	bool bSiteReal = false;
+	void AddRealPickup(USceneComponent* Grp, const FString& Kind, const FLinearColor& Col);
 	TArray<FBox2D> WalkBlocks;
 	TArray<FWalkPoint> WalkPoints;
 	TArray<FWalkPickup> WalkPickups;
 	TArray<int32> WalkCarried;
 	TArray<FVector2D> WalkTrail;
 	TArray<FString> WalkFollowers;
-	TMap<FString, float> WalkSteps;
+	TMap<FString, float> WalkSteps, WalkWeights;
 	FVector2D WalkPos = FVector2D::ZeroVector;
 	float WalkYaw = 0.f, WalkPitch = 0.f;
 	float WalkTimeLeft = 0.f, WalkTimeTotal = 1.f, WalkClock = 0.f, WalkBob = 0.f;

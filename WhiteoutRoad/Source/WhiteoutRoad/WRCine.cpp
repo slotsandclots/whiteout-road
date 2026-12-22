@@ -209,6 +209,8 @@ void AWRDirector::OnEndingReveal(int32 Block)
 				Fig.Value->SetRelativeLocationAndRotation(Stages[TEXT("coast")].Origin + FVector(1450, -140, 0), FRotator::ZeroRotator);
 				Fig.Value->SetRelativeScale3D(FVector(1.0));
 				Fig.Value->SetVisibility(true, true);
+				PlaceReal(Fig.Key, Fig.Value, INDEX_NONE); // out of the car seat and on their feet
+				UseLook();
 				FocusId = Fig.Key;
 			}
 		}

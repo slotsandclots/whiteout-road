@@ -330,6 +330,14 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 
 	for (const FWRJ& E : J[TEXT("buildings")].Arr) { BuildHouse(R, E); }
 
+	// ---------- people who only stand there
+	for (const FWRJ& E : J[TEXT("crowd")].Arr)
+	{
+		USceneComponent* G = AddGroup(R, FVector(E[TEXT("at")][0].N(), E[TEXT("at")][1].N(), 0), FRotator(0, ScNum(E, TEXT("yaw"), 0.f), 0));
+		const float Phase = 1.f + Bystanders.Num() * 1.9f;
+		if (USkeletalMeshComponent* Base = AddRealPerson(G, E[TEXT("who")].S(), Phase)) { Bystanders.Add({ Stage, Base }); }
+	}
+
 	// ---------- stones, bags
 	for (const FWRJ& E : J[TEXT("rocks")].Arr)
 	{
@@ -555,9 +563,9 @@ return float3(s * 3.6, pow(s, 2.1) * 2.1, pow(s, 4.0) * 0.9) * Glow;
 
 void AWRDirector::BuildSceneFire(USceneComponent* Parent, const FWRJ& J)
 {
-	USceneComponent* G = AddGroup(Parent, FVector(J[TEXT("at")][0].N(), J[TEXT("at")][1].N(), 0));
+	USceneComponent* G = AddGroup(Parent, FVector(J[TEXT("at")][0].N(), J[TEXT("at")][1].N(), ScNum(J, TEXT("z"), 0.f)));
 	const float Wide = ScNum(J, TEXT("logs"), 110.f), Cd = ScNum(J, TEXT("cd"), 22.f);
-	PlaceArtMesh(G, TEXT("campfire_logs"), FVector::ZeroVector, FRotator::ZeroRotator, Wide, false);
+	if (Wide > 60.f) { PlaceArtMesh(G, TEXT("campfire_logs"), FVector::ZeroVector, FRotator::ZeroRotator, Wide, false); } // a smaller one burns in a drum
 	// the coals, glowing between the logs
 	AddShape(G, Sphere, FVector(0, 0, 5), FRotator::ZeroRotator, FVector(Wide * 0.0055f, Wide * 0.0048f, 0.16f), FLinearColor(1.f, 0.16f, 0.02f) * 2.2f, true);
 
@@ -642,6 +650,12 @@ void AWRDirector::ShowRealScene(bool bReal)
 {
 	const bool bHere = bReal && !bRealIntro && RealSets.Contains(CurStage);
 	for (const TPair<FString, TObjectPtr<USceneComponent>>& S : RealSets) { if (S.Value) { S.Value->SetHiddenInGame(!(bHere && S.Key == CurStage), true); } }
+	// nobody pays for people who are not on show
+	for (const TPair<FString, TObjectPtr<USkeletalMeshComponent>>& B : Bystanders)
+	{
+		TArray<USceneComponent*> Parts; B.Value->GetChildrenComponents(true, Parts); Parts.Add(B.Value);
+		for (USceneComponent* P : Parts) { P->SetComponentTickEnabled(bHere && B.Key == CurStage); }
+	}
 	const FSceneLook Plain; // the wreck: its lamps as they were made
 	FSceneLook Look = bHere ? SceneLooks[CurStage] : Plain;
 	if (bHere && IsParked()) { Look.Lamps = 0.f; Look.Cabin *= 0.6f; }

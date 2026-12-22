@@ -54,7 +54,7 @@ namespace
 	}
 
 #if WITH_EDITOR
-	// p is the place on the wall in cm, from its lower left corner. K: 0 logs, 1 boards, 2 brick, 3 plaster, 4 the lit room behind an open door
+	// p is the place on the wall in cm, from its lower left corner. K: 0 logs, 1 boards, 2 brick, 3 plaster, 3.3 painted steel, 4 the lit room behind an open door
 	const TCHAR* BdShared = TEXT(R"(
 struct FWall
 {
@@ -65,6 +65,7 @@ struct FWall
 		if (K < 0.5) { float f = frac(p.y / 23.0) * 2.0 - 1.0; return 9.0 * sqrt(saturate(1.0 - f * f)) + 0.7 * n(float2(p.x / 30.0, p.y / 1.6) + S); }
 		if (K < 1.5) { float f = frac(p.y / 13.0); return 2.2 * (1.0 - f) * saturate(f * 14.0) + 0.25 * n(float2(p.x / 26.0, p.y / 0.9) + S); }
 		if (K < 2.5) { float w = floor(p.y / 7.5); float2 b = float2(frac(p.x / 21.5 + 0.5 * fmod(w, 2.0)) * 21.5, frac(p.y / 7.5) * 7.5); float e = min(min(b.x, 21.5 - b.x), min(b.y, 7.5 - b.y)); return 0.9 * saturate(e / 0.9) + 0.35 * n(p / 2.3 + S); }
+		if (K > 3.2) { float2 b = float2(frac(p.x / 122.0) * 122.0, frac(p.y / 91.0) * 91.0); return 0.5 * saturate(min(b.x, b.y) / 0.8) + 0.5 * n(p / 60.0 + S); }
 		return 0.5 * n(p / 7.0 + S) + 0.2 * n(p / 1.7 + S);
 	}
 	// x, y inside the window, z which one, w 1 where there is a window at all
@@ -100,7 +101,15 @@ float close = saturate(1.6 - px / 5.0);
 if (Kind < 0.5) { float f = frac(p.y / 23.0) * 2.0 - 1.0; float s = W.r(float2(floor(p.y / 23.0), Seed)); c *= (0.65 + 0.6 * s) * lerp(0.72, 0.25 + 0.75 * sqrt(saturate(1.0 - f * f)), close) * (0.7 + 0.5 * W.n(float2(p.x / 55.0, p.y / 2.2) + Seed)); }
 else if (Kind < 1.5) { float f = frac(p.y / 13.0); float s = W.r(float2(floor(p.y / 13.0), floor(p.x / 240.0 + W.r(float2(floor(p.y / 13.0), 3.0))) + Seed)); c *= (0.82 + 0.3 * s) * lerp(0.93, saturate(f * 9.0) * 0.75 + 0.25, close) * (0.75 + 0.4 * W.n(float2(p.x / 40.0, p.y / 3.0) + Seed)); }
 else if (Kind < 2.5) { float t = floor(p.y / 7.5); float x = p.x / 21.5 + 0.5 * fmod(t, 2.0); float2 b = float2(frac(x) * 21.5, frac(p.y / 7.5) * 7.5); float e = min(min(b.x, 21.5 - b.x), min(b.y, 7.5 - b.y)); c *= 0.6 + 0.7 * W.r(float2(floor(x), t + Seed)); c = lerp(c, float3(0.16, 0.15, 0.14), (e < 0.6 ? 0.8 : 0.0) * close + 0.15 * (1.0 - close)); }
-else { c *= 0.75 + 0.35 * W.n(p / 60.0 + Seed); }
+else if (Kind < 3.2) { c *= 0.75 + 0.35 * W.n(p / 60.0 + Seed); }
+else
+{
+	// rust runs down from the seams between the plates
+	float2 b = float2(frac(p.x / 122.0) * 122.0, frac(p.y / 91.0) * 91.0);
+	float run = saturate(W.n(float2(p.x / 4.0, floor(p.y / 91.0) * 5.0 + Seed)) * 1.7 - 0.95) * saturate(1.0 - (91.0 - b.y) / 70.0);
+	c *= 0.86 + 0.2 * W.n(p / 45.0 + Seed);
+	c = lerp(c, float3(0.13, 0.045, 0.015), saturate(run + (min(b.x, b.y) < 1.0 ? 0.35 * close : 0.0)));
+}
 // years of weather: streaks from above, damp from below
 c *= 0.72 + 0.4 * W.n(float2(p.x / 17.0, p.y / 190.0) + Seed * 3.0);
 c *= lerp(0.6, 1.0, saturate(p.y / 90.0));
@@ -129,7 +138,7 @@ if (w.w > 0.5)
 	}
 }
 // snow: on the sills, blown against the wall, and lying at its foot
-float drift = 16.0 + 34.0 * W.n(float2(p.x / 95.0, Seed)) + 6.0 * W.n(p / 9.0);
+float drift = Drift * (16.0 + 34.0 * W.n(float2(p.x / 95.0, Seed)) + 6.0 * W.n(p / 9.0)) - 1.0;
 float snow = saturate((drift - p.y) / 5.0);
 if (G.x > 0.5 && abs(w.x) < hw + 8.0 && w.y > -7.0 && w.y < 4.0 + 5.0 * W.n(float2(p.x / 11.0, Seed))) { snow = 1.0; }
 snow = max(snow, saturate((W.n(p / 34.0 + Seed) * 0.6 + W.n(p / 7.0) * 0.4 - 0.70) * 5.0) * 0.22 * (w.w > 0.5 ? 0.3 : 1.0));
@@ -138,7 +147,7 @@ return float4(lerp(c, float3(0.62, 0.67, 0.75), snow), 0.0);
 )");
 	const TCHAR* BdNormal = TEXT(R"(
 if (Kind > 3.5 || w.w > 0.5) return float3(0, 0, 1);
-if (p.y < 16.0 + 34.0 * W.n(float2(p.x / 95.0, Seed)) + 6.0 * W.n(p / 9.0)) return float3(0, 0, 1); // under the drift
+if (p.y < Drift * (16.0 + 34.0 * W.n(float2(p.x / 95.0, Seed)) + 6.0 * W.n(p / 9.0))) return float3(0, 0, 1); // under the drift
 if (G.x > 0.5 && G.y > 0.5 && abs(w.x) < WinW * 0.5 + 9.0 && w.y > -7.0 && w.y < WinH + 9.0) return float3(0, 0, 1);
 float e = max(0.6, px);
 float a = W.h(p, Kind, Seed);
@@ -164,7 +173,7 @@ void AWRDirector::MakeWalls()
 	const auto Scalar = [&](const TCHAR* Name, float Value) { UMaterialExpressionScalarParameter* P = NewObject<UMaterialExpressionScalarParameter>(M); P->ParameterName = Name; P->DefaultValue = Value; Add(P); In.Add({ Name, P }); };
 	const auto Vector = [&](const TCHAR* Name) { UMaterialExpressionVectorParameter* P = NewObject<UMaterialExpressionVectorParameter>(M); P->ParameterName = Name; P->DefaultValue = FLinearColor(0.2f, 0.2f, 0.2f); Add(P); In.Add({ Name, P }); };
 	Scalar(TEXT("Kind"), 0.f); Scalar(TEXT("Wide"), 100.f); Scalar(TEXT("High"), 100.f); Scalar(TEXT("Seed"), 1.f); Scalar(TEXT("Lit"), 0.f);
-	Scalar(TEXT("Cols"), 0.f); Scalar(TEXT("Rows"), 0.f); Scalar(TEXT("WinW"), 90.f); Scalar(TEXT("WinH"), 120.f); Scalar(TEXT("Sill"), 95.f);
+	Scalar(TEXT("Cols"), 0.f); Scalar(TEXT("Rows"), 0.f); Scalar(TEXT("WinW"), 90.f); Scalar(TEXT("WinH"), 120.f); Scalar(TEXT("Sill"), 95.f); Scalar(TEXT("Drift"), 1.f);
 	Vector(TEXT("Tint")); Vector(TEXT("Trim"));
 	const auto Node = [&](const FString& Code, ECustomMaterialOutputType Type, const TArray<FPlug>& From)
 	{
@@ -189,73 +198,115 @@ void AWRDirector::MakeWalls()
 #endif
 }
 
+void AWRDirector::AddWall(USceneComponent* Parent, const FVector& At, const FRotator& Rot, float Wide, float High, const FWallLook& Look, bool bGable)
+{
+	MakeWalls();
+	if (!WallMat || !WallCard || !GableCard) { return; }
+	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+	C->SetMobility(EComponentMobility::Movable);
+	C->SetupAttachment(Parent);
+	C->SetStaticMesh(bGable ? GableCard : WallCard);
+	C->bDisallowNanite = true;
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->SetCastShadow(false); // what stands behind it does
+	C->SetRelativeLocationAndRotation(At, Rot);
+	C->SetRelativeScale3D(FVector(1.0, Wide / 100.0, High / 100.0));
+	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(WallMat, this);
+	Mid->SetScalarParameterValue(TEXT("Kind"), Look.Kind);
+	Mid->SetScalarParameterValue(TEXT("Wide"), Wide);
+	Mid->SetScalarParameterValue(TEXT("High"), High);
+	Mid->SetScalarParameterValue(TEXT("Seed"), Look.Seed);
+	Mid->SetScalarParameterValue(TEXT("Lit"), Look.Lit);
+	Mid->SetScalarParameterValue(TEXT("Glow"), Look.Glow);
+	Mid->SetScalarParameterValue(TEXT("Drift"), Look.Drift);
+	Mid->SetScalarParameterValue(TEXT("Cols"), (float)Look.Cols);
+	Mid->SetScalarParameterValue(TEXT("Rows"), (float)Look.Rows);
+	Mid->SetScalarParameterValue(TEXT("WinW"), Look.WinW);
+	Mid->SetScalarParameterValue(TEXT("WinH"), Look.WinH);
+	Mid->SetScalarParameterValue(TEXT("Sill"), Look.Sill);
+	Mid->SetVectorParameterValue(TEXT("Tint"), Look.Tint);
+	Mid->SetVectorParameterValue(TEXT("Trim"), Look.Trim);
+	C->SetMaterial(0, Mid);
+	C->RegisterComponent();
+	if (bCaptureParts) { WalkParts.Add(C); }
+	if (bCaptureSeq) { SeqParts.Add(C); }
+}
+
+UStaticMeshComponent* AWRDirector::AddSnowed(USceneComponent* Parent, const FVector& At, const FVector& Size, const FRotator& Rot)
+{
+	UStaticMeshComponent* C = Box(Parent, At, Size, FLinearColor(0.8f, 0.84f, 0.92f), Rot);
+	ApplyArtSurface(C, TEXT("snow_ground"), 2.f);
+	return C;
+}
+
+/** Four walls round a dark core, with snow on top. At is the middle of its foot. Windows are on every side that is long enough for them. */
+void AWRDirector::AddBlock(USceneComponent* Parent, const FVector& At, const FVector& Size, const FWallLook& Look, float Cap)
+{
+	Box(Parent, At + FVector(0, 0, Size.Z * 0.5f), FVector(FMath::Max(2.0, Size.X - 1.0), FMath::Max(2.0, Size.Y - 1.0), Size.Z), FLinearColor(0.02f, 0.02f, 0.02f));
+	for (int32 k = 0; k < 4; ++k)
+	{
+		const FRotator Rot(0, 90.f * k, 0);
+		const float Deep = (k % 2) ? Size.Y : Size.X, Wide = (k % 2) ? Size.X : Size.Y;
+		FWallLook Side = Look;
+		Side.Seed += 1.3f * k;
+		if (Wide < 280.f) { Side.Cols = 0; } else if (Look.Cols) { Side.Cols = FMath::Max(1, FMath::RoundToInt32(Wide / 260.f)); }
+		AddWall(Parent, At + Rot.RotateVector(FVector(Deep * 0.5f + 0.5f, 0, 0)), Rot, Wide, Size.Z, Side);
+	}
+	if (Cap > 0.f) { AddSnowed(Parent, At + FVector(0, 0, Size.Z + Cap * 0.5f), FVector(Size.X + 5.f, Size.Y + 5.f, Cap)); }
+}
+
+/** A pitched roof with snow on it. X runs from eaves to eaves, the ridge along Y. */
+void AWRDirector::AddGable(USceneComponent* G, float Wide, float Deep, float High, float Rise, const FWallLook& Look)
+{
+	const float Half = Deep * 0.5f + 55.f, Slope = FMath::RadiansToDegrees(FMath::Atan2(Rise, Deep * 0.5f));
+	const float Long = Half / FMath::Cos(FMath::DegreesToRadians(Slope));
+	for (int32 s = -1; s <= 1; s += 2)
+	{
+		const FVector Mid(s * Half * 0.5f, 0, High + Rise - Rise / (Deep * 0.5f) * Half * 0.5f);
+		Box(G, Mid + FVector(0, 0, 4), FVector(Long, Wide + 90.f, 9), Look.Trim, FRotator(-s * Slope, 0, 0));
+		AddSnowed(G, Mid + FVector(0, 0, 22), FVector(Long + 8.f, Wide + 98.f, 28), FRotator(-s * Slope, 0, 0));
+		FWallLook End = Look;
+		End.Cols = 0; End.Drift = 0.f; End.Seed += 5.f + s;
+		AddWall(G, FVector(0, s * Wide * 0.5f, High), FRotator(0, s * 90.f, 0), Deep, Rise, End, true);
+	}
+}
+
 void AWRDirector::BuildHouse(USceneComponent* Parent, const FWRJ& J)
 {
 	MakeWalls();
 	if (!WallMat || !WallCard || !GableCard) { return; }
 	// X is the way the house faces, Y along its front; it stands on Z 0
-	USceneComponent* G = AddGroup(Parent, FVector(J[TEXT("at")][0].N(), J[TEXT("at")][1].N(), 0), FRotator(0, BdNum(J, TEXT("yaw"), 0.f), 0));
+	USceneComponent* G = AddGroup(Parent, FVector(J[TEXT("at")][0].N(), J[TEXT("at")][1].N(), BdNum(J, TEXT("z"), 0.f)), FRotator(0, BdNum(J, TEXT("yaw"), 0.f), 0));
 	const float W = J[TEXT("size")][0].N(), D = J[TEXT("size")][1].N(), H = J[TEXT("size")][2].N();
 	const FString& Of = J[TEXT("of")].S();
-	const float Kind = Of == TEXT("logs") ? 0.f : Of == TEXT("boards") ? 1.f : Of == TEXT("brick") ? 2.f : 3.f;
 	const FWRJ& Tint = J[TEXT("color")]; const FWRJ& Trim = J[TEXT("trim")]; const FWRJ& Win = J[TEXT("windows")];
 	const FLinearColor Wood = Trim.Len() == 3 ? FLinearColor(Trim[0].N(), Trim[1].N(), Trim[2].N()) : FLinearColor(0.10f, 0.09f, 0.08f);
-	const float Seed = BdNum(J, TEXT("seed"), 1.f), Glow = BdNum(J, TEXT("glow"), 0.9f);
-
-	const auto Wall = [&](const FVector& At, float Yaw, float Wide, float High, bool bWindows, float Shift, float OfKind, UStaticMesh* Mesh)
+	FWallLook Look;
+	Look.Kind = Of == TEXT("logs") ? 0.f : Of == TEXT("boards") ? 1.f : Of == TEXT("brick") ? 2.f : Of == TEXT("steel") ? 3.3f : 3.f;
+	Look.Tint = FLinearColor(Tint[0].N(), Tint[1].N(), Tint[2].N());
+	Look.Trim = Wood;
+	Look.Seed = BdNum(J, TEXT("seed"), 1.f); Look.Lit = BdNum(J, TEXT("lit"), 0.f); Look.Glow = BdNum(J, TEXT("glow"), 0.9f); Look.Drift = BdNum(J, TEXT("drift"), 1.f);
+	const auto Wall = [&](const FVector& At, float Yaw, float Wide, float High, float Shift, bool bWindows)
 	{
-		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
-		C->SetMobility(EComponentMobility::Movable);
-		C->SetupAttachment(G);
-		C->SetStaticMesh(Mesh);
-		C->bDisallowNanite = true;
-		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		C->SetCastShadow(false); // the core does
-		C->SetRelativeLocationAndRotation(At, FRotator(0, Yaw, 0));
-		C->SetRelativeScale3D(FVector(1.0, Wide / 100.0, High / 100.0));
-		UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(WallMat, this);
-		Mid->SetScalarParameterValue(TEXT("Kind"), OfKind);
-		Mid->SetScalarParameterValue(TEXT("Wide"), Wide);
-		Mid->SetScalarParameterValue(TEXT("High"), High);
-		Mid->SetScalarParameterValue(TEXT("Seed"), Seed + Shift);
-		Mid->SetScalarParameterValue(TEXT("Lit"), BdNum(J, TEXT("lit"), 0.f));
-		Mid->SetScalarParameterValue(TEXT("Glow"), Glow);
-		if (bWindows && Win.Len() >= 5)
-		{
-			Mid->SetScalarParameterValue(TEXT("Cols"), Win[0].N());
-			Mid->SetScalarParameterValue(TEXT("Rows"), Win[1].N());
-			Mid->SetScalarParameterValue(TEXT("WinW"), Win[2].N());
-			Mid->SetScalarParameterValue(TEXT("WinH"), Win[3].N());
-			Mid->SetScalarParameterValue(TEXT("Sill"), Win[4].N());
-		}
-		Mid->SetVectorParameterValue(TEXT("Tint"), FLinearColor(Tint[0].N(), Tint[1].N(), Tint[2].N()));
-		Mid->SetVectorParameterValue(TEXT("Trim"), Wood);
-		C->SetMaterial(0, Mid);
-		C->RegisterComponent();
+		FWallLook Side = Look;
+		Side.Seed += Shift;
+		if (bWindows && Win.Len() >= 5) { Side.Cols = Win[0].I(); Side.Rows = Win[1].I(); Side.WinW = Win[2].N(); Side.WinH = Win[3].N(); Side.Sill = Win[4].N(); }
+		AddWall(G, At, FRotator(0, Yaw, 0), Wide, High, Side);
 	};
 	const auto Beam = [&](const FVector& At, const FVector& Size, const FRotator& Rot = FRotator::ZeroRotator) { Box(G, At, Size, Wood, Rot); };
-	const auto Snowed = [&](const FVector& At, const FVector& Size, const FRotator& Rot = FRotator::ZeroRotator) { ApplyArtSurface(Box(G, At, Size, FLinearColor(0.8f, 0.84f, 0.92f), Rot), TEXT("snow_ground"), 2.f); };
+	const auto Snowed = [&](const FVector& At, const FVector& Size, const FRotator& Rot = FRotator::ZeroRotator) { AddSnowed(G, At, Size, Rot); };
 
 	Box(G, FVector(0, 0, H * 0.5f - 2.f), FVector(D - 6.f, W - 6.f, H), FLinearColor(0.02f, 0.02f, 0.02f));
-	Wall(FVector(D * 0.5f, 0, 0), 0.f, W, H, true, 0.f, Kind, WallCard);
-	Wall(FVector(-D * 0.5f, 0, 0), 180.f, W, H, false, 1.3f, Kind, WallCard);
-	Wall(FVector(0, W * 0.5f, 0), 90.f, D, H, false, 2.6f, Kind, WallCard);
-	Wall(FVector(0, -W * 0.5f, 0), -90.f, D, H, false, 3.9f, Kind, WallCard);
-	for (int32 sx = -1; sx <= 1; sx += 2) { for (int32 sy = -1; sy <= 1; sy += 2) { Beam(FVector(sx * D * 0.5f, sy * W * 0.5f, H * 0.5f), Kind < 0.5f ? FVector(24, 24, H) : FVector(12, 12, H)); } }
+	Wall(FVector(D * 0.5f, 0, 0), 0.f, W, H, 0.f, true);
+	Wall(FVector(-D * 0.5f, 0, 0), 180.f, W, H, 1.3f, false);
+	Wall(FVector(0, W * 0.5f, 0), 90.f, D, H, 2.6f, false);
+	Wall(FVector(0, -W * 0.5f, 0), -90.f, D, H, 3.9f, false);
+	for (int32 sx = -1; sx <= 1; sx += 2) { for (int32 sy = -1; sy <= 1; sy += 2) { Beam(FVector(sx * D * 0.5f, sy * W * 0.5f, H * 0.5f), Look.Kind < 0.5f ? FVector(24, 24, H) : FVector(12, 12, H)); } }
 
 	const float Rise = BdNum(J, TEXT("gable"), 0.f);
 	if (Rise > 0.f)
 	{
-		// the ridge runs along the front, so the front looks at the eaves
-		const float Half = D * 0.5f + 55.f, Slope = FMath::RadiansToDegrees(FMath::Atan2(Rise, D * 0.5f));
-		const float Long = Half / FMath::Cos(FMath::DegreesToRadians(Slope));
-		for (int32 s = -1; s <= 1; s += 2)
-		{
-			const FVector Mid(s * Half * 0.5f, 0, H + Rise - Rise / (D * 0.5f) * Half * 0.5f);
-			Beam(Mid + FVector(0, 0, 4), FVector(Long, W + 90.f, 9), FRotator(-s * Slope, 0, 0));
-			Snowed(Mid + FVector(0, 0, 22), FVector(Long + 8.f, W + 98.f, 28), FRotator(-s * Slope, 0, 0));
-			Wall(FVector(0, s * W * 0.5f, H), s * 90.f, D, Rise, false, 5.f + s, Kind, GableCard);
-		}
+		AddGable(G, W, D, H, Rise, Look); // the ridge runs along the front, so the front looks at the eaves
 		if (J.Has(TEXT("chimney"))) { Box(G, FVector(-D * 0.18f, W * 0.28f, H + Rise + 20.f), FVector(62, 62, 150), FLinearColor(0.09f, 0.07f, 0.06f)); Snowed(FVector(-D * 0.18f, W * 0.28f, H + Rise + 100.f), FVector(70, 70, 14)); }
 	}
 	else
@@ -269,7 +320,7 @@ void AWRDirector::BuildHouse(USceneComponent* Parent, const FWRJ& J)
 		const FWRJ& Door = J[TEXT("door")];
 		const float Y = BdNum(Door, TEXT("y"), 0.f), Dw = 104.f, Dh = 212.f, X = D * 0.5f;
 		const bool bOpen = Door[TEXT("open")].B();
-		if (bOpen) { Wall(FVector(X + 2.f, Y, 6), 0.f, Dw, Dh, false, 7.f, 4.f, WallCard); }
+		if (bOpen) { FWallLook Inside = Look; Inside.Kind = 4.f; AddWall(G, FVector(X + 2.f, Y, 6), FRotator::ZeroRotator, Dw, Dh, Inside); }
 		else { Box(G, FVector(X + 1.f, Y, 6 + Dh * 0.5f), FVector(5, Dw, Dh), Wood * 0.8f); }
 		for (int32 s = -1; s <= 1; s += 2) { Beam(FVector(X + 4.f, Y + s * (Dw * 0.5f + 6.f), Dh * 0.5f + 6.f), FVector(16, 12, Dh + 12.f)); }
 		Beam(FVector(X + 4.f, Y, Dh + 12.f), FVector(16, Dw + 36.f, 14));
