@@ -28,10 +28,10 @@ class Coat:
         k=np.clip((hip+(.13 if WHO=='mara' else .10)-A[:,2])/(.13 if WHO=='mara' else .22),0,1)*(np.abs(A[:,0])<.36)*(1-np.clip(os_*2,0,1)); k=k*k*(3-2*k); L=slice(NS,NS+NP); WL=W[L].copy()
         for a_ in('_l','_r'): WL[:,bi('thigh'+a_)]+=WL[:,bi('calf'+a_)]; WL[:,bi('calf'+a_)]=0      # a skirt doesn't bend at the knee
         wl=smooth_weights(R,*((40,.045) if WHO=='mara' else (90,.105)),cKDTree(V[L]),WL)
-        h_=np.clip(.5+R[:,0]/.15,0,1); h_=h_*h_*(3-2*h_); lg=[wl[:,bi('thigh'+a_)]+sum(wl[:,bi('thigh_twist_0%d%s'%(i_,a_))] for i_ in(1,2)) for a_ in('_l','_r')]; g_=np.clip((hip-.02-A[:,2])/.12,0,1)[:,None]; tot=lg[0]+lg[1]; wl=wl*(1-g_); tot=tot*(1-g_[:,0])+g_[:,0]      # between the legs the cloth changes over evenly from one to the other, or it tears behind the knee
+        h_=np.clip(.5+R[:,0]/(.32 if WHO=='dale' else .15),0,1); h_=h_*h_*(3-2*h_); lg=[wl[:,bi('thigh'+a_)]+sum(wl[:,bi('thigh_twist_0%d%s'%(i_,a_))] for i_ in(1,2)) for a_ in('_l','_r')]; g_=np.clip((hip-.02-A[:,2])/.12,0,1)[:,None]; tot=lg[0]+lg[1]; wl=wl*(1-g_); tot=tot*(1-g_[:,0])+g_[:,0]      # between the legs the cloth changes over evenly from one to the other, or it tears behind the knee
         for a_ in('_l','_r'):
             for b_ in('thigh','thigh_twist_01','thigh_twist_02'): wl[:,bi(b_+a_)]=0
-        cf=.85*np.clip((B[bi('calf_l')][2,3]+(.10 if WHO=='irene' else .035)-A[:,2])/.13,0,1); cf=cf*cf*(3-2*cf)*np.clip(.45-R[:,1]/.12,.3,1)          # a coat past the knee hangs down from it when seated
+        cf=(1. if WHO=='irene' else .85)*np.clip((B[bi('calf_l')][2,3]+(.150 if WHO=='irene' else .035)-A[:,2])/.13,0,1); cf=cf*cf*(3-2*cf)*np.clip((.9 if WHO=='irene' else .45)-R[:,1]/.12,.3,1)          # a coat past the knee hangs down from it when seated
         for a_,q_ in(('_l',h_),('_r',1-h_)): wl[:,bi('thigh'+a_)]=tot*q_*(1-cf); wl[:,bi('calf'+a_)]=tot*q_*cf
         s.w=w*(1-k[:,None])+wl*k[:,None]       # the skirt of a long coat goes with the legs
         if WHO=='irene':      # her arms came out of the sleeves while the coat fell: below the shoulder the sleeve follows the arm from its start shape, with folds of its own
