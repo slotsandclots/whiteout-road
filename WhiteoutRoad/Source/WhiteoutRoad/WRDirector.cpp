@@ -296,6 +296,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	SetWeatherLook();
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
+	UpdateSupplies();
 
 	// a moment that is over leaves the set on the cut, or in the black between two places (ApplyStage)
 	const bool bOver = !PropsEvent.IsEmpty() && (!Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent);
@@ -812,6 +813,7 @@ void AWRDirector::BuildFigures()
 
 void AWRDirector::BuildCar(const FString& CarId)
 {
+	ClearSupplies(); // before the realistic car goes: some of them hang on it
 	for (USceneComponent* C : CarParts) { if (C) { C->DestroyComponent(); } }
 	CarParts.Reset();
 	CarSeats.Reset();

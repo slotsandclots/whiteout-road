@@ -455,6 +455,11 @@ private:
 	struct FCarLamp { TWeakObjectPtr<UPointLightComponent> Light; float Base = 0.f; bool bCabin = false; bool bShadow = false; };
 	struct FEmber { TWeakObjectPtr<UStaticMeshComponent> Dot; FVector From; float Phase = 0.f, Life = 1.f; };
 	FWRJ ScenesData;
+	FWRJ SuppliesData;
+	bool bSuppliesLoaded = false;
+	/** What the supplies on the car were last built for: the car, its look and every count. */
+	FString SupplyKey;
+	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> SupplyParts;
 	TMap<FString, FSceneLook> SceneLooks;
 	TMap<FString, FString> OpeningStages;
 	TArray<TPair<FString, TObjectPtr<USkeletalMeshComponent>>> Bystanders;
@@ -798,6 +803,10 @@ private:
 	void BuildStages();
 	void BuildFigures();
 	void BuildCar(const FString& CarId);
+	/** The stock, seen on the car: tins, bottles, cans, doses and parts (WRSupplies.cpp, data/supplies.json). */
+	void UpdateSupplies();
+	void ClearSupplies();
+	void BuildSupplyArea(USceneComponent* Parent, const FWRJ& Areas);
 	void BuildSnow();
 
 	void OnScreenChanged(bool bImmediate);
