@@ -288,6 +288,18 @@ M['kid_cold'] = dict(length=1.8, loop=True, tracks=dict(
     handL=still(1.8, -16, 20, 116), elbowL=still(1.8, 26, 16, 108), handR=still(1.8, 16, 23, 110), elbowR=still(1.8, -26, 16, 104)))
 # One hand on the marker post, which is on her left. Looks straight at whoever is there. Holds.
 M['kid_post'] = dict(length=2.0, tracks=dict(hips=still(2, 2, 0, 94.5), tilt=still(2, 2), head=key((0, 4, 0), (0.8, -4, 0), (2, -4, 0)), bend=still(2, 5), handL=key((0, 24, 4, 92), (0.7, 34, 8, 112), (2, 34, 8, 112)), elbowL=key((0, 40, -30, 108), (0.7, 44, -14, 104), (2, 44, -14, 104)), handR=still(2, -22, 6, 88)))
+# Sitting in the snow against a marker post, knees drawn up, arms round them, the head down between. Holds.
+SAT = dict(hips=(0, 0, 17), lean=(-4,), bend=(26,), footL=(10, 47, 9), footR=(-10, 45, 9), kneeL=(13, 44, 70), kneeR=(-13, 42, 70))
+ROUND = dict(handL=(-3, 45, 38), elbowL=(33, 26, 38), handR=(4, 47, 34), elbowR=(-33, 26, 36))
+M['sit_post'] = dict(length=2.0, tracks=dict({k: still(2, *v) for k, v in {**SAT, **ROUND}.items()}, head=still(2, 38, 4)))
+# The same; then the face comes up, and one hand against the light. Holds.
+M['sit_post_hand'] = dict(length=4.0, tracks=dict({k: still(4, *v) for k, v in {**SAT, 'handL': ROUND['handL'], 'elbowL': ROUND['elbowL']}.items()},
+    head=key((0, 38, 4), (0.8, 36, 4), (2.0, 2, -4), (4, 0, -4)),
+    handR=key((0, 4, 47, 34), (1.2, 0, 46, 42), (2.2, -16, 44, 74), (3.0, -18, 40, 94), (4, -18, 40, 95)), elbowR=key((0, -33, 26, 36), (1.2, -34, 26, 40), (3.0, -38, 22, 62), (4, -38, 22, 63))))
+# Both hands at a post in front, tying something to it at the height of the ribs. A loop.
+M['tie_bag'] = dict(length=2.4, loop=True, tracks=dict(bend=still(2.4, 16), lean=still(2.4, 5), head=key((0, 30, 0), (1.2, 32, 4), (2.4, 30, 0)),
+    handL=key((0, 7, 38, 100), (0.6, 13, 34, 103), (1.2, 5, 40, 98), (1.8, 11, 36, 101), (2.4, 7, 38, 100)), elbowL=still(2.4, 38, 8, 94),
+    handR=key((0, -7, 38, 99), (0.6, -4, 41, 97), (1.2, -13, 34, 103), (1.8, -6, 40, 98), (2.4, -7, 38, 99)), elbowR=still(2.4, -38, 8, 94)))
 # On her toes at a car window, both mittens on the sill. Counts along the seats, wipes her breath off with a sleeve, counts again.
 M['kid_count'] = dict(length=8.0, tracks=dict(
     hips=key((0, 0, -2, 94), (0.7, 0, -1, 104), (7.2, 0, -1, 104), (8, 0, -3, 95)), lean=still(8, 4), bend=still(8, 6), soleL=key((0, 0), (0.7, 34), (7.2, 34), (8, 0)), soleR=key((0, 0), (0.7, 34), (7.2, 34), (8, 0)),
