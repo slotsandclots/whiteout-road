@@ -62,7 +62,39 @@ void AWRDirector::UpdateAudio()
 	const FSceneLook* Here = RealSets.Contains(Stage) ? SceneLooks.Find(Stage) : nullptr;
 	const float Indoors = Here ? Here->Wind : 1.f;
 	const FWRJ& Ev = bEnding ? FWRJ::Null() : SoundEvent();
-	SoundPlace = Ev.Has(TEXT("place")) ? Ev[TEXT("place")].S() : (bInCar ? FString(TEXT("car")) : Stage);
+	// the event's own cues: once when it begins, and those of the choice that was made
+	const bool bChosen = S.Choices.Num() <= 1;
+	const FString Page = Ev.IsNull() ? FString() : Game->GetSeenEvents().Last() + TEXT("/") + (bChosen ? LastChoice : FString());
+	const bool bAlone = Game->GetPresentCompanions().Num() == 0;
+	const auto Line = [bAlone](const FWRJ& J, const TCHAR* Key) { return bAlone && J.Has(TEXT("alone")) ? J[TEXT("alone")].S() : J[Key].S(); };
+	if (Page != SoundPage)
+	{
+		SoundPage = Page; SoundCues.Reset(); SoundClock = 0.f; bHushHeard = false;
+		for (FLoopSaid& Q : LoopSaid) { Q = FLoopSaid(); }
+		const FWRJ& Cues = bChosen ? Ev[TEXT("choices")][LastChoice] : Ev[TEXT("cues")];
+		for (const FWRJ& C : Cues.Arr)
+		{
+			FSoundCue Q;
+			Q.At = SndNum(C, TEXT("at"), 0.f); Q.Vol = SndNum(C, TEXT("vol"), 1.f); Q.Side = SndNum(C, TEXT("side"), 0.f); Q.Hold = SndNum(C, TEXT("hold"), 0.f);
+			for (int32 i = 0; i < 4; ++i) { if (C[TEXT("loop")].S() == LoopNames[i]) { Q.Loop = i; } }
+			Q.On = Line(C, TEXT("on")); Q.bEnd = C[TEXT("end")].B(); Q.bBare = C[TEXT("bare")].B();
+			Q.Sound = C[TEXT("sound")].S().IsEmpty() ? FName(NAME_None) : FName(*C[TEXT("sound")].S());
+			SoundCues.Add(Q);
+		}
+	}
+	if (!Seq.IsValid())
+	{
+		// what has changed for good by the time the text begins: these wait for the acted scene, and then hold
+		for (int32 i = SoundCues.Num() - 1; i >= 0; --i)
+		{
+			const FSoundCue Q = SoundCues[i];
+			if (Q.Loop < 0 || !Q.On.IsEmpty() || Q.At > 0.f) { continue; }
+			LoopSaid[Q.Loop].bSaid = true; LoopSaid[Q.Loop].Name = Q.Sound; LoopSaid[Q.Loop].Vol = Q.Vol;
+			SoundCues.RemoveAt(i);
+		}
+	}
+	const FString After = bChosen && !Seq.IsValid() ? Ev[TEXT("after")][LastChoice].S() : FString();
+	SoundPlace = !After.IsEmpty() ? After : Ev.Has(TEXT("place")) ? Ev[TEXT("place")].S() : (bInCar ? FString(TEXT("car")) : Stage);
 	const FWRJ& Place = SoundData[TEXT("places")][SoundPlace];
 
 	// the storm: outside as it is, from inside a car through its body, and in a room as much as the room lets in
@@ -99,58 +131,49 @@ void AWRDirector::UpdateAudio()
 	Ask(Place); // the place may ask for something else
 
 	// something frightening: the storm is taken away. No drum, no chord; what is left is the people in the picture and how quiet it is
-	bHush = !bEnding && (bTense || (Ev[TEXT("hush")].B() && S.Choices.Num() > 1));
+	// It begins with the line that says so, not with the page, or the page itself would be the warning
+	const FWRJ& Quiet = Ev[TEXT("quiet")];
+	HushOn = Quiet.IsNull() ? FString() : Line(Quiet, TEXT("on"));
+	bHush = !bEnding && (bTense || (!Quiet.IsNull() && !bChosen)) && (HushOn.IsEmpty() || bHushHeard);
 	if (bHush)
 	{
 		const float Hush = Tune(TEXT("sound.hush"), 0.85f), Heart = Tune(TEXT("sound.heart"), 0.f);
 		L[Wind].Vol *= FMath::Square(1.f - Hush);
 		if (!bDriving && !Place.Has(TEXT("bed"))) { L[Bed].Vol *= 1.f - 0.5f * Hush; }
-		L[Music] = { TEXT("m_tense"), Tune(TEXT("sound.dread"), 0.6f) };
+		L[Music] = { TEXT("m_tense"), Tune(TEXT("sound.dread"), 0.6f) * SndNum(Quiet, TEXT("dread"), 1.f) };
 		if (Heart > 0.f) { L[Extra] = { TEXT("heart"), Heart }; }
 		else if (L[Extra].Vol <= 0.f) { L[Extra] = { TEXT("air"), Hush }; }
 	}
 	Ask(Ev); // and the event has the last word, in the quiet too
+	for (int32 i = 0; i < 4; ++i) { if (LoopSaid[i].bSaid) { L[i] = { LoopSaid[i].Name, LoopSaid[i].Vol }; } } // what a cue has stopped stays stopped
 
 	// the music of the road and the fire is played through once, and then leaves the storm alone for a while
+	MusicWant = L[Music].Name; MusicWantVol = L[Music].Vol;
 	if (bMusicRest && (L[Music].Name == TEXT("m_road") || L[Music].Name == TEXT("m_warm"))) { L[Music].Vol = 0.f; }
 	MusicNow = L[Music].Vol > 0.f ? L[Music].Name : FName(NAME_None);
 	Audio->SetVoiceRoom(FName(*Place[TEXT("voice")].S()));
 	Play();
-
-	// the event's own cues: once when it begins, and those of the choice that was made
-	const FString Page = Ev.IsNull() ? FString() : Game->GetSeenEvents().Last() + TEXT("/") + (S.Choices.Num() > 1 ? FString() : LastChoice);
-	if (Page != SoundPage)
-	{
-		SoundPage = Page; SoundCues.Reset(); SoundClock = 0.f;
-		const FWRJ& Cues = S.Choices.Num() > 1 ? Ev[TEXT("cues")] : Ev[TEXT("choices")][LastChoice];
-		for (const FWRJ& C : Cues.Arr)
-		{
-			FSoundCue Q;
-			Q.At = SndNum(C, TEXT("at"), 0.f); Q.Vol = SndNum(C, TEXT("vol"), 1.f); Q.Side = SndNum(C, TEXT("side"), 0.f);
-			for (int32 i = 0; i < 4; ++i) { if (C[TEXT("loop")].S() == LoopNames[i]) { Q.Loop = i; } }
-			Q.On = C[TEXT("on")].S(); Q.bEnd = C[TEXT("end")].B(); Q.bBare = C[TEXT("bare")].B();
-			Q.Sound = FName(*C[TEXT("sound")].S());
-			if (!C[TEXT("sound")].S().IsEmpty() && !Audio->HasSound(Q.Sound)) { UE_LOG(LogWhiteout, Warning, TEXT("sound.json: there is no sound '%s'."), *Q.Sound.ToString()); }
-			SoundCues.Add(Q);
-		}
-	}
 }
 
 /** Somebody starts to speak: the cues that hang on that line begin to count. */
 void AWRDirector::SoundOnLine(const FString& Text, float Seconds)
 {
+	LineHold = 0.f;
 	for (FSoundCue& Q : SoundCues)
 	{
 		if (Q.On.IsEmpty() || !Text.Contains(Q.On)) { continue; }
 		Q.On.Reset();
 		Q.At += SoundClock + (Q.bEnd ? Seconds : 0.f);
+		if (!Q.bBare || !Moment.IsValid()) { LineHold = FMath::Max(LineHold, Q.Hold); }
 	}
+	if (!bHushHeard && !HushOn.IsEmpty() && Text.Contains(HushOn)) { bHushHeard = true; UpdateAudio(); }
 }
 
 void AWRDirector::ResetSound()
 {
 	SoundPage.Reset(); SoundCues.Reset(); SoundClock = 0.f; LastChoice.Reset();
-	NextSingle = -1.f; MusicClock = 0.f; bMusicRest = false; bHush = false;
+	NextSingle = -1.f; MusicClock = 0.f; bMusicRest = false; bHush = bHushHeard = false; HushOn.Reset(); LineHold = 0.f;
+	for (FLoopSaid& Q : LoopSaid) { Q = FLoopSaid(); }
 }
 
 /** Every frame: the cues of the event, and now and then a single sound of the place. */
@@ -164,7 +187,11 @@ void AWRDirector::TickSound(float Dt)
 		if (!Q.On.IsEmpty() || SoundClock < Q.At) { continue; }
 		SoundCues.RemoveAt(i--);
 		if (Q.bBare && Moment.IsValid()) { continue; } // it was heard in the acted scene
-		if (Q.Loop >= 0) { Audio->SetLoop(Q.Loop, Q.Sound, Q.Vol); }
+		if (Q.Loop >= 0)
+		{
+			LoopSaid[Q.Loop].bSaid = true; LoopSaid[Q.Loop].Name = Q.Sound; LoopSaid[Q.Loop].Vol = Q.Vol;
+			Audio->SetLoop(Q.Loop, Q.Sound, Q.Vol);
+		}
 		else { Audio->PlayOnce(Q.Sound, Q.Vol, Q.Side); }
 	}
 
@@ -175,9 +202,8 @@ void AWRDirector::TickSound(float Dt)
 		{
 			MusicClock = 0.f;
 			bMusicRest = !bMusicRest && Tune(TEXT("sound.rest"), 100.f) > 0.f;
-			// not UpdateAudio: that would put back a loop that a cue has changed
 			if (bMusicRest) { Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); MusicNow = NAME_None; }
-			else if (SoundCues.Num() == 0 && !bHush) { UpdateAudio(); }
+			else if (!bHush && !LoopSaid[UWRAudio::Music].bSaid) { Audio->SetLoop(UWRAudio::Music, MusicWant, MusicWantVol); MusicNow = MusicWantVol > 0.f ? MusicWant : FName(NAME_None); }
 		}
 	}
 

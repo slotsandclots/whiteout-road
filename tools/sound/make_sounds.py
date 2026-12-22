@@ -330,7 +330,7 @@ def _(): y = modes(.7, [1730, 2960, 4480, 6900], [.32, .2, .12, .06], [1, .7, .4
 
 
 # ------------------------------------------------------------------ the church hall
-@sound('hall', -46, .8, True)
+@sound('hall', -46, 0, True)
 def _():
     """A big cold room with the doors open, and everybody in it breathing in time."""
     n = 26 * SR; g = wander(n, 371, .2, .3, 1.); y = cnoise(n, 372, band(30, 110, -.3)) * (.6 + .4 * g) + .22 * whistle(n, 373, 196 * (.96 + .08 * g), 5) * g ** 2 + .10 * whistle(n, 374, 294 * (.96 + .08 * g), 6) * g ** 3
@@ -376,6 +376,36 @@ def _():
         for b in range(6): add(y, ha(.17, 900 + 11 * i + b, low * (1.62 - .05 * b), vowel), stop - 1.2 + .2 * b, loud * .1)
     y[int(stop * SR):] = 0
     return fade(wet(y, 'room', .22, .1), .02, .1)
+
+@sound('phone', -30, .2, True)
+def _():
+    """A pay phone nobody should be able to ring: two brass bells and a clapper, two seconds of it and four without."""
+    n = 6 * SR; k = np.zeros(n); r = rng(801)
+    for i in range(40): f = (1096, 2790, 4480) if i % 2 else (1318, 3350, 5210); ring_add(k, modes(.9, f, [.42, .2, .09], [1, .55, .3], 802 + i % 2) * r.uniform(.85, 1.), .05 + i / 20.)
+    return wet_loop(k, 'forest', .2)
+
+@sound('dryers', -37, .5, True)
+def _():
+    """Six dryers in a warm room: motors, the drums going round, and a zip that comes over the top each time."""
+    n = 12 * SR; y = .35 * csine(n, 58) + .25 * csine(n, 117, 1) + .8 * cnoise(n, 811, band(60, 500, -.6)) * wander(n, 812, 1., .75, 1.) + .2 * cnoise(n, 813, band(500, 2600, -.8)); k = np.zeros(n); r = rng(814)
+    for d, turns in enumerate((10, 11, 9)):
+        for i in range(turns): at = 12. * i / turns + .3 * d; ring_add(k, modes(.25, [74 + 9 * d, 148, 260], [.08, .05, .03], [1.4, .7, .3], 815 + d) * r.uniform(.6, 1.), at); ring_add(k, modes(.05, [2100 + 300 * d, 4100], [.012, .008], [.5, .3], 818 + d) * r.uniform(.1, .7), at + .09)
+    return y / rms(y) + 1.1 * k / rms(k)
+
+@sound('belt', -34, .2, True)
+def _():
+    """The other noise the car makes: a belt that has begun to go, slapping once a turn, with a dry chirp now and then."""
+    n = 8 * SR; k = np.zeros(n); r = rng(821)
+    for i in range(44):
+        at = 8. * i / 44 + r.uniform(-.008, .008); m = int(.05 * SR); ring_add(k, bp(rng(822 + i).normal(size=m), 500, 3200) * env(m, .001, .012) * r.uniform(.6, 1.), at)
+        if r.uniform() < .4: ring_add(k, .5 * squeak(.09, 870 + i, 1500, 1750), at + .02)
+    return k
+
+@sound('bell', .6, .3)
+def _():
+    """A church bell close by, in a tower with snow on it. One stroke."""
+    y = modes(7., [147, 294, 352, 441, 588, 882, 1190], [3.4, 2.6, 1.9, 1.7, 1.3, .8, .5], [.8, 1., .7, .5, .6, .35, .2], 831); n = int(.05 * SR); add(y, bp(rng(832).normal(size=n), 400, 3500) * env(n, .001, .012), 0, .7)
+    return fade(wet(y, 'forest', .35, .5), .001, 1.5)
 
 @sound('chair', .36, .4)
 def _(): y = zeros(1.1); add(y, creak(.62, 395, 130, 165, .8), 0, 1.); n = int(.6 * SR); add(y, bp(rng(396).normal(size=n), 700, 3200) * np.sin(np.pi * np.arange(n) / n) ** .5 * wander(n, 3961, 30, .2, 1.), 0, .3); add(y, board_step(397, 100), .6, .6); return fade(wet(y, 'hall', .5, 1.5), .01, .6)

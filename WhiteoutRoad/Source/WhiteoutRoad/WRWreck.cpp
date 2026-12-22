@@ -1341,7 +1341,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		TArray<USceneComponent*> Parts; Bus->GetChildrenComponents(true, Parts); // every window goes
 		for (USceneComponent* P : Parts) { const UStaticMeshComponent* C = Cast<UStaticMeshComponent>(P); if (C && C->GetStaticMesh() && C->GetStaticMesh()->GetName().Contains(TEXT("_Trans"))) { P->SetVisibility(false); } }
 	});
-	WkCue(S, Hit - 0.1f, [this]() { if (Audio) { Audio->StopOnce(); Audio->LiftDuck(); Audio->PlayOnce(TEXT("crash_bus"), 1.45f); } }, true); // the whole crash, from the hit to the last thing that falls
+	WkCue(S, Hit - 0.1f, [this]() { if (Audio) { Audio->StopOnce(); Audio->LiftDuck(); Audio->PlayOnce(TEXT("crash_bus"), 1.35f); } }, true); // the whole crash, from the hit to the last thing that falls
 	WkCue(S, Hit, [this]() { bSeqScroll = false; if (Audio) { Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Wind, NAME_None, 0.f); } });
 	WkCue(S, Black + 0.15f, [this]() { if (Audio) { Audio->PlayOnce(TEXT("ring"), 0.9f); } }, true); // carries on into the picture
 	for (const float T : { Black + 0.9f, WkBack + 0.4f, 38.4f }) { WkCue(S, T, [this]() { if (Audio) { Audio->PlayOnce(TEXT("breath"), 0.6f); } }, true); }
