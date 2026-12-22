@@ -254,6 +254,8 @@ private:
 	void InitDebug();
 	void SaveTuning();
 	void TickDebug(float RealDt);
+	/** -WRScript=<file>: plays a list of steps by itself (WRScript.cpp). */
+	void TickScript(float RealDt);
 	void Tuned();
 	void ApplyTuning();
 	void TuneLight();

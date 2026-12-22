@@ -21,6 +21,10 @@ At the foot: **Freeze** stops the scene, so that light and camera can be set in 
 - Jumping, changing the run itself, or changing a number of the rules or odds makes it a **test run**: it is not recorded, unlocks nothing and does not touch the save file. The next run from the start screen is a normal one, unless a rule or the odds of an event are still changed.
 - With `-WRSave=<file>` the sliders are kept beside that file. `-WRTuning=<file>` uses another file, `-WRNoTuning` neither reads nor writes one. Runs that play themselves ignore the sliders unless `-WRTuning` is given.
 
+## A run that visits scenes by itself
+
+`-WRScript=<file>` plays a list of steps, for checking many scenes in one launch. One step a line, the second first: `6 go night`, `9 shot camp`, `10 event n_voice`, `40 state`, `42 quit`. The words are in `WRScript.cpp`: shot, go, event, opening, skip, choose, f8, tab, click, wheel, tune, undo, freeze, car, weather, leave, join, state, quit. Always use it with `-WRSave=<file>`.
+
 ## Adding a control
 
 One line in `data/debug.json`, in a group of any page (then copy `data/` to `WhiteoutRoad/Content/Data/`, as for every data file):

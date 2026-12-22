@@ -23,6 +23,8 @@ public:
 
 	void Construct(const FArguments& InArgs);
 	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
+	/** For tests: turns to a page, counted from 0. */
+	static void ShowTab(int32 Index) { Tab = Index; }
 
 private:
 	TWeakObjectPtr<AWRDirector> Director;

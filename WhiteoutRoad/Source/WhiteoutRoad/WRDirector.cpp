@@ -1283,6 +1283,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (!Game || !Data.IsValid()) { return; }
 	TickDebug(DeltaSeconds);
+	TickScript(DeltaSeconds);
 	const float Dt = bFrozen ? 0.f : FMath::Min(DeltaSeconds, 0.1f);
 	Clock += Dt;
 
