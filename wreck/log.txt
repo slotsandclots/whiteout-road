@@ -1,0 +1,135 @@
+'sox' is not recognized as an internal or external command,
+operable program or batch file.
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+voice 1/1  27 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+voice 1/1  26 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+voice 1/1  22 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+voice 1/1  24 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+voice 1/1  23 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+voice 1/1  27 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 1 16/81  11 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 1 32/81  20 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 1 48/81  18 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 1 64/81  26 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 1 80/81  163 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 1 81/81  28 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 1 16/81  10 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 1 32/81  14 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 1 48/81  14 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 1 64/81  15 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 1 80/81  55 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+'sox' is not recognized as an internal or external command,
+operable program or batch file.
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+spoken 1 1/1  27 s
+take 1: 48 of 81 lines are good
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 2 8/62  6 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 2 16/62  8 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 2 24/62  15 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 2 32/62  16 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 2 40/62  15 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 2 48/62  23 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 2 56/62  19 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 2 62/62  86 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 2 8/62  16 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 2 16/62  16 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 2 24/62  22 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 2 32/62  17 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 2 40/62  23 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 2 48/62  33 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 2 56/62  27 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 2 62/62  45 s
+take 2: 33 of 62 lines are good
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 3 8/60  9 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 3 16/60  11 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 3 24/60  21 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 3 32/60  41 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 3 40/60  26 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 3 48/60  53 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 3 56/60  34 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+acted 3 60/60  55 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 3 8/60  9 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 3 16/60  12 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 3 24/60  21 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 3 32/60  19 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 3 40/60  14 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 3 48/60  21 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 3 56/60  30 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+spoken 3 60/60  24 s
+take 3: 37 of 60 lines are good
+done
