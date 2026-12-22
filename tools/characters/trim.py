@@ -14,17 +14,54 @@ def loops_of(be):
             L.append(q[0]);seen.add(q[0])
         out.append(np.array(L))
     return out
+def open_cuffs(A,R,F,at=.86):
+    """a sleeve the simulation left closed over the hand is cut off at the wrist"""
+    E_,H_=B[bi('lowerarm_l')][:3,3],B[bi('hand_l')][:3,3]; d=(H_-E_)/np.linalg.norm(H_-E_); q=np.c_[np.abs(A[:,0]),A[:,1:]]; t=(q-E_)@d-np.linalg.norm(H_-E_)*at; off=np.linalg.norm(q-E_-((q-E_)@d)[:,None]*d,axis=1)
+    from collections import Counter
+    c=Counter(tuple(sorted((f[i],f[(i+1)%len(f)]))) for f in F for i in range(len(f))); b=np.array([k for k,n in c.items() if n==1]); 
+    if (np.abs(q[b[:,0],2]-H_[2])<.12).any(): return A,R,F
+    G=[f for f in F if not(t[list(f)].mean()>0 and off[list(f)].mean()<.085 and q[list(f),0].mean()>E_[0])]; print('cuffs opened',len(F)-len(G)); u=np.unique(np.concatenate([np.array(f) for f in G])); ix={int(i):k for k,i in enumerate(u)}; return A[u],R[u],[tuple(ix[i] for i in f) for f in G]
 class Coat:
     def __init__(s):
-        J=np.load(WORK+'coat_sim.npz'); s.arms=J['arms']; A,R=J['A'],J['R']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]; NS,NP=int(D['sizes'][0]),int(D['sizes'][1])
+        J=np.load(WORK+'coat_sim.npz'); s.arms=J['arms']; A,R=J['A'],J['R']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]; A,R,F=open_cuffs(A,R,F); NS,NP=int(D['sizes'][0]),int(D['sizes'][1])
         w=sleeve_weights(R,A,F,J['Q'],NS,on_sleeve(A,F)); hip=B[bi('thigh_l')][2,3]; s.S,s.E,s.H,s.N=[B[bi(b)][:3,3] for b in('upperarm_l','lowerarm_l','hand_l','neck_01')]
         k=np.clip((hip+.10-A[:,2])/.22,0,1)*(np.abs(A[:,0])<.36); k=k*k*(3-2*k); L=slice(NS,NS+NP); wl=smooth_weights(R,60,.075,cKDTree(V[L]),W[L]); s.w=w*(1-k[:,None])+wl*k[:,None]       # the skirt of a long coat goes with the legs
-        s.R,bd,be=lap(R,F,3,.4); s.A=lap(A,F,10,.5)[0]; s.R=np.where(bd[:,None],lap(s.R,F,10,.5)[0],s.R); s.F=F
+        if WHO=='irene':      # her arms came out of the sleeves while the coat fell: below the shoulder the sleeve follows the arm from its start shape, with folds of its own
+            q=np.c_[np.abs(A[:,0]),A[:,1:]]; dr=(s.E-s.S)/np.linalg.norm(s.E-s.S); al=(q-s.S)@dr; m=on_sleeve(A,F)*np.clip((al-.03)/.14,0,1); m=(m*m*(3-2*m))[:,None]; nn=normals(A,F); nn=nn if (nn*(A-A.mean(0))).sum()>0 else -nn; an=np.arctan2(A[:,1]-s.E[1],A[:,2]-1.2); el=np.linalg.norm(s.E-s.S); fo=.0050*np.maximum(0,np.sin(al*2*np.pi/.055+1.6*np.sin(an+A[:,0]*5)))**1.5*np.exp(-((al-el)/.10)**2)+.0030*np.sin(al*70+an*2); R=R*(1-m)+skin(A+nn*(.004+fo)[:,None],w,s.arms)*m
+        s.R,bd,be=lap(R,F,{'irene':14,'vivian':9,'mara':9}.get(WHO,3),.5 if WHO!='dale' else .4); s.A=lap(A,F,10,.5)[0]; s.R=np.where(bd[:,None],lap(s.R,F,10,.5)[0],s.R); s.F=F
         if (normals(s.R,F)*(s.R-s.R.mean(0))).sum()<0: s.F=[f[::-1] for f in F]
-        s.n=normals(s.R,s.F); lo=[l for l in loops_of(be) if len(l)>14]; c=[s.A[l].mean(0) for l in lo]; s.neck=lo[int(np.argmax([q[2] for q in c]))]; s.hem=lo[int(np.argmin([q[2] for q in c]))]; s.cuffs=[l for l,q in zip(lo,c) if abs(q[0])>.28]; print('edges',[(len(l),q.round(2).tolist()) for l,q in zip(lo,c)])
+        s.n=normals(s.R,s.F); lo=[l for l in loops_of(be) if len(l)>14]; c=[s.A[l].mean(0) for l in lo]; s.neck=lo[int(np.argmax([q[2] for q in c]))]; s.neckP=s.R[s.neck].copy(); s.hem=lo[int(np.argmin([q[2] for q in c]))]; s.cuffs=[l for l,q in zip(lo,c) if abs(q[0])>.28]; print('edges',[(len(l),q.round(2).tolist()) for l,q in zip(lo,c)])
         d=lambda l:cKDTree(s.R[l]).query(s.R)[0]; s.dH,s.dN,s.dC=d(s.hem),d(s.neck),np.minimum(*[d(l) for l in s.cuffs])
         aw=s.w[:,[i for i,b in enumerate(BN) if b.startswith(('upperarm','lowerarm','hand'))]].sum(1); s.body=np.nonzero(aw<.4)[0]; s.tb=cKDTree(s.R[s.body]); s.surf=cKDTree(s.R); s.refresh(aw)
         q=np.c_[np.abs(s.A[:,0]),s.A[:,1:]]; s.dr=(s.E-s.S)/np.linalg.norm(s.E-s.S); s.along=(q-s.S)@s.dr; s.L=[]; s.close=1.
+    def open_front(s,width):
+        """cuts the front open along clean lines; width(z): half the gap at that height"""
+        K=np.c_[s.R,s.A,s.w,s.dH,s.dN,s.dC,s.along]; f=np.abs(s.R[:,0])-width(s.R[:,2]); f=np.where(s.R[:,1]>s.N[1]-.02,.2,f); f=np.where(np.abs(f)<.0012,0,f); rows=list(K); cut={}; out=[]
+        def mid(a,b):
+            k=(min(a,b),max(a,b))
+            if k not in cut: t_=f[a]/(f[a]-f[b]); cut[k]=len(rows); rows.append(K[a]*(1-t_)+K[b]*t_)
+            return cut[k]
+        for g in s.F:
+            if all(f[i]>=0 for i in g) : out.append(g); continue
+            if all(f[i]<=0 for i in g): continue
+            q=[]
+            for a,b in zip(g,g[1:]+g[:1]):
+                if f[a]>=0: q.append(a)
+                if f[a]*f[b]<0: q.append(mid(a,b))
+            q=list(dict.fromkeys(q))
+            if len(q)==5: out+=[(q[0],q[1],q[2]),(q[0],q[2],q[3],q[4])]
+            elif len(q)>2: out.append(tuple(q))
+        K=np.array(rows); u=np.unique(np.concatenate([np.array(g) for g in out])); ix={int(i):k for k,i in enumerate(u)}; s.F=[tuple(ix[i] for i in g) for g in out]; K=K[u]; ns=u; old=s.neck; m=s.w.shape[1]
+        s.R,s.A,s.w,s.dH,s.dN,s.dC,s.along=K[:,:3],K[:,3:6],K[:,6:6+m],K[:,6+m],K[:,7+m],K[:,8+m],K[:,9+m]; s.dO=np.abs(s.R[:,0])-width(s.R[:,2]); s.dO=np.where(s.R[:,1]>s.N[1]-.02,.3,s.dO)
+        s.n=normals(s.R,s.F); s.neckR=s.neckR if hasattr(s,'neckR') else None; aw=s.w[:,[i for i,b in enumerate(BN) if b.startswith(('upperarm','lowerarm','hand'))]].sum(1); s.body=np.nonzero(aw<.4)[0]; s.tb=cKDTree(s.R[s.body]); s.surf=cKDTree(s.R); s.refresh(aw)
+    def tuck(s,p,gap=.010):
+        """keeps something worn underneath inside the closed coat"""
+        bv=s.shut if hasattr(s,'shut') else BVHTree.FromPolygons([tuple(q) for q in s.R],s.F); p=p.copy()
+        for i in range(len(p)):
+            h,n,_,d=bv.find_nearest(Vector(p[i])); sd=(Vector(p[i])-h).dot(n)
+            g=gap+.009*min(1,max(0,(abs(p[i][0])-.088)/.03))
+            if sd>-g and d<.06: p[i]-=np.array(n)*(sd+g)
+        return p
     def refresh(s,aw=None):
         if aw is not None: s.bf=[f for f in s.F if aw[list(f)].max()<.4]
         s.bv=BVHTree.FromPolygons([tuple(p) for p in s.R],s.bf)
@@ -33,13 +70,14 @@ class Coat:
         d,i=s.surf.query(p,k); w=1/(d+1e-4); w/=w.sum(1,keepdims=True); q=(s.R[i]*w[...,None]).sum(1); m=(s.n[i]*w[...,None]).sum(1); m/=np.linalg.norm(m,axis=1,keepdims=True); return p+m*np.maximum(0,off-((p-q)*m).sum(1))[:,None]
     def hit(s,x,z,off=0,back=False):
         g=-1 if back else 1; h=s.bv.ray_cast(Vector((x,-.7*g,z)),Vector((0,g,0))); 
+        if not h[0] and hasattr(s,'shut') and not back: h=s.shut.ray_cast(Vector((x,-.7*g,z)),Vector((0,g,0)))
         if not h[0] and abs(x)>.02: return s.hit(x*.965,z,off,back)
         assert h[0],('no cloth at',x,z); n=np.array(h[1]); n=n if n[1]*g<0 else -n; return np.array(h[0])+n*off,n
     def region(s):
         """panels for the UV map: sleeves, front, back"""
         fc=np.array([s.A[list(f)].mean(0) for f in s.F]); al=(np.c_[np.abs(fc[:,0]),fc[:,1:]]-s.S)@s.dr; sl=(al>.035)&(np.abs(fc[:,0])>s.S[0]+.015); yp=np.interp(np.abs(fc[:,0]),[s.S[0],s.E[0],s.H[0]],[.02,.02,s.H[1]+.02]); s.sl=sl; return np.where(sl,2+2*(fc[:,0]>0)+(fc[:,1]<yp),6+(fc[:,1]<.005)*1)
     def ring(s,a):
-        C=s.R[s.neck]; g=np.arctan2(C[:,0],-(C[:,1]-s.N[1]+.004)); o=np.argsort(g); C,g=C[o],g[o]; aa=np.r_[g-2*np.pi,g,g+2*np.pi]; CC=np.vstack([C]*3); CC=np.stack([gf(CC[:,i],4) for i in range(3)],1); q=np.stack([np.interp(a,aa,CC[:,i]) for i in range(3)],1); c0=np.array([0,s.N[1]-.006]); q[:,:2]=c0+(q[:,:2]-c0)*s.close; return q
+        C=s.neckP; g=np.arctan2(C[:,0],-(C[:,1]-s.N[1]+.004)); o=np.argsort(g); C,g=C[o],g[o]; aa=np.r_[g-2*np.pi,g,g+2*np.pi]; CC=np.vstack([C]*3); CC=np.stack([gf(CC[:,i],4) for i in range(3)],1); q=np.stack([np.interp(a,aa,CC[:,i]) for i in range(3)],1); c0=np.array([0,s.N[1]-.006]); q[:,:2]=c0+(q[:,:2]-c0)*s.close; return q
     def sweep(s,a,prof): c=s.ring(a); rad=np.c_[np.sin(a),-np.cos(a),0*a]; return np.array([[c[i]+rad[i]*p[0]+[0,0,p[1]] for p in prof(a[i])] for i in range(len(a))])
     def sheet(s,Q,rect,wrap=False,t=None,lift=None,w=None,keep=True):
         """a grid of points as cloth; rect: its place on the texture; t: thickness, none for a closed shape"""
@@ -72,7 +110,7 @@ class Coat:
     def top(s,rect,low,wide=.17,slack=.003):
         """what is worn under the coat, only where the open neck shows it"""
         NS=int(D['sizes'][0]); P=np.load(WORK+'coat_sim.npz')['Q'][:NS].copy(); f=[tuple(int(i) for i in t) for t in T[(T<NS).all(1)] if V[t,2].min()>low and np.abs(V[t,0]).max()<wide]; u=np.unique(np.array(f)); ix={int(i):k for k,i in enumerate(u)}; f=[tuple(ix[i] for i in t) for t in f]; p=P[u]; p=p+normals(p,f)*slack
-        allbv=BVHTree.FromPolygons([tuple(q) for q in s.R],s.F); top_=s.R[s.neck][:,2].min()
+        allbv=s.shut if hasattr(s,'shut') else BVHTree.FromPolygons([tuple(q) for q in s.R],s.F); top_=s.neckP[:,2].min()
         for i in range(len(p)):
             h,n,_,d=allbv.find_nearest(Vector(p[i])); sd=(Vector(p[i])-h).dot(n)
             if sd>-.010 and d<.05 and p[i][2]<top_-.01: p[i]-=np.array(n)*(sd+.010)
@@ -90,6 +128,6 @@ class Coat:
         p,f,u,r=strands(P,N,None,mask,n,lambda q:length,lambda q,m:(0,0,-1),seed,width,segs,1.2,.004,down); u=np.c_[rect[0]+rect[2]*u[:,0],rect[1]+rect[3]*u[:,1]]; s.L.append((p,f,u[np.array([x for q in f for x in q])],s.near(P)[r]))
     def put(s,uv,t=.0055,inner=.06,name=None,cloth=None):
         """turns everything back to the A-pose and stores it as part_jacket and part_jackettrim"""
-        N=WHO.title(); keep=np.array([min(s.dH[list(f)].min(),s.dC[list(f)].min(),s.dN[list(f)].min()) for f in s.F])<inner; X=thick(s.R,s.F,uv,s.w,t,keep); Pa=skin(X[0],X[3],s.arms,True); Pa=armpit(Pa,np.vstack([s.A,s.A-normals(s.A,s.F)*t]),s.F,None); store('jacket',Pa,X[1],X[2],X[3],'M_%s_Jacket'%N)
+        N=WHO.title(); dO=s.dO/2.6 if hasattr(s,'dO') else s.dH; keep=np.array([min(s.dH[list(f)].min(),s.dC[list(f)].min(),s.dN[list(f)].min(),dO[list(f)].min()) for f in s.F])<inner; X=thick(s.R,s.F,uv,s.w,t,keep); Pa=skin(X[0],X[3],s.arms,True); Pa=armpit(Pa,np.vstack([s.A,s.A-normals(s.A,s.F)*t]),s.F,None); store('jacket',Pa,X[1],X[2],X[3],'M_%s_Jacket'%N)
         T_=concat(s.L); store('jackettrim',skin(T_[0],T_[3],s.arms,True),T_[1],T_[2],T_[3],'M_%s_JacketTrim'%N); print('jacket',sum(len(f)-2 for f in X[1]),'trim',sum(len(f)-2 for f in T_[1]))
 def stitch(d,at,w=.0011): return np.exp(-((d-at)/w)**2)

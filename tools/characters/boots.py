@@ -33,7 +33,7 @@ for k in range(7):
         if k<5: cand=Pcs[0][0][(np.abs(Pcs[0][0][:,1]-c0[1])<.008)&(np.abs(Pcs[0][0][:,0]-(an[0]+.006+a*.017))<.006)]; p=cand[cand[:,2].argmax()] if len(cand) else None
         else: cand=Pcs[0][0][(np.abs(Pcs[0][0][:,2]-c0[2])<.008)&(np.abs(Pcs[0][0][:,0]-(an[0]+a*.017))<.006)]; p=cand[cand[:,1].argmin()] if len(cand) else None
         if p is not None: pts.append([an[0]+(.006 if k<5 else 0)+a*.017,c0[1] if k<5 else p[1],p[2] if k<5 else c0[2]])
-    if len(pts)<4: continue
+    if len(pts)<4 or (WHO in('mara','irene','vivian') and c0[2]>.105): continue
     p=np.array(pts); p=np.stack([gf(p[:,i],1,mode='nearest') for i in range(3)],1); nn=N[tr.query(p)[1]]; p=p+nn*.0015; ring=[]
     for i,(q,n_) in enumerate(zip(p,nn)):
         b_=np.cross([1,0,0],n_); b_/=np.linalg.norm(b_)

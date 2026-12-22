@@ -45,7 +45,7 @@ ROOMS = {
         'origin': [0, 420000, 4], 'until': 'dilemma', 'then': 'church_steps', 'moon': 0.13, 'fill': [-30, 20, 0.3],
         'part': lambda at: True, 'player': [-146, -14],
         'shots': [
-            {'from': [-66, -18, 98], 'look': [330, 24, 160], 'fov': 70},
+            {'from': [-66, -18, 98], 'look': [330, 24, 72], 'fov': 70},
             {'from': [40, 74, 138], 'look': [240, -50, 100], 'fov': 56},
             {'from': [10, 40, 150], 'look': [360, -20, 146], 'fov': 58},
             {'from': [560, -120, 172], 'look': [120, 40, 140], 'fov': 62}],
@@ -104,13 +104,13 @@ def mirrored(body):
     return {k: flip(body[other(k)]) for k in body}
 
 # which joints a bone lies between, and how far along the middle of what is worn on it is
-BONES = {'calf_l': ('knL', 'ftL'), 'calf_r': ('knR', 'ftR'), 'thigh_l': ('hpL', 'knL'), 'thigh_r': ('hpR', 'knR'), 'spine_04': ('hips', 'neck')}
+BONES = {'calf_l': ('knL', 'ftL'), 'calf_r': ('knR', 'ftR'), 'thigh_l': ('hpL', 'knL'), 'thigh_r': ('hpR', 'knR'), 'spine_04': ('hips', 'neck'), 'neck_01': ('neck', 'head')}
 
 def worn(person, body):
     """What somebody wears is a shape that hangs on a bone in the intro. Here they hold still, so it stands where the bone is."""
     for w in person.get('wears', []):
         a, b = (world(person, body[k]) for k in BONES[w['bone']])
-        part = 0.62 if w['bone'] == 'spine_04' else 0.55
+        part = {'spine_04': 0.62, 'neck_01': 0.15}.get(w['bone'], 0.55)
         mid = [a[i] + (b[i] - a[i]) * part for i in range(3)]
         x, y, z = w['size']
         if w['bone'] == 'spine_04': rot, size = [0, person['yaw'], 0], [y, z, x]

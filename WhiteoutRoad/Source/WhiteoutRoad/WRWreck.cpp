@@ -101,6 +101,20 @@ void AWRDirector::InitRealWreck()
 		return;
 	}
 	WreckPeople = People[TEXT("people")];
+	// a person of our own ("else", see tools/characters) who is not on this machine yet looks the way they did before
+	const FWRJ Folk = WreckPeople;
+	for (int32 i = 0; i < Folk.Keys.Num(); ++i)
+	{
+		const FWRJ& Before = Folk[Folk.Vals[i][TEXT("else")].S()];
+		if (!Before.IsObj()) { continue; }
+		TSet<FString> Needs;
+		WkPaths(Folk.Vals[i], Needs);
+		int32 Gone = 0;
+		for (const FString& P : Needs) { Gone += FPackageName::DoesPackageExist(P) ? 0 : 1; }
+		if (Gone == 0) { continue; }
+		WreckPeople.Vals[i] = Before;
+		UE_LOG(LogWhiteout, Warning, TEXT("Art: our own '%s' is not on this machine (%d files missing), the earlier look stands in."), *Folk.Keys[i], Gone);
+	}
 	// a vehicle of our own ("else", see tools/vehicles) that is not on this machine yet gives its place to the ready-made one it replaced, in its own colour
 	FWRJ Vehicles = WreckArt[TEXT("vehicles")];
 	const FWRJ Made = Vehicles;
@@ -212,7 +226,12 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 			Made = C;
 		}
 		const FWRJ& Mats = Part[TEXT("mats")];
-		for (int32 i = 0; i < Mats.Len(); ++i) { if (UMaterialInterface* M = RealMaterial(Mats[i])) { Made->SetMaterial(i, M); } }
+		for (int32 i = 0; i < Mats.Len(); ++i)
+		{
+			// our own faces name the slot: Unreal does not always keep the order Blender wrote them in
+			const int32 Named = Mats[i].Has(TEXT("slot")) ? Made->GetMaterialIndex(FName(*Mats[i][TEXT("slot")].S())) : INDEX_NONE;
+			if (UMaterialInterface* M = RealMaterial(Mats[i])) { Made->SetMaterial(Named == INDEX_NONE ? i : Named, M); }
+		}
 		Made->SetLightingChannels(true, true, false);
 		Made->RegisterComponent();
 		Keep(Made);

@@ -915,7 +915,7 @@ void AWRDirector::BuildSnow()
 {
 	UMaterialInstanceDynamic* FlakeMat = GetMid(FLinearColor(0.9f, 0.93f, 1.f) * 2.2f, true);
 	FRandomStream Rng(909);
-	for (int32 i = 0; i < 360; ++i)
+	for (int32 i = 0; i < 600; ++i)
 	{
 		FFlake F;
 		F.Offset = FVector(Rng.FRandRange(-1400, 1400), Rng.FRandRange(-1400, 1400), Rng.FRandRange(-500, 900));
@@ -942,13 +942,17 @@ void AWRDirector::BuildSnow()
 	SoftMat->SetTextureParameterValue(TEXT("SlateUI"), Speck);
 	SoftMat->SetScalarParameterValue(TEXT("OpacityFromTexture"), 1.f);
 	SoftMat->SetVectorParameterValue(TEXT("TintColorAndOpacity"), FLinearColor(0.42f, 0.48f, 0.60f, 0.6f));
+	UMaterialInstanceDynamic* NearMat = UMaterialInstanceDynamic::Create(Soft, this); // the few right before the lens: large, and hardly there
+	NearMat->SetTextureParameterValue(TEXT("SlateUI"), Speck);
+	NearMat->SetScalarParameterValue(TEXT("OpacityFromTexture"), 1.f);
+	NearMat->SetVectorParameterValue(TEXT("TintColorAndOpacity"), FLinearColor(0.36f, 0.42f, 0.54f, 0.24f));
 	for (int32 i = 0; i < Flakes.Num(); ++i)
 	{
 		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
 		C->SetMobility(EComponentMobility::Movable);
 		C->SetupAttachment(Root);
 		C->SetStaticMesh(Plane);
-		C->SetMaterial(0, SoftMat);
+		C->SetMaterial(0, i % 12 == 0 ? NearMat : SoftMat);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetCastShadow(false);
 		C->SetRelativeLocation(FVector(0, 0, -10000));
@@ -1235,15 +1239,20 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (!SnowFlakes.Num() || !Camera) { return; }
 	SnowAmount = FMath::FInterpTo(SnowAmount, SnowTarget, Dt, 0.8f);
 	FogDensity = FMath::FInterpTo(FogDensity, FogTarget, Dt, 0.8f);
-	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
-
 	const FVector CamPos = Camera->GetActorLocation();
+	const FSceneLook* Within = !bRealIntro && IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
+	// the thick air of the blizzard is outside: with the lens in a room it stays as the scene asks for, from one frame to the next, so that a cut is a cut
+	FBox House(ForceInit); // all its rooms together: under a hole in the roof is still inside
+	if (Within) { for (const FBox& Room : Within->Dry) { House += Room; } }
+	if (Seq.IsValid()) { for (const FBox& Room : SnowDry) { House += Room; } }
+	const bool bRoom = House.IsValid && House.IsInside(CamPos);
+	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * (bRoom ? 1.f : Tune(TEXT("look.storm"), 1.f)) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
+
 	FVector Wind(-90.f - 260.f * SnowAmount - (((CurStage == TEXT("car_interior") && !IsParked()) || (bSeqScroll && bLookReal)) ? 900.f : 0.f), 40.f, 0.f);
 	Wind *= Tune(TEXT("look.blow"), 1.f);
 	if (Seq.IsValid()) { Wind += SnowRun / (bLookReal ? 0.55f : 1.f); } // the lens rides in something
 	const USceneComponent* Dry = Seq.IsValid() ? SnowBus.Get() : nullptr; // no snow falls inside the bus
-	const FSceneLook* Within = !Seq.IsValid() && IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
-	const int32 Active = FMath::RoundToInt32(Flakes.Num() * FMath::Clamp(SnowAmount * Tune(TEXT("look.snow"), 1.f), 0.f, 1.f));
+	const int32 Active = FMath::RoundToInt32((bLookReal ? Flakes.Num() : FMath::Min(360, Flakes.Num())) * FMath::Clamp(SnowAmount * Tune(TEXT("look.snow"), 1.f), 0.f, 1.f));
 	const bool bSoft = bLookReal && SoftFlakes.Num() == Flakes.Num();
 	const bool bSnowParked = Active == LastActive && bSoft == bSoftSnow;
 	LastActive = Active;
@@ -1253,14 +1262,18 @@ void AWRDirector::UpdateSnow(float Dt)
 		bSoftSnow = bSoft;
 	}
 
+	// every twelfth flies close to the lens, big and out of focus. Never in a car or indoors, and not on foot, where the player looks all round
+	const float NearSize = bSoft && !Dry && !SnowDry.Num() && !bWalking && (Seq.IsValid() || CurStage != TEXT("car_interior")) ? Tune(TEXT("look.flakes"), 1.f) : 0.f;
 	for (int32 i = 0; i < Flakes.Num(); ++i)
 	{
 		FFlake& F = Flakes[i];
-		F.Offset += (Wind + FVector(0, 0, -F.Speed)) * Dt;
+		const bool bNear = bSoft && i % 12 == 0;
+		const float BoxScale = bNear ? 0.2f : bLookReal ? 0.55f : 1.f; // how large the box is that it flies in
+		F.Offset += (Wind + FVector(0, 0, -F.Speed)) * Dt * (bNear ? 0.55f / 0.2f : 1.f); // as fast as the others, through a smaller box
 		if (F.Offset.Z < -500) { F.Offset.Z += 1400; }
 		if (F.Offset.X < -1400) { F.Offset.X += 2800; } else if (F.Offset.X > 1400) { F.Offset.X -= 2800; }
 		if (F.Offset.Y < -1400) { F.Offset.Y += 2800; } else if (F.Offset.Y > 1400) { F.Offset.Y -= 2800; }
-		FVector P = i < Active ? CamPos + F.Offset * (bLookReal ? 0.55f : 1.f) : FVector(0, 0, -10000);
+		FVector P = i < Active ? CamPos + F.Offset * BoxScale : FVector(0, 0, -10000);
 		if (Dry)
 		{
 			const FVector In = Dry->GetComponentTransform().InverseTransformPosition(P);
@@ -1272,7 +1285,7 @@ void AWRDirector::UpdateSnow(float Dt)
 		{
 			// nothing right in front of the lens; further off, small, and longer the faster it goes past
 			const FVector To = CamPos - P, Go = (Wind + FVector(0, 0, -F.Speed)) * 0.55f;
-			const float Size = (bRealStorm ? 0.023f : 0.015f) * (0.7f + 0.6f * FMath::Frac(i * 0.618f)) * FMath::SmoothStep(110.f, 260.f, (float)To.Size());
+			const float Size = (bRealStorm ? 0.023f : 0.015f) * (0.7f + 0.6f * FMath::Frac(i * 0.618f)) * (bNear ? 2.4f * NearSize * FMath::SmoothStep(45.f, 120.f, (float)To.Size()) : FMath::SmoothStep(110.f, 260.f, (float)To.Size()));
 			if (Size < 0.001f) { P = FVector(0, 0, -10000); }
 			else { SoftFlakes[i]->SetWorldScale3D(FVector(Size * (1.f + (float)Go.Size() / 260.f), Size, 1.f)); SoftFlakes[i]->SetWorldRotation(FRotationMatrix::MakeFromZX(To, Go).Rotator()); }
 		}

@@ -3,7 +3,10 @@ import os, unreal
 PEOPLE = {
     'Walt': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hat', 'Hair'), bodies=('SK_Walt_Outfit',), hat='SM_Walt_Hat', face='/Male/m_002/Face/m_002_nrw_FaceMesh', top='/Male/OverWeight/Meshes/m_tal_ovw_buttonOpen'),
     'Dale': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hat', 'Hair'), bodies=('SK_Dale_Outfit',), hat='SM_Dale_Hat', face='/Male/m_004/Face/m_004_nrw_FaceMesh', top='/Male/OverWeight/Meshes/m_tal_ovw_buttonOpen'),
-    'Toby': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Pack', 'Hair'), bodies=('SK_Toby_Outfit', 'SK_Toby_Pack'), hat=None, face='/Male/m_005/Face/m_005_nrw_FaceMesh', top='/Male/UnderWeight/Meshes/m_tal_unw_buttonOpen'),
+    'Toby': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Pack', 'Hair', 'Skin'), bodies=('SK_Toby_Outfit', 'SK_Toby_Pack'), hat=None, face='/Male/m_005/Face/m_005_nrw_FaceMesh', top='/Male/UnderWeight/Meshes/m_tal_unw_buttonOpen'),
+    'Mara': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hair'), bodies=('SK_Mara_Outfit',), hat=None, face='/Female/f_001/Face/f_001_nrw_FaceMesh', top='/Female/NormalWeight/Meshes/f_tal_nrw_turtleneck_blazer'),
+    'Irene': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hair'), bodies=('SK_Irene_Outfit',), hat=None, face='/Female/f_006/Face/f_006_nrw_FaceMesh', top='/Female/OverWeight/Meshes/f_tal_ovw_turtleneck_blazer'),
+    'Vivian': dict(sets=('Jacket', 'JacketTrim', 'Pants', 'Boots', 'Hair'), bodies=('SK_Vivian_Outfit',), hat=None, face='/Female/f_003/Face/f_003_nrw_FaceMesh', top='/Female/UnderWeight/Meshes/f_tal_unw_turtleneck_blazer'),
 }
 WHO = os.environ['WR_CHARACTER']; ME = PEOPLE[WHO]
 SRC = os.path.normpath(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), '..', '_blender', 'import'))
@@ -27,6 +30,24 @@ for s in sets:
         tex.set_editor_property('flip_green_channel', k == 'N')          # Blender writes OpenGL normals
         lib.save_loaded_asset(tex)
 
+old = lib.load_asset(CROWD + ME['face'])
+
+def skin_material():
+    """skin we painted ourselves: the same light scattering as the pack's heads, without their wrinkles"""
+    path = CLOTH + '/M_Own_Skin'
+    if lib.does_asset_exist(path): return lib.load_asset(path)
+    m = tools.create_asset('M_Own_Skin', CLOTH, unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property('used_with_skeletal_mesh', True)
+    try:
+        m.set_editor_property('subsurface_profile', old.get_editor_property('materials')[0].get_editor_property('material_interface').get_base_material().get_editor_property('subsurface_profile'))
+        m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SUBSURFACE_PROFILE)
+    except Exception as e: unreal.log_warning('%s skin without light scattering: %s' % (WHO.upper(), e))
+    for i, (name, k, sampler) in enumerate((('Color', 'D', unreal.MaterialSamplerType.SAMPLERTYPE_COLOR), ('Normal', 'N', unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL), ('ORM', 'ORM', unreal.MaterialSamplerType.SAMPLERTYPE_MASKS))):
+        e = mel.create_material_expression(m, unreal.MaterialExpressionTextureSampleParameter2D, -500, 300 * i)
+        e.set_editor_property('parameter_name', name); e.set_editor_property('texture', lib.load_asset('%s/T_%s_Skin_%s' % (DST, WHO, k))); e.set_editor_property('sampler_type', sampler)
+        mel.connect_material_property(e, 'G' if k == 'ORM' else 'RGB', (unreal.MaterialProperty.MP_BASE_COLOR, unreal.MaterialProperty.MP_NORMAL, unreal.MaterialProperty.MP_ROUGHNESS)[i])
+    mel.recompile_material(m); lib.save_loaded_asset(m); return m
+
 def material():
     path = CLOTH + '/M_Own_Cloth'
     if lib.does_asset_exist(path): return lib.load_asset(path)
@@ -44,13 +65,13 @@ parent = material(); own = {}
 for s in sets:
     p = '%s/MI_%s_%s' % (DST, WHO, s)
     i = lib.load_asset(p) if lib.does_asset_exist(p) else tools.create_asset('MI_%s_%s' % (WHO, s), DST, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-    mel.set_material_instance_parent(i, parent)
+    mel.set_material_instance_parent(i, skin_material() if s == 'Skin' else parent)
     for par, k in (('Color', 'D'), ('Normal', 'N'), ('ORM', 'ORM')): mel.set_material_instance_texture_parameter_value(i, par, lib.load_asset('%s/T_%s_%s_%s' % (DST, WHO, s, k)))
     lib.save_loaded_asset(i); own['M_%s_%s' % (WHO, s)] = i
 
-old = lib.load_asset(CROWD + ME['face'])
 # the crowd calls its slots head_shader_shader, the export shader_head_shader: same parts, same order, so the first nine go by position
 theirs = dict(zip(('shader_head_shader', 'shader_teeth_shader', 'shader_saliva_shader', 'shader_eyeLeft_shader', 'shader_eyeRight_shader', 'shader_eyeshell_shader', 'shader_eyelashes_shader', 'shader_eyeEdge_shader_7', 'shader_cartilage_shader'), [x.get_editor_property('material_interface') for x in old.get_editor_property('materials')]))
+if 'Skin' in sets: theirs['shader_head_shader'] = own['M_%s_Skin' % WHO]
 top = lib.load_asset(CROWD + ME['top'])
 own['M_ButtonOpen'] = top.get_editor_property('materials')[0].get_editor_property('material_interface')
 
