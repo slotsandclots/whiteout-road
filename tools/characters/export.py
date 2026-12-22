@@ -28,8 +28,9 @@ def bring(name):
 which=sys.argv[1:]
 if 'outfit' in which:
     reset(); s,arm=load('shirt_open_collar'); keep={tuple(sorted(t)) for t in shirt_faces().tolist()}
+    SN=np.load(WORK+'shirt.npz')['P']; MI=np.linalg.inv(np.array(s.matrix_world)); s.data.vertices.foreach_set('co',(np.c_[SN,np.ones(len(SN))]@MI.T)[:,:3].ravel())
     bm=bmesh.new(); bm.from_mesh(s.data); bmesh.ops.triangulate(bm,faces=bm.faces[:]); bmesh.ops.delete(bm,geom=[f for f in bm.faces if tuple(sorted(v.index for v in f.verts)) not in keep],context='FACES'); bm.to_mesh(s.data); bm.free(); mw=s.matrix_world.copy(); s.parent=None; s.modifiers.clear(); s.data.transform(mw); s.matrix_world=Matrix.Identity(4); s.data.uv_layers[0].name='DiffuseUV'
-    P=[bring(n) for n in('jacket','jackettrim','pants','boots')]; active(P[0]); [o.select_set(True) for o in P+[s]]; bpy.ops.object.join(); P[0].name='SK_Walt_Outfit'; finish([P[0]],arm,'SK_Walt_Outfit.fbx')
+    P=[bring(n) for n in('jacket','jackettrim','pants','boots','belt')]; active(P[0]); [o.select_set(True) for o in P+[s]]; bpy.ops.object.join(); P[0].name='SK_Walt_Outfit'; finish([P[0]],arm,'SK_Walt_Outfit.fbx')
 if 'hat' in which:      # worn on the head bone, so a plain mesh in the place it has on the unposed body
     reset(); h=bring('hat'); h.vertex_groups.clear(); h.name='SM_Walt_Hat'; h.data.transform(Matrix.Scale(100,4)); bpy.context.scene.unit_settings.scale_length=.01; active(h)
     bpy.ops.export_scene.fbx(filepath=OUTD+'SM_Walt_Hat.fbx',use_selection=True,object_types={'MESH'},axis_forward='Y',axis_up='Z',bake_space_transform=True,mesh_smooth_type='OFF',use_tspace=False); print('SM_Walt_Hat MB',os.path.getsize(OUTD+'SM_Walt_Hat.fbx')/1e6)

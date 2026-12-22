@@ -4,7 +4,7 @@ Characters are made in Blender from the City Sample (MetaHuman) base people. Eve
 
 Work folder: `CHARACTER_WORK` (default `~/character-work`). `src/` in it holds the FBX files exported from Unreal. Needs `pip install bpy scipy scikit-image pillow`.
 
-Order: `body.py`, `jacket_sim.py`, `jacket_build.py`, `hat.py`, `boots.py`, `pants_sim.py`, `pants_build.py`, `face_build.py`, then `walt.py full,front,q,back` and `poses.py walk,sit,crouch,reach` to look at him, and `export.py outfit hat face`.
+Order: `body.py`, `jacket_sim.py`, `jacket_build.py`, `hat.py`, `boots.py`, `pants_sim.py`, `pants_build.py`, `belt.py` (after every rerun of the jacket or trousers), `face_build.py`, then `walt.py full,front,q,back` and `poses.py walk,sit,crouch,reach` to look at him, and `export.py outfit hat face`.
 
 - Clothes are draped with cloth simulation over the dressed body with the arms down, then turned back to the A-pose. That is what keeps them from looking moulded.
 - `face_sculpt.py` moves the pack's face by position only. The points, UVs and bone weights stay, so the face still talks and uses the pack's skin.

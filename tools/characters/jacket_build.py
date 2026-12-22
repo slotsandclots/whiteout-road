@@ -76,10 +76,11 @@ for f in CF:
     for x in f: a,b=divmod(x,nv); cu.append((.02+.96*a/79,.02+.2*b/(nv-1)))
 collar=thick(CPt,CF,np.array(cu),near(CPt),.006)
 # --- patch pockets and flap, laid on the drape
+_ab=wj[:,[i for i,b in enumerate(BN) if b.startswith(('upperarm','lowerarm','hand'))]].sum(1); _TF=[tuple(f) for f in F if _ab[list(f)].max()<.4]     # pockets lie on the body of the jacket, never on a sleeve
 def patch(cx,cz,w,h,off,shape=lambda u,v:(u,v),n=15):
     P=[]; 
     from mathutils.bvhtree import BVHTree
-    bv=BVHTree.FromPolygons([tuple(p) for p in Rb],[tuple(f) for f in F]); 
+    bv=BVHTree.FromPolygons([tuple(p) for p in Rb],_TF); 
     for i in range(n):
         for j in range(n):
             u,v=shape(i/(n-1)*2-1,j/(n-1)*2-1); x=cx+u*w/2; zz=cz+v*h/2; s=np.sign(cx); d=Vector((-s*(.35+.9*max(0,abs(cx)-.10)/.1*.35),1,0)).normalized()
@@ -99,7 +100,7 @@ def piece(cx,cz,w,h,off,rect,shape=lambda u,v:(u,v),t=.0045):
 cut=lambda u,v:(u*(1-.10*max(0,-v-.6)/.4),v-(.0 if v<.5 else .0))
 slant=lambda s:lambda u,v:(u*(1-.10*max(0,-v-.55)/.45),v if v<0 else v*(1-.22*(1+u*s)/2))
 trim=[]
-for k,s in enumerate((1,-1)): trim.append(piece(s*.150,1.005,.135,.165,.0065,(.02+.25*k,.30,.22,.27),slant(s)))
+for k,s in enumerate((1,-1)): trim.append(piece(s*.176,1.012,.122,.148,.0065,(.02+.25*k,.30,.22,.27),slant(s)))
 trim.append(piece(.128,1.265,.105,.115,.0065,(.52,.30,.2,.22),cut)); trim.append(piece(.128,1.322,.112,.040,.0115,(.52,.56,.2,.08),lambda u,v:(u,v-(.25*(1-abs(u)) if v<0 else 0))))
 # --- brass zip down both edges, and snaps
 zipP=[]
@@ -154,6 +155,9 @@ for(rx,ry,rw,rh,wm,hm) in((.02,.30,.22,.27,.135,.165),(.27,.30,.22,.27,.135,.165
     e=np.minimum(np.minimum(x-rx,rx+rw-x)*wm/rw,np.minimum(y-ry,ry+rh-y)*hm/rh); ins=e>-.004; l=np.where(ins,np.maximum(stitch(e,.005,0),stitch(e,.011,0)),0); wr=np.where(ins,np.exp(-np.clip(e,0,1)/.003),0)
     cc=cc+(worn-base)*wr[...,None]*.7; cc=cc*(1-.35*l)[...,None]+np.array([.42,.27,.12])*.4*(l*(np.sin((x+y)*900)>-.3))[...,None]; h-=np.where(m,.0008*l,0)
 col[m]=cc[m]; h[m]+=(.00006*th)[m]
+e=lambda a,b:np.minimum(y-a,b-y)*.036/.08
+m=(x<.77)&(y>=.69)&(y<.79); g_=e(.70,.78); lth=np.array([.050,.022,.009])*(1+.13*noise(SZ,22,31)+.07*noise(SZ,2,32))[...,None]; wr=np.exp(-np.clip(g_,0,1)/.0022); sl=np.exp(-((g_-.0045)/.0007)**2); lth=lth+(np.array([.17,.095,.045])-lth)*(.45*wr+.12*np.clip(noise(SZ,9,33),0,1))[...,None]; lth=lth*(1-.4*sl)[...,None]+np.array([.30,.20,.10])*(.5*sl*(np.sin(x*.62/.74/.0042*2*np.pi)>-.3))[...,None]; col[m]=lth[m]; h[m]=(.00004*noise(SZ,2,32)-.0006*sl)[m]; ro[m]=(.52-.08*wr)[m]
+m=(x<.77)&(y>=.79)&(y<.97); g_=np.where(y<.89,np.minimum(y-.80,.88-y)*.044/.08,np.minimum(x-.02,.12-x)*.012/.10); sl=np.exp(-((g_-.003)/.0008)**2); dn=np.array([.024,.029,.038])*(1+.16*noise(SZ,.7,21,(.7,3))+.10*noise(SZ,40,25))[...,None]; dn=dn+(np.array([.085,.095,.11])-dn)*(.5*np.exp(-np.clip(g_,0,1)/.0016))[...,None]; dn=dn*(1-.3*sl)[...,None]+np.array([.20,.13,.06])*(.5*sl*(np.sin((x+y)*.62/.74/.0042*2*np.pi)>-.3))[...,None]; col[m]=dn[m]; h[m]=(.00008*noise(SZ,.7,21,(.7,3))-.0007*sl)[m]; ro[m]=.9
 m=(x>=.78)&(y>.26); tooth=(np.sin(y*.62/.66/.0028*2*np.pi)>0); xx=((x-.80)%.08); isT=xx>.030; col[m]=np.where((isT&tooth)[...,None],np.array([.62,.42,.16]),np.where(isT[...,None],np.array([.10,.07,.035]),np.array([.13,.075,.035])))[m]; me[m]=(isT&tooth)[m]*1.; ro[m]=np.where(isT&tooth,.35,.9)[m]; h[m]+=(.0008*(isT&tooth))[m]
 m=(x>.94)&(y>.94); col[m]=[.55,.36,.14]; me[m]=1; ro[m]=.38
 save('Walt_JacketTrim',col,h,ro,.0006,1,me)

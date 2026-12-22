@@ -7,6 +7,6 @@ PO={'walk':{**P0,'thigh_l':((1,0,0),-28),'calf_l':((1,0,0),12),'thigh_r':((1,0,0
  'reach':{'upperarm_l':((0,1,0),-25),'upperarm_r':((0,1,0),-30),'lowerarm_l':((1,0,0),-50),'spine_03':((0,0,1),20)}}
 im=[]
 for k in sys.argv[1].split(','):
-    reset(); assemble(pose(PO[k]),['jacket','jackettrim','hat','boots','pants']); studio(); z=.85 if k in('walk','reach') else .95
+    reset(); assemble(pose(PO[k]),['jacket','jackettrim','hat','boots','pants','belt']); studio(); z=.85 if k in('walk','reach') else .95
     shot(OUT+'p_%s.jpg'%k,(0,-.05,z+.05),4,40,4,58,(560,800),10); im.append(Image.open(OUT+'p_%s.jpg'%k))
 O=Image.new('RGB',(560*len(im),800)); [O.paste(i,(560*n,0)) for n,i in enumerate(im)]; O.save(OUT+'poses.jpg')

@@ -32,18 +32,19 @@ def add_face(M=None,hair=True):
 def shirt_faces():
     """the part of the shirt that shows: collar, front strip and the last bit of the sleeves"""
     c=V[T].mean(1); x=np.abs(c[:,0]); E1,H_=B[bi('lowerarm_l')][:3,3],B[bi('hand_l')][:3,3]; t=(np.c_[x,c[:,1:]]-E1)@(H_-E1)/((H_-E1)@(H_-E1))
-    return T[(T<9181).all(1)&(((c[:,1]<.02)&(x<.125))|((x<.115)&(c[:,2]>1.50))|((x>.33)&(t>.74)))]
+    S_=np.load(WORK+'shirt.npz')['drop']; low=S_[np.minimum(T,9180)].all(1)
+    return T[(T<9181).all(1)&~low&(((c[:,1]<.02)&(x<.125))|((x<.115)&(c[:,2]>1.50))|((x>.33)&(t>.74)))]
 def assemble(M,parts):
     n0=9181; n1=n0+13143; hands=n1+10640
-    q=V if M is None else skin(V,smooth_weights(V,12,.02),M)
+    S_=np.load(WORK+'shirt.npz'); VV=V.copy(); VV[:9181]=S_['P']; q=VV if M is None else skin(VV,smooth_weights(V,12,.02),M)
     tt=shirt_faces(); o=obj('shirt',q,tt); o.data.materials.append(plaid()); o.data.polygons.foreach_set('use_smooth',[1]*len(tt))
     tt=T[((T>=n1)&(T<hands)).all(1)]; o=obj('hands',q,tt); o.data.materials.append(skinmat()); o.data.polygons.foreach_set('use_smooth',[1]*len(tt))
     if 'pants' not in parts: tt=T[((T>=n0)&(T<n1)).all(1)]; o=obj('sl',q,tt); o.data.materials.append(mat('p',(.03,.035,.05))); o.data.polygons.foreach_set('use_smooth',[1]*len(tt))
     f=add_face(M); [part(p,M) for p in parts]; return f
-VIEWS={'hip':((.1,0,1.05),1.5,75,0,(800,800),70),'hipr':((-.1,0,1.05),1.5,-60,0,(800,800),70),'full':((0,0,.92),3.6,25,3,(560,900),60),'front':((0,0,1.25),2.3,0,0,(620,800),70),'q':((0,0,1.62),1.05,25,2,(800,800),85),'face':((0,0,1.65),.95,0,0,(800,800),85),'side':((0,0,1.62),1.05,80,2,(700,800),85),'back':((0,0,.95),4.0,200,5,(560,900),50),'boots':((0,-.03,.20),1.3,30,18,(800,700),70)}
+VIEWS={'waist':((0,-.1,1.05),1.3,0,0,(900,700),70),'waistq':((0,-.1,1.05),1.3,35,8,(900,700),70),'hip':((.1,0,1.05),1.5,75,0,(800,800),70),'hipr':((-.1,0,1.05),1.5,-60,0,(800,800),70),'full':((0,0,.92),3.6,25,3,(560,900),60),'front':((0,0,1.25),2.3,0,0,(620,800),70),'q':((0,0,1.62),1.05,25,2,(800,800),85),'face':((0,0,1.65),.95,0,0,(800,800),85),'side':((0,0,1.62),1.05,80,2,(700,800),85),'back':((0,0,.95),4.0,200,5,(560,900),50),'boots':((0,-.03,.20),1.3,30,18,(800,700),70)}
 if __name__=='__main__':
     from PIL import Image
-    reset(); arms=np.load(WORK+'jacket_sim.npz')['arms']; parts=[p for p in('jacket','jackettrim','hat','boots','pants') if os.path.exists(WORK+'part_%s.npz'%p)]
+    reset(); arms=np.load(WORK+'jacket_sim.npz')['arms']; parts=[p for p in('jacket','jackettrim','hat','boots','pants','belt') if os.path.exists(WORK+'part_%s.npz'%p)]
     o,L=assemble(arms,parts); print('face box',L.min(0),L.max(0)); studio()
     im=[]
     for v in sys.argv[1].split(','): t,d,a,e,rs,ln=VIEWS[v]; shot(OUT+'w_%s.jpg'%v,t,d,a,e,ln,rs,24); im.append(Image.open(OUT+'w_%s.jpg'%v))

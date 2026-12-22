@@ -21,9 +21,9 @@ L=lambda d,at:np.exp(-((d-at)/.0011)**2);
 sm=np.where((z<1.02),np.abs(sd),1); front=y<-.02
 wb=np.maximum(L(z,1.036),L(z,1.042)); hem=np.maximum(L(z,.079),L(z,.073)); inn=np.where(~outer,1,0)
 knee=front&(z<.665)&(z>.395); kn=np.maximum.reduce([np.where(front,np.maximum(L(z,.66),L(z,.654)),0),np.where(front,np.maximum(L(z,.40),L(z,.406)),0)])     # double knee panel
-kn=kn*(np.abs(sd)>.012); pk=np.where(front&outer,np.maximum(L(z-1.6*(x-.17),.985),L(z-1.6*(x-.17),.976)),0)*(z>.94)*(z<1.034); fly=np.where(front&(p[...,0]>0),np.maximum(L(x,.022),L(x,.028)),0)*(z>.92)*(z<1.034)
+kn=kn*(np.abs(sd)>.012); pk=np.where(front&outer,np.maximum(L(z-1.6*(x-.17),.985),L(z-1.6*(x-.17),.976)),0)*(z>.94)*(z<1.034); fly=np.where(front&(p[...,0]>0),L(np.where(z>.905,x,np.hypot(x,z-.905)),.034),0)*(z>.872)*(z<1.03)
 backp=np.where((y>.06),np.maximum(L(np.maximum(np.abs(x-.095)/.062,np.abs(z-.93)/.075)*.07,.069),0),0)
-ln=np.maximum.reduce([np.where(sm<.5,np.maximum(L(sm,.003),L(sm,.009)),0)*outer,wb,hem,kn,pk,fly,backp]); g=np.exp(-(sm/.0013)**2)
+ln=np.maximum.reduce([np.where(sm<.5,np.maximum(L(sm,.003),L(sm,.009)),0)*outer,wb,hem,kn,pk,fly,backp]); g=np.exp(-(sm/.0013)**2); cs=np.where((np.abs(p[...,0])<.02)&(z>.80),np.abs(p[...,0]-.001),1); g=np.maximum(g,np.exp(-(cs/.0013)**2)); ln=np.maximum(ln,np.where(z<.875,L(cs,.004),0))
 th=noise(SZ,.7,21,(.7,3)); pu=noise(SZ,12,22)*np.clip(np.exp(-sm/.02)+np.exp(-np.abs(z-.07)/.02),0,1); fade=np.clip(np.exp(-((z-.53)/.09)**2-((x-lxx)/.045)**2)*front*.8+.5*np.exp(-((z-.78)/.12)**2-((x-lxx)/.05)**2)*front+.12*noise(SZ,60,23),0,1)
 dirt=np.clip(np.exp(-(z-.05)/.09)*.8+.25*np.clip(noise(SZ,35,24),0,2)*(z<.6),0,1)
 base=np.array([.022,.027,.036]); col=base*(1+.16*th+.10*noise(SZ,90,25))[...,None]+(np.array([.085,.095,.11])-base)*(.55*fade+.12*np.clip(pu,0,1))[...,None]; col=col+(np.array([.055,.045,.036])-col)*(.5*dirt)[...,None]
