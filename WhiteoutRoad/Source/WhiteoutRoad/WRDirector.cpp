@@ -1035,6 +1035,8 @@ void AWRDirector::PlacePeople()
 	{
 		if (D.bSeated && bHasCar) { Seat(Pl, 0); } else { StageReal(TEXT("player"), Pl, Stand(Pl, D.PlayerSpot)); }
 		PlaceReal(TEXT("player"), Pl, D.bSeated && bHasCar ? 0 : INDEX_NONE);
+		// at the wreck the camera is you: a sixth person out of nowhere would only puzzle
+		if (IsRealStage(CurStage) && CurStage == TEXT("bus_wreck")) { Pl->SetVisibility(false, true); }
 	}
 	// people who belong to another opening are never on the set
 	for (const auto& Other : Figures)
@@ -1269,7 +1271,12 @@ void AWRDirector::Tick(float DeltaSeconds)
 		}
 	}
 	if (HazardLight) { HazardLight->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 5.f : 0.f); }
-	if (RealHazard) { RealHazard->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 9.f : 0.f); }
+	if (RealHazard)
+	{
+		// the bulb warms up and dies away
+		const float P = FMath::Fmod(Clock, 1.1f);
+		RealHazard->SetIntensity(2.6f * FMath::SmoothStep(0.f, 0.18f, P) * (1.f - FMath::SmoothStep(0.5f, 0.7f, P)));
+	}
 
 	TickScene(Dt);
 	if (CurStage == TEXT("car_interior") && IsRealStage(CurStage) && !bRealIntro) { if (bSeqScroll || (!Seq.IsValid() && !IsParked())) { ScrollScene(Dt); } }
@@ -1324,6 +1331,13 @@ void AWRDirector::Tick(float DeltaSeconds)
 		const FString Path = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Screenshots"), FString::Printf(TEXT("%s_%d.png"), AutoShotName.IsEmpty() ? TEXT("shot") : *AutoShotName, AutoShotIndex));
 		FScreenshotRequest::RequestScreenshot(Path, true, false);
 		UE_LOG(LogWhiteout, Display, TEXT("Screenshot requested: %s"), *Path);
+	}
+	// -WRFilm: every frame as a picture, subtitles and fades included (-dumpmovie leaves those out). Use with -benchmark -fps=24
+	static const bool bFilm = FParse::Param(FCommandLine::Get(), TEXT("WRFilm"));
+	if (bFilm)
+	{
+		static int32 Frame = 0;
+		FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Screenshots"), TEXT("WindowsEditor"), FString::Printf(TEXT("MovieFrame%05d.png"), Frame++)), true, false);
 	}
 	if (AutoShotAt > 0.f && !bAutoShot && Clock > AutoShotAt)
 	{
