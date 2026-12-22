@@ -17,6 +17,7 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "RHI.h"
 #if WITH_EDITOR
 #include "Materials/MaterialExpressionCustom.h"
 #include "Materials/MaterialExpressionDepthFade.h"
@@ -33,7 +34,7 @@ namespace
 	const int32 StBoxes = 4;       // rooms the snow keeps out of, straight ones
 	const int32 StTurned = 2;      // and ones that move and lean: the bus, the party's car
 	const float StSheets = 7000.f; // how wide the loose snow on the ground reaches, the lens in the middle
-	const int32 StSheetNum = 6;
+	const int32 StSheetNum = 4;
 
 	/** One depth of falling snow. Num: twice what falls in a whiteout, so that there is more to be had from the slider. */
 	struct FStLayer { int32 Num; FVector Box; float Size, Opacity, Near0, Near1; };
@@ -85,13 +86,13 @@ float Soft = 1.0;
 	const TCHAR* StFlakeB = TEXT(R"(
 //<flakeb>
 float size = max(Size * (0.6 + 0.8 * k2), d * Pixel);
-size *= saturate((1.0 - max(e.x, max(e.y, e.z))) * 6.0) * smoothstep(Edge.x, Edge.y, d) * step(frac(s.y * 13.7 + s.z * 5.3), Much) * step(0.5, air);
+size *= saturate((1.0 - max(e.x, max(e.y, e.z))) * 6.0) * smoothstep(Edge.x, Edge.y, d) * step(frac(s.y * 13.7 + s.z * 5.3), Much * (0.3 + 1.7 * smoothstep(0.35, 0.7, W.n(float3((R.xy + Front.xy) / 1300.0, 3.0))))) * step(0.5, air);
 float3 to = R * (-1.0 / d);
 float3 v = Go - to * dot(Go, to);
 float l = length(v);
 float3 ax = l > 2.0 ? v / l : normalize(cross(to, float3(0.03, 0.1, 1.0)));
 float3 ay = cross(to, ax);
-float drawn = 1.0 + min(l * Shutter / max(size * 2.0, 0.05), 11.0);
+float drawn = 1.0 + min(l * Shutter / max(size * 2.0, 0.05), 28.0);
 float3 to2 = R + (ax * ((UV.x * 2.0 - 1.0) * drawn) + ay * (UV.y * 2.0 - 1.0)) * size;
 //</flakeb>
 return to2 - ((s - 0.5) * Box + float3(0.0, UV.x - 0.5, UV.y - 0.5));
@@ -117,9 +118,13 @@ float s1 = W.n(float3(a / 260.0, (b + bend) / 34.0, 3.0 + up * 1.4));
 float s2 = W.n(float3(a / 90.0, (b + bend) / 11.0, 9.0 + up * 2.2));
 float dens = smoothstep(0.50 - 0.16 * Gust + 0.16 * up, 0.86, patch0 * 0.42 + s1 * 0.42 + s2 * 0.22);
 float away = length(R.xy);
+// torn, and made of grains: without them it is water
+float grain = W.n(float3(p / 5.5, up * 9.0)) * 0.6 + W.n(float3(p / 2.3, up * 9.0 + 4.0)) * 0.4;
+dens *= lerp(1.0, smoothstep(0.32, 0.68, grain) * 1.35, 1.0 - smoothstep(500.0, 1500.0, away));
+dens *= smoothstep(0.30, 0.55, W.n(float3(a / 170.0, b / 120.0, 21.0 + up)));
 dens *= (1.0 - 0.75 * up) * smoothstep(60.0, 260.0, away) * (1.0 - smoothstep(Wide * 0.3, Wide * 0.49, away));
 //</sheet>
-return saturate(dens * Much * air);
+return min(dens * Much * air, 0.55);
 )");
 	// Snow that the wind takes off a roof. UV.x runs down the wind from the ridge; UV1.x is 1 on the upright cards
 	const TCHAR* StPlume = TEXT(R"(
@@ -163,6 +168,14 @@ float lies = smoothstep(0.30, 0.95, Up.z + (g - 0.5) * 0.9 - (1.0 - Much) * 0.55
 //</settled>
 return lies * smoothstep(0.0, 0.12, Much) * 0.93;
 )");
+
+	/** Still compiling, or it never will. The name of what it asks for has changed between engine versions. */
+	template<class T> bool StNotReady(T* Mat)
+	{
+		if constexpr (requires { Mat->IsCompilingOrHadCompileError(GMaxRHIFeatureLevel); }) { return Mat->IsCompilingOrHadCompileError(GMaxRHIFeatureLevel); }
+		else if constexpr (requires { Mat->IsCompilingOrHadCompileError(GMaxRHIShaderPlatform); }) { return Mat->IsCompilingOrHadCompileError(GMaxRHIShaderPlatform); }
+		else { return false; }
+	}
 
 	struct FStPlug { FName Name; UMaterialExpression* From; };
 
@@ -214,7 +227,7 @@ return lies * smoothstep(0.0, 0.12, Much) * 0.93;
 	{
 		FStGraph G(Outer);
 		G.UV(TEXT("UV"), 0); G.UV(TEXT("UV1"), 1); G.UV(TEXT("UV2"), 2);
-		G.Vec(TEXT("Blow")); G.Vec(TEXT("Box"), FLinearColor(1000, 1000, 1000)); G.Vec(TEXT("Eye")); G.Vec(TEXT("Go")); G.Vec(TEXT("Edge"));
+		G.Vec(TEXT("Blow")); G.Vec(TEXT("Box"), FLinearColor(1000, 1000, 1000)); G.Vec(TEXT("Eye")); G.Vec(TEXT("Go")); G.Vec(TEXT("Edge")); G.Vec(TEXT("Front"));
 		G.Num(TEXT("Fall"), 0.f); G.Num(TEXT("T"), 0.f); G.Num(TEXT("Sway"), 6.f); G.Num(TEXT("Size"), 0.5f); G.Num(TEXT("Pixel"), 0.0004f); G.Num(TEXT("Much"), 0.5f); G.Num(TEXT("Shutter"), 0.016f);
 		G.Rooms();
 		const TArray<FStPlug> Where = G.In;
@@ -439,6 +452,8 @@ void AWRDirector::AddRoofSnow(USceneComponent* Parent, const FVector& At, const 
 	C->SetRelativeLocationAndRotation(At, FRotator(0, Out.Rotation().Yaw, 0));
 	C->SetRelativeScale3D(FVector(1.0, FMath::Max(1.f, Wide * 0.0088f), 1.0));
 	C->RegisterComponent();
+	C->SetVisibility(bStormOn);
+	Plumes.Add(C);
 	if (bCaptureParts) { WalkParts.Add(C); }
 	if (bCaptureSeq) { SeqParts.Add(C); }
 #endif
@@ -454,9 +469,10 @@ void AWRDirector::LetSettle(UMeshComponent* Cloth)
 void AWRDirector::TickSettled(float Dt, const TArray<FBox>& Rooms, bool bCut)
 {
 	SettledWait -= Dt;
-	if (!SettledMat || (!bCut && SettledWait > 0.f)) { return; }
+	if (!SettledMat || !bStormReady) { return; }
+	const bool bTime = bCut || SettledWait <= 0.f; // in between only for whoever has just come into the picture
 	const float Step = bCut ? 0.f : 0.25f - SettledWait;
-	SettledWait = 0.25f;
+	if (bTime) { SettledWait = 0.25f; }
 	const float Full = FMath::Clamp(Tune(TEXT("look.settled"), 0.75f), 0.f, 1.5f);
 	const FTransform Bus = SnowBus.IsValid() ? SnowBus->GetComponentTransform() : FTransform::Identity;
 	for (int32 i = Settled.Num() - 1; i >= 0; --i)
@@ -464,7 +480,10 @@ void AWRDirector::TickSettled(float Dt, const TArray<FBox>& Rooms, bool bCut)
 		FSettled& S = Settled[i];
 		UMeshComponent* C = S.Cloth.Get();
 		if (!C) { Settled.RemoveAtSwap(i); continue; }
-		if (!C->IsVisible()) { continue; }
+		if (!C->IsVisible()) { S.bSeen = false; continue; }
+		const bool bNew = bCut || !S.bSeen;
+		if (!bNew && !bTime) { continue; }
+		S.bSeen = true;
 		const FVector At = C->Bounds.Origin;
 		bool bIn = !bLookReal || (RealCar && C->IsAttachedTo(RealCar->GetAttachParent())) || (RealBus && C->IsAttachedTo(RealBus));
 		for (const FBox& B : Rooms) { bIn = bIn || B.IsInside(At); }
@@ -472,7 +491,7 @@ void AWRDirector::TickSettled(float Dt, const TArray<FBox>& Rooms, bool bCut)
 		const float Most = bIn ? 0.f : Full * FMath::Clamp(SnowAmount * 1.2f, 0.f, 1.f);
 		const float Was = S.Much;
 		// whoever is already out there when the picture opens has been for a while
-		S.Much = bCut ? Most * 0.6f : FMath::FInterpConstantTo(S.Much, Most, Step, S.Much < Most ? 0.006f : 0.03f);
+		S.Much = bNew ? Most * 0.7f : FMath::FInterpConstantTo(S.Much, Most, Step, S.Much < Most ? 0.002f : 0.03f);
 		if (S.Much > 0.f && !S.bOn) { S.bOn = true; C->SetOverlayMaterial(SettledMat); }
 		if (S.bOn && S.Much != Was) { C->SetCustomPrimitiveDataFloat(0, S.Much); }
 	}
@@ -500,16 +519,33 @@ void AWRDirector::TickBeams(float Dt)
 /** The weather for this frame. False if the old flakes have to do. bRoom: the lens is inside. Air: the colour of the haze outside. */
 bool AWRDirector::TickStorm(float Dt, bool bRoom, const FLinearColor& Air)
 {
-	const bool bOn = bLookReal && StormParts.Num() > 0 && Camera && Tune(TEXT("look.newstorm"), 1.f) > 0.5f;
+	// a shader that did not compile is drawn as grey checks, seventy-five thousand of them: until all are known to be good it is the old snow
+	if (!bStormReady && StormParts.Num() && Clock > StormAsk)
+	{
+		StormAsk = Clock + 1.f;
+		bool bWait = false;
+#if WITH_EDITOR
+		TArray<UMaterial*> Mats;
+		for (UMaterialInstanceDynamic* Mid : StormMids) { Mats.AddUnique(Mid->GetMaterial()); }
+		if (PlumeMid) { Mats.AddUnique(PlumeMid->GetMaterial()); }
+		if (SettledMat) { Mats.AddUnique(SettledMat->GetMaterial()); }
+		for (UMaterial* Mat : Mats) { bWait = bWait || StNotReady(Mat); }
+#endif
+		if (!bWait) { bStormReady = true; UE_LOG(LogWhiteout, Display, TEXT("Storm: the shaders are good.")); }
+		else if (Clock > 60.f && !bStormTold) { bStormTold = true; UE_LOG(LogWhiteout, Warning, TEXT("Storm: a shader is missing or did not compile. The old snow stays.")); }
+	}
+	const bool bOn = bStormReady && bLookReal && StormParts.Num() > 0 && Camera && Tune(TEXT("look.newstorm"), 1.f) > 0.5f;
 	if (bOn != bStormOn)
 	{
 		bStormOn = bOn;
 		for (UStaticMeshComponent* C : StormParts) { C->SetVisibility(bOn); }
+		Plumes.RemoveAll([](const TWeakObjectPtr<UStaticMeshComponent>& P) { return !P.IsValid(); });
+		for (const TWeakObjectPtr<UStaticMeshComponent>& P : Plumes) { P->SetVisibility(bOn); }
 	}
 
 	// gusts: never regular, with lulls between them. When something is wrong the wind goes, and the air thickens and stands still
 	const bool bCalm = bHush && !bWalking;
-	Calm = FMath::FInterpTo(Calm, bCalm ? FMath::Clamp(Tune(TEXT("look.calm"), 1.f), 0.f, 1.f) : 0.f, Dt, bCalm ? 0.9f : 0.5f);
+	Calm = FMath::FInterpTo(Calm, bCalm ? FMath::Clamp(Tune(TEXT("look.calm"), 1.f) * HushDepth, 0.f, 1.f) : 0.f, Dt, bCalm ? 1.1f : 0.5f);
 	GustTime += Dt;
 	const float Slow = 0.5f + 0.5f * FMath::Sin(GustTime * 0.37f + 1.6f * FMath::Sin(GustTime * 0.13f)), Quick = 0.5f + 0.5f * FMath::Sin(GustTime * 1.03f + 2.1f * FMath::Sin(GustTime * 0.29f));
 	Gust = FMath::SmoothStep(0.25f, 0.95f, Slow * (0.55f + 0.45f * Quick)) * (1.f - Calm);
@@ -536,7 +572,7 @@ bool AWRDirector::TickStorm(float Dt, bool bRoom, const FLinearColor& Air)
 	const FVector Go = StormWind() * Speed + Ride;
 	if (bCut && StormBlow.SizeSquared() > 1.e10) { StormBlow = FVector::ZeroVector; StormFall = 0.f; } // numbers that grow for hours get coarse
 	StormBlow += Go * Dt;
-	const float Sink = (105.f + 30.f * Snow) * (1.f - 0.4f * Calm);
+	const float Sink = (105.f + 30.f * Snow) * (1.f - 0.55f * Calm);
 	StormFall += Sink * Dt;
 
 	// ----- rooms the snow keeps out of: the nearest four, and the two that move
@@ -570,15 +606,18 @@ bool AWRDirector::TickStorm(float Dt, bool bRoom, const FLinearColor& Air)
 	const bool bInCar = bCar && Cabin.IsInside(RealCar->GetComponentTransform().InverseTransformPosition(Eye));
 
 	// ----- the falling snow
-	const float Many = Snow * Tune(TEXT("look.snow"), 1.f), Clock1 = FMath::Fmod(Clock, 3600.f);
+	const float Many = Snow * Tune(TEXT("look.snow"), 1.f) * (0.75f + 1.1f * FMath::Min(1.f, Gust * Gusts)) * (1.f - 0.45f * Calm), Clock1 = FMath::Fmod(Clock, 3600.f);
 	const float FOV = Camera->GetCameraComponent()->FieldOfView, Pixel = 1.1f * FMath::Tan(FMath::DegreesToRadians(FOV * 0.5f)) / 1920.f;
 	const FVector Past = Go + (Seq.IsValid() ? SnowRun : FVector::ZeroVector) + FVector(0, 0, -Sink);
 	All(TEXT("Blow"), StormBlow);
 	All(TEXT("Dir"), StormWind());
 	All(TEXT("Go"), Past);
+	All(TEXT("Front"), Eye - StormBlow);
+	const float Shutter = FMath::Clamp(Dt * 0.5f, 0.008f, 0.021f); // open for half of every frame, like a film camera
+	Every(TEXT("Shutter"), Shutter);
 	Every(TEXT("Fall"), StormFall); Every(TEXT("T"), Clock1); Every(TEXT("Pixel"), Pixel); Every(TEXT("Gust"), Gust * Gusts);
 	// what little light there is everywhere at night; the lamps do the rest
-	const FLinearColor Dim = Air * 3.2f;
+	const FLinearColor Dim = Air * 3.6f;
 	for (int32 i = 0; i < UE_ARRAY_COUNT(StLayers); ++i)
 	{
 		const FStLayer& L = StLayers[i];
@@ -594,7 +633,7 @@ bool AWRDirector::TickStorm(float Dt, bool bRoom, const FLinearColor& Air)
 		Mid->SetScalarParameterValue(TEXT("Size"), L.Size * (i == 0 ? Big : 1.f + 0.35f * Calm)); // without wind it comes down in big flakes
 		Mid->SetScalarParameterValue(TEXT("Sway"), 5.f + 9.f * Calm);
 		// drawn out by its speed, a flake covers more of the picture and is as much thinner
-		Mid->SetScalarParameterValue(TEXT("Opacity"), L.Opacity / FMath::Sqrt(1.f + FMath::Min((float)Past.Size() * 0.016f / (L.Size * 2.f), 11.f) * 0.35f));
+		Mid->SetScalarParameterValue(TEXT("Opacity"), L.Opacity / FMath::Sqrt(1.f + FMath::Min((float)Past.Size() * Shutter / (L.Size * 2.f), 28.f) * 0.06f));
 	}
 
 	// ----- the ground, and the fog

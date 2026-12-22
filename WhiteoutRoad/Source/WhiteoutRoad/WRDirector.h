@@ -846,12 +846,16 @@ private:
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> StormParts;
 	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> StormMids;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> SettledMat;
-	struct FSettled { TWeakObjectPtr<UMeshComponent> Cloth; float Much = 0.f; bool bOn = false; };
+	struct FSettled { TWeakObjectPtr<UMeshComponent> Cloth; float Much = 0.f; bool bOn = false, bSeen = false; };
 	TArray<FSettled> Settled;
 	float SettledWait = 0.f, BeamWait = 0.f;
 	TMap<TWeakObjectPtr<ULocalLightComponent>, FHeld> LampBeams;
 	int32 StormSheets = 0, StormFog = 0, StormRooms = 0;
-	bool bStormOn = false;
+	bool bStormOn = false, bStormReady = false, bStormTold = false;
+	float StormAsk = 0.f;
+	TArray<TWeakObjectPtr<UStaticMeshComponent>> Plumes;
+	/** How deep the quiet of this event is (WRSound.cpp), and how far the lens is inside a house. */
+	float HushDepth = 1.f, LensIn = 0.f;
 	/** How far the wind has carried the air since the scene began, and how far the flakes have come down. */
 	FVector StormBlow = FVector::ZeroVector;
 	float StormFall = 0.f;

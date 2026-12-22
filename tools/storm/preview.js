@@ -7,13 +7,13 @@ const src = fs.readFileSync(path.join(__dirname, '../../WhiteoutRoad/Source/Whit
 const cut = n => { const m = src.match(new RegExp(`//<${n}>([\\s\\S]*?)//</${n}>`)); if (!m) throw new Error('no ' + n); return m[1]; };
 const gl = s => s.replace(/float([234])/g, 'vec$1').replace(/\blerp\b/g, 'mix').replace(/\bfrac\b/g, 'fract').replace(/\bW\./g, '');
 const layers = [...src.matchAll(/\{ (\d+), FVector\((\d+), (\d+), (\d+)\), ([\d.]+)f, ([\d.]+)f, ([\d.]+)f, ([\d.]+)f \}/g)].map(m => m.slice(1).map(Number));
-const V = { w: 1280, h: 720, t: '4', snow: 1, fog: 0.055, storm: 1, haze: 1, banks: 1, drift: 1, gust: 0.5, calm: 0, blow: 1, near: 1, flakes: 1, ride: 0, eye: '-700,-120,165', look: '900,60,110', fov: 60, expo: 1.87, lamps: 1, old: 0, layer: -1 };
+const V = { w: 1280, h: 720, t: '4', snow: 1, fog: 0.055, storm: 1, haze: 1, banks: 1, drift: 1, gust: 0.5, calm: 0, blow: 1, near: 1, flakes: 1, ride: 0, eye: '-700,-120,165', look: '900,60,110', fov: 60, expo: 1.87, moon: .05, lamps: 1, old: 0, layer: -1 };
 const [, , out, ...args] = process.argv;
 for (const a of args) { const [k, v] = a.split('='); if (!(k in V)) throw new Error('no value ' + k); V[k] = typeof V[k] === 'number' ? +v : v; }
 const head = `#version 300 es
 precision highp float; precision highp int;
 #define saturate(x) clamp(x, 0.0, 1.0)
-uniform vec3 Eye, Blow, Dir, Fwd, Right, UpV, Air, Go; uniform float Fall, T, Gust, Pixel, Banks, Low, Base, Tan, Asp, Expo, SheetMuch, Lamps, Glow0;
+uniform vec3 Front, Eye, Blow, Dir, Fwd, Right, UpV, Air, Go; uniform float Fall, T, Gust, Pixel, Banks, Low, Base, Tan, Asp, Expo, Moon, SheetMuch, Lamps, Glow0;
 ${gl(cut('shared'))}
 const float Floor = 0.0;
 struct Light { vec3 P, D, C; float cone; };
@@ -50,7 +50,7 @@ void main() {
   if (hit > 0.) {
     vec2 e = vec2(max(1., t * .001), 0.); vec3 N = normalize(vec3(map(p + e.xyy).x - map(p - e.xyy).x, map(p + e.yxy).x - map(p - e.yxy).x, map(p + e.yyx).x - map(p - e.yyx).x));
     vec3 al = hit < 1.5 ? vec3(.78, .82, .9) : hit < 2.5 ? mix(vec3(.02, .035, .025), vec3(.6, .66, .74), smoothstep(.3, .8, N.z)) : hit < 3.5 ? mix(vec3(.05, .055, .07), vec3(.7, .74, .82), smoothstep(.7, .95, N.z)) : vec3(.4, .13, .03);
-    vec3 l = vec3(.55, .68, 1.) * .13 * max(0., dot(N, normalize(vec3(-.45, -.64, .62)))) + vec3(.4, .5, .8) * .02;
+    vec3 l = vec3(.55, .68, 1.) * Moon * max(0., dot(N, normalize(vec3(-.45, -.64, .62)))) + vec3(.4, .5, .8) * .02;
     for (int i = 0; i < 6; i++) { Light L = lamp(i); vec3 d = L.P - p; float r = length(d) + 1.; d /= r; l += L.C * Lamps * max(0., dot(N, d)) * smoothstep(L.cone, mix(L.cone, 1., .45), dot(-d, L.D)) / max(.02, r * r * 1e-4) / 3.14; }
     c = al * l;
   }
@@ -74,18 +74,18 @@ ${gl(cut('flake')).replace('- Eye)', '- CamPart)')}
 ${gl(cut('flakeb'))}
   c = UV * 2. - 1.; kk = UV2.y; vec3 P = to2; li = lit(World + R, vec3(0.), -1.) / 3.14; far1 = d;
   float z = dot(P, Fwd); gl_Position = vec4(dot(P, Right) / (Tan * Asp), dot(P, UpV) / Tan, (2. * length(P) / 10000. - 1.) * z, z); if (size <= 0.) gl_Position = vec4(2., 2., 2., 1.); }`;
-const flakeF = head + `in vec2 c; in float kk; in vec3 li; in float far1; uniform float Opacity; out vec4 col; void main() { float a = saturate(1. - dot(c, c)); float f = exp(-Base * 2. * far1); col = vec4((vec3(.8, .86, .96) * li + Air * 3.2) * f + Air * (1. - f), a * a * (.55 + .45 * kk) * Opacity * mix(.4, 1., f)); }`;
+const flakeF = head + `in vec2 c; in float kk; in vec3 li; in float far1; uniform float Opacity; out vec4 col; void main() { float a = saturate(1. - dot(c, c)); float f = exp(-Base * 2. * far1); col = vec4((vec3(.8, .86, .96) * li + Air * 3.6) * f + Air * (1. - f), a * a * (.55 + .45 * kk) * Opacity * mix(.4, 1., f)); }`;
 const sheetV = head + `layout(location=0) in vec2 UV; uniform float UpK; out vec3 R; void main() { R = vec3((UV - .5) * 7000., -Eye.z + 3. + UpK * UpK * 44.); float z = dot(R, Fwd); gl_Position = vec4(dot(R, Right) / (Tan * Asp), dot(R, UpV) / Tan, 0., z); }`;
 const sheetF = head + `in vec3 R; uniform float UpK; uniform sampler2D Dep; uniform vec2 Res; out vec4 col; const float Wide = 7000.;
 void main() { vec2 UV1 = vec2(UpK, 0.);
 ${gl(cut('sheet'))}
   float z = texture(Dep, gl_FragCoord.xy / Res).r * 10000., me = length(R); float fade = saturate((z - me) * abs(dot(normalize(R), Fwd)) / 14.);
-  float f = exp(-Base * 2. * me); vec3 c = vec3(.8, .86, .96) * lit(Eye + R, vec3(0.), -1.) / 3.14 + Air * 3.2; col = vec4(c * f + Air * (1. - f), saturate(dens * SheetMuch) * fade); }`;
+  float f = exp(-Base * 2. * me); vec3 c = vec3(.8, .86, .96) * lit(Eye + R, vec3(0.), -1.) / 3.14 + Air * 3.6; col = vec4(c * f + Air * (1. - f), min(dens * SheetMuch, .55) * fade); }`;
 const plumeV = head + `layout(location=0) in vec2 UV; uniform vec3 CA, CU, CV; out vec3 At; out vec2 uv; void main() { uv = UV; At = CA + CU * (UV.x - .5) + CV * (UV.y - .5); vec3 R = At - Eye; float z = dot(R, Fwd); gl_Position = vec4(dot(R, Right) / (Tan * Asp), dot(R, UpV) / Tan, 0., z); }`;
 const plumeF = head + `in vec3 At; in vec2 uv; uniform float UpK; uniform sampler2D Dep; uniform vec2 Res; out vec4 col;
 void main() { vec2 UV = uv, UV1 = vec2(UpK, 0.);
 ${gl(cut('plume'))}
-  float zz = texture(Dep, gl_FragCoord.xy / Res).r * 10000., me = length(At - Eye), fade = saturate((zz - me) / 20.), f = exp(-Base * 2. * me); vec3 c = vec3(.8, .86, .96) * lit(At, vec3(0.), -1.) / 3.14 + Air * 3.2; col = vec4(c * f + Air * (1. - f), saturate(dens * SheetMuch * 1.3) * fade); }`;
+  float zz = texture(Dep, gl_FragCoord.xy / Res).r * 10000., me = length(At - Eye), fade = saturate((zz - me) / 20.), f = exp(-Base * 2. * me); vec3 c = vec3(.8, .86, .96) * lit(At, vec3(0.), -1.) / 3.14 + Air * 3.6; col = vec4(c * f + Air * (1. - f), saturate(dens * SheetMuch * 1.3) * fade); }`;
 const quadV = `#version 300 es
 layout(location=0) in vec2 UV; out vec2 uv; void main() { uv = UV; gl_Position = vec4(UV * 2. - 1., 0., 1.); }`;
 const showF = `#version 300 es
@@ -105,22 +105,22 @@ async function draw(A) {
   const eye = V.eye.split(',').map(Number), look = V.look.split(',').map(Number), fwd = norm(look.map((x, i) => x - eye[i])), right = norm(cross([0, 0, 1], fwd)).map(x => x), up = cross(fwd, right);
   const res = [];
   for (const t of String(V.t).split(',').map(Number)) {
-    const dir = [-.88, .475, 0], sp = (110 + 330 * V.snow) * (1 + 1.5 * V.gust) * (1 - .94 * V.calm) * V.blow, go = [dir[0] * sp - V.ride, dir[1] * sp, 0], sink = (105 + 30 * V.snow) * (1 - .4 * V.calm);
-    const air = [.018, .026, .05].map(x => x * (V.old ? 2.2 : 1.4) * V.haze), base = V.fog * 4.8 * V.storm * .5 / 1000, power = V.snow * Math.min(1.6, Math.max(.2, V.fog / .055)), thick = V.old ? 0 : power * V.storm * V.banks, past = [go[0], go[1], -sink];
+    const dir = [-.88, .475, 0], sp = (110 + 330 * V.snow) * (1 + 1.5 * V.gust) * (1 - .94 * V.calm) * V.blow, go = [dir[0] * sp - V.ride, dir[1] * sp, 0], sink = (105 + 30 * V.snow) * (1 - .55 * V.calm);
+    const air = [.018, .026, .05].map(x => x * (V.old ? 2.2 : .4 * (1 - .3 * V.calm)) * V.haze), base = V.fog * 4.8 * V.storm * (1 + .9 * V.calm) * .5 / 1000, power = V.snow * Math.min(1.6, Math.max(.2, V.fog / .055)), thick = V.old ? 0 : power * V.storm * V.banks, past = [go[0], go[1], -sink];
     const set = p => { g.useProgram(p); const f = (n, v) => { const l = g.getUniformLocation(p, n); if (l) Array.isArray(v) ? g.uniform3fv(l, v) : g.uniform1f(l, v); };
-      f('Eye', eye); f('Blow', go.map(x => x * (t + 20))); f('Dir', dir); f('Fwd', fwd); f('Right', right); f('UpV', up); f('Air', air); f('Go', past); f('Fall', sink * (t + 20)); f('T', t); f('Gust', V.gust); f('Tan', Math.tan(V.fov * Math.PI / 360) * V.h / V.w); f('Asp', V.w / V.h); f('Pixel', 1.1 * Math.tan(V.fov * Math.PI / 360) / V.w); f('Banks', .11 * thick * (1 + .4 * V.gust + .9 * V.calm)); f('Low', .05 * thick * (1 + .8 * V.gust)); f('Base', base); f('Glow0', V.old ? 0 : V.near); f('Lamps', V.lamps); f('Expo', V.expo); return f; };
+      f('Eye', eye); f('Front', eye.map((x, k) => x - go[k] * (t + 20))); f('Blow', go.map(x => x * (t + 20))); f('Dir', dir); f('Fwd', fwd); f('Right', right); f('UpV', up); f('Air', air); f('Go', past); f('Fall', sink * (t + 20)); f('T', t); f('Gust', V.gust); f('Tan', Math.tan(V.fov * Math.PI / 360) * V.h / V.w); f('Asp', V.w / V.h); f('Pixel', 1.1 * Math.tan(V.fov * Math.PI / 360) / V.w); f('Banks', .11 * thick * (1 + .4 * V.gust + .9 * V.calm)); f('Low', .05 * thick * (1 + .8 * V.gust)); f('Base', base); f('Glow0', V.old ? 0 : V.near); f('Lamps', V.lamps); f('Expo', V.expo); f('Moon', V.moon); return f; };
     g.viewport(0, 0, V.w, V.h); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.disable(g.BLEND); g.enable(g.DEPTH_TEST); g.depthFunc(g.ALWAYS); g.depthMask(true);
     set(pS); g.bindBuffer(g.ARRAY_BUFFER, quad); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.disableVertexAttribArray(1); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     g.enable(g.BLEND); g.blendFuncSeparate(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA, g.ZERO, g.ONE);
     if (!V.old) {
       g.bindFramebuffer(g.FRAMEBUFFER, fb2); g.disable(g.DEPTH_TEST); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, dT);
-      for (let i = 0; i < 6; i++) { const f = set(pG); f('UpK', i / 5); f('SheetMuch', .42 * V.snow * (.35 + .65 * Math.min(1.5, V.gust)) * (1 - .95 * V.calm) * V.drift); g.uniform2f(g.getUniformLocation(pG, 'Res'), V.w, V.h); g.uniform1i(g.getUniformLocation(pG, 'Dep'), 0); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
+      for (let i = 0; i < 4; i++) { const f = set(pG); f('UpK', i / 3); f('SheetMuch', .42 * V.snow * (.35 + .65 * Math.min(1.5, V.gust)) * (1 - .95 * V.calm) * V.drift); g.uniform2f(g.getUniformLocation(pG, 'Res'), V.w, V.h); g.uniform1i(g.getUniformLocation(pG, 'Dep'), 0); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
       for (let i = 0; i < 6; i++) { const f = set(pP), top = [1100, 620, 534], side = [-dir[1], dir[0], 0], wide = (Math.abs(dir[0]) * 520 + Math.abs(dir[1]) * 60) * .88, off = i < 3 ? 0 : (i - 4) * .34 * wide, up = i < 3 ? i * 14 - 38 : 4; f('UpK', i < 3 ? 0 : 1); f('SheetMuch', .42 * V.snow * (.35 + .65 * Math.min(1.5, V.gust)) * (1 - .95 * V.calm) * V.drift);
         f('CA', top.map((x, k) => x + dir[k] * 240 + side[k] * off + (k === 2 ? up : 0))); f('CU', [dir[0] * 480, dir[1] * 480, -90]); f('CV', i < 3 ? side.map(x => x * wide) : [0, 0, 130]); g.uniform2f(g.getUniformLocation(pP, 'Res'), V.w, V.h); g.uniform1i(g.getUniformLocation(pP, 'Dep'), 0); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
       g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.enable(g.DEPTH_TEST); g.depthFunc(g.LESS); g.depthMask(false);
       let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
       layers.forEach((L, i) => { const s = new Float32Array(L[0] * 4).map(rnd); if (V.layer >= 0 && V.layer !== i) return; const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, s, g.STATIC_DRAW); g.enableVertexAttribArray(1); g.vertexAttribPointer(1, 4, g.FLOAT, false, 0, 0); g.vertexAttribDivisor(1, 1);
-        const f = set(pF), box = L.slice(1, 4), sz = L[4] * (i ? 1 + .35 * V.calm : V.flakes); f('Box', box); f('CamPart', eye.map((x, k) => { const q = x / box[k]; return q - Math.floor(q); })); f('Edge', [L[6], L[7], 0]); f('Size', sz); f('Sway', 5 + 9 * V.calm); f('Much', Math.min(1, V.snow * .5)); f('Shutter', .016); f('Opacity', L[5] / Math.sqrt(1 + Math.min(Math.hypot(...past) * .016 / (L[4] * 2), 11) * .35)); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, L[0]); g.vertexAttribDivisor(1, 0); });
+        const f = set(pF), box = L.slice(1, 4), sz = L[4] * (i ? 1 + .35 * V.calm : V.flakes); f('Box', box); f('CamPart', eye.map((x, k) => { const q = x / box[k]; return q - Math.floor(q); })); f('Edge', [L[6], L[7], 0]); f('Size', sz); f('Sway', 5 + 9 * V.calm); f('Much', Math.min(1, V.snow * .5 * (.75 + 1.1 * V.gust) * (1 - .45 * V.calm))); f('Shutter', .017); f('Opacity', L[5] / Math.sqrt(1 + Math.min(Math.hypot(...past) * .017 / (L[4] * 2), 28) * .06)); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, L[0]); g.vertexAttribDivisor(1, 0); });
     }
     g.bindFramebuffer(g.FRAMEBUFFER, null); g.disable(g.BLEND); g.disable(g.DEPTH_TEST); set(pO); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, cT); g.bindBuffer(g.ARRAY_BUFFER, quad); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.disableVertexAttribArray(1); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); g.bindTexture(g.TEXTURE_2D, null);
     res.push(c.toDataURL('image/jpeg', .9).split(',')[1]);
