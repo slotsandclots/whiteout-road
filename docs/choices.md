@@ -26,7 +26,7 @@ conditions and effects they do not know.
 - `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `stay`: you hold the bridge.
 - Event `answers: [{ mark, flags?, text? }]`: the newest unanswered mark in the list decides the extra paragraph and flags. `meets: "left"`: picks somebody left behind.
 - An outcome may have its own `actor`. A choice's `actor` is now also used in its label.
-- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `dayMin`, `carMin/Max`, `freeSeat`, `leftBehind`, `secret`. Selectors: `secret`, `left`. Tokens: `{left}`, `{find}`, `{truth}`.
+- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `dayMin`, `carMin/Max`, `freeSeat`, `leftBehind`, `secret`. Selectors: `secret`, `left`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`.
 - Companion `noReturn: true`: cannot find you again. `ending.json`: `road`, `stayed`. `config.json`: `rations.warn`, `rules.because`, `rules.trust`.
 
 `node reference/impact.js 2000 all` compares play styles. `node reference/impact.js 40 wreck 100` replays runs from each choice and counts the ones that move somebody's odds.

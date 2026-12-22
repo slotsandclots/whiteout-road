@@ -153,6 +153,7 @@ class Game {
       case 'random': return one(ctx.random);
       case 'player': return ['player'];
       case 'all': return comps;
+      case 'others': return comps.filter(id => id !== ctx.actor);
       case 'everyone': return this.everyone();
       case 'guard': return one(this.S.guards.find(id => id !== 'player' && this.P(id).alive && this.P(id).awake));
       case 'watcher': return one(this.S.guards.find(id => this.P(id).alive && this.P(id).awake));
