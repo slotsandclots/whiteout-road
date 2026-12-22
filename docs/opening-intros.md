@@ -34,7 +34,7 @@ Trapped people (`needsFreed`) are never seen, only heard: Gus and Walt (Avalanch
 2. The window: a woman and Dale, in the next car, talk about asking the soldier again. He taps the roof: "Twenty minutes." Dale: "You said that at noon!"
 3. The lights die, engines start. "Are we moving?" "No. They are."
 4. The trucks: Lucille sees that they drive without lights. Holt shouts for them. A hand shuts the canvas.
-5. The ring: Toby, "There's nobody on the gate." Holt, "They're coming back. They know I'm here." Then his radio, then the horn.
+5. The ring: Holt, "The mast's on my leg. Somebody lift it." Toby, "There's nobody on the gate." Holt, "They're coming back. They know I'm here." Then his radio, then the horn.
 
 | Time | Camera | Action | Light | Sound | Text |
 | --- | --- | --- | --- | --- | --- |
