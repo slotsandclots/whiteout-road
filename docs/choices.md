@@ -39,7 +39,7 @@ Do not tune the overall number further until real people have played. You surviv
 | Player | Survives | Every real person who got in gets home, you as well |
 |---|---|---|
 | sensible (nothing cruel, nothing reckless while there is another way) | 47 to 51% in all six openings | 6 to 10% |
-| thoughtful (reads the hints, counts what people let slip) | 49 to 63% | 3 to 8% |
+| thoughtful (reads the hints, counts what people let slip) | 48 to 63% | 3 to 8% |
 | skilled (knows what each night asks for) | 45 to 56% | 8 to 21% |
 | learned (has played 6,000 runs and takes the answer that ended best) | 51 to 63% | 0 to 3% |
 | kind (always "All of us", and often stays at the bridge) | 10 to 28% | 3 to 12% |
@@ -55,7 +55,7 @@ one person in the car is "one over", picked after boarding. The game never says 
 
 - **Everything about it draws from its own random numbers** (`Game.snow`, `SnowState`), so the rest of a run does not change.
 - **Signs.** At camp somebody may say something that is not quite right (`config.json`, `over.signs`). One who is over does it on 80% of evenings, a person on 15%. One slip proves nothing; two are a reason, never proof. The code counts them in the flag `signs`, which is never shown.
-- **Take somebody aside**, once a night from the second. Asking costs trust, and somebody who is over then always slips the next evening. Putting them out may cost you a real person, and the others trust you less. A real person you put out can find you again, and is then often one over.
+- **Take somebody aside**, once a night from the second. Asking costs trust, and makes anybody slip more on the evenings after: 90% for one who is over, 35% for a person. It is never a test. Putting them out may cost you a real person, and the others trust you less. A real person you put out can find you again, and is then often one over.
 - **Nights** that can lose somebody are 1.25 times as likely to while one over is in the car.
 - **The Narrows.** A trusted one over offers to hold the bridge in the same words as anybody, and more often lets go.
 - **The harbor.** The marshal asks how many you are. Say "All of us" with one over aboard and the run ends as `one_over`; name somebody and they stay on the dock.
