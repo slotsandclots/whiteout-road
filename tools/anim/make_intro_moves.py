@@ -7,7 +7,7 @@ Only the tracks that differ from quiet standing are written below. Centimetres f
 +y is the way they face, +x is their LEFT, z is up. Positive turn, twist and head turn go to their RIGHT (that is what
 FWRMoveProxy does with them). Every movement starts and ends so that it can be blended with the pack's idle.
 """
-import json, os
+import json, math, os
 
 STAND = dict(hips=[0, 0, 95], lean=[2], turn=[0], tilt=[0], bend=[3], twist=[0], head=[3, 0],
              handL=[24, 3, 89], handR=[-24, 3, 89], elbowL=[40, -40, 108], elbowR=[-40, -40, 108], palmL=[0], palmR=[0], armL=[0], armR=[0], chestL=[0], chestR=[0],
@@ -37,8 +37,8 @@ MOVES['roof_tap'] = dict(length=2.8, tracks=dict(
     tilt=[[0, 0], [0.8, 4], [1.5, 4], [2.2, 0], [2.8, 0]],
     twist=[[0, 0], [0.8, -7], [1.5, -7], [2.2, 0], [2.8, 0]],
     head=[[0, 6, 2], [0.8, 8, 6], [1.6, 8, 6], [2.8, 6, 2]],
-    handL=[[0, 24, 3, 89], [0.35, 34, 14, 104], [0.78, 52, 14, 156], [0.95, 53, 15, 146], [1.12, 52, 14, 155], [1.30, 53, 15, 146], [1.45, 50, 15, 152], [1.95, 32, 12, 104], [2.4, 24, 3, 89], [2.8, 24, 3, 89]],
-    elbowL=[[0, 40, -40, 108], [0.7, 60, -14, 126], [1.5, 60, -14, 126], [2.3, 40, -40, 108], [2.8, 40, -40, 108]]))
+    handL=[[0, 24, 3, 89], [0.35, 34, 14, 104], [0.78, 50, 14, 182], [0.95, 51, 15, 173], [1.12, 50, 14, 181], [1.30, 51, 15, 173], [1.45, 49, 15, 176], [1.95, 32, 12, 104], [2.4, 24, 3, 89], [2.8, 24, 3, 89]],
+    elbowL=[[0, 40, -40, 108], [0.7, 62, -8, 136], [1.5, 62, -8, 136], [2.3, 40, -40, 108], [2.8, 40, -40, 108]]))
 
 # Facing away; the head comes round over the right shoulder, then the chest, and stays. Hold the last frame.
 MOVES['look_back'] = dict(length=3.4, tracks=dict(
@@ -73,11 +73,48 @@ MOVES['canvas_hand'] = dict(length=4.6, tracks=dict(
     handL=[[0, 26, 12, 118], [0.4, 28, 12, 120], [1.3, 66, 10, 132], [2.0, 67, 12, 135], [2.9, 66, 11, 132], [3.7, 30, 12, 118], [4.6, 26, 12, 118]],
     elbowL=[[0, 40, -30, 100], [1.3, 46, -24, 108], [2.9, 46, -24, 108], [4.0, 40, -30, 100], [4.6, 40, -30, 100]]))
 
+# Looks down to the right at something on the ground, stays with it, comes back up more slowly than it went.
+MOVES['glance_down'] = dict(length=6.4, tracks=dict(
+    head=[[0, 3, 0], [0.7, 24, 40], [1.5, 27, 44], [4.0, 26, 43], [5.4, 8, 8], [6.4, 3, 0]],
+    twist=[[0, 0], [0.3, 0], [1.4, 13], [4.2, 13], [5.8, 1], [6.4, 0]],
+    bend=[[0, 3], [1.4, 9], [4.2, 9], [6.0, 3], [6.4, 3]],
+    hips=[[0, 0, 0, 95], [1.6, -2, 0, 94.6], [4.2, -2, 0, 94.6], [6.0, 0, 0, 95], [6.4, 0, 0, 95]]))
+
+# Has been looking down at it all along. Lifts the head to somebody on the left, and leaves it there.
+MOVES['look_up_left'] = dict(length=7.6, tracks=dict(
+    head=[[0, 30, 2], [2.0, 31, 0], [4.2, 29, 2], [5.0, 8, -30], [5.8, 2, -42], [7.6, 2, -41]],
+    twist=[[0, 2], [4.4, 1], [5.9, -13], [7.6, -13]],
+    bend=[[0, 11], [4.3, 11], [5.7, 5], [7.6, 5]],
+    hips=[[0, 0, 0, 94.6], [2.2, 1.5, 0, 94.5], [4.4, 1, 0, 94.6], [5.9, -1.5, 0, 95], [7.6, -1.5, 0, 95]]))
+
+def step_round(deg, length=3.0):
+    """Turns to the right the way people do: eyes, chest, then one foot and the other. Each foot is lifted, turned in the air and set down."""
+    c = lambda a: (math.cos(math.radians(a)), math.sin(math.radians(a)))
+    def rot(p, a): co, si = c(a); return [round(p[0] * co - p[1] * si, 2), round(p[0] * si + p[1] * co, 2), p[2]]
+    turn = [[0, 0], [0.5, 0], [1.1, deg * 0.42], [1.7, deg * 0.88], [2.2, deg], [length, deg]]
+    def foot(home, t0, t1):
+        a, b = home, rot(home, deg); m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 17]
+        up = lambda p, z: [p[0], p[1], z]
+        return [[0] + a, [t0] + a, [round(t0 + 0.09, 2)] + up(a, 13.5), [round((t0 + t1) / 2, 2)] + [round(v, 2) for v in m], [round(t1 - 0.09, 2)] + up(b, 13.5), [t1] + b, [length] + b]
+    def lag(p, t0, t1): return [[0] + p, [t0] + p, [(t0 + t1) / 2] + rot(p, deg / 2), [t1] + rot(p, deg), [length] + rot(p, deg)]
+    toe = lambda t0, t1: [[0, 0], [t0, 0], [t1, deg], [length, deg]]
+    held = lambda p: [[t] + rot(p, a) for t, a in turn]
+    return dict(length=length, tracks=dict(turn=turn,
+        head=[[0, 6, 0], [0.45, 4, deg * 0.62], [1.2, 1, deg * 0.95], [1.9, 0, deg + 6], [length, 1, deg + 3]],
+        twist=[[0, 0], [0.25, 0], [0.8, 16], [1.5, 9], [2.3, 0], [length, 0]],
+        hips=[[0, 0, 0, 95], [0.55, 3.5, 0, 94.4], [1.15, -1, 1, 94.2], [1.75, -3, 1, 94.4], [2.3, 0, 0, 95], [length, 0, 0, 95]],
+        footR=foot([-13, -3, 9], 0.62, 1.12), footL=foot([12, 2, 9], 1.2, 1.74), toeR=toe(0.62, 1.12), toeL=toe(1.2, 1.74),
+        kneeR=lag([-14, 40, 50], 0.62, 1.12), kneeL=lag([14, 40, 50], 1.2, 1.74),
+        handL=held([24, 3, 89]), handR=held([-24, 3, 89]), elbowL=held([40, -40, 108]), elbowR=held([-40, -40, 108])))
+MOVES['step_round'] = step_round(68)
+
 def fill(m):
     out = {}
     for k, still in STAND.items():
         out[k] = m['tracks'].get(k, [[0] + still, [m['length']] + still])
-    unknown = set(m['tracks']) - set(STAND)
+    for k in ('toeL', 'toeR'):  # optional: which way a foot points
+        if k in m['tracks']: out[k] = m['tracks'][k]
+    unknown = set(m['tracks']) - set(out)
     assert not unknown, unknown
     return out
 

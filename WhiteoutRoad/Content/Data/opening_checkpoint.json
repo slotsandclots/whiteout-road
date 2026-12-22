@@ -9,13 +9,13 @@
     "Then the floodlights go out, all at once. Up at the barrier, big engines start. Nobody is shouting orders. That is the part that frightens you.",
     "The trucks pull away across the bridge, one after another, with their lights off. The barrier is still down. There is no one standing behind it."
   ],
-  "firstClick": "Open the door",
+  "firstClick": "Look around",
   "start": {
     "morale": 5
   },
   "survivors": {
-    "intro": "All down the line, doors open and people stand up into the snow. Most of them look at the barrier. A few are already looking at each other's cars.",
-    "after": "Someone near the back leans on a horn and does not let go. The last army truck is crossing the bridge. In the next lane an estate car sits with its engine running, and the man at the wheel has not moved for an hour.",
+    "intro": "All down the line, people are out of their cars now, standing in the snow. Most of them look at the barrier. A few are already looking at each other's cars.",
+    "after": "Whoever is leaning on the horn near the back has not let go. The last army truck is nearly over the bridge. In the next lane an estate car sits with its engine running, and the man at the wheel has not moved for an hour.",
     "next": "Decide"
   },
   "crew": [
