@@ -199,6 +199,28 @@ void UWRAudio::Generate()
 	{ TArray<float> B = Burst(0.28f, 500, 4200, 16, 41); Add(TEXT("step1"), B, 0.3f); }
 	{ TArray<float> B = Burst(0.30f, 400, 3600, 14, 42); Add(TEXT("step2"), B, 0.3f); }
 	{ TArray<float> B = Burst(0.5f, 20, 260, 9, 43); for (int32 i = 0; i < B.Num(); ++i) { B[i] += 0.6f * FMath::Sin(2.f * PI * 70.f * Tm(i)) * FMath::Exp(-Tm(i) * 14.f); } Add(TEXT("door"), B, 0.7f); }
+	// a bus body folding: scraping steel with a few ringing tones in it; and every window going at once
+	{
+		TArray<float> B = Burst(1.9f, 700, 5200, 2.2f, 81); FSynth S(82); FLowPass Slow(14);
+		const float Tone[] = { 411, 687, 1130, 1846, 2570 };
+		for (int32 i = 0; i < B.Num(); ++i)
+		{
+			const float T = Tm(i), Grind = 0.35f + FMath::Abs(Slow.Run(S.Noise())) * 14.f; float Ring = 0.f;
+			for (int32 k = 0; k < 5; ++k) { Ring += FMath::Sin(2.f * PI * Tone[k] * T * (1.f - 0.02f * T)) * FMath::Exp(-T * (3.f + k)) / (k + 2.f); }
+			B[i] = B[i] * Grind + 0.35f * Ring;
+		}
+		Add(TEXT("metal"), B, 0.95f);
+	}
+	{
+		TArray<float> B = Make(1.7f); FSynth S(83); FLowPass Lo(2200);
+		for (int32 i = 0; i < B.Num(); ++i) { const float N = S.Noise(); B[i] = (N - Lo.Run(N)) * FMath::Exp(-Tm(i) * 9.f) * 0.8f; }
+		for (int32 k = 0; k < 90; ++k)
+		{
+			const float At = FMath::Square(S.Rand()) * 1.3f, Hz = 2600.f + 5200.f * S.Rand(), Amp = (0.15f + 0.5f * S.Rand()) * FMath::Exp(-At * 1.6f);
+			for (int32 i = (int32)(At * Rate), n = 0; n < Rate / 9 && i < B.Num(); ++i, ++n) { B[i] += Amp * FMath::Sin(2.f * PI * Hz * n / Rate) * FMath::Exp(-n * 42.f / Rate); }
+		}
+		Add(TEXT("glass"), B, 0.95f);
+	}
 	{ TArray<float> B = Burst(1.6f, 15, 180, 2.5f, 44); for (int32 i = 0; i < B.Num(); ++i) { B[i] += 0.8f * FMath::Sin(2.f * PI * 42.f * Tm(i)) * FMath::Exp(-Tm(i) * 3.f); } Add(TEXT("crash"), B, 0.95f); }
 	// one breath in and one out, close to the ear
 	{
@@ -387,13 +409,13 @@ void UWRAudio::StopOnce()
 	}
 }
 
-float UWRAudio::PlayVoice(const FString& WavPath, float Gain)
+bool UWRAudio::LoadWav(const FString& WavPath, TArray<uint8>& Pcm16, int32& SampleRate, int32& Channels)
 {
-	VoiceGain = Gain;
 	TArray<uint8> File;
-	if (!VoiceComponent || !FFileHelper::LoadFileToArray(File, *WavPath) || File.Num() < 44) { return 0.f; }
+	if (!FFileHelper::LoadFileToArray(File, *WavPath) || File.Num() < 44) { return false; }
 	// walk the RIFF chunks: we need "fmt " (16-bit PCM, or mono IMA ADPCM which is a quarter of the size) and "data"
-	int32 Channels = 0, SampleRate = 0, Bits = 0, Format = 0, DataAt = 0, DataLen = 0, BlockAlign = 0, Samples = 0;
+	Channels = 0; SampleRate = 0;
+	int32 Bits = 0, Format = 0, DataAt = 0, DataLen = 0, BlockAlign = 0, Samples = 0;
 	for (int32 At = 12; At + 8 <= File.Num();)
 	{
 		const uint32 Size = *(const uint32*)&File[At + 4];
@@ -443,8 +465,35 @@ float UWRAudio::PlayVoice(const FString& WavPath, float Gain)
 	if (Format != 1 || Bits != 16 || Channels < 1 || Channels > 2 || SampleRate < 8000 || DataLen <= 0)
 	{
 		UE_LOG(LogWhiteout, Warning, TEXT("Voice file is not 16-bit PCM or mono IMA ADPCM WAV, skipped: %s"), *WavPath);
-		return 0.f;
+		return false;
 	}
+	Pcm16.SetNumUninitialized(DataLen);
+	FMemory::Memcpy(Pcm16.GetData(), &File[DataAt], DataLen);
+	return true;
+}
+
+float UWRAudio::PlayVoice(const FString& WavPath, float Gain, float Pan)
+{
+	VoiceGain = Gain;
+	TArray<uint8> File;
+	int32 Channels = 0, SampleRate = 0;
+	if (!VoiceComponent || !LoadWav(WavPath, File, SampleRate, Channels)) { return 0.f; }
+	const float Turned = (FMath::Clamp(Pan, -1.f, 1.f) + 1.f) * PI / 4.f, Left = FMath::Cos(Turned) * UE_SQRT_2, Right = FMath::Sin(Turned) * UE_SQRT_2;
+	if (Track.IsValid())
+	{
+		const int16* Pcm = (const int16*)File.GetData();
+		Track->Voice.Reset(); Track->VoicePos = 0.0; Track->VoiceRate = SampleRate; Track->VoiceL = Left; Track->VoiceR = Right;
+		for (int32 k = 0; k + Channels <= File.Num() / 2; k += Channels) { Track->Voice.Add(Pcm[k] / 32768.f); }
+	}
+	if (Channels == 1 && FMath::Abs(Pan) > 0.02f)
+	{
+		// from where the speaker is
+		TArray<uint8> Wide; Wide.SetNumUninitialized(File.Num() * 2);
+		const int16* From = (const int16*)File.GetData(); int16* To = (int16*)Wide.GetData();
+		for (int32 k = 0; k < File.Num() / 2; ++k) { To[k * 2] = (int16)FMath::Clamp(From[k] * Left, -32767.f, 32767.f); To[k * 2 + 1] = (int16)FMath::Clamp(From[k] * Right, -32767.f, 32767.f); }
+		File = MoveTemp(Wide); Channels = 2;
+	}
+	const int32 DataAt = 0, DataLen = File.Num();
 	VoiceComponent->Stop();
 	VoiceWave = NewObject<USoundWaveProcedural>(this);
 	VoiceWave->SetSampleRate(SampleRate);
@@ -453,12 +502,6 @@ float UWRAudio::PlayVoice(const FString& WavPath, float Gain)
 	VoiceWave->SoundGroup = SOUNDGROUP_Voice;
 	VoiceWave->bLooping = false;
 	VoiceWave->QueueAudio(&File[DataAt], DataLen);
-	if (Track.IsValid())
-	{
-		const int16* Pcm = (const int16*)&File[DataAt];
-		Track->Voice.Reset(); Track->VoicePos = 0.0; Track->VoiceRate = SampleRate;
-		for (int32 k = 0; k + Channels <= DataLen / 2; k += Channels) { Track->Voice.Add(Pcm[k] / 32768.f); }
-	}
 	VoiceComponent->SetSound(VoiceWave);
 	VoiceComponent->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * BusVolume[BusVoice] * VoiceGain));
 	VoiceComponent->Play();
@@ -482,7 +525,7 @@ void UWRAudio::Tick(float Dt)
 		VoiceLeft -= Dt;
 		if (VoiceLeft <= 0.f && VoiceComponent) { VoiceComponent->Stop(); }
 	}
-	Duck = FMath::FInterpTo(Duck, VoiceLeft > 0.f ? 0.4f : 1.f, Dt, 5.f);
+	Duck = FMath::FInterpTo(Duck, VoiceLeft > 0.f ? 0.45f : 1.f, Dt, 6.f);
 
 	for (int32 i = 0; i < NumChannels; ++i)
 	{
@@ -516,9 +559,9 @@ void UWRAudio::RecordTrack(float Dt)
 {
 	FTrack& R = *Track;
 	R.Clock += Dt;
-	const int32 From = R.Mix.Num(), Count = (int32)(R.Clock * Rate) - From;
+	const int32 From = R.Mix.Num() / 2, Count = (int32)(R.Clock * Rate) - From;
 	if (Count <= 0) { return; }
-	R.Mix.AddZeroed(Count);
+	R.Mix.AddZeroed(Count * 2);
 	for (int32 i = 0; i < NumChannels; ++i)
 	{
 		const TSharedPtr<const TArray<int16>> Data = Feeds[i]->Data;
@@ -527,21 +570,22 @@ void UWRAudio::RecordTrack(float Dt)
 		for (int32 k = 0; k < Count; ++k)
 		{
 			if (R.Pos[i] >= Data->Num()) { if (i >= Sfx0) { break; } R.Pos[i] = 0; }
-			R.Mix[From + k] += Gain * (*Data)[R.Pos[i]++];
+			const float V = Gain * (*Data)[R.Pos[i]++]; R.Mix[(From + k) * 2] += V; R.Mix[(From + k) * 2 + 1] += V;
 		}
 	}
 	for (int32 k = 0; k < Count && R.VoicePos + 1.0 < R.Voice.Num(); ++k, R.VoicePos += R.VoiceRate / Rate)
 	{
 		const int32 At = (int32)R.VoicePos;
-		R.Mix[From + k] += BusVolume[BusMaster] * BusVolume[BusVoice] * VoiceGain * FMath::Lerp(R.Voice[At], R.Voice[At + 1], (float)(R.VoicePos - At));
+		const float V = BusVolume[BusMaster] * BusVolume[BusVoice] * VoiceGain * FMath::Lerp(R.Voice[At], R.Voice[At + 1], (float)(R.VoicePos - At));
+		R.Mix[(From + k) * 2] += V * R.VoiceL; R.Mix[(From + k) * 2 + 1] += V * R.VoiceR;
 	}
 	// saved every second, so it is whole however the game ends
-	if (R.Mix.Num() - R.Saved < Rate) { return; }
+	if (R.Mix.Num() - R.Saved < Rate * 2) { return; }
 	R.Saved = R.Mix.Num();
 	TArray<uint8> Out;
 	const auto Put = [&Out](uint32 V, int32 Bytes) { for (int32 b = 0; b < Bytes; ++b) { Out.Add((uint8)(V >> (8 * b))); } };
 	const uint32 Bytes = R.Mix.Num() * 2;
-	Put(0x46464952, 4); Put(36 + Bytes, 4); Put(0x45564157, 4); Put(0x20746D66, 4); Put(16, 4); Put(1, 2); Put(1, 2); Put(Rate, 4); Put(Rate * 2, 4); Put(2, 2); Put(16, 2); Put(0x61746164, 4); Put(Bytes, 4);
+	Put(0x46464952, 4); Put(36 + Bytes, 4); Put(0x45564157, 4); Put(0x20746D66, 4); Put(16, 4); Put(1, 2); Put(2, 2); Put(Rate, 4); Put(Rate * 4, 4); Put(4, 2); Put(16, 2); Put(0x61746164, 4); Put(Bytes, 4);
 	for (const float V : R.Mix) { Put((uint16)(int16)(FMath::Clamp(V, -1.f, 1.f) * 32000.f), 2); }
 	FFileHelper::SaveArrayToFile(Out, *R.File);
 }

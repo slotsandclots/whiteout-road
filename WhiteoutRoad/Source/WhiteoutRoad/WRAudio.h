@@ -39,7 +39,9 @@ public:
 	/** Plays a sound once on the next free effects channel. */
 	void PlayOnce(FName Sound, float Volume = 1.f);
 	/** Plays a 16-bit PCM WAV from disk as a voice line. Returns its length in seconds, 0 if it could not be played. */
-	float PlayVoice(const FString& WavPath, float Gain = 1.f);
+	float PlayVoice(const FString& WavPath, float Gain = 1.f, float Pan = 0.f);
+	/** Reads a voice file (16-bit PCM or mono IMA ADPCM) as 16-bit samples. */
+	static bool LoadWav(const FString& WavPath, TArray<uint8>& Pcm16, int32& SampleRate, int32& Channels);
 	void StopVoice();
 	/** Cuts off whatever PlayOnce is still playing. */
 	void StopOnce();
@@ -73,7 +75,7 @@ private:
 	int32 NextSfx = 0;
 
 	/** -WRSoundTrack=<file.wav>: writes everything that is played to a file, on the game's own clock. For videos recorded with -dumpmovie. */
-	struct FTrack { FString File; TArray<float> Mix; double Clock = 0.0; int32 Pos[NumChannels] = {}; TArray<float> Voice; float VoiceRate = 1.f; double VoicePos = 0.0; int32 Saved = 0; };
+	struct FTrack { FString File; TArray<float> Mix; double Clock = 0.0; int32 Pos[NumChannels] = {}; TArray<float> Voice; float VoiceRate = 1.f, VoiceL = 1.f, VoiceR = 1.f; double VoicePos = 0.0; int32 Saved = 0; };
 	TSharedPtr<FTrack> Track;
 	void RecordTrack(float Dt);
 

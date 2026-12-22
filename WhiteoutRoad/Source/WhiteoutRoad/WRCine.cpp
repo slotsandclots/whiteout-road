@@ -321,6 +321,7 @@ void AWRDirector::TickCine(float Dt)
 	}
 
 	if (Seq.IsValid()) { TickSequence(Dt); }
+	TickTalk(Dt);
 	if (Audio) { Audio->Tick(Dt); }
 
 	// -WRAutoChoice=shoot -WRAutoChoiceAt=30 : make a choice by itself, for checking an outcome sequence
@@ -416,6 +417,7 @@ void AWRDirector::SkipSequence()
 	for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { C->SetWorldLocationAndRotation(M.B, M.RB); } }
 	for (FWRSeqCue& C : Seq->Cues) { if (!C.bDone && !C.bSound && C.Fn) { C.Fn(); } C.bDone = true; }
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
+	EndTalk();
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' skipped at %.1f s."), *Seq->Name, SeqTime);
 	FinishSequence();
 }
@@ -430,6 +432,7 @@ void AWRDirector::FinishSequence()
 	Seq.Reset();
 	bSeqScroll = false;
 	bRealIntro = false;
+	bRealStorm = false;
 	SeqFade = 0.f;
 	if (!bKeep) { ClearSeqProps(); }
 	OnScreenChanged(true);
@@ -472,7 +475,9 @@ void AWRDirector::TickSequence(float Dt)
 		{
 			Sub.bStarted = true;
 			const FString File = Sub.File.IsEmpty() ? WRLines::FindVoiceFile(Sub.Line) : Sub.File;
-			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, Sub.File.IsEmpty() ? 1.f : 1.6f) : 0.f;
+			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, Sub.File.IsEmpty() ? 1.f : 1.6f, VoicePan(Sub.Who)) : 0.f;
+			FString Said = Sub.Line.Text; Said.Split(TEXT(": "), nullptr, &Said);
+			BeginTalk(Sub.Who, File, Said);
 			SeqSubNow = Sub.Line.Text;
 			SeqSubLeft = Voice > 0.f ? Voice + 0.3f : FMath::Max(0.5f, Sub.T1 - Sub.T0);
 		}

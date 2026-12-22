@@ -3,6 +3,8 @@
 #include "WRJson.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationPoseData.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "WRAudio.h"
 
 namespace
 {
@@ -32,7 +34,7 @@ namespace
 	}
 }
 
-static void HandsTo(FPoseContext& Output, const FVector& Left, const FVector& Right, float W);
+static void HandsTo(FPoseContext& Output, const FVector& Left, const FVector& Right, float WLeft, float WRight, bool bGrip);
 
 void FWRPoseProxy::PreUpdate(UAnimInstance* In, float DeltaSeconds)
 {
@@ -64,8 +66,34 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 		Turn(Output, TEXT("spine_04"), Y, Steer * 10.f + Flail * 16.f);
 		Turn(Output, TEXT("neck_01"), X, -5.f - Breath * 0.4f);
 		Turn(Output, TEXT("neck_01"), Y, Flail * 22.f);
-		Turn(Output, TEXT("head"), Z, Look * 9.f * (1.f - Flail));
-		if (bWheel && Flail < 0.99f) { HandsTo(Output, WheelL, WheelR, 1.f - Flail); }
+		const float Up = FMath::Max(0.f, 1.f - Flail);
+		Turn(Output, TEXT("head"), Z, Look * 9.f * Up * (FMath::Abs(LookYaw) > 1.f ? 0.2f : 1.f));
+		if (FMath::Abs(LookYaw) > 0.5f)
+		{
+			const float To = FMath::Clamp(LookYaw, -110.f, 110.f) * Up;
+			Turn(Output, TEXT("spine_04"), Z, To * 0.25f); Turn(Output, TEXT("neck_01"), Z, To * 0.3f); Turn(Output, TEXT("head"), Z, To * 0.4f);
+		}
+		if (Nod > 0.05f) { Turn(Output, TEXT("head"), X, -Nod); }
+		if (FMath::Abs(Lean) > 0.01f)
+		{
+			// the hips stay on the seat, everything above goes over; the head is the last to follow and goes the furthest
+			Turn(Output, TEXT("spine_01"), Y, Lean * -12.f); Turn(Output, TEXT("spine_03"), Y, Lean * -14.f); Turn(Output, TEXT("neck_01"), Y, Lean * -10.f); Turn(Output, TEXT("head"), Y, Lean * 9.f);
+			if (!bWheel)
+			{
+				// one hand for the seat in front, the other flung out
+				const float G = FMath::Abs(Lean) * Up, Alt = FMath::Sin(Phase * 7.f) > 0.f ? 1.f : -1.f;
+				Turn(Output, Alt > 0.f ? TEXT("upperarm_l") : TEXT("upperarm_r"), X, 46.f * G);
+				Turn(Output, Alt > 0.f ? TEXT("upperarm_r") : TEXT("upperarm_l"), X, 22.f * G);
+				Turn(Output, Alt > 0.f ? TEXT("upperarm_r") : TEXT("upperarm_l"), Y, Alt * -34.f * G);
+			}
+		}
+		if (Duck > 0.01f)
+		{
+			const float K = Duck * Up;
+			Turn(Output, TEXT("spine_01"), X, -26.f * K); Turn(Output, TEXT("spine_03"), X, -20.f * K); Turn(Output, TEXT("neck_01"), X, -24.f * K); Turn(Output, TEXT("head"), X, -12.f * K);
+			if (!bWheel) { for (const TCHAR* U : { TEXT("upperarm_l"), TEXT("upperarm_r") }) { Turn(Output, U, X, 58.f * K); } for (const TCHAR* L : { TEXT("lowerarm_l"), TEXT("lowerarm_r") }) { Turn(Output, L, X, 38.f * K); } }
+		}
+		if (bWheel && Flail < 0.99f) { HandsTo(Output, WheelL, WheelR, 1.f - Flail, 1.f - Flail, true); }
 		return true;
 	}
 	// the character faces +Y, so swinging an arm down is a turn about the Y axis
@@ -75,6 +103,144 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 	Turn(Output, TEXT("lowerarm_r"), Z, 12.f);
 	Turn(Output, TEXT("spine_04"), X, -5.f);
 	Turn(Output, TEXT("neck_01"), X, -6.f);
+	return true;
+}
+
+// ------------------------------------------------------------------ faces that speak
+
+bool FWRSpeech::Load(const FString& WavPath, const FString& Text)
+{
+	TArray<uint8> Pcm; int32 SampleRate = 0, Channels = 0;
+	if (!UWRAudio::LoadWav(WavPath, Pcm, SampleRate, Channels) || Channels != 1) { return false; }
+	const int16* P = (const int16*)Pcm.GetData();
+	const int32 Total = Pcm.Num() / 2, Step = FMath::Max(1, FMath::RoundToInt32(SampleRate / Rate)), N = Total / Step;
+	if (N < 2) { return false; }
+	Length = (float)Total / SampleRate;
+	TArray<float> Loud; Loud.SetNumZeroed(N);
+	for (int32 i = 0; i < N; ++i)
+	{
+		double Sum = 0; const int32 A = FMath::Max(0, i * Step - Step), B = FMath::Min(Total, (i + 2) * Step);
+		for (int32 k = A; k < B; ++k) { Sum += FMath::Square(P[k] / 32768.0); }
+		Loud[i] = FMath::Sqrt(Sum / FMath::Max(1, B - A));
+	}
+	TArray<float> Sorted = Loud; Sorted.Sort();
+	const float Top = FMath::Max(0.002f, Sorted[FMath::Min(N - 1, FMath::FloorToInt32(N * 0.93f))]);
+	float Whole = 0.f;
+	for (float& L : Loud) { L = FMath::Clamp((L / Top - 0.06f) / 0.94f, 0.f, 1.2f); Whole += FMath::Min(L, 0.35f); }
+	FString Letters;
+	for (const TCHAR C : Text) { if (FChar::IsAlpha(C)) { Letters.AppendChar(FChar::ToLower(C)); } }
+	if (Letters.IsEmpty()) { Letters = TEXT("a"); }
+	Shapes.SetNum(N);
+	float Said = 0.f;
+	for (int32 i = 0; i < N; ++i)
+	{
+		Said += FMath::Min(Loud[i], 0.35f);
+		const TCHAR C = Letters[FMath::Clamp(FMath::FloorToInt32(Said / FMath::Max(0.01f, Whole) * Letters.Len()), 0, Letters.Len() - 1)];
+		FWRMouth& M = Shapes[i];
+		float Jaw = 0.5f;
+		switch (C)
+		{
+		case 'a': Jaw = 1.f; break;
+		case 'o': Jaw = 0.85f; M.Round = 0.7f; break;
+		case 'u': case 'w': case 'q': Jaw = 0.45f; M.Round = 1.f; break;
+		case 'e': Jaw = 0.72f; M.Wide = 0.5f; break;
+		case 'i': case 'y': Jaw = 0.6f; M.Wide = 0.8f; break;
+		case 'm': case 'b': case 'p': Jaw = 0.12f; M.Shut = 1.f; break;
+		case 'f': case 'v': Jaw = 0.25f; M.Shut = 0.5f; break;
+		default: break;
+		}
+		M.Loud = FMath::Min(1.f, Loud[i]);
+		M.Open = Jaw * FMath::Pow(M.Loud, 0.7f);
+		const float On = FMath::Min(1.f, M.Loud * 3.f);
+		M.Round *= On; M.Wide *= On; M.Shut *= On;
+	}
+	// flesh does not jump: spread over about a tenth of a second
+	for (int32 Pass = 0; Pass < 2; ++Pass)
+	{
+		const TArray<FWRMouth> Was = Shapes;
+		for (int32 i = 0; i < N; ++i)
+		{
+			FWRMouth S; float W = 0.f;
+			for (int32 k = -2; k <= 2; ++k)
+			{
+				const FWRMouth& O = Was[FMath::Clamp(i + k, 0, N - 1)]; const float V = 3.f - FMath::Abs(k); W += V;
+				S.Open += O.Open * V; S.Round += O.Round * V; S.Wide += O.Wide * V; S.Shut += O.Shut * V; S.Loud += O.Loud * V;
+			}
+			Shapes[i] = { S.Open / W, S.Round / W, S.Wide / W, S.Shut / W, S.Loud / W };
+		}
+	}
+	return true;
+}
+
+FWRMouth FWRSpeech::At(float Time) const
+{
+	const float F = (Time + 0.03f) * Rate; // lips move a moment before the sound
+	const int32 i = FMath::FloorToInt32(F);
+	if (i < 0 || i + 1 >= Shapes.Num()) { return FWRMouth(); }
+	const FWRMouth& A = Shapes[i]; const FWRMouth& B = Shapes[i + 1]; const float U = F - i;
+	return { FMath::Lerp(A.Open, B.Open, U), FMath::Lerp(A.Round, B.Round, U), FMath::Lerp(A.Wide, B.Wide, U), FMath::Lerp(A.Shut, B.Shut, U), FMath::Lerp(A.Loud, B.Loud, U) };
+}
+
+void FWRFaceProxy::PreUpdate(UAnimInstance* In, float DeltaSeconds)
+{
+	FAnimInstanceProxy::PreUpdate(In, DeltaSeconds);
+	Now += DeltaSeconds;
+	const USkeletalMeshComponent* Face = In->GetSkelMeshComponent();
+	const USkeletalMeshComponent* Body = Face ? Cast<USkeletalMeshComponent>(Face->GetAttachParent()) : nullptr;
+	if (!Body || !Body->GetSkeletalMeshAsset() || !Face->GetSkeletalMeshAsset()) { BodyPose.Reset(); return; }
+	if (MapFor.Get() != Body->GetSkeletalMeshAsset())
+	{
+		MapFor = Body->GetSkeletalMeshAsset();
+		const FReferenceSkeleton& Mine = Face->GetSkeletalMeshAsset()->GetRefSkeleton();
+		const FReferenceSkeleton& Theirs = Body->GetSkeletalMeshAsset()->GetRefSkeleton();
+		BodyBone.SetNum(Mine.GetNum()); BodyParent.SetNum(Mine.GetNum());
+		for (int32 i = 0; i < Mine.GetNum(); ++i) { BodyBone[i] = Theirs.FindBoneIndex(Mine.GetBoneName(i)); BodyParent[i] = BodyBone[i] == INDEX_NONE ? INDEX_NONE : Theirs.GetParentIndex(BodyBone[i]); }
+	}
+	BodyPose = Body->GetComponentSpaceTransforms();
+}
+
+bool FWRFaceProxy::Evaluate(FPoseContext& Output)
+{
+	Output.ResetToRefPose();
+	if (Mood)
+	{
+		FPoseContext Clip(Output); Clip.ResetToRefPose();
+		FAnimationPoseData Data(Clip);
+		Mood->GetAnimationPose(Data, FAnimExtractContext((double)FMath::Fmod(FMath::Max(0.f, Now), Mood->GetPlayLength()), false, {}, true));
+		Output.Curve.CopyFrom(Clip.Curve);
+	}
+	const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+	for (const FCompactPoseBoneIndex I : Output.Pose.ForEachBoneIndex())
+	{
+		const int32 Mesh = Bones.MakeMeshPoseIndex(I).GetInt();
+		const int32 B = BodyBone.IsValidIndex(Mesh) ? BodyBone[Mesh] : INDEX_NONE;
+		if (!BodyPose.IsValidIndex(B)) { continue; }
+		const int32 P = BodyParent[Mesh];
+		Output.Pose[I] = BodyPose.IsValidIndex(P) && Bones.GetParentBoneIndex(I) != INDEX_NONE ? BodyPose[B].GetRelativeTransform(BodyPose[P]) : BodyPose[B];
+	}
+	Output.Pose.NormalizeRotations();
+	const auto Both = [&Output](const TCHAR* Name, std::initializer_list<const TCHAR*> Ends, float V, bool bReplace)
+	{
+		for (const TCHAR* E : Ends) { const FName C(*(FString(TEXT("CTRL_expressions_")) + Name + E)); Output.Curve.Set(C, FMath::Clamp(bReplace ? V : Output.Curve.Get(C) + V, 0.f, 1.f)); }
+	};
+	if (Mouth.Loud > 0.001f || Mouth.Open > 0.001f)
+	{
+		Both(TEXT("jawOpen"), { TEXT("") }, 0.5f * Mouth.Open * (1.f - 0.85f * Mouth.Shut), false);
+		Both(TEXT("mouthLowerLipDepress"), { TEXT("L"), TEXT("R") }, 0.42f * Mouth.Open * (1.f - Mouth.Shut) * (1.f - 0.6f * Mouth.Round), false);
+		Both(TEXT("mouthUpperLipRaise"), { TEXT("L"), TEXT("R") }, 0.2f * Mouth.Open * (1.f - Mouth.Shut), false);
+		Both(TEXT("mouthFunnel"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.55f * Mouth.Round, false);
+		Both(TEXT("mouthLipsPurse"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.3f * Mouth.Round, false);
+		Both(TEXT("mouthStretch"), { TEXT("L"), TEXT("R") }, 0.35f * Mouth.Wide, false);
+		Both(TEXT("mouthLipsTogether"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.9f * Mouth.Shut, false);
+		Both(TEXT("browRaiseIn"), { TEXT("L"), TEXT("R") }, 0.16f * Mouth.Loud, false);
+	}
+	if (FMath::Abs(EyeYaw) > 0.5f || FMath::Abs(EyePitch) > 0.5f)
+	{
+		Both(TEXT("eyeLookRight"), { TEXT("L"), TEXT("R") }, FMath::Clamp(EyeYaw / 40.f, 0.f, 0.8f), true);
+		Both(TEXT("eyeLookLeft"), { TEXT("L"), TEXT("R") }, FMath::Clamp(-EyeYaw / 40.f, 0.f, 0.8f), true);
+		Both(TEXT("eyeLookUp"), { TEXT("L"), TEXT("R") }, FMath::Clamp(EyePitch / 35.f, 0.f, 0.8f), true);
+		Both(TEXT("eyeLookDown"), { TEXT("L"), TEXT("R") }, FMath::Clamp(-EyePitch / 35.f, 0.f, 0.8f), true);
+	}
 	return true;
 }
 
@@ -176,11 +342,13 @@ namespace
 }
 
 /** Both hands closed round something, the elbows down and a little out. */
-static void HandsTo(FPoseContext& Output, const FVector& Left, const FVector& Right, float W)
+static void HandsTo(FPoseContext& Output, const FVector& Left, const FVector& Right, float WLeft, float WRight, bool bGrip)
 {
 	FCompactPose& Pose = Output.Pose;
 	for (int32 s = 0; s < 2; ++s)
 	{
+		const float W = s == 0 ? WLeft : WRight;
+		if (W <= 0.f) { continue; }
 		const TCHAR* Side = s == 0 ? TEXT("_l") : TEXT("_r");
 		const auto Bone = [&](const TCHAR* Name) { return PoseBone(Pose, FName(*(FString(Name) + Side))); };
 		const FCompactPoseBoneIndex U = Bone(TEXT("upperarm")), L = Bone(TEXT("lowerarm")), H = Bone(TEXT("hand")), F = Bone(TEXT("middle_01")), FI = Bone(TEXT("index_01")), FP = Bone(TEXT("pinky_01"));
@@ -195,6 +363,7 @@ static void HandsTo(FPoseContext& Output, const FVector& Left, const FVector& Ri
 		Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
 		const FQuat Lower = PairTurn(E0, H0, Tip - Mid, Hinge);
 		Aim(Pose, L, Lower * LR.GetRotation());
+		if (!bGrip) { Aim(Pose, H, Lower * HR.GetRotation()); continue; }
 		if (F.GetInt() == INDEX_NONE || FI.GetInt() == INDEX_NONE || FP.GetInt() == INDEX_NONE) { continue; }
 		const FVector F0 = (RefOf(Pose, F).GetLocation() - HR.GetLocation()).GetSafeNormal(), Across = RefOf(Pose, FI).GetLocation() - RefOf(Pose, FP).GetLocation();
 		const FVector N0 = (s == 0 ? Across ^ F0 : F0 ^ Across).GetSafeNormal();
@@ -386,6 +555,8 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 		Turn(Output, TEXT("neck_01"), FVector::ZAxisVector, Y * 0.25f);
 		Turn(Output, TEXT("head"), FVector::ZAxisVector, Y * 0.3f);
 	}
+	if (State.ReachWeight > 0.01f) { HandsTo(Output, FVector::ZeroVector, State.Reach, 0.f, State.ReachWeight, false); }
+	if (State.Nod > 0.05f) { Turn(Output, TEXT("neck_01"), FVector::XAxisVector, State.Nod * -0.4f); Turn(Output, TEXT("head"), FVector::XAxisVector, State.Nod * -0.8f); }
 	if (State.Startle > 0.01f)
 	{
 		const float U = State.Startle;

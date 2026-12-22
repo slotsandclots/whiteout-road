@@ -431,9 +431,10 @@ void SWRHud::Rebuild()
 			.ColorAndOpacity_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return FSlateColor(FLinearColor(0.9f, 0.92f, 0.96f, D ? D->GetCardAlpha() : 0.f)); })
 		];
 		const int32 SeqSize = 20 + SubSize * 4;
-		Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Center).Padding(0, 0, 0, 150)
+		// on the black bar under the picture, never over a face
+		Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Center)
 		[
-			SNew(SBox).WidthOverride(1150).Visibility(EVisibility::HitTestInvisible)
+			SNew(SBox).WidthOverride(1150).VAlign(VAlign_Center).MinDesiredHeight_Lambda([this]() { return FOptionalSize(0.128f * ViewHeight); }).Visibility(EVisibility::HitTestInvisible)
 			[
 				SNew(STextBlock).Font(Outlined(SeqSize)).AutoWrapText(true).Justification(ETextJustify::Center)
 				.ShadowOffset(FVector2D(1.5f, 2.f)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.9f)).ColorAndOpacity(ColText)
