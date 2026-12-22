@@ -22,6 +22,11 @@ How scenes are filmed. The reasons and the films behind it are in the "Whiteout 
 
 All of it can be changed in the debug menu (F8), on the camera page.
 
+`PickFocus` chooses the side of a close-up when somebody starts to speak and keeps it until they stop. Whoever stands freely turns to
+the camera; whoever holds a pose, sits or acts does not, so the camera goes round to where their face can be seen. People, pieces of
+the set, the parked car and the walls of a room (its `dry` boxes) in the way count against a side. Where it has to come nearer, the
+lens gets wider. If only the back of the head is left, there is no close-up and the wide picture stays.
+
 ## In acted moments (WRMoments.cpp)
 
 `MoCut` returns the shot, so it can be wrapped:
