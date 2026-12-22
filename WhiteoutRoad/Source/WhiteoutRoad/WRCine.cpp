@@ -245,6 +245,32 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	return true;
 }
 
+void AWRDirector::AimFaceKey(bool bCloseUp)
+{
+	const USceneComponent* Fig = bCloseUp && bLookReal ? Figures.FindRef(FocusId).Get() : nullptr;
+	const USkeletalMeshComponent* Base = Fig ? RealBase.FindRef(FocusId).Get() : nullptr;
+	if (!FaceKey)
+	{
+		if (!Base) { return; }
+		FaceKey = AddPointLight(Root, FVector::ZeroVector, FLinearColor(0.80f, 0.88f, 1.f), 0.f, 260.f);
+		FaceKey->SetSourceRadius(25.f);
+		FaceKey->SetVolumetricScatteringIntensity(0.f);
+		FaceKey->LightingChannels.bChannel0 = false; // people and vehicles only
+		FaceKey->LightingChannels.bChannel1 = true;
+		FaceKey->MarkRenderStateDirty();
+	}
+	if (!Base) { FaceKey->SetIntensity(0.f); return; }
+	// From the far side of the face, a little above it: the side towards the camera stays the darker one. Weak enough to vanish
+	// where the scene has light of its own.
+	const FVector Head = Base->GetBoneLocation(TEXT("head"));
+	const float Eye = (float)(Camera->GetActorLocation() - Head).Rotation().Yaw;
+	const bool bPicked = FocusPick.Who == FocusId && FocusPick.Stage == CurStage && Fig->GetAttachParent() != CarRoot;
+	const float Off = FRotator::NormalizeAxis((bPicked ? FocusPick.Face : (float)Fig->GetForwardVector().Rotation().Yaw) - Eye);
+	const float From = Eye + FMath::Clamp(Off + (Off < 0.f ? -30.f : 30.f), -80.f, 80.f);
+	FaceKey->SetWorldLocation(Head + FRotator(0.f, From, 0.f).Vector() * 105.f + FVector(0, 0, 40.f));
+	FaceKey->SetIntensity(0.4f * Tune(TEXT("look.face"), 1.f));
+}
+
 void AWRDirector::OnEndingReveal(int32 Block)
 {
 	if (!Game || Game->GetScreen().Type != EWRScreenType::Ending) { return; }
