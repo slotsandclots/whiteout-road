@@ -285,7 +285,7 @@ void FWRCabin::Tick(float Dt, float Clock, const TArray<FWRSeated>& People, cons
 				const bool bBack = M.Look != ELook::Person && M.Look != ELook::Mirror;
 				if (P.bDrives) { if (bBack && Left > 0.5f) { LookTo(M, P, People, Said, ELook::Person, To, M.Rng.FRandRange(0.5f, 0.8f)); } else { LookTo(M, P, People, Said, ELook::Road, FString(), M.Rng.FRandRange(1.2f, 2.6f)); } }
 				else if (bBack || Left < 0.8f) { LookTo(M, P, People, Said, ELook::Person, To, M.Rng.FRandRange(1.2f, 2.8f)); }
-				else 
+				else
 				{
 					// a thought: the eyes go off for a moment, the head hardly
 					const float Kept = M.YawTo;
