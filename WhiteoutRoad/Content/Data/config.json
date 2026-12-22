@@ -629,6 +629,10 @@
     "chance": 0.67,
     "sign": 0.8,
     "humanSign": 0.15,
+    "asked": {
+      "sign": 0.9,
+      "humanSign": 0.35
+    },
     "signsPerNight": 2,
     "nights": 1.25,
     "returned": 0.4,
@@ -647,7 +651,7 @@
         "id": "dog",
         "group": "story",
         "text": [
-          "@actor We had a dog that did that. Biscuit.",
+          "@actor We had a dog called Biscuit. He hated the snow.",
           "@other|you You said you never had a dog.",
           "@actor No. We didn't."
         ]

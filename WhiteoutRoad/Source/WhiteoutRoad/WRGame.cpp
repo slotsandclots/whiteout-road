@@ -963,7 +963,8 @@ TArray<FString> UWRGame::Signs()
 	for (const FString& Id : Comps())
 	{
 		FWRPerson& Pn = P(Id);
-		const double Chance = Id != OneOver ? O[TEXT("humanSign")].N() : (Pn.Flags.FindRef(TEXT("asked")) ? 1.0 : O[TEXT("sign")].N());
+		// being suspected makes anybody slip more
+		const double Chance = (Pn.Flags.FindRef(TEXT("asked")) ? O[TEXT("asked")] : O)[Id == OneOver ? TEXT("sign") : TEXT("humanSign")].N();
 		if (Mulberry(SnowState) >= Chance || N >= O[TEXT("signsPerNight")].I()) { continue; }
 		TArray<const FWRJ*> Free, Fresh;
 		for (const FWRJ& Sign : O[TEXT("signs")].Arr)
