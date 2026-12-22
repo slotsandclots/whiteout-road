@@ -40,3 +40,6 @@ What the acted scene brings itself is in `ACTED` in `diner.py`: the front door, 
 models for them too (`DinerModel` in WRMoments.cpp).
 Names in the diner: `kitchen_door open_sign hatch_bell receiver order_pad gas_can`, `lamp1..5 globe1..5 coat1..5 mug6..8 plate6 box1..8`.
 `STAGE` in `diner.py` holds what the place needs beside the room: where it stays dry, the snow outside, the air.
+
+`hospital.py` is the corridor of the Hospital opening, `funeral.py` the church, `church_hall.py` the town meeting. `ward_signs.py` and
+`hall_signs.py` paint what is written there. `tools/scenes/make_rooms.py` writes the plain rooms of the openings anew and leaves `own` alone.

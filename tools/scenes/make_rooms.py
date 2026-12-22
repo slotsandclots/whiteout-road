@@ -268,9 +268,10 @@ if __name__ == '__main__':
     path = os.path.join(ROOT, 'data', 'scenes.json')
     text = open(path, encoding='utf-8', newline='').read()
     mark = ',\n  "avalanche": {'
-    text = text.split(mark)[0] if mark in text else text[:text.rindex('\n }\n}')]
-    for name, spec in ROOMS.items(): text += ',\n  "%s": %s' % (name, write(room(name, spec)))
-    text += ',\n  "iceroad_lake": %s' % write(lake())
+    before = json.loads(text)['scenes']; text = text.split(mark)[0] if mark in text else text[:text.rindex('\n }\n}')]
+    def keep(name, scene): return {**scene, **{k: before[name][k] for k in ('own',) if k in before.get(name, {})}}      # our own models stay (tools/rooms/export.py writes them)
+    for name, spec in ROOMS.items(): text += ',\n  "%s": %s' % (name, write(keep(name, room(name, spec))))
+    text += ',\n  "iceroad_lake": %s' % write(keep('iceroad_lake', lake()))
     text += '\n }\n}\n'
     json.loads(text)
     open(path, 'w', encoding='utf-8', newline='').write(text)

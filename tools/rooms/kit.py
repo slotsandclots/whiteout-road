@@ -7,8 +7,9 @@ WORK = os.path.expanduser(os.environ.get('ROOM_WORK', '~/room-work')) + '/'
 TEX = WORK + 'tex/'
 # surface: centimetres one picture covers
 SIZE = {'Floor': 120, 'Vinyl': 50, 'Steel': 60, 'Quilt': 40, 'Formica': 60, 'Enamel': 150, 'Tile': 100, 'Wood': 100, 'Plain': 40, 'Chrome': 60, 'Snow': 200, 'Wool': 30,
-        'Planks': 160, 'Bead': 80, 'Plaid': 36, 'Knit': 12, 'Pine': 120, 'Plaster': 240, 'Shingle': 160}
-PRINTS = ('Sign', 'Paper', 'Hall')       # pictures with writing on them, one atlas each
+        'Planks': 160, 'Bead': 80, 'Plaid': 36, 'Knit': 12, 'Pine': 120, 'Plaster': 240, 'Shingle': 160,
+        'Paint': 200, 'Lino': 200, 'Acoustic': 61}
+PRINTS = ('Sign', 'Paper', 'Hall', 'Ward')       # pictures with writing on them, one atlas each
 MODELS, PLACED = {}, []
 
 def curve(P, n=4):

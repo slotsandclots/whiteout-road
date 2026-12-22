@@ -137,7 +137,29 @@ def knit(f):        # 12 cm of ribbed wool, upright ribs of stitches
     y, x = np.mgrid[0:N, 0:N] / N; k = 12; u = (x * k) % 1; v = y * 16; s = np.abs(np.sin(np.pi * (v + np.abs(u - 0.5) * 1.4))); body = np.sin(np.pi * u) ** 0.6; h = body * (0.55 + 0.45 * s); fuzz = noise(141, 0.02)
     save(f, 'Knit', flat([0.95, 0.95, 0.93]) * (0.42 + 0.58 * h + 0.08 * fuzz)[..., None], 11 * h + 1.2 * fuzz, 0.7, 0.95, 0, 0.55 + 0.45 * h)
 
-ALL = [floor, vinyl, steel, quilt, formica, enamel, tile, wood, plain, wool, snow, frost, planks, bead, plaid, knit, pine, plaster, shingle]
+def paint(f):       # 200 cm of old gloss paint on plaster: tinted by the vertex colour, bare and stained in places
+    chip = step(1.02, 1.12, noise(151, 0.13, rough=1.2) + 0.30 * noise(152, 0.02)); rim = step(0.80, 1.05, noise(151, 0.13, rough=1.2) + 0.30 * noise(152, 0.02)) - chip; run = step(0.35, 1.5, noise(153, 0.5, stretch=(8, 0.5))); hand = step(0.5, 1.5, noise(154, 0.10)); big = noise(155, 0.6)
+    cr = np.abs(noise(156, 0.4, rough=1.3)); crack = (1 - step(0.0, 0.007, cr)) * step(0.3, 0.9, noise(157, 0.4)); s = scratches(158, 70)
+    c = flat([0.72, 0.71, 0.66]) * (1 + 0.06 * big + 0.02 * noise(159, 0.02))[..., None]; c = mix(c, flat([0.40, 0.31, 0.18]), run * 0.30); c = mix(c, flat([0.34, 0.31, 0.26]), hand * 0.12); c = c * (1 - 0.18 * s - 0.25 * np.clip(rim, 0, 1))[..., None]; c = mix(c, flat([0.46, 0.43, 0.37]) * (1 + 0.12 * noise(160, 0.02))[..., None], chip * 0.9); c = mix(c, flat([0.10, 0.09, 0.07]), crack * 0.7)
+    save(f, 'Paint', c, -3.2 * chip + 1.2 * np.clip(rim, 0, 1) + 0.35 * noise(161, 0.05) + 1.6 * noise(162, 0.2) - 2 * crack, 0.45, np.clip(0.46 + 0.10 * run + 0.14 * hand + 0.5 * chip + 0.04 * big, 0, 1))
+def lino(f):        # 200 cm of hospital linoleum: two welded lengths, flecked, polished in the middle, wheel marks
+    y, x = np.mgrid[0:N, 0:N]; seam = np.minimum(y % 512, 512 - y % 512).astype(float); joint = 1 - step(0.8, 2.2, seam); fl = noise(171, 0.006); fl2 = noise(172, 0.010); fleck = step(0.75, 1.0, fl) * 0.6 - step(0.75, 1.0, fl2) * 0.6
+    wear = step(-0.2, 1.3, noise(173, 0.4)); dirt = step(0.1, 1.4, noise(174, 0.25) + 0.5 * np.exp(-seam / 14)); im = Image.new('L', (N, N)); d = ImageDraw.Draw(im); r = np.random.default_rng(175)
+    for _ in range(16):
+        a, b, l, k = r.uniform(0, N), r.uniform(0, N), r.uniform(80, 420), r.uniform(-60, 60); pts = [(a + l * t, b + k * t * t) for t in np.linspace(0, 1, 12)]; v = int(r.uniform(60, 190))
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N): d.line([(p + ox, q + oy) for p, q in pts], fill=v, width=int(r.integers(2, 6)))
+    mark = np.asarray(im.filter(ImageFilter.GaussianBlur(1.4))) / 255.0; s = scratches(176, 200)
+    c = flat([0.245, 0.27, 0.245]) * (1 + 0.30 * fleck + 0.06 * noise(177, 0.3))[..., None]; c = mix(c, flat([0.30, 0.29, 0.25]), wear * 0.25); c = mix(c, flat([0.07, 0.062, 0.05]), np.clip(dirt * 0.42 + joint * 0.8, 0, 1)); c = mix(c, flat([0.03, 0.03, 0.03]), mark * 0.55)
+    save(f, 'Lino', c, -1.2 * joint + 0.9 * noise(178, 0.10) - 0.3 * s, 0.35, np.clip(0.20 + 0.16 * wear + 0.26 * dirt + 0.2 * joint + 0.2 * s + 0.15 * mark, 0, 1))
+def acoustic(f):    # 61 cm: one mineral ceiling tile, pitted
+    r = np.random.default_rng(181); im = Image.new('L', (N, N)); d = ImageDraw.Draw(im); y, x = np.mgrid[0:N, 0:N]
+    for _ in range(5200): a, b, q = r.uniform(0, N), r.uniform(0, N), r.exponential(1.0) + 0.7; w = r.uniform(1, 2.6); d.ellipse((a - q * w, b - q, a + q * w, b + q), fill=int(r.uniform(120, 255)))
+    pit = np.asarray(im.filter(ImageFilter.GaussianBlur(0.8))) / 255.0; e = np.minimum(np.minimum(x, N - x), np.minimum(y, N - y))
+    c = flat([0.62, 0.60, 0.54]) * (1 + 0.05 * noise(183, 0.3) + 0.03 * noise(184, 0.01))[..., None]; c = mix(c, flat([0.10, 0.095, 0.085]), pit * 0.7)
+    save(f, 'Acoustic', c, -4 * pit + 0.5 * noise(185, 0.008) - 6 * (1 - step(0, 12, e)), 0.6, 0.94, 0, 1 - 0.4 * pit)
+
+ALL = [floor, vinyl, steel, quilt, formica, enamel, tile, wood, plain, wool, snow, frost, planks, bead, plaid, knit, pine, plaster, shingle, paint, lino, acoustic]
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)
     for t in ALL:

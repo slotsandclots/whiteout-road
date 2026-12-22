@@ -17,7 +17,7 @@ for u in sorted(used):
     kind = 'print' if u in PRINTS else 'frost' if u == 'Frost' else 'solid'; src = 'Steel' if u == 'Chrome' else u; surfaces[u] = {'of': kind, 'from': src, 'rough': 0.38 if u == 'Chrome' else 1.0, 'bump': 0.25 if u == 'Chrome' else 1.0}
     for k in ('D',) if kind in ('print', 'frost') else ('D', 'N', 'ORM'):
         im = Image.open(TEX + 'T_%s_%s.png' % (src, k)); f = 'T_%s_%s' % (src, k)
-        if im.mode == 'RGBA' or k == 'N': im.save(OUT + f + '.png', optimize=True)
+        if (im.mode == 'RGBA' and im.getextrema()[3][0] < 255) or k == 'N': im.save(OUT + f + '.png', optimize=True)
         else: im.convert('RGB').save(OUT + f + '.jpg', quality=93, subsampling=0)
 json.dump({'folder': '/Game/Own/' + name.capitalize(), 'models': models, 'surfaces': surfaces}, open(OUT + 'room.json', 'w'), indent=1)
 print(len(models), 'models', tris, 'triangles', round(sum(os.path.getsize(OUT + f) for f in os.listdir(OUT)) / 1e6, 1), 'MB')
