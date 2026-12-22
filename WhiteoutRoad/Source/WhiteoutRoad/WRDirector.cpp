@@ -293,8 +293,9 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	else if (Cine == TEXT("death") || bFail) { Shot = 0; Cine = TEXT("death"); }
 
 	// a frightening choice is seen from out where it comes from, with everybody small in the picture
+	const bool bTenseNow = IsTenseChoice();
 	const FSceneLook* Far = IsRealStage(Stage) ? SceneLooks.Find(Stage) : nullptr;
-	if (Far && Far->bWatched && !bEnding && Cine != TEXT("death") && IsTenseChoice()) { Shot = 9; } // past the end: RestShot takes the last one
+	if (Far && Far->bWatched && !bEnding && Cine != TEXT("death") && bTenseNow) { Shot = 9; } // past the end: RestShot takes the last one
 
 	SetWeatherLook();
 
@@ -306,31 +307,31 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	const bool bNewHold = Hold.IsSet() || NextHold.IsSet();
 	if (bImmediate || CurStage.IsEmpty())
 	{
-		CurStage = Stage; CurShot = Shot; CurCine = Cine;
+		CurStage = Stage; CurShot = Shot; CurCine = Cine; bTenseShot = bTenseNow;
 		ShotTime = 0.f; BlendT = 1.f; FadeState = 2; CutFade = 1.f;
 		bDeath = Cine == TEXT("death"); DeathFade = 0.f;
 		ApplyStage();
 	}
 	else if (Stage != CurStage)
 	{
-		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine;
+		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine; bPendingTense = bTenseNow;
 		FadeState = 1;
 	}
 	else if (FadeState != 1 && SomebodyNew())
 	{
 		// the same place, but somebody has been freed: they are put on their feet while the picture is black
-		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine;
+		PendingStage = Stage; PendingShot = Shot; PendingCine = Cine; bPendingTense = bTenseNow;
 		FadeState = 1;
 	}
 	else
 	{
-		if (Shot != CurShot || Cine != CurCine || bNewHold)
+		if (Shot != CurShot || Cine != CurCine || bNewHold || bTenseNow != bTenseShot)
 		{
 			float F = 60.f;
 			GetShotView(ShotTime, BlendFromPos, BlendFromRot, F);
 			BlendFromFOV = F;
 			BlendT = 1.f; ShotTime = 0.f; // a cut: the film grammar is cuts on choices, not glides
-			CurShot = Shot; CurCine = Cine;
+			CurShot = Shot; CurCine = Cine; bTenseShot = bTenseNow;
 			bDeath = Cine == TEXT("death");
 			if (!bDeath) { DeathFade = 0.f; }
 		}
@@ -1135,7 +1136,7 @@ void AWRDirector::GetShotView(float Time, FVector& OutPos, FRotator& OutRot, flo
 		// The camera stands still. Only when the player lingers does it come closer, so slowly that it is felt before it is
 		// seen. In front of a frightening choice it does not walk: the lens closes in, and what is behind them comes along.
 		const float Late = FMath::Max(0.f, Time - Tune(TEXT("cam.wait"), 5.f)), Drift = Tune(TEXT("cam.drift"), 0.f);
-		if (bTense) { FOV *= FMath::Lerp(1.f, Tune(TEXT("cam.creep"), 0.8f), FMath::SmoothStep(0.f, 45.f, Late)); }
+		if (bTenseShot) { FOV *= FMath::Lerp(1.f, Tune(TEXT("cam.creep"), 0.8f), FMath::SmoothStep(0.f, 45.f, Late)); }
 		else { Pos += Dir * (bEndingLayout ? 0.04f : 0.07f) * Tune(TEXT("cam.push"), 1.f) * FMath::SmoothStep(0.f, 40.f, Late); }
 		const FVector Side = FVector::CrossProduct(Dir.GetSafeNormal(), FVector::UpVector);
 		Pos += Side * (Drift * 14.f * FMath::Sin(Time * 0.21f)) + FVector(0, 0, Drift * 5.f * FMath::Sin(Time * 0.33f));
@@ -1156,7 +1157,7 @@ void AWRDirector::UpdateCamera(float Dt)
 		if (CutFade >= 1.f)
 		{
 			CutFade = 1.f; FadeState = 2;
-			CurStage = PendingStage; CurShot = PendingShot; CurCine = PendingCine;
+			CurStage = PendingStage; CurShot = PendingShot; CurCine = PendingCine; bTenseShot = bPendingTense;
 			ShotTime = 0.f; BlendT = 1.f;
 			bDeath = CurCine == TEXT("death"); DeathFade = 0.f;
 			ApplyStage();
@@ -1193,8 +1194,8 @@ void AWRDirector::UpdateCamera(float Dt)
 		Pos = O + FVector(0, -350, 150) + Away * (1500.f + FMath::Min(4200.f, MirrorTime * 150.f));
 		Rot = (Group - Pos).Rotation(); Rot.Pitch -= 2.4f; FOV = 28.f; FocusDistance = FVector::Dist(Pos, Group); Aperture = 4.f;
 	}
-	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = bTense ? 5.6f : 1.8f; FOV *= Tune(TEXT("cam.close"), 1.f); }
-	if (bTense && !bWalking && !Seq.IsValid())
+	else if (GetFocusView(Pos, Rot, FOV, FocusDistance)) { Aperture = bTenseShot ? 5.6f : 1.8f; FOV *= Tune(TEXT("cam.close"), 1.f); }
+	if (bTenseShot && !bWalking && !Seq.IsValid())
 	{
 		// a handheld sway when things are tense. Off unless somebody turns it on: an unsteady camera is kept for the moment when somebody loses control
 		const float Sway = Tune(TEXT("cam.sway"), 0.f);
@@ -1269,7 +1270,7 @@ void AWRDirector::UpdateSnow(float Dt)
 		{
 			// nothing right in front of the lens; further off, small, and longer the faster it goes past
 			const FVector To = CamPos - P, Go = (Wind + FVector(0, 0, -F.Speed)) * 0.55f;
-			const float Size = 0.015f * (0.7f + 0.6f * FMath::Frac(i * 0.618f)) * FMath::SmoothStep(110.f, 260.f, (float)To.Size());
+			const float Size = (bRealStorm ? 0.023f : 0.015f) * (0.7f + 0.6f * FMath::Frac(i * 0.618f)) * FMath::SmoothStep(110.f, 260.f, (float)To.Size());
 			if (Size < 0.001f) { P = FVector(0, 0, -10000); }
 			else { SoftFlakes[i]->SetWorldScale3D(FVector(Size * (1.f + (float)Go.Size() / 260.f), Size, 1.f)); SoftFlakes[i]->SetWorldRotation(FRotationMatrix::MakeFromZX(To, Go).Rotator()); }
 		}

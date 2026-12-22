@@ -132,6 +132,8 @@ public:
 	TArray<TPair<FString, FString>> GetMapEdges() const;
 	/** Companion ids that should be visible on the set right now (at the wreck: everyone not yet left behind). */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPresentCompanions() const;
+	/** The one whose voice this event is about: somebody who was left behind. */
+	const FString& GetHeard() const { return Heard; }
 	/** Still stuck in the bus at the wreck (for the picture only; no rule reads this). */
 	bool IsPinned(const FString& Id) const;
 	/** For the picture only: asleep at this moment of the night. Somebody the page talks about is awake. */

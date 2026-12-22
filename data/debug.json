@@ -98,7 +98,8 @@
       {"label": "How often a person seems odd too", "path": "config/over/humanSign", "min": 0, "max": 1, "step": 0.05},
       {"label": "Most signs in one evening", "path": "config/over/signsPerNight", "min": 0, "max": 6, "step": 1},
       {"label": "Somebody left behind comes back so", "path": "config/over/returned", "min": 0, "max": 1, "step": 0.05},
-      {"label": "... if you put them out", "path": "config/over/returnedPutOut", "min": 0, "max": 1, "step": 0.05}
+      {"label": "... if you put them out", "path": "config/over/returnedPutOut", "min": 0, "max": 1, "step": 0.05},
+      {"label": "... how often it shows when they come back", "path": "config/over/returnedOdd", "min": 0, "max": 1, "step": 0.05}
      ]
     },
     {
