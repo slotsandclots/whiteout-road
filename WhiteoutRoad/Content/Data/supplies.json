@@ -1,0 +1,41 @@
+{
+ "note": "What the car carries, shown on it: one object a unit, up to max of each kind. The rules are not touched. Shown only with the switch \"Supplies on the car\" in the debug menu (F8). Changing this file needs CopyData.bat and a restart, not a build. The format is explained in docs/supplies.md.",
+ "kinds": {
+  "fuel":  { "area": "rack", "shape": "box",      "size": [34, 15, 42], "color": [0.50, 0.05, 0.03], "max": 8,  "layers": 1 },
+  "scrap": { "area": "rack", "shape": "box",      "size": [24, 20, 12], "color": [0.30, 0.29, 0.27], "max": 6,  "layers": 2 },
+  "water": { "area": "boot", "shape": "cylinder", "size": [8, 8, 26],   "color": [0.55, 0.72, 0.88], "max": 12, "layers": 1 },
+  "food":  { "area": "boot", "shape": "cylinder", "size": [9, 9, 11],   "color": [0.70, 0.55, 0.30], "max": 16, "layers": 2 },
+  "med":   { "area": "boot", "shape": "box",      "size": [10, 14, 8],  "color": [0.88, 0.88, 0.84], "max": 6,  "layers": 2 }
+ },
+ "order": ["fuel", "scrap", "water", "food", "med"],
+ "gap": 2,
+ "rails": [0.06, 0.06, 0.07],
+ "own": {
+  "snowplow":  { "rack": { "x": [90, 200],    "y": 180, "z": 246 },                "boot": { "x": [40, 88],    "y": 180, "z": 246 } },
+  "ambulance": { "rack": { "x": [-250, -140], "y": 130, "z": 281, "rails": true }, "boot": { "x": [-130, -85], "y": 130, "z": 281 } },
+  "hearse":    { "rack": { "x": [-230, -120], "y": 110, "z": 181, "rails": true }, "boot": { "x": [-112, -65], "y": 110, "z": 181 } },
+  "snowcat":   { "rack": { "x": [-60, 50],    "y": 130, "z": 277, "rails": true }, "boot": { "x": [55, 102],   "y": 130, "z": 277 } }
+ },
+ "like": {
+  "hatchback": "minivan", "estate": "minivan", "minibus": "minivan", "ambulance": "minivan", "suv": "minivan",
+  "sedan": "minivan", "hearse": "minivan", "snowcat": "pickup"
+ },
+ "cars": {
+  "minivan": {
+   "real": { "rack": { "x": [-170, 80],  "y": 110, "z": 152, "rails": true }, "boot": { "x": [-232, -125], "y": 110, "z": 62 } },
+   "low":  { "rack": { "x": [-170, 100], "y": 150, "z": 182, "rails": true }, "boot": { "x": [-200, -163], "y": 120, "z": 95 } }
+  },
+  "pickup": {
+   "real": { "rack": { "x": [-290, -150], "y": 130, "z": 88 },                 "boot": { "x": [-150, -100], "y": 130, "z": 88 } },
+   "low":  { "rack": { "x": [-250, -150], "y": 160, "z": 127 },                "boot": { "x": [-150, -70],  "y": 160, "z": 127 } }
+  },
+  "cruiser": {
+   "real": { "rack": { "x": [-150, -40], "y": 100, "z": 142, "rails": true }, "boot": { "x": [-275, -150], "y": 110, "z": 52 } },
+   "low":  { "rack": { "x": [-95, -25],  "y": 140, "z": 154, "rails": true }, "boot": { "x": [-232, -105], "y": 150, "z": 85 } }
+  },
+  "snowplow": {
+   "real": { "rack": { "x": [-500, -330], "y": 180, "z": 150 },                "boot": { "x": [-330, -160], "y": 180, "z": 150 } },
+   "low":  { "rack": { "x": [-255, -120], "y": 210, "z": 250 },                "boot": { "x": [-120, 35],   "y": 210, "z": 250 } }
+  }
+ }
+}
