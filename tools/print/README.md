@@ -41,7 +41,8 @@ With everything loaded at once the textures take about 230 MB; the game loads on
 | Event | Piece |
 |---|---|
 | Find `chart` | `find_chart`, half unfolded, 60 x 45 cm |
-| `r_names` | `list_names`, on its clipboard |
+| `r_names` | `list_names`, on its clipboard, `board_names_stop` on the chain |
+| `s_beds`, `s_ferry` | `sign_motel_road` and `sign_vacancy` on the tall sign, `sign_river_ferry` |
 | `s_schoolbus` | `note_schoolbus` |
 | "Don't sing it back" on a wall, and the answer | `wall_verse`, `wall_answer` |
 | Marks for every day, the army's number, pictures of the sea | `wall_tally`, `wall_army`, `frame_sea_1` to `3` |
