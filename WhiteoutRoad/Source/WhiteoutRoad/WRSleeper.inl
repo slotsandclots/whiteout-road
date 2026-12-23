@@ -473,7 +473,9 @@ FMoPlayer* FWRNight::Comes(float T, const FVector& Where, float Yaw, const TCHAR
 /** You and whoever has come, and behind you the fire and everybody who has a place at it. */
 void FWRNight::BackPicture(float T, bool bKeep)
 {
-	const FVector Eye = Woods(540, 210, 152), Look = Woods(120, -20, 116);
+	const FVector Look0 = Woods(120, -20, 116);
+	const FWRShot V = D.PickView(Stage, S.After.bOut, { { Woods(540, 210, 152), Look0 }, { Woods(560, 120, 156), Look0 }, { Woods(480, 280, 152), Look0 }, { Woods(560, 40, 160), Look0 } }, 52.f);
+	const FVector Eye = V.Pos, Look = V.Look;
 	if (bKeep) { Keep(T, Eye, Look, 52.f); } else { Still(T, Eye, Look, 52.f); }
 }
 
@@ -481,7 +483,7 @@ void FWRNight::BackPicture(float T, bool bKeep)
 void FWRNight::BackFace(float T)
 {
 	const FVector To = (Fire - Edge()).GetSafeNormal2D(), R(-To.Y, To.X, 0);
-	const double High = D.Game->GetMetBehind() == TEXT("sam") ? 92. : 154.;
+	const double High = D.Game->GetMetBehind() == TEXT("sam") ? 82. : 154.;
 	Still(T, Edge() + To * 172. + R * 62. + FVector(0, 0, High + 6.), Edge() + FVector(0, 0, High), 36.f);
 }
 
