@@ -41,8 +41,8 @@ D A B flat F E, and it does not come home to D before the dawn. One tune, everyw
 
 | File | What |
 | --- | --- |
-| `call_far` `call_near` `call_breath` | The Sleeper: over the horizon, close, one note while it turns over. A ship's horn and bending steel, read slowly along the tune |
-| `call_dawn` | It stands up, and the tune comes home. For the dawn only |
+| `call_far` `call_near` `call_breath` | The Sleeper: over the horizon, close, a groan while it turns over. The cry of an animal nobody knows: real cows and lions (CC0), slowed and drawn out, the deepest of three voices, chosen by Noble. It has no notes, or it turns into an orchestra. `over` in `index.json` (0.5) is how far storm, music and all else give way while it is heard; F8, Sound, "The Sleeper's call" sets how loud it is. Always `vol` 1, and `hold` so that nobody speaks over the first cry |
+| `call_dawn` | It stands up: three groans, the last and greatest at 19 seconds. For the dawn only |
 | `wind_call` | The loudest storm with the tune in its gusts; replaces `wind3` in a whiteout from the second day on (`WRSound.cpp`) |
 | `hum_woman` `hum_man` `hum_young` `hum_stop` `hum_door` | One person humming; broken off when somebody says their name; six people behind a door. From the m and n of our own voice takes |
 | `hum_room` `hum_shore` | Loops: a room full of people, fifty people far off |
