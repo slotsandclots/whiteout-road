@@ -51,12 +51,50 @@
      ]
     },
     {
+     "name": "Holding on, powers and finds",
+     "note": "What the night takes from people, and what each power and strange find costs or gives.",
+     "knobs": [
+      {"label": "Loud storm, taken from everybody", "path": "config/hold/dawn/loud", "min": 0, "max": 3, "step": 1},
+      {"label": "Warm night, given back", "path": "config/hold/dawn/warm", "min": 0, "max": 3, "step": 1},
+      {"label": "Jar in a storm, taken from the weakest", "path": "config/hold/dawn/jar", "min": 0, "max": 3, "step": 1},
+      {"label": "Plank on the hood, taken from everybody", "path": "config/hold/dawn/plank", "min": 0, "max": 3, "step": 1},
+      {"label": "A night at the wheel, taken from Lucille", "path": "config/hold/dawn/pills", "min": 0, "max": 3, "step": 1},
+      {"label": "Gus fixes the heat: hours", "path": "config/hold/fix/hours", "min": 0, "max": 8, "step": 1},
+      {"label": "Lucille drives: hours won", "path": "config/hold/wheel/hours", "min": 0, "max": 10, "step": 1},
+      {"label": "Lucille drives: medicine", "path": "config/hold/wheel/med", "min": 0, "max": 4, "step": 1},
+      {"label": "Agnes puts somebody to sleep: medicine", "path": "config/hold/dose/med", "min": 0, "max": 4, "step": 1},
+      {"label": "Conrad's talk: every so many days", "path": "config/hold/rally/every", "min": 1, "max": 5, "step": 1},
+      {"label": "Priya goes looking: hours", "path": "config/hold/dig/hours", "min": 0, "max": 8, "step": 1},
+      {"label": "Priya goes looking: chance", "path": "config/hold/dig/chance", "min": 0, "max": 1, "step": 0.05},
+      {"label": "June runs off: hours", "path": "config/hold/dark/hours", "min": 0, "max": 8, "step": 1},
+      {"label": "Over the ice: fuel saved", "path": "config/hold/ice/fuel", "min": 0, "max": 4, "step": 1},
+      {"label": "Over the ice: hours saved", "path": "config/hold/ice/hours", "min": 0, "max": 8, "step": 1},
+      {"label": "Over the ice: chance it cracks", "path": "config/hold/ice/crack", "min": 0, "max": 1, "step": 0.05},
+      {"label": "Joss's places in a run", "path": "config/hold/secret/most", "min": 0, "max": 5, "step": 1},
+      {"label": "Joss's place: chance of a find", "path": "config/hold/secret/chance", "min": 0, "max": 1, "step": 0.05},
+      {"label": "The same, if Joss trusts you", "path": "config/hold/secret/trusted", "min": 0, "max": 1, "step": 0.05},
+      {"label": "Camp heater: fuel a night", "path": "config/hold/heat/fuel", "min": 0, "max": 4, "step": 1},
+      {"label": "Weathervane: hours saved", "path": "config/hold/vane/hours", "min": 0, "max": 8, "step": 1}
+     ]
+    },
+    {
      "name": "The car",
      "knobs": [
       {"label": "Scrap for a repair", "path": "config/car/repairScrap", "min": 0, "max": 8, "step": 1},
       {"label": "Scrap with a mechanic", "path": "config/car/mechanicRepairScrap", "min": 0, "max": 8, "step": 1},
       {"label": "Extra gas when badly damaged", "path": "config/car/limpFuel", "min": 0, "max": 5, "step": 1},
       {"label": "Gas for the last leg", "path": "map/finalLegFuel", "min": 0, "max": 8, "step": 1}
+     ]
+    },
+    {
+     "name": "Unlocks and 1911",
+     "note": "What carries over from one run to the next. Counts from the next run.",
+     "knobs": [
+      {"label": "Only what you have unlocked", "path": "rules.unlocks", "switch": true, "default": 1},
+      {"label": "Old roads with a page of 1911", "path": "names1911/on", "switch": true},
+      {"label": "Days with an old road in one run", "path": "names1911/perRun", "min": 0, "max": 4, "step": 1},
+      {"label": "Gas for the old road", "path": "names1911/fuel", "min": 0, "max": 4, "step": 1},
+      {"label": "Hours for the old road", "path": "names1911/hours", "min": 0, "max": 8, "step": 1}
      ]
     },
     {
@@ -117,6 +155,19 @@
       {"label": "... how often it shows when they come back", "path": "config/over/returnedOdd", "min": 0, "max": 1, "step": 0.05},
       {"label": "The harbor refuses you after putting out", "path": "ending/arrival/refused/if/putOutMin", "min": 1, "max": 6, "step": 1, "hint": "So many people put out, and the others say: everyone but the driver."},
       {"label": "You can ask them all after helping", "path": "ending/arrival/gate/more/gate_ask/if/helpedMin", "min": 0, "max": 6, "step": 1, "hint": "So many people helped on the road before the choice Ask them appears at the gate."}
+     ]
+    },
+    {
+     "name": "The dawn",
+     "note": "Calling your people back at the harbor, and who is seen on the ice and on the boat.",
+     "knobs": [
+      {"label": "Voices it takes to send it back to sleep", "path": "ending/call/voices", "min": 1, "max": 8, "step": 1, "hint": "Everybody who came back, everybody you helped on the road, and whoever stayed with you."},
+      {"label": "Most people you can call", "path": "ending/call/most", "min": 1, "max": 6, "step": 1},
+      {"label": "Tries for each of them", "path": "ending/call/tries", "min": 1, "max": 4, "step": 1},
+      {"label": "... more if a friend stays with you", "path": "ending/call/friendTries", "min": 0, "max": 3, "step": 1},
+      {"label": "Tries with somebody on the dock", "path": "ending/arrival/gate/talk/tries", "min": 1, "max": 4, "step": 1},
+      {"label": "Named on the ice, at most", "path": "ending/dawn/seen", "min": 0, "max": 6, "step": 1},
+      {"label": "Met on the boat, at most", "path": "ending/dawn/boat", "min": 0, "max": 6, "step": 1}
      ]
     },
     {

@@ -19,6 +19,7 @@ At the foot: **Freeze** stops the scene, so that light and camera can be set in 
 
 - Sliders are kept in `Saved/SaveGames/WhiteoutRoadTuning.json`, one file of their own, and count again the next time the game starts. The data files are never written to. To make a value final, change it in `data/` and undo it in the menu.
 - Jumping, changing the run itself, or changing a number of the rules or odds makes it a **test run**: it is not recorded, unlocks nothing and does not touch the save file. The next run from the start screen is a normal one, unless a rule or the odds of an event are still changed.
+- Rules, "Unlocks and 1911": whether a new run has only what you have unlocked, and what the old road costs. This run, "Pages from 1911 you know": set it to 8 and go to the gate to get the choice to read the names. The events of the old road (`y_...`) are in the list with the others.
 - With `-WRSave=<file>` the sliders are kept beside that file. `-WRTuning=<file>` uses another file, `-WRNoTuning` neither reads nor writes one. Runs that play themselves ignore the sliders unless `-WRTuning` is given.
 
 ## A run that visits scenes by itself

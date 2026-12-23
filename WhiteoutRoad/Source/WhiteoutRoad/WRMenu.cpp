@@ -62,6 +62,7 @@ void AWRDirector::RecordRun()
 	FWRRunSummary S = Game->GetSummary();
 	S.Date = FDateTime::Now().ToString(TEXT("%Y-%m-%d"));
 	NewlyUnlocked = Profile.Record(S);
+	NewInPools = Profile.GetNews();
 	const bool bSaved = Profile.Save(SavePath);
 	if (!bSaved) { UE_LOG(LogWhiteout, Warning, TEXT("Could not write the save file %s."), *SavePath); }
 	UE_LOG(LogWhiteout, Display, TEXT("Run %d recorded: %s Unlocked: %s."), Profile.Total(TEXT("runs")), *Profile.Line(S), NewlyUnlocked.Num() ? *FString::Join(NewlyUnlocked, TEXT(", ")) : TEXT("nothing new"));
