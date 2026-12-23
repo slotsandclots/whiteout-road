@@ -83,9 +83,13 @@ def tube(p, P, r, mat, k=8, snow=0.0, cap=True, dark=1.0, rust=0.0, plaster=0.0,
             f = np.array([(0, i + 1, i + 2) for i in range(k)])[:, ::s]; p.add(np.vstack([P[e], V[e]]), f, 'wood' if mat in ('bark', 'birch') else mat, np.tile((0, dark * .85, rust), (k + 2, 1)), np.tile(T[e] * s, (k + 2, 1)))
 
 
-def sheet(p, X, Y, H, low, mat='snow', col=(1, 1, 0)):
-    """snow as a height over the ground; what is below `low` is left out"""
-    a, b = X.shape; V = np.stack([X, Y, np.maximum(H, low)], -1).reshape(-1, 3); F = quads(a, b); h = H.ravel(); F = F[(h[F] > low).any(1)]; i, F = np.unique(F, return_inverse=True); p.add(V[i], F.reshape(-1, 3), mat, np.tile(col, (len(i), 1)))
+def sheet(p, X, Y, H, low=-.12, mat='snow', col=(1, 1, 0), tris=0):
+    """snow as a height over the ground. Its rim dives under the ground, so that uneven ground shows no edge; what is below `low` is left out"""
+    if low > -9: H = np.where(H < 0, H * 6, H); low = -.22
+    a, b = X.shape; V = np.stack([X, Y, np.maximum(H, low)], -1).reshape(-1, 3); F = quads(a, b); h = H.ravel(); F = F[(h[F] > low).any(1)]; i, F = np.unique(F, return_inverse=True); V, F, c = V[i], F.reshape(-1, 3), np.broadcast_to(col, (a * b, 3))[i] if np.ndim(col) < 3 else np.reshape(col, (-1, 3))[i]
+    if tris and len(F) > tris:
+        import fast_simplification as fs; from scipy.spatial import cKDTree; W, F = fs.simplify(V.astype(np.float32), F.astype(np.int32), 1 - tris / len(F), agg=5); c = c[cKDTree(V).query(W)[1]]; V = W
+    p.add(V, F, mat, c)
 def patch(x0, x1, y0, y1, step): return np.meshgrid(np.linspace(x0, x1, max(3, round((x1 - x0) / step) + 1)), np.linspace(y0, y1, max(3, round((y1 - y0) / step) + 1)), indexing='ij')
 
 
@@ -112,14 +116,14 @@ class Block:
     """a box of space, filled with how far each point is from the surface (inside is negative)"""
     def __init__(b, lo, hi, step): b.lo, b.step = np.array(lo, float), step; n = [int(math.ceil((h - l) / step)) + 1 for l, h in zip(lo, hi)]; b.X, b.Y, b.Z = np.meshgrid(*[l + step * np.arange(k, dtype=np.float32) for l, k in zip(lo, n)], indexing='ij')
 
-    def piece(b, name, F, mat, snow=.12, hold=.5, wind=.35, seed=0, tris=6000, ground=None, soft=1.2, glaze=None, into=None):
+    def piece(b, name, F, mat, snow=.12, hold=.5, wind=.35, seed=0, tris=6000, ground=None, soft=1.2, glaze=None, into=None, even=0):
         """snow: how deep it lies; hold: 0 it stays on steep faces, 1 only on flat ones; ground: height of drifted snow round the foot, as an array over x and y"""
         from skimage import measure; import fast_simplification as fs
         s = b.step; F = F.astype(np.float32); S = np.full_like(F, 9)
         if snow > 0:
-            G = np.mgrid[tuple(slice(0, k) for k in F.shape)].astype(np.float32); h = snow * np.clip(1 + .55 * noise(b.X, b.Y, 0, .9, seed + 40), .25, 2)
-            S = ndi.map_coordinates(F, [G[0] + h * wind / s, G[1], G[2] - h / s], order=1, mode='nearest') + h * hold * (1 + .5 * noise(b.X, b.Y, b.Z, 1.6, seed + 41) + .3 * noise(b.X, b.Y, b.Z, 5, seed + 42)); S = ndi.gaussian_filter(S, soft)
-        if ground is not None: g = b.Z - ground[..., None] + .012 * noise(b.X, b.Y, 0, 3, seed + 43); k = .10; q = np.clip(.5 + .5 * (S - g) / k, 0, 1); S = S * (1 - q) + g * q - k * q * (1 - q)
+            G = np.mgrid[tuple(slice(0, k) for k in F.shape)].astype(np.float32); h = snow * np.clip(1 + (1 - even) * .55 * noise(b.X, b.Y, 0, .9, seed + 40), .25, 2)
+            S = ndi.map_coordinates(F, [G[0] + h * wind / s, G[1], G[2] - h / s], order=1, mode='nearest') + h * hold * (1 + (1 - even) * (.5 * noise(b.X, b.Y, b.Z, 1.6, seed + 41) + .3 * noise(b.X, b.Y, b.Z, 5, seed + 42))); S = ndi.gaussian_filter(S, soft)
+        if ground is not None: g = b.Z - ground[..., None] + (1 - even) * .012 * noise(b.X, b.Y, 0, 3, seed + 43); k = .10; q = np.clip(.5 + .5 * (S - g) / k, 0, 1); S = S * (1 - q) + g * q - k * q * (1 - q)
         U = np.minimum(F, S); V, T, _, _ = measure.marching_cubes(U, 0, method='lewiner'); T = T[:, ::-1] if _inward(V, T, U) else T
         if len(T) > tris: V, T = fs.simplify(V.astype(np.float32), T.astype(np.int32), 1 - tris / len(T), agg=5)
         at = lambda A, v: ndi.map_coordinates(A, v.T, order=1, mode='nearest'); N = np.stack([at(g, V) for g in np.gradient(ndi.gaussian_filter(U, .6))], -1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
@@ -137,7 +141,9 @@ def smax(a, b, k): return -smin(-a, -b, k)
 def material(name):
     import bpy
     if 'Land_' + name in bpy.data.materials: return bpy.data.materials['Land_' + name]
-    m = bpy.data.materials.new('Land_' + name); m.use_nodes = True; T = m.node_tree; T.nodes.clear(); n = T.nodes.new; L = T.links.new
+    m = bpy.data.materials.new('Land_' + name); m.use_nodes = True
+    if name == 'lamp': m.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (1, .62, .30, 1); m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 12; return m
+    T = m.node_tree; T.nodes.clear(); n = T.nodes.new; L = T.links.new
     def tex(s, k): t = n('ShaderNodeTexImage'); f = WORK + 'T_Land_%s_%s.jpg' % (s, k); t.image = bpy.data.images.load(f, check_existing=True); t.image.colorspace_settings.name = 'sRGB' if k == 'D' else 'Non-Color'; return t.outputs[0]
     def do(op, a, b, clamp=False):
         q = n('ShaderNodeMath'); q.operation = op; q.use_clamp = clamp
@@ -146,7 +152,7 @@ def material(name):
     def mix(t, a, b): q = n('ShaderNodeMix'); q.data_type = 'RGBA'; L(t, q.inputs[0]); L(a, q.inputs[6]); L(b, q.inputs[7]); return q.outputs[2]
     a = n('ShaderNodeVertexColor'); a.layer_name = 'Col'; g = n('ShaderNodeGamma'); g.inputs[1].default_value = 1 / 2.2; L(a.outputs[0], g.inputs[0]); c = n('ShaderNodeSeparateColor'); L(g.outputs[0], c.inputs[0]); M = n('ShaderNodeSeparateColor'); L(tex(name, 'M'), M.inputs[0])
     lay = do('MULTIPLY', do('SUBTRACT', do('ADD', c.outputs[0], do('MULTIPLY', M.outputs[1], -.45)), .22), 5, True)        # snow fills the low places first
-    second = 'rust' if name in ('galv', 'steel') else 'ice'; two = do('MULTIPLY', do('SUBTRACT', do('ADD', c.outputs[2], do('MULTIPLY', M.outputs[1], .35)), .45), 4, True); R2 = n('ShaderNodeSeparateColor'); L(tex(second, 'M'), R2.inputs[0])
+    second = 'rust' if name in ('galv', 'green', 'rail') else 'ice'; two = do('MULTIPLY', do('SUBTRACT', do('ADD', c.outputs[2], do('MULTIPLY', M.outputs[1], .35)), .45), 4, True); R2 = n('ShaderNodeSeparateColor'); L(tex(second, 'M'), R2.inputs[0])
     col = mix(two, tex(name, 'D'), tex(second, 'D')); x = n('ShaderNodeVectorMath'); x.operation = 'SCALE'; L(col, x.inputs[0]); L(c.outputs[1], x.inputs['Scale']); col = mix(lay, x.outputs[0], tex('snow', 'D')); nm = n('ShaderNodeNormalMap'); L(mix(lay, tex(name, 'N'), tex('snow', 'N')), nm.inputs[1])
     B = n('ShaderNodeBsdfPrincipled'); L(col, B.inputs['Base Color']); L(nm.outputs[0], B.inputs['Normal']); dry = do('SUBTRACT', 1, lay); bare = do('MULTIPLY', dry, do('SUBTRACT', 1, two)); L(do('ADD', do('ADD', do('MULTIPLY', M.outputs[0], bare), do('MULTIPLY', do('MULTIPLY', two, dry), R2.outputs[0])), do('MULTIPLY', lay, .78)), B.inputs['Roughness']); L(do('MULTIPLY', M.outputs[2], bare), B.inputs['Metallic'])
     L(B.outputs[0], n('ShaderNodeOutputMaterial').inputs[0]); return m

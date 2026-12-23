@@ -78,6 +78,7 @@ def jersey(n, tip=False):
     p = Piece(n); q = Piece('j'); L = 3.0; c = np.array([(-.30, 0), (-.30, .075), (-.17, .33), (-.085, .80), (-.07, .815), (.07, .815), (.085, .80), (.17, .33), (.30, .075), (.30, 0)]); x = np.linspace(-L / 2, L / 2, 13)
     for i in range(9):
         a, b = c[i], c[i + 1]; g = np.array((0, (b - a)[1], -(b - a)[0])) * -1; g = g / np.linalg.norm(g); m = max(2, int(np.linalg.norm(b - a) / .12) + 1); t = np.linspace(0, 1, m); V = np.stack(np.broadcast_arrays(x[:, None], (a[0] + (b - a)[0] * t)[None], (a[1] + (b - a)[1] * t)[None]), -1); V = V - (np.abs(x)[:, None, None] > L / 2 - .01) * 0; F = quads(13, m); F = F if np.cross(V[1, 0] - V[0, 0], V[0, 1] - V[0, 0]) @ -g > 0 else F[:, ::-1]; st = .8 * ss(.1, .6, noise(V[..., 0], V[..., 2], i, 2, 12)) * (abs(g[2]) > .3); p2 = np.stack([st, .7 + .3 * ss(0, .3, V[..., 2]), st * 0], -1); q.add(V.reshape(-1, 3), F, 'concrete', p2.reshape(-1, 3), np.tile(-g, (V.size // 3, 1)))
+    bar(q, (-L / 2, 0, .012), (L / 2, 0, .012), .60, .02, 'concrete', edge=.001)
     for s in (-1, 1): V = np.column_stack([np.full(10, s * L / 2), c]); q.add(V, np.array([(0, i, i + 1) for i in range(1, 9)])[:, ::-s], 'concrete', np.tile((0, .85, 0), (10, 1)), np.tile((s, 0, 0), (10, 1)))
     for s in (-1, 1): tube(q, [(s * (L / 2 - .02), 0, .62), (s * (L / 2 + .06), 0, .62), (s * (L / 2 + .06), 0, .52), (s * (L / 2 - .02), 0, .52)], .010, 'galv', 5, 0, False, 1, .9)
     if not tip: ridge(q, (-L / 2, 0, .815), (L / 2, 0, .815), .078, .11, 13, .07); p.join(q); drift(p, -1.9, 1.9, .25, 12, 0, .5)

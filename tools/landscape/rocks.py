@@ -56,7 +56,7 @@ def face(name, L, H, D, seed, step, tris, snow=.22, big=1.5, mat='rock', glaze=N
     lean = D * .42 * np.clip(z / Hx, 0, 1.2) ** 1.15; top = Hx * (1 + both(lambda q, s: .09 * noise(q, y, 0, .35, s + 5), x, L, seed)) + .10 * (y - D * .5)
     F = lean - y + deep * big * D1 * .55 + .10 * big * D2 + .07 * big * (1 - ss(0, .09, e1)) + .03 * big * (1 - ss(0, .10, e2)) + both(lambda q, s: .13 * fbm(q, y, z, .9, s + 6, 4, .5), x, L, seed); F = smax(F, z - top, .35); g = None
     if toe: q = y[..., 0]; xx = x[..., 0]; g = .62 * ss(-1.6, .5, q) ** 1.5 * (1 + both(lambda a, s: .5 * noise(a, q, 0, .5, s + 8), xx, L, seed)) - .06
-    return b.piece(name, F.astype(np.float32), mat, snow, hold, .10, seed, tris, g, glaze=glaze)
+    return b.piece(name, F.astype(np.float32), mat, snow, hold, .10, seed, tris, g, glaze=glaze, even=W)
 
 
 BUILD = {

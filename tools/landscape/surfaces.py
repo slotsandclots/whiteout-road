@@ -8,7 +8,7 @@ from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 WORK = os.path.expanduser(os.environ.get('LANDSCAPE_WORK', '~/landscape-work')) + '/'
 N = 1024
-SIZE = dict(rock=3.0, bark=1.2, birch=1.2, wood=1.0, galv=1.0, rust=1.0, concrete=3.0, ice=4.0, asphalt=2.0, snow=2.0, gravel=2.0, rubber=1.0, white=1.0, stake=1.0, reflect=.2)        # metres of one tile
+SIZE = dict(rock=3.0, bark=1.2, birch=1.2, wood=1.0, galv=1.0, rust=1.0, concrete=3.0, ice=4.0, asphalt=2.0, snow=2.0, gravel=2.0, rubber=1.0, soil=1.0, white=1.0, stake=1.0, reflect=.2, green=1.5, rail=1.0, lamp=1.0)        # metres of one tile
 
 
 def fractal(seed, beta=2.0, low=1, high=N, sx=1.0, sy=1.0):
@@ -59,10 +59,10 @@ def bark():
 
 def birch():
     R = np.random.default_rng(21); mark = np.zeros((N, N)); x, y = np.meshgrid(np.arange(N), np.arange(N))
-    for _ in range(170):
-        cx, cy, w, t = R.uniform(0, N), R.uniform(0, N), R.uniform(12, 120) * R.random() + 10, R.uniform(1.5, 5); dx = (x - cx + N / 2) % N - N / 2; dy = (y - cy + N / 2) % N - N / 2; mark = np.maximum(mark, np.exp(-(np.abs(dx) / w) ** 3 - (dy / t) ** 2))
-    peel = ss(.9, 1.5, fractal(22, 2, 2, 100, .6, 1.6)); scar = ss(1.55, 2.1, fractal(23, 2.2, 2, 50)); f = fractal(24, 1.4, 4, 300, .35, 1.6)
-    c = mix(flat((.52, .50, .46)), (.66, .645, .61), ss(-1, 1, f)); c = mix(c, (.40, .30, .21), peel * .55); c = mix(c, (.045, .040, .037), np.clip(mark * .9 + scar, 0, 1)); save('birch', c, unit(.35 * f - 1.6 * mark - 1.8 * scar + .6 * peel), .62 + .25 * np.clip(mark + scar, 0, 1), 0, .006)
+    for _ in range(330):
+        cx, cy, w, t = R.uniform(0, N), R.uniform(0, N), R.uniform(12, 120) * R.random() + 10, R.uniform(2.5, 8); dx = (x - cx + N / 2) % N - N / 2; dy = (y - cy + N / 2) % N - N / 2; mark = np.maximum(mark, np.exp(-(np.abs(dx) / w) ** 3 - (dy / t) ** 2))
+    peel = ss(.9, 1.5, fractal(22, 2, 2, 100, .6, 1.6)); scar = ss(1.25, 1.8, fractal(23, 2.0, 3, 60)); f = fractal(24, 1.4, 4, 300, .35, 1.6)
+    c = mix(flat((.40, .385, .35)), (.58, .56, .52), ss(-1, 1, f)); c = mix(c, (.40, .30, .21), peel * .55); c = mix(c, (.045, .040, .037), np.clip(mark * .9 + scar, 0, 1)); save('birch', c, unit(.35 * f - 1.6 * mark - 1.8 * scar + .6 * peel), .62 + .25 * np.clip(mark + scar, 0, 1), 0, .006)
 
 
 def wood():
@@ -101,6 +101,10 @@ def gravel():
     e, v = cells(900, 95, 1, 1, .006); s = ss(0, .012, e); f = fractal(96, 1.4, 20, 400); h = unit(s * (.7 + .8 * v) + .08 * f); c = mix((.022, .020, .018), (.19, .178, .165), s * (.35 + .65 * v)); save('gravel', c * (1 + .12 * f)[..., None], h, .9, 0, .045)
 
 
+def soil():
+    f, g = fractal(111, 1.6, 4, 300), fractal(112, .8, 60, 500); st = ss(1.5, 1.9, fractal(113, 1.2, 14, 120)); h = unit(.6 * f + .25 * g + .8 * st); save('soil', mix(mix((.022, .016, .012), (.105, .078, .056), h), (.16, .15, .14), st * .8), h, .95, 0, .03)
+
+
 def rubber():
     f = fractal(97, 1.4, 3, 400); save('rubber', flat((.020, .020, .021)) * (1 + .15 * f)[..., None], unit(f), .7, 0, .002)
 
@@ -108,6 +112,9 @@ def rubber():
 def painted(name, c, seed, wear):
     f, s = fractal(seed, 1.8, 3, 200), ss(wear, wear + .5, fractal(seed + 1, 1.5, 5, 300)); save(name, mix(flat(c) * (1 + .06 * f)[..., None], (.11, .10, .09), s * .8), unit(f - 2 * s), .5 + .3 * s, 0, .001)
 def white(): painted('white', (.60, .60, .57), 101, 1.5)
+def green(): painted('green', (.050, .092, .078), 107, 1.35)
+def rail(): f = fractal(114, 1.6, 4, 300, .1, 1); save('rail', flat((.085, .058, .045)) * (1 + .2 * f)[..., None], unit(f), .8, .3, .002)
+def lamp(): pass
 def stake(): painted('stake', (.62, .16, .025), 104, 1.7)
 def reflect():
     x, y = np.meshgrid(np.arange(N) / N * 24, np.arange(N) / N * 24); h = np.maximum(np.abs((x + y / 2) % 1 - .5), np.abs((x - y / 2) % 1 - .5)) * 2; save('reflect', mix((.55, .22, .02), (.75, .42, .06), h), h, .22, .3, .0008)
