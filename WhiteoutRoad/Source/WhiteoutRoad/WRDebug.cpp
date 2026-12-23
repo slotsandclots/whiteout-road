@@ -256,6 +256,7 @@ void AWRDirector::DebugEvent(const FString& Id)
 	DebugClear();
 	if (!Game->DebugEvent(Id)) { UE_LOG(LogWhiteout, Warning, TEXT("Debug menu: no event '%s' in this run."), *Id); OnScreenChanged(true); return; }
 	PendingEvent = Id;
+	PrepareStopSet(Id);
 	LastDay = Game->GetDay(); LastPhase = Game->GetPhase(); // no DAY or NIGHT card in between
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); } // the moment is staged round it
 	// everybody in their places there first: a moment begins from where people stand

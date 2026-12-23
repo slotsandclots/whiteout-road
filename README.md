@@ -30,6 +30,7 @@ epilogues, five ways to fail, and one bad arrival.
 - `radio_lines.json`: the voice on the bus radio in the opening: words, and seconds after the crash. Voices are made with `tools/radio`.
 - `wreck_people.json`: which body, clothes and hair each person has in the realistic wreck scene.
 - `scenes.json`, `crew_people.json`: the realistic night camp, roadside stop and drive, and the people met later. See `docs/scenes.md`.
+- `stop_sets.json`, `own_buildings.json`: places that belong to one event, such as the train or the ferry. See `docs/stop-sets.md`.
 - `unlocks.json`: which opening is there from the start, what unlocks the others, their line on the start screen, how each result is worded in the run history.
 - `ending.json`: arrival text, ledger, the player's closing lines, the bad arrival, and the fail endings.
 
@@ -208,6 +209,7 @@ Any `-WR...` flag skips the start screen; `-WRMenu` shows it anyway. Runs that p
 | `WRCine.cpp` | The cinematic layer of the director: title cards, who the camera looks at, the mirror shot, sound cues, and the staged sequences. |
 | `WRWreck.cpp` | The realistic wreck scene: bus, road, snow, people, light, the crash, and getting out. |
 | `WRScenes.cpp` | The realistic scenes, built from `data/scenes.json`. |
+| `WRStopSets.cpp` | The places that belong to one event, built from `data/stop_sets.json` when the event comes. |
 | `WRBuildings.cpp` | The houses in those scenes. |
 | `WRStaging.cpp` | Where people stand, sit or lie in them, how they turn, and which place a screen shows. |
 | `WRIntro.cpp` | Plays an acted intro written as data, `data/intro_<opening>.json`. See `docs/intro-format.md`. |
