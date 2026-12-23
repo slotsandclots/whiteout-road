@@ -531,7 +531,7 @@ private:
 	void Dawn();
 	void Morning(const TArray<FString>& Report);
 	void Treat(const FString& Id);
-	TArray<FString> Starving() const;
+	TArray<FString> Starving();
 	void Rations(const TArray<FString>& Error);
 	int32 LegCost(const FWRJ& N) const;
 	bool ClockOn() const;

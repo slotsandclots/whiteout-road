@@ -1878,7 +1878,7 @@ void UWRGame::RationCost(const TMap<FString, FString>& Levels, int32& OutFood, i
 }
 
 // nobody starves without a warning on the morning it is decided
-TArray<FString> UWRGame::Starving() const
+TArray<FString> UWRGame::Starving()
 {
 	const FWRJ& C = D->Config[TEXT("rations")];
 	TArray<FString> Out;
@@ -1895,7 +1895,7 @@ TArray<FString> UWRGame::Starving() const
 		Out.Append(Say(N > 1 ? Too[FMath::Min(N - 2, Too.Len() - 1)] : C[TEXT("warn")][Id == TEXT("player") ? Need + TEXT("Player") : Need], AboutCtx(Id)));
 	}
 	// a share takes water as well as food
-	if (Res.FindRef(TEXT("food")) > 0 && Res.FindRef(TEXT("water")) < Everyone().Num()) { Out.Append(SayLine(TEXT("waterShort"), AboutCtx())); }
+	if (Res.FindRef(TEXT("food")) > 0 && Res.FindRef(TEXT("water")) < Everyone().Num()) { Out.Append(Say(Turn(TEXT("waterShort"), D->Config[TEXT("lines")][TEXT("waterShort")]), AboutCtx())); }
 	return Out;
 }
 
@@ -2751,7 +2751,7 @@ void UWRGame::AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& L
 			{
 				FWRCtx HookCtx = AboutCtx(Id);
 				HookCtx.Scav = Ids;
-				Paras.Append(Say(Hook[TEXT("text")], HookCtx));
+				Paras.Append(Say(Turn(*(TEXT("flaw_") + P(Id).Flaw), Hook[TEXT("text")]), HookCtx));
 			}
 			const TArray<FString> N = ApplyFx(Hook[TEXT("fx")], Ctx);
 			if (bText) { Notes.Append(N); }
@@ -2763,7 +2763,7 @@ void UWRGame::AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& L
 		for (const FString& Id : Ids) { if (P(Id).bAlive) { Live.Add(Id); } }
 		if (Live.Num())
 		{
-			Paras.Append(Say(R[TEXT("stormScavenge")][TEXT("text")], AboutCtx(Live[0])));
+			Paras.Append(Say(Turn(TEXT("stormScavenge"), R[TEXT("stormScavenge")][TEXT("text")]), AboutCtx(Live[0])));
 			for (const FString& Id : Live) { P(Id).bTired = true; }
 		}
 	}
@@ -2845,7 +2845,7 @@ void UWRGame::Night(const TArray<FString>& Lead, bool bSeats)
 		bRestNight = CampJ[TEXT("rest")].Truthy() || bSnug;
 		if (!CampJ[TEXT("warm")].Truthy() && !bSnug && !Items.Contains(TEXT("blankets")))
 		{
-			Paras2.Append(Say(C[TEXT("rules")][TEXT("coldNight")][TEXT("text")], AboutCtx()));
+			Paras2.Append(Say(Turn(TEXT("coldNight"), C[TEXT("rules")][TEXT("coldNight")][TEXT("text")]), AboutCtx()));
 			Morale = FMath::Max(MMin, Morale - 1);
 			const FString Frail = HasFlaw(TEXT("frail"));
 			if (!Frail.IsEmpty() && Rand() < 0.5)
@@ -2882,7 +2882,7 @@ TArray<FString> UWRGame::Seats()
 	FWRCtx Near, Far;
 	for (const FString& Id : Resolve(TEXT("highBond"), FWRCtx())) { Near.Actor = Id; }
 	for (const FString& Id : Resolve(TEXT("lowBond"), FWRCtx())) { Far.Actor = Id; }
-	if (!Near.Actor.IsEmpty() && P(Near.Actor).Bond >= T[TEXT("nearAt")].I()) { Out.Append(Say(T[TEXT("near")], AboutCtx(Near.Actor))); }
+	if (!Near.Actor.IsEmpty() && P(Near.Actor).Bond >= T[TEXT("nearAt")].I()) { Out.Append(Say(Turn(TEXT("near"), T[TEXT("near")]), AboutCtx(Near.Actor))); }
 	if (!Far.Actor.IsEmpty() && P(Far.Actor).Bond <= T[TEXT("apartAt")].I()) { Out.Append(Say(Turn(TEXT("apart"), T[TEXT("apart")]), AboutCtx(Far.Actor))); }
 	return Out;
 }

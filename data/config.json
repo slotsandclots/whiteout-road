@@ -675,9 +675,16 @@
         "chance": 0.35,
         "when": "afterScavenge",
         "text": [
-          "@you {actor}? Look at me. Look at my eyes.",
-          "@actor I'm just tired.",
-          "@you I've counted the medicine twice. There's one gone."
+          [
+            "@you {actor}? Look at me. Look at my eyes.",
+            "@actor I'm just tired.",
+            "@you I've counted the medicine twice. There's one gone."
+          ],
+          [
+            "@you There's medicine missing again.",
+            "@actor I know. I'm sorry."
+          ],
+          []
         ],
         "fx": [
           {
@@ -723,7 +730,13 @@
           ]
         },
         "text": [
-          "@actor I can't stop shaking. Shut the door. Please, shut the door."
+          [
+            "@actor I can't stop shaking. Shut the door. Please, shut the door."
+          ],
+          [
+            "@actor Give me a minute. I just need a minute."
+          ],
+          []
         ],
         "fx": [
           {
@@ -742,8 +755,15 @@
         "chance": 0.35,
         "when": "afterScavenge",
         "text": [
-          "@you There's crumbs on your collar. And we're a tin short.",
-          "@actor It was a small tin."
+          [
+            "@you There's crumbs on your collar. And we're a tin short.",
+            "@actor It was a small tin."
+          ],
+          [
+            "@you That's another tin gone.",
+            "@actor I was hungry."
+          ],
+          []
         ],
         "fx": [
           {
@@ -904,14 +924,28 @@
     },
     "stormScavenge": {
       "text": [
-        "@us You're covered in ice. Sit down before you fall down.",
-        "@alone I'm covered in ice. Sit down. Just for a minute."
+        [
+          "@us You're covered in ice. Sit down before you fall down.",
+          "@alone I'm covered in ice. Sit down. Just for a minute."
+        ],
+        [
+          "@us You're shaking. Get in and shut the door.",
+          "@alone I'm covered in ice again."
+        ],
+        []
       ]
     },
     "coldNight": {
       "text": [
-        "@us It's got into the car, the cold. I don't think anybody's sleeping.",
-        "@alone It's got into the car, the cold. I can't feel my feet."
+        [
+          "@us It's got into the car, the cold. I don't think anybody's sleeping.",
+          "@alone It's got into the car, the cold. I can't feel my feet."
+        ],
+        [
+          "@us I can see my breath in here.",
+          "@alone I can see my breath in here."
+        ],
+        []
       ]
     },
     "cook": {
@@ -945,7 +979,13 @@
       "nearAt": 2,
       "apartAt": -2,
       "near": [
-        "@actor Come and sit on this side. It's out of the wind."
+        [
+          "@actor Come and sit on this side. It's out of the wind."
+        ],
+        [
+          "@actor I saved you a spot."
+        ],
+        []
       ],
       "apart": [
         [
@@ -1117,8 +1157,15 @@
       ]
     ],
     "waterShort": [
-      "@us We've got food, but the water won't go around.",
-      "@alone I've got food, but hardly any water to go with it."
+      [
+        "@us We've got food, but the water won't go around.",
+        "@alone I've got food, but hardly any water to go with it."
+      ],
+      [
+        "@us The water won't go around again.",
+        "@alone I'm short of water again."
+      ],
+      []
     ],
     "aside": [
       "# Who do you take aside?"

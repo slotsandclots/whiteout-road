@@ -1379,6 +1379,20 @@
    ]
   }
  ],
+ "leave": [
+  [
+   "@actor|self Fine. I never saw it."
+  ],
+  [
+   "@actor|self It's not worth it."
+  ],
+  [
+   "@actor|self Okay. It stays here."
+  ],
+  [
+   "@actor|self I'm not touching it."
+  ]
+ ],
  "back": [
   {
    "id": "h_tins",

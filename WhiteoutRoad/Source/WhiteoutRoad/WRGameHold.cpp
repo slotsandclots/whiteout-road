@@ -128,7 +128,7 @@ namespace
 			return O;
 		};
 		const FWRJ& C = Bad[TEXT("careful")];
-		FWRJ Take = WRHObj(), Careful = WRHObj(), Leave = WRHObj(), Os = WRHArr(), Os2 = WRHArr(), Os3 = WRHArr(), LeaveText = WRHArr(), Choices = WRHArr();
+		FWRJ Take = WRHObj(), Careful = WRHObj(), Leave = WRHObj(), Os = WRHArr(), Os2 = WRHArr(), Os3 = WRHArr(), Choices = WRHArr();
 		for (const FWRJ& O : Bad[TEXT("outcomes")].Arr) { Os.Arr.Add(Outcome(O[TEXT("text")], Both(Good[TEXT("fx")], O[TEXT("fx")]), O[TEXT("w")])); }
 		WRHSet(Take, TEXT("id"), WRHStr(TEXT("take"))); WRHSet(Take, TEXT("label"), Good[TEXT("take")]); WRHSet(Take, TEXT("hint"), Bad[TEXT("hint")]); WRHSet(Take, TEXT("outcomes"), Os);
 		Os2.Arr.Add(Outcome(C[TEXT("text")], Both(C[TEXT("fx")], Good[C[TEXT("half")].Truthy() ? TEXT("half") : TEXT("fx")]), WRHNum(1)));
@@ -136,8 +136,7 @@ namespace
 		if (C[TEXT("hint")].Truthy()) { WRHSet(Careful, TEXT("hint"), C[TEXT("hint")]); }
 		if (C[TEXT("requires")].Truthy()) { WRHSet(Careful, TEXT("requires"), C[TEXT("requires")]); }
 		WRHSet(Careful, TEXT("outcomes"), Os2);
-		LeaveText.Arr.Add(WRHStr(TEXT("@actor|self Fine. I never saw it.")));
-		Os3.Arr.Add(Outcome(LeaveText, WRHArr(), WRHNum(1)));
+		Os3.Arr.Add(Outcome(Parts[TEXT("leave")][(Good[TEXT("id")].S().Len() + Bad[TEXT("id")].S().Len()) % Parts[TEXT("leave")].Len()], WRHArr(), WRHNum(1)));
 		WRHSet(Leave, TEXT("id"), WRHStr(TEXT("leave"))); WRHSet(Leave, TEXT("label"), WRHStr(TEXT("Leave it alone"))); WRHSet(Leave, TEXT("outcomes"), Os3);
 		Choices.Arr.Add(Take); Choices.Arr.Add(Careful); Choices.Arr.Add(Leave);
 		FWRJ E = WRHObj();

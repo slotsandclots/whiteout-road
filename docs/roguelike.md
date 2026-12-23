@@ -27,7 +27,7 @@ Only somebody who was in the car when you promised to come back can hold it agai
 ## Saying things again
 
 A text that comes back every day is a list of texts, said with `turn(key, list)`: one after the other, the last one from then on. An empty list at the end means
-it is not said again. Used for the weather, scavenging, the cook, seats at camp, the storm, the sled and the monitor.
+it is not said again. Used for the weather, scavenging, the cook, short water, a cold night, what flaws do, seats at camp, the storm, the sled and the monitor.
 
 ## Seventeen people
 

@@ -87,7 +87,7 @@ function twistOf(P, good, bad) {
   return { id: `t_${good.id}_${bad.id}`, deck: 'twist', title: 'Before you look around', stage: 'back_room', if: {}, weight: P.weight.twist, actor: null, see: 'Something useful, and something wrong with it.', text: [...good.find, ...bad.text], choices: [
     { id: 'take', label: good.take, hint: bad.hint, outcomes: bad.outcomes.map(o => ({ text: o.text, fx: [...good.fx, ...o.fx], w: o.w, cine: 'vignette' })) },
     { id: 'careful', label: c.label, ...(c.hint ? { hint: c.hint } : {}), ...(c.requires ? { requires: c.requires } : {}), outcomes: [{ text: c.text, fx: [...c.fx, ...(c.half ? good.half : good.fx)], w: 1, cine: 'vignette' }] },
-    { id: 'leave', label: 'Leave it alone', outcomes: [{ text: ['@actor|self Fine. I never saw it.'], fx: [], w: 1, cine: 'vignette' }] }] };
+    { id: 'leave', label: 'Leave it alone', outcomes: [{ text: P.leave[(good.id.length + bad.id.length) % P.leave.length], fx: [], w: 1, cine: 'vignette' }] }] };
 }
 // a whole stop: a place, what happened there, who is there now, what is hidden, and what is wrong. How you search comes from what happened,
 // what it costs you from who is there, and what can go wrong from the last one. Whoever you help or rob there can come back like a stranger
@@ -1150,7 +1150,7 @@ class Game {
       out.push(...this.say(n > 1 ? T.too[Math.min(n - 2, T.too.length - 1)] : id === 'player' ? T[need.id + 'Player'] : T[need.id], this.about(id)));
     }
     // a share takes water as well as food
-    if (S.res.food > 0 && S.res.water < this.everyone().length) out.push(...this.line('waterShort', this.about()));
+    if (S.res.food > 0 && S.res.water < this.everyone().length) out.push(...this.say(this.turn('waterShort', this.D.config.lines.waterShort), this.about()));
     return out;
   }
   rations(error) {
@@ -1508,13 +1508,13 @@ class Game {
       const p = this.P(id); const ctx = { actor: id, scav: ids };
       const hook = this.cfg('flaws', p.flaw).hook;
       if (hook && hook.when === 'afterScavenge' && this.test(hook.if, ctx) && this.rand() < hook.chance) {
-        if (hook.text) paras.push(...this.say(hook.text, { ...this.about(id), ...ctx }));
+        if (hook.text) paras.push(...this.say(this.turn('flaw_' + p.flaw, hook.text), { ...this.about(id), ...ctx }));
         const n = this.applyFx(hook.fx, ctx); if (hook.text) notes.push(...n);
       }
     }
     if (['storm', 'whiteout'].includes(S.weather)) {
       const live = ids.filter(id => this.P(id).alive);
-      if (live.length) { paras.push(...this.say(R.stormScavenge.text, this.about(live[0]))); for (const id of live) this.P(id).tired = true; }
+      if (live.length) { paras.push(...this.say(this.turn('stormScavenge', R.stormScavenge.text), this.about(live[0]))); for (const id of live) this.P(id).tired = true; }
     }
     if (S.side) for (const id of ids) if (this.P(id).alive) this.P(id).tired = true;
     if (!paras.length) return this.beforeDark(late);
@@ -1548,7 +1548,7 @@ class Game {
       S.morale = Math.max(c.morale.min, Math.min(c.morale.max, S.morale + camp.morale));
       const snug = !!(S.tonight.fix || S.tonight.heat); S.restNight = camp.rest || snug;
       if (!camp.warm && !snug && !S.items.blankets) {
-        paras.push(...this.say(c.rules.coldNight.text, this.about())); S.morale = Math.max(c.morale.min, S.morale - 1);
+        paras.push(...this.say(this.turn('coldNight', c.rules.coldNight.text), this.about())); S.morale = Math.max(c.morale.min, S.morale - 1);
         const frail = this.hasFlaw('frail');
         if (frail && this.rand() < 0.5) { const p = this.P(frail); p.health = Math.min(2, p.health + 1); p.kind = 'sick'; paras.push(...this.line('frailSick', this.about(frail))); }
       }
@@ -1571,7 +1571,7 @@ class Game {
   seats() {
     const T = this.D.config.rules.trust; const near = this.resolve('highBond', {})[0]; const far = this.resolve('lowBond', {})[0]; const out = [];
     if (this.mutinous()) { this.S.mutinyDay = this.S.mutinyDay || this.S.day + 1; return this.say(this.D.config.rules.mutinyWarning, this.about()); }
-    if (near && this.P(near).bond >= T.nearAt) out.push(...this.say(T.near, this.about(near)));
+    if (near && this.P(near).bond >= T.nearAt) out.push(...this.say(this.turn('near', T.near), this.about(near)));
     if (far && this.P(far).bond <= T.apartAt) out.push(...this.say(this.turn('apart', T.apart), this.about(far)));
     return out;
   }
