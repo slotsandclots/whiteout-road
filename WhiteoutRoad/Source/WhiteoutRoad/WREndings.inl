@@ -78,6 +78,10 @@ struct FWREnding
 		S.After.Shot.Pos = Eye - From;
 		S.After.Shot.Look = Eye + FRotator(0, -FOV * 0.2f, 0).RotateVector(Look - Eye) - From;
 		S.After.Shot.FOV = FOV;
+		if (Id != TEXT("call")) { return; }
+		// no last page: there the text is below, and the page tips the view down for it
+		const FVector To = Look - Eye; const double Flat = To.Size2D();
+		S.After.Shot.Look = Eye - From + FVector(To.X, To.Y, Flat * FMath::Tan(FMath::Atan2(To.Z, Flat) + FMath::DegreesToRadians(FOV * 0.12f)));
 	}
 	void Keep(float T, const FVector& Eye, const FVector& Look, float FOV, const FVector& From) { Still(T, Eye, Look, FOV); Hold(Eye, Look, FOV, From); }
 	void Keep(float T, const FVector& Eye, const FVector& Look, float FOV) { Keep(T, Eye, Look, FOV, O); }
@@ -790,7 +794,7 @@ struct FWREnding
 		Keep(Empty, Eye, W(-1300, 240, 250), 40.f);
 		Marshal->Until = Empty;
 		Ground(&FWREnding::Hill, 0.f, S.Length + 1.f);
-		Air(0.f, TEXT("wind1"), 0.6f); Air(Read, TEXT("wind1"), 0.35f); Air(Empty, TEXT("wind1"), 0.15f); Cues(Empty, TEXT("empty"));
+		Air(0.f, TEXT("wind1"), 0.6f); Air(Read, TEXT("wind1"), 0.35f); Air(Empty, TEXT("wind1"), 0.f); Cues(Empty, TEXT("empty"));
 		Sound(0.5f, TEXT("engines"), 0.4f);
 		MoOpen(2.f);
 	}

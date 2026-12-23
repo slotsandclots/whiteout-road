@@ -309,7 +309,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 
 	SetWeatherLook();
 	if (ShowsEnding() && S.Result == TEXT("everybody_answers")) { SnowTarget = 0.f; } // it has stopped
-	if (AirFog >= 0.f && (ShowsEnding() || PropsEvent.StartsWith(TEXT("h_call/")))) { FogTarget = AirFog; SnowTarget = AirSnow; }
+	if (AirFog >= 0.f && (ShowsEnding() || (PropsEvent.StartsWith(TEXT("h_call/")) && !PropsAreOld()))) { FogTarget = AirFog; SnowTarget = AirSnow; }
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
 

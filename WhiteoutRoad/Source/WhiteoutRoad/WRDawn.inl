@@ -588,6 +588,7 @@ void FWREnding::Call()
 	DawnSet(0.f, 0., 6000.f);
 	Clear(0.f, 0.004f, 0.3f);
 	Dock();
+	Sleeper({ FVector(0, 0, 0), FVector(1, 0, 0) }); // a mountain, so far
 	Nobody(0.f, { You, Friend });
 	CarAboard(0.001f); S.During.bCar = true; S.During.CarAt = S.After.CarAt;
 	Air(0.f, TEXT("wind1"), 0.45f);
@@ -617,7 +618,7 @@ void FWREnding::Call()
 	for (int32 i = 0; i < 5; ++i) { D.BareFeet(*Stranger(*FString::Printf(TEXT("called%d"), i), Others[i], V(Stand[i][0], Stand[i][1]), 3.f - i, TEXT("called_stand")), true); }
 
 	// from behind you: how far it is to them. It is the picture you decide in
-	const auto Far = [&](float At_, bool bKeep) { const FVector Eye = V(-270, 96, 182), Look = V(2000, bKeep ? 250 : 60, 60); if (bKeep) { Keep(At_, Eye, Look, 46.f); } else { Still(At_, Eye, Look, 46.f); } };
+	const auto Far = [&](float At_, bool bKeep) { const FVector Eye = V(-270, 96, 182), Look = V(2000, bKeep ? 150 : 60, 60); if (bKeep) { Keep(At_, Eye, Look, 46.f); } else { Still(At_, Eye, Look, 46.f); } };
 	// their face, from out there. Behind them, small and lit, you
 	const auto Face = [&](const FString& Who, float At_) { const FVector2D P = Spot.FindRef(Who); Still(At_, V(P.X + 176, P.Y + 62, 158), V(P.X - 10, P.Y - 14, 152), 38.f); };
 
@@ -629,9 +630,11 @@ void FWREnding::Call()
 		D.HoldProp(Marshal, FMoProp::Page);
 		Still(0.f, V(470, -190, 152), V(60, -10, 134), 42.f);
 		T = 1.6f;
-		for (int32 i = 0; Next < Before; ++i)
+		int32 Turn = -1; // the marshal, and what you answer. After that all of you look at the ice
+		for (int32 i = Next; i < Before; ++i) { if (Lines[i].Speaker == TEXT("marshal")) { Turn = i + 2; } }
+		while (Next < Before)
 		{
-			if (i == 3) { Marshal->Until = T; Far(T, false); T += 0.6f; }
+			if (Next == Turn) { Marshal->Until = T; Far(T, false); T += 0.6f; }
 			T = Say(T) + 0.45f;
 		}
 		Marshal->Until = FMath::Min(Marshal->Until, T);
