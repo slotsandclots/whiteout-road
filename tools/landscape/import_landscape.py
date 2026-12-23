@@ -1,11 +1,12 @@
 """Run inside Unreal (needs PythonScriptPlugin): imports _blender/import/landscape, which make.py export wrote, into /Game/Landscape.
-import_landscape.py                 everything
+import_landscape.py                 everything except the marks in NOT_READY
 import_landscape.py Rail Rock_L     only pieces with these words in their name (surfaces and materials always)
 NEVER RUN YET: written against the calls that import_vehicle.py uses. One parent material, M_Land; vertex colour red = snow, green = light, blue = rust or ice."""
 import json, os, sys, unreal
 SRC = os.path.normpath(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), '..', '_blender', 'import', 'landscape'))
 INFO = json.load(open(os.path.join(SRC, 'land.json'))); DST = INFO['folder']; P = unreal.MaterialProperty; S = unreal.MaterialSamplerType; C = unreal.TextureCompressionSettings
 tools = unreal.AssetToolsHelpers.get_asset_tools(); lib = unreal.EditorAssetLibrary; mel = unreal.MaterialEditingLibrary
+NOT_READY = ('SM_Steps_', 'SM_Trampled', 'SM_Tracks_')        # marks in the snow that look wrong close up (docs/landscape.md); only imported when named
 SECOND = {'galv': 'rust', 'green': 'rust', 'rail': 'rust'}        # what the blue of the vertex colour brings out; ice on everything else
 
 
@@ -64,7 +65,7 @@ def main(words):
         i = fresh('MI_Land_' + s, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew()); mel.set_material_instance_parent(i, up); two = SECOND.get(s, 'ice')
         for par, t in (('Color', picture(s, 'D')), ('Normal', picture(s, 'N')), ('Mix', picture(s, 'M')), ('SecondColor', picture(two, 'D')), ('SecondMix', picture(two, 'M')), ('SecondNormal', picture(two, 'N'))): mel.set_material_instance_texture_parameter_value(i, par, t)
         lib.save_loaded_asset(i); own['Land_' + s] = i
-    sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem); names = [n for n in INFO['pieces'] if not n.endswith('_Far') and (not words or any(w in n for w in words))]
+    sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem); names = [n for n in INFO['pieces'] if not n.endswith('_Far') and (any(w in n for w in words) if words else not n.startswith(NOT_READY))]
     def one(n, nanite):
         mesh = task(n + '.fbx', options())
         for i, x in enumerate(mesh.get_editor_property('static_materials')): mesh.set_material(i, own[str(x.get_editor_property('material_slot_name'))])

@@ -4,10 +4,10 @@
 
 ## Import (on the PC, Unreal project closed for playing)
 1. Unzip `landscape-import.zip` (project files, folder `landscape/`) to `_blender\import\landscape\`. Or build it: Blender 5 as `bpy`, with numpy, scipy, scikit-image, pillow, fast-simplification; then `surfaces.py`, `make.py`, `make.py export` in `tools/landscape`, and copy `~/landscape-work/out/landscape`.
-2. Run `tools\landscape\import_landscape.py` inside Unreal the way `tools\vehicles\import_vehicle.py` is run (needs PythonScriptPlugin). Try `import_landscape.py Rail_A Rock_M1 Bare_Birch1` first, then without words for everything. It ends with "LAND done: n pieces". They land in `/Game/Landscape`, which stays out of the repository.
+2. Run `tools\landscape\import_landscape.py` inside Unreal the way `tools\vehicles\import_vehicle.py` is run (needs PythonScriptPlugin). Try `import_landscape.py Rail_A Rock_M1 Bare_Birch1` first, then without words for everything that is ready (105 pieces). It ends with "LAND done: n pieces". They land in `/Game/Landscape`, which stays out of the repository.
 3. Look at one piece of each kind: snow must be on the side the wind comes from, and the light in cracks and prints darker, not brighter. Then delete `_blender\import\landscape`.
 
-About 1.5 million triangles and 77 MB of files in all, 30 MB of it pictures. All pieces share 18 drawn surfaces and one material, `M_Land`. Nothing was downloaded, so there is no licence to name.
+About 1.6 million triangles and 80 MB of files in all, 30 MB of it pictures. All pieces share 18 drawn surfaces and one material, `M_Land`. Nothing was downloaded, so there is no licence to name.
 
 ## How they fit
 - Metres in Blender, X along the road or the shore, Z up, exported in centimetres. **Unreal turns Y round**, so what is on +Y here is on -Y there. Snow is on -X, like the other snow pieces (`docs/snow.md`).
@@ -28,10 +28,17 @@ About 1.5 million triangles and 77 MB of files in all, 30 MB of it pictures. All
 | `IceField` (20 x 20 m, repeats), `IceEdge, IceCrack, IceHole, IceRidge_A, B, Big, IceSlab1-3, Floe1-4` | flat ice z = 0, water z = -0.25 m; put `IceEdge` 1.25 m before the edge of the field |
 | `ShoreRock1-3, IceFoot, IceFall, Icicles` | glazed by the surf |
 | `RiverBank, RiverBank_Landing` | land z = 1.3 m on +Y, water z = -0.25 m; ramp 5 m wide down to z = 0.50, cable rings at x = ±2.9, z = 1.35 |
-| `Steps_Boots, Bare, Two, Stop, Drag, Dog`, `Trampled, Trampled_Ring`, `Tracks_Car, Skid` | strips that lie on the ground, about 11 cm thick, towards +X |
+| `Steps_Boots, Bare, Two, Stop, Drag, Dog`, `Trampled, Trampled_Ring`, `Tracks_Car, Skid` | **not ready**, see below; strips that lie on the ground, towards +X |
 | `PlowWall_A, B, Gap`, `Snow_Dug, Snow_Body`, `Cornice` | |
 
 ## Looking at them
 `look.py out.jpg day SM_Rail_Torn@0,0`, `scenes.py road|ice|bridge|coast out.jpg`, `catalogue.py`. `make.py Rail` rebuilds only the pieces with that word in their name.
 
-An independent reviewer judged pictures of the first version (5 out of 10) and of the second (6.5). The second review's six must-fix points were worked on afterwards and looked at again by the maker only. Left open: the ploughed walls are rather even, and the top of the frozen spring ends abruptly.
+## What the reviews said
+Independent reviewers judged pictures only, in six rounds. The first version of the whole set got 5 out of 10, the second 6.5. The six faults of that second round were then reviewed again on their own:
+- **Accepted:** the river landing, as long as nobody sees its back.
+- **Nearly:** the fallen tree (the rim of its pit) and the railway crossing (its lower edge, and rails that need a next piece).
+- **Usable far away only:** `Snow_Dug`.
+- **Not ready:** `Steps_*`, `Trampled*` and `Tracks_*`, 10 pieces, last score 4 out of 10. Close up the prints look like lumps instead of hollows, and the border of each strip shows. A mesh laid on top of the ground is the wrong way to do this. Better: decals with depth, or prints pressed into the snow ground itself, made in Unreal. `import_landscape.py` leaves these out unless they are named.
+
+Everything else has only had the first two rounds.
