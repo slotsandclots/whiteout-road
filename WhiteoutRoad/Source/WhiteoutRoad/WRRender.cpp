@@ -17,6 +17,10 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
+#ifdef LoadImage // Windows has a macro of that name
+#undef LoadImage
+#endif
 #include "ImageUtils.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -101,7 +105,7 @@ struct FFinish
 	{
 		float3 s = abs(size);
 		float3 grain = s.x >= s.y && s.x >= s.z ? float3(0.05, 1.0, 1.0) : s.y >= s.z ? float3(1.0, 0.05, 1.0) : float3(1.0, 1.0, 0.05);
-		float4 worn = nd(p * 0.045 + 7.0); // hand-sized patches, for every surface: nothing is equally rough everywhere
+		float4 worn = lay(p + 150.0, float3(0.045, 0.045, 0.045), 1.0, px); // hand-sized patches, for every surface: nothing is equally rough everywhere
 		float4 a = float4(0.5, 0.0, 0.0, 0.0), b = a;
 		float rough = 0.5, much = 0.12;
 		if (kind < 0.5) { a = lay(p, float3(2.6, 2.6, 2.6), 0.012, px); b = lay(p, float3(0.11, 0.11, 0.11), 0.10, px); rough = 0.48; much = 0.22; }
@@ -121,7 +125,7 @@ struct FFinish
 	{
 		float3 s = abs(size);
 		float3 grain = s.x >= s.y && s.x >= s.z ? float3(0.05, 1.0, 1.0) : s.y >= s.z ? float3(1.0, 0.05, 1.0) : float3(1.0, 1.0, 0.05);
-		float dirt = nd(p * 0.045 + 7.0).x * 0.6 + nd(p * 0.17 + 3.0).x * 0.4;
+		float dirt = lay(p + 150.0, float3(0.045, 0.045, 0.045), 1.0, px).x * 0.6 + lay(p + 20.0, float3(0.17, 0.17, 0.17), 1.0, px).x * 0.4;
 		float t = 0.86 + 0.28 * dirt;
 		if (kind > 1.5 && kind < 2.5) { t *= 0.62 + 0.45 * lay(p, grain * 0.7, 1.0, px).x + 0.32 * lay(p, grain * 3.1, 1.0, px).x; }
 		else if (kind > 2.5 && kind < 3.5) { t = 0.95 + 0.08 * dirt; }
@@ -132,7 +136,7 @@ struct FFinish
 FFinish F;
 )");
 	const TCHAR* RnPlace = TEXT(R"(
-float3 Size = float3(SX, SY, SZ);
+float3 Size = float3(length(AX), length(AY), length(AZ));
 float3 P = At * Size + float3(37.0, 53.0, 71.0) * Seed;
 float Px = length(abs(DDX(P)) + abs(DDY(P)));
 )");
@@ -153,7 +157,10 @@ return Color.rgb * F.tone(P, Size, Kind, Px);
 
 	struct FRnPlug { FName Name; UMaterialExpression* From; };
 
-	/** The one material of all plain shapes. The size of each shape comes with the shape itself (custom primitive data 4 to 7). */
+	/**
+	 * The one material of all plain shapes. How large a shape is now, and how it is turned, is asked of its place in the world: props
+	 * are hidden by making them tiny, and some grow, so nothing noted down when they were made would stay true.
+	 */
 	UMaterial* RnSurface(UObject* Outer)
 	{
 		UMaterial* M = NewObject<UMaterial>(Outer);
@@ -185,19 +192,25 @@ return Color.rgb * F.tone(P, Size, Kind, Px);
 			if (Own >= 0) { P->bUseCustomPrimitiveData = true; P->PrimitiveDataIndex = (uint8)Own; }
 			Add(P); In.Add({ Name, P });
 		};
-		Scalar(TEXT("SX"), 1.f, 4); Scalar(TEXT("SY"), 1.f, 5); Scalar(TEXT("SZ"), 1.f, 6); Scalar(TEXT("Seed"), 0.f, 7);
+		TArray<FRnPlug> Axes;
+		const auto Axis = [&](const TCHAR* Name, const TCHAR* Code)
+		{
+			UMaterialExpressionTransform* T = NewObject<UMaterialExpressionTransform>(M); Add(T);
+			T->TransformSourceType = TRANSFORMSOURCE_Local;
+			T->TransformType = TRANSFORM_World;
+			T->Input.Connect(0, Node(Code, CMOT_Float3, {}));
+			Axes.Add({ Name, T }); In.Add({ Name, T });
+		};
+		Axis(TEXT("AX"), TEXT("return float3(1.0, 0.0, 0.0);")); Axis(TEXT("AY"), TEXT("return float3(0.0, 1.0, 0.0);")); Axis(TEXT("AZ"), TEXT("return float3(0.0, 0.0, 1.0);"));
+		Scalar(TEXT("Seed"), 0.f, 4);
 		Scalar(TEXT("Kind"), 0.f, -1);
 		UMaterialExpressionCustom* Drawn = Node(FString(RnShared) + RnPlace + RnDetail, CMOT_Float4, In);
 		UMaterialExpressionVectorParameter* Color = NewObject<UMaterialExpressionVectorParameter>(M);
 		Color->ParameterName = TEXT("Color"); Color->DefaultValue = FLinearColor(0.2f, 0.2f, 0.2f); Add(Color);
 		TArray<FRnPlug> Tinted = In; Tinted.Add({ TEXT("Color"), Color });
-		// the slope is measured along the shape's own axes in cm; turning it into the world multiplies with the shape's size once more
-		TArray<FRnPlug> Sized; for (const FRnPlug& X : In) { if (X.Name == FName(TEXT("SX")) || X.Name == FName(TEXT("SY")) || X.Name == FName(TEXT("SZ"))) { Sized.Add(X); } }
-		Sized.Add({ TEXT("D"), Drawn });
-		UMaterialExpressionTransform* Turned = NewObject<UMaterialExpressionTransform>(M); Add(Turned);
-		Turned->TransformSourceType = TRANSFORMSOURCE_Local;
-		Turned->TransformType = TRANSFORM_World;
-		Turned->Input.Connect(0, Node(TEXT("float3 S = float3(SX, SY, SZ); return D.yzw / (abs(S) < 0.0001 ? float3(1.0, 1.0, 1.0) : S);"), CMOT_Float3, Sized));
+		// the slope is measured along the shape's own axes
+		Axes.Add({ TEXT("D"), Drawn });
+		UMaterialExpressionCustom* Turned = Node(TEXT("return AX / max(length(AX), 0.000001) * D.y + AY / max(length(AY), 0.000001) * D.z + AZ / max(length(AZ), 0.000001) * D.w;"), CMOT_Float3, Axes);
 		UMaterialExpressionVertexNormalWS* Flat = NewObject<UMaterialExpressionVertexNormalWS>(M); Add(Flat);
 		UMaterialExpressionScalarParameter* Much = NewObject<UMaterialExpressionScalarParameter>(M);
 		Much->ParameterName = TEXT("Much"); Much->DefaultValue = 1.f; Add(Much);
@@ -210,8 +223,8 @@ return Color.rgb * F.tone(P, Size, Kind, Px);
 	}
 #endif
 
-	/** A picture of the whole sky, twice as wide as high, onto the six sides of a cube. */
-	UTextureCube* RnSky(UObject* Outer, const FString& Name)
+	/** A picture of the whole sky, twice as wide as high, onto the six sides of a cube. Its middle is turned to look along Yaw. */
+	UTextureCube* RnSky(UObject* Outer, const FString& Name, int32 Yaw)
 	{
 #if WITH_EDITOR
 		const FString File = FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("sky"), Name + TEXT(".hdr"));
@@ -223,7 +236,7 @@ return Color.rgb * F.tone(P, Size, Kind, Px);
 		if (Wide < 8 || High < 4) { return nullptr; }
 		const auto Look = [&](const FVector& Way)
 		{
-			const double U = (FMath::Atan2(Way.Y, Way.X) / (2.0 * UE_DOUBLE_PI) + 0.5) * Wide - 0.5, V = FMath::Clamp(FMath::Acos(FMath::Clamp(Way.Z, -1.0, 1.0)) / UE_DOUBLE_PI * High - 0.5, 0.0, High - 1.0);
+			const double U = ((FMath::Atan2(Way.Y, Way.X) - FMath::DegreesToRadians((double)Yaw)) / (2.0 * UE_DOUBLE_PI) + 0.5) * Wide - 0.5, V = FMath::Clamp(FMath::Acos(FMath::Clamp(Way.Z, -1.0, 1.0)) / UE_DOUBLE_PI * High - 0.5, 0.0, High - 1.0);
 			const int32 X0 = FMath::FloorToInt32(U), Y0 = FMath::FloorToInt32(V), Y1 = FMath::Min(Y0 + 1, High - 1);
 			const float FX = (float)(U - X0), FY = (float)(V - Y0);
 			const auto Dot = [&](int32 X, int32 Y) { return Px[(int64)Y * Wide + (X % Wide + Wide) % Wide]; };
@@ -252,7 +265,7 @@ return Color.rgb * F.tone(P, Size, Kind, Px);
 		Cubed->PostEditChange();
 		UTexture* Waiting[] = { Cubed };
 		FTextureCompilingManager::Get().FinishCompilation(Waiting);
-		UE_LOG(LogWhiteout, Display, TEXT("Picture: sky '%s', %d x %d."), *Name, Wide, High);
+		UE_LOG(LogWhiteout, Display, TEXT("Picture: sky '%s' turned %d, %d x %d."), *Name, Yaw, Wide, High);
 		return Cubed;
 #else
 		return nullptr;
@@ -271,7 +284,7 @@ float AWRDirector::Pic(const TCHAR* Key, float Default) const
 /** Everything of the new picture that is set once and stays, whenever a slider moves. After ApplyTuning has set the old values. */
 void AWRDirector::ApplyPicture()
 {
-	// The game had no limit and drew 300 watts on the start screen. A limit somebody gave on the command line counts, if it is lower
+	// The game had no limit and drew 300 watts on the start screen. A limit given as a command to the engine beats this one
 	const float Most = FMath::Max(0.f, Tune(TEXT("pic.fps"), 60.f));
 	if (Most != FrameCap)
 	{
@@ -310,9 +323,10 @@ void AWRDirector::ApplyPicture()
 	if (Level != PictureLevel)
 	{
 		static const TCHAR* Names[] = { TEXT("sg.GlobalIlluminationQuality"), TEXT("sg.ReflectionQuality"), TEXT("sg.ShadowQuality"), TEXT("r.ScreenPercentage") };
-		static const float Levels[4][4] = { { 0, 2, 2, 75 }, { 1, 1, 2, 85 }, { 2, 2, 3, 100 }, { 3, 3, 3, 100 } };
+		// the last one is how many of the pixels are drawn, in percent; 0 leaves it as it was
+		static const float Levels[4][4] = { { 0, 2, 2, 75 }, { 1, 1, 2, 85 }, { 2, 2, 3, 0 }, { 3, 3, 3, 0 } };
 		if (PictureLevel == 0) { for (int32 i = 0; i < 4; ++i) { LevelWas[i] = RnGetVar(Names[i], i < 3 ? 3.f : 100.f); } }
-		for (int32 i = 0; i < 4; ++i) { RnSetVar(Names[i], Level ? Levels[Level - 1][i] : LevelWas[i]); }
+		for (int32 i = 0; i < 4; ++i) { RnSetVar(Names[i], Level && Levels[Level - 1][i] + (i < 3 ? 1.f : 0.f) > 0.f ? Levels[Level - 1][i] : LevelWas[i]); }
 		PictureLevel = Level;
 	}
 
@@ -320,7 +334,7 @@ void AWRDirector::ApplyPicture()
 	TickSoftLights(0.f);
 	const float Much = Pic(TEXT("pic.surface"), 1.f);
 #if WITH_EDITOR
-	if (Much > 0.f && !SurfaceMat) { SurfaceMat = RnSurface(this); SurfaceAsk = 0.f; }
+	if (Much > 0.f && !SurfaceMat) { SurfaceMat = RnSurface(this); SurfaceAsk = 0.0; }
 #endif
 	for (const TPair<FString, TObjectPtr<UMaterialInstanceDynamic>>& M : SurfaceMids) { if (M.Value) { M.Value->SetScalarParameterValue(TEXT("Much"), Much); } }
 	ShowSurfaces(Much > 0.f && bSurfaceReady);
@@ -345,13 +359,13 @@ float AWRDirector::PictureBlur() const
 /** How much of the old flat light on people is left, now that the sky lights them too. */
 float AWRDirector::FlatLeft() const
 {
-	return bPicture && Sky && Sky->IsVisible() ? Tune(TEXT("pic.flat"), 0.6f) : 1.f;
+	return FMath::Lerp(1.f, Tune(TEXT("pic.flat"), 0.6f), SkyPart);
 }
 
 /** The moon, likewise: the sky has part of its light. */
 float AWRDirector::MoonLeft() const
 {
-	return bPicture && Sky && Sky->IsVisible() ? Tune(TEXT("pic.moon"), 0.7f) : 1.f;
+	return FMath::Lerp(1.f, Tune(TEXT("pic.moon"), 0.7f), SkyPart);
 }
 
 // ------------------------------------------------------------------ lamps
@@ -402,6 +416,7 @@ void AWRDirector::TickSoftLights(float Dt)
 /** Once a frame. Air: the colour of the haze outside; the sky has the same, so that ground, air and sky belong together. */
 void AWRDirector::TickPicture(float Dt, bool bRoom, const FLinearColor& Air)
 {
+	SkyPart = 0.f;
 	if (!bPicture)
 	{
 		if (Sky && Sky->IsVisible()) { Sky->SetVisibility(false); }
@@ -415,8 +430,11 @@ void AWRDirector::TickPicture(float Dt, bool bRoom, const FLinearColor& Air)
 	if (bShow)
 	{
 		const FString Want = bWalking ? TEXT("overcast_day") : CurStage == TEXT("coast") && !bRealIntro ? TEXT("dawn") : TEXT("storm_night");
-		if (!Skies.Contains(Want)) { Skies.Add(Want, RnSky(this, Want)); }
-		UTextureCube* Seen = Skies.FindRef(Want);
+		// the pale part of the clouds stands where the moon is
+		const int32 Turn = Moon ? FMath::RoundToInt32(FRotator::ClampAxis(Moon->GetComponentRotation().Yaw + 180.0) / 15.0) % 24 * 15 : 0;
+		const FString Which = FString::Printf(TEXT("%s_%d"), *Want, Turn);
+		if (!Skies.Contains(Which)) { Skies.Add(Which, RnSky(this, Want, Turn)); }
+		UTextureCube* Seen = Skies.FindRef(Which);
 		if (!Sky && Seen)
 		{
 			Sky = NewObject<USkyLightComponent>(this);
@@ -431,40 +449,40 @@ void AWRDirector::TickPicture(float Dt, bool bRoom, const FLinearColor& Air)
 		}
 		if (Sky && Seen)
 		{
-			if (Sky->Cubemap != Seen) { Sky->SetCubemap(Seen); }
-			// the pale part of the clouds stands where the moon is
-			const float Turn = Moon ? FRotator::ClampAxis((float)Moon->GetComponentRotation().Yaw + 180.f) : 0.f;
-			if (FMath::Abs(FRotator::NormalizeAxis(Sky->SourceCubemapAngle - Turn)) > 1.f) { Sky->SetSourceCubemapAngle(Turn); }
+			if (!Sky->IsVisible()) { Sky->SetVisibility(true); } // first: a hidden one may not take in a new picture
+			if (Sky->Cubemap.Get() != Seen) { Sky->SetCubemap(Seen); }
 			const float Bright = FMath::Max3(Air.R, Air.G, Air.B);
 			if (Bright > 0.f) { Sky->SetLightColor(FLinearColor(Air.R / Bright, Air.G / Bright, Air.B / Bright)); }
 			// Indoors walls keep it out only where light is traced; without that it has to be taken away by hand
-			Sky->SetIntensity(Bright * Power * (bRoom ? (bBounceOn ? 0.5f : 0.15f) : 1.f));
+			const float Comes = bRoom ? (bBounceOn ? 0.5f : 0.15f) : 1.f;
+			Sky->SetIntensity(Bright * Power * Comes);
+			SkyPart = Comes * FMath::Min(1.f, Power / 0.55f); // the other lights give way only as far as this one has come
 		}
 	}
-	if (Sky && Sky->IsVisible() != (bShow && Skies.Num() > 0)) { Sky->SetVisibility(bShow); }
+	else if (Sky && Sky->IsVisible()) { Sky->SetVisibility(false); }
 }
 
 // ------------------------------------------------------------------ cuts
 
 /**
  * Smoothing, bounced light and motion blur all remember the last pictures. When the view jumps they have to forget them, or
- * the last shot shines through for a moment. Films say so themselves; this is for everything between them.
+ * the last shot shines through for a moment. Films say so themselves; this is for everything between them, and for where they begin and end.
  */
 void AWRDirector::NoteCut(const FVector& Pos, const FRotator& Rot, float FOV)
 {
 	const bool bFilm = Seq.IsValid();
-	if (bPicture && !bFilm && LastFOV > 0.f && BlendT >= 1.f)
+	if (bPicture && LastFOV > 0.f && (bFilm != bLastFilm || (!bFilm && BlendT >= 1.f)))
 	{
 		const bool bOnFoot = bWalking && bLastWalk; // the player may turn and run as fast as they like
 		const double Moved = FVector::Dist(Pos, LastPos), Turned = FMath::RadiansToDegrees(Rot.Quaternion().AngularDistance(LastRot.Quaternion()));
 		const float Lens = FMath::Max(FOV, LastFOV) / FMath::Max(1.f, FMath::Min(FOV, LastFOV));
-		if (bOnFoot ? Moved > 300.0 : Moved > 40.0 || Turned > 6.0 || Lens > 1.12f)
+		if (bFilm != bLastFilm || (bOnFoot ? Moved > 300.0 : Moved > 40.0 || Turned > 6.0 || Lens > 1.12f))
 		{
 			APlayerController* PC = GetWorld()->GetFirstPlayerController();
 			if (PC && PC->PlayerCameraManager) { PC->PlayerCameraManager->SetGameCameraCutThisFrame(); }
 		}
 	}
-	LastPos = Pos; LastRot = Rot; LastFOV = FOV; bLastWalk = bWalking;
+	LastPos = Pos; LastRot = Rot; LastFOV = FOV; bLastWalk = bWalking; bLastFilm = bFilm;
 }
 
 // ------------------------------------------------------------------ surfaces of plain shapes
@@ -472,15 +490,17 @@ void AWRDirector::NoteCut(const FVector& Pos, const FRotator& Rot, float FOV)
 /** Whether the shader is good. Until then, and if it never is, the shapes keep their flat colour. */
 void AWRDirector::TickSurfaces()
 {
-	if (!SurfaceMat || bSurfaceReady || Clock < SurfaceAsk) { return; }
-	SurfaceAsk = Clock + 0.5f;
+	const double Now = FPlatformTime::Seconds(); // not the clock of the game, which can be frozen
+	if (!SurfaceMat || bSurfaceReady || Now < SurfaceAsk) { return; }
+	if (SurfaceAsk <= 0.0) { SurfaceFrom = Now; }
+	SurfaceAsk = Now + 0.5;
 	bool bAsked = true, bWait = false;
 #if WITH_EDITOR
 	bWait = RnNotReady(SurfaceMat.Get(), bAsked);
 #endif
 	if (bWait)
 	{
-		if (Clock > 90.f && !bSurfaceTold) { bSurfaceTold = true; UE_LOG(LogWhiteout, Warning, TEXT("Picture: the shader for surfaces is not ready or did not compile. Shapes stay flat.")); }
+		if (Now > SurfaceFrom + 90.0 && !bSurfaceTold) { bSurfaceTold = true; UE_LOG(LogWhiteout, Warning, TEXT("Picture: the shader for surfaces is not ready or did not compile. Shapes stay flat.")); }
 		return;
 	}
 	bSurfaceReady = true;
@@ -510,7 +530,9 @@ void AWRDirector::Resurface(UStaticMeshComponent* C)
 	if (!Now || !SurfaceMat || (Now->Parent.Get() != BasicMat.Get() && Now->Parent.Get() != SurfaceMat.Get())) { return; }
 	const FLinearColor Color = Now->K2_GetVectorParameterValue(TEXT("Color"));
 	if (!bSurfaceOn) { if (Now->Parent.Get() == SurfaceMat.Get()) { C->SetMaterial(0, GetMid(Color, false)); } return; }
-	const FVector Scale = C->GetComponentScale();
+	// its size as it is meant: a group it hangs in may be tiny for now, because it is hidden
+	FVector Scale = C->GetRelativeScale3D();
+	for (const USceneComponent* Up = C->GetAttachParent(); Up; Up = Up->GetAttachParent()) { if (Up->GetRelativeScale3D().GetAbsMax() > 0.01) { Scale *= Up->GetRelativeScale3D(); } }
 	float Kind = -1.f;
 	for (const FRnFinish& F : RnFinishes) { if (C->ComponentHasTag(FName(*(FString(TEXT("finish_")) + F.Name)))) { Kind = F.Kind; } }
 	if (Kind < 0.f) { Kind = RnGuess(Color, Scale * 100.0); }
@@ -525,7 +547,7 @@ void AWRDirector::Resurface(UStaticMeshComponent* C)
 	// where it stood when it was made decides its pattern, so that two planks beside each other are not the same plank
 	const FVector At = C->GetRelativeLocation();
 	const float Seed = (float)(HashCombine(GetTypeHash(FMath::RoundToInt32(At.X)), HashCombine(GetTypeHash(FMath::RoundToInt32(At.Y)), GetTypeHash(FMath::RoundToInt32(At.Z)))) % 97u);
-	C->SetCustomPrimitiveDataVector4(4, FVector4(Scale.X, Scale.Y, Scale.Z, Seed));
+	C->SetCustomPrimitiveDataFloat(4, Seed);
 	C->SetMaterial(0, Mid);
 }
 
@@ -565,7 +587,7 @@ void AWRDirector::AuditMaterials() const
 	for (const TPair<const UMaterial*, FString>& S : Seen)
 	{
 		const UMaterialEditorOnlyData* D = const_cast<UMaterial*>(S.Key)->GetEditorOnlyData();
-		if (!D || S.Key->MaterialDomain != MD_Surface || D->MaterialAttributes.Expression || S.Key->BlendMode == BLEND_Additive) { continue; } // made elsewhere, or nothing light falls on
+		if (!D || S.Key->MaterialDomain != MD_Surface || D->MaterialAttributes.Expression || S.Key->BlendMode == BLEND_Additive || S.Key->GetShadingModels().IsUnlit()) { continue; } // made elsewhere, or nothing light falls on
 		const bool bNormal = D->Normal.Expression != nullptr, bRough = D->Roughness.Expression != nullptr;
 		if (bNormal && bRough) { continue; }
 		++Bad;

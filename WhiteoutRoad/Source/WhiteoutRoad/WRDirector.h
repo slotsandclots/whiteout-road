@@ -949,10 +949,11 @@ private:
 	UPROPERTY(Transient) TMap<FString, TObjectPtr<UTextureCube>> Skies;
 	UPROPERTY(Transient) TObjectPtr<UMaterial> SurfaceMat;
 	UPROPERTY(Transient) TMap<FString, TObjectPtr<UMaterialInstanceDynamic>> SurfaceMids;
-	bool bPicture = false, bBounceOn = false, bBounceTold = false, bSurfaceOn = false, bSurfaceReady = false, bSurfaceTold = false, bLastWalk = false;
+	bool bPicture = false, bBounceOn = false, bBounceTold = false, bSurfaceOn = false, bSurfaceReady = false, bSurfaceTold = false, bLastWalk = false, bLastFilm = false;
 	int32 PictureLevel = 0;
 	float LevelWas[4] = { 3.f, 3.f, 3.f, 100.f };
-	float FrameCap = -1.f, FrameCapWas = 0.f, SoftWait = 0.f, SurfaceAsk = 0.f, LastFOV = 0.f;
+	float FrameCap = -1.f, FrameCapWas = 0.f, SoftWait = 0.f, LastFOV = 0.f, SkyPart = 0.f;
+	double SurfaceAsk = 0.0, SurfaceFrom = 0.0;
 	FVector LastPos = FVector::ZeroVector;
 	FRotator LastRot = FRotator::ZeroRotator;
 

@@ -18,6 +18,7 @@ It is a standing rule: every new model or scene must meet it.
 |---|---|
 | Implemented | Everything under "What the new picture does". |
 | Compiled | No. The code passes a stand-in compiler check in the cloud, which does not know Unreal's real headers. |
+| Independently reviewed | The code, once, on Dec 23; its points are fixed. No picture. |
 | Tested | The surface shader draws in `tools/render/preview.js`. Nothing in Unreal. |
 | Seen in the game, reviewed, approved by Noble | No. |
 
@@ -27,8 +28,8 @@ All numbers are starting guesses.
 
 | Part | Slider | How |
 |---|---|---|
-| Light from the sky | `pic.sky` | One sky light with a picture of a whole sky (`data/sky/*.hdr`): storm at night, overcast day on walks, dawn at the coast. It gets the colour of the outside air each frame, so that snow, sky and fog agree, and the pale part of the clouds is turned to the moon. Indoors it is mostly taken away. |
-| Less flat light | `pic.flat`, `pic.moon` | The lights that shine on people only, and the moon, are turned down while the sky light is on. |
+| Light from the sky | `pic.sky` | One sky light with a picture of a whole sky (`data/sky/*.hdr`): storm at night, overcast day on walks, dawn at the coast. It gets the colour of the outside air each frame, so that snow, sky and fog agree, and the pale part of the clouds is turned to the moon in steps of 15 degrees when the picture is loaded. Indoors it is mostly taken away. |
+| Less flat light | `pic.flat`, `pic.moon` | The even light on people (`SceneFill`, `RealFill`) and the moon are turned down as far as the sky light has come: fully outside, hardly in a room. The rim, key and face lights stay. |
 | Bounced light, reflections | `pic.bounce` | Lumen. Needs a start with distance fields, see below. Without it: reflections of what is on screen, no bounce. |
 | Contact shadows | `pic.contact` | 14 cm for lamps, 20 cm for the moon, on every light that throws shadows. |
 | Soft shadow edges | `pic.soft` | A lamp whose scene gave it no size is 3 cm wide; the moon is 4 degrees wide. |
@@ -37,7 +38,7 @@ All numbers are starting guesses.
 | Glow | `pic.glow` | 0.4, the old picture has 1.5. Its own slider: values saved for the old one do not count. |
 | Motion blur | `pic.blur` | 0.3 everywhere, a little less on foot. |
 | Cuts | none | Every jump of the view outside films is reported to the engine (`NoteCut`), or the last shot shines through. |
-| Quality | `pic.quality` | 1: no Lumen, 75 % resolution. 2: Lumen at medium, 85 %. 3: high. 4: epic. |
+| Quality | `pic.quality` | 1: no Lumen, 75 % resolution. 2: Lumen at medium, 85 %. 3: high. 4: epic. 3 and 4 leave the resolution as it was. |
 | Antialiasing | none | The engine's own temporal super resolution, already on. |
 
 Air and fog stay with the storm (`docs/storm.md`).
@@ -113,8 +114,8 @@ The log says "no bounced light" if it is missing. If the test is good, the line 
 ## Performance
 
 - No frame time of the renderer was measured for this work. The script word `state` (`WRScript.cpp`) logs frames per second and the slowest frame.
-- Published figures, not ours: Lumen high is meant for 60 frames a second and epic for 30 on consoles; medium costs about half of high.
-- Tests on the PC run at a 30 frame cap, so a frame rate cannot show a cost: use GPU times (`stat gpu` or the CSV profiler).
+- Published figures, not ours: Lumen high is meant for 60 frames a second and epic for 30 on consoles. Medium is meant for weaker machines.
+- Tests on the PC run at a 30 frame cap, so a frame rate cannot show a cost: use GPU times (`stat gpu` or the CSV profiler). A card with little to do also runs slower, so compare its clock too.
 - Since the blue screen of Dec 22: one heavy job at a time on the PC, builds on half the processor. Driver, Windows and graphics card settings are Noble's. The card is undervolted and power limited.
 
 ## The sky pictures
