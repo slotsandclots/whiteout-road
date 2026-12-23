@@ -32,7 +32,7 @@ def grain(t, P, scale, detail=6, stretch=None):
 
 def hide(name='hide', s=1., snow=.5):
     """s: size of its marks, 1 for the parts that are seen from 2 km; snow: how steep a slope still holds snow"""
-    m, t, b = tree(name); g = t.nodes.new('ShaderNodeNewGeometry'); P = node(t, 'TexCoord').outputs['Object']; up = node(t, 'SeparateXYZ', i0=g.outputs['Normal']).outputs[2]
+    m, t, b = tree(name); g = t.nodes.new('ShaderNodeNewGeometry'); P = node(t, 'TexCoord').outputs['Object']; up = node(t, 'Attribute', attribute_name='up').outputs['Fac']        # not the Normal of the geometry: that one turns over while baking
     big, mid, fine = grain(t, P, .012 / max(s, .2)), grain(t, P, .07 / s), grain(t, P, .5 / s, 8); drip = grain(t, P, .10 / s, 5, (1, 1, .09)); v = t.nodes.new('ShaderNodeTexVoronoi'); t.links.new(P, v.inputs['Vector']); v.inputs['Scale'].default_value = .16 / s
     c = blend(t, big, (.012, .019, .023), (.050, .058, .056)); edge = ramp(t, g.outputs['Pointiness'], .50, .56); deep = ramp(t, g.outputs['Pointiness'], .49, .43)
     c = blend(t, math(t, 'MULTIPLY', edge, .55), c, (.125, .130, .115)); grown = math(t, 'MULTIPLY', ramp(t, big, .52, .62), ramp(t, v.outputs[0], .55, .25)); c = blend(t, math(t, 'MULTIPLY', grown, .75), c, (.27, .26, .22))
@@ -47,10 +47,10 @@ def eyeball():
     """milky, with fibres running to a long pupil that lies along the slit and widens at both ends"""
     m, t, b = tree('eyeball'); P = node(t, 'TexCoord').outputs['Object']; q = node(t, 'SeparateXYZ', i0=P); x, y = q.outputs[0], q.outputs[1]; ax = math(t, 'ABSOLUTE', x, 0); ay = math(t, 'ABSOLUTE', y, 0); L = node(t, 'VectorMath', operation='LENGTH', i0=node(t, 'CombineXYZ', i0=math(t, 'MULTIPLY', x, .80), i1=y, i2=0.).outputs[0]).outputs['Value']
     ang = math(t, 'ARCTAN2', y, x); ray = node(t, 'CombineXYZ', i0=math(t, 'MULTIPLY', node(t, 'Math', operation='SINE', i0=ang).outputs[0], 9.), i1=math(t, 'MULTIPLY', node(t, 'Math', operation='COSINE', i0=ang).outputs[0], 9.), i2=math(t, 'MULTIPLY', L, .10)).outputs[0]; fib, vein, blot = grain(t, ray, 2.2, 7), grain(t, P, .30, 8), grain(t, P, .07, 4)
-    knob = math(t, 'SUBTRACT', 22., math(t, 'POWER', math(t, 'SUBTRACT', ax, 10.2), 2.)); half = math(t, 'MAXIMUM', math(t, 'ADD', 1.7, math(t, 'MULTIPLY', ax, .09)), math(t, 'SQRT', math(t, 'MAXIMUM', knob, 0.), 0)); inside = math(t, 'MULTIPLY', ramp(t, math(t, 'ADD', math(t, 'SUBTRACT', ay, half), math(t, 'MULTIPLY', math(t, 'SUBTRACT', fib, .5), 1.6)), .35, -.35), ramp(t, ax, 15.0, 13.6))
+    knob = math(t, 'SUBTRACT', 22., math(t, 'POWER', math(t, 'SUBTRACT', ax, 10.2), 2.)); half = math(t, 'MAXIMUM', math(t, 'ADD', 1.9, math(t, 'MULTIPLY', math(t, 'MULTIPLY', ax, ax), math(t, 'MULTIPLY', ramp(t, ax, 13., 9.), .021))), math(t, 'SQRT', math(t, 'MAXIMUM', knob, 0.), 0)); inside = math(t, 'MULTIPLY', ramp(t, math(t, 'ADD', math(t, 'SUBTRACT', ay, half), math(t, 'MULTIPLY', math(t, 'SUBTRACT', fib, .5), 1.6)), .35, -.35), ramp(t, ax, 15.0, 13.6))
     iris = ramp(t, math(t, 'ADD', L, math(t, 'MULTIPLY', math(t, 'SUBTRACT', fib, .5), 5.)), 22., 19.5); c = blend(t, ramp(t, fib, .36, .66), (.05, .10, .10), (.50, .62, .55)); c = blend(t, ramp(t, L, 5., 17.), (.74, .70, .42), c); w = blend(t, ramp(t, vein, .50, .60), (.40, .43, .40), (.17, .12, .11)); w = blend(t, ramp(t, L, 22., 31.), w, (.02, .03, .03))
-    c = blend(t, iris, w, c); c = blend(t, math(t, 'MULTIPLY', ramp(t, L, 23.5, 21.), ramp(t, L, 18.5, 20.5)), c, (.012, .02, .022)); c = blend(t, math(t, 'MULTIPLY', ramp(t, blot, .5, .7), .35), c, (.60, .66, .66)); c = blend(t, inside, c, (.0015, .002, .003)); t.links.new(c, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .12
-    t.links.new(c, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .30; n = t.nodes.new('ShaderNodeBump'); n.inputs['Strength'].default_value = .35; n.inputs['Distance'].default_value = .4; t.links.new(fib, n.inputs['Height']); t.links.new(n.outputs[0], b.inputs['Normal']); return m
+    c = blend(t, iris, w, c); c = blend(t, math(t, 'MULTIPLY', ramp(t, L, 23.5, 21.), ramp(t, L, 18.5, 20.5)), c, (.012, .02, .022)); c = blend(t, math(t, 'MULTIPLY', ramp(t, blot, .5, .7), .35), c, (.60, .66, .66)); c = blend(t, inside, c, (.0015, .002, .003)); t.links.new(c, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .2
+    t.links.new(c, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .30; n = t.nodes.new('ShaderNodeBump'); n.inputs['Strength'].default_value = .15; n.inputs['Distance'].default_value = .4; t.links.new(fib, n.inputs['Height']); t.links.new(n.outputs[0], b.inputs['Normal']); return m
 
 
 def clearice():
@@ -80,4 +80,5 @@ def ice(water=0.):
 def dress(clay=False):
     big, near = hide('hide'), hide('hide_arm', .55, .42); lid = hide('hide_eye', .10, 2.); ball = eyeball(); hood = hide('hide_head', 1., .72); c = globals()['clay']() if clay else None
     for o in D.objects:
-        if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(c or {'Arm': near, 'Head': hood, 'Eye': ball, 'LidTop': lid, 'LidLow': lid, 'Socket': lid}.get(o.name, big))
+        if o.type == 'MESH':
+            n = [0.] * (3 * len(o.data.vertices)); o.data.vertices.foreach_get('normal', n); o.data.attributes.new('up', 'FLOAT', 'POINT').data.foreach_set('value', n[2::3]); o.data.materials.clear(); o.data.materials.append(c or {'Arm': near, 'Head': hood, 'Eye': ball, 'LidTop': lid, 'LidLow': lid, 'Socket': lid}.get(o.name, big))

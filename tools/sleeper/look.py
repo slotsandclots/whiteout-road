@@ -1,4 +1,4 @@
-"""Pictures of the Sleeper at dawn. python3 look.py <view> [pose] [--small]      views: ferry ice arm eye under storm clay turn face
+"""Pictures of the Sleeper at dawn. python3 look.py <view> [pose] [--small] [--game: the baked game files]      views: ferry ice arm eye under storm clay turn face
 Sea, ice, ferry rail and people here are stand-ins for the pictures; nothing of them is for the game.
 Blender draws light and surfaces; the haze and the low cloud are laid over afterwards by depth, like the height fog in the game."""
 import sys, math, os
@@ -41,7 +41,7 @@ def person():
                 d = 9.
                 for a, b, r, q in B: d = smin(d, cone(np.array((x, y * 1.25, z)), np.array(a, float), np.array(b, float), r, q)[0], .07)
                 G[i, j, k] = d
-    V, F, _, _ = measure.marching_cubes(G, 0); return V * h + (X[0], X[0], Z[0]), F[:, ::-1]
+    V, F, _, _ = measure.marching_cubes(G, 0); return V * h + (X[0], X[0], Z[0]), F
 
 
 def crowd(n, near, far, spread, seed=3, clear=0., z=0.):
@@ -135,7 +135,7 @@ def finish(name, cam, sun, near=1.6e-4, low=240., bank=2.6e-3, top=430., seed=2.
 
 def main():
     a = [x for x in sys.argv[1:] if x[0] != '-']; view = a[0]; pose = a[1] if len(a) > 1 else 'awake'; small = '--small' in sys.argv; size = (800, 450) if small else (1600, 900); spp = 24 if small else 64; name = view + '-' + pose
-    bpy.ops.wm.open_mainfile(filepath=WORK + 'sleeper.blend'); skin.dress(clay=view in ('clay', 'turn')); kw = {}
+    game = '--game' in sys.argv; bpy.ops.wm.open_mainfile(filepath=WORK + ('out/light_look.blend' if game else 'sleeper.blend')); game or skin.dress(clay=view in ('clay', 'turn')); name += '-game' * game; kw = {}
     if view in ('clay', 'turn'):
         drop('Arm', 'Eye', 'LidTop', 'LidLow', 'Socket'); stand(pose, 2300, 55 if view == 'turn' else 0); sun = light(-60, 35, 4.); cam = shoot(name, (0, 0, 300), (0, 2300, 500), 40, size, spp); kw = dict(near=1e-6, bank=0.)
     elif view == 'face': drop('Arm', 'Eye', 'LidTop', 'LidLow', 'Socket'); stand(dict(POSE[pose], down=0, lean=0), 1300, 14); sun = light(-50, 12, 3.); cam = shoot(name, (0, 0, 640), (0, 1300, 825), 72, size, spp); kw = dict(near=6e-5, bank=0.)
@@ -148,7 +148,7 @@ def main():
     elif view == 'storm':
         drop('Arm', *EYE); stand(pose, 1500, 10); sun = light(150, 30, .05, .35); cam = shoot(name, (0, 0, 2), (0, 1500, 420), 28, size, spp); kw = dict(near=1.05e-3, low=900., bank=1.2e-3, top=600., snow=1, expose=.55)
     elif view in ('eye', 'under'):        # the pose is how far it is open
-        k = float(a[1]) if len(a) > 1 else 1.; name = '%s-%d' % (view, k * 100); drop(*[n for n in NAMES if n not in EYE])
+        k = float(a[1]) if len(a) > 1 else 1.; name = '%s-%d' % (view, k * 100) + '-game' * game; drop(*[n for n in NAMES if n not in EYE])
         for n in LIDS: D.objects[n].rotation_euler.x = R(lidturn(n, k))
         D.objects['Eye'].rotation_euler.x = R(27)        # it looks at us
         if view == 'eye':

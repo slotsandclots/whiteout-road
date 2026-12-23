@@ -93,7 +93,7 @@ def mesh(f, lo, hi, step, args=()):
     """f(X, Y, Z, out, *args) fills a grid slab"""
     from scipy.ndimage import zoom
     lo, hi = np.array(lo, float), np.array(hi, float); c = 5; m = np.ceil((hi - lo) / step / c).astype(int) + 1; W = np.zeros(m, np.float32); f(lo, step * c, W, *args)        # a coarse look first
-    G = zoom(W, ((m - 1) * c + 1) / m, order=1, grid_mode=False).astype(np.float32); G[np.abs(G) < step * c * 2.6] = 0; f(lo, step, G, *args); V, F, N, _ = measure.marching_cubes(G, 0.); return V * step + lo, F[:, ::-1]
+    G = zoom(W, ((m - 1) * c + 1) / m, order=1, grid_mode=False).astype(np.float32); G[np.abs(G) < step * c * 2.6] = 0; f(lo, step, G, *args); V, F, N, _ = measure.marching_cubes(G, 0.); return V * step + lo, F
 
 
 def biggest(V, F):

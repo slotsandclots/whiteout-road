@@ -173,11 +173,12 @@ def build(names):
     for n in NAMES:
         f = WORK + n + '.npz'
         if n in names or not os.path.exists(f): V, F = shape(n); np.savez(f, V=V, F=F)
-        if '--shapes' in names: continue
-        q = np.load(f); V, F = q['V'], q['F']; at = PIVOT.get(n, tuple(EC) if n in ('Eye', *LIDS) else (0, 0, 0)); me = bpy.data.meshes.new(n); V = V - np.array(at); k = len(F)
+        q = np.load(f); V, F = q['V'], q['F']; a, b, c = (V[F[:, i]] - V.mean(0) + (0, 0, 1e4 * (n in EYE)) for i in range(3)); out = np.einsum('ij,ij->', a, np.cross(b, c)) > 0        # the skin must face outwards, or Unreal does not draw it
+        if not out: raise SystemExit(n + ' is inside out')
+        at = PIVOT.get(n, tuple(EC) if n in ('Eye', *LIDS) else (0, 0, 0)); me = bpy.data.meshes.new(n); V = V - np.array(at); k = len(F)
         me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype(np.float32).ravel()); me.loops.add(k * 3); me.loops.foreach_set('vertex_index', F.astype(np.int32).ravel()); me.polygons.add(k); me.polygons.foreach_set('loop_start', np.arange(k) * 3)
         me.update(calc_edges=True); me.validate(); me.shade_smooth(); o = bpy.data.objects.new(n, me); o.location = at; bpy.context.collection.objects.link(o); print(n, len(V), k, V.min(0).round(), V.max(0).round(), flush=True)
-    if '--shapes' not in names: bpy.ops.wm.save_as_mainfile(filepath=WORK + 'sleeper.blend', compress=False)
+    bpy.ops.wm.save_as_mainfile(filepath=WORK + 'sleeper.blend', compress=False)
 
 
 if __name__ == '__main__': build(sys.argv[1:] or NAMES)
