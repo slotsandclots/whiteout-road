@@ -128,7 +128,7 @@ All words are in `ending.json`, `dawn` and `call`. It is never seen whole, never
 There is no narrator: people say things. Any text a player reads can be a string (shown as it is) or an array of lines, each marked with who says it:
 
 - `"@other|you Words."` is said by the first of these who can say it. If nobody can, the line is left out. Who speaks never uses the run's random numbers, so words can change without changing a run.
-- `@you` is the player. `@self`: the player, if the scene is about them. `@alone`: the player, if there is nobody else left. `@us`: the player talking to the others; left out when there is nobody to talk to, or the scene is about the player.
+- `@you` is the player. `@self`: the player, if the scene is about them. `@alone`: the player, if there is nobody else left, or they went into a stop by themselves while the others wait in the car (then `@other` and `@random` are silent, and `minCompanions` and `maxCompanions` blocks count nobody). `@us`: the player talking to the others; left out when there is nobody to talk to, or the scene is about the player.
 - `@actor`, `@other`, `@random`, `@left`, `@clash`, `@medic`: that companion, if alive. `@met`: whoever waits at the bridge (the `voice` of the matched entry in `answers`, or else the companion you left).
 - A companion's id (`@walt`): only while they are in the car, during the opening, or in their own texts. A stranger's id from `speakers` in `config.json` (id: name on screen): always.
 - `"# Words."` is on the screen and silent.
