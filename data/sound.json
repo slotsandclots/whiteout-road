@@ -1,5 +1,5 @@
 {
- "note": "Which sound belongs to which place and event. The files and how they are made: tools/sound. The rules: docs/sound.md. A place: 'voice' is the room people speak in (car, room, hall; none is outdoors), 'singles' are sounds heard one at a time, every so many seconds between the two numbers of 'every', at 'vol'. wind, bed, extra and music replace what the game would play there: 'sound' and 'vol', or 'times' to make it louder or softer. An event may name another 'place', replace those four loops, and has 'cues': a single sound, or a change of a 'loop', so many seconds after the page opens ('at'), after a line starts ('on', some words of it), or after that line ends ('end'). A change of a loop holds until the next page; with no line and 'at' 0 it is already so when the text begins. 'choices' are the cues after each choice; a cue whose line is not said does not play. 'bare': only when the event is not acted; the acted scene (WRMoments.cpp) makes that sound itself. 'hold': the line stays that much longer, so that the sound is heard before the next one. 'alone': the words to wait for when nobody is with the player. 'quiet': the storm goes with the line 'on', and 'at' is how long after the start of that line, 'depth' how much of the storm goes (1 all that is set in the debug menu, 0 none: the threat comes in full storm), and 'dread' is how much of the low tone comes with it. An acted scene may bring it earlier (Hush in WRMoments.cpp). 'after': the place that is heard once the acted outcome is over. 'dawn' are the cues of the text of every ending, by the words of its lines; 'only' names the endings that a cue is for. 'endings' are the sounds of the acted endings, by the moment in the scene (WREndings.inl calls them by name): 'at' counts from that moment.",
+ "note": "Which sound belongs to which place and event. The files and how they are made: tools/sound. The rules: docs/sound.md. A place: 'voice' is the room people speak in (car, room, hall; none is outdoors), 'singles' are sounds heard one at a time, every so many seconds between the two numbers of 'every', at 'vol'. wind, bed, extra and music replace what the game would play there: 'sound' and 'vol', or 'times' to make it louder or softer. An event may name another 'place', replace those four loops, and has 'cues': a single sound, or a change of a 'loop', so many seconds after the page opens ('at'), after a line starts ('on', some words of it), or after that line ends ('end'). A change of a loop holds until the next page; with no line and 'at' 0 it is already so when the text begins. 'choices' are the cues after each choice; a cue whose line is not said does not play. 'bare': only when the event is not acted; the acted scene (WRMoments.cpp) makes that sound itself. 'hold': the line stays that much longer, so that the sound is heard before the next one. 'alone': the words to wait for when nobody is with the player. 'quiet': the storm goes with the line 'on', and 'at' is how long after the start of that line, 'depth' how much of the storm goes (1 all that is set in the debug menu, 0 none: the threat comes in full storm), and 'dread' is how much of the low tone comes with it. An acted scene may bring it earlier (Hush in WRMoments.cpp). 'after': the place that is heard once the acted outcome is over. 'built' belongs to every stop that the game builds from data/parts.json: its cues wait for the lines of the parts, and those that are not said do not play. 'dawn' are the cues of the text of every ending, by the words of its lines; 'only' names the endings that a cue is for. 'endings' are the sounds of the acted endings, by the moment in the scene (WREndings.inl calls them by name): 'at' counts from that moment.",
  "places": {
   "car": {"voice": "car", "singles": ["a_metal", "a_far", "a_snowfall", "a_board"], "every": [40, 110], "vol": 0.3},
   "roadside": {"singles": ["a_trunk", "a_wire", "a_far", "a_snowfall", "a_trunk2", "a_train"], "every": [25, 80], "vol": 0.5},
@@ -20,9 +20,244 @@
   "gas_stop": {"singles": ["a_sign", "a_snowfall", "a_wire"], "every": [18, 60], "vol": 0.5},
   "dayroom": {"voice": "room", "wind": {"sound": "wind1", "vol": 0.4}, "bed": {"vol": 0}, "extra": {"sound": "hum_room", "vol": 1}, "music": {"vol": 0}},
   "hut": {"voice": "room", "wind": {"sound": "wind1", "vol": 0.3}, "bed": {"sound": "hut", "vol": 1}, "extra": {"vol": 0}, "music": {"vol": 0}, "singles": ["a_wire", "a_board"], "every": [20, 60], "vol": 0.4},
+  "built": {"voice": "room", "wind": {"sound": "wind1", "vol": 0.5}, "music": {"vol": 0}, "singles": ["a_board", "a_shutter", "a_snowfall"], "every": [25, 70], "vol": 0.4},
   "greenhouse": {"voice": "room", "wind": {"vol": 0}, "bed": {"sound": "greenhouse", "vol": 1}, "extra": {"vol": 0}, "music": {"vol": 0}}
  },
+ "built": {
+  "place": "built",
+  "cues": [
+   {"on": "boat shed down by the lake", "end": true, "at": 0.3, "sound": "ship_groan", "vol": 0.6, "side": -0.4},
+   {"on": "Hello? Is anybody here", "at": 0.9, "sound": "a_board", "vol": 0.6, "side": 0.4},
+   {"on": "There's six of them", "at": 0, "loop": "extra", "sound": "hum_room", "vol": 0.6},
+   {"on": "There's a dog in here", "end": true, "at": 0.3, "sound": "dog_whine", "vol": 0.6, "side": 0.3},
+   {"on": "roof's come down", "at": 0, "loop": "wind", "sound": "wind2", "vol": 0.7},
+   {"on": "Why's the floor wet", "at": 0, "loop": "bed", "sound": "water_room", "vol": 1},
+   {"on": "Look at the clocks", "at": 0, "loop": "bed", "sound": "clocks", "vol": 1},
+   {"on": "There's a radio on in here", "at": 0, "loop": "extra", "sound": "radio", "vol": 0.6},
+   {"on": "It isn't plugged in", "end": true, "at": 0.3, "sound": "radio_tune", "vol": 0.6, "side": 0.3},
+   {"on": "It sounds wrong in here", "at": 0, "loop": "wind", "sound": "", "vol": 0},
+   {"on": "It sounds wrong in here", "at": 0, "loop": "bed", "sound": "air", "vol": 1},
+   {"on": "turned all the pictures", "end": true, "at": 0.4, "sound": "a_board", "vol": 0.5, "side": -0.4}
+  ]
+ },
  "events": {
+  "s_train": {
+   "bed": {"sound": "train_slow", "vol": 1},
+   "music": {"vol": 0},
+   "choices": {
+    "last": [
+     {"on": "They just stepped on", "at": 0.3, "sound": "hum_young", "vol": 0.4, "side": -0.4}
+    ],
+    "go": [
+     {"on": "runs out of land", "end": true, "at": 0.2, "sound": "train_gone", "vol": 0.9, "side": 0.3}
+    ]
+   }
+  },
+  "s_rink": {
+   "extra": {"sound": "hum_shore", "vol": 0.8},
+   "bed": {"sound": "crowd_shut", "vol": 0.6},
+   "music": {"vol": 0},
+   "choices": {
+    "warm": [
+     {"on": "Ask them if they're cold", "end": true, "at": 0.3, "sound": "m_named", "vol": 0.7}
+    ],
+    "open": [
+     {"on": "whole crowd's humming", "at": 0, "loop": "extra", "sound": "hum_room", "vol": 1}
+    ],
+    "go": [
+     {"on": "voted the same way", "end": true, "at": 0.4, "sound": "rink_hit", "vol": 0.5, "side": 0.2}
+    ]
+   }
+  },
+  "s_house": {
+   "cues": [
+    {"on": "We're only stuck", "end": true, "at": 0.3, "sound": "house_creak", "vol": 0.8, "side": 0.2}
+   ],
+   "choices": {
+    "push": [
+     {"on": "Don't stop! Don't stop", "at": 0.2, "sound": "house_creak", "vol": 0.9, "side": -0.2},
+     {"on": "rolling back", "at": 0.1, "sound": "house_creak", "vol": 1}
+    ]
+   }
+  },
+  "s_chairs": {
+   "music": {"vol": 0},
+   "cues": [
+    {"on": "There's nobody here", "end": true, "at": 0.2, "sound": "chair", "vol": 0.6, "side": -0.4}
+   ],
+   "choices": {
+    "after": [
+     {"on": "already on the ice", "end": true, "at": 0.3, "sound": "call_far", "vol": 0.8, "side": -0.4}
+    ],
+    "sit": [
+     {"on": "nothing to see", "end": true, "at": 0.3, "sound": "call_breath", "vol": 0.6}
+    ]
+   }
+  },
+  "s_wedding": {
+   "place": "hall",
+   "choices": {
+    "doors": [
+     {"on": "We know the tune", "end": true, "at": 0.2, "sound": "hum_door", "vol": 0.8, "side": 0.2}
+    ],
+    "cake": [
+     {"on": "One dance", "end": true, "at": 0.1, "sound": "m_secret", "vol": 0.7}
+    ]
+   }
+  },
+  "s_beds": {
+   "choices": {
+    "sleep": [
+     {"on": "standing outside", "end": true, "at": 0.4, "sound": "call_far", "vol": 0.8, "side": -0.4}
+    ],
+    "desk": [
+     {"on": "that's my handwriting", "at": 0.2, "sound": "page", "vol": 0.7}
+    ]
+   }
+  },
+  "s_schoolbus": {
+   "bed": {"sound": "idle", "vol": 0.8},
+   "extra": {"sound": "radio", "vol": 0.4},
+   "music": {"vol": 0},
+   "choices": {
+    "drain": [
+     {"on": "The engine's stopped", "at": 0, "loop": "bed", "sound": "", "vol": 0},
+     {"on": "The engine's stopped", "at": 0, "loop": "extra", "sound": "", "vol": 0}
+    ],
+    "bags": [
+     {"at": 0.3, "sound": "page", "vol": 0.5}
+    ]
+   }
+  },
+  "s_ferry": {
+   "choices": {
+    "cross": [
+     {"on": "Hold on to something", "at": 0.4, "sound": "ice_under", "vol": 0.9}
+    ],
+    "eat": [
+     {"on": "There's a gap coming", "at": 0.4, "sound": "a_ice", "vol": 0.8, "side": -0.3}
+    ]
+   }
+  },
+  "r_gps": {
+   "cues": [
+    {"on": "continue to the sea", "end": true, "at": 0.4, "sound": "static", "vol": 0.5, "side": 0.2}
+   ],
+   "choices": {
+    "trust": [
+     {"on": "Back up", "at": 0.1, "sound": "ice_under", "vol": 0.7}
+    ]
+   }
+  },
+  "r_trailer": {
+   "cues": [
+    {"on": "people at the bottom", "at": 0.1, "sound": "house_creak", "vol": 0.5, "side": -0.5}
+   ],
+   "choices": {
+    "block": [
+     {"on": "Hold on!", "at": 0.7, "sound": "bank", "vol": 1, "side": -0.3}
+    ],
+    "go": [
+     {"on": "I heard it hit", "at": 0, "sound": "crash", "vol": 0.35, "side": 0.6, "alone": "I heard it hit"}
+    ]
+   }
+  },
+  "r_animals": {
+   "quiet": {"on": "They're getting away from the sea", "dread": 0, "depth": 0.7},
+   "choices": {
+    "follow": [
+     {"on": "I can't hear the singing", "at": 0, "loop": "wind", "sound": "", "vol": 0}
+    ]
+   }
+  },
+  "r_ditch": {
+   "cues": [
+    {"on": "running uphill", "end": true, "at": 0.2, "sound": "call_breath", "vol": 0.5, "side": -0.3}
+   ],
+   "choices": {
+    "dig": [
+     {"on": "That's got it", "end": true, "at": 0.2, "loop": "wind", "sound": "", "vol": 0}
+    ]
+   }
+  },
+  "r_callin": {
+   "extra": {"sound": "radio", "vol": 0.7},
+   "music": {"vol": 0},
+   "cues": [
+    {"at": 0.1, "sound": "static", "vol": 0.8}
+   ],
+   "choices": {
+    "off": [
+     {"at": 0, "sound": "click", "vol": 1, "side": 0.2},
+     {"at": 0.05, "loop": "extra", "sound": "", "vol": 0}
+    ]
+   }
+  },
+  "n_dream": {
+   "cues": [
+    {"on": "dream about the sea", "end": true, "at": 0.4, "sound": "call_far", "vol": 0.7, "side": -0.4}
+   ],
+   "choices": {
+    "truth": [
+     {"on": "Don't ever wave back", "end": true, "at": 0.4, "sound": "call_breath", "vol": 0.6}
+    ]
+   }
+  },
+  "n_aim": {
+   "bed": {"sound": "idle", "vol": 0.9},
+   "music": {"vol": 0},
+   "choices": {
+    "keys": [
+     {"at": 0, "loop": "bed", "sound": "", "vol": 0}
+    ],
+    "ask": [
+     {"at": 0, "loop": "bed", "sound": "", "vol": 0}
+    ]
+   }
+  },
+  "n_trunk": {
+   "music": {"vol": 0},
+   "cues": [
+    {"on": "Three knocks", "at": 0, "sound": "knock", "vol": 0.8, "side": 0.4}
+   ],
+   "choices": {
+    "knock": [
+     {"on": "knocked once more", "at": 0.3, "sound": "strike", "vol": 0.6, "side": 0.4},
+     {"on": "Now it's knocking four", "end": true, "at": 0.2, "sound": "knock", "vol": 0.9, "side": 0.4}
+    ],
+    "wait": [
+     {"at": 0.3, "sound": "knock", "vol": 0.6, "side": 0.4}
+    ]
+   }
+  },
+  "n_hum": {
+   "choices": {
+    "hum": [
+     {"on": "Don't stop", "end": true, "at": 0.3, "sound": "hum_man", "vol": 0.6}
+    ],
+    "other": [
+     {"on": "That's all wrong", "end": true, "at": 0.3, "sound": "hum_young", "vol": 0.6, "side": 0.3}
+    ]
+   }
+  },
+  "n_snowball": {
+   "cues": [
+    {"on": "A snowball hits the car", "at": 0, "sound": "a_snowfall", "vol": 1, "side": 0.3}
+   ]
+  },
+  "n_voicemail": {
+   "cues": [
+    {"on": "one message on it", "end": true, "at": 0.2, "sound": "phone_buzz", "vol": 0.8, "side": 0.1}
+   ],
+   "choices": {
+    "call": [
+     {"on": "They're just humming", "end": true, "at": 0.3, "sound": "hum_door", "vol": 0.6, "side": 0.1}
+    ],
+    "text": [
+     {"on": "It actually sent", "end": true, "at": 0.1, "sound": "click", "vol": 0.8, "side": 0.1}
+    ]
+   }
+  },
   "s_nursing": {
    "place": "dayroom",
    "choices": {
