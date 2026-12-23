@@ -153,6 +153,116 @@
       "without": ["buildings"],
       "plus": {"trees": {"keep": [[-3200, 400, 3600, 6500]]}},
       "own": [{"of": "rink", "id": "rink", "at": [190, 640], "yaw": 90, "lit": true, "lamps": 8}]
+    },
+    "gas_station": {
+      "events": ["s_pumps"],
+      "like": "roadside",
+      "without": ["rocks", "snowy", "vehicles"],
+      "snow": {"from": [-1300, -190], "size": [2800, 700], "step": 10, "flat": [{"at": [-345, -35], "r": [250, 340], "z": 0.8}], "trails": [[[-250, 110], [70, 112]], [[70, 112], [148, 196]], [[70, 112], [222, 62]], [[222, 62], [452, 58]], [[222, 62], [344, -78]], [[452, 58], [545, -40]], [[148, 196], [240, 480]]]},
+      "plus": {"trees": {"keep": [[-2200, 300, 2400, 3400]]}},
+      "own": [{"of": "gas_station", "id": "shop", "at": [300, 1640], "yaw": 90, "lamps": 0}]
+    },
+    "pharmacy": {
+      "events": ["s_pharmacy"],
+      "like": "town_street",
+      "own": [{"of": "pharmacy_front", "id": "shop", "at": [-50, 474], "yaw": 90, "lamps": 7, "open": {"front_door": -12}}],
+      "without": ["buildings"],
+      "buildings": [
+        {"of": "brick", "at": [-2900, 840], "yaw": -90, "size": [800, 760, 640], "color": [0.2, 0.065, 0.045], "trim": [0.3, 0.29, 0.27], "windows": [4, 2, 95, 150, 92], "lit": 0.12, "seed": 1, "door": {"y": 0}},
+        {"of": "boards", "at": [-2030, 770], "yaw": -90, "size": [640, 620, 640], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 2, "door": {"y": 0}},
+        {"of": "plaster", "at": [-1416, 810], "yaw": -90, "size": [560, 700, 330], "color": [0.3, 0.27, 0.22], "trim": [0.1, 0.09, 0.08], "windows": [4, 1, 95, 130, 92], "lit": 0.0, "seed": 3, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "brick", "at": [-708, 810], "yaw": -90, "size": [556, 700, 640], "color": [0.15, 0.08, 0.06], "trim": [0.2, 0.19, 0.18], "windows": [4, 2, 95, 150, 92], "lit": 0.12, "seed": 4, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "boards", "at": [614, 770], "yaw": -90, "size": [560, 620, 640], "color": [0.13, 0.17, 0.19], "trim": [0.36, 0.36, 0.34], "windows": [4, 2, 95, 150, 92], "lit": 0.12, "seed": 6, "door": {"y": 0}},
+        {"of": "brick", "at": [1354, 840], "yaw": -90, "size": [800, 760, 640], "color": [0.2, 0.065, 0.045], "trim": [0.3, 0.29, 0.27], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 7, "door": {"y": 0}},
+        {"of": "boards", "at": [2094, 840], "yaw": -90, "size": [560, 760, 330], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 1, 95, 130, 92], "lit": 0.12, "seed": 8, "gable": 210, "chimney": true, "door": {"y": 0}},
+        {"of": "plaster", "at": [2804, 840], "yaw": -90, "size": [560, 760, 330], "color": [0.3, 0.27, 0.22], "trim": [0.1, 0.09, 0.08], "windows": [4, 1, 95, 130, 92], "lit": 0.12, "seed": 9, "gable": 210, "chimney": true, "door": {"y": 0}},
+        {"of": "brick", "at": [3378, 840], "yaw": -90, "size": [560, 760, 640], "color": [0.15, 0.08, 0.06], "trim": [0.2, 0.19, 0.18], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 10, "door": {"y": 0}},
+        {"of": "boards", "at": [3998, 770], "yaw": -90, "size": [560, 620, 640], "color": [0.3, 0.24, 0.14], "trim": [0.32, 0.3, 0.26], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 11, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "boards", "at": [-2700, -1310], "yaw": 90, "size": [800, 760, 640], "color": [0.13, 0.17, 0.19], "trim": [0.36, 0.36, 0.34], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 12, "door": {"y": 0}},
+        {"of": "boards", "at": [-1770, -1280], "yaw": 90, "size": [720, 700, 330], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 1, 95, 130, 92], "lit": 0.0, "seed": 13, "gable": 210, "chimney": true, "door": {"y": 0}},
+        {"of": "brick", "at": [-1076, -1240], "yaw": 90, "size": [640, 620, 640], "color": [0.15, 0.08, 0.06], "trim": [0.2, 0.19, 0.18], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 14, "door": {"y": 0}},
+        {"of": "boards", "at": [-376, -1310], "yaw": 90, "size": [640, 760, 640], "color": [0.13, 0.17, 0.19], "trim": [0.36, 0.36, 0.34], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 15, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "boards", "at": [404, -1240], "yaw": 90, "size": [800, 620, 640], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 2, 95, 150, 92], "lit": 0.12, "seed": 16, "gable": 210, "chimney": true, "door": {"y": 0}},
+        {"of": "boards", "at": [2492, -1240], "yaw": 90, "size": [800, 620, 330], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 1, 95, 130, 92], "lit": 0.0, "seed": 19, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "brick", "at": [3266, -1280], "yaw": 90, "size": [720, 700, 640], "color": [0.15, 0.08, 0.06], "trim": [0.2, 0.19, 0.18], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 20, "door": {"y": 0}},
+        {"of": "boards", "at": [4116, -1280], "yaw": 90, "size": [640, 700, 330], "color": [0.13, 0.17, 0.19], "trim": [0.36, 0.36, 0.34], "windows": [4, 1, 95, 130, 92], "lit": 0.0, "seed": 21, "gable": 170, "chimney": true, "door": {"y": 0}}
+      ]
+    },
+    "market": {
+      "events": ["s_market"],
+      "like": "town_street",
+      "own": [{"of": "market", "id": "shop", "at": [40, 474], "yaw": 90, "lamps": 0, "open": {"front_door": -12, "front_door_2": 12}}],
+      "without": ["buildings"],
+      "buildings": [
+        {"of": "brick", "at": [-2900, 840], "yaw": -90, "size": [800, 760, 640], "color": [0.2, 0.065, 0.045], "trim": [0.3, 0.29, 0.27], "windows": [4, 2, 95, 150, 92], "lit": 0.12, "seed": 1, "door": {"y": 0}},
+        {"of": "boards", "at": [-2030, 770], "yaw": -90, "size": [640, 620, 640], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 2, "door": {"y": 0}},
+        {"of": "plaster", "at": [-1416, 810], "yaw": -90, "size": [560, 700, 330], "color": [0.3, 0.27, 0.22], "trim": [0.1, 0.09, 0.08], "windows": [4, 1, 95, 130, 92], "lit": 0.0, "seed": 3, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "brick", "at": [-708, 810], "yaw": -90, "size": [556, 700, 640], "color": [0.15, 0.08, 0.06], "trim": [0.2, 0.19, 0.18], "windows": [4, 2, 95, 150, 92], "lit": 0.12, "seed": 4, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "brick", "at": [1354, 840], "yaw": -90, "size": [800, 760, 640], "color": [0.2, 0.065, 0.045], "trim": [0.3, 0.29, 0.27], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 7, "door": {"y": 0}},
+        {"of": "boards", "at": [2094, 840], "yaw": -90, "size": [560, 760, 330], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 1, 95, 130, 92], "lit": 0.12, "seed": 8, "gable": 210, "chimney": true, "door": {"y": 0}},
+        {"of": "plaster", "at": [2804, 840], "yaw": -90, "size": [560, 760, 330], "color": [0.3, 0.27, 0.22], "trim": [0.1, 0.09, 0.08], "windows": [4, 1, 95, 130, 92], "lit": 0.12, "seed": 9, "gable": 210, "chimney": true, "door": {"y": 0}},
+        {"of": "brick", "at": [3378, 840], "yaw": -90, "size": [560, 760, 640], "color": [0.15, 0.08, 0.06], "trim": [0.2, 0.19, 0.18], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 10, "door": {"y": 0}},
+        {"of": "boards", "at": [3998, 770], "yaw": -90, "size": [560, 620, 640], "color": [0.3, 0.24, 0.14], "trim": [0.32, 0.3, 0.26], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 11, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "boards", "at": [-2700, -1310], "yaw": 90, "size": [800, 760, 640], "color": [0.13, 0.17, 0.19], "trim": [0.36, 0.36, 0.34], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 12, "door": {"y": 0}},
+        {"of": "boards", "at": [-1770, -1280], "yaw": 90, "size": [720, 700, 330], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 1, 95, 130, 92], "lit": 0.0, "seed": 13, "gable": 210, "chimney": true, "door": {"y": 0}},
+        {"of": "brick", "at": [-1076, -1240], "yaw": 90, "size": [640, 620, 640], "color": [0.15, 0.08, 0.06], "trim": [0.2, 0.19, 0.18], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 14, "door": {"y": 0}},
+        {"of": "boards", "at": [-376, -1310], "yaw": 90, "size": [640, 760, 640], "color": [0.13, 0.17, 0.19], "trim": [0.36, 0.36, 0.34], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 15, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "boards", "at": [404, -1240], "yaw": 90, "size": [800, 620, 640], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 2, 95, 150, 92], "lit": 0.12, "seed": 16, "gable": 210, "chimney": true, "door": {"y": 0}},
+        {"of": "boards", "at": [2492, -1240], "yaw": 90, "size": [800, 620, 330], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 1, 95, 130, 92], "lit": 0.0, "seed": 19, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "brick", "at": [3266, -1280], "yaw": 90, "size": [720, 700, 640], "color": [0.15, 0.08, 0.06], "trim": [0.2, 0.19, 0.18], "windows": [4, 2, 95, 150, 92], "lit": 0.0, "seed": 20, "door": {"y": 0}},
+        {"of": "boards", "at": [4116, -1280], "yaw": 90, "size": [640, 700, 330], "color": [0.13, 0.17, 0.19], "trim": [0.36, 0.36, 0.34], "windows": [4, 1, 95, 130, 92], "lit": 0.0, "seed": 21, "gable": 170, "chimney": true, "door": {"y": 0}}
+      ]
+    },
+    "school": {
+      "events": ["s_school"],
+      "like": "town_street",
+      "without": ["buildings"],
+      "plus": {"trees": {"keep": [[-3200, 400, 3600, 4200]]}},
+      "own": [{"of": "school_gym", "id": "gym", "at": [190, 1200], "yaw": 90, "lit": true, "lamps": 8}]
+    },
+    "farm": {
+      "events": ["s_farm"],
+      "like": "roadside",
+      "without": ["rocks", "snowy"],
+      "snow": {"from": [-1300, -190], "size": [2800, 700], "step": 10, "flat": [{"at": [-345, -35], "r": [250, 340], "z": 0.8}], "trails": [[[-250, 110], [70, 112]], [[70, 112], [148, 196]], [[70, 112], [222, 62]], [[222, 62], [452, 58]], [[222, 62], [344, -78]], [[452, 58], [545, -40]], [[148, 196], [330, 480]]]},
+      "plus": {"trees": {"keep": [[-1400, 300, 2000, 2700]]}},
+      "own": [{"of": "farmhouse", "id": "house", "at": [480, 900], "yaw": 90, "lit": true, "lamps": 8}]
+    },
+    "cabin_lived_in": {
+      "events": ["s_host"],
+      "like": "cabin",
+      "without": ["buildings"],
+      "buildings": [{"of": "boards", "at": [1250, 980], "yaw": -120, "size": [420, 340, 230], "gable": 140, "color": [0.11, 0.1, 0.09], "trim": [0.08, 0.07, 0.06], "windows": [], "seed": 8, "door": {"y": 0}}],
+      "own": [{"of": "house", "id": "house", "at": [75, 494], "yaw": 90, "lit": true, "lamps": 8}]
+    },
+    "cabin_open_door": {
+      "events": ["s_open_door"],
+      "like": "cabin",
+      "without": ["buildings"],
+      "buildings": [{"of": "boards", "at": [1250, 980], "yaw": -120, "size": [420, 340, 230], "gable": 140, "color": [0.11, 0.1, 0.09], "trim": [0.08, 0.07, 0.06], "windows": [], "seed": 8, "door": {"y": 0}}],
+      "own": [{"of": "cottage", "id": "house", "at": [70, 500], "yaw": 90, "lit": true, "lamps": 8, "open": {"front_door": -12}}]
+    },
+    "radio_mast": {
+      "events": ["s_tower"],
+      "like": "cabin",
+      "without": ["buildings", "rocks"],
+      "plus": {"trees": {"keep": [[-1000, 400, 800, 1700]]}},
+      "own": [{"of": "radio_hut", "id": "hut", "at": [105, 500], "yaw": 90, "lit": true, "lamps": 9}]
+    },
+    "glasshouse": {
+      "events": ["s_greenhouse"],
+      "like": "cabin",
+      "without": ["buildings"],
+      "plus": {"trees": {"keep": [[-500, 400, 900, 2900]]}},
+      "own": [{"of": "greenhouse", "id": "glass", "at": [190, 520], "yaw": 90, "lit": true, "lamps": 12}]
+    },
+    "storage_units": {
+      "events": ["s_storage"],
+      "like": "roadside",
+      "without": ["rocks", "snowy", "vehicles"],
+      "snow": {"from": [-1300, -190], "size": [2800, 700], "step": 10, "flat": [{"at": [-345, -35], "r": [250, 340], "z": 0.8}], "trails": [[[-250, 110], [70, 112]], [[70, 112], [148, 196]], [[70, 112], [222, 62]], [[222, 62], [452, 58]], [[222, 62], [344, -78]], [[452, 58], [545, -40]], [[148, 196], [230, 700]]]},
+      "plus": {"trees": {"keep": [[-1400, 300, 3400, 1500]]}},
+      "own": [{"of": "storage", "id": "units", "at": [240, 800], "yaw": 90, "lamps": 24, "leave": ["Storage_RowB", "Storage_RowBSnow", "Storage_Fence"]}]
     }
   }
 }
