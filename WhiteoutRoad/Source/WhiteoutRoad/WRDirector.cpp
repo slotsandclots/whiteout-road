@@ -130,6 +130,7 @@ void AWRDirector::BeginPlay()
 	{
 		TArray<FString> Places;
 		for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); for (const FWRJ& X : N[TEXT("places")].Arr) { Places.Add(X[TEXT("name")].S()); } }
+		for (const FWRJ& N : Data->Map[TEXT("places")].Arr) { Places.Add(N[TEXT("name")].S()); }
 		WRLines::SetPlaces(Places);
 	}
 	Audio = NewObject<UWRAudio>(this);

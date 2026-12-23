@@ -2,6 +2,38 @@
   "start": "wreck",
   "goal": "coast",
   "finalLegFuel": 2,
+  "gen": {
+    "stops": [
+      [
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "jitter": 12,
+    "second": 0.75,
+    "fuel": {
+      "highway": 2,
+      "town": 2,
+      "backroads": 3,
+      "cabin": 3
+    }
+  },
   "nodes": [
     {
       "id": "wreck",
@@ -16,13 +48,27 @@
       "hint": ""
     },
     {
-      "id": "kessler",
+      "id": "coast",
+      "name": "Port Ansel",
+      "type": "goal",
+      "day": 6,
+      "x": 95,
+      "y": 50,
+      "fuel": 2,
+      "camps": [],
+      "desc": "The evacuation point.",
+      "hint": "The ferry."
+    }
+  ],
+  "places": [
+    {
+      "id": "kessler_s_fuel_tire",
+      "on": [
+        1,
+        2
+      ],
       "name": "Kessler's Fuel & Tire",
       "type": "highway",
-      "day": 1,
-      "x": 28,
-      "y": 28,
-      "fuel": 2,
       "camps": [
         "car",
         "car_heater",
@@ -31,57 +77,70 @@
       "desc": [
         "@you Four pumps, and a shop. The shutters are halfway down."
       ],
-      "hint": "Quick. Fuel, maybe.",
-      "places": [
-        {
-          "name": "Dunmore Truck Stop",
-          "type": "highway",
-          "camps": [
-            "car",
-            "car_heater",
-            "building"
-          ],
-          "desc": [
-            "@you Trucks parked in rows. Every cab's got its curtains shut."
-          ],
-          "hint": "Big lot. Somebody may still be in it."
-        },
-        {
-          "name": "Milepost 19 Rest Area",
-          "type": "highway",
-          "camps": [
-            "car",
-            "car_heater",
-            "building"
-          ],
-          "desc": [
-            "@you Restrooms, a map on a board, and one car with its doors open."
-          ],
-          "hint": "Small. Quick in, quick out."
-        },
-        {
-          "name": "Cold Spring",
-          "type": "town",
-          "camps": [
-            "car",
-            "car_heater",
-            "building"
-          ],
-          "desc": [
-            "@you One street and a church. All the porch lights are on, and it's noon."
-          ],
-          "hint": "A small town. Close."
-        }
-      ]
+      "hint": "Quick. Fuel, maybe."
     },
     {
-      "id": "harlow",
+      "id": "dunmore_truck_stop",
+      "on": [
+        1,
+        2
+      ],
+      "name": "Dunmore Truck Stop",
+      "type": "highway",
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": [
+        "@you Trucks parked in rows. Every cab's got its curtains shut."
+      ],
+      "hint": "Big lot. Somebody may still be in it."
+    },
+    {
+      "id": "milepost_19_rest_area",
+      "on": [
+        1,
+        2
+      ],
+      "name": "Milepost 19 Rest Area",
+      "type": "highway",
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": [
+        "@you Restrooms, a map on a board, and one car with its doors open."
+      ],
+      "hint": "Small. Quick in, quick out."
+    },
+    {
+      "id": "cold_spring",
+      "on": [
+        1,
+        2
+      ],
+      "name": "Cold Spring",
+      "type": "town",
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": [
+        "@you One street and a church. All the porch lights are on, and it's noon."
+      ],
+      "hint": "A small town. Close."
+    },
+    {
+      "id": "harlow_farm_road",
+      "on": [
+        1,
+        2
+      ],
       "name": "Harlow Farm Road",
       "type": "backroads",
-      "day": 1,
-      "x": 28,
-      "y": 74,
-      "fuel": 3,
       "camps": [
         "car",
         "car_heater",
@@ -90,57 +149,71 @@
       "desc": [
         "@you Look at that. There's not one tire mark on this road."
       ],
-      "hint": "The long way round. Quieter.",
-      "places": [
-        {
-          "name": "Sutter's Orchard",
-          "type": "backroads",
-          "camps": [
-            "car",
-            "car_heater",
-            "fire"
-          ],
-          "desc": [
-            "@you Apple trees, all in rows. Somebody's hung a lantern in every one."
-          ],
-          "hint": "Off the main road. Nobody goes there in winter."
-        },
-        {
-          "name": "Quarry Road",
-          "type": "backroads",
-          "camps": [
-            "car",
-            "car_heater",
-            "fire"
-          ],
-          "desc": [
-            "@you One barn, and a hole in the ground with snow in it. That's the whole road."
-          ],
-          "hint": "The long way round. No traffic."
-        },
-        {
-          "name": "Trapper's Landing",
-          "type": "cabin",
-          "camps": [
-            "car",
-            "car_heater",
-            "cabin"
-          ],
-          "desc": [
-            "@you There's a cabin down by the river. No tracks going in. Some coming out."
-          ],
-          "hint": "A roof, if it's empty."
-        }
-      ]
+      "hint": "The long way round. Quieter."
+    },
+    {
+      "id": "sutter_s_orchard",
+      "on": [
+        1,
+        2
+      ],
+      "name": "Sutter's Orchard",
+      "type": "backroads",
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": [
+        "@you Apple trees, all in rows. Somebody's hung a lantern in every one."
+      ],
+      "hint": "Off the main road. Nobody goes there in winter."
+    },
+    {
+      "id": "quarry_road",
+      "on": [
+        1,
+        2
+      ],
+      "name": "Quarry Road",
+      "type": "backroads",
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": [
+        "@you One barn, and a hole in the ground with snow in it. That's the whole road."
+      ],
+      "hint": "The long way round. No traffic."
+    },
+    {
+      "id": "trapper_s_landing",
+      "on": [
+        1,
+        2
+      ],
+      "name": "Trapper's Landing",
+      "type": "cabin",
+      "camps": [
+        "car",
+        "car_heater",
+        "cabin"
+      ],
+      "desc": [
+        "@you There's a cabin down by the river. No tracks going in. Some coming out."
+      ],
+      "hint": "A roof, if it's empty."
     },
     {
       "id": "pinegate",
+      "on": [
+        2,
+        3,
+        4
+      ],
       "name": "Pinegate",
       "type": "town",
-      "day": 2,
-      "x": 52,
-      "y": 50,
-      "fuel": 2,
       "camps": [
         "car",
         "car_heater",
@@ -149,57 +222,74 @@
       "desc": [
         "@you Half those doors are open. The other half got kicked in."
       ],
-      "hint": "Shops, and whoever else wants them.",
-      "places": [
-        {
-          "name": "Marrow Creek",
-          "type": "town",
-          "camps": [
-            "car",
-            "car_heater",
-            "building"
-          ],
-          "desc": [
-            "@you Main Street's been plowed. This morning, by the look of it. So who's plowing?"
-          ],
-          "hint": "Shops. Somebody has kept the street clear."
-        },
-        {
-          "name": "Ellery Mills",
-          "type": "town",
-          "camps": [
-            "car",
-            "car_heater",
-            "building"
-          ],
-          "desc": [
-            "@you The mill clock's still going. It's the only thing here that is."
-          ],
-          "hint": "An old mill town. Plenty of doors."
-        },
-        {
-          "name": "Tamarack Junction",
-          "type": "town",
-          "camps": [
-            "car",
-            "car_heater",
-            "building"
-          ],
-          "desc": [
-            "@you There's a train in the station. All lit up, and nobody on it."
-          ],
-          "hint": "Shops round a railroad station."
-        }
-      ]
+      "hint": "Shops, and whoever else wants them."
     },
     {
-      "id": "ranger",
+      "id": "marrow_creek",
+      "on": [
+        2,
+        3,
+        4
+      ],
+      "name": "Marrow Creek",
+      "type": "town",
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": [
+        "@you Main Street's been plowed. This morning, by the look of it. So who's plowing?"
+      ],
+      "hint": "Shops. Somebody has kept the street clear."
+    },
+    {
+      "id": "ellery_mills",
+      "on": [
+        2,
+        3,
+        4
+      ],
+      "name": "Ellery Mills",
+      "type": "town",
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": [
+        "@you The mill clock's still going. It's the only thing here that is."
+      ],
+      "hint": "An old mill town. Plenty of doors."
+    },
+    {
+      "id": "tamarack_junction",
+      "on": [
+        2,
+        3,
+        4
+      ],
+      "name": "Tamarack Junction",
+      "type": "town",
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": [
+        "@you There's a train in the station. All lit up, and nobody on it."
+      ],
+      "hint": "Shops round a railroad station."
+    },
+    {
+      "id": "ranger_station_6",
+      "on": [
+        2,
+        3,
+        4
+      ],
       "name": "Ranger Station 6",
       "type": "cabin",
-      "day": 2,
-      "x": 52,
-      "y": 86,
-      "fuel": 3,
       "camps": [
         "car",
         "car_heater",
@@ -208,57 +298,74 @@
       "desc": [
         "@you That's a cabin. The snow's right up to the windows."
       ],
-      "hint": "Shelter. A long detour.",
-      "places": [
-        {
-          "name": "Camp Tamarack",
-          "type": "cabin",
-          "camps": [
-            "car",
-            "car_heater",
-            "cabin"
-          ],
-          "desc": [
-            "@you It's a summer camp. There's little boots lined up on the step."
-          ],
-          "hint": "Cabins in the trees. A long detour."
-        },
-        {
-          "name": "Birch Lake Lodge",
-          "type": "cabin",
-          "camps": [
-            "car",
-            "car_heater",
-            "cabin"
-          ],
-          "desc": [
-            "@you The lake's frozen. Somebody's cut a hole in it, and left the chair."
-          ],
-          "hint": "Shelter by a lake. Costs fuel."
-        },
-        {
-          "name": "Lindgren Dairy",
-          "type": "backroads",
-          "camps": [
-            "car",
-            "car_heater",
-            "fire"
-          ],
-          "desc": [
-            "@you I can hear the cows from here. Nobody's milked them."
-          ],
-          "hint": "A farm at the end of a long road."
-        }
-      ]
+      "hint": "Shelter. A long detour."
     },
     {
-      "id": "overpass",
+      "id": "camp_tamarack",
+      "on": [
+        2,
+        3,
+        4
+      ],
+      "name": "Camp Tamarack",
+      "type": "cabin",
+      "camps": [
+        "car",
+        "car_heater",
+        "cabin"
+      ],
+      "desc": [
+        "@you It's a summer camp. There's little boots lined up on the step."
+      ],
+      "hint": "Cabins in the trees. A long detour."
+    },
+    {
+      "id": "birch_lake_lodge",
+      "on": [
+        2,
+        3,
+        4
+      ],
+      "name": "Birch Lake Lodge",
+      "type": "cabin",
+      "camps": [
+        "car",
+        "car_heater",
+        "cabin"
+      ],
+      "desc": [
+        "@you The lake's frozen. Somebody's cut a hole in it, and left the chair."
+      ],
+      "hint": "Shelter by a lake. Costs fuel."
+    },
+    {
+      "id": "lindgren_dairy",
+      "on": [
+        2,
+        3,
+        4
+      ],
+      "name": "Lindgren Dairy",
+      "type": "backroads",
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": [
+        "@you I can hear the cows from here. Nobody's milked them."
+      ],
+      "hint": "A farm at the end of a long road."
+    },
+    {
+      "id": "the_overpass",
+      "on": [
+        2,
+        3,
+        4
+      ],
       "name": "The Overpass",
       "type": "highway",
-      "day": 2,
-      "x": 52,
-      "y": 14,
-      "fuel": 2,
       "camps": [
         "car",
         "car_heater",
@@ -267,57 +374,73 @@
       "desc": [
         "@you They've all just stopped. The whole slow lane. Where did everybody go?"
       ],
-      "hint": "Fast. Whatever the army left.",
-      "places": [
-        {
-          "name": "The Weigh Station",
-          "type": "highway",
-          "camps": [
-            "car",
-            "car_heater",
-            "fire"
-          ],
-          "desc": [
-            "@you The scale's lit up. It says there's something standing on it."
-          ],
-          "hint": "Fast. Trucks were stopped here."
-        },
-        {
-          "name": "The Toll Plaza",
-          "type": "highway",
-          "camps": [
-            "car",
-            "car_heater",
-            "fire"
-          ],
-          "desc": [
-            "@you Every gate's up. Every booth's got a coat hanging in it."
-          ],
-          "hint": "Fast road. Whatever got left in the lanes."
-        },
-        {
-          "name": "Summit Service Plaza",
-          "type": "highway",
-          "camps": [
-            "car",
-            "car_heater",
-            "building"
-          ],
-          "desc": [
-            "@you Top of the pass. You can see the whole road from here, and there isn't a light on it."
-          ],
-          "hint": "High and open. You'll be seen."
-        }
-      ]
+      "hint": "Fast. Whatever the army left."
+    },
+    {
+      "id": "the_weigh_station",
+      "on": [
+        2,
+        3,
+        4
+      ],
+      "name": "The Weigh Station",
+      "type": "highway",
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": [
+        "@you The scale's lit up. It says there's something standing on it."
+      ],
+      "hint": "Fast. Trucks were stopped here."
+    },
+    {
+      "id": "the_toll_plaza",
+      "on": [
+        2,
+        3,
+        4
+      ],
+      "name": "The Toll Plaza",
+      "type": "highway",
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": [
+        "@you Every gate's up. Every booth's got a coat hanging in it."
+      ],
+      "hint": "Fast road. Whatever got left in the lanes."
+    },
+    {
+      "id": "summit_service_plaza",
+      "on": [
+        2,
+        3,
+        4
+      ],
+      "name": "Summit Service Plaza",
+      "type": "highway",
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": [
+        "@you Top of the pass. You can see the whole road from here, and there isn't a light on it."
+      ],
+      "hint": "High and open. You'll be seen."
     },
     {
       "id": "greywater",
+      "on": [
+        4,
+        5
+      ],
       "name": "Greywater",
       "type": "town",
-      "day": 3,
-      "x": 76,
-      "y": 30,
-      "fuel": 2,
       "camps": [
         "car",
         "car_heater",
@@ -326,57 +449,70 @@
       "desc": [
         "@you Smell that? That's the sea. And something burning."
       ],
-      "hint": "Last town before the coast.",
-      "places": [
-        {
-          "name": "Hollis Point",
-          "type": "town",
-          "camps": [
-            "car",
-            "car_heater",
-            "building"
-          ],
-          "desc": [
-            "@you That's the sea. There's boats out there, just drifting."
-          ],
-          "hint": "Last town before the coast."
-        },
-        {
-          "name": "Saltmarket",
-          "type": "town",
-          "camps": [
-            "car",
-            "car_heater",
-            "building"
-          ],
-          "desc": [
-            "@you Fish on ice, right there on the counter. Like they'd be back in a minute."
-          ],
-          "hint": "A market town. Close to the water."
-        },
-        {
-          "name": "Cannery Street",
-          "type": "town",
-          "camps": [
-            "car",
-            "car_heater",
-            "building"
-          ],
-          "desc": [
-            "@you Listen. That's a siren. No, it's a shift whistle. Who's blowing it?"
-          ],
-          "hint": "Warehouses and shops by the water."
-        }
-      ]
+      "hint": "Last town before the coast."
     },
     {
-      "id": "causeway",
+      "id": "hollis_point",
+      "on": [
+        4,
+        5
+      ],
+      "name": "Hollis Point",
+      "type": "town",
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": [
+        "@you That's the sea. There's boats out there, just drifting."
+      ],
+      "hint": "Last town before the coast."
+    },
+    {
+      "id": "saltmarket",
+      "on": [
+        4,
+        5
+      ],
+      "name": "Saltmarket",
+      "type": "town",
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": [
+        "@you Fish on ice, right there on the counter. Like they'd be back in a minute."
+      ],
+      "hint": "A market town. Close to the water."
+    },
+    {
+      "id": "cannery_street",
+      "on": [
+        4,
+        5
+      ],
+      "name": "Cannery Street",
+      "type": "town",
+      "camps": [
+        "car",
+        "car_heater",
+        "building"
+      ],
+      "desc": [
+        "@you Listen. That's a siren. No, it's a shift whistle. Who's blowing it?"
+      ],
+      "hint": "Warehouses and shops by the water."
+    },
+    {
+      "id": "marsh_causeway",
+      "on": [
+        4,
+        5
+      ],
       "name": "Marsh Causeway",
       "type": "backroads",
-      "day": 3,
-      "x": 76,
-      "y": 60,
-      "fuel": 3,
       "camps": [
         "car",
         "car_heater",
@@ -385,57 +521,70 @@
       "desc": [
         "@you Marsh on both sides, all frozen. Don't step off the road."
       ],
-      "hint": "Empty country. Costs fuel.",
-      "places": [
-        {
-          "name": "Dune Road",
-          "type": "backroads",
-          "camps": [
-            "car",
-            "car_heater",
-            "fire"
-          ],
-          "desc": [
-            "@you Sand and snow. I can't tell which I'm driving on."
-          ],
-          "hint": "Empty coast road. Costs fuel."
-        },
-        {
-          "name": "Rail Cut Road",
-          "type": "backroads",
-          "camps": [
-            "car",
-            "car_heater",
-            "fire"
-          ],
-          "desc": [
-            "@you Keep off the rails. I know nothing's coming. Keep off them anyway."
-          ],
-          "hint": "Follows the railroad. Nobody uses it."
-        },
-        {
-          "name": "Bayview Service Plaza",
-          "type": "highway",
-          "camps": [
-            "car",
-            "car_heater",
-            "fire"
-          ],
-          "desc": [
-            "@you It's got a view of the bay. Lucky us. The bay's gone solid."
-          ],
-          "hint": "A real road, for once. Others know it too."
-        }
-      ]
+      "hint": "Empty country. Costs fuel."
     },
     {
-      "id": "keeper",
+      "id": "dune_road",
+      "on": [
+        4,
+        5
+      ],
+      "name": "Dune Road",
+      "type": "backroads",
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": [
+        "@you Sand and snow. I can't tell which I'm driving on."
+      ],
+      "hint": "Empty coast road. Costs fuel."
+    },
+    {
+      "id": "rail_cut_road",
+      "on": [
+        4,
+        5
+      ],
+      "name": "Rail Cut Road",
+      "type": "backroads",
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": [
+        "@you Keep off the rails. I know nothing's coming. Keep off them anyway."
+      ],
+      "hint": "Follows the railroad. Nobody uses it."
+    },
+    {
+      "id": "bayview_service_plaza",
+      "on": [
+        4,
+        5
+      ],
+      "name": "Bayview Service Plaza",
+      "type": "highway",
+      "camps": [
+        "car",
+        "car_heater",
+        "fire"
+      ],
+      "desc": [
+        "@you It's got a view of the bay. Lucky us. The bay's gone solid."
+      ],
+      "hint": "A real road, for once. Others know it too."
+    },
+    {
+      "id": "keeper_s_house",
+      "on": [
+        4,
+        5
+      ],
       "name": "Keeper's House",
       "type": "cabin",
-      "day": 3,
-      "x": 76,
-      "y": 88,
-      "fuel": 3,
       "camps": [
         "car",
         "car_heater",
@@ -444,60 +593,61 @@
       "desc": [
         "@you That's the lighthouse. It's out. There's a house under it, though."
       ],
-      "hint": "Shelter on the cliffs.",
-      "places": [
-        {
-          "name": "The Boathouse",
-          "type": "cabin",
-          "camps": [
-            "car",
-            "car_heater",
-            "cabin"
-          ],
-          "desc": [
-            "@you It's up on stilts. There's a boat under it, with ice right through the middle."
-          ],
-          "hint": "A roof on the water. Out of the wind."
-        },
-        {
-          "name": "Weather Station 11",
-          "type": "cabin",
-          "camps": [
-            "car",
-            "car_heater",
-            "cabin"
-          ],
-          "desc": [
-            "@you The little cups are still spinning. So somebody was still writing it down."
-          ],
-          "hint": "Built for storms. A long way out."
-        },
-        {
-          "name": "The Bird Observatory",
-          "type": "cabin",
-          "camps": [
-            "car",
-            "car_heater",
-            "cabin"
-          ],
-          "desc": [
-            "@you Telescopes in every window. They're all pointed at the road."
-          ],
-          "hint": "A lookout on the cliffs."
-        }
-      ]
+      "hint": "Shelter on the cliffs."
     },
     {
-      "id": "coast",
-      "name": "Port Ansel",
-      "type": "goal",
-      "day": 4,
-      "x": 95,
-      "y": 50,
-      "fuel": 2,
-      "camps": [],
-      "desc": "The evacuation point.",
-      "hint": "The ferry."
+      "id": "the_boathouse",
+      "on": [
+        4,
+        5
+      ],
+      "name": "The Boathouse",
+      "type": "cabin",
+      "camps": [
+        "car",
+        "car_heater",
+        "cabin"
+      ],
+      "desc": [
+        "@you It's up on stilts. There's a boat under it, with ice right through the middle."
+      ],
+      "hint": "A roof on the water. Out of the wind."
+    },
+    {
+      "id": "weather_station_11",
+      "on": [
+        4,
+        5
+      ],
+      "name": "Weather Station 11",
+      "type": "cabin",
+      "camps": [
+        "car",
+        "car_heater",
+        "cabin"
+      ],
+      "desc": [
+        "@you The little cups are still spinning. So somebody was still writing it down."
+      ],
+      "hint": "Built for storms. A long way out."
+    },
+    {
+      "id": "the_bird_observatory",
+      "on": [
+        4,
+        5
+      ],
+      "name": "The Bird Observatory",
+      "type": "cabin",
+      "camps": [
+        "car",
+        "car_heater",
+        "cabin"
+      ],
+      "desc": [
+        "@you Telescopes in every window. They're all pointed at the road."
+      ],
+      "hint": "A lookout on the cliffs."
     }
   ],
   "sides": [
@@ -645,201 +795,5 @@
       ],
       "hint": "Six kitchens."
     }
-  ],
-  "edges": [
-    [
-      "wreck",
-      "kessler"
-    ],
-    [
-      "wreck",
-      "harlow"
-    ],
-    [
-      "kessler",
-      "overpass"
-    ],
-    [
-      "kessler",
-      "pinegate"
-    ],
-    [
-      "harlow",
-      "pinegate"
-    ],
-    [
-      "harlow",
-      "ranger"
-    ],
-    [
-      "overpass",
-      "greywater"
-    ],
-    [
-      "overpass",
-      "causeway"
-    ],
-    [
-      "pinegate",
-      "greywater"
-    ],
-    [
-      "pinegate",
-      "causeway"
-    ],
-    [
-      "ranger",
-      "causeway"
-    ],
-    [
-      "ranger",
-      "keeper"
-    ],
-    [
-      "greywater",
-      "coast"
-    ],
-    [
-      "causeway",
-      "coast"
-    ],
-    [
-      "keeper",
-      "coast"
-    ]
-  ],
-  "shapes": [
-    [
-      [
-        "wreck",
-        "kessler"
-      ],
-      [
-        "wreck",
-        "harlow"
-      ],
-      [
-        "kessler",
-        "overpass"
-      ],
-      [
-        "kessler",
-        "pinegate"
-      ],
-      [
-        "harlow",
-        "pinegate"
-      ],
-      [
-        "harlow",
-        "ranger"
-      ],
-      [
-        "overpass",
-        "greywater"
-      ],
-      [
-        "overpass",
-        "causeway"
-      ],
-      [
-        "pinegate",
-        "greywater"
-      ],
-      [
-        "pinegate",
-        "keeper"
-      ],
-      [
-        "ranger",
-        "causeway"
-      ],
-      [
-        "ranger",
-        "keeper"
-      ],
-      [
-        "greywater",
-        "coast"
-      ],
-      [
-        "causeway",
-        "coast"
-      ],
-      [
-        "keeper",
-        "coast"
-      ]
-    ],
-    [
-      [
-        "wreck",
-        "kessler"
-      ],
-      [
-        "wreck",
-        "harlow"
-      ],
-      [
-        "kessler",
-        "overpass"
-      ],
-      [
-        "kessler",
-        "ranger"
-      ],
-      [
-        "harlow",
-        "overpass"
-      ],
-      [
-        "harlow",
-        "pinegate"
-      ],
-      [
-        "harlow",
-        "ranger"
-      ],
-      [
-        "overpass",
-        "greywater"
-      ],
-      [
-        "overpass",
-        "causeway"
-      ],
-      [
-        "pinegate",
-        "greywater"
-      ],
-      [
-        "pinegate",
-        "causeway"
-      ],
-      [
-        "pinegate",
-        "keeper"
-      ],
-      [
-        "ranger",
-        "causeway"
-      ],
-      [
-        "ranger",
-        "keeper"
-      ],
-      [
-        "greywater",
-        "coast"
-      ],
-      [
-        "causeway",
-        "coast"
-      ],
-      [
-        "keeper",
-        "coast"
-      ]
-    ]
   ]
 }

@@ -388,7 +388,7 @@
     },
     {
       "id": "one_over",
-      "title": "One over",
+      "title": "Over the rail",
       "if": {
         "overAboard": true
       },
@@ -403,10 +403,12 @@
             "{answers}"
           ]
         },
-        "@passenger Is there a window open?",
-        "@you No.",
-        "@passenger Then why's it snowing in here?"
-      ]
+        "@you Where are you going? The boat's moving.",
+        "@passenger Somebody's calling me.",
+        "@you That's the wind. Come away from the rail.",
+        "@passenger Look. Look at all of them, out on the ice. They're waiting for it to get up."
+      ],
+      "see": "The deck of the ferry at dawn. The wind has stopped. One of your passengers is standing on the wrong side of the rail with no gloves on. Behind them, out on the ice, hundreds of people stand facing the sea. Under the ice something very large begins to rise."
     },
     {
       "id": "one_short",

@@ -18,7 +18,7 @@ const FWRJ& AWRDirector::SoundEvent() const
 {
 	if (!Game || !Game->GetSeenEvents().Num()) { return FWRJ::Null(); }
 	const FString& Id = Game->GetSeenEvents().Last();
-	const FWRJ& Ev = Game->GetData()->Events.FindId(Id);
+	const FWRJ& Ev = Game->FindEvent(Id);
 	return !Ev.IsNull() && Ev[TEXT("title")].S() == Game->GetScreen().Title && !IsLeading() ? SoundData[TEXT("events")][Id] : FWRJ::Null();
 }
 

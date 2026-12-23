@@ -374,7 +374,7 @@
   },
   "carReveal": [
     "@you Solid ground. That's the only thing here that still runs. It won't take everybody.",
-    "@irene There's one ferry left. Port Ansel, four days from now. It won't wait for us, hon.",
+    "@irene There's one ferry left. Port Ansel, six days from now. It won't wait for us, hon.",
     "# {carDesc}"
   ],
   "loads": [
@@ -565,7 +565,7 @@
         "label": "Try the landing radio",
         "cost": 1,
         "text": [
-          "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel. The Lake Corrow crossing is open and safe.",
+          "@radio The last ferry will leave Port Ansel at dawn, six days from now. The following stops on the coast road have fuel. The Lake Corrow crossing is open and safe.",
           "@you Is it, now."
         ],
         "fx": [

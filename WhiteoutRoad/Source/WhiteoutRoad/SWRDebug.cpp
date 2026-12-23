@@ -426,12 +426,12 @@ void SWRDebug::PageRun()
 		Row(R[TEXT("label")].S(), 0, 40, [Id](const UWRGame& X) { return X.GetRes(Id); }, [Id](UWRGame& X, int32 N) { X.DebugRes(Id, N); });
 	}
 	Row(TEXT("Morale"), 0, G->GetMoraleMax(), [](const UWRGame& X) { return X.GetMorale(); }, [](UWRGame& X, int32 N) { X.DebugMorale(N); });
-	if (G->GetHoursLeft() >= 0) { Row(TEXT("Hours until the harbor freezes"), 0, 120, [](const UWRGame& X) { return X.GetHoursLeft(); }, [](UWRGame& X, int32 N) { X.DebugHours(N); }); }
+	if (G->GetHoursLeft() >= 0) { Row(TEXT("Hours until the harbor freezes"), 0, 160, [](const UWRGame& X) { return X.GetHoursLeft(); }, [](UWRGame& X, int32 N) { X.DebugHours(N); }); }
 	Row(TEXT("Awake at night events"), 0, 2, [](const UWRGame& X) { return X.DebugWatchers; }, [](UWRGame& X, int32 N) { X.DebugWatchers = N; });
 	if (G->GetDay() > 0 && G->GetSeenEvents().Num())
 	{
 		const FString Last = G->GetSeenEvents().Last();
-		Buttons({ { TEXT("Play again: ") + Data->Events.FindId(Last)[TEXT("title")].S(), [Dir, Last]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Last); } }, nullptr } }, 1);
+		Buttons({ { TEXT("Play again: ") + G->FindEvent(Last)[TEXT("title")].S(), [Dir, Last]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Last); } }, nullptr } }, 1);
 	}
 
 	Heading(TEXT("Weather"));
@@ -529,7 +529,7 @@ void SWRDebug::PageEvent()
 	UWRGame* G = Game();
 	if (Dir->IsMenu() || !G->GetSeenEvents().Num()) { Heading(TEXT("This event")); Note(TEXT("No event has come up in this run yet. Pick one under Go to.")); return; }
 	const FString Id = G->GetSeenEvents().Last();
-	const FWRJ& E = G->GetData()->Events.FindId(Id);
+	const FWRJ& E = G->FindEvent(Id);
 	Heading(E[TEXT("title")].S(), TEXT("The odds of what follows each choice. Twice the number is twice as likely; 0 is never, as long as another one is left. Kept like every slider. \"Only if\" means it can happen only in some runs."));
 	Buttons({ { TEXT("Play it again"), [Dir, Id]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Id); } }, nullptr } }, 1);
 	const FString Path = TEXT("events/") + Id;

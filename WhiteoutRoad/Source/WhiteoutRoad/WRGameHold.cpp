@@ -1,0 +1,851 @@
+// Hold, the strange finds, the map and the events the game builds itself. Follows reference/engine.js function by function,
+// like WRGame.cpp: change a rule in both places and run tools/check/cpp-check/run.sh.
+#include "WRGame.h"
+#include "WhiteoutRoad.h"
+
+namespace
+{
+	FString WRHHours(int32 N) { return FString::Printf(TEXT("%d %s"), N, N == 1 ? TEXT("hour") : TEXT("hours")); }
+	FWRJ WRHStr(const FString& S) { FWRJ V; V.Type = FWRJ::EType::Str; V.Str = S; return V; }
+	FWRJ WRHNum(double N) { FWRJ V; V.Type = FWRJ::EType::Num; V.Num = N; return V; }
+	FWRJ WRHObj() { FWRJ V; V.Type = FWRJ::EType::Obj; return V; }
+	FWRJ WRHArr() { FWRJ V; V.Type = FWRJ::EType::Arr; return V; }
+	void WRHSet(FWRJ& O, const TCHAR* Key, const FWRJ& Val) { O.Keys.Add(Key); O.Vals.Add(Val); }
+	void WRHAdd(FWRJ& O, const FWRJ& More) { for (const FWRJ& X : More.Arr) { O.Arr.Add(X); } }
+	FWRJ WRHFx(const TCHAR* Op, const TCHAR* Key, const FWRJ& Val) { FWRJ F = WRHObj(); WRHSet(F, TEXT("op"), WRHStr(Op)); WRHSet(F, Key, Val); return F; }
+
+	/** The same tree with the stranger's name and voice filled in. fill() in the reference. */
+	FWRJ WRHFill(const FWRJ& X, const FWRJ& St)
+	{
+		FWRJ Out = X;
+		Out.Str = X.Str.Replace(TEXT("@st "), *(TEXT("@") + St[TEXT("speaker")].S() + TEXT(" ")), ESearchCase::CaseSensitive).Replace(TEXT("{st}"), *St[TEXT("name")].S(), ESearchCase::CaseSensitive);
+		for (FWRJ& Y : Out.Arr) { Y = WRHFill(FWRJ(Y), St); }
+		for (FWRJ& Y : Out.Vals) { Y = WRHFill(FWRJ(Y), St); }
+		return Out;
+	}
+	bool WRHFits(const TArray<const FWRJ*>& Parts)
+	{
+		for (const FWRJ* P : Parts) { for (const FWRJ& No : (*P)[TEXT("not")].Arr) { for (const FWRJ* Q : Parts) { if ((*Q)[TEXT("id")].S() == No.S()) { return false; } } } }
+		return true;
+	}
+	TArray<const FWRJ*> WRHBacksOf(const FWRJ& Parts, const FWRJ& Secret, const TCHAR* After)
+	{
+		TArray<const FWRJ*> Out;
+		const FWRJ& Only = Secret[TEXT("backs")][After];
+		for (const FWRJ& B : Parts[TEXT("back")].Arr) { if (B[TEXT("after")].S() == After && (!Only.Truthy() || Only.Includes(B[TEXT("id")].S()))) { Out.Add(&B); } }
+		return Out;
+	}
+
+	/** One meeting, the same with the question already asked, and the ways it comes back. stranger() in the reference. */
+	void WRHStranger(FWRJ& Out, const FWRJ& Parts, const FWRJ& Who, const FWRJ& Want, const FWRJ& Secret, const FWRJ& Where, const TArray<const FWRJ*>& Backs)
+	{
+		const FString Id = TEXT("b_") + Who[TEXT("id")].S() + TEXT("_") + Want[TEXT("id")].S() + TEXT("_") + Secret[TEXT("id")].S();
+		const auto Mark = [&Id](FWRJ& Fx, const FString& Then, const FWRJ& Text)
+		{
+			if (Then.IsEmpty()) { return; }
+			FWRJ F = WRHFx(TEXT("mark"), TEXT("id"), WRHStr(Id + TEXT("_") + Then));
+			WRHSet(F, TEXT("text"), WRHStr(TEXT("You ") + Text.S() + TEXT(".")));
+			Fx.Arr.Add(F);
+		};
+		const auto Outcome = [](const FWRJ& Text, const FWRJ& Fx, const FWRJ& W, const TCHAR* Cine)
+		{
+			FWRJ O = WRHObj();
+			WRHSet(O, TEXT("text"), Text); WRHSet(O, TEXT("fx"), Fx); WRHSet(O, TEXT("w"), W); WRHSet(O, TEXT("cine"), WRHStr(Cine));
+			return O;
+		};
+		const auto Both = [](const FWRJ& A, const FWRJ& B) { FWRJ L = WRHArr(); WRHAdd(L, A); WRHAdd(L, B); return L; };
+		const auto Option = [](const FString& OptId, const FWRJ& Label, const FWRJ& Hint, const FWRJ& Requires, const FWRJ& Outcomes)
+		{
+			FWRJ C = WRHObj();
+			WRHSet(C, TEXT("id"), WRHStr(OptId)); WRHSet(C, TEXT("label"), Label);
+			if (Hint.Truthy()) { WRHSet(C, TEXT("hint"), Hint); }
+			if (Requires.Truthy()) { WRHSet(C, TEXT("requires"), Requires); }
+			WRHSet(C, TEXT("outcomes"), Outcomes);
+			return C;
+		};
+		FWRJ Act = WRHArr();
+		{
+			FWRJ Fx = Both(Want[TEXT("fx")], Secret[TEXT("paidFx")]), Os = WRHArr();
+			Mark(Fx, Secret.Has(TEXT("after")) && Secret[TEXT("after")].IsNull() ? FString() : FString(TEXT("helped")), Want[TEXT("did")]);
+			Os.Arr.Add(Outcome(Both(Want[TEXT("yes")], Secret[TEXT("paid")]), Fx, WRHNum(1), TEXT("scene")));
+			Act.Arr.Add(Option(TEXT("give"), Want[TEXT("label")], Parts[TEXT("hint")], Want[TEXT("requires")], Os));
+		}
+		const FWRJ& X = Secret[TEXT("solve")];
+		if (X.Truthy())
+		{
+			FWRJ Os = WRHArr();
+			for (const FWRJ& O : X[TEXT("outcomes")].Arr) { FWRJ Fx = O[TEXT("fx")]; Mark(Fx, O[TEXT("then")].S(), X[TEXT("did")]); Os.Arr.Add(Outcome(O[TEXT("text")], Fx, O[TEXT("w")], TEXT("scene"))); }
+			Act.Arr.Add(Option(X[TEXT("id")].S(), X[TEXT("label")], X[TEXT("hint")], X[TEXT("requires")], Os));
+		}
+		FWRJ NoFx = Secret[TEXT("refusedFx")], NoOs = WRHArr();
+		Mark(NoFx, TEXT("refused"), Want[TEXT("didnt")]);
+		NoOs.Arr.Add(Outcome(Both(Want[TEXT("no")], Secret[TEXT("refused")]), NoFx, WRHNum(1), TEXT("scene")));
+		const FWRJ No = Option(TEXT("no"), WRHStr(TEXT("Say no")), FWRJ(), FWRJ(), NoOs);
+		FWRJ AskText = WRHArr(), AskFx = WRHArr(), AskOs = WRHArr();
+		AskText.Arr.Add(WRHStr(TEXT("@you Are you cold?"))); WRHAdd(AskText, Secret[TEXT("cold")].Truthy() ? Secret[TEXT("cold")] : Who[TEXT("cold")]);
+		AskFx.Arr.Add(WRHFx(TEXT("next"), TEXT("event"), WRHStr(Id + TEXT("_cold"))));
+		AskOs.Arr.Add(Outcome(AskText, AskFx, WRHNum(1), TEXT("vignette")));
+		const FWRJ Ask = Option(TEXT("cold"), WRHStr(TEXT("Ask if they're cold")), FWRJ(), FWRJ(), AskOs);
+
+		const auto Made = [](const FString& EvId, const FString& Deck, const FString& Title, const FWRJ& Stage, const FWRJ& If, const FWRJ& Weight, const FWRJ& See, const FWRJ& Text, const FWRJ& Choices)
+		{
+			FWRJ E = WRHObj();
+			WRHSet(E, TEXT("id"), WRHStr(EvId)); WRHSet(E, TEXT("deck"), WRHStr(Deck)); WRHSet(E, TEXT("title"), WRHStr(Title)); WRHSet(E, TEXT("stage"), Stage); WRHSet(E, TEXT("if"), If);
+			WRHSet(E, TEXT("weight"), Weight); WRHSet(E, TEXT("see"), See); WRHSet(E, TEXT("text"), Text); WRHSet(E, TEXT("choices"), Choices);
+			return E;
+		};
+		const FString Title = TEXT("Somebody on the road");
+		FWRJ Text = WRHArr(), All = Act, Again = Act;
+		WRHAdd(Text, Where[TEXT("text")]); WRHAdd(Text, Who[TEXT("hello")]); Text.Arr.Add(WRHStr(TEXT("@you What do you need?"))); WRHAdd(Text, Want[TEXT("ask")]); WRHAdd(Text, Secret[TEXT("clue")]);
+		All.Arr.Add(Ask); All.Arr.Add(No); Again.Arr.Add(No);
+		FWRJ Then = WRHArr();
+		Then.Arr.Add(WRHStr(TEXT("@you All right. Give me a second."))); Then.Arr.Add(WRHStr(TEXT("@st Take your time.")));
+		TArray<FWRJ> Es;
+		Es.Add(Made(Id, Where[TEXT("deck")].S(), Title, Where[TEXT("stage")], WRHObj(), Parts[TEXT("weight")][Where[TEXT("deck")].S()], Where[TEXT("see")], Text, All));
+		Es.Add(Made(Id + TEXT("_cold"), TEXT("special"), Title, Where[TEXT("stage")], WRHObj(), WRHNum(1), Where[TEXT("see")], Then, Again));
+		for (const FWRJ* BP : Backs)
+		{
+			const FWRJ& B = *BP;
+			const FString MarkId = Id + TEXT("_") + B[TEXT("after")].S();
+			FWRJ If = B[TEXT("if")].Truthy() ? B[TEXT("if")] : WRHObj(), Before = WRHArr(), Answer = WRHObj(), Answers = WRHArr();
+			Before.Arr.Add(WRHStr(MarkId)); WRHSet(If, TEXT("markBefore"), Before);
+			WRHSet(Answer, TEXT("mark"), WRHStr(MarkId)); WRHSet(Answer, TEXT("met"), Who[TEXT("name")]); Answers.Arr.Add(Answer);
+			FWRJ E = Made(Id + TEXT("_") + B[TEXT("id")].S(), B[TEXT("deck")].S(), B[TEXT("title")].S(), B[TEXT("stage")], If, Parts[TEXT("weight")][TEXT("back")], B[TEXT("see")], B[TEXT("text")], B[TEXT("choices")]);
+			WRHSet(E, TEXT("answers"), Answers);
+			Es.Add(E);
+		}
+		for (const FWRJ& E : Es) { Out.Arr.Add(WRHFill(E, Who)); }
+	}
+
+	/** Something good at a stop, and what is wrong with it. twistOf() in the reference. */
+	FWRJ WRHTwist(const FWRJ& Parts, const FWRJ& Good, const FWRJ& Bad)
+	{
+		const auto Both = [](const FWRJ& A, const FWRJ& B) { FWRJ L = WRHArr(); WRHAdd(L, A); WRHAdd(L, B); return L; };
+		const auto Outcome = [](const FWRJ& Text, const FWRJ& Fx, const FWRJ& W)
+		{
+			FWRJ O = WRHObj();
+			WRHSet(O, TEXT("text"), Text); WRHSet(O, TEXT("fx"), Fx); WRHSet(O, TEXT("w"), W); WRHSet(O, TEXT("cine"), WRHStr(TEXT("vignette")));
+			return O;
+		};
+		const FWRJ& C = Bad[TEXT("careful")];
+		FWRJ Take = WRHObj(), Careful = WRHObj(), Leave = WRHObj(), Os = WRHArr(), Os2 = WRHArr(), Os3 = WRHArr(), LeaveText = WRHArr(), Choices = WRHArr();
+		for (const FWRJ& O : Bad[TEXT("outcomes")].Arr) { Os.Arr.Add(Outcome(O[TEXT("text")], Both(Good[TEXT("fx")], O[TEXT("fx")]), O[TEXT("w")])); }
+		WRHSet(Take, TEXT("id"), WRHStr(TEXT("take"))); WRHSet(Take, TEXT("label"), Good[TEXT("take")]); WRHSet(Take, TEXT("hint"), Bad[TEXT("hint")]); WRHSet(Take, TEXT("outcomes"), Os);
+		Os2.Arr.Add(Outcome(C[TEXT("text")], Both(C[TEXT("fx")], Good[C[TEXT("half")].Truthy() ? TEXT("half") : TEXT("fx")]), WRHNum(1)));
+		WRHSet(Careful, TEXT("id"), WRHStr(TEXT("careful"))); WRHSet(Careful, TEXT("label"), C[TEXT("label")]);
+		if (C[TEXT("hint")].Truthy()) { WRHSet(Careful, TEXT("hint"), C[TEXT("hint")]); }
+		if (C[TEXT("requires")].Truthy()) { WRHSet(Careful, TEXT("requires"), C[TEXT("requires")]); }
+		WRHSet(Careful, TEXT("outcomes"), Os2);
+		LeaveText.Arr.Add(WRHStr(TEXT("@actor Fine. I never saw it.")));
+		Os3.Arr.Add(Outcome(LeaveText, WRHArr(), WRHNum(1)));
+		WRHSet(Leave, TEXT("id"), WRHStr(TEXT("leave"))); WRHSet(Leave, TEXT("label"), WRHStr(TEXT("Leave it alone"))); WRHSet(Leave, TEXT("outcomes"), Os3);
+		Choices.Arr.Add(Take); Choices.Arr.Add(Careful); Choices.Arr.Add(Leave);
+		FWRJ E = WRHObj();
+		WRHSet(E, TEXT("id"), WRHStr(TEXT("t_") + Good[TEXT("id")].S() + TEXT("_") + Bad[TEXT("id")].S())); WRHSet(E, TEXT("deck"), WRHStr(TEXT("twist"))); WRHSet(E, TEXT("title"), WRHStr(TEXT("Before you look around")));
+		WRHSet(E, TEXT("stage"), WRHStr(TEXT("back_room"))); WRHSet(E, TEXT("if"), WRHObj()); WRHSet(E, TEXT("weight"), Parts[TEXT("weight")][TEXT("twist")]); WRHSet(E, TEXT("see"), WRHStr(TEXT("Something useful, and something wrong with it.")));
+		WRHSet(E, TEXT("text"), Both(Good[TEXT("find")], Bad[TEXT("text")])); WRHSet(E, TEXT("choices"), Choices);
+		return E;
+	}
+
+	/** Draws a part this run has not used yet, while there is one. */
+	struct FWRPartHat
+	{
+		const FWRJ& Parts;
+		uint32 State;
+		TMap<FString, TArray<FString>> Used;
+		const FWRJ& Draw(const TCHAR* Key, TFunctionRef<bool(const FWRJ&)> Ok)
+		{
+			TArray<FString>& U = Used.FindOrAdd(Key);
+			TArray<const FWRJ*> L, Fresh;
+			for (const FWRJ& X : Parts[Key].Arr) { if (Ok(X)) { L.Add(&X); if (!U.Contains(X[TEXT("id")].S())) { Fresh.Add(&X); } } }
+			if (Fresh.Num()) { L = Fresh; }
+			const FWRJ& X = *L[FMath::FloorToInt32(UWRGame::Mulberry(State) * L.Num())];
+			U.Add(X[TEXT("id")].S());
+			return X;
+		}
+	};
+}
+
+/** The events this run can meet that nobody wrote as a whole. builtEvents() in the reference. */
+void UWRGame::BuildEvents()
+{
+	Built = WRHArr();
+	const FWRJ& Parts = D->Parts;
+	if (Parts.IsNull() || !HoldOn()) { return; }
+	FWRPartHat Hat{ Parts, Seed ^ 0x3F1D88E5u, {} };
+	const auto Any = [](const FWRJ&) { return true; };
+	for (const TCHAR* Deck : { TEXT("road"), TEXT("night") })
+	{
+		for (int32 i = 0; i < Parts[TEXT("perRun")][Deck].I(); ++i)
+		{
+			const FWRJ& Where = Hat.Draw(TEXT("where"), [Deck](const FWRJ& X) { return X[TEXT("deck")].S() == Deck; });
+			const FWRJ& Who = Hat.Draw(TEXT("who"), Any);
+			const FWRJ& Secret = Hat.Draw(TEXT("secret"), [&Who](const FWRJ& X) { return WRHFits({ &X, &Who }); });
+			const FWRJ& Want = Hat.Draw(TEXT("want"), [&Who, &Secret](const FWRJ& X) { return WRHFits({ &X, &Secret, &Who }); });
+			TArray<const FWRJ*> Backs;
+			for (const TCHAR* After : { TEXT("helped"), TEXT("refused") })
+			{
+				const TArray<const FWRJ*> L = WRHBacksOf(Parts, Secret, After);
+				Backs.Add(L[FMath::FloorToInt32(Mulberry(Hat.State) * L.Num())]);
+			}
+			WRHStranger(Built, Parts, Who, Want, Secret, Where, Backs);
+		}
+	}
+	for (int32 i = 0; i < Parts[TEXT("perRun")][TEXT("twist")].I(); ++i)
+	{
+		const FWRJ& Good = Hat.Draw(TEXT("goods"), Any);
+		const FWRJ& Bad = Hat.Draw(TEXT("catch"), Any);
+		const FWRJ E = WRHTwist(Parts, Good, Bad);
+		if (Built.FindId(E[TEXT("id")].S()).IsNull()) { Built.Arr.Add(E); }
+	}
+}
+
+/** A map made for this run: madeMap() in the reference. No place twice, and the roads between two days never cross. */
+void UWRGame::MakeMap(uint32 State)
+{
+	const FWRJ& M = D->Map;
+	const FWRJ& G = M[TEXT("gen")];
+	const auto Draw = [&State](int32 N) { return FMath::FloorToInt32(Mulberry(State) * N); };
+	const int32 Days = G[TEXT("stops")].Len();
+	TArray<FString> UsedIds;
+	TArray<TArray<FWRJ>> Rows;
+	Rows.AddDefaulted_GetRef().Add(M[TEXT("nodes")].FindId(M[TEXT("start")].S()));
+	for (int32 Dy = 1; Dy <= Days; ++Dy)
+	{
+		const FWRJ& Counts = G[TEXT("stops")][Dy - 1];
+		const int32 N = Counts[Draw(Counts.Len())].I();
+		TArray<FWRJ> Row;
+		while (Row.Num() < N)
+		{
+			TArray<const FWRJ*> Fresh, Second; // two of a kind at the most: the signs say north and south
+			for (const FWRJ& Pl : M[TEXT("places")].Arr)
+			{
+				bool bOn = false;
+				for (const FWRJ& X : Pl[TEXT("on")].Arr) { bOn = bOn || X.I() == Dy; }
+				if (!bOn || UsedIds.Contains(Pl[TEXT("id")].S())) { continue; }
+				int32 Same = 0;
+				for (const FWRJ& Q : Row) { Same += Q[TEXT("type")].S() == Pl[TEXT("type")].S() ? 1 : 0; }
+				if (Same == 0) { Fresh.Add(&Pl); }
+				if (Same < 2) { Second.Add(&Pl); }
+			}
+			const TArray<const FWRJ*>& Pool = Fresh.Num() ? Fresh : Second;
+			FWRJ Node2 = *Pool[Draw(Pool.Num())];
+			UsedIds.Add(Node2[TEXT("id")].S());
+			WRHSet(Node2, TEXT("day"), WRHNum(Dy));
+			WRHSet(Node2, TEXT("x"), WRHNum(FMath::FloorToInt32(6 + 89.0 * Dy / (Days + 1) + 0.5)));
+			WRHSet(Node2, TEXT("y"), WRHNum(FMath::FloorToInt32(100.0 * (Row.Num() + 0.5) / N + (Mulberry(State) - 0.5) * G[TEXT("jitter")].N() + 0.5)));
+			WRHSet(Node2, TEXT("fuel"), G[TEXT("fuel")][Node2[TEXT("type")].S()]);
+			Row.Add(Node2);
+		}
+		Rows.Add(Row);
+	}
+	{
+		FWRJ Goal = M[TEXT("nodes")].FindId(M[TEXT("goal")].S());
+		for (int32 k = 0; k < Goal.Keys.Num(); ++k) { if (Goal.Keys[k] == TEXT("day")) { Goal.Vals[k] = WRHNum(Days + 1); } }
+		Rows.AddDefaulted_GetRef().Add(Goal);
+	}
+	MapNodes = WRHArr(); MapEdges = WRHArr();
+	const auto Road2 = [this](const FWRJ& A, const FWRJ& B) { FWRJ E = WRHArr(); E.Arr.Add(A[TEXT("id")]); E.Arr.Add(B[TEXT("id")]); MapEdges.Arr.Add(E); };
+	for (int32 r = 0; r + 1 < Rows.Num(); ++r)
+	{
+		const TArray<FWRJ>& A = Rows[r];
+		const TArray<FWRJ>& B = Rows[r + 1];
+		int32 i = 0, j = 0;
+		Road2(A[0], B[0]);
+		while (i < A.Num() - 1 || j < B.Num() - 1)
+		{
+			if (i == A.Num() - 1) { ++j; }
+			else if (j == B.Num() - 1) { ++i; }
+			else { const double T = Mulberry(State); if (T < 0.35) { ++i; } else if (T < 0.7) { ++j; } else { ++i; ++j; } }
+			Road2(A[i], B[j]);
+		}
+		if (B.Num() < 2) { continue; }
+		for (const FWRJ& N : A)
+		{
+			TArray<FString> Out;
+			for (const FWRJ& E : MapEdges.Arr) { if (E[0].S() == N[TEXT("id")].S()) { Out.Add(E[1].S()); } }
+			if (Out.Num() > 1 || Mulberry(State) >= G[TEXT("second")].N()) { continue; }
+			int32 At = 0;
+			for (int32 k = 0; k < B.Num(); ++k) { if (B[k][TEXT("id")].S() == Out[0]) { At = k; } }
+			Road2(N, B[At + 1 < B.Num() ? At + 1 : At - 1]);
+		}
+	}
+	for (const TArray<FWRJ>& Row : Rows) { for (const FWRJ& N : Row) { MapNodes.Arr.Add(N); } }
+}
+
+// ================================================================== HOLD (config.json, hold)
+// How firmly everybody is still themselves, 0 to hold.max. At 0 they get up in the night and walk to the sea. The number is never
+// shown. Everything here draws from SnowState, so the rest of a run stays as it is.
+
+const FWRJ& UWRGame::HoldJ() const { return D->Config[TEXT("hold")]; }
+bool UWRGame::HoldOn() const { return D.IsValid() && HoldJ()[TEXT("on")].Truthy(); }
+/** Whose power it is, while they can use it. Empty: nobody. */
+FString UWRGame::Pw(const TCHAR* What) const
+{
+	const FString& Id = HoldJ()[TEXT("power")][What].S();
+	return HoldOn() && Comps().Contains(Id) && Able(Id) ? Id : FString();
+}
+bool UWRGame::Stormy() const { return Weather == TEXT("storm") || Weather == TEXT("whiteout"); }
+bool UWRGame::StormProof() const { return (*Car)[TEXT("weatherProof")].Truthy() || !Pw(TEXT("drive")).IsEmpty(); }
+TArray<FString> UWRGame::Strange() const
+{
+	TArray<FString> Out;
+	for (const FWRJ& I : D->Config[TEXT("items")].Arr) { if (I[TEXT("strange")].Truthy() && Items.Contains(I[TEXT("id")].S())) { Out.Add(I[TEXT("id")].S()); } }
+	return Out;
+}
+FString UWRGame::DrawFind()
+{
+	TArray<FString> Pool;
+	for (const FWRJ& I : D->Config[TEXT("items")].Arr) { if (I[TEXT("strange")].Truthy() && !Offered.Contains(I[TEXT("id")].S())) { Pool.Add(I[TEXT("id")].S()); } }
+	return Pool.Num() ? Pool[FMath::FloorToInt32(Mulberry(SnowState) * Pool.Num())] : FString();
+}
+void UWRGame::Drop(const FString& It)
+{
+	Items.Remove(It); Uses.Remove(It);
+	if (It == TEXT("coat")) { Wear.Reset(); }
+	if (It == TEXT("monitor")) { Monitor.Reset(); }
+	if (It == TEXT("book")) { Book.Reset(); }
+	if (It == TEXT("sled")) { Rider.Reset(); }
+}
+void UWRGame::GainItem(const FString& Item, TArray<FString>& Notes)
+{
+	if (Items.Contains(Item)) { return; }
+	const FWRJ& It = Cfg(TEXT("items"), Item);
+	if (It[TEXT("strange")].Truthy())
+	{
+		Offered.Add(Item);
+		if (Strange().Num() >= HoldJ()[TEXT("keep")].I()) { Offer = Item; Notes.Add(TEXT("Found: ") + It[TEXT("label")].S()); return; } // no room: tonight you choose
+	}
+	Items.Add(Item);
+	if (It[TEXT("uses")].Truthy()) { Uses.Add(Item, It[TEXT("uses")].I()); }
+	Notes.Add(TEXT("Got: ") + It[TEXT("label")].S());
+}
+
+// too many strange things: one of them stays by the road
+void UWRGame::OfferFind(FThen Then)
+{
+	const FWRJ& It = Cfg(TEXT("items"), Offer);
+	const bool bFull = Comps().Num() > (*Car)[TEXT("seats")].I();
+	FWRScreen S = Scene(TEXT("One too many"), TEXT("car_interior"), Say(HoldJ()[TEXT("offer")], AboutCtx()));
+	for (const FString& Id : Strange())
+	{
+		const FWRJ& X = Cfg(TEXT("items"), Id);
+		S.Choices.Add(Choice(TEXT("drop_") + Id, TEXT("Leave behind: ") + X[TEXT("label")].S(), X[TEXT("desc")].S(), Id == TEXT("sled") && bFull));
+	}
+	S.Choices.Add(Choice(TEXT("drop_new"), TEXT("Leave behind: ") + It[TEXT("label")].S(), It[TEXT("desc")].S()));
+	Show(S, [this, Then](const FWRInput& In)
+	{
+		const FString X = Offer;
+		Offer.Reset();
+		if (In.Id != TEXT("drop_new")) { TArray<FString> Notes; Drop(In.Id.Mid(5)); GainItem(X, Notes); }
+		Then();
+	});
+}
+
+// what the finds and the people can do in the morning and at night
+void UWRGame::Finds(bool bMorning, FWRScreen& S) const
+{
+	const FWRJ& L = HoldJ()[TEXT("labels")];
+	const auto Add = [&](const TCHAR* Id, const TCHAR* Key, const TMap<FString, FString>& Vars)
+	{
+		FWRCtx Ctx;
+		Ctx.Vars = Vars;
+		S.Choices.Add(Choice(Id, Fmt(L[Key][TEXT("label")].S(), Ctx), L[Key][TEXT("hint")].S()));
+	};
+	if (bMorning)
+	{
+		if (Items.Contains(TEXT("tape")) && TapeDay != Day) { Add(TEXT("tape"), TEXT("tape"), { { TEXT("n"), FString::FromInt(Uses.FindRef(TEXT("tape"))) } }); }
+		if (Comps().Num() > (*Car)[TEXT("seats")].I()) { Add(TEXT("rider"), TEXT("rider"), {}); }
+		if (Items.Contains(TEXT("monitor")) && !Monitor.IsEmpty()) { Add(TEXT("monitor_off"), TEXT("monitorOff"), {}); }
+	}
+	else
+	{
+		if (Items.Contains(TEXT("candle")) && !bCandle) { Add(TEXT("candle"), TEXT("candle"), {}); }
+		if (!Pw(TEXT("check")).IsEmpty() && CheckedDay != Day && Comps().Num() > 1) { Add(TEXT("check"), TEXT("check"), { { TEXT("who"), P(Pw(TEXT("check"))).Short } }); }
+	}
+}
+bool UWRGame::UseFind(const FString& Id, TFunction<void(const TArray<FString>&)> Back)
+{
+	if (!HoldOn()) { return false; }
+	const FWRJ& Hd = HoldJ();
+	const auto Who = [this, Back](const TCHAR* Title, const TArray<FString>& Lines, const TArray<FString>& Ids, TFunction<void(const FString&)> Then)
+	{
+		FWRScreen S = Scene(Title, Phase == TEXT("night") ? TEXT("campfire") : TEXT("car_interior"), Lines);
+		for (const FString& X : Ids) { S.Choices.Add(Choice(TEXT("who_") + X, P(X).Short)); }
+		S.Choices.Add(Choice(TEXT("back"), TEXT("Nobody")));
+		Show(S, [Back, Then](const FWRInput& In) { if (In.Id == TEXT("back")) { Back(TArray<FString>()); } else { Then(In.Id.Mid(4)); } });
+	};
+	if (Id == TEXT("tape"))
+	{
+		TapeDay = Day;
+		int32& Left2 = Uses.FindOrAdd(TEXT("tape"));
+		const bool bLast = --Left2 <= 0;
+		if (bLast) { Drop(TEXT("tape")); }
+		Back(Say(Hd[TEXT("tape")][bLast ? TEXT("last") : TEXT("text")], AboutCtx()));
+		return true;
+	}
+	if (Id == TEXT("monitor_off"))
+	{
+		FWRCtx Ctx = AboutCtx();
+		Ctx.Left = Monitor;
+		Drop(TEXT("monitor"));
+		Back(Say(Hd[TEXT("monitor")][TEXT("off")], Ctx));
+		return true;
+	}
+	if (Id == TEXT("candle"))
+	{
+		bCandle = true;
+		Drop(TEXT("candle"));
+		Back(Say(Hd[TEXT("candle")], AboutCtx()));
+		return true;
+	}
+	if (Id == TEXT("rider"))
+	{
+		Who(TEXT("The sled"), Say(Hd[TEXT("sled")][TEXT("who")], AboutCtx()), Comps(), [this, Back](const FString& X) { Rider = X; Back(Say(HoldJ()[TEXT("sled")][TEXT("text")], AboutCtx(X))); });
+		return true;
+	}
+	if (Id == TEXT("check"))
+	{
+		const FString M = Hd[TEXT("power")][TEXT("check")].S();
+		TArray<FString> Rest = Comps();
+		Rest.Remove(M);
+		Who(TEXT("A warm hand"), Say(Hd[TEXT("check")][TEXT("who")], AboutCtx(M)), Rest, [this, Back, M](const FString& X)
+		{
+			CheckedDay = Day;
+			const int32 Now = P(X).Hold;
+			FWRCtx Ctx = AboutCtx(X);
+			Ctx.Other = M;
+			Back(Say(HoldJ()[TEXT("check")][Now >= 3 ? TEXT("fine") : Now >= 1 ? TEXT("slipping") : TEXT("gone")], Ctx));
+		});
+		return true;
+	}
+	return false;
+}
+// asked if they are cold. Somebody who is still themselves is. Two people cannot be asked: one lies, and one wears the coat
+bool UWRGame::SaysCold(const FString& Id) const { return Wear != Id && (Id == HoldJ()[TEXT("power")][TEXT("calm")].S() || P(Id).Hold >= 2); }
+
+// ---------- who you leave: what they get, and what you tell them
+void UWRGame::OpenLeave()
+{
+	if (!HoldOn() || !Left.Num()) { OpenLastLook(); return; }
+	LeaveOne = Left[FMath::FloorToInt32(Mulberry(SnowState) * Left.Num())];
+	for (const FString& Id : Left) { P(Id).Hold = HoldJ()[TEXT("left")][TEXT("start")].I(); }
+	LeaveGive(Say(HoldJ()[TEXT("left")][TEXT("intro")], LeaveCtx()));
+}
+FWRCtx UWRGame::LeaveCtx() const
+{
+	FWRCtx Ctx = AboutCtx();
+	Ctx.Left = LeaveOne;
+	Ctx.Names = Names(Left);
+	return Ctx;
+}
+void UWRGame::LeaveGive(const TArray<FString>& Paras)
+{
+	const FWRJ& L = HoldJ()[TEXT("left")];
+	const FString Stage = GetOpening()[TEXT("stage")].S();
+	FWRScreen S = Scene(TEXT("What you leave them"), Stage, Paras);
+	if (!bGaveFood) { S.Choices.Add(Choice(TEXT("food"), FString::Printf(TEXT("Leave them food: %d tins"), L[TEXT("food")].I()), TEXT("They will have the strength to keep moving."), Res.FindRef(TEXT("food")) < L[TEXT("food")].I())); }
+	if (Items.Contains(TEXT("blankets"))) { S.Choices.Add(Choice(TEXT("blankets"), TEXT("Leave them the blankets"), TEXT("Without them, not all of them will see the morning."))); }
+	if (Items.Contains(TEXT("monitor")) && Monitor.IsEmpty()) { S.Choices.Add(Choice(TEXT("monitor"), TEXT("Leave one of them half of the baby monitor"), TEXT("You will hear them on the road, and they will hear you."))); }
+	const bool bSome = bGaveFood || bGaveBlankets || !Monitor.IsEmpty();
+	S.Choices.Add(Choice(TEXT("done"), bSome ? TEXT("That's all you can leave") : TEXT("Leave them nothing")));
+	Show(S, [this, Stage, bSome](const FWRInput& In)
+	{
+		const FWRJ& L2 = HoldJ()[TEXT("left")];
+		if (In.Id == TEXT("food"))
+		{
+			Res.FindOrAdd(TEXT("food")) -= L2[TEXT("food")].I();
+			bGaveFood = true;
+			for (const FString& X : Left) { P(X).Hold += 1; }
+			LeaveGive(Say(L2[TEXT("foodText")], LeaveCtx()));
+			return;
+		}
+		if (In.Id == TEXT("blankets"))
+		{
+			Drop(TEXT("blankets"));
+			bGaveBlankets = true;
+			for (const FString& X : Left) { P(X).Hold += 1; }
+			LeaveGive(Say(L2[TEXT("blanketsText")], LeaveCtx()));
+			return;
+		}
+		if (In.Id == TEXT("monitor"))
+		{
+			const auto Set = [this](const FString& X)
+			{
+				Monitor = X;
+				P(X).Hold += 1;
+				FWRCtx Ctx = LeaveCtx();
+				Ctx.Left = X;
+				LeaveGive(Say(HoldJ()[TEXT("left")][TEXT("monitorText")], Ctx));
+			};
+			if (Left.Num() == 1) { Set(Left[0]); return; }
+			FWRScreen S2 = Scene(TEXT("What you leave them"), Stage, Say(L2[TEXT("monitorWho")], LeaveCtx()));
+			for (const FString& X : Left) { S2.Choices.Add(Choice(TEXT("who_") + X, P(X).Short)); }
+			Show(S2, [Set](const FWRInput& In2) { Set(In2.Id.Mid(4)); });
+			return;
+		}
+		if (!bSome) { for (const FString& X : Left) { P(X).Hold -= 1; } }
+		LeaveTell(bSome ? TArray<FString>() : Say(L2[TEXT("nothingText")], LeaveCtx()));
+	});
+}
+void UWRGame::LeaveTell(TArray<FString> Paras)
+{
+	const FString Stage = GetOpening()[TEXT("stage")].S();
+	Paras.Append(Say(HoldJ()[TEXT("left")][TEXT("ask")], LeaveCtx()));
+	FWRScreen S = Scene(TEXT("What you tell them"), Stage, Paras);
+	S.Choices.Add(Choice(TEXT("truth"), TEXT("\"There's no room. I'm sorry.\""), TEXT("They will hold on longer. Somebody in your car may not forgive you.")));
+	S.Choices.Add(Choice(TEXT("lie"), TEXT("\"We'll come back for you.\""), TEXT("They will let you go. They will wait here, and they will count the days.")));
+	S.Choices.Add(Choice(TEXT("silent"), TEXT("Say nothing")));
+	Show(S, [this, Stage](const FWRInput& In)
+	{
+		const FWRJ& L = HoldJ()[TEXT("left")];
+		Told = In.Id;
+		const int32 Add = In.Id == TEXT("truth") ? L[TEXT("truth")].I() : In.Id == TEXT("lie") ? L[TEXT("lie")].I() : 0;
+		const FString Calm = Pw(TEXT("calm"));
+		for (const FString& X : Left) { P(X).Hold = FMath::Min(HoldJ()[TEXT("max")].I(), P(X).Hold + Add + (Calm.IsEmpty() ? 0 : 1)); }
+		TArray<FString> Out = Say(L[In.Id + TEXT("Text")], LeaveCtx()), Notes;
+		if (In.Id == TEXT("truth") && Comps().Num() && Mulberry(SnowState) < L[TEXT("blame")].N())
+		{
+			const TArray<FString> Cs = Comps();
+			const FString X = Cs[FMath::FloorToInt32(Mulberry(SnowState) * Cs.Num())];
+			Out.Append(Say(L[TEXT("blameText")], AboutCtx(X)));
+			BondBy(X, -1, Notes);
+		}
+		if (!Calm.IsEmpty())
+		{
+			FWRCtx Ctx = LeaveCtx();
+			Ctx.Actor = Calm;
+			Out.Append(Say(L[TEXT("calmText")], Ctx));
+		}
+		FWRScreen Next = Scene(TEXT("What you tell them"), Stage, Out);
+		Next.Notes = Notes;
+		Cont(Next, [this]() { OpenLastLook(); }, TEXT("Drive"));
+	});
+}
+void UWRGame::BondBy(const FString& Id, int32 N, TArray<FString>& Notes)
+{
+	FWRJ F = WRHFx(TEXT("bond"), TEXT("who"), WRHStr(TEXT("actor")));
+	WRHSet(F, TEXT("n"), WRHNum(N));
+	FWRCtx Ctx;
+	Ctx.Actor = Id;
+	ApplyOne(F, Ctx, Notes);
+}
+
+// ---------- every dawn: what the night did to everybody, in the car and behind you
+TArray<FString> UWRGame::HoldDawn()
+{
+	const FWRJ& Hd = HoldJ();
+	const FWRJ& Dn = Hd[TEXT("dawn")];
+	const FWRJ& Lf = Hd[TEXT("left")];
+	TArray<FString> Out;
+	const int32 Loud = Stormy() ? 1 : 0, Last = Day - 1, MaxHold = Hd[TEXT("max")].I();
+	const auto At = [Last](const FWRJ& L) { return L[FMath::Min(Last, L.Len()) - 1].I(); };
+	const auto V = [&Dn](const TCHAR* Key) { return Dn[Key].I(); };
+	const bool bWarm = !Camp.IsEmpty() && Cfg(TEXT("camps"), Camp)[TEXT("warm")].Truthy();
+	const TArray<FString> Cs = Comps();
+	const bool bTaped = TapeDay == Last;
+	if (Items.Contains(TEXT("dog")))
+	{
+		int32& Food = Res.FindOrAdd(TEXT("food"));
+		if (Food > 0) { Food -= 1; }
+		else
+		{
+			Drop(TEXT("dog"));
+			for (const FString& Id : Cs) { P(Id).Hold = FMath::Max(0, P(Id).Hold - 1); }
+			Out.Append(Say(Hd[TEXT("dog")][TEXT("gone")], AboutCtx()));
+		}
+	}
+	FString Beside; // whoever is closest to slipping pays for the two names in the book
+	if (Book.ContainsByPredicate([&Cs](const FString& Id) { return Cs.Contains(Id); }))
+	{
+		for (const FString& Id : Cs) { if (!Book.Contains(Id) && (Beside.IsEmpty() || P(Id).Hold < P(Beside).Hold)) { Beside = Id; } }
+	}
+	const bool bBad = !Monitor.IsEmpty() && P(Monitor).Hold <= 0;
+	for (const FString& Id : Cs)
+	{
+		FWRPerson& Pn = P(Id);
+		int32 N = 0;
+		const int32 Ears = bTaped && Rider != Id ? 0 : 1;
+		if (!bCandle)
+		{
+			N -= At(Dn[TEXT("nightly")]) + Loud * Ears * V(TEXT("loud")) * (Id == Hd[TEXT("power")][TEXT("early")].S() ? 2 : 1);
+			if (Guards.Num() == 1 && Guards[0] == Id) { N -= V(TEXT("alone")); }
+			if (Pn.bTired && Pn.Hunger >= 2) { N -= V(TEXT("worn")); }
+			if (GriefDay == Last) { N -= V(TEXT("grief")); }
+			if (Pn.Bond <= -1) { N -= V(TEXT("bad")); }
+			if (Rider == Id) { N -= V(TEXT("outside")); }
+			if (Beside == Id) { N -= V(TEXT("beside")); }
+			if (Pn.Flags.Contains(TEXT("stormDrive")) && Pn.Flags[TEXT("stormDrive")] == Last) { N -= V(TEXT("drink")); }
+			if (bBad) { N -= V(TEXT("voice")); }
+		}
+		if (bWarm && Pn.Hunger <= 1) { N += V(TEXT("warm")); }
+		if (Pn.Bond >= 1) { N += V(TEXT("trust")); }
+		if (Pn.Flags.Contains(TEXT("meal")) && Pn.Flags[TEXT("meal")] == Last) { N += V(TEXT("meal")); }
+		if (Wear == Id) { N += V(TEXT("coat")); }
+		N = FMath::Max(V(TEXT("most")), FMath::Min(1, N));
+		if (Book.Contains(Id)) { N = FMath::Max(0, N); }
+		Pn.Hold = FMath::Max(0, FMath::Min(MaxHold, Pn.Hold + N));
+	}
+	for (const FString& Id : TArray<FString>(Behind))
+	{
+		FWRPerson& Pn = P(Id);
+		if (Pn.Flags.Contains(TEXT("putOut")) && Pn.Flags[TEXT("putOut")] == Last) { continue; }
+		const bool bMine = Monitor == Id;
+		if (Day == 2 && Left.Contains(Id) && !bGaveBlankets && Mulberry(SnowState) < Lf[TEXT("freeze")].N())
+		{
+			Frozen.Add(Id);
+			Behind.Remove(Id);
+			if (Heard == Id) { Heard.Reset(); }
+			if (bMine) { Monitor.Reset(); Out.Append(Say(Hd[TEXT("monitor")][TEXT("quiet")], AboutCtx())); Drop(TEXT("monitor")); }
+			continue;
+		}
+		const int32 N = At(Lf[TEXT("nightly")]) + Loud * (bMine && bTaped ? 0 : 1) + (Told == TEXT("lie") && Left.Contains(Id) && Day >= Lf[TEXT("lieDay")].I() ? 1 : 0) - (bMine ? 1 : 0);
+		Pn.Hold = FMath::Max(0, FMath::Min(MaxHold, Pn.Hold - FMath::Max(0, N)));
+		if (bMine)
+		{
+			FWRCtx Ctx = AboutCtx();
+			Ctx.Left = Id;
+			Out.Append(Say(Hd[TEXT("monitor")][Pn.Hold >= 3 ? TEXT("well") : Pn.Hold >= 1 ? TEXT("low") : TEXT("gone")], Ctx));
+		}
+	}
+	if (Told == TEXT("lie") && Day == Lf[TEXT("lieDay")].I() && Cs.Num() && Behind.ContainsByPredicate([this](const FString& Id) { return Left.Contains(Id); }))
+	{
+		const FString X = Cs[FMath::FloorToInt32(Mulberry(SnowState) * Cs.Num())];
+		Out.Append(Say(Lf[TEXT("lieLater")], AboutCtx(X)));
+		Morale = FMath::Max(D->Config[TEXT("morale")][TEXT("min")].I(), Morale - 1);
+	}
+	if (!Rider.IsEmpty() && !Cs.Contains(Rider)) { Rider.Reset(); }
+	if (Cs.Num() <= (*Car)[TEXT("seats")].I()) { Rider.Reset(); }
+	else if (Rider.IsEmpty()) { Rider = Resolve(TEXT("lowBond"), FWRCtx())[0]; Out.Append(Say(Hd[TEXT("sled")][TEXT("text")], AboutCtx(Rider))); }
+	if (!Wear.IsEmpty() && !Cs.Contains(Wear)) { Drop(TEXT("coat")); } // gone, and the coat with them
+	bCandle = false;
+	return Out;
+}
+
+// what you hear at camp: the same order every time, first the tune, then the slow words, then the cold that is not there
+TArray<FString> UWRGame::HoldSigns()
+{
+	const FWRJ& Hd = HoldJ();
+	TArray<FString> Out;
+	int32 N = 0;
+	const FString Early = Pw(TEXT("early"));
+	TArray<FString> Cs = Comps();
+	Cs.StableSort([this](const FString& A, const FString& B) { return P(A).Hold < P(B).Hold; });
+	if (Items.Contains(TEXT("dog")) && Cs.ContainsByPredicate([this](const FString& Id) { return P(Id).Hold <= 1 || Wear == Id; })) { Out.Append(Say(Hd[TEXT("dog")][TEXT("bark")], AboutCtx())); }
+	FString Next;
+	for (const FString& Id : Cs) { if (Id != Early) { Next = Id; break; } }
+	if (!Early.IsEmpty() && !Next.IsEmpty() && P(Next).Hold <= 3 && !Book.Contains(Next))
+	{
+		FWRCtx Ctx = AboutCtx(Next);
+		Ctx.Other = Early;
+		Out.Append(Say(Hd[TEXT("early")], Ctx));
+	}
+	for (const FString& Id : Cs)
+	{
+		const int32 Now = P(Id).Hold;
+		if (Now > 2 || N >= Hd[TEXT("signsPerNight")].I()) { continue; }
+		const FString Key = FString::FromInt(Now);
+		const FWRJ& All = Hd[TEXT("signs")][Key];
+		TArray<int32> Free;
+		for (int32 i = 0; i < All.Len(); ++i) { if (!SignsUsed.Contains(Key + TEXT("_") + FString::FromInt(i))) { Free.Add(i); } }
+		const int32 At = Free.Num() ? Free[FMath::FloorToInt32(Mulberry(SnowState) * Free.Num())] : FMath::FloorToInt32(Mulberry(SnowState) * All.Len());
+		SignsUsed.Add(Key + TEXT("_") + FString::FromInt(At));
+		++N;
+		Out.Append(Say(All[At], AboutCtx(Id)));
+	}
+	return Out;
+}
+
+// ---------- somebody gets up in the night
+FString UWRGame::Walker() const
+{
+	if (!HoldOn() || bCandle) { return FString(); }
+	for (const FString& Id : Comps()) { if (P(Id).Hold <= 0 && !Book.Contains(Id)) { return Id; } }
+	return FString();
+}
+void UWRGame::Lose(const FString& Id, TArray<FString>& Notes)
+{
+	FWRCtx Ctx;
+	Ctx.Actor = Id;
+	Gone(Id, Fmt(HoldJ()[TEXT("walk")][TEXT("line")].S(), Ctx), &Notes);
+	Walked.Add(Id);
+	Morale = FMath::Max(D->Config[TEXT("morale")][TEXT("min")].I(), Morale - 1);
+}
+FString UWRGame::WalkTitle(const FString& Id) const
+{
+	FWRCtx Ctx;
+	Ctx.Actor = Id;
+	return Fmt(HoldJ()[TEXT("walk")][TEXT("title")].S(), Ctx);
+}
+void UWRGame::WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then)
+{
+	const FWRJ& W = HoldJ()[TEXT("walk")];
+	const bool bAwake = Guards.ContainsByPredicate([this, &Id](const FString& X) { return X != Id && P(X).bAwake; });
+	TArray<FString> Paras = Lead;
+	if (!bAwake && !Items.Contains(TEXT("dog")) && Mulberry(SnowState) < W[TEXT("missed")].N())
+	{
+		TArray<FString> Notes;
+		Lose(Id, Notes);
+		Paras.Append(Say(W[TEXT("missedText")], AboutCtx(Id)));
+		Cont(Scene(WalkTitle(Id), TEXT("campfire"), Paras, TEXT("vignette")), Then);
+		return;
+	}
+	// what would bring them back is one of these; the others are what somebody else would come back for
+	WalkId = Id; WalkSay.Reset(); WalkLeft = W[TEXT("tries")].I();
+	if (CompJ(Id)[TEXT("matters")].Truthy())
+	{
+		TArray<FString> Rest;
+		for (const FWRJ& C : D->Companions.Arr) { if (C[TEXT("matters")].Truthy() && C[TEXT("id")].S() != Id) { Rest.Add(C[TEXT("id")].S()); } }
+		WalkSay.Add(Id);
+		while (WalkSay.Num() < 3 && Rest.Num()) { const int32 At = FMath::FloorToInt32(Mulberry(SnowState) * Rest.Num()); WalkSay.Add(Rest[At]); Rest.RemoveAt(At); }
+		for (int32 i = WalkSay.Num() - 1; i > 0; --i) { WalkSay.Swap(i, FMath::FloorToInt32(Mulberry(SnowState) * (i + 1))); }
+	}
+	Paras.Append(Say(W[TEXT("text")], AboutCtx(Id)));
+	WalkScreen(Paras, Then);
+}
+void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then)
+{
+	const FWRJ& W = HoldJ()[TEXT("walk")];
+	const FString Id = WalkId;
+	FWRCtx Name;
+	Name.Actor = Id;
+	FWRScreen S = Scene(WalkTitle(Id), TEXT("campfire"), Paras, TEXT("scene"));
+	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, D->Companions.FindId(X)[TEXT("matters")][TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
+	if (!CompJ(Id)[TEXT("matters")].Truthy()) { S.Choices.Add(Choice(TEXT("name"), Fmt(W[TEXT("name")].S(), Name), TEXT("It only helps if they trust you."))); }
+	if (Items.Contains(TEXT("bell")))
+	{
+		FWRCtx Ring;
+		Ring.Vars.Add(TEXT("n"), FString::FromInt(Uses.FindRef(TEXT("bell"))));
+		S.Choices.Add(Choice(TEXT("bell"), Fmt(W[TEXT("bell")][TEXT("label")].S(), Ring), W[TEXT("bell")][TEXT("hint")].S()));
+	}
+	S.Choices.Add(Choice(TEXT("grab"), W[TEXT("grab")][TEXT("label")].S(), W[TEXT("grab")][TEXT("hint")].S()));
+	S.Choices.Add(Choice(TEXT("let"), W[TEXT("let")][TEXT("label")].S()));
+	Show(S, [this, Id, Then](const FWRInput& In)
+	{
+		const FWRJ& W2 = HoldJ()[TEXT("walk")];
+		const FString Ch = In.Id;
+		FWRPerson& Pn = P(Id);
+		const FWRCtx About = AboutCtx(Id);
+		const auto End = [this, Id, Then](const TArray<FString>& Lines, const TArray<FString>& Notes)
+		{
+			WalkId.Reset(); WalkSay.Reset();
+			FWRScreen Out = Scene(WalkTitle(Id), TEXT("campfire"), Lines, TEXT("scene"));
+			Out.Notes = Notes;
+			Cont(Out, Then);
+		};
+		const auto Back = [this, &Pn, &End, Id](int32 Hold, int32 Bond, const TArray<FString>& Lines)
+		{
+			Pn.Hold = Hold; Pn.bTired = true; Pn.bTiredNight = true;
+			TArray<FString> Notes;
+			BondBy(Id, Bond, Notes);
+			End(Lines, Notes);
+		};
+		TArray<FString> Notes;
+		if (Ch == TEXT("let")) { Lose(Id, Notes); End(Say(W2[TEXT("let")][TEXT("text")], About), Notes); return; }
+		if (Ch == TEXT("bell"))
+		{
+			Flags.Add(TEXT("marked"));
+			ApplyOne(WRHFx(TEXT("use"), TEXT("item"), WRHStr(TEXT("bell"))), FWRCtx(), Notes);
+			Back(2, 0, Say(W2[TEXT("bell")][TEXT("text")], About));
+			return;
+		}
+		if (Ch == TEXT("grab"))
+		{
+			if (Mulberry(SnowState) < W2[TEXT("grab")][TEXT("chance")].N()) { Back(1, -1, Say(W2[TEXT("grab")][TEXT("text")], About)); return; }
+			Lose(Id, Notes);
+			End(Say(W2[TEXT("grab")][TEXT("lost")], About), Notes);
+			return;
+		}
+		const bool bName = Ch == TEXT("name"), bRight = Ch == TEXT("say_") + Id;
+		const bool bBack = bName ? Pn.Bond >= 1 || Mulberry(SnowState) < W2[TEXT("nameChance")].N() : bRight && (Pn.Bond >= 0 || Mulberry(SnowState) < W2[TEXT("doubt")].N());
+		if (bBack)
+		{
+			FWRCtx Own = About;
+			Own.Own = Id;
+			Back(3, 1, Say(bName ? W2[TEXT("nameBack")] : CompJ(Id)[TEXT("matters")][TEXT("back")], Own));
+			return;
+		}
+		WalkLeft -= 1;
+		const FWRJ& Said = W2[bName || bRight ? TEXT("notYou") : TEXT("wrong")];
+		TArray<FString> Lines = Say(Said[FMath::Min(W2[TEXT("tries")].I() - WalkLeft, Said.Len()) - 1], About);
+		if (WalkLeft > 0) { WalkScreen(Lines, Then); return; }
+		Lose(Id, Notes);
+		Lines.Append(Say(W2[TEXT("lost")], About));
+		End(Lines, Notes);
+	});
+}
+
+// ---------- the storm on one of today's roads, and going back for somebody
+void UWRGame::CloseRoad(TArray<FString>& Paras)
+{
+	if (!HoldOn() || ClosedDay == Day) { return; } // it never moves toward you, and there is always another way
+	ClosedDay = Day;
+	ClosedRoad.Reset();
+	TArray<FString> Next;
+	for (const FWRJ& E : MapEdges.Arr) { if (E[0].S() == Node) { Next.Add(E[1].S()); } }
+	const FWRJ& C = HoldJ()[TEXT("closed")];
+	if (Next.Num() > 1 && Mulberry(SnowState) < C[Stormy() ? TEXT("storm") : TEXT("calm")].N()) { ClosedRoad = Next[FMath::FloorToInt32(Mulberry(SnowState) * Next.Num())]; }
+	if (!ClosedRoad.IsEmpty()) { Paras.Append(Say(C[TEXT("text")], AboutCtx())); }
+}
+FString UWRGame::ClosedHint() const
+{
+	FWRCtx Ctx;
+	Ctx.Actor = HoldJ()[TEXT("power")][TEXT("drive")].S();
+	return FString(TEXT(" The storm is sitting on it.")) + (Pw(TEXT("drive")).IsEmpty() ? FString() : TEXT(" ") + Fmt(HoldJ()[TEXT("closed")][TEXT("through")].S(), Ctx));
+}
+// a tracker finds anybody, the baby monitor tells you where one of them is
+void UWRGame::Fetchable(FWRScreen& S) const
+{
+	const FWRJ& F = HoldJ()[TEXT("fetch")];
+	if (FetchedDay == Day || Day < 2 || bStayed || Comps().Num() >= GetCarSeats()) { return; }
+	int32 N = 0;
+	for (const FString& Id : CanReturn())
+	{
+		if (Pw(TEXT("track")).IsEmpty() && Id != Monitor) { continue; }
+		if (++N > 2) { break; }
+		S.Choices.Add(Choice(TEXT("fetch_") + Id, FString::Printf(TEXT("Go back for %s: %d fuel%s"), *P(Id).Short, F[TEXT("fuel")].I(), ClockOn() ? *(TEXT(", ") + WRHHours(F[TEXT("hours")].I())) : TEXT("")),
+			F[Monitor == Id ? TEXT("heard") : TEXT("tracks")].S(), Res.FindRef(TEXT("fuel")) < F[TEXT("fuel")].I()));
+	}
+}
+void UWRGame::Fetch(const FString& Id)
+{
+	const FWRJ& F = HoldJ()[TEXT("fetch")];
+	FetchedDay = Day;
+	Res.FindOrAdd(TEXT("fuel")) -= F[TEXT("fuel")].I();
+	Hours -= F[TEXT("hours")].I();
+	Heard = Id;
+	RunEvent(Event(TEXT("x_found")), FWRCtx(), [this]() { if (!Over.IsEmpty()) { EndFail(); } else { Road(TArray<FString>()); } }, TArray<FString>());
+}
+
+// ---------- something about the place itself, now and then, before anybody starts to search it
+void UWRGame::Twist(const TArray<FString>& Ids)
+{
+	TArray<FString> Live;
+	for (const FString& Id : Ids) { if (Id == TEXT("player") || Party.Contains(Id)) { Live.Add(Id); } }
+	if (!HoldOn() || !Live.Num() || Mulberry(SnowState) >= HoldJ()[TEXT("twist")].N()) { Scavenge(Ids); return; }
+	const FWRJ* Ev = DrawEvent(TEXT("twist"));
+	if (!Ev) { Scavenge(Ids); return; }
+	FWRCtx Extra;
+	Extra.Scav = Live;
+	RunEvent(Ev, Extra, [this, Ids]() { if (!Over.IsEmpty()) { EndFail(); } else { Scavenge(Ids); } }, TArray<FString>());
+}
+
+// the last page: what became of everybody you left, lost or put out. bThere: somebody was at the harbor to see it
+void UWRGame::HoldTruth(FWRScreen& S, bool bThere) const
+{
+	const FWRJ& E = HoldJ()[TEXT("end")];
+	const auto Add = [this, &S](const FString& Id, const FString& Line)
+	{
+		FWRLedgerEntry* Le = S.Ledger.FindByPredicate([this, &Id](const FWRLedgerEntry& X) { return X.Name == P(Id).Name; });
+		if (Le) { Le->Line += TEXT(" ") + Line; return; }
+		FWRLedgerEntry New;
+		New.Name = P(Id).Name; New.Line = Line;
+		S.Ledger.Add(New);
+	};
+	for (const FString& Id : Frozen) { Add(Id, E[TEXT("frozen")].S()); }
+	for (const FString& Id : Doubted) { const int32* Was = P(Id).Flags.Find(TEXT("putHold")); if (Was && !Party.Contains(Id)) { Add(Id, E[*Was > 0 ? TEXT("wronged") : TEXT("right")].S()); } }
+	if (!bThere) { return; }
+	for (const FString& Id : Behind) { Add(Id, E[P(Id).Hold > 0 ? TEXT("ferry") : TEXT("ice")].S()); }
+	for (const FString& Id : Walked) { Add(Id, E[TEXT("ice")].S()); }
+	if (!OneOver.IsEmpty() && !S.Ledger.ContainsByPredicate([this](const FWRLedgerEntry& X) { return X.Name == P(OneOver).Name; })) { Add(OneOver, E[TEXT("aboard")].S()); }
+}

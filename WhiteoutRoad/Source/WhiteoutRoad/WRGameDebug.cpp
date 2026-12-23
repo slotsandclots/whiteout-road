@@ -29,7 +29,14 @@ int32 UWRGame::DebugMaxHunger() const { return D->Config[TEXT("rations")][TEXT("
 void UWRGame::DebugRes(const FString& Id, int32 N) { Res.Add(Id, FMath::Max(0, N)); }
 void UWRGame::DebugMorale(int32 N) { Morale = FMath::Clamp(N, D->Config[TEXT("morale")][TEXT("min")].I(), D->Config[TEXT("morale")][TEXT("max")].I()); }
 void UWRGame::DebugCarCondition(int32 N) { CarCond = FMath::Clamp(N, 0, GetCarConditionMax()); }
-void UWRGame::DebugItem(const FString& Id, bool bHave) { if (bHave) { Items.Add(Id); } else { Items.Remove(Id); } }
+void UWRGame::DebugItem(const FString& Id, bool bHave)
+{
+	if (!bHave) { Drop(Id); return; }
+	const FWRJ& It = Cfg(TEXT("items"), Id);
+	Items.Add(Id);
+	if (It[TEXT("strange")].Truthy()) { Offered.Add(Id); }
+	if (It[TEXT("uses")].Truthy()) { Uses.Add(Id, It[TEXT("uses")].I()); }
+}
 void UWRGame::DebugWeather(const FString& Id) { if (!Cfg(TEXT("weather"), Id).IsNull()) { Weather = Id; } }
 
 TArray<const FWRJ*> UWRGame::DebugCars() const

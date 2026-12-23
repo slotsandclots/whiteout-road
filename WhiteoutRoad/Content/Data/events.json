@@ -7976,9 +7976,17 @@
           "leftOdd": true
         },
         "text": [
-          "@left You said you'd come back for me.",
-          "@you I never said that.",
-          "@left No. Somebody did."
+          "@you You're not even shaking. Aren't you cold?",
+          "@left No. I was, at first."
+        ]
+      },
+      {
+        "if": {
+          "leftOdd": false
+        },
+        "text": [
+          "@you You're shaking.",
+          "@left I'm so cold I can't think."
         ]
       }
     ],
@@ -7995,7 +8003,22 @@
           {
             "text": [
               "@you Get in. Sit by the heater.",
-              "@left I can't feel my hands.",
+              {
+                "if": {
+                  "leftOdd": false
+                },
+                "text": [
+                  "@left I can't feel my hands."
+                ]
+              },
+              {
+                "if": {
+                  "leftOdd": true
+                },
+                "text": [
+                  "@left I don't need the heater. Somebody else can have it."
+                ]
+              },
               "@other|random Move up. Move up, let them in. Here, have mine."
             ],
             "see": "{left} sits down among you without a word and holds out both hands to get warm. It is an hour before anybody says the name.",
@@ -11974,32 +11997,35 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@you Can I ask you something?",
-      "@actor You've been looking at me since the last stop."
+      "@you Can I talk to you for a minute?",
+      "@actor Sure. What is it?"
     ],
     "see": "You and {actor}, a little way from the others, at the edge of the light.",
     "choices": [
       {
-        "id": "remember",
-        "label": "Ask what they remember",
-        "hint": "They'll know you are wondering about them.",
+        "id": "home",
+        "label": "Ask who's waiting for them at home",
         "outcomes": [
           {
             "text": [
-              "@you The first night. What do you remember?",
-              "{recalls}"
+              "{home}"
             ],
-            "see": "{actor} answers without looking away.",
+            "see": "{actor} talks for longer than either of you meant to.",
             "fx": [
+              {
+                "op": "hold",
+                "who": "actor",
+                "n": 1
+              },
               {
                 "op": "bond",
                 "who": "actor",
-                "n": -1
+                "n": 1
               },
               {
                 "op": "pflag",
                 "who": "actor",
-                "flag": "asked"
+                "flag": "knows"
               }
             ],
             "w": 1,
@@ -12007,9 +12033,124 @@
           }
         ],
         "requires": {
-          "dayMax": 2
+          "actorKnows": false
         },
-        "hideIfLocked": true
+        "hideIfLocked": true,
+        "hint": "It helps them hold on. You may need it later."
+      },
+      {
+        "id": "cold",
+        "label": "Ask if they're cold",
+        "outcomes": [
+          {
+            "text": [
+              "@you Are you cold?",
+              "@actor I'm freezing. Aren't you?"
+            ],
+            "see": "{actor} blows into both hands.",
+            "fx": [],
+            "w": 1,
+            "cine": "vignette",
+            "if": {
+              "actorSaysCold": true
+            }
+          },
+          {
+            "text": [
+              "@you Are you cold?",
+              "@actor No. Not since yesterday.",
+              "@you It's ten below."
+            ],
+            "see": "{actor} is sitting in the snow without gloves.",
+            "fx": [],
+            "w": 1,
+            "cine": "vignette",
+            "if": {
+              "actorSaysCold": false,
+              "actorWears": false
+            }
+          },
+          {
+            "text": [
+              "@you Are you cold?",
+              "@actor Not in this coat."
+            ],
+            "see": "The coat is dry, as always.",
+            "fx": [],
+            "w": 1,
+            "cine": "vignette",
+            "if": {
+              "actorWears": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "coat",
+        "label": "Give them the dry coat",
+        "outcomes": [
+          {
+            "text": [
+              "@you Put this on.",
+              "@actor It's warm. Whose was it?",
+              "@you I don't know. Keep it buttoned."
+            ],
+            "see": "It fits. It would fit anybody.",
+            "fx": [
+              {
+                "op": "wear",
+                "who": "actor"
+              },
+              {
+                "op": "hold",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "coatFree": true
+        },
+        "hideIfLocked": true,
+        "hint": "It helps them hold on. After that, asking if they're cold won't tell you anything."
+      },
+      {
+        "id": "book",
+        "label": "Write their name in the guest book",
+        "outcomes": [
+          {
+            "text": [
+              "@you Spell your name for me.",
+              "@actor Why? What's this for?",
+              "@you It's so you can't check out."
+            ],
+            "see": "The ink is dry before the pen comes up.",
+            "fx": [
+              {
+                "op": "write",
+                "who": "actor"
+              }
+            ],
+            "w": 1,
+            "cine": "vignette"
+          }
+        ],
+        "requires": {
+          "uses": {
+            "book": 1
+          },
+          "actorInBook": false
+        },
+        "hideIfLocked": true,
+        "hint": "They'll stay themselves. Whoever is closest to slipping will pay for it."
       },
       {
         "id": "nothing",
@@ -12035,7 +12176,7 @@
             "if": {
               "putOutMax": 0
             },
-            "text": "You may be wrong. Nobody lasts long out there."
+            "text": "If they're still themselves, you'll have thrown out a person."
           },
           {
             "if": {
@@ -12047,18 +12188,16 @@
         "outcomes": [
           {
             "text": [
-              "@you Get out.",
-              "@actor It's snowing.",
-              "@you I know.",
+              "@you You have to get out.",
+              "@actor It's snowing. It's the middle of the night.",
+              "@you I know. I'm sorry. I can't have you in the car.",
               "@actor What did I do?",
-              "@you I don't know. Get out.",
-              "@actor All right. Can I keep the blanket?",
               {
                 "if": {
                   "putOutMin": 1
                 },
                 "text": [
-                  "@other We've been talking. Not you."
+                  "@other You did this already. You did this to somebody already."
                 ]
               },
               {
@@ -12066,7 +12205,7 @@
                   "putOutMax": 0
                 },
                 "text": [
-                  "@other What if you were wrong?"
+                  "@other What if you're wrong about this?"
                 ]
               }
             ],

@@ -343,7 +343,7 @@
   },
   "carReveal": [
     "@you The far end of the garage is still up. The keys are on the board. It won't take everybody.",
-    "@priya There's one ferry left. Port Ansel, four days from now. We have to be on it.",
+    "@priya There's one ferry left. Port Ansel, six days from now. We have to be on it.",
     "# {carDesc}"
   ],
   "salvage": {
@@ -457,7 +457,7 @@
         "label": "Try the patrol radio",
         "cost": 1,
         "text": [
-          "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
+          "@radio The last ferry will leave Port Ansel at dawn, six days from now. The following stops on the coast road have fuel.",
           "@you So it's true. Somebody write those stops down."
         ],
         "fx": [

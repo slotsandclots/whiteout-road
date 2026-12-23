@@ -90,7 +90,19 @@
           "@walt I signed the form. I'm just going to sit on this curb a minute. Is that tea? Is that for me?"
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"Your route's not done. There's still people on the bus.\"",
+      "tell": [
+        "@you What did you like about driving the bus?",
+        "@walt The last kid. Every day, I'd wait till the last kid was through their own front door. Then my route was done."
+      ],
+      "back": [
+        "@walt Are they all home? Did everybody get in?",
+        "@you Not yet. You've still got people on the bus.",
+        "@walt Then what am I doing out here? Move over. Let me drive."
+      ]
+    }
   },
   {
     "id": "mara",
@@ -179,7 +191,19 @@
           "@mara They gave me a bed and a number. I'm all right. I just want to do this bandage again. It isn't straight."
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"There's a patient asking for you.\"",
+      "tell": [
+        "@you Do you ever get to stop being a nurse?",
+        "@mara No. If somebody says \"I need a nurse\" in a grocery store, I'm there before I know it. I could be asleep."
+      ],
+      "back": [
+        "@mara Where? Who's hurt?",
+        "@you I am. I need a nurse.",
+        "@mara Sit down. Sit down, I'm right here. How long have I been outside?"
+      ]
+    }
   },
   {
     "id": "dale",
@@ -273,7 +297,19 @@
           "@dale That's the hills, there. That's where we were. Right. Who's in charge of firewood?"
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"Somebody's lost up there. They need you to find them.\"",
+      "tell": [
+        "@you Why do you still go up there, after everything?",
+        "@dale Because people get lost. When somebody's lost, I'm the one they call. I've never once not gone."
+      ],
+      "back": [
+        "@dale Lost where? Who's lost?",
+        "@you You are. Come this way.",
+        "@dale Huh. Those are my tracks. Those are my own damn tracks."
+      ]
+    }
   },
   {
     "id": "irene",
@@ -362,7 +398,19 @@
           "@irene A pound of flour, and the good lard. Have you got another of those forms? I'm writing them down, in case I forget them too."
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"Something's burning. Did you leave the stove on?\"",
+      "tell": [
+        "@you What do you dream about, Irene?",
+        "@irene My stove. Forty years, and I still wake up thinking I left it on. I've gone in at three in the morning to check."
+      ],
+      "back": [
+        "@irene Oh, no. Oh, the stove. Which burner?",
+        "@you All of them. Come and look.",
+        "@irene Hon, we're in a parking lot. Why did you let me come out without my shoes?"
+      ]
+    }
   },
   {
     "id": "toby",
@@ -465,7 +513,19 @@
           "@toby I'm not asleep. I'm just standing with my eyes shut. Is it still our turn?"
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"Your sister's looking for you.\"",
+      "tell": [
+        "@you Who's at home, Toby?",
+        "@toby My sister. She's eight. When I'm late, she stands at the window and won't sit down until I'm back."
+      ],
+      "back": [
+        "@toby Is she still standing up?",
+        "@you She won't sit down until you're back.",
+        "@toby I'm coming. I'm coming. Why are my feet wet?"
+      ]
+    }
   },
   {
     "id": "vivian",
@@ -564,6 +624,18 @@
           "@vivian Well. Thank you. That was very satisfactory. Goodbye."
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"What's your real name?\"",
+      "tell": [
+        "@you Is Vivian your real name?",
+        "@vivian No. I haven't told anybody the real one in eleven years. You'd be the first person to ask and mean it."
+      ],
+      "back": [
+        "@you What's your real name?",
+        "@vivian It's Denise. It's Denise. Nobody's asked me that in years.",
+        "@you It's freezing out here, Denise. Come inside."
+      ]
+    }
   }
 ]

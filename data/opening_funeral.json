@@ -604,7 +604,7 @@
         "label": "Try the radio in the parish office",
         "cost": 1,
         "text": [
-          "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
+          "@radio The last ferry will leave Port Ansel at dawn, six days from now. The following stops on the coast road have fuel.",
           "@you I need something to write on. The order of service. That'll do."
         ],
         "fx": [

@@ -11,6 +11,8 @@
 struct FWRData
 {
 	FWRJ Config, Companions, Map, Events, Ending, Scavenge, Unlocks;
+	/** What the game builds events from (parts.json), or Null. */
+	FWRJ Parts;
 	/** Every opening_<id>.json that is present, by id. */
 	TMap<FString, FWRJ> Openings;
 	/** Who is in each opening: its "crew" laid over companions.json, or the companions as they are. */
@@ -26,6 +28,8 @@ struct FWRPerson
 {
 	FString Id, Short, Name, Skill, Flaw;
 	int32 Bond = 0, Hunger = 0, Health = 0;
+	/** How firmly they are still themselves (config.json, hold). At 0 the Sleeper has them. Never shown. */
+	int32 Hold = 0;
 	FString Kind = TEXT("injured");
 	bool bTired = false, bTiredNight = false, bAlive = true, bAwake = false;
 	TMap<FString, int32> Flags;
@@ -124,7 +128,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") bool HasCar() const { return Car != nullptr; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetCarId() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetCarLabel() const;
-	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetCarSeats() const;
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetCarSeats() const; // with the sled, if you have one
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetCarCondition() const { return CarCond; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetCarConditionMax() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetCargoUsed() const { return CargoUsed(); }
@@ -153,6 +157,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetNodeType() const;
 	const TArray<FString>& GetSeenEvents() const { return Seen; }
+	/** An event of the data files, or one built for this run. Null if there is none. */
+	const FWRJ& FindEvent(const FString& Id) const { const FWRJ& E = Built.FindId(Id); return E.IsNull() ? D->Events.FindId(Id) : E; }
+	/** The events built for this run. Not touched again before the next run: the rules keep pointers into them. */
+	const FWRJ& GetBuiltEvents() const { return Built; }
 	/** What the profile keeps of this run. Only valid on the ending screen. */
 	FWRRunSummary GetSummary() const;
 	const FWRData* GetData() const { return D.Get(); }
@@ -224,9 +232,12 @@ private:
 	uint32 SnowState = 1;
 	/** The stops and roads of this run, drawn from map.json. Not touched again before the next run: the rules keep pointers into them. */
 	FWRJ MapNodes, MapEdges;
+	FWRJ Built;
 	bool bRecent = false;
 	FWRPast Recent;
 	void DrawMap();
+	void MakeMap(uint32 State);
+	void BuildEvents();
 	double FreshOf(const FWRJ& E) const;
 	bool TooAlike(const FWRJ& E) const;
 
@@ -301,6 +312,29 @@ private:
 	/** The event that follows the one being played. */
 	FString NextEvent;
 
+	// ----- hold, and the strange finds (WRGameHold.cpp)
+	/** What is left of a find, and which finds have turned up in this run. Offer: one there is no room for, until you choose. */
+	TMap<FString, int32> Uses;
+	TSet<FString> Offered;
+	FString Offer;
+	/** Who wears the dry coat, has the other half of the baby monitor, and rides on the sled. */
+	FString Wear, Monitor, Rider;
+	TArray<FString> Book;
+	bool bCandle = false;
+	/** The last day the tape was played, somebody was lost, Mara checked somebody, you went back for somebody, the storm chose a road. */
+	int32 TapeDay = 0, GriefDay = 0, CheckedDay = 0, FetchedDay = 0, ClosedDay = 0;
+	FString ClosedRoad;
+	/** Who walked to the sea, and who froze where you left them. */
+	TArray<FString> Walked, Frozen;
+	/** What the people you left were given and told. LeaveOne: whoever speaks for them. */
+	bool bGaveFood = false, bGaveBlankets = false;
+	FString Told, LeaveOne;
+	bool bMealSaid = false;
+	/** Somebody on their feet in the night: what can be said to them, and how many tries are left. */
+	FString WalkId;
+	TArray<FString> WalkSay;
+	int32 WalkLeft = 0;
+
 	// opening
 	int32 SalvLeft = 0;
 	TArray<FString> SalvDone;
@@ -372,6 +406,29 @@ private:
 	void Join(const FString& Id, TArray<FString>& Notes);
 	void ReturnOdds(const FString& Id);
 
+	// hold, and the strange finds (WRGameHold.cpp)
+	const FWRJ& HoldJ() const;
+	bool HoldOn() const;
+	FString Pw(const TCHAR* What) const;
+	bool Stormy() const;
+	bool StormProof() const;
+	TArray<FString> Strange() const;
+	FString DrawFind();
+	void Drop(const FString& It);
+	void GainItem(const FString& Item, TArray<FString>& Notes);
+	void BondBy(const FString& Id, int32 N, TArray<FString>& Notes);
+	bool SaysCold(const FString& Id) const;
+	TArray<FString> HoldDawn();
+	TArray<FString> HoldSigns();
+	void HoldTruth(FWRScreen& S, bool bThere) const;
+	FString Walker() const;
+	void Lose(const FString& Id, TArray<FString>& Notes);
+	FString WalkTitle(const FString& Id) const;
+	void CloseRoad(TArray<FString>& Paras);
+	FString ClosedHint() const;
+	void Fetchable(FWRScreen& S) const;
+	FWRCtx LeaveCtx() const;
+
 	// phases
 	void Opening();
 	void OpenSurvivors();
@@ -385,6 +442,16 @@ private:
 	TArray<FString> RefusedWords(const FString& Id) const;
 	TArray<FString> SeatPerson(const FString& Id);
 	void OpenLastLook();
+	void OpenLeave();
+	void LeaveGive(const TArray<FString>& Paras);
+	void LeaveTell(TArray<FString> Paras);
+	void OfferFind(FThen Then);
+	void Finds(bool bMorning, FWRScreen& S) const;
+	bool UseFind(const FString& Id, TFunction<void(const TArray<FString>&)> Back);
+	void WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then);
+	void WalkScreen(const TArray<FString>& Paras, FThen Then);
+	void Fetch(const FString& Id);
+	void Twist(const TArray<FString>& Ids);
 	void Dawn();
 	void Morning(const TArray<FString>& Report);
 	void Treat(const FString& Id);
@@ -434,7 +501,7 @@ private:
 	bool OverAboard() const { return !OneOver.IsEmpty() && Party.Contains(OneOver); }
 	void ChooseOver();
 	TArray<FString> Signs();
-	void AddTruth(FWRScreen& S) const;
+	void AddTruth(FWRScreen& S, bool bThere) const;
 	void PutOut(const FString& Id, const FString& Line, TArray<FString>& Notes);
 	void EndFail();
 

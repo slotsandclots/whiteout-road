@@ -37,7 +37,8 @@ function decide(g, style, r) {
     if (has('pull_over')) return spare >= C.look + C.inside - C.alarm * (g.S.day < 3 ? 1 : 0) ? 'pull_over' : 'drive_on';
     if (has('side_0') && spare < C.side + (C.look + C.inside) * (g.D.config.days - g.S.day)) return 'camp';
     if (has('alarm')) { if (spare < 0) return 'alarm'; drop('alarm'); if (open.length === 1) return open[0].id; }
-    if (style !== 'learned') { // somebody in the car may not be who they were: count what each of them has let slip
+    if (g.H.on && style !== 'learned') { const x = holding(g, style, open, r); if (x) return x; if (style === 'unaware') style = 'thoughtful'; if (style === 'thoughtful') { const id = reads(g, open, r); if (id) return id; } }
+    else if (style !== 'learned') { // somebody in the car may not be who they were: count what each of them has let slip
       const seen = g.watched = g.watched || {}; const O = g.D.config.over; const slips = id => g.P(id).flags.signs || 0;
       if (/^Night \d+: camp$/.test(s.title) && seen.day !== g.S.day) { // what a quiet evening or a slip says about each of them
         seen.day = g.S.day; seen.odds = seen.odds || {}; seen.slips = seen.slips || {};
@@ -86,6 +87,36 @@ function decide(g, style, r) {
   for (let k = 0; over() && k < 100; k++) lv[order[k % order.length]] = k < order.length ? 'half' : 'none';
   return lv;
 }
+// what somebody who thinks about it picks once nobody has slipped: a trusted friend at the bridge, nothing cruel, nothing reckless
+function reads(g, open, r) {
+  const bridge = g.S.node === g.D.map.goal; const list = bridge ? ['together', 'offer', 'thank', 'order', 'own', 'jam', ...(g.S.carCond >= 2 ? ['jump'] : [])] : SKILLED;
+  const best = list.map(id => open.find(c => c.id === id)).find(Boolean); if (best) return best.id;
+  const calm = open.filter(c => !BAD.includes(c.id) && !RISKY.includes(c.id)); return calm.length ? calm[Math.floor(r() * calm.length)].id : null;
+}
+// hold: how each manner looks after people. "thoughtful" acts on what it hears (two of the signs are always about somebody at 2 or less);
+// "unaware" never does; "cold" leaves people nothing; everybody else asks a companion about home now and then, and guesses at night
+function holding(g, style, open, r) {
+  const s = g.screen; const S = g.S; const has = id => open.some(c => c.id === id); const any = a => a[Math.floor(r() * a.length)]; const T = style === 'thoughtful'; const low = g.comps().filter(id => g.P(id).hold <= 2).sort((a, b) => g.P(a).hold - g.P(b).hold);
+  const cold = style === 'cold';
+  if (s.title === 'What you leave them') { if (has('who_' + g.left[0])) return any(open).id; if (!cold && has('food') && S.res.food >= 5) return 'food'; if (!cold && has('blankets') && style !== 'careful') return 'blankets'; if (!cold && has('monitor')) return 'monitor'; return 'done'; }
+  if (s.title === 'What you tell them') return cold ? 'silent' : style === 'kind' ? 'lie' : 'truth';
+  if (s.title === 'One too many') return any(open).id;
+  if (S.walk) { const known = open.find(c => c.hint && c.id.startsWith('say_')); if (cold) return 'let'; if (known) return known.id; if (has('bell')) return 'bell'; const right = 'say_' + S.walk.id; if (T && has(right) && r() < 0.6) return right; return any(open.filter(c => c.id !== 'let')).id; }
+  if (has('gate_all')) return T && low.length && g.P(low[0]).hold <= 0 ? 'gate_' + low[0] : has('gate_ask') ? 'gate_ask' : 'gate_all';
+  const no = open.find(c => c.id === 'name_no' || c.id === 'pen_no'); if (no) return no.id;
+  if (s.title.endsWith(': aside')) { const ids = g.comps().filter(id => has('aside_' + id)); const w = low.find(id => ids.includes(id) && (!g.P(id).flags.knows || S.items.coat && !S.wear || S.items.book)) || ids.find(id => !g.P(id).flags.knows); return w ? 'aside_' + w : has('back') ? 'back' : any(open).id; }
+  if (s.title === 'A word') return has('home') ? 'home' : has('coat') ? 'coat' : has('book') ? 'book' : 'nothing';
+  if (s.title === 'A warm hand') return any(open.filter(c => c.id !== 'back')).id;
+  if (s.title === 'The sled') return any(open.filter(c => c.id !== 'back')).id;
+  if (has('aside')) { if (style !== 'unaware' && !cold && S.asideDay !== S.day && (T || r() < 0.4) && g.comps().some(id => !g.P(id).flags.knows)) return 'aside'; open.splice(open.findIndex(c => c.id === 'aside'), 1); }
+  if (has('candle')) { if (T && low.length && g.P(low[0]).hold <= 1) return 'candle'; open.splice(open.findIndex(c => c.id === 'candle'), 1); }
+  if (has('check')) open.splice(open.findIndex(c => c.id === 'check'), 1);
+  if (has('tape')) { if (T && g.stormy()) return 'tape'; open.splice(open.findIndex(c => c.id === 'tape'), 1); }
+  for (const id of ['rider', 'monitor_off']) if (has(id)) open.splice(open.findIndex(c => c.id === id), 1);
+  const back = open.find(c => c.id.startsWith('fetch_')); if (back) { if (!cold && style !== 'unaware' && S.res.fuel >= 8 && S.hours - g.needHours() >= 8) return back.id; for (let i = open.length - 1; i >= 0; i--) if (open[i].id.startsWith('fetch_')) open.splice(i, 1); }
+  if (open.length === 1) return open[0].id;
+  return null;
+}
 const learned = {}; let learning = null;
 function learn(op, n) {
   const t = learned[op] = {};
@@ -106,12 +137,12 @@ function play(opening, seed, style, r, script, spy) {
 const crewOf = g => g.D.companions.map(c => c.id);
 const home = g => ['arrived', 'what_you_ate', 'save_a_seat', 'everybody_answers'].includes(g.screen.result); // you got there with nothing extra in the car, and nobody real was put out for good
 const carHome = g => home(g) || g.screen.result === 'you_stayed'; // the people in the car got there
-function cause(line) { if (/^Put out|^Left on the dock/.test(line)) return 'you sent them away'; if (/Starved/.test(line)) return 'hunger'; if (/^Died of/.test(line)) return 'untreated wound or fever'; if (/Walked off/.test(line)) return 'deserted'; return 'an event'; }
+function cause(line) { if (/^Put out|^Left on the dock/.test(line)) return 'you sent them away'; if (/Starved/.test(line)) return 'hunger'; if (/^Died of/.test(line)) return 'untreated wound or fever'; if (/walked to the sea/.test(line)) return 'the call'; if (/Walked off/.test(line)) return 'deserted'; return 'an event'; }
 
 if (!forks) for (const op of openings) {
   console.log(`\n== ${op}, ${runs} runs of each style`);
-  learn(op, 6000);
-  for (const style of ['careful', 'sensible', 'thoughtful', 'unaware', 'skilled', 'learned', 'kind', 'cold', 'random']) {
+  if (!process.env.QUICK) learn(op, 6000);
+  for (const style of ['careful', 'sensible', 'thoughtful', 'unaware', 'skilled', 'learned', 'kind', 'cold', 'random'].filter(x => !process.env.QUICK || x !== 'learned')) {
     const res = {}; const how = {}; let took = 0, back = 0, lossless = 0, all = 0, arrived = 0; const endings = {};
     for (let i = 1; i <= runs; i++) {
       let aboard = null; const seed = (i * 7919) >>> 0;

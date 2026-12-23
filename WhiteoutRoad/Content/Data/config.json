@@ -1,10 +1,10 @@
 {
   "version": 1,
   "title": "Whiteout Road",
-  "days": 3,
+  "days": 5,
   "start": {
     "res": {
-      "food": 6,
+      "food": 8,
       "water": 8,
       "fuel": 0,
       "med": 0,
@@ -56,6 +56,89 @@
       "id": "case",
       "label": "Vivian's case",
       "desc": "Locked. Takes 6 units of trunk space."
+    },
+    {
+      "id": "tape",
+      "label": "Bedtime tape",
+      "desc": "Somebody reading a story to a child. Playing it covers the wind for one day. It's wearing out.",
+      "strange": 1,
+      "uses": 4,
+      "found": [
+        "@you There's a tape in the player. It's somebody reading a bedtime story.",
+        "@us Leave it on. I can't hear the wind."
+      ]
+    },
+    {
+      "id": "bell",
+      "label": "Hand bell",
+      "desc": "An old school bell. It can call somebody back who is walking away. Everybody else hears it too.",
+      "strange": 1,
+      "uses": 3,
+      "found": [
+        "@you A school bell. Listen to that. You could hear it for miles.",
+        "@us So could everybody else."
+      ]
+    },
+    {
+      "id": "coat",
+      "label": "The dry coat",
+      "desc": "It never gets wet. Whoever wears it doesn't feel the cold, so asking them if they're cold tells you nothing.",
+      "strange": 1,
+      "found": [
+        "@you This coat was lying in the snow, and it's dry. It's warm.",
+        "@us Whose is it?"
+      ]
+    },
+    {
+      "id": "book",
+      "label": "Motel guest book",
+      "desc": "Write two names in it. Those two stay themselves. Whoever is next to them pays for it.",
+      "strange": 1,
+      "uses": 2,
+      "found": [
+        "@you It's a guest book from a motel. There are two lines left.",
+        "@us Everybody in it checked in. Nobody checked out."
+      ]
+    },
+    {
+      "id": "monitor",
+      "label": "Baby monitor",
+      "desc": "Two halves. Leave one with somebody, and you can hear them wherever you are.",
+      "strange": 1,
+      "found": [
+        "@you A baby monitor. Both halves. They still work.",
+        "@us Who needs that out here?"
+      ]
+    },
+    {
+      "id": "candle",
+      "label": "Altar candle",
+      "desc": "Burns for one night. Nobody loses themselves while it's lit. It can be seen from far away.",
+      "strange": 1,
+      "found": [
+        "@you A church candle. The wind goes quiet around it. Hold your hand there.",
+        "@us That isn't how candles work."
+      ]
+    },
+    {
+      "id": "sled",
+      "label": "Child's sled",
+      "desc": "Tie it behind the car, and one more person can come. They ride outside, in the wind.",
+      "strange": 1,
+      "found": [
+        "@you There's a sled in the back, and some rope. Somebody could ride on that.",
+        "@us In this wind?"
+      ]
+    },
+    {
+      "id": "dog",
+      "label": "The dog",
+      "desc": "Eats 1 food a night. Barks when somebody in the car is slipping away, or when they smell wrong.",
+      "strange": 1,
+      "found": [
+        "@you There's a dog in the back seat. Hey. Hey, you.",
+        "@us It's looking at us like we're late."
+      ]
     }
   ],
   "rations": {
@@ -82,8 +165,8 @@
         "hunger": 2
       }
     ],
-    "weakAt": 4,
-    "deathAt": 6,
+    "weakAt": 5,
+    "deathAt": 8,
     "notes": "# Hunger is checked at dawn. Weak people cannot scavenge or stand watch. Anyone given less than the best-fed person loses 1 bond.",
     "warn": {
       "full": [
@@ -171,7 +254,7 @@
   },
   "clock": {
     "on": 1,
-    "hours": 64,
+    "hours": 106,
     "drive": 2,
     "last": 2,
     "weather": {
@@ -192,19 +275,22 @@
       {
         "under": 1000,
         "text": [
-          "@harbor_radio Port Ansel harbor. There's ice on the pilings this morning. The ferry's still running."
+          "@harbor_radio This is Port Ansel. The ferry's still here, and we'll wait for you as long as we can. Don't let anybody walk off alone. If somebody comes to your car at night, ask them if they're cold. If they say no, keep your doors locked. I know how that sounds.",
+          "@other|random Who wouldn't be cold in this?",
+          "@us I don't know. I don't want to find out.",
+          "@alone Who wouldn't be cold in this?"
         ]
       },
       {
         "under": 50,
         "text": [
-          "@harbor_radio Port Ansel harbor. The ice is out to the first buoy. She's keeping a lane open."
+          "@harbor_radio Port Ansel harbor. The ice is getting close, but the ferry can still get out. Keep coming."
         ]
       },
       {
         "under": 28,
         "text": [
-          "@harbor_radio Port Ansel harbor. The lane's closing up behind her now. If you're coming, come."
+          "@harbor_radio Port Ansel harbor. The harbor's almost frozen over. If you're coming, come now."
         ]
       }
     ]
@@ -326,7 +412,7 @@
       "label": "Minivan",
       "seats": 4,
       "cargo": 56,
-      "fuel": 9,
+      "fuel": 12,
       "fuelMod": 0,
       "weatherProof": false,
       "items": [],
@@ -337,7 +423,7 @@
       "label": "Pickup",
       "seats": 3,
       "cargo": 66,
-      "fuel": 9,
+      "fuel": 12,
       "fuelMod": 0,
       "weatherProof": false,
       "items": [],
@@ -348,7 +434,7 @@
       "label": "Police cruiser",
       "seats": 3,
       "cargo": 46,
-      "fuel": 8,
+      "fuel": 11,
       "fuelMod": 0,
       "weatherProof": false,
       "items": [
@@ -361,7 +447,7 @@
       "label": "Snowplow",
       "seats": 2,
       "cargo": 50,
-      "fuel": 12,
+      "fuel": 16,
       "fuelMod": 1,
       "weatherProof": true,
       "items": [],
@@ -735,22 +821,60 @@
     "lastLegFuel": "# Fuel: {fuel}. The last leg takes {cost}.",
     "whoGoes": "# Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
     "beforeDark": [
-      {"if": {"dayMax": 1}, "text": [
-        "@us There's a little light left. We could look at one more place.",
-        "@other I'd sooner stop while we can still see each other.",
-        "@alone There's a little light left. I could look at one more place."
-      ]},
-      {"if": {"dayMin": 2, "dayMax": 2}, "text": [
-        "@other It gets dark earlier than it did yesterday. That's not me, is it?",
-        "@us No. So we go in somewhere now, or we don't go in.",
-        "@alone It's getting dark earlier than it did yesterday. In somewhere now, or not at all."
-      ]},
-      {"if": {"dayMin": 3}, "text": [
-        "@us This is the last light we get before the harbor.",
-        "@other Then let's be quick, or let's be asleep.",
-        "@alone This is the last light I get before the harbor."
-      ]},
-      "# Fuel: {fuel}. Whoever goes in will be worn out tonight."
+      {
+        "if": {
+          "dayMax": 1
+        },
+        "text": [
+          "@us There's a little light left. We could look at one more place.",
+          "@other I'd sooner stop while we can still see each other.",
+          "@alone There's a little light left. I could look at one more place."
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 2,
+          "dayMax": 2
+        },
+        "text": [
+          "@other It gets dark earlier than it did yesterday. That's not me, is it?",
+          "@us No. So we go in somewhere now, or we don't go in.",
+          "@alone It's getting dark earlier than it did yesterday. In somewhere now, or not at all."
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 5
+        },
+        "text": [
+          "@us This is the last light we get before the harbor.",
+          "@other Then let's be quick, or let's be asleep.",
+          "@alone This is the last light I get before the harbor."
+        ]
+      },
+      "# Fuel: {fuel}. Whoever goes in will be worn out tonight.",
+      {
+        "if": {
+          "dayMin": 3,
+          "dayMax": 3
+        },
+        "text": [
+          "@us There's still a bit of light. There might be something in there we can use.",
+          "@other|random There might be somebody in there, too.",
+          "@alone There's still a bit of light. I could take a look."
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 4,
+          "dayMax": 4
+        },
+        "text": [
+          "@us It'll be dark in an hour. Do we risk it?",
+          "@other|random We've risked worse for less.",
+          "@alone It'll be dark in an hour. Do I risk it?"
+        ]
+      }
     ],
     "nobodyGoes": [
       "@us Nobody's going in. Lock the doors. We'll watch it from here until the light goes.",
@@ -805,6 +929,21 @@
     ]
   },
   "speakers": {
+    "b_nurse": "Nurse",
+    "b_trucker": "Trucker",
+    "b_teacher": "Teacher",
+    "b_fisher": "Fisherman",
+    "b_bride": "Bride",
+    "b_inmate": "Man from the jail",
+    "b_mail": "Mailman",
+    "b_student": "Student",
+    "b_kid": "Child under the coat",
+    "crossing_woman": "Woman in the line",
+    "b_radio": "Man on the ham radio",
+    "b_home": "Old woman in bed 4",
+    "b_grower": "Woman with the lantern",
+    "b_groom": "Man in the road",
+    "b_boy": "Boy with the skates",
     "driver": "Man in the cab",
     "volunteer": "Volunteer",
     "farmer": "Farmer",
@@ -1306,5 +1445,424 @@
       }
     ],
     "returnedOdd": 0.75
+  },
+  "hold": {
+    "note": "How firmly everybody is still themselves, 0 to 4. on 0: the older rule (one over) is back. Rules: docs/roguelike.md",
+    "on": 1,
+    "max": 4,
+    "start": 3,
+    "startFor": {
+      "toby": 2
+    },
+    "keep": 3,
+    "findChance": 0.45,
+    "twist": 0.4,
+    "signsPerNight": 2,
+    "power": {
+      "early": "toby",
+      "check": "mara",
+      "drive": "walt",
+      "track": "dale",
+      "meal": "irene",
+      "calm": "vivian"
+    },
+    "matters": {
+      "tell": [
+        "@you Is anybody waiting for you at home?",
+        "@actor I hope so. I'd like to think somebody kept the light on."
+      ]
+    },
+    "dawn": {
+      "nightly": [
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "loud": 1,
+      "alone": 1,
+      "worn": 1,
+      "grief": 1,
+      "bad": 1,
+      "outside": 1,
+      "beside": 1,
+      "drink": 1,
+      "voice": 1,
+      "warm": 1,
+      "trust": 1,
+      "meal": 1,
+      "coat": 1,
+      "most": -2
+    },
+    "closed": {
+      "calm": 0.15,
+      "storm": 0.4,
+      "text": [
+        "@other|random|you Look over there. The storm's sitting right on top of that road.",
+        "@you I see it. That one's going to be bad."
+      ],
+      "through": "{actor} can drive it."
+    },
+    "drive": [
+      "@you Can you see anything at all?",
+      "@walt Nope. I did this route for twenty years. I don't need to see it.",
+      "@you Your hands are shaking.",
+      "@walt They do that. Let me drive."
+    ],
+    "meal": [
+      "@irene Everybody gets the same. Hot, and sitting down together. That's the rule.",
+      "@you Did you eat, Irene?",
+      "@irene I had mine while I was cooking."
+    ],
+    "early": [
+      {
+        "if": {},
+        "text": [
+          "@other It's {actor} next. I can tell when it's getting to somebody.",
+          "@you How can you tell?",
+          "@other Because it's been trying me every night."
+        ]
+      }
+    ],
+    "dog": {
+      "bark": [
+        "# The dog barks",
+        "@you What is it? What's it barking at?",
+        "@other|random It's barking at one of us."
+      ],
+      "gone": [
+        "@you Where's the dog?",
+        "@other|random|you There was nothing left to feed it. It must have gone in the night."
+      ]
+    },
+    "offer": [
+      "@you We can't keep all of this. Something has to stay here.",
+      "@other|random|you Then pick one we won't miss."
+    ],
+    "labels": {
+      "tape": {
+        "label": "Play the bedtime tape ({n} left)",
+        "hint": "Nobody in the car hears the wind today. The tape wears out."
+      },
+      "rider": {
+        "label": "Choose who rides on the sled",
+        "hint": "Whoever is out there hears the wind all day."
+      },
+      "monitorOff": {
+        "label": "Throw out the baby monitor",
+        "hint": "You won't hear them anymore. Nothing else can use it, either."
+      },
+      "candle": {
+        "label": "Light the altar candle",
+        "hint": "It lasts one night, and it can be seen from far away."
+      },
+      "check": {
+        "label": "Ask {who} to check on somebody",
+        "hint": "One person a night."
+      }
+    },
+    "tape": {
+      "text": [
+        "# \"Once there was a bear who couldn't sleep...\"",
+        "@other|random I know this one. Turn it up.",
+        "@alone I know this one."
+      ],
+      "last": [
+        "# \"Once there was a bear who...\"",
+        "@you It's chewed up. That's it. That was the last time."
+      ]
+    },
+    "monitor": {
+      "off": [
+        "@you I'm sorry, {left}. I can't listen to this anymore."
+      ],
+      "quiet": [
+        "@you The baby monitor's gone quiet. There isn't even any breathing."
+      ],
+      "well": [
+        "@left Hello? Are you there? I found a barn. I'm all right. I'm freezing, but I'm all right.",
+        "@you I hear you, {left}. Keep moving."
+      ],
+      "low": [
+        "@left Are you there? I keep forgetting which way I was walking.",
+        "@you Go toward the road. Stay near the road, {left}.",
+        "@left Somebody's singing out here. It's nice."
+      ],
+      "gone": [
+        "@left You can stop driving now.",
+        "@you {left}? Is that you?",
+        "@left Everybody's down here. We're all waiting. You can stop.",
+        "@other|random That isn't {left}. Turn it off."
+      ]
+    },
+    "candle": [
+      "@you That's better. Listen. The wind's gone.",
+      "@other|random I'd forgotten what quiet sounds like."
+    ],
+    "sled": {
+      "who": [
+        "@you Somebody has to ride on the sled today. Who's it going to be?"
+      ],
+      "text": [
+        "@you {actor}, you're on the sled.",
+        "@actor All day? In that wind?",
+        "@you I'll stop if you shout."
+      ]
+    },
+    "check": {
+      "who": [
+        "@mara I'll need to hold their hand for a minute. Who are you worried about?"
+      ],
+      "fine": [
+        "@mara Are you cold, {actor}?",
+        "@actor Of course I'm cold.",
+        "@mara Good. {actor}'s fine."
+      ],
+      "slipping": [
+        "@mara Are you cold, {actor}?",
+        "@actor I guess so. Not as much as yesterday.",
+        "@mara {actor}'s slipping. Somebody should sit with them tonight."
+      ],
+      "gone": [
+        "@mara Are you cold, {actor}?",
+        "@actor No.",
+        "@mara It's the middle of winter, and those hands are warm. Don't let {actor} out of your sight tonight."
+      ]
+    },
+    "left": {
+      "start": 2,
+      "food": 2,
+      "truth": 1,
+      "lie": 2,
+      "blame": 0.5,
+      "freeze": 0.35,
+      "nightly": [
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "lieDay": 4,
+      "intro": [
+        "@you That's everybody I've got room for. {names}. They're just standing there, watching us.",
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@other|random Give them something. We can't just drive off."
+          ]
+        }
+      ],
+      "foodText": [
+        "@you Take these. Eat one tonight. Don't save them.",
+        "@left Thank you."
+      ],
+      "blanketsText": [
+        "@you Take the blankets. Stay close together, and stay awake.",
+        "@left What are you going to use?",
+        "@you The car."
+      ],
+      "monitorWho": [
+        "@you Who should have the other half of this?"
+      ],
+      "monitorText": [
+        "@you Keep this with you. If you talk, I'll hear it.",
+        "@left And if you don't answer?",
+        "@you I'll answer."
+      ],
+      "nothingText": [
+        "@left You're not giving us anything?",
+        "@you I can't. I'm sorry."
+      ],
+      "ask": [
+        "@left So you're coming back, right?"
+      ],
+      "truthText": [
+        "@you There's no room. I'm sorry. Start walking, and stay on the road. The ferry's at Port Ansel.",
+        "@left Okay. At least you said it."
+      ],
+      "lieText": [
+        "@you We'll come back for you. Stay right here.",
+        "@left Okay. We'll be right here."
+      ],
+      "silentText": [
+        "@left You could at least say something."
+      ],
+      "blameText": [
+        "@actor You could've told them something kinder than that.",
+        "@you It was true."
+      ],
+      "calmText": [
+        "@vivian Listen to me. You're going to walk, and you're going to talk the whole way, and you're going to get there. I've seen people do it.",
+        "@left Have you?",
+        "@vivian Of course I have."
+      ],
+      "lieLater": [
+        "@actor You told them we'd come back.",
+        "@you I know what I told them.",
+        "@actor They're still there. They're still waiting, because you said so."
+      ]
+    },
+    "signs": {
+      "2": [
+        [
+          "@you What's that song?",
+          "@actor What song?"
+        ],
+        [
+          "@other|random|you You were humming in your sleep.",
+          "@actor I don't hum."
+        ],
+        [
+          "@actor It's kind of pretty, isn't it? The wind.",
+          "@you No."
+        ],
+        [
+          "@you You've been looking out of that window for an hour.",
+          "@actor Have I? It felt like a minute."
+        ],
+        [
+          "@actor Which way's the sea from here?",
+          "@you Why?",
+          "@actor I just wondered."
+        ]
+      ],
+      "1": [
+        [
+          "@you Where are your gloves?",
+          "@actor I took them off. I was warm."
+        ],
+        [
+          "@actor I gave my blanket to somebody.",
+          "@you To who?",
+          "@actor I don't know. They were standing outside."
+        ],
+        [
+          "@you {actor}. {actor}! I've said your name four times.",
+          "@actor Sorry. I was listening."
+        ],
+        [
+          "@actor We'd get there faster if we walked.",
+          "@you Get where?",
+          "@actor Down there. Where everybody's going."
+        ],
+        [
+          "@other|random|you Your coat's open. It's ten below.",
+          "@actor It's a nice night."
+        ]
+      ],
+      "0": [
+        [
+          "@actor They're all waiting for us.",
+          "@you Who is?",
+          "@actor Everybody."
+        ],
+        [
+          "@you Come away from the door.",
+          "@actor I'm only going to look.",
+          "@you Come away from the door, {actor}."
+        ],
+        [
+          "@actor You should take your boots off. You'll hear it better."
+        ]
+      ]
+    },
+    "walk": {
+      "title": "{actor} gets up",
+      "tries": 2,
+      "missed": 0.5,
+      "nameChance": 0.45,
+      "missedText": [
+        "@you Where's {actor}?",
+        "@other|random|you There's one set of tracks. They go straight down toward the sea. No gloves. No boots.",
+        "@you Why didn't anybody wake up?"
+      ],
+      "text": [
+        "@you {actor}? Where are you going?",
+        "@actor Down to the water. It's all right. Go back to sleep.",
+        "@you You're not wearing any shoes."
+      ],
+      "line": "Got up in the night and walked to the sea, day {day}.",
+      "told": "{actor} told you what matters most.",
+      "name": "Shout \"{actor}! Look at me!\"",
+      "nameBack": [
+        "@you {actor}! Look at me! It's me!",
+        "@actor It's... what are you shouting for? Why am I outside?",
+        "@you Come on. Come back in. I've got you."
+      ],
+      "doubt": 0.35,
+      "notYou": [
+        [
+          "@actor Who are you, again?",
+          "@you It's me. You know me!",
+          "@actor No. I don't think I do."
+        ],
+        [
+          "@actor You keep saying that. You never once asked me anything before tonight.",
+          "@you I'm asking now. Please."
+        ]
+      ],
+      "wrong": [
+        [
+          "@actor That isn't mine. You're thinking of somebody else.",
+          "@you Wait. Wait! Let me try again!"
+        ],
+        [
+          "@actor You don't know me at all, do you?"
+        ]
+      ],
+      "lost": [
+        "@you {actor}! {actor}!",
+        "@other|random|you I can't see them anymore."
+      ],
+      "bell": {
+        "label": "Ring the hand bell ({n} left)",
+        "hint": "It always works. Everybody for miles will know where you are.",
+        "text": [
+          "# The bell",
+          "@actor What? I'm up! I'm up! Is school... where are my shoes?",
+          "@you Get back in the car. Quick. Somebody else will have heard that."
+        ]
+      },
+      "grab": {
+        "label": "Grab them and hold on",
+        "hint": "It may not work, and they won't forgive you for it.",
+        "chance": 0.5,
+        "text": [
+          "@actor Let go of me! Let go!",
+          "@you No. Fight all you want. I'm not letting go.",
+          "@actor You broke my finger. Why am I... where are we?"
+        ],
+        "lost": [
+          "@actor Let go.",
+          "@you No!",
+          "@other|random|you They pulled right out of the coat. They're gone. You're holding an empty coat."
+        ]
+      },
+      "let": {
+        "label": "Let them go",
+        "text": [
+          "@you Goodbye, {actor}.",
+          "@actor I'll save you a place."
+        ]
+      }
+    },
+    "fetch": {
+      "fuel": 2,
+      "hours": 4,
+      "heard": "You heard on the baby monitor where they are.",
+      "tracks": "Dale has found their tracks. Somebody else may have found them first."
+    },
+    "end": {
+      "frozen": "Froze the first night. You kept the blankets.",
+      "wronged": "There was nothing wrong with them.",
+      "right": "The Sleeper already had them.",
+      "ferry": "Got to the ferry without you.",
+      "ice": "Seen at dawn, standing on the ice with the others.",
+      "aboard": "Rode with you all the way, and walked off the ferry onto the ice."
+    }
   }
 }

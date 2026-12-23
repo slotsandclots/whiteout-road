@@ -2,15 +2,16 @@
 // that no event names a companion, and that spoken lines will get the right voice.
 // Usage: node reference/validate_events.js
 'use strict';
-const path = require('path'); const { Game, loadData } = require('./engine.js');
+const path = require('path'); const { Game, loadData, allBuilt } = require('./engine.js');
 const data = loadData(path.join(__dirname, '..', 'data')); const errs = [];
+const built = allBuilt(data); data.events = [...data.events, ...built]; // every part with every other part it can meet
 const ids = list => data.config[list].map(x => x.id);
-const DECKS = ['stop', 'road', 'night', 'special'];
+const DECKS = ['stop', 'road', 'night', 'twist', 'special'];
 const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'noItem', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'notStop', 'ledgerMax',
-  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'left', 'notLeft', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret'];
-const FX = { res: ['res', 'n'], hours: ['n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], loseItem: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], unflag: [], fate: ['ending', 'line'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], putOut: ['who', 'line'], join: ['who'], leave: ['who'], lost: ['who'], stay: [], next: ['event'], offLedger: ['name'] };
+  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'left', 'notLeft', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret', 'actorHoldMin', 'actorHoldMax', 'actorKnows', 'actorSaysCold', 'actorWears', 'actorInBook', 'coatFree', 'uses', 'anyHoldMax', 'walkedMin'];
+const FX = { res: ['res', 'n'], hours: ['n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], loseItem: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], unflag: [], fate: ['ending', 'line'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], putOut: ['who', 'line'], join: ['who'], leave: ['who'], lost: ['who'], stay: [], next: ['event'], offLedger: ['name'], hold: ['who', 'n'], wear: ['who'], write: ['who'], use: ['item'] };
 const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
-const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'recalls', 'answers', 'roll', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
+const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'recalls', 'home', 'answers', 'roll', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
 const keys = (o, allowed, where) => { for (const k of Object.keys(o)) if (!allowed.includes(k)) errs.push(`${where}: unknown key "${k}"`); };
 // flags set by the engine itself, by an event, or by an opening
 const setFlags = new Set(['oneShort', 'leftAtGate', 'saidAll', 'hosted', 'case', 'caseLeft']); const marks = new Set(); // a mark sets the flag of the same name
@@ -27,6 +28,7 @@ const cond = (c, w) => { for (const [k, v] of Object.entries(c || {})) {
   if (k === 'markBefore') for (const x of v) if (!marks.has(x)) errs.push(`${w}: nothing marks "${x}"`);
   if ((k === 'item' || k === 'noItem') && !ids('items').includes(v)) errs.push(`${w}: item ${v}`);
   if (k === 'res' || k === 'resMax') for (const r of Object.keys(v)) if (!ids('resources').includes(r)) errs.push(`${w}: resource ${r}`);
+  if (k === 'uses') for (const x of Object.keys(v)) if (!ids('items').includes(x)) errs.push(`${w}: item ${x}`);
   if (k === 'camp') for (const x of v) if (!ids('camps').includes(x)) errs.push(`${w}: camp ${x}`);
   if (k === 'weather') for (const x of v) if (!ids('weather').includes(x)) errs.push(`${w}: weather ${x}`);
   if ((k === 'flag' || k === 'noFlag') && !setFlags.has(v)) errs.push(`${w}: flag "${v}" is never set`);
@@ -56,7 +58,8 @@ const text = (t, w, silent) => {
   if ((t.match(/"/g) || []).length % 2) errs.push(`${w}: unbalanced quotes`);
 };
 {
-  const names = data.map.nodes.flatMap(n => [n, ...(n.places || [])]).map(n => n.name);
+  const names = [...data.map.nodes, ...data.map.places].map(n => n.name);
+  for (const p of data.map.places) if (data.map.places.filter(q => q.id === p.id).length > 1 || !data.map.gen.fuel[p.type]) errs.push(`place ${p.id}: used twice, or no fuel for its type`);
   for (const n of data.map.sides) {
     const w = 'side ' + n.name; keys(n, ['name', 'type', 'shape', 'desc', 'hint'], w); text(n.desc, w); if (!n.hint) errs.push(`${w}: no hint`); if (!n.shape) errs.push(`${w}: no shape`);
     if (names.includes(n.name)) errs.push(`${w}: used twice`); names.push(n.name);
@@ -113,6 +116,13 @@ for (const id of Object.keys(data.openings)) { const o = data.openings[id], crew
     for (const e of c.epilogues) said(e.text, `${id} ${c.id} ${e.id}`, all); for (const k of c.secret ? ['find', 'truth', 'expose', 'kept', 'told'] : []) said(c.secret[k], `${id} ${c.id} secret ${k}`, all); }
   for (const [k, v] of [['survivors.intro', o.survivors.intro], ['survivors.after', o.survivors.after], ['carReveal', o.carReveal], ['salvage.intro', o.salvage.intro], ['salvage.lurch', o.salvage.lurch], ['boarding.intro', o.boarding.intro], ['boarding.full', o.boarding.full],
     ...(o.dilemma ? [['dilemma', o.dilemma.text], ...o.dilemma.choices.map(x => ['dilemma ' + x.id, x.text])] : []), ...(o.loads || []).map(x => ['load ' + x.id, x.text]), ...o.salvage.options.map(x => ['salvage ' + x.id, x.text]), ...Object.entries(o.lastLook).map(([q, x]) => ['lastLook ' + q, x])]) said(v, `${id} ${k}`, all); }
+{ // hold (config.json): every spoken text in it, the finds, and what each companion would come back for
+  const H = data.config.hold; const people = data.companions.map(c => c.id); const isLine = x => typeof x === 'string' && /^[@#{]/.test(x);
+  const walk = (x, w) => { if (Array.isArray(x)) { if (x.some(isLine) || x.some(y => y && y.text)) said(x, w, people); else x.forEach((y, i) => walk(y, `${w} ${i}`)); } else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) walk(y, `${w} ${k}`); };
+  walk(H, 'hold'); for (const id of Object.values(H.power)) if (!people.includes(id)) errs.push(`hold power: no "${id}"`);
+  for (const i of data.config.items) if (i.strange) said(i.found, `item ${i.id}`);
+  for (const c of data.companions) { const M = c.matters; if (!M || !M.label) { errs.push(`${c.id}: no "matters"`); continue; } said(M.tell, `${c.id} matters`, people); said(M.back, `${c.id} back`, people); if (M.label.includes(c.short)) errs.push(`${c.id}: the label gives away whose it is`); }
+}
 for (const s of data.config.over.signs) { text(s.text, `sign ${s.id}`); for (const n of [...(s.not || []), ...(s.only || [])]) if (!data.companions.some(c => c.id === n) && !Object.values(data.openings).some(o => (o.crew || []).some(c => c.id === n))) errs.push(`sign ${s.id}: not "${n}"`); }
 for (const o of Object.keys(data.openings)) if (!data.ending.over.found[o]) errs.push(`ending.json over.found: nothing for ${o}`);
 for (const p of [...data.ending.player, ...data.ending.bad]) cond(p.if, 'ending.json');
@@ -120,4 +130,4 @@ for (const c of data.companions) if (c.secret) for (const k of ['find', 'truth',
 for (const id of Object.keys(data.openings)) for (const c of new Game(data, 1, id).D.crew) if (!c.stayed) errs.push(`${id} ${c.id}: no "stayed" line`);
 for (const h of data.ending.helpers) if (!setFlags.has(h.flag)) errs.push(`ending.json helpers: nothing sets "${h.flag}"`);
 for (const m of marks) if (!data.ending.helpers.some(h => h.flag === m) && !data.events.some(e => (e.answers || []).some(a => a.mark === m) || JSON.stringify(e).includes(`"op":"came","id":"${m}"`))) errs.push(`mark "${m}" is never answered`);
-errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : `events OK (${data.events.length})`); process.exit(errs.length ? 1 : 0);
+errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : `events OK (${data.events.length - built.length}, and ${built.length} built from parts)`); process.exit(errs.length ? 1 : 0);

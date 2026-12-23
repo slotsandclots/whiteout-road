@@ -559,7 +559,7 @@
         "label": "Listen to the soldier's set",
         "cost": 1,
         "text": [
-          "@radio All units withdraw to the harbor. The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
+          "@radio All units withdraw to the harbor. The last ferry will leave Port Ansel at dawn, six days from now. The following stops on the coast road have fuel.",
           "@you So it's true. Somebody write those stops down."
         ],
         "fx": [

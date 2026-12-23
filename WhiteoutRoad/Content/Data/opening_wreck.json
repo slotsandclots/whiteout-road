@@ -3,35 +3,40 @@
   "title": "The Wreck",
   "stage": "bus_wreck",
   "cinematic": [
-    "@toby Is it always like this up here?",
-    "@irene Forty winters, hon. No. Not like this.",
-    "@dale He's going too fast.",
+    "@toby What's that mountain?",
+    "@dale Where?",
+    "@toby There. Behind the snow.",
+    "@dale There's no mountain that way, kid. That's the coast.",
     "@walt Hold on! Everybody, hold on!",
     "@mara Hey. You, in the belt. Can you feel your hands? Good. Then unclip it, and come on."
   ],
   "firstClick": "Look around",
   "survivors": {
     "intro": [
-      "@you Seven of us, with the driver. Out of eleven.",
-      "@irene I've been along the seats. Five that won't wake up.",
-      "@you Five and seven. That's twelve.",
-      "@irene Then I've done one twice. It's dark, hon."
+      "@mara Is that everybody?",
+      "@dale Everybody who made it.",
+      "@toby Where's the lady in the green coat going?",
+      "@you Ma'am? Ma'am! Are you hurt?",
+      "@mara She's in shock. Ma'am! Come back!",
+      "@irene She's not even shivering.",
+      "@toby What's over there?",
+      "@dale Nothing. It's just woods, all the way to the coast."
     ],
     "after": [
-      "@you Those headlights haven't moved. The engine's running. That's a car."
+      "@you I don't see anybody. But the engine's running. Come on."
     ]
   },
   "carReveal": [
-    "@you It runs. The keys are in it. It won't take all of us.",
-    "@dale There's one ferry left. Port Ansel, four days from now. Miss it, and that's it.",
+    "@you Nobody's coming back for this. The keys are in it. But we won't all fit.",
+    "@dale Then some of us are walking. And the last ferry goes in four days.",
     "# {carDesc}"
   ],
   "salvage": {
     "actions": 5,
     "lurchAfter": 3,
     "intro": [
-      "@mara The bus is moving.",
-      "@you Then we take what we can, and we're quick."
+      "@mara The bus is sliding! It's going to go over!",
+      "@you Walt's still in there. So is everything we've got. Move!"
     ],
     "lurch": [
       "@dale She's going! The nose is over the edge!",
@@ -43,7 +48,7 @@
         "label": "Search the luggage hold",
         "cost": 1,
         "text": [
-          "@you Tins. Crackers. That's a child's lunchbox. Take it."
+          "@you Canned food. Crackers. This is a kid's lunchbox. Take it all."
         ],
         "fx": [
           {
@@ -63,8 +68,8 @@
         "label": "Pull the driver free",
         "cost": 2,
         "text": [
-          "@you On three. It's going to hurt.",
-          "@walt Just do it. Do it! Ah! Oh, that's my legs. Those are my legs. Thank you."
+          "@you I'm going to pull on three. It's going to hurt.",
+          "@walt Just do it. Do it! Ah! My legs! Okay. Okay, I'm out. Thank you."
         ],
         "frees": "walt",
         "fx": []
@@ -74,7 +79,7 @@
         "label": "Grab the first-aid kit",
         "cost": 1,
         "text": [
-          "@you First-aid box. It's still clipped by the door. Nobody's touched it."
+          "@you Got the first-aid kit. It's full."
         ],
         "fx": [
           {
@@ -89,7 +94,7 @@
         "label": "Break open the relief crate",
         "cost": 1,
         "text": [
-          "@you \"Evac supply.\" One more kick. There. Water, and ration bars."
+          "@you This crate's from the evacuation. It's water and ration bars."
         ],
         "fx": [
           {
@@ -109,7 +114,7 @@
         "label": "Siphon the bus tank",
         "cost": 1,
         "text": [
-          "@you Ugh. Gas. It's coming. Hold the can still."
+          "@you It's coming. Hold the can still, I don't want to lose any."
         ],
         "fx": [
           {
@@ -124,7 +129,7 @@
         "label": "Strip the blankets and the tool locker",
         "cost": 1,
         "text": [
-          "@you Blankets. Jack handle. Wire, tape. That'll all fit under my arm."
+          "@you Blankets, a jack, some wire. We can use all of this."
         ],
         "fx": [
           {
@@ -143,8 +148,8 @@
         "label": "Try the driver's radio",
         "cost": 1,
         "text": [
-          "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
-          "@you So it's true. Somebody write those stops down."
+          "@radio The last ferry will leave Port Ansel at dawn, six days from now. The following stops on the coast road have fuel.",
+          "@you Okay. There's gas on the way. Somebody write down those stops."
         ],
         "fx": [
           {
@@ -159,28 +164,30 @@
       }
     ],
     "timeUp": [
-      "@you That's it. Leave it. She's going!"
+      "@you Leave it! Get out of there! She's going over!"
     ]
   },
   "boarding": {
     "intro": [
-      "@you One at a time. Mind the slope."
+      "@you One at a time. Watch the slope."
     ],
     "board": "Get in.",
     "refuse": "There's no room.",
     "full": [
-      "@you That's it. That's every seat. I'm sorry."
+      "@you That's every seat. There's no more room. I'm sorry."
     ],
     "caseChoice": {
       "take": "Get in. Bring the case.",
       "leave": "You can come. The case stays.",
       "refuse": "There's no room.",
       "takeText": [
-        "@you It weighs a ton. That's a week's water, that case.",
+        "@you This weighs a ton. We could've carried water instead.",
         "@vivian You won't regret it."
       ],
       "leaveText": [
-        "@vivian I'll put it here. Gently. Please don't speak to me for a while."
+        "@vivian Do you have any idea what you're making me leave here?",
+        "@you No. What's in it?",
+        "@vivian Nothing you'd believe."
       ]
     },
     "swapKeep": "{inside} stays. {outside} doesn't come.",
@@ -188,14 +195,14 @@
   },
   "lastLook": {
     "someone": [
-      "@you Don't look in the mirror.",
-      "@you They're still standing there. {names}. They're just standing there."
+      "@you They're still standing there. {names}. They'll have to walk. The same way we're going."
     ],
     "noone": [
-      "@you There goes the bus. We got everybody. Everybody who was left."
+      "@you That's all of us. Look, in the trees. She's still walking."
     ],
     "alone": [
-      "@you I can still see them. {names}. All right. Just drive."
+      "@you They're still standing there. {names}. I had room. I could go back.",
+      "@you No. Just drive."
     ]
   }
 }
