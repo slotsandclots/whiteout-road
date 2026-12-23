@@ -10,7 +10,7 @@
 #include <cstdio>
 #include <set>
 bool gLog=true; bool gLow=false;
-const FVector FVector::ZeroVector; const FRotator FRotator::ZeroRotator; const FVector2D FVector2D::ZeroVector; const FLinearColor FLinearColor::White(1,1,1); const FAttachmentTransformRules FAttachmentTransformRules::KeepRelativeTransform{0}; const FAttachmentTransformRules FAttachmentTransformRules::KeepWorldTransform{1};
+const FVector FVector::ZeroVector; const FVector FVector::OneVector(1,1,1); const FRotator FRotator::ZeroRotator; const FVector2D FVector2D::ZeroVector; const FLinearColor FLinearColor::White(1,1,1); const FAttachmentTransformRules FAttachmentTransformRules::KeepRelativeTransform{0}; const FAttachmentTransformRules FAttachmentTransformRules::KeepWorldTransform{1};
 FString FPaths::ProjectContentDir(){return L"/home/claude/whiteout-road/WhiteoutRoad/Content";}
 static std::string N(const std::wstring&w){return std::string(w.begin(),w.end());}
 template<> UStaticMesh* LoadObject<UStaticMesh>(void*,const TCHAR*n,void*,int){if(wcsstr(n,L"/Own/"))return nullptr; auto*m=new UStaticMesh; bool p=wcsstr(n,L"vehicle04"),t=wcsstr(n,L"vehicle11");m->B.Min=FVector(-245,-95,0);m->B.Max=FVector(245,95,p?190:t?330:175);return m;}

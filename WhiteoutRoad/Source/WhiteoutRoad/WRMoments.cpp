@@ -65,6 +65,9 @@ struct FMoPlayer
 	TArray<FMoProp> Props;
 	FVector2D At = FVector2D::ZeroVector;
 	float Z = 0.f, Yaw = 0.f, ClipSpeed = 130.f, Phase = 0.f, Gone = 0.f;
+	/** A walk of their own instead of the pack's, played by distance, and how far it takes them each time round. */
+	FMoMove Gait;
+	float Stride = 100.f;
 	/** On show from, and until. Somebody of the party goes back to where the rules have them. */
 	float From = -1.e6f, Until = 1.e6f;
 	/** Until MoLast: they stay for as long as the scene lasts, however long its words take, and are gone after it. */
@@ -320,11 +323,13 @@ namespace
 				St.HoldWeight = 1.f - MoEase((T - WasEnd + 0.6f) / 0.6f);
 			}
 		}
-		if (bRun && Pace > 0.f && Run.IsValid())
+		const FMoMove& Own = P.Gait.IsValid() ? P.Gait : Run;
+		if ((bRun || P.Gait.IsValid()) && Pace > 0.f && Own.IsValid())
 		{
-			const float Stride = FMath::Fmod(Gone, MoRunStride) / MoRunStride * Run->Length, Much = FMath::SmoothStep(0.f, 0.6f, Pace);
-			if (Act && Act->T > Set && St.MoveWeight > 0.f) { St.Hold = Run; St.bHoldMirror = false; St.bHoldOnce = false; St.HoldTime = Stride; St.HoldWeight = Much; } // it begins while they still run: out of the run, not after it
-			else { St.Move = Run; St.bMirror = false; St.MoveTime = Stride; St.MoveWeight = Much; Doing = nullptr; }
+			const float Long = P.Gait.IsValid() ? FMath::Max(1.f, P.Stride) : MoRunStride;
+			const float Stride = FMath::Fmod(Gone, Long) / Long * Own->Length, Much = FMath::SmoothStep(0.f, 0.6f, Pace);
+			if (Act && Act->T > Set && St.MoveWeight > 0.f) { St.Hold = Own; St.bHoldMirror = false; St.bHoldOnce = false; St.HoldTime = Stride; St.HoldWeight = Much; } // it begins while they still run: out of the run, not after it
+			else { St.Move = Own; St.bMirror = false; St.MoveTime = Stride; St.MoveWeight = Much; Doing = nullptr; }
 		}
 		return Doing;
 	}
@@ -549,6 +554,7 @@ void AWRDirector::GiveBack(FMoPlayer& P)
 {
 	if (P.Who.IsEmpty() || P.bGivenBack) { return; }
 	P.bGivenBack = true;
+	BareFeet(P, false);
 	if (USkeletalMeshComponent* Base = P.Base.Get())
 	{
 		TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
@@ -3291,6 +3297,7 @@ void AWRDirector::BoxOutcome(FWRSequence& S, const FVector& C, const FString& Ch
 }
 
 #include "WRNights.inl"
+#include "WRSleeper.inl"
 #include "WRStops.inl"
 #include "WRBridge.inl"
 

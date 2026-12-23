@@ -697,7 +697,9 @@ void UWRGame::WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then
 		TArray<FString> Notes;
 		Lose(Id, Notes);
 		Paras.Append(Say(W[TEXT("missedText")], AboutCtx(Id)));
-		Cont(Scene(WalkTitle(Id), TEXT("campfire"), Paras, TEXT("vignette")), Then);
+		FWRScreen Out = Scene(WalkTitle(Id), TEXT("campfire"), Paras, TEXT("vignette"));
+		Out.Act = TEXT("h_walk/missed"); Out.ActWho = Id; Out.LeadParas = Lead.Num();
+		Cont(Out, Then);
 		return;
 	}
 	// what would bring them back is one of these; the others are what somebody else would come back for
@@ -711,15 +713,16 @@ void UWRGame::WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then
 		for (int32 i = WalkSay.Num() - 1; i > 0; --i) { WalkSay.Swap(i, FMath::FloorToInt32(Mulberry(SnowState) * (i + 1))); }
 	}
 	Paras.Append(Say(W[TEXT("text")], AboutCtx(Id)));
-	WalkScreen(Paras, Then);
+	WalkScreen(Paras, Then, Lead.Num());
 }
-void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then)
+void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then, int32 LeadParas)
 {
 	const FWRJ& W = HoldJ()[TEXT("walk")];
 	const FString Id = WalkId;
 	FWRCtx Name;
 	Name.Actor = Id;
 	FWRScreen S = Scene(WalkTitle(Id), TEXT("campfire"), Paras, TEXT("scene"));
+	S.Act = WalkLeft < W[TEXT("tries")].I() ? TEXT("h_walk/again") : TEXT("h_walk"); S.ActWho = Id; S.LeadParas = LeadParas;
 	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, D->Companions.FindId(X)[TEXT("matters")][TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
 	if (!CompJ(Id)[TEXT("matters")].Truthy()) { S.Choices.Add(Choice(TEXT("name"), Fmt(W[TEXT("name")].S(), Name), TEXT("It only helps if they trust you."))); }
 	if (Items.Contains(TEXT("bell")))
@@ -736,34 +739,35 @@ void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then)
 		const FString Ch = In.Id;
 		FWRPerson& Pn = P(Id);
 		const FWRCtx About = AboutCtx(Id);
-		const auto End = [this, Id, Then](const TArray<FString>& Lines, const TArray<FString>& Notes)
+		const auto End = [this, Id, Then](const TCHAR* How, const TArray<FString>& Lines, const TArray<FString>& Notes)
 		{
 			WalkId.Reset(); WalkSay.Reset();
 			FWRScreen Out = Scene(WalkTitle(Id), TEXT("campfire"), Lines, TEXT("scene"));
 			Out.Notes = Notes;
+			Out.Act = FString(TEXT("h_walk/")) + How; Out.ActWho = Id;
 			Cont(Out, Then);
 		};
-		const auto Back = [this, &Pn, &End, Id](int32 Hold, int32 Bond, const TArray<FString>& Lines)
+		const auto Back = [this, &Pn, &End, Id](const TCHAR* How, int32 Hold, int32 Bond, const TArray<FString>& Lines)
 		{
 			Pn.Hold = Hold; Pn.bTired = true; Pn.bTiredNight = true;
 			TArray<FString> Notes;
 			BondBy(Id, Bond, Notes);
-			End(Lines, Notes);
+			End(How, Lines, Notes);
 		};
 		TArray<FString> Notes;
-		if (Ch == TEXT("let")) { Lose(Id, Notes); End(Say(W2[TEXT("let")][TEXT("text")], About), Notes); return; }
+		if (Ch == TEXT("let")) { Lose(Id, Notes); End(TEXT("let"), Say(W2[TEXT("let")][TEXT("text")], About), Notes); return; }
 		if (Ch == TEXT("bell"))
 		{
 			Flags.Add(TEXT("marked"));
 			ApplyOne(WRHFx(TEXT("use"), TEXT("item"), WRHStr(TEXT("bell"))), FWRCtx(), Notes);
-			Back(2, 0, Say(W2[TEXT("bell")][TEXT("text")], About));
+			Back(TEXT("bell"), 2, 0, Say(W2[TEXT("bell")][TEXT("text")], About));
 			return;
 		}
 		if (Ch == TEXT("grab"))
 		{
-			if (Mulberry(SnowState) < W2[TEXT("grab")][TEXT("chance")].N()) { Back(1, -1, Say(W2[TEXT("grab")][TEXT("text")], About)); return; }
+			if (Mulberry(SnowState) < W2[TEXT("grab")][TEXT("chance")].N()) { Back(TEXT("grab"), 1, -1, Say(W2[TEXT("grab")][TEXT("text")], About)); return; }
 			Lose(Id, Notes);
-			End(Say(W2[TEXT("grab")][TEXT("lost")], About), Notes);
+			End(TEXT("torn"), Say(W2[TEXT("grab")][TEXT("lost")], About), Notes);
 			return;
 		}
 		const bool bName = Ch == TEXT("name"), bRight = Ch == TEXT("say_") + Id;
@@ -772,7 +776,7 @@ void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then)
 		{
 			FWRCtx Own = About;
 			Own.Own = Id;
-			Back(3, 1, Say(bName ? W2[TEXT("nameBack")] : CompJ(Id)[TEXT("matters")][TEXT("back")], Own));
+			Back(bName ? TEXT("name") : TEXT("back"), 3, 1, Say(bName ? W2[TEXT("nameBack")] : CompJ(Id)[TEXT("matters")][TEXT("back")], Own));
 			return;
 		}
 		WalkLeft -= 1;
@@ -782,7 +786,7 @@ void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then)
 		if (WalkLeft > 0) { WalkScreen(Lines, Then); return; }
 		Lose(Id, Notes);
 		Lines.Append(Say(W2[TEXT("lost")], About));
-		End(Lines, Notes);
+		End(TEXT("lost"), Lines, Notes);
 	});
 }
 

@@ -934,6 +934,7 @@ bool AWRDirector::ShowsEnding() const { return PropsEvent.StartsWith(TEXT("endin
 bool AWRDirector::PropsAreOld() const
 {
 	if (PropsEvent.IsEmpty() || ShowsEnding()) { return false; }
+	if (!Game->GetScreen().Act.IsEmpty()) { return PropsEvent != TEXT("h_walk"); } // acted, but no event
 	return !Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent;
 }
 

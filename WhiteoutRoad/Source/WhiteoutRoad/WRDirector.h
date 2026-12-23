@@ -730,6 +730,13 @@ private:
 	USceneComponent* AddDog(const FVector& At, float Yaw, bool bLies = false);
 	/** Whose voice it is. */
 	FString VoiceOf;
+	/** Who the page on the screen happens to, when it is acted without being an event (FWRScreen::Act), and how it goes on: "" is the beginning. */
+	FString ActWho() const;
+	FString ActHow() const;
+	/** The boots of our own people are a part of their clothes that can be hidden; the feet are models of their own. Without those the boots stay on. */
+	void BareFeet(struct FMoPlayer& P, bool bOn);
+	void HideBoots(USkeletalMeshComponent* Base, bool bBare);
+	bool LeftBoots(USceneComponent* Under);
 	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);
 	void SwingDoor(FWRSequence& S, float Open, float Shut);
 	void EndMoment();

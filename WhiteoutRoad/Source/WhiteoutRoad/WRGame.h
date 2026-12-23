@@ -453,7 +453,7 @@ private:
 	void Finds(bool bMorning, FWRScreen& S) const;
 	bool UseFind(const FString& Id, TFunction<void(const TArray<FString>&)> Back);
 	void WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then);
-	void WalkScreen(const TArray<FString>& Paras, FThen Then);
+	void WalkScreen(const TArray<FString>& Paras, FThen Then, int32 LeadParas = 0);
 	void Fetch(const FString& Id);
 	void Twist(const TArray<FString>& Ids);
 	void Dawn();

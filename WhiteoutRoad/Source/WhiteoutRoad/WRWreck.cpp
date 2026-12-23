@@ -265,6 +265,60 @@ UMaterialInterface* AWRDirector::RealMaterial(const FWRJ& M)
 	return Mid;
 }
 
+void AWRDirector::HideBoots(USkeletalMeshComponent* Base, bool bBare)
+{
+	UStaticMesh* Foot[2] = { WkLoad<UStaticMesh>(TEXT("/Game/Own/People/SM_BareFoot_L")), WkLoad<UStaticMesh>(TEXT("/Game/Own/People/SM_BareFoot_R")) };
+	if (!Base || (bBare && (!Foot[0] || !Foot[1]))) { return; }
+	TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
+	bool bHid = false;
+	for (USceneComponent* Part : Parts)
+	{
+		if (Part->ComponentHasTag(TEXT("BareFoot"))) { if (!bBare) { Part->DestroyComponent(); } else { bHid = true; } continue; }
+		USkeletalMeshComponent* C = Cast<USkeletalMeshComponent>(Part);
+		if (!C || !C->GetSkeletalMeshAsset()) { continue; }
+		const TArray<FName> Slots = C->GetMaterialSlotNames();
+		for (int32 i = 0; i < Slots.Num(); ++i)
+		{
+			if (!Slots[i].ToString().Contains(TEXT("Boots"))) { continue; }
+			for (int32 Lod = 0; Lod < C->GetNumLODs(); ++Lod) { C->ShowMaterialSection(i, i, !bBare, Lod); }
+		}
+	}
+	if (!bBare || bHid) { return; }
+	const FReferenceSkeleton& Ref = Base->GetSkeletalMeshAsset()->GetRefSkeleton();
+	for (int32 i = 0; i < 2; ++i)
+	{
+		// the foot was made straight, its toes along +Y; at rest the person stands with the feet turned out a little
+		const int32 Bone = Ref.FindBoneIndex(i ? TEXT("foot_r") : TEXT("foot_l")), Ball = Ref.FindBoneIndex(i ? TEXT("ball_r") : TEXT("ball_l"));
+		if (Bone == INDEX_NONE || Ball == INDEX_NONE) { continue; }
+		const FTransform At = FAnimationRuntime::GetComponentSpaceTransformRefPose(Ref, Bone);
+		const FVector To = FAnimationRuntime::GetComponentSpaceTransformRefPose(Ref, Ball).GetLocation() - At.GetLocation();
+		const FQuat Turn = FRotator(0, FMath::RadiansToDegrees(FMath::Atan2(To.Y, To.X)) - 90., 0).Quaternion();
+		UStaticMeshComponent* F = NewObject<UStaticMeshComponent>(this);
+		F->SetMobility(EComponentMobility::Movable);
+		F->SetupAttachment(Base, i ? TEXT("foot_r") : TEXT("foot_l"));
+		F->SetStaticMesh(Foot[i]);
+		F->SetRelativeRotation(At.GetRotation().Inverse() * Turn);
+		F->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		F->ComponentTags.Add(TEXT("BareFoot"));
+		F->RegisterComponent();
+	}
+}
+
+/** The boots somebody took off: ours, if they have been brought into Unreal. */
+bool AWRDirector::LeftBoots(USceneComponent* Under)
+{
+	UStaticMesh* Mesh = WkLoad<UStaticMesh>(TEXT("/Game/Own/People/SM_LeftBoots"));
+	if (!Mesh) { return false; }
+	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+	C->SetMobility(EComponentMobility::Movable);
+	C->SetupAttachment(Under);
+	C->SetStaticMesh(Mesh);
+	C->SetRelativeRotation(FRotator(0, -90, 0));
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->RegisterComponent();
+	return true;
+}
+
 /** Builds one real person under Parent, facing its +X with the feet at its origin. Null if there is no recipe for them. */
 USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, const FString& Who, float Phase)
 {
