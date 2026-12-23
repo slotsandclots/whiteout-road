@@ -1,0 +1,17 @@
+3 opening wreck
+8 shot fin_1
+9 skip
+16 shot fin_2
+16.5 state
+18 go road
+26 shot fin_3
+26.5 state
+28 go night
+38 shot fin_4
+38.5 state
+40 go scavenge:pinegate
+50 shot fin_5
+50.5 state
+52 go morning
+60 state
+61 quit
