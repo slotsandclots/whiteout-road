@@ -99,7 +99,7 @@ for (const [id, o] of Object.entries(data.openings)) {
 // talk.json: every scene, every line that waits for a picture and every camera cut it names is there
 {
   const fs = require('fs'), path = require('path'), read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
-  const t = read('data/talk.json'), cuts = read('tools/check/scene_lengths.json'), looks = read('data/crew_people.json').people, who = read('data/config.json').speakers, events = [...read('data/events.json'), ...read('data/events_more.json'), ...read('data/events_call.json'), ...read('data/events_1911.json')];
+  const t = read('data/talk.json'), cuts = read('tools/check/scene_lengths.json'), looks = read('data/crew_people.json').people, who = read('data/config.json').speakers, events = [...read('data/events.json'), ...read('data/events_more.json'), ...read('data/events_call.json'), ...read('data/events_stops.json'), ...read('data/events_1911.json')];
   events.push({ id: 'h_walk', ...read('data/config.json').hold.walk });        // somebody gets up in the night: staged like an event, written in the rules
   for (const [k, list] of Object.entries(t.faces)) { if (!who[k]) errs.push(`talk faces: there is no speaker "${k}"`); for (const l of list) if (!looks[l]) errs.push(`talk faces ${k}: there is no look "${l}"`); }
   for (const [key, marks] of Object.entries(t.scenes)) {
@@ -112,7 +112,7 @@ for (const [id, o] of Object.entries(data.openings)) {
 // sound.json: every sound, event, choice and spoken line it names is there
 {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8').replace(/^\uFEFF/, ''));
-  const s = read('data/sound.json'), sfx = 'WhiteoutRoad/Content/Audio/Sfx/', files = new Set(Object.keys(read(sfx + 'index.json'))), events = [...read('data/events.json'), ...read('data/events_more.json'), ...read('data/events_call.json'), ...read('data/events_1911.json')], LOOPS = ['wind', 'bed', 'extra', 'music'];
+  const s = read('data/sound.json'), sfx = 'WhiteoutRoad/Content/Audio/Sfx/', files = new Set(Object.keys(read(sfx + 'index.json'))), events = [...read('data/events.json'), ...read('data/events_more.json'), ...read('data/events_call.json'), ...read('data/events_stops.json'), ...read('data/events_1911.json')], LOOPS = ['wind', 'bed', 'extra', 'music'];
   for (const f of files) if (!fs.existsSync(path.join(root, sfx, f + '.wav'))) errs.push(`Sfx/index.json: ${f}.wav is missing`);
   const sound = (n, w) => { if (n && !files.has(n)) errs.push(`sound ${w}: there is no sound "${n}"`); };
   const loops = (o, w) => LOOPS.forEach(l => o[l] && sound(o[l].sound, w));
@@ -136,6 +136,19 @@ for (const [id, o] of Object.entries(data.openings)) {
     for (const [m, list] of Object.entries(marks)) { used.add(m); if (!called.has(m)) errs.push(`sound ${id}: no scene calls "${m}"`); cues(list, [], id + '/' + m); }
   }
   for (const m of called) if (!used.has(m)) errs.push(`sound: a scene calls "${m}", which has no sounds`);
+  // the stops the game builds: one list for all, on the words of parts.json
+  if (s.built) {
+    const parts = fs.readFileSync(path.join(root, 'data/parts.json'), 'utf8');
+    if (!s.places[s.built.place]) errs.push(`sound built: there is no place ${s.built.place}`);
+    for (const c of s.built.cues) { sound(c.sound, 'built'); if (c.loop && !LOOPS.includes(c.loop)) errs.push(`sound built: unknown loop "${c.loop}"`); if (c.on && !parts.includes(JSON.stringify(c.on).slice(1, -1))) errs.push(`sound built: no part says "${c.on}"`); }
+  }
+  // the dawn: one list for all endings, on the words of ending.json
+  const end = read('data/ending.json'), all = JSON.stringify(end), ends = new Set(['arrived', ...end.bad.map(b => b.id), ...Object.keys(end.fail)]);
+  for (const c of s.dawn || []) {
+    sound(c.sound, 'dawn'); if (c.loop && !LOOPS.includes(c.loop)) errs.push(`sound dawn: unknown loop "${c.loop}"`);
+    if (c.on && !all.includes(JSON.stringify(c.on).slice(1, -1))) errs.push(`sound dawn: no ending says "${c.on}"`);
+    for (const id of c.only || []) if (!ends.has(id)) errs.push(`sound dawn: there is no ending ${id}`);
+  }
   for (const [id, e] of Object.entries(s.events)) {
     const ev = events.find(x => x.id === id); if (!ev) { errs.push(`sound: there is no event ${id}`); continue; }
     if (e.place && !s.places[e.place]) errs.push(`sound ${id}: there is no place ${e.place}`);

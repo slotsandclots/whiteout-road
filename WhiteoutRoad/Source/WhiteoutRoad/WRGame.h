@@ -420,7 +420,8 @@ private:
 	static FWRScreen Scene(const FString& Title, const FString& Stage, const TArray<FString>& Paras, const FString& Cine = FString());
 	static FWRChoice Choice(const FString& Id, const FString& Label, const FString& Hint = FString(), bool bLocked = false);
 
-	bool Test(const FWRJ& Cond, const FWRCtx& Ctx) const;
+	bool Test(const FWRJ& Cond, const FWRCtx& Ctx, bool bSolo = false) const;
+	bool IsSolo(const FWRCtx& Ctx) const;
 	bool TestRes(const FWRJ& ResCond) const;
 	const FWRJ& CompJ(const FString& Id) const { return !Guest.IsNull() && GuestId() == Id ? Guest : GetCrew().FindId(Id); }
 	const FString& GuestId() const { return Guest[TEXT("id")].S(); }
@@ -541,7 +542,7 @@ private:
 	void Dawn();
 	void Morning(const TArray<FString>& Report);
 	void Treat(const FString& Id);
-	TArray<FString> Starving() const;
+	TArray<FString> Starving();
 	void Rations(const TArray<FString>& Error);
 	int32 LegCost(const FWRJ& N) const;
 	bool ClockOn() const;

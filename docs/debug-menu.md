@@ -34,7 +34,7 @@ One line in `data/debug.json`, in a group of any page (then copy `data/` to `Whi
 {"label": "Food at the start", "path": "config/start/res/food", "min": 0, "max": 30, "step": 1}
 ```
 
-- `path` with slashes is a number in `config`, `scavenge`, `map`, `events`, `ending` or `opening_<id>`: file, then keys, ids or positions. It needs no code. A path that does not exist is reported in the log and shows nothing.
+- `path` with slashes is a number in `config`, `scavenge`, `map`, `parts`, `events`, `ending` or `opening_<id>`: file, then keys, ids or positions. It needs no code. A path that does not exist is reported in the log and shows nothing.
 - `path` with a dot, such as `look.fog`, is a setting the code reads with `Tune(TEXT("look.fog"), 1.f)`. Such a line needs `"default"`.
 - `"switch": true` makes it a Yes/No. `"hint"` is shown when the mouse rests on the label.
 - New openings, events, endings, items, cars and companions appear by themselves.

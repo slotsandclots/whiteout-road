@@ -399,6 +399,11 @@
   },
   "alike": [
     {
+      "id": "buses with nobody in them",
+      "most": 1,
+      "events": ["s_buses", "s_schoolbus"]
+    },
+    {
       "id": "head counts",
       "most": 3,
       "events": ["s_buses", "s_table", "s_digger", "n_otherfire", "r_diner", "n_meeting", "s_host", "r_walker", "r_kid", "g_emil"]
@@ -670,9 +675,16 @@
         "chance": 0.35,
         "when": "afterScavenge",
         "text": [
-          "@you {actor}? Look at me. Look at my eyes.",
-          "@actor I'm just tired.",
-          "@you I've counted the medicine twice. There's one gone."
+          [
+            "@you {actor}? Look at me. Look at my eyes.",
+            "@actor I'm just tired.",
+            "@you I've counted the medicine twice. There's one gone."
+          ],
+          [
+            "@you There's medicine missing again.",
+            "@actor I know. I'm sorry."
+          ],
+          []
         ],
         "fx": [
           {
@@ -718,7 +730,13 @@
           ]
         },
         "text": [
-          "@actor I can't stop shaking. Shut the door. Please, shut the door."
+          [
+            "@actor I can't stop shaking. Shut the door. Please, shut the door."
+          ],
+          [
+            "@actor Give me a minute. I just need a minute."
+          ],
+          []
         ],
         "fx": [
           {
@@ -737,8 +755,15 @@
         "chance": 0.35,
         "when": "afterScavenge",
         "text": [
-          "@you There's crumbs on your collar. And we're a tin short.",
-          "@actor It was a small tin."
+          [
+            "@you There's crumbs on your collar. And we're a tin short.",
+            "@actor It was a small tin."
+          ],
+          [
+            "@you That's another tin gone.",
+            "@actor I was hungry."
+          ],
+          []
         ],
         "fx": [
           {
@@ -899,14 +924,28 @@
     },
     "stormScavenge": {
       "text": [
-        "@us You're covered in ice. Sit down before you fall down.",
-        "@alone I'm covered in ice. Sit down. Just for a minute."
+        [
+          "@us You're covered in ice. Sit down before you fall down.",
+          "@alone I'm covered in ice. Sit down. Just for a minute."
+        ],
+        [
+          "@us You're shaking. Get in and shut the door.",
+          "@alone I'm covered in ice again."
+        ],
+        []
       ]
     },
     "coldNight": {
       "text": [
-        "@us It's got into the car, the cold. I don't think anybody's sleeping.",
-        "@alone It's got into the car, the cold. I can't feel my feet."
+        [
+          "@us It's got into the car, the cold. I don't think anybody's sleeping.",
+          "@alone It's got into the car, the cold. I can't feel my feet."
+        ],
+        [
+          "@us I can see my breath in here.",
+          "@alone I can see my breath in here."
+        ],
+        []
       ]
     },
     "cook": {
@@ -940,7 +979,13 @@
       "nearAt": 2,
       "apartAt": -2,
       "near": [
-        "@actor Come and sit on this side. It's out of the wind."
+        [
+          "@actor Come and sit on this side. It's out of the wind."
+        ],
+        [
+          "@actor I saved you a spot."
+        ],
+        []
       ],
       "apart": [
         [
@@ -1061,6 +1106,12 @@
         ]
       }
     ],
+    "nextDoor": {
+      "highway": ["@other|you There's nobody in here. It can wait. But look, over there, just past it."],
+      "town": ["@other|you There's nobody in here. It can wait. But look, across the street."],
+      "backroads": ["@other|you There's nobody in here. It can wait. But look, further down the road."],
+      "cabin": ["@other|you There's nobody in here. It can wait. But look, over there."]
+    },
     "nobodyGoes": [
       "@us Nobody's going in. Lock the doors. We'll watch it from here until the light goes.",
       "@alone I'm not going in. I'll lock the doors and watch it until the light goes."
@@ -1106,8 +1157,15 @@
       ]
     ],
     "waterShort": [
-      "@us We've got food, but the water won't go around.",
-      "@alone I've got food, but hardly any water to go with it."
+      [
+        "@us We've got food, but the water won't go around.",
+        "@alone I've got food, but hardly any water to go with it."
+      ],
+      [
+        "@us The water won't go around again.",
+        "@alone I'm short of water again."
+      ],
+      []
     ],
     "aside": [
       "# Who do you take aside?"
@@ -1122,6 +1180,32 @@
     ]
   },
   "speakers": {
+    "b_granny": "Grandmother with the sled",
+    "b_sales": "Salesman",
+    "b_deserter": "Young soldier",
+    "b_builder": "Boat builder",
+    "b_singer": "Choir singer",
+    "b_plow": "Plow driver",
+    "b_mother": "Mother with two kids",
+    "b_owner": "Old man with the shotgun",
+    "b_woken": "Woman who woke up",
+    "b_locked": "Man in the back room",
+    "b_newborn": "New father",
+    "b_two_a": "Man with the scarf",
+    "b_two_b": "Woman at the window",
+    "b_soup": "Woman with the soup",
+    "t_porter": "Man on the train",
+    "t_guard": "Woman at the rink doors",
+    "t_house": "Man on the porch",
+    "t_bath": "Man in the bathroom",
+    "t_best": "Best man",
+    "t_ferryman": "Ferryman",
+    "t_clipboard": "Man with the clipboard",
+    "t_swap": "Woman in the other car",
+    "t_gps": "Navigation",
+    "t_mail": "Voice on the phone",
+    "t_host": "Radio host",
+    "t_caller": "Caller",
     "b_nurse": "Nurse",
     "b_trucker": "Trucker",
     "b_teacher": "Teacher",

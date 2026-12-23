@@ -62,6 +62,7 @@ FWRJ* FWRTuning::Find(const FString& Path) const
 	if (Steps[0] == TEXT("config")) { At = &Data->Config; }
 	else if (Steps[0] == TEXT("scavenge")) { At = &Data->Scavenge; }
 	else if (Steps[0] == TEXT("map")) { At = &Data->Map; }
+	else if (Steps[0] == TEXT("parts")) { At = &Data->Parts; }
 	else if (Steps[0] == TEXT("ending")) { At = &Data->Ending; }
 	else if (Steps[0] == TEXT("names1911")) { At = &Data->Names1911; }
 	else if (Steps[0] == TEXT("events")) { At = &Data->Events; }
