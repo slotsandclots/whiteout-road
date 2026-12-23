@@ -1,7 +1,6 @@
 # MetaHuman through Unreal's own MCP server (UE 5.9)
 
-Tried on 22 December 2026 with one test person, Toby. Pictures: `docs/metahuman-test-1/` (left: the game, right: the test).
-The test asset is `/Game/MetaHumanTest/MH_Toby` (about 9 MB), only on Noble's PC. Nothing in the game uses it.
+Tried on 22 December 2026 with one test person, Toby. First pictures: `docs/metahuman-test-1/` (left: the game, right: the test).
 
 ## Connecting
 
@@ -13,7 +12,8 @@ and can run Python in the editor, so close the editor afterwards. For Codex, in 
     url = "http://127.0.0.1:8000/mcp"
 
 With `AllMetaHumanToolsets` or `MetaHuman` (Animator) also on, Unreal fetches Python packages by itself on the first start:
-121 MB downloaded, 458 MB in `Intermediate/PipInstall`. The list above does not do that.
+121 MB downloaded, 458 MB in `Intermediate/PipInstall`. The list above does not do that. To stop it, add
+`-ini:Engine:[/Script/PythonScriptPlugin.PythonScriptPluginSettings]:bRunPipInstallOnStartup=False`; with `MetaHuman` alone it then fetched nothing.
 
 ## What works by script
 
@@ -26,12 +26,35 @@ With `AllMetaHumanToolsets` or `MetaHuman` (Animator) also on, Unreal fetches Py
   `import_from_template` refuses our heads (UV match) or scrambles them (`match_vertices_by_u_vs = False` reports success).
 - Hair, eyebrows, clothes: `set_single_slot_selection`. `try_add_slot_selection` leaves the old one on as well.
 
-## What does not, or is not known
-
-- Rig (`request_auto_rigging`) and sharp textures (`request_texture_sources`) need Noble's Epic sign-in. Without the textures
-  `build_meta_human` refuses, so there is no character for the game yet. Not tried.
-- Hair colour: `get_instance_parameters` came back empty, so hair and eyebrows kept their own colour.
-- In a hidden editor, strand hair is drawn only in the first scene after a start, and only once that style has been prepared. Save, restart, then take pictures.
-- Only one outfit is included (T-shirt and shorts). In the pictures he wears the game's jacket, just stood in place.
-- Audio to face (`GenerateAnimationFromAudio`): the models are on the disk and nothing in it mentions a sign-in. Read, not tried.
+- In the editor, strand hair is drawn only in the first scene after a start, and only once that style has been prepared. Save, restart, then take pictures.
 - The editor grows to 17 GB with several people loaded. One at a time.
+
+## Second test, 22 December: a finished person who speaks
+
+Pictures and film: `docs/metahuman-test-2/`. Files: `/Game/MetaHumanTest` on Noble's PC, about 1 GB, outside git, used by nothing in the game.
+
+- **Sign-in:** none was needed. The editor used the sign-in Epic had stored. Rig 6 s, textures 8 s.
+- **Build:** `request_auto_rigging` (JOINTS_ONLY), `request_texture_sources`, `build_meta_human`. The rig freezes the face shape: finish it first.
+  `build_meta_human` raises an error about `Face_ControlBoard_CtrlRig` ("Cannot break link"), yet the log says "assembly succeeded"
+  and everything is there. Save the packages afterwards.
+- **Use HIGH, not MEDIUM.** MEDIUM throws the hair strands away and leaves plastic-looking strips. HIGH: 531 MB (285 MB the person,
+  246 MB shared parts). MEDIUM: 349 MB (103 + 246). The present Toby: 114 MB. Whether several people can use one shared folder was not tried.
+- **Memory:** building with a scene open left 0.2 GB free. In a freshly started editor with no scene it stayed above 5 GB at the points looked at.
+- **Hair colour and shine** can be set on the built materials (`hairMelanin`, `hairRedness`, `HairRoughness`, `Spec0`, `Spec1`).
+- **Voice to face works offline**, 2.6 s for 8 s of speech, nothing downloaded. Plugin `MetaHuman`, `generate_animation_from_audio`,
+  `export_performance_animation_sequence` onto the face mesh. The game's voice files are ADPCM; they were unpacked to plain WAV first.
+  It gives mouth, brows and head, but hardly a blink and no glances. Those, and the fear, were added by hand as curves.
+- **His jacket fits.** `SK_Toby_Outfit` has the same bone names (only helper bones are missing on the body). With
+  `set_leader_pose_component(Body)` it follows the arms. Seen in one pose only, not walking. Hands and neck still need the body under it.
+- **Cost on the RTX 4090**, 1920x1080, one person at full detail, time added to an empty scene, median of 4 x 60 renders:
+  close-up 1.8 ms (present Toby 1.6), whole body 1.1 ms (present Toby 0.7). Without the cost of the animation. Graphics memory was only
+  read off roughly: a few hundred MB. Force the detail level when measuring, or the coarse far version is measured.
+- **Filming in the editor:** spawn, wait until the face has bones, then set `set_update_animation_in_editor(True)` and check that the jaw moves.
+  The person is rebuilt while loading and otherwise stands still.
+
+### Still weak
+
+- **Age.** Two rounds (`shape_toby.py`), and fresh readers still guessed 24 from the front and 19 to 27 from the side. He must read as 15.
+- Dark hollows above the eyes when he blinks; skin too smooth; neck yellower than the face; pale eyebrows.
+- Only a studio test. Not tried in a scene of the game, nor with the body walking.
+- The other five heads were only paired, not built.
