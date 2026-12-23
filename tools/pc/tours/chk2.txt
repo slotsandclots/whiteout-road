@@ -1,0 +1,38 @@
+3 opening checkpoint
+19 shot chk2_1
+22 shot chk2_2
+28.4 shot chk2_3
+31 shot chk2_4
+33.6 shot chk2_5
+36.2 shot chk2_6
+39 shot chk2_7
+42 shot chk2_8
+46 shot chk2_9
+47 shot chk2_10
+48 shot chk2_11
+51 shot chk2_12
+53.5 shot chk2_13
+56 shot chk2_14
+63 shot chk2_15
+69 shot chk2_16
+75 shot chk2_17
+81 shot chk2_18
+83 state
+84 shot chk2_19
+86.5 shot chk2_20
+89 shot chk2_21
+91.5 shot chk2_22
+94 shot chk2_23
+96.5 shot chk2_24
+99 shot chk2_25
+101.5 shot chk2_26
+104 shot chk2_27
+105 state
+105.2 choose continue
+112 shot chk2_28
+116 shot chk2_29
+116.5 state
+117 choose follow
+124 shot chk2_30
+125 state
+126 quit
