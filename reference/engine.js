@@ -243,7 +243,7 @@ class Game {
   cont(screen, then, label) { screen.type = 'scene'; screen.choices = [{ id: 'continue', label: label || 'Continue' }]; this.show(screen, () => then.call(this)); }
 
   // ---------- conditions ----------
-  test(cond, ctx) {
+  test(cond, ctx, solo) {
     if (!cond) return true; ctx = ctx || {}; const S = this.S; const scav = ctx.scav || [];
     for (const [k, v] of Object.entries(cond)) {
       let ok = true;
@@ -262,8 +262,8 @@ class Game {
         case 'res': ok = Object.entries(v).every(([r, n]) => S.res[r] >= n); break;
         case 'resMax': ok = Object.entries(v).every(([r, n]) => S.res[r] <= n); break;
         case 'minScav': ok = scav.length >= v; break;
-        case 'minCompanions': ok = this.comps().length >= v; break;
-        case 'maxCompanions': ok = this.comps().length <= v; break;
+        case 'minCompanions': ok = (solo ? 0 : this.comps().length) >= v; break;
+        case 'maxCompanions': ok = (solo ? 0 : this.comps().length) <= v; break;
         case 'minWatch': ok = S.watch >= v; break;
         case 'maxWatch': ok = S.watch <= v; break;
         case 'camp': ok = v.includes(S.camp); break;
@@ -404,7 +404,7 @@ class Game {
   say(text, ctx) {
     ctx = ctx || {}; if (!text) return [];
     if (Array.isArray(text)) return text.flatMap(t => this.say(t, ctx));
-    if (typeof text === 'object') return this.test(text.if, ctx) ? this.say(text.text, ctx) : []; // said only when the condition holds
+    if (typeof text === 'object') return this.test(text.if, ctx, this.solo(ctx)) ? this.say(text.text, ctx) : []; // said only when the condition holds
     const whole = /^\{([a-zA-Z]+)\}$/.exec(text); const from = whole && [ctx.secret, ctx.friend].find(x => x && Array.isArray(x[whole[1]]));
     if (whole && whole[1] === 'recalls') return this.say((ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).recalls) || this.D.config.lines.recalls, ctx); // what they say about the first night
     if (whole && whole[1] === 'home') return this.say(((ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).matters) || this.D.config.hold.matters).tell, ctx); // what they would come back for
@@ -420,16 +420,19 @@ class Game {
   }
   // several lines in one place: an epilogue, the last word
   sayText(text, ctx) { return this.say(text, ctx).join('\n'); }
+  // you went in by yourself and the others are waiting in the car: the words are the ones for a player with nobody left
+  solo(ctx) { return ctx.actor === 'player' && !!ctx.scav && ctx.scav.includes('player'); }
   speaker(name, ctx) {
     const S = this.S; const mate = id => (id && id !== 'player' && this.P(id).alive ? id : null);
     switch (name) {
       case 'you': return 'player';
-      case 'alone': return this.comps().length ? null : 'player';
+      case 'alone': return this.comps().length && !this.solo(ctx) ? null : 'player';
       case 'us': return this.comps().length && ctx.actor !== 'player' ? 'player' : null; // said to somebody: never by a player on their own
       case 'met': return ctx.voice ? this.speaker(ctx.voice, ctx) : mate(ctx.left);
       case 'own': return ctx.own && S.people[ctx.own] ? ctx.own : null; // whoever it is about, wherever they are
       case 'self': return ctx.actor === 'player' ? 'player' : null;
-      case 'actor': case 'other': case 'random': case 'left': return mate(ctx[name]);
+      case 'other': case 'random': return this.solo(ctx) ? null : mate(ctx[name]);
+      case 'actor': case 'left': return mate(ctx[name]);
       case 'clash': return mate(this.clash(ctx.left));
       case 'medic': return this.hasSkill('medic');
       default:

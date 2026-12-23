@@ -135,6 +135,12 @@ for (const [id, o] of Object.entries(data.openings)) {
     for (const [m, list] of Object.entries(marks)) { used.add(m); if (!called.has(m)) errs.push(`sound ${id}: no scene calls "${m}"`); cues(list, [], id + '/' + m); }
   }
   for (const m of called) if (!used.has(m)) errs.push(`sound: a scene calls "${m}", which has no sounds`);
+  // the stops the game builds: one list for all, on the words of parts.json
+  if (s.built) {
+    const parts = fs.readFileSync(path.join(root, 'data/parts.json'), 'utf8');
+    if (!s.places[s.built.place]) errs.push(`sound built: there is no place ${s.built.place}`);
+    for (const c of s.built.cues) { sound(c.sound, 'built'); if (c.loop && !LOOPS.includes(c.loop)) errs.push(`sound built: unknown loop "${c.loop}"`); if (c.on && !parts.includes(JSON.stringify(c.on).slice(1, -1))) errs.push(`sound built: no part says "${c.on}"`); }
+  }
   // the dawn: one list for all endings, on the words of ending.json
   const end = read('data/ending.json'), all = JSON.stringify(end), ends = new Set(['arrived', ...end.bad.map(b => b.id), ...Object.keys(end.fail)]);
   for (const c of s.dawn || []) {

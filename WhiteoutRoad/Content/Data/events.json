@@ -5163,7 +5163,6 @@
               "@actor No lights. Everybody in. Go!",
               "@you Stop the car. Where's {random}?",
               "@actor I thought they were in the back.",
-              "@self I thought they were in the back.",
               "@you They went back for the blankets."
             ],
             "see": "By the time the torches reach your camp there is only a warm patch in the snow. Five miles on you stop to count heads, and then you count them again. {random} had gone back for the blankets.",
@@ -5183,7 +5182,8 @@
                 "op": "morale",
                 "n": -1
               }
-            ]
+            ],
+            "actor": "other"
           }
         ],
         "requires": {
@@ -9346,9 +9346,60 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@you No, no, no. Come on. One more mile.",
-      "@other|random That's it, isn't it?",
-      "@you That's empty. The last pump was five miles back. That's a long way on foot, in this."
+      {
+        "if": {
+          "dayMax": 1
+        },
+        "text": [
+          "@you No, no, no. Come on. One more mile.",
+          "@other|random That's it, isn't it?",
+          "@you That's empty. The last pump was five miles back. That's a long way on foot, in this."
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 2,
+          "dayMax": 2
+        },
+        "text": [
+          "@you It's coughing. Please. Please don't.",
+          "@other|random Was that the last of it?",
+          "@you That was the last of it. It's a long walk back to the pump."
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 3,
+          "dayMax": 3
+        },
+        "text": [
+          "@you There goes the needle.",
+          "@other|random So that's all we had?",
+          "@you That's all. The nearest pump's miles back, and the wind's getting up."
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 4,
+          "dayMax": 4
+        },
+        "text": [
+          "@you It's dry. I've been watching that needle all day.",
+          "@other|random What do we do?",
+          "@us Somebody walks back to the pump, or we all sit here.",
+          "@alone It's a long walk back to the pump. Or I sit here."
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 5
+        },
+        "text": [
+          "@you Not here. Not this close.",
+          "@other|random Are we out?",
+          "@you That was the last drop. And the pump's a long way back."
+        ]
+      }
     ],
     "see": "The engine coughs, catches, coughs again, and stops. The car rolls for a long time in silence before it runs out of slope. The needle is flat on the pin. It is a long way to anywhere.",
     "choices": [

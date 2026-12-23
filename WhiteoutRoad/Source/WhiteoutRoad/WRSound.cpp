@@ -19,7 +19,8 @@ const FWRJ& AWRDirector::SoundEvent() const
 	if (!Game || !Game->GetSeenEvents().Num()) { return FWRJ::Null(); }
 	const FString& Id = Game->GetSeenEvents().Last();
 	const FWRJ& Ev = Game->FindEvent(Id);
-	return !Ev.IsNull() && Ev[TEXT("title")].S() == Game->GetScreen().Title && !IsLeading() ? SoundData[TEXT("events")][Id] : FWRJ::Null();
+	if (Ev.IsNull() || Ev[TEXT("title")].S() != Game->GetScreen().Title || IsLeading()) { return FWRJ::Null(); }
+	return Id.StartsWith(TEXT("p_"), ESearchCase::CaseSensitive) ? SoundData[TEXT("built")] : SoundData[TEXT("events")][Id]; // a stop the game has built has no entry of its own
 }
 
 void AWRDirector::UpdateAudio()
