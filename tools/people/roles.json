@@ -36,5 +36,6 @@
  "hum_2": {"seed": 97, "name": "one of the people humming", "sex": "woman", "age": [62, 74], "look": "pale", "clothes": {"coat": "parka_undone", "hat": "none", "scarf": "none"}},
  "hum_3": {"seed": 307, "name": "one of the people humming", "sex": "man", "age": [52, 64], "look": "tan", "clothes": {"coat": "parka_undone", "hat": "none", "scarf": "none"}},
  "hum_4": {"seed": 111, "name": "one of the people humming", "sex": "woman", "age": [22, 30], "look": "olive", "hair": "bob", "clothes": {"coat": "parka_undone", "hat": "none", "scarf": "none"}},
- "hum_5": {"seed": 186, "name": "one of the people humming", "sex": "man", "age": [36, 46], "look": "pale", "clothes": {"coat": "parka_undone", "hat": "none", "scarf": "none"}}
+ "hum_5": {"seed": 186, "name": "one of the people humming", "sex": "man", "age": [36, 46], "look": "pale", "clothes": {"coat": "parka_undone", "hat": "none", "scarf": "none"}},
+ "engineer": {"seed": 394, "name": "the woman who runs the engine", "speaker": "t_engineer", "sex": "woman", "age": [58, 62], "heads": {"f_006": 1}, "look": {"fair": 1, "olive": 1}, "heavy": 0.45, "strong": 0.6, "hair": {"short": 2, "braid": 1}, "clothes": {"coat": "railway_coat", "trousers": "work_trousers", "boots": "work_boots", "hat": "railway_cap", "scarf": "scarf"}, "colours": {"coat": "navy", "trousers": "charcoal", "boots": "black", "hat": "navy", "scarf": "rust"}}
 }

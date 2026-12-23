@@ -40,5 +40,5 @@ has, and rigs nobody whose look was not made first. A changed recipe counts as s
 - Real names of haircuts, beards and body values. The report of the first person lists them; put them in `options.json`.
 - Eye colour, freckles, ice in the beard and shoulders are in the recipe, but the build script does not set them yet.
 - Clothes are only words. The two finished Blender strangers and Toby's jacket are the only clothes we have.
-- Size: about 285 MB a person at high quality, plus 246 MB shared. All 37 would be about 11 GB, too much. Build those who are needed first, or
+- Size: about 285 MB a person at high quality, plus 246 MB shared. All 38 would be about 11 GB, too much. Build those who are needed first, or
   lower the quality for people seen from afar. Mixing clothes, hair and colours on a few finished people during a run is untried.

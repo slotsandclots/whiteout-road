@@ -3128,5 +3128,91 @@
    "trousers": "charcoal",
    "boots": "tan"
   }
+ },
+ {
+  "seed": 394,
+  "role": "engineer",
+  "version": 1,
+  "name": "the woman who runs the engine",
+  "speaker": "t_engineer",
+  "sex": "woman",
+  "age": 59,
+  "body": {
+   "height_cm": 154.427,
+   "masculine": 0.039,
+   "fat": 0.51,
+   "muscle": 0.389,
+   "shoulders": 0.498
+  },
+  "mix": {
+   "standard": 0.076,
+   "heads": {
+    "f_006": 0.416,
+    "f_001": 0.377,
+    "f_003": -0.022,
+    "m_002": 0.153
+   }
+  },
+  "face": {
+   "width": 0.018,
+   "jaw": -0.052,
+   "length": 0.047,
+   "nose": 1.09,
+   "nose_width": 0.999,
+   "bridge": -0.047,
+   "brow": -0.561,
+   "chin": -0.13,
+   "cheeks": -0.193,
+   "lips": -0.084,
+   "ears": 1.022,
+   "neck": -0.066,
+   "lines": 0.561,
+   "heavy": 0.264
+  },
+  "skin": {
+   "look": "fair",
+   "tone": [
+    0.492,
+    0.256
+   ],
+   "texture": 27,
+   "roughness": 0.985,
+   "cheeks": 0.658,
+   "nose": 0.718,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "short",
+   "melanin": 0.43,
+   "redness": 0.078,
+   "roughness": 0.664,
+   "white": 0.361
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.507,
+   "redness": 0.078
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.408,
+   "redness": 0.128,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "railway_coat",
+   "trousers": "work_trousers",
+   "boots": "work_boots",
+   "hat": "railway_cap",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "navy",
+   "trousers": "charcoal",
+   "boots": "black",
+   "hat": "navy",
+   "scarf": "rust"
+  }
  }
 ]
