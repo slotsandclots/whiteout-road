@@ -2776,7 +2776,7 @@ void UWRGame::AfterScavenge(const TArray<FString>& Ids, const TArray<FString>& L
 void UWRGame::Aside()
 {
 	FWRScreen S = Scene(FString::Printf(TEXT("Night %d: aside"), Day), TEXT("campfire"), SayLine(TEXT("aside"), AboutCtx()));
-	for (const FString& Id : Comps()) { S.Choices.Add(Choice(TEXT("aside_") + Id, P(Id).Short)); }
+	for (const FString& Id : Comps()) { if (Id != Tonight.FindRef(TEXT("dose"))) { S.Choices.Add(Choice(TEXT("aside_") + Id, P(Id).Short)); } }
 	S.Choices.Add(Choice(TEXT("back"), TEXT("Nobody")));
 	Show(S, [this](const FWRInput& In)
 	{
@@ -2820,7 +2820,7 @@ void UWRGame::Night(const TArray<FString>& Lead, bool bSeats)
 			}
 		}
 	}
-	if (Day >= 2 && Comps().Num() && AsideDay != Day) { S.Choices.Add(Choice(TEXT("aside"), TEXT("Take somebody aside"))); }
+	if (Day >= 2 && Comps().ContainsByPredicate([this](const FString& X) { return X != Tonight.FindRef(TEXT("dose")); }) && AsideDay != Day) { S.Choices.Add(Choice(TEXT("aside"), TEXT("Take somebody aside"))); }
 	if (ClockOn() && !bAlarm && !Tonight.Contains(TEXT("wheel"))) { S.Choices.Add(Choice(TEXT("alarm"), TEXT("Set the alarm: saves ") + HoursText(D->Config[TEXT("clock")][TEXT("alarm")].I()), TEXT("Everybody is worn out tomorrow, and morale drops."))); }
 	if (HoldOn()) { Finds(false, S); }
 	Show(S, [this](const FWRInput& In)

@@ -1496,7 +1496,7 @@ class Game {
       choices.push({ id, label: camp.label, hint: camp.desc, locked: !ok });
     }
     if (S.res.med > 0) for (const id of this.everyone()) if (this.P(id).health >= 1) choices.push({ id: 'treat_' + id, label: `Treat ${id === 'player' ? 'yourself' : this.P(id).short} (1 medicine)` });
-    if (S.day >= 2 && this.comps().length && S.asideDay !== S.day) choices.push({ id: 'aside', label: 'Take somebody aside' });
+    if (S.day >= 2 && this.comps().some(x => x !== S.tonight.dose) && S.asideDay !== S.day) choices.push({ id: 'aside', label: 'Take somebody aside' });
     if (c.clock.on && !S.alarm && !S.tonight.wheel) choices.push({ id: 'alarm', label: `Set the alarm: saves ${this.hoursText(c.clock.alarm)}`, hint: 'Everybody is worn out tomorrow, and morale drops.' });
     if (this.H.on) this.finds('night', choices);
     const odd = this.signs();
@@ -1520,7 +1520,7 @@ class Game {
   // once a night, from the second: ask one of them, or put them out
   aside() {
     const S = this.S;
-    const choices = this.comps().map(id => ({ id: 'aside_' + id, label: this.P(id).short }));
+    const choices = this.comps().filter(x => x !== S.tonight.dose).map(id => ({ id: 'aside_' + id, label: this.P(id).short }));
     choices.push({ id: 'back', label: 'Nobody' });
     this.show({ type: 'scene', title: `Night ${S.day}: aside`, stage: 'campfire', paras: this.line('aside', this.about()), choices }, id => {
       if (id === 'back') return this.night([]);
