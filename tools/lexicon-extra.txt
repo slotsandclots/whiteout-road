@@ -50,3 +50,68 @@ okafor || o ʊ kˈ ɑː f ɔː ɹ
 castellan || kˈ æ s t ə l ə n
 evac || ɪ vˈ æ k
 driver's || d ɹˈ a ɪ v ɚ z
+# the new people and places
+priya || p ɹˈ iː j ə
+priya's || p ɹˈ iː j ə z
+nyerr || nˈ a ɪ ɚ
+gus's || ɡˈ ʌ s ᵻ z
+lindqvist || lˈ ɪ n d k v ɪ s t
+holt's || hˈ o ʊ l t s
+looseel || l uː sˈ iː l
+looseel's || l uː sˈ iː l z
+sam's || sˈ æ m z
+agnes's || ˈ æ ɡ n ə s ᵻ z
+joss's || d ʒˈ ɑː s ᵻ z
+tove || tˈ o ʊ v ə
+tove's || tˈ o ʊ v ə z
+halvorssen || hˈ æ l v oː ɹ s ə n
+conrad's || kˈ ɑː n ɹ æ d z
+june's || d ʒˈ uː n z
+emil's || ˈ ɛ m ɪ l z
+rayess || ɹˈ e ɪ ɛ s
+tamsin || tˈ æ m z ɪ n
+brennock's || b ɹˈ ɛ n ə k s
+brendan's || b ɹˈ ɛ n d ə n z
+# spellings used by "sayAs" in data/voices.json
+bau || bˈ a ʊ
+wynds || wˈ a ɪ n d z
+yoost || jˈ uː s t
+yooss || jˈ uː s
+cloze || k lˈ o ʊ z
+# ordinary words
+holdall || hˈ o ʊ l d ɔː l
+seem || sˈ iː m
+nightclothes || nˈ a ɪ t k l o ʊ z
+flinches || f lˈ ɪ n t ʃ ᵻ z
+handprints || hˈ æ n d p ɹ ɪ n t s
+whitened || wˈ a ɪ t ə n d
+toolkit || tˈ uː l k ɪ t
+snowcat || s nˈ o ʊ k æ t
+unpicks || ʌ n pˈ ɪ k s
+bys || bˈ a ɪ z
+swerves || s wˈ ɜː v z
+queueing || k jˈ uː ɪ ŋ
+whiteboard || wˈ a ɪ t b oː ɹ d
+splinted || s p lˈ ɪ n t ᵻ d
+pillowcase || pˈ ɪ l o ʊ k e ɪ s
+clinks || k lˈ ɪ ŋ k s
+skinning || s kˈ ɪ n ɪ ŋ
+thermoses || θˈ ɜː m ə s ᵻ z
+urns || ˈ ɜː n z
+man's || mˈ æ n z
+guest's || ɡˈ ɛ s t s
+shuttle's || ʃˈ ʌ ɾ ə l z
+resort's || ɹ ᵻ zˈ ɔː ɹ t s
+camp's || kˈ æ m p s
+lodge's || lˈ ɑː d ʒ ᵻ z
+other's || ˈ ʌ ð ɚ z
+door's || dˈ oː ɹ z
+ship's || ʃˈ ɪ p s
+brother's || b ɹˈ ʌ ð ɚ z
+stranger's || s t ɹˈ e ɪ n d ʒ ɚ z
+father's || fˈ ɑː ð ɚ z
+year's || jˈ ɪ ɹ z
+belt's || bˈ ɛ l t s
+family's || fˈ æ m ɪ l i z
+unit's || jˈ uː n ɪ t s
+nobody's || nˈ o ʊ b ɑː d i z

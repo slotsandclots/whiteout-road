@@ -64,3 +64,12 @@ Not voiced: six sentences that list up to five names in any order (mirror, marsh
   the MetaHuman plugins are off, and his files and the Techwear outfit are deleted from the project (both can be
   made or fetched again with the steps above). The five Megascans stay.
 - `WRPoseAnim` stays in the code; it only acts when a character Blueprint is put in a slot.
+
+### Update: realistic wreck opening (branch `wip/realistic-wreck`)
+- The wreck has a second, realistic look (`WRWreck.cpp`); the low-poly one stays as the fallback. See `ART.md`.
+- After the crash the survivors come out through the broken windscreen one at a time, dazed, while the bus radio breaks up
+  (`data/moves.json`, `data/radio_lines.json`). Walt stays pinned at the wheel until the salvage step frees him. Nothing here
+  changes a rule or an outcome.
+- Radio lines share the narrator's queue, so the two never talk over each other.
+- Set materials on a mesh before registering it: changing them afterwards is the likely cause of a rare crash at start-up.
+- `tools/anim` holds an earlier set of movements that the game does not use.

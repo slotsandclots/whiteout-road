@@ -1,0 +1,9 @@
+# Realistic stops, third look (wip/realistic-scenes a8b65e0; layouts, numbers, code)
+Earlier list: 14 of 17 fixed; 3, 10, 14 partly.
+Must fix
+1. The snowplow breaks every seated scene (night car, harbour, drive): its seats are at x 325-393, z 207-212 (minivan 10/-87, 88), CarStand skips seated stages (WRScenes.cpp:654), heads are off screen, and in the harbour it covers the frame. It is the Ice Road's own truck. Separate cameras for long vehicles.
+2. Ice Road's first three screens show the party on the landing while the text has you in a sinking truck 300 yards out (WRGame.cpp:765, 776, 800; WRStaging.cpp:15-19). A small lake set, or black with sound until the shore.
+3. Joss's body lies on the landing after drowning (WRDirector.cpp:991-1000); every such body vanishes on the next screen (:949). A "no body" flag; keep other bodies until the place changes.
+4. Harbour epilogues (WRCine.cpp:211-223): everyone is put on one spot and the previous person is not hidden; they start with their back to us; `Staged` is not reset, so whoever sat or knelt at camp does so on air; the text panel covers half of them.
+Should fix
+5. Harbour arrival: queue hidden behind the van and panel; night instead of "first light"; ramp floats; named companions stand in the queue though they may be aboard or dead. 6. Ice Road choices never face the lake; the "lurch" changes nothing on screen. 7. Sites mix realistic cars with box lorry, tractor, pumps; rooms empty. 8. Sites have no dread: labels show through walls within 7.5 m, flat light from the player's eye, only the clock threatens. 9. Night in the car: everyone upright, driver in driving pose, nobody at the windows in n_window. 10. Heads overshoot 15-24 degrees on each turn (WRStaging.cpp:152-153). 11. Fourth companion out of frame in camp shot 2 and roadside 2 and 3; the dead keep their spots (:44). 12. Checkpoint shot 2: the player's back covers Toby.

@@ -71,9 +71,10 @@ namespace
 		return Out;
 	}
 
-	/** "You: hurt, hungry", "Weather: Storm.", "Seats left: 2. Still on the slope: ..." */
+	/** "You: hurt, hungry", "Weather: Storm.", "Seats left: 2. Still on the slope: ...", "[+4 fuel]" */
 	bool IsReadout(const FString& Line)
 	{
+		if (Line.StartsWith(TEXT("["))) { return true; }
 		if (Line.Contains(TEXT(" \u00B7 "))) { return true; }
 		const int32 Colon = Line.Find(TEXT(": "));
 		if (Colon == INDEX_NONE || Colon > 22) { return false; }
@@ -86,11 +87,24 @@ namespace
 		return Spaces <= 2;
 	}
 
-	bool PlayerSpeaks(const FString& Text)
+	/** "you say" in the narration. Looks outside the quotes only: a stranger may well say "I'd rather you asked." */
+	bool PlayerSpeaks(const TArray<FString>& Pieces, const TArray<bool>& Quoted)
 	{
-		const FString Lower = Text.ToLower();
 		static const TCHAR* Verbs[] = { TEXT("you say"), TEXT("you tell"), TEXT("you ask"), TEXT("you call"), TEXT("you shout"), TEXT("you whisper"), TEXT("you answer") };
-		for (const TCHAR* V : Verbs) { if (Lower.Contains(V)) { return true; } }
+		for (int32 i = 0; i < Pieces.Num(); ++i)
+		{
+			if (Quoted[i]) { continue; }
+			const FString Lower = Pieces[i].ToLower();
+			for (const TCHAR* V : Verbs) { if (Lower.Contains(V)) { return true; } }
+		}
+		return false;
+	}
+
+	/** "All right," you say. {actor} nods: the words right after the quote say it is yours, whoever else is named. */
+	bool PlayerTag(const FString& Next)
+	{
+		static const TCHAR* Verbs[] = { TEXT("you say"), TEXT("you tell"), TEXT("you ask"), TEXT("you call"), TEXT("you shout"), TEXT("you whisper"), TEXT("you answer") };
+		for (const TCHAR* V : Verbs) { if (Next.StartsWith(V, ESearchCase::CaseSensitive)) { return true; } }
 		return false;
 	}
 
@@ -125,6 +139,16 @@ void WRLines::SetPlaces(const TArray<FString>& Names)
 	GPlaces = Names;
 	// longest first, so "Harlow Farm Road" is taken before any shorter name inside it
 	GPlaces.Sort([](const FString& A, const FString& B) { return A.Len() > B.Len(); });
+}
+
+FString WRLines::Unmark(const FString& Paragraph, FString& OutSpeaker)
+{
+	OutSpeaker.Reset();
+	if (Paragraph.StartsWith(TEXT("# "))) { OutSpeaker = TEXT("#"); return Paragraph.Mid(2); }
+	const int32 Space = Paragraph.StartsWith(TEXT("@")) ? Paragraph.Find(TEXT(" ")) : INDEX_NONE;
+	if (Space == INDEX_NONE) { return Paragraph; }
+	OutSpeaker = Paragraph.Mid(1, Space - 1);
+	return Paragraph.Mid(Space + 1);
 }
 
 FString WRLines::Hash(const FString& Text)
@@ -162,20 +186,30 @@ void WRLines::Cut(const FString& Paragraph, TArray<FString>& OutPieces, TArray<b
 	Flush(Paragraph.Len(), false);
 }
 
-FString WRLines::TemplateSpeaker(const FString& Template, const TMap<FString, FString>& Names)
-{
-	const TArray<FString> Who = Mentioned(Template, Names);
-	static const TCHAR* Tokens[] = { TEXT("{actor}"), TEXT("{other}"), TEXT("{random}"), TEXT("{medic}"), TEXT("{dead}") };
-	int32 People = 0;
-	for (const TCHAR* T : Tokens) { if (Template.Contains(T)) { ++People; } }
-	if (Who.Num() == 1 && People == 0) { return Who[0]; }
-	if (Who.Num() == 0 && People == 1 && Template.Contains(TEXT("{actor}"))) { return TEXT("actor"); }
-	if (Who.Num() == 0 && People == 0 && PlayerSpeaks(Template)) { return TEXT("player"); }
-	return TEXT("unknown");
-}
-
 TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, const TMap<FString, FString>& Names)
 {
+	FString Marked;
+	const FString Words = Unmark(Final, Marked);
+	if (!Marked.IsEmpty())
+	{
+		FWRLine L;
+		L.Text = Words;
+		L.bReadout = Marked == TEXT("#");
+		if (!L.bReadout)
+		{
+			// one line, one recording: whole, in the voice of whoever it is marked with
+			L.Speaker = Marked;
+			L.bDialogue = true;
+			L.Source = Template.IsEmpty() ? Words : Template;
+			L.bTokens = L.Source.Contains(TEXT("{"));
+			L.Id = Hash(TEXT("D|") + L.Source);
+			if (L.bTokens) { L.Variant = Hash(L.Text); }
+			const TArray<FString> Of = Mentioned(L.Text, Names);
+			if (Names.FindKey(Marked)) { L.About = Marked; }
+			else if (Of.Num() == 1) { L.About = Of[0]; }
+		}
+		return { L };
+	}
 	TArray<FString> Pieces, TPieces;
 	TArray<bool> Quoted, TQuoted;
 	Cut(Final, Pieces, Quoted);
@@ -185,7 +219,7 @@ TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, co
 	const TArray<FString> Who = Mentioned(Final, Names);
 	FString QuoteSpeaker = TEXT("unknown");
 	if (Who.Num() == 1) { QuoteSpeaker = Who[0]; }
-	else if (Who.Num() == 0 && PlayerSpeaks(Final)) { QuoteSpeaker = TEXT("player"); }
+	else if (Who.Num() == 0 && PlayerSpeaks(Pieces, Quoted)) { QuoteSpeaker = TEXT("player"); }
 
 	TArray<FWRLine> Out;
 	for (int32 i = 0; i < Pieces.Num(); ++i)
@@ -194,6 +228,7 @@ TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, co
 		L.Text = Pieces[i];
 		L.bDialogue = Quoted[i];
 		L.Speaker = L.bDialogue ? QuoteSpeaker : FString(TEXT("narrator"));
+		if (L.bDialogue && i + 1 < Pieces.Num() && !Quoted[i + 1] && PlayerTag(Pieces[i + 1])) { L.Speaker = TEXT("player"); }
 		L.bReadout = !L.bDialogue && IsReadout(L.Text);
 		if (!L.bReadout)
 		{
@@ -214,32 +249,24 @@ TArray<FWRLine> WRLines::Split(const FString& Final, const FString& Template, co
 
 int32 WRLines::EndingSteps(const FWRScreen& S)
 {
-	return 1 + 1 + S.Ledger.Num() + (S.Epilogues.Num() ? 1 + S.Epilogues.Num() : 0) + (S.PlayerText.IsEmpty() ? 0 : 1) + 1;
+	return 1 + 1 + S.Ledger.Num() + (S.Epilogues.Num() ? 1 + S.Epilogues.Num() : 0) + (S.PlayerText.IsEmpty() ? 0 : 1) + (S.Road.Num() ? 1 + S.Road.Num() : 0) + 1;
 }
 
 TArray<FString> WRLines::EndingParas(const FWRScreen& S, int32 Step)
 {
 	TArray<FString> Out;
 	if (Step == 0) { Out.Append(S.Paras); Out.Append(S.BadParas); return Out; }
-	int32 i = Step - 1;
-	if (i == 0) { if (!S.LedgerIntro.IsEmpty()) { Out.Add(S.LedgerIntro); } return Out; }
-	--i;
-	if (i < S.Ledger.Num())
-	{
-		// the name on its own, so the line under it keeps one recording whoever it is about
-		Out.Add(S.Ledger[i].Name + TEXT("."));
-		if (!S.Ledger[i].Line.IsEmpty()) { Out.Add(S.Ledger[i].Line); }
-		return Out;
-	}
-	i -= S.Ledger.Num();
+	int32 i = Step - 2 - S.Ledger.Num();
+	if (i < 0) { return Out; } // the ledger: names on the page, nobody says them
+	auto Take = [&Out](const FString& Text) { TArray<FString> Parts; Text.ParseIntoArray(Parts, TEXT("\n")); Out.Append(Parts); };
 	if (S.Epilogues.Num())
 	{
 		if (i == 0) { return Out; }
 		--i;
-		if (i < S.Epilogues.Num()) { Out.Add(S.Epilogues[i].Text); return Out; }
+		if (i < S.Epilogues.Num()) { Take(S.Epilogues[i].Text); return Out; }
 		i -= S.Epilogues.Num();
 	}
-	if (!S.PlayerText.IsEmpty() && i == 0) { Out.Add(S.PlayerText); }
+	if (!S.PlayerText.IsEmpty() && i == 0) { Take(S.PlayerText); }
 	return Out;
 }
 

@@ -73,6 +73,7 @@ UStaticMeshComponent* AWRDirector::PlaceArtMesh(USceneComponent* Parent, const F
 	C->SetMobility(EComponentMobility::Movable);
 	C->SetupAttachment(Parent ? Parent : Root.Get());
 	C->SetStaticMesh(Mesh);
+	C->bDisallowNanite = true; // these materials were made without it and would turn into plain grey
 	// stand on the ground whatever the pivot of the asset is
 	C->SetRelativeLocationAndRotation(Loc - FVector(0, 0, Box.Min.Z * Scale), Rot);
 	C->SetRelativeScale3D(FVector(Scale));
@@ -140,5 +141,7 @@ void AWRDirector::ApplyArtSurface(UStaticMeshComponent* Comp, const FString& Slo
 	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Mat, this);
 	// scanned surfaces are a couple of metres across; the names of the tiling control differ from pack to pack
 	for (const TCHAR* Name : { TEXT("Tiling"), TEXT("UV Tiling"), TEXT("UVTiling"), TEXT("Tiling/Offset"), TEXT("Tile") }) { Mid->SetScalarParameterValue(Name, Tiling); }
+	Comp->bDisallowNanite = true; // the scans were made without it: on a Nanite mesh they turn into the default material
 	Comp->SetMaterial(0, Mid);
+	Comp->MarkRenderStateDirty();
 }

@@ -1,0 +1,4 @@
+4 go road
+8 event r_diner
+44 state
+45 quit

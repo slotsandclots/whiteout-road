@@ -21,8 +21,36 @@ node_modules/
 # Real art is local only (too big for plain git; see ART.md)
 /WhiteoutRoad/Content/MetaHumans/
 /WhiteoutRoad/Content/Fab/
+# free Fab clothes: their licence lets the game use them, not the repository share them
+/WhiteoutRoad/Content/Outfits/
 # The offline voice tool (see tools/README.md)
 /tools/tts/
 
 # Concept art made by other work; stays on this PC
 /concept-art/
+
+# Fab packs used by the realistic wreck scene (local only, see ART.md)
+/WhiteoutRoad/Content/TileableForestRoad/
+/WhiteoutRoad/Content/CitySample*/
+
+# Python leftovers
+__pycache__/
+
+# Our own vehicles: built by tools/vehicles, imported on the PC
+/WhiteoutRoad/Content/Vehicles/
+
+# our own characters: made from Epic content, so only on this PC (see tools/characters/README.md)
+/WhiteoutRoad/Content/Characters/
+/_blender/
+
+# our own rooms: imported on the PC from the branch room-files (tools/rooms/README.md)
+/WhiteoutRoad/Content/Own/
+
+# Built preview of the acted intros (tools/intros/preview/build.sh)
+/tools/intros/preview/build/
+
+# Voice tool, voices and second checkouts on Noble's PC (tools/pc, docs/handover-pc.md); never in git
+/_voices/
+/_recordings/
+/_integration/
+/WhiteoutRoad/Saved_*/

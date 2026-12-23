@@ -1,0 +1,557 @@
+{
+  "id": "hospital",
+  "title": "The Hospital",
+  "stage": "town_street",
+  "unlock": "Lose a companion to sickness",
+  "cinematic": [
+    "@toby Is that one dead?",
+    "@mara Asleep. Leave the drip alone.",
+    "@toby Should we wake them up?",
+    "@mara And tell them what?",
+    "@sam Six o'clock, they told me.",
+    "@sam Nobody gets left behind.",
+    "# Tannoy: Doctor Hale to the third floor. Doctor Hale to the third...",
+    "@agnes They took the ones on wheels first.",
+    "@toby Then who's walking about with no shoes on?",
+    "@mara Next time it won't come back.",
+    "@irene Then we'll want tea. I've got a burner.",
+    "@toby Who's ringing that?",
+    "@mara Nobody. That room's empty.",
+    "@agnes Nobody answer it.",
+    "@sam Somebody has to."
+  ],
+  "firstClick": "Pull out the drip",
+  "start": {
+    "res": {
+      "food": 3,
+      "water": 8,
+      "med": 5
+    }
+  },
+  "survivors": {
+    "title": "Who they left",
+    "intro": [
+      "@you Hello? Who's ringing that bell? Hello?",
+      "@you They left people. They had a list, and they left people."
+    ],
+    "after": [
+      "@you There's an ambulance down in the garage. It's plugged in. There's a green light on the dash."
+    ],
+    "next": "Go down to it"
+  },
+  "crew": [
+    {
+      "id": "mara",
+      "look": [
+        "@mara Is there anybody in this bed? Say something, if there's anybody in this bed. The helicopter's gone. I missed it. Yes. I missed it."
+      ],
+      "ask": [
+        "@mara I'm a nurse. I'm useful. I didn't miss that helicopter. I hid from it, because it meant going outside. Don't ask me to be brave twice."
+      ],
+      "ledgerLeft": "Left at St. Brennock's. She went back up to the fourth floor.",
+      "epilogues": [
+        {
+          "id": "mara_treated",
+          "if": {
+            "pflagMin": {
+              "treated": 1
+            },
+            "bondMin": 1
+          },
+          "text": [
+            "@mara Where do you need hands? No, I don't want the tent. I've had a rest. Where do you need hands?"
+          ]
+        },
+        {
+          "id": "mara_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@mara Come here. There. Don't make a thing of it. I'll write to you, if I ever do something brave."
+          ]
+        },
+        {
+          "id": "mara_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@mara Okafor. Nurse. No, leave that line blank. I didn't travel with anyone."
+          ]
+        },
+        {
+          "id": "mara_mid",
+          "if": {},
+          "text": [
+            "@mara That's everybody on the fourth floor. That's their beds. Who's going back for them? Yes, but who's going back?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sam",
+      "name": "Sam Whitlock",
+      "short": "Sam",
+      "age": 38,
+      "role": "Dialysis patient, once on the radio",
+      "skill": "negotiator",
+      "flaw": "frail",
+      "needsFreed": false,
+      "refuses": [],
+      "look": [
+        "@sam \"All patients out by six.\" And it's ten past nine, here in an empty ward, with a very quiet machine. That's the news."
+      ],
+      "ask": [
+        "@sam Sam Whitlock, good morning, wherever you are. I'm due on the machine tomorrow, I won't pretend otherwise. But people open doors for this voice."
+      ],
+      "recalls": [
+        "@sam It was ten past nine. I looked at the clock again later on, and it was ten past nine."
+      ],
+      "boardText": [
+        "@sam You'll have to lift me over the step. It's my ankles. And I'm running a bit hot, I'm afraid."
+      ],
+      "boardFx": [
+        {
+          "op": "hurt",
+          "who": "actor",
+          "kind": "sick"
+        }
+      ],
+      "ledgerLeft": "Left at St. Brennock's. Due on dialysis the next day.",
+      "stayed": [
+        "@sam This is Sam Whitlock, on the ship's radio. It's six o'clock, and four below. There's a winch hut at the Narrows. If you're passing, would you knock?"
+      ],
+      "epilogues": [
+        {
+          "id": "sam_watch",
+          "if": {
+            "pflagMin": {
+              "stoodWatch": 1
+            },
+            "bondMin": 1
+          },
+          "text": [
+            "@sam They've given me a machine and the night slot. I asked for nights. You got me used to sitting up. I read the names out. I read them slowly, so nobody has to ask twice."
+          ]
+        },
+        {
+          "id": "sam_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@sam Good morning, Port Ansel. It's six o'clock. I've got one record, and it's for whoever drove me here. I won't say who."
+          ]
+        },
+        {
+          "id": "sam_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@sam Oh, it was quite a journey, nurse. There was snow, and there were wolves. Who drove? Do you know, I couldn't tell you."
+          ]
+        },
+        {
+          "id": "sam_mid",
+          "if": {},
+          "text": [
+            "@sam Would somebody tell me the time? Twenty past seven. It's twenty past seven, and this is Sam Whitlock."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irene",
+      "look": [
+        "@irene There you are. I've put the cups out. One too many, again. Sit down before you fall down. They say I've got pneumonia. I say I've got the kettle on."
+      ],
+      "ask": [
+        "@irene They fed us toast for nine days. Toast. I've fed forty truckers out of one pot. Get me out of here, and I'll make whatever you have last."
+      ],
+      "boardText": [
+        "@irene No, I can climb in by myself. I can. There. Just let me get my breath."
+      ],
+      "boardFx": [
+        {
+          "op": "hurt",
+          "who": "actor",
+          "kind": "sick"
+        }
+      ],
+      "ledgerLeft": "Left at St. Brennock's. With pneumonia."
+    },
+    {
+      "id": "toby",
+      "look": [
+        "@toby The machine was like that when I found it. Do you want chips? I'm in for my appendix. Nobody came to sign me out."
+      ],
+      "ask": [
+        "@toby I don't take up much room. Ow, don't make me laugh. They had me on no food before the operation. Then there wasn't an operation. So, you know. I could eat."
+      ],
+      "boardText": [
+        "@toby I'll go in the corner. Where are you putting the food? I'm only asking. It's been two days."
+      ],
+      "boardFx": [
+        {
+          "op": "hunger",
+          "who": "actor",
+          "n": 1
+        }
+      ],
+      "ledgerLeft": "Left at St. Brennock's. Fifteen years old."
+    },
+    {
+      "id": "agnes",
+      "name": "Agnes Bello",
+      "short": "Agnes",
+      "age": 71,
+      "role": "Retired pharmacist",
+      "skill": "medic",
+      "flaw": "liar",
+      "needsFreed": false,
+      "refuses": [
+        "walt"
+      ],
+      "look": [
+        "@agnes Visiting hours aren't over. I've got my badge. I'm just putting the ledger straight. It's private, dear."
+      ],
+      "ask": [
+        "@agnes Forty-four years behind that counter. I know every dose in the building. I came to sit with a friend. The friend has no more need of me."
+      ],
+      "recalls": [
+        "@agnes Sitting with my friend. I held on until one of our hands went cold. I had to look to see which."
+      ],
+      "refuseText": [
+        "@agnes That man has been at my shelves. Ask him where the morphine went. I won't sit in a car with him.",
+        "@walt What's in the other handbag, Agnes?"
+      ],
+      "ledgerLeft": "Left at St. Brennock's. Last seen at the pharmacy counter.",
+      "stayed": [
+        "@agnes It's everything a person would need for a night in the cold. I've written the doses out. You're going back that way. You'll take it, won't you?"
+      ],
+      "epilogues": [
+        {
+          "id": "agnes_treated",
+          "if": {
+            "pflagMin": {
+              "treated": 1
+            },
+            "bondMin": 1
+          },
+          "text": [
+            "@agnes That's morphine, and that's insulin. It's everything the hospital thought it had lost. I was keeping it safe. I was, you know. Nearly."
+          ]
+        },
+        {
+          "id": "agnes_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@agnes They've given me a folding table and the tablets. It was me who emptied those shelves. I'd like you to check my count every evening. Would you do that?"
+          ]
+        },
+        {
+          "id": "agnes_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@agnes I traveled alone. Nothing to declare. That's only my handbag, dear. It clinks."
+          ]
+        },
+        {
+          "id": "agnes_mid",
+          "if": {},
+          "text": [
+            "@agnes Sixty-four. Pharmacist. No, I'll carry them. I'll carry both of them, thank you."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "walt",
+      "role": "Bus driver, drying out",
+      "needsFreed": true,
+      "look": [
+        "@walt It's locked. You can't open it from your side either. Nine days dry, I am. It says so on the board. I'm just going to keep my hand on the glass."
+      ],
+      "ask": [
+        "@walt Hear that? She's running rich. I can keep her going. Never mind my hands, they stop when there's an engine. That's what I'm good for."
+      ],
+      "boardText": [
+        "@walt Don't mind me. It's just sweat. I've not slept since they locked me in."
+      ],
+      "boardFx": [
+        {
+          "op": "tired",
+          "who": "actor"
+        }
+      ],
+      "ledgerLeft": "Left at St. Brennock's.",
+      "ledgerPinned": "Behind the locked ward door at St. Brennock's when the power went.",
+      "pinned": [
+        "@walt I can hear you on the stairs! I can hear you! The door's still locked!",
+        "@you That's Walt. We can't open it. There's no power. Keep walking."
+      ]
+    }
+  ],
+  "cars": [
+    {
+      "id": "ambulance",
+      "label": "Ambulance",
+      "seats": 4,
+      "cargo": 54,
+      "fuel": 10,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [
+        "blankets"
+      ],
+      "arrival": [],
+      "desc": "County ambulance. Seats four besides you. Blankets on the stretcher.",
+      "see": "The ambulance comes down the hill road with its siren broken and its lights still turning, and people at the gate start clearing a path before they know who is in it."
+    }
+  ],
+  "dilemma": {
+    "title": "The last of the power",
+    "text": [
+      "@mara That's the generator. It's shaking itself to bits. There's enough left for one door.",
+      "@you Locked ward. Pharmacy. Garage.",
+      "@mara One. After that this building's a cold box.",
+      "@you What's that knocking?",
+      "@mara That's the locked ward. The needle's dropping. Pick one."
+    ],
+    "choices": [
+      {
+        "id": "ward",
+        "label": "Open the locked ward",
+        "hint": "Walt gets out. The garage door has to be cranked by hand.",
+        "frees": [
+          "walt"
+        ],
+        "actions": -1,
+        "cine": "scene",
+        "text": [
+          "@you It's open! Come down! Hold the rail, there's no lights!",
+          "@walt I'd stopped knocking for me. I just didn't want it to be quiet."
+        ],
+        "fx": [
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "pharmacy",
+        "label": "Open the pharmacy",
+        "hint": "Medicine. Nobody opens the ward.",
+        "text": [
+          "@you It's stuck halfway. I'll go under. Pillowcase, give me a pillowcase.",
+          "@mara That's the power gone.",
+          "@you He's still knocking."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "med",
+            "n": 5
+          },
+          {
+            "op": "morale",
+            "n": -1
+          }
+        ]
+      },
+      {
+        "id": "garage",
+        "label": "Open the garage door",
+        "hint": "More time to load, and the fuel pump runs. Nobody opens the ward.",
+        "actions": 1,
+        "text": [
+          "@you Door's up. The pump's got power as well. Come on, come on, fill.",
+          "@mara That's it. Lights are gone.",
+          "@you Nobody say anything about the knocking."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "fuel",
+            "n": 3
+          },
+          {
+            "op": "morale",
+            "n": -1
+          }
+        ]
+      }
+    ]
+  },
+  "carReveal": [
+    "@you Here's the key. \"Return with full tank.\" It won't take all of us.",
+    "@sam The last ferry sails from Port Ansel in four days. I read it out myself. I didn't enjoy reading it.",
+    "# {carDesc}"
+  ],
+  "salvage": {
+    "title": "The dark floors",
+    "actions": 5,
+    "lurchAfter": 3,
+    "intro": [
+      "@mara Those are pipes bursting. It'll freeze from the top down.",
+      "@you Then we take what we can, and we're quick."
+    ],
+    "lurch": [
+      "@mara That's the water main! It's coming down the stairs!",
+      "@you It's turning to ice. One more. Quickly!"
+    ],
+    "timeUp": [
+      "@you The stairs have frozen. That's it. Leave it."
+    ],
+    "options": [
+      {
+        "id": "kitchen",
+        "label": "Search the hospital kitchen",
+        "cost": 1,
+        "text": [
+          "@you The fridges are empty. What's behind the flour? Soup. Pears. That's a lot of custard."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 9
+          }
+        ]
+      },
+      {
+        "id": "trays",
+        "label": "Go through the ward lockers",
+        "cost": 1,
+        "text": [
+          "@you Get-well baskets. Cookies, water. \"From everyone in fourth grade.\" I'll leave the card."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 5
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "water",
+        "label": "Drain the water coolers",
+        "cost": 1,
+        "text": [
+          "@you That's the last cooler. On my shoulder. Two steps at a time."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "water",
+            "n": 12
+          }
+        ]
+      },
+      {
+        "id": "crashcart",
+        "label": "Strip the crash cart",
+        "cost": 1,
+        "text": [
+          "@you Dressings. Antibiotics. What's this tray?",
+          "@mara Bring it. Hope we never open it."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "med",
+            "n": 3
+          }
+        ]
+      },
+      {
+        "id": "siphon",
+        "label": "Siphon the generator tank",
+        "cost": 1,
+        "text": [
+          "@you The generator won't miss it. Hold the can. Don't look at the ceiling."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "fuel",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "workshop",
+        "label": "Break into the porters' workshop",
+        "cost": 1,
+        "text": [
+          "@you Hose clips, sockets, chain, the good tape. Somebody left their coat."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "scrap",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "fourth",
+        "label": "Go up to the fourth floor",
+        "cost": 2,
+        "text": [
+          "@you Here's another blanket. I've shut the windows.",
+          "@old_patient Is that you, Peter?",
+          "@you Yes. It's me. Go to sleep.",
+          "@mara I was on the stairs. I heard you."
+        ],
+        "fx": [
+          {
+            "op": "morale",
+            "n": 2
+          },
+          {
+            "op": "flag",
+            "flag": "fourthFloor"
+          }
+        ]
+      }
+    ]
+  },
+  "boarding": {
+    "intro": [
+      "@you Hold on to the wall. One at a time."
+    ],
+    "waiting": "Still by the wall",
+    "board": "Get in.",
+    "refuse": "There's no room.",
+    "full": [
+      "@you That's it. That's every seat. I'm sorry. I know they already left you once."
+    ],
+    "swapKeep": "{inside} stays. {outside} doesn't come.",
+    "swapOut": "Put {inside} out. {outside} gets in."
+  },
+  "lastLook": {
+    "someone": [
+      "@you They're in the garage door. {names}. Somebody's waving. Why would you wave?"
+    ],
+    "noone": [
+      "@you Every window's dark. There's nobody at the door. I'm just checking. There's nobody at the door."
+    ],
+    "alone": [
+      "@you All these seats. {names}. I can still see them."
+    ]
+  }
+}

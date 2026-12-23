@@ -1,0 +1,46 @@
+3 event s_pharmacy
+7 shot tkd_1
+11 skip
+15 shot tkd_2
+15.2 state
+16 event s_market
+20 shot tkd_3
+24 skip
+28 shot tkd_4
+28.2 state
+29 event s_school
+33 shot tkd_5
+37 skip
+41 shot tkd_6
+41.2 state
+42 event s_farm
+46 shot tkd_7
+50 skip
+54 shot tkd_8
+54.2 state
+55 event s_open_door
+59 shot tkd_9
+63 skip
+67 shot tkd_10
+67.2 state
+68 event s_host
+72 shot tkd_11
+76 skip
+80 shot tkd_12
+80.2 state
+81 event s_pumps
+85 shot tkd_13
+89 skip
+93 shot tkd_14
+93.2 state
+94 event s_semi
+98 shot tkd_15
+102 skip
+106 shot tkd_16
+106.2 state
+107 event s_convoy
+111 shot tkd_17
+115 skip
+119 shot tkd_18
+119.2 state
+120 quit

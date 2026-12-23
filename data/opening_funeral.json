@@ -1,0 +1,660 @@
+{
+  "id": "funeral",
+  "title": "The Funeral",
+  "stage": "town_street",
+  "unlock": "Reach the coast with nobody else in the car",
+  "cinematic": [
+    "@emil We brought nothing into this world.",
+    "@june They came, Dad. For Grandad.",
+    "@conrad I saw.",
+    "@june Are you going to say hello?",
+    "@conrad Nine years. It'll keep.",
+    "@emil In the midst of life we are in death.",
+    "@june Dad. Look at the windows.",
+    "@conrad It's only snow.",
+    "@june Then why can't I see out?",
+    "@emil Stay in your seats, please. It's only the power.",
+    "@june Get up. Dad, get up!",
+    "@june Dad, open it! They're still coming!",
+    "@conrad No. Stay with me.",
+    "@conrad Where are you? Answer me!",
+    "@conrad Nine years. Don't you dare.",
+    "@emil Hold still. I've done this before.",
+    "@june There's nobody on the rope.",
+    "@conrad No. That's the tower moving."
+  ],
+  "firstClick": "Stand up",
+  "start": {
+    "morale": 4
+  },
+  "survivors": {
+    "title": "The mourners",
+    "intro": [
+      "@you Who's alive? Say something, if you can hear me."
+    ],
+    "after": [
+      "@you The hearse is still there. And Conrad's car. That's all I can see."
+    ],
+    "next": "Go out to the street"
+  },
+  "crew": [
+    {
+      "id": "conrad",
+      "name": "Conrad Vale",
+      "short": "Conrad",
+      "age": 50,
+      "role": "Your older brother",
+      "skill": "negotiator",
+      "flaw": "hothead",
+      "look": [
+        "@conrad Leave the lid alone. I've got him. You're not hurt, then. No. You wouldn't be."
+      ],
+      "ask": [
+        "@conrad You weren't here for any of it. Not the hospital, not the nights. I'll ride with you. Don't mistake it for anything.",
+        "@conrad He wanted me to read out his list this year. First snow. I told him it was foolish."
+      ],
+      "recalls": [
+        "@conrad The weight of him. My arms still think they're carrying it. After that it's the car, and you, driving."
+      ],
+      "needsFreed": false,
+      "refuses": [],
+      "boardFx": [
+        {
+          "op": "bond",
+          "who": "actor",
+          "n": -1
+        }
+      ],
+      "boardText": [
+        "@conrad Just drive. I'm not talking. I'm only sitting here."
+      ],
+      "ledgerLeft": "Left at the church. With your father.",
+      "stayed": [
+        "@conrad I've got two names for you. My father's first. Then it's, it starts with... Give me a minute. I need to go outside."
+      ],
+      "epilogues": [
+        {
+          "id": "conrad_buried",
+          "if": {
+            "flag": "fatherBuried",
+            "bondMin": 0
+          },
+          "text": [
+            "@conrad That's the churchyard, on the back of a ration card. That cross is where we put him. In the spring, we'll do the stone.",
+            "@you We?",
+            "@conrad Yes. We."
+          ]
+        },
+        {
+          "id": "conrad_high",
+          "if": {
+            "bondMin": 1
+          },
+          "text": [
+            "@conrad Next of kin? That's them, there. I'll spell it for you. Come and sit down after. I want to tell you about the hospital. All of it."
+          ]
+        },
+        {
+          "id": "conrad_low",
+          "if": {
+            "bondMax": -2
+          },
+          "text": [
+            "@conrad Am I traveling with family? No."
+          ]
+        },
+        {
+          "id": "conrad_mid",
+          "if": {},
+          "text": [
+            "@conrad He asked for you. At the end. I should have told you on the phone. It's cold out here. I'm going in."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "june",
+      "name": "June Vale",
+      "short": "June",
+      "age": 19,
+      "role": "Your niece",
+      "skill": "scout",
+      "flaw": "coward",
+      "look": [
+        "@june There's a side door. I found the side door. I can't turn the handle. My hands won't do it."
+      ],
+      "ask": [
+        "@june I ran the snow survey last winter. I know which roads drift and which ones blow clear. Please can we just go."
+      ],
+      "recalls": [
+        "@june The windows going white. And Dad, shouting for somebody.",
+        "@you For you, June.",
+        "@june I know. I couldn't get my mouth to answer."
+      ],
+      "needsFreed": false,
+      "refuses": [
+        "conrad"
+      ],
+      "refuseText": [
+        "@june He held the door shut. People were still coming, and he held it shut and said it was for me. I'm not getting in with him.",
+        "@conrad It was for you."
+      ],
+      "ledgerLeft": "Left at the church. Nineteen years old.",
+      "stayed": [
+        "@june I'm going back with the road crews. I'm the one in front, with the flag. I asked for the bit with the bridge on it."
+      ],
+      "epilogues": [
+        {
+          "id": "june_hungry",
+          "if": {
+            "pflagMin": {
+              "wentHungry": 1
+            }
+          },
+          "text": [
+            "@june No, I'm eating fine. That's just some bread. I like to know it's in my pocket."
+          ]
+        },
+        {
+          "id": "june_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@june I walk in front of the plow. I've got a pole and a red flag. I'm frightened the whole time. It turns out you can be, and still go first."
+          ]
+        },
+        {
+          "id": "june_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@june Can I move bunks again? Further down. No, I came by myself."
+          ]
+        },
+        {
+          "id": "june_mid",
+          "if": {},
+          "text": [
+            "@june What day is it? Did anyone else come in from Harrow Fork? I'll ask tomorrow, then."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "emil",
+      "name": "Father Emil Novak",
+      "short": "Emil",
+      "age": 64,
+      "role": "Parish priest",
+      "skill": "medic",
+      "flaw": "glutton",
+      "look": [
+        "@emil Look at me, not at the leg. This was only ever a scarf. I'm pulling it tight now. I was a medic before I was a priest."
+      ],
+      "ask": [
+        "@emil I can close a wound, and I can sit with the ones I can't. Yes, that's the cake. I eat when I am frightened. You should know that now."
+      ],
+      "recalls": [
+        "@emil I was speaking, and everybody was listening so quietly. I remember being pleased."
+      ],
+      "needsFreed": false,
+      "refuses": [],
+      "ledgerLeft": "Left at the church. He stayed with the ones inside.",
+      "stayed": [
+        "@emil No, I won't say a service. Nobody has told me there's any need for one. That's their place. Leave the plate where it is."
+      ],
+      "epilogues": [
+        {
+          "id": "emil_treated",
+          "if": {
+            "pflagMin": {
+              "treated": 1
+            },
+            "bondMin": 1
+          },
+          "text": [
+            "@emil Hold this, nurse. No, I'm not a doctor. I'm the other one. You'll want me for the bed by the door."
+          ]
+        },
+        {
+          "id": "emil_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@emil We got as far as the roof coming in, I think. So I'll start from there. Sit at the front. I've kept you a piece of cake."
+          ]
+        },
+        {
+          "id": "emil_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@emil Next. Next. Ah. No. I'm finished for today."
+          ]
+        },
+        {
+          "id": "emil_mid",
+          "if": {},
+          "text": [
+            "@emil Thirty-seven. Thirty-eight. There were forty in the pews. Who sat behind the Miltons? Leave me the lamp."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irene",
+      "role": "Your father's neighbour, cook for the wake",
+      "look": [
+        "@irene These sandwiches are perfectly good. It's only snow. Three winters I took your father his supper. Hold this tray."
+      ],
+      "ask": [
+        "@irene There's food for eighty in that hall, and nobody left to eat it. I can make it last. Your father never finished a plate either."
+      ],
+      "ledgerLeft": "Left at the church."
+    },
+    {
+      "id": "walt",
+      "role": "Gravedigger and hearse driver",
+      "look": [
+        "@walt Hello! I'm in the grave! It's come in on me! I was only doing the corners!"
+      ],
+      "ask": [
+        "@walt That belt's slipping. I've kept that hearse running since your grandmother. I can keep anything running."
+      ],
+      "refuses": [],
+      "ledgerLeft": "Left at the church.",
+      "ledgerPinned": "In the grave behind the church when the bank came down.",
+      "pinned": [
+        "@walt Is anybody still up there? It's at my neck!",
+        "@you That's Walt. The bank's come down on him. I can't hear him any more."
+      ],
+      "epilogues": [
+        {
+          "id": "walt_watch",
+          "if": {
+            "pflagMin": {
+              "stoodWatch": 2
+            },
+            "bondMin": 1
+          },
+          "text": [
+            "@walt They've put me on the shuttle. Nights. I asked for nights. I told them I'd got used to being the one awake. The bottle's in a drawer. The drawer's shut."
+          ]
+        },
+        {
+          "id": "walt_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@walt They asked me to dig, because I know how. I do it properly. Square corners. Not today, though. It's your father's birthday. Move over."
+          ]
+        },
+        {
+          "id": "walt_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@walt It's a good coat. It's warm. What'll you give me for it? No, I'm not with them. I don't know them."
+          ]
+        },
+        {
+          "id": "walt_mid",
+          "if": {},
+          "text": [
+            "@walt I signed the form. Is there anywhere a man can wash? It's clay. It's only clay."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vivian",
+      "role": "Says she is a cousin. Or a friend from the war office.",
+      "look": [
+        "@vivian I'm so sorry for your loss. I'm a cousin. An old friend, I should say. Please don't touch the case."
+      ],
+      "ask": [
+        "@vivian Your father trusted me. You'll have to decide what that's worth. I can talk us through anything on that road. The case comes with me."
+      ],
+      "ledgerLeft": "Left at the church. Last seen holding the case.",
+      "epilogues": [
+        {
+          "id": "vivian_case",
+          "if": {
+            "flag": "case",
+            "bondMin": 1
+          },
+          "text": [
+            "@vivian Sit down. I'll open it. They're passports. Eleven of them, eleven names. That one's your father. He was forty years younger. Ask me."
+          ]
+        },
+        {
+          "id": "vivian_noCase",
+          "if": {
+            "flag": "caseLeft",
+            "bondMax": 0
+          },
+          "text": [
+            "@vivian I don't care which way you're going. I'll pay you to go the other way. I left something in Harrow Fork."
+          ]
+        },
+        {
+          "id": "vivian_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@vivian Officer, we've just buried our father. The early boat, if you possibly could. I did know him, you know."
+          ]
+        },
+        {
+          "id": "vivian_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@vivian It's the same surname as theirs. Yes, family. And I'm afraid you've been told the wrong thing about who was driving."
+          ]
+        },
+        {
+          "id": "vivian_mid",
+          "if": {},
+          "text": [
+            "@vivian I am sorry for your loss. No, I mean it this time. Goodbye."
+          ]
+        }
+      ]
+    }
+  ],
+  "cars": [
+    {
+      "id": "hearse",
+      "label": "Hearse",
+      "seats": 3,
+      "cargo": 64,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "Hearse, chains on the wheels. Seats three besides you. Carries the most.",
+      "arrival": [],
+      "see": "The hearse comes down the hill road with its headlights on, and all along the queue people take off their hats before they see who is driving."
+    },
+    {
+      "id": "sedan",
+      "label": "Conrad's sedan",
+      "seats": 4,
+      "cargo": 48,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "Conrad's sedan. Seats four besides you. Small trunk.",
+      "arrival": [],
+      "see": "Conrad's sedan comes down the hill road with one hubcap left, your father's walking stick wedged upright in the back window."
+    }
+  ],
+  "dilemma": {
+    "title": "The coffin",
+    "text": [
+      "@conrad Lift. Mind the step. He was never this heavy.",
+      "@june The tower's leaning. Dad, the tower's leaning!",
+      "@you The hearse has got chains. It'll hold more. It won't hold him as well as us.",
+      "@conrad And mine's got the seats. You decide, then. You decide, since you came all this way."
+    ],
+    "choices": [
+      {
+        "id": "bury",
+        "label": "Put him in the ground first",
+        "hint": "Takes time. You leave in the hearse.",
+        "text": [
+          "@you The grave's fallen in. By the wall, then, next to Mom. Help me dig. Gently, now. Lower him.",
+          "@emil Earth to earth. I'm sorry. There isn't time for the rest.",
+          "@conrad Here. You do some. Take the shovel."
+        ],
+        "car": "hearse",
+        "actions": -1,
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "fatherBuried"
+          },
+          {
+            "op": "morale",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": "steps",
+        "label": "Set him down in the snow. Take the hearse.",
+        "hint": "Fast. Nobody will forget it.",
+        "text": [
+          "@you Put him down.",
+          "@conrad Here? On the steps?",
+          "@you On the steps. We need the room.",
+          "@conrad Now I know you."
+        ],
+        "car": "hearse",
+        "actions": 1,
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "fatherLeft"
+          },
+          {
+            "op": "morale",
+            "n": -1
+          }
+        ]
+      },
+      {
+        "id": "keys",
+        "label": "Leave him the hearse. Ask Conrad for his keys.",
+        "hint": "More seats, less room for supplies.",
+        "text": [
+          "@you He can have the hearse. Conrad. I need your keys.",
+          "@conrad Come and get them, then.",
+          "@conrad That's the first thing you've ever asked me for."
+        ],
+        "car": "sedan",
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "fatherInHearse"
+          }
+        ]
+      }
+    ]
+  },
+  "carReveal": [
+    "@you Come on. There, it's started. It won't take everybody.",
+    "@june There's one ferry left. Port Ansel, in four days. Please, we have to be on it.",
+    "# {carDesc}"
+  ],
+  "salvage": {
+    "title": "The church and the hall",
+    "actions": 5,
+    "lurchAfter": 3,
+    "intro": [
+      "@emil That's mortar coming down. The hall's still standing. I should be quick.",
+      "@you Then we take what we can."
+    ],
+    "lurch": [
+      "@june That was the bell! It came right through the floors!",
+      "@you One more. Quickly!"
+    ],
+    "timeUp": [
+      "@june It's coming down! Run!"
+    ],
+    "options": [
+      {
+        "id": "wake",
+        "label": "Clear the wake table",
+        "cost": 1,
+        "text": [
+          "@you Ham. Pies. The whole cake. That was all for him. Take it."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 10
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": "grave",
+        "label": "Dig out the gravedigger",
+        "cost": 2,
+        "text": [
+          "@you Give me your spade. Now your hand. Come on, breathe!",
+          "@walt Oh. Oh, that's better. First one I ever climbed out of."
+        ],
+        "frees": "walt",
+        "fx": []
+      },
+      {
+        "id": "pantry",
+        "label": "Empty the parish pantry",
+        "cost": 1,
+        "text": [
+          "@you \"For those in need.\" Water, and tins. Well. I'm in need."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 4
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 12
+          }
+        ]
+      },
+      {
+        "id": "vestry",
+        "label": "Search the vestry for medicine",
+        "cost": 1,
+        "text": [
+          "@you There's an army kit behind the wine.",
+          "@emil It's older than you are. I changed everything in it at Easter. Take it.",
+          "@conrad That's his list, in with the bandages. Leave it. No. Take it."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "med",
+            "n": 3
+          },
+          {
+            "op": "flag",
+            "flag": "hasList"
+          }
+        ]
+      },
+      {
+        "id": "siphon",
+        "label": "Drain the mourners' cars",
+        "cost": 1,
+        "text": [
+          "@you That's the Miltons' car. That's the doctor's. I'm sorry. Next one."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "fuel",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "shed",
+        "label": "Strip the sexton's shed and the kneelers",
+        "cost": 1,
+        "text": [
+          "@you Wire, hinges, good bolts. And the rugs. And the altar cloths. He wouldn't mind."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "scrap",
+            "n": 3
+          },
+          {
+            "op": "item",
+            "item": "blankets"
+          }
+        ]
+      },
+      {
+        "id": "radio",
+        "label": "Try the radio in the parish office",
+        "cost": 1,
+        "text": [
+          "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
+          "@you I need something to write on. The order of service. That'll do."
+        ],
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "radio"
+          },
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ]
+      }
+    ]
+  },
+  "boarding": {
+    "intro": [
+      "@you Come on, then. Family first. No, I don't mean it like that. Just come on."
+    ],
+    "waiting": "Still by the church gate",
+    "board": "Get in.",
+    "refuse": "There's no room.",
+    "full": [
+      "@you That's it. That's every seat. I'm sorry."
+    ],
+    "caseChoice": {
+      "take": "Get in. Bring the case.",
+      "leave": "You can come. The case stays.",
+      "refuse": "There's no room.",
+      "takeText": [
+        "@you It weighs a ton. That's a week's water, that case.",
+        "@vivian You won't regret it."
+      ],
+      "leaveText": [
+        "@vivian I'll put it inside the gate. Gently. Please don't speak to me for a while."
+      ]
+    },
+    "swapKeep": "{inside} stays in the car. {outside} doesn't come.",
+    "swapOut": "Put {inside} out. {outside} gets in."
+  },
+  "lastLook": {
+    "someone": [
+      "@you Why am I driving so slowly? There's nobody behind me.",
+      "@you They're still at the gate. {names}. That's the tower going."
+    ],
+    "noone": [
+      "@you Why am I driving so slowly? There's nobody behind me. There's nobody at the gate."
+    ],
+    "alone": [
+      "@you I can still see them. {names}. Watching me leave again."
+    ]
+  }
+}

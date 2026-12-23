@@ -83,6 +83,16 @@ struct FWREpilogue
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Text;
 };
 
+/** One line of the last page: something you did on the road, and what came of it. */
+USTRUCT(BlueprintType)
+struct FWRRoadEntry
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 Day = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Text;
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Came;
+};
+
 /** One screen of the game. The UI shows exactly this and sends back one input. */
 USTRUCT(BlueprintType)
 struct FWRScreen
@@ -95,8 +105,17 @@ struct FWRScreen
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Stage;
 	/** "", "vignette", "scene" or "death". */
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Cine;
+	/** What is said, one line each. "@walt Words." is spoken by Walt, "# Words." is silent; WRLines::Unmark takes the mark off. */
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FString> Paras;
+	/** What happens in this scene, for the staging. Never shown. */
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString See;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FString> Notes;
+	/** Who the event is about (its "actor"), "player" when that is you. For the staging. */
+	FString Lead;
+	/** How many of the paragraphs were said on the way here, before what this page is about. */
+	int32 LeadParas = 0;
+	/** The day and the thing you did that brought this scene about, or empty. Shown small, never spoken. */
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Because;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FWRChoice> Choices;
 	/** True on the screen where the next stop is chosen. */
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") bool bMap = false;
@@ -131,6 +150,7 @@ struct FWRScreen
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FWRLedgerEntry> Ledger;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FWREpilogue> Epilogues;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString PlayerText;
+	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FWRRoadEntry> Road;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int64 Seed = 0;
 };
 

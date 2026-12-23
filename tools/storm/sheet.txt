@@ -1,0 +1,51 @@
+# Test pictures of the storm: 17 pictures, about 2 minutes. -WRScript=tools/storm/sheet.txt -WRSave=<temp file>
+# The look of one place with the old snow, then the new one, then what each slider does; then the drive, the calm, a walk, a room.
+3 opening wreck now
+5 weather whiteout
+6 go night
+9 tune look.newstorm 0 1
+14 shot storm_01_camp_old
+14.5 state
+15 undo look.newstorm
+22 shot storm_02_camp
+25 shot storm_03_camp_3s_later
+25.5 state
+26 tune look.banks 3 1
+31 shot storm_04_camp_banks_3
+31.5 undo look.banks
+32 tune look.haze 2 1
+36 shot storm_05_camp_haze_2
+36.5 undo look.haze
+37 tune look.drift 2.5 1
+42 shot storm_06_camp_drift_2.5
+42.5 undo look.drift
+43 go road
+48 tune look.newstorm 0 1
+52 shot storm_07_drive_old
+52.5 state
+53 undo look.newstorm
+60 shot storm_08_drive
+61 shot storm_09_drive_1s_later
+61.5 state
+62 tune look.beams 2.5 1
+66 shot storm_10_drive_beams_2.5
+66.5 undo look.beams
+67 weather flurry
+75 shot storm_11_drive_flurry
+76 weather whiteout
+77 event n_headlights
+80 skip
+92 shot storm_12_calm
+92.5 state
+93 go scavenge:pinegate
+101 shot storm_13_walk
+101.5 state
+102 event r_diner
+105 shot storm_14_diner_outside
+106 skip
+112 shot storm_15_diner_inside
+113 opening checkpoint
+131 shot storm_16_checkpoint
+139 shot storm_17_checkpoint
+139.5 state
+141 quit

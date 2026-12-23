@@ -84,7 +84,26 @@
     ],
     "weakAt": 4,
     "deathAt": 6,
-    "notes": "Hunger is checked at dawn. Weak people cannot scavenge or stand watch. Anyone given less than the best-fed person loses 1 bond."
+    "notes": "# Hunger is checked at dawn. Weak people cannot scavenge or stand watch. Anyone given less than the best-fed person loses 1 bond.",
+    "warn": {
+      "full": [
+        "@actor I need a full share today. I mean it. I don't think I'll wake up tomorrow without one."
+      ],
+      "half": [
+        "@actor I've got to have something today. Anything. I won't wake up tomorrow if I don't."
+      ],
+      "fullPlayer": [
+        "@you I need a full share today. If I don't get one, I won't wake up tomorrow."
+      ],
+      "halfPlayer": [
+        "@you I've got to eat something today. If I don't, I won't wake up tomorrow."
+      ],
+      "too": [
+        "@actor Me too.",
+        "@actor Don't look at me. Look at the bag.",
+        "@actor And me."
+      ]
+    }
   },
   "health": {
     "levels": [
@@ -113,34 +132,192 @@
     "limpAt": 1,
     "limpFuel": 1
   },
+  "alike": [
+    {
+      "id": "head counts",
+      "most": 3,
+      "events": ["s_buses", "s_table", "s_digger", "n_otherfire", "r_diner", "n_meeting", "s_host", "r_walker", "r_kid", "g_emil"]
+    },
+    {
+      "id": "reading what strangers wrote",
+      "most": 1,
+      "events": ["s_keys", "s_pins", "s_mail"]
+    },
+    {
+      "id": "a ride for somebody",
+      "most": 1,
+      "events": ["r_hitch", "g_priya", "g_gus", "g_holt", "g_lucille", "g_sam", "g_agnes", "g_joss", "g_tove", "g_emil"]
+    }
+  ],
+  "guest": {
+    "weight": 8,
+    "over": 0.25,
+    "people": [
+      {"id": "priya", "from": "avalanche", "ledgerLeft": "Left on the road, day {day}. Last seen probing the snow."},
+      {"id": "gus", "from": "avalanche", "ledgerLeft": "Left at a snowcat, day {day}. In wet clothes.", "recalls": ["@gus The knocking. Three, then a rest, then three.", "@you Who was knocking?", "@gus I was. Then I stopped, and it went on."]},
+      {"id": "holt", "from": "checkpoint", "ledgerLeft": "Left at a barrier, day {day}."},
+      {"id": "lucille", "from": "checkpoint", "ledgerLeft": "Left with eleven empty cars, day {day}."},
+      {"id": "sam", "from": "hospital", "ledgerLeft": "Left in a van, day {day}. Due on dialysis."},
+      {"id": "agnes", "from": "hospital", "ledgerLeft": "Left at a bus stop, day {day}."},
+      {"id": "joss", "from": "iceroad", "ledgerLeft": "Left on the road, day {day}. Alone.", "recalls": ["@joss The water. Then the ice, and I'm lying on it. There's a bit missing in the middle.", "@you What bit?", "@joss If I knew that, it wouldn't be missing."]},
+      {"id": "tove", "from": "iceroad", "ledgerLeft": "Left at her truck, day {day}."},
+      {"id": "emil", "from": "funeral", "ledgerLeft": "Left at a chapel, day {day}."}
+    ]
+  },
+  "side": {
+    "perDay": 1,
+    "fuel": 1,
+    "light": -15
+  },
+  "clock": {
+    "on": 1,
+    "hours": 64,
+    "drive": 2,
+    "last": 2,
+    "weather": {
+      "storm": 1,
+      "whiteout": 2
+    },
+    "look": 1,
+    "inside": 2,
+    "side": 2,
+    "night": 12,
+    "alarm": 4,
+    "alarmMorale": 2,
+    "push": {
+      "hours": 2,
+      "car": 1
+    },
+    "ice": [
+      {
+        "under": 1000,
+        "text": [
+          "@harbor_radio Port Ansel harbor. There's ice on the pilings this morning. The ferry's still running."
+        ]
+      },
+      {
+        "under": 50,
+        "text": [
+          "@harbor_radio Port Ansel harbor. The ice is out to the first buoy. She's keeping a lane open."
+        ]
+      },
+      {
+        "under": 28,
+        "text": [
+          "@harbor_radio Port Ansel harbor. The lane's closing up behind her now. If you're coming, come."
+        ]
+      }
+    ]
+  },
+  "unknown": {
+    "on": 1,
+    "heard": ["s_phone", "s_bell", "s_vet", "s_machines"],
+    "blind": [
+      "@other|you Slow down. There's something right beside us.",
+      "@you I can't see it. The wind's just gone quiet on that side."
+    ],
+    "camps": [
+      "car",
+      "car_heater",
+      "fire"
+    ],
+    "roads": {
+      "highway": "Stay on the highway",
+      "town": "Take the road into town",
+      "backroads": "Take the back road",
+      "cabin": "Take the road up into the trees"
+    },
+    "north": " (the north fork)",
+    "south": " (the south fork)",
+    "glimpse": {
+      "highway": [
+        "@other|you There's something at the side of the road.",
+        "@you It's too square to be snow."
+      ],
+      "town": [
+        "@other|you Roofs. There's one light on.",
+        "@you Only one."
+      ],
+      "backroads": [
+        "@other|you Something's standing in that field.",
+        "@you It hasn't moved."
+      ],
+      "cabin": [
+        "@other|you There's a roof, back in the trees.",
+        "@you I can't see a light."
+      ]
+    }
+  },
+  "fresh": {
+    "after": [
+      0.08,
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ],
+    "never": 1.5,
+    "core": [
+      "n_headlights",
+      "n_wolves"
+    ],
+    "coreAtLeast": 0.6,
+    "leadBoost": 1.5,
+    "leads": {
+      "s_market": ["everybody_answers"],
+      "s_host": ["everybody_answers"],
+      "r_flare": ["everybody_answers"],
+      "n_strangers": ["everybody_answers"],
+      "s_ambulance": ["everybody_answers"],
+      "s_cashier": ["everybody_answers"],
+      "s_vet": ["everybody_answers"],
+      "s_digger": ["everybody_answers"],
+      "s_hunter": ["everybody_answers"],
+      "s_ham": ["everybody_answers"],
+      "s_bell": ["everybody_answers"],
+      "s_ring": ["everybody_answers"],
+      "s_under": ["everybody_answers"],
+      "n_red_bag": ["mr_pell", "the_names", "everybody_answers"],
+      "n_meeting": ["all_home", "everybody_answers"],
+      "r_diner": ["the_lamplight"]
+    }
+  },
   "weather": [
     {
       "id": "clear",
       "label": "Clear",
       "w": 3,
       "fuel": 0,
-      "drive": "The sky is a hard, empty blue. The road shows black through the snow in long stripes."
+      "drive": [
+        "@you Blue sky. I can actually see the road."
+      ]
     },
     {
       "id": "flurry",
       "label": "Flurries",
       "w": 3,
       "fuel": 0,
-      "drive": "Light snow slides across the windscreen. Nobody talks for the first few miles."
+      "drive": [
+        "@you It's only light snow. Keep the wipers going."
+      ]
     },
     {
       "id": "storm",
       "label": "Storm",
       "w": 2,
       "fuel": 1,
-      "drive": "Wind shoves the car sideways. The wipers lose ground with every pass."
+      "drive": [
+        "@you That wind's shoving us about. The wipers can't keep up."
+      ]
     },
     {
       "id": "whiteout",
       "label": "Whiteout",
       "w": 1,
       "fuel": 1,
-      "drive": "The world ends at the bonnet. You steer by the rumble strip."
+      "drive": [
+        "@you I can't see past the hood. I'm steering by the noise of the rumble strip."
+      ]
     }
   ],
   "cars": [
@@ -153,7 +330,7 @@
       "fuelMod": 0,
       "weatherProof": false,
       "items": [],
-      "desc": "A family minivan nosed into the ditch, child seat still strapped in the back. Seats four besides you."
+      "desc": "Family minivan. Seats four besides you."
     },
     {
       "id": "pickup",
@@ -164,7 +341,7 @@
       "fuelMod": 0,
       "weatherProof": false,
       "items": [],
-      "desc": "A crew-cab pickup with a deep bed and a cracked rear window. Seats three besides you and carries the most."
+      "desc": "Crew-cab pickup. Seats three besides you. Carries the most."
     },
     {
       "id": "cruiser",
@@ -177,7 +354,7 @@
       "items": [
         "rifle"
       ],
-      "desc": "A county cruiser, door open, light bar dead. Seats three besides you. There is a rifle in the rack and the key is on the ring."
+      "desc": "County police cruiser. Seats three besides you. Rifle in the rack."
     },
     {
       "id": "snowplow",
@@ -188,7 +365,7 @@
       "fuelMod": 1,
       "weatherProof": true,
       "items": [],
-      "desc": "A highway department plow, blade down, engine ticking. Seats two besides you and drinks fuel, but storms do not slow it."
+      "desc": "Highway snowplow. Seats two besides you. Burns more fuel. Storms do not slow it."
     }
   ],
   "skills": [
@@ -231,7 +408,11 @@
       "hook": {
         "chance": 0.35,
         "when": "afterScavenge",
-        "text": "{actor} come{s} back slow and glassy-eyed. Later you count the medicine twice.",
+        "text": [
+          "@you {actor}? Look at me. Look at my eyes.",
+          "@actor I'm just tired.",
+          "@you I've counted the medicine twice. There's one gone."
+        ],
         "fx": [
           {
             "op": "tired",
@@ -275,7 +456,9 @@
             "whiteout"
           ]
         },
-        "text": "{actor} {is} grey and shaking by the time the car door shuts.",
+        "text": [
+          "@actor I can't stop shaking. Shut the door. Please, shut the door."
+        ],
         "fx": [
           {
             "op": "hurt",
@@ -292,7 +475,10 @@
       "hook": {
         "chance": 0.35,
         "when": "afterScavenge",
-        "text": "There are crumbs on {actor}'s collar. The haul is a tin lighter than it should be.",
+        "text": [
+          "@you There's crumbs on your collar. And we're a tin short.",
+          "@actor It was a small tin."
+        ],
         "fx": [
           {
             "op": "res",
@@ -393,6 +579,26 @@
       "label": "Roadside"
     },
     {
+      "id": "diner",
+      "label": "Diner"
+    },
+    {
+      "id": "gas_stop",
+      "label": "Gas station"
+    },
+    {
+      "id": "narrows",
+      "label": "The last bridge"
+    },
+    {
+      "id": "church_hall",
+      "label": "Church hall"
+    },
+    {
+      "id": "back_room",
+      "label": "Room with a stove"
+    },
+    {
       "id": "town_street",
       "label": "Town street"
     },
@@ -411,25 +617,694 @@
   ],
   "rules": {
     "desertion": {
-      "text": "{actor} is gone when you wake. So are two tins and a bottle. The tracks head back the way you came.",
-      "line": "Walked off into the snow before dawn on day {day}. You had given them every reason."
+      "text": [
+        {
+          "if": {
+            "minCompanions": 2
+          },
+          "text": [
+            "@you Where's {actor}?",
+            "@other|you Gone. So are two tins and a bottle. The tracks go back the way we came."
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 1
+          },
+          "text": "@you Two tins gone, and a bottle. Those are {actor}'s tracks. They go back the way we came."
+        }
+      ],
+      "line": "Walked off into the snow before dawn on day {day}."
     },
     "stormScavenge": {
-      "text": "The scavengers come back caked in ice and worn out."
+      "text": [
+        "@us You're covered in ice. Sit down before you fall down.",
+        "@alone I'm covered in ice. Sit down. Just for a minute."
+      ]
     },
     "coldNight": {
-      "text": "The cold gets into the car and stays. Nobody really sleeps."
+      "text": [
+        "@us It's got into the car, the cold. I don't think anybody's sleeping.",
+        "@alone It's got into the car, the cold. I can't feel my feet."
+      ]
     },
     "cook": {
-      "text": "The cook makes it go further."
+      "text": [
+        "@you That should have taken two more tins. How do you do that?",
+        "@actor I put water in it, and I don't tell anybody."
+      ]
     },
     "medicNight": {
-      "text": "The medic sits up with {actor} through the night and keeps them from getting worse.",
-      "textPlayer": "The medic sits up with you through the night and keeps you from getting worse."
+      "text": [
+        "@you How's {actor}?",
+        "@medic I sat up all night with them. It's no better. But it's no worse."
+      ],
+      "textPlayer": [
+        "@medic Don't sit up. I've been here all night. It's no worse than it was."
+      ]
     },
     "asleepOnWatch": {
-      "text": "{actor} was already worn out. Somewhere past midnight their head goes down.",
-      "textPlayer": "You were already worn out. Somewhere past midnight your head goes down."
-    }
+      "text": [
+        "@you {actor}? Are you awake? You're supposed to be on watch."
+      ],
+      "textPlayer": [
+        "@you I'm awake. I'm just resting my eyes. I'm awake."
+      ]
+    },
+    "because": "Day {n}. {line}",
+    "trust": {
+      "nearAt": 2,
+      "apartAt": -2,
+      "near": [
+        "@actor Come and sit on this side. It's out of the wind."
+      ],
+      "apart": [
+        "@you {actor}? Why are you sleeping right over there?",
+        "@actor I'm fine here."
+      ]
+    },
+    "mutinyWarning": [
+      "@you You all stopped talking. Which one of you has got my car key?",
+      "@you Nobody? Nobody's going to say?"
+    ]
+  },
+  "lines": {
+    "note": "Sentences the game puts together itself. A string, or an array of lines that start with who speaks (docs/choices.md, Speech). {actor} is who it is about; other is somebody else in the car.",
+    "starved": [
+      "@you {actor}? Come on. Breakfast. {actor}?",
+      "@other|you They're cold. They've been cold for hours. It's because there wasn't enough."
+    ],
+    "diedFever": [
+      "@you {actor}? Wake up.",
+      "@other|you It was the fever. We never gave them anything for it."
+    ],
+    "diedWound": [
+      "@you {actor}? Wake up.",
+      "@other|you It was the wound. We never treated it."
+    ],
+    "worse": [
+      "@actor It's worse this morning. I'm not making a fuss. I think I need medicine."
+    ],
+    "worseYou": [
+      "@you It's worse this morning. I need medicine. I can't leave it another night."
+    ],
+    "weather": "# Weather: {what}.",
+    "repaired": [
+      "@you Pass me the wire. That'll hold. For a bit, that'll hold."
+    ],
+    "tooMuch": "# That would take {food} food and {water} water. You have {haveFood} and {haveWater}.",
+    "fedLess": [
+      "@actor No, you all go ahead. I'll just watch."
+    ],
+    "promiseKept": [
+      "@actor That's a full share. You said you would, and you did."
+    ],
+    "promiseBroken": [
+      "@actor Is this it? You promised me."
+    ],
+    "leastShare": [
+      "@other You've given yourself the least. Don't think I didn't see."
+    ],
+    "whereNext": "# Fuel: {fuel}. Where next?",
+    "drift": [
+      "@you I'm awake! That's the shoulder. I shut my eyes for one second. Something's bent underneath."
+    ],
+    "lastLeg": [
+      "@you This is the last stretch. After this, it's {goal}."
+    ],
+    "lastLegFuel": "# Fuel: {fuel}. The last leg takes {cost}.",
+    "whoGoes": "# Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
+    "beforeDark": [
+      {"if": {"dayMax": 1}, "text": [
+        "@us There's a little light left. We could look at one more place.",
+        "@other I'd sooner stop while we can still see each other.",
+        "@alone There's a little light left. I could look at one more place."
+      ]},
+      {"if": {"dayMin": 2, "dayMax": 2}, "text": [
+        "@other It gets dark earlier than it did yesterday. That's not me, is it?",
+        "@us No. So we go in somewhere now, or we don't go in.",
+        "@alone It's getting dark earlier than it did yesterday. In somewhere now, or not at all."
+      ]},
+      {"if": {"dayMin": 3}, "text": [
+        "@us This is the last light we get before the harbor.",
+        "@other Then let's be quick, or let's be asleep.",
+        "@alone This is the last light I get before the harbor."
+      ]},
+      "# Fuel: {fuel}. Whoever goes in will be worn out tonight."
+    ],
+    "nobodyGoes": [
+      "@us Nobody's going in. Lock the doors. We'll watch it from here until the light goes.",
+      "@alone I'm not going in. I'll lock the doors and watch it until the light goes."
+    ],
+    "hours": "# {hours} hours until the harbor freezes. Driving and sleeping will take {need} of them.",
+    "hoursShort": "# {hours} hours until the harbor freezes. Driving and sleeping alone will take {need}.",
+    "hoursLate": "# By your count, the harbor is already frozen.",
+    "lastLegHours": "# {hours} hours until the harbor freezes. The last leg takes {need}.",
+    "whereSleepRoad": "# The side of the road, a few miles on. The light is going. Where do you sleep?",
+    "alarmSet": [
+      "@us I've set the alarm. We'll be driving before it's light.",
+      "@alone I've set the alarm. I'll be driving before it's light."
+    ],
+    "drivenPast": [
+      "@us Keep going. Don't slow down.",
+      "@other I was only looking.",
+      "@alone Keep going. Don't slow down. Don't look at it."
+    ],
+    "whereSleep": "# {place}. The light is going. Where do you sleep?",
+    "frailSick": [
+      "@actor It's only a cough. Am I hot? I feel hot."
+    ],
+    "whoWatches": "# Who stays awake? Whoever stands watch is worn out tomorrow. Nobody on watch means nobody sees what is coming.",
+    "salvageTime": "# Time for {n} more things.",
+    "salvageTimeOne": "# Time for 1 more thing.",
+    "salvageOver": [
+      "@you That's it. There's no more time. Leave it!"
+    ],
+    "seatsLeft": "# Seats left: {n}. {waiting}: {names}.",
+    "seatsLeftLast": "# Seats left: {n}. Nobody else is waiting.",
+    "lastLegEmpty": [
+      "@you That's the last of the food gone. It doesn't matter. The next stop's {goal}."
+    ],
+    "fedLessMore": [
+      "@actor So some of us eat, and the rest of us watch. All right."
+    ],
+    "waterShort": [
+      "@us We've got food, but the water won't go around.",
+      "@alone I've got food, but hardly any water to go with it."
+    ],
+    "aside": [
+      "# Who do you take aside?"
+    ],
+    "recalls": [
+      "@actor The cold. Then you.",
+      "@you Before that.",
+      "@actor Why? What do you remember?"
+    ],
+    "alsoDead": [
+      "@you {actor}'s gone, too."
+    ]
+  },
+  "speakers": {
+    "driver": "Man in the cab",
+    "volunteer": "Volunteer",
+    "farmer": "Farmer",
+    "hatchet": "Woman at the cabin",
+    "feeman": "Man from the trees",
+    "market_father": "Father",
+    "market_mother": "Mother",
+    "flare": "Man with the flare",
+    "soldier": "Soldier",
+    "crew": "Road crew",
+    "stew_a": "First man",
+    "stew_b": "Second man",
+    "coat": "Man in the long coat",
+    "standing": "Man in the field",
+    "grey": "Man in the grey coat",
+    "raider": "Raider",
+    "mother": "Woman",
+    "boy": "Boy",
+    "ribbon_a": "Voice",
+    "ribbon_b": "Second voice",
+    "face": "Man at the window",
+    "redbag": "Man with the red bag",
+    "trucker": "Truck driver",
+    "old_patient": "Old man",
+    "marshal": "Marshal",
+    "passenger": "Passenger",
+    "harbour": "Loudspeaker",
+    "harbor_radio": "Harbor radio",
+    "radio": "Radio",
+    "stranger_woman": "Woman",
+    "waitress": "Waitress",
+    "regular": "Man in the diner",
+    "kid": "Kid",
+    "clerk": "Town clerk",
+    "townsman": "Man in the hall",
+    "townswoman": "Woman in the hall",
+    "paramedic": "Paramedic",
+    "cashier": "Cashier",
+    "operator": "Operator",
+    "prisoner": "Man in the cell",
+    "vet": "Vet",
+    "digger": "Man with the shovel",
+    "cellar": "Woman in the cellar",
+    "hunter": "Hunter",
+    "ham": "Woman at the radio",
+    "plowman": "Plow driver",
+    "hitcher": "Hitchhiker",
+    "sawyer": "Man with the saw",
+    "pawn": "Pawnbroker",
+    "ringer": "Man at the bell",
+    "tractor": "Woman on the tractor",
+    "dogman": "Man with a leash",
+    "husband": "Young man",
+    "wife": "Woman in the truck",
+    "roofer": "Voice on the roof",
+    "sleeper": "Voice behind the door"
+  },
+  "over": {
+    "chance": 0.5,
+    "sign": 0.65,
+    "humanSign": 0.15,
+    "asked": {
+      "sign": 0.85,
+      "humanSign": 0.05
+    },
+    "signsPerNight": 2,
+    "nights": 1.25,
+    "returned": 0.4,
+    "returnedPutOut": 0.7,
+    "signs": [
+      {
+        "id": "birthday",
+        "group": "story",
+        "text": [
+          "@actor It's my birthday Thursday.",
+          "@other|you You said it was last week.",
+          "@actor Did I?"
+        ],
+        "not": [
+          "conrad",
+          "june"
+        ]
+      },
+      {
+        "id": "sister",
+        "group": "story",
+        "not": [
+          "conrad",
+          "june",
+          "joss",
+          "dale"
+        ],
+        "text": [
+          "@actor My sister Ruth used to say that.",
+          "@other|you You said you were an only child.",
+          "@actor I am."
+        ]
+      },
+      {
+        "id": "dog",
+        "group": "story",
+        "text": [
+          "@actor We had a dog called Biscuit. He hated the snow.",
+          "@other|you You said you never had a dog.",
+          "@actor No. We didn't."
+        ],
+        "not": [
+          "conrad",
+          "june"
+        ]
+      },
+      {
+        "id": "home",
+        "group": "story",
+        "not": [
+          "conrad",
+          "june",
+          "dale",
+          "priya",
+          "lucille",
+          "gus",
+          "irene",
+          "tove",
+          "emil"
+        ],
+        "text": [
+          "@actor I've never seen snow before this year.",
+          "@other|you You said you grew up out here.",
+          "@actor That's right. I did."
+        ]
+      },
+      {
+        "id": "crying",
+        "group": "knows",
+        "text": [
+          "@actor You were crying last night.",
+          "@you You were asleep.",
+          "@actor Yes."
+        ],
+        "slept": "them"
+      },
+      {
+        "id": "mother",
+        "group": "knows",
+        "not": [
+          "conrad",
+          "june",
+          "emil",
+          "irene"
+        ],
+        "text": [
+          "@actor Your mother's name was Helen.",
+          "@you I never told you that.",
+          "@actor Didn't you?"
+        ]
+      },
+      {
+        "id": "sleep",
+        "group": "knows",
+        "text": [
+          "@actor You talk in your sleep.",
+          "@you What did I say?",
+          "@actor You were counting."
+        ],
+        "slept": "you"
+      },
+      {
+        "id": "barn",
+        "group": "knows",
+        "not": [
+          "dale",
+          "june",
+          "priya",
+          "lucille",
+          "tove"
+        ],
+        "text": [
+          "@actor It's left at the white barn, tomorrow.",
+          "@you Have you been here before?",
+          "@actor No."
+        ]
+      },
+      {
+        "id": "truck",
+        "group": "story",
+        "text": [
+          "@actor That red truck back there. Was anybody in it?",
+          "@other|you There wasn't a truck.",
+          "@actor No. I must have dreamed it."
+        ]
+      },
+      {
+        "id": "ate",
+        "group": "body",
+        "text": [
+          "@you You haven't touched that.",
+          "@actor I had mine.",
+          "@you I'm the one who hands it out."
+        ],
+        "ate": true
+      },
+      {
+        "id": "hand",
+        "group": "body",
+        "text": [
+          "@actor Is there anything to eat?",
+          "@you It's in your hand.",
+          "@actor So it is."
+        ]
+      },
+      {
+        "id": "salt",
+        "group": "body",
+        "text": [
+          "@actor Does this taste salty to you?",
+          "@other|you It's water."
+        ]
+      },
+      {
+        "id": "candles",
+        "group": "body",
+        "text": [
+          "@actor Who blew the candles out?",
+          "@other|you There aren't any candles.",
+          "@actor I can smell them."
+        ]
+      },
+      {
+        "id": "coat",
+        "group": "body",
+        "text": [
+          "@you Your coat's wide open. Aren't you cold?",
+          "@actor Should I be?"
+        ]
+      },
+      {
+        "id": "gloves",
+        "group": "body",
+        "text": [
+          "@you Where are your gloves?",
+          "@actor Which gloves?",
+          "@you The ones you had on."
+        ]
+      },
+      {
+        "id": "hot",
+        "group": "body",
+        "text": [
+          "@you Take your hand off that. It's burning hot!",
+          "@actor I can't feel it."
+        ]
+      },
+      {
+        "id": "count",
+        "knew": true,
+        "group": "count",
+        "text": [
+          "@actor How many are we now?",
+          "@you Same as this morning.",
+          "@actor Oh. Good."
+        ]
+      },
+      {
+        "id": "seat",
+        "group": "count",
+        "text": [
+          "@actor Who's sitting there?",
+          "@you Nobody. That's a box.",
+          "@actor I'll leave some room anyway."
+        ]
+      },
+      {
+        "id": "heads",
+        "group": "count",
+        "text": [
+          "@you What are you counting?",
+          "@actor Us. I keep getting a different answer."
+        ]
+      },
+      {
+        "id": "own_walt",
+        "group": "story",
+        "only": [
+          "walt"
+        ],
+        "w": 6,
+        "text": [
+          "@actor What's that noise? Up at the front.",
+          "@you That's the engine, {actor}.",
+          "@actor Is it meant to do that?"
+        ]
+      },
+      {
+        "id": "own_mara",
+        "group": "story",
+        "only": [
+          "mara"
+        ],
+        "w": 6,
+        "text": [
+          "@you Your hand's bleeding.",
+          "@actor Is that bad?",
+          "@you You're the nurse."
+        ]
+      },
+      {
+        "id": "own_dale",
+        "group": "story",
+        "only": [
+          "dale"
+        ],
+        "w": 6,
+        "text": [
+          "@actor Which way's north?",
+          "@you You're the guide.",
+          "@actor I know what I am."
+        ]
+      },
+      {
+        "id": "own_irene",
+        "group": "story",
+        "only": [
+          "irene"
+        ],
+        "w": 6,
+        "text": [
+          "@actor What do I do with this?",
+          "@you That's a can opener, {actor}.",
+          "@actor I know that. I was just asking."
+        ]
+      },
+      {
+        "id": "own_toby",
+        "group": "story",
+        "only": [
+          "toby"
+        ],
+        "w": 6,
+        "text": [
+          "@you There's a bit left. Do you want it?",
+          "@actor No, thank you.",
+          "@you You always want it."
+        ]
+      },
+      {
+        "id": "own_vivian",
+        "group": "story",
+        "only": [
+          "vivian"
+        ],
+        "w": 6,
+        "text": [
+          "@actor What did I tell you I was?",
+          "@you Which time?",
+          "@actor The first time."
+        ]
+      },
+      {
+        "id": "own_priya",
+        "group": "story",
+        "only": [
+          "priya"
+        ],
+        "w": 6,
+        "text": [
+          "@you What does one long whistle mean, again?",
+          "@actor I don't remember.",
+          "@you You taught it to me."
+        ]
+      },
+      {
+        "id": "own_gus",
+        "group": "story",
+        "only": [
+          "gus"
+        ],
+        "w": 6,
+        "text": [
+          "@you She's running rough. Listen.",
+          "@actor Who is?",
+          "@you The engine, {actor}."
+        ]
+      },
+      {
+        "id": "own_holt",
+        "group": "story",
+        "only": [
+          "holt"
+        ],
+        "w": 6,
+        "text": [
+          "@actor The ones who left me. What were they wearing?",
+          "@you The same as you, {actor}."
+        ]
+      },
+      {
+        "id": "own_lucille",
+        "group": "story",
+        "only": [
+          "lucille"
+        ],
+        "w": 6,
+        "text": [
+          "@actor I never did learn to drive.",
+          "@you You drive a truck.",
+          "@actor So I do."
+        ]
+      },
+      {
+        "id": "own_sam",
+        "group": "story",
+        "only": [
+          "sam"
+        ],
+        "w": 6,
+        "text": [
+          "@you What time is it, {actor}?",
+          "@actor I couldn't tell you.",
+          "@you You always tell me."
+        ]
+      },
+      {
+        "id": "own_agnes",
+        "group": "story",
+        "only": [
+          "agnes"
+        ],
+        "w": 6,
+        "text": [
+          "@you Which one's this for?",
+          "@actor They're all the same, dear.",
+          "@you You told me never to mix them up."
+        ]
+      },
+      {
+        "id": "own_joss",
+        "group": "story",
+        "only": [
+          "joss"
+        ],
+        "w": 6,
+        "text": [
+          "@actor Where was it you picked me up?",
+          "@you On the road. You were there.",
+          "@actor Yes. I remember the headlights."
+        ]
+      },
+      {
+        "id": "own_tove",
+        "knew": true,
+        "group": "story",
+        "only": [
+          "tove"
+        ],
+        "w": 6,
+        "text": [
+          "@you You haven't sworn all day.",
+          "@actor Should I have?"
+        ]
+      },
+      {
+        "id": "own_conrad",
+        "group": "story",
+        "only": [
+          "conrad"
+        ],
+        "w": 6,
+        "text": [
+          "@actor What did you use to call me? When we were small.",
+          "@you You hated it.",
+          "@actor What was it, though?"
+        ]
+      },
+      {
+        "id": "own_june",
+        "group": "story",
+        "only": [
+          "june"
+        ],
+        "w": 6,
+        "text": [
+          "@actor What was his name? The man in the box.",
+          "@you That's your grandfather, {actor}.",
+          "@actor Yes. Him."
+        ]
+      },
+      {
+        "id": "own_emil",
+        "group": "story",
+        "only": [
+          "emil"
+        ],
+        "w": 6,
+        "text": [
+          "@actor How does it end, the prayer?",
+          "@you You're the priest.",
+          "@actor Yes. How does it end?"
+        ]
+      }
+    ],
+    "returnedOdd": 0.75
   }
 }

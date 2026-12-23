@@ -1,0 +1,44 @@
+3 opening wreck
+6 skip
+9 join walt
+10 go road
+16 skip
+18 event s_mail
+20.0 shot sto_1
+22.0 shot sto_2
+24.0 shot sto_3
+27.0 shot sto_4
+30.0 shot sto_5
+33.0 shot sto_6
+35 skip
+37 state
+37.5 shot sto_7
+38 choose read
+40.0 shot sto_8
+42.0 shot sto_9
+44.0 shot sto_10
+46.0 shot sto_11
+49.0 shot sto_12
+52.0 shot sto_13
+54 skip
+56 state
+60 event s_honesty
+62.0 shot sto_14
+64.0 shot sto_15
+66.0 shot sto_16
+69.0 shot sto_17
+72.0 shot sto_18
+75.0 shot sto_19
+77 skip
+79 state
+79.5 shot sto_20
+80 choose pay
+82.0 shot sto_21
+84.0 shot sto_22
+86.0 shot sto_23
+88.0 shot sto_24
+91.0 shot sto_25
+94.0 shot sto_26
+96 skip
+98 state
+102 quit

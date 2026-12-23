@@ -1,12 +1,12 @@
 // Writes a transcript of seeded runs played with a fixed, deterministic policy.
 // The UE5 commandlet (WRCheck -trace=...) writes the same transcript from the C++ port,
 // so the two files can be compared byte for byte.
-// Usage: node reference/trace.js [runs] [outfile]
+// Usage: node reference/trace.js [runs] [outfile] [opening]
 'use strict';
 const fs = require('fs'); const path = require('path');
-const { Game, loadData } = require('./engine.js');
+const { Game, loadData } = require('./engine.js'); const { Profile } = require('./profile.js');
 const data = loadData(path.join(__dirname, '..', 'data'));
-const runs = +process.argv[2] || 300; const out = process.argv[3] || path.join(__dirname, 'trace_js.txt');
+const runs = +process.argv[2] || 300; const out = process.argv[3] || path.join(__dirname, 'trace_js.txt'); const openingId = process.argv[4] || 'wreck';
 
 function mulberry32(a) {
   return function () {
@@ -19,6 +19,7 @@ function mulberry32(a) {
 function describe(s) {
   let o = `#${s.type}|${s.title}|${s.stage}|${s.cine || ''}|${s.map ? 1 : 0}\n`;
   for (const p of s.paras || []) o += 'P:' + p + '\n';
+  if (s.because) o += 'BC:' + s.because + '\n';
   for (const n of s.notes || []) o += 'N:' + n + '\n';
   for (const c of s.choices || []) o += `C:${c.id}|${c.label}|${c.locked ? 1 : 0}|${c.hint || ''}\n`;
   if (s.type === 'pick') { for (const x of s.options) o += `O:${x.id}|${x.label}\n`; o += `M:${s.min}|${s.max}|${s.confirm}|${s.none}\n`; }
@@ -30,14 +31,16 @@ function describe(s) {
     o += 'LT:' + s.ledgerTitle + '\n'; o += 'LI:' + s.ledgerIntro + '\n';
     for (const l of s.ledger) o += `L:${l.name}|${l.line}\n`;
     for (const e of s.epilogues) o += `EP:${e.name}|${e.id}|${e.text}\n`;
+    for (const m of s.road || []) o += `RD:${m.day}|${m.text}|${m.came}\n`;
     o += 'PL:' + (s.player || '') + '\n';
   }
   return o;
 }
-const parts = []; const endings = {};
+// every run also goes into one profile, so the unlock rules are compared too
+const parts = []; const endings = {}; const profile = new Profile(data);
 for (let i = 1; i <= runs; i++) {
   const seed = (i * 7919) >>> 0; const pr = mulberry32((seed ^ 0x9E3779B9) >>> 0);
-  const g = new Game(data, seed); parts.push(`== seed ${seed}\n`); let guard = 0;
+  const g = new Game(data, seed, openingId, i % 2 ? null : profile.recent()); parts.push(`== seed ${seed}\n`); let guard = 0;
   for (;;) {
     const s = g.screen; parts.push(describe(s));
     if (s.type === 'ending') break;
@@ -64,6 +67,8 @@ for (let i = 1; i <= runs; i++) {
     }
     parts.push('> ' + step + '\n');
   }
+  const sum = g.summary(); const won = profile.record(sum);
+  parts.push(profile.describe(sum, won, mulberry32(seed)()));
   endings[g.screen.result] = (endings[g.screen.result] || 0) + 1;
 }
 fs.writeFileSync(out, parts.join(''), 'utf8');

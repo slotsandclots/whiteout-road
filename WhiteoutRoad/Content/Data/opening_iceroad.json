@@ -1,0 +1,608 @@
+{
+  "id": "iceroad",
+  "title": "The Ice Road",
+  "stage": "roadside",
+  "unlock": "Run the tank dry on the road",
+  "cinematic": [
+    "# Lake Corrow. Eleven miles of ice.",
+    "@tove Landing to the Corrow rig. You're the last truck on the ice tonight.",
+    "@tove I flagged it myself this morning. Don't stop for anything.",
+    "@joss Thank you. I couldn't feel my feet.",
+    "@joss I'm going to my sister's.",
+    "@radio ...the crossing is open and safe.",
+    "@radio The crossing is open. And safe.",
+    "@joss Why did they say it twice?",
+    "@joss There were more flags than this.",
+    "@joss Is it supposed to sing like that?",
+    "@joss It does that at my brother's. That's where I'm going.",
+    "@joss What was that?",
+    "@joss We're going backwards.",
+    "@toby I've got a rope!",
+    "@dale Stay off it! It won't hold you!",
+    "@tove Landing here. It's got me too. I can't get to you. I can't...",
+    "@joss My door won't open. Say something."
+  ],
+  "firstClick": "Kill the engine",
+  "survivors": {
+    "title": "Lights on the shore",
+    "intro": [
+      "@you Lanterns! That's the fishing camp. Hey! Over here!"
+    ],
+    "after": [
+      "@you They can't get to us. That's the edge, they can't come any further.",
+      "@joss It's over my boots."
+    ],
+    "next": "Look behind you"
+  },
+  "start": {
+    "res": {
+      "food": 5,
+      "water": 7
+    }
+  },
+  "crew": [
+    {
+      "id": "joss",
+      "name": "Joss Arden",
+      "short": "Joss",
+      "age": 23,
+      "role": "Hitchhiker",
+      "skill": "scrounger",
+      "flaw": "liar",
+      "look": [
+        "@joss I can't shift this door. My sister's going to kill me. My brother. Is that more water?"
+      ],
+      "ask": [
+        "@joss You already picked me up once tonight. It'd be weird to stop now."
+      ],
+      "recalls": [
+        "@joss The water. Then the ice, and you've got hold of me. There's a bit missing in the middle.",
+        "@you What bit?",
+        "@joss If I knew that, it wouldn't be missing."
+      ],
+      "needsFreed": false,
+      "refuses": [],
+      "boardFx": [
+        {
+          "op": "bond",
+          "who": "actor",
+          "n": 1
+        }
+      ],
+      "boardText": [
+        "@joss I'm just going to sit here and not say anything for a bit."
+      ],
+      "ledgerLeft": "Left at the north landing.",
+      "stayed": [
+        "@joss No, listen, this one's true. They held the bridge, and we went over. I've told it nine times. It's the same every time. You can check."
+      ],
+      "epilogues": [
+        {
+          "id": "joss_hungry",
+          "if": {
+            "pflagMin": {
+              "wentHungry": 1
+            }
+          },
+          "text": [
+            "@joss Three names, three ration cards. Two of them are under your door. I don't know who put them there. Weird."
+          ]
+        },
+        {
+          "id": "joss_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@joss It's, my real name's, hang on. It's Jocelyn. Nobody's waiting for me here. I made that up. I thought you should have one true thing."
+          ]
+        },
+        {
+          "id": "joss_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@joss Do you want to buy a flashlight? It's a good one. Fell off a car."
+          ]
+        },
+        {
+          "id": "joss_mid",
+          "if": {},
+          "text": [
+            "@joss This is the line for people with family, isn't it? No, you go ahead of me. I don't mind. I'll go to the back."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tove",
+      "name": "Tove Halvorsen",
+      "short": "Tove",
+      "age": 48,
+      "role": "Ice-road tow operator",
+      "skill": "mechanic",
+      "flaw": "hothead",
+      "look": [
+        "@tove You rotten, stinking, useless lake! Six winters! I'm stuck! The dash has got me! Useless lake!"
+      ],
+      "ask": [
+        "@tove I've dragged forty trucks off that lake. Drive like you did tonight, and I'll be dragging this one. That tire's soft."
+      ],
+      "recalls": [
+        "@tove Swearing. I could hear somebody swearing. It took me a while to work out it was me."
+      ],
+      "needsFreed": true,
+      "refuses": [],
+      "ledgerLeft": "Left at the north landing.",
+      "ledgerPinned": "Pinned in her tow truck when the shore ice let go.",
+      "pinned": [
+        "@tove Hey! It's coming in! Somebody get me out of this stupid truck!",
+        "@you That's Tove. The truck's going in. I can't hear her any more."
+      ],
+      "stayed": [
+        "@tove I took a tow truck and a chain and I pulled that deck down, and it's staying down. Somebody should have done it years ago."
+      ],
+      "epilogues": [
+        {
+          "id": "tove_fought",
+          "if": {
+            "pflagMin": {
+              "fought": 1
+            }
+          },
+          "text": [
+            "@tove That's two ferries I've missed. I hit a marshal. Then I hit him again. He was worth both."
+          ]
+        },
+        {
+          "id": "tove_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@tove Try her now. First turn! I was under there all night. I've put my name inside the hood. Yours is under it."
+          ]
+        },
+        {
+          "id": "tove_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@tove I can fix anything you've got. Who can vouch for me? Nobody. No. Nobody here."
+          ]
+        },
+        {
+          "id": "tove_mid",
+          "if": {},
+          "text": [
+            "@tove Open water. At least that's honest. It never told anybody it was a road."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dale",
+      "look": [
+        "@dale Don't move! I'm flat, I'm spreading my weight! I've got a pole! Don't you move!"
+      ],
+      "ask": [
+        "@dale There's a fire road behind the camp. It isn't on your map. It's on mine. It's up here."
+      ],
+      "refuses": [
+        "tove"
+      ],
+      "refuseText": [
+        "@dale She flagged that ice as good this morning. My brother drove out on it at noon. It's her or me.",
+        "@tove It was good this morning."
+      ],
+      "ledgerLeft": "Left at the north landing. Last seen out on the ice with a lantern."
+    },
+    {
+      "id": "irene",
+      "look": [
+        "@irene This way! Follow the noise! I'll keep banging the pot! This way!"
+      ],
+      "ask": [
+        "@irene I've run that cook shack nineteen winters. Nobody I fed ever left hungry. I've packed the ladle. That's not a cough, that's smoke."
+      ],
+      "ledgerLeft": "Left at the north landing. She lit the stove again."
+    },
+    {
+      "id": "mara",
+      "look": [
+        "@mara Twenty-eight. Twenty-nine. Thirty. Breathe for me. What was that crack? Never mind. One. Two. Three."
+      ],
+      "ask": [
+        "@mara I'm a nurse. The last one died, so you know. I'll work. Don't ask me to go near the water again."
+      ],
+      "ledgerLeft": "Left at the north landing. With two people under blankets.",
+      "epilogues": [
+        {
+          "id": "mara_treated",
+          "if": {
+            "pflagMin": {
+              "treated": 1
+            },
+            "bondMin": 1
+          },
+          "text": [
+            "@mara Where do you need hands? No, I don't want the tent. I've had a rest. Where do you need hands?"
+          ]
+        },
+        {
+          "id": "mara_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@mara Come here. There. Don't make a thing of it. I'll write to you, if I ever do something brave."
+          ]
+        },
+        {
+          "id": "mara_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@mara Okafor. Nurse. No, leave that line blank. I didn't travel with anyone."
+          ]
+        },
+        {
+          "id": "mara_mid",
+          "if": {},
+          "text": [
+            "@mara They gave me a bed and a number. I'm all right. I just want to do my fingers again. The tape's come loose."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toby",
+      "look": [
+        "@toby I've got rope! It's really long! Who do I give it to? Somebody tell me who to give it to!"
+      ],
+      "ask": [
+        "@toby I came up with my uncle. He was in the far hut. Is that food, on the back seat? I don't take up much room."
+      ],
+      "ledgerLeft": "Left at the north landing. Fifteen years old."
+    }
+  ],
+  "cars": [
+    {
+      "id": "snowplow",
+      "label": "Ice-road rig",
+      "seats": 3,
+      "cargo": 68,
+      "fuel": 12,
+      "fuelMod": 1,
+      "weatherProof": true,
+      "items": [],
+      "desc": "Your own plow rig. Seats three besides you. Burns more fuel. Storms do not slow it."
+    },
+    {
+      "id": "pickup",
+      "label": "Camp pickup",
+      "seats": 3,
+      "cargo": 60,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "The fishing camp's pickup. Seats three besides you."
+    }
+  ],
+  "dilemma": {
+    "title": "The ice gives way",
+    "text": [
+      "@joss It's up to my knees. I'm kicking the door and it's not moving!",
+      "@you The trailer's pulling us in. If I drop it, the truck might climb out. Your side goes under first.",
+      "@joss Then get me out of your window!",
+      "@you Then the truck goes.",
+      "@joss Please."
+    ],
+    "choices": [
+      {
+        "id": "cargo",
+        "label": "Save the truck and the load",
+        "hint": "Joss is on the side that is going under",
+        "text": [
+          "@you Come on, climb! Climb! We're up! We're level! Joss, we're...",
+          "@you Joss? Joss! Joss!"
+        ],
+        "car": "snowplow",
+        "lost": [
+          {
+            "id": "joss",
+            "line": "Went through the ice of Lake Corrow in your passenger seat."
+          }
+        ],
+        "fx": [
+          {
+            "op": "morale",
+            "n": -2
+          }
+        ],
+        "cine": "death"
+      },
+      {
+        "id": "joss",
+        "label": "Pull Joss out and let the truck go",
+        "hint": "The rig and its load are lost",
+        "text": [
+          "@you Give me your collar! Come on! Out!",
+          "@joss You can see the headlights. They're still on, down there.",
+          "@you Don't look at it. Crawl. Crawl for the lanterns."
+        ],
+        "car": "pickup",
+        "load": false,
+        "fx": [
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ],
+        "cine": "scene"
+      },
+      {
+        "id": "both",
+        "label": "Hold on to Joss and floor it",
+        "hint": "You could keep everything, or wreck yourself trying",
+        "text": [
+          "@you I've got you, I've got the wheel. Hold on!",
+          "@joss You hit your head. Your head's bleeding.",
+          "@you Are we on land?",
+          "@joss We're on land. You're bleeding on everything."
+        ],
+        "car": "snowplow",
+        "actions": -2,
+        "fx": [
+          {
+            "op": "hurt",
+            "who": "player",
+            "kind": "injured"
+          },
+          {
+            "op": "car",
+            "n": -2
+          }
+        ],
+        "cine": "scene"
+      }
+    ]
+  },
+  "carReveal": [
+    "@you Solid ground. That's the only thing here that still runs. It won't take everybody.",
+    "@irene There's one ferry left. Port Ansel, four days from now. It won't wait for us, hon.",
+    "# {carDesc}"
+  ],
+  "loads": [
+    {
+      "id": "relief",
+      "text": [
+        "@you The load came through. Relief rations. Well. Half of them."
+      ],
+      "fx": [
+        {
+          "op": "res",
+          "res": "food",
+          "n": 7
+        },
+        {
+          "op": "res",
+          "res": "water",
+          "n": 3
+        }
+      ]
+    },
+    {
+      "id": "fuel",
+      "text": [
+        "@you The load came through. Heating fuel. The harbor won't be counting."
+      ],
+      "fx": [
+        {
+          "op": "res",
+          "res": "fuel",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "id": "clinic",
+      "text": [
+        "@you The load came through. Clinic stock. That town's been empty since Tuesday."
+      ],
+      "fx": [
+        {
+          "op": "res",
+          "res": "med",
+          "n": 3
+        },
+        {
+          "op": "res",
+          "res": "water",
+          "n": 4
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "text": [
+        "@you The load came through. Chain, brackets, blankets. It was for a shelter."
+      ],
+      "fx": [
+        {
+          "op": "res",
+          "res": "scrap",
+          "n": 5
+        },
+        {
+          "op": "item",
+          "item": "blankets"
+        }
+      ]
+    }
+  ],
+  "salvage": {
+    "actions": 5,
+    "lurchAfter": 3,
+    "intro": [
+      "@dale That crack's walking. It's coming in under the huts.",
+      "@you Then we take what we can, and we're quick."
+    ],
+    "lurch": [
+      "@dale The front row's going! All of them!",
+      "@you One more. Quickly!"
+    ],
+    "timeUp": [
+      "@you The landing's going. Leave it! Run!"
+    ],
+    "options": [
+      {
+        "id": "tow",
+        "label": "Winch Tove out of the tow truck",
+        "cost": 2,
+        "text": [
+          "@you My own cable, round that pine. It's giving!",
+          "@tove Pull, then! I'm out. Stupid truck. All right. Thank you. I said thank you."
+        ],
+        "frees": "tove",
+        "fx": []
+      },
+      {
+        "id": "cookshack",
+        "label": "Clear out the cook shack",
+        "cost": 1,
+        "text": [
+          "@you Beans, flour, lard. A whole smoked trout. The pot's still warm."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 10
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": "huts",
+        "label": "Search the fishing huts",
+        "cost": 1,
+        "text": [
+          "@you Thermos. Water. Somebody's lunch. There's a radio on in this one. Hello? No. Quick, the floor's ticking."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 3
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 10
+          }
+        ]
+      },
+      {
+        "id": "pump",
+        "label": "Drain the generator tank",
+        "cost": 1,
+        "text": [
+          "@you It's coming. There go the lights. Hold that lantern up."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "fuel",
+            "n": 4
+          }
+        ]
+      },
+      {
+        "id": "rescue",
+        "label": "Break open the rescue locker",
+        "cost": 1,
+        "text": [
+          "@you \"Ice rescue.\" Rope, foil blankets, a first-aid tin. Last checked four winters ago."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "med",
+            "n": 3
+          }
+        ]
+      },
+      {
+        "id": "workshop",
+        "label": "Strip the auger shed",
+        "cost": 1,
+        "text": [
+          "@you Blades. Bolts. A drive belt. These blankets stink of two-stroke."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "scrap",
+            "n": 3
+          },
+          {
+            "op": "item",
+            "item": "blankets"
+          }
+        ]
+      },
+      {
+        "id": "radio",
+        "label": "Try the landing radio",
+        "cost": 1,
+        "text": [
+          "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel. The Lake Corrow crossing is open and safe.",
+          "@you Is it, now."
+        ],
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "radio"
+          },
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ]
+      }
+    ]
+  },
+  "boarding": {
+    "intro": [
+      "@you You're on gravel. You can walk properly. One at a time."
+    ],
+    "waiting": "Still on the landing",
+    "board": "Get in.",
+    "refuse": "There's no room.",
+    "full": [
+      "@you That's it. That's every seat. I'm sorry. Get back from the edge."
+    ],
+    "swapKeep": "{inside} stays. {outside} doesn't come.",
+    "swapOut": "Put {inside} out. {outside} gets in."
+  },
+  "lastLook": {
+    "someone": [
+      "@you They've got one lantern between them. {names}. I can still see it. No. Now I can't."
+    ],
+    "noone": [
+      "@you There goes the landing, lamps and all. There's nobody on it. We got everybody off."
+    ],
+    "alone": [
+      "@you I can still see them. {names}. And the lake. Just drive."
+    ]
+  }
+}

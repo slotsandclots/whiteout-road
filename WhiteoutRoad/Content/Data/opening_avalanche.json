@@ -1,0 +1,538 @@
+{
+  "id": "avalanche",
+  "title": "The Avalanche",
+  "stage": "cabin",
+  "unlock": "Finish any run",
+  "cinematic": [
+    "# Harrow Peak Lodge. The last night of the season.",
+    "@stranger_woman They cost more than the car.",
+    "@walt Then sit on them. People first.",
+    "@priya Dale. Who took my rope down?",
+    "@dale They paid for one run, Priya.",
+    "@priya And how many came back?",
+    "@irene Listen. The glasses.",
+    "@dale It's the wind.",
+    "@irene There isn't any wind.",
+    "@priya Get away from the window! Get away from it!",
+    "@priya Nobody move. I'm counting.",
+    "@irene Somebody's breathing. Under the table.",
+    "@priya Then keep breathing. I'll come back.",
+    "@vivian Where is the shuttle?",
+    "@priya Walt was in it.",
+    "@irene That's under the floor.",
+    "@dale That one isn't.",
+    "@vivian Is it over?",
+    "@priya No."
+  ],
+  "firstClick": "Dig yourself out",
+  "survivors": {
+    "intro": [
+      "@you Hello? Is anybody alive in here?",
+      "@priya Shh. That's eight breathing. There's seven of us.",
+      "@irene Count again.",
+      "@priya I have."
+    ],
+    "after": [
+      "@priya That crack was the ridge. It hasn't finished."
+    ],
+    "next": "Listen"
+  },
+  "start": {
+    "res": {
+      "food": 4,
+      "water": 6
+    }
+  },
+  "crew": [
+    {
+      "id": "priya",
+      "name": "Priya Nair",
+      "short": "Priya",
+      "age": 29,
+      "role": "Ski patroller",
+      "skill": "scout",
+      "flaw": "hothead",
+      "look": [
+        "@priya Seven. Eight. Nine. Don't walk there! I'm probing there! I closed this slope this morning. Somebody took my rope down."
+      ],
+      "ask": [
+        "@priya I can read snow. I can tell you which bends will come down on us and which won't. My probe's going in the back."
+      ],
+      "recalls": [
+        "@priya Probing. In, out, one step left. I stopped feeling the pole after a while. I couldn't tell you when."
+      ],
+      "needsFreed": false,
+      "refuses": [
+        "dale"
+      ],
+      "refuseText": [
+        "@priya He took paying guests under my rope. My rope. Ask him how many he brought back. It's him or me.",
+        "@dale Two. I brought back two."
+      ],
+      "ledgerLeft": "Left at the lodge. Last seen probing the snow.",
+      "stayed": [
+        "@priya The car went across at ten past seven. Wind from the north. The light was on for as long as I could see it. That's your circle. I'm coming with you."
+      ],
+      "epilogues": [
+        {
+          "id": "priya_watch",
+          "if": {
+            "pflagMin": {
+              "stoodWatch": 2
+            },
+            "bondMin": 1
+          },
+          "text": [
+            "@priya I can't sleep indoors, so I walk the fence. There's some kids who stay up to watch me go past. I haven't let on that I've noticed."
+          ]
+        },
+        {
+          "id": "priya_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@priya Hold your hand out. It's the cross off my jacket. I'm going up in the spring. I'll write to you with every name we find."
+          ]
+        },
+        {
+          "id": "priya_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@priya I'll give it to you in order, with times. First, the lodge. Then every stop they made. Write it all down."
+          ]
+        },
+        {
+          "id": "priya_mid",
+          "if": {},
+          "text": [
+            "@priya Can I have a map and a pencil? That's where my rope was. That's where the snow stopped. Look how far that is."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gus",
+      "name": "Gus Lindqvist",
+      "short": "Gus",
+      "age": 62,
+      "role": "Lodge handyman",
+      "skill": "mechanic",
+      "flaw": "frail",
+      "look": [
+        "@gus Hello up there! I'm in the boiler room! I'm quite all right! The water's up to my knees!"
+      ],
+      "ask": [
+        "@gus Thirty winters I've kept engines alive up here. Let me sit near the heater, and I'll keep one more."
+      ],
+      "recalls": [
+        "@gus The knocking. Three, then a rest, then three.",
+        "@you That was you, Gus.",
+        "@gus Was it? I thought somebody was answering."
+      ],
+      "needsFreed": true,
+      "refuses": [],
+      "ledgerLeft": "Left at the lodge. In wet clothes.",
+      "ledgerPinned": "In the boiler room when the second slide came.",
+      "stayed": [
+        "@gus That winch only wants a new catch. I made one, look, out of a hinge. I've got it in my pocket until somebody'll drive me up there."
+      ],
+      "epilogues": [
+        {
+          "id": "gus_hungry",
+          "if": {
+            "pflagMin": {
+              "fedLess": 2
+            }
+          },
+          "text": [
+            "@gus What did I eat, on the road? Oh, plenty, doctor. Plenty. No, I wouldn't say anybody went short."
+          ]
+        },
+        {
+          "id": "gus_high",
+          "if": {
+            "bondMin": 2
+          },
+          "text": [
+            "@gus That's the master key to the lodge. Doesn't open anything now. Still. I've a little room by the harbor. It's got a radiator. You'll come and see it."
+          ]
+        },
+        {
+          "id": "gus_low",
+          "if": {
+            "bondMax": -1
+          },
+          "text": [
+            "@gus Thank you very much for the ride. Marshal? Is there a seat in a different row?"
+          ]
+        },
+        {
+          "id": "gus_mid",
+          "if": {},
+          "text": [
+            "@gus Shh. Listen to her. That's just dirt in the line. She'll do."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "walt",
+      "role": "Shuttle driver",
+      "look": [
+        "@walt Is anybody there? I've got the horn! Can you hear the horn? I'm in the shuttle! I'm under it!"
+      ],
+      "ask": [
+        "@walt Mind my ribs. Hear that? She's running rich. I can keep her going. That's what I'm good for."
+      ],
+      "needsFreed": true,
+      "ledgerLeft": "Left at the lodge.",
+      "ledgerPinned": "In the shuttle, under the snow.",
+      "pinned": []
+    },
+    {
+      "id": "dale",
+      "look": [
+        "@dale Get out of the doorway! I'll shift it! No, I don't want help. And she can stop looking at me."
+      ],
+      "ask": [
+        "@dale I know this country. Every fire road between here and the water. How many seats is that?"
+      ],
+      "refuses": [],
+      "refuseText": "",
+      "ledgerLeft": "Left at the lodge. Last seen going uphill."
+    },
+    {
+      "id": "irene",
+      "role": "Lodge cook",
+      "look": [
+        "@irene That one's broken. That one's not. That one's broken. Sit down by me, hon, you've got plaster in your hair."
+      ],
+      "ask": [
+        "@irene I've fed a full lodge out of one pot with the power out. I can make whatever you have last. That's not a cough. That's plaster."
+      ],
+      "ledgerLeft": "Left at the lodge. She went back in to turn off the stove."
+    },
+    {
+      "id": "vivian",
+      "role": "Lodge guest. Says she is a doctor. Or a lawyer.",
+      "look": [
+        "@vivian Yes, I know what it says in the register. I'm not that kind of doctor. I'm a lawyer. Please don't touch the case."
+      ],
+      "ask": [
+        "@vivian I can talk us through anything on that road. The case comes with me."
+      ],
+      "ledgerLeft": "Left at the lodge. Last seen on the front steps."
+    }
+  ],
+  "cars": [
+    {
+      "id": "snowcat",
+      "label": "Snowcat",
+      "seats": 3,
+      "cargo": 50,
+      "fuel": 13,
+      "fuelMod": 1,
+      "weatherProof": true,
+      "items": [],
+      "desc": "Resort snowcat. Seats three besides you. Burns more fuel. Storms do not slow it.",
+      "arrival": [],
+      "see": "The snowcat comes down the hill road on bare tarmac, tracks shrieking, shedding the last of the mountain behind it."
+    },
+    {
+      "id": "suv",
+      "label": "Guest's SUV",
+      "seats": 4,
+      "cargo": 54,
+      "fuel": 9,
+      "fuelMod": 0,
+      "weatherProof": false,
+      "items": [],
+      "desc": "Rental SUV. Seats four besides you.",
+      "arrival": [],
+      "see": "The silver SUV comes down the hill road with the rental tag still swinging from the mirror, four days overdue."
+    }
+  ],
+  "dilemma": {
+    "title": "Voices under the snow",
+    "text": [
+      "@priya Everybody be quiet. Listen. That's the horn. And that's Gus.",
+      "@you They can't hear each other.",
+      "@priya There's another slide coming. If you dig, that's all you'll have time for."
+    ],
+    "choices": [
+      {
+        "id": "dig_both",
+        "label": "Dig for both of them",
+        "hint": "Costs 2 salvage actions. Wears you out.",
+        "text": [
+          "@you Skis, trays, hands, anything! Dig!",
+          "@gus Oh, bless you. Sorry. Sorry to be a trouble.",
+          "@you That's the hatch. That's his arm! Pull!",
+          "@walt Air. That's air. Oh, that's good."
+        ],
+        "fx": [
+          {
+            "op": "tired",
+            "who": "player"
+          },
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ],
+        "frees": [
+          "gus",
+          "walt"
+        ],
+        "actions": -2,
+        "cine": "scene"
+      },
+      {
+        "id": "dig_near",
+        "label": "Dig for the one under the floor",
+        "hint": "Costs 1 salvage action. The horn is too deep.",
+        "text": [
+          "@gus Thank you. Thank you all so much. What's that horn?",
+          "@you Gus.",
+          "@gus That's Walt's shuttle. Isn't somebody going for Walt?"
+        ],
+        "fx": [],
+        "frees": [
+          "gus"
+        ],
+        "lost": [
+          {
+            "id": "walt",
+            "line": "Under the snow in the shuttle."
+          }
+        ],
+        "actions": -1,
+        "cine": "scene"
+      },
+      {
+        "id": "leave",
+        "label": "Leave them. Load up before the next slide",
+        "hint": "Keeps all your time. Everyone hears you decide.",
+        "text": [
+          "@you We're leaving them. I'm saying it, so it's on me. Get what you can carry.",
+          "@irene He's still knocking.",
+          "@you I can hear him."
+        ],
+        "fx": [
+          {
+            "op": "morale",
+            "n": -2
+          }
+        ],
+        "lost": [
+          {
+            "id": "gus",
+            "line": "Under the lodge floor when the second slide came."
+          },
+          {
+            "id": "walt",
+            "line": "Under the snow in the shuttle."
+          }
+        ],
+        "cine": "scene"
+      }
+    ]
+  },
+  "carReveal": [
+    "@you The far end of the garage is still up. The keys are on the board. It won't take everybody.",
+    "@priya There's one ferry left. Port Ansel, four days from now. We have to be on it.",
+    "# {carDesc}"
+  ],
+  "salvage": {
+    "title": "What the lodge has left",
+    "actions": 5,
+    "lurchAfter": 3,
+    "intro": [
+      "@priya That's snow coming through the roof. You've got minutes.",
+      "@you Then grab what you can."
+    ],
+    "lurch": [
+      "@priya That was the main beam. It won't hold twice!",
+      "@you One more. Quickly!"
+    ],
+    "timeUp": [
+      "@priya It's going! The whole slope's going! Out!"
+    ],
+    "options": [
+      {
+        "id": "kitchen",
+        "label": "Empty the lodge kitchen",
+        "cost": 1,
+        "text": [
+          "@you Peaches. Beans. A whole ham. Leave the wedding cake."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 12
+          },
+          {
+            "op": "res",
+            "res": "water",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": "bar",
+        "label": "Clear out the bar",
+        "cost": 1,
+        "text": [
+          "@you Bottled water, crates of it. Salted nuts. Somebody's already had the good whiskey."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "water",
+            "n": 12
+          },
+          {
+            "op": "res",
+            "res": "food",
+            "n": 2
+          }
+        ]
+      },
+      {
+        "id": "patrol",
+        "label": "Break into the patrol hut",
+        "cost": 1,
+        "text": [
+          "@you Splints, painkillers. This one's still sealed. Six jackets on six hooks.",
+          "@priya There were six of us."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "med",
+            "n": 3
+          }
+        ]
+      },
+      {
+        "id": "gear",
+        "label": "Raid the ski room",
+        "cost": 1,
+        "text": [
+          "@you Blankets, from the sleigh rides. Buckles, wire. This whole drawer."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "scrap",
+            "n": 3
+          },
+          {
+            "op": "item",
+            "item": "blankets"
+          }
+        ]
+      },
+      {
+        "id": "lift",
+        "label": "Drain the chairlift generator",
+        "cost": 1,
+        "text": [
+          "@you The tank's sound. Hold the can. What's that knocking? Oh. It's the chairs."
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "fuel",
+            "n": 5
+          }
+        ]
+      },
+      {
+        "id": "radio",
+        "label": "Try the patrol radio",
+        "cost": 1,
+        "text": [
+          "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
+          "@you So it's true. Somebody write those stops down."
+        ],
+        "fx": [
+          {
+            "op": "flag",
+            "flag": "radio"
+          },
+          {
+            "op": "morale",
+            "n": 1
+          }
+        ]
+      },
+      {
+        "id": "rooms",
+        "label": "Search the guest rooms",
+        "cost": 2,
+        "text": [
+          "@you Chocolates. Pills. There's a toolkit under this sink. Is that the phone? Hello? Hello?"
+        ],
+        "fx": [
+          {
+            "op": "res",
+            "res": "food",
+            "n": 5
+          },
+          {
+            "op": "res",
+            "res": "med",
+            "n": 2
+          },
+          {
+            "op": "res",
+            "res": "scrap",
+            "n": 3
+          }
+        ]
+      }
+    ]
+  },
+  "boarding": {
+    "intro": [
+      "@you One at a time. Shake the snow off."
+    ],
+    "waiting": "Still at the garage door",
+    "board": "Get in.",
+    "refuse": "There's no room.",
+    "full": [
+      "@you That's it. That's every seat. I'm sorry."
+    ],
+    "caseChoice": {
+      "take": "Get in. Bring the case.",
+      "leave": "You can come. The case stays.",
+      "refuse": "There's no room.",
+      "takeText": [
+        "@you It weighs a ton. That's a week's water, that case.",
+        "@vivian You won't regret it."
+      ],
+      "leaveText": [
+        "@vivian I'll put it here. Gently. Please don't speak to me for a while."
+      ]
+    },
+    "swapKeep": "{inside} stays. {outside} doesn't come.",
+    "swapOut": "Put {inside} out. {outside} gets in."
+  },
+  "lastLook": {
+    "someone": [
+      "@you They're still under the roof. {names}. Come out from under the roof.",
+      "@you Oh, no. The ridge. No."
+    ],
+    "noone": [
+      "@you There goes the lodge. Right up to the chimneys. There's nobody in it."
+    ],
+    "alone": [
+      "@you I can still see them. {names}. The whole mountain's moving behind them."
+    ]
+  }
+}
