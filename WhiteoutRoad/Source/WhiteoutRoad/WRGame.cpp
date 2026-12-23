@@ -326,7 +326,7 @@ bool UWRGame::TestRes(const FWRJ& ResCond) const
 	return true;
 }
 
-bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
+bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx, bool bSolo) const
 {
 	if (!Cond.IsObj()) { return true; }
 	const TArray<FString>& Scav = Ctx.Scav;
@@ -350,8 +350,8 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("res")) { bOk = TestRes(V); }
 		else if (K == TEXT("resMax")) { for (int32 r = 0; r < V.Keys.Num(); ++r) { bOk = bOk && Res.FindRef(V.Keys[r]) <= V.Vals[r].I(); } }
 		else if (K == TEXT("minScav")) { bOk = Scav.Num() >= V.I(); }
-		else if (K == TEXT("minCompanions")) { bOk = Comps().Num() >= V.I(); }
-		else if (K == TEXT("maxCompanions")) { bOk = Comps().Num() <= V.I(); }
+		else if (K == TEXT("minCompanions")) { bOk = (bSolo ? 0 : Comps().Num()) >= V.I(); }
+		else if (K == TEXT("maxCompanions")) { bOk = (bSolo ? 0 : Comps().Num()) <= V.I(); }
 		else if (K == TEXT("minWatch")) { bOk = Watch >= V.I(); }
 		else if (K == TEXT("maxWatch")) { bOk = Watch <= V.I(); }
 		else if (K == TEXT("camp")) { bOk = !Camp.IsEmpty() && V.Includes(Camp); }
@@ -687,18 +687,24 @@ FString UWRGame::FindTemplate(const FString& Shown) const
 	return T ? *T : FString();
 }
 
+// you went in by yourself and the others are waiting in the car: the words are the ones for a player with nobody left
+bool UWRGame::IsSolo(const FWRCtx& Ctx) const
+{
+	return Ctx.Actor == TEXT("player") && Ctx.Scav.Contains(TEXT("player"));
+}
+
 FString UWRGame::SpeakerOf(const FString& Who, const FWRCtx& Ctx) const
 {
 	auto Mate = [this](const FString& Id) { return !Id.IsEmpty() && Id != TEXT("player") && P(Id).bAlive ? Id : FString(); };
 	if (Who == TEXT("you")) { return TEXT("player"); }
-	if (Who == TEXT("alone")) { return Comps().Num() ? FString() : FString(TEXT("player")); }
+	if (Who == TEXT("alone")) { return Comps().Num() && !IsSolo(Ctx) ? FString() : FString(TEXT("player")); }
 	if (Who == TEXT("us")) { return Comps().Num() && Ctx.Actor != TEXT("player") ? FString(TEXT("player")) : FString(); } // said to somebody: never by a player on their own
 	if (Who == TEXT("met")) { return Ctx.Voice.IsEmpty() ? Mate(Ctx.Left) : SpeakerOf(Ctx.Voice, Ctx); }
 	if (Who == TEXT("own")) { return People.Contains(Ctx.Own) ? Ctx.Own : FString(); } // whoever it is about, wherever they are
 	if (Who == TEXT("self")) { return Ctx.Actor == TEXT("player") ? Ctx.Actor : FString(); }
 	if (Who == TEXT("actor")) { return Mate(Ctx.Actor); }
-	if (Who == TEXT("other")) { return Mate(Ctx.Other); }
-	if (Who == TEXT("random")) { return Mate(Ctx.Random); }
+	if (Who == TEXT("other")) { return IsSolo(Ctx) ? FString() : Mate(Ctx.Other); }
+	if (Who == TEXT("random")) { return IsSolo(Ctx) ? FString() : Mate(Ctx.Random); }
 	if (Who == TEXT("left")) { return Mate(Ctx.Left); }
 	if (Who == TEXT("clash")) { return Mate(ClashWith(Ctx.Left)); }
 	if (Who == TEXT("medic")) { return HasSkill(TEXT("medic")); }
@@ -780,7 +786,7 @@ TArray<FString> UWRGame::SayOne(const FString& Text, const FWRCtx& Ctx) const
 
 TArray<FString> UWRGame::Say(const FWRJ& Text, const FWRCtx& Ctx) const
 {
-	if (Text.IsObj()) { return Test(Text[TEXT("if")], Ctx) ? Say(Text[TEXT("text")], Ctx) : TArray<FString>(); } // said only when the condition holds
+	if (Text.IsObj()) { return Test(Text[TEXT("if")], Ctx, IsSolo(Ctx)) ? Say(Text[TEXT("text")], Ctx) : TArray<FString>(); } // said only when the condition holds
 	if (!Text.IsArr()) { return SayOne(Text.S(), Ctx); }
 	TArray<FString> Out;
 	for (const FWRJ& T : Text.Arr) { Out.Append(Say(T, Ctx)); }
