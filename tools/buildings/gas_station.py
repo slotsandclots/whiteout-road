@@ -2,7 +2,7 @@
 python gas_station.py look front,near,pumps,road,bay [full] [lit]"""
 from bkit import *
 NAME = 'gas_station'
-GLOWS = {'WarmPane': ((1.0, .33, .07), .42), 'ColdPane': ((.62, .80, 1.0), .75), 'TubeCold': ((.78, .90, 1.0), 9.0), 'BulbWarm': ((1.0, .66, .32), 14.0)}
+GLOWS = {'WarmPane': ((1.0, .33, .07), .42), 'ColdPane': ((.62, .80, 1.0), .5), 'TubeCold': ((.78, .90, 1.0), 9.0), 'BulbWarm': ((1.0, .66, .32), 14.0)}
 W0, W1, B1, L, H = -400 - T, 400 + T, 400 + T + 540, 900 + 2 * T, 330
 OUT = (-T, W0, L - T, B1)
 CREAM, RED, STEEL = (.70, .67, .56), (.36, .045, .035), (.40, .41, .42)

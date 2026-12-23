@@ -2,7 +2,7 @@
 python motel.py look front,near,row,road [full] [lit]"""
 from bkit import *
 NAME = 'motel'
-GLOWS = {'WarmPane': ((1.0, .33, .07), .42), 'BulbWarm': ((1.0, .66, .32), 14.0), 'NeonRed': ((1.0, .06, .03), 6.0)}
+GLOWS = {'WarmPane': ((1.0, .33, .07), .42), 'BulbWarm': ((1.0, .66, .32), 14.0), 'NeonMotel': ((1.0, .06, .03), 6.0)}
 W0, W1, L, H = -300 - T, 300 + T, 700 + 2 * T, 274; RW, N = 430, 7; RX, RL = 120, 640; Y1 = W1 + N * RW; OUT = (-T, W0, L - T, Y1); PAINT, TRIM, TEAL = (.70, .64, .50), (.70, .69, .64), (.05, .17, .17)     # the row: N rooms, each RW wide, its front at x = RX
 def ac(m, F, u): F.on(m); m.box((u - 34, 0, 18), (u + 34, 17, 62), 'Rust', (.44, .42, .36), 1.6); [m.box((u - 29, 16, 24 + 5 * i), (u + 29, 18, 26 + 5 * i), 'Rust', (.22, .21, .19), .4, 1) for i in range(7)]
 def roomdoor(name, tint): return door(name, 92, 206, tint, panels=1)
@@ -33,7 +33,7 @@ def build():
     cz = H + 14; m.box((-T - 560, -270, cz), (-T - 40, 280, cz + 26), 'Rust', TEAL, 1.5); m.box((-T - 556, -266, cz - 2), (-T - 44, 276, cz + 1), 'Pine', (.66, .60, .50), .4); [m.box((-T - 520, y - 24, -20), (-T - 480, y + 24, 80), 'Cast', (.95, .90, .82), 2) and m.box((-T - 509, y - 9, 80), (-T - 491, y + 9, cz), 'Clap', TRIM, 1, 1, along=2) for y in (-225, 235)]
     s.at(); snowsheet(s, lambda a, b: (lambda x, y: (x, y, cz + 24 + (26 + 8 * n3(x, y, 3, 170) + 3 * n3(x, y, 4, 40)) * math.sqrt(max(0, 1 - (1 - min(1, min(x + T + 568, -T - 34 - x, y + 278, 288 - y) / 24)) ** 2)) - 1))(-T - 568 + 534 * a, -278 + 566 * b), 42, 44); icicles(s, (-T - 561, -268, cz), (-T - 561, 278, cz), 7, longest=54); lampshade(m, (-T, -92, 236), 180, (.05, .06, .055), arm=18)
     # neon in the office window: a word is the signs thread's, here only a red line round it; ice machine and a broom by the door
-    front.on(lt); a, b, c, d = front.holes[1]; lt.tube([(a + 14, -T + 5, c + 12), (a + 86, -T + 5, c + 12), (a + 86, -T + 5, c + 38), (a + 14, -T + 5, c + 38)], .9, 'NeonRed', seg=6, closed=True)
+    front.on(lt); a, b, c, d = front.holes[1]; lt.tube([(a + 14, -T + 5, c + 12), (a + 86, -T + 5, c + 12), (a + 86, -T + 5, c + 38), (a + 14, -T + 5, c + 38)], .9, 'NeonMotel', seg=6, closed=True)
     m.at((RX - 42, W1 + 6 * RW + 395, -2)); m.box((-34, -46, 0), (34, 46, 150), 'Rust', (.40, .47, .50), 3); m.box((-37, -38, 70), (-33, 38, 128), 'Rust', (.50, .55, .56), 2)
     # tall sign by the road: two posts, an empty board, an arrow of bulbs that are out, a smaller board under it
     p = Model('Motel_Post'); [p.box((-9, y - 9, -40), (9, y + 9, 660), 'Rust', (.45, .43, .40), 1.5, along=2) for y in (-100, 100)]; p.box((-15, -170, 440), (15, 170, 620), 'Rust', TEAL, 2); [p.box((x - 1, -158, 452), (x + 1, 158, 608), 'Rust', (.68, .65, .54), .6) for x in (-15.6, 15.6)]; p.box((-11, -130, 340), (11, 130, 420), 'Rust', (.62, .60, .52), 1.5)

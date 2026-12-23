@@ -25,7 +25,7 @@ def build():
             o = m.M.copy(); tilt = 11 if (i, k) == (3, 1) else 0; m.M = o @ Matrix.Translation((a if tilt else 0, 0, h[2] if tilt else 0)) @ Matrix.Rotation(math.radians(tilt), 4, 'Y') @ Matrix.Translation((-a if tilt else 0, 0, -h[2] if tilt else 0)); frame(m, a, a + 40, h[2] - 2, h[3] + 2, 1, 4.4, 6, 'Clap', (.09, .14, .12), bevel=.3); n = int((h[3] - h[2] - 10) / 7); [m.box((a + 6, 1.5, h[2] + 5 + j * 7), (a + 34, 3.6, h[2] + 10 + j * 7), 'Clap', (.10, .16, .135), .3, 1, along=0) for j in range(n)]; m.M = o
     doorframe(front, m, front.holes[0], TRIM); behind(front, dk, lt, front.holes[0], curtain=None); door('Farmhouse_Door', 96, 206, (.16, .22, .19), light=112); shut(front, 'Farmhouse_Door', front.holes[0], id='front_door')
     # porch along the kitchen and round to the tall front
-    px, ph = -T - 180, 238; r = random.Random(6); y1 = HY1 - 40
+    m.at(); px, ph = -T - 180, 238; r = random.Random(6); y1 = HY1 - 40
     for i in range(12): m.box((px + i * 15, W0 + 4, -7), (px + 14.5 + i * 15, y1, -2), 'Pine', tone((.46, .44, .40), r, .13), .5, 1, along=1)
     m.box((-T, W1 + 2, -7), (HX, y1, -2), 'Pine', (.45, .43, .39), .5, along=1); m.box((px, W0 + 4, -22), (px + 5, y1, -6), 'Clap', TRIM, .8, 1, along=1)
     ps = [W0 + 14, -100, 70, 230, 440, 650, y1 - 12]
