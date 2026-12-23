@@ -112,7 +112,7 @@ Only on the PC: the installed tool and its models. The clips made there came bac
 
    (`--scene wreck` for the radio voice). It stops and writes nothing if a file of the scene is missing. **Don't add `--say`**: that makes the old voices again.
 5. `radio_fx.js` sets every spoken line of a scene to the same loudness, so Walt's scream is no louder than normal speech in the film. That should be changed to a loudness per line.
-6. Limits in the wreck film: "Hold on" must end within about 4.4 s, "Here. Take my hand." within 3.4 s, "Do not stop for what?" within 1.9 s, "I have it. Nobody touches the case." within 2.6 s. Several other lines wait for the one before, so they can be longer.
+6. Limits in the wreck film: "Hold on" has about 2.5 s before Mara's "Heads down!" (the film was retimed; the present take is 2.6 s, so the two touch by about 0.05 s), "Here. Take my hand." within 3.4 s, "Do not stop for what?" within 1.9 s, "I have it. Nobody touches the case." within 2.6 s. Several other lines wait for the one before, so they can be longer.
 7. Building the Qwen recorder into `tools/generate_voices.js` was planned and not started. The 35 files in `Audio/VO` were put there by a throwaway script (`measure/enc.js`).
 
 ## Lips
