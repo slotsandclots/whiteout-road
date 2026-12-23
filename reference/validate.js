@@ -135,6 +135,13 @@ for (const [id, o] of Object.entries(data.openings)) {
     for (const [m, list] of Object.entries(marks)) { used.add(m); if (!called.has(m)) errs.push(`sound ${id}: no scene calls "${m}"`); cues(list, [], id + '/' + m); }
   }
   for (const m of called) if (!used.has(m)) errs.push(`sound: a scene calls "${m}", which has no sounds`);
+  // the dawn: one list for all endings, on the words of ending.json
+  const end = read('data/ending.json'), all = JSON.stringify(end), ends = new Set(['arrived', ...end.bad.map(b => b.id), ...Object.keys(end.fail)]);
+  for (const c of s.dawn || []) {
+    sound(c.sound, 'dawn'); if (c.loop && !LOOPS.includes(c.loop)) errs.push(`sound dawn: unknown loop "${c.loop}"`);
+    if (c.on && !all.includes(JSON.stringify(c.on).slice(1, -1))) errs.push(`sound dawn: no ending says "${c.on}"`);
+    for (const id of c.only || []) if (!ends.has(id)) errs.push(`sound dawn: there is no ending ${id}`);
+  }
   for (const [id, e] of Object.entries(s.events)) {
     const ev = events.find(x => x.id === id); if (!ev) { errs.push(`sound: there is no event ${id}`); continue; }
     if (e.place && !s.places[e.place]) errs.push(`sound ${id}: there is no place ${e.place}`);

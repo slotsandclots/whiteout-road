@@ -1,4 +1,4 @@
-"""Cuts the game's sounds from real recordings (list.json, all CC0; fetch.ps1 gets them).
+"""Cuts the game's sounds from real recordings (list.json and list-3.json, all CC0; fetch.ps1 gets the first list).
     python3 cut.py <folder with the recordings as 32 kHz mono wav> [names]
 Writes into the same folder and index.json as make_sounds.py.
 Only what an editor does at a table: cut, layer, level, fade, a filter. Nothing is synthesised here.
@@ -7,7 +7,7 @@ import json, os, sys, wave
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from make_sounds import OUT, loud as heard
-from synth import SR, add, db, fade, hp, lp, norm, rms, write_adpcm, zeros
+from synth import SR, bp, add, db, fade, hp, lp, norm, rms, ring_add, rng, wet, wet_loop, write_adpcm, zeros
 
 SOUNDS = {}
 
@@ -127,6 +127,96 @@ def _(): return outdoors(76, 34, .6, .22)
 def _():
     """The same storm from inside: a car, a bus, the diner."""
     return loop(lp(take('storm_inside', 48, 78), 1100, 1), 3.)
+
+# ---------------------------------------------------------------- trains (from here on: list-3.json, all CC0)
+@sound('train_slow', -30, .8, True)
+def _():
+    """A long freight train at walking pace, right in front of the car."""
+    x = loud(take('freight_train_393780', .3, 11.2), -20); return loop(x + loud(lp(take('freight_train_131173', 3, 14), 900), -25)[:len(x)], 1.5)
+
+@sound('train_gone', .5, .7)
+def _(): return swell(take('freight_train_87376', 7., 12.5, .8, 1.2), (0, -6), (2, 0), (5.5, -6))
+
+@sound('a_train', .22, .9)
+def _():
+    """Miles away, across the valley. Nobody has driven a train for days."""
+    return lp(take('freight_train_434714', 1., 17.4, 3., 4.), 1600)
+
+
+# ---------------------------------------------------------------- the dog
+@sound('dog_bark', .5, .3)
+def _(): return take('dog_418156', 6.15, 9.3, .01, .2)
+@sound('dog_far', .3, .8)
+def _(): return lp(take('dog_35296', 11.8, 18., .3, 1.), 1700)      # the birds are above that
+@sound('dog_howl', .4, .7)
+def _(): return wet(lp(take('dog_208652', 5.7, 10.4, .1, .4), 3500), 'forest', .5, 2.)
+@sound('dog_growl', .35, .2)
+def _(): return take('dog_337167', 2.9, 5.3, .08, .3)
+@sound('dog_whine', .35, .2)
+def _(): return take('dog_118969', .5, 4.1, .03, .3)
+
+
+# ---------------------------------------------------------------- feet
+for n, at in enumerate((2.06, 2.75, 3.29, 4.15)):
+    @sound('step' + str(n + 1), .30, 0.)
+    def _(at=at): return take('feet_in_snow_422630', at - .20, at + .32, .04, .15)
+
+@sound('steps_by', .4, .6)
+def _():
+    """Somebody walks past, close, and doesn't stop."""
+    return take('feet_in_snow_422630', .8, 7.4, .5, .8)
+
+@sound('steps_many', -36, .9, True)
+def _():
+    """Fifty people in the snow, not hurrying, not in step."""
+    y = zeros(22); r = rng(500)
+    for k in range(30):
+        f, a, b = (('feet_in_snow_422630', 1.6, 6.2), ('feet_in_snow_94370', .6, 9.5), ('feet_in_snow_379212', .1, 6.4), ('feet_in_snow_379207', .1, 9.7))[k % 4]
+        far = r.uniform(.15, 1.); x = loud(lp(hp(take(f, a, b, .4, .4), 350, 4), 1200 + 6000 * far ** 2), -20) * far; q = r.uniform(.9, 1.1); x = np.interp(np.arange(0, len(x) - 1, q), np.arange(len(x)), x)
+        for turn in range(1 + int(22 * SR // len(x)) // 2): ring_add(y, x, r.uniform(0, 22))
+    return wet_loop(y, 'forest', .2)
+
+
+# ---------------------------------------------------------------- doors, boards, wood
+@sound('barn_door', .55, .4)
+def _():
+    y = zeros(8.5); add(y, take('barn_door_273466', .2, 4.4, .05, .3), 0, 2.2); add(y, take('barn_door_213392', 0, 1.8, .02, .3), 4.5, 1.); return y
+@sound('board1', .32, 0.)
+def _(): return take('creaking_house_164494', .35, 1.8, .03, .3)
+@sound('board2', .32, 0.)
+def _(): return take('creaking_house_379288', 3.62, 4.4, .05, .25)
+@sound('a_board', .26, .5)
+def _(): return wet(take('creaking_house_248258', .1, 1.5, .03, .3), 'room', .4, .3)
+@sound('a_trunk', .32, .7)
+def _():
+    """A dry tree gives a little in the wind."""
+    return hp(take('creaking_house_95264', 1.3, 4.2, .3, .8), 120)
+@sound('a_trunk2', .32, .7)
+def _(): return hp(take('creaking_house_95264', 7.4, 10.1, .3, .8), 120)
+@sound('house_creak', .42, .6)
+def _():
+    """A whole house on a trailer. The ship's timbers in a harbour, slower."""
+    x = take('creaking_house_73257', 6.4, 10.4, .3, .8); return np.interp(np.arange(0, len(x) - 1, .7), np.arange(len(x)), x)
+@sound('ship_groan', .4, .7)
+def _(): return take('creaking_house_73257', 14.4, 19., .5, 1.)
+
+
+# ---------------------------------------------------------------- metal
+@sound('tins', .42, .5)
+def _():
+    """Something has walked into the string by the door."""
+    y = zeros(2.6); r = rng(510); x = take('tin_cans_210083', 0, .9, .001, .2)
+    for k in range(9): q = r.uniform(.8, 1.45); add(y, np.interp(np.arange(0, len(x) - 1, q), np.arange(len(x)), x), .05 + 1.3 * (k / 9) ** 1.5, r.uniform(.5, 1.) * (1 - k / 14))
+    add(y, take('tin_cans_421154', 8.2, 10.3, .01, .6), .1, 1.6); return y
+
+
+# ---------------------------------------------------------------- the rink, behind its doors
+@sound('crowd_shut', -36, .8, True)
+def _(): return loop(lp(loud(take('arena_crowd_397434', 5.5, 17.5), -20), 850, 2), 2.)
+@sound('rink_hit', .4, .7)
+def _():
+    """Somebody goes into the boards, and everybody likes it."""
+    return wet(lp(take('ice_skates_161996', 2.4, 11., .8, 2.5), 700, 3), 'hall', .4, 1.)
 
 
 if __name__ == '__main__':
