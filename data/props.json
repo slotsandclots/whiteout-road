@@ -8,6 +8,7 @@
   "scrap": "/Game/Props/SM_Scrap_Pile",
   "crate": "/Game/Props/SM_Crate",
   "item_blankets": "/Game/Props/SM_Blankets",
+  "item_case": "/Game/Props/SM_Suitcase",
   "item_rifle": "/Game/Props/SM_Hunting_Rifle",
   "supply_fuel": "/Game/Props/SM_Fuel_Can",
   "supply_fuel_b": "/Game/Props/SM_Fuel_Can_Olive",

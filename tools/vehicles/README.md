@@ -21,6 +21,16 @@ Small props work the same way (`cb_radio.py`, `wreck_bits.py`, `checkpoint_props
 - `tent` is loaded like a vehicle: `{ "v": "tent", "at": [x, y], "yaw": 0 }` in a scene. Its door is on +X, the floor is 520 x 440 cm, the ridge 272 cm high. If it is not on the machine nothing is placed.
 - `truck` is the lorry from the City Sample pack that used to stand in for the snowplow. The lorry and the Ice Road's articulated truck still use it.
 
+## For the new stops
+
+- `school_bus` (`s_schoolbus`): door folded open, lamps on inside, 9 rows of benches. Driver's hips at x 2.55, y .62, z 1.62.
+- `train` (`s_train`): locomotive, coal, mail and passenger car and a bogie, five meshes. z 0 is the top of the rail. `BOGIES` in the file says where the bogie goes under each car, `X` in `train_look.py` how the cars stand behind each other; `python3 train_look.py come pass` takes pictures of the whole train.
+- `boat` (`r_trailer`, boat shed): the boat and its trailer are two meshes. On the trailer the boat stands at x 35, z 62 cm.
+- `house_mover` (`s_house`): lorry and trailer. The trailer goes at x -760 cm behind the lorry; the house (`tools/buildings/house_moved.py`) stands on it at z 105 cm.
+- `ferry` (`s_ferry`): z 0 is the water, the deck at 90 cm. The cable is a mesh of its own, 30 m, laid at y 290, z 160 cm. The hut with the drum is `tools/buildings/winch_hut.py`.
+
+Not in the game yet: they have to be imported, and the stops still use their old stand-ins.
+
 ## Trees and snow
 
 - `python3 needles.py` draws the texture sheet of the conifers from modelled twigs (half a minute). `python3 snow_trees.py far` then takes the pictures for the farthest weight, `snow_trees.py day row near wood` looks at them, `snow_trees.py export` writes `out/snow_trees/` with a `tree.json`. They need no `bake.py`.

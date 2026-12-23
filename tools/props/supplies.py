@@ -146,7 +146,7 @@ def fuel(): jerry()
 def fuel2(): jerry('canolive', 'FUEL')
 
 
-stuff('medred', (.30, .018, .016), .42, edge=((.42, .20, .17), .6, .6, 0), dirt=.55, scratch=.7, grain=('cast', 9, .10), var=.12); stuff('medwhite', (.62, .61, .57), .5, dirt=.45, scratch=.5, var=.1); stuff('latch', (.05, .05, .05), .45, scratch=.4); stuff('carton', (.60, .60, .56), .72, image='lab_med', dirt=.4, scratch=.2, grain=('paper', 10, .06), var=.06, edge=((.36, .33, .28), .6, .9, 0))
+stuff('medgreen', (.018, .13, .055), .42, dirt=.35, scratch=.7, var=.12); stuff('medred', (.30, .018, .016), .42, edge=((.42, .20, .17), .6, .6, 0), dirt=.55, scratch=.7, grain=('cast', 9, .10), var=.12); stuff('medwhite', (.62, .61, .57), .5, dirt=.45, scratch=.5, var=.1); stuff('latch', (.05, .05, .05), .45, scratch=.4); stuff('carton', (.60, .60, .56), .72, image='lab_med', dirt=.4, scratch=.2, grain=('paper', 10, .06), var=.06, edge=((.36, .33, .28), .6, .9, 0))
 
 
 @prop('SM_Med_Case', 1024, cam=(28, 30), ground='snow', tag='med', fit=.88)
@@ -156,7 +156,7 @@ def med_case():
         h = z1 - z0; box((0, 0, z0 + h / 2), (24, 33, h), 'medred', 1.5, seg=4); box((0, 0, z0 + (h - .5 if z0 == 0 else .5)), (24.7, 33.7, .9), 'medred', .3)
     for x in (-7, 0, 7): box((x, 0, 12.45), (3.6, 27, .5), 'medred', .2) if x else None
     lathe([(0, .35), (6.3, .35), (6.6, .2), (6.7, 0)], (0, 0, 12.35), (0, 0, 1), 'medwhite', 64, cap=False); 
-    k = 1.35; panel(Polygon([(-k, -4.4), (k, -4.4), (k, -k), (4.4, -k), (4.4, k), (k, k), (k, 4.4), (-k, 4.4), (-k, k), (-4.4, k), (-4.4, -k), (-k, -k)]), lambda u, v: (u, v, 12.85), .2, 'medred', .06, 2, back=False)
+    k = 1.35; panel(Polygon([(-k, -4.4), (k, -4.4), (k, -k), (4.4, -k), (4.4, k), (k, k), (k, 4.4), (-k, 4.4), (-k, k), (-4.4, k), (-4.4, -k), (-k, -k)]), lambda u, v: (u, v, 12.85), .2, 'medgreen', .06, 2, back=False)
     for y in (-10.5, 10.5): box((-12.6, y, 8.6), (.9, 3.4, 4.2), 'latch', .3); box((-13.0, y, 9.3), (.6, 2.6, 1.6), 'latch', .2)
     tube([(-12.3, -5.4, 6.6), (-15.6, -5.0, 6.6), (-15.6, 5.0, 6.6), (-12.3, 5.4, 6.6)], .85, 'latch', 1.6, 14)
     for y in (-12, 12): cyl((12.5, y - 2, 8.55), (12.5, y + 2, 8.55), .45, 'latch', 14)

@@ -2,7 +2,7 @@
 
 The car carries what the HUD counts. One object stands for each unit, up to a cap of each kind:
 
-| Kind | Looks like | Where | Cap |
+| Kind | Looks like (until our own models are on the machine) | Where | Cap |
 |---|---|---|---|
 | fuel | red jerry cans | roof rack (load bed on a truck) | 8 |
 | scrap | grey boxes of parts, two high | roof rack | 6 |
@@ -13,6 +13,9 @@ The car carries what the HUD counts. One object stands for each unit, up to a ca
 Above the cap the stack stays full; the HUD number stays exact. When a count drops, the top layer and the front of
 that kind's block empty first, so the load visibly thins. A unit always has the same place, so nothing shuffles
 between screens. The rules are not touched: `WRSupplies.cpp` only reads the stock when a new screen comes up.
+
+Our own models (`models` in `data/supplies.json`, made by `tools/props`, see `docs/props.md`) take the place of the shapes as soon as they are imported:
+tins with four labels, water bottles, jerry cans, first aid boxes and boxes of parts, each turned a little. The sizes in the file stay the ones of the layout.
 
 ## Tuning (no build: edit `data/supplies.json`, then `CopyData.bat`)
 
@@ -33,8 +36,8 @@ view of each car.
 
 ## To check on the PC
 
-**Never compiled in Unreal and never seen.** The objects are plain coloured boxes and cylinders, stand-ins for real
-models of cans, bottles and tins. The switch should stay off until those exist or Noble likes it as it is.
+**Never compiled in Unreal and never seen.** Without the imported models the objects are plain coloured boxes
+and cylinders. The switch should stay off until the models are imported and Noble likes it.
 
 The snowplow, ambulance, hearse and snowcat are measured. The heights of the minivan's, the pickup's and the cruiser's
 roofs and boots are guesses (City Sample meshes are not in the repository).
