@@ -53,9 +53,6 @@
         "@conrad You weren't here for any of it. Not the hospital, not the nights. I'll ride with you. Don't mistake it for anything.",
         "@conrad He wanted me to read out his list this year. First snow. I told him it was foolish."
       ],
-      "recalls": [
-        "@conrad The weight of him. My arms still think they're carrying it. After that it's the car, and you, driving."
-      ],
       "needsFreed": false,
       "refuses": [],
       "boardFx": [
@@ -110,7 +107,19 @@
             "@conrad He asked for you. At the end. I should have told you on the phone. It's cold out here. I'm going in."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Say \"Captain, wait for me!\"",
+        "tell": [
+          "@you Do you remember what I used to call you?",
+          "@conrad Captain. Because I had the hat. You'd come running after me, across that creek. \"Captain, wait for me.\" I always waited. You've forgotten that part."
+        ],
+        "back": [
+          "@conrad Stay behind me. Step where I step.",
+          "@you I'm right behind you, Captain.",
+          "@conrad That isn't the creek. What are you doing out here? You'll freeze."
+        ]
+      }
     },
     {
       "id": "june",
@@ -125,11 +134,6 @@
       ],
       "ask": [
         "@june I ran the snow survey last winter. I know which roads drift and which ones blow clear. Please can we just go."
-      ],
-      "recalls": [
-        "@june The windows going white. And Dad, shouting for somebody.",
-        "@you For you, June.",
-        "@june I know. I couldn't get my mouth to answer."
       ],
       "needsFreed": false,
       "refuses": [
@@ -180,7 +184,19 @@
             "@june What day is it? Did anyone else come in from Harrow Fork? I'll ask tomorrow, then."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Stand still, and count out loud to ten",
+        "tell": [
+          "@you What did your dad do when you ran off?",
+          "@june He didn't chase me. He'd just stand still and count out loud, really slowly. I always came back before he got to ten."
+        ],
+        "back": [
+          "@you One. Two. Three. Four.",
+          "@june Five. Six. Is that Dad?",
+          "@you It's only me. Come here. You made it before ten."
+        ]
+      }
     },
     {
       "id": "emil",
@@ -195,9 +211,6 @@
       ],
       "ask": [
         "@emil I can close a wound, and I can sit with the ones I can't. Yes, that's the cake. I eat when I am frightened. You should know that now."
-      ],
-      "recalls": [
-        "@emil I was speaking, and everybody was listening so quietly. I remember being pleased."
       ],
       "needsFreed": false,
       "refuses": [],
@@ -243,7 +256,20 @@
             "@emil Thirty-seven. Thirty-eight. There were forty in the pews. Who sat behind the Miltons? Leave me the lamp."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Say a prayer, out loud, as well as you can",
+        "tell": [
+          "@you I haven't heard you pray.",
+          "@emil No. I open my mouth, and there's nothing there. I've prayed for everybody in that town. I don't believe anybody has ever prayed for me."
+        ],
+        "back": [
+          "@you I don't know how this goes. Please. Bring him back inside. Please.",
+          "@emil You're doing it wrong. No. No, you're not. Go on.",
+          "@you Amen. Come inside, Father.",
+          "@emil Amen. Oh, it's cold."
+        ]
+      }
     },
     {
       "id": "irene",
@@ -310,7 +336,19 @@
             "@walt I signed the form. Is there anywhere a man can wash? It's clay. It's only clay."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Say \"The grave's not finished. They're all waiting on you.\"",
+        "tell": [
+          "@you Do you ever get used to it? Digging?",
+          "@walt No. I stay until the last of the family's gone. Every time. I don't want anybody buried with nobody there."
+        ],
+        "back": [
+          "@walt Not finished? I never leave one open. Who's with them?",
+          "@you Nobody. They need you to stay until the end.",
+          "@walt Then what am I doing out here? Where's my shovel? Where are my boots?"
+        ]
+      }
     },
     {
       "id": "vivian",
@@ -474,7 +512,7 @@
   },
   "carReveal": [
     "@you Come on. There, it's started. It won't take everybody.",
-    "@june There's one ferry left. Port Ansel, in four days. Please, we have to be on it.",
+    "@june There's one ferry left. Port Ansel, in six days. Please, we have to be on it.",
     "# {carDesc}"
   ],
   "salvage": {
@@ -604,7 +642,7 @@
         "label": "Try the radio in the parish office",
         "cost": 1,
         "text": [
-          "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
+          "@radio The last ferry will leave Port Ansel at dawn, six days from now. The following stops on the coast road have fuel.",
           "@you I need something to write on. The order of service. That'll do."
         ],
         "fx": [

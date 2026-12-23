@@ -1,0 +1,3120 @@
+[
+ {
+  "id": "s_train",
+  "deck": "stop",
+  "title": "The train",
+  "stage": "roadside",
+  "glimpse": [
+   "@other|you Something's moving down there. Something really long.",
+   "@you It's not going any faster than a person walks."
+  ],
+  "if": {
+   "nodeType": [
+    "highway",
+    "backroads"
+   ]
+  },
+  "weight": 1.5,
+  "actor": null,
+  "text": [
+   "@t_porter Hop on, if you're coming! It doesn't stop!",
+   "@you Who's driving it?",
+   "@t_porter Nobody! It's been rolling since Tuesday! I just shovel the coal!"
+  ],
+  "see": "A freight train rolling past at walking pace, no crossing gate. A man leans out of the locomotive.",
+  "choices": [
+   {
+    "id": "mail",
+    "label": "Climb into the mail car",
+    "hint": "Whoever goes has to jump off again.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|self It's all Christmas packages. Half of them are cookies. I've got an armful."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": 4
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@actor|self I got the food, and then I jumped, and I landed on my ankle. I think it's bad."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": 2
+       },
+       {
+        "op": "hurt",
+        "who": "actor"
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "tank",
+    "label": "Walk beside the tank car, and fill your cans: 2 hours",
+    "hint": "Whoever goes will be worn out.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|self I walked two miles next to a train. The cans are full."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": 3
+       },
+       {
+        "op": "tired",
+        "who": "actor"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "last",
+    "label": "Help him with the people in the last car: 1 hour",
+    "outcomes": [
+     {
+      "text": [
+       "@t_porter They just stepped on, back there, like it was their stop! They won't talk to me!",
+       "@you Hey! What's your name? Tell me your name!",
+       "@t_porter That's four of them awake! I'll keep trying with the rest!"
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Let it go by",
+    "outcomes": [
+     {
+      "text": [
+       "@you Where does it stop?",
+       "@t_porter It's the harbor line! It stops when it runs out of land!"
+      ],
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s_rink",
+  "deck": "stop",
+  "title": "Four hundred people",
+  "stage": "town_street",
+  "glimpse": [
+   "@other|you There's a big round roof, and a lot of parked cars.",
+   "@you I can hear people. Hundreds of people."
+  ],
+  "if": {
+   "nodeType": [
+    "town"
+   ]
+  },
+  "weight": 1.5,
+  "actor": null,
+  "text": [
+   "@t_guard We're full. There's four hundred people in here.",
+   "@you Who are all these people outside?",
+   "@t_guard They were humming. We took a vote. Anybody who hums goes out."
+  ],
+  "see": "The entrance of a hockey rink, a bar across the doors, light under them. A dozen people stand outside in the snow without coats.",
+  "choices": [
+   {
+    "id": "warm",
+    "label": "Warm them up in your car, and bring them back: 2 hours, 1 fuel, and keep 2 to drive",
+    "requires": {
+     "res": {
+      "fuel": 3
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you Get in. Tell me your names. All of you, one at a time.",
+       "@t_guard I said no.",
+       "@you Ask them if they're cold. Go on. Ask them.",
+       "# Four people say yes, and the doors open"
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "trade",
+    "label": "Trade at the door: 2 food for 2 medicine",
+    "requires": {
+     "res": {
+      "food": 2
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@t_guard Food? We've got a whole first aid room, and nothing to eat. Here.",
+       "@you Give it to the kids first."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -2
+       },
+       {
+        "op": "res",
+        "res": "med",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "open",
+    "label": "Pull the doors open, and let them all back in",
+    "hint": "Some of them may still be humming.",
+    "outcomes": [
+     {
+      "text": [
+       "@t_guard Shut it! Shut the doors!",
+       "@you They're in. They're standing by the heaters. Look, that one's asking for his hat."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@t_guard You can't do that! Oh, no. Listen to them.",
+       "@you The whole crowd's humming it now. I did that."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -2
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Leave them there",
+    "outcomes": [
+     {
+      "text": [
+       "@you Four hundred people, and nobody's got a coat to spare?",
+       "@t_guard Don't look at me like that. You'd have voted the same way."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s_house",
+  "deck": "stop",
+  "title": "The house on the road",
+  "stage": "roadside",
+  "glimpse": [
+   "@other|you There's a light up there, in the middle of the road.",
+   "@you It's too high up to be a car."
+  ],
+  "if": {
+   "nodeType": [
+    "highway"
+   ]
+  },
+  "weight": 1.5,
+  "actor": null,
+  "text": [
+   "@t_house Hello, neighbor! Don't mind us. We're only stuck.",
+   "@you You're driving your house?",
+   "@t_house My wife wouldn't leave it, so I brought it along. It won't go up this hill."
+  ],
+  "see": "A whole house on a truck trailer, stuck halfway up a hill, porch light on. A man on the porch waves.",
+  "choices": [
+   {
+    "id": "push",
+    "label": "Push it up the hill with your car: 2 hours, 1 fuel, and keep 2 to drive",
+    "hint": "A house is heavier than a car.",
+    "requires": {
+     "res": {
+      "fuel": 3
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@t_house It's moving! Don't stop! Don't stop!",
+       "@you It's over the top!",
+       "@t_house Come on in. There's a roast in the oven. I'm not joking."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": 3
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you It's rolling back! It's rolling back!",
+       "@t_house I've got the brake! I've got it. How's your car?"
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "car",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "bed",
+    "label": "Ask for a bed for a few hours: 3 hours",
+    "outcomes": [
+     {
+      "text": [
+       "@t_house Upstairs, first door. The floor's a little crooked.",
+       "@you I slept in a real bed. There was a cat on my feet."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 3
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "swap",
+    "label": "Swap some parts for food: 2 scrap",
+    "requires": {
+     "res": {
+      "scrap": 2
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@t_house Those are just the bolts I need! Take the pie. Take both pies."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "scrap",
+        "n": -2
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": 3
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Go around them",
+    "outcomes": [
+     {
+      "text": [
+       "@you Good luck with the house.",
+       "@t_house There's coffee on, if you change your mind!"
+      ],
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s_chairs",
+  "deck": "stop",
+  "title": "Every chair in town",
+  "stage": "town_street",
+  "glimpse": [
+   "@other|you There's people sitting outside. A lot of people.",
+   "@you They're sitting very still."
+  ],
+  "if": {
+   "nodeType": [
+    "town"
+   ]
+  },
+  "weight": 1.5,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@actor It's chairs. It's every chair in town, and they're all facing the same way.",
+     "@you That's the way to the sea."
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you It's chairs. It's every chair in town, and they're all facing the sea."
+    ]
+   },
+   "@t_bath Up here! I'm in the bathroom! Are they gone?",
+   "@you There's nobody here. When did they leave?",
+   "@t_bath An hour ago! They sat there all night, and then they all got up! I tied myself to the tub!"
+  ],
+  "see": "A main street full of empty chairs, kitchen chairs and armchairs and a wheelchair, in rows, all facing the same way.",
+  "choices": [
+   {
+    "id": "free",
+    "label": "Go up, and cut him loose: 1 hour",
+    "outcomes": [
+     {
+      "text": [
+       "@t_bath Are you real? Say something a real person would say.",
+       "@you My feet hurt.",
+       "@t_bath Okay. You're real. Take the food in the kitchen. I'm going inland, and I'm not stopping."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": 3
+       },
+       {
+        "op": "morale",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "after",
+    "label": "Drive after the people who left: 2 hours, 1 fuel, and keep 2 to drive",
+    "hint": "They may still be on the road. They may be on the ice.",
+    "requires": {
+     "res": {
+      "fuel": 3
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you There they are. Lean on the horn. Don't stop.",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random That one turned around! And that one!"
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you That one turned around! And that one!"
+        ]
+       }
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you They're already on the ice. All of them.",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random Don't get out. Please don't get out."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Don't get out of the car. Don't get out of the car."
+        ]
+       }
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -2
+       },
+       {
+        "op": "hold",
+        "who": "random",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "sit",
+    "label": "Sit down in one of the chairs",
+    "hint": "You'd see what they were all looking at.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|self You can see the whole valley from here. There's a road open, over there. It'd save hours."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": -3
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@actor|self There's nothing to see. It's just gray. It's just... Why's it dark? How long was I sitting here?"
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 3
+       },
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "wood",
+    "label": "Break up some of the chairs, and turn the rest around",
+    "hint": "He'll still be tied up.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|self There. Nobody's sitting in those again.",
+       "@t_bath Hello? Are you leaving? Hey! Hello?"
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "scrap",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Leave him there",
+    "outcomes": [
+     {
+      "text": [
+       "@you He's tied himself to something heavy. Maybe that's the safest place there is.",
+       "@t_bath Is that a car? Are you going?"
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s_wedding",
+  "deck": "stop",
+  "title": "The wedding",
+  "stage": "church_hall",
+  "glimpse": [
+   "@other|you I can hear music. That's a real band.",
+   "@you All the doors are open. In this weather."
+  ],
+  "if": {
+   "nodeType": [
+    "town"
+   ]
+  },
+  "weight": 1.4,
+  "actor": null,
+  "text": [
+   "@t_best You made it! Come in! Have some cake!",
+   "@you Where are everybody's coats?",
+   "@t_best Who needs a coat? It's a wedding!"
+  ],
+  "see": "A hall with its double doors wide open and snow on the floor. Paper garlands, a long table, a cake, people dancing in shirtsleeves.",
+  "choices": [
+   {
+    "id": "doors",
+    "label": "Shut the doors, and stop the music: 2 hours",
+    "hint": "If they start to hum, everybody will hear it up close.",
+    "outcomes": [
+     {
+      "text": [
+       "@t_best Hey! What are you doing? Why's it so cold in here? Where's my jacket?",
+       "@you Get everybody by the stove. Rub their hands, and keep them talking."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": 3
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@t_best That's all right. We know the tune.",
+       "@you They're all humming it. Go. Go!"
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "bride",
+    "label": "Look for the bride: 1 hour",
+    "outcomes": [
+     {
+      "text": [
+       "@you She locked herself in the coat room. She says she's freezing.",
+       "@t_best She's just nervous!",
+       "@you I put her in her uncle's truck, with the heater on. She knows the way out of town."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "cake",
+    "label": "Fill a bag with food",
+    "hint": "They'll want you to stay.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|self Nobody stopped me. The groom held the bag open."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": 4
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@t_best One dance! You can't leave without one dance!",
+       "@actor|self I only meant to dance for a minute. How long was that?"
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": 4
+       },
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Say congratulations, and leave",
+    "outcomes": [
+     {
+      "text": [
+       "@you Congratulations. I can't stay.",
+       "@t_best You'll be along later. Everybody will."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s_beds",
+  "deck": "stop",
+  "title": "A room for everybody",
+  "stage": "roadside",
+  "glimpse": [
+   "@other|you It's a row of little lights, all the same.",
+   "@you There's one over every door."
+  ],
+  "if": {
+   "nodeType": [
+    "highway"
+   ]
+  },
+  "weight": 1.4,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@actor It's a motel. There's a room for each of us. That one's got my name on the door.",
+     "@you Did you tell anybody your name?",
+     "@actor No. And the clothes on the bed are my size."
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you It's a motel. One of the doors has my name on it. There's clothes on the bed, and they're my size."
+    ]
+   }
+  ],
+  "see": "A motel with one lamp lit over every door. Through the windows: made beds, and clothes laid out on them.",
+  "choices": [
+   {
+    "id": "sleep",
+    "label": "Sleep here for a few hours: 4 hours",
+    "hint": "It's warm. You don't know who made the beds.",
+    "outcomes": [
+     {
+      "text": [
+       "@you That's the best sleep I've had all week. And nobody came."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 4
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Why are all the doors open? Why's everybody standing outside?"
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you Why's the door open? Why am I standing outside?"
+        ]
+       }
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 4
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "clothes",
+    "label": "Take the blankets and the clothes",
+    "hint": "Somebody knew your sizes.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|self They're warm. They smell like my own house. I don't like that."
+      ],
+      "fx": [
+       {
+        "op": "item",
+        "item": "blankets"
+       },
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "desk",
+    "label": "Look in the office",
+    "hint": "You might not like what's in there.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|self There's a guest book. It says I checked in last night, and that's my handwriting. There's two lines left in it."
+      ],
+      "fx": [
+       {
+        "op": "item",
+        "item": "book"
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Drive away",
+    "outcomes": [
+     {
+      "text": [
+       "@you Don't touch anything. Just drive."
+      ],
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s_schoolbus",
+  "deck": "stop",
+  "title": "Engine running",
+  "stage": "roadside",
+  "glimpse": [
+   "@other|you There's a row of yellow windows down there.",
+   "@you The engine's running. I can hear it."
+  ],
+  "if": {
+   "nodeType": [
+    "highway",
+    "backroads"
+   ]
+  },
+  "weight": 1.4,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@actor It's a school bus. It's warm, and the radio's on, and there's nobody in it.",
+     "@other|you There's a backpack on every seat."
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you It's a school bus. It's warm, and the radio's on, and there's nobody in it. There's a backpack on every seat."
+    ]
+   }
+  ],
+  "see": "A school bus at the side of the road, lit inside, exhaust in the cold air, a backpack on every seat, a note on the steering wheel.",
+  "choices": [
+   {
+    "id": "note",
+    "label": "Read the note on the steering wheel, and warm up: 1 hour",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|self It says, \"All the kids are safe. They're in my truck. I left the engine on, in case you're cold.\"",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@you Come and sit down, all of you. We've got an hour."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you I'm going to sit here for an hour. I'm just going to sit here."
+        ]
+       }
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "drain",
+    "label": "Drain its tank",
+    "hint": "Somebody left it running for a reason.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|self That's three cans. The engine's stopped. And there was a note on the wheel. It said to leave it on, for whoever comes next."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": 3
+       },
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "bags",
+    "label": "Go through the backpacks",
+    "hint": "They belong to children.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|self Sandwiches, and juice. Somebody's homework. I left the homework."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": 2
+       },
+       {
+        "op": "res",
+        "res": "water",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Leave it running",
+    "outcomes": [
+     {
+      "text": [
+       "@you Leave it. Somebody else might need it."
+      ],
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "s_ferry",
+  "deck": "stop",
+  "title": "The river crossing",
+  "stage": "roadside",
+  "glimpse": [
+   "@other|you There's a light going back and forth, over there.",
+   "@you It's out on the river."
+  ],
+  "if": {
+   "nodeType": [
+    "backroads",
+    "cabin"
+   ]
+  },
+  "weight": 1.4,
+  "actor": null,
+  "text": [
+   "@t_ferryman I'll take you across. It'll save you half a day. But I need two good hands on the crank.",
+   "@you What's wrong with yours?",
+   "@t_ferryman I've only got the one. And I haven't eaten since yesterday."
+  ],
+  "see": "A small flat ferry on a cable, ice coming down the river, a man with one hand and a lantern.",
+  "choices": [
+   {
+    "id": "cross",
+    "label": "Cross now, and work the crank for him",
+    "hint": "There's ice coming down the river, and the crank is hard work.",
+    "outcomes": [
+     {
+      "text": [
+       "@t_ferryman Pull! Pull! Don't look at the water!",
+       "@actor|self We're across! I can't feel my arms!"
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": -5
+       },
+       {
+        "op": "tired",
+        "who": "actor"
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@t_ferryman Ice! Hold on to something!",
+       "@actor|self It hit the car! We're across, but it hit the car!"
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": -5
+       },
+       {
+        "op": "tired",
+        "who": "actor"
+       },
+       {
+        "op": "car",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "eat",
+    "label": "Feed him first, and wait for a gap in the ice: 1 food",
+    "requires": {
+     "res": {
+      "food": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@t_ferryman That's better. There's a gap coming. Now!",
+       "@you That was easy.",
+       "@t_ferryman It's easy when I'm not dizzy."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -1
+       },
+       {
+        "op": "hours",
+        "n": -3
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Stay on this side",
+    "outcomes": [
+     {
+      "text": [
+       "@you I'll take the road.",
+       "@t_ferryman Suit yourself. I'll be here till it freezes."
+      ],
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r_swap",
+  "deck": "road",
+  "title": "One of yours",
+  "stage": "roadside",
+  "if": {
+   "minCompanions": 2,
+   "dayMin": 2
+  },
+  "weight": 2,
+  "actor": "random",
+  "text": [
+   "@t_swap Can I ask you something terrible?",
+   "@you Go ahead.",
+   "@t_swap We need one more person to push. I'll give you four cans of fuel, for that one there, in the back.",
+   "@actor Me?"
+  ],
+  "see": "Another car beside yours, window to window. A woman leans out, embarrassed.",
+  "choices": [
+   {
+    "id": "no",
+    "label": "Say no",
+    "outcomes": [
+     {
+      "text": [
+       "@you Nobody in this car is for sale.",
+       "@actor Thank you."
+      ],
+      "fx": [
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 1
+       },
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "ask",
+    "label": "Ask {actor} what they want to do",
+    "hint": "They might say yes.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor I'll go with them. You've never really wanted me here. Take care of the others."
+      ],
+      "fx": [
+       {
+        "op": "gone",
+        "who": "actor",
+        "line": "Went with another car, day {day}. It was their own choice."
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": 4
+       }
+      ],
+      "w": 1,
+      "cine": "scene",
+      "if": {
+       "actorBondMax": -1,
+       "actorChild": false
+      }
+     },
+     {
+      "text": [
+       "@actor I don't know them. Please don't make me go.",
+       "@t_swap No. That's a kid. Forget I asked."
+      ],
+      "fx": [
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene",
+      "if": {
+       "actorBondMax": -1,
+       "actorChild": true
+      }
+     },
+     {
+      "text": [
+       "@actor I'm staying. But thank you for asking me."
+      ],
+      "fx": [
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene",
+      "if": {
+       "actorBondMin": 0
+      }
+     }
+    ]
+   },
+   {
+    "id": "yes",
+    "label": "Take the fuel",
+    "hint": "The others will never forget it.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor You're serious. You're really doing this.",
+       "@t_swap Get in. We'll look after you. I'm sorry."
+      ],
+      "fx": [
+       {
+        "op": "putOut",
+        "who": "actor",
+        "line": "Traded to another car for four cans of fuel, day {day}."
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": 4
+       },
+       {
+        "op": "bond",
+        "who": "others",
+        "n": -2
+       },
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 1,
+      "cine": "scene",
+      "if": {
+       "actorChild": false
+      }
+     },
+     {
+      "text": [
+       "@t_swap That's a kid. I didn't see that it was a kid. What's the matter with you?",
+       "@actor I want to get back in the car."
+      ],
+      "fx": [
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": -2
+       },
+       {
+        "op": "bond",
+        "who": "others",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 1,
+      "cine": "scene",
+      "if": {
+       "actorChild": true
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r_gps",
+  "deck": "road",
+  "title": "Turn left",
+  "stage": "car_interior",
+  "if": {},
+  "weight": 1.6,
+  "actor": null,
+  "text": [
+   "@t_gps In four hundred feet, turn left.",
+   "@you I turned that off. I turned that off yesterday.",
+   "@t_gps Turn left. Then continue to the sea."
+  ],
+  "see": "The screen on the dashboard lights up by itself.",
+  "choices": [
+   {
+    "id": "out",
+    "label": "Pull it out, and throw it in the snow",
+    "outcomes": [
+     {
+      "text": [
+       "@t_gps Recalculating. Recalculating.",
+       "@you It's still talking. I can hear it from here. Drive."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "trust",
+    "label": "Do what it says, as far as the next town",
+    "hint": "It knows the roads. It wants you at the sea.",
+    "outcomes": [
+     {
+      "text": [
+       "@t_gps You have saved three hours. You're welcome.",
+       "@you It's never said that before."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": -3
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@t_gps You have arrived.",
+       "@you That's water! That's all water! Back up!"
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "against",
+    "label": "Do the opposite of what it says",
+    "hint": "It may be expecting that.",
+    "outcomes": [
+     {
+      "text": [
+       "@t_gps Please turn around.",
+       "@you No. Thank you, though."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you That's a dead end. It didn't even have to lie to me."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r_trailer",
+  "deck": "road",
+  "title": "Loose on the hill",
+  "stage": "roadside",
+  "if": {
+   "carMin": 2
+  },
+  "weight": 1.6,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@other|random|you What's that on the hill? It's coming this way.",
+     "@you It's a boat trailer. It's come loose. And there's people at the bottom of the hill!"
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you What's that on the hill? It's a boat trailer. It's come loose. And there's people at the bottom!"
+    ]
+   }
+  ],
+  "see": "A boat trailer that has come loose, rolling down a hill toward the car. Lights of people walking at the bottom.",
+  "choices": [
+   {
+    "id": "block",
+    "label": "Block it with your car",
+    "hint": "It'll damage the car.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Hold on!",
+       "@other|random I'm okay. I'm okay. Look down there. They're waving.",
+       "@alone I'm okay. Look at them down there. They're waving."
+      ],
+      "fx": [
+       {
+        "op": "car",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 3
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "horn",
+    "label": "Get out of its way, and lean on the horn",
+    "hint": "They may not hear you.",
+    "outcomes": [
+     {
+      "text": [
+       "@you They heard it! They're running! It missed them!"
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you They're not moving. Why aren't they moving?",
+       "@other|random They're all facing the sea.",
+       "@alone They're all facing the sea."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -2
+       },
+       {
+        "op": "hold",
+        "who": "random",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Get out of its way, and keep driving",
+    "hint": "There are people down there.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Don't look back.",
+       "@other|random I heard it hit.",
+       "@alone I heard it hit."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -3
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r_names",
+  "deck": "road",
+  "title": "Names, please",
+  "stage": "roadside",
+  "if": {
+   "dayMin": 2
+  },
+  "weight": 1.6,
+  "actor": null,
+  "text": [
+   "@t_clipboard Name, please. And everybody else's.",
+   "@you What's it for?",
+   "@t_clipboard So somebody knows you got this far. I've got nine hundred people on here."
+  ],
+  "see": "A chain across the road and a man at a folding table with a clipboard under a lamp.",
+  "choices": [
+   {
+    "id": "real",
+    "label": "Give him the real names",
+    "hint": "You might already be on the list.",
+    "outcomes": [
+     {
+      "text": [
+       "@t_clipboard Good. If anybody comes looking for you, I'll tell them you're all right."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 1
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@t_clipboard You're already on here. You came through last night, on foot.",
+       "@you No, I didn't.",
+       "@t_clipboard I asked if you were cold. You said no."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "hold",
+        "who": "random",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "false",
+    "label": "Make up some names",
+    "outcomes": [
+     {
+      "text": [
+       "@t_clipboard That's a baseball player.",
+       "@you It's a common name.",
+       "@t_clipboard That's all right. People are scared. Go on through."
+      ],
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "left",
+    "label": "Ask about the person you left",
+    "requires": {
+     "leftBehind": true
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@t_clipboard That one came by this morning, on foot. Cold, and very angry.",
+       "@you Cold is good. Angry is good. Thank you."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "through",
+    "label": "Drive through the chain",
+    "hint": "It'll damage the car.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Heads down!",
+       "@t_clipboard I only wanted your name!"
+      ],
+      "fx": [
+       {
+        "op": "car",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r_animals",
+  "deck": "road",
+  "title": "The other way",
+  "stage": "roadside",
+  "if": {
+   "dayMin": 2
+  },
+  "weight": 1.6,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@other|random|you Deer, and foxes, and somebody's dog. They're all going the same way.",
+     "@you They're going inland. They're getting away from the sea."
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you Deer, and foxes, and somebody's dog. They're all going inland. They're getting away from the sea."
+    ]
+   }
+  ],
+  "see": "Deer, foxes, dogs and a bear crossing the road side by side, all going inland.",
+  "choices": [
+   {
+    "id": "wait",
+    "label": "Let them cross: 1 hour",
+    "outcomes": [
+     {
+      "text": [
+       "@you That was a bear. It looked at me as if I was going the wrong way."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "follow",
+    "label": "Go with them, until they stop: 3 hours",
+    "outcomes": [
+     {
+      "text": [
+       "@you They've stopped. They're all lying down together.",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random It's quiet here. I can't hear the singing."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you It's quiet here. I can't hear the singing."
+        ]
+       }
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 3
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "hunt",
+    "label": "Shoot a deer, and pack the meat: 2 hours",
+    "requires": {
+     "item": "rifle"
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you That's enough meat for days. The rest of them didn't even run."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": 5
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "drive",
+    "label": "Drive through them, slowly",
+    "hint": "One of them may not get out of the way.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Excuse me. Sorry. Excuse me."
+      ],
+      "fx": [],
+      "w": 3,
+      "cine": "vignette"
+     },
+     {
+      "text": [
+       "@you Deer! Hold on!"
+      ],
+      "fx": [
+       {
+        "op": "car",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r_ditch",
+  "deck": "road",
+  "title": "Uphill",
+  "stage": "roadside",
+  "if": {
+   "dayMin": 3
+  },
+  "weight": 1.8,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@other|random|you There's water in the ditch. It's ten below. Why isn't it ice?",
+     "@you It's sea water. And it's running uphill."
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you There's water in the ditch. It's ten below, and it isn't ice. It's sea water. And it's running uphill."
+    ]
+   }
+  ],
+  "see": "Dark water running up a ditch beside the road, steaming, against the slope.",
+  "choices": [
+   {
+    "id": "follow",
+    "label": "See where it goes: 1 hour",
+    "hint": "It's going somewhere. It might notice you.",
+    "outcomes": [
+     {
+      "text": [
+       "@you It goes up to a house. There's nobody home, and there's three cans of fuel in the garage. The water's coming in under the door."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": 3
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you It's stopped. No. It's turned around. It's coming back to me.",
+       "@other|random Get in the car! Get in the car!",
+       "@alone Get in the car. Get in the car!"
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "dig",
+    "label": "Dig a trench, and turn it away from the road: 2 hours",
+    "hint": "Somebody will be worn out.",
+    "outcomes": [
+     {
+      "text": [
+       "@you That's got it. It's running off into the field.",
+       "@other|random The singing's stopped. Can you hear that? It's stopped."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       },
+       {
+        "op": "tired",
+        "who": "random"
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Get away from it",
+    "outcomes": [
+     {
+      "text": [
+       "@you Don't step in it. Just drive."
+      ],
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r_callin",
+  "deck": "road",
+  "title": "You're on the air",
+  "stage": "car_interior",
+  "if": {
+   "dayMin": 2
+  },
+  "weight": 1.6,
+  "actor": null,
+  "text": [
+   "@t_host You're on the air. Go ahead, caller.",
+   "@t_caller There's a car on the county road, going slow. It's packed with food. I can see it from my window.",
+   "@you That's this car. They're talking about this car."
+  ],
+  "see": "The car radio. A phone-in show, cheerful music under it.",
+  "choices": [
+   {
+    "id": "call",
+    "label": "Answer them on the air",
+    "hint": "Everybody will hear you.",
+    "outcomes": [
+     {
+      "text": [
+       "@you This is the car. If you're hungry, come out and ask me. Don't come out and rob me.",
+       "@t_caller I didn't think you were listening. I'm sorry. Drive safe."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 2
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you This is the car. Leave me alone.",
+       "@t_host Everybody hear that? They sound close."
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "marked"
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "side",
+    "label": "Turn the lights off, and take a side road: 2 hours",
+    "outcomes": [
+     {
+      "text": [
+       "@t_caller I can't see them anymore.",
+       "@you Good."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "off",
+    "label": "Change the station",
+    "hint": "They'll still be looking for you.",
+    "outcomes": [
+     {
+      "text": [
+       "@you It's only talk."
+      ],
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     },
+     {
+      "text": [
+       "@you There's headlights behind me. They weren't there before."
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "marked"
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r_present",
+  "deck": "road",
+  "title": "With a bow on it",
+  "stage": "roadside",
+  "if": {},
+  "weight": 1.4,
+  "actor": null,
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@other|random|you There's nobody in that car. But there's a present on the back seat, with a bow on it.",
+     "@you Does it say who it's for?",
+     "@other|random|you It says, \"For whoever finds this.\""
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you There's nobody in that car. But there's a present on the back seat, with a bow on it. It says, \"For whoever finds this.\""
+    ]
+   }
+  ],
+  "see": "A car half buried in snow, empty, and a wrapped present with a bow on the back seat.",
+  "choices": [
+   {
+    "id": "open",
+    "label": "Open it",
+    "outcomes": [
+     {
+      "text": [
+       "@you It's socks. They're thick wool socks.",
+       "@other|random I'm not crying. They're just really good socks."
+      ],
+      "fx": [
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you It's chocolate. It's a whole box of chocolate."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": 2
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "tonight",
+    "label": "Save it for tonight",
+    "outcomes": [
+     {
+      "text": [
+       "@you I'll put it on the dashboard. It's something to look forward to."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "swap",
+    "label": "Leave something of yours next to it: 1 food",
+    "requires": {
+     "res": {
+      "food": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you \"For whoever finds this.\" There. Now there's two."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "tank",
+    "label": "Never mind the present. Check the tank: 1 hour",
+    "outcomes": [
+     {
+      "text": [
+       "@you There's one can in it. I left the present where it was."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_dream",
+  "deck": "night",
+  "title": "The same dream",
+  "stage": "campfire",
+  "if": {
+   "minCompanions": 1,
+   "dayMin": 2
+  },
+  "weight": 2,
+  "actor": "random",
+  "text": [
+   "@actor Did anybody else dream about the sea just now?"
+  ],
+  "see": "Everybody awake at once, in the dark, not looking at each other.",
+  "choices": [
+   {
+    "id": "truth",
+    "label": "Say you had the same dream",
+    "outcomes": [
+     {
+      "text": [
+       "@you I did. There was a town under the water, with all its lights on.",
+       "@actor Somebody waved at me.",
+       "@you Me, too. I didn't wave back. Don't ever wave back."
+      ],
+      "fx": [
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "lie",
+    "label": "Say you slept fine",
+    "hint": "They'll think they're the only one.",
+    "outcomes": [
+     {
+      "text": [
+       "@you No. I slept fine.",
+       "@actor Oh. Then it's just me."
+      ],
+      "fx": [
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Get everybody up, and drive now",
+    "hint": "Everybody will be worn out tomorrow.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Everybody up. Nobody's going back to sleep here.",
+       "@actor It's three in the morning.",
+       "@you I know what time it is."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": -3
+       },
+       {
+        "op": "tired",
+        "who": "all"
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_aim",
+  "deck": "night",
+  "title": "Pointed at the sea",
+  "stage": "car_interior",
+  "if": {
+   "camp": [
+    "car"
+   ],
+   "maxWatch": 0,
+   "dayMin": 2
+  },
+  "weight": 2.2,
+  "actor": "random",
+  "text": [
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@you Who started the engine?",
+     "@other|random|you Nobody. We were all asleep.",
+     "@you The car's been turned around. It's pointing at the sea."
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you Why's the engine running? I was asleep. The car's been turned around. It's pointing at the sea."
+    ]
+   }
+  ],
+  "see": "The car has turned around in the night. The engine is running and the headlights point at the coast.",
+  "choices": [
+   {
+    "id": "ask",
+    "label": "Ask to see everybody's hands",
+    "requires": {
+     "minCompanions": 1
+    },
+    "hideIfLocked": true,
+    "outcomes": [
+     {
+      "text": [
+       "@actor Mine are black. That's grease. It was me. I don't remember any of it.",
+       "@you You told me. That's what matters. Sit next to me."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 1
+       },
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "keys",
+    "label": "Turn it off, and sleep with the keys in your boot",
+    "outcomes": [
+     {
+      "text": [
+       "@you From now on, the keys stay in my boot."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       },
+       {
+        "op": "tired",
+        "who": "player"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Turn around, and drive the other way right now",
+    "hint": "Everybody will be worn out tomorrow.",
+    "outcomes": [
+     {
+      "text": [
+       "@us It wants us at the sea tonight. So we're going in the other direction.",
+       "@alone It wants me at the sea tonight. So I'm going in the other direction."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       },
+       {
+        "op": "hours",
+        "n": -2
+       },
+       {
+        "op": "tired",
+        "who": "all"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_trunk",
+  "deck": "night",
+  "title": "Three knocks",
+  "stage": "campfire",
+  "if": {
+   "camp": [
+    "car",
+    "car_heater",
+    "fire"
+   ]
+  },
+  "weight": 2,
+  "actor": null,
+  "text": [
+   "# Three knocks, from inside the trunk",
+   {
+    "if": {
+     "minCompanions": 1
+    },
+    "text": [
+     "@other|random|you That came from the trunk. I packed that trunk myself.",
+     "@you I know. There's no room for anybody in there."
+    ]
+   },
+   {
+    "if": {
+     "maxCompanions": 0
+    },
+    "text": [
+     "@you That came from the trunk. There's no room for anybody in there."
+    ]
+   }
+  ],
+  "see": "The back of the car at night. The trunk is shut.",
+  "choices": [
+   {
+    "id": "open",
+    "label": "Open it",
+    "hint": "It's either something alive, or it isn't.",
+    "outcomes": [
+     {
+      "text": [
+       "@you It's a cat. It's only a cat. How long have you been in there?",
+       "@other|random It's been eating our food! Look at it! It's so happy!"
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you There's nothing in here. But it's wet. Everything's wet, and it smells like the sea."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -2
+       },
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "hold",
+        "who": "random",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "knock",
+    "label": "Knock back",
+    "hint": "It'll know that somebody's listening.",
+    "outcomes": [
+     {
+      "text": [
+       "@you It knocked once more, and then it stopped.",
+       "@other|random I liked it better when it was knocking."
+      ],
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     },
+     {
+      "text": [
+       "@you I knocked three times. Now it's knocking four.",
+       "@other|random Stop it. Stop teaching it."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "hold",
+        "who": "random",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "wait",
+    "label": "Leave it shut until morning",
+    "hint": "Somebody won't sleep at all.",
+    "outcomes": [
+     {
+      "text": [
+       "@you It went on all night. In the morning, there was nothing in there."
+      ],
+      "fx": [
+       {
+        "op": "tired",
+        "who": "random"
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_hum",
+  "deck": "night",
+  "title": "You know the one",
+  "stage": "campfire",
+  "if": {
+   "minCompanions": 1,
+   "dayMin": 2
+  },
+  "weight": 2,
+  "actor": "random",
+  "text": [
+   "@actor I can't sleep. Would you hum something for me?",
+   "@you What do you want to hear?",
+   "@actor You know the one."
+  ],
+  "see": "Somebody sitting up in their blankets, looking at you.",
+  "choices": [
+   {
+    "id": "hum",
+    "label": "Hum it for them",
+    "hint": "You know where that tune comes from.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor That's it. That's the one. Don't stop."
+      ],
+      "fx": [
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": -1
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "other",
+    "label": "Hum something else",
+    "hint": "It may not be what they wanted.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor That isn't it. That's nice, though. Keep going."
+      ],
+      "fx": [
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": 1
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 1
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@actor No. That's wrong. That's all wrong."
+      ],
+      "fx": [
+       {
+        "op": "tired",
+        "who": "actor"
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "talk",
+    "label": "Stay up and talk to them instead",
+    "hint": "You'll both be worn out tomorrow.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Tell me about the worst job you ever had.",
+       "@actor That'll take all night.",
+       "@you Good."
+      ],
+      "fx": [
+       {
+        "op": "tired",
+        "who": "actor"
+       },
+       {
+        "op": "tired",
+        "who": "player"
+       },
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": 1
+       },
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_snowball",
+  "deck": "night",
+  "title": "You took my gloves",
+  "stage": "campfire",
+  "if": {
+   "minCompanions": 2,
+   "camp": [
+    "fire",
+    "car",
+    "car_heater"
+   ],
+   "weather": [
+    "clear",
+    "flurry"
+   ]
+  },
+  "weight": 2,
+  "actor": "random",
+  "text": [
+   "@actor You took my gloves.",
+   "@other I didn't touch your gloves.",
+   "# A snowball hits the car"
+  ],
+  "see": "Two people on their feet, shouting. Then one of them bends down and picks up snow.",
+  "choices": [
+   {
+    "id": "join",
+    "label": "Throw one back",
+    "outcomes": [
+     {
+      "text": [
+       "@you That's for the car!",
+       "@other Two against one! That's not fair!",
+       "@actor I found my gloves. They were in my pocket. Don't tell anybody."
+      ],
+      "fx": [
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "gloves",
+    "label": "Give up your own gloves",
+    "outcomes": [
+     {
+      "text": [
+       "@you Take mine. I mean it. Take them.",
+       "@actor Now I feel terrible."
+      ],
+      "fx": [
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "stop",
+    "label": "Tell them to be quiet",
+    "outcomes": [
+     {
+      "text": [
+       "@you Quiet! Somebody'll hear you!",
+       "@other It was the first fun we've had all week."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "n_voicemail",
+  "deck": "night",
+  "title": "One bar",
+  "stage": "campfire",
+  "if": {},
+  "weight": 1.8,
+  "actor": null,
+  "text": [
+   "@you This phone was in the glove box. It's got one bar, and there's one message on it. It's from last week."
+  ],
+  "see": "A cell phone in somebody's hand, the screen the only light. One bar.",
+  "choices": [
+   {
+    "id": "play",
+    "label": "Play the message",
+    "outcomes": [
+     {
+      "text": [
+       "@t_mail Hi. It's me. We're at the harbor. We put your name on the list. You don't have to bring anything. Just come.",
+       "@you I don't know who that was for. Play it again."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 2
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "call",
+    "label": "Use the last of the battery to call the harbor",
+    "hint": "You don't know who'll pick up.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Hello? Is this the harbor?",
+       "@harbor_radio This is Port Ansel. Stay off the pass. Take the lower road. It's open."
+      ],
+      "fx": [
+       {
+        "op": "hours",
+        "n": -2
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Hello? Is this the harbor?",
+       "@you Somebody picked up. They're just humming."
+      ],
+      "fx": [
+       {
+        "op": "hold",
+        "who": "random",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "text",
+    "label": "Write to the person who left the message",
+    "outcomes": [
+     {
+      "text": [
+       "@you I wrote, \"Your friend's phone is safe. Keep the ferry there.\" It sent. It actually sent."
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ }
+]
