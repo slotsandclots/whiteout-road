@@ -24,6 +24,8 @@ Axes as in `tools/rooms`: centimetres, x = 0 is the inside of the front wall, th
 | `textures.py` | the surfaces the rooms don't have | |
 | `buildings.py` | the export of all of them, and `buildings.json` | |
 
+All of them: `pictures/all-1.jpg`, `all-2.jpg`, `all-3.jpg`.
+
 ## Making it again
 Needs Python with `bpy`, `numpy` and `pillow`. `ROOM_WORK` is a work folder outside the repository.
 
