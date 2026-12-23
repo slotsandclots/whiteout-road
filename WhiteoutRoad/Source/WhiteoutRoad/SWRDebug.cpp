@@ -375,7 +375,7 @@ void SWRDebug::PageGoTo()
 	Slider(TEXT("Go to day"), TEXT("Counts for the next button you press on this page."), 1, Days, 1, [this, Days]() { const UWRGame* G = Game(); return G ? (double)(G->DebugWantDay > 0 ? G->DebugWantDay : FMath::Clamp(G->GetDay(), 1, Days)) : 1.0; },
 		[this](double V) { if (UWRGame* G = Game()) { G->DebugWantDay = FMath::RoundToInt32(V); } });
 	Buttons({ { TEXT("Morning"), Go(TEXT("morning")), nullptr }, { TEXT("Rations"), Go(TEXT("rations")), nullptr }, { TEXT("Choose the road"), Go(TEXT("road")), nullptr },
-		{ TEXT("Arrive at a stop"), Go(TEXT("stop")), nullptr }, { TEXT("Second stop"), Go(TEXT("beforedark")), nullptr }, { TEXT("Night camp"), Go(TEXT("night")), nullptr }, { TEXT("Somebody walks off"), Go(TEXT("walkoff")), nullptr }, { TEXT("The last leg"), Go(TEXT("lastleg")), nullptr } });
+		{ TEXT("Arrive at a stop"), Go(TEXT("stop")), nullptr }, { TEXT("Second stop"), Go(TEXT("beforedark")), nullptr }, { TEXT("Night camp"), Go(TEXT("night")), nullptr }, { TEXT("The last leg"), Go(TEXT("lastleg")), nullptr } });
 	Heading(TEXT("On foot"));
 	TArray<FButton> Sites;
 	const FWRJ& S = Data->Scavenge[TEXT("sites")];
@@ -383,18 +383,15 @@ void SWRDebug::PageGoTo()
 	Buttons(Sites, 2);
 
 	struct FDeck { const TCHAR* Key; const TCHAR* Value; };
-	const FDeck Decks[] = { { TEXT("road"), TEXT("On the road") }, { TEXT("stop"), TEXT("At a stop") }, { TEXT("night"), TEXT("At night") }, { TEXT("special"), TEXT("The big ones") }, { TEXT("built"), TEXT("Built for this run") } };
+	const FDeck Decks[] = { { TEXT("road"), TEXT("On the road") }, { TEXT("stop"), TEXT("At a stop") }, { TEXT("night"), TEXT("At night") }, { TEXT("special"), TEXT("The big ones") } };
 	for (const FDeck& Deck : Decks)
 	{
 		TArray<FButton> Events;
-		const UWRGame* Run = Game();
-		const bool bBuilt = Deck.Key == FString(TEXT("built")); // these differ from run to run, so they go by their ids
-		if (bBuilt && (!Run || !Run->GetBuiltEvents().Len())) { continue; }
-		for (const FWRJ& E : bBuilt ? Run->GetBuiltEvents().Arr : Data->Events.Arr)
+		for (const FWRJ& E : Data->Events.Arr)
 		{
-			if (!bBuilt && E[TEXT("deck")].S() != Deck.Key) { continue; }
+			if (E[TEXT("deck")].S() != Deck.Key) { continue; }
 			const FString Id = E[TEXT("id")].S();
-			Events.Add({ (bBuilt ? Id : E[TEXT("title")].S()) + (Id == TEXT("x_narrows_hold") ? TEXT(" (holding it)") : TEXT("")), [Dir, Id]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Id); } },
+			Events.Add({ E[TEXT("title")].S() + (Id == TEXT("x_narrows_hold") ? TEXT(" (holding it)") : TEXT("")), [Dir, Id]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Id); } },
 				[this, Id]() { const UWRGame* G = Game(); return G && G->GetSeenEvents().Num() && G->GetSeenEvents().Last() == Id; } });
 		}
 		Heading(Deck.Value, Deck.Key == FString(TEXT("night")) ? TEXT("How many are awake is set under This run.") : (Deck.Key == FString(TEXT("road")) ? TEXT("What an event needs (weather, a person, something you did before) is arranged for you.") : TEXT("")));
@@ -429,13 +426,12 @@ void SWRDebug::PageRun()
 		Row(R[TEXT("label")].S(), 0, 40, [Id](const UWRGame& X) { return X.GetRes(Id); }, [Id](UWRGame& X, int32 N) { X.DebugRes(Id, N); });
 	}
 	Row(TEXT("Morale"), 0, G->GetMoraleMax(), [](const UWRGame& X) { return X.GetMorale(); }, [](UWRGame& X, int32 N) { X.DebugMorale(N); });
-	if (G->GetHoursLeft() >= 0) { Row(TEXT("Hours until the harbor freezes"), 0, 160, [](const UWRGame& X) { return X.GetHoursLeft(); }, [](UWRGame& X, int32 N) { X.DebugHours(N); }); }
+	if (G->GetHoursLeft() >= 0) { Row(TEXT("Hours until the harbor freezes"), 0, 120, [](const UWRGame& X) { return X.GetHoursLeft(); }, [](UWRGame& X, int32 N) { X.DebugHours(N); }); }
 	Row(TEXT("Awake at night events"), 0, 2, [](const UWRGame& X) { return X.DebugWatchers; }, [](UWRGame& X, int32 N) { X.DebugWatchers = N; });
-	Row(TEXT("Pages from 1911 you know"), 0, Data->Names1911[TEXT("pages")].Len(), [](const UWRGame& X) { return X.DebugGetPages(); }, [](UWRGame& X, int32 N) { X.DebugPages(N); });
 	if (G->GetDay() > 0 && G->GetSeenEvents().Num())
 	{
 		const FString Last = G->GetSeenEvents().Last();
-		Buttons({ { TEXT("Play again: ") + G->FindEvent(Last)[TEXT("title")].S(), [Dir, Last]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Last); } }, nullptr } }, 1);
+		Buttons({ { TEXT("Play again: ") + Data->Events.FindId(Last)[TEXT("title")].S(), [Dir, Last]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Last); } }, nullptr } }, 1);
 	}
 
 	Heading(TEXT("Weather"));
@@ -533,10 +529,9 @@ void SWRDebug::PageEvent()
 	UWRGame* G = Game();
 	if (Dir->IsMenu() || !G->GetSeenEvents().Num()) { Heading(TEXT("This event")); Note(TEXT("No event has come up in this run yet. Pick one under Go to.")); return; }
 	const FString Id = G->GetSeenEvents().Last();
-	const FWRJ& E = G->FindEvent(Id);
+	const FWRJ& E = G->GetData()->Events.FindId(Id);
 	Heading(E[TEXT("title")].S(), TEXT("The odds of what follows each choice. Twice the number is twice as likely; 0 is never, as long as another one is left. Kept like every slider. \"Only if\" means it can happen only in some runs."));
 	Buttons({ { TEXT("Play it again"), [Dir, Id]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Id); } }, nullptr } }, 1);
-	if (G->GetData()->Events.FindId(Id).IsNull()) { Note(TEXT("The game built this event for this run, so it has no numbers of its own. The parts are in parts.json.")); return; }
 	const FString Path = TEXT("events/") + Id;
 	if (E[TEXT("deck")].S() == TEXT("road") || E[TEXT("deck")].S() == TEXT("night")) { Value(TEXT("How often this event comes up"), Path + TEXT("/weight"), 0, 12, 0.5, 1); }
 	for (const FWRJ& C : E[TEXT("choices")].Arr)

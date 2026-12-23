@@ -43,8 +43,6 @@ struct FWREnding
 		}
 		S.bKeepProps = true;
 		S.bTextShown = true;
-		S.bPage = true; // the page is spoken here: what hangs on its lines in sound.json is heard now
-		D.AirFog = -1.f;
 	}
 
 	// ---------- what is said
@@ -55,14 +53,13 @@ struct FWREnding
 		if (!Lines.IsValidIndex(Next)) { return T; }
 		FWRSeqSub Sub; Sub.Line = Lines[Next++]; Sub.Who = Sub.Line.Speaker; Sub.T0 = T; Sub.T1 = T + 1.4f + 0.055f * Sub.Line.Text.Len();
 		S.Subs.Add(Sub);
-		if (DaCalls(Sub.Line)) { CallAt = Sub.T1; }
 		return Sub.T1;
 	}
 	int32 Find(const TCHAR* Key) const { for (int32 i = Next; i < Lines.Num(); ++i) { if (Lines[i].Text.Contains(Key)) { return i; } } return INDEX_NONE; }
 	/** Everything before the line with these words. Without such a line nothing is said: the words may change, the scene must not break. */
 	float Until(const TCHAR* Key, float T, float Gap = 0.2f) { const int32 To = Find(Key); while (To != INDEX_NONE && Next < To) { T = Say(T) + Gap; } return T; }
-	/** All that is left, up to the dawn. */
-	float Rest(float T, float Gap = 0.2f) { const int32 To = bDawn ? -1 : DawnLine(); while (Lines.IsValidIndex(Next) && Next != To) { T = Say(T) + Gap; } return T; }
+	/** All that is left. */
+	float Rest(float T, float Gap = 0.2f) { while (Lines.IsValidIndex(Next)) { T = Say(T) + Gap; } return T; }
 
 	// ---------- pictures and sounds
 
@@ -78,10 +75,6 @@ struct FWREnding
 		S.After.Shot.Pos = Eye - From;
 		S.After.Shot.Look = Eye + FRotator(0, -FOV * 0.2f, 0).RotateVector(Look - Eye) - From;
 		S.After.Shot.FOV = FOV;
-		if (Id != TEXT("call")) { return; }
-		// no last page: there the text is below, and the page tips the view down for it
-		const FVector To = Look - Eye; const double Flat = To.Size2D();
-		S.After.Shot.Look = Eye - From + FVector(To.X, To.Y, Flat * FMath::Tan(FMath::Atan2(To.Z, Flat) + FMath::DegreesToRadians(FOV * 0.12f)));
 	}
 	void Keep(float T, const FVector& Eye, const FVector& Look, float FOV, const FVector& From) { Still(T, Eye, Look, FOV); Hold(Eye, Look, FOV, From); }
 	void Keep(float T, const FVector& Eye, const FVector& Look, float FOV) { Keep(T, Eye, Look, FOV, O); }
@@ -214,9 +207,8 @@ struct FWREnding
 			{
 				if (USceneComponent* C = R.Comp.Get()) { C->SetWorldLocation(R.At + Off); }
 				if (!R.P) { continue; }
-				// only what they had to do on board: what comes after it is somewhere else
-				R.P->At = R.From + MoFlat(Off);
-				for (int32 i = 0; i < FMath::Min(R.Keys.Num(), R.P->Keys.Num()); ++i) { R.P->Keys[i] = R.Keys[i]; for (FVector2D& Pt : R.P->Keys[i].Path) { Pt = Pt + MoFlat(Off); } }
+				R.P->At = R.From + MoFlat(Off); R.P->Keys = R.Keys;
+				for (FMoKey& K : R.P->Keys) { for (FVector2D& Pt : K.Path) { Pt = Pt + MoFlat(Off); } }
 			}
 		});
 	}
@@ -238,51 +230,6 @@ struct FWREnding
 		return G;
 	}
 
-	// ------------------------------------------------------------------ the dawn, WRDawn.inl
-
-	/** Where it is: far from the harbor. */
-	const FVector DawnAt = FVector(0, 900000, 0);
-	bool bDawn = false;
-	/** When the line is over after which it calls. The tune of the call has come home 19 seconds later, its last note is over after 28. */
-	float CallAt = -1.f;
-	static bool DaCalls(const FWRLine& L);
-	float Tune(float Else) const { return (CallAt >= 0.f ? CallAt : Else) + 19.4f; }
-	float DawnT = 0.f;
-	/** How far away the Sleeper stands, how far to the right, and how high above the ice you are. */
-	double DawnFar = 225000., DawnSide = 6000., Floor = 0.;
-	USceneComponent* Body = nullptr; USceneComponent* SleeperArm = nullptr; USceneComponent* Glow = nullptr;
-	UPointLightComponent* Lamp = nullptr;
-	TArray<USceneComponent*> Fingers, OnIce;
-	FVector V(double X, double Y, double Z = 0.) const { return O + DawnAt + FVector(X, Y, Z); }
-	int32 DawnLine() const;
-	void DawnSet(float T, double High, float Near);
-	void Sleeper(const TArray<FVector>& Keys);
-	void EyeOpens();
-	void Here(const FString& Who, float T, double X, double Y, float Yaw, const TCHAR* Act = nullptr, float Z = 0.f, TFunction<void(FMoPlayer&, FWRMoment&)> Then = nullptr);
-	void Nobody(float T, const TArray<FString>& But);
-	TArray<FString> Ours(float T, double X);
-	void Rail(); void Dock();
-	void Out(float T, bool bKeep, double Back1 = 430., float FOV = 66.f);
-	void Dawn(float T, const TArray<FString>& With);
-	void Closer(); void Road(); void Sleeps(); void Solid(); void Aboard(); float Gate(); void Call();
-	void Clear(float T, float Fog, float Snow);
-	/** The endings that have pictures of their own first: then the dawn, from the ferry or from where you were left. */
-	void ThenDawn()
-	{
-		if (bDawn || DawnLine() < 0 || Next < DawnLine()) { return; }
-		const bool bFerry = Id == TEXT("arrived") || Id == TEXT("save_a_seat") || Id == TEXT("everybody_answers"), bHigh = Id == TEXT("mr_pell"), bIce = Id == TEXT("all_home");
-		const float T = S.Length - 0.5f;
-		if (!bFerry) { DawnSide = -4000.; DawnFar = 220000.; }
-		DawnSet(T, bFerry ? 900. : bHigh ? 1500. : bIce ? 0. : 150., bFerry ? 26000.f : bHigh ? 9000.f : 6000.f);
-		if (bFerry) { Rail(); } else if (!bIce) { Dock(); }
-		TArray<FString> With;
-		if (bFerry) { With = Party; if (Id == TEXT("save_a_seat")) { const int32 Who = [this]() { for (int32 i = 0; i < Lines.Num(); ++i) { if (Lines[i].Text.Contains(TEXT("glove"))) { return i; } } return -1; }(); if (Who >= 0) { With.Remove(Lines[Who].Speaker); } } }
-		TArray<FString> Stay = With; Stay.Add(TEXT("player"));
-		Nobody(T, Stay);
-		if (bIce) { GoTo(T, TEXT("coast")); Ours(T, 700); } else if (!bFerry && !bHigh) { Ours(T, 1500); }
-		Dawn(T, With);
-	}
-
 	// ------------------------------------------------------------------ save me a seat
 
 	/** The ramp. One of them stops a step short of it. Whoever it is, the scene is the same up to the boat: then either they come and stand beside you, or they are down there beside your car. */
@@ -290,7 +237,7 @@ struct FWREnding
 	{
 		const int32 First = Find(TEXT("glove"));
 		const FString Who = First != INDEX_NONE && Party.Contains(Lines[First].Speaker) ? Lines[First].Speaker : FString();
-		if (Who.IsEmpty()) { if (Id == TEXT("arrived") && DawnLine() >= 0) { Aboard(); } return; } // nobody forgot a glove
+		if (Who.IsEmpty()) { return; }
 		const bool bCatchUp = Id == TEXT("arrived");
 		InCar(FVector(bTall ? 740 : 860, bTall ? -270 : -170, 0));
 		S.Name = TEXT("save me a seat");
@@ -749,7 +696,7 @@ struct FWREnding
 		Sail(1.f, 34.f, FVector(12000, 2600, 0));
 		// from the hill: you, him, and the boat going out behind you both
 		Still(0.f, W(690, 160, 158), W(1230, -8, 148), 40.f);
-		float T = Until(TEXT("Ida Falk"), 2.4f, 0.4f) + 0.3f;
+		float T = Until(TEXT("Thomas Ware"), 2.4f, 0.4f) + 0.3f;
 		// over your shoulder. Nobody up there has a face at this distance
 		const FVector Eye = W(1330, -96, 172), Look = W(-1300, 420, 250);
 		const float Read = T;
@@ -769,7 +716,7 @@ struct FWREnding
 		}
 		const float Ask = T + 0.6f;
 		Still(Ask, W(842, 196, 160), W(1216, 60, 152), 36.f);
-		T = Until(TEXT("Ansel, 1911"), Ask + 0.5f) + 0.3f;
+		T = Until(TEXT("Pinegate"), Ask + 0.5f) + 0.3f;
 		for (FMoPlayer* P : There) { P->Until = T; }
 
 		// the page itself, and a line through what it says last
@@ -794,7 +741,7 @@ struct FWREnding
 		Keep(Empty, Eye, W(-1300, 240, 250), 40.f);
 		Marshal->Until = Empty;
 		Ground(&FWREnding::Hill, 0.f, S.Length + 1.f);
-		Air(0.f, TEXT("wind1"), 0.6f); Air(Read, TEXT("wind1"), 0.35f); Air(Empty, TEXT("wind1"), 0.f); Cues(Empty, TEXT("empty"));
+		Air(0.f, TEXT("wind1"), 0.6f); Air(Read, TEXT("wind1"), 0.35f); Air(Empty, TEXT("wind1"), 0.15f); Cues(Empty, TEXT("empty"));
 		Sound(0.5f, TEXT("engines"), 0.4f);
 		MoOpen(2.f);
 	}
@@ -829,7 +776,7 @@ struct FWREnding
 		}
 		Still(0.f, W(1420, -190, 168), W(200, 90, 150), 46.f);
 		// "Ask them."
-		const int32 Voices = DawnLine() >= 0 ? DawnLine() : Lines.Num();
+		const int32 Voices = Lines.Num();
 		float T = 1.6f;
 		while (Next < Voices && Lines[Next].Speaker != TEXT("player")) { bool bGuest = false; for (const FFace& F : Faces) { bGuest = bGuest || Lines[Next].Speaker == F.Voice; } if (bGuest) { break; } T = Say(T) + 0.2f; }
 		if (Next < Voices && Lines[Next].Speaker == TEXT("player")) { T = Say(T) + 0.2f; }
@@ -932,8 +879,8 @@ struct FWREnding
 			static const float Y[5] = { 0, 1, -1, 2, -2 };
 			const int32 Row = i / 5; const double Side = -18 + 60 * Y[i % 5] + (Row % 2 ? 30 : 0);
 			FMoPlayer& P = *Crowd[i];
-			MoPlace(P, Sea, At(Stern.X + 150 + 60 * Row + 5 * (i % 3), Side), 180.f + (Side > 60 ? 8.f : Side < -80 ? -8.f : 0.f));
-			MoAct(M, P, Sea + 0.01f, TEXT("stand_dead"), true, 0.f); // nobody goes near the rail
+			MoPlace(P, Sea, At(Stern.X + 46 + 60 * Row + 5 * (i % 3), Side), 180.f + (Side > 60 ? 8.f : Side < -80 ? -8.f : 0.f));
+			MoAct(M, P, Sea + 0.01f, !Row && !Small.Contains(&P) ? TEXT("rail") : TEXT("stand_dead"), true, 0.f);
 		}
 		{
 			const TArray<FMoPlayer*> Aboard = Crowd; const float Z = (float)O.Z;
@@ -947,9 +894,6 @@ struct FWREnding
 		MoOpen();
 	}
 
-	/** Nothing in these is staged round your car. */
-	static bool NoCar(const FString& Result) { return Result == TEXT("the_ice") || Result == TEXT("by_name") || Result == TEXT("it_sleeps") || Result == TEXT("too_late") || Result == TEXT("one_over") || Result == TEXT("one_short") || Result == TEXT("what_you_ate"); }
-
 	/** The endings that are acted. To drop one, take its line out: it is read then, like the others. */
 	static void (FWREnding::*Acted(const FString& Result))()
 	{
@@ -961,35 +905,26 @@ struct FWREnding
 		if (Result == TEXT("the_lamplight")) { return &FWREnding::Lamplight; }
 		if (Result == TEXT("the_names")) { return &FWREnding::Names; }
 		if (Result == TEXT("everybody_answers")) { return &FWREnding::Answers; }
-		if (Result == TEXT("the_ice")) { return &FWREnding::Closer; }
-		if (Result == TEXT("by_name")) { return &FWREnding::Road; }
-		if (Result == TEXT("it_sleeps")) { return &FWREnding::Sleeps; }
-		if (Result == TEXT("too_late")) { return &FWREnding::Solid; }
-		if (Result == TEXT("one_over") || Result == TEXT("one_short") || Result == TEXT("what_you_ate")) { return &FWREnding::Aboard; }
 		return nullptr;
 	}
 };
 
-#include "WRDawn.inl"
-
 TSharedPtr<FWRSequence> AWRDirector::BuildEnding()
 {
 	const FWRScreen& Now = Game->GetScreen();
-	const bool bCall = Now.Act.StartsWith(TEXT("h_call/"));
-	const auto Scene = bCall ? &FWREnding::Call : FWREnding::Acted(Now.Result);
+	const auto Scene = FWREnding::Acted(Now.Result);
 	if (!Scene || !bRealWreck || !IsRealStage(TEXT("coast"))) { return nullptr; } // there is no version with basic shapes
 	if (Now.Result == TEXT("all_home") && !IsRealStage(TEXT("church_hall"))) { return nullptr; }
 	if (Now.Result == TEXT("the_lamplight") && (!IsRealStage(TEXT("diner")) || StageFor(Now.Stage) != TEXT("diner"))) { return nullptr; }
-	if (!bCall && !FWREnding::NoCar(Now.Result) && Now.Result != TEXT("mr_pell") && Now.Result != TEXT("the_names") && Now.Result != TEXT("the_lamplight") && !(CarRoot && Game->HasCar())) { return nullptr; }
+	if (Now.Result != TEXT("mr_pell") && Now.Result != TEXT("the_names") && Now.Result != TEXT("the_lamplight") && !(CarRoot && Game->HasCar())) { return nullptr; }
 	TSharedPtr<FWRSequence> Out = MakeShared<FWRSequence>();
-	StartMoment(bCall ? Now.Act : TEXT("ending:") + Now.Result, StageFor(Now.Stage));
+	StartMoment(TEXT("ending:") + Now.Result, StageFor(Now.Stage));
 	bCaptureSeq = true;
-	FWREnding E(*this, *Out, bCall ? FString(TEXT("call")) : Now.Result);
+	FWREnding E(*this, *Out, Now.Result);
 	(E.*Scene)();
-	if (Out->Cams.Num()) { E.ThenDawn(); }
 	E.Finish();
 	bCaptureSeq = false;
-	if (!Out->Cams.Num()) { ClearSeqProps(); return nullptr; }
+	if (!Out->Cams.Num()) { ClearSeqProps(); return nullptr; } // an ordinary arrival: nobody forgot a glove
 	for (const TSharedPtr<FMoPlayer>& P : Moment->Players) { MoSettle(*P); }
 	return Out;
 }
@@ -999,7 +934,6 @@ bool AWRDirector::ShowsEnding() const { return PropsEvent.StartsWith(TEXT("endin
 bool AWRDirector::PropsAreOld() const
 {
 	if (PropsEvent.IsEmpty() || ShowsEnding()) { return false; }
-	if (!Game->GetScreen().Act.IsEmpty()) { return !Game->GetScreen().Act.StartsWith(*PropsEvent); } // acted, but no event
 	return !Game->GetSeenEvents().Num() || Game->GetSeenEvents().Last() != PropsEvent;
 }
 

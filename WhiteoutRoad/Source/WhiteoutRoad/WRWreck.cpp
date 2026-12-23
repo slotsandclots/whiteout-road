@@ -265,62 +265,6 @@ UMaterialInterface* AWRDirector::RealMaterial(const FWRJ& M)
 	return Mid;
 }
 
-void AWRDirector::HideBoots(USkeletalMeshComponent* Base, bool bBare)
-{
-	UStaticMesh* Foot[2] = { WkLoad<UStaticMesh>(TEXT("/Game/Own/People/SM_BareFoot_L")), WkLoad<UStaticMesh>(TEXT("/Game/Own/People/SM_BareFoot_R")) };
-	if (!Base || (bBare && (!Foot[0] || !Foot[1]))) { return; }
-	TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
-	bool bHid = false;
-	for (USceneComponent* Part : Parts)
-	{
-		if (Part->ComponentHasTag(TEXT("BareFoot"))) { if (!bBare) { Part->DestroyComponent(); } else { bHid = true; } continue; }
-		USkeletalMeshComponent* C = Cast<USkeletalMeshComponent>(Part);
-		if (!C || !C->GetSkeletalMeshAsset()) { continue; }
-		const TArray<FName> Slots = C->GetMaterialSlotNames();
-		for (int32 i = 0; i < Slots.Num(); ++i)
-		{
-			if (!Slots[i].ToString().Contains(TEXT("Boots"))) { continue; }
-			for (int32 Lod = 0; Lod < C->GetNumLODs(); ++Lod) { C->ShowMaterialSection(i, INDEX_NONE, !bBare, Lod); }
-		}
-	}
-	if (!bBare || bHid) { return; }
-	const FReferenceSkeleton& Ref = Base->GetSkeletalMeshAsset()->GetRefSkeleton();
-	for (int32 i = 0; i < 2; ++i)
-	{
-		// the foot was made straight, its toes along +Y; at rest the person stands with the feet turned out a little
-		const int32 Bone = Ref.FindBoneIndex(i ? TEXT("foot_r") : TEXT("foot_l")), Ball = Ref.FindBoneIndex(i ? TEXT("ball_r") : TEXT("ball_l"));
-		if (Bone == INDEX_NONE || Ball == INDEX_NONE) { continue; }
-		const FTransform At = FAnimationRuntime::GetComponentSpaceTransformRefPose(Ref, Bone);
-		const FVector To = FAnimationRuntime::GetComponentSpaceTransformRefPose(Ref, Ball).GetLocation() - At.GetLocation();
-		const FQuat Turn = FRotator(0, FMath::RadiansToDegrees(FMath::Atan2(To.Y, To.X)) - 90., 0).Quaternion();
-		UStaticMeshComponent* F = NewObject<UStaticMeshComponent>(this);
-		F->SetMobility(EComponentMobility::Movable);
-		F->SetupAttachment(Base, i ? TEXT("foot_r") : TEXT("foot_l"));
-		F->SetStaticMesh(Foot[i]);
-		F->SetRelativeRotation(At.GetRotation().Inverse() * Turn);
-		F->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		F->SetLightingChannels(true, true, false); // like the rest of them
-		F->ComponentTags.Add(TEXT("BareFoot"));
-		F->RegisterComponent();
-	}
-}
-
-/** The boots somebody took off: ours, if they have been brought into Unreal. */
-bool AWRDirector::LeftBoots(USceneComponent* Under)
-{
-	UStaticMesh* Mesh = WkLoad<UStaticMesh>(TEXT("/Game/Own/People/SM_LeftBoots"));
-	if (!Mesh) { return false; }
-	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
-	C->SetMobility(EComponentMobility::Movable);
-	C->SetupAttachment(Under);
-	C->SetStaticMesh(Mesh);
-	C->SetRelativeRotation(FRotator(0, -90, 0));
-	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	C->RegisterComponent();
-	if (bCaptureSeq) { SeqParts.Add(C); }
-	return true;
-}
-
 /** Builds one real person under Parent, facing its +X with the feet at its origin. Null if there is no recipe for them. */
 USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, const FString& Who, float Phase)
 {
@@ -1420,10 +1364,8 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 
 	// Everything that is said, and when. Nobody tells the story: it is only what the people on the bus say, and the radio
 	Say(S, TEXT("wreck_4"), 1.f); // "remain calm", over the empty road
-	{ // the boy sees it first, and there is no mountain on that side. His last words are over the grown-ups, who don't look
-		const float A = Say(S, TEXT("talk_toby_mountain"), Aisle + 1.f), B = Say(S, TEXT("talk_dale_where"), A + 0.35f);
-		const float C = Say(S, TEXT("talk_toby_behind_snow"), FMath::Max(Seats2 + 0.2f, B + 0.3f)); Say(S, TEXT("talk_dale_coast"), C + 0.5f);
-	}
+	Say(S, TEXT("talk_toby_like_this"), Aisle + 1.f);
+	{ const float E = Say(S, TEXT("talk_irene_forty_years"), Seats2 + 0.22f); Say(S, TEXT("talk_dale_too_fast"), E + 0.8f); }
 	Say(S, TEXT("talk_walt_road"), Road - 1.2f); // begins on his face; "where's the road" is on the road
 	Say(S, TEXT("talk_walt_hold_on"), Pull - 0.05f); // carries across the cut to the outside
 	Say(S, TEXT("talk_mara_heads_down"), Bump - 0.75f); // she sees it coming; she has said it when the side comes down
@@ -1436,7 +1378,9 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	Say(S, TEXT("wreck_2"), WkOut + 0.6f); // half a sentence, over him, the radio and the boy
 	Say(S, TEXT("talk_dale_what"), WkOut + 7.2f);
 	Say(S, TEXT("talk_vivian_case"), WkOut + 9.15f);
-	// she looks from one to the next out here, and says nothing
+	Say(S, TEXT("wreck_3"), WkOut + 11.75f);
+	Say(S, TEXT("talk_mara_count"), WkOut + 16.6f); // begins over what she counts
+	Say(S, TEXT("talk_mara_forty_one"), WkFilm(75.2f));
 	Say(S, TEXT("talk_toby_take_hand"), WkFilm(79.15f));
 	{ const float E = Say(S, TEXT("talk_irene_driver"), WkFilm(82.6f)); const float F = Say(S, TEXT("talk_dale_wheel"), E + 0.8f); Say(S, TEXT("talk_mara_breathing"), F + 0.6f); }
 	float Denied = 0.f; // when the boy says it was not him

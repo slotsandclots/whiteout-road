@@ -1,6 +1,5 @@
 #include "WRCheckCommandlet.cpp"
 #include "WRGame.cpp"
-#include "WRGameHold.cpp"
 #include "WRJson.cpp"
 #include "WRLines.cpp"
 #include "WRProfile.cpp"

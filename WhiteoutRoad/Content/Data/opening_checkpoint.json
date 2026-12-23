@@ -41,6 +41,9 @@
       "ask": [
         "@holt I kept those trucks running for two years. I can keep this running. They knew I was down. They stepped over me."
       ],
+      "recalls": [
+        "@holt Boots, going past my face. I counted forty. Then I stopped counting."
+      ],
       "needsFreed": true,
       "refuses": [],
       "ledgerLeft": "Left at the checkpoint. Last seen standing at the barrier.",
@@ -87,19 +90,7 @@
             "@holt What's that engine? Who's leaving? Sorry. Sorry. I heard it start up. I thought they were going."
           ]
         }
-      ],
-      "matters": {
-        "label": "Say \"That's enough for tonight. Come and sit down.\"",
-        "tell": [
-          "@you Did you like the army?",
-          "@holt I liked our sergeant. She never shouted. At the end of the day, she'd say, \"That's enough for tonight. Come and sit down.\" I'd have done anything for her."
-        ],
-        "back": [
-          "@holt Is my shift over?",
-          "@you It's over. You did fine. Come and sit down.",
-          "@holt My feet hurt. How long have I been standing out here?"
-        ]
-      }
+      ]
     },
     {
       "id": "lucille",
@@ -114,6 +105,9 @@
       ],
       "ask": [
         "@lucille Thirty years of truck stops. I know what people leave behind, and where they leave it. They're for my back, before you ask."
+      ],
+      "recalls": [
+        "@lucille A reading light, in a cab, way down the line. I thought, who leaves a light on? It was mine."
       ],
       "needsFreed": false,
       "refuses": [],
@@ -159,20 +153,7 @@
             "@lucille Batteries! Who wants batteries? There's two hundred cars up that hill, and nobody's coming back for them."
           ]
         }
-      ],
-      "matters": {
-        "label": "Say \"Magpie, come in. Come in, Magpie.\"",
-        "tell": [
-          "@lucille I drove a truck for thirty years. I still wake up at three and listen for the radio.",
-          "@you What did they call you on it?",
-          "@lucille Magpie. I pick things up. You'd be out there at three in the morning, all by yourself, and some voice would say, \"Magpie, come in.\" That was as good as home."
-        ],
-        "back": [
-          "@lucille Magpie here. Go ahead.",
-          "@you Where are you, Magpie?",
-          "@lucille I'm... huh. I'm standing in a field with no boots on. That's where I am."
-        ]
-      }
+      ]
     },
     {
       "id": "mara",
@@ -385,7 +366,7 @@
   },
   "carReveal": [
     "@you Pull in. Leave it running. Let's see what's in the back.",
-    "@you Port Ansel. That's where the last ferry goes from. We've got six days.",
+    "@you Port Ansel. That's where the last ferry goes from. We've got four days.",
     "# {carDesc}"
   ],
   "loads": [
@@ -578,7 +559,7 @@
         "label": "Listen to the soldier's set",
         "cost": 1,
         "text": [
-          "@radio All units withdraw to the harbor. The last ferry will leave Port Ansel at dawn, six days from now. The following stops on the coast road have fuel.",
+          "@radio All units withdraw to the harbor. The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
           "@you So it's true. Somebody write those stops down."
         ],
         "fx": [

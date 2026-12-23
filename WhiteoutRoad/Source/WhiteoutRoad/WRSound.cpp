@@ -18,9 +18,8 @@ const FWRJ& AWRDirector::SoundEvent() const
 {
 	if (!Game || !Game->GetSeenEvents().Num()) { return FWRJ::Null(); }
 	const FString& Id = Game->GetSeenEvents().Last();
-	const FWRJ& Ev = Game->FindEvent(Id);
-	if (Ev.IsNull() || Ev[TEXT("title")].S() != Game->GetScreen().Title || IsLeading()) { return FWRJ::Null(); }
-	return Id.StartsWith(TEXT("p_"), ESearchCase::CaseSensitive) ? SoundData[TEXT("built")] : SoundData[TEXT("events")][Id]; // a stop the game has built has no entry of its own
+	const FWRJ& Ev = Game->GetData()->Events.FindId(Id);
+	return !Ev.IsNull() && Ev[TEXT("title")].S() == Game->GetScreen().Title && !IsLeading() ? SoundData[TEXT("events")][Id] : FWRJ::Null();
 }
 
 void AWRDirector::UpdateAudio()
@@ -33,7 +32,7 @@ void AWRDirector::UpdateAudio()
 	}
 	const FWRScreen& S = Game->GetScreen();
 	const FString W = Game->GetWeatherId();
-	const FName WindName = W == TEXT("whiteout") ? (Game->GetDay() >= 2 ? TEXT("wind_call") : TEXT("wind3")) : (W == TEXT("storm") ? TEXT("wind2") : TEXT("wind1"));
+	const FName WindName = W == TEXT("whiteout") ? TEXT("wind3") : (W == TEXT("storm") ? TEXT("wind2") : TEXT("wind1"));
 	const float WindVol = W == TEXT("clear") ? 0.45f : (W == TEXT("flurry") ? 0.7f : 1.f);
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	const FString Phase = Game->GetPhase();
@@ -42,7 +41,7 @@ void AWRDirector::UpdateAudio()
 	struct FLoop { FName Name; float Vol; };
 	FLoop L[4] = { { WindName, WindVol }, { NAME_None, 0.f }, { NAME_None, 0.f }, { NAME_None, 0.f } };
 	enum { Wind = UWRAudio::Wind, Bed = UWRAudio::Bed, Extra = UWRAudio::Extra, Music = UWRAudio::Music };
-	const bool bSceneAir = (ShowsEnding() || (PropsEvent.StartsWith(TEXT("h_call/")) && !PropsAreOld())) && !Seq.IsValid(); // the page of an acted ending keeps the air of its last picture; only the music is the page's
+	const bool bSceneAir = ShowsEnding() && !Seq.IsValid(); // the page of an acted ending keeps the air of its last picture; only the music is the page's
 	const auto Play = [&]() { for (int32 i = bSceneAir ? Music : 0; i < 4; ++i) { Audio->SetLoop(i, L[i].Vol > 0.f ? L[i].Name : FName(NAME_None), L[i].Vol); } };
 
 	if (bWalking)
@@ -67,17 +66,16 @@ void AWRDirector::UpdateAudio()
 	const FWRJ& Ev = bEnding ? FWRJ::Null() : SoundEvent();
 	// the event's own cues: once when it begins, and those of the choice that was made
 	const bool bChosen = S.Choices.Num() <= 1;
-	const FString Page = bEnding ? TEXT("dawn/") + S.Result : Ev.IsNull() ? FString() : Game->GetSeenEvents().Last() + TEXT("/") + (bChosen ? LastChoice : FString());
+	const FString Page = Ev.IsNull() ? FString() : Game->GetSeenEvents().Last() + TEXT("/") + (bChosen ? LastChoice : FString());
 	const bool bAlone = Game->GetPresentCompanions().Num() == 0;
 	const auto Line = [bAlone](const FWRJ& J, const TCHAR* Key) { return bAlone && J.Has(TEXT("alone")) ? J[TEXT("alone")].S() : J[Key].S(); };
 	if (Page != SoundPage)
 	{
 		SoundPage = Page; SoundCues.Reset(); SoundClock = 0.f; bHushHeard = false; HushAt = -1.f;
 		for (FLoopSaid& Q : LoopSaid) { Q = FLoopSaid(); }
-		const FWRJ& Cues = bEnding ? SoundData[TEXT("dawn")] : bChosen ? Ev[TEXT("choices")][LastChoice] : Ev[TEXT("cues")];
+		const FWRJ& Cues = bChosen ? Ev[TEXT("choices")][LastChoice] : Ev[TEXT("cues")];
 		for (const FWRJ& C : Cues.Arr)
 		{
-			if (C.Has(TEXT("only")) && !C[TEXT("only")].Includes(S.Result)) { continue; } // the dawn: one list for all endings
 			FSoundCue Q;
 			Q.At = SndNum(C, TEXT("at"), 0.f); Q.Vol = SndNum(C, TEXT("vol"), 1.f); Q.Side = SndNum(C, TEXT("side"), 0.f); Q.Hold = SndNum(C, TEXT("hold"), 0.f);
 			for (int32 i = 0; i < 4; ++i) { if (C[TEXT("loop")].S() == LoopNames[i]) { Q.Loop = i; } }
@@ -115,15 +113,7 @@ void AWRDirector::UpdateAudio()
 	if (!bEnding && Game->GetDay() <= 0 && !AfterSound.IsEmpty() && (!Room || bInRoom)) { L[Extra] = { FName(*AfterSound), AfterVolume }; }
 	else if (!bEnding && Here && Audio->HasSound(Here->Loop)) { L[Extra] = { Here->Loop, Here->LoopVol }; }
 
-	if (bEnding)
-	{
-		// the tune comes home only where people are called back by their names; where somebody goes to the Sleeper, it is the Sleeper's
-		const bool bCalledBack = S.Result == TEXT("everybody_answers") || S.Result == TEXT("by_name");
-		const bool bTaken = S.Result == TEXT("one_over") || S.Result == TEXT("the_ice");
-		const TCHAR* Tune1 = bCalledBack ? TEXT("m_dawn") : bTaken ? TEXT("m_sleeper") : TEXT("m_still");
-		if (S.Result == TEXT("arrived") && EndingBlackTarget <= 0.f) { Tune1 = TEXT("m_arrival"); }
-		L[Music] = { FName(Tune1), 1.f };
-	}
+	if (bEnding) { L[Music] = { (S.Result == TEXT("arrived") && EndingBlackTarget <= 0.f) ? TEXT("m_arrival") : TEXT("m_still"), 1.f }; }
 	else if (S.Cine == TEXT("death")) { L[Music] = { TEXT("m_still"), 1.f }; }
 	else if (bFire) { L[Music] = { TEXT("m_warm"), 0.7f }; }
 	else if (Game->GetDay() <= 0) { L[Music] = { TEXT("m_still"), 0.8f }; }
@@ -283,6 +273,6 @@ void AWRDirector::TickSound(float Dt)
 	if (Singles.Num() > 1 && Singles[Pick].S() == LastSingle) { Pick = (Pick + 1) % Singles.Num(); }
 	LastSingle = Singles[Pick].S();
 	const float Side = FMath::FRandRange(0.3f, 0.9f) * (FMath::RandBool() ? 1.f : -1.f);
-	Audio->PlayOnce(FName(*LastSingle), LastSingle.StartsWith(TEXT("call_")) ? 1.f : SndNum(Place, TEXT("vol"), 0.5f) * FMath::FRandRange(0.6f, 1.f), Side); // its call is never a small sound
+	Audio->PlayOnce(FName(*LastSingle), SndNum(Place, TEXT("vol"), 0.5f) * FMath::FRandRange(0.6f, 1.f), Side);
 	NextSingle = -1.f;
 }

@@ -126,9 +126,9 @@ def seat(x, y, hip, w=.50, back=.62, head=True, rake=11, m='vinyl', floor=None):
     if floor is not None: box((x + .02, y, (floor + top - .12) / 2), (.40, w * .8, top - .12 - floor), 'plastic', .015)
 
 
-def dashboard(x, hw, top, y, floor, wood=False, wx=None, deep=.34):
+def dashboard(x, hw, top, y, floor, wood=False, wx=None):
     """x: the edge towards the driver, y: the driver's side"""
-    prof = [(x + deep, top), (x + .12, top + .03), (x + .02, top + .01), (x - .015, top - .05), (x + .01, top - .20), (x + .09, top - .28), (x + deep, top - .30)]; k = len(prof)
+    prof = [(x + .34, top), (x + .12, top + .03), (x + .02, top + .01), (x - .015, top - .05), (x + .01, top - .20), (x + .09, top - .28), (x + .34, top - .30)]; k = len(prof)
     V = [(a, s * hw, z) for s in (-1, 1) for a, z in prof]; add(V, [(j, (j + 1) % k, k + (j + 1) % k, k + j) for j in range(k)] + [tuple(range(k)), tuple(range(k, 2 * k))], 'plastic', bevel=.012, seg=3, angle=20)
     fx = x - .012; box((x + .045, y, top + .035), (.15, .44, .08), 'plastic', .028, (0, -6, 0), 3); box((fx - .008, y, top - .035), (.02, .40, .12), 'gaugeplate', .008, (0, -6, 0))
     for d, z, r in ((.09, -.03, .046), (-.09, -.03, .046), (0, -.005, .022), (0, -.062, .022)):

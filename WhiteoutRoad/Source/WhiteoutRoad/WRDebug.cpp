@@ -149,7 +149,6 @@ void AWRDirector::ApplyTuning()
 		PP.VignetteIntensity = Tune(TEXT("look.vignette"), 0.6f);
 		PP.BloomIntensity = Tune(TEXT("look.bloom"), 1.5f);
 	}
-	ApplyPicture();
 	if (Audio)
 	{
 		Audio->SetTrim(UWRAudio::Wind, Tune(TEXT("sound.wind"), 1.f));
@@ -158,7 +157,6 @@ void AWRDirector::ApplyTuning()
 		Audio->SetTrim(UWRAudio::Music, Tune(TEXT("sound.music"), 1.f));
 		for (int32 i = UWRAudio::Sfx0; i < UWRAudio::NumChannels; ++i) { Audio->SetTrim(i, Tune(TEXT("sound.sfx"), 1.f)); }
 		Audio->DuckTo = Tune(TEXT("sound.duck"), 0.55f);
-		Audio->CallLoud = Tune(TEXT("sound.call"), 1.f);
 		Audio->PlaceMuch = Tune(TEXT("sound.place"), 1.f);
 	}
 }
@@ -178,9 +176,9 @@ void AWRDirector::TuneLight()
 	if (Moon)
 	{
 		if (MoonKept >= 0.f && MoonKept == HeldMoon.Applied) { MoonKept = HeldMoon.Base; } // what the low-poly look goes back to is its own moonlight, not the changed one
-		Moon->SetIntensity(Held(Moon->Intensity, HeldMoon, Tune(TEXT("look.moon"), 1.f) * MoonLeft(), 0.f));
+		Moon->SetIntensity(Held(Moon->Intensity, HeldMoon, Tune(TEXT("look.moon"), 1.f), 0.f));
 	}
-	const float Faces = Tune(TEXT("look.fill"), 1.f) * FlatLeft();
+	const float Faces = Tune(TEXT("look.fill"), 1.f);
 	if (SceneFill) { SceneFill->SetIntensity(Held(SceneFill->Intensity, HeldFill, Faces, 0.f)); }
 	if (RealFill) { RealFill->SetIntensity(Held(RealFill->Intensity, HeldWreckFill, Faces, 0.f)); }
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr)
@@ -227,7 +225,7 @@ void AWRDirector::DebugClear()
 	CardTime = -1.f; CardBlack = 0.f; EndingBlack = EndingBlackTarget = 0.f; LastCardTitle.Reset();
 	bMenu = false;
 	bTestRun = true;
-	bRecorded = false; NewlyUnlocked.Reset(); NewInPools.Reset();
+	bRecorded = false; NewlyUnlocked.Reset();
 }
 
 void AWRDirector::DebugOpening(const FString& Id, bool bIntro)
@@ -248,9 +246,8 @@ void AWRDirector::DebugGo(const FString& Where)
 {
 	DebugClear();
 	if (!Game->DebugGo(Where)) { UE_LOG(LogWhiteout, Warning, TEXT("Debug menu: nowhere called '%s'."), *Where); }
-	if (Game->GetScreen().Act == TEXT("h_walk")) { StageEvent(TEXT("h_walk")); return; }
 	OnScreenChanged(true);
-	if (Game->GetScreen().Type == EWRScreenType::Ending || Game->GetScreen().Act.StartsWith(TEXT("h_call/"))) { if (TSharedPtr<FWRSequence> Next = BuildEnding()) { PlaySequence(Next); CardTime = -1.f; CardBlack = 0.f; } }
+	if (Game->GetScreen().Type == EWRScreenType::Ending) { if (TSharedPtr<FWRSequence> Next = BuildEnding()) { PlaySequence(Next); CardTime = -1.f; CardBlack = 0.f; } }
 	if (Where.StartsWith(TEXT("scavenge"))) { BeginWalk(); if (bWalking && DebugPanel.IsValid()) { ToggleDebug(); } }
 }
 
@@ -258,12 +255,6 @@ void AWRDirector::DebugEvent(const FString& Id)
 {
 	DebugClear();
 	if (!Game->DebugEvent(Id)) { UE_LOG(LogWhiteout, Warning, TEXT("Debug menu: no event '%s' in this run."), *Id); OnScreenChanged(true); return; }
-	StageEvent(Id);
-}
-
-/** The event on the page is acted, wherever the menu jumped from. */
-void AWRDirector::StageEvent(const FString& Id)
-{
 	PendingEvent = Id;
 	LastDay = Game->GetDay(); LastPhase = Game->GetPhase(); // no DAY or NIGHT card in between
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); } // the moment is staged round it
