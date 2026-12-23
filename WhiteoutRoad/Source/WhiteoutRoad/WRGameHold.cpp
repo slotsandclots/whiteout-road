@@ -136,7 +136,7 @@ namespace
 		if (C[TEXT("hint")].Truthy()) { WRHSet(Careful, TEXT("hint"), C[TEXT("hint")]); }
 		if (C[TEXT("requires")].Truthy()) { WRHSet(Careful, TEXT("requires"), C[TEXT("requires")]); }
 		WRHSet(Careful, TEXT("outcomes"), Os2);
-		LeaveText.Arr.Add(WRHStr(TEXT("@actor Fine. I never saw it.")));
+		LeaveText.Arr.Add(WRHStr(TEXT("@actor|self Fine. I never saw it.")));
 		Os3.Arr.Add(Outcome(LeaveText, WRHArr(), WRHNum(1)));
 		WRHSet(Leave, TEXT("id"), WRHStr(TEXT("leave"))); WRHSet(Leave, TEXT("label"), WRHStr(TEXT("Leave it alone"))); WRHSet(Leave, TEXT("outcomes"), Os3);
 		Choices.Arr.Add(Take); Choices.Arr.Add(Careful); Choices.Arr.Add(Leave);
@@ -195,7 +195,7 @@ namespace
 		{
 			FWRJ Fx = Join({ &Deal[TEXT("fx")], &Hidden[TEXT("fx")] }), Os = WRHArr();
 			Mark(Fx, TEXT("helped"), Deal[TEXT("did")]);
-			Os.Arr.Add(Outcome(Join({ &Deal[TEXT("text")], &Hidden[Here[TEXT("name")].Truthy() ? TEXT("told") : TEXT("find")] }), Fx, WRHNum(1), TEXT("scene")));
+			Os.Arr.Add(Outcome(Join({ &Deal[TEXT("text")], &Hidden[Here[TEXT("name")].Truthy() && !Deal[TEXT("finds")].Truthy() ? TEXT("told") : TEXT("find")] }), Fx, WRHNum(1), TEXT("scene")));
 			Choices.Arr.Add(Option(TEXT("deal"), Deal[TEXT("label")], Deal[TEXT("hint")], Deal[TEXT("requires")], Os));
 		}
 		{
@@ -274,7 +274,7 @@ void UWRGame::BuildEvents()
 		{
 			const FWRJ& Where = Hat.Draw(TEXT("where"), [Deck](const FWRJ& X) { return X[TEXT("deck")].S() == Deck; });
 			const FWRJ& Who = Hat.Draw(TEXT("who"), [&Where](const FWRJ& X) { return WRHFits({ &X, &Where }); });
-			const FWRJ& Secret = Hat.Draw(TEXT("secret"), [&Who](const FWRJ& X) { return WRHFits({ &X, &Who }); });
+			const FWRJ& Secret = Hat.Draw(TEXT("secret"), [&Who, &Where](const FWRJ& X) { return WRHFits({ &X, &Who, &Where }); });
 			const FWRJ& Want = Hat.Draw(TEXT("want"), [&Who, &Secret, &Where](const FWRJ& X) { return WRHFits({ &X, &Secret, &Who, &Where }); });
 			TArray<const FWRJ*> Backs;
 			for (const TCHAR* After : { TEXT("helped"), TEXT("refused") })

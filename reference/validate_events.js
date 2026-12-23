@@ -107,6 +107,15 @@ for (const e of data.events) {
     }
   }
 }
+// somebody who is alone still has to hear something: the new stops and events, and all that is built
+{
+  const g = new Game(data, 1, 'wreck'); const ctx = { scav: ['player'], actor: 'player', random: 'player', other: null };
+  const mine = new Set([...built.map(e => e.id), ...JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'events_stops.json'), 'utf8')).map(e => e.id)]);
+  for (const e of data.events) if (mine.has(e.id) && !(e.if || {}).minCompanions) {
+    if (!g.say(e.text, ctx).length) errs.push(`${e.id}: nothing is said when the player is alone`);
+    for (const c of e.choices) if (!(c.requires || {}).minCompanions) for (const [i, o] of c.outcomes.entries()) if (!g.say(o.text, ctx).length) errs.push(`${e.id}/${c.id}#${i + 1}: nothing is said when the player is alone`);
+  }
+}
 guest = null;
 for (const g of data.config.guest.people) {
   const w = `guest ${g.id}`; keys(g, ['id', 'from', 'ledgerLeft', 'recalls'], w); text(g.ledgerLeft, w, true); if (g.recalls) said(g.recalls, w, [g.id]);

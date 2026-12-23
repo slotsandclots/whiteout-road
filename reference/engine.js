@@ -87,7 +87,7 @@ function twistOf(P, good, bad) {
   return { id: `t_${good.id}_${bad.id}`, deck: 'twist', title: 'Before you look around', stage: 'back_room', if: {}, weight: P.weight.twist, actor: null, see: 'Something useful, and something wrong with it.', text: [...good.find, ...bad.text], choices: [
     { id: 'take', label: good.take, hint: bad.hint, outcomes: bad.outcomes.map(o => ({ text: o.text, fx: [...good.fx, ...o.fx], w: o.w, cine: 'vignette' })) },
     { id: 'careful', label: c.label, ...(c.hint ? { hint: c.hint } : {}), ...(c.requires ? { requires: c.requires } : {}), outcomes: [{ text: c.text, fx: [...c.fx, ...(c.half ? good.half : good.fx)], w: 1, cine: 'vignette' }] },
-    { id: 'leave', label: 'Leave it alone', outcomes: [{ text: ['@actor Fine. I never saw it.'], fx: [], w: 1, cine: 'vignette' }] }] };
+    { id: 'leave', label: 'Leave it alone', outcomes: [{ text: ['@actor|self Fine. I never saw it.'], fx: [], w: 1, cine: 'vignette' }] }] };
 }
 // a whole stop: a place, what happened there, who is there now, what is hidden, and what is wrong. How you search comes from what happened,
 // what it costs you from who is there, and what can go wrong from the last one. Whoever you help or rob there can come back like a stranger
@@ -97,7 +97,7 @@ function builtStop(P, place, before, here, hidden, wrong, backs) {
   const mark = (then, did) => (did ? [{ op: 'mark', id: `${id}_${then}`, text: `You ${did}.` }] : []);
   const choice = (key, label, hint, requires, outcomes) => ({ id: key, label, ...(hint ? { hint } : {}), ...(requires ? { requires } : {}), outcomes });
   const choices = [];
-  if (d) choices.push(choice('deal', d.label, d.hint, d.requires, [{ text: [...d.text, ...(here.name ? hidden.told : hidden.find)], fx: [...d.fx, ...hidden.fx, ...mark('helped', d.did)], w: 1, cine: 'scene' }]));
+  if (d) choices.push(choice('deal', d.label, d.hint, d.requires, [{ text: [...d.text, ...(here.name && !d.finds ? hidden.told : hidden.find)], fx: [...d.fx, ...hidden.fx, ...mark('helped', d.did)], w: 1, cine: 'scene' }]));
   choices.push(choice('search', before.search.label, c.hint ? `${c.hint} ${wrong.hint}` : wrong.hint, null, wrong.outcomes.map(o => ({ text: [...hidden.find, ...o.text, ...(c.text || [])], fx: [...before.search.fx, ...hidden.fx, ...o.fx, ...(c.fx || []), ...mark('refused', c.did)], w: o.w, cine: 'scene' }))));
   choices.push(choice('answer', a.label, a.hint, a.requires, a.outcomes.map(o => ({ text: o.text, fx: o.fx, w: o.w, cine: 'scene' }))));
   choices.push(choice('leave', 'Leave it, and go back to the car', '', null, [{ text: here.leave, fx: [], w: 1, cine: 'vignette' }]));
@@ -110,6 +110,10 @@ function allBuilt(data) {
   const P = data.parts; const out = []; if (!P) return out;
   for (const who of P.who) for (const secret of P.secret.filter(x => fits(x, who))) P.want.filter(x => fits(x, secret, who)).forEach((want, i) => { const l = P.where.filter(x => fits(x, want, secret, who)); out.push(...stranger(P, who, want, secret, l[i % l.length], [...backsOf(P, secret, want, 'helped'), ...backsOf(P, secret, want, 'refused')])); });
   for (const g of P.goods) for (const c of P.catch) out.push(twistOf(P, g, c));
+  // the draws in builtEvents go one part at a time: none of them may come up empty
+  const some = (k, ...ps) => { const l = P[k].filter(x => fits(x, ...ps)); if (!l.length) throw new Error(`parts: no "${k}" goes with ${ps.map(x => x.id).join(', ')}`); return l; };
+  for (const a of P.where) for (const b of some('who', a)) for (const c of some('secret', b, a)) some('want', c, b, a);
+  for (const a of P.place) for (const b of some('here', a)) for (const c of some('wrong', a, b)) for (const d of some('before', a, b, c)) some('hidden', a, b, c, d);
   const cols = ['place', 'before', 'here', 'hidden', 'wrong'].map(k => P[k]); const met = new Set(), made = new Set(); // which two have been seen together
   for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) for (const x of cols[i]) for (const y of cols[j]) {
     if (!fits(x, y) || met.has(x.id + '+' + y.id)) continue;
@@ -126,7 +130,7 @@ function builtEvents(data, r) {
   const P = data.parts; if (!P || !data.config.hold.on) return []; const out = []; const used = {};
   const draw = (k, ok) => { const u = used[k] = used[k] || []; let l = P[k].filter(ok); const f = l.filter(x => !u.includes(x.id)); if (f.length) l = f; const x = l[Math.floor(r() * l.length)]; u.push(x.id); return x; };
   for (const deck of ['road', 'night']) for (let i = 0; i < P.perRun[deck]; i++) {
-    const where = draw('where', x => x.deck === deck); const who = draw('who', x => fits(x, where)); const secret = draw('secret', x => fits(x, who)); const want = draw('want', x => fits(x, secret, who, where));
+    const where = draw('where', x => x.deck === deck); const who = draw('who', x => fits(x, where)); const secret = draw('secret', x => fits(x, who, where)); const want = draw('want', x => fits(x, secret, who, where));
     const back = after => { const l = backsOf(P, secret, want, after); return l[Math.floor(r() * l.length)]; };
     out.push(...stranger(P, who, want, secret, where, [back('helped'), back('refused')]));
   }

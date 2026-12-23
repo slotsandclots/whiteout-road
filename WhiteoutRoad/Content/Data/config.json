@@ -239,6 +239,11 @@
   },
   "alike": [
     {
+      "id": "buses with nobody in them",
+      "most": 1,
+      "events": ["s_buses", "s_schoolbus"]
+    },
+    {
       "id": "head counts",
       "most": 3,
       "events": ["s_buses", "s_table", "s_digger", "n_otherfire", "r_diner", "n_meeting", "s_host", "r_walker", "r_kid", "g_emil"]
@@ -899,10 +904,10 @@
       }
     ],
     "nextDoor": {
-      "highway": ["@other|you There's nothing useful in here. But look, over there, just past it."],
-      "town": ["@other|you There's nothing useful in here. But look, across the street."],
-      "backroads": ["@other|you There's nothing useful in here. But look, further down the road."],
-      "cabin": ["@other|you There's nothing useful in here. But look, over there."]
+      "highway": ["@other|you There's nobody in here. It can wait. But look, over there, just past it."],
+      "town": ["@other|you There's nobody in here. It can wait. But look, across the street."],
+      "backroads": ["@other|you There's nobody in here. It can wait. But look, further down the road."],
+      "cabin": ["@other|you There's nobody in here. It can wait. But look, over there."]
     },
     "nobodyGoes": [
       "@us Nobody's going in. Lock the doors. We'll watch it from here until the light goes.",

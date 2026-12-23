@@ -30,7 +30,7 @@
     "outcomes": [
      {
       "text": [
-       "@actor It's all Christmas packages. Half of them are cookies. I've got an armful."
+       "@actor|self It's all Christmas packages. Half of them are cookies. I've got an armful."
       ],
       "fx": [
        {
@@ -44,7 +44,7 @@
      },
      {
       "text": [
-       "@actor I got the food, and then I jumped, and I landed on my ankle. I think it's bad."
+       "@actor|self I got the food, and then I jumped, and I landed on my ankle. I think it's bad."
       ],
       "fx": [
        {
@@ -65,10 +65,11 @@
    {
     "id": "tank",
     "label": "Walk beside the tank car, and fill your cans: 2 hours",
+    "hint": "Whoever goes will be worn out.",
     "outcomes": [
      {
       "text": [
-       "@actor I walked two miles next to a train. The cans are full."
+       "@actor|self I walked two miles next to a train. The cans are full."
       ],
       "fx": [
        {
@@ -162,10 +163,10 @@
   "choices": [
    {
     "id": "warm",
-    "label": "Warm them up in your car, and bring them back: 2 hours, 1 fuel",
+    "label": "Warm them up in your car, and bring them back: 2 hours, 1 fuel, and keep 2 to drive",
     "requires": {
      "res": {
-      "fuel": 2
+      "fuel": 3
      }
     },
     "outcomes": [
@@ -319,7 +320,7 @@
   "choices": [
    {
     "id": "push",
-    "label": "Push it up the hill with your car: 2 hours, 1 fuel",
+    "label": "Push it up the hill with your car: 2 hours, 1 fuel, and keep 2 to drive",
     "hint": "A house is heavier than a car.",
     "requires": {
      "res": {
@@ -538,7 +539,7 @@
    },
    {
     "id": "after",
-    "label": "Drive after the people who left: 2 hours, 1 fuel",
+    "label": "Drive after the people who left: 2 hours, 1 fuel, and keep 2 to drive",
     "hint": "They may still be on the road. They may be on the ice.",
     "requires": {
      "res": {
@@ -641,7 +642,7 @@
     "outcomes": [
      {
       "text": [
-       "@actor You can see the whole valley from here. There's a road open, over there. It'd save us hours."
+       "@actor|self You can see the whole valley from here. There's a road open, over there. It'd save us hours."
       ],
       "fx": [
        {
@@ -654,7 +655,7 @@
      },
      {
       "text": [
-       "@actor There's nothing to see. It's just gray. It's just... Why's it dark? How long was I sitting here?"
+       "@actor|self There's nothing to see. It's just gray. It's just... Why's it dark? How long was I sitting here?"
       ],
       "fx": [
        {
@@ -675,16 +676,42 @@
    {
     "id": "wood",
     "label": "Break up some of the chairs, and turn the rest around",
+    "hint": "He'll still be tied up.",
     "outcomes": [
      {
       "text": [
-       "@actor We'll have a fire tonight. And nobody's sitting in those again."
+       "@actor|self There. Nobody's sitting in those again.",
+       "@t_bath Hello? Are you leaving? Hey! Hello?"
       ],
       "fx": [
        {
         "op": "res",
         "res": "scrap",
         "n": 2
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "go",
+    "label": "Leave him there",
+    "outcomes": [
+     {
+      "text": [
+       "@you He's tied himself to something heavy. Maybe that's the safest place there is.",
+       "@t_bath Is that a car? Are you going?"
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -1
        }
       ],
       "w": 1,
@@ -720,7 +747,7 @@
    {
     "id": "doors",
     "label": "Shut the doors, and stop the music: 2 hours",
-    "hint": "They may not need the band.",
+    "hint": "If they start to hum, everybody will hear it up close.",
     "outcomes": [
      {
       "text": [
@@ -802,7 +829,7 @@
     "outcomes": [
      {
       "text": [
-       "@actor Nobody stopped me. The groom held the bag open."
+       "@actor|self Nobody stopped me. The groom held the bag open."
       ],
       "fx": [
        {
@@ -817,7 +844,7 @@
      {
       "text": [
        "@t_best One dance! You can't leave without one dance!",
-       "@actor I only meant to dance for a minute. How long was that?"
+       "@actor|self I only meant to dance for a minute. How long was that?"
       ],
       "fx": [
        {
@@ -969,7 +996,7 @@
     "outcomes": [
      {
       "text": [
-       "@actor They're warm. They smell like my own house. I don't like that."
+       "@actor|self They're warm. They smell like my own house. I don't like that."
       ],
       "fx": [
        {
@@ -994,7 +1021,7 @@
     "outcomes": [
      {
       "text": [
-       "@actor There's a guest book. It says we checked in last night, and that's my handwriting. There's two lines left in it."
+       "@actor|self There's a guest book. It says we checked in last night, and that's my handwriting. There's two lines left in it."
       ],
       "fx": [
        {
@@ -1071,7 +1098,7 @@
     "outcomes": [
      {
       "text": [
-       "@actor It says, \"All the kids are safe. They're in my truck. I left the engine on, in case you're cold.\"",
+       "@actor|self It says, \"All the kids are safe. They're in my truck. I left the engine on, in case you're cold.\"",
        {
         "if": {
          "minCompanions": 1
@@ -1116,7 +1143,7 @@
     "outcomes": [
      {
       "text": [
-       "@actor That's three cans. The engine's stopped. And there was a note on the wheel. It said to leave it on, for whoever comes next."
+       "@actor|self That's three cans. The engine's stopped. And there was a note on the wheel. It said to leave it on, for whoever comes next."
       ],
       "fx": [
        {
@@ -1141,7 +1168,7 @@
     "outcomes": [
      {
       "text": [
-       "@actor Sandwiches, and juice. Somebody's homework. I left the homework."
+       "@actor|self Sandwiches, and juice. Somebody's homework. I left the homework."
       ],
       "fx": [
        {
@@ -1200,19 +1227,19 @@
   "text": [
    "@t_ferryman I'll take you across. It'll save you half a day. But I need two good hands on the crank.",
    "@you What's wrong with yours?",
-   "@t_ferryman I've only got the one. The river's got the other."
+   "@t_ferryman I've only got the one. And I haven't eaten since yesterday."
   ],
   "see": "A small flat ferry on a cable, ice coming down the river, a man with one hand and a lantern.",
   "choices": [
    {
     "id": "cross",
     "label": "Cross now, and work the crank for him",
-    "hint": "There's ice coming down the river.",
+    "hint": "There's ice coming down the river, and the crank is hard work.",
     "outcomes": [
      {
       "text": [
        "@t_ferryman Pull! Pull! Don't look at the water!",
-       "@actor We're across! I can't feel my arms!"
+       "@actor|self We're across! I can't feel my arms!"
       ],
       "fx": [
        {
@@ -1230,7 +1257,7 @@
      {
       "text": [
        "@t_ferryman Ice! Hold on to something!",
-       "@actor It hit the car! We're across, but it hit the car!"
+       "@actor|self It hit the car! We're across, but it hit the car!"
       ],
       "fx": [
        {
@@ -1264,7 +1291,7 @@
       "text": [
        "@t_ferryman That's better. There's a gap coming. Now!",
        "@you That was easy.",
-       "@t_ferryman It's always easy, if you stop and eat."
+       "@t_ferryman It's easy when I'm not dizzy."
       ],
       "fx": [
        {
@@ -1317,7 +1344,8 @@
   "text": [
    "@t_swap Can I ask you something terrible?",
    "@you Go ahead.",
-   "@t_swap We need one more person to push. I'll give you four cans of fuel, if {actor} comes with us."
+   "@t_swap We need one more person to push. I'll give you four cans of fuel, for that one there, in the back.",
+   "@actor Me?"
   ],
   "see": "Another car beside yours, window to window. A woman leans out, embarrassed.",
   "choices": [
@@ -1371,7 +1399,27 @@
       "w": 1,
       "cine": "scene",
       "if": {
-       "actorBondMax": -1
+       "actorBondMax": -1,
+       "actorChild": false
+      }
+     },
+     {
+      "text": [
+       "@actor I don't know them. Please don't make me go.",
+       "@t_swap No. That's a kid. Forget I asked."
+      ],
+      "fx": [
+       {
+        "op": "bond",
+        "who": "actor",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene",
+      "if": {
+       "actorBondMax": -1,
+       "actorChild": true
       }
      },
      {
@@ -1483,7 +1531,7 @@
      {
       "text": [
        "@t_gps Recalculating. Recalculating.",
-       "@you Keep driving. It'll stop when we can't hear it."
+       "@you It's still talking. I can hear it from here. Drive."
       ],
       "fx": [
        {
@@ -1611,7 +1659,8 @@
      {
       "text": [
        "@you Hold on!",
-       "@other|random I'm okay. I'm okay. Look down there. They're waving."
+       "@other|random I'm okay. I'm okay. Look down there. They're waving.",
+       "@alone I'm okay. Look at them down there. They're waving."
       ],
       "fx": [
        {
@@ -1717,7 +1766,7 @@
    {
     "id": "real",
     "label": "Give him the real names",
-    "hint": "Somebody else might read the list.",
+    "hint": "You might already be on the list.",
     "outcomes": [
      {
       "text": [
@@ -2068,6 +2117,7 @@
    {
     "id": "dig",
     "label": "Dig a trench, and turn it away from the road: 2 hours",
+    "hint": "Somebody will be worn out.",
     "outcomes": [
      {
       "text": [
@@ -2257,7 +2307,7 @@
      {
       "text": [
        "@you It's socks. They're thick wool socks.",
-       "@other|random I'm not crying. It's just really good socks."
+       "@other|random I'm not crying. They're just really good socks."
       ],
       "fx": [
        {
@@ -2476,9 +2526,9 @@
   "stage": "car_interior",
   "if": {
    "camp": [
-    "car",
-    "car_heater"
+    "car"
    ],
+   "maxWatch": 0,
    "dayMin": 2
   },
   "weight": 2.2,
@@ -2576,7 +2626,7 @@
     "outcomes": [
      {
       "text": [
-       "@you It wants us at the sea tonight. So we're going in the other direction.",
+       "@us It wants us at the sea tonight. So we're going in the other direction.",
        "@alone It wants me at the sea tonight. So I'm going in the other direction."
       ],
       "fx": [
@@ -2606,7 +2656,13 @@
   "deck": "night",
   "title": "Three knocks",
   "stage": "campfire",
-  "if": {},
+  "if": {
+   "camp": [
+    "car",
+    "car_heater",
+    "fire"
+   ]
+  },
   "weight": 2,
   "actor": null,
   "text": [
@@ -2723,6 +2779,7 @@
    {
     "id": "wait",
     "label": "Leave it shut until morning",
+    "hint": "Somebody won't sleep at all.",
     "outcomes": [
      {
       "text": [
@@ -2873,6 +2930,11 @@
   "stage": "campfire",
   "if": {
    "minCompanions": 2,
+   "camp": [
+    "fire",
+    "car",
+    "car_heater"
+   ],
    "weather": [
     "clear",
     "flurry"

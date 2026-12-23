@@ -117,7 +117,10 @@
     "search",
     "kid",
     "called",
-    "trail"
+    "trail",
+    "alone",
+    "fuel",
+    "thief"
    ]
   },
   {
@@ -172,7 +175,7 @@
    "speaker": "b_plow",
    "name": "the plow driver",
    "hello": [
-    "@st I drive the plow. I've cleared this road six times, and it's filled back in six times."
+    "@st I drive the plow. I cleared this road six times, and it filled back in six times. Then the plow quit."
    ],
    "cold": [
     "@st I drove with the window down for three days, so I'd stay awake. What do you think?"
@@ -545,13 +548,14 @@
     }
    ],
    "no": [
-    "@you I don't know. I really don't.",
-    "@st Well, that's honest."
+    "@you I'm not telling you anything. I don't know you.",
+    "@st I only asked about the ferry."
    ],
    "did": "told {st} the ferry was still there",
-   "didnt": "couldn't tell {st} about the ferry",
+   "didnt": "wouldn't tell {st} about the ferry",
    "not": [
-    "fisher"
+    "fisher",
+    "called"
    ]
   }
  ],
@@ -1011,7 +1015,11 @@
     "search",
     "warm",
     "talk",
-    "kid"
+    "kid",
+    "bench",
+    "fuel",
+    "news",
+    "map"
    ],
    "paid": [
     "@st If you see a woman in a green coat, say her name. It's Rosa. Say it loud."
@@ -1112,10 +1120,13 @@
     "med",
     "fuel",
     "letter",
-    "inmate"
+    "inmate",
+    "search",
+    "sleep",
+    "talk"
    ],
    "paid": [
-    "@st You're the first car that stopped all day. So this is for you. I've got more than I can carry."
+    "@st You're the first person who's been kind to me all day. So this is for you. I've got more than I can carry."
    ],
    "paidFx": [
     {
@@ -1129,7 +1140,7 @@
     }
    ],
    "refused": [
-    "@st That's all right. I had food for you. I'll give it to the next car."
+    "@st That's all right. I had food for you. I'll give it to somebody else."
    ],
    "refusedFx": [
     {
@@ -2463,13 +2474,214 @@
      ]
     }
    ]
+  },
+  {
+   "id": "r_robbed",
+   "after": "refused",
+   "deck": "road",
+   "title": "Lock your doors",
+   "stage": "car_interior",
+   "see": "A voice on the car radio.",
+   "text": [
+    "@st If you see that car, lock your doors. They'll take whatever you've got.",
+    "@you That's {st}. That's about me."
+   ],
+   "choices": [
+    {
+     "id": "sorry",
+     "label": "Call back, and say you're sorry",
+     "outcomes": [
+      {
+       "text": [
+        "@you It's me. I took your things. I'm sorry.",
+        "@st Sorry doesn't feed anybody. But stay off the bridge road. There's men with a chain across it."
+       ],
+       "fx": [
+        {
+         "op": "morale",
+         "n": 1
+        },
+        {
+         "op": "hours",
+         "n": -1
+        },
+        {
+         "op": "came",
+         "text": "They warned people about you on the radio, and you said you were sorry."
+        }
+       ],
+       "w": 2,
+       "cine": "scene"
+      },
+      {
+       "text": [
+        "@you It's me. I took your things. I'm sorry.",
+        "@st Everybody hear that? They're close enough to talk to."
+       ],
+       "fx": [
+        {
+         "op": "flag",
+         "flag": "marked"
+        },
+        {
+         "op": "morale",
+         "n": -1
+        },
+        {
+         "op": "came",
+         "text": "They warned people about you on the radio, and you said you were sorry."
+        }
+       ],
+       "w": 1,
+       "cine": "scene"
+      }
+     ],
+     "hint": "Other people are listening."
+    },
+    {
+     "id": "off",
+     "label": "Turn the radio off",
+     "outcomes": [
+      {
+       "text": [
+        "@you That's enough of that.",
+        "@other|random They weren't wrong."
+       ],
+       "fx": [
+        {
+         "op": "morale",
+         "n": -2
+        },
+        {
+         "op": "came",
+         "text": "They warned people about you on the radio."
+        }
+       ],
+       "w": 1,
+       "cine": "scene"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_again",
+   "after": "helped",
+   "deck": "road",
+   "title": "Wipe your feet",
+   "stage": "roadside",
+   "see": "{st} by the road, with the same pot on a sled.",
+   "text": [
+    "@st You again! Did you wipe your feet?",
+    "@you You're a long way from your kitchen.",
+    "@st The kitchen got cold. So I'm taking the soup to the harbor."
+   ],
+   "choices": [
+    {
+     "id": "fuel",
+     "label": "Give her fuel for her stove: 1, and keep 2 to drive",
+     "outcomes": [
+      {
+       "text": [
+        "@you Here. Keep that pot hot.",
+        "@st Then you're all getting a jar for the road."
+       ],
+       "fx": [
+        {
+         "op": "res",
+         "res": "fuel",
+         "n": -1
+        },
+        {
+         "op": "res",
+         "res": "food",
+         "n": 2
+        },
+        {
+         "op": "hold",
+         "who": "all",
+         "n": 1
+        },
+        {
+         "op": "morale",
+         "n": 1
+        },
+        {
+         "op": "came",
+         "text": "You met on the road, and you gave her fuel for the soup."
+        }
+       ],
+       "w": 1,
+       "cine": "scene"
+      }
+     ],
+     "requires": {
+      "res": {
+       "fuel": 3
+      }
+     }
+    },
+    {
+     "id": "eat",
+     "label": "Stop for one bowl: 1 hour",
+     "outcomes": [
+      {
+       "text": [
+        "@you It's even better than last time.",
+        "@st It's the same soup. You're colder."
+       ],
+       "fx": [
+        {
+         "op": "hours",
+         "n": 1
+        },
+        {
+         "op": "hold",
+         "who": "all",
+         "n": 1
+        },
+        {
+         "op": "morale",
+         "n": 1
+        },
+        {
+         "op": "came",
+         "text": "You met on the road, and you ate together again."
+        }
+       ],
+       "w": 1,
+       "cine": "scene"
+      }
+     ]
+    },
+    {
+     "id": "go",
+     "label": "Wave, and drive on",
+     "outcomes": [
+      {
+       "text": [
+        "@you Save me a bowl at the harbor!",
+        "@st I'll save you two!"
+       ],
+       "fx": [
+        {
+         "op": "came",
+         "text": "You met again on the road."
+        }
+       ],
+       "w": 1,
+       "cine": "scene"
+      }
+     ]
+    }
+   ]
   }
  ],
  "goods": [
   {
    "id": "pantry",
    "find": [
-    "@actor There's a pantry back here. It's full."
+    "@actor|self There's a pantry back here. It's full."
    ],
    "take": "Take the food",
    "fx": [
@@ -2490,7 +2702,7 @@
   {
    "id": "cans",
    "find": [
-    "@actor I found fuel. Three cans of it."
+    "@actor|self I found fuel. Three cans of it."
    ],
    "take": "Take the fuel",
    "fx": [
@@ -2511,7 +2723,7 @@
   {
    "id": "firstaid",
    "find": [
-    "@actor There's a first aid box on the wall. Nobody's opened it."
+    "@actor|self There's a first aid box on the wall. Nobody's opened it."
    ],
    "take": "Take the first aid box",
    "fx": [
@@ -2532,7 +2744,7 @@
   {
    "id": "bottles",
    "find": [
-    "@actor Bottled water. A whole stack of it."
+    "@actor|self Bottled water. A whole stack of it."
    ],
    "take": "Take the water",
    "fx": [
@@ -2553,7 +2765,7 @@
   {
    "id": "tools",
    "find": [
-    "@actor There's a tool chest here. A good one."
+    "@actor|self There's a tool chest here. A good one."
    ],
    "take": "Take the tools",
    "fx": [
@@ -2574,7 +2786,7 @@
   {
    "id": "coats",
    "find": [
-    "@actor There's a closet full of winter coats."
+    "@actor|self There's a closet full of winter coats."
    ],
    "take": "Take the coats",
    "fx": [
@@ -2599,7 +2811,7 @@
   {
    "id": "freezer",
    "find": [
-    "@actor There's a chest freezer back here. It's full of meat."
+    "@actor|self There's a chest freezer back here. It's full of meat."
    ],
    "take": "Take the meat",
    "fx": [
@@ -2620,7 +2832,7 @@
   {
    "id": "chains",
    "find": [
-    "@actor There's a set of snow chains here. They'd fit our car."
+    "@actor|self There's a set of snow chains here. They'd fit our car."
    ],
    "take": "Take the chains",
    "fx": [
@@ -2645,7 +2857,7 @@
   {
    "id": "docbag",
    "find": [
-    "@actor There's a doctor's bag here. It's packed."
+    "@actor|self There's a doctor's bag here. It's packed."
    ],
    "take": "Take the doctor's bag",
    "fx": [
@@ -2666,7 +2878,7 @@
   {
    "id": "generator",
    "find": [
-    "@actor There's a generator here, and the tank's still full."
+    "@actor|self There's a generator here, and the tank's still full."
    ],
    "take": "Drain the generator",
    "fx": [
@@ -2692,7 +2904,7 @@
   {
    "id": "candy",
    "find": [
-    "@actor There's a whole crate of candy bars."
+    "@actor|self There's a whole crate of candy bars."
    ],
    "take": "Take the candy",
    "fx": [
@@ -2717,7 +2929,7 @@
   {
    "id": "blankets",
    "find": [
-    "@actor There's a pile of wool blankets here. Clean ones."
+    "@actor|self There's a pile of wool blankets here. Clean ones."
    ],
    "take": "Take the blankets",
    "fx": [
@@ -2752,14 +2964,14 @@
     {
      "w": 3,
      "text": [
-      "@actor Got it. Don't walk where I walked."
+      "@actor|self Got it. Don't walk where I walked."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor My leg! It went right through!",
+      "@actor|self My leg! It went right through!",
       "@us Don't pull! Don't pull. I've got you."
      ],
      "fx": [
@@ -2773,7 +2985,7 @@
    "careful": {
     "label": "Lie flat and go slowly: 1 hour",
     "text": [
-     "@actor That's one way to do it. I'll be picking splinters out for a week."
+     "@actor|self That's one way to do it. I'll be picking splinters out for a week."
     ],
     "fx": [
      {
@@ -2796,14 +3008,14 @@
     {
      "w": 3,
      "text": [
-      "@actor I've got it. Go. They never even turned around."
+      "@actor|self I've got it. Go. They never even turned around."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor I know that tune. How do I know that tune?"
+      "@actor|self I know that tune. How do I know that tune?"
      ],
      "fx": [
       {
@@ -2821,7 +3033,7 @@
    "careful": {
     "label": "Sneak in and out, a little at a time: 2 hours",
     "text": [
-     "@actor I sang something else in my head the whole time. Badly."
+     "@actor|self I sang something else in my head the whole time. Badly."
     ],
     "fx": [
      {
@@ -2835,14 +3047,14 @@
   {
    "id": "note",
    "text": [
-    "@actor There's a note on it. \"Please leave this. We're coming back for it.\""
+    "@actor|self There's a note on it. \"Please leave this. We're coming back for it.\""
    ],
    "hint": "Somebody may still be counting on it.",
    "outcomes": [
     {
      "w": 1,
      "text": [
-      "@actor It's all in the car. I threw the note away.",
+      "@actor|self It's all in the car. I threw the note away.",
       "@us You could've lied about the note."
      ],
      "fx": [
@@ -2856,7 +3068,7 @@
    "careful": {
     "label": "Take half, and leave a note of your own",
     "text": [
-     "@actor I took half. I wrote \"thank you\" on the back."
+     "@actor|self I took half. I wrote \"thank you\" on the back."
     ],
     "fx": [
      {
@@ -2879,16 +3091,16 @@
     {
      "w": 2,
      "text": [
-      "@actor I stepped over it. That's all. I just stepped over it."
+      "@actor|self I stepped over it. That's all. I just stepped over it."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor I touched it! Go! Go! There's somebody upstairs!",
+      "@actor|self I touched it! Go! Go! There's somebody upstairs!",
       "@us Did they see the car?",
-      "@actor They were at the window."
+      "@actor|self They were at the window."
      ],
      "fx": [
       {
@@ -2905,7 +3117,7 @@
    "careful": {
     "label": "Cut the string first: 1 hour",
     "text": [
-     "@actor One can at a time. I haven't breathed since we got here."
+     "@actor|self One can at a time. I haven't breathed since we got here."
     ],
     "fx": [
      {
@@ -2919,23 +3131,23 @@
   {
    "id": "dog",
    "text": [
-    "@actor There's a dog in front of it. I can count its ribs.",
+    "@actor|self There's a dog in front of it. I can count its ribs.",
     "@us Is it growling?",
-    "@actor It's thinking about it."
+    "@actor|self It's thinking about it."
    ],
    "hint": "It might bite.",
    "outcomes": [
     {
      "w": 2,
      "text": [
-      "@actor It just moved over. Good dog. Good dog."
+      "@actor|self It just moved over. Good dog. Good dog."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor Ow! It got my hand! It got my hand!"
+      "@actor|self Ow! It got my hand! It got my hand!"
      ],
      "fx": [
       {
@@ -2948,7 +3160,7 @@
    "careful": {
     "label": "Feed the dog first: 1 food",
     "text": [
-     "@actor Here you go. See? We're friends now."
+     "@actor|self Here you go. See? We're friends now."
     ],
     "fx": [
      {
@@ -2981,7 +3193,7 @@
     {
      "w": 1,
      "text": [
-      "@actor I'm sorry, mister. I need it more than you do."
+      "@actor|self I'm sorry, mister. I need it more than you do."
      ],
      "fx": [
       {
@@ -2994,7 +3206,7 @@
    "careful": {
     "label": "Cover him first: 1 hour",
     "text": [
-     "@actor I put a sheet over him. His name was Frank. It's on his mail."
+     "@actor|self I put a sheet over him. His name was Frank. It's on his mail."
     ],
     "fx": [
      {
@@ -3008,21 +3220,21 @@
   {
    "id": "gas",
    "text": [
-    "@actor Do you smell that? It's gas. There's a leak somewhere."
+    "@actor|self Do you smell that? It's gas. There's a leak somewhere."
    ],
    "hint": "It could make somebody pass out.",
    "outcomes": [
     {
      "w": 3,
      "text": [
-      "@actor I held my breath the whole way. I've got it."
+      "@actor|self I held my breath the whole way. I've got it."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor I've got it, but the room won't stop spinning. I need to sit down."
+      "@actor|self I've got it, but the room won't stop spinning. I need to sit down."
      ],
      "fx": [
       {
@@ -3039,7 +3251,7 @@
    "careful": {
     "label": "Open the windows first: 1 hour",
     "text": [
-     "@actor That's better. I can breathe in there now. I've got it."
+     "@actor|self That's better. I can breathe in there now. I've got it."
     ],
     "fx": [
      {
@@ -3053,21 +3265,21 @@
   {
    "id": "door",
    "text": [
-    "@actor There's somebody on the other side of that door. They're asking me to open it."
+    "@actor|self There's somebody on the other side of that door. They're asking me to open it."
    ],
    "hint": "It might be somebody you know. It might only sound like it.",
    "outcomes": [
     {
      "w": 3,
      "text": [
-      "@actor I said no, and it said please. It was very polite. I've got it. Let's go."
+      "@actor|self I said no, and it said please. It was very polite. I've got it. Let's go."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor It had my mother's voice. I had my hand on the handle. I had my hand on it!"
+      "@actor|self It had my mother's voice. I had my hand on the handle. I had my hand on it!"
      ],
      "fx": [
       {
@@ -3085,7 +3297,7 @@
    "careful": {
     "label": "Push something heavy against the door first: 1 hour",
     "text": [
-     "@actor It's still asking. But nobody's getting through that door."
+     "@actor|self It's still asking. But nobody's getting through that door."
     ],
     "fx": [
      {
@@ -3099,21 +3311,21 @@
   {
    "id": "axe",
    "text": [
-    "@actor There's a man asleep right next to it. He's holding an axe."
+    "@actor|self There's a man asleep right next to it. He's holding an axe."
    ],
    "hint": "He might wake up.",
    "outcomes": [
     {
      "w": 3,
      "text": [
-      "@actor He rolled over. That's all he did. I've got it."
+      "@actor|self He rolled over. That's all he did. I've got it."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor He woke up! He's right behind me! Start the car!"
+      "@actor|self He woke up! He's right behind me! Start the car!"
      ],
      "fx": [
       {
@@ -3130,7 +3342,7 @@
    "careful": {
     "label": "Wake him gently, and offer to share it",
     "text": [
-     "@actor He was glad to see somebody. We split it down the middle."
+     "@actor|self He was glad to see somebody. We split it down the middle."
     ],
     "fx": [
      {
@@ -3144,21 +3356,21 @@
   {
    "id": "traps",
    "text": [
-    "@actor There's a bear trap on the floor. There's more than one. Don't anybody move."
+    "@actor|self There's a bear trap on the floor. There's more than one. Don't anybody move."
    ],
    "hint": "There may be one you can't see.",
    "outcomes": [
     {
      "w": 3,
      "text": [
-      "@actor I counted nine, and I stepped over nine. I've got it."
+      "@actor|self I counted nine, and I stepped over nine. I've got it."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor It got my boot! It got my boot, and some of my foot!"
+      "@actor|self It got my boot! It got my boot, and some of my foot!"
      ],
      "fx": [
       {
@@ -3171,7 +3383,7 @@
    "careful": {
     "label": "Set them off with a broom first: 1 hour",
     "text": [
-     "@actor That's the last one. The broom's in pieces. I'm not."
+     "@actor|self That's the last one. The broom's in pieces. I'm not."
     ],
     "fx": [
      {
@@ -3185,21 +3397,21 @@
   {
    "id": "freeze",
    "text": [
-    "@actor That door locks from the outside. If it swings shut, I'm stuck in there."
+    "@actor|self That door locks from the outside. If it swings shut, I'm stuck in there."
    ],
    "hint": "The door may not stay open.",
    "outcomes": [
     {
      "w": 3,
      "text": [
-      "@actor I've got it. I'm never going in there again."
+      "@actor|self I've got it. I'm never going in there again."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor It shut on me. It took me an hour to kick it open."
+      "@actor|self It shut on me. It took me an hour to kick it open."
      ],
      "fx": [
       {
@@ -3216,7 +3428,7 @@
    "careful": {
     "label": "Take the door off its hinges: 1 hour",
     "text": [
-     "@actor There. Now it's only a doorway."
+     "@actor|self There. Now it's only a doorway."
     ],
     "fx": [
      {
@@ -3243,7 +3455,7 @@
     "@other|you That's a long, low roof, with a lot of doors under it."
    ],
    "text": [
-    "@actor There's a motel right next door. The office is open, and all the keys are on their hooks."
+    "@actor|self There's a motel right next door. The office is open, and all the keys are on their hooks."
    ],
    "see": "The office of a roadside motel: a counter, a wall of keys, one door to the back."
   },
@@ -3256,7 +3468,7 @@
     "@other|you There's two big doors, and a sign that's fallen down."
    ],
    "text": [
-    "@actor There's a repair garage across the road. There's still a car up on the lift."
+    "@actor|self There's a repair garage across the road. There's still a car up on the lift."
    ],
    "see": "A two-bay garage with a workbench and a small office."
   },
@@ -3269,7 +3481,7 @@
     "@other|you That's a lot of glass for the middle of nowhere."
    ],
    "text": [
-    "@actor There's a bus depot here, too. The board says every bus is delayed."
+    "@actor|self There's a bus depot here, too. The board says every bus is delayed."
    ],
    "see": "The waiting room of a bus depot: benches, a ticket window, glass doors."
   },
@@ -3282,7 +3494,7 @@
     "@other|you Stone steps, and a lot of windows."
    ],
    "text": [
-    "@actor The library's across the street. The door's open. The lamp on the front desk is still on."
+    "@actor|self The library's across the street. The door's open. The lamp on the front desk is still on."
    ],
    "see": "A small library: front desk, shelves, a few armchairs."
   },
@@ -3295,7 +3507,7 @@
     "@other|you There's a row of shovels standing outside that one."
    ],
    "text": [
-    "@actor There's a hardware store on the corner. They've sold out of candles, and rope, and locks."
+    "@actor|self There's a hardware store on the corner. They've sold out of candles, and rope, and locks."
    ],
    "see": "A hardware store: a counter, half-empty aisles, a door to the stock room."
   },
@@ -3308,7 +3520,7 @@
     "@other|you That one's got a ramp, and a big glass door."
    ],
    "text": [
-    "@actor There's a doctor's office two doors down. There's a fish tank in the waiting room. It's empty."
+    "@actor|self There's a doctor's office two doors down. There's a fish tank in the waiting room. It's empty."
    ],
    "see": "A small-town doctor's office: waiting chairs, a desk, the exam room behind."
   },
@@ -3318,10 +3530,10 @@
    "title": "The farmhouse",
    "stage": "cabin",
    "glimpse": [
-    "@other|you There's a house, way back from the road."
+    "@other|you There's a chimney, way back from the road."
    ],
    "text": [
-    "@actor There's a farmhouse just past here, with the kitchen door open. There's flour all over the table."
+    "@actor|self There's a farmhouse just past here, with the kitchen door open. There's flour all over the table."
    ],
    "see": "A farmhouse kitchen: a table, a stove, stairs going up."
   },
@@ -3334,7 +3546,7 @@
     "@other|you It's something white, with a point on top."
    ],
    "text": [
-    "@actor There's a chapel just up the road. Somebody's chopped up two of the pews for firewood."
+    "@actor|self There's a chapel just up the road. Somebody's chopped up two of the pews for firewood."
    ],
    "see": "A one-room country chapel: pews, a plain table, a side door."
   },
@@ -3347,7 +3559,7 @@
     "@other|you Those are logs. That's a whole hill of logs."
    ],
    "text": [
-    "@actor There's a sawmill just down the road. There's an office around the back, out of the wind."
+    "@actor|self There's a sawmill just down the road. There's an office around the back, out of the wind."
    ],
    "see": "The office of a sawmill, with the saw bench and the log stacks outside."
   },
@@ -3360,7 +3572,7 @@
     "@other|you That gate's made of antlers."
    ],
    "text": [
-    "@actor There's a hunting lodge back in the trees. There's a deer head on every wall, and somebody's put hats on them."
+    "@actor|self There's a hunting lodge back in the trees. There's a deer head on every wall, and somebody's put hats on them."
    ],
    "see": "A hunting lodge: a fireplace, a long table, deer heads in hats."
   },
@@ -3373,7 +3585,7 @@
     "@other|you It's a little place, and it's all shut up."
    ],
    "text": [
-    "@actor There's a summer cottage back here. There's sheets over everything."
+    "@actor|self There's a summer cottage back here. There's sheets over everything."
    ],
    "see": "A summer cottage shut for the winter, sheets over the furniture."
   },
@@ -3386,7 +3598,7 @@
     "@other|you That roof goes right down to the ice."
    ],
    "text": [
-    "@actor There's a boat shed down by the lake. The boat's up on blocks, and there's a workbench down one side."
+    "@actor|self There's a boat shed down by the lake. The boat's up on blocks, and there's a workbench down one side."
    ],
    "see": "A boat shed by a lake: a boat on trestles, a workbench, big doors to the ice.",
    "not": [
@@ -3525,7 +3737,8 @@
    },
    "not": [
     "mother",
-    "raiders"
+    "raiders",
+    "dog"
    ]
   },
   {
@@ -3600,10 +3813,10 @@
     "@you I don't see anybody. I don't see any smoke, either."
    ],
    "text": [
-    "@actor Hello? Is anybody here? No. Nobody."
+    "@actor|self Hello? Is anybody here? No. Nobody."
    ],
    "leave": [
-    "@actor I've seen enough. Back to the car."
+    "@actor|self I've seen enough. Back to the car."
    ]
   },
   {
@@ -3615,7 +3828,7 @@
    ],
    "text": [
     "@st Don't come any closer. I've got two kids back here.",
-    "@actor It's okay. I'm not here to hurt anybody."
+    "@actor|self It's okay. I'm not here to hurt anybody."
    ],
    "deal": {
     "label": "Give them food: 2",
@@ -3625,7 +3838,7 @@
      }
     },
     "text": [
-     "@actor Here. This is for the kids.",
+     "@actor|self Here. This is for the kids.",
      "@st They haven't eaten since yesterday. Wait. Let me give you something, too."
     ],
     "fx": [
@@ -3655,7 +3868,7 @@
     "did": "took what {st} was saving for her kids"
    },
    "leave": [
-    "@actor I'm going. Lock the door behind me."
+    "@actor|self I'm going. Lock the door behind me."
    ],
    "backs": {
     "helped": [
@@ -3664,8 +3877,7 @@
      "h_soup"
     ],
     "refused": [
-     "r_anyway",
-     "r_radio"
+     "r_robbed"
     ]
    }
   },
@@ -3677,8 +3889,8 @@
     "@you There's a chair by the door, and somebody's sitting in it."
    ],
    "text": [
-    "@st That's far enough. I'm looking after this place, and this is my shotgun.",
-    "@actor I see it. My hands are up."
+    "@st You can turn around right there. I'm looking after this place, and this is my shotgun.",
+    "@actor|self I see it. My hands are up."
    ],
    "deal": {
     "label": "Offer him a can of fuel: 1, and keep 2 to drive",
@@ -3688,7 +3900,7 @@
      }
     },
     "text": [
-     "@actor I've got fuel. What have you got?",
+     "@actor|self I've got fuel. What have you got?",
      "@st Now you're talking like a neighbor."
     ],
     "fx": [
@@ -3708,7 +3920,7 @@
     "hint": "He's got a shotgun, and he'll use it.",
     "text": [
      "@st I told you once!",
-     "@actor He shot at me! He actually shot at me!"
+     "@actor|self He shot at me! He actually shot at me!"
     ],
     "fx": [
      {
@@ -3719,7 +3931,7 @@
     "did": "robbed {st}"
    },
    "leave": [
-    "@actor I'm leaving. I'm walking backwards, and I'm leaving."
+    "@actor|self I'm leaving. I'm walking backwards, and I'm leaving."
    ],
    "backs": {
     "helped": [
@@ -3728,30 +3940,30 @@
      "h_radio"
     ],
     "refused": [
-     "r_radio",
-     "r_angry"
+     "r_robbed"
     ]
    }
   },
   {
    "id": "hummers",
    "speaker": "b_woken",
-   "name": "the woman you woke",
+   "name": "Paula",
    "sign": [
     "@you There's people in there. They're all standing up."
    ],
    "text": [
     "@other|you There's six of them, back there in the dark. They're humming.",
-    "@actor They haven't got any gloves on. Hey! Can you hear me?"
+    "@actor|self They haven't got any gloves on. Hey! Can you hear me?"
    ],
    "deal": {
     "label": "Take one of them by the hands, and talk to her: 1 hour",
     "hint": "Whoever does it will hear the humming up close.",
     "text": [
-     "@actor Look at me. What's your name?",
+     "@actor|self Look at me. What's your name?",
      "@st It's... Paula. My name's Paula. How long was I standing there?",
-     "@actor It doesn't matter. Put these gloves on."
+     "@actor|self It doesn't matter. Put these gloves on."
     ],
+    "finds": 1,
     "fx": [
      {
       "op": "hours",
@@ -3772,7 +3984,7 @@
    "caught": {
     "hint": "You'd have to walk right past them.",
     "text": [
-     "@actor I went right between them. One of them held on to my sleeve."
+     "@actor|self I went right between them. One of them held on to my sleeve."
     ],
     "fx": [
      {
@@ -3783,7 +3995,7 @@
     ]
    },
    "leave": [
-    "@actor I'm not going near them. Shut the door."
+    "@actor|self I'm not going near them. Shut the door."
    ],
    "backs": {
     "helped": [
@@ -3802,15 +4014,15 @@
    ],
    "text": [
     "@st Is somebody there? Don't open the door!",
-    "@actor Why not?",
+    "@actor|self Why not?",
     "@st I locked myself in. The others all walked off, and I could feel my feet starting to go with them."
    ],
    "deal": {
     "label": "Sit by the door, and talk him out: 1 hour",
     "text": [
-     "@actor It's only me out here. Are you cold?",
+     "@actor|self It's only me out here. Are you cold?",
      "@st I'm freezing.",
-     "@actor Good. That's good. You can come out."
+     "@actor|self Good. That's good. You can come out."
     ],
     "fx": [
      {
@@ -3838,7 +4050,7 @@
     "did": "searched the place, and never answered the man in the back room"
    },
    "leave": [
-    "@actor Stay in there. It's safer than out here."
+    "@actor|self Stay in there. It's safer than out here."
    ],
    "backs": {
     "helped": [
@@ -3859,13 +4071,28 @@
     "@you There's a truck outside, with its lights smashed."
    ],
    "text": [
-    "@other|you Don't say a word. There's three men asleep on the floor, and they've got guns.",
-    "@actor I see them."
+    {
+     "if": {
+      "minCompanions": 1
+     },
+     "text": [
+      "@other|you Don't say a word. There's three men asleep on the floor, and they've got guns.",
+      "@actor|self I see them."
+     ]
+    },
+    {
+     "if": {
+      "maxCompanions": 0
+     },
+     "text": [
+      "@you There's three men asleep on the floor, and they've got guns."
+     ]
+    }
    ],
    "deal": {
     "label": "Let the air out of their tires first: 1 hour",
     "text": [
-     "@actor That's all four tires. They won't be following anybody today."
+     "@actor|self That's all four tires. They won't be following anybody today."
     ],
     "fx": [
      {
@@ -3879,9 +4106,9 @@
     ]
    },
    "caught": {
-    "hint": "One of them might wake up.",
+    "hint": "One of them is sure to wake up.",
     "text": [
-     "@actor One of them opened his eyes. He looked right at me."
+     "@actor|self One of them opened his eyes. He looked right at me."
     ],
     "fx": [
      {
@@ -3895,16 +4122,31 @@
     ]
    },
    "leave": [
-    "@actor Back to the car. Quietly. Don't shut your door until we're moving."
+    {
+     "if": {
+      "minCompanions": 1
+     },
+     "text": [
+      "@actor|self Back to the car. Quietly. Don't shut your door until we're moving."
+     ]
+    },
+    {
+     "if": {
+      "maxCompanions": 0
+     },
+     "text": [
+      "@you Back to the car. Quietly."
+     ]
+    }
    ]
   },
   {
    "id": "dog",
    "sign": [
-    "@you I heard a dog. Just once."
+    "@you Something moved in the doorway. It's low to the ground."
    ],
    "text": [
-    "@actor There's a dog in here. It's all bones.",
+    "@actor|self There's a dog in here. It's all bones.",
     "@other|you It isn't growling. It's wagging its tail."
    ],
    "deal": {
@@ -3915,7 +4157,7 @@
      }
     },
     "text": [
-     "@actor There you go. Slow down. Hey, where are you going?",
+     "@actor|self There you go. Slow down. Hey, where are you going?",
      "@other|you I think it wants you to follow it."
     ],
     "fx": [
@@ -3931,7 +4173,7 @@
     ]
    },
    "leave": [
-    "@actor I'm sorry, boy. I've got nothing for you."
+    "@actor|self I'm sorry, boy. I've got nothing for you."
    ]
   },
   {
@@ -3939,11 +4181,11 @@
    "speaker": "b_newborn",
    "name": "the new father",
    "sign": [
-    "@you That's a baby crying. That's a real baby."
+    "@you Listen. Something's crying in there."
    ],
    "text": [
     "@st Are you a doctor? Please say you're a doctor. She was born two hours ago.",
-    "@actor Is her mother all right?",
+    "@actor|self Is her mother all right?",
     "@st She's asleep. But the baby's so cold."
    ],
    "deal": {
@@ -3954,9 +4196,10 @@
      }
     },
     "text": [
-     "@actor Put her against your skin, under the coat. That's it.",
+     "@actor|self Put her against your skin, under the coat. That's it.",
      "@st She's stopped shaking. She's looking at me!"
     ],
+    "finds": 1,
     "fx": [
      {
       "op": "res",
@@ -3993,7 +4236,7 @@
     "did": "searched the place while {st} was asking for help"
    },
    "leave": [
-    "@actor I'm not a doctor. I'm so sorry."
+    "@actor|self I'm not a doctor. I'm so sorry."
    ],
    "backs": {
     "helped": [
@@ -4021,11 +4264,12 @@
    "deal": {
     "label": "Put snow in their hands, and wait: 1 hour",
     "text": [
-     "@actor Hold this, both of you. Don't let go.",
+     "@actor|self Hold this, both of you. Don't let go.",
      "@st Ow! It burns!",
      "@b_two_b I can't feel it. Why can't I feel it?",
      "@st It's all right. I've got you. Look at me. Look at me."
     ],
+    "finds": 1,
     "fx": [
      {
       "op": "hours",
@@ -4052,7 +4296,7 @@
     "did": "robbed two people who were asking you for help"
    },
    "leave": [
-    "@actor I can't help you. Stay together. Keep her awake."
+    "@actor|self I can't help you. Stay together. Keep her awake."
    ],
    "backs": {
     "helped": [
@@ -4061,8 +4305,7 @@
      "h_tins"
     ],
     "refused": [
-     "r_called",
-     "r_radio"
+     "r_robbed"
     ]
    }
   },
@@ -4075,13 +4318,13 @@
    ],
    "text": [
     "@st Come in, come in! There's soup. Wipe your feet.",
-    "@actor What do you want for it?",
+    "@actor|self What do you want for it?",
     "@st I want you to wipe your feet."
    ],
    "deal": {
     "label": "Sit down and eat: 2 hours",
     "text": [
-     "@actor It's really just soup.",
+     "@actor|self It's really just soup.",
      "@st What did you think it was? Now, before you go."
     ],
     "fx": [
@@ -4120,16 +4363,14 @@
     "did": "stole from {st}"
    },
    "leave": [
-    "@actor I can't stay. Thank you. I mean it."
+    "@actor|self I can't stay. Thank you. I mean it."
    ],
    "backs": {
     "helped": [
-     "h_radio",
-     "h_soup"
+     "h_again"
     ],
     "refused": [
-     "r_radio",
-     "r_anyway"
+     "r_robbed"
     ]
    }
   }
@@ -4141,7 +4382,7 @@
     "@st There's a tarp out back, with three cans of fuel under it. Take them."
    ],
    "find": [
-    "@actor There's a tarp out back, with three cans of fuel under it."
+    "@actor|self There's a tarp out back, with three cans of fuel under it."
    ],
    "fx": [
     {
@@ -4160,7 +4401,7 @@
     "@st Lift up that mat. There's a cellar under it, and it's full of food. Take what you can carry."
    ],
    "find": [
-    "@actor There's a hatch under this mat. It's a cellar, and it's full of food."
+    "@actor|self There's a hatch under this mat. It's a cellar, and it's full of food."
    ],
    "fx": [
     {
@@ -4179,7 +4420,7 @@
     "@st There's a loose board behind that shelf. Somebody hid medicine back there. Take it."
    ],
    "find": [
-    "@actor There's a loose board behind this shelf. Somebody's hidden medicine back here."
+    "@actor|self There's a loose board behind this shelf. Somebody's hidden medicine back here."
    ],
    "fx": [
     {
@@ -4198,7 +4439,7 @@
     "@st There's a box of car parts through there. Fix your car up while you're here."
    ],
    "find": [
-    "@actor There's a box of car parts through here. I can use these."
+    "@actor|self There's a box of car parts through here. I can use these."
    ],
    "fx": [
     {
@@ -4218,7 +4459,7 @@
     "@st Take the coats in that closet. Nobody's coming back for them."
    ],
    "find": [
-    "@actor There's a whole closet of winter coats. They're dry, too."
+    "@actor|self There's a whole closet of winter coats. They're dry, too."
    ],
    "fx": [
     {
@@ -4238,7 +4479,7 @@
     "@st Take the bell off that shelf. When I rang it, the people outside stopped walking."
    ],
    "find": [
-    "@actor There's a bell on this shelf, with a note on it. \"Ring this if they start to walk.\""
+    "@actor|self There's a bell on this shelf, with a note on it. \"Ring this if they start to walk.\""
    ],
    "fx": [
     {
@@ -4250,9 +4491,6 @@
      "res": "scrap",
      "n": 1
     }
-   ],
-   "not": [
-    "hummers"
    ]
   },
   {
@@ -4261,7 +4499,7 @@
     "@st Take my tape player. There's a bedtime story on it. When it's on, I can't hear the singing."
    ],
    "find": [
-    "@actor There's a tape player here. It's somebody reading a bedtime story."
+    "@actor|self There's a tape player here. It's somebody reading a bedtime story."
    ],
    "fx": [
     {
@@ -4275,7 +4513,7 @@
     }
    ],
    "not": [
-    "hummers"
+    "raiders"
    ]
   },
   {
@@ -4284,16 +4522,13 @@
     "@st There's a road behind this place that isn't on the map. It's been plowed. It'll save you three hours."
    ],
    "find": [
-    "@actor There's a road behind this place that isn't on the map. Somebody's been plowing it."
+    "@actor|self There's a road behind this place that isn't on the map. Somebody's been plowing it. It'll save hours."
    ],
    "fx": [
     {
      "op": "hours",
      "n": -3
     }
-   ],
-   "not": [
-    "hummers"
    ]
   },
   {
@@ -4302,7 +4537,7 @@
     "@st The boiler still works. Fill your bottles, and wash your face. You'll feel better."
    ],
    "find": [
-    "@actor The water's hot! There's hot water in here!"
+    "@actor|self The water's hot! There's hot water in here!"
    ],
    "fx": [
     {
@@ -4316,8 +4551,9 @@
     }
    ],
    "not": [
-    "hummers",
-    "newborn"
+    "newborn",
+    "chapel",
+    "boatshed"
    ]
   }
  ],
@@ -4325,21 +4561,21 @@
   {
    "id": "salt",
    "text": [
-    "@other|you Why's the floor wet? That's salt water. It's miles to the sea."
+    "@other|you Why's the floor wet? That's salt water. It's coming up through the drain."
    ],
    "hint": "You don't know where the water's coming from.",
    "outcomes": [
     {
      "w": 3,
      "text": [
-      "@actor My boots are soaked, but I've got it."
+      "@actor|self My boots are soaked, but I've got it."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor It came up over my ankles, and it was warm. I could hear them singing in it."
+      "@actor|self It came up over my ankles, and it was warm. I could hear them singing in it."
      ],
      "fx": [
       {
@@ -4351,12 +4587,12 @@
     }
    ],
    "answer": {
-    "label": "Block the drain it's coming up through: 1 hour",
+    "label": "Block the drain: 1 hour",
     "outcomes": [
      {
       "w": 1,
       "text": [
-       "@actor That's stopped it. It's only a floor again.",
+       "@actor|self That's stopped it. It's only a floor again.",
        "@other|you Listen. It's quieter in here now."
       ],
       "fx": [
@@ -4368,12 +4604,19 @@
         "op": "hold",
         "who": "all",
         "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
        }
       ]
      }
     ]
    },
-   "from": 3
+   "from": 3,
+   "not": [
+    "raiders"
+   ]
   },
   {
    "id": "heat",
@@ -4385,14 +4628,14 @@
     {
      "w": 3,
      "text": [
-      "@actor I kept my coat on, so I wouldn't get comfortable."
+      "@actor|self I kept my coat on, so I wouldn't get comfortable."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor I sat down for one second. When I woke up, it was an hour later."
+      "@actor|self I sat down for one second. When I woke up, it was an hour later."
      ],
      "fx": [
       {
@@ -4412,7 +4655,7 @@
      {
       "w": 1,
       "text": [
-       "@actor I can feel my fingers. I'd forgotten about my fingers."
+       "@actor|self I can feel my fingers. I'd forgotten about my fingers."
       ],
       "fx": [
        {
@@ -4435,7 +4678,12 @@
    "not": [
     "newborn",
     "locked",
-    "snowed"
+    "snowed",
+    "raiders",
+    "owner",
+    "hummers",
+    "mother",
+    "two"
    ]
   },
   {
@@ -4443,19 +4691,19 @@
    "text": [
     "@other|you There's footprints going out the back. Bare feet. They're all going the same way."
    ],
-   "hint": "Whoever made them may not be far.",
+   "hint": "Whoever made those footprints may not be far.",
    "outcomes": [
     {
      "w": 3,
      "text": [
-      "@actor I kept looking out the back. Nobody came."
+      "@actor|self I kept looking out the back. Nobody came."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor There was a man out there in the snow. He waved at me, and I nearly went."
+      "@actor|self There was a man out there in the snow. He waved at me, and I nearly went."
      ],
      "fx": [
       {
@@ -4472,8 +4720,8 @@
      {
       "w": 3,
       "text": [
-       "@actor I yelled, and the last one in the line turned around. She asked me where her shoes were.",
-       "@you You got one of them back."
+       "@actor|self I yelled, and the last one in the line turned around. She asked me where her shoes were.",
+       "@us You got one of them back."
       ],
       "fx": [
        {
@@ -4489,7 +4737,7 @@
      {
       "w": 2,
       "text": [
-       "@actor They'd walked out onto the ice. I stopped at the edge. I nearly didn't."
+       "@actor|self They'd walked out onto the ice. I stopped at the edge. I nearly didn't."
       ],
       "fx": [
        {
@@ -4521,7 +4769,7 @@
     {
      "w": 3,
      "text": [
-      "@actor I counted the whole time. That was ten minutes. That was really ten minutes."
+      "@actor|self I counted the whole time. That was ten minutes. That was really ten minutes."
      ],
      "fx": []
     },
@@ -4533,7 +4781,7 @@
         "minCompanions": 1
        },
        "text": [
-        "@actor That only took ten minutes.",
+        "@actor|self That only took ten minutes.",
         "@other|you You've been gone for two hours."
        ]
       },
@@ -4560,7 +4808,7 @@
      {
       "w": 3,
       "text": [
-       "@actor That's the last one.",
+       "@actor|self That's the last one.",
        "@other|you Look outside. It's lighter than it was."
       ],
       "fx": [
@@ -4573,8 +4821,8 @@
      {
       "w": 2,
       "text": [
-       "@actor That's the last one. I can still hear ticking.",
-       "@other|you So can I."
+       "@actor|self That's the last one. I can still hear ticking.",
+       "@other|us So can I."
       ],
       "fx": [
        {
@@ -4586,7 +4834,12 @@
      }
     ],
     "hint": "Something may not like it."
-   }
+   },
+   "not": [
+    "boatshed",
+    "sawmill",
+    "chapel"
+   ]
   },
   {
    "id": "photos",
@@ -4598,14 +4851,14 @@
     {
      "w": 3,
      "text": [
-      "@actor I didn't touch the pictures. I wanted to."
+      "@actor|self I didn't touch the pictures. I wanted to."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor I turned one around. It's the sea. They're all pictures of the sea, and if you keep looking, it moves."
+      "@actor|self I turned one around. It's the sea. They're all pictures of the sea, and if you keep looking, it moves."
      ],
      "fx": [
       {
@@ -4626,8 +4879,8 @@
      {
       "w": 1,
       "text": [
-       "@actor That's the last one. I didn't look at any of them.",
-       "@other|you Good."
+       "@actor|self That's the last one. I didn't look at any of them.",
+       "@other|us Good."
       ],
       "fx": [
        {
@@ -4638,11 +4891,20 @@
         "op": "hold",
         "who": "all",
         "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
        }
       ]
      }
     ]
-   }
+   },
+   "not": [
+    "boatshed",
+    "sawmill",
+    "garage"
+   ]
   },
   {
    "id": "radio",
@@ -4654,14 +4916,14 @@
     {
      "w": 3,
      "text": [
-      "@actor It was only static. I kept my back to it."
+      "@actor|self It was only static. I kept my back to it."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor It said my name. It said it the way my mother does."
+      "@actor|self It said my name. It said it the way my mother does."
      ],
      "fx": [
       {
@@ -4678,7 +4940,7 @@
      {
       "w": 3,
       "text": [
-       "@actor If you can hear me, stay inside, and stay together. Say each other's names.",
+       "@actor|self If you can hear me, stay inside, and stay together. Say each other's names.",
        "@other|you Somebody answered. They said thank you!"
       ],
       "fx": [
@@ -4691,7 +4953,7 @@
      {
       "w": 2,
       "text": [
-       "@actor If you can hear me, stay inside.",
+       "@actor|self If you can hear me, stay inside.",
        "@other|you It's asking if you're cold. Turn it off. Turn it off!"
       ],
       "fx": [
@@ -4708,26 +4970,29 @@
      }
     ],
     "hint": "You don't know who's listening."
-   }
+   },
+   "not": [
+    "raiders"
+   ]
   },
   {
    "id": "ourtracks",
    "text": [
-    "@other|you Look at those tire tracks outside. They're from our car. We've never been here."
+    "@other|you Those tire tracks outside are from this car. This car's never been here before."
    ],
    "hint": "Somebody drove here last night, and you don't know why.",
    "outcomes": [
     {
      "w": 3,
      "text": [
-      "@actor Nothing's been touched. Whoever drove here only sat in the car."
+      "@actor|self Nothing's been touched. Whoever drove here only sat in the car."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor I found my own glove in there. I thought I'd lost it yesterday."
+      "@actor|self I found my own glove in there. I thought I'd lost it yesterday."
      ],
      "fx": [
       {
@@ -4748,7 +5013,7 @@
      {
       "w": 1,
       "text": [
-       "@actor I found a chain. Tonight, nobody's driving anywhere."
+       "@actor|self I found a chain. Tonight, nobody's driving anywhere."
       ],
       "fx": [
        {
@@ -4758,6 +5023,10 @@
        {
         "op": "hold",
         "who": "all",
+        "n": 1
+       },
+       {
+        "op": "morale",
         "n": 1
        }
       ]
@@ -4769,14 +5038,14 @@
   {
    "id": "muffled",
    "text": [
-    "@other|you Say something. It sounds wrong in here. It's like there's a pillow over my ears."
+    "@other|you It sounds wrong in here. It's like there's a pillow over my ears."
    ],
    "hint": "If somebody yells for help in there, you won't hear it.",
    "outcomes": [
     {
      "w": 3,
      "text": [
-      "@actor I've got it. I was yelling the whole time. Did you hear any of that?"
+      "@actor|self I've got it. I was yelling the whole time, and I couldn't hear a word of it."
      ],
      "fx": []
     },
@@ -4788,7 +5057,7 @@
         "minCompanions": 1
        },
        "text": [
-        "@actor Something fell on me. I yelled and yelled.",
+        "@actor|self Something fell on me. I yelled and yelled.",
         "@other I didn't hear a thing."
        ]
       },
@@ -4815,7 +5084,7 @@
      {
       "w": 1,
       "text": [
-       "@actor I can't hear the singing in here. I can't hear it at all."
+       "@actor|self I can't hear the singing in here. I can't hear it at all."
       ],
       "fx": [
        {
@@ -4840,7 +5109,12 @@
     "newborn",
     "dog",
     "hummers",
-    "party"
+    "party",
+    "raiders",
+    "mother",
+    "owner",
+    "two",
+    "soup"
    ]
   },
   {
@@ -4853,14 +5127,14 @@
     {
      "w": 3,
      "text": [
-      "@actor The ground's soft, but it held."
+      "@actor|self The ground's soft, but it held."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor I went in up to my waist. It's mud, and it's warm. Why's it warm?"
+      "@actor|self I went in up to my waist. It's mud, and it's warm. Why's it warm?"
      ],
      "fx": [
       {
@@ -4880,7 +5154,7 @@
      {
       "w": 1,
       "text": [
-       "@actor I tasted it first. It's only water."
+       "@actor|self I tasted it first. It's only water."
       ],
       "fx": [
        {
@@ -4907,14 +5181,14 @@
     {
      "w": 3,
      "text": [
-      "@actor I said the alphabet the whole time. It works."
+      "@actor|self I said the alphabet the whole time. It works."
      ],
      "fx": []
     },
     {
      "w": 2,
      "text": [
-      "@actor Was I humming? How long was I humming?"
+      "@actor|self Was I humming? How long was I humming?"
      ],
      "fx": [
       {
@@ -4931,8 +5205,8 @@
      {
       "w": 1,
       "text": [
-       "@actor I wrote, \"I was here. I was cold.\"",
-       "@other|you That's a good thing to write."
+       "@actor|self I wrote, \"I was here. I was cold.\"",
+       "@other|us That's a good thing to write."
       ],
       "fx": [
        {
@@ -4942,6 +5216,10 @@
        {
         "op": "hold",
         "who": "all",
+        "n": 1
+       },
+       {
+        "op": "morale",
         "n": 1
        }
       ]
@@ -4959,7 +5237,7 @@
     {
      "w": 1,
      "text": [
-      "@actor That's everything. Nobody chased me."
+      "@actor|self That's everything. Nobody chased me."
      ],
      "fx": []
     }
@@ -4970,7 +5248,7 @@
      {
       "w": 1,
       "text": [
-       "@actor I slept. I didn't dream about anything."
+       "@actor|self I slept. I didn't dream about anything."
       ],
       "fx": [
        {
@@ -4996,7 +5274,11 @@
     "two",
     "locked",
     "fight",
-    "boarded"
+    "boarded",
+    "owner",
+    "mother",
+    "newborn",
+    "snowed"
    ]
   }
  ]
