@@ -9,8 +9,8 @@ A = sys.argv[1:]; opt = lambda k, d: type(d)(A[A.index(k) + 1]) if k in A else d
 HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.environ.get('STOPSETS_WORK', '/tmp/wr-stopsets') + '/'
 FBX = [p for p in os.environ.get('STOPSETS_FBX', '').split(':') if p]; VEH = os.path.expanduser('~/vehicle-work/'); LAND = os.path.expanduser('~/landscape-work/p/')
 # mesh -> file of tools/vehicles, the groups that make it, how far they were moved aside when they were modelled
-OURS = {'SM_Train_Loco': ('train', ['loco', 'snow_loco', 'trans'], 0), 'SM_Train_Coal': ('train', ['coalcar', 'snow_coal'], 10), 'SM_Train_Mail': ('train', ['mail', 'snow_mail'], 20), 'SM_Train_Coach': ('train', ['coach', 'snow_coach', 'trans'], 30),
-        'SM_Train_Bogie': ('train', ['bogie'], 40), 'SM_Bus_Body': ('school_bus', ['body', 'wheel'], 0), 'SM_Bus_Inside': ('school_bus', ['inside'], 0), 'SM_Bus_Trans': ('school_bus', ['trans'], 0), 'SM_Bus_Snow': ('school_bus', ['snow'], 0),
+OURS = {'SM_Train_Loco': ('train', ['loco'], 0), 'SM_Train_Loco_Lit': ('train', ['snow_loco', 'trans'], 0), 'SM_Train_Coal': ('train', ['coalcar'], 10), 'SM_Train_Coal_Lit': ('train', ['snow_coal'], 10), 'SM_Train_Mail': ('train', ['mail'], 20), 'SM_Train_Mail_Lit': ('train', ['snow_mail', 'trans'], 20), 'SM_Train_Coach': ('train', ['coach'], 30), 'SM_Train_Coach_Lit': ('train', ['snow_coach', 'trans'], 30),
+        'SM_Train_Bogie': ('train', ['bogie'], 40), 'SM_Train_Tank': ('train', ['tank'], 50), 'SM_Train_Tank_Lit': ('train', ['snow_tank'], 50), 'SM_Bus_Body': ('school_bus', ['body', 'wheel'], 0), 'SM_Bus_Inside': ('school_bus', ['inside'], 0), 'SM_Bus_Trans': ('school_bus', ['trans'], 0), 'SM_Bus_Snow': ('school_bus', ['snow'], 0),
         'SM_Ferry': ('ferry', ['ferry', 'snow', 'trans'], 0), 'SM_Ferry_Cable': ('ferry', ['cable'], 14), 'SM_Mover_Truck': ('house_mover', ['body', 'wheel', 'snow', 'trans'], 0), 'SM_Mover_Trailer': ('house_mover', ['trailer', 'twheel'], 0),
         'SM_Boat': ('boat', ['boat', 'snow'], 0), 'SM_Boat_Trailer': ('boat', ['trailer', 'wheel'], 0)}
 BOX = {'minivan': (480, 190, 180), 'truck': (900, 250, 330), 'pickup': (560, 200, 190)}
