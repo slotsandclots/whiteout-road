@@ -19,14 +19,14 @@ Written December 23 2026 by the Claude threads that worked on the game, for Code
 - It compiles in Unreal without errors (December 23, 00:34). What ran and what was seen of that build: section 2. Most pictures in the reviews are from older builds.
 - **Noble has approved no cutscene, no person and no room as finished.** Section 4 lists everything Noble did say.
 - Most acted scenes have never been seen in Unreal, only in rough previews.
-- **Story and dialogue are open again.** On December 23, 00:34, Noble wrote: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either". Claude's story thread is working on a proposal and Noble decides. **Spoken lines may change, and with them the timing of acted scenes: don't lock scenes to the present wording.** Sets, characters and cameras are not affected.
+- **Story and dialogue are open again.** On December 23, 00:34, Noble wrote: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either", and a minute later: "Maybe we gotta rewrite everything." Claude's story thread has put simpler story directions in front of Noble (one keeps a copy of somebody in the car, one drops it). Nothing is rewritten until Noble picks. **Ask Noble for the current story before staging anything new.** **Spoken lines may change, and with them the timing of acted scenes: don't lock scenes to the present wording.** Sets, characters and cameras are not expected to change, but scenes and endings built on the counting story may.
 - The GitHub repository was **public** when this was written. Read section 13 before you commit any mesh.
 
 ### Where to begin
 
 1. Read sections 1 to 4, 13 and 14, then `docs/handover/reviews.md` (what is still wrong).
 2. Build it yourself once and run `Check.bat` (section 11). Look in the log for `Storm: the shaders are good` and for `Art: our own '...' is not on this machine`.
-3. Take pictures of what was never seen. The order is in `docs/pc-queue.md`. First: Walt kneeling at camp in close-up (the head vanished; a likely fix is in, unproven), one frightening choice at the campfire, the storm sheet `tools/storm/sheet.txt`.
+3. Take pictures of what was never seen. Use the picture lists in `docs/pc-queue.md` (items 3, 8, 9 and 11) **and nothing else from that file: its orders for imports, voices and clean-up are cancelled.** First: Walt kneeling at camp in close-up (the head vanished; a likely fix is in, unproven), one frightening choice at the campfire, the storm sheet `tools/storm/sheet.txt`.
 4. Fix the faults that hurt most: the four faults of the wreck film (section 5), Toby's face, bare skin through clothes, the lamp in the winch hut of the last bridge.
 5. Then the rendering upgrade Noble asked for on December 22 and which was **not built**: `docs/rendering.md`, step 1 of its plan is small and safe.
 6. Show Noble one good scene as moving film, not ten half-done ones.
@@ -35,7 +35,7 @@ Written December 23 2026 by the Claude threads that worked on the game, for Code
 
 | Version | What it is | Compiled | `Check.bat` | Seen |
 | --- | --- | --- | --- | --- |
-| `main` ded3190 | first low-poly demo | yes | yes | Noble played it |
+| `main` ded3190 | first low-poly demo | yes | yes | unknown |
 | 847078b | new crash, new people | yes | PASS, MATCH x6 | film `wreck_drive_4`, 0 to 28.5 s |
 | 5690683 | + first new storm, seven ending scenes, last bridge, Toby's voice | yes, no errors | PASS, MATCH x6 | 20 pictures of people, 42 of the last bridge |
 | `wip/second-build`, this file's branch | everything finished | **yes**, 00:34 UTC on Dec 23, first attempt, no errors, two harmless warnings about deprecated names in `WRStorm.cpp` (lines 175 and 321) | RESULT PENDING | RESULT PENDING |
@@ -60,7 +60,7 @@ The build was made at 101ce23. Everything after that commit on this branch is do
 | `room-files` d4a8b8c | import files of diner, intro_props, intro_snow, hospital, funeral, church_hall |
 | `vehicle-files` 1ca7077 | Blender files of our vehicles, import files of trees and snow, pictures |
 | `checkpoint-files` 1388838 | import files of the army truck and the checkpoint props |
-| `voice-tool` 2ee8072 | every voice take, the recorder and its lists (about 352 MB) |
+| `voice-tool` 2ee8072 | every voice take, the recorder and its lists (about 370 MB) |
 | `recordings-files` b2e1633 | the 19 CC0 original sound recordings. Not on the PC any more |
 
 ### Open pull requests
@@ -86,7 +86,7 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 | `README.md` | layout, data format, openings, voices, command line |
 | `docs/choices.md`, `docs/story/` | rules and story |
 | `docs/debug-menu.md` | F8 menu, sliders, scripts that play the game and take pictures |
-| `docs/handover/*.md` | one page per area, written by whoever built it, with known faults and dropped ideas |
+| `docs/handover/*.md` | one page per area, written by whoever built it, with known faults and dropped ideas. They were written before the last merges and the final build: **where a page differs about what is merged or compiled, this file is right** |
 | `docs/handover-pc.md` | the PC: folders, sizes, versions, exact commands |
 | `docs/reviews/round-1` to `round-5` | every review list. The newest round wins |
 
@@ -107,7 +107,7 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 | all other previews and pictures | `handover-files`: `pictures/<same name>/` |
 | `rooms/<room>/import/`, `vehicles/.../import/` | `room-files`, `checkpoint-files`, `vehicle-files`, and `_blender\import` on the PC |
 | `rooms/intro-preview-models/` | not copied. `tools/intros/preview/` with `models_as_boxes.py` is the nearest replacement |
-| `characters/<name>/import/`, `handover/characters-sources/`, renders of people, `cabin/*.mp4` | made from Epic's City Sample, so never in git. On the PC in `_blender\import` and `_blender\work\characters`; the renders and the three cabin films only in Noble's Claude project library |
+| `characters/<name>/import/`, `handover/characters-sources/`, renders of people, `cabin/*.mp4` | meshes and textures made from Epic's City Sample never go into git. The renders and films were simply not copied. Meshes on the PC in `_blender\import` and `_blender\work\characters`; the renders and the three cabin films only in Noble's Claude project library |
 
 ## 4. What Noble has said
 
@@ -116,20 +116,20 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 | What | Noble's words |
 | --- | --- |
 | Toby's voice (`toby_d2`) | picked from samples (Dec 22) |
-| The crash, after it was remade with real recordings | "Crash is okay" |
+| The crash, after it was remade with real recordings | "Crash is okay, the "hold on, everybody" voice sounds too mechanical and not panicky enough" |
 | Walt's "Hold on" take 1 | "I like one, needs to be rougher." |
 | Recording voices in one step | "better" |
 | Four special events: diner, radio voice, kid, town meeting | the ideas, not the scenes |
-| Two gory scenes in the whole game: Walt at the wheel, one death at the last bridge | "Yes", for the ideas. Neither staging was seen |
+| Two gory scenes in the whole game: Walt at the wheel, one death at the last bridge | "Yes", for the ideas (from a voice call, speaker not verified). Neither staging was seen |
 | No narrator | "I'd rather just have pure dialogue between characters" |
 | The story "One Over" | chosen on a card on Dec 22, **questioned again on Dec 23** (section 1) |
 
-**Reactions that are not approval.** Rooms and endings in Blender and preview pictures: "Okay these scenes look promising". Snowplow, in Blender pictures: "looks pretty good" (from a voice call). Walt: "look okay", but the belt clipped through the jacket (repaired since, no comment).
+**Reactions that are not approval.** Rooms and endings in Blender and preview pictures: "Okay these scenes look promising, all placeholder models right". Snowplow, in Blender pictures: "looks pretty good" (from a voice call). Walt: "look okay", but the belt clipped through the jacket (repaired since, no comment).
 
 **Complaints to remember**
 - "the first character to crawl it literally spawns out of nowhere". Nobody may appear or vanish inside a scene.
 - Wreck film 2: "Wreck looks very rough, Toby sounds like a grown man, the bus doesn't look like it's even moving, just the ground texture moving". Films 3 and 4 answer this. Noble commented only on the crash of film 4.
-- Toby: "does not look like a kid. He looks like a middle-aged woman". **Don't show Noble a new Toby before a blind guess of the age from an in-game picture says 13 to 16.**
+- Toby: "does not look like a kid. He looks like a middle-aged woman" (voice call, speaker not verified). **Don't show Noble a new Toby before a blind guess of the age from an in-game picture says 13 to 16.**
 - Walt's bought jacket "looks like it's molded into his body": clothes are separate, heavy garments with a gap.
 - A realistic MetaHuman among low-poly figures was "really, really bad": never two styles in one scene, no frozen figures.
 - Voices and effects: "Still sounds somewhat "AI" and not natural".
@@ -190,16 +190,16 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 | Six people in own clothes, and the player's coat | merged | yes, imported | yes, stills | Walt 7, Dale 7, Mara 6.5, Vivian 6, Irene 5, **Toby 4**, player 6 (Blender) | no | `characters.md` |
 | Heads vanish in close-ups: likely fix (PR 92) | merged | final build only | no | no | no | `characters.md` |
 | Lips, moods, blinking | merged | yes | wreck film | part of the film | no | `characters.md`, `voices.md` |
-| People in the car (PR 71) | merged | final build only | no | two preview films: "almost ready" | no answer | `cabin.md` |
+| People in the car (PR 71) | merged | final build only | no | two preview films, three must-fix points, their repair not reviewed | no | `cabin.md` |
 | Camera: calm pictures | merged | yes | yes, camp works | by calculation | no | `camera.md` |
 | Camera: frightening choices | merged | yes | **never** | by calculation | no | `camera.md` |
 | Storm, version 1 | merged | yes | stills | preview 5.5 | no | `storm.md` |
 | Storm, version 2 | merged | final build only | no | no | no | `storm.md` |
 | Camp, roadside, drive, cabin, town, harbor | merged | yes | camp and drive, stills | old lists, closing not recorded | no | `sets.md` |
 | Lamplight Diner model | merged | code yes; **on the PC in `Content\Own`**, import not described anywhere | no | Blender, twice | no | `sets.md` |
-| Hospital corridor, church, church hall models (PR 72) | merged | final build; **not imported** | no | Blender: 6.5, 6, 7 | "promising" | `sets.md` |
+| Hospital corridor, church, church hall models (PR 72) | merged | final build; **not imported** | no | Blender: 6.5, 6, 7 | no (reaction in section 4) | `sets.md` |
 | Snow for the Hospital corridor (`intro_snow`) | merged | import failed once; cause fixed, not retried | no | no | no | `hospital-funeral.md` |
-| Snowplow, ambulance, hearse, snowcat, tent, radio, wreck props | merged | yes, imported | hardly | Blender | snowplow: "looks pretty good" | `vehicles.md` |
+| Snowplow, ambulance, hearse, snowcat, tent, radio, wreck props | merged | yes, imported | hardly | Blender | no (reaction to the snowplow in section 4) | `vehicles.md` |
 | Army truck, checkpoint props | merged | yes, imported | yes, stills | with the scene | no | `checkpoint.md` |
 | Own conifers, drifts, snow caps (PR 94) | merged | final build; **not imported** | no | code read only | no | `vehicles.md`, `docs/snow.md` |
 | Rendering upgrade | **only a plan and three sky pictures** | nothing | no | no | no | `docs/rendering.md` |
@@ -287,7 +287,8 @@ Voice files are plain WAVs under `Content/Audio`, read straight from the folder;
 2. Put the result in `F:\Whiteout Road\_blender\import\<name>\` (people: loose files in `import\`).
 3. Write the wanted lines into `tools/pc/import.py` and run it through `heavy.sh` (section 11). Scripts: `tools/characters/import_<who>.py` (Walt first, he makes the shared cloth material), `tools/vehicles/import_vehicle.py <names>`, `tools/rooms/import_room.py <room>`.
 4. **Always give `import_vehicle.py` names.** Without names it imports every folder there, the new snow set too.
-5. An import can end quietly and still have failed: search the log for `FAILED`, `import failed`, `no material for`. Rooms must say `0 faults`.
+5. **`import_room.py` deletes `_blender\import\<room>` after a good import.** Give it a copy; the branch `room-files` keeps the original.
+6. An import can end quietly and still have failed: search the log for `FAILED`, `import failed`, `no material for`. Rooms must say `0 faults`.
 
 **Waiting to be imported, in this order:** `intro_snow` (from `room-files`), then `hospital`, `church_hall`, and `funeral` last, because the acted Funeral intro still uses boxes and would jump to our church when it ends. `snow_trees` and `snow_shapes` are in `_blender\import`: take pictures of the same scenes before and after, and measure the frame rate.
 
@@ -299,7 +300,7 @@ Voice files are plain WAVs under `Content/Audio`, read straight from the folder;
 
 | What | Where |
 | --- | --- |
-| Game code | `WhiteoutRoad/Source/WhiteoutRoad/` (about 29,000 lines) |
+| Game code | `WhiteoutRoad/Source/WhiteoutRoad/` (about 31,000 lines) |
 | Data | `data/`, copy in `WhiteoutRoad/Content/Data/` |
 | Rules reference and measuring | `reference/` |
 | Tools | `tools/anim`, `characters`, `vehicles`, `rooms`, `scenes`, `intros`, `moment-preview`, `cabin-preview`, `storm`, `render`, `sound`, `radio`, `check`, `pc` |
@@ -328,14 +329,14 @@ The pines come from the engine plugin Procedural Vegetation Editor. Nothing in t
 
 ## 10. Checks that need no PC
 
-    bash tools/check/merge.sh --check        everything below in one go, about a minute (Linux, g++ with C++20, Node, Python)
+    bash tools/check/merge.sh --check        validators, name check and rules comparison in one go, about a minute; it also rewrites the voice lists (Linux, g++ with C++20, Node, Python)
     node reference/validate.js ; node reference/validate_events.js
     python3 tools/check/names.py             local names that hide members: they stop the Unreal build (C4458)
     bash tools/check/cpp-check/run.sh 600    C++ rules against JavaScript, must say MATCH six times
     python3 tools/check/paths.py assets.txt  asset paths against the list on `previews`
     node reference/simulate.js 3000 sensible ; node reference/pace.js
 
-Previews without Unreal compile the game's own staging code against stand-in types and draw ball-and-stick people. They are right about place, timing, framing and people who pop in. They are silent about light, faces, cloth and materials. READMEs in `tools/intros`, `tools/moment-preview`, `tools/scenes/preview`, `tools/cabin-preview`, `tools/storm`.
+Previews without Unreal compile the game's own staging code against stand-in types and draw ball-and-stick people. They are right about place, timing, framing and people who pop in. They are silent about light, faces, cloth and materials. READMEs in `tools/intros`, `tools/moment-preview`, `tools/scenes/preview`, `tools/cabin-preview`; for the storm `docs/storm.md`.
 
 `data/voice_lines.csv` conflicts at nearly every merge: take either side, then run `node tools/voice_lines.js`. Never merge it by hand.
 
@@ -371,7 +372,7 @@ Most visible first. Each page in `docs/handover/` has its own full list.
 3. **Bare skin through clothes** when people bend; Walt's shirt cuts through his jacket.
 4. The four wreck film faults (section 5).
 5. **Last bridge:** the lamp in the winch hut burns out coats, hair and faces; the jump is too dark from 12 s on; a head sticks out through the minivan's roof at 4 s; the ferry is only two rows of lights.
-6. Hair like helmets (Mara, Irene, Vivian); Irene's fixed smile makes her look like the one who isn't human.
+6. Hair like helmets (Mara, Irene, Vivian); Irene's fixed smile makes her look like the one who isn't human (a problem while the present story stands).
 7. People look cut out: strong fill lights on people, very little on the world (`docs/rendering.md`).
 8. The Hospital corridor has no snow until `intro_snow` is imported, so a line about footprints points at nothing.
 9. Storm version 2 may be too dark; its brightness was set from a rough preview. `look.haze` at 3.5 gives roughly the old brightness.
@@ -407,7 +408,8 @@ On December 22 at about 18:23 UTC (10:23 PC time) the PC had a **blue screen: 0x
 - **Never touch** `WhiteoutRoad\Saved\SaveGames`, other projects on that drive, or programs you didn't start. Close only your own, by process id.
 - Noble plays on this PC. If the game is open and you didn't open it, wait.
 - Free memory fell to 0.8 GB and the card to 315 W and 67 °C during the last bridge pictures: watch memory with several programs open.
-- Clean up test pictures, logs and intermediates when a job is finished. Look inside before you remove anything you didn't create.
+- When a job is finished, delete only the files that job made (test pictures, logs, intermediates). **Leave recordings, previews, sources and unfinished work, whoever made them.** Noble: "Preserve everything".
+- **Never `git add -A` on the PC.** Add files by name: licensed files lie next to the code.
 
 ## 15. Tried and dropped, so nobody does it twice
 
@@ -435,9 +437,9 @@ On December 22 at about 18:23 UTC (10:23 PC time) the PC had a **blue screen: 0x
 
 - Everybody and everything is there from the first frame of a shot. Changes happen on a cut.
 - Never two styles in one scene.
-- **Nothing visual may hint at which passenger is not human**: same words, same act, same light, same blood.
+- While the present story stands: **nothing visual may hint at which passenger is not human**: same words, same act, same light, same blood.
 - Numbers in the text fit the people in the picture (eleven on the bus: seven get out, four stay).
 - No narrator. Radio, loudspeaker and priest are voices in the world.
-- Gore only in the two agreed scenes. Adults only, never Toby.
+- Gore only in the two agreed scenes. "Adults only, never Toby" is Claude's rule, not Noble's words.
 - The original comes first: no characters, plots or shots taken from *Until Dawn*, King or *The Last Drive*.
 - Not `main` without Noble.

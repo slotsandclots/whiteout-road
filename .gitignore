@@ -48,3 +48,9 @@ __pycache__/
 
 # Built preview of the acted intros (tools/intros/preview/build.sh)
 /tools/intros/preview/build/
+
+# Voice tool, voices and second checkouts on Noble's PC (tools/pc, docs/handover-pc.md); never in git
+/_voices/
+/_recordings/
+/_integration/
+/WhiteoutRoad/Saved_*/
