@@ -1,0 +1,1023 @@
+{
+ "folder": "/Game/Own/Church_hall",
+ "models": {
+  "Hall_Blown": {
+   "min": [
+    -14.0,
+    -125.5,
+    -5.1
+   ],
+   "max": [
+    328.5,
+    127.0,
+    10.9
+   ],
+   "slots": [
+    "Snow"
+   ]
+  },
+  "Hall_Boards": {
+   "min": [
+    328.9,
+    -340.1,
+    137.9
+   ],
+   "max": [
+    1100.1,
+    340.0,
+    289.1
+   ],
+   "slots": [
+    "Wood",
+    "Hall",
+    "Wool",
+    "Steel"
+   ]
+  },
+  "Hall_Chair": {
+   "min": [
+    -26.0,
+    -21.5,
+    -0.2
+   ],
+   "max": [
+    21.2,
+    21.5,
+    86.1
+   ],
+   "slots": [
+    "Wood"
+   ]
+  },
+  "Hall_Desk": {
+   "min": [
+    867.6,
+    30.5,
+    76.4
+   ],
+   "max": [
+    907.5,
+    72.2,
+    90.4
+   ],
+   "slots": [
+    "Glass",
+    "Plain",
+    "Wood",
+    "Steel",
+    "Wool"
+   ]
+  },
+  "Hall_Door": {
+   "min": [
+    -7.4,
+    -0.1,
+    0.9
+   ],
+   "max": [
+    2.5,
+    79.1,
+    228.1
+   ],
+   "slots": [
+    "Wood",
+    "Bead",
+    "Steel",
+    "Plain",
+    "Snow"
+   ]
+  },
+  "Hall_DoorL": {
+   "min": [
+    -7.4,
+    -79.1,
+    0.9
+   ],
+   "max": [
+    2.5,
+    0.1,
+    228.1
+   ],
+   "slots": [
+    "Wood",
+    "Bead",
+    "Steel",
+    "Plain",
+    "Snow"
+   ]
+  },
+  "Hall_Felt": {
+   "min": [
+    -18.9,
+    -14.7,
+    -14.0
+   ],
+   "max": [
+    16.3,
+    15.3,
+    3.5
+   ],
+   "slots": [
+    "Wool",
+    "Plain"
+   ]
+  },
+  "Hall_Flaps": {
+   "min": [
+    -11.0,
+    -11.1,
+    -31.7
+   ],
+   "max": [
+    11.6,
+    10.4,
+    3.3
+   ],
+   "slots": [
+    "Wool",
+    "Snow"
+   ]
+  },
+  "Hall_FlatCap": {
+   "min": [
+    -10.1,
+    -11.0,
+    -11.5
+   ],
+   "max": [
+    14.0,
+    11.0,
+    1.9
+   ],
+   "slots": [
+    "Wool"
+   ]
+  },
+  "Hall_Front": {
+   "min": [
+    -203.0,
+    -548.0,
+    -20.1
+   ],
+   "max": [
+    1146.0,
+    548.0,
+    641.0
+   ],
+   "slots": [
+    "Enamel",
+    "Plain",
+    "Snow",
+    "Planks",
+    "Bead",
+    "Hall",
+    "Wood"
+   ]
+  },
+  "Hall_Frost": {
+   "min": [
+    172.0,
+    -346.0,
+    133.0
+   ],
+   "max": [
+    868.0,
+    346.0,
+    280.0
+   ],
+   "slots": [
+    "Frost"
+   ]
+  },
+  "Hall_Glass": {
+   "min": [
+    168.0,
+    -346.8,
+    128.0
+   ],
+   "max": [
+    872.0,
+    346.8,
+    284.0
+   ],
+   "slots": [
+    "Glass"
+   ]
+  },
+  "Hall_HungA": {
+   "min": [
+    -15.9,
+    -20.3,
+    -115.4
+   ],
+   "max": [
+    15.4,
+    -0.8,
+    2.0
+   ],
+   "slots": [
+    "Wool",
+    "Plain"
+   ]
+  },
+  "Hall_HungB": {
+   "min": [
+    -17.3,
+    -20.3,
+    -74.1
+   ],
+   "max": [
+    16.9,
+    -0.8,
+    2.0
+   ],
+   "slots": [
+    "Plaid",
+    "Plain"
+   ]
+  },
+  "Hall_HungC": {
+   "min": [
+    -16.0,
+    -20.0,
+    -94.4
+   ],
+   "max": [
+    15.3,
+    -0.8,
+    2.0
+   ],
+   "slots": [
+    "Wool",
+    "Plain"
+   ]
+  },
+  "Hall_HungD": {
+   "min": [
+    -14.9,
+    -19.8,
+    -109.4
+   ],
+   "max": [
+    16.1,
+    -0.8,
+    2.0
+   ],
+   "slots": [
+    "Wool",
+    "Plain"
+   ]
+  },
+  "Hall_HungE": {
+   "min": [
+    -16.2,
+    -19.7,
+    -86.3
+   ],
+   "max": [
+    15.5,
+    -0.8,
+    2.0
+   ],
+   "slots": [
+    "Wool",
+    "Plain"
+   ]
+  },
+  "Hall_KnitCap": {
+   "min": [
+    -11.1,
+    -10.6,
+    -14.7
+   ],
+   "max": [
+    12.7,
+    12.2,
+    7.1
+   ],
+   "slots": [
+    "Knit",
+    "Snow"
+   ]
+  },
+  "Hall_Lamp": {
+   "min": [
+    -26.0,
+    -26.0,
+    -8.6
+   ],
+   "max": [
+    26.0,
+    26.0,
+    79.0
+   ],
+   "slots": [
+    "Plain",
+    "Enamel",
+    "Steel",
+    "Opal"
+   ]
+  },
+  "Hall_Name1": {
+   "min": [
+    -0.9,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name10": {
+   "min": [
+    -0.5,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name11": {
+   "min": [
+    -0.6,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name12": {
+   "min": [
+    -0.4,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name13": {
+   "min": [
+    -0.5,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name14": {
+   "min": [
+    -0.3,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.2,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name15": {
+   "min": [
+    -0.3,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    0.0,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name16": {
+   "min": [
+    -1.1,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name17": {
+   "min": [
+    -0.3,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name18": {
+   "min": [
+    -0.5,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name19": {
+   "min": [
+    -0.3,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.1,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name2": {
+   "min": [
+    -0.3,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.0,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name20": {
+   "min": [
+    -0.7,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name21": {
+   "min": [
+    -1.0,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name22": {
+   "min": [
+    -0.3,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.1,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name23": {
+   "min": [
+    -1.1,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name24": {
+   "min": [
+    -1.1,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name3": {
+   "min": [
+    -1.1,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name4": {
+   "min": [
+    -0.3,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.2,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name5": {
+   "min": [
+    -0.3,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.2,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name6": {
+   "min": [
+    -0.7,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name7": {
+   "min": [
+    -0.9,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name8": {
+   "min": [
+    -0.3,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.3,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Name9": {
+   "min": [
+    -0.3,
+    -9.5,
+    -4.8
+   ],
+   "max": [
+    -0.1,
+    9.5,
+    4.8
+   ],
+   "slots": [
+    "Hall"
+   ]
+  },
+  "Hall_Rail": {
+   "min": [
+    -104.0,
+    -10.4,
+    -6.0
+   ],
+   "max": [
+    104.0,
+    0.0,
+    6.0
+   ],
+   "slots": [
+    "Wood",
+    "Steel"
+   ]
+  },
+  "Hall_Register": {
+   "min": [
+    -19.0,
+    -26.0,
+    0.0
+   ],
+   "max": [
+    17.0,
+    26.0,
+    3.2
+   ],
+   "slots": [
+    "Plain",
+    "Hall"
+   ]
+  },
+  "Hall_Scuttle": {
+   "min": [
+    -15.5,
+    -15.2,
+    0.0
+   ],
+   "max": [
+    15.5,
+    15.2,
+    42.2
+   ],
+   "slots": [
+    "Steel",
+    "Snow"
+   ]
+  },
+  "Hall_SeatA": {
+   "min": [
+    -33.8,
+    -30.4,
+    20.0
+   ],
+   "max": [
+    28.0,
+    30.7,
+    131.2
+   ],
+   "slots": [
+    "Wool",
+    "Planks",
+    "Plain",
+    "Knit"
+   ]
+  },
+  "Hall_SeatB": {
+   "min": [
+    -31.8,
+    -31.1,
+    28.0
+   ],
+   "max": [
+    33.1,
+    33.6,
+    131.2
+   ],
+   "slots": [
+    "Plaid",
+    "Planks",
+    "Plain"
+   ]
+  },
+  "Hall_SeatC": {
+   "min": [
+    -32.5,
+    -31.3,
+    28.0
+   ],
+   "max": [
+    32.9,
+    31.2,
+    136.6
+   ],
+   "slots": [
+    "Wool",
+    "Planks",
+    "Snow",
+    "Plain"
+   ]
+  },
+  "Hall_SeatD": {
+   "min": [
+    -34.3,
+    -31.7,
+    20.0
+   ],
+   "max": [
+    29.5,
+    31.1,
+    131.2
+   ],
+   "slots": [
+    "Wool",
+    "Planks",
+    "Snow",
+    "Plain"
+   ]
+  },
+  "Hall_SeatE": {
+   "min": [
+    -33.3,
+    -33.2,
+    28.0
+   ],
+   "max": [
+    22.8,
+    30.8,
+    131.3
+   ],
+   "slots": [
+    "Wool",
+    "Planks",
+    "Plain",
+    "Knit"
+   ]
+  },
+  "Hall_SeatF": {
+   "min": [
+    -35.2,
+    -30.0,
+    25.4
+   ],
+   "max": [
+    32.5,
+    30.1,
+    131.2
+   ],
+   "slots": [
+    "Wool",
+    "Planks",
+    "Plain"
+   ]
+  },
+  "Hall_SeatG": {
+   "min": [
+    -34.0,
+    -29.5,
+    20.0
+   ],
+   "max": [
+    27.6,
+    30.7,
+    131.3
+   ],
+   "slots": [
+    "Wool",
+    "Planks",
+    "Plain"
+   ]
+  },
+  "Hall_Shawl": {
+   "min": [
+    -14.3,
+    -13.1,
+    -31.0
+   ],
+   "max": [
+    14.9,
+    13.1,
+    1.9
+   ],
+   "slots": [
+    "Wool"
+   ]
+  },
+  "Hall_Shell": {
+   "min": [
+    -13.6,
+    -358.5,
+    -0.1
+   ],
+   "max": [
+    1112.0,
+    358.5,
+    342.1
+   ],
+   "slots": [
+    "Planks",
+    "Bead",
+    "Wood",
+    "Snow"
+   ]
+  },
+  "Hall_Stove": {
+   "min": [
+    -44.0,
+    -44.0,
+    -0.0
+   ],
+   "max": [
+    54.9,
+    44.0,
+    269.4
+   ],
+   "slots": [
+    "Steel",
+    "Plain"
+   ]
+  },
+  "Hall_Table": {
+   "min": [
+    849.0,
+    -75.0,
+    0.0
+   ],
+   "max": [
+    911.0,
+    75.0,
+    76.4
+   ],
+   "slots": [
+    "Wood"
+   ]
+  },
+  "Hall_Trestle": {
+   "min": [
+    -1.0,
+    -1.0,
+    -0.1
+   ],
+   "max": [
+    131.0,
+    54.6,
+    116.9
+   ],
+   "slots": [
+    "Planks",
+    "Wood",
+    "Wool",
+    "Enamel",
+    "Snow",
+    "Steel"
+   ]
+  }
+ },
+ "surfaces": {
+  "Bead": {
+   "of": "solid",
+   "from": "Bead",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Enamel": {
+   "of": "solid",
+   "from": "Enamel",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Frost": {
+   "of": "frost",
+   "from": "Frost",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Glass": {
+   "of": "glass"
+  },
+  "Hall": {
+   "of": "print",
+   "from": "Hall",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Knit": {
+   "of": "solid",
+   "from": "Knit",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Opal": {
+   "of": "glow",
+   "color": [
+    1.0,
+    0.7,
+    0.42
+   ],
+   "strength": 2.6
+  },
+  "Plaid": {
+   "of": "solid",
+   "from": "Plaid",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Plain": {
+   "of": "solid",
+   "from": "Plain",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Planks": {
+   "of": "solid",
+   "from": "Planks",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Snow": {
+   "of": "solid",
+   "from": "Snow",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Steel": {
+   "of": "solid",
+   "from": "Steel",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Wood": {
+   "of": "solid",
+   "from": "Wood",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Wool": {
+   "of": "solid",
+   "from": "Wool",
+   "rough": 1.0,
+   "bump": 1.0
+  }
+ }
+}

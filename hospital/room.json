@@ -1,0 +1,1212 @@
+{
+ "folder": "/Game/Own/Hospital",
+ "models": {
+  "Blanket": {
+   "min": [
+    4.8,
+    -33.7,
+    2.3
+   ],
+   "max": [
+    87.9,
+    33.7,
+    73.4
+   ],
+   "slots": [
+    "Wool"
+   ]
+  },
+  "Drip_Bag": {
+   "min": [
+    -2.4,
+    -7.6,
+    -116.0
+   ],
+   "max": [
+    2.7,
+    7.6,
+    1.3
+   ],
+   "slots": [
+    "Plain",
+    "Steel"
+   ]
+  },
+  "Ward_Battery": {
+   "min": [
+    -13.0,
+    -6.0,
+    -7.4
+   ],
+   "max": [
+    13.0,
+    6.0,
+    0.0
+   ],
+   "slots": [
+    "Enamel",
+    "Steel"
+   ]
+  },
+  "Ward_Bed": {
+   "min": [
+    -48.5,
+    -102.8,
+    0.1
+   ],
+   "max": [
+    47.9,
+    100.7,
+    97.9
+   ],
+   "slots": [
+    "Enamel",
+    "Plain",
+    "Steel",
+    "Chrome",
+    "Formica",
+    "Ward",
+    "Wool"
+   ]
+  },
+  "Ward_BedB": {
+   "min": [
+    -48.5,
+    -102.8,
+    0.1
+   ],
+   "max": [
+    47.9,
+    100.7,
+    97.9
+   ],
+   "slots": [
+    "Enamel",
+    "Plain",
+    "Steel",
+    "Chrome",
+    "Formica",
+    "Ward",
+    "Wool"
+   ]
+  },
+  "Ward_BedMine": {
+   "min": [
+    -48.4,
+    -102.8,
+    0.1
+   ],
+   "max": [
+    48.4,
+    100.7,
+    97.9
+   ],
+   "slots": [
+    "Enamel",
+    "Plain",
+    "Steel",
+    "Chrome",
+    "Formica",
+    "Ward",
+    "Wool"
+   ]
+  },
+  "Ward_Board": {
+   "min": [
+    -293.1,
+    -330.1,
+    106.5
+   ],
+   "max": [
+    -86.9,
+    -319.0,
+    214.1
+   ],
+   "slots": [
+    "Enamel",
+    "Steel",
+    "Plain",
+    "Wool"
+   ]
+  },
+  "Ward_Burner": {
+   "min": [
+    -7.7,
+    -8.9,
+    0.0
+   ],
+   "max": [
+    10.8,
+    6.9,
+    13.1
+   ],
+   "slots": [
+    "Steel",
+    "Chrome",
+    "Plain",
+    "Flame",
+    "Blue"
+   ]
+  },
+  "Ward_CallDead": {
+   "min": [
+    -5.2,
+    -0.0,
+    -5.1
+   ],
+   "max": [
+    5.2,
+    6.8,
+    5.1
+   ],
+   "slots": [
+    "Enamel",
+    "Plain"
+   ]
+  },
+  "Ward_CallLamp": {
+   "min": [
+    -7.2,
+    -0.0,
+    -7.1
+   ],
+   "max": [
+    7.2,
+    11.1,
+    7.1
+   ],
+   "slots": [
+    "Enamel",
+    "Alarm",
+    "Steel"
+   ]
+  },
+  "Ward_Ceiling": {
+   "min": [
+    -263.2,
+    2339.9,
+    231.3
+   ],
+   "max": [
+    1101.2,
+    2660.1,
+    310.1
+   ],
+   "slots": [
+    "Acoustic",
+    "Enamel",
+    "Steel",
+    "Plain"
+   ]
+  },
+  "Ward_Chair": {
+   "min": [
+    -22.0,
+    -27.7,
+    -0.1
+   ],
+   "max": [
+    22.0,
+    21.0,
+    85.0
+   ],
+   "slots": [
+    "Plain",
+    "Chrome"
+   ]
+  },
+  "Ward_Clock": {
+   "min": [
+    -19.0,
+    -0.0,
+    -19.0
+   ],
+   "max": [
+    19.0,
+    5.1,
+    19.0
+   ],
+   "slots": [
+    "Plain",
+    "Enamel",
+    "Glass"
+   ]
+  },
+  "Ward_Cup": {
+   "min": [
+    -3.8,
+    -3.8,
+    0.0
+   ],
+   "max": [
+    3.8,
+    3.8,
+    8.7
+   ],
+   "slots": [
+    "Plain"
+   ]
+  },
+  "Ward_Door408": {
+   "min": [
+    -1.3,
+    -8.0,
+    1.0
+   ],
+   "max": [
+    96.1,
+    8.0,
+    212.1
+   ],
+   "slots": [
+    "Enamel",
+    "Glass",
+    "Steel",
+    "Chrome",
+    "Plain",
+    "Ward"
+   ]
+  },
+  "Ward_Door409": {
+   "min": [
+    -1.3,
+    -8.0,
+    1.0
+   ],
+   "max": [
+    96.1,
+    8.0,
+    212.1
+   ],
+   "slots": [
+    "Enamel",
+    "Glass",
+    "Steel",
+    "Chrome",
+    "Plain",
+    "Ward"
+   ]
+  },
+  "Ward_Door410": {
+   "min": [
+    -1.3,
+    -8.0,
+    1.0
+   ],
+   "max": [
+    96.1,
+    8.0,
+    212.1
+   ],
+   "slots": [
+    "Enamel",
+    "Glass",
+    "Steel",
+    "Chrome",
+    "Plain",
+    "Ward"
+   ]
+  },
+  "Ward_DoorOpen": {
+   "min": [
+    -1.3,
+    -8.0,
+    1.0
+   ],
+   "max": [
+    96.1,
+    8.0,
+    212.1
+   ],
+   "slots": [
+    "Enamel",
+    "Glass",
+    "Steel",
+    "Chrome"
+   ]
+  },
+  "Ward_DoorShut": {
+   "min": [
+    -1.3,
+    -8.0,
+    1.0
+   ],
+   "max": [
+    96.1,
+    8.0,
+    212.1
+   ],
+   "slots": [
+    "Enamel",
+    "Glass",
+    "Steel",
+    "Chrome",
+    "Plain",
+    "Ward"
+   ]
+  },
+  "Ward_DoorStaff": {
+   "min": [
+    -1.3,
+    -8.0,
+    1.0
+   ],
+   "max": [
+    96.1,
+    8.0,
+    212.1
+   ],
+   "slots": [
+    "Enamel",
+    "Glass",
+    "Steel",
+    "Chrome",
+    "Plain",
+    "Ward"
+   ]
+  },
+  "Ward_Doors": {
+   "min": [
+    -9.5,
+    -80.1,
+    0.9
+   ],
+   "max": [
+    3.5,
+    80.1,
+    208.1
+   ],
+   "slots": [
+    "Enamel",
+    "Glass",
+    "Steel",
+    "Plain",
+    "Chrome"
+   ]
+  },
+  "Ward_End": {
+   "min": [
+    -322.0,
+    2420.0,
+    -0.4
+   ],
+   "max": [
+    -164.7,
+    2649.1,
+    236.0
+   ],
+   "slots": [
+    "Moon",
+    "Plain",
+    "Frost",
+    "Snow"
+   ]
+  },
+  "Ward_Evac": {
+   "min": [
+    -22.0,
+    0.2,
+    0.0
+   ],
+   "max": [
+    22.0,
+    3.1,
+    57.2
+   ],
+   "slots": [
+    "Ward",
+    "Plain"
+   ]
+  },
+  "Ward_Extinguisher": {
+   "min": [
+    -6.8,
+    -6.8,
+    0.0
+   ],
+   "max": [
+    10.3,
+    6.8,
+    50.0
+   ],
+   "slots": [
+    "Enamel",
+    "Chrome",
+    "Plain",
+    "Ward"
+   ]
+  },
+  "Ward_Hamper": {
+   "min": [
+    -27.7,
+    -23.6,
+    0.1
+   ],
+   "max": [
+    27.3,
+    23.6,
+    89.9
+   ],
+   "slots": [
+    "Chrome",
+    "Plain",
+    "Steel",
+    "Wool"
+   ]
+  },
+  "Ward_Lantern": {
+   "min": [
+    -9.1,
+    -8.3,
+    0.0
+   ],
+   "max": [
+    9.1,
+    8.3,
+    40.3
+   ],
+   "slots": [
+    "Enamel",
+    "Glass",
+    "Flame",
+    "Steel"
+   ]
+  },
+  "Ward_Ledger": {
+   "min": [
+    -14.0,
+    -19.0,
+    -1.6
+   ],
+   "max": [
+    14.0,
+    19.0,
+    1.3
+   ],
+   "slots": [
+    "Vinyl",
+    "Ward",
+    "Plain"
+   ]
+  },
+  "Ward_LedgerLeft": {
+   "min": [
+    -14.0,
+    -19.0,
+    -1.1
+   ],
+   "max": [
+    14.0,
+    0.0,
+    1.3
+   ],
+   "slots": [
+    "Vinyl",
+    "Ward",
+    "Plain"
+   ]
+  },
+  "Ward_LedgerRight": {
+   "min": [
+    -14.0,
+    -1.2,
+    -1.6
+   ],
+   "max": [
+    14.0,
+    19.0,
+    1.1
+   ],
+   "slots": [
+    "Vinyl",
+    "Ward",
+    "Plain"
+   ]
+  },
+  "Ward_Linen": {
+   "min": [
+    -53.3,
+    -24.6,
+    0.5
+   ],
+   "max": [
+    49.8,
+    26.2,
+    12.3
+   ],
+   "slots": [
+    "Wool"
+   ]
+  },
+  "Ward_LitPane": {
+   "min": [
+    2.0,
+    -1.0,
+    0.1
+   ],
+   "max": [
+    94.0,
+    1.0,
+    181.8
+   ],
+   "slots": [
+    "Room",
+    "Gap"
+   ]
+  },
+  "Ward_Locker": {
+   "min": [
+    -23.1,
+    -21.1,
+    0.0
+   ],
+   "max": [
+    23.1,
+    23.6,
+    84.6
+   ],
+   "slots": [
+    "Enamel",
+    "Formica",
+    "Chrome",
+    "Plain",
+    "Steel"
+   ]
+  },
+  "Ward_Machine": {
+   "min": [
+    -31.7,
+    -21.5,
+    -0.1
+   ],
+   "max": [
+    78.3,
+    24.0,
+    196.0
+   ],
+   "slots": [
+    "Plain",
+    "Steel",
+    "Enamel",
+    "Ward",
+    "Chrome",
+    "Glass"
+   ]
+  },
+  "Ward_Oxygen": {
+   "min": [
+    -22.8,
+    -15.5,
+    0.1
+   ],
+   "max": [
+    13.0,
+    15.5,
+    139.2
+   ],
+   "slots": [
+    "Enamel",
+    "Chrome",
+    "Plain",
+    "Steel"
+   ]
+  },
+  "Ward_Passage": {
+   "min": [
+    -72.1,
+    -2135.1,
+    -6.1
+   ],
+   "max": [
+    1732.1,
+    -1864.9,
+    310.1
+   ],
+   "slots": [
+    "Lino",
+    "Paint",
+    "Plain",
+    "Enamel",
+    "Steel",
+    "Snow",
+    "Frost"
+   ]
+  },
+  "Ward_PassageCeiling": {
+   "min": [
+    -61.2,
+    -2120.1,
+    234.7
+   ],
+   "max": [
+    1689.2,
+    -1879.9,
+    310.1
+   ],
+   "slots": [
+    "Acoustic",
+    "Enamel",
+    "Steel",
+    "Plain"
+   ]
+  },
+  "Ward_Pot": {
+   "min": [
+    -8.9,
+    -8.9,
+    0.0
+   ],
+   "max": [
+    23.1,
+    8.9,
+    11.0
+   ],
+   "slots": [
+    "Steel",
+    "Plain"
+   ]
+  },
+  "Ward_Quiet": {
+   "min": [
+    -22.0,
+    0.2,
+    -0.2
+   ],
+   "max": [
+    22.0,
+    0.5,
+    22.7
+   ],
+   "slots": [
+    "Ward",
+    "Plain"
+   ]
+  },
+  "Ward_Radiator": {
+   "min": [
+    -55.6,
+    2.0,
+    -0.1
+   ],
+   "max": [
+    63.3,
+    16.4,
+    75.0
+   ],
+   "slots": [
+    "Enamel",
+    "Plain"
+   ]
+  },
+  "Ward_Rail": {
+   "min": [
+    -90.0,
+    -6.1,
+    -171.5
+   ],
+   "max": [
+    90.0,
+    6.2,
+    70.0
+   ],
+   "slots": [
+    "Chrome",
+    "Wool"
+   ]
+  },
+  "Ward_RailLong": {
+   "min": [
+    -200.4,
+    -0.0,
+    -4.3
+   ],
+   "max": [
+    200.4,
+    8.0,
+    4.6
+   ],
+   "slots": [
+    "Wood",
+    "Steel"
+   ]
+  },
+  "Ward_RailMid": {
+   "min": [
+    -125.4,
+    -0.0,
+    -4.3
+   ],
+   "max": [
+    125.4,
+    8.0,
+    4.6
+   ],
+   "slots": [
+    "Wood",
+    "Steel"
+   ]
+  },
+  "Ward_RailShort": {
+   "min": [
+    -75.4,
+    -0.0,
+    -4.3
+   ],
+   "max": [
+    75.4,
+    8.0,
+    4.6
+   ],
+   "slots": [
+    "Wood",
+    "Steel"
+   ]
+  },
+  "Ward_Room": {
+   "min": [
+    -512.1,
+    -425.1,
+    -8.1
+   ],
+   "max": [
+    512.1,
+    345.0,
+    310.1
+   ],
+   "slots": [
+    "Lino",
+    "Paint",
+    "Plain",
+    "Enamel",
+    "Steel",
+    "Frost",
+    "Snow"
+   ]
+  },
+  "Ward_RoomCeiling": {
+   "min": [
+    -501.2,
+    -330.1,
+    232.8
+   ],
+   "max": [
+    501.2,
+    330.1,
+    310.1
+   ],
+   "slots": [
+    "Acoustic",
+    "Enamel",
+    "Steel",
+    "Plain"
+   ]
+  },
+  "Ward_Sheet1": {
+   "min": [
+    -10.5,
+    -14.8,
+    0.2
+   ],
+   "max": [
+    10.5,
+    14.8,
+    2.0
+   ],
+   "slots": [
+    "Ward"
+   ]
+  },
+  "Ward_Sheet2": {
+   "min": [
+    -10.5,
+    -14.8,
+    0.3
+   ],
+   "max": [
+    10.5,
+    14.8,
+    2.7
+   ],
+   "slots": [
+    "Ward"
+   ]
+  },
+  "Ward_Sheet3": {
+   "min": [
+    -10.5,
+    -14.8,
+    0.3
+   ],
+   "max": [
+    10.5,
+    14.8,
+    2.0
+   ],
+   "slots": [
+    "Ward"
+   ]
+  },
+  "Ward_Shell": {
+   "min": [
+    -327.1,
+    2065.9,
+    -8.1
+   ],
+   "max": [
+    1500.1,
+    2934.1,
+    310.1
+   ],
+   "slots": [
+    "Lino",
+    "Paint",
+    "Plain",
+    "Enamel",
+    "Steel",
+    "Moon",
+    "Frost"
+   ]
+  },
+  "Ward_Slipper": {
+   "min": [
+    -12.5,
+    -4.4,
+    0.0
+   ],
+   "max": [
+    12.5,
+    4.4,
+    6.8
+   ],
+   "slots": [
+    "Wool"
+   ]
+  },
+  "Ward_Stand": {
+   "min": [
+    -28.6,
+    -25.2,
+    0.0
+   ],
+   "max": [
+    28.8,
+    30.2,
+    191.5
+   ],
+   "slots": [
+    "Steel",
+    "Plain",
+    "Chrome"
+   ]
+  },
+  "Ward_StandBare": {
+   "min": [
+    -28.6,
+    -25.2,
+    0.0
+   ],
+   "max": [
+    28.8,
+    30.2,
+    191.5
+   ],
+   "slots": [
+    "Steel",
+    "Plain",
+    "Chrome"
+   ]
+  },
+  "Ward_Strip": {
+   "min": [
+    -63.0,
+    -11.0,
+    -9.6
+   ],
+   "max": [
+    63.0,
+    11.0,
+    0.0
+   ],
+   "slots": [
+    "Enamel",
+    "Plain",
+    "Steel"
+   ]
+  },
+  "Ward_StripDead": {
+   "min": [
+    -63.0,
+    -11.0,
+    -9.5
+   ],
+   "max": [
+    63.0,
+    11.0,
+    0.0
+   ],
+   "slots": [
+    "Enamel",
+    "Plain"
+   ]
+  },
+  "Ward_Suitcase": {
+   "min": [
+    -24.3,
+    -21.3,
+    -0.2
+   ],
+   "max": [
+    24.3,
+    16.6,
+    14.0
+   ],
+   "slots": [
+    "Vinyl",
+    "Steel",
+    "Chrome",
+    "Wool"
+   ]
+  },
+  "Ward_Torch": {
+   "min": [
+    -10.0,
+    -3.2,
+    -3.2
+   ],
+   "max": [
+    10.2,
+    3.2,
+    3.2
+   ],
+   "slots": [
+    "Plain",
+    "Bulb"
+   ]
+  },
+  "Ward_Trolley": {
+   "min": [
+    -25.4,
+    -33.8,
+    0.1
+   ],
+   "max": [
+    25.4,
+    39.1,
+    97.2
+   ],
+   "slots": [
+    "Chrome",
+    "Plain",
+    "Steel",
+    "Wool",
+    "Enamel"
+   ]
+  },
+  "Ward_Vending": {
+   "min": [
+    -61.0,
+    -0.1,
+    -0.0
+   ],
+   "max": [
+    44.1,
+    135.4,
+    184.1
+   ],
+   "slots": [
+    "Enamel",
+    "Plain",
+    "Ward",
+    "Steel",
+    "Chrome",
+    "Glass"
+   ]
+  },
+  "Ward_Way": {
+   "min": [
+    -1.2,
+    -70.0,
+    -0.0
+   ],
+   "max": [
+    1.2,
+    70.0,
+    46.0
+   ],
+   "slots": [
+    "Plain",
+    "Ward",
+    "Steel"
+   ]
+  },
+  "Ward_Wheelchair": {
+   "min": [
+    -40.3,
+    -33.0,
+    0.1
+   ],
+   "max": [
+    50.8,
+    33.0,
+    94.1
+   ],
+   "slots": [
+    "Plain",
+    "Chrome",
+    "Steel"
+   ]
+  }
+ },
+ "surfaces": {
+  "Acoustic": {
+   "of": "solid",
+   "from": "Acoustic",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Alarm": {
+   "of": "glow",
+   "color": [
+    1.0,
+    0.05,
+    0.03
+   ],
+   "strength": 9.0
+  },
+  "Blue": {
+   "of": "glow",
+   "color": [
+    0.16,
+    0.34,
+    1.0
+   ],
+   "strength": 14.0
+  },
+  "Bulb": {
+   "of": "glow",
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "strength": 60.0
+  },
+  "Chrome": {
+   "of": "solid",
+   "from": "Steel",
+   "rough": 0.38,
+   "bump": 0.25
+  },
+  "Enamel": {
+   "of": "solid",
+   "from": "Enamel",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Flame": {
+   "of": "glow",
+   "color": [
+    1.0,
+    0.55,
+    0.2
+   ],
+   "strength": 26.0
+  },
+  "Formica": {
+   "of": "solid",
+   "from": "Formica",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Frost": {
+   "of": "frost",
+   "from": "Frost",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Gap": {
+   "of": "glow",
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ],
+   "strength": 3.0
+  },
+  "Glass": {
+   "of": "glass"
+  },
+  "Lino": {
+   "of": "solid",
+   "from": "Lino",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Moon": {
+   "of": "glow",
+   "color": [
+    0.42,
+    0.58,
+    1.0
+   ],
+   "strength": 0.022
+  },
+  "Paint": {
+   "of": "solid",
+   "from": "Paint",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Plain": {
+   "of": "solid",
+   "from": "Plain",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Room": {
+   "of": "glow",
+   "color": [
+    1.0,
+    0.6,
+    0.28
+   ],
+   "strength": 1.1
+  },
+  "Snow": {
+   "of": "solid",
+   "from": "Snow",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Steel": {
+   "of": "solid",
+   "from": "Steel",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Vinyl": {
+   "of": "solid",
+   "from": "Vinyl",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Ward": {
+   "of": "print",
+   "from": "Ward",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Wood": {
+   "of": "solid",
+   "from": "Wood",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Wool": {
+   "of": "solid",
+   "from": "Wool",
+   "rough": 1.0,
+   "bump": 1.0
+  }
+ }
+}

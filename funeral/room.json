@@ -1,0 +1,724 @@
+{
+ "folder": "/Game/Own/Funeral",
+ "models": {
+  "Church_Altar": {
+   "min": [
+    611.6,
+    -81.0,
+    27.9
+   ],
+   "max": [
+    651.1,
+    81.0,
+    262.1
+   ],
+   "slots": [
+    "Pine",
+    "Plain",
+    "Wool",
+    "Steel",
+    "Flame"
+   ]
+  },
+  "Church_CandleStand": {
+   "min": [
+    -17.2,
+    -10.5,
+    0.2
+   ],
+   "max": [
+    17.2,
+    19.6,
+    149.2
+   ],
+   "slots": [
+    "Plain"
+   ]
+  },
+  "Church_Case": {
+   "min": [
+    -7.7,
+    -20.1,
+    -14.7
+   ],
+   "max": [
+    7.7,
+    20.1,
+    17.7
+   ],
+   "slots": [
+    "Steel",
+    "Plain"
+   ]
+  },
+  "Church_Coffin": {
+   "min": [
+    -100.2,
+    -33.2,
+    60.0
+   ],
+   "max": [
+    100.2,
+    33.2,
+    100.8
+   ],
+   "slots": [
+    "Pine",
+    "Steel",
+    "Plain"
+   ]
+  },
+  "Church_Door": {
+   "min": [
+    -3.0,
+    -10.3,
+    0.9
+   ],
+   "max": [
+    91.8,
+    1.7,
+    214.1
+   ],
+   "slots": [
+    "Pine",
+    "Plain"
+   ]
+  },
+  "Church_DoorFrame": {
+   "min": [
+    404.0,
+    300.0,
+    -1.2
+   ],
+   "max": [
+    536.0,
+    347.1,
+    235.0
+   ],
+   "slots": [
+    "Pine",
+    "Plain",
+    "Snow"
+   ]
+  },
+  "Church_Drift": {
+   "min": [
+    -638.0,
+    -126.0,
+    -1.2
+   ],
+   "max": [
+    370.0,
+    330.0,
+    28.2
+   ],
+   "slots": [
+    "Snow"
+   ]
+  },
+  "Church_Flowers": {
+   "min": [
+    -53.4,
+    -24.1,
+    -0.5
+   ],
+   "max": [
+    39.5,
+    22.8,
+    9.0
+   ],
+   "slots": [
+    "Wool",
+    "Plain"
+   ]
+  },
+  "Church_HymnBoards": {
+   "min": [
+    360.0,
+    -329.9,
+    147.9
+   ],
+   "max": [
+    590.0,
+    329.8,
+    226.0
+   ],
+   "slots": [
+    "Pine",
+    "Plain"
+   ]
+  },
+  "Church_Lamp": {
+   "min": [
+    -17.9,
+    -17.9,
+    -15.0
+   ],
+   "max": [
+    17.9,
+    17.9,
+    245.9
+   ],
+   "slots": [
+    "Plain",
+    "Steel",
+    "Glass",
+    "Enamel"
+   ]
+  },
+  "Church_Lantern": {
+   "min": [
+    -9.5,
+    -7.3,
+    -12.0
+   ],
+   "max": [
+    9.5,
+    21.6,
+    30.8
+   ],
+   "slots": [
+    "Steel",
+    "Glass",
+    "Flame",
+    "Plain"
+   ]
+  },
+  "Church_Logs": {
+   "min": [
+    -22.0,
+    -31.5,
+    -0.0
+   ],
+   "max": [
+    21.9,
+    37.9,
+    32.2
+   ],
+   "slots": [
+    "Pine"
+   ]
+  },
+  "Church_Organ": {
+   "min": [
+    -68.1,
+    -29.1,
+    -0.1
+   ],
+   "max": [
+    68.1,
+    29.0,
+    129.1
+   ],
+   "slots": [
+    "Pine",
+    "Plain"
+   ]
+  },
+  "Church_PewA": {
+   "min": [
+    -36.4,
+    -113.2,
+    0.0
+   ],
+   "max": [
+    21.5,
+    113.2,
+    107.0
+   ],
+   "slots": [
+    "Pine",
+    "Plain"
+   ]
+  },
+  "Church_PewB": {
+   "min": [
+    -36.4,
+    -113.2,
+    0.0
+   ],
+   "max": [
+    21.5,
+    113.2,
+    107.0
+   ],
+   "slots": [
+    "Pine",
+    "Plain"
+   ]
+  },
+  "Church_PewBroken": {
+   "min": [
+    -36.4,
+    -113.2,
+    0.0
+   ],
+   "max": [
+    21.5,
+    94.1,
+    107.0
+   ],
+   "slots": [
+    "Pine",
+    "Plain"
+   ]
+  },
+  "Church_Roof": {
+   "min": [
+    -648.1,
+    -340.9,
+    399.8
+   ],
+   "max": [
+    666.0,
+    357.2,
+    675.5
+   ],
+   "slots": [
+    "Pine",
+    "Shingle",
+    "Snow",
+    "Plain"
+   ]
+  },
+  "Church_Rope": {
+   "min": [
+    -3.1,
+    -3.0,
+    -436.0
+   ],
+   "max": [
+    3.1,
+    3.0,
+    0.3
+   ],
+   "slots": [
+    "Wool"
+   ]
+  },
+  "Church_RopeGuide": {
+   "min": [
+    -13.0,
+    -13.0,
+    -0.0
+   ],
+   "max": [
+    13.0,
+    13.0,
+    3.0
+   ],
+   "slots": [
+    "Pine"
+   ]
+  },
+  "Church_Sandwich": {
+   "min": [
+    -5.0,
+    -5.2,
+    -0.0
+   ],
+   "max": [
+    5.1,
+    5.0,
+    4.1
+   ],
+   "slots": [
+    "Wool",
+    "Plain"
+   ]
+  },
+  "Church_Sconce": {
+   "min": [
+    -4.2,
+    0.0,
+    -9.0
+   ],
+   "max": [
+    4.2,
+    17.2,
+    25.0
+   ],
+   "slots": [
+    "Steel",
+    "Glass"
+   ]
+  },
+  "Church_Scuttle": {
+   "min": [
+    -17.0,
+    -17.0,
+    0.0
+   ],
+   "max": [
+    17.0,
+    17.0,
+    58.4
+   ],
+   "slots": [
+    "Plain",
+    "Pine"
+   ]
+  },
+  "Church_Shell": {
+   "min": [
+    -654.1,
+    -346.1,
+    -9.0
+   ],
+   "max": [
+    668.0,
+    346.1,
+    644.0
+   ],
+   "slots": [
+    "Plain",
+    "Pine",
+    "Plaster"
+   ]
+  },
+  "Church_Slab0": {
+   "min": [
+    -60.4,
+    -154.5,
+    -36.7
+   ],
+   "max": [
+    65.8,
+    102.1,
+    36.1
+   ],
+   "slots": [
+    "Pine",
+    "Plain",
+    "Shingle",
+    "Snow"
+   ]
+  },
+  "Church_Slab1": {
+   "min": [
+    -67.8,
+    -152.4,
+    -46.8
+   ],
+   "max": [
+    63.4,
+    102.4,
+    45.9
+   ],
+   "slots": [
+    "Pine",
+    "Plain",
+    "Shingle",
+    "Snow"
+   ]
+  },
+  "Church_Slab2": {
+   "min": [
+    -68.4,
+    -170.8,
+    -37.1
+   ],
+   "max": [
+    70.0,
+    104.1,
+    34.8
+   ],
+   "slots": [
+    "Pine",
+    "Plain",
+    "Shingle",
+    "Snow"
+   ]
+  },
+  "Church_Slab3": {
+   "min": [
+    -65.0,
+    -161.3,
+    -51.2
+   ],
+   "max": [
+    60.3,
+    98.6,
+    54.7
+   ],
+   "slots": [
+    "Pine",
+    "Plain",
+    "Shingle",
+    "Snow"
+   ]
+  },
+  "Church_Slab4": {
+   "min": [
+    -61.5,
+    -155.1,
+    -47.0
+   ],
+   "max": [
+    69.3,
+    103.6,
+    44.2
+   ],
+   "slots": [
+    "Pine",
+    "Plain",
+    "Shingle",
+    "Snow"
+   ]
+  },
+  "Church_Slab5": {
+   "min": [
+    -70.6,
+    -158.2,
+    -50.6
+   ],
+   "max": [
+    61.9,
+    101.2,
+    52.7
+   ],
+   "slots": [
+    "Pine",
+    "Plain",
+    "Shingle",
+    "Snow"
+   ]
+  },
+  "Church_Slab6": {
+   "min": [
+    -65.9,
+    -153.7,
+    -28.8
+   ],
+   "max": [
+    76.9,
+    105.9,
+    24.9
+   ],
+   "slots": [
+    "Pine",
+    "Plain",
+    "Shingle",
+    "Snow"
+   ]
+  },
+  "Church_Stole": {
+   "min": [
+    179.8,
+    -71.0,
+    22.2
+   ],
+   "max": [
+    246.0,
+    -22.7,
+    104.8
+   ],
+   "slots": [
+    "Wool",
+    "Plain"
+   ]
+  },
+  "Church_Stool": {
+   "min": [
+    -17.0,
+    -19.4,
+    0.2
+   ],
+   "max": [
+    17.0,
+    16.9,
+    49.4
+   ],
+   "slots": [
+    "Pine"
+   ]
+  },
+  "Church_Stove": {
+   "min": [
+    -46.0,
+    -44.0,
+    -0.6
+   ],
+   "max": [
+    46.0,
+    46.0,
+    520.0
+   ],
+   "slots": [
+    "Steel",
+    "Plain",
+    "Coals"
+   ]
+  },
+  "Church_Tray": {
+   "min": [
+    -16.5,
+    -23.5,
+    -0.4
+   ],
+   "max": [
+    16.5,
+    23.5,
+    12.7
+   ],
+   "slots": [
+    "Enamel",
+    "Wool",
+    "Plain"
+   ]
+  },
+  "Church_Trestle": {
+   "min": [
+    -15.4,
+    -34.0,
+    0.5
+   ],
+   "max": [
+    15.5,
+    34.0,
+    59.6
+   ],
+   "slots": [
+    "Pine"
+   ]
+  },
+  "Church_Trusses": {
+   "min": [
+    -400.1,
+    -334.1,
+    412.9
+   ],
+   "max": [
+    600.1,
+    334.1,
+    628.1
+   ],
+   "slots": [
+    "Pine",
+    "Plain"
+   ]
+  },
+  "Church_Window": {
+   "min": [
+    -6.0,
+    -44.1,
+    99.9
+   ],
+   "max": [
+    17.1,
+    44.1,
+    359.7
+   ],
+   "slots": [
+    "Pine",
+    "Frost",
+    "SnowLight",
+    "Snow"
+   ]
+  },
+  "Church_Wreckage": {
+   "min": [
+    -614.9,
+    -89.7,
+    -1.4
+   ],
+   "max": [
+    308.7,
+    326.8,
+    180.8
+   ],
+   "slots": [
+    "Pine",
+    "Plain",
+    "Snow",
+    "Shingle"
+   ]
+  }
+ },
+ "surfaces": {
+  "Coals": {
+   "of": "glow",
+   "color": [
+    1.0,
+    0.2,
+    0.025
+   ],
+   "strength": 0.7
+  },
+  "Enamel": {
+   "of": "solid",
+   "from": "Enamel",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Flame": {
+   "of": "glow",
+   "color": [
+    1.0,
+    0.55,
+    0.2
+   ],
+   "strength": 26.0
+  },
+  "Frost": {
+   "of": "frost",
+   "from": "Frost",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Glass": {
+   "of": "glass"
+  },
+  "Pine": {
+   "of": "solid",
+   "from": "Pine",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Plain": {
+   "of": "solid",
+   "from": "Plain",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Plaster": {
+   "of": "solid",
+   "from": "Plaster",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Shingle": {
+   "of": "solid",
+   "from": "Shingle",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Snow": {
+   "of": "solid",
+   "from": "Snow",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "SnowLight": {
+   "of": "glow",
+   "color": [
+    0.55,
+    0.7,
+    1.0
+   ],
+   "strength": 0.018
+  },
+  "Steel": {
+   "of": "solid",
+   "from": "Steel",
+   "rough": 1.0,
+   "bump": 1.0
+  },
+  "Wool": {
+   "of": "solid",
+   "from": "Wool",
+   "rough": 1.0,
+   "bump": 1.0
+  }
+ }
+}
