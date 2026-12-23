@@ -282,7 +282,7 @@ bool UWRGame::DebugEvent(const FString& Id)
 		DebugStand(FString());
 		RunEvent(E, FWRCtx(), ToStop, TArray<FString>());
 	}
-	else if (Deck == TEXT("stop"))
+	else if (Deck == TEXT("stop") || Deck == TEXT("twist"))
 	{
 		Phase = TEXT("stop");
 		DebugStand(Types[0].S());

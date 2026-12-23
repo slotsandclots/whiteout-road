@@ -12033,10 +12033,51 @@
           }
         ],
         "requires": {
-          "actorKnows": false
+          "actorKnows": false,
+          "actorMatters": true
         },
         "hideIfLocked": true,
         "hint": "It helps them hold on. You may need it later."
+      },
+      {
+        "id": "sit",
+        "label": "Ask how they're holding up",
+        "outcomes": [
+          {
+            "text": [
+              "@you How are you holding up?",
+              "@actor Ask me again when we get there.",
+              "@you I'm asking you now.",
+              "@actor I'm scared. There. It's a little better now I've said it."
+            ],
+            "see": "{actor} laughs, a little, at the end of it.",
+            "fx": [
+              {
+                "op": "hold",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "bond",
+                "who": "actor",
+                "n": 1
+              },
+              {
+                "op": "pflag",
+                "who": "actor",
+                "flag": "knows"
+              }
+            ],
+            "w": 1,
+            "cine": "scene"
+          }
+        ],
+        "requires": {
+          "actorKnows": false,
+          "actorMatters": false
+        },
+        "hideIfLocked": true,
+        "hint": "It helps them hold on."
       },
       {
         "id": "cold",

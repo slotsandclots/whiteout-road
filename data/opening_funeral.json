@@ -310,7 +310,19 @@
             "@walt I signed the form. Is there anywhere a man can wash? It's clay. It's only clay."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Say \"The grave's not finished. They're all waiting on you.\"",
+        "tell": [
+          "@you Do you ever get used to it? Digging?",
+          "@walt No. I stay until the last of the family's gone. Every time. I don't want anybody buried with nobody there."
+        ],
+        "back": [
+          "@walt Not finished? I never leave one open. Who's with them?",
+          "@you Nobody. They need you to stay until the end.",
+          "@walt Then what am I doing out here? Where's my shovel? Where are my boots?"
+        ]
+      }
     },
     {
       "id": "vivian",
@@ -474,7 +486,7 @@
   },
   "carReveal": [
     "@you Come on. There, it's started. It won't take everybody.",
-    "@june There's one ferry left. Port Ansel, in four days. Please, we have to be on it.",
+    "@june There's one ferry left. Port Ansel, in six days. Please, we have to be on it.",
     "# {carDesc}"
   ],
   "salvage": {

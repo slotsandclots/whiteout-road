@@ -128,7 +128,7 @@ int32 UWRCheckCommandlet::Main(const FString& Params)
 	{
 		UE_LOG(LogWhiteout, Display, TEXT("WRCheck: ending %-16s %5d  (%.1f%%)"), *E.Key, E.Value, 100.0 * E.Value / FMath::Max(1, Runs));
 	}
-	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: events seen %d of %d"), SeenEvents.Num(), Data->Events.Len());
+	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: events seen %d (written ones: %d, the rest are built)"), SeenEvents.Num(), Data->Events.Len());
 	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: problems %d, runs that did not finish %d"), Problems.Num(), Stuck);
 	for (const FString& Pb : Problems) { UE_LOG(LogWhiteout, Warning, TEXT("WRCheck:   %s"), *Pb); }
 

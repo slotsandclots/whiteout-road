@@ -580,8 +580,23 @@
     "outcomes": [
      {
       "text": [
-       "@actor These are good boots. They're still warm inside.",
-       "@you Don't tell me that."
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@actor These are good boots. They're still warm inside.",
+         "@you Don't tell me that."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you These are good boots. They're still warm inside. I don't want to know why."
+        ]
+       }
       ],
       "see": "Dry boots. One pair has a name inked in it.",
       "fx": [
@@ -635,9 +650,24 @@
      },
      {
       "text": [
-       "@actor It's full of candles. Church candles. Hundreds of them, and they've all burned down.",
-       "@you Not that one.",
-       "@actor No. There's one left."
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@actor It's full of candles. Church candles. Hundreds of them, and they've all burned down.",
+         "@you Not that one.",
+         "@actor No. There's one left."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you It's full of candles. Church candles. They've all burned down, except for one."
+        ]
+       }
       ],
       "see": "A concrete room black with smoke, with one candle in the middle.",
       "fx": [
@@ -655,9 +685,24 @@
      },
      {
       "text": [
-       "@actor There's somebody in here. They've been locked in from the outside.",
-       "@you Are they alive?",
-       "@actor They're humming."
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@actor There's somebody in here. They've been locked in from the outside.",
+         "@you Are they alive?",
+         "@actor They're humming."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you There's somebody in here. They've been locked in from the outside. They're humming."
+        ]
+       }
       ],
       "see": "The door goes down again, faster than it went up.",
       "fx": [
@@ -687,14 +732,29 @@
     "outcomes": [
      {
       "text": [
-       "@us What's that going to do?",
-       "@you I don't know. Help me.",
        {
         "if": {
          "minCompanions": 1
         },
         "text": [
-         "@other|random|you Did you hear that? The wind just stopped. For a second, it stopped."
+         "@other|random What's that going to do?",
+         "@you I don't know. Help me."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you I don't know what this is going to do. I just can't leave them like that."
+        ]
+       },
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random Did you hear that? The wind just stopped. For a second, it stopped."
         ]
        },
        {
@@ -1064,8 +1124,23 @@
     "outcomes": [
      {
       "text": [
-       "@other|random|you He's still shouting.",
-       "@you I know."
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random He's still shouting.",
+         "@you I know."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you He's still shouting."
+        ]
+       }
       ],
       "see": "The rope lifts out of the snow as you go by, and drops again.",
       "fx": [
@@ -1437,8 +1512,23 @@
     "outcomes": [
      {
       "text": [
-       "@us Why would you do that?",
-       "@you So it thinks it's got one of us."
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random Why would you do that?",
+         "@you So it thinks it's got one of us."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you There. Now it thinks it's got me."
+        ]
+       }
       ],
       "see": "One gap in the ring, and then no gap.",
       "fx": [
@@ -1460,7 +1550,7 @@
       "cine": "scene"
      }
     ],
-    "hint": "You'll be driving in your socks."
+    "hint": "You'll be driving in your socks, and you'll feel it."
    }
   ]
  },
@@ -1778,7 +1868,7 @@
      },
      {
       "text": [
-       "@you You're not walking anywhere. Get in. You had a seat. I should've given it to you.",
+       "@you You're not walking anywhere. Get in. I should never have driven off without you.",
        "@left It's warm in here. It's too warm.",
        "@you Good. Keep talking to me."
       ],
@@ -1861,12 +1951,12 @@
    },
    {
     "id": "supplies",
-    "label": "Give them food, and tell them to keep walking",
+    "label": "Give them food, and tell them to keep walking: 2",
     "outcomes": [
      {
       "text": [
-       "@you Take this. I can't fit you in. I thought I could.",
-       "@left You drove all the way back to tell me that?"
+       "@you Take this, and keep walking. I'm sorry. I can't take you with us.",
+       "@left You drove all the way back to give me two tins?"
       ],
       "see": "{left} is still standing there when the road bends.",
       "fx": [
@@ -1878,6 +1968,36 @@
        {
         "op": "morale",
         "n": -1
+       },
+       {
+        "op": "leave",
+        "who": "left"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ],
+    "requires": {
+     "res": {
+      "food": 2
+     }
+    }
+   },
+   {
+    "id": "go",
+    "label": "Leave {left} here",
+    "outcomes": [
+     {
+      "text": [
+       "@you I can't. I'm sorry. I thought I could.",
+       "@left You drove all the way back to tell me that?"
+      ],
+      "see": "{left} is still standing there when the road bends.",
+      "fx": [
+       {
+        "op": "morale",
+        "n": -2
        },
        {
         "op": "leave",

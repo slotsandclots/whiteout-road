@@ -316,7 +316,9 @@ private:
 	/** What is left of a find, and which finds have turned up in this run. Offer: one there is no room for, until you choose. */
 	TMap<FString, int32> Uses;
 	TSet<FString> Offered;
-	FString Offer;
+	TArray<FString> Offer;
+	/** How often each of the things that are said more than once has been said. */
+	TMap<FString, int32> SaidN;
 	/** Who wears the dry coat, has the other half of the baby monitor, and rides on the sled. */
 	FString Wear, Monitor, Rider;
 	TArray<FString> Book;
@@ -327,7 +329,7 @@ private:
 	/** Who walked to the sea, and who froze where you left them. */
 	TArray<FString> Walked, Frozen;
 	/** What the people you left were given and told. LeaveOne: whoever speaks for them. */
-	bool bGaveFood = false, bGaveBlankets = false;
+	bool bGaveFood = false, bGaveBlankets = false, bKeptBlankets = false;
 	FString Told, LeaveOne;
 	bool bMealSaid = false;
 	/** Somebody on their feet in the night: what can be said to them, and how many tries are left. */
@@ -414,6 +416,8 @@ private:
 	bool StormProof() const;
 	TArray<FString> Strange() const;
 	FString DrawFind();
+	const FWRJ& Turn(const TCHAR* Key, const FWRJ& List);
+	bool IsOver(const FString& Id) const;
 	void Drop(const FString& It);
 	void GainItem(const FString& Item, TArray<FString>& Notes);
 	void BondBy(const FString& Id, int32 N, TArray<FString>& Notes);

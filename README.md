@@ -24,7 +24,7 @@ epilogues, five ways to fail, and one bad arrival.
 - `companions.json`: six companions. Each has a skill, a flaw, a look line for the bus, an ask line at the car, ledger lines, and epilogues (first one whose `if` passes is played).
 - `opening_wreck.json`: the crash cinematic, the salvage options (5 actions; the bus lurches after 3), the boarding rules and the last look.
 - `map.json`: nodes (type, day, fuel cost, camp options, map position) and edges. `places` on a node: other places that can stand there, each with its own name, type, camps, desc and hint. `shapes`: other sets of edges. `sides`: the second stop of a day. See Replaying.
-- `events.json`, `events_more.json`: every event; the second file is added after the first. `deck` is `stop`, `road`, `night` or `special`.
+- `events.json`, `events_more.json`, `events_call.json`: every written event, added in that order. `parts.json`: what the game builds more events from (`docs/roguelike.md`). `deck` is `stop`, `road`, `night` or `special`.
 - `scavenge.json`: hands-on scavenging. The light timer (base, weather, scout bonus), carry limit, the cost of being late, what each kind of site holds (`pickups` range and `loot` weights), what each skill adds, the rare items, how far from the car the better finds sit, and the look of each pickup.
 - `moves.json`: how the survivors get out of the bus, as key poses over time (`WRPoseAnim` plays them).
 - `radio_lines.json`: the voice on the bus radio in the opening: words, and seconds after the crash. Voices are made with `tools/radio`.
@@ -113,6 +113,7 @@ A run is recorded when it ends; leaving one halfway records nothing.
 
 A run draws about 11 events, two or three of them at a second stop. These things keep runs apart; they are in `reference/engine.js` and `WRGame.cpp`.
 
+- **The roguelike test.** With `gen` in `map.json` the map below is replaced by one made for the run, and much else changes: `docs/roguelike.md`.
 - **The map.** Each stop is one of four places, and the roads between them one of three layouts, drawn from the seed with its own random numbers (`mapOf`, `DrawMap`). A place keeps the day, fuel cost, position and id of its stop, so events and the debug menu still use the ids in `map.json`.
 - **What you saw lately.** The profile keeps the events of each run. An event of the last run keeps 8% of its chance, then 20, 40, 60 and 80%; one never seen gets 1.5 times its chance (`config.json`, `fresh`). Events that lead to an ending the player has not seen get another 1.5 times (`leadBoost`, `leads`: event, then its endings); the start screen says how many endings have been found. Raids and wolves keep at least 60%, so a second run is not a safer one. Events that answer something you did in this run are never held back. `alike` lists scenes built on the same idea (counting heads) and how many of them one run may show. A run started with `-WRSeed=` ignores the history, so a seed gives the same run every time.
 

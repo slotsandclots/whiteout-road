@@ -190,7 +190,19 @@
       "needsFreed": true,
       "ledgerLeft": "Left at the lodge.",
       "ledgerPinned": "In the shuttle, under the snow.",
-      "pinned": []
+      "pinned": [],
+      "matters": {
+        "label": "Say \"The shuttle's still full. They're waiting for you.\"",
+        "tell": [
+          "@you What did you like about driving the shuttle?",
+          "@walt The last run. Everybody's tired, and half of them are asleep. I liked getting them all home without waking them up."
+        ],
+        "back": [
+          "@walt Still full? Did they get home?",
+          "@you Not yet. They need a driver.",
+          "@walt Then what am I doing out here? Move over. Let me drive."
+        ]
+      }
     },
     {
       "id": "dale",

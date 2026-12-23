@@ -392,7 +392,7 @@
   },
   "carReveal": [
     "@you Here's the key. \"Return with full tank.\" It won't take all of us.",
-    "@sam The last ferry sails from Port Ansel in four days. I read it out myself. I didn't enjoy reading it.",
+    "@sam The last ferry sails from Port Ansel in six days. I read it out myself. I didn't enjoy reading it.",
     "# {carDesc}"
   ],
   "salvage": {

@@ -366,7 +366,7 @@
   },
   "carReveal": [
     "@you Pull in. Leave it running. Let's see what's in the back.",
-    "@you Port Ansel. That's where the last ferry goes from. We've got four days.",
+    "@you Port Ansel. That's where the last ferry goes from. We've got six days.",
     "# {carDesc}"
   ],
   "loads": [

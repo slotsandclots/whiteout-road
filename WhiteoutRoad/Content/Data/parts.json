@@ -136,7 +136,7 @@
    "ask": [
     "@st I found a car that still starts. If I had two cans of fuel, I could get myself to the harbor."
    ],
-   "label": "Give them fuel: 2",
+   "label": "Give them fuel: 2, and keep 2 to drive",
    "requires": {
     "res": {
      "fuel": 4
@@ -158,7 +158,10 @@
     "@st Then I guess I'm walking."
    ],
    "did": "gave {st} two cans of fuel",
-   "didnt": "kept your fuel, and {st} walked"
+   "didnt": "kept your fuel, and {st} walked",
+   "notBack": [
+    "h_fire"
+   ]
   },
   {
    "id": "med",
@@ -189,7 +192,7 @@
     "@you I'm down to the last of it. I'm sorry.",
     "@st It's all right. It's mostly stopped bleeding."
    ],
-   "did": "bandaged {st}'s leg",
+   "did": "bandaged {st}",
    "didnt": "kept your medicine, and {st} limped off"
   },
   {
@@ -213,7 +216,10 @@
     "@st I don't know you either. I was still going to get in."
    ],
    "did": "let {st} get warm in your car",
-   "didnt": "wouldn't let {st} into the car"
+   "didnt": "wouldn't let {st} into the car",
+   "not": [
+    "called"
+   ]
   },
   {
    "id": "letter",
@@ -342,7 +348,7 @@
    ],
    "no": [
     "@you I can't stay. I'm sorry.",
-    "@st Then turn your radio up when you go. And keep it up."
+    "@st Then keep your radio on. And keep it loud."
    ],
    "did": "talked to {st} until the singing stopped",
    "didnt": "left {st} alone with the singing"
@@ -370,7 +376,7 @@
     }
    ],
    "refused": [
-    "@st Well. Drive safe. I mean that."
+    "@st Well. Stay safe. I mean that."
    ],
    "refusedFx": [
     {
@@ -386,7 +392,7 @@
     "@st Nobody. There's nobody there."
    ],
    "paid": [
-    "@st I'm sorry. They said they'd let me go if I got somebody to stop.",
+    "@st I'm sorry. They said they'd let me go if I kept you talking.",
     "@you How many of them are there?",
     "@st Enough. Just give them what they want."
    ],
@@ -431,7 +437,8 @@
      }
     ],
     "did": "got {st} away from the men in the trees"
-   }
+   },
+   "hint": "There may be somebody else in the trees."
   },
   {
    "id": "called",
@@ -504,7 +511,8 @@
      }
     ],
     "did": "brought {st} back from the call"
-   }
+   },
+   "hint": "You'd be standing close enough to hear the humming."
   },
   {
    "id": "hurt",
@@ -564,7 +572,7 @@
       ]
      }
     ],
-    "did": "treated {st}'s arm"
+    "did": "took care of {st}"
    }
   },
   {
@@ -636,7 +644,7 @@
       ]
      }
     ],
-    "did": "went back for {st}'s friend"
+    "did": "went back for the friend {st} had left behind"
    }
   },
   {
@@ -713,7 +721,7 @@
       "then": "refused"
      }
     ],
-    "did": "went through {st}'s pockets"
+    "did": "made {st} empty every pocket"
    }
   },
   {
@@ -747,7 +755,8 @@
      "r_called",
      "r_anyway"
     ]
-   }
+   },
+   "hint": "That cough may be catching."
   },
   {
    "id": "kid",
@@ -772,7 +781,7 @@
     }
    ],
    "refused": [
-    "@st Come on, sweetheart. We'll ask the next car."
+    "@st Come on, sweetheart. We'll ask somebody else."
    ],
    "refusedFx": [
     {
@@ -866,6 +875,13 @@
       "@you There's a car, and somebody next to it. They've seen me."
      ]
     }
+   ],
+   "not": [
+    "trucker",
+    "mail",
+    "nurse",
+    "inmate",
+    "fuel"
    ]
   },
   {
@@ -894,12 +910,12 @@
    ]
   },
   {
-   "id": "knock",
+   "id": "cough",
    "deck": "night",
    "stage": "campfire",
-   "see": "Somebody knocks, three times, and steps back so they can be seen.",
+   "see": "Somebody coughs on purpose, so as not to scare anybody, and waits to be seen.",
    "text": [
-    "# Three knocks",
+    "# Somebody clears their throat, out in the dark",
     "@you Who's there?"
    ]
   },
@@ -965,7 +981,7 @@
       {
        "text": [
         "@you There's enough here for days.",
-        "@other|random|you I never thought we'd hear from them again."
+        "@other|random I never thought we'd hear from them again."
        ],
        "fx": [
         {
@@ -995,7 +1011,7 @@
       {
        "text": [
         "@you Half. Somebody else will come along.",
-        "@other|random|you I'll put the note back."
+        "@other|random I'll put the note back."
        ],
        "fx": [
         {
@@ -1317,7 +1333,7 @@
       {
        "text": [
         "@you I should've helped you. I'm sorry.",
-        "@other|random|you Use my blanket. It's all right. Use it."
+        "@other|random Use my blanket. It's all right. Use it."
        ],
        "fx": [
         {
@@ -1350,7 +1366,7 @@
       {
        "text": [
         "@you There's a tin here. It isn't even open.",
-        "@other|random|you Don't tell me that."
+        "@other|random Don't tell me that."
        ],
        "fx": [
         {
@@ -1383,8 +1399,23 @@
      "outcomes": [
       {
        "text": [
-        "@you Don't look.",
-        "@other|random|you I already looked."
+        {
+         "if": {
+          "minCompanions": 1
+         },
+         "text": [
+          "@you Don't look.",
+          "@other|random I already looked."
+         ]
+        },
+        {
+         "if": {
+          "maxCompanions": 0
+         },
+         "text": [
+          "@you I can't look. I can't."
+         ]
+        }
        ],
        "fx": [
         {
@@ -1458,7 +1489,8 @@
        "text": [
         "@you Come back! Listen to me!",
         "@st It's all right. Let go.",
-        "@other|random|you I can hear it now. I can hear what they're humming."
+        "@other|random I can hear it now. I can hear what they're humming.",
+        "@alone I can hear it now. I can hear what they're humming."
        ],
        "fx": [
         {
@@ -1487,8 +1519,23 @@
      "outcomes": [
       {
        "text": [
-        "@you They're going the same way as the others.",
-        "@other|random|you We could've stopped this. Before."
+        {
+         "if": {
+          "minCompanions": 1
+         },
+         "text": [
+          "@you They're going the same way as the others.",
+          "@other|random We could've stopped this. Before."
+         ]
+        },
+        {
+         "if": {
+          "maxCompanions": 0
+         },
+         "text": [
+          "@you I could've stopped this. Before."
+         ]
+        }
        ],
        "fx": [
         {
@@ -1616,7 +1663,23 @@
        "text": [
         "@you There's nothing left. I mean it.",
         "@st Liar!",
-        "@other|random|you I'm bleeding. Somebody threw something. I'm bleeding."
+        {
+         "if": {
+          "minCompanions": 1
+         },
+         "text": [
+          "@other|random I'm bleeding. Somebody threw something. I'm bleeding.",
+          "@you Get in the car! Get in!"
+         ]
+        },
+        {
+         "if": {
+          "maxCompanions": 0
+         },
+         "text": [
+          "@you I'm bleeding. They threw something. I'm bleeding."
+         ]
+        }
        ],
        "fx": [
         {

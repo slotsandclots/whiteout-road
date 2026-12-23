@@ -404,6 +404,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		// hold: how firmly somebody is still themselves
 		else if (K == TEXT("actorHoldMin")) { bOk = !Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && P(Ctx.Actor).Hold >= V.I(); }
 		else if (K == TEXT("actorHoldMax")) { bOk = !Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && P(Ctx.Actor).Hold <= V.I(); }
+		else if (K == TEXT("actorMatters")) { bOk = (!Ctx.Actor.IsEmpty() && Ctx.Actor != TEXT("player") && CompJ(Ctx.Actor)[TEXT("matters")].Truthy()) == V.B(); } // there is something that would bring them back
 		else if (K == TEXT("actorKnows")) { bOk = (!Ctx.Actor.IsEmpty() && P(Ctx.Actor).Flags.FindRef(TEXT("knows")) != 0) == V.B(); } // they have told you what matters to them
 		else if (K == TEXT("actorSaysCold")) { bOk = !Ctx.Actor.IsEmpty() && SaysCold(Ctx.Actor) == V.B(); }
 		else if (K == TEXT("actorWears")) { bOk = (!Ctx.Actor.IsEmpty() && Wear == Ctx.Actor) == V.B(); }
@@ -830,7 +831,7 @@ void UWRGame::ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes)
 	else if (Op == TEXT("hours")) // off the time before the harbor freezes
 	{
 		Hours -= F[TEXT("n")].I();
-		if (ClockOn()) { Notes.Add(TEXT("-") + HoursText(F[TEXT("n")].I())); }
+		if (ClockOn()) { Notes.Add((F[TEXT("n")].I() < 0 ? TEXT("+") : TEXT("-")) + HoursText(FMath::Abs(F[TEXT("n")].I()))); }
 	}
 	else if (Op == TEXT("loseHalf"))
 	{
@@ -861,7 +862,7 @@ void UWRGame::ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes)
 		for (const FString& Id : Who) { if (Id != TEXT("player")) { P(Id).Hold = FMath::Max(0, FMath::Min(HoldJ()[TEXT("max")].I(), P(Id).Hold + F[TEXT("n")].I())); } }
 	}
 	else if (Op == TEXT("wear")) { for (const FString& Id : Who) { Wear = Id; } }
-	else if (Op == TEXT("write")) { for (const FString& Id : Who) { if (!Book.Contains(Id)) { Book.Add(Id); Uses.FindOrAdd(TEXT("book")) -= 1; } } }
+	else if (Op == TEXT("write")) { for (const FString& Id : Who) { if (!Book.Contains(Id)) { Book.Add(Id); Uses.FindOrAdd(TEXT("book")) -= 1; P(Id).Hold = FMath::Max(1, P(Id).Hold); } } }
 	else if (Op == TEXT("use"))
 	{
 		int32& Left2 = Uses.FindOrAdd(F[TEXT("item")].S());
@@ -989,9 +990,10 @@ void UWRGame::ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes)
 		for (const FString& Id : Who)
 		{
 			if (Party.Contains(Id)) { continue; }
-			Behind.Add(Id);
+			Behind.AddUnique(Id);
 			Heard = Id;
-			Ledger.Add({ P(Id).Name, Fmt(CompJ(Id)[TEXT("ledgerLeft")].S(), Ctx) });
+			const FString Name = P(Id).Name;
+			if (!Ledger.ContainsByPredicate([&Name](const auto& X) { return X.Name == Name; })) { Ledger.Add({ Name, Fmt(CompJ(Id)[TEXT("ledgerLeft")].S(), Ctx) }); }
 		}
 	}
 	else if (Op == TEXT("lost")) // left behind, and found dead: they cannot come back
@@ -1183,13 +1185,6 @@ void UWRGame::Join(const FString& Id, TArray<FString>& Notes)
 	Ledger.RemoveAll([&Pn](const FWRLedgerLine& L) { return L.Name == Pn.Name; });
 	Pn.Bond = -1; Pn.Hunger = 3; Pn.bTired = true; Pn.bTiredNight = true;
 	if (Monitor == Id) { Monitor.Reset(); }
-	const FString Tracker = Pw(TEXT("track"));
-	if (!Tracker.IsEmpty() && Id != Tracker && P(Tracker).Bond <= -1)
-	{
-		Pn.Health = FMath::Max(1, Pn.Health);
-		Pn.Kind = TEXT("injured");
-		Notes.Add(Pn.Short + TEXT(" is hurt: ") + P(Tracker).Short + TEXT(" shot first"));
-	}
 	Doubted.Remove(Id);
 	if (Id == LeftOver) { OneOver = Id; OverWhere = TEXT("left"); }
 	Notes.Add(Pn.Short + TEXT(" is off the ledger"));
@@ -1289,8 +1284,8 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	DrawMap();
 	BuildEvents();
 	DrawGuest();
-	Uses.Reset(); Offered.Reset(); Offer.Reset(); Wear.Reset(); Monitor.Reset(); Rider.Reset(); Book.Reset(); bCandle = false; TapeDay = GriefDay = CheckedDay = FetchedDay = ClosedDay = 0; ClosedRoad.Reset();
-	Walked.Reset(); Frozen.Reset(); bGaveFood = bGaveBlankets = false; Told.Reset(); LeaveOne.Reset(); bMealSaid = false; WalkId.Reset(); WalkSay.Reset(); WalkLeft = 0;
+	Uses.Reset(); Offered.Reset(); Offer.Reset(); SaidN.Reset(); Wear.Reset(); Monitor.Reset(); Rider.Reset(); Book.Reset(); bCandle = false; TapeDay = GriefDay = CheckedDay = FetchedDay = ClosedDay = 0; ClosedRoad.Reset();
+	Walked.Reset(); Frozen.Reset(); bGaveFood = bGaveBlankets = bKeptBlankets = false; Told.Reset(); LeaveOne.Reset(); bMealSaid = false; WalkId.Reset(); WalkSay.Reset(); WalkLeft = 0;
 	OneOver.Reset(); OverWhere.Reset(); LeftOver.Reset(); SignsUsed.Reset(); Doubted.Reset(); bBoarded = false; SignDay = 0; AsideDay = 0; bCounted = false; GateAt = 0; Fates.Reset();
 	const FWRJ& C = D->Config;
 
@@ -1693,7 +1688,7 @@ void UWRGame::Dawn()
 		if (Morale <= C[TEXT("morale")][TEXT("desertAt")].I())
 		{
 			const TArray<FString> Low = Resolve(TEXT("lowBond"), FWRCtx());
-			if (Low.Num() && P(Low[0]).Bond <= C[TEXT("bond")][TEXT("desertAt")].I())
+			if (Low.Num() && !Book.Contains(Low[0]) && P(Low[0]).Bond <= C[TEXT("bond")][TEXT("desertAt")].I())
 			{
 				const FString Id = Low[0];
 				for (const FString& L : SaidOf.FindRef(Id)) { Report.RemoveSingle(L); } // nobody is worse this morning and gone in the next line
@@ -1758,7 +1753,7 @@ FString UWRGame::StatusLine() const
 
 void UWRGame::Morning(const TArray<FString>& Report)
 {
-	if (!Offer.IsEmpty()) { OfferFind([this, Report]() { Morning(Report); }); return; }
+	if (Offer.Num()) { OfferFind([this, Report]() { Morning(Report); }); return; }
 	const FWRJ& C = D->Config;
 	Phase = TEXT("morning");
 	const FWRJ& W = Cfg(TEXT("weather"), Weather);
@@ -2648,7 +2643,12 @@ void UWRGame::Scavenge(const TArray<FString>& Ids)
 			const int32 Num = Got.FindRef(R[TEXT("id")].S());
 			if (Num) { ApplyOne(WRFx(TEXT("res"), TEXT("res"), WRJStr(R[TEXT("id")].S()), TEXT("n"), WRJNum(Num)), FWRCtx(), Notes); }
 		}
-		for (const FString& It : GotItems) { ApplyOne(WRFx(TEXT("item"), TEXT("item"), WRJStr(It)), FWRCtx(), Notes); }
+		for (const FString& It : GotItems)
+		{
+			ApplyOne(WRFx(TEXT("item"), TEXT("item"), WRJStr(It)), FWRCtx(), Notes);
+			const FWRJ& Later = Cfg(TEXT("items"), It)[TEXT("later")];
+			if (Later.Truthy()) { Paras.Append(Say(Later, SeenCtx)); }
+		}
 		TArray<FString> Back = Say(V2[TEXT("text")][Picked.Num() ? TEXT("back") : TEXT("backEmpty")], SeenCtx);
 		Back.Append(Paras);
 		AfterScavenge(Ids, Back, Notes, In.bLate);
@@ -2716,7 +2716,7 @@ void UWRGame::Aside()
 
 void UWRGame::Night(const TArray<FString>& Lead, bool bSeats)
 {
-	if (!Offer.IsEmpty()) { OfferFind([this, Lead, bSeats]() { Night(Lead, bSeats); }); return; }
+	if (Offer.Num()) { OfferFind([this, Lead, bSeats]() { Night(Lead, bSeats); }); return; }
 	Phase = TEXT("night");
 	Side = FWRJ();
 	const FWRJ& N = NodeJ();
@@ -2956,7 +2956,9 @@ void UWRGame::Gate(TArray<FString> Lead)
 		One.Actor = Who;
 		Gone(Who, Fmt(A2[TEXT("gate")][TEXT("line")].S(), One), nullptr);
 		Doubted.Add(Who);
-		if (Who != OneOver) { Flags.Add(TEXT("leftAtGate")); }
+		if (HoldOn()) { P(Who).Flags.Add(TEXT("putHold"), P(Who).Hold); }
+		if (!IsOver(Who)) { Flags.Add(TEXT("leftAtGate")); }
+		if (HoldOn()) { for (const FString& Id : Comps()) { if (P(Id).Hold <= 0) { OneOver = Id; break; } } } // you may have named one of two
 		if (Test(A2[TEXT("refused")][TEXT("if")], FWRCtx())) { EndArrival(); return; } // nobody waits to hear them out
 		Cont(Scene(TEXT("Port Ansel"), A2[TEXT("stage")].S(), Paras2, TEXT("scene")), [this]() { EndArrival(); });
 	});
@@ -3045,7 +3047,7 @@ void UWRGame::EndArrival()
 	{
 		for (const FString& Id : Cs)
 		{
-			if (Id == OneOver) { continue; }
+			if (IsOver(Id)) { continue; }
 			const FWRJ& C = CompJ(Id);
 			FWRCtx PCtx;
 			PCtx.Person = &P(Id);
@@ -3114,7 +3116,7 @@ void UWRGame::EndStayed()
 		Ep.Name = P(Id).Name;
 		FWRCtx EpCtx = AboutCtx(Id);
 		EpCtx.Own = Id; EpCtx.Names = Ctx.Names;
-		if (Id == OneOver) { Ep.Id = Id + TEXT("_over"); Ep.Text = SayText(X[TEXT("over")], AboutCtx(Id)); }
+		if (IsOver(Id)) { Ep.Id = Id + TEXT("_over"); Ep.Text = SayText(X[TEXT("over")], AboutCtx(Id)); }
 		else if (P(Id).Bond >= 0) { Ep.Id = Id + TEXT("_stayed"); Ep.Text = SayText(CompJ(Id)[TEXT("stayed")], EpCtx); }
 		else { Ep.Id = Id + TEXT("_stayed_low"); Ep.Text = SayText(X[TEXT("low")][Low++], EpCtx); }
 		S.Epilogues.Add(Ep);

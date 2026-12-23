@@ -66,6 +66,9 @@
       "found": [
         "@you There's a tape in the player. It's somebody reading a bedtime story.",
         "@us Leave it on. I can't hear the wind."
+      ],
+      "later": [
+        "@actor I found a tape. Somebody's reading a bedtime story on it. It drowns out the wind."
       ]
     },
     {
@@ -77,6 +80,9 @@
       "found": [
         "@you A school bell. Listen to that. You could hear it for miles.",
         "@us So could everybody else."
+      ],
+      "later": [
+        "@actor Look at this. An old school bell. You could hear it for miles."
       ]
     },
     {
@@ -87,6 +93,9 @@
       "found": [
         "@you This coat was lying in the snow, and it's dry. It's warm.",
         "@us Whose is it?"
+      ],
+      "later": [
+        "@actor This coat was lying in the snow, and it's dry. It's warm, too."
       ]
     },
     {
@@ -98,6 +107,9 @@
       "found": [
         "@you It's a guest book from a motel. There are two lines left.",
         "@us Everybody in it checked in. Nobody checked out."
+      ],
+      "later": [
+        "@actor I found a guest book from a motel. Everybody in it checked in. Nobody checked out."
       ]
     },
     {
@@ -108,7 +120,8 @@
       "found": [
         "@you A baby monitor. Both halves. They still work.",
         "@us Who needs that out here?"
-      ]
+      ],
+      "openingOnly": 1
     },
     {
       "id": "candle",
@@ -118,6 +131,9 @@
       "found": [
         "@you A church candle. The wind goes quiet around it. Hold your hand there.",
         "@us That isn't how candles work."
+      ],
+      "later": [
+        "@actor It's a church candle. The wind goes quiet when you hold it. Try it."
       ]
     },
     {
@@ -128,6 +144,9 @@
       "found": [
         "@you There's a sled in the back, and some rope. Somebody could ride on that.",
         "@us In this wind?"
+      ],
+      "later": [
+        "@actor There was a kid's sled in there. If we tied it on the back, somebody could ride on it."
       ]
     },
     {
@@ -138,6 +157,9 @@
       "found": [
         "@you There's a dog in the back seat. Hey. Hey, you.",
         "@us It's looking at us like we're late."
+      ],
+      "later": [
+        "@actor Don't be mad. It followed me. It's a good dog."
       ]
     }
   ],
@@ -1447,7 +1469,7 @@
     "returnedOdd": 0.75
   },
   "hold": {
-    "note": "How firmly everybody is still themselves, 0 to 4. on 0: the older rule (one over) is back. Rules: docs/roguelike.md",
+    "note": "How firmly everybody is still themselves, 0 to 4. on 0: the older rule (one over) is back. Rules: docs/roguelike.md. Lists of lists: said one after the other as the run goes on, the last one from then on",
     "on": 1,
     "max": 4,
     "start": 3,
@@ -1499,14 +1521,38 @@
       "calm": 0.15,
       "storm": 0.4,
       "text": [
-        "@other|random|you Look over there. The storm's sitting right on top of that road.",
-        "@you I see it. That one's going to be bad."
+        [
+          {
+            "if": {
+              "minCompanions": 1
+            },
+            "text": [
+              "@other|random Look over there. The storm's sitting right on top of that road.",
+              "@you I see it. That one's going to be bad."
+            ]
+          },
+          {
+            "if": {
+              "maxCompanions": 0
+            },
+            "text": [
+              "@you The storm's sitting right on top of that road. That one's going to be bad."
+            ]
+          }
+        ],
+        [
+          "@you The storm's on one of the roads again.",
+          "@other|random Then we take the other one."
+        ],
+        [
+          "@you There's a road I can't use today. The storm's on it."
+        ]
       ],
       "through": "{actor} can drive it."
     },
     "drive": [
       "@you Can you see anything at all?",
-      "@walt Nope. I did this route for twenty years. I don't need to see it.",
+      "@walt Nope. I've driven this road for twenty years. I don't need to see it.",
       "@you Your hands are shaking.",
       "@walt They do that. Let me drive."
     ],
@@ -1516,29 +1562,48 @@
       "@irene I had mine while I was cooking."
     ],
     "early": [
-      {
-        "if": {},
-        "text": [
-          "@other It's {actor} next. I can tell when it's getting to somebody.",
-          "@you How can you tell?",
-          "@other Because it's been trying me every night."
-        ]
-      }
+      [
+        "@other It's {actor} next. I can tell when it's getting to somebody.",
+        "@you How can you tell?",
+        "@other Because it's been trying me every night."
+      ],
+      [
+        "@other I think it's working on {actor}.",
+        "@you Are you sure?",
+        "@other I was right last time."
+      ],
+      [
+        "@you Who is it tonight?",
+        "@other {actor}. Stay close to {actor}."
+      ],
+      [
+        "@other Watch {actor} tonight."
+      ]
     ],
     "dog": {
       "bark": [
-        "# The dog barks",
-        "@you What is it? What's it barking at?",
-        "@other|random It's barking at one of us."
+        [
+          "# The dog barks",
+          "@you What is it? What's it barking at?",
+          "@other|random It's barking at one of us."
+        ],
+        [
+          "# The dog barks",
+          "@you It's doing it again."
+        ],
+        [
+          "# The dog growls"
+        ]
       ],
       "gone": [
         "@you Where's the dog?",
-        "@other|random|you There was nothing left to feed it. It must have gone in the night."
+        "@other|random There was nothing left to feed it. It must have gone in the night.",
+        "@alone I had nothing left to feed it. It must have gone in the night."
       ]
     },
     "offer": [
       "@you We can't keep all of this. Something has to stay here.",
-      "@other|random|you Then pick one we won't miss."
+      "@other|random Then pick one we won't miss."
     ],
     "labels": {
       "tape": {
@@ -1581,19 +1646,46 @@
         "@you The baby monitor's gone quiet. There isn't even any breathing."
       ],
       "well": [
-        "@left Hello? Are you there? I found a barn. I'm all right. I'm freezing, but I'm all right.",
-        "@you I hear you, {left}. Keep moving."
+        [
+          "@left Hello? Are you there? I found a barn. I'm all right. I'm freezing, but I'm all right.",
+          "@you I hear you, {left}. Keep moving."
+        ],
+        [
+          "@left It's me. I'm still walking. My feet hurt.",
+          "@you Good. If they hurt, they're still yours. Keep going."
+        ],
+        [
+          "@left I'm still here. Are you?",
+          "@you I'm still here."
+        ]
       ],
       "low": [
-        "@left Are you there? I keep forgetting which way I was walking.",
-        "@you Go toward the road. Stay near the road, {left}.",
-        "@left Somebody's singing out here. It's nice."
+        [
+          "@left Are you there? I keep forgetting which way I was walking.",
+          "@you Go toward the road. Stay near the road, {left}.",
+          "@left Somebody's singing out here. It's nice."
+        ],
+        [
+          "@left I sat down for a while. I don't know how long.",
+          "@you Get up, {left}. Get up and walk.",
+          "@left It's nice, sitting down."
+        ],
+        [
+          "@left Are you there? I can hear them singing.",
+          "@you Don't listen to them, {left}. Listen to me."
+        ]
       ],
       "gone": [
-        "@left You can stop driving now.",
-        "@you {left}? Is that you?",
-        "@left Everybody's down here. We're all waiting. You can stop.",
-        "@other|random That isn't {left}. Turn it off."
+        [
+          "@left You can stop driving now.",
+          "@you {left}? Is that you?",
+          "@left Everybody's down here. We're all waiting. You can stop.",
+          "@other|random That isn't {left}. Turn it off."
+        ],
+        [
+          "@left We saved you a place.",
+          "@other|random Turn it off. Please."
+        ]
       ]
     },
     "candle": [
@@ -1605,9 +1697,19 @@
         "@you Somebody has to ride on the sled today. Who's it going to be?"
       ],
       "text": [
-        "@you {actor}, you're on the sled.",
-        "@actor All day? In that wind?",
-        "@you I'll stop if you shout."
+        [
+          "@you {actor}, you're on the sled.",
+          "@actor All day? In that wind?",
+          "@you I'll stop if you shout."
+        ],
+        [
+          "@you {actor}, it's your turn on the sled.",
+          "@actor Give me your scarf, then."
+        ],
+        [
+          "@you {actor}. The sled.",
+          "@actor I know. I'm going."
+        ]
       ]
     },
     "check": {
@@ -1627,7 +1729,7 @@
       "gone": [
         "@mara Are you cold, {actor}?",
         "@actor No.",
-        "@mara It's the middle of winter, and those hands are warm. Don't let {actor} out of your sight tonight."
+        "@mara It's the middle of winter, and {actor}'s hands are warm. Don't let {actor} out of your sight tonight."
       ]
     },
     "left": {
@@ -1646,7 +1748,7 @@
       ],
       "lieDay": 4,
       "intro": [
-        "@you That's everybody I've got room for. {names}. They're just standing there, watching us.",
+        "@you That's everybody I've got room for. That leaves {names}, standing there, watching me.",
         {
           "if": {
             "minCompanions": 1
@@ -1661,7 +1763,7 @@
         "@left Thank you."
       ],
       "blanketsText": [
-        "@you Take the blankets. Stay close together, and stay awake.",
+        "@you Take the blankets. Keep them dry, and stay awake.",
         "@left What are you going to use?",
         "@you The car."
       ],
@@ -1777,8 +1879,23 @@
       "nameChance": 0.45,
       "missedText": [
         "@you Where's {actor}?",
-        "@other|random|you There's one set of tracks. They go straight down toward the sea. No gloves. No boots.",
-        "@you Why didn't anybody wake up?"
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@other|random There's one set of tracks. They go straight down toward the sea. No gloves. No boots.",
+            "@you Why didn't anybody wake up?"
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 0
+          },
+          "text": [
+            "@you There's one set of tracks. They go straight down toward the sea. I never heard a thing."
+          ]
+        }
       ],
       "text": [
         "@you {actor}? Where are you going?",
@@ -1816,7 +1933,7 @@
       ],
       "lost": [
         "@you {actor}! {actor}!",
-        "@other|random|you I can't see them anymore."
+        "@other|random They're gone. I can't see them anymore."
       ],
       "bell": {
         "label": "Ring the hand bell ({n} left)",
@@ -1824,7 +1941,7 @@
         "text": [
           "# The bell",
           "@actor What? I'm up! I'm up! Is school... where are my shoes?",
-          "@you Get back in the car. Quick. Somebody else will have heard that."
+          "@you Get back inside. Quick. Somebody else will have heard that."
         ]
       },
       "grab": {
@@ -1839,7 +1956,22 @@
         "lost": [
           "@actor Let go.",
           "@you No!",
-          "@other|random|you They pulled right out of the coat. They're gone. You're holding an empty coat."
+          {
+            "if": {
+              "minCompanions": 1
+            },
+            "text": [
+              "@other|random They pulled right out of the coat. They're gone. You're holding an empty coat."
+            ]
+          },
+          {
+            "if": {
+              "maxCompanions": 0
+            },
+            "text": [
+              "@you It's empty. I'm holding an empty coat."
+            ]
+          }
         ]
       },
       "let": {
@@ -1854,15 +1986,16 @@
       "fuel": 2,
       "hours": 4,
       "heard": "You heard on the baby monitor where they are.",
-      "tracks": "Dale has found their tracks. Somebody else may have found them first."
+      "tracks": "Dale has found their tracks. Following them will wear Dale out, and they may not be themselves anymore."
     },
     "end": {
-      "frozen": "Froze the first night. You kept the blankets.",
+      "frozen": "Froze the first night.",
       "wronged": "There was nothing wrong with them.",
       "right": "The Sleeper already had them.",
       "ferry": "Got to the ferry without you.",
       "ice": "Seen at dawn, standing on the ice with the others.",
-      "aboard": "Rode with you all the way, and walked off the ferry onto the ice."
+      "aboard": "Rode with you all the way, and walked off the ferry onto the ice.",
+      "kept": "You kept the blankets."
     }
   }
 }

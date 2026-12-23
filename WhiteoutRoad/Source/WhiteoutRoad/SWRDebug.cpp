@@ -383,15 +383,18 @@ void SWRDebug::PageGoTo()
 	Buttons(Sites, 2);
 
 	struct FDeck { const TCHAR* Key; const TCHAR* Value; };
-	const FDeck Decks[] = { { TEXT("road"), TEXT("On the road") }, { TEXT("stop"), TEXT("At a stop") }, { TEXT("night"), TEXT("At night") }, { TEXT("special"), TEXT("The big ones") } };
+	const FDeck Decks[] = { { TEXT("road"), TEXT("On the road") }, { TEXT("stop"), TEXT("At a stop") }, { TEXT("night"), TEXT("At night") }, { TEXT("special"), TEXT("The big ones") }, { TEXT("built"), TEXT("Built for this run") } };
 	for (const FDeck& Deck : Decks)
 	{
 		TArray<FButton> Events;
-		for (const FWRJ& E : Data->Events.Arr)
+		const UWRGame* Run = Game();
+		const bool bBuilt = Deck.Key == FString(TEXT("built")); // these differ from run to run, so they go by their ids
+		if (bBuilt && (!Run || !Run->GetBuiltEvents().Len())) { continue; }
+		for (const FWRJ& E : bBuilt ? Run->GetBuiltEvents().Arr : Data->Events.Arr)
 		{
-			if (E[TEXT("deck")].S() != Deck.Key) { continue; }
+			if (!bBuilt && E[TEXT("deck")].S() != Deck.Key) { continue; }
 			const FString Id = E[TEXT("id")].S();
-			Events.Add({ E[TEXT("title")].S() + (Id == TEXT("x_narrows_hold") ? TEXT(" (holding it)") : TEXT("")), [Dir, Id]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Id); } },
+			Events.Add({ (bBuilt ? Id : E[TEXT("title")].S()) + (Id == TEXT("x_narrows_hold") ? TEXT(" (holding it)") : TEXT("")), [Dir, Id]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Id); } },
 				[this, Id]() { const UWRGame* G = Game(); return G && G->GetSeenEvents().Num() && G->GetSeenEvents().Last() == Id; } });
 		}
 		Heading(Deck.Value, Deck.Key == FString(TEXT("night")) ? TEXT("How many are awake is set under This run.") : (Deck.Key == FString(TEXT("road")) ? TEXT("What an event needs (weather, a person, something you did before) is arranged for you.") : TEXT("")));
@@ -532,6 +535,7 @@ void SWRDebug::PageEvent()
 	const FWRJ& E = G->FindEvent(Id);
 	Heading(E[TEXT("title")].S(), TEXT("The odds of what follows each choice. Twice the number is twice as likely; 0 is never, as long as another one is left. Kept like every slider. \"Only if\" means it can happen only in some runs."));
 	Buttons({ { TEXT("Play it again"), [Dir, Id]() { if (AWRDirector* D = Dir.Get()) { D->DebugEvent(Id); } }, nullptr } }, 1);
+	if (G->GetData()->Events.FindId(Id).IsNull()) { Note(TEXT("The game built this event for this run, so it has no numbers of its own. The parts are in parts.json.")); return; }
 	const FString Path = TEXT("events/") + Id;
 	if (E[TEXT("deck")].S() == TEXT("road") || E[TEXT("deck")].S() == TEXT("night")) { Value(TEXT("How often this event comes up"), Path + TEXT("/weight"), 0, 12, 0.5, 1); }
 	for (const FWRJ& C : E[TEXT("choices")].Arr)
