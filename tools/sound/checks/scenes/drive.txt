@@ -1,0 +1,34 @@
+0 room car
+0 loop 0 wind_car 1
+0 loop 1 drive 0.9
+0 loop 3 m_road 0.8
+0.400 once wipe4 0.3 -0.2
+1.324 once wipe3 0.3 0.2
+2.248 once wipe2 0.3 -0.2
+3.172 once wipe1 0.3 0.2
+4 voice @voices/picks-energy/01_player_2.wav 1
+4.096 once wipe4 0.3 -0.2
+5.020 once wipe3 0.3 0.2
+5.944 once wipe2 0.3 -0.2
+6.868 once wipe1 0.3 0.2
+7.792 once wipe4 0.3 -0.2
+8.716 once wipe3 0.3 0.2
+9.640 once wipe2 0.3 -0.2
+10.564 once wipe1 0.3 0.2
+11.488 once wipe4 0.3 -0.2
+12 loop 3 - 0
+12.2 once static 0.9
+12.3 loop 2 radio 1
+12.412 once wipe3 0.3 0.2
+13.336 once wipe2 0.3 -0.2
+14.260 once wipe1 0.3 0.2
+15 voice @radio/wreck_2.wav 1.6
+15.184 once wipe4 0.3 -0.2
+16.108 once wipe3 0.3 0.2
+17.032 once wipe2 0.3 -0.2
+17.956 once wipe1 0.3 0.2
+18.880 once wipe4 0.3 -0.2
+19.804 once wipe3 0.3 0.2
+20.728 once wipe2 0.3 -0.2
+21.652 once wipe1 0.3 0.2
+23 end

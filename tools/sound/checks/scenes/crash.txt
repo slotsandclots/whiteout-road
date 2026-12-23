@@ -1,0 +1,20 @@
+0 room bus
+0 loop 1 bus 1.1
+0 loop 0 wind_car 1.6
+3.5 voice @radio/talk_walt_hold_on.wav 1 2.2
+4.4 once skid 0.75
+6.0 once bank 0.95
+7.3 voice @radio/talk_mara_heads_down.wav 1 2.2
+9.95 cut
+9.95 once crash_bus 1.2
+10.05 loop 1 - 0
+10.05 loop 0 - 0
+11 once ring 0.9
+13 loop 0 wind_car 0.6
+14.6 once a_metal 0.6
+15.5 voice @radio/talk_toby_hello.wav 1 5
+19.2 once a_metal2 0.6
+21 voice @voices/picks-energy/02_player_1.wav 1 1
+25.6 once a_metal3 0.6
+28.2 voice @voices/picks-energy/07_mara_1.wav 1 4
+33.5 end

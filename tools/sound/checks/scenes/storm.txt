@@ -1,0 +1,2 @@
+0 loop 0 wind3 1
+10 end
