@@ -8,7 +8,7 @@ import numpy as np
 from stopkit import *
 from church_hall import chair as hall_chair
 from farmhouse_signs import SPOT
-kit.GLOW.clear()
+kit.GLOW.clear(); kit.SIZE['Farmtop'] = 200
 NAME, EVENTS, OUT = 'farmhouse', ['p_farmhouse_*'], (-14, -304, 734, 304)
 L, W, H = 720, 290, 245
 GLOWS = {'FarmFire': ((1.0, .22, .03), 3.0), 'FarmEmber': ((1.0, .10, .012), .9), 'FarmFlame': ((1.0, .62, .26), 26.0), 'FarmDial': ((1.0, .55, .16), 1.6)}
@@ -273,38 +273,45 @@ def chairs():
 
 def plate(m, r=12, tint=WHITE, line=(.05, .08, .20), seg=26): m.lathe([[r * .52, 0], [r * .58, .35], [r * .84, 1.5], [r, 2.2], [r, 2.5], [r * .84, 2.0], [r * .6, .95], [.1, .8]], 'Plain', tint, seg=seg, cap=False); m.lathe([[r * .90, 2.24], [r * .97, 2.5]], 'Plain', line, seg=seg, cap=False)
 def flour():
-    """Zero is the middle of the table top. It lies in one uneven skin that dips under the wood where there is none, so its edges run out softly; a hand has swept a path through it,
-    four fingers have dragged to the edge on the side of the door, and a ring shows where the bowl stood."""
-    m = Model('Farm_Flour'); r = random.Random(9); a = [r.uniform(0, 6.3) for _ in range(8)]; T = (.90, .87, .80); sm = lambda t: max(0., min(1., t)) ** 2 * (3 - 2 * max(0., min(1., t)))
-    line = lambda x, y, p, q: (lambda t: math.hypot(x - p[0] - t * (q[0] - p[0]), y - p[1] - t * (q[1] - p[1])))(max(0, min(1, ((x - p[0]) * (q[0] - p[0]) + (y - p[1]) * (q[1] - p[1])) / ((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2))))
-    def deep(x, y):
-        n = .5 * math.sin(x * .17 + a[0]) * math.sin(y * .13 + a[1]) + .34 * math.sin(x * .37 + y * .21 + a[2]) * math.sin(y * .41 + a[3]) + .22 * math.sin(x * .83 + a[4]) * math.sin(y * .77 + a[5]) + .12 * math.sin(x * 1.7 + y * 1.1) * math.sin(y * 1.9 + a[6])
-        h = 1.25 * math.exp(-((x + 2) / 46) ** 4 - ((y + 40) / 66) ** 4) + .55 * math.exp(-((x - 14) / 20) ** 2 - ((y - 56) / 24) ** 2) - .42 + .62 * n + 1.5 * math.exp(-((x - 21) / 9) ** 2 - ((y + 71) / 12) ** 2)
-        h -= 1.5 * math.exp(-((math.hypot(x + 4, y + 88) - 60) / 7.5) ** 4) * sm((x + 38) / 14) * sm((26 - x) / 12)       # the arm that swept
-        for i, (p, q) in enumerate((((-9, -57), (-41, -63)), ((-8, -61), (-41, -68)), ((-9, -65), (-41, -73)), ((-12, -69), (-39, -77.6)))): h -= 1.5 * math.exp(-(line(x, y, p, q) / 1.3) ** 4)
-        h -= 1.1 * math.exp(-((math.hypot(x - 22, y + 24) - 10.4) / 1.0) ** 4) + 1.2 * math.exp(-(line(x, y, (-20, -30), (10, -46)) / 4.2) ** 4)        # the ring of a bowl, and where the pin rolled
-        return h
-    nx, ny = 58, 134; X = lambda i: -41.8 + 83.6 * i / nx; Y = lambda j: -99.5 + 199 * j / ny; Z = {(i, j): max(-.5, min(1.9, .55 * deep(X(i), Y(j)) * min(1, .35 + min(i, nx - i, j, ny - j) / 3))) for i in range(nx + 1) for j in range(ny + 1)}; ix, V, F = {}, [], []
-    def at(i, j):
-        if (i, j) not in ix: ix[i, j] = len(V); V.append((X(i), Y(j), .22 + Z[i, j]))
-        return ix[i, j]
-    for i in range(nx):
-        for j in range(ny):
-            c = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
-            if max(Z[q] for q in c) > -.18: F.append([at(*q) for q in c])
-    m.add(V, F, 'Snow', T, smooth=True, shift=(0, 0))
+    """Zero is the middle of the table top. The powder itself is painted (Farmtop: the same boards, with flour on them, thick by the dough and nothing at the far end; farmhouse_signs.py), here it is laid
+    over the top as one skin that rises where it lies deep. A hand has swept a path through it, four fingers have dragged to the edge on the side of the door, a ring shows where the bowl stood."""
+    m = Model('Farm_Flour'); r = random.Random(9); T = (.90, .87, .80); nx, ny = 46, 110; DEEP = np.load(TEX + 'Farmtop_deep.npy')
+    def top(u, v):
+        x, y = -42.25 + 84.5 * u, -99.9 + 199.8 * v; j, i = min(255, int(u * 256)), min(255, int(v * 256)); rim = min(u * nx, (1 - u) * nx, v * ny, (1 - v) * ny) < .5; return (x, y, -.12 if rim else .27 + 1.0 * float(DEEP[j, i]))
+    V = [top(i / nx, j / ny) for j in range(ny + 1) for i in range(nx + 1)]; UV = lambda i, j: (.002 + .996 * j / ny, 1 - .002 - .996 * i / nx)
+    m.add(V, [[j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i] for j in range(ny) for i in range(nx)], 'Farmtop', uv=[[UV(i, j), UV(i + 1, j), UV(i + 1, j + 1), UV(i, j + 1)] for j in range(ny) for i in range(nx)], smooth=True)
     def crumbs(n, x, y, sx, sy, z, big):
         for _ in range(n): p, q, s = r.gauss(x, sx), r.gauss(y, sy), r.uniform(.12, big); m.add([(p - s, q, z), (p, q - s * .8, z), (p + s, q + s * .2, z), (p, q + s, z), (p, q, z + s * .4)], [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], 'Snow', T) if z < 0 or (abs(p) < 41 and abs(q) < 99) else None
-    crumbs(330, 0, -20, 26, 52, .16, .42)
-    for x, y, a_, b_ in ((-60, -62, 17, 30), (-54, -18, 8, 14), (52, -76, 9, 20)):      # and on the floor under the edge
-        ph = [r.uniform(0, 6.3) for _ in range(3)]; R_ = lambda t: 1 + .26 * math.sin(2 * t + ph[0]) + .2 * math.sin(5 * t + ph[1]) + .12 * math.sin(11 * t + ph[2]); m.sheet(lambda u, v: (x + a_ * v * R_(6.2832 * u) * math.cos(6.2832 * u), y + b_ * v * R_(6.2832 * u) * math.sin(6.2832 * u), -TT + .2 + .7 * (1 - v) * (1 + .4 * math.sin(9 * v + 5 * u)) - .3 * v ** 6), 40, 7, 'Snow', T, size=(30, 40)); crumbs(60, x, y, a_, b_, -TT + .2, .5)
+    crumbs(110, 4, -56, 17, 24, .5, .3)
+    for x, y, a_, b_ in ((-59, -62, 9, 19), (-54, -18, 5, 9), (52, -76, 5, 13)): crumbs(260, x, y, a_, b_, -TT + .2, .42); crumbs(200, x + 1, y + 3, a_ * .45, b_ * .45, -TT + .22, .8)      # and on the floor under the edge
     # the pin, left where it rolled; the dough, cut and drying; the bag, tipped over
-    m.at((-7, -36, 3.3), (0, 90, -28)); m.lathe([[.4, -21.5], [1.5, -20.6], [1.7, -17], [1.0, -13.4], [2.7, -13], [2.9, -12], [2.9, 12], [2.7, 13], [1.0, 13.4], [1.7, 17], [1.5, 20.6], [.4, 21.5]], 'Pine', (.78, .60, .42), seg=20)
-    m.at((6, -64, .3)); m.sheet(lambda u, v: (17 * v * math.cos(6.2832 * u) * (1 + .08 * math.sin(6.2832 * u * 2 + 1)), 21 * v * math.sin(6.2832 * u) * (1 + .06 * math.sin(6.2832 * u * 3)), 1.5 + .5 * math.sin(5 * v + 6.2832 * u) - 1.9 * v ** 9), 34, 9, 'Plain', (.78, .70, .55), size=(40, 40)); [m.lathe([[3.4, 1.9], [3.6, 2.3]], 'Plain', (.42, .35, .26), seg=18, cap=False) for x, y in ((-5, -8), (4, -11), (-2, 1), (7, -2)) if m.at((6 + x, -64 + y, .3))]
-    m.at((17, -36, 0)); m.ball((0, 0, 4.6), (8.4, 7.6, 5), 'Plain', (.78, .70, .55), seg=22, rings=12)
-    m.at((25, -80, 6.6), (0, 0, 118))
-    def bag(u, v): t = 6.2832 * u; k = 1 - .16 * v; return (-13 + 27 * v + .5 * math.sin(3 * t), 9.4 * k * math.copysign(abs(math.cos(t)) ** .6, math.cos(t)) + .5 * math.sin(7 * v + 2 * t), 6.4 * k * math.copysign(abs(math.sin(t)) ** .6, math.sin(t)) + .5 * math.sin(9 * v + 3 * t))
-    m.sheet(bag, 28, 10, 'Canvas', (.74, .68, .56), size=(50, 27)); m.sheet(lambda u, v: tuple(np.multiply(bag(u, 0), (1, v, v))), 28, 3, 'Canvas', (.74, .68, .56), size=(50, 10)); m.sheet(lambda u, v: tuple(np.multiply(bag(u, .7), (1, .96 * v, .9 * v)) - np.array((0, 0, 2.2 * (1 - v)))), 28, 4, 'Snow', T, size=(20, 20)); m.box((-6, -5, 6.0), (6, 5, 6.8), 'Plain', (.10, .16, .28), .2); m.at()
+    m.at((-7, -36, 3.4), (0, 90, -28)); m.lathe([[.4, -21.5], [1.5, -20.6], [1.7, -17], [1.0, -13.4], [2.7, -13], [2.9, -12], [2.9, 12], [2.7, 13], [1.0, 13.4], [1.7, 17], [1.5, 20.6], [.4, 21.5]], 'Pine', (.78, .60, .42), seg=20)
+    D = (.74, .60, .39); fl = (.90, .84, .72); ph = [r.uniform(0, 6.3) for _ in range(9)]; cuts = ((-5, -8), (4, -11), (-2, 1), (7, -2))
+    def dough(u, v):      # rolled out thin: a ragged edge, waves from the pin, dried and lifted on one side
+        a = 6.2832 * u; q = 1 + .06 * math.sin(2 * a + 1) + .035 * math.sin(5 * a + ph[0]) + .02 * math.sin(11 * a + ph[1]); x, y = 17 * v * math.cos(a) * q, 21 * v * math.sin(a) * q; z = 1.15 + .16 * math.sin(.55 * (x * .87 + y * .5) + ph[2]) + .22 * math.sin(.21 * x - .3 * y + ph[3]) + .9 * max(0, v - .8) * 5 * max(0, math.cos(a - 2.4)) ** 3
+        for c, d in cuts: k = math.hypot(x - c, y - d); z -= .55 * math.exp(-((k - 3.5) / .42) ** 2)
+        return (x, y, z if v < .985 else -.05)
+    m.at((6, -64, .75)); n0 = len(m.bm.faces); m.sheet(dough, 64, 30, 'Plain', D, size=(40, 40)); shade(m, n0, lambda x, y, z: (lambda k: tuple(1 + (f / d - 1) * k for f, d in zip(fl, D)))(max(0, min(1, .5 + .55 * math.sin(x * .31 + y * .17 + ph[4]) * math.sin(y * .37 + ph[5]) + .3 * math.sin(x * 1.1 - y * .9)))) if z > .5 else .8)
+    m.at((17, -36, .5)); n0 = len(m.bm.faces)       # the piece that was still to be rolled: folded over once, two thumbs pushed into it, its skin cracked
+    def lump(u, v):
+        a, t = 6.2832 * u, math.pi * v; c, s = math.cos(a), math.sin(a); q = math.sin(t); x, y, z = 8.8 * q * c, 7.8 * q * s, 4.2 - 4.9 * math.cos(t); k = 1 + .05 * math.sin(2 * a + ph[6]) + .035 * math.sin(3 * a + 4 * t) + .015 * math.sin(9 * a + 7 * t); x, y = x * k, y * k
+        z -= 1.5 * math.exp(-((y - 1.2 - .12 * x) / .8) ** 2) * (z > 5) + 1.7 * math.exp(-((x - 2.6) ** 2 + (y + 3.2) ** 2) / 2.4) * (z > 5) + 1.5 * math.exp(-((x + 1.6) ** 2 + (y + 3.6) ** 2) / 2.2) * (z > 5); return (x, y, max(-.3, z))
+    m.sheet(lump, 44, 26, 'Plain', D, size=(40, 24)); shade(m, n0, lambda x, y, z: (.62, .54, .46) if z < .6 else tuple((1 + (f / d - 1) * max(0, min(1, .35 + .6 * math.sin((x - 17) * .5 + ph[7]) * math.sin(y * .6 + ph[8])))) * (1 - .22 * math.exp(-((y + 36 - 1.2 - .12 * (x - 17)) / .7) ** 2)) for f, d in zip(fl, D)))
+    m.at((25, -80, 6.7), (0, 0, 118)); u0, v0, u1, v1 = SPOT['flourbag']; nu, nv = 40, 16
+    def bag(u, v): t = 6.2832 * u; k = 1 - .16 * v; w = .5 * math.sin(7 * v + 2 * t) + .28 * math.sin(17 * v - 5 * t) + .2 * math.sin(31 * v + 3 * t); return (-13 + 27 * v + (.5 * math.sin(3 * t) + .4 * math.sin(8 * t)) * v, 9.4 * k * math.copysign(abs(math.cos(t)) ** .6, math.cos(t)) + w, 6.4 * k * math.copysign(abs(math.sin(t)) ** .6, math.sin(t)) * (1 - .10 * math.sin(3 * v + 1)) + w)
+    m.add([bag(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)], [[j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i] for j in range(nv) for i in range(nu)], 'Farm', uv=[[(u1 + (u0 - u1) * (i + p) / nu, v0 + (v1 - v0) * (j + q) / nv) for p, q in ((0, 0), (1, 0), (1, 1), (0, 1))] for j in range(nv) for i in range(nu)], smooth=True)      # paper, printed on both sides
+    m.sheet(lambda u, v: tuple(np.multiply(bag(u, 0), (1, v, v))), 28, 3, 'Plain', (.55, .47, .34), size=(50, 10)); m.sheet(lambda u, v: tuple(np.multiply(bag(u, .7), (1, .96 * v, .9 * v)) - np.array((0, 0, 2.2 * (1 - v)))), 28, 4, 'Snow', T, size=(20, 20)); m.at()
+def modern():
+    """What says that it is this year, and has no power: a school bag under the coats, a charger with nothing on it, a smoke alarm somebody took the battery out of."""
+    m = Model('Farm_Backpack'); C, C2 = (.05, .17, .19), (.035, .04, .045); ph = (1., 2.2, 4.1)
+    def sack(w, d, h, x0, z0): return lambda u, v: (lambda a, k: (x0 + d * k * math.copysign(abs(math.cos(a)) ** .55, math.cos(a)) + 2.2 * v * v, w * k * math.copysign(abs(math.sin(a)) ** .55, math.sin(a)) + 1.2 * v + .5 * math.sin(9 * v + 2 * a), z0 + h * v + .5 * math.sin(3 * a + ph[0]) * v - (2.2 * math.cos(a) * v * v)))(6.2832 * u, max(.02, min(1, 14 * v + .75) * (1 - max(0, v - .62) ** 2 * 5.2) ** .5 * (1 + .04 * math.sin(11 * v + ph[1]))))
+    m.sheet(sack(14.5, 8, 41, 0, .1), 40, 26, 'Wool', C, size=(80, 42)); m.sheet(sack(11, 3.6, 21, -8.4, 2.5), 32, 16, 'Wool', C2, size=(50, 21))
+    m.tube([sack(14.7, 8.2, 41, 0, .1)(.5 + .5 * t, .66 + .10 * math.sin(math.pi * t)) for t in np.linspace(-.52, .52, 25)], .35, 'Plain', C2, seg=5); m.tube([sack(11.2, 3.8, 21, -8.4, 2.5)(.5 + .5 * t, .70) for t in np.linspace(-.5, .5, 17)], .3, 'Plain', (.30, .30, .30), seg=5)
+    m.tube(curve([(5, -3.4, 38), (4, -2.6, 43.5), (4, 2.6, 43.5), (5, 4.6, 38)], 4), .7, 'Wool', C2, seg=6); [m.strip([(6 + 4 * math.sin(math.pi * t), s * (7 + 2.5 * t), 36 - 33 * t, 2.1, .4) for t in np.linspace(0, 1, 9)], 'Wool', C2, seg=6) for s in (-1, 1)]
+    m.tube([(-12.2, 6, 17), (-12.8, 6.3, 14.5)], .12, 'Steel', (.5, .5, .5), seg=4); m.ball((-13.2, 6.4, 12.6), (1.2, 1.7, 1.9), 'Plain', (.55, .42, .06), seg=10, rings=8)      # somebody's keyring, a yellow duck
+    m = Model('Farm_Charger'); W_ = (.62, .62, .60)      # looks to +y, on the wall
+    m.box((-3.6, 0, -5.8), (3.6, .6, 5.8), 'Plain', W_, .4); [m.box((s * 1.1 - .15, .55, z - .7), (s * 1.1 + .15, .72, z + .7), 'Plain', DARK, 0) for s in (-1, 1) for z in (2.6, )]; m.box((-1.4, .6, -4.2), (1.4, 3.4, -1.2), 'Plain', (.75, .75, .73), .5); m.tube(curve([(0, 3.4, -2.8), (0, 5, -3.2), (-1.5, 6, -9), (-6, 4, -14), (-11, 4, -6), (-12, 6, 20), (-11.6, 14, 45), (-12, 23, 52.7), (-19, 30, 51.9), (-27, 27, 51.8), (-26, 21, 51.8), (-21, 20, 51.9)], 5), .17, 'Plain', (.75, .75, .73), seg=5); m.box((-21.6, 19.5, 51.7), (-19.2, 20.5, 52.3), 'Plain', (.75, .75, .73), .2)
+    m = Model('Farm_Alarm'); m.lathe([[6.6, 0], [6.6, -1.2], [5.8, -3], [5, -3.6], [.1, -3.6]], 'Plain', (.52, .50, .42), seg=28, cap=False); m.box((-2.6, -1.6, -3.75), (2.6, 1.6, -3.5), 'Plain', DARK, 0); m.at((2.7, 0, -3.7), (0, 70, 0)); m.box((0, -1.6, -.15), (5.2, 1.6, .15), 'Plain', (.52, .50, .42), .1); m.at()
 def hands():
     """White fingers on the door they left by: one on its edge, one on the leaf. Zero is the hinge, as the door's own."""
     m = Model('Farm_Hands'); r = random.Random(3); T = (.90, .87, .80)
@@ -334,7 +341,7 @@ def things():
 def oil(name, flame, tint=BRASS):
     """A lamp with a chimney, 46 high."""
     m = Model(name); m.lathe([[7.4, 0], [7.6, .6], [6.6, 1.6], [2.4, 3.6], [1.7, 6], [2.6, 8.4], [6.6, 10.6], [8, 14], [7.2, 17.4], [3.4, 19.6], [2.6, 20.4]], 'Steel', tint, seg=28); m.lathe([[2.8, 20.2], [4.3, 21], [4.3, 22.6], [3.4, 23.4], [2.2, 24.6]], 'Steel', tint, seg=20); m.tube([(4, 0, 21.8), (8, 0, 21.8)], .35, 'Steel', tint, seg=6); m.at((8.3, 0, 21.8), (0, 90, 0)); m.lathe([[1.5, -.3], [1.5, .3]], 'Steel', tint, seg=12); m.at()
-    m.lathe([[3.7, 22.8], [3.9, 24], [5.6, 28], [5.0, 32], [3.5, 37], [3.2, 46], [3.0, 46], [3.3, 37]], 'Glass', seg=24, cap=False); m.lathe([[.9, 24.6], [1.7, 26], [1.5, 28], [.7, 30.6], [.05, 32]], flame, seg=12, cap=False); return m
+    m.lathe([[3.7, 22.8], [3.9, 24], [5.6, 28], [5.0, 32], [3.5, 37], [3.2, 46]], 'Glass', seg=32, cap=False); m.tube([(3.2 * math.cos(t), 3.2 * math.sin(t), 46) for t in np.linspace(0, 6.2832, 33)[:-1]], .16, 'Chrome', (.30, .32, .31), seg=5, closed=True); m.lathe([[.35, 24.5], [.72, 25.3], [.62, 26.1], [.28, 27.0], [.04, 27.6]], flame, seg=12, cap=False)      # one small flame; of the glass one sees the rim; return m
 def lantern(name, flame, tint=(.10, .16, .14)):
     """A barn lantern, 34 to the ring. Zero is under its tank."""
     m = Model(name); m.lathe([[7.8, 0], [8.4, .8], [8.4, 4.4], [6.8, 6], [4.2, 6.6], [4.2, 9]], 'Enamel', tint, seg=26); m.lathe([[4.8, 8.6], [4.9, 9.6], [6.8, 13.4], [6.6, 17.4], [4.6, 21], [4.4, 22]], 'Glass', seg=24, cap=False); m.lathe([[1.1, 9.6], [1.9, 11.2], [1.6, 13.4], [.7, 16], [.05, 17.4]], flame, seg=12, cap=False); m.lathe([[5.2, 21.6], [5.6, 22.4], [4, 24.4], [4, 27], [5.4, 27.6], [4.6, 29.4], [.2, 30.2]], 'Enamel', tint, seg=22)
@@ -513,12 +520,20 @@ def floorthings():
     m = Model('Farm_Rug'); k = 40; u0, v0, u1, v1 = SPOT['mat']        # braided rags, before the door
     f = lambda t, r_: (50 * r_ * math.cos(t), 62 * r_ * math.sin(t), .5 + .9 * abs(math.sin(r_ * 31)) + .5 * math.sin(3 * t) * r_ ** 4); V = [f(2 * math.pi * i / k, j / 20) for j in range(1, 21) for i in range(k)]; F = [[(j) * k + i, (j) * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i] for j in range(19) for i in range(k)]
     U = lambda i, j: ((u0 + u1) / 2 + (u1 - u0) / 2 * .97 * (j + 1) / 20 * math.cos(2 * math.pi * i / k), (v0 + v1) / 2 + (v1 - v0) / 2 * .97 * (j + 1) / 20 * math.sin(2 * math.pi * i / k)); m.add(V, F, 'Farm', uv=[[U(i, j), U(i + 1, j), U(i + 1, j + 1), U(i, j + 1)] for j in range(19) for i in range(k)], smooth=True); m.add([f(2 * math.pi * i / k, 1 / 20) for i in range(k)], [list(range(k))], 'Farm', uv=[[U(i, 0) for i in range(k)]]); m.tube([(50.4 * math.cos(t), 62.4 * math.sin(t), .6) for t in np.linspace(0, 6.2832, 41)[:-1]], .8, 'Wool', (.10, .06, .05), seg=6, closed=True)
-    m = Model('Farm_Mat'); a, b = 58, 52       # a woven mat over the hatch; one corner has been turned back
-    def mat(u, v):
-        x, y = a * (2 * u - 1), b * (2 * v - 1); z = .9 + .25 * math.sin(x * .5) * math.sin(y * .43); d = (x + y + 62) / 1.4142
-        if d < 0: return (x - d * 1.4142 * .98, y - d * 1.4142 * .98, 3.4 + .8 * math.sin(d * .3) + min(3, -d * .1)) if d < -3 else (x - d * .6, y - d * .6, 3.2)
-        return (x, y, z + (2.0 if abs(x + 27) < 46 and abs(y + 10) < 46 else 2.0 * math.exp(-min(abs(abs(x + 27) - 46), 30) / 5)))
-    m.sheet(mat, 46, 42, 'Wool', (.13, .06, .05), size=(116, 104)); shade(m, 0, lambda x, y, z: (1.0, 1.0, 1.0) if int((y + 60) // 7) % 3 else (1.5, 3.4, 3.0)); m.tube([mat(i / 40, 0) for i in range(41)] + [mat(1, j / 40) for j in range(1, 41)] + [mat(1 - i / 40, 1) for i in range(1, 41)] + [mat(0, 1 - j / 40) for j in range(1, 40)], .7, 'Wool', (.07, .035, .03), seg=5, closed=True)
+    m = Model('Farm_Mat'); a, b, R_ = 58, 52, 1.6       # a woven mat over the hatch; one corner has been turned back, and lies in a round fold. Its back is plain jute
+    low = lambda x, y: .9 + .25 * math.sin(x * .5) * math.sin(y * .43) + (2.0 if abs(x + 27) < 46 and abs(y + 10) < 46 else 2.0 * math.exp(-min(abs(abs(x + 27) - 46), 30) / 5)); back = lambda x, y: -(x + y + 62) / 1.4142      # how far behind the line of the fold
+    def mat(x, y):
+        d = back(x, y)
+        if d <= 0: return (x, y, low(x, y))
+        t = min(d / R_, math.pi); q = d + R_ * math.sin(t) - max(0, d - math.pi * R_); x, y = x + q / 1.4142, y + q / 1.4142; return (x, y, low(x, y) + R_ * (1 - math.cos(t)) + (.10 * math.sin(d * .5) + .035 * d) * (d > math.pi * R_))
+    P_ = [[(-a + 2 * i, -b + 2 * j) for i in range(a + 1)] for j in range(b + 1)]; ST = lambda y: (.13, .06, .05) if int((y + 60) // 7) % 3 else (.195, .204, .15)
+    for j in range(b):
+        F = {}
+        for i in range(a):
+            p = (P_[j][i], P_[j][i + 1], P_[j + 1][i + 1], P_[j + 1][i])
+            for t in ((0, 1, 3), (1, 2, 3)): c = [p[k] for k in t]; F.setdefault(sum(back(*q) for q in c) / 3 > 1.0, []).append(c)      # cut along the fold, so that it runs straight
+        for under, T in F.items(): m.add([mat(*q) for c in T for q in c], [[3 * k, 3 * k + 1, 3 * k + 2] for k in range(len(T))], 'Wool', (.17, .135, .085) if under else ST(P_[j][0][1] + 1), uv=[[(q[0] / 30, q[1] / 30) for q in c] for c in T], smooth=True)
+    bmesh.ops.remove_doubles(m.bm, verts=m.bm.verts[:], dist=.01); L_ = [(-a + 2 * i, -b) for i in range(a)] + [(a, -b + 2 * j) for j in range(b)] + [(a - 2 * i, b) for i in range(a)] + [(-a, b - 2 * j) for j in range(b)]; m.tube([mat(*q) for q in L_], .62, 'Wool', (.07, .035, .03), seg=5, closed=True)
     m = Model('Farm_Blown'); r = np.random.default_rng(4); ph = r.uniform(0, 6.3, 6); y0, y1 = DOOR
     def bl(u, v): y = y0 - 6 * u + (y1 - y0 + 12 * u) * v; e = min(1, 7 * v, 7 * (1 - v)) ** .6; reach = 128 + 30 * math.sin(4 * v + ph[0]) + 15 * math.sin(11 * v + ph[1]); way = math.exp(-((v - .62 - .03 * math.sin(14 * u)) / .13) ** 2); return (-13 + reach * u, y, (7.5 * (1 - u) ** 1.6 * (1 + .4 * math.sin(6 * v + ph[2])) * (1 - .72 * way) + 7 * math.exp(-((v - .06) / .12) ** 2) * (1 - u) * (u > .05) + (.9 * math.sin(9 * u + 14 * v) + .5 * math.sin(31 * u + 5 * v) * math.sin(23 * v)) * (1 - u) ** .6) * e + .35 - 1.5 * u ** 4)
     m.sheet(bl, 34, 32, 'Snow', size=(130, 100))
@@ -550,8 +565,8 @@ def build():
     shell(); doors(); window(); cooker(); woodbox(); table(); chairs(); things(); oil('Farm_Oil', 'FarmFlame'); lantern('Farm_Lantern', 'Glass'); dresser(); sink(); boots(); pegs(); hatch(); dried(); wallthings(); dead(); floorthings()
     coats()
     r = radio('Farm_Radio', 'FarmDial'); cord(r, [(-16, 8, 3), (-19, 12, 3), (-19.5, 19, 1), (-15, 24, .5), (-2, 27, .4), (8, 27, .2), (14, 28, -8), (13, 29, -22)])
-    flour(); hands()
-    fewer({'Vinyl': 'Plain', 'Enamel': 'Plain', 'Knit': 'Wool', 'Shingle': 'Wood', 'Carton': 'Pine', 'Brick': 'Paint', 'Plaster': 'Paint'})
+    flour(); hands(); modern()
+    fewer({'Vinyl': 'Plain', 'Enamel': 'Plain', 'Knit': 'Wool', 'Canvas': 'Wool', 'Shingle': 'Wood', 'Carton': 'Pine', 'Brick': 'Paint', 'Plaster': 'Paint'})
     for n in ('Shell', 'Window', 'Glass', 'Frost', 'SillSnow', 'Curtain', 'Sink', 'Pictures', 'Blown', 'Wet', 'BootPaper'): place('Farm_' + n)
     place('Farm_Door', (-6.5, DOOR[0] + 2, 1), -76, 'front_door'); place('Farm_Hands', (-6.5, DOOR[0] + 2, 1), -76, 'flour_hands'); place('Farm_Flour', (TX, TY, TT), 0, 'flour'); place('Farm_Mat', (283, -118, 0), 0, 'mat'); place('Farm_BackDoor', (L + 6.5, BACK[0] + 1.6, 1), 0, 'back_door'); place('Farm_StairDoor', (SX - 4.6, STAIR[1] - 1, 1), 93, 'stair_door')
     place('Farm_Range', (L - 4, -176, 0), 0, 'range'); place('Farm_WoodBox', (686, -76, 0), 0); place('Farm_Table', (TX, TY, 0), 0, 'table'); place('Farm_Dresser', (345, -W + 4, 0), 0, 'dresser'); place('Farm_Radio', (366, -W + 23, 91.4), 84, 'radio')
@@ -572,10 +587,11 @@ def build():
     place('Farm_Hatch', (258, -128, 0), 0, 'hatch'); place('Farm_Rug', (164, 158, 0), 0)
     place('Farm_Apples', (602, -168, 230.6)); place('Farm_Apples', (422, -200, 230.6), 180)
     for i, (n, x, y) in enumerate((('HerbsA', 332, -240), ('HerbsB', 332, -214), ('HerbsA', 332, -186), ('Onions', 602, -52), ('HerbsB', 512, -230), ('HerbsA', 602, -276))): place('Farm_' + n, (x, y, 231), 70 * i)
+    place('Farm_Backpack', (292, W - 13, .2), 78, 'school_bag'); place('Farm_Charger', (437, -W + .2, 40), 0); place('Farm_Alarm', (380, 88, H - .2), 30)
     place('Farm_Clock', (L - .4, -8, 180), 180, 'clock')
 
 WARM, FIRE, COLD = (1, .70, .40), (1, .42, .14), (.42, .58, 1)
-GAME_LIGHTS = [light((478, -122, 108), 16, 620, WARM, .4, True, flicker=.12), light((580, -214, 40), 8, 520, FIRE, .5, True, flicker=.35), light((-210, 168, 232), 170, 950, COLD, .7, True, to=[210, 138, 10], cone=32),
+GAME_LIGHTS = [light((476, -126, 129), 16, 620, WARM, .4, True, flicker=.12), light((580, -214, 40), 8, 520, FIRE, .5, True, flicker=.35), light((-210, 168, 232), 170, 950, COLD, .7, True, to=[210, 138, 10], cone=32),
                light((300, 60, 176), 6, 380, (.94, .92, .92), .1), light((170, 90, 206), 7, 400, (.80, .87, 1), .1), light((600, 80, 186), 4.6, 360, (.52, .67, 1), .1), light((430, 185, 160), 3, 260, (.60, .73, 1), .1), light((44, -130, 150), 7, 460, COLD, .4), light((374, -262, 106), .5, 120, (1, .55, .2), .1)]
 STAGE = {'on': True, 'origin': [0, 680000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0},
          'player': [213, 116], 'spots': [{'at': [163, 17]}, {'at': [216, 220]}, {'at': [84, 58]}, {'at': [112, -52]}, {'at': [124, 219]}, {'at': [290, 40]}, {'at': [296, 200]}, {'at': [190, -52]}],

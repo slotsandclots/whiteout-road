@@ -48,7 +48,7 @@ Names in the diner: `kitchen_door open_sign hatch_bell receiver order_pad gas_ca
 `hall_signs.py` paint what is written there. `tools/scenes/make_rooms.py` writes the plain rooms of the openings anew and leaves `own` alone.
 
 ## Rooms of the stops
-`stopkit.py` holds what they share, `textures_stops.py <folder>` paints more surfaces, every room has a `<room>_signs.py <folder>` for its writing. Rooms: `back_room motel farmhouse garage pharmacy gas_shop hardware cottage depot library clinic chapel wedding sawmill boatshed lodge school_gym`. `lodge.py` needs scikit-image the first time (the skin of the deer), later it reads what it kept in `<work>/cloth`.
+`stopkit.py` holds what they share, `textures_stops.py <folder>` paints more surfaces, every room has a `<room>_signs.py <folder>` for its writing. Rooms: `back_room motel farmhouse garage pharmacy gas_shop hardware cottage depot library clinic chapel wedding sawmill boatshed lodge school_gym day_room greenhouse market`, and `chairs` (twelve chairs for the street in `s_chairs`, their places are written by hand in `data/stop_sets.json`; `python export.py chairs`). `lodge.py` needs scikit-image the first time (the skin of the deer), later it reads what it kept in `<work>/cloth`.
 
     python textures_stops.py $ROOM_WORK/tex; python motel_signs.py $ROOM_WORK/tex
     python motel.py look cam0,cam2          the game's own cameras, with plain figures for size

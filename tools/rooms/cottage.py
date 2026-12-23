@@ -24,7 +24,7 @@ def under(name):
     if name == 'Sofa': m.box((-38, -92, 8), (40, 92, 44), P_, bevel=5, seg=3); m.box((-44, -90, 20), (-20, 90, 84), P_, bevel=8, seg=4); [m.box((-40, s * 78, 20), (40, s * 100, 63), P_, bevel=8, seg=4) for s in (-1, 1)]; m.ball((8, -30, 46), (26, 32, 9), P_); m.ball((8, 34, 46), (26, 32, 7), P_); return m, (250, 318), (2, 4), 5, 4.2
     if name == 'Chair': m.box((-32, -30, 10), (36, 30, 42), P_, bevel=5, seg=3); m.extrude([(-40, 20), (-16, 20), (-24, 100), (-40, 104)], 1, -34, 34, P_); m.ball((-33, 0, 98), (10, 34, 9), P_); m.box((-34, 27, 20), (36, 45, 61), P_, bevel=7, seg=4); m.box((-34, -45, 20), (36, -27, 61), P_, bevel=7, seg=4); return m, (232, 214), (0, 0), -12, 3.8
     if name == 'Table': m.box((-40, -62, 71), (40, 62, 75), P_, bevel=1); [m.box((x - 3, y - 3, 0), (x + 3, y + 3, 72), P_, bevel=.5) for x in (-34, 34) for y in (-56, 56)]; m.at((6, 30, 75)); m.lathe([[12, 0], [12, 10], [7, 16], [5, 25], [.2, 26]], P_, seg=16); m.at((-8, -26, 75), (0, 0, 24)); m.box((-19, -14, 0), (19, 14, 12), P_, bevel=1); m.at(); return m, (190, 236), (0, 2), 3, 3.9
-    if name == 'Lamp': m.lathe([[17, 0], [17, 3], [2.4, 5], [2.0, 128], [25, 129], [15, 160], [3, 161], [1.5, 168]], P_, seg=20); return m, (176, 170), (0, 0), 31, 3.6
+    if name == 'Lamp': m.lathe([[17, 0], [17, 3], [2.4, 5], [2.0, 128], [25, 129], [15, 160], [3, 161], [1.5, 168]], P_, seg=20); return m, (214, 208), (0, 0), 31, 3.6
     if name == 'Trunk': m.box((-23, -46, 2), (23, 46, 46), P_, bevel=2); m.box((-17, -40, 46), (15, 6, 66), P_, bevel=2); m.ball((0, 26, 50), (15, 13, 12), P_); return m, (166, 206), (4, 0), 7, 3.8
     # a chair, and on it a rolled mattress, a bag and a pail. That is all it is
     m.box((-22, -22, 41), (22, 22, 46), P_, bevel=1); [m.box((x - 2, y - 2, 0), (x + 2, y + 2, 42), P_, bevel=.4) for x in (-19, 19) for y in (-19, 19)]; m.box((-25, -20, 46), (-20, 20, 92), P_, bevel=1); m.ball((-8, 0, 68), (13, 18, 24), P_); m.ball((-9, 0, 95), (11.5, 24, 13), P_); m.ball((-6, 0, 108), (7, 8, 9), P_); m.ball((-1, 2.4, 123), (10.4, 8.8, 12.6), P_)
@@ -66,7 +66,7 @@ def sheeted(name):
     if name == 'Chair': [m.tube([(x, y, 0), (x, y, 11)], [1.6, 2.6], 'Wood', seg=9) for x in (-28, 30) for y in (-36, 36)]
     if name == 'Table': [m.at((x, y, 0)) and m.lathe([[2, 0], [2.8, 2], [2, 5], [2.8, 22], [3.2, 44], [2.4, 48]], 'Wood', (1.2, 1.1, 1), seg=12) for x in (-34, 34) for y in (-56, 56)]; m.at()
     if name == 'Sitter': [m.tube([(x, y, 0), (x * .96, y * .96, 30)], [1.5, 1.8], 'Wood', (1.3, 1.1, 1), seg=8) for x in (-19, 19) for y in (-19, 19)]
-    if name == 'Lamp': m.lathe([[17, 0], [17.4, 1], [16, 2.6], [3, 4], [1.6, 8], [1.6, 60]], 'Steel', (.70, .54, .30), seg=22)
+    if name == 'Lamp': m.lathe([[17, 0], [17.4, 1], [16, 2.6], [3, 4], [1.6, 8], [1.6, 124]], 'Steel', (.70, .54, .30), seg=22)
     return m
 def hung(name, w, h, deep, seed):
     """A sheet nailed over shelves: along the top it goes forward over the board, then it hangs, with the edges of what is behind it showing through. Zero: its top, in the middle, the wall at x 0, the room at +x."""
@@ -79,14 +79,34 @@ def hung(name, w, h, deep, seed):
     [m.ball((1.2, (k / 4 - .5) * w * .98, .9), (.9, .9, .5), 'Plain', DARK, seg=8, rings=5) for k in range(5)]; return m
 
 # ---------------------------------------------------------------- the building
+def siding(m, ax, at, s, lo, hi, z1, joints, holes, seed, gable=False, b=14.6):
+    """Boards laid lengthwise, 240 to 360 long, that meet behind the posts (joints). at: their face, the room on the side s."""
+    r = random.Random(seed); z = 0; J = [j for j in joints if lo + 20 < j < hi - 20]; k = 0
+    while z < z1:
+        h = min(b, z1 - z); a, c = lo, hi
+        if gable: q = (RIDGE + 8 - z) / (RIDGE - H) * W; a, c = max(lo, -q), min(hi, q)
+        cu = [a]; k += 1
+        while c - cu[-1] > 372:
+            o = [j for j in J if 236 < j - cu[-1] < 366 and c - j > 60] if len(cu) > 1 else [j for j in J if 116 < j - a < 366 and c - j > 60]; o = o[(k * 2) % len(o)::] if len(cu) == 1 and o else o
+            if not o: break
+            cu.append(r.choice(o[:3]) if len(cu) == 1 else r.choice(o[-2:]))
+        cu.append(c)
+        for u, v in zip(cu, cu[1:]):
+            t = r.uniform(.80, 1.12); w = r.uniform(-.05, .05); T = (.36 * t * (1 + w), .305 * t, .235 * t * (1 - w)); d = r.uniform(0, .35); sh = (r.random(), r.random()); P_ = [(u, v)]
+            for h0, h1, e, f in holes:
+                if e - 2 < z + h / 2 < f + 2: P_ = [x for p, q in P_ for x in ((p, min(q, h0)), (max(p, h1), q)) if x[1] - x[0] > 1]
+            for p, q in P_: n0, n1 = sorted((at - s * d, at - s * 2.4)); m.box((n0, p + .1, z + .12) if ax == 'x' else (p + .1, n0, z + .12), (n1, q - .1, z + h - .12) if ax == 'x' else (q - .1, n1, z + h - .12), 'Pine', T, .35, seg=1, along=1 if ax == 'x' else 0, shift=sh)
+        z += b
 def shell():
     m = Model('Cottage_Shell'); m.sheet(lambda u, v: (u * L, -W + v * 2 * W, 0), 40, 34, 'Planks', (.82, .84, .84), size=(L, 2 * W), smooth=False)
     def dust(x, y, z): e = min(x, L - x, y + W, W - y); return (.55 + .45 * min(1, max(0, e) / 50)) * (.84 + .22 * math.exp(-(min(abs(y + 118), math.hypot(x - 480, y - 0) * .8) / 60) ** 2)) * (1 + .05 * math.sin(x * .17) * math.sin(y * .23))
     shade(m, 0, dust); m.box((-14, DOOR[0], -4), (0, DOOR[1], .3), 'Wood', (1.6, 1.4, 1.2), .4, along=1)
     # walls of boards laid lengthwise on the outside of the posts; one sees the posts
-    for a, b in ((-W - 14, -W - 4), (W + 4, W + 14)): wall(m, 1, a, b, -14, L + 14, H + 6, [], 'Planks', OLD, along=0)
+    for a, b in ((-W - 14, -W - 5.6), (W + 5.6, W + 14)): wall(m, 1, a, b, -14, L + 14, H + 6, [], 'Plain', DARK)
+    XJ, YJ = (62, 124, 186, 248, 310, 372, 434, 496, 558), (-222, -186, -40, 20, 62, 124, 200, 236); [siding(m, 'y', s * (W + 4), -s, -4, L + 4, H + 5, XJ, [], 5 + s) for s in (-1, 1)]
+    siding(m, 'x', -4, 1, -W - 4, W + 4, RIDGE + 6, YJ, [(*DOOR, 0, 206), WIN], 11, True); siding(m, 'x', L + 4, -1, -W - 4, W + 4, RIDGE + 6, YJ, [(*BACK, 0, 206)], 12, True)
     gab = lambda y: top(y) + 8
-    wall(m, 0, -14, -4, -W - 4, W + 4, gab, [(*DOOR, 0, 206), WIN], 'Planks', OLD, along=1); wall(m, 0, L + 4, L + 14, -W - 4, W + 4, gab, [(*BACK, 0, 206)], 'Planks', OLD, along=1)
+    wall(m, 0, -14, -5.6, -W - 6, W + 6, gab, [(*DOOR, 0, 206), WIN], 'Plain', DARK); wall(m, 0, L + 5.6, L + 14, -W - 6, W + 6, gab, [(*BACK, 0, 206)], 'Plain', DARK)
     P_ = (.46, .43, .39); n0 = len(m.bm.faces)
     def post(x, y, ax, z1, z0=0): m.box((x - 2.5, y, z0) if ax == 'y' else (x, y - 2.5, z0), (x + 2.5, y + (9 if y < 0 else -9), z1) if ax == 'y' else (x + (9 if x < 10 else -9), y + 2.5, z1), 'Pine', P_, .5, along=2)
     for x in (3, 62, 124, 186, 248, 310, 372, 434, 496, 558, 617):
@@ -166,7 +186,7 @@ def alcove():
     for i in range(n):
         y0, y1 = AY + q * i, AY + q * (i + 1)
         for z0, z1 in (((0, 236),) if y1 <= o0 + 3 or y0 >= o1 - 3 else ((oz, 236), (0, 34))): m.box((AX, y0 + .2, z0), (AX + 2.4, y1 - .2, z1), 'Pine', tuple(k * (.9 + .16 * ((i * 7) % 5) / 5) for k in T), .3, along=2)
-    m.box((AX, AY, 0), (L + 4, AY + 2.4, 236), 'Planks', OLD, 0, along=0); m.box((AX - 2, AY - 2, 0), (AX + 5, AY + 5, 240), 'Pine', T, .7, along=2); m.box((AX - 1, AY, 232), (L + 4, W + 4, 237), 'Planks', (1.2, 1.05, .9), 0); m.box((AX - 3, AY - 2, 229), (AX + 3, W + 4, 239), 'Pine', T, .7, along=1)
+    m.box((AX + 1, AY + 2.2, 0), (L + 4, AY + 3.4, 236), 'Plain', DARK, 0); siding(m, 'y', AY, -1, AX + 4, L + 4, 236, (), [], 21); m.box((AX - 2, AY - 2, 0), (AX + 5, AY + 5, 240), 'Pine', T, .7, along=2); m.box((AX - 1, AY, 232), (L + 4, W + 4, 237), 'Planks', (1.2, 1.05, .9), 0); m.box((AX - 3, AY - 2, 229), (AX + 3, W + 4, 239), 'Pine', T, .7, along=1)
     for a, b, c, d in ((o0 - 7, o0 + 1, 34, oz + 7), (o1 - 1, o1 + 7, 34, oz + 7), (o0 - 8, o1 + 8, oz, oz + 8), (o0 - 8, o1 + 8, 30, 37)): m.box((AX - 2.4, a, c), (AX + 4, b, d), 'Pine', T, .6, along=1 if b - a > 20 else 2)
     # drawers under the bunk
     for y0, y1 in ((101, 165), (169, 233)): m.box((AX - 1.6, y0, 7), (AX, y1, 28), 'Pine', T, .7, along=1); m.at((AX - 1.6, (y0 + y1) / 2, 18), (0, -90, 0)); m.lathe([[1, 0], [.9, 1.3], [2, 2.4], [1.8, 3.5], [.1, 4]], 'Wood', seg=12); m.at()
@@ -317,10 +337,10 @@ def build():
 
 WARM, FIRE, COLD = (1, .70, .40), (1, .42, .14), (.40, .56, 1)
 GAME_LIGHTS = [light((155, -52, 200), 15, 560, WARM, .4, True, flicker=.10), light((496, 2, 36), 5, 300, FIRE, .4, True, flicker=.18), light((-170, 100, 235), 260, 900, COLD, .8, True, to=[150, 120, 20], cone=30),
-               light((300, -40, 178), 4.6, 360, (.86, .90, 1), .1), light((150, -92, 206), 5, 360, (1, .84, .68), .1), light((740, -106, 230), 90, 620, COLD, .5, to=[470, -100, 10], cone=30), light((520, -90, 200), 4.4, 380, (.50, .66, 1), .1), light((350, 40, 185), 3.4, 280, (.62, .75, 1), .1), light((64, 110, 160), 3.4, 320, COLD, .3)]
+               light((300, -40, 178), 6, 360, (.86, .90, 1), .1), light((158, -92, 206), 6.5, 360, (1, .84, .68), .1), light((740, -106, 230), 90, 620, COLD, .5, to=[470, -100, 10], cone=30), light((520, -90, 200), 4.4, 380, (.50, .66, 1), .1), light((506, -146, 132), 3, 170, (1, .76, .50), .1), light((346, 182, 58), .6, 120, (.80, .84, 1), .1), light((350, 40, 185), 3.4, 280, (.62, .75, 1), .1), light((64, 110, 160), 3.4, 320, COLD, .3)]
 STAGE = {'on': True, 'origin': [0, 690000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0},
-         'player': [205, -100], 'spots': [{'at': [104, -52]}, {'at': [70, -104]}, {'at': [62, -18]}, {'at': [120, -200]}, {'at': [215, -190]}, {'at': [96, 18]}, {'at': [270, -30]}, {'at': [152, 12]}],
-         'shots': [{'from': [20, 94, 152], 'look': [500, -34, 130], 'fov': 68}, {'from': [262, 10, 132], 'look': [430, 80, 92], 'fov': 60}, {'from': [402, -10, 150], 'look': [80, -86, 150], 'fov': 62}, {'from': [448, 26, 154], 'look': [120, -14, 138], 'fov': 66}],
+         'player': [214, -140], 'spots': [{'at': [104, -40]}, {'at': [64, -82]}, {'at': [60, 8]}, {'at': [100, -148]}, {'at': [30, -130]}, {'at': [158, -36]}, {'at': [24, -40]}, {'at': [160, -92]}],
+         'shots': [{'from': [20, 94, 152], 'look': [500, -34, 130], 'fov': 68}, {'from': [172, 0, 138], 'look': [395, 60, 100], 'fov': 60}, {'from': [402, -10, 150], 'look': [80, -86, 150], 'fov': 62}, {'from': [448, 26, 154], 'look': [120, -14, 138], 'fov': 66}],
          'trees': {'seed': 23, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1174, 1534, 1174]], 'clear': []}, 'dry': [[-14, -274, -20, 634, 274, 420]], 'sound': {'wind': .35}}
 EXTRA = [((400, -96), 180, None)]
 SHOTS = {'near_shelf': ((262, 60, 150), (232, 250, 132), 66, .9), 'near_lamp': ((250, 60, 150), (392, 212, 90), 66, .7), 'near_sitter': ((290, 10, 128), (374, 112, 84), 60, .3), 'near_stove': ((440, 40, 110), (560, 0, 60), 60, .3), 'near_counter': ((500, -130, 135), (510, -240, 110), 66, .8), 'near_jar': ((474, -178, 122), (482, -226, 94), 56, .8), 'near_sofa': ((240, 60, 145), (225, 230, 100), 68, .7), 'near_window': ((170, 60, 145), (0, 105, 135), 64, .7), 'near_door': ((200, -90, 145), (0, -110, 125), 66, .6), 'near_bed': ((390, 40, 145), (500, 150, 90), 66, .9), 'near_pike': ((385, 180, 175), (474, 166, 212), 60, 1.0), 'near_steps': ((250, -60, 150), (320, 70, 0), 62, .6), 'roof': ((60, -200, 120), (420, 80, 290), 76, 1.0), 'near_wall': ((130, -120, 140), (100, -262, 130), 70, .8), 'near_table': ((330, -90, 140), (300, -200, 70), 62, .5)}

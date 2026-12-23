@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from motel_signs import font
 from textures import noise, srgb, flat
+from chapel_signs import grime
 S = 2048
 BOX = {'eye': (0, 0, 400, 640), 'height': (404, 0, 564, 1024), 'ear': (568, 0, 928, 520), 'hands': (932, 0, 1292, 520), 'hear': (1296, 0, 1656, 520), 'signin': (1660, 0, 2044, 520), 'reception': (568, 524, 1168, 624), 'please': (1172, 524, 1656, 684), 'name': (568, 628, 1168, 788), 'exam': (1172, 688, 1472, 788), 'seat': (1660, 524, 2044, 764),
        'calendar': (0, 644, 300, 1024), 'dirtA': (0, 1536, 512, 2048), 'dirtB': (516, 1536, 1028, 2048), 'mag0': (1896, 1052, 2044, 1252), 'mag1': (1896, 1256, 2044, 1456), 'mag2': (304, 644, 400, 774), 'mag3': (1896, 1460, 2044, 1660), 'draw0': (1032, 1536, 1392, 1796), 'draw1': (1396, 1536, 1740, 1796), 'draw2': (1032, 1800, 1392, 2044), 'foot': (1396, 1800, 1476, 1980), 'step': (1480, 1800, 1560, 1980), 'keys': (1564, 1800, 1684, 1980), 'tabs': (568, 792, 1168, 1024), 'number': (1476, 688, 1656, 788), 'hours': (1688, 1800, 2044, 2044), 'food': (1744, 1664, 2044, 1796), 'labels': (1172, 792, 1656, 1024), 'pain': (1660, 768, 2044, 1024)}
@@ -13,6 +14,8 @@ SPOT = {k: ((a + 1.5) / S, 1 - (d - 1.5) / S, (c - 1.5) / S, 1 - (b + 1.5) / S) 
 WHO = [('Joan Linden', '44', 'pen', (34, 44, 110)), ('O. Brandt', '71', 'script', (30, 30, 36)), ('Teagan Marsh', '9', 'round', (120, 60, 120)), ('E. Marlow', '38', 'pen', (30, 30, 36)), ('Vera Stroud', '66', 'script', (34, 44, 110)), ('Sam Pell', '27', 'round', (30, 34, 44))]
 SAID = [('no', 'yes', '6 days', 'fine', 'by the sink'), ('no', 'yes', 'Since Sunday', 'fine', 'in the bath'), ('no', 'yes', '5 nights', 'good', 'my bed'), ('no', 'yes', 'a week', 'fine', 'driving'), ('no', 'yes', 'Sunday', 'fine', 'at church'), ('no', 'yes', '6 days', 'fine', 'the boat')]
 
+HEIGHT = (52, 140.8)       # where the children's measure begins above the floor, and how high it is
+
 def paint(folder):
     im = Image.new('RGBA', (S, S), (190, 194, 190, 255)); r = np.random.default_rng(91); INK, BLUE, RED, SEA, PAPER = (34, 38, 42), (38, 62, 116), (156, 44, 38), (52, 112, 112), (214, 217, 210)
     def page(k, c=PAPER): a, b, e, f = BOX[k]; p = Image.new('RGB', (e - a, f - b), c); return p, ImageDraw.Draw(p)
@@ -20,18 +23,23 @@ def paint(folder):
         a, b, e, f = BOX[k]; w, h = p.size; n = np.asarray(Image.fromarray((r.random((max(3, h // 50), max(3, w // 50))) * 255).astype(np.uint8)).resize((w, h), 3)) / 255.; q = np.asarray(p.filter(ImageFilter.GaussianBlur(blur))).astype(float)
         y, x = np.mgrid[0:h, 0:w]; e = np.exp(-np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)) / 9.); q *= 1 - (age * n + edge * e)[..., None] * np.array([1., 1., 1.1]); q += np.round(r.normal(0, .7, (h, w, 1))); im.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)), BOX[k][:2])
     def mid(d, w, y, t, f, c, x0=0): d.text((x0 + (w - d.textlength(t, f)) / 2, y), t, c, f)
-    # the eye chart: the small lines are words
+    # the eye chart
     p, d = page('eye', (222, 225, 218)); y, Y = 10, []
-    for t, s in (('E', 150), ('F P', 100), ('T O Z', 74), ('L P E D', 54), ('P E C F D', 42), ('C O M E', 34), ('D O W N   T O', 27), ('T H E   W A T E R', 21), ('I T   I S   W A R M', 15)): f = font('sans', s); mid(d, 400, y, t, f, INK); y += int(s * .94) + 14; Y.append(y)
+    for t, s in (('E', 150), ('F P', 100), ('T O Z', 74), ('L P E D', 54), ('P E C F D', 42), ('E D F C Z P', 34), ('F E L O P Z D', 27), ('D E F P O T E C', 21), ('L E F O D P C T', 15)): f = font('sans', s); mid(d, 400, y, t, f, INK); y += int(s * .94) + 14; Y.append(y)
     d.line((40, Y[4] - 4, 360, Y[4] - 4), (60, 140, 80), 4); d.line((40, Y[7] - 4, 360, Y[7] - 4), RED, 4); [d.text((12, q), str(i + 1), INK, font('thin', 14)) for i, q in enumerate((80, 200, 300, 385))]; put('eye', p)
     # how tall they are: the marks of one child go down
     p, d = page('height', (206, 214, 204)); d.polygon([(60, 1023), (52, 640), (66, 300), (58, 120), (76, 40), (104, 40), (100, 120), (108, 300), (112, 640), (118, 1023)], (110, 150, 150)); d.ellipse((58, 8, 118, 66), (110, 150, 150)); d.polygon([(110, 26), (156, 38), (112, 46)], (200, 150, 70)); d.ellipse((92, 24, 102, 34), INK)
-    for i in range(0, 41): y = 1023 - i * 25; d.line((0, y, 26 if i % 4 == 0 else 13, y), INK, 3 if i % 4 == 0 else 2); i % 4 == 0 and i and d.text((29, y - 13), str(60 + i // 4 * 12), INK, font('sans', 17))
+    Z = lambda inch: 1023 * (1 - (inch * 2.54 - HEIGHT[0]) / HEIGHT[1])      # feet and inches, true to the floor
+    for i in range(24, 73):
+        y = Z(i)
+        if 0 < y < 1023: d.line((0, y, 28 if i % 12 == 0 else 18 if i % 6 == 0 else 10, y), INK, 3 if i % 6 == 0 else 2)
+        if i % 12 == 0: d.text((30, min(1000, max(2, y - 11))), "%d'" % (i // 12), INK, font('sans', 24))
+        elif i % 6 == 0: d.text((22, y - 8), '6"', INK, font('sans', 14))
     for i, (n, y) in enumerate((('Pip, spring', 470), ('Pip, summer', 506), ('Pip, fall', 560), ('Pip, Monday', 634), ('Pip', 742), ('Tea', 402))): d.line((64, y, 158, y), RED if n[0] == 'P' else BLUE, 4); d.text((58, y - 21), n, INK, font('pen', 18))
     put('height', p)
     p, d = page('ear', (214, 216, 200)); mid(d, 360, 14, 'THE EAR', font('sans', 46), SEA); d.ellipse((60, 90, 220, 330), (206, 164, 140)); d.ellipse((88, 118, 200, 290), (184, 132, 112)); d.ellipse((120, 160, 190, 262), (212, 172, 148)); d.polygon([(190, 196), (290, 206), (290, 226), (190, 230)], (150, 90, 80)); [d.arc((270 - q, 190 - q, 300 + q, 230 + q), 0, 330 - 9 * q, (90, 70, 110), 6) for q in (4, 14, 24, 34)]
     for x0, y0, x1, y1, t in ((90, 100, 30, 372, 'outer'), (240, 216, 150, 372, 'canal'), (310, 200, 262, 372, 'drum')): d.line((x0, y0 + 40, x1 + 24, y1), INK, 2); d.text((x1, y1), t, INK, font('sans', 21))
-    mid(d, 360, 420, 'It never closes,', font('pen', 28), INK); mid(d, 360, 456, 'not even in your sleep.', font('pen', 28), INK); put('ear', p)
+    mid(d, 360, 420, 'Never put anything', font('pen', 28), INK); mid(d, 360, 456, 'smaller than an elbow in it.', font('pen', 28), INK); put('ear', p)
     p, d = page('hands', (196, 214, 214)); mid(d, 360, 18, 'WASH', font('round', 84), BLUE); mid(d, 360, 100, 'YOUR HANDS', font('round', 58), BLUE); [d.rounded_rectangle((70 + 44 * i, 210 - (0, 22, 30, 16)[i], 106 + 44 * i, 350), 18, (222, 226, 218), BLUE, 4) for i in range(4)]; d.rounded_rectangle((70, 290, 240, 420), 30, (222, 226, 218), BLUE, 4); d.rounded_rectangle((226, 300, 296, 340), 18, (222, 226, 218), BLUE, 4); [d.ellipse((x, y, x + q, y + q), (232, 240, 238), SEA, 2) for x, y, q in ((60, 380, 40), (240, 360, 30), (276, 400, 22), (200, 410, 34))]; mid(d, 360, 452, 'twenty seconds, warm water', font('sans', 21), INK); put('hands', p)
     p, d = page('hear', (40, 74, 80)); mid(d, 360, 26, 'IF YOU', font('sans', 50), (214, 220, 208)); mid(d, 360, 82, 'HEAR IT', font('sans', 70), (232, 226, 170)); [d.arc((180 - q, 250 - q, 180 + q, 250 + q), 200, 340, (150, 196, 190), 7) for q in (30, 56, 82, 108)]; [mid(d, 360, 300 + 38 * i, t, font('sans', 25), (214, 220, 208)) for i, t in enumerate(('Sit down.', 'Tell the front desk.', 'Do not hum along.', 'Somebody will call you.'))]; mid(d, 360, 474, 'County Health', font('thin', 22), (150, 196, 190)); put('hear', p)
     p, d = page('signin'); mid(d, 384, 12, 'PLEASE SIGN IN', font('sans', 34), INK); [d.text((x, 60), t, SEA, font('sans', 18)) for x, t in ((14, 'NAME'), (214, 'TIME'), (300, 'FOR'))]; names = ['J. Linden', 'O. Brandt', 'Teagan M.', 'E. Marlow', 'V. Stroud', 'S. Pell', 'H. Oakes', 'Mrs. Teague', 'R. Sayer', 'Pip', 'M. Oakes', 'June']
@@ -74,9 +82,7 @@ def paint(folder):
     for i in range(6): x = 36 + 63 * i; c = [(90, 160, 100), (130, 170, 90), (190, 180, 80), (210, 150, 70), (200, 110, 60), (170, 60, 50)][i]; d.ellipse((x - 27, 84, x + 27, 138), c, INK, 2); [d.ellipse((x + s * 9 - 3, 100, x + s * 9 + 3, 106), INK) for s in (-1, 1)]; d.arc((x - 14, 108, x + 14, 128), 20, 160, INK, 3); mid(d, 0, 148, str(i * 2), font('sans', 24), INK, x)      # they all smile
     mid(d, 384, 200, 'point to your face', font('pen', 28), INK); put('pain', p)
     p, d = page('keys', (190, 194, 188)); [(d.rounded_rectangle((8 + 37 * (i % 3), 10 + 42 * (i // 3), 38 + 37 * (i % 3), 44 + 42 * (i // 3)), 5, (120, 126, 126)), mid(d, 30, 14 + 42 * (i // 3), '123456789*0#'[i], font('sans', 20), INK, 8 + 37 * (i % 3))) for i in range(12)]; put('keys', p)
-    for k, sd, col in (('dirtA', 61, (.075, .078, .075)), ('dirtB', 62, (.055, .058, .056))):
-        n = 512; y, x = np.mgrid[0:n, 0:n] / (n / 2) - 1; g = np.exp(-(x / .52) ** 2 - (y / .52) ** 2) + .32 * noise(sd, .25, n); a = (np.random.default_rng(sd).random((n, n)) < np.clip(g - .4, 0, 1) * .3) | (noise(sd + 5, .018, n) > 1.4 - .6 * np.clip(g, 0, 1)); a &= np.hypot(x, y) < .97
-        c = srgb(flat(col, n) * (1 + .3 * noise(sd + 1, .05, n))[..., None]) * 255; im.paste(Image.fromarray(np.dstack([c, a * 255.]).clip(0, 255).astype(np.uint8), 'RGBA'), BOX[k][:2])
+    for k, sd, col in (('dirtA', 61, (.17, .175, .168)), ('dirtB', 62, (.15, .155, .15))): im.paste(grime(sd, col), BOX[k][:2])
     # a bare foot and a boot, wet, toes up
     q = Image.new('L', (80, 180), 0); d = ImageDraw.Draw(q); d.ellipse((14, 38, 66, 96), 255); d.polygon([(20, 70), (40, 80), (42, 130), (24, 130)], 255); d.ellipse((18, 118, 58, 172), 255); d.ellipse((46, 6, 68, 36), 255); [d.ellipse((x, y, x + w, y + w * 1.2), 255) for x, y, w in ((33, 10, 13), (21, 17, 12), (12, 26, 10), (5, 38, 9))]
     e = Image.new('L', (80, 180), 0); d = ImageDraw.Draw(e); d.ellipse((12, 4, 68, 94), 255); d.rectangle((20, 50, 60, 116), 255); d.rounded_rectangle((18, 118, 62, 174), 16, 255); [d.line((8, y, 72, y + 5), 0, 4) for y in range(14, 176, 13)]

@@ -12,7 +12,7 @@ from school_gym_signs import SPOT
 kit.GLOW.clear()
 NAME, EVENTS, OUT = 'school_gym', ['s_school'], (-18, -818, 1960, 818)
 L, W, H = 1800, 800, 720
-GLOWS = {'GymFlood': ((.80, .92, 1.0), 30.0), 'GymExit': ((1.0, .055, .03), 5.0), 'GymHeat': ((1.0, .24, .05), 5.0), 'GymLamp': ((1.0, .80, .52), 14.0), 'GymNight': ((.14, .24, .50), .20), 'GymLed': ((.2, 1.0, .35), 5.0)}
+GLOWS = {'GymFlood': ((.80, .92, 1.0), 30.0), 'GymExit': ((1.0, .055, .03), 5.0), 'GymHeat': ((1.0, .24, .05), 5.0), 'GymLamp': ((1.0, .80, .52), 14.0), 'GymNight': ((.12, .22, .48), .075), 'GymNightHigh': ((.10, .19, .46), .035), 'GymLed': ((.2, 1.0, .35), 5.0)}
 DARK, IRON, NAVY, CREAM, BLUE, GOLD, ALU = (.022, .021, .022), (.05, .05, .052), (.020, .034, .085), (.74, .74, .68), (.24, .36, .42), (.46, .27, .045), (.80, .82, .84)
 DOOR, EXIT, JAN, STAGE_ = (-90, 90), (1290, 1450), (-690, -598), (-470, 470, 104, 560)      # y of the way in; x of the side exit in the wall at -y; y of the janitor's door and of the stage, in the far wall
 st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
@@ -41,10 +41,15 @@ def shell():
     for p, q, e, f in ((JAN[0] - 6, JAN[0], 0, 216), (JAN[1], JAN[1] + 6, 0, 216), (JAN[0] - 6, JAN[1] + 6, 210, 216)): m.box((L - 3, p, e), (L + 15, q, f), 'Steel', F, .6)
     for p, q, e, f in ((EXIT[0] - 6, EXIT[0], 0, 219), (EXIT[1], EXIT[1] + 6, 0, 219), (EXIT[0] - 6, EXIT[1] + 6, 213, 219)): m.box((p, -W - 15, e), (q, -W + 3, f), 'Steel', F, .6)
     # high windows with wire before them, blue with night
+    def drift(w, x0, x1, y, s, z0, h):      # snow that lies against the glass, and frost over each pane
+        w.sheet(lambda u, v: (x0 + (x1 - x0) * u, y + s * (.2 + 2.2 * (1 - v) ** 2), z0 + 3 + h * v * (.62 + .24 * math.sin(7 * u + x0) + .14 * math.sin(17 * u + 2))), 28, 3, 'Snow', (.62, .68, .76), size=(x1 - x0, h))
+        for i in range(4):
+            a, b = x0 + (x1 - x0) * i / 4 + 2, x0 + (x1 - x0) * (i + 1) / 4 - 2; a, b = (a, b) if s > 0 else (b, a)
+            for z, e in ((z0 + 4, z0 + 66), (z0 + 70, z0 + 128)): w.card([(a, y + s * .5, z), (b, y + s * .5, z), (b, y + s * .5, e), (a, y + s * .5, e)], 'Frost')
     w = Model('Gym_HighWindows')
     for s in (-1, 1):
         for x0, x1, z0, z1 in CL:
-            y = s * (W + 9); w.box((x0, y - .6, z0), (x1, y + .6, z1), 'GymNight', bevel=0); w.box((x0 - 4, y + s * 1, z0 - 4), (x1 + 4, y + s * 11, z1 + 4), 'Plain', DARK, 0); [w.box((x0 + (x1 - x0) * i / 4 - 2, s * (W + 5) - 3, z0), (x0 + (x1 - x0) * i / 4 + 2, s * (W + 5) + 3, z1), 'Steel', (.5, .5, .5), .3) for i in range(5)]; [w.box((x0, s * (W + 5) - 3, z), (x1, s * (W + 5) + 3, z + 4), 'Steel', (.5, .5, .5), .3) for z in (z0, (z0 + z1) / 2, z1 - 4)]
+            y = s * (W + 9); w.box((x0, y - .6, z0), (x1, y + .6, (z0 + z1) / 2), 'GymNight', bevel=0); w.box((x0, y - .6, (z0 + z1) / 2), (x1, y + .6, z1), 'GymNightHigh', bevel=0); drift(w, x0, x1, y - s * .7, -s, z0, 13); w.box((x0 - 4, y + s * 1, z0 - 4), (x1 + 4, y + s * 11, z1 + 4), 'Plain', DARK, 0); [w.box((x0 + (x1 - x0) * i / 4 - 2, s * (W + 5) - 3, z0), (x0 + (x1 - x0) * i / 4 + 2, s * (W + 5) + 3, z1), 'Steel', (.5, .5, .5), .3) for i in range(5)]; [w.box((x0, s * (W + 5) - 3, z), (x1, s * (W + 5) + 3, z + 4), 'Steel', (.5, .5, .5), .3) for z in (z0, (z0 + z1) / 2, z1 - 4)]
             [w.tube([(x, s * (W - 2), z0 - 6), (x, s * (W - 2), z1 + 6)], .35, 'Steel', (.4, .4, .4), seg=4) for x in np.linspace(x0, x1, 16)]; [w.tube([(x0 - 4, s * (W - 2.6), z), (x1 + 4, s * (W - 2.6), z)], .35, 'Steel', (.4, .4, .4), seg=4) for z in np.linspace(z0, z1, 8)]
     return m
 def lines():
@@ -62,7 +67,7 @@ def lines():
 def doorleaf(name, w, h, tint, glass=True):
     """One leaf of a steel door, with a bar to push on the side of the room (+x). Zero is the hinge, it reaches to +y."""
     m = Model(name); m.box((-2.2, 0, 0), (2.2, w, h), 'Plain', tint, .5, along=2)
-    if glass: m.box((-2.5, w - 34, 130), (2.5, w - 14, 186), 'Plain', DARK, .4); m.box((-2.9, w - 31, 133), (2.9, w - 17, 183), 'GymNight', bevel=0); [m.tube([(3.1, w - 31, z), (3.1, w - 17, z)], .12, 'Steel', (.3, .3, .3), seg=3) for z in range(138, 183, 6)]
+    if glass: m.box((-2.5, w - 34, 130), (2.5, w - 14, 186), 'Plain', DARK, .4); m.box((-2.9, w - 31, 133), (2.9, w - 17, 158), 'GymNight', bevel=0); m.box((-2.9, w - 31, 158), (2.9, w - 17, 183), 'GymNightHigh', bevel=0); m.card([(3.0, w - 31, 133), (3.0, w - 17, 133), (3.0, w - 17, 183), (3.0, w - 31, 183)], 'Frost'); m.sheet(lambda u, v: (2.95 + .5 * (1 - v), w - 31 + 14 * u, 133 + 7 * v * (.6 + .3 * math.sin(5 * u + 1))), 8, 2, 'Snow', (.62, .68, .76), size=(14, 7)); [m.tube([(3.1, w - 31, z), (3.1, w - 17, z)], .12, 'Steel', (.3, .3, .3), seg=3) for z in range(138, 183, 6)]
     m.box((2.2, 4, 96), (5.4, w - 4, 104), 'Steel', (.6, .6, .6), .7); m.tube([(9, 6, 100), (9, w - 6, 100)], 1.7, 'Chrome', ALU, seg=10); [m.box((4, y - 3, 95), (10.6, y + 3, 105), 'Steel', (.4, .4, .4), .8) for y in (6, w - 6)]; m.box((2.2, 3, 2), (2.8, w - 3, 26), 'Steel', (.62, .62, .6), .2)
     for z in (24, 104, h - 24): m.tube([(2.6, -.6, z - 6), (2.6, -.6, z + 6)], 1.0, 'Steel', (.5, .5, .5), seg=8)
     m.box((2.2, w * .3, h - 13), (7, w * .3 + 26, h - 7), 'Steel', (.4, .4, .4), .8); shade(m, 0, lambda x, y, z: (.7 + .3 * min(1, z / 30))); return m
@@ -138,15 +143,31 @@ def flags():
 def under(name):
     """What a blanket falls on: a camp bed and a sleeper, the head towards -x and outside the blanket. For cottage.drape()."""
     m = Model('Under'); P_ = 'Plain'; m.box((-98, -37, 39), (98, 37, 45), P_, bevel=2)
-    if name == 'Gym_SideX':      # on the side, knees drawn up
-        for c, r in (((-44, -3, 60), (17, 12, 15.5)), ((-26, -4, 57), (20, 12, 15.5)), ((-6, -4, 55), (17, 11, 12.5)), ((12, -6, 57), (18, 13, 14))): m.ball(c, r, P_)
-        for y, z in ((0, 62), (-3, 51)): m.tube([(14, y - 3, z), (50, y + 21, z - 3)], [10.5, 7.6], P_, seg=12); m.ball((51, y + 21, z - 3), 7.6, P_); m.tube([(51, y + 21, z - 3), (80, y - 6, z - 6)], [7, 4.6], P_, seg=10); m.ball((84, y - 5, z - 6), (8, 5, 5.4), P_)
-        m.tube([(-44, 6, 68), (-24, 21, 56), (-46, 25, 50)], [6, 5, 4], P_, seg=10); return m, (150, 156), (21, 2), 3, 3.6
-    for c, r in (((-40, 0, 53), (18, 20, 11.5)), ((-22, 0, 53), (20, 17, 11)), ((0, 0, 51), (20, 16, 9.5)), ((14, 0, 51), (16, 17, 10))): m.ball(c, r, P_)      # on the back, one knee up
-    for s, k in ((-1, 71), (1, 53)): m.tube([(16, s * 9, 51), (50, s * 12, k)], [9.6, 7.2], P_, seg=12); m.ball((50, s * 12, k), 7.4, P_); m.tube([(50, s * 12, k), (80 if k < 60 else 70, s * 11, 48)], [6.6, 4.8], P_, seg=10); m.ball((86 if k < 60 else 74, s * 12, 52), (5, 5, 9.6), P_)
-    for s in (-1, 1): m.tube([(-44, s * 20, 52), (-20, s * 26, 48), (-4, s * 12, 60)], [5.6, 4.6, 4], P_, seg=10)
-    return m, (152, 160), (20, 0), -2, 3.6
-COVERS = ('Gym_SideX', 'Gym_BackXX')
+    if name == 'Gym_SideLow':      # on the side, knees drawn up a little: shoulder, waist, hip, knees, feet
+        for c, r in (((-44, -3, 57), (15, 13, 14)), ((-27, -4, 54), (19, 12, 12)), ((-10, -5, 53), (18, 12, 11.5)), ((4, -5, 55), (16, 13, 14))): m.ball(c, r, P_)
+        for y, z in ((0, 56), (-3, 50)): m.tube([(6, y - 3, z), (42, y + 17, z - 2)], [9.6, 6.8], P_, seg=12); m.ball((42, y + 17, z - 2), 7, P_); m.tube([(42, y + 17, z - 2), (74, y - 2, z - 4)], [6.6, 4.4], P_, seg=10); m.ball((79, y - 1, z - 3), (8.5, 5, 5), P_)
+        m.tube([(-44, 8, 62), (-26, 19, 54), (-46, 23, 50)], [5.6, 4.6, 4], P_, seg=10); return m, (150, 150), (22, 2), 2, 3.6
+    for c, r in (((-40, 0, 51), (18, 20, 12)), ((-20, 0, 50), (21, 17, 11.5)), ((2, 0, 49.6), (19, 17, 10.5))): m.ball(c, r, P_)      # on the back, the feet up, one knee a little bent
+    for s, k in ((-1, 57), (1, 51)): m.tube([(8, s * 9, 50), (46, s * 12, k)], [9, 6.8], P_, seg=12); m.ball((46, s * 12, k), 7, P_); m.tube([(46, s * 12, k), (82, s * 10, 49)], [6.6, 4.8], P_, seg=10); m.ball((87, s * 12, 53), (5, 4.6, 9), P_)
+    for s in (-1, 1): m.tube([(-44, s * 20, 51), (-20, s * 25, 48), (-4, s * 13, 56)], [5.6, 4.6, 4], P_, seg=10)
+    return m, (156, 152), (22, 0), -2, 3.6
+def tucked(G_, s):
+    """One long side pushed in under the bed's edge, s: which. The other one hangs."""
+    G_ = G_.copy(); n = len(G_); rows = range(n // 2, n) if s * (G_[-1, 0, 1] - G_[0, 0, 1]) > 0 else range(n // 2, -1, -1)
+    for i in range(G_.shape[1]):
+        d = None; last = None
+        for j in rows:
+            p = G_[j, i].copy()
+            if d is None and s * p[1] > 37.0: d = 0.
+            elif d is not None: d += float(np.linalg.norm(p - last))
+            last = p
+            if d is not None: e = min(d, 17.); G_[j, i] = (p[0] if e < 17 else G_[j, i][0], s * (38.8 if e < 5.5 else 38.8 - (e - 5.5)), 44.6 - e + .5 * math.sin(p[0] * .31) if e < 5.5 else 39.1 - .02 * j)
+    return G_
+def settle(G_, side):
+    """Wool sinks into the hollows of a sleeper: beside the body, at the waist, between knees and feet."""
+    G_ = G_.copy(); x, y, z = G_[..., 0], G_[..., 1], G_[..., 2]; t = np.clip((np.abs(y) - 11) / 26, 0, 1); d = lambda c, w: np.exp(-((x - c) / w) ** 2)
+    g = (1 - .50 * np.sin(math.pi * t)) * (1 - (.30 * d(-21, 11) + .26 * d(62, 9) if side else .16 * d(-16, 12) + .24 * d(24, 11) + .30 * d(66, 11))); G_[..., 2] = np.where(z > 45.5, 45.5 + (z - 45.5) * g, z); return G_
+COVERS = ('Gym_SideLow', 'Gym_BackLow')
 def covers():
     for n in COVERS:
         if not os.path.exists(WORK + 'cloth/%s.npy' % n): subprocess.run([sys.executable, os.path.abspath(__file__), 'drape', n], check=True)
@@ -168,10 +189,10 @@ def beds():
         m = Model('Gym_Folded%d' % k); r = random.Random(k + 3); m.at((-66, 0, 42.6), (0, 0, r.uniform(-4, 4)))
         for i in range(4): e = r.uniform(-.8, .8); m.extrude([(-17 + e, .3 + 2.9 * i), (14 + e, .2 + 2.9 * i)] + [(14 + e + 1.6 * math.sin(q), 1.6 + 2.9 * i - 1.4 * math.cos(q)) for q in np.linspace(.3, 2.8, 5)] + [(14 + e, 3.0 + 2.9 * i), (-17 + e, 2.9 + 2.9 * i)], 1, -25, 25, 'Wool', tuple(q * (1, .94, 1.04, .98)[i] for q in t), smooth=True, cuts=4, bend=lambda v, i=i: (v[0], v[1], v[2] + .5 * math.sin(v[1] * .11 + i) + .35 * math.sin(v[0] * .2)))
         m.box((-16, 12, 11.9), (15.4, 15, 12.5), 'Wool', c2, .2); m.at(); pillow(m, (-66 + r.uniform(-2, 2), r.uniform(-2, 2), 53.4), r.uniform(-9, 9), seed=k)
-    for k, (key, t, hat, tilt) in enumerate((('Gym_SideX', (.24, .25, .27), (.30, .05, .045), 0), ('Gym_BackXX', (.09, .14, .25), (.07, .075, .08), 0), ('Gym_SideX', (.38, .32, .23), (.10, .16, .13), 1), ('Gym_BackXX', (.26, .10, .08), (.16, .13, .10), 1))):
-        m = Model('Gym_Sleeper%d' % k); cot(m, GREEN, .4); G_ = cottage.finer(np.load(WORK + 'cloth/%s.npy' % key), 1.0, 2); nv, nu = G_.shape[0] - 1, G_.shape[1] - 1; G_[..., 2] = np.maximum(G_[..., 2] + .3, .5); f = lambda u, v: tuple(G_[int(round(v * nv)), int(round(u * nu))]); n0 = len(m.bm.faces); m.sheet(f, nu, nv, 'Wool', t, size=(150, 156))
+    for k, (key, t, hat, tilt) in enumerate((('Gym_SideLow', (.24, .25, .27), (.30, .05, .045), 0), ('Gym_BackLow', (.09, .14, .25), (.07, .075, .08), 0), ('Gym_SideLow', (.38, .32, .23), (.10, .16, .13), 1), ('Gym_BackLow', (.26, .10, .08), (.16, .13, .10), 1))):
+        m = Model('Gym_Sleeper%d' % k); cot(m, GREEN, .4); G_ = tucked(settle(cottage.finer(np.load(WORK + 'cloth/%s.npy' % key), 1.0, 5), key == 'Gym_SideLow'), 1 if k < 2 else -1); nv, nu = G_.shape[0] - 1, G_.shape[1] - 1; G_[..., 2] = np.maximum(G_[..., 2] + .3, .5); f = lambda u, v: tuple(G_[int(round(v * nv)), int(round(u * nu))]); n0 = len(m.bm.faces); m.sheet(f, nu, nv, 'Wool', t, size=(150, 156))
         E = [f(i / nu, 0) for i in range(nu)] + [f(1, j / nv) for j in range(nv)] + [f(1 - i / nu, 1) for i in range(nu)] + [f(0, 1 - j / nv) for j in range(nv)]; m.tube(E, .55, 'Wool', tuple(.7 * q for q in t), seg=4, closed=True); shade(m, n0, lambda x, y, z: .72 + .28 * min(1, max(0, z - 6) / 34))
-        side = key == 'Gym_SideX'; hx, hy, hz = (-72, 0, 56.6) if side else (-73, 0, 58); pillow(m, (-77, 0, 43.4), 3 * (-1) ** k, dent=4.4, seed=k); SK = ((.42, .27, .20), (.30, .19, .13), (.20, .12, .085), (.46, .32, .25))[k]
+        side = key == 'Gym_SideLow'; hx, hy, hz = (-72, 0, 56.6) if side else (-73, 0, 58); pillow(m, (-77, 0, 43.4), 3 * (-1) ** k, dent=4.4, seed=k); SK = ((.42, .27, .20), (.30, .19, .13), (.20, .12, .085), (.46, .32, .25))[k]
         # a head: turned away or a cap down to the eyes, the blanket up to the chin
         m.at((hx, hy, hz), (0, 0, 0)); m.ball((0, 0, 0), (11.6, 9.0 if side else 8.2, 8.2 if side else 9.4), 'Plain', SK, seg=18, rings=12)
         if side: m.ball((3.0, 8.4, -.6), (2.0, 1.6, 1.5), 'Plain', SK, seg=8, rings=6); m.ball((1.4, .5, 8.0), (3.0, 1.9, .8), 'Plain', SK, seg=9, rings=6)

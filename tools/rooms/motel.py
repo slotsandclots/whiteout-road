@@ -21,10 +21,34 @@ def flat_card(m, x, y, z, w, h, k, yaw=0):
     """A paper that lies on something, read by whoever looks to +x (yaw 0). x, y: its middle."""
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); q = lambda a, b: (x + a * c - b * s, y + a * s + b * c, z); SP(m, [q(-h / 2, -w / 2), q(-h / 2, w / 2), q(h / 2, w / 2), q(h / 2, -w / 2)], k)
 
+def worn(m, lanes, seed=1):
+    """Darkens the floor that m has just begun with, softly, where people walk: into the colour of its corners, so it has no edge.
+    lanes: (points, half width, how much of the light is left in the middle). depot.py and hardware.py use it too."""
+    r = np.random.default_rng(seed); p = r.uniform(0, 6.3, 6)
+    for f in m.bm.faces:
+        for l in f.loops:
+            c = l.vert.co; x, y = c.x, c.y; k = 1.0
+            for P, w, dark in lanes:
+                d = 1e9
+                for a, b in zip(P, P[1:]): q = max(0, min(1, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 + 1e-9))); d = min(d, math.hypot(x - a[0] - q * (b[0] - a[0]), y - a[1] - q * (b[1] - a[1])))
+                k *= 1 - (1 - dark) * math.exp(-(d / (w * (1 + .16 * math.sin(x * .031 + p[0]) + .12 * math.sin(y * .043 + p[1]) + .08 * math.sin((x + y) * .09 + p[2])))) ** 2)
+            t = l[m.col]; l[m.col] = (t[0] * k, t[1] * k, t[2] * k, 1)
+def cardreader(name):
+    """A card reader on its charging foot, dead. Zero under its middle, its keys to -x."""
+    m = Model(name); G, S = (.040, .042, .046), (.24, .25, .26); m.box((-5, -4.6, 0), (7, 4.6, 1.8), 'Plain', G, .7, seg=3); m.at((0, 0, 3.0), (0, 24, 0)); m.box((-8.6, -3.9, 0), (8.6, 3.9, 2.6), 'Plain', G, 1.1, seg=3); m.box((1.2, -3.1, 2.5), (7.4, 3.1, 2.8), 'Glass', bevel=0); m.box((1.0, -3.2, 2.45), (7.6, 3.2, 2.62), 'Plain', (.012, .014, .016), .1)
+    for i in range(4):
+        for j in range(3): m.box((-6.9 + 1.75 * i, -2.8 + 2.0 * j, 2.4), (-5.6 + 1.75 * i, -1.2 + 2.0 * j, 3.0), 'Plain', S if i else ((.30, .03, .02), (.40, .30, .04), (.05, .22, .07))[j], .25)
+    m.box((-9.2, -2.9, .9), (-8.4, 2.9, 1.4), 'Plain', DARK, .1); m.at(); m.tube(curve([(6.8, 0, 1), (10, 1, .5), (14, 4, .4), (17, 5, .4), (19, 5, -3)], 4), .28, 'Plain', DARK, seg=5); return m
+def screen(name):
+    """A flat screen on its foot and a keyboard before it, both dead. Zero under the foot, the glass to -x."""
+    m = Model(name); G = (.034, .035, .038); m.box((-9, -11, 0), (9, 11, 1.2), 'Plain', G, .5, seg=3); m.box((2, -2.6, 1), (5, 2.6, 14), 'Plain', G, .6); m.at((1, 0, 7), (0, -5, 0)); m.box((-2.2, -22, 0), (1.8, 22, 26), 'Plain', G, .8, seg=3); m.box((-2.35, -20.8, 2.6), (-2.1, 20.8, 24.8), 'Plain', (.010, .012, .015), .05); m.box((-2.6, -20.8, 2.6), (-2.45, 20.8, 24.8), 'Glass', bevel=0); m.box((1.6, -12, 5), (4.4, 12, 19), 'Plain', G, 1.2)
+    m.at((-19, 2, 0), (0, 0, 5)); m.box((-7, -21, .3), (7, 21, 1.6), 'Plain', G, .5, seg=3); [m.box((5.2 - 2.35 * i - 1.0, -20 + 2.24 * j, 1.5), (5.2 - 2.35 * i + 1.0, -18.1 + 2.24 * j, 2.4), 'Plain', (.085, .087, .09), .25, seg=1) for i in range(5) for j in range(18) if not (i == 4 and 4 < j < 11)]; m.box((-5.2, -8.7, 1.5), (-3.2, 4.4, 2.4), 'Plain', (.085, .087, .09), .25, seg=1); m.at(); m.tube(curve([(4, 3, 9), (10, 5, 5), (15, 8, .6), (18, 9, -4)], 4), .35, 'Plain', DARK, seg=5); return m
+
 # ---------------------------------------------------------------- the room
 def shell():
     m = Model('Motel_Shell'); P = 'Motelpanel'
-    m.sheet(lambda u, v: (-14 + u * (L + 28), -W + v * 2 * W, 0), 14, 12, 'Motelcarpet', size=(L + 28, 2 * W), smooth=False, shift=(0, 0))
+    m.sheet(lambda u, v: (-14 + u * (L + 28), -W + v * 2 * W, 0), 52, 42, 'Motelcarpet', size=(L + 28, 2 * W), smooth=False, shift=(0, 0))
+    worn(m, [([(-10, -168), (110, -150), (260, -70), (440, -10)], 52, .50), ([(430, -90), (440, 60), (436, 240)], 34, .62), ([(300, -80), (520, -120), (700, -145)], 34, .68), ([(150, -80), (170, 60), (200, 200)], 36, .74)])
     wall(m, 0, -T, 0, -W - T, W + T, H + 4, [FRONT, WIN], P); wall(m, 0, L, L + T, -W - T, W + T, H + 4, [BACK], P)
     for s in (-1, 1):
         a, b = (-W - T, -W) if s < 0 else (W, W + T); wall(m, 1, a, b, 0, L, H + 4, [], P, bands=[(0, 112, P, (1, 1, 1)), (112, 999, 'Plaster', MUSTARD)])
@@ -175,7 +199,7 @@ def counter():
     b = Model('Motel_Cabinet'); b.box((656, 8, 6), (L - 2, 288, 74), 'Wood', (.75, .7, .62), .5, along=1); b.box((662, 12, 0), (L - 2, 284, 6), 'Plain', DARK, .2); b.box((651, 4, 74), (L - .5, 292, 78), 'Formica', (.55, .44, .33), 1, along=1)
     for i in range(6): y = 10 + 46 * i; b.box((654.4, y, 9), (657, y + 44, 71), 'Wood', (.88, .82, .74), .7, along=2); q = y + (39 if i % 2 == 0 else 5); b.tube([(654.6, q, 50), (652.4, q, 50), (652.4, q, 60), (654.6, q, 60)], .45, 'Chrome', BRASS, seg=6)
     for i, (y, w, c) in enumerate(((40, 30, (.10, .03, .025)), (41, 28, (.04, .06, .09)), (39, 31, (.22, .19, .12)))): b.at((676, y, 78 + 4 * i), (0, 0, (4, -7, 2)[i])); b.box((-11, -w / 2, 0), (11, w / 2, 3.9), 'Plain', c, .4)
-    b.at((672, 88, 78)); b.lathe([[3.2, 0], [3.8, .4], [4.1, 9], [3.9, 9.2], [3.5, 1], [.1, .9]], 'Plain', IVORY, seg=20, cap=False); b.lathe([[3.8, 5], [.1, 5]], 'Plain', (.02, .01, .006), seg=16, cap=False); b.at((674, 150, 78), (0, 0, 6)); b.box((-14, -20, 0), (14, 20, 14), 'Carton', bevel=.4); b.at()
+    b.at((672, 88, 78)); b.lathe([[3.2, 0], [3.8, .4], [4.1, 9], [3.9, 9.2], [3.5, 1], [.1, .9]], 'Plain', IVORY, seg=20, cap=False); b.lathe([[3.8, 5], [.1, 5]], 'Plain', (.02, .01, .006), seg=16, cap=False); b.at((676, 203, 78), (0, 0, 6)); b.box((-14, -18, 0), (14, 18, 14), 'Carton', bevel=.4); b.at()
     s = Model('Motel_Stool'); s.lathe([[20, 0], [20, 1.5], [17, 3], [4, 6], [2.6, 9], [2.6, 58]], 'Chrome', seg=22); s.tube([(16 * math.cos(q), 16 * math.sin(q), 24) for q in np.linspace(0, 6.283, 25)[:-1]], .9, 'Chrome', closed=True, seg=6); [s.tube([(2, 0, 24), (16 * math.cos(q), 16 * math.sin(q), 24)], .6, 'Chrome', seg=6) for q in (0, 2.1, 4.2)]; s.lathe([[17, 58], [18, 59], [18.6, 63], [17.6, 66], [12, 67.2], [.1, 66.4]], 'Plain', TEAL, seg=26)
 
 def keyboard():
@@ -348,7 +372,7 @@ def build():
     for i, (y, *_) in enumerate(CLOCKS): place('Motel_Clock', (L - .2, y, 230), 0, 'clock%d' % (i + 1))
     place('Motel_Keys', id='keys')
     place('Motel_Lantern', (494, 74, CZ), 25, 'lantern'); place('Motel_Book', (480, -14, CZ), -4, 'guest_book'); place('Motel_Bell', (476, 38, CZ), 0, 'bell'); place('Motel_Ring', (498, 32, CZ), 8); place('Motel_Cards', (506, 118, CZ), 3); place('Motel_Phone', (500, 170, CZ), -8, 'phone'); place('Motel_Tray', (486, 226, CZ), 4, 'glasses'); place('Motel_Buckets', (502, 274, CZ), 0); place('Motel_Slip', (472, 192, CZ), 24)
-    place('Motel_Radio', (680, 244, 78), 8, 'radio'); place('Motel_Clip', (L, 254, 168), 0)
+    place('Motel_Radio', (680, 250, 78), 8, 'radio'); screen('Motel_Screen'); place('Motel_Screen', (684, 150, 78), 4, 'screen'); cardreader('Motel_CardReader'); place('Motel_CardReader', (668, 110, 78), -14, 'card_reader'); place('Motel_Clip', (L, 254, 168), 0)
     b = Model('Motel_Papers'); b.box((L - 1.6, -80, 140), (L, -34, 176), 'Wood', (.8, .74, .66), .4, along=1); back_card(b, L - 1.75, -78, 142, 42, 32, 'plan')       # the plan beside the door
     y = W - .3; SP(b, [(566, y, 142), (532, y, 142), (532, y, 188), (566, y, 188)], 'calendar'); b.box((456, W - 2, 142), (412, W, 192), 'Wood', (.7, .65, .6), .5); SP(b, [(454, W - 2.2, 144), (414, W - 2.2, 144), (414, W - 2.2, 190), (454, W - 2.2, 190)], 'rates')
     b.box((L - 1, -90, 100), (L, -83, 111), 'Plain', IVORY, .3); b.box((L - 2.2, -87.2, 104), (L - .8, -85.8, 107), 'Plain', IVORY, .2); place('Motel_Papers')
@@ -362,13 +386,13 @@ def turned(p, yaw, o): c, s = math.cos(math.radians(yaw)), math.sin(math.radians
 
 WARM, COLD = (1, .70, .40), (.42, .58, 1)
 # the lantern is the only warm thing; it gives out before the corners. The side of the window belongs to the night
-GAME_LIGHTS = [light((490, 70, 146), 20, 520, WARM, .3, True), light((345, -80, 172), 4.8, 330, (.90, .90, .92), .1), light((150, -50, 182), 6, 330, (.94, .94, 1), .1),
+GAME_LIGHTS = [light((490, 70, 146), 20, 520, WARM, .3, True), light((345, -80, 172), 4.8, 330, (.90, .90, .92), .1), light((170, 10, 185), 6.5, 340, (.94, .94, 1), .1), light((560, -108, 176), 6.5, 270, (1, .80, .58), .05),       # the last one: whoever stands beside the door marked PRIVATE
                light((640, 118, 222), 1.6, 170, (1, .78, .52), .05), light((590, -170, 196), 3.6, 300, (.50, .66, 1), .1), light((-110, 130, 175), 110, 950, COLD, .5, True, to=(300, 60, 20), cone=50),
                light((-90, -170, 190), 60, 700, COLD, .4, True, to=(190, -165, 0), cone=30), light((56, 40, 205), 5, 360, COLD, .1), light((800, -150, 190), 3.0, 260, (.55, .66, 1), .1)]
-STAGE = {'on': True, 'origin': [0, 660000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [205, -30],
-         'spots': [{'at': p} for p in ([172, 86], [130, -170], [120, 12], [262, -168], [70, 62], [245, 128], [300, 70], [66, -36])],
-         'shots': [{'from': [34, 262, 152], 'look': [600, -132, 128], 'fov': 67}, {'from': [396, -34, 158], 'look': [600, 62, 112], 'fov': 58}, {'from': [440, -18, 148], 'look': [120, -72, 146], 'fov': 66}, {'from': [330, -282, 150], 'look': [612, -62, 138], 'fov': 66}],
+STAGE = {'on': True, 'origin': [0, 660000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [161, -98],
+         'spots': [{'at': p} for p in ([171, 6], [82, -56], [101, -190], [211, -196], [123, 73], [55, 30], [262, -262], [160, -262])],
+         'shots': [{'from': [60, 246, 177], 'look': [600, -96, 138], 'fov': 66}, {'from': [396, -34, 158], 'look': [600, 62, 112], 'fov': 58}, {'from': [440, -18, 148], 'look': [120, -72, 146], 'fov': 66}, {'from': [330, -282, 150], 'look': [612, -62, 138], 'fov': 66}],
          'trees': {'seed': 66, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1214, 1810, 1214]], 'clear': []}, 'dry': [[-14, -314, -20, 910, 314, 300]], 'sound': {'wind': .35}}
-EXTRA = [((418, -98), 172, None)]
+EXTRA = [((632, -64), 176, None)]
 SHOTS = {'gap': ((190, -120, 150), (0, -165, 100), 62, .5), 'near_clocks': ((520, 125, 165), (700, 125, 232), 64, .7), 'near_keys': ((612, 96, 152), (700, 112, 138), 60, .7), 'near_counter': ((420, 60, 150), (500, 20, 106), 62, .5), 'near_book': ((452, -14, 150), (482, -12, 105), 50, .5), 'near_window': ((190, 60, 150), (0, 130, 130), 62, 1.2), 'near_lobby': ((250, 60, 150), (230, 290, 90), 70, 1.2), 'near_wall': ((330, -60, 150), (330, -290, 100), 74, 1.2), 'near_trolley': ((500, -110, 145), (550, -270, 90), 66, 1.2), 'ceil': ((60, 0, 120), (500, 40, 250), 70, 1.2), 'near_door': ((250, -150, 150), (0, -170, 105), 56, 1.2), 'near_tv': ((330, 170, 130), (410, 256, 80), 50, 1.2), 'near_back': ((560, -110, 150), (720, -140, 120), 62, 1.2), 'behind': ((680, 60, 150), (440, 130, 90), 74, 1.2)}
 run(globals())

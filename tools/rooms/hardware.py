@@ -1,10 +1,11 @@
 """Tarrant & Lund, hardware, in a small town. x 0 (street door, two shop windows) to 1100 (stock room door), y -330 to 330, z up; centimetres.
 The counter and its wall of drawers stand at -y, two aisles of high shelves at +y. python hardware.py look cam0,near_chimes
 What happened: every wind chime sold this winter came back, and there was no wind. They lie on the counter wrapped in cloth, so that they make
-no sound: thirteen of them, and a fourteenth cloth that is open and empty. The bell of the street door has a rag round its clapper too."""
+no sound: thirteen of them, and a fourteenth cloth that is open and empty: its chimes hang over it. The bell of the street door has a rag round its clapper too."""
 from stopkit import *
 from hardware_signs import SPOT
 from garage import prints
+from motel import worn, cardreader
 from garage_signs import spanner, hammer, driver, pliers
 NAME, EVENTS, OUT = 'hardware', ['p_hardware_*'], (-14, -344, 1420, 344)
 GLOWS = {'StoreFlame': ((1.0, .54, .19), 16.0)}
@@ -21,7 +22,7 @@ def paper(m, x, y, z, w, h, key, face, tilt=0):
 # ---------------------------------------------------------------- the building
 def shell():
     m = Model('Store_Shell'); band = [(0, 96, 'Bead', GREEN), (96, 999, 'Paint', CREAM)]; T = 'Wood', (1, .95, .9)
-    m.sheet(lambda u, v: (-14 + u * (L + 28), -W + v * 2 * W, 0), 20, 14, 'Planks', (.86, .84, .82), size=(L + 28, 2 * W), smooth=False, shift=(0, 0))
+    m.sheet(lambda u, v: (-14 + u * (L + 28), -W + v * 2 * W, 0), 60, 36, 'Planks', (.86, .84, .82), size=(L + 28, 2 * W), smooth=False, shift=(0, 0)); worn(m, [([(0, 0), (190, -10), (420, -105), (860, -108), (1090, -78)], 44, .52), ([(250, -30), (380, 100), (640, 104), (940, 105), (1040, 0)], 34, .66), ([(380, 120), (400, 250), (960, 256)], 30, .72)], 4)
     wall(m, 0, -14, 0, -W, W, H, [(-57, 57, 0, 220), *[(a, b, 60, 240) for a, b in WIN]], 'Bead', bands=band); wall(m, 0, L, L + 14, -W, W, H, [(*STOCK, 0, 208)], 'Bead', bands=band)
     for a, b in ((-W - 14, -W), (W, W + 14)): wall(m, 1, a, b, 0, L, H, [], 'Bead', bands=band)
     for s in (-1, 1): m.box((0, s * W, 0), (L, s * (W - 2.2), 16), *T, bevel=.8, along=0); m.box((0, s * W, 93), (L, s * (W - 3), 98), *T, bevel=1, along=0); m.extrude([(s * W, H), (s * (W - 14), H), (s * (W - 13), H - 4), (s * (W - 6), H - 8), (s * (W - 3.5), H - 15), (s * W, H - 16)], 0, 0, L, 'Enamel', (.66, .63, .54))
@@ -84,7 +85,7 @@ def lamps_():
     m = Model('Store_Globe'); m.lathe([[7, 92], [7.4, 91], [5, 88], [1.4, 86]], *BRASS, seg=20); m.tube([(0, 0, 18), (0, 0, 88)], .9, *BRASS); m.lathe([[5.6, 13], [6.2, 14], [5.4, 17], [2, 19]], *BRASS, seg=20); m.lathe([[.1, -14], [7, -13], [14, -8], [17, 0], [15, 7], [9, 11], [5.6, 13.6]], 'Plain', (.42, .40, .35), seg=28, cap=False)
 def floor_():
     m = Model('Store_Marks'); r = random.Random(5)
-    for x, y, s, a in ((130, 0, 190, 20), (300, -70, 170, 140), (560, -90, 150, 60), (1010, -80, 130, 200)): flat_(m, x, y, .16 + .02 * (x % 7), s, s * .8, 'dirt', a)
+    for x, y, s, a in ((130, -6, 170, 8), (330, -78, 150, -24)): flat_(m, x, y, .16 + .02 * (x % 7), s, s * .8, 'dirt', a)
     for i in range(11): x = 60 + 34 * i; y = -4 - 9.2 * i + (9 if i % 2 else -9); flat_(m, x, y, .5 + .02 * i, 13, 30, 'foot', -15 + (6 if i % 2 else -6) + r.uniform(-5, 5), i % 2 == 0)
     s = Model('Store_Snow'); q = np.random.default_rng(3); ph = q.uniform(0, 6.3, 6)
     def f(u, v): a = 2 * v - 1; reach = 64 + 18 * math.sin(3 * a + ph[0]) + 9 * math.sin(9 * a + ph[1]); x = 3 + reach * u; y = a * (52 + 14 * u); return (x, y, 2.4 * (1 - u) ** 1.4 * (.4 + abs(a)) + .5 + .5 * math.sin(x * .3 + y * .13) * math.sin(y * .24) * u ** .5 - 1.6 * u ** 3 - 3 * max(0, abs(a) - .82))
@@ -131,28 +132,34 @@ def drawers():
     m = Model('Store_Ladder')       # hangs on that rail; zero under the rail
     for s in (-1, 1): m.tube([(s * 20, 42, 5), (s * 19, 0, 252)], 2.1, 'Pine', (.75, .55, .36), seg=6); m.tube([(s * 19, .6, 250), (s * 19, -3.6, 251), (s * 19, -3, 246)], .7, *IRON, seg=6); m.tube([(s * 19 - 1, -2.6, 249.4), (s * 19 + 1, -2.6, 249.4)], 2.2, *IRON, seg=12); m.tube([(s * 20 - 1.3, 42, 3.4), (s * 20 + 1.3, 42, 3.4)], 3.4, *IRON, seg=14)
     [m.box((-19, 42 - 42 * z / 252 - 5, z - 1.1), (19, 42 - 42 * z / 252 + 5, z + 1.1), 'Pine', (.70, .52, .34), .5, along=0) for z in range(32, 250, 29)]
+CHIME = ((5, 1.05, (.54, .60, .67)), (6, .88, (.38, .43, .49)), (5, 1.05, (.60, .62, .62)))        # how many tubes, how thick, their metal: always bright, never red
 def chimes():
-    """Wind chimes laid flat and wrapped round the middle, so that the tubes cannot touch: three kinds. Zero on the counter; the ring and the wooden
-    disc they hung by to -y, the open ends of the tubes, the striker and the sail to +y."""
-    cl = (('Canvas', (.62, .58, .49)), ('Canvas', (.25, .31, .38)), ('Canvas', (.48, .20, .15))); W0, W1 = ('Wood', (1.0, .95, .85)), ('Pine', (.52, .42, .30)); STR = 'Canvas', (.55, .43, .28)
+    """Wind chimes laid flat, the tubes side by side from the longest to the shortest, a cloth round the middle so that they cannot touch: three kinds.
+    Zero on the counter; the wooden disc they hung by to -y, the open ends of the tubes, the striker and the sail to +y. A fourth still hangs, unwrapped."""
+    cl = (('Canvas', (.62, .58, .49)), ('Canvas', (.25, .31, .38)), ('Canvas', (.40, .42, .36))); W0, W1 = ('Wood', (1.0, .95, .85)), ('Pine', (.52, .42, .30)); STR = 'Canvas', (.55, .43, .28)
     for k in range(3):
-        m = Model('Store_Chime%d' % k); r = random.Random(20 + k); q = (1.25, 1.1, 1.4)[k]; metal = ((.56, .58, .60), (.46, .49, .52), (.46, .20, .085))[k]; wood = (W1, W0, W1)[k]; ph = [r.uniform(0, 6.3) for _ in range(4)]
-        T = [(-2.25 * q, q), (0, q), (2.25 * q, q), (-1.15 * q, 2.95 * q), (1.15 * q, 2.95 * q), *([(0, 4.8 * q)] if k == 1 else [])]; ends = [(14, 5, 10.5, 7.5, 12.5, 9)[(i * 2 + k) % 6] for i in range(len(T))]; zc = 5.3
-        for i, (x, z) in enumerate(T):
-            e, b = ends[i], -14.5 + r.uniform(-.8, .8); m.tube([(x, b, z + .05), (x, e, z + .05)], q, 'Enamel', metal, seg=12); m.tube([(x, e - .02, z + .05), (x, e + .05, z + .05)], q * .80, 'Plain', DARK, seg=12); m.tube([(x - q * 1.02, b + 2, z + .05), (x + q * 1.02, b + 2, z + .05)], .18, 'Plain', DARK, seg=5); a = 1.257 * i + .4; m.tube(curve([(x, b + 1.8, z + q), (x * .9, b - 1.6, z + q * .6), (3.6 * math.cos(a), -19.4, zc + 3.6 * math.sin(a))], 3), .17, *STR, seg=4)
-        m.at((0, -20.4, zc), (90 - 8, 0, 0)); m.lathe([[4.7, -.8], [5.2, -.5], [5.2, .5], [4.7, .8]], *wood, seg=26); m.at()        # the disc everything hangs from, leaning on its edge
-        m.tube(curve([(0, -21, zc + 1), (.6, -23.4, 2.6), (.3, -24.8, .5)], 3), .17, *STR, seg=4); m.tube([(.3 + 1.6 * math.cos(t), -26 + 1.6 * math.sin(t), .4) for t in np.linspace(0, 6.283, 15)[:-1]], .24, *BRASS, closed=True, seg=5)
-        rx, rz = 3.75 * q, (2.5 if k != 1 else 3.3) * q; y0, y1 = -12, 2.5
+        m = Model('Store_Chime%d' % k); r = random.Random(20 + k); n, q, metal = CHIME[k]; wood = (W1, W0, W1)[k]; ph = [r.uniform(0, 6.3) for _ in range(4)]; p = 2.62 * q; s = 1 if k % 2 else -1; X = [s * p * (i - (n - 1) / 2) for i in range(n)]; zc = 5.3
+        for i, x in enumerate(X):         # each a good hand shorter than its neighbour
+            b = -13.6 + r.uniform(-.5, .5); e = 19.0 - (20.0 / n) * i + r.uniform(-.5, .5); w = r.uniform(-.022, .022); u = lambda y: x + w * (y - b); m.tube([(u(b), b, q + .05), (u(e), e, q + .05)], q, 'Enamel', metal, seg=14); [m.tube([(u(y), y + d, q + .05), (u(y), y + d * 2, q + .05)], q * .80, 'Plain', DARK, seg=14) for y, d in ((b, -.01), (e, .01))]
+            m.tube([(u(b + 1.8) - q * 1.02, b + 1.8, q + .1), (u(b + 1.8) + q * 1.02, b + 1.8, q + .1)], .2, 'Plain', DARK, seg=5); a = math.pi * (.08 + .84 * i / (n - 1)); m.tube(curve([(u(b + 1.8) - q * .9, b + 1.8, q * 1.6), (u(b) * .96, b - 1.8, q * 1.3), (-s * 4.0 * math.cos(a), -20.2, 1.6 + 5.6 * math.sin(a))], 3), .15, *STR, seg=4)
+        m.at((0, -21.2, zc), (90 - 8, 0, 0)); m.lathe([[4.7, -.7], [5.2, -.4], [5.2, .4], [4.7, .7]], *wood, seg=26); m.at()        # the disc everything hangs from, leaning on its edge
+        m.tube(curve([(0, -21.8, zc + 1), (.6, -24.0, 2.6), (.3, -25.4, .5)], 3), .17, *STR, seg=4); m.tube([(.3 + 1.6 * math.cos(t), -26.8 + 1.6 * math.sin(t), .4) for t in np.linspace(0, 6.283, 15)[:-1]], .24, *BRASS, closed=True, seg=5)
+        rx, rz, zt = abs(X[0]) + q + .55, .42, 2 * q + .1; y0, y1 = -9.5, -1.0        # the cloth lies over the row like a sleeve: flat, it dips between the tubes
         def f(u, v, o=0):
-            t = 2 * math.pi * u; y = y0 + (y1 - y0) * v; tie = math.exp(-((v - .27) / .05) ** 2) + math.exp(-((v - .76) / .05) ** 2); lip = max(0, abs(2 * v - 1) - .82) * 3; p = 1.06 - .10 * tie + .13 * lip + .035 * math.sin(6 * t + ph[0] + 3 * v) + .03 * math.sin(11 * t + ph[1] - 5 * v) * (1 + 2 * lip) + .03 * math.sin(3 * t + 12 * v + ph[2]) + o; c, s = math.cos(t), math.sin(t)
-            return (rx * p * abs(c) ** .86 * (1 if c > 0 else -1), y + (.5 * math.sin(3 * t + ph[3]) + .3 * math.sin(8 * t)) * (abs(2 * v - 1) > .97), max(.18, rz * 1.06 + rz * p * abs(s) ** .9 * (1 if s > 0 else -1)))
-        m.sheet(f, 44, 22, *cl[k], size=(30, 15)); m.sheet(lambda u, v: f(.09 + .22 * v * (1 + .1 * math.sin(9 * u)), .03 + .94 * u, .05 + .05 * (v > .9)), 18, 5, *cl[k], size=(15, 7))        # the cloth, and the flap that ends on top
-        for v in (.27, .76):
-            for o in (0, .035): P = [f(i / 22, v + o, .055) for i in range(22)]; m.tube(P, .24, *STR, closed=True, seg=5)
-            x, y, z = f(.25, v, .10); m.ball((x, y, z + .1), (.65, .55, .45), *STR, seg=8, rings=5); [m.tube(curve([(x, y, z), (x + s * 1.6, y + .7, z + 1.2), (x + s * 3.0, y + .2, z + .5), (x + s * 1.7, y - .6, z + .1), (x, y, z)], 3), .16, *STR, seg=4) for s in (-1, 1)]; [m.tube(curve([(x, y, z), (x + s * 1.2, y + 1.5, z + .3), (x + s * 2.8, y + 2.4, z - .9)], 3), .16, *STR, seg=4) for s in (-1, 1)]
-        # striker and sail, drawn out from between the tubes on their cord
-        s = 1 if k % 2 else -1; m.at((s * 1.5, 17.6, 1.4), (24, s * 14, 0)); m.lathe([[2.7, -.6], [3.0, -.3], [3.0, .3], [2.7, .6]], *wood, seg=22); m.at(); m.tube(curve([(0, 3, 2.2 * q), (s * .6, 12, 2.4), (s * 1.5, 17.4, 2.3), (s * 2, 20.4, 1), (s * 2.4, 22.4, .9)], 4), .17, *STR, seg=4)
-        m.at((s * 2.4, 22, .2), (0, 0, s * -9)); m.extrude([(-.5, 0), (.5, 0), (2.1, 2.4), (2.3, 5.2), (1.4, 7), (0, 7.6), (-1.4, 7), (-2.3, 5.2), (-2.1, 2.4)], 2, 0, .55, *wood); m.at()
+            t = 2 * math.pi * u; c, sn = math.cos(t), math.sin(t); lip = max(0, abs(2 * v - 1) - .80) * 5; tie = math.exp(-((v - .28) / .06) ** 2) + math.exp(-((v - .74) / .06) ** 2); x = (rx + .35 * lip - .25 * tie + .10 * math.sin(9 * v + ph[0]) + o * .4) * (1 if c > 0 else -1) * abs(c) ** .72
+            top = zt + .34 + .30 * lip - .12 * tie + .15 * math.cos(2 * math.pi * x / p + (math.pi if n % 2 == 0 else 0)) + .16 * math.sin(6 * v + .5 * x + ph[1]) * (1 - tie) + o; e = abs(sn) ** .5; return (x, y0 + (y1 - y0) * v + (.55 * math.sin(3 * t + ph[3]) + .3 * math.sin(8 * t)) * (abs(2 * v - 1) > .97), .04 + (zt * .5 + (top - zt * .5) * e if sn > 0 else zt * .5 * (1 - e) + .0))
+        m.sheet(f, 60, 22, *cl[k], size=(34, 10)); m.sheet(lambda u, v: f(.07 + .19 * v * (1 + .1 * math.sin(9 * u)), .03 + .94 * u, .10 + .08 * (v > .9)), 18, 6, *cl[k], size=(10, 7))        # and the flap that ends on top
+        for v in (.28, .74):
+            for o in (0, .05): m.tube([f(i / 34, v + o, .12) for i in range(34)], .2, *STR, closed=True, seg=5)
+            x, y, z = f(.25, v, .16); m.ball((x, y, z + .1), (.65, .55, .45), *STR, seg=8, rings=5); [m.tube(curve([(x, y, z), (x + g * 1.6, y + .7, z + .9), (x + g * 3.0, y + .2, z + .3), (x + g * 1.7, y - .6, z + .1), (x, y, z)], 3), .16, *STR, seg=4) for g in (-1, 1)]; [m.tube(curve([(x, y, z), (x + g * 1.2, y + 1.3, z + .3), (x + g * 2.8, y + 2.1, z + .1)], 3), .16, *STR, seg=4) for g in (-1, 1)]
+        # striker and sail, drawn out to the side where the tubes are short
+        x = X[-1] * .62; m.at((x, 6.6 + 1.5 * k % 2, .75)); m.lathe([[2.5, -.6], [2.8, -.3], [2.8, .3], [2.5, .6]], *wood, seg=22); m.at(); m.tube(curve([(x, 3, .5), (x, 6.6, 1.5), (x * .9, 12, .3), (x * 1.0, 17.6, .8)], 4), .17, *STR, seg=4)
+        m.at((x, 17.2, .15), (0, 0, s * -9)); m.extrude([(-.5, 0), (.5, 0), (2.1, 2.4), (2.3, 5.2), (1.4, 7), (0, 7.6), (-1.4, 7), (-2.3, 5.2), (-2.1, 2.4)], 2, 0, .55, *wood); m.at()
+    m = Model('Store_ChimeUp'); n, q = 6, 1.05; wood = W1         # zero: the hook it hangs from. Six tubes round a striker, long to short; it does not move
+    m.tube([(0, 0, 0), (.1, 0, -22)], .16, *STR, seg=5); m.tube([(1.5 * math.cos(t), 0, -23.4 + 1.5 * math.sin(t)) for t in np.linspace(0, 6.283, 15)[:-1]], .22, *BRASS, closed=True, seg=5); m.at((0, 0, -31)); m.lathe([[5.6, -.7], [6.2, -.4], [6.2, .4], [5.6, .7]], *wood, seg=30); m.at()
+    [m.tube([(0, 0, -24.8), (5.0 * math.cos(t), 5.0 * math.sin(t), -30.3)], .14, *STR, seg=4) for t in (.4, 2.5, 4.6)]
+    for i in range(n): t = 2 * math.pi * (i + .3) / n; x, y = 4.9 * math.cos(t), 4.9 * math.sin(t); l = 37 - 4.2 * i; m.tube([(x, y, -35), (x, y, -35 - l)], q, 'Enamel', (.80, .83, .87), seg=14); [m.tube([(x, y, z), (x, y, z + d)], q * .8, 'Plain', DARK, seg=14) for z, d in ((-35, .02), (-35 - l, -.02))]; m.tube([(x - q * 1.03, y, -36.8), (x + q * 1.03, y, -36.8)], .2, 'Plain', DARK, seg=5); [m.tube([(x + g * q, y, -36.8), (x, y, -31.6)], .13, *STR, seg=4) for g in (-1, 1)]
+    m.tube([(0, 0, -31.6), (0, 0, -81)], .15, *STR, seg=4); m.at((0, 0, -53)); m.lathe([[2.9, -.7], [3.2, -.4], [3.2, .4], [2.9, .7]], *wood, seg=24); m.at((0, 0, -81), (0, 0, 24)); m.extrude([(-.5, 0), (.5, 0), (2.4, -2.8), (2.7, -6.0), (1.6, -8.2), (0, -8.8), (-1.6, -8.2), (-2.7, -6.0), (-2.4, -2.8)], 1, -.3, .3, *wood); m.at()
     m = Model('Store_OpenCloth')        # the fourteenth: undone, and nothing in it
     m.sheet(lambda u, v: (-19 + 38 * u + 1.6 * math.sin(7 * v + 1), -25 + 50 * v + 1.4 * math.sin(6 * u), .35 + 2.4 * max(0, math.sin(6.5 * u + 2.2 * v + .5)) ** 3 + 1.7 * max(0, math.sin(9 * v - 4 * u)) ** 4 + 5.0 * max(0, u - .82) * (1 + math.sin(8 * v))), 34, 34, 'Canvas', (.74, .69, .58), size=(38, 50)); m.tube(curve([(-14, 6, 1.6), (-4, 9, 3.2), (3, 2, 3.4), (10, 9, 2.4), (5, 15, 2.2), (-5, 13, 2.6), (-10, 19, 1.8)], 5), .3, 'Canvas', (.46, .33, .20), seg=5)
 def lantern():
@@ -317,19 +324,19 @@ def build():
     place('Store_Door', (-6, -50, 0), 0, 'front_door'); place('Store_StockDoor', (L + 15, STOCK[0] + 1.5, 0), -56, 'stock_door'); [place('Store_Globe', (x, y, H - 93)) for x, y in ((230, -40), (560, -70), (900, -70))]
     place('Store_Till', (456, -184, 96.4), -78, 'till'); place('Store_Ladder', (786, -W + 36, 0)); place('Store_Lantern', (556, -190, 96.4), 7, 'lantern'); r = random.Random(3)
     for i in range(13): place('Store_Chime%d' % ((i * 2 + i // 4) % 3), (590 + 18.4 * i, -188 + r.uniform(-1.6, 1.6), 96.4), r.uniform(-5, 5), 'chime%d' % (i + 1))
-    place('Store_OpenCloth', (841, -184, 96.4), 6, 'open_cloth'); place('Store_WallShelf', (430, W, 0)); place('Store_WallShelf', (712, W, 0)); stock_up(); place('Store_Seeds', (957, 175, 0), 180); place('Store_Reels', (226, W, 0)); place('Store_Bins', (212, W, 0)); place('Store_Scale', (386, W, 90)); place('Store_Empties', (L, -226, 0)); place('Store_Shovels', (0, -185, 0)); place('Store_Shovels', (-34, -196, -5), 176, 'shovels_outside'); place('Store_Locks', (L, 78, 0), 0, 'locks'); place('Store_Candles', (L, 78, 0), 0, 'candles'); place('Store_Sled', (0, 170, 0))
+    place('Store_OpenCloth', (841, -184, 96.4), 6, 'open_cloth'); place('Store_ChimeUp', (712.2, -183.2, 217.6), 12, 'chime14'); cardreader('Store_CardReader'); place('Store_CardReader', (545, -160, 96.4), -84, 'card_reader'); place('Store_WallShelf', (430, W, 0)); place('Store_WallShelf', (712, W, 0)); stock_up(); place('Store_Seeds', (957, 175, 0), 180); place('Store_Reels', (226, W, 0)); place('Store_Bins', (212, W, 0)); place('Store_Scale', (386, W, 90)); place('Store_Empties', (L, -226, 0)); place('Store_Shovels', (0, -185, 0)); place('Store_Shovels', (-34, -196, -5), 176, 'shovels_outside'); place('Store_Locks', (L, 78, 0), 0, 'locks'); place('Store_Candles', (L, 78, 0), 0, 'candles'); place('Store_Sled', (0, 170, 0))
     for x, y, z, a in ((128, -276, 0, 88), (128, -236, 0, 92), (126, -258, 11.4, 90), (129, -290, 11.8, 86), (127, -272, 22.8, 91)): place('Store_Sack', (x, y, z), a)
     for i in range(3): place('Store_Tub', (222, -290, 7 * i), 37 * i)
     for i in range(4): place('Store_Bucket', (290, -302, 6.4 * i), 50 * i)
     place('Store_Bucket', (322, -298, 0), 20); place('Store_Box2', (30, 262, 54), 70); place('Store_Kettle', (30, 104, 54), 210); place('Store_Box1', (985, 240, 0), 14); place('Store_Box0', (984, 242, 28), -8)
 
 WARM, SOFT, COLD = (1, .62, .30), (1, .74, .50), (.42, .58, 1.0)
-GAME_LIGHTS = [light((573, -160, 143), 30, 1000, WARM, .5, True, flicker=.05), light((440, -70, 192), 9, 460, SOFT, .1), light((690, -60, 195), 6, 400, SOFT, .1), light((960, -130, 215), 4.6, 400, (1, .72, .46), .1),
+GAME_LIGHTS = [light((573, -160, 143), 30, 1000, WARM, .5, True, flicker=.05), light((440, -40, 190), 9, 460, SOFT, .1), light((690, -60, 195), 7, 420, SOFT, .1), light((960, -130, 215), 4.6, 400, (1, .72, .46), .1),
                light((-250, -185, 340), 55, 800, COLD, .8, True, to=[190, -170, 0], cone=32), light((-250, 185, 340), 55, 800, COLD, .8, True, to=[190, 170, 0], cone=32), light((130, 90, 215), 7, 460, (.80, .84, 1.0), .1), light((600, 70, 205), 4.2, 420, (.98, .82, .62), .1), light((1230, -90, 200), .25, 300, (.6, .7, 1.0), .1), light((1000, 60, 215), 5, 330, (.72, .82, 1.0), .1)]
-STAGE = {'on': True, 'origin': [0, 710000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [330, -95],
-         'spots': [{'at': p} for p in ([310, 15], [225, -55], [265, -185], [175, -130], [350, -205], [165, -210], [225, 40], [148, -52])],
-         'shots': [{'from': [92, 140, 152], 'look': [800, -225, 148], 'fov': 68}, {'from': [668, -62, 150], 'look': [630, -190, 118], 'fov': 56}, {'from': [545, 20, 148], 'look': [240, -108, 146], 'fov': 64}, {'from': [300, 95, 152], 'look': [1000, -130, 142], 'fov': 62}],
+STAGE = {'on': True, 'origin': [0, 710000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [345, -115],
+         'spots': [{'at': p} for p in ([315, 28], [210, -35], [245, -125], [135, -109], [350, -205], [190, -200], [225, 45], [130, -20])],
+         'shots': [{'from': [300, 95, 152], 'look': [1000, -190, 146], 'fov': 64}, {'from': [736, -8, 150], 'look': [664, -190, 138], 'fov': 60}, {'from': [545, 20, 148], 'look': [240, -108, 146], 'fov': 64}, {'from': [985, 70, 156], 'look': [330, -150, 146], 'fov': 60}],
          'trees': {'seed': 47, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1244, 2320, 1244]], 'clear': []}, 'dry': [[-14, -344, -20, 1420, 344, 360]], 'sound': {'wind': .35}}
-EXTRA = [((570, -40), 185, None)]
+EXTRA = [((610, -45), 185, None)]
 SHOTS = {'near_gone': ((900, 20, 150), (1100, 78, 118), 62, .7), 'near_reels': ((226, 110, 150), (226, 330, 150), 66, .7), 'end': ((330, 110, 150), (430, 175, 160), 56, .7), 'near_scale': ((350, 200, 150), (386, 270, 148), 60, .7), 'near_till': ((400, -110, 146), (500, -190, 112), 60, .5), 'near_chimes': ((770, -100, 140), (700, -190, 98), 58, .5), 'front': ((520, 40, 160), (0, 0, 140), 86, .9), 'right': ((330, 60, 155), (240, 330, 130), 84, .9), 'left': ((330, 20, 155), (200, -330, 130), 80, .9), 'aisle': ((380, 60, 150), (900, 165, 110), 66, .9), 'far': ((400, 245, 150), (1000, 250, 110), 66, .9), 'empties': ((900, -160, 155), (1100, -200, 165), 66, .7), 'ceil': ((200, 100, 170), (800, -60, 330), 76, .9), 'stock': ((960, -40, 150), (1150, -85, 125), 60, .7), 'back': ((1060, 60, 170), (100, -60, 130), 80, .7)}
 run(globals())

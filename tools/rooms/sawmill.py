@@ -91,14 +91,13 @@ def chest():
     for s in (-1, 1): h = lambda t: (s * (.2 + 21.6 * t), 1.1 + 1.9 * min(1, 6 * t) ** .5 - .7 * t); m.add([(h(i / 8)[0], y, h(i / 8)[1]) for i in range(9) for y in (14.6, -14.6)], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(8)], 'Mill', uv=[[(um + s * (u1 - um) * i / 8, v0), (um + s * (u1 - um) * (i + 1) / 8, v0), (um + s * (u1 - um) * (i + 1) / 8, v1), (um + s * (u1 - um) * i / 8, v1)] for i in range(8)], smooth=True); m.box((s * .3, -14.6, 1), (s * 21.6, 14.6, 1.7), 'Plain', (.70, .66, .54), 0)
     m.tube([(6, 6, 3.4), (18, -2, 3.0)], .42, 'Plain', YELL, seg=6); m.at(); return m
 def logmodel():
-    """Somebody's winter work: a log deck to scale. Eight pegs stand round the little saw, and one lies down."""
+    """Somebody's winter work: a log deck and a saw to scale."""
     m = Model('Mill_Model'); r = random.Random(12); m.box((-30, -19, 0), (30, 19, 2.4), 'Pine', OAK, .4, along=0); m.sheet(lambda u, v: (-29 + 58 * u, -18 + 36 * v, 2.5 + .7 * math.sin(9 * u) * math.sin(8 * v) + .5 * math.sin(23 * u + 9 * v)), 20, 14, 'Snow', size=(60, 40))
     for j in range(5):
         for i in range(9 - j): q = r.uniform(1.25, 1.6); y = -13 + 3.1 * i + 1.55 * j; e = r.uniform(-1.5, 1.5); m.tube([(-27 + e, y, 4.2 + 2.7 * j), (-3 + e, y + r.uniform(-.2, .2), 4.2 + 2.7 * j)], [q, q * .9], 'Wood', (.55, .5, .45), seg=8); [m.tube([(x + e, y, 4.2 + 2.7 * j), (x + e + .12 * (1 if x > -10 else -1), y, 4.2 + 2.7 * j)], q * .86, 'Pine', (1, .82, .6), seg=8) for x in (-27.05, -2.95)]
     for x in (-23, -7): [m.tube([(x, y, 2), (x, y + e, 19)], .5, 'Pine', GREY, seg=6) for y, e in ((-15.4, -1), (14.6, 1))]
     m.at((13, 0, 3)); m.box((-7, -3, 0), (7, 3, 3.4), 'Pine', OAK, .3); m.at((13, -.2, 6), (90, 0, 0)); m.lathe([[3.4, 0], [3.4, .25]], 'Steel', (.7, .7, .7), seg=22); m.at()
-    for i in range(8):
-        a = i * math.pi / 4 + .3; x, y = 13 + 10 * math.cos(a), 11 * math.sin(a); m.at((x, y, 2.8), (0, 0, math.degrees(a)) if i != 6 else (0, 90, 20)); m.lathe([[1.15, 0], [1.1, 1], [.7, 3.6], [.45, 4.1], [.85, 4.6], [.95, 5.3], [.6, 6], [.05, 6.2]], 'Paint', ((.6, .1, .05), (.1, .2, .4), (.55, .4, .1), (.2, .3, .2))[i % 4], seg=10, cap=False)
+    r = random.Random(5); [m.at((8 + r.uniform(-4, 17), r.choice((-1, 1)) * r.uniform(6, 14), 3.4), (0, 0, r.uniform(0, 180))) and m.box((-4, -.7, 0), (4, .7, .5), 'Pine', OAK, .1, along=0) for _ in range(7)]       # its boards, like matches
     m.at(); return m
 def clock():
     """The time clock between its racks: IN with eight cards, OUT with none."""
@@ -127,7 +126,7 @@ def hats():
     return m
 def onwalls():
     m = Model('Mill_Walls'); fr = lambda at, yaw, w, h, k, t=0, f='Pine', e=2.0, **q: framed(m, at, yaw, w, h, k, t, f, e, mat='Mill', spot=SPOT, **q); pin = lambda x, y, z: m.ball((x, y, z), .6, 'Steel', (.6, .55, .4), seg=6, rings=5)
-    fr((254, W - .1, 160), -90, 112, 74, 'safety', 0, 'Pine', 2.4, tint=(.42, .40, .36)); ony(m, W - 1.4, 221, 171.4, 34, 14.6, 'digits', -1); fr((60, W - .1, 160), -90, 44, 32, 'crew', -2, 'Wood', 2); ony(m, W - .3, 126, 158, 26, 36, 'calendar', -1, 1); pin(126, W - .5, 175)
+    fr((209, W - .1, 160), -90, 112, 74, 'safety', 0, 'Pine', 2.4, tint=(.42, .40, .36)); ony(m, W - 1.4, 176, 171.4, 34, 14.6, 'digits', -1); fr((60, W - .1, 160), -90, 44, 32, 'crew', -2, 'Wood', 2); ony(m, W - .3, 126, 158, 26, 36, 'calendar', -1, 1); pin(126, W - .5, 175)
     ony(m, W - .4, 418, 224, 44, 30, 'wear', -1, -1.5); [pin(418 + s * 20, W - .6, 236) for s in (-1, 1)]; ony(m, -W + .4, 211, 224, 96, 21, 'name', 1); m.box((162, -W, 212.6), (260, -W + .35, 235.4), 'Pine', OAK, .1)
     m.box((L - 4.4, IN[0] + 17, 219), (L - 3, IN[1] - 17, 251), 'Plain', DARK, .2); onx(m, L - 4.6, 141, 235, 54, 31, 'danger')
     # the painted blade, with its teeth
@@ -151,6 +150,22 @@ def boots():
     for i, (t, s, h) in enumerate(((RUB, 1.05, 32), ((.10, .13, .07), 1.0, 33), ((.42, .27, .03), .98, 31), ((.045, .05, .055), 1.1, 27))):
         m = Model('Mill_Boots%d' % i); r = random.Random(i)
         for k in (-1, 1): m.at((r.uniform(-1, 1), k * 6.4 * s, 0), (0, 0, k * r.uniform(0, 3))); boot(m, s, t, h, False, 'Plain', (.16, .07, .02) if i in (0, 3) else (.05, .045, .03))
+def fallen():
+    """What makes the row look left and not laid out: a pair that fell over, socks pushed into two of them, melt water that froze round some."""
+    m = Model('Mill_BootsDown'); s, t, h = .98, (.42, .27, .03), 31; so = (.05, .045, .03)
+    m.at((-4, -7, 5.1), (90, 0, 24)); boot(m, s, t, h, False, 'Plain', so); m.at((3, 11, 5.0), (-90, 0, -38)); boot(m, s, t, h, False, 'Plain', so); m.at()
+    for k, (c, e, sd) in enumerate((((.34, .33, .30), (.26, .05, .04), 1), ((.20, .22, .17), (.42, .40, .34), 4))):       # a thick sock hangs out of the shaft over its front
+        q = Model('Mill_Sock%d' % k); ph = np.random.default_rng(sd).uniform(0, 6.3, 4)
+        def f(u, v):
+            a = 6.2832 * u; w = 1 + .10 * math.sin(3 * a + ph[0]) + .06 * math.sin(5 * a + ph[1] + 4 * v)
+            if v < .35: z = -5 + 8.5 * v / .35; e_ = 1.0
+            else: z = 3.5 + 1.3 * math.sin(math.pi * min(1, (v - .35) / .3)) - (15 if math.cos(a) > 0 else 5) * abs(math.cos(a)) ** .7 * (v - .35) ** 1.1; e_ = 1.0 + .5 * min(1, (v - .35) / .16)
+            return (-7.7 + 5.7 * e_ * w * math.cos(a), 4.5 * e_ * w * math.sin(a), z)
+        q.sheet(f, 26, 18, 'Wool', c, size=(34, 26)); [q.sheet(lambda u, v, o=o: tuple(np.multiply(np.subtract(f(u, o + .07 * v), (-7.7, 0, 0)), (1.035, 1.035, 1)) + np.array((-7.7, 0, 0))), 26, 2, 'Wool', e, size=(34, 2)) for o in (.80,)]
+    p = Model('Mill_Melt'); r = random.Random(3)
+    for x, y, a, b, sd in ((470, -170, 25, 19, 1), (463, -52, 27, 21, 2), (474, 46, 22, 17, 3)):
+        g = [r.uniform(0, 6.3) for _ in range(4)]; n = 30; O = [(x + a * math.cos(t) * (1 + .15 * math.sin(2 * t + g[0]) + .12 * math.sin(5 * t + g[1]) + .06 * math.sin(9 * t + g[2])), y + b * math.sin(t) * (1 + .17 * math.sin(3 * t + g[3]) + .10 * math.sin(4 * t + g[1]))) for t in np.linspace(0, 6.2832, n + 1)[:-1]]
+        p.add([(min(u, 494), v, .10) for u, v in O], [list(range(n))], 'Lino', (.34, .34, .31)); p.add([(min(x + (u - x) * .95, 493), y + (v - y) * .95, .2) for u, v in O], [list(range(n))], 'Glass')
 def floorthings():
     m = Model('Mill_Tracks'); r = random.Random(7); z = .22          # dark, dry prints: bare feet in the dust
     for k, (y, n) in enumerate(((-120, 5), (-46, 4), (20, 3), (56, 3))):
@@ -273,7 +288,10 @@ def build():
     for n in ('Office', 'Sash', 'Glass', 'Dust', 'Frost', 'Clock', 'Hooks', 'Walls', 'Desk', 'Tracks', 'Blown', 'Hall', 'Saw', 'Belts', 'Sawdust', 'HallPrints', 'Stacks', 'Outside'): place('Mill_' + n)
     place('Mill_Door', (-6, DOOR[0] + 1.6, 1.6), 0, 'front_door'); place('Mill_HallDoor', (L + 9, IN[0] + 1.8, 1.4), -24, 'hall_door'); a = math.radians(-24); place('Mill_Tag', (L + 9 - 7.4 * math.cos(a) - 80 * math.sin(a), IN[0] + 1.8 + 80 * math.cos(a) - 7.4 * math.sin(a), 103), -24); place('Mill_Stove', (410, -166, 0), 0, 'stove'); place('Mill_Offcuts', (330, -192, 0), 4)
     place('Mill_Chest', (210, -W + 1, 0), 0, 'plan_chest'); place('Mill_Model', (252, -186, 89), 8, 'log_model'); place('Mill_OldBlade', (330, -W + 1, 168), 90, 'painted_blade'); place('Mill_Chair', (100, -126, 0), 171)
-    for i, (k, t, dx) in enumerate(((0, 0, 0), (1, 2, .6), (3, -2, 0), (2, 1, -.8), (0, 0, .4), (1, -3, 0), (3, 2, .6), (0, -1, 0))): place('Mill_Boots%d' % k, (477 + dx, -184 + 33 * i, 0), t, 'boots%d' % (i + 1))
+    fallen(); place('Mill_Melt')
+    B_ = ((0, 475, -186, 5), (1, 478, -157, -4), (3, 475, -125, 9), ('Down', 454, -77, 8), (0, 478, -28, -7), (1, 447, -17, 14), (3, 478, 9, 3), (0, 473, 46, -11))       # one pair has gone over, one was left behind the next
+    for i, (k, x, y, t) in enumerate(B_): place('Mill_Boots%s' % k, (x, y, 0), t, 'boots%d' % (i + 1))
+    for n, i, k, h, s in ((0, 1, -1, 33, 1.0), (1, 6, 1, 27, 1.1)): _, x, y, t = B_[i]; a = math.radians(t); place('Mill_Sock%d' % n, (x - k * 6.4 * s * math.sin(a), y + k * 6.4 * s * math.cos(a), h * s), t)
     place('Mill_Blade', (SAW[0], SAW[1], SAW[2]), 0, 'saw_blade'); place('Mill_Lamp', LAMP, 0, 'saw_lamp'); place('Mill_Lamp', FAR, 40, 'far_lamp'); place('Mill_LogDeck', (1180, 330, 0), 3); place('Mill_LogDeck', (1760, 250, 20), 74)
     for i, (x, y) in enumerate(((1960, 60), (2030, 210), (1940, 330), (2050, 420), (2010, -60), (1930, 520))): place('Mill_Fir', (x, y, 90 - 24 * (i % 3)), 50 * i)
 
@@ -281,8 +299,8 @@ SOD, COLD, EMB = (1, .56, .17), (.40, .58, 1.0), (1, .34, .10)
 SKY = (.0022, .0042, .0095)
 GAME_LIGHTS = [light((LAMP[0], LAMP[1], LAMP[2] - 4), 230, 1500, SOD, .7, True), light((FAR[0], FAR[1], FAR[2] - 6), 26, 700, SOD, .7), light((1760, 200, 420), 420, 1500, COLD, 1.0, True, to=[1000, 60, 0], cone=34),
                light((-190, -70, 230), 90, 800, COLD, .8, True, to=[130, -60, 40], cone=34), light((170, 20, 205), 9, 420, (1, .72, .42), .1), light((330, 40, 195), 6, 360, (1, .70, .40), .1), light((372, -140, 48), 5, 260, EMB, .4), light((70, 50, 190), 5, 320, (.60, .72, 1.0), .1)]
-STAGE = {'on': True, 'origin': [0, 720000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [190, 92],
-         'spots': [{'at': p} for p in ([120, 20], [104, 112], [60, -4], [165, 170], [46, 88], [245, 182], [132, -40], [45, 165])],
+STAGE = {'on': True, 'origin': [0, 720000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [176, 92],
+         'spots': [{'at': p} for p in ([120, 20], [96, 118], [60, -4], [160, 180], [40, 84], [245, 182], [132, -40], [38, 176])],
          'shots': [{'from': [24, -148, 152], 'look': [500, 62, 152], 'fov': 68}, {'from': [262, 12, 140], 'look': [212, -215, 158], 'fov': 62}, {'from': [336, -62, 148], 'look': [80, 96, 146], 'fov': 64}, {'from': [326, -176, 152], 'look': [266, 200, 146], 'fov': 66}],
          'trees': {'seed': 43, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1344, 2414, 1344]], 'clear': []}, 'dry': [[-14, -444, -20, 1514, 444, 512]], 'sound': {'wind': .35}}
 EXTRA = [((314, 120), 182, None)]

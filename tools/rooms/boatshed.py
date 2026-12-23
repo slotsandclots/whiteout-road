@@ -1,7 +1,7 @@
 """A boat shed that stands half over a frozen lake. x 0 (the double doors) to 1000 (the doors to the ice), y -300 to 300, walls 340, ridge 520
 along x. python boatshed.py look cam0,near_hole
 What happened: a hole was cut in the floor to measure the ice. The board by the door has the measures; from the 17th on there is no end to
-it. A rope goes from the winch post down through the ice and it is taut. The jackets are laid out in the boat, a seat for everybody and one more.
+it. A rope goes from the winch post down through the ice and it is taut. The jackets are laid out in the boat, a seat for everybody and one more (dark).
 The boat is the MARTHA ANN of tools/vehicles/boat.py, its lines are taken from there."""
 from stopkit import *
 from farmhouse import shade, framed, lantern, puddle, boot
@@ -12,7 +12,7 @@ from boatshed_signs import SPOT
 kit.GLOW.clear()
 NAME, EVENTS, OUT = 'boatshed', ['p_boatshed_*'], (-14, -314, 1014, 314)
 L, W, H, RIDGE = 1000, 300, 340, 520
-GLOWS = {'BoatLamp': ((.78, 1.0, .84), 40.0), 'BoatDeep': ((.012, .085, .095), .25), 'BoatNight': ((.12, .24, .46), .40), 'BoatFlame': ((1.0, .58, .22), 18.0)}
+GLOWS = {'BoatLamp': ((.78, 1.0, .84), 40.0), 'BoatDeep': ((.006, .036, .042), .14), 'BoatNight': ((.12, .24, .46), .40), 'BoatFlame': ((1.0, .58, .22), 18.0)}
 DARK, IRON, RUST, ROPE = (.022, .022, .024), (.05, .05, .052), (.30, .17, .10), (.56, .46, .30)
 WALL, POST, FLOOR, BLUE, RED, WHITE = (.62, .76, .82), (.42, .42, .41), (.60, .64, .64), (.050, .125, .185), (.26, .035, .025), (.62, .63, .58)
 HOLE = (470, 572, -150, -48); BOAT = (650, 104, 50); GAP = 11
@@ -35,8 +35,8 @@ def floor():
     k = Model('Boat_Ice'); x0, x1, y0, y1, z = a - 90, b + 90, c - 80, d + 80, -44; m2 = [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]; k.add([(x, y, q - 9) for x, y, q in m2], [[0, 1, 2, 3]], 'BoatDeep'); C(k, [(x0, y1, z - 1), (x0, y0, z - 1), (x1, y0, z - 1), (x1, y1, z - 1)], 'ice'); k.add(m2, [[0, 1, 2, 3]], 'Glass')
     [k.box(p, q, 'Plain', (.012, .016, .018), 0) for p, q in (((x0 - 6, y0 - 6, -60), (x0, y1 + 6, -5)), ((x1, y0 - 6, -60), (x1 + 6, y1 + 6, -5)), ((x0, y0 - 6, -60), (x1, y0, -5)), ((x0, y1, -60), (x1, y1 + 6, -5)), ((x0 - 6, y0 - 6, -66), (x1 + 6, y1 + 6, -60)))]
     rr = np.random.default_rng(5)       # what was chopped out lies on it, and where the rope goes in the ice has closed
-    for _ in range(26): x, y = rr.uniform(a - 4, b + 4), rr.uniform(c - 6, d + 6); s = rr.uniform(1.5, 6); k.at((x, y, z + s * .4), tuple(rr.uniform(-40, 40, 3))); k.box((-s, -s * .7, -s * .4), (s, s * .7, s * .4), 'Snow', (.30, .46, .50), .5, seg=1)
-    k.at((515, -98, z)); k.lathe([[15, .1], [13, 2.4], [8, 2.6], [5, .6], [.1, .3]], 'Snow', (.16, .30, .32), seg=18, cap=False); k.at(); return m
+    for _ in range(26): x, y = rr.uniform(a - 4, b + 4), rr.uniform(c - 6, d + 6); s = rr.uniform(1.5, 6); k.at((x, y, z + s * .4), tuple(rr.uniform(-40, 40, 3))); k.box((-s, -s * .7, -s * .4), (s, s * .7, s * .4), 'Snow', (.26, .36, .39), .5, seg=1)
+    k.at((515, -98, z)); k.lathe([[15, .1], [13, 2.4], [8, 2.6], [5, .6], [.1, .3]], 'Snow', (.12, .20, .22), seg=18, cap=False); k.at(); return m
 def shell():
     m = Model('Boat_Shell'); f, b = [(-180, 180, 0, 292)], [(-190, 190, 0, 300)]; gab = lambda y: top(y) + 8
     for s in (-1, 1): wall(m, 1, min(s * (W + 4), s * (W + 14)), max(s * (W + 4), s * (W + 14)), -14, L + 14, H + 6, [], 'Planks', WALL, along=0)
@@ -116,13 +116,23 @@ def boat():
     C(m, [(-264.4, -31, 48), (-264.4, 31, 48), (-264.4, 31, 59), (-264.4, -31, 59)], 'port')
     # clamps on the new strake
     for t in (.40, .50, .60): p = np.array(hull(t, .60)); m.box(p + (-2, -1, -5), p + (2, 3, 7), 'Pine', (.7, .6, .5), .4); m.tube([p + (0, 1, 0), p + (0, 11, 0)], .8, 'Steel', seg=7); m.box(p + (-1.4, 6, -2), p + (1.4, 8, 34), 'Steel', (.35, .10, .06), .4)
-    # a jacket on every place, the straps done up; a rug on the last one
+    # a jacket on every place, dropped there: some flat, some on their side, some slumped; the straps lie on the foam
     O = (.55, .17, .035)
-    def jacket(x, y, z, yaw, c=O):
-        m.at((x, y, z), (0, -8, yaw)); [m.sheet(lambda u, v, s=s: (lambda q: (4 + 5.2 * q * math.cos(6.2832 * u) * (.7 + .3 * abs(math.sin(9.4 * v))) - 3 * v, s * (8 + 6.8 * q * math.sin(6.2832 * u)), 2 + 42 * v))(max(0, 1 - (2 * v - 1) ** 8) ** .5), 14, 14, 'Canvas', c, size=(40, 46)) for s in (-1, 1)]; [m.tube(curve([(8.6, -15, h), (10.4, 0, h - .8), (8.6, 15, h)], 4), .9, 'Canvas', (.6, .58, .46), seg=6) for h in (13, 29)]
-        m.tube(curve([(2, -8, 36), (-2, -7.4, 47), (-5, 0, 53), (-2, 7.4, 47), (2, 8, 36)], 4), [4.0] * 17, 'Canvas', c, seg=9); m.at()
-    for x, y, z, a in ((-208, -30, 46, 4), (-208, 28, 46, -5), (-54, -26, 45, 3), (-54, 28, 45, -4), (82, -22, 49, 2), (82, 24, 49, 6)): jacket(x, y, z, a)
-    jacket(176, 0, 40, 180, (.10, .13, .15)); return m
+    def jacket(x, y, top_, rot, c=O, slump=0., wide=12):
+        """Built standing, then let down until its lowest point over the bench (half as wide as `wide`) touches it. slump: how far it folds forward, in radians."""
+        n0 = len(m.bm.verts); m.at((x, y, 0), rot)
+        def B(p): px, py, pz = p; k = slump / 46; a = k * max(0, pz); return (px, py, pz) if not k else (px * math.cos(a) + (1 - math.cos(a)) / k, py + 2.5 * slump * math.sin(pz * .06), (-px * math.sin(a) + math.sin(a) / k) if pz > 0 else pz)
+        ends = lambda v: max(0, 1 - (2 * v - 1) ** 8) ** .5; thick = lambda v: 5.2 * (.7 + .3 * abs(math.sin(9.4 * v)))
+        [m.sheet(lambda u, v, s=s: B((4 + thick(v) * ends(v) * math.cos(6.2832 * u) - 3 * v, s * (8 + 6.8 * ends(v) * math.sin(6.2832 * u)), 2 + 42 * v)), 14, 14, 'Canvas', c, size=(40, 46)) for s in (-1, 1)]
+        for h in (13, 29):
+            v = (h - 2) / 42; P_ = []
+            for q in np.linspace(-14.9, 14.9, 23): e = max(0, abs(q) - 8) / 6.95; P_.append((4 + thick(v) * max(0, 1 - e * e) ** .5 - 3 * v, q))
+            V = [B((p + o, q, h + e)) for p, q in P_ for o, e in ((-.7, -1.4), (.35, -1.3), (.35, 1.3), (-.7, 1.4))]; m.add(V, [[4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j] for i in range(len(P_) - 1) for j in range(4)] + [[0, 1, 2, 3], [4 * len(P_) - 4 + j for j in range(4)]], 'Canvas', (.50, .48, .38)); p0 = 4 + thick(v) - 3 * v; k0 = len(m.bm.verts); V = [B((p0 + o, q, h + e)) for o in (0, 1.3) for q, e in ((-2.6, -2), (2.6, -2), (2.6, 2), (-2.6, 2))]; m.add(V, [[4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], 'Plain', DARK)
+        m.tube([B(p) for p in curve([(2, -8, 36), (-2, -7.4, 47), (-5, 0, 53), (-2, 7.4, 47), (2, 8, 36)], 4)], [4.0] * 17, 'Canvas', c, seg=9); m.at(); m.bm.verts.ensure_lookup_table(); N = m.bm.verts[n0:]; low = min(q.co.z for q in N if abs(q.co.x - x) < wide)
+        for q in N: q.co.z += top_ - low
+    # x, y, top of the bench, turned
+    jacket(-208, -34, 45.7, (0, -86, 78), wide=17); jacket(-206, 30, 45.7, (0, 4, -20), slump=1.25, wide=17); jacket(-54, 2, 44.7, (0, -87, -84)); jacket(-52, 50, 44.7, (86, 0, 12), wide=12); jacket(80, 10, 48.7, (-84, 0, -8), wide=12); jacket(84, -40, 48.7, (0, 2, 14), slump=.6)
+    jacket(176, 0, 40, (0, -8, 180), (.10, .13, .15)); return m
 def blocks():
     """What it stands on: two stacks of timber below the keel and props against its sides."""
     m = Model('Boat_Blocks'); r = random.Random(8); T = lambda: (lambda g: (g, .97 * g, .92 * g))(r.uniform(.40, .62))
@@ -274,7 +284,7 @@ def build():
 
 GRN, ICE, COLD, WARM = (.74, 1.0, .84), (.26, .84, .88), (.42, .60, 1.0), (1, .60, .28)
 SKY = (.0022, .0042, .0095)
-GAME_LIGHTS = [light((LAMP[0], LAMP[1], LAMP[2] - 13), 78, 1000, GRN, .6, True), light((500, -76, -16), 13, 460, ICE, .9, True), light((1190, 0, 170), 420, 900, COLD, 1.0, True, to=[600, -40, 0], cone=16),
+GAME_LIGHTS = [light((LAMP[0], LAMP[1], LAMP[2] - 13), 78, 1000, GRN, .6, True), light((500, -76, -16), 5.5, 400, ICE, .7, True), light((1190, 0, 170), 420, 900, COLD, 1.0, True, to=[600, -40, 0], cone=16),
                light((180, -20, 215), 10, 440, (.86, 1.0, .92), .1), light((330, -90, 190), 4, 320, (.80, 1.0, .92), .1), light((728, -262, 108), 7, 330, WARM, .3), light((820, -90, 250), 10, 520, (.50, .76, .90), .2), light((-200, 90, 230), 60, 700, COLD, .8, to=[60, 20, 30], cone=34)]
 STAGE = {'on': True, 'origin': [0, 730000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [236, 32],
          'spots': [{'at': p} for p in ([98, -66], [115, 50], [58, -118], [216, 212], [52, 6], [58, 92], [132, 130], [122, 212])],

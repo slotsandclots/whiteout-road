@@ -2,7 +2,7 @@
 The only place with power for miles: one row of tubes, the coolers, three machines. Dev has been behind the till since Monday.
 python gas_shop.py look cam0,cam1     Shelves, packs, coolers, lamps and ceiling come from pharmacy.py."""
 from stopkit import *
-from pharmacy import put, pack, bottle, Good, boxed, bottled, flat, fill, bay, side, facing, cooler, troffer, ceiling, steps, blown, lin, DARK, WHITE, CREAM, GREY
+from pharmacy import put, pack, bottle, Good, boxed, bottled, flat, fill, bay, side, facing, cooler, troffer, ceiling, steps, blown, tiles, lin, DARK, WHITE, CREAM, GREY
 from gas_shop_signs import SPOT, CRISP, CRACK, BAR, TALL2, WRAP, CIG
 NAME, EVENTS = 'gas_shop', []
 L, W, H, T = 900, 400, 300, 14
@@ -47,7 +47,7 @@ NX, NY = 15, 13; X, D = L / NX, 2 * W / NY
 LIT, DEAD = [(2, 9), (6, 9), (10, 9)], [(2, 2), (6, 2), (10, 2), (2, 5), (6, 5), (10, 5)]
 def shell():
     m = Model('Shop_Shell'); lo = (.33, .38, .30); band = [(0, 96, 'Paint', lo), (96, 104, 'Plain', TRIM), (104, 238, 'Paint', SICK), (238, 250, 'Plain', TRIM), (250, 999, 'Paint', SICK)]
-    m.sheet(lambda u, v: (u * L, lin(-W, W, v), 0), 9, 8, 'Shoptile', (.74, .80, .72), size=(L, 2 * W), smooth=False); m.box((-T, DOOR[0], -4), (1, DOOR[1], -.1), 'Plain', (.8, .8, .8), 0)
+    tiles(m, L, W, (.74, .80, .72), lambda x, y: .60 * math.exp(-((y - .19 * x + 5) / 55) ** 2) * (x < 580) + .04); m.box((-T, DOOR[0], -4), (1, DOOR[1], -.1), 'Plain', (.8, .8, .8), 0)
     wall(m, 0, -T, 0, -W - T, W + T, H + 40, [(*DOOR, 0, 214), *WINS], 'Paint', bands=band); wall(m, 0, L, L + T, -W - T, W + T, H + 40, [], 'Paint', bands=band)
     for y0, y1 in ((-W - T, -W), (W, W + T)): wall(m, 1, y0, y1, 0, L, H + 40, [], 'Paint', bands=band)
     wall(m, 0, PART, PART + 10, 60, W, H + 40, [(*BACK, 0, 208)], 'Paint', bands=band); wall(m, 1, 60, 70, PART + 10, L, H + 40, [], 'Paint', bands=band)
@@ -218,8 +218,8 @@ def seat():
     m.tube([(a * 19.3, b * 18.6, 20) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1, 'Chrome', ch, 8, closed=True); m.lathe([[17, 57], [20, 58], [20.6, 61], [19, 63.4], [10, 64.4], [.1, 64]], 'Plain', (.12, .12, .13), 28)
     for b in (-1, 1): m.tube(curve([(16, b * 15, 58), (22, b * 16, 72), (25, b * 15, 96)], 4), 1.2, 'Chrome', ch, 8)
     m.sheet(lambda u, v: (23.4 + 1.6 * v - 2.5 * math.cos(math.pi * (u - .5)), lin(-17, 17, u), 78 + 20 * v), 10, 5, 'Plain', (.12, .12, .13), size=(34, 20)); m.sheet(lambda u, v: (26 + 1.6 * v - 2.5 * math.cos(math.pi * (u - .5)), lin(-17, 17, u), 78 + 20 * v), 10, 5, 'Plain', (.10, .10, .11), size=(34, 20))
-    for i in range(3): m.sheet(lambda u, v, i=i: (-15 + 30 * u + .6 * math.sin(9 * v + i), lin(-16, 16, v) + .8 * math.sin(7 * u + 2 * i), 64.6 + 1.5 * i + 1.5 * (min(1, 7 * u, 7 * (1 - u)) * min(1, 7 * v, 7 * (1 - v))) ** .4 + .4 * math.sin(6 * u + 5 * v + i)), 14, 14, 'Wool', (.34, .07, .06), size=(30, 32))
-    m.sheet(lambda u, v: (28.4 + 1.2 * math.sin(u * 9) * v + (-3.5 if v < .5 else 0) * (1 - 2 * abs(v - .25)) * (v < .5), lin(-13, 12, u) + 1.5 * math.sin(v * 5), 100.4 - (abs(v - .28) * 62 if v > .28 else (.28 - v) * 40) + .5 * math.sin(u * 14)), 14, 18, 'Wool', (.10, .22, .20), size=(26, 60)); return m
+    for i in range(3): m.sheet(lambda u, v, i=i: (-15 + 30 * u + .6 * math.sin(9 * v + i), lin(-16, 16, v) + .8 * math.sin(7 * u + 2 * i), 64.6 + 1.5 * i + 1.5 * (min(1, 7 * u, 7 * (1 - u)) * min(1, 7 * v, 7 * (1 - v))) ** .4 + .4 * math.sin(6 * u + 5 * v + i)), 14, 14, 'Plain', (.34, .07, .06), size=(30, 32))
+    m.sheet(lambda u, v: (28.4 + 1.2 * math.sin(u * 9) * v + (-3.5 if v < .5 else 0) * (1 - 2 * abs(v - .25)) * (v < .5), lin(-13, 12, u) + 1.5 * math.sin(v * 5), 100.4 - (abs(v - .28) * 62 if v > .28 else (.28 - v) * 40) + .5 * math.sin(u * 14)), 14, 18, 'Plain', (.10, .22, .20), size=(26, 60)); return m
 
 def coffee():
     """The coffee bar at the right wall: zero is the middle of its back, it looks to -y. One pot is full, one has burnt dry on its plate."""
@@ -239,24 +239,25 @@ def coffee():
         for k in range((9, 6, 3)[i]): m.at((x, -14, 92 + 1.5 * k)); m.lathe([[2.9, 0], [4.0, 10], [4.2, 10.2], [3.9, 9.8], [2.8, .4], [.1, .4]], 'Plain', (.70, .68, .60), 14, cap=False)
     m.at(); m.box((40, -34, 92), (76, -8, 101), 'Plain', (.07, .07, .075), .6)
     for i in range(3): m.box((41.5 + 11.6 * i, -33, 96), (51.6 + 11.6 * i, -9, 100.6), 'Plain', DARK, .2); [m.box((43 + 11.6 * i + .9 * q, -30, 98), (43.6 + 11.6 * i + .9 * q, -12 + r.uniform(-1, 1), 104 + r.uniform(-1, 1)), 'Plain', ((.75, .74, .68), (.60, .24, .20), (.35, .20, .1))[i], .05) for q in range(8)]
-    m.sheet(lambda u, v: (-2 + 24 * u, -44 + 17 * v, 92.3 + .5 * math.sin(u * 7) * math.sin(v * 5) + .3), 8, 6, 'Wool', (.30, .36, .36), size=(24, 17)); return m
+    m.sheet(lambda u, v: (-2 + 24 * u, -44 + 17 * v, 92.3 + .5 * math.sin(u * 7) * math.sin(v * 5) + .3), 8, 6, 'Plain', (.30, .36, .36), size=(24, 17)); return m
 
 # ---------------------------------------------------------------- shelves, small things
 def shelves():
-    G = goods(); P = SPOT['prices']; pick = lambda k: [G[q] for q in k]; edge = TRIM; tint = (.60, .62, .55)
+    G = goods(); P = SPOT['prices']; pick = lambda k: [G[q] for q in k]; edge = TRIM; tint = (.60, .62, .55); LEFT = (.7, .4, .8, .55, .3)      # nothing has come for a week
     for name, seed, zs, sides, mess in (('Shop_ShelfA', 1, (16, 50, 82, 112), (SNACK, CANDY), .35), ('Shop_ShelfB', 2, (16, 44, 70, 94, 117), (TIN, TIN), 0)):
         m = Model(name); r = random.Random(seed)
         for s, k in ((-1, sides[0]), (1, sides[1])):
             bay(m, 260, s, 32, zs, 137, 'Shop', P, tint, edge, r=r)
             for j, z in enumerate(zs):
                 room = (*zs, 146)[j + 1] - z; d = 35 if j == 0 else 32 - 3 * (j == len(zs) - 1)
-                if name.endswith('B'):        # he has faced this one up, tin by tin, more than once
+                if name.endswith('B'):        # he has pulled what is left to the front of this one, more than once
                     kinds = [G[('t1', 't5', 't2')[(j + n) % 3]] for n in range(3)] if j % 2 else [G[('t3', 't6')[(j // 2 + n) % 2]] for n in range(3)]
-                    for n, g in enumerate(kinds): a = -128 + 86 * n; fill(m, r, a, a + 85, d, z, [g], 1, s, 60, 0, (40, 40), rows=2)
-                else: fill(m, r, -128, 128, d, z, pick(('cookie', 'cereal', 'rice', 'coffee') if j == 0 and s > 0 else k), (1, .97, .92, .95)[j], s, room, mess, (2, 4))
+                    for n, g in enumerate(kinds): a = -128 + 86 * n; fill(m, r, a, a + 85, d, z, [g], LEFT[(j + 2 * n + (s > 0)) % 5], s, 60, .3, (2, 5), rows=2)
+                else: fill(m, r, -128, 128, d, z, pick(('cookie', 'cereal', 'rice', 'coffee') if j == 0 and s > 0 else k), (.75, .62, .5, .7)[j], s, room, mess, (2, 4))
         for e in (-1, 1): m.box((min(e * 130, e * 132.5), -34, 2), (max(e * 130, e * 132.5), 34, 137), 'Enamel', (.52, .55, .48), .5); m.card(facing(e, -28, 28, e * 132.8, 108, 132), 'Shop', SPOT['aisle'])
+    for x, y, z, k, yaw in ((-60, -14, 70, 't1', 80), (38, -20, 94, 't5', 20), (92, -16, 44, 't3', 130), (-20, 20, 70, 't2', 60), (71, 18, 94, 't6', -40)): flat(m, G[k], (x, y, z + .1), yaw)       # tins that fell over when the one beside them was taken
     m = Model('Shop_Wall'); r = random.Random(9); zs = (16, 52, 88, 122, 154); bay(m, 380, 1, 34, zs, 192, 'Shop', P, tint, edge, r=r)
-    for j, z in enumerate(zs): fill(m, r, -188, 188, 37 if j == 0 else 34 - 3 * (j == 4), z, pick((AUTO, BOX_, BOX_, (*BOX_, 'big'), ('cookie', 'coffee', 'match', 'rice'))[j]), (.95, .9, .8, .85, .9)[j], 1, 32, .5)
+    for j, z in enumerate(zs): fill(m, r, -188, 188, 37 if j == 0 else 34 - 3 * (j == 4), z, pick((AUTO, BOX_, BOX_, (*BOX_, 'big'), ('cookie', 'coffee', 'match', 'rice'))[j]), (.6, .35, .45, .3, .5)[j], 1, 32, .5)
     for e in (-1, 1): m.box((min(e * 190, e * 192), 0, 2), (max(e * 190, e * 192), 38, 192), 'Enamel', (.52, .55, .48), .4)
     # a pyramid of beans at the end of the aisle, perfect
     m = Model('Shop_Pyramid'); r = random.Random(2)
@@ -270,12 +271,12 @@ def shelves():
 
 def small():
     m = Model('Shop_Dirt'); r = random.Random(4); q = SPOT['steps']; steps(m, 'Shop', q, [(30, 6), (150, 0), (330, 60), (540, 130), (700, 118)], r, 66); steps(m, 'Shop', q, [(60, -10), (170, -60), (230, -190), (212, -300)], r, 64)
-    for x, y, s in ((70, 0, 70), (160, -20, 60), (330, 40, 66), (520, 110, 60), (210, -290, 62), (660, 250, 50), (450, -165, 50)): t = r.uniform(0, 6.3); C, S_ = math.cos(t) * s, math.sin(t) * s; m.card([(x + a * C - b * S_, y + a * S_ + b * C, .22 + .03 * (s % 5)) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))], 'Shop', SPOT['grime'])
-    m = Model('Shop_Mat'); m.box((14, -56, .1), (128, 56, 1.0), 'Wool', (.05, .055, .06), .3); [m.box((13, y - 1.6, .1), (129, y + 1.6, 1.3), 'Plain', DARK, .3) for y in (-56, 56)]; [m.box((x - 1.6, -57, .1), (x + 1.6, 57, 1.3), 'Plain', DARK, .3) for x in (14, 128)]
+    for x, y, s, t in ((90, 4, 66, .05), (200, 22, 62, .15), (330, 58, 66, .25), (460, 100, 58, .35), (548, 176, 46, 1.2)): C, S_ = math.cos(t), math.sin(t); m.card([(x + a * s * C - b * .5 * s * S_, y + a * s * S_ + b * .5 * s * C, .22 + .03 * (s % 5)) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))], 'Shop', SPOT['grime'])
+    m = Model('Shop_Mat'); m.box((14, -56, .1), (128, 56, 1.0), 'Plain', (.05, .055, .06), .3); [m.box((13, y - 1.6, .1), (129, y + 1.6, 1.3), 'Plain', DARK, .3) for y in (-56, 56)]; [m.box((x - 1.6, -57, .1), (x + 1.6, 57, 1.3), 'Plain', DARK, .3) for x in (14, 128)]
     m = Model('Shop_Bucket')      # mop and bucket by the back door
     y = (.45, .30, .02); m.box((-16, -12, 6), (16, 12, 9), 'Plain', y, 1); [m.add([(-16, e * 12, 8), (16, e * 12, 8), (19, e * 14, 34), (-19, e * 14, 34)], [[0, 1, 2, 3]], 'Plain', y) for e in (-1, 1)]; [m.add([(e * 16, -12, 8), (e * 16, 12, 8), (e * 19, 14, 34), (e * 19, -14, 34)], [[0, 1, 2, 3]], 'Plain', y) for e in (-1, 1)]
     m.tube([(-19, -14, 34), (19, -14, 34), (19, 14, 34), (-19, 14, 34)], .9, 'Plain', y, 6, closed=True); m.add([(-18, -13, 24), (18, -13, 24), (18, 13, 24), (-18, 13, 24)], [[0, 1, 2, 3]], 'Plain', (.06, .06, .05)); [m.ball((a * 13, b * 10, 3), (3, 1.4, 3), 'Plain', DARK, 10, 6) for a in (-1, 1) for b in (-1, 1)]
-    m.tube([(4, 2, 14), (20, 9, 142)], 1.3, 'Wood', (1.2, 1.1, .9), 8); [m.tube([(4, 2, 28), (4 + 5 * math.cos(t), 2 + 5 * math.sin(t), 22), (4 + 7 * math.cos(t), 2 + 7 * math.sin(t), 12)], .7, 'Wool', (.35, .34, .30), 5) for t in np.linspace(0, 6, 14)]
+    m.tube([(4, 2, 14), (20, 9, 142)], 1.3, 'Wood', (1.2, 1.1, .9), 8); [m.tube([(4, 2, 28), (4 + 5 * math.cos(t), 2 + 5 * math.sin(t), 22), (4 + 7 * math.cos(t), 2 + 7 * math.sin(t), 12)], .7, 'Plain', (.35, .34, .30), 5) for t in np.linspace(0, 6, 14)]
     m = Model('Shop_Keys'); m.tube([(-2.2 + 2.2 * math.cos(t), 2.2 * math.sin(t), .2) for t in np.linspace(0, 6.283, 15)[:-1]], .16, 'Chrome', seg=5, closed=True); [m.box((0, -.5 + 1.5 * k, .05 + .2 * k), (5.5, .5 + 1.5 * k, .25 + .2 * k), 'Steel', (.8, .65, .35), .05) for k in (-1, 0, 1)]
     m = Model('Shop_Calendar'); m.box((0, -15, 0), (.6, 15, 37), 'Plain', (.6, .6, .55), 0); m.card(facing(-1, -14.7, 14.7, -.3, .3, 36.7), 'Shop', SPOT['calendar'])
     m = Model('Shop_Sill')        # a row of paper cups on the window board where he has watched the road, a torch, a radio
@@ -293,8 +294,8 @@ def notes():
 def build():
     notes(); shell(); forecourt(); door(); panes(); inner(); vend('Shop_VendA', 'vend1', (.05, .07, .10), 1, tuple(CRISP), ('pbc', 'chc', 'nut', 'gum')); vend('Shop_VendB', 'vend2', (.10, .03, .08), 2, tuple(BAR), ('b1', 'chc', 'b4', 'pbc', 'b6')); drinks(); counter(); receipt(); smokes(); seat(); coffee(); shelves(); small(); blown('Shop_Blown', -50, 50, 60, 1, 6, .45)
     G = goods(); kw = dict(glow='ShopCool', mat='Shop', tint=(.13, .15, .17), w=74)
-    cooler('Shop_CoolA', [G[k] for k in ('d1', 'd2', 'd3', 'd6')], 1, seed=1, head=SPOT['cold'], **kw); cooler('Shop_CoolB', [G[k] for k in ('d5', 'd4', 'd7')], 1, seed=2, head=SPOT['cold'], **kw); cooler('Shop_CoolC', [G[k] for k in ('milk', 'd7', 'd5')], .8, seed=3, head=SPOT['milk'], **kw)
-    cooler('Shop_CoolD', [G[k] for k in ('d1', 'd2', 'd3', 'd6')], .45, seed=5, head=SPOT['cold'], **{**kw, 'glow': None})      # two have gone out
+    cooler('Shop_CoolA', [G[k] for k in ('d1', 'd2', 'd3', 'd6')], .5, seed=1, head=SPOT['cold'], **kw); cooler('Shop_CoolB', [G[k] for k in ('d5', 'd4', 'd7')], .4, seed=2, head=SPOT['cold'], **kw); cooler('Shop_CoolC', [G[k] for k in ('milk', 'd7', 'd5')], .45, seed=3, head=SPOT['milk'], **kw)
+    cooler('Shop_CoolD', [G[k] for k in ('d1', 'd2', 'd3', 'd6')], .3, seed=5, head=SPOT['cold'], **{**kw, 'glow': None})      # two have gone out
     holes = {(i + k, j) for i, j in LIT + DEAD for k in (0, 1)}; ceiling('Shop_Ceiling', L, W, H, holes, {(5, 4)}, {(4, 4), (9, 7), (10, 7), (12, 3)}, 8, .85); troffer('Shop_LampOn', 'ShopTube', w=2 * X, d=D); troffer('Shop_Lamp', w=2 * X, d=D)
     [place('Shop_LampOn' if (i, j) in LIT else 'Shop_Lamp', ((i + 1) * X, -W + (j + .5) * D, H), id='tubes%d' % (LIT.index((i, j)) + 1) if (i, j) in LIT else None) for i, j in LIT + DEAD]
     for n in ('Shell', 'Forecourt', 'Glass', 'Frost', 'Posters', 'Counter', 'Receipt', 'Notes', 'Smokes', 'Dirt', 'Mat', 'Sill', 'Blown', 'Ceiling'): place('Shop_' + n)
@@ -307,11 +308,11 @@ def build():
 TUBE, BLUE_, COLD = (.74, 1, .74), (.40, .66, 1), (.42, .60, 1)
 GAME_LIGHTS = [light([660, 185, 286], 46, 780, TUBE, .4, True, to=[655, 215, 0], cone=58), light([420, 185, 286], 8, 600, TUBE, .3, False, to=[420, 170, 0], cone=60), light([180, 185, 286], 6, 480, TUBE, .3, False, flicker=.5, phase=1, stutter=5),       # the one row that burns; the first one stutters
                light([812, -215, 120], 11, 520, BLUE_, .4), light([203, -300, 118], 22, 620, BLUE_, .6, True),            # coolers, machines
-               light([430, 30, 188], 6.5, 460, (.88, 1, .82), .1), light([215, 20, 178], 2.0, 320, (.80, .92, 1), .1), light([646, 262, 142], 1.7, 200, (1, .74, .46), .1),   # the faces; the glow of the till on his
+               light([430, 30, 188], 6.5, 460, (.88, 1, .82), .1), light([215, 20, 178], 3.2, 320, (.80, .92, 1), .1), light([646, 262, 142], 1.7, 200, (1, .74, .46), .1),   # the faces; the glow of the till on his
                light([-140, -200, 230], 16, 800, COLD, .5, False, to=[160, -120, 0], cone=44)]
 STAGE = {'on': True, 'origin': [0, 650000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [319, -98],
          'spots': [{'at': p} for p in ([316, -210], [234, -20], [414, -149], [265, 60], [222, -110], [345, 20], [160, 40], [180, -190])],
-         'shots': [{'from': [25, 300, 150], 'look': [560, -34, 132], 'fov': 68}, {'from': [476, 222, 150], 'look': [700, 252, 146], 'fov': 54}, {'from': [521, 140, 150], 'look': [305, -69, 142], 'fov': 64}, {'from': [480, 230, 150], 'look': [325, -27, 140], 'fov': 60}],
+         'shots': [{'from': [25, 300, 150], 'look': [560, -34, 132], 'fov': 68}, {'from': [476, 182, 160], 'look': [700, 252, 150], 'fov': 54}, {'from': [521, 140, 150], 'look': [305, -69, 142], 'fov': 64}, {'from': [480, 230, 150], 'look': [325, -27, 140], 'fov': 60}],
          'trees': {'seed': 22, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1314, 1814, 1314]], 'clear': []}, 'dry': [[-T, -W - T, -20, L + T, W + T, 340], [-764, -424, -20, -236, 424, 440]], 'sound': {'wind': .35}}
 EXTRA = [((690, 255), 180, None)]
 SHOTS = {'near_till': ((520, 236, 140), (606, 262, 104), 62, .3), 'near_vend': ((170, -230, 140), (150, -345, 104), 66, .3), 'near_hours': ((700, 196, 152), (770, 196, 150), 60, .4), 'near_coffee': ((400, 280, 138), (400, 390, 102), 66, .5), 'near_grill': ((520, 370, 126), (606, 366, 102), 54, .4), 'near_tins': ((520, 10, 130), (610, -70, 80), 64, .5), 'near_aisle': ((470, -166, 140), (860, -166, 100), 66, .5), 'near_stool': ((660, 230, 130), (724, 296, 60), 62, .5),

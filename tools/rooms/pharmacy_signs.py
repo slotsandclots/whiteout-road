@@ -27,7 +27,7 @@ class Atlas:
         a, b, e, f = self.B[k]; w, h = e - a, f - b; p = p.resize((w, h), 1)
         if blur: p = p.filter(ImageFilter.GaussianBlur(blur))
         n = np.asarray(Image.fromarray((self.r.random((max(3, h // 40), max(3, w // 40))) * 255).astype(np.uint8)).resize((w, h), 3)) / 255.0; q = np.asarray(p).astype(float).copy(); y, x = np.mgrid[0:h, 0:w]; rim = np.exp(-np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) / 3.0)
-        q[..., :3] *= 1 - (age * n + edge * rim)[..., None] * np.array([.8, 1.0, 1.25]); q[..., :3] += self.r.normal(0, 2.2, (h, w, 1)); self.im.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8), 'RGBA'), (a, b))
+        q[..., :3] *= 1 - (age * n + edge * rim)[..., None] * np.array([.8, 1.0, 1.25]); q[..., :3] += self.r.normal(0, 1.2, (h, w, 1)); q = np.clip(q, 0, 255).astype(np.uint8); q[..., :3] &= 0xFC; self.im.paste(Image.fromarray(q, 'RGBA'), (a, b))      # little noise and steps of four: the file is a third smaller
 
 def mid(d, w, y, t, f, c, x0=0): d.text((x0 + (w - d.textlength(t, f)) / 2, y), t, c, f)
 def fit(d, w, t, face, s):
@@ -50,6 +50,13 @@ def grime(A, k, c, most=.62, seed=3):
     a, b, e, f = A.B[k]; n = e - a; r = np.random.default_rng(seed); G = Image.fromarray((r.random((n, n)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.7)); g = np.asarray(G).astype(float).ravel(); g = (np.argsort(np.argsort(g)) / g.size).reshape(n, n)
     cloud = sum(w * np.asarray(Image.fromarray((r.random((q, q)) * 255).astype(np.uint8)).resize((n, n), 3)) / 255.0 for q, w in ((5, .5), (13, .3), (34, .2))); y, x = np.mgrid[0:n, 0:n] / (n / 2) - 1; d = most * np.clip(1.15 - np.hypot(x, y) * 1.2, 0, 1) ** 1.3 * np.clip(.25 + 1.5 * (cloud - .25), 0, 1.2)
     q = np.zeros((n, n, 4), np.uint8); q[..., :3] = np.clip(np.array(c) * (1.12 - .3 * cloud[..., None]), 0, 255); q[..., 3] = 255 * np.clip((d - g) * 7 + .5, 0, 1) * (d > .01); A.im.paste(Image.fromarray(q, 'RGBA'), (a, b))
+def smears(A, k, c, most=.5, seed=3):
+    """Dirt drawn out along the way people go: thin streaks along the width of the picture, a few grains between them. Lay it with its width along the walk."""
+    a, b, e, f = A.B[k]; w, h = e - a, f - b; r = np.random.default_rng(seed); g = r.random((h, w)); q = np.zeros((h, w))
+    for i, s in ((44, .5), (18, .38)): c0 = np.cumsum(np.pad(np.concatenate([g, g], 1), ((0, 0), (1, 0))), 1); m = (c0[:, i:i + w] - c0[:, :w]) / i; q += s * (np.argsort(np.argsort(m.ravel())).reshape(h, w) / m.size); g = r.random((h, w))
+    q = np.asarray(Image.fromarray((np.clip(q / .88, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.7))) / 255.0; q = np.argsort(np.argsort((q + 1e-6 * g).ravel())).reshape(h, w) / q.size
+    cloud = sum(v * np.asarray(Image.fromarray((r.random((n, max(2, n // 3))) * 255).astype(np.uint8)).resize((w, h), 3)) / 255.0 for n, v in ((9, .6), (24, .4))); y, x = np.mgrid[0:h, 0:w]; x, y = x / (w / 2) - 1, y / (h / 2) - 1
+    d = most * np.clip(1.1 - np.hypot(x, y) * 1.12, 0, 1) ** .8 * np.clip(2.4 * (cloud - .32), 0, 1.2); al = np.maximum(np.clip((d - q) * 9 + .5, 0, 1) * (d > .01), (g < .05 * d)); p = np.zeros((h, w, 4), np.uint8); p[..., :3] = np.clip(np.array(c) * (1.10 - .22 * cloud[..., None]), 0, 255); p[..., 3] = 255 * al; A.im.paste(Image.fromarray(p, 'RGBA'), (a, b))
 def worn(p, r, n=900, most=9):
     """Takes grains out of a print, so that it looks trodden off and dried."""
     d = ImageDraw.Draw(p); w, h = p.size
@@ -109,7 +116,7 @@ PEOPLE = [('WHITLOCK', 'Edith', 'Rx 40718'), ('BARROWS', 'Leon', 'Rx 40722'), ('
 CARDS = [('Get Well', 'Soon', (214, 232, 214), GREEN, 'leaf'), ('Thinking', 'of You', (224, 214, 236), VIOLET, 'wave'), ('Happy', 'Birthday', (250, 220, 120), RED, 'sun'), ('With', 'Sympathy', (214, 216, 222), NAVY, 'leaf'), ('Season\'s', 'Greetings', (150, 28, 30), CREAM, 'peak'), ('Miss', 'You', (206, 224, 240), BLUE, 'moon'), ('It\'s a', 'Girl', (244, 206, 214), PINK, 'bear'), ('Come', 'Home Soon', (232, 224, 206), (110, 70, 40), 'peak')]
 SIZES = {**{k: (170, 240) for k in TALL}, **{k: (236, 130) for k in WIDE}, **{k: (250, 100) for k in LABEL}, **{'bag%d' % i: (200, 220) for i in range(8)}, **{'card%d' % i: (150, 210) for i in range(8)},
          'staff': (360, 240), 'rx': (900, 96), 'dropoff': (420, 100), 'pickup': (420, 100), 'cat1': (560, 74), 'cat2': (560, 74), 'cat3': (560, 74), 'aisle1': (300, 170), 'aisle2': (300, 170), 'hours': (250, 330), 'back10': (300, 210), 'serving': (240, 130), 'bp': (260, 250), 'poster': (330, 460), 'privacy': (330, 220),
-         'prices': (500, 44), 'keys': (420, 140), 'ticket': (90, 130), 'steps': (200, 330), 'leaflet': (150, 200), 'clock': (240, 240), 'store': (620, 110), 'sale': (200, 120), 'pad': (150, 200), 'grime': (420, 420), 'blank': (40, 40)}
+         'prices': (500, 44), 'keys': (420, 140), 'ticket': (90, 130), 'steps': (200, 330), 'steps2': (200, 330), 'steps3': (200, 330), 'leaflet': (150, 200), 'clock': (240, 240), 'store': (620, 110), 'sale': (200, 120), 'pad': (150, 200), 'grime': (420, 420), 'blank': (40, 40)}
 BOX = rows(SIZES); SPOT = spots(BOX)
 
 def paint(folder):
@@ -142,6 +149,10 @@ def paint(folder):
     p, d, w, h = page('ticket', (240, 206, 200)); mid(d, w, 20, 'NO.', font('sans', 36), RED); mid(d, w, 70, '48', font('mono', 120), INK); put('ticket', p)
     p, d, w, h = page('steps', (34, 33, 32, 0))      # one wet boot print, toes up
     d.ellipse((90, 40, 310, 380), (88, 83, 73, 255)); d.ellipse((116, 420, 284, 630), (88, 83, 73, 255)); d.polygon([(130, 330), (270, 330), (262, 460), (138, 460)], (88, 83, 73, 255)); [d.line((70, 80 + 44 * j, 330, 96 + 44 * j), (30, 29, 28, 0), 13) for j in range(13)]; [d.ellipse((x, y, x + q, y + q), (30, 29, 28, 0)) for x, y, q in ((r.uniform(80, 300), r.uniform(50, 600), r.uniform(8, 34)) for _ in range(26))]; worn(p, r); put('steps', p, .1, 0)
+    for k in ('steps2', 'steps3'):      # the heel hardly touched, or only the heel did; both are dragged along the way
+        t = k == 'steps2'; c = (88, 83, 73, 255); p, d, w, h = page(k, (34, 33, 32, 0)); d.ellipse((94, 50, 306, 370) if t else (120, 424, 280, 626), c); [d.line((70, 80 + 44 * j, 330, 96 + 44 * j), (30, 29, 28, 0), 13) for j in range(13)]
+        for _ in range(20): x = r.gauss(200, 50); y = r.uniform(150, 360) if t else r.uniform(400, 560); d.line((x, y, x + r.gauss(0, 12), y + (r.uniform(30, 120) if t else -r.uniform(30, 130))), c, r.choice((6, 9, 14, 20)))
+        [d.ellipse((x, y, x + q, y + q), (30, 29, 28, 0)) for x, y, q in ((r.uniform(80, 300), r.uniform(50, 600), r.uniform(8, 44)) for _ in range(34))]; worn(p, r, 1300, 11); put(k, p, .1, 0)
     p, d, w, h = page('leaflet', (240, 238, 230)); d.text((16, 14), 'READ FIRST', INK, font('sans', 34)); [d.rectangle((16, 66 + 13 * j, 16 + r.randint(170, 266), 70 + 13 * j), (130, 130, 134)) for j in range(24)]; put('leaflet', p)
     p, d, w, h = page('clock', (30, 30, 30)); d.ellipse((8, 8, w - 8, h - 8), (228, 226, 214)); [d.line((w / 2 + 200 * math.sin(a), h / 2 - 200 * math.cos(a), w / 2 + 222 * math.sin(a), h / 2 - 222 * math.cos(a)), INK, 8 if i % 5 == 0 else 3) for i, a in enumerate(np.linspace(0, 2 * math.pi, 61)[:-1])]
     for i in range(1, 13): a = i * math.pi / 6; f = font('sans', 50); d.text((w / 2 + 160 * math.sin(a) - d.textlength(str(i), f) / 2, h / 2 - 160 * math.cos(a) - 28), str(i), INK, f)
@@ -149,7 +160,7 @@ def paint(folder):
     p, d, w, h = page('store', (24, 74, 52)); mid(d, w, 20, 'HOLLIN & DAUGHTER', fit(d, w - 60, 'HOLLIN & DAUGHTER', 'serif', 110), CREAM); mid(d, w, 146, 'PHARMACISTS SINCE 1951', font('light', 46), CREAM); put('store', p, .2)
     p, d, w, h = page('sale', (240, 208, 50)); mid(d, w, 24, '2 for 1', font('black', 110), RED); mid(d, w, 160, 'while they last', font('it', 44), INK); put('sale', p)
     p, d, w, h = page('pad', (240, 238, 224)); [d.line((20, 60 + 40 * j, w - 20, 60 + 40 * j), (170, 190, 210), 2) for j in range(8)]; [hand(p, 24, 24 + 40 * j, t, 40, (28, 40, 120)) for j, t in enumerate(('Whitlock x3', 'no answer', 'Tanner x5', 'no answer', 'CALL AGAIN'))]; put('pad', p)
-    grime(A, 'grime', (100, 93, 80), .66)
+    smears(A, 'grime', (128, 121, 107), .42)
     p, d, w, h = page('blank', (230, 228, 220)); put('blank', p, .1, 0)
     A.im.save(folder + '/T_Pharm_D.png'); return A.im
 if __name__ == '__main__': paint(sys.argv[1])

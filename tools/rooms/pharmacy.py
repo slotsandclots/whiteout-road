@@ -8,7 +8,7 @@ NAME, EVENTS = 'pharmacy', ['s_pharmacy']
 L, W, H, T = 1000, 340, 300, 14
 OUT = (-T, -W - T, L + 150, W + T)
 DOOR, WIN, STEEL = (-240, -140), (-60, 260, 60, 235), (-260, -160)
-GLOWS = {'PharmCross': ((.10, 1.0, .34), 9.0), 'PharmTorch': ((1.0, .80, .52), 40.0), 'PharmEmergency': ((1.0, .66, .34), 16.0), 'PharmLed': ((1.0, .08, .04), 5.0)}
+GLOWS = {'PharmNeon': ((.06, 1.0, .28), 13.0), 'PharmTorch': ((1.0, .80, .52), 40.0), 'PharmEmergency': ((1.0, .66, .34), 16.0), 'PharmLed': ((1.0, .08, .04), 5.0)}
 DARK, WHITE, CREAM, GREY, GREEN = (.022, .022, .024), (.78, .77, .72), (.62, .59, .48), (.30, .31, .31), (.035, .15, .085)
 lin = lambda a, b, t: a + (b - a) * t
 
@@ -141,12 +141,23 @@ def shards(m, r, at, n, spread, z=.2, big=4.0):
     for _ in range(n):
         x, y, s, t = at[0] + r.gauss(0, spread[0]), at[1] + r.gauss(0, spread[1]), r.uniform(.5, big) * r.uniform(.4, 1), r.uniform(0, 6.3); k = lambda a, q: (x + q * s * math.cos(t + a), y + q * s * math.sin(t + a)); m.add([(*k(0, 1), z + .1 * r.random()), (*k(2.0, .8), z), (*k(3.6, 1.1), z + .5 * r.random())], [[0, 1, 2]], 'Glass')
 
+def tiles(m, L, W, tint, worn, seed=3):
+    """The shop floor, tile by tile, so that no stain comes back at regular steps: each takes one of the sixteen in the picture and turns it. worn(x, y): how likely it is a stained one."""
+    r = random.Random(seed); clean, bad = ((2, 1), (3, 1), (3, 2), (0, 2)), ((0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (1, 2), (2, 3), (3, 3), (1, 3)); q = 30
+    for i in range(math.ceil(L / q)):
+        for j in range(math.ceil(2 * W / q)):
+            x0, y0 = i * q, -W + j * q; x1, y1 = min(L, x0 + q), min(W, y0 + q); c, w = r.choice(bad if r.random() < worn(x0 + 15, y0 + 15) else clean); n = r.randrange(4); k = r.uniform(.95, 1.03); a, b = (x1 - x0) / q, (y1 - y0) / q; U = []
+            for u, v in ((0, 0), (a, 0), (a, b), (0, b)):
+                for _ in range(n): u, v = 1 - v, u
+                U.append(((c + u) / 4, 1 - (w + v) / 4))
+            m.add([(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)], [[0, 1, 2, 3]], 'Shoptile', tuple(k * t for t in tint), uv=[U])
+
 def steps(m, mat, rect, line, r, gap=62, z=.35, size=(15, 30)):
-    """Wet boot prints along a line, left and right."""
+    """Wet boot prints along a line, left and right. rect may be several pictures, taken at random."""
     P = np.array(curve(line, 12)); s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; k = 0
     for q in np.arange(10, s[-1], gap / 2):
         x, y = np.interp(q, s, P[:, 0]), np.interp(q, s, P[:, 1]); x2, y2 = np.interp(min(s[-1], q + 4), s, P[:, 0]), np.interp(min(s[-1], q + 4), s, P[:, 1]); a = math.atan2(y2 - y, x2 - x) + r.gauss(0, .1); e = 1 if k % 2 else -1; k += 1
-        with put(m, (x - e * 9 * math.sin(a), y + e * 9 * math.cos(a), z + .02 * (k % 7)), (0, 0, math.degrees(a))): w, h = size[0] / 2, size[1] / 2; m.card([(-h, -w * -e * -1, 0), (-h, w * -e * -1, 0), (h, w * -e * -1, 0), (h, -w * -e * -1, 0)], mat, rect)
+        with put(m, (x - e * 9 * math.sin(a), y + e * 9 * math.cos(a), z + .02 * (k % 7)), (0, 0, math.degrees(a))): w, h = size[0] / 2, size[1] / 2; m.card([(-h, -w * -e * -1, 0), (-h, w * -e * -1, 0), (h, w * -e * -1, 0), (h, -w * -e * -1, 0)], mat, r.choice(rect) if isinstance(rect[0], tuple) else rect)
 
 def blown(name, y0, y1, reach, x0=-14, seed=4, high=1.0, way=.35):
     """Snow that came in at a door between y0 and y1, with a trodden way through."""
@@ -171,7 +182,7 @@ COUGH, REST, AID, WASH = ('cough', 'cold', 'night', 'child', 'lozenge', 'lab3', 
 LAMPS = [(3, 2), (3, 8), (8, 2), (8, 5), (8, 8), (13, 3), (13, 8)]      # tiles taken by lamps, each two long
 def shell():
     m = Model('Pharm_Shell'); wa, lo = (.50, .52, .44), (.24, .33, .27)
-    m.sheet(lambda u, v: (u * L, lin(-W, W, v), 0), 10, 7, 'Shoptile', (.80, .79, .74), size=(L, 2 * W), smooth=False); m.box((-T, DOOR[0], -4), (1, DOOR[1], -.1), 'Plain', (.8, .8, .8), 0)
+    tiles(m, L, W, (.80, .79, .74), lambda x, y: .55 * math.exp(-(min(abs(y + 235), math.hypot(x - 60, y + 190)) / 60) ** 2) + .10); m.box((-T, DOOR[0], -4), (1, DOOR[1], -.1), 'Plain', (.8, .8, .8), 0)
     band = [(0, 100, 'Paint', lo), (100, 999, 'Paint', wa)]; wall(m, 0, -T, 0, -W - T, W + T, H + 40, [(*DOOR, 0, 212), WIN], 'Paint', bands=band); wall(m, 0, L, L + T, -W - T, W + T, H + 40, [(*STEEL, 0, 210)], 'Paint', bands=band)
     for y0, y1 in ((-W - T, -W), (W, W + T)): wall(m, 1, y0, y1, 0, L, H + 40, [], 'Paint', bands=band)
     for a, b, x, s in ((-W, DOOR[0] - 5, 0, 1), (DOOR[1] + 5, W, 0, 1), (-W, STEEL[0] - 8, L, -1), (STEEL[1] + 8, W, L, -1)): p = sorted((x, x + 1.4 * s)); m.box((p[0], a, 0), (p[1], b, 11), 'Plain', DARK, .4); p = sorted((x, x + 1.1 * s)); m.box((p[0], a, 98.5), (p[1], b, 101.5), 'Wood', (.7, .7, .7), .3, along=1)
@@ -264,15 +275,21 @@ def grille():
     m.tube(curve([(-80, 112, 120), (-98, 118, 88), (-104, 122, 40), (-150, 140, -4), (-240, 120, -5)], 6), 1.1, 'Steel', (.18, .17, .16), 6)      # the tow line is still on it
     return m
 
-def cross():
-    """The green cross on its arm outside, a lit box; it can be seen through the window."""
-    m = Model('Pharm_Cross'); s, a = 34, 12; O = [(-a, -s), (a, -s), (a, -a), (s, -a), (s, a), (a, a), (a, s), (-a, s), (-a, a), (-s, a), (-s, -a), (-a, -a)]
-    m.extrude([(x, z) for x, z in O], 1, -8, 8, 'Enamel', (.03, .07, .05)); k = .86
+def neon():
+    """The sign on its arm outside: Rx and PHARMACY in green tubes, the same on both sides. It is seen through the window."""
+    m = Model('Pharm_Neon'); w, h = 46, 34; m.box((-w, -6, -h), (w, 6, h), 'Enamel', (.035, .06, .05), 1.6)
     for e in (-1, 1):
-        V = [(x * k if abs(x) > a else x * .80, e * 8.3, z * k if abs(z) > a else z * .80) for x, z in O]; m.add(V, [[0, 1, 2, 11], [2, 3, 4, 5], [5, 6, 7, 8], [8, 9, 10, 11], [2, 5, 8, 11]], 'PharmCross')
-        m.tube([(x * 1.02, e * 8, z * 1.02) for x, z in O], 1.0, 'Steel', (.3, .3, .3), 6, closed=True)
-    m.tube([(0, 0, s), (0, 0, s + 12)], 1.6, 'Steel', (.3, .3, .3)); m.tube([(-12, 0, s + 12), (62, 0, s + 12)], 2, 'Steel', (.3, .3, .3)); m.tube([(60, 0, s + 32), (4, 0, s + 13)], 1, 'Steel', (.3, .3, .3)); m.box((60, -7, s + 2), (63, 7, s + 36), 'Steel', (.3, .3, .3), .6)
-    return m
+        [m.box(p, q, 'Steel', (.3, .3, .3), .4) for p, q in (((-w - 1, e * 5, -h - 1), (w + 1, e * 8, -h + 1.4)), ((-w - 1, e * 5, h - 1.4), (w + 1, e * 8, h + 1)), ((-w - 1, e * 5, -h), (-w + 1.4, e * 8, h)), ((w - 1.4, e * 5, -h), (w + 1, e * 8, h)))]
+        T_ = lambda L_, r, c='PharmNeon': m.tube([(e * u, e * 8.6, v) for u, v in L_], r, c, seg=7)       # u to the right of whoever reads it
+        def glass(L_, r):
+            T_(L_, r)
+            for u, v in (L_[0], L_[-1]): m.tube([(e * u, e * 6, v), (e * u, e * 9.2, v)], r * 1.35, 'Plain', DARK, seg=7)      # the blacked ends go into the box
+        bow = [(-24 + 13 * math.cos(t), 17 + 9.5 * math.sin(t)) for t in np.linspace(math.pi / 2, -math.pi / 2, 9)]
+        glass([(-35, -13), (-35, 26.5), *bow, (-33, 7.5)], 1.35); glass([(-23, 7), (4, -22)], 1.35); glass([(6, 4), (-14, -22)], 1.35)       # R with its leg through the x
+        F = {'P': [[(0, 0), (0, 1), (.8, 1), (1, .85), (1, .6), (.8, .45), (0, .45)]], 'H': [[(0, 0), (0, 1)], [(1, 0), (1, 1)], [(0, .5), (1, .5)]], 'A': [[(0, 0), (.5, 1), (1, 0)], [(.2, .36), (.8, .36)]], 'R': [[(0, 0), (0, 1), (.8, 1), (1, .85), (1, .6), (.8, .45), (0, .45)], [(.5, .45), (1, 0)]], 'M': [[(0, 0), (0, 1), (.5, .3), (1, 1), (1, 0)]], 'C': [[(1, .82), (.75, 1), (.25, 1), (0, .78), (0, .22), (.25, 0), (.75, 0), (1, .18)]], 'Y': [[(0, 1), (.5, .5), (1, 1)], [(.5, .5), (.5, 0)]]}
+        for i, c in enumerate('PHARMACY'): col, row = i % 4, i // 4; [T_([(11.5 + 8.1 * col + 5.4 * x, (9 if row == 0 else -9) + 12.5 * y) for x, y in L_], .62) for L_ in F[c]]
+    m.tube([(-20, 0, h), (-20, 0, h + 12)], 1.4, 'Steel', (.3, .3, .3)); m.tube([(26, 0, h), (26, 0, h + 12)], 1.4, 'Steel', (.3, .3, .3)); m.tube([(-30, 0, h + 12), (62, 0, h + 12)], 2, 'Steel', (.3, .3, .3)); m.tube([(60, 0, h + 34), (4, 0, h + 13)], 1, 'Steel', (.3, .3, .3)); m.box((60, -7, h + 2), (63, 7, h + 38), 'Steel', (.3, .3, .3), .6)
+    m.sheet(lambda u, v: (lin(-w - 1, w + 1, u), lin(-8, 8, v), h + 1 + 6 * (min(1, 7 * u, 7 * (1 - u)) * math.sin(math.pi * v)) ** .6), 16, 6, 'Snow', size=(92, 16)); return m
 
 def steel():
     """The dispensary: a steel door in a steel frame, shut. Hinges on the left; a crowbar has been at the lock on the right and has only bent the lip."""
@@ -290,13 +307,12 @@ def steel():
     with put(m, (L - 1.2, y, 111), (0, -90, 0)): m.lathe([[2.4, 0], [2.4, .8], [2.0, 1.4], [.1, 1.4]], 'Chrome', seg=16, cap=False)
     m.box((L - 2.9, y - .3, 109.6), (L - 2.4, y + .3, 112.4), 'Plain', DARK, 0); m.box((L - 2.8, y - 5, 124), (L + 1.2, y + 5, 142), 'Plain', (.05, .055, .06), .8)
     [m.box((L - 3.5, y - 3.4 + 2.5 * (i % 3), 126 + 3.2 * (i // 3)), (L - 2.7, y - 1.6 + 2.5 * (i % 3), 128.2 + 3.2 * (i // 3)), 'Plain', (.32, .32, .30), .2) for i in range(12)]; m.box((L - 3.1, y - 3, 139.6), (L - 2.7, y - 1.6, 140.6), 'PharmLed', bevel=0)
-    # where the bar slipped: short straight gouges in groups of two or three, each group in the direction of one try; a dark groove with a bright lip
+    # where the bar slipped, mostly at the edge where it would go in: single gouges, one direction for each try; a dark groove with a thin bright lip
     skin = lambda y_, z_: leaf(min(1, max(0, (y_ - a - 2) / 96)), (z_ - .8) / 207.2)[0]
     def gouge(y_, z_, l, g, w):
         c, s_ = math.cos(math.radians(g)), math.sin(math.radians(g)); q = lambda t, o, k: (skin(y_ - l * t * c, z_ + l * t * s_) - k, y_ - l * t * c - o * s_, z_ + l * t * s_ - o * c)
-        for o, h, k, ma, ti in ((0, w, .13, 'Plain', (.045, .045, .05)), (w * .75, w * .42, .18, 'Steel', (1, 1, 1))): m.add([q(0, o - h * .6, k), q(0, o + h * .6, k), q(.7, o + h, k), q(1, o, k), q(.7, o - h, k)], [[0, 1, 2, 3, 4]], ma, ti)
-    for y_, z_, g, n in ((b - 15.6, 108, 9, 3), (b - 15.8, 100, -16, 3), (b - 17, 89, 6, 2), (b - 3.6, 79, 8, 3), (b - 4, 73, -18, 3), (b - 5, 66, 14, 2), (b - 3.4, 121, 20, 2), (b - 20, 80, 36, 2), (b - 9, 60, -8, 2)):
-        for k in range(n): gouge(y_ - r.uniform(0, .8), z_ - 1.1 * k + r.uniform(-.2, .2), r.uniform(2.4, 6.5), g + r.uniform(-4, 4), r.uniform(.17, .32))
+        for o, h, k, ma, ti in ((0, w, .03, 'Plain', (.07, .075, .08)), (w * .8, w * .3, .035, 'Steel', (.62, .62, .62))): m.add([q(0, o - h * .6, k), q(0, o + h * .6, k), q(.7, o + h, k), q(1, o, k), q(.7, o - h, k)], [[0, 1, 2, 3, 4]], ma, ti)
+    for y_, z_, l, g, w in ((b - 2.4, 106, 3.6, 11, .30), (b - 2.6, 101.5, 1.7, 11, .22), (b - 2.4, 76.4, 4.4, -7, .30), (b - 3.0, 72.6, 2.0, -7, .20), (b - 2.5, 119, 1.5, 16, .22), (b - 15.8, 99, 2.4, 11, .18)): gouge(y_, z_, l, g, w)
     for z, l in ((103, 9), (74, 6), (118, 4)): m.ball((L - 2.9, b + .2, z), (.55, 1.5, l * .5), 'Steel', (.75, .75, .75), 10, 8)
     m.card(facing(-1, a + 26, a + 70, L - .2, 142, 171), 'Pharm', SPOT['staff']); m.box((L + .1, a + 25.4, 141.4), (L + 1.4, a + 70.6, 171.6), 'Plain', (.5, .5, .46), .1)
     return m
@@ -351,7 +367,7 @@ def backshelf():
     m.box((L - 1.6, y0, 90), (L - .6, y1, 205), 'Enamel', (.34, .35, .31), 0); G = goods(); few = [G[k] for k in ('lab1', 'lab2', 'pain', 'eye', 'lab3')]
     for j, z in enumerate((178.9, 153.9)):
         for i in range(7): fill_x(m, r, y0 + i * 56 + 2, y0 + 54 + i * 56, 26, z, few, r.choice((0, 0, .1, .35)))
-    f = Model('Pharm_Fridge'); f.box((-26, -26, 2), (26, 26, 72), 'Enamel', (.60, .61, .58), 2); f.box((26.3, -25.5, 5), (30, 25.5, 71), 'Enamel', (.64, .65, .62), 1.4); f.tube([(30, 18, 54), (32.6, 18, 54), (32.6, 18, 34), (30, 18, 34)], .7, 'Chrome', seg=6); f.card(facing(1, -14, 10, 30.3, 44, 62), 'Pharm', SPOT['gauze']); f.box((30, -20, 64), (30.5, -18, 65), 'PharmCross', bevel=0)
+    f = Model('Pharm_Fridge'); f.box((-26, -26, 2), (26, 26, 72), 'Enamel', (.60, .61, .58), 2); f.box((26.3, -25.5, 5), (30, 25.5, 71), 'Enamel', (.64, .65, .62), 1.4); f.tube([(30, 18, 54), (32.6, 18, 54), (32.6, 18, 34), (30, 18, 34)], .7, 'Chrome', seg=6); f.card(facing(1, -14, 10, 30.3, 44, 62), 'Pharm', SPOT['gauze']); f.box((30, -20, 64), (30.5, -18, 65), 'PharmNeon', bevel=0)
 def fill_x(m, r, y0, y1, depth, z, goods, full):
     """fill() for a shelf at the back wall that looks to -x."""
     with put(m, (L - 3, 0, 0), (0, 0, -90)): fill(m, r, -y1, -y0, depth, z, goods, full, s=-1, room=24)
@@ -421,9 +437,9 @@ def small():
     # crushed cartons
     for i, (a, b, t) in enumerate(((690, -262, 20), (470, 262, -30))):
         with put(m, (a, b, .2), (0, 0, t)): c = (.95, .95, .95); [m.box(p, q, 'Carton', c, .2) for p, q in (((-20, -15, 0), (20, 15, .6)), ((-20, -15, .4), (-19.4, 15, 22)), ((19.4, -15, .4), (20, 15, 19)), ((-20, -15, .4), (20, -14.4, 21)), ((-20, 14.4, .4), (20, 15, 20)))]; [m.add([(-20, e * 15, 21), (20, e * 15, 20), (22, e * 27, 14 - 3 * i), (-18, e * 26, 16)], [[0, 1, 2, 3]], 'Carton', c) for e in (-1, 1)]
-    m = Model('Pharm_Dirt'); q = SPOT['steps']; r = random.Random(2)
+    m = Model('Pharm_Dirt'); q = (SPOT['steps'], SPOT['steps2'], SPOT['steps3'], SPOT['steps'], SPOT['steps2'], SPOT['steps3'], SPOT['steps2']); r = random.Random(2)
     steps(m, 'Pharm', q, [(20, -196), (160, -215), (330, -262), (560, -250), (760, -236), (905, -224)], r); steps(m, 'Pharm', q, [(60, -170), (220, -120), (400, -190), (520, -215)], r, 70)
-    for x, y, s in ((80, -190, 74), (180, -205, 60), (920, -215, 70), (300, -190, 60), (560, -230, 66), (700, 235, 60), (330, 40, 64)): t = r.uniform(0, 6.3); C, S_ = math.cos(t) * s, math.sin(t) * s; m.card([(x + a * C - b * S_, y + a * S_ + b * C, .22 + .03 * (s % 5)) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))], 'Pharm', SPOT['grime'])
+    for x, y, s in ((80, -190, 74), (180, -205, 60), (920, -215, 70), (300, -190, 60), (560, -230, 66), (700, 235, 60), (330, 40, 64)): t = r.gauss(-.15, .2); C, S_ = math.cos(t), math.sin(t); m.card([(x + a * s * C - b * .5 * s * S_, y + a * s * S_ + b * .5 * s * C, .22 + .03 * (s % 5)) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))], 'Pharm', SPOT['grime'])
     m = Model('Pharm_Shards'); shards(m, r, (48, -190), 60, (46, 32)); shards(m, r, (22, 104), 26, (9, 26), 60.2); shards(m, r, (70, 100), 34, (20, 40))
     m = Model('Pharm_Torch'); b = (.35, .27, .02)       # left burning on the floor
     with put(m, (0, 0, 2.7), (0, 90, 0)): m.lathe([[.1, -11], [1.9, -11], [2.0, -10], [2.0, 5], [2.7, 8], [2.9, 9.5], [2.9, 11], [2.5, 11.1], [2.4, 10.4]], 'Plain', b, 18, cap=False); m.lathe([[2.42, 10.5], [.1, 10.5]], 'PharmTorch', seg=16, cap=False); [m.lathe([[2.06, z], [2.12, z + .3], [2.06, z + .6]], 'Plain', DARK, 14, cap=False) for z in (-8, -6.5, -5, -3.5)]
@@ -464,13 +480,13 @@ def window_stock():
     return m
 
 def build():
-    shell(); street(); door(); window(); grille(); cross(); steel(); counter(); backshelf(); shelves(); cards(); pressure(); small(); window_stock(); blown('Pharm_Blown', *DOOR, 170)
+    shell(); street(); door(); window(); grille(); neon(); steel(); counter(); backshelf(); shelves(); cards(); pressure(); small(); window_stock(); blown('Pharm_Blown', *DOOR, 170)
     X = L / 17; D = 2 * W / 12; holes = {(i + k, j) for i, j in LAMPS for k in (0, 1)}; ceiling('Pharm_Ceiling', L, W, H, holes, {(6, 4), (11, 6)}, {(5, 4), (6, 3), (11, 7), (12, 6)}, dirt=.85); troffer('Pharm_Lamp', w=2 * X, d=D); troffer('Pharm_LampHang', hang=True, w=2 * X, d=D)
     [place('Pharm_LampHang' if (i, j) == (8, 5) else 'Pharm_Lamp', ((i + 1) * X, -W + (j + .5) * D, H)) for i, j in LAMPS if (i, j) != (13, 8)]
     G = goods(); drink = [G['lab4'], G['lab5'], G['lab3']]; cooler('Pharm_Cooler', drink, .35, None, 13, 3, SPOT['cat2'])
     for i in range(8): bag(i)
     for n in ('Shell', 'Street', 'Glass', 'Frost', 'SillSnow', 'Grille', 'Counter', 'Back', 'Spill', 'Dirt', 'Shards', 'Show', 'Blown', 'Ceiling'): place('Pharm_' + n)
-    place('Pharm_Steel', id='steel_door'); place('Pharm_Door', (-8, DOOR[0] + 4, 0), 104, id='front_door'); place('Pharm_Cross', (-76, 214, 178), id='green_cross')
+    place('Pharm_Steel', id='steel_door'); place('Pharm_Door', (-8, DOOR[0] + 4, 0), 104, id='front_door'); place('Pharm_Neon', (-76, 250, 172), id='green_sign')
     place('Pharm_ShelfA', (620, -40, 0)); place('Pharm_ShelfB', (620, 100, 0)); place('Pharm_WallA', (550, -W + 1.5, 0)); place('Pharm_WallB', (794, -W + 1.5, 0)); place('Pharm_WallC', (620, W - 1.5, 0))
     place('Pharm_Pressure', (150, W - 4, 0)); place('Pharm_Cooler', (276, W - 4, 0)); place('Pharm_Cards', (404, W - 2, 0)); place('Pharm_Glasses', (34, 300, 0), 20); place('Pharm_Fridge', (884, 20, 0))
     place('Pharm_Torch', (838, -196, 0), -12, id='torch'); place('Pharm_Mitten', (232, -238, .3), 35); place('Pharm_Basket', (438, -240, .3), 28); place('Pharm_Basket', (60, -92, 0), 90); place('Pharm_Basket', (60.6, -92.8, 4.4), 91); place('Pharm_Basket', (59.6, -91.6, 8.8), 88); place('Pharm_Emergency', (440, W, 238), id='emergency_lamp')
@@ -485,13 +501,13 @@ def build():
 
 WARM, COLD, GREENL = (1, .66, .36), (.42, .60, 1), (.16, 1, .42)
 GAME_LIGHTS = [light([438, 318, 246], 62, 900, WARM, .5, True, to=[310, 20, 60], cone=52),                              # the battery lamp over the cards: the faces
-               light([-96, 190, 196], 34, 900, GREENL, .8, True, flicker=.35, phase=2, stutter=7),                        # the cross, through grille and window
+               light([-62, 158, 172], 34, 900, GREENL, .8, True, flicker=.35, phase=2, stutter=7),                        # the green sign, through grille and window
                light([850, -199, 4], 22, 460, (1, .80, .52), .6, True, to=[1000, -212, 96], cone=42),                    # the torch in front of the steel door
-               light([915, -212, 128], 4.5, 320, (1, .78, .50), .1), light([395, -130, 188], 7.5, 480, (1, .74, .50), .1), light([130, 190, 180], 4, 400, (.80, .88, .80), .1), # what bounces off the door; the group
+               light([915, -212, 128], 4.5, 320, (1, .78, .50), .1), light([395, -130, 188], 10, 480, (1, .74, .50), .1), light([130, 190, 180], 6, 400, (.80, .88, .80), .1), # what bounces off the door; the group
                light([-150, -190, 230], 26, 900, COLD, .6, False, to=[240, -170, 0], cone=40), light([690, 40, 235], 7, 620, (.52, .68, 1), .1), light([905, 120, 205], 6, 420, (.60, .74, 1), .1)]
-STAGE = {'on': True, 'origin': [0, 640000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [350, 118],
-         'spots': [{'at': p} for p in ([295, -64], [374, 226], [436, 11], [254, 85], [279, 191], [180, -10], [165, 150], [210, -150])],
-         'shots': [{'from': [18, -314, 150], 'look': [560, 46, 136], 'fov': 68}, {'from': [742, -128, 146], 'look': [1000, -196, 130], 'fov': 54}, {'from': [440, -228, 150], 'look': [332, 52, 142], 'fov': 66}, {'from': [60, 250, 150], 'look': [530, 0, 142], 'fov': 64}],
+STAGE = {'on': True, 'origin': [0, 640000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [320, 60],
+         'spots': [{'at': p} for p in ([245, 8], [350, 205], [455, 15], [205, 118], [430, 224], [150, -40], [115, 190], [235, -160])],
+         'shots': [{'from': [18, -314, 150], 'look': [560, 46, 136], 'fov': 68}, {'from': [742, -128, 146], 'look': [1000, -196, 130], 'fov': 54}, {'from': [440, -228, 150], 'look': [310, 62, 142], 'fov': 66}, {'from': [60, 255, 150], 'look': [530, 84, 142], 'fov': 64}],
          'trees': {'seed': 21, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-1300, -1200, 1900, 1240]], 'clear': []}, 'dry': [[-T, -W - T, -20, L + 150, W + T, 340]], 'sound': {'wind': .35}}
 EXTRA = [((600, -185), 180, None)]
 SHOTS = {'near_grille': ((230, 60, 140), (-20, 110, 146), 62, .8), 'near_counter': ((716, 60, 146), (840, 90, 124), 62, 1.0), 'near_lock': ((932, -195, 116), (1000, -176, 100), 52, .4), 'near_spill': ((520, -250, 120), (630, -80, 40), 64, .8), 'near_bags': ((880, 60, 140), (985, 80, 122), 58, 1.2), 'near_cards': ((330, 200, 140), (404, 320, 96), 66, .8), 'near_chair': ((190, 190, 130), (150, 320, 66), 62, 1.0),

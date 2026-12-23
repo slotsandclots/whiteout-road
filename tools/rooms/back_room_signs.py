@@ -22,6 +22,12 @@ def paint(folder):
         w, h = p.size; n = np.asarray(Image.fromarray((r.random((max(3, h // 50), max(3, w // 50))) * 255).astype(np.uint8)).resize((w, h), 3)) / 255.; q = np.asarray(p.filter(ImageFilter.GaussianBlur(blur))).astype(float); y, x = np.mgrid[0:h, 0:w]
         e = np.exp(-np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)) / 14.); q *= 1 - (age * n + edge * e)[..., None] * np.array([.7, 1., 1.4]); q += r.normal(0, .5, (h, w, 1)); im.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)), BOX[k][:2])
     def mid(d, w, y, t, f, c): d.text(((w - d.textlength(t, f)) / 2, y), t, c, f)
+    def suit(d, k, x, y, c, z=23):
+        if k == 'h': d.ellipse((x - z, y - z, x, y), fill=c); d.ellipse((x, y - z, x + z, y), fill=c); d.polygon([(x - z + 1, y - 7), (x + z - 1, y - 7), (x, y + 28)], c)
+        if k == 'd': d.polygon([(x, y - 31), (x + 21, y), (x, y + 31), (x - 21, y)], c)
+        if k == 's': d.polygon([(x, y - 31), (x + z, y + 6), (x - z, y + 6)], c); d.ellipse((x - z, y - 6, x, y + 17), fill=c); d.ellipse((x, y - 6, x + z, y + 17), fill=c)
+        if k == 'c': [d.ellipse((x + a - 13, y + b - 13, x + a + 13, y + b + 13), fill=c) for a, b in ((0, -16), (-15, 6), (15, 6))]
+        if k in 'sc': d.polygon([(x, y), (x + 9, y + 31), (x - 9, y + 31)], c)
     def clear(k): a, b, e, f = BOX[k]; p = Image.new('RGBA', (e - a, f - b), (44, 34, 26, 0)); return p, ImageDraw.Draw(p)
     # pencil on the post; only the pencil is there, the wood is the wood
     p, d = clear('height'); w, h = p.size; Y = lambda z: h * (1 - (z - HEIGHT[0]) / (HEIGHT[1] - HEIGHT[0]))
@@ -72,7 +78,7 @@ def paint(folder):
     for i in range(9):
         p, d = page('card%d' % i, (212, 206, 184)); c = RED if i % 2 else INK; t = ('back', '7', 'K', '3', '10', 'J', '5', 'A', '9')[i]
         if i == 0: d.rectangle((8, 8, 91, 135), (96, 34, 30)); [d.line((8, 8 + 16 * j, 91, 8 + 16 * j), (190, 176, 150), 2) for j in range(9)]
-        else: d.text((8, 4), t, c, font('serif', 36)); d.polygon([(50, 46), (72, 78), (50, 110), (28, 78)] if i % 4 < 2 else [(50, 44), (74, 86), (56, 84), (62, 108), (38, 108), (44, 84), (26, 86)], c)
+        else: d.text((8, 4), t, c, font('serif', 36)); suit(d, 'hsdc'[(i - 1) % 4], 50, 82, c)
         put('card%d' % i, p, .2, .4, .15)
     im.save(folder + '/T_Back_D.png'); return im
 if __name__ == '__main__': paint(sys.argv[1])

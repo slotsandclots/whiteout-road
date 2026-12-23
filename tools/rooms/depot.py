@@ -3,7 +3,7 @@ python depot.py look cam0,near_bags   pictures into <work>/out/depot_<picture>.j
 Ten pieces of luggage stand in a line for the window, one place in it is free, on every seat lies a ticket, and a lamp is still on behind the bars."""
 from stopkit import *
 from depot_signs import SPOT
-from motel import suitcase, radiator, turned
+from motel import suitcase, radiator, turned, worn
 kit.SIZE.update({'Depotfloor': 200})
 NAME, EVENTS, OUT = 'depot', ['p_depot_*'], (-14, -364, 1230, 364)
 GLOWS = {'DepotLamp': ((1.0, .68, .36), 14.0)}
@@ -20,7 +20,7 @@ def flat_card(m, x, y, z, w, h, k, yaw=0):
 # ---------------------------------------------------------------- the building
 def shell():
     m = Model('Depot_Shell'); band = [(0, 128, 'Tile', SEA), (128, 999, 'Paint', CREAM)]
-    m.sheet(lambda u, v: (-14 + u * (L + 28), -W + v * 2 * W, 0), 14, 10, 'Depotfloor', size=(L + 28, 2 * W), smooth=False, shift=(0, 0)); m.sheet(lambda u, v: (u * L, -W + v * 2 * W, H), 10, 8, 'Plaster', (.66, .62, .52), size=(L, 2 * W), smooth=False, shift=(.2, .3))
+    m.sheet(lambda u, v: (-14 + u * (L + 28), -W + v * 2 * W, 0), 54, 38, 'Depotfloor', size=(L + 28, 2 * W), smooth=False, shift=(0, 0)); worn(m, [([(0, 0), (160, -14), (420, -34), (700, -20), (955, 20)], 46, .58), ([(420, -40), (700, -90), (985, -226)], 34, .72), ([(180, -20), (330, 100), (700, 130)], 34, .76)], 7); m.sheet(lambda u, v: (u * L, -W + v * 2 * W, H), 10, 8, 'Plaster', (.66, .62, .52), size=(L, 2 * W), smooth=False, shift=(.2, .3))
     wall(m, 0, -T, 0, -W - T, W + T, H + 6, [DOOR, *WIN], 'Paint', bands=band); wall(m, 0, L, L + T, -W - T, W + T, H + 6, [STAFF, HATCH], 'Paint', bands=band)
     for s in (-1, 1): a, b = (-W - T, -W) if s < 0 else (W, W + T); wall(m, 1, a, b, 0, L, H + 6, [], 'Paint', bands=band)
     def trim(z0, z1, d, mat, tint, bev, gaps=True):       # a strip round the room, broken by the openings
@@ -197,29 +197,42 @@ def luggage():
     def tag(m, x, y, z, i, yaw=0): m.at((x, y, z), (6, r.uniform(-12, 12), yaw)); m.tube([(0, -.6, 5.6), (-.4, .2, 3), (0, .2, .2)], .12, 'Wool', (.6, .55, .45), seg=4); m.box((-5.4, 0, -6.4), (5.4, .1, 0), 'Plain', (.55, .48, .32), 0); DP(m, [(-5.3, .16, -6.3), (5.3, .16, -6.3), (5.3, .16, -.1), (-5.3, .16, -.1)], 'tag%d' % i); m.at()
     def sticker(m, x, y, z, i, a, w=9): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); q = lambda u, v: (x + u * c - v * s, y, z + u * s + v * c); DP(m, [q(-w / 2, -w / 2), q(w / 2, -w / 2), q(w / 2, w / 2), q(-w / 2, w / 2)], 'sticker%d' % i)
     m = suitcase('Depot_Bag0', (.21, .115, .055), 64, 44, 19); tag(m, 11, 10.6, 42, 0); sticker(m, -6, 9.65, 20, 0, 8); sticker(m, 4.6, 9.65, 12, 4, -14, 8)
-    m = suitcase('Depot_Bag1', (.05, .10, .13), 52, 36, 16, False); tag(m, 9, 9, 34, 1); sticker(m, -4, 8.15, 17, 1, -6)
-    m = suitcase('Depot_Bag2', (.42, .38, .28), 58, 48, 20); tag(m, -9, 11, 46, 2); sticker(m, 3, 10.15, 22, 2, 5, 10)
-    m = suitcase('Depot_Bag4', (.13, .025, .025), 60, 40, 18, False); tag(m, 10, 10, 38, 4); sticker(m, 9, 9.15, 20, 3, 11); sticker(m, -10, 9.15, 14, 0, -4, 8)
     m = suitcase('Depot_Bag8', (.38, .10, .13), 34, 25, 11, False); tag(m, 8.6, 6.6, 23, 8)      # a child's, two mittens on a cord laid over it
     for s in (-1, 1): m.at((s * 7, 5.9, 25.4), (0, 8 * s, 0)); m.ball((0, .6, -6), (3.3, 1.2, 5), 'Wool', (.10, .16, .30), seg=14, rings=8); m.ball((2.6 * s, .6, -4.4), (1.2, .9, 2.4), 'Wool', (.10, .16, .30), seg=8, rings=6); m.at((s * 7, 5.9, 25.4)); m.tube([(0, .4, -2.4), (0, .2, .6)], 1.9, 'Wool', (.42, .38, .30), seg=10)
     m.at(); m.tube(curve([(-7, 5.4, 26), (-4, 0, 26.4), (0, -3, 26), (4, 0, 26.4), (7, 5.4, 26)], 4), .3, 'Wool', (.10, .16, .30), seg=5)
-    m = Model('Depot_Bag3'); g = (.035, .055, .075)       # a hard case on wheels, its handle drawn out
-    m.box((-23, -13, 5), (23, 13, 66), 'Plain', g, 4.5, seg=4); [m.box((-19 + 6.6 * i, -13.5, 11), (-16.4 + 6.6 * i, 13.6, 60), 'Plain', g, 1.1, seg=2) for i in range(6)]; m.tube([(-22.8, 0, 9), (-22.8, 0, 62), (-19, 0, 66.2), (19, 0, 66.2), (22.8, 0, 62), (22.8, 0, 9), (19, 0, 4.8), (-19, 0, 4.8)], .7, 'Plain', DARK, closed=True, seg=6)
-    for s in (-1, 1): m.tube([(s * 9, -9, 64), (s * 9, -9, 100)], .8, 'Chrome', seg=8); [(m.at((s * 18, y, 2.7), (0, 90, 0)), m.lathe([[1, -1.2], [2.6, -1], [2.6, 1], [1, 1.2]], 'Plain', DARK, seg=14), m.at(), m.box((s * 18 - 2, y - 1.6, 3.6), (s * 18 + 2, y + 1.6, 6.4), 'Plain', DARK, .5)) for y in (-9, 9)]
-    m.box((-11, -10.6, 99), (11, -7.4, 103), 'Plain', DARK, 1.2, seg=3); m.tube(curve([(-7, 0, 66), (-6, 0, 69), (6, 0, 69), (7, 0, 66)], 4), .9, 'Plain', DARK, seg=8); tag(m, 6, 14.2, 66, 3)
-    m = Model('Depot_Bag5'); g = (.13, .125, .075)       # a duffel, sagged in the middle
-    def duf(u, v): a = 2 * math.pi * v; e = min(1, 7 * u, 7 * (1 - u)) ** .45; s = .82 + .18 * math.cos(6.283 * (u - .5)); rr = 15.5 * e * (1 + .035 * math.sin(5 * a + 11 * u) + .03 * math.sin(23 * u + 2 * a)); return (-34 + 68 * u, rr * 1.12 * math.cos(a), max(.1, 13.4 + rr * .92 * math.sin(a) - (1 - s) * 13 * max(0, math.sin(a)) * 1.6))
-    m.sheet(duf, 34, 26, 'Wool', g, size=(70, 90)); [m.add([duf(u, k / 26) for k in range(26)], [list(range(26))], 'Wool', g) for u in (.0001, .9999)] if False else None; m.tube([(-27 + 5.4 * i, .6 * math.sin(i), duf((7 + 5.4 * i) / 68, .25)[2] + .3) for i in range(11)], .5, 'Chrome', seg=6)
-    for x in (-13, 13): m.tube([tuple(np.array(duf((x + 34) / 68, t)) * [1, 1.03, 1.0] + [0, 0, .5 * math.sin(6.283 * t)]) for t in np.linspace(-.02, .52, 14)], 1.1, 'Wool', tuple(.6 * c for c in g), seg=6)
-    for s in (-1, 1): m.tube(curve([(-13, s * 9, 24), (-9, s * 5, 33), (0, s * 3, 36.5 + s), (9, s * 5, 33), (13, s * 9, 24)], 5), .9, 'Wool', tuple(.6 * c for c in g), seg=6)
-    tag(m, 4, 10.4, 34, 5)
+    def hardcase(name, g, i, up):       # a hard case on wheels, its handle drawn out or not
+        m = Model(name)
+        m.box((-23, -13, 5), (23, 13, 66), 'Plain', g, 4.5, seg=4); [m.box((-19 + 6.6 * i, -13.5, 11), (-16.4 + 6.6 * i, 13.6, 60), 'Plain', g, 1.1, seg=2) for i in range(6)]; m.tube([(-22.8, 0, 9), (-22.8, 0, 62), (-19, 0, 66.2), (19, 0, 66.2), (22.8, 0, 62), (22.8, 0, 9), (19, 0, 4.8), (-19, 0, 4.8)], .7, 'Plain', DARK, closed=True, seg=6)
+        for s in (-1, 1): m.tube([(s * 9, -9, 64), (s * 9, -9, 100 if up else 66)], .8, 'Chrome', seg=8); [(m.at((s * 18, y, 2.7), (0, 90, 0)), m.lathe([[1, -1.2], [2.6, -1], [2.6, 1], [1, 1.2]], 'Plain', DARK, seg=14), m.at(), m.box((s * 18 - 2, y - 1.6, 3.6), (s * 18 + 2, y + 1.6, 6.4), 'Plain', DARK, .5)) for y in (-9, 9)]
+        m.box((-11, -10.6, 99 if up else 65.4), (11, -7.4, 103 if up else 68.6), 'Plain', DARK, 1.2, seg=3); m.tube(curve([(-7, 0, 66), (-6, 0, 69), (6, 0, 69), (7, 0, 66)], 4), .9, 'Plain', DARK, seg=8); tag(m, 6, 14.2, 66, i)
+    hardcase('Depot_Bag3', (.035, .055, .075), 3, True); hardcase('Depot_Bag1', (.16, .34, .33), 1, False)
+    def duffel(name, g, web, mat, i):       # sagged in the middle
+        m = Model(name)
+        def duf(u, v): a = 2 * math.pi * v; e = min(1, 7 * u, 7 * (1 - u)) ** .45; s = .82 + .18 * math.cos(6.283 * (u - .5)); rr = 15.5 * e * (1 + .035 * math.sin(5 * a + 11 * u) + .03 * math.sin(23 * u + 2 * a)); return (-34 + 68 * u, rr * 1.12 * math.cos(a), max(.1, 13.4 + rr * .92 * math.sin(a) - (1 - s) * 13 * max(0, math.sin(a)) * 1.6))
+        m.sheet(duf, 34, 26, mat, g, size=(70, 90)); [m.add([duf(u, k / 26) for k in range(26)], [list(range(26))], 'Wool', g) for u in (.0001, .9999)] if False else None; m.tube([(-27 + 5.4 * i, .6 * math.sin(i), duf((7 + 5.4 * i) / 68, .25)[2] + .3) for i in range(11)], .5, 'Chrome', seg=6)
+        for x in (-13, 13): m.tube([tuple(np.array(duf((x + 34) / 68, t)) * [1, 1.03, 1.0] + [0, 0, .5 * math.sin(6.283 * t)]) for t in np.linspace(-.02, .52, 14)], 1.1, mat, web, seg=6)
+        for s in (-1, 1): m.tube(curve([(-13, s * 9, 24), (-9, s * 5, 33), (0, s * 3, 36.5 + s), (9, s * 5, 33), (13, s * 9, 24)], 5), .9, mat, web, seg=6)
+        tag(m, 4, 10.4, 34, i)
+        return m
+    duffel('Depot_Bag5', (.13, .125, .075), (.078, .075, .045), 'Wool', 5); m = duffel('Depot_Bag2', (.045, .075, .19), (.42, .40, .36), 'Wool', 2)      # the second is nylon, for sports: light webbing, a pocket on its side
+    m.box((-10, 13.2, 6), (10, 17.4, 19), 'Wool', (.030, .050, .13), 1.6, seg=3); m.tube([(-9, 17.3, 17), (9, 17.3, 17)], .35, 'Plain', DARK, seg=5); m.tube(curve([(-31, 6, 17), (-20, 17, 5), (0, 21, 1.6), (18, 19, 1.4), (30, 10, 6), (32, 5, 15)], 5), 1.1, 'Wool', (.42, .40, .36), seg=6)
     m = Model('Depot_Bag6'); m.box((-24, -17, 0), (24, 17, 33), 'Carton', bevel=.5); m.box((-24.1, -2.6, 32.9), (24.1, 2.6, 33.15), 'Plain', (.40, .28, .14), .02); [m.tube([(x, -17.4, 0), (x, -17.4, 33.4), (x, 17.4, 33.4), (x, 17.4, 0)], .35, 'Wool', (.6, .52, .38), seg=5) for x in (-3, 9)]; m.tube([(-24.4, 1, 0), (-24.4, 1, 33.6), (24.4, -1, 33.6), (24.4, -1, 0)], .35, 'Wool', (.6, .52, .38), seg=5); m.tube(curve([(3, 0, 33.6), (-1, 5, 35), (3, 9, 34), (5, 3, 34), (9, -6, 35), (12, -2, 34), (3, 0, 34)], 4), .35, 'Wool', (.6, .52, .38), seg=5); tag(m, -8, 17.7, 27, 6)
-    m = Model('Depot_Bag7'); g = (.045, .10, .065)       # a rucksack, leaning a little
-    def ruck(u, v): a = 2 * math.pi * u; z = 50 * v; w = 17 - 2.5 * abs(2 * v - .8) ** 2 - 14 * max(0, v - .86) / .14 * .55; d = 11 - 2 * v - 7 * max(0, v - .84) / .16 * .7; c, s = math.cos(a), math.sin(a); return ((w + .7 * math.sin(9 * v + 3 * a)) * math.copysign(abs(c) ** .65, c), (d + .6 * math.sin(7 * v + 2 * a)) * math.copysign(abs(s) ** .65, s) - 4 * v, z)
-    m.sheet(ruck, 36, 22, 'Wool', g, size=(90, 50)); m.sheet(lambda u, v: (-14.6 + 29.2 * u, -14 + 24 * v + 1.0 * math.sin(6 * u), 51.5 + 1.6 * math.sin(math.pi * u) - 13 * max(0, v - .55) ** 1.3 * 2.2 - 1.8 * (abs(2 * u - 1) ** 4)), 14, 14, 'Wool', tuple(.8 * c for c in g), size=(30, 30)); m.box((-10, 7.4, 8), (10, 13, 26), 'Wool', g, 2.4, seg=3); [m.box((x - 1.1, 7, 14), (x + 1.1, 13.8, 38), 'Plain', DARK, .4) if False else m.tube([(x, 9.4, 41), (x, 11.6, 33), (x, 13.5, 25), (x, 13.4, 14)], .7, 'Plain', (.10, .055, .03), seg=6) for x in (-6, 6)]
-    for s in (-1, 1): m.tube(curve([(s * 5, -13.6, 47), (s * 8, -18, 36), (s * 9, -17, 20), (s * 11, -11, 6)], 4), 1.3, 'Wool', tuple(.6 * c for c in g), seg=6)
-    m.tube(curve([(-3, -10, 52), (-2, -11, 56), (2, -11, 56), (3, -10, 52)], 4), .8, 'Wool', DARK, seg=6); tag(m, 13, 9.6, 36, 7)
-    m = Model('Depot_Bag9'); m.lathe([[17, 0], [17.4, .5], [17.4, 21], [17, 21.4]], 'Plain', (.40, .33, .24), seg=36); m.lathe([[18, 17], [18.3, 17.4], [18.3, 23], [17.4, 24], [.1, 24.4]], 'Plain', (.34, .27, .19), seg=36); m.tube([(-17.8, 0, 0), (-18.7, 0, 24.2), (0, 0, 24.9), (18.7, 0, 24.2), (17.8, 0, 0)], .8, 'Plain', (.10, .05, .03), seg=6); m.tube(curve([(-6, 0, 24.8), (-5, 0, 29), (5, 0, 29), (6, 0, 24.8)], 4), .8, 'Plain', (.10, .05, .03), seg=6); tag(m, 6, 18.4, 21, 9)      # a hat box
+    def rucksack(name, g, mat, strap, i):       # leaning a little
+        m = Model(name)
+        def ruck(u, v): a = 2 * math.pi * u; z = 50 * v; w = 17 - 2.5 * abs(2 * v - .8) ** 2 - 14 * max(0, v - .86) / .14 * .55; d = 11 - 2 * v - 7 * max(0, v - .84) / .16 * .7; c, s = math.cos(a), math.sin(a); return ((w + .7 * math.sin(9 * v + 3 * a)) * math.copysign(abs(c) ** .65, c), (d + .6 * math.sin(7 * v + 2 * a)) * math.copysign(abs(s) ** .65, s) - 4 * v, z)
+        m.sheet(ruck, 36, 22, mat, g, size=(90, 50)); m.sheet(lambda u, v: (-14.6 + 29.2 * u, -14 + 24 * v + 1.0 * math.sin(6 * u), 51.5 + 1.6 * math.sin(math.pi * u) - 13 * max(0, v - .55) ** 1.3 * 2.2 - 1.8 * (abs(2 * u - 1) ** 4)), 14, 14, mat, tuple(.8 * c for c in g), size=(30, 30)); m.box((-10, 7.4, 8), (10, 13, 26), mat, g, 2.4, seg=3); [m.box((x - 1.1, 7, 14), (x + 1.1, 13.8, 38), 'Plain', DARK, .4) if False else m.tube([(x, 9.4, 41), (x, 11.6, 33), (x, 13.5, 25), (x, 13.4, 14)], .7, 'Plain', strap, seg=6) for x in (-6, 6)]
+        for s in (-1, 1): m.tube(curve([(s * 5, -13.6, 47), (s * 8, -18, 36), (s * 9, -17, 20), (s * 11, -11, 6)], 4), 1.3, mat, tuple(.6 * c for c in g), seg=6)
+        m.tube(curve([(-3, -10, 52), (-2, -11, 56), (2, -11, 56), (3, -10, 52)], 4), .8, mat, DARK, seg=6); tag(m, 13, 9.6, 36, i)
+        return m
+    rucksack('Depot_Bag7', (.045, .10, .065), 'Wool', (.10, .055, .03), 7); m = rucksack('Depot_Bag4', (.30, .035, .045), 'Wool', (.04, .04, .045), 4)      # the second is for school: a zip round its pocket, a bottle in the side, a tag that shines
+    m.tube([(-9.4, 13.1, 9), (-9.4, 13.1, 24.6), (9.4, 13.1, 24.6), (9.4, 13.1, 9)], .32, 'Chrome', seg=5); m.box((-4.5, 12.9, 13), (4.5, 13.25, 15.4), 'Plain', (.62, .64, .62), .1); m.at((18.4, 0, 3)); m.lathe([[3.4, 0], [3.5, .6], [3.5, 16], [2.2, 19], [2.2, 21.4], [.1, 21.6]], 'Enamel', (.10, .34, .42), seg=18); m.sheet(lambda u, v: (4.1 * math.cos(6.283 * u) - .3, 4.3 * math.sin(6.283 * u), -1 + 11 * v), 18, 2, 'Wool', (.05, .05, .055), size=(26, 11)); m.at()
+    m = Model('Depot_Bag9'); r2 = random.Random(4); KR = 'Carton', (1.05, .98, .88)       # a paper bag from the grocery, a loaf and a jumper in it
+    def sack(u, v, k=1):
+        a = 4 * (u % 1); j = int(a); q = a - j; c = [(-15, 9.5), (15, 9.5), (15, -9.5), (-15, -9.5)]; p, e = c[j], c[(j + 1) % 4]; x, y = p[0] + (e[0] - p[0]) * q, p[1] + (e[1] - p[1]) * q; b = math.sin(math.pi * q); s = 1 + .05 * v; w = v * (1.3 * math.sin(7 * v + 9 * u) + .7 * math.sin(23 * v - 14 * u)) * b * .6 - (1.8 * v * b if j % 2 else -.8 * b * v)
+        nx, ny = ((0, 1), (1, 0), (0, -1), (-1, 0))[j]; return ((x * s + nx * w) * k, (y * s + ny * w) * k, .2 + 36 * v + (.8 * math.sin(11 * u * 6.283) * (v > .97)))
+    m.sheet(sack, 48, 16, *KR, size=(100, 36)); m.sheet(lambda u, v: sack(1 - u, v, .985), 48, 16, *KR, size=(100, 36)); m.box((-14.6, -9.2, .1), (14.6, 9.2, .5), *KR, bevel=0)
+    m.sheet(lambda u, v: (-14 + 28 * u, -9 + 18 * v, 27 + 5 * math.sin(math.pi * u) ** .5 * math.sin(math.pi * v) ** .5 + 1.4 * math.sin(9 * u + 4 * v) * math.sin(8 * v)), 20, 14, 'Wool', (.40, .36, .24), size=(34, 24)); m.tube(curve([(-8, 2, 24), (-6, 1, 33), (-5, 0, 42), (-4.6, -.4, 45)], 4), [4.0, 4.2, 4.0, 3.8, 3.8, 3.8, 3.8, 3.7, 3.6, 3.4, 3.0, 2.4, 1.2], 'Plain', (.42, .22, .075), seg=12)
+    [m.tube(curve([(-7, y, 34), (-6.4, y, 42), (-3, y * .9, 45.4), (3, y * .9, 45.4), (6.4, y, 42), (7, y, 34)], 4), .42, *KR, seg=6) for y in (10.4, -10.4)]; tag(m, 9, 10.9, 36, 9)
 
 def walls_():
     """The clock, the board, what hangs on the walls."""
@@ -248,13 +261,13 @@ def small():
     m.add([g(.02 + .96 * i / n, .02 + .96 * j / n) for i in range(n + 1) for j in range(n + 1)], [[i * 9 + j, i * 9 + j + 1, i * 9 + j + 10, i * 9 + j + 9] for i in range(n) for j in range(n)], 'Depot', uv=[[(u0 + (u1 - u0) * b / n, v0 + (v1 - v0) * a / n) for a, b in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))] for i in range(n) for j in range(n)], smooth=True)
     m = Model('Depot_Bin'); m.lathe([[15, 0], [15.4, .6], [18, 56], [18.6, 56.6], [18.6, 58], [17.4, 58], [15, 2], [.1, 1.6]], 'Steel', (.34, .38, .35), seg=28, cap=False); [m.ball((r.uniform(-8, 8), r.uniform(-8, 8), 42 + 3 * i), r.uniform(4, 6.4), 'Plain', (.55, .52, .44), seg=7, rings=5) for i in range(4)]; m.tube([(16.4 * math.cos(t), 16.4 * math.sin(t), 20) for t in np.linspace(0, 6.283, 29)[:-1]], .6, 'Steel', (.3, .34, .31), closed=True, seg=5)
 
-BAGS = [(486, 3, 0), (532, 1, -4), (579, 8, 3), (623, 0, 6), (668, 9, -5), (756, 2, 2), (800, 5, -8), (846, 4, 4), (889, 6, -3), (930, 7, 5)]       # the place at 712 is free
+BAGS = [(486, 3, 0), (532, 1, -4), (579, 8, 3), (623, 0, 6), (655, 9, -5), (766, 2, 4), (806, 5, -8), (846, 4, 4), (889, 6, -3), (930, 7, 5)]       # the place at 712 is free
 def build():
     shell(); windows(); doors(); snow(); tickets(); benches(); luggage(); walls_(); phone(); small(); radiator('Depot_Radiator')
     for n in ('Shell', 'Frames', 'Glass', 'Frost', 'SillSnow', 'Blown', 'Dirt', 'Window', 'Office', 'Board', 'Papers'): place('Depot_' + n)
     lockers(); place('Depot_Lockers', (LX, -W, 0))
     place('Depot_DoorL', (-7, DOOR[0] + 1.2, 0), 0, 'front_door'); place('Depot_DoorR', (-7, DOOR[1] - 1.2, 0), 0, 'front_door2'); place('Depot_StaffDoor', (L + 7, STAFF[0] + 1.6, 0), 0, 'staff_door')
-    place('Depot_Lamp', (1056, 66, 76), 176, 'ticket_lamp'); place('Depot_Strip', (980, 2, 106.4), 74, 'tickets'); place('Depot_Clock', (L - .2, MID, 290), 0, 'clock')
+    place('Depot_Lamp', (1056, 14, 76), 176, 'ticket_lamp'); place('Depot_Strip', (980, 2, 106.4), 74, 'tickets'); place('Depot_Clock', (L - .2, MID, 290), 0, 'clock')
     for i, y in enumerate((234, -196)):
         place('Depot_Bench', (570, y, 0), 0, 'bench%d' % (i + 1))
         for j, (dx, s) in enumerate(((-84, -1), (0, -1), (84, -1), (-84, 1), (0, 1), (84, 1))):
@@ -267,13 +280,13 @@ def build():
     place('Depot_Fountain', (740, W, 0), 180); place('Depot_Ash', (424, 222, 0)); place('Depot_Ash', (722, -200, 0)); place('Depot_Bin', (960, 300, 0)); place('Depot_Bin', (420, -326, 0))
 
 WARM, COLD = (1, .72, .42), (.42, .58, 1)
-# the lamp behind the bars is two lights: one stays in the office, one comes through the opening and draws the bars on the floor
-GAME_LIGHTS = [light((1056, 66, 152), 11, 300, WARM, .4), light((1056, 60, 152), 120, 1300, WARM, .5, True, to=(330, 0, 60), cone=62), light((330, -40, 178), 8, 420, (1, .80, .58), .1), light((150, -40, 190), 9, 400, (1, .88, .74), .1), light((900, -225, 205), 5, 330, (1, .74, .46), .1),
+# the lamp behind the bars is three lights: one stays in the office, one without shadow fills the edges of the bright field as a wide shade would, one comes through the opening, slantwise over the line of luggage, so that every piece has its own shadow
+GAME_LIGHTS = [light((1056, 14, 152), 11, 300, WARM, .4), light((1056, 8, 152), 62, 1300, WARM, .5, True, to=(330, 30, 60), cone=62), light((1040, 8, 152), 44, 1100, WARM, .1, to=(330, 30, 60), cone=34), light((330, -40, 178), 8, 420, (1, .80, .58), .1), light((196, -30, 188), 9, 400, (1, .88, .74), .1), light((112, 160, 186), 4.5, 280, (1, .88, .74), .1), light((900, -225, 205), 5, 330, (1, .74, .46), .1),
                light((-150, -215, 235), 80, 1100, COLD, .6, True, to=(280, -170, 0), cone=40), light((-150, 215, 235), 80, 1100, COLD, .6, True, to=(330, 180, 0), cone=40), light((60, 0, 215), 5, 400, COLD, .1), light((690, -60, 235), 4.5, 420, (1, .80, .58), .05)]
-STAGE = {'on': True, 'origin': [0, 670000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [200, -60],
-         'spots': [{'at': p} for p in ([180, 60], [130, -165], [270, -160], [90, 30], [80, -70], [150, -10], [60, -150], [110, -250])],
-         'shots': [{'from': [32, 240, 156], 'look': [760, -130, 160], 'fov': 68}, {'from': [430, 140, 154], 'look': [720, -30, 78], 'fov': 58}, {'from': [440, 36, 148], 'look': [130, -80, 146], 'fov': 64}, {'from': [246, 146, 152], 'look': [800, -140, 146], 'fov': 60}],
+STAGE = {'on': True, 'origin': [0, 670000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [172, -122],
+         'spots': [{'at': p} for p in ([180, 74], [64, -98], [226, -191], [135, -193], [64, 80], [130, -270], [250, 30], [215, -275])],
+         'shots': [{'from': [32, 240, 156], 'look': [760, -130, 160], 'fov': 68}, {'from': [430, 140, 154], 'look': [720, -30, 78], 'fov': 58}, {'from': [450, -40, 148], 'look': [130, -64, 146], 'fov': 66}, {'from': [246, 146, 152], 'look': [800, -140, 146], 'fov': 60}],
          'trees': {'seed': 67, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1264, 2130, 1264]], 'clear': []}, 'dry': [[-14, -364, -20, 1230, 364, 380]], 'sound': {'wind': .35}}
-EXTRA = [((432, -72), 172, None)]
+EXTRA = [((492, -102), 172, None)]
 SHOTS = {'near_bags': ((470, -60, 120), (600, 45, 30), 62, 1.2), 'near_window': ((860, 70, 150), (1000, 50, 150), 62, .5), 'near_bench': ((380, -120, 140), (560, -200, 50), 64, 1.2), 'near_lockers': ((790, -110, 150), (814, -330, 120), 74, 1.4), 'near_phone': ((520, -220, 150), (556, -345, 130), 62, 1.6), 'near_door': ((330, 0, 150), (0, 0, 120), 70, 1.4), 'near_board': ((818, -60, 160), (818, -350, 260), 56, 1.6), 'near_staff': ((800, -200, 150), (1000, -226, 130), 60, 1.2), 'near_side': ((560, 60, 150), (700, 350, 130), 74, 1.4), 'back': ((960, -310, 170), (300, 80, 100), 76, 1.2), 'ceil': ((60, 0, 150), (700, 0, 330), 70, 1.6), 'office': ((1010, 40, 150), (1200, 40, 130), 80, .5)}
 run(globals())

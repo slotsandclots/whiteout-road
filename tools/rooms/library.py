@@ -95,7 +95,7 @@ def floor_():
     for _ in range(60): x, y = r.uniform(70, 330), r.normal(-10, 70); q = r.uniform(.4, 1.6); m.ball((x, y, .1), (q * 1.8, q * 1.3, q * .4), 'Snow', seg=7, rings=4)
     m.box((14, -66, .1), (84, 66, 1.0), 'Plain', DARK, .2); [m.box((15 + 4.2 * i, -64, .9), (17.4 + 4.2 * i, 64, 1.7), 'Plain', (.045, .046, .044), .2, seg=1) for i in range(16)]
     d = Model('Library_Dirt')
-    for i, (x, y, w, k, q) in enumerate(((120, 0, 200, 'dirtA', 20), (230, -60, 200, 'dirtB', 80), (380, -60, 200, 'dirtA', 140), (560, -80, 200, 'dirtB', 10), (700, -30, 190, 'dirtA', 60), (900, -30, 200, 'dirtB', 200), (430, 200, 150, 'dirtA', 310), (470, -300, 180, 'dirtB', 250), (660, -230, 170, 'dirtA', 100), (900, -218, 100, 'dirtB', 170), (1030, -70, 120, 'dirtA', 0))): lying(d, x, y, .12 + .02 * i, w, w, k, q)
+    for i, (x, y, w, k, q) in enumerate(((120, 0, 200, 'dirtA', 20), (230, -60, 200, 'dirtB', 80), (380, -60, 200, 'dirtA', 140), (560, -80, 200, 'dirtB', 10), (700, -30, 190, 'dirtA', 60), (900, -30, 200, 'dirtB', 200), (430, 200, 150, 'dirtA', 310), (470, -300, 180, 'dirtB', 250), (660, -230, 170, 'dirtA', 100), (900, -218, 100, 'dirtB', 170), (1030, -70, 120, 'dirtA', 0))): lying(d, x, y, .12 + .02 * i, w, w, k, q % 24 - 12 + 180 * (i % 2))
     steps(d, 'Books', SPOT['step'], [(110, -20), (260, -50), (440, 0), (560, -20), (650, -120), (690, -200), (760, -222), (900, -216), (1040, -222)], random.Random(5), gap=74, z=.40, size=(11, 28))      # they go in, they do not come out
 
 # ---------------------------------------------------------------- books
@@ -109,10 +109,12 @@ def book(m, i, x, y, z, th, h, d, a=0, spine=True):
     if spine:
         u0, v0, u1, v1 = SPOT['spine%d' % i]; K = [(0, .05), (.25, .05 + b), (.75, .05 + b), (1, .05)]; V = [Q(k * th, v, w) for w in (0, h + .1) for k, v in K]
         m.add(V, [[j, j + 1, j + 5, j + 4] for j in range(3)], 'Books', uv=[[(u0 + (u1 - u0) * K[j][0], v0), (u0 + (u1 - u0) * K[j + 1][0], v0), (u0 + (u1 - u0) * K[j + 1][0], v1), (u0 + (u1 - u0) * K[j][0], v1)] for j in range(3)], smooth=True)
-def flatbook(m, i, x, y, z, w, d, th, yaw=0, cover=None):
+def flatbook(m, i, x, y, z, w, d, th, yaw=0, cover=None, title=False):
     """Lies on its back cover: boards that stand out, a block of pages."""
     old = m.M; m.M = old @ Matrix.Translation((x, y, z)) @ R((0, 0, yaw)).to_4x4(); t = linear(COVER[cover] if cover is not None else COLOR[i]); m.box((-w / 2, -d / 2, 0), (w / 2, d / 2, .3), 'Plain', t, 0); m.box((-w / 2 + .3, -d / 2 + .5, .3), (w / 2 - .5, d / 2 - .5, th - .3), 'Plain', (.46, .44, .35), 0); m.box((-w / 2, -d / 2, th - .3), (w / 2, d / 2, th), 'Plain', t, 0); m.box((-w / 2 - .25, -d / 2, 0), (-w / 2 + .1, d / 2, th), 'Plain', t, 0)
     if cover is not None: a, b = w / 2 - .1, d / 2 - .1; BP(m, [(a, b, th + .06), (a, -b, th + .06), (-a, -b, th + .06), (-a, b, th + .06)][::-1], 'cover%d' % cover)
+    if title:      # its back, read lying down
+        u0, v0, u1, v1 = SPOT['spine%d' % i]; e = -w / 2 - .3; m.add([(e, -d / 2, 0), (e, d / 2, 0), (e, d / 2, th), (e, -d / 2, th)], [[0, 1, 2, 3]], 'Books', uv=[[(u0, v1), (u0, v0), (u1, v0), (u1, v1)]])
     m.M = old
 def row(m, r, x0, x1, y, z, room, full=1.):
     """One shelf of books from x0 to x1: runs of the same height, a few that lean, sometimes a pile, sometimes room at the end."""
@@ -121,7 +123,7 @@ def row(m, r, x0, x1, y, z, room, full=1.):
         kind = r.random()
         if kind < .08 and end - x > 30:       # a pile
             w = r.uniform(17, 23); zz = z
-            for _ in range(r.randrange(2, 6)): t = r.uniform(1.8, 4); flatbook(m, r.randrange(48), x + 12, y - 9, zz, w - r.uniform(0, 3), 15, t, r.uniform(-5, 5)); zz += t
+            for _ in range(r.randrange(2, 6)): t = r.uniform(1.8, 4); l = w - r.uniform(0, 3); b = r.randrange(48); flatbook(m, b, x + 12, y - 9 + r.uniform(-1.2, .6), zz, 15, l, t, -90 + r.uniform(-4, 4), title=True) if r.random() < .85 else flatbook(m, b, x + 12, y - 9, zz, 15, l, t, 90 + r.uniform(-4, 4)); zz += t
             x += w + 2; continue
         if kind < .30: h = r.uniform(18, room - 3)
         i = r.randrange(48); n = r.randrange(4, 12) if kind > .85 else r.randrange(1, 4)
@@ -182,6 +184,26 @@ def openbook():
                 u0, v0, u1, v1 = SPOT['cover%d' % c]; n = 5; g = lambda q, v: (lambda p: (p[0], p[1], p[2] + .1))(f(q, v)); V = [g(i / n, v) for i in range(n + 1) for v in (0, 1)]; m.add(V, [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(n)], 'Books', uv=[[(u0 + (u1 - u0) * i / n, v1), (u0 + (u1 - u0) * (i + 1) / n, v1), (u0 + (u1 - u0) * (i + 1) / n, v0), (u0 + (u1 - u0) * i / n, v0)] for i in range(n)], smooth=True)
         m.tube([(0, -d, h + .15), (0, d, h + .15)], .95, 'Plain', t, seg=8)
 
+def fallen():
+    """The other books of the line: two that lie open on their backs, one shut, one somebody stood on. Zero is the floor."""
+    for k, (w, d, c) in enumerate(((15.5, 11.5, 6), (14, 10.5, 2))):
+        m = Model('Library_Back%d' % k); t = linear(COVER[c]); share = (.38, .62)[k]      # opened nearer the front, or nearer the end
+        m.box((-w - .8, -d, 0), (-.7, d, .3), 'Plain', t, 0); m.box((.7, -d, 0), (w + .8, d, .3), 'Plain', t, 0); m.box((-.8, -d, .02), (.8, d, .26), 'Plain', tuple(.7 * q for q in t), 0)
+        for s, q in ((-1, share), (1, 1 - share)):
+            h = 3.6 * q; f = lambda u, v, s=s, h=h, o=0: (s * (.1 + (w - .5) * u), -d + .5 + (2 * d - 1) * v, .32 + o + h * min(1, u * 7) ** .6 * (1 - .16 * u) + (1.1 * math.sin(math.pi * v) * u ** 3 if s > 0 else 0)); g = lambda u, v, s=s, f=f: f(u if s > 0 else 1 - u, v, o=.05)
+            m.sheet(lambda u, v: f(u, v) if s > 0 else f(u, 1 - v), 9, 6, 'Plain', (.50, .48, .39), size=(w, 2 * d)); wrap(m, g, 9, 6, 'text')
+            E = [(u, v) for u, v in [(i / 9, 0) for i in range(10)] + [(1, i / 6) for i in range(1, 7)] + [(1 - i / 9, 1) for i in range(1, 10)]]; V = [f(u, v) for u, v in E] + [(f(u, v)[0], f(u, v)[1], .3) for u, v in E]; n = len(E); m.add(V, [[i, i + 1, n + i + 1, n + i] for i in range(n - 1)], 'Plain', (.44, .42, .34))
+        for a in ((.4, .7) if k == 0 else (.55,)):      # leaves that stand up from the fold
+            m.sheet(lambda u, v: (3 * math.sin(a * 3) * u + 6 * (a - .5) * u * u * 2, -d + .8 + (2 * d - 1.6) * v, 3.4 * max(share, 1 - share) * .7 + (w * .62) * u * (1 - .35 * u) * a), 6, 4, 'Plain', (.50, .48, .39), size=(w, 2 * d), two=True)
+    m = Model('Library_Shut'); flatbook(m, 0, 0, 0, .05, 15, 22, 3.4, 0, cover=7); m = Model('Library_ShutB'); flatbook(m, 0, 0, 0, .05, 14, 21, 2.6, 0, cover=4)
+    m = Model('Library_Trodden'); t = linear(COVER[1]); w, d = 15.5, 11.5       # face down and flat: the back is broken, a boot has been on it, pages come out
+    f = lambda u, v, s, o=0: (s * (.7 + w * u), -d + 2 * d * v, .5 + o + 1.7 * (1 - u) ** .6 * (1 - .5 * math.exp(-((v - .45) / .3) ** 2)) + (1.4 * u ** 4 * (1 - v) if s > 0 else 0))
+    for s in (-1, 1): m.sheet(lambda u, v: f(u, v, s) if s > 0 else f(u, 1 - v, s), 8, 6, 'Plain', t, size=(w, 2 * d)); m.sheet(lambda u, v: f(u, 1 - v, s, -.3) if s > 0 else f(u, v, s, -.3), 8, 6, 'Plain', tuple(.7 * q for q in t), size=(w, 2 * d))
+    m.box((-w + 1, -d + .7, .05), (w - 1.4, d - .7, .75), 'Plain', (.44, .42, .34), .1); m.tube([(0, -d, 2.1), (.3, -2, 1.3), (0, d, 2.3)], .7, 'Plain', t, seg=7)
+    u0, v0, u1, v1 = SPOT['step']; q = lambda a, b: (lambda x, y: (x, y, f(min(1, abs(x) / (w + .7)), (y + d) / (2 * d), 1 if x > 0 else -1)[2] + .16))(1.5 + a * 9 - b * 5, -.5 + b * 21); N_, K = 5, 8; V = [q(i / N_ - .5, j / K - .5) for j in range(K + 1) for i in range(N_ + 1)]
+    m.add(V, [[j * (N_ + 1) + i, j * (N_ + 1) + i + 1, (j + 1) * (N_ + 1) + i + 1, (j + 1) * (N_ + 1) + i][::-1] for j in range(K) for i in range(N_)], 'Books', uv=[[(u0 + (u1 - u0) * (i + p) / N_, v0 + (v1 - v0) * (j + e) / K) for p, e in ((0, 0), (1, 0), (1, 1), (0, 1))][::-1] for j in range(K) for i in range(N_)])
+    for x, y, a in ((21, -9, 24), (-15, 15, -40)): m.at((x, y, .12), (0, 0, a)); m.sheet(lambda u, v: (-7 + 14 * u, -10 + 20 * v, .1 + 1.6 * u * u * v), 5, 5, 'Plain', (.48, .46, .37), size=(14, 20), two=True); m.at()
+
 # ---------------------------------------------------------------- the desk
 DX, DY0, DY1 = 470, 62, 318
 def desk():
@@ -210,11 +232,17 @@ def desk():
     o.box((x0 + 5, 222, h + .1), (x0 + 15, 250, h + 1), 'Pine', OAKD, .3); o.at((x0 + 9, 236, h + 1), (0, -14, 0)); o.box((0, -14.5, 0), (.8, 14.5, 20.4), 'Pine', OAKD, .25); back(o, -.12, -14, .4, 28, 19.4, 'quiet'); o.at()
     lying(o, x0 + 36, 205, z + .1, 9, 13, 'due', 12); lying(o, x0 + 33, 209, z + .2, 9, 13, 'due', -9); lying(o, x0 + 13, 132, h + .3, 25, 2.7, 'tape', 4)
     o.at((x0 + 26, 218, z), (0, 0, 20)); o.box((-3.4, -5.5, 0), (3.4, 5.5, 1.8), 'Steel', (.3, .3, .3), .5); o.box((-2.8, -4.9, 1.7), (2.8, 4.9, 2), 'Wool', (.05, .02, .06), .05); o.at((x0 + 40, 222, z), (0, 0, -30)); o.box((-2.6, -2, 0), (2.6, 2, 1), 'Plain', DARK, .2); o.box((-1.6, -1.6, 1), (1.6, 1.6, 6), 'Chrome', seg=1, bevel=.4); o.lathe([[1, 6], [.9, 7], [1.7, 9], [1.8, 12], [1, 13.4], [.1, 13.7]], 'Pine', OAKD, seg=14); o.at()
-    for i, (k, w_, t) in enumerate(((2, 15, 3.6), (0, 16, 4.4), (4, 14, 2.8), (6, 13, 3.4))): flatbook(o, 0, x0 + 36 + i % 2, 288, h + sum((3.6, 4.4, 2.8, 3.4)[:i]), w_, 22, t, (4, -9, 14, -3)[i], cover=k)
+    for i, (k, w_, t) in enumerate(((2, 15, 3.6), (0, 16, 4.4), (4, 14, 2.8), (6, 13, 3.4))): flatbook(o, 0, x0 + 116 + i % 2, 294, h + sum((3.6, 4.4, 2.8, 3.4)[:i]), w_, 22, t, (4, -9, 14, -3)[i], cover=k)
     o.at((x0 + 48, 92, h)); o.lathe([[3.2, 0], [3.9, .4], [4.1, 8.4], [3.9, 8.7], [3.6, 1], [.1, .9]], 'Plain', (.30, .38, .34), seg=22, cap=False); o.lathe([[3.8, 6.4], [.1, 6.4]], 'Plain', (.03, .018, .010), seg=16, cap=False); o.tube(curve([(0, 3.9, 7), (0, 6.6, 6.6), (0, 6.8, 3.4), (0, 3.9, 2)], 4), .45, 'Plain', (.30, .38, .34), seg=6); o.at()
     o.at((x0 + 24, 84, h)); o.lathe([[4, 0], [4.3, .5], [4.2, 1.2], [3.8, 1.6], [3.4, 3.4], [1.9, 5.2], [.5, 5.7], [.5, 6.6], [.9, 7.2], [.1, 7.8]], 'Chrome', BRASS, seg=22); o.at()        # a bell to ring
     for s in (-1, 1): o.tube([(x0 + 30 + 2.1 * math.cos(q), 200 + s * 3 + 2.5 * math.sin(q), z + 3.4 * 0 + .5) for q in np.linspace(0, 6.283, 15)[:-1]], .16, 'Chrome', BRASS, closed=True, seg=5); o.tube([(x0 + 30, 200 + s * 5.4, z + .6), (x0 + 38, 200 + s * 5, z + .5), (x0 + 42, 200 + s * 4.6, z + .3)], .14, 'Chrome', BRASS, seg=5)
     o.tube([(x0 + 30, 199.6, z + .7), (x0 + 30, 200.4, z + .7)], .15, 'Chrome', BRASS, seg=5)
+    # what they lend books with now, and it is dead: a flat screen turned to the stool, a keyboard, a scanner in its stand
+    G_ = (.030, .031, .033); o.at((x0 + 34, 287, h), (0, 0, 14)); o.box((-9, -12, 0), (9, 12, 1.2), 'Plain', G_, .5); o.box((-3.4, -2.6, 1), (-1.6, 2.6, 23), 'Plain', G_, .5); o.box((-2.2, -5, 17), (0, 5, 29), 'Plain', G_, .5)
+    o.at((x0 + 34, 287, h + 26), (0, 5, 14)); o.box((-.6, -25.5, -15.5), (2.2, 25.5, 15.5), 'Plain', G_, .7); o.box((-2.0, -14, -9), (-.4, 14, 9), 'Plain', tuple(.8 * q for q in G_), .8); o.box((2.1, -24.4, -13.4), (2.32, 24.4, 14.4), 'Glass', bevel=0); o.box((2.05, -24.4, -13.4), (2.25, 24.4, 14.4), 'Plain', (.006, .007, .008), 0); [o.box((-2.2, -9 + 2.2 * i, 4), (-1.9, -8 + 2.2 * i, 7), 'Plain', (.01, .01, .01), 0) for i in range(9)]; o.box((-2.15, 5, -7), (-1.95, 12, -3.4), 'Plain', (.50, .50, .46), 0)
+    o.at((x0 + 53, 281, h), (0, 0, 14)); o.box((-6.6, -21, .2), (6.6, 21, 1.7), 'Plain', G_, .5); [o.box((-5.8 + 2.35 * j, -20.2 + 2.72 * i + .4 * j, 1.6), (-3.8 + 2.35 * j, -17.9 + 2.72 * i + .4 * j, 2.3), 'Plain', (.055, .056, .058), .2, seg=1) for j in range(5) for i in range(14)]
+    o.at((x0 + 18, 262, h), (0, 0, 200)); o.box((-5, -4, 0), (5, 4, 1.3), 'Plain', G_, .5); o.tube(curve([(-1, 0, 1), (-1.6, 0, 8), (.6, 0, 13)], 3), .8, 'Plain', G_, seg=7); o.at((x0 + 18, 262, h + 14.5), (0, -28, 200)); o.box((-3.4, -3.2, -1.8), (6.4, 3.2, 2.4), 'Plain', (.42, .43, .40), 1.1, seg=3); o.box((6.2, -2.7, -1.2), (6.7, 2.7, 1.8), 'Plain', (.12, .015, .012), .1); o.at((x0 + 18, 262, h + 12), (0, 14, 200)); o.box((-4.4, -1.7, -8), (-1.2, 1.7, 1), 'Plain', (.42, .43, .40), .9, seg=3); o.at()
+    for P_ in ([(x0 + 22, 263, h + 4), (x0 + 26, 266, h + .5), (x0 + 22, 274, h + .3), (x0 + 27, 283, h + .4)], [(x0 + 30, 287, h + 14), (x0 + 25, 289, h + 5), (x0 + 24, 299, h + .4), (x0 + 40, 310, h + .4), (x0 + 60, 312, h + .4)], [(x0 + 47, 284, h + .8), (x0 + 43, 285, h + .4), (x0 + 38, 283, h + .9)]): o.tube(curve(P_, 5), .28, 'Plain', DARK, seg=5)
     # a stool behind it, a cardigan left on it
     q = Model('Library_Stool'); [q.tube([(a * 12, c * 12, 62), (a * 17, c * 17, 0)], [1.5, 1.3], 'Pine', OAKD, seg=8) for a in (-1, 1) for c in (-1, 1)]; [q.tube([(a * 15.4, -15.4, 22), (a * 15.4, 15.4, 22)], .9, 'Pine', OAKD, seg=6) for a in (-1, 1)]; [q.tube([(-14.6, a * 14.6, 32), (14.6, a * 14.6, 32)], .9, 'Pine', OAKD, seg=6) for a in (-1, 1)]; q.lathe([[17, 61], [18, 62], [18, 64], [16, 65], [.1, 64.4]], 'Pine', OAK, seg=28)
     q.sheet(lambda u, v: (-19.6 + 39 * u + 1.2 * math.sin(9 * v), (v - .5) * 50 * (.9 + .1 * math.sin(6 * u)) * (1 if abs(v - .5) < .36 else .36 / abs(v - .5)), 66 + .8 * math.sin(7 * u + 5 * v) - max(0, abs(v - .5) - .36) * 170 * (1 + .12 * math.sin(11 * u)) - 2.5 * max(0, abs(2 * u - 1) - .8) * 4), 22, 26, 'Wool', (.10, .15, .17), size=(40, 60), two=True)
@@ -244,7 +272,7 @@ def catalogue():
     for j in range(k + 1): m.box((.7, -W2, z0 + j * h - .7), (d - 2, W2, z0 + j * h + .7), 'Pine', OAKD, .2, seg=1, along=1)
     for i in range(n):
         for j in range(k):
-            y, z = -W2 + (i + .5) * w, z0 + (j + .5) * h; o = 27 if (i, j) == (4, 3) else r.choice((0, 0, 0, 0, .7, 2.2)); a = -o + r.uniform(-.1, .1); q = (i * k + (k - 1 - j)) % 24
+            y, z = -W2 + (i + .5) * w, z0 + (j + .5) * h; o = 27 if (i, j) == (5, 2) else r.choice((0, 0, 0, 0, .7, 2.2)); a = -o + r.uniform(-.1, .1); q = i * k + (k - 1 - j)
             m.box((a, y - w / 2 + 1, z - h / 2 + 1), (a + 1.6, y + w / 2 - 1, z + h / 2 - 1), 'Pine', tuple(c * r.uniform(.88, 1.15) for c in OAK), .4, seg=1, along=1)
             m.box((a - .5, y - 4.6, z - .4), (a + .1, y + 4.6, z + 4.6), 'Steel', BRASS, .15, seg=1); back(m, a - .56, y - 3.9, z + .1, 7.8, 4, 'drawer%d' % q); m.tube(curve([(a, y - 2.6, z - 1.6), (a - 1.8, y - 2, z - 2.8), (a - 1.8, y + 2, z - 2.8), (a, y + 2.6, z - 1.6)], 3), .4, 'Chrome', BRASS, seg=6)
             if o > 9:
@@ -253,7 +281,7 @@ def catalogue():
                 for t in np.arange(a + 2.6, -.4, .75):
                     if 10 < t - a < 13: continue
                     e = .35 if t - a < 12 else -.35; hh = 7.2 + r.uniform(-.3, .3); m.add([(t, y - 7.4, z - 4.8), (t, y + 7.4, z - 4.8), (t - e * 3, y + 7.4, z - 4.8 + hh), (t - e * 3, y - 7.4, z - 4.8 + hh), (t + .4, y - 7.4, z - 4.8), (t + .4, y + 7.4, z - 4.8), (t + .4 - e * 3, y + 7.4, z - 4.8 + hh), (t + .4 - e * 3, y - 7.4, z - 4.8 + hh)], [[0, 1, 2, 3], [4, 5, 6, 7], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]], 'Plain', tuple(c * r.uniform(.8, 1.1) for c in (.56, .54, .44)))
-                for s in range(1): m.at((a + 12, y, z + 2), (0, -20, 5)); m.box((-.05, -7.2, -5), (.05, 7.2, 5.4), 'Plain', (.56, .54, .44), 0); back(m, -.1, -7.1, -4.9, 14.2, 10.2, 'card'); m.at()      # one card stands up: Tides, the; see: Singing
+                for s in range(1): m.at((a + 12, y, z + 2), (0, -20, 5)); m.box((-.05, -7.2, -5), (.05, 7.2, 5.4), 'Plain', (.56, .54, .44), 0); back(m, -.1, -7.1, -4.9, 14.2, 10.2, 'card'); m.at()      # one card stands up: Tides, the
     for i, (kk, t) in enumerate(((5, 4.2), (3, 3.2), (7, 3.8))): flatbook(m, 0, 22, -38 + i, ZT + 4.4 + sum((4.2, 3.2, 3.8)[:i]), 15, 21, t, (12, -4, 20)[i], cover=kk)
     m.at((22, 34, ZT + 4.4)); m.lathe([[8, 0], [9.6, 1], [11, 6], [11.4, 12], [10.6, 12.4], [10, 11], [.1, 10.4]], 'Plain', (.12, .17, .15), seg=22, cap=False); q = random.Random(4)      # a fern that nobody watered
     for i in range(16): a, l = i * .3927 + q.uniform(-.2, .2), q.uniform(14, 27); m.tube(curve([(0, 0, 11), (l * .4 * math.cos(a), l * .4 * math.sin(a), 20 + q.uniform(-2, 7)), (l * .8 * math.cos(a), l * .8 * math.sin(a), 16 + q.uniform(-4, 3)), (l * math.cos(a), l * math.sin(a), 3 + q.uniform(-1, 6))], 3), [.35, .35, .3, .3, .28, .25, .22, .2, .15, .1], 'Plain', (.11, .085, .04), seg=4)
@@ -317,7 +345,7 @@ def walls():
 
 LINE = curve([(452, 20), (560, -28), (640, -100), (684, -196), (760, -224), (900, -214), (1050, -220)], 10)
 def build():
-    shell(); windows(); doors(); floor_(); cases(); gapped(); openbook(); desk(); lamp_(); catalogue(); armchairs(); globe(); trolley(); walls(); depot_walls(); radiator('Library_Radiator'); coat('Library_Coat', 'Wool', (.075, .095, .10), 100, 61, lining=(.10, .11, .11))
+    shell(); windows(); doors(); floor_(); cases(); gapped(); openbook(); fallen(); desk(); lamp_(); catalogue(); armchairs(); globe(); trolley(); walls(); depot_walls(); radiator('Library_Radiator'); coat('Library_Coat', 'Wool', (.075, .095, .10), 100, 61, lining=(.10, .11, .11))
     for n in ('Shell', 'Frames', 'Glass', 'Frost', 'SillSnow', 'Blown', 'Dirt', 'Desk', 'DeskThings', 'Walls', 'ByDoor'): place('Library_' + n)
     place('Library_DoorL', (-7, DOOR[0] + 1, 0), 0, 'front_door'); place('Library_DoorR', (-7, DOOR[1] - 1, 0), 180, 'front_door2'); place('Library_ArchiveDoor', (L + 6, ARCH[0] + 1.5, 0), 0, 'archive_door')
     for i, (y, a, b, k) in enumerate(RANGES): place('Library_Case%d' % a, (BX + NB * BAY, y - 25.6, 0), 180); place('Library_Case%d' % b, (BX, y + 25.6, 0)); place('Library_End', (BX, y, 0)); place('Library_Class%d' % k, (BX - 4.8, y, 156))
@@ -326,15 +354,19 @@ def build():
     for i, (x, y, a, k) in enumerate(((366, -290, -4, 'A'), (478, -362, 7, 'B'), (470, -222, 3, 'A'), (592, -346, -9, 'B'))): place('Library_Arm' + k, (x, y, 1.2), a, 'armchair%d' % (i + 1))
     place('Library_Rug', (480, -292, 0), 4); place('Library_Round', (566, -268, 1.1), 10); place('Library_Globe', (290, -376, 0), 40, 'globe')
     P_ = np.array(LINE); s = np.r_[0, np.cumsum(np.hypot(*np.diff(P_, axis=0).T))]
-    for i, q in enumerate(np.arange(0, s[-1], 45)): x, y, x2, y2 = np.interp(q, s, P_[:, 0]), np.interp(q, s, P_[:, 1]), np.interp(q + 6, s, P_[:, 0]), np.interp(q + 6, s, P_[:, 1]); place('Library_Open%d' % (i * 7 % 4), (x, y, .1), math.degrees(math.atan2(y2 - y, x2 - x)) + 90 + (i * 37 % 26) - 13, 'open%d' % (i + 1))
+    WHAT = ('Open1', 'Open3', 'Back0', 'Open0', 'Trodden', 'Shut', 'Open2', 'Back1', 'Open1', 'Open3', 'ShutB', 'Back0', 'Open2'); GAP = (0, 48, 31, 74, 62, 27, 38, 80, 52, 29, 66, 44, 71); r = random.Random(8); q = 0      # dropped, not laid out
+    for i, (n, g) in enumerate(zip(WHAT, GAP)):
+        q += g
+        if q > s[-1] - 8: break
+        x, y, x2, y2 = np.interp(q, s, P_[:, 0]), np.interp(q, s, P_[:, 1]), np.interp(q + 6, s, P_[:, 0]), np.interp(q + 6, s, P_[:, 1]); a = math.atan2(y2 - y, x2 - x); e = r.uniform(-13, 13); place('Library_' + n, (x - e * math.sin(a), y + e * math.cos(a), .1), round(math.degrees(a) + 90 + r.uniform(-62, 62), 1), 'open%d' % (i + 1))
     for i, (a, b, *_) in enumerate(WIN): place('Library_Radiator', (5.5, (a + b) / 2, 0))
     for i, (x, y) in enumerate(((338, -180), (338, 180), (580, -180), (580, 180), (960, -20))): place('Depot_Globe', (x, y, H), 0, 'globe_lamp%d' % (i + 1))
 
 GREEN, SOFT, COLD = (.80, 1, .82), (.86, 1, .94), (.42, .60, 1)
 GAME_LIGHTS = [light((503, 112, 139), 80, 560, GREEN, .5, True, to=(500, 125, 60), cone=66), light((462, 110, 172), 15, 620, GREEN, .3), light((300, -20, 190), 8, 420, SOFT, .05), light((130, -70, 205), 6.5, 380, SOFT, .05),
                light((-150, -250, 330), 150, 1200, COLD, .6, True, to=(410, -310, 10), cone=34), light((960, -30, 232), 9, 420, SOFT, .1), light((1060, -219, 170), 46, 700, COLD, .3, True, to=(700, -218, 20), cone=46), light((590, 270, 262), 14, 560, GREEN, .05), light((350, 200, 176), 6, 360, SOFT, .05), light((560, -150, 215), 13, 560, SOFT, .05)]
-STAGE = {'on': True, 'origin': [0, 690000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [208, -84],
-         'spots': [{'at': p} for p in ([180, 40], [130, -190], [268, -190], [92, 20], [82, -100], [156, -36], [60, -170], [112, -280])],
+STAGE = {'on': True, 'origin': [0, 690000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [216, -112],
+         'spots': [{'at': p} for p in ([178, 46], [150, -224], [268, -190], [96, 2], [82, -100], [156, -50], [56, -178], [88, -302])],
          'shots': [{'from': [34, 336, 162], 'look': [820, -84, 176], 'fov': 68}, {'from': [458, 14, 152], 'look': [742, -214, 66], 'fov': 62}, {'from': [452, 30, 150], 'look': [130, -100, 146], 'fov': 66}, {'from': [262, 150, 154], 'look': [800, -150, 156], 'fov': 62}],
          'trees': {'seed': 71, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1334, 2014, 1334]], 'clear': []}, 'dry': [[-14, -434, -20, 1230, 434, 400]], 'sound': {'wind': .35}}
 EXTRA = [((424, -98), 172, None)]

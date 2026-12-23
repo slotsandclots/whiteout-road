@@ -14,7 +14,7 @@ BOX.update({'loc%d' % (i + 1): (1032 + (i % 9) * 68, 1500 + (i // 9) * 52, 1032 
 BOX.update({'tag%d' % i: ((i % 5) * 206, 1168 + (i // 5) * 122, (i % 5) * 206 + 202, 1168 + (i // 5) * 122 + 118) for i in range(10)}); BOX.update({'sticker%d' % i: (1096 + i * 150, 1250, 1096 + i * 150 + 146, 1396) for i in range(5)})
 SPOT = {k: ((a + 2) / S, 1 - (d - 2) / S, (c - 2) / S, 1 - (b + 2) / S) for k, (a, b, c, d) in BOX.items()}
 PEOPLE = ['M. Oakes', 'the Lindens', 'Vera Stroud', 'Cpl. Hatch', 'Joan & Pip', 'E. Marlow', 'Mrs. Teague', 'O. Brandt', 'Pip', 'R. Sayer']
-BOARD = [('TIME', 'TO', 'GATE', ''), ('4:15', 'WHITELAW', '1', 'DELAYED'), ('5:40', 'FAIR HAV N', '2', 'DELAYED'), ('6:05', 'COLD SPR  G', '1', 'DELAYED'), ('7:30', 'BIRCH VAL EY', '3', 'DELAYED'), ('9:10', 'STA   Y', '2', 'DELAYED'), ('    ', '     W     A  I T', '', '')]
+BOARD = [('TIME', 'TO', 'GATE', ''), ('4:15', 'WHITELAW', '1', 'DELAYED'), ('5:40', 'FAIR HAV N', '2', 'DELAYED'), ('6:05', 'COLD SPR  G', '1', 'DELAYED'), ('7:30', 'BIRCH VAL EY', '3', 'DELAYED'), ('9:10', 'MILLBROOK', '2', 'DELAYED')]
 
 def paint(folder):
     im = Image.new('RGBA', (S, S), (70, 60, 48, 255)); r = np.random.default_rng(51); INK, BLUE, RED, GOLD = (34, 28, 30), (32, 38, 92), (138, 30, 22), (206, 170, 92)
@@ -36,7 +36,7 @@ def paint(folder):
                 w = d.textlength(ch, f); tilt = r.normal(0, 1.2) if r.random() > .08 else r.choice([-14, 11]); q = Image.new('RGBA', (60, 60), (0, 0, 0, 0)); ImageDraw.Draw(q).text((30 - w / 2, 4), ch, (218, 212, 194, 255), f); q = q.rotate(tilt, 3); p.paste(q, (int(x + i * col - 14), int(y + r.normal(0, 1.2))), q)
     put('board', p, .15)
     for k, sd, col in (('dirtA', 61, (.05, .042, .034)), ('dirtB', 62, (.035, .031, .028))):
-        y, x = np.mgrid[0:512, 0:512] / 256. - 1; g = np.exp(-(x / .52) ** 2 - (y / .52) ** 2) + .32 * noise(sd, .25, 512); a = (np.random.default_rng(sd).random((512, 512)) < np.clip(g - .4, 0, 1) * .4) | (noise(sd + 5, .018, 512) > 1.3 - .7 * np.clip(g, 0, 1)); a &= np.hypot(x, y) < .97
+        y, x = np.mgrid[0:512, 0:512] / 256. - 1; g = np.exp(-(x / .52) ** 2 - (y / .52) ** 2) + .32 * noise(sd, .25, 512); a = (np.random.default_rng(sd).random((512, 512)) < np.clip(g - .4, 0, 1) * .10) | (noise(sd + 5, .018, 512) > 2.05 - .7 * np.clip(g, 0, 1)); a &= np.hypot(x, y) < .97
         c = srgb(flat(col, 512) * (1 + .3 * noise(sd + 1, .05, 512))[..., None]) * 255; im.paste(Image.fromarray(np.dstack([c, a * 255.]).clip(0, 255).astype(np.uint8), 'RGBA'), BOX[k][:2])
     for k, t, u in (('glass', 'BUS DEPOT', 'BIRCH VALLEY LINES'), ('staff', 'STAFF', '')):
         a, b, e, f = BOX[k]; p = Image.new('RGBA', (e - a, f - b), (0, 0, 0, 0)); d = ImageDraw.Draw(p); w = e - a
@@ -57,7 +57,7 @@ def paint(folder):
     p, d = page('back5', (222, 214, 190)); mid(d, 280, 26, 'BACK IN', font('round', 60), RED); mid(d, 280, 84, '5 MINUTES', font('round', 60), RED); mid(d, 280, 146, 'wait here please', font('pen', 26), BLUE); put('back5', p)
     p, d = page('phone', (34, 34, 36)); [(d.rounded_rectangle((44 + 60 * (i % 3), 16 + 58 * (i // 3), 92 + 60 * (i % 3), 62 + 58 * (i // 3)), 7, (190, 190, 184)), mid(d, 48, 22 + 58 * (i // 3), '123456789*0#'[i], font('sans', 28), INK, 44 + 60 * (i % 3))) for i in range(12)]; put('phone', p, .1, edge=0)
     p, d = page('pay', (30, 56, 84)); mid(d, 300, 14, 'TELEPHONE', font('sans', 42), (220, 214, 196)); [d.text((22, 74 + 28 * j), t, (220, 214, 196), font('sans', 20)) for j, t in enumerate(('Lift receiver', 'Wait for tone', 'Two coins', 'Somebody will answer'))]; put('pay', p)
-    p, d = page('rules', (212, 204, 180)); mid(d, 280, 16, 'LUGGAGE', font('sans', 44), RED); [mid(d, 280, 84 + 40 * j, t, font('serif', 27), INK) for j, t in enumerate(('One piece each.', 'Stand it in line.', 'Put your name on it.', 'It goes first.', '', 'You go after.'))]; put('rules', p, .25)
+    p, d = page('rules', (212, 204, 180)); mid(d, 280, 16, 'LUGGAGE', font('sans', 44), RED); [mid(d, 280, 84 + 40 * j, t, font('serif', 27), INK) for j, t in enumerate(('One piece each.', 'Stand it in line.', 'Put your name on it.', '', 'The driver loads', 'in that order.'))]; put('rules', p, .25)
     p, d = page('lost', (206, 196, 160)); mid(d, 264, 16, 'FOUND', font('round', 66), INK); [d.text((22, 96 + 38 * j), t, BLUE, font('pen', 30)) for j, t in enumerate(('1 glove, left', '1 glove, left', '1 shoe, child', 'keys (11)', '1 glove, left', 'reading glasses'))]; put('lost', p)
     p, d = page('ticket', (196, 150, 96)); d.rectangle((6, 6, 253, 113), outline=RED, width=3); mid(d, 260, 12, 'ONE WAY', font('sans', 38), INK); mid(d, 260, 58, 'to: HOME', font('type', 32), INK); mid(d, 260, 92, 'not refundable', font('sans', 14), RED); put('ticket', p, .15)
     p, d = page('roll', (196, 150, 96)); [(d.rectangle((3 + 100 * i, 3, 96 + 100 * i, 56), outline=RED, width=2), mid(d, 94, 8, 'ONE WAY', font('sans', 17), INK, 3 + 100 * i), mid(d, 94, 30, '0041%d' % (6 + i), font('type', 20), INK, 3 + 100 * i)) for i in range(3)]; put('roll', p, .1, edge=0)
@@ -80,5 +80,5 @@ def terrazzo(f):    # 200 cm: four fields of marble chips in cement, brass strip
             for oy in (-N, 0, N):
                 if -9 < x + ox < N + 9 and -9 < y + oy < N + 9: d.polygon([(x + ox + a, y + oy + b) for a, b in P], c)
     c = (np.asarray(im) / 255.) ** 2.2; g, i, j = grid(N, 2); c = c * np.where((i + j) % 2 == 0, 1.0, .62)[..., None]; strip = 1 - step(1.0, 1.9, g); dirt = step(0, 1.5, noise(402, .35)); wax = step(.2, 1.3, noise(403, .5)); s = scratches(404, 220); cr = (1 - step(0, .006, np.abs(noise(405, .6, rough=1.3)))) * step(.4, 1, noise(406, .4))
-    c = c * .62; c = mix(c, flat([.06, .052, .042]), .45 * dirt); c = mix(c, flat([.30, .20, .08]), strip); c = mix(c, flat([.03, .028, .024]), np.clip(.6 * np.exp(-((g - 3.2) / 1.4) ** 2) + .8 * cr, 0, 1)); save(f, 'Depotfloor', c, -.5 * s - 2 * cr, .35, np.clip(.26 + .28 * dirt + .12 * wax + .2 * s - .02 * strip, .06, 1), .9 * strip, 1)
+    c = c * .62; c = mix(c, flat([.06, .052, .042]), .45 * dirt); c = mix(c, flat([.30, .20, .08]), strip); c = mix(c, flat([.03, .028, .024]), np.clip(.6 * np.exp(-((g - 3.2) / 1.4) ** 2) + .8 * cr, 0, 1)); save(f, 'Depotfloor', c, -.5 * s - 2 * cr, .35, np.clip(.42 + .22 * dirt + .10 * wax + .2 * s - .02 * strip, .06, 1), .9 * strip, 1)
 if __name__ == '__main__': paint(sys.argv[1]); terrazzo(sys.argv[1])

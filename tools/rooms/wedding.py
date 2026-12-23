@@ -67,30 +67,74 @@ def tablecloth():
     m.sheet(lambda u, v: (-a + 2 * a * u, -b + 2 * b * v, 74.7 + .25 * math.sin(41 * u + 3 * v) * math.sin(math.pi * v) * math.sin(math.pi * u)), 60, 8, 'Wool', LINEN, size=(138, 20)); m.tube(V[-n:], .35, 'Wool', tuple(.9 * q for q in LINEN), seg=4, closed=True)
     m.sheet(lambda u, v: (-a + 3 + 2 * (a - 3) * u, -13 + 26 * v + .8 * math.sin(30 * u), 75.25 + .15 * math.sin(25 * u) * math.sin(math.pi * v)), 60, 3, 'Wool', BLUSH, size=(540, 26))      # a runner
 
+    # rime from the open doors: white along the edge of the near end, thinner with every step into the room
+    tri = lambda s: .16 + .66 * abs((s / 58) % 2 - 1); fr = Model('Wedding_Rime'); far = lambda x: max(0, (x + a) / 370)
+    idx = [i for i in range(n) if P[i][0] < -a + 330]; K = [(o, d) for o, d in rows if d < 40]
+    for i in idx:
+        if (i + 1) % n not in idx: continue
+        q = [V[k * n + j] for k in range(len(K)) for j in (i, (i + 1) % n)]; e = [P[i], P[(i + 1) % n]]; nrm = [np.array([(-1 if p[0] < -a + .1 else 0), (math.copysign(1, p[1]) if abs(p[1]) > b - .1 else 0), 0.]) * .35 for p in e]; q = [tuple(np.array(p) + nrm[c % 2]) for c, p in enumerate(q)]; sm = [D[i], D[i] + 5.4]
+        fv = lambda c, k: min(.5, .012 + K[k][1] / 36 * .34 + .34 * far(e[c][0]) ** 1.2)
+        fr.add(q, [[2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2] for k in range(len(K) - 1)], 'Frost', uv=[[(tri(sm[0]), fv(0, k)), (tri(sm[1]), fv(1, k)), (tri(sm[1]), fv(1, k + 1)), (tri(sm[0]), fv(0, k + 1))] for k in range(len(K) - 1)], smooth=True)
+    top = lambda x, y: 75.05 + .35 * (abs(y) < 14)
+    for (p0, p1), inw, w in ((((-a, b), (-a, -b)), (1, 0), 46), (((-a, -b), (-a + 330, -b)), (0, 1), 17), (((-a + 330, b), (-a, b)), (0, -1), 17)):      # and on the top, inwards from each edge
+        m_ = 30; Q = []; U = []
+        for i in range(m_ + 1):
+            x, y = p0[0] + (p1[0] - p0[0]) * i / m_, p0[1] + (p1[1] - p0[1]) * i / m_
+            for k in range(5): g_ = w * k / 4; X, Y = x + inw[0] * g_, y + inw[1] * g_; Q.append((X, Y, top(X, Y) + (.05 if w > 20 else 0))); U.append((tri(math.hypot(x - p0[0], y - p0[1]) + 13), min(.5, .012 + k / 4 * .36 + .34 * (far(x) if w < 20 else 0) ** 1.2)))
+        fr.add(Q, [[i * 5 + k, (i + 1) * 5 + k, (i + 1) * 5 + k + 1, i * 5 + k + 1] for i in range(m_) for k in range(4)], 'Frost', uv=[[U[z] for z in (i * 5 + k, (i + 1) * 5 + k, (i + 1) * 5 + k + 1, i * 5 + k + 1)] for i in range(m_) for k in range(4)])
+    for s in (-1, 1): fr.sheet(lambda u, v: (-a - .4 + (22 + 9 * math.sin(5 * v + s) + 3 * math.sin(17 * v)) * u, s * (20 + 19.2 * v), 74.4 + (2.6 * (1 - u) ** 1.3 * (.6 + .4 * math.sin(7 * v + 2 * s)) + .25 * math.sin(19 * u + 11 * v) * math.sin(14 * v) + .6) * min(1, 7 * u) ** .5 * min(1, 7 * v, 7 * (1 - v)) ** .5 - .5 * u ** 3), 22, 18, 'Snow', (.86, .90, .95), size=(30, 18))
+    # snow that has settled on the seats next to the doors; zero as for the chair
+    c = Model('Wedding_ChairSnow'); f = lambda u, v: (lambda e: (-15.5 + 33 * u, -16.6 + 33.2 * v, 44.6 + 4.6 * e ** .55 * (.75 + .25 * math.sin(4 * u + 3 * v + 1)) + .3 * math.sin(17 * u) * math.sin(13 * v) * e))(max(0, min(1, 5 * u, 5 * (1 - u))) * max(0, min(1, 5 * v, 5 * (1 - v)))); c.sheet(f, 16, 16, 'Snow', (.92, .95, 1), size=(33, 33))
+    c.sheet(lambda u, v: (-21 + 1.7 * math.cos(math.pi * v), -15.5 + 31 * u, 83.0 + (1.0 + 1.5 * math.sin(math.pi * u) * (.7 + .3 * math.sin(9 * u))) * math.sin(math.pi * v)), 16, 5, 'Snow', (.92, .95, 1), size=(31, 5))
+
 def glass(m, x, y, kind):
-    """0 a flute, 1 a wine glass, 2 a flute that fell over. The drink has frozen and pushed itself up out of the glass."""
+    """0 a flute, 1 a wine glass, 2 a flute that fell over, 3 a flute the ice has cracked. What was in them is frozen: clear at the glass, cloudy in the middle, and a finger's width above the rim."""
     if kind == 2: m.at((x, y, 2.6), (0, 88, 40))
     else: m.at((x, y, 0))
-    if kind != 1: m.lathe([[3.2, 0], [3.1, .25], [.5, .7], [.35, 7], [.6, 8], [1.9, 11], [2.5, 16], [2.3, 21.4]], 'Glass', seg=16, cap=False)
+    if kind != 1: m.lathe([[3.2, 0], [3.1, .25], [.5, .7], [.35, 7], [.6, 8], [1.9, 11], [2.5, 16], [2.3, 21.4]], 'Glass', seg=16, cap=False); m.tube([(2.3 * math.cos(a), 2.3 * math.sin(a), 21.4) for a in np.linspace(0, 6.2832, 17)[:-1]], .09, 'Glass', seg=4, closed=True)
     else: m.lathe([[3.6, 0], [3.5, .25], [.5, .7], [.38, 7.4], [1.2, 8.4], [3.4, 11], [3.9, 14], [3.2, 18.4]], 'Glass', seg=16, cap=False)
-    if kind == 0: m.lathe([[.4, 8.2], [1.75, 11.2], [2.35, 16], [2.2, 21], [2.2, 21.6], [1.6, 22.8], [.1, 23.3]], 'Plain', (.80, .62, .30), seg=14, cap=False)
+    if kind in (0, 3):
+        m.lathe([[.3, 8.4], [1.7, 11.2], [2.3, 16], [2.16, 21.2], [2.2, 21.7], [1.75, 22.3], [.9, 22.55], [.1, 22.6]], 'Glass', seg=16, cap=False)
+        m.lathe([[.1, 8.8], [1.25, 11.4], [1.8, 15.6], [1.75, 19], [1.6, 20.6]], 'Snow', (.80, .60, .27), seg=14, cap=False); m.lathe([[1.6, 20.6], [1.75, 21.4], [1.5, 22.0], [.8, 22.35], [.1, 22.4]], 'Snow', (.86, .80, .64), seg=14, cap=False); [m.tube([(.9 * math.cos(q) * .6, .9 * math.sin(q) * .6, 10 + q * .4), (1.7 * math.cos(q), 1.7 * math.sin(q), 13 + q)], [.16, .05], 'Plain', (.80, .78, .66), seg=4) for q in (.4, 2.0, 3.7, 5.2)]
+    if kind == 3:
+        for a, z0, z1 in ((2.6, 9.5, 21.2), (3.5, 12, 20)):
+            P_ = [(R_ * math.cos(a + e), R_ * math.sin(a + e), z) for z, e, R_ in ((z0 + (z1 - z0) * k / 6, .28 * (-1) ** k * (.4 + .1 * k), 2.56 - .5 * max(0, (14 - z0 - (z1 - z0) * k / 6) / 5)) for k in range(7))]; m.tube(P_, .06, 'Plain', (.84, .90, .92), seg=3); m.tube([P_[3], (2.5 * math.cos(a + .7), 2.5 * math.sin(a + .7), P_[3][2] + 1.8)], .05, 'Plain', (.84, .90, .92), seg=3)
+        m.at((x - 5, y + 4, .25), (3, 4, 30)); m.add([(-1.6, -.9, 0), (1.9, -.3, .3), (.2, 1.3, .1), (-1.6, -.9, .16), (1.9, -.3, .46), (.2, 1.3, .26)], [[2, 1, 0], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]], 'Glass')
     if kind == 1: m.lathe([[.9, 8.6], [3.2, 11.1], [3.6, 12.6], [3.4, 13.0], [2, 13.5], [.1, 13.8]], 'Plain', (.13, .008, .018), seg=16, cap=False)
     m.at()
+def supper(m, k, r):
+    """Sliced chicken with its brown skin, roast potatoes, beans, and the fat set hard round them. Zero is the middle of the plate; k: which of three helpings."""
+    M0 = m.M; o = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 6.2832, 19)[:-1]]; ph = r.uniform(0, 6)
+    pool = [(8.6 * x * (1 + .13 * math.sin(3 * i * .349 + ph)), 7.6 * y * (1 + .16 * math.sin(2 * i * .349 + ph)), 0) for i, (x, y) in enumerate(o)]; m.add([(0, 0, .42)] + [(p * .86, q * .86, .34) for p, q, _ in pool] + pool, [[0, i + 1, (i + 1) % 18 + 1] for i in range(18)] + [[i + 1, i + 19, (i + 1) % 18 + 19, (i + 1) % 18 + 1] for i in range(18)], 'Plain', (.44, .37, .25), smooth=True)
+    meat, skin = [(.60, .47, .33), (.56, .42, .28), (.62, .50, .37)][k], [(.24, .105, .035), (.20, .085, .03), (.29, .14, .05)][k]
+    for i in range((4, 3, 4)[k]):       # slices that lie on one another like roof tiles
+        a, b = 4.5 - .35 * i, 2.7 - .1 * i; m.M = M0 @ Matrix.Translation((-4.4 + 2.5 * i, -3.6 + .5 * math.sin(i * 2 + k), 1.05 + .12 * i)) @ R((0, 16 if i else 6, r.uniform(-9, 9))).to_4x4()
+        P_ = [(b * x * (1 + .06 * math.sin(3 * j)), a * y * (1 - .12 * x)) for j, (x, y) in enumerate(o)]; V = [(x, y, z) for z in (-.35, .35) for x, y in P_]; m.add(V, [list(range(18, 36)), list(range(18))[::-1]], 'Snow', tuple(c * r.uniform(.92, 1.08) for c in meat)); m.add(V, [[j, (j + 1) % 18, 18 + (j + 1) % 18, 18 + j] for j in range(18)], 'Snow', skin, smooth=True); m.tube([(x, y, .30) for x, y in P_[3:15]], .26, 'Snow', skin, seg=5)
+    for i, (x, y, s) in enumerate((((-4.6, 4.6, 1.0), (-.6, 6.0, .9), (-1.6, 3.0, .8)), ((-5.0, 3.4, 1.1), (-1.4, 5.6, .95), (5.4, -4.4, .8)), ((3.6, 5.6, .95), (.2, 6.4, .85), (6.6, 2.6, 1.0)))[k]):      # potatoes: cut with a knife, so they have corners
+        m.M = M0 @ Matrix.Translation((x, y, .3 + 1.45 * s)) @ R((r.uniform(-25, 25), r.uniform(-25, 25), r.uniform(0, 180))).to_4x4(); f = lambda u, v, e=r.uniform(0, 6): (lambda a, q: tuple(np.array([math.cos(a) * math.sin(q), math.sin(a) * math.sin(q), math.cos(q)]) * np.array([2.7, 1.9, 1.6]) * s * min(1.12, .80 / max(abs(math.cos(a) * math.sin(q)) * .86, abs(math.sin(a) * math.sin(q)) * .9, abs(math.cos(q)) * .95, .72)) * (1 + .05 * math.sin(3 * a + e))))(6.2832 * u, .02 + 3.10 * v); n0 = len(m.bm.faces); m.sheet(f, 14, 8, 'Snow', (.60, .40, .16), size=(12, 6))
+        m.bm.faces.ensure_lookup_table(); [l.__setitem__(m.col, (*(c * (.45 + .55 * min(1, abs(math.sin(j * 1.7 + i)) + .25)) for c in (.60, .40, .16)), 1)) for j, q in enumerate(m.bm.faces[n0:]) for l in q.loops]
+    cx, cy, ca = ((3.6, 3.4, 12), (2.6, 3.2, -24), (-4.4, 4.2, 38))[k]
+    for i in range(11):      # beans
+        m.M = M0 @ Matrix.Translation((cx + r.uniform(-1.6, 1.6), cy + (i % 6 - 2.5) * .75, .62 + .62 * (i // 6))) @ R((0, 0, ca + r.uniform(-13, 13))).to_4x4(); b = r.uniform(-.8, .8); l = r.uniform(2.6, 3.6); m.tube(curve([(-l, 0, 0), (-l * .4, b, .15), (l * .4, b, .1), (l, 0, 0)], 2), [.14, .34, .40, .40, .40, .34, .12], 'Plain', tuple(c * r.uniform(.75, 1.3) for c in (.085, .125, .045)), seg=6)
+    m.M = M0
 def setting():
     """What stands before one guest. Zero is the table's edge at his place, on the cloth; he looks to +x."""
-    for k, n in enumerate('ABC'):
-        m = Model('Wedding_Setting' + n); r = random.Random(k + 4); m.at((17, 0, 0), (0, 0, 30 * k)); plate(m, 13.4, (.84, .83, .79), (.62, .44, .18), 26); m.at()
+    for k, n in [(k, n) for n in ('A', 'B', 'C', 'RA', 'RB', 'RC') for k in ['ABC'.index(n[-1])]]:       # R: the ones near the doors, white with rime
+        m = Model('Wedding_Setting' + n); r = random.Random(k + 4); cold = len(n) > 1; n = n[-1]; CUT = ('Snow', (.66, .71, .78)) if cold else ('Chrome',); m.at((17, 0, 0), (0, 0, 30 * k)); plate(m, 13.4, (.84, .83, .79), (.62, .44, .18), 26); m.at()
         for x0, y, mat in ((14, -18, 'fork'), (14, 17.6, 'knife')):
             m.at((x0, y + r.uniform(-.6, .6), .2), (0, 0, r.uniform(-4, 4)))
-            if mat == 'fork': m.strip([(-9, 0, .3, .7, .14), (-3, 0, .7, .38, .15), (3, 0, .3, .5, .15), (5, 0, .3, 1.1, .12), (8.6, 0, .6, 1.0, .08)], 'Chrome', seg=6)
-            else: m.strip([(-10, 0, .4, .7, .35), (-1, 0, .5, .8, .4), (0, 0, .45, .85, .14), (7, .1, .4, .95, .1), (10, .4, .4, .4, .08)], 'Chrome', seg=6)
+            if mat == 'fork': m.strip([(-9, 0, .3, .7, .14), (-3, 0, .7, .38, .15), (3, 0, .3, .5, .15), (5, 0, .3, 1.1, .12), (8.6, 0, .6, 1.0, .08)], *CUT, seg=6)
+            else: m.strip([(-10, 0, .4, .7, .35), (-1, 0, .5, .8, .4), (0, 0, .45, .85, .14), (7, .1, .4, .95, .1), (10, .4, .4, .4, .08)], *CUT, seg=6)
         m.at()
         if n == 'B':       # the napkin still stands folded on the plate
             m.at((17, 0, .9)); [m.sheet(lambda u, v, a=a: (2.4 * a * (1 - .4 * v) - 2.2 * abs(u - .5) * (1 - v), (u - .5) * 13 * (1 - v ** 1.7) + 3.4 * a * v ** 1.4, (13 - 1.6 * abs(a)) * v), 6, 6, 'Wool', (.70, .44, .42) if a else (.78, .52, .50), size=(13, 13)) for a in (-1, 0, 1)]; m.at()
         else:       # supper, and nobody has touched it
-            m.at((17, 0, 1)); m.ball((2, -3.4, 1.8), (5.4, 3.6, 2.4), 'Snow', (.42, .23, .09), seg=12, rings=8); m.tube([(5, -4.4, 2), (9, -6, 2.2)], [1.2, .7], 'Snow', (.40, .22, .09), seg=7); [m.tube([(-4 + q % 3, 2 + .55 * q, .7 + .5 * (q % 2)), (4 - q % 2, 3 + .5 * q, .8 + .5 * (q % 3))], .38, 'Plain', (.09, .13, .045), seg=5) for q in range(9)]; m.ball((-5.6, -3, 1.9), (2.9, 2.9, 2.2), 'Snow', (.50, .30, .13), seg=12, rings=7); m.at()
+            m.at((17, 0, .95), (0, 0, (15, 0, 160)[k])); supper(m, k if k != 2 else 2, r); m.at()
             m.at((13, -27, .2), (0, 0, 8)); m.box((-9, -5, 0), (9, 5, .7), 'Wool', (.72, .46, .44), .3); m.at()
-        glass(m, 34, 17 + r.uniform(-1, 1), 0 if n != 'C' else 2); glass(m, 31, 9 + r.uniform(-1, 1), 1)
+        glass(m, 34, 17 + r.uniform(-1, 1), 2 if n == 'C' else 3 if cold and n == 'A' else 0); glass(m, 31, 9 + r.uniform(-1, 1), 1)
+        if cold:      # rime stands on the rim of the plate and along the napkin
+            m.at((17, 0, 0)); w_ = lambda a: .16 + .66 * abs((a / 1.05) % 2 - 1); A = np.linspace(0, 6.2832, 37); m.add([(R_ * math.cos(q), R_ * math.sin(q), z) for q in A for R_, z in ((13.55, 2.45), (11.6, 1.95), (9.4, 1.4))], [[3 * i + e, 3 * i + 3 + e, 3 * i + 4 + e, 3 * i + 1 + e] for i in range(36) for e in (0, 1)], 'Frost', uv=[[(w_(A[i]), (.01, .13, .30)[e]), (w_(A[i + 1]), (.01, .13, .30)[e]), (w_(A[i + 1]), (.01, .13, .30)[e + 1]), (w_(A[i]), (.01, .13, .30)[e + 1])] for i in range(36) for e in (0, 1)]); m.at()
+            if n != 'B': m.at((13, -27, .95), (0, 0, 8)); m.card([(-9, 5, 0), (-9, -5, 0), (9, -5, 0), (9, 5, 0)], 'Frost', (.16, 0, .84, .34)); m.at()
         m.ball((36, -9, 1.9), (2.6, 2.6, 1.9), 'Plain', (.80, .78, .73), seg=12, rings=6)      # sugared almonds in a paper cup
     for i in range(15):
         m = Model('Wedding_Card%d' % i)      # it stands behind the plate like a small roof, read by who sits down (looking to +x)
@@ -119,6 +163,11 @@ def cake():
             for i in range(11): a = A1 + (2 * math.pi - A1 + A0) * i / 11; b = A1 + (2 * math.pi - A1 + A0) * (i + 1) / 11; m.tube([((R_ + .3) * math.cos(a + (b - a) * q / 6), (R_ + .3) * math.sin(a + (b - a) * q / 6), z + h - 1.6 - 3.6 * math.sin(math.pi * q / 6)) for q in range(7)], .42, 'Plain', ICING, seg=5)
         z += h
     for i in range(15): a = 2.1 + i * .27; k = i // 4; R_, zz = ((20, 23.4), (14.3, 35.4), (9.1, 46.4), (9.1, 46.4))[min(3, k)]; rose(m, (R_ * math.cos(a), R_ * math.sin(a), zz), r, r.uniform(1.6, 2.4), (.50, .27, .20) if i % 3 else (.36, .22, .12))      # roses, gone brown
+    zz = 10.4      # rime on the side that looks to the doors, tier by tier
+    for k, (R_, h) in enumerate(((23, 13), (17, 12), (11.6, 11), (6.6, 9))):
+        A = np.linspace(math.radians(112), math.radians(198 if k == 0 else 248), 15); wv = lambda q: .16 + .66 * abs((q * R_ / 26) % 2 - 1); ev = lambda q: .30 * abs((q - A[0]) / (A[-1] - A[0]) * 2 - 1) ** 3
+        for lo, hi, f0, f1 in ((zz + .3, zz + h * .78, .005, .34),): m.add([((R_ + .22) * math.cos(q), (R_ + .22) * math.sin(q), z) for q in A for z in (lo, hi)], [[2 * i + 2, 2 * i, 2 * i + 1, 2 * i + 3] for i in range(14)], 'Frost', uv=[[(wv(A[i + 1]), f0 + ev(A[i + 1])), (wv(A[i]), f0 + ev(A[i])), (wv(A[i]), min(.6, f1 + ev(A[i]))), (wv(A[i + 1]), min(.6, f1 + ev(A[i + 1])))] for i in range(14)], smooth=True)
+        R2 = (17.2, 11.8, 6.8, 1.6)[k]; m.add([(q_ * math.cos(q), q_ * math.sin(q), zz + h + .12) for q in A for q_ in (R_ - 1.0, R2)], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(14)], 'Frost', uv=[[(wv(A[i]), .005 + ev(A[i])), (wv(A[i + 1]), .005 + ev(A[i + 1])), (wv(A[i + 1]), .28 + ev(A[i + 1])), (wv(A[i]), .28 + ev(A[i]))] for i in range(14)]); zz += h
     # only the groom is on it. Beside him are two small holes
     m.at((-1.6, 0, z)); m.tube([(0, -.6, 0), (0, -.5, 4)], [.5, .55], 'Plain', DARK, seg=7); m.tube([(0, .6, 0), (0, .5, 4)], [.5, .55], 'Plain', DARK, seg=7); m.lathe([[.9, 3.6], [1.25, 5], [1.35, 7.4], [.6, 8.2], [.4, 8.6]], 'Plain', DARK, seg=12); m.ball((0, 0, 9.6), (.85, .8, 1.1), 'Plain', (.52, .36, .28), seg=10, rings=7); m.ball((-.1, 0, 10.2), (.9, .86, .75), 'Plain', (.10, .06, .04), seg=10, rings=6); [m.tube([(0, s * 1.3, 7.3), (.3, s * 1.7, 5.4), (.8, s * 1.2, 4)], .4, 'Plain', DARK, seg=6) for s in (-1, 1)]; m.at(); [(m.at((1.4, y, z)), m.lathe([[.4, .02], [.1, .03]], 'Plain', DARK, seg=8)) for y in (-.6, .6)]; m.at()
     s = Model('Wedding_Slice'); plate(s, 10, (.84, .83, .79), (.62, .44, .18), 24); s.at((-9, 0, 1.4)); h, w = 6.4, 5.4; q = 0      # the slice, laid on its side, whole
@@ -244,7 +293,7 @@ def underfoot():
     """What was thrown and what the snow did with it: wet boards, slush, confetti trodden flat, the marks of dancing on one spot."""
     m = Model('Wedding_Wet'); r = np.random.default_rng(31); fl = (12 / 160, 340 / 160 % 1)
     for i, (x, y, a, b) in enumerate(((255, -40, 60, 40), (352, -120, 44, 26), (420, 20, 34, 20), (560, -140, 62, 34), (690, -90, 40, 24), (330, 90, 30, 18), (770, -190, 34, 20))): wet(m, x, y, a, b, i + 3, fl)
-    for x, y, w, k, q in ((180, -20, 220, 'dirtA', 10), (330, -60, 220, 'dirtB', 70), (620, -110, 330, 'dirtC', 0), (500, -150, 220, 'dirtB', 200), (610, -90, 240, 'dirtA', 120), (780, -150, 200, 'dirtA', 40), (800, 40, 200, 'dirtA', 300), (1010, 240, 150, 'dirtA', 130), (430, -200, 200, 'dirtA', 250)): flat(m, x, y, .34 + .01 * (x % 7), w, w, k, q)
+    for x, y, w, k, q in ((180, -20, 220, 'dirtA', 10), (330, -60, 220, 'dirtB', 70), (620, -110, 330, 'dirtC', 0), (500, -150, 220, 'dirtB', 200), (610, -90, 240, 'dirtA', 120), (780, -150, 200, 'dirtA', 40), (800, 40, 200, 'dirtA', 300), (1010, 240, 150, 'dirtA', 130), (430, -200, 200, 'dirtA', 250)): flat(m, x, y, .34 + .01 * (x % 7), w, w, k, q if k == 'dirtC' else q % 24 - 12)
     s = Model('Wedding_Slush'); ph = r.uniform(0, 6.3, 6)       # the snow has crept on, past what the hall's own drift covers, and it is trodden grey
     for i, (x, y, a, b, h) in enumerate(((236, 86, 44, 22, 2.6), (262, -140, 52, 20, 2.8), (176, -122, 52, 34, 6), (176, 122, 40, 30, 5), (150, -150, 40, 26, 5))): s.sheet(lambda u, v: (lambda q, t: (x + a * q * math.cos(t) * (1 + .2 * math.sin(3 * t + ph[i % 6]) + .13 * math.sin(7 * t + i) + .07 * math.sin(13 * t)), y + b * q * math.sin(t) * (1 + .12 * math.sin(4 * t + ph[i % 6])), -.5 + h * (1 - q * q) * (.7 + .3 * math.sin(.15 * x * q + 5 * t) * math.sin(9 * q + 2 * t)) + .5 * math.sin(11 * t + 6 * q) * q * (1 - q)))(v, 6.2832 * u), 36, 8, 'Snow', (.66, .69, .72), size=(2 * a, 2 * b))
     c = Model('Wedding_Confetti'); K = [(.80, .78, .72), (.70, .26, .30), (.78, .52, .50), (.24, .38, .48), (.74, .54, .20)]; V = {k: [] for k in range(5)}
@@ -263,16 +312,18 @@ def build():
     place('Hall_Door', (-20, 82, 0), 0, 'door_right'); place('Hall_DoorL', (-20, -82, 0), 0, 'door_left'); place('Hall_Stove', (1046, -262, 0), 0, 'stove'); place('Hall_Scuttle', (992, -306, 0), 40)
     for i, (x, y) in enumerate(hall.LAMPS): place('Wedding_Lamp', (x, y, 238), 0, 'lamp%d' % (i + 1))
     for i in range(3): place('Wedding_FoldingTable', (T0 + 92 + 183.4 * i, TY, 0))
-    cx = T0 + 275; place('Wedding_Cloth', (cx, TY, 0)); place('Wedding_FoldingTable', (700, -292, 0), 1.5); place('Wedding_Presents', (700, -292, 74), 0); place('Wedding_Easel', (846, -300, 0), 62)
+    cx = T0 + 275; place('Wedding_Cloth', (cx, TY, 0)); place('Wedding_Rime', (cx, TY, 0)); place('Wedding_FoldingTable', (700, -292, 0), 1.5); place('Wedding_Presents', (700, -292, 74), 0); place('Wedding_Easel', (846, -300, 0), 62)
     r = random.Random(4); z = 75.42; cards = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]; r.shuffle(cards); k = 0
     for i in range(7):
         x = T0 + 66 + 70 * i
         for s in (-1, 1):
-            y = TY + s * 38.4; yaw = -90 * s + r.uniform(-2, 2); x_ = x + (12 if s > 0 else 0) + r.uniform(-2, 2); place('Wedding_Setting' + 'ABACABB'[(i + (s > 0) * 3) % 7], (x_, y, z), yaw); place('Wedding_Card%d' % cards[k], (x_, y, z), yaw + r.uniform(-3, 3)); k += 1
+            y = TY + s * 38.4; yaw = -90 * s + r.uniform(-2, 2); x_ = x + (12 if s > 0 else 0) + r.uniform(-2, 2); place('Wedding_Setting' + 'R' * (i < 4) + 'ABACABB'[(i + (s > 0) * 3) % 7], (x_, y, z), yaw); place('Wedding_Card%d' % cards[k], (x_, y, z), yaw + r.uniform(-3, 3)); k += 1
             out = (4, 30, 8, 44, 12, 26, 6)[(i * 3 + (s > 0) * 2) % 7]; a = -90 * s + r.uniform(-9, 9) + (out > 25) * r.choice((-24, 28)); cy = TY + s * (38 + 27 + out); name = 'Wedding_Chair' if (i * 2 + s) % 5 == 0 else 'Wedding_SashChair'
             if (i, s) == (2, -1): place('Wedding_ChairFallen', (x_ + 6, TY - 104, 0), 24, 'chair_fallen')
-            else: place(name, (x_ + r.uniform(-4, 4), min(cy, W - 34), 0), a, 'chair%d' % k)
-    place('Wedding_SettingB', (T0 - .5, TY, z)); place('Wedding_Card14', (T0 - .5, TY, z), 0, 'card_you'); place('Wedding_SashChair', (T0 - 50, TY - 3, 0), -13, 'chair_you')      # yours
+            else:
+                at = (x_ + r.uniform(-4, 4), min(cy, W - 34), 0); place(name, at, a, 'chair%d' % k)
+                if i == 0: place('Wedding_ChairSnow', at, a)
+    place('Wedding_SettingRB', (T0 - .5, TY, z)); place('Wedding_Card14', (T0 - .5, TY, z), 0, 'card_you'); place('Wedding_SashChair', (T0 - 50, TY - 3, 0), -13, 'chair_you'); place('Wedding_ChairSnow', (T0 - 50, TY - 3, 0), -13)      # yours
     place('Wedding_Cake', (T0 + 190, TY, z), 0, 'cake'); place('Wedding_Slice', (T0 + 106, TY + 1, z), 8, 'cake_slice'); place('Wedding_Flowers', (T0 + 44, TY + 2, z)); place('Wedding_Flowers', (T0 + 330, TY, z), 130); place('Wedding_Flowers', (T0 + 470, TY + 3, z), 250)
     for i, x in enumerate((300, 470, 640, 800, 970)): place('Wedding_String' + 'ABABA'[i], (x + 10, 0, 316), 180 * (i % 2), 'bulbs%d' % (i + 1))
     for i, (x, n) in enumerate(((484, 'B'), (300, 'A'), (640, 'B'), (800, 'A'))): place('Wedding_Garland' + n, (x - 10, 0, 316), 180 * (i % 2))
@@ -284,10 +335,10 @@ def build():
 
 # ---------------------------------------------------------------- light
 WARM, ROSY, COLD = (1, .69, .40), (1, .54, .38), (.42, .60, 1)
-GAME_LIGHTS = [light((-420, 30, 330), 420, 1500, COLD, .9, True, to=(240, -20, 0), cone=34), light((560, 60, 262), 18, 950, WARM, .3, True), light((860, -80, 236), 13, 620, ROSY, .4, True),
-               light((330, -70, 186), 6, 380, (1, .80, .60), .05), light((160, -20, 215), 6.5, 380, (.70, .80, 1), .05), light((690, -170, 230), 6.5, 440, WARM, .1), light((1010, 240, 205), 7, 360, WARM, .1), light((410, 200, 205), 5.5, 340, WARM, .05), light((-150, 0, 215), 9, 420, COLD, .3)]
-STAGE = {'on': True, 'origin': [0, 750000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-820, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [262, -14],
-         'spots': [{'at': p} for p in ([286, -92], [206, 52], [212, -140], [140, -30], [90, 60], [130, -210], [120, 130], [60, -110])],
+GAME_LIGHTS = [light((-420, 30, 330), 420, 1500, COLD, .9, True, to=(240, -20, 0), cone=34), light((590, 60, 262), 14, 900, WARM, .3, True), light((860, -80, 236), 13, 620, ROSY, .4, True),
+               light((330, -70, 186), 6, 380, (.90, .92, 1), .05), light((160, -20, 215), 6.5, 380, (.70, .80, 1), .05), light((690, -170, 230), 6.5, 440, WARM, .1), light((1010, 240, 205), 7, 360, WARM, .1), light((420, 120, 200), 15, 400, (.60, .76, 1), .05), light((-150, 0, 215), 9, 420, COLD, .3)]
+STAGE = {'on': True, 'origin': [0, 750000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-820, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [232, 6],
+         'spots': [{'at': p} for p in ([250, -164], [146, 20], [320, -13], [66, -20], [84, -92], [130, -230], [120, 130], [44, 90])],
          'shots': [{'from': [24, 236, 160], 'look': [860, -66, 172], 'fov': 68}, {'from': [470, 22, 134], 'look': [574, 158, 100], 'fov': 62}, {'from': [474, -196, 150], 'look': [120, 20, 150], 'fov': 60}, {'from': [884, 292, 162], 'look': [250, -40, 140], 'fov': 62}],
          'trees': {'seed': 75, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1272, 2014, 1272]], 'clear': []}, 'dry': [[-14, -354, -20, 1114, 354, 345]], 'sound': {'wind': .5}}
 EXTRA = [((470, -36), 176, None)]

@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from motel_signs import font
 from textures import noise, flat, srgb
+from chapel_signs import grime
 S = 2048
 BOX = {'banner': (0, 0, 1500, 300), 'chart': (0, 304, 560, 1064), 'guests': (564, 304, 1104, 664), 'drum': (1108, 304, 1508, 704), 'menu': (1512, 304, 1772, 664), 'coats': (564, 668, 864, 768), 'music': (564, 772, 1004, 1062), 'wrapA': (1504, 0, 1772, 300), 'wrapB': (1776, 0, 2044, 300), 'wrapC': (1776, 304, 2044, 604),
        'dirtA': (0, 1536, 512, 2048), 'dirtB': (516, 1536, 1028, 2048), 'dirtC': (1032, 1536, 1544, 2048), 'amp': (868, 668, 1104, 768), 'ticket': (1512, 668, 1692, 768), 'case': (1108, 708, 1508, 808)}
@@ -30,8 +31,8 @@ def paint(folder):
     p, d = page('drum', (222, 214, 196)); d.ellipse((14, 14, 386, 386), outline=(60, 74, 92), width=7); mid(d, 400, 104, 'THE', font('serif', 32), (60, 74, 92)); mid(d, 400, 144, 'LOW TIDE', font('serif', 64), (60, 74, 92)); mid(d, 400, 222, 'FIVE', font('serif', 64), (60, 74, 92)); put('drum', p, .3)
     p, d = page('menu', (230, 226, 216)); mid(d, 260, 20, 'Supper', font('script', 44), ROSE); [mid(d, 260, 96 + 42 * j, t, font('pen', 25), INK) for j, t in enumerate(('Clam chowder', 'Roast chicken', 'Green beans', 'Rolls', 'Cake'))]; mid(d, 260, 318, 'stay for the dancing', font('pen', 22), GOLD); put('menu', p)
     p, d = page('coats', (58, 48, 40)); mid(d, 300, 18, 'COATS', font('serif', 58), (214, 198, 160)); put('coats', p, .2)
-    p, d = page('ticket', (170, 92, 84)); mid(d, 180, 8, 'COAT CHECK', font('sans', 22), INK); mid(d, 180, 34, '88', font('serif', 54), INK); put('ticket', p)
-    p, d = page('music', (222, 214, 190)); d.text((20, 8), '88', INK, font('serif', 26)); mid(d, 440, 8, 'EVENTIDE', font('serif', 26), INK)       # the hymn of the chapel up the road
+    p, d = page('ticket', (170, 92, 84)); mid(d, 180, 8, 'COAT CHECK', font('sans', 22), INK); mid(d, 180, 34, '57', font('serif', 54), INK); put('ticket', p)
+    p, d = page('music', (222, 214, 190)); d.text((20, 8), '214', INK, font('serif', 26)); mid(d, 440, 8, 'EVENTIDE', font('serif', 26), INK)       # the hymn of the chapel up the road
     for s in (0, 1):
         for j in range(4):
             x0, y = 18 + s * 214, 54 + j * 58; [d.line((x0, y + 5 * q, x0 + 194, y + 5 * q), (70, 64, 60), 1) for q in range(5)]
@@ -42,9 +43,7 @@ def paint(folder):
     for k, c0, c1, m_ in (('wrapA', (206, 190, 180), (176, 98, 100), 0), ('wrapB', (96, 122, 138), (212, 208, 196), 1), ('wrapC', (214, 204, 178), (170, 136, 74), 2)):
         p, d = page(k, c0); [d.rectangle((i * 30, 0, i * 30 + 11, 300), c1) for i in range(10)] if m_ == 0 else [d.ellipse((i * 34 + 17 * (j % 2) - 7, j * 26 - 7, i * 34 + 17 * (j % 2) + 7, j * 26 + 7), c1) for i in range(10) for j in range(13)] if m_ == 1 else [d.line((i * 40 - 300, 0, i * 40, 300), c1, 5) or d.line((i * 40, 0, i * 40 - 300, 300), c1, 5) for i in range(16)]; put(k, p, edge=0)
     for i, n in enumerate(CARDS): p, d = page('card%d' % i, (234, 230, 222)); d.rectangle((7, 7, 254, 122), outline=GOLD, width=2); f = font('pen', 50); mid(d, 262, 34, n, f, INK); put('card%d' % i, p)
-    for k, sd, col in (('dirtA', 101, (.052, .044, .036)), ('dirtB', 102, (.50, .52, .55))):
-        y, x = np.mgrid[0:512, 0:512] / 256. - 1; g = np.exp(-(x / .52) ** 2 - (y / .52) ** 2) + .32 * noise(sd, .25, 512); a = (np.random.default_rng(sd).random((512, 512)) < np.clip(g - .4, 0, 1) * .35) | (noise(sd + 5, .018, 512) > 1.3 - .6 * np.clip(g, 0, 1)); a &= np.hypot(x, y) < .97
-        c = srgb(flat(col, 512) * (1 + .3 * noise(sd + 1, .05, 512))[..., None]) * 255; im.paste(Image.fromarray(np.dstack([c, a * 255.]).clip(0, 255).astype(np.uint8), 'RGBA'), BOX[k][:2])
+    for k, sd, col in (('dirtA', 101, (.060, .052, .044)), ('dirtB', 102, (.36, .38, .41))): im.paste(grime(sd, col), BOX[k][:2])
     # the marks of a hundred turns on one spot: heels, in rings
     q = Image.new('L', (512, 512)); d = ImageDraw.Draw(q)
     for i in range(210): t = r.uniform(0, 6.28); R_ = abs(r.normal(150, 45)); x, y = 256 + R_ * np.cos(t), 256 + R_ * np.sin(t); a = np.degrees(t) + r.uniform(60, 120); l = r.uniform(5, 26); d.arc((x - l, y - l, x + l, y + l), a, a + r.uniform(30, 90), 255, int(r.integers(1, 4)))

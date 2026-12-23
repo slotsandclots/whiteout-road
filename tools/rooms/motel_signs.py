@@ -53,10 +53,10 @@ def paint(folder):
     for m in range(1, 13): a = m * np.pi / 6; g = font('round', 50); t = str(m); d.text((200 + 130 * np.sin(a) - d.textlength(t, g) / 2, 200 - 130 * np.cos(a) - 30), t, INK, g)
     put('face', p, .3, edge=0)
     p, d = page('tag', (124, 34, 22)); d.rectangle((0, 0, 192, 240), (128, 36, 24)); mid(d, 192, 34, '12', font('round', 116), (232, 214, 180)); mid(d, 192, 150, 'HOLLOW PINE', font('round', 26), (232, 214, 180)); mid(d, 192, 178, 'MOTEL', font('round', 26), (232, 214, 180)); put('tag', p, .15, edge=0)
-    p, d = page('ring', (218, 208, 180)); mid(d, 280, 16, 'RING BELL', font('round', 50), RED); mid(d, 280, 70, 'somebody', font('script', 36), INK); mid(d, 280, 106, 'is always here', font('script', 36), INK); put('ring', p)
+    p, d = page('ring', (218, 208, 180)); mid(d, 280, 16, 'RING BELL', font('round', 50), RED); mid(d, 280, 70, 'we are just', font('script', 36), INK); mid(d, 280, 106, 'in the back', font('script', 36), INK); put('ring', p)
     p, d = page('private', (30, 26, 24)); mid(d, 280, 14, 'PRIVATE', font('sans', 50), (206, 194, 160)); put('private', p, .2)
     p, d = page('rates', (40, 52, 46)); d.rectangle((10, 10, 341, 389), outline=(190, 176, 134), width=4); mid(d, 352, 26, 'ROOMS', font('serif', 56), (212, 200, 162))
-    for j, (a, b) in enumerate((('Single', '38.'), ('Double', '46.'), ('Weekly', 'ask'), ('Ice', 'free'), ('Extra towel', 'free'))): y = 110 + j * 44; d.text((32, y), a, (212, 200, 162), font('serif', 30)); d.text((318 - d.textlength(b, font('serif', 30)), y), b, (212, 200, 162), font('serif', 30))
+    for j, (a, b) in enumerate((('Single', '79.'), ('Double', '94.'), ('Weekly', 'ask'), ('Ice', 'free'), ('Extra towel', 'free'))): y = 110 + j * 44; d.text((32, y), a, (212, 200, 162), font('serif', 30)); d.text((318 - d.textlength(b, font('serif', 30)), y), b, (212, 200, 162), font('serif', 30))
     mid(d, 352, 340, 'check out by eleven', font('script', 28), (212, 200, 162)); put('rates', p, .3)
     # the backs of the pictures
     for k, t, q in (('back', 'the lake, 1961', (-1, 1)), ('back2', 'all of us, first winter', (1, -1)), ('back3', 'road, before', (1, -1))):
@@ -70,9 +70,9 @@ def paint(folder):
         y, x = np.mgrid[0:300, 0:300] / 300.; n = noise(sd, .4, 512)[:300, :300]; e = np.hypot(x - cx, y - cy) + .10 * n; c = base.copy(); full = 1 - step(q - .01, q + .012, e)
         for j, rr in enumerate((q, q * .8, q * .55)): ring = np.exp(-((e - rr) / .012) ** 2) * (.75 - .15 * j); c *= (1 - ring[..., None] * np.array([.45, .66, .86]))
         c *= (1 - full[..., None] * np.array([.18, .32, .52]) * (.8 + .3 * noise(sd + 9, .2, 512)[:300, :300, None])); im.paste(Image.fromarray(np.clip(c * .93, 0, 255).astype(np.uint8)), BOX[k][:2])
-    # dirt that is carried in: speckles, not a film
+    # dirt that is carried in: a few crumbs; the worn way itself is in the colour of the floor (motel.worn)
     for k, sd, col in (('dirtA', 41, (.045, .034, .024)), ('dirtB', 42, (.05, .042, .034))):
-        y, x = np.mgrid[0:512, 0:512] / 256. - 1; g = np.exp(-(x / .52) ** 2 - (y / .52) ** 2) + .32 * noise(sd, .25, 512); a = (np.random.default_rng(sd).random((512, 512)) < np.clip(g - .35, 0, 1) * .55) | (noise(sd + 5, .018, 512) > 1.25 - .75 * np.clip(g, 0, 1)); a &= np.hypot(x, y) < .97
+        y, x = np.mgrid[0:512, 0:512] / 256. - 1; g = np.exp(-(x / .52) ** 2 - (y / .52) ** 2) + .32 * noise(sd, .25, 512); a = (np.random.default_rng(sd).random((512, 512)) < np.clip(g - .35, 0, 1) * .14) | (noise(sd + 5, .018, 512) > 2.0 - .75 * np.clip(g, 0, 1)); a &= np.hypot(x, y) < .97
         c = srgb(flat(col, 512) * (1 + .3 * noise(sd + 1, .05, 512))[..., None]) * 255; im.paste(Image.fromarray(np.dstack([c, a * 255.]).clip(0, 255).astype(np.uint8), 'RGBA'), BOX[k][:2])
     # on the glass of the front door, to be read from outside
     a, b, e, f = BOX['office']; p = Image.new('RGBA', (e - a, f - b), (0, 0, 0, 0)); d = ImageDraw.Draw(p); mid(d, 512, 6, 'OFFICE', font('serif', 112), (196, 162, 84, 255)); mid(d, 512, 118, 'HOLLOW PINE MOTEL', font('sans', 32), (196, 162, 84, 255)); im.paste(p, (a, b))
@@ -108,7 +108,7 @@ def carpet(f):      # 120 cm of printed loop carpet: pointed ovals in four brown
     u = -a + j
     for lo, col in ((.18, [.21, .115, .042]), (.40, [.080, .038, .020]), (1.10, [.20, .055, .022]), (1.62, [.05, .026, .016])): c = mix(c, flat(col), step(lo - .02, lo + .02, u))
     loop = np.sin(np.arange(N) / N * 2 * np.pi * 170)[None] * np.sin(np.arange(N) / N * 2 * np.pi * 150)[:, None]; dirt = step(0, 1.5, noise(313, .3)); lint = step(1.2, 1.5, noise(314, .006))
-    c = c * (.86 + .20 * loop + .16 * noise(315, .01))[..., None]; c = c * .85; c = c + (c.mean(2, keepdims=True) * np.array([1.25, .95, .72]) - c) * .30; c = mix(c, flat([.05, .040, .030]), .5 * dirt); c = mix(c, flat([.24, .20, .15]), .3 * lint); save(f, 'Motelcarpet', c, 1.6 * loop + 1.2 * noise(316, .012), .7, .95, 0, .72 + .24 * loop.clip(-1, 1))
+    c = c * (.86 + .20 * loop + .16 * noise(315, .01))[..., None]; c = c * .85; c = c.mean((0, 1), keepdims=True) + .72 * (c - c.mean((0, 1), keepdims=True)); c = c + (c.mean(2, keepdims=True) * np.array([1.25, .95, .72]) - c) * .30; c = mix(c, flat([.05, .040, .030]), .5 * dirt); c = mix(c, flat([.24, .20, .15]), .3 * lint); save(f, 'Motelcarpet', c, 1.6 * loop + 1.2 * noise(316, .012), .7, .95, 0, .72 + .24 * loop.clip(-1, 1))
 def light_relief(f):      # the loops of the carpet do not need a big picture: half the size, a quarter of the megabytes
     q = f + '/T_Motelcarpet_N.png'; Image.open(q).convert('RGB').resize((512, 512), 4).save(q)
 if __name__ == '__main__': paint(sys.argv[1]); panel(sys.argv[1]); carpet(sys.argv[1]); light_relief(sys.argv[1])

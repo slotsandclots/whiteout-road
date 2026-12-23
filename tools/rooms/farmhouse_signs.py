@@ -4,12 +4,12 @@ import sys, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from signs import font
-from textures import noise, step
+from textures import noise, step, save, N
 S = 2048
 BOX = {'wall%d' % i: (i * 512, 0, i * 512 + 512, 512) for i in range(4)}
 BOX.update({'photo%d' % i: (i * 292, 516, i * 292 + 288, 876) for i in range(7)})
 BOX.update({'back': (0, 880, 288, 1240), 'calendar': (292, 880, 612, 1330), 'clock': (616, 880, 936, 1200), 'sampler': (940, 880, 1400, 1220), 'dial': (1404, 880, 1804, 1050), 'note': (1404, 1054, 1804, 1354), 'marks': (1808, 880, 1928, 1600), 'seed': (1932, 880, 2044, 1050),
-            'tin0': (0, 1244, 288, 1404), 'tin1': (0, 1408, 288, 1568), 'tin2': (0, 1572, 288, 1732), 'news': (292, 1334, 792, 1994), 'almanac': (796, 1224, 1076, 1584), 'recipe': (1080, 1224, 1400, 1424), 'cloth': (796, 1602, 1236, 2042), 'mat': (1240, 1604, 1680, 2044)})
+            'tin0': (0, 1244, 288, 1404), 'tin1': (0, 1408, 288, 1568), 'tin2': (0, 1572, 288, 1732), 'news': (292, 1334, 792, 1994), 'almanac': (796, 1224, 1076, 1584), 'recipe': (1080, 1224, 1400, 1424), 'cloth': (796, 1602, 1236, 2042), 'mat': (1240, 1604, 1680, 2044), 'flourbag': (1684, 1604, 2044, 2044)})
 BOX.update({'peg%d' % i: (1080 + 162 * (i % 2), 1430 + 56 * (i // 2), 1080 + 162 * (i % 2) + 158, 1430 + 56 * (i // 2) + 52) for i in range(6)})
 SPOT = {k: ((a + 2) / S, 1 - (d - 2) / S, (c - 2) / S, 1 - (b + 2) / S) for k, (a, b, c, d) in BOX.items()}
 for i in range(4): a, b, c, d = BOX['wall%d' % i]; SPOT['wall%d' % i] = ((a + 6) / S, 1 - (d - 6) / S, (c - 6) / S, 1 - (b + 6) / S)      # the picture runs on past its edge
@@ -32,6 +32,19 @@ def wallpaper():
         for j in range(5): sprig((i + .75) * n * k / 8, (j + .5 * (i % 2) + .25) * n * k / 5, 1 if (i + j) % 2 else -1)
     return np.asarray(im.resize((n, n), 1).filter(ImageFilter.GaussianBlur(.5))).astype(float)
 
+def tabletop(folder):
+    """Farmtop: the table's own five boards seen from above, and the flour on them. Across the picture runs y from -100 to 100, down it x from -42 to 42."""
+    pine = (np.asarray(Image.open(folder + '/T_Pine_D.png').convert('RGB')) / 255.) ** 2.2; X, Y = np.meshgrid((np.arange(N) + .5) / N * 84.5 - 42.25, (np.arange(N) + .5) / N * 200 - 100, indexing='ij'); at = lambda a, b: pine[(b / 120 * N).astype(int) % N, (a / 120 * N).astype(int) % N]
+    i = np.clip((X + 42) // 16.8, 0, 4).astype(int); wood = at(Y + 37 * i, X + 23 * i) * np.array([.78, .70, .58]) * np.array([.94, 1.04, .98, 1.06, .92])[i][..., None]; end = np.abs(Y) > 92; wood[end] = (at(X, Y) * np.array([.74, .66, .54]))[end]
+    joint = np.exp(-((np.abs((X + 42) % 16.8 - 8.4) - 8.4) / .16) ** 2) * ~end + np.exp(-((np.abs(Y) - 92) / .16) ** 2); wood *= (1 - .75 * np.clip(joint, 0, 1) - .12 * step(0, 1.4, noise(301, .15)))[..., None]
+    def line(p, q): t = np.clip(((X - p[0]) * (q[0] - p[0]) + (Y - p[1]) * (q[1] - p[1])) / ((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2), 0, 1); return np.hypot(X - p[0] - t * (q[0] - p[0]), Y - p[1] - t * (q[1] - p[1]))
+    big, mid_, fine = noise(302, .35, stretch=(.42, 1)), noise(303, .08, stretch=(.42, 1)), noise(304, .006, rough=.4, stretch=(.42, 1)); b = lambda x, y, sx, sy, p=2: np.exp(-(np.abs(X - x) / sx) ** p - (np.abs(Y - y) / sy) ** p)
+    f = 1.9 * b(2, -62, 32, 28, 2.6) + .62 * b(2, -38, 38, 34) + .22 * b(-4, 4, 30, 34) + .05 * b(0, 40, 40, 40); f *= 1 + .42 * big + .20 * mid_
+    way = np.hypot(X + 4, Y + 88); wipe = np.exp(-((way - 60) / 9) ** 4) * step(0, 1, (X + 38) / 16) * step(0, 1, (28 - X) / 16); f *= 1 - wipe * np.clip(.80 + .16 * np.sin(way * 2.1 + 2 * mid_) + .1 * mid_, 0, .97); f += .5 * np.exp(-((way - 71) / 2.2) ** 2) * step(0, 1, (X + 34) / 16) * step(0, 1, (24 - X) / 16)      # the arm that swept, and what it pushed before it
+    for p, q in (((-9, -57), (-43, -63)), ((-8, -61), (-43, -68)), ((-9, -65), (-43, -73)), ((-12, -69), (-41, -77.6))): d = line(p, q) + .18 * mid_; f *= 1 - .90 * np.exp(-(d / .95) ** 4); f += .22 * np.exp(-((d - 1.5) / .4) ** 2) * (f > .1)      # four fingers
+    ring = np.hypot(X - 22, Y + 24); f *= 1 - .75 * np.exp(-((ring - 10.4) / .7) ** 4); f *= 1 - .35 * (ring < 9.6); f *= 1 - .72 * np.exp(-((line((-20, -30), (10, -46)) + .4 * mid_) / 3.6) ** 4)      # a bowl, and where the pin rolled
+    f = np.clip(f, 0, 2.2); c = 1 - np.exp(-2.6 * f); c = np.clip(c + (1.0 * fine + .30 * noise(305, .02, rough=.6, stretch=(.42, 1))) * np.sqrt(np.clip(c * (1 - c), 0, 1)), 0, 1); r = np.random.default_rng(7); c = np.maximum(c, (r.random((N, N)) < .035 * np.clip(3 * f, 0, 1)) * .8 * (c < .6)); c = c * (1 - .35 * np.clip(joint, 0, 1) * (f < .7))
+    col = wood * (1 - c[..., None]) + np.array([.88, .86, .81]) * (1 + .035 * mid_ + .05 * fine)[..., None] * c[..., None]; deep = np.clip(f - .9, 0, 1.0) * (1 + .35 * mid_) * step(0, 1, line((-9, -57), (-43, -63)) / 9) * step(0, 1, line((-12, -69), (-41, -77.6)) / 9); save(folder, 'Farmtop', col, .9 * c * fine + 1.6 * c * mid_ * np.clip(f, 0, 1) - 1.2 * joint * (1 - c), .5, np.clip(.56 + .38 * c, 0, 1)); np.save(folder + '/Farmtop_deep.npy', deep.reshape(256, 4, 256, 4).mean((1, 3)))
 def paint(folder):
     im = Image.new('RGBA', (S, S), (70, 60, 48, 255)); r = np.random.default_rng(14)
     def size(k): a, b, c, d = BOX[k]; return c - a, d - b
@@ -77,7 +90,7 @@ def paint(folder):
     p, d = page('dial', (232, 176, 84)); [d.text((20 + 60 * i, 24), t, (60, 26, 10), font('sans', 28)) for i, t in enumerate(('55', '60', '70', '90', '120', '160'))]; [d.line((24 + 12 * i, 70, 24 + 12 * i, 86 if i % 5 else 98), (60, 26, 10), 3) for i in range(30)]; d.line((286, 14, 286, 150), (150, 20, 10), 5); d.text((24, 112), 'KILOCYCLES', (90, 44, 18), font('sans', 24)); put('dial', p, .2, .8, .5)
     p, d = page('note', (206, 196, 166)); [d.line((0, 46 + 42 * i, 400, 46 + 42 * i), (150, 160, 168), 1) for i in range(6)]; [d.text((34, 8 + 42 * i), t, (36, 36, 70), font('hand', 40)) for i, t in enumerate(('Set one more.', 'There is always', 'one more on the', 'road. I will not', 'have it said again.'))]; put('note', p, .2)
     p, d = page('marks', (158, 156, 136))
-    for i, (y, t) in enumerate(((640, "Ed '61"), (560, "Ed '63"), (500, "Ruth '64"), (430, "Ed '66"), (340, "Ruth '69"), (250, "Ed '70"), (60, '?'), (52, "'88"), (56, "'99"), (50, "'14"), (54, "'25"))): d.line((0, y, 46 + 7 * i % 30, y - 1), (60, 56, 56), 3); (d.text((50, y - 14), t, (56, 52, 56), font('hand', 22)) if i < 6 else d.text((50, 66 + 24 * (i - 7)) if i > 6 else (52, 30), t, (50, 40, 44), font('hand', 24)))
+    for i, (y, t) in enumerate(((640, "Ed '61"), (560, "Ed '63"), (500, "Ruth '64"), (430, "Ed '66"), (340, "Ruth '69"), (250, "Ed '70"), (60, '?'), (52, "'87"), (56, "'99"), (50, "'14"), (54, "'25"))): d.line((0, y, 46 + 7 * i % 30, y - 1), (60, 56, 56), 3); (d.text((50, y - 14), t, (56, 52, 56), font('hand', 22)) if i < 6 else d.text((50, 66 + 24 * (i - 7)) if i > 6 else (52, 30), t, (50, 40, 44), font('hand', 24)))
     put('marks', p, .2, .5, .05)
     p, d = page('seed', (196, 178, 120)); d.rectangle((4, 4, 107, 165), outline=RED, width=3); mid(d, 112, 10, 'BEANS', font('serif', 24), RED); d.ellipse((30, 50, 80, 130), (60, 92, 50)); put('seed', p)
     for k, c, a, b in (('tin0', (106, 30, 24), 'PILOT', 'COFFEE'), ('tin1', (42, 66, 62), 'ALDER HILL', 'BAKING SODA'), ('tin2', (150, 116, 48), 'MAPLE', 'pure syrup')): p, d = page(k, c); d.rectangle((0, 12, 288, 18), (212, 196, 150)); d.rectangle((0, 142, 288, 148), (212, 196, 150)); mid(d, 288, 34, a, font('serif', 40), (222, 208, 166)); mid(d, 288, 88, b, font('serif', 32), (222, 208, 166)); put(k, p, .35)
@@ -97,5 +110,8 @@ def paint(folder):
     put('cloth', p, .22, .8, .0)
     p, d = page('mat', (70, 60, 50))
     for q in range(20): c = ((92, 40, 32), (60, 70, 82), (120, 104, 74), (48, 44, 42), (84, 88, 62), (128, 88, 48))[(q * 5 + q // 3) % 6]; d.ellipse((q * 11, q * 11, 440 - q * 11, 440 - q * 11), c); [d.arc((q * 11 + 1, q * 11 + 1, 439 - q * 11, 439 - q * 11), a, a + 5, tuple(int(v * .6) for v in c), 9) for a in range(q * 7 % 12, 360, max(10, int(600 / (21 - q))))]
-    put('mat', p, .25, .8, .0); im.convert('RGB').save(folder + '/T_Farm_D.png'); return im
-if __name__ == '__main__': paint(sys.argv[1])
+    put('mat', p, .25, .8, .0)
+    p, d = page('flourbag', (150, 134, 108))
+    for x in (0, 180): d.rectangle((x + 6, 60, x + 173, 250), (196, 184, 152)); d.rectangle((x + 6, 60, x + 173, 92), (44, 62, 92)); d.rectangle((x + 6, 218, x + 173, 250), (44, 62, 92)); d.ellipse((x + 62, 104, x + 118, 160), RED); [d.line((x + 90, 156, x + 90 + q, 112), (222, 206, 150), 3) for q in (-16, -8, 0, 8, 16)]; [d.text((x + 90 - d.textlength(t, font('serif', h)) / 2, y), t, c, font('serif', h)) for t, h, y, c in (('BIRCH HILL', 26, 62, (214, 204, 176)), ('FLOUR', 40, 164, INK), ('NET WT 5 LB', 20, 223, (214, 204, 176)))]; [d.line((x + 20, 290 + 14 * i, x + 160 - 23 * (i % 3), 290 + 14 * i), (110, 88, 62), 2) for i in range(8)]
+    [d.line((0, y, 360, y + r.integers(-14, 14)), (150, 124, 88) if y % 2 else (188, 162, 122), 2) for y in r.integers(8, 430, 14)]; put('flourbag', p, .2, .8, .0); im.convert('RGB').save(folder + '/T_Farm_D.png'); return im
+if __name__ == '__main__': paint(sys.argv[1]); tabletop(sys.argv[1])

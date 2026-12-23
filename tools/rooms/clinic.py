@@ -1,6 +1,6 @@
 """The waiting room of a doctor in a small town. x 0 (the glass door) to 800 (exam room, reception), y -380 to 380, z up to 270; centimetres.
 python clinic.py look cam0,near_tank   pictures into <work>/out/clinic_<picture>.jpg
-Clean, pale and wrong. The light comes from a fish tank with nothing in it. Six people filled in the same form and all of them stopped at the same line; their shoes
+Clean, pale and wrong. The light comes from a fish tank that has run dry: its lamp still burns over gravel and dead weed. Six people filled in the same form and all of them stopped at the same line; their shoes
 stand under the chairs, toes to the exam room, and wet bare feet went from there to the tank and back."""
 from stopkit import *
 from clinic_signs import SPOT
@@ -8,7 +8,7 @@ from motel import radiator
 from farmhouse import shade, coat
 from pharmacy import troffer, ceiling, steps, blown
 NAME, EVENTS, OUT = 'clinic', ['p_clinic_*'], (-14, -394, 1084, 394)
-GLOWS = {'ClinicTube': ((.62, 1.0, .96), 9.0), 'ClinicWater': ((.04, .34, .36), .42), 'ClinicLamp': ((.80, .92, 1.0), 14.0)}
+GLOWS = {'ClinicTube': ((.86, 1.0, .95), 9.0), 'ClinicLamp': ((.80, .92, 1.0), 14.0)}
 L, W, H, T = 800, 380, 270, 14
 DARK, WHITE, PALE, ALU, SEA, WALL, LOW = (.022, .024, .026), (.74, .77, .74), (.60, .66, .63), (.62, .65, .66), (.10, .25, .255), (.70, .77, .73), (.34, .52, .51)
 FLOOR = (1.75, 1.85, 1.80); BIRCH = (.62, .50, .36)
@@ -77,30 +77,38 @@ def doors():
 # ---------------------------------------------------------------- the tank
 TX, TY = 768, -246
 def tank():
-    """140 long, 46 deep, on a white cupboard. Zero: middle, floor; it looks to -x. Clean gravel, a weed of plastic, a small house, bubbles, no fish."""
+    """140 long, 46 deep, on a white cupboard. Zero: middle, floor; it looks to -x. Empty: dry gravel, brown weed fallen over, a small house, and the line where the water stood."""
     m = Model('Clinic_Tank'); a, d = 70, 23; z0 = 78; z1 = 140
     m.box((-d - 1, -a - 2, 8), (d, a + 2, z0 - 3), 'Enamel', (.62, .68, .65), .8, along=2); m.box((-d + 2, -a + 1, 0), (d - 2, a - 1, 8), 'Plain', DARK, .2); m.box((-d - 3, -a - 4, z0 - 3), (d + 1, a + 4, z0), 'Enamel', (.66, .72, .69), .8, seg=3, along=1)
     for i in range(3): y0 = -a + 1.4 + i * 46.4; m.box((-d - 2.8, y0, 11), (-d - .9, y0 + 44.4, z0 - 6), 'Enamel', (.66, .72, .69), .6, along=2); m.tube(curve([(-d - 2.8, y0 + (38 if i < 2 else 6), 50), (-d - 5.4, y0 + (38 if i < 2 else 6), 51), (-d - 5.4, y0 + (38 if i < 2 else 6), 59), (-d - 2.8, y0 + (38 if i < 2 else 6), 60)], 3), .5, 'Chrome', seg=6)
     m.box((-d, -a, z0), (d, a, z0 + 2), 'Plain', DARK, .3); wl = z1 - 7
-    m.box((d - 1.4, -a + .8, z0 + 2), (d - .6, a - .8, wl), 'ClinicWater', bevel=0)       # the lit water, seen against the back
+    m.box((d - 1.4, -a + .8, z0 + 2), (d - .6, a - .8, z1 - .6), 'Plain', (.40, .50, .50), 0)       # a painted back, blue once
     for q in (((-d, -a, z0 + 2), (-d + .8, a, z1)), ((-d + .8, -a, z0 + 2), (d, -a + .8, z1)), ((-d + .8, a - .8, z0 + 2), (d, a, z1))): m.box(*q, 'Glass', bevel=0)
     for x in (-d + .1, d - 1): [m.box((x, y - .5, z0 + 1), (x + .9, y + .5, z1), 'Plain', DARK, .1) for y in (-a + .4, a - .4)]
-    m.sheet(lambda u, v: (-d + 1 + (2 * d - 3) * v, -a + 1 + (2 * a - 2) * u, wl + .45 * math.sin(17 * u + 3 * v) * math.sin(9 * v + 5 * u)), 40, 12, 'Glass', size=(140, 46))
-    gr = lambda x, y: z0 + 5 + 2.2 * math.sin(y * .05 + 1) + 2.4 * (x + d) / (2 * d) + .5 * math.sin(y * .4 + x * .3); m.sheet(lambda u, v: (-d + .9 + (2 * d - 2.4) * v, -a + .9 + (2 * a - 1.8) * u, gr(-d + 2 * d * v, -a + 2 * a * u)), 60, 14, 'Snow', (.30, .52, .50), size=(140, 46)); m.add([(-d + .95, y, z) for y in np.linspace(-a + .9, a - .9, 41) for z in (z0 + 2, gr(-d, y))], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(40)], 'Snow', (.30, .52, .50))
-    r = random.Random(5); [m.ball((x, y, gr(x, y) + .3), (q, q * r.uniform(.7, 1.2), q * .7), 'Plain', r.choice(((.34, .44, .42), (.20, .30, .32), (.55, .60, .55))), seg=7, rings=5) for x, y, q in [(r.uniform(-d + 2, d - 4), r.uniform(-a + 3, a - 3), r.uniform(.5, 1.5)) for _ in range(70)]]
+    # lime: a hard line where the water stood, stains that run down from it, and a second line where it stopped for a while
+    def lime(z, h, v1, off, v0):
+        for n, (p, q) in enumerate((((-d + .95, -a + .9), (-d + .95, a - .9)), ((-d + .9, -a + .95), (d - 1.5, -a + .95)), ((d - 1.5, a - .95), (-d + .9, a - .95)), ((d - 1.55, a - .9), (d - 1.55, -a + .9)))):
+            k = 3 if n in (0, 3) else 1
+            for i in range(k):
+                A, B = [(p[0] + (q[0] - p[0]) * w / k, p[1] + (q[1] - p[1]) * w / k) for w in (i, i + 1)]; u0, u1 = (.16, .82) if (i + n + off) % 2 else (.82, .16); m.add([(*A, z - h), (*B, z - h), (*B, z), (*A, z)], [[0, 1, 2, 3]], 'Frost', uv=[[(u0, v1), (u1, v1), (u1, v0), (u0, v0)]])
+    lime(wl, 8, .32, 0, .05); lime(wl - 24, 4, .32, 1, .11)
+    gr = lambda x, y: z0 + 5 + 2.2 * math.sin(y * .05 + 1) + 2.4 * (x + d) / (2 * d) + .5 * math.sin(y * .4 + x * .3); m.sheet(lambda u, v: (-d + .9 + (2 * d - 2.4) * v, -a + .9 + (2 * a - 1.8) * u, gr(-d + 2 * d * v, -a + 2 * a * u)), 60, 14, 'Snow', (.47, .43, .35), size=(140, 46)); m.add([(-d + .95, y, z) for y in np.linspace(-a + .9, a - .9, 41) for z in (z0 + 2, gr(-d, y))], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(40)], 'Snow', (.47, .43, .35))
+    r = random.Random(5); [m.ball((x, y, gr(x, y) + .3), (q, q * r.uniform(.7, 1.2), q * .7), 'Plain', r.choice(((.44, .40, .33), (.27, .26, .24), (.60, .57, .50))), seg=7, rings=5) for x, y, q in [(r.uniform(-d + 2, d - 4), r.uniform(-a + 3, a - 3), r.uniform(.5, 1.5)) for _ in range(70)]]
     m.at((2, 22, gr(2, 22) - 1.5), (0, 0, 14))      # a house with a door for something to swim through
     m.box((-7, -9, 0), (7, 9, 13), 'Plain', (.42, .40, .34), 1.2, seg=3); m.extrude([(-10.5, 12.5), (10.5, 12.5), (0, 21)], 0, -8.2, 8.2, 'Plain', (.30, .10, .08)); m.box((-7.3, -2.6, 0), (-6.6, 2.6, 8), 'Plain', DARK, .3); [m.box((-7.3, y, 7), (-6.6, y + 3, 10), 'Plain', DARK, .2) for y in (-7, 4)]; m.at()
-    for cy, n, h, t in ((-40, 13, 40, (.05, .22, .11)), (-24, 8, 26, (.10, .20, .06)), (52, 12, 36, (.04, .17, .12))):
+    for cy, n, h, t in ((-40, 13, 34, (.22, .115, .045)), (-24, 8, 24, (.15, .085, .035)), (52, 12, 30, (.27, .16, .07))):      # nothing holds the weed up any more: it stands a hand high and lies along the gravel
         for i in range(n):
-            q, l, x0, y0 = r.uniform(0, 6.28), h * r.uniform(.55, 1), 4 + r.uniform(-6, 7), cy + r.uniform(-7, 7); z = gr(x0, y0) - .5; m.sheet(lambda u, v: (x0 + (l * .12 * v * v + .9 * math.sin(5 * v + q)) * math.cos(q) + (u - .5) * 1.8 * math.sin(3.14 * min(1, v * .9 + .12)) * -math.sin(q), y0 + (l * .16 * v * v + 1.2 * math.sin(4 * v + q)) * math.sin(q) + (u - .5) * 1.8 * math.sin(3.14 * min(1, v * .9 + .12)) * math.cos(q), z + l * v), 2, 9, 'Plain', tuple(c * r.uniform(.7, 1.4) for c in t), size=(2, l), two=True)
-    for i in range(34): f = i / 34; m.ball((9 + .9 * math.sin(i * 2.1), 60 + 1.4 * math.sin(i * 1.3), gr(9, 60) + 2 + f * (wl - gr(9, 60) - 3)), .28 + .4 * f * r.uniform(.6, 1.2), 'Plain', (.62, .80, .78), seg=6, rings=4)
+            q, l, x0, y0 = r.uniform(0, 6.28), h * r.uniform(.6, 1), 1 + r.uniform(-5, 5), cy + r.uniform(-5, 5); up = r.uniform(2, 7) if i % 5 else 13; K = min(1, (d - 5 - abs(x0)) / (abs(math.cos(q)) * l * .8 + .01)); c_, s_ = math.cos(q) * max(.12, K), math.sin(q); w_ = r.uniform(.6, 1.0)
+            def blade(u, v): s = l * .8 * v ** 1.15; x, y = x0 + s * c_ + 1.0 * math.sin(3 * v + q) * -s_, y0 + s * s_ + 1.0 * math.sin(3 * v + q) * c_; e = (u - .5) * 2 * w_ * math.sin(3.14 * min(1, v * .88 + .12)); x, y = min(d - 2.4, max(-d + 2, x - e * s_)), min(a - 2.2, max(-a + 2.2, y + e * math.cos(q))); return (x, y, gr(x, y) + .25 + up * math.sin(math.pi * min(1, v * 1.25)) ** .8 * (1 - .3 * v) + .35 * abs(u - .5) * 2)
+            m.sheet(blade, 2, 11, 'Plain', (lambda k: tuple(c * k for c in t))(r.uniform(.55, 1.3)), size=(2, l), two=True)
+    m.at((8, 58, gr(8, 58) + 1)); m.lathe([[1.2, -.9], [1.3, .6], [.5, 1], [.4, 1.8]], 'Plain', (.30, .36, .38), seg=10); m.at()      # the stone the bubbles came from
     m.tube(curve([(9, 60, gr(9, 60)), (12, 63, 100), (14, 64, 139), (16, 67, 143), (22, 76, 130), (22, 78, 90), (20, 77, 40)], 5), .35, 'Plain', (.55, .66, .64), seg=6)
     # hood with the tube under it, half its lid folded back
     for q in (((-d - .6, -a - .6, z1 - 1), (-d + 3, a + .6, z1 + 6)), ((d - 4, -a - .6, z1 - 1), (d + .4, a + .6, z1 + 6)), ((-d + 3, -a - .6, z1 - 1), (d - 4, -a + 3, z1 + 6)), ((-d + 3, a - 3, z1 - 1), (d - 4, a + .6, z1 + 6)), ((-d + 3, -a + 3, z1 + 5), (d - 4, 14, z1 + 6.4))): m.box(*q, 'Plain', DARK, .5)
     m.at((2, 0, z1 + 6.5), (0, 2.5, 5)); m.box((-16, 4, 0), (18, a - 20, 1.2), 'Plain', DARK, .4); m.at()
     m.tube([(-6, -a + 6, z1 + 1.6), (-6, a - 6, z1 + 1.6)], 1.3, 'ClinicTube', seg=10); [m.box((-8, y - 1.5, z1), (-4, y + 1.5, z1 + 5.6), 'Plain', PALE, .3) for y in (-a + 5, a - 5)]
     m.tube(curve([(d - 2, 30, z1 + 5), (d + 2, 34, z1 - 10), (d + 3, 38, 90), (d + 3, 60, 30), (d + 4, a + 6, 12)], 5), .4, 'Plain', DARK, seg=6)
-    # a net left across the corner, still wet, and the tin of food with its lid off
+    # a net left across the corner and the tin of food with its lid off
     n = Model('Clinic_Net'); n.tube([(0, 0, 0), (0, 26, 3)], .45, 'Plain', (.12, .30, .22), seg=6); n.tube([(-6, 0, 0), (-6, -13, -1.6), (6, -13, -1.6), (6, 0, 0)], .3, 'Chrome', seg=6, closed=True); g = lambda u, v: (-6 + 12 * u, -13 * v, -1.6 * v - 9 * math.sin(math.pi * u) ** .6 * math.sin(math.pi * v) ** .6); [n.tube([g(k / 12, j / 10) for j in range(11)], .09, 'Plain', (.08, .26, .18), seg=3) for k in range(1, 12)]; [n.tube([g(j / 10, k / 12) for j in range(11)], .09, 'Plain', (.08, .26, .18), seg=3) for k in range(1, 12)]
     f = Model('Clinic_Food'); f.lathe([[4, 0], [4.2, .3], [4.2, 9.6], [3.9, 9.8], [3.8, 3], [.1, 2.6]], 'Plain', (.50, .30, .07), seg=22, cap=False); u0, v0, u1, v1 = SPOT['food']; A = [math.pi - 1.5 + 3 * i / 9 for i in range(10)]; f.add([(4.28 * math.cos(q), 4.28 * math.sin(q), z) for q in A for z in (1, 8.6)], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(9)], 'Clinic', uv=[[(u1 + (u0 - u1) * i / 9, v0), (u1 + (u0 - u1) * (i + 1) / 9, v0), (u1 + (u0 - u1) * (i + 1) / 9, v1), (u1 + (u0 - u1) * i / 9, v1)] for i in range(9)], smooth=True); f.at((-9, 6, 0)); f.lathe([[4.5, 0], [4.5, 1.6], [4.2, 1.8], [4.2, .4], [.1, .4]], 'Plain', DARK, seg=20, cap=False); f.at()
 
@@ -228,7 +236,7 @@ def walls():
 def floor_():
     m = blown('Clinic_Blown', DOOR[0] + 4, DOOR[1] - 4, 105, x0=1, seed=6, high=.85); n = Model('Clinic_MatDoor'); n.box((14, -164, .1), (78, -76, 1.0), 'Plain', DARK, .3); [n.box((15.5 + 4.2 * i, -162, .9), (17.6 + 4.2 * i, -78, 1.6), 'Wool', (.05, .06, .06), .2, seg=1) for i in range(15)]
     d = Model('Clinic_Dirt')
-    for i, (x, y, w, k, q) in enumerate(((130, -120, 170, 'dirtA', 20), (240, -130, 160, 'dirtB', 80), (420, -90, 150, 'dirtA', 140), (640, 120, 170, 'dirtB', 10), (700, -30, 120, 'dirtA', 60), (440, -300, 150, 'dirtB', 200))): lying(d, x, y, .12 + .02 * i, w, w, k, q)
+    for i, (x, y, w, k, q) in enumerate(((130, -120, 170, 'dirtA', 20), (240, -130, 160, 'dirtB', 80), (420, -90, 150, 'dirtA', 140), (640, 120, 170, 'dirtB', 10), (700, -30, 120, 'dirtA', 60), (440, -300, 150, 'dirtB', 200))): lying(d, x, y, .12 + .02 * i, w, w, k, q % 24 - 12 + 180 * (i % 2))
     r = random.Random(5); steps(d, 'Clinic', SPOT['foot'], [(905, -56), (840, -36), (770, -40), (716, -110), (706, -190), (716, -236)], r, gap=66, z=.34, size=(9.4, 23)); steps(d, 'Clinic', SPOT['foot'], [(690, -270), (650, -210), (660, -110), (720, -10), (800, -14), (880, -50)], r, gap=66, z=.34, size=(9.4, 23)); steps(d, 'Clinic', SPOT['step'], [(110, -110), (240, -90), (380, 0), (560, 110), (690, 170)], r, gap=78, z=.40, size=(11, 28))
     w = Model('Clinic_Puddle'); k = [r.uniform(0, 6.3) for _ in range(4)]
     for x, y, a, b in ((716, -262, 26, 34), (694, -214, 9, 12), (884, -52, 18, 14)): o = [(x + a * math.cos(t) * (1 + .16 * math.sin(3 * t + k[0]) + .12 * math.sin(5 * t + k[1])), y + b * math.sin(t) * (1 + .16 * math.sin(3 * t + k[2]) + .1 * math.sin(4 * t + k[3])), .22) for t in np.linspace(0, 6.2832, 31)[:-1]]; w.add(o, [list(range(30))], 'Glass'); w.add([(p, q, .16) for p, q, _ in o], [list(range(30))], 'Lino', tuple(.55 * c for c in FLOOR), shift=(0, .1))
@@ -249,11 +257,11 @@ def build():
     place('Clinic_Mat', (580, 270, 0), 0); place('Clinic_LowTable', (588, 288, 1.3), 4); place('Clinic_Beads', (606, 284, 49.4), 24, 'bead_maze'); place('Clinic_Small0', (520, 262, 1.3), 14, 'small_chair1'); place('Clinic_Small1', (596, 226, 1.3), 96, 'small_chair2'); place('Clinic_Blocks', (690, 196, 1.3), 128, 'blocks'); place('Clinic_Clock', (L - .1, -112, 226), 0, 'clock')
     place('Clinic_Radiator', (2, 140, 0))
 
-TEAL, SOFT, COLD, LAMP = (.42, 1, .94), (.84, 1, .97), (.42, .60, 1), (.78, .91, 1)
-GAME_LIGHTS = [light((TX - 34, TY, 128), 23, 620, TEAL, .4, flicker=.12), light((TX - 6, TY, 138), 50, 700, TEAL, .4, True, to=(500, -190, 0), cone=62, flicker=.10), light((966, -108, 160), 70, 420, LAMP, .4, True, to=(950, -104, 40), cone=58), light((930, -70, 150), 46, 900, LAMP, .5, True, to=(420, 90, 20), cone=30), light((310, -60, 200), 6.5, 420, SOFT, .05), light((140, -140, 205), 6, 380, SOFT, .05),
+TANK, SOFT, COLD, LAMP = (.78, 1, .95), (.84, 1, .97), (.42, .60, 1), (.78, .91, 1)
+GAME_LIGHTS = [light((TX - 34, TY, 128), 23, 620, TANK, .4, flicker=.12), light((TX - 6, TY, 138), 50, 700, TANK, .4, True, to=(500, -190, 0), cone=62, flicker=.10), light((966, -108, 160), 70, 420, LAMP, .4, True, to=(950, -104, 40), cone=58), light((930, -70, 150), 46, 900, LAMP, .5, True, to=(420, 90, 20), cone=30), light((310, -60, 200), 6.5, 420, SOFT, .05), light((140, -140, 205), 6, 380, SOFT, .05),
                light((-150, 140, 250), 70, 1000, COLD, .5, True, to=(330, 200, 0), cone=32), light((600, 230, 220), 7, 420, SOFT, .05), light((900, 220, 200), 5, 300, SOFT, .05)]
-STAGE = {'on': True, 'origin': [0, 710000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [206, -134],
-         'spots': [{'at': p} for p in ([184, -24], [130, -240], [262, -226], [94, -56], [84, -146], [152, -90], [60, -214], [112, -314])],
+STAGE = {'on': True, 'origin': [0, 710000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [206, -170],
+         'spots': [{'at': p} for p in ([176, -8], [142, -282], [262, -226], [94, -56], [100, -172], [152, -86], [44, -222], [52, -310])],
          'shots': [{'from': [34, 338, 156], 'look': [780, -142, 156], 'fov': 68}, {'from': [520, -150, 146], 'look': [404, -372, 70], 'fov': 62}, {'from': [446, -36, 150], 'look': [130, -140, 146], 'fov': 66}, {'from': [270, 80, 154], 'look': [800, -160, 144], 'fov': 62}],
          'trees': {'seed': 73, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1294, 1984, 1294]], 'clear': []}, 'dry': [[-14, -394, -20, 1084, 394, 330]], 'sound': {'wind': .35}}
 EXTRA = [((424, -128), 176, None)]

@@ -103,13 +103,17 @@ def window():
         f = Model('Chapel_' + n)
         for k in range(10):
             y0, y1 = ((-w + 6, -1.1), (1.1, w - 6))[k % 2]; z0, z1 = zs[k // 2] + (7 if k < 2 else 1.1), zs[k // 2 + 1] - 1.2
-            if n == 'FrostHole' and k == 1:      # rubbed clear at the height of somebody's eyes, and it has not closed
-                cy, cz, N_ = 20, 146, 24; P = [(cy + (8.5 + .7 * math.sin(3 * t)) * math.cos(t), cz + (7.6 + .5 * math.sin(2 * t)) * math.sin(t)) for t in np.linspace(0, 2 * math.pi, N_ + 1)[:-1]]; O = []
-                for y, z in P: d = np.array([y - cy, z - cz]); q = min((((y1 if d[0] > 0 else y0) - cy) / d[0]) if abs(d[0]) > 1e-6 else 9e9, (((z1 if d[1] > 0 else z0) - cz) / d[1]) if abs(d[1]) > 1e-6 else 9e9); O.append((cy + d[0] * q, cz + d[1] * q))
-                V = [(-7.4, *p) for p in P + O]; f.add(V, [[i, N_ + i, N_ + (i + 1) % N_, (i + 1) % N_] for i in range(N_)], 'Frost', uv=[[(.015 + (V[j][1] - y0) / 400, .015 + (V[j][2] - z0) / 400) for j in (i, N_ + i, N_ + (i + 1) % N_, (i + 1) % N_)] for i in range(N_)])
+            if n == 'FrostHole' and k == 1:      # rubbed clear at the height of somebody's eyes; it has only begun to close
+                cy, cz = 20, 146; A = sorted([*np.linspace(-math.pi, math.pi, 41)[:-1], *(math.atan2(z - cz, y - cy) for y in (y0, y1) for z in (z0, z1))]); N_ = len(A); P, Q, O = [], [], []
+                for a in A:
+                    c_, s_ = math.cos(a), math.sin(a); k_ = 1 + .07 * math.sin(3 * a) + .05 * math.sin(5 * a + 1); q = min(((y1 if c_ > 0 else y0) - cy) / c_ if abs(c_) > 1e-6 else 9e9, ((z1 if s_ > 0 else z0) - cz) / s_ if abs(s_) > 1e-6 else 9e9)
+                    for l, d in ((P, min(q, 5.6 * k_)), (Q, min(q, 11.5 * k_)), (O, q)): l.append((cy + c_ * d, cz + s_ * d))
+                V = [(-7.4, *p) for p in P + Q + O]; w_ = lambda i: .16 + .66 * (1 - abs(2 * i / N_ - 1)); v_ = (.27, .02); p_ = lambda j: (.012 + (V[j][1] - y0) / 420, .012 + (V[j][2] - z0) / 420)      # the picture's lower edge goes round it, thin ferns inside; beyond that all is white
+                f.add(V, [[i, N_ + i, N_ + (i + 1) % N_, (i + 1) % N_] for i in range(N_)], 'Frost', uv=[[(w_(i), v_[0]), (w_(i), v_[1]), (w_((i + 1) % N_), v_[1]), (w_((i + 1) % N_), v_[0])] for i in range(N_)])
+                f.add(V, [[N_ + i, 2 * N_ + i, 2 * N_ + (i + 1) % N_, N_ + (i + 1) % N_] for i in range(N_)], 'Frost', uv=[[p_(j) for j in (N_ + i, 2 * N_ + i, 2 * N_ + (i + 1) % N_, N_ + (i + 1) % N_)] for i in range(N_)])
             elif k in full: f.card([(-7.4, y0, z0), (-7.4, y1, z0), (-7.4, y1, z1), (-7.4, y0, z1)], 'Frost')
-            elif k not in full:      # only its corners
-                h = (z1 - z0) * (.18 + .12 * ((k * 7) % 3)); s_ = 6; V = [(-7.4, y0 + (y1 - y0) * i / s_, z) for i in range(s_ + 1) for z in (z0, z0 + h * (.35 + 1.3 * abs(i / s_ - .5) * 2 * .8))]; f.add(V, [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(s_)], 'Frost', uv=[[((V[j][1] - y0) / 40, (V[j][2] - z0) / 40) for j in (2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1)] for i in range(s_)])
+            else:      # only along its foot: the middle of the picture's lower edge, up to where that is clear
+                h = (z1 - z0) * (.42 + .16 * ((k * 7) % 3)); u0, u1 = ((.16, .80), (.82, .20), (.20, .84))[k % 3]; f.card([(-7.4, y0, z0), (-7.4, y1, z0), (-7.4, y1, z0 + h), (-7.4, y0, z0 + h)], 'Frost', (u0, 0, u1, .36))
 
 def doors():
     def planked(name, w, h, c, r, n, sgn):       # zero is the hinge on the floor; the leaf runs along sgn * y, the room is at +x
@@ -140,7 +144,7 @@ def snow():
     m.sheet(f, 40, 40, 'Snow', size=(130, 200)); m.sheet(lambda u, v: (964 + 82 * u, W - 1 - 34 * v * (.6 + .4 * math.sin(3 * u)), -.5 + (3.4 + math.sin(9 * u)) * (1 - v) ** 1.4 * min(1, 8 * u, 8 * (1 - u)) + .4 * math.sin(20 * u + 9 * v) * (1 - v)), 24, 8, 'Snow', size=(82, 34))
     for _ in range(50): x, y = r.uniform(70, 330), r.normal(10, 60); q = r.uniform(.4, 1.5); m.ball((x, y, .1), (q * 1.8, q * 1.3, q * .4), 'Snow', seg=7, rings=4)
     d = Model('Chapel_Dirt')
-    for i, (x, y, w, k, q) in enumerate(((110, 0, 210, 'dirtA', 20), (230, -40, 220, 'dirtA', 80), (340, -90, 200, 'dirtA', 140), (480, -90, 220, 'dirtA', 10), (640, -90, 200, 'dirtA', 60), (760, -140, 200, 'dirtA', 200), (900, -20, 190, 'dirtA', 310), (560, -220, 180, 'dirtA', 250), (980, 200, 150, 'dirtA', 100))): flat(d, x, y, .16 + .02 * i, w, w, k, q)
+    for i, (x, y, w, k, q) in enumerate(((110, 0, 210, 'dirtA', 20), (230, -40, 220, 'dirtA', 80), (340, -90, 200, 'dirtA', 140), (480, -90, 220, 'dirtA', 10), (640, -90, 200, 'dirtA', 60), (760, -140, 200, 'dirtA', 200), (900, -20, 190, 'dirtA', 310), (560, -220, 180, 'dirtA', 250), (980, 200, 150, 'dirtA', 100))): flat(d, x, y, .16 + .02 * i, w, w, k, q % 24 - 12 + 180 * (i % 2))
     for i, (x, y, w, q) in enumerate(((410, -40, 190, 20), (610, -30, 200, -25), (800, -30, 170, 60))): flat(d, x, y, .4 + .02 * i, w, w / 2, 'scrape', q)
 
 # ---------------------------------------------------------------- pews, whole and not
@@ -156,8 +160,9 @@ def slat(m, y0, y1, z0, z1, x0, x1, r, jag=0):
     """A board of the back or the seat's edge; jag: it was hacked off at y1 and ends in splinters."""
     q = lambda z: -16.5 - (z - 44) * .11; c = tint(PEWC, r, .06)
     if not jag: m.extrude([(q(z0) - 2.3, z0), (q(z0), z0), (q(z1), z1), (q(z1) - 2.3, z1)], 1, y0, y1, 'Paint', c); return
-    n = 9; E = []
-    for i in range(n + 1): z = z0 + (z1 - z0) * i / n; E.append((y1 + jag * (r.uniform(-.5, .1) if i % 2 else r.uniform(.2, 1)), z))
+    a_ = r.uniform(-.5, .5); z = z0; E = [(y1 + jag * a_ * .5, z0)]       # an axe goes through at a slant; two or three long splinters stay
+    while z < z1 - 1.2:
+        w = min(z1 - z, r.uniform(1.4, 4.6)); y = y1 - jag * a_ * ((z + w / 2 - z0) / (z1 - z0) - .5); l = jag * (r.uniform(.5, 1.1) if r.random() < .3 else r.uniform(0, .10)); E += [(y + l, z + w * r.uniform(.3, .7))] * (l > 1.7) + [(y + r.uniform(-.5, .5), z + w)]; z += w
     P = [(y0, z0)] + E + [(y0, z1)]; V = [(q(z), y, z) for y, z in P] + [(q(z) - 2.3, y, z) for y, z in P]; k = len(P); m.add(V, [list(range(k)), list(range(k, 2 * k))[::-1]], 'Paint', c, along=1); m.add(V, [[i, (i + 1) % k, k + (i + 1) % k, k + i] for i in range(k)], 'Pine', RAW, along=0)
 def pew(name, seed, num=None, cut=None, books=True):
     """Zero is the middle on the floor, whoever sits in it looks to +x. 212 wide. cut: only this much of it is left, from -y."""
@@ -171,22 +176,32 @@ def pew(name, seed, num=None, cut=None, books=True):
         for y in np.arange(a + 14, b - 14, 11):
             if r.random() < .42: h, w, d = r.uniform(16, 18.5), r.uniform(1.8, 2.8), r.uniform(10.5, 11.5); m.at((-27 + r.uniform(-.8, .8), y, 64.7), (0, r.uniform(-7, 7), 90 + r.uniform(-5, 5))); c = [(.03, .045, .06), (.06, .016, .016), (.03, .03, .032)][r.integers(3)]; m.box((-d / 2, -w / 2, 0), (d / 2, w / 2, h), 'Plain', c, .3); m.box((-d / 2 + .4, -w / 2 + .35, .4), (d / 2 + .05, w / 2 - .35, h + .05), 'Plain', (.60, .56, .44), .05); m.at()
     if cut is not None:       # the seat's raw end, hacked from both sides
-        for i in range(26): x = r.uniform(-16, 19); l = r.uniform(3, 17); z = r.uniform(42.3, 44.4); m.box((x - .9, b - 4, z - .5), (x + .9, b + l, z + .5), 'Pine', tint(RAW, r, .15), .15, 1, along=1)
+        for i in range(9): x = r.uniform(-16, 19); l = 2 + min(17, r.exponential(5)); z = r.uniform(42.3, 44.4); m.box((x - .9, b - 4, z - .5), (x + .9, b + l, z + .5), 'Pine', tint(RAW, r, .15), .15, 1, along=1)
     return m
 def chip(m, at, rot, l, w, t, r, paint=True):
-    """A length of pew board, chopped: painted on its broad side, raw where the axe went through."""
-    m.at(at, rot); n = 7; e = lambda s: [(s * (l / 2 + (r.uniform(-.5, .3) if i % 2 else r.uniform(.3, 1)) * min(5, l * .1) + (i / n - .5) * 3), (-w / 2 + w * i / n) * s) for i in range(n + 1)]; P = e(1) + e(-1); k = len(P)
-    V = [(x, y, z) for z in (0, t) for x, y in P]; m.add(V, [list(range(k, 2 * k))], 'Paint' if paint else 'Pine', tint(PEWC, r, .1) if paint else tint(OLDW, r), along=0); m.add(V, [list(range(k))[::-1]], 'Pine', tint((.62, .50, .38), r), along=0); m.add(V, [[i, (i + 1) % k, k + (i + 1) % k, k + i] for i in range(k)], 'Pine', tint(RAW, r, .1), along=0); m.at()
+    """A length of pew board: painted on its broad side, raw at the ends. Most ends are sawn or cut clean, a few have torn."""
+    m.at(at, rot)
+    def e(s):
+        k = r.random(); a = r.uniform(-.10, .10) * w; x = lambda f: l / 2 + a * (2 * f - 1)
+        if k < .55: o = [(x(0), 0), (x(1), 1)]                                                              # a saw
+        elif k < .85: f = r.uniform(.25, .75); d = r.uniform(.12, .38) * w; o = [(x(0) - d * r.uniform(.2, 1), 0), (x(f), f), (x(1) - d * r.uniform(.2, 1), 1)]      # an axe, from both sides
+        else:
+            o, f = [(x(0) - r.uniform(0, 2), 0)], 0
+            while f < .97: q = min(1 - f, r.uniform(.12, .42)); o += ([(x(f) + r.uniform(2, 7), f + q * r.uniform(.3, .7))] if r.random() < .55 else []) + [(x(f) - r.uniform(0, 2), f + q)]; f += q
+        return [(s * p, s * (-w / 2 + w * f)) for p, f in o]
+    P = e(1) + e(-1); k = len(P); b = r.uniform(-.5, .5)
+    V = [(x + b * (z > 0) * (1 if x > 0 else -1), y, z) for z in (0, t) for x, y in P]; c = tint(PEWC, r, .1) if paint else tint(OLDW, r); m.add(V, [list(range(k, 2 * k))], 'Paint' if paint else 'Pine', c, along=0); m.add(V, [list(range(k))[::-1]], 'Pine', tint((.62, .50, .38), r), along=0)
+    n = len(P); long_ = lambda i: abs(P[i][0] - P[(i + 1) % n][0]) > l * .5; F = [[i, (i + 1) % k, k + (i + 1) % k, k + i] for i in range(k)]; m.add(V, [q for i, q in enumerate(F) if long_(i)], 'Paint' if paint else 'Pine', c, along=0); m.add(V, [q for i, q in enumerate(F) if not long_(i)], 'Pine', tint(RAW, r, .12), along=1); m.at()
 def firewood():
     m = Model('Chapel_Stack'); r = np.random.default_rng(6)       # neat, against the wall: whoever did this had time. It lies along x, 110 long
     for x in (-34, 34): m.box((x - 3, -20, 0), (x + 3, 20, 4), 'Pine', OLDW, .5, along=1)
-    for j in range(9):
+    for j in range(8):
         w = 0
-        while w < 36:
-            q = r.uniform(8, 14); l = r.uniform(44, 53)
-            for x in (-28, 27): chip(m, (x + r.uniform(-2.5, 2.5), -19 + w + q / 2 + r.uniform(-.5, .5), 4 + 3.05 * j + r.uniform(0, .3)), (r.uniform(-1, 1), r.uniform(-.8, .8), r.uniform(-3, 3)), l, q - .6, 2.5, r, r.random() < .7)
+        while w < 35:
+            q = r.uniform(8, 14)
+            for x in (-28, 28): l = r.uniform(26, 45); chip(m, (x + r.uniform(-7, 7), -19 + w + q / 2 + r.uniform(-.8, .8), 4 + 3.3 * j + r.uniform(0, .6)), (r.uniform(-2.5, 2.5), r.uniform(-1.2, 1.2), r.uniform(-7, 7) + 180 * (r.random() < .5)), l, q - 1.2, 2.5, r, r.random() < .55)
             w += q
-    for i in range(5): chip(m, (r.uniform(-30, 30), r.uniform(-9, 9), 31.8 + 2.7 * (i // 2)), (r.uniform(-4, 4), r.uniform(-3, 3), r.uniform(-40, 40)), r.uniform(30, 50), r.uniform(7, 12), 2.4, r)
+    for i in range(11): chip(m, (r.uniform(-42, 42), r.uniform(-9, 11), 31.2 + 2.9 * (i // 4)), (r.uniform(-5, 5), r.uniform(-5, 5), r.uniform(0, 360)), r.uniform(25, 40), r.uniform(6, 12), 2.4, r, r.random() < .5)
     m = Model('Chapel_Block'); r = np.random.default_rng(7); n = 26; H_ = 41      # a round of a log to chop on, cut and cut again
     R_ = [22 * (1 + .05 * math.sin(3 * t + 1) + .03 * math.sin(7 * t)) for t in np.linspace(0, 6.2832, n + 1)[:-1]]; ring = lambda z, k=1.: [(R_[i] * k * math.cos(6.2832 * i / n), R_[i] * k * math.sin(6.2832 * i / n), z) for i in range(n)]; V = ring(0, 1.06) + ring(6) + ring(H_ - 1) + ring(H_, .96)
     m.add(V, [[k * n + i, k * n + (i + 1) % n, k * n + n + (i + 1) % n, k * n + n + i] for k in range(3) for i in range(n)], 'Pine', (.24, .19, .16), along=2); m.add(ring(H_, .96), [list(range(n))], 'Pine', (.80, .64, .47))
@@ -196,7 +211,7 @@ def firewood():
     for i in range(230):
         a, d = r.uniform(0, 6.2832), abs(r.normal(0, 60)) + 20; x, y = d * math.cos(a), .62 * d * math.sin(a); l = r.uniform(1.5, 9) * (1.8 if r.random() < .12 else 1); s.at((x, y, .1 + r.uniform(0, .5)), (r.uniform(-8, 8), r.uniform(-6, 6), r.uniform(0, 180))); w = r.uniform(.25, 1.1); s.add([(-l / 2, 0, 0), (0, -w, 0), (l / 2, .2, 0), (0, w, 0), (-l * .2, 0, .5), (l * .2, 0, .5)], [[0, 1, 5, 4], [1, 2, 5], [2, 3, 4, 5], [3, 0, 4]], 'Pine' if r.random() < .75 else 'Paint', RAW if r.random() < .8 else PEWC, along=0)
     s.at()
-    for x, y, a, l, w in ((-46, 24, 30, 38, 12), (38, -34, -50, 46, 9), (52, 18, 80, 30, 13), (-30, -36, 12, 52, 8), (8, 44, -20, 27, 12)): chip(s, (x, y, .4), (r.uniform(-1, 1), 0, a), l, w, 2.5, r)
+    for x, y, a, l, w in ((-46, 24, 30, 38, 12), (38, -34, -50, 45, 9), (52, 18, 80, 30, 13), (-30, -36, 12, 41, 8), (8, 44, -20, 27, 12)): chip(s, (x, y, .4), (r.uniform(-1, 1), 0, a), l, w, 2.5, r)
     e = Model('Chapel_LooseEnd'); end(e, 0, r, 1, 5)      # an end that was kept: it leans against the wall
 
 # ---------------------------------------------------------------- the far end
@@ -272,9 +287,9 @@ def build():
 MOON, COLD, FIRE = (.56, .72, 1), (.50, .66, 1), (1, .46, .16)
 GAME_LIGHTS = [light((800, 1800, 892), 9000, 3400, MOON, .9, True, to=(545, 300, 225), cone=17),      # one moon for the three windows
                light((694, -196, 52), 9, 620, FIRE, .5, True), light((640, -120, 120), 2.4, 330, (1, .56, .28), .1),
-               light((330, -100, 182), 7.5, 400, (.78, .86, 1), .05), light((130, -140, 190), 5, 340, (.74, .84, 1), .05), light((420, 0, 215), 4.6, 400, (.70, .80, 1), .05), light((940, 120, 210), 6.5, 420, COLD, .1), light((930, -90, 220), 5.5, 420, COLD, .1), light((500, 0, 400), 9, 900, COLD, .05), light((480, -190, 110), 4.5, 420, MOON, .05)]
-STAGE = {'on': True, 'origin': [0, 710000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [262, 20],
-         'spots': [{'at': p} for p in ([214, -58], [178, 84], [290, 116], [120, 10], [112, 138], [66, -70], [196, 190], [70, 210])],
+               light((330, -100, 182), 7.5, 400, (.78, .86, 1), .05), light((130, -140, 190), 5, 340, (.74, .84, 1), .05), light((420, 0, 215), 4.6, 400, (.70, .80, 1), .05), light((290, -36, 168), 4, 300, (.72, .84, 1), .05), light((935, 14, 218), 10, 470, COLD, .1), light((500, 0, 400), 9, 900, COLD, .05), light((480, -190, 110), 4.5, 420, MOON, .05)]
+STAGE = {'on': True, 'origin': [0, 710000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [262, 52],
+         'spots': [{'at': p} for p in ([214, -72], [150, 92], [290, 146], [112, 32], [70, 108], [66, -70], [196, 200], [70, 210])],
          'shots': [{'from': [26, -262, 160], 'look': [860, 86, 172], 'fov': 68}, {'from': [446, -92, 146], 'look': [640, -226, 78], 'fov': 64}, {'from': [440, -160, 150], 'look': [140, 60, 148], 'fov': 62}, {'from': [300, -262, 154], 'look': [760, 40, 156], 'fov': 66}],
          'trees': {'seed': 71, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1214, 2014, 1214]], 'clear': []}, 'dry': [[-14, -314, -20, 1114, 314, 640]], 'sound': {'wind': .35}}
 EXTRA = [((476, -46), 172, None)]
