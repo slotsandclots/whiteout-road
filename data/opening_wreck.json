@@ -28,7 +28,7 @@
   },
   "carReveal": [
     "@you Nobody's coming back for this. The keys are in it. But we won't all fit.",
-    "@dale Then some of us are walking. And the last ferry goes in four days.",
+    "@dale Then some of us are walking. And the last ferry goes in six days.",
     "# {carDesc}"
   ],
   "salvage": {
@@ -148,7 +148,7 @@
         "label": "Try the driver's radio",
         "cost": 1,
         "text": [
-          "@radio The last ferry will leave Port Ansel at dawn, four days from now. The following stops on the coast road have fuel.",
+          "@radio The last ferry will leave Port Ansel at dawn, six days from now. The following stops on the coast road have fuel.",
           "@you Okay. There's gas on the way. Somebody write down those stops."
         ],
         "fx": [
