@@ -2332,6 +2332,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 		Pn.bAlive = true;
 		ReturnOdds(MetBehind);
 		Ctx.bOdd = HoldOn() ? Pn.Hold <= 0 : Mulberry(SnowState) < O[LeftOver == MetBehind ? TEXT("returnedOdd") : TEXT("humanSign")].N();
+		bMetOdd = Ctx.bOdd;
 		if (Ctx.bOdd) { Pn.Flags.FindOrAdd(TEXT("signs")) += 1; }
 	}
 	Ctx.Left = E[TEXT("hears")].Truthy() ? Far : MetBehind;

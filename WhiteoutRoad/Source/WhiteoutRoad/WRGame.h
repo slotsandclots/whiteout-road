@@ -148,6 +148,8 @@ public:
 	/** Who turned up at the last event somebody can turn up at: the mark it answered, and for somebody left behind who that is. For the picture only. */
 	const FString& GetMetMark() const { return MetMark; }
 	const FString& GetMetBehind() const { return MetBehind; }
+	/** The one you left is back, and does not feel the cold. */
+	bool IsMetOdd() const { return bMetOdd; }
 	/** Under eighteen, as "actorChild" in the rules has it: what the picture must not show happening to them. */
 	bool IsChild(const FString& Id) const { return Id != TEXT("player") && CompJ(Id)[TEXT("age")].I() < 18; }
 	/** Still stuck in the bus at the wreck (for the picture only; no rule reads this). */
@@ -303,6 +305,7 @@ private:
 	/** Left behind alive in the opening, and not met again yet. */
 	TArray<FString> Behind;
 	FString MetBehind;
+	bool bMetOdd = false;
 	/** Left behind, and heard on the radio since: the one who turns up, if anybody does. */
 	FString Heard;
 	/** You held the bridge and the car went on without you. */

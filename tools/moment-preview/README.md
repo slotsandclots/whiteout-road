@@ -11,6 +11,8 @@ Environment: `PARTY=walt,mara,dale`, `CAMP=back_room|night_car` (nights that nee
 
 Who gets a seat (`h_seat`) instead of a choice takes the page: `ask`, `full`, `leave`, `tell`, `told`, `gone`. `SEATS=walt QUEUE=mara,irene LEFT=dale ACTOR=mara WAS=in:walt PARAS=1 SAY=page.txt python3 mo_shot.py h_seat ask 0 n2 o/x.png 640 3 real minivan`; `CAMP` is the place of the opening (`cabin`, `town_street`, `roadside`; without it the wreck).
 
+Somebody comes back (`n_left`, `x_found`): `MET=toby` is who, `ODD=1` that the Sleeper has them, `GONE=dale` who leaves the party by the choice.
+
 Lengths and lines (all in the work folder; do not run two at once, they share a file):
 1. `python3 dump.py` measures all scenes. `node len.js` writes the result to `tools/check/scene_lengths.json` (changed length or cuts).
 2. `node table.js` plays 4,000 runs and collects the words of every scene.
