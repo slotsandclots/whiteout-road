@@ -292,6 +292,13 @@
      ]
     },
     {
+     "name": "How people move in the acted scenes",
+     "knobs": [
+      {"label": "Feet stay put", "path": "move.steps", "min": 0, "max": 1, "step": 0.1, "default": 1, "hint": "1: every step has its place on the ground. 0: the plain walk, which slides in turns."},
+      {"label": "Head leads a turn", "path": "move.lead", "min": 0, "max": 1.5, "step": 0.1, "default": 1, "hint": "How far head and shoulders are ahead of the feet when somebody turns."}
+     ]
+    },
+    {
      "name": "The picture",
      "knobs": [
       {"label": "Color", "path": "look.saturation", "min": 0, "max": 2, "step": 0.05},

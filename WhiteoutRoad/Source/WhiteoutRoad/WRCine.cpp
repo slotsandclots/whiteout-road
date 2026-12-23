@@ -73,9 +73,17 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	const TArray<FString>& Seen = Game->GetSeenEvents();
 	if (Game->GetScreen().Type == EWRScreenType::Ending) { Next = BuildEnding(); }
 	if (Next.IsValid()) { PendingEvent.Reset(); }
-	else if (Seen.Num() > SeenBefore)
+	else if (Game->GetScreen().Act.StartsWith(TEXT("h_call/"))) { PendingEvent.Reset(); Next = BuildEnding(); } // calling them off the ice: it is staged where the dawn is
+	else if (Game->GetScreen().Act.StartsWith(TEXT("h_seat/")))
 	{
-		PendingEvent = Seen.Last();
+		// who gets a seat: every page of it is a scene of its own, and begins with what the last answer led to
+		PendingEvent.Reset();
+		Next = BuildEventIntro(TEXT("h_seat"));
+		if (Next.IsValid()) { SayDuring(*Next, Game->GetScreen().Act); }
+	}
+	else if (Seen.Num() > SeenBefore || Game->GetScreen().Act == TEXT("h_walk") || Game->GetScreen().Act == TEXT("h_walk/missed"))
+	{
+		PendingEvent = Game->GetScreen().Act.IsEmpty() ? Seen.Last() : FString(TEXT("h_walk"));
 		if (Game->GetScreen().LeadParas > 0 && Tune(TEXT("pace.talkover"), 1.f) >= 0.5f)
 		{
 			LeadNow = Game->GetScreen().LeadParas;
@@ -87,6 +95,13 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 		}
 		Next = BuildEventIntro(PendingEvent);
 		if (Next.IsValid()) { SayDuring(*Next, PendingEvent); }
+		if (ActHow() == TEXT("missed")) { PendingEvent.Reset(); } // there is nothing left to answer
+	}
+	else if (!Game->GetScreen().Act.IsEmpty())
+	{
+		Next = BuildEventOutcome(TEXT("h_walk"), ActHow());
+		if (Next.IsValid()) { SayDuring(*Next, Game->GetScreen().Act); }
+		if (ActHow() == TEXT("again")) { bMomentOver = false; } else { PendingEvent.Reset(); } // still to be answered
 	}
 	else if (bHadChoices && !ChoiceId.IsEmpty() && !EventBefore.IsEmpty())
 	{
@@ -464,7 +479,7 @@ bool AWRDirector::IsTenseChoice() const
 		TEXT("r_voice"), TEXT("r_kid"), TEXT("x_kid"), TEXT("n_meeting"), TEXT("n_boxes"),
 		TEXT("n_trees"), TEXT("n_dog"), TEXT("n_buried"), TEXT("n_above"), TEXT("n_chair"),
 		TEXT("s_ambulance"), TEXT("s_phone"), TEXT("s_cellar"), TEXT("s_vault"), TEXT("s_under"), TEXT("s_sled"),
-		TEXT("x_narrows"), TEXT("x_narrows_hold") };
+		TEXT("x_narrows"), TEXT("x_narrows_hold"), TEXT("h_walk") }; // not h_seat: nobody is in danger there
 	const FWRScreen& S = Game->GetScreen();
 	if (IsLeading() || S.Type == EWRScreenType::Ending || S.Choices.Num() < 2) { return false; }
 	for (const TCHAR* E : TenseEvents) { if (PendingEvent == E) { return true; } } // only until it is answered: not the map or the camp after it
