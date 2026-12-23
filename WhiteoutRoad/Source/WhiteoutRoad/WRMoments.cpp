@@ -429,7 +429,7 @@ void AWRDirector::ReadyPlayer(FMoPlayer& P, const FString& RealId)
 	if (UWRMoveAnim* A = Cast<UWRMoveAnim>(Base->GetAnimInstance())) { A->Setup(Walk, Idle); }
 	// a movement may carry the body away from where the figure stands: without this it would be culled
 	TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
-	for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(3.f); } }
+	for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(WRPersonBounds); } }
 }
 
 /** Somebody of the party, from where they stand now. Null if they are not on their feet on the set. */
@@ -546,7 +546,7 @@ void AWRDirector::GiveBack(FMoPlayer& P)
 	if (USkeletalMeshComponent* Base = P.Base.Get())
 	{
 		TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
-		for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(1.f); } }
+		for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(WRPersonBounds); } }
 		PoseReal(Base, P.Who, false, false, (float)(GetTypeHash(P.Who) % 97) * 0.31f);
 		RealSitting.Remove(P.Who);
 	}
