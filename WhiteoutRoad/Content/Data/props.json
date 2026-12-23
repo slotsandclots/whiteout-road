@@ -44,7 +44,6 @@
   "prop_phone": "/Game/Props/SM_Phone_Lit",
   "prop_gps": "/Game/Props/SM_Navigation_Unit",
   "prop_present": "/Game/Props/SM_Wrapped_Present",
-  "prop_names": "/Game/Props/SM_Name_Clipboard",
   "prop_fuel_tarp": "/Game/Props/SM_Fuel_Under_Tarp",
   "prop_flashlight": "/Game/Props/SM_Flashlight",
   "prop_shotgun": "/Game/Props/SM_Shotgun",
@@ -60,6 +59,22 @@
   "prop_axe": "/Game/Props/SM_Axe",
   "prop_jug": "/Game/Props/SM_Water_Jug",
   "prop_coffee": "/Game/Props/SM_Tin_Coffee",
-  "prop_fish": "/Game/Props/SM_Tin_Fish"
+  "prop_fish": "/Game/Props/SM_Tin_Fish",
+  "prop_trap": "/Game/Props/SM_Bear_Trap",
+  "prop_soup_pot": "/Game/Props/SM_Soup_Pot",
+  "prop_backpack_red": "/Game/Props/SM_Backpack_Red",
+  "prop_backpack_blue": "/Game/Props/SM_Backpack_Blue",
+  "prop_backpack_purple": "/Game/Props/SM_Backpack_Purple",
+  "prop_duffel": "/Game/Props/SM_Duffel_Bag",
+  "prop_suitcase": "/Game/Props/SM_Suitcase",
+  "prop_toolbox": "/Game/Props/SM_Toolbox",
+  "prop_battery": "/Game/Props/SM_Car_Battery",
+  "prop_chains": "/Game/Props/SM_Snow_Chains",
+  "prop_generator": "/Game/Props/SM_Generator",
+  "prop_binoculars": "/Game/Props/SM_Binoculars",
+  "prop_road_flares": "/Game/Props/SM_Road_Flares",
+  "prop_pills": "/Game/Props/SM_Pill_Bottle",
+  "prop_matches": "/Game/Props/SM_Matches",
+  "prop_jumper": "/Game/Props/SM_Jumper_Cables"
  }
 }

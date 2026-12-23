@@ -187,7 +187,7 @@ def snow():
     for k, g, (x0, x1, w) in ((0, 'loco', (-7.4, 4.1, .74)), (1, 'coalcar', (-6.0, 6.0, 1.35)), (2, 'mail', (-8.7, 8.7, 1.15)), (3, 'coach', (-10.2, 10.2, 1.15))):
         top = onto(g); grp('snow_' + g if g != 'coalcar' else 'snow_coal')
         for i in range(3): a, b = x0 + (x1 - x0) * i / 3, x0 + (x1 - x0) * (i + 1) / 3; drift(rough(rect(a - .05, k * 10 - w, b + .05, k * 10 + w, .15), .16, 1.2, i + k), top, h=.12 if g != 'coalcar' else .07, seed=i + 5 * k, edge=.25, step=.11)
-        if g == 'loco': drift(rect(6.45, -.74, 7.68, .74, .1), top, h=.09, seed=9, edge=.15, step=.05); [drift(rect(-7.5, s * 1.15 - .22, 3.8, s * 1.15 + .22, .05), lambda x, y: (x, y, 1.405), h=.10, seed=11, edge=.12, step=.09) for s in (1, -1)]; drift(rect(4.3, -1.3, 6.35, 1.3, .1), top, h=.10, seed=13, edge=.2, step=.08)
+        if g == 'loco': drift(rect(6.78, -.70, 7.66, .70, .1), top, h=.09, seed=9, edge=.15, step=.05); [drift(rect(-7.5, s * 1.15 - .22, 3.8, s * 1.15 + .22, .05), lambda x, y: (x, y, 1.405), h=.10, seed=11, edge=.12, step=.09) for s in (1, -1)]; drift(rect(4.3, -1.3, 6.35, 1.3, .1), top, h=.10, seed=13, edge=.2, step=.08)
         z = {'loco': 1.03, 'coalcar': .92, 'mail': .95, 'coach': .95}[g]; icicles([((x0, k * 10 + s * 1.40, z), (x1 - x0, 0, 0), 14, 1.1) for s in (1, -1)]); [o.__setitem__('group', 'snow_' + g if g != 'coalcar' else 'snow_coal') for o in bpy.data.objects if o['group'] == 'snow']
 
 

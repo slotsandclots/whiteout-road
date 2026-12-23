@@ -22,6 +22,7 @@ kit.delaunay_2d_cdt = delaunay_2d_cdt = _cut_big; kit.ROUND_IN = True
 PROPS = {}          # name -> (function, texture size, camera, ground)
 STUFF = {}          # material name -> how it looks
 LIT = {'glass': (.80, .88, .88), 'water': (.30, .42, .42), 'seawater': (.10, .19, .17), 'flame': (1, .45, .10), 'glow': (1, .22, .03), 'led': (.9, .03, .02), 'ledgreen': (.05, .9, .15), 'bulb': (1, .80, .50), 'amberglass': (.55, .20, .03), 'blueglass': (.25, .45, .62)}
+CLEAR = {'glass': .14, 'water': .32, 'seawater': .62, 'amberglass': .55, 'blueglass': .40}          # how much of it hides what is behind
 SHINE = {'flame': 25, 'glow': 7, 'led': 12, 'ledgreen': 12, 'bulb': 3}
 IMAGES = {}
 
@@ -44,7 +45,7 @@ def nodes(m, out='look'):
     if name in LIT:
         c = LIT[name]; B.inputs['Base Color'].default_value = (*c, 1); B.inputs['Roughness'].default_value = .04
         if name in SHINE: B.inputs['Emission Color'].default_value = (*c, 1); B.inputs['Emission Strength'].default_value = SHINE[name]
-        else: B.inputs['Transmission Weight'].default_value = 1; B.inputs['IOR'].default_value = 1.33 if 'water' in name else 1.45
+        else: B.inputs['Alpha'].default_value = CLEAR[name]          # the way the game draws it: no light is bent
         return
     s = STUFF[name]; hot = lambda x: hasattr(x, 'links')
     def math_(op, a, b=0, c=0, clamp=False):

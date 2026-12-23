@@ -1,5 +1,5 @@
 """Builds, bakes and exports: python3 bake.py <prop> [more] | all      writes out/<prop>/ (FBX, D, N, ORM) and <prop>_baked.blend
-Then python3 manifest.py writes what import_props.py needs."""
+and a prop.json that import_props.py reads."""
 import sys, time, json
 from base import *
 import allprops

@@ -1,5 +1,6 @@
 """Things the events talk about."""
 from supplies import *
+from finds2 import figure
 
 # ------------------------------------------------------------------ asked for by the new stops
 @prop('SM_Can_String', 1024, cam=(12, 16), tag='can_string', fit=.80)
@@ -137,23 +138,6 @@ def present():
     sheet(lambda s, t: (-6.4 - 3.2 * (1 - t) - 1.2 * s * 0, 8.6 - 6.4 * s, H + .35 + .25 * s), 'tag', 4, 2)
 
 
-stuff('masonite', (.17, .080, .032), .55, grain=('cast', 12, .15), edge=((.30, .19, .10), .7, .8, 0), dirt=.6, scratch=.5); stuff('nameslist', (.6, .58, .5), .88, image='nameslist', dirt=.4, var=.08, grain=('paper', 5, .2))
-
-
-@prop('SM_Name_Clipboard', 1024, cam=(14, 50), tag='names', fit=.92)
-def clipboard():
-    """a list somebody keeps at the road: names, most of them crossed out"""
-    im, p = paint('nameslist', 800, 1100, (218, 210, 184)); r = np.random.default_rng(21); p.text((60, 34), 'WHO CAME THROUGH', font=font('special-elite', 52), fill=(40, 36, 36)); N_ = ['Halloran, R.', 'the Teague boys', 'Pike, Dorothy', 'a man, no coat', 'Okafor + 3', 'Marsh family (5)', 'Lindqvist', 'girl w/ sled', 'Burdett', 'same man again', 'Moreau x2', 'Finch, Ada', 'Rourke', 'no coat again', 'Keane']
-    for i, s in enumerate(N_):
-        y = 126 + i * 62; p.line([(40, y + 50), (760, y + 50)], fill=(140, 156, 176), width=2); f = font('homemade-apple' if i % 4 == 3 else 'cedarville-cursive', 32 if i % 4 == 3 else 38); p.text((70, y - 4), s, font=f, fill=(24, 30, 66)); p.text((600, y - 2), '%d:%02d' % (4 + i // 2, r.integers(0, 60)), font=font('cedarville-cursive', 34), fill=(24, 30, 66))
-        if i in (0, 2, 4, 5, 6, 8, 10, 11, 12): w = p.textlength(s, font=f); p.line([(60, y + 24 + r.integers(-5, 5)), (80 + w, y + 22 + r.integers(-5, 5))], fill=(110, 20, 20), width=5)
-    done('nameslist', im); extrude(rect(-11.5, -16, 11.5, 16, 1.0), .35, 'masonite', .1, axis='z', at=.18); [turn(o, (0, 0, 0), (0, 0, 90)) for o in list(bpy.data.objects)]; [turn(o, (0, 0, 0), (0, 0, 180)) for o in list(bpy.data.objects)]
-    for i in range(3): sheet(lambda s, t, i=i: (-14.6 + 28 * t, (10.4 - 20.8 * s) + .3 * i, .40 + .05 * (3 - i) + (.9 * max(0, .25 - t) ** 1.5 * 8 * s if i == 0 else 0)), 'nameslist' if i == 0 else 'hswhite', 10, 14)
-    box((14.0, 0, .9), (3.0, 10, .35), 'steelbit', .12); cyl((14.8, -4.6, 1.2), (14.8, 4.6, 1.2), .5, 'steelbit', 16, .1); tube([(14.6, -2.4, 1.4), (17.4, -2.2, 1.7), (17.4, 2.2, 1.7), (14.6, 2.4, 1.4)], .22, 'steelbit', 1.0, 8); twist('twine', (186, 160, 112), (120, 96, 60)); rope([(15.5, 4, 1.2), (12, 9, .9), (6, 13, .3), (-2, 14, .3), (-8, 12.8, .4)], .14, 'twine', 3, 6)
-    with made() as P: lathe([(0, 0), (.10, .3), (.38, 1.7), (.38, 14), (.40, 14), (.40, 15.2), (.34, 15.6), (0, 15.7)], (0, 0, 0), (0, 1, 0), 'pencil', 6, cap=False)
-    lay(P, (-8, 12.4, .45), (0, 0, 28))
-
-
 stuff('pencil', (.50, .27, .03), .45, dirt=.4, scratch=.5)
 
 
@@ -180,7 +164,7 @@ def cloth_over(V, F, size, at, yaw, m, step, frames=90, k=.01, thick=.18, stiff=
     me = bpy.data.meshes.new('c'); me.from_pydata(P, [], [(i * (ny + 1) + j, (i + 1) * (ny + 1) + j, (i + 1) * (ny + 1) + j + 1, i * (ny + 1) + j + 1) for i in range(nx) for j in range(ny)]); o = bpy.data.objects.new('c', me); bpy.context.collection.objects.link(o); me.materials.append(mat(m))
     c = o.modifiers.new('c', 'CLOTH'); q = c.settings; q.quality = 8; q.mass = .35; q.tension_stiffness = 25; q.compression_stiffness = 22; q.shear_stiffness = 12; q.bending_stiffness = stiff; q.air_damping = 1; c.collision_settings.use_self_collision = True; c.collision_settings.self_distance_min = .004; c.collision_settings.distance_min = .005; c.collision_settings.collision_quality = 4; c.point_cache.frame_start = 1; c.point_cache.frame_end = frames; sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = frames
     for i in range(1, frames + 1): sc.frame_set(i)
-    me2 = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me2; bpy.data.objects.remove(go); W = np.array([a.co for a in me2.vertices]) / k; me2.vertices.foreach_set('co', W.ravel().astype('f')); me2.update(); o['group'] = GROUP[0]; so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = thick; so.offset = 0; su = o.modifiers.new('u', 'SUBSURF'); su.levels = 1; su.render_levels = 1; return o
+    me2 = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me2; bpy.data.objects.remove(go); W = np.array([a.co for a in me2.vertices]) / k; me2.vertices.foreach_set('co', W.ravel().astype('f')); me2.update(); o['group'] = GROUP[0]; so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = thick; so.offset = 0; su = o.modifiers.new('u', 'SUBSURF'); su.levels = 1; su.render_levels = 1; de = o.modifiers.new('d', 'DECIMATE'); de.ratio = .28; return o
 
 
 # ------------------------------------------------------------------ tools, light and weapons

@@ -217,7 +217,7 @@ def vane():
     lay(L, (0, 0, 34.5), (0, 0, 0))
 
 
-for n_, c_ in (('wbrown', (.085, .034, .014)), ('wblack', (.016, .015, .015)), ('wtan', (.23, .115, .045)), ('wred', (.17, .018, .020)), ('wgreen', (.030, .055, .035))): stuff(n_, c_, .48, grain=('leather', 6, .30), edge=((.26, .15, .08), .7, .7, 0), dirt=.6, scratch=.4, radius=.08, reach=.5)
+for n_, c_ in (('wbrown', (.085, .034, .014)), ('wblack', (.016, .015, .015)), ('wtan', (.23, .115, .045)), ('wred', (.17, .018, .020)), ('wgreen', (.030, .055, .035))): stuff(n_, c_, .48, grain=('leather', 4, .16), edge=((.26, .15, .08), .32, .7, 0), dirt=.5, scratch=.4, radius=.05, reach=.5)
 stuff('money', (.30, .34, .24), .85, dirt=.6, grain=('brush_x', 9, .2)); stuff('idcard', (.55, .55, .52), .32, image='ids', dirt=.35, scratch=.4, var=.06); stuff('lostword', (.03, .03, .035), .8)
 
 
@@ -232,7 +232,7 @@ def wallets():
     done('ids', im); X, Y, H = 30, 40, 13; t = .4
     for s in (1, -1): box((s * X / 2, 0, H / 2), (t, Y, H), 'cardboard', .12); box((0, s * Y / 2, H / 2), (X, t, H), 'cardboard', .12)
     box((0, 0, .2), (X, Y, .4), 'cardboard', .1)
-    for s in (1, -1): f = box((0, 0, 5.5), (X - .6, .35, 11), 'cardboard', .1); lay(f, (0, s * (Y / 2 + .1), H - .1), (s * -128, 0, 0)); f = box((0, 0, 5.5), (.35, Y - .6, 11), 'cardboard', .1); lay(f, (s * (X / 2 + .1), 0, H - .1), (0, s * (118 if s > 0 else 152), 0))
+    for s in (1, -1): f = box((0, 0, 5.5), (X - .6, .35, 11), 'cardboard', .1); lay(f, (0, s * (Y / 2 + .1), H - .1), (s * -128, 0, 0)); f = box((0, 0, 5.5), (.35, Y - .6, 11), 'cardboard', .1); lay(f, (s * (X / 2 + .1), 0, H - .1), (0, 118, 0)) if s > 0 else bpy.data.objects.remove(f)          # the front flap is torn off, so the words show
     text('LOST AND FOUND', 4.1, 'lostword', lambda a, c: (-X / 2 - .22, -a, 4.7 + c)); r = np.random.default_rng(12); K = ['wbrown', 'wblack', 'wtan', 'wred', 'wbrown', 'wblack', 'wgreen']
     def wallet(m, at, rot, card=None, gap=9):
         w, h = 11.0, 9.0
@@ -240,9 +240,9 @@ def wallets():
             for s in (1, -1): o = box((0, 0, 0), (w, h, .55), m, .18, seg=2); lay(o, (0, h / 2, 0)); lay(o, (0, 0, s * .36), (s * gap / 2, 0, 0))
             cyl((-w / 2 + .1, .1, 0), (w / 2 - .1, .1, 0), .55, m, 14, .1); box((.2, h * .55, 0), (w - 1.6, h * .8, .22), 'money', .05)
             for i in range(3): box((-.3 + i * .3, h * .52 + i * .35, .28 + i * .08), (8.4, 5.6, .09), 'hswhite' if i else 'hsblue', .03)
-            if card is not None: box((0, h * .78, 0), (8.6, 5.4, .10), 'hswhite', .03); [sheet(lambda s, t, q=q: (-q * (-4.2 + 8.4 * s), h * .78 - 2.6 + 5.2 * t, q * .058), 'idcard', v=(1 - (card * 330 + 320) / 1024, 1 - card * 330 / 1024)) for q in (-1, 1)]
+            if card is not None: box((0, h * 1.10, 0), (8.6, 5.4, .10), 'hswhite', .03); [sheet(lambda s, t, q=q: (q * (-4.2 + 8.4 * s), h * 1.10 - 2.6 + 5.2 * t, q * .058), 'idcard', v=(1 - (card * 330 + 320) / 1024, 1 - card * 330 / 1024)) for q in (-1, 1)]
         lay(L, (0, -h / 2, 0)); lay(L, at, rot)
-    for i in range(22): wallet(K[i % 7], (r.uniform(-8.5, 8.5), r.uniform(-14, 14), 2 + i * .27), (r.uniform(-28, 28), r.uniform(-22, 22), r.uniform(0, 360)), None, r.uniform(5, 22))
+    for i in range(22): wallet(K[i % 7], (r.uniform(-8.5, 8.5), r.uniform(-14, 14), 3.5 + i * .22), (r.uniform(-24, 24), r.uniform(-22, 22), r.uniform(0, 360)), None, r.uniform(5, 22))
     wallet('wtan', (-6.5, 9.5, 10.6), (38, 0, -88), 0, 12); wallet('wblack', (-5.0, -3.2, 10.8), (34, 4, -97), 1, 12); wallet('wred', (3.0, -11.5, 11.2), (32, 0, -80), 2, 12); wallet('wbrown', (5.8, 6.0, 10.6), (-12, 14, 30), None, 14)
 
 
@@ -313,13 +313,18 @@ def coat():
     sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = 70
     for i in range(1, 71): sc.frame_set(i)
     me2 = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me2; bpy.data.objects.remove(go); W = np.array([a.co for a in me2.vertices]) / k; W[:, 2] -= np.percentile(W[:, 2], 4)
-    me2.vertices.foreach_set('co', W.ravel().astype('f')); me2.update(); o['group'] = GROUP[0]; so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .55; so.offset = -1; so.material_offset = 1; me2.materials.append(mat('coatlining')); su = o.modifiers.new('u', 'SUBSURF'); su.levels = 1; su.render_levels = 1
+    me2.vertices.foreach_set('co', W.ravel().astype('f')); me2.update(); o['group'] = GROUP[0]; so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .55; so.offset = -1; so.material_offset = 1; me2.materials.append(mat('coatlining')); su = o.modifiers.new('u', 'SUBSURF'); su.levels = 1; su.render_levels = 1; de = o.modifiers.new('d', 'DECIMATE'); de.ratio = .22
     # collar and buttons go where the cloth came to rest
     def at(u, vv):        # a point of the front, by its place on the pattern
         i = int(np.argmin((P[:, 0] - u) ** 2 + (P[:, 1] - vv) ** 2)); return i
     keep = {}; kd = __import__('mathutils').kdtree.KDTree(len(V)); 
     order = np.arange(len(V)); used = np.zeros(len(V), bool); used[np.unique(np.concatenate([np.array(t) for t in F]))] = True; new = np.cumsum(used) - 1
     nr = [Vector(a.normal) for a in me2.vertices]
+    for layer in (0, n):          # a collar, turned down, along the neck of the back and of the front
+        us = np.linspace(-11.5, 11.5, 26) if layer == 0 else np.concatenate([np.linspace(-11.5, -1.5, 12)]); C = []
+        for u in us:
+            i = int(np.argmin((P[:, 0] - u) ** 2 + (P[:, 1] - 111) ** 2)); j = int(np.argmin((P[:, 0] - u * .9) ** 2 + (P[:, 1] - 99) ** 2)); a_, b_ = Vector(W[new[idx[i] if layer else i]]), Vector(W[new[idx[j] if layer else j]]); d = (a_ - b_).normalized(); q_ = Vector((0, 0, 1)); w_ = 1 - .35 * abs(u / 11.5) ** 4; C += [a_ - d * .8 + q_ * .5, a_ + d * 2.6 * w_ + q_ * 1.6, a_ + d * 2.2 * w_ + q_ * 2.7, a_ - d * 4.6 * w_ + q_ * 2.0]
+        c_ = add(C, [(4 * i + j, 4 * i + 4 + j, 4 * i + 5 + j, 4 * i + 1 + j) for i in range(len(us) - 1) for j in range(3)], 'drycoat', fix=False); t_ = c_.modifiers.new('s', 'SOLIDIFY'); t_.thickness = .5; t_ = c_.modifiers.new('u', 'SUBSURF'); t_.levels = 1; t_.render_levels = 1
     for vv in (92, 74, 56, 38):
         i = new[idx[at(-3.2, vv)]]; p_ = Vector(W[i]); d = nr[i]; d = d if d.z > 0 else -d; lathe([(0, .28), (.8, .25), (1.15, .42), (1.35, .30), (1.4, 0)], p_ + d * .25, d, 'hornbutton', 24, cap=False)
 
