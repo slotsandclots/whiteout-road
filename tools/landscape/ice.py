@@ -80,19 +80,21 @@ def icefall(n):
 
 
 def bank(n, landing):
-    p = Piece(n); X, Y = patch(-5, 5, -2.6, 3.0, .10); w = ss(3.4, 5, np.abs(X)); k = (1 - ss(1.9, 3.2, np.abs(X))) if landing else X * 0; s = Y + .45 * noise(X, 0, 0, .5, 61) * (1 - w) * (1 - k); natural = -.45 + 1.75 * ss(-1.5, 1.2, s) ** .8 + .10 * fbm(X, Y, 0, .9, 62, 3) * (1 - w); ramp = np.clip(.50 + (Y + 2.2) * .80 / 4.4, .1, 1.3) - .13; H = natural * (1 - k) + np.minimum(natural - .25, ramp - .34) * k; bare = np.maximum(ss(.72, .98, np.gradient(H, axis=1) / .10 + .35 * noise(X, Y, 0, 1.3, 63)) * (1 - k), 0); wet = ss(.25, -.05, H); sheet(p, X, Y, H, -99, 'soil', np.stack([np.clip(1 - bare - .3 * wet, 0, 1), X * 0 + 1, wet * .9], -1))
+    p = Piece(n); X, Y = patch(-5, 5, -2.6, 3.0, .10); w = ss(3.4, 5, np.abs(X)); k = (1 - ss(1.9, 3.2, np.abs(X))) if landing else X * 0; s = Y + .45 * noise(X, 0, 0, .5, 61) * (1 - w) * (1 - k); natural = -.45 + 1.75 * ss(-1.5, 1.2, s) ** .8 + .10 * fbm(X, Y, 0, .9, 62, 3) * (1 - w); ramp = np.clip(.50 + (Y + 2.2) * .80 / 4.4, .1, 1.3) - .13; H = natural * (1 - k) + np.minimum(natural - .25, ramp - .34) * k; bare = np.maximum(ss(.72, .98, np.gradient(H, axis=1) / .10 + .35 * noise(X, Y, 0, 1.3, 63) * (1 - w)) * (1 - k), 0); wet = ss(.25, -.05, H); sheet(p, X, Y, H, -99, 'soil', np.stack([np.clip(1 - bare - .3 * wet, 0, 1), X * 0 + 1, wet * .9], -1))
+    b = Block((-5, -2.58, -.62), (5, .3, .25), .06); wb = ss(3.4, 4.95, np.abs(b.X)); front = -2.12 + (.34 * noise(b.X, 0, 0, .55, 71) + .20 * fbm(b.X, b.Y, b.Z, 1.7, 72, 3)) * (1 - wb); b.piece('', np.maximum(smax(front - b.Y, b.Z + .10 - .05 * noise(b.X, b.Y, 0, .9, 73) * (1 - wb), .05), -(b.Z + .55)).astype(np.float32), 'ice', .05, .4, .1, 74, 7000, even=wb, into=p)      # ice along the shore, broken off at the water
+    p.add(np.concatenate([np.stack([X[:, -1], Y[:, -1], H[:, -1]], -1), np.stack([X[:, -1], Y[:, -1], H[:, -1] * 0 - .6], -1)]), quads(2, len(X))[:, ::-1], 'soil', np.tile((1, .9, 0), (2 * len(X), 1)), np.tile((0, 1, 0), (2 * len(X), 1)))      # closed at the back
     R = np.random.default_rng(64)
     for i in range(9):
         x, y = R.uniform(-4.2, 4.2), R.uniform(-1.8, -.5)
         if landing and abs(x) < 3.1: continue
         q = boulder('s', ((.42, .34, .27), (.60, .42, .34))[i % 2], 70 + i % 3, .045, 1600, skirt=False, snow=.10); q.move(turn('z', R.uniform(-15, 15))); p.join(q, shift((x, y, float(np.interp(y, Y[0], H[int((x + 5) / .1)])) + .05)))
     if landing:
-        for i in range(17): y = -2.2 + 4.4 * i / 16; z = .50 + (y + 2.2) * .80 / 4.4; bar(p, (-2.5 + R.normal(0, .04), y, z), (2.5 + R.normal(0, .04), y + R.normal(0, .02), z), .24, .07, 'wood', edge=.01, seed=i, rough=.008, n=4)
+        for i in range(17): y = -2.2 + 4.4 * i / 16; z = .50 + (y + 2.2) * .80 / 4.4; bar(p, (-2.5 + R.normal(0, .04), y, z), (2.5 + R.normal(0, .04), y + R.normal(0, .02), z), .24, .07, 'wood', up=(0, -.179, .984), edge=.01, seed=i, rough=.008, n=4)
         for x in (-2.2, 0, 2.2): bar(p, (x, -2.35, .35), (x, 2.3, 1.20), .20, .20, 'wood', edge=.015, seed=int(x + 9))
         for x in (-2.9, 2.9):
             for y, h in ((-2.1, 1.2), (-.3, 1.75)): tube(p, [(x, y, -.9), (x + .02, y, .9), (x + .02, y, h)], [.13, .125, .12], 'wood', 12, .08, True, .75, 0, .7)
             tube(p, [(x, -.3 + .19 * math.cos(a), 1.35 + .02 * math.sin(a * 3)) if False else (x + .02 + .15 * math.cos(a), -.3 + .15 * math.sin(a), 1.35) for a in np.linspace(0, 6.283, 13)], .02, 'rust', 6, .012, False); tube(p, [(x + .02, -.43, 1.35), (x + .02, -.53, 1.33), (x + .02, -.53, 1.25), (x + .02, -.43, 1.27)], .014, 'rust', 5)
-        X, Y = patch(-2.5, 2.5, -2.1, 2.2, .05); lane = np.abs(np.abs(X) - .8) + .22 * noise(X, Y, 0, .9, 65) + .07 * noise(X, Y, 0, 4, 66); T = .54 + (Y + 2.2) * .80 / 4.4; sheet(p, X, Y, T + (.095 * np.sqrt(np.clip((lane - .20) / .20, 0, 1)) * (1 + .25 * noise(X, Y, 0, 1.7, 67)) - .03 * ss(.22, .14, lane)) * ss(0, .22, np.minimum(2.47 - np.abs(X), np.minimum(Y + 2.1, 2.2 - Y)) + .05 * noise(X, Y, 0, 2.6, 68)) - .016, -99)
+        X, Y = patch(-2.5, 2.5, -2.1, 2.2, .05); lane = np.abs(np.abs(X) - .8) + .22 * noise(X, Y, 0, .9, 65) + .07 * noise(X, Y, 0, 4, 66); T = .54 + (Y + 2.2) * .80 / 4.4; sheet(p, X, Y, T + (.095 * np.sqrt(np.clip((lane - .20) / .16, 0, 1)) * (1 + .25 * noise(X, Y, 0, 1.7, 67)) - .03 * ss(.22, .14, lane)) * np.sqrt(np.clip((np.minimum(2.47 - np.abs(X), np.minimum(Y + 2.1, 2.2 - Y)) + .05 * noise(X, Y, 0, 2.6, 68)) / .13, 0, 1)) * ss(0, .035, np.minimum(2.5 - np.abs(X), np.minimum(Y + 2.1, 2.2 - Y))) - .018, -99)
     return p
 
 

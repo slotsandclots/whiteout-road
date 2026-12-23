@@ -83,12 +83,12 @@ def tube(p, P, r, mat, k=8, snow=0.0, cap=True, dark=1.0, rust=0.0, plaster=0.0,
             f = np.array([(0, i + 1, i + 2) for i in range(k)])[:, ::s]; p.add(np.vstack([P[e], V[e]]), f, 'wood' if mat in ('bark', 'birch') else mat, np.tile((0, dark * .85, rust), (k + 2, 1)), np.tile(T[e] * s, (k + 2, 1)))
 
 
-def sheet(p, X, Y, H, low=-.12, mat='snow', col=(1, 1, 0), tris=0, dive=6):
+def sheet(p, X, Y, H, low=-.12, mat='snow', col=(1, 1, 0), tris=0, dive=6, agg=5):
     """snow as a height over the ground. Its rim dives under the ground, so that uneven ground shows no edge; what is below `low` is left out"""
     if low > -9: H = np.where(H < 0, H * dive, H); low = -.22
     a, b = X.shape; V = np.stack([X, Y, np.maximum(H, low)], -1).reshape(-1, 3); F = quads(a, b); h = H.ravel(); F = F[(h[F] > low).any(1)]; i, F = np.unique(F, return_inverse=True); V, F, c = V[i], F.reshape(-1, 3), np.broadcast_to(col, (a * b, 3))[i] if np.ndim(col) < 3 else np.reshape(col, (-1, 3))[i]
     if tris and len(F) > tris:
-        import fast_simplification as fs; from scipy.spatial import cKDTree; W, F = fs.simplify(V.astype(np.float32), F.astype(np.int32), 1 - tris / len(F), agg=5); c = c[cKDTree(V).query(W)[1]]; V = W
+        import fast_simplification as fs; from scipy.spatial import cKDTree; W, F = fs.simplify(V.astype(np.float32), F.astype(np.int32), 1 - tris / len(F), agg=agg); c = c[cKDTree(V).query(W)[1]]; V = W
     p.add(V, F, mat, c)
 def patch(x0, x1, y0, y1, step): return np.meshgrid(np.linspace(x0, x1, max(3, round((x1 - x0) / step) + 1)), np.linspace(y0, y1, max(3, round((y1 - y0) / step) + 1)), indexing='ij')
 
