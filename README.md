@@ -1,7 +1,7 @@
 # Whiteout Road
 
 A solo, choice-driven winter survival game. An evacuation bus crashes in a blizzard; you take a car
-and whoever fits, and drive three days for the ferry at Port Ansel. You click through events, make
+and whoever fits, and drive five nights for the ferry at Port Ansel. You click through events, make
 hard calls, and watch what they cost. Everyone you leave behind is counted in the ledger at the end.
 
 This repository holds the first playable demo: six openings (The Wreck, and five that unlock), a branching map drawn anew every run (8 stops from 32 places, three road layouts),
@@ -24,12 +24,13 @@ epilogues, five ways to fail, and one bad arrival.
 - `companions.json`: six companions. Each has a skill, a flaw, a look line for the bus, an ask line at the car, ledger lines, and epilogues (first one whose `if` passes is played).
 - `opening_wreck.json`: the crash cinematic, the salvage options (5 actions; the bus lurches after 3), the boarding rules and the last look.
 - `map.json`: nodes (type, day, fuel cost, camp options, map position) and edges. `places` on a node: other places that can stand there, each with its own name, type, camps, desc and hint. `shapes`: other sets of edges. `sides`: the second stop of a day. See Replaying.
-- `events.json`, `events_more.json`: every event; the second file is added after the first. `deck` is `stop`, `road`, `night` or `special`.
+- `events.json`, `events_more.json`, `events_call.json`, `events_stops.json`: every written event, added in that order. `parts.json`: what the game builds more events from (`docs/roguelike.md`). `deck` is `stop`, `road`, `night` or `special`.
 - `scavenge.json`: hands-on scavenging. The light timer (base, weather, scout bonus), carry limit, the cost of being late, what each kind of site holds (`pickups` range and `loot` weights), what each skill adds, the rare items, how far from the car the better finds sit, and the look of each pickup.
 - `moves.json`: how the survivors get out of the bus, as key poses over time (`WRPoseAnim` plays them).
 - `radio_lines.json`: the voice on the bus radio in the opening: words, and seconds after the crash. Voices are made with `tools/radio`.
 - `wreck_people.json`: which body, clothes and hair each person has in the realistic wreck scene.
 - `scenes.json`, `crew_people.json`: the realistic night camp, roadside stop and drive, and the people met later. See `docs/scenes.md`.
+- `supplies.json`: what the car carries, shown on it: tins, bottles and cans that thin out as the stock runs down. See `docs/supplies.md`.
 - `unlocks.json`: which opening is there from the start, what unlocks the others, their line on the start screen, how each result is worded in the run history.
 - `ending.json`: arrival text, ledger, the player's closing lines, the bad arrival, and the fail endings.
 
@@ -44,7 +45,7 @@ effect  { op, who?, res?, n?, item?, flag?, kind?, line?, name?, text?, ending? 
 
 Every object type uses a fixed set of keys, so each maps to one struct.
 
-- Conditions (`if`, `requires`): `skill`, `flaw`, `noFlaw`, `scavSkill`, `scavFlaw`, `noScavFlaw`, `actorFlaw`, `noActorFlaw`, `item`, `res`, `minScav`, `minCompanions`, `maxCompanions`, `minWatch`, `maxWatch`, `camp`, `weather`, `moraleMax`, `flag`, `noFlag`, `nodeType`, `ledgerMax`, and the per-person `bondMin`, `bondMax`, `pflagMin`.
+- Conditions (`if`, `requires`): `skill`, `flaw`, `noFlaw`, `scavSkill`, `scavFlaw`, `noScavFlaw`, `actorFlaw`, `noActorFlaw`, `noActorSkill`, `item`, `res`, `minScav`, `minCompanions`, `maxCompanions`, `minWatch`, `maxWatch`, `camp`, `weather`, `moraleMax`, `flag`, `noFlag`, `nodeType`, `ledgerMax`, and the per-person `bondMin`, `bondMax`, `pflagMin`.
 - Selectors (`who`, `actor`): `actor`, `other`, `random`, `player`, `all`, `everyone`, `guard`, `watcher`, `lowBond`, `highBond`, `flaw:x`, `skill:x`, `scavFlaw:x`, `id:x`. `a|b` means the first that resolves.
 - Effect ops: `res`, `loseHalf`, `fuelToCost`, `item`, `bond`, `morale`, `hurt`, `heal`, `tired`, `hunger`, `kill`, `ledger`, `ledgerAmend`, `flag`, `pflag`, `car`, `fail`.
 - Text tokens: `{actor}`, `{other}`, `{random}`, `{medic}`, `{dead}`, `{place}`, `{day}`, `{names}`, and the grammar tokens `{s}`, `{es}`, `{ies}`, `{is}`, `{has}`, `{they}`, `{their}`, `{them}`, which switch to second person when the actor is the player.
@@ -87,7 +88,7 @@ One file each: `data/opening_<id>.json` (`wreck`, `avalanche`, `checkpoint`, `ho
 - `dilemma`: `{ title, text[], choices[] }`, the signature choice. A choice is `{ id, label, hint?, text, fx[] }` plus any of `car` (a car id), `frees` (list of crew ids), `lost` (`[{id, line}]`, straight to the ledger), `actions` (added to the salvage actions, may be negative), `load: false` (no random load), `cine`.
 - `loads`: `[{ id, text, fx }]`, one is picked at random when the car is shown.
 - `radio`: optional list of radio lines the opening's cinematic may play; the rules ignore it.
-- `salvage.timeUp`, `boarding.waiting` ("Still on the slope"), `survivors.next` (button), `survivors.title`, `salvage.title`: wording that differs from the wreck. `pinned` on somebody with `needsFreed`: what is heard when they are left trapped.
+- `salvage.timeUp`, `boarding.waiting` ("Still on the slope"), `survivors.next` (button), `survivors.title`, `salvage.title`: wording that differs from the wreck. `pinned` on somebody with `needsFreed`: what is heard when they are left trapped. `refused` on a companion: what they answer when you say there is no room; `@other` in it is the first person already in the car.
 
 ### Unlocking and the profile
 
@@ -102,7 +103,7 @@ of finished runs whatever happened, so nobody gets stuck.
 | Hospital | a companion dies of sickness | 4 runs |
 | Funeral | you reach the coast with nobody else in the car | 5 runs |
 
-In `unlocks.json`, `when` compares totals over all finished runs (`runs`, `arrived`, `alone`, `fever`, `emptyTank`, `saved`, `ledger`), `after` is the number of runs.
+In `unlocks.json`, `when` compares totals over all finished runs (`runs`, `arrived`, `alone`, `fever`, `emptyTank`, `saved`, `ledger`, `walked`, `woken`, `stranded`, `pages`), `after` is the number of runs.
 `reference/profile.js` is the tested version of these rules; `node reference/career.js` plays whole careers and shows how many runs each opening takes.
 
 The game opens on a start screen: the openings, a random one ("Let the road decide", which prefers the ones you have played least and never repeats the last), and your past runs.
@@ -113,6 +114,7 @@ A run is recorded when it ends; leaving one halfway records nothing.
 
 A run draws about 11 events, two or three of them at a second stop. These things keep runs apart; they are in `reference/engine.js` and `WRGame.cpp`.
 
+- **The roguelike test.** With `gen` in `map.json` the map below is replaced by one made for the run, and much else changes: `docs/roguelike.md`.
 - **The map.** Each stop is one of four places, and the roads between them one of three layouts, drawn from the seed with its own random numbers (`mapOf`, `DrawMap`). A place keeps the day, fuel cost, position and id of its stop, so events and the debug menu still use the ids in `map.json`.
 - **What you saw lately.** The profile keeps the events of each run. An event of the last run keeps 8% of its chance, then 20, 40, 60 and 80%; one never seen gets 1.5 times its chance (`config.json`, `fresh`). Events that lead to an ending the player has not seen get another 1.5 times (`leadBoost`, `leads`: event, then its endings); the start screen says how many endings have been found. Raids and wolves keep at least 60%, so a second run is not a safer one. Events that answer something you did in this run are never held back. `alike` lists scenes built on the same idea (counting heads) and how many of them one run may show. A run started with `-WRSeed=` ignores the history, so a seed gives the same run every time.
 
@@ -124,7 +126,7 @@ An event must also work for a player with nobody left: use `{ "if": { "maxCompan
 ## The loop
 
 1. **Opening.** Crash, survivors, a random car, 5 salvage actions, then survivors come to the car one at a time.
-2. **Each of 3 days.** Dawn report (starvation, untreated wounds, desertion, mutiny, weather). Morning: treat, repair, hand out rations. Road: pick the next stop, pay fuel, one road event. Stop: send up to two scavengers, one stop event, then walk the site yourself. Before dark: one more place, if you want it. Night: pick a camp, set the watch, one night event.
+2. **Each of 5 days.** Dawn report (starvation, untreated wounds, desertion, mutiny, weather). Morning: treat, repair, hand out rations. Road: pick the next stop, pay fuel, one road event. Stop: send up to two scavengers, one stop event, then walk the site yourself. Before dark: one more place, if you want it. Night: pick a camp, set the watch, one night event.
 3. **Day 4.** The last leg to the coast, then the arrival, the ledger and the epilogues.
 
 ### Scavenging on foot
@@ -147,8 +149,9 @@ Runs end early by starvation, an empty tank, a raid, untreated wounds, or the cr
 | `GenerateVoices.bat` | Makes the voice files that are not there yet with an offline voice tool (see `tools/README.md`, `THIRD_PARTY.md`). Casting is `data/voices.json`. |
 | `FindArt.bat` | Lists the MetaHumans and Megascans assets on this machine and matches them to `data/art.json`. `FindArt.bat write` fills the empty slots. See `ART.md`. |
 
-The whole game is C++; there are no Blueprint or map assets. The world is built from the engine's basic shapes when the game starts.
-Real art (MetaHumans, Megascans) is optional and local only: it is not in this repository. See `ART.md`.
+The game itself is C++, and today it has no map or Blueprint assets: every place is put together when the game starts, from `data/scenes.json`
+and our own and Epic's models. A first real map, the camp fire, is planned in `docs/map-trial.md`.
+Most models are not in this repository, because Epic's content may not be shared here. Without them the game still runs, with simple stand-in shapes. See `ART.md`.
 
 ### Cinematics
 
@@ -208,6 +211,7 @@ Any `-WR...` flag skips the start screen; `-WRMenu` shows it anyway. Runs that p
 | `WRWreck.cpp` | The realistic wreck scene: bus, road, snow, people, light, the crash, and getting out. |
 | `WRScenes.cpp` | The realistic scenes, built from `data/scenes.json`. |
 | `WRBuildings.cpp` | The houses in those scenes. |
+| `WRRender.cpp` | The new picture (sky light, bounced light, surfaces, tone), off by default. See `docs/rendering.md`. |
 | `WRStaging.cpp` | Where people stand, sit or lie in them, how they turn, and which place a screen shows. |
 | `WRIntro.cpp` | Plays an acted intro written as data, `data/intro_<opening>.json`. See `docs/intro-format.md`. |
 | `WRPoseAnim` | Movement in code: standing, breathing, and the movements of `data/moves.json`. |

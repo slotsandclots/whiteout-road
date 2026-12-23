@@ -6,13 +6,13 @@ namespace
 	/** Where one of these nights is acted: 1 at a fire, 2 in the room, 3 in the car. 0: none of them. */
 	int32 MoNight(const FString& Id)
 	{
-		static const TCHAR* AtFire[] = { TEXT("n_who"), TEXT("n_tooth"), TEXT("n_trees"), TEXT("n_dog"), TEXT("n_midwife"), TEXT("n_cell"), TEXT("n_ringing"), TEXT("n_ellen"), TEXT("n_awake"), TEXT("n_birthday"), TEXT("n_otherfire") };
+		static const TCHAR* AtFire[] = { TEXT("n_who"), TEXT("n_tooth"), TEXT("n_trees"), TEXT("n_dog"), TEXT("n_midwife"), TEXT("n_cell"), TEXT("n_ringing"), TEXT("n_ellen"), TEXT("n_awake"), TEXT("n_birthday"), TEXT("n_otherfire"), TEXT("h_walk"), TEXT("n_left") };
 		static const TCHAR* InRoom[] = { TEXT("n_above"), TEXT("n_chimney"), TEXT("n_chair") };
 		static const TCHAR* InCar[] = { TEXT("n_buried"), TEXT("n_keys"), TEXT("n_exhaust") };
 		for (const TCHAR* X : AtFire) { if (Id == X) { return 1; } }
 		for (const TCHAR* X : InRoom) { if (Id == X) { return 2; } }
 		for (const TCHAR* X : InCar) { if (Id == X) { return 3; } }
-		return 0;
+		return Id == TEXT("h_seat") || Id == TEXT("x_found") ? 4 : 0; // beside the car
 	}
 }
 
@@ -215,6 +215,44 @@ struct FWRNight
 	void Birthday(const FString& ChoiceId, const FString& Text);
 	void Fumes(const FString& ChoiceId, const FString& Text);
 	void OtherFire(const FString& ChoiceId, const FString& Text);
+	// WRSleeper.inl
+	FVector Path(double Far, double Aside, double Z = 0.) const;
+	FVector Watch0() const { return At(146, 150); }
+	USceneComponent* Boots(const FVector& Where, float Yaw);
+	void Sleepers(float T, const FString& Walker);
+	void Others(float T);
+	FMoPlayer* Called(const FString& Id);
+	void Choice(float T, bool bKeep);
+	void WalkIntro();
+	void WalkOutcome(const FString& How);
+	/** Beside the car, on the side where the others are: X ahead, Y out from the middle of the car. */
+	double SeatSide = 1.;
+	FVector G(double X, double Y, double Z = 0.) const { return W(X, SeatSide * Y, Z); }
+	FVector Waits(const FString& Id) const;
+	float GYaw(const FVector& A, const FVector& B) const { return (float)MoYaw(MoFlat(A), MoFlat(B)); }
+	FMoPlayer* InSeat(const FString& Id, int32 Place, float T);
+	/** Put(), for somebody who sat in the car until then. */
+	FMoPlayer* OnFoot(const FString& Id, float T, const FVector& Place, float Yaw, const TCHAR* Act = nullptr);
+	static const TCHAR* Rests(const FString& Id);
+	void Outside(float T, const FString& But = FString());
+	void SeatPicture(float T, bool bKeep);
+	void SeatFace(const FString& Id, float T, const FVector& At_, float FOV);
+	void SeatPage(const FString& How);
+	void SeatGone();
+	/** Whoever was in this scene before the choice and has left the party by it. */
+	FString Lost0(const FString& But) const;
+	FVector Edge() const { return Woods(262, -6); }
+	void Circle(float T, const FString& But = FString());
+	FMoPlayer* Comes(float T, const FVector& Where, float Yaw, const TCHAR* Act = nullptr);
+	void BackPicture(float T, bool bKeep);
+	void BackFace(float T);
+	void BackIntro();
+	void BackOutcome(const FString& ChoiceId, const FString& Text);
+	/** The one in the field: how far along the road from the front of the car, and how far out from its middle. */
+	FVector F(double X, double Y, double Z = 0.) const { return W(Front + X, SeatSide * Y, Z); }
+	void FoundPicture(float T, bool bKeep);
+	void FoundIntro();
+	void FoundOutcome(const FString& ChoiceId, const FString& Text);
 	/** Away from the fire on the far side, where the trees are. */
 	FVector Woods(double Far, double Aside, double Z = 0.) const { const FVector W = FRotator(0, Base + 180.f, 0).RotateVector(FVector(1, 0, 0)), R(-W.Y, W.X, 0); return Fire + W * Far + R * Aside + FVector(0, 0, Z); }
 	/** The young couple's truck, where strangers come from. */
@@ -250,7 +288,11 @@ void AWRDirector::NightIntro(FWRSequence& S, const FString& EventId, const FVect
 	FWRMoment& M = *Moment;
 	S.Length = 12.f;
 	MoFade(S, 0.f, 0.9f, 1.f, 0.f);
-	if (EventId == TEXT("n_who"))
+	if (EventId == TEXT("h_seat")) { N.SeatPage(ActHow()); }
+	else if (EventId == TEXT("n_left")) { N.BackIntro(); }
+	else if (EventId == TEXT("x_found")) { N.FoundIntro(); }
+	else if (EventId == TEXT("h_walk")) { if (ActHow() == TEXT("missed")) { N.WalkOutcome(ActHow()); } else { N.WalkIntro(); } }
+	else if (EventId == TEXT("n_who"))
 	{
 		// everybody has lain down. Two of them have not
 		S.Name = TEXT("who would you leave");
@@ -352,7 +394,10 @@ void AWRDirector::NightOutcome(FWRSequence& S, const FString& EventId, const FVe
 	FWRNight N(*this, S, C, EventId);
 	MoFade(S, 0.f, 0.5f, 1.f, 0.f);
 	S.Length = 9.f;
-	if (EventId == TEXT("n_who")) { N.Who(ChoiceId, Text); }
+	if (EventId == TEXT("h_walk")) { N.WalkOutcome(ChoiceId); }
+	else if (EventId == TEXT("n_left")) { N.BackOutcome(ChoiceId, Text); }
+	else if (EventId == TEXT("x_found")) { N.FoundOutcome(ChoiceId, Text); }
+	else if (EventId == TEXT("n_who")) { N.Who(ChoiceId, Text); }
 	else if (EventId == TEXT("n_tooth")) { N.Tooth(ChoiceId, Text); }
 	else if (EventId == TEXT("n_trees")) { N.Trees(ChoiceId, Text); }
 	else if (EventId == TEXT("n_dog")) { N.Dog(ChoiceId, Text); }

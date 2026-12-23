@@ -15,6 +15,7 @@
 inline constexpr float WRPersonBounds = 6.f;
 
 class UStaticMesh;
+class UMaterial;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
@@ -27,6 +28,8 @@ class UMeshComponent;
 class USpotLightComponent;
 class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
+class USkyLightComponent;
+class UTextureCube;
 class ACameraActor;
 class SWRHud;
 class SWRDebug;
@@ -100,6 +103,8 @@ struct FWRSequence
 	TArray<FWRSeqCue> Cues;
 	TArray<FWRSeqSub> Subs;
 	TArray<FWRSeqFade> Fades;
+	/** The lines from this paragraph of the page on belong to a later picture: they wait until LateAt. */
+	int32 LateFrom = -1; float LateAt = 0.f;
 	/** Anything that has to be worked out every frame from the time in the sequence. */
 	TFunction<void(float)> Tick; /** Runs before the moves: what they are attached to has to be in its place first. */ TFunction<void(float)> Before;
 };
@@ -188,6 +193,8 @@ public:
 	const FWRProfile& GetProfile() const { return Profile; }
 	/** What the run that just ended unlocked. */
 	const TArray<FString>& GetNewlyUnlocked() const { return NewlyUnlocked; }
+	/** What the run just recorded added to the pools (unlocks.json, pools). */
+	const TArray<FString>& GetNewInPools() const { return NewInPools; }
 
 	// Hands-on scavenging: the player walks the site in first person.
 	/** Leaves the car and starts the walk. Only does something on a scavenge screen. */
@@ -230,6 +237,8 @@ public:
 	bool IsLeading() const { return LeadNow > 0; }
 	/** The paragraphs the page has to say now: the ones from the road, or the rest. */
 	TArray<FString> GetPageParas() const;
+	/** About how long these paragraphs of the page take to say, with the breaths between them. */
+	float SayLength(int32 From, int32 To);
 	void OnLeadSaid();
 	bool ConsumeTextShown() { const bool b = bTextShown; bTextShown = false; return b; }
 	/** The scene that spoke this text was skipped before it was all said: the page shows it to read. */
@@ -257,6 +266,7 @@ public:
 	void DebugOpening(const FString& Id, bool bIntro);
 	void DebugGo(const FString& Where);
 	void DebugEvent(const FString& Id);
+	void StageEvent(const FString& Id);
 	void DebugChanged();
 	const FString& GetPlace() const { return CurStage; }
 	bool HasPlaceLight() const { return SceneLooks.Contains(CurStage) && !bWalking && !bRealIntro; }
@@ -298,7 +308,7 @@ private:
 	FString SavePath;
 	/** The opening of the next run, and the set behind the menu. */
 	FString MenuOpening = TEXT("wreck");
-	TArray<FString> NewlyUnlocked;
+	TArray<FString> NewlyUnlocked, NewInPools;
 	bool bMenu = false, bSaveRuns = true, bRecorded = false;
 	void InitProfile();
 	void ShowMenuBackdrop();
@@ -335,6 +345,10 @@ private:
 	void ReportArt();
 	/** The asset art.json names for the slot, or null: then the caller builds the basic-shape stand-in. */
 	UObject* ArtAsset(const FString& Slot);
+	/** One of our own small things (data/props.json) that is on this machine: made at its real size, so never stretched. */
+	bool IsOwnProp(const FString& Slot);
+	/** The slots that data/props.json fills. */
+	TSet<FString> OwnSlots;
 	UStaticMeshComponent* PlaceArtMesh(USceneComponent* Parent, const FString& Slot, const FVector& Loc, const FRotator& Rot, float TargetSize, bool bByHeight);
 	bool DressFigure(USceneComponent* Figure, const FString& Slot);
 	void ApplyArtSurface(UStaticMeshComponent* Comp, const FString& Slot, float Tiling);
@@ -535,6 +549,11 @@ private:
 	struct FCarLamp { TWeakObjectPtr<UPointLightComponent> Light; float Base = 0.f; bool bCabin = false; bool bShadow = false; };
 	struct FEmber { TWeakObjectPtr<UStaticMeshComponent> Dot; FVector From; float Phase = 0.f, Life = 1.f; };
 	FWRJ ScenesData;
+	FWRJ SuppliesData;
+	bool bSuppliesLoaded = false;
+	/** What the supplies on the car were last built for: the car, its look and every count. */
+	FString SupplyKey;
+	UPROPERTY(Transient) TArray<TObjectPtr<USceneComponent>> SupplyParts;
 	TMap<FString, FSceneLook> SceneLooks;
 	TMap<FString, FString> OpeningStages;
 	TArray<TPair<FString, TObjectPtr<USkeletalMeshComponent>>> Bystanders;
@@ -713,6 +732,9 @@ private:
 	TSharedPtr<FWRSequence> BuildEnding();
 	/** The last picture of an acted ending is on the set. */
 	bool ShowsEnding() const;
+	/** An acted ending, or a page of the calling, has air of its own: how thick it is and how much it snows, on the page too. Below 0: the weather's. */
+	float AirFog = -1.f, AirSnow = 0.f;
+	static constexpr float DawnFog = 0.001f;
 	/** What the moment on the set belongs to is over: another event, or no ending any more. */
 	bool PropsAreOld() const;
 	/** The scene leaves the set, for what the page shows next. */
@@ -730,6 +752,17 @@ private:
 	USceneComponent* AddDog(const FVector& At, float Yaw, bool bLies = false);
 	/** Whose voice it is. */
 	FString VoiceOf;
+	/** Who the page on the screen happens to, when it is acted without being an event (FWRScreen::Act), and how it goes on: "" is the beginning. */
+	FString ActWho() const;
+	FString ActHow() const;
+	/** The boots of our own people are a part of their clothes that can be hidden; the feet are models of their own. Without those the boots stay on. */
+	void BareFeet(struct FMoPlayer& P, bool bOn);
+	void HideBoots(USkeletalMeshComponent* Base, bool bBare);
+	bool LeftBoots(USceneComponent* Under);
+	/** The dawn, WRDawn.cpp: the Sleeper's measures, one part of it, and the people on the ice in five groups. */
+	const FWRJ& ReadSleeper();
+	USceneComponent* SleeperPart(USceneComponent* Parent, const FString& Part, const FVector& Where);
+	TArray<USceneComponent*> AddCrowd(const FVector& On, int32 Many, float Near, float Far, float Wide, float Lane);
 	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);
 	void SwingDoor(FWRSequence& S, float Open, float Shut);
 	void EndMoment();
@@ -815,6 +848,7 @@ private:
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
 	FWRJ TalkData;
+	FWRJ SleeperData;
 	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false, bLine = false; float Hold = 0.f, Delay = 0.f; };
 	void PlayCue(const FSoundCue& Q);
 	/** What a cue has made of a loop, until the page changes. */
@@ -924,6 +958,34 @@ private:
 	TArray<TWeakObjectPtr<UStaticMeshComponent>> Plumes;
 	/** How deep the quiet of this event is (WRSound.cpp), and how far the lens is inside a house. */
 	float HushDepth = 1.f, LensIn = 0.f;
+	// the new picture (WRRender.cpp). Off unless the debug menu says so
+	float Pic(const TCHAR* Key, float Default) const;
+	void ApplyPicture();
+	bool CanBounce();
+	float PictureBlur() const;
+	float FlatLeft() const;
+	float MoonLeft() const;
+	void SoftenLight(ULightComponent* L) const;
+	void TickSoftLights(float Dt);
+	void TickPicture(float Dt, bool bRoom, const FLinearColor& Air);
+	void NoteCut(const FVector& Pos, const FRotator& Rot, float FOV);
+	void TickSurfaces();
+	void SetFinish(UStaticMeshComponent* C, const FString& Finish);
+	void Resurface(UStaticMeshComponent* C);
+	void ShowSurfaces(bool bShow);
+	void AuditMaterials() const;
+	UPROPERTY(Transient) TObjectPtr<USkyLightComponent> Sky;
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<UTextureCube>> Skies;
+	UPROPERTY(Transient) TObjectPtr<UMaterial> SurfaceMat;
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<UMaterialInstanceDynamic>> SurfaceMids;
+	bool bPicture = false, bBounceOn = false, bBounceTold = false, bSurfaceOn = false, bSurfaceReady = false, bSurfaceTold = false, bLastWalk = false, bLastFilm = false;
+	int32 PictureLevel = 0;
+	float LevelWas[4] = { 3.f, 3.f, 3.f, 100.f };
+	float FrameCap = -1.f, FrameCapWas = 0.f, SoftWait = 0.f, LastFOV = 0.f, SkyPart = 0.f;
+	double SurfaceAsk = 0.0, SurfaceFrom = 0.0;
+	FVector LastPos = FVector::ZeroVector;
+	FRotator LastRot = FRotator::ZeroRotator;
+
 	/** How far the wind has carried the air since the scene began, and how far the flakes have come down. */
 	FVector StormBlow = FVector::ZeroVector;
 	float StormFall = 0.f;
@@ -1055,6 +1117,10 @@ private:
 	void BuildStages();
 	void BuildFigures();
 	void BuildCar(const FString& CarId);
+	/** The stock, seen on the car: tins, bottles, cans, doses and parts (WRSupplies.cpp, data/supplies.json). */
+	void UpdateSupplies();
+	void ClearSupplies();
+	void BuildSupplyArea(USceneComponent* Parent, const FWRJ& Areas);
 	void BuildSnow();
 
 	void OnScreenChanged(bool bImmediate);

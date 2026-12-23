@@ -500,7 +500,7 @@ void UWRMoveAnim::Setup(UAnimSequence* InWalk, UAnimSequence* InIdle)
 {
 	Walk = InWalk; Idle = InIdle;
 	FWRMoveProxy& P = GetProxyOnGameThread<FWRMoveProxy>();
-	P.Walk = InWalk; P.Idle = InIdle;
+	P.Walk = InWalk; P.Idle = InIdle; P.LeftDown = -1.f;
 }
 
 void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, bool bM) const
@@ -624,6 +624,71 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 	Pose.NormalizeRotations();
 }
 
+/** The legs onto the places where the feet stand, and the turn that is on its way through the body. */
+void FWRMoveProxy::PoseFeet(FPoseContext& Output) const
+{
+	FCompactPose& Pose = Output.Pose;
+	const float W = FMath::Clamp(State.Feet, 0.f, 1.f);
+	const FCompactPoseBoneIndex Pelvis = PoseBone(Pose, TEXT("pelvis"));
+	if (W <= 0.01f || Pelvis.GetInt() == INDEX_NONE) { return; }
+	const auto RotX = [](float Deg) { return FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Deg)); };
+	const auto RotZ = [](float Deg) { return FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(Deg)); };
+	Turn(Output, TEXT("pelvis"), FVector::ZAxisVector, State.TurnHips * W);
+	Turn(Output, TEXT("spine_01"), FVector::ZAxisVector, (State.TurnChest * 0.3f - State.TurnHips) * W);
+	Turn(Output, TEXT("spine_01"), FVector::XAxisVector, -State.LeanOn * W);
+	Turn(Output, TEXT("spine_01"), FVector::YAxisVector, -State.LeanIn * W);
+	Turn(Output, TEXT("spine_03"), FVector::ZAxisVector, State.TurnChest * 0.7f * W);
+	Turn(Output, TEXT("neck_01"), FVector::ZAxisVector, (State.TurnHead - State.TurnChest) * 0.4f * W);
+	Turn(Output, TEXT("head"), FVector::ZAxisVector, (State.TurnHead - State.TurnChest) * 0.6f * W);
+	Turn(Output, TEXT("neck_01"), FVector::YAxisVector, State.LeanIn * 0.6f * W); // the eyes stay level
+
+	struct FLeg { FCompactPoseBoneIndex U = FCompactPoseBoneIndex(INDEX_NONE), L = U, H = U, Toe = U; FVector D0, E0, End; float Yaw = 0.f, Heel = 0.f; };
+	FLeg Legs[2];
+	const float K = RefOf(Pose, Pelvis).GetLocation().Z / 95.9f;
+	float Down = 0.f;
+	const FVector Shift = State.Sway * (K * W);
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const TCHAR* Side = s == 0 ? TEXT("_l") : TEXT("_r");
+		const auto Bone = [&](const TCHAR* Name) { return PoseBone(Pose, FName(*(FString(Name) + Side))); };
+		FLeg& G = Legs[s];
+		G.U = Bone(TEXT("thigh")); G.L = Bone(TEXT("calf")); G.H = Bone(TEXT("foot")); G.Toe = Bone(TEXT("ball"));
+		if (G.U.GetInt() == INDEX_NONE || G.L.GetInt() == INDEX_NONE || G.H.GetInt() == INDEX_NONE) { return; }
+		const FVector HR = RefOf(Pose, G.H).GetLocation(), LR = RefOf(Pose, G.L).GetLocation();
+		G.D0 = LR - RefOf(Pose, G.U).GetLocation(); G.E0 = HR - LR;
+		G.Yaw = State.FootYaw[s]; G.Heel = State.FootHeel[s];
+		// the foot comes up over its ball, and down on its heel: that point stays where it is
+		const FVector Ball = G.Toe.GetInt() != INDEX_NONE ? RefOf(Pose, G.Toe).GetLocation() - HR : FVector(0, 13.f * K, -6.f * K);
+		const FVector Pivot = G.Heel > 0.f ? FVector(0, Ball.Y, Ball.Z) : FVector(0, -5.f * K, -HR.Z);
+		const FVector Place(State.Foot[s].X, State.Foot[s].Y, HR.Z + State.Foot[s].Z);
+		G.End = FMath::Lerp(SpaceOf(Pose, G.H).GetLocation(), Place + RotZ(G.Yaw).RotateVector(Pivot - RotX(-G.Heel).RotateVector(Pivot)), W);
+		// if a leg is too short for that, the hips go down
+		const FVector From = SpaceOf(Pose, G.U).GetLocation() + Shift;
+		const float Long = (G.D0.Size() + G.E0.Size()) * 0.992f, Flat = (float)(G.End - From).Size2D();
+		Down = FMath::Max(Down, (float)(From.Z - G.End.Z) - FMath::Sqrt(FMath::Max(100.f, Long * Long - Flat * Flat)));
+	}
+	{
+		const FCompactPoseBoneIndex P = Pose.GetParentBoneIndex(Pelvis);
+		const FTransform Parent = P.GetInt() != INDEX_NONE ? SpaceOf(Pose, P) : FTransform::Identity;
+		Pose[Pelvis].SetTranslation(Parent.InverseTransformPosition(SpaceOf(Pose, Pelvis).GetLocation() + Shift - FVector(0, 0, FMath::Min(Down, 14.f * K))));
+	}
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const FLeg& G = Legs[s];
+		const FTransform UR = RefOf(Pose, G.U), LR = RefOf(Pose, G.L), HR = RefOf(Pose, G.H);
+		const FVector A = SpaceOf(Pose, G.U).GetLocation(), H0(-1, 0, 0);
+		const FQuat Foot = SpaceOf(Pose, G.H).GetRotation(), Toes = G.Toe.GetInt() != INDEX_NONE ? SpaceOf(Pose, G.Toe).GetRotation() : FQuat::Identity;
+		const FVector Pole = (A + G.End) * 0.5f + RotZ(0.6f * G.Yaw).RotateVector(FVector(s == 0 ? 3.f : -3.f, 60.f, 0)) * K;
+		FVector Mid, Tip, Hinge;
+		SolveLimb(A, G.D0.Size(), G.E0.Size(), G.End, Pole, 0.f, Mid, Tip, Hinge);
+		Aim(Pose, G.U, PairTurn(G.D0, H0, Mid - A, Hinge) * UR.GetRotation());
+		Aim(Pose, G.L, PairTurn(G.E0, H0, Tip - Mid, Hinge) * LR.GetRotation());
+		Aim(Pose, G.H, FQuat::Slerp(Foot, RotZ(G.Yaw) * RotX(-G.Heel) * HR.GetRotation(), W));
+		if (G.Toe.GetInt() != INDEX_NONE) { Aim(Pose, G.Toe, FQuat::Slerp(Toes, RotZ(G.Yaw) * RotX(-FMath::Min(0.f, G.Heel)) * RefOf(Pose, G.Toe).GetRotation(), W)); }
+	}
+	Pose.NormalizeRotations();
+}
+
 bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 {
 	Output.ResetToRefPose();
@@ -640,7 +705,23 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 		To.Pose.NormalizeRotations();
 	};
 	if (Idle) { Clip(Output, Idle, State.IdleTime); }
-	if (Walk && State.WalkWeight > 0.01f) { FPoseContext Other(Output); Other.ResetToRefPose(); Clip(Other, Walk, State.WalkTime); Mix(Output, Other, FMath::Min(1.f, State.WalkWeight)); }
+	if (Walk && State.Strides > 0 && LeftDown < 0.f)
+	{
+		// where in the walk the left foot is furthest ahead of the right one: there it comes down
+		float Most = -1.e6f;
+		LeftDown = 0.f;
+		FPoseContext Other(Output);
+		for (int32 i = 0; i < 24; ++i)
+		{
+			Other.ResetToRefPose();
+			Clip(Other, Walk, Walk->GetPlayLength() * i / 24.f);
+			const FCompactPoseBoneIndex L = PoseBone(Other.Pose, TEXT("foot_l")), R = PoseBone(Other.Pose, TEXT("foot_r"));
+			if (L.GetInt() == INDEX_NONE || R.GetInt() == INDEX_NONE) { break; }
+			const float Ahead = (float)(SpaceOf(Other.Pose, L).GetLocation().Y - SpaceOf(Other.Pose, R).GetLocation().Y);
+			if (Ahead > Most) { Most = Ahead; LeftDown = i / 24.f; }
+		}
+	}
+	if (Walk && State.WalkWeight > 0.01f) { FPoseContext Other(Output); Other.ResetToRefPose(); Clip(Other, Walk, State.Strides > 0 ? (FMath::Fmod(FMath::Max(0.f, State.WalkTime), (float)State.Strides) / State.Strides + LeftDown) * Walk->GetPlayLength() : State.WalkTime); Mix(Output, Other, FMath::Min(1.f, State.WalkWeight)); }
 	if (State.Unsteady > 0.f)
 	{
 		// hunched, swaying, the head heavy
@@ -662,6 +743,7 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 	};
 	if (State.Hold.IsValid()) { Over(State.Hold, (State.bHoldOnce ? FMath::Clamp(State.HoldTime, 0.f, State.Hold->Length) : FMath::Fmod(State.HoldTime, State.Hold->Length)), State.bHoldMirror, State.HoldWeight); }
 	Over(State.Move, State.MoveTime, State.bMirror, State.MoveWeight);
+	PoseFeet(Output);
 	if (FMath::Abs(State.LookYaw) > 0.5f)
 	{
 		const float Y = FMath::Clamp(State.LookYaw, -100.f, 100.f);
