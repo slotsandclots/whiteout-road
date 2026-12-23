@@ -1,7 +1,7 @@
 # Whiteout Road
 
 A solo, choice-driven winter survival game. An evacuation bus crashes in a blizzard; you take a car
-and whoever fits, and drive three days for the ferry at Port Ansel. You click through events, make
+and whoever fits, and drive five nights for the ferry at Port Ansel. You click through events, make
 hard calls, and watch what they cost. Everyone you leave behind is counted in the ledger at the end.
 
 This repository holds the first playable demo: six openings (The Wreck, and five that unlock), a branching map drawn anew every run (8 stops from 32 places, three road layouts),
@@ -126,7 +126,7 @@ An event must also work for a player with nobody left: use `{ "if": { "maxCompan
 ## The loop
 
 1. **Opening.** Crash, survivors, a random car, 5 salvage actions, then survivors come to the car one at a time.
-2. **Each of 3 days.** Dawn report (starvation, untreated wounds, desertion, mutiny, weather). Morning: treat, repair, hand out rations. Road: pick the next stop, pay fuel, one road event. Stop: send up to two scavengers, one stop event, then walk the site yourself. Before dark: one more place, if you want it. Night: pick a camp, set the watch, one night event.
+2. **Each of 5 days.** Dawn report (starvation, untreated wounds, desertion, mutiny, weather). Morning: treat, repair, hand out rations. Road: pick the next stop, pay fuel, one road event. Stop: send up to two scavengers, one stop event, then walk the site yourself. Before dark: one more place, if you want it. Night: pick a camp, set the watch, one night event.
 3. **Day 4.** The last leg to the coast, then the arrival, the ledger and the epilogues.
 
 ### Scavenging on foot

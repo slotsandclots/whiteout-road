@@ -62,6 +62,7 @@ function decide(g, style, r) {
       }
     }
     if (style === 'learned') { if (s.title.endsWith(': aside')) open.pop(); // no way back: it would go round for ever
+      drop('rider'); if (open.length === 1) return open[0].id; // changing the rider is free: it would go round for ever
       const table = learned[g.D.opening.id]; const key = c => s.title + '/' + c.id + '/' + Math.min(2, g.S.carCond); const score = c => { const t = table[key(c)]; return t ? t[0] / t[1] : 1; };
       const x = learning && r() < 0.2 ? any(open) : open.reduce((a, b) => (score(b) > score(a) ? b : a)); if (learning) learning.push(key(x)); return x.id;
     }
