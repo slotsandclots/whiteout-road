@@ -50,7 +50,9 @@ if __name__ == '__main__':
         fn, size, cam, gr, fit, tag = PROPS[name]; DIM = .85 if gr == 'snow' else 1
         if bk: bpy.ops.wm.open_mainfile(filepath=WORK + name + '_baked.blend'); o = bpy.data.objects[name]
         else: o = build(name)
-        co = np.array([v.co for v in o.data.vertices]); lo, hi = Vector(co.min(0)), Vector(co.max(0)); print(name, tris(o), 'tris', [round(x, 1) for x in lo], [round(x, 1) for x in hi], flush=True); ground(gr, max(hi - lo))
+        co = np.array([v.co for v in o.data.vertices]); lo, hi = Vector(co.min(0)), Vector(co.max(0)); print(name, tris(o), 'tris', [round(x, 1) for x in lo], [round(x, 1) for x in hi], flush=True); ground(gr, max(hi - lo)); drop = 0 if lo.z > -.6 else lo.z - (.15 if gr == 'snow' or lo.z > -14 else 12)      # what is held or hangs is seen above the floor
+        for q in bpy.data.objects:
+            if drop and q != o and q.type == 'MESH': q.location.z = drop
         for m in bpy.data.materials:
             if bk and m.name == 'M_prop': baked(m, name)
             else:

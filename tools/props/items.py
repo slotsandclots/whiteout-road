@@ -94,7 +94,7 @@ def table_radio():
     cyl((D / 2, -8, 6), (D / 2 + 1.4, -8, 6), .7, 'hose', 14, .1); tube([(D / 2 + 1, -8, 6), (D / 2 + 4, -8, 5), (D / 2 + 5, -4, .4), (D / 2 + 3, 8, .4), (D / 2 + 8, 16, .4)], .32, 'hose', 3, 8)
 
 
-stuff('phoneglass', (.010, .011, .013), .08, image='phonescreen', dirt=.05, var=0, smudge=.5, scratch=.25); stuff('phonebody', (.045, .048, .055), .3, .6, edge=((.3, .3, .3), .6, .3, 1), scratch=.5, dirt=.3)
+stuff('phoneglass', (.010, .011, .013), .08, dirt=.05, var=0, smudge=.5, scratch=.25); stuff('phonebody', (.045, .048, .055), .3, .6, edge=((.3, .3, .3), .6, .3, 1), scratch=.5, dirt=.3)
 LIT['screen'] = (.55, .70, .95); SHINE['screen'] = 2.2
 
 
@@ -151,7 +151,7 @@ def fuel_tarp():
     for i, (m, w) in enumerate((('canred', 'GASOLINE'), ('canolive', 'FUEL'), ('canred', 'GASOLINE'), ('canolive', 'FUEL'), ('canred', 'GASOLINE'))): q = jerry(m, w); lay(q, (.8 * sin(i * 3), -38 + i * 18.5, 0), (0, 0, 3 * sin(i * 2.1))); L += q
     k = .01; me = bpy.data.meshes.new('cols'); V = []; F = []
     for i in range(5):
-        y = -38 + i * 18.5; b = len(V); V += [(x, y + s * 7.6, z) for x, z in ((-16.8, 0), (16.8, 0), (16.8, 37), (12, 45.5), (-7, 45.5), (-16.8, 37)) for s in (1, -1)]; F += [(b + 2 * a, b + 2 * ((a + 1) % 6), b + 2 * ((a + 1) % 6) + 1, b + 2 * a + 1) for a in range(6)] + [tuple(b + 2 * a for a in range(6)), tuple(b + 2 * a + 1 for a in range(6))[::-1]]
+        y = -38 + i * 18.5; b = len(V); V += [(x, y + s * 7.6, z) for x, z in ((-16.8, 0), (16.8, 0), (16.8, 38), (12, 46), (-11, 46.5), (-17.4, 44.5)) for s in (1, -1)]; F += [(b + 2 * a, b + 2 * ((a + 1) % 6), b + 2 * ((a + 1) % 6) + 1, b + 2 * a + 1) for a in range(6)] + [tuple(b + 2 * a for a in range(6)), tuple(b + 2 * a + 1 for a in range(6))[::-1]]
     b = len(V); V += [(-120, -160, 0), (120, -160, 0), (120, 160, 0), (-120, 160, 0)]; F += [(b, b + 1, b + 2, b + 3)]; o = cloth_over([tuple(a * k for a in v) for v in V], F, (118, 140), (12, 10, 50), 58, 'tarpgreen', 1.7); 
 
 
@@ -217,9 +217,6 @@ def shotgun():
     extrude([(-2, 1.6), (4, .6), (10, .2), (12, 1.0), (12, 4.6), (9, 6.4), (6, 6.6), (-2, 6.4)], 4.0, 'gunblue', .5, .5); extrude([(6, 6.4), (12.6, 7.3), (13, 6.9), (9, 6.0)], .9, 'gunblue', .15, .2)
     for y in (-1.1, 1.1): extrude([(7.6, 5.6), (9.4, 5.8), (10.2, 8.2), (11.6, 9.0), (11.2, 9.7), (9.0, 8.9), (8.0, 7.2)], .7, 'steelbit', .12, .2, at=y); extrude([(6.0 + y * .8, .8), (6.9 + y * .8, .8), (6.6 + y * .8, -1.6), (5.6 + y * .8, -2.7), (5.2 + y * .8, -2.4), (6.0 + y * .8, -1.4)], .5, 'steelbit', .1, .12, at=y * .3)
     tube([(2.6, 0, .9), (3.4, 0, -3.2), (9.4, 0, -3.4), (12.4, 0, -.2)], .33, 'gunblue', 1.8, 10); stock_([(11, 5.0, .8, 1.9), (14, 4.4, -.4, 1.8), (18, 3.2, -1.6, 1.65), (26, 2.8, -3.4, 1.85), (38, 1.8, -7.8, 2.1), (48, .8, -11.4, 2.15), (49, .6, -11.6, 2.1)], 2, 'stock'); stock_([(49, .6, -11.6, 2.1), (49.6, .5, -11.6, 2.05)], 2, 'gunblue')
-    for i, (x, y) in enumerate(((-18, -11), (-12, -14))):
-        with made() as S: lathe([(0, 0), (1.12, 0), (1.12, .25), (1.0, .3), (1.0, 1.5)], (0, 0, 0), (1, 0, 0), 'brass', 28, cap=False); lathe([(.99, 1.5), (.98, 6.2), (.8, 6.5), (0, 6.4)], (0, 0, 0), (1, 0, 0), 'shellred', 28, cap=False)
-        lay(S, (x, y, -10.4), (0, 0, 30 + i * 70))
 
 
 stuff('keysteel', (.45, .44, .41), .3, 1, edge=((.62, .6, .56), .5, .2, 1), scratch=.6, dirt=.6, spots=((.12, .05, .02), .15)); stuff('keybrass', (.46, .31, .10), .32, 1, scratch=.6, dirt=.6, edge=((.68, .5, .22), .6, .2, 1)); stuff('fobtag', (.16, .035, .02), .4, image='fob', dirt=.5, scratch=.6)
