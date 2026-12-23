@@ -87,7 +87,7 @@ One file each: `data/opening_<id>.json` (`wreck`, `avalanche`, `checkpoint`, `ho
 - `dilemma`: `{ title, text[], choices[] }`, the signature choice. A choice is `{ id, label, hint?, text, fx[] }` plus any of `car` (a car id), `frees` (list of crew ids), `lost` (`[{id, line}]`, straight to the ledger), `actions` (added to the salvage actions, may be negative), `load: false` (no random load), `cine`.
 - `loads`: `[{ id, text, fx }]`, one is picked at random when the car is shown.
 - `radio`: optional list of radio lines the opening's cinematic may play; the rules ignore it.
-- `salvage.timeUp`, `boarding.waiting` ("Still on the slope"), `survivors.next` (button), `survivors.title`, `salvage.title`: wording that differs from the wreck. `pinned` on somebody with `needsFreed`: what is heard when they are left trapped.
+- `salvage.timeUp`, `boarding.waiting` ("Still on the slope"), `survivors.next` (button), `survivors.title`, `salvage.title`: wording that differs from the wreck. `pinned` on somebody with `needsFreed`: what is heard when they are left trapped. `refused` on a companion: what they answer when you say there is no room; `@other` in it is the first person already in the car.
 
 ### Unlocking and the profile
 

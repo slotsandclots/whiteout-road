@@ -522,23 +522,25 @@ class Game {
       const tctx = { inside: this.P(clash).short, outside: c.short };
       screen.choices = [{ id: 'keep', label: this.fmt(b.swapKeep, tctx) }, { id: 'swap', label: this.fmt(b.swapOut, tctx) }];
       return this.show(screen, ch => {
-        if (ch === 'swap') { S.party = S.party.filter(x => x !== clash); this.left.push(clash); return this.boardNext(this.seat(id)); }
+        if (ch === 'swap') { S.party = S.party.filter(x => x !== clash); this.left.push(clash); return this.boardNext([...this.refused(clash), ...this.seat(id)]); }
         this.left.push(id);
-        this.boardNext([]);
+        this.boardNext(this.refused(id));
       });
     }
     if (c.hasCase) {
       screen.choices = [{ id: 'take', label: b.caseChoice.take }, { id: 'leave', label: b.caseChoice.leave }, { id: 'refuse', label: b.caseChoice.refuse }];
       return this.show(screen, ch => {
-        if (ch === 'refuse') { this.left.push(id); return this.boardNext([]); }
+        if (ch === 'refuse') { this.left.push(id); return this.boardNext(this.refused(id)); }
         this.seat(id);
         if (ch === 'take') { S.items.case = true; S.flags.case = true; return this.boardNext(this.say(b.caseChoice.takeText)); }
         S.flags.caseLeft = true; this.P(id).bond -= 1; this.boardNext(this.say(b.caseChoice.leaveText));
       });
     }
     screen.choices = [{ id: 'board', label: b.board }, { id: 'refuse', label: b.refuse }];
-    this.show(screen, ch => { if (ch === 'board') return this.boardNext(this.seat(id)); this.left.push(id); this.boardNext([]); });
+    this.show(screen, ch => { if (ch === 'board') return this.boardNext(this.seat(id)); this.left.push(id); this.boardNext(this.refused(id)); });
   }
+  // what somebody says when you tell them there is no room; other is the first one who got in
+  refused(id) { const c = this.D.crew.find(x => x.id === id); return c.refused ? this.say(c.refused, { actor: id, own: id, other: this.S.party[0] || null }) : []; }
   // somebody gets in: some of them bring trouble with them (a fever, an old grudge)
   seat(id) {
     this.S.party.push(id);

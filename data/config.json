@@ -192,19 +192,22 @@
       {
         "under": 1000,
         "text": [
-          "@harbor_radio Port Ansel harbor. There's ice on the pilings this morning. The ferry's still running."
+          "@harbor_radio This is Port Ansel. The ferry's still here, and we'll wait for you as long as we can. Don't let anybody walk off alone. If somebody comes to your car at night, ask them if they're cold. If they say no, keep your doors locked. I know how that sounds.",
+          "@other|random Who wouldn't be cold in this?",
+          "@us I don't know. I don't want to find out.",
+          "@alone Who wouldn't be cold in this?"
         ]
       },
       {
         "under": 50,
         "text": [
-          "@harbor_radio Port Ansel harbor. The ice is out to the first buoy. She's keeping a lane open."
+          "@harbor_radio Port Ansel harbor. The ice is getting close, but the ferry can still get out. Keep coming."
         ]
       },
       {
         "under": 28,
         "text": [
-          "@harbor_radio Port Ansel harbor. The lane's closing up behind her now. If you're coming, come."
+          "@harbor_radio Port Ansel harbor. The harbor's almost frozen over. If you're coming, come now."
         ]
       }
     ]

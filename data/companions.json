@@ -8,10 +8,15 @@
     "skill": "mechanic",
     "flaw": "addict",
     "look": [
-      "@walt I'm down here. I'm all right. My legs are caught. Don't, don't worry about the bottle."
+      "@walt Hey! I'm still in here! The dash is on my legs. I can't get out!"
     ],
     "ask": [
-      "@walt Hear that? She's running rich. I can keep her going. That's what I'm good for."
+      "@walt You got me out of there. Let me do something for it. I can keep this engine running."
+    ],
+    "refused": [
+      "@walt You pulled me out of there. What did you do that for?",
+      "@you I couldn't let you go over with the bus.",
+      "@walt So you're leaving me here instead."
     ],
     "recalls": [
       "@walt Being cold, and somebody shouting. I've had worse first nights. I've had some I don't remember at all."
@@ -21,8 +26,8 @@
     "ledgerLeft": "Left at the bus.",
     "ledgerPinned": "Pinned behind the wheel when the bus went over.",
     "pinned": [
-      "@walt Hello? It's moving! Is somebody coming back for me?",
-      "@you That's Walt. He's still in there. It's going over. It's gone."
+      "@walt Hey! It's moving! Is somebody coming back for me? Hey!",
+      "@you Walt's still in there. It's going over. Walt!"
     ],
     "secret": {
       "find": [
@@ -96,10 +101,14 @@
     "skill": "medic",
     "flaw": "coward",
     "look": [
-      "@mara Hold this end of the bandage. It's my own arm, I can do it. Is anybody else bleeding? Say if you're bleeding."
+      "@mara We hear you, Walt! Don't try to move. I'm a nurse. Is anybody else hurt?"
     ],
     "ask": [
-      "@mara I'm a nurse. I'm useful. Just don't ask me to be brave. I used all of that up tonight."
+      "@mara I'm a nurse. If somebody gets hurt out there, you'll want me in this car."
+    ],
+    "refused": [
+      "@mara Then say it. Say you're leaving me here.",
+      "@you I'm leaving you here."
     ],
     "recalls": [
       "@mara Hands. Somebody had hold of me, and their hands were warm.",
@@ -181,10 +190,14 @@
     "skill": "scout",
     "flaw": "hothead",
     "look": [
-      "@dale I've been around the back. There's nobody else coming out of there. I looked, all right?"
+      "@dale We're all hurt. We can't stay here. We'll freeze before morning."
     ],
     "ask": [
-      "@dale I know this country. Every fire road between here and the water. How many seats is that?"
+      "@dale I know every road between here and the coast. You'll need that."
+    ],
+    "refused": [
+      "@dale You'll be lost by tomorrow. Then you'll wish you'd taken me.",
+      "@you Maybe."
     ],
     "recalls": [
       "@dale Looking for people. I looked everywhere.",
@@ -271,10 +284,17 @@
     "skill": "cook",
     "flaw": "frail",
     "look": [
-      "@irene Has anybody got a light? There's tins all over the floor. I'm finding them, I'm just doing it by feel."
+      "@irene There's food on that bus. I saw them load it."
     ],
     "ask": [
-      "@irene I've fed forty truckers out of one pot. I can make whatever you have last. That's not a cough. That's just the cold."
+      "@irene I've got a bad chest, and I won't lie to you about it. But I'm a cook. I can make a little food go a long way."
+    ],
+    "refused": [
+      "@irene It's all right, hon. Somebody younger should have it.",
+      "@you Irene, I'm sorry.",
+      "@irene Just go. Before I change my mind.",
+      "@other She won't last the night out there.",
+      "@us I know."
     ],
     "recalls": [
       "@irene Wanting to put something hot on. That's all I ever want. And then there you were, hon."
@@ -353,10 +373,18 @@
     "skill": "scrounger",
     "flaw": "glutton",
     "look": [
-      "@toby I can still fit through the gap. I got a flashlight out. Whose boot is this? I've got somebody's glasses."
+      "@toby I can go back in and get it. I'm small. I'll fit through the window."
     ],
     "ask": [
-      "@toby I don't take up much room. Sorry. That was my stomach."
+      "@toby Please. I'm fifteen. I don't know how to do this by myself."
+    ],
+    "refused": [
+      "@toby But there's a seat right there.",
+      "@you I know. I'm sorry.",
+      "@toby You're just going to leave me here?",
+      "@other He's fifteen. You can't do this.",
+      "@us Shut the door.",
+      "@alone I'm sorry."
     ],
     "recalls": [
       "@toby I was really hungry. And then I wasn't.",
@@ -448,10 +476,15 @@
     "skill": "negotiator",
     "flaw": "liar",
     "look": [
-      "@vivian I'm a doctor, please don't touch the case. No, a lawyer. Did I say doctor? Please don't touch the case."
+      "@vivian There's a car down there with its lights on. Who's in it?"
     ],
     "ask": [
-      "@vivian I can talk us through anything on that road. The case comes with me."
+      "@vivian I talk for a living. I can get you past people. But the case comes with me."
+    ],
+    "refused": [
+      "@vivian Everybody wants something. Tell me what you want.",
+      "@you There's no room.",
+      "@vivian Then you'd better hope I don't get to that harbor first."
     ],
     "recalls": [
       "@vivian Do you want what I remember, or what I said?",
