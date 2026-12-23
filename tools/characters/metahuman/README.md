@@ -59,17 +59,28 @@ Pictures and film: `docs/metahuman-test-2/`. Files: `/Game/MetaHumanTest` on Nob
 - Only a studio test. Not tried in a scene of the game, nor with the body walking.
 - The other five heads were only paired, not built.
 
-## Third test, 22 December: the shape, before Unreal
+## Third test, 22 December
 
 Noble on test 2: "Eyes and face are too big and wide respectively". Measured from the front, one eye was 24.2 % of the face width; the standard head has 19.0 %.
 `shape_toby.py` now starts from the standard MetaHuman head with a quarter of our Toby in it, not from our head (that one carried puffy cheeks and lumps along).
 Result against test 2: one eye is 20.0 % of the face width, the eye itself 22 % narrower, the face 6 % narrower at the eyes and 11 % at the jaw. (A first try left the width at the eyes unchanged.) Picture: `docs/metahuman-test-3/shape.jpg`.
 Our own head with the same corrections (eye 20.3 %, face 6 % narrower at the eyes) kept the puffy cheeks and was dropped after the grey picture.
 `match_head.py` also writes `OUT_mesh.json` (standard head and faces), so shapes can be drawn and measured in Blender without Unreal.
-Not done yet: hair, skin, rig and film. Unreal needs 9 to 18 GB; do not start it while another editor (Unity) is open.
 
-First look in Unreal: the shape is on `MH_Toby` and saved (test 2 without its rig is replaced; the finished test 2 build in `High/` is untouched). `docs/metahuman-test-3/work-in-progress.jpg` has the new shape with the old hair style, lighter hair and more redness.
-Still to change there: hair onto the forehead, softer brows, neck yellower than the face. Hair, eyebrows and their colour must be set on `get_preview_collection(c)` and written back with `on_edit_preview_collection(c)`. Set on `c.internal_collection`, the next edit puts the old hair back, and saving still says it worked (that happened here). Always read the name of the hair really worn. `wear_hair.py` does it; it runs inside the editor and reads `one.json` ([tag, style]).
-Memory: editor 8 GB with the character loaded, 11 to 12 GB with him in the photo scene. If another project holds port 8000, start with `-ModelContextProtocolPort=8017` and check the project name first.
-Hair tried: `WI_Hair_M_SideSweptFringe` is on Toby now, but too long, and Melanin .5 is blond; `Eyebrows_M_Natural` at .42 nearly vanishes. He read as a woman. Next: `WI_Hair_S_SideSweptFringe` at .74, eyebrows .85, less red cheeks. Not saved yet.
-Fitting a new style takes about 10 GB for a moment, more than was left beside a Unity job (stopped three times, 22:07 to 22:12). Photographing a fitted style takes 10.7 GB. Nothing is lost by a stop before the save.
+Age, guessed by fresh readers who saw one picture each: this shape read as 27 (front) and 19 (three-quarter). They named the long middle face, the strong nose, the heavy brows, the chin and the neck.
+`younger_toby.py` corrects those after `shape_toby.py`: shorter from the eyes to the chin, smaller nose with a lower bridge, flatter brow, smaller chin, slimmer neck. Eye size and face width stay as Noble approved them (one eye 20.1 % of the face width). With that and thinner brows, two new readers guessed 16 and 13, a boy both times. No further correction round was used on the shape.
+Pictures next to the Toby in the game: `docs/metahuman-test-3/compare.jpg`, camp light: `camp-night.jpg`, film with his voice: `toby-speaks.mp4`.
+
+What is saved on `MH_Toby`: hair `WI_Hair_S_SideSweptFringe` (melanin .70, redness .14, roughness .68), brows `WI_Eyebrows_S_FlatThin` (melanin .97, redness .08), face texture 27, joints-only rig. Texture 92 gave the yellow neck; the neck belongs to the face texture, the body texture index has no effect on it. The build in `/Game/MetaHumanTest/High` is this Toby; test 2 is replaced there. On its hair materials roughness is .62, Spec0 .2 and Spec1 .3, set after the build; a new build resets them.
+
+Traps:
+- Hair, brows and their colour must be set on `get_preview_collection(c)` and written back with `on_edit_preview_collection(c)`. Set on `c.internal_collection`, the next edit puts the old hair back, and saving still says it worked. Always read the name of the hair really worn. `wear_hair.py` shows how (it runs inside the editor and reads `one.json`: [tag, style]; its styles and colours are from an earlier try).
+- The face of the built character only moves in the editor when every skeletal part has `set_update_animation_in_editor(True)` and always ticks. The face alone is not enough. Check a lip bone (`FACIAL_C_LowerLipRotation`): `FACIAL_C_Jaw` does not move with this rig even when he speaks.
+- Memory: 8 GB with him loaded, 11 GB in the photo scene before the build, 17.4 GB for a moment during the full build. Windows could then promise only 0.8 GB more, so build with other editors closed.
+- If another project holds port 8000, start with `-ModelContextProtocolPort=8017` and check the project name first.
+- Hair tried and dropped: `M_SideSweptFringe` (too long, read as a woman). Brows dropped: `M_Natural` (too arched), `M_Dense` (too heavy).
+
+Movement, one fresh reviewer (sheets of single moments, not the film played): about 14, a boy, nothing broken in the face, 6 out of 10 for the face alone. Weakest: fear did not reach the eyes and forehead, half-closed lids looked sleepy and closed lids lack a clear lash line, the mouth stood open between the lines.
+`act_toby.py` (runs inside the editor) answers that with wider eyes, quicker full blinks, a mouth that closes in the pauses and even mouth corners. `toby-speaks.mp4` is that second version. It was looked at in twelve single moments and not reviewed again.
+Still weak: waxy skin, faint brows, grey temple, lower teeth look like one strip, hair reddish by firelight, no lash line on closed lids, and his present jacket (faceted hood, torn edges, does not move with the neck).
+Not tried: a scene of the game, his body and walking, playing the film with sound to judge lips against voice.
