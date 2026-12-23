@@ -155,12 +155,24 @@ POSE = {'asleep': dict(down=-440, lean=15, open=0., arm=-45), 'rising': dict(dow
 def pack(L): P = np.vstack([l[0] for l in L]); R = np.concatenate([l[1] for l in L]); S = np.concatenate([lengths(l[0]) for l in L]); return P, R, S, np.r_[0, np.cumsum([len(l[0]) for l in L])]
 
 
-def shape(n):
-    if n == 'Body': return biggest(*mesh(body, (-560, -690, -240), (560, 690, 900), 4., (*TRUNK, lengths(TRUNK[0]), *pack(ARMS))))
+def rough(n):
+    if n == 'Body': return biggest(*mesh(body, (-560, -690, -240), (560, 690, 900), 3., (*TRUNK, lengths(TRUNK[0]), *pack(ARMS))))
     if n == 'Head': return biggest(*mesh(head, (-170, -170, 530), (260, 170, 1005), 2., (*HOOD, lengths(HOOD[0]), HOLLOW)))
     if n == 'Arm': return biggest(*mesh(arm, (-800, -190, -60), (520, 260, 130), 2., pack(armlines())))
     if n in EYE: return eye()[EYE.index(n)]
     i = int(n[-1]) - 1; _, s, L, r = fingers()[i]; P, R = knuckles(L, r, (1, 2, 3)); return biggest(*mesh(finger, P.min(0) - 45, P.max(0) + 45, 1.3, (P, R, lengths(P), 7. + i)))
+
+
+# size of the marks, number of icicles, their length and how far the clusters lie apart
+FINE = {'Body': (1.5, 900, 46., 90.), 'Head': (.8, 160, 24., 40.), 'Arm': (.75, 700, 20., 45.), 'LidTop': (.17, 0, 0, 0), 'LidLow': (.17, 0, 0, 0), 'Socket': (.20, 0, 0, 0)}; FINGER = (.62, 130, 21., 26.)
+
+
+def shape(n):
+    V, F = rough(n)
+    if n == 'Eye': return dict(V=V, F=F)
+    s, count, long, clump = FINE.get(n, FINGER); seed = NAMES.index(n) + 1; V, F, A = detailed(V, F, s, seed, {'Head': .85}.get(n, .42) if n not in EYE else 9.); out = dict(V=V.astype(np.float32), F=F.astype(np.int32), A=A.astype(np.float32))
+    if count: out['IV'], out['IF'] = icicles(V, F, count, long, seed, clump, (lambda P: P[:, 2] > 60) if n == 'Body' else (lambda P: P[:, 2] > 18) if n == 'Arm' else None)
+    return out
 
 
 EYE = ('Eye', 'LidTop', 'LidLow', 'Socket'); NAMES = ['Body', 'Head'] + list(PIVOT) + ['Arm', *EYE]
@@ -172,12 +184,17 @@ def build(names):
     os.makedirs(WORK, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True)
     for n in NAMES:
         f = WORK + n + '.npz'
-        if n in names or not os.path.exists(f): V, F = shape(n); np.savez(f, V=V, F=F)
+        if n in names or not os.path.exists(f): np.savez(f, **shape(n))
         q = np.load(f); V, F = q['V'], q['F']; a, b, c = (V[F[:, i]] - V.mean(0) + (0, 0, 1e4 * (n in EYE)) for i in range(3)); out = np.einsum('ij,ij->', a, np.cross(b, c)) > 0        # the skin must face outwards, or Unreal does not draw it
         if not out: raise SystemExit(n + ' is inside out')
         at = PIVOT.get(n, tuple(EC) if n in ('Eye', *LIDS) else (0, 0, 0)); me = bpy.data.meshes.new(n); V = V - np.array(at); k = len(F)
         me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype(np.float32).ravel()); me.loops.add(k * 3); me.loops.foreach_set('vertex_index', F.astype(np.int32).ravel()); me.polygons.add(k); me.polygons.foreach_set('loop_start', np.arange(k) * 3)
-        me.update(calc_edges=True); me.validate(); me.shade_smooth(); o = bpy.data.objects.new(n, me); o.location = at; bpy.context.collection.objects.link(o); print(n, len(V), k, V.min(0).round(), V.max(0).round(), flush=True)
+        me.update(calc_edges=True); me.validate(); me.shade_smooth()
+        if 'A' in q: A = q['A']; [me.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', A[:, j].copy()) for j, k in enumerate(('snow', 'grown', 'crack'))]
+        if 'IV' in q: m2 = bpy.data.meshes.new(n + '_ice'); m2.from_pydata((q['IV'] - np.array(at)).tolist(), [], q['IF'].tolist()); m2.shade_smooth(); w = bpy.data.objects.new(n + '_ice', m2); bpy.context.collection.objects.link(w)
+        o = bpy.data.objects.new(n, me); o.location = at; bpy.context.collection.objects.link(o)
+        if 'IV' in q: w.parent = o        # the icicles hang on their part
+        print(n, len(V), k, V.min(0).round(), V.max(0).round(), flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=WORK + 'sleeper.blend', compress=False)
 
 

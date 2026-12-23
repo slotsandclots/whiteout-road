@@ -30,17 +30,19 @@ def grain(t, P, scale, detail=6, stretch=None):
     n = t.nodes.new('ShaderNodeTexNoise'); t.links.new(P, n.inputs['Vector']); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail; n.inputs['Roughness'].default_value = .6; return n.outputs[0]
 
 
-def hide(name='hide', s=1., snow=.5):
-    """s: size of its marks, 1 for the parts that are seen from 2 km; snow: how steep a slope still holds snow"""
-    m, t, b = tree(name); g = t.nodes.new('ShaderNodeNewGeometry'); P = node(t, 'TexCoord').outputs['Object']; up = node(t, 'Attribute', attribute_name='up').outputs['Fac']        # not the Normal of the geometry: that one turns over while baking
-    big, mid, fine = grain(t, P, .012 / max(s, .2)), grain(t, P, .07 / s), grain(t, P, .5 / s, 8); drip = grain(t, P, .10 / s, 5, (1, 1, .09)); v = t.nodes.new('ShaderNodeTexVoronoi'); t.links.new(P, v.inputs['Vector']); v.inputs['Scale'].default_value = .16 / s
-    c = blend(t, big, (.012, .019, .023), (.050, .058, .056)); edge = ramp(t, g.outputs['Pointiness'], .50, .56); deep = ramp(t, g.outputs['Pointiness'], .49, .43)
-    c = blend(t, math(t, 'MULTIPLY', edge, .55), c, (.125, .130, .115)); grown = math(t, 'MULTIPLY', ramp(t, big, .52, .62), ramp(t, v.outputs[0], .55, .25)); c = blend(t, math(t, 'MULTIPLY', grown, .75), c, (.27, .26, .22))
-    salt = math(t, 'MULTIPLY', ramp(t, drip, .56, .70), .5); c = blend(t, salt, c, (.30, .33, .35)); c = blend(t, deep, c, (.004, .006, .008))
-    lies = ramp(t, math(t, 'ADD', up, math(t, 'MULTIPLY', math(t, 'SUBTRACT', mid, .5), 1.1)), snow, snow + .16); c = blend(t, lies, c, (.74, .78, .84)); t.links.new(c, b.inputs['Base Color'])
-    t.links.new(value(t, lies, value(t, grown, value(t, fine, .22, .55), .8), .75), b.inputs['Roughness'])
-    h = math(t, 'ADD', math(t, 'MULTIPLY', mid, 3.5 * s), math(t, 'ADD', math(t, 'MULTIPLY', fine, .9 * s), math(t, 'MULTIPLY', drip, 1.6 * s))); h = math(t, 'SUBTRACT', h, math(t, 'MULTIPLY', math(t, 'MULTIPLY', v.outputs[0], grown), 2.2 * s)); n = node(t, 'Bump', i0=.9, i1=1., i3=h) if False else t.nodes.new('ShaderNodeBump')
-    n.inputs['Strength'].default_value = .8; n.inputs['Distance'].default_value = 1.; t.links.new(value(t, lies, h, math(t, 'MULTIPLY', mid, 2. * s)), n.inputs['Height']); t.links.new(n.outputs[0], b.inputs['Normal']); return m
+def hide(name='hide', s=1.):
+    """s: size of its marks, 1 for the parts that are seen from 2 km. Snow, growth and cracks come with the shape (field.weather)"""
+    m, t, b = tree(name); g = t.nodes.new('ShaderNodeNewGeometry'); P = node(t, 'TexCoord').outputs['Object']; snow, grown, crack = (node(t, 'Attribute', attribute_name=k).outputs['Fac'] for k in ('snow', 'grown', 'crack'))
+    big, mid, fine, dust = grain(t, P, .012 / max(s, .2)), grain(t, P, .09 / s, 9), grain(t, P, .55 / s, 10), grain(t, P, 2.6 / s, 6); drip = grain(t, P, .22 / s, 8, (1, 1, .07))
+    c = blend(t, ramp(t, mid, .35, .65), (.010, .015, .018), (.052, .058, .055)); c = blend(t, math(t, 'MULTIPLY', ramp(t, big, .45, .62), .6), c, (.048, .043, .036)); c = blend(t, math(t, 'MULTIPLY', ramp(t, fine, .48, .66), .55), c, (.105, .112, .105))
+    edge = ramp(t, g.outputs['Pointiness'], .51, .58); deep = ramp(t, g.outputs['Pointiness'], .49, .42); c = blend(t, math(t, 'MULTIPLY', edge, .5), c, (.15, .155, .14))
+    pale = blend(t, ramp(t, fine, .40, .62), (.17, .155, .12), (.42, .40, .34)); c = blend(t, ramp(t, grown, .06, .45), c, pale); salt = math(t, 'MULTIPLY', ramp(t, drip, .57, .68), .55); c = blend(t, salt, c, (.34, .38, .41))
+    c = blend(t, math(t, 'MAXIMUM', deep, math(t, 'MULTIPLY', crack, .85)), c, (.003, .005, .006)); white = blend(t, ramp(t, mid, .35, .7), (.60, .67, .76), (.80, .83, .87)); c = blend(t, ramp(t, math(t, 'ADD', snow, math(t, 'MULTIPLY', math(t, 'SUBTRACT', fine, .5), .7)), .35, .60), c, white); t.links.new(c, b.inputs['Base Color'])
+    t.links.new(value(t, ramp(t, snow, .35, .6), value(t, ramp(t, grown, .06, .45), value(t, fine, .18, .62), .8), .72), b.inputs['Roughness'])
+    h = math(t, 'ADD', math(t, 'MULTIPLY', fine, 1.3 * s), math(t, 'ADD', math(t, 'MULTIPLY', dust, .40 * s), math(t, 'MULTIPLY', drip, .5 * s))); n = t.nodes.new('ShaderNodeBump'); n.inputs['Strength'].default_value = .85; n.inputs['Distance'].default_value = 1.; t.links.new(value(t, snow, h, math(t, 'MULTIPLY', fine, .45 * s)), n.inputs['Height']); t.links.new(n.outputs[0], b.inputs['Normal']); return m
+
+
+def icicle(): m, t, b = tree('MI_Sleeper_Ice'); b.inputs['Base Color'].default_value = (.46, .60, .68, 1); b.inputs['Roughness'].default_value = .12; return m
 
 
 def eyeball():
@@ -78,7 +80,6 @@ def ice(water=0.):
 
 
 def dress(clay=False):
-    big, near = hide('hide'), hide('hide_arm', .55, .42); lid = hide('hide_eye', .10, 2.); ball = eyeball(); hood = hide('hide_head', 1., .72); c = globals()['clay']() if clay else None
+    lid, near, skin_, ball, ice_ = hide('hide_eye', .10), hide('hide_near', .5), hide('hide'), eyeball(), icicle(); c = globals()['clay']() if clay else None; own = {'Body': skin_, 'Eye': ball, 'LidTop': lid, 'LidLow': lid, 'Socket': lid}
     for o in D.objects:
-        if o.type == 'MESH':
-            n = [0.] * (3 * len(o.data.vertices)); o.data.vertices.foreach_get('normal', n); o.data.attributes.new('up', 'FLOAT', 'POINT').data.foreach_set('value', n[2::3]); o.data.materials.clear(); o.data.materials.append(c or {'Arm': near, 'Head': hood, 'Eye': ball, 'LidTop': lid, 'LidLow': lid, 'Socket': lid}.get(o.name, big))
+        if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(c or (ice_ if o.name.endswith('_ice') else own.get(o.name, near)))

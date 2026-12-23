@@ -10,20 +10,27 @@ from sleeper import WORK, NAMES, PIVOT, LIDS, LIGHT, LAMP, POSE, part, lidturn
 import skin
 OUT = WORK + 'out/the_sleeper/'; D = bpy.data
 SETS = {'Body': (['Body'], 4096), 'Hands': (['Head'] + list(PIVOT), 4096), 'Arm': (['Arm'], 4096), 'EyeBall': (['Eye'], 1024), 'EyeSkin': (['LidTop', 'LidLow', 'Socket'], 2048)}
-TRIS = {'Body': 90000, 'Head': 24000, 'Arm': 150000, 'Eye': 6000, 'LidTop': 14000, 'LidLow': 14000, 'Socket': 36000}        # a finger has 9000
-REACH = {'Body': 9, 'Hands': 4, 'Arm': 4, 'EyeBall': .4, 'EyeSkin': .7}        # how far the light mesh may lie from the fine one, metres
+TRIS = {'Body': 350000, 'Head': 110000, 'Arm': 260000, 'Eye': 12000, 'LidTop': 36000, 'LidLow': 36000, 'Socket': 90000}        # a finger has 40000
+REACH = {'Body': 4, 'Hands': 2, 'Arm': 2, 'EyeBall': .4, 'EyeSkin': .7}        # how far the light mesh may lie from the fine one, metres
 
 
 def act(*L): bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]
 
 
+def calm(o):
+    """smooths a mesh for the unwrapping, so that it falls into few large pieces; gives back its true points"""
+    n = len(o.data.vertices); V = np.empty(n * 3, np.float32); o.data.vertices.foreach_get('co', V); E = np.empty(len(o.data.edges) * 2, np.int32); o.data.edges.foreach_get('vertices', E); a, b = E.reshape(-1, 2).T; W = V.reshape(-1, 3).astype(float); c = np.maximum(1, np.bincount(a, minlength=n) + np.bincount(b, minlength=n))
+    for _ in range(60): W = np.stack([(np.bincount(a, W[b, k], n) + np.bincount(b, W[a, k], n)) / c for k in range(3)], 1)
+    o.data.vertices.foreach_set('co', W.astype(np.float32).ravel()); o.data.update(); return V
+
+
 def light():
     bpy.ops.wm.open_mainfile(filepath=WORK + 'sleeper.blend')
-    for o in list(D.objects):
-        o.data.materials.clear(); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, TRIS.get(o.name, 9000) / len(o.data.polygons)); act(o); bpy.ops.object.modifier_apply(modifier='d'); o.data.shade_smooth(); o.data.uv_layers.new(name='UVMap')
+    for o in [D.objects[n] for n in NAMES]:
+        o.data.materials.clear(); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, TRIS.get(o.name, 40000) / len(o.data.polygons)); act(o); bpy.ops.object.modifier_apply(modifier='d'); o.data.shade_smooth(); o.data.uv_layers.new(name='UVMap')
     for st, (names, size) in SETS.items():        # the parts of a set share one sheet
-        L = [D.objects[n] for n in names]; act(*L); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=.0012, area_weight=.4, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT'); print(st, [(o.name, len(o.data.polygons)) for o in L], flush=True)
+        L = [D.objects[n] for n in names]; true = [calm(o) for o in L]; act(*L); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=.0012, area_weight=.4, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT'); [(o.data.vertices.foreach_set('co', v), o.data.update()) for o, v in zip(L, true)]; print(st, [(o.name, len(o.data.polygons)) for o in L], flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=WORK + 'light.blend')
 
 
@@ -55,7 +62,7 @@ def bake(st):
 
 def export():
     from PIL import Image
-    shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT); bpy.ops.wm.open_mainfile(filepath=WORK + 'light.blend'); info = {'folder': '/Game/Own/TheSleeper', 'sets': list(SETS), 'meshes': {}}
+    shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT); bpy.ops.wm.open_mainfile(filepath=WORK + 'light.blend'); info = {'folder': '/Game/Own/TheSleeper', 'sets': list(SETS), 'meshes': {}}; ice = skin.icicle()
     for st, (names, size) in SETS.items():
         m, t, b = skin.tree('MI_Sleeper_' + st)
         for k in ('D', 'N', 'ORM'):
@@ -64,7 +71,10 @@ def export():
             elif k == 'N': n = t.nodes.new('ShaderNodeNormalMap'); t.links.new(q.outputs[0], n.inputs[1]); t.links.new(n.outputs[0], b.inputs['Normal'])
             else: c = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(q.outputs[0], c.inputs[0]); t.links.new(c.outputs[1], b.inputs['Roughness'])
         if st == 'EyeBall': b.inputs['Emission Strength'].default_value = .3
-        for n in names: o = D.objects[n]; o.data.materials.clear(); o.data.materials.append(m)
+        for n in names:
+            o = D.objects[n]; o.data.materials.clear(); o.data.materials.append(m); i = D.objects.get(n + '_ice')
+            for k in list(o.data.attributes.keys()): (o.data.attributes.remove(o.data.attributes[k]) if k in ('snow', 'grown', 'crack') else None)
+            if i: i.data.materials.append(ice); w = i.matrix_world.copy(); i.parent = None; i.matrix_world = w; i.data.uv_layers.new(name='UVMap'); act(o, i); bpy.ops.object.join()
     bpy.context.preferences.filepaths.use_relative_paths = True; bpy.ops.wm.save_as_mainfile(filepath=WORK + 'out/light_look.blend', compress=True); bpy.ops.file.make_paths_relative(); bpy.ops.wm.save_mainfile(compress=True)
     ue = lambda p: [round(p[0] * 100, 1), round(-p[1] * 100, 1), round(p[2] * 100, 1)]        # Blender's y is mirrored in Unreal
     for st, (names, _) in SETS.items():

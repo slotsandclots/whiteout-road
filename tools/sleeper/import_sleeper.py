@@ -34,9 +34,15 @@ def options():
     d.set_editor_property('normal_import_method', unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS); d.set_editor_property('combine_meshes', True); d.set_editor_property('auto_generate_collision', False); d.set_editor_property('generate_lightmap_u_vs', False); return o
 
 
-own = {st: material(st) for st in INFO['sets']}
+def ice():
+    p = DST + '/M_Sleeper_Ice'; m = lib.load_asset(p) if lib.does_asset_exist(p) else tools.create_asset('M_Sleeper_Ice', DST, unreal.Material, unreal.MaterialFactoryNew()); mel.delete_all_material_expressions(m)
+    c = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0); c.set_editor_property('constant', unreal.LinearColor(.46, .60, .68, 1)); mel.connect_material_property(c, '', P.MP_BASE_COLOR); r = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 200); r.set_editor_property('r', .12); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
+    m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); lib.save_loaded_asset(m); return m
+
+
+own = {st: material(st) for st in INFO['sets']}; frozen = ice()
 for name, part in INFO['meshes'].items():
-    mesh = task('SM_Sleeper_%s.fbx' % name, options()); mesh.set_material(0, own[part['set']]); n = mesh.get_editor_property('nanite_settings'); n.set_editor_property('enabled', True); mesh.set_editor_property('nanite_settings', n); lib.save_loaded_asset(mesh)
+    mesh = task('SM_Sleeper_%s.fbx' % name, options()); [mesh.set_material(i, frozen if 'Ice' in str(x.get_editor_property('material_slot_name')) else own[part['set']]) for i, x in enumerate(mesh.get_editor_property('static_materials'))]; n = mesh.get_editor_property('nanite_settings'); n.set_editor_property('enabled', True); mesh.set_editor_property('nanite_settings', n); lib.save_loaded_asset(mesh)
     b = mesh.get_bounding_box(); unreal.log('SLEEPER %s min %s max %s' % (name, b.min, b.max))
 # what glows between its hands: only gives off light. `Glow` 0 while it sleeps
 p = DST + '/M_Sleeper_Glow'; m = lib.load_asset(p) if lib.does_asset_exist(p) else tools.create_asset('M_Sleeper_Glow', DST, unreal.Material, unreal.MaterialFactoryNew()); mel.delete_all_material_expressions(m); m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)

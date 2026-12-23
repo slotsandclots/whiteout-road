@@ -101,3 +101,60 @@ def biggest(V, F):
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     _, l = connected_components(coo_matrix((np.ones(len(F) * 2), (np.r_[F[:, 0], F[:, 1]], np.r_[F[:, 1], F[:, 2]])), shape=(len(V),) * 2)); keep = l == np.bincount(l).argmax()
     new = np.cumsum(keep) - 1; return V[keep], new[F[keep[F[:, 0]]]]
+
+
+# ---- fine detail, laid on a finished shape
+def split(V, F):
+    """every triangle into four"""
+    E = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); key = E[:, 0].astype(np.int64) * len(V) + E[:, 1]; u, first, inv = np.unique(key, return_index=True, return_inverse=True); M = V[E[first]].mean(1); m = inv.reshape(3, -1) + len(V); a, b, c = F.T
+    return np.vstack([V, M]), np.vstack([np.c_[a, m[0], m[2]], np.c_[m[0], b, m[1]], np.c_[m[2], m[1], c], np.c_[m[0], m[1], m[2]]])
+
+
+def normals(V, F):
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; n = np.cross(b - a, c - a); N = np.stack([sum(np.bincount(F[:, i], n[:, k], len(V)) for i in range(3)) for k in range(3)], 1); return N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-12)
+
+
+@fast
+def shells(x, y, z):
+    """distance to the nearest shell and how big it is"""
+    i, j, k = int(np.floor(x)), int(np.floor(y)), int(np.floor(z)); best, size = 9., 0.
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            for c in (-1, 0, 1):
+                I, J, K = i + a, j + b, k + c; dx, dy, dz = I + .5 + .45 * _h(I, J, K) - x, J + .5 + .45 * _h(I + 91, J, K) - y, K + .5 + .45 * _h(I, J + 57, K) - z; d = np.sqrt(dx * dx + dy * dy + dz * dz)
+                if d < best: best = d; size = .5 + .5 * _h(I, J, K + 33)
+    return best, size
+
+
+@fast
+def step(a, b, x): t = min(1., max(0., (x - a) / (b - a))); return t * t * (3 - 2 * t)
+
+
+@nb.njit(parallel=True, cache=True, fastmath=True)
+def weather(V, N, s, seed, cut, W, A):
+    """s: size of the marks in metres, 1 for the body. cut: how steep a slope still holds snow. A: snow, growth, crack for every point"""
+    for i in nb.prange(len(V)):
+        x, y, z = V[i, 0] / s + seed * 31, V[i, 1] / s, V[i, 2] / s; wx, wy, wz = 6 * noise(x / 23, y / 23, z / 23), 6 * noise(x / 23 + 9, y / 23, z / 23), 6 * noise(x / 23, y / 23 + 5, z / 23)
+        snow = step(cut, cut + .20, N[i, 2] + .55 * fbm(x / 13, y / 13, z / 13, 4)); hide = 1 - snow
+        cr = max(0., 1 - abs(noise((x + wx) / 19, (y + wy) / 19, (z + wz) / 34)) * 7) ** 2; c2 = max(0., 1 - abs(noise((x - wx) / 7.5 + 4, (y + wy) / 7.5, (z + wz) / 11)) * 5) ** 2; crack = max(cr, .55 * c2)
+        rough = crag((x + wx) / 15, (y + wy) / 15, (z + wz) / 24, 6) - .45; g = step(.02, .22, fbm(x / 62 + 7, y / 62, z / 62, 3)); b, r = shells(x / 5.2, y / 5.2, z / 5.2); q = b / (.34 + .22 * r); dome = max(0., 1 - q * q) if q > .38 else .50 + .9 * q; dome *= g * (r > .25)        # little volcanoes, as barnacles are
+        wrinkle = abs(noise((x + 2 * wx) / 30, (y + 2 * wy) / 30, (z + wz) / 5.)) - .25
+        d = s * (hide * (3.4 * rough - 2.6 * crack + 1.9 * dome + 1.5 * wrinkle) + snow * (2.2 + .7 * fbm(x / 9, y / 9, z / 9, 3)))
+        for k in range(3): W[i, k] = V[i, k] + d * N[i, k]
+        A[i, 0], A[i, 1], A[i, 2] = snow, dome * hide, crack * hide
+
+
+def detailed(V, F, s, seed, cut=.42):
+    V, F = split(np.asarray(V, float), np.asarray(F)); W, A = np.empty_like(V), np.empty((len(V), 3)); weather(V, normals(V, F), s, float(seed), cut, W, A); return W, F, A
+
+
+def icicles(V, F, n, long, seed, clump, keep=None):
+    """five-sided spikes hanging under the overhangs, in clusters"""
+    rng = np.random.default_rng(seed); N = normals(V, F); ok = np.where(N[:, 2] < -.62)[0]; ok = ok[[noise(*(V[i] / clump + seed)) > .12 for i in ok]] if len(ok) < 60000 else (lambda c: c[[noise(*(V[i] / clump + seed)) > .12 for i in c]])(rng.choice(ok, 60000, False))
+    if keep is not None: ok = ok[keep(V[ok])]
+    P, T = [], []
+    for i in rng.choice(ok, min(n, len(ok)), False):
+        l = long * (.25 + rng.random() ** 2.2 * .75) * (.6 + .8 * max(0, noise(*(V[i] / clump + seed)))); r = l * rng.uniform(.045, .075); k = len(P); a = rng.random() * 6.28; b = V[i] + (0, 0, r * 1.5)
+        for h, w in ((0, 1.), (.35, .55)): P += [b + (w * r * np.cos(a + j * 1.2566), w * r * np.sin(a + j * 1.2566), -h * l) for j in range(5)]
+        P.append(b + (0, 0, -l)); T += [t for j in range(5) for t in ((k + j, k + 5 + j, k + (j + 1) % 5), (k + (j + 1) % 5, k + 5 + j, k + 5 + (j + 1) % 5), (k + 5 + j, k + 10, k + 5 + (j + 1) % 5))]
+    return np.array(P), np.array(T)

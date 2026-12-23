@@ -26,7 +26,7 @@ def stand(pose, far, turn=0., side=0.):
 
 
 def drop(*names):
-    for n in names: D.objects.remove(D.objects[n])
+    for n in names: [D.objects.remove(D.objects[k]) for k in (n + '_ice', n) if k in D.objects]
 
 
 def person():
