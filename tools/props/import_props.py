@@ -7,7 +7,7 @@ P = unreal.MaterialProperty; S = unreal.MaterialSamplerType; C = unreal.TextureC
 tools = unreal.AssetToolsHelpers.get_asset_tools(); lib = unreal.EditorAssetLibrary; mel = unreal.MaterialEditingLibrary
 # the same numbers as LIT, CLEAR and SHINE in base.py
 CLEAR = {'M_glass': ((.80, .88, .88), .14), 'M_water': ((.30, .42, .42), .32), 'M_seawater': ((.10, .19, .17), .62), 'M_amberglass': ((.55, .20, .03), .55), 'M_blueglass': ((.25, .45, .62), .40)}
-GLOW = {'M_flame': ((1, .45, .10), 25), 'M_glow': ((1, .22, .03), 7), 'M_led': ((.9, .03, .02), 12), 'M_ledgreen': ((.05, .9, .15), 12), 'M_bulb': ((1, .80, .50), 3)}
+GLOW = {'M_gasflame': ((.12, .32, 1.0), 6), 'M_flame': ((1, .45, .10), 25), 'M_glow': ((1, .22, .03), 7), 'M_led': ((.9, .03, .02), 12), 'M_ledgreen': ((.05, .9, .15), 12), 'M_bulb': ((1, .80, .50), 3)}
 
 
 def task(path, options=None):

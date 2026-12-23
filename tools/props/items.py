@@ -197,19 +197,25 @@ def stock_(P, w, m):
     k = len(X); return add(V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k - 1) for i in range(n)] + [list(range(n))[::-1], [(k - 1) * n + i for i in range(n)]], m)
 
 
-@prop('SM_Hunting_Rifle', 2048, cam=(76, 16), tag='rifle', fit=.80)
+def flat_():
+    """what was made standing on edge lies down on its side"""
+    O = list(bpy.data.objects); lay(O, rot=(90, 0, 0)); lay(O, (0, 0, -min(v.co.z for o in O for v in o.data.vertices)))
+
+
+@prop('SM_Hunting_Rifle', 2048, cam=(80, 50), tag='rifle', fit=.80)
 def rifle():
-    """a bolt action hunting rifle with a sling, standing on its belly for the picture: muzzle to -X, up is +Z, the grip at the origin"""
-    barrel(-76, -8, 0, 4.6, 1.35, .82, 'gunblue', .42); extrude([(-14, 3.6), (8.5, 3.6), (9.5, 4.6), (8.5, 6.1), (3, 6.0), (2.4, 5.4), (-4, 5.4), (-4.6, 6.2), (-14, 6.2)], 2.7, 'gunblue', .4, .3); cyl((-5, 0, 4.9), (11.5, 0, 4.9), .82, 'steelbit', 24, .15); cyl((6.5, 0, 4.9), (7.2, -4.4, 3.0), .38, 'steelbit', 14, .05); lathe([(.4, -.3), (.95, .2), (1.05, .8), (.8, 1.4), (0, 1.6)], (7.2, -4.4, 3.0), (.12, -.92, -.40), 'gunblue', 24, cap=False)
+    """a bolt action hunting rifle with a sling, lying on its left side, the bolt up: muzzle to -X, the sights to -Y"""
+    barrel(-76, -8, 0, 4.6, 1.35, .82, 'gunblue', .42); extrude([(-14, 3.6), (8.5, 3.6), (9.5, 4.6), (8.5, 6.1), (3, 6.0), (2.4, 5.4), (-4, 5.4), (-4.6, 6.2), (-14, 6.2)], 2.7, 'gunblue', .4, .3); cyl((-5, 0, 4.9), (11.5, 0, 4.9), .82, 'steelbit', 24, .15); cyl((6.5, 0, 4.9), (7.2, 4.4, 3.0), .38, 'steelbit', 14, .05); lathe([(.4, -.3), (.95, .2), (1.05, .8), (.8, 1.4), (0, 1.6)], (7.2, 4.4, 3.0), (.12, .92, -.40), 'gunblue', 24, cap=False)
     stock_([(-52, 3.6, 1.6, 1.0), (-50, 4.2, 1.0, 1.5), (-34, 4.3, -.2, 1.9), (-14, 4.2, -1.2, 2.3), (-2, 4.1, -1.3, 2.3), (6, 4.0, -.6, 2.0), (11, 3.4, -2.2, 1.75), (15, 2.6, -4.4, 1.7), (22, 2.6, -5.6, 1.9), (34, 1.8, -8.6, 2.1), (44, 1.0, -11.4, 2.15), (45, .8, -11.6, 2.1)], 2, 'stock'); stock_([(45, .8, -11.6, 2.1), (47, .5, -11.8, 2.05)], 2, 'hose')
     tube([(-1.5, 0, -1.2), (-.6, 0, -4.6), (4.6, 0, -4.8), (7.4, 0, -2.2)], .34, 'gunblue', 1.8, 10); extrude([(2.0, -.6), (3.0, -.6), (2.7, -2.4), (1.8, -3.9), (1.4, -3.7), (2.0, -2.2)], .6, 'steelbit', .12, .15); box((-5, 0, -1.4), (8, 2.2, .4), 'gunblue', .15)
     lathe([(1.5, 0), (1.95, .1), (1.95, 5), (1.35, 7), (1.3, 7.4), (1.3, 18), (1.75, 21), (1.8, 25.6), (1.5, 25.8)], (-13, 0, 9.6), (1, 0, 0), 'gunblue', 40, cap=False); lathe([(0, .5), (1.8, .5)], (-13, 0, 9.6), (1, 0, 0), 'blueglass', 32, cap=False); lathe([(0, 25.3), (1.6, 25.3)], (-13, 0, 9.6), (1, 0, 0), 'blueglass', 32, cap=False)
     for x in (-4, 3.2): lathe([(1.3, 0), (1.62, 0), (1.62, 1.6), (1.3, 1.6)], (x, 0, 9.6), (1, 0, 0), 'gunblue', 32, cap=False); box((x + .8, 0, 7.2), (1.6, 1.5, 2.2), 'gunblue', .2); box((x + .8, 1.75, 9.6), (.8, .5, .8), 'steelbit', .1)
     lathe([(.9, 0), (1.05, .2), (1.05, 1.2), (.9, 1.4), (0, 1.4)], (-.2, 0, 10.7), (0, 0, 1), 'gunblue', 24, cap=False); box((-73, 0, 6.0), (1.4, .3, 1.3), 'gunblue', .1); [lathe([(.5, 0), (.5, .4), (0, .4)], (x, 0, z), (0, 0, -1), 'steelbit', 12, cap=False) for x, z in ((-40, .1), (37, -9.4))]
-    sweep(smooth_path([(-40, 0, -.5), (-36, 1, -5), (-18, 3, -9.5), (8, 3.4, -11.2), (26, 2, -11.6), (37, 0, -9.9)], 9, 8), [(-.12, -1.35), (.12, -1.35), (.12, 1.35), (-.12, 1.35)], 'strapleather')
+    sweep(smooth_path([(-40, 0, .1), (-37, -.8, -4), (-18, -1.6, -9.5), (8, -1.6, -11.2), (26, -1.4, -11.8), (37, 0, -9.7)], 9, 8), [(-.12, -1.35), (.12, -1.35), (.12, 1.35), (-.12, 1.35)], 'strapleather')
+    flat_()
 
 
-@prop('SM_Shotgun', 2048, cam=(76, 16), tag='shotgun', fit=.80)
+@prop('SM_Shotgun', 2048, cam=(80, 50), tag='shotgun', fit=.80)
 def shotgun():
     """the old owner's double-barrelled gun, muzzle to -X"""
     for y in (-1.18, 1.18): barrel(-71, 0, y, 5.0, 1.45, 1.12, 'gunblue', .95)
@@ -217,6 +223,7 @@ def shotgun():
     extrude([(-2, 1.6), (4, .6), (10, .2), (12, 1.0), (12, 4.6), (9, 6.4), (6, 6.6), (-2, 6.4)], 4.0, 'gunblue', .5, .5); extrude([(6, 6.4), (12.6, 7.3), (13, 6.9), (9, 6.0)], .9, 'gunblue', .15, .2)
     for y in (-1.1, 1.1): extrude([(7.6, 5.6), (9.4, 5.8), (10.2, 8.2), (11.6, 9.0), (11.2, 9.7), (9.0, 8.9), (8.0, 7.2)], .7, 'steelbit', .12, .2, at=y); extrude([(6.0 + y * .8, .8), (6.9 + y * .8, .8), (6.6 + y * .8, -1.6), (5.6 + y * .8, -2.7), (5.2 + y * .8, -2.4), (6.0 + y * .8, -1.4)], .5, 'steelbit', .1, .12, at=y * .3)
     tube([(2.6, 0, .9), (3.4, 0, -3.2), (9.4, 0, -3.4), (12.4, 0, -.2)], .33, 'gunblue', 1.8, 10); stock_([(11, 5.0, .8, 1.9), (14, 4.4, -.4, 1.8), (18, 3.2, -1.6, 1.65), (26, 2.8, -3.4, 1.85), (38, 1.8, -7.8, 2.1), (48, .8, -11.4, 2.15), (49, .6, -11.6, 2.1)], 2, 'stock'); stock_([(49, .6, -11.6, 2.1), (49.6, .5, -11.6, 2.05)], 2, 'gunblue')
+    flat_()
 
 
 stuff('keysteel', (.45, .44, .41), .3, 1, edge=((.62, .6, .56), .5, .2, 1), scratch=.6, dirt=.6, spots=((.12, .05, .02), .15)); stuff('keybrass', (.46, .31, .10), .32, 1, scratch=.6, dirt=.6, edge=((.68, .5, .22), .6, .2, 1)); stuff('fobtag', (.16, .035, .02), .4, image='fob', dirt=.5, scratch=.6)
@@ -250,7 +257,7 @@ def thermos():
 @prop('SM_Mug', 512, cam=(38, 30), tag='mug', fit=.92)
 def mug():
     """an enamel mug of coffee"""
-    lathe([(0, .25), (3.3, .2), (3.7, 0), (4.0, .2), (4.15, .8), (4.2, 7.6), (4.35, 7.9), (4.35, 8.15), (4.15, 8.2), (4.0, 7.8), (3.95, 1.0), (3.6, .6), (0, .6)], (0, 0, 0), (0, 0, 1), 'enamel', 72, cap=False); lathe([(4.21, 7.55), (4.38, 7.88), (4.40, 8.10), (4.2, 8.24), (4.02, 8.0)], (0, 0, 0), (0, 0, 1), 'hand', 72, cap=False); lathe([(3.99, 6.6), (3.8, 6.55), (0, 6.52)], (0, 0, 0), (0, 0, 1), 'coffee', 48, cap=False); P = smooth_path([(0, -4.1, 6.9), (0, -6.9, 7.0), (0, -7.0, 2.6), (0, -4.1, 2.2)], 2.0, 8); sweep(P, [(-.62, -.10), (.62, -.10), (.62, .10), (-.62, .10)], 'enamel', bevel=.05)
+    lathe([(0, .25), (3.3, .2), (3.7, 0), (4.0, .2), (4.15, .8), (4.2, 7.6), (4.35, 7.9), (4.35, 8.15), (4.15, 8.2), (4.0, 7.8), (3.95, 1.0), (3.6, .6), (0, .6)], (0, 0, 0), (0, 0, 1), 'enamel', 72, cap=False); lathe([(4.21, 7.55), (4.38, 7.88), (4.40, 8.10), (4.2, 8.24), (4.02, 8.0)], (0, 0, 0), (0, 0, 1), 'hand', 72, cap=False); lathe([(3.99, 6.6), (3.8, 6.55), (0, 6.52)], (0, 0, 0), (0, 0, 1), 'coffee', 48, cap=False); P = smooth_path([(0, -4.1, 6.9), (0, -6.9, 7.0), (0, -7.0, 2.6), (0, -4.1, 2.2)], 2.0, 8); sweep(P, [(-.10, -.62), (.10, -.62), (.10, .62), (-.10, .62)], 'enamel', up=(1, 0, 0), bevel=.05)
 
 
 @prop('SM_Coffee_Pot', 1024, cam=(66, 18), tag='coffee_pot', fit=.9)
@@ -259,7 +266,7 @@ def coffee_pot():
     V = []; n = 18; k = 18
     for j in range(k + 1): t = j / k; c = Vector((-6.6 - 7.0 * t, 0, 9.0 + 8.4 * t ** 1.15)); r = 2.6 * (1 - t) + 1.0; V += [c + Vector((sin(a) * r * .5 * .6, cos(a) * r * .8, sin(a) * r)) for a in np.arange(n) * T / n]
     add(V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k) for i in range(n)], 'enamelwhite'); lathe([(0, 0), (.7, 0)], (-13.75, 0, 17.6), (-.7, 0, .7), 'blackhole', 16, cap=False)
-    sweep(smooth_path([(5.9, 0, 16.0), (11.6, 0, 16.4), (12.4, 0, 9.4), (8.2, 0, 4.6)], 3.2, 8), [(-1.0, -.13), (1.0, -.13), (1.0, .13), (-1.0, .13)], 'enamelwhite', up=(0, 1, 0) if False else (0, 0, 1), bevel=.06); lathe([(8.62, .3), (8.8, .5), (8.75, 1.4)], (0, 0, 0), (0, 0, 1), 'hand', 72, cap=False)
+    sweep(smooth_path([(5.9, 0, 16.0), (11.6, 0, 16.4), (12.4, 0, 9.4), (8.2, 0, 4.6)], 3.2, 8), [(-.13, -1.0), (.13, -1.0), (.13, 1.0), (-.13, 1.0)], 'enamelwhite', up=(0, 1, 0), bevel=.06); lathe([(8.62, .3), (8.8, .5), (8.75, 1.4)], (0, 0, 0), (0, 0, 1), 'hand', 72, cap=False)
 
 
 stuff('crust', (.36, .17, .055), .75, grain=('cast', 4, .7), var=.4, dirt=.6, edge=((.16, .060, .018), .8, .8, 0), radius=.3, reach=.8); stuff('cherry', (.17, .008, .010), .12, var=.3, dirt=.3); stuff('piepan', (.42, .42, .41), .35, 1, scratch=.6, dirt=.6, spots=((.08, .04, .02), .3)); stuff('icing', (.66, .63, .56), .5, dirt=.3, var=.06, grain=('cast', 2, .3), wax=.2); stuff('sponge', (.42, .25, .09), .92, grain=('cast', 7, 1.0), dirt=.3); stuff('icingpink', (.55, .22, .22), .5, dirt=.2, wax=.2)
@@ -330,7 +337,7 @@ def camp_stove():
         lathe([(1.9, 0), (1.9, 1.2), (1.6, 1.5), (0, 1.6)], (-X, y, 4.2), (-1, 0, 0), 'waxred', 32, cap=False); box((-X - 1.7, y, 4.9 if not on else 4.2), (.2, .3 if not on else 1.6, 1.6 if not on else .3), 'flareprint', .03)
     for x in (-13, -6.5, 0, 6.5, 13): cyl((x, -Y + 1.4, 12.2), (x, Y - 1.4, 12.2), .32, 'piepan', 8, .05)
     for y in (-Y + 1.6, -1.2, 1.2, Y - 1.6): cyl((-15, y, 12.0), (15, y, 12.0), .32, 'piepan', 8, .05); [cyl((x, y, 8.1), (x, y, 12.1), .30, 'piepan', 8, .05) for x in (-14.5, 14.5)]
-    lathe([(0, 0), (3.4, .2), (3.8, 1), (3.8, 12), (3.2, 13.4), (1.4, 14.2), (1.3, 15.2)], (0, 38, 4.0), (0, 1, 0), 'stovegreen', 36, cap=False) if False else None; lathe([(0, -7), (3.0, -6.6), (3.8, -5.6), (3.8, 6), (3.0, 7.6), (1.3, 8.2), (1.2, 9.4), (0, 9.4)], (-7, -Y - 7, 4.0), (.0, 0, 1), 'canolive', 36, cap=False); tube([(-7, -Y - 7, 13.4), (-7, -Y - 7, 15.6), (-7, -Y - 2, 15), (-7, -Y - 1, 6), (-7, -Y + .5, 5)], .42, 'brass', 2.2, 10)
+    lathe([(0, 0), (3.4, .2), (3.8, 1), (3.8, 12), (3.2, 13.4), (1.4, 14.2), (1.3, 15.2)], (0, 38, 4.0), (0, 1, 0), 'stovegreen', 36, cap=False) if False else None; lathe([(0, -7), (3.0, -6.6), (3.8, -5.6), (3.8, 6), (3.0, 7.6), (1.3, 8.2), (1.2, 9.4), (0, 9.4)], (-7, -Y - 7, 7.05), (.0, 0, 1), 'canolive', 36, cap=False); tube([(-7, -Y - 7, 16.4), (-7, -Y - 7, 18.4), (-7, -Y - 2, 17.4), (-7, -Y - 1, 6), (-7, -Y + .5, 5)], .42, 'brass', 2.2, 10)
 
 
 stuff('lampred_', (.34, .022, .015), .38, .1, edge=((.32, .30, .27), .8, .4, .9), spots=((.11, .036, .013), .4), dirt=.7, scratch=.6, var=.2)
@@ -354,8 +361,9 @@ def shovel():
     """a snow shovel lying down: the blade to -X"""
     n, k = 22, 18; f = lambda s, t: Vector((-66 + 36 * t, -19 + 38 * s, 1.2 + 6.5 * (2 * s - 1) ** 6 * .8 + 5.5 * max(0, t - .62) ** 1.6 * 4 + .35 * sin(s * T * 5) * (1 - t) * min(1, t * 6)))
     for d, fl in ((0, 0), (-.35, 1)): add([f(i / n, j / k) + Vector((0, 0, d)) for j in range(k + 1) for i in range(n + 1)], [((j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i))[::-1 if fl else 1] for j in range(k) for i in range(n)], 'bladesteel', fix=False)
-    box((-66, 0, 1.0), (1.4, 38.4, .8), 'bladesteel', .2); add([f(i / n, 1) + Vector((0, 0, q)) for q in (0, -.35) for i in range(n + 1)], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], 'bladesteel'); lathe([(1.4, 0), (2.0, 1.5), (2.05, 16), (1.9, 17)], (-44, 0, 4.0), (1, 0, .20), 'bladesteel', 24, cap=False); a = Vector((-40, 0, 4.8)); b = Vector((58, 0, 12.0)); cyl(a, b, 1.7, 'ash', 24, .3)
+    sweep([f(i / 40, 0) + Vector((0, 0, -.18)) for i in range(41)], [(-.7, -.38), (.7, -.38), (.7, .38), (-.7, .38)], 'bladesteel', bevel=.12); add([f(i / n, 1) + Vector((0, 0, q)) for q in (0, -.35) for i in range(n + 1)], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], 'bladesteel'); lathe([(1.4, 0), (2.0, 1.5), (2.05, 16), (1.9, 17)], (-44, 0, 4.0), (1, 0, .20), 'bladesteel', 24, cap=False); a = Vector((-40, 0, 4.8)); b = Vector((58, 0, 12.0)); cyl(a, b, 1.7, 'ash', 24, .3)
     d = (b - a).normalized(); c = b + d * 1; tube([b - d * 3, b + d * 2 + Vector((0, 5.2, 0)), b + d * 11 + Vector((0, 6.4, 0))], 1.1, 'gripred', 3, 12); tube([b - d * 3, b + d * 2 + Vector((0, -5.2, 0)), b + d * 11 + Vector((0, -6.4, 0))], 1.1, 'gripred', 3, 12); cyl(b + d * 11 + Vector((0, -7, 0)), b + d * 11 + Vector((0, 7, 0)), 1.5, 'gripred', 20, .4)
+    O = list(bpy.data.objects); lay(O, rot=(0, 4.6, 0)); lay(O, (0, 0, -min(v.co.z for o in O for v in o.data.vertices)))      # it rests on the heel of the blade and on the grip
 
 
 @prop('SM_Axe', 1024, cam=(78, 26), ground='snow', tag='axe', fit=.84)

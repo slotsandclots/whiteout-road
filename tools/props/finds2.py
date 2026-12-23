@@ -16,7 +16,7 @@ def flare_gun():
         for s in (1, -1):
             for i in range(9): box((5.6 + .30 * i * .3, s * 1.45, 2.6 - i * .85), (3.0, .22, .36), 'flareblack', .1, (0, 14, 0))
             for x, z in ((-8.5, 5.3), (2.6, 7.4), (6.5, -3.9)): lathe([(0, .02), (.28, .02), (.42, .10), (.48, 0)], (x, s * 1.45, z), (0, s, 0), 'steelbit', 16, cap=False)
-            text('SIGNAL 12 GA', 1.0, 'flareprint', lambda a, c, s=s: (-4.0 + s * a, -s * 1.462, 5.55 + c * .8))
+            text('SIGNAL 12 GA', .85, 'flareprint', lambda a, c, s=s: (-2.0 + s * a, -s * (math.sqrt(2.05 ** 2 - c * c) + .015), 7.0 + c))
     lay(G, rot=(90, 0, 0)); lay(G, (0, 0, 1.0), (4, 0, 0)); z = min(v.co.z for o in G for v in o.data.vertices); lay(G, (0, 0, -z))
     for (x, y), yaw in (((-7, -7.5), 24), ((-1.5, -9.5), 70)):
         with made() as S: lathe([(0, 0), (1.05, 0), (1.12, .08), (1.12, .28), (1.0, .32), (1.0, 1.6)], (0, 0, 0), (1, 0, 0), 'penmetal', 36, cap=False); lathe([(1.0, 1.6), (.99, 1.7), (.99, 6.6), (.85, 6.85), (0, 6.75)], (0, 0, 0), (1, 0, 0), 'shellred', 36, cap=False); lathe([(.32, -.01), (.30, .03), (0, .03)], (0, 0, 0), (1, 0, 0), 'steelbit', 16, cap=False)
@@ -47,7 +47,7 @@ def heater():
     lathe([(1.2, 0), (1.2, .6), (2.0, .8), (2.0, 2.4), (1.7, 2.7), (0, 2.7)], (-12.4, 0, 6.0), (-1, 0, 0), 'flareblack', 28, cap=False); box((-15.2, 0, 6.6), (.12, .3, 1.0), 'flareprint', .03)
     a = rad(46); c = Vector((-11.2 * cos(a), 11.2 * sin(a), 9.9)); lathe([(2.3, 0), (2.3, 1.3), (2.0, 1.6), (0, 1.7)], c, (0, 0, 1), 'heatsteel', 36, cap=False)
     a = rad(-44); d = Vector((-cos(a), sin(a), 0)); c = d * 12.5 + Vector((0, 0, 5.8)); lathe([(1.7, 0), (1.7, .5), (1.4, .55), (1.4, .25), (0, .25)], c, d, 'heatsteel', 32, cap=False); lathe([(0, .30), (1.38, .30)], c, d, 'gaugeface', 32, cap=False); tube([c + d * .36, c + d * .36 + Vector((0, 0, .5)) + d.cross(Vector((0, 0, 1))) * -1.0], .06, 'waxred', 0, 5)
-    text('NIGHTINGALE', 1.5, 'flareprint', lambda u, v: (-12.66 * cos(u / 12.6), -12.66 * sin(u / 12.6), 3.6 + v))
+    text('NIGHTINGALE', .85, 'flareprint', lambda u, v: (-12.66 * cos(u / 12.6), -12.66 * sin(u / 12.6), 8.3 + v))
 
 
 stuff('zinc', (.40, .39, .36), .42, 1, spots=((.16, .10, .05), .65), dirt=.7, scratch=.4, var=.3); stuff('silt', (.10, .085, .060), .95, var=.4, grain=('cast', 5, 1.2)); stuff('shellwhite', (.55, .50, .42), .5, dirt=.6, grain=('brush_x', 4, .3)); stuff('weed', (.030, .060, .018), .45, var=.4)
@@ -202,8 +202,8 @@ def vane():
     for i, ch in enumerate('NESW'):
         with made() as L:
             cyl((0, 0, 0), (11.5, 0, 0), .34, 'vanebrass', 12, .05); c = bpy.data.curves.new('t', 'FONT'); c.body = ch; c.size = 6.4; c.extrude = .22; c.bevel_depth = .05; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.font = bpy.data.fonts.load(FONT['serif']); o = bpy.data.objects.new('t', c); bpy.context.collection.objects.link(o); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
-            q = add([(v.co.x + 13.6, -v.co.z, v.co.y) for v in me.vertices], [tuple(p.vertices) for p in me.polygons], 'vanebrass')
-        lay(L, (0, 0, 17.5), (0, 0, 90 * i + 24))
+            q = add([(13.6 + (v.co.x if i < 2 else -v.co.x), -v.co.z if i < 2 else v.co.z, v.co.y) for v in me.vertices], [tuple(p.vertices) for p in me.polygons], 'vanebrass')
+        lay(L, (0, 0, 17.5), (0, 0, -90 * i + 24))
     with made() as L:
         cyl((-23, 0, 0), (22, 0, 0), .42, 'vanebrass', 14, .1); extrude([(-29.5, 0), (-22.2, 3.4), (-23.4, 0), (-22.2, -3.4)], .5, 'vanebrass', .12, .15); extrude([(16, .4), (24, 3.8), (25.5, 3.6), (22.6, 0), (25.5, -3.6), (24, -3.8), (16, -.4)], .4, 'vanebrass', .1, .2)
         # the whale: its body swells, the flukes stand up

@@ -8,6 +8,7 @@
 #include "WhiteoutRoad.h"
 #include "WRGame.h"
 #include "Components/StaticMeshComponent.h"
+#include "Misc/Paths.h"
 
 void AWRDirector::ClearSupplies()
 {

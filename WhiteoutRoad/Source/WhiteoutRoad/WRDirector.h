@@ -339,6 +339,8 @@ private:
 	UObject* ArtAsset(const FString& Slot);
 	/** One of our own small things (data/props.json) that is on this machine: made at its real size, so never stretched. */
 	bool IsOwnProp(const FString& Slot);
+	/** The slots that data/props.json fills. */
+	TSet<FString> OwnSlots;
 	UStaticMeshComponent* PlaceArtMesh(USceneComponent* Parent, const FString& Slot, const FVector& Loc, const FRotator& Rot, float TargetSize, bool bByHeight);
 	bool DressFigure(USceneComponent* Figure, const FString& Slot);
 	void ApplyArtSurface(UStaticMeshComponent* Comp, const FString& Slot, float Tiling);

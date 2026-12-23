@@ -90,7 +90,7 @@ def bottle(full=.93):
     with made() as L:
         o = lathe(P, (0, 0, 0), (0, 0, 1), 'glass', 48, cap=False)
         for v in o.data.vertices: q = .10 * noise3((v.co.x * .5, v.co.y * .5, v.co.z * .3), 1); v.co.x *= 1 + q * .35; v.co.y *= 1 + q * .35
-        top = 25.0 * full; I = [(max(0, r - .16), z + .12) for r, z in P if z < top - .3]; r = I[-1][0]; lathe(I + [(r * .97, top), (0, top)], (0, 0, 0), (0, 0, 1), 'water', 40, cap=False)
+        top = 25.0 * full; I = [(max(0, r - .16), z + .12) for r, z in P if z < top - .3]; Q = [q for q in P if q[1] >= 17.5]; r = float(np.interp(top, [z for _, z in Q], [r for r, _ in Q])) - .16 if top > 17.5 else I[-1][0]; lathe(I + [(r, top), (0, top)], (0, 0, 0), (0, 0, 1), 'water', 40, cap=False)
         wrap(4.10, 7.2, 13.6, 'lab_water', n=56); n = 48
         lathe([(1.75, 24.55), (1.75, 24.8), (1.5, 24.85)], (0, 0, 0), (0, 0, 1), 'petcap', 32, cap=False); V = []; H = [(24.95, 1), (26.2, 1), (26.45, .92), (26.5, .6)]
         for z, q in H:
@@ -214,6 +214,7 @@ def scrap_pile():
         for a in (.4, 3.5): box((8.2 * cos(a), 8.2 * sin(a), 3), (5, 2.2, 2.0), 'greasy', .5, (0, 0, math.degrees(a)))
         coil(3.4, 2.2, 5, .22, 'copper', (0, 0, 4.7), (0, 0, 0))
     lay(L, (-6, -14, 7.4), (0, 74, -38)); coil(2.8, 17, 9, .55, 'greasy', (-14, 13, 3.2), (0, 88, 60)); tube([(14, -13, .9), (22, -14, .9), (26, -6, 1.0), (20, -2, 1.6), (12, -6, 1.0), (13, -14, 2.2), (24, -12, 2.6)], .9, 'hose', 5, 12)
+    O = list(bpy.data.objects); lay(O, (0, 0, -min(v.co.z for o in O for v in o.data.vertices)))
 
 
 stuff('crate', (.23, .135, .060), .82, grain=('wood_x', 1.6, .8), dirt=.7, edge=((.38, .27, .16), .7, .9, 0), var=.28, radius=.18); stuff('cratey', (.22, .125, .055), .82, grain=('wood_y', 1.6, .8), dirt=.7, edge=((.38, .27, .16), .7, .9, 0), var=.28, radius=.18); stuff('straw', (.36, .27, .12), .95, dirt=.8, grain=('wood_x', 5, 1.2)); stuff('burn', (.035, .020, .012), .9)
@@ -229,7 +230,7 @@ def crate():
         for i in range(3):
             for q in (-1, 1): lathe([(0, .08), (.28, .05), (.36, 0)], (s * (X / 2 + 1.4), q * (Y / 2 - 1.8), 4.2 + i * 7.9), (s, 0, 0), 'rustpipe', 12, cap=False)
     for i in range(5): box((0, -12.8 + i * 6.4, .6), (X, 5.9, 1.2), 'crate', .2)
-    text('PORT ANSEL', 4.0, 'burn', lambda a, c: (-X / 2 - 1.42, -a, 16.0 + c * .62 - 4 + 4)); r = np.random.default_rng(7)
+    text('PORT ANSEL', 4.0, 'burn', lambda a, c: (-X / 2 - 1.42, -a, 10.9 + c * .62)); r = np.random.default_rng(7)
     for i in range(420):
         x, y, a = r.uniform(-19, 19), r.uniform(-13, 13), r.uniform(0, T); L_ = r.uniform(4, 10); z = 12 + 2.6 * noise3((x * .12, y * .12, 0), 1) + r.uniform(0, 2.4); x1, y1 = np.clip(x + L_ * cos(a), -20.5, 20.5), np.clip(y + L_ * sin(a), -14.5, 14.5); tube([(x, y, z), ((x + x1) / 2, (y + y1) / 2, z + r.uniform(.2, 2.0)), (x1, y1, z + r.uniform(-1, .6))], .13, 'straw', 0, 3)
     box((0, 0, 11), (X - 3, Y - 3, 1.5), 'straw', .3)
@@ -257,8 +258,8 @@ def folded(w, d, layers, t, m, stripe, z0, seed):
 def blankets():
     """three wool blankets, folded, a strap round them"""
     folded(42, 30, 3, 2.2, 'woolgrey', 'woolred', 0, 1); folded(40, 29, 3, 2.2, 'woolcream', 'woolblue', 6.5, 4); folded(41, 28, 3, 2.0, 'woolred', None, 13.0, 8)
-    P = smooth_path([(-16.2, 0, 9), (-15.8, 0, -.05), (15.8, 0, -.05), (15.6, 0, 19.6), (-15.6, 0, 19.6), (-16.2, 0, 9)], 2.2, 6)
-    for y in (-11, 11): sweep([p + Vector((0, y, 0)) for p in P], [(-1.2, 0), (1.2, 0), (1.2, .22), (-1.2, .22)], 'strapleather', up=(0, 1, 0)) if False else [box((x, y, z), s, 'strapleather', .15) for x, z, s in ((-15.9, 9.6, (.35, 2.4, 19.2)), (15.6, 9.6, (.35, 2.4, 19.2)), (0, 19.75, (31.4, 2.4, .35)))]; box((-4, y, 20.0), (3.6, 3.2, .4), 'penmetal', .12)
+    P = smooth_path([(0, 0, -.05), (15.6, 0, -.05), (15.6, 0, 19.35), (-15.7, 0, 19.35), (-15.7, 0, -.05), (0, 0, -.05)], 1.6, 6)
+    for y in (-11, 11): sweep([p + Vector((0, y, 0)) for p in P], [(-.14, -1.2), (.14, -1.2), (.14, 1.2), (-.14, 1.2)], 'strapleather', up=(0, 1, 0), bevel=.05); box((-4, y, 19.6), (3.6, 3.2, .4), 'penmetal', .12)
 
 
 stuff('strapleather', (.10, .040, .016), .55, grain=('leather', 5, .25), edge=((.24, .12, .06), .8, .7, 0), dirt=.6, scratch=.4)

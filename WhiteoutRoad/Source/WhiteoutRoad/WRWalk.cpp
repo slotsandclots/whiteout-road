@@ -494,7 +494,8 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		// a real prop if art.json has one for this kind of thing; the glow for a scout still goes on top
 		FString ArtSlot = Pk.Kind == TEXT("fuel") ? TEXT("fuel_can") : (Pk.Kind == TEXT("food") ? TEXT("tin") : (Pk.Kind == TEXT("water") ? TEXT("bottle") : (Pk.Kind == TEXT("med") ? TEXT("medkit") : (Pk.Kind == TEXT("scrap") ? TEXT("scrap") : TEXT("crate")))));
 		if (bSpecial && IsOwnProp(TEXT("item_") + Pk.Item)) { ArtSlot = TEXT("item_") + Pk.Item; }
-		const bool bReal = PlaceArtMesh(Grp, ArtSlot, FVector::ZeroVector, FRotator::ZeroRotator, IsOwnProp(ArtSlot) ? 0.f : FMath::Max3(Size.X, Size.Y, Size.Z), false) != nullptr;
+		const bool bReal = (bNew || !IsOwnProp(ArtSlot)) // never one of ours in a place of basic shapes
+			&& PlaceArtMesh(Grp, ArtSlot, FVector::ZeroVector, FRotator::ZeroRotator, FMath::Max3(Size.X, Size.Y, Size.Z), false) != nullptr;
 		if (!bReal && bNew) { AddRealPickup(Grp, Pk.Kind, Col); }
 		else if (!bReal) { AddShape(Grp, Mesh, FVector(0, 0, Size.Z * 0.5f + 2.f), FRotator::ZeroRotator, Size / 100.0, bLit ? Col * 3.f : Col, bLit, false); }
 		if (!bReal && !bNew && Vis.Has(TEXT("cross")))

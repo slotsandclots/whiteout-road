@@ -15,7 +15,7 @@ that kind's block empty first, so the load visibly thins. A unit always has the 
 between screens. The rules are not touched: `WRSupplies.cpp` only reads the stock when a new screen comes up.
 
 Our own models (`models` in `data/supplies.json`, made by `tools/props`, see `docs/props.md`) take the place of the shapes as soon as they are imported:
-tins with four labels, water bottles, jerry cans, first aid boxes and boxes of parts, each turned a little. The sizes in the file stay the ones of the layout.
+tins with three labels, water bottles, jerry cans, first aid boxes and boxes of parts, each turned a little. The sizes in the file stay the ones of the layout.
 
 ## Tuning (no build: edit `data/supplies.json`, then `CopyData.bat`)
 
