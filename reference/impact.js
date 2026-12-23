@@ -61,7 +61,8 @@ function decide(g, style, r) {
         const calm = open.filter(c => !BAD.includes(c.id) && !RISKY.includes(c.id)); if (calm.length) return any(calm).id;
       }
     }
-    if (style === 'learned') { if (s.title.endsWith(': aside')) open.pop(); // no way back: it would go round for ever
+    if (style === 'learned') { if (s.title.endsWith(': aside') || ['The sled', 'A warm hand'].includes(s.title)) open.pop(); // no way back: it would go round for ever
+      drop('rider'); if (open.length === 1) return open[0].id; // changing the rider is free: it would go round for ever
       const table = learned[g.D.opening.id]; const key = c => s.title + '/' + c.id + '/' + Math.min(2, g.S.carCond); const score = c => { const t = table[key(c)]; return t ? t[0] / t[1] : 1; };
       const x = learning && r() < 0.2 ? any(open) : open.reduce((a, b) => (score(b) > score(a) ? b : a)); if (learning) learning.push(key(x)); return x.id;
     }
@@ -102,6 +103,8 @@ function holding(g, style, open, r) {
   if (s.title === 'What you tell them') return cold ? 'silent' : style === 'kind' ? 'lie' : 'truth';
   if (s.title === 'One too many') return any(open).id;
   if (S.walk) { const known = open.find(c => c.hint && c.id.startsWith('say_')); if (cold) return 'let'; if (known) return known.id; if (has('bell')) return 'bell'; const right = 'say_' + S.walk.id; if (T && has(right) && r() < 0.6) return right; return any(open.filter(c => c.id !== 'let')).id; }
+  if (has('gate_all') && T && low.length && g.P(low[0]).hold <= 0 && has('talk_' + low[0])) return 'talk_' + low[0]; // one last try
+  if (has('gate_call') && style === 'kind' && r() < 0.5) return 'gate_call'; // lets the ferry go
   if (has('gate_all')) return T && low.length && g.P(low[0]).hold <= 0 ? 'gate_' + low[0] : has('gate_ask') ? 'gate_ask' : 'gate_all';
   const no = open.find(c => c.id === 'name_no' || c.id === 'pen_no'); if (no) return no.id;
   if (s.title.endsWith(': aside')) { const ids = g.comps().filter(id => has('aside_' + id)); const w = low.find(id => ids.includes(id) && (!g.P(id).flags.knows || S.items.coat && !S.wear || S.items.book)) || ids.find(id => !g.P(id).flags.knows); return w ? 'aside_' + w : has('back') ? 'back' : any(open).id; }

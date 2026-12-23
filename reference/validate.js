@@ -74,6 +74,14 @@ for (const [id, o] of Object.entries(data.openings)) {
     for (const k of Object.keys(x.when || {})) if (!COUNTERS.includes(k)) errs.push(`unlocks ${x.id}: unknown counter "${k}"`);
     if (data.openings[x.id] && !data.openings[x.id].unlock) errs.push(`opening_${x.id}: missing "unlock", the text shown while it is locked`);
   }
+  // what widens the pools: real things, each in one unlock, and always enough left to make a run
+  const kinds = { event: data.events, place: data.map.places, guest: data.config.guest.people, find: data.config.items.filter(x => x.strange), ...Object.fromEntries(['who', 'want', 'secret', 'where', 'goods', 'catch'].map(k => [k, data.parts[k]])) }; const seen = new Set(), pools = new Set();
+  for (const x of u.pools) { const w = 'unlocks pool ' + x.id;
+    keys(x, ['id', 'title', 'card', 'items', 'when', 'after'], w); need(x, ['title', 'card', 'items', 'when', 'after'], w); if (pools.has(x.id)) errs.push(`${w}: there twice`); pools.add(x.id);
+    for (const k of Object.keys(x.when || {})) if (!COUNTERS.includes(k)) errs.push(`${w}: unknown counter "${k}"`);
+    for (const i of x.items || []) { const [k, id] = i.split(':'); if (!kinds[k] || !kinds[k].some(q => q.id === id)) errs.push(`${w}: there is no ${i}`); if (seen.has(i)) errs.push(`${w}: ${i} is in two unlocks`); seen.add(i);
+      const e = k === 'event' && data.events.find(q => q.id === id); if (e && e.deck === 'special') errs.push(`${w}: ${i} is not drawn from a deck`); } }
+  const locked = [...seen]; for (const id of Object.keys(data.openings)) for (let s = 1; s <= 2000; s++) new Game(data, s, id, null, { locked, pages: [] });
   if (!listed.includes(u.first)) errs.push('unlocks: "first" is not one of the openings');
   for (const r of ['arrived', ...data.ending.bad.map(b => b.id), ...Object.keys(data.ending.fail)]) if (!u.results[r]) errs.push(`unlocks: no text for the result ${r}`);
 }
@@ -91,7 +99,7 @@ for (const [id, o] of Object.entries(data.openings)) {
 // talk.json: every scene, every line that waits for a picture and every camera cut it names is there
 {
   const fs = require('fs'), path = require('path'), read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
-  const t = read('data/talk.json'), cuts = read('tools/check/scene_lengths.json'), looks = read('data/crew_people.json').people, who = read('data/config.json').speakers, events = [...read('data/events.json'), ...read('data/events_more.json'), ...read('data/events_call.json')];
+  const t = read('data/talk.json'), cuts = read('tools/check/scene_lengths.json'), looks = read('data/crew_people.json').people, who = read('data/config.json').speakers, events = [...read('data/events.json'), ...read('data/events_more.json'), ...read('data/events_call.json'), ...read('data/events_1911.json')];
   for (const [k, list] of Object.entries(t.faces)) { if (!who[k]) errs.push(`talk faces: there is no speaker "${k}"`); for (const l of list) if (!looks[l]) errs.push(`talk faces ${k}: there is no look "${l}"`); }
   for (const [key, marks] of Object.entries(t.scenes)) {
     const [id, choice] = key.split('/'), ev = events.find(e => e.id === id), from = ev && (choice ? ev.choices.find(c => c.id === choice) : ev), most = Math.max(0, ...Object.keys(cuts).filter(k => k === key || (choice && k.startsWith(key + '/'))).map(k => cuts[k][3].length));
@@ -103,7 +111,7 @@ for (const [id, o] of Object.entries(data.openings)) {
 // sound.json: every sound, event, choice and spoken line it names is there
 {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8').replace(/^\uFEFF/, ''));
-  const s = read('data/sound.json'), sfx = 'WhiteoutRoad/Content/Audio/Sfx/', files = new Set(Object.keys(read(sfx + 'index.json'))), events = [...read('data/events.json'), ...read('data/events_more.json'), ...read('data/events_call.json')], LOOPS = ['wind', 'bed', 'extra', 'music'];
+  const s = read('data/sound.json'), sfx = 'WhiteoutRoad/Content/Audio/Sfx/', files = new Set(Object.keys(read(sfx + 'index.json'))), events = [...read('data/events.json'), ...read('data/events_more.json'), ...read('data/events_call.json'), ...read('data/events_1911.json')], LOOPS = ['wind', 'bed', 'extra', 'music'];
   for (const f of files) if (!fs.existsSync(path.join(root, sfx, f + '.wav'))) errs.push(`Sfx/index.json: ${f}.wav is missing`);
   const sound = (n, w) => { if (n && !files.has(n)) errs.push(`sound ${w}: there is no sound "${n}"`); };
   const loops = (o, w) => LOOPS.forEach(l => o[l] && sound(o[l].sound, w));

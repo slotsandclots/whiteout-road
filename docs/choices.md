@@ -51,6 +51,8 @@ answers without reading them, and often stays at the bridge; do not balance on i
 
 ## One over
 
+This is the older rule. It only runs with `hold.on` at 0 (`docs/roguelike.md`); with hold on, the Sleeper has whoever is at 0, and "The dawn" below replaces the harbor.
+
 The story (chosen by Noble on Dec 22 2026): the snow takes people nobody is counting and sends them home almost right. In about half the runs
 one person in the car is "one over", picked after boarding. The game never says so before the last page.
 
@@ -66,7 +68,7 @@ one person in the car is "one over", picked after boarding. The game never says 
 
 ## Endings you earn
 
-Seven endings come from something the player did. Words, conditions, last pictures (`see`) and last-page lines are all in `ending.json`; to drop one, remove its entry and the choice that leads to it.
+Ten endings come from something the player did. Words, conditions, last pictures (`see`) and last-page lines are all in `ending.json`; to drop one, remove its entry and the choice that leads to it.
 
 | Ending | How | Where in the data |
 |---|---|---|
@@ -74,9 +76,12 @@ Seven endings come from something the player did. Words, conditions, last pictur
 | `everybody_answers` | three helped people can still come (`ending.json`, `helpers`), you put nobody out, and you say "Ask them." With one over aboard it leads to `one_over` instead. Survives | `arrival.gate.more`, `bad` |
 | `everyone_but_you` | you put out or named two people, taken back or not, and nobody aboard has trust above -1 | `arrival.refused`, `fail` |
 | `all_home` | you answered to Thomas Ware yourself, and say "That's right." at the gate | `arrival.gate.first`, `fail` |
-| `mr_pell` | you gave up the man with the red bag, and take the pen | `arrival.gate.first`, `fail` |
+| `mr_pell` | you gave up the man with the red bag, and read the message for the men in grey coats | `arrival.gate.first`, `fail` |
 | `the_lamplight` | "Take your coat off" at the diner, offered when you are alone or morale is 2 or less | `r_diner`, `fail` |
-| `the_names` | you have the list (the red bag, or the vestry in the Funeral), and stay to read it | `arrival.gate.more`, `fail` |
+| `the_names` | you know all eight pages of 1911 (`docs/roguelike.md`), and stay to read the names | `arrival.gate.more`, `fail` |
+| `it_sleeps` | you let the ferry go and call your people off the ice; at least half of those you call turn around, and there are enough voices (`call.voices`) | `arrival.gate.more`, `call`, `fail` |
+| `by_name` | the same, but too few turn or too few of you call | the same |
+| `the_ice` | the same, and nobody turns | the same |
 
 - **The gate** asks `gate.first` in order, each only if its `if` holds, then the count with the choices of `gate.more` that are open. A player who is alone meets the gate only when one of these is open.
 - **`helpers`** in `ending.json`: everybody the player can help, with the flag that says so, their name in the ledger (and `lost`, if somebody else is written down when the bridge takes them), their own name and what they say at the harbor. When they answer they leave the ledger, and their mark closes with `helpersCame`. Add a helper with a `mark` of the same id, and take the flag away with `unflag` if they can no longer come.
@@ -87,6 +92,23 @@ Seven endings come from something the player did. Words, conditions, last pictur
 - `save_a_seat` is titled "Port Ansel" like an ordinary arrival, so the title does not give away who is one over.
 
 Paying attention is worth it: a player who never notices the slips takes a one over aboard about twice as often, and one who put somebody out every night did worst (measured before the softening).
+
+## The dawn
+
+With hold on, every ending meets the same dawn: the wind stops, the called stand on the ice, and the Sleeper rises. What differs is where you see it from.
+All words are in `ending.json`, `dawn` and `call`. It is never seen whole, never speaks, and what you took for a mountain is what gets up.
+
+- **Views** (`dawn.views`): `{dawnFerry}`, `{dawnIce}`, `{dawnDock}`, `{dawnStorm}`, `{dawnWater}`, `{dawnBridge}`. Put one on a line of its own in an ending. Inside a view, `{riseFar}` and `{riseNear}` pick one of several versions by the run's seed.
+- **Your people** (`dawn.people`, one entry for each of the 17): `seen` (you spot them on the ice), `ice` (they talk to you there), `kind` and `cold` (you meet them on the ferry, and you had left them with something or the truth, or with nothing), `back` (you called them with what matters to them, and they turned). `dawn.lied` and `dawn.putOut` are for people you lied to or put out. `{iceSeen}`, `{iceMet}` and `{boat}` are these lines. A new survivor needs an entry; `validate_events.js` says so if one is missing.
+- **The gate.** The marshal asks everybody if they are cold (`{cold}`). Once, you can take aside somebody who does not say yes (`gate.talk`): it can bring back a called person, shows that a cold person is only tired or in the dry coat, and loses them to the ice if it fails.
+- **Calling them back** (`gate_call`, open when `iceMin` 1). You miss the ferry. You call up to `call.most` people, one after the other, with what matters to them, by name or with the bell. Whoever trusts you at 2 or more stays on the dock and gives you one more try each. Being right works if they trust you at all, or if you left them with something and did not lie to them; otherwise it is a chance (`hold.walk.doubt`). If you know all eight pages of 1911, it always goes on into `the_names`: your own people first, then the forty. `gate_names` is only offered when nobody of yours is on the ice, so there is one way to stay, never two. Voices are everybody who turned, everybody you helped on the road, and the friend who stayed.
+- Whoever the Sleeper has in your car does not take the ferry: they walk out as it leaves (`call.leave`), and are the first you call. In every ending with `ferry`, they are in the ledger as gone, not among those who got on.
+- `gone` with `sea: true` puts somebody among the called: they are on the ice at the end. Use it when the words say the tracks go to the sea.
+- `there: true` on an entry of `fail`: the last page says who was seen on the ice or got to the ferry.
+- Conditions `iceMin`, `iceMax`: how many of your people are out on the ice. Speaker `@own`: whoever the line is about, wherever they are. Token `{returned}`: the first who came back.
+- F8 has the numbers under "The dawn".
+- How often, for test players (60 runs in each opening): a kind one who lets the ferry go half the time gets `by_name` in 2 to 18%, `the_ice` in 0 to 8% and `it_sleeps` in 2 to 7%.
+- Not staged yet: the dawn itself, the talk on the dock, the calling, and the three endings above are read, not acted. The older acted endings speak their lines, but show no Sleeper.
 
 ## Data
 
@@ -147,7 +169,7 @@ One marked line is one recording, named after its words without the mark. The le
 
 ## Stops you see before you know what they are
 
-`config.json` `unknown`. The road is chosen by its kind (`roads`), with the hint of the place only if you have the radio; the map shows "?" until you have been there. On arrival the car is still moving (`Something ahead`), the stop event is already drawn, and its `glimpse` says what can be made out. **Every stop event needs a `glimpse`**: two short lines, `@other|you` and `@you`, about a shape, a light or a sound, never what it is, and nothing that a place's own line on the next screen denies. In a whiteout nothing is seen: `blind` is said instead, except for the sounds in `heard`. A second stop has a `shape` in `map.json` for its button. Whoever drives on sleeps at the side of the road: no building, no cabin (`camps`).
+`config.json` `unknown`. The road is chosen by its kind (`roads`), with the hint of the place only if you have the radio; the map shows "?" until you have been there. On arrival the car is still moving (`Something ahead`), the stop event is already drawn, and its `glimpse` says what can be made out. A stop that cannot be in a place names it in `notAt` (names from `map.json`). **Every stop event needs a `glimpse`**: two short lines, `@other|you` and `@you`, about a shape, a light or a sound, never what it is, and nothing that a place's own line on the next screen denies. In a whiteout nothing is seen: `blind` is said instead, except for the sounds in `heard`. A second stop has a `shape` in `map.json` for its button. Whoever drives on sleeps at the side of the road: no building, no cabin (`camps`).
 
 Both are switched off in the debug menu (F8, Rules) or with `on: 0`; then the game is as it was, with the same random numbers.
 

@@ -12,16 +12,27 @@ hunger with no sleep, a death the day before, broken trust; up for a warm camp, 
 they talk: the tune, then slow words, then no cold. Take somebody aside and ask if they are cold; at 2 or more they say yes. Two answers
 cannot be trusted: Vivian lies, and whoever wears the dry coat feels nothing.
 
+Nobody goes from 2 or more to 0 in one dawn, so there is always one evening on which it can be heard. The first night of somebody you let in costs them nothing.
+
 At 0 they get up in the night and walk to the sea. Whoever is awake can call them back: with what matters to them (`matters` in `companions.json`,
 and in an opening's `crew` where the job is another one), by name if they trust you, with the bell, or by force. You learn what matters by asking.
-A person at 0 who is still in the car at the harbor is the bad ending.
+A person at 0 who is still in the car at the harbor is the bad ending, unless you reach them on the dock. How every run ends: "The dawn" in `docs/choices.md`.
 
 ## Who you leave
 
 After the seats are filled you decide what the others get (food, blankets, half of the baby monitor) and what you tell them. They have hold too.
-Without blankets some freeze the first night. The rest may find you, be found, reach the ferry, or stand on the ice at the end.
+Without blankets some freeze the first night. The scene has its own words when seats stay empty (`introFree`, `truthTextFree`) and when only one person stands there (`...One`).
+Only somebody who was in the car when you promised to come back can hold it against you. The rest may find you, be found, reach the ferry, or stand on the ice at the end.
 
-## Six people
+## Saying things again
+
+A text that comes back every day is a list of texts, said with `turn(key, list)`: one after the other, the last one from then on. An empty list at the end means
+it is not said again. Used for the weather, scavenging, the cook, seats at camp, the storm, the sled and the monitor.
+
+## Seventeen people
+
+One power each (`power` in `hold`), used while they are in the car, well enough and hold is on. New lines, costs and numbers sit in `hold` under the
+name of the power. `tonight` in the state is what has been done for this one night.
 
 | Who | Power | Cost |
 |---|---|---|
@@ -31,15 +42,44 @@ Without blankets some freeze the first night. The rest may find you, be found, r
 | Dale | finds the tracks of people you left | worn out by it |
 | Irene | an equal meal helps everybody hold on | gives some of hers away on half rations |
 | Vivian | calms the people you leave | always says she is cold |
+| Priya | goes out after whoever walked off last night, and may bring them back | hours, worn out; on a loud night without a light she goes outside |
+| Gus | mends the heat: any camp is warm for a night | hours, worn out |
+| Holt | knows an army road to a place yours does not reach | lower hold each time |
+| Lucille | drives while the others sleep | medicine, and lower hold |
+| Sam | talks to the people you left: they hold on | worn out; sick if already worn out. The CB radio does it for free |
+| Agnes | puts one person to sleep: no slipping, no walking off | medicine; they are worn out and cannot watch |
+| Joss | knows places that are on no map | fuel and hours, and there may be nothing |
+| Tove | drives over the ice: less fuel, fewer hours | somebody trusts you less, and the ice may crack |
+| Conrad | talks everybody round, every other day | they trust him and not you, unless he trusts you |
+| June | sees in the dark: looking at a stop is free, camps are safer | on a loud night with no light and nobody awake she runs, and you look for her |
+| Emil | a death does not pull at the others | it pulls twice at him |
 
 ## Strange finds
 
-Eight, `strange` in `config.json` `items`; you keep three. Everybody starts with one. `found` is said in the opening, `later` at a stop. The baby monitor
+Twenty, `strange` in `config.json` `items`; you keep three. Everybody starts with one. `found` is said in the opening, `later` at a stop. The baby monitor
 turns up only in the opening (`openingOnly`), because that is when you can leave half of it with somebody.
+The later twelve: harbor chart, flare gun, camp heater, jar of water, handcuffs, rope, snow globe, photo album, weathervane, CB radio, wallets, plank from the old dock.
 
 ## The map
 
 `map.gen`: stops per day, taken from `places`, never the same place twice in a run. Roads never cross. The storm may close one of today's roads, never all.
+
+## What carries over between runs
+
+`data/unlocks.json`, `pools`: twelve unlocks that add a find, two places, a stranger, somebody to meet or an event to what a run can draw from. They
+make runs more varied, never easier. Everything that is not in a pool is there from the first run. `when` counts what happened over all runs (`COUNTERS` in
+`reference/profile.js`), `after` opens it after so many runs in any case. Old saves open what their totals have already earned. A replayed seed, and a
+run without a profile, has everything open; the pages of 1911 you have are still known when a seed is replayed. Items are written `kind:id`, with kind `event`, `place`, `find`, `guest`, `who`, `want`, `secret`, `where`, `goods` or `catch`.
+
+## 1911
+
+On two days of a run (`perRun`, from `days`) the road screen has one more choice: an old road, for 1 gas and 2 hours. At its end is the next of eight pages by Cora
+Dahl, who was fourteen and deaf when the town of Ansel walked out onto the ice on January 9, 1911. The pages come in order, one a day at the most, and stay with
+the profile however the run ends. Together they tell what the Sleeper is and what the tune is: the town's own voices. Each page has five names. With all forty you can
+stay on the dock and read them out (`gate_names`, `fail.the_names`), and everybody who walked in this run gets up from the ice. Irene is Cora's granddaughter.
+
+Text and rules: `data/names1911.json` and `data/events_1911.json`. In an event, `{letter}` on a line of its own is the page, and the op `page` keeps it.
+`node reference/career.js` plays many players until everything is open: typically six or seven runs for all eight pages.
 
 ## Events the game builds
 

@@ -1,7 +1,7 @@
 # Whiteout Road
 
 A solo, choice-driven winter survival game. An evacuation bus crashes in a blizzard; you take a car
-and whoever fits, and drive three days for the ferry at Port Ansel. You click through events, make
+and whoever fits, and drive five nights for the ferry at Port Ansel. You click through events, make
 hard calls, and watch what they cost. Everyone you leave behind is counted in the ledger at the end.
 
 This repository holds the first playable demo: six openings (The Wreck, and five that unlock), a branching map drawn anew every run (8 stops from 32 places, three road layouts),
@@ -44,7 +44,7 @@ effect  { op, who?, res?, n?, item?, flag?, kind?, line?, name?, text?, ending? 
 
 Every object type uses a fixed set of keys, so each maps to one struct.
 
-- Conditions (`if`, `requires`): `skill`, `flaw`, `noFlaw`, `scavSkill`, `scavFlaw`, `noScavFlaw`, `actorFlaw`, `noActorFlaw`, `item`, `res`, `minScav`, `minCompanions`, `maxCompanions`, `minWatch`, `maxWatch`, `camp`, `weather`, `moraleMax`, `flag`, `noFlag`, `nodeType`, `ledgerMax`, and the per-person `bondMin`, `bondMax`, `pflagMin`.
+- Conditions (`if`, `requires`): `skill`, `flaw`, `noFlaw`, `scavSkill`, `scavFlaw`, `noScavFlaw`, `actorFlaw`, `noActorFlaw`, `noActorSkill`, `item`, `res`, `minScav`, `minCompanions`, `maxCompanions`, `minWatch`, `maxWatch`, `camp`, `weather`, `moraleMax`, `flag`, `noFlag`, `nodeType`, `ledgerMax`, and the per-person `bondMin`, `bondMax`, `pflagMin`.
 - Selectors (`who`, `actor`): `actor`, `other`, `random`, `player`, `all`, `everyone`, `guard`, `watcher`, `lowBond`, `highBond`, `flaw:x`, `skill:x`, `scavFlaw:x`, `id:x`. `a|b` means the first that resolves.
 - Effect ops: `res`, `loseHalf`, `fuelToCost`, `item`, `bond`, `morale`, `hurt`, `heal`, `tired`, `hunger`, `kill`, `ledger`, `ledgerAmend`, `flag`, `pflag`, `car`, `fail`.
 - Text tokens: `{actor}`, `{other}`, `{random}`, `{medic}`, `{dead}`, `{place}`, `{day}`, `{names}`, and the grammar tokens `{s}`, `{es}`, `{ies}`, `{is}`, `{has}`, `{they}`, `{their}`, `{them}`, which switch to second person when the actor is the player.
@@ -102,7 +102,7 @@ of finished runs whatever happened, so nobody gets stuck.
 | Hospital | a companion dies of sickness | 4 runs |
 | Funeral | you reach the coast with nobody else in the car | 5 runs |
 
-In `unlocks.json`, `when` compares totals over all finished runs (`runs`, `arrived`, `alone`, `fever`, `emptyTank`, `saved`, `ledger`), `after` is the number of runs.
+In `unlocks.json`, `when` compares totals over all finished runs (`runs`, `arrived`, `alone`, `fever`, `emptyTank`, `saved`, `ledger`, `walked`, `woken`, `stranded`, `pages`), `after` is the number of runs.
 `reference/profile.js` is the tested version of these rules; `node reference/career.js` plays whole careers and shows how many runs each opening takes.
 
 The game opens on a start screen: the openings, a random one ("Let the road decide", which prefers the ones you have played least and never repeats the last), and your past runs.
@@ -125,7 +125,7 @@ An event must also work for a player with nobody left: use `{ "if": { "maxCompan
 ## The loop
 
 1. **Opening.** Crash, survivors, a random car, 5 salvage actions, then survivors come to the car one at a time.
-2. **Each of 3 days.** Dawn report (starvation, untreated wounds, desertion, mutiny, weather). Morning: treat, repair, hand out rations. Road: pick the next stop, pay fuel, one road event. Stop: send up to two scavengers, one stop event, then walk the site yourself. Before dark: one more place, if you want it. Night: pick a camp, set the watch, one night event.
+2. **Each of 5 days.** Dawn report (starvation, untreated wounds, desertion, mutiny, weather). Morning: treat, repair, hand out rations. Road: pick the next stop, pay fuel, one road event. Stop: send up to two scavengers, one stop event, then walk the site yourself. Before dark: one more place, if you want it. Night: pick a camp, set the watch, one night event.
 3. **Day 4.** The last leg to the coast, then the arrival, the ledger and the epilogues.
 
 ### Scavenging on foot
