@@ -715,7 +715,7 @@ void SWRHud::FinishText(bool bBySkip)
 			for (int32 i = FMath::Max(LineIdx, 0); i < Lines.Num(); ++i) { Rest.Add(Lines[i].Text); }
 			D->SoundSkipLines(Rest);
 		}
-		D->EndLines();
+		D->EndLines(bBySkip);
 		if (D->IsLeading()) { D->OnLeadSaid(); return; } // on to what happens there
 	}
 	Rebuild();
