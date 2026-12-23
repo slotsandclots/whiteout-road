@@ -157,7 +157,7 @@ void AWRDirector::ApplyTuning()
 		Audio->SetTrim(UWRAudio::Music, Tune(TEXT("sound.music"), 1.f));
 		for (int32 i = UWRAudio::Sfx0; i < UWRAudio::NumChannels; ++i) { Audio->SetTrim(i, Tune(TEXT("sound.sfx"), 1.f)); }
 		Audio->DuckTo = Tune(TEXT("sound.duck"), 0.55f);
-		Audio->CallLoud = Tune(TEXT("sound.call"), 1.25f);
+		Audio->CallLoud = Tune(TEXT("sound.call"), 1.f);
 		Audio->PlaceMuch = Tune(TEXT("sound.place"), 1.f);
 	}
 }

@@ -76,7 +76,7 @@ public:
 	void SetTrim(int32 Channel, float Volume) { Trim[Channel] = Volume; }
 	float DuckTo = 0.55f;
 	/** The debug menu: how loud the Sleeper's call is, and with it every sound that others give way to. */
-	float CallLoud = 1.25f;
+	float CallLoud = 1.f;
 	/** How much of the place is heard on voices: 1 as it was made, 0 the recordings as they are. */
 	float PlaceMuch = 1.f;
 	/** Everything back at full strength at once, for a blow that lands right after a line. */

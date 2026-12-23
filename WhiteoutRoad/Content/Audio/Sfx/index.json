@@ -312,24 +312,24 @@
 "wide": 0.0
 },
 "call_far": {
-"gain": 0.8421,
+"gain": 0.6316,
 "wide": 0.9,
-"over": 0.7
+"over": 0.5
 },
 "call_near": {
-"gain": 1.0316,
+"gain": 0.7368,
 "wide": 0.9,
-"over": 0.7
+"over": 0.5
 },
 "call_dawn": {
-"gain": 1.0316,
+"gain": 0.8421,
 "wide": 0.9,
-"over": 0.7
+"over": 0.5
 },
 "call_breath": {
-"gain": 1.0,
+"gain": 0.5263,
 "wide": 0.9,
-"over": 0.7
+"over": 0.5
 },
 "hum_room": {
 "gain": 0.2567,
