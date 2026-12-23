@@ -66,16 +66,17 @@ void AWRDirector::UpdateAudio()
 	const FWRJ& Ev = bEnding ? FWRJ::Null() : SoundEvent();
 	// the event's own cues: once when it begins, and those of the choice that was made
 	const bool bChosen = S.Choices.Num() <= 1;
-	const FString Page = Ev.IsNull() ? FString() : Game->GetSeenEvents().Last() + TEXT("/") + (bChosen ? LastChoice : FString());
+	const FString Page = bEnding ? TEXT("dawn/") + S.Result : Ev.IsNull() ? FString() : Game->GetSeenEvents().Last() + TEXT("/") + (bChosen ? LastChoice : FString());
 	const bool bAlone = Game->GetPresentCompanions().Num() == 0;
 	const auto Line = [bAlone](const FWRJ& J, const TCHAR* Key) { return bAlone && J.Has(TEXT("alone")) ? J[TEXT("alone")].S() : J[Key].S(); };
 	if (Page != SoundPage)
 	{
 		SoundPage = Page; SoundCues.Reset(); SoundClock = 0.f; bHushHeard = false; HushAt = -1.f;
 		for (FLoopSaid& Q : LoopSaid) { Q = FLoopSaid(); }
-		const FWRJ& Cues = bChosen ? Ev[TEXT("choices")][LastChoice] : Ev[TEXT("cues")];
+		const FWRJ& Cues = bEnding ? SoundData[TEXT("dawn")] : bChosen ? Ev[TEXT("choices")][LastChoice] : Ev[TEXT("cues")];
 		for (const FWRJ& C : Cues.Arr)
 		{
+			if (C.Has(TEXT("only")) && !C[TEXT("only")].Includes(S.Result)) { continue; } // the dawn: one list for all endings
 			FSoundCue Q;
 			Q.At = SndNum(C, TEXT("at"), 0.f); Q.Vol = SndNum(C, TEXT("vol"), 1.f); Q.Side = SndNum(C, TEXT("side"), 0.f); Q.Hold = SndNum(C, TEXT("hold"), 0.f);
 			for (int32 i = 0; i < 4; ++i) { if (C[TEXT("loop")].S() == LoopNames[i]) { Q.Loop = i; } }

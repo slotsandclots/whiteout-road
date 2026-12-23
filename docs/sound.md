@@ -55,6 +55,6 @@ D A B flat F E, and it does not come home to D before the dawn. One tune, everyw
 | `greenhouse` `hut` `clocks` `water_room` `crowd_shut` `tape_song` | Loops of new stops |
 | `handbell` `shutter_up` `ice_under` `clocks_stop` `phone_buzz` `scissors` `frost` `radio_tune` | Single sounds of new stops and events |
 
-Not named in `sound.json` yet, ready for the scenes and stops that need them: `call_dawn`, `m_taken`, `m_hit`, `m_secret`, `hum_man`, `hum_stop`, `hum_door`, `clocks`, `clocks_stop`, `water_room`, `crowd_shut`, `tape_song`, `phone_buzz`, `frost`, `train_slow`, `train_gone`, `house_creak`, `ship_groan`, `rink_hit`, `steps_by`, `tins`, and the dog up close.
+Not named in `sound.json` yet, ready for the scenes and stops that need them: `m_taken`, `m_hit`, `m_secret`, `hum_man`, `hum_stop`, `hum_door`, `clocks`, `clocks_stop`, `water_room`, `crowd_shut`, `tape_song`, `phone_buzz`, `frost`, `train_slow`, `train_gone`, `house_creak`, `ship_groan`, `rink_hit`, `steps_by`, `tins`, and the dog up close.
 
-The endings (`WRSound.cpp`): `m_dawn` for `everybody_answers` and `by_name`, `m_sleeper` for `one_over` and `the_ice`, `m_arrival` when you are on the boat, `m_still` for the rest (`it_sleeps` and `the_names` end in quiet).
+The endings (`WRSound.cpp`): `m_dawn` for `everybody_answers` and `by_name`, `m_sleeper` for `one_over` and `the_ice`, `m_arrival` when you are on the boat, `m_still` for the rest (`it_sleeps` and `the_names` end in quiet). `dawn` in `sound.json` does the rest for the text of every ending: the wind and the music stop on "The wind's stopped", the call stands up on the line that sees it, and the music comes back after it.
