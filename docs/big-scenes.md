@@ -19,12 +19,13 @@ Nothing in the picture changes the rules. A page without `Act` is shown as befor
 
 ## The dawn
 
-`WRDawn.inl` (part of the endings) and `WRDawn.cpp`. Every ending that has the dawn in `data/ending.json` now shows it. The place is built far away from the harbor and only while an ending plays: the sea ice, about 520 plain figures who all look the same way, up to three of your own people close enough to be known (from behind, barefoot, holding still), and the Sleeper about two kilometers out.
+`WRDawn.inl` (part of the endings) and `WRDawn.cpp`. It is shown in the endings of the table. The endings on the way (`starved`, `out_of_gas`, `abandoned`, `raided`, `killed`, `the_gap`) and `the_lamplight` have words about it in `data/ending.json` and are still only read. The place is built far away from the harbor and only while an ending plays: the sea ice, about 520 plain figures who all look the same way, up to three of your own people close enough to be known (from behind, barefoot, holding still), and the Sleeper about two kilometers out.
 
 | Ending | Seen from | What happens |
 |---|---|---|
 | `arrived`, `save_a_seat`, `everybody_answers` | the ferry's rail | their own scene first, then the dawn |
-| `one_over`, `one_short`, `what_you_ate` | the ferry's rail | the page is read against the wall and at the rail; in `one_over` they climb over it, one after another |
+| `arrived` without the glove, `one_short`, `what_you_ate` | the ferry's rail | what the marshal asks is asked at your window first |
+| `one_over` | the ferry's rail | one of yours already stands outside the rail, and strangers get up and go to it; nobody is seen to fall. Toby stands on this side of it |
 | `everyone_but_you` | the end of the dock | your car leaves without you, then the dawn |
 | `all_home` | the ice | after the hall you stand among them |
 | `mr_pell` | high above the harbor | |
@@ -35,7 +36,8 @@ Nothing in the picture changes the rules. A page without `Act` is shown as befor
 
 - **The order never changes** (`tools/sleeper/README.md` on the model's branch): the wind stops, it rises slowly, and only when it stands do its hands part and the light shows. When it lies down again the hands close first.
 - **The Sleeper is only data here.** `data/sleeper.json` says which parts there are, where they belong and how it lies, rises and stands. Import the parts as `/Game/Own/TheSleeper/SM_Sleeper_<Part>`; until then plain round shapes stand in. Another model needs only another file.
-- **Sound:** the call starts just after the line that says it moves, so its last note is heard while the Sleeper is up. A scene that is shortened must keep about 28 seconds after that line, or the note is cut.
+- **Clear air:** the fog of the storm would hide it completely, so `DawnFog` replaces it from the cut on and stays behind the page (`bDawnShown`).
+- **Sound:** the endings play as a spoken page (`S.bPage`), so the cues of `sound.json` that hang on a line are heard. The call starts just after the line that says it moves, so its last note is heard while the Sleeper is up. `Tune()` counts from the same line. A new line that calls belongs in `sound.json` and in `DaCalls()`.
 - **The last picture** leaves the right half free for the page. The Sleeper and whoever it is about are in the left half.
 
 ## Rules these scenes keep

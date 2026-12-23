@@ -43,6 +43,8 @@ struct FWREnding
 		}
 		S.bKeepProps = true;
 		S.bTextShown = true;
+		S.bPage = true; // the page is spoken here: what hangs on its lines in sound.json is heard now
+		D.bDawnShown = false;
 	}
 
 	// ---------- what is said
@@ -53,6 +55,7 @@ struct FWREnding
 		if (!Lines.IsValidIndex(Next)) { return T; }
 		FWRSeqSub Sub; Sub.Line = Lines[Next++]; Sub.Who = Sub.Line.Speaker; Sub.T0 = T; Sub.T1 = T + 1.4f + 0.055f * Sub.Line.Text.Len();
 		S.Subs.Add(Sub);
+		if (DaCalls(Sub.Line)) { CallAt = Sub.T1; }
 		return Sub.T1;
 	}
 	int32 Find(const TCHAR* Key) const { for (int32 i = Next; i < Lines.Num(); ++i) { if (Lines[i].Text.Contains(Key)) { return i; } } return INDEX_NONE; }
@@ -236,6 +239,10 @@ struct FWREnding
 	/** Where it is: far from the harbor. */
 	const FVector DawnAt = FVector(0, 900000, 0);
 	bool bDawn = false;
+	/** When the line is over after which it calls. The tune of the call has come home 19 seconds later, its last note is over after 28. */
+	float CallAt = -1.f;
+	static bool DaCalls(const FWRLine& L);
+	float Tune(float Else) const { return (CallAt >= 0.f ? CallAt : Else) + 19.4f; }
 	float DawnT = 0.f;
 	/** How far away the Sleeper stands, how far to the right, and how high above the ice you are. */
 	double DawnFar = 225000., DawnSide = 6000., Floor = 0.;
@@ -253,7 +260,7 @@ struct FWREnding
 	void Rail(); void Dock();
 	void Out(float T, bool bKeep, double Back1 = 430., float FOV = 66.f);
 	void Dawn(float T, const TArray<FString>& With);
-	void Closer(); void Road(); void Sleeps(); void Solid(); void Aboard();
+	void Closer(); void Road(); void Sleeps(); void Solid(); void Aboard(); float Gate();
 	/** The endings that have pictures of their own first: then the dawn, from the ferry or from where you were left. */
 	void ThenDawn()
 	{
@@ -278,7 +285,7 @@ struct FWREnding
 	{
 		const int32 First = Find(TEXT("glove"));
 		const FString Who = First != INDEX_NONE && Party.Contains(Lines[First].Speaker) ? Lines[First].Speaker : FString();
-		if (Who.IsEmpty()) { return; }
+		if (Who.IsEmpty()) { if (Id == TEXT("arrived") && DawnLine() >= 0) { Aboard(); } return; } // nobody forgot a glove
 		const bool bCatchUp = Id == TEXT("arrived");
 		InCar(FVector(bTall ? 740 : 860, bTall ? -270 : -170, 0));
 		S.Name = TEXT("save me a seat");
@@ -976,7 +983,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEnding()
 	if (Out->Cams.Num()) { E.ThenDawn(); }
 	E.Finish();
 	bCaptureSeq = false;
-	if (!Out->Cams.Num()) { ClearSeqProps(); return nullptr; } // an ordinary arrival: nobody forgot a glove
+	if (!Out->Cams.Num()) { ClearSeqProps(); return nullptr; }
 	for (const TSharedPtr<FMoPlayer>& P : Moment->Players) { MoSettle(*P); }
 	return Out;
 }

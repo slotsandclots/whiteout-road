@@ -13,6 +13,14 @@ static bool DaMoves(const FWRLine& L)
 	return false;
 }
 
+/** The lines after which it calls, as in data/sound.json ("dawn"). */
+bool FWREnding::DaCalls(const FWRLine& L)
+{
+	static const TCHAR* Words[] = { TEXT("It's standing up"), TEXT("That's its arm"), TEXT("in front of its face"), TEXT("That mountain was lower"), TEXT("as big as the harbor"), TEXT("right next to its arm"), TEXT("something standing up behind it"), TEXT("There's a light down here") };
+	for (const TCHAR* W : Words) { if (L.Text.Contains(W)) { return true; } }
+	return false;
+}
+
 /** The first line of this ending that belongs to the dawn, or -1. */
 int32 FWREnding::DawnLine() const
 {
@@ -53,7 +61,8 @@ void FWREnding::DawnSet(float T, double High, float Near)
 	// whoever is at the harbor is not here, and the other way round
 	Floor = High;
 	AWRDirector* Dir = &D;
-	MoCue(S, T, [Dir]() { Dir->SnowTarget = 0.f; if (Dir->Audio) { Dir->Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); } });
+	// it can be seen from two kilometers away only in clear air, and the cut to it is dark or the first picture
+	MoCue(S, T, [Dir]() { Dir->bDawnShown = true; Dir->SnowTarget = 0.f; Dir->FogTarget = Dir->FogDensity = AWRDirector::DawnFog; if (Dir->Audio) { Dir->Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); } });
 	S.After.bEmpty = true; S.After.bSeated = false;
 }
 
@@ -117,9 +126,9 @@ void FWREnding::Here(const FString& Who, float T, double X, double Y, float Yaw,
 {
 	const FVector2D Spot = MoFlat(V(X, Y)); const float High = (float)O.Z + Z; const FString Does = Act ? Act : TEXT("");
 	AWRDirector* Dir = &D;
-	GetOut(Who, T, [T, Spot, Yaw, Does, Then](FMoPlayer& P, FWRMoment& Now)
+	GetOut(Who, T, [T, Spot, Yaw, High, Does, Then](FMoPlayer& P, FWRMoment& Now)
 	{
-		P.Until = 1.e6f;
+		P.Until = 1.e6f; P.Z = High;
 		MoPlace(P, T, Spot, Yaw);
 		if (Does.Len()) { MoAct(Now, P, T + 0.01f, *Does, true, 0.f); }
 		if (Then) { Then(P, Now); }
@@ -142,7 +151,7 @@ TArray<FString> FWREnding::Ours(float T, double X)
 	static const double Side[3] = { -150, 190, 420 };
 	for (const FString& Who : D.Game->GetOnIce())
 	{
-		if (Out.Num() >= 3 || Who == TEXT("sam") || Party.Contains(Who)) { continue; }
+		if (Out.Num() >= 3 || Party.Contains(Who)) { continue; }
 		FMoPlayer* P = Stranger(*(TEXT("ice_") + Who), *Who, V(X + 230. * Out.Num(), Side[Out.Num()]), 0.f, TEXT("called_stand"));
 		if (!P) { continue; }
 		D.BareFeet(*P, true);
@@ -212,10 +221,10 @@ void FWREnding::Dawn(float T, const TArray<FString>& With)
 	const float Rise = FMath::Max(Now, T + 3.2f);
 	if (bFaces) { Out(Rise, false); Now = Rise + 1.8f; }
 	if (Moves >= 0) { Now = Say(FMath::Max(Now, Rise + 1.8f)) + 0.35f; }
-	const float Stands = Now + 19.f; // the tune of the call has come home, data/sound.json
-	Sleeper({ FVector(Rise - 1., 0, 0), FVector(Rise + (Stands - Rise) * 0.55, 1, 0), FVector(Stands, 2, 0), FVector(Stands + 7., 2, 1) });
 	const int32 Left = Lines.Num() - Next;
 	if (Left > 0) { Now = Say(Now + 0.4f) + 0.3f; }
+	const float Stands = Tune(Now);
+	Sleeper({ FVector(Rise, 0, 0), FVector(Rise + (Stands - Rise) * 0.55, 1, 0), FVector(Stands, 2, 0), FVector(Stands + 7., 2, 1) });
 	if (Next < Lines.Num())
 	{
 		// what it does to whoever sees it
@@ -244,7 +253,7 @@ void FWREnding::Closer()
 	Ours(0.f, 2350);
 	CarAboard(0.001f); S.During.bCar = true; S.During.CarAt = S.After.CarAt;
 	// from the end of the dock: you are down on the ice already
-	Here(TEXT("player"), 0.f, 150, -40, 0.f, TEXT("call_her"), 0.f, [](FMoPlayer& P, FWRMoment&) { MoGo(P, 4.2f, { P.At + FVector2D(0, 0), MoFlat(FVector(P.Keys[0].Path[0].X + 1500, P.Keys[0].Path[0].Y + 60, 0)) }, 74.f); });
+	Here(TEXT("player"), 0.f, 150, -40, 0.f, TEXT("call_her"), 0.f, [](FMoPlayer& P, FWRMoment&) { MoGo(P, 4.2f, { MoFlat(FVector(P.Keys[0].Path[0].X + 1500, P.Keys[0].Path[0].Y + 60, 0)) }, 74.f); });
 	Still(0.f, V(-430, 120, 230), V(4000, -330, 60), 46.f);
 	float T = Say(1.8f) + 1.f;
 	// your face. The lamp on the dock is behind you, and it gets smaller
@@ -267,9 +276,10 @@ void FWREnding::Closer()
 	const auto Among = [&](float At_, bool bLast) { const FVector Eye = V(1900, 60, 168), Look = V(DawnFar, DawnSide + DawnFar * (bLast ? 0.22 : 0.05), DawnFar * 0.13); if (bLast) { Keep(At_, Eye, Look, 70.f); } else { Still(At_, Eye, Look, 66.f); } };
 	Among(Cut, false);
 	float Now = Say(Cut + 1.5f) + 0.4f;
+	const float Rise = Now;
 	while (Next < Lines.Num() && !Lines[Next].Text.Contains(TEXT("I'm not cold"))) { Now = Say(Now) + 0.4f; }
-	const float Stands = Now + 19.f;
-	Sleeper({ FVector(Cut + 1., 0, 0), FVector(Cut + (Stands - Cut) * 0.55, 1, 0), FVector(Stands, 2, 0), FVector(Stands + 7., 2, 1) });
+	const float Stands = Tune(Now);
+	Sleeper({ FVector(Rise, 0, 0), FVector(Rise + (Stands - Rise) * 0.55, 1, 0), FVector(Stands, 2, 0), FVector(Stands + 7., 2, 1) });
 	const float Face1 = Now + 3.f;
 	Still(Face1, V(2590, -170, 158), V(2380, -66, 158), 34.f);
 	Now = Face1 + 1.2f;
@@ -304,10 +314,11 @@ void FWREnding::Road()
 	const float Wide = T;
 	Still(Wide, V(-560, 150, 190), V(DawnFar, DawnSide + DawnFar * 0.05, DawnFar * 0.13), 66.f);
 	float Now = Say(Wide + 0.8f) + 0.4f;
+	const float Rise = Now;
 	const int32 Noise = Find(TEXT("behind us"));
 	while (Next < Lines.Num() && (Noise == INDEX_NONE || Next < Noise)) { Now = Say(Now) + 0.4f; }
-	const float Stands = Now + 19.f;
-	Sleeper({ FVector(Wide - 1., 0, 0), FVector(Wide + (Stands - Wide) * 0.5, 1, 0), FVector(Stands, 2, 0), FVector(Stands + 7., 2, 1) });
+	const float Stands = Tune(Now);
+	Sleeper({ FVector(Rise, 0, 0), FVector(Rise + (Stands - Rise) * 0.5, 1, 0), FVector(Stands, 2, 0), FVector(Stands + 7., 2, 1) });
 
 	// the road up from the harbor. They come towards us, and it is behind them and gets bigger than the sky
 	const float Up = FMath::Max(Now + 0.6f, Wide + 7.f);
@@ -433,13 +444,13 @@ void FWREnding::Solid()
 		T = Say(T) + 0.35f; ++n;
 	}
 	bDawn = true;
-	const float Rise = T + 0.2f;
-	Harbor(Rise, true);
-	T = Say(Rise + 0.8f) + 0.5f;
+	Harbor(T + 0.2f, true);
+	T = Say(T + 1.f) + 0.5f;
+	const float Rise = T;
 	const int32 Breaks = Find(TEXT("ice is breaking"));
 	while (Next < Lines.Num() && (Breaks == INDEX_NONE || Next < Breaks)) { T = Say(T) + 0.4f; }
-	const float Stands = T + 19.f, Lift = T + 5.f;
-	Sleeper({ FVector(Rise - 1., 0, 0), FVector(Rise + (Stands - Rise) * 0.5, 1, 0), FVector(Stands, 2, 0), FVector(Stands + 7., 2, 1) });
+	const float Stands = Tune(T), Lift = T + 5.f;
+	Sleeper({ FVector(Rise, 0, 0), FVector(Rise + (Stands - Rise) * 0.5, 1, 0), FVector(Stands, 2, 0), FVector(Stands + 7., 2, 1) });
 	// its arm is under her
 	{
 		TWeakObjectPtr<USceneComponent> B = Boat;
@@ -458,15 +469,41 @@ void FWREnding::Solid()
 	EyeOpens();
 }
 
+/** What the marshal asks is asked at your window, before you are on board. Returns when it has been said, or 0: there is nothing of that in this ending. */
+float FWREnding::Gate()
+{
+	const int32 Dawn1 = DawnLine();
+	int32 Asked = -1;
+	for (int32 i = Next; i < (Dawn1 < 0 ? Lines.Num() : Dawn1); ++i) { if (Lines[i].Speaker == TEXT("marshal")) { Asked = i; } }
+	if (Asked < 0) { return 0.f; }
+	InCar(FVector(700, -40, 0));
+	FMoPlayer* Marshal = Stranger(TEXT("marshal"), TEXT("marshal"), OnCar(Seat.X + 4, 134, bTall ? 112. : 0.), -90.f, TEXT("page_read"));
+	D.HoldProp(Marshal, FMoProp::Page);
+	D.AddPointLight(D.Root, OnCar(Seat.X + 60, 104, Seat.Z + 62), FLinearColor(1.f, 0.86f, 0.66f), 3.5f, 480.f, true);
+	Still(0.f, OnCar(Front + 215, -92, Seat.Z + 66), OnCar(Seat.X - 24, 26, Seat.Z + 44), 38.f);
+	float T = 1.6f;
+	bool bYou = false;
+	while (Next <= Asked)
+	{
+		if (!bYou && Next && Lines[Next].Speaker == TEXT("player")) { Driver(T); bYou = true; }
+		T = Say(T) + 0.35f;
+	}
+	T += 0.8f;
+	Marshal->Until = T;
+	Dark(T, 0.7f, 1.6f);
+	return T;
+}
+
 /** The endings that are said at the rail: whoever you lost is on your mind, and then it is light. */
 void FWREnding::Aboard()
 {
 	const bool bOver = Id == TEXT("one_over");
 	S.Name = FString(TEXT("the ferry: ")) + Id;
 	DawnSide = 6000.; DawnFar = 225000.;
-	DawnSet(0.f, 900., 26000.f);
+	const float G = Gate();
+	DawnSet(G, 900., 26000.f);
 	Rail();
-	CarAboard(0.001f); S.During.bCar = true; S.During.CarAt = S.After.CarAt;
+	CarAboard(G + 0.001f); if (G <= 0.f) { S.During.bCar = true; S.During.CarAt = S.After.CarAt; }
 	TArray<FString> With = Party;
 	FString Goes;
 	if (bOver)
@@ -475,30 +512,30 @@ void FWREnding::Aboard()
 		if (Leaves != INDEX_NONE) { Goes = Lines[Leaves].Speaker; With.Remove(Goes); }
 	}
 	TArray<FString> All = Party; All.Add(TEXT("player"));
-	Nobody(0.f, All);
+	Nobody(G, All);
 	const FVector Behind = V(-330, 150, Floor + 176);
-	Here(TEXT("player"), 0.f, -190, -64, bOver ? 40.f : 0.f, nullptr, (float)Floor);
+	Here(TEXT("player"), G, -190, -64, bOver ? 40.f : 0.f, nullptr, (float)Floor);
 	static const double Side[6] = { -150, 60, -240, 330, 420, -330 };
-	for (int32 i = 0; i < With.Num(); ++i) { Here(With[i], 0.f, -230 - 14 * (i % 3), Side[i % 6], bOver ? 20.f : 0.f, TEXT("coats"), (float)Floor); }
+	for (int32 i = 0; i < With.Num(); ++i) { Here(With[i], G, -230 - 14 * (i % 3), Side[i % 6], bOver ? 20.f : 0.f, TEXT("coats"), (float)Floor); }
 	if (Goes.Len())
 	{
-		// on the wrong side of the rail, with nothing on their hands
-		Here(Goes, 0.f, 26, 150, 0.f, TEXT("called_stand"), (float)Floor);
+		// on the wrong side of the rail, with nothing on their hands. A child stands at it, on this side
+		Here(Goes, G, Goes == TEXT("toby") ? -34 : 26, 150, 0.f, TEXT("called_stand"), (float)Floor);
 		static const TCHAR* Who[4] = { TEXT("husband"), TEXT("mourner_man2"), TEXT("wife"), TEXT("hall3") };
 		for (int32 i = 0; i < 4; ++i)
 		{
 			FMoPlayer* P = Stranger(*FString::Printf(TEXT("aboard%d"), i), Who[i], V(-520, -330 + 210 * i + (i == 2 ? 60 : 0), Floor), 10.f, TEXT("stand_dead"));
-			const float Go = 11.f + 2.6f * i; const double Y = P->At.Y;
+			const float Go = G + 11.f + 2.6f * i; const double Y = P->At.Y;
 			MoGo(*P, Go, { FVector2D(O.X + DawnAt.X - 46, Y) }, 48.f); MoAct(M, *P, Go + 11.f, TEXT("rail"), true, 1.f);
 		}
 	}
-	Still(0.f, V(150, -210, Floor + 156), V(-210, -30, Floor + 146), 46.f);
+	Still(G, V(150, -210, Floor + 156), V(-210, -30, Floor + 146), 46.f);
 	const int32 Stopped = DawnLine();
-	float T = 1.8f;
+	float T = G + 1.8f;
 	while (Next < Lines.Num() && Next < Stopped) { T = Say(T) + 0.4f; }
 	if (!bOver) { Dawn(T + 0.8f, With); MoOpen(); return; }
 	bDawn = true;
-	// one of yours is standing out there, and does not hold on to anything
+	// one of yours is standing there, and does not hold on to anything
 	const float There = T;
 	Still(There, V(-440, -190, Floor + 172), V(160, 170, Floor + 142), 50.f);
 	T = There + 0.6f;
@@ -507,9 +544,9 @@ void FWREnding::Aboard()
 	const float Rise = T;
 	Out(Rise, false, 560.);
 	T = Say(Rise + 1.4f) + 0.35f;
-	const float Stands = T + 19.f;
-	Sleeper({ FVector(Rise - 2., 0, 0), FVector(Rise + (Stands - Rise) * 0.5, 1, 0), FVector(Stands, 2, 0), FVector(Stands + 7., 2, 1) });
 	T = Say(T) + 0.3f;
+	const float Stands = Tune(T);
+	Sleeper({ FVector(Rise - 0.5, 0, 0), FVector(Rise + (Stands - Rise) * 0.5, 1, 0), FVector(Stands, 2, 0), FVector(Stands + 7., 2, 1) });
 	const float Hers1 = FMath::Max(T, Rise + 6.f);
 	Still(Hers1, V(230, 20, Floor + 160), V(20, 150, Floor + 156), 40.f); // their face, and everybody who has got up behind them
 	T = Hers1 + 0.5f;
