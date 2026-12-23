@@ -26,6 +26,8 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--takes", type=int, default=3)
 ap.add_argument("--all-takes", action="store_true")
 ap.add_argument("--batch", type=int, default=16)
+ap.add_argument("--device", default="cuda:0", help="cpu for the cloud")
+ap.add_argument("--samples", action="store_true", help="only the jobs marked as a sample")
 a = ap.parse_args()
 os.environ.update(HF_HOME=os.path.join(a.folder, "cache", "hf"), HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
                   NUMBA_CACHE_DIR=os.path.join(a.folder, "cache", "numba"))
@@ -36,7 +38,7 @@ import torch
 from qwen_tts import Qwen3TTSModel
 
 plan = json.load(open(a.lines, encoding="utf-8"))
-jobs = plan["jobs"]
+jobs = [j for j in plan["jobs"] if j.get("sample") or not a.samples]
 for folder in ("voices", "acted", "spoken", "best"):
     os.makedirs(os.path.join(a.out, folder), exist_ok=True)
 
@@ -63,12 +65,13 @@ def save(path, s, rate, dbfs=-17):
 
 def load(which):
     return Qwen3TTSModel.from_pretrained(os.path.join(a.folder, "models", "Qwen3-TTS-12Hz-1.7B-" + which),
-                                         device_map="cuda:0", dtype=torch.bfloat16, attn_implementation="sdpa")
+                                         device_map=a.device, dtype=torch.bfloat16, attn_implementation="sdpa")
 
 
 def free():
     gc.collect()
-    torch.cuda.empty_cache()
+    if a.device != "cpu":
+        torch.cuda.empty_cache()
 
 
 def run(label, todo, make):

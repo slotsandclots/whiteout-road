@@ -4,7 +4,7 @@ State on 23 December 2026, 00:20 UTC. Nothing is being recorded. No voice work i
 
 Words used here: **merged** means it is in `wip/second-build`; **measured** means checked by a script (loudness, length, words, pitch); **heard** means Noble listened to it. The Claude thread that made the voices cannot hear. Unless this file says "heard", nobody has listened.
 
-Noble's list of transferred areas does not name voices. Ask Noble who carries on with them before recording more.
+**Newer than this file (23 December, 06:27 UTC):** Noble wants voices made in the cloud again. See CLOUD.md for how, and which lines.
 
 ## Where things stand
 
