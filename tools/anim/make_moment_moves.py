@@ -643,7 +643,7 @@ M['machines_kick'] = dict(length=1.9, tracks=dict(hips=key((0, 0, 0, 94), (0.6, 
     handL=key((0, 26, 14, 104), (0.7, 38, 20, 112), (0.95, 44, 2, 118), (1.9, 28, 12, 100)), elbowL=still(1.9, 46, -20, 112), handR=key((0, -26, 14, 104), (0.95, -44, -8, 112), (1.9, -28, 12, 100)), elbowR=still(1.9, -48, -24, 112)))
 # The right arm straight up and the other hand round it. A loop.
 M['machines_aloft'] = dict(length=2.4, loop=True, tracks=dict(hips=still(2.4, 0, 0, 93), lean=still(2.4, -2), bend=key((0, 6), (1.2, 9), (2.4, 6)), tilt=key((0, -3), (1.2, -5), (2.4, -3)), head=key((0, 12, -14), (1.2, 18, -18), (2.4, 12, -14)),
-    handR=still(2.4, -18, 14, 192), elbowR=still(2.4, -26, 12, 166), handL=still(2.4, -14, 17, 164), elbowL=still(2.4, 16, 30, 140)))
+    handR=still(2.4, -29, 13, 194), elbowR=still(2.4, -34, 10, 166), handL=still(2.4, -26, 20, 164), elbowL=still(2.4, 10, 32, 128)))
 # Both hands under somebody's arm, high, holding it there. A loop.
 M['machines_prop'] = dict(length=2.6, loop=True, tracks=dict(hips=still(2.6, 0, 0, 94), lean=still(2.6, 5), head=key((0, -12, 0), (1.3, -8, 3), (2.6, -12, 0)), handR=key((0, -5, 36, 162), (1.3, -5, 36, 164), (2.6, -5, 36, 162)), elbowR=still(2.6, -34, 20, 130), handL=key((0, 6, 37, 152), (1.3, 6, 37, 154), (2.6, 6, 37, 152)), elbowL=still(2.6, 34, 20, 124)))
 # At the rope between one ring and the next: both hands stay on it. A loop.
@@ -655,8 +655,16 @@ M['bell_haul'] = dict(length=3.2, tracks=dict(hips=key((0, 0, 0, 92), (0.7, 0, 2
     handL=key((0, 2, 30, 136), (0.7, 2, 27, 176), (1.5, 2, 31, 72), (2.5, 2, 27, 176), (3.2, 2, 30, 136)), elbowL=key((0, 33, 12, 112), (0.7, 27, 14, 150), (1.5, 41, 4, 74), (2.5, 27, 14, 150), (3.2, 33, 12, 112))))
 # One hand stays on the rope, the other is held out to somebody. A loop.
 M['bell_give'] = dict(length=3.0, loop=True, tracks=dict(hips=still(3, 0, 0, 92), lean=still(3, 4), bend=key((0, 10), (1.5, 13), (3, 10)), head=key((0, 18, 10), (1.5, 22, 12), (3, 18, 10)), handL=still(3, 2, 30, 140), elbowL=still(3, 33, 12, 114), handR=key((0, -20, 42, 104), (1.5, -20, 42, 102), (3, -20, 42, 104)), elbowR=still(3, -38, 6, 104)))
+# The hands are up where the rope was, open, and do not come down. A loop.
+M['bell_let'] = dict(length=3.6, loop=True, tracks=dict(hips=still(3.6, 0, 0, 92), lean=key((0, 1), (1.8, 3), (3.6, 1)), bend=key((0, 6), (1.8, 9), (3.6, 6)), head=key((0, 6, 0), (1.8, 14, 8), (3.6, 6, 0)), handR=key((0, -25, 27, 142), (1.8, -23, 28, 139), (3.6, -25, 27, 142)), elbowR=still(3.6, -38, 8, 114), handL=key((0, 25, 28, 134), (1.8, 23, 29, 131), (3.6, 25, 28, 134)), elbowL=still(3.6, 38, 8, 110)))
+# Something small held up to the light, close to the eyes. Holds.
+M['pawn_look'] = dict(length=1.6, tracks=dict(hips=key((0, 0, 0, 94), (1.6, 0, 2, 94)), lean=key((0, 2), (0.8, 6), (1.6, 6)), head=key((0, 10, 0), (0.7, 4, 6), (1.6, 2, 8)), handR=key((0, -24, 3, 89), (0.3, -22, 26, 116), (0.7, -10, 38, 150), (1.6, -10, 38, 150)), elbowR=key((0, -40, -40, 108), (0.3, -42, 0, 108), (0.7, -34, 16, 124), (1.6, -34, 16, 124))))
+# Both hands in a wire net, and back with it: at it from 0.8, pulled from 1.4 to 2.6. Holds.
+M['pawn_bend'] = dict(length=3.0, tracks=dict(hips=key((0, 0, 0, 94), (0.8, 0, 6, 94), (1.4, 0, 6, 92), (2.6, 0, -14, 88), (3, 0, -14, 88)), lean=key((0, 4), (0.8, 10), (1.4, 8), (2.6, -6), (3, -6)), bend=key((0, 4), (0.8, 8), (3, 8)), head=still(3, 4, 0),
+    handR=key((0, -20, 30, 120), (0.7, -14, 57, 163), (1.4, -14, 57, 163), (2.0, -14, 34, 159), (2.6, -14, 17, 148), (3, -14, 17, 148)), elbowR=key((0, -40, 6, 108), (0.8, -36, 30, 136), (1.4, -36, 30, 136), (2.6, -42, -8, 120), (3, -42, -8, 120)),
+    handL=key((0, 20, 30, 120), (0.7, 14, 57, 157), (1.4, 14, 57, 157), (2.0, 14, 36, 153), (2.6, 14, 21, 143), (3, 14, 21, 143)), elbowL=key((0, 40, 6, 108), (0.8, 36, 30, 130), (1.4, 36, 30, 130), (2.6, 42, -8, 116), (3, 42, -8, 116))))
 # The back against something heavy that wants to close, both feet braced. A loop.
-M['vault_back'] = dict(length=2.0, loop=True, tracks=dict(hips=key((0, 0, -8, 80), (1.0, 0, -9, 78), (2, 0, -8, 80)), lean=key((0, -13), (1.0, -15), (2, -13)), bend=still(2, 6), head=key((0, 8, -8), (1.0, -4, 6), (2, 8, -8)), footL=still(2, 15, 42, 9), footR=still(2, -16, 26, 9), handL=still(2, 30, -20, 96), elbowL=still(2, 44, -14, 118), handR=still(2, -30, -20, 92), elbowR=still(2, -44, -14, 116)))
+M['vault_back'] = dict(length=2.0, loop=True, tracks=dict(hips=key((0, 0, -4, 76), (1.0, 0, -6, 74), (2, 0, -4, 76)), lean=key((0, -19), (1.0, -22), (2, -19)), bend=still(2, 4), head=key((0, 8, -8), (1.0, -4, 6), (2, 8, -8)), footL=still(2, 15, 54, 9), footR=still(2, -16, 36, 9), handL=still(2, 60, -33, 116), elbowL=still(2, 43, -22, 112), handR=still(2, -60, -33, 108), elbowR=still(2, -43, -22, 108)))
 # Both hands and a shoulder against it, one leg far back. A loop.
 M['vault_brace'] = dict(length=1.8, loop=True, tracks=dict(hips=key((0, 0, -10, 84), (0.9, 0, -6, 83), (1.8, 0, -10, 84)), lean=key((0, 26), (0.9, 30), (1.8, 26)), bend=still(1.8, 6), head=key((0, 2, 14), (0.9, 10, 10), (1.8, 2, 14)), footL=still(1.8, 12, 16, 9), footR=still(1.8, -13, -48, 12), soleR=still(1.8, 24), handL=still(1.8, 20, 52, 126), elbowL=still(1.8, 40, 30, 108), handR=still(1.8, -20, 52, 120), elbowR=still(1.8, -40, 30, 104)))
 

@@ -167,7 +167,12 @@ void FWRStopD::Machines(const FString& ChoiceId, const FString& Text)
 			const bool bBack = bIn ? i % 4 != 0 : i % 5 == 0;
 			const FVector A(108, -108 + 9 * (i % 6), 74 + 26 * (i / 6)), B = bBack ? FVector(118 + 4 * (i % 4), A.Y, 96.5f + 24 * (i % 2)) : FVector(100 - 13 * (i % 7), A.Y - 10 + 17 * (i % 5), 4);
 			Push(G, T, T + 0.22f + 0.05f * (i % 4), A, B, FRotator(80, 20 * i, 0), FRotator(3, 50 * i, 0));
+			if (!bIn && bBack) { Show(G, 4.6f, false); }
 		}
+		// what is left of it stays in the frame, all round
+		USceneComponent* Edge = D.AddGroup(Hut, FVector(108, -82, 104));
+		for (int32 i = 0; i < 14; ++i) { const float A = FMath::DegreesToRadians(26.f * i); const FVector E(0, FMath::Clamp(44.f * FMath::Sin(A), -28.f, 28.f), FMath::Clamp(76.f * FMath::Cos(A), -54.f, 52.f)); D.Box(Edge, E, FVector(0.6f, 19 + 9 * (i % 3), 18 + 6 * (i % 2)), FLinearColor(0.045f, 0.065f, 0.08f), FRotator(0, 0, 45 + 17 * (i % 5))); }
+		Later(Edge, T + 0.05f); if (!bIn) { Show(Edge, 4.6f, false); } // the next picture is from in there
 		Show(TEXT("pane1"), T, false); Sound(T, TEXT("crash"), 0.55f);
 	};
 	if (ChoiceId == TEXT("smash"))
@@ -182,11 +187,16 @@ void FWRStopD::Machines(const FString& ChoiceId, const FString& Text)
 			Film(3.f, false, FVector(-66, -8, 54), FVector(56, -92, 14), 58.f); // the glass, and boots in it
 			// from where the crackers were
 			Show(TEXT("tray1"), 4.6f, false); Show(TEXT("low1"), 7.1f, false); Show(TEXT("pack"), 4.6f, false); Show(TEXT("high1"), 4.6f, false);
-			for (int32 i = 0; i < 4; ++i) { USceneComponent* G = D.AddGroup(Hut, FVector(130 + 3 * (i % 2), -112 + 21 * i, 118), FRotator(0, 180 + 9 * i, 0)); if (!i) { D.Box(G, FVector(-14, -31, 0), FVector(40, 82, 1.6f), DvSteel, FRotator(0, 0, 0)); } D.Box(G, FVector(0, 0, 9.5f), FVector(6, 12, 17), i % 2 ? FLinearColor(0.75f, 0.36f, 0.03f) : FLinearColor(0.6f, 0.04f, 0.03f)); D.Box(G, FVector(3.3f, 0, 10), FVector(0.4f, 9, 6), DvWax); Later(G, 4.6f); if (i == 1) { Show(G, 7.f, false); } if (i == 2) { Show(G, 9.6f, false); } }
-			Grab(L, 4.6f, 116, -104, 6, TEXT("take_out"), 58, 8, 0.85f);
-			if (FMoPlayer* P = L != You ? Go(You, 4.6f, 40, -34, -14, TEXT("tie_bag")) : nullptr) { D.HoldProp(P, FMoProp::Bag, 4.6f); }
+			for (int32 i = 0; i < 4; ++i) { USceneComponent* G = D.AddGroup(Hut, FVector(126 + 3 * (i % 2), -112 + 21 * i, 100), FRotator(0, 180 + 9 * i, 0)); if (!i) { D.Box(G, FVector(-14, -31, 0), FVector(40, 82, 1.6f), DvSteel, FRotator(0, 0, 0)); } D.Box(G, FVector(0, 0, 9.5f), FVector(6, 12, 17), i % 2 ? FLinearColor(0.75f, 0.36f, 0.03f) : FLinearColor(0.6f, 0.04f, 0.03f)); D.Box(G, FVector(3.3f, 0, 10), FVector(0.4f, 9, 6), DvWax); Later(G, 4.6f); if (i == 1) { Show(G, 7.f, false); } if (i == 2) { Show(G, 9.6f, false); } }
+			FMoPlayer* Taker = Grab(L, 4.6f, 110, -103, 6, TEXT("take_out"), 58, 8, 0.85f);
+			for (int32 i = 0; i < 2; ++i) { D.Box(On(Taker, FVector(46 + 5 * i, -19 + 7 * i, 110 + 5 * i), i ? 9.6f : 7.f), FVector::ZeroVector, FVector(6, 11, 17), i ? FLinearColor(0.6f, 0.04f, 0.03f) : FLinearColor(0.75f, 0.36f, 0.03f), FRotator(-12, 30 * i, 14)); }
+			if (FMoPlayer* P = L != You ? Go(You, 4.6f, 30, -50, -14, TEXT("tie_bag")) : nullptr)
+			{
+				// what comes out goes from hand to hand
+				for (int32 i = 0; i < 4; ++i) { USceneComponent* G = On(P, FVector(39 + 3 * (i % 2), -9 + 6 * i, 105 + 4 * (i % 2)), i < 2 ? 4.6f : i == 2 ? 7.4f : 10.f); D.Box(G, FVector::ZeroVector, FVector(6, 11, 17), i % 2 ? FLinearColor(0.75f, 0.36f, 0.03f) : FLinearColor(0.6f, 0.04f, 0.03f), FRotator(-14, 24 * i - 30, 20 * i - 30)); }
+			}
 			Watch(4.6f, { FVector(-60, -150, 0), FVector(-90, -20, 0), FVector(-150, -90, 0), FVector(-140, 60, 0) }, FVector(100, -80, 0), { L, You });
-			Film(4.6f, true, FVector(186, -72, 138), FVector(40, -74, 131), 84.f);
+			Film(4.6f, true, FVector(176, -81, 124), FVector(40, -81, 139), 92.f);
 			return;
 		}
 		S.Length = 12.f;
@@ -195,10 +205,13 @@ void FWRStopD::Machines(const FString& ChoiceId, const FString& Text)
 		Watch(0.f, { FVector(20, 70, 0), FVector(-60, -10, 0), FVector(-50, 130, 0), FVector(-130, 40, 0), FVector(-120, 180, 0) }, FVector(100, -80, 0), { L });
 		Film(0.f, false, FVector(-40, -224, 146), FVector(94, -78, 126), 58.f);
 		// up, over the heart, and kept there
-		Go(L, 4.6f, 0, 36, -90, TEXT("machines_aloft"), 1.f, true);
-		if (L != You) { Go(You, 4.6f, -56, 22, 2, TEXT("machines_prop")); }
+		FMoPlayer* Cut = Go(L, 4.6f, 0, 36, -90, TEXT("machines_aloft"), 1.f, true);
+		// the sleeve is dark and wet from the wrist down, and there is a cloth round the hand
+		USceneComponent* Wet = On(Cut, FVector(13, -28, 183), 4.6f); const FLinearColor Dark1(0.13f, 0.006f, 0.005f);
+		D.AddShape(Wet, D.Cylinder, FVector(-1, 1, -8), FRotator(4, 0, 6), FVector(0.125f, 0.125f, 0.2f), Dark1); D.AddShape(Wet, D.Sphere, FVector(1, -1, 12), FRotator::ZeroRotator, FVector(0.14f, 0.14f, 0.16f), FLinearColor(0.62f, 0.6f, 0.55f)); D.AddShape(Wet, D.Sphere, FVector(4, -3, 9), FRotator::ZeroRotator, FVector(0.1f, 0.1f, 0.12f), Dark1 * 2.f);
+		if (L != You) { Go(You, 4.6f, 64, 28, 178, TEXT("machines_prop")); }
 		Watch(4.6f, { FVector(-150, 120, 0), FVector(-40, 160, 0), FVector(-90, 206, 0), FVector(30, 200, 0) }, FVector(-20, 30, 0), { L, You });
-		Film(4.6f, true, FVector(-120, -206, 122), FVector(10, 44, 157), 64.f);
+		Film(4.6f, true, FVector(-130, -206, 128), FVector(34, 0, 146), 66.f);
 		return;
 	}
 	if (ChoiceId == TEXT("coins"))
@@ -214,10 +227,10 @@ void FWRStopD::Machines(const FString& ChoiceId, const FString& Text)
 		Film(0.f, false, FVector(-30, -224, 138), FVector(100, -50, 122), 62.f);
 		FMoPlayer* Q = Go(You, 4.9f, 30, -30, 168, TEXT("tie_bag"), 0.5f);
 		D.Box(On(Q, FVector(39, 0, 102), 4.9f), FVector::ZeroVector, FVector(6, 11, 17), FLinearColor(0.75f, 0.36f, 0.03f), FRotator(-30, 0, 0));
-		if (H != You) { Go(H, 4.9f, 0, 72, 214, TEXT("stand_laugh")); }
+		if (H != You) { Go(H, 4.9f, 4, 118, 214, TEXT("stand_laugh")); }
 		Sound(5.6f, TEXT("di_laugh"), 0.5f);
-		Watch(4.9f, { FVector(44, -150, 0), FVector(40, 150, 0), FVector(-30, -150, 0), FVector(60, 34, 0) }, FVector(-20, -20, 0), { You, H });
-		Film(4.9f, true, FVector(-290, 96, 142), FVector(60, -8, 124), 50.f);
+		Watch(4.9f, { FVector(44, -150, 0), FVector(60, 196, 0), FVector(-30, -150, 0), FVector(-70, 206, 0) }, FVector(-20, -20, 0), { You, H });
+		Film(4.9f, true, FVector(-290, 96, 142), FVector(60, 18, 124), 52.f);
 		return;
 	}
 	if (ChoiceId == TEXT("open"))
@@ -250,9 +263,10 @@ void FWRStopD::Machines(const FString& ChoiceId, const FString& Text)
 	Watch(4.2f, { FVector(30, 40, 0), FVector(-20, 130, 0), FVector(40, 165, 0), FVector(-70, 60, 0) }, FVector(100, -90, 0), { L, H });
 	Film(4.2f, false, FVector(-160, -205, 140), FVector(90, 0, 120), 68.f);
 	// a book, face down on the seat. Whoever reads it has gone out for a minute
-	USceneComponent* Torch = D.AddGroup(Hut, FVector(420, 40, 170)); D.AddPointLight(Torch, FVector::ZeroVector, FLinearColor(0.85f, 0.92f, 1.f), 22.f, 800.f, true); Later(Torch, 8.2f);
-	if (FMoPlayer* P = Go(L, 8.2f, 392, 46, 238)) { D.HoldProp(P, FMoProp::Can, 8.2f); MoStop(*P, 8.2f); }
-	Film(8.2f, true, FVector(512, -206, 140), FVector(350, -8, 104), 70.f);
+	USceneComponent* Torch = D.AddGroup(Hut, FVector(420, -150, 170)); D.AddPointLight(Torch, FVector::ZeroVector, FLinearColor(0.85f, 0.92f, 1.f), 22.f, 700.f, true); Later(Torch, 8.2f);
+	if (FMoPlayer* P = Go(L, 8.2f, 398, 74, 244)) { D.HoldProp(P, FMoProp::Can, 8.2f); MoStop(*P, 8.2f); }
+	if (H != L) { if (FMoPlayer* P = Go(H, 8.2f, 456, 152, 236)) { MoStop(*P, 8.2f); } }
+	Film(8.2f, true, FVector(478, -236, 98), FVector(352, -6, 98), 66.f);
 }
 
 // ------------------------------------------------------------------ the pawnshop: nineteen cans, and a case with other people's things
@@ -318,15 +332,19 @@ void FWRStopD::Pawn(const FString& ChoiceId, const FString& Text)
 		if (FMoPlayer* P = Grab(L, 0.f, 262, 0, 0, TEXT("lay_place"), 53, 12, 0.7f)) { MoStop(*P, 3.4f); }
 		Small(Ring1, 1.7f, true); Push(Ring1, 1.8f, 2.5f, FVector(268, 0, 89), FVector(306, 0, 89));
 		if (FMoPlayer* P = Grab(He, 0.f, 308, 0, 180, TEXT("lay_place"), 53, 12, 0.7f)) { P->Keys.Last().T = 2.4f; P->Keys.Last().In = 0.4f; } Show(Ring1, 4.1f, false);
-		Watch(0.f, { FVector(150, 130, 0), FVector(170, 60, 0), FVector(90, 170, 0), FVector(110, 40, 0), FVector(60, 110, 0) }, FVector(290, 0, 0), { L });
-		Film(0.f, false, FVector(206, 140, 148), FVector(288, -14, 114), 70.f);
+		Watch(0.f, { FVector(110, -70, 0), FVector(120, 50, 0), FVector(60, -10, 0), FVector(50, 100, 0), FVector(40, 50, 0) }, FVector(290, 0, 0), { L });
+		Film(0.f, false, FVector(196, 196, 164), FVector(284, -8, 120), 66.f);
 		// three cans, by the door
 		Ajar(5.6f); for (int32 i = 4; i < 7; ++i) { Gone(i, 5.6f); }
 		Later(CanAt(FVector(214, -246, 0), 12), 5.6f); Later(CanAt(FVector(222, -204, 0), -8), 5.6f);
 		Grab(He, 5.6f, 226, -164, 180, TEXT("set_can"), 26, 26); D.HoldProp(Man, FMoProp::Can, 5.6f, 7.4f, Rm(226, -164, 41), Yw(4)); Sound(7.4f, TEXT("mo_pat"), 0.5f);
 		if (FMoPlayer* P = Go(L, 5.6f, 128, -150, 34)) { MoStop(*P, 5.6f); }
+		// and then he has to look at it again, against the candle
+		MoFace(*Man, 9.2f, Yw(-142), 1.f); MoAct(M, *Man, 9.7f, TEXT("pawn_look"), true, 0.4f);
+		USceneComponent* Held1 = On(Man, FVector(42, 10, 154), 10.4f);
+		for (int32 i = 0; i < 12; ++i) { const float A = FMath::DegreesToRadians(30.f * i); D.Box(Held1, FVector(2.6f * FMath::Cos(A), 0, 2.6f * FMath::Sin(A)), FVector(1.5f, 1, 0.8f), FLinearColor(1.f, 0.62f, 0.14f) * 1.5f, FRotator(30.f * i + 90, 0, 0), true); } D.AddShape(Held1, D.Sphere, FVector(0, 0, 3.6f), FRotator::ZeroRotator, FVector(0.018f), FLinearColor(1.f, 0.95f, 0.8f) * 6.f, true, false);
 		Watch(5.6f, { FVector(236, 90, 0), FVector(180, 180, 0), FVector(110, 200, 0), FVector(240, 130, 0) }, FVector(230, -170, 0), { L });
-		Film(5.6f, true, FVector(24, 112, 138), FVector(226, -160, 104), 64.f);
+		Film(5.6f, true, FVector(24, 112, 142), FVector(208, -164, 115), 58.f);
 		return;
 	}
 	if (ChoiceId == TEXT("trade"))
@@ -376,16 +394,16 @@ void FWRStopD::Pawn(const FString& ChoiceId, const FString& Text)
 		Gone(5, 7.2f); Gone(6, 7.2f);
 		if (FMoPlayer* P = Grab(He, 7.2f, 288, 14, 180, TEXT("palm_high"), 48, 16)) { P->Keys.Last().T = 9.2f; P->Keys.Last().In = 0.3f; }
 		const auto Off = [&](const FString& Who, float R0, float R1, float T) { if (FMoPlayer* P = Go(Who, 7.2f, 236, R0, 200)) { D.HoldProp(P, FMoProp::Can, 7.2f); MoGo(*P, T, { MoFlat(Rm(180, R1)) }, 72.f); } };
-		Off(L, -66, -84, 7.4f); if (H != L) { Off(H, 86, 104, 8.f); } else { D.HoldProp(D.BorrowPlayer(L), FMoProp::Can, 1.e6f); Later(CanAt(FVector(70, -150, 0), 20), 7.2f); }
+		Off(L, -48, -58, 7.4f); if (H != L) { Off(H, 86, 104, 8.f); } else { USceneComponent* G = CanAt(FVector::ZeroVector, 0); if (FMoPlayer* P = D.BorrowPlayer(L)) { G->AttachToComponent(P->Fig.Get(), FAttachmentTransformRules::KeepRelativeTransform); G->SetRelativeLocation(FVector(4, -28, 46)); } Later(G, 7.2f); } // one in each hand
 		Watch(7.2f, { FVector(120, 200, 0), FVector(180, -170, 0), FVector(190, 210, 0), FVector(120, -210, 0) }, FVector(20, 0, 0), { L, H });
-		Film(7.2f, true, FVector(-110, 40, 144), FVector(280, 10, 126), 54.f);
+		Film(7.2f, true, FVector(-130, 40, 150), FVector(280, 10, 104), 58.f);
 		return;
 	}
 	// round the wire. It is the only rule he has
 	S.Length = 14.f;
 	Go(He, 0.f, 384, 40, 196, TEXT("open_hands"));
-	if (FMoPlayer* P = Grab(You, 0.f, 288, -58, 0, TEXT("pull_down"), 36, 0, 0.8f)) { MoStop(*P, 3.4f); }
-	Push(Net, 1.1f, 1.9f, FVector(290, -56, 105), FVector(290, -56, 105), FRotator::ZeroRotator, FRotator(34, 0, 0)); Sound(1.2f, TEXT("crash"), 0.3f);
+	if (FMoPlayer* P = Grab(You, 0.f, 290, -56, 0, TEXT("pawn_bend"), 58, 0)) { P->Keys.Last().T = 0.f; }
+	Push(Net, 1.4f, 2.6f, FVector(290, -56, 105), FVector(290, -56, 105), FRotator::ZeroRotator, FRotator(44, 0, 0)); Sound(1.6f, TEXT("crash"), 0.3f);
 	Watch(0.f, { FVector(170, 60, 0), FVector(140, -160, 0), FVector(100, 0, 0), FVector(80, 130, 0), FVector(90, -90, 0) }, FVector(290, -40, 0), { You });
 	Film(0.f, false, FVector(470, -160, 152), FVector(286, -36, 138), 58.f);
 	// he does not stand in front of the gas
@@ -491,7 +509,7 @@ void FWRStopD::Bell(const FString& ChoiceId, const FString& Text)
 		FMoPlayer* P = Go(L, 5.8f, 221, 0, 0, TEXT("bell_wait")); Pull(P, 7.4f);
 		Peal({ 7.4f });
 		if (L != You) { Go(You, 5.8f, 206, 128, 40, TEXT("kid_cold")); }
-		Watch(5.8f, { FVector(120, 90, 0), FVector(90, -40, 0), FVector(60, 60, 0), FVector(130, 170, 0) }, FVector(300, 160, 0), { L, You });
+		Watch(5.8f, { FVector(120, 90, 0), FVector(50, 52, 0), FVector(150, 150, 0), FVector(130, 200, 0) }, FVector(300, 160, 0), { L, You });
 		Film(5.8f, true, FVector(464, 22, 140), FVector(240, 96, 108), 76.f);
 		return;
 	}
@@ -510,8 +528,8 @@ void FWRStopD::Bell(const FString& ChoiceId, const FString& Text)
 		Peal({ 5.8f });
 		if (P) { Go(You, 5.2f, 184, 20, 0); MoAct(M, *P, 9.4f, TEXT("tie_bag"), true, 0.5f); }
 		if (USceneComponent* G = Bit(TEXT("tins"))) { Push(G, 8.f, 8.9f, FVector(196, -186, 2), FVector(196, -186, 77)); }
-		if (L != You) { if (FMoPlayer* Q = Go(L, 5.2f, 282, -186, 180)) { MoAct(M, *Q, 6.6f, TEXT("pick_up"), true, 0.3f); } }
-		Watch(5.2f, { FVector(80, -110, 0), FVector(60, -30, 0), FVector(330, -180, 0), FVector(380, -120, 0) }, FVector(250, 0, 0), { You, L });
+		if (L != You) { if (FMoPlayer* Q = Go(L, 5.2f, 282, -186, 180)) { MoAct(M, *Q, 6.6f, TEXT("pick_up"), true, 0.3f); MoGo(*Q, 9.8f, { MoFlat(Rm(392, -140)) }, 70.f); } }
+		Watch(5.2f, { FVector(80, -110, 0), FVector(60, -30, 0), FVector(410, 60, 0), FVector(420, 120, 0) }, FVector(250, 0, 0), { You, L });
 		Film(5.2f, true, FVector(236, 236, 152), FVector(230, -50, 124), 74.f);
 		return;
 	}
@@ -530,11 +548,11 @@ void FWRStopD::Bell(const FString& ChoiceId, const FString& Text)
 		Watch(0.f, { FVector(110, 60, 0), FVector(90, 140, 0), FVector(60, -20, 0), FVector(150, 190, 0), FVector(50, 100, 0) }, FVector(250, 30, 0), { L });
 		Film(0.f, false, FVector(140, -78, 128), FVector(256, 48, 88), 62.f);
 		// it goes up and down by itself. His hands do not believe it
-		Go(He, 6.4f, 330, -8, 184, TEXT("bell_wait"));
-		Go(L, 6.4f, 326, 74, 252, TEXT("hall_give"), 0.8f);
-		if (L != You) { if (FMoPlayer* P = Go(You, 6.4f, 210, 150, 30)) { MoStop(*P, 6.4f); } }
-		Watch(6.4f, { FVector(200, -120, 0), FVector(380, 140, 0), FVector(250, -110, 0), FVector(410, -110, 0) }, FVector(320, 0, 0), { L, You });
-		Film(6.4f, true, FVector(74, 66, 132), FVector(330, 14, 122), 62.f);
+		Go(He, 6.4f, 348, 14, 176, TEXT("bell_let"));
+		Go(L, 6.4f, 366, 112, 262, TEXT("hall_give"), 0.8f);
+		if (L != You) { if (FMoPlayer* P = Go(You, 6.4f, 290, -126, 40)) { MoStop(*P, 6.4f); } }
+		Watch(6.4f, { FVector(388, -150, 0), FVector(410, -70, 0), FVector(20, -40, 0), FVector(30, -110, 0) }, FVector(320, 0, 0), { L, You });
+		Film(6.4f, true, FVector(56, 104, 100), FVector(330, 6, 112), 72.f);
 		return;
 	}
 	// he can say what he likes. He cannot let go
@@ -547,10 +565,10 @@ void FWRStopD::Bell(const FString& ChoiceId, const FString& Text)
 	Film(0.f, false, FVector(84, -134, 150), FVector(400, -20, 124), 66.f);
 	// out past him. The shelves are bare, and it does not miss
 	Go(He, 6.f, 280, 0, 180, TEXT("bell_wait")); Pull(Man, 7.8f); Peal({ 0.5f, 7.8f });
-	const auto Out1 = [&](const FString& Who, double R0, double R1, float T) { if (FMoPlayer* P = Go(Who, 6.f, 196, R0, 180)) { MoGo(*P, T, { MoFlat(Rm(40, R1)), MoFlat(Rm(-46, R1 - 4)), MoFlat(Rm(-190, -260)) }, 84.f); } };
+	const auto Out1 = [&](const FString& Who, double R0, double R1, float T) { if (FMoPlayer* P = Go(Who, 6.f, 196, R0, 180)) { MoGo(*P, T, { MoFlat(Rm(24, R1)), MoFlat(Rm(-26, R1 - 18)), MoFlat(Rm(-60, -230)), MoFlat(Rm(-120, -420)) }, 84.f); } };
 	Out1(You, -66, -38, 6.1f);
 	if (L != You) { if (FMoPlayer* P = Go(L, 6.f, 60, 48, 172, TEXT("coats"))) { (void)P; } }
-	Watch(6.f, { FVector(-60, 150, 0), FVector(-110, 210, 0), FVector(-50, -190, 0), FVector(-120, -240, 0) }, FVector(100, 0, 0), { L, You });
+	Watch(6.f, { FVector(-60, 150, 0), FVector(-110, 210, 0), FVector(-170, 250, 0), FVector(-50, 230, 0) }, FVector(100, 0, 0), { L, You });
 	Film(6.f, true, FVector(-270, 26, 146), FVector(200, -8, 124), 40.f);
 }
 
@@ -644,7 +662,7 @@ void FWRStopD::Vault(const FString& ChoiceId, const FString& Text)
 		// it stops against somebody
 		const bool bTwo = L != You;
 		Swing(3.7f, 4.3f, 34.f, bTwo ? 21.f : 7.f); Sound(4.3f, TEXT("crash"), 0.7f);
-		if (bTwo) { Go(You, 3.7f, 383, 118, 184, TEXT("vault_brace")); }
+		if (bTwo) { Go(You, 3.7f, 368, 152, 200, TEXT("vault_brace")); }
 		Go(L, 3.7f, 286, 226, 200, bTwo ? TEXT("hold_arm") : TEXT("hold_shoulder"));
 		Watch(3.7f, { FVector(180, -60, 0), FVector(130, 20, 0), FVector(110, -120, 0), FVector(60, -60, 0) }, FVector(350, 120, 0), { L, You });
 		Film(3.7f, true, FVector(56, 208, 148), FVector(340, 112, 124), 66.f);
@@ -656,7 +674,7 @@ void FWRStopD::Vault(const FString& ChoiceId, const FString& Text)
 		USceneComponent* Box1 = D.AddGroup(Hut, FVector(630, 30, 80)); Drawer(Box1, FVector(4, 24, 0), 90); USceneComponent* Paper = D.AddGroup(Box1, FVector(0, 24, 3)); Sheets(Paper, FVector::ZeroVector, 14, 6); USceneComponent* Aside1 = D.AddGroup(Box1, FVector(-6, -40, 0)); Sheets(Aside1, FVector::ZeroVector, 12, 11);
 		Later(Aside1, 1.4f); Show(Paper, 1.4f, false); USceneComponent* Good = D.AddGroup(Box1, FVector(-4, 60, 0)); Finds(Good, FVector::ZeroVector); Later(Good, 3.9f);
 		Grab(You, 0.f, 620, 54, 0, TEXT("take_out"), 58, 8, 0.8f);
-		const auto Leans = [&](float T) { Go(L, T, 236, -34, 86, TEXT("vault_back")); };
+		const auto Leans = [&](float T) { Go(L, T, 236, -54, 86, TEXT("vault_back")); };
 		Leans(0.f);
 		Watch(0.f, { FVector(110, 40, 0), FVector(140, -60, 0), FVector(80, -30, 0), FVector(90, 110, 0) }, FVector(420, 40, 0), { L, You });
 		Film(0.f, false, FVector(760, -98, 158), FVector(600, 48, 112), 72.f);
@@ -671,11 +689,11 @@ void FWRStopD::Vault(const FString& ChoiceId, const FString& Text)
 		S.Length = 13.f;
 		Door->SetWorldRotation(FRotator(0, Yw(100), 0));
 		// into the corner between the door and its frame
-		USceneComponent* Bar = D.AddGroup(Hut, FVector(384, -64, 112), FRotator(0, 0, 0)); D.AddShape(Bar, D.Cylinder, FVector::ZeroVector, FRotator(8, 0, 6), FVector(0.05f, 0.05f, 1.1f), FLinearColor(0.42f, 0.2f, 0.08f)); Later(Bar, 1.7f);
+		USceneComponent* Bar = D.AddGroup(Hut, FVector(384, -64, 112), FRotator(0, 0, 0)); D.AddShape(Bar, D.Cylinder, FVector::ZeroVector, FRotator(8, 0, 6), FVector(0.032f, 0.032f, 0.95f), FLinearColor(0.02f, 0.021f, 0.024f)); Later(Bar, 1.7f);
 		if (FMoPlayer* P = Grab(L, 0.f, 380, -58, -52, TEXT("hand_on"), 50, 14, 0.7f)) { P->Keys.Last().T = 0.5f; P->Keys.Last().In = 0.2f; D.HoldProp(P, FMoProp::Bar, 0.f, 1.7f, O - FVector(0, 0, 600)); MoStop(*P, 2.7f); }
 		Swing(3.2f, 4.1f, 100.f, 90.f); Sound(4.1f, TEXT("crash"), 0.45f);
 		Watch(0.f, { FVector(200, 60, 0), FVector(250, 120, 0), FVector(150, 0, 0), FVector(160, 150, 0), FVector(110, 80, 0) }, FVector(390, -60, 0), { L });
-		Film(0.f, false, FVector(474, 66, 144), FVector(366, -62, 126), 72.f);
+		Film(0.f, false, FVector(536, 86, 156), FVector(366, -58, 124), 62.f);
 		// and then there is time
 		USceneComponent* Got = D.AddGroup(Hut, FVector(0, 0, 80)); Finds(Got, FVector(622, 70, 0)); Drawer(Got, FVector(630, 6, 0), 84); Later(Got, 5.6f);
 		Go(You, 5.6f, 712, 84, 178, TEXT("tie_bag"), 0.6f);
@@ -693,7 +711,11 @@ void FWRStopD::Vault(const FString& ChoiceId, const FString& Text)
 	Film(0.f, false, FVector(286, 276, 148), FVector(100, 160, 112), 66.f);
 	// nobody goes near it. It moves all the same
 	Show(TEXT("mints"), 5.4f, false); USceneComponent* One = D.AddGroup(Hut, FVector(172, 180, 77)); D.AddShape(One, D.Sphere, FVector::ZeroVector, FRotator::ZeroRotator, FVector(0.05f, 0.05f, 0.035f), FLinearColor(0.6f, 0.04f, 0.03f)); D.AddShape(One, D.Sphere, FVector(-9, 12, 0), FRotator::ZeroRotator, FVector(0.05f, 0.05f, 0.035f), FLinearColor(0.75f, 0.74f, 0.7f)); Later(One, 5.4f);
-	if (P) { Go(You, 5.4f, 196, -26, 136); D.HoldProp(P, FMoProp::Bag, 5.4f); MoStop(*P, 5.4f); MoFace(*P, 7.2f, Yw(84), 1.4f); }
+	if (P) { Go(You, 5.4f, 136, -58, 120); MoStop(*P, 5.4f); MoFace(*P, 7.2f, Yw(84), 1.4f);
+		// a cloth bag, and the coffee looks out of it
+		USceneComponent* Sack1 = On(P, FVector(5, -27, 86), 5.4f); const FLinearColor Cloth(0.34f, 0.29f, 0.2f);
+		for (const float X : { -9.f, 9.f }) { D.Box(Sack1, FVector(X * 0.55f, 0, -5), FVector(1.6f, 3, 15), Cloth * 0.7f, FRotator(X > 0 ? 38 : -38, 0, 0)); }
+		D.Box(Sack1, FVector(0, 0, -29), FVector(32, 17, 34), Cloth); D.AddShape(Sack1, D.Sphere, FVector(0, 0, -44), FRotator::ZeroRotator, FVector(0.36f, 0.22f, 0.14f), Cloth); D.Box(Sack1, FVector(8, 0, -10), FVector(9, 10, 12), FLinearColor(0.28f, 0.13f, 0.04f)); D.AddShape(Sack1, D.Cylinder, FVector(-7, 0, -9), FRotator::ZeroRotator, FVector(0.1f, 0.1f, 0.12f), DvSteel * 2.f); }
 	Watch(5.4f, { FVector(36, 60, 0), FVector(20, -20, 0), FVector(70, -90, 0), FVector(110, -180, 0), FVector(30, -160, 0) }, FVector(300, 0, 0), { You });
 	Film(5.4f, true, FVector(8, 266, 142), FVector(260, 34, 98), 66.f);
 }
@@ -706,9 +728,10 @@ void FWRStopD::Intro(const FString& Id)
 	{
 		S.Name = TEXT("correct change");
 		MachineSet();
-		Watch(0.f, { FVector(-120, -30, 0), FVector(-90, 90, 0), FVector(-190, 60, 0), FVector(-170, 170, 0), FVector(-260, 120, 0), FVector(-240, 220, 0) }, FVector(100, -60, 0));
+		Watch(0.f, { FVector(-120, -30, 0), FVector(-136, 126, 0), FVector(-190, 60, 0), FVector(-250, -26, 0), FVector(-290, 120, 0), FVector(-240, 220, 0) }, FVector(100, -60, 0));
 		Film(0.f, false, FVector(-560, -430, 145), FVector(80, 40, 134), 62.f);
-		Film(4.2f, false, FVector(92, 128, 146), FVector(-150, 20, 132), 60.f);
+		USceneComponent* Shine = Bit(TEXT("shine"), FVector(30, 10, 126)); D.AddPointLight(Shine, FVector::ZeroVector, FLinearColor(0.75f, 0.88f, 1.f), 12.f, 520.f, false); Later(Shine, 4.2f); Show(Shine, 7.8f, false); // on their faces
+		Film(4.2f, false, FVector(92, 128, 146), FVector(-150, 44, 132), 60.f);
 		Watch(7.8f, { FVector(24, 60, 0), FVector(-30, 130, 0), FVector(50, 160, 0), FVector(-90, 60, 0), FVector(-110, 170, 0), FVector(-60, 210, 0) }, FVector(80, -150, 0));
 		Film(7.8f, true, FVector(-176, -200, 146), FVector(90, 0, 122), 66.f);
 	}
@@ -744,7 +767,7 @@ void FWRStopD::Intro(const FString& Id)
 		Watch(0.f, { FVector(-170, 90, 0), FVector(-210, 170, 0), FVector(-260, 60, 0), FVector(-290, 220, 0), FVector(-330, 130, 0), FVector(-180, 250, 0) }, FVector(0, 0, 0));
 		Film(0.f, false, FVector(-700, -196, 150), FVector(0, 40, 250), 60.f);
 		Film(4.6f, false, FVector(142, -104, 146), FVector(270, 6, 134), 66.f);
-		Watch(8.4f, { FVector(96, 36, 0), FVector(120, 130, 0), FVector(40, -26, 0), FVector(60, 96, 0), FVector(160, 180, 0), FVector(20, 40, 0) }, FVector(280, 0, 0));
+		Watch(8.4f, { FVector(96, 36, 0), FVector(120, 130, 0), FVector(40, -26, 0), FVector(16, 54, 0), FVector(170, 130, 0), FVector(100, 200, 0) }, FVector(280, 0, 0));
 		Film(8.4f, true, FVector(306, -222, 148), FVector(206, 30, 126), 74.f);
 	}
 	else
@@ -752,9 +775,9 @@ void FWRStopD::Intro(const FString& Id)
 		S.Name = TEXT("the vault");
 		VaultSet();
 		Draft(96.f, 4.f); Sound(5.2f, TEXT("door"), 0.2f);
-		Watch(0.f, { FVector(268, 196, 0), FVector(318, 236, 0), FVector(20, 60, 0), FVector(350, 170, 0), FVector(30, -40, 0), FVector(50, -110, 0) }, FVector(350, -60, 0));
+		Watch(0.f, { FVector(268, 196, 0), FVector(318, 236, 0), FVector(20, 60, 0), FVector(350, 170, 0), FVector(130, -240, 0), FVector(50, -110, 0) }, FVector(350, -60, 0));
 		Film(0.f, false, FVector(24, 150, 156), FVector(400, 40, 118), 74.f);
-		Film(4.4f, false, FVector(196, 70, 120), FVector(340, -86, 108), 52.f);
+		Film(4.4f, false, FVector(10, -26, 108), FVector(200, -92, 84), 56.f); // along it: the gap to the frame gets wider and narrower
 		Watch(7.8f, { FVector(210, 60, 0), FVector(180, 0, 0), FVector(170, 110, 0), FVector(120, 40, 0), FVector(110, 90, 0), FVector(100, -20, 0) }, FVector(420, 0, 0));
 		Film(7.8f, true, FVector(690, 60, 126), FVector(300, 30, 116), 46.f);
 	}
