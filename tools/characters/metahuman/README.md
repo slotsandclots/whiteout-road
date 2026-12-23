@@ -58,3 +58,12 @@ Pictures and film: `docs/metahuman-test-2/`. Files: `/Game/MetaHumanTest` on Nob
 - Dark hollows above the eyes when he blinks; skin too smooth; neck yellower than the face; pale eyebrows.
 - Only a studio test. Not tried in a scene of the game, nor with the body walking.
 - The other five heads were only paired, not built.
+
+## Third test, 22 December: the shape, before Unreal
+
+Noble on test 2: "Eyes and face are too big and wide respectively". Measured from the front, one eye was 24.2 % of the face width; the standard head has 19.0 %.
+`shape_toby.py` now starts from the standard MetaHuman head with a quarter of our Toby in it, not from our head (that one carried puffy cheeks and lumps along).
+Result: 20.0 %, the face as wide at the eyes as before, the jaw 5 % narrower. Picture: `docs/metahuman-test-3/shape.jpg`.
+Our own head with the same corrections (eye 20.3 %, face 6 % narrower at the eyes) kept the puffy cheeks and was dropped after the grey picture.
+`match_head.py` also writes `OUT_mesh.json` (standard head and faces), so shapes can be drawn and measured in Blender without Unreal.
+Not done yet: hair, skin, rig and film. Unreal needs 9 to 18 GB; do not start it while another editor (Unity) is open.

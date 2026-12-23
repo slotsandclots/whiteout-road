@@ -55,3 +55,9 @@ for j in np.where(~m)[0]:
     nb=kd.find_n(A[j],8); ww=np.array([1/(x[2]+.05) for x in nb]); ww/=ww.sum(); V[j]=A[j]+sum(a*(V[x[1]]-A[x[1]]) for a,x in zip(ww,nb))
 print('matched',int(m.sum()),'filled',int((~m).sum())); print(np.linalg.norm(V-A,axis=1).max())
 json.dump([[round(float(x),5) for x in v] for v in V],open(OUT,'w'))
+# the standard head and its faces beside it, for drawing and measuring without Unreal
+Fc=[]
+try:
+    for _ in range(r.u32()): Fc.append([int(L[0][k]) for k in r.arr('>u4')])
+except Exception as e: print('faces',repr(e)[:80])
+print('faces',len(Fc)); json.dump({'faces':Fc,'standard':A.round(4).tolist()},open(OUT.replace('.json','_mesh.json'),'w'))
