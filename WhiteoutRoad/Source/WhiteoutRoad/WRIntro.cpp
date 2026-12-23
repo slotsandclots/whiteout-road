@@ -488,7 +488,8 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			UStaticMesh* Body = InLoad<UStaticMesh>(Vehicles[Key][TEXT("parts")][0].S());
 			const FWRJ& Cap = C[TEXT("snow")]; // where its middle is, half its length, half its width
 			const float Top = Body ? (float)Body->GetBoundingBox().Max.Z : 170.f;
-			if (UStaticMesh* Lying = InLoad<UStaticMesh>(TEXT("/Game/Vehicles/Checkpoint/SM_Snow_Roof")))
+			if (AddRoofCap(G, Cap, Top)) {}
+			else if (UStaticMesh* Lying = InLoad<UStaticMesh>(TEXT("/Game/Vehicles/Checkpoint/SM_Snow_Roof")))
 			{
 				UStaticMeshComponent* S1 = NewObject<UStaticMeshComponent>(this); // two metres square, with its middle on the roof
 				S1->SetMobility(EComponentMobility::Movable);

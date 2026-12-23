@@ -554,6 +554,7 @@ bool AWRDirector::TickStorm(float Dt, bool bRoom, const FLinearColor& Air)
 	GustTime += Dt;
 	const float Slow = 0.5f + 0.5f * FMath::Sin(GustTime * 0.37f + 1.6f * FMath::Sin(GustTime * 0.13f)), Quick = 0.5f + 0.5f * FMath::Sin(GustTime * 1.03f + 2.1f * FMath::Sin(GustTime * 0.29f));
 	Gust = FMath::SmoothStep(0.25f, 0.95f, Slow * (0.55f + 0.45f * Quick)) * (1.f - Calm);
+	SwayPines(Tune(TEXT("look.sway"), 1.f) * (0.35f + 0.9f * Gust * Tune(TEXT("look.gusts"), 1.f)) * (0.3f + 0.7f * FMath::Clamp(SnowAmount, 0.f, 1.f)) * (1.f - Calm));
 	if (Audio) { Audio->SetTrim(UWRAudio::Wind, Tune(TEXT("sound.wind"), 1.f) * (0.88f + 0.3f * Gust * FMath::Min(1.f, Tune(TEXT("look.gusts"), 1.f)))); } // what is seen is heard
 	const FString Now = Seq.IsValid() ? CurStage + TEXT("/film") : bWalking ? FString(TEXT("walk")) : CurStage;
 	const bool bCut = Now != StormStage;

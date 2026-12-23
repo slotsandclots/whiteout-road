@@ -382,6 +382,7 @@ AWRDirector::FFocusPick AWRDirector::PickFocus(const USceneComponent* Fig, const
 			if (!Cast<USkeletalMeshComponent>(C->GetAttachParent())) { Stands(C, Base); } // not the clothes one by one
 			return;
 		}
+		if (C->ComponentHasTag(TEXT("Pine"))) { Others.Add(C->GetComponentLocation()); return; } // our own trees: a trunk, not a box as wide as their branches
 		const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(C);
 		if (!Mesh || !Mesh->GetStaticMesh() || Mesh->IsA<UInstancedStaticMeshComponent>() || Cast<USkeletalMeshComponent>(C->GetAttachParent())) { return; }
 		FVector Min, Max;

@@ -746,6 +746,16 @@ private:
 	void AddRealLamps(USceneComponent* Vehicle, const FString& Id, float Head, float Tail, float Cabin);
 	void AddRealRoadTile(USceneComponent* Parent, float X, float Y, float Under = 21.f);
 	void AddRealTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale);
+	// our own snow-covered things (WRSnow.cpp)
+	float WindYaw(const USceneComponent* Parent) const;
+	float PineYaw(const USceneComponent* Parent, float Chance) const;
+	UStaticMeshComponent* AddSnowPiece(USceneComponent* Parent, const FString& Slot, const FVector& Loc, float Yaw, const FVector& Scale = FVector::OneVector);
+	UStaticMeshComponent* AddOwnTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale);
+	void SwayPines(float Strength);
+	void AddLeeSnow(USceneComponent* Vehicle, const UStaticMesh* Body);
+	bool AddRoofCap(USceneComponent* Vehicle, const FWRJ& Cap, float Top);
+	void AddSnowy(USceneComponent* Parent, const FWRJ& List);
+	UPROPERTY(Transient) TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInstanceDynamic>> PineMids;
 	TSharedPtr<FWRSequence> BuildRealCrash();
 	void AddOpeningSubs(FWRSequence& S, bool bToVoice = false);
 	/** Puts a line of data/radio_lines.json at this second. Returns when it has been said. */
