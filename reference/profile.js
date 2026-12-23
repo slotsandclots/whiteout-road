@@ -11,7 +11,7 @@
 const COUNTERS = ['runs', 'arrived', 'alone', 'fever', 'emptyTank', 'saved', 'ledger', 'walked', 'woken', 'stranded', 'pages'];
 const STRANDED = ['starved', 'out_of_gas'];
 const ARRIVED = ['arrived', 'what_you_ate', 'one_over', 'one_short', 'save_a_seat', 'everybody_answers'];
-const NO_PLACE = ['you_stayed', 'the_gap', 'too_late', 'everyone_but_you', 'all_home', 'mr_pell', 'the_lamplight', 'the_names']; // they say themselves where it was
+const NO_PLACE = ['you_stayed', 'the_gap', 'too_late', 'everyone_but_you', 'all_home', 'mr_pell', 'the_lamplight', 'the_names', 'it_sleeps', 'by_name', 'the_ice']; // they say themselves where it was
 
 class Profile {
   constructor(data) {

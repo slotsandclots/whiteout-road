@@ -704,6 +704,16 @@ FString UWRGame::WalkTitle(const FString& Id) const
 	Ctx.Actor = Id;
 	return Fmt(HoldJ()[TEXT("walk")][TEXT("title")].S(), Ctx);
 }
+/** What would bring this person back, among two things somebody else would come back for. */
+void UWRGame::DrawSay(const FString& Id)
+{
+	TArray<FString> Rest;
+	for (const FWRJ& C : GetCrew().Arr) { if (C[TEXT("matters")].Truthy() && C[TEXT("id")].S() != Id) { Rest.Add(C[TEXT("id")].S()); } }
+	if (!Guest.IsNull() && Guest[TEXT("matters")].Truthy() && GuestId() != Id) { Rest.Add(GuestId()); }
+	WalkSay.Add(Id);
+	while (WalkSay.Num() < 3 && Rest.Num()) { const int32 At = FMath::FloorToInt32(Mulberry(SnowState) * Rest.Num()); WalkSay.Add(Rest[At]); Rest.RemoveAt(At); }
+	for (int32 i = WalkSay.Num() - 1; i > 0; --i) { WalkSay.Swap(i, FMath::FloorToInt32(Mulberry(SnowState) * (i + 1))); }
+}
 void UWRGame::WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then)
 {
 	const FWRJ& W = HoldJ()[TEXT("walk")];
@@ -719,14 +729,7 @@ void UWRGame::WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then
 	}
 	// what would bring them back is one of these; the others are what somebody else would come back for
 	WalkId = Id; WalkSay.Reset(); WalkLeft = W[TEXT("tries")].I();
-	if (CompJ(Id)[TEXT("matters")].Truthy())
-	{
-		TArray<FString> Rest;
-		for (const FWRJ& C : D->Companions.Arr) { if (C[TEXT("matters")].Truthy() && C[TEXT("id")].S() != Id) { Rest.Add(C[TEXT("id")].S()); } }
-		WalkSay.Add(Id);
-		while (WalkSay.Num() < 3 && Rest.Num()) { const int32 At = FMath::FloorToInt32(Mulberry(SnowState) * Rest.Num()); WalkSay.Add(Rest[At]); Rest.RemoveAt(At); }
-		for (int32 i = WalkSay.Num() - 1; i > 0; --i) { WalkSay.Swap(i, FMath::FloorToInt32(Mulberry(SnowState) * (i + 1))); }
-	}
+	if (CompJ(Id)[TEXT("matters")].Truthy()) { DrawSay(Id); }
 	Paras.Append(Say(W[TEXT("text")], AboutCtx(Id)));
 	WalkScreen(Paras, Then);
 }
@@ -737,7 +740,7 @@ void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then)
 	FWRCtx Name;
 	Name.Actor = Id;
 	FWRScreen S = Scene(WalkTitle(Id), TEXT("campfire"), Paras, TEXT("scene"));
-	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, D->Companions.FindId(X)[TEXT("matters")][TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
+	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, CompJ(X)[TEXT("matters")][TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
 	if (!CompJ(Id)[TEXT("matters")].Truthy()) { S.Choices.Add(Choice(TEXT("name"), Fmt(W[TEXT("name")].S(), Name), TEXT("It only helps if they trust you."))); }
 	if (Items.Contains(TEXT("bell")))
 	{
@@ -912,7 +915,7 @@ void UWRGame::Twist(const TArray<FString>& Ids)
 }
 
 // the last page: what became of everybody you left, lost or put out. bThere: somebody was at the harbor to see it
-void UWRGame::HoldTruth(FWRScreen& S, bool bThere) const
+void UWRGame::HoldTruth(FWRScreen& S, bool bThere, bool bAboard) const
 {
 	const FWRJ& E = HoldJ()[TEXT("end")];
 	const auto Add = [this, &S](const FString& Id, const FString& Line)
@@ -925,9 +928,229 @@ void UWRGame::HoldTruth(FWRScreen& S, bool bThere) const
 	};
 	for (const FString& Id : Frozen) { Add(Id, E[TEXT("frozen")].S()); if (bKeptBlankets) { Add(Id, E[TEXT("kept")].S()); } }
 	for (const FString& Id : Doubted) { const int32* Was = P(Id).Flags.Find(TEXT("putHold")); if (Was && !Party.Contains(Id)) { Add(Id, E[*Was > 0 ? TEXT("wronged") : TEXT("right")].S()); } }
-	if (!bThere) { return; }
-	for (const FString& Id : Behind) { Add(Id, E[P(Id).Hold > 0 ? TEXT("ferry") : TEXT("ice")].S()); }
-	for (const FString& Id : Walked) { Add(Id, E[TEXT("ice")].S()); }
+	if (bThere) { for (const FString& Id : Behind) { Add(Id, E[P(Id).Hold > 0 ? TEXT("ferry") : TEXT("ice")].S()); } }
+	if (bThere) { for (const FString& Id : Walked) { Add(Id, E[TEXT("ice")].S()); } }
+	if (!bAboard) { return; }
 	if (!OneOver.IsEmpty() && !S.Ledger.ContainsByPredicate([this](const FWRLedgerEntry& X) { return X.Name == P(OneOver).Name; })) { Add(OneOver, E[TEXT("aboard")].S()); }
 	for (const FString& Id : Comps()) { if (Id != OneOver && IsOver(Id)) { Add(Id, E[TEXT("aboard")].S()); } }
 }
+
+// ---------- the dawn (ending.json, dawn and call): every ending meets it, from another place
+TArray<FString> UWRGame::OnIce() const
+{
+	if (!HoldOn()) { return TArray<FString>(); }
+	TArray<FString> Out = Walked;
+	for (const FString& Id : Behind) { if (P(Id).Hold <= 0) { Out.AddUnique(Id); } }
+	for (const FString& Id : Doubted)
+	{
+		const int32* Was = P(Id).Flags.Find(TEXT("putHold"));
+		if (Was && *Was <= 0 && !Party.Contains(Id)) { Out.AddUnique(Id); }
+	}
+	return Out;
+}
+TArray<FString> UWRGame::OnBoat() const
+{
+	TArray<FString> Out;
+	if (HoldOn()) { for (const FString& Id : Behind) { if (P(Id).Hold > 0) { Out.Add(Id); } } }
+	return Out;
+}
+bool UWRGame::LeftWell(const FString& Id) const
+{
+	return Left.Contains(Id) && Told != TEXT("lie") && (bGaveFood || bGaveBlankets || Monitor == Id || Told == TEXT("truth"));
+}
+bool UWRGame::DawnLines(const FString& Key, const FWRCtx& Ctx, TArray<FString>& Out) const
+{
+	const FWRJ& E = D->Ending;
+	const FWRJ& W = E[TEXT("dawn")];
+	const auto Each = [this, &W, &Out](const TArray<FString>& Ids, const TCHAR* Most, TFunctionRef<const FWRJ&(const FWRJ&, const FString&, int32)> Lines)
+	{
+		for (int32 i = 0; i < FMath::Min(Ids.Num(), W[Most].I()); ++i)
+		{
+			FWRCtx Theirs = AboutCtx(Ids[i]);
+			Theirs.Own = Ids[i];
+			Out.Append(Say(Lines(W[TEXT("people")][Ids[i]], Ids[i], i), Theirs));
+		}
+	};
+	if (Key == TEXT("iceSeen")) { Each(OnIce(), TEXT("seen"), [](const FWRJ& Q, const FString&, int32) -> const FWRJ& { return Q[TEXT("seen")]; }); return true; }
+	if (Key == TEXT("iceMet")) { Each(OnIce(), TEXT("met"), [](const FWRJ& Q, const FString&, int32) -> const FWRJ& { return Q[TEXT("ice")]; }); return true; }
+	if (Key == TEXT("boat"))
+	{
+		Each(OnBoat(), TEXT("boat"), [this, &W](const FWRJ& Q, const FString& Id, int32 i) -> const FWRJ&
+		{
+			if (P(Id).Flags.FindRef(TEXT("putOut"))) { return W[TEXT("putOut")][i % W[TEXT("putOut")].Len()]; }
+			if (Left.Contains(Id) && Told == TEXT("lie")) { return W[TEXT("lied")][i % W[TEXT("lied")].Len()]; }
+			return Q[LeftWell(Id) ? TEXT("kind") : TEXT("cold")];
+		});
+		return true;
+	}
+	if (Key == TEXT("riseFar") || Key == TEXT("riseNear"))
+	{
+		const FWRJ& Rise = W[Key == TEXT("riseFar") ? TEXT("far") : TEXT("near")];
+		Out = Say(Rise[static_cast<int32>(Seed % static_cast<uint32>(Rise.Len()))], Ctx);
+		return true;
+	}
+	if (Key == TEXT("cold")) // what each of them says when the marshal asks
+	{
+		TMap<FString, int32> N;
+		for (const FString& Id : Comps())
+		{
+			const FString Kind = SaysCold(Id) ? TEXT("cold") : Wear == Id ? TEXT("coat") : P(Id).Hold > 0 ? TEXT("unsure") : TEXT("no");
+			const FWRJ& Lines = E[TEXT("arrival")][TEXT("gate")][TEXT("cold")][Kind];
+			const int32 At = ++N.FindOrAdd(Kind);
+			Out.Append(Say(Lines[static_cast<int32>((static_cast<int64>(Seed) + At) % Lines.Len())], AboutCtx(Id)));
+		}
+		return true;
+	}
+	if (Key == TEXT("callers"))
+	{
+		const TArray<const FWRJ*> Hs = Helped();
+		for (int32 i = 0; i < FMath::Min(2, Hs.Num()); ++i) { Out.Append(Say((*Hs[i])[TEXT("says")], Ctx)); }
+		return true;
+	}
+	const FWRJ& View = W[TEXT("views")][Key];
+	if (!View.Truthy()) { return false; }
+	Out = Say(View, Ctx);
+	return true;
+}
+void UWRGame::CallOne(const FString& Id, const FString& Title, int32 Tries, const TArray<FString>& Lead, FCalled Then)
+{
+	WalkId = Id; WalkSay.Reset(); WalkLeft = Tries;
+	if (CompJ(Id)[TEXT("matters")].Truthy()) { DrawSay(Id); } // one of these is theirs
+	CallScreen(Title, Lead, Then);
+}
+void UWRGame::CallScreen(const FString& Title, const TArray<FString>& Paras, FCalled Then)
+{
+	const FWRJ& C = D->Ending[TEXT("call")];
+	const FWRJ& W = HoldJ()[TEXT("walk")];
+	const FString Id = WalkId;
+	const FWRJ& Mine = CompJ(Id)[TEXT("matters")];
+	FWRCtx Name;
+	Name.Actor = Id;
+	FWRScreen S = Scene(Title, D->Ending[TEXT("arrival")][TEXT("stage")].S(), Paras, TEXT("scene"));
+	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, CompJ(X)[TEXT("matters")][TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
+	if (!Mine.Truthy()) { S.Choices.Add(Choice(TEXT("name"), Fmt(W[TEXT("name")].S(), Name), TEXT("It only helps if they trust you."))); }
+	if (Items.Contains(TEXT("bell")))
+	{
+		FWRCtx Ring;
+		Ring.Vars.Add(TEXT("n"), FString::FromInt(Uses.FindRef(TEXT("bell"))));
+		S.Choices.Add(Choice(TEXT("bell"), Fmt(W[TEXT("bell")][TEXT("label")].S(), Ring), C[TEXT("bellHint")].S()));
+	}
+	Show(S, [this, Id, Title, Then](const FWRInput& In)
+	{
+		const FWRJ& C2 = D->Ending[TEXT("call")];
+		const FWRJ& W2 = HoldJ()[TEXT("walk")];
+		const FString Ch = In.Id;
+		const FCalled Next = Then; // showing the next screen lets go of this one
+		FWRCtx Own = AboutCtx(Id);
+		Own.Own = Id;
+		const auto Back = [this, &Next, &Own](const FWRJ& Lines) { WalkId.Reset(); WalkSay.Reset(); Next(true, Say(Lines, Own)); };
+		if (Ch == TEXT("bell"))
+		{
+			TArray<FString> Notes;
+			ApplyOne(WRHFx(TEXT("use"), TEXT("item"), WRHStr(TEXT("bell"))), FWRCtx(), Notes);
+			Back(Turn(TEXT("callBell"), C2[TEXT("bell")]));
+			return;
+		}
+		const bool bRight = Ch == TEXT("say_") + Id;
+		const bool bCalled = bRight || Ch == TEXT("name");
+		const int32 Bond = P(Id).Bond;
+		const bool bTrust = Bond >= 1 || (bRight && Bond >= 0 && (Party.Contains(Id) || Walked.Contains(Id) || LeftWell(Id)));
+		if (bCalled && (bTrust || Mulberry(SnowState) < W2[bRight ? TEXT("doubt") : TEXT("nameChance")].N()))
+		{
+			const FWRJ& Mine2 = D->Ending[TEXT("dawn")][TEXT("people")][Id][TEXT("back")];
+			Back(bRight && Mine2.Truthy() ? Mine2 : Turn(TEXT("callBack"), C2[TEXT("back")]));
+			return;
+		}
+		--WalkLeft;
+		if (!bRight) { WalkSay.Remove(Ch.Mid(4)); }
+		TArray<FString> Said = Say(bCalled ? Turn(TEXT("callNotYou"), C2[TEXT("notYou")]) : Turn(TEXT("callWrong"), C2[TEXT("wrong")]), Own);
+		if (WalkLeft > 0) { CallScreen(Title, Said, Next); return; }
+		WalkId.Reset(); WalkSay.Reset();
+		Said.Append(Say(C2[TEXT("lost")], Own));
+		Next(false, Said);
+	});
+}
+// one last try to reach somebody before the ferry leaves. If it does not work, they walk
+void UWRGame::GateTalk(const FString& InId)
+{
+	const FString Id = InId;
+	const FWRJ& T = D->Ending[TEXT("arrival")][TEXT("gate")][TEXT("talk")];
+	bTalked = true;
+	if (P(Id).Hold >= 2) { Gate(Say(T[Wear == Id ? TEXT("coat") : TEXT("fine")], AboutCtx(Id)), true); return; } // there was nothing wrong with them
+	CallOne(Id, T[TEXT("title")].S(), T[TEXT("tries")].I(), Say(T[TEXT("text")], AboutCtx(Id)), [this, Id](bool bBack, const TArray<FString>& Paras)
+	{
+		const FWRJ& T2 = D->Ending[TEXT("arrival")][TEXT("gate")][TEXT("talk")];
+		if (bBack) { TArray<FString> Notes; P(Id).Hold = 3; BondBy(Id, 1, Notes); }
+		else { Gone(Id, T2[TEXT("line")].S(), nullptr); Walked.Add(Id); }
+		OneOver.Reset();
+		for (const FString& X : Comps()) { if (P(X).Hold <= 0) { OneOver = X; break; } }
+		Cont(Scene(T2[TEXT("title")].S(), D->Ending[TEXT("arrival")][TEXT("stage")].S(), Paras, TEXT("scene")), [this]() { Gate(TArray<FString>(), true); });
+	});
+}
+// whoever the Sleeper has in your car does not take the ferry. Said before they are gone; the last ones are the first you call
+TArray<FString> UWRGame::FollowOut()
+{
+	TArray<FString> Out;
+	if (!HoldOn()) { return Out; }
+	const FWRJ& L = D->Ending[TEXT("call")][TEXT("leave")];
+	int32 N = 0;
+	for (const FString& Id : Comps())
+	{
+		if (P(Id).Hold > 0) { continue; }
+		Out.Append(Say(L[N++ % L.Len()], AboutCtx(Id)));
+		Gone(Id, D->Ending[TEXT("arrival")][TEXT("gate")][TEXT("talk")][TEXT("line")].S(), nullptr);
+		TArray<FString> First = { Id };
+		First.Append(Walked);
+		Walked = First;
+		OneOver.Reset();
+	}
+	return Out;
+}
+// you let the ferry go and call the people you lost, one by one. Whoever trusts you in the car stays and helps
+void UWRGame::CallIce()
+{
+	const FWRJ& C = D->Ending[TEXT("call")];
+	TArray<FString> Lead = FollowOut();
+	const TArray<FString> Best = Resolve(TEXT("highBond"), FWRCtx());
+	CallFriend = Best.Num() && P(Best[0]).Bond >= 2 && !IsOver(Best[0]) ? Best[0] : FString();
+	CallIds = OnIce();
+	CallIds.SetNum(FMath::Min(CallIds.Num(), C[TEXT("most")].I()));
+	CallAt = 0;
+	Lead.Append(Say(C[TEXT("open")], AboutCtx(CallFriend)));
+	CallNext(Lead);
+}
+void UWRGame::CallNext(TArray<FString> Lead)
+{
+	const FWRJ& C = D->Ending[TEXT("call")];
+	if (!CallIds.IsValidIndex(CallAt)) { CallEnd(Lead); return; }
+	const FString Id = CallIds[CallAt];
+	FWRCtx Own = AboutCtx(Id);
+	Lead.Append(Say(C[TEXT("hail")], Own));
+	Own.Own = Id;
+	Lead.Append(Say(D->Ending[TEXT("dawn")][TEXT("people")][Id][TEXT("ice")], Own));
+	const int32 Tries = C[TEXT("tries")].I() + (CallFriend.IsEmpty() ? 0 : C[TEXT("friendTries")].I()) + (P(Id).Flags.FindRef(TEXT("knows")) ? 1 : 0);
+	CallOne(Id, C[TEXT("title")].S(), Tries, Lead, [this, Id](bool bBack, const TArray<FString>& Lines)
+	{
+		if (bBack)
+		{
+			Returned.Add(Id);
+			Walked.Remove(Id); Behind.Remove(Id); Doubted.Remove(Id);
+			const FString& Line = D->Ending[TEXT("call")][TEXT("line")].S();
+			FWRLedgerLine* L = Ledger.FindByPredicate([this, &Id](const FWRLedgerLine& X) { return X.Name == P(Id).Name; });
+			if (L) { L->Line += TEXT(" ") + Line; }
+			else { Ledger.Add({ P(Id).Name, Line }); }
+		}
+		++CallAt;
+		CallNext(Lines);
+	});
+}
+// whoever knows every name of 1911 goes on with those. If not: it needs them there. Half of yours have to turn, and there have to be enough of you shouting for the rest to hear
+void UWRGame::CallEnd(const TArray<FString>& Lead)
+{
+	const FWRJ& C = D->Ending[TEXT("call")];
+	const int32 N = Returned.Num();
+	const bool bHeard = N * 2 >= CallIds.Num() && N + Helped().Num() + (CallFriend.IsEmpty() ? 0 : 1) >= C[TEXT("voices")].I();
+	Over = PagesKnown().Num() == D->Names1911[TEXT("pages")].Len() ? TEXT("the_names") : !N ? TEXT("the_ice") : bHeard ? TEXT("it_sleeps") : TEXT("by_name");
+	Cont(Scene(C[TEXT("title")].S(), D->Ending[TEXT("arrival")][TEXT("stage")].S(), Lead, TEXT("scene")), [this]() { EndFail(); });
+}
+

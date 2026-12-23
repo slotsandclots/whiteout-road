@@ -354,6 +354,11 @@ private:
 	FString WalkId;
 	TArray<FString> WalkSay;
 	int32 WalkLeft = 0;
+	/** The dock: you took somebody aside. The ice: whom you call, how far you are, who stayed to help, and who came back. */
+	bool bTalked = false;
+	TArray<FString> CallIds, Returned;
+	int32 CallAt = 0;
+	FString CallFriend;
 
 	// opening
 	int32 SalvLeft = 0;
@@ -442,7 +447,26 @@ private:
 	bool SaysCold(const FString& Id) const;
 	TArray<FString> HoldDawn();
 	TArray<FString> HoldSigns();
-	void HoldTruth(FWRScreen& S, bool bThere) const;
+	void HoldTruth(FWRScreen& S, bool bThere, bool bAboard) const;
+
+	// the dawn (ending.json, dawn and call): every ending meets it, from another place
+	using FCalled = TFunction<void(bool, const TArray<FString>&)>;
+	/** People of yours who are out on the ice, and those you left who got to the ferry by themselves. */
+	TArray<FString> OnIce() const;
+	TArray<FString> OnBoat() const;
+	/** You left them with something, or with the truth. It is what they remember. */
+	bool LeftWell(const FString& Id) const;
+	/** A token that stands for lines of the dawn. False if it is not one. */
+	bool DawnLines(const FString& Key, const FWRCtx& Ctx, TArray<FString>& Out) const;
+	/** You call one person: with what matters to them, by name, or with the bell. Then: did they turn around, and what was said. */
+	void CallOne(const FString& Id, const FString& Title, int32 Tries, const TArray<FString>& Lead, FCalled Then);
+	void CallScreen(const FString& Title, const TArray<FString>& Paras, FCalled Then);
+	void CallIce();
+	/** Whoever the Sleeper has in your car walks out onto the ice; what is said as they go. */
+	TArray<FString> FollowOut();
+	void CallNext(TArray<FString> Lead);
+	void CallEnd(const TArray<FString>& Lead);
+	void GateTalk(const FString& Id);
 	FString Walker() const;
 	void Lose(const FString& Id, TArray<FString>& Notes);
 	FString WalkTitle(const FString& Id) const;
@@ -473,6 +497,7 @@ private:
 	void Finds(bool bMorning, FWRScreen& S) const;
 	bool UseFind(const FString& Id, TFunction<void(const TArray<FString>&)> Back);
 	void WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then);
+	void DrawSay(const FString& Id);
 	void WalkScreen(const TArray<FString>& Paras, FThen Then);
 	void Fetch(const FString& Id);
 	// 1911 (names1911.json, events_1911.json)
@@ -519,7 +544,7 @@ private:
 	void EndArrival();
 	void EndStayed();
 	TArray<FString> ComeIn(const FWRCtx& Ctx) const;
-	void Gate(TArray<FString> Lead = TArray<FString>());
+	void Gate(TArray<FString> Lead = TArray<FString>(), bool bAgain = false);
 	/** How many people you put out or named, taken back or not. */
 	int32 Outs() const;
 	/** The people you helped on the road who can still come: entries of ending.json "helpers". */
@@ -530,7 +555,12 @@ private:
 	bool OverAboard() const { return !OneOver.IsEmpty() && Party.Contains(OneOver); }
 	void ChooseOver();
 	TArray<FString> Signs();
-	void AddTruth(FWRScreen& S, bool bThere) const;
+	/** Whoever of these is really there to answer: not somebody the Sleeper has. */
+	FWRCtx ClearCtx(FWRCtx Ctx) const;
+	/** Real people who were put out or named, and never taken back. */
+	TArray<FString> Wronged() const;
+	/** There: somebody was at the harbor to see it. Aboard: and on the ferry. */
+	void AddTruth(FWRScreen& S, bool bThere, bool bAboard) const;
 	void PutOut(const FString& Id, const FString& Line, TArray<FString>& Notes);
 	void EndFail();
 
