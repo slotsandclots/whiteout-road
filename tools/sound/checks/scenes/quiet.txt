@@ -1,0 +1,20 @@
+0 room out
+0 loop 0 wind3 1
+0 loop 1 idle 0.5
+0 loop 3 m_road 0.5
+2.5 once step1 0.7 -0.15
+3.1 once step3 0.7 0.15
+3.7 once step2 0.7 -0.15
+4.3 once step4 0.7 0.15
+4.9 once step1 0.7 -0.15
+6.5 once a_wire 0.5 0.7
+11.5 loop 0 wind3 0.03
+11.5 loop 1 idle 0.2
+11.5 loop 2 air 0.85
+11.5 loop 3 m_tense 0.6
+16 voice @voices/picks-energy/09_agnes_1.wav 1
+19 once step2 0.35 0.8
+20.1 once step4 0.4 0.8
+21.2 once step1 0.45 0.75
+22.3 once step3 0.5 0.7
+28 end

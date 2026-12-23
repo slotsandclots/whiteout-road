@@ -1,0 +1,18 @@
+0 room car
+0 loop 0 wind_car 1
+0 loop 1 drive 0.9
+0 loop 2 belt 0.8
+4 voice @voices/picks/01_player_take2.wav 1
+9 room room
+9 loop 0 wind1 0.4
+9 loop 1 - 0
+9 loop 2 dryers 0.8
+13 voice @voices/picks/01_player_take2.wav 1
+18 room -
+18 loop 0 wind2 1
+18 loop 2 phone 0.8
+22 voice @voices/picks/01_player_take2.wav 1
+27 loop 2 phone 0.35
+33 loop 2 - 0
+33 once bell 0.9
+38 end
