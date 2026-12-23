@@ -60,6 +60,17 @@
      ]
     },
     {
+     "name": "Unlocks and 1911",
+     "note": "What carries over from one run to the next. Counts from the next run.",
+     "knobs": [
+      {"label": "Only what you have unlocked", "path": "rules.unlocks", "switch": true, "default": 1},
+      {"label": "Old roads with a page of 1911", "path": "names1911/on", "switch": true},
+      {"label": "Days with an old road in one run", "path": "names1911/perRun", "min": 0, "max": 4, "step": 1},
+      {"label": "Gas for the old road", "path": "names1911/fuel", "min": 0, "max": 4, "step": 1},
+      {"label": "Hours for the old road", "path": "names1911/hours", "min": 0, "max": 8, "step": 1}
+     ]
+    },
+    {
      "name": "Repeats between runs",
      "note": "How much of its usual chance an event keeps after you have seen it. Counts from the next run.",
      "knobs": [

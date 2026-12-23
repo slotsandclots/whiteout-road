@@ -153,11 +153,13 @@ namespace
 		const FWRJ& Parts;
 		uint32 State;
 		TMap<FString, TArray<FString>> Used;
+		/** Parts the profile has not opened yet, as key:id. */
+		const TArray<FString>& Shut;
 		const FWRJ& Draw(const TCHAR* Key, TFunctionRef<bool(const FWRJ&)> Ok)
 		{
 			TArray<FString>& U = Used.FindOrAdd(Key);
 			TArray<const FWRJ*> L, Fresh;
-			for (const FWRJ& X : Parts[Key].Arr) { if (Ok(X)) { L.Add(&X); if (!U.Contains(X[TEXT("id")].S())) { Fresh.Add(&X); } } }
+			for (const FWRJ& X : Parts[Key].Arr) { if (!Shut.Contains(FString(Key) + TEXT(":") + X[TEXT("id")].S()) && Ok(X)) { L.Add(&X); if (!U.Contains(X[TEXT("id")].S())) { Fresh.Add(&X); } } }
 			if (Fresh.Num()) { L = Fresh; }
 			const FWRJ& X = *L[FMath::FloorToInt32(UWRGame::Mulberry(State) * L.Num())];
 			U.Add(X[TEXT("id")].S());
@@ -172,7 +174,7 @@ void UWRGame::BuildEvents()
 	Built = WRHArr();
 	const FWRJ& Parts = D->Parts;
 	if (Parts.IsNull() || !HoldOn()) { return; }
-	FWRPartHat Hat{ Parts, Seed ^ 0x3F1D88E5u, {} };
+	FWRPartHat Hat{ Parts, Seed ^ 0x3F1D88E5u, {}, KeptIn.Locked };
 	const auto Any = [](const FWRJ&) { return true; };
 	for (const TCHAR* Deck : { TEXT("road"), TEXT("night") })
 	{
@@ -222,7 +224,7 @@ void UWRGame::MakeMap(uint32 State)
 			{
 				bool bOn = false;
 				for (const FWRJ& X : Pl[TEXT("on")].Arr) { bOn = bOn || X.I() == Dy; }
-				if (!bOn || UsedIds.Contains(Pl[TEXT("id")].S())) { continue; }
+				if (!bOn || !IsOpen(TEXT("place"), Pl[TEXT("id")].S()) || UsedIds.Contains(Pl[TEXT("id")].S())) { continue; }
 				int32 Same = 0;
 				for (const FWRJ& Q : Row) { Same += Q[TEXT("type")].S() == Pl[TEXT("type")].S() ? 1 : 0; }
 				if (Same == 0) { Fresh.Add(&Pl); }
@@ -304,7 +306,7 @@ bool UWRGame::IsOver(const FString& Id) const { return Id == OneOver || (HoldOn(
 FString UWRGame::DrawFind()
 {
 	TArray<FString> Pool;
-	for (const FWRJ& I : D->Config[TEXT("items")].Arr) { if (I[TEXT("strange")].Truthy() && !Offered.Contains(I[TEXT("id")].S()) && !(I[TEXT("openingOnly")].Truthy() && Day)) { Pool.Add(I[TEXT("id")].S()); } }
+	for (const FWRJ& I : D->Config[TEXT("items")].Arr) { if (I[TEXT("strange")].Truthy() && IsOpen(TEXT("find"), I[TEXT("id")].S()) && !Offered.Contains(I[TEXT("id")].S()) && !(I[TEXT("openingOnly")].Truthy() && Day)) { Pool.Add(I[TEXT("id")].S()); } }
 	return Pool.Num() ? Pool[FMath::FloorToInt32(Mulberry(SnowState) * Pool.Num())] : FString();
 }
 void UWRGame::Drop(const FString& It)
@@ -746,6 +748,7 @@ void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then)
 		const auto Back = [this, &Pn, &End, Id](int32 Hold, int32 Bond, const TArray<FString>& Lines)
 		{
 			Pn.Hold = Hold; Pn.bTired = true; Pn.bTiredNight = true;
+			++Woken;
 			TArray<FString> Notes;
 			BondBy(Id, Bond, Notes);
 			End(Lines, Notes);
@@ -827,6 +830,57 @@ void UWRGame::Fetch(const FString& Id)
 	Heard = Id;
 	if (Monitor != Id) { FWRPerson& Pn = P(HoldJ()[TEXT("power")][TEXT("track")].S()); Pn.bTired = true; Pn.bTiredNight = true; }
 	RunEvent(Event(TEXT("x_found")), FWRCtx(), [this]() { if (!Over.IsEmpty()) { EndFail(); } else { Road(TArray<FString>()); } }, TArray<FString>());
+}
+
+// ---------- 1911: some days there is an old road, with one of Cora Dahl's pages at the end of it (names1911.json, events_1911.json).
+// The pages come in order, one a day at the most, and stay with the profile when the run is over
+/** Draws from its own numbers, never from the run's. */
+void UWRGame::DrawPageDays()
+{
+	const FWRJ& N = D->Names1911;
+	uint32 State = Seed ^ 0x19110109u;
+	PageDays.Reset();
+	TArray<int32> DaysLeft;
+	for (const FWRJ& X : N[TEXT("days")].Arr) { DaysLeft.Add(X.I()); }
+	while (DaysLeft.Num() && PageDays.Num() < N[TEXT("perRun")].I())
+	{
+		const int32 At = FMath::FloorToInt32(Mulberry(State) * DaysLeft.Num());
+		PageDays.Add(DaysLeft[At]);
+		DaysLeft.RemoveAt(At);
+	}
+}
+TArray<FString> UWRGame::PagesKnown() const
+{
+	TArray<FString> Out;
+	for (const FWRJ& Pg : D->Names1911[TEXT("pages")].Arr)
+	{
+		const FString& Id = Pg[TEXT("id")].S();
+		if (KeptIn.Pages.Contains(Id) || PagesFound.Contains(Id)) { Out.Add(Id); }
+	}
+	return Out;
+}
+void UWRGame::OldRoad(FWRScreen& S) const
+{
+	const FWRJ& N = D->Names1911;
+	const int32 Have = PagesKnown().Num();
+	if (!N[TEXT("on")].Truthy() || Have == N[TEXT("pages")].Len() || PageDay == Day || !PageDays.Contains(Day)) { return; }
+	const int32 Fuel = N[TEXT("fuel")].I();
+	S.Choices.Add(Choice(TEXT("old_road"), FString::Printf(TEXT("%s: %d fuel%s"), *N[TEXT("label")].S(), Fuel, ClockOn() ? *(TEXT(", ") + WRHHours(N[TEXT("hours")].I())) : TEXT("")),
+		N[Have ? TEXT("more") : TEXT("first")].S(), Res.FindRef(TEXT("fuel")) < Fuel));
+}
+void UWRGame::TakeOldRoad()
+{
+	const FWRJ& N = D->Names1911;
+	const TArray<FString> Have = PagesKnown();
+	PageDay = Day;
+	Res.FindOrAdd(TEXT("fuel")) -= N[TEXT("fuel")].I();
+	Hours -= N[TEXT("hours")].I();
+	for (const FWRJ& Pg : N[TEXT("pages")].Arr)
+	{
+		if (Have.Contains(Pg[TEXT("id")].S())) { continue; }
+		RunEvent(Event(Pg[TEXT("event")].S()), FWRCtx(), [this]() { if (!Over.IsEmpty()) { EndFail(); } else { Road(TArray<FString>()); } }, TArray<FString>());
+		return;
+	}
 }
 
 // ---------- something about the place itself, now and then, before anybody starts to search it

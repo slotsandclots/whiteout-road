@@ -228,12 +228,14 @@ void AWRDirector::NewRun()
 	FString OpeningId = MenuOpening;
 	static bool bFlagRead = false;
 	if (!bFlagRead) { bFlagRead = true; FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); } // -WROpening=avalanche: the first run only
-	bRecorded = false; bFrozen = false; NewlyUnlocked.Reset();
+	bRecorded = false; bFrozen = false; NewlyUnlocked.Reset(); NewInPools.Reset();
 	bTestRun = Tuning.ChangesRules(); // with other odds or supplies it is not the same game: it is not recorded
 	// events of the last runs are held back and unseen endings favored, but not when a seed is replayed: it has to give the same run
 	FWRPast Recent;
 	const bool bRecent = !bSeedGiven && Tune(TEXT("rules.fresh"), 1.f) > 0.5f && Profile.Recent(Recent);
-	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr);
+	const FWRKept Kept = Profile.Kept();
+	const bool bKept = !bSeedGiven && Tune(TEXT("rules.unlocks"), 1.f) > 0.5f;
+	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr, bKept ? &Kept : nullptr);
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();
 	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }

@@ -102,7 +102,7 @@ of finished runs whatever happened, so nobody gets stuck.
 | Hospital | a companion dies of sickness | 4 runs |
 | Funeral | you reach the coast with nobody else in the car | 5 runs |
 
-In `unlocks.json`, `when` compares totals over all finished runs (`runs`, `arrived`, `alone`, `fever`, `emptyTank`, `saved`, `ledger`), `after` is the number of runs.
+In `unlocks.json`, `when` compares totals over all finished runs (`runs`, `arrived`, `alone`, `fever`, `emptyTank`, `saved`, `ledger`, `walked`, `woken`, `stranded`, `pages`), `after` is the number of runs.
 `reference/profile.js` is the tested version of these rules; `node reference/career.js` plays whole careers and shows how many runs each opening takes.
 
 The game opens on a start screen: the openings, a random one ("Let the road decide", which prefers the ones you have played least and never repeats the last), and your past runs.
