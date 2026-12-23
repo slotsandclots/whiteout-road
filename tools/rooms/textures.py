@@ -100,7 +100,66 @@ def frost(f):       # one pane: colour with how thick the frost is in alpha
     a = np.clip(a + 0.03 + 0.02 * noise(104, 0.2), 0.01, 0.97)
     Image.fromarray(np.dstack([(srgb(flat([0.72, 0.80, 0.90]) * (1 + 0.1 * noise(105, 0.02))[..., None]) * 255).astype(np.uint8), (a * 255).astype(np.uint8)])).save(f'{f}/T_Frost_D.png')
 
-ALL = [floor, vinyl, steel, quilt, formica, enamel, tile, wood, plain, wool, snow, frost]
+def pine(f):        # 120 cm of an old dry softwood board, grain along u; pale, so that the vertex colour can make it anything
+    w = noise(111, 0.6, stretch=(0.22, 1)); y = np.arange(N)[:, None] / N; ring = np.sin(2 * np.pi * (y * 14 + 0.7 * w)); fibre = noise(112, 0.4, stretch=(0.05, 22), rough=0.4); split = step(0.95, 1.35, noise(113, 0.3, stretch=(0.10, 14), rough=0.4)); worn = step(0.1, 1.2, noise(114, 0.3))
+    knot = np.zeros((N, N)); r = np.random.default_rng(115); yy, xx = np.mgrid[0:N, 0:N]
+    for _ in range(9):
+        a, b, q = r.uniform(0, N), r.uniform(0, N), r.uniform(7, 17); dx, dy = (xx - a + N / 2) % N - N / 2, (yy - b + N / 2) % N - N / 2; knot = np.maximum(knot, np.exp(-((dx / (q * 1.5)) ** 2 + (dy / q) ** 2) ** 1.5))
+    c = mix(flat([0.46, 0.33, 0.22]), flat([0.62, 0.48, 0.34]), np.clip(0.5 + 0.30 * ring + 0.28 * fibre, 0, 1)); c = mix(c, flat([0.40, 0.37, 0.33]), worn * 0.45); c = mix(c, flat([0.20, 0.11, 0.06]), knot * 0.8); c = mix(c, flat([0.09, 0.06, 0.045]), split * 0.8)
+    save(f, 'Pine', c, 0.7 * ring + 1.1 * fibre - 3.2 * split - 0.8 * knot, 0.55, 0.60 + 0.08 * fibre + 0.16 * worn + 0.15 * split)
+def plaster(f):     # 240 cm of old lime plaster, trowelled, cracked and stained from above
+    cr = np.abs(noise(121, 0.35, rough=1.3)); crack = (1 - step(0.0, 0.010, cr)) * step(0.1, 0.8, noise(122, 0.4)); fine = (1 - step(0, 0.02, np.abs(noise(123, 0.12, rough=1.2)))) * step(0.6, 1.2, noise(124, 0.3))
+    run = step(0.1, 1.3, noise(125, 0.5, stretch=(3.2, 0.5), rough=1.4)); big = noise(126, 0.5); chip = step(1.22, 1.30, noise(127, 0.09) + 0.35 * noise(128, 0.02))
+    c = flat([0.60, 0.565, 0.48]) * (1 + 0.09 * big + 0.03 * noise(129, 0.03))[..., None]; c = mix(c, flat([0.34, 0.27, 0.18]), run * 0.24); c = mix(c, flat([0.12, 0.10, 0.08]), np.clip(crack * 0.75 + fine * 0.3, 0, 1)); c = mix(c, flat([0.42, 0.36, 0.28]), chip)
+    save(f, 'Plaster', c, 2.2 * noise(130, 0.10, stretch=(2, 1)) + 0.5 * noise(131, 0.01) - 3 * crack - fine - 2.2 * chip, 0.5, 0.82 + 0.06 * big - 0.12 * run)
+def shingle(f):     # 160 cm of split wooden shingles, ten rows, each row over the one below it
+    r = np.random.default_rng(141); y, x = np.mgrid[0:N, 0:N]; row = (y * 10 // N); inrow = (y * 10 / N) % 1; ident = np.zeros((N, N)); gap = np.zeros((N, N))
+    for j in range(10):
+        e = np.cumsum(r.uniform(0.6, 1.4, 13)); e = (e / e[-1] * N + r.uniform(0, N)) % N; e = np.sort(e); m = row == j; xs = x[m]; k = np.searchsorted(e, xs) % 13; d = np.min([np.abs((xs - q + N / 2) % N - N / 2) for q in e], axis=0); gap[m] = np.exp(-(d / 2.2) ** 2); ident[m] = r.uniform(-1, 1, 13)[k]
+    fibre = noise(142, 0.4, stretch=(20, 0.05), rough=0.4); moss = step(0.5, 1.3, noise(143, 0.12)); edge = step(0.90, 1.0, inrow)
+    c = flat([0.20, 0.185, 0.17]) * (1 + 0.30 * ident + 0.16 * fibre)[..., None]; c = mix(c, flat([0.10, 0.11, 0.06]), moss * 0.35); c = mix(c, flat([0.02, 0.018, 0.016]), np.clip(gap + edge * 0.8, 0, 1))
+    save(f, 'Shingle', c, 9 * inrow * (1 - edge) + 1.4 * ident + fibre - 4 * gap, 0.6, 0.85)
+def planks(f):      # 160 cm of worn pine floor, 12 boards, grain along u
+    r = np.random.default_rng(111); y = np.arange(N) + 0.5; w = N / 12; i = (y // w).astype(int); d = np.minimum(y % w, w - y % w)[:, None] * np.ones((1, N)); x = np.arange(N)[None, :]
+    tone = r.uniform(0.74, 1.16, 12)[i][:, None]; ends = np.abs((x - r.uniform(0, N, 12)[i][:, None] + N / 2) % N - N / 2); gap = np.maximum(1 - step(0.8, 2.6, d), 1 - step(0.6, 2.0, ends))
+    g = noise(112, 0.5, stretch=(0.06, 14), rough=0.4); warp = noise(113, 0.5, stretch=(0.3, 2)); ring = np.sin(2 * np.pi * (y[:, None] / N * 48 + r.uniform(0, 1, 12)[i][:, None] * 9 + 1.5 * warp)); wear = step(-0.1, 1.1, noise(114, 0.35)); dirt = step(0.2, 1.4, noise(115, 0.2)); s = scratches(116, 220, slope=0.1)
+    c = flat([0.215, 0.125, 0.062]) * (tone * (1 + 0.20 * g + 0.10 * ring))[..., None]; c = mix(c, flat([0.27, 0.205, 0.145]), wear * 0.55); c = mix(c, flat([0.05, 0.034, 0.022]), np.clip(dirt * 0.5 + gap * 0.92, 0, 1)); nail = np.exp(-((ends - 9) / 2.2) ** 2 - ((d - 16) / 2.2) ** 2); c = mix(c, flat([0.03, 0.025, 0.022]), nail * 0.8)
+    save(f, 'Planks', c * (1 + 0.25 * s)[..., None], -5 * gap + 0.7 * g + 2.2 * (r.uniform(-1, 1, 12)[i])[:, None] * (d > 3) - 0.5 * s - nail, 0.7, np.clip(0.50 + 0.16 * wear + 0.12 * dirt - 0.05 * g, 0, 1), 0, 1 - 0.55 * gap)
+def bead(f):        # 80 cm of painted matchboard, 8 boards side by side along u, upright; tinted by the vertex colour
+    r = np.random.default_rng(121); x = np.arange(N) + 0.5; w = N / 8; i = (x // w).astype(int); q = x % w; groove = np.exp(-((q - 5) / 2.0) ** 2) + 0.8 * np.exp(-((q - 21) / 2.2) ** 2); groove = np.ones((N, 1)) * groove[None, :]; tone = r.uniform(0.93, 1.05, 8)[i][None, :]
+    g = noise(122, 0.5, stretch=(16, 0.08), rough=0.4); run = step(0.3, 1.4, noise(123, 0.5, stretch=(7, 0.7))); chip = step(1.10, 1.28, noise(124, 0.05, stretch=(1.6, 0.6)) + 0.35 * g + 0.25 * groove); y = np.arange(N)[:, None]
+    c = flat([0.74, 0.72, 0.64]) * (tone * (1 + 0.035 * g))[..., None]; c = mix(c, flat([0.42, 0.35, 0.24]), run * 0.35); c = mix(c, flat([0.16, 0.11, 0.07]), np.clip(groove * 0.62, 0, 1)); c = mix(c, flat([0.20, 0.135, 0.085]), chip * 0.85)
+    save(f, 'Bead', c, -6 * groove + 0.6 * g - 1.6 * chip + 0.8 * noise(125, 0.02), 0.6, 0.52 + 0.14 * run + 0.25 * chip, 0, 1 - 0.45 * np.clip(groove, 0, 1))
+def plaid(f):       # 36 cm of heavy checked cloth, red and black
+    y, x = np.mgrid[0:N, 0:N] / N; b = lambda t: step(0.0, 0.04, 0.25 - np.abs(((t * 3) % 1) - 0.5)); tw = np.sin(2 * np.pi * (x + y) * 90); v = np.clip(b(x) * (0.86 + 0.14 * tw) * 0.5 + b(y) * (0.86 - 0.14 * tw) * 0.5, 0, 1); n = noise(131, 0.015)
+    c = mix(flat([0.24, 0.022, 0.018]), flat([0.012, 0.011, 0.012]), v) * (0.9 + 0.12 * n + 0.10 * noise(132, 0.2) + 0.05 * tw)[..., None]; save(f, 'Plaid', c, 0.8 * tw + 1.6 * n, 0.5, 0.93)
+def knit(f):        # 12 cm of ribbed wool, upright ribs of stitches
+    y, x = np.mgrid[0:N, 0:N] / N; k = 12; u = (x * k) % 1; v = y * 16; s = np.abs(np.sin(np.pi * (v + np.abs(u - 0.5) * 1.4))); body = np.sin(np.pi * u) ** 0.6; h = body * (0.55 + 0.45 * s); fuzz = noise(141, 0.02)
+    save(f, 'Knit', flat([0.95, 0.95, 0.93]) * (0.42 + 0.58 * h + 0.08 * fuzz)[..., None], 11 * h + 1.2 * fuzz, 0.7, 0.95, 0, 0.55 + 0.45 * h)
+
+def paint(f):       # 200 cm of old gloss paint on plaster: tinted by the vertex colour, bare and stained in places
+    chip = step(1.02, 1.12, noise(151, 0.13, rough=1.2) + 0.30 * noise(152, 0.02)); rim = step(0.80, 1.05, noise(151, 0.13, rough=1.2) + 0.30 * noise(152, 0.02)) - chip; run = step(0.35, 1.5, noise(153, 0.5, stretch=(8, 0.5))); hand = step(0.5, 1.5, noise(154, 0.10)); big = noise(155, 0.6)
+    cr = np.abs(noise(156, 0.4, rough=1.3)); crack = (1 - step(0.0, 0.007, cr)) * step(0.3, 0.9, noise(157, 0.4)); s = scratches(158, 70)
+    c = flat([0.72, 0.71, 0.66]) * (1 + 0.06 * big + 0.02 * noise(159, 0.02))[..., None]; c = mix(c, flat([0.40, 0.31, 0.18]), run * 0.30); c = mix(c, flat([0.34, 0.31, 0.26]), hand * 0.12); c = c * (1 - 0.18 * s - 0.25 * np.clip(rim, 0, 1))[..., None]; c = mix(c, flat([0.46, 0.43, 0.37]) * (1 + 0.12 * noise(160, 0.02))[..., None], chip * 0.9); c = mix(c, flat([0.10, 0.09, 0.07]), crack * 0.7)
+    save(f, 'Paint', c, -3.2 * chip + 1.2 * np.clip(rim, 0, 1) + 0.35 * noise(161, 0.05) + 1.6 * noise(162, 0.2) - 2 * crack, 0.45, np.clip(0.46 + 0.10 * run + 0.14 * hand + 0.5 * chip + 0.04 * big, 0, 1))
+def lino(f):        # 200 cm of hospital linoleum: two welded lengths, flecked, polished in the middle, wheel marks
+    y, x = np.mgrid[0:N, 0:N]; seam = np.minimum(y % 512, 512 - y % 512).astype(float); joint = 1 - step(0.8, 2.2, seam); fl = noise(171, 0.006); fl2 = noise(172, 0.010); fleck = step(0.75, 1.0, fl) * 0.6 - step(0.75, 1.0, fl2) * 0.6
+    wear = step(-0.2, 1.3, noise(173, 0.4)); dirt = step(0.1, 1.4, noise(174, 0.25) + 0.5 * np.exp(-seam / 14)); im = Image.new('L', (N, N)); d = ImageDraw.Draw(im); r = np.random.default_rng(175)
+    for _ in range(16):
+        a, b, l, k = r.uniform(0, N), r.uniform(0, N), r.uniform(80, 420), r.uniform(-60, 60); pts = [(a + l * t, b + k * t * t) for t in np.linspace(0, 1, 12)]; v = int(r.uniform(60, 190))
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N): d.line([(p + ox, q + oy) for p, q in pts], fill=v, width=int(r.integers(2, 6)))
+    mark = np.asarray(im.filter(ImageFilter.GaussianBlur(1.4))) / 255.0; s = scratches(176, 200)
+    c = flat([0.245, 0.27, 0.245]) * (1 + 0.30 * fleck + 0.06 * noise(177, 0.3))[..., None]; c = mix(c, flat([0.30, 0.29, 0.25]), wear * 0.25); c = mix(c, flat([0.07, 0.062, 0.05]), np.clip(dirt * 0.42 + joint * 0.8, 0, 1)); c = mix(c, flat([0.03, 0.03, 0.03]), mark * 0.55)
+    save(f, 'Lino', c, -1.2 * joint + 0.9 * noise(178, 0.10) - 0.3 * s, 0.35, np.clip(0.20 + 0.16 * wear + 0.26 * dirt + 0.2 * joint + 0.2 * s + 0.15 * mark, 0, 1))
+def acoustic(f):    # 61 cm: one mineral ceiling tile, pitted
+    r = np.random.default_rng(181); im = Image.new('L', (N, N)); d = ImageDraw.Draw(im); y, x = np.mgrid[0:N, 0:N]
+    for _ in range(5200): a, b, q = r.uniform(0, N), r.uniform(0, N), r.exponential(1.0) + 0.7; w = r.uniform(1, 2.6); d.ellipse((a - q * w, b - q, a + q * w, b + q), fill=int(r.uniform(120, 255)))
+    pit = np.asarray(im.filter(ImageFilter.GaussianBlur(0.8))) / 255.0; e = np.minimum(np.minimum(x, N - x), np.minimum(y, N - y))
+    c = flat([0.62, 0.60, 0.54]) * (1 + 0.05 * noise(183, 0.3) + 0.03 * noise(184, 0.01))[..., None]; c = mix(c, flat([0.10, 0.095, 0.085]), pit * 0.7)
+    save(f, 'Acoustic', c, -4 * pit + 0.5 * noise(185, 0.008) - 6 * (1 - step(0, 12, e)), 0.6, 0.94, 0, 1 - 0.4 * pit)
+
+ALL = [floor, vinyl, steel, quilt, formica, enamel, tile, wood, plain, wool, snow, frost, planks, bead, plaid, knit, pine, plaster, shingle, paint, lino, acoustic]
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)
     for t in ALL:

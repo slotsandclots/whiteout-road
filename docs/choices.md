@@ -128,7 +128,7 @@ One marked line is one recording, named after its words without the mark. The le
 - The Narrows has its own place (`narrows` in `scenes.json`) and an acted scene for every outcome, in `WRBridge.inl`: see `docs/moments.md`, "The last bridge". Not built or seen in Unreal yet.
 - **Blood at the Narrows.** Only two scenes in the whole game are gory: Walt at the wheel after the crash, and one death here (agreed with Noble on Dec 22 2026). It is
   `x_narrows`/`together`, the outcome where somebody comes back to the edge to catch you. Staged like this; Noble has not seen it:
-  they swing you in past them, hand in hand, and have their back to the gap when the edge of the rising deck catches them. One short, clear shot (about a second and a half), then we stay on the faces in the car.
+  they pull you in onto your knees and are still leaning out over the gap, your hand in theirs, when the edge of the rising deck comes up under them. One short, clear shot (about a second, half a second of it after the blow), then we stay on the faces in the car.
   - If it is Toby, or anybody under 18, nothing is shown: only the empty glove. The words already differ (`actorChild`).
   - One over is hurt exactly like a person. Blood never tells who was real.
   - Every other death at the bridge stays implied.

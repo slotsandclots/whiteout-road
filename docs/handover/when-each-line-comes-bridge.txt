@@ -1,0 +1,315 @@
+## thank/0 len 23.42 -> 23.4 cuts 0:0 1:2 2:5.3 3:9.5 4:14.62 5:18.42 LOST It's pulling,I can't hold it,It's all right. Hold on,She hasn't got the speed
+   0.9-3.6 c0 @met Go on. I've got it. Go!
+   9.8-12.5 c3 @you We're over. You can come now!
+   13.7-15.7 c3 {stays}
+   16.9-19.2 c4 @other|random Don't. Don't look at me.
+## thank/1 len 23.42 -> 23.4 cuts 0:0 1:2 2:5.3 3:9.5 4:14.62 5:18.42 LOST It's pulling,I can't hold it,It's all right. Hold on,She hasn't got the speed
+   0.9-3.6 c0 @met Go on. I've got it. Go!
+   9.8-12.5 c3 @you I'm over. You can come now!
+   13.7-15.7 c3 {stays}
+## thank/2 len 18.53 -> 19.2 cuts 0:0 1:2 2:5.3 3:7.43 4:9.23 5:9.63 6:10.73 7:12.13 LOST You can come now,I can't hold it,She hasn't got the speed
+   0.9-3.6 c0 @met Go on. I've got it. Go!
+   4.2-6.9 c1 @you We're on. Don't stop, don't stop.
+   7.5-11.0 c3 @met It's pulling! I can't... it's going up! Drive!
+   12.7-15.8 c7 @us It's all right. Hold on to me.
+   16.2-18.4 c7 @alone It's all right. You tried.
+## thank/3 len 19.72 -> 19.7 cuts 0:0 1:2 2:5.3 3:8.12 4:9.92 5:10.82 6:11.92 7:13.32 LOST You can come now,It's pulling,It's all right. Hold on
+   0.9-3.6 c0 @met Go on. I've got it. Go!
+   4.8-6.6 c1 @you Come on, faster. Faster!
+   8.3-11.4 c3 @met I can't hold it! It's going up!
+   13.8-16.1 c7 @you She hasn't got the speed.
+## together/0 len 18.59 -> 19.9 cuts 0:0 1:1.3 2:3.7 3:8.7 4:10 5:12.49 6:14.49 LOST Jump! I've got,the edge! Get back,the deck! Get off,Stop the car,just the glove,I can't see them any more,still got your hand
+   0.9-2.9 c0 {ride}
+   4.1-6.0 c2 @met Both hands. On three.
+   7.3-10.3 c2 @you Car's across. Let go and run. Run!
+   13.6-16.6 c5 @you My arm. I landed on my arm.
+   17.0-19.1 c6 {cross}
+## together/1 len 20.45 -> 22.9 cuts 0:0 1:1.3 2:3.7 3:8.7 4:10 5:12.57 6:14.15 7:15.45 LOST Jump! I've got,the edge! Get back,the deck! Get off,Stop the car,just the glove,still got your hand
+   0.9-2.9 c0 {ride}
+   4.1-6.0 c2 @met Both hands. On three.
+   7.3-10.3 c2 @you Car's across. Let go and run. Run!
+   13.7-16.7 c5 @you My arm. I landed on my arm.
+   17.1-19.1 c7 {lost}
+   19.5-22.1 c7 @you I can't see them any more.
+## together/2 len 20.77 -> 29.5 cuts 0:0 1:1.3 2:3.7 3:8.7 4:10 5:11.33 6:13.35 7:14.37 LOST My arm,Stop the car,just the glove,I can't see them any more
+   0.9-2.9 c0 {ride}
+   4.1-6.0 c2 @met Both hands. On three.
+   7.3-10.3 c2 @you Car's across. Let go and run. Run!
+   10.7-13.0 c4 @actor Jump! I've got your hand!
+   13.4-16.8 c6 @you {actor}, the edge! Get back from the edge!
+   17.2-21.1 c7 @you It's just the glove. I've only got the glove.
+   21.5-24.5 c7 @you {actor}, the deck! Get off the edge!
+   24.9-28.7 c7 @you I've got your hand. I've still got your hand.
+## together/3 len 20.45 -> 22.9 cuts 0:0 1:1.3 2:3.7 3:8.7 4:10 5:12.57 6:14.15 7:15.45 LOST Jump! I've got,the edge! Get back,the deck! Get off,Stop the car,just the glove,still got your hand
+   0.9-2.9 c0 {ride}
+   4.1-6.0 c2 @met Both hands. On three.
+   7.3-10.3 c2 @you Car's across. Let go and run. Run!
+   13.7-16.7 c5 @you My arm. I landed on my arm.
+   17.1-19.1 c7 {lost}
+   19.5-22.1 c7 @you I can't see them any more.
+## together/4 len 19.02 -> 19.5 cuts 0:0 1:1.3 2:3.7 3:8.7 4:10 5:11.82 LOST Jump! I've got,the edge! Get back,the deck! Get off,My arm,just the glove,I can't see them any more,still got your hand
+   0.9-2.9 c0 {ride}
+   4.1-6.0 c2 @met Both hands. On three.
+   7.3-10.3 c2 @you Car's across. Let go and run. Run!
+   12.2-15.6 c5 @random Stop the car. Stop! I can't see them.
+   16.0-18.7 c5 @random I can't see either of them.
+## leap/0 len 18.38 -> 20.1 cuts 0:0 1:2.4 2:3.8 3:5 4:6.5 5:7.8 6:9.25 7:11.68 LOST We touched it,She hasn't got the speed,The back's not on,We hit the rail,my other hand,I hit the roof
+   0.9-3.2 c0 @you Stand back! I'm not waiting!
+   12.1-15.5 c7 @other|random Are we over? Is that the other side?
+   15.9-19.3 c7 @you I'm over. Listen to that. It's still running.
+## leap/1 len 22.53 -> 27.4 cuts 0:0 1:2.4 2:3.8 3:5 4:6.9 5:10.15 6:11.45 7:12.87 8:14.03 9:17.03 LOST We touched it,She hasn't got the speed,Are we over,We hit the rail,my other hand
+   0.9-4.3 c0 @you Stand back! Come on, you old wreck. Faster!
+   14.3-17.8 c8 @you That's the front. The back's not on. Climb!
+   18.2-22.0 c9 @random I hit the roof. I can't move my neck.
+   22.4-26.6 c9 @alone I hit the roof. I can taste blood. I'm over.
+## leap/2 len 18.38 -> 22.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.5 5:7.8 6:9.25 7:10.93 8:12.58 LOST We touched it,She hasn't got the speed,The back's not on,Are we over,my other hand,I hit the roof
+   0.9-2.8 c0 @you Stand back! Hold on!
+   12.9-19.0 c8 @you We're over. We hit the rail, but we're over. Are you all right back there?
+   19.4-21.7 c8 @you {actor}? Say something. {actor}, please.
+## leap/3 len 18.38 -> 18.4 cuts 0:0 1:2.4 2:3.8 3:5 4:6.5 5:7.8 6:9.25 7:10.93 8:12.58 LOST We touched it,She hasn't got the speed,The back's not on,Are we over,We hit the rail,I hit the roof
+   0.9-2.8 c0 @you Stand back! Come on.
+   13.2-17.0 c8 @you That's my hand. That's my other hand. All right.
+## leap/4 len 20.5 -> 20.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.9 5:9.8 6:11.1 7:11.6 8:12.7 9:14.1 LOST She hasn't got the speed,The back's not on,Are we over,We hit the rail,my other hand,I hit the roof
+   0.9-2.8 c0 @you Stand back! Hold on!
+   13.0-15.7 c8 @you We touched it. No. No, no.
+## leap/5 len 20.5 -> 20.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.9 5:9.8 6:11.1 7:11.6 8:12.7 9:14.1 LOST We touched it,The back's not on,Are we over,We hit the rail,my other hand,I hit the roof
+   0.9-3.6 c0 @you Stand back! Faster, come on, faster!
+   13.0-15.3 c8 @you She hasn't got the speed.
+## own/0 len 17.4 -> 22.3 cuts 0:0 1:4.6 2:10.4 3:13.4 
+   0.9-5.1 c0 @you That's everything we have. It's on the floor. I'm asking.
+   5.5-9.7 c1 @met Do they know? Does your car know what you did?
+   10.1-10.8 c1 @you No.
+   11.2-14.7 c2 @met Then tell them. From the start. I'll wait.
+   15.1-17.3 c3 @you There. That's all of it.
+   17.7-21.5 c3 @met There's your pin. I'm not holding it for you.
+## own/1 len 17.4 -> 17.4 cuts 0:0 1:4.6 2:10.4 3:13.4 
+   0.9-4.3 c0 @you That's everything I have. It's on the floor.
+   5.6-7.5 c1 @met Say what you did.
+   8.8-11.5 c1 @you I'll say it. From the start.
+   12.8-16.6 c2 @met There's your pin. I'm not holding it for you.
+## force/0 len 12 -> 12.0 cuts 0:0 1:2.6 2:4.1 3:6.4 
+   0.9-2.8 c0 @you Put the pin down.
+   4.3-8.1 c2 @met On the floor. I'm not handing it to you.
+   9.7-11.2 c3 @you Step back. Further.
+## force/1 len 9 -> 13.9 cuts 0:0 1:3.2 2:4.6 
+   0.9-2.4 c0 @you Give me that!
+   2.8-6.2 c0 @actor I've got them! Get the pin! Get it!
+   6.6-9.7 c2 @you I've got it. Whose blood is that?
+   10.1-13.1 c2 @actor Mine. It's only my hand. Go on.
+## stay_with/0 len 22.12 -> 22.1 cuts 0:0 1:2 2:5.3 3:9.72 4:12.32 5:15.12 
+   0.9-6.6 c0 @you Give me the pin. The car goes across, and I stay here. With you.
+   9.1-11.8 c2 @met Let me see you do it.
+   14.3-17.3 c4 @you They're over. That's it going back up.
+   19.8-21.3 c5 @met Move up, then.
+## jam/0 len 18.98 -> 19.0 cuts 0:0 1:2 2:3.4 3:4.6 4:6.66 5:7.96 6:9.85 7:12.28 LOST No, you don't,They've pulled it out,It's going up!,We touched it,She hasn't got the speed,We're over. ,my other hand
+   0.9-5.1 c0 @you The jack fits where the pin goes. It's down! Go!
+   5.5-8.9 c3 @met You're doing it again! You're driving off again!
+   12.8-16.6 c7 @you That's the other side. Nobody's shouting. Why's nobody shouting?
+## jam/1 len 17.98 -> 18.0 cuts 0:0 1:2 2:3.4 3:4.6 4:6.1 5:7.4 6:8.85 7:10.53 8:12.18 LOST driving off again,It's going up!,That's the other side,We touched it,She hasn't got the speed,my other hand
+   0.9-5.1 c0 @you The jack fits where the pin goes. It's down! Go!
+   6.3-7.8 c4 @met No, you don't.
+   8.2-12.0 c5 @you They've pulled it out! It's going up! Hold on!
+   12.6-15.6 c8 @you We're over. {actor}? Say something. {actor}, please.
+## jam/2 len 17.98 -> 18.0 cuts 0:0 1:2 2:3.4 3:4.6 4:6.1 5:7.4 6:8.85 7:10.53 8:12.18 LOST driving off again,They've pulled it out,That's the other side,We touched it,She hasn't got the speed,We're over. 
+   0.9-5.1 c0 @you The jack fits where the pin goes. It's down! Go!
+   6.3-7.8 c4 @met No, you don't.
+   8.2-9.7 c5 @you It's going up!
+   12.8-16.6 c8 @you That's my hand. That's my other hand. All right.
+## jam/3 len 20.1 -> 20.1 cuts 0:0 1:2 2:3.4 3:4.6 4:6.5 5:9.4 6:10.7 7:11.2 8:12.3 9:13.7 LOST driving off again,They've pulled it out,It's going up!,That's the other side,She hasn't got the speed,We're over. ,my other hand
+   0.9-5.1 c0 @you The jack fits where the pin goes. It's down! Go!
+   6.7-8.2 c4 @met No, you don't.
+   12.6-15.3 c8 @you We touched it. No. No, no.
+## jam/4 len 20.1 -> 20.1 cuts 0:0 1:2 2:3.4 3:4.6 4:6.5 5:9.4 6:10.7 7:11.2 8:12.3 9:13.7 LOST driving off again,They've pulled it out,It's going up!,That's the other side,We touched it,We're over. ,my other hand
+   0.9-5.1 c0 @you The jack fits where the pin goes. It's down! Go!
+   6.7-8.2 c4 @met No, you don't.
+   12.6-14.9 c8 @you She hasn't got the speed.
+## offer/0 len 20.18 -> 20.2 cuts 0:0 1:2 2:5.3 3:9.32 4:11.12 5:12.62 6:15.38 LOST Halfway,I can't hold it,iced up,We're not going to,Hold on. Everybody
+   0.9-6.3 c0 @actor I'll hold it. Get the back wheels over, then shout, and I'll come.
+   7.8-10.1 c2 @you We're over! Let go! Run!
+   12.9-16.0 c5 @you I've got your sleeve. I've got you.
+   16.7-19.4 c6 @actor Don't let go of me yet.
+## offer/1 len 24.82 -> 24.8 cuts 0:0 1:2 2:5.3 3:12.02 4:14.52 5:17.82 LOST Halfway,I can't hold it,iced up,got your sleeve,We're not going to,Hold on. Everybody
+   0.9-6.3 c0 @actor I'll hold it. Get the back wheels over, then shout, and I'll come.
+   7.8-10.1 c2 @you We're over! Let go! Run!
+   11.3-15.1 c2 @actor It's too far! It's all right! Go on! Go!
+   16.3-19.3 c4 @you That's the horn. We have to go.
+## offer/2 len 19.72 -> 19.7 cuts 0:0 1:2 2:5.3 3:8.12 4:9.92 5:10.82 6:11.92 7:13.32 LOST Halfway,iced up,Let go! Run,got your sleeve,Hold on. Everybody
+   0.9-2.8 c0 @actor I've got it! Drive!
+   4.0-5.5 c1 @you Come on, faster!
+   8.3-10.2 c3 @actor I can't hold it!
+   13.8-16.5 c7 @you We're not going to make it.
+## offer/3 len 18.53 -> 18.5 cuts 0:0 1:2 2:5.3 3:7.43 4:9.23 5:9.63 6:10.73 7:12.13 LOST I can't hold it,Let go! Run,got your sleeve,We're not going to
+   0.9-2.8 c0 @actor I've got it! Drive!
+   6.3-8.2 c2 @you Halfway. Keep it down.
+   8.6-12.4 c3 @actor The handle's iced up! I can't... Go! Just go!
+   12.8-15.1 c7 @you Hold on. Everybody hold on.
+## offer/4 len 18.53 -> 18.5 cuts 0:0 1:2 2:5.3 3:7.43 4:9.23 5:9.63 6:10.73 7:12.13 LOST I can't hold it,Let go! Run,got your sleeve,We're not going to
+   0.9-2.8 c0 @actor I've got it! Drive!
+   6.3-8.2 c2 @you Halfway. Keep it down.
+   8.6-12.4 c3 @actor The handle's iced up! I can't... Go! Just go!
+   12.8-15.1 c7 @you Hold on. Everybody hold on.
+## order/0 len 27.22 -> 27.2 cuts 0:0 1:6.8 2:8.8 3:12.1 4:14.7 5:17.3 6:20.42 LOST never done this,You're halfway,Keep hold of it,It's slipping,They're letting go,hold it!,There's no road,We're over. 
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   4.0-7.0 c0 @actor You could say something. No? All right.
+   12.4-15.8 c3 @actor I've got it! It's down! You can go!
+   17.0-18.9 c4 @you We're over. Keep driving.
+## order/1 len 21.33 -> 22.0 cuts 0:0 1:3.6 2:5.6 3:8.9 4:10.43 5:12.93 6:13.88 7:14.38 8:16.03 LOST You could say something,I've got it! It's down,never done this,Keep hold of it,It's slipping,hold it!,There's no road
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   10.5-12.8 c4 @actor You're halfway. That's about right.
+   13.2-17.0 c5 @you Look at the hut. They're letting go. Hold it!
+   17.4-21.2 c8 @you We're over. That whole side's gone in. {random}? {random}!
+## order/2 len 21.33 -> 21.5 cuts 0:0 1:3.6 2:5.6 3:8.9 4:10.43 5:12.93 6:13.88 7:14.38 8:16.03 LOST You could say something,I've got it! It's down,never done this,Keep hold of it,It's slipping,hold it!,There's no road
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   10.5-12.8 c4 @actor You're halfway. That's about right.
+   13.2-15.5 c5 @you They're letting go. Hold it!
+   16.5-20.7 c8 @you We're over. The whole back's folded in, but we're over.
+## order/3 len 22.33 -> 22.3 cuts 0:0 1:3.6 2:5.6 3:8.9 4:10.43 5:12.93 6:15.28 LOST You could say something,I've got it! It's down,never done this,Keep hold of it,It's slipping,They're letting go,We're over. 
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   10.5-12.8 c4 @actor You're halfway. That's about right.
+   13.2-14.7 c5 @you {actor}, hold it!
+   15.7-17.2 c6 @you There's no road!
+## order/4 len 18.53 -> 18.5 cuts 0:0 1:2 2:5.3 3:7.43 4:9.23 5:9.63 6:10.73 7:12.13 LOST You could say something,I've got it! It's down,You're halfway,They're letting go,hold it!,There's no road,We're over. 
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   4.0-8.2 c1 @actor I've never done this! Is it down? Is that down?
+   8.6-10.4 c3 @you Keep hold of it!
+   10.8-12.7 c6 @actor It's slipping! I'm sorry!
+## order/5 len 18.53 -> 18.5 cuts 0:0 1:2 2:5.3 3:7.43 4:9.23 5:9.63 6:10.73 7:12.13 LOST You could say something,I've got it! It's down,You're halfway,They're letting go,hold it!,There's no road,We're over. 
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   4.0-8.2 c1 @actor I've never done this! Is it down? Is that down?
+   8.6-10.4 c3 @you Keep hold of it!
+   10.8-12.7 c6 @actor It's slipping! I'm sorry!
+## stay/0 len 30.54 -> 33.5 cuts 0:0 1:2 2:5.3 3:10.05 4:12.65 5:14.15 6:18.89 7:20.89 8:22.29 9:24.66 10:26.74 LOST They'll stop,Come on! Jump,It's too high,They're not stopping,I wasn't going to sit
+   0.9-3.9 c0 @you I've got the handle. Go! Don't stop!
+   14.3-18.2 c5 @you What are you doing? Get back in the car!
+   19.1-21.0 c6 @actor Shut up and jump!
+   27.3-28.5 c10 @you You're hurt.
+   28.9-32.7 c10 @actor I noticed. I'm not letting go of your collar.
+## stay/1 len 29.16 -> 30.0 cuts 0:0 1:2 2:5.3 3:10.05 4:12.65 5:14.15 6:18.16 7:21.36 8:24.56 LOST They'll stop,Come on! Jump,It's too high,They're not stopping,Shut up and jump,You're hurt
+   0.9-3.9 c0 @you I've got the handle. Go! Don't stop!
+   14.3-19.3 c5 @you What are you doing? Go back! It's too wide now, go back!
+   25.4-29.2 c8 @actor Well. I wasn't going to sit in the car.
+## stay/2 len 25.25 -> 25.3 cuts 0:0 1:2 2:5.3 3:10.05 4:12.65 5:15.45 6:21.25 LOST They'll stop,What are you doing,They're not stopping,Shut up and jump,I wasn't going to sit,You're hurt
+   0.9-3.9 c0 @you I've got the handle. Go! Don't stop!
+   13.3-14.8 c4 @actor Come on! Jump!
+   15.9-20.4 c5 @you It's too high! Go on! Tell them I said go on!
+## stay/3 len 24.25 -> 24.3 cuts 0:0 1:2 2:5.3 3:10.05 4:13.65 5:18.05 LOST What are you doing,Come on! Jump,It's too high,Shut up and jump,I wasn't going to sit,You're hurt
+   0.9-3.9 c0 @you I've got the handle. Go! Don't stop!
+   10.5-13.1 c3 @you They'll stop on the other side.
+   18.7-20.2 c5 @you They're not stopping.
+## jump/0 len 18.38 -> 20.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.5 5:7.8 6:9.25 7:11.68 LOST touched. No,She hasn't got the speed,The back's not on,We hit the rail,my other hand,I hit the roof
+   0.9-2.8 c0 @you It's wedged! Hold on!
+   12.1-15.5 c7 @other|random Are we over? Is that the other side?
+   15.9-19.7 c7 @you That's solid ground. Listen to that. It's still running.
+## jump/1 len 22.53 -> 27.4 cuts 0:0 1:2.4 2:3.8 3:5 4:6.9 5:10.15 6:11.45 7:12.87 8:14.03 9:17.03 LOST touched. No,She hasn't got the speed,Are we over,We hit the rail,my other hand
+   0.9-4.3 c0 @you It's wedged! Come on, you old wreck. Faster!
+   14.3-17.8 c8 @you That's the front. The back's not on. Climb!
+   18.2-22.0 c9 @random I hit the roof. I can't move my neck.
+   22.4-26.6 c9 @alone I hit the roof. I can taste blood. I'm over.
+## jump/2 len 18.38 -> 22.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.5 5:7.8 6:9.25 7:10.93 8:12.58 LOST touched. No,She hasn't got the speed,The back's not on,Are we over,my other hand,I hit the roof
+   0.9-2.8 c0 @you It's wedged! Hold on!
+   12.9-19.0 c8 @you We're over. We hit the rail, but we're over. Are you all right back there?
+   19.4-21.7 c8 @you {actor}? Say something. {actor}, please.
+## jump/3 len 18.38 -> 18.4 cuts 0:0 1:2.4 2:3.8 3:5 4:6.5 5:7.8 6:9.25 7:10.93 8:12.58 LOST touched. No,She hasn't got the speed,The back's not on,Are we over,We hit the rail,I hit the roof
+   0.9-2.8 c0 @you It's wedged! Come on.
+   13.2-17.0 c8 @you That's my hand. That's my other hand. All right.
+## jump/4 len 20.5 -> 20.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.9 5:9.8 6:11.1 7:11.6 8:12.7 9:14.1 LOST She hasn't got the speed,The back's not on,Are we over,We hit the rail,my other hand,I hit the roof
+   0.9-2.8 c0 @you It's wedged! Hold on!
+   13.0-15.3 c8 @you It touched. No. No, no.
+## jump/5 len 20.5 -> 20.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.9 5:9.8 6:11.1 7:11.6 8:12.7 9:14.1 LOST touched. No,The back's not on,Are we over,We hit the rail,my other hand,I hit the roof
+   0.9-3.6 c0 @you It's wedged! Faster, come on, faster!
+   13.0-15.3 c8 @you She hasn't got the speed.
+## offer/0 len 20.18 -> 20.2 cuts 0:0 1:2 2:5.3 3:9.32 4:11.12 5:12.62 6:15.38 LOST Halfway,I can't hold it,iced up,We're not going to,Hold on. Everybody
+   0.9-6.3 c0 @actor I'll hold it. Get the back wheels over, then shout, and I'll come.
+   7.8-10.1 c2 @you We're over! Let go! Run!
+   12.9-16.0 c5 @you I've got your sleeve. I've got you.
+   16.7-19.4 c6 @actor Don't let go of me yet.
+## offer/1 len 24.82 -> 24.8 cuts 0:0 1:2 2:5.3 3:12.02 4:14.52 5:17.82 LOST Halfway,I can't hold it,iced up,got your sleeve,We're not going to,Hold on. Everybody
+   0.9-6.3 c0 @actor I'll hold it. Get the back wheels over, then shout, and I'll come.
+   7.8-10.1 c2 @you We're over! Let go! Run!
+   11.3-15.1 c2 @actor It's too far! It's all right! Go on! Go!
+   16.3-19.3 c4 @you That's the horn. We have to go.
+## offer/2 len 19.72 -> 19.7 cuts 0:0 1:2 2:5.3 3:8.12 4:9.92 5:10.82 6:11.92 7:13.32 LOST Halfway,iced up,Let go! Run,got your sleeve,Hold on. Everybody
+   0.9-2.8 c0 @actor I've got it! Drive!
+   4.0-5.5 c1 @you Come on, faster!
+   8.3-10.2 c3 @actor I can't hold it!
+   13.8-16.5 c7 @you We're not going to make it.
+## offer/3 len 18.53 -> 18.5 cuts 0:0 1:2 2:5.3 3:7.43 4:9.23 5:9.63 6:10.73 7:12.13 LOST I can't hold it,Let go! Run,got your sleeve,We're not going to
+   0.9-2.8 c0 @actor I've got it! Drive!
+   6.3-8.2 c2 @you Halfway. Keep it down.
+   8.6-12.4 c3 @actor The handle's iced up! I can't... Go! Just go!
+   12.8-15.1 c7 @you Hold on. Everybody hold on.
+## offer/4 len 18.53 -> 18.5 cuts 0:0 1:2 2:5.3 3:7.43 4:9.23 5:9.63 6:10.73 7:12.13 LOST I can't hold it,Let go! Run,got your sleeve,We're not going to
+   0.9-2.8 c0 @actor I've got it! Drive!
+   6.3-8.2 c2 @you Halfway. Keep it down.
+   8.6-12.4 c3 @actor The handle's iced up! I can't... Go! Just go!
+   12.8-15.1 c7 @you Hold on. Everybody hold on.
+## order/0 len 27.22 -> 27.2 cuts 0:0 1:6.8 2:8.8 3:12.1 4:14.7 5:17.3 6:20.42 LOST never done this,You're halfway,Keep hold of it,It's slipping,They're letting go,hold it!,There's no road,We're over. 
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   4.0-7.0 c0 @actor You could say something. No? All right.
+   12.4-15.8 c3 @actor I've got it! It's down! You can go!
+   17.0-18.9 c4 @you We're over. Keep driving.
+## order/1 len 21.33 -> 22.0 cuts 0:0 1:3.6 2:5.6 3:8.9 4:10.43 5:12.93 6:13.88 7:14.38 8:16.03 LOST You could say something,I've got it! It's down,never done this,Keep hold of it,It's slipping,hold it!,There's no road
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   10.5-12.8 c4 @actor You're halfway. That's about right.
+   13.2-17.0 c5 @you Look at the hut. They're letting go. Hold it!
+   17.4-21.2 c8 @you We're over. That whole side's gone in. {random}? {random}!
+## order/2 len 21.33 -> 21.5 cuts 0:0 1:3.6 2:5.6 3:8.9 4:10.43 5:12.93 6:13.88 7:14.38 8:16.03 LOST You could say something,I've got it! It's down,never done this,Keep hold of it,It's slipping,hold it!,There's no road
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   10.5-12.8 c4 @actor You're halfway. That's about right.
+   13.2-15.5 c5 @you They're letting go. Hold it!
+   16.5-20.7 c8 @you We're over. The whole back's folded in, but we're over.
+## order/3 len 22.33 -> 22.3 cuts 0:0 1:3.6 2:5.6 3:8.9 4:10.43 5:12.93 6:15.28 LOST You could say something,I've got it! It's down,never done this,Keep hold of it,It's slipping,They're letting go,We're over. 
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   10.5-12.8 c4 @actor You're halfway. That's about right.
+   13.2-14.7 c5 @you {actor}, hold it!
+   15.7-17.2 c6 @you There's no road!
+## order/4 len 18.53 -> 18.5 cuts 0:0 1:2 2:5.3 3:7.43 4:9.23 5:9.63 6:10.73 7:12.13 LOST You could say something,I've got it! It's down,You're halfway,They're letting go,hold it!,There's no road,We're over. 
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   4.0-8.2 c1 @actor I've never done this! Is it down? Is that down?
+   8.6-10.4 c3 @you Keep hold of it!
+   10.8-12.7 c6 @actor It's slipping! I'm sorry!
+## order/5 len 18.53 -> 18.5 cuts 0:0 1:2 2:5.3 3:7.43 4:9.23 5:9.63 6:10.73 7:12.13 LOST You could say something,I've got it! It's down,You're halfway,They're letting go,hold it!,There's no road,We're over. 
+   0.9-3.6 c0 @you {actor}. Get out and hold it.
+   4.0-8.2 c1 @actor I've never done this! Is it down? Is that down?
+   8.6-10.4 c3 @you Keep hold of it!
+   10.8-12.7 c6 @actor It's slipping! I'm sorry!
+## stay/0 len 30.54 -> 33.5 cuts 0:0 1:2 2:5.3 3:10.05 4:12.65 5:14.15 6:18.89 7:20.89 8:22.29 9:24.66 10:26.74 LOST They'll stop,Come on! Jump,It's too high,They're not stopping,I wasn't going to sit
+   0.9-3.9 c0 @you I've got the handle. Go! Don't stop!
+   14.3-18.2 c5 @you What are you doing? Get back in the car!
+   19.1-21.0 c6 @actor Shut up and jump!
+   27.3-28.5 c10 @you You're hurt.
+   28.9-32.7 c10 @actor I noticed. I'm not letting go of your collar.
+## stay/1 len 29.16 -> 30.0 cuts 0:0 1:2 2:5.3 3:10.05 4:12.65 5:14.15 6:18.16 7:21.36 8:24.56 LOST They'll stop,Come on! Jump,It's too high,They're not stopping,Shut up and jump,You're hurt
+   0.9-3.9 c0 @you I've got the handle. Go! Don't stop!
+   14.3-19.3 c5 @you What are you doing? Go back! It's too wide now, go back!
+   25.4-29.2 c8 @actor Well. I wasn't going to sit in the car.
+## stay/2 len 25.25 -> 25.3 cuts 0:0 1:2 2:5.3 3:10.05 4:12.65 5:15.45 6:21.25 LOST They'll stop,What are you doing,They're not stopping,Shut up and jump,I wasn't going to sit,You're hurt
+   0.9-3.9 c0 @you I've got the handle. Go! Don't stop!
+   13.3-14.8 c4 @actor Come on! Jump!
+   15.9-20.4 c5 @you It's too high! Go on! Tell them I said go on!
+## stay/3 len 24.25 -> 24.3 cuts 0:0 1:2 2:5.3 3:10.05 4:13.65 5:18.05 LOST What are you doing,Come on! Jump,It's too high,Shut up and jump,I wasn't going to sit,You're hurt
+   0.9-3.9 c0 @you I've got the handle. Go! Don't stop!
+   10.5-13.1 c3 @you They'll stop on the other side.
+   18.7-20.2 c5 @you They're not stopping.
+## jump/0 len 18.38 -> 20.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.5 5:7.8 6:9.25 7:11.68 LOST touched. No,She hasn't got the speed,The back's not on,We hit the rail,my other hand,I hit the roof
+   0.9-2.8 c0 @you It's wedged! Hold on!
+   12.1-15.5 c7 @other|random Are we over? Is that the other side?
+   15.9-19.7 c7 @you That's solid ground. Listen to that. It's still running.
+## jump/1 len 22.53 -> 27.4 cuts 0:0 1:2.4 2:3.8 3:5 4:6.9 5:10.15 6:11.45 7:12.87 8:14.03 9:17.03 LOST touched. No,She hasn't got the speed,Are we over,We hit the rail,my other hand
+   0.9-4.3 c0 @you It's wedged! Come on, you old wreck. Faster!
+   14.3-17.8 c8 @you That's the front. The back's not on. Climb!
+   18.2-22.0 c9 @random I hit the roof. I can't move my neck.
+   22.4-26.6 c9 @alone I hit the roof. I can taste blood. I'm over.
+## jump/2 len 18.38 -> 22.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.5 5:7.8 6:9.25 7:10.93 8:12.58 LOST touched. No,She hasn't got the speed,The back's not on,Are we over,my other hand,I hit the roof
+   0.9-2.8 c0 @you It's wedged! Hold on!
+   12.9-19.0 c8 @you We're over. We hit the rail, but we're over. Are you all right back there?
+   19.4-21.7 c8 @you {actor}? Say something. {actor}, please.
+## jump/3 len 18.38 -> 18.4 cuts 0:0 1:2.4 2:3.8 3:5 4:6.5 5:7.8 6:9.25 7:10.93 8:12.58 LOST touched. No,She hasn't got the speed,The back's not on,Are we over,We hit the rail,I hit the roof
+   0.9-2.8 c0 @you It's wedged! Come on.
+   13.2-17.0 c8 @you That's my hand. That's my other hand. All right.
+## jump/4 len 20.5 -> 20.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.9 5:9.8 6:11.1 7:11.6 8:12.7 9:14.1 LOST She hasn't got the speed,The back's not on,Are we over,We hit the rail,my other hand,I hit the roof
+   0.9-2.8 c0 @you It's wedged! Hold on!
+   13.0-15.3 c8 @you It touched. No. No, no.
+## jump/5 len 20.5 -> 20.5 cuts 0:0 1:2.4 2:3.8 3:5 4:6.9 5:9.8 6:11.1 7:11.6 8:12.7 9:14.1 LOST touched. No,The back's not on,Are we over,We hit the rail,my other hand,I hit the roof
+   0.9-3.6 c0 @you It's wedged! Faster, come on, faster!
+   13.0-15.3 c8 @you She hasn't got the speed.

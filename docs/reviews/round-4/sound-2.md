@@ -1,0 +1,7 @@
+# Sound recheck, wip/sound-fixes d18376b (read and traced, nothing heard or compiled)
+All six must-fixes in at normal pace. No lost text line, no endless quiet, restart and menu clear everything.
+Must fix
+1. The film shows the threat first, the quiet comes after it. 11 of 23 quiet events have an acted intro; bHushHeard stays false (WRSound.cpp:137) while it plays. n_wolves and n_strangers can play over m_warm. n_headlights, r_checkpoint, n_window, r_walker call Tense() at 0 s (WRMoments.cpp:2445). A film cue at the reveal sets bHushHeard and calls UpdateAudio; use the event's dread, drop Tense().
+2. Road music can replace the tense music of a walk: the walk branch (:46-53) leaves bMusicRest and MusicWant alone, :206 then plays the old MusicWant. Set bMusicRest false, MusicClock 0, MusicWant m_tense / 0.6.
+Should fix
+SkipText/FinishText (SWRHud.cpp:660-677) loses the remaining loop cues and the quiet. Fast clicking makes "end" cues late (:166). r_voice/off: dial dark at 3 s in the film, radio runs on until "enough". r_diner/ask: a cup can clink in the silence. n_theft: quiet on line 1, no sound for "What's that sound?". r_checkpoint: quiet after the rifle. The quiet is still a tell: 20 of 23 start on the last or second-last line, same depth; vary, leave some threats in full storm, add one where nothing happens. n_voice, n_ribbon, r_grey_coats: quiet starts before the phrase, an `at` delay. wide still loops only (WRAudio.cpp:35).

@@ -1,0 +1,26 @@
+# Five intros, first full real pictures (intros/round-2), and close-ups
+Two fresh directors, stills only: movement, timing and sound not judged. (checked) = confirmed by the review thread. Fix on branches from wip/second-build 68262b9. Numbers are the yellow labels in the sheets.
+Scores: Funeral 6.5, Checkpoint 6.5, Ice Road 6, Avalanche 5, Hospital 5.
+## Avalanche
+Must: 1. ava_29-41, close_1 (checked): Priya's back and pole merge with Dale on the first play screen; Dale about 80 cm aside, Priya three quarters to camera. 2. ava_11-13 (checked): grey cubes under soft puffs, trees untouched; no blocks, one tall powder front that swallows the trees, white sooner. 3. ava_23-41: people sit tidily between smooth mounds; broken timber and snow over legs and foreground, somebody digging. 4. close_3 (checked): Irene speaks with her face in her arms, only the top of her head is seen; head up, camera on her face side.
+Should: Priya headless in ava_18-19 (crouch into frame) and Dale headless behind her in close_2; close_13 Dale's face almost black, weak warm side light; glasses in ava_6 opaque; powder in ava_26-27 looks like needles; Walt and Gus speak unseen in close_8-12, a sound source in the picture would help.
+Works: the rope held towards Dale, backs against the window, the lantern-lit ring.
+## Ice Road
+Must: 1. ice_40-42 (checked): first play screen is glare and a cropped cab, and it leaves the cab right after "Say something"; stay on the angle of ice_38 with the shore lights in the window, or headlights down by about 70 percent and reframe. 2. close_17-26 (checked): Tove, Dale, Irene, Mara and Toby all speak over the same truck; a shore view each, or at least the angle of ice_34. 3. ice_25-27 (checked): an egg stands on the ice, crack is a flat beige zigzag; delete the egg, thin black branching crack with wet edges. 4. ice_28-32: sinking reads as a parked truck; rim light on the plates, visible water over the trailer wheels, more tilt.
+Should: radio is a blank box (ice_12-13); Joss's hair at the top edge (ice_16-17, 38); banks are rows of domes, the ice still reads as asphalt; the lantern should catch one face in ice_33-34.
+Works: Joss's stare, headlights over the ice, the tilted cab.
+## Hospital
+Must: 1. Sam's blanket is a red ball on a red box (checked; hos_7, 10-11, 26-44, close_33): draped cloth, sweater clearly darker than his skin, he looks bare-chested in the wides. 2. hos_26-44 (checked): evenly bright with hard scallops on the walls, dread goes at the hand-over; white light down by about two thirds, keep Irene's burner and the red call lamp. 3. close_36-38 (checked): Irene burnt out. 4. hos_3-6: Toby chalk white under the ceiling light (also a fault of the character, see characters-5.md); lower the light.
+Should: the book floats beside Agnes's hands; drip bag is an egg; hos_19-24 six pictures of an empty corridor under four lines, cut to a listener; snow strip in the corridor looks cut out; feet under the door read as blocks; close_39 Toby's eyes black.
+Works: two faces over our bed, the board and the clock, bare prints beside the boots, the red lamp.
+## Funeral
+Must: 1. fun_42-44 (checked): the first play screen cuts the head off everybody standing; hold the camera of fun_36-40. 2. fun_39 and close_43-45 (checked): June is not visible in her own lines; her lit face, the rope beside her. 3. fun_32-33 (checked): rafters while Conrad calls unseen, somebody's arm hangs in upside down at the right; tilt down a second earlier, remove the person, light his face. 4. fun_35-44: beige blocks for debris; dark wood, broken ends, snow on top, corners clear.
+Should: faces once in the long first push ("Nine years. It'll keep."); one of the two people in the same green parka; nobody rises on "Get up"; Vivian's case is a pale slab; hair cropped on Conrad and Emil, headless coat behind Emil.
+Works: the opening, faces against the whitening windows, shadows of the stove, the roof fall.
+## Checkpoint
+Must: 1. chk_29-41 (checked): Holt is small, turned away and sunk in gravel, the mast reads as a kerb, nobody helps, Mara hides Lucille; lower camera, Holt a third larger, mast across his legs, one person kneeling, Mara a metre to the right. 2. chk_5-8 (checked): roof cuts Dale's hat, cheek and sleeve nearly burnt out, back of the head on "You said that at noon!"; camera lower and further back, key light halved, face to us. 3. chk_14-18: convoy looks like garbage trucks, 16-17 are abstract metal while Holt calls unseen; stay wide, or cut to his raised arm.
+Should: Vivian's head cropped (chk_19-21), headless bodies round Holt (chk_23-24), black face at the front (chk_12-13), one light in the empty booth (chk_22).
+Works: the queue, the blackout, Holt's face.
+## All five
+The chosen storm is right for the floodlit queue, but hardly changes the dark scenes: Avalanche, Ice Road and Checkpoint from chk_10 on still show a clear navy sky and a hard horizon. Haze and large near flakes per scene. One black picture before each play screen. "Debug (F8)" stays by decision; text of both strips is very small.
+Better than last time: all endings exist, names no longer doubled, panels off the people, Checkpoint and Hospital show their speakers.

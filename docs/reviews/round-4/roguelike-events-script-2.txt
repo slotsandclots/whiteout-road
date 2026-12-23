@@ -1,0 +1,1479 @@
+First twelve: new, never reviewed. The rest: changed after reviews/round-4/roguelike-events.md. wip/roguelike-2 eae88c7
+
+===== s_keys: Forty sets of keys  {"nodeType": ["highway"]}
+SEE A rest area lobby. A plywood board by the door, forty hooks, forty sets of keys, each with a paper tag.
+   [{"minCompanions": 1}]
+     @actor|you There's a board in here with car keys on it. Every hook's full.
+     @you Forty cars outside, and every key's hung up?
+     @actor|other They've got tags. Look. Every tag says back soon.
+   [{"maxCompanions": 0}]
+     @you Car keys. A whole board of them, and every hook's full.
+     @you Every one's got a tag on it. Back soon. Back soon. Back soon.
+ > [search] Take the keys and try every car  (hint: Slow, cold work.)
+    -- weight 3 "" SEE Car after car opened, and shut again.
+       [{"minCompanions": 1}]
+         @actor That's thirty-one. My fingers have quit.
+         @you What'd we get?
+         @actor Two cans' worth, and a bag of chips somebody'd hidden from their kids.
+       [{"maxCompanions": 0}]
+         @you Thirty-one cars. My fingers have quit.
+         @you Two cans' worth, and a bag of chips somebody'd hidden from their kids.
+       FX [{"op": "res", "res": "fuel", "n": 2}, {"op": "res", "res": "food", "n": 1}, {"op": "tired", "who": "actor"}]
+    -- weight 1 "" SEE Headlights come on in the last row. The seat is empty.
+       [{"minCompanions": 1}]
+         @actor That last one started.
+         @you You turned the key?
+         @actor No.
+       [{"maxCompanions": 0}]
+         @you That last one started. I hadn't put the key in yet.
+       FX [{"op": "res", "res": "fuel", "n": 2}, {"op": "morale", "n": -1}, {"op": "tired", "who": "actor"}]
+ > [tags] Read the tags first
+    -- weight 1 "" SEE Tags turned over, one at a time. A red van near the door.
+       [{"minCompanions": 1}]
+         @actor They wrote where they were going. Restroom. Phone. To look for Dad.
+         @you Any of them say when?
+         @actor One does. It says there's food in the red van, and don't let it go to waste.
+       [{"maxCompanions": 0}]
+         @you They wrote where they were going. Restroom. Phone. To look for Dad.
+         @you This one says there's food in the red van, and don't let it go to waste.
+       FX [{"op": "res", "res": "food", "n": 3}, {"op": "morale", "n": -1}]
+ > [siphon] Never mind the keys. Drain the trucks.  needs {"scavSkill": "mechanic"}
+    -- weight 1 "" SEE A hose, two cans, a quiet back lot.
+       [{"minCompanions": 1}]
+         @actor The diesel's jelly. But there's two gas engines back here, and nobody locks a gas cap.
+         @you How long?
+         @actor I'm already done.
+       [{"maxCompanions": 0}]
+         @you The diesel's jelly. But there's two gas engines back here, and nobody locks a gas cap.
+       FX [{"op": "res", "res": "fuel", "n": 3}]
+ > [onward] Leave the board as it is
+    -- weight 1 "" SEE The board, still full. The door pulled shut.
+       [{"minCompanions": 1}]
+         @you If they come back, they'll want their cars.
+         @other Do you think they're coming back?
+         @you I think they'll want their cars.
+       [{"maxCompanions": 0}]
+         @you If they come back, they'll want their cars.
+       FX [{"op": "morale", "n": 1}]
+
+===== s_pins: You are here  {"nodeType": ["highway"]}
+SEE A highway map behind cracked plastic, thick with pins and scraps of paper. A box of pins on the ledge.
+   [{"minCompanions": 1}]
+     @other|actor|you Look at the map. People have been putting pins in it.
+     @you Pins, and names, and where they were headed. There must be a hundred.
+     @actor|random Most of them say Port Ansel.
+   [{"maxCompanions": 0}]
+     @you There's a big road map on the wall. People have been putting pins in it.
+     @you Names, and where they were headed. A hundred of them. Most say Port Ansel.
+ > [sign_in] Put your own pin in
+    -- weight 1 "" SEE A pin goes in. A scrap of paper with names on it.
+       [{"minCompanions": 1}]
+         @you What do I put?
+         @random|other Our names. All of us. Spell them right.
+         @you There. Now somebody knows we got this far.
+       [{"maxCompanions": 0}]
+         @you My name, and today's date. There.
+         @you Now somebody knows I got this far.
+       FX [{"op": "morale", "n": 2}]
+ > [trail] Work out who turned off, and where  needs {"scavSkill": "scout"}
+    -- weight 1 "" SEE A short walk to a bridge. Suitcases stacked underneath, out of the snow.
+       [{"minCompanions": 1}]
+         @actor See these six? They all stopped at the same bridge, and they didn't take the car any further.
+         @you So whatever they couldn't carry's still there.
+         @actor It is. I walked down and looked.
+       [{"maxCompanions": 0}]
+         @you Six of them stopped at the same bridge, and went on without a car.
+         @you So whatever they couldn't carry's still there. It is.
+       FX [{"op": "res", "res": "food", "n": 3}, {"op": "res", "res": "med", "n": 1}, {"op": "res", "res": "water", "n": 1}]
+ > [notes] Read what people left for each other
+    -- weight 1 "" SEE Notes in one handwriting. A crate behind the board.
+       [{"minCompanions": 1}]
+         @actor Ruth, we waited till noon. Ruth, we waited till dark. Ruth, there's water behind the map.
+         @you Did Ruth get here?
+         @actor The water's still there.
+       [{"maxCompanions": 0}]
+         @you Ruth, we waited till noon. Ruth, we waited till dark. Ruth, there's water behind the map.
+         @you It's still there. So she never came.
+       FX [{"op": "res", "res": "water", "n": 4}, {"op": "morale", "n": -1}]
+ > [strip] Take the frame and the wire. It's good metal.
+    -- weight 1 "" SEE The board comes off the wall. Paper all over the floor.
+       [{"minCompanions": 1}]
+         @other Those are people's names on the floor.
+         @you I know what they are.
+       [{"maxCompanions": 0}]
+         @you Sorry. I need the metal more than you need the wall.
+       FX [{"op": "res", "res": "scrap", "n": 3}, {"op": "bond", "who": "others", "n": -1}, {"op": "morale", "n": -1}]
+
+===== s_machines: Correct change  {"nodeType": ["highway"]}
+SEE Three vending machines in a dark breezeway, bright as a stage.
+   [{"minCompanions": 1}]
+     @actor|other Tell me you see that. It's lit up. It's humming.
+     @you Vending machines. The whole county's dark, and the vending machines are on.
+     @other|random There's peanut butter crackers in there. I can see them from here.
+   [{"maxCompanions": 0}]
+     @you Vending machines. The whole county's dark, and the vending machines are on.
+     @you There's peanut butter crackers in there.
+ > [smash] Kick the glass in  (hint: It's thick glass.)
+    -- weight 2 "" SEE Glass on the concrete. Pockets full of candy.
+       [{"minCompanions": 1}]
+         @actor Got it! Oh, that felt good.
+         @you Everything. Take the gum, take everything.
+       [{"maxCompanions": 0}]
+         @you Oh, that felt good. Everything. The gum, everything.
+       FX [{"op": "res", "res": "food", "n": 4}]
+    -- weight 1 "" SEE The glass breaks inward, and an arm with it.
+       [{"minCompanions": 1}]
+         @actor It's in my hand. It's in my hand, don't look at it.
+         @you Hold it up. Higher than that. Keep holding it up.
+       [{"maxCompanions": 0}]
+         @you It's in my hand. All right. Hold it up. Keep it up.
+       FX [{"op": "res", "res": "food", "n": 4}, {"op": "hurt", "who": "actor", "kind": "injured"}]
+ > [coins] Pay for it
+    -- weight 1 "" SEE Coins go in. A packet drops. Somebody laughs.
+       [{"minCompanions": 1}]
+         @you Who's got quarters?
+         @random|other I've got a lucky one.
+         @you Is it lucky enough for crackers?
+         @random|other It is now.
+       [{"maxCompanions": 0}]
+         @you I've got six quarters. That's two crackers and a decision.
+       FX [{"op": "res", "res": "food", "n": 1}, {"op": "morale", "n": 2}]
+ > [open] Open the back properly  needs {"scavSkill": "scrounger"}
+    -- weight 1 "" SEE The machine swung open like a cupboard.
+       [{"minCompanions": 1}]
+         @actor Four screws and a cheap lock. People go for the glass every time.
+         @you What about the drinks?
+         @actor The drinks were the first thing I did.
+       [{"maxCompanions": 0}]
+         @you Four screws and a cheap lock. And the drinks come out too.
+       FX [{"op": "res", "res": "food", "n": 3}, {"op": "res", "res": "water", "n": 3}]
+ > [trace] Find out what's powering them, and drain it
+    -- weight 1 "" SEE A small generator behind the building, a folding chair, a paperback face down on the seat. The lights go out.
+       [{"minCompanions": 1}]
+         @actor There's a generator out back. It's running, and it's full. Somebody filled it this morning.
+         @you Just for the vending machines?
+         @actor There's a chair next to it.
+       [{"maxCompanions": 0}]
+         @you There's a generator out back. It's running, and it's full. Somebody filled it this morning.
+         @you Just for the vending machines? There's a chair next to it.
+       FX [{"op": "res", "res": "fuel", "n": 2}, {"op": "morale", "n": -1}]
+
+===== s_pawn: Something that matters  {"nodeType": ["town"]}
+SEE A pawnshop lit with candles. A neat man behind a wire screen, with shelves of gas cans at his back.
+   @pawn Come in, come in. Don't touch the case. What have you got for me?
+   @you What are you still open for?
+   @pawn Everybody passing through needs something. And I don't take money. Not now.
+ > [ring] Give him something you can't replace  (hint: Morale for gas.)
+    -- weight 1 "" SEE A ring goes under the screen. Three cans come out by the door.
+       [{"minCompanions": 1}]
+         @actor It was my mother's.
+         @pawn Yes. I can tell. That's worth three cans, any day.
+         @actor What do you want it for?
+         @pawn Somebody ought to have it who's staying put.
+       [{"maxCompanions": 0}]
+         @you It was my mother's.
+         @pawn Yes. I can tell. That's worth three cans, any day.
+       FX [{"op": "res", "res": "fuel", "n": 3}, {"op": "morale", "n": -1}]
+ > [trade] Trade him medicine  needs {"res": {"med": 2}}
+    -- weight 1 "" SEE Two doses across the counter. A bundle of wool back.
+       @pawn Now, that I can use. Two blankets, or the big flashlight?
+       @you The blankets.
+       @pawn Everybody says the flashlight.
+       FX [{"op": "res", "res": "med", "n": -2}, {"op": "item", "item": "blankets"}]
+ > [haggle] Talk him down  needs {"scavSkill": "negotiator"}
+    -- weight 1 "" SEE A long look through the screen. Two cans.
+       [{"minCompanions": 1}]
+         @actor You've got nineteen cans, and a car with no wheels.
+         @pawn That's an unkind way to put it.
+         @actor Two cans, and we'll tell people you were fair.
+         @pawn Will you? Would you really tell them that?
+       [{"maxCompanions": 0}]
+         @you You've got nineteen cans, and a car with no wheels. Two, and I'll tell people you were fair.
+         @pawn Would you? Would you really tell them that?
+       FX [{"op": "res", "res": "fuel", "n": 2}, {"op": "bond", "who": "actor", "n": 1}]
+ > [gun] Go around the screen
+    -- weight 1 "" SEE The wire screen bent back. He stands in front of the case, not the gas.
+       @pawn You can't come back here. It's a rule. It's the only one I've got.
+       @you I'm sorry.
+       @pawn Take the cans. Don't touch the case. Please. Those are people's.
+       FX [{"op": "res", "res": "fuel", "n": 4}, {"op": "morale", "n": -2}, {"op": "bond", "who": "others", "n": -1}]
+
+===== s_bell: The bell  {"nodeType": ["town"]}
+SEE A church porch. A big old man hauls on a bell rope. There are rags around his hands, and the rags are red.
+   [{"minCompanions": 1}]
+     @actor|other There it goes again. That's every minute.
+     @ringer Come in, or stay out, but shut the door! I can't let go of the rope!
+     @you What are you ringing it for?
+     @ringer So they can find the town. You can't see your hand out there. But you can hear.
+   [{"maxCompanions": 0}]
+     @ringer Come in, or stay out, but shut the door! I can't let go of the rope!
+     @you What are you ringing it for?
+     @ringer So they can find the town. You can't see your hand out there. But you can hear.
+ > [help] Take the rope for a while  (hint: Tiring work.)
+    -- weight 1 "" SEE He sleeps sitting up in a pew. The bell keeps going.
+       [{"minCompanions": 1}]
+         @actor How long have you been doing this?
+         @ringer Since Tuesday. What's today?
+         @actor Go sit down. I've got it. One a minute, right?
+         @ringer One a minute. Four people came in yesterday. Four!
+       [{"maxCompanions": 0}]
+         @you How long have you been doing this?
+         @ringer Since Tuesday. What's today?
+         @you Go sit down. I've got it. One a minute.
+       FX [{"op": "tired", "who": "actor"}, {"op": "res", "res": "food", "n": 2}, {"op": "morale", "n": 2}, {"op": "mark", "id": "ringerHelped", "text": "You rang a bell so a man could sleep."}]
+ > [treat] See to his hands  needs {"res": {"med": 1}}
+    -- weight 1 "" SEE Bandages between one ring and the next.
+       @you Give me one hand. Just one. Pull with the other.
+       @ringer You'll have to be quick.
+       @you There. Now that one.
+       @ringer Take the coffee cans under the table. That's two weeks of collection. It's mostly soup.
+       FX [{"op": "res", "res": "med", "n": -1}, {"op": "res", "res": "food", "n": 3}, {"op": "morale", "n": 1}, {"op": "mark", "id": "ringerHelped", "text": "You bandaged the hands of a man ringing a bell."}]
+ > [rig] Rig the rope to something that doesn't get tired  needs {"scavSkill": "mechanic", "res": {"scrap": 1}}
+    -- weight 1 "" SEE The bell rings by itself. He keeps his hands up a while longer.
+       [{"minCompanions": 1}]
+         @actor It's a wiper motor, a car battery and a belt. It's not pretty.
+         @ringer It's on time. Listen to that. It's better than me.
+         @actor You can let go now. Sir? You can let go.
+       [{"maxCompanions": 0}]
+         @you It's a wiper motor, a car battery and a belt. It's not pretty.
+         @ringer It's on time. Listen to that. It's better than me.
+       FX [{"op": "res", "res": "scrap", "n": -1}, {"op": "res", "res": "food", "n": 3}, {"op": "res", "res": "water", "n": 1}, {"op": "morale", "n": 2}, {"op": "mark", "id": "ringerHelped", "text": "You built something to ring a bell for a tired man."}]
+ > [rob] Empty the pantry. He can't let go.
+    -- weight 1 "" SEE Shelves emptied behind his back. The bell doesn't miss.
+       @ringer That's for whoever comes in. Hey. I said that's for whoever comes in!
+       @you We came in.
+       @ringer Shut the door, then. Just shut the door.
+       FX [{"op": "res", "res": "food", "n": 4}, {"op": "res", "res": "water", "n": 2}, {"op": "morale", "n": -2}, {"op": "bond", "who": "others", "n": -1}]
+
+===== s_vault: The vault  {"nodeType": ["town"]}
+SEE A small town bank. The round vault door stands open, two feet of steel, and moves a little in the draft.
+   [{"minCompanions": 1}]
+     @actor|other The bank's open. I mean all of it. The vault's open.
+     @you What do people put in a bank vault?
+     @actor|random Whatever they can't stand to lose. And that door's on a slope. I don't love that door.
+   [{"maxCompanions": 0}]
+     @you The bank's open. All of it. Even the vault.
+     @you That door's on a slope. I don't love that door.
+ > [together] Everybody in, quick  (hint: Fast. If the door goes, it goes.)
+    -- weight 3 "" SEE Steel boxes emptied on the floor.
+       @you Boxes, all of them. Pills, water, somebody's whole kitchen.
+       @other|random You can't eat stocks and bonds. I checked.
+       FX [{"op": "res", "res": "med", "n": 2}, {"op": "res", "res": "food", "n": 3}, {"op": "res", "res": "water", "n": 2}]
+    -- weight 2 "" SEE The door swings. Somebody gets a shoulder in the gap.
+       [{"minCompanions": 1}]
+         @actor The door. The door! Get your hand out!
+         @you I've got it, I've got it. Are you out?
+         @actor I'm out. Most of me.
+       [{"maxCompanions": 0}]
+         @you The door! No, no, no.
+         @you I'm out. That's my arm. I'm out.
+       FX [{"op": "res", "res": "med", "n": 1}, {"op": "res", "res": "food", "n": 1}, {"op": "hurt", "who": "actor", "kind": "injured"}]
+ > [hold] One goes in. The other holds the door.  needs {"minCompanions": 1}
+    -- weight 1 "" SEE One at the door, both feet braced. One inside.
+       @actor I'm leaning on this thing with everything I've got. How's it look?
+       @you Half of it's paper. There's medicine.
+       @actor Then stop reading the paper!
+       FX [{"op": "res", "res": "med", "n": 1}, {"op": "res", "res": "food", "n": 2}, {"op": "res", "res": "water", "n": 1}]
+ > [wedge] Jam the hinge with something you won't get back  needs {"res": {"scrap": 2}}
+    -- weight 1 "" SEE A steel bar in the hinge. The door leans on it.
+       [{"minCompanions": 1}]
+         @actor That's not going anywhere.
+         @you Good. Then let's take our time.
+       [{"maxCompanions": 0}]
+         @you That's not going anywhere. Good. I'll take my time.
+       FX [{"op": "res", "res": "scrap", "n": -2}, {"op": "res", "res": "med", "n": 2}, {"op": "res", "res": "food", "n": 3}, {"op": "res", "res": "water", "n": 2}]
+ > [away] Take what's in the lobby
+    -- weight 1 "" SEE A lobby table cleared into a bag.
+       [{"minCompanions": 1}]
+         @you Coffee, sugar, a bowl of mints. That's lunch.
+         @other I've had worse lunches in banks.
+       [{"maxCompanions": 0}]
+         @you Coffee, sugar, a bowl of mints. That's lunch.
+       FX [{"op": "res", "res": "food", "n": 1}, {"op": "res", "res": "water", "n": 1}]
+
+===== s_mail: All the flags are up  {"nodeType": ["backroads"]}
+SEE Twelve mailboxes on one long rail at the end of a dirt road. Twelve red flags, all raised.
+   [{"minCompanions": 1}]
+     @other|actor|you Twelve mailboxes. And every flag's up.
+     @you That means there's something to pick up.
+     @actor|random So nobody's been by. For any of them.
+   [{"maxCompanions": 0}]
+     @you Twelve mailboxes. And every flag's up.
+     @you That means there's something to pick up. So nobody's been by.
+ > [read] Open the letters
+    -- weight 1 "" SEE Letters opened on the hood of the car. A shed a little way up the road.
+       [{"minCompanions": 1}]
+         @actor Dear Tom, we're going to your sister's. Dear Tom, don't come home. Dear Tom, the key's where it was.
+         @you Where was it?
+         @actor Under the third box. And it fits the shed.
+       [{"maxCompanions": 0}]
+         @you Dear Tom, we're going to your sister's. Dear Tom, don't come home. Dear Tom, the key's where it was.
+         @you It's under the third box. And it fits the shed.
+       FX [{"op": "res", "res": "food", "n": 3}, {"op": "res", "res": "scrap", "n": 2}, {"op": "morale", "n": -1}]
+ > [parcels] Only take the packages
+    -- weight 1 "" SEE Brown paper torn off in the snow.
+       [{"minCompanions": 1}]
+         @you Socks. Fruitcake. Somebody's heart pills.
+         @other|random Somebody's waiting on those.
+         @you Not at this address.
+       [{"maxCompanions": 0}]
+         @you Socks. Fruitcake. Somebody's heart pills.
+         @you They're not waiting on those. Not at this address.
+       FX [{"op": "res", "res": "food", "n": 2}, {"op": "res", "res": "med", "n": 2}, {"op": "morale", "n": -1}]
+ > [write] Write one of your own
+    -- weight 1 "" SEE A page torn from the glove box manual. It goes in with the rest, flag up.
+       [{"minCompanions": 1}]
+         @you Who's it to?
+         @random|other Whoever's looking for me. I put the date, and that I was warm.
+         @you Were you?
+         @random|other I put that I was.
+       [{"maxCompanions": 0}]
+         @you To whoever's looking. I'm all right. It's cold. I'm still driving.
+         @you I'll put it with the others.
+       FX [{"op": "morale", "n": 2}, {"op": "bond", "who": "all", "n": 1}]
+ > [carry] Bring the mail with you. All of it.
+    -- weight 1 "" SEE A bag of letters on the back seat. Twelve flags put down.
+       [{"minCompanions": 1}]
+         @other It's forty-one letters. What are we going to do with forty-one letters?
+         @you Hand them to somebody at the harbor.
+         @other Then I'll hold them. Give me the bag.
+       [{"maxCompanions": 0}]
+         @you Forty-one letters. I'll hand them to somebody at the harbor.
+       FX [{"op": "morale", "n": 1}, {"op": "flag", "flag": "mailCarried"}]
+
+===== s_silo: The silo  {"nodeType": ["backroads"]}
+SEE A grain silo with the hatch open. Inside, a smooth yellow floor, a long way across.
+   [{"minCompanions": 1}]
+     @actor|other It's half full. That's corn. That's tons of corn.
+     @you Can you walk on it?
+     @actor|other You can, till you can't. There's a crust. My uncle used to say never go in alone.
+   [{"maxCompanions": 0}]
+     @you It's half full. That's corn. Tons of it.
+     @you There's a crust on top. You can walk on that, till you can't.
+ > [cross] Climb in and fill the bags  (hint: A third of the time a crust like that breaks.)
+    -- weight 2 "" SEE Somebody on hands and knees on the grain, scooping.
+       [{"minCompanions": 1}]
+         @actor It's holding. Pass me another bag.
+         @you That's plenty. Come out. Come out now, I don't like the sound of it.
+       [{"maxCompanions": 0}]
+         @you It's holding. One more bag. No. No, that's plenty.
+       FX [{"op": "res", "res": "food", "n": 5}]
+    -- weight 1 "" SEE The crust drops. A leg goes in to the hip, and comes out wrong.
+       [{"minCompanions": 1}]
+         @actor It's going! It's going, it's going!
+         @you Grab my arm! Spread out! Lie flat!
+         @actor It's got my leg. Pull. Pull!
+       [{"maxCompanions": 0}]
+         @you It's going! Flat. Lie flat. Get to the ladder.
+         @you My knee. That's my knee.
+       FX [{"op": "res", "res": "food", "n": 2}, {"op": "hurt", "who": "actor", "kind": "injured"}]
+ > [rope] Tie on first, and go slowly  (hint: Safe, and it takes it out of you.)
+    -- weight 1 "" SEE A rope around a waist. An hour's work.
+       [{"minCompanions": 1}]
+         @you I've got you. If I pull, you come out, whatever's in the bag.
+         @actor Deal. Tell me about something that isn't corn.
+       [{"maxCompanions": 0}]
+         @you One end on the ladder, one end on me. Slowly.
+       FX [{"op": "res", "res": "food", "n": 4}, {"op": "tired", "who": "actor"}]
+ > [cook] Look for the seed they keep to eat  needs {"scavSkill": "cook"}
+    -- weight 1 "" SEE A pump house. Shelves of yellow jars.
+       [{"minCompanions": 1}]
+         @actor That's feed corn. You'd break your teeth. But nobody grows feed and doesn't put up sweet corn.
+         @you Where?
+         @actor Where it's cool and there's no mice. There. Jars.
+       [{"maxCompanions": 0}]
+         @you That's feed corn. But they'll have put some up to eat. There. Jars.
+       FX [{"op": "res", "res": "food", "n": 5}, {"op": "res", "res": "water", "n": 1}]
+ > [bang] Knock it down from the hatch with a pole
+    -- weight 1 "" SEE Grain pours out of the hatch, a little at a time.
+       [{"minCompanions": 1}]
+         @you That's a bag. It's mostly dust, but it's a bag.
+         @other It's in my ears. It's in my teeth.
+       [{"maxCompanions": 0}]
+         @you That's a bag. It's mostly dust, but it's a bag.
+       FX [{"op": "res", "res": "food", "n": 2}]
+
+===== s_ring: Round and round  {"nodeType": ["backroads"]}
+SEE A farmhouse inside a perfect ring of black earth. An old woman on a tractor goes around it, blade down.
+   [{"minCompanions": 1}]
+     @actor|other She's driving in circles. Around the house. Look at the track she's made.
+     @tractor Mind the line! Step over it, don't scuff it!
+     @you Ma'am? What's the line for?
+     @tractor It's bare ground. I'm keeping it bare.
+   [{"maxCompanions": 0}]
+     @tractor Mind the line! Step over it, don't scuff it!
+     @you Ma'am? What's the line for?
+     @tractor It's bare ground. I'm keeping it bare.
+ > [fuel_her] Give her a can of gas  needs {"res": {"fuel": 2}}
+    -- weight 1 "" SEE Gas into the tractor. A whole ham in a flour sack.
+       @tractor That's four more hours. You know what four hours is?
+       @you It's dark by then.
+       @tractor That's right. There's a ham on the porch. Take the ham.
+       FX [{"op": "res", "res": "fuel", "n": -1}, {"op": "res", "res": "food", "n": 5}, {"op": "morale", "n": 1}, {"op": "flag", "flag": "ringHelped"}]
+ > [talk] Ask what happens if she stops
+    -- weight 1 "" SEE She doesn't slow down. You walk beside the wheel.
+       @tractor It drifts over. Takes about an hour.
+       @you And then?
+       @tractor Then there's no line, is there? My sister stopped to eat her supper.
+       @you Where's your sister?
+       @tractor That's what I say to them. When they come and tell me they're her.
+       FX [{"op": "morale", "n": -1}, {"op": "res", "res": "water", "n": 2}, {"op": "res", "res": "food", "n": 1}]
+ > [drive] Do a few laps, so she can sleep  (hint: Tiring work.)
+    -- weight 1 "" SEE The tractor goes around with somebody else at the wheel. She sleeps on the steps.
+       [{"minCompanions": 1}]
+         @tractor Not too fast. And don't you look at the trees. Look at the line.
+         @actor What's in the trees?
+         @tractor I just told you to look at the line.
+       [{"maxCompanions": 0}]
+         @tractor Not too fast. And don't you look at the trees. Look at the line.
+         @you What's in the trees?
+         @tractor I just told you to look at the line.
+       FX [{"op": "tired", "who": "actor"}, {"op": "res", "res": "food", "n": 3}, {"op": "res", "res": "water", "n": 2}, {"op": "morale", "n": 1}, {"op": "flag", "flag": "ringHelped"}]
+ > [rob] Drain her barrel while she's on the far side
+    -- weight 1 "" SEE A barrel tipped behind the barn. She keeps driving, and looks back the whole way around.
+       @you Thirty seconds till she comes around again.
+       @other|random|you That's all she's got.
+       @tractor Hey! Hey! I can't stop! You know I can't stop!
+       FX [{"op": "res", "res": "fuel", "n": 4}, {"op": "morale", "n": -3}, {"op": "bond", "who": "others", "n": -1}, {"op": "ledger", "name": "The woman on the tractor", "line": "Left at {place} on day {day}, with what was in the tank."}]
+
+===== s_under: Under the floor  {"nodeType": ["cabin"]}
+SEE A tidy cabin, a tape player on the table. A rug, and under the rug, a trapdoor.
+   [{"minCompanions": 1}]
+     @actor|other There's a kid's story playing. It's on a tape.
+     @you Hello? Anybody home?
+     @boy We're not allowed to say.
+     @other|actor It came from under the rug.
+   [{"maxCompanions": 0}]
+     @you There's a kid's story playing, on a tape. Hello? Anybody home?
+     @boy We're not allowed to say.
+     @you That came from under the rug.
+ > [feed] Leave food, and tell them how to make it last  needs {"res": {"food": 3}}
+    -- weight 1 "" SEE Cans in a row beside the trapdoor. Small fingers take the first one.
+       @you I'm putting it by the door. One can a day. Can you count?
+       @boy I can count to a hundred.
+       @you You won't have to. Who's looking after you?
+       @boy I am. She's only four.
+       FX [{"op": "res", "res": "food", "n": -3}, {"op": "morale", "n": 2}, {"op": "flag", "flag": "kidsHelped"}]
+ > [neighbor] Find somebody to come for them  needs {"scavSkill": "scout"}
+    -- weight 1 "" SEE A woman in a nightgown and boots, coming through the snow with a lantern.
+       [{"minCompanions": 1}]
+         @actor There's a light at the next place. It's an old couple. They thought the kids went with the parents.
+         @you Are they coming?
+         @actor She's running. She hasn't got her coat on, and she's running.
+       [{"maxCompanions": 0}]
+         @you There's a light at the next place. They thought the kids went with the parents.
+         @you She's running. She hasn't got her coat on, and she's running.
+       FX [{"op": "tired", "who": "actor"}, {"op": "morale", "n": 2}, {"op": "res", "res": "food", "n": 1}, {"op": "flag", "flag": "kidsHelped"}]
+ > [ask] Ask where their parents went
+    -- weight 1 "" SEE A voice through the boards. Water left by the rug.
+       @boy To get gas. They said two sleeps.
+       @you How many has it been?
+       @boy She says six. But she counts naps.
+       @you You're doing it right. Stay down there. Keep the tape on.
+       FX [{"op": "res", "res": "water", "n": -1}, {"op": "morale", "n": -1}, {"op": "ledger", "name": "Two children", "line": "Under the floor at {place}, day {day}. Waiting for their parents."}]
+ > [take] Take what's in the kitchen, quietly
+    -- weight 1 "" SEE Cupboards emptied, with great care. The tape clicks over to the other side.
+       @boy Are you still there?
+       @other|random|you Don't answer. Come on.
+       @boy You can have the crackers. I don't like those ones.
+       FX [{"op": "res", "res": "food", "n": 4}, {"op": "res", "res": "water", "n": 2}, {"op": "morale", "n": -3}, {"op": "bond", "who": "others", "n": -1}]
+
+===== s_sled: Forty yards out  {"nodeType": ["cabin"]}
+SEE A frozen lake. Forty yards out, a snowmobile and a loaded sled, a little lower at one end. The ice moans.
+   [{"minCompanions": 1}]
+     @actor|other There's a snowmobile out on the lake. With a sled on it, all loaded up.
+     @you Why'd they stop there?
+     @actor|other Listen to that. That's why.
+   [{"maxCompanions": 0}]
+     @you There's a snowmobile out on the lake. With a sled on it, all loaded up.
+     @you Why'd they stop there? Listen. That's why.
+ > [cross] Walk out and get it  (hint: Quick. That ice is talking.)
+    -- weight 3 "" SEE Out and back in one line of prints, dragging a sled.
+       [{"minCompanions": 1}]
+         @actor Got it! It's all here! I'm coming back the same way!
+         @you Same footsteps. The same ones. Don't run.
+       [{"maxCompanions": 0}]
+         @you Same footsteps back. The same ones. Don't run.
+       FX [{"op": "res", "res": "fuel", "n": 2}, {"op": "res", "res": "food", "n": 3}]
+    -- weight 2 "" SEE The ice opens. Somebody goes in to the chest and is dragged out.
+       [{"minCompanions": 1}]
+         @actor It's cracking. It's cracking, it's...
+         @you Get down! Kick! Kick your legs!
+         @actor I c-can't feel anything. I can't feel anything.
+       [{"maxCompanions": 0}]
+         @you It's cracking. It's...
+         @you Kick. Elbows. Out. Out. Get to the car.
+       FX [{"op": "hurt", "who": "actor", "kind": "sick"}]
+ > [crawl] Lie flat, and crawl  (hint: Slow and cold. You can only drag half of it.)
+    -- weight 1 "" SEE Somebody on their belly on the ice, a rope behind them.
+       [{"minCompanions": 1}]
+         @you You look like a seal.
+         @actor I feel like a seal. Pull the rope when I say.
+       [{"maxCompanions": 0}]
+         @you Flat. Like a seal. Nobody's watching.
+       FX [{"op": "res", "res": "fuel", "n": 1}, {"op": "res", "res": "food", "n": 2}, {"op": "tired", "who": "actor"}]
+ > [hook] Throw a hook and haul it in  needs {"scavSkill": "scrounger"}
+    -- weight 1 "" SEE A line over the ice. The sled comes, the snowmobile goes under behind it.
+       [{"minCompanions": 1}]
+         @actor First try! Did you see that?
+         @you Third try.
+         @actor First good try. Pull!
+       [{"maxCompanions": 0}]
+         @you Third try. There. Now pull.
+       FX [{"op": "res", "res": "fuel", "n": 2}, {"op": "res", "res": "food", "n": 3}, {"op": "res", "res": "scrap", "n": 1}]
+ > [onward] Leave it out there
+    -- weight 1 "" SEE The snowmobile, small and dark on the white.
+       [{"minCompanions": 1}]
+         @other There's two sets of prints going out to it.
+         @you How many coming back?
+         @other Let's go. Let's just go.
+       [{"maxCompanions": 0}]
+         @you Two sets of prints going out to it. None coming back. No, thanks.
+       FX []
+
+===== s_wood: Somebody's stacking  {"nodeType": ["cabin"]}
+SEE A small cabin, half buried in neat firewood: porch, windows, back door. The axe is still in the block.
+   [{"minCompanions": 1}]
+     @actor|other There's no one here. But there's wood stacked on the porch. All the way up to the roof.
+     @you That's a lot of wood for an empty house.
+     @other|actor It's on the windows too. They stacked it over the windows.
+   [{"maxCompanions": 0}]
+     @you Nobody here. But there's wood stacked on the porch, all the way up to the roof.
+     @you It's over the windows too. From the outside.
+ > [move] Move enough to get in  (hint: Tiring work.)
+    -- weight 1 "" SEE A gap in the woodpile. Shelves inside, a chair, a cold stove.
+       [{"minCompanions": 1}]
+         @actor It's a pantry. Somebody did all their shopping, and then bricked it up.
+         @you Is there anybody in there?
+         @actor No. There's one chair. It's facing the door.
+       [{"maxCompanions": 0}]
+         @you It's a pantry. All that shopping, and then they walled it up.
+         @you There's one chair. It's facing the door.
+       FX [{"op": "res", "res": "food", "n": 4}, {"op": "res", "res": "water", "n": 2}, {"op": "morale", "n": -1}, {"op": "tired", "who": "actor"}]
+ > [fire] Burn some of it, and get warm
+    -- weight 1 "" SEE A big fire in the yard. Boots in a circle around it.
+       [{"minCompanions": 1}]
+         @random|other I'd forgotten my feet were part of me.
+         @you Ten more minutes.
+         @random|other You said that ten minutes ago.
+       [{"maxCompanions": 0}]
+         @you Ten more minutes. I said that ten minutes ago.
+       FX [{"op": "morale", "n": 2}]
+ > [axe] Take the axe and the tools
+    -- weight 1 "" SEE An axe pulled out of the block. A tool roll from under the porch.
+       [{"minCompanions": 1}]
+         @actor It's a good axe. It's got a name on it. Whoever that is, they sharpened it this morning.
+         @you Then let's not be here this afternoon.
+       [{"maxCompanions": 0}]
+         @you It's a good axe. And it was sharpened this morning. Time to go.
+       FX [{"op": "res", "res": "scrap", "n": 4}]
+ > [listen] Put an ear to the wall first
+    -- weight 1 "" SEE An ear against stacked wood. Two jars on the step.
+       [{"minCompanions": 1}]
+         @actor There's something going around in there. Slowly. It stops when I stop.
+         @you Leave it. Take the jars off the step, and leave it.
+       [{"maxCompanions": 0}]
+         @you Something's going around in there. Slowly. It stops when I stop.
+         @you I'll take the jars off the step. That's all I'll take.
+       FX [{"op": "res", "res": "food", "n": 2}, {"op": "morale", "n": -1}]
+    -- weight 1 "" SEE An ear against stacked wood. Jars on the step, a gas can.
+       [{"minCompanions": 1}]
+         @actor Nothing. It's just quiet.
+         @you Then I'll tell you what I like. I like nothing. Get the jars, and the can by the door.
+       [{"maxCompanions": 0}]
+         @you Nothing. Good. I like nothing. Jars, and the can by the door.
+       FX [{"op": "res", "res": "food", "n": 2}, {"op": "res", "res": "fuel", "n": 1}]
+
+===== s_cells: One cell locked  {"nodeType": ["town"]}
+SEE A sheriff's office. One man in the end cell, the keys on a hook he can't reach.
+   @prisoner Hey! Hey, is somebody there? The deputy went for coffee two days ago.
+   @you What are you in for?
+   @prisoner Does it matter? There's no water in here.
+ > [open] Let him out  (hint: He won't say what he did.)
+    -- weight 1 "" SEE The cell door opens. He takes a coat off the hook and goes.
+       [{"minCompanions": 1}]
+         @prisoner Thank you. I mean it. I'll remember what you look like.
+         @other|random|you Is that a good thing?
+       [{"maxCompanions": 0}]
+         @prisoner Thank you. I mean it. I'll remember what you look like.
+       FX [{"op": "mark", "id": "cellOpened", "text": "You let a man out of a cell."}, {"op": "flag", "flag": "cell"}, {"op": "morale", "n": 1}, {"op": "flag", "flag": "cellFreed"}]
+ > [share] Give him water and food. Leave him the keys to find.  needs {"res": {"water": 1, "food": 1}}
+    -- weight 1 "" SEE The keys slide to a stop an arm's length from the bars.
+       [{"minCompanions": 1}]
+         @you The keys are on the floor. You'll get them with your belt, if you work at it.
+         @prisoner How long?
+         @you Long enough for us to be gone.
+       [{"maxCompanions": 0}]
+         @you The keys are on the floor. You'll get them with your belt, if you work at it.
+         @prisoner How long?
+         @you Long enough for me to be gone.
+       FX [{"op": "res", "res": "water", "n": -1}, {"op": "res", "res": "food", "n": -1}, {"op": "mark", "id": "cellOpened", "text": "You left a man in a cell the keys, just out of reach."}, {"op": "flag", "flag": "cell"}, {"op": "flag", "flag": "cellKeys"}]
+ > [read] Read his file first  (hint: He can hear you reading.)
+    -- weight 1 "" SEE A thin file on the desk. The gun cabinet key is under it.
+       @actor It says he drove a family into the river. It says he did it to get them across.
+       @self It says he drove a family into the river. To get them across.
+       @prisoner There was a bridge. I swear to God there was a bridge there.
+       FX [{"op": "next", "event": "x_cell_file"}]
+ > [away] Take what's in the office. Leave him there.
+    -- weight 1 "" SEE Desk drawers, the first aid box, the door shutting.
+       [{"minCompanions": 1}]
+         @prisoner You can't leave me in here. Hey. Hey! You can't leave me in here!
+         @other|random|you Can we? Can we just do that?
+       [{"maxCompanions": 0}]
+         @prisoner You can't leave me in here. Hey. Hey! You can't leave me in here!
+       FX [{"op": "res", "res": "med", "n": 2}, {"op": "res", "res": "food", "n": 1}, {"op": "morale", "n": -2}, {"op": "mark", "id": "cellLeft", "text": "You left a man locked in a cell."}, {"op": "flag", "flag": "cell"}, {"op": "ledger", "name": "The man from the cell", "line": "Left locked in at {place}, day {day}."}]
+
+===== x_cell_file: One cell locked  {}
+SEE He has both hands on the bars. The keys are still on the hook.
+   @prisoner So now you know what's in it. You weren't there. Are you letting me out or not?
+ > [open] Let him out anyway  (hint: He'll be out there on the same roads as you.)
+    -- weight 1 "" SEE The cell door opens. He takes a coat off the hook and goes.
+       @you Was it a long way across?
+       @prisoner It was no distance. That's what I can't... It was no distance at all.
+       @you Go on. Take your coat.
+       FX [{"op": "mark", "id": "cellOpened", "text": "You read a man's file, and let him out."}, {"op": "flag", "flag": "cell"}, {"op": "flag", "flag": "cellFreed"}, {"op": "morale", "n": 1}]
+ > [away] Leave him to somebody else. Take the gun.
+    -- weight 1 "" SEE The gun cabinet stands open. The door shuts.
+       @you Then somebody else can let you out.
+       @prisoner There isn't anybody else! Have you looked outside? There isn't anybody else!
+       FX [{"op": "item", "item": "rifle"}, {"op": "morale", "n": -1}, {"op": "mark", "id": "cellLeft", "text": "You read a man's file, and left him in his cell."}, {"op": "flag", "flag": "cell"}, {"op": "ledger", "name": "The man from the cell", "line": "Left locked in at {place}, day {day}."}]
+
+===== s_cellar: The cellar door  {"nodeType": ["backroads"]}
+SEE A storm cellar with a new padlock on the outside. Painted on the door, in a hurry: DON'T TALK TO HER.
+   @cellar Hello? Is that a car? He's locked me in. Please, he's locked me in.
+   @other|actor|you There's paint on the door. It says, don't talk to her.
+   @you Who locked you in?
+   @cellar My husband. He's not well. He's stopped using my name.
+ > [open] Break the lock  (hint: Somebody went to a lot of trouble to shut it.)
+    -- weight 1 "" SEE She climbs out in a house dress and walks off across the field, not fast.
+       @cellar Oh, that's better. Thank you. It's not cold at all, is it?
+       @you Where will you go?
+       @cellar Home. He'll be so pleased.
+       FX [{"op": "mark", "id": "cellarOpened", "text": "You broke the lock on a cellar door."}, {"op": "morale", "n": -1}, {"op": "res", "res": "food", "n": 2}]
+ > [ask] Ask her something only his wife would know
+    -- weight 1 "" SEE Everybody stands around the door and nobody touches it.
+       @you What did he say when he proposed?
+       @cellar He said, would I mind.
+       @you That could be true.
+       @cellar It is true. You can hear it's true. So why aren't you opening the door?
+       FX [{"op": "next", "event": "x_cellar_door"}]
+ > [house] Look for him in the house
+    -- weight 1 "" SEE A man at a kitchen table with a pencil. The pantry is full.
+       [{"minCompanions": 1}]
+         @actor He's in the kitchen. He's been dead a while. He was writing a list.
+         @self He's in the kitchen. Dead a while. He was writing a list.
+         @you What's on it?
+         @other|random|you Reasons it's her. And reasons it isn't. It's about even.
+       [{"maxCompanions": 0}]
+         @you He's in the kitchen. He's been dead a while. He was writing a list.
+         @you Reasons it's her. And reasons it isn't. It's about even.
+       FX [{"op": "res", "res": "food", "n": 3}, {"op": "res", "res": "med", "n": 1}, {"op": "morale", "n": -2}, {"op": "ledger", "name": "The woman in the cellar", "line": "Locked in at {place}, day {day}. Nobody is left to let her out."}]
+ > [away] Get back in the car
+    -- weight 1 "" SEE The car turns in the yard. The voice goes on, pleasantly.
+       [{"minCompanions": 1}]
+         @cellar I can hear you going. That's all right. Somebody always comes, in the end.
+         @other|random|you She doesn't even sound upset.
+       [{"maxCompanions": 0}]
+         @cellar I can hear you going. That's all right. Somebody always comes, in the end.
+       FX [{"op": "morale", "n": -1}, {"op": "ledger", "name": "The woman in the cellar", "line": "Locked in at {place}, day {day}."}]
+
+===== x_cellar_door: The cellar door  {}
+SEE The padlock, and a hand not quite on it.
+   @cellar You could ask me something else. I don't mind. I've got all day.
+ > [open] Break the lock  (hint: Somebody went to a lot of trouble to shut it.)
+    -- weight 1 "" SEE She climbs out in a house dress and walks off across the field, not fast.
+       @cellar Oh, that's better. Thank you. It's not cold at all, is it?
+       @you Where will you go?
+       @cellar Home. He'll be so pleased.
+       FX [{"op": "mark", "id": "cellarOpened", "text": "You broke the lock on a cellar door."}, {"op": "morale", "n": -1}, {"op": "res", "res": "food", "n": 2}]
+ > [away] Get back in the car
+    -- weight 1 "" SEE The car turns in the yard. The voice goes on, pleasantly.
+       [{"minCompanions": 1}]
+         @cellar I can hear you going. That's all right. Somebody always comes, in the end.
+         @other|random|you She doesn't even sound upset.
+       [{"maxCompanions": 0}]
+         @cellar I can hear you going. That's all right. Somebody always comes, in the end.
+       FX [{"op": "morale", "n": -1}, {"op": "ledger", "name": "The woman in the cellar", "line": "Locked in at {place}, day {day}. She answered every question."}]
+
+===== n_cell: The man from the cell  {"flag": "cell", "markBefore": ["cellOpened", "cellLeft"]}
+SEE The man from the sheriff's office stands at the edge of the light with a bag over his shoulder.
+   [{"flag": "cellFreed"}]
+     @prisoner Don't get up. I walked a long way to find this car.
+     @you You're the man from the cell.
+     @prisoner I said I'd remember what you look like.
+   [{"flag": "cellKeys"}]
+     @prisoner Don't get up. It took me an hour, with a belt. I was cursing you the whole time.
+     @you You got out, then.
+     @prisoner You'd have known that if you'd waited.
+   [{"flag": "cellLeft"}]
+     @prisoner Don't get up.
+     @you How did you get out?
+     @prisoner I shouted till somebody stopped. It wasn't you. I remember what you look like, though.
+ > [listen] Hear him out  (hint: {"flag": "cellLeft"} He hasn't come to say thank you.)
+    -- weight 1 {"flag": "cellOpened"} SEE He draws a road in the snow with a stick, and leaves the bag.
+       @prisoner You didn't leave me to die in there. So here's something for you. There's men on the road ahead, and there's a way around them.
+       @you Is there a bridge on it?
+       @prisoner There's a bridge. I checked it. I check them all, now.
+       FX [{"op": "res", "res": "food", "n": 2}, {"op": "res", "res": "fuel", "n": 2}, {"op": "morale", "n": 2}, {"op": "came", "id": "cellOpened", "text": "He walked all night to show you a way round."}]
+    -- weight 1 {"flag": "cellLeft"} SEE He fills the bag himself while everybody watches.
+       @prisoner I could see your lights go, from that window. I watched them all the way out.
+       @you What do you want?
+       @prisoner Half. I'm being fair. I could've come when you were asleep.
+       FX [{"op": "loseHalf", "res": ["food", "water"]}, {"op": "morale", "n": -1}, {"op": "came", "id": "cellLeft", "text": "He came for half of everything."}]
+ > [fire] Give him a place by the fire  (hint: {"flag": "cellLeft"} He keeps looking at the car.)
+    -- weight 1 {"flag": "cellOpened"} SEE He sits until everybody is asleep. In the morning there is a woodpile.
+       [{"minCompanions": 1}]
+         @prisoner I had a wife who'd sit like that. With her boots nearly in it.
+         @other|random|you He's gone. He's put wood on, and he's gone.
+       [{"maxCompanions": 0}]
+         @prisoner I had a wife who'd sit like that. With her boots nearly in it.
+         @you He's gone. He's put wood on, and he's gone.
+       FX [{"op": "morale", "n": 1}, {"op": "res", "res": "food", "n": 1}, {"op": "came", "id": "cellOpened", "text": "He kept your fire going all night."}]
+    -- weight 1 {"flag": "cellLeft"} SEE He sits a while. In the morning he is gone, and so are the full cans.
+       [{"minCompanions": 1}]
+         @prisoner That's kind. That's kinder than last time.
+         @other|random|you The car's open. He's been in the car!
+       [{"maxCompanions": 0}]
+         @prisoner That's kind. That's kinder than last time.
+         @you The car's open. He's been in the car!
+       FX [{"op": "res", "res": "fuel", "n": -2}, {"op": "morale", "n": -1}, {"op": "came", "id": "cellLeft", "text": "You let him sit down. He took your gas."}]
+ > [gun] Tell him to keep walking. Show him the rifle.  needs {"item": "rifle"}
+    -- weight 1 {"flag": "cellOpened"} SEE He backs out of the light with his hands open.
+       @prisoner I came here to do you a good turn.
+       @you Then do it from over there.
+       @prisoner Forget it. You find out for yourself.
+       FX [{"op": "morale", "n": -1}, {"op": "came", "id": "cellOpened", "text": "You sent him off before he could say why he came."}]
+    -- weight 1 {"flag": "cellLeft"} SEE He backs away, and stands for a long time where the light ends.
+       [{"minCompanions": 1}]
+         @prisoner You'd have to be awake every night. Every single night.
+         @you We will be.
+       [{"maxCompanions": 0}]
+         @prisoner You'd have to be awake every night. Every single night.
+         @you I will be.
+       FX [{"op": "tired", "who": "random"}, {"op": "came", "id": "cellLeft", "text": "He found your camp, and you kept him off with the rifle."}]
+ > [fight] Rush him before he can do anything  (hint: Somebody will get hurt.)
+    -- weight 1 {"flag": "cellOpened"} SEE He goes down hard. Tins roll out of his bag.
+       [{"minCompanions": 1}]
+         @prisoner I brought you food! I brought you food, you maniacs!
+         @other|random|you He did. It's all over the snow.
+       [{"maxCompanions": 0}]
+         @prisoner I brought you food! I brought you food, you maniac!
+         @you He did. It's all over the snow.
+       FX [{"op": "res", "res": "food", "n": 2}, {"op": "morale", "n": -2}, {"op": "ledger", "name": "The man from the cell", "line": "Beaten at your camp, night {day}. He had brought food."}, {"op": "came", "id": "cellOpened", "text": "He came to thank you."}]
+    -- weight 1 {"flag": "cellLeft"} SEE A short ugly struggle. He gets away, and somebody is bleeding.
+       [{"minCompanions": 1}]
+         @you Hold him! Hold his arm!
+         @random|you He's cut me. He's cut me!
+       [{"maxCompanions": 0}]
+         @you Drop it! Drop the knife! He's cut me. He's cut me.
+       FX [{"op": "hurt", "who": "random", "kind": "injured"}, {"op": "morale", "n": -1}, {"op": "came", "id": "cellLeft", "text": "It came to a knife."}]
+
+===== n_ellen: Two at the edge of the light  {"flag": "cellarOpened"}
+SEE The woman from the cellar in her house dress. She has a tall man by the sleeve. He stands with his back to the fire.
+   @cellar There you are! I told him you were kind. This is them, dear. These are the ones.
+   @you Who's that with you?
+   @cellar My husband. He's not saying much. He's had a shock.
+ > [share] Give them something warm  needs {"res": {"water": 1, "food": 1}}
+    -- weight 2 "" SEE Two cups handed over. One comes back full.
+       [{"minCompanions": 1}]
+         @cellar You see? People are good. He never believed it.
+         @other|random|you He didn't drink it. He just held it till it froze.
+         @you Did you see his face?
+         @other|random|you No. Did you?
+       [{"maxCompanions": 0}]
+         @cellar You see? People are good. He never believed it.
+         @you He didn't drink it. He just held it till it froze. I never saw his face.
+       FX [{"op": "res", "res": "water", "n": -1}, {"op": "res", "res": "food", "n": -1}, {"op": "morale", "n": -1}, {"op": "came", "id": "cellarOpened", "text": "She brought him to thank you."}]
+    -- weight 1 "" SEE Folded blankets held out at arm's length, and they walk on.
+       [{"minCompanions": 1}]
+         @cellar We won't stay. We've got the whole road to do. Here, he carried these for you.
+         @you Blankets.
+         @cellar You looked cold. He noticed. He's good like that.
+       [{"maxCompanions": 0}]
+         @cellar We won't stay. We've got the whole road to do. Here, he carried this for you.
+         @you A blanket.
+         @cellar You looked cold. He noticed. He's good like that.
+       FX [{"op": "res", "res": "water", "n": -1}, {"op": "res", "res": "food", "n": -1}, {"op": "item", "item": "blankets"}, {"op": "morale", "n": 1}, {"op": "came", "id": "cellarOpened", "text": "She brought him, and blankets."}]
+ > [ask] Ask him if that's his wife
+    -- weight 1 "" SEE The man doesn't turn around to her. She pats his arm and leads him off.
+       [{"minCompanions": 1}]
+         @you Sir? Is this your wife?
+         @cellar Tell them, dear.
+         @other|random|you He's not looking at her. He's looking at our car.
+       [{"maxCompanions": 0}]
+         @you Sir? Is this your wife?
+         @cellar Tell them, dear.
+         @you He's not looking at her. He's looking at my car.
+       FX [{"op": "morale", "n": -2}, {"op": "came", "id": "cellarOpened", "text": "You asked him, and he looked at your car."}]
+ > [away] Ask them to go
+    -- weight 1 "" SEE They walk back into the dark. She does the talking.
+       @you I think you should be getting home.
+       @cellar Oh, we are home. We're just letting everybody know.
+       FX [{"op": "morale", "n": -1}, {"op": "came", "id": "cellarOpened", "text": "She came to tell you she was home."}]
+ > [drive] Get everybody in the car. Now.  (hint: It's deep out there, and you'd be going fast.)  needs {"res": {"fuel": 1}}
+    -- weight 1 "" SEE The car pulls out with one door still open.
+       [{"minCompanions": 1}]
+         @cellar Don't rush off! There's room for everybody!
+         @you Doors. Doors!
+         @other|random|you They're waving. They're both waving.
+       [{"maxCompanions": 0}]
+         @cellar Don't rush off! There's room for everybody!
+         @you They're waving. They're both waving.
+       FX [{"op": "res", "res": "fuel", "n": -1}, {"op": "car", "n": -1}, {"op": "came", "id": "cellarOpened", "text": "You ran from her."}]
+
+===== s_vet: The animal clinic  {"nodeType": ["town"]}
+SEE A veterinary clinic with every cage full. A woman in a stained coat, sleeves up.
+   @vet If you're here to rob me, the good stuff's gone. If you're here to help, grab a bucket.
+   @you How many have you got in here?
+   @vet Nineteen dogs, and a parrot I hate.
+ > [help] Grab a bucket
+    -- weight 1 "" SEE Cages cleaned, bowls filled. A dog leans on somebody's leg.
+       @vet You've got good hands. That one doesn't let anybody touch her.
+       @actor I think she's just cold.
+       @self I think she's just cold.
+       @vet Aren't we all? Here. It's for horses, so take a quarter of what it says.
+       FX [{"op": "tired", "who": "actor"}, {"op": "res", "res": "med", "n": 2}, {"op": "morale", "n": 2}, {"op": "mark", "id": "vetHelped", "text": "You cleaned cages for a vet."}]
+ > [treat] Ask her to look at whoever's worst  needs {"res": {"food": 2}, "anyHurt": true}
+    -- weight 1 "" SEE Somebody sits on the steel table and gets stitched.
+       [{"minCompanions": 1}]
+         @you How bad is it?
+         @vet I do dogs. Hold still. If you bite me, I bite back. There. That'll close.
+         @vet Two cans of food. For them, not me.
+       [{"maxCompanions": 0}]
+         @vet I do dogs. Sit still. If you bite me, I bite back.
+         @you That doesn't hurt. It actually doesn't hurt.
+         @vet Two cans of food. For them, not me.
+       FX [{"op": "res", "res": "food", "n": -2}, {"op": "heal", "who": "everyone"}, {"op": "morale", "n": 1}]
+ > [open] Tell her to open the cages and come with you as far as the road
+    -- weight 1 "" SEE Nineteen dogs in the snow, not sure what to do with it.
+       @vet And then what? They follow your car till they drop?
+       @you They might make it.
+       @vet They might. They won't in there. All right. All right, everybody out.
+       FX [{"op": "morale", "n": 1}, {"op": "res", "res": "med", "n": 1}, {"op": "ledger", "name": "The vet", "line": "Walked out of {place} on day {day}, with nineteen dogs."}, {"op": "mark", "id": "vetHelped", "text": "You got a vet to open the cages."}]
+ > [take] Take the medicine and go
+    -- weight 1 "" SEE A cabinet emptied while the dogs bark.
+       @vet That one's his. He'll be dead by Thursday without it.
+       @you I'm sorry.
+       @vet No, you're not. But you will be.
+       FX [{"op": "res", "res": "med", "n": 3}, {"op": "morale", "n": -2}, {"op": "bond", "who": "others", "n": -1}]
+
+===== n_exhaust: Headache  {"camp": ["car_heater"]}
+SEE The car at night with the engine running. Snow has drifted up over the tailpipe.
+   [{"minCompanions": 1}]
+     @other|random|you I don't feel good. My head's splitting.
+     @you Mine too. Is it hot in here?
+     @other|random|you It's nice. It's really nice. Let's just sleep.
+   [{"maxCompanions": 0}]
+     @you My head's splitting. Is it hot in here?
+     @you It's nice. It's really nice. I'll just sleep.
+ > [dig] Get out and dig the tailpipe clear  (hint: You're not steady on your feet.)
+    -- weight 3 "" SEE Doors open on every side. People on their hands and knees in the snow.
+       [{"minCompanions": 1}]
+         @you It's buried. It's been blowing back in on us. Everybody out! Out, breathe!
+         @other|random|you I thought I was just tired.
+         @you So did I.
+       [{"maxCompanions": 0}]
+         @you It's buried. It's been blowing back in on me. Out. Get out and breathe.
+         @you I thought I was just tired.
+       FX [{"op": "tired", "who": "player"}, {"op": "morale", "n": 1}]
+    -- weight 1 "" SEE The driver falls out of the car more than climbs. The air does the rest.
+       [{"minCompanions": 1}]
+         @you I can't... My legs won't go.
+         @other|random|you I've got the door! I've got it, breathe!
+       [{"maxCompanions": 0}]
+         @you I can't... My legs won't go. The door. Just the door. Come on.
+       FX [{"op": "hurt", "who": "player", "kind": "sick"}, {"op": "morale", "n": -1}]
+ > [medic] Ask somebody who'd know  needs {"skill": "medic"}
+    -- weight 1 "" SEE One hand on the key, the other on the window.
+       @actor Look at your fingernails. Engine off. Engine off now! Windows!
+       @you What is it?
+       @actor It's the kind where you don't wake up.
+       FX [{"op": "bond", "who": "actor", "n": 1}, {"op": "morale", "n": 1}]
+ > [crack] Open a window a little and go back to sleep  (hint: Somebody may not wake up.)
+    -- weight 2 "" SEE A hand's width of window. It is enough.
+       [{"minCompanions": 1}]
+         @you There. That's better. It's a bit better.
+         @other|random|you It's snowing on me.
+         @you Good. Stay cold.
+       [{"maxCompanions": 0}]
+         @you There. That's better. It's snowing on me. Good. Stay cold.
+       FX [{"op": "morale", "n": -1}, {"op": "tired", "who": "random"}]
+    -- weight 1 {"minCompanions": 1, "maxWatch": 0} SEE One of them does not wake when the others do.
+       @you Hey. {random}. Hey, wake up. Come on, wake up!
+       @you {random}? Open your eyes. Please. Please open your eyes.
+       FX [{"op": "kill", "who": "random", "line": "Went to sleep in the car at {place}, night {day}, with the engine running."}, {"op": "morale", "n": -2}]
+ > [off] Turn the engine off and sit in the cold
+    -- weight 1 "" SEE Breath on the glass. Everybody in one heap in the back.
+       [{"minCompanions": 1}]
+         @you Engine's off. Everybody close up. It's going to be a long one.
+         @other|random|you My head's clearing. I'm freezing, but it's clearing.
+       [{"maxCompanions": 0}]
+         @you Engine's off. It's going to be a long one.
+         @you My head's clearing. I'm freezing, but it's clearing.
+       FX [{"op": "morale", "n": -1}, {"op": "bond", "who": "all", "n": 1}]
+
+===== s_honesty: The honesty box  {"nodeType": ["backroads"]}
+SEE A roadside stand with a tin roof, fresh eggs, jars, and a wooden box with a slot. No house in sight.
+   [{"minCompanions": 1}]
+     @other|actor|you It's a farm stand. Eggs, jars, everything. And a box for the money.
+     @you Who's putting out eggs in this?
+     @other|random|you It says, take what you need. Pay what you can.
+   [{"maxCompanions": 0}]
+     @you A farm stand. Eggs, jars, everything. Who's putting out eggs in this?
+     @you Take what you need. Pay what you can. Well, all right.
+ > [pay] Take some, and pay with something useful  needs {"res": {"scrap": 1}}
+    -- weight 1 "" SEE Spare parts pushed through the slot.
+       [{"minCompanions": 1}]
+         @you Two parts for the jars. That's fair.
+         @other|random|you There's a note in the box. It says, thank you, drive safe, watch the second bend.
+         @you Then we watch the second bend.
+       [{"maxCompanions": 0}]
+         @you Two parts for the jars. That's fair.
+         @you There's a note in the box. Thank you, drive safe, watch the second bend.
+       FX [{"op": "res", "res": "scrap", "n": -1}, {"op": "res", "res": "food", "n": 3}, {"op": "morale", "n": 2}]
+ > [some] Take a little. Leave the rest for the next car.
+    -- weight 1 "" SEE One jar each. The rest stays in its row.
+       [{"minCompanions": 1}]
+         @you One jar each. No more than that.
+         @other|random|you There might not be a next car.
+         @you There was us.
+       [{"maxCompanions": 0}]
+         @you One jar. There might be a next car. There was me.
+       FX [{"op": "res", "res": "food", "n": 2}, {"op": "morale", "n": 1}]
+ > [take] Take all of it  (hint: Some of those jars have been out here a while.)
+    -- weight 1 "" SEE The stand is bare. The box turns out to be full of folded paper.
+       [{"minCompanions": 1}]
+         @actor That's the lot. I took the box too. There's nothing in it but notes.
+         @self That's the lot. The box is full of notes.
+         @other|random|you They're all the same handwriting. They all say thank you.
+       [{"maxCompanions": 0}]
+         @you That's the lot. And the box is full of notes.
+         @you It's all the same handwriting. They all say thank you.
+       FX [{"op": "res", "res": "food", "n": 4}, {"op": "morale", "n": -1}]
+    -- weight 1 "" SEE Half the jars are bad once they are opened.
+       [{"minCompanions": 1}]
+         @actor|you That's the lot. I had two on the way back to the car.
+         @other|random|you These have turned. Smell that. How many did you say?
+       [{"maxCompanions": 0}]
+         @you That's the lot. Hold on. These have turned. And I've had two.
+       FX [{"op": "res", "res": "food", "n": 2}, {"op": "morale", "n": -1}, {"op": "hurt", "who": "actor", "kind": "sick"}]
+ > [wait] Wait and see who fills it
+    -- weight 1 "" SEE Nobody comes. When everybody looks again, the shelf is full.
+       [{"minCompanions": 1}]
+         @other|random|you I looked away for a second. One second.
+         @you There's more eggs.
+         @other|random|you There's more eggs.
+       [{"maxCompanions": 0}]
+         @you I looked away for a second. One second.
+         @you There's more eggs.
+       FX [{"op": "res", "res": "food", "n": 3}, {"op": "morale", "n": -2}]
+
+===== s_phone: The pay phone  {"nodeType": ["town"]}
+SEE A pay phone on the corner of an empty street, ringing.
+   [{"minCompanions": 1}]
+     @other|actor|you Is that a phone?
+     @you That's a pay phone. Those haven't worked in years.
+     @other|random|you Well, it's ringing.
+   [{"maxCompanions": 0}]
+     @you That's a pay phone. Those haven't worked in years.
+     @you So why's it ringing?
+ > [answer] Answer it
+    -- weight 1 "" SEE The receiver held between ear and collar. Then only the line, humming.
+       @operator I have a collect call. Will you accept the charges?
+       @you Who from?
+       @operator He says you'd know. He says he's nearly there. Will you accept the charges?
+       @you Yes. I don't know. Yes.
+       @operator Thank you. Please hold.
+       FX [{"op": "mark", "id": "called", "text": "You accepted the call."}, {"op": "morale", "n": -1}]
+ > [refuse] Answer, and refuse the call
+    -- weight 1 "" SEE The receiver goes back on the hook. It doesn't ring again.
+       @operator I have a collect call. Will you accept the charges?
+       @you No.
+       @operator That's what the last people said. You have a safe drive.
+       FX [{"op": "morale", "n": 1}]
+ > [coins] Break it open for the change and the wire
+    -- weight 1 "" SEE The box is levered off the wall. The street is quiet.
+       [{"minCompanions": 1}]
+         @actor|you Nine dollars in quarters, and a good length of wire.
+         @other|random|you It was still ringing when you pulled it, wasn't it?
+         @you It was only a phone.
+       [{"maxCompanions": 0}]
+         @you Nine dollars in quarters, and a good length of wire.
+         @you It rang right up till I pulled it. It was only a phone.
+       FX [{"op": "res", "res": "scrap", "n": 3}, {"op": "morale", "n": -1}]
+ > [leave] Let it ring
+    -- weight 1 "" SEE The ringing stops, and starts again farther up the street.
+       [{"minCompanions": 1}]
+         @you Leave it. We take what we came for, and we go.
+         @other|random|you It's stopped. No. Now it's the one across the street.
+       [{"maxCompanions": 0}]
+         @you It's stopped. Good.
+         @you No. Now it's the one across the street.
+       FX []
+
+===== s_dryers: Warm clothes  {"nodeType": ["town"]}
+SEE A laundromat with its lights on and four dryers turning. Nobody inside.
+   @actor It's warm in here. The dryers are running.
+   @self It's warm. The dryers are running.
+   @you Somebody put money in. So somebody's coming back.
+ > [take] Take the blankets out of the dryers
+    -- weight 1 "" SEE Armfuls of hot blankets carried to the car.
+       [{"minCompanions": 1}]
+         @other|random|you Oh, that's warm. That's so warm.
+         @you Don't stop to fold them.
+       [{"maxCompanions": 0}]
+         @you Oh, that's warm. That's so warm.
+       FX [{"op": "item", "item": "blankets"}, {"op": "morale", "n": 1}]
+    -- weight 1 "" SEE Small clothes go back into the drum.
+       [{"minCompanions": 1}]
+         @actor There's kids' things in this one. Little socks.
+         @self There's kids' things in here. Little socks.
+         @you Leave the socks. Take the blankets.
+       [{"maxCompanions": 0}]
+         @you There's kids' things in here. Little socks.
+         @you I'll leave the socks.
+       FX [{"op": "item", "item": "blankets"}, {"op": "morale", "n": -1}]
+ > [wait] Sit down, warm up, and see who comes
+    -- weight 1 "" SEE All four dryers stop at once. Nobody comes. Everybody has warm feet, and nobody has touched the blankets.
+       [{"minCompanions": 1}]
+         @other|random|you The dryer's stopped. All of them, right on the same second.
+         @you Nobody's coming, are they?
+         @other|random|you No. But I'm warm. First time in days.
+       [{"maxCompanions": 0}]
+         @you The dryers have stopped. All of them, right on the same second.
+         @you Nobody's coming. But I'm warm. First time in days.
+       FX [{"op": "morale", "n": 2}, {"op": "res", "res": "water", "n": 1}, {"op": "bond", "who": "others", "n": 1}]
+ > [swap] Take the blankets, leave food on the machine  needs {"res": {"food": 1}}
+    -- weight 1 "" SEE A tin of food is left on top of the machine.
+       [{"minCompanions": 1}]
+         @you That's for the blankets. Put it where they'll see it.
+         @other|random|you What if nobody comes?
+         @you Then it was a nice thing to do.
+       [{"maxCompanions": 0}]
+         @you That's for the blankets. I'll put it where they'll see it.
+       FX [{"op": "res", "res": "food", "n": -1}, {"op": "item", "item": "blankets"}, {"op": "morale", "n": 2}, {"op": "bond", "who": "others", "n": 1}]
+ > [search] Look in the back room  (hint: It's dark back there.)
+    -- weight 1 "" SEE A back room with a cot and a shelf.
+       @actor Soap, and a first aid box. And a cot. Somebody's been living back here.
+       @self Soap, a first aid box, and a cot. Somebody's been living here.
+       FX [{"op": "res", "res": "med", "n": 1}, {"op": "res", "res": "water", "n": 2}]
+    -- weight 1 "" SEE A burned hand held in the snow outside.
+       @actor Water heater. I put my hand on the wrong pipe. It's bad.
+       @self I put my hand on the wrong pipe. It's bad.
+       FX [{"op": "res", "res": "water", "n": 1}, {"op": "hurt", "who": "actor", "kind": "injured"}]
+
+===== s_ambulance: Lights still on  {"nodeType": ["highway"]}
+SEE An ambulance at the edge of the lot, light bar turning, back doors shut. A woman's voice from inside.
+   @other|actor|you There's an ambulance. Lights are going, and it's not moving.
+   @paramedic Don't open the doors! Who's there? Don't open the doors.
+   [{"minCompanions": 1}]
+     @you We're just passing. Are you hurt?
+   [{"maxCompanions": 0}]
+     @you I'm just passing. Are you hurt?
+   @paramedic There's two of us in here with a fever. My partner stopped talking last night.
+ > [pass_in] Leave food and water on the step  needs {"res": {"food": 1, "water": 1}}
+    -- weight 1 "" SEE Food left on the step. She unlocks the side locker from inside.
+       @you There's food on the step. We're walking away now.
+       @paramedic Wait. Side locker, the red handle. Take what you need. I won't be using it all.
+       FX [{"op": "res", "res": "food", "n": -1}, {"op": "res", "res": "water", "n": -1}, {"op": "res", "res": "med", "n": 3}, {"op": "morale", "n": 1}, {"op": "mark", "id": "paramedicHelped", "text": "You left food for two people with a fever."}]
+ > [medic] Talk her through it from outside  needs {"scavSkill": "medic"}
+    -- weight 1 "" SEE The medic talks through the closed door. A second voice coughs inside.
+       @actor How long since he drank anything? Pinch his hand. Does the skin stay up?
+       @paramedic It stays up.
+       @actor Then it's water he needs, not the drip. A spoon at a time. You know this.
+       @paramedic I know this. I just needed somebody to say it. Take the locker. Please.
+       FX [{"op": "res", "res": "med", "n": 2}, {"op": "bond", "who": "actor", "n": 1}, {"op": "morale", "n": 2}, {"op": "mark", "id": "paramedicHelped", "text": "You talked a paramedic through it from outside."}]
+ > [take] Empty the side locker. She can't stop you.  (hint: She says it's catching.)
+    -- weight 1 "" SEE The side locker is emptied while she listens.
+       [{"minCompanions": 1}]
+         @paramedic That's the locker. I can hear you. I can hear what you're doing.
+         @other|random|you Just keep going. Don't answer her.
+       [{"maxCompanions": 0}]
+         @paramedic That's the locker. I can hear you. I can hear what you're doing.
+       FX [{"op": "res", "res": "med", "n": 3}, {"op": "morale", "n": -2}, {"op": "bond", "who": "others", "n": -1}, {"op": "ledger", "name": "The paramedic", "line": "In an ambulance at {place}, day {day}. The lights were still on."}]
+    -- weight 1 "" SEE The locker handle is wet. Whoever opened it wipes their hand on the snow.
+       @paramedic Then you'll have it too. I'm sorry. I did say.
+       @actor The handle was wet. Why was the handle wet?
+       @self The handle was wet. Why was it wet?
+       FX [{"op": "res", "res": "med", "n": 2}, {"op": "hurt", "who": "actor", "kind": "sick"}, {"op": "morale", "n": -1}]
+ > [leave] Stay back. Wish her luck.
+    -- weight 1 "" SEE The siren starts, and goes on behind the car.
+       @you I can't help you. I'm sorry.
+       @paramedic I know. It's all right. Could you turn the siren on, when you go? So they can find us.
+       @you Nobody's coming for a siren.
+       @paramedic Turn it on anyway.
+       FX [{"op": "morale", "n": -1}, {"op": "ledger", "name": "The paramedic", "line": "In an ambulance at {place}, day {day}. The siren was on."}]
+
+===== r_deer: One at a time  {}
+SEE Deer cross the road in single file, evenly spaced, with the rest of the herd waiting on the bank.
+   [{"minCompanions": 1}]
+     @you Deer. Look at them all. There must be a hundred.
+     @other|random|you Why are they in a line?
+     @you They're crossing one at a time. Like somebody's letting them through.
+   [{"maxCompanions": 0}]
+     @you Deer. Look at them all. There must be a hundred.
+     @you They're crossing one at a time. Like somebody's letting them through.
+ > [wait] Turn off the engine and wait  (hint: If something scares them, you're in the way.)
+    -- weight 1 "" SEE The last deer steps off the road. The car goes after it.
+       [{"minCompanions": 1}]
+         @other|random|you That's the last one. I got to a hundred and six.
+         @you Then we can go.
+         @other|random|you It feels like it's our turn, doesn't it?
+       [{"maxCompanions": 0}]
+         @you That's the last one. A hundred and six. I suppose it's my turn.
+       FX [{"op": "morale", "n": 1}]
+    -- weight 1 "" SEE The herd breaks and goes over and round the car.
+       [{"minCompanions": 1}]
+         @other|random|you They're running. They're all running!
+         @you Heads down!
+       [{"maxCompanions": 0}]
+         @you They're running. They're all running!
+       FX [{"op": "car", "n": -1}, {"op": "morale", "n": -1}]
+ > [horn] Lean on the horn
+    -- weight 1 "" SEE The line breaks and scatters. After the echo there is a second, lower sound.
+       [{"minCompanions": 1}]
+         @you Go on! Get off the road!
+         @other|random|you That did it. I think it did it. Did you hear something answer?
+       [{"maxCompanions": 0}]
+         @you Go on! Get off the road!
+         @you That did it. Did something answer?
+       FX [{"op": "morale", "n": -1}]
+ > [shot] Take one for food  needs {"item": "rifle"}
+    -- weight 1 "" SEE One falls. The line goes around it.
+       [{"minCompanions": 1}]
+         @you One shot. We need it.
+         @other|random|you That's a week of dinners. The next one stepped right over it.
+       [{"maxCompanions": 0}]
+         @you One shot. I need it.
+         @you That's a week of dinners. The next one stepped right over it.
+       FX [{"op": "res", "res": "food", "n": 4}, {"op": "tired", "who": "player"}, {"op": "morale", "n": -1}]
+ > [push] Ease through the gap  (hint: A kick will hurt the car.)
+    -- weight 1 "" SEE Warm flanks slide past the windows.
+       [{"minCompanions": 1}]
+         @you Slowly. Slowly. Excuse me.
+         @other|random|you I can touch them. I can touch them from here.
+       [{"maxCompanions": 0}]
+         @you Slowly. Slowly. Excuse me. I could touch them. I could touch them from here.
+       FX [{"op": "morale", "n": 1}]
+    -- weight 1 "" SEE One turns and kicks. Glass on the snow.
+       [{"minCompanions": 1}]
+         @you Slowly. Slowly... No! Whoa, whoa!
+         @other|random|you It's gone through the headlight.
+       [{"maxCompanions": 0}]
+         @you Slowly. Slowly... No! Whoa, whoa! That's the headlight gone.
+       FX [{"op": "car", "n": -1}]
+
+===== r_plow: Behind the plow  {}
+SEE Orange lights ahead, a wave of snow thrown aside, a clean black road behind it.
+   [{"minCompanions": 1}]
+     @other|random|you There's a snowplow up there. He's clearing the whole road!
+     @plowman Morning, folks! Saw your lights. Tuck in behind me, I'll take you all the way down.
+     @you That's the CB. He's on the CB.
+   [{"maxCompanions": 0}]
+     @you There's a snowplow up there. He's clearing the whole road!
+     @plowman Morning! Saw your lights. Tuck in behind me, I'll take you all the way down.
+ > [follow] Stay in his tracks  (hint: You don't know where he's going.)
+    -- weight 2 "" SEE Mile after mile of clear road. The mirrors are empty.
+       [{"minCompanions": 1}]
+         @plowman That's the way. I've got plenty of folks behind me today.
+         @other|random|you Behind him? There's only us.
+         @you We saved a can of gas. I'll take it.
+       [{"maxCompanions": 0}]
+         @plowman That's the way. I've got plenty of folks behind me today.
+         @you Behind him? There's only me.
+       FX [{"op": "res", "res": "fuel", "n": 1}, {"op": "morale", "n": 1}]
+    -- weight 1 "" SEE The plow lights go on across open ground with no road under them. The car turns back.
+       [{"minCompanions": 1}]
+         @you He's turned off. When did he turn off?
+         @other|random|you This isn't the road. This is somebody's field.
+         @plowman Nearly there, folks! Nearly there!
+       [{"maxCompanions": 0}]
+         @you He's turned off. When did he turn off? This isn't the road. This is somebody's field.
+         @plowman Nearly there! Nearly there!
+       FX [{"op": "res", "res": "fuel", "n": -1}, {"op": "morale", "n": -2}]
+ > [ask] Ask him where he's headed
+    -- weight 1 "" SEE The plow slows, one arm points out of the window, and it goes straight on without you.
+       @you Where does this come out?
+       @plowman Same place it always does.
+       @you What's your name?
+       @plowman You know, it's been a while since anybody asked me that. You take the next left. Go on. That's your road.
+       FX [{"op": "morale", "n": -1}, {"op": "res", "res": "fuel", "n": 1}]
+ > [pass] Get past him  (hint: It's tight. You could lose a mirror, or worse.)
+    -- weight 1 "" SEE The car slides past the blade with a hand's width to spare.
+       [{"minCompanions": 1}]
+         @you There's room. There's just enough room.
+         @other|random|you Did you see in the cab?
+         @you I was watching the road.
+         @other|random|you Good.
+       [{"maxCompanions": 0}]
+         @you There's room. There's just enough room.
+         @you Don't look in the cab. I didn't look in the cab.
+       FX [{"op": "car", "n": -1}]
+    -- weight 1 "" SEE The car slides past the blade and ahead into the deep snow.
+       @you There's room. See? Plenty of room.
+       FX [{"op": "morale", "n": 2}]
+ > [wait] Stop. Let him get ahead.
+    -- weight 1 "" SEE The orange lights shrink and go out over the hill.
+       [{"minCompanions": 1}]
+         @you Let him go. We do our own driving.
+         @plowman That's all right! I'll be around again!
+       [{"maxCompanions": 0}]
+         @you Let him go. I do my own driving.
+         @plowman That's all right! I'll be around again!
+       FX []
+
+===== r_noise: That noise  {}
+SEE The car, with a new knock somewhere under the floor.
+   [{"minCompanions": 1}]
+     @other|random|you What's that noise?
+     @you It's always made that noise.
+     @other|random|you No. It's always made the other noise.
+   [{"maxCompanions": 0}]
+     @you It's always made that noise.
+     @you No. It's always made the other noise.
+ > [fix] Pull over and let somebody who knows look  needs {"skill": "mechanic", "res": {"scrap": 1}}
+    -- weight 1 "" SEE Hood up, a flashlight held in teeth.
+       @actor Belt's nearly through. If that went on the hill, we'd be walking.
+       @you How long?
+       @actor Give me a spare and five minutes.
+       FX [{"op": "res", "res": "scrap", "n": -1}, {"op": "car", "n": 1}, {"op": "bond", "who": "actor", "n": 1}]
+ > [stop] Pull over and look yourself  (hint: You'd be putting your hands in there.)
+    -- weight 2 "" SEE Something is tied up with a bootlace.
+       [{"minCompanions": 1}]
+         @you I've got no idea what I'm looking at.
+         @other|random|you Is that supposed to be hanging off?
+         @you It isn't now.
+       [{"maxCompanions": 0}]
+         @you I've got no idea what I'm looking at.
+         @you Is that supposed to be hanging off? Well. It isn't now.
+       FX [{"op": "tired", "who": "player"}]
+    -- weight 1 "" SEE A hand pulled out of the engine, wrapped in a scarf.
+       [{"minCompanions": 1}]
+         @you Found it. Ow! Found it with my hand.
+         @other|random|you That's a lot of blood. Give me that hand.
+       [{"maxCompanions": 0}]
+         @you Found it. Ow! Found it with my hand. That's a lot of blood.
+       FX [{"op": "hurt", "who": "player", "kind": "injured"}, {"op": "car", "n": 1}]
+ > [keep] Turn the radio up and keep going  (hint: It may be nothing.)
+    -- weight 2 "" SEE The knock stops, and so does the heater.
+       [{"minCompanions": 1}]
+         @other|random|you It's stopped.
+         @you See?
+         @other|random|you That isn't better. That's worse.
+       [{"maxCompanions": 0}]
+         @you It's stopped. That isn't better. That's worse.
+       FX [{"op": "car", "n": -1}]
+    -- weight 1 "" SEE The knock fades out by itself.
+       [{"minCompanions": 1}]
+         @other|random|you It's stopped.
+         @you Told you.
+         @other|random|you I hate that you were right.
+       [{"maxCompanions": 0}]
+         @you It's stopped. See? Nothing.
+       FX [{"op": "morale", "n": 1}]
+
+===== r_hitch: Room for one  {"freeSeat": true}
+SEE A young woman at the roadside with a pack and a full gas can. Not much snow on her hat.
+   @hitcher Hey! You going to the next town? I can pay. I've got gas.
+   @you How long have you been standing there?
+   @hitcher Hours. You're the first car that slowed down.
+   @you There's no snow on your hat.
+   @hitcher I shook it off.
+ > [ride] Let her in  (hint: You know nothing about her.)
+    -- weight 3 "" SEE She rides with the can between her feet, and gets out where there is nothing at all.
+       [{"minCompanions": 1}]
+         @hitcher This is great. You're all really quiet. Is everybody always this quiet?
+         @other|random|you It's been a long week.
+         @hitcher Here's me. Thanks for the ride. Keep the can.
+       [{"maxCompanions": 0}]
+         @hitcher This is great. You're really quiet. Are you always this quiet?
+         @you It's been a long week.
+         @hitcher Here's me. Thanks for the ride. Keep the can.
+       FX [{"op": "res", "res": "fuel", "n": 2}, {"op": "morale", "n": 1}]
+    -- weight 1 "" SEE She has a pistol in her lap. Two men step out of the trees.
+       [{"minCompanions": 1}]
+         @hitcher You can stop here. Really. My friends are right there.
+         @you There's nobody there.
+         @hitcher There will be. I'll need the food, please. All of you, hands where I can see them.
+       [{"maxCompanions": 0}]
+         @hitcher You can stop here. Really. My friends are right there.
+         @you There's nobody there.
+         @hitcher There will be. I'll need the food, please. Hands where I can see them.
+       FX [{"op": "loseHalf", "res": ["food"]}, {"op": "res", "res": "water", "n": -2}, {"op": "morale", "n": -2}]
+ > [talk] Ask her some questions first  needs {"skill": "negotiator"}
+    -- weight 1 "" SEE A short talk through the window. She looks at the trees once.
+       @actor So who are you meeting?
+       @hitcher Friends.
+       @actor And they've got a car, but you've got the gas. Tell them it didn't work, and keep one can for yourself.
+       @hitcher You're good. Okay. Okay, here.
+       FX [{"op": "res", "res": "fuel", "n": 1}, {"op": "bond", "who": "actor", "n": 1}]
+ > [take] Take the can and drive
+    -- weight 1 "" SEE The can comes in through the window. In the mirror she waves.
+       [{"minCompanions": 1}]
+         @hitcher Seriously? Wow. Okay.
+         @other|random|you She's not even running after us. She's just waving.
+       [{"maxCompanions": 0}]
+         @hitcher Seriously? Wow. Okay.
+         @you She's not even running after me. She's just waving.
+       FX [{"op": "res", "res": "fuel", "n": 2}, {"op": "morale", "n": -2}, {"op": "ledger", "name": "The hitchhiker", "line": "Left at the roadside on day {day}, without her gas."}]
+ > [pass] Keep driving
+    -- weight 1 "" SEE She lowers her thumb and turns to look at the trees.
+       [{"minCompanions": 1}]
+         @you Not today. Sorry.
+         @other|random|you There were footprints behind her. Three sets.
+       [{"maxCompanions": 0}]
+         @you Not today. Sorry.
+         @you There were footprints behind her. Three sets.
+       FX [{"op": "morale", "n": -1}]
+
+===== x_narrows, six more people who can wait there
+{
+ "mark": "paramedicHelped",
+ "flags": [
+  "narrowsMet",
+  "narrowsFriend"
+ ],
+ "text": [
+  "@paramedic Fever broke yesterday. We're both walking. He's asleep in the back, so keep your voice down. Where's this handle?"
+ ],
+ "see": "An ambulance is parked by the hut, light bar off. A woman in a uniform jacket has the winch cover open already.",
+ "met": "The paramedic",
+ "friend": {
+  "stays": [
+   "@paramedic No, go! I've got a patient! Go on!"
+  ],
+  "ride": [],
+  "cross": [
+   "@paramedic I'm over. I'm over. Oh, my legs."
+  ],
+  "lost": [
+   "@you Give me your hand! Where'd she go? Her bag's still here."
+  ]
+ },
+ "voice": "paramedic"
+}
+{
+ "mark": "vetHelped",
+ "flags": [
+  "narrowsMet",
+  "narrowsFriend"
+ ],
+ "text": [
+  "@vet Oh, it's you. Good hands. Get over here and put them on this."
+ ],
+ "see": "A woman in a stained coat is at the winch. A pack of dogs sits around the hut and watches your car.",
+ "met": "The vet",
+ "friend": {
+  "stays": [
+   "@vet Who'd feed them? Go on, get out of here!"
+  ],
+  "ride": [],
+  "cross": [
+   "@vet That's all of us. Who's counting dogs? I'm counting dogs."
+  ],
+  "lost": [
+   "@you Grab my hand! Where is she? Why are the dogs all looking at the water?"
+  ]
+ },
+ "voice": "vet"
+}
+{
+ "mark": "diggerHelped",
+ "flags": [
+  "narrowsMet",
+  "narrowsFriend"
+ ],
+ "text": [
+  "@digger I filled the last one. Nobody in it. Thought I'd come and see the sea. This wants two hands, does it?"
+ ],
+ "see": "A man leans on a shovel beside the hut. He puts it down and takes hold of the winch.",
+ "met": "The man with the shovel",
+ "friend": {
+  "stays": [
+   "@digger I'm in no hurry! Mind how you go!"
+  ],
+  "ride": [],
+  "cross": [
+   "@digger Well. I didn't expect that."
+  ],
+  "lost": [
+   "@you Take my hand! Where is he? There's only the shovel."
+  ]
+ },
+ "voice": "digger"
+}
+{
+ "mark": "hunterHelped",
+ "flags": [
+  "narrowsMet",
+  "narrowsFriend"
+ ],
+ "text": [
+  "@hunter Leg's no good, but there's nothing wrong with my arms. Point me at it."
+ ],
+ "see": "A snowmobile is pulled up by the hut. A big man sits on the winch housing with one leg out straight.",
+ "met": "The hunter",
+ "friend": {
+  "stays": [
+   "@hunter With this leg? Don't be stupid! Go!"
+  ],
+  "ride": [],
+  "cross": [
+   "@hunter Forty years of bears. And then a bridge."
+  ],
+  "lost": [
+   "@you Reach! Reach for me! Where is he?"
+  ]
+ },
+ "voice": "hunter"
+}
+{
+ "mark": "hamHelped",
+ "flags": [
+  "narrowsMet",
+  "narrowsFriend"
+ ],
+ "text": [
+  "@ham There you are. I had you down for this road. I've got a pen here, a flask, and a very strong grip."
+ ],
+ "see": "An old woman in two coats is standing in the hut, with a radio on her back and a notebook in her hand.",
+ "met": "The woman at the radio",
+ "friend": {
+  "stays": [
+   "@ham Somebody has to tell them you're coming! Go on, dear!"
+  ],
+  "ride": [],
+  "cross": [
+   "@ham Write that down. No, I'll do it. I'll do it."
+  ],
+  "lost": [
+   "@you Give me your hand! Where is she? The radio's still talking."
+  ]
+ },
+ "voice": "ham"
+}
+{
+ "mark": "ringerHelped",
+ "flags": [
+  "narrowsMet",
+  "narrowsFriend"
+ ],
+ "text": [
+  "@ringer Four days on a rope. You think I can't turn a handle? Stand back!"
+ ],
+ "see": "A big old man with bandaged hands is at the winch. He's grinning.",
+ "met": "The man at the bell",
+ "friend": {
+  "stays": [
+   "@ringer Go on! I'll sing out when you're over!"
+  ],
+  "ride": [],
+  "cross": [
+   "@ringer Ha! Ha! Did you hear me yelling? I never stopped yelling!"
+  ],
+  "lost": [
+   "@you Give me your hand! Keep yelling! Where are you? Keep yelling!"
+  ]
+ },
+ "voice": "ringer"
+}

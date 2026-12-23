@@ -914,15 +914,16 @@ void AWRDirector::DouseLamps(const FString& Stage, bool bOut)
 	for (USceneComponent* C : Parts) { if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(C)) { Mesh->SetScalarParameterValueOnMaterials(TEXT("Power"), bOut ? 0.f : 1.f); } } // the bulbs and neon in our own models
 }
 
-/** One of our own diner models (tools/rooms) in its own colours. False when it is not on this machine. */
-bool AWRDirector::DinerModel(USceneComponent* On, const TCHAR* Name, const FVector& At, float Yaw)
+/** One of our own models (tools/rooms) in its own colours. False when it is not on this machine. */
+bool AWRDirector::OwnModel(USceneComponent* On, const FString& Path, const FVector& At, float Yaw)
 {
-	UStaticMesh* Mesh = MoLoad<UStaticMesh>(FString(TEXT("/Game/Own/Diner/SM_Diner_")) + Name);
+	UStaticMesh* Mesh = MoLoad<UStaticMesh>(TEXT("/Game/Own/") + Path);
 	if (!Mesh) { return false; }
 	UStaticMeshComponent* C = AddShape(On, Mesh, At, FRotator(0, Yaw, 0), FVector(1.0), FLinearColor::White);
 	for (int32 i = 0; i < Mesh->GetStaticMaterials().Num(); ++i) { C->SetMaterial(i, Mesh->GetMaterial(i)); }
 	return true;
 }
+bool AWRDirector::DinerModel(USceneComponent* On, const TCHAR* Name, const FVector& At, float Yaw) { return OwnModel(On, FString(TEXT("Diner/SM_Diner_")) + Name, At, Yaw); }
 
 /** A plate, a cup, a fork on a napkin, in front of a seat. Once laid it stays. */
 USceneComponent* AWRDirector::LayPlace(int32 i)
@@ -2635,15 +2636,21 @@ namespace
 	const FVector2D HaPlaces[7] = { { 480, -112 }, { 480, 112 }, { 700, -122 }, { 700, 182 }, { 700, 122 }, { 700, -182 }, { 480, -182 } };
 }
 
-/** A wooden chair, with a name on the back of it. */
-USceneComponent* AWRDirector::AddChair(const FVector& At, bool bName)
+/** A wooden chair, with a name on the back of it: the first is Thomas Ware's, the second Marion Ware's. */
+USceneComponent* AWRDirector::AddChair(const FVector& At, int32 Name)
 {
 	USceneComponent* C = AddGroup(Root, At);
+	if (OwnModel(C, TEXT("Church_hall/SM_Hall_Chair"), FVector::ZeroVector))
+	{
+		static const int32 Papers[8] = { 1, 2, 11, 12, 3, 6, 8, 9 };
+		OwnModel(C, FString::Printf(TEXT("Church_hall/SM_Hall_Name%d"), Papers[FMath::Clamp(Name, 0, 7)]), FVector(-26.4f, 0, 77));
+		return C;
+	}
 	const FLinearColor Wood(0.09f, 0.055f, 0.035f);
 	Box(C, FVector(0, 0, 43), FVector(42, 44, 4), Wood); Box(C, FVector(-21, 0, 70), FVector(4, 44, 26), Wood);
 	for (const float X : { -18.f, 18.f }) { for (const float Y : { -19.f, 19.f }) { Box(C, FVector(X, Y, 21), FVector(4, 4, 42), Wood); } }
 	for (const float Y : { -19.f, 19.f }) { Box(C, FVector(-21, Y, 62), FVector(4, 4, 42), Wood); }
-	if (bName) { Box(C, FVector(-24, 0, 74), FVector(0.6f, 18, 9), FLinearColor(0.6f, 0.57f, 0.48f)); }
+	Box(C, FVector(-24, 0, 74), FVector(0.6f, 18, 9), FLinearColor(0.6f, 0.57f, 0.48f));
 	return C;
 }
 
@@ -2675,7 +2682,7 @@ void AWRDirector::HallIntro(FWRSequence& S)
 	// a chair for each, and no more
 	for (int32 i = 0; i < FMath::Min(Party.Num(), 8); ++i)
 	{
-		AddChair(O + HaSeat(i));
+		AddChair(O + HaSeat(i), i);
 	}
 	// the candle is the only light that stays
 	AddCandle(O + HaCandle);
@@ -2938,7 +2945,7 @@ void AWRDirector::HallOutcome(FWRSequence& S, const FString& ChoiceId, const FSt
 		// she sits beside them now
 		bool bChair = false;
 		for (int32 i = 0; i < FMath::Min(Party.Num(), 8); ++i) { bChair = bChair || FMath::Abs(HaSeat(i).Y - P.Y - 60 * Side) < 6; }
-		if (!bChair) { AddChair(O + FVector(P.X, P.Y + 60 * Side, 0))->SetVisibility(true, true); }
+		if (!bChair) { AddChair(O + FVector(P.X, P.Y + 60 * Side, 0), 7)->SetVisibility(true, true); }
 		MoPlace(*Woman, 12.f, At(P.X, P.Y + 60 * Side), 0.f);
 		MoCue(S, 12.f, [this]() { SetMood(TEXT("townswoman"), TEXT("Crowd_Happy"), true); });
 		MoAct(M, *Woman, 12.f, TEXT("hall_turn"), true, 0.f, 6.f, Side > 0);
