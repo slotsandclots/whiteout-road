@@ -4,7 +4,7 @@ python gas_shop.py look cam0,cam1     Shelves, packs, coolers, lamps and ceiling
 from stopkit import *
 from pharmacy import put, pack, bottle, Good, boxed, bottled, flat, fill, bay, side, facing, cooler, troffer, ceiling, steps, blown, lin, DARK, WHITE, CREAM, GREY
 from gas_shop_signs import SPOT, CRISP, CRACK, BAR, TALL2, WRAP, CIG
-NAME, EVENTS = 'gas_shop', ['s_cashier', 's_machines', 's_pumps']
+NAME, EVENTS = 'gas_shop', []
 L, W, H, T = 900, 400, 300, 14
 OUT = (-T, -W - T, L + T, W + T)
 DOOR, WINS, PART, BACK = (-52, 52), [(-350, -90, 70, 235), (90, 350, 70, 235)], 770, (80, 168)      # PART: the wall behind the counter, BACK: the door in it

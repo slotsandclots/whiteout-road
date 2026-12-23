@@ -2,7 +2,7 @@
 A room file does `from stopkit import *`, fills NAME, GLOW, ATLAS, STAGE, GAME_LIGHTS and SHOTS, has build(), and ends with `run(globals())`.
 
     python <room>.py look cam0,cam1,near_x [full] [bare]    pictures into <work>/out/<room>_<picture>.jpg
-    python export_stop.py <room>                            models, surfaces, and the room in data/stop_rooms.json
+    python export_stop.py <room>                            models, surfaces, and the room in data/stop_sets.json
 
 cam0, cam1... are the cameras of STAGE['shots']; a picture shows them as the game does, tilted down by 0.12 of the angle."""
 import sys, os, math, random

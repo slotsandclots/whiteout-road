@@ -12,6 +12,7 @@ from farmhouse import shade, framed, casing, leaf, tin, lantern, split, kettle, 
 from back_room_signs import SPOT, HEIGHT
 kit.GLOW.clear()
 NAME, EVENTS, INTO, OUT = 'back_room', [], True, (-17, -262, 634, 484)
+CHANGES = {'dry': [[0, -230, -20, 620, 230, 262], [0, 230, -20, 310, 470, 262], [155, -290, -20, 232, -230, 262]]}       # the closet reaches out of the house
 GLOWS = {'BackFire': ((1.0, .24, .035), 6.0), 'BackEmber': ((1.0, .13, .02), 1.8), 'BackFlame': ((1.0, .62, .26), 26.0)}
 L, W, H = 620, 230, 262
 DARK, IRON, NICKEL, TIN, BRASS = (.022, .021, .022), (.040, .038, .037), (.86, .84, .78), (.42, .41, .39), (1, .70, .32)
