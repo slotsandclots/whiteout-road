@@ -20,7 +20,8 @@ Written December 23 2026 by the Claude threads that worked on the game, for Code
 - **Noble has approved no cutscene, no person and no room as finished.** Section 4 lists everything Noble did say.
 - Most acted scenes have never been seen in Unreal, only in rough previews.
 - **Story and dialogue are open again.** On December 23, 00:34, Noble wrote: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either", and a minute later: "Maybe we gotta rewrite everything." **The new direction, Noble's words, 00:46: "A strong winter storm comes upon us. The cause is the return of a Cthulhu-like figure. The endings basically merge or at least heavily hint at this."** Noble added: "Yeah keep the people at the heart of it. Abandoning/saving them should be meaningful" (00:49) and "Yeah no walking dead. Just people entranced or mind controlled by the sleeper. The storm may be linked to that." (00:57). So: no undead, but living people entranced by the sleeper. The scenes are still being written (draft: https://claude.ai/artifact/BA2hbGyeywEZhgsxooLTR5, Noble can open it). **Proposed, not approved, not work to start:** pictures of the figure, entranced people, one shared scene that most endings lead to, new timing for the acted scenes. The build and the story pages in this repository still hold the old story. **Ask Noble for the current text before staging anything new, endings above all.** **Spoken lines may change, and with them the timing of acted scenes: don't lock scenes to the present wording.** Sets, characters and cameras are not expected to change. The endings, and scenes built on the counting story, will.
-- The GitHub repository was **public** when this was written. Read section 13 before you commit any mesh.
+- **Voices belong to Codex too.** Noble, December 23, 01:51: "Yes Codex rakes over voicing too." The question asked about voices and sound together, so Claude reads this as including sound; Noble named only voicing.
+- **The GitHub repository is public, and Noble is keeping it so** ("Whiteout road still public", the same message; Claude's reading). Everything you push, on any branch, is visible to everybody at once, and deleting it later does not take it back. **Never push anything made from Epic's City Sample or MetaHumans**, the Fab packs, `_blender`, `_voices` or `Content\Characters`. Section 13 has the list.
 
 ### Where to begin
 
@@ -167,7 +168,7 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 2. Is the camera direction right? One calm and one frightening scene were to be shown; not done.
 3. Do the acted Hospital and Funeral intros move into our own modelled rooms? The Hospital one is built, the Funeral one is not.
 4. Supplies on the car (PR 32): keep or drop.
-5. Who carries on with voices and sound? They are not on Noble's transfer list.
+5. Does "voicing" include sound? Claude reads it so (section 1).
 6. The gory scene with Walt: still wanted? Never started.
 7. Several opening characters (Priya, Gus, Holt, Lucille, Sam, Agnes, Joss, Tove, Conrad, June, Father Emil) are Claude's inventions, never confirmed.
 
@@ -291,7 +292,7 @@ The method: export a City Sample face and body, reshape by position only in Blen
 - Snow stays out of rooms only where a `dry` box says so.
 - Water, ice, breath, smoke and puffs are simple shapes and materials made in code. Breath fog was never built.
 
-### Voices and sound (not on the transfer list)
+### Voices and sound (yours too, see section 1)
 Voice files are plain WAVs under `Content/Audio`, read straight from the folder; an id is made from the words of the line, so a changed line loses its recording. Recorder: Qwen3-TTS on the PC, one heavy job. How to make one, cast one and get it into the game: `docs/handover/voices.md`. Sound cues hang on words of spoken lines (`data/sound.json`, `docs/sound.md`): changing event text can break them, and `validate.js` finds that. Prepared but not recorded: `scene.json`, the whole Wreck in the way Noble called "better". Five more CC0 recordings are approved but not downloaded (end of `docs/pc-queue.md`).
 
 ## 7. Asset workflows
@@ -408,7 +409,7 @@ Most visible first. Each page in `docs/handover/` has its own full list.
 - Free Fab clothes, Megascans: use in the game, don't redistribute.
 - Our own vehicles, props, rooms and trees contain no bought or downloaded parts and may be in git.
 - Sound recordings: CC0. Voices: Qwen3-TTS, Apache 2.0; no voice copies a real person.
-- Full list: `THIRD_PARTY.md`. The repository was public on December 23, so a wrong commit is published at once.
+- Full list: `THIRD_PARTY.md`. The repository is public, so a wrong commit is published at once, on any branch. Before each push look at `git diff --stat origin/<branch>` for `.fbx`, `.uasset`, `.blend` and textures of people.
 - Nothing has been bought. Ask Noble before paying or downloading.
 
 ## 14. The PC: what to be careful about
