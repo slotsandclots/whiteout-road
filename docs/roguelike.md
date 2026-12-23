@@ -12,6 +12,8 @@ hunger with no sleep, a death the day before, broken trust; up for a warm camp, 
 they talk: the tune, then slow words, then no cold. Take somebody aside and ask if they are cold; at 2 or more they say yes. Two answers
 cannot be trusted: Vivian lies, and whoever wears the dry coat feels nothing.
 
+Nobody goes from 2 or more to 0 in one dawn, so there is always one evening on which it can be heard. The first night of somebody you let in costs them nothing.
+
 At 0 they get up in the night and walk to the sea. Whoever is awake can call them back: with what matters to them (`matters` in `companions.json`,
 and in an opening's `crew` where the job is another one), by name if they trust you, with the bell, or by force. You learn what matters by asking.
 A person at 0 who is still in the car at the harbor is the bad ending.
@@ -19,7 +21,13 @@ A person at 0 who is still in the car at the harbor is the bad ending.
 ## Who you leave
 
 After the seats are filled you decide what the others get (food, blankets, half of the baby monitor) and what you tell them. They have hold too.
-Without blankets some freeze the first night. The rest may find you, be found, reach the ferry, or stand on the ice at the end.
+Without blankets some freeze the first night. The scene has its own words when seats stay empty (`introFree`, `truthTextFree`) and when only one person stands there (`...One`).
+Only somebody who was in the car when you promised to come back can hold it against you. The rest may find you, be found, reach the ferry, or stand on the ice at the end.
+
+## Saying things again
+
+A text that comes back every day is a list of texts, said with `turn(key, list)`: one after the other, the last one from then on. An empty list at the end means
+it is not said again. Used for the weather, scavenging, the cook, seats at camp, the storm, the sled and the monitor.
 
 ## Six people
 

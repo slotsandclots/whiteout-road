@@ -1079,7 +1079,7 @@ TSharedRef<SWidget> SWRHud::BuildMenu()
 	return Panel(
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("WHITEOUT ROAD"), 38, FLinearColor::White, TEXT("Light"), false)]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 18)[Text(TEXT("Three days to the ferry at Port Ansel. How does it start?"), 15, ColDim, TEXT("Italic"), false)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 18)[Text(TEXT("Five nights to the ferry at Port Ansel. How does it start?"), 15, ColDim, TEXT("Italic"), false)]
 		+ SVerticalBox::Slot().AutoHeight()[Columns]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 16, 0, 0)[Foot],
 		FMargin(36, 26), FLinearColor(0.f, 0.004f, 0.01f, 0.82f));
