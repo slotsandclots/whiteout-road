@@ -21,7 +21,10 @@ A person at 0 who is still in the car at the harbor is the bad ending.
 After the seats are filled you decide what the others get (food, blankets, half of the baby monitor) and what you tell them. They have hold too.
 Without blankets some freeze the first night. The rest may find you, be found, reach the ferry, or stand on the ice at the end.
 
-## Six people
+## Seventeen people
+
+One power each (`power` in `hold`), used while they are in the car, well enough and hold is on. New lines, costs and numbers sit in `hold` under the
+name of the power. `tonight` in the state is what has been done for this one night.
 
 | Who | Power | Cost |
 |---|---|---|
@@ -31,11 +34,23 @@ Without blankets some freeze the first night. The rest may find you, be found, r
 | Dale | finds the tracks of people you left | worn out by it |
 | Irene | an equal meal helps everybody hold on | gives some of hers away on half rations |
 | Vivian | calms the people you leave | always says she is cold |
+| Priya | goes out after whoever walked off last night, and may bring them back | hours, worn out; on a loud night without a light she goes outside |
+| Gus | mends the heat: any camp is warm for a night | hours, worn out |
+| Holt | knows an army road to a place yours does not reach | lower hold each time |
+| Lucille | drives while the others sleep | medicine, and lower hold |
+| Sam | talks to the people you left: they hold on | worn out; sick if already worn out. The CB radio does it for free |
+| Agnes | puts one person to sleep: no slipping, no walking off | medicine; they are worn out and cannot watch |
+| Joss | knows places that are on no map | fuel and hours, and there may be nothing |
+| Tove | drives over the ice: less fuel, fewer hours | somebody trusts you less, and the ice may crack |
+| Conrad | talks everybody round, every other day | they trust him and not you, unless he trusts you |
+| June | sees in the dark: looking at a stop is free, camps are safer | on a loud night with no light and nobody awake she runs, and you look for her |
+| Emil | a death does not pull at the others | it pulls twice at him |
 
 ## Strange finds
 
-Eight, `strange` in `config.json` `items`; you keep three. Everybody starts with one. `found` is said in the opening, `later` at a stop. The baby monitor
+Twenty, `strange` in `config.json` `items`; you keep three. Everybody starts with one. `found` is said in the opening, `later` at a stop. The baby monitor
 turns up only in the opening (`openingOnly`), because that is when you can leave half of it with somebody.
+The later twelve: harbor chart, flare gun, camp heater, jar of water, handcuffs, rope, snow globe, photo album, weathervane, CB radio, wallets, plank from the old dock.
 
 ## The map
 
