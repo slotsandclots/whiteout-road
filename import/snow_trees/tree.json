@@ -1,0 +1,19 @@
+{
+ "folder": "/Game/Vehicles/SnowTrees",
+ "trees": [
+  "SM_Pine_A",
+  "SM_Pine_B",
+  "SM_Pine_Slim",
+  "SM_Pine_Young",
+  "SM_Pine_Dead"
+ ],
+ "pictures": [
+  "Conifer",
+  "ConiferFar"
+ ],
+ "sizes": [
+  1,
+  0.55,
+  0.16
+ ]
+}

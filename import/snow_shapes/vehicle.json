@@ -1,0 +1,34 @@
+{
+ "folder": "/Game/Vehicles/SnowShapes",
+ "meshes": [
+  "SM_Fence_Buried",
+  "SM_Sign_Buried",
+  "SM_Marker_Buried",
+  "SM_Drift_A",
+  "SM_Drift_B",
+  "SM_Drift_Tail",
+  "SM_Drift_TailS",
+  "SM_Cap_Roof_1",
+  "SM_Cap_Roof_2",
+  "SM_Cap_Roof_3",
+  "SM_Cap_Hood_1",
+  "SM_Cap_Hood_2",
+  "SM_Cap_Hood_3",
+  "SM_Snow_Front",
+  "SM_Snow_Arch",
+  "SM_Bank_A",
+  "SM_Bank_B",
+  "SM_Plow_Edge"
+ ],
+ "paint": [
+  0.64,
+  0.36,
+  0.012
+ ],
+ "gamesnow": true,
+ "sets": {
+  "BuriedFence": 1,
+  "BuriedSign": 1,
+  "BuriedPost": 1
+ }
+}
