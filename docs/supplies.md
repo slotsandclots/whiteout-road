@@ -22,18 +22,25 @@ between screens. The rules are not touched: `WRSupplies.cpp` only reads the stoc
 - `cars`: for each car, a `real` (realistic model) and a `low` (block car) layout. An area is `x` (back and front,
   cm from the car's middle, + is forwards), `y` (its width) and `z` (the height of the surface things stand on).
   `rails: true` draws two roof rails under it. `like` sends the openings' own cars to one of the four layouts.
-- `"on": false` switches it all off.
+- `own`: the same two areas for the vehicles we modelled ourselves. Their heights were measured on our models (snow
+  included). They count only when that model is on this machine; otherwise the stand-in gets the layout under `cars`.
 
-`node tools/supplies/check.js` checks every car and both looks for counts from 0 to past each cap: everything stays
+**It is off at first.** Switch it on with F8, Pace, "Supplies on the car"; it shows from the next page on.
+
+`node tools/supplies/check.js` checks every car in each of its looks for counts from 0 to past each cap: everything stays
 inside its area, nothing overlaps, and no unit moves when the counts change. `--svg <folder>` writes a top and side
 view of each car.
 
 ## To check on the PC
 
-The heights of the realistic models' roofs and boots are measured guesses (the meshes are not in the repository).
+**Never compiled in Unreal and never seen.** The objects are plain coloured boxes and cylinders, stand-ins for real
+models of cans, bottles and tins. The switch should stay off until those exist or Noble likes it as it is.
+
+The snowplow, ambulance, hearse and snowcat are measured. The heights of the minivan's, the pickup's and the cruiser's
+roofs and boots are guesses (City Sample meshes are not in the repository).
 On the first run, look at the car at the roadside, at camp and in the high shot behind it while driving:
 
 - Do the cans sit on the roof, not in it or floating above it? Change that car's `real` `rack` `z`.
 - The minivan's and the cruiser's boots are inside a closed body: the bottles and tins show only through the glass.
   If they cannot be seen, put those kinds on the rack too (`"area": "rack"`) or raise the boot's `z`.
-- The pickup's and the snowplow's loads stand on their beds.
+- The pickup's load stands on its bed, the snowplow's on the salt behind the cab, the other three carry all of it on the roof.

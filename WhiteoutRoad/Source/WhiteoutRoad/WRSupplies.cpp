@@ -19,6 +19,8 @@ void AWRDirector::ClearSupplies()
 void AWRDirector::UpdateSupplies()
 {
 	if (!Game || !CarRoot) { return; }
+	// off until each car has been looked at with its load (the debug menu, F8)
+	if (Tune(TEXT("supplies.show"), 0.f) < 0.5f) { if (SupplyParts.Num()) { ClearSupplies(); } return; }
 	if (!bSuppliesLoaded)
 	{
 		bSuppliesLoaded = true;
@@ -28,7 +30,7 @@ void AWRDirector::UpdateSupplies()
 			SuppliesData = FWRJ();
 		}
 	}
-	if (!SuppliesData.IsObj() || !SuppliesData[TEXT("on")].B() || !Game->HasCar()) { ClearSupplies(); return; }
+	if (!SuppliesData.IsObj() || !Game->HasCar()) { ClearSupplies(); return; }
 
 	// rebuilt only when the car or a count changes
 	const FString CarId = Game->GetCarId();
@@ -47,7 +49,13 @@ void AWRDirector::UpdateSupplies()
 	const FWRJ& Car = SuppliesData[TEXT("cars")][Shape];
 	// the block car and the realistic one take turns on screen (ShowRealScene): each gets its own copy, on its own parent
 	BuildSupplyArea(CarRoot, Car[TEXT("low")]);
-	if (RealCar) { BuildSupplyArea(RealCar, Car[TEXT("real")]); }
+	if (RealCar)
+	{
+		// a vehicle of our own has its own measured place for the load; while it is not on this machine a ready-made one stands in for it and has lost its "else" (InitRealWreck)
+		const FWRJ& Own = SuppliesData[TEXT("own")][CarId];
+		const bool bOurs = Own.IsObj() && WreckArt[TEXT("vehicles")][CarId].Has(TEXT("else"));
+		BuildSupplyArea(RealCar, bOurs ? Own : Car[TEXT("real")]);
+	}
 
 	bCaptureParts = bWasParts; bCaptureSeq = bWasSeq;
 }
@@ -71,11 +79,11 @@ void AWRDirector::BuildSupplyArea(USceneComponent* Parent, const FWRJ& Areas)
 		if (!A.IsObj()) { continue; }
 		const float SX = (float)K[TEXT("size")][0].N(), SY = (float)K[TEXT("size")][1].N(), SZ = (float)K[TEXT("size")][2].N();
 		if (SX <= 0.f || SY <= 0.f || SZ <= 0.f) { continue; }
-		const int32 Layers = FMath::Max(1, K[TEXT("layers")].I());
+		const int32 High = FMath::Max(1, K[TEXT("layers")].I());
 		const int32 Max = FMath::Max(0, K[TEXT("max")].I());
 		const float AreaY = (float)A[TEXT("y")].N(), AreaZ = (float)A[TEXT("z")].N();
 		const int32 Cols = FMath::Max(1, FMath::FloorToInt((AreaY + Gap) / (SY + Gap)));
-		const int32 PerLayer = FMath::DivideAndRoundUp(FMath::Max(1, Max), Layers);
+		const int32 PerLayer = FMath::DivideAndRoundUp(FMath::Max(1, Max), High);
 		const int32 Rows = FMath::DivideAndRoundUp(PerLayer, Cols);
 		const float* Was = Cursor.Find(AreaId);
 		const float X0 = Was ? *Was : (float)A[TEXT("x")][0].N();

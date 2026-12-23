@@ -10,6 +10,7 @@ const data = rd('supplies.json'); const config = rd('config.json');
 const cars = new Set(config.cars.map(c => c.id));
 for (const f of fs.readdirSync(dir).filter(f => /^opening_.*\.json$/.test(f))) for (const c of rd(f).cars || []) cars.add(c.id);
 const problems = [];
+for (const c of Object.keys(data.own)) if (!cars.has(c)) problems.push(`own: there is no car ${c}`);
 const resources = config.resources.map(r => r.id);
 for (const r of resources) if (!data.kinds[r]) problems.push(`resource ${r} has no kind`);
 for (const k of Object.keys(data.kinds)) { if (!data.order.includes(k)) problems.push(`kind ${k} is not in order`); if (!resources.includes(k)) problems.push(`kind ${k} is not a resource`); }
@@ -17,7 +18,7 @@ const EPS = 0.01;
 const inside = (o, a) => o.x - o.sx / 2 >= a.x[0] - EPS && o.x + o.sx / 2 <= a.x[1] + EPS && Math.abs(o.y) + o.sy / 2 <= a.y / 2 + EPS;
 const overlap = (p, q) => Math.abs(p.x - q.x) < (p.sx + q.sx) / 2 - EPS && Math.abs(p.y - q.y) < (p.sy + q.sy) / 2 - EPS && p.z < q.z + q.sz - EPS && q.z < p.z + p.sz - EPS;
 let checked = 0;
-for (const car of cars) for (const look of ['real', 'low']) {
+for (const car of cars) for (const look of data.own[car] ? ['real', 'low', 'own'] : ['real', 'low']) {
   const areas = areaOf(data, car, look); if (!areas) { problems.push(`${car}/${look}: no areas`); continue; }
   const full = {}; for (const k of data.order) full[k] = data.kinds[k].max;
   const place = {}; layout(data, areas, full).forEach(o => (place[o.kind + o.i] = o));
@@ -33,15 +34,15 @@ for (const car of cars) for (const look of ['real', 'low']) {
   }
 }
 const uniq = [...new Set(problems)];
-console.log(`supplies: ${cars.size} cars x 2 looks, ${checked} layouts checked, ${uniq.length} problems`);
+console.log(`supplies: ${cars.size} cars, 2 or 3 looks each, ${checked} layouts checked, ${uniq.length} problems`);
 uniq.slice(0, 30).forEach(p => console.log('  ' + p));
 
 const svgAt = process.argv.indexOf('--svg');
 if (svgAt > 0) {
   const out = process.argv[svgAt + 1]; fs.mkdirSync(out, { recursive: true });
   const col = c => `rgb(${c.map(v => Math.round(255 * Math.min(1, Math.pow(v, 1 / 2.2)))).join(',')})`;
-  for (const car of ['minivan', 'pickup', 'cruiser', 'snowplow']) for (const look of ['real', 'low']) {
-    const areas = areaOf(data, car, look); const full = {}; for (const k of data.order) full[k] = data.kinds[k].max;
+  for (const car of ['minivan', 'pickup', 'cruiser', 'snowplow', 'ambulance', 'hearse', 'snowcat']) for (const look of ['real', 'low', 'own']) {
+    const areas = areaOf(data, car, look); if (!areas) continue; const full = {}; for (const k of data.order) full[k] = data.kinds[k].max;
     const half = {}; for (const k of data.order) half[k] = Math.ceil(data.kinds[k].max / 3);
     const draw = (counts, oy) => {
       let s = ''; const S = 1.2; const X = x => 400 - x * S;

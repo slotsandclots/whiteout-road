@@ -6,7 +6,9 @@
 // So the top layer and the front of a block empty first, and a count of n shows units 0..n-1.
 'use strict';
 
+// look: 'low' the block car, 'real' the ready-made model, 'own' our own model (only the cars that have one)
 function areaOf(data, carId, look) {
+  if (look === 'own') return data.own[carId] || null;
   const id = data.cars[carId] ? carId : (data.like[carId] || 'minivan');
   return (data.cars[id] || {})[look] || null;
 }

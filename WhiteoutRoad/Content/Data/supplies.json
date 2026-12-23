@@ -1,6 +1,5 @@
 {
- "note": "What the car carries, shown on it: one object a unit, up to max of each kind. The rules are not touched. Changing this file needs CopyData.bat and a restart, not a build. The format is explained in docs/supplies.md.",
- "on": true,
+ "note": "What the car carries, shown on it: one object a unit, up to max of each kind. The rules are not touched. Shown only with the switch \"Supplies on the car\" in the debug menu (F8). Changing this file needs CopyData.bat and a restart, not a build. The format is explained in docs/supplies.md.",
  "kinds": {
   "fuel":  { "area": "rack", "shape": "box",      "size": [34, 15, 42], "color": [0.50, 0.05, 0.03], "max": 8,  "layers": 1 },
   "scrap": { "area": "rack", "shape": "box",      "size": [24, 20, 12], "color": [0.30, 0.29, 0.27], "max": 6,  "layers": 2 },
@@ -11,6 +10,12 @@
  "order": ["fuel", "scrap", "water", "food", "med"],
  "gap": 2,
  "rails": [0.06, 0.06, 0.07],
+ "own": {
+  "snowplow":  { "rack": { "x": [90, 200],    "y": 180, "z": 246 },                "boot": { "x": [40, 88],    "y": 180, "z": 246 } },
+  "ambulance": { "rack": { "x": [-250, -140], "y": 130, "z": 281, "rails": true }, "boot": { "x": [-130, -85], "y": 130, "z": 281 } },
+  "hearse":    { "rack": { "x": [-230, -120], "y": 110, "z": 181, "rails": true }, "boot": { "x": [-112, -65], "y": 110, "z": 181 } },
+  "snowcat":   { "rack": { "x": [-60, 50],    "y": 130, "z": 277, "rails": true }, "boot": { "x": [55, 102],   "y": 130, "z": 277 } }
+ },
  "like": {
   "hatchback": "minivan", "estate": "minivan", "minibus": "minivan", "ambulance": "minivan", "suv": "minivan",
   "sedan": "minivan", "hearse": "minivan", "snowcat": "pickup"
