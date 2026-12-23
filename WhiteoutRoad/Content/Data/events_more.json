@@ -9703,7 +9703,8 @@
   "if": {
    "camp": [
     "fire"
-   ]
+   ],
+   "noItem": "dog"
   },
   "weight": 4,
   "actor": null,
@@ -11737,7 +11738,7 @@
    "@holt Corporal Holt. I thought you were my unit. They'll be back for the barrier. It's signed for.",
    "@other|random How long has he been standing there?",
    "@alone How long have you been standing here?",
-   "@holt Two nights. They all went quiet, and then they just walked. I hid in the truck. I didn't try to stop them."
+   "@holt Two nights. They all left. I hid in the truck."
   ],
   "see": "A soldier stands at a striped barrier with nothing on either side of it. The barrier would be easy to drive around.",
   "choices": [

@@ -5099,7 +5099,22 @@
     "text": [
       "@you Engines. Two of them. They're turning in.",
       "@other|random|you Doors. That's four of them. No, five.",
-      "@raider Evening! Don't get up."
+      {
+        "if": {
+          "maxWatch": 0
+        },
+        "text": [
+          "@raider Evening! Don't get up."
+        ]
+      },
+      {
+        "if": {
+          "minWatch": 1
+        },
+        "text": [
+          "@other|random|you They're still up by the road. They haven't seen the car."
+        ]
+      }
     ],
     "see": "Engines. Two sets of headlights turn off the road and come slowly toward where you are sleeping. Doors open before the vehicles have stopped. Four people, maybe five, and they are not hurrying.",
     "choices": [
@@ -6126,7 +6141,8 @@
           }
         ],
         "requires": {
-          "skill": "medic"
+          "skill": "medic",
+          "noActorSkill": "medic"
         },
         "keepActor": true
       },

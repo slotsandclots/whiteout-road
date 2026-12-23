@@ -44,7 +44,7 @@ effect  { op, who?, res?, n?, item?, flag?, kind?, line?, name?, text?, ending? 
 
 Every object type uses a fixed set of keys, so each maps to one struct.
 
-- Conditions (`if`, `requires`): `skill`, `flaw`, `noFlaw`, `scavSkill`, `scavFlaw`, `noScavFlaw`, `actorFlaw`, `noActorFlaw`, `item`, `res`, `minScav`, `minCompanions`, `maxCompanions`, `minWatch`, `maxWatch`, `camp`, `weather`, `moraleMax`, `flag`, `noFlag`, `nodeType`, `ledgerMax`, and the per-person `bondMin`, `bondMax`, `pflagMin`.
+- Conditions (`if`, `requires`): `skill`, `flaw`, `noFlaw`, `scavSkill`, `scavFlaw`, `noScavFlaw`, `actorFlaw`, `noActorFlaw`, `noActorSkill`, `item`, `res`, `minScav`, `minCompanions`, `maxCompanions`, `minWatch`, `maxWatch`, `camp`, `weather`, `moraleMax`, `flag`, `noFlag`, `nodeType`, `ledgerMax`, and the per-person `bondMin`, `bondMax`, `pflagMin`.
 - Selectors (`who`, `actor`): `actor`, `other`, `random`, `player`, `all`, `everyone`, `guard`, `watcher`, `lowBond`, `highBond`, `flaw:x`, `skill:x`, `scavFlaw:x`, `id:x`. `a|b` means the first that resolves.
 - Effect ops: `res`, `loseHalf`, `fuelToCost`, `item`, `bond`, `morale`, `hurt`, `heal`, `tired`, `hunger`, `kill`, `ledger`, `ledgerAmend`, `flag`, `pflag`, `car`, `fail`.
 - Text tokens: `{actor}`, `{other}`, `{random}`, `{medic}`, `{dead}`, `{place}`, `{day}`, `{names}`, and the grammar tokens `{s}`, `{es}`, `{ies}`, `{is}`, `{has}`, `{they}`, `{their}`, `{them}`, which switch to second person when the actor is the player.

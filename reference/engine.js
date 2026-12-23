@@ -206,6 +206,7 @@ class Game {
         case 'noScavFlaw': ok = !this.hasFlaw(v, scav); break;
         case 'actorFlaw': ok = !!ctx.actor && this.P(ctx.actor).flaw === v; break;
         case 'noActorFlaw': ok = !ctx.actor || this.P(ctx.actor).flaw !== v; break;
+        case 'noActorSkill': ok = !ctx.actor || this.P(ctx.actor).skill !== v; break; // nobody is woken to treat themselves
         case 'item': ok = !!S.items[v]; break;
         case 'noItem': ok = !S.items[v]; break;
         case 'res': ok = Object.entries(v).every(([r, n]) => S.res[r] >= n); break;
