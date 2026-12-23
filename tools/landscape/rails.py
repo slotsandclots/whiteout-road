@@ -1,5 +1,5 @@
 """What stands along the road. X runs along it, the road is on -Y, y = 0 is the side of the rail that a car would touch.
-SM_Rail_A/_B (3.81 m, B older), _Long (7.62 m), _End, _Bent, _Torn, _Hanging, _Buried; SM_RailPost; SM_CablePosts (old wooden posts with a cable, 4.8 m); SM_Jersey, SM_Jersey_Tipped; SM_Stake (snow stake), SM_Stake_Bent; SM_Reflector (round, on a post), SM_Delineator"""
+SM_Rail_A/_B (3.81 m, B older), _Long (7.62 m), _End, _Bent, _Torn, _Hanging, _Buried; SM_CablePosts (old wooden posts with a cable, 4.8 m); SM_Jersey, SM_Jersey_Tipped; SM_Stake (snow stake), SM_Stake_Bent; SM_Reflector (round, on a post), SM_Delineator"""
 from land import *
 Zc = .55; W = 3.81
 _z = np.array([-.156, -.138, -.105, -.070, -.030, 0, .030, .070, .105, .138, .156]); _y = np.array([.060, .030, .004, .006, .070, .083, .070, .006, .004, .030, .060])        # seen from the end: two waves
