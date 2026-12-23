@@ -1113,6 +1113,12 @@
  },
  {
   "id": "s_cells",
+  "notAt": [
+   "The Funeral Home",
+   "Swim Center",
+   "The Bowling Alley",
+   "St. Brendan's Thrift Shop"
+  ],
   "deck": "stop",
   "title": "One cell locked",
   "stage": "town_street",
@@ -1335,6 +1341,10 @@
  },
  {
   "id": "s_vet",
+  "notAt": [
+   "The Funeral Home",
+   "The Bowling Alley"
+  ],
   "deck": "stop",
   "title": "The animal clinic",
   "stage": "town_street",
@@ -2804,6 +2814,11 @@
  },
  {
   "id": "s_keys",
+  "notAt": [
+   "Milepost 19 Rest Area",
+   "The Car Wash",
+   "The Drive-In"
+  ],
   "deck": "stop",
   "title": "Forty sets of keys",
   "stage": "roadside",
@@ -3523,6 +3538,10 @@
  },
  {
   "id": "s_pawn",
+  "notAt": [
+   "St. Brendan's Thrift Shop",
+   "The Funeral Home"
+  ],
   "deck": "stop",
   "title": "Something that matters",
   "stage": "town_street",
@@ -3992,6 +4011,12 @@
  },
  {
   "id": "s_vault",
+  "notAt": [
+   "The Funeral Home",
+   "The Bowling Alley",
+   "St. Brendan's Thrift Shop",
+   "Swim Center"
+  ],
   "deck": "stop",
   "title": "The vault",
   "stage": "town_street",

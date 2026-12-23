@@ -177,6 +177,9 @@
   },
   {
     "id": "s_convoy",
+    "notAt": [
+      "The Car Wash"
+    ],
     "deck": "stop",
     "title": "The convoy",
     "stage": "roadside",
@@ -340,6 +343,11 @@
   },
   {
     "id": "s_semi",
+    "notAt": [
+      "The Car Wash",
+      "The Drive-In",
+      "Gus's Tire and Tow"
+    ],
     "deck": "stop",
     "title": "Jackknifed",
     "stage": "roadside",
@@ -750,6 +758,10 @@
   },
   {
     "id": "s_market",
+    "notAt": [
+      "The Funeral Home",
+      "Swim Center"
+    ],
     "deck": "stop",
     "title": "The market",
     "stage": "town_street",
@@ -1007,6 +1019,12 @@
   },
   {
     "id": "s_school",
+    "notAt": [
+      "The Funeral Home",
+      "Swim Center",
+      "The Bowling Alley",
+      "St. Brendan's Thrift Shop"
+    ],
     "deck": "stop",
     "title": "The shelter",
     "stage": "town_street",
@@ -9640,12 +9658,12 @@
     "actor": null,
     "text": [
       "@you There's nothing. I've been through every bag twice.",
-      "@other|random There's {dead}. We never buried them.",
-      "@alone And there's {dead}. I never buried them.",
-      "@you I know. I put the blanket on.",
+      "@other|random We can't just leave them like that. Under a blanket.",
+      "@alone And there's the blanket.",
+      "@you {dead}. I know. I put the blanket on.",
       "@other|random Say something, then. Somebody has to say it, and it's your car."
     ],
-    "see": "There is no food. Not too little: none. {dead} is lying under a blanket beside the car, where they died in the night. Nobody has suggested a grave yet. Nobody is looking at anybody else. You realise that everyone is waiting to see what you will say.",
+    "see": "There is no food. Not too little: none. {dead} is lying under a blanket, where they died in the night. Nobody has suggested a grave yet. Nobody is looking at anybody else. You realise that everyone is waiting to see what you will say.",
     "choices": [
       {
         "id": "bury",
@@ -12167,8 +12185,54 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@you Can I talk to you for a minute?",
-      "@actor Sure. What is it?"
+      {
+        "if": {
+          "dayMax": 1
+        },
+        "text": [
+          "@you Can I talk to you for a minute?",
+          "@actor Sure. What is it?"
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 2,
+          "dayMax": 2
+        },
+        "text": [
+          "@you Come over here a second. Let's not wake anybody.",
+          "@actor What's wrong?"
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 3,
+          "dayMax": 3
+        },
+        "text": [
+          "@you You're still up.",
+          "@actor So are you. What's on your mind?"
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 4,
+          "dayMax": 4
+        },
+        "text": [
+          "@you Sit with me for a minute.",
+          "@actor Okay. I'm sitting. What is it?"
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 5
+        },
+        "text": [
+          "@you I wanted to check on you.",
+          "@actor Me? Why me?"
+        ]
+      }
     ],
     "see": "You and {actor}, a little way from the others, at the edge of the light.",
     "choices": [
