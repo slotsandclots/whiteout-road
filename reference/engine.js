@@ -25,9 +25,9 @@ function crewOf(data, opening) {
 
 // The map of this run: every stop is one of the places that can stand there, and the roads between them are one of the
 // shapes. Draws from its own numbers, never from the run's. Ids, days, fuel and positions stay those of the stop.
-function mapOf(map, r) {
+function mapOf(map, r, open) {
   const draw = list => list[Math.floor(r() * list.length)];
-  if (map.gen) return madeMap(map, r, draw);
+  if (map.gen) return madeMap({ ...map, places: map.places.filter(p => open('place', p.id)) }, r, draw);
   const edges = map.shapes ? draw([map.edges, ...map.shapes]) : map.edges;
   return { ...map, edges, nodes: map.nodes.map(n => (n.places ? { ...n, ...draw([{}, ...n.places]) } : n)) };
 }
@@ -97,9 +97,9 @@ function allBuilt(data) {
   return out;
 }
 // the ones this run can meet. No part is used twice in a run while others are left
-function builtEvents(data, r) {
+function builtEvents(data, r, open) {
   const P = data.parts; if (!P || !data.config.hold.on) return []; const out = []; const used = {};
-  const draw = (k, ok) => { const u = used[k] = used[k] || []; let l = P[k].filter(ok); const f = l.filter(x => !u.includes(x.id)); if (f.length) l = f; const x = l[Math.floor(r() * l.length)]; u.push(x.id); return x; };
+  const draw = (k, ok) => { const u = used[k] = used[k] || []; let l = P[k].filter(x => open(k, x.id) && ok(x)); const f = l.filter(x => !u.includes(x.id)); if (f.length) l = f; const x = l[Math.floor(r() * l.length)]; u.push(x.id); return x; };
   for (const deck of ['road', 'night']) for (let i = 0; i < P.perRun[deck]; i++) {
     const where = draw('where', x => x.deck === deck); const who = draw('who', x => fits(x, where)); const secret = draw('secret', x => fits(x, who)); const want = draw('want', x => fits(x, secret, who, where));
     const back = after => { const l = backsOf(P, secret, want, after); return l[Math.floor(r() * l.length)]; };
@@ -109,17 +109,21 @@ function builtEvents(data, r) {
   return out;
 }
 
+// what the profile has not opened yet (Profile.kept) stays out of this run: "place:harlow_farm_road", "find:book", "who:bride"
+const openIn = kept => (kind, id) => !kept || !kept.locked.includes(`${kind}:${id}`);
+
 class Game {
   // recent: what the profile knows of earlier runs (Profile.recent). Events seen lately come up less, and those that lead to an
   // ending not seen yet come up more. Without it every event keeps its own weight
-  constructor(data, seed, openingId, recent) {
+  // kept: what the profile has opened, and the pages of 1911 it has (Profile.kept). Without it everything is open, and no page is known
+  constructor(data, seed, openingId, recent, kept) {
     // the run plays with one opening and that opening's crew; everything below reads this.D
     const opening = data.openings[openingId || 'wreck'];
     if (!opening) throw new Error('unknown opening ' + openingId);
     this.all = data;
-    this.seed = (seed >>> 0) || 1; this.recent = recent || null;
-    this.D = { ...data, opening, crew: crewOf(data, opening), map: mapOf(data.map, mulberry32((this.seed ^ 0x2C7B91A3) >>> 0)) };
-    this.D.events = [...data.events, ...builtEvents(data, mulberry32((this.seed ^ 0x3F1D88E5) >>> 0))];
+    this.seed = (seed >>> 0) || 1; this.recent = recent || null; this.known = kept ? kept.pages : []; const open = this.open = openIn(kept);
+    this.D = { ...data, opening, crew: crewOf(data, opening), map: mapOf(data.map, mulberry32((this.seed ^ 0x2C7B91A3) >>> 0), open) };
+    this.D.events = [...data.events.filter(e => open('event', e.id)), ...builtEvents(data, mulberry32((this.seed ^ 0x3F1D88E5) >>> 0), open)];
     // everybody this run knows: the crew of the opening, and one person from another one who can be met on the road
     this.guest = this.drawGuest(); this.D.companions = this.guest ? [...this.D.crew, this.guest] : this.D.crew;
     data = this.D;
@@ -136,7 +140,8 @@ class Game {
       oneOver: null, overWhere: '', leftOver: null, signs: [], signDay: 0, asideDay: 0, counted: false, gateAt: 0, fates: {}, doubted: [],
       // hold, and the strange finds
       uses: {}, offered: {}, offer: [], said: {}, wear: null, book: [], monitor: null, rider: null, tape: 0, candle: false, grief: 0, checked: 0, fetched: 0, walked: [], frozen: [],
-      gave: { food: false, blankets: false, told: '', kept: false }, closedDay: 0, closed: null, mealSaid: false, walk: null
+      gave: { food: false, blankets: false, told: '', kept: false }, closedDay: 0, closed: null, mealSaid: false, walk: null, talked: false, call: null, returned: [],
+      pages: [], pageDays: this.drawPageDays(), pageDay: 0, woken: 0 // 1911: found in this run, the days with an old road, and the last day you took it
     };
     this.S.people.player = this.newPerson({ id: 'player', short: 'you', name: 'You', skill: null, flaw: null });
     for (const comp of data.companions) this.S.people[comp.id] = this.newPerson(comp);
@@ -154,13 +159,19 @@ class Game {
   drawGuest() {
     const crew = this.D.crew; const has = (c, id) => (c.refuses || []).includes(id); const F = this.D.config.fresh;
     const pool = this.D.config.guest.people.map(g => ({ ...this.all.openings[g.from].crew.find(c => c.id === g.id), ...g }))
-      .filter(g => !crew.some(c => c.id === g.id || has(g, c.id) || has(c, g.id)));
+      .filter(g => this.open('guest', g.id) && !crew.some(c => c.id === g.id || has(g, c.id) || has(c, g.id)));
     if (!pool.length) return null;
     const ago = id => (this.recent ? this.recent.ago['g_' + id] : 0);
     const ws = pool.map(g => (!this.recent ? 1 : ago(g.id) === undefined ? F.never : ago(g.id) < F.after.length ? F.after[ago(g.id)] : 1));
     let t = ws.reduce((a, b) => a + b, 0) * mulberry32((this.seed ^ 0x71A9C34D) >>> 0)();
     for (let i = 0; i < pool.length; i++) { t -= ws[i]; if (t < 0) return pool[i]; }
     return pool[pool.length - 1];
+  }
+  // the days on which there is an old road (names1911.json). Draws from its own numbers, never from the run's
+  drawPageDays() {
+    const N = this.D.names1911; const r = mulberry32((this.seed ^ 0x19110109) >>> 0); const left = N.days.slice(); const out = [];
+    while (left.length && out.length < N.perRun) out.push(left.splice(Math.floor(r() * left.length), 1)[0]);
+    return out;
   }
   newPerson(c) {
     const st = this.D.config.start;
@@ -270,7 +281,10 @@ class Game {
         case 'coatFree': ok = (!!S.items.coat && !S.wear) === v; break;
         case 'uses': ok = Object.entries(v).every(([it, n]) => S.items[it] && (S.uses[it] || 0) >= n); break;
         case 'anyHoldMax': ok = this.comps().some(id => this.P(id).hold <= v); break;
+        case 'iceMin': ok = this.onIce().length >= v; break; // people of yours who are out on the ice at the end
+        case 'iceMax': ok = this.onIce().length <= v; break;
         case 'walkedMin': ok = S.walked.length >= v; break;
+        case 'allPages': ok = (this.pagesKnown().length === this.D.names1911.pages.length) === v; break; // every name of 1911, from this run and the ones before it
         case 'pflagMin': ok = !!ctx.person && Object.entries(v).every(([f, n]) => (ctx.person.flags[f] || 0) >= n); break;
         default: throw new Error('unknown condition ' + k);
       }
@@ -356,6 +370,8 @@ class Game {
     if (whole && whole[1] === 'home') return this.say(((ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).matters) || this.D.config.hold.matters).tell, ctx); // what they would come back for
     if (whole && whole[1] === 'answers') return [...this.helped().flatMap(h => this.say(h.says, ctx)), ...this.comps().map(id => `@${id} ${this.P(id).name}.`)]; // whoever you helped, then everybody in the car, say their own names
     if (whole && whole[1] === 'roll') return this.S.ledger.map(l => (this.D.companions.some(c => c.name === l.name) ? l.name : (this.D.ending.helpers.find(h => h.ledger === l.name || h.lost === l.name) || {}).person)).filter(Boolean).map(n => `# ${n}.`); // everybody in the ledger who has a name, as silent text
+    if (whole && whole[1] === 'letter') { const l = this.D.names1911.pages.find(q => q.event === this.S.seen[this.S.seen.length - 1]); return [...l.letter, l.names.join('. ') + '.'].map(t => '# ' + t); } // the page this event is about
+    if (whole) { const d = this.dawnLines(whole[1], ctx); if (d) return d; }
     if (from) return this.say(from[whole[1]], { ...ctx, own: from === ctx.secret ? ctx.actor : ctx.left });
     if (text.startsWith('# ')) return ['# ' + this.fmt(text.slice(2), ctx)];
     if (text[0] !== '@') return [this.fmt(text, ctx)];
@@ -371,6 +387,7 @@ class Game {
       case 'alone': return this.comps().length ? null : 'player';
       case 'us': return this.comps().length && ctx.actor !== 'player' ? 'player' : null; // said to somebody: never by a player on their own
       case 'met': return ctx.voice ? this.speaker(ctx.voice, ctx) : mate(ctx.left);
+      case 'own': return ctx.own && S.people[ctx.own] ? ctx.own : null; // whoever it is about, wherever they are
       case 'self': return ctx.actor === 'player' ? 'player' : null;
       case 'actor': case 'other': case 'random': case 'left': return mate(ctx[name]);
       case 'clash': return mate(this.clash(ctx.left));
@@ -392,7 +409,7 @@ class Game {
 
   // ---------- effects ----------
   applyFx(fx, ctx) {
-    const S = this.S; const notes = []; const c = this.D.config;
+    const S = this.S; const notes = []; const c = this.D.config; const c1911 = this.D.names1911;
     const label = r => this.cfg('resources', r).label.toLowerCase();
     for (const f of fx || []) {
       const who = f.who ? this.resolve(f.who, ctx).filter(id => this.P(id).alive || f.op === 'join') : [];
@@ -435,7 +452,7 @@ class Game {
         // the road behind you: a mark is written when you do something that can come back, and closed when it does
         case 'mark': S.flags[f.id] = true; if (!S.marks.some(m => m.id === f.id)) S.marks.push({ id: f.id, day: S.day, text: this.fmt(f.text, ctx), came: null }); break;
         case 'came': { const m = S.marks.find(x => x.id === (f.id || ctx.mark)); if (m) m.came = this.fmt(f.text, ctx); break; }
-        case 'gone': for (const id of who) this.gone(id, this.fmt(f.line, ctx), notes); break;
+        case 'gone': for (const id of who) { this.gone(id, this.fmt(f.line, ctx), notes); if (f.sea) S.walked.push(id); } break; // sea: they went the way the called go
         case 'putOut': for (const id of who) this.putOut(id, this.fmt(f.line, ctx), notes); break;
         case 'join': for (const id of who) this.join(id, notes); break;
         case 'leave': for (const id of who) if (!S.party.includes(id)) { if (!S.behind.includes(id)) S.behind.push(id); S.heard = id; if (!S.ledger.some(l => l.name === this.P(id).name)) S.ledger.push({ name: this.P(id).name, line: this.fmt(this.comp(id).ledgerLeft, ctx) }); } break; // met on the road, and not taken along: they can still find you
@@ -443,6 +460,7 @@ class Game {
         case 'stay': S.stayed = true; break;
         case 'offLedger': { const name = this.fmt(f.name, ctx); S.ledger = S.ledger.filter(l => l.name !== name); break; }
         case 'next': S.next = f.event; break; // another event follows this one at once
+        case 'page': if (!this.pagesKnown().includes(f.page)) { S.pages.push(f.page); notes.push(`Page ${this.pagesKnown().length} of ${c1911.pages.length}. You keep it between runs`); } break;
         case 'fail': S.over = f.ending; break;
         default: throw new Error('unknown op ' + f.op);
       }
@@ -485,7 +503,7 @@ class Game {
   seatsIn() { return this.S.car.seats + (this.S.items.sled ? 1 : 0); }
   // said again as the run goes on, but never the same way twice until the last one
   turn(key, list) { const n = this.S.said[key] || 0; this.S.said[key] = n + 1; return list[Math.min(n, list.length - 1)]; }
-  drawFind() { const pool = this.D.config.items.filter(i => i.strange && !this.S.offered[i.id] && !(i.openingOnly && this.S.day)); return pool.length ? pool[Math.floor(this.snow() * pool.length)].id : null; }
+  drawFind() { const pool = this.D.config.items.filter(i => i.strange && this.open('find', i.id) && !this.S.offered[i.id] && !(i.openingOnly && this.S.day)); return pool.length ? pool[Math.floor(this.snow() * pool.length)].id : null; }
   drop(it) {
     const S = this.S; delete S.items[it]; delete S.uses[it];
     if (it === 'coat') S.wear = null; if (it === 'monitor') S.monitor = null; if (it === 'book') S.book = []; if (it === 'sled') S.rider = null;
@@ -631,7 +649,7 @@ class Game {
     // what would bring them back is one of these; the others are what somebody else would come back for
     let say = []; const mine = this.comp(id).matters;
     if (mine) {
-      const rest = this.all.companions.filter(c => c.matters && c.id !== id).map(c => c.id); say = [id];
+      const rest = this.D.companions.filter(c => c.matters && c.id !== id).map(c => c.id); say = [id];
       while (say.length < 3 && rest.length) say.push(rest.splice(Math.floor(this.snow() * rest.length), 1)[0]);
       for (let i = say.length - 1; i > 0; i--) { const j = Math.floor(this.snow() * (i + 1)); [say[i], say[j]] = [say[j], say[i]]; }
     }
@@ -640,13 +658,13 @@ class Game {
   lose(id, notes) { const S = this.S; this.gone(id, this.fmt(this.H.walk.line, { actor: id }), notes); S.walked.push(id); S.morale = Math.max(this.D.config.morale.min, S.morale - 1); }
   walkScreen(paras, then) {
     const S = this.S; const W = this.H.walk; const w = S.walk; const id = w.id; const p = this.P(id); const choices = [];
-    for (const x of w.say) choices.push({ id: 'say_' + x, label: this.all.companions.find(c => c.id === x).matters.label, hint: x === id && p.flags.knows ? this.fmt(W.told, { actor: id }) : '' });
+    for (const x of w.say) choices.push({ id: 'say_' + x, label: this.comp(x).matters.label, hint: x === id && p.flags.knows ? this.fmt(W.told, { actor: id }) : '' });
     if (!this.comp(id).matters) choices.push({ id: 'name', label: this.fmt(W.name, { actor: id }), hint: 'It only helps if they trust you.' });
     if (S.items.bell) choices.push({ id: 'bell', label: this.fmt(W.bell.label, { vars: { n: S.uses.bell } }), hint: W.bell.hint });
     choices.push({ id: 'grab', label: W.grab.label, hint: W.grab.hint }, { id: 'let', label: W.let.label });
     this.show({ type: 'scene', title: this.fmt(W.title, { actor: id }), stage: 'campfire', cine: 'scene', paras, choices }, ch => {
       const about = this.about(id); const end = (lines, notes) => { S.walk = null; this.cont({ title: this.fmt(W.title, { actor: id }), stage: 'campfire', cine: 'scene', paras: lines, ...(notes && notes.length ? { notes } : {}) }, then); };
-      const back = (hold, bond, lines) => { p.hold = hold; p.tired = true; p.tiredNight = true; end(lines, this.applyFx([{ op: 'bond', who: 'actor', n: bond }], { actor: id })); };
+      const back = (hold, bond, lines) => { p.hold = hold; p.tired = true; p.tiredNight = true; S.woken += 1; end(lines, this.applyFx([{ op: 'bond', who: 'actor', n: bond }], { actor: id })); };
       if (ch === 'let') { const n = []; this.lose(id, n); return end(this.say(W.let.text, about), n); }
       if (ch === 'bell') { S.flags.marked = true; this.applyFx([{ op: 'use', item: 'bell' }], {}); return back(2, 0, this.say(W.bell.text, about)); }
       if (ch === 'grab') { if (this.snow() < W.grab.chance) return back(1, -1, this.say(W.grab.text, about)); const n = []; this.lose(id, n); return end(this.say(W.grab.lost, about), n); }
@@ -667,6 +685,18 @@ class Game {
     if (S.monitor !== id) { const p = this.P(this.H.power.track); p.tired = true; p.tiredNight = true; }
     this.runEvent(this.event('x_found'), {}, () => (S.over ? this.endFail() : this.road([])), []);
   }
+  // ---------- 1911: some days there is an old road, with one of Cora Dahl's pages at the end of it (names1911.json, events_1911.json).
+  // The pages come in order, one a day at the most, and stay with the profile when the run is over
+  pagesKnown() { return this.D.names1911.pages.map(p => p.id).filter(id => this.known.includes(id) || this.S.pages.includes(id)); }
+  oldRoad(choices) {
+    const S = this.S; const N = this.D.names1911; const n = this.pagesKnown().length;
+    if (!N.on || n === N.pages.length || S.pageDay === S.day || !S.pageDays.includes(S.day)) return;
+    choices.push({ id: 'old_road', label: `${N.label}: ${N.fuel} fuel${this.D.config.clock.on ? ', ' + this.hoursText(N.hours) : ''}`, hint: n ? N.more : N.first, ...(S.res.fuel < N.fuel ? { locked: true } : {}) });
+  }
+  takeOldRoad() {
+    const S = this.S; const N = this.D.names1911; const known = this.pagesKnown(); S.pageDay = S.day; S.res.fuel -= N.fuel; S.hours -= N.hours;
+    this.runEvent(this.event(N.pages.find(p => !known.includes(p.id)).event), {}, () => (S.over ? this.endFail() : this.road([])), []);
+  }
   // ---------- something about the place itself, now and then, before anybody starts to search it
   twist(ids) {
     const S = this.S; const live = ids.filter(id => id === 'player' || S.party.includes(id)); if (!this.H.on || !live.length || this.snow() >= this.H.twist) return this.scavenge(ids);
@@ -674,14 +704,14 @@ class Game {
     this.runEvent(ev, { scav: live }, () => (S.over ? this.endFail() : this.scavenge(ids)), []);
   }
   // the last page: what became of everybody you left, lost or put out. `there`: somebody was at the harbor to see it
-  holdTruth(ledger, there) {
+  holdTruth(ledger, there, aboard) {
     const S = this.S; const E = this.H.end; const add = (id, line) => { const e = ledger.find(l => l.name === this.P(id).name); if (e) e.line += ' ' + line; else ledger.push({ name: this.P(id).name, line }); };
     for (const id of S.frozen) { add(id, E.frozen); if (S.gave.kept) add(id, E.kept); }
     for (const id of S.doubted) if (this.P(id).flags.putHold !== undefined && !S.party.includes(id)) add(id, this.P(id).flags.putHold > 0 ? E.wronged : E.right);
     if (there) for (const id of S.behind) add(id, this.P(id).hold > 0 ? E.ferry : E.ice);
     if (there) for (const id of S.walked) add(id, E.ice);
-    if (there && S.oneOver && !ledger.some(l => l.name === this.P(S.oneOver).name)) add(S.oneOver, E.aboard);
-    if (there) for (const id of this.comps()) if (id !== S.oneOver && this.isOver(id)) add(id, E.aboard);
+    if (aboard && S.oneOver && !ledger.some(l => l.name === this.P(S.oneOver).name)) add(S.oneOver, E.aboard);
+    if (aboard) for (const id of this.comps()) if (id !== S.oneOver && this.isOver(id)) add(id, E.aboard);
     return ledger;
   }
   // the Sleeper has them, and they are in your car
@@ -723,8 +753,12 @@ class Game {
   outs() { return this.D.companions.filter(c => this.S.doubted.includes(c.id) || this.P(c.id).flags.putOut).length; }
   // whoever you took aside at some point, kept, and who trusts you, the closest first
   kept() { return this.comps().filter(id => this.P(id).flags.aside && this.P(id).bond >= 1).sort((a, b) => this.P(b).bond - this.P(a).bond); }
-  truth(ledger, there) {
-    if (this.H.on) return this.holdTruth(ledger, there);
+  // whoever of these is really there to answer: not somebody the Sleeper has
+  clear(ctx) { return this.H.on ? { ...ctx, other: this.comps().find(id => id !== ctx.actor && !this.isOver(id)) || null } : ctx; }
+  // a real person who was put out or named, and never taken back
+  wronged() { const S = this.S; return S.doubted.filter(id => (this.H.on ? this.P(id).hold > 0 && this.P(id).flags.putHold !== 0 : id !== S.oneOver)); }
+  truth(ledger, there, aboard = there) {
+    if (this.H.on) return this.holdTruth(ledger, there, aboard);
     const S = this.S; const O = this.D.ending.over;
     for (const id of S.doubted) if (id !== S.oneOver) ledger.push({ name: this.P(id).name, line: this.fmt(O.real, { actor: id }) });
     const over = S.oneOver || S.leftOver; // or somebody who came back like that and was turned away
@@ -1077,8 +1111,8 @@ class Game {
       const cost = this.legCost(n); const shut = S.closed === n.id;
       return { id: n.id, label: `${this.roadLabel(n, all)}: ${cost} fuel${clock.on ? ', ' + this.hoursText(this.legHours(n)) : ''}`, hint: ((S.flags.radio ? n.hint : '') + (cost > S.res.fuel ? ' You do not have the fuel to get there.' : '') + (shut ? (this.pw('drive') ? ' The storm is sitting on it. ' + this.fmt(this.H.closed.through, { actor: this.H.power.drive }) : ' The storm is sitting on it.') : '')).trim(), ...(shut && !this.pw('drive') ? { locked: true } : {}) };
     });
-    if (this.H.on) this.fetchable(choices);
-    this.show({ type: 'scene', title: `Day ${S.day}: the road`, stage: 'car_interior', paras: [...paras, ...this.line('whereNext', this.about(null, { fuel: S.res.fuel })), ...this.hoursLine()], choices, map: true }, id => (id.startsWith('fetch_') ? this.fetch(id.slice(6)) : this.travel(this.node(id))));
+    if (this.H.on) { this.fetchable(choices); this.oldRoad(choices); }
+    this.show({ type: 'scene', title: `Day ${S.day}: the road`, stage: 'car_interior', paras: [...paras, ...this.line('whereNext', this.about(null, { fuel: S.res.fuel })), ...this.hoursLine()], choices, map: true }, id => (id === 'old_road' ? this.takeOldRoad() : id.startsWith('fetch_') ? this.fetch(id.slice(6)) : this.travel(this.node(id))));
   }
   travel(n, shown) {
     const S = this.S; const cost = shown === undefined ? this.legCost(n) : shown; const hours = this.legHours(n);
@@ -1175,7 +1209,8 @@ class Game {
     for (const ch of ev.choices) {
       const ok = this.test(ch.requires, ctx);
       if (!ok && ch.hideIfLocked) continue;
-      let hint = !ok || !ch.hint ? '' : (typeof ch.hint === 'string' ? ch.hint : this.sayText(ch.hint, ctx));
+      const lctx = ch.actor ? { ...ctx, actor: this.resolve(ch.actor, ctx)[0] || ctx.actor } : ctx;
+      let hint = !ok || !ch.hint ? '' : (typeof ch.hint === 'string' ? ch.hint : this.sayText(ch.hint, lctx));
       if (!ok) {
         const r = ch.requires;
         if (r.scavSkill) hint = `Needs a ${this.cfg('skills', r.scavSkill).label} among the scavengers.`;
@@ -1186,7 +1221,6 @@ class Game {
         else if (r.freeSeat) hint = 'Every seat is taken.';
         if (r.res && !this.test({ res: r.res }, ctx)) hint = (hint + ' Needs ' + Object.entries(r.res).map(([k, n]) => `${n} ${this.cfg('resources', k).label.toLowerCase()}`).join(' and ') + '.').trim();
       }
-      const lctx = ch.actor ? { ...ctx, actor: this.resolve(ch.actor, ctx)[0] || ctx.actor } : ctx;
       choices.push({ id: ch.id, label: skillLabel(ch.requires) + (typeof ch.label === 'string' ? this.fmt(ch.label, lctx) : this.sayText(ch.label, lctx)), locked: !ok, hint });
     }
     this.show({ type: 'scene', title: ev.title, stage: ev.stage, lead: (lead || []).length, paras: [...(lead || []), ...this.say(ev.text, ctx), ...this.say(opener, ctx)], ...(because ? { because } : {}), choices }, id => {
@@ -1401,13 +1435,14 @@ class Game {
   summary() {
     const S = this.S;
     return { opening: this.D.opening.id, seed: this.seed, result: this.screen.result, day: S.day, place: this.node().name,
-      alive: this.comps().map(id => this.P(id).short), ledger: S.ledger.length, fever: S.fever, emptyTank: S.seen.includes('x_empty_tank'), events: S.seen.slice() };
+      alive: this.comps().map(id => this.P(id).short), ledger: S.ledger.length, fever: S.fever, emptyTank: S.seen.includes('x_empty_tank'), events: S.seen.slice(),
+      walked: S.walked.length, woken: S.woken, pages: S.pages.slice() };
   }
   ledgerOut() { return this.S.ledger.map(l => ({ name: l.name, line: l.line })); }
   comeIn(said) { const S = this.S; const a = this.D.ending.arrival; return [...this.say(a.open, said), ...this.sayBoth(S.car.arrival || a.car[S.car.id], a.condition[S.carCond], said)]; }
   // the last count: how many are you? Whoever you name stays on the dock, and says the same whoever they are
   // First what somebody already has you down for (gate.first), one question at a time; then the count, with what you have earned (gate.more)
-  gate(lead) {
+  gate(lead, again) {
     const S = this.S; const a = this.D.ending.arrival; const g = a.gate; const said = { ...this.about(), names: this.names(this.comps()) };
     if (!S.counted) { S.counted = true; S.gateAt = 0; lead = this.comeIn(said); }
     const show = (paras, choices, then) => this.show({ type: 'scene', title: 'Port Ansel', stage: a.stage, paras, choices }, then);
@@ -1420,10 +1455,13 @@ class Game {
       });
     }
     const more = g.more.filter(c => this.test(c.if, {})); const comps = this.comps(); const alone = !comps.length;
-    show([...lead, ...this.say(alone ? g.askAlone : g.ask, this.about())], [{ id: 'gate_all', label: alone ? g.allAlone : g.all, hint: alone ? undefined : g.allHint },
-      ...comps.map(id => ({ id: 'gate_' + id, label: this.fmt(g.one, { actor: id }), hint: this.test(g.twice.if, {}) ? g.twice.hint : g.oneHint })), ...more.map(asChoice)], id => {
+    const talk = this.H.on && !S.talked ? comps.filter(id => !this.saysCold(id)) : []; // whoever does not say yes
+    show([...lead, ...this.say(again ? g.again : alone ? g.askAlone : g.ask, this.about())], [{ id: 'gate_all', label: alone ? g.allAlone : g.all, hint: alone ? undefined : g.allHint },
+      ...comps.map(id => ({ id: 'gate_' + id, label: this.fmt(g.one, { actor: id }), hint: this.test(g.twice.if, {}) ? g.twice.hint : g.oneHint })), ...talk.map(id => ({ id: 'talk_' + id, label: this.fmt(g.talk.label, { actor: id }), hint: g.talk.hint })), ...more.map(asChoice)], id => {
+      if (id.startsWith('talk_')) return this.gateTalk(id.slice(5));
       const c = more.find(x => x.id === id); if (c) this.applyFx(c.fx, {});
       if (S.over) return this.endFail();
+      if (S.flags.callThem) return this.callIce();
       if (id === 'gate_all') S.flags.saidAll = true;
       if (c || id === 'gate_all') return this.endArrival();
       const who = id.slice(5); const paras = this.say(g.wait, this.about(who)); this.gone(who, this.fmt(g.line, { actor: who })); S.doubted.push(who); if (this.H.on) this.P(who).flags.putHold = this.P(who).hold; if (!this.isOver(who)) S.flags.leftAtGate = true;
@@ -1432,6 +1470,97 @@ class Game {
       this.cont({ title: 'Port Ansel', stage: a.stage, cine: 'scene', paras }, this.endArrival);
     });
   }
+  // one last try to reach somebody before the ferry leaves. If it does not work, they walk
+  gateTalk(id) {
+    const S = this.S; const T = this.D.ending.arrival.gate.talk; const p = this.P(id); const title = T.title; S.talked = true;
+    if (p.hold >= 2) return this.gate(this.say(S.wear === id ? T.coat : T.fine, this.about(id)), true); // there was nothing wrong with them
+    this.callOne(id, title, T.tries, this.say(T.text, this.about(id)), (back, paras) => {
+      if (back) { p.hold = 3; this.applyFx([{ op: 'bond', who: 'actor', n: 1 }], { actor: id }); } else { this.gone(id, T.line); S.walked.push(id); }
+      S.oneOver = this.comps().find(x => this.P(x).hold <= 0) || null;
+      this.cont({ title, stage: this.D.ending.arrival.stage, cine: 'scene', paras }, () => this.gate([], true));
+    });
+  }
+
+  // ---------- the dawn (ending.json, dawn and call): every ending meets it, from another place
+  // people of yours who are out on the ice, and those you left who got to the ferry by themselves
+  onIce() {
+    const S = this.S; if (!this.H.on) return [];
+    return [...new Set([...S.walked, ...S.behind.filter(id => this.P(id).hold <= 0), ...S.doubted.filter(id => !S.party.includes(id) && this.P(id).flags.putHold <= 0)])];
+  }
+  onBoat() { return this.H.on ? this.S.behind.filter(id => this.P(id).hold > 0) : []; }
+  // did you leave them with something, or with the truth? It is what they remember
+  leftWell(id) { const g = this.S.gave; return this.left.includes(id) && g.told !== 'lie' && (g.food || g.blankets || this.S.monitor === id || g.told === 'truth'); }
+  // a token that stands for lines of the dawn; null if it is not one
+  dawnLines(key, ctx) {
+    const S = this.S; const E = this.D.ending; const W = E.dawn; const each = (ids, f) => ids.flatMap((id, i) => this.say(f(W.people[id] || {}, id, i), { ...this.about(id), own: id }));
+    switch (key) {
+      case 'iceSeen': return each(this.onIce().slice(0, W.seen), q => q.seen);
+      case 'iceMet': return each(this.onIce().slice(0, W.met), q => q.ice);
+      case 'boat': return each(this.onBoat().slice(0, W.boat), (q, id, i) => (this.P(id).flags.putOut ? W.putOut[i % W.putOut.length] : this.left.includes(id) && S.gave.told === 'lie' ? W.lied[i % W.lied.length] : this.leftWell(id) ? q.kind : q.cold));
+      case 'riseFar': return this.say(W.far[this.seed % W.far.length], ctx);
+      case 'riseNear': return this.say(W.near[this.seed % W.near.length], ctx);
+      case 'cold': { // what each of them says when the marshal asks
+        const C = E.arrival.gate.cold; const n = {};
+        return this.comps().flatMap(id => { const k = this.saysCold(id) ? 'cold' : S.wear === id ? 'coat' : this.P(id).hold > 0 ? 'unsure' : 'no'; n[k] = (n[k] || 0) + 1; return this.say(C[k][(this.seed + n[k]) % C[k].length], this.about(id)); });
+      }
+      case 'callers': return this.helped().slice(0, 2).flatMap(h => this.say(h.says, ctx));
+      default: return W.views[key] ? this.say(W.views[key], ctx) : null;
+    }
+  }
+  // you call one person: with what matters to them, by name, or with the bell. then(did they turn around, what was said)
+  callOne(id, title, tries, lead, then) {
+    const S = this.S; let say = [];
+    if (this.comp(id).matters) { // one of these is theirs
+      const rest = this.D.companions.filter(c => c.matters && c.id !== id).map(c => c.id); say = [id];
+      while (say.length < 3 && rest.length) say.push(rest.splice(Math.floor(this.snow() * rest.length), 1)[0]);
+      for (let i = say.length - 1; i > 0; i--) { const j = Math.floor(this.snow() * (i + 1)); [say[i], say[j]] = [say[j], say[i]]; }
+    }
+    S.walk = { id, say, left: tries, tries }; this.callScreen(title, lead, then);
+  }
+  callScreen(title, paras, then) {
+    const S = this.S; const E = this.D.ending; const C = E.call; const W = this.H.walk; const w = S.walk; const id = w.id; const p = this.P(id); const own = { ...this.about(id), own: id }; const mine = this.comp(id).matters;
+    const choices = w.say.map(x => ({ id: 'say_' + x, label: this.comp(x).matters.label, hint: x === id && p.flags.knows ? this.fmt(W.told, { actor: id }) : '' }));
+    if (!mine) choices.push({ id: 'name', label: this.fmt(W.name, { actor: id }), hint: 'It only helps if they trust you.' });
+    if (S.items.bell) choices.push({ id: 'bell', label: this.fmt(W.bell.label, { vars: { n: S.uses.bell } }), hint: C.bellHint });
+    this.show({ type: 'scene', title, stage: E.arrival.stage, cine: 'scene', paras, choices }, ch => {
+      const back = lines => { S.walk = null; then(true, this.say(lines, own)); };
+      if (ch === 'bell') { this.applyFx([{ op: 'use', item: 'bell' }], {}); return back(this.turn('callBell', C.bell)); }
+      const right = ch === 'say_' + id; const trust = p.bond >= 1 || (right && p.bond >= 0 && (S.party.includes(id) || S.walked.includes(id) || this.leftWell(id)));
+      if ((right || ch === 'name') && (trust || this.snow() < (right ? W.doubt : W.nameChance))) return back(right && (E.dawn.people[id] || {}).back ? E.dawn.people[id].back : this.turn('callBack', C.back));
+      w.left -= 1; if (!right) w.say = w.say.filter(x => 'say_' + x !== ch);
+      const said = this.say(this.turn(right || ch === 'name' ? 'callNotYou' : 'callWrong', right || ch === 'name' ? C.notYou : C.wrong), own);
+      if (w.left > 0) return this.callScreen(title, said, then);
+      S.walk = null; then(false, [...said, ...this.say(C.lost, own)]);
+    });
+  }
+  // whoever the Sleeper has in your car does not take the ferry. Said before they are gone; the last ones are the first you call
+  followOut() {
+    const S = this.S; const E = this.D.ending; const L = E.call.leave; const over = this.H.on ? this.comps().filter(id => this.P(id).hold <= 0) : [];
+    return over.flatMap((id, i) => { const said = this.say(L[i % L.length], this.about(id)); this.gone(id, E.arrival.gate.talk.line); S.walked.unshift(id); S.oneOver = null; return said; });
+  }
+  // you let the ferry go and call the people you lost, one by one. Whoever trusts you in the car stays and helps
+  callIce() {
+    const S = this.S; const C = this.D.ending.call; const lead = this.followOut(); const best = this.resolve('highBond', {})[0]; const friend = best && this.P(best).bond >= 2 && !this.isOver(best) ? best : null;
+    S.call = { ids: this.onIce().slice(0, C.most), at: 0, friend }; this.callNext([...lead, ...this.say(C.open, this.about(friend || undefined))]);
+  }
+  callNext(lead) {
+    const S = this.S; const C = this.D.ending.call; const c = S.call; const id = c.ids[c.at];
+    if (!id) return this.callEnd(lead);
+    this.callOne(id, C.title, C.tries + (c.friend ? C.friendTries : 0) + (this.P(id).flags.knows ? 1 : 0), [...lead, ...this.say(C.hail, this.about(id)), ...this.say((this.D.ending.dawn.people[id] || {}).ice, { ...this.about(id), own: id })], (back, lines) => {
+      if (back) {
+        S.returned.push(id); S.walked = S.walked.filter(x => x !== id); S.behind = S.behind.filter(x => x !== id); S.doubted = S.doubted.filter(x => x !== id);
+        const e = S.ledger.find(l => l.name === this.P(id).name); if (e) e.line += ' ' + C.line; else S.ledger.push({ name: this.P(id).name, line: C.line });
+      }
+      c.at += 1; this.callNext(lines);
+    });
+  }
+  // whoever knows every name of 1911 goes on with those. If not: it needs them there. Half of yours have to turn, and there have to be enough of you shouting for the rest to hear
+  callEnd(lead) {
+    const S = this.S; const C = this.D.ending.call; const c = S.call; const n = S.returned.length;
+    S.over = this.test({ allPages: true }, {}) ? 'the_names' : !n ? 'the_ice' : n * 2 >= c.ids.length && n + this.helped().length + (c.friend ? 1 : 0) >= C.voices ? 'it_sleeps' : 'by_name';
+    this.cont({ title: C.title, stage: this.D.ending.arrival.stage, cine: 'scene', paras: lead }, this.endFail);
+  }
+
   endArrival() {
     const S = this.S; const E = this.D.ending; const a = E.arrival; S.phase = 'ending';
     if (this.H.on && !S.counted) S.oneOver = this.comps().find(id => this.P(id).hold <= 0) || null; // the Sleeper has somebody in your car
@@ -1447,9 +1576,10 @@ class Game {
       const came = this.helped(); S.ledger = S.ledger.filter(l => !came.some(h => h.ledger === l.name));
       for (const h of came) { const m = S.marks.find(x => x.id === h.flag); if (m && !m.came) m.came = E.helpersCame; }
     } else paras.push(...this.say(a.close, said));
-    if (S.doubted.some(id => (this.H.on ? this.P(id).hold > 0 && this.P(id).flags.putHold !== 0 : id !== S.oneOver))) S.flags.oneShort = true; // a real person was put out or named, and never taken back
+    if (this.wronged().length) S.flags.oneShort = true;
     const bad = E.bad.find(b => this.test(b.if, {}));
     const kept = this.kept(); if (!bad && kept.length) paras.push(...this.say(a.glove, { ...said, ...this.about(kept[0]), names }));
+    if (!bad) paras.push(...this.say(a.dawn, said));
     const epilogues = bad && bad.replacesEpilogues ? [] : comps.filter(id => !this.isOver(id)).map(id => {
       const c = this.D.companions.find(x => x.id === id);
       const ep = c.epilogues.find(e => this.test(e.if, { person: this.P(id) }));
@@ -1457,7 +1587,7 @@ class Game {
     });
     const ledger = this.truth(this.ledgerOut(), true);
     const player = bad && bad.replacesPlayer ? null : this.sayText(E.player.find(p => this.test(p.if, {})).text, said);
-    this.show({ type: 'ending', result: bad ? bad.id : 'arrived', title: bad ? bad.title : 'Port Ansel', stage: a.stage, paras, bad: bad ? this.say(bad.text, bad.id === 'save_a_seat' ? { ...this.about(S.oneOver), names } : said) : null,
+    this.show({ type: 'ending', result: bad ? bad.id : 'arrived', title: bad ? bad.title : 'Port Ansel', stage: a.stage, paras, bad: bad ? this.say(bad.text, this.clear({ ...(['save_a_seat', 'one_over'].includes(bad.id) ? { ...this.about(S.oneOver), names } : said), own: bad.id === 'one_short' ? this.wronged()[0] : undefined })) : null,
       ledgerTitle: E.ledger.title, ledgerIntro: this.sayText(S.ledger.length || S.oneOver ? E.ledger.intro : E.ledger.empty), ledger, epilogues, player, road: this.roadOut(bad && bad.why, bad && bad.id === 'save_a_seat' ? S.oneOver : null), seed: this.seed, choices: [] }, null);
   }
   secretEnd(id) { const f = this.P(id).flags; const s = this.comp(id).secret; const b = this.P(id).bond; return s && f.kept && b >= 0 ? s.kept : (s && f.told && b <= 0 ? s.told : ''); }
@@ -1467,7 +1597,7 @@ class Game {
   // you held the bridge and the car went on without you: they arrive, you do not
   endStayed() {
     const S = this.S; const E = this.D.ending; const x = E.stayed; const comps = this.comps(); const names = this.names(comps);
-    const ledger = this.ledgerOut(); ledger.push({ name: 'You', line: this.fmt(x.line, { names }) }); this.truth(ledger, true);
+    const ledger = this.ledgerOut(); ledger.push({ name: 'You', line: this.fmt(x.line, { names }) }); this.truth(ledger, true, false); // you were not on the ferry to see who left it
     // each has their own line; those who had stopped trusting you share a list, and no line is used twice
     let low = 0; const epilogues = comps.map(id => { const c = this.comp(id);
       if (this.isOver(id)) return { name: c.name, id: id + '_over', text: this.sayText(x.over, this.about(id)) };
@@ -1479,18 +1609,20 @@ class Game {
   endFail() {
     const S = this.S; const E = this.D.ending; const f = E.fail[S.over]; S.phase = 'ending';
     const best = this.resolve('highBond', {})[0];
-    const ctx = { names: best ? this.P(best).short : 'nobody' };
+    const back = S.returned[0]; const ctx = { names: best ? this.P(best).short : 'nobody', ...(back ? { own: back, vars: { returned: this.P(back).short } } : {}) };
+    const paras = this.say(f.text, { ...this.about(best), ...ctx }); if (f.ferry) this.followOut();
     const ledger = this.ledgerOut();
     if (f.others) for (const id of this.comps()) ledger.push({ name: this.P(id).name, line: this.fmt(f.others, ctx) }); // they were in the car
-    ledger.push({ name: 'You', line: S.fates[S.over] || this.fmt(f.line, ctx) }); this.truth(ledger);
+    ledger.push({ name: 'You', line: S.fates[S.over] || this.fmt(f.line, ctx) }); this.truth(ledger, !!f.there, false);
+    if (f.wakes && this.H.on) for (const id of this.onIce()) { const e = ledger.find(l => l.name === this.P(id).name); if (e) e.line += ' ' + f.wakes; } // it lets go of them
     if (f.after) ledger.push({ name: 'You', line: f.after });
-    this.show({ type: 'ending', result: S.over, title: f.title, stage: f.stage, paras: this.say(f.text, { ...this.about(best), ...ctx }), bad: null,
-      ledgerTitle: E.ledger.title, ledgerIntro: this.sayText(E.ledger.intro), ledger, epilogues: f.ferry ? this.comps().map(id => ({ name: this.P(id).name, id: id + '_ferry', text: this.sayText(f.ferry, {}) })) : [], player: null, road: this.roadOut(f.why), seed: this.seed, choices: [] }, null);
+    this.show({ type: 'ending', result: S.over, title: f.title, stage: f.stage, paras, bad: null,
+      ledgerTitle: E.ledger.title, ledgerIntro: this.sayText(E.ledger.intro), ledger, epilogues: f.ferry ? this.comps().map(id => ({ name: this.P(id).name, id: id + '_ferry', text: this.sayText(S.call && S.call.friend === id ? E.call.stayed : f.ferry, {}) })) : [], player: null, road: this.roadOut(f.why), seed: this.seed, choices: [] }, null);
   }
 }
 
 function loadData(dir) {
   const fs = require('fs'); const rd = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
-  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: [...rd('events'), ...['events_more', 'events_call'].flatMap(n => (fs.existsSync(`${dir}/${n}.json`) ? rd(n) : []))], parts: fs.existsSync(`${dir}/parts.json`) ? rd('parts') : null, ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks') };
+  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: [...rd('events'), ...['events_more', 'events_call', 'events_1911'].flatMap(n => (fs.existsSync(`${dir}/${n}.json`) ? rd(n) : []))], parts: fs.existsSync(`${dir}/parts.json`) ? rd('parts') : null, ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks'), names1911: rd('names1911') };
 }
 module.exports = { Game, loadData, allBuilt };

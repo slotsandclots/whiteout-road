@@ -16,7 +16,7 @@ Nobody goes from 2 or more to 0 in one dawn, so there is always one evening on w
 
 At 0 they get up in the night and walk to the sea. Whoever is awake can call them back: with what matters to them (`matters` in `companions.json`,
 and in an opening's `crew` where the job is another one), by name if they trust you, with the bell, or by force. You learn what matters by asking.
-A person at 0 who is still in the car at the harbor is the bad ending.
+A person at 0 who is still in the car at the harbor is the bad ending, unless you reach them on the dock. How every run ends: "The dawn" in `docs/choices.md`.
 
 ## Who you leave
 
@@ -48,6 +48,23 @@ turns up only in the opening (`openingOnly`), because that is when you can leave
 ## The map
 
 `map.gen`: stops per day, taken from `places`, never the same place twice in a run. Roads never cross. The storm may close one of today's roads, never all.
+
+## What carries over between runs
+
+`data/unlocks.json`, `pools`: twelve unlocks that add a find, two places, a stranger, somebody to meet or an event to what a run can draw from. They
+make runs more varied, never easier. Everything that is not in a pool is there from the first run. `when` counts what happened over all runs (`COUNTERS` in
+`reference/profile.js`), `after` opens it after so many runs in any case. Old saves open what their totals have already earned. A replayed seed, and a
+run without a profile, has everything open; the pages of 1911 you have are still known when a seed is replayed. Items are written `kind:id`, with kind `event`, `place`, `find`, `guest`, `who`, `want`, `secret`, `where`, `goods` or `catch`.
+
+## 1911
+
+On two days of a run (`perRun`, from `days`) the road screen has one more choice: an old road, for 1 gas and 2 hours. At its end is the next of eight pages by Cora
+Dahl, who was fourteen and deaf when the town of Ansel walked out onto the ice on January 9, 1911. The pages come in order, one a day at the most, and stay with
+the profile however the run ends. Together they tell what the Sleeper is and what the tune is: the town's own voices. Each page has five names. With all forty you can
+stay on the dock and read them out (`gate_names`, `fail.the_names`), and everybody who walked in this run gets up from the ice. Irene is Cora's granddaughter.
+
+Text and rules: `data/names1911.json` and `data/events_1911.json`. In an event, `{letter}` on a line of its own is the page, and the op `page` keeps it.
+`node reference/career.js` plays many players until everything is open: typically six or seven runs for all eight pages.
 
 ## Events the game builds
 

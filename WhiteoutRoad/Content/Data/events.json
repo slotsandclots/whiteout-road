@@ -9960,11 +9960,14 @@
     ],
     "text": [
       "@you It's up. The bridge is up.",
-      "@other|random There's a winch in the hut. Turn the handle, it comes down.",
+      "@other|random There's a winch in the hut. Turn the handle, and it comes down.",
       "@alone There's a winch in here. The handle brings it down.",
       "@you It won't stay down. Let go, and it goes straight back up. Somebody has to hold it.",
-      "@other|random That's the ferry. That's its horn.",
-      "@you Or jump it. I wouldn't bet on that, not even in a good car. If it falls short, it's the water."
+      "@other|random Look down there, on the ice. They're all walking out. There must be hundreds of them.",
+      "@alone There are people down there on the ice. Hundreds of them. They're all walking out.",
+      "@us The ferry's still there, I can see its lights. We go now, or we don't go at all.",
+      "@alone The ferry's still there, I can see its lights. I go now, or I don't go at all.",
+      "@you If nobody can hold it, I'll have to jump it. And if the car falls short, it's the water."
     ],
     "see": "The last bridge before Port Ansel is a drawbridge, and it is up. There is a hand winch in a hut on this side. It will bring the deck down, but the catch has gone, and the moment anyone lets go of the handle it starts to rise again. Somebody has to stay on it while the car goes over. Across the water you can hear the ferry's horn.",
     "choices": [
@@ -10821,7 +10824,20 @@
       {
         "id": "offer",
         "label": "Let {actor} hold it. They are already out of the car.",
-        "hint": "They will hold it for you as long as anyone could. If the car is slow, it may not be enough.",
+        "hint": [
+          {
+            "if": {
+              "actorHoldMin": 2
+            },
+            "text": "They'll hold it for as long as anyone could. If the car is slow, it may not be enough."
+          },
+          {
+            "if": {
+              "actorHoldMax": 1
+            },
+            "text": "They keep looking down at the people on the ice."
+          }
+        ],
         "requires": {
           "anyBondMin": 2,
           "noFlag": "narrowsMet"
@@ -10930,22 +10946,22 @@
           },
           {
             "text": [
-              "@actor I've got it! Drive!",
+              "@actor I've got it. Drive!",
               "@you Halfway. Keep it down.",
-              "@actor The handle's iced up! I can't... Go! Just go!",
-              "@you Hold on. Everybody hold on."
+              "@actor Listen to that. You can hear them singing from here.",
+              "@you {actor}, the handle! Don't let go of the handle!"
             ],
-            "see": "{actor} holds it until the ice on the handle takes it away. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
-            "w": 4,
+            "see": "{actor} holds it until you are halfway. Then {actor} looks down at the ice, and lets go, quite calmly, and walks away from the hut. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 8,
             "if": {
-              "actorOver": true
+              "actorHoldMax": 0
             },
             "cine": "death",
             "fx": [
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Held the bridge at the Narrows. Was still on the bank when the car went in."
+                "line": "Held the bridge at the Narrows. Let go, and walked down to the ice."
               },
               {
                 "op": "fail",
@@ -10958,7 +10974,7 @@
       {
         "id": "order",
         "label": "Tell {actor} to get out and hold it",
-        "hint": "They haven't looked at you all day.",
+        "hint": "They haven't looked at you all day. If they let go, it's the water.",
         "requires": {
           "minCompanions": 1,
           "anyBondMax": 1,
@@ -11426,7 +11442,20 @@
       {
         "id": "offer",
         "label": "Let {actor} hold it. They are already out of the car.",
-        "hint": "They will hold it for you as long as anyone could. If the car is slow, it may not be enough.",
+        "hint": [
+          {
+            "if": {
+              "actorHoldMin": 2
+            },
+            "text": "They'll hold it for as long as anyone could. If the car is slow, it may not be enough."
+          },
+          {
+            "if": {
+              "actorHoldMax": 1
+            },
+            "text": "They keep looking down at the people on the ice."
+          }
+        ],
         "requires": {
           "anyBondMin": 2
         },
@@ -11534,22 +11563,22 @@
           },
           {
             "text": [
-              "@actor I've got it! Drive!",
+              "@actor I've got it. Drive!",
               "@you Halfway. Keep it down.",
-              "@actor The handle's iced up! I can't... Go! Just go!",
-              "@you Hold on. Everybody hold on."
+              "@actor Listen to that. You can hear them singing from here.",
+              "@you {actor}, the handle! Don't let go of the handle!"
             ],
-            "see": "{actor} holds it until the ice on the handle takes it away. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
-            "w": 4,
+            "see": "{actor} holds it until you are halfway. Then {actor} looks down at the ice, and lets go, quite calmly, and walks away from the hut. The front wheels touch the far side. Then the bonnet lifts, very slowly, until there is nothing in the windscreen but snow.",
+            "w": 8,
             "if": {
-              "actorOver": true
+              "actorHoldMax": 0
             },
             "cine": "death",
             "fx": [
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Held the bridge at the Narrows. Was still on the bank when the car went in."
+                "line": "Held the bridge at the Narrows. Let go, and walked down to the ice."
               },
               {
                 "op": "fail",
@@ -11562,7 +11591,7 @@
       {
         "id": "order",
         "label": "Tell {actor} to get out and hold it",
-        "hint": "They haven't looked at you all day.",
+        "hint": "They haven't looked at you all day. If they let go, it's the water.",
         "requires": {
           "minCompanions": 1,
           "anyBondMax": 1
