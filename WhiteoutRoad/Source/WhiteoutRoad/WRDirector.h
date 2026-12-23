@@ -188,6 +188,8 @@ public:
 	const FWRProfile& GetProfile() const { return Profile; }
 	/** What the run that just ended unlocked. */
 	const TArray<FString>& GetNewlyUnlocked() const { return NewlyUnlocked; }
+	/** What the run just recorded added to the pools (unlocks.json, pools). */
+	const TArray<FString>& GetNewInPools() const { return NewInPools; }
 
 	// Hands-on scavenging: the player walks the site in first person.
 	/** Leaves the car and starts the walk. Only does something on a scavenge screen. */
@@ -298,7 +300,7 @@ private:
 	FString SavePath;
 	/** The opening of the next run, and the set behind the menu. */
 	FString MenuOpening = TEXT("wreck");
-	TArray<FString> NewlyUnlocked;
+	TArray<FString> NewlyUnlocked, NewInPools;
 	bool bMenu = false, bSaveRuns = true, bRecorded = false;
 	void InitProfile();
 	void ShowMenuBackdrop();

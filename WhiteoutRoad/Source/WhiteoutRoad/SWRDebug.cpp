@@ -431,6 +431,7 @@ void SWRDebug::PageRun()
 	Row(TEXT("Morale"), 0, G->GetMoraleMax(), [](const UWRGame& X) { return X.GetMorale(); }, [](UWRGame& X, int32 N) { X.DebugMorale(N); });
 	if (G->GetHoursLeft() >= 0) { Row(TEXT("Hours until the harbor freezes"), 0, 160, [](const UWRGame& X) { return X.GetHoursLeft(); }, [](UWRGame& X, int32 N) { X.DebugHours(N); }); }
 	Row(TEXT("Awake at night events"), 0, 2, [](const UWRGame& X) { return X.DebugWatchers; }, [](UWRGame& X, int32 N) { X.DebugWatchers = N; });
+	Row(TEXT("Pages from 1911 you know"), 0, Data->Names1911[TEXT("pages")].Len(), [](const UWRGame& X) { return X.DebugGetPages(); }, [](UWRGame& X, int32 N) { X.DebugPages(N); });
 	if (G->GetDay() > 0 && G->GetSeenEvents().Num())
 	{
 		const FString Last = G->GetSeenEvents().Last();

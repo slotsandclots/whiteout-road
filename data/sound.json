@@ -93,7 +93,7 @@
      {"on": "That's enough", "at": 0.6, "loop": "extra", "sound": "", "vol": 0}
     ],
     "tell": [
-     {"on": "How many of you", "end": true, "at": 0.2, "sound": "static", "vol": 0.8, "hold": 0.6}
+     {"on": "Can't you hear it", "end": true, "at": 0.2, "sound": "static", "vol": 0.8, "hold": 0.6}
     ]
    }
   },
@@ -108,7 +108,7 @@
     "fuse": [
      {"on": "the fuse", "at": 0.0, "sound": "click", "vol": 1, "side": 0.2},
      {"on": "the fuse", "at": 0.05, "loop": "extra", "sound": "", "vol": 0},
-     {"on": "do not count", "at": 0, "sound": "static", "vol": 0.5}
+     {"on": "Come down to the water", "at": 0, "sound": "static", "vol": 0.5}
     ],
     "trace": [
      {"on": "not plugged into anything", "end": true, "at": 0.0, "loop": "extra", "sound": "", "vol": 0}
@@ -167,7 +167,7 @@
   },
   "s_open_door": {
    "cues": [
-    {"on": "Door was open", "end": true, "at": 0.1, "sound": "a_board", "vol": 0.8, "side": 0.4}
+    {"on": "door was open", "end": true, "at": 0.1, "sound": "a_board", "vol": 0.8, "side": 0.4}
    ]
   },
   "s_host": {
@@ -198,10 +198,10 @@
    "quiet": {"on": "I know. I put the blanket on", "dread": 0.3, "depth": 0.7}
   },
   "n_window": {
-   "quiet": {"on": "There's men all round", "alone": "There's somebody there", "dread": 0.7}
+   "quiet": {"on": "There's men all around", "alone": "There's somebody there", "dread": 0.7}
   },
   "n_walker": {
-   "quiet": {"on": "come and count", "dread": 0, "depth": 0.9}
+   "quiet": {"on": "came to walk with you", "dread": 0, "depth": 0.9}
   },
   "n_voice": {
    "quiet": {"on": "asleep. Right there", "dread": 0, "at": 1.1}
@@ -210,7 +210,7 @@
    "quiet": {"on": "They've paid", "dread": 0.5, "depth": 0.6, "at": 1.9}
   },
   "r_walker": {
-   "quiet": {"on": "How many are you", "dread": 0}
+   "quiet": {"on": "going down to the water", "dread": 0}
   },
   "r_standing": {
    "quiet": {"on": "They're all facing the same way", "dread": 0}
