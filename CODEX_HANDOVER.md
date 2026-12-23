@@ -359,11 +359,13 @@ Voice files are plain WAVs under `Content/Audio`, read straight from the folder;
 | `WhiteoutRoad\Content\CitySampleVehicles`, `CitySampleCrowd` | 7.5 and 6.1 GB | add again from Fab, Noble signed in |
 | `Content\TileableForestRoad`, `Fab` | 74 and 38 MB | from Fab |
 | `Content\Characters`, `Vehicles`, `Own` | 678, 184, 33 MB | import again |
-| **`_blender\import`** | 505 MB | **for the people this is close to the only ready copy. Noble should back it up** |
+| **`_blender\import`** | 505 MB | for the people this is close to the only ready copy; backed up, see below the table |
 | `_blender\work\characters` | about 300 MB zipped | working files of the people; a second copy is in Noble's Claude project library |
 | `_blender\export` | 144 MB | export again from the pack |
 | `_voices` | 16 GB | about 12 GB download; voices and lists are on `voice-tool` |
 | `WhiteoutRoad\Saved\SaveGames` | small | **Noble's progress. Never touch, never test in it.** On Dec 23 no saved run was there yet; the game writes one when a run ends |
+
+**Backup of the whole `F:\Whiteout Road\_blender`** (Noble asked for it on December 23): `C:\Whiteout Road backup 2026-12-22\_blender`, 359 files, 1,000,736,111 bytes. Every file was compared by SHA-256: no differences, none missing. `README.txt` and `SHA256.txt` lie beside it. C: is another physical drive than F:, but in the same PC, so it doesn't cover the loss of the PC. It was made once and doesn't update itself: files you change later are not in it. **Never upload it, never put it in git and don't delete it.**
 
 The pines come from the engine plugin Procedural Vegetation Editor. Nothing in the game uses `Content\Outfits` (123 MB), but don't delete it without asking.
 
