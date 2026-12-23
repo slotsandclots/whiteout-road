@@ -19,7 +19,7 @@
       "plus": {"set": {"props": [...]}},  goes into what is there: lists get longer, objects are filled up, single values are replaced
       "own": [{"of": "motel", "at": [1500, 820], "yaw": 90, "lit": true}],
       "maybe": [{"set": {...}}, {"own": [...]}],
-      "moves": [{"id": "train", "by": [85, 0, 0], "first": 11520, "every": 1920}]
+      "moves": [{"id": "train", "by": [85, 0, 0], "first": 12940, "every": 1920}]
     }
 
 The more exactly an entry names the event, the sooner it is taken: `p_motel_dog_x` before `p_motel_*`. When two name it alike, the first in the file whose models are all there is used.

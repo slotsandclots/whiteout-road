@@ -14,31 +14,38 @@
         "set": {
           "kits": {
             "bogies_mail": [{"shape": "model", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [640, 0, 0]}, {"shape": "model", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [-640, 0, 0]}],
-            "mail": [{"shape": "model", "mesh": "/Game/Vehicles/Train/SM_Train_Mail", "at": [0, 0, 0]}, {"kit": "bogies_mail", "at": [0, 0, 0]}]
+            "mail": [{"shape": "model", "mesh": "/Game/Vehicles/Train/SM_Train_Mail", "at": [0, 0, 0]}, {"shape": "model", "mesh": "/Game/Vehicles/Train/SM_Train_Mail_Lit", "at": [0, 0, 0]}, {"kit": "bogies_mail", "at": [0, 0, 0]}]
           },
           "props": [
             {"shape": "model", "mesh": "/Game/Landscape/SM_Track", "at": [-9500, 900, 0], "repeat": [20, [1000, 0, 0]]},
             {"shape": "group", "id": "train", "at": [500, 900, 55]},
             {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Loco", "at": [0, 0, 0]},
+            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Loco_Lit", "at": [0, 0, 0]},
             {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [500, 0, 0]},
             {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [-500, 0, 0]},
             {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Coal", "at": [-1620, 0, 0]},
+            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Coal_Lit", "at": [-1620, 0, 0]},
             {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [-1190, 0, 0]},
             {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [-2050, 0, 0]},
-            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Coach", "at": [-3450, 0, 0]},
-            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [-2690, 0, 0]},
-            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [-4210, 0, 0]},
-            {"kit": "mail", "in": "train", "at": [-5530, 0, 0], "repeat": [9, [-1920, 0, 0]]}
+            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Tank", "at": [-3040, 0, 0]},
+            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Tank_Lit", "at": [-3040, 0, 0]},
+            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [-2610, 0, 0]},
+            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [-3470, 0, 0]},
+            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Coach", "at": [-4870, 0, 0]},
+            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Coach_Lit", "at": [-4870, 0, 0]},
+            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [-4110, 0, 0]},
+            {"shape": "model", "in": "train", "mesh": "/Game/Vehicles/Train/SM_Train_Bogie", "at": [-5630, 0, 0]},
+            {"kit": "mail", "in": "train", "at": [-6950, 0, 0], "repeat": [9, [-1920, 0, 0]]}
           ],
           "lights": [
             {"in": "train", "at": [890, 0, 395], "to": [2600, 0, 60], "cd": 900, "radius": 6500, "cone": 26, "color": [1, 0.86, 0.62], "haze": 1.6},
             {"in": "train", "at": [560, 0, 330], "cd": 5, "radius": 500, "color": [1, 0.72, 0.42]},
-            {"in": "train", "at": [-3000, 0, 300], "cd": 7, "radius": 700, "color": [1, 0.72, 0.42]},
-            {"in": "train", "at": [-3900, 0, 300], "cd": 7, "radius": 700, "color": [1, 0.72, 0.42], "stutter": 7}
+            {"in": "train", "at": [-4420, 0, 300], "cd": 7, "radius": 700, "color": [1, 0.72, 0.42]},
+            {"in": "train", "at": [-5320, 0, 300], "cd": 7, "radius": 700, "color": [1, 0.72, 0.42], "stutter": 7}
           ]
         }
       },
-      "moves": [{"id": "train", "by": [85, 0, 0], "first": 11520, "every": 1920}]
+      "moves": [{"id": "train", "by": [85, 0, 0], "first": 12940, "every": 1920}]
     },
     "school_bus": {
       "events": ["s_schoolbus"],
