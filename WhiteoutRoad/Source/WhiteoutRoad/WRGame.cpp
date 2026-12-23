@@ -1480,9 +1480,9 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 		S.Choices.Add(Choice(TEXT("swap"), Fmt(B[TEXT("swapOut")].S(), T)));
 		Show(S, [this, Id, Clash](const FWRInput& In)
 		{
-			if (In.Id == TEXT("swap")) { Party.Remove(Clash); Left.Add(Clash); BoardNext(SeatPerson(Id)); return; }
+			if (In.Id == TEXT("swap")) { Party.Remove(Clash); Left.Add(Clash); TArray<FString> Said = RefusedWords(Clash); Said.Append(SeatPerson(Id)); BoardNext(Said); return; }
 			Left.Add(Id);
-			BoardNext(TArray<FString>());
+			BoardNext(RefusedWords(Id));
 		});
 		return;
 	}
@@ -1495,7 +1495,7 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 		Show(S, [this, Id](const FWRInput& In)
 		{
 			const FWRJ& CC2 = GetOpening()[TEXT("boarding")][TEXT("caseChoice")];
-			if (In.Id == TEXT("refuse")) { Left.Add(Id); BoardNext(TArray<FString>()); return; }
+			if (In.Id == TEXT("refuse")) { Left.Add(Id); BoardNext(RefusedWords(Id)); return; }
 			SeatPerson(Id);
 			if (In.Id == TEXT("take"))
 			{
@@ -1515,8 +1515,19 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 	{
 		if (In.Id == TEXT("board")) { BoardNext(SeatPerson(Id)); return; }
 		Left.Add(Id);
-		BoardNext(TArray<FString>());
+		BoardNext(RefusedWords(Id));
 	});
+}
+
+// What somebody says when you tell them there is no room. Other is the first one who got in.
+TArray<FString> UWRGame::RefusedWords(const FString& Id) const
+{
+	const FWRJ& C = GetCrew().FindId(Id);
+	if (!C[TEXT("refused")].Truthy()) { return TArray<FString>(); }
+	FWRCtx Ctx;
+	Ctx.Actor = Ctx.Own = Id;
+	if (Party.Num()) { Ctx.Other = Party[0]; }
+	return Say(C[TEXT("refused")], Ctx);
 }
 
 // Somebody gets in: some of them bring trouble with them (a fever, an old grudge). Returns what to say about it.
