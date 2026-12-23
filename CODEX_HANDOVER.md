@@ -15,7 +15,7 @@ Written December 23 2026 by the Claude threads that worked on the game, for Code
 
 ## 1. The short version
 
-- **Work on `wip/second-build`** (PR 36). `main` (ded3190) is still the first low-poly demo. Nothing goes into `main` without Noble's approval.
+- **`main` is the tested game since December 23, 06:05 UTC** (f7ea3fd). Noble: "Merge whatever PRs are clean and no conflicts. Fix or rework if necessary". PR 36 and the 25 older ones it contained are merged. `wip/second-build` held the same code at that moment; start new branches from `main`. A later change needs Noble's approval again before it goes into `main`.
 - It compiles in Unreal without errors (December 23, 00:34). What ran and what was seen of that build: section 2. Most pictures in the reviews are from older builds.
 - **Noble has approved no cutscene, no person and no room as finished.** Section 4 lists everything Noble did say.
 - Most acted scenes have never been seen in Unreal, only in rough previews.
@@ -61,7 +61,8 @@ Claude's story thread is writing the text and rules now, on its own branches. Th
 
 | Version | What it is | Compiled | `Check.bat` | Seen |
 | --- | --- | --- | --- | --- |
-| `main` ded3190 | first low-poly demo | yes | yes | unknown |
+| ded3190 | first low-poly demo, what `main` was until December 23, 06:05 | yes | yes | unknown |
+| **`main` f7ea3fd** | the final build of the last row; `WhiteoutRoad/` and `data/` identical to 343f795 | as 343f795 | as 343f795 | as the last row |
 | 847078b | new crash, new people | yes | PASS, MATCH x6 | film `wreck_drive_4`, 0 to 28.5 s |
 | 5690683 | + first new storm, seven ending scenes, last bridge, Toby's voice | yes, no errors | PASS, MATCH x6 | 20 pictures of people, 42 of the last bridge |
 | `wip/second-build`, this file's branch | everything finished | **yes**, 00:34 UTC on Dec 23, first attempt, no errors, two harmless warnings about deprecated names in `WRStorm.cpp` (lines 175 and 321) | PASS, MATCH x6 | 14 stills of a short scripted run, `previews` folder `final-1` |
@@ -86,10 +87,11 @@ What came in after 5690683, all of it compiled for the first time in the final b
 
 **In the cloud** the final branch passed: `validate.js`, `validate_events.js`, `names.py`, equal copies of `data/`, a build of the rules with stand-in types, and the same results from C++ and JavaScript in all six openings (`tools/check/merge.sh --check`). None of these says anything about pictures.
 
-### Work that is not in `wip/second-build`
+### Work that is not in `main`
 
-- **PR 96, `wip/sleeper-story`: new dialogue for the crash, for the new story.** Being worked on by Claude's story thread, not approved. **Don't merge it** until Noble says so.
-- **PR 32, `wip/visible-supplies` (3ddfc94): supplies you can see on the car, thinning as they run down.** One commit, never merged, very old base (December 22 morning). Never compiled with the present code. Needs a decision: rebase it or drop it.
+- **PR 97, `wip/roguelike-test` (contains PR 96, `wip/sleeper-story`): the new story as a test of five nights.** Being worked on by Claude's story thread. **Don't merge it**: it waits for a build on the PC and for Noble's word.
+- **PR 98, `claude/project-thread-vec7hr`: a test Toby made with MetaHuman in Unreal.** Being worked on by Claude at Noble's request. Leave it alone.
+- **PR 32, `wip/visible-supplies`: supplies you can see on the car.** Brought up to date with `main` on December 23, measured on our own vehicles, off by default (F8, Pace). Not compiled in Unreal, never seen; the objects are plain coloured shapes and need real models.
 
 ### Branches that are stores. Never merge them, never delete them
 
@@ -107,11 +109,10 @@ What came in after 5690683, all of it compiled for the first time in the final b
 
 | Pull requests | State |
 | --- | --- |
-| 36 | the working branch itself. Its base is `wip/next-build`, not `main` |
-| 96, 32 | see above |
-| 1, 2, 3, 5 to 11, 13, 17, 22, 24 to 27, 31, 34, 35, 45, 48, 49, 54, 57 | **superseded**: every commit is already inside `wip/second-build`. Left open because nobody was asked to close them. Don't merge them again |
+| 97 (with 96), 98, 32 | open, see above |
+| 1, 2, 3, 5 to 11, 13, 17, 22, 24 to 27, 31, 34, 35, 45, 48, 49, 54, 57 | **merged** into `main` on December 23 together with 36 |
 
-All other `wip/*` branches are fully contained. The one exception is `wip/king-events`, one merge commit ahead with nothing new in it.
+All other `wip/*` branches are fully contained in `main`. No branch was deleted.
 
 ## 3. What the game is
 
@@ -192,7 +193,7 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 1. The details of the new story: how the Sleeper looks, how much of it is ever seen, how entranced people move, what happens at dawn.
 2. Is the camera direction right? One calm and one frightening scene were to be shown; not done.
 3. Do the acted Hospital and Funeral intros move into our own modelled rooms? The Hospital one is built, the Funeral one is not.
-4. Supplies on the car (PR 32): keep or drop.
+4. Supplies on the car (PR 32): good enough as plain shapes, or only with real models?
 5. Does "voicing" include sound? Claude reads it so (section 1).
 6. The gory scene with Walt: still wanted? Never started.
 7. Several opening characters (Priya, Gus, Holt, Lucille, Sam, Agnes, Joss, Tove, Conrad, June, Father Emil) are Claude's inventions, never confirmed.
