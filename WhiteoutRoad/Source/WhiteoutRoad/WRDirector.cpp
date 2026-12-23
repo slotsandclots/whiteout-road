@@ -130,6 +130,7 @@ void AWRDirector::BeginPlay()
 	{
 		TArray<FString> Places;
 		for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); for (const FWRJ& X : N[TEXT("places")].Arr) { Places.Add(X[TEXT("name")].S()); } }
+		for (const FWRJ& N : Data->Map[TEXT("places")].Arr) { Places.Add(N[TEXT("name")].S()); }
 		WRLines::SetPlaces(Places);
 	}
 	Audio = NewObject<UWRAudio>(this);
@@ -227,12 +228,15 @@ void AWRDirector::NewRun()
 	FString OpeningId = MenuOpening;
 	static bool bFlagRead = false;
 	if (!bFlagRead) { bFlagRead = true; FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); } // -WROpening=avalanche: the first run only
-	bRecorded = false; bFrozen = false; NewlyUnlocked.Reset();
+	bRecorded = false; bFrozen = false; NewlyUnlocked.Reset(); NewInPools.Reset();
 	bTestRun = Tuning.ChangesRules(); // with other odds or supplies it is not the same game: it is not recorded
 	// events of the last runs are held back and unseen endings favored, but not when a seed is replayed: it has to give the same run
 	FWRPast Recent;
 	const bool bRecent = !bSeedGiven && Tune(TEXT("rules.fresh"), 1.f) > 0.5f && Profile.Recent(Recent);
-	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr);
+	// a replayed seed has everything open, for the same reason. The pages of 1911 are never forgotten
+	FWRKept Kept = Profile.Kept();
+	if (bSeedGiven || Tune(TEXT("rules.unlocks"), 1.f) < 0.5f) { Kept.Locked.Reset(); }
+	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr, &Kept);
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();
 	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
@@ -305,8 +309,10 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 
 	SetWeatherLook();
 	if (ShowsEnding() && S.Result == TEXT("everybody_answers")) { SnowTarget = 0.f; } // it has stopped
+	if (AirFog >= 0.f && (ShowsEnding() || (PropsEvent.StartsWith(TEXT("h_call/")) && !PropsAreOld()))) { FogTarget = AirFog; SnowTarget = AirSnow; }
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
+	UpdateSupplies();
 
 	// a moment that is over leaves the set on the cut, or in the black between two places (ApplyStage)
 	const bool bOver = PropsAreOld();
@@ -351,7 +357,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 		if (P.Condition.Contains(TEXT("hurt")) || P.Condition.Contains(TEXT("critical")) || P.Condition.Contains(TEXT("wound")) || P.Condition.Contains(TEXT("weak"))) { FigHurt.Add(P.Id); }
 	}
 	FocusId.Reset(); VoiceId.Reset();
-	bMirror = S.Stage == TEXT("bus_wreck") && S.Title == TEXT("The last look");
+	bMirror = S.Stage == TEXT("bus_wreck") && S.Title == TEXT("The last look") && !Moment.IsValid(); // acted: WRSleeper.inl
 	MirrorTime = 0.f;
 	if (bMirror && CarRoot) { CarRoot->SetVisibility(false, true); }
 	const FString Phase = Game->GetPhase();
@@ -392,7 +398,9 @@ UStaticMeshComponent* AWRDirector::AddShape(USceneComponent* Parent, UStaticMesh
 	C->SetupAttachment(Parent ? Parent : Root.Get());
 	C->SetRelativeLocationAndRotation(Loc, Rot);
 	C->SetRelativeScale3D(Scale);
+	if (bEmissive) { C->bAffectDynamicIndirectLighting = false; } // a real lamp stands beside whatever glows: bounced light must not count it twice
 	C->RegisterComponent();
+	if (bSurfaceOn && !bEmissive) { Resurface(C); }
 	if (bCaptureParts) { WalkParts.Add(C); }
 	if (bCaptureSeq) { SeqParts.Add(C); }
 	return C;
@@ -427,6 +435,7 @@ UPointLightComponent* AWRDirector::AddPointLight(USceneComponent* Parent, const 
 	L->SetAttenuationRadius(Radius);
 	L->SetCastShadows(bShadow);
 	L->RegisterComponent();
+	if (bPicture) { SoftenLight(L); }
 	if (bCaptureParts) { WalkParts.Add(L); }
 	if (bCaptureSeq) { SeqParts.Add(L); }
 	return L;
@@ -447,6 +456,7 @@ USpotLightComponent* AWRDirector::AddSpotLight(USceneComponent* Parent, const FV
 	L->SetCastShadows(bShadow);
 	L->SetVolumetricScatteringIntensity(0.6f);
 	L->RegisterComponent();
+	if (bPicture) { SoftenLight(L); }
 	if (bCaptureParts) { WalkParts.Add(L); }
 	if (bCaptureSeq) { SeqParts.Add(L); }
 	return L;
@@ -826,6 +836,7 @@ void AWRDirector::BuildFigures()
 
 void AWRDirector::BuildCar(const FString& CarId)
 {
+	ClearSupplies(); // before the realistic car goes: some of them hang on it
 	for (USceneComponent* C : CarParts) { if (C) { C->DestroyComponent(); } }
 	CarParts.Reset();
 	CarSeats.Reset();
@@ -1226,6 +1237,7 @@ void AWRDirector::UpdateCamera(float Dt)
 		FOV = Tune(TEXT("cam.walk"), 82.f);
 	}
 	if (FaceLineUp(Pos, Rot, FOV, FocusDistance)) { Aperture = 11.f; }
+	NoteCut(Pos, Rot, FOV);
 	Pos += RideShake() * (IsCabinView() ? 0.15f : 1.f); // in the car the lens rides along with them
 	if (Camera)
 	{
@@ -1236,7 +1248,7 @@ void AWRDirector::UpdateCamera(float Dt)
 			if (UCineCameraComponent* Cine = Cast<UCineCameraComponent>(Cam))
 			{
 				Cine->FocusSettings.ManualFocusDistance = FocusDistance;
-				Cine->PostProcessSettings.MotionBlurAmount = Seq.IsValid() ? 0.4f : 0.f;
+				Cine->PostProcessSettings.MotionBlurAmount = PictureBlur();
 				Cine->CurrentAperture = Aperture;
 			}
 		}
@@ -1270,6 +1282,7 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f)); }
 	const FLinearColor Outside = (bWalking ? WalkHaze * Tune(TEXT("look.haze"), 1.f) : AirHaze * (bOwnHaze ? 0.36f : 0.4f) * Tune(TEXT("look.haze"), 1.f)) * (1.f - 0.3f * Calm); // less than the 2.2 above: now the near air shines too
 	const bool bNewStorm = TickStorm(Dt, bRoom, Outside);
+	TickPicture(Dt, bRoom, Outside);
 	// that colour only counts beyond the reach of the volumetric fog, 90 m. Nearer than that the air has to be told to shine
 	// itself, or thick air is only dark air: five times the density makes the two meet (density / 1000 / 2 against 1 / 10000)
 	if (Fog) { Fog->SetVolumetricFogEmissive(bNewStorm ? Outside * ((1.f - LensIn) * Fog->FogDensity * 5.f * Tune(TEXT("look.near"), 1.f)) : FLinearColor::Black); }

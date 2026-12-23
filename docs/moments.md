@@ -144,6 +144,7 @@ The seven endings that come from something the player did (`docs/choices.md`, "E
 | `the_names` | the quay and the hill over the road | the hill, empty |
 | `everybody_answers` | the gate, then the deck | everybody at the rail, and it has stopped snowing |
 
+- The words of these endings meet the dawn (`docs/choices.md`, "The dawn"). `ThenDawn()` shows it after the scenes above, and `it_sleeps`, `by_name`, `the_ice` and the ferry endings are acted whole: `docs/big-scenes.md`, "The dawn".
 - **To drop one**, take its line out of `Acted()` at the end of `FWREnding`. The ending still exists and is read like the others. To drop the ending itself, see `docs/choices.md`.
 - `everybody_answers` has a limit: one picture each for the first five you helped, up to four more call from the group, the rest are only on the page. Your own answer two at a time. About 45 seconds as a rule, about 60 at the most.
 - `all_home` and `the_names` show nobody dead and nothing done to anybody; the two bloody scenes of the game are elsewhere.

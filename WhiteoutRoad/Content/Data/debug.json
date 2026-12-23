@@ -51,12 +51,50 @@
      ]
     },
     {
+     "name": "Holding on, powers and finds",
+     "note": "What the night takes from people, and what each power and strange find costs or gives.",
+     "knobs": [
+      {"label": "Loud storm, taken from everybody", "path": "config/hold/dawn/loud", "min": 0, "max": 3, "step": 1},
+      {"label": "Warm night, given back", "path": "config/hold/dawn/warm", "min": 0, "max": 3, "step": 1},
+      {"label": "Jar in a storm, taken from the weakest", "path": "config/hold/dawn/jar", "min": 0, "max": 3, "step": 1},
+      {"label": "Plank on the hood, taken from everybody", "path": "config/hold/dawn/plank", "min": 0, "max": 3, "step": 1},
+      {"label": "A night at the wheel, taken from Lucille", "path": "config/hold/dawn/pills", "min": 0, "max": 3, "step": 1},
+      {"label": "Gus fixes the heat: hours", "path": "config/hold/fix/hours", "min": 0, "max": 8, "step": 1},
+      {"label": "Lucille drives: hours won", "path": "config/hold/wheel/hours", "min": 0, "max": 10, "step": 1},
+      {"label": "Lucille drives: medicine", "path": "config/hold/wheel/med", "min": 0, "max": 4, "step": 1},
+      {"label": "Agnes puts somebody to sleep: medicine", "path": "config/hold/dose/med", "min": 0, "max": 4, "step": 1},
+      {"label": "Conrad's talk: every so many days", "path": "config/hold/rally/every", "min": 1, "max": 5, "step": 1},
+      {"label": "Priya goes looking: hours", "path": "config/hold/dig/hours", "min": 0, "max": 8, "step": 1},
+      {"label": "Priya goes looking: chance", "path": "config/hold/dig/chance", "min": 0, "max": 1, "step": 0.05},
+      {"label": "June runs off: hours", "path": "config/hold/dark/hours", "min": 0, "max": 8, "step": 1},
+      {"label": "Over the ice: fuel saved", "path": "config/hold/ice/fuel", "min": 0, "max": 4, "step": 1},
+      {"label": "Over the ice: hours saved", "path": "config/hold/ice/hours", "min": 0, "max": 8, "step": 1},
+      {"label": "Over the ice: chance it cracks", "path": "config/hold/ice/crack", "min": 0, "max": 1, "step": 0.05},
+      {"label": "Joss's places in a run", "path": "config/hold/secret/most", "min": 0, "max": 5, "step": 1},
+      {"label": "Joss's place: chance of a find", "path": "config/hold/secret/chance", "min": 0, "max": 1, "step": 0.05},
+      {"label": "The same, if Joss trusts you", "path": "config/hold/secret/trusted", "min": 0, "max": 1, "step": 0.05},
+      {"label": "Camp heater: fuel a night", "path": "config/hold/heat/fuel", "min": 0, "max": 4, "step": 1},
+      {"label": "Weathervane: hours saved", "path": "config/hold/vane/hours", "min": 0, "max": 8, "step": 1}
+     ]
+    },
+    {
      "name": "The car",
      "knobs": [
       {"label": "Scrap for a repair", "path": "config/car/repairScrap", "min": 0, "max": 8, "step": 1},
       {"label": "Scrap with a mechanic", "path": "config/car/mechanicRepairScrap", "min": 0, "max": 8, "step": 1},
       {"label": "Extra gas when badly damaged", "path": "config/car/limpFuel", "min": 0, "max": 5, "step": 1},
       {"label": "Gas for the last leg", "path": "map/finalLegFuel", "min": 0, "max": 8, "step": 1}
+     ]
+    },
+    {
+     "name": "Unlocks and 1911",
+     "note": "What carries over from one run to the next. Counts from the next run.",
+     "knobs": [
+      {"label": "Only what you have unlocked", "path": "rules.unlocks", "switch": true, "default": 1},
+      {"label": "Old roads with a page of 1911", "path": "names1911/on", "switch": true},
+      {"label": "Days with an old road in one run", "path": "names1911/perRun", "min": 0, "max": 4, "step": 1},
+      {"label": "Gas for the old road", "path": "names1911/fuel", "min": 0, "max": 4, "step": 1},
+      {"label": "Hours for the old road", "path": "names1911/hours", "min": 0, "max": 8, "step": 1}
      ]
     },
     {
@@ -91,6 +129,20 @@
      ]
     },
     {
+     "name": "What the game builds itself",
+     "note": "Counts from the next run. The parts are in parts.json. A built stop is a place, what happened there, who is there, what is hidden and what is wrong.",
+     "knobs": [
+      {"label": "Strangers on the road, a run", "path": "parts/perRun/road", "min": 0, "max": 8, "step": 1},
+      {"label": "Strangers at night, a run", "path": "parts/perRun/night", "min": 0, "max": 8, "step": 1},
+      {"label": "Built stops ready for each kind of road", "path": "parts/perRun/stop", "min": 0, "max": 3, "step": 1, "hint": "How many you can meet at most. How many you do meet depends on the next one."},
+      {"label": "Built stops: how often", "path": "parts/weight/stop", "min": 0.1, "max": 30, "step": 0.5, "hint": "A stop written by hand is about 1.5."},
+      {"label": "Strangers on the road: how often", "path": "parts/weight/road", "min": 0.1, "max": 20, "step": 0.5},
+      {"label": "Strangers at night: how often", "path": "parts/weight/night", "min": 0.1, "max": 20, "step": 0.5},
+      {"label": "People you met coming back: how often", "path": "parts/weight/back", "min": 0.1, "max": 40, "step": 1},
+      {"label": "Small surprises at a stop", "path": "config/hold/twist", "min": 0, "max": 1, "step": 0.05, "hint": "The chance of one, at a stop written by hand."}
+     ]
+    },
+    {
      "name": "One over",
      "note": "The passenger who is not who they were. Who it is in this run is set under People.",
      "knobs": [
@@ -103,6 +155,19 @@
       {"label": "... how often it shows when they come back", "path": "config/over/returnedOdd", "min": 0, "max": 1, "step": 0.05},
       {"label": "The harbor refuses you after putting out", "path": "ending/arrival/refused/if/putOutMin", "min": 1, "max": 6, "step": 1, "hint": "So many people put out, and the others say: everyone but the driver."},
       {"label": "You can ask them all after helping", "path": "ending/arrival/gate/more/gate_ask/if/helpedMin", "min": 0, "max": 6, "step": 1, "hint": "So many people helped on the road before the choice Ask them appears at the gate."}
+     ]
+    },
+    {
+     "name": "The dawn",
+     "note": "Calling your people back at the harbor, and who is seen on the ice and on the boat.",
+     "knobs": [
+      {"label": "Voices it takes to send it back to sleep", "path": "ending/call/voices", "min": 1, "max": 8, "step": 1, "hint": "Everybody who came back, everybody you helped on the road, and whoever stayed with you."},
+      {"label": "Most people you can call", "path": "ending/call/most", "min": 1, "max": 6, "step": 1},
+      {"label": "Tries for each of them", "path": "ending/call/tries", "min": 1, "max": 4, "step": 1},
+      {"label": "... more if a friend stays with you", "path": "ending/call/friendTries", "min": 0, "max": 3, "step": 1},
+      {"label": "Tries with somebody on the dock", "path": "ending/arrival/gate/talk/tries", "min": 1, "max": 4, "step": 1},
+      {"label": "Named on the ice, at most", "path": "ending/dawn/seen", "min": 0, "max": 6, "step": 1},
+      {"label": "Met on the boat, at most", "path": "ending/dawn/boat", "min": 0, "max": 6, "step": 1}
      ]
     },
     {
@@ -227,6 +292,13 @@
      ]
     },
     {
+     "name": "How people move in the acted scenes",
+     "knobs": [
+      {"label": "Feet stay put", "path": "move.steps", "min": 0, "max": 1, "step": 0.1, "default": 1, "hint": "1: every step has its place on the ground. 0: the plain walk, which slides in turns."},
+      {"label": "Head leads a turn", "path": "move.lead", "min": 0, "max": 1.5, "step": 0.1, "default": 1, "hint": "How far head and shoulders are ahead of the feet when somebody turns."}
+     ]
+    },
+    {
      "name": "The picture",
      "knobs": [
       {"label": "Color", "path": "look.saturation", "min": 0, "max": 2, "step": 0.05},
@@ -234,6 +306,45 @@
       {"label": "Film grain", "path": "look.grain", "min": 0, "max": 1, "step": 0.02, "default": 0.28},
       {"label": "Dark corners", "path": "look.vignette", "min": 0, "max": 1.5, "step": 0.05, "default": 0.6},
       {"label": "Glow around lights", "path": "look.bloom", "min": 0, "max": 5, "step": 0.1, "default": 1.5}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Picture",
+   "groups": [
+    {
+     "name": "New picture",
+     "note": "Everything on this page belongs to the new picture and does nothing while it is off. It has not been seen in the game yet.",
+     "knobs": [
+      {"label": "New picture", "path": "pic.on", "min": 0, "max": 1, "step": 1, "default": 0, "switch": true, "hint": "No: the picture as it always was."},
+      {"label": "Quality", "path": "pic.quality", "min": 1, "max": 4, "step": 1, "default": 3, "hint": "1 is the fastest and has no bounced light, 4 the finest."}
+     ]
+    },
+    {
+     "name": "Light",
+     "knobs": [
+      {"label": "Light from the sky", "path": "pic.sky", "min": 0, "max": 2, "step": 0.05, "default": 0.55, "hint": "Outside. 0 is none: what no lamp reaches is black."},
+      {"label": "How much flat light is left on people", "path": "pic.flat", "min": 0, "max": 1, "step": 0.05, "default": 0.6, "hint": "Less, and they stand in the same light as the snow around them. Too little, and faces get dark."},
+      {"label": "How much moonlight is left", "path": "pic.moon", "min": 0, "max": 1, "step": 0.05, "default": 0.7},
+      {"label": "Light bounces off walls and snow", "path": "pic.bounce", "min": 0, "max": 1, "step": 1, "default": 1, "switch": true, "hint": "Works only if the game was started for it, see docs/rendering.md."},
+      {"label": "Dark edge where things touch", "path": "pic.contact", "min": 0, "max": 1, "step": 0.05, "default": 0.7},
+      {"label": "Soft edges of shadows", "path": "pic.soft", "min": 0, "max": 1, "step": 1, "default": 1, "switch": true}
+     ]
+    },
+    {
+     "name": "Surfaces and lens",
+     "knobs": [
+      {"label": "Grain and wear on plain things", "path": "pic.surface", "min": 0, "max": 2, "step": 0.05, "default": 1, "hint": "Boxes, posts, planks. 0 is the old flat color."},
+      {"label": "Glow around lights", "path": "pic.glow", "min": 0, "max": 3, "step": 0.05, "default": 0.4, "hint": "Takes the place of the one on the page Light."},
+      {"label": "Blur of what moves", "path": "pic.blur", "min": 0, "max": 1, "step": 0.05, "default": 0.3},
+      {"label": "Fires and lamps keep their color", "path": "pic.tone", "min": 0, "max": 1, "step": 1, "default": 1, "switch": true}
+     ]
+    },
+    {
+     "name": "Speed",
+     "knobs": [
+      {"label": "Frames a second at most", "path": "pic.fps", "min": 0, "max": 144, "step": 1, "default": 60, "hint": "Counts with the old picture too. 0 is no limit: the graphics card then runs as hot as it can."}
      ]
     }
    ]
@@ -306,6 +417,7 @@
       {"label": "Heartbeat and sounds of the place", "path": "sound.extra", "min": 0, "max": 2, "step": 0.05},
       {"label": "Music", "path": "sound.music", "min": 0, "max": 2, "step": 0.05},
       {"label": "Footsteps, doors, shots", "path": "sound.sfx", "min": 0, "max": 2, "step": 0.05},
+      {"label": "The Sleeper's call", "path": "sound.call", "min": 0, "max": 2, "step": 0.05, "default": 1},
       {"label": "Everything else while somebody speaks", "path": "sound.duck", "min": 0, "max": 1, "step": 0.05, "default": 0.55},
       {"label": "Voices: how much of the place is on them", "path": "sound.place", "min": 0, "max": 2, "step": 0.1, "default": 1, "hint": "The car, the room or the open air. 0 is the bare recording."},
       {"label": "Windshield wipers", "path": "sound.wipers", "min": 0, "max": 1.5, "step": 0.05, "default": 0.3},
@@ -345,7 +457,8 @@
       {"label": "Hands while talking", "path": "cabin.hands", "min": 0, "max": 1.3, "step": 0.05, "default": 1},
       {"label": "Small things in between (cold hands, the glass)", "path": "cabin.idle", "min": 0, "max": 3, "step": 0.1, "default": 1},
       {"label": "The car rocks, and they with it", "path": "cabin.road", "min": 0, "max": 2, "step": 0.05, "default": 1},
-      {"label": "Close-ups from inside the car", "path": "cabin.inside", "switch": true, "default": 0, "hint": "Off until each car has been looked at from inside."}
+      {"label": "Close-ups from inside the car", "path": "cabin.inside", "switch": true, "default": 0, "hint": "Off until each car has been looked at from inside."},
+      {"label": "Supplies on the car", "path": "supplies.show", "switch": true, "default": 0, "hint": "Off until each car has been looked at with its load. Shows from the next page on."}
      ]
     },
     {
