@@ -349,7 +349,7 @@ void FWRNight::SeatPage(const FString& How)
 			SeatFace(Id, T, Ask, 34.f);
 			if (P && Id == TEXT("toby")) { MoFace(*P, T + 0.9f, GYaw(Ask, G(-60, 60))); } // but there is a seat right there
 			T += FMath::Max(2.6f, Said + 0.7f);
-			if (P && Rests(Id)) { const FVector A = Waits(Id); MoPlace(*P, T, MoFlat(A), GYaw(A, Mine)); }
+			if (P && Rests(Id)) { const FVector A = Waits(Id); Put(Id, T, A, GYaw(A, Mine), Rests(Id)); }
 			else if (P) { MoPlace(*P, T, MoFlat(Ask), GYaw(Ask, Mine)); MoFace(*P, T + 0.2f, GYaw(Ask, Waits(Id))); MoGo(*P, T + 0.7f, { MoFlat(Waits(Id)) }, 72.f); }
 			SeatPicture(T, false);
 			T += 2.6f;
@@ -604,7 +604,10 @@ void FWRNight::BackOutcome(const FString& ChoiceId, const FString& Text)
 		const float Cut = 11.6f; // when they have said that it is all right
 		Dark(Cut);
 		Morning(Cut + 0.1f, Woods(420, 0));
-		if (FMoPlayer* P = D.BorrowPlayer(Id)) { P->Until = Cut; MoPlace(*P, Cut + 0.01f, MoFlat(Gone(6000, -400)), 0.f); } // a long way off, also for whoever looks for them there after it
+		if (FMoPlayer* P = D.BorrowPlayer(Id)) { P->Until = Cut; }
+		// a long way off, also for whoever looks for them after it
+		AWRDirector* Dir = &D; const FVector Away = Gone(6000, -400);
+		MoCue(S, Cut, [Dir, Id, Away]() { if (FMoPlayer* Q = Dir->Moment.IsValid() ? Dir->Moment->Player(Id) : nullptr) { if (USceneComponent* Fig = Q->Fig.Get()) { Fig->SetWorldLocation(Away); } } });
 		if (!bDied)
 		{
 			Prints(Cut, { Woods(262, -6), Gone(1500, -70) }, 0.9f);
@@ -743,6 +746,7 @@ void FWRNight::FoundOutcome(const FString& ChoiceId, const FString& Text)
 	const float Off = FMath::Max(4.6f, 2.2f + D.SayLength(0, 99)); // not before it has all been said
 	InSeat(You, 0, Off);
 	const FVector Way = (W(100, 0) - W(0, 0)).GetSafeNormal2D(), A = Car.GetLocation();
+	S.Length = Off + 9.f; // where the car ends up must not come before it has left
 	MoDrive(S, D.CarRoot, Off, Off + 9.f, { A, A + Way * 500., A + Way * 1300., A + Way * 2600., A + Way * 5000. });
 	S.After.bCar = true; S.After.CarAt = A + Way * 9000. - O; S.After.CarYaw = D.Stages[Stage].CarYaw; S.After.bSeated = true;
 	// the car goes past them. They turn their head after it, and stay where they are
