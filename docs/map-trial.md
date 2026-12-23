@@ -19,9 +19,9 @@ get the same picture in the game. One place first; no other place is converted b
 - An editor-only actor, `AWRScenePreview`, shows the game's moon, fog, exposure and snow ground while the map is open alone.
   Without it the light would be set against the wrong night.
 
-- A third marker, `WayOut`, at 249, 490: the lane from 112, -128 to 620, 1480 is the way out to the sea in the night scene
-  where somebody gets up and walks off. Nothing may stand in it, and it stays flat for 25 m from the fire. (Today it is only
-  cleared of trees for about 15 m; the map has to clear the rest.) That scene also needs the fire at 260, 20 and the seat stone at 350, 240.
+- A third marker, `WayOut`, at 249, 490: the lane from 112, -128 to 1060, 2870 (190 to each side, about 28 m past the fire) is the
+  way out to the sea in the night scene where somebody gets up and walks off. Nothing may stand in it and it stays flat. That scene
+  also needs the fire at 260, 20 and the seat stone at 350, 240.
 
 ## How the game loads it
 
