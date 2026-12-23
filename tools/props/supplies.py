@@ -213,8 +213,10 @@ def scrap_pile():
         for i in range(12): a = i * T / 12; box((5.2 * cos(a), 5.2 * sin(a), 10.7), (2.0, .7, 1.2), 'hose', .15, (0, 0, math.degrees(a)))
         for a in (.4, 3.5): box((8.2 * cos(a), 8.2 * sin(a), 3), (5, 2.2, 2.0), 'greasy', .5, (0, 0, math.degrees(a)))
         coil(3.4, 2.2, 5, .22, 'copper', (0, 0, 4.7), (0, 0, 0))
-    lay(L, (-6, -14, 7.4), (0, 74, -38)); coil(2.8, 17, 9, .55, 'greasy', (-14, 13, 3.2), (0, 88, 60)); tube([(14, -13, .9), (22, -14, .9), (26, -6, 1.0), (20, -2, 1.6), (12, -6, 1.0), (13, -14, 2.2), (24, -12, 2.6)], .9, 'hose', 5, 12)
-    O = list(bpy.data.objects); lay(O, (0, 0, -min(v.co.z for o in O for v in o.data.vertices)))
+    lay(L, (-6, -14, 7.4), (0, 74, -38)); lay(L, (0, 0, -min(v.co.z for o in L for v in o.data.vertices))); coil(2.8, 17, 9, .55, 'greasy', (-14, 13, 3.2), (0, 88, 60)); tube([(14, -13, .9), (22, -14, .9), (26, -6, 1.0), (20, -2, 1.6), (12, -6, 1.0), (13, -14, 2.2), (24, -12, 2.6)], .9, 'hose', 5, 12)
+    for o in bpy.data.objects:        # nothing under the ground
+        z = min(v.co.z for v in o.data.vertices)
+        if z < 0 and o not in L: lay(o, (0, 0, -z))
 
 
 stuff('crate', (.23, .135, .060), .82, grain=('wood_x', 1.6, .8), dirt=.7, edge=((.38, .27, .16), .7, .9, 0), var=.28, radius=.18); stuff('cratey', (.22, .125, .055), .82, grain=('wood_y', 1.6, .8), dirt=.7, edge=((.38, .27, .16), .7, .9, 0), var=.28, radius=.18); stuff('straw', (.36, .27, .12), .95, dirt=.8, grain=('wood_x', 5, 1.2)); stuff('burn', (.035, .020, .012), .9)
