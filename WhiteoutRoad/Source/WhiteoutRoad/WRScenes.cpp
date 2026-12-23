@@ -882,6 +882,7 @@ void AWRDirector::ShowRealScene(bool bReal)
 void AWRDirector::TickScene(float Dt)
 {
 	TickCalls();
+	TickStopSet(Dt);
 	if (!bLookReal || !Camera || !FlameCards.Num() || !RealSets.Contains(CurStage)) { return; }
 	const FVector Eye = Camera->GetActorLocation();
 	for (USceneComponent* C : FlameCards)
