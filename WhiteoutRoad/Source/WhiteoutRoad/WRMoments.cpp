@@ -43,7 +43,7 @@ struct FMoKey
 /** Something in somebody's hands, until they let go of it. */
 struct FMoProp
 {
-	enum EKind { Rifle, Can, Flare, Bag, Bar, Pot, Coats, Coat, SootCoat, PieBox, Fork, Bundle, Page, Glove } Kind = Rifle;
+	enum EKind { Rifle, Can, Flare, Bag, Bar, Pot, Coats, Coat, SootCoat, PieBox, Fork, Bundle, Page, Glove, Shovel, Crate, Jar } Kind = Rifle;
 	TWeakObjectPtr<USceneComponent> G;
 	float From = -1.e6f, DropT = 1.e6f;
 	FVector DropAt = FVector::ZeroVector;
@@ -685,6 +685,21 @@ void AWRDirector::HoldProp(FMoPlayer* P, int32 Kind, float From, float DropT, co
 		AddShape(G, Sphere, FVector(-2, 0, 6), FRotator::ZeroRotator, FVector(0.24f, 0.5f, 0.2f), Cloth); AddShape(G, Sphere, FVector(-3, 17, 8), FRotator(0, 0, 14), FVector(0.21f, 0.24f, 0.21f), Cloth * 0.8f);
 		Box(G, FVector(4, -4, -5), FVector(3, 26, 22), Cloth * 0.9f, FRotator(8, 4, 0));
 	}
+	else if (Kind == FMoProp::Shovel) // the grip in the right hand, the blade along +X
+	{
+		AddShape(G, Cylinder, FVector(46, 0, 0), FRotator(90, 0, 0), FVector(0.034f, 0.034f, 1.f), FLinearColor(0.2f, 0.12f, 0.06f));
+		Box(G, FVector(-4, 0, 0), FVector(4, 13, 3), FLinearColor(0.2f, 0.12f, 0.06f));
+		Box(G, FVector(106, 0, 0), FVector(27, 20, 1.6f), Steel * 3.f, FRotator(-5, 0, 0));
+	}
+	else if (Kind == FMoProp::Crate) // between both hands, full
+	{
+		Box(G, FVector(10, 0, 2), FVector(32, 38, 22), FLinearColor(0.13f, 0.08f, 0.04f));
+		for (int32 i = 0; i < 6; ++i) { AddShape(G, Cylinder, FVector(1 + 9 * (i / 3) + 5, -12 + 12 * (i % 3), 15), FRotator::ZeroRotator, FVector(0.085f, 0.085f, 0.13f), i % 2 ? FLinearColor(0.34f, 0.05f, 0.03f) : FLinearColor(0.4f, 0.39f, 0.35f)); }
+	}
+	else if (Kind == FMoProp::Jar)
+	{
+		AddShape(G, Cylinder, FVector(3, 0, -5), FRotator::ZeroRotator, FVector(0.09f, 0.09f, 0.14f), FLinearColor(0.42f, 0.1f, 0.02f)); AddShape(G, Cylinder, FVector(3, 0, 3), FRotator::ZeroRotator, FVector(0.085f, 0.085f, 0.02f), Steel);
+	}
 	else if (Kind == FMoProp::Page) // a clipboard, tipped toward whoever reads it
 	{
 		Box(G, FVector(4, 0, 3), FVector(30, 22, 0.8f), Wood, FRotator(28, 0, 0)); Box(G, FVector(3.6f, 0, 3.7f), FVector(27, 20, 0.4f), FLinearColor(0.55f, 0.52f, 0.43f), FRotator(28, 0, 0));
@@ -753,8 +768,14 @@ void AWRDirector::TickMoment(float Dt)
 				const FVector Hang = (Ahead * 0.35f - FVector(0, 0, 1)).GetSafeNormal(), Low = (Ahead + FVector(0, 0, Doing ? 0.05f : -0.6f)).GetSafeNormal();
 				G->SetWorldLocationAndRotation(R, (bBoth ? L - R : (Base ? Hang : Low)).Rotation());
 			}
+			else if (H.Kind == FMoProp::Shovel)
+			{
+				// along both hands. When they lie on top of each other, or one lets go, it stands on its blade
+				const bool bStands = !Base || (Doing && (Doing->Name == TEXT("lean_shovel") || Doing->Name == TEXT("point_out")));
+				G->SetWorldLocationAndRotation(bStands ? L : R, bStands ? FRotator(-84, Yaw, 0) : (L - R).Rotation());
+			}
 			else if (H.Kind == FMoProp::PieBox) { G->SetWorldLocationAndRotation(L, FRotator(0, Yaw, 0)); }
-			else if (H.Kind == FMoProp::Page || H.Kind == FMoProp::Bundle || H.Kind == FMoProp::Coats || H.Kind == FMoProp::Coat || H.Kind == FMoProp::SootCoat || (H.Kind == FMoProp::Bag && Doing && Doing->Name == TEXT("pick_up"))) { G->SetWorldLocationAndRotation((R + L) * 0.5f, FRotator(0, Yaw, 0)); }
+			else if (H.Kind == FMoProp::Page || H.Kind == FMoProp::Bundle || H.Kind == FMoProp::Crate || H.Kind == FMoProp::Coats || H.Kind == FMoProp::Coat || H.Kind == FMoProp::SootCoat || (H.Kind == FMoProp::Bag && Doing && Doing->Name == TEXT("pick_up"))) { G->SetWorldLocationAndRotation((R + L) * 0.5f, FRotator(0, Yaw, 0)); }
 			else if (H.Kind == FMoProp::Bar && Base) { G->SetWorldLocationAndRotation(R, FRotationMatrix::MakeFromZ(R - Base->GetBoneLocation(TEXT("lowerarm_r")) + FVector(0, 0, 14)).Rotator()); }
 			else { G->SetWorldLocationAndRotation(R, FRotator(0, Yaw, 0)); }
 		}
@@ -3270,6 +3291,7 @@ void AWRDirector::BoxOutcome(FWRSequence& S, const FVector& C, const FString& Ch
 }
 
 #include "WRNights.inl"
+#include "WRStops.inl"
 #include "WRBridge.inl"
 
 #include "WREndings.inl"
@@ -3282,7 +3304,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	bool bKnown = false;
 	for (const TCHAR* K : Known) { bKnown = bKnown || EventId == K; }
 	const bool bFire = MoNight(EventId) == 1, bRoom = MoNight(EventId) == 2, bInside = MoNight(EventId) == 3; // the nights of WRNights.inl
-	bKnown = bKnown || bFire || bRoom || bInside || MoGuestOf(EventId);
+	bKnown = bKnown || bFire || bRoom || bInside || MoGuestOf(EventId) || MoIsStop(EventId);
 	if (!bKnown) { return nullptr; }
 	const FString Stage = StageFor(Game->GetScreen().Stage); // at night: where they chose to sleep
 	const bool bCar = CarRoot && Game->HasCar();
@@ -3329,6 +3351,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 
 	if (EventId == TEXT("r_diner")) { DinerIntro(S); }
 	else if (MoGuestOf(EventId)) { GuestIntro(S, EventId); }
+	else if (MoIsStop(EventId)) { StopIntro(S, EventId); }
 	else if (EventId == TEXT("r_kid")) { KidIntro(S); Hush(9.6f); }
 	else if (EventId == TEXT("x_kid")) { GasIntro(S); Hush(5.2f); } // the empty seat
 	else if (EventId == TEXT("r_voice")) { VoiceIntro(S); }
@@ -3794,6 +3817,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 	else if (EventId == TEXT("r_voice")) { VoiceOutcome(S, ChoiceId, Text); }
 	else if (EventId == TEXT("n_meeting")) { HallOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("n_boxes")) { BoxOutcome(S, C, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
+	else if (MoIsStop(EventId)) { StopOutcome(S, EventId, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId.StartsWith(TEXT("x_narrows"))) { BridgeOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (MoNight(EventId)) { NightOutcome(S, EventId, C, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("x_kid")) { GasOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
