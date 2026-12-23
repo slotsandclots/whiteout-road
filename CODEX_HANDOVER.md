@@ -19,7 +19,7 @@ Written December 23 2026 by the Claude threads that worked on the game, for Code
 - It compiles in Unreal without errors (December 23, 00:34). What ran and what was seen of that build: section 2. Most pictures in the reviews are from older builds.
 - **Noble has approved no cutscene, no person and no room as finished.** Section 4 lists everything Noble did say.
 - Most acted scenes have never been seen in Unreal, only in rough previews.
-- **Story and dialogue are open again.** On December 23, 00:34, Noble wrote: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either", and a minute later: "Maybe we gotta rewrite everything." Claude's story thread has put simpler story directions in front of Noble (one keeps a copy of somebody in the car, one drops it). Nothing is rewritten until Noble picks. **Ask Noble for the current story before staging anything new.** **Spoken lines may change, and with them the timing of acted scenes: don't lock scenes to the present wording.** Sets, characters and cameras are not expected to change, but scenes and endings built on the counting story may.
+- **Story and dialogue are open again.** On December 23, 00:34, Noble wrote: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either", and a minute later: "Maybe we gotta rewrite everything." **The new direction, Noble's words, 00:46: "A strong winter storm comes upon us. The cause is the return of a Cthulhu-like figure. The endings basically merge or at least heavily hint at this."** The details aren't written yet; Claude's story thread is working on them. The build and the story pages in this repository still hold the old story. **Ask Noble for the current text before staging anything new, endings above all.** **Spoken lines may change, and with them the timing of acted scenes: don't lock scenes to the present wording.** Sets, characters and cameras are not expected to change. The endings, and scenes built on the counting story, will.
 - The GitHub repository was **public** when this was written. Read section 13 before you commit any mesh.
 
 ### Where to begin
@@ -122,7 +122,7 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 | Four special events: diner, radio voice, kid, town meeting | the ideas, not the scenes |
 | Two gory scenes in the whole game: Walt at the wheel, one death at the last bridge | "Yes", for the ideas (from a voice call, speaker not verified). Neither staging was seen |
 | No narrator | "I'd rather just have pure dialogue between characters" |
-| The story "One Over" | chosen on a card on Dec 22, **questioned again on Dec 23** (section 1) |
+| The story "One Over" | chosen on a card on Dec 22, **replaced by a new direction on Dec 23** (section 1) |
 
 **Reactions that are not approval.** Rooms and endings in Blender and preview pictures: "Okay these scenes look promising, all placeholder models right". Snowplow, in Blender pictures: "looks pretty good" (from a voice call). Walt: "look okay", but the belt clipped through the jacket (repaired since, no comment).
 
@@ -149,7 +149,7 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 - Short updates; show results early; do things for Noble where you can.
 
 **Open decisions for Noble**
-1. The story and the dialogue.
+1. The details of the new story (the storm is caused by the return of a Cthulhu-like figure) and the new dialogue. Open for you: how much of the figure is ever seen. Noble has not said.
 2. Is the camera direction right? One calm and one frightening scene were to be shown; not done.
 3. Do the acted Hospital and Funeral intros move into our own modelled rooms? The Hospital one is built, the Funeral one is not.
 4. Supplies on the car (PR 32): keep or drop.

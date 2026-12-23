@@ -2,7 +2,7 @@
 
 Noble chose this story on a card on December 22 2026, including that a passenger is sometimes not human. The details are Claude's invention. The player is never told any of it straight. This is a summary; the full text is the Claude document https://claude.ai/artifact/3v8dfe7aos9DcBmxenoZ7H (Noble can open it), the rules are in `docs/choices.md`, "One over".
 
-> **Open again since December 23 2026, 00:34 UTC.** Noble: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either". Claude's story thread is working out a proposal and Noble decides. Do not build anything new that depends on the counting idea or on the exact words.
+> **Being replaced since December 23 2026.** Noble, 00:34 UTC: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either". Noble, 00:46 UTC, the new direction: "A strong winter storm comes upon us. The cause is the return of a Cthulhu-like figure. The endings basically merge or at least heavily hint at this." The details are not written yet. This page describes the story that the present build still tells. Do not build anything new on it. The line "no creature" below is out of date too.
 
 **The idea.** People in these mountains have one rule in winter: count who is in the room. The snow takes anyone nobody is counting, and then sends them home. They come back almost right. If your count is one over, somebody with you isn't who they were.
 
