@@ -1,0 +1,46 @@
+# Outsides of buildings, made in Blender
+
+What one sees from the road and at the stops. Everything is written in code and painted by code; nothing comes from a pack. **Nothing here is in the game yet**: it has to be imported in Unreal first, and no scene uses it.
+
+Axes as in `tools/rooms`: centimetres, x = 0 is the inside of the front wall, the building goes to +x, y right, z up, the floor is z = 0 and the walls are 14 thick. One looks at the front from -x. Doors and windows of the front match the rooms on `wip/stop-rooms`.
+
+| File | Building | Room behind it, stop |
+|---|---|---|
+| `house.py` | wooden house, also a cabin | `back_room` |
+| `house_moved.py` | the same house on a trailer, without the trailer | `s_house` |
+| `gas_station.py` | shop, repair bay, canopy, four pumps | `gas_shop` |
+| `pharmacy_front.py` | brick shop with an awning | `pharmacy` |
+| `motel.py`, `garage.py`, `depot.py`, `library.py`, `hardware.py`, `clinic.py`, `farmhouse.py`, `chapel.py`, `sawmill.py`, `lodge.py`, `cottage.py`, `boatshed.py` | as named | the rooms of the same name |
+| `school_gym.py` | the gym and a wing of classrooms | `school_gym` |
+| `rink.py` | lobby with barred doors before a round roof | `s_rink` |
+| `winch_hut.py` | hut, winch and cable at the river | `s_ferry` |
+| `bkit.py` | walls, windows, doors, roofs, snow, icicles, pictures | |
+| `textures.py` | the surfaces the rooms don't have | |
+| `buildings.py` | the export of all of them, and `buildings.json` | |
+
+## Making it again
+Needs Python with `bpy`, `numpy` and `pillow`. `ROOM_WORK` is a work folder outside the repository.
+
+    export ROOM_WORK=<folder>
+    python ../rooms/textures.py $ROOM_WORK/tex && python textures.py $ROOM_WORK/tex
+    python motel.py look front,near lit        # pictures in <folder>/out; full = larger
+    python buildings.py                        # <folder>/export/buildings, all models
+
+The trees in the pictures come from the branch `vehicle-files` and are not part of the export.
+
+## Bringing it into Unreal
+Copy the exported folder to `_blender/import/buildings` next to the Unreal project (a ready copy is in the project files, `buildings/import/buildings.zip`), then
+
+    UnrealEditor-Cmd WhiteoutRoad.uproject -EnablePlugins=PythonScriptPlugin -run=pythonscript -script="<repo>/tools/rooms/import_room.py buildings"
+
+It makes `/Game/Own/Buildings/SM_...` and adds the surfaces to `/Game/Own/Shared`. The script must end with `0 faults`. It deletes the import folder afterwards.
+
+## Putting one into a scene
+`buildings.json` lists for each building its models with `at` and `yaw`, where its lamps are, and how high the snow stands (`ground`; the floor is 0, so the ground is usually below it).
+
+- `when: dark` and `when: lit`: two versions of what is behind the windows. Show one of them. **Show neither when the room itself stands behind the front.**
+- Doors are models of their own with the hinge at their zero, so they can open: `front_door`, `front_door_2`, `side_door`. A room brings its own door: leave ours out then.
+- `drum` turns round its y axis, `porch_swing` and `bell` can swing, `bar1` and `bar2` lie across the rink's doors.
+- Empty boards, boxes and cases are for the lettering of the signs.
+- The snow is a model of its own (`..._Snow`) and can be left out. It ends just under the ground, so the scene's snow should reach the walls.
+- `house_moved`: zero is the middle of the walls at the underside, 105 above the road. `winch_hut`: the cable leaves over the guide wheel, 61 above the hut's floor.
