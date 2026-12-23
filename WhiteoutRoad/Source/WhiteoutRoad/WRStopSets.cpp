@@ -175,6 +175,8 @@ void AWRDirector::PrepareStopSet(const FString& EventId)
 			Stages.Add(Stage, Def);
 			StopPlain.Add(Stage, E.Has(TEXT("like")) ? E[TEXT("like")].S() : FString(TEXT("roadside")));
 			BuildRealScene(Stage, Place);
+			ReadyRealWreck(); // in the editor: no grey surfaces the first time after an import
+			ApplyTuning(); // what the debug menu has saved for this place
 			for (const FWRJ& M : E[TEXT("moves")].Arr)
 			{
 				USceneComponent* Part = ScenePart(Stage, M[TEXT("id")].S());

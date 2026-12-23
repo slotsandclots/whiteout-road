@@ -79,7 +79,7 @@
       "like": "roadside",
       "nofield": true,
       "without": ["rails", "rocks", "vehicles", "snowy", "set", "lights"],
-      "roads": [{"from": [-7500, -300], "to": [100, -300]}],
+      "roads": [{"from": [-8350, -300], "to": [-650, -300]}],
       "trees": {"seed": 303, "count": 110, "gap": 330, "size": [0.42, 0.88], "area": [-5200, -4400, 700, 4400], "keep": [[-9000, -1000, 9000, 620], [-900, -1200, 900, 900]], "clear": []},
       "snow": {"from": [-1300, -30], "size": [2220, 1340], "step": 10, "flat": [{"at": [-345, -35], "r": [250, 340], "z": 0.8}],
         "trails": [[[-250, 110], [70, 112]], [[70, 112], [148, 196]], [[70, 112], [222, 62]], [[222, 62], [452, 58]], [[222, 62], [344, -78]], [[452, 58], [700, -120]]]},
@@ -108,6 +108,7 @@
       "events": ["s_house"],
       "like": "roadside",
       "without": ["vehicles", "watched"],
+      "snowy": [{"slot": "bank", "at": [6800, -635], "to": [-5200, -635]}, {"slot": "snow_fence", "at": [-300, 800], "yaw": 172, "size": 1.1}, {"slot": "snow_drift_a", "at": [1150, 690]}, {"slot": "snow_drift_b", "at": [-720, 520]}, {"slot": "snow_sign", "at": [760, -610]}, {"slot": "snow_marker", "at": [-900, -30]}],
       "shots": [{"from": [-160, -400, 150], "look": [820, -40, 215], "fov": 62}, {"from": [700, -330, 145], "look": [100, 75, 166], "fov": 50}, {"from": [330, 560, 150], "look": [170, 0, 163], "fov": 58}, {"from": [160, 420, 150], "look": [1500, -240, 260], "fov": 60}],
       "plus": {
         "trees": {"keep": [[500, -900, 3600, 420]]},
@@ -141,16 +142,21 @@
     "motel_rooms": {
       "events": ["s_beds"],
       "like": "roadside",
-      "without": ["rocks", "snowy"],
+      "without": ["rocks", "snowy", "vehicles"],
       "snow": {"from": [-1300, -190], "size": [2800, 860], "step": 10, "flat": [{"at": [-345, -35], "r": [250, 340], "z": 0.8}],
         "trails": [[[-250, 110], [70, 112]], [[70, 112], [148, 196]], [[70, 112], [222, 62]], [[222, 62], [452, 58]], [[222, 62], [344, -78]], [[452, 58], [545, -40]], [[148, 196], [180, 620]]]},
-      "plus": {"trees": {"keep": [[-2400, 400, 3000, 2600]]}},
-      "own": [{"of": "motel", "id": "motel", "at": [1500, 820], "yaw": 90, "lit": true, "lamps": 7, "open": {"room_door3": -40}}]
+      "plus": {
+        "trees": {"keep": [[-2400, 400, 3000, 2600]]},
+        "vehicles": [{"v": "left", "at": [2750, 60], "yaw": 9, "snow": [-40, 150, 80]}],
+        "set": {"props": [{"shape": "model", "mesh": "/Game/Own/Buildings/SM_Motel_Post", "at": [1280, 270, 0], "rot": [0, 90, 0]}]}
+      },
+      "own": [{"of": "motel", "id": "motel", "at": [1500, 820], "yaw": 90, "lit": true, "lamps": 7, "leave": ["Motel_Post"], "open": {"room_door3": -40}}]
     },
     "rink": {
       "events": ["s_rink"],
       "like": "town_street",
       "without": ["buildings"],
+      "snow": [{"from": [-1500, 60], "size": [3400, 420], "step": 10, "flat": [], "trails": [[[190, 330], [70, 112]], [[190, 330], [148, 196]], [[190, 330], [322, 168]], [[322, 168], [452, 58]], [[70, 112], [222, 62]], [[452, 100], [1500, 250]]]}, {"from": [-1500, -940], "size": [3400, 330], "step": 14, "flat": [], "trails": []}],
       "plus": {"trees": {"keep": [[-3200, 400, 3600, 6500]]}},
       "own": [{"of": "rink", "id": "rink", "at": [190, 640], "yaw": 90, "lit": true, "lamps": 8}]
     }

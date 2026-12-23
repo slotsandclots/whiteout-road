@@ -21,7 +21,7 @@ struct AWRDirector
 {
 	UWRGame* Game = nullptr; bool bRealWreck = true, bLeading = false; FString CurStage; FWRJ ScenesData, WreckArt, Slots;
 	TMap<FString, USceneComponent*> RealSets; TMap<FString, FWRStageDef> Stages; TMap<FString, FWRJ> Built; std::list<USceneComponent> Parts;
-	bool IsLeading() const { return bLeading; } float Tune(const TCHAR*, float D) const { return D; }
+	bool IsLeading() const { return bLeading; } void ReadyRealWreck() {} void ApplyTuning() {} float Tune(const TCHAR*, float D) const { return D; }
 	const FWRJ* ArtAsset(const FString& Slot) { return Slots[Slot].IsNull() ? nullptr : &Slots[Slot]; }
 	void BuildRealScene(const FString& Stage, const FWRJ& J) { RealSets.Add(Stage, nullptr); Built.Add(Stage, J); }
 	USceneComponent* ScenePart(const FString& Stage, const FString& Id) { for (const FWRJ& P : Built[Stage][TEXT("set")][TEXT("props")].Arr) { if (P[TEXT("id")].S() == Id) { Parts.push_back({ FVector(P[TEXT("at")][0].N(), P[TEXT("at")][1].N(), P[TEXT("at")][2].N()) }); return &Parts.back(); } } return nullptr; }

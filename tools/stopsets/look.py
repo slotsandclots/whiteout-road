@@ -105,7 +105,7 @@ def world(J, moves, t):
     c = J['car']; shape('box', (490, 190, 175), M_((*c['at'][:2], 0), (0, c.get('yaw', 0), 0)) @ Matrix.Translation((0, 0, .9)), mat('party', (.05, .07, .12)))
     for i, s in enumerate([{'at': J['player']}] + J['spots'][:4]):
         W = M_((*s['at'][:2], 0)); m = mat('p%d' % i, [(.1, .13, .2), (.3, .08, .05), (.3, .2, .05), (.08, .16, .1), (.2, .15, .13)][i]); shape('cylinder', (46, 36, 150), W @ Matrix.Translation((0, 0, .75)), m); shape('sphere', (24, 24, 30), W @ Matrix.Translation((0, 0, 1.64)), mat('skin', (.35, .22, .16)))
-    for r in J.get('roads', []): a, b = Vector(r['from'] + [0]), Vector(r['to'] + [0]); d = b - a; shape('box', (d.length, 820, 4), M_((a + b) / 2, (0, math.degrees(math.atan2(d.y, d.x)), 0)), mat('road', (.2, .21, .23)))
+    for r in J.get('roads', []): a, b = Vector(r['from'] + [0]), Vector(r['to'] + [0]); d = b - a; n = int(d.length // 1540); u = d.normalized(); a, b = a - u * 770, a + u * (n * 1540 + 770); shape('box', ((b - a).length, 820, 4), M_((a + b) / 2, (0, math.degrees(math.atan2(d.y, d.x)), 0)), mat('road', (.2, .21, .23)))
     if not J.get('nofield'): shape('box', (90000, 90000, 10), M_((0, 0, -6)), mat('snow', COL['snow']))
     T = J.get('trees')
     if T:
