@@ -53,7 +53,7 @@ TSharedPtr<const FWRData> UWRGame::LoadData(const FString& Dir, FString& OutErro
 	struct FFile { const TCHAR* Name; FWRJ* Target; };
 	const FFile Files[] = {
 		{ TEXT("config"), &Data->Config }, { TEXT("companions"), &Data->Companions },
-		{ TEXT("map"), &Data->Map }, { TEXT("events"), &Data->Events }, { TEXT("ending"), &Data->Ending }, { TEXT("scavenge"), &Data->Scavenge }, { TEXT("unlocks"), &Data->Unlocks } };
+		{ TEXT("map"), &Data->Map }, { TEXT("events"), &Data->Events }, { TEXT("ending"), &Data->Ending }, { TEXT("scavenge"), &Data->Scavenge }, { TEXT("unlocks"), &Data->Unlocks }, { TEXT("names1911"), &Data->Names1911 } };
 	for (const FFile& F : Files)
 	{
 		const FString Path = FPaths::Combine(Dir, FString(F.Name) + TEXT(".json"));
@@ -67,7 +67,7 @@ TSharedPtr<const FWRData> UWRGame::LoadData(const FString& Dir, FString& OutErro
 		const FString Path = FPaths::Combine(Dir, TEXT("parts.json"));
 		if (FPaths::FileExists(Path) && !FWRJ::Load(Path, Data->Parts)) { OutError = FString::Printf(TEXT("Could not read or parse %s"), *Path); return nullptr; }
 	}
-	for (const TCHAR* Name : { TEXT("events_more.json"), TEXT("events_call.json") })
+	for (const TCHAR* Name : { TEXT("events_more.json"), TEXT("events_call.json"), TEXT("events_1911.json") })
 	{
 		// more events, in files of their own. They may be missing
 		const FString Path = FPaths::Combine(Dir, Name);
@@ -413,6 +413,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("uses")) { for (int32 u = 0; u < V.Keys.Num(); ++u) { bOk = bOk && Items.Contains(V.Keys[u]) && Uses.FindRef(V.Keys[u]) >= V.Vals[u].I(); } }
 		else if (K == TEXT("anyHoldMax")) { bOk = false; for (const FString& Id : Comps()) { bOk = bOk || P(Id).Hold <= V.I(); } }
 		else if (K == TEXT("walkedMin")) { bOk = Walked.Num() >= V.I(); }
+		else if (K == TEXT("allPages")) { bOk = (PagesKnown().Num() == D->Names1911[TEXT("pages")].Len()) == V.B(); } // every name of 1911, from this run and the ones before it
 		else if (K == TEXT("secret")) { bOk = (Hidden().Num() > 0) == V.B(); }
 		else if (K == TEXT("pflagMin"))
 		{
@@ -734,6 +735,16 @@ TArray<FString> UWRGame::SayOne(const FString& Text, const FWRCtx& Ctx) const
 			}
 			return Out;
 		}
+		if (Key == TEXT("letter")) // the page this event is about
+		{
+			for (const FWRJ& Pg : D->Names1911[TEXT("pages")].Arr)
+			{
+				if (!Seen.Num() || Pg[TEXT("event")].S() != Seen.Last()) { continue; }
+				for (const FString& L : Pg[TEXT("letter")].Strings()) { Out.Add(TEXT("# ") + L); }
+				Out.Add(TEXT("# ") + FString::Join(Pg[TEXT("names")].Strings(), TEXT(". ")) + TEXT("."));
+			}
+			return Out;
+		}
 		for (const FWRJ* From : { Ctx.Secret, Ctx.Friend })
 		{
 			if (!From || !(*From)[Key].IsArr()) { continue; }
@@ -1017,6 +1028,15 @@ void UWRGame::ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes)
 	{
 		NextEvent = F[TEXT("event")].S(); // another event follows this one at once
 	}
+	else if (Op == TEXT("page"))
+	{
+		const FString& Page = F[TEXT("page")].S();
+		if (!PagesKnown().Contains(Page))
+		{
+			PagesFound.Add(Page);
+			Notes.Add(FString::Printf(TEXT("Page %d of %d. You keep it between runs"), PagesKnown().Num(), D->Names1911[TEXT("pages")].Len()));
+		}
+	}
 	else if (Op == TEXT("fail"))
 	{
 		Over = F[TEXT("ending")].S();
@@ -1207,7 +1227,7 @@ void UWRGame::DrawGuest()
 	{
 		const FString& Id = G[TEXT("id")].S();
 		const FWRJ* From = D->Crews.Find(G[TEXT("from")].S());
-		if (!From) { continue; }
+		if (!From || !IsOpen(TEXT("guest"), Id)) { continue; }
 		bool bFits = true;
 		for (const FWRJ& C : GetCrew().Arr)
 		{
@@ -1266,7 +1286,7 @@ void UWRGame::DrawMap()
 	}
 }
 
-void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening, const FWRPast* InRecent)
+void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening, const FWRPast* InRecent, const FWRKept* InKept)
 {
 	D = InData;
 	check(D.IsValid());
@@ -1283,6 +1303,8 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	SnowState = Seed ^ 0x5E3D1F07u;
 	bRecent = InRecent != nullptr;
 	Recent = InRecent ? *InRecent : FWRPast();
+	KeptIn = InKept ? *InKept : FWRKept();
+	PagesFound.Reset(); PageDay = Woken = 0; DrawPageDays();
 	DrawMap();
 	BuildEvents();
 	DrawGuest();
@@ -2042,8 +2064,8 @@ void UWRGame::Road(const TArray<FString>& InParas)
 			+ (Cost > Fuel ? TEXT(" You do not have the fuel to get there.") : TEXT("")) + (bShut ? ClosedHint() : FString())).TrimStartAndEnd();
 		S.Choices.Add(Choice(N[TEXT("id")].S(), FString::Printf(TEXT("%s: %d fuel%s"), *RoadLabel(N), Cost, ClockOn() ? *(TEXT(", ") + HoursText(LegHours(N))) : TEXT("")), Hint, bShut && Pw(TEXT("drive")).IsEmpty()));
 	}
-	if (HoldOn()) { Fetchable(S); }
-	Show(S, [this](const FWRInput& In) { if (In.Id.StartsWith(TEXT("fetch_"))) { Fetch(In.Id.Mid(6)); } else { Travel(&NodeJ(In.Id)); } });
+	if (HoldOn()) { Fetchable(S); OldRoad(S); }
+	Show(S, [this](const FWRInput& In) { if (In.Id == TEXT("old_road")) { TakeOldRoad(); } else if (In.Id.StartsWith(TEXT("fetch_"))) { Fetch(In.Id.Mid(6)); } else { Travel(&NodeJ(In.Id)); } });
 }
 
 void UWRGame::Travel(const FWRJ* N, int32 Shown)
@@ -2162,7 +2184,7 @@ const FWRJ* UWRGame::DrawEvent(const FString& Deck)
 	TArray<const FWRJ*> Pool;
 	for (const FWRJ* From : { &D->Events, static_cast<const FWRJ*>(&Built) })
 	{
-		for (const FWRJ& E : From->Arr) { if (E[TEXT("deck")].S() == Deck && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); } }
+		for (const FWRJ& E : From->Arr) { if (E[TEXT("deck")].S() == Deck && IsOpen(TEXT("event"), E[TEXT("id")].S()) && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); } }
 	}
 	TArray<const FWRJ*> Fresh;
 	for (const FWRJ* E : Pool) { if (!Seen.Contains((*E)[TEXT("id")].S()) && !TooAlike(*E)) { Fresh.Add(E); } }
@@ -2409,7 +2431,7 @@ const FWRJ* UWRGame::DrawStop()
 	TArray<const FWRJ*> Pool, Fresh;
 	for (const FWRJ& E : D->Events.Arr)
 	{
-		if (E[TEXT("deck")].S() == TEXT("stop") && !E[TEXT("notAt")].Includes(NodeJ()[TEXT("name")].S()) && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); }
+		if (E[TEXT("deck")].S() == TEXT("stop") && IsOpen(TEXT("event"), E[TEXT("id")].S()) && !E[TEXT("notAt")].Includes(NodeJ()[TEXT("name")].S()) && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); }
 	}
 	for (const FWRJ* E : Pool) { if (!Seen.Contains((*E)[TEXT("id")].S()) && !TooAlike(*E)) { Fresh.Add(E); } }
 	if (Fresh.Num()) { Pool = Fresh; }
@@ -3157,6 +3179,16 @@ void UWRGame::EndFail()
 	You.Name = TEXT("You"); You.Line = Fates.Contains(Over) ? Fates[Over] : Fmt(F[TEXT("line")].S(), Ctx);
 	S.Ledger.Add(You);
 	AddTruth(S, false);
+	if (F[TEXT("wakes")].Truthy() && HoldOn())
+	{
+		// it lets go of them: whoever walked, and whoever you left who had gone the same way
+		TArray<FString> Back = Walked;
+		for (const FString& Id : Behind) { if (P(Id).Hold <= 0) { Back.AddUnique(Id); } }
+		for (const FString& Id : Back)
+		{
+			for (FWRLedgerEntry& Le : S.Ledger) { if (Le.Name == P(Id).Name) { Le.Line += TEXT(" ") + F[TEXT("wakes")].S(); break; } }
+		}
+	}
 	if (F[TEXT("after")].Truthy()) { You.Line = F[TEXT("after")].S(); S.Ledger.Add(You); }
 	// the others got on the boat without you
 	if (F[TEXT("ferry")].Truthy())
@@ -3174,6 +3206,7 @@ FWRRunSummary UWRGame::GetSummary() const
 	S.Opening = OpeningId; S.Seed = Seed; S.Result = Screen.Result; S.Day = Day; S.Place = NodeJ()[TEXT("name")].S();
 	for (const FString& Id : Comps()) { S.Alive.Add(P(Id).Short); }
 	S.Ledger = Ledger.Num(); S.Fever = Fever; S.bEmptyTank = Seen.Contains(TEXT("x_empty_tank")); S.Events = Seen;
+	S.Walked = Walked.Num(); S.Woken = Woken; S.Pages = PagesFound;
 	return S;
 }
 

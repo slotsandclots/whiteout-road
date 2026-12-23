@@ -37,6 +37,11 @@ void UWRGame::DebugItem(const FString& Id, bool bHave)
 	if (It[TEXT("strange")].Truthy()) { Offered.Add(Id); }
 	if (It[TEXT("uses")].Truthy()) { Uses.Add(Id, It[TEXT("uses")].I()); }
 }
+void UWRGame::DebugPages(int32 N)
+{
+	KeptIn.Pages.Reset(); PagesFound.Reset();
+	for (const FWRJ& Pg : D->Names1911[TEXT("pages")].Arr) { if (KeptIn.Pages.Num() < N) { KeptIn.Pages.Add(Pg[TEXT("id")].S()); } }
+}
 void UWRGame::DebugWeather(const FString& Id) { if (!Cfg(TEXT("weather"), Id).IsNull()) { Weather = Id; } }
 
 TArray<const FWRJ*> UWRGame::DebugCars() const
@@ -324,6 +329,13 @@ bool UWRGame::DebugEvent(const FString& Id)
 		DebugStand(FString());
 		if (!Marks.ContainsByPredicate([](const FWRMark& M) { return M.Id == TEXT("kidTaken"); })) { Marks.Add({ TEXT("kidTaken"), Day, Fmt(DbMarkText(D->Events, TEXT("kidTaken")), AboutCtx()), FString() }); Flags.Add(TEXT("kidTaken")); }
 		RunEvent(E, FWRCtx(), ToStop, TArray<FString>());
+	}
+	else if (Id.StartsWith(TEXT("y_")))
+	{
+		// the end of an old road (1911), and back to the road you were on
+		Phase = TEXT("road");
+		DebugStandBefore();
+		RunEvent(E, FWRCtx(), [this]() { if (!Over.IsEmpty()) { EndFail(); } else { Road(TArray<FString>()); } }, TArray<FString>());
 	}
 	else if (Id == TEXT("x_empty_tank"))
 	{

@@ -50,6 +50,156 @@
       "after": 5
     }
   ],
+  "pools": [
+    {
+      "id": "boots",
+      "title": "Unit 12",
+      "card": "A light is on in one of the storage units. And in the morning, there are boots around the car.",
+      "items": [
+        "event:s_storage",
+        "event:n_boots"
+      ],
+      "when": {
+        "runs": 1
+      },
+      "after": 1
+    },
+    {
+      "id": "book",
+      "title": "Motel guest book",
+      "card": "A strange find. Write two names in it, and those two stay themselves.",
+      "items": [
+        "find:book"
+      ],
+      "when": {
+        "walked": 1
+      },
+      "after": 3
+    },
+    {
+      "id": "orchard",
+      "title": "The orchard and the river cabin",
+      "card": "Two more places on the first two days: Sutter's Orchard and Trapper's Landing.",
+      "items": [
+        "place:sutter_s_orchard",
+        "place:trapper_s_landing"
+      ],
+      "when": {
+        "stranded": 1
+      },
+      "after": 2
+    },
+    {
+      "id": "camp",
+      "title": "The summer camp and the dairy",
+      "card": "Two more places in the middle of the road: Camp Tamarack and Lindgren Dairy.",
+      "items": [
+        "place:camp_tamarack",
+        "place:lindgren_dairy"
+      ],
+      "when": {
+        "runs": 2
+      },
+      "after": 2
+    },
+    {
+      "id": "coat",
+      "title": "The dry coat",
+      "card": "A strange find. Whoever wears it doesn't feel the cold.",
+      "items": [
+        "find:coat"
+      ],
+      "when": {
+        "woken": 1
+      },
+      "after": 4
+    },
+    {
+      "id": "coast",
+      "title": "The cliffs",
+      "card": "Two more places near the coast: the Bird Observatory and Weather Station 11.",
+      "items": [
+        "place:the_bird_observatory",
+        "place:weather_station_11"
+      ],
+      "when": {
+        "arrived": 1
+      },
+      "after": 4
+    },
+    {
+      "id": "agnes",
+      "title": "Agnes",
+      "card": "Somebody new to meet on the road.",
+      "items": [
+        "guest:agnes"
+      ],
+      "when": {
+        "fever": 1
+      },
+      "after": 3
+    },
+    {
+      "id": "sam",
+      "title": "Sam",
+      "card": "Somebody new to meet on the road.",
+      "items": [
+        "guest:sam"
+      ],
+      "when": {
+        "saved": 3
+      },
+      "after": 4
+    },
+    {
+      "id": "inmate",
+      "title": "The man from the jail",
+      "card": "A new stranger on the road. The county jail opened its doors.",
+      "items": [
+        "who:inmate"
+      ],
+      "when": {
+        "ledger": 8
+      },
+      "after": 4
+    },
+    {
+      "id": "emil",
+      "title": "Father Emil",
+      "card": "Somebody new to meet on the road.",
+      "items": [
+        "guest:emil"
+      ],
+      "when": {
+        "pages": 3
+      },
+      "after": 5
+    },
+    {
+      "id": "bride",
+      "title": "The bride",
+      "card": "A new stranger on the road, in a wedding dress.",
+      "items": [
+        "who:bride"
+      ],
+      "when": {
+        "woken": 2
+      },
+      "after": 5
+    },
+    {
+      "id": "tower",
+      "title": "The radio hut",
+      "card": "Somebody sixty miles north is still talking.",
+      "items": [
+        "event:s_tower"
+      ],
+      "when": {
+        "stranded": 2
+      },
+      "after": 5
+    }
+  ],
   "results": {
     "arrived": "Reached Port Ansel",
     "what_you_ate": "Reached Port Ansel, and will not say how",

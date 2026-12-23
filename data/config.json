@@ -386,7 +386,7 @@
       "s_bell": ["everybody_answers"],
       "s_ring": ["everybody_answers"],
       "s_under": ["everybody_answers"],
-      "n_red_bag": ["mr_pell", "the_names", "everybody_answers"],
+      "n_red_bag": ["mr_pell", "everybody_answers"],
       "n_meeting": ["all_home", "everybody_answers"],
       "r_diner": ["the_lamplight"]
     }

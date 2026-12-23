@@ -76,7 +76,7 @@ Seven endings come from something the player did. Words, conditions, last pictur
 | `all_home` | you answered to Thomas Ware yourself, and say "That's right." at the gate | `arrival.gate.first`, `fail` |
 | `mr_pell` | you gave up the man with the red bag, and take the pen | `arrival.gate.first`, `fail` |
 | `the_lamplight` | "Take your coat off" at the diner, offered when you are alone or morale is 2 or less | `r_diner`, `fail` |
-| `the_names` | you have the list (the red bag, or the vestry in the Funeral), and stay to read it | `arrival.gate.more`, `fail` |
+| `the_names` | you know all eight pages of 1911 (`docs/roguelike.md`), and stay to read the names | `arrival.gate.more`, `fail` |
 
 - **The gate** asks `gate.first` in order, each only if its `if` holds, then the count with the choices of `gate.more` that are open. A player who is alone meets the gate only when one of these is open.
 - **`helpers`** in `ending.json`: everybody the player can help, with the flag that says so, their name in the ledger (and `lost`, if somebody else is written down when the bridge takes them), their own name and what they say at the harbor. When they answer they leave the ledger, and their mark closes with `helpersCame`. Add a helper with a `mark` of the same id, and take the flag away with `unflag` if they can no longer come.
