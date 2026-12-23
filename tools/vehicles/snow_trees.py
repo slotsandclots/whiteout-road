@@ -159,4 +159,11 @@ if __name__ == '__main__':
     elif A and A[0] == 'far': far()
     else:
         reset(); out = WORK + 'out/snow_trees/'; os.makedirs(out, exist_ok=True); L = [f for n in TREES for f in (tree(n), tree(n, 1), card(n))]
-        for o in L: print(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), 'tris')
+        for o in L:
+            print(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), 'tris')
+            if A != ['export']: continue
+            o.data.transform(Matrix.Scale(100, 4)); bpy.context.scene.unit_settings.scale_length = .01; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+            bpy.ops.export_scene.fbx(filepath=out + o.name + '.fbx', use_selection=True, object_types={'MESH'}, axis_forward='Y', axis_up='Z', bake_space_transform=True, mesh_smooth_type='OFF', use_tspace=False, use_triangles=True, colors_type='SRGB')
+        if A == ['export']:
+            for k in ('Conifer', 'ConiferFar'): [shutil.copy(WORK + 'T_%s_%s.png' % (k, c), out) for c in 'DN']
+            json.dump({'folder': '/Game/Vehicles/SnowTrees', 'trees': list(TREES), 'pictures': ['Conifer', 'ConiferFar'], 'sizes': [1, .55, .16]}, open(out + 'tree.json', 'w'), indent=1)

@@ -630,6 +630,7 @@ void AWRDirector::AddRealRoadTile(USceneComponent* Parent, float X, float Y, flo
 
 void AWRDirector::AddRealTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale)
 {
+	if (AddOwnTree(Parent, Loc, Yaw, Scale)) { return; }
 	USkeletalMesh* Mesh = WkLoad<USkeletalMesh>(WreckArt[TEXT("tree")].S());
 	if (!Mesh) { return; }
 	USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
@@ -1067,7 +1068,13 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 				Box(P, FVector(-4.2f, 0, 128), FVector(1.f, 4.6f, 13), Side > 0 ? FLinearColor(2.6f, 1.0f, 0.16f) : FLinearColor(2.2f, 2.1f, 1.8f), FRotator::ZeroRotator, true); // the reflector, to whoever comes
 				Posts.Add({ P, P->GetRelativeLocation() });
 			}
-			if (BankMesh)
+			bool bOurs = false;
+			for (int32 k = 0; k < 2; ++k)
+			{
+				UStaticMeshComponent* C = AddSnowPiece(G, k ? TEXT("snow_bank_b") : TEXT("snow_bank_a"), FVector(-385.f + 770.f * k, Side * 335.f, 0), Side > 0 ? 0.f : 180.f, FVector(1, 1, 0.8));
+				if (C) { bOurs = true; Banks.Add({ C, Side > 0 }); }
+			}
+			if (BankMesh && !bOurs)
 			{
 				UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
 				C->SetMobility(EComponentMobility::Movable);

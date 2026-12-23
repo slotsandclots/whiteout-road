@@ -421,7 +421,17 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 			}
 			// they rush past: moving shadows would flicker over the road, and cost a new shadow map every frame
 			TArray<USceneComponent*> Pines; G->GetChildrenComponents(true, Pines);
-			for (USceneComponent* P : Pines) { if (USkeletalMeshComponent* Pine = Cast<USkeletalMeshComponent>(P)) { Pine->SetCastShadow(false); PineSize.Add(Pine, (float)Pine->GetRelativeScale3D().X); } }
+			for (USceneComponent* P : Pines) { if (UMeshComponent* Pine = P == G->GetAttachChildren()[0] ? nullptr : Cast<UMeshComponent>(P)) { Pine->SetCastShadow(false); PineSize.Add(Pine, (float)Pine->GetRelativeScale3D().X); } }
+			// ploughed banks on both sides, added after the trees were counted
+			if (S.Has(TEXT("banks")))
+			{
+				for (int32 k = 0; k < 4; ++k)
+				{
+					const float Side = k < 2 ? 1.f : -1.f;
+					UStaticMeshComponent* C = AddSnowPiece(G, (k % 2) ? TEXT("snow_bank_b") : TEXT("snow_bank_a"), FVector((k % 2) ? 385.f : -385.f, Side * S[TEXT("banks")].N(), 0), Side > 0 ? 0.f : 180.f);
+					if (C) { C->SetCastShadow(false); C->ComponentTags.Add(TEXT("Bank")); }
+				}
+			}
 			SceneScrollers.Add(G);
 		}
 	}
@@ -443,6 +453,8 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		const FWRJ& Cap = V[TEXT("snow")]; // where its middle is, half its length, half its width
 		const UStaticMesh* Body = ScLoad<UStaticMesh>(WreckArt[TEXT("vehicles")][Id][TEXT("parts")][0].S());
 		const float Top = Body ? (float)Body->GetBoundingBox().Max.Z : 170.f;
+		AddLeeSnow(G, Body);
+		if (AddRoofCap(G, Cap, Top)) { continue; }
 		ApplyArtSurface(AddShape(G, Sphere, FVector(Cap[0].N(), 0, Top - 5.f), FRotator::ZeroRotator, FVector(Cap[1].N() / 50.0, Cap[2].N() / 50.0, 0.30), FLinearColor(0.8f, 0.84f, 0.92f)), TEXT("snow_ground"), 2.f);
 	}
 
@@ -475,6 +487,8 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		FPosed P; P.Stage = Stage; P.Move = E[TEXT("move")].S(); P.Base = Base; P.At = ScNum(E, TEXT("moveAt"), 0.f); P.Phase = Phase * 7.f; P.bMirror = E[TEXT("mirror")].B();
 		Posed.Add(P);
 	}
+
+	AddSnowy(R, J[TEXT("snowy")]);
 
 	// ---------- stones, bags
 	for (const FWRJ& E : J[TEXT("rocks")].Arr)
@@ -887,19 +901,23 @@ void AWRDirector::ScrollScene(float Dt)
 		G->ComponentTags.Reset();
 		if (Tall >= 1.f) { G->ComponentTags.Add(TEXT("Tall")); }
 		int32 k = 0;
-		const int32 Trees = G->GetAttachChildren().Num() - 1; // the first child is the road itself
+		int32 Trees = 0;
+		for (USceneComponent* C : G->GetAttachChildren()) { Trees += PineSize.Contains(C) ? 1 : 0; }
 		for (USceneComponent* C : G->GetAttachChildren())
 		{
 			float* Size = PineSize.Find(C);
-			if (!Size) { continue; }
+			if (!Size) { if (C->ComponentHasTag(TEXT("Bank"))) { C->SetRelativeScale3D(FVector(1, 1, FMath::Max(0.004f, Tall))); } continue; }
+			const bool bOwn = C->IsA<UStaticMeshComponent>(); // ours keep their size, which fits their shape, and their snow side to the wind
 			if (bAgain)
 			{
-				float Yaw;
-				const FVector At = ScRoadside(RoadRng, k, Trees, Yaw, *Size);
-				C->SetRelativeLocationAndRotation(At, FRotator(0, Yaw, 0));
+				float Yaw, Fresh;
+				const FVector At = ScRoadside(RoadRng, k, Trees, Yaw, Fresh);
+				if (!bOwn) { *Size = Fresh; }
+				C->SetRelativeLocationAndRotation(At, FRotator(0, bOwn ? PineYaw(G, Yaw) : Yaw, 0));
 			}
 			++k;
-			C->SetRelativeScale3D(FVector(FMath::Max(0.004f, *Size * Tall)));
+			const double Now = FMath::Max(0.004f, *Size * Tall);
+			C->SetRelativeScale3D(FVector(Now, C->GetRelativeScale3D().Y < 0.0 ? -Now : Now, Now));
 		}
 	}
 }

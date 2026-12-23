@@ -19,6 +19,11 @@
  "nights": { "car": "night_car", "car_heater": "night_car", "cabin": "cabin", "building": "town_street" },
  "scenes": {
   "campfire": {
+   "snowy": [
+    { "slot": "snow_drift_a", "at": [-640, 60] },
+    { "slot": "snow_drift_b", "at": [760, 520] },
+    { "slot": "snow_drift_a", "at": [180, 900] }
+   ],
    "on": true, "moon": 0.11, "exposure": 0.9, "fill": [-26, 78, 2.0],
    "car": { "at": [-250, 520], "yaw": 25, "lamps": 0, "cabin": 0.5 },
    "player": [132, -158],
@@ -64,6 +69,15 @@
    ]
   },
   "roadside": {
+   "snowy": [
+    { "slot": "bank", "at": [6800, -635], "to": [-5200, -635] },
+    { "slot": "snow_fence", "at": [-300, 800], "yaw": 172, "size": 1.1 },
+    { "slot": "snow_fence", "at": [760, 830], "yaw": 184, "size": 1.1 },
+    { "slot": "snow_drift_a", "at": [1150, 690] },
+    { "slot": "snow_drift_b", "at": [-720, 520] },
+    { "slot": "snow_sign", "at": [1450, -600] },
+    { "slot": "snow_marker", "at": [-900, -30] }
+   ],
    "on": true, "moon": 0.13, "exposure": 0.9, "fill": [-26, 78, 1.7],
    "car": { "at": [-345, -35], "yaw": 3, "lamps": 0.55, "cabin": 0.8, "shadows": true },
    "player": [92, -104],
@@ -123,7 +137,7 @@
     { "from": [-1500, -640, 540], "look": [520, 0, 70], "fov": 44 },
     { "from": [360, -500, 138], "look": [-10, 0, 116], "fov": 50 }
    ],
-   "scroll": { "tiles": 17, "back": 0.36, "trees": 5, "speed": 1300, "seed": 212 }
+   "scroll": { "tiles": 17, "back": 0.36, "trees": 5, "speed": 1300, "seed": 212, "banks": 335 }
   },
   "checkpoint": {
    "on": true, "opening": "checkpoint", "origin": [0, 210000, 0], "moon": 0.12, "exposure": 0.9, "fill": [-24, 20, 1.5],
@@ -447,6 +461,12 @@
    "bags": [ { "mesh": "/Game/CitySampleCrowd/Character/Accessories/backpackA", "at": [168, 128], "yaw": 70 } ]
   },
   "church_steps": {
+   "snowy": [
+    { "slot": "bank", "at": [7200, -755], "to": [-7200, -755], "size": [1, 0.8, 0.9] },
+    { "slot": "snow_drift_a", "at": [760, 420] },
+    { "slot": "snow_drift_b", "at": [-560, 160] },
+    { "slot": "snow_marker", "at": [900, -120] }
+   ],
    "on": true,
    "origin": [0, 480000, 0],
    "moon": 0.15,
@@ -978,6 +998,12 @@
    }
   },
   "narrows": {
+   "snowy": [
+    { "slot": "bank", "at": [-9240, 345], "to": [-2700, 345] },
+    { "slot": "bank", "at": [-2700, -345], "to": [-9240, -345] },
+    { "slot": "bank", "at": [2100, 345], "to": [9100, 345] },
+    { "slot": "bank", "at": [9100, -345], "to": [2100, -345] }
+   ],
    "on": true,
    "origin": [0, 620000, 0],
    "nofield": true,
@@ -1182,6 +1208,11 @@
    }
   },
   "gas_stop": {
+   "snowy": [
+    { "slot": "bank", "at": [7500, -1095], "to": [-7500, -1095] },
+    { "slot": "snow_sign", "at": [1500, -400] },
+    { "slot": "snow_drift_b", "at": [980, 60] }
+   ],
    "on": true,
    "origin": [0, 560000, 0],
    "moon": 0.14,
