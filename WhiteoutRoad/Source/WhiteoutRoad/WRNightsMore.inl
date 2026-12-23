@@ -420,7 +420,7 @@ void FWRNight::Ringing(const FString& ChoiceId, const FString& Text)
 	USceneComponent* Rest = D.AddGroup(Stump, FVector(-5, 0, 87));
 	D.Box(Rest, FVector::ZeroVector, FVector(4, 24, 3.6f), Black); for (const float Y : { -11.f, 11.f }) { D.AddShape(Rest, D.Sphere, FVector(0, Y, -2), FRotator::ZeroRotator, FVector(0.065f), Black); }
 	const bool bQuiet = Text.Contains(TEXT("woods are quiet"));
-	S.Length = bQuiet ? 14.f : 13.5f;
+	S.Length = bQuiet ? 23.6f : 16.f;
 	Moon(Woods(640, 260, 380), 20.f);
 	FMoPlayer* P = Put(You, 0.f, Woods(330, -40), In(0));
 	if (!P) { return; }
@@ -441,10 +441,10 @@ void FWRNight::Ringing(const FString& ChoiceId, const FString& Text)
 	{
 		// from a long way off, between two trees
 		for (const float Y : { -62.f, 74.f }) { D.AddShape(D.Root, D.Cylinder, Woods(1500, 40 + Y, 300), FRotator::ZeroRotator, FVector(0.6f, 0.6f, 6.4f), FLinearColor(0.02f, 0.016f, 0.012f)); }
-		Keep(9.4f, Woods(1800, 60, 150), Woods(720, 10, 118), 22.f);
+		Keep(12.2f, Woods(1800, 60, 150), Woods(720, 10, 118), 22.f);
 		return;
 	}
-	const float Off = 9.6f;
+	const float Off = 19.2f; // after "I'll see that he gets it"
 	MoAct(M, *P, Off, TEXT("phone_down"), true, 0.3f);
 	MoCue(S, Off + 1.3f, [E]() { if (E.IsValid()) { E->SetRelativeScale3D(FVector(0.001)); } }); Show(Rest, Off + 1.3f, true);
 	Sound(Off + 1.3f, TEXT("click"), 0.8f);

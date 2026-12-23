@@ -1,0 +1,8 @@
+const cp=require('child_process'),fs=require('fs');const {place}=require('/home/claude/whiteout-road/reference/talk.js');const R=require('/tmp/dump.json'),T=require('/tmp/table.json');
+for(const [k,,,,ps] of T){const d=R[k];const f=d.fades.filter(f=>f[3]>.9&&f[1]>d.len-.1).map(f=>f[0])[0];const j=place(k.replace(/\/\d+$/,''),{len:d.len,close:f,cuts:d.cuts},ps);const more=j.len-d.len;if(more<.3)continue;
+ fs.writeFileSync('/tmp/say.txt',ps.join('\n'));const a=k.split('/'),env={...process.env,SAY:'/tmp/say.txt'};if(['n_above','n_chair','n_chimney'].includes(a[0]))env.CAMP='back_room';if(['n_buried','n_keys','n_exhaust'].includes(a[0]))env.CAMP='night_car';const e=f||d.len;
+ const ts=[];for(let t=e-.5;t<e+more-.02;t+=.5)ts.push(t.toFixed(2));
+ const r=cp.spawnSync('./moprev',[a[0],a[1]||'-',a[2]||'0',ts.join(','),'real'],{cwd:'/tmp/mp',env,encoding:'utf8',maxBuffer:1e9});const fr=r.stdout.trim().split('\n').map(JSON.parse).filter(x=>x.shot>=0);const D=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);const last={},msg=[];
+ for(let i=1;i<fr.length;i++){const A=fr[i-1],B=fr[i];const pa={};A.c.forEach(x=>pa[x.id]=x);const c=D(A.car,B.car)/.5;if((last.CAR||0)>30&&c<5&&B.carv)msg.push('CAR stops '+(B.t-e).toFixed(1)+' at '+(D(B.car,B.p)/100|0)+'m');last.CAR=c;
+  B.c.forEach(x=>{if(!x.vis||!pa[x.id]||!pa[x.id].vis)return;const v=D(x.o,pa[x.id].o)/.5;const yaw=Math.atan2(B.l[1]-B.p[1],B.l[0]-B.p[0]),an=Math.abs(((Math.atan2(x.o[1]-B.p[1],x.o[0]-B.p[0])-yaw)*57.3+540)%360-180);const o=last[x.id]||0;if(o>30&&v<5&&an<B.fov*.55&&D(x.o,B.p)<5000)msg.push((x.who||x.k)+' stops '+(B.t-e).toFixed(1)+' at '+(D(x.o,B.p)/100|0)+'m');last[x.id]=v})}
+ if(msg.length)console.log(k,'+'+more.toFixed(1),[...new Set(msg)].slice(0,8).join('; '))}
