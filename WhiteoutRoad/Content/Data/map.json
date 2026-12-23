@@ -136,7 +136,6 @@
       ],
       "hint": "Small. Quick in, quick out.",
       "own": [
-        "s_keys",
         "s_pins",
         "s_machines",
         "s_ambulance",
