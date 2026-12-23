@@ -4305,7 +4305,8 @@
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Stayed at the Lamplight diner, day {day}."
+                "line": "Stayed at the Lamplight diner, day {day}.",
+                "sea": true
               },
               {
                 "op": "hunger",
@@ -6633,7 +6634,8 @@
               {
                 "op": "gone",
                 "who": "random",
-                "line": "Gone in the morning at {place}, night {day}."
+                "line": "Gone in the morning at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "morale",
@@ -7187,7 +7189,8 @@
               {
                 "op": "gone",
                 "who": "random",
-                "line": "Not in the car in the morning at {place}, night {day}."
+                "line": "Not in the car in the morning at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "morale",
@@ -7459,7 +7462,8 @@
               {
                 "op": "gone",
                 "who": "other",
-                "line": "Walked into the trees at {place}, night {day}."
+                "line": "Walked into the trees at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "morale",
@@ -7572,7 +7576,8 @@
               {
                 "op": "gone",
                 "who": "other",
-                "line": "Walked into the trees at {place}, night {day}."
+                "line": "Walked into the trees at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "morale",
@@ -9068,7 +9073,8 @@
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Answered to another name at {place}, night {day}."
+                "line": "Answered to another name at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "res",
@@ -9121,7 +9127,8 @@
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Left in the church hall at {place}, night {day}."
+                "line": "Left in the church hall at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "res",
@@ -9301,7 +9308,8 @@
               {
                 "op": "gone",
                 "who": "random",
-                "line": "Lost in the dark in the church hall at {place}, night {day}."
+                "line": "Lost in the dark in the church hall at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "tired",
@@ -9443,7 +9451,8 @@
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Went for fuel on day {day}. Did not come back."
+                "line": "Went for fuel on day {day}. Did not come back.",
+                "sea": true
               },
               {
                 "op": "fuelToCost"
@@ -9540,7 +9549,8 @@
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Sent for fuel on day {day}. Did not come back."
+                "line": "Sent for fuel on day {day}. Did not come back.",
+                "sea": true
               },
               {
                 "op": "fuelToCost"
