@@ -4,7 +4,7 @@ Blender draws light and surfaces; the haze and the low cloud are laid over after
 import sys, math, os
 import bpy, numpy as np, numba as nb
 from mathutils import Matrix, Vector, Euler
-from sleeper import WORK, POSE, PIVOT, LIGHT, LIDS, NAMES, EYE, part, lidturn
+from sleeper import WORK, POSE, PIVOT, LIGHT, LAMP, LIDS, NAMES, EYE, part, lidturn
 from field import noise, fbm
 import skin
 D = bpy.data; R = math.radians
@@ -20,8 +20,8 @@ def stand(pose, far, turn=0., side=0.):
     root.matrix_world = Matrix.Translation((side, far, p['down'])) @ Euler((0, 0, R(-90 + turn))).to_matrix().to_4x4() @ Euler((0, R(p['lean']), 0)).to_matrix().to_4x4()
     for n in ['Body', 'Head'] + list(PIVOT): o = D.objects[n]; o.parent = root; o.rotation_euler = [R(a) for a in part(n, p['open'])] if n in PIVOT else (0, 0, 0)
     if p['open'] > .05:
-        l = D.lights.new('glow', 'POINT'); l.energy = 1.1e5 * p['open']; l.color = (.62, .86, 1.); l.shadow_soft_size = 9; o = D.objects.new('glow', l); o.location = LIGHT + np.array((44, 0, 0)); o.parent = root; bpy.context.collection.objects.link(o)
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=8, location=LIGHT); b = bpy.context.object; b.parent = root; b.data.materials.append(skin.glow((.70, .90, 1.), 7 * p['open']))
+        l = D.lights.new('glow', 'POINT'); l.energy = 7e4 * p['open']; l.color = (.62, .86, 1.); l.shadow_soft_size = 9; o = D.objects.new('glow', l); o.location = LAMP; o.parent = root; bpy.context.collection.objects.link(o)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=6, location=LIGHT); b = bpy.context.object; b.parent = root; b.data.materials.append(skin.glow((.70, .90, 1.), 2.4 * p['open']))
     return root
 
 
@@ -140,11 +140,11 @@ def main():
         drop('Arm', 'Eye', 'LidTop', 'LidLow', 'Socket'); stand(pose, 2300, 55 if view == 'turn' else 0); sun = light(-60, 35, 4.); cam = shoot(name, (0, 0, 300), (0, 2300, 500), 40, size, spp); kw = dict(near=1e-6, bank=0.)
     elif view == 'face': drop('Arm', 'Eye', 'LidTop', 'LidLow', 'Socket'); stand(dict(POSE[pose], down=0, lean=0), 1300, 14); sun = light(-50, 12, 3.); cam = shoot(name, (0, 0, 640), (0, 1300, 825), 72, size, spp); kw = dict(near=6e-5, bank=0.)
     elif view == 'ferry':
-        drop('Eye', 'LidTop', 'LidLow', 'Socket'); stand(pose, 2250, 12, 60); o = D.objects['Arm']; o.matrix_world = Matrix.Translation((-430, 1150, 0)) @ Euler((0, 0, R(-32))).to_matrix().to_4x4(); ground(170); crowd(1100, 260, 900, 700); rail(); sun = light(); cam = shoot(name, (0, 0, DECK + 1.75), (20, 1000, 165), 25, size, spp)
+        drop('Eye', 'LidTop', 'LidLow', 'Socket'); stand(pose, 2250, 12, 60); o = D.objects['Arm']; o.matrix_world = Matrix.Translation((-430, 1150, POSE[pose]['arm'])) @ Euler((0, 0, R(-32))).to_matrix().to_4x4(); ground(170); crowd(1100, 260, 900, 700); rail(); sun = light(); cam = shoot(name, (0, 0, DECK + 1.75), (20, 1000, 165), 25, size, spp)
     elif view == 'ice':
-        drop('Eye', 'LidTop', 'LidLow', 'Socket'); stand(pose, 1900, -8, -40); o = D.objects['Arm']; o.matrix_world = Matrix.Translation((330, 640, 0)) @ Euler((0, 0, R(205))).to_matrix().to_4x4(); ground(); crowd(420, 7, 420, 330, clear=.05); sun = light(-30); cam = shoot(name, (0, 0, 1.7), (-20, 500, 160), 24, size, spp); kw = dict(near=2.2e-4)
+        drop('Eye', 'LidTop', 'LidLow', 'Socket'); stand(pose, 1900, -8, -40); o = D.objects['Arm']; o.matrix_world = Matrix.Translation((330, 640, POSE[pose]['arm'])) @ Euler((0, 0, R(205))).to_matrix().to_4x4(); ground(); crowd(420, 7, 420, 330, clear=.05); sun = light(-30); cam = shoot(name, (0, 0, 1.7), (-20, 500, 160), 24, size, spp); kw = dict(near=2.2e-4)
     elif view == 'arm':
-        drop(*[n for n in NAMES if n != 'Arm']); D.objects['Arm'].matrix_world = Matrix.Translation((30, 430, 0)) @ Euler((0, 0, R(-118))).to_matrix().to_4x4(); ground(); crowd(130, 9, 330, 300, clear=.08); sun = light(-42, 4); cam = shoot(name, (0, 0, 1.75), (10, 300, 48), 24, size, spp); kw = dict(near=7e-4, low=120., bank=0.)
+        drop(*[n for n in NAMES if n != 'Arm']); D.objects['Arm'].matrix_world = Matrix.Translation((30, 430, POSE[pose]['arm'])) @ Euler((0, 0, R(-118))).to_matrix().to_4x4(); ground(); crowd(130, 9, 330, 300, clear=.08); sun = light(-42, 4); cam = shoot(name, (0, 0, 1.75), (10, 300, 48), 24, size, spp); kw = dict(near=7e-4, low=120., bank=0.)
     elif view == 'storm':
         drop('Arm', *EYE); stand(pose, 1500, 10); sun = light(150, 30, .05, .35); cam = shoot(name, (0, 0, 2), (0, 1500, 420), 28, size, spp); kw = dict(near=1.05e-3, low=900., bank=1.2e-3, top=600., snow=1, expose=.55)
     elif view in ('eye', 'under'):        # the pose is how far it is open

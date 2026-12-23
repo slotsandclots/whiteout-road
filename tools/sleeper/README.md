@@ -21,15 +21,17 @@ Needs `pip install bpy scikit-image numba scipy pillow OpenEXR`. Work folder: `S
 
 ## In the game
 
-`import_sleeper.py` brings `out/the_sleeper/` into `/Game/Own/TheSleeper`. All of it uses Nanite, about 335,000 triangles, three 4K texture sets, one 2K and one 1K.
+Copy `out/the_sleeper/` to `_blender/import/the_sleeper/` beside the Unreal project and run `import_sleeper.py` inside Unreal (Tools, Execute Python Script). It fills `/Game/Own/TheSleeper`. All of it uses Nanite, about 415,000 triangles, three 4K texture sets, one 2K and one 1K.
 
 `sleeper.json` has everything a scene needs, in Unreal's centimeters and axes:
 
 - `meshes.<part>.at`: where a part sits on the root. The body faces +X, the sea is at 0 when it stands. Body and Head at the root itself, each finger at its own knuckle.
 - `meshes.Finger_n.open`: how a finger is turned when the hands are open (a quaternion x, y, z, w). Go from no turn to this one.
-- `poses`: `asleep`, `rising`, `awake`. `down` is the height of the root, `lean` its turn (forward, about the sea line), `open` how far the hands are. Blend from one to the next over 20 to 40 seconds, slowly at both ends. When it goes back to sleep, close the hands first, then go down.
-- `light`: where the pale light stands, on the root. Off while it sleeps.
+- `poses`: `asleep`, `rising`, `awake`. `down` is the height of the root, `lean` its turn about its own origin (so well under the sea while it sleeps), `open` how far the hands are, `arm` the height of the arm on the ice: asleep it is sunk 45 m, so that it passes for a ridge, and it rises with the rest. Blend from one to the next over 20 to 40 seconds, slowly at both ends. When it goes back to sleep, close the hands first, then go down.
+- `glow`: `SM_Sleeper_Glow` goes to `at` on the root and is what one sees; a point light without shadows goes to `lamp`, in this colour and with this reach, and lights the insides of the fingers. Both 0 while it sleeps (scalar `Glow`). Keep it faint.
 - `Arm` is on its own origin: the wrist at 0, the fingers towards +X, the ice at 0. A slow turn of 1 to 2 degrees about Z is enough to show that it moves.
-- `Eye`, `LidTop`, `LidLow` and `Socket`: the ice is at 0. The lids turn from none to `open`. Turning `Eye` about X makes it look towards somebody; 27 degrees looks at a camera 70 m away.
+- `Eye`, `LidTop`, `LidLow` and `Socket`: the ice is at 0. The lids turn from none to `open`. Turning `Eye` about X makes it look towards somebody: a roll of 27 degrees looks at somebody 70 m away in +Y (check the direction by eye).
+
+Not included, and needed around it: low cloud and height fog, and for the eye a patch of clear dark ice to see it through. Close shots of the arm: stay 250 m or more away, its textures are made for that.
 
 Distances that worked in the pictures: 2,250 m from the ferry, 1,900 m from the ice, the arm 400 to 1,150 m away, 1,500 m in the storm.

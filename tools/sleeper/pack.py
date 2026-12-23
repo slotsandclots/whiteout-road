@@ -6,11 +6,11 @@ python3 pack.py export        FBX, PNG and sleeper.json to out/the_sleeper/, and
 import sys, json, os, math, shutil
 import bpy, numpy as np
 from mathutils import Matrix
-from sleeper import WORK, NAMES, PIVOT, LIDS, LIGHT, POSE, part, lidturn
+from sleeper import WORK, NAMES, PIVOT, LIDS, LIGHT, LAMP, POSE, part, lidturn
 import skin
 OUT = WORK + 'out/the_sleeper/'; D = bpy.data
 SETS = {'Body': (['Body'], 4096), 'Hands': (['Head'] + list(PIVOT), 4096), 'Arm': (['Arm'], 4096), 'EyeBall': (['Eye'], 1024), 'EyeSkin': (['LidTop', 'LidLow', 'Socket'], 2048)}
-TRIS = {'Body': 90000, 'Head': 24000, 'Arm': 70000, 'Eye': 6000, 'LidTop': 14000, 'LidLow': 14000, 'Socket': 36000}        # a finger has 9000
+TRIS = {'Body': 90000, 'Head': 24000, 'Arm': 150000, 'Eye': 6000, 'LidTop': 14000, 'LidLow': 14000, 'Socket': 36000}        # a finger has 9000
 REACH = {'Body': 9, 'Hands': 4, 'Arm': 4, 'EyeBall': .4, 'EyeSkin': .7}        # how far the light mesh may lie from the fine one, metres
 
 
@@ -74,7 +74,8 @@ def export():
             # a turn about X or Z changes its sign with the mirrored y, one about Y does not; Unreal's own Roll and Pitch run the other way again: read as quaternion below
             if n in PIVOT: info['meshes'][n]['open'] = quat(part(n, 1.))
             if n in LIDS: info['meshes'][n]['open'] = quat((lidturn(n, 1.), 0, 0))
-    info['light'] = ue(LIGHT); info['poses'] = {k: {'down': v['down'] * 100, 'lean': quat((0, v['lean'], 0)), 'open': v['open']} for k, v in POSE.items()}; json.dump(info, open(OUT + 'sleeper.json', 'w'), indent=1)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=600); o = bpy.context.object; o.data.shade_smooth(); act(o); bpy.ops.export_scene.fbx(filepath=OUT + 'SM_Sleeper_Glow.fbx', use_selection=True, object_types={'MESH'}, axis_forward='Y', axis_up='Z', bake_space_transform=True, mesh_smooth_type='OFF', use_triangles=True)
+    info['glow'] = {'at': ue(LIGHT), 'lamp': ue(LAMP), 'color': [.62, .86, 1.], 'reach': 40000}; info['poses'] = {k: {'down': v['down'] * 100, 'arm': v['arm'] * 100, 'lean': quat((0, v['lean'], 0)), 'open': v['open']} for k, v in POSE.items()}; json.dump(info, open(OUT + 'sleeper.json', 'w'), indent=1)
     print(sum(m['tris'] for m in info['meshes'].values()), 'triangles', round(sum(os.path.getsize(OUT + f) for f in os.listdir(OUT)) / 1e6, 1), 'MB', flush=True)
 
 

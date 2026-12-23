@@ -48,7 +48,7 @@ def body(lo, h, G, TP, TR, TL, P, R, L, n0):
 
 # ---- the head and the fingers over it
 HOOD = curve([A3(-20, 0, 650), A3(52, 0, 730), A3(82, 0, 815), A3(40, 0, 900), A3(-34, 0, 952)], [104, 112, 98, 62, 16])
-HOLLOW = A3(176, 0, 792); LIGHT = A3(104, 5, 800)
+HOLLOW = A3(176, 0, 792); LIGHT = A3(92, 5, 778); LAMP = A3(136, 5, 782)        # what glows, and the lamp in front of it that lights the fingers
 
 
 @nb.njit(parallel=True, cache=True, fastmath=True)
@@ -123,7 +123,7 @@ def ball(u, v): a, b = (u - .5) * 3.0, (v - .5) * 3.0; r = ER + .12 * float(fbm(
 def lid(s):
     def f(u, v):
         a = (u - .5) * 3.1; b = s * (-.022 + (.012 * s + .02 * float(noise(a * 6, 3., 0.))) + 1.75 * v ** 1.15); q = a * 7; fold = np.sin(v * 58 + 3 * float(noise(q, v * 4, s))) * (.25 + .75 * np.exp(-((v - .30) / .25) ** 2))
-        r = ER + 1.5 + 1.7 * np.exp(-(v / .035) ** 2) + .62 * fold + 1.5 * float(fbm(q * 1.3, v * 9, 2., 5)); return EC + r * A3(np.sin(a), np.cos(a) * np.sin(b), np.cos(a) * np.cos(b))
+        edge = np.exp(-(v / .05) ** 2); r = ER + 2.5 + 1.8 * edge + (1 - edge) * (.62 * fold + 1.5 * float(fbm(q * 1.3, v * 9, 2., 5))); return EC + r * A3(np.sin(a), np.cos(a) * np.sin(b), np.cos(a) * np.cos(b))
     V, F = sheet(260, 130, f); return V, F if s > 0 else F[:, ::-1]
 
 
@@ -140,16 +140,16 @@ def socket(u, v):
 
 def eye(): V, F = sheet(520, 190, socket); return sheet(160, 160, ball), lid(1), lid(-1), (V, F[:, ::-1])
 LIDS = {'LidTop': 1, 'LidLow': -1}
-def lidturn(n, k): return -LIDS[n] * (25 if n == 'LidTop' else 50) * k        # degrees about X, eye open by k
+def lidturn(n, k): return -LIDS[n] * (25 if n == 'LidTop' else 43) * k        # degrees about X, eye open by k
 
 
 # ---- standing, sleeping, sinking: what a scene moves. Everything but the arm and the eye hangs on Root, which turns about the sea line
 PIVOT = {n: [float(v) for v in L[0]] for n, s, L, r in fingers()}
 def part(name, k):
     """how far a finger has turned when the hands are open by k (0 closed, 1 open): degrees about X, Y, Z in Blender"""
-    n = [f[0] for f in fingers()].index(name); s = fingers()[n][1]; i = n if s > 0 else n - 5 + .5; fan = min(5, (i - 1.8) * 9)        # the low ones sink, the high ones stay bent over the head
-    return (-s * k * fan, 0., s * k * max(6, 26 - 5 * i))
-POSE = {'asleep': dict(down=-440, lean=15, open=0.), 'rising': dict(down=-230, lean=8, open=.25), 'awake': dict(down=0, lean=0, open=1.)}
+    n = [f[0] for f in fingers()].index(name); s = fingers()[n][1]; i = n if s > 0 else n - 5 + .5; low = max(0., 1 - i / 3.2)        # the low ones sink and swing out, the top ones stay where they are: it looks out between its fingers
+    return (s * k * 15 * low, 0., s * k * (2 + 17 * low))
+POSE = {'asleep': dict(down=-440, lean=15, open=0., arm=-45), 'rising': dict(down=-230, lean=8, open=.25, arm=-20), 'awake': dict(down=0, lean=0, open=1., arm=0)}
 
 
 def pack(L): P = np.vstack([l[0] for l in L]); R = np.concatenate([l[1] for l in L]); S = np.concatenate([lengths(l[0]) for l in L]); return P, R, S, np.r_[0, np.cumsum([len(l[0]) for l in L])]

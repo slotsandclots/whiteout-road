@@ -38,4 +38,9 @@ own = {st: material(st) for st in INFO['sets']}
 for name, part in INFO['meshes'].items():
     mesh = task('SM_Sleeper_%s.fbx' % name, options()); mesh.set_material(0, own[part['set']]); n = mesh.get_editor_property('nanite_settings'); n.set_editor_property('enabled', True); mesh.set_editor_property('nanite_settings', n); lib.save_loaded_asset(mesh)
     b = mesh.get_bounding_box(); unreal.log('SLEEPER %s min %s max %s' % (name, b.min, b.max))
+# what glows between its hands: only gives off light. `Glow` 0 while it sleeps
+p = DST + '/M_Sleeper_Glow'; m = lib.load_asset(p) if lib.does_asset_exist(p) else tools.create_asset('M_Sleeper_Glow', DST, unreal.Material, unreal.MaterialFactoryNew()); mel.delete_all_material_expressions(m); m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+c = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -500, 0); c.set_editor_property('constant', unreal.LinearColor(*INFO['glow']['color'], 1)); g = mel.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -500, 200); g.set_editor_property('parameter_name', 'Glow'); g.set_editor_property('default_value', 2.4)
+u = mel.create_material_expression(m, unreal.MaterialExpressionMultiply, -300, 100); mel.connect_material_expressions(c, '', u, 'A'); mel.connect_material_expressions(g, '', u, 'B'); mel.connect_material_property(u, '', P.MP_EMISSIVE_COLOR); mel.recompile_material(m); lib.save_loaded_asset(m)
+mesh = task('SM_Sleeper_Glow.fbx', options()); mesh.set_material(0, m); lib.save_loaded_asset(mesh)
 unreal.log('SLEEPER done')
