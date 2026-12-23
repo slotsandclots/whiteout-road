@@ -78,6 +78,7 @@
   "x_narrows_hold/offer": [["Halfway", 2, 1], ["I can't hold it", 3, 0.2], ["iced up", 3, 0.1], ["Let go! Run", 2, 2.5], ["got your sleeve", 5, 0.3], ["We're not going to", 7, 0.5], ["Hold on. Everybody", 7, 0.5]],
   "x_narrows_hold/order": [["You could say something", 0, 3.6], ["I've got it! It's down", 3, 0.3], ["never done this", 0, 3.7], ["You're halfway", 4, 0.1], ["Keep hold of it", 3, 0.6], ["It's slipping", 5, 0.3], ["They're letting go", 5, 0.1], ["hold it!", 5, 0.1], ["There's no road", 6, 0.4], ["We're over. ", 8, 0.5]],
   "x_narrows_hold/stay": [["They'll stop", 3, 0.4], ["What are you doing", 5, 0.2], ["Come on! Jump", 4, 0.6], ["It's too high", 5, 0.4], ["They're not stopping", 5, 0.6], ["Shut up and jump", 6, 0.2], ["I wasn't going to sit", 8, 0.8], ["You're hurt", 10, 0.6]],
-  "x_narrows_hold/jump": [["touched. No", 8, 0.3], ["She hasn't got the speed", 8, 0.3], ["The back's not on", 8, 0.3], ["Are we over", 7, 0.4], ["We hit the rail", 8, 0.3], ["my other hand", 8, 0.6], ["I hit the roof", 9, 0.6]]
+  "x_narrows_hold/jump": [["touched. No", 8, 0.3], ["She hasn't got the speed", 8, 0.3], ["The back's not on", 8, 0.3], ["Are we over", 7, 0.4], ["We hit the rail", 8, 0.3], ["my other hand", 8, 0.6], ["I hit the roof", 9, 0.6]],
+  "h_walk": [["Where are you going", 2, 2.4], ["Down to the water", 3, 2.0], ["not wearing any shoes", 4, 1.2, 1.5]]
  }
 }

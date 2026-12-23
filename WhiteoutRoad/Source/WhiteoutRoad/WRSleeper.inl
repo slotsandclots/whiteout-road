@@ -105,7 +105,7 @@ void FWRNight::WalkIntro()
 	const float Hers_ = 14.6f;
 	if (W) { MoPlace(*W, Hers_, MoFlat(Path(408, 0)), Yaw(Bed, Stop)); MoGo(*W, Hers_ + 0.02f, { MoFlat(Stop) }, 46.f); MoAct(M, *W, Hers_ + 2.f, TEXT("called_answer"), true, 0.7f); }
 	if (FMoPlayer* P = Put(You, Hers_, At(158, 150), Yaw(Fire, Stop))) { MoGo(*P, Hers_ + 0.7f, { MoFlat(Woods(222, 104)) }, 62.f); }
-	Still(Hers_, Path(664, 118, 152), Path(470, 30, 163), 36.f);
+	Still(Hers_, Path(668, 118, 152), Path(470, 30, 150), 42.f);
 
 	// 4: what the choice is about, all in one picture: you, her, and how far the dark goes. In it, the others
 	const float All = 20.2f;
@@ -178,7 +178,7 @@ void FWRNight::WalkOutcome(const FString& How)
 		MoPlace(*W, T, MoFlat(bTorn ? Path(590, 0) : Path(480, 0)), Way);
 		MoGo(*W, T + 0.02f, { MoFlat(Path(2600, 40)) }, 78.f);
 		const FVector Mine = bTorn ? Path(436, 14) : Near;
-		if (FMoPlayer* P = Put(You, T, Mine, Yaw(Mine, Path(900, 0)), bTorn ? nullptr : TEXT("call_her")))
+		if (FMoPlayer* P = Put(You, T, Mine, Yaw(Mine, Path(900, 0)), bTorn ? nullptr : How == TEXT("let") ? TEXT("stand_dead") : TEXT("call_her")))
 		{
 			if (bTorn) { MoAct(M, *P, T, TEXT("coats"), true, 0.f); D.HoldProp(P, FMoProp::Coat, T); }
 			else if (How == TEXT("lost")) { MoAct(M, *P, T + 2.4f, TEXT("stand_dead"), true, 1.6f); }
@@ -216,7 +216,7 @@ void FWRNight::WalkOutcome(const FString& How)
 	if (bBell) { Sound(0.7f, TEXT("handbell"), 0.9f); Sound(1.9f, TEXT("handbell"), 0.8f); }
 	// from the dark again, the same picture as before, and this time something happens in the face
 	MoAct(M, *W, T + 2.2f, TEXT("called_wake"), true, 0.5f);
-	Still(T, Path(664, 118, 152), Path(470, 30, 158), 40.f);
+	Still(T, Path(668, 118, 152), Path(470, 30, 148), 44.f);
 	const float Down = T + 5.8f; // the knees go
 	Still(Down, Path(626, 214, 92), Path(446, 0, 92), 52.f);
 	if (FMoPlayer* P = Put(You, Down, Path(392, 26), Yaw(Path(392, 26), Path(470, 0)))) { MoGo(*P, Down + 0.05f, { MoFlat(Path(420, 34)) }, 95.f); MoAct(M, *P, Down + 1.0f, TEXT("kneel_by"), true, 0.6f); }
