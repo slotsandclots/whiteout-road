@@ -18,6 +18,14 @@ Notes
   model `c9f0dd393615805b0bab050c340834d5e684e732aec91c0e860cd30e982c08bd`.
 - The voices are synthetic. They are placeholders for casting and timing, not a final performance.
 
+## Qwen3-TTS, the newer voices
+
+On the developer's PC only, in `_voices` (never added to git; about 16 GB). The voices of the Wreck opening in `WhiteoutRoad/Content/Audio` and the diner laughter are made with it.
+
+| What | Version | Source | Licence |
+| --- | --- | --- | --- |
+| Qwen3-TTS, VoiceDesign and Base, 1.7B | `qwen-tts` 0.1.1 | https://github.com/QwenLM/Qwen3-TTS | Apache License 2.0, as noted when it was chosen; check the model cards again before a release |
+
 ## Art packs used by the realistic wreck scene
 
 On the developer's PC only (git-ignored); not in this repository. See `ART.md`.

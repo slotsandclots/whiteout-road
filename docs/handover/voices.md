@@ -132,7 +132,7 @@ A new recording needs no extra work. Known limits: it goes by letters, not sound
 
 ## Licences and costs
 
-- **Qwen3-TTS:** the code and the model pages say Apache 2.0, which allows commercial use ([code](https://github.com/QwenLM/Qwen3-TTS), [a copy of the VoiceDesign model](https://huggingface.co/0x3/Qwen3-TTS-12Hz-1.7B-VoiceDesign), [Base model](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/blob/main/README.md)). It is **not yet listed in `THIRD_PARTY.md`**; add it.
+- **Qwen3-TTS:** the code and the model pages say Apache 2.0, which allows commercial use ([code](https://github.com/QwenLM/Qwen3-TTS), [a copy of the VoiceDesign model](https://huggingface.co/0x3/Qwen3-TTS-12Hz-1.7B-VoiceDesign), [Base model](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/blob/main/README.md)). It is listed in `THIRD_PARTY.md` since Dec 23.
 - **Kokoro and sherpa-onnx** (old tool): Apache 2.0, listed in `THIRD_PARTY.md`.
 - Nothing was bought. No voice copies a real person; all were invented from descriptions.
 - Checked but not chosen: ElevenLabs v4 ($0.08 per 1,000 characters, commercial use from the $6 a month plan) and Fish Audio Drama 3 ($50 per million characters, too big for the RTX 4090). Noble was told about both and has not asked for either. Ask before paying or downloading.
