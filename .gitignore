@@ -45,3 +45,6 @@ __pycache__/
 
 # our own rooms: imported on the PC from the branch room-files (tools/rooms/README.md)
 /WhiteoutRoad/Content/Own/
+
+# Built preview of the acted intros (tools/intros/preview/build.sh)
+/tools/intros/preview/build/
