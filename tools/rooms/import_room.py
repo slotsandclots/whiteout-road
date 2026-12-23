@@ -23,6 +23,12 @@ for f in sorted(os.listdir(SRC)):
     if k == 'N': a.set_editor_property('flip_green_channel', True)      # painted the OpenGL way
     lib.save_loaded_asset(a); tex[n] = a
 
+def basis(name):
+    """A texture a parent material starts from. Not every room brings it: then the one another room left, or any of the same kind; the surfaces set their own."""
+    if name in tex: return tex[name]
+    if lib.does_asset_exist(OWN + '/' + name): return lib.load_asset(OWN + '/' + name)
+    return next(tex[n] for n in sorted(tex) if n.endswith(name[name.rindex('_'):]))
+
 made = {}
 def parent(kind):
     """One material for each kind of surface; the surfaces are instances of it."""
@@ -33,7 +39,7 @@ def parent(kind):
     made[kind] = m; m.set_editor_property('two_sided', True)
     node = lambda cls, y, x=-700: mel.create_material_expression(m, cls, x, y)
     def sample(name, first, y, kind_):
-        e = node(unreal.MaterialExpressionTextureSampleParameter2D, y); e.set_editor_property('parameter_name', name); e.set_editor_property('texture', tex[first]); e.set_editor_property('sampler_type', kind_); return e
+        e = node(unreal.MaterialExpressionTextureSampleParameter2D, y); e.set_editor_property('parameter_name', name); e.set_editor_property('texture', basis(first)); e.set_editor_property('sampler_type', kind_); return e
     def number(name, v, y): e = node(unreal.MaterialExpressionScalarParameter, y); e.set_editor_property('parameter_name', name); e.set_editor_property('default_value', v); return e
     def times(a, ao, b, bo, y): e = node(unreal.MaterialExpressionMultiply, y, -350); mel.connect_material_expressions(a, ao, e, 'A'); mel.connect_material_expressions(b, bo, e, 'B'); return e
     S = unreal.MaterialSamplerType; out = mel.connect_material_property

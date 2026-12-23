@@ -6,7 +6,10 @@ from mathutils import Vector, Matrix, Euler
 WORK = os.path.expanduser(os.environ.get('ROOM_WORK', '~/room-work')) + '/'
 TEX = WORK + 'tex/'
 # surface: centimetres one picture covers
-SIZE = {'Floor': 120, 'Vinyl': 50, 'Steel': 60, 'Quilt': 40, 'Formica': 60, 'Enamel': 150, 'Tile': 100, 'Wood': 100, 'Plain': 40, 'Chrome': 60, 'Snow': 200, 'Wool': 30}
+SIZE = {'Floor': 120, 'Vinyl': 50, 'Steel': 60, 'Quilt': 40, 'Formica': 60, 'Enamel': 150, 'Tile': 100, 'Wood': 100, 'Plain': 40, 'Chrome': 60, 'Snow': 200, 'Wool': 30,
+        'Planks': 160, 'Bead': 80, 'Plaid': 36, 'Knit': 12, 'Pine': 120, 'Plaster': 240, 'Shingle': 160,
+        'Paint': 200, 'Lino': 200, 'Acoustic': 61}
+PRINTS = ('Sign', 'Paper', 'Hall', 'Ward')       # pictures with writing on them, one atlas each
 MODELS, PLACED = {}, []
 
 def curve(P, n=4):
@@ -120,9 +123,9 @@ class Model:
         self.lathe([[max(1e-4, math.sin(math.pi * i / rings)), -math.cos(math.pi * i / rings)] for i in range(rings + 1)], mat, tint, seg, cap=False, **k); self.M = old
     def build(self):
         """Into Blender: metres, the y axis turned over."""
-        bm = self.bm.copy(); bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if self.mats[f.material_index] not in ('Glass', 'Frost', 'Sign', 'Paper')])
+        bm = self.bm.copy(); bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if self.mats[f.material_index] not in ('Glass', 'Frost', *PRINTS)])
         for v in bm.verts: v.co = Vector((v.co.x, -v.co.y, v.co.z)) / 100
-        bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if self.mats[f.material_index] not in ('Frost', 'Sign', 'Paper')]); me = bpy.data.meshes.new('SM_' + self.name); bm.to_mesh(me); bm.free()
+        bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if self.mats[f.material_index] not in ('Frost', *PRINTS)]); me = bpy.data.meshes.new('SM_' + self.name); bm.to_mesh(me); bm.free()
         for m in self.mats: me.materials.append(material(m))
         return me
 
@@ -145,7 +148,7 @@ def material(name):
         for i in nt.nodes[:]: 
             if i.type != 'OUTPUT_MATERIAL': nt.nodes.remove(i)
         out = nt.nodes['Material Output']; g = N('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = 0.03; t = N('ShaderNodeBsdfTransparent'); t.inputs[0].default_value = (0.90, 0.93, 0.92, 1); w = N('ShaderNodeLayerWeight'); q = N('ShaderNodeMath'); q.operation = 'POWER'; q.inputs[1].default_value = 4; L(w.outputs[1], q.inputs[0]); f = N('ShaderNodeMath'); f.operation = 'MULTIPLY_ADD'; f.inputs[1].default_value = 0.7; f.inputs[2].default_value = 0.045; L(q.outputs[0], f.inputs[0]); x = N('ShaderNodeMixShader'); L(f.outputs[0], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(g.outputs[0], x.inputs[2]); L(x.outputs[0], out.inputs[0]); return m
-    if name in ('Frost', 'Sign', 'Paper'):
+    if name in ('Frost', *PRINTS):
         t = image('D', False); L(t.outputs[0], b.inputs['Base Color']); L(t.outputs[1], b.inputs['Alpha']); b.inputs['Roughness'].default_value = 0.6 if name != 'Frost' else 0.8
         if name == 'Frost': b.inputs['Transmission Weight'].default_value = 0.0; b.inputs['Subsurface Weight'].default_value = 0
         return m

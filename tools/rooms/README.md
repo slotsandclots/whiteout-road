@@ -8,8 +8,11 @@ Rooms and buildings we model ourselves. Everything is written in code in game ce
 | `signs.py <folder>` | paints everything that is printed: menus, clock, order slips, calendar |
 | `kit.py` | the modelling tools and the camera |
 | `diner.py look <shots> [full]` | The Lamplight Diner, as pictures: `open choice end table counter hatch door near ceil` |
+| `church_hall.py look <shots> [full]` | The church hall of the town meeting: `out greet clerk dark dark2 lamp behind lapels near1-4`; its writing is `hall_signs.py <folder>`. The coats stand on laths tied to the chairs (`Coat`), hats are placed on the lath's end |
 | `intro_props.py look` | single things for the Hospital and Funeral intros: draped blanket, drip bag, tray, steel case, broken rafters and planks. `export.py intro_props` writes no scene; the intros name the models themselves |
 | `intro_snow.py look` | the trodden snow in the corridor of the Hospital intro, the heap under the window and the wet bare footprints. `export.py intro_snow`, as above |
+| `hospital_intro.py` | what only the acted Hospital intro needs (the ward, the long corridor), and the list of props that stands in for `props` in `data/intro_hospital.json` |
+| `intros.py write <room>`, `look <room> <seconds>` | writes that list into the intro as `own`; pictures of an intro at any second, with everything where the game has it (needs the preview program, see the file) |
 | `export.py diner` | FBX, surfaces and `room.json`, and writes the scene `diner` into both copies of `data/scenes.json` |
 | `import_room.py diner` | runs inside Unreal: brings all of it to `/Game/Own/Diner` and `/Game/Own/Shared` |
 | `make_ice.py` | runs inside Unreal, once: the glossy lake ice of the Ice Road intro, `/Game/Own/Shared/M_Ice` (`ice` in `art.json`) |
@@ -40,3 +43,6 @@ What the acted scene brings itself is in `ACTED` in `diner.py`: the front door, 
 models for them too (`DinerModel` in WRMoments.cpp).
 Names in the diner: `kitchen_door open_sign hatch_bell receiver order_pad gas_can`, `lamp1..5 globe1..5 coat1..5 mug6..8 plate6 box1..8`.
 `STAGE` in `diner.py` holds what the place needs beside the room: where it stays dry, the snow outside, the air.
+
+`hospital.py` is the corridor of the Hospital opening, `funeral.py` the church, `church_hall.py` the town meeting. `ward_signs.py` and
+`hall_signs.py` paint what is written there. `tools/scenes/make_rooms.py` writes the plain rooms of the openings anew and leaves `own` alone.
