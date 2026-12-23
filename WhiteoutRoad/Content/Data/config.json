@@ -898,6 +898,12 @@
         ]
       }
     ],
+    "nextDoor": {
+      "highway": ["@other|you There's nothing useful in here. But look, over there, just past it."],
+      "town": ["@other|you There's nothing useful in here. But look, across the street."],
+      "backroads": ["@other|you There's nothing useful in here. But look, further down the road."],
+      "cabin": ["@other|you There's nothing useful in here. But look, over there."]
+    },
     "nobodyGoes": [
       "@us Nobody's going in. Lock the doors. We'll watch it from here until the light goes.",
       "@alone I'm not going in. I'll lock the doors and watch it until the light goes."
@@ -951,6 +957,32 @@
     ]
   },
   "speakers": {
+    "b_granny": "Grandmother with the sled",
+    "b_sales": "Salesman",
+    "b_deserter": "Young soldier",
+    "b_builder": "Boat builder",
+    "b_singer": "Choir singer",
+    "b_plow": "Plow driver",
+    "b_mother": "Mother with two kids",
+    "b_owner": "Old man with the shotgun",
+    "b_woken": "Woman who woke up",
+    "b_locked": "Man in the back room",
+    "b_newborn": "New father",
+    "b_two_a": "Man with the scarf",
+    "b_two_b": "Woman at the window",
+    "b_soup": "Woman with the soup",
+    "t_porter": "Man on the train",
+    "t_guard": "Woman at the rink doors",
+    "t_house": "Man on the porch",
+    "t_bath": "Man in the bathroom",
+    "t_best": "Best man",
+    "t_ferryman": "Ferryman",
+    "t_clipboard": "Man with the clipboard",
+    "t_swap": "Woman in the other car",
+    "t_gps": "Navigation",
+    "t_mail": "Voice on the phone",
+    "t_host": "Radio host",
+    "t_caller": "Caller",
     "b_nurse": "Nurse",
     "b_trucker": "Trucker",
     "b_teacher": "Teacher",

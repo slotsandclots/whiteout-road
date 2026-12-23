@@ -77,7 +77,17 @@
       "desc": [
         "@you Four pumps, and a shop. The shutters are halfway down."
       ],
-      "hint": "Quick. Fuel, maybe."
+      "hint": "Quick. Fuel, maybe.",
+      "own": [
+        "s_pumps",
+        "s_cashier",
+        "s_machines",
+        "s_ambulance",
+        "s_semi",
+        "s_schoolbus",
+        "s_train",
+        "s_house"
+      ]
     },
     {
       "id": "dunmore_truck_stop",
@@ -95,7 +105,18 @@
       "desc": [
         "@you Trucks parked in rows. Every cab's got its curtains shut."
       ],
-      "hint": "Big lot. Somebody may still be in it."
+      "hint": "Big lot. Somebody may still be in it.",
+      "own": [
+        "s_pumps",
+        "s_cashier",
+        "s_machines",
+        "s_pins",
+        "s_semi",
+        "s_buses",
+        "s_ambulance",
+        "s_convoy",
+        "s_schoolbus"
+      ]
     },
     {
       "id": "milepost_19_rest_area",
@@ -113,7 +134,15 @@
       "desc": [
         "@you Restrooms, a map on a board, and one car with its doors open."
       ],
-      "hint": "Small. Quick in, quick out."
+      "hint": "Small. Quick in, quick out.",
+      "own": [
+        "s_keys",
+        "s_pins",
+        "s_machines",
+        "s_ambulance",
+        "s_buses",
+        "s_schoolbus"
+      ]
     },
     {
       "id": "cold_spring",
@@ -298,7 +327,15 @@
       "desc": [
         "@you That's a cabin. The snow's right up to the windows."
       ],
-      "hint": "Shelter. A long detour."
+      "hint": "Shelter. A long detour.",
+      "own": [
+        "s_ham",
+        "s_tower",
+        "s_hunter",
+        "s_wood",
+        "s_open_door",
+        "s_table"
+      ]
     },
     {
       "id": "camp_tamarack",
@@ -317,7 +354,12 @@
       "desc": [
         "@you It's a summer camp. There's little boots lined up on the step."
       ],
-      "hint": "Cabins in the trees. A long detour."
+      "hint": "Cabins in the trees. A long detour.",
+      "own": [
+        "s_wood",
+        "s_table",
+        "s_open_door"
+      ]
     },
     {
       "id": "birch_lake_lodge",
@@ -336,7 +378,15 @@
       "desc": [
         "@you The lake's frozen. Somebody's cut a hole in it, and left the chair."
       ],
-      "hint": "Shelter by a lake. Costs fuel."
+      "hint": "Shelter by a lake. Costs fuel.",
+      "own": [
+        "s_sled",
+        "s_wood",
+        "s_table",
+        "s_open_door",
+        "s_hunter",
+        "s_host"
+      ]
     },
     {
       "id": "lindgren_dairy",
@@ -355,7 +405,15 @@
       "desc": [
         "@you I can hear the cows from here. Nobody's milked them."
       ],
-      "hint": "A farm at the end of a long road."
+      "hint": "A farm at the end of a long road.",
+      "own": [
+        "s_farm",
+        "s_loft",
+        "s_cellar",
+        "s_ring",
+        "s_digger",
+        "s_honesty"
+      ]
     },
     {
       "id": "the_overpass",
@@ -374,7 +432,16 @@
       "desc": [
         "@you They've all just stopped. The whole slow lane. Where did everybody go?"
       ],
-      "hint": "Fast. Whatever the army left."
+      "hint": "Fast. Whatever the army left.",
+      "own": [
+        "s_semi",
+        "s_convoy",
+        "s_buses",
+        "s_ambulance",
+        "s_schoolbus",
+        "s_train",
+        "s_house"
+      ]
     },
     {
       "id": "the_weigh_station",
@@ -393,7 +460,15 @@
       "desc": [
         "@you The scale's lit up. It says there's something standing on it."
       ],
-      "hint": "Fast. Trucks were stopped here."
+      "hint": "Fast. Trucks were stopped here.",
+      "own": [
+        "s_semi",
+        "s_convoy",
+        "s_buses",
+        "s_ambulance",
+        "s_schoolbus",
+        "s_house"
+      ]
     },
     {
       "id": "the_toll_plaza",
@@ -412,7 +487,16 @@
       "desc": [
         "@you Every gate's up. Every booth's got a coat hanging in it."
       ],
-      "hint": "Fast road. Whatever got left in the lanes."
+      "hint": "Fast road. Whatever got left in the lanes.",
+      "own": [
+        "s_semi",
+        "s_convoy",
+        "s_buses",
+        "s_ambulance",
+        "s_machines",
+        "s_schoolbus",
+        "s_house"
+      ]
     },
     {
       "id": "summit_service_plaza",
@@ -431,7 +515,19 @@
       "desc": [
         "@you Top of the pass. You can see the whole road from here, and there isn't a light on it."
       ],
-      "hint": "High and open. You'll be seen."
+      "hint": "High and open. You'll be seen.",
+      "own": [
+        "s_pumps",
+        "s_cashier",
+        "s_machines",
+        "s_keys",
+        "s_pins",
+        "s_ambulance",
+        "s_buses",
+        "s_schoolbus",
+        "s_convoy",
+        "s_semi"
+      ]
     },
     {
       "id": "greywater",
@@ -575,7 +671,19 @@
       "desc": [
         "@you It's got a view of the bay. Lucky us. The bay's gone solid."
       ],
-      "hint": "A real road, for once. Others know it too."
+      "hint": "A real road, for once. Others know it too.",
+      "own": [
+        "s_pumps",
+        "s_cashier",
+        "s_machines",
+        "s_keys",
+        "s_pins",
+        "s_ambulance",
+        "s_buses",
+        "s_schoolbus",
+        "s_convoy",
+        "s_semi"
+      ]
     },
     {
       "id": "keeper_s_house",
@@ -611,7 +719,12 @@
       "desc": [
         "@you It's up on stilts. There's a boat under it, with ice right through the middle."
       ],
-      "hint": "A roof on the water. Out of the wind."
+      "hint": "A roof on the water. Out of the wind.",
+      "own": [
+        "s_sled",
+        "s_table",
+        "s_open_door"
+      ]
     },
     {
       "id": "weather_station_11",
@@ -629,7 +742,12 @@
       "desc": [
         "@you The little cups are still spinning. So somebody was still writing it down."
       ],
-      "hint": "Built for storms. A long way out."
+      "hint": "Built for storms. A long way out.",
+      "own": [
+        "s_ham",
+        "s_tower",
+        "s_open_door"
+      ]
     },
     {
       "id": "the_bird_observatory",
@@ -647,7 +765,12 @@
       "desc": [
         "@you Telescopes in every window. They're all pointed at the road."
       ],
-      "hint": "A lookout on the cliffs."
+      "hint": "A lookout on the cliffs.",
+      "own": [
+        "s_ham",
+        "s_tower",
+        "s_open_door"
+      ]
     }
   ],
   "sides": [
@@ -658,7 +781,12 @@
       "desc": [
         "@you Everything's frozen halfway. The brushes, the hoses. There's still a car in there."
       ],
-      "hint": "Scrap, if you can chip it out."
+      "hint": "Scrap, if you can chip it out.",
+      "own": [
+        "s_machines",
+        "s_ambulance",
+        "s_schoolbus"
+      ]
     },
     {
       "name": "Gus's Tire and Tow",
@@ -667,7 +795,11 @@
       "desc": [
         "@you Four tow trucks, all still here. So who's out getting people?"
       ],
-      "hint": "Tools and parts."
+      "hint": "Tools and parts.",
+      "own": [
+        "s_ambulance",
+        "s_schoolbus"
+      ]
     },
     {
       "name": "The Drive-In",
@@ -676,7 +808,13 @@
       "desc": [
         "@you Three rows of cars, all facing the screen. The screen's just white."
       ],
-      "hint": "A lot of cars to go through."
+      "hint": "A lot of cars to go through.",
+      "own": [
+        "s_buses",
+        "s_ambulance",
+        "s_machines",
+        "s_schoolbus"
+      ]
     },
     {
       "name": "Fireworks Outlet",
@@ -685,7 +823,12 @@
       "desc": [
         "@you Somebody's set off half the stock. You can see the burns in the snow. They wanted to be seen."
       ],
-      "hint": "Right on the highway. No food."
+      "hint": "Right on the highway. No food.",
+      "own": [
+        "s_ambulance",
+        "s_machines",
+        "s_schoolbus"
+      ]
     },
     {
       "name": "The Funeral Home",
@@ -694,7 +837,10 @@
       "desc": [
         "@you The lights are on. They've got their own generator. I guess they would."
       ],
-      "hint": "The only lit window in town."
+      "hint": "The only lit window in town.",
+      "own": [
+        "s_phone"
+      ]
     },
     {
       "name": "Swim Center",
@@ -703,7 +849,10 @@
       "desc": [
         "@you The windows are all fogged up. It's warm in there. Why's it warm in there?"
       ],
-      "hint": "Warm, by the look of it."
+      "hint": "Warm, by the look of it.",
+      "own": [
+        "s_phone"
+      ]
     },
     {
       "name": "The Bowling Alley",
@@ -712,7 +861,10 @@
       "desc": [
         "@you I can hear the pins from here. Something's knocking them down."
       ],
-      "hint": "A snack bar, and a first aid kit."
+      "hint": "A snack bar, and a first aid kit.",
+      "own": [
+        "s_phone"
+      ]
     },
     {
       "name": "St. Brendan's Thrift Shop",
@@ -721,7 +873,10 @@
       "desc": [
         "@you They've dressed the dummies for the cold. All but one."
       ],
-      "hint": "Canned food in the back."
+      "hint": "Canned food in the back.",
+      "own": [
+        "s_phone"
+      ]
     },
     {
       "name": "The Christmas Tree Farm",
@@ -730,7 +885,10 @@
       "desc": [
         "@you They're all still in their nets, stood up in rows. From the road I thought they were people."
       ],
-      "hint": "A stand, a shed and a truck."
+      "hint": "A stand, a shed and a truck.",
+      "own": [
+        "s_honesty"
+      ]
     },
     {
       "name": "Pet Cemetery",
@@ -739,7 +897,10 @@
       "desc": [
         "@you Little stones, and every one of them's been swept. Today."
       ],
-      "hint": "There's a caretaker's shed."
+      "hint": "There's a caretaker's shed.",
+      "own": [
+        "s_mail"
+      ]
     },
     {
       "name": "The Corn Maze",
@@ -748,7 +909,12 @@
       "desc": [
         "@you Somebody cut it back in October. There's one set of tracks going in."
       ],
-      "hint": "A barn behind it."
+      "hint": "A barn behind it.",
+      "own": [
+        "s_loft",
+        "s_cellar",
+        "s_digger"
+      ]
     },
     {
       "name": "Feed Store",
@@ -757,7 +923,11 @@
       "desc": [
         "@you The door's propped open with a bag of salt. There's more salt in a line behind it."
       ],
-      "hint": "Parts, and something you could eat."
+      "hint": "Parts, and something you could eat.",
+      "own": [
+        "s_honesty",
+        "s_mail"
+      ]
     },
     {
       "name": "Scout Camp",
@@ -766,7 +936,12 @@
       "desc": [
         "@you Eight little cabins and a flagpole. The flag's up. It wasn't up when I first looked."
       ],
-      "hint": "Bunks, blankets, a nurse's office."
+      "hint": "Bunks, blankets, a nurse's office.",
+      "own": [
+        "s_wood",
+        "s_table",
+        "s_open_door"
+      ]
     },
     {
       "name": "The Ice Fishing Huts",
@@ -775,7 +950,10 @@
       "desc": [
         "@you Nine huts, right out on the lake. One of them's got smoke coming out of it."
       ],
-      "hint": "Small, and close together."
+      "hint": "Small, and close together.",
+      "own": [
+        "s_sled"
+      ]
     },
     {
       "name": "The Fire Lookout",
@@ -784,7 +962,11 @@
       "desc": [
         "@you That's a lot of stairs. You'd see the whole county from up there. It'd see you."
       ],
-      "hint": "One room at the top."
+      "hint": "One room at the top.",
+      "own": [
+        "s_ham",
+        "s_tower"
+      ]
     },
     {
       "name": "The Honeymoon Cabins",
@@ -793,7 +975,15 @@
       "desc": [
         "@you Six cabins, six doormats, six pairs of boots outside. No tracks anywhere."
       ],
-      "hint": "Six kitchens."
+      "hint": "Six kitchens.",
+      "own": [
+        "s_open_door",
+        "s_table",
+        "s_hunter",
+        "s_host",
+        "s_under",
+        "s_wood"
+      ]
     }
   ]
 }
