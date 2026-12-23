@@ -17,11 +17,23 @@
   },
   "text": {
     "intro": [
-      "@you We've got as long as the light lasts."
+      [
+        "@you We've got as long as the light lasts."
+      ],
+      [
+        "@you Back at the car before it's dark."
+      ],
+      []
     ],
     "hint": "# Walk: W A S D. Look: mouse. Pick up: E or click. Go back to the car and press E to leave.",
     "back": [
-      "@you Right. Load it up."
+      [
+        "@you Right. Load it up."
+      ],
+      [
+        "@you That's all of it. Let's go."
+      ],
+      []
     ],
     "backEmpty": [
       "@you Nothing. Don't ask. There was nothing."

@@ -6,15 +6,18 @@
 // Everything an unlock rule can count. runs: finished runs. arrived: runs that reached the coast. alone: arrived with
 // nobody else in the car. fever: companions lost to sickness. emptyTank: runs in which the tank ran dry.
 // saved: companions brought to the coast. ledger: names left behind.
-const COUNTERS = ['runs', 'arrived', 'alone', 'fever', 'emptyTank', 'saved', 'ledger'];
+// walked: people who got up and walked to the sea. woken: people called back from it. stranded: runs that ended without food or
+// gas. pages: pages of 1911 found
+const COUNTERS = ['runs', 'arrived', 'alone', 'fever', 'emptyTank', 'saved', 'ledger', 'walked', 'woken', 'stranded', 'pages'];
+const STRANDED = ['starved', 'out_of_gas'];
 const ARRIVED = ['arrived', 'what_you_ate', 'one_over', 'one_short', 'save_a_seat', 'everybody_answers'];
-const NO_PLACE = ['you_stayed', 'the_gap', 'too_late', 'everyone_but_you', 'all_home', 'mr_pell', 'the_lamplight', 'the_names']; // they say themselves where it was
+const NO_PLACE = ['you_stayed', 'the_gap', 'too_late', 'everyone_but_you', 'all_home', 'mr_pell', 'the_lamplight', 'the_names', 'it_sleeps', 'by_name', 'the_ice']; // they say themselves where it was
 
 class Profile {
   constructor(data) {
     this.D = data; this.R = data.unlocks;
     this.unlocked = []; this.totals = Object.fromEntries(COUNTERS.map(k => [k, 0]));
-    this.openings = {}; this.history = []; this.found = [];
+    this.openings = {}; this.history = []; this.found = []; this.opened = []; this.pages = []; this.news = [];
     this.refresh();
   }
   // the openings that are really there, in the order of unlocks.json
@@ -24,10 +27,11 @@ class Profile {
     if (x.after && this.totals.runs >= x.after) return true;
     return !!x.when && Object.entries(x.when).every(([k, n]) => this.totals[k] >= n);
   }
-  // Opens what the totals have earned. Nothing is ever locked again. Returns the ids that are new.
+  // Opens what the totals have earned: openings, and what widens the pools of a run (news). Nothing is ever locked again. Returns the openings that are new.
   refresh() {
     const won = this.rules().filter(x => !this.unlocked.includes(x.id) && this.met(x)).map(x => x.id);
     this.unlocked.push(...won);
+    this.news = this.R.pools.filter(x => !this.opened.includes(x.id) && this.met(x)).map(x => x.id); this.opened.push(...this.news);
     return won;
   }
   stats(id) { return this.openings[id] || { plays: 0, arrived: 0, best: 0 }; }
@@ -35,6 +39,9 @@ class Profile {
     const t = this.totals; const home = ARRIVED.includes(s.result);
     t.runs += 1; t.ledger += s.ledger; t.fever += s.fever;
     if (s.emptyTank) t.emptyTank += 1;
+    t.walked += s.walked; t.woken += s.woken; if (STRANDED.includes(s.result)) t.stranded += 1;
+    for (const id of s.pages) if (!this.pages.includes(id)) this.pages.push(id); // kept however the run ended
+    t.pages = this.pages.length;
     if (home) { t.arrived += 1; t.saved += s.alive.length; if (!s.alive.length) t.alone += 1; }
     const o = { ...this.stats(s.opening) };
     o.plays += 1; if (home) { o.arrived += 1; o.best = Math.max(o.best, s.alive.length); }
@@ -53,6 +60,8 @@ class Profile {
     const ago = {}; this.history.slice().reverse().forEach((s, i) => (s.events || []).forEach(id => { if (!(id in ago)) ago[id] = i; }));
     return { ago, found: this.found };
   }
+  // What the next run may use (Game, "kept"): what is still locked, as kind:id, and the pages of 1911 found so far
+  kept() { return { locked: this.R.pools.filter(x => !this.opened.includes(x.id)).flatMap(x => x.items), pages: this.pages.slice() }; }
   // A random unlocked opening, roll in [0, 1): never the one just played (unless it is the only one), and the less
   // often one has been played the likelier it is.
   pickRandom(roll) {
@@ -80,7 +89,7 @@ class Profile {
   describe(s, won, roll) {
     const t = this.totals; const e = this.endings();
     return `Y:${s.opening}|${s.seed}|${s.result}|${s.day}|${s.place}|${s.alive.join(',')}|${s.ledger}|${s.fever}|${s.emptyTank ? 1 : 0}\n`
-      + `YH:${this.line(s)}\n` + `YW:${won.join(',')}\n` + `YT:${COUNTERS.map(k => t[k]).join(',')}|${this.unlocked.join(',')}|${this.history.length}|${e.found}/${e.of}\n`
+      + `YH:${this.line(s)}\n` + `YW:${won.join(',')}\n` + `YT:${COUNTERS.map(k => t[k]).join(',')}|${this.unlocked.join(',')}|${this.history.length}|${e.found}/${e.of}\n` + `YP:${this.opened.join(',')}|${this.news.join(',')}|${this.pages.join(',')}|${s.walked}|${s.woken}\n`
       + `YR:${this.pickRandom(roll)}\n` + this.rules().filter(x => !this.unlocked.includes(x.id)).map(x => `YL:${x.id}|${this.hint(x.id)}\n`).join('');
   }
 }
