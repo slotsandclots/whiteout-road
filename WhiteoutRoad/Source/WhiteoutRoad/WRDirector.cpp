@@ -311,6 +311,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	if (ShowsEnding() && S.Result == TEXT("everybody_answers")) { SnowTarget = 0.f; } // it has stopped
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
+	UpdateSupplies();
 
 	// a moment that is over leaves the set on the cut, or in the black between two places (ApplyStage)
 	const bool bOver = PropsAreOld();
@@ -830,6 +831,7 @@ void AWRDirector::BuildFigures()
 
 void AWRDirector::BuildCar(const FString& CarId)
 {
+	ClearSupplies(); // before the realistic car goes: some of them hang on it
 	for (USceneComponent* C : CarParts) { if (C) { C->DestroyComponent(); } }
 	CarParts.Reset();
 	CarSeats.Reset();
