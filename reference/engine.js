@@ -717,10 +717,11 @@ class Game {
       out.push(...this.say(H.globe[S.nextWeather], this.about())); const fine = comps.filter(id => this.P(id).hold > 2); if (fine.length) out.push(...this.say(this.turn('hum', H.globe.hum), this.about(fine[Math.floor(this.snow() * fine.length)])));
     }
     const next = comps.find(id => id !== early); if (early && next && this.P(next).hold <= 3 && !S.book.includes(next)) out.push(...this.say(this.turn('early', H.early), { ...this.about(next), other: early }));
+    const here = [];
     for (const id of comps) {
       const h = this.P(id).hold; if (h > 2 || n >= H.signsPerNight) continue;
-      const all = H.signs[h]; const free = all.map((t, i) => i).filter(i => !S.signs.includes(h + '_' + i)); const i = free.length ? free[Math.floor(this.snow() * free.length)] : Math.floor(this.snow() * all.length);
-      S.signs.push(h + '_' + i); n += 1; out.push(...this.say(all[i], this.about(id)));
+      const all = H.signs[h]; const fresh = all.map((t, i) => i).filter(i => !here.includes(h + '_' + i)); const unsaid = fresh.filter(i => !S.signs.includes(h + '_' + i)); const free = unsaid.length ? unsaid : fresh; if (!free.length) continue; // never the same words from two people on one screen
+      const i = free[Math.floor(this.snow() * free.length)]; here.push(h + '_' + i); S.signs.push(h + '_' + i); n += 1; out.push(...this.say(all[i], this.about(id)));
     }
     return out;
   }
@@ -1495,7 +1496,7 @@ class Game {
       choices.push({ id, label: camp.label, hint: camp.desc, locked: !ok });
     }
     if (S.res.med > 0) for (const id of this.everyone()) if (this.P(id).health >= 1) choices.push({ id: 'treat_' + id, label: `Treat ${id === 'player' ? 'yourself' : this.P(id).short} (1 medicine)` });
-    if (S.day >= 2 && this.comps().length && S.asideDay !== S.day) choices.push({ id: 'aside', label: 'Take somebody aside' });
+    if (S.day >= 2 && this.comps().some(x => x !== S.tonight.dose) && S.asideDay !== S.day) choices.push({ id: 'aside', label: 'Take somebody aside' });
     if (c.clock.on && !S.alarm && !S.tonight.wheel) choices.push({ id: 'alarm', label: `Set the alarm: saves ${this.hoursText(c.clock.alarm)}`, hint: 'Everybody is worn out tomorrow, and morale drops.' });
     if (this.H.on) this.finds('night', choices);
     const odd = this.signs();
@@ -1519,7 +1520,7 @@ class Game {
   // once a night, from the second: ask one of them, or put them out
   aside() {
     const S = this.S;
-    const choices = this.comps().map(id => ({ id: 'aside_' + id, label: this.P(id).short }));
+    const choices = this.comps().filter(x => x !== S.tonight.dose).map(id => ({ id: 'aside_' + id, label: this.P(id).short }));
     choices.push({ id: 'back', label: 'Nobody' });
     this.show({ type: 'scene', title: `Night ${S.day}: aside`, stage: 'campfire', paras: this.line('aside', this.about()), choices }, id => {
       if (id === 'back') return this.night([]);
