@@ -7,10 +7,10 @@
   "if": {},
   "weight": 1,
   "actor": null,
-  "see": "A one-room school at the end of a lost road. A dead stove, eleven small desks. One of them faces the other ten.",
+  "see": "A one-room school at the end of a lost road. A dead stove, eleven small desks. An old blanket folded by the stove.",
   "text": [
    "@actor|you It's a school. One room. Nobody's been in here for a very long time.",
-   "@you That desk's been turned around, so whoever sat there could see all the other faces.",
+   "@you Somebody's slept here, though. There's a blanket by the stove.",
    "@other|random|you There's a loose board behind the stove."
   ],
   "choices": [
@@ -22,8 +22,9 @@
       "text": [
        "@you It's a page, in pencil. It says March, 1911.",
        "{letter}",
-       "@other|random|you The whole town?",
-       "@you That's what she says.",
+       "@other|random The whole town?",
+       "@us That's what she says.",
+       "@alone The whole town. And she was fourteen.",
        "@irene Cora Dahl was my grandmother. She never told us there was anybody else."
       ],
       "see": "A folded page under the board, dry as the day it was put there.",
@@ -45,9 +46,10 @@
     "outcomes": [
      {
       "text": [
-       "@you That's good iron. Get the other hinge.",
-       "@other|random|you There was something under that board.",
-       "@you We've got enough to carry."
+       "@us That's good iron. Get the other hinge.",
+       "@other|random There was something under that board.",
+       "@us We've got enough to carry.",
+       "@alone That's good iron. There's something under that board, too, but I can't carry everything."
       ],
       "see": "The desks lie on their sides. The board is still loose.",
       "fx": [
@@ -105,8 +107,9 @@
       "text": [
        "@actor|you It's holding. It's holding. I've got it.",
        "{letter}",
-       "@other|random|you The ones with company held out longer.",
-       "@you Then nobody sits up alone tonight."
+       "@other|random The ones with company held out longer.",
+       "@us Then nobody sits up alone tonight.",
+       "@alone The ones with company held out longer. I'm on my own out here."
       ],
       "see": "The boards bend, and stay.",
       "fx": [
@@ -122,9 +125,12 @@
       "text": [
        "@actor|you It's holding. It's holding. It isn't holding!",
        "@us Give me your hand! Don't let go of that tin!",
+       "@actor I'm out. My leg's cut. Go on, read it.",
+       "@alone I'm out. My leg's cut. I've still got the tin.",
        "{letter}",
-       "@other|random|you The ones with company held out longer.",
-       "@you Then nobody sits up alone tonight."
+       "@other|random The ones with company held out longer.",
+       "@us Then nobody sits up alone tonight.",
+       "@alone The ones with company held out longer. I'm on my own out here."
       ],
       "see": "A leg goes through the floor up to the hip.",
       "fx": [
@@ -148,11 +154,13 @@
     "outcomes": [
      {
       "text": [
-       "@you One more, and then we can walk on it.",
+       "@us One more, and then we can walk on it.",
+       "@alone One more, and then it'll hold me.",
        "@actor|you That'll do. I've got it.",
        "{letter}",
-       "@other|random|you The ones with company held out longer.",
-       "@you Then nobody sits up alone tonight."
+       "@other|random The ones with company held out longer.",
+       "@us Then nobody sits up alone tonight.",
+       "@alone The ones with company held out longer. I'm on my own out here."
       ],
       "see": "A path of new planks over the rotten ones.",
       "fx": [
@@ -214,7 +222,7 @@
       "text": [
        "@actor|you Excuse me. Sorry. Excuse me.",
        "{letter}",
-       "@other|random|you He took the doors off. She means these doors."
+       "@other|random|you He took the doors off. Somebody's done the same thing here."
       ],
       "see": "Nobody in the pews looks up.",
       "fx": [
@@ -225,6 +233,10 @@
        {
         "op": "hold",
         "who": "actor",
+        "n": -1
+       },
+       {
+        "op": "morale",
         "n": -1
        }
       ],
@@ -239,11 +251,13 @@
     "outcomes": [
      {
       "text": [
-       "@you Does anybody know \"Row, Row, Row Your Boat\"?",
-       "@other|random|you Everybody knows it.",
+       "@us Does anybody know \"Row, Row, Row Your Boat\"?",
+       "@other|random Everybody knows it.",
+       "@alone Row, row, row your boat. Come on. Wake up!",
        "# A long time later",
-       "@actor|you That one's blinking. She wants to know where her coat is.",
-       "@you Get them out of the wind. I've got the page.",
+       "@actor|you That one's blinking. She wants to know where her coat is. She says she lives right up the hill.",
+       "@us Get them all home, then. I've got the page.",
+       "@alone Then take the others home with you, and lock the door. I've only come for the page.",
        "{letter}"
       ],
       "see": "One after another, the people in the pews start to shiver.",
@@ -295,9 +309,9 @@
   "see": "A long shed with half a fishing boat in it, a long way from the sea. A lamp hangs at the back of the boat. A page is rolled up inside the glass.",
   "text": [
    "@actor|you That's a boat. Somebody was building a boat in here.",
-   "@us We're thirty miles from the water.",
-   "@alone It's thirty miles from the water.",
-   "@other|random|you It's got a name on it already. Elin.",
+   "@us We're nowhere near the water.",
+   "@alone I'm nowhere near the water.",
+   "@other|random|you They never finished it. There's no name on it.",
    "@you There's a page rolled up in that lamp."
   ],
   "choices": [
@@ -307,7 +321,8 @@
     "outcomes": [
      {
       "text": [
-       "@you Careful. The glass is cracked.",
+       "@us Careful. The glass is cracked.",
+       "@alone Easy. The glass is cracked.",
        "{letter}",
        "@other|random|you She was holding on to him the whole way down."
       ],
@@ -330,10 +345,11 @@
     "outcomes": [
      {
       "text": [
-       "@you There's still oil in it. Come in close, everybody.",
+       "@us There's still oil in it. Come in close.",
+       "@alone There's still oil in it. I'll sit here until I can feel my hands.",
        "{letter}",
        "@other|random|you She was holding on to him the whole way down.",
-       "@you Sit here a while longer. Then we'll go."
+       "@us Sit here a while longer. Then we'll go."
       ],
       "see": "The lamp throws the ribs of the boat up onto the walls.",
       "fx": [
@@ -367,9 +383,10 @@
     "outcomes": [
      {
       "text": [
-       "@you There's a whole box of these.",
-       "@other|random|you What about the page?",
-       "@you Leave it. It isn't ours."
+       "@us There's a whole box of these.",
+       "@other|random What about the page?",
+       "@us Leave it. It isn't ours.",
+       "@alone There's a whole box of these. The page can stay where it is. It isn't mine."
       ],
       "see": "A box of nails under an arm. The lamp swings.",
       "fx": [
@@ -457,7 +474,8 @@
     "outcomes": [
      {
       "text": [
-       "@you Stand back. It'll go up fast.",
+       "@us Stand back. It'll go up fast.",
+       "@alone Easy. It'll go up fast.",
        "@actor|you It's only pencil. It hasn't even run.",
        "{letter}",
        "@other|random|you It only turned over."
@@ -521,11 +539,13 @@
     "outcomes": [
      {
       "text": [
-       "@you Don't listen to it. Hand me the page.",
-       "@actor|you It keeps starting over. Here. Take it.",
+       "@us Don't listen to it. Hand me the page.",
+       "@actor It keeps starting over. Here. Take it.",
+       "@alone It keeps starting over. I'm not listening. I'm not.",
        "{letter}",
-       "@other|random|you Port Ansel. That's where we're going.",
-       "@you I know."
+       "@other|random Port Ansel. That's where we're going.",
+       "@us I know.",
+       "@alone Port Ansel. That's where I'm going."
       ],
       "see": "The key taps faster as the hand goes past it.",
       "fx": [
@@ -536,6 +556,10 @@
        {
         "op": "hold",
         "who": "actor",
+        "n": -1
+       },
+       {
+        "op": "morale",
         "n": -1
        }
       ],
@@ -551,12 +575,14 @@
     "outcomes": [
      {
       "text": [
-       "@you Cover your ears.",
-       "@actor|you It's still going. Hit it again!",
-       "@you There. Now give me that page.",
+       "@us Cover your ears.",
+       "@actor It's still going. Hit it again!",
+       "@us There. Now give me that page.",
+       "@alone It's still going. Stop. Stop! There.",
        "{letter}",
-       "@other|random|you Port Ansel. That's where we're going.",
-       "@you I know."
+       "@other|random Port Ansel. That's where we're going.",
+       "@us I know.",
+       "@alone Port Ansel. That's where I'm going."
       ],
       "see": "Brass all over the floor.",
       "fx": [
@@ -622,8 +648,10 @@
       "text": [
        "@you Got it.",
        "{letter}",
-       "@irene My grandmother used to do that one with her hands. The fish. We thought it was a game.",
-       "@other|random|you He was already walking back to her."
+       "@other|random He was already walking back to her.",
+       "@us Then it can be done.",
+       "@alone He was already walking back to her. So it can be done.",
+       "@irene My grandmother used to do that one with her hands. The fish. We thought it was a game."
       ],
       "see": "The wood gives, and the page slides out.",
       "fx": [
@@ -643,11 +671,14 @@
     "outcomes": [
      {
       "text": [
-       "@other|random|you Is it like this?",
-       "@you Slower. Like something that's getting away.",
+       "@other|random Is it like this?",
+       "@us Slower. Your thumb goes under.",
+       "@alone Like this. No. The thumb goes under.",
        "{letter}",
-       "@irene My grandmother used to do that one with her hands. The fish. We thought it was a game.",
-       "@other|random|you He was already walking back to her."
+       "@other|random He was already walking back to her.",
+       "@us Then it can be done.",
+       "@alone He was already walking back to her. So it can be done.",
+       "@irene My grandmother used to do that one with her hands. The fish. We thought it was a game."
       ],
       "see": "Cold fingers copying a drawing on a wall.",
       "fx": [
@@ -712,11 +743,13 @@
     "outcomes": [
      {
       "text": [
-       "@you Come and stand by me. I'm only going to do this once.",
+       "@us Come and stand by me. I'm only going to do this once.",
+       "@alone I'm only going to do this once.",
        "{letter}",
-       "@irene She left the light on for them. Every night, until she died.",
-       "@other|random|you Somebody ought to read them out.",
-       "@you Somebody will."
+       "@other|random Somebody ought to read them out.",
+       "@us Somebody will.",
+       "@alone Somebody ought to read them out. I will.",
+       "@irene My grandmother left a light on every night, until she died. We never knew who it was for."
       ],
       "see": "The window hums in its frame.",
       "fx": [
@@ -731,7 +764,7 @@
        },
        {
         "op": "morale",
-        "n": 2
+        "n": 1
        }
       ],
       "w": 1,
@@ -745,11 +778,13 @@
     "outcomes": [
      {
       "text": [
-       "@you Now. Run for it.",
+       "@us Now. Run for it.",
+       "@alone Now. Go!",
        "{letter}",
-       "@irene She left the light on for them. Every night, until she died.",
-       "@other|random|you Somebody ought to read them out.",
-       "@you Somebody will."
+       "@other|random Somebody ought to read them out.",
+       "@us Somebody will.",
+       "@alone Somebody ought to read them out. I will.",
+       "@irene My grandmother left a light on every night, until she died. We never knew who it was for."
       ],
       "see": "The dome light, and a page held up to it.",
       "fx": [

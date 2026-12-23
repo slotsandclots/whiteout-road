@@ -46,7 +46,7 @@ turns up only in the opening (`openingOnly`), because that is when you can leave
 `data/unlocks.json`, `pools`: twelve unlocks that add a find, two places, a stranger, somebody to meet or an event to what a run can draw from. They
 make runs more varied, never easier. Everything that is not in a pool is there from the first run. `when` counts what happened over all runs (`COUNTERS` in
 `reference/profile.js`), `after` opens it after so many runs in any case. Old saves open what their totals have already earned. A replayed seed, and a
-run without a profile, has everything open. Items are written `kind:id`, with kind `event`, `place`, `find`, `guest`, `who`, `want`, `secret`, `where`, `goods` or `catch`.
+run without a profile, has everything open; the pages of 1911 you have are still known when a seed is replayed. Items are written `kind:id`, with kind `event`, `place`, `find`, `guest`, `who`, `want`, `secret`, `where`, `goods` or `catch`.
 
 ## 1911
 
@@ -56,7 +56,7 @@ the profile however the run ends. Together they tell what the Sleeper is and wha
 stay on the dock and read them out (`gate_names`, `fail.the_names`), and everybody who walked in this run gets up from the ice. Irene is Cora's granddaughter.
 
 Text and rules: `data/names1911.json` and `data/events_1911.json`. In an event, `{letter}` on a line of its own is the page, and the op `page` keeps it.
-`node reference/career.js` plays many players until everything is open: typically six runs for all eight pages.
+`node reference/career.js` plays many players until everything is open: typically six or seven runs for all eight pages.
 
 ## Events the game builds
 

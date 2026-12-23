@@ -233,9 +233,10 @@ void AWRDirector::NewRun()
 	// events of the last runs are held back and unseen endings favored, but not when a seed is replayed: it has to give the same run
 	FWRPast Recent;
 	const bool bRecent = !bSeedGiven && Tune(TEXT("rules.fresh"), 1.f) > 0.5f && Profile.Recent(Recent);
-	const FWRKept Kept = Profile.Kept();
-	const bool bKept = !bSeedGiven && Tune(TEXT("rules.unlocks"), 1.f) > 0.5f;
-	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr, bKept ? &Kept : nullptr);
+	// a replayed seed has everything open, for the same reason. The pages of 1911 are never forgotten
+	FWRKept Kept = Profile.Kept();
+	if (bSeedGiven || Tune(TEXT("rules.unlocks"), 1.f) < 0.5f) { Kept.Locked.Reset(); }
+	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr, &Kept);
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();
 	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
