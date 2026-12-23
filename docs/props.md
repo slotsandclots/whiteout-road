@@ -21,7 +21,7 @@ Without them a plain font is used.
 
 ## Bringing them into the game (on the PC)
 
-1. Copy the wanted folders to `_blender/import/props/` (ready-made ones: project files, `props/import/`).
+1. Copy the wanted folders to `_blender/import/props/` (ready-made ones: project files, `props/import/items-import.zip`, 378 MB; vehicles: `vehicles/import/`).
 2. Run `tools/props/import_props.py` inside Unreal, a few names at a time: `import_props.py SM_Bell SM_Crate`. Without names it takes everything there. They go to `/Game/Props`.
 3. `CopyData.bat`, then look at a stop with a find in it and at the car with F8, Pace, "Supplies on the car".
 
