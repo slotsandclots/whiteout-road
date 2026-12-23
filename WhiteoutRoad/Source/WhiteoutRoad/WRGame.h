@@ -152,7 +152,7 @@ public:
 	/** For the picture only: asleep at this moment of the night. Somebody the page talks about is awake. */
 	bool IsAsleep(const FString& Id) const;
 	/** Living companions in the car, in boarding order. */
-	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Comps(); }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Aboard(); }
 	/** Ids of everyone in this run's opening, in file order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetNodeType() const;
@@ -328,6 +328,7 @@ private:
 	FString ClosedRoad;
 	/** Done for this one night by a power or a find, and to whom: fix, wheel, talk, dose, heat, rope, cuffs, plank, flare, names. */
 	TMap<FString, FString> Tonight;
+	bool bAbed = false; // from the watch until morning
 	/** The last day the chart was read, the weathervane followed, the album opened, the CB used, and Conrad spoke. SecretN: how often Joss led the way. */
 	int32 ChartDay = 0, VaneDay = 0, AlbumDay = 0, CbDay = 0, RallyDay = 0, SecretN = 0;
 	/** Who walked off last, and on which night. NextWeather: what the snow globe has shown. */
@@ -369,6 +370,8 @@ private:
 	TArray<FString> Shuffle(const TArray<FString>& In);
 	FWRPerson& P(const FString& Id) { return People.FindChecked(Id); }
 	const FWRPerson& P(const FString& Id) const { return People.FindChecked(Id); }
+	TArray<FString> Aboard() const;
+	/** The same, but at night without whoever sleeps through it or is locked in. */
 	TArray<FString> Comps() const;
 	TArray<FString> Everyone() const;
 	bool Able(const FString& Id) const;

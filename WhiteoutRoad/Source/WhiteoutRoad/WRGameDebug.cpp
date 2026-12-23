@@ -110,7 +110,7 @@ void UWRGame::DebugReady()
 	const bool bOpening = Day <= 0 || !Car;
 	Over.Reset(); NextEvent.Reset(); RecentDead.Reset(); ForcedBad.Reset(); bStayed = false; MutinyDay = 0;
 	Ahead.Reset(); bPassed = bLooked = bAlarm = false; Side = FWRJ();
-	Tonight.Reset(); NextWeather.Reset(); LostId.Reset(); ChartDay = VaneDay = AlbumDay = CbDay = RallyDay = LostDay = 0; // what a power or a find did today or tonight
+	Tonight.Reset(); bAbed = false; NextWeather.Reset(); LostId.Reset(); ChartDay = VaneDay = AlbumDay = CbDay = RallyDay = LostDay = 0; // what a power or a find did today or tonight
 	for (const TCHAR* F : { TEXT("oneShort"), TEXT("leftAtGate"), TEXT("askedThem") }) { Flags.Remove(F); }
 	Day = FMath::Clamp(DebugWantDay > 0 ? DebugWantDay : Day, 1, D->Config[TEXT("days")].I());
 	DebugWantDay = 0;

@@ -279,8 +279,9 @@
       "matters": {
         "label": "Say \"Winifred wants to say good night.\"",
         "tell": [
-          "@you Who was your friend, at the hospital?",
-          "@agnes Winifred. We met behind the counter when I was twenty-seven. She couldn't sleep unless I'd said good night. So I always said good night."
+          "@agnes Good night, Winifred. Oh. Don't mind me, dear. I say it every night.",
+          "@you Who's Winifred?",
+          "@agnes My friend. We met behind the counter when I was twenty-seven. She couldn't sleep unless I'd said good night. So I always said good night."
         ],
         "back": [
           "@agnes Winifred? Is she still awake?",

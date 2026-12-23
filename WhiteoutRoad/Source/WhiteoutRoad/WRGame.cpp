@@ -164,10 +164,17 @@ FWRPerson UWRGame::NewPerson(const FString& Id, const FString& Short, const FStr
 	return Pn;
 }
 
-TArray<FString> UWRGame::Comps() const
+TArray<FString> UWRGame::Aboard() const
 {
 	TArray<FString> Out;
 	for (const FString& Id : Party) { if (P(Id).bAlive) { Out.Add(Id); } }
+	return Out;
+}
+
+TArray<FString> UWRGame::Comps() const
+{
+	TArray<FString> Out = Aboard();
+	if (bAbed) { Out.Remove(Tonight.FindRef(TEXT("dose"))); Out.Remove(Tonight.FindRef(TEXT("cuffs"))); } // what happens in the night happens without them
 	return Out;
 }
 
@@ -384,7 +391,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("dayMin")) { bOk = Day >= V.I(); }
 		else if (K == TEXT("carMin")) { bOk = CarCond >= V.I(); }
 		else if (K == TEXT("carMax")) { bOk = CarCond <= V.I(); }
-		else if (K == TEXT("freeSeat")) { bOk = (Comps().Num() < GetCarSeats()) == V.B(); }
+		else if (K == TEXT("freeSeat")) { bOk = (Aboard().Num() < GetCarSeats()) == V.B(); }
 		else if (K == TEXT("left")) { bOk = Ctx.Left == V.S(); } // it is this one who has come
 		else if (K == TEXT("notLeft")) { bOk = Ctx.Left != V.S(); }
 		else if (K == TEXT("leftOdd")) { bOk = Ctx.bOdd == V.B(); }
@@ -1287,7 +1294,7 @@ void UWRGame::NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FStr
 	BuildEvents();
 	DrawGuest();
 	Uses.Reset(); Offered.Reset(); Offer.Reset(); SaidN.Reset(); Wear.Reset(); Monitor.Reset(); Rider.Reset(); Book.Reset(); bCandle = false; TapeDay = GriefDay = CheckedDay = FetchedDay = ClosedDay = 0; ClosedRoad.Reset();
-	Tonight.Reset(); ChartDay = VaneDay = AlbumDay = CbDay = RallyDay = SecretN = LostDay = 0; LostId.Reset(); NextWeather.Reset();
+	Tonight.Reset(); bAbed = false; ChartDay = VaneDay = AlbumDay = CbDay = RallyDay = SecretN = LostDay = 0; LostId.Reset(); NextWeather.Reset();
 	Walked.Reset(); Frozen.Reset(); bGaveFood = bGaveBlankets = bKeptBlankets = false; Told.Reset(); ToldBefore.Reset(); LeaveOne.Reset(); bMealSaid = false; WalkId.Reset(); WalkSay.Reset(); WalkLeft = 0;
 	OneOver.Reset(); OverWhere.Reset(); LeftOver.Reset(); SignsUsed.Reset(); Doubted.Reset(); bBoarded = false; SignDay = 0; AsideDay = 0; bCounted = false; GateAt = 0; Fates.Reset();
 	const FWRJ& C = D->Config;
@@ -2830,6 +2837,7 @@ TArray<FString> UWRGame::Seats()
 
 void UWRGame::EndNight()
 {
+	bAbed = false;
 	if (!Over.IsEmpty()) { EndFail(); return; }
 	const FWRJ& C = D->Config[TEXT("clock")];
 	Hours -= C[TEXT("night")].I() - EarlyHours();
@@ -2838,6 +2846,7 @@ void UWRGame::EndNight()
 }
 void UWRGame::WatchPick(const TArray<FString>& InParas)
 {
+	bAbed = true; // whoever is asleep or locked in is out of it until morning
 	FWRScreen S;
 	S.Type = EWRScreenType::Pick;
 	S.Title = FString::Printf(TEXT("Night %d: the watch"), Day);
@@ -2846,7 +2855,7 @@ void UWRGame::WatchPick(const TArray<FString>& InParas)
 	S.Paras.Append(SayLine(TEXT("whoWatches"), AboutCtx()));
 	for (const FString& Id : Everyone())
 	{
-		if (!Able(Id) || P(Id).Flaw == TEXT("coward") || Tonight.FindRef(TEXT("dose")) == Id || Tonight.FindRef(TEXT("cuffs")) == Id) { continue; }
+		if (!Able(Id) || P(Id).Flaw == TEXT("coward") || Tonight.FindRef(TEXT("wheel")) == Id) { continue; }
 		FWRPickOption O;
 		O.Id = Id;
 		O.Label = (Id == TEXT("player") ? FString(TEXT("You")) : P(Id).Short) + (P(Id).bTired ? TEXT(" (worn out: may fall asleep)") : TEXT(""));
@@ -2872,14 +2881,23 @@ void UWRGame::WatchPick(const TArray<FString>& InParas)
 			else { Pn.bAwake = true; Watch += 1; }
 		}
 		const FString Up = Walker();
-		if (!Up.IsEmpty()) { WalkOff(Up, Lead, [this]() { EndNight(); }); return; } // somebody is already on their feet
+		const auto Saw = [this]() -> const FWRJ* { return Tonight.Contains(TEXT("flare")) && CanReturn().Num() ? Event(TEXT("n_left")) : nullptr; }; // whoever saw the flare
+		if (!Up.IsEmpty()) // somebody is already on their feet
+		{
+			WalkOff(Up, Lead, [this, Saw]()
+			{
+				const FWRJ* Came = Over.IsEmpty() ? Saw() : nullptr;
+				if (Came) { RunEvent(Came, FWRCtx(), [this]() { EndNight(); }, TArray<FString>()); } else { EndNight(); }
+			});
+			return;
+		}
 		if (Tonight.Contains(TEXT("plank"))) // nobody finds the car, good or bad
 		{
 			Lead.Append(Say(Turn(TEXT("unseen"), HoldJ()[TEXT("plank")][TEXT("night")]), AboutCtx()));
 			Cont(Scene(FString::Printf(TEXT("Night %d"), Day), TEXT("campfire"), Lead), [this]() { EndNight(); });
 			return;
 		}
-		const FWRJ* Ev = Tonight.Contains(TEXT("flare")) && CanReturn().Num() ? Event(TEXT("n_left")) : nullptr; // whoever saw the flare
+		const FWRJ* Ev = Saw();
 		if (!Ev) { Ev = DrawEvent(TEXT("night")); }
 		RunEvent(Ev, FWRCtx(), [this]() { EndNight(); }, Lead);
 	});
@@ -3281,7 +3299,7 @@ TArray<FString> UWRGame::GetAllCompanionIds() const
 TArray<FString> UWRGame::GetPresentCompanions() const
 {
 	if (!D.IsValid()) { return TArray<FString>(); }
-	if (Day > 0 || Phase == TEXT("ending")) { return Comps(); }
+	if (Day > 0 || Phase == TEXT("ending")) { return Aboard(); }
 	// In the opening: everyone who has not been refused or lost, and (once boarding starts) is not still trapped.
 	TArray<FString> Out;
 	for (const FWRJ& C : GetCrew().Arr)

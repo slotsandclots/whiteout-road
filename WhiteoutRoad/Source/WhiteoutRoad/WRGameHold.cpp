@@ -289,7 +289,7 @@ bool UWRGame::Stormy() const { return Weather == TEXT("storm") || Weather == TEX
 bool UWRGame::StormProof() const { return (*Car)[TEXT("weatherProof")].Truthy() || Through(); }
 bool UWRGame::Through() const { return !Pw(TEXT("drive")).IsEmpty() || (HoldOn() && ChartDay == Day); } // Walt, or the old chart, today: no road is too bad
 /** What is taken off tonight: the alarm, or somebody who drives while you sleep. */
-int32 UWRGame::EarlyHours() const { return (bAlarm ? D->Config[TEXT("clock")][TEXT("alarm")].I() : 0) + (Tonight.Contains(TEXT("wheel")) ? HoldJ()[TEXT("wheel")][TEXT("hours")].I() : 0); }
+int32 UWRGame::EarlyHours() const { return (bAlarm ? D->Config[TEXT("clock")][TEXT("alarm")].I() : 0) + (Aboard().Contains(Tonight.FindRef(TEXT("wheel"))) ? HoldJ()[TEXT("wheel")][TEXT("hours")].I() : 0); }
 TArray<FString> UWRGame::Strange() const
 {
 	TArray<FString> Out;
@@ -953,16 +953,18 @@ void UWRGame::MoreFinds(bool bMorning, FWRScreen& S) const
 		return;
 	}
 	const int32 Med = Res.FindRef(TEXT("med"));
+	const FString Driver = Pw(TEXT("wheel")), Drives = Tonight.FindRef(TEXT("wheel")), Nurse = Pw(TEXT("dose"));
+	const auto Someone = [this, &Drives](const FString& But) { return Comps().ContainsByPredicate([&](const FString& X) { return X != But && X != Drives; }); };
 	if (Can(TEXT("fix"))) { Add(TEXT("fix"), TEXT("fix"), Num(WRHHours(Hd[TEXT("fix")][TEXT("hours")].I()))); }
-	if (ClockOn() && Can(TEXT("wheel")) && !bAlarm && Med >= Hd[TEXT("wheel")][TEXT("med")].I()) { Add(TEXT("wheel"), TEXT("wheel"), Num(WRHHours(Hd[TEXT("wheel")][TEXT("hours")].I()))); }
-	if (Can(TEXT("talk")) && CanReturn().Num()) { Add(TEXT("talk"), TEXT("talk"), {}); }
-	if (Can(TEXT("dose")) && Med >= Hd[TEXT("dose")][TEXT("med")].I() && People1 > 1) { Add(TEXT("dose"), TEXT("dose"), {}); }
+	if (ClockOn() && Can(TEXT("wheel")) && !bAlarm && Tonight.FindRef(TEXT("dose")) != Driver && Tonight.FindRef(TEXT("cuffs")) != Driver && Med >= Hd[TEXT("wheel")][TEXT("med")].I()) { Add(TEXT("wheel"), TEXT("wheel"), Num(WRHHours(Hd[TEXT("wheel")][TEXT("hours")].I()))); }
+	if (Can(TEXT("talk")) && CanReturn().Num()) { Add(TEXT("talk"), Items.Contains(TEXT("cb")) ? TEXT("talkFree") : TEXT("talk"), {}); }
+	if (Can(TEXT("dose")) && Med >= Hd[TEXT("dose")][TEXT("med")].I() && Someone(Nurse)) { Add(TEXT("dose"), TEXT("dose"), {}); }
 	if (!Pw(TEXT("rally")).IsEmpty() && People1 > 1 && (!RallyDay || Day >= RallyDay + Hd[TEXT("rally")][TEXT("every")].I())) { Add(TEXT("rally"), P(Pw(TEXT("rally"))).Bond >= 1 ? TEXT("rallyYours") : TEXT("rally"), {}); }
 	if (Items.Contains(TEXT("heater")) && !Tonight.Contains(TEXT("heat")) && Res.FindRef(TEXT("fuel")) >= Hd[TEXT("heat")][TEXT("fuel")].I()) { Add(TEXT("heat"), TEXT("heat"), {}); }
 	if (Items.Contains(TEXT("rope")) && !Tonight.Contains(TEXT("rope")) && People1) { Add(TEXT("rope"), TEXT("rope"), {}); }
-	if (Items.Contains(TEXT("cuffs")) && !Tonight.Contains(TEXT("cuffs")) && People1) { Add(TEXT("cuffs"), TEXT("cuffs"), {}); }
-	if (Items.Contains(TEXT("plank")) && !Tonight.Contains(TEXT("plank"))) { Add(TEXT("plank"), TEXT("plank"), {}); }
-	if (Items.Contains(TEXT("flare")) && !Tonight.Contains(TEXT("flare")) && Day >= 2 && CanReturn().Num()) { Add(TEXT("flare"), TEXT("flare"), Num(FString::FromInt(Uses.FindRef(TEXT("flare"))))); }
+	if (Items.Contains(TEXT("cuffs")) && !Tonight.Contains(TEXT("cuffs")) && Someone(FString())) { Add(TEXT("cuffs"), TEXT("cuffs"), {}); }
+	if (Items.Contains(TEXT("plank")) && !Tonight.Contains(TEXT("plank")) && !Tonight.Contains(TEXT("flare"))) { Add(TEXT("plank"), TEXT("plank"), {}); }
+	if (Items.Contains(TEXT("flare")) && !Tonight.Contains(TEXT("flare")) && !Tonight.Contains(TEXT("plank")) && Day >= 2 && CanReturn().Num()) { Add(TEXT("flare"), TEXT("flare"), Num(FString::FromInt(Uses.FindRef(TEXT("flare"))))); }
 	if (Items.Contains(TEXT("cb")) && CbDay != Day && CbLeft().Num()) { Add(TEXT("cb"), TEXT("cb"), {}); }
 	if (Items.Contains(TEXT("wallets")) && !Tonight.Contains(TEXT("names"))) { Add(TEXT("names"), TEXT("names"), Num(FString::FromInt(Uses.FindRef(TEXT("wallets"))))); }
 }
@@ -1027,6 +1029,7 @@ bool UWRGame::UseMore(const FString& Id, TFunction<void(const TArray<FString>&)>
 	{
 		TArray<FString> Rest = Comps();
 		Rest.Remove(M);
+		Rest.Remove(Tonight.FindRef(TEXT("wheel")));
 		Who(TEXT("Something to sleep"), Say(Hd[TEXT("dose")][TEXT("who")], AboutCtx(M)), Rest, [this, Back, M](const FString& X)
 		{
 			Tonight.Add(TEXT("dose"), X);
@@ -1079,7 +1082,9 @@ bool UWRGame::UseMore(const FString& Id, TFunction<void(const TArray<FString>&)>
 	if (Id == TEXT("plank")) { Tonight.Add(TEXT("plank"), One); Back(Say(Turn(TEXT("plank"), Hd[TEXT("plank")][TEXT("text")]), AboutCtx())); return true; }
 	if (Id == TEXT("cuffs"))
 	{
-		Who(TEXT("The handcuffs"), Say(Hd[TEXT("cuffs")][TEXT("who")], AboutCtx()), Comps(), [this, Told1](const FString& X)
+		TArray<FString> Rest = Comps();
+		Rest.Remove(Tonight.FindRef(TEXT("wheel")));
+		Who(TEXT("The handcuffs"), Say(Hd[TEXT("cuffs")][TEXT("who")], AboutCtx()), Rest, [this, Told1](const FString& X)
 		{
 			Tonight.Add(TEXT("cuffs"), X);
 			const TArray<FString> Lines = Say(Turn(TEXT("cuffs"), HoldJ()[TEXT("cuffs")][TEXT("text")]), AboutCtx(X));
@@ -1132,11 +1137,15 @@ bool UWRGame::UseMore(const FString& Id, TFunction<void(const TArray<FString>&)>
 	{
 		AlbumDay = Day;
 		TArray<FString> Lines = Say(Turn(TEXT("album"), Hd[TEXT("album")][TEXT("open")]), AboutCtx());
+		TMap<FString, int32> Page; // a different sentence for each, up to four in the same state
 		for (const FString& X : CanReturn())
 		{
 			FWRCtx Ctx = AboutCtx();
 			Ctx.Left = X;
-			Lines.Append(Say(Hd[TEXT("album")][P(X).Hold >= 3 ? TEXT("well") : P(X).Hold >= 1 ? TEXT("low") : TEXT("gone")], Ctx));
+			const FString How = P(X).Hold >= 3 ? TEXT("well") : P(X).Hold >= 1 ? TEXT("low") : TEXT("gone");
+			const int32 N = ++Page.FindOrAdd(How);
+			const FWRJ& L = Hd[TEXT("album")][*How];
+			Lines.Append(Say(L[(Day + N) % L.Len()], Ctx));
 		}
 		ApplyOne(WRHFx(TEXT("morale"), TEXT("n"), WRHNum(-1)), FWRCtx(), Notes);
 		Told1(Lines, Notes);

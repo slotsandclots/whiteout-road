@@ -163,7 +163,8 @@
       "matters": {
         "label": "Say \"Magpie, come in. Come in, Magpie.\"",
         "tell": [
-          "@you What did they call you on the truck radio?",
+          "@lucille I drove a truck for thirty years. I still wake up at three and listen for the radio.",
+          "@you What did they call you on it?",
           "@lucille Magpie. I pick things up. You'd be out there at three in the morning, all by yourself, and some voice would say, \"Magpie, come in.\" That was as good as home."
         ],
         "back": [

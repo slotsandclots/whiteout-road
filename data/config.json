@@ -1836,6 +1836,10 @@
         "label": "Let Sam talk on the radio",
         "hint": "Whoever you left may hear him and hold on. It wears him out. If he's worn out already, he gets sick."
       },
+      "talkFree": {
+        "label": "Let Sam talk on the CB",
+        "hint": "Whoever you left may hear him and hold on. The CB does the work, so it costs him nothing."
+      },
       "dose": {
         "label": "Let Agnes give somebody a dose",
         "hint": "It takes 1 medicine. They sleep through anything, safe from the wind. They can't keep watch, and they're worn out tomorrow."
@@ -2470,7 +2474,7 @@
           "@holt There was a week ago. I don't know who's opening it now."
         ],
         [
-          "@holt That's my unit's road. Those are our tire tracks. They drove right down here without me.",
+          "@holt That's my unit's road. They went right down here without me.",
           "@you I'm glad you're with us, Holt.",
           "@holt Thanks. Can we go faster?"
         ],
@@ -2597,8 +2601,8 @@
       ],
       "night": [
         [
-          "@you There were people out there all night. They went around the car like it was a rock.",
-          "@other|random I counted sixty. Then I stopped counting."
+          "@you There were people out there all night. They went around us like we were a rock.",
+          "@other|random Some of them didn't have shoes on."
         ],
         [
           "@you Nobody came near us. Nobody even looked."
@@ -2817,13 +2821,22 @@
         ]
       ],
       "well": [
-        "@you {left}'s walking. There's a scarf and a stick, and a road sign I know."
+        "@you {left}'s walking. There's a scarf and a stick, and a road sign I know.",
+        "@you {left}'s got a fire going, in a barn somewhere.",
+        "@you That's {left}, looking right at the camera. That's an angry face. Good.",
+        "@you {left} found a doorway out of the wind. There's a blanket."
       ],
       "low": [
-        "@you That's {left}, sitting down in the snow with no gloves on. {left}'s smiling."
+        "@you That's {left}, sitting down in the snow with no gloves on. {left}'s smiling.",
+        "@you {left}'s standing in the road with an open coat. Just standing there.",
+        "@you {left}'s holding a cup, and it's full of snow.",
+        "@you That's {left}, lying against a fence with both eyes shut. Asleep, I hope."
       ],
       "gone": [
-        "@you That's {left}, from behind. There's nothing in front of {left} but ice."
+        "@you That's {left}, from behind. There's nothing in front of {left} but ice.",
+        "@you {left}'s in a line of people. They're all facing the water.",
+        "@you {left}'s barefoot. You can see the footprints, all the way down to the shore.",
+        "@you {left}'s face is right up against the picture. I don't think {left} sees me."
       ]
     },
     "jar": [
