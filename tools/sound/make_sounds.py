@@ -385,8 +385,10 @@ def render(name):
     return name, len(x) / s['rate'], round(float(gain / .95), 4), s['wide']
 
 
+REPLACED = ('m_road', 'm_tense', 'm_warm', 'm_still', 'm_arrival', 'step1', 'step2', 'step3', 'step4', 'board1', 'board2', 'a_board', 'a_trunk')   # played by real instruments (music.py) or cut from recordings (recordings/cut.py) since; the first versions are only made when named
+
 def main():
-    os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(SOUNDS); path = os.path.join(OUT, 'index.json')
+    os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or [n for n in SOUNDS if n not in REPLACED]; path = os.path.join(OUT, 'index.json')
     unknown = [n for n in names if n not in SOUNDS]
     if unknown: sys.exit('No such sound: ' + ', '.join(unknown))
     old = json.load(open(path)) if os.path.exists(path) else {}; index = dict(old) if sys.argv[1:] else {}
