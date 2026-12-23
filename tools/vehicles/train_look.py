@@ -2,9 +2,9 @@
 import sys
 import look, train, weather
 from kit import *
-CARS = [('loco', 'snow_loco', 0), ('coalcar', 'snow_coal', 1), ('mail', 'snow_mail', 2), ('coach', 'snow_coach', 3)]
-X = {'loco': 0, 'coalcar': -16.2, 'mail': -32.9, 'coach': -53.6}          # middle of every car
-VIEWS = {'come': ((24, 8.5, 1.7), (2, 0, 2.2), 40), 'pass': ((-30, 14, 1.8), (-44, 0, 2.3), 30), 'coach': ((-44, 11, 1.8), (-52.5, 0, 2.4), 32), 'coal': ((-4, 13, 3.0), (-17, 0, 1.9), 34), 'whole': ((14, 40, 4), (-22, 0, 2), 30), 'mail': ((-22, 13, 1.8), (-33, 0, 2.2), 34)}
+CARS = [('loco', 'snow_loco', 0), ('coalcar', 'snow_coal', 1), ('mail', 'snow_mail', 2), ('coach', 'snow_coach', 3), ('tank', 'snow_tank', 5)]
+X = {'loco': 0, 'coalcar': -16.2, 'tank': -30.4, 'coach': -48.7, 'mail': -69.5}          # middle of every car
+VIEWS = {'come': ((24, 8.5, 1.7), (2, 0, 2.2), 40), 'pass': ((-25, 14, 1.8), (-39, 0, 2.3), 30), 'coach': ((-39, 11, 1.8), (-47.6, 0, 2.4), 32), 'tank': ((-22, 13, 2.2), (-30.4, 0, 2.1), 34), 'coal': ((-4, 13, 3.0), (-17, 0, 1.9), 34), 'whole': ((14, 40, 4), (-22, 0, 2), 30), 'mail': ((-58.6, 13, 1.8), (-69.6, 0, 2.2), 34)}
 
 
 class Night: LAMPS = [(8.0, .22, 3.72)]; CABIN = (5.6, 0, 3.2); FLAT = True; GLOW = [((X['coach'] + x, 0, 3.4), (1, .74, .42)) for x in (-8, -4, 0, 4, 8)]

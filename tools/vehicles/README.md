@@ -24,8 +24,8 @@ Small props work the same way (`cb_radio.py`, `wreck_bits.py`, `checkpoint_props
 ## For the new stops
 
 - `school_bus` (`s_schoolbus`): door folded open, lamps on inside, 9 rows of benches. Driver's hips at x 2.55, y .62, z 1.62.
-- `train` (`s_train`): locomotive, coal, mail and passenger car and a bogie, five meshes. z 0 is the top of the rail. `BOGIES` in the file says where the bogie goes under each car, `X` in `train_look.py` how the cars stand behind each other; `python3 train_look.py come pass` takes pictures of the whole train.
-- `boat` (`r_trailer`, boat shed): the boat and its trailer are two meshes. On the trailer the boat stands at x 35, z 62 cm.
+- `train` (`s_train`): locomotive, coal, tank, mail and passenger car and a bogie. Glass, lamps, snow and ice of each car are a second mesh, `..._Lit`, at the same place, so the cars themselves can use Nanite. z 0 is the top of the rail. `BOGIES` in the file says where the bogie goes under each car, `X` in `train_look.py` how the cars stand behind each other; `python3 train_look.py come pass` takes pictures of the whole train.
+- `boat` (`r_trailer`): the boat and its trailer are two meshes. On the trailer the boat stands at x 35, z 62 cm.
 - `house_mover` (`s_house`): lorry and trailer. The trailer goes at x -760 cm behind the lorry; the house (`tools/buildings/house_moved.py`) stands on it at z 105 cm.
 - `ferry` (`s_ferry`): z 0 is the water, the deck at 90 cm. The cable is a mesh of its own, 30 m, laid at y 290, z 160 cm. The hut with the drum is `tools/buildings/winch_hut.py`.
 

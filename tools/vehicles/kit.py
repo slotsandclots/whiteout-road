@@ -265,7 +265,7 @@ def drift(shape, base, m='snow', h=.05, step=.035, edge=.06, seed=0, lump=.35, l
     v, _, f, *_ = delaunay_2d_cdt([Vector(p) for p in pts], ed, [], 0, 1e-7); full = prep(shape)
     V = []
     for a in v:
-        d = shape.exterior.distance(Point(a.x, a.y)); q = min(1, d / edge); q = q * q * (3 - 2 * q) if soft else math.sqrt(max(0, 1 - (1 - q) ** 2))
+        d = shape.boundary.distance(Point(a.x, a.y)); q = min(1, d / edge); q = q * q * (3 - 2 * q) if soft else math.sqrt(max(0, 1 - (1 - q) ** 2))
         b = Vector(base(a.x, a.y)); n = noise3(b, 3.2, seed) + .5 * noise3(b, 9, seed)
         V.append(b + Vector((lean[0], lean[1], 1)) * (q * h * (1 + lump * n)) - Vector((0, 0, .004)))
     F = [t for t in f if full.contains(Point(np.mean([(v[i].x, v[i].y) for i in t], 0)))]

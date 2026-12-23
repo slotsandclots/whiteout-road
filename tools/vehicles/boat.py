@@ -7,7 +7,7 @@ SETS = {'BoatHull': (['boat'], 2048), 'BoatTrailer': (['trailer'], 2048), 'BoatW
 PARTS = {'SM_Boat': ['BoatHull'], 'SM_Boat_Trailer': ['BoatTrailer', 'BoatWheel']}; WHEELSETS = ('BoatWheel',); WHEELS = {'wheel': [(0, 1.06)]}; TRANS = 'SM_Boat_Trailer'; FOLDER = 'Boat'; SNOW = {'snow': 'SM_Boat'}
 PAINT = (.03, .085, .13); LOW = .7; SEAMS = ((.9, .3), (.6, .2)); SPRAY = (); WEAR = .8; LAMPS = []; CABIN = (0, 0, -5); GLOW = []; FLAT = True
 BOAT_ON = (.35, 0, .62); MOVE = {'SM_Boat': (-BOAT_ON[0], 0, -BOAT_ON[2])}
-VIEWS = {'q': ((7.2, 4.6, 1.9), (.3, 0, .85), 42), 'stern': ((-6.4, 3.6, 2.0), (0, 0, .85), 42), 'in': ((-3.4, 1.9, 2.9), (.4, 0, .9), 34), 'side': ((.2, 10, 1.3), (.4, 0, .8), 46)}
+VIEWS = {'bow': ((5.6, 2.3, 2.1), (3.1, 0, 1.0), 48), 'q': ((7.2, 4.6, 1.9), (.3, 0, .85), 42), 'stern': ((-6.4, 3.6, 2.0), (0, 0, .85), 42), 'in': ((-3.4, 1.9, 2.9), (.4, 0, .9), 34), 'side': ((.2, 10, 1.3), (.4, 0, .8), 46)}
 L = 5.2
 
 
@@ -36,7 +36,7 @@ def boat():
         P = [Vector(hull(t, s)) + Vector((0, 0, .012)) for t in np.linspace(0, 1, 40)]; sweep(P, [(-.030, -.02), (.030, -.02), (.030, .02), (-.030, .02)], 'thwart'); sweep([p + Vector((0, s * .022, -.055)) for p in P], [(-.012, -.02), (.012, -.02), (.012, .02), (-.012, .02)], 'thwart')
         text('MARTHA ANN', .13, 'markdark', lambda u, v, s=s: (lambda t: (Vector(hull(t, s * (.70 + v * .85))) + Vector((0, s * .0085, 0)))[:])(.76 - s * u / L), .001)
         for x in (.32,): t = .60; c = Vector(hull(t, s)); cyl(c, c + Vector((0, 0, .07)), .022, 'galv', 12); tube([c + Vector((-.045, 0, .13)), c + Vector((-.03, 0, .075)), c + Vector((.03, 0, .075)), c + Vector((.045, 0, .13))], .010, 'galv', .02, 8)
-    text('PORT ANSEL', .11, 'white', lambda u, v: (-L / 2 - .0225, -u, .50 + v)); sweep([Vector(hull(t, 0)) + Vector((0, 0, -.02)) for t in np.linspace(0, .97, 40)] + [Vector(hull(1, s)) + Vector((.012, 0, 0)) for s in np.linspace(.05, 1, 12)], [(-.022, -.035), (.022, -.035), (.022, .035), (-.022, .035)], 'hullred', up=(0, 1, 0))
+    [text(q, .11, 'white', lambda u, v, y=y: (-L / 2 - .0225, y - u, .50 + v)) for q, y in (('PORT', .43), ('ANSEL', -.43))]; sweep([Vector(hull(t, 0)) + Vector((0, 0, -.02)) for t in np.linspace(0, .97, 40)] + [Vector(hull(1, s)) + Vector((.012, 0, 0)) for s in np.linspace(.05, 1, 12)], [(-.022, -.035), (.022, -.035), (.022, .035), (-.022, .035)], 'hullred', up=(0, 1, 0))
     for t in np.arange(.06, .95, .058):          # ribs
         P = [hull(t, s, .030) for s in np.linspace(-.97, .97, 25)]; sweep(P, [(-.016, -.010), (.016, -.010), (.016, .010), (-.016, .010)], 'boatin', up=(1, 0, 0))
     for t, w, z in ((.10, .34, .44), (.40, .24, .43), (.66, .24, .47)): y = abs(hull(t, .74, .03)[1]) - .005; x = -L / 2 + L * t; box((x, 0, z), (w, 2 * y, .034), 'thwart', .008)
@@ -75,7 +75,7 @@ def trailer():
     box((-2.09, 0, .46), (.012, .34, .13), 'signplate', .003); text('BT 0417', .07, 'markdark', lambda u, v: (-2.0965, -u, .46 + v))
     # drawbar, coupling, prop stand, winch
     lathe([(0, 0), (.045, .01), (.05, .05), (.045, .09), (0, .10)], (3.98, 0, .42), (0, 0, 1), 'steel', 24, cap=False); box((3.86, 0, .49), (.30, .09, .07), 'steel', .015); tube([(3.80, 0, .54), (3.95, 0, .60), (4.02, 0, .58)], .012, 'galv', .04, 8); tube([(3.45, .13, .92), (3.45, .13, .16)], .026, 'galv'); lathe([(.045, -.03), (.10, -.03), (.11, 0), (.10, .03), (.045, .03)], (3.45, .13, .11), (0, 1, 0), 'rubber', 28); tube([(3.45, .13, .92), (3.55, .13, .95), (3.55, .13, 1.02)], .010, 'galv', .02, 7); box((3.45, .09, .48), (.08, .12, .10), 'steel', .01)
-    box((3.10, 0, .84), (.07, .07, .74), 'galv', .006); box((3.0, 0, 1.12), (.12, .16, .10), 'markred', .01); cyl((3.03, -.10, 1.2), (3.03, .10, 1.2), .055, 'galv', 20, .006); tube([(3.03, .11, 1.2), (3.03, .17, 1.2), (3.13, .17, 1.05), (3.13, .27, 1.05)], .011, 'galv', .02, 8); box((2.93, 0, 1.03), (.10, .16, .09), 'rubber', .02, (0, 28, 0)); tube([(3.0, 0, 1.24), (2.83, 0, 1.16)], .012, 'markorange', 0, 6)
+    box((3.40, 0, .84), (.07, .07, .74), 'galv', .006); box((3.31, 0, 1.17), (.13, .16, .06), 'markred', .01); cyl((3.33, -.10, 1.25), (3.33, .10, 1.25), .055, 'galv', 20, .006); tube([(3.33, -.11, 1.25), (3.33, -.17, 1.25), (3.43, -.17, 1.10), (3.43, -.27, 1.10)], .011, 'galv', .02, 8); box((3.22, 0, 1.03), (.10, .16, .09), 'rubber', .02, (0, 28, 0)); box((3.31, 0, 1.03), (.14, .06, .05), 'galv', .006); tube([(3.30, 0, 1.29), (3.05, 0, 1.12)], .012, 'markorange', 0, 6)
     [tube([(x, s * .62, z), (x + .02, s * .84, 1.02), (x + .04, s * .88, BOAT_ON[2] + .72), (x + .04, 0, BOAT_ON[2] + .80)], .006, 'markorange', .02, 6) for x in (-1.3,) for s in (1, -1)]
     tube([(3.9, .05, .42), (4.1, .10, .20), (4.22, .02, .03), (4.35, -.14, .025)], .012, 'galv', .08, 6)
 
@@ -83,7 +83,11 @@ def trailer():
 def snow():
     top = onto('boat'); grp('snow'); x, z = BOAT_ON[0], BOAT_ON[2]
     def inside(u, v): return (u, v, z + .17 + .10 * abs(v) ** 2)
-    P = [(x + hull(t, .55)[0], abs(hull(t, .55)[1]) - .03) for t in np.linspace(.07, .88, 24)]; drift(rough(Polygon(P + [(a, -b) for a, b in P[::-1]]), .04, 2.2, 3), inside, h=.13, seed=4, edge=.16, step=.055)
+    def width(t):        # how far the hull is from the middle where the snow meets it
+        for a in np.linspace(.02, .9, 60):
+            q = hull(t, a, .03)
+            if q[2] >= .16 + .10 * q[1] ** 2: return x + q[0], abs(q[1]) - .05
+    P = [q for q in map(width, np.linspace(.07, .92, 28)) if q and q[1] > .06]; drift(rough(Polygon(P + [(a, -b) for a, b in P[::-1]]), .04, 2.2, 3), inside, h=.13, seed=4, edge=.16, step=.055)
     for t, w in ((.10, .30), (.40, .20), (.66, .20)): u = x - L / 2 + L * t; h = {.10: .44, .40: .43, .66: .47}[t]; drift(rough(rect(u - w / 2, -.52, u + w / 2, .52, .04), .05, 4, int(t * 10)), lambda a, b, h=h: (a, b, z + h + .018), h=.07, seed=int(t * 50), edge=.08, step=.035)
     drift(rough(rect(x + 1.75, -.12, x + 2.3, .12, .05), .03, 4, 9), lambda a, b: (a, b, z + .56), h=.10, seed=8, edge=.10, step=.03)
 

@@ -9,7 +9,7 @@ PARTS = {'SM_Bus_Body': ['BusBody', 'BusWheel'], 'SM_Bus_Inside': ['BusInside']}
 PAINT = (.72, .330, .008); WEAR = .55; DIRT = 1.0; LOW = 1.7
 SEAMS = ((1.62, .35), (1.18, .25), (2.52, .30), (.80, .12)); SPRAY = ((3.45, 1.9, 1.3), (-3.2, 1.7, 1.4), (5.0, .9, 1.0))
 LAMPS = [(5.12, .84, 1.12)]; CABIN = (-1.2, 0, 2.62); GLOW = [((x, 0, 2.62), (1, .74, .42)) for x in (2.2, 1.0, -3.2)] + [((3.30, .8, 2.98), (1, .04, .02)), ((3.30, -.8, 2.98), (1, .04, .02))]
-VIEWS = {'q': ((11.5, 6.6, 1.7), (1.0, .2, 1.55), 48), 'door': ((8.4, -6.8, 1.7), (1.4, -.4, 1.6), 46), 'back': ((-11.6, 5.4, 1.8), (-1.8, 0, 1.6), 46), 'side': ((-.2, 17, 1.7), (-.2, 0, 1.6), 50), 'inside': ((3.0, -.25, 2.35), (-3, 0, 1.75), 20), 'nose': ((7.6, 3.6, 1.8), (4.0, .3, 1.35), 42)}
+VIEWS = {'lamps': ((8.6, 2.6, 1.5), (4.6, .3, 1.15), 45), 'note': ((1.9, 1.0, 2.05), (2.98, .62, 1.62), 40), 'q': ((11.5, 6.6, 1.7), (1.0, .2, 1.55), 48), 'door': ((8.4, -6.8, 1.7), (1.4, -.4, 1.6), 46), 'back': ((-11.6, 5.4, 1.8), (-1.8, 0, 1.6), 46), 'side': ((-.2, 17, 1.7), (-.2, 0, 1.6), 50), 'inside': ((3.0, -.25, 2.35), (-3, 0, 1.75), 20), 'nose': ((7.6, 3.6, 1.8), (4.0, .3, 1.35), 42)}
 HW = 1.20; X0, X1 = -4.95, 3.22; FL = 1.02; RF = 2.62; FA, RA, R = 3.95, -2.70, .48
 
 
@@ -37,7 +37,7 @@ def shell():
         tube([(RA + .625 * math.cos(a), ys(0, R + .04 + .6 * math.sin(a)) + .004, R + .04 + .625 * math.sin(a)) for a in np.radians(np.linspace(2, 178, 34))], .022, 'busblack', .0001, 8); arch(RA, R + .04, .63, .55, HW - .02)
         tube([(X0, ys(0, RF) - .008, RF), (X1, ys(0, RF) - .008, RF)], .022, 'paint', n=10); tube([(X0 + .005, ys(0, .7) - .01, .66), (X0 + .005, ys(0, 1.6), 1.6), (X0 + .005, ys(0, RF) - .01, RF)], .03, 'paint', .1, 12)
         for x in (X0 + .3, -.9, X1 - .25): box((x, ys(x, 2.56) + .008, 2.565), (.10, .03, .05), 'amber', .01)
-        text('PINEGATE COUNTY SCHOOLS', .165, 'busblack', lambda u, v, s=s: (-1.0 - s * u, ys(0, 1.42 + v) + .0045, 1.42 + v)); text('19', .20, 'busblack', lambda u, v, s=s: (2.05 - s * u, ys(0, 1.42 + v) + .0045, 1.42 + v)); text('19', .16, 'busblack', lambda u, v, s=s: (-4.6 - s * u, ys(0, 1.03 + v) + .0045, 1.03 + v))
+        text('PINEGATE COUNTY SCHOOLS', .165, 'busblack', lambda u, v, s=s: (-1.0 - s * u, ys(0, 1.42 + v) + .0045, 1.42 + v)); text('19', .20, 'busblack', lambda u, v, s=s: (.72 - s * u, ys(0, 1.42 + v) + .0045, 1.42 + v)); text('19', .16, 'busblack', lambda u, v, s=s: (-4.6 - s * u, ys(0, 1.03 + v) + .0045, 1.03 + v))
         if s < 0:
             for o in [o for o in bpy.data.objects if o not in old]: o.data.transform(Matrix.Scale(-1, 4, (0, 1, 0))); o.data.flip_normals()
     dome(X0, X1 + .02, HW - .105, RF - .01, .34, 'paint', .10, .42, crown=.03); grp('inside'); dome(X0 + .05, X1 - .02, HW - .16, RF - .03, .28, 'ceil', .10, .42, crown=.03).data.flip_normals(); grp('body')
@@ -81,7 +81,7 @@ def nose():
             a = math.radians(-8 + 196 * i / m)
             for dy, r in prof: V.append((FA + r * math.cos(a) * (1.0 if math.cos(a) < 0 else 1.06), s * (.755 + dy), R + .02 + r * math.sin(a) * 1.02))
         q = len(prof); add(V, [(i * q + j, (i + 1) * q + j, (i + 1) * q + j + 1, i * q + j + 1) for i in range(m) for j in range(q - 1)], 'paint'); arch(FA, R + .02, .60, .50, 1.17) if s > 0 else [o.data.transform(Matrix.Scale(-1, 4, (0, 1, 0))) or o.data.flip_normals() for o in [arch(FA, R + .02, .60, .50, 1.17)]]
-        box((4.76, s * .93, 1.10), (.34, .42, .34), 'paint', .07, seg=4); h_ = rect(s * .93 - .16, .98, s * .93 + .16, 1.22, .04); panel(h_.buffer(.02).difference(h_.buffer(-.012)), lambda y, z: (4.945, y, z), .03, 'chrome', .006, .1); headlight(h_.buffer(-.01), lambda off: (lambda y, z: (4.944 + off, y, z))); box((4.78, s * 1.145, 1.12), (.14, .02, .07), 'amber', .008)
+        box((4.72, s * .93, 1.10), (.28, .42, .34), 'paint', .03, seg=3); h_ = rect(s * .93 - .16, .98, s * .93 + .16, 1.22, .04); panel(rect(s * .93 - .21, .93, s * .93 + .21, 1.27, .06).difference(h_), lambda y, z: (4.93, y, z), .08, 'paint', .014, .1); panel(h_.buffer(.02).difference(h_.buffer(-.012)), lambda y, z: (4.945, y, z), .03, 'chrome', .006, .1); headlight(h_.buffer(-.01), lambda off: (lambda y, z: (4.944 + off, y, z))); box((4.78, s * 1.145, 1.12), (.14, .02, .07), 'amber', .008)
         box((3.36, s * 1.0, 1.05), (.30, .42, .60), 'paint', .05, seg=3); box((3.42, s * 1.02, .56), (.34, .42, .05), 'alu', .008)          # cowl and step
         for z in (1.18, 1.38): box((4.55, s * (sec(4.55)[0] + .002), z), (.05, .02, .09), 'rubber', .006)
         for i in range(6): box((3.75 + i * .07, s * (sec(3.9)[0] + .001), 1.32), (.022, .014, .20), 'black', .004)
@@ -94,7 +94,7 @@ def back():
     for w in sw: O = O.difference(w)
     panel(O.difference(d.buffer(.008)), f(), .04, 'paint', .008, .15); panel(d.difference(w1).difference(w2), f(.006), .04, 'paint', .007, .15)
     for w in sw + [w1, w2]: pane(w, lambda off: f(off + .004), w=.02)
-    box((X0 - .05, .30, 1.62), (.05, .20, .04), 'busblack', .01); text('EMERGENCY DOOR', .075, 'stopred', lambda u, v: (X0 - .0125, -u, 1.635 + v)); text('SCHOOL BUS', .16, 'busblack', lambda u, v: (X0 - .0125, -u, 2.60 + v)); text('STOP WHEN LIGHTS FLASH', .072, 'busblack', lambda u, v: (X0 - .0125, -u, .80 + v))
+    box((X0 - .05, .30, 1.62), (.05, .20, .04), 'busblack', .01); text('EMERGENCY DOOR', .052, 'stopred', lambda u, v: (X0 - .0125, .09 - u, 1.62 + v)); text('SCHOOL BUS', .16, 'busblack', lambda u, v: (X0 - .0125, -u, 2.60 + v)); text('STOP WHEN LIGHTS FLASH', .072, 'busblack', lambda u, v: (X0 - .0125, -u, .80 + v))
     for s in (1, -1):
         for y, m in ((.95, 'lampred'), (.72, 'amber')):
             lathe([(0, .045), (.055, .040), (.078, .02), (.082, 0)], (X0 - .008, s * y * .98, 2.76), (-1, 0, 0), m, 26, cap=False)
@@ -138,12 +138,17 @@ def inside():
         for s in (1, -1):
             y = s * .70; cushion((x + .02, y, FL + .42), (.40, .84, .12), (0, -4, 0), 'benchgreen', tufts=1); cushion((x - .22, y, FL + .78), (.62, .84, .08), (0, 80, 0), 'benchgreen', tufts=1); box((x - .27, y, FL + .74), (.02, .80, .58), 'benchgreen', .01, (0, -10, 0))
             for q in (.30, ): tube([(x + .16, s * q, FL), (x + .16, s * q, FL + .36), (x - .18, s * q, FL + .36), (x - .18, s * q, FL)], .014, 'steel', .03, 8)
-    # what was left behind: a small backpack, a mitten, a lunch box
-    cushion((.12, .62, FL + .62), (.18, .30, .36), (0, 8, 0), 'markred', tufts=1); tube([(.04, .55, FL + .75), (-.02, .55, FL + .62), (.03, .55, FL + .50)], .012, 'plastic', .05, 6); box((-2.05, -.62, FL + .56), (.15, .24, .17), 'oxygen', .02, (0, 0, 20)); tube([(-2.05, -.69, FL + .65), (-2.05, -.68, FL + .70), (-2.05, -.56, FL + .70), (-2.05, -.55, FL + .65)], .008, 'plastic', .02, 6)
-    seat(2.55, .62, 1.62, .50, .66, floor=FL); dashboard(3.02, 1.08, 1.62, .62, FL, wx=2.98); box((2.62, -.12, 1.12), (.32, .26, .24), 'plastic', .03); tube([(2.50, -.30, FL), (2.95, -.36, 1.72)], .012, 'chrome'); box((2.38, .70, 1.45), (.03, .90, .85), 'vinyl', .01)
+    seat(2.55, .62, 1.62, .50, .66, floor=FL); dashboard(3.02, 1.08, 1.62, .62, FL, wx=2.98, deep=.18); note(); box((2.62, -.12, 1.12), (.32, .26, .24), 'plastic', .03); tube([(2.50, -.30, FL), (2.95, -.36, 1.72)], .012, 'chrome'); box((2.38, .70, 1.45), (.03, .90, .85), 'vinyl', .01)
     box((X1 - .20, 0, 2.55), (.02, .80, .16), 'mirror', .01, (0, 12, 0)); grp('trans')
-    for x in (2.1, .65, -.8, -2.25, -3.7): grp('trans'); box((x, 0, 2.865), (.30, .16, .03), 'lens', .01)
+    for x in (2.1, .65, -.8, -2.25, -3.7): grp('trans'); box((x, 0, 2.865), (.30, .16, .03), 'lamplit', .01)
     grp('body')
+
+
+def note():
+    """a sheet of paper stuck to the steering wheel"""
+    c = Vector((2.98, .62, 1.655)); n = Vector((-.894, 0, .447)); up = Vector((.447, 0, .894)); f = lambda h: (lambda u, v: c + n * h + Vector((0, -u, 0)) + up * v)
+    panel(rect(-.075, -.10, .075, .10, .003), f(.020), .001, 'white', .0004, .05)
+    for i, l in enumerate(('All the kids are safe.', "They're in my truck.", 'I left the engine on,', "in case you're cold.")): text(l, .0135, 'markdark', lambda u, v, i=i: f(.0206)(u, .055 - i * .030 + v), .0002)
 
 
 def snow():

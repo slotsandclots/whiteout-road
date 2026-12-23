@@ -6,7 +6,7 @@ weather.TABLE.update({'ferrygreen': ((.030, .075, .060), .50, 0, 0, 1.0, 1.0, 1.
 SETS = {'FerryDeck': (['ferry'], 4096), 'FerryCable': (['cable'], 512)}; PARTS = {'SM_Ferry': ['FerryDeck'], 'SM_Ferry_Cable': ['FerryCable']}
 WHEELSETS = (); WHEELS = {}; TRANS = 'SM_Ferry'; SNOW = {'snow': 'SM_Ferry'}; FOLDER = 'Ferry'; MOVE = {'SM_Ferry_Cable': (0, -14, -1.6)}
 PAINT = (.03, .075, .06); LOW = 1.1; SEAMS = ((.8, .5), (2.0, .4)); SPRAY = (); LAMPS = []; CABIN = (0, -2.55, 2.5); FLAT = True; GLOW = [((-4.9, 2.2, 3.5), (1, .74, .42)), ((4.9, -2.2, 3.5), (1, .74, .42))]
-VIEWS = {'q': ((-13, 7.5, 3.4), (0, 0, .9), 40), 'low': ((-10.5, -5.5, 1.9), (0, 0, 1.2), 34), 'side': ((0, 15, 2.2), (0, 0, 1.0), 40)}
+VIEWS = {'crank': ((-4.2, -1.0, 2.9), (-1.2, 2.4, 1.9), 42), 'house': ((-3.2, 1.6, 2.7), (0, -2.6, 1.9), 40), 'q': ((-13, 7.5, 3.4), (0, 0, .9), 40), 'low': ((-10.5, -5.5, 1.9), (0, 0, 1.2), 34), 'side': ((0, 15, 2.2), (0, 0, 1.0), 40)}
 L, W, D = 12.0, 4.6, .90
 
 
@@ -27,7 +27,9 @@ def ferry():
     # railings: posts, three rails, a wire mesh of bars
     for s in (1, -1):
         y = s * (W / 2 - .10)
-        for z in (.45, .80, 1.12): tube([(-L / 2 + .15, y, D + z), (L / 2 - .15, y, D + z)], .024 if z > 1 else .016, 'ferrywhite', n=9)
+        for z in (.45, .80, 1.12):        # open where the wheelhouse has its door
+            for a, b in ([(-L / 2 + .15, L / 2 - .15)] if s > 0 else [(-L / 2 + .15, -.74), (0, L / 2 - .15)]): tube([(a, y, D + z), (b, y, D + z)], .024 if z > 1 else .016, 'ferrywhite', n=9)
+        if s < 0: box((-.74, y, D + .56), (.06, .06, 1.12), 'ferrywhite', .008)
         for x in np.linspace(-L / 2 + .15, L / 2 - .15, 11): box((x, y, D + .56), (.06, .06, 1.12), 'ferrywhite', .008); box((x, y, D + .01), (.14, .14, .02), 'ferrywhite', .004)
         tyre = [box, None]
         for x in (-4.6, -1.6, 1.6, 4.6): lathe([(.17, -.07), (.28, -.09), (.31, -.05), (.31, .05), (.28, .09), (.17, .07), (.16, 0), (.17, -.07)], (x, s * (W / 2 + .20), .46), (0, 1, 0), 'rubber', 36, cap=False); tube([(x - .05, s * (W / 2 + .12), .60), (x, s * (W / 2 + .05), D + .02)], .012, 'rope'); tube([(x + .05, s * (W / 2 + .12), .60), (x, s * (W / 2 + .05), D + .02)], .012, 'rope')
@@ -51,13 +53,20 @@ def ferry():
         if s > 0: w = rect(-.58, D + 1.05, .02, D + 1.85, .05); dr = rect(.12, D + .06, .68, D + 2.0, .04); o = o.difference(dr); dw = rect(.20, D + 1.05, .60, D + 1.85, .05); panel(dr.buffer(-.006).difference(dw), f(-.012), .03, 'ferrygreen', .006, .3); pane(dw, lambda off, f=f: f(off - .012), w=.018, body='ferry'); handle(-.17, y0 - .38 + .55, D + 1.0, .10, 'bare')
         panel(o.difference(w), f(0), .03, 'ferrywhite', .005, .3); pane(w, f, w=.018, body='ferry'); w2 = rect(-.40, D + 1.05, .40, D + 1.85, .05); g = lambda off, s=s: (lambda u, v: (s * (.77 + off), y0 - .38 + s * u, v)); panel(rect(-.50, D, .50, D + 2.2, .01).difference(w2), g(0), .03, 'ferrywhite', .005, .3); pane(w2, g, w=.018, body='ferry')
     box((0, y0 - .38, D + 2.28), (1.85, 1.36, .10), 'ferrygreen', .03, seg=3); box((0, y0 - .38, D + .02), (1.4, 1.0, .03), 'woodraw', .004); box((.42, y0 - .72, D + .55), (.40, .30, 1.0), 'ferrygreen', .02); [tube([(.32 + i * .10, y0 - .70, D + 1.05), (.32 + i * .10, y0 - .66 + .04 * i, D + 1.28)], .010, 'chrome') for i in range(3)]; [lathe([(0, .03), (.02, .02), (.022, 0)], (.32 + i * .10, y0 - .66 + .04 * i, D + 1.27), (0, 0, 1), 'markred' if i else 'plastic', 14, cap=False) for i in range(3)]; seat(-.35, y0 - .40, D + .62, .42, .40, head=False, floor=D + .03)
-    grp('trans'); lathe([(0, -.05), (.05, -.04), (.07, 0), (.06, .03)], (0, y0 - .38, D + 2.18), (0, 0, 1), 'lens', 18, cap=False); grp('ferry')
+    grp('trans'); lathe([(0, -.05), (.05, -.04), (.07, 0), (.06, .03)], (0, y0 - .38, D + 2.18), (0, 0, 1), 'lamplit', 18, cap=False); grp('ferry')
     # lamp posts
-    for x, s in ((-4.9, 1), (4.9, -1)): y = s * (W / 2 - .10); tube([(x, y, D + 1.1), (x, y, D + 2.75), (x, y - s * .30, D + 2.95), (x, y - s * .42, D + 2.88)], .03, 'ferrywhite', .15, 10); lathe([(.03, .10), (.06, .08), (.15, 0), (.14, -.005)], (x, y - s * .44, D + 2.78), (0, 0, 1), 'ferrygreen', 28, cap=False); grp('trans'); lathe([(0, -.05), (.05, -.03), (.06, .02)], (x, y - s * .44, D + 2.79), (0, 0, 1), 'lens', 16, cap=False); grp('ferry')
+    for x, s in ((-4.9, 1), (4.9, -1)): y = s * (W / 2 - .10); tube([(x, y, D + 1.1), (x, y, D + 2.75), (x, y - s * .30, D + 2.95), (x, y - s * .42, D + 2.88)], .03, 'ferrywhite', .15, 10); lathe([(.03, .10), (.06, .08), (.15, 0), (.14, -.005)], (x, y - s * .44, D + 2.78), (0, 0, 1), 'ferrygreen', 28, cap=False); grp('trans'); lathe([(0, -.05), (.05, -.03), (.06, .02)], (x, y - s * .44, D + 2.79), (0, 0, 1), 'lamplit', 16, cap=False); grp('ferry')
     # rollers that hold the cable, on the +y side
     for x in (-L / 2 + .5, 0, L / 2 - .5):
-        box((x, W / 2 + .30, 1.30), (.30, .70, .08), 'steel', .01); box((x, W / 2 + .60, 1.45), (.26, .06, .50), 'steel', .01); tube([(x, W / 2 + .55, 1.28), (x, W / 2 + .04, .55)], .03, 'steel')
+        box((x, W / 2 + .30, 1.30), (.30, .70, .08), 'steel', .01); box((x, W / 2 + .49, 1.45), (.26, .05, .50), 'steel', .01); tube([(x, W / 2 + .55, 1.28), (x, W / 2 + .04, .55)], .03, 'steel')
         for z in (1.60 - .075, 1.60 + .075): lathe([(.055, -.06), (.055, -.045), (.035, -.02), (.035, .02), (.055, .045), (.055, .06)], (x, W / 2 + .60 - 0, z), (0, 1, 0), 'bare', 22) if False else lathe([(.07, -.05), (.07, -.04), (.055, -.015), (.055, .015), (.07, .04), (.07, .05)], (x, 2.90, z), (0, 1, 0), 'bare', 24)
+    # the crank on the rail: a drum that takes up the cable, turned by hand
+    X = -1.45; Y = W / 2 - .02; Z = D + 1.32
+    for a in (-.32, .32): plate([(Y - .16, D + .1), (Y + .16, D + .1), (Y + .07, Z + .09), (Y - .07, Z + .09)], 'x', X + a, .02, 'ferrygreen', .02, .003)
+    cyl((X - .52, Y, Z), (X + .40, Y, Z), .024, 'bare', 16); cyl((X - .29, Y, Z), (X + .29, Y, Z), .085, 'steel', 28, .004); [lathe([(.085, -.008), (.19, -.008), (.19, .008), (.085, .008)], (X + q, Y, Z), (1, 0, 0), 'steel', 36) for q in (-.27, .27)]
+    tube([(X - .24 + .48 * i / 150, Y + .103 * math.cos(i * .42), Z + .103 * math.sin(i * .42)) for i in range(151)], .017, 'cable', 0, 7); tube([(X + .1, Y + .10, Z), (X + .1, 2.80, 1.66), (X + .4, 2.90, 1.62)], .017, 'cable', .05, 7)
+    lathe([(.03, -.012), (.21, -.012), (.215, 0), (.21, .012), (.03, .012)], (X + .36, Y, Z), (1, 0, 0), 'yellow', 40); [box((X + .36, Y + .22 * math.cos(a), Z + .22 * math.sin(a)), (.02, .022, .018), 'yellow', .002, (math.degrees(a), 0, 0)) for a in np.arange(26) * 2 * math.pi / 26]
+    box((X - .50, Y - .13, Z - .13), (.022, .40, .045), 'yellow', .005, (45, 0, 0)); cyl((X - .50, Y - .26, Z - .26), (X - .74, Y - .26, Z - .26), .02, 'woodraw', 16, .004)
     # sign, life ring, bell
     y = W / 2 - .10; box((1.2, y - .04, D + 1.42), (1.15, .03, .52), 'ferrywhite', .008)
     for s in (1, -1): text('TWO CARS', .15, 'markdark', lambda u, v, s=s: (1.2 - s * u, y - .04 + s * .0162, D + 1.53 + v)); text('STAY IN YOUR CAR', .10, 'markred', lambda u, v, s=s: (1.2 - s * u, y - .04 + s * .0162, D + 1.32 + v))

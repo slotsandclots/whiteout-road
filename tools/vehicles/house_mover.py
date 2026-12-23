@@ -10,7 +10,7 @@ PARTS = {'SM_Mover_Truck': ['MoverTruck', 'MoverWheel'], 'SM_Mover_Trailer': ['M
 TRANS = 'SM_Mover_Truck'; SNOW = {'snow': 'SM_Mover_Truck'}; FOLDER = 'HouseMover'; MOVE = {'SM_Mover_Trailer': (-TX, 0, 0)}
 PAINT = (.19, .022, .018); WEAR = .7; LOW = 1.7; SEAMS = ((1.62, .35), (1.0, .3), (2.52, .30)); SPRAY = ((3.45, 1.9, 1.3), (-1.2, 1.8, 1.3), (5.0, .9, 1.0))
 LAMPS = [(5.12, .84, 1.12)]; CABIN = (2.4, 0, 2.5); FLAT = True; GLOW = [((2.55, 0, 3.02), (1, .36, .03))]
-VIEWS = {'q': ((12.5, 7.4, 1.9), (1.2, 0, 1.5), 46), 'all': ((13, 15, 3.4), (-3.4, 0, 1.2), 38), 'back': ((-18.5, 7.0, 2.2), (-7, 0, 1.0), 42), 'side': ((1.6, 13, 1.7), (1.6, 0, 1.5), 48)}
+VIEWS = {'roof': ((5.4, 3.6, 4.2), (2.3, 0, 2.7), 45), 'q': ((12.5, 7.4, 1.9), (1.2, 0, 1.5), 46), 'all': ((13, 15, 3.4), (-3.4, 0, 1.2), 38), 'back': ((-18.5, 7.0, 2.2), (-7, 0, 1.0), 42), 'side': ((1.6, 13, 1.7), (1.6, 0, 1.5), 48)}
 
 
 def cab():
@@ -36,7 +36,7 @@ def cab():
     box((2.55, 0, 2.95), (.30, 1.35, .05), 'steel', .01); [lathe([(.09, 0), (.09, .10), (.07, .14), (0, .15)], (2.55, y, 2.975), (0, 0, 1), 'amber', 24, cap=False) for y in (-.52, .52)]; box((2.55, 0, 3.10), (.05, 1.5 - .75, .20), 'amberpaint', .008) if False else None
     box((X1 + .06 - .10, 0, 2.70), (.02, .01, .01), 'paint', .001)
     # inside
-    box((2.42, 0, 1.0), (1.38, 2.16, .05), 'rubber', .005); seat(2.30, .58, 1.66, .50, .62, floor=1.02); seat(2.30, -.50, 1.66, .72, .62, head=False, floor=1.02); dashboard(3.02, 1.05, 1.62, .58, 1.02, wx=2.90); tube([(2.62, .05, 1.02), (2.76, .10, 1.60)], .012, 'chrome'); lathe([(0, 0), (.026, .008), (.028, .03), (0, .05)], (2.76, .10, 1.59), (.2, .05, 1), 'plastic', 16, cap=False)
+    box((2.42, 0, 1.0), (1.38, 2.16, .05), 'rubber', .005); seat(2.30, .58, 1.66, .50, .62, floor=1.02); seat(2.30, -.50, 1.66, .72, .62, head=False, floor=1.02); dashboard(3.02, 1.05, 1.62, .58, 1.02, wx=2.90, deep=.18); tube([(2.62, .05, 1.02), (2.76, .10, 1.60)], .012, 'chrome'); lathe([(0, 0), (.026, .008), (.028, .03), (0, .05)], (2.76, .10, 1.59), (.2, .05, 1), 'plastic', 16, cap=False)
 
 
 def chassis():
@@ -50,7 +50,7 @@ def chassis():
         for x in RA: V = []; n = 16; [V.extend([(x + .56 * math.cos(a), s * y, R + .02 + .56 * math.sin(a)) for y in (.60, 1.20)]) for a in np.radians(np.linspace(35, 145, n + 1))]; add(V, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)], 'black', fix=False).modifiers.new('s', 'SOLIDIFY').thickness = .012
         box((-2.36, s * .95, .52), (.015, .46, .52), 'rubber', .003); box((-2.38, s * .80, .84), (.05, .34, .12), 'steel', .01); [lamp((-2.41, s * (.80 + d), .84), .042, m, .02) if False else box((-2.408, s * (.80 + d), .84), (.012, .10, .08), m, .003) for d, m in ((.10, 'markred'), (-.06, 'amberpaint'))]
     box((-1.15, 0, .96), (1.5, 1.0, .05), 'steel', .01); lathe([(0, .06), (.46, .06), (.48, .04), (.48, 0)], (-1.15, 0, .98), (0, 0, 1), 'hitch', 44, cap=False); box((1.0, 0, 1.0), (.95, 1.7, .05), 'alu', .006)          # turntable, deck plate behind the cab
-    box((4.1, 0, .95), (1.5, .8, .5), 'steel', .05); [tube([(1.45, y, 1.55), (1.2, y * 1.2, 1.15), (.4, y * 1.3, 1.05), (-.5, y, 1.32)], .018, m, .2, 8) for y, m in ((-.14, 'markred'), (0, 'plastic'), (.14, 'oxygen'))]
+    box((4.1, 0, .95), (1.5, .8, .5), 'steel', .05); [tube([(1.45, y, 1.55), (1.2, y * 1.2, 1.15), (.4, y * 1.3, 1.10), (-.5, y, 1.34), (-1.0, e, 1.42), (-1.25, e, 1.31)], .018, m, .2, 8) for y, m, e in ((-.14, 'markred', -.30), (0, 'plastic', .27), (.14, 'oxygen', .33))]
     box((1.42, 0, 1.45), (.10, .70, 1.0), 'steel', .02)          # board with tools and chain
     for i in range(7): tube([(1.35, -.30 + i * .09, 1.88), (1.33, -.30 + i * .09, 1.35 - .05 * (i % 3)), (1.35, -.26 + i * .09, 1.88)], .010, 'bare', .02, 6)
 
@@ -66,7 +66,7 @@ def trailer():
     for s in (1, -1):
         ibeam((x0, s * 1.5, z), (x1, s * 1.5, z), .38, .20, 'beam'); [box((x, s * 1.5, z), (.014, .18, .34), 'beam', .003) for x in np.arange(x0 + .4, x1, 1.05)]
         ibeam((x1 - .15, s * 1.5, z + .02), (-1.75, s * .34, 1.24), .26, .16, 'beam'); text('GRANITE HILL  7', .20, 'markwhite', lambda u, v, s=s: (TX + 2.2 - s * u, s * 1.5105, z + v)); box((-1.35, s * .30, 1.22), (.95, .12, .20), 'beam', .01)
-        tube([(x1 - .2, s * 1.3, z + .1), (-2.6, s * .50, 1.30), (-1.0, s * .2, 1.42), (.6, s * .16, 1.4)], .016, 'plastic' if s > 0 else 'markred', .3, 7)
+        tube([(x1 - .2, s * 1.3, z + .1), (-2.6, s * .50, 1.30), (-1.0, s * .2, 1.42), (.6, s * .16, 1.36), (1.38, s * .16, 1.30)], .016, 'plastic' if s > 0 else 'markred', .3, 7)
     for x in (x0 + .25, TX - 3.3, TX - 1.2, TX + .9, TX + 2.7, x1 - .25): ibeam((x, -1.9 if abs(x - TX) < 4 else -1.6, z - .02), (x, 1.9 if abs(x - TX) < 4 else 1.6, z - .02), .22, .14, 'beam') if not any(abs(x - t) < .5 for t in TW) else None
     box((-1.2, 0, 1.13), (1.3, .72, .06), 'steel', .01); cyl((-1.15, 0, .95), (-1.15, 0, 1.12), .045, 'steel', 14)
     for x in TW:          # small wheels in pairs under rocking arms
@@ -74,13 +74,13 @@ def trailer():
         for s in (1, -1): lathe([(.24, -.10), (.36, -.115), (.395, -.09), (.40, 0), (.395, .09), (.36, .115), (.24, .10)], (x, s * 1.02, .40), (0, 1, 0), 'rubber', 40, cap=False); lathe([(.24, -.09), (.20, 0), (.24, .09)], (x, s * 1.02, .40), (0, 1, 0), 'rim', 32, cap=False)
     for s in (1, -1): box(((TW[0] + TW[2]) / 2, s * 1.5, .52), (2.5, .16, .20), 'steel', .02); [box((x, s * 1.5, .60), (.22, .24, .20), 'steel', .02) for x in TW]
     r = np.random.default_rng(6)
-    for x in (TX - 3.9, TX - 1.35 + .7, TX + .2, TX + 1.8, TX + 3.6): box((x, 0, 1.0), (.20, 4.3 + r.uniform(-.2, .2), .10), 'timber', .008, (0, 0, r.uniform(-1.2, 1.2)))          # sleepers across, the house rests on them
+    for x in (TX - 3.9, TX - 1.35 + .7, TX + .2, TX + 1.8, TX + 3.6): box((x, 0, .995), (.20, 4.3 + r.uniform(-.2, .2), .10), 'timber', .008, (0, 0, r.uniform(-1.2, 1.2)))          # sleepers across, the house rests on them
     ibeam((x0 - .02, -1.7, .82), (x0 - .02, 1.7, .82), .16, .12, 'beam'); P = rect(-1.35, .92, 1.35, 1.20, .01) if False else None; box((x0 - .10, 0, .60), (.03, 2.5, .30), 'amberpaint', .006); text('OVERSIZE LOAD', .25, 'markdark', lambda u, v: (x0 - .1165, -u, .60 + v))
     for s in (1, -1): box((x0 - .10, s * 1.5, .82), (.03, .30, .12), 'markred', .004); tube([(x0, s * 1.68, .85), (x0, s * 1.95, .95), (x0, s * 1.95, 1.55)], .012, 'steel', .05, 7); box((x0, s * 2.02, 1.42), (.006, .30, .28), 'flag', .001, (6, 0, 0))
 
 
 def snow():
-    top = onto('body'); grp('snow'); drift(rough(rect(1.80, -.92, 3.02, .92, .15), .07, 1.8, 1), top, h=.13, seed=1, edge=.2, step=.05); drift(poly([(3.62, -.60), (3.95, -.58), (4.2, -.1), (4.0, .3), (4.35, .52), (3.62, .60)], .08), top, h=.07, seed=2, edge=.12, step=.04)
+    top = onto('body'); grp('snow'); drift(rough(rect(1.80, -.92, 3.02, .92, .15), .07, 1.8, 1).difference(Point(2.55, -.52).buffer(.17)).difference(Point(2.55, .52).buffer(.17)), top, h=.13, seed=1, edge=.2, step=.05); drift(poly([(3.62, -.60), (3.95, -.58), (4.2, -.1), (4.0, .3), (4.35, .52), (3.62, .60)], .08), top, h=.07, seed=2, edge=.12, step=.04)
     for s in (1, -1): drift(rect(3.60, s * .98 - .13, 4.45, s * .98 + .13, .08), top, h=.05, seed=3, edge=.07, step=.04)
     drift(rough(rect(.60, -.80, 1.36, .80, .1), .08, 2, 5), lambda x, y: (x, y, 1.026), h=.10, seed=5, edge=.12, step=.05); icicles([((5.13, -1.0, .49), (0, 2.0, 0), 6, .8), ((2.1, 1.16, .62), (.9, 0, 0), 4, .8), ((2.1, -1.16, .62), (.9, 0, 0), 4, .8)])
 

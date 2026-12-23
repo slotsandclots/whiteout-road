@@ -13,7 +13,7 @@ Finds, items, supplies and what events talk about, modelled in Blender by script
 Needs `pip install bpy shapely scipy pillow`. Work folder: `PROP_WORK` (default `~/prop-work`).
 
 1. `python3 look.py Bell` takes a quick picture. `--az`, `--el`, `--near` move the camera.
-2. `python3 bake.py Bell` (or `all`) writes `out/SM_Bell/`: FBX, three PNG files and `prop.json`. Half a minute to four minutes each.
+2. `python3 bake.py Bell` (or `all`) writes `out/SM_Bell/`: FBX, three PNG files and `prop.json`. Half a minute to four minutes each. Anything above 20,000 triangles is thinned out to that.
 3. `python3 look.py Bell --baked` shows it with the textures the game gets.
 
 Handwriting and posters are drawn with open fonts (Caveat, Cedarville Cursive, Homemade Apple, Special Elite, Rye, Oswald; OFL or Apache) from `~/fonts/`. They only draw the pictures and are not shipped.

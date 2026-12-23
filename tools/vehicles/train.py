@@ -3,13 +3,14 @@ Every car stands on its own origin, on the rails (z 0 is the top of the rail), a
 Built side by side: car k stands at y = k * 10 while it is made, and MOVE brings it home."""
 from car import *
 import weather
-weather.TABLE.update({'locoblue': ((.020, .038, .055), .45, 0, 0, .8, .9, 1.0, .15), 'locostripe': ((.55, .20, .02), .45, 0, 0, .8, .7, .9, .12), 'hopper': ((.030, .029, .028), .7, .1, 0, 1.0, 1.0, .9, .5), 'mailred': ((.13, .022, .016), .6, 0, 0, .9, .95, .9, .25), 'coachgreen': ((.022, .048, .034), .42, 0, 0, .7, .8, .9, .12), 'coal': ((.010, .010, .011), .5, 0, 0, 0, 0, .1, 3.0), 'railmark': ((.52, .49, .40), .6, 0, 0, .8, .4, .7, 0), 'seatred': ((.13, .022, .018), .85, 0, 0, 0, 0, .1, .5), 'coachwall': ((.30, .26, .18), .55, 0, 0, .1, .1, .2, .1), 'roofgrey': ((.055, .055, .056), .75, 0, 0, .5, .8, 1.0, .3)})
-SETS = {'TrLoco': (['loco'], 4096), 'TrCoal': (['coalcar'], 2048), 'TrMail': (['mail'], 2048), 'TrCoach': (['coach'], 4096), 'TrBogie': (['bogie'], 2048)}
-PARTS = {'SM_Train_Loco': ['TrLoco'], 'SM_Train_Coal': ['TrCoal'], 'SM_Train_Mail': ['TrMail'], 'SM_Train_Coach': ['TrCoach'], 'SM_Train_Bogie': ['TrBogie']}
-WHEELS = {}; WHEELSETS = (); TRANS = 'SM_Train_Coach'; FOLDER = 'Train'; PAINT = (.02, .038, .055); LOW = 1.6; SEAMS = ((3.6, .8), (2.6, .5), (1.5, .3)); SPRAY = (); DIRT = 1
-SNOW = {'snow_loco': 'SM_Train_Loco', 'snow_coal': 'SM_Train_Coal', 'snow_mail': 'SM_Train_Mail', 'snow_coach': 'SM_Train_Coach'}
-MOVE = {'SM_Train_Coal': (0, -10, 0), 'SM_Train_Mail': (0, -20, 0), 'SM_Train_Coach': (0, -30, 0), 'SM_Train_Bogie': (0, -40, 0)}
-BOGIES = {'loco': (5.0, -5.0), 'coalcar': (4.3, -4.3), 'mail': (6.4, -6.4), 'coach': (7.6, -7.6)}; LENGTH = {'loco': 17.4, 'coalcar': 13.4, 'mail': 18.4, 'coach': 21.6}
+weather.TABLE.update({'locoblue': ((.020, .038, .055), .45, 0, 0, .8, .9, 1.0, .15), 'locostripe': ((.55, .20, .02), .45, 0, 0, .8, .7, .9, .12), 'hopper': ((.030, .029, .028), .7, .1, 0, 1.0, 1.0, .9, .5), 'mailred': ((.13, .022, .016), .6, 0, 0, .9, .95, .9, .25), 'coachgreen': ((.022, .048, .034), .42, 0, 0, .7, .8, .9, .12), 'coal': ((.010, .010, .011), .5, 0, 0, 0, 0, .1, 3.0), 'tankblack': ((.022, .023, .025), .48, 0, 0, .8, 1.0, 1.0, .12), 'railmark': ((.52, .49, .40), .6, 0, 0, .8, .4, .7, 0), 'seatred': ((.13, .022, .018), .85, 0, 0, 0, 0, .1, .5), 'coachwall': ((.30, .26, .18), .55, 0, 0, .1, .1, .2, .1), 'roofgrey': ((.055, .055, .056), .75, 0, 0, .5, .8, 1.0, .3)})
+SETS = {'TrLoco': (['loco'], 4096), 'TrCoal': (['coalcar'], 2048), 'TrMail': (['mail'], 2048), 'TrCoach': (['coach'], 4096), 'TrBogie': (['bogie'], 2048), 'TrTank': (['tank'], 2048)}
+PARTS = {'SM_Train_Loco': ['TrLoco'], 'SM_Train_Coal': ['TrCoal'], 'SM_Train_Mail': ['TrMail'], 'SM_Train_Coach': ['TrCoach'], 'SM_Train_Bogie': ['TrBogie'], 'SM_Train_Tank': ['TrTank']}
+WHEELS = {}; WHEELSETS = (); TRANS = {0: 'SM_Train_Loco_Lit', 2: 'SM_Train_Mail_Lit', 3: 'SM_Train_Coach_Lit'}; FOLDER = 'Train'; PAINT = (.02, .038, .055); LOW = 1.6; SEAMS = ((3.6, .8), (2.6, .5), (1.5, .3)); SPRAY = (); DIRT = 1
+# glass, lamps, snow and ice are meshes of their own (..._Lit), so that Unreal can thin out the cars themselves with Nanite
+SNOW = {'snow_loco': 'SM_Train_Loco_Lit', 'snow_coal': 'SM_Train_Coal_Lit', 'snow_mail': 'SM_Train_Mail_Lit', 'snow_coach': 'SM_Train_Coach_Lit', 'snow_tank': 'SM_Train_Tank_Lit'}
+MOVE = {'SM_Train_Coal': (0, -10, 0), 'SM_Train_Mail': (0, -20, 0), 'SM_Train_Coach': (0, -30, 0), 'SM_Train_Bogie': (0, -40, 0), 'SM_Train_Tank': (0, -50, 0)}; MOVE.update({k + '_Lit': v for k, v in list(MOVE.items())})
+BOGIES = {'loco': (5.0, -5.0), 'coalcar': (4.3, -4.3), 'mail': (6.4, -6.4), 'coach': (7.6, -7.6), 'tank': (4.3, -4.3)}; LENGTH = {'tank': 13.4, 'loco': 17.4, 'coalcar': 13.4, 'mail': 18.4, 'coach': 21.6}
 FLAT = True; LAMPS = [(8.0, .22, 3.72)]; CABIN = (5.6, 0, 3.2); GLOW = [((x, 30, 3.2), (1, .74, .42)) for x in (-8, -4, 0, 4, 8)]
 VIEWS = {'loco': ((19, 9.5, 2.0), (1.0, 0, 2.1), 40), 'locoside': ((0, -26, 2.2), (0, 0, 2.1), 40), 'cab': ((11.5, -4.4, 2.6), (6.4, 0, 2.6), 38), 'coal': ((12, 0, 3.8), (0, 10, 1.9), 42), 'mail': ((15, 8.5, 2.2), (0, 20, 2.1), 42), 'coach': ((15.5, 17.5, 2.0), (0, 30, 2.1), 42), 'bogie': ((3.4, 36.6, 1.2), (0, 40, .5), 45), 'inside': ((-9.2, 30, 2.6), (4, 30, 2.0), 20)}
 
@@ -97,6 +98,7 @@ def loco():
             for x in np.linspace(-7.9, 3.9, 9): tube([(x, s * 1.40, 1.4), (x, s * 1.40, 2.42)], .017, 'locostripe', n=8)
             for x0, q in ((8.05, 1), (-8.05, -1)):
                 for i in range(4): box((x0 - q * .12, s * 1.26, .42 + i * .30), (.26, .46, .035), 'steel', .006)
+                for d in (-.235, .235): box((x0 - q * .12, s * 1.26 + d, .87), (.26, .018, 1.0), 'steel', .004)
                 tube([(x0 + q * .02, s * 1.46, .5), (x0 + q * .02, s * 1.46, 2.42), (x0 + q * .02, s * .70, 2.42), (x0 + q * .02, s * .70, 1.4)], .02, 'locostripe', .05, 9)
         o = [(-1.45, .16), (1.45, .16), (1.45, .98), (-1.45, .98)]; panel(poly(o, .05), lambda y, z: (8.42 + .50 * (1 - abs(y) / 1.45) * (1.1 - z) + .10, y, z), .03, 'locostripe', .008, .1); box((8.3, 0, .6), (.25, 2.0, .5), 'steel', .02)
         for i in range(9): y = -1.3 + i * .325; box((8.60 + .50 * (1 - abs(y) / 1.45) * .5, y, .57), (.03, .11, .80), 'markdark', .004, (0, 0, 0)) if False else None
@@ -109,7 +111,7 @@ def coalcar():
     old = set(bpy.data.objects)
     for s in (1, -1):
         plate([(-6.2, 1.25), (6.2, 1.25), (6.2, 3.35), (-6.2, 3.35)], 'y' if s > 0 else '-y', s * 1.48, .03, 'hopper', .01, .005); ribbed(-6.15, 6.15, 1.22, 3.35, s * 1.48, 'hopper', 1.23, .10, .09); box((0, s * 1.52, 3.36), (12.5, .14, .12), 'hopper', .02); box((0, s * 1.52, 1.28), (12.5, .12, .14), 'hopper', .02)
-        text('A C L', .52, 'railmark', lambda u, v, s=s: (-3.1 - s * u, s * 1.4835, 2.5 + v)); text('70338', .34, 'railmark', lambda u, v, s=s: (-3.1 - s * u, s * 1.4835, 2.0 + v)); text('LD LMT 164300 LB', .11, 'railmark', lambda u, v, s=s: (3.1 - s * u, s * 1.4835, 1.7 + v))
+        text('A C L', .40, 'railmark', lambda u, v, s=s: (-3.075 - s * u, s * 1.4835, 2.5 + v)); text('70338', .30, 'railmark', lambda u, v, s=s: (-3.075 - s * u, s * 1.4835, 2.0 + v)); text('LD LMT 164300 LB', .11, 'railmark', lambda u, v, s=s: (3.1 - s * u, s * 1.4835, 1.7 + v))
         for q in (1, -1): plate([(-1.46, 1.25), (1.46, 1.25), (1.46, 3.35), (-1.46, 3.35)], 'x' if q > 0 else '-x', q * 6.2, .03, 'hopper', .01, .005) if s > 0 else None; ladder(q * 5.9, s * 1.62, .8, 3.3)
     for x in (-3.2, 0, 3.2):
         for s in (1, -1): box((x, s * .62, .78), (1.7, .06, .70), 'hopper', .01, (s * 38, 0, 0))
@@ -119,6 +121,22 @@ def coalcar():
     add(V, [(i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1, i * k + j + 1) for i in range(n - 1) for j in range(k - 1)], 'coal', smooth=False)
     for o in bpy.data.objects:
         if o not in old: o.data.transform(Matrix.Translation((0, 10, 0)))
+
+
+def tank():
+    """a tank car: people can fill their cans from the valve under it"""
+    R, Z, H = 1.40, 2.56, 6.0
+    with at(5):
+        grp('tank'); frame(13.4, 'tankblack', 1.30, 1.02); lathe([(0, -H - .42), (.5, -H - .39), (.95, -H - .28), (1.25, -H - .12), (R, -H + .10), (R, H - .10), (1.25, H + .12), (.95, H + .28), (.5, H + .39), (0, H + .42)], (0, 0, Z), (1, 0, 0), 'tankblack', 96, cap=False)
+        for x in (-3.9, 0, 3.9): lathe([(R, -.06), (R + .014, -.055), (R + .014, .055), (R, .06)], (x, 0, Z), (1, 0, 0), 'tankblack', 96, cap=False)
+        for x in (-4.3, 4.3): plate([(-1.25, 1.12), (1.25, 1.12), (1.18, 1.95), (.75, 1.45), (0, 1.22), (-.75, 1.45), (-1.18, 1.95)], 'x', x, .16, 'tankblack', .02, .008)
+        lathe([(.55, 0), (.55, .42), (.62, .42), (.62, .48), (.40, .56), (0, .60)], (0, 0, Z + R - .06), (0, 0, 1), 'tankblack', 48, cap=False); [lathe([(.022, 0), (.022, .05), (0, .055)], (.585 * math.cos(a), .585 * math.sin(a), Z + R + .42), (0, 0, 1), 'steel', 8, cap=False) for a in np.arange(12) * math.pi / 6]
+        for s in (1, -1):
+            box((0, s * .98, Z + 1.16), (2.6, .42, .03), 'steel', .006); [tube([(x, s * 1.17, Z + 1.16), (x, s * 1.17, Z + 2.0)], .016, 'locostripe', n=7) for x in (-1.25, 0, 1.25)]; tube([(-1.25, s * 1.17, Z + 2.0), (1.25, s * 1.17, Z + 2.0)], .018, 'locostripe', n=8); [tube([(x, s * .80, Z + 1.15), (x, s * 1.02, Z + .96)], .02, 'steel', n=6) for x in (-1.1, 1.1)]
+            ladder(1.0, s * 1.50, .85, Z + 1.14, m='steel'); tube([(-6.4, s * 1.36, 1.62), (6.4, s * 1.36, 1.62)], .018, 'locostripe', n=8); [tube([(x, s * 1.36, 1.05), (x, s * 1.36, 1.62)], .016, 'locostripe', n=7) for x in (-6.3, -5.1, 5.1, 6.3)]
+            on = lambda x, v, s=s: (x, s * (R + .0035) * math.cos(v / R), Z + (R + .0035) * math.sin(v / R))
+            text('A C L', .42, 'railmark', lambda u, v, s=s: on(-2.0 - s * u, .34 + v)); text('20117', .28, 'railmark', lambda u, v, s=s: on(-2.0 - s * u, -.12 + v)); text('GASOLINE', .36, 'railmark', lambda u, v, s=s: on(2.5 - s * u, .30 + v)); text('FLAMMABLE   KEEP FIRE AWAY', .11, 'locostripe', lambda u, v, s=s: on(2.5 - s * u, -.05 + v))
+            box((-.35, s * 1.12, .62), (.10, .10, .12), 'steel', .01); tube([(0, 0, 1.16), (0, 0, .80), (-.35, s * .30, .62), (-.35, s * 1.14, .62), (-.35, s * 1.24, .50)], .045, 'steel', .12, 12); lathe([(.09, -.006), (.105, 0), (.09, .006)], (-.35, s * 1.12, .75), (0, 0, 1), 'markred', 24); tube([(-.35, s * 1.12, .66), (-.35, s * 1.12, .75)], .010, 'steel'); [tube([(-.35 - .1 * math.cos(a), s * 1.12 - .1 * math.sin(a), .75), (-.35 + .1 * math.cos(a), s * 1.12 + .1 * math.sin(a), .75)], .007, 'markred', n=5) for a in (0, 1.57)]
 
 
 def body_(L, m, w, z0, z1, wins, door, sill=None):
@@ -142,7 +160,7 @@ def mail():
     for s in (1, -1):
         for k_, (a, b, c, e) in enumerate(d):
             op = 1.15 if (s > 0 and k_ == 0) else 0; box(((a + b) / 2 + op, s * (w + .05), (c + e) / 2), (b - a + .12, .06, e - c + .04), 'mailred', .012); [box(((a + b) / 2 + op, s * (w + .085), c + .3 + i * .5), (b - a, .03, .06), 'mailred', .008) for i in range(5)]; box((a + op + .16, s * (w + .10), 2.2), (.05, .05, .34), 'steel', .01); box(((a + b) / 2 + .55, s * (w + .10), e + .08), (b - a + 1.4, .07, .06), 'steel', .01); box(((a + b) / 2 + .55, s * (w + .10), c - .06), (b - a + 1.4, .07, .06), 'steel', .01)
-        text('RAILWAY MAIL', .34, 'railmark', lambda u, v, s=s: (.2 - s * u, s * (w + .0035), 1.95 + v)); text('ANSEL COAST LINE', .26, 'railmark', lambda u, v, s=s: (0 - s * u, s * (w + .0035), 3.52 + v)); text('108', .28, 'railmark', lambda u, v, s=s: (7.9 - s * u, s * (w + .0035), 1.6 + v))
+        text('RAILWAY MAIL', .29, 'railmark', lambda u, v, s=s: (1.28 - s * u, s * (w + .0035), 1.95 + v)); text('ANSEL COAST LINE', .20, 'railmark', lambda u, v, s=s: (1.2 - s * u, s * (w + .0035), 3.52 + v)); text('108', .28, 'railmark', lambda u, v, s=s: (7.9 - s * u, s * (w + .0035), 1.6 + v))
         for x in np.arange(-8.6, 8.7, .1): lathe([(0, .008), (.010, .006), (.014, 0)], (x, s * w, 1.26), (0, s, 0), 'mailred', 6, cap=False) if int(x * 10) % 2 == 0 else None
         for q in (1, -1):
             if s > 0: plate([(-w, 1.2), (w, 1.2), (w, 3.75), (-w, 3.75)], 'x' if q > 0 else '-x', q * 8.8, .05, 'mailred', .01, .006); box((q * 8.83, 0, 2.3), (.06, .85, 2.0), 'mailred', .02); box((q * 8.87, 0, 2.75), (.01, .5, .6), 'black', .003); lamp((q * 8.86, 1.1, 3.3), .07, 'lampred', .04) if q < 0 else None
@@ -172,7 +190,10 @@ def coach():
         x = -7.4 + i * 1.29
         for s in (1, -1):
             y = s * .86; cushion((x, y, 1.72), (.52, 1.02, .16), (0, -4, 0), 'seatred', tufts=2); cushion((x - .30, y, 2.10), (.74, 1.02, .13), (0, 79, 0), 'seatred', tufts=2); box((x - .02, y, 1.48), (.42, .92, .36), 'steel', .02); box((x - .1, s * .36, 1.92), (.44, .06, .06), 'wood', .02)
-    for x in np.arange(-8, 8.1, 2.0): lathe([(.13, .10), (.14, .06), (.10, 0)], (x, 0, 4.02), (0, 0, 1), 'chrome', 22, cap=False); grp('trans'); lathe([(0, -.09), (.08, -.07), (.12, 0), (.12, .05)], (x, 0, 4.0), (0, 0, 1), 'lens', 20, cap=False); grp('coach')
+    for x in np.arange(-8, 8.1, 2.0): lathe([(.13, .10), (.14, .06), (.10, 0)], (x, 0, 4.02), (0, 0, 1), 'chrome', 22, cap=False); grp('trans'); lathe([(0, -.09), (.08, -.07), (.12, 0), (.12, .05)], (x, 0, 4.0), (0, 0, 1), 'lamplit', 20, cap=False); grp('coach')
+    # the stove that the porter feeds: his coal box beside it, its pipe through the roof
+    lathe([(.24, 0), (.27, .03), (.25, .10), (.27, .16), (.29, .40), (.27, .66), (.30, .70), (.30, .74), (.10, .80), (0, .80)], (-8.62, -.98, 1.33), (0, 0, 1), 'steel', 36, cap=False); cyl((-8.62, -.98, 2.10), (-8.62, -.98, 4.62), .07, 'steel', 20, .004); lathe([(.17, 0), (.10, .06), (0, .08)], (-8.62, -.98, 4.70), (0, 0, 1), 'steel', 22, cap=False); [cyl((-8.62 + a, -.98 + b, 4.58), (-8.62 + a, -.98 + b, 4.72), .008, 'steel', 6) for a, b in ((.06, 0), (-.06, 0), (0, .06), (0, -.06))]; box((-8.36, -.98, 1.68), (.03, .20, .18), 'steel', .008)
+    [box((-8.62 + a, .98 + b, 1.47), s_, 'hopper', .006) for a, b, s_ in ((.24, 0, (.03, .5, .36)), (-.24, 0, (.03, .5, .36)), (0, .25, (.5, .03, .36)), (0, -.25, (.5, .03, .36)))]; r_ = np.random.default_rng(5); [box((-8.62 + r_.uniform(-.17, .17), .98 + r_.uniform(-.17, .17), 1.52 + r_.uniform(0, .10)), tuple(r_.uniform(.06, .12, 3)), 'coal', .012, tuple(r_.uniform(0, 90, 3))) for i in range(40)]
     # a coat left on a seat, a hat on another; nobody
     cushion((-2.0, .7, 1.86), (.40, .55, .12), (6, 5, 30), 'blanket', tufts=1); lathe([(.17, 0), (.18, .01), (.10, .03), (.095, .11), (.06, .13), (0, .125)], (1.95, -.8, 1.83), (0, 0, 1), 'hat_', 28, cap=False)
     for x in np.arange(-8, 8.1, 4): lathe([(.20, 0), (.20, .16), (.30, .19), (.28, .24), (0, .30)], (x, 0, 4.22), (0, 0, 1), 'roofgrey', 22, cap=False)
@@ -184,17 +205,17 @@ weather.TABLE['hat_'] = ((.020, .018, .017), .95, 0, 0, 0, 0, 0, .5); weather.TA
 
 
 def snow():
-    for k, g, (x0, x1, w) in ((0, 'loco', (-7.4, 4.1, .74)), (1, 'coalcar', (-6.0, 6.0, 1.35)), (2, 'mail', (-8.7, 8.7, 1.15)), (3, 'coach', (-10.2, 10.2, 1.15))):
+    for k, g, (x0, x1, w) in ((0, 'loco', (-7.4, 4.1, .74)), (1, 'coalcar', (-6.0, 6.0, 1.35)), (2, 'mail', (-8.7, 8.7, 1.15)), (3, 'coach', (-10.2, 10.2, 1.15)), (5, 'tank', (-5.8, 5.8, .62))):
         top = onto(g); grp('snow_' + g if g != 'coalcar' else 'snow_coal')
         for i in range(3): a, b = x0 + (x1 - x0) * i / 3, x0 + (x1 - x0) * (i + 1) / 3; drift(rough(rect(a - .05, k * 10 - w, b + .05, k * 10 + w, .15), .16, 1.2, i + k), top, h=.12 if g != 'coalcar' else .07, seed=i + 5 * k, edge=.25, step=.11)
         if g == 'loco': drift(rect(6.78, -.70, 7.66, .70, .1), top, h=.09, seed=9, edge=.15, step=.05); [drift(rect(-7.5, s * 1.15 - .22, 3.8, s * 1.15 + .22, .05), lambda x, y: (x, y, 1.405), h=.10, seed=11, edge=.12, step=.09) for s in (1, -1)]; drift(rect(4.3, -1.3, 6.35, 1.3, .1), top, h=.10, seed=13, edge=.2, step=.08)
-        z = {'loco': 1.03, 'coalcar': .92, 'mail': .95, 'coach': .95}[g]; icicles([((x0, k * 10 + s * 1.40, z), (x1 - x0, 0, 0), 14, 1.1) for s in (1, -1)]); [o.__setitem__('group', 'snow_' + g if g != 'coalcar' else 'snow_coal') for o in bpy.data.objects if o['group'] == 'snow']
+        z = {'loco': 1.03, 'coalcar': .92, 'mail': .95, 'coach': .95, 'tank': .87}[g]; icicles([((x0, k * 10 + s * 1.40, z), (x1 - x0, 0, 0), 14, 1.1) for s in (1, -1)]); [o.__setitem__('group', 'snow_' + g if g != 'coalcar' else 'snow_coal') for o in bpy.data.objects if o['group'] == 'snow']
 
 
 if __name__ == '__main__':
     reset(); loco(); old = set(bpy.data.objects); coalcar(); fix = [o for o in bpy.data.objects if o not in old]; frames = [o for o in fix if abs(np.mean([v.co.y for v in o.data.vertices])) < 5]; [o.data.transform(Matrix.Translation((0, 10, 0))) for o in frames]
     for f, k in ((mail, 2), (coach, 3)):
         old = set(bpy.data.objects); f(); [o.data.transform(Matrix.Translation((0, 10 * k, 0))) for o in bpy.data.objects if o not in old and abs(np.mean([v.co.y for v in o.data.vertices])) < 5]
-    bogie(); snow()
+    bogie(); tank(); snow()
     # bogies under every car, only for the pictures
     finish('train')
