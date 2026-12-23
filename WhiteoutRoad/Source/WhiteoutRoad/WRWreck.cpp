@@ -1011,6 +1011,7 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 	{
 		Fig->SetRelativeScale3D(FVector(1.0));
 		Fig->SetRelativeLocationAndRotation(CarSeat(Seat) - FVector(0, 0, RealHips(Base)), FRotator::ZeroRotator);
+		CabinSeat.Add(Who, Seat);
 	}
 	// hands on the wheel only while the car is going
 	const bool bDrive = bPinned || Staged.FindOrAdd(Who).bSeat || (Seat == 0 && !(RealSets.Contains(CurStage) && (IsParked() || CurStage != TEXT("car_interior"))));

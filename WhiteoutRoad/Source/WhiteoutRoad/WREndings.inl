@@ -7,7 +7,7 @@
 // before the last page says so. See docs/moments.md, "Endings".
 
 /** Somebody or something on a boat that is under way: moved every frame, as evenly as the camera beside it. */
-struct FWRRide { TWeakObjectPtr<USceneComponent> Comp; FVector At = FVector::ZeroVector; FMoPlayer* P = nullptr; TArray<FMoKey> Keys; FVector2D From = FVector2D::ZeroVector; };
+struct FWREndRide { TWeakObjectPtr<USceneComponent> Comp; FVector At = FVector::ZeroVector; FMoPlayer* P = nullptr; TArray<FMoKey> Keys; FVector2D From = FVector2D::ZeroVector; };
 
 struct FWREnding
 {
@@ -194,16 +194,16 @@ struct FWREnding
 		}
 		return G;
 	}
-	void OnBoard(TArray<FWRRide>& Rides, USceneComponent* C) const { FWRRide R; R.Comp = C; R.At = C->GetComponentLocation(); Rides.Add(R); }
-	void OnBoard(TArray<FWRRide>& Rides, FMoPlayer* P) const { FWRRide R; R.P = P; R.Keys = P->Keys; R.From = P->At; Rides.Add(R); }
+	void OnBoard(TArray<FWREndRide>& Rides, USceneComponent* C) const { FWREndRide R; R.Comp = C; R.At = C->GetComponentLocation(); Rides.Add(R); }
+	void OnBoard(TArray<FWREndRide>& Rides, FMoPlayer* P) const { FWREndRide R; R.P = P; R.Keys = P->Keys; R.From = P->At; Rides.Add(R); }
 	/** All of them move by this much from T0 to the end. */
-	void Voyage(const TArray<FWRRide>& Rides, float T0, const FVector& By)
+	void Voyage(const TArray<FWREndRide>& Rides, float T0, const FVector& By)
 	{
-		const float End = S.Length; const TArray<FWRRide> All = Rides;
+		const float End = S.Length; const TArray<FWREndRide> All = Rides;
 		Run([All, T0, End, By](float T)
 		{
 			const FVector Off = By * (double)FMath::Clamp((T - T0) / (End - T0), 0.f, 1.f);
-			for (const FWRRide& R : All)
+			for (const FWREndRide& R : All)
 			{
 				if (USceneComponent* C = R.Comp.Get()) { C->SetWorldLocation(R.At + Off); }
 				if (!R.P) { continue; }
@@ -326,7 +326,7 @@ struct FWREnding
 		const FVector Eye = Stern + (bCatchUp ? FVector(240, -120, 168) : FVector(215, 0, 172)), Look = bCatchUp ? Eye + FVector(-879, 477, -90) : FVector(1010, -300, 170);
 		const float FOV = bCatchUp ? 54.f : 30.f;
 		for (FMoPlayer* P : Mates) { MoPlace(*P, Sea, MoFlat(O + Aside), 0.f); }
-		TArray<FWRRide> Rides;
+		TArray<FWREndRide> Rides;
 		OnBoard(Rides, Deck(O + Stern, false));
 		MoPlace(*You, Sea, At(Stern.X + 48, bCatchUp ? 0 : -48), 180.f);
 		MoAct(M, *You, Sea + 0.01f, TEXT("rail"), true, 0.f);
