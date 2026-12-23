@@ -13,6 +13,8 @@ struct FWRData
 	FWRJ Config, Companions, Map, Events, Ending, Scavenge, Unlocks;
 	/** What the game builds events from (parts.json), or Null. */
 	FWRJ Parts;
+	/** The eight pages of 1911 and the rules of the old road (names1911.json). */
+	FWRJ Names1911;
 	/** Every opening_<id>.json that is present, by id. */
 	TMap<FString, FWRJ> Openings;
 	/** Who is in each opening: its "crew" laid over companions.json, or the companions as they are. */
@@ -98,8 +100,9 @@ public:
 	static TSharedPtr<const FWRData> LoadData(const FString& Dir, FString& OutError);
 
 	/** InRecent: what the profile knows of earlier runs (FWRProfile::Recent). Events seen lately come up less, those that lead to an unseen ending more. */
+	/** InKept: what the profile has opened and which pages of 1911 it has (FWRProfile::Kept). Without it everything is open and no page is known. */
 	/** Starts a new run on the given data. Seed 0 is treated as 1, like the reference. An unknown opening becomes the wreck. */
-	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"), const FWRPast* InRecent = nullptr);
+	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"), const FWRPast* InRecent = nullptr, const FWRKept* InKept = nullptr);
 
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") const FWRScreen& GetScreen() const { return Screen; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActChoice(const FString& Id);
@@ -152,7 +155,7 @@ public:
 	/** For the picture only: asleep at this moment of the night. Somebody the page talks about is awake. */
 	bool IsAsleep(const FString& Id) const;
 	/** Living companions in the car, in boarding order. */
-	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Comps(); }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Aboard(); }
 	/** Ids of everyone in this run's opening, in file order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetNodeType() const;
@@ -192,6 +195,9 @@ public:
 	bool DebugEvent(const FString& Id);
 	void DebugRes(const FString& Id, int32 N);
 	void DebugHours(int32 N) { Hours = N; }
+	/** The first N pages of 1911 are known, and no others. */
+	void DebugPages(int32 N);
+	int32 DebugGetPages() const { return PagesKnown().Num(); }
 	void DebugMorale(int32 N);
 	void DebugCarCondition(int32 N);
 	void DebugItem(const FString& Id, bool bHave);
@@ -235,6 +241,10 @@ private:
 	FWRJ Built;
 	bool bRecent = false;
 	FWRPast Recent;
+	/** What the profile had when this run began. */
+	FWRKept KeptIn;
+	/** Not one of the things that are still locked: "place:harlow_farm_road", "find:book", "who:bride". */
+	bool IsOpen(const TCHAR* Kind, const FString& Id) const { return !KeptIn.Locked.Contains(FString(Kind) + TEXT(":") + Id); }
 	void DrawMap();
 	void MakeMap(uint32 State);
 	void BuildEvents();
@@ -326,8 +336,22 @@ private:
 	/** The last day the tape was played, somebody was lost, Mara checked somebody, you went back for somebody, the storm chose a road. */
 	int32 TapeDay = 0, GriefDay = 0, CheckedDay = 0, FetchedDay = 0, ClosedDay = 0;
 	FString ClosedRoad;
+	/** Done for this one night by a power or a find, and to whom: fix, wheel, talk, dose, heat, rope, cuffs, plank, flare, names. */
+	TMap<FString, FString> Tonight;
+	bool bAbed = false; // from the watch until morning
+	/** The last day the chart was read, the weathervane followed, the album opened, the CB used, and Conrad spoke. SecretN: how often Joss led the way. */
+	int32 ChartDay = 0, VaneDay = 0, AlbumDay = 0, CbDay = 0, RallyDay = 0, SecretN = 0;
+	/** Who walked off last, and on which night. NextWeather: what the snow globe has shown. */
+	FString LostId, NextWeather;
+	int32 LostDay = 0;
 	/** Who walked to the sea, and who froze where you left them. */
 	TArray<FString> Walked, Frozen;
+	/** How many were called back from it. */
+	int32 Woken = 0;
+	/** 1911: the pages found in this run, the days with an old road, and the last day you took it. */
+	TArray<FString> PagesFound;
+	TArray<int32> PageDays;
+	int32 PageDay = 0;
 	/** What the people you left were given and told. LeaveOne: whoever speaks for them. */
 	bool bGaveFood = false, bGaveBlankets = false, bKeptBlankets = false;
 	FString Told, LeaveOne;
@@ -338,6 +362,11 @@ private:
 	FString WalkId;
 	TArray<FString> WalkSay;
 	int32 WalkLeft = 0;
+	/** The dock: you took somebody aside. The ice: whom you call, how far you are, who stayed to help, and who came back. */
+	bool bTalked = false;
+	TArray<FString> CallIds, Returned;
+	int32 CallAt = 0;
+	FString CallFriend;
 
 	// opening
 	int32 SalvLeft = 0;
@@ -362,6 +391,8 @@ private:
 	TArray<FString> Shuffle(const TArray<FString>& In);
 	FWRPerson& P(const FString& Id) { return People.FindChecked(Id); }
 	const FWRPerson& P(const FString& Id) const { return People.FindChecked(Id); }
+	TArray<FString> Aboard() const;
+	/** The same, but at night without whoever sleeps through it or is locked in. */
 	TArray<FString> Comps() const;
 	TArray<FString> Everyone() const;
 	bool Able(const FString& Id) const;
@@ -383,7 +414,8 @@ private:
 	static FWRScreen Scene(const FString& Title, const FString& Stage, const TArray<FString>& Paras, const FString& Cine = FString());
 	static FWRChoice Choice(const FString& Id, const FString& Label, const FString& Hint = FString(), bool bLocked = false);
 
-	bool Test(const FWRJ& Cond, const FWRCtx& Ctx) const;
+	bool Test(const FWRJ& Cond, const FWRCtx& Ctx, bool bSolo = false) const;
+	bool IsSolo(const FWRCtx& Ctx) const;
 	bool TestRes(const FWRJ& ResCond) const;
 	const FWRJ& CompJ(const FString& Id) const { return !Guest.IsNull() && GuestId() == Id ? Guest : GetCrew().FindId(Id); }
 	const FString& GuestId() const { return Guest[TEXT("id")].S(); }
@@ -426,7 +458,26 @@ private:
 	bool SaysCold(const FString& Id) const;
 	TArray<FString> HoldDawn();
 	TArray<FString> HoldSigns();
-	void HoldTruth(FWRScreen& S, bool bThere) const;
+	void HoldTruth(FWRScreen& S, bool bThere, bool bAboard) const;
+
+	// the dawn (ending.json, dawn and call): every ending meets it, from another place
+	using FCalled = TFunction<void(bool, const TArray<FString>&)>;
+	/** People of yours who are out on the ice, and those you left who got to the ferry by themselves. */
+	TArray<FString> OnIce() const;
+	TArray<FString> OnBoat() const;
+	/** You left them with something, or with the truth. It is what they remember. */
+	bool LeftWell(const FString& Id) const;
+	/** A token that stands for lines of the dawn. False if it is not one. */
+	bool DawnLines(const FString& Key, const FWRCtx& Ctx, TArray<FString>& Out) const;
+	/** You call one person: with what matters to them, by name, or with the bell. Then: did they turn around, and what was said. */
+	void CallOne(const FString& Id, const FString& Title, int32 Tries, const TArray<FString>& Lead, FCalled Then);
+	void CallScreen(const FString& Title, const TArray<FString>& Paras, FCalled Then);
+	void CallIce();
+	/** Whoever the Sleeper has in your car walks out onto the ice; what is said as they go. */
+	TArray<FString> FollowOut();
+	void CallNext(TArray<FString> Lead);
+	void CallEnd(const TArray<FString>& Lead);
+	void GateTalk(const FString& Id);
 	FString Walker() const;
 	void Lose(const FString& Id, TArray<FString>& Notes);
 	FString WalkTitle(const FString& Id) const;
@@ -456,14 +507,32 @@ private:
 	void OfferFind(FThen Then);
 	void Finds(bool bMorning, FWRScreen& S) const;
 	bool UseFind(const FString& Id, TFunction<void(const TArray<FString>&)> Back);
+	/** The powers and finds that came after the first test: called by Finds and UseFind. */
+	void MoreFinds(bool bMorning, FWRScreen& S) const;
+	bool UseMore(const FString& Id, TFunction<void(const TArray<FString>&)> Back, TFunction<void(const TCHAR*, const TArray<FString>&, const TArray<FString>&, TFunction<void(const FString&)>)> Who);
+	void BringBack(const FString& Id, TArray<FString>& Notes);
+	bool Through() const;
+	int32 EarlyHours() const;
+	TArray<const FWRJ*> CbLeft() const;
+	bool ArmyRoad(const FWRJ*& OutTo, int32& OutCost, int32& OutHours) const;
+	bool IceRoad(const FWRJ*& OutTo, int32& OutCost, int32& OutHours) const;
+	void Byways(FWRScreen& S) const;
+	void Byway(const FString& Id);
+	void SecretPlace();
 	void WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then);
+	void DrawSay(const FString& Id);
 	void WalkScreen(const TArray<FString>& Paras, FThen Then);
 	void Fetch(const FString& Id);
+	// 1911 (names1911.json, events_1911.json)
+	void DrawPageDays();
+	TArray<FString> PagesKnown() const;
+	void OldRoad(FWRScreen& S) const;
+	void TakeOldRoad();
 	void Twist(const TArray<FString>& Ids);
 	void Dawn();
 	void Morning(const TArray<FString>& Report);
 	void Treat(const FString& Id);
-	TArray<FString> Starving() const;
+	TArray<FString> Starving();
 	void Rations(const TArray<FString>& Error);
 	int32 LegCost(const FWRJ& N) const;
 	bool ClockOn() const;
@@ -478,7 +547,7 @@ private:
 	void Approach();
 	void Road(const TArray<FString>& Paras);
 	/** Shown: the fuel the player was told it takes, or -1 to work it out now. */
-	void Travel(const FWRJ* N, int32 Shown = -1);
+	void Travel(const FWRJ* N, int32 Shown = -1, int32 Took = -1);
 	void EndNight();
 	void FinalLeg(const TArray<FString>& Report);
 	const FWRJ* Event(const FString& Id) const;
@@ -498,7 +567,7 @@ private:
 	void EndArrival();
 	void EndStayed();
 	TArray<FString> ComeIn(const FWRCtx& Ctx) const;
-	void Gate(TArray<FString> Lead = TArray<FString>());
+	void Gate(TArray<FString> Lead = TArray<FString>(), bool bAgain = false);
 	/** How many people you put out or named, taken back or not. */
 	int32 Outs() const;
 	/** The people you helped on the road who can still come: entries of ending.json "helpers". */
@@ -509,7 +578,12 @@ private:
 	bool OverAboard() const { return !OneOver.IsEmpty() && Party.Contains(OneOver); }
 	void ChooseOver();
 	TArray<FString> Signs();
-	void AddTruth(FWRScreen& S, bool bThere) const;
+	/** Whoever of these is really there to answer: not somebody the Sleeper has. */
+	FWRCtx ClearCtx(FWRCtx Ctx) const;
+	/** Real people who were put out or named, and never taken back. */
+	TArray<FString> Wronged() const;
+	/** There: somebody was at the harbor to see it. Aboard: and on the ferry. */
+	void AddTruth(FWRScreen& S, bool bThere, bool bAboard) const;
 	void PutOut(const FString& Id, const FString& Line, TArray<FString>& Notes);
 	void EndFail();
 

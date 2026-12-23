@@ -58,9 +58,6 @@
       "ask": [
         "@priya I can read snow. I can tell you which bends will come down on us and which won't. My probe's going in the back."
       ],
-      "recalls": [
-        "@priya Probing. In, out, one step left. I stopped feeling the pole after a while. I couldn't tell you when."
-      ],
       "needsFreed": false,
       "refuses": [
         "dale"
@@ -111,7 +108,19 @@
             "@priya Can I have a map and a pencil? That's where my rope was. That's where the snow stopped. Look how far that is."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Whistle one long note",
+        "tell": [
+          "@you What's the whistle for?",
+          "@priya One long note means somebody's been found, stay where you are. I've blown it twice in six winters. I'd like to blow it again."
+        ],
+        "back": [
+          "@priya Who found somebody? Where?",
+          "@you I did. Stay where you are. I've got you.",
+          "@priya That's my line. I'm the one who says that. Why am I out here?"
+        ]
+      }
     },
     {
       "id": "gus",
@@ -126,11 +135,6 @@
       ],
       "ask": [
         "@gus Thirty winters I've kept engines alive up here. Let me sit near the heater, and I'll keep one more."
-      ],
-      "recalls": [
-        "@gus The knocking. Three, then a rest, then three.",
-        "@you That was you, Gus.",
-        "@gus Was it? I thought somebody was answering."
       ],
       "needsFreed": true,
       "refuses": [],
@@ -176,7 +180,19 @@
             "@gus Shh. Listen to her. That's just dirt in the line. She'll do."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Knock three times on the car door",
+        "tell": [
+          "@you Down in that boiler room, did you think anybody would come?",
+          "@gus Oh, yes. You knock three times on the pipe, and you wait. Thirty winters up there, and somebody always knocked back."
+        ],
+        "back": [
+          "@gus Hello? I'm here! I'm quite all right!",
+          "@you You're outside, Gus. Come back in.",
+          "@gus Am I? Well. That's not the boiler room at all, is it?"
+        ]
+      }
     },
     {
       "id": "walt",

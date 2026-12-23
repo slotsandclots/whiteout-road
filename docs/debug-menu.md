@@ -19,6 +19,7 @@ At the foot: **Freeze** stops the scene, so that light and camera can be set in 
 
 - Sliders are kept in `Saved/SaveGames/WhiteoutRoadTuning.json`, one file of their own, and count again the next time the game starts. The data files are never written to. To make a value final, change it in `data/` and undo it in the menu.
 - Jumping, changing the run itself, or changing a number of the rules or odds makes it a **test run**: it is not recorded, unlocks nothing and does not touch the save file. The next run from the start screen is a normal one, unless a rule or the odds of an event are still changed.
+- Rules, "Unlocks and 1911": whether a new run has only what you have unlocked, and what the old road costs. This run, "Pages from 1911 you know": set it to 8 and go to the gate to get the choice to read the names. The events of the old road (`y_...`) are in the list with the others.
 - With `-WRSave=<file>` the sliders are kept beside that file. `-WRTuning=<file>` uses another file, `-WRNoTuning` neither reads nor writes one. Runs that play themselves ignore the sliders unless `-WRTuning` is given.
 
 ## A run that visits scenes by itself
@@ -33,7 +34,7 @@ One line in `data/debug.json`, in a group of any page (then copy `data/` to `Whi
 {"label": "Food at the start", "path": "config/start/res/food", "min": 0, "max": 30, "step": 1}
 ```
 
-- `path` with slashes is a number in `config`, `scavenge`, `map`, `events`, `ending` or `opening_<id>`: file, then keys, ids or positions. It needs no code. A path that does not exist is reported in the log and shows nothing.
+- `path` with slashes is a number in `config`, `scavenge`, `map`, `parts`, `events`, `ending` or `opening_<id>`: file, then keys, ids or positions. It needs no code. A path that does not exist is reported in the log and shows nothing.
 - `path` with a dot, such as `look.fog`, is a setting the code reads with `Tune(TEXT("look.fog"), 1.f)`. Such a line needs `"default"`.
 - `"switch": true` makes it a Yes/No. `"hint"` is shown when the mouse rests on the label.
 - New openings, events, endings, items, cars and companions appear by themselves.
