@@ -280,7 +280,7 @@ void AWRDirector::HideBoots(USkeletalMeshComponent* Base, bool bBare)
 		for (int32 i = 0; i < Slots.Num(); ++i)
 		{
 			if (!Slots[i].ToString().Contains(TEXT("Boots"))) { continue; }
-			for (int32 Lod = 0; Lod < C->GetNumLODs(); ++Lod) { C->ShowMaterialSection(i, i, !bBare, Lod); }
+			for (int32 Lod = 0; Lod < C->GetNumLODs(); ++Lod) { C->ShowMaterialSection(i, INDEX_NONE, !bBare, Lod); }
 		}
 	}
 	if (!bBare || bHid) { return; }
@@ -299,6 +299,7 @@ void AWRDirector::HideBoots(USkeletalMeshComponent* Base, bool bBare)
 		F->SetStaticMesh(Foot[i]);
 		F->SetRelativeRotation(At.GetRotation().Inverse() * Turn);
 		F->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		F->SetLightingChannels(true, true, false); // like the rest of them
 		F->ComponentTags.Add(TEXT("BareFoot"));
 		F->RegisterComponent();
 	}
@@ -316,6 +317,7 @@ bool AWRDirector::LeftBoots(USceneComponent* Under)
 	C->SetRelativeRotation(FRotator(0, -90, 0));
 	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	C->RegisterComponent();
+	if (bCaptureSeq) { SeqParts.Add(C); }
 	return true;
 }
 

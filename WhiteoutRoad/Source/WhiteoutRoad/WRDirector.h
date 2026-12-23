@@ -263,6 +263,7 @@ public:
 	void DebugOpening(const FString& Id, bool bIntro);
 	void DebugGo(const FString& Where);
 	void DebugEvent(const FString& Id);
+	void StageEvent(const FString& Id);
 	void DebugChanged();
 	const FString& GetPlace() const { return CurStage; }
 	bool HasPlaceLight() const { return SceneLooks.Contains(CurStage) && !bWalking && !bRealIntro; }

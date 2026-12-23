@@ -131,7 +131,7 @@ void FWRNight::WalkOutcome(const FString& How)
 {
 	const FString Id = D.ActWho(), You = TEXT("player");
 	const auto Yaw = [&](const FVector& A, const FVector& B) { return MoYaw(MoFlat(A), MoFlat(B)); };
-	const FVector Bed = Path(150, 24), Stop = Path(470, 0), Near = Woods(250, 128);
+	const FVector Bed = Path(150, 24);
 	S.Name = TEXT("somebody walks off: ") + How;
 	if (How == TEXT("missed"))
 	{
@@ -150,15 +150,21 @@ void FWRNight::WalkOutcome(const FString& How)
 	}
 	FMoPlayer* W = Called(Id);
 	if (!W) { S.Length = 4.f; Choice(0.f, true); return; }
+	// after a wrong word she is a few steps further on, and everything here goes with her
+	const FVector2D Off = W->At - MoFlat(Path(470, 0));
+	const FVector2D Out = MoFlat((Path(900, 0) - Path(470, 0)).GetSafeNormal2D());
+	const double On = FMath::Clamp(Off.X * Out.X + Off.Y * Out.Y, 0., 300.);
+	const auto Far = [&](double X, double Y, double Z = 0.) { return Path(X + On, Y, Z); };
+	const FVector Stop = Far(470, 0), Near = Woods(250 + On, 128);
 	Others(0.f);
 	const float Way = Yaw(Bed, Stop);
-	Prints(0.f, { Path(214, -10), Path(462, 0) }, 0.62f);
+	Prints(0.f, { Path(214, -10), Far(462, 0) }, 0.62f);
 	if (How == TEXT("again"))
 	{
 		// three more steps. The picture does not move, she does
 		S.Length = 5.f;
 		const FVector2D At0 = W->At;
-		MoGo(*W, 0.8f, { At0 + MoFlat((Path(900, 0) - Stop).GetSafeNormal2D() * 118.) }, 46.f);
+		MoGo(*W, 0.8f, { At0 + MoFlat((Far(900, 0) - Stop).GetSafeNormal2D() * 118.) }, 46.f);
 		MoAct(M, *W, 3.6f, TEXT("called_stand"), true, 0.6f);
 		Choice(0.f, true);
 		return;
@@ -166,21 +172,21 @@ void FWRNight::WalkOutcome(const FString& How)
 	if (How == TEXT("torn") || How == TEXT("lost") || How == TEXT("let"))
 	{
 		const bool bTorn = How == TEXT("torn");
-		W->Until = MoLast; // the ones who go are gone when it is over, the others stay in the picture
-		S.Length = bTorn ? 17.f : 15.f;
+		// the ones who go are gone at the last cut, the others stay in the picture
+		S.Length = bTorn ? 17.8f : 15.f;
 		float T = 0.f;
 		if (bTorn)
 		{
 			MoPlace(*W, 0.f, MoFlat(Stop), Way); MoAct(M, *W, 0.f, TEXT("called_stand"), true, 0.f, 1.6f);
-			Put(You, 0.f, Path(440, 0), Way, TEXT("hold_from_behind"));
-			Still(0.f, Path(600, 214, 138), Path(456, 0, 128), 46.f);
-			T = 3.6f;
+			Put(You, 0.f, Far(440, 0), Way, TEXT("hold_from_behind"));
+			Still(0.f, Far(600, 214, 138), Far(456, 0, 128), 46.f);
+			T = 4.4f; // it is said while you still have hold of them
 		}
 		// she goes, and does not look round. You are the one who stays in the light
-		MoPlace(*W, T, MoFlat(bTorn ? Path(590, 0) : Path(480, 0)), Way);
-		MoGo(*W, T + 0.02f, { MoFlat(Path(2600, 40)) }, 78.f);
-		const FVector Mine = bTorn ? Path(436, 14) : Near;
-		if (FMoPlayer* P = Put(You, T, Mine, Yaw(Mine, Path(900, 0)), bTorn ? nullptr : How == TEXT("let") ? TEXT("stand_dead") : TEXT("call_her")))
+		MoPlace(*W, T, MoFlat(bTorn ? Far(590, 0) : Far(480, 0)), Way);
+		MoGo(*W, T + 0.02f, { MoFlat(Far(2600, 40)) }, 78.f);
+		const FVector Mine = bTorn ? Far(436, 14) : Near;
+		if (FMoPlayer* P = Put(You, T, Mine, Yaw(Mine, Far(900, 0)), bTorn ? nullptr : How == TEXT("let") ? TEXT("stand_dead") : TEXT("call_her")))
 		{
 			if (bTorn) { MoAct(M, *P, T, TEXT("coats"), true, 0.f); D.HoldProp(P, FMoProp::Coat, T); }
 			else if (How == TEXT("lost")) { MoAct(M, *P, T + 2.4f, TEXT("stand_dead"), true, 1.6f); }
@@ -188,17 +194,17 @@ void FWRNight::WalkOutcome(const FString& How)
 		const auto After = [&](float At_, bool bKeep)
 		{
 			if (!bTorn) { Choice(At_, bKeep); return; }
-			const FVector Eye = Path(206, 0, 150), Look = Path(900, -10, 124);
+			const FVector Eye = Far(206, 0, 150), Look = Far(900, -10, 124);
 			if (bKeep) { Keep(At_, Eye, Look, 42.f); } else { Still(At_, Eye, Look, 42.f); }
 		};
 		After(T, false);
 		// your face, with the fire a long way behind it
 		const float Back_ = T + 5.4f;
-		Still(Back_, Mine + (Path(900, 0) - Mine).GetSafeNormal2D() * 158. + FVector(0, 0, 154) + (Woods(0, 1) - Woods(0, 0)) * 34., Mine + FVector(0, 0, 160), 36.f);
+		Still(Back_, Mine + (Far(900, 0) - Mine).GetSafeNormal2D() * 158. + FVector(0, 0, 154) + (Woods(0, 1) - Woods(0, 0)) * 34., Mine + FVector(0, 0, 160), 36.f);
 		// and what there is to see now: the prints, and nobody at the end of them
 		const float End = Back_ + 3.6f;
-		Prints(End, { Path(462, 0), Path(1500, 20) }, 0.62f);
-		MoPlace(*W, End, MoFlat(Path(1330, 24)), Way); MoGo(*W, End + 0.02f, { MoFlat(Path(3600, 60)) }, 60.f);
+		Prints(End, { Far(462, 0), Far(1500, 20) }, 0.62f);
+		W->Until = End;
 		After(End, true);
 		return;
 	}
@@ -210,20 +216,20 @@ void FWRNight::WalkOutcome(const FString& How)
 	MoPlace(*W, 0.f, MoFlat(Stop), Way); MoAct(M, *W, 0.f, TEXT("called_stand"), true, 0.f, bGrab ? 1.6f : 1.f);
 	if (bGrab)
 	{
-		Put(You, 0.f, Path(440, 0), Way, TEXT("hold_from_behind"));
-		Still(0.f, Path(600, 214, 138), Path(456, 0, 128), 46.f);
+		Put(You, 0.f, Far(440, 0), Way, TEXT("hold_from_behind"));
+		Still(0.f, Far(600, 214, 138), Far(456, 0, 128), 46.f);
 		T = 3.4f;
 	}
-	else { Put(You, 0.f, Path(330, 40), Yaw(Path(330, 40), Stop), TEXT("call_her")); }
+	else { Put(You, 0.f, Far(330, 40), Yaw(Far(330, 40), Stop), TEXT("call_her")); }
 	if (bBell) { Sound(0.7f, TEXT("handbell"), 0.9f); Sound(1.9f, TEXT("handbell"), 0.8f); }
 	// from the dark again, the same picture as before, and this time something happens in the face
 	MoAct(M, *W, T + 2.2f, TEXT("called_wake"), true, 0.5f);
-	Still(T, Path(668, 118, 152), Path(470, 30, 148), 44.f);
+	Still(T, Far(668, 118, 152), Far(470, 30, 148), 44.f);
 	const float Down = T + 5.8f; // the knees go
-	Still(Down, Path(626, 214, 92), Path(446, 0, 92), 52.f);
-	if (FMoPlayer* P = Put(You, Down, Path(392, 26), Yaw(Path(392, 26), Path(470, 0)))) { MoGo(*P, Down + 0.05f, { MoFlat(Path(420, 34)) }, 95.f); MoAct(M, *P, Down + 1.0f, TEXT("kneel_by"), true, 0.6f); }
+	Still(Down, Far(626, 214, 92), Far(446, 0, 92), 52.f);
+	if (FMoPlayer* P = Put(You, Down, Far(392, 26), Yaw(Far(392, 26), Far(470, 0)))) { MoGo(*P, Down + 0.05f, { MoFlat(Far(420, 34)) }, 95.f); MoAct(M, *P, Down + 1.0f, TEXT("kneel_by"), true, 0.6f); }
 	// the two of them on the ground at the edge of the light, and the line of prints that stops there
-	Keep(Down + 4.2f, Path(222, -200, 108), Path(450, 10, 84), 44.f);
+	Keep(Down + 4.2f, Far(222, -200, 108), Far(450, 10, 84), 44.f);
 }
 
 // ------------------------------------------------------------------ who gets a seat
@@ -233,9 +239,10 @@ void FWRNight::WalkOutcome(const FString& How)
 /** Their place among the ones who wait. It stays theirs from the first page to the last. */
 FVector FWRNight::Waits(const FString& Id) const
 {
-	static const float Places[8][2] = { { 60, 500 }, { -80, 545 }, { 175, 585 }, { -205, 490 }, { -5, 650 }, { 250, 500 }, { 110, 690 }, { -150, 660 } };
+	static const float Places[8][2] = { { -68, 482 }, { -160, 528 }, { -255, 486 }, { 18, 536 }, { -345, 530 }, { -432, 490 }, { -112, 655 }, { -206, 650 } }; // from the front of the car all of them are in one picture
 	const float* P = Places[FMath::Max(0, D.Game->GetAllCompanionIds().IndexOfByKey(Id)) % 8];
-	return G(P[0], P[1] + (bTall ? 70. : 0.));
+	const bool bTown = Stage == TEXT("town_street"); // a house stands there
+	return G(P[0], (bTown ? FMath::Min(P[1], 545.f) : P[1]) + (bTall ? bTown ? 25. : 70. : 0.));
 }
 
 FMoPlayer* FWRNight::InSeat(const FString& Id, int32 Place, float T)
@@ -261,26 +268,29 @@ FMoPlayer* FWRNight::OnFoot(const FString& Id, float T, const FVector& Place, fl
 	return P;
 }
 
+/** Sam cannot walk: whoever carried them has put them down, and they are only ever moved on a cut. */
+const TCHAR* FWRNight::Rests(const FString& Id) { return Id == TEXT("sam") ? TEXT("ground_sit") : nullptr; }
+
 /** Everybody who is not in the car, each in their place, looking at you. */
 void FWRNight::Outside(float T, const FString& But)
 {
 	TArray<FString> All = D.Game->GetQueueIds(); All.Append(D.Game->GetLeftIds());
-	for (const FString& Id : All) { if (Id != But) { const FVector A = Waits(Id); Put(Id, T, A, GYaw(A, G(0, 150))); } }
+	for (const FString& Id : All) { if (Id != But) { const FVector A = Waits(Id); Put(Id, T, A, GYaw(A, G(0, 150)), Rests(Id)); } }
 }
 
 /** You, whoever asks, the lit car on one side and the others in the dark on the other: what the choice is about, in one picture. */
 void FWRNight::SeatPicture(float T, bool bKeep)
 {
 	const double Out0 = bTall ? 70. : 0.;
-	const FVector Eye = G(Front + 290., 262. + Out0, 150), Look = G(-60, 306. + Out0, 116);
-	if (bKeep) { Keep(T, Eye, Look, 46.f); } else { Still(T, Eye, Look, 46.f); }
+	const FVector Eye = G(Front + 290., 262. + Out0, 150), Look = G(-60, 320. + Out0, 116);
+	if (bKeep) { Keep(T, Eye, Look, 50.f); } else { Still(T, Eye, Look, 50.f); }
 }
 
 /** Somebody's face from where you stand. */
 void FWRNight::SeatFace(const FString& Id, float T, const FVector& At_, float FOV)
 {
 	const FVector To = (G(10, 60) - At_).GetSafeNormal2D(), R(-To.Y, To.X, 0);
-	const double High = 156.;
+	const double High = Id == TEXT("sam") ? 84. : 156.;
 	Still(T, At_ + To * 186. + R * SeatSide * 66. + FVector(0, 0, High + 5.), At_ + R * SeatSide * -10. + FVector(0, 0, High), FOV);
 }
 
@@ -300,7 +310,7 @@ void FWRNight::SeatPage(const FString& How)
 	for (int32 i = 0; i < In.Num(); ++i) // whoever has just been let in still has to get there
 	{
 		if (!Page.ActWas.Contains(TEXT("in:") + In[i])) { InSeat(In[i], i + 1, 0.f); }
-		else { const FVector A = Waits(In[i]); Put(In[i], 0.f, A, GYaw(A, Mine)); }
+		else { const FVector A = Waits(In[i]); Put(In[i], 0.f, A, GYaw(A, Mine), Rests(In[i])); }
 	}
 	Put(You, 0.f, Mine, GYaw(Mine, Ask));
 	Outside(0.f, How == TEXT("ask") ? Asks : FString());
@@ -309,7 +319,7 @@ void FWRNight::SeatPage(const FString& How)
 	// ---------- what the last answer led to
 	float T = 0.f;
 	const float Said = D.SayLength(0, How == TEXT("ask") ? Page.ActParas : 99);
-	if (Asks.Len() && How == TEXT("ask")) { const FVector A = Waits(Asks); Put(Asks, 0.f, A, GYaw(A, Mine)); }
+	if (Asks.Len() && How == TEXT("ask")) { const FVector A = Waits(Asks); Put(Asks, 0.f, A, GYaw(A, Mine), Rests(Asks)); }
 	for (const FString& Was : Page.ActWas)
 	{
 		const bool bIn = Was.StartsWith(TEXT("in:"));
@@ -317,7 +327,8 @@ void FWRNight::SeatPage(const FString& How)
 		if (bIn)
 		{
 			// past you, to the door. Then their face behind the glass, beside whoever already sits there
-			if (FMoPlayer* P = Put(Id, T, Ask, GYaw(Ask, Mine))) { MoGo(*P, T + 0.35f, { MoFlat(G(-62, 214. + Out0)), MoFlat(Door) }, 95.f); }
+			if (Rests(Id)) { Put(Id, T, Ask, GYaw(Ask, Mine), TEXT("ground_sit")); }
+			else if (FMoPlayer* P = Put(Id, T, Ask, GYaw(Ask, Mine))) { MoGo(*P, T + 0.35f, { MoFlat(G(-62, 214. + Out0)), MoFlat(Door) }, 95.f); }
 			if (FMoPlayer* P = Put(You, T, G(38, 142. + Out0), GYaw(G(38, 142. + Out0), Ask))) { MoFace(*P, T + 0.8f, GYaw(G(38, 142. + Out0), Door)); }
 			SeatPicture(T, false);
 			T += 2.2f;
@@ -333,12 +344,13 @@ void FWRNight::SeatPage(const FString& How)
 		else
 		{
 			// they are told, and you have to look at it. Then the way back
-			FMoPlayer* P = Put(Id, T, Ask, GYaw(Ask, Mine), TEXT("stand_dead"));
+			FMoPlayer* P = Put(Id, T, Ask, GYaw(Ask, Mine), Rests(Id) ? Rests(Id) : TEXT("stand_dead"));
 			Put(You, T, Mine, GYaw(Mine, Ask));
 			SeatFace(Id, T, Ask, 34.f);
 			if (P && Id == TEXT("toby")) { MoFace(*P, T + 0.9f, GYaw(Ask, G(-60, 60))); } // but there is a seat right there
 			T += FMath::Max(2.6f, Said + 0.7f);
-			if (P) { MoPlace(*P, T, MoFlat(Ask), GYaw(Ask, Mine)); MoFace(*P, T + 0.2f, GYaw(Ask, Waits(Id))); MoGo(*P, T + 0.7f, { MoFlat(Waits(Id)) }, 72.f); }
+			if (P && Rests(Id)) { const FVector A = Waits(Id); MoPlace(*P, T, MoFlat(A), GYaw(A, Mine)); }
+			else if (P) { MoPlace(*P, T, MoFlat(Ask), GYaw(Ask, Mine)); MoFace(*P, T + 0.2f, GYaw(Ask, Waits(Id))); MoGo(*P, T + 0.7f, { MoFlat(Waits(Id)) }, 72.f); }
 			SeatPicture(T, false);
 			T += 2.6f;
 		}
@@ -349,12 +361,13 @@ void FWRNight::SeatPage(const FString& How)
 		// the next one comes up to you
 		Outside(T, Asks);
 		const FVector From = FMath::Lerp(Ask, Waits(Asks), 0.8);
-		if (FMoPlayer* P = Put(Asks, T, From, GYaw(From, Ask))) { MoGo(*P, T + 0.05f, { MoFlat(Ask) }, 88.f); MoFace(*P, T + 2.7f, GYaw(Ask, Mine)); }
+		if (Rests(Asks)) { Put(Asks, T, Ask, GYaw(Ask, Mine), TEXT("ground_sit")); }
+		else if (FMoPlayer* P = Put(Asks, T, From, GYaw(From, Ask))) { MoGo(*P, T + 0.05f, { MoFlat(Ask) }, 88.f); MoFace(*P, T + 2.7f, GYaw(Ask, Mine)); }
 		Put(You, T, Mine, GYaw(Mine, Ask));
 		SeatFace(Asks, T, Ask, 40.f);
-		if (Page.ActParas > 0) { S.LateFrom = Page.ActParas; S.LateAt = T + 0.9f; }
+		if (Page.ActWas.Num()) { S.LateFrom = Page.ActParas; S.LateAt = T + 0.9f; }
 		const float All = T + FMath::Max(3.4f, 1.f + D.SayLength(Page.ActParas, Page.Paras.Num() - 1));
-		Put(Asks, All, Ask, GYaw(Ask, Mine));
+		Put(Asks, All, Ask, GYaw(Ask, Mine), Rests(Asks));
 		SeatPicture(All, true);
 		S.Length = All + 2.4f;
 		return;
@@ -362,7 +375,7 @@ void FWRNight::SeatPage(const FString& How)
 
 	// ---------- nobody else gets in. From here on you look at the ones who are staying
 	Outside(T);
-	const FVector Eye = G(18, 168. + Out0, 156), Wide = G(8, 540. + Out0, 118);
+	const FVector Eye = G(18, 168. + Out0, 156), Wide = G(-200, 540. + Out0, 118);
 	const FString First = Left.Contains(Asks) ? Asks : Left.Num() ? Left[0] : FString();
 	if (!Left.Num()) { SeatPicture(T, true); S.Length = T + 3.f; return; }
 	Put(You, T, G(150, 142. + Out0), GYaw(G(150, 142. + Out0), G(20, 540. + Out0)));
@@ -373,7 +386,7 @@ void FWRNight::SeatPage(const FString& How)
 		for (int32 i = 0; i < FMath::Min(3, Left.Num()); ++i)
 		{
 			const FString& Id = Left[(i + FMath::Max(0, Left.IndexOfByKey(First))) % Left.Num()];
-			if (FMoPlayer* P = Put(Id, T, Waits(Id), GYaw(Waits(Id), Eye))) { MoAct(M, *P, T, TEXT("stand_dead"), true, 0.f, 0.8f + 0.1f * i); }
+			if (FMoPlayer* P = Put(Id, T, Waits(Id), GYaw(Waits(Id), Eye))) { MoAct(M, *P, T, Rests(Id) ? Rests(Id) : TEXT("stand_dead"), true, 0.f, 0.8f + 0.1f * i); }
 			SeatFace(Id, T, Waits(Id), 32.f);
 			T += FMath::Max(2.4f, Said / FMath::Min(3, Left.Num()));
 		}
@@ -383,7 +396,7 @@ void FWRNight::SeatPage(const FString& How)
 		SeatFace(First, T, Waits(First), 34.f);
 		T += FMath::Max(2.4f, Said);
 	}
-	Keep(T, Eye, Wide, 58.f);
+	Keep(T, Eye, Wide, 66.f);
 	S.Length = T + (How == TEXT("told") ? 2.2f : 3.f);
 }
 
@@ -404,7 +417,7 @@ void FWRNight::SeatGone()
 	S.After.bCar = true; S.After.CarAt = Car.GetLocation() + Way * 9000. - O; S.After.CarYaw = D.Stages[Stage].CarYaw; S.After.bSeated = true;
 
 	// 0: from behind them. They stand against its lights, and then its lights go
-	if (bWreck) { Still(0.f, G(-30, 1010, 152), G(40, 80, 104), 50.f); }
+	if (bWreck) { Still(0.f, G(-250, 1010, 152), G(-110, 80, 104), 50.f); }
 	else { Still(0.f, G(Front + 330., 420, 150), G(-60, 330, 108), 54.f); }
 	if (!bBack) { MoDrive(S, D.CarRoot, 1.4f, S.Length - 0.05f, Road); }
 	else
@@ -431,6 +444,7 @@ void FWRNight::SeatGone()
 	for (const FString& Id : Left)
 	{
 		const FVector A = Waits(Id), Mid = Base0 + Way * (420. - 105. * n) + Side * (n % 2 ? 78. : -64.), End = Mid + Way * 4000.;
+		if (Rests(Id)) { Put(Id, 0.f, A, GYaw(A, G(0, 100)), TEXT("ground_sit")); continue; }
 		if (FMoPlayer* P = Put(Id, 0.f, A, GYaw(A, G(0, 100)))) { MoFace(*P, 2.4f, GYaw(A, A + Way * 400.)); MoPlace(*P, Walk, MoFlat(Mid), GYaw(Mid, End)); MoGo(*P, Walk + 0.4f + 0.9f * n, { MoFlat(End) }, 78.f + 5.f * (n % 3)); }
 		++n;
 	}
@@ -590,7 +604,7 @@ void FWRNight::BackOutcome(const FString& ChoiceId, const FString& Text)
 		const float Cut = 11.6f; // when they have said that it is all right
 		Dark(Cut);
 		Morning(Cut + 0.1f, Woods(420, 0));
-		if (FMoPlayer* P = D.BorrowPlayer(Id)) { P->Until = Cut; }
+		if (FMoPlayer* P = D.BorrowPlayer(Id)) { P->Until = Cut; MoPlace(*P, Cut + 0.01f, MoFlat(Gone(6000, -400)), 0.f); } // a long way off, also for whoever looks for them there after it
 		if (!bDied)
 		{
 			Prints(Cut, { Woods(262, -6), Gone(1500, -70) }, 0.9f);
@@ -726,7 +740,7 @@ void FWRNight::FoundOutcome(const FString& ChoiceId, const FString& Text)
 	if (FMoPlayer* P = Put(Id, 0.f, There, GYaw(There, Beside), Stays)) { if (bGives && Id != TEXT("sam")) { MoAct(M, *P, 1.4f, TEXT("coats"), true, 0.7f); } }
 	OnFoot(You, 0.f, Beside, GYaw(Beside, There), bGives ? TEXT("coats") : TEXT("stand_dead"));
 	FoundPicture(0.f, false);
-	const float Off = 4.6f;
+	const float Off = FMath::Max(4.6f, 2.2f + D.SayLength(0, 99)); // not before it has all been said
 	InSeat(You, 0, Off);
 	const FVector Way = (W(100, 0) - W(0, 0)).GetSafeNormal2D(), A = Car.GetLocation();
 	MoDrive(S, D.CarRoot, Off, Off + 9.f, { A, A + Way * 500., A + Way * 1300., A + Way * 2600., A + Way * 5000. });

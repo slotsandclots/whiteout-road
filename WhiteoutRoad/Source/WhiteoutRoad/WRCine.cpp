@@ -94,6 +94,7 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 		}
 		Next = BuildEventIntro(PendingEvent);
 		if (Next.IsValid()) { SayDuring(*Next, PendingEvent); }
+		if (ActHow() == TEXT("missed")) { PendingEvent.Reset(); } // there is nothing left to answer
 	}
 	else if (!Game->GetScreen().Act.IsEmpty())
 	{

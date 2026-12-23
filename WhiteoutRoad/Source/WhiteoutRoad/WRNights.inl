@@ -233,6 +233,7 @@ struct FWRNight
 	FMoPlayer* InSeat(const FString& Id, int32 Place, float T);
 	/** Put(), for somebody who sat in the car until then. */
 	FMoPlayer* OnFoot(const FString& Id, float T, const FVector& Place, float Yaw, const TCHAR* Act = nullptr);
+	static const TCHAR* Rests(const FString& Id);
 	void Outside(float T, const FString& But = FString());
 	void SeatPicture(float T, bool bKeep);
 	void SeatFace(const FString& Id, float T, const FVector& At_, float FOV);

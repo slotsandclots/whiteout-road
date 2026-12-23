@@ -134,4 +134,5 @@ void AWRDirector::OnLeadSaid()
 	NextHold = FWRHold();
 	if (TSharedPtr<FWRSequence> Next = BuildEventIntro(PendingEvent); Next.IsValid()) { SayDuring(*Next, PendingEvent); PlaySequence(Next); }
 	else { OnScreenChanged(false); }
+	if (ActHow() == TEXT("missed")) { PendingEvent.Reset(); } // there is nothing left to answer
 }

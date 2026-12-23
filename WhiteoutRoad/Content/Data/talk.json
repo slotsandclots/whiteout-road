@@ -84,6 +84,10 @@
   "n_left/swap": [["You should've thought", 0, 12.0]],
   "n_left/feed": [["There's tracks this morning", 1, 0.9], ["Stop the car", 1, 0.9]],
   "n_left/shut_out": [["Then I'll just stand here", 1, 0.4], ["It's light", 3, 0.9]],
+  "h_walk/lost": [["They're gone", 2, 0.8]],
+  "h_walk/torn": [["Let go.", 0, 0.5], ["No!", 0, 2.2], ["right out of the coat", 1, 1.6], ["It's empty", 1, 1.6]],
+  "x_found/supplies": [["Take this, and keep walking", 0, 0.9]],
+  "x_found/go": [["I thought I could", 0, 0.9]],
   "x_found": [["You came back", 2, 1.4], ["Oh. It's you", 2, 1.4]]
  }
 }

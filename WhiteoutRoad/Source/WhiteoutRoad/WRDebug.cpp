@@ -246,6 +246,7 @@ void AWRDirector::DebugGo(const FString& Where)
 {
 	DebugClear();
 	if (!Game->DebugGo(Where)) { UE_LOG(LogWhiteout, Warning, TEXT("Debug menu: nowhere called '%s'."), *Where); }
+	if (Game->GetScreen().Act == TEXT("h_walk")) { StageEvent(TEXT("h_walk")); return; }
 	OnScreenChanged(true);
 	if (Game->GetScreen().Type == EWRScreenType::Ending) { if (TSharedPtr<FWRSequence> Next = BuildEnding()) { PlaySequence(Next); CardTime = -1.f; CardBlack = 0.f; } }
 	if (Where.StartsWith(TEXT("scavenge"))) { BeginWalk(); if (bWalking && DebugPanel.IsValid()) { ToggleDebug(); } }
@@ -255,6 +256,12 @@ void AWRDirector::DebugEvent(const FString& Id)
 {
 	DebugClear();
 	if (!Game->DebugEvent(Id)) { UE_LOG(LogWhiteout, Warning, TEXT("Debug menu: no event '%s' in this run."), *Id); OnScreenChanged(true); return; }
+	StageEvent(Id);
+}
+
+/** The event on the page is acted, wherever the menu jumped from. */
+void AWRDirector::StageEvent(const FString& Id)
+{
 	PendingEvent = Id;
 	LastDay = Game->GetDay(); LastPhase = Game->GetPhase(); // no DAY or NIGHT card in between
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); } // the moment is staged round it
