@@ -162,6 +162,14 @@ def shut(F, name, h, open=0, id=None):
     """Puts a door into its hole; open in degrees, inwards."""
     a = math.radians(F.yaw); u, d = h[0] + 2.8, -4.5; place(name, (F.o[0] + u * math.cos(a) - d * math.sin(a), F.o[1] + u * math.sin(a) + d * math.cos(a), h[2]), F.yaw - open, id)
 
+def double(F, name, h, tint, **k):
+    """Two leaves, hinged at both sides: <name>L (`front_door`) and <name>R (`front_door_2`)."""
+    w = (h[1] - h[0]) / 2
+    for i, n in enumerate('LR'):
+        q = door(name + n, w + 1.4, h[3], tint, **k)
+        if i: q.bm.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
+        a = math.radians(F.yaw); u, d = (h[0] + 2.8, h[1] - 2.8)[i], -4.5; place(name + n, (F.o[0] + u * math.cos(a) - d * math.sin(a), F.o[1] + u * math.sin(a) + d * math.cos(a), h[2]), F.yaw, ('front_door', 'front_door_2')[i])
+
 # ---- roofs
 def gableroof(m, x0, x1, y0, y1, H, pitch, ridge='x', over=32, rake=24, mat='Asphalt', tint=(1, 1, 1), trim=(.72, .72, .69), t=9):
     """A roof over the walls x0..x1, y0..y1 whose tops are at H. Returns its two slopes as corner points (eave, eave, ridge, ridge) for the snow."""

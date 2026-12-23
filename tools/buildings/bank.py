@@ -3,7 +3,7 @@ python bank.py look front,near,road,side [full] [lit]"""
 from shops import *
 NAME = 'bank'; GLOWS = SHINE; STONE = (1.75, 1.68, 1.5)
 def build():
-    m, s, dk, lt, F, u = shop('Bank', 400, 1100, 520, (-75, 75, 240), [(-330, -200, 110, 330), (200, 330, 110, 330)], wall='Cast', tint=STONE, trim=(.07, .10, .08), sill='stone', teeth=False, seed=8, double=True, step=60)
+    m, s, dk, lt, F, u = shop('Bank', 400, 1100, 520, (-75, 75, 240), [(-330, -200, 110, 330), (200, 330, 110, 330)], wall='Cast', tint=STONE, trim=(.07, .10, .08), sill='stone', teeth=False, seed=8, twin=True)
     m.at(); m.box((-T - 70, -210, 372), (-T, 210, 440), 'Cast', STONE, 2); m.box((-T - 80, -222, 440), (4, 222, 456), 'Cast', STONE, 2); m.extrude([(-222, 456), (222, 456), (0, 540)], 0, -T - 76, 2, 'Cast', STONE); m.box((-T - 73, -170, 384), (-T - 69, 170, 430), 'Cast', (1.45, 1.4, 1.25), 1)      # the field for carved letters
     for y in (-160, 160):
         m.at((-T - 38, y, 0)); m.box((-30, -30, -44), (30, 30, 12), 'Cast', STONE, 2); m.box((-29, -29, 354), (29, 29, 372), 'Cast', STONE, 2); n = 60
@@ -13,6 +13,7 @@ def build():
     # the night deposit box in the wall
     m.box((u(120), 0, 96), (u(166), 6, 150), 'Steel', (.8, .8, .8), 1.5); m.box((u(126), 6, 122), (u(160), 9, 142), 'Steel', (.6, .6, .6), 1); lampshade(m, (-T, 0, 332), 180, (.05, .07, .06), arm=24)
     s.at(); [blanket(s, q, 18, 5) for q in ([(-T - 78, -224, 456), (-T - 78, 0, 541), (4, 0, 541), (4, -224, 456)], [(-T - 78, 0, 541), (-T - 78, 224, 456), (4, 224, 456), (4, 0, 541)])]; s.at((-T, 0, 486), (0, 0, 90)); ridge(s, 226, 398, 0, 13, 0, 8, 2); ridge(s, -398, -226, 0, 13, 0, 8, 3)
+OUT = (-T, -414, 1114, 414)
 LAMPS = [{'at': (-T - 30, 0, 312), 'w': 22, 'size': 4}] + [{'at': (-T - 50, y, 190), 'w': 6, 'size': 60, 'lit': True} for y in (-265, 265)]
 SHOTS = {**views(400, 480), 'near': ((-520, -300, 150), (0, 30, 220), 70, 1.2)}
 run(globals())

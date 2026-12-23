@@ -15,6 +15,7 @@ def build():
             for sgn in (1, -1): zz = [(-20 + (e - i * 16) * 1.16) if sgn > 0 else (170 - (e - i * 16) * 1.16) for e in (lo, hi)]; g.tube([(*q(lo / d_), zz[0]), (*q(hi / d_), zz[1])], .28, 'Rust', ZINC, 3)
     for x in (300, 520): g.at((x, 420, -14)); g.box((-45, -40, 0), (45, 40, 62), 'Pine', (.45, .38, .30), 1, 1, along=0); g.box((-14, 40, 4), (14, 41, 46), 'Plain', DARK, 0); g.box((-52, -48, 62), (52, 48, 67), 'Asphalt', bevel=1); gs.at((x, 420, 53)); ridge(gs, -50, 50, -46, 46, 0, 18, x)
     g.at(); gs.at(); drifts(gs, (x0, y0 + 6, x1, y1), 26, 90, 5, floor=-20, z=-14); gs.at(); place('Vet_Run'); place('Vet_RunSnow')
+OUT = (-T, -344, 914, 344)
 LAMPS = [{'at': (-T - 44, y, 300), 'w': 10, 'size': 4} for y in (-6, 216)] + [{'at': (-T - 50, 80, 150), 'w': 7, 'size': 80, 'lit': True}]
 SHOTS = {**views(330, 336), 'side': ((-500, 1050, 160), (300, 400, 130), 58, 1.4)}
 run(globals())
