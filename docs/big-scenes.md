@@ -48,6 +48,13 @@ Nothing in the picture changes the rules. A page without `Act` is shown as befor
 - The others the Sleeper has (`Others`) are small, far off and never mentioned.
 - When a scene has to wait for its lines, use `SayLength`, not a fixed time.
 
+## How people walk and turn
+`WRSteps.inl` looks at the whole way of everybody in a scene and gives every step a place on the ground. `PoseFeet` (`WRPoseAnim.cpp`) puts the legs there, so a foot that stands does not slide. In a turn the head goes first, then the shoulders; the hips wait for the feet. `MoGo` and `MoFace` are used as before: a turn takes at least a second for 140 degrees, corners are cut a little, and nobody walks on sideways. Kneeling, sitting and running keep their own feet.
+
+The walk of the called, and the walk in the films, are those of recorded people (`tools/anim/record_walk.py`). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. It may be in a game that is sold, but may not be sold by itself.
+
+F8, "How people move in the acted scenes", turns both down to nothing.
+
 ## Bare feet and boots
 Our own models, made by `tools/film/feet.py` and `tools/film/boots.py`, brought into Unreal with `tools/film/import_feet.py`. Until that is done the walker keeps the boots on and the pair in the snow is made of simple shapes.
 
