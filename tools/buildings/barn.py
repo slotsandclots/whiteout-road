@@ -34,7 +34,7 @@ def build():
     # doors on a rail, the right one shut, the left one open; hay door; hoist beam; trim
     m.box((-16, -420, 344), (-10, 420, 352), 'Rust', IRON, .6); d = Model('Barn_Door'); W_ = 182
     for i in range(8): d.box((i * W_ / 8, -2, 4), ((i + 1) * W_ / 8 - .8, 1, 338), 'Clap', tone(PAINT, r, .12), .5, 1, along=2)
-    TR = (.62, .60, .53); [d.box((0, -5, z), (W_ - .8, -2, z + 17), 'Clap', TR, .6, 1, along=0) for z in (6, 160, 320)]; [d.box((x, -5, 6), (x + 15, -2, 337), 'Clap', TR, .6, 1, along=2) for x in (0, W_ - 16)]; [d.tube([(12, -3.6, a), (W_ - 12, -3.6, b)], 6, 'Clap', TR, 4) for a, b in ((24, 160), (178, 320))]; [d.box((x, -6, 318), (x + 6, 1, 356), 'Rust', IRON, .6) for x in (30, 146)]
+    TR = (.62, .60, .53); [d.box((0, 1, z), (W_ - .8, 4, z + 17), 'Clap', TR, .6, 1, along=0) for z in (6, 160, 320)]; [d.box((x, 1, 6), (x + 15, 4, 337), 'Clap', TR, .6, 1, along=2) for x in (0, W_ - 16)]; [d.tube([(12, 2.4, a), (W_ - 12, 2.4, b)], 6, 'Clap', TR, 4) for a, b in ((24, 160), (178, 320))]; [d.box((x, 1, 318), (x + 6, 5.6, 356), 'Rust', IRON, .6) for x in (30, 146)]
     place('Barn_Door', (-13, 0, 0), 90, 'front_door_2'); place('Barn_Door', (-13, -182 - 175, 0), 90, 'front_door')      # slide along y: shut at y = -182
     [m.box((-4, a, z0), (-1, b, z1), 'Clap', TR, .6, 1, along=2) for a, b, z0, z1 in ((-192, -180, -20, 342), (180, 192, -20, 342), (-82, -70, 512, 700), (70, 82, 512, 700), (W0 - 2, W0 + 14, -26, H - 10), (W1 - 14, W1 + 2, -26, H - 10))]; [m.box((-4, a, z0), (-1, b, z1), 'Clap', TR, .6, 1, along=1) for a, b, z0, z1 in ((-82, 82, 700, 714), (-82, 82, 508, 520))]
     m.at((-3, -70, 520), (0, 0, 205)); [m.box((i * 17.4, -1.2, 0), (i * 17.4 + 17, 1.2, 168), 'Clap', tone(PAINT, r, .12), .4, 1, along=2) for i in range(8)]; m.at(); m.box((-120, -9, 772), (60, 9, 794), 'Pine', BEAM, 1.5, 1, along=0); m.tube([(-104, 0, 772), (-104, 0, 610)], 1.4, 'Wool', (.4, .33, .22), 6); m.box((-112, -4, 744), (-96, 4, 772), 'Rust', IRON, 2)
@@ -44,7 +44,7 @@ def build():
     lampshade(m, (-1, 262, 400), 180, (.05, .06, .055), arm=30)
     drifts(s, (0, W0, L, W1), 80, 260, 5, clear=[(-90, -20, 260)], lee=(0, 1), step=24, z=-14); s.at(); [place(q) for q in ('Barn_Shell', 'Barn_Snow')]
 GROUND = -14; OUT = (0, W0, L, W1)
-LAMPS = [{'at': (-34, 262, 380), 'w': 24, 'size': 4}, {'at': (330, 0, 285), 'w': 40, 'size': 6}]
+LAMPS = [{'at': (-34, 262, 380), 'w': 24, 'size': 4}, {'at': (330, 0, 285), 'w': 150, 'size': 6}]
 SHOTS = {'front': ((-1500, -900, 170), (200, 0, 400), 60, 1.4), 'near': ((-620, -150, 160), (200, 10, 260), 70, 1.3), 'side': ((-900, 1900, 170), (600, 300, 380), 56, 1.6), 'road': ((-3600, -1400, 200), (300, 0, 420), 38, 1.6)}
 def CLEARING(x, y): return abs(y) < 1900 and x < 2300
 TREES = [(2500, -800), (2600, 200), (2500, 1100)]

@@ -16,10 +16,10 @@ def row(name, twelve):
     A = [(-T - 34, W0 - 16, H + 38), (-T - 34, W1 + 16, H + 38), (L + 6, W1 + 16, H - 14), (L + 6, W0 - 16, H - 14)]; m.at(); m.add(A + [(p[0], p[1], p[2] + 6) for p in A], [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [0, 3, 7, 4], [1, 2, 6, 5], [2, 3, 7, 6]], 'Corrugate', (.40, .42, .42), shift=(0, 0)); blanket(s, [(p[0], p[1], p[2] + 6) for p in A], 24, 9 if twelve else 4, cell=22); icicles(s, (-T - 35, W0, H + 38), (-T - 35, W1, H + 38), 6, longest=34, gap=.5)
     m.at(); m.box((-T - 70, W0 - 10, -40), (4, W1 + 10, -2), 'Cast', (.8, .8, .78), 2); s.at(); drifts(s, (-T, W0, L - T, W1), 50, 170, 7 if twelve else 23, clear=[(-T - 60, 0, 230)] if twelve else [], lee=(0, 1), step=24, z=-14, floor=-24); s.at()
 def build():
-    row('Storage_Row', True); row('Storage_RowB', False); [place(q) for q in ('Storage_Row', 'Storage_RowSnow')]; [place(q, (-1900, 640, 0), 180) for q in ('Storage_RowB', 'Storage_RowBSnow')]
+    row('Storage_Row', True); row('Storage_RowB', False); [place(q) for q in ('Storage_Row', 'Storage_RowSnow')]; [place(q, (-1900, W0 + W1, 0), 180) for q in ('Storage_RowB', 'Storage_RowBSnow')]
     k = Model('Storage_Unit12'); w = PITCH_ / 2 - 5
     for y in (-w, w): k.add([(0, y, 0), (596, y, 0), (596, y, 262), (0, y, 262)], [[0, 1, 2, 3]], 'Corrugate', (.62, .63, .60))
-    k.add([(596, -w, 0), (596, w, 0), (596, w, 262), (596, -w, 262)], [[0, 1, 2, 3]], 'Corrugate', (.62, .63, .60)); k.add([(-T, -w, 0), (596, -w, 0), (596, w, 0), (-T, w, 0)], [[0, 1, 2, 3]], 'Cast', (.9, .9, .88)); k.add([(0, -w, 262), (596, -w, 262), (596, w, 262), (0, w, 262)], [[0, 1, 2, 3]], 'Pine', (.4, .37, .33)); k.tube([(240, 0, 262), (240, 0, 212)], .6, 'Plain', DARK, 6); k.ball((240, 0, 206), (4, 4, 5.4), 'BulbWarm', seg=14, rings=10)
+    k.add([(596, -w, 0), (596, w, 0), (596, w, 262), (596, -w, 262)], [[0, 1, 2, 3]], 'Corrugate', (.62, .63, .60)); k.add([(-T, -w, .5), (596, -w, .5), (596, w, .5), (-T, w, .5)], [[0, 1, 2, 3]], 'Cast', (.9, .9, .88)); k.add([(0, -w, 262), (596, -w, 262), (596, w, 262), (0, w, 262)], [[0, 1, 2, 3]], 'Pine', (.4, .37, .33)); k.tube([(240, 0, 262), (240, 0, 212)], .6, 'Plain', DARK, 6); k.ball((240, 0, 206), (4, 4, 5.4), 'BulbWarm', seg=14, rings=10)
     r = random.Random(12)      # boots, lined up
     b = Model('Storage_Boot'); b.lathe([[4.9, 7], [5.2, 14], [5.6, 24], [5.6, 25], [4.8, 25], [4.6, 12]], 'Wool', (.20, .13, .09), 12, cap=False); b.at((-6, 0, 4.4)); b.ball((0, 0, 0), (12.5, 4.9, 6), 'Wool', (.20, .13, .09), 14, 8); b.at(); b.box((-19, -5, -1), (6, 5, 1.6), 'Plain', DARK, 1)
     for i in range(9):
@@ -35,7 +35,7 @@ def build():
 GROUND = -14
 def track(x, y): return (6 + 2 * n3(x, y, 9, 60)) * sum(math.exp(-((x - k + 20 * math.sin(y / 420)) / 15) ** 4) for k in (-860, -700))
 OUT = (-T, W0, L - T, W1)
-LAMPS = [{'at': (240, 0, 196), 'w': 26, 'size': 5}, {'at': (-T - 60, -900, 330), 'w': 0.01, 'size': 5}]
+LAMPS = [{'at': (240, 0, 196), 'w': 26, 'size': 5}]
 SHOTS = {'front': ((-880, -760, 160), (0, 120, 130), 60, 1.2), 'near': ((-430, -120, 150), (100, 10, 90), 62, 1.3), 'road': ((-800, -3300, 260), (-500, 0, 120), 56, 1.4)}
 def CLEARING(x, y): return x < 700 and y > W0 - 400
 TREES = [(900, -900), (900, 0), (900, 800), (1000, 1500)]

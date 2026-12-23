@@ -18,6 +18,10 @@ def n3(x, y, z=0, s=1.0): return mn.noise(Vector((x / s, y / s, z)))
 def ss(a, b, x): t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
 def tone(c, r, k=.08): f = 1 + r.uniform(-k, k); return tuple(min(1, q * f) for q in c)
 
+PALE = {'Cast': 2, 'Bricks': 2.9}      # textures.py paints these brighter, so that a tint can lighten them: 1 is still the plain stone
+_add = Model.add
+def _pale(s, V, F, mat, tint=(1, 1, 1), *a, **k): f = PALE.get(mat, 1); return _add(s, V, F, mat, tuple(min(1, c / f) for c in tint), *a, **k)
+Model.add = _pale
 class Face:
     """One wall. gable: how much higher its middle is than its ends. slope: how much higher its right end is. holes: [u0, u1, z0, z1]."""
     def __init__(s, o, yaw, W, H, gable=0, slope=0, holes=(), z0=0): s.o, s.yaw, s.W, s.H, s.gable, s.slope, s.holes, s.z0 = o, yaw, W, H, gable, slope, list(holes), z0
@@ -143,7 +147,7 @@ def behind(F, dark, lit, h, glow='WarmPane', curtain=(.30, .24, .17), drawn=.30,
         if blind: n = int((z1 - blind) / 3.2); [m.box((u0, d - 1, blind + i * 3.2), (u1, d + 1, blind + i * 3.2 + 2.2), 'Plain', (.34, .32, .27), 0) for i in range(n)]
 
 def doorframe(F, m, h, trim=(.72, .72, .69), casing=10, mat='Clap', step=True):
-    F.on(m); u0, u1, z0, z1 = h; frame(m, u0, u1, z0, z1, -T, .5, 2.5, mat, trim, bottom=False)
+    F.on(m); u0, u1, z0, z1 = h; frame(m, u0, u1, z0, z1, -T, .5, 2.5, mat, trim, bottom=False); frame(m, u0, u1, z0, z1, -1.9, .5, 4.6, mat, trim, bottom=False)      # the second covers the gap round the leaf
     if casing: frame(m, u0, u1, z0, z1, -.5, 3.2, -casing, mat, trim, bottom=False); m.box((u0 - casing - 3, 0, z1 + casing), (u1 + casing + 3, 5.5, z1 + casing + 3), mat, trim, .5, 1)
     m.box((u0, -T, z0 - 3), (u1, 4, z0 + 1.2), 'Wood', (1, 1, 1), .5, 1)
 def door(name, w, h, tint, light=None, mat='Clap', metal=False, knob=1, panels=2, broken=False):
@@ -166,7 +170,7 @@ def double(F, name, h, tint, **k):
     """Two leaves, hinged at both sides: <name>L (`front_door`) and <name>R (`front_door_2`)."""
     w = (h[1] - h[0]) / 2
     for i, n in enumerate('LR'):
-        q = door(name + n, w + 1.4, h[3], tint, **k)
+        q = door(name + n, w + 2.5, h[3], tint, **k)
         if i: q.bm.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
         a = math.radians(F.yaw); u, d = (h[0] + 2.8, h[1] - 2.8)[i], -4.5; place(name + n, (F.o[0] + u * math.cos(a) - d * math.sin(a), F.o[1] + u * math.sin(a) + d * math.cos(a), h[2]), F.yaw, ('front_door', 'front_door_2')[i])
 

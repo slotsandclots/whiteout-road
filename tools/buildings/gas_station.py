@@ -96,9 +96,9 @@ def build():
     for a, b in (((CX0 - 1.5, -CY - 5, CH + 8), (CX0 + 2, CY + 5, CH + 30)), ((CX1 - 2, -CY - 5, CH + 8), (CX1 + 1.5, CY + 5, CH + 30)), ((CX0, -CY - 5.5, CH + 8), (CX1, -CY - 2, CH + 30)), ((CX0, CY + 2, CH + 8), (CX1, CY + 5.5, CH + 30))): c.box(a, b, 'Rust', RED, .5)
     mid = (CX0 + CX1) / 2
     for y in (-330, 330): c.box((mid - 13, y - 13, -10), (mid + 13, y + 13, CH), 'Rust', (.60, .60, .56), 2, along=2); c.box((mid - 17, y - 17, -8), (mid + 17, y + 17, 90), 'Rust', (.55, .40, .06), 2)
-    c.box((mid - 62, -400, -14), (mid + 62, 400, 6), 'Cast', (.9, .9, .88), 4)
+    lt.at(); c.box((mid - 62, -400, -14), (mid + 62, 400, 6), 'Cast', (.9, .9, .88), 4)
     for x in (mid - 160, mid + 160):
-        for i, y in enumerate((-250, 0, 250)): c.box((x - 16, y - 70, CH - 9), (x + 16, y + 70, CH - 1), 'Rust', STEEL, 1); [lt.at() or lt.box((x + q - 2, y - 64, CH - 11), (x + q + 2, y + 64, CH - 9), 'TubeCold', bevel=.8) for q in (-7, 7) if (x > mid and i != 1)]
+        for i, y in enumerate((-250, 0, 250)): c.box((x - 16, y - 70, CH - 9), (x + 16, y + 70, CH - 1), 'Rust', STEEL, 1); [lt.box((x + q - 2, y - 64, CH - 11), (x + q + 2, y + 64, CH - 9), 'TubeCold', bevel=.8) for q in (-7, 7) if (x > mid and i != 1)]
     for y in (-400, 400): c.tube([(mid - 50, y, 4), (mid - 50, y, 82), (mid + 50, y, 82), (mid + 50, y, 4)], 5, 'Rust', (.55, .40, .06), 10)
     pump(); [place('Gas_Pump', (mid, y, 6), 0, 'pump%d' % (i + 1)) for i, y in enumerate((-225, -80, 80, 225))]
     c.at((mid, 0, 6)); c.box((-22, -16, 0), (22, 16, 78), 'Rust', (.14, .16, .15), 3); c.box((-19, -13, 60), (-23, 13, 72), 'Plain', (.01, .01, .01), .5); c.at()

@@ -1,9 +1,9 @@
 """Sheriff's office, room `sheriff` (`s_cells`): brick, a stone door case, small barred windows of the cells at the side.
 python sheriff.py look front,near,road,side [full] [lit]"""
 from shops import *
-NAME = 'sheriff'; GLOWS = {**SHINE, 'GlobeBlue': ((.10, .25, 1.0), 5.0)}
+NAME = 'sheriff'; GLOWS = {**SHINE, 'GlobeBlue': ((.03, .12, 1.0), .7)}
 def build():
-    m, s, dk, lt, F, u = shop('Sheriff', 350, 900, 380, (-55, 55, 214), [(-280, -130, 88, 226), (130, 280, 88, 226)], tint=(.95, .86, .74), trim=(.09, .11, .15), sill='stone', board=(-190, 190, 286, 340), seed=15)
+    m, s, dk, lt, F, u = shop('Sheriff', 350, 900, 380, (-55, 55, 214), [(-280, -130, 88, 226), (130, 280, 88, 226)], tint=(.95, .86, .74), trim=(.09, .11, .15), sill='stone', board=(-190, 190, 286, 340), seed=15, blind=168)
     F.on(m); [m.box((u(a), 0, -14), (u(b), 9, 236), 'Cast', (1.5, 1.45, 1.3), 1.5) for a, b in ((-88, -64), (64, 88))]; m.box((u(-96), 0, 236), (u(96), 13, 262), 'Cast', (1.5, 1.45, 1.3), 2)
     m.at()      # two globes on iron arms, an aerial
     for y in (-76, 76): m.tube(curve([(-T - 9, y, 176), (-T - 34, y, 172), (-T - 34, y, 188)], 4), 1.5, 'Rust', IRON, 8); m.ball((-T - 34, y, 202), 12, 'GlobeBlue', seg=18, rings=12)

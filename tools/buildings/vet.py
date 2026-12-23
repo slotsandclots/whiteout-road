@@ -3,7 +3,10 @@ python vet.py look front,near,road,side [full] [lit]"""
 from shops import *
 NAME = 'vet'; GLOWS = SHINE
 def build():
-    m, s, dk, lt, F, u = shop('Vet', 330, 900, 336, (-240, -145, 208), [(-70, 60, 92, 210), (150, 280, 92, 210)], wall='Clap', tint=(.70, .72, .70), trim=(.07, .19, .20), board=(-80, 290, 246, 306), seed=12, sill=None)
+    m, s, dk, lt, F, u = shop('Vet', 330, 900, 336, (-240, -145, 208), [(-70, 60, 92, 210), (150, 280, 92, 210)], wall='Clap', tint=(.70, .72, .70), trim=(.07, .19, .20), board=(-80, 290, 246, 306), seed=12, sill=None, curtain=(.20, .30, .28))
+    F.on(lt)      # cages stand before the windows
+    for a in (-70, 150):
+        for i in range(3): y = a + 4 + i * 42; lt.box((u(y), -T - 8, 86), (u(y + 38), -T - 7, 90), 'Plain', DARK, 0); [lt.box((u(y + 1 + 6 * j), -T - 8, 90), (u(y + 1.8 + 6 * j), -T - 7, 130), 'Plain', DARK, 0) for j in range(7)]; lt.box((u(y), -T - 8, 128), (u(y + 38), -T - 7, 131), 'Plain', DARK, 0); lt.ball((u(y + 14 + 5 * i), -T - 8.6, 98), (12, .4, 9), 'Plain', DARK, 12, 8); lt.ball((u(y + 25 - 3 * i), -T - 8.8, 111), (6, .4, 6), 'Plain', DARK, 12, 8)
     m.at(); g = Model('Vet_Run'); gs = Model('Vet_RunSnow'); y0, y1, x0, x1 = 350, 640, 120, 760
     for a, b in (((x0, y0), (x0, y1)), ((x0, y1), (x1, y1)), ((x1, y1), (x1, y0))):
         n = max(2, round(math.dist(a, b) / 160)); d_ = math.dist(a, b); q = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)

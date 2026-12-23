@@ -2,11 +2,11 @@
 from bkit import *
 from pharmacy_front import corbels, awning
 SHINE = {'ColdPane': ((.62, .80, 1.0), .5), 'WarmPane': ((1.0, .33, .07), .42), 'BulbWarm': ((1.0, .66, .32), 14.0)}
-def shop(name, half, L, H, door_, windows, wall='Bricks', tint=(1, 1, 1), trim=(.10, .17, .14), up=0, glow='WarmPane', board=None, teeth=True, awn=None, seed=1, sill='panels', upper=(), glass_door=True, metal=False, pave=True, twin=False):
+def shop(name, half, L, H, door_, windows, wall='Bricks', tint=(1, 1, 1), trim=(.10, .17, .14), up=0, glow='WarmPane', board=None, teeth=True, awn=None, seed=1, sill='panels', upper=(), glass_door=True, metal=False, pave=False, twin=False, blind=None, curtain=None):
     """half: half the room's width; L: its depth; H: the wall's height over the floor, all outside sizes follow. door_ (y0, y1, top), windows [(y0, y1, z0, z1)], upper: windows of the floor above.
     Returns the models and faces, so that the caller can add to them, and the corners of the building."""
     m, s, dk, lt = (Model(name + k) for k in ('_Shell', '_Snow', '_Dark', '_Lit')); W0, W1, X = -half - T, half + T, L + T; W = W1 - W0; u = lambda y: y - W0; r = random.Random(seed)
-    front = Face((-T, W0), 90, W, H, holes=[(u(door_[0]), u(door_[1]), 0, door_[2])] + [(u(a), u(b), c, d) for a, b, c, d in (*windows, *upper)], z0=-30); left = Face((X, W0), 180, L + 2 * T, H, holes=[(L * .3, L * .3 + 90, 150, 230)], z0=-30); right = Face((-T, W1), 0, L + 2 * T, H, holes=[(L * .6, L * .6 + 90, 150, 230)], z0=-30); back = Face((X, W1), 270, W, H, holes=[(W * .6, W * .6 + 96, 0, 208)], z0=-30)
+    front = Face((-T, W0), 90, W, H + 24, holes=[(u(door_[0]), u(door_[1]), 0, door_[2])] + [(u(a), u(b), c, d) for a, b, c, d in (*windows, *upper)], z0=-30); left = Face((X, W0), 180, L + 2 * T, H + 24, holes=[(L * .3, L * .3 + 90, 150, 230)], z0=-30); right = Face((-T, W1), 0, L + 2 * T, H + 24, holes=[(L * .6, L * .6 + 90, 150, 230)], z0=-30); back = Face((X, W1), 270, W, H + 24, holes=[(W * .6, W * .6 + 96, 0, 208)], z0=-30)
     for F in (front, left, right, back): (flatwall if wall in ('Bricks', 'Cast', 'Corrugate') else clapboards)(F, m, wall, tint) if wall != 'Clap' else clapboards(F, m, tint, seed)
     flatroof(m, -T + .5, X - .5, W0 + .5, W1 - .5, H - 36, 36 + 24, mat='Bricks' if wall == 'Clap' else wall, tint=tint if wall != 'Clap' else (.8, .8, .8), cap=(.7, .69, .64), capmat='Cast'); m.at(); top = H + 24
     if teeth: corbels(m, W0, W1, H - 2, tint) if wall == 'Bricks' else m.box((-T - 12, W0 - 6, H - 6), (0, W1 + 6, H + 14), 'Clap', trim, 2, 1, along=1)
@@ -19,7 +19,7 @@ def shop(name, half, L, H, door_, windows, wall='Bricks', tint=(1, 1, 1), trim=(
         if sill == 'panels' and h[2] > 30:
             m.box((h[0] - 10, 0, -8), (h[1] + 10, 4, h[2] - 3), 'Clap', trim, .5, 1, along=0); q = max(2, int((h[1] - h[0]) / 75)); w_ = (h[1] - h[0]) / q; [m.box((h[0] + j * w_ + 6, 3, 8), (h[0] + (j + 1) * w_ - 6, 6, h[2] - 11), 'Clap', tuple(1.3 * c for c in trim), 1.2, 1, along=0) for j in range(q)]
         elif sill == 'stone': m.box((h[0] - 8, 0, h[2] - 14), (h[1] + 8, 9, h[2] - 2), 'Cast', (.85, .83, .76), 1.2)
-        shopwindow(front, m, h, max(0, int((h[1] - h[0]) / 170)), metal=trim, transom=h[3] - 36 if h[3] - h[2] > 140 else None); behind(front, dk, lt, h, glow, curtain=None)
+        shopwindow(front, m, h, max(0, int((h[1] - h[0]) / 170)), metal=trim, transom=h[3] - 36 if h[3] - h[2] > 140 else None); behind(front, dk, lt, h, glow, curtain=curtain, drawn=.16, blind=blind)
         s.at((-T, 0, h[2]), (0, 0, 90)); ridge(s, h[0] + W0, h[1] + W0, 0, 6, 0, 5, i + seed)
     for i, h in enumerate(front.holes[1 + len(windows):]): window(front, m, h, s, (2, 2), trim, seed=i + seed, casing=0, broken=((0, 1),) if (i + seed) % 4 == 0 else ()); front.on(m); m.box((h[0] - 8, 0, h[3]), (h[1] + 8, 5, h[3] + 16), 'Cast', (.85, .83, .76), 1); m.box((h[0] - 8, 0, h[2] - 10), (h[1] + 8, 8, h[2]), 'Cast', (.85, .83, .76), 1); behind(front, dk, lt if (i + seed) % 3 == 0 else None, h, curtain=(.32, .26, .2)); (i + seed) % 3 == 0 or (front.on(lt), lt.add([(h[0] - 5, -T - 8, h[2] - 5), (h[1] + 5, -T - 8, h[2] - 5), (h[1] + 5, -T - 8, h[3] + 5), (h[0] - 5, -T - 8, h[3] + 5)], [[0, 1, 2, 3]], 'Plain', (.005, .005, .006)))
     for F in (left, right):

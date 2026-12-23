@@ -28,8 +28,9 @@ def build():
     for i in range(N + 1): m.box((RX - e + 6, W1 + i * RW - 6 + (20 if i == 0 else 0), -10), (RX - e + 17, W1 + i * RW + 6 + (20 if i == 0 else 0), H - 8), 'Clap', TRIM, 1, 1, along=2)
     m.box((RX - e + 4, W1, H - 10), (RX - e + 19, Y1 + 30, H + 6), 'Clap', TRIM, 1, 1, along=1)
     Q = gableroof(m, RX, RX + RL, W1 + 1, Y1, H + 6, .30, 'y', over=e, rake=30, trim=TEAL); Q2 = gableroof(m, -T, L - T, W0, W1 + 20, H + 6, .30, 'y', over=60, rake=30, trim=TEAL)
-    for q_, k in zip(Q + Q2, (3, 9, 5, 11)): q_ = [q_[0], q_[1], q_[2], q_[3]]; blanket(s, q_, 28, k, hang=9, cell=17)
-    for q_, k, l in ((Q[0], 2, 60), (Q2[0], 6, 46)): icicles(s, (q_[0].x, q_[0].y + 4, q_[0].z - 8), (q_[1].x, q_[1].y - 4, q_[1].z - 8), k, longest=l)
+    CP = (Q2[0][0].x + T + 32) / (Q2[0][0].x - Q2[0][3].x)      # no snow on the office's eave where the carport covers it
+    for q_, k in zip(Q + Q2, (3, 9, 5, 11)): q_ = list(q_) if q_ is not Q2[0] else [q_[0].lerp(q_[3], CP), q_[1].lerp(q_[2], CP), q_[2], q_[3]]; blanket(s, q_, 28, k, hang=9, cell=17)
+    for q_, k, l in ((Q[0], 2, 60),): icicles(s, (q_[0].x, q_[0].y + 4, q_[0].z - 8), (q_[1].x, q_[1].y - 4, q_[1].z - 8), k, longest=l)
     cz = H + 14; m.box((-T - 560, -270, cz), (-T - 40, 280, cz + 26), 'Rust', TEAL, 1.5); m.box((-T - 556, -266, cz - 2), (-T - 44, 276, cz + 1), 'Pine', (.66, .60, .50), .4); [m.box((-T - 520, y - 24, -20), (-T - 480, y + 24, 80), 'Cast', (.95, .90, .82), 2) and m.box((-T - 509, y - 9, 80), (-T - 491, y + 9, cz), 'Clap', TRIM, 1, 1, along=2) for y in (-225, 235)]
     s.at(); snowsheet(s, lambda a, b: (lambda x, y: (x, y, cz + 24 + (26 + 8 * n3(x, y, 3, 170) + 3 * n3(x, y, 4, 40)) * math.sqrt(max(0, 1 - (1 - min(1, min(x + T + 568, -T - 34 - x, y + 278, 288 - y) / 24)) ** 2)) - 1))(-T - 568 + 534 * a, -278 + 566 * b), 42, 44); icicles(s, (-T - 561, -268, cz), (-T - 561, 278, cz), 7, longest=54); lampshade(m, (-T, -92, 236), 180, (.05, .06, .055), arm=18)
     # neon in the office window: a word is the signs thread's, here only a red line round it; ice machine and a broom by the door

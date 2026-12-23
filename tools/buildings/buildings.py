@@ -3,7 +3,7 @@ python buildings.py [name ...]     writes <work>/export/buildings/ (FBX, texture
 import sys, os, json, runpy, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'rooms')]
 import kit
-ALL = ['house', 'house_moved', 'gas_station', 'pharmacy_front', 'motel', 'garage', 'depot', 'library', 'hardware', 'clinic', 'farmhouse', 'chapel', 'sawmill', 'lodge', 'cottage', 'boatshed', 'school_gym', 'rink', 'winch_hut']
+ALL = ['house', 'house_moved', 'gas_station', 'pharmacy_front', 'motel', 'garage', 'depot', 'library', 'hardware', 'clinic', 'farmhouse', 'chapel', 'sawmill', 'lodge', 'cottage', 'boatshed', 'school_gym', 'rink', 'winch_hut', 'laundromat', 'pawn', 'bank', 'market', 'vet', 'sheriff', 'storage', 'radio_hut', 'greenhouse', 'nursing_home', 'barn']
 GLOW, SCENE, ACTED, LIST = {}, False, (), {}
 def build():
     for n in ALL:
@@ -13,7 +13,7 @@ def build():
             if GLOW.setdefault(k, v) != v: sys.exit('%s: %s shines differently in another building' % (n, k))
         put = kit.PLACED[first:]; double = {p['model'] for p in put} & had
         if double: sys.exit('%s: model names already taken: %s' % (n, double))
-        LIST[n] = {'ground': G.GROUND if hasattr(G, 'GROUND') else 0, 'place': [{**p, 'at': [round(a, 1) for a in p['at']], **({'when': 'lit' if p['model'].endswith('_Lit') else 'dark'} if p['model'].endswith(('_Lit', '_Dark')) else {})} for p in put], 'lamps': [{'at': [round(a, 1) for a in l['at']], **({'when': 'lit'} if l.get('lit') else {})} for l in getattr(G, 'LAMPS', [])]}
+        LIST[n] = {'ground': G.GROUND if hasattr(G, 'GROUND') else 0, 'place': [{**p, 'at': [round(a, 1) for a in p['at']], **({'when': 'lit' if p['model'].endswith('_Lit') else 'dark'} if p['model'].endswith(('_Lit', '_Dark')) else {})} for p in put], 'lamps': [{**{k: v for k, v in l.items() if k in ('w', 'color', 'size', 'to', 'cone')}, 'at': [round(a, 1) for a in l['at']], **({'when': 'lit'} if l.get('lit') else {})} for l in getattr(G, 'LAMPS', [])]}
 if __name__ == '__main__':
     sys.modules['buildings'] = sys.modules['__main__']; ALL[:] = sys.argv[1:] or ALL; whole = len(sys.argv) == 1
     sys.argv = ['export.py', 'buildings']

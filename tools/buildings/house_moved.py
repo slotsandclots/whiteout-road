@@ -17,7 +17,7 @@ def build():
         x, y, l, w = r.uniform(20, L - 60), r.choice((W0 + 2, W1 - 2)), r.uniform(12, 32), r.uniform(12, 40); q = r.uniform(0, 6); b.sheet(lambda a, c: (x + w * a + 3 * math.sin(4 * c + q), y + 3 * math.sin(3 * c + q + 2 * a), 8 - (l * (.7 + .3 * math.sin(7 * a + q))) * c), 6, 5, 'Wool', tone((.34, .25, .22), r, .2), size=(w, l))
     # crossed boards on the big window
     m = MODELS['HouseMoved_Shell']; m.at(); [m.tube([(-T - 5, 8, z0), (-T - 5, 147, z1)], 5, 'Pine', (.62, .52, .38), 4) for z0, z1 in ((104, 188), (188, 104))]
-    m.at((-T, 214, 262), (0, 0, 180)); m.box((0, -34, -16), (3, 34, 16), 'Clap', (.40, .30, .05), .5); m.at()      # OVERSIZE LOAD goes here, by the signs thread
+    m.at((-T, 178, 240), (0, 0, 180)); m.box((0, -34, -16), (3, 34, 16), 'Clap', (.40, .30, .05), .5); m.at()      # OVERSIZE LOAD goes here, by the signs thread
     s = MODELS['HouseMoved_Snow']; [icicles(s, (-T, y, 2), (L - T, y, 2), int(abs(y)) + k, longest=26) for k, y in enumerate((W0, W1))]; s.at(); place('HouseMoved_Sill')
     for p in PLACED: p['at'][0] += MID
 GROUND = -105
