@@ -160,6 +160,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Aboard(); }
 	/** While the car is filled: whoever has been told no, and whoever still waits to be asked. */
 	const TArray<FString>& GetLeftIds() const { return Left; }
+	/** The dawn: who of yours is out on the ice, and who has turned around because you called them. */
+	TArray<FString> GetOnIce() const { return OnIce(); }
+	const TArray<FString>& GetReturned() const { return Returned; }
 	const TArray<FString>& GetQueueIds() const { return Queue; }
 	/** Ids of everyone in this run's opening, in file order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;

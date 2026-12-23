@@ -17,6 +17,27 @@ The first two are written by the rules, not by an event file. The page says what
 
 Nothing in the picture changes the rules. A page without `Act` is shown as before.
 
+## The dawn
+
+`WRDawn.inl` (part of the endings) and `WRDawn.cpp`. Every ending that has the dawn in `data/ending.json` now shows it. The place is built far away from the harbor and only while an ending plays: the sea ice, about 520 plain figures who all look the same way, up to three of your own people close enough to be known (from behind, barefoot, holding still), and the Sleeper about two kilometers out.
+
+| Ending | Seen from | What happens |
+|---|---|---|
+| `arrived`, `save_a_seat`, `everybody_answers` | the ferry's rail | their own scene first, then the dawn |
+| `one_over`, `one_short`, `what_you_ate` | the ferry's rail | the page is read against the wall and at the rail; in `one_over` they climb over it, one after another |
+| `everyone_but_you` | the end of the dock | your car leaves without you, then the dawn |
+| `all_home` | the ice | after the hall you stand among them |
+| `mr_pell` | high above the harbor | |
+| `the_ice` | the ice | you walk past them all, and a light opens under the ice |
+| `by_name` | the shore road | somebody comes when you call them, and you walk away together without looking back |
+| `it_sleeps` | the ice | people wake up and walk home, and it lies down again |
+| `too_late` | the harbor, from above | the ferry is held fast in the ice |
+
+- **The order never changes** (`tools/sleeper/README.md` on the model's branch): the wind stops, it rises slowly, and only when it stands do its hands part and the light shows. When it lies down again the hands close first.
+- **The Sleeper is only data here.** `data/sleeper.json` says which parts there are, where they belong and how it lies, rises and stands. Import the parts as `/Game/Own/TheSleeper/SM_Sleeper_<Part>`; until then plain round shapes stand in. Another model needs only another file.
+- **Sound:** the call starts just after the line that says it moves, so its last note is heard while the Sleeper is up. A scene that is shortened must keep about 28 seconds after that line, or the note is cut.
+- **The last picture** leaves the right half free for the page. The Sleeper and whoever it is about are in the left half.
+
 ## Rules these scenes keep
 - Whoever goes is gone at a cut, or walks until the picture is dark. Nobody disappears while you look.
 - Whoever was told no goes back to the others and stays in the picture until the car has left.

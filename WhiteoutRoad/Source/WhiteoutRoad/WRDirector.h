@@ -744,6 +744,10 @@ private:
 	void BareFeet(struct FMoPlayer& P, bool bOn);
 	void HideBoots(USkeletalMeshComponent* Base, bool bBare);
 	bool LeftBoots(USceneComponent* Under);
+	/** The dawn, WRDawn.cpp: the Sleeper's measures, one part of it, and the people on the ice in five groups. */
+	const FWRJ& ReadSleeper();
+	USceneComponent* SleeperPart(USceneComponent* Parent, const FString& Part, const FVector& Where);
+	TArray<USceneComponent*> AddCrowd(const FVector& On, int32 Many, float Near, float Far, float Wide, float Lane);
 	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);
 	void SwingDoor(FWRSequence& S, float Open, float Shut);
 	void EndMoment();
@@ -829,6 +833,7 @@ private:
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
 	FWRJ TalkData;
+	FWRJ SleeperData;
 	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false, bLine = false; float Hold = 0.f, Delay = 0.f; };
 	void PlayCue(const FSoundCue& Q);
 	/** What a cue has made of a loop, until the page changes. */
