@@ -344,6 +344,7 @@ bool UWRGame::Test(const FWRJ& Cond, const FWRCtx& Ctx) const
 		else if (K == TEXT("noScavFlaw")) { bOk = HasFlaw(V.S(), &Scav).IsEmpty(); }
 		else if (K == TEXT("actorFlaw")) { bOk = !Ctx.Actor.IsEmpty() && P(Ctx.Actor).Flaw == V.S(); }
 		else if (K == TEXT("noActorFlaw")) { bOk = Ctx.Actor.IsEmpty() || P(Ctx.Actor).Flaw != V.S(); }
+		else if (K == TEXT("noActorSkill")) { bOk = Ctx.Actor.IsEmpty() || P(Ctx.Actor).Skill != V.S(); }
 		else if (K == TEXT("item")) { bOk = Items.Contains(V.S()); }
 		else if (K == TEXT("noItem")) { bOk = !Items.Contains(V.S()); }
 		else if (K == TEXT("res")) { bOk = TestRes(V); }

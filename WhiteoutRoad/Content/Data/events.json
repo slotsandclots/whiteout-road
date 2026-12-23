@@ -49,7 +49,7 @@
           },
           {
             "text": [
-              "@actor One tin. That's it. Somebody did a proper job on this place.",
+              "@actor One tin. That's it. Somebody already cleaned this place out.",
               "@self One dented tin. All that for one tin."
             ],
             "see": "Somebody did a thorough job here already. {actor} come{s} out with a single dented tin and frost in {their} hair.",
@@ -71,7 +71,7 @@
         "outcomes": [
           {
             "text": [
-              "@you Bottle on a wire. Slow, and it stinks, but that's two cans."
+              "@you Bottle on a wire. Slow, and it stinks, but that's a full can."
             ],
             "see": "It is slow, stinking work with a bottle on a wire. It is also two full cans.",
             "fx": [
@@ -106,7 +106,8 @@
             "w": 2,
             "cine": "vignette"
           }
-        ]
+        ],
+        "hint": "It's slippery, and the fumes are strong. Somebody could fall."
       },
       {
         "id": "handpump",
@@ -194,9 +195,10 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@you Six army trucks, all the doors open. They left on foot.",
-      "@other|random What's under the tarp?",
-      "@us Leave the tarp."
+      "@you Six army trucks, and all the doors are open. They left on foot.",
+      "@other|random Where would a whole army walk to?",
+      "@us Down to the sea, like everybody else. Leave that tarp alone.",
+      "@alone Down to the sea, like everybody else. I'm not looking under that tarp."
     ],
     "see": "Six army trucks, parked in a neat line, doors open. Whoever drove them left in a hurry and on foot. A tarpaulin by the last truck is weighted down with stones, and nobody suggests lifting it.",
     "choices": [
@@ -222,8 +224,8 @@
           },
           {
             "text": [
-              "@actor It's all water kits. Nothing to eat.",
-              "@self Water kits. Not a thing to eat. Fine.",
+              "@actor It's all water kits. There's nothing to eat.",
+              "@self Water kits. There's nothing to eat.",
               "@us We'll take the water."
             ],
             "see": "The crates hold water purification kits and nothing to eat. Better than nothing.",
@@ -263,7 +265,7 @@
             "text": [
               "@you Flares. A wet map. Somebody's kids, taped to the sun visor.",
               "@other|random No gun?",
-              "@you No gun."
+              "@you No gun. He left his kids' picture, too."
             ],
             "see": "Flares, a wet map, a photograph of somebody's kids taped to a sun visor. No weapon.",
             "fx": [
@@ -284,7 +286,7 @@
         "outcomes": [
           {
             "text": [
-              "@you First two were dry. This one's running. Get the other can under it, quick."
+              "@you The first two were dry. This one's running. Get the other can under it, quick."
             ],
             "see": "The first two tanks are dry. The third gives up two cans before it starts sucking air.",
             "fx": [
@@ -299,7 +301,7 @@
           },
           {
             "text": [
-              "@you There's a hole punched in every tank. Neat, too. Somebody beat us to it, and they knew how."
+              "@you There's a hole punched in every tank. Somebody beat us to it, and they knew how."
             ],
             "see": "Every tank has been drained through a neat punched hole. Someone who knew what they were doing came through first.",
             "fx": [],
@@ -314,7 +316,7 @@
         "outcomes": [
           {
             "text": [
-              "@actor That flash on the bumper, that's the medic's truck. Leave the bag, you only want what's in the left side."
+              "@actor See the red cross on the bumper? That's the medic's truck. Leave the bag, you only want what's in the left side."
             ],
             "see": "{actor} know{s} what the red cross flash on a bumper means, and what in the pack is worth carrying.",
             "fx": [
@@ -361,9 +363,9 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@driver Don't go without saying something. That's all. The last lot just went.",
+      "@driver Don't go without saying something. That's all I ask. The last people just drove off.",
       "@you How long have you been in there?",
-      "@driver A day. It's my legs. I know what a day means, you don't have to do the face."
+      "@driver A day. My legs are stuck. I've been talking to myself all night, so I don't have to listen to that wind."
     ],
     "see": "An articulated lorry lies across both lanes, trailer sealed. The driver is still in the cab. His legs are trapped and have been for a day; he knows what that means. \"Don't go without saying something,\" he says. \"That's all. The last lot just went.\"",
     "choices": [
@@ -375,7 +377,8 @@
             "text": [
               "@you Water. Pallets of it. Load what you can carry.",
               "@other|random He's watching us in the mirror.",
-              "@us Then don't look at the mirror."
+              "@us Then don't look at the mirror.",
+              "@alone He's watching me in the mirror. I'm not going to look."
             ],
             "see": "Bottled water, pallet after pallet, and a few cases of tinned fruit. The driver watches you load it in the mirror. Nobody says anything to him.",
             "fx": [
@@ -435,12 +438,12 @@
         "outcomes": [
           {
             "text": [
-              "@driver I had a dog hated snow. My girl's got him now, back home. You'd think he'd be used to it.",
-              "@actor What's he called?",
-              "@self What's he called?",
-              "@driver Biscuit. Here. Keys. There's a full can in the lockbox. I'm just going to shut my eyes."
+              "@driver I had a dog who hated snow. My girl's got him now, back home. You'd think he'd be used to it.",
+              "@actor What's his name?",
+              "@self What's his name?",
+              "@driver Biscuit. Here, take my keys. There's a full can in the lockbox. I'm just going to shut my eyes."
             ],
-            "see": "{actor} climb{s} up and sit{s} on the step. They talk about nothing: a dog, a daughter in Leeds. When he sleeps, {actor} take{s} the keys he pressed into {their} hand. The lockbox behind the cab has a full can in it.",
+            "see": "{actor} climb{s} up and sit{s} on the step. They talk about nothing: a dog, a daughter. When he sleeps, {actor} take{s} the keys he pressed into {their} hand. The lockbox behind the cab has a full can in it.",
             "fx": [
               {
                 "op": "res",
@@ -470,7 +473,12 @@
             "w": 1,
             "cine": "scene"
           }
-        ]
+        ],
+        "requires": {
+          "res": {
+            "water": 1
+          }
+        }
       },
       {
         "id": "treat",
@@ -479,7 +487,7 @@
           {
             "text": [
               "@actor I can't get you out. I'm not going to lie to you. I can make it stop hurting.",
-              "@driver That'll do. There's spare fuel behind the cab. When you get to the coast, would you tell them where I am?",
+              "@driver Then do that. There's spare gas behind the cab. When you get to the harbor, would you tell them where I am?",
               "@you I'll tell them. I promise."
             ],
             "see": "{actor} can't free him and say{s} so. But the pain can be taken down, and is. He tells you where his spare fuel is, and asks you to tell the people at the coast where he is. You say you will.",
@@ -532,7 +540,7 @@
             "text": [
               "@driver That's my coat.",
               "@you I know.",
-              "@driver No, go on. I just want to get a good look at you all."
+              "@driver Go on, then. I'd just like to see who took it."
             ],
             "see": "He doesn't fight. He just looks at each of you in turn, carefully, like someone memorising faces.",
             "fx": [
@@ -584,9 +592,9 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@you Grille's bent out. They've been through the front already. Listen. They might not have gone far.",
+      "@you Somebody bent the grille out. They've been through the front already. They might not have gone far.",
       "@other|random There's a steel door at the back. That's still locked.",
-      "@alone Steel door at the back's still locked, though."
+      "@alone The steel door at the back's still locked, though."
     ],
     "see": "The security grille is half down and bent outward. Inside, the floor is a drift of torn boxes. The door to the dispensary at the back is steel, and still locked.",
     "choices": [
@@ -642,8 +650,8 @@
           {
             "text": [
               "@other|you There's three men coming up the street. Leave it! Out the back, now!",
-              "@actor I'm out. I caught it on the glass. It's bad, I think it's bad.",
-              "@self I caught my arm on the glass. Keep walking. Just keep walking."
+              "@actor I'm out. I cut myself on the glass. It's bad, I think it's bad.",
+              "@self I cut my arm on the glass. Keep walking. Just keep walking."
             ],
             "see": "The noise carries. Three men come out of a doorway up the street, walking fast. {actor} get{s} out through the back, but not cleanly.",
             "fx": [
@@ -712,7 +720,8 @@
               "actorFlaw": "coward"
             }
           }
-        ]
+        ],
+        "hint": "It's loud, and somebody may hear it."
       },
       {
         "id": "medic",
@@ -720,7 +729,7 @@
         "outcomes": [
           {
             "text": [
-              "@actor Never mind the steel door. Fridge, under the counter. Antibiotics, and they're still cold.",
+              "@actor Never mind the steel door. Look in the fridge, under the counter. Antibiotics, and they're still cold.",
               "@you How did you know?",
               "@actor People always go for the painkillers."
             ],
@@ -768,10 +777,10 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@market_father That's far enough.",
-      "@us There's only us.",
-      "@alone There's only me.",
-      "@market_father I've got two kids in here and a tire iron. That's far enough."
+      "@market_father That's far enough! Are you cold?",
+      "@us Of course we're cold. We're freezing.",
+      "@alone Of course I'm cold. I'm freezing.",
+      "@market_father Good. I had to ask. I've got two kids in here and a tire iron, so stay where you are."
     ],
     "see": "The mini-market has its lights off and its doors wedged open with a trolley. A family is already inside: a man, a woman, two children, loading a plastic sled. The man has a tyre iron and has seen you.",
     "choices": [
@@ -781,9 +790,9 @@
         "outcomes": [
           {
             "text": [
-              "@you That's them gone. Twenty minutes, and they took nearly all of it.",
-              "@actor There's a bit at the back of the shelves. I can reach.",
-              "@self There's a bit at the back of this shelf. Nearly. Got it."
+              "@you They're gone. That took twenty minutes, and they've got nearly all of it.",
+              "@actor There's some left at the back of the shelves. I can reach.",
+              "@self There's some left at the back of this shelf. Nearly. Got it."
             ],
             "see": "They take twenty minutes and most of what was left. {actor} sweep{s} the back of the shelves with one arm.",
             "fx": [
@@ -809,8 +818,8 @@
         "outcomes": [
           {
             "text": [
-              "@you Look. Empty hands. Can we share the aisles?",
-              "@market_mother Tinned stuff's at the back. We can't carry it all anyway.",
+              "@you Look. My hands are empty. Can we share the store?",
+              "@market_mother The canned stuff's at the back. We can't carry it all anyway.",
               "@market_father Kids, stop staring."
             ],
             "see": "The woman nods at the far aisle. \"Tinned stuff's at the back. We can't carry it all anyway.\" The children never stop staring.",
@@ -843,7 +852,7 @@
           },
           {
             "text": [
-              "@you Look. Empty hands. Can we share the aisles?",
+              "@you Look. My hands are empty. Can we share the store?",
               "@market_father When the sled's full, you can have what's left. You stand there until it is."
             ],
             "see": "The man keeps himself between you and the shelves until the sled is full. There is not much left after.",
@@ -917,8 +926,8 @@
         "outcomes": [
           {
             "text": [
-              "@actor You've got more than you can pull, and I've got people with arms. Let's not be silly about it.",
-              "@market_father Ha. Go on, then. You take the heavy tins and carry the sled to the corner."
+              "@actor You've got more than you can pull, and I've got people with arms. Let's help each other out.",
+              "@market_father Ha. All right. You take the heavy tins, and you carry the sled to the corner."
             ],
             "see": "{actor} ha{s} them laughing inside a minute and trading inside five. You carry their sled to the corner; they leave you the heavy tins.",
             "fx": [
@@ -963,7 +972,7 @@
             "text": [
               "@you Put it down. All of it stays here.",
               "@market_father All right. It's down. See? It's on the floor.",
-              "@you The sled as well."
+              "@you The sled, too."
             ],
             "see": "Nobody raises their voice. The father puts the tyre iron down on the lino very gently. You take the sled too.",
             "fx": [
@@ -1031,10 +1040,9 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@volunteer If you're heading for the coast, I can't stop you taking things. I'd just rather you asked.",
-      "@you How many have you got here?",
-      "@volunteer It was thirty beds. These are the ones who couldn't be moved. And me.",
-      "@volunteer I keep ending up one blanket short."
+      "@volunteer If you're heading for the harbor, I can't stop you taking things. I'd just like you to ask.",
+      "@you How many people have you got here?",
+      "@volunteer We had thirty beds full. They hear it at night, and they get up and walk out. I can't hold on to all of them. These are the ones who can't walk."
     ],
     "see": "The primary school gym has been a shelter for a week. Thirty camp beds, most of them empty now. The people still here are the ones too sick to move, and one volunteer in a hi-vis vest who has not slept. \"If you're heading for the coast,\" she says, \"I can't stop you taking things. I'd just rather you asked.\"",
     "choices": [
@@ -1045,7 +1053,7 @@
           {
             "text": [
               "@you What can you spare?",
-              "@volunteer Water, there's plenty in the tank. These rolls. And give me your map. That's blocked, so is that, and I wouldn't go near that one."
+              "@volunteer Water. There's plenty in the tank. Take these rolls. And give me your map. That road's blocked, so is that one, and I wouldn't go near that one."
             ],
             "see": "She gives you water from the school tank and a bag of bread rolls, and marks your route on a road map with the places she has heard are blocked.",
             "fx": [
@@ -1075,7 +1083,7 @@
         "outcomes": [
           {
             "text": [
-              "@volunteer Is that real? That's real. Come on, the janitor's store. Take the fuel and be quick, before I think better of it."
+              "@volunteer Is that real medicine? Come on, it's in the janitor's closet. Take the gas and be quick, before I change my mind."
             ],
             "see": "She holds the box as if it were warm. Then she unlocks the caretaker's store and tells you to take three cans and be quick, before she thinks better of it.",
             "fx": [
@@ -1112,7 +1120,7 @@
             "text": [
               "@actor Two bags. Nobody saw.",
               "@self Two bags. Nobody saw.",
-              "@us No. Doesn't feel like it, does it?"
+              "@us Then why do I feel like this?"
             ],
             "see": "The store cupboard is still half full. {actor} fill{s} two bags. Nobody sees. It doesn't feel like it.",
             "fx": [
@@ -1161,10 +1169,10 @@
         "outcomes": [
           {
             "text": [
-              "@actor You, sit down. How long since you slept? I'll do the round.",
-              "@volunteer There's a man by the window who keeps asking me if he's dying.",
-              "@actor I'll talk to him.",
-              "@volunteer You let me sleep forty minutes. Nobody's done that. Here, take this. Take it, I'm not asking."
+              "@actor You, sit down. How long since you slept? I'll check on everybody.",
+              "@volunteer There's a man by the window who keeps asking me which way the sea is.",
+              "@actor I'll sit with him.",
+              "@volunteer You let me sleep for forty minutes. Nobody's done that. Here, take this. I'm not asking, take it."
             ],
             "see": "{actor} do{es} a round of the beds: fluids, dressings, one hard conversation. The volunteer sleeps for forty minutes in a chair. When she wakes she loads your arms herself.",
             "fx": [
@@ -1228,9 +1236,9 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@farmer You can stop there. It's loaded.",
-      "@you I'm not here for trouble. I saw the smoke.",
-      "@farmer I dare say you did."
+      "@farmer You can stop right there. It's loaded. Are you cold?",
+      "@you I can't feel my face.",
+      "@farmer All right. Then you can come as far as the porch."
     ],
     "see": "A farmhouse with smoke coming from the chimney and a tractor frozen into the yard. An old man is standing on the porch with a shotgun broken over his arm. He does not raise it. He does not put it down either.",
     "choices": [
@@ -1240,7 +1248,7 @@
         "outcomes": [
           {
             "text": [
-              "@farmer There's a cord of wood wants moving from the barn to the porch. And I'll have any news you've got.",
+              "@farmer I've got a cord of wood to move from the barn to the porch. And I'll take any news you've got.",
               "@actor I'll do the wood. You do the news.",
               "@self I'll do both.",
               "@farmer Mother! Bring some eggs out!"
@@ -1304,8 +1312,8 @@
         "outcomes": [
           {
             "text": [
-              "@actor Feed sacks, preserves, and a can by the tractor. Go, go, before the dog hears.",
-              "@self Preserves, and a can by the tractor. Before the dog hears. Go."
+              "@actor Feed sacks, preserves, and a can by the tractor. Go, go, before the dog hears us.",
+              "@self Preserves, and a can by the tractor. Go, before the dog hears me."
             ],
             "see": "Feed sacks, a shelf of preserves, and a jerry can by the tractor. {actor} {is} out before the dog starts.",
             "fx": [
@@ -1344,7 +1352,8 @@
             "w": 1,
             "cine": "vignette"
           }
-        ]
+        ],
+        "hint": "He has a gun and a dog."
       },
       {
         "id": "tracks",
@@ -1352,7 +1361,7 @@
         "outcomes": [
           {
             "text": [
-              "@actor Dog runs from there to there. That's their path to the woodpile. So he can't see that side of the barn. Follow me, and don't talk."
+              "@actor The dog runs from there to there. That's their path to the woodpile. So he can't see that side of the barn. Follow me, and don't talk."
             ],
             "see": "{actor} read{s} the yard like a page: the dog's run, the path to the woodpile, the one blind side of the barn. In and out without a sound.",
             "fx": [
@@ -1496,7 +1505,8 @@
             "w": 2,
             "cine": "vignette"
           }
-        ]
+        ],
+        "hint": "That wire goes somewhere."
       },
       {
         "id": "tracks",
@@ -1544,7 +1554,7 @@
         "outcomes": [
           {
             "text": [
-              "@actor You would not believe what falls through the floor of these things. Tins. A flask. That's a good knife!"
+              "@actor You wouldn't believe what falls through the floor of these things. Tins. A flask. That's a good knife!"
             ],
             "see": "{actor} wriggle{s} under the platform and find{s} what fell through the slats over a dozen seasons: tins, a water flask, a good knife.",
             "fx": [
@@ -1578,9 +1588,8 @@
         "outcomes": [
           {
             "text": [
-              "@you It's somebody's box. Take the dead branches, and leave the rest how we found it.",
-              "@other|random They'll never know we were here.",
-              "@us Good."
+              "@you It belongs to somebody. We'll take the dead branches, and leave the rest how we found it.",
+              "@other|random They'll never know we were here."
             ],
             "see": "It is someone's box. You take deadfall instead and leave the snow around it the way you found it.",
             "fx": [
@@ -1618,11 +1627,11 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@hatchet How many are you? No, don't point. Say it.",
-      "@you Everybody you can see.",
-      "@hatchet That's not a number. Floor's dry and the stove's lit. It costs two tins, and you're gone at first light.",
-      "@you And the hatchet?",
-      "@hatchet The hatchet's free."
+      "@hatchet Are you cold? I want to hear you say it.",
+      "@you I'm freezing.",
+      "@hatchet Good. The floor's dry and the stove's lit. It costs two tins, and you're gone at first light.",
+      "@you What's the hatchet for?",
+      "@hatchet The people who say no."
     ],
     "see": "Someone is living here. A woman of about sixty opens the door a hand's width with a hatchet held low. She looks at each of you, and at the car. \"Floor's dry and the stove's lit,\" she says. \"It costs two tins. And you're gone at first light.\"",
     "choices": [
@@ -1632,8 +1641,9 @@
         "outcomes": [
           {
             "text": [
-              "@hatchet One. Two. Well, come in, you're letting the warm out.",
-              "@other|random I'd forgotten what it feels like. Being warm."
+              "@hatchet Two tins. Well, come in, come in. Shut the door.",
+              "@other|random I'd forgotten what it feels like. Being warm.",
+              "@alone I'd forgotten what it feels like. Being warm."
             ],
             "see": "She counts the tins, nods, and opens the door the rest of the way. It is the first warm room any of you have been in since the storm came down.",
             "fx": [
@@ -1672,9 +1682,10 @@
         "outcomes": [
           {
             "text": [
-              "@you Logs, a tarp, half a can of fuel. Take it around front.",
+              "@you Logs, a tarp, half a can of gas. Take it around front.",
               "@other|random She's in the window. She can see us.",
-              "@us There's one of her."
+              "@us She's by herself. She won't come out.",
+              "@alone She's in the window. She can see me. She won't come out."
             ],
             "see": "Split logs, a half-full can of two-stroke mix, a tarpaulin. She watches from the window and does nothing. She is one person.",
             "fx": [
@@ -1712,7 +1723,7 @@
               "@actor Give me your tins, and ours, and is that an onion? You've been sitting on an onion?",
               "@hatchet I was saving it.",
               "@actor What for?",
-              "@hatchet Two bowls I've had of that. The road floods past the second gate. Keep left."
+              "@hatchet For company. The road floods past the second gate. Keep left."
             ],
             "see": "{actor} take{s} over the stove with her tins and yours and one onion. For an hour the cabin smells like a place people live in. The woman eats two bowls and tells you where the road floods.",
             "fx": [
@@ -1773,10 +1784,10 @@
           {
             "text": [
               "@you Put it down and go outside.",
-              "@hatchet It's my house.",
-              "@you Not tonight.",
+              "@hatchet It's my house. You know what's out there.",
+              "@you I know. Go.",
               "@other|random She's just standing there, by the trees. Looking at us.",
-              "@other|random|you I can't see her any more."
+              "@other|random|you I can't see her anymore."
             ],
             "see": "She goes without the hatchet, in the end. From the window you can see her standing at the tree line for a long time, facing the house. Then you can't.",
             "fx": [
@@ -1837,9 +1848,9 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@you Hello? Door was open.",
-      "@other|random The stove's still warm. And look at that. Tins, fuel, a blanket, all laid out.",
-      "@alone Stove's still warm. Tins, fuel, a blanket. All laid out.",
+      "@you Hello? The door was open.",
+      "@other|random The stove's still warm. And look at that. Tins, gas, a blanket, all laid out.",
+      "@alone The stove's still warm. Tins, gas, a blanket. All laid out.",
       "@you Somebody wants it to be seen."
     ],
     "see": "The door is ajar. The stove inside is still warm. On the table, stacked in plain view from the doorway: a pyramid of tins, a can of fuel, a folded blanket. There is no dust on any of it.",
@@ -1871,9 +1882,9 @@
           },
           {
             "text": [
-              "@feeman You found our table, then. We'll have that back.",
+              "@feeman You found our table. We'll have that back.",
               "@you I didn't know it was anybody's.",
-              "@feeman No, no. That's fine. There's only the fee. Two cans, and two of whatever's in that bag."
+              "@feeman It's bait, friend. Now you pay. Two cans of gas, and two of whatever's in that bag."
             ],
             "see": "The two men were watching from the trees the whole time. They take back what is theirs, and then they go through the car for what they call the fee.",
             "fx": [
@@ -1908,7 +1919,7 @@
           {
             "text": [
               "@actor Don't step in. There's a thread across the door, look, with a bell on it. And that's a snowmobile track, it's fresh.",
-              "@you Step over. Take half. Half, and we go."
+              "@you Step over it. We take half, and we go."
             ],
             "see": "{actor} point{s}: snowmobile tracks, fresh, and a thread across the doorway tied to a bell. You step over it, take half, and are a mile away when the engine noise comes back.",
             "fx": [
@@ -2062,7 +2073,7 @@
         "outcomes": [
           {
             "text": [
-              "@actor You've got a trunk full of fuel, and you're not going to tell me you're hungry, are you?",
+              "@actor You've got a trunk full of gas, and you're not going to tell me you're hungry, are you?",
               "@flare I might be. A bit.",
               "@actor Then I think we can both do well here."
             ],
@@ -2202,7 +2213,7 @@
           {
             "text": [
               "@you There's a cooler in this one. Toolbox in that one.",
-              "@other|random What about the grey one?",
+              "@other|random What about the gray one?",
               "@you It's frosted on the inside. Leave it shut."
             ],
             "see": "A cool box in one boot. A toolbox in another. You don't open any of the doors that are frosted on the inside.",
@@ -2247,7 +2258,8 @@
             "w": 2,
             "cine": "vignette"
           }
-        ]
+        ],
+        "hint": "There's broken glass under the snow."
       },
       {
         "id": "strip",
@@ -2383,7 +2395,8 @@
             "w": 2,
             "cine": "scene"
           }
-        ]
+        ],
+        "hint": "You may not see the road bend."
       },
       {
         "id": "wait",
@@ -2391,10 +2404,11 @@
         "outcomes": [
           {
             "text": [
-              "@you We sit here and leave the engine on.",
+              "@us We sit here and leave the engine on.",
               "@other|random How long?",
               "@us Until I can see something.",
-              "@other|random It's been two hours."
+              "@other|random It's been two hours.",
+              "@alone I'll sit here and leave the engine on. That's two hours. I still can't see a thing."
             ],
             "see": "You sit in the dark in the middle of the day, engine idling, breath fogging the glass. Two hours. Nobody plays any games.",
             "fx": [
@@ -2459,8 +2473,8 @@
     "actor": null,
     "text": [
       "@soldier Stop there! Half your food. That's the toll. That's the rule now.",
-      "@you Mind where you point that. Where's everybody else?",
-      "@soldier That's the rule!"
+      "@you Watch where you point that. Where's everybody else?",
+      "@soldier They walked off! So it's just me, and that's the rule!"
     ],
     "see": "Concrete blocks, a striped barrier, an army tent sagging under snow. The checkpoint was abandoned days ago, by everyone except one soldier, who is perhaps nineteen. He has his rifle pointed at your windscreen and his voice is not steady. \"Half your food. That's the toll. That's the rule now.\"",
     "choices": [
@@ -2470,9 +2484,10 @@
         "outcomes": [
           {
             "text": [
-              "@soldier Two, three, four. Wait. Two, three, four. All right. The motor's dead, I'll lift it.",
+              "@soldier Put it there. All right. The motor's dead, I'll lift it. If you see anybody walking, don't stop for them. They won't thank you.",
               "@other|random Is he saluting?",
-              "@us Just drive past him nicely."
+              "@us Just drive past him nicely.",
+              "@alone He's saluting. I'll just drive past him nicely."
             ],
             "see": "He counts the tins twice. Then he lifts the barrier by hand, because the motor is dead, and stands to attention as you go through.",
             "fx": [
@@ -2499,9 +2514,9 @@
           {
             "text": [
               "@actor When did you last eat?",
-              "@soldier They said four hours. They said they'd be back in four hours.",
-              "@actor They're not coming back. I'm sorry. Have this. Come with us.",
-              "@soldier I can't leave my post. You take the dressings, though. You take them."
+              "@soldier I don't know. They put their rifles down and took their boots off. My whole unit. I yelled at them till I lost my voice.",
+              "@actor That's not your fault. Come with us.",
+              "@soldier I can't. I turned nine people around last night. Somebody's got to stand here. Take the dressings, though."
             ],
             "see": "{actor} get{s} out with {their} hands open and ask{s} when he last ate. It turns out the toll is one tin and somebody to tell him the others are not coming back. He gives you his field dressing kit. He stays at his post.",
             "fx": [
@@ -2575,7 +2590,8 @@
             "w": 2,
             "cine": "scene"
           }
-        ]
+        ],
+        "hint": "It will damage the car, and he may shoot."
       },
       {
         "id": "detour",
@@ -2773,7 +2789,8 @@
               "flaw": "hothead"
             }
           }
-        ]
+        ],
+        "hint": "They may calm down. They may hit each other."
       },
       {
         "id": "ignore",
@@ -2869,7 +2886,8 @@
             "w": 2,
             "cine": "scene"
           }
-        ]
+        ],
+        "hint": "If it breaks, half of what you have goes in."
       },
       {
         "id": "test",
@@ -2925,10 +2943,10 @@
     "actor": null,
     "text": [
       "@you I turned that off.",
-      "@radio This message concerns the ongoing situation. Remain in your vehicle. Do not stop for persons standing in the road. If you are called by name, do not answer.",
-      "@other|random Was that somebody turning a page?"
+      "@radio This is the emergency service. Do not let anybody walk off alone. If somebody comes to your car at night, ask them if they are cold. If they say no, do not let them in. If you hear your name from outside, do not answer.",
+      "@other|random She sounds so calm about it."
     ],
-    "see": "The radio is switched off. It comes on anyway. \"This message concerns the ongoing situation. Remain in your vehicle. Do not stop for persons standing in the road. If you are called by name, do not answer.\" Then a pause, and the sound of a page being turned.",
+    "see": "The radio is off, and it speaks anyway. The voice is calm and clear, like somebody reading aloud to children.",
     "choices": [
       {
         "id": "listen",
@@ -2936,12 +2954,13 @@
         "outcomes": [
           {
             "text": [
-              "@you Write these down. Open, open, closed. What's the situation, though? Say what it is.",
-              "@radio Thank you for remaining calm. This message concerns the ongoing situation.",
-              "@other|random It's starting again.",
-              "@you Eleven minutes, and it never said."
+              "@you Write the roads down. Open, open, closed.",
+              "@radio People are leaving their homes and walking into the sea. We do not know how to stop it. Keep each other awake. Keep talking.",
+              "@other|random Into the sea? Did she say into the sea?",
+              "@us She did. Nobody goes anywhere on their own.",
+              "@alone Into the sea. All right. I'm on my own. So I keep talking."
             ],
-            "see": "It goes on for eleven minutes. Most of it is road names, which are open and which are not, and you write them on the back of your hand. It never says what the situation is. \"Thank you for remaining calm,\" it finishes, and then it starts again from the top.",
+            "see": "It lasts eleven minutes and then it starts again. You write the closed roads down.",
             "fx": [
               {
                 "op": "flag",
@@ -2968,11 +2987,11 @@
           {
             "text": [
               "@you That's the fuse. It's out.",
-              "@radio And do not count.",
-              "@other|random You've got the fuse in your hand.",
-              "@alone The fuse is in my hand."
+              "@radio Come down to the water.",
+              "@other|random You've got the fuse in your hand. How's it still talking?",
+              "@alone The fuse is in my hand. How's it still talking?"
             ],
-            "see": "The fuse comes out clean and cold. The voice carries on for four more words before it stops. \"And do not count.\" You put the fuse in your pocket and drive with one hand on it.",
+            "see": "The fuse comes out clean and cold. The voice carries on for five more words before it stops. \"Come down to the water.\" You put the fuse in your pocket and drive with one hand on it.",
             "fx": [
               {
                 "op": "flag",
@@ -2992,7 +3011,9 @@
             "text": [
               "@actor This is the antenna lead. Look at the end of it.",
               "@you It's not plugged in.",
-              "@actor It's not plugged into anything. I'm putting the panel back. I don't want to look at it."
+              "@actor It's not plugged into anything.",
+              "@you Then how are we hearing her?",
+              "@actor I don't think it's coming from the radio."
             ],
             "see": "{actor} take{s} the panel off and hold{s} up the aerial lead. It is not connected to anything. {actor} show{s} you both ends of it, strip{s} what is useful, and put{s} the panel back without a word.",
             "fx": [
@@ -3037,10 +3058,10 @@
     "actor": null,
     "text": [
       "@other|random Who are they? There's thirty or forty of them.",
-      "@you They're all facing the same way. One of them's in a nightdress.",
-      "@other|random They're breathing. You can see it.",
-      "@alone They're breathing. I can see it. Why is nobody moving?",
-      "@you There's a van by the gate. It's full of bags."
+      "@you They're all facing the same way. Toward the sea. One of them's in a nightdress, and she's not even shivering.",
+      "@other|random They've heard it, haven't they? That's what it does to people.",
+      "@alone They've heard it. That's what it does to people.",
+      "@you There's a van by the gate. It's full of bags. They won't be needing it."
     ],
     "see": "Thirty or forty people are standing in a field beside the road, evenly spaced, like something planted. Coats, nightclothes, one orange vest. They all face the same way and there is snow on their shoulders. You can see their breath. By the gate is a van with its doors open and its back full of bags.",
     "choices": [
@@ -3051,10 +3072,10 @@
           {
             "text": [
               "@you Eyes on the road.",
-              "@other|random Go back. No, don't go back. There's one less than there was.",
-              "@alone There's one less than there was."
+              "@other|random One of them's started walking. Now they all are.",
+              "@alone One of them's started walking. Now they all are."
             ],
-            "see": "Nobody turns. The field gets smaller in the mirror, and you have the strong feeling that there is one fewer of them than there was.",
+            "see": "Nobody turns. The field gets smaller in the mirror. One of them starts to walk toward the sea, and then all of them do.",
             "fx": [
               {
                 "op": "morale",
@@ -3070,10 +3091,10 @@
           {
             "text": [
               "@you Eyes on the road.",
-              "@other|random They turned around. All of them.",
-              "@us Are they looking at the car?",
-              "@other|random No. They're looking at you.",
-              "@alone They've turned around. All of them. They're looking at me."
+              "@other|random They turned around. All of them. They're looking at you.",
+              "@us Why me?",
+              "@other|random You answered the radio. They know you.",
+              "@alone They turned around. All of them. I answered the radio, and now they know me."
             ],
             "see": "As you draw level, every head turns at once. They are not looking at the car. They are looking at you, the way people look up when somebody they were expecting walks in.",
             "fx": [
@@ -3097,8 +3118,8 @@
           {
             "text": [
               "@us Bags, bottles, that can. Don't turn around, just load.",
-              "@other|random They've moved. They're facing the road now.",
-              "@alone Bags, bottles, that can. They've moved. They weren't facing the road."
+              "@other|random They've moved. They're facing us now.",
+              "@alone Bags, bottles, that can. They've moved. They're facing me now."
             ],
             "see": "You work fast, with your back to the field, because somebody has to. Bags, bottles, a full can. When you close the van doors and look round, all of them are facing the road.",
             "fx": [
@@ -3127,10 +3148,9 @@
           },
           {
             "text": [
-              "@you Take this one. Where did you go?",
-              "@you What are you doing out there? Don't stand with them.",
-              "@you Come on. Walk. What were you looking at?",
-              "@random I don't want to say."
+              "@you Take this one. Where did you go? {random}! What are you doing out there with them?",
+              "@you {random}. Are you cold? Look at me.",
+              "@random No. Yes. I'm freezing. What am I doing out here?"
             ],
             "see": "You turn round with a bag in each hand and {random} is not beside you. {random} is in the field, in a gap in the row that was exactly the right size, facing the same way as the rest. It takes a long time to walk them back, and they will not say what they were looking at.",
             "fx": [
@@ -3152,6 +3172,11 @@
               {
                 "op": "morale",
                 "n": -1
+              },
+              {
+                "op": "hold",
+                "who": "random",
+                "n": -1
               }
             ],
             "w": 2,
@@ -3160,7 +3185,8 @@
               "minCompanions": 1
             }
           }
-        ]
+        ],
+        "hint": "If anybody stands still out there too long, they may start listening, too."
       },
       {
         "id": "help",
@@ -3168,11 +3194,12 @@
         "outcomes": [
           {
             "text": [
-              "@you Can you hear me? Your hands are warm. Hey! Hey, look at me!",
-              "@standing You're early.",
+              "@you Can you hear me? Are you cold? Hey! Look at me!",
+              "@standing It stops hurting, after a while. You're early.",
               "@you Early for what?",
-              "@other|random He's not going to tell you. Take the can. We can't take him.",
-              "@alone All right. I'm just taking the can. I'm sorry."
+              "@standing For it to wake up.",
+              "@other|random He's not coming with us. Take the can. We have to go.",
+              "@alone I can't carry you. I'm taking the can. I'm sorry."
             ],
             "see": "He is about fifty. His hands are warm and his eyes are open. You talk to him, then shout, then take him by the shoulders. \"You're early,\" he says, quite kindly, and that is all. There is a full can by the gate. You take it, because you cannot take him.",
             "fx": [
@@ -3209,23 +3236,25 @@
     "text": [
       "@you Just the headlights, and then we go.",
       "@other|random There's a man coming. He's got no gloves on.",
-      "@coat Hello. How many are you?"
+      "@coat Hello. Are you going down to the water?",
+      "@you Aren't you cold?",
+      "@coat I was. It passes."
     ],
-    "see": "You have stopped to clear the ice off the headlights when a man comes out of the trees. Long coat, no hat, no gloves, no car. He walks straight up at an even pace, bends down, and smiles in at every seat in turn. \"How many are you?\" he says.",
+    "see": "You have stopped to clear the ice off the headlights when a man comes out of the trees. Long coat, no hat, no gloves, no car. He walks straight up at an even pace, bends down, and smiles in at every seat in turn. \"Are you all going down to the water?\" he says.",
     "choices": [
       {
         "id": "truth",
-        "label": "Tell him the truth",
+        "label": "Tell him you're going to the harbor",
         "outcomes": [
           {
             "text": [
-              "@you There's just what you see.",
-              "@coat Good. That's a good number.",
+              "@you We're driving to the harbor. We're getting on the ferry.",
+              "@coat Good. Then I'll see you down there.",
               "@you What's that you're putting down?",
-              "@other|random It's fuel. He's left us a full can. He's gone.",
-              "@alone It's fuel. A full can. And he's gone."
+              "@other|random It's gas. He's left us a full can. Why would he help us get there?",
+              "@alone It's gas. A full can. Why would he help me get there?"
             ],
-            "see": "\"Good,\" he says. \"That's a good number.\" He sets a full can of fuel down by your front wheel, as if you had passed something, and walks back into the trees.",
+            "see": "\"Good,\" he says. \"Then I'll see you down there.\" He sets a full can of fuel down by your front wheel and walks back into the trees.",
             "fx": [
               {
                 "op": "res",
@@ -3243,26 +3272,27 @@
               {
                 "op": "mark",
                 "id": "walkerMet",
-                "text": "You told the man in the long coat how many you were."
+                "text": "You told the man in the long coat you were going to the harbor."
               }
             ],
             "w": 1,
             "cine": "scene"
           }
-        ]
+        ],
+        "hint": "He'll know where to find you."
       },
       {
         "id": "lie",
-        "label": "Say there are more of you, just up the road",
+        "label": "Say you're turning back inland",
         "outcomes": [
           {
             "text": [
-              "@you There's more of us. Just up the road. A lot more.",
-              "@coat No.",
-              "@other|random He's put his hand on the glass. Why won't it come off?",
-              "@alone That's his handprint. Why won't it come off?"
+              "@you No. We're turning around. We're going inland.",
+              "@coat You're not. Nobody does, in the end.",
+              "@other|random He's put his hand on the glass. It won't come off. It's frozen into the glass!",
+              "@alone That's his handprint. It won't come off. It's frozen into the glass."
             ],
-            "see": "He goes on smiling. \"No,\" he says. He lays one bare hand flat on the glass, then takes it away and leaves. The print stays there all day. The heater does not shift it.",
+            "see": "He goes on smiling. \"You're not,\" he says. He lays one bare hand flat on the glass, then takes it away and leaves. The print stays there all day. The heater does not shift it.",
             "fx": [
               {
                 "op": "flag",
@@ -3290,10 +3320,10 @@
           {
             "text": [
               "@us Nobody say anything.",
-              "@other|random You caught him with the mirror. He didn't even notice.",
+              "@other|random You caught him with the mirror. He didn't even feel it.",
               "@us Is he following?",
               "@other|random No. He's waving.",
-              "@alone I caught him with the mirror. He's waving."
+              "@alone I caught him with the mirror. He didn't even feel it. He's waving."
             ],
             "see": "He does not step back. The mirror catches his shoulder and he does not seem to notice. He stands in the middle of the road and waves, slowly, until the bend takes him.",
             "fx": [
@@ -3313,8 +3343,9 @@
           {
             "text": [
               "@you Come on. Come on, grip.",
-              "@coat No hurry.",
-              "@other|random His hand's on the roof.",
+              "@coat No hurry. It won't wake up without you.",
+              "@other|random His hand's on the roof. He's just waiting.",
+              "@alone His hand's on the roof. He's just waiting.",
               "@coat There. Off you go."
             ],
             "see": "The wheels spin on the ice for longer than you can bear. He waits with his hand on the roof until they bite. Then he pats the car twice, the way you would pat a horse.",
@@ -3345,11 +3376,11 @@
           {
             "text": [
               "@you You see this? Step back.",
-              "@coat Keep that dry.",
-              "@other|random He's going. Look at the snow. Where's his footprints?",
-              "@alone There's no footprints. He walked right there."
+              "@coat You won't need that down there.",
+              "@other|random He's going. He never even looked at the gun. He's humming.",
+              "@alone He's going. He never even looked at the gun. He's humming."
             ],
-            "see": "He looks at it the way you would look at a child's drawing. \"Keep that dry,\" he says, and goes back the way he came. There is snow on the ground and he is not leaving much of a track.",
+            "see": "He looks at it the way you would look at a child's drawing. \"You won't need that down there,\" he says, and goes back the way he came. There is snow on the ground and he is not leaving much of a track.",
             "fx": [
               {
                 "op": "flag",
@@ -3381,7 +3412,7 @@
     "weight": 1.5,
     "actor": null,
     "text": [
-      "@crew Road tax. Fuel or food. We're not fussy.",
+      "@crew Road tax. Gas or food. We're not fussy.",
       "@you You're a road crew?",
       "@crew We've got the vests.",
       "@other|random That road behind them hasn't been cleared."
@@ -3394,9 +3425,9 @@
         "outcomes": [
           {
             "text": [
-              "@crew Lovely. Hold still, I'm tying this on your antenna. Orange. So the others know.",
+              "@crew Great. Hold still, I'm tying this on your antenna. Orange. So the others know you paid.",
               "@you What others?",
-              "@other|random|you He never said how many others."
+              "@other|random|you He didn't answer that."
             ],
             "see": "He ties an orange ribbon to your aerial, with some care, and steps back to look at it. \"So the others know,\" he says. The rope goes down. You are a mile on before it occurs to you to wonder how many others.",
             "fx": [
@@ -3467,9 +3498,9 @@
           {
             "text": [
               "@actor You're not road crew. What were you, before?",
-              "@crew Football. We were a football team. Most of one. The little one's got a fever and nobody's stopped in two days.",
+              "@crew Football. We were a football team. Most of one. The little one's got a fever, and nobody's stopped in two days.",
               "@actor I'll give you a tin for him. Keep him sitting up.",
-              "@crew Have that can. We've nothing to put it in."
+              "@crew Take that can. We only ask for gas because people have it. We don't even have a car."
             ],
             "see": "{actor} get{s} the big one talking. They were a football team, once, most of one. The smallest is running a fever and nobody has stopped in two days. The rope goes down for one tin and a few kind words, and they roll you a can they cannot use.",
             "fx": [
@@ -3509,6 +3540,7 @@
             "text": [
               "@you Hold on.",
               "@other|random They're whistling. One long, two short.",
+              "@alone They're whistling. One long, two short.",
               "@you Somebody just whistled back. Up on the hill."
             ],
             "see": "The rope snaps and whips over the roof. Behind you somebody whistles, one long and two short. From up on the hill, a good way ahead, somebody whistles back.",
@@ -3541,7 +3573,8 @@
             "w": 2,
             "cine": "scene"
           }
-        ]
+        ],
+        "hint": "They won't like it, and they have friends."
       }
     ]
   },
@@ -3696,17 +3729,18 @@
   {
     "id": "r_same_car",
     "deck": "road",
-    "title": "The same car",
+    "title": "The same model",
     "stage": "roadside",
     "if": {},
     "weight": 1,
     "actor": null,
     "text": [
-      "@you That's this car.",
-      "@other|random No, it's the same make.",
-      "@you It's got the same crack in the windshield. Look at the seat. That's how I have my seat."
+      "@you That's our car. I mean, it's the same one. Same model, same color.",
+      "@other|random The driver's door's open. There's a pair of boots next to it.",
+      "@us Somebody set out for the harbor, just like us.",
+      "@alone Somebody set out for the harbor, just like me. There's a pair of boots by the door."
     ],
-    "see": "There is a car in the ditch, nose down, half drifted over. It is the same make as yours. It is the same colour. It has the same crack in the same corner of the windscreen. The driver's door is open, and the seat is set exactly where you keep yours.",
+    "see": "There is a car in the ditch, nose down, half drifted over. It is the same model as yours, and the same color. The driver's door is open, and a pair of boots stands next to it.",
     "choices": [
       {
         "id": "search",
@@ -3714,12 +3748,13 @@
         "outcomes": [
           {
             "text": [
-              "@you The food bag's where I'd have put it.",
+              "@you The food's still in the back. They hardly touched it.",
               "@other|random What are those scratches on the dashboard?",
-              "@us One for every day. That's a lot more days than we've had.",
-              "@alone Scratches on the dashboard. One for every day. That's a lot more days than I've had."
+              "@us One for every day. The last ones are all over the place.",
+              "@other|random That could've been us.",
+              "@alone Scratches on the dashboard. One for every day. The last ones are all over the place. That could've been me."
             ],
-            "see": "The food bag is where you would have put it. You take what is left. On the dashboard somebody has scratched a line for every day on the road, and there are a great many more lines than there have been days.",
+            "see": "You take what is left of the food. On the dashboard somebody has scratched a line for every day on the road, and the last ones are crooked.",
             "fx": [
               {
                 "op": "res",
@@ -3746,12 +3781,12 @@
           },
           {
             "text": [
-              "@you There's a full can in the back. And a list of names. In my handwriting.",
-              "@other|random What's that paper?",
-              "@us Nothing. Just the fuel.",
-              "@alone Just the fuel. There was only the fuel."
+              "@you There's a full can in the back. And there's a note on the wheel.",
+              "@other|random What does it say?",
+              "@us \"Don't leave anybody on their own. I left her for ten minutes.\"",
+              "@alone \"Don't leave anybody on their own. I left her for ten minutes.\" I'll take the gas."
             ],
-            "see": "There is a full can in the back, and under it a list of names. You know most of them. You know the handwriting too. You put it in your pocket and say there was only the fuel.",
+            "see": "There is a full can in the back, and a note on the steering wheel.",
             "fx": [
               {
                 "op": "res",
@@ -3774,11 +3809,11 @@
         "outcomes": [
           {
             "text": [
-              "@actor Everything fits. Look at the two bolts. They're worn in the same place.",
-              "@you Can you use them?",
-              "@actor I can use them. I'd like to wash my hands."
+              "@actor It's the same model. Everything fits. I can swap the belt and both hoses.",
+              "@you Somebody took good care of it.",
+              "@actor They did. They'd want it to get there. Let's say that."
             ],
-            "see": "Every part fits. {actor} hold{s} the two sets side by side, and each bolt is worn exactly the way yours are worn. {actor} fit{s} them anyway, and wash{es} {their} hands in the snow for a long time after.",
+            "see": "Every part fits. {actor} hold{s} the two sets side by side, and fit{s} them, and wash{es} {their} hands in the snow for a long time after.",
             "fx": [
               {
                 "op": "car",
@@ -3810,10 +3845,10 @@
           {
             "text": [
               "@you I'm not stopping.",
-              "@other|random Did you just move your seat?",
-              "@alone I'll just move this seat back a bit. There."
+              "@other|random There were prints going down to the shore. No boots.",
+              "@alone There's prints going down to the shore. No boots. I'm not stopping."
             ],
-            "see": "Nobody mentions it. A mile further on you find that you have moved your seat back, just a little, so that it is somewhere else.",
+            "see": "Bare footprints go from the car down toward the shore. Nobody mentions it for a mile.",
             "fx": [],
             "w": 1,
             "cine": "vignette"
@@ -3833,9 +3868,11 @@
     "weight": 9,
     "actor": null,
     "text": [
-      "@grey Good afternoon. Have you seen this man? That's him, in the paper hat.",
+      "@grey Good afternoon. Have you seen this man? He's got a red bag. That's him, in the paper hat.",
       "@you Who's asking?",
-      "@grey He's not well. He takes things. We only want to bring him home."
+      "@grey His family. We only want to bring him home. He took a list of names from us, and he's been reading them out.",
+      "@you What's wrong with that?",
+      "@grey If somebody calls them by name, they wake up. We can't have that."
     ],
     "see": "A white van is parked across the road, and three men in matching grey coats are standing in front of it. One of them holds a photograph against your window. It is the man with the red bag, younger, wearing a paper hat. \"He's not well,\" he says. \"He takes things. We only want to bring him home.\"",
     "choices": [
@@ -3846,8 +3883,9 @@
           {
             "text": [
               "@you I hid him. He got out at the last camp and went into the trees.",
-              "@grey Thank you, Mr. Pell. Do have some fuel.",
-              "@you That's not my name. What's the chair for? In the back of your van. Why's it bolted down?"
+              "@grey Thank you. That's very kind. Have some gas, you'll want to be there in time.",
+              "@you What's the chair for? In the back of your van. Why's it bolted down?",
+              "@grey He'll sit quietly. They all do, once they can hear it."
             ],
             "see": "He thanks you by the wrong name and gives you two cans from the van. While they are being handed over you can see into the back. There is a chair in there, bolted down, and nothing else.",
             "fx": [
@@ -3892,8 +3930,9 @@
           {
             "text": [
               "@you He went into the trees, by the last camp.",
-              "@grey Thank you, Mr. Pell. Do have a can of fuel.",
-              "@you That's not my name. What's the chair for? In the back of your van. Why's it bolted down?"
+              "@grey Thank you. That's very kind. Have a can of gas, you'll want to be there in time.",
+              "@you What's the chair for? In the back of your van. Why's it bolted down?",
+              "@grey He'll sit quietly. They all do, once they can hear it."
             ],
             "see": "He thanks you by the wrong name and gives you a can from the van. While it is being handed over you can see into the back. There is a chair in there, bolted down, and nothing else.",
             "fx": [
@@ -3921,7 +3960,8 @@
               "noFlag": "hidBag"
             }
           }
-        ]
+        ],
+        "hint": "They'll take him. You can see they mean it."
       },
       {
         "id": "lie",
@@ -3930,7 +3970,7 @@
           {
             "text": [
               "@you I've seen nobody.",
-              "@grey That's quite a stain on your back seat. If he comes back, we have your license plate.",
+              "@grey That's quite a stain on your back seat. We'll remember this car.",
               "@other|random They're still behind us.",
               "@alone They're still behind me."
             ],
@@ -3958,9 +3998,9 @@
           {
             "text": [
               "@you I've seen nobody.",
-              "@grey Never mind. Drive carefully.",
-              "@other|random Are they waving?",
-              "@alone Why are they all waving?"
+              "@grey Never mind. He'll be at the water, in the end. So will you.",
+              "@other|random What did he mean, so will we?",
+              "@alone What did he mean, so will I?"
             ],
             "see": "He believes you, or he is tired. The van backs out of the way. All three of them wave, not quite in time with each other.",
             "fx": [
@@ -3982,7 +4022,9 @@
             "text": [
               "@you I'm going around.",
               "@other|random We're past. One of them just took a photograph of the car.",
-              "@alone I'm past. Did he just take a photograph?"
+              "@you What for?",
+              "@other|random So they'll know us when we get there.",
+              "@alone I'm past. Did he just take a photograph? So they'll know me when I get there."
             ],
             "see": "Two wheels in the ditch and two on the road, and then you are past. Nobody chases you. One of them takes a photograph of the car.",
             "fx": [
@@ -3999,7 +4041,8 @@
               "@you I'm going around. It's soft. It's soft under here!",
               "@other|random Something's hanging off. Listen to it.",
               "@alone Something's hanging off underneath.",
-              "@you They're not even chasing. They're just listening."
+              "@us They're not even chasing us. They know where we're going.",
+              "@alone They're not even chasing me. They know where I'm going."
             ],
             "see": "The verge is softer than it looks. You get through with something hanging off underneath, and the three men stand and listen to it drag all the way up the hill.",
             "fx": [
@@ -4038,22 +4081,24 @@
     "text": [
       "@you There's a diner. With its lights on.",
       "@other|random I can smell coffee. I can actually smell coffee.",
+      "@alone I can smell coffee. I can actually smell coffee.",
+      "@other|random Did you hear that? They were all humming, and they stopped.",
       "@waitress Come in, come in, you're letting the warm out! How many are you, hon?"
     ],
     "see": "A diner by the road with every light on. Nothing else for miles has power. Inside it is warm and clean. There is pie under glass. Three locals sit with their backs to the door, and when the bell rings they all turn round at the same moment. A waitress is already walking over with the coffee pot.",
     "choices": [
       {
         "id": "count",
-        "label": "Sit down. Tell her how many you are.",
-        "hint": "She is laying the table before you answer.",
+        "label": "Sit down and eat",
+        "hint": "It's hot food. Nobody in here looks cold, though.",
         "outcomes": [
           {
             "text": [
               "@you Just what you see.",
-              "@waitress That's what everybody says.",
-              "@other|random She's put out one plate too many.",
-              "@alone That's one plate too many.",
-              "@waitress Eat up, hon. It's no trouble."
+              "@waitress Then sit, sit. Eat while it's hot.",
+              "@other|random She's put out one plate too many. Who's that for?",
+              "@alone That's one plate too many. Who's that for?",
+              "@waitress Whoever comes in next. They all come in, sooner or later."
             ],
             "see": "She lays the places while she talks, quick and neat. When she has gone back for the pie there is one place more than there are people. A full cup of coffee steams in front of nobody.",
             "fx": [
@@ -4078,7 +4123,7 @@
               {
                 "op": "mark",
                 "id": "dinerMet",
-                "text": "You told the waitress at the Lamplight how many you were."
+                "text": "You sat down and ate at the Lamplight."
               },
               {
                 "op": "came",
@@ -4095,9 +4140,9 @@
           {
             "text": [
               "@you Just what you see.",
-              "@waitress And the one in the car?",
-              "@you There's nobody in the car.",
-              "@waitress Well, I'll box one up. In case."
+              "@waitress And how about the one who's singing?",
+              "@you There's nobody singing.",
+              "@waitress You'll hear it. It's beautiful. I'll box one up for the road."
             ],
             "see": "She looks past you, out of the window, at the car. The dome light is on in it. It goes off while you are looking. She writes something on her pad and crosses nothing out.",
             "fx": [
@@ -4122,7 +4167,7 @@
               {
                 "op": "mark",
                 "id": "dinerMet",
-                "text": "You told the waitress at the Lamplight how many you were."
+                "text": "You sat down and ate at the Lamplight."
               },
               {
                 "op": "came",
@@ -4140,15 +4185,15 @@
       },
       {
         "id": "lie",
-        "label": "Tell her there's one more on the way",
+        "label": "Tell her somebody else is coming",
         "outcomes": [
           {
             "text": [
-              "@you There's one more coming. Parking the car.",
+              "@you There's one more coming. He's parking the car.",
               "@waitress Lovely. I'll hold the seat.",
-              "@regular Sorry I'm late. The road's bad.",
-              "@you I don't know you.",
-              "@regular Is that one mine?"
+              "@regular Sorry I'm late. I walked. It's a beautiful night.",
+              "@you I don't know you. You walked? It's ten below.",
+              "@regular It doesn't bother me anymore. Is that one mine?"
             ],
             "see": "She holds the seat. A minute later the bell rings, and a man with snow on his shoulders walks straight to the table and sits down in the empty place. He takes the fork from the napkin. Nobody in the diner looks round this time.",
             "fx": [
@@ -4173,7 +4218,7 @@
               {
                 "op": "mark",
                 "id": "dinerMet",
-                "text": "You told the waitress at the Lamplight there was one more of you."
+                "text": "You told the waitress at the Lamplight that somebody else was coming."
               },
               {
                 "op": "came",
@@ -4192,15 +4237,28 @@
       {
         "id": "warm",
         "label": "Stay until everyone is properly warm",
-        "hint": "It is very comfortable. Somebody may not want to get up again.",
+        "hint": [
+          {
+            "if": {
+              "minCompanions": 1
+            },
+            "text": "It is very comfortable. Somebody may not want to get up again."
+          },
+          {
+            "if": {
+              "maxCompanions": 0
+            },
+            "text": "It is very comfortable. You could forget why you came."
+          }
+        ],
         "outcomes": [
           {
             "text": [
-              "@waitress There's no hurry. There's never any hurry.",
-              "@you My hands have stopped hurting.",
-              "@other|random What time is it?",
-              "@us That clock said ten past when we came in.",
-              "@alone That clock said ten past when I came in. It still does."
+              "@waitress There's no hurry. The ice isn't ready yet.",
+              "@you Ready for what?",
+              "@waitress For everybody. More coffee?",
+              "@other|random How long have we been sitting here? That clock's stopped at ten past. It was light out when we came in.",
+              "@alone How long have I been sitting here? That clock's stopped at ten past. It was light out when I came in."
             ],
             "see": "The coffee stays hot. Nobody asks you for anything. It takes far too long for somebody to notice the clock over the hatch, which has not moved.",
             "fx": [
@@ -4239,15 +4297,16 @@
               "@you Coats on. We're going. {actor}?",
               "@actor You go ahead.",
               "@you Get up. Please.",
-              "@actor I'm warm. I'm finally warm. You go ahead.",
-              "@waitress Leave them be, hon. There's always room."
+              "@actor I'm warm. I'm finally warm. They're all walking down together, and I want to go with them.",
+              "@waitress Leave them be, hon. I'll walk them down myself."
             ],
             "see": "{actor} does not get up. {actor} has both hands round the cup and is looking out at the snow, quite happy. The waitress has already brought the pot over. From the car you can see them through the window, and the locals have moved up to make room.",
             "fx": [
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Stayed at the Lamplight diner, day {day}."
+                "line": "Stayed at the Lamplight diner, day {day}.",
+                "sea": true
               },
               {
                 "op": "hunger",
@@ -4289,8 +4348,8 @@
             "text": [
               "@actor Up. Everybody. Coats.",
               "@you Give it five minutes.",
-              "@actor You said that an hour ago. Look at your coffee. It's still full.",
-              "@you I've drunk that. I've drunk that twice."
+              "@actor You said that an hour ago. You've been humming ever since.",
+              "@you I have? No. You're right. Get me out of here."
             ],
             "see": "{actor} is standing at the end of the table with everybody's coats. It takes you a moment to understand why that matters. You have drunk that cup at least twice, and it is full.",
             "fx": [
@@ -4342,10 +4401,11 @@
           {
             "text": [
               "@you They're evacuating the whole county. Why's nobody leaving?",
-              "@waitress Leaving? Honey, we just got home.",
-              "@other|random Why are they all laughing? Did they all stop at once?",
+              "@waitress We are, hon. We're walking down together, as soon as it wakes up.",
+              "@you As soon as what wakes up?",
+              "@other|random Why are they all laughing? What's funny?",
               "@alone They all laughed. They all stopped at once.",
-              "@regular Take that can by the door, if you're going. We don't drive anywhere."
+              "@regular Take that can by the door, if you're driving. We won't need it."
             ],
             "see": "Everybody in the diner laughs, and it is a nice laugh, and all of them stop on the same breath. A man at the counter nods at the gas can by the door without turning round. It is full. There is dust on it.",
             "fx": [
@@ -4390,14 +4450,14 @@
           {
             "text": [
               "@you No. Thank you. We're not stopping.",
-              "@waitress Suit yourself, hon. I'll put it on the check.",
-              "@other|random There's something under the wiper. It's a check.",
-              "@us How many dinners?",
-              "@other|random One more than us.",
-              "@alone There's a check under the wiper. Two dinners.",
+              "@waitress Suit yourself, hon. We'll see you down there.",
+              "@other|random There's something under the wiper. It's a check. No price on it.",
+              "@us What does it say?",
+              "@other|random \"See you at the harbor.\"",
+              "@alone There's a check under the wiper. No price on it. It says, \"See you at the harbor.\"",
               "@you Their lights just went out. All of them."
             ],
-            "see": "She does not mind at all. Nobody comes after you. There is already a check under the windshield wiper, dry, although it is snowing. It is for one more dinner than there are people in the car. Then every light in the diner goes out.",
+            "see": "She does not mind at all. Nobody comes after you. There is already a check under the windshield wiper, dry, although it is snowing. There is no price on it. Then every light in the diner goes out.",
             "fx": [
               {
                 "op": "morale",
@@ -4411,7 +4471,7 @@
               {
                 "op": "came",
                 "id": "dinerBill",
-                "text": "You got the check anyway, for one too many."
+                "text": "You got the check anyway. It said, \"See you at the harbor.\""
               },
               {
                 "op": "came",
@@ -4459,7 +4519,7 @@
         "text": [
           "@other|random Look. In the window booth. That's her. That's the kid.",
           "@alone That's her. In the window booth. That's the kid.",
-          "@kid Hi. Somebody stopped. I'm having pancakes. How many are you now?"
+          "@kid Hi. Somebody else stopped. I'm having pancakes. I'm not cold anymore."
         ],
         "see": "In the booth by the window, with her purple snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
       },
@@ -4468,7 +4528,7 @@
         "text": [
           "@other|random Look. In the window booth. That's her. That's the kid.",
           "@alone That's her. In the window booth. That's the kid.",
-          "@kid Hi. Somebody stopped. I'm having pancakes. I've still got your blanket. How many are you now?"
+          "@kid Hi. Somebody else stopped. I'm having pancakes. You can have your blanket back. I'm not cold anymore."
         ],
         "see": "In the booth by the window, with her purple snowsuit hung over the seat to dry, is the girl from the mile marker. Her face has been washed and she is swinging her feet. She looks perfectly fine. The locals behave as if she had always been there."
       }
@@ -4607,9 +4667,10 @@
             "text": [
               "@you These are footprints. They come out as far as here.",
               "@other|random And then where?",
-              "@us Nowhere. They just stop.",
-              "@alone And then they stop. There's nothing after that.",
-              "@left You drove right past me."
+              "@us Nowhere. They just stop. The wind's filled in the rest.",
+              "@alone And then they stop. The wind's filled in the rest.",
+              "@left You drove right past me. It's all right. Come down to the water. I'll wait.",
+              "@you That isn't {left}. That's something else, using {left}'s voice."
             ],
             "see": "One line of footprints comes out of the trees to the edge of the road. It stops there, in the middle of clean snow, with the last two prints side by side. Behind you, in the car, the radio is still on.",
             "fx": [
@@ -4640,9 +4701,11 @@
             "text": [
               "@us Don't look. Stay in the car.",
               "@other|random Is it {left}?",
-              "@us It was. They're frozen right through.",
-              "@alone Oh, no. Oh, {left}. You're frozen right through.",
-              "@left Can you see me yet?"
+              "@us It was. They've been dead for hours.",
+              "@alone Oh, no. Oh, {left}. You've been dead for hours.",
+              "@left I can see your car. Come and find me.",
+              "@us Turn it off. That's something using their voice. Turn it off!",
+              "@alone That's something using your voice. I'm turning it off."
             ],
             "see": "{left} is sitting against a marker post with snow up to the chest, the head bowed and the hood pulled down over the face. You kneel there. Then, from the car, through the open door, the radio speaks.",
             "fx": [
@@ -4692,10 +4755,12 @@
         "outcomes": [
           {
             "text": [
-              "@you It's me. We can't turn around. There isn't the gas.",
+              "@us It's me. We can't turn around. We don't have the gas.",
+              "@alone It's me. I can't turn around. I don't have the gas.",
               "@left I know. It's all right. I only wanted to hear somebody.",
-              "@left How many of you are there now?",
-              "@you It's gone. That's just wind."
+              "@you Keep moving. Keep talking to yourself. Don't sit down.",
+              "@left It's singing. Can't you hear it? It's so pretty out here.",
+              "@you {left}? {left}! It's gone. That's just wind."
             ],
             "see": "You press the switch and tell the truth. There is a long breath. The voice is kind about it. Then it asks you one more thing, and it is gone before anybody can answer.",
             "fx": [
@@ -4714,9 +4779,10 @@
           },
           {
             "text": [
-              "@you It's me. We can't turn around. I'm sorry.",
-              "@left You said that last time.",
-              "@you What last time?"
+              "@us It's me. We can't turn around. I'm sorry.",
+              "@alone It's me. I can't turn around. I'm sorry.",
+              "@left That's all right. It's stopped being cold, anyway.",
+              "@you No! That's bad, that's how it starts. Keep walking! {left}!"
             ],
             "see": "You press the switch and tell the truth. The voice does not argue. In the back seat somebody has started to cry without making any noise.",
             "fx": [
@@ -4742,10 +4808,10 @@
           {
             "text": [
               "@you I'm hanging a bag on mile marker forty. Can you hear me? Marker forty.",
-              "@left Marker forty.",
-              "@you It's all I can do.",
+              "@left Marker forty. I'll find it.",
+              "@you It's all I can do. Say your name out loud while you walk. Keep saying it.",
               "@other|random It's more than nothing.",
-              "@left Is it the red bag? I can see it already."
+              "@left I will. Thank you. Drive careful."
             ],
             "see": "You stop for as long as it takes to tie a bag of tins to a marker post. You read the number out over the radio, twice. It answers at once, much too soon.",
             "fx": [
@@ -4825,7 +4891,7 @@
       "@other|random There. By the mile marker. That's a little kid.",
       "@alone There. By the mile marker. That's a little kid.",
       "@radio Drive on. Do not stop for the child.",
-      "@kid Hey! Hey, wait! How many are you?"
+      "@kid Hey! Hey, wait! Have you got my mom in there?"
     ],
     "see": "The radio says it before you see anything. Then the headlights find a mile marker, and a girl of about seven next to it in a purple snowsuit, stamping her feet. She is a real, cold, frightened kid. Her nose has run and frozen on her lip. She is holding on to the post with one mitten.",
     "choices": [
@@ -4836,10 +4902,10 @@
         "outcomes": [
           {
             "text": [
-              "@you Get in, quick. You're freezing. What's your name?",
-              "@kid How many are you?",
-              "@you Never mind that. Where's your mom?",
-              "@kid Is that everybody?",
+              "@you Get in, quick. You're freezing. Where's your mom?",
+              "@kid She went down to the water. She said to wait here.",
+              "@you When was that?",
+              "@kid When it was light. Can I have your hat?",
               "@other|random She's asleep. She just went. Give me that blanket.",
               "@alone You're asleep already. All right. You sleep."
             ],
@@ -4869,8 +4935,8 @@
           },
           {
             "text": [
-              "@you Get in, quick. You're freezing. What's your name?",
-              "@kid How many are you?",
+              "@you Get in, quick. You're freezing. Where's your mom?",
+              "@kid She went down to the water. She said to wait here.",
               "@other|random She's asleep. I'll hold on to her.",
               "@us Two minutes. I only stopped to clear the windshield. Which way did she go?",
               "@other|random I shut my eyes. She was right here. I only shut my eyes.",
@@ -4911,11 +4977,11 @@
           {
             "text": [
               "@you Are you on your own? What's your name?",
-              "@kid How many are you?",
-              "@you Just what you see. Where are your folks?",
-              "@kid That's not very many.",
+              "@kid My mom said not to tell people my name.",
+              "@you That's smart. Where is she?",
+              "@kid She went down to the water. She said to wait here.",
               "@you Do you want to get in?",
-              "@kid I'll wait for the next one."
+              "@kid No. She said wait."
             ],
             "see": "She stands on her toes to see into the back. Her breath makes a patch on the glass and she wipes it off with her sleeve so that she can go on looking. Then she goes back to her post and takes hold of it.",
             "fx": [
@@ -4945,7 +5011,7 @@
         "outcomes": [
           {
             "text": [
-              "@you It's right there. Put the blanket round you. I'm sorry.",
+              "@you It's right there. Put the blanket around you. I'm sorry.",
               "@kid Aren't you stopping?",
               "@other|random Somebody will. Somebody'll stop for her.",
               "@alone Somebody will. Somebody'll stop for you."
@@ -4989,10 +5055,10 @@
           {
             "text": [
               "@other|random You're not slowing down. Why aren't you slowing down?",
-              "@us You heard it.",
-              "@other|random It's a kid!",
+              "@us You heard the radio. It could be one of them.",
+              "@other|random She's shivering! They don't shiver!",
               "@radio Thank you.",
-              "@alone I'm not stopping. I can't stop."
+              "@alone It could be one of them. I can't stop. No. She was shivering. They don't shiver."
             ],
             "see": "You do not lift your foot. She runs after the car for a little way, as fast as she can in the snowsuit, and then she stands still. \"Thank you,\" says the radio, and goes back to the weather.",
             "fx": [
@@ -5034,14 +5100,42 @@
     "text": [
       "@you Engines. Two of them. They're turning in.",
       "@other|random|you Doors. That's four of them. No, five.",
-      "@raider Morning, all! Don't get up."
+      {
+        "if": {
+          "maxWatch": 0
+        },
+        "text": [
+          "@raider Evening! Don't get up."
+        ]
+      },
+      {
+        "if": {
+          "minWatch": 1
+        },
+        "text": [
+          "@other|random|you They're still up by the road. They haven't seen the car."
+        ]
+      }
     ],
     "see": "Engines. Two sets of headlights turn off the road and come slowly toward where you are sleeping. Doors open before the vehicles have stopped. Four people, maybe five, and they are not hurrying.",
     "choices": [
       {
         "id": "slip",
         "label": "You had warning. Kill the lights and slip away.",
-        "hint": "One pair of eyes cannot watch the road and count heads.",
+        "hint": [
+          {
+            "if": {
+              "minCompanions": 1
+            },
+            "text": "One lookout can't watch the road and everybody in the camp. Somebody may be left behind."
+          },
+          {
+            "if": {
+              "maxCompanions": 0
+            },
+            "text": "You'll have to leave right now, in the dark."
+          }
+        ],
         "outcomes": [
           {
             "text": [
@@ -5067,7 +5161,7 @@
           {
             "text": [
               "@actor No lights. Everybody in. Go!",
-              "@you Stop the car. Count again. Where's {random}?",
+              "@you Stop the car. Where's {random}?",
               "@actor I thought they were in the back.",
               "@self I thought they were in the back.",
               "@you They went back for the blankets."
@@ -5483,7 +5577,20 @@
             "text": "Light a fire outside the car with whatever will burn"
           }
         ],
-        "hint": "There is not enough wood for a whole night.",
+        "hint": [
+          {
+            "if": {
+              "minCompanions": 1
+            },
+            "text": "The wood won't last the night, and somebody may go out for more."
+          },
+          {
+            "if": {
+              "maxCompanions": 0
+            },
+            "text": "There is not enough wood for a whole night."
+          }
+        ],
         "outcomes": [
           {
             "text": [
@@ -5588,7 +5695,8 @@
           {
             "text": [
               "@you They're gone. No. One's not gone. It's right...",
-              "@other|random|you Is it dead? Look at the arm. It got the arm."
+              "@other|random Is it dead? Your arm. It got your arm.",
+              "@alone Is it dead? My arm. It got my arm."
             ],
             "see": "The eyes vanish all at once, except for one pair that was much nearer than the rest. You get the rifle between you and it in time, more or less.",
             "w": 1,
@@ -5963,9 +6071,9 @@
     "weight": 1,
     "actor": "flaw:frail|random",
     "text": [
-      "@you {actor}? You're burning up.",
-      "@actor Is Mom back yet?",
-      "@you Your mom's not here. That's the fever. Look at me. Do you know where you are?"
+      "@you {actor}? You're burning up. Are you cold?",
+      "@actor I'm freezing. Is Mom back yet?",
+      "@you Good. Then it's only a fever. Your mom's not here. Look at me. Do you know where you are?"
     ],
     "see": "{actor} has stopped shivering, which is worse. Their forehead is hot enough to feel through a glove, and they are talking to someone who is not in the car.",
     "choices": [
@@ -6034,7 +6142,8 @@
           }
         ],
         "requires": {
-          "skill": "medic"
+          "skill": "medic",
+          "noActorSkill": "medic"
         },
         "keepActor": true
       },
@@ -6045,7 +6154,8 @@
           {
             "text": [
               "@you Drink. Just a bit. There's plenty of night left.",
-              "@actor It's morning. Why are you still holding that bottle?"
+              "@actor It's morning. Did you sit there all night?",
+              "@you I didn't have anywhere to be."
             ],
             "see": "You take it in turns to hold a bottle of melted snow to their lips. By morning the fever has burned itself out.",
             "fx": [],
@@ -6055,7 +6165,7 @@
           {
             "text": [
               "@you It's morning. Do you know where you are?",
-              "@actor In the snow. With you. I can't feel my legs right. Can I hold on to the car?"
+              "@actor In the snow. With you. My legs feel wrong. Can I hold on to the car?"
             ],
             "see": "By morning {actor} knows where they are again, but they cannot stand without holding on to the car.",
             "fx": [
@@ -6068,7 +6178,8 @@
             "w": 3,
             "cine": "vignette"
           }
-        ]
+        ],
+        "hint": "It may get worse."
       }
     ]
   },
@@ -6112,8 +6223,8 @@
           {
             "text": [
               "@you All right. I promise.",
-              "@actor All right.",
-              "@you Four tins. Five, with the dented one. Four and a half."
+              "@actor Say it again tomorrow. When there's less.",
+              "@you I'll say it again tomorrow."
             ],
             "see": "\"All right,\" you say. {actor} nods, and a minute later is asleep. You are awake for a good while longer, counting tins in your head.",
             "fx": [
@@ -6131,7 +6242,8 @@
             "w": 1,
             "cine": "scene"
           }
-        ]
+        ],
+        "hint": "They'll remember it."
       },
       {
         "id": "honest",
@@ -6188,7 +6300,9 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@mother I'm not asking for the car. Just the warm. Just till it's light.",
+      "@mother I'm not asking for the car. Just somewhere warm. Just till it's light.",
+      "@you Are you cold?",
+      "@mother We're freezing. Both of us.",
       "@you Is that your boy?",
       "@mother He's heavier than he looks. Please."
     ],
@@ -6202,7 +6316,7 @@
             "text": [
               "@you Sit down. Give him this.",
               "@mother Slowly, honey. Say thank you.",
-              "@other|random|you They've gone. He's left his mitten on the hood. There's a road name written in it. That's a short cut."
+              "@other|random|you They're gone. He's left his mitten on the hood. There's a road name written in it. That's a shortcut."
             ],
             "see": "The boy eats without looking up and falls asleep sitting. In the morning they are gone, and there is a child's mitten on the bonnet, weighted with a stone, with a road name written inside it in biro: a shortcut.",
             "fx": [
@@ -6238,7 +6352,7 @@
             "text": [
               "@you Sit down. Give him this.",
               "@mother I'm sorry. I want to say it now, in case I don't get to.",
-              "@other|random|you They've gone. So has a can of fuel. He's left his mitten."
+              "@other|random|you They're gone. So is a can of gas. He's left his mitten."
             ],
             "see": "In the morning they are gone. So is a can of fuel. The boy has left his mitten on the bonnet, maybe on purpose.",
             "fx": [
@@ -6288,7 +6402,7 @@
           {
             "text": [
               "@actor That's a full can you've got there. How long have you carried that?",
-              "@mother Two days. I've got fuel, and no car. You've got a car.",
+              "@mother Two days. I've got gas, and no car. You've got a car.",
               "@actor And we've got food. Come and sit down, let's be sensible."
             ],
             "see": "{actor} learn{s} she has been carrying a full fuel can for two days because she had no car to put it in. She trades it for food and looks as if she got the better of the deal.",
@@ -6374,24 +6488,38 @@
     "weight": 6,
     "actor": null,
     "text": [
-      "@coat I said I'd come and count.",
-      "@you You never said that. How did you get here?",
-      "@coat One foot, and then the other one."
+      "@coat Good evening. I came to walk with you.",
+      "@you You were on foot. We've been driving for hours. How did you get here?",
+      "@coat I didn't stop. You don't get tired, once you stop being cold."
     ],
-    "see": "He is standing at the edge of the light. The same long coat, the same bare hands. You have driven for hours since you left him, and there is no car behind him, only one line of footprints. \"I said I'd come and count,\" he says. He did not say that.",
+    "see": "He is standing at the edge of the light. The same long coat, the same bare hands. You have driven for hours since you left him, and there is no car behind him, only one line of footprints. \"I came to walk with you,\" he says.",
     "choices": [
       {
         "id": "let",
-        "label": "Let him count",
-        "hint": "He already has a number in mind.",
+        "label": "Let him sit with you",
+        "hint": [
+          {
+            "if": {
+              "minCompanions": 1
+            },
+            "text": "He'll talk all night to whoever listens. Somebody may leave with him."
+          },
+          {
+            "if": {
+              "maxCompanions": 0
+            },
+            "text": "He'll talk all night, and you'll be the only one listening."
+          }
+        ],
         "outcomes": [
           {
             "text": [
-              "@coat One. Yes. And you. And you. That's what you told me. That's exactly what you told me!",
-              "@you Is that it?",
-              "@coat I brought you some tins. For being so honest."
+              "@coat You told me the truth, so I brought you some tins. It's a long way down. You should eat.",
+              "@us What did you say to them? While I was asleep?",
+              "@alone What have you been telling me? I think I fell asleep.",
+              "@coat Only the way. It's easy. You just walk toward the singing."
             ],
-            "see": "He goes round the sleeping places one at a time, bending close, his lips moving. The number is the one you gave him. He is delighted. He leaves a parcel of tins by the fire, tied with string, and nobody sleeps after he has gone.",
+            "see": "He sits by the fire and talks, low and friendly, to whoever is awake. He leaves a parcel of tins, tied with string, and nobody sleeps after he has gone.",
             "fx": [
               {
                 "op": "res",
@@ -6408,7 +6536,12 @@
               },
               {
                 "op": "came",
-                "text": "He came to your camp to count."
+                "text": "He came to your camp, and asked you to walk with him."
+              },
+              {
+                "op": "hold",
+                "who": "random",
+                "n": -1
               }
             ],
             "w": 1,
@@ -6419,11 +6552,13 @@
           },
           {
             "text": [
-              "@coat No. That's not the number. Let me do it again.",
+              "@coat You didn't want to talk to me. I don't mind. I'll ask somebody else.",
               "@you What did he whisper to you?",
-              "@random Nothing. It was nothing. Stop asking me."
+              "@random He asked if I was tired. He knew my name.",
+              "@you What did you say?",
+              "@random I said yes. I'm tired. Stop asking me."
             ],
-            "see": "He counts, and it is not the number he wanted. He counts again, slower, and stops beside {random}, and bends down. In the morning he is gone, and {random} will not tell anyone what he whispered.",
+            "see": "He stops beside {random}, and bends down, and whispers. In the morning he is gone, and {random} will not look at anyone.",
             "fx": [
               {
                 "op": "bond",
@@ -6440,7 +6575,7 @@
               },
               {
                 "op": "came",
-                "text": "He came to your camp to count."
+                "text": "He came to your camp, and asked you to walk with him."
               }
             ],
             "w": 1,
@@ -6452,11 +6587,11 @@
           },
           {
             "text": [
-              "@coat One. And there. And there. And, no. One.",
-              "@coat Oh, I am sorry.",
-              "@you It's getting light. I've just sat here. I've been counting."
+              "@coat You're all alone out here. Doesn't it wear you out?",
+              "@coat You can rest. Nobody's going to mind.",
+              "@you It's getting light. I've just sat here. I've been humming. How long have I been humming?"
             ],
-            "see": "He points at you, and then at the dark on either side of you, and then at you again. \"One,\" he says. He sounds sorry about it.",
+            "see": "He sits down across from you and talks all night. In the morning he is gone, and you are humming.",
             "fx": [
               {
                 "op": "tired",
@@ -6468,7 +6603,7 @@
               },
               {
                 "op": "came",
-                "text": "He came to your camp to count."
+                "text": "He came to your camp, and asked you to walk with him."
               }
             ],
             "w": 1,
@@ -6480,11 +6615,11 @@
           },
           {
             "text": [
-              "@coat That isn't the number. Never mind. We can put it right.",
+              "@coat You're not all ready. I can see that. But one of you is.",
               "@you Who was on this side? Where's {random}?",
-              "@you He's scratched it on the hood. The number. It's right now."
+              "@you He's scratched an arrow on the hood. It points at the sea. {random} went with him."
             ],
-            "see": "He counts, and it is not the number he wanted. He counts again, slower, and says that this can be put right. In the morning he is gone, and {random} is gone with him. The number he left scratched on the bonnet is correct.",
+            "see": "He goes from one to the next, and stops beside {random}, and bends down. In the morning he is gone, and {random} is gone with him. There is an arrow scratched on the hood.",
             "w": 1,
             "if": {
               "noFlag": "walkerTruth",
@@ -6494,12 +6629,13 @@
             "fx": [
               {
                 "op": "came",
-                "text": "He came to your camp to count."
+                "text": "He came to your camp, and asked you to walk with him."
               },
               {
                 "op": "gone",
                 "who": "random",
-                "line": "Gone in the morning at {place}, night {day}."
+                "line": "Gone in the morning at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "morale",
@@ -6517,10 +6653,10 @@
             "text": [
               "@actor That's close enough.",
               "@self That's close enough.",
-              "@coat You were awake.",
-              "@actor I'm always awake.",
-              "@self I'm always awake.",
-              "@coat I'll put that down."
+              "@coat You're awake.",
+              "@actor Yes. And I'm cold, and I'm staying cold. You're not talking to anybody here.",
+              "@self Yes. And I'm cold, and I'm staying cold. Go away.",
+              "@coat Then I'll come back when you're tired."
             ],
             "see": "{actor} meet{s} him at the edge of the light, a yard apart, and nobody speaks for most of an hour. Then the man nods, as if a form had been filled in, and walks off into the snow.",
             "fx": [
@@ -6539,7 +6675,7 @@
               },
               {
                 "op": "came",
-                "text": "He came to your camp to count."
+                "text": "He came to your camp, and asked you to walk with him."
               }
             ],
             "w": 1,
@@ -6554,13 +6690,14 @@
       {
         "id": "chase",
         "label": "Drive him off",
-        "hint": "He is not running.",
+        "hint": "He isn't running, and he's stronger than he looks.",
         "outcomes": [
           {
             "text": [
               "@you Go on! Get away from here!",
-              "@other|random|you These are his footprints. They go around the car. How many times is that?",
-              "@you Which ones go away?"
+              "@other|random|you These are his footprints. He's been around the car all night. He stopped at every window.",
+              "@you Which way did he go?",
+              "@other|random|you I can't tell. They just go around and around."
             ],
             "see": "He goes without hurrying. In the morning his footprints run round the car, round and round, dozens of times. None of them lead away.",
             "fx": [
@@ -6570,7 +6707,7 @@
               },
               {
                 "op": "came",
-                "text": "He came to your camp to count."
+                "text": "He came to your camp, and asked you to walk with him."
               }
             ],
             "w": 1,
@@ -6579,9 +6716,9 @@
           {
             "text": [
               "@actor I've got him. I've got... Let go!",
-              "@us How did he do that to your wrist?",
-              "@actor I don't know. I had hold of him.",
-              "@self I had hold of him. How did he do that to my wrist?"
+              "@us What did he do to your wrist?",
+              "@actor He just held on. He was so strong, and he wasn't even angry.",
+              "@self I had him, and he just held on. He was so strong. My wrist. He wasn't even angry."
             ],
             "see": "He lets {actor} get close. Afterwards there is no agreeing on what happened. {actor} {has} a broken wrist and cannot say how it broke.",
             "fx": [
@@ -6592,7 +6729,7 @@
               },
               {
                 "op": "came",
-                "text": "He came to your camp to count."
+                "text": "He came to your camp, and asked you to walk with him."
               }
             ],
             "w": 1,
@@ -6606,10 +6743,11 @@
         "outcomes": [
           {
             "text": [
-              "@coat Oh. That's my good coat.",
-              "@other|random|you It's still buttoned up. There's nobody in it."
+              "@coat Oh. That didn't hurt at all.",
+              "@other|random|you You hit him. You hit him, and he's getting up.",
+              "@you He's leaving his coat. He's just walking off without it."
             ],
-            "see": "The shot goes where you aimed it. He sits down in the snow and looks at his coat, disappointed. In the morning there is a dent in the snow and the coat, buttoned to the neck, with nobody in it.",
+            "see": "He looks down at the hole in his coat. He gets up, takes it off, folds it over the snow, and walks on without it.",
             "fx": [
               {
                 "op": "morale",
@@ -6618,11 +6756,11 @@
               {
                 "op": "ledger",
                 "name": "The man in the long coat",
-                "line": "Shot at {place}, night {day}. Only the coat was found."
+                "line": "Shot at {place}, night {day}. He got up and walked on."
               },
               {
                 "op": "came",
-                "text": "He came to your camp to count."
+                "text": "He came to your camp, and asked you to walk with him."
               }
             ],
             "w": 1,
@@ -6661,7 +6799,7 @@
       {
         "id": "still",
         "label": "Keep still. Let them settle it.",
-        "hint": "They do not agree about you.",
+        "hint": "They don't agree about you. One of them may want to hurt somebody.",
         "outcomes": [
           {
             "text": [
@@ -6886,8 +7024,8 @@
         "outcomes": [
           {
             "text": [
-              "@you It'll have come off when they were cooking.",
-              "@actor Yes. When they were cooking.",
+              "@you It must have come off while they were cooking.",
+              "@actor Yes. While they were cooking.",
               "@you It happens.",
               "@actor It must happen all the time."
             ],
@@ -6978,9 +7116,9 @@
     "actor": null,
     "text": [
       "@you Why's it so dark?",
-      "@other|random Don't sit up. There's men all round the car.",
-      "@alone There's somebody there. There's somebody at every window.",
-      "@you Six of them. What's he doing to the glass?"
+      "@other|random Don't sit up. There's men all around the car. They've got no gloves on.",
+      "@alone There's somebody there. There's somebody at every window. They've got no gloves on.",
+      "@face Aren't you tired? You can stop now. We'll walk with you."
     ],
     "see": "You wake because the car has got darker. There are men standing round it, shoulder to shoulder, close enough to block out the snow. Six of them, or seven. They are not trying the doors. The nearest one breathes on the glass beside your face, wipes it with his sleeve, and breathes on it again.",
     "choices": [
@@ -6991,8 +7129,8 @@
         "outcomes": [
           {
             "text": [
-              "@you Shut your eyes. You're asleep.",
-              "@other|random|you They've gone. Those are their hands, on the glass. They're all level with our heads."
+              "@you Shut your eyes. You're asleep. Don't listen to them.",
+              "@other|random|you They're gone. Those are their hands, on the glass. That's bare skin, frozen on."
             ],
             "see": "It lasts until four. Then they walk away in single file, without a word, as if a shift had ended. The handprints they leave freeze on the windows. Every one is level with a sleeping face.",
             "fx": [
@@ -7011,8 +7149,8 @@
           {
             "text": [
               "@you You're asleep. Don't move.",
-              "@face Careful. Don't wake them.",
-              "@you They've had the food out of the back. They shut the door after them."
+              "@face Take the food out. They won't need it. Don't wake them.",
+              "@you They've emptied the back. They shut the door after them."
             ],
             "see": "You keep your eyes shut and listen to them open the back, which you had not locked. They are very careful. They take what they want and close it again gently, so as not to wake you.",
             "fx": [
@@ -7038,7 +7176,7 @@
             "text": [
               "@you You're asleep. Don't move.",
               "@you I fell asleep. {random}, are you... {random}?",
-              "@you Somebody's folded the blankets."
+              "@you The boots are still here. {random} went with them."
             ],
             "see": "It lasts until four, and you must have slept, because then it is light. The back door has been opened, and closed again very gently. {random}'s blankets are folded on the seat, with the corners squared.",
             "w": 3,
@@ -7051,7 +7189,8 @@
               {
                 "op": "gone",
                 "who": "random",
-                "line": "Not in the car in the morning at {place}, night {day}."
+                "line": "Not in the car in the morning at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "morale",
@@ -7068,7 +7207,8 @@
           {
             "text": [
               "@us Hands over your ears!",
-              "@other|random They're running! Look at them go!",
+              "@other|random They're letting go! They can't hear it over the horn! Look at them, they don't know where they are!",
+              "@alone They're letting go! They can't hear it over the horn!",
               "@you And now everybody for five miles heard that."
             ],
             "see": "They scatter like birds. The horn goes on ringing in the hills long after you let go of it, and anyone within five miles now knows where you are.",
@@ -7089,7 +7229,7 @@
             "text": [
               "@you Move! Get away!",
               "@other|random They're not even blinking.",
-              "@you They're going. Why did they wait for me to stop?"
+              "@you They're going. They're all still smiling."
             ],
             "see": "Not one of them flinches. They wait for you to finish. Then they turn and leave together, as if that was all they had come to hear.",
             "fx": [
@@ -7115,11 +7255,12 @@
           {
             "text": [
               "@you What do you want?",
-              "@face Is it still in there with you?",
-              "@you Is what still in here?",
-              "@other|random|you There's nothing. It's blankets. It's only blankets. Where did they go?"
+              "@face We want you to come, too. It's nearly awake. Don't you want to see it?",
+              "@you See what?",
+              "@other|random Don't ask them that. Shut the window. Please shut the window.",
+              "@alone No. I don't want to know. I'm shutting the window."
             ],
-            "see": "The nearest one puts his mouth to the gap. He looks past you, at the back of the car. \"Is it still in there with you?\" he whispers. You close the window. When you look round there is nothing behind you but blankets. When you look back, the men have gone.",
+            "see": "The nearest one puts his mouth to the gap. \"It's nearly awake,\" he whispers. You close the window. When you look back, the men have gone.",
             "fx": [
               {
                 "op": "morale",
@@ -7132,7 +7273,7 @@
           {
             "text": [
               "@you What do you want?",
-              "@face Your collar's crooked.",
+              "@face Give me your hand. You'll understand, if you give me your hand.",
               "@you Let go! Get the window up!",
               "@other|random|you That's blood. Look at the handle. That's a lot of blood."
             ],
@@ -7156,14 +7297,28 @@
       {
         "id": "drive",
         "label": "Start the engine and go",
-        "hint": "No time to see that everyone is in and every door is shut.",
+        "hint": [
+          {
+            "if": {
+              "minCompanions": 1
+            },
+            "text": "No time to see that everyone is in and every door is shut."
+          },
+          {
+            "if": {
+              "maxCompanions": 0
+            },
+            "text": "You can't see who's standing in front of the car."
+          }
+        ],
         "outcomes": [
           {
             "text": [
               "@you I'm starting it. Hold on.",
-              "@other|random They've taken their hats off.",
+              "@other|random They've taken their hats off. Like we're a funeral.",
+              "@face See you at the harbor!",
               "@us Don't look at them.",
-              "@alone They've taken their hats off. Why have they taken their hats off?"
+              "@alone They've taken their hats off. Like I'm a funeral. Don't look at them."
             ],
             "see": "They step aside in good time, hats in their hands, like people letting a hearse go by. You park again five miles on, and nobody lies down.",
             "fx": [
@@ -7183,9 +7338,9 @@
           {
             "text": [
               "@you Move! I'm not stopping!",
-              "@other|random You hit him. He just stood there.",
+              "@other|random You hit him. He just stood there. He was smiling.",
               "@us I know. I felt it.",
-              "@alone He just stood there. Why did he just stand there?"
+              "@alone He just stood there. He was smiling. Why did he just stand there?"
             ],
             "see": "They step aside, all except one. You feel it through the steering wheel. You do not stop to look, and there is nothing on the front of the car in the morning but the dent.",
             "fx": [
@@ -7274,10 +7429,11 @@
         "outcomes": [
           {
             "text": [
-              "@you You're not going out there.",
+              "@you You're not going out there. It's the wind. It's learned the voice.",
               "@actor It's got the laugh right. How has it got the laugh right?",
+              "@you Shh. It's changing. Listen.",
               "@actor Let me in! It's so cold out here! Please!",
-              "@actor That's not me. That's not me."
+              "@actor That's my voice. Now it's doing me."
             ],
             "see": "It calls for an hour. It gets {other}'s laugh right. Towards the end it changes its mind and tries being {actor}, and {actor} sits with both hands over their ears until it gives up.",
             "fx": [
@@ -7296,8 +7452,8 @@
           {
             "text": [
               "@you I've got you. You're not going out there.",
-              "@actor It's stopped. It's morning. Who's that, gone from the end?",
-              "@you {other}. There's one set of footprints. They go into the trees."
+              "@actor It's stopped. It's morning. Where's {other}?",
+              "@you There's one set of footprints. They took their boots off. They went out to it while I was holding on to you."
             ],
             "see": "You hold on until your arms shake, and at last it stops. You must have slept then. In the morning there is one line of footprints going out into the trees, and they are {other}'s.",
             "w": 1,
@@ -7306,7 +7462,8 @@
               {
                 "op": "gone",
                 "who": "other",
-                "line": "Walked into the trees at {place}, night {day}."
+                "line": "Walked into the trees at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "morale",
@@ -7323,9 +7480,9 @@
         "outcomes": [
           {
             "text": [
-              "@actor It's gone quiet. There was a backpack, hung up on a branch. Food, and a can.",
+              "@actor It's gone quiet. There was nobody there. Just a backpack, hung up on a branch. Food, and a can.",
               "@you Whose is it?",
-              "@actor I don't know. The straps were warm."
+              "@actor Somebody who heard a voice, too, I guess."
             ],
             "see": "{actor} is back in ten minutes with a rucksack that was hanging from a branch at head height. It is packed with food, and there is a can of fuel strapped to it. The straps were still warm. The voice does not come again.",
             "fx": [
@@ -7355,8 +7512,8 @@
           {
             "text": [
               "@you {actor}? It's stopped. You can come back now. {actor}!",
-              "@you They're here. They've taken their boots off. They've put them side by side.",
-              "@other It was using my voice. It was me calling."
+              "@you They're here. They've taken their boots off. They thought they were warm.",
+              "@other It was using my voice. They went out there for me."
             ],
             "see": "The calling stops. {actor} does not come back. At first light you find them forty paces out, sitting against a tree with their boots set neatly beside them. You carry them back to the car, and nobody can look at {other}.",
             "fx": [
@@ -7378,13 +7535,13 @@
       {
         "id": "wake",
         "label": "Wake {other}",
-        "hint": "It is their voice it is using.",
+        "hint": "It's their own voice. They may want to go to it.",
         "outcomes": [
           {
             "text": [
               "@you Wake up. You need to hear this.",
-              "@other That's me. No. Go away! Go on, I'm trying to sleep!",
-              "@actor It's gone. It just went."
+              "@other That's me. No. Go away! I'm in here, and I'm freezing, and I'm staying!",
+              "@actor It's gone. It just stopped."
             ],
             "see": "{other} listens for a while with their head on one side. Then {other} gets up, walks to the edge of the light, and tells it in a perfectly ordinary tone to go away. It goes. Neither of you sleeps.",
             "fx": [
@@ -7408,8 +7565,8 @@
           {
             "text": [
               "@you Wake up. You need to hear this.",
-              "@other That's me. I'll tell it to go away. Hey! You can... What did you say?",
-              "@actor There's two of them laughing. It's the same laugh. They're going into the trees.",
+              "@other That's me. It's stopped crying. It sounds so happy now. I just want to hear what I'm saying.",
+              "@actor Hey. Hey, come back! Put your boots on! They're going into the trees!",
               "@you {other}, come back!"
             ],
             "see": "{other} listens for a while with their head on one side. Then {other} gets up, walks to the edge of the light to tell it to go away, and stops there. It says something short. It is still laughing when the two of them go in under the trees.",
@@ -7419,7 +7576,8 @@
               {
                 "op": "gone",
                 "who": "other",
-                "line": "Walked into the trees at {place}, night {day}."
+                "line": "Walked into the trees at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "morale",
@@ -7441,9 +7599,11 @@
     "weight": 1.5,
     "actor": null,
     "text": [
-      "@redbag Just till it's light. They'll say things about me.",
-      "@you You're bleeding. It's all down the road.",
-      "@redbag Don't let them have the bag."
+      "@redbag Just till it's light. There's people after me. They'll say I'm sick.",
+      "@you Are you cold?",
+      "@redbag Yes, I'm cold! I'm bleeding, too!",
+      "@you What's in the bag?",
+      "@redbag Their list. They want that thing in the sea to wake up. Don't let them have the bag."
     ],
     "see": "A man comes into the light bent double, one arm across his stomach, the other holding a red holdall. He is leaving a trail. \"They'll say things about me,\" he says. \"Just till it's light. Don't let them have the bag.\"",
     "choices": [
@@ -7453,7 +7613,7 @@
         "outcomes": [
           {
             "text": [
-              "@you Get in the back. Under the coats. Don't talk.",
+              "@you Get in the back. Under the coats. Drink this, and don't talk.",
               "@other|random|you That's that van again. The white one. That's twice.",
               "@you It's light. He's gone. He's folded the coats, and he's left us medicine."
             ],
@@ -7486,7 +7646,13 @@
             "w": 1,
             "cine": "scene"
           }
-        ]
+        ],
+        "hint": "If they come asking, you'll have to lie.",
+        "requires": {
+          "res": {
+            "water": 1
+          }
+        }
       },
       {
         "id": "treat",
@@ -7495,9 +7661,10 @@
           {
             "text": [
               "@actor Lie back. Questions after. That's a bite. That's not from a dog.",
-              "@redbag No.",
-              "@you He's gone. He's left a can. I think it's for you.",
-              "@actor Good. I don't want to know what he does with those teeth marks."
+              "@redbag No. That was my brother. I got between him and the water.",
+              "@actor Did he stop?",
+              "@redbag I got his name out in time. He stopped. He cried like a baby.",
+              "@you He's gone. He's left a can. I think it's for you."
             ],
             "see": "{actor} work{s} for an hour and then go{es} and stand{s} by the trees in the snow. It was a bite, {they} said afterwards, and not from a dog. The man is gone by morning. He has left a can of fuel to pay for it.",
             "fx": [
@@ -7552,14 +7719,12 @@
         "outcomes": [
           {
             "text": [
-              "@you Car keys. There must be fifty. What are the numbers for?",
-              "@redbag Seats.",
-              "@you Where are the people?",
-              "@redbag Home. It says.",
-              "@redbag I'll take it back now. No, don't get up. Keep that page, though. Somebody should.",
-              "@you It's only names."
+              "@you Car keys. There must be fifty. And a list of names to go with them.",
+              "@redbag They left their cars and walked. If you say the right name, sometimes they stop.",
+              "@you Does it work?",
+              "@redbag It did for some of them. I'll take the bag back now. Keep this page. If you see somebody walking, try a name."
             ],
-            "see": "Car keys. Forty or fifty sets, each with a paper label, and on each label a number of seats. He watches you read them. Then he tears a page out and leaves it by you, zips the bag up, quite gently, and goes back out into the dark with it.",
+            "see": "Car keys. Forty or fifty sets, each with a paper label, and on each label a name. He watches you read them. Then he tears a page out and leaves it by you, zips the bag up, quite gently, and goes back out into the dark with it.",
             "fx": [
               {
                 "op": "morale",
@@ -7601,7 +7766,7 @@
           {
             "text": [
               "@you Not here. I'm sorry.",
-              "@redbag No. I just wanted to hear somebody say it.",
+              "@redbag All right. If you see somebody walking, say their name. If you know it. That's all I wanted to tell you.",
               "@other|random|you There's a van going the way he went. It's going very slowly."
             ],
             "see": "He nods, as if he had only wanted to hear somebody say it. The trail goes off between the trees in a very straight line. An hour later, slowly, a van drives along the road in the same direction.",
@@ -7643,10 +7808,11 @@
     "weight": 5,
     "actor": null,
     "text": [
-      "@radio Mile nineteen. No vehicle. Mile thirty. One vehicle. No occupants.",
-      "@other|random Who's he reading that to?",
-      "@radio {place}. One vehicle. Occupants awake.",
-      "@you It's stopped. It's waiting for somebody to answer."
+      "@radio Mile nineteen. They've gone down to the water. Mile thirty. They've gone down to the water.",
+      "@other|random That's the emergency lady. Why's she saying it like that?",
+      "@radio {place}. One car. Occupants awake.",
+      "@us That's us. She knows where we are.",
+      "@alone That's me. She knows where I am."
     ],
     "see": "Past midnight the radio lights up on its own. The same calm voice is reading out a list, one place after another. \"{place}. One vehicle. Occupants awake.\" Then it stops, and waits, as if you might like to correct it.",
     "choices": [
@@ -7657,7 +7823,7 @@
           {
             "text": [
               "@you Lights off. Not one word.",
-              "@radio Thank you."
+              "@radio Thank you. We'll ask again tomorrow."
             ],
             "see": "You sit with your hands in your lap until the windows turn grey. Once, at about four, the radio crackles. \"Thank you,\" it says.",
             "fx": [
@@ -7679,7 +7845,8 @@
             "text": [
               "@you Pack up. No lights. There's a grain silo up the road. Get behind that.",
               "@other|random|you Listen. That's a lot of engines. They're going to the old camp.",
-              "@you And they haven't got their lights on either."
+              "@us They're looking for us. And they've got no lights on.",
+              "@alone They're looking for me. And they've got no lights on."
             ],
             "see": "You drive five miles without lights and stop behind a grain silo. An hour later a long line of engines goes by on the road, heading for the place you left. None of them have their lights on either.",
             "fx": [
@@ -7699,7 +7866,7 @@
           {
             "text": [
               "@you Pack up. No lights. There's a grain silo up the road. Get behind that.",
-              "@radio Grain silo. One vehicle."
+              "@radio Grain silo. One car. Still awake."
             ],
             "see": "You drive five miles without lights and stop behind a grain silo. The radio is quiet for an hour. \"Grain silo,\" it says. \"One vehicle.\"",
             "fx": [
@@ -7729,12 +7896,12 @@
         "outcomes": [
           {
             "text": [
-              "@you This vehicle is empty.",
-              "@radio This vehicle is empty.",
-              "@other|random That was your voice.",
-              "@alone That was my voice."
+              "@you There's nobody here. Leave us alone.",
+              "@radio There's nobody here. Leave us alone.",
+              "@other|random That was your voice. It's got your voice.",
+              "@alone That was my voice. It's got my voice."
             ],
-            "see": "You feel foolish, talking to a car radio. \"This vehicle is empty,\" you say. The voice repeats it back, word for word, and by the end of the sentence it is using your voice. Then it goes on to the next place on the list.",
+            "see": "\"There's nobody here,\" you say. The voice repeats it back, word for word, and by the end of the sentence it is using your voice. Then it goes on to the next place on the list.",
             "fx": [
               {
                 "op": "morale",
@@ -7748,7 +7915,8 @@
             "w": 1,
             "cine": "scene"
           }
-        ]
+        ],
+        "hint": "It will know your voice after this."
       }
     ]
   },
@@ -7840,7 +8008,7 @@
               "@you I won't tell the others.",
               "@other|random What were you two whispering about last night?",
               "@you Nothing. The weather.",
-              "@other|random The weather."
+              "@other|random You were both crying about the weather?"
             ],
             "see": "You hold it out. {actor} takes it, and after a while tells you the rest. {truth} You say it stays between the two of you. In the morning {other} asks you what the two of you were whispering about, and does not believe the answer.",
             "fx": [
@@ -8083,7 +8251,7 @@
             "text": [
               "@you Get those boxes out. Half of it. Put it in the snow.",
               "@left That's your food.",
-              "@you There's room now. Get in before I count it."
+              "@you I know what it is. Get in, before I change my mind."
             ],
             "see": "You put half of what is keeping you alive out into the snow, and there is a gap the width of a person. {left} looks at the boxes on the ground, and then gets in over them.",
             "fx": [
@@ -8139,8 +8307,8 @@
             "text": [
               "@you Get in, {left}.",
               "@clash Then I'm out. You can't have both of us.",
-              "@you It's the middle of the night.",
-              "@clash The blanket's still warm. Tell them that."
+              "@you It's the middle of the night. You know what's out there.",
+              "@clash You should've thought of that. They can have my blanket. It's still warm."
             ],
             "see": "{clash} is already taking a bag out of the back. They pass each other at the edge of the light, and neither of them looks round. The blanket is still warm.",
             "fx": [
@@ -8260,19 +8428,25 @@
                 "if": {
                   "freeSeat": false
                 },
-                "text": "@you Sit down and eat. There's no room. I'm sorry."
+                "text": [
+                  "@you Sit down and eat. There's no room. I'm sorry."
+                ]
               },
               {
                 "if": {
                   "freeSeat": true
                 },
-                "text": "@you Sit down and eat. But you can't come with us. I'm sorry."
+                "text": [
+                  "@you Sit down and eat. But you can't come with us. I'm sorry."
+                ]
               },
               {
                 "if": {
                   "freeSeat": false
                 },
-                "text": "@left No. I can see that. It's all right."
+                "text": [
+                  "@left No. I can see that. It's all right."
+                ]
               },
               {
                 "if": {
@@ -8283,7 +8457,7 @@
                   "@you I know there is."
                 ]
               },
-              "@you Stop the car. That's them. Both the tins are here. One's not even open."
+              "@you Stop the car. That's {left}. Both the tins are here. One's not even open."
             ],
             "see": "{left} eats standing up, and nods, and nods again. In the morning you pass a place by the road where somebody sat down to rest. Both tins are there. One of them has not been opened.",
             "fx": [
@@ -8327,10 +8501,10 @@
         "outcomes": [
           {
             "text": [
-              "@left You're shaking your head. Is that no, or is that that you can't believe it?",
-              "@you It's no.",
-              "@left I'll just stand here a bit. In case you change your mind.",
-              "@you It's light. They've gone. There's just the place where they stood."
+              "@left You're shaking your head.",
+              "@you It's no. I'm sorry. It's no.",
+              "@left Then I'll just stand here for a while. I can hear you talking from here. It helps.",
+              "@you It's light. {left}'s gone. There's just the place where they stood."
             ],
             "see": "You shake your head. {left} waits a little longer, in case that was not what it meant. Towards morning you look again, and there is only a place where somebody stood for a long time.",
             "fx": [
@@ -8389,28 +8563,28 @@
         "mark": "guestPriya",
         "guest": true,
         "text": [
-          "@left I ran out of road to check. So I followed yours."
+          "@left The road was all checked. So I followed yours."
         ]
       },
       {
         "mark": "guestGus",
         "guest": true,
         "text": [
-          "@left How's that hinge holding?"
+          "@left How's that belt holding?"
         ]
       },
       {
         "mark": "guestHolt",
         "guest": true,
         "text": [
-          "@left They didn't come back for the barrier."
+          "@left They didn't come back for the barrier. I waited."
         ]
       },
       {
         "mark": "guestLucille",
         "guest": true,
         "text": [
-          "@left I ran out of cars."
+          "@left I ran out of cars to sleep in."
         ]
       },
       {
@@ -8431,7 +8605,7 @@
         "mark": "guestJoss",
         "guest": true,
         "text": [
-          "@left I thought of another true one."
+          "@left I thought of another true one. I'm scared."
         ]
       },
       {
@@ -8445,7 +8619,7 @@
         "mark": "guestEmil",
         "guest": true,
         "text": [
-          "@left I got to forty. Then I started on you."
+          "@left I've been saying your name, too. All night. It kept me walking."
         ]
       }
     ]
@@ -8470,7 +8644,7 @@
           "leftBehind": true
         },
         "text": [
-          "@you This one says {left}."
+          "@you This one says {left}. How does she know about {left}?"
         ]
       },
       {
@@ -8478,7 +8652,7 @@
           "leftBehind": false
         },
         "text": [
-          "@you This last one hasn't got a name on it."
+          "@you This last one says, \"For whoever you meet.\""
         ]
       }
     ],
@@ -8491,9 +8665,10 @@
           {
             "text": [
               "@you It's good. It's really good pie.",
-              "@other|random Listen. Don't look round. Somebody's eating.",
-              "@us It's the last box. It's empty. They've folded the napkin.",
-              "@alone I didn't open that. It's empty. The napkin's folded."
+              "@other|random Listen. Don't look around. Somebody's eating, right behind us.",
+              "@us It's the last box. It's empty. They folded the napkin.",
+              "@other|random One of them sat down with us, and we never heard a thing.",
+              "@alone I didn't open that one. It's empty. They folded the napkin. Somebody was sitting right behind me."
             ],
             "see": "It is the best thing any of you has eaten in days. Behind you there is the small sound of a fork on cardboard. When you turn round the last box is empty and the napkin has been folded into a square.",
             "fx": [
@@ -8509,7 +8684,7 @@
               {
                 "op": "came",
                 "id": "dinerMet",
-                "text": "She sent you off with one box too many. Somebody ate it."
+                "text": "She sent you off with a box for somebody else. They came and got it."
               }
             ],
             "w": 3,
@@ -8535,7 +8710,7 @@
               {
                 "op": "came",
                 "id": "dinerMet",
-                "text": "She sent you off with one box too many. You left it shut."
+                "text": "She sent you off with a box for somebody else. You left it shut."
               }
             ],
             "w": 2,
@@ -8546,15 +8721,15 @@
       {
         "id": "share",
         "label": "Eat all of it, the last one too",
-        "hint": "That one was meant for somebody.",
+        "hint": "That one's meant for somebody, and they may come for it.",
         "outcomes": [
           {
             "text": [
-              "@us Pass it round. It's only pie.",
+              "@us Pass it around. It's only pie.",
               "@alone It's only pie.",
-              "@other|random It's cold. Ours were hot. Why's this one cold?",
-              "@us Eat it anyway.",
-              "@alone This one's cold. Mine was hot."
+              "@other|random It's frozen solid. Ours were hot. Who eats it like this?",
+              "@us Somebody who doesn't mind the cold.",
+              "@alone This one's frozen solid. Mine was hot. It's for somebody who doesn't mind the cold."
             ],
             "see": "The last one is frozen to the middle, though it came out of the same warm bag. You eat it with your teeth aching.",
             "fx": [
@@ -8571,7 +8746,7 @@
               {
                 "op": "came",
                 "id": "dinerMet",
-                "text": "She sent you off with one box too many. You ate that one too."
+                "text": "She sent you off with a box for somebody else. You ate that one, too."
               }
             ],
             "w": 1,
@@ -8579,11 +8754,11 @@
           },
           {
             "text": [
-              "@us Pass it round. It's only pie.",
+              "@us Pass it around. It's only pie.",
               "@alone It's only pie.",
               "@waitress Hon? That one wasn't yours.",
               "@other|random|you Where is she? That was right by my ear.",
-              "@you The bag's gone. And the bag of cans that was next to it."
+              "@you She walked here. All the way from the diner. And she took our bag of cans."
             ],
             "see": "The voice is friendly and very close. There is nobody there. In the morning the paper bag has gone from the back of the car, and so has some of what was packed beside it.",
             "fx": [
@@ -8619,9 +8794,9 @@
           {
             "text": [
               "@you There. That's yours. Whoever you are.",
-              "@you It's light. The box is empty. And there's a can of gas stood next to it.",
-              "@other|random There's no footprints.",
-              "@alone There's no footprints."
+              "@you It's light. The box is empty. And there's a can of gas standing next to it.",
+              "@other|random Those are bare feet, in the snow. They said thank you, anyway.",
+              "@alone Those are bare feet, in the snow. Well. You're welcome."
             ],
             "see": "You put it a little way off, where the light stops, and say something to the dark, and feel foolish. In the morning the box is empty and the fork is clean, and somebody has left you something in return.",
             "fx": [
@@ -8638,7 +8813,7 @@
               {
                 "op": "came",
                 "id": "dinerMet",
-                "text": "She sent you off with one box too many. You put it out for whoever it was for."
+                "text": "She sent you off with a box for somebody else. You put it out for them."
               }
             ],
             "w": 1,
@@ -8647,9 +8822,9 @@
           {
             "text": [
               "@you There. That's yours. Whoever you are.",
-              "@other|random It's still there. It's still shut. There's prints all round it.",
-              "@us Somebody walked round it all night.",
-              "@alone It's still shut. There's prints all round it. Somebody walked round it all night."
+              "@other|random It's still there. It's still shut. There's prints all around it. Bare feet.",
+              "@us They walked around us all night, and we didn't hear them.",
+              "@alone It's still shut. There's prints all around it. Bare feet. They walked around me all night."
             ],
             "see": "In the morning the box is where you put it, with the lid closed. The snow round it has been trodden flat, in a circle, by one pair of feet.",
             "fx": [
@@ -8665,7 +8840,7 @@
               {
                 "op": "came",
                 "id": "dinerMet",
-                "text": "She sent you off with one box too many. You put it out, and somebody walked round it all night."
+                "text": "She sent you off with a box for somebody else. You put it out, and they walked around it all night."
               }
             ],
             "w": 1,
@@ -8679,11 +8854,11 @@
         "outcomes": [
           {
             "text": [
-              "@you I don't want to know. Get it away from us.",
-              "@other|random You've just burned dinner.",
-              "@us I know what I did.",
-              "@other|random Good.",
-              "@alone I've just burned my dinner. Good."
+              "@you I don't want anything from those people. Get it away from us.",
+              "@other|random You just burned dinner.",
+              "@us I know what I did. She wants us to come back.",
+              "@other|random Good. Burn it.",
+              "@alone I just burned my dinner. Good. I'm not going back there."
             ],
             "see": "It burns with a blue edge and smells of sugar. Everybody is hungry, and nobody says it was wrong.",
             "fx": [
@@ -8695,7 +8870,7 @@
               {
                 "op": "came",
                 "id": "dinerMet",
-                "text": "She sent you off with one box too many. You burned them all."
+                "text": "She sent you off with a box for somebody else. You burned them all."
               }
             ],
             "w": 1,
@@ -8730,7 +8905,7 @@
           "minWatch": 1
         },
         "text": [
-          "@other|random I counted them go in, one after another. Nobody's come out."
+          "@other|random I watched them go in, one after another. Nobody's come out."
         ]
       },
       "@you The church hall's lit up. It's full of people.",
@@ -8739,21 +8914,21 @@
       "@townswoman All home.",
       "@other|random Why are they all still looking at us? And that's not my name on the chair.",
       "@alone Why are they all still looking at us? And that's not my name on the chair.",
-      "@clerk All settled? Then we'll put the lamps out, and read the names. Somebody answers for each one. You're Thomas Ware tonight. It's only a name. He won't mind."
+      "@clerk All settled? It's a new name, so nobody can call you back by the old one. You're Thomas Ware tonight. He walked out on the ice in 1911. Now we'll put the lamps out, and read the names."
     ],
     "see": "The church hall in the town. The lamps are lit and the doors stand open to the snow. People in their coats sit in rows with their hands on their knees, quite at ease, and an old register lies open on the clerk's table. On the back of every chair there is a paper with a name. There are exactly enough empty chairs for you. A row of coats hangs along the wall, more coats than people. Everybody smiles at you, warmly, and goes on smiling a little too long. Then the lamps go out, all but one small candle on the clerk's table.",
     "choices": [
       {
         "id": "own",
         "label": "Stand up. Say your own name.",
-        "hint": "It will take all night, and they do not like to be interrupted.",
+        "hint": "They don't like to be interrupted, and there are a lot of them.",
         "outcomes": [
           {
             "text": [
               "@you I'm not Thomas Ware. I'll tell you who I am.",
-              "@clerk Please sit down. You'll wake them.",
+              "@clerk Please sit down. You'll wake them up.",
               "@other|random And that's not my name, either.",
-              "@townsman I'm not him. I'm not. I'm Peter Lund. I drive the school bus. How long have I been sitting here?",
+              "@townsman I'm not him. I'm not. I'm Peter Lund. I drive the school bus. Why am I so cold?",
               "@clerk Peter. Sit down."
             ],
             "see": "You say your name into the dark, and then you say it louder. For a long time nobody answers. Then a man in the third row gets to his feet as if his knees hurt, and says his own. The clerk closes the register and waits, very patiently, for everybody to be finished.",
@@ -8780,6 +8955,11 @@
                 "op": "mark",
                 "id": "townHelped",
                 "text": "You said your own name in the church hall."
+              },
+              {
+                "op": "hold",
+                "who": "all",
+                "n": 1
               }
             ],
             "w": 4,
@@ -8788,7 +8968,7 @@
           {
             "text": [
               "@you I'm not Thomas Ware. I'll tell you who I am.",
-              "@townswoman You're upset, hon. Hold still.",
+              "@townswoman You're upset, hon. Hold still. It's easier if you don't have a name.",
               "@you Let go of my hands. You're hurting me. Let go!",
               "@clerk Thomas Ware is upset. We'll wait."
             ],
@@ -8826,15 +9006,15 @@
       {
         "id": "answer",
         "label": "Sit down, and answer to the name",
-        "hint": "They feed whoever answers. Somebody may go on answering.",
+        "hint": "They feed whoever answers. Somebody may forget to stop.",
         "outcomes": [
           {
             "text": [
               "@clerk Thomas Ware.",
               "@you Here.",
               "@townswoman All home.",
-              "@other|random They've written that down. It's the same handwriting. All the way up the page.",
-              "@alone They've written that down. It's the same handwriting. All the way up the page."
+              "@other|random They've written that down. You didn't even stop to think. You just said \"here.\"",
+              "@alone They've written that down. I didn't even stop to think. I just said \"here.\""
             ],
             "see": "You say it. It costs nothing. A sigh goes along the rows, and somebody puts a warm dish in your lap. The clerk makes a small neat tick. The whole page is in one hand, and the ink at the top of it is brown.",
             "fx": [
@@ -8885,7 +9065,7 @@
               "@actor Here.",
               "@you That's enough now. We're going. {actor}, come on.",
               "@townswoman There's nobody here called that, hon.",
-              "@you {actor}. Look at me.",
+              "@you {actor}. Look at me. That's your name. {actor}!",
               "@actor All home."
             ],
             "see": "{actor} answers in a clear voice, and sits up straighter. When you say the real name, {actor} looks round politely, to see who you are talking to.",
@@ -8893,7 +9073,8 @@
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Answered to another name at {place}, night {day}."
+                "line": "Answered to another name at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "res",
@@ -8931,11 +9112,11 @@
       {
         "id": "strike",
         "label": "Leave {actor} in the empty chair",
-        "hint": "They would be warm, and fed, and somebody else.",
+        "hint": "They'd be warm and fed, and they'd walk out on the ice with the others.",
         "outcomes": [
           {
             "text": [
-              "@clerk There's one chair we never can fill.",
+              "@clerk We need somebody from every car. One of you could stay, and we'd let the rest go by.",
               "@you {actor}. Stay here a minute. I'll be right back.",
               "@actor You're taking your bag.",
               "@you I'll be right back.",
@@ -8946,7 +9127,8 @@
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Left in the church hall at {place}, night {day}."
+                "line": "Left in the church hall at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "res",
@@ -8991,13 +9173,13 @@
       {
         "id": "lamp",
         "label": "Light the lamp",
-        "hint": "They put them out for a reason.",
+        "hint": "They put them out for a reason. Somebody outside may see it.",
         "outcomes": [
           {
             "text": [
               "@clerk Put it out! They'll see that there's somebody home!",
               "@us Who will? Who's knocking?",
-              "@townswoman We don't answer that. We never answered that.",
+              "@townswoman The ones from the ice. They come to see if we're ready. We don't answer that until we're ready.",
               "@other|random How many of them are out there?",
               "@alone That's more than one. How many of them are out there?"
             ],
@@ -9029,11 +9211,11 @@
             "text": [
               "@you There. Let's see you.",
               "@other|random Half of them are only coats. It's just coats on chairs.",
-              "@us Then who's been saying it?",
-              "@alone Half of these are only coats. Then who's been saying it?",
-              "@clerk Oh, now you've seen. Never mind. Take something for the road."
+              "@us Whose are they?",
+              "@alone Half of these are only coats. Whose are they?",
+              "@clerk They went down early. They're out on the ice already. They don't need coats. Take something for the road."
             ],
-            "see": "In the light the back rows are only coats, buttoned over the chair backs, with a name on each. You counted forty voices. The clerk pushes a box of tins across the table to you without looking up.",
+            "see": "In the light the back rows are only coats, buttoned over the chair backs, with a name on each. The clerk pushes a box of tins across the table to you without looking up.",
             "fx": [
               {
                 "op": "res",
@@ -9066,21 +9248,29 @@
         "hint": [
           {
             "if": {
-              "minWatch": 1
+              "maxCompanions": 0
             },
-            "text": "The doors are open, and somebody has been awake to keep count of you."
+            "text": "The doors are open, but it's dark."
           },
           {
             "if": {
-              "maxWatch": 0
+              "minWatch": 1,
+              "minCompanions": 1
             },
-            "text": "The doors are open. It is dark, and nobody is easy to tell apart."
+            "text": "The doors are open, and somebody stayed awake to keep you together."
+          },
+          {
+            "if": {
+              "maxWatch": 0,
+              "minCompanions": 1
+            },
+            "text": "The doors are open, but it's dark. You could lose somebody."
           }
         ],
         "outcomes": [
           {
             "text": [
-              "@us Get up. We're going. One, two... Why's everybody gone quiet?",
+              "@us Get up. We're going. Hold hands. Why's everybody gone quiet?",
               "@alone I'm going. I'm only going.",
               "@townsman Good night, Thomas. Sleep well!",
               "@us Don't answer him. Keep walking.",
@@ -9110,14 +9300,16 @@
             "text": [
               "@you Everybody in? Put the light on.",
               "@townswoman Are we all home?",
-              "@you Who are you? Where's {random}?"
+              "@you Who are you? Where's {random}?",
+              "@townswoman I took the empty seat, hon. Somebody else took mine."
             ],
             "see": "You feel your way out along the row, and pull them after you by their sleeves, and get the doors of the car shut. Then you put the light on. The woman in {random}'s coat smiles at you. When you run back the hall is locked and there is no candle.",
             "fx": [
               {
                 "op": "gone",
                 "who": "random",
-                "line": "Lost in the dark in the church hall at {place}, night {day}."
+                "line": "Lost in the dark in the church hall at {place}, night {day}.",
+                "sea": true
               },
               {
                 "op": "tired",
@@ -9251,15 +9443,16 @@
           },
           {
             "text": [
-              "@you The tracks go to the pump. That's our can. It's full, and it's got our cap on it.",
-              "@you Then they go that way. {actor}'s just kept walking."
+              "@you The tracks go to the pump. That's our can. It's full.",
+              "@you Then they go that way, down toward the sea. {actor} took off both boots. {actor} was all alone out here."
             ],
             "see": "{actor} does not come back. The tracks go to a filling station, and there is a full can standing by the pump with your car's cap balanced on top. Then the tracks go on, at an even pace, the other way.",
             "fx": [
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Went for fuel on day {day}. Did not come back."
+                "line": "Went for fuel on day {day}. Did not come back.",
+                "sea": true
               },
               {
                 "op": "fuelToCost"
@@ -9295,7 +9488,7 @@
             "text": [
               "@actor It's half full. It's enough.",
               "@you Thank you.",
-              "@actor I put it down there so you'd have to bend for it."
+              "@actor Next time, you go."
             ],
             "see": "{actor} goes without arguing. It takes all day. The can is only half full, but it is enough, and {actor} puts it down at your feet rather than in your hand.",
             "fx": [
@@ -9346,17 +9539,18 @@
           },
           {
             "text": [
-              "@actor You want me to go.",
+              "@actor You want me to go. On my own.",
               "@you Yes.",
               "@actor All right, then.",
-              "@you That's our can at the pump, full. And the tracks go the other way."
+              "@you That's our can at the pump, full. And the tracks go down toward the sea."
             ],
             "see": "{actor} looks at the can, and at you, and takes it. The tracks go to a filling station, where the can is standing full by the pump. Then they go on, at an even pace, the other way.",
             "fx": [
               {
                 "op": "gone",
                 "who": "actor",
-                "line": "Sent for fuel on day {day}. Did not come back."
+                "line": "Sent for fuel on day {day}. Did not come back.",
+                "sea": true
               },
               {
                 "op": "fuelToCost"
@@ -9407,9 +9601,9 @@
           },
           {
             "text": [
-              "@trucker I've got fuel. What have you got?",
+              "@trucker I've got gas. What have you got?",
               "@you Food. Some.",
-              "@trucker I want all of some."
+              "@trucker Then I want half of it. And some water."
             ],
             "see": "Near dark a logging truck stops. The driver wants food for fuel and he wants a lot of it. You pay.",
             "fx": [
@@ -9503,9 +9697,10 @@
         "outcomes": [
           {
             "text": [
-              "@you Get stones. As many as you can lift. We're doing this properly.",
+              "@us Get stones. As many as you can lift. We're doing this properly.",
               "@other|random I'm still hungry.",
-              "@you So am I. Look at me, though. You can look at me."
+              "@us So am I. Look at me, though. You can look at me.",
+              "@alone Stones. As many as I can lift. I'm doing this properly. I'm still hungry. But I can live with this."
             ],
             "see": "The ground is too hard, so you build a cairn of snow and stones and stand around it with nothing to say. Hunger is still there afterwards. But you can still look at each other.",
             "fx": [
@@ -9530,9 +9725,10 @@
         "outcomes": [
           {
             "text": [
-              "@you I'll say it, then. We could live.",
+              "@us I'll say it, then. We could live.",
               "@other|random I'll get the fire going.",
-              "@you Turn around, all of you. Nobody has to watch anybody."
+              "@us Turn around, all of you. Nobody has to watch anybody.",
+              "@alone I'll say it, then. I could live. I'm sorry, {dead}. I'm so sorry."
             ],
             "see": "You say it. Nobody answers, and nobody says no. Someone finds the knife. Later there is a fire, and later still everyone has eaten, each of them facing a different direction. The blanket is folded and put back in the car. Nobody will sit near it.",
             "fx": [
@@ -12044,8 +12240,54 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@you Can I talk to you for a minute?",
-      "@actor Sure. What is it?"
+      {
+        "if": {
+          "dayMax": 1
+        },
+        "text": [
+          "@you Can I talk to you for a minute?",
+          "@actor Sure. What is it?"
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 2,
+          "dayMax": 2
+        },
+        "text": [
+          "@you Come over here a second. Let's not wake anybody.",
+          "@actor What's wrong?"
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 3,
+          "dayMax": 3
+        },
+        "text": [
+          "@you You're still up.",
+          "@actor So are you. What's on your mind?"
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 4,
+          "dayMax": 4
+        },
+        "text": [
+          "@you Sit with me for a minute.",
+          "@actor Okay. I'm sitting. What is it?"
+        ]
+      },
+      {
+        "if": {
+          "dayMin": 5
+        },
+        "text": [
+          "@you I wanted to check on you.",
+          "@actor Me? Why me?"
+        ]
+      }
     ],
     "see": "You and {actor}, a little way from the others, at the edge of the light.",
     "choices": [
@@ -12330,8 +12572,8 @@
     "weight": 1,
     "actor": null,
     "text": [
-      "@us Everybody back in. That's all the gas they had.",
-      "@alone That's all the gas they had.",
+      "@us Everybody back in. There's no gas here.",
+      "@alone There's no gas here.",
       "@other|random Where's the kid?",
       "@us She was asleep.",
       "@other|random Well, she's not now. She's taken the blanket.",
@@ -12342,7 +12584,20 @@
       {
         "id": "search",
         "label": "Look for her",
-        "hint": "You would have to split up, and the light is going.",
+        "hint": [
+          {
+            "if": {
+              "minCompanions": 1
+            },
+            "text": "You would have to split up, and the light is going."
+          },
+          {
+            "if": {
+              "maxCompanions": 0
+            },
+            "text": "You'd be out there alone, and the light is going."
+          }
+        ],
         "outcomes": [
           {
             "text": [
