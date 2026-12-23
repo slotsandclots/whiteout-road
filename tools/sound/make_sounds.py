@@ -385,8 +385,10 @@ def render(name):
     return name, len(x) / s['rate'], round(float(gain / .95), 4), s['wide']
 
 
+MUSIC_NOW = ('m_road', 'm_tense', 'm_warm', 'm_still', 'm_arrival')   # played by real instruments since (music.py); the first versions are only made when named
+
 def main():
-    os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(SOUNDS); path = os.path.join(OUT, 'index.json')
+    os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or [n for n in SOUNDS if n not in MUSIC_NOW]; path = os.path.join(OUT, 'index.json')
     unknown = [n for n in names if n not in SOUNDS]
     if unknown: sys.exit('No such sound: ' + ', '.join(unknown))
     old = json.load(open(path)) if os.path.exists(path) else {}; index = dict(old) if sys.argv[1:] else {}

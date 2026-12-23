@@ -43,3 +43,13 @@ Cut and mixed by `tools/sound/recordings/cut.py`; the results are in `WhiteoutRo
 | --- | --- | --- |
 | Crash, metal, glass, bus, skid | USC Cinema and Sunset Editorial sound libraries: https://archive.org/details/SSE_Library_METAL, SSE_Library_VEHICLES, SSE_Library_GLASS, GOLD_TAPE_26_Crashes | CC0 |
 | Storm outdoors and from inside, mirror, ship's horn | BigSoundBank by Joseph Sardin: https://bigsoundbank.com (sounds 1450, 1714, 0387, 0261) | CC0 |
+
+## Instruments in the music
+
+`tools/sound/music.py` plays them; only the finished music is in the repository, not the instruments.
+
+| What | Version | Source | Licence |
+| --- | --- | --- | --- |
+| FluidR3 GM, sampled instruments, by Frank Wen and contributors | 3.1, Debian package `fluid-soundfont-gm` | https://packages.debian.org/sid/fluid-soundfont-gm | MIT License. Copyright (c) 2000-2002, 2008 Frank Wen; 2008 Toby Smithe. **Credit in a released game** |
+| FluidSynth, the program that plays them | Ubuntu package `fluidsynth` | https://www.fluidsynth.org | LGPL 2.1; a tool only, not part of the game |
+| WORLD (`pyworld`), used for the humming | from PyPI | https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder | MIT; a tool only |

@@ -32,7 +32,7 @@ void AWRDirector::UpdateAudio()
 	}
 	const FWRScreen& S = Game->GetScreen();
 	const FString W = Game->GetWeatherId();
-	const FName WindName = W == TEXT("whiteout") ? TEXT("wind3") : (W == TEXT("storm") ? TEXT("wind2") : TEXT("wind1"));
+	const FName WindName = W == TEXT("whiteout") ? (Game->GetDay() >= 2 ? TEXT("wind_call") : TEXT("wind3")) : (W == TEXT("storm") ? TEXT("wind2") : TEXT("wind1"));
 	const float WindVol = W == TEXT("clear") ? 0.45f : (W == TEXT("flurry") ? 0.7f : 1.f);
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	const FString Phase = Game->GetPhase();

@@ -33,4 +33,23 @@ Acted moments (`WRMoments.cpp`), intros (`data/intro_*.json`) and the wreck set 
 
 ## Where the sounds come from
 
-Storm, engines, skid, crash, glass, creaking metal and the ship's horn are cut from CC0 recordings (`tools/sound/recordings/`, sources in `THIRD_PARTY.md`). Steps, wipers, doors, radio, rooms, single sounds and music are still made by `tools/sound/make_sounds.py`. The 19 original recordings are on the branch `recordings-files`, which is never merged: keep it. `tools/sound/checks/` mixes scenes outside Unreal.
+Storm, engines, skid, crash, glass, creaking metal and the ship's horn are cut from CC0 recordings (`tools/sound/recordings/`, sources in `THIRD_PARTY.md`). Steps, wipers, doors, radio, rooms and most single sounds are still made by `tools/sound/make_sounds.py`. The 19 original recordings are on the branch `recordings-files`, which is never merged: keep it. `tools/sound/checks/` mixes scenes outside Unreal.
+
+## The Sleeper's tune
+
+D A B flat F E, and it does not come home to D before the dawn. One tune, everywhere: the storm sings it, the called hum it, the music grows out of it, and it is on tapes and radios. Anything new that belongs to the Sleeper uses it (`TUNE` in `tools/sound/sleeper.py`). Never play it where a player could work out from it who has been taken: the humming of a person goes with the line that says they hum.
+
+| File | What |
+| --- | --- |
+| `call_far` `call_near` `call_breath` | The Sleeper: over the horizon, close, one note while it turns over. A ship's horn and bending steel, read slowly along the tune |
+| `call_dawn` | It stands up, and the tune comes home. For the dawn only |
+| `wind_call` | The loudest storm with the tune in its gusts; replaces `wind3` in a whiteout from the second day on (`WRSound.cpp`) |
+| `hum_woman` `hum_man` `hum_young` `hum_stop` `hum_door` | One person humming; broken off when somebody says their name; six people behind a door. From the m and n of our own voice takes |
+| `hum_room` `hum_shore` | Loops: a room full of people, fifty people far off |
+| `m_road` `m_warm` `m_still` `m_arrival` `m_tense` | The music the game plays by itself, made again with sampled instruments |
+| `m_seats` `m_walkoff` `m_return` `m_bridge` `m_dawn` `m_sleeper` | The big scenes: who gets a seat, somebody walks off, somebody comes back, the last bridge, the dawn, it is awake |
+| `m_taken` `m_named` `m_hit` `m_secret` | Played once: a seat is empty, a name brought somebody back, something stands there, a page of 1911 |
+| `greenhouse` `hut` `clocks` `water_room` `crowd_shut` `tape_song` | Loops of new stops |
+| `handbell` `shutter_up` `ice_under` `clocks_stop` `phone_buzz` `scissors` `frost` `radio_tune` | Single sounds of new stops and events |
+
+Not named in `sound.json` yet, ready for the scenes and stops that need them: `call_dawn`, `m_dawn`, `m_sleeper`, `m_taken`, `m_hit`, `m_secret`, `hum_man`, `hum_stop`, `hum_door`, `clocks`, `clocks_stop`, `water_room`, `crowd_shut`, `tape_song`, `phone_buzz`, `frost`.
