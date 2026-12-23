@@ -225,7 +225,7 @@ void AWRDirector::DebugClear()
 	CardTime = -1.f; CardBlack = 0.f; EndingBlack = EndingBlackTarget = 0.f; LastCardTitle.Reset();
 	bMenu = false;
 	bTestRun = true;
-	bRecorded = false; NewlyUnlocked.Reset();
+	bRecorded = false; NewlyUnlocked.Reset(); NewInPools.Reset();
 }
 
 void AWRDirector::DebugOpening(const FString& Id, bool bIntro)

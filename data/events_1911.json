@@ -1,0 +1,823 @@
+[
+ {
+  "id": "y_school",
+  "deck": "special",
+  "title": "The schoolhouse",
+  "stage": "cabin",
+  "if": {},
+  "weight": 1,
+  "actor": null,
+  "see": "A one-room school at the end of a lost road. A dead stove, eleven small desks. An old blanket folded by the stove.",
+  "text": [
+   "@actor|you It's a school. One room. Nobody's been in here for a very long time.",
+   "@you Somebody's slept here, though. There's a blanket by the stove.",
+   "@other|random|you There's a loose board behind the stove."
+  ],
+  "choices": [
+   {
+    "id": "take",
+    "label": "Lift the board",
+    "outcomes": [
+     {
+      "text": [
+       "@you It's a page, in pencil. It says March, 1911.",
+       "{letter}",
+       "@other|random The whole town?",
+       "@us That's what she says.",
+       "@alone The whole town. And she was fourteen.",
+       "@irene Cora Dahl was my grandmother. She never told us there was anybody else."
+      ],
+      "see": "A folded page under the board, dry as the day it was put there.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "school"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "scrap",
+    "label": "Take the hinges and the stove door instead",
+    "hint": "There isn't time for both.",
+    "outcomes": [
+     {
+      "text": [
+       "@us That's good iron. Get the other hinge.",
+       "@other|random There was something under that board.",
+       "@us We've got enough to carry.",
+       "@alone That's good iron. There's something under that board, too, but I can't carry everything."
+      ],
+      "see": "The desks lie on their sides. The board is still loose.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "scrap",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "leave",
+    "label": "Leave it, and go back to the road",
+    "hint": "It will still be here.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Not today. There isn't time."
+      ],
+      "see": "The door is pulled shut again.",
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "y_mill",
+  "deck": "special",
+  "title": "The sawmill",
+  "stage": "back_room",
+  "if": {},
+  "weight": 1,
+  "actor": null,
+  "see": "A sawmill with a hole in the roof. The floor under the big saw has gone soft. A tin is nailed to the beam above it.",
+  "text": [
+   "@actor|you It's an old sawmill. The wheel's frozen solid.",
+   "@us Look up. There's a tin nailed to that beam, over the saw.",
+   "@alone There's a tin nailed to that beam, over the saw.",
+   "@other|random|you The floor's rotten all the way across."
+  ],
+  "choices": [
+   {
+    "id": "cross",
+    "label": "Go straight across for the tin",
+    "hint": "The floor may not hold.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|you It's holding. It's holding. I've got it.",
+       "{letter}",
+       "@other|random The ones with company held out longer.",
+       "@us Then nobody sits up alone tonight.",
+       "@alone The ones with company held out longer. I'm on my own out here."
+      ],
+      "see": "The boards bend, and stay.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "mill"
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@actor|you It's holding. It's holding. It isn't holding!",
+       "@us Give me your hand! Don't let go of that tin!",
+       "@actor I'm out. My leg's cut. Go on, read it.",
+       "@alone I'm out. My leg's cut. I've still got the tin.",
+       "{letter}",
+       "@other|random The ones with company held out longer.",
+       "@us Then nobody sits up alone tonight.",
+       "@alone The ones with company held out longer. I'm on my own out here."
+      ],
+      "see": "A leg goes through the floor up to the hip.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "mill"
+       },
+       {
+        "op": "hurt",
+        "who": "actor"
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "planks",
+    "label": "Lay planks down first: 1 hour",
+    "outcomes": [
+     {
+      "text": [
+       "@us One more, and then we can walk on it.",
+       "@alone One more, and then it'll hold me.",
+       "@actor|you That'll do. I've got it.",
+       "{letter}",
+       "@other|random The ones with company held out longer.",
+       "@us Then nobody sits up alone tonight.",
+       "@alone The ones with company held out longer. I'm on my own out here."
+      ],
+      "see": "A path of new planks over the rotten ones.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "mill"
+       },
+       {
+        "op": "hours",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "leave",
+    "label": "Leave it, and go back to the road",
+    "hint": "It will still be here.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Not today. There isn't time."
+      ],
+      "see": "The door is pulled shut again.",
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "y_chapel",
+  "deck": "special",
+  "title": "The chapel with no doors",
+  "stage": "back_room",
+  "if": {},
+  "weight": 1,
+  "actor": null,
+  "see": "A small chapel with an empty door frame. A dozen people sit in the pews with snow on their shoulders, humming. There is a paper in the hymn board.",
+  "text": [
+   "@actor|you There's a chapel down there. Somebody's taken the doors off.",
+   "@us There are people in the pews.",
+   "@alone There are people in the pews.",
+   "@other|random|you They're humming. They've got snow on their shoulders, and they're just sitting there.",
+   "@you There's a paper in the hymn board, where the numbers should be."
+  ],
+  "choices": [
+   {
+    "id": "quiet",
+    "label": "Walk in quietly and take it",
+    "hint": "Whoever goes in will hear the humming up close.",
+    "outcomes": [
+     {
+      "text": [
+       "@actor|you Excuse me. Sorry. Excuse me.",
+       "{letter}",
+       "@other|random|you He took the doors off. Somebody's done the same thing here."
+      ],
+      "see": "Nobody in the pews looks up.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "chapel"
+       },
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "sing",
+    "label": "Sing something else, as loud as you can: 1 hour",
+    "outcomes": [
+     {
+      "text": [
+       "@us Does anybody know \"Row, Row, Row Your Boat\"?",
+       "@other|random Everybody knows it.",
+       "@alone Row, row, row your boat. Come on. Wake up!",
+       "# A long time later",
+       "@actor|you That one's blinking. She wants to know where her coat is. She says she lives right up the hill.",
+       "@us Get them all home, then. I've got the page.",
+       "@alone Then take the others home with you, and lock the door. I've only come for the page.",
+       "{letter}"
+      ],
+      "see": "One after another, the people in the pews start to shiver.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "chapel"
+       },
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "leave",
+    "label": "Leave it, and go back to the road",
+    "hint": "It will still be here.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Not today. There isn't time."
+      ],
+      "see": "The door is pulled shut again.",
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "y_boat",
+  "deck": "special",
+  "title": "The boat shed",
+  "stage": "back_room",
+  "if": {},
+  "weight": 1,
+  "actor": null,
+  "see": "A long shed with half a fishing boat in it, a long way from the sea. A lamp hangs at the back of the boat. A page is rolled up inside the glass.",
+  "text": [
+   "@actor|you That's a boat. Somebody was building a boat in here.",
+   "@us We're nowhere near the water.",
+   "@alone I'm nowhere near the water.",
+   "@other|random|you They never finished it. There's no name on it.",
+   "@you There's a page rolled up in that lamp."
+  ],
+  "choices": [
+   {
+    "id": "take",
+    "label": "Take the page and go",
+    "outcomes": [
+     {
+      "text": [
+       "@us Careful. The glass is cracked.",
+       "@alone Easy. The glass is cracked.",
+       "{letter}",
+       "@other|random|you She was holding on to him the whole way down."
+      ],
+      "see": "The page comes out in one piece.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "boat"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light the lamp and get warm while you read: 1 hour",
+    "hint": "It can be seen from far away.",
+    "outcomes": [
+     {
+      "text": [
+       "@us There's still oil in it. Come in close.",
+       "@alone There's still oil in it. I'll sit here until I can feel my hands.",
+       "{letter}",
+       "@other|random|you She was holding on to him the whole way down.",
+       "@us Sit here a while longer. Then we'll go."
+      ],
+      "see": "The lamp throws the ribs of the boat up onto the walls.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "boat"
+       },
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       },
+       {
+        "op": "flag",
+        "flag": "marked"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "scrap",
+    "label": "Take the copper nails instead",
+    "hint": "There isn't time for both.",
+    "outcomes": [
+     {
+      "text": [
+       "@us There's a whole box of these.",
+       "@other|random What about the page?",
+       "@us Leave it. It isn't ours.",
+       "@alone There's a whole box of these. The page can stay where it is. It isn't mine."
+      ],
+      "see": "A box of nails under an arm. The lamp swings.",
+      "fx": [
+       {
+        "op": "res",
+        "res": "scrap",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   },
+   {
+    "id": "leave",
+    "label": "Leave it, and go back to the road",
+    "hint": "It will still be here.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Not today. There isn't time."
+      ],
+      "see": "The door is pulled shut again.",
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "y_icehouse",
+  "deck": "special",
+  "title": "The ice house",
+  "stage": "back_room",
+  "if": {},
+  "weight": 1,
+  "actor": null,
+  "see": "A low stone room dug into a hill. Blocks of old harbor ice under straw. One has a page frozen into the top of it.",
+  "text": [
+   "@actor|you It's an ice house. They cut blocks out of the harbor, and kept them down here under straw.",
+   "@us Look at the tag on this one. It says 1911.",
+   "@alone This one's got a tag. It says 1911.",
+   "@you There's a page in it. It's frozen right into the ice.",
+   "@other|random|you There's a boot in the one behind it."
+  ],
+  "choices": [
+   {
+    "id": "chip",
+    "label": "Chip it out: 2 hours",
+    "outcomes": [
+     {
+      "text": [
+       "@you Slowly. Don't go through the paper.",
+       "@actor|you It's only pencil. It hasn't even run.",
+       "{letter}",
+       "@other|random|you It only turned over."
+      ],
+      "see": "White chips all over the straw.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "icehouse"
+       },
+       {
+        "op": "hours",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "melt",
+    "label": "Melt it out: 1 fuel",
+    "requires": {
+     "res": {
+      "fuel": 1
+     }
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@us Stand back. It'll go up fast.",
+       "@alone Easy. It'll go up fast.",
+       "@actor|you It's only pencil. It hasn't even run.",
+       "{letter}",
+       "@other|random|you It only turned over."
+      ],
+      "see": "Blue flame on wet ice.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "icehouse"
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "leave",
+    "label": "Leave it, and go back to the road",
+    "hint": "It will still be here.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Not today. There isn't time."
+      ],
+      "see": "The door is pulled shut again.",
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "y_station",
+  "deck": "special",
+  "title": "The train station",
+  "stage": "cabin",
+  "if": {},
+  "weight": 1,
+  "actor": null,
+  "see": "A waiting room with one chair and one window. A telegraph key on the desk goes up and down by itself. A rack of letters nobody came for.",
+  "text": [
+   "@actor|you It's a train station. There's one chair, and one window.",
+   "@other|random|you That telegraph's moving. There isn't even a wire on it.",
+   "@us It's tapping out the tune.",
+   "@alone It's tapping out the tune.",
+   "@you There's a page in the letter rack. It says \"Ansel\" on it. Nobody ever came to get it."
+  ],
+  "choices": [
+   {
+    "id": "grab",
+    "label": "Reach past the telegraph for the page",
+    "hint": "Somebody will have to stand right next to it.",
+    "outcomes": [
+     {
+      "text": [
+       "@us Don't listen to it. Hand me the page.",
+       "@actor It keeps starting over. Here. Take it.",
+       "@alone It keeps starting over. I'm not listening. I'm not.",
+       "{letter}",
+       "@other|random Port Ansel. That's where we're going.",
+       "@us I know.",
+       "@alone Port Ansel. That's where I'm going."
+      ],
+      "see": "The key taps faster as the hand goes past it.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "station"
+       },
+       {
+        "op": "hold",
+        "who": "actor",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": -1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "smash",
+    "label": "Break the telegraph first",
+    "hint": "It'll be loud. You won't be the only ones who hear it.",
+    "outcomes": [
+     {
+      "text": [
+       "@us Cover your ears.",
+       "@actor It's still going. Hit it again!",
+       "@us There. Now give me that page.",
+       "@alone It's still going. Stop. Stop! There.",
+       "{letter}",
+       "@other|random Port Ansel. That's where we're going.",
+       "@us I know.",
+       "@alone Port Ansel. That's where I'm going."
+      ],
+      "see": "Brass all over the floor.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "station"
+       },
+       {
+        "op": "res",
+        "res": "scrap",
+        "n": 1
+       },
+       {
+        "op": "flag",
+        "flag": "marked"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "leave",
+    "label": "Leave it, and go back to the road",
+    "hint": "It will still be here.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Not today. There isn't time."
+      ],
+      "see": "The door is pulled shut again.",
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "y_farm",
+  "deck": "special",
+  "title": "The farmhouse",
+  "stage": "cabin",
+  "if": {},
+  "weight": 1,
+  "actor": null,
+  "see": "A farmhouse kitchen. Pencil lines on the door frame show how tall somebody was each year. The walls are covered in drawings of hands.",
+  "text": [
+   "@actor|you Somebody marked how tall she was on this door frame. Cora, 1911. Cora, 1912.",
+   "@other|random|you There are drawings all the way around the room. They're all hands.",
+   "@you I think they're names. I think that's how she said them.",
+   "@us There's a page behind the frame.",
+   "@alone There's a page behind the frame."
+  ],
+  "choices": [
+   {
+    "id": "take",
+    "label": "Take the page",
+    "outcomes": [
+     {
+      "text": [
+       "@you Got it.",
+       "{letter}",
+       "@other|random He was already walking back to her.",
+       "@us Then it can be done.",
+       "@alone He was already walking back to her. So it can be done.",
+       "@irene My grandmother used to do that one with her hands. The fish. We thought it was a game."
+      ],
+      "see": "The wood gives, and the page slides out.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "farm"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "learn",
+    "label": "Learn some of the names from the walls first: 1 hour",
+    "outcomes": [
+     {
+      "text": [
+       "@other|random Is it like this?",
+       "@us Slower. Your thumb goes under.",
+       "@alone Like this. No. The thumb goes under.",
+       "{letter}",
+       "@other|random He was already walking back to her.",
+       "@us Then it can be done.",
+       "@alone He was already walking back to her. So it can be done.",
+       "@irene My grandmother used to do that one with her hands. The fish. We thought it was a game."
+      ],
+      "see": "Cold fingers copying a drawing on a wall.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "farm"
+       },
+       {
+        "op": "hours",
+        "n": 1
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "leave",
+    "label": "Leave it, and go back to the road",
+    "hint": "It will still be here.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Not today. There isn't time."
+      ],
+      "see": "The door is pulled shut again.",
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "y_last",
+  "deck": "special",
+  "title": "The last house",
+  "stage": "cabin",
+  "if": {},
+  "weight": 1,
+  "actor": null,
+  "see": "A small house that is not so old. A calendar says January 1962. The bed has been pushed as far from the window as it will go. A page lies on the table under a stone.",
+  "text": [
+   "@actor|you This one isn't so old. That calendar says 1962.",
+   "@other|random|you The bed's been pushed as far from the window as it'll go.",
+   "@us It's loud in here. Why's it so loud in here?",
+   "@alone It's loud in here. Why's it so loud in here?",
+   "@you There's a page on the table."
+  ],
+  "choices": [
+   {
+    "id": "here",
+    "label": "Read it here, out loud",
+    "hint": "The wind is at its worst in here, and everybody will hear it.",
+    "outcomes": [
+     {
+      "text": [
+       "@us Come and stand by me. I'm only going to do this once.",
+       "@alone I'm only going to do this once.",
+       "{letter}",
+       "@other|random Somebody ought to read them out.",
+       "@us Somebody will.",
+       "@alone Somebody ought to read them out. I will.",
+       "@irene My grandmother left a light on every night, until she died. We never knew who it was for."
+      ],
+      "see": "The window hums in its frame.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "last"
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": -1
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "car",
+    "label": "Wait for the wind to drop, and read it in the car: 1 hour",
+    "outcomes": [
+     {
+      "text": [
+       "@us Now. Run for it.",
+       "@alone Now. Go!",
+       "{letter}",
+       "@other|random Somebody ought to read them out.",
+       "@us Somebody will.",
+       "@alone Somebody ought to read them out. I will.",
+       "@irene My grandmother left a light on every night, until she died. We never knew who it was for."
+      ],
+      "see": "The dome light, and a page held up to it.",
+      "fx": [
+       {
+        "op": "page",
+        "page": "last"
+       },
+       {
+        "op": "hours",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "leave",
+    "label": "Leave it, and go back to the road",
+    "hint": "It will still be here.",
+    "outcomes": [
+     {
+      "text": [
+       "@you Not today. There isn't time."
+      ],
+      "see": "The door is pulled shut again.",
+      "fx": [],
+      "w": 1,
+      "cine": "vignette"
+     }
+    ]
+   }
+  ]
+ }
+]

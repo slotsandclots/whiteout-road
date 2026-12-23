@@ -13,6 +13,8 @@ struct FWRData
 	FWRJ Config, Companions, Map, Events, Ending, Scavenge, Unlocks;
 	/** What the game builds events from (parts.json), or Null. */
 	FWRJ Parts;
+	/** The eight pages of 1911 and the rules of the old road (names1911.json). */
+	FWRJ Names1911;
 	/** Every opening_<id>.json that is present, by id. */
 	TMap<FString, FWRJ> Openings;
 	/** Who is in each opening: its "crew" laid over companions.json, or the companions as they are. */
@@ -98,8 +100,9 @@ public:
 	static TSharedPtr<const FWRData> LoadData(const FString& Dir, FString& OutError);
 
 	/** InRecent: what the profile knows of earlier runs (FWRProfile::Recent). Events seen lately come up less, those that lead to an unseen ending more. */
+	/** InKept: what the profile has opened and which pages of 1911 it has (FWRProfile::Kept). Without it everything is open and no page is known. */
 	/** Starts a new run on the given data. Seed 0 is treated as 1, like the reference. An unknown opening becomes the wreck. */
-	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"), const FWRPast* InRecent = nullptr);
+	void NewRun(TSharedPtr<const FWRData> InData, uint32 InSeed, const FString& InOpening = TEXT("wreck"), const FWRPast* InRecent = nullptr, const FWRKept* InKept = nullptr);
 
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") const FWRScreen& GetScreen() const { return Screen; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActChoice(const FString& Id);
@@ -192,6 +195,9 @@ public:
 	bool DebugEvent(const FString& Id);
 	void DebugRes(const FString& Id, int32 N);
 	void DebugHours(int32 N) { Hours = N; }
+	/** The first N pages of 1911 are known, and no others. */
+	void DebugPages(int32 N);
+	int32 DebugGetPages() const { return PagesKnown().Num(); }
 	void DebugMorale(int32 N);
 	void DebugCarCondition(int32 N);
 	void DebugItem(const FString& Id, bool bHave);
@@ -235,6 +241,10 @@ private:
 	FWRJ Built;
 	bool bRecent = false;
 	FWRPast Recent;
+	/** What the profile had when this run began. */
+	FWRKept KeptIn;
+	/** Not one of the things that are still locked: "place:harlow_farm_road", "find:book", "who:bride". */
+	bool IsOpen(const TCHAR* Kind, const FString& Id) const { return !KeptIn.Locked.Contains(FString(Kind) + TEXT(":") + Id); }
 	void DrawMap();
 	void MakeMap(uint32 State);
 	void BuildEvents();
@@ -328,6 +338,12 @@ private:
 	FString ClosedRoad;
 	/** Who walked to the sea, and who froze where you left them. */
 	TArray<FString> Walked, Frozen;
+	/** How many were called back from it. */
+	int32 Woken = 0;
+	/** 1911: the pages found in this run, the days with an old road, and the last day you took it. */
+	TArray<FString> PagesFound;
+	TArray<int32> PageDays;
+	int32 PageDay = 0;
 	/** What the people you left were given and told. LeaveOne: whoever speaks for them. */
 	bool bGaveFood = false, bGaveBlankets = false, bKeptBlankets = false;
 	FString Told, LeaveOne;
@@ -478,6 +494,11 @@ private:
 	void DrawSay(const FString& Id);
 	void WalkScreen(const TArray<FString>& Paras, FThen Then);
 	void Fetch(const FString& Id);
+	// 1911 (names1911.json, events_1911.json)
+	void DrawPageDays();
+	TArray<FString> PagesKnown() const;
+	void OldRoad(FWRScreen& S) const;
+	void TakeOldRoad();
 	void Twist(const TArray<FString>& Ids);
 	void Dawn();
 	void Morning(const TArray<FString>& Report);

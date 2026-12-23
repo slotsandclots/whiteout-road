@@ -222,7 +222,20 @@
         {
           "id": "gate_call",
           "label": "Stay on the dock and call your people back.",
-          "hint": "Somebody you know is out on the ice. The ferry won't wait for you.",
+          "hint": [
+            {
+              "if": {
+                "allPages": false
+              },
+              "text": "Somebody you know is out on the ice. The ferry won't wait for you."
+            },
+            {
+              "if": {
+                "allPages": true
+              },
+              "text": "Your own people first. Then the forty, because you know all of their names. The ferry won't wait for you."
+            }
+          ],
           "if": {
             "iceMin": 1
           },
@@ -235,10 +248,11 @@
         },
         {
           "id": "gate_names",
-          "label": "Stay and read the names.",
-          "hint": "The ferry won't wait for you. You won't be on it.",
+          "label": "Stay, and read them their names.",
+          "hint": "You know all of them now. The ferry won't wait for you.",
           "if": {
-            "flag": "hasList"
+            "allPages": true,
+            "iceMax": 0
           },
           "fx": [
             {
@@ -729,24 +743,53 @@
     "the_names": {
       "title": "The names",
       "stage": "coast",
-      "line": "Stayed at Port Ansel. Reads the names.",
+      "line": "Stayed at Port Ansel, and read them their names.",
       "text": [
-        "@marshal You'll miss the boat.",
-        "@you I know.",
-        "@marshal Speak up, then.",
-        "@you Thomas Ware. Did not get home.",
-        "@you Ruth Ware. Did not get home.",
-        "# John Lund.",
-        "{roll}",
-        "@marshal That's all of them. Same again next winter?",
-        "# Pinegate, 1911. Thirty-three. All home.",
-        "# S. Pell, clerk."
+        {
+          "if": {
+            "noFlag": "callThem"
+          },
+          "text": [
+            "@marshal You'll miss the boat.",
+            "@you I know.",
+            "@marshal There's a whole crowd of them out there. They won't answer you."
+          ]
+        },
+        {
+          "if": {
+            "flag": "callThem"
+          },
+          "text": [
+            "@marshal There are hundreds more of them out there. You don't know them."
+          ]
+        },
+        "@you Nobody's ever called them by their names.",
+        "@you Ida Falk. Johan Falk. Per Strand. Ruth Keane. Danny Keane.",
+        "@you Berta Rask. Silas Boone. Karl Rask. Lena Falk. Jory Penhale.",
+        "@marshal Listen to that. It's getting quieter.",
+        "@you Amos Tighe. Hester Tighe. Clara Moen. Ole Moen. Elsa Moen.",
+        "@you Gustav Strand. Inga Strand. Dora Keane. Michael Keane. Josef Falk.",
+        "@marshal You're losing your voice. Tell me the next ones, and I'll shout them.",
+        "@marshal Anders Lind. Marit Lind. Wilhelmina Boone. Eli Boone. Joan Penhale.",
+        "@marshal Edwin Cole. Mabel Cole. Frances Cole. Henrik Berg. Sofie Berg.",
+        "@marshal They're turning around! They're walking back up the hill!",
+        "@you Have somebody meet them with blankets. We're nearly done.",
+        "@you Nils Dahl. Arne Berg. Kaja Berg. Lyman Hobbs. Nora Hobbs.",
+        "@you Matias Dahl. Elin Dahl. Astrid Dahl. Signe Dahl.",
+        "@you Cora Dahl.",
+        "@marshal That's all of them.",
+        "@you Listen.",
+        "@marshal I can't hear anything.",
+        "@you No. They've stopped singing.",
+        "# Ansel, 1911.",
+        "# Residents moved away."
       ],
-      "see": "The dock at first light. The ferry pulls out behind you. People stand in the snow on the hill, evenly spaced, facing you. We never see a face. One figure turns around and walks up the hill. Then another, until the hill is empty. The page in your hand: \"Pinegate, 1911. Thirty-three. All home. S. Pell, clerk.\" You cross out \"All home\".",
+      "see": "The dock at first light. The ferry pulls out behind you. People stand in the snow on the hill, evenly spaced, facing you. We never see a face. One figure turns around and walks up the hill. Then another, until the hill is empty. The page in your hand: \"Ansel, 1911. Residents moved away.\" You cross out \"Residents moved away\".",
       "ferry": "# Took the ferry from Port Ansel.",
+      "wakes": "Walked back up from the ice at Port Ansel, and asked for a blanket.",
       "why": {
-        "text": "You kept the page with the names on it.",
-        "came": "You read it out at Port Ansel."
+        "text": "Somebody left forty names along this road.",
+        "came": "You read them out at Port Ansel."
       }
     },
     "too_late": {

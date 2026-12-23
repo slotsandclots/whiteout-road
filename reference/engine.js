@@ -25,9 +25,9 @@ function crewOf(data, opening) {
 
 // The map of this run: every stop is one of the places that can stand there, and the roads between them are one of the
 // shapes. Draws from its own numbers, never from the run's. Ids, days, fuel and positions stay those of the stop.
-function mapOf(map, r) {
+function mapOf(map, r, open) {
   const draw = list => list[Math.floor(r() * list.length)];
-  if (map.gen) return madeMap(map, r, draw);
+  if (map.gen) return madeMap({ ...map, places: map.places.filter(p => open('place', p.id)) }, r, draw);
   const edges = map.shapes ? draw([map.edges, ...map.shapes]) : map.edges;
   return { ...map, edges, nodes: map.nodes.map(n => (n.places ? { ...n, ...draw([{}, ...n.places]) } : n)) };
 }
@@ -97,9 +97,9 @@ function allBuilt(data) {
   return out;
 }
 // the ones this run can meet. No part is used twice in a run while others are left
-function builtEvents(data, r) {
+function builtEvents(data, r, open) {
   const P = data.parts; if (!P || !data.config.hold.on) return []; const out = []; const used = {};
-  const draw = (k, ok) => { const u = used[k] = used[k] || []; let l = P[k].filter(ok); const f = l.filter(x => !u.includes(x.id)); if (f.length) l = f; const x = l[Math.floor(r() * l.length)]; u.push(x.id); return x; };
+  const draw = (k, ok) => { const u = used[k] = used[k] || []; let l = P[k].filter(x => open(k, x.id) && ok(x)); const f = l.filter(x => !u.includes(x.id)); if (f.length) l = f; const x = l[Math.floor(r() * l.length)]; u.push(x.id); return x; };
   for (const deck of ['road', 'night']) for (let i = 0; i < P.perRun[deck]; i++) {
     const where = draw('where', x => x.deck === deck); const who = draw('who', x => fits(x, where)); const secret = draw('secret', x => fits(x, who)); const want = draw('want', x => fits(x, secret, who, where));
     const back = after => { const l = backsOf(P, secret, want, after); return l[Math.floor(r() * l.length)]; };
@@ -109,17 +109,21 @@ function builtEvents(data, r) {
   return out;
 }
 
+// what the profile has not opened yet (Profile.kept) stays out of this run: "place:harlow_farm_road", "find:book", "who:bride"
+const openIn = kept => (kind, id) => !kept || !kept.locked.includes(`${kind}:${id}`);
+
 class Game {
   // recent: what the profile knows of earlier runs (Profile.recent). Events seen lately come up less, and those that lead to an
   // ending not seen yet come up more. Without it every event keeps its own weight
-  constructor(data, seed, openingId, recent) {
+  // kept: what the profile has opened, and the pages of 1911 it has (Profile.kept). Without it everything is open, and no page is known
+  constructor(data, seed, openingId, recent, kept) {
     // the run plays with one opening and that opening's crew; everything below reads this.D
     const opening = data.openings[openingId || 'wreck'];
     if (!opening) throw new Error('unknown opening ' + openingId);
     this.all = data;
-    this.seed = (seed >>> 0) || 1; this.recent = recent || null;
-    this.D = { ...data, opening, crew: crewOf(data, opening), map: mapOf(data.map, mulberry32((this.seed ^ 0x2C7B91A3) >>> 0)) };
-    this.D.events = [...data.events, ...builtEvents(data, mulberry32((this.seed ^ 0x3F1D88E5) >>> 0))];
+    this.seed = (seed >>> 0) || 1; this.recent = recent || null; this.known = kept ? kept.pages : []; const open = this.open = openIn(kept);
+    this.D = { ...data, opening, crew: crewOf(data, opening), map: mapOf(data.map, mulberry32((this.seed ^ 0x2C7B91A3) >>> 0), open) };
+    this.D.events = [...data.events.filter(e => open('event', e.id)), ...builtEvents(data, mulberry32((this.seed ^ 0x3F1D88E5) >>> 0), open)];
     // everybody this run knows: the crew of the opening, and one person from another one who can be met on the road
     this.guest = this.drawGuest(); this.D.companions = this.guest ? [...this.D.crew, this.guest] : this.D.crew;
     data = this.D;
@@ -136,7 +140,8 @@ class Game {
       oneOver: null, overWhere: '', leftOver: null, signs: [], signDay: 0, asideDay: 0, counted: false, gateAt: 0, fates: {}, doubted: [],
       // hold, and the strange finds
       uses: {}, offered: {}, offer: [], said: {}, wear: null, book: [], monitor: null, rider: null, tape: 0, candle: false, grief: 0, checked: 0, fetched: 0, walked: [], frozen: [],
-      gave: { food: false, blankets: false, told: '', kept: false }, closedDay: 0, closed: null, mealSaid: false, walk: null, talked: false, call: null, returned: []
+      gave: { food: false, blankets: false, told: '', kept: false }, closedDay: 0, closed: null, mealSaid: false, walk: null, talked: false, call: null, returned: [],
+      pages: [], pageDays: this.drawPageDays(), pageDay: 0, woken: 0 // 1911: found in this run, the days with an old road, and the last day you took it
     };
     this.S.people.player = this.newPerson({ id: 'player', short: 'you', name: 'You', skill: null, flaw: null });
     for (const comp of data.companions) this.S.people[comp.id] = this.newPerson(comp);
@@ -154,13 +159,19 @@ class Game {
   drawGuest() {
     const crew = this.D.crew; const has = (c, id) => (c.refuses || []).includes(id); const F = this.D.config.fresh;
     const pool = this.D.config.guest.people.map(g => ({ ...this.all.openings[g.from].crew.find(c => c.id === g.id), ...g }))
-      .filter(g => !crew.some(c => c.id === g.id || has(g, c.id) || has(c, g.id)));
+      .filter(g => this.open('guest', g.id) && !crew.some(c => c.id === g.id || has(g, c.id) || has(c, g.id)));
     if (!pool.length) return null;
     const ago = id => (this.recent ? this.recent.ago['g_' + id] : 0);
     const ws = pool.map(g => (!this.recent ? 1 : ago(g.id) === undefined ? F.never : ago(g.id) < F.after.length ? F.after[ago(g.id)] : 1));
     let t = ws.reduce((a, b) => a + b, 0) * mulberry32((this.seed ^ 0x71A9C34D) >>> 0)();
     for (let i = 0; i < pool.length; i++) { t -= ws[i]; if (t < 0) return pool[i]; }
     return pool[pool.length - 1];
+  }
+  // the days on which there is an old road (names1911.json). Draws from its own numbers, never from the run's
+  drawPageDays() {
+    const N = this.D.names1911; const r = mulberry32((this.seed ^ 0x19110109) >>> 0); const left = N.days.slice(); const out = [];
+    while (left.length && out.length < N.perRun) out.push(left.splice(Math.floor(r() * left.length), 1)[0]);
+    return out;
   }
   newPerson(c) {
     const st = this.D.config.start;
@@ -273,6 +284,7 @@ class Game {
         case 'iceMin': ok = this.onIce().length >= v; break; // people of yours who are out on the ice at the end
         case 'iceMax': ok = this.onIce().length <= v; break;
         case 'walkedMin': ok = S.walked.length >= v; break;
+        case 'allPages': ok = (this.pagesKnown().length === this.D.names1911.pages.length) === v; break; // every name of 1911, from this run and the ones before it
         case 'pflagMin': ok = !!ctx.person && Object.entries(v).every(([f, n]) => (ctx.person.flags[f] || 0) >= n); break;
         default: throw new Error('unknown condition ' + k);
       }
@@ -358,6 +370,7 @@ class Game {
     if (whole && whole[1] === 'home') return this.say(((ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).matters) || this.D.config.hold.matters).tell, ctx); // what they would come back for
     if (whole && whole[1] === 'answers') return [...this.helped().flatMap(h => this.say(h.says, ctx)), ...this.comps().map(id => `@${id} ${this.P(id).name}.`)]; // whoever you helped, then everybody in the car, say their own names
     if (whole && whole[1] === 'roll') return this.S.ledger.map(l => (this.D.companions.some(c => c.name === l.name) ? l.name : (this.D.ending.helpers.find(h => h.ledger === l.name || h.lost === l.name) || {}).person)).filter(Boolean).map(n => `# ${n}.`); // everybody in the ledger who has a name, as silent text
+    if (whole && whole[1] === 'letter') { const l = this.D.names1911.pages.find(q => q.event === this.S.seen[this.S.seen.length - 1]); return [...l.letter, l.names.join('. ') + '.'].map(t => '# ' + t); } // the page this event is about
     if (whole) { const d = this.dawnLines(whole[1], ctx); if (d) return d; }
     if (from) return this.say(from[whole[1]], { ...ctx, own: from === ctx.secret ? ctx.actor : ctx.left });
     if (text.startsWith('# ')) return ['# ' + this.fmt(text.slice(2), ctx)];
@@ -396,7 +409,7 @@ class Game {
 
   // ---------- effects ----------
   applyFx(fx, ctx) {
-    const S = this.S; const notes = []; const c = this.D.config;
+    const S = this.S; const notes = []; const c = this.D.config; const c1911 = this.D.names1911;
     const label = r => this.cfg('resources', r).label.toLowerCase();
     for (const f of fx || []) {
       const who = f.who ? this.resolve(f.who, ctx).filter(id => this.P(id).alive || f.op === 'join') : [];
@@ -447,6 +460,7 @@ class Game {
         case 'stay': S.stayed = true; break;
         case 'offLedger': { const name = this.fmt(f.name, ctx); S.ledger = S.ledger.filter(l => l.name !== name); break; }
         case 'next': S.next = f.event; break; // another event follows this one at once
+        case 'page': if (!this.pagesKnown().includes(f.page)) { S.pages.push(f.page); notes.push(`Page ${this.pagesKnown().length} of ${c1911.pages.length}. You keep it between runs`); } break;
         case 'fail': S.over = f.ending; break;
         default: throw new Error('unknown op ' + f.op);
       }
@@ -489,7 +503,7 @@ class Game {
   seatsIn() { return this.S.car.seats + (this.S.items.sled ? 1 : 0); }
   // said again as the run goes on, but never the same way twice until the last one
   turn(key, list) { const n = this.S.said[key] || 0; this.S.said[key] = n + 1; return list[Math.min(n, list.length - 1)]; }
-  drawFind() { const pool = this.D.config.items.filter(i => i.strange && !this.S.offered[i.id] && !(i.openingOnly && this.S.day)); return pool.length ? pool[Math.floor(this.snow() * pool.length)].id : null; }
+  drawFind() { const pool = this.D.config.items.filter(i => i.strange && this.open('find', i.id) && !this.S.offered[i.id] && !(i.openingOnly && this.S.day)); return pool.length ? pool[Math.floor(this.snow() * pool.length)].id : null; }
   drop(it) {
     const S = this.S; delete S.items[it]; delete S.uses[it];
     if (it === 'coat') S.wear = null; if (it === 'monitor') S.monitor = null; if (it === 'book') S.book = []; if (it === 'sled') S.rider = null;
@@ -647,7 +661,7 @@ class Game {
     choices.push({ id: 'grab', label: W.grab.label, hint: W.grab.hint }, { id: 'let', label: W.let.label });
     this.show({ type: 'scene', title: this.fmt(W.title, { actor: id }), stage: 'campfire', cine: 'scene', paras, choices }, ch => {
       const about = this.about(id); const end = (lines, notes) => { S.walk = null; this.cont({ title: this.fmt(W.title, { actor: id }), stage: 'campfire', cine: 'scene', paras: lines, ...(notes && notes.length ? { notes } : {}) }, then); };
-      const back = (hold, bond, lines) => { p.hold = hold; p.tired = true; p.tiredNight = true; end(lines, this.applyFx([{ op: 'bond', who: 'actor', n: bond }], { actor: id })); };
+      const back = (hold, bond, lines) => { p.hold = hold; p.tired = true; p.tiredNight = true; S.woken += 1; end(lines, this.applyFx([{ op: 'bond', who: 'actor', n: bond }], { actor: id })); };
       if (ch === 'let') { const n = []; this.lose(id, n); return end(this.say(W.let.text, about), n); }
       if (ch === 'bell') { S.flags.marked = true; this.applyFx([{ op: 'use', item: 'bell' }], {}); return back(2, 0, this.say(W.bell.text, about)); }
       if (ch === 'grab') { if (this.snow() < W.grab.chance) return back(1, -1, this.say(W.grab.text, about)); const n = []; this.lose(id, n); return end(this.say(W.grab.lost, about), n); }
@@ -667,6 +681,18 @@ class Game {
     const S = this.S; const F = this.H.fetch; S.fetched = S.day; S.res.fuel -= F.fuel; S.hours -= F.hours; S.heard = id;
     if (S.monitor !== id) { const p = this.P(this.H.power.track); p.tired = true; p.tiredNight = true; }
     this.runEvent(this.event('x_found'), {}, () => (S.over ? this.endFail() : this.road([])), []);
+  }
+  // ---------- 1911: some days there is an old road, with one of Cora Dahl's pages at the end of it (names1911.json, events_1911.json).
+  // The pages come in order, one a day at the most, and stay with the profile when the run is over
+  pagesKnown() { return this.D.names1911.pages.map(p => p.id).filter(id => this.known.includes(id) || this.S.pages.includes(id)); }
+  oldRoad(choices) {
+    const S = this.S; const N = this.D.names1911; const n = this.pagesKnown().length;
+    if (!N.on || n === N.pages.length || S.pageDay === S.day || !S.pageDays.includes(S.day)) return;
+    choices.push({ id: 'old_road', label: `${N.label}: ${N.fuel} fuel${this.D.config.clock.on ? ', ' + this.hoursText(N.hours) : ''}`, hint: n ? N.more : N.first, ...(S.res.fuel < N.fuel ? { locked: true } : {}) });
+  }
+  takeOldRoad() {
+    const S = this.S; const N = this.D.names1911; const known = this.pagesKnown(); S.pageDay = S.day; S.res.fuel -= N.fuel; S.hours -= N.hours;
+    this.runEvent(this.event(N.pages.find(p => !known.includes(p.id)).event), {}, () => (S.over ? this.endFail() : this.road([])), []);
   }
   // ---------- something about the place itself, now and then, before anybody starts to search it
   twist(ids) {
@@ -1082,8 +1108,8 @@ class Game {
       const cost = this.legCost(n); const shut = S.closed === n.id;
       return { id: n.id, label: `${this.roadLabel(n, all)}: ${cost} fuel${clock.on ? ', ' + this.hoursText(this.legHours(n)) : ''}`, hint: ((S.flags.radio ? n.hint : '') + (cost > S.res.fuel ? ' You do not have the fuel to get there.' : '') + (shut ? (this.pw('drive') ? ' The storm is sitting on it. ' + this.fmt(this.H.closed.through, { actor: this.H.power.drive }) : ' The storm is sitting on it.') : '')).trim(), ...(shut && !this.pw('drive') ? { locked: true } : {}) };
     });
-    if (this.H.on) this.fetchable(choices);
-    this.show({ type: 'scene', title: `Day ${S.day}: the road`, stage: 'car_interior', paras: [...paras, ...this.line('whereNext', this.about(null, { fuel: S.res.fuel })), ...this.hoursLine()], choices, map: true }, id => (id.startsWith('fetch_') ? this.fetch(id.slice(6)) : this.travel(this.node(id))));
+    if (this.H.on) { this.fetchable(choices); this.oldRoad(choices); }
+    this.show({ type: 'scene', title: `Day ${S.day}: the road`, stage: 'car_interior', paras: [...paras, ...this.line('whereNext', this.about(null, { fuel: S.res.fuel })), ...this.hoursLine()], choices, map: true }, id => (id === 'old_road' ? this.takeOldRoad() : id.startsWith('fetch_') ? this.fetch(id.slice(6)) : this.travel(this.node(id))));
   }
   travel(n, shown) {
     const S = this.S; const cost = shown === undefined ? this.legCost(n) : shown; const hours = this.legHours(n);
@@ -1406,7 +1432,8 @@ class Game {
   summary() {
     const S = this.S;
     return { opening: this.D.opening.id, seed: this.seed, result: this.screen.result, day: S.day, place: this.node().name,
-      alive: this.comps().map(id => this.P(id).short), ledger: S.ledger.length, fever: S.fever, emptyTank: S.seen.includes('x_empty_tank'), events: S.seen.slice() };
+      alive: this.comps().map(id => this.P(id).short), ledger: S.ledger.length, fever: S.fever, emptyTank: S.seen.includes('x_empty_tank'), events: S.seen.slice(),
+      walked: S.walked.length, woken: S.woken, pages: S.pages.slice() };
   }
   ledgerOut() { return this.S.ledger.map(l => ({ name: l.name, line: l.line })); }
   comeIn(said) { const S = this.S; const a = this.D.ending.arrival; return [...this.say(a.open, said), ...this.sayBoth(S.car.arrival || a.car[S.car.id], a.condition[S.carCond], said)]; }
@@ -1519,10 +1546,10 @@ class Game {
       c.at += 1; this.callNext(lines);
     });
   }
-  // it needs them there. Half of yours have to turn, and there have to be enough of you shouting for the rest to hear
+  // whoever knows every name of 1911 goes on with those. If not: it needs them there. Half of yours have to turn, and there have to be enough of you shouting for the rest to hear
   callEnd(lead) {
     const S = this.S; const C = this.D.ending.call; const c = S.call; const n = S.returned.length;
-    S.over = !n ? 'the_ice' : n * 2 >= c.ids.length && n + this.helped().length + (c.friend ? 1 : 0) >= C.voices ? 'it_sleeps' : 'by_name';
+    S.over = this.test({ allPages: true }, {}) ? 'the_names' : !n ? 'the_ice' : n * 2 >= c.ids.length && n + this.helped().length + (c.friend ? 1 : 0) >= C.voices ? 'it_sleeps' : 'by_name';
     this.cont({ title: C.title, stage: this.D.ending.arrival.stage, cine: 'scene', paras: lead }, this.endFail);
   }
 
@@ -1578,6 +1605,7 @@ class Game {
     const ledger = this.ledgerOut();
     if (f.others) for (const id of this.comps()) ledger.push({ name: this.P(id).name, line: this.fmt(f.others, ctx) }); // they were in the car
     ledger.push({ name: 'You', line: S.fates[S.over] || this.fmt(f.line, ctx) }); this.truth(ledger, !!f.there, false);
+    if (f.wakes && this.H.on) for (const id of this.onIce()) { const e = ledger.find(l => l.name === this.P(id).name); if (e) e.line += ' ' + f.wakes; } // it lets go of them
     if (f.after) ledger.push({ name: 'You', line: f.after });
     this.show({ type: 'ending', result: S.over, title: f.title, stage: f.stage, paras: this.say(f.text, { ...this.about(best), ...ctx }), bad: null,
       ledgerTitle: E.ledger.title, ledgerIntro: this.sayText(E.ledger.intro), ledger, epilogues: f.ferry ? this.comps().map(id => ({ name: this.P(id).name, id: id + '_ferry', text: this.sayText(S.call && S.call.friend === id ? E.call.stayed : f.ferry, {}) })) : [], player: null, road: this.roadOut(f.why), seed: this.seed, choices: [] }, null);
@@ -1586,6 +1614,6 @@ class Game {
 
 function loadData(dir) {
   const fs = require('fs'); const rd = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
-  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: [...rd('events'), ...['events_more', 'events_call'].flatMap(n => (fs.existsSync(`${dir}/${n}.json`) ? rd(n) : []))], parts: fs.existsSync(`${dir}/parts.json`) ? rd('parts') : null, ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks') };
+  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: [...rd('events'), ...['events_more', 'events_call', 'events_1911'].flatMap(n => (fs.existsSync(`${dir}/${n}.json`) ? rd(n) : []))], parts: fs.existsSync(`${dir}/parts.json`) ? rd('parts') : null, ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks'), names1911: rd('names1911') };
 }
 module.exports = { Game, loadData, allBuilt };

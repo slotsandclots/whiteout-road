@@ -8,10 +8,10 @@ const built = allBuilt(data); data.events = [...data.events, ...built]; // every
 const ids = list => data.config[list].map(x => x.id);
 const DECKS = ['stop', 'road', 'night', 'twist', 'special'];
 const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'noItem', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'notStop', 'ledgerMax',
-  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'left', 'notLeft', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret', 'actorHoldMin', 'actorHoldMax', 'actorKnows', 'actorMatters', 'actorSaysCold', 'actorWears', 'actorInBook', 'coatFree', 'uses', 'anyHoldMax', 'walkedMin', 'iceMin', 'iceMax'];
-const FX = { res: ['res', 'n'], hours: ['n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], loseItem: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], unflag: [], fate: ['ending', 'line'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], putOut: ['who', 'line'], join: ['who'], leave: ['who'], lost: ['who'], stay: [], next: ['event'], offLedger: ['name'], hold: ['who', 'n'], wear: ['who'], write: ['who'], use: ['item'] };
+  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'left', 'notLeft', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret', 'actorHoldMin', 'actorHoldMax', 'actorKnows', 'actorMatters', 'actorSaysCold', 'actorWears', 'actorInBook', 'coatFree', 'uses', 'anyHoldMax', 'walkedMin', 'iceMin', 'iceMax', 'allPages'];
+const FX = { res: ['res', 'n'], hours: ['n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], loseItem: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], unflag: [], fate: ['ending', 'line'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], putOut: ['who', 'line'], join: ['who'], leave: ['who'], lost: ['who'], stay: [], next: ['event'], offLedger: ['name'], hold: ['who', 'n'], wear: ['who'], write: ['who'], use: ['item'], page: ['page'] };
 const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
-const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'recalls', 'home', 'answers', 'roll', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
+const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'recalls', 'home', 'answers', 'roll', 'letter', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
 const keys = (o, allowed, where) => { for (const k of Object.keys(o)) if (!allowed.includes(k)) errs.push(`${where}: unknown key "${k}"`); };
 // flags set by the engine itself, by an event, or by an opening
 const setFlags = new Set(['oneShort', 'leftAtGate', 'saidAll', 'hosted', 'case', 'caseLeft']); const marks = new Set(); // a mark sets the flag of the same name
@@ -69,7 +69,7 @@ const text = (t, w, silent) => {
 for (const g of data.config.alike) for (const x of g.events) if (!data.events.some(e => e.id === x)) errs.push(`alike ${g.id}: no event ${x}`);
 const seen = new Set();
 for (const e of data.events) {
-  guest = e.meets === 'guest' ? e.if.guest : null;
+  guest = e.meets === 'guest' ? e.if.guest : e.id.startsWith('y_') ? 'irene' : null; // Cora Dahl was Irene's grandmother
   const w = e.id; if (seen.has(w)) errs.push(`${w}: used twice`); seen.add(w);
   keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'weightIfFlag', 'answers', 'meets', 'hears', 'other', 'see', 'glimpse'], w); if ((e.deck === 'stop') !== !!e.glimpse) errs.push(`${w}: every stop, and nothing else, has a glimpse`); if (e.glimpse) text(e.glimpse, w + ' glimpse'); if (e.other && e.other !== 'asleep') errs.push(`${w}: other ${e.other}`);
   for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend', 'see', 'voice', 'chance', 'guest'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
@@ -96,6 +96,7 @@ for (const e of data.events) {
         for (const k of FX[f.op]) if (f[k] === undefined) errs.push(`${ow}: ${f.op} needs "${k}"`);
         if (f.who) who(f.who, ow); if (f.line) text(f.line, ow);
         if (f.op === 'mark' || f.op === 'came') text(f.text, ow); if (f.op === 'came' && f.id && !marks.has(f.id)) errs.push(`${ow}: came "${f.id}", which nothing marks`);
+        if (f.op === 'page' && !data.names1911.pages.some(q => q.id === f.page && q.event === e.id)) errs.push(`${ow}: page ${f.page} does not belong to this event`);
         if (f.res) for (const r of [].concat(f.res)) if (!ids('resources').includes(r)) errs.push(`${ow}: resource ${r}`);
         if (f.item && !ids('items').includes(f.item)) errs.push(`${ow}: item ${f.item}`);
         if (f.op === 'next' && !data.events.some(q => q.id === f.event)) errs.push(`${ow}: next ${f.event}`);
@@ -105,6 +106,18 @@ for (const e of data.events) {
   }
 }
 guest = null;
+{ // 1911: every page has its event and is found there, every name is there once, and all of them are read at the end
+  const N = data.names1911; const all = N.pages.flatMap(p => p.names); const end = data.ending.fail.the_names.text.filter(l => /^@(you|marshal) /.test(l)).join(' ');
+  for (const p of N.pages) { const w = `page ${p.id}`; keys(p, ['id', 'event', 'title', 'letter', 'names'], w); const e = data.events.find(q => q.id === p.event);
+    if (!e) { errs.push(`${w}: no event ${p.event}`); continue; }
+    if (!e.choices.some(c => !c.requires && c.outcomes.every(o => o.fx.some(f => f.op === 'page')))) errs.push(`${w}: no choice in ${p.event} is always open and always gives the page`);
+    for (const c of e.choices) for (const o of c.outcomes) if (o.text.includes('{letter}') !== o.fx.some(f => f.op === 'page')) errs.push(`${w}: ${c.id} must have both the letter and the page, or neither`); }
+  for (const e of data.events) if (e.id.startsWith('y_') && !N.pages.some(p => p.event === e.id)) errs.push(`${e.id}: no page belongs to it`);
+  for (const n of all) if (all.filter(x => x === n).length > 1 || !end.includes(n + '.')) errs.push(`1911: ${n} is there twice, or is not read at the end`);
+  const crews = new Set([...data.companions, ...Object.values(data.openings).flatMap(o => o.crew || [])].flatMap(c => [c.short, c.name].filter(Boolean)));
+  for (const n of all) if (crews.has(n)) errs.push(`1911: ${n} is somebody you can travel with`);
+  for (const d of N.days) if (!(d >= 1 && d <= data.map.gen.stops.length)) errs.push(`1911: there is no road on day ${d}`);
+}
 for (const g of data.config.guest.people) {
   const w = `guest ${g.id}`; keys(g, ['id', 'from', 'ledgerLeft', 'recalls'], w); text(g.ledgerLeft, w, true); if (g.recalls) said(g.recalls, w, [g.id]);
   if (!((data.openings[g.from] || {}).crew || []).some(c => c.id === g.id && c.name && c.stayed && c.epilogues)) errs.push(`${w}: not somebody new in the opening "${g.from}"`);
