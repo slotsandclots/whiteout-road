@@ -527,8 +527,6 @@ def turning(length):
         hips=[[r(x), 0, r(-9 + 3 * l), r(92 - 5 * l)] for x, l in zip(t, low)], lean=[[r(x), r(14 + 12 * l)] for x, l in zip(t, low)], bend=[[r(x), r(12 + 8 * l)] for x, l in zip(t, low)], head=still(length, 6, 0),
         footL=still(length, 15, 12, 9), footR=still(length, -15, -20, 9)))
 M['winch_turn'] = turning(1.6)
-# The same the other way round: it turns, and the hands go with it. A loop.
-M['winch_back'] = turning(1.6); M['winch_back']['tracks'] = {k: [[round(1.6 - r[0], 2), *r[1:]] for r in reversed(v)] for k, v in M['winch_back']['tracks'].items()}
 HL, HR = crank(CRANK0, 1), crank(CRANK0, -1)
 HOLDING = dict(elbowL=(38, 14, 104), elbowR=(-38, 14, 104), footL=(15, 14, 9), footR=(-15, -26, 9))
 def holding(length, **t): return dict(length=length, tracks={**{k: still(length, *v) for k, v in HOLDING.items()}, 'handL': still(length, *HL), 'handR': still(length, *HR), **t})

@@ -35,6 +35,7 @@ namespace
 }
 
 static void HandsTo(FPoseContext& Output, const FVector& Left, const FVector& Right, float WLeft, float WRight, bool bGrip);
+static void PoseSeatAct(FPoseContext& Output, const FWRSeatAct& Act, float Up, bool bDrive);
 
 void FWRPoseProxy::PreUpdate(UAnimInstance* In, float DeltaSeconds)
 {
@@ -71,7 +72,7 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 		Turn(Output, TEXT("neck_01"), Y, A * Side * 13.f * Far + Flail * 22.f);
 		Turn(Output, TEXT("head"), X, A * -13.f * Far);
 		const float Up = FMath::Max(0.f, 1.f - Flail) * (1.f - A);
-		Turn(Output, TEXT("head"), Z, Look * 9.f * Up * (FMath::Abs(LookYaw) > 1.f ? 0.2f : 1.f));
+		Turn(Output, TEXT("head"), Z, Look * 9.f * Up * (Act.bOn ? 0.f : FMath::Abs(LookYaw) > 1.f ? 0.2f : 1.f));
 		if (FMath::Abs(LookYaw) > 0.5f)
 		{
 			const float To = FMath::Clamp(LookYaw, -110.f, 110.f) * Up;
@@ -97,6 +98,7 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 			Turn(Output, TEXT("spine_01"), X, -26.f * K); Turn(Output, TEXT("spine_03"), X, -20.f * K); Turn(Output, TEXT("neck_01"), X, -24.f * K); Turn(Output, TEXT("head"), X, -12.f * K);
 			if (!bWheel) { for (const TCHAR* U : { TEXT("upperarm_l"), TEXT("upperarm_r") }) { Turn(Output, U, X, 58.f * K); } for (const TCHAR* L : { TEXT("lowerarm_l"), TEXT("lowerarm_r") }) { Turn(Output, L, X, 38.f * K); } }
 		}
+		if (Act.bOn && !bWheel) { PoseSeatAct(Output, Act, Up, bDrive); }
 		if (bWheel && Flail < 0.99f) { HandsTo(Output, WheelL, WheelR, 1.f - Flail, 1.f - Flail, true); }
 		return true;
 	}
@@ -242,12 +244,17 @@ bool FWRFaceProxy::Evaluate(FPoseContext& Output)
 		Both(TEXT("mouthLipsTogether"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.9f * Mouth.Shut, false);
 		Both(TEXT("browRaiseIn"), { TEXT("L"), TEXT("R") }, Say * 0.16f * Mouth.Loud, false);
 	}
-	if (FMath::Abs(EyeYaw) > 0.5f || FMath::Abs(EyePitch) > 0.5f)
+	if (bLive || FMath::Abs(EyeYaw) > 0.5f || FMath::Abs(EyePitch) > 0.5f)
 	{
 		Both(TEXT("eyeLookRight"), { TEXT("L"), TEXT("R") }, FMath::Clamp(EyeYaw / 40.f, 0.f, 0.55f), true);
 		Both(TEXT("eyeLookLeft"), { TEXT("L"), TEXT("R") }, FMath::Clamp(-EyeYaw / 40.f, 0.f, 0.55f), true);
 		Both(TEXT("eyeLookUp"), { TEXT("L"), TEXT("R") }, FMath::Clamp(EyePitch / 35.f, 0.f, 0.8f), true);
 		Both(TEXT("eyeLookDown"), { TEXT("L"), TEXT("R") }, FMath::Clamp(-EyePitch / 35.f, 0.f, 0.8f), true);
+	}
+	if (bLive && Blink > 0.f)
+	{
+		// over the clip, not added to it, and never softened by Feel: half a blink looks drunk
+		for (const TCHAR* E : { TEXT("L"), TEXT("R") }) { const FName C(*(FString(TEXT("CTRL_expressions_eyeBlink")) + E)); Output.Curve.Set(C, FMath::Max(Output.Curve.Get(C), Blink)); }
 	}
 	return true;
 }
@@ -387,6 +394,102 @@ static void HandsTo(FPoseContext& Output, const FVector& Left, const FVector& Ri
 			{
 				const FCompactPoseBoneIndex I = Bone(*FString::Printf(TEXT("%s_0%d"), Finger, j + 1));
 				if (I.GetInt() != INDEX_NONE) { Aim(Pose, I, HandTurn * FQuat(GripAxis, FMath::DegreesToRadians(Close[j])) * RefOf(Pose, I).GetRotation()); }
+			}
+		}
+	}
+	Pose.NormalizeRotations();
+}
+
+/** Somebody in a car, over the sitting pose: shoulders, head and arms as FWRCabin wants them. The hands have a place to rest and come back to it. */
+static void PoseSeatAct(FPoseContext& Output, const FWRSeatAct& Act, float Up, bool bDrive)
+{
+	FCompactPose& Pose = Output.Pose;
+	const FVector X = FVector::XAxisVector, Y = FVector::YAxisVector, Z = FVector::ZAxisVector;
+	const auto Side = [&Pose](const TCHAR* Name, int32 s) { return PoseBone(Pose, FName(*(FString(Name) + (s == 0 ? TEXT("_l") : TEXT("_r"))))); };
+	// the hands of a driver stay on the wheel while the body turns: remember where they are
+	FVector HeldHand[2];
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const FCompactPoseBoneIndex H = Side(TEXT("hand"), s);
+		if (H.GetInt() == INDEX_NONE) { return; }
+		HeldHand[s] = SpaceOf(Pose, H).GetLocation();
+	}
+	// up and down before left and right: otherwise a head that is turned would tip over instead of looking down
+	Turn(Output, TEXT("spine_01"), X, -0.6f * Act.Forward * Up); Turn(Output, TEXT("spine_03"), X, -0.4f * Act.Forward * Up);
+	Turn(Output, TEXT("spine_01"), Y, -0.6f * Act.Side); Turn(Output, TEXT("spine_03"), Y, -0.4f * Act.Side);
+	const float Neck = Act.HeadYaw - Act.Chest;
+	Turn(Output, TEXT("neck_01"), X, 0.35f * Act.HeadPitch * Up); Turn(Output, TEXT("head"), X, 0.65f * Act.HeadPitch * Up);
+	Turn(Output, TEXT("head"), Y, -Act.HeadTilt * Up);
+	Turn(Output, TEXT("spine_02"), Z, 0.4f * Act.Chest * Up); Turn(Output, TEXT("spine_04"), Z, 0.6f * Act.Chest * Up);
+	Turn(Output, TEXT("neck_01"), Z, 0.4f * Neck * Up); Turn(Output, TEXT("head"), Z, 0.6f * Neck * Up);
+
+	Turn(Output, TEXT("clavicle_l"), Y, -Act.Shrug * Up); Turn(Output, TEXT("clavicle_r"), Y, Act.Shrug * Up);
+
+	const FQuat Shoulders(Z, FMath::DegreesToRadians(Act.Chest * Up));
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const float Out = s == 0 ? 1.f : -1.f, W = Act.HandWeight[s] * Up;
+		const FCompactPoseBoneIndex U = Side(TEXT("upperarm"), s), L = Side(TEXT("lowerarm"), s), H = Side(TEXT("hand"), s), F = Side(TEXT("middle_01"), s), FI = Side(TEXT("index_01"), s), FP = Side(TEXT("pinky_01"), s);
+		const FCompactPoseBoneIndex Hip = Side(TEXT("thigh"), s), Knee = Side(TEXT("calf"), s), OtherHip = Side(TEXT("thigh"), 1 - s);
+		if (U.GetInt() == INDEX_NONE || F.GetInt() == INDEX_NONE || FI.GetInt() == INDEX_NONE || FP.GetInt() == INDEX_NONE || Hip.GetInt() == INDEX_NONE || Knee.GetInt() == INDEX_NONE) { continue; }
+		const FTransform UR = RefOf(Pose, U), LR = RefOf(Pose, L), HR = RefOf(Pose, H);
+		const FVector D0 = LR.GetLocation() - UR.GetLocation(), E0 = HR.GetLocation() - LR.GetLocation(), A = SpaceOf(Pose, U).GetLocation();
+		const float K = (float)(D0.Size() + E0.Size()) / 53.f;
+		FVector RestAt, RestPole, RimDir = FVector::YAxisVector, RimPalm = FVector::ZAxisVector;
+		if (bDrive)
+		{
+			// both hands closed round the rim, at the same height, and turning with it. The rim leans away from them at the top.
+			const FQuat Round(FVector(0, 0.92, -0.39), FMath::DegreesToRadians(Act.Wheel));
+			RimDir = Round.RotateVector(FVector(0, 0.92, -0.39)); RimPalm = Round.RotateVector(FVector(-Out, 0, 0));
+			const FVector Hub = (HeldHand[0] + HeldHand[1]) * 0.5f + FVector(0, 7.f, -2.f) * K;
+			RestAt = Hub - RimPalm * (18.f + 2.6f) * K - RimDir * 7.5f * K;
+			RestPole = (A + RestAt) * 0.5f + FVector(12.f * Out, -6.f, -30.f) * K;
+		}
+		else
+		{
+			// on the thigh, or one hand in the other between the knees
+			const FVector Thigh = SpaceOf(Pose, Hip).GetLocation(), Shin = SpaceOf(Pose, Knee).GetLocation(), Middle = (Thigh + SpaceOf(Pose, OtherHip).GetLocation()) * 0.5f;
+			const FVector On = FMath::Lerp(Thigh, Shin, 0.45f) + FVector(-1.5f * Out, 0, 12.f * K), In(Middle.X + 4.5f * Out * K, FMath::Lerp(Thigh.Y, Shin.Y, 0.48), On.Z + (s == 0 ? 0.f : 3.f) * K);
+			RestAt = FMath::Lerp(On, In, Act.Folded);
+			RestPole = (A + RestAt) * 0.5f + FVector(15.f * Out, -10.f, -16.f) * K;
+		}
+		const FVector& G = Act.Hand[s];
+		const FVector GoAt = A + Shoulders.RotateVector(FVector(G.X * Out, G.Y, G.Z) * K), GoPole = (A + GoAt) * 0.5f + FVector(9.f * Out, -6.f, -30.f) * K;
+		// not in a straight line: a hand that comes up from the lap swings out in front first
+		const FVector End = FMath::Lerp(RestAt, GoAt, W) + FVector(0, 5.f * K * FMath::Sin(PI * W), 0), Pole = FMath::Lerp(RestPole, GoPole, W);
+		FVector Mid, Tip, Hinge;
+		SolveLimb(A, D0.Size(), E0.Size(), End, Pole, 0.f, Mid, Tip, Hinge);
+		const FVector H0 = (D0 ^ E0).GetSafeNormal();
+		Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
+		const FQuat Lower = PairTurn(E0, H0, Tip - Mid, Hinge);
+		Aim(Pose, L, Lower * LR.GetRotation());
+
+		const FVector F0 = (RefOf(Pose, F).GetLocation() - HR.GetLocation()).GetSafeNormal(), Across = RefOf(Pose, FI).GetLocation() - RefOf(Pose, FP).GetLocation();
+		const FVector N0 = (s == 0 ? Across ^ F0 : F0 ^ Across).GetSafeNormal(), Along = (Tip - Mid).GetSafeNormal();
+		const FVector Flat = FVector(Along.X, Along.Y, Along.Z * 0.25).GetSafeNormal(), Down = FVector(-0.55f * Out * Act.Folded, 0, -1).GetSafeNormal();
+		const FQuat RestTurn = bDrive ? PairTurn(F0, N0, RimDir, RimPalm) : PairTurn(F0, N0, Flat, Down);
+		const FVector Palm = Shoulders.RotateVector(FVector(Act.Palm[s].X * Out, Act.Palm[s].Y, Act.Palm[s].Z)).GetSafeNormal();
+		const FQuat HandTurn = FQuat::Slerp(RestTurn, PairTurn(F0, N0, (Along + FVector(0, 0.25, 0)).GetSafeNormal(), Palm), FMath::SmoothStep(0.f, 0.8f, W)).GetNormalized();
+		// the forearm turns with the palm, more towards the wrist: otherwise the sleeve wrings
+		FQuat Swing, Twist;
+		(HandTurn * Lower.Inverse()).ToSwingTwist(Along, Swing, Twist);
+		for (const TCHAR* Name : { TEXT("lowerarm_twist_01"), TEXT("lowerarm_twist_02") })
+		{
+			const FCompactPoseBoneIndex I = Side(Name, s);
+			if (I.GetInt() == INDEX_NONE) { continue; }
+			const FTransform R = RefOf(Pose, I);
+			Aim(Pose, I, FQuat::Slerp(FQuat::Identity, Twist, FMath::Clamp((float)(FVector::Dist(R.GetLocation(), LR.GetLocation()) / E0.Size()), 0.f, 1.f)) * Lower * R.GetRotation());
+		}
+		Aim(Pose, H, HandTurn * HR.GetRotation());
+		const FVector GripAxis = (F0 ^ N0).GetSafeNormal();
+		static const TCHAR* SeatFingers[] = { TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky") };
+		static const float SeatClose[] = { 48.f, 105.f, 140.f }, RimClose[] = { 62.f, 138.f, 196.f };
+		for (int32 f = 0; f < 4; ++f)
+		{
+			for (int32 j = 0; j < 3; ++j)
+			{
+				const FCompactPoseBoneIndex I = Side(*FString::Printf(TEXT("%s_0%d"), SeatFingers[f], j + 1), s);
+				if (I.GetInt() != INDEX_NONE) { Aim(Pose, I, HandTurn * FQuat(GripAxis, FMath::DegreesToRadians(FMath::Lerp(SeatClose[j] * Act.Curl[s] * (0.8f + 0.12f * f), RimClose[j], bDrive ? 1.f - FMath::Min(1.f, 2.5f * W) : 0.f))) * RefOf(Pose, I).GetRotation()); }
 			}
 		}
 	}

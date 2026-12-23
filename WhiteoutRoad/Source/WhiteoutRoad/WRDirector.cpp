@@ -158,6 +158,7 @@ void AWRDirector::BeginPlay()
 		PP.bOverride_AutoExposureApplyPhysicalCameraExposure = true; PP.AutoExposureApplyPhysicalCameraExposure = false;
 		PP.bOverride_AutoExposureBias = true; PP.AutoExposureBias = 0.1f;
 		PP.bOverride_VignetteIntensity = true; PP.VignetteIntensity = 0.6f;
+		PP.bOverride_MotionBlurAmount = true; PP.MotionBlurAmount = 0.f; PP.bOverride_MotionBlurMax = true; PP.MotionBlurMax = 2.5f; // on for films only: see TickSequence
 		PP.bOverride_BloomIntensity = true; PP.BloomIntensity = 1.5f;
 		// the look: a little drained and cold, grain, a soft frame
 		PP.bOverride_ColorSaturation = true; PP.ColorSaturation = FVector4(0.86f, 0.88f, 0.92f, 1.f);
@@ -297,6 +298,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 
 	// a frightening choice is seen from out where it comes from, with everybody small in the picture
 	const bool bTenseNow = IsTenseChoice();
+	CabinScreen();
 	const FSceneLook* Far = IsRealStage(Stage) ? SceneLooks.Find(Stage) : nullptr;
 	if (Far && Far->bWatched && !bEnding && Cine != TEXT("death") && bTenseNow) { Shot = 9; } // past the end: RestShot takes the last one
 
@@ -1223,7 +1225,7 @@ void AWRDirector::UpdateCamera(float Dt)
 		FOV = Tune(TEXT("cam.walk"), 82.f);
 	}
 	if (FaceLineUp(Pos, Rot, FOV, FocusDistance)) { Aperture = 11.f; }
-	Pos += RideShake();
+	Pos += RideShake() * (IsCabinView() ? 0.15f : 1.f); // in the car the lens rides along with them
 	if (Camera)
 	{
 		Camera->SetActorLocationAndRotation(Pos, Rot);
@@ -1233,6 +1235,7 @@ void AWRDirector::UpdateCamera(float Dt)
 			if (UCineCameraComponent* Cine = Cast<UCineCameraComponent>(Cam))
 			{
 				Cine->FocusSettings.ManualFocusDistance = FocusDistance;
+				Cine->PostProcessSettings.MotionBlurAmount = Seq.IsValid() ? 0.4f : 0.f;
 				Cine->CurrentAperture = Aperture;
 			}
 		}
@@ -1258,14 +1261,17 @@ void AWRDirector::UpdateSnow(float Dt)
 		const FVector In = Bus->GetComponentTransform().InverseTransformPosition(CamPos);
 		bRoom |= FMath::Abs(In.X) < 575.f && FMath::Abs(In.Y) < 140.f && In.Z > 0.f && In.Z < 300.f;
 	}
-	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * (bRoom ? 1.f : 3.f * Tune(TEXT("look.storm"), 1.f)) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
+	if (bWalking) { for (const FBox& Room : WalkDry) { bRoom |= Room.IsInside(CamPos); } }
+	LensIn = bWalking ? FMath::FInterpTo(LensIn, bRoom ? 1.f : 0.f, Dt, 4.f) : bRoom ? 1.f : 0.f; // a cut is a cut, but a door is walked through
+	// when the wind dies because something is wrong, the air closes in from all sides
+	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * FMath::Lerp(3.f * Tune(TEXT("look.storm"), 1.f) * (1.f + 0.9f * Calm), 1.f, LensIn) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
 	// driven snow catches what light there is: outside it stands paler than the night, so that the ground runs out into it instead of ending at an edge. A scene with a haze of its own keeps it
 	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f)); }
-	const FLinearColor Outside = bWalking ? WalkHaze * Tune(TEXT("look.haze"), 1.f) : AirHaze * (bOwnHaze ? 1.f : 1.4f * Tune(TEXT("look.haze"), 1.f)); // less than the 2.2 above: now the near air shines too
+	const FLinearColor Outside = (bWalking ? WalkHaze * Tune(TEXT("look.haze"), 1.f) : AirHaze * (bOwnHaze ? 0.36f : 0.4f) * Tune(TEXT("look.haze"), 1.f)) * (1.f - 0.3f * Calm); // less than the 2.2 above: now the near air shines too
 	const bool bNewStorm = TickStorm(Dt, bRoom, Outside);
 	// that colour only counts beyond the reach of the volumetric fog, 90 m. Nearer than that the air has to be told to shine
 	// itself, or thick air is only dark air: five times the density makes the two meet (density / 1000 / 2 against 1 / 10000)
-	if (Fog) { Fog->SetVolumetricFogEmissive(bNewStorm && !bRoom ? Outside * (Fog->FogDensity * 5.f * Tune(TEXT("look.near"), 1.f)) : FLinearColor::Black); }
+	if (Fog) { Fog->SetVolumetricFogEmissive(bNewStorm ? Outside * ((1.f - LensIn) * Fog->FogDensity * 5.f * Tune(TEXT("look.near"), 1.f)) : FLinearColor::Black); }
 	if (bNewStorm)
 	{
 		if (Fog && !bWalking && !bRoom) { Fog->SetFogInscatteringColor(Outside); } // the same on both sides of the 90 m
@@ -1347,6 +1353,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	UpdateCamera(Dt);
 	if (!bWalking) { TickFigures(Dt); } // on a walk TickWalk moves whoever came along
 	TickHolds();
+	TickCabin(Dt);
 	UpdateSnow(Dt);
 
 	const float Fires = Tune(TEXT("look.fire"), 1.f);
@@ -1357,6 +1364,22 @@ void AWRDirector::Tick(float DeltaSeconds)
 			const float N = 0.78f + 0.14f * FMath::Sin(Clock * 9.1f + i * 1.7f) + 0.10f * FMath::Sin(Clock * 23.3f + i * 4.1f) + 0.06f * FMath::Sin(Clock * 41.f + i);
 			L->SetIntensity(FlickerBase[i] * N * Fires);
 		}
+	}
+	for (const FAlive& A : Alive)
+	{
+		if (USceneComponent* Part = A.Part.Get())
+		{
+			const float W = FMath::Sin(2.f * PI * Clock / A.Every + A.Phase);
+			Part->SetRelativeRotation(FRotator(A.Rest.Pitch + A.Swing.Pitch * W, A.Rest.Yaw + A.Swing.Yaw * W, A.Rest.Roll + A.Swing.Roll * W));
+			continue;
+		}
+		// the same trembling as in the intros (InLevelAt), and now and then a lamp that nearly goes out
+		const float N = 0.5f + 0.23f * FMath::Sin(Clock * 9.1f + A.Phase) + 0.17f * FMath::Sin(Clock * 23.3f + A.Phase * 2.4f) + 0.10f * FMath::Sin(Clock * 41.f + A.Phase * 0.6f);
+		float V = FMath::Max(0.f, 1.f - A.Flicker * N);
+		const float Since = A.Stutter > 0.f ? FMath::Fmod(Clock + A.Phase * 3.1f, A.Stutter) : 1.f;
+		if (Since < 0.45f) { V *= FMath::Sin(Since * 71.f) > 0.f ? 0.15f : 0.8f; }
+		if (ULightComponent* L = A.Light.Get()) { L->SetIntensity(A.Full * V); }
+		if (UMaterialInstanceDynamic* Mid = A.Glow.Get()) { Mid->SetVectorParameterValue(TEXT("Color"), A.Color * V); }
 	}
 	if (HazardLight) { HazardLight->SetIntensity(FMath::Fmod(Clock, 1.1f) < 0.5f ? 5.f : 0.f); }
 	if (RealHazard)

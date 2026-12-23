@@ -45,7 +45,7 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | `sound` | `wind` (below 1: how much of it is heard inside), `loop` with `vol`, and `calls`: sounds that come back `every` so many seconds, with `who` only until that person is freed |
 | `before` | things written like `set` that are here only until the opening's choice is made (the coffin) |
 | `dry` | boxes (two corners, `x y z x y z`) where no snow falls |
-| `set` | roads, cars, props and lights written like the set of an intro (`docs/intro-format.md`), without times |
+| `set` | roads, cars, props and lights written like the set of an intro (`docs/intro-format.md`), without times. `flicker`, `phase` and `swing` work here too, and `stutter`: a lamp or glowing shape nearly goes out for half a second every so many seconds |
 | `pinned` | somebody who is caught, until they are freed: `at` is where the hips of the one lying there are, `seat` where the hips of the one in a wrecked vehicle are; `yaw`, `pitch`; `move` and `moveAt` for another pose than the end of the wave |
 | `player` | where the player stands. The event sequences are placed around this spot |
 | `spots` | where the others stand, in order. With `sit` (height of the seat) and `yaw` that person sits; with `yaw` alone they keep facing that way; `move` is a movement from `data/moves*.json` they do there, and with `moveAt` they stay at that second of it; `mirror` swaps left and right. A third number in `at` is the height of the floor; `pitch` and `roll` lean somebody on a tilted floor, who then does not turn. After the opening the spots go, in this order, to those who are present |

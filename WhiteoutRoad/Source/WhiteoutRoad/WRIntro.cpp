@@ -403,11 +403,12 @@ static USceneComponent* InHolder(const TMap<FString, USceneComponent*>& Named, c
 /**
  * The roads, rails, trees, vehicles, props and lights of a set written as data, under Land, whose place is the origin of
  * every position in J. Touches nothing else, so a stage can be built with it too. Named gets the vehicles by their ids.
+ * Hooks may be there in part: a place in the game has only Mover and Dim, for what swings and flickers (WRScenes.cpp).
  * Without Hooks nothing is timed: everything in J is there and lit, so leave out what should not be seen.
  */
 void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMap<FString, USceneComponent*>& Named, const FWRSetHooks* Hooks)
 {
-	const auto Switch = [Hooks](USceneComponent* C, const FWRJ& E) { if (Hooks) { Hooks->Switch(C, E); } };
+	const auto Switch = [Hooks](USceneComponent* C, const FWRJ& E) { if (Hooks && Hooks->Switch) { Hooks->Switch(C, E); } };
 	const auto Mover = [Hooks](USceneComponent* C, const FWRJ& E, const FVector& At, const FRotator& Rot, const FVector& Scale, const FVector& Off) { if (Hooks) { Hooks->Mover(C, E, At, Rot, Scale, Off); } };
 	const auto Dim = [Hooks](ULightComponent* Light, UStaticMeshComponent* Shape, const FLinearColor& Color, float Full, const FWRJ& E) { if (Hooks) { Hooks->Dim(Light, Shape, Color, Full, E); } };
 	FWRJ Vehicles = WreckArt[TEXT("vehicles")];
@@ -523,7 +524,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			Switch(Set, L);
 		}
 		if (C.Has(TEXT("keys"))) { Mover(G, C, At, FRotator(0, Yaw, 0), FVector(1.0), FVector::ZeroVector); }
-		else if (Hooks && C.Has(TEXT("ride")))
+		else if (Hooks && Hooks->Ride && C.Has(TEXT("ride")))
 		{
 			Hooks->Ride(G, C[TEXT("ride")], At, Yaw);
 		}
@@ -546,7 +547,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			if (P.Has(TEXT("sway")))
 			{
 				HangOn = AddGroup(On, At, Rot);
-				if (Hooks) { Hooks->Sway(HangOn, Rot, InRot(P[TEXT("sway")])); }
+				if (Hooks && Hooks->Sway) { Hooks->Sway(HangOn, Rot, InRot(P[TEXT("sway")])); }
 				At = InVec(P[TEXT("hang")]); Rot = FRotator::ZeroRotator;
 			}
 			// planks and tiles are never all the same: five shades around the colour
@@ -596,7 +597,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			{
 				// powder in the air. It has to be turned to the camera all the time, so a set without a timeline goes without
 				const FWRJ& Size = P[TEXT("size")];
-				C = Hooks ? AddPuff(HangOn, At, (float)Size[0].N(), (float)Size[1].N(), Plain, InNum(P, TEXT("opacity"), 0.5f)) : nullptr;
+				C = Hooks && Hooks->Face ? AddPuff(HangOn, At, (float)Size[0].N(), (float)Size[1].N(), Plain, InNum(P, TEXT("opacity"), 0.5f)) : nullptr;
 				if (!C) { continue; }
 				Scale = C->GetRelativeScale3D();
 				Switch(C, P);
@@ -617,7 +618,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 						const FVector2D A = InFlat(Line[i - 1]), B = InFlat(Line[i]);
 						const float L = (float)FVector2D::Distance(A, B);
 						UStaticMeshComponent* Seg = Box(C, FVector(0, -(A.X + B.X) * 0.5, (A.Y + B.Y) * 0.5), FVector(Thick, L + Wide * 0.8f, Wide), Plain, FRotator(0, 0, FMath::RadiansToDegrees(FMath::Atan2((float)(B.Y - A.Y), (float)(B.X - A.X)))));
-						if (Hooks && P.Has(TEXT("grow"))) { Hooks->Grow(Seg, P[TEXT("grow")], Done / FMath::Max(1.f, Whole)); }
+						if (Hooks && Hooks->Grow && P.Has(TEXT("grow"))) { Hooks->Grow(Seg, P[TEXT("grow")], Done / FMath::Max(1.f, Whole)); }
 						Done += L;
 					}
 				}
