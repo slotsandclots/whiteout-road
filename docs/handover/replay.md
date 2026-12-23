@@ -2,6 +2,8 @@
 
 State of Dec 23 2026, 00:45 UTC. Branch `wip/stops` 343f795 (PR 65), which contains `wip/second-build` ea89abd. C++ is in `WhiteoutRoad/Source/WhiteoutRoad/`. "Project files" is `/mnt/project-files/`.
 
+> Update, 01:00 UTC: PR 65 is merged into `wip/second-build`, compiled in Unreal without errors and passed `Check.bat`. Two stops (`s_mail`, `s_honesty`) ran and were photographed (`previews`, `final-stops`). Pictures called "project files" below are on the branch `handover-files`, `pictures/night-events/stops/`.
+
 ## Status, kept apart
 
 | Piece | Implemented | Compiled in Unreal | Tested | Visually reviewed | Approved by Noble |

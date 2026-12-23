@@ -721,6 +721,11 @@ private:
 	void AddCandle(const FVector& At);
 	void DinerDoor();
 	void NightIntro(FWRSequence& S, const FString& EventId, const FVector& C);
+	/** The stops in WRStops.inl. */
+	friend struct FWRStop;
+	friend struct FWRStopA; friend struct FWRStopB; friend struct FWRStopC; friend struct FWRStopD; friend struct FWRStopE;
+	void StopIntro(FWRSequence& S, const FString& EventId);
+	void StopOutcome(FWRSequence& S, const FString& EventId, const FString& ChoiceId, const FString& Text);
 	void NightOutcome(FWRSequence& S, const FString& EventId, const FVector& C, const FString& ChoiceId, const FString& Text);
 	USceneComponent* AddDog(const FVector& At, float Yaw, bool bLies = false);
 	/** Whose voice it is. */

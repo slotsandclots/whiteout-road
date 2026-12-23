@@ -4,7 +4,7 @@ State on 23 December 2026, 00:20 UTC. Nothing is being recorded. No voice work i
 
 Words used here: **merged** means it is in `wip/second-build`; **measured** means checked by a script (loudness, length, words, pitch); **heard** means Noble listened to it. The Claude thread that made the voices cannot hear. Unless this file says "heard", nobody has listened.
 
-Noble's list of transferred areas does not name voices. Ask Noble who carries on with them before recording more.
+Noble gave voices to Codex on December 23, 01:51 UTC ("Yes Codex rakes over voicing too"). The dialogue is being rewritten for a new story, so ask Noble for the current text before recording more.
 
 ## Where things stand
 

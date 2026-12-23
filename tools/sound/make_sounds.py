@@ -301,6 +301,13 @@ def _():
 def _(): y = zeros(1.6); add(y, board_step(451, 118), 0, 1.); add(y, board_step(452, 131), .34, .45); return fade(wet(y, 'forest', .5, 1.), .001, .6)
 @sound('a_ice', .40, .7)
 def _(): x = t(2.6); y = np.sin(TAU * (70 * x + 34 * (1 - np.exp(-x * 5.5)))) * np.exp(-x * 2.6) + .35 * np.sin(TAU * (190 * x + 150 * (1 - np.exp(-x * 9)))) * np.exp(-x * 5); add(y, grains(.3, 160, 900, 5000, .001, .006, 461, lambda u: 1 - u), 0, .5); return fade(wet(y, 'far', .8, .5), .002, .7)
+@sound('siren', .3, .4)
+def _():
+    """The dead ambulance, wound up once more: slow wail, far off, running down at the end."""
+    n = 10 * SR; x = np.arange(n) / SR; f = (560 + 330 * np.sin(TAU * x / 4.4 - 1.5)) * (1 - .3 * np.clip((x - 7) / 3, 0, 1)); p = TAU * np.cumsum(f) / SR
+    y = np.sin(p) + .35 * np.sin(2 * p) + .18 * np.sin(3 * p); return fade(lp(wet(y, 'far', .5, .3), 2600), .3, 2.6)
+
+
 @sound('a_buoy', .28, .7)
 def _(): y = zeros(6.); [add(y, modes(3.2, [392, 787, 1083, 1571, 2210], [2.6, 1.9, 1.2, .7, .4], [1, .6, .5, .3, .15], 470 + k), at, v) for k, (at, v) in enumerate(((0, 1.), (1.7, .55)))]; return fade(lp(wet(y, 'far', .7, .3), 2200), .002, 1.2)
 @sound('a_pew', .26, .7)
