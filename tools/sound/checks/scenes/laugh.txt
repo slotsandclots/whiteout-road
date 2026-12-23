@@ -1,0 +1,9 @@
+0 room room
+0 loop 0 wind_car 0.35
+0 loop 1 diner 1
+0 loop 2 diner_tune 1
+4 once di_laugh 0.8
+8.7 loop 0 - 0
+8.7 loop 1 - 0
+8.7 loop 2 air 0.7
+13 end

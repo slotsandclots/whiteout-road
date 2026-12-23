@@ -1,0 +1,5 @@
+0 loop 0 wind1 0.35
+2 once strike 0.9
+4 loop 0 wind1 0.15
+8 once horn 0.35 -0.3
+19 end
