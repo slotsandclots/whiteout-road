@@ -67,7 +67,7 @@ TSharedPtr<const FWRData> UWRGame::LoadData(const FString& Dir, FString& OutErro
 		const FString Path = FPaths::Combine(Dir, TEXT("parts.json"));
 		if (FPaths::FileExists(Path) && !FWRJ::Load(Path, Data->Parts)) { OutError = FString::Printf(TEXT("Could not read or parse %s"), *Path); return nullptr; }
 	}
-	for (const TCHAR* Name : { TEXT("events_more.json"), TEXT("events_call.json"), TEXT("events_1911.json") })
+	for (const TCHAR* Name : { TEXT("events_more.json"), TEXT("events_call.json"), TEXT("events_stops.json"), TEXT("events_1911.json") })
 	{
 		// more events, in files of their own. They may be missing
 		const FString Path = FPaths::Combine(Dir, Name);
@@ -2472,9 +2472,9 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 const FWRJ* UWRGame::DrawStop()
 {
 	TArray<const FWRJ*> Pool, Fresh;
-	for (const FWRJ& E : D->Events.Arr)
+	for (const FWRJ* From : { &D->Events, static_cast<const FWRJ*>(&Built) })
 	{
-		if (E[TEXT("deck")].S() == TEXT("stop") && IsOpen(TEXT("event"), E[TEXT("id")].S()) && !E[TEXT("notAt")].Includes(NodeJ()[TEXT("name")].S()) && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); }
+		for (const FWRJ& E : From->Arr) { if (E[TEXT("deck")].S() == TEXT("stop") && IsOpen(TEXT("event"), E[TEXT("id")].S()) && !E[TEXT("notAt")].Includes(NodeJ()[TEXT("name")].S()) && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); } }
 	}
 	for (const FWRJ* E : Pool) { if (!Seen.Contains((*E)[TEXT("id")].S()) && !TooAlike(*E)) { Fresh.Add(E); } }
 	if (Fresh.Num()) { Pool = Fresh; }
@@ -2549,7 +2549,11 @@ void UWRGame::Stop()
 		if (Side.IsNull()) { LastStopEvent = (*Ev)[TEXT("id")].S(); } // it decides whether you can sleep there
 		FWRCtx Extra;
 		Extra.Scav = Ids;
-		RunEvent(Ev, Extra, [this, Ids]() { if (!Over.IsEmpty()) { EndFail(); } else { Twist(Ids); } }, TArray<FString>());
+		const bool bWhole = (*Ev)[TEXT("id")].S().StartsWith(TEXT("p_"), ESearchCase::CaseSensitive);
+		// a place that is one building cannot have another one inside it: then this is next door
+		const FWRJ& Own = NodeJ()[TEXT("own")];
+		const TArray<FString> NextDoor = Own.Truthy() && !bWhole && !Own.Includes((*Ev)[TEXT("id")].S()) ? Say(D->Config[TEXT("lines")][TEXT("nextDoor")][*NodeJ()[TEXT("type")].S()], AboutCtx()) : TArray<FString>();
+		RunEvent(Ev, Extra, [this, Ids, bWhole]() { if (!Over.IsEmpty()) { EndFail(); } else if (bWhole) { Scavenge(Ids); } else { Twist(Ids); } }, NextDoor); // a built stop has its surprise already
 	});
 }
 

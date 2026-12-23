@@ -2,7 +2,7 @@
 
 Five nights, a new road map each run, people who can slip away, strange finds, and events the game puts together itself.
 Rules: `reference/engine.js` and, the same, `WRGame.cpp` and `WRGameHold.cpp`. `tools/check/cpp-check/run.sh` compares them.
-Numbers and text: `data/config.json` (`hold`), `data/parts.json`, `data/events_call.json`, `data/map.json` (`gen`, `places`).
+Numbers and text: `data/config.json` (`hold`), `data/parts.json`, `data/events_call.json`, `data/events_stops.json`, `data/map.json` (`gen`, `places`).
 Set `hold.on` to 0 for the older rule ("one over" in `docs/choices.md`); the built events go away with it.
 
 ## Hold
@@ -86,6 +86,17 @@ Text and rules: `data/names1911.json` and `data/events_1911.json`. In an event, 
 A stranger is four parts: who, what they want, what they hide, and where you meet. How they come back depends on whether you helped. Five a run, plus six
 small surprises at stops (something good, and what is wrong with it). No part is used twice in a run while others are left.
 
+A stop can be built too: a place, what happened there, who is there now, what is hidden, and what is wrong (`place`, `before`, `here`, `hidden`, `wrong`).
+Each part changes something: what happened decides how you search and what it costs, who is there decides whether you can ask and what it costs to
+take, what is hidden is the find, and what is wrong is the danger, with a choice of its own. `perRun.stop` are ready for each kind of road, about 2.5 are met
+in a run, and whoever you help (`did`) or rob there can come back through `backs`. Ids: `p_<place>_<before>_<here>_<hidden>_<wrong>`.
+
+- A place is next door to wherever you stopped ("There's a motel right next door"), so that it fits every place on the map.
+- `sign` is what you can tell about who is there from the car. `finds`: the car finds the hidden thing, not the stranger, who has no breath for it.
+- `from` on something wrong: not before that day. `noItem` on something hidden: not while you already have that find.
+- Written stops: a place on the map that is one building lists in `own` the ones that can happen in it. Any other plays next door, after a line from
+  `config.json` `lines.nextDoor`. `notAt` on an event is stronger: it never happens there at all.
+
 To add a part, write it so that it makes sense beside every other one. Where it cannot, name the other part in `not` (both may appear on either side),
 or a return in `notBack`. Rules for the words:
 
@@ -93,6 +104,7 @@ or a return in `notBack`. Rules for the words:
 - A clue comes right after the request, so it opens with something the car noticed.
 - Lines at a night camp and on the road are the same lines: no "drive safe", no "next car".
 - What can go wrong is said in `hint` on the secret.
+- Whoever goes in may be the player: write `@actor|self`, not `@actor`, or a player who is alone hears nothing. The check fails on a silent screen.
 - `@other|random` is dropped when you are alone; add `@alone`, or `minCompanions` and `maxCompanions` blocks, if the next line needs it.
 
-`node reference/validate_events.js` builds every combination and checks each.
+`node reference/validate_events.js` builds every stranger, and every two parts of a stop that can meet, and proves that no draw can come up empty.

@@ -136,7 +136,7 @@ namespace
 		if (C[TEXT("hint")].Truthy()) { WRHSet(Careful, TEXT("hint"), C[TEXT("hint")]); }
 		if (C[TEXT("requires")].Truthy()) { WRHSet(Careful, TEXT("requires"), C[TEXT("requires")]); }
 		WRHSet(Careful, TEXT("outcomes"), Os2);
-		LeaveText.Arr.Add(WRHStr(TEXT("@actor Fine. I never saw it.")));
+		LeaveText.Arr.Add(WRHStr(TEXT("@actor|self Fine. I never saw it.")));
 		Os3.Arr.Add(Outcome(LeaveText, WRHArr(), WRHNum(1)));
 		WRHSet(Leave, TEXT("id"), WRHStr(TEXT("leave"))); WRHSet(Leave, TEXT("label"), WRHStr(TEXT("Leave it alone"))); WRHSet(Leave, TEXT("outcomes"), Os3);
 		Choices.Arr.Add(Take); Choices.Arr.Add(Careful); Choices.Arr.Add(Leave);
@@ -145,6 +145,101 @@ namespace
 		WRHSet(E, TEXT("stage"), WRHStr(TEXT("back_room"))); WRHSet(E, TEXT("if"), WRHObj()); WRHSet(E, TEXT("weight"), Parts[TEXT("weight")][TEXT("twist")]); WRHSet(E, TEXT("see"), WRHStr(TEXT("Something useful, and something wrong with it.")));
 		WRHSet(E, TEXT("text"), Both(Good[TEXT("find")], Bad[TEXT("text")])); WRHSet(E, TEXT("choices"), Choices);
 		return E;
+	}
+
+	/** The ways somebody met in a built stop can come back. stopBacks() in the reference. */
+	TArray<const FWRJ*> WRHStopBacks(const FWRJ& Parts, const FWRJ& Here, const TCHAR* After)
+	{
+		TArray<const FWRJ*> Out;
+		for (const FWRJ& B : Parts[TEXT("back")].Arr) { if (B[TEXT("after")].S() == After && Here[TEXT("backs")][After].Includes(B[TEXT("id")].S())) { Out.Add(&B); } }
+		return Out;
+	}
+
+	FString WRHStopId(const FWRJ& Place, const FWRJ& Before, const FWRJ& Here, const FWRJ& Hidden, const FWRJ& Wrong)
+	{
+		return TEXT("p_") + Place[TEXT("id")].S() + TEXT("_") + Before[TEXT("id")].S() + TEXT("_") + Here[TEXT("id")].S() + TEXT("_") + Hidden[TEXT("id")].S() + TEXT("_") + Wrong[TEXT("id")].S();
+	}
+
+	/** A whole stop: a place, what happened there, who is there now, what is hidden, and what is wrong. builtStop() in the reference. */
+	void WRHStop(FWRJ& Out, const FWRJ& Parts, const FWRJ& Place, const FWRJ& Before, const FWRJ& Here, const FWRJ& Hidden, const FWRJ& Wrong, const TArray<const FWRJ*>& Backs)
+	{
+		const FString Id = WRHStopId(Place, Before, Here, Hidden, Wrong);
+		const auto Join = [](const TArray<const FWRJ*>& Lists) { FWRJ L = WRHArr(); for (const FWRJ* X : Lists) { WRHAdd(L, *X); } return L; };
+		const auto Mark = [&Id](FWRJ& Fx, const TCHAR* Then, const FWRJ& Did)
+		{
+			if (!Did.Truthy()) { return; }
+			FWRJ F = WRHFx(TEXT("mark"), TEXT("id"), WRHStr(Id + TEXT("_") + Then));
+			WRHSet(F, TEXT("text"), WRHStr(TEXT("You ") + Did.S() + TEXT(".")));
+			Fx.Arr.Add(F);
+		};
+		const auto Outcome = [](const FWRJ& Text, const FWRJ& Fx, const FWRJ& W, const TCHAR* Cine)
+		{
+			FWRJ O = WRHObj();
+			WRHSet(O, TEXT("text"), Text); WRHSet(O, TEXT("fx"), Fx); WRHSet(O, TEXT("w"), W); WRHSet(O, TEXT("cine"), WRHStr(Cine));
+			return O;
+		};
+		const auto Option = [](const TCHAR* Key, const FWRJ& Label, const FWRJ& Hint, const FWRJ& Requires, const FWRJ& Outcomes)
+		{
+			FWRJ Opt = WRHObj();
+			WRHSet(Opt, TEXT("id"), WRHStr(Key)); WRHSet(Opt, TEXT("label"), Label);
+			if (Hint.Truthy()) { WRHSet(Opt, TEXT("hint"), Hint); }
+			if (Requires.Truthy()) { WRHSet(Opt, TEXT("requires"), Requires); }
+			WRHSet(Opt, TEXT("outcomes"), Outcomes);
+			return Opt;
+		};
+		const FWRJ& Deal = Here[TEXT("deal")];
+		const FWRJ& Caught = Here[TEXT("caught")];
+		const FWRJ& Answer = Wrong[TEXT("answer")];
+		FWRJ Choices = WRHArr();
+		if (Deal.Truthy())
+		{
+			FWRJ Fx = Join({ &Deal[TEXT("fx")], &Hidden[TEXT("fx")] }), Os = WRHArr();
+			Mark(Fx, TEXT("helped"), Deal[TEXT("did")]);
+			Os.Arr.Add(Outcome(Join({ &Deal[TEXT("text")], &Hidden[Here[TEXT("name")].Truthy() && !Deal[TEXT("finds")].Truthy() ? TEXT("told") : TEXT("find")] }), Fx, WRHNum(1), TEXT("scene")));
+			Choices.Arr.Add(Option(TEXT("deal"), Deal[TEXT("label")], Deal[TEXT("hint")], Deal[TEXT("requires")], Os));
+		}
+		{
+			FWRJ Os = WRHArr();
+			for (const FWRJ& O : Wrong[TEXT("outcomes")].Arr)
+			{
+				FWRJ Fx = Join({ &Before[TEXT("search")][TEXT("fx")], &Hidden[TEXT("fx")], &O[TEXT("fx")], &Caught[TEXT("fx")] });
+				Mark(Fx, TEXT("refused"), Caught[TEXT("did")]);
+				Os.Arr.Add(Outcome(Join({ &Hidden[TEXT("find")], &O[TEXT("text")], &Caught[TEXT("text")] }), Fx, O[TEXT("w")], TEXT("scene")));
+			}
+			const FWRJ Hint = Caught[TEXT("hint")].Truthy() ? WRHStr(Caught[TEXT("hint")].S() + TEXT(" ") + Wrong[TEXT("hint")].S()) : Wrong[TEXT("hint")];
+			Choices.Arr.Add(Option(TEXT("search"), Before[TEXT("search")][TEXT("label")], Hint, FWRJ(), Os));
+		}
+		{
+			FWRJ Os = WRHArr();
+			for (const FWRJ& O : Answer[TEXT("outcomes")].Arr) { Os.Arr.Add(Outcome(O[TEXT("text")], O[TEXT("fx")], O[TEXT("w")], TEXT("scene"))); }
+			Choices.Arr.Add(Option(TEXT("answer"), Answer[TEXT("label")], Answer[TEXT("hint")], Answer[TEXT("requires")], Os));
+		}
+		{
+			FWRJ Os = WRHArr();
+			Os.Arr.Add(Outcome(Here[TEXT("leave")], WRHArr(), WRHNum(1), TEXT("vignette")));
+			Choices.Arr.Add(Option(TEXT("leave"), WRHStr(TEXT("Leave it, and go back to the car")), FWRJ(), FWRJ(), Os));
+		}
+		FWRJ If = WRHObj(), Types = WRHArr(), E = WRHObj();
+		Types.Arr.Add(Place[TEXT("type")]); WRHSet(If, TEXT("nodeType"), Types);
+		if (Wrong[TEXT("from")].Truthy()) { WRHSet(If, TEXT("dayMin"), Wrong[TEXT("from")]); }
+		if (Hidden[TEXT("noItem")].Truthy()) { WRHSet(If, TEXT("noItem"), Hidden[TEXT("noItem")]); }
+		WRHSet(E, TEXT("id"), WRHStr(Id)); WRHSet(E, TEXT("deck"), WRHStr(TEXT("stop"))); WRHSet(E, TEXT("title"), Place[TEXT("title")]); WRHSet(E, TEXT("stage"), Place[TEXT("stage")]);
+		WRHSet(E, TEXT("if"), If); WRHSet(E, TEXT("weight"), Parts[TEXT("weight")][TEXT("stop")]); WRHSet(E, TEXT("see"), Place[TEXT("see")]);
+		WRHSet(E, TEXT("glimpse"), Join({ &Place[TEXT("glimpse")], &Here[TEXT("sign")] }));
+		WRHSet(E, TEXT("text"), Join({ &Place[TEXT("text")], &Before[TEXT("text")], &Here[TEXT("text")], &Wrong[TEXT("text")] })); WRHSet(E, TEXT("choices"), Choices);
+		Out.Arr.Add(WRHFill(E, Here));
+		for (const FWRJ* BP : Backs)
+		{
+			const FWRJ& B = *BP;
+			const FString MarkId = Id + TEXT("_") + B[TEXT("after")].S();
+			FWRJ BackIf = B[TEXT("if")].Truthy() ? B[TEXT("if")] : WRHObj(), Earlier = WRHArr(), Reply = WRHObj(), Replies = WRHArr(), BackEv = WRHObj();
+			Earlier.Arr.Add(WRHStr(MarkId)); WRHSet(BackIf, TEXT("markBefore"), Earlier);
+			WRHSet(Reply, TEXT("mark"), WRHStr(MarkId)); WRHSet(Reply, TEXT("met"), Here[TEXT("name")]); Replies.Arr.Add(Reply);
+			WRHSet(BackEv, TEXT("id"), WRHStr(Id + TEXT("_") + B[TEXT("id")].S())); WRHSet(BackEv, TEXT("deck"), B[TEXT("deck")]); WRHSet(BackEv, TEXT("title"), B[TEXT("title")]); WRHSet(BackEv, TEXT("stage"), B[TEXT("stage")]);
+			WRHSet(BackEv, TEXT("if"), BackIf); WRHSet(BackEv, TEXT("weight"), Parts[TEXT("weight")][TEXT("back")]); WRHSet(BackEv, TEXT("see"), B[TEXT("see")]);
+			WRHSet(BackEv, TEXT("answers"), Replies); WRHSet(BackEv, TEXT("text"), B[TEXT("text")]); WRHSet(BackEv, TEXT("choices"), B[TEXT("choices")]);
+			Out.Arr.Add(WRHFill(BackEv, Here));
+		}
 	}
 
 	/** Draws a part this run has not used yet, while there is one. */
@@ -182,7 +277,7 @@ void UWRGame::BuildEvents()
 		{
 			const FWRJ& Where = Hat.Draw(TEXT("where"), [Deck](const FWRJ& X) { return X[TEXT("deck")].S() == Deck; });
 			const FWRJ& Who = Hat.Draw(TEXT("who"), [&Where](const FWRJ& X) { return WRHFits({ &X, &Where }); });
-			const FWRJ& Secret = Hat.Draw(TEXT("secret"), [&Who](const FWRJ& X) { return WRHFits({ &X, &Who }); });
+			const FWRJ& Secret = Hat.Draw(TEXT("secret"), [&Who, &Where](const FWRJ& X) { return WRHFits({ &X, &Who, &Where }); });
 			const FWRJ& Want = Hat.Draw(TEXT("want"), [&Who, &Secret, &Where](const FWRJ& X) { return WRHFits({ &X, &Secret, &Who, &Where }); });
 			TArray<const FWRJ*> Backs;
 			for (const TCHAR* After : { TEXT("helped"), TEXT("refused") })
@@ -199,6 +294,25 @@ void UWRGame::BuildEvents()
 		const FWRJ& Bad = Hat.Draw(TEXT("catch"), Any);
 		const FWRJ E = WRHTwist(Parts, Good, Bad);
 		if (Built.FindId(E[TEXT("id")].S()).IsNull()) { Built.Arr.Add(E); }
+	}
+	// so many whole stops for each kind of road
+	for (int32 i = 0; i < Parts[TEXT("perRun")][TEXT("stop")].I(); ++i)
+	{
+		for (const TCHAR* Type : { TEXT("highway"), TEXT("town"), TEXT("backroads"), TEXT("cabin") })
+		{
+			const FWRJ& Place = Hat.Draw(TEXT("place"), [Type](const FWRJ& X) { return X[TEXT("type")].S() == Type; });
+			const FWRJ& Here = Hat.Draw(TEXT("here"), [&](const FWRJ& X) { return WRHFits({ &X, &Place }); });
+			const FWRJ& Wrong = Hat.Draw(TEXT("wrong"), [&](const FWRJ& X) { return WRHFits({ &X, &Place, &Here }); });
+			const FWRJ& Before = Hat.Draw(TEXT("before"), [&](const FWRJ& X) { return WRHFits({ &X, &Place, &Here, &Wrong }); });
+			const FWRJ& Hidden = Hat.Draw(TEXT("hidden"), [&](const FWRJ& X) { return WRHFits({ &X, &Place, &Here, &Wrong, &Before }); });
+			TArray<const FWRJ*> Backs;
+			for (const TCHAR* After : { TEXT("helped"), TEXT("refused") })
+			{
+				const TArray<const FWRJ*> L = WRHStopBacks(Parts, Here, After);
+				if (L.Num()) { Backs.Add(L[FMath::FloorToInt32(Mulberry(Hat.State) * L.Num())]); }
+			}
+			if (Built.FindId(WRHStopId(Place, Before, Here, Hidden, Wrong)).IsNull()) { WRHStop(Built, Parts, Place, Before, Here, Hidden, Wrong, Backs); }
+		}
 	}
 }
 

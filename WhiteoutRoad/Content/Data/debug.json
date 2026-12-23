@@ -129,6 +129,20 @@
      ]
     },
     {
+     "name": "What the game builds itself",
+     "note": "Counts from the next run. The parts are in parts.json. A built stop is a place, what happened there, who is there, what is hidden and what is wrong.",
+     "knobs": [
+      {"label": "Strangers on the road, a run", "path": "parts/perRun/road", "min": 0, "max": 8, "step": 1},
+      {"label": "Strangers at night, a run", "path": "parts/perRun/night", "min": 0, "max": 8, "step": 1},
+      {"label": "Built stops ready for each kind of road", "path": "parts/perRun/stop", "min": 0, "max": 3, "step": 1, "hint": "How many you can meet at most. How many you do meet depends on the next one."},
+      {"label": "Built stops: how often", "path": "parts/weight/stop", "min": 0.1, "max": 30, "step": 0.5, "hint": "A stop written by hand is about 1.5."},
+      {"label": "Strangers on the road: how often", "path": "parts/weight/road", "min": 0.1, "max": 20, "step": 0.5},
+      {"label": "Strangers at night: how often", "path": "parts/weight/night", "min": 0.1, "max": 20, "step": 0.5},
+      {"label": "People you met coming back: how often", "path": "parts/weight/back", "min": 0.1, "max": 40, "step": 1},
+      {"label": "Small surprises at a stop", "path": "config/hold/twist", "min": 0, "max": 1, "step": 0.05, "hint": "The chance of one, at a stop written by hand."}
+     ]
+    },
+    {
      "name": "One over",
      "note": "The passenger who is not who they were. Who it is in this run is set under People.",
      "knobs": [

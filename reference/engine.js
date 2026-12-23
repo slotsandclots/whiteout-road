@@ -87,13 +87,42 @@ function twistOf(P, good, bad) {
   return { id: `t_${good.id}_${bad.id}`, deck: 'twist', title: 'Before you look around', stage: 'back_room', if: {}, weight: P.weight.twist, actor: null, see: 'Something useful, and something wrong with it.', text: [...good.find, ...bad.text], choices: [
     { id: 'take', label: good.take, hint: bad.hint, outcomes: bad.outcomes.map(o => ({ text: o.text, fx: [...good.fx, ...o.fx], w: o.w, cine: 'vignette' })) },
     { id: 'careful', label: c.label, ...(c.hint ? { hint: c.hint } : {}), ...(c.requires ? { requires: c.requires } : {}), outcomes: [{ text: c.text, fx: [...c.fx, ...(c.half ? good.half : good.fx)], w: 1, cine: 'vignette' }] },
-    { id: 'leave', label: 'Leave it alone', outcomes: [{ text: ['@actor Fine. I never saw it.'], fx: [], w: 1, cine: 'vignette' }] }] };
+    { id: 'leave', label: 'Leave it alone', outcomes: [{ text: ['@actor|self Fine. I never saw it.'], fx: [], w: 1, cine: 'vignette' }] }] };
 }
-// every event the parts can make, for the checks
+// a whole stop: a place, what happened there, who is there now, what is hidden, and what is wrong. How you search comes from what happened,
+// what it costs you from who is there, and what can go wrong from the last one. Whoever you help or rob there can come back like a stranger
+const stopBacks = (P, here, after) => P.back.filter(b => b.after === after && ((here.backs || {})[after] || []).includes(b.id));
+function builtStop(P, place, before, here, hidden, wrong, backs) {
+  const id = `p_${place.id}_${before.id}_${here.id}_${hidden.id}_${wrong.id}`; const d = here.deal, c = here.caught || {}, a = wrong.answer;
+  const mark = (then, did) => (did ? [{ op: 'mark', id: `${id}_${then}`, text: `You ${did}.` }] : []);
+  const choice = (key, label, hint, requires, outcomes) => ({ id: key, label, ...(hint ? { hint } : {}), ...(requires ? { requires } : {}), outcomes });
+  const choices = [];
+  if (d) choices.push(choice('deal', d.label, d.hint, d.requires, [{ text: [...d.text, ...(here.name && !d.finds ? hidden.told : hidden.find)], fx: [...d.fx, ...hidden.fx, ...mark('helped', d.did)], w: 1, cine: 'scene' }]));
+  choices.push(choice('search', before.search.label, c.hint ? `${c.hint} ${wrong.hint}` : wrong.hint, null, wrong.outcomes.map(o => ({ text: [...hidden.find, ...o.text, ...(c.text || [])], fx: [...before.search.fx, ...hidden.fx, ...o.fx, ...(c.fx || []), ...mark('refused', c.did)], w: o.w, cine: 'scene' }))));
+  choices.push(choice('answer', a.label, a.hint, a.requires, a.outcomes.map(o => ({ text: o.text, fx: o.fx, w: o.w, cine: 'scene' }))));
+  choices.push(choice('leave', 'Leave it, and go back to the car', '', null, [{ text: here.leave, fx: [], w: 1, cine: 'vignette' }]));
+  const out = [{ id, deck: 'stop', title: place.title, stage: place.stage, if: { nodeType: [place.type], ...(wrong.from ? { dayMin: wrong.from } : {}), ...(hidden.noItem ? { noItem: hidden.noItem } : {}) }, weight: P.weight.stop, actor: null, see: place.see, glimpse: [...place.glimpse, ...here.sign], text: [...place.text, ...before.text, ...here.text, ...wrong.text], choices }];
+  for (const b of backs) out.push({ id: `${id}_${b.id}`, deck: b.deck, title: b.title, stage: b.stage, if: { ...(b.if || {}), markBefore: [`${id}_${b.after}`] }, weight: P.weight.back, actor: null, see: b.see, answers: [{ mark: `${id}_${b.after}`, met: here.name }], text: b.text, choices: b.choices });
+  return out.map(e => fill(e, here));
+}
+// every event the parts can make, for the checks. Of the stops, every part beside every other one, not every mix of five
 function allBuilt(data) {
   const P = data.parts; const out = []; if (!P) return out;
   for (const who of P.who) for (const secret of P.secret.filter(x => fits(x, who))) P.want.filter(x => fits(x, secret, who)).forEach((want, i) => { const l = P.where.filter(x => fits(x, want, secret, who)); out.push(...stranger(P, who, want, secret, l[i % l.length], [...backsOf(P, secret, want, 'helped'), ...backsOf(P, secret, want, 'refused')])); });
   for (const g of P.goods) for (const c of P.catch) out.push(twistOf(P, g, c));
+  // the draws in builtEvents go one part at a time: none of them may come up empty
+  const some = (k, ...ps) => { const l = P[k].filter(x => fits(x, ...ps)); if (!l.length) throw new Error(`parts: no "${k}" goes with ${ps.map(x => x.id).join(', ')}`); return l; };
+  for (const a of P.where) for (const b of some('who', a)) for (const c of some('secret', b, a)) some('want', c, b, a);
+  for (const a of P.place) for (const b of some('here', a)) for (const c of some('wrong', a, b)) for (const d of some('before', a, b, c)) some('hidden', a, b, c, d);
+  const cols = ['place', 'before', 'here', 'hidden', 'wrong'].map(k => P[k]); const met = new Set(), made = new Set(); // which two have been seen together
+  for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) for (const x of cols[i]) for (const y of cols[j]) {
+    if (!fits(x, y) || met.has(x.id + '+' + y.id)) continue;
+    const five = []; five[i] = x; five[j] = y; // the other three: the first ones that go with everything so far, starting at a different one each time
+    for (let k = 0; k < 5; k++) if (!five[k]) five[k] = cols[k].slice(met.size % cols[k].length).concat(cols[k]).find(z => fits(z, ...five.filter(Boolean)));
+    if (five.some(z => !z)) throw new Error(`parts: nothing goes with ${five.filter(Boolean).map(z => z.id).join(', ')}`);
+    five.forEach(p => five.forEach(q => met.add(p.id + '+' + q.id))); const key = five.map(p => p.id).join();
+    if (!made.has(key)) { made.add(key); out.push(...builtStop(P, ...five, [...stopBacks(P, five[2], 'helped'), ...stopBacks(P, five[2], 'refused')])); }
+  }
   return out;
 }
 // the ones this run can meet. No part is used twice in a run while others are left
@@ -101,11 +130,18 @@ function builtEvents(data, r, open) {
   const P = data.parts; if (!P || !data.config.hold.on) return []; const out = []; const used = {};
   const draw = (k, ok) => { const u = used[k] = used[k] || []; let l = P[k].filter(x => open(k, x.id) && ok(x)); const f = l.filter(x => !u.includes(x.id)); if (f.length) l = f; const x = l[Math.floor(r() * l.length)]; u.push(x.id); return x; };
   for (const deck of ['road', 'night']) for (let i = 0; i < P.perRun[deck]; i++) {
-    const where = draw('where', x => x.deck === deck); const who = draw('who', x => fits(x, where)); const secret = draw('secret', x => fits(x, who)); const want = draw('want', x => fits(x, secret, who, where));
+    const where = draw('where', x => x.deck === deck); const who = draw('who', x => fits(x, where)); const secret = draw('secret', x => fits(x, who, where)); const want = draw('want', x => fits(x, secret, who, where));
     const back = after => { const l = backsOf(P, secret, want, after); return l[Math.floor(r() * l.length)]; };
     out.push(...stranger(P, who, want, secret, where, [back('helped'), back('refused')]));
   }
   for (let i = 0; i < P.perRun.twist; i++) { const g = draw('goods', () => true); const c = draw('catch', () => true); if (!out.some(e => e.id === `t_${g.id}_${c.id}`)) out.push(twistOf(P, g, c)); }
+  // so many whole stops for each kind of road
+  for (let i = 0; i < P.perRun.stop; i++) for (const type of ['highway', 'town', 'backroads', 'cabin']) {
+    const place = draw('place', x => x.type === type); const here = draw('here', x => fits(x, place)); const wrong = draw('wrong', x => fits(x, place, here));
+    const before = draw('before', x => fits(x, place, here, wrong)); const hidden = draw('hidden', x => fits(x, place, here, wrong, before));
+    const backs = ['helped', 'refused'].map(after => { const l = stopBacks(P, here, after); return l.length ? l[Math.floor(r() * l.length)] : null; }).filter(Boolean);
+    if (!out.some(e => e.id === `p_${[place, before, here, hidden, wrong].map(x => x.id).join('_')}`)) out.push(...builtStop(P, place, before, here, hidden, wrong, backs));
+  }
   return out;
 }
 
@@ -1393,7 +1429,9 @@ class Game {
       const ev = S.ahead ? this.event(S.ahead) : this.drawStop(); S.ahead = null;
       if (!S.side) S.hours -= c.inside + (S.looked ? 0 : c.look);
       if (!S.side) S.lastStopEvent = ev.id; // it decides whether you can sleep there
-      this.runEvent(ev, { scav: ids }, () => (S.over ? this.endFail() : this.twist(ids)), []);
+      // a place that is one building cannot have another one inside it: then this is next door
+      const whole = ev.id.startsWith('p_'); const nextDoor = n.own && !whole && !n.own.includes(ev.id) ? this.say(this.D.config.lines.nextDoor[n.type], this.about()) : [];
+      this.runEvent(ev, { scav: ids }, () => (S.over ? this.endFail() : whole ? this.scavenge(ids) : this.twist(ids)), nextDoor); // a built stop has its surprise already
     });
   }
   // once a day there may be light left for a second place. It costs fuel, and whoever goes in is worn out by the night
@@ -1750,6 +1788,6 @@ class Game {
 
 function loadData(dir) {
   const fs = require('fs'); const rd = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
-  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: [...rd('events'), ...['events_more', 'events_call', 'events_1911'].flatMap(n => (fs.existsSync(`${dir}/${n}.json`) ? rd(n) : []))], parts: fs.existsSync(`${dir}/parts.json`) ? rd('parts') : null, ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks'), names1911: rd('names1911') };
+  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: [...rd('events'), ...['events_more', 'events_call', 'events_stops', 'events_1911'].flatMap(n => (fs.existsSync(`${dir}/${n}.json`) ? rd(n) : []))], parts: fs.existsSync(`${dir}/parts.json`) ? rd('parts') : null, ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks'), names1911: rd('names1911') };
 }
 module.exports = { Game, loadData, allBuilt };

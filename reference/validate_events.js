@@ -6,6 +6,7 @@ const path = require('path'); const { Game, loadData, allBuilt } = require('./en
 const data = loadData(path.join(__dirname, '..', 'data')); const errs = [];
 const built = allBuilt(data); data.events = [...data.events, ...built]; // every part with every other part it can meet
 const ids = list => data.config[list].map(x => x.id);
+const allIds = new Set(data.events.map(e => e.id));
 const DECKS = ['stop', 'road', 'night', 'twist', 'special'];
 const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'noActorSkill', 'item', 'noItem', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'notStop', 'ledgerMax',
   'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'left', 'notLeft', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret', 'actorHoldMin', 'actorHoldMax', 'actorKnows', 'actorMatters', 'actorSaysCold', 'actorWears', 'actorInBook', 'coatFree', 'uses', 'anyHoldMax', 'walkedMin', 'iceMin', 'iceMax', 'allPages'];
@@ -60,8 +61,10 @@ const text = (t, w, silent) => {
 {
   const names = [...data.map.nodes, ...data.map.places].map(n => n.name);
   for (const p of data.map.places) if (data.map.places.filter(q => q.id === p.id).length > 1 || !data.map.gen.fuel[p.type]) errs.push(`place ${p.id}: used twice, or no fuel for its type`);
+  for (const n of [...data.map.places, ...data.map.sides]) for (const x of n.own || []) { const e = data.events.find(q => q.id === x); if (!e || e.deck !== 'stop' || !e.if.nodeType.includes(n.type)) errs.push(`${n.name}: "own" names ${x}, which is not a stop on a ${n.type}`); }
+  for (const t of Object.keys(data.map.gen.fuel)) text(data.config.lines.nextDoor[t], 'nextDoor ' + t);
   for (const n of data.map.sides) {
-    const w = 'side ' + n.name; keys(n, ['name', 'type', 'shape', 'desc', 'hint'], w); text(n.desc, w); if (!n.hint) errs.push(`${w}: no hint`); if (!n.shape) errs.push(`${w}: no shape`);
+    const w = 'side ' + n.name; keys(n, ['name', 'type', 'shape', 'desc', 'hint', 'own'], w); text(n.desc, w); if (!n.hint) errs.push(`${w}: no hint`); if (!n.shape) errs.push(`${w}: no shape`);
     if (names.includes(n.name)) errs.push(`${w}: used twice`); names.push(n.name);
     if (!data.scavenge.sites[n.type]) errs.push(`${w}: type ${n.type}`);
   }
@@ -99,10 +102,19 @@ for (const e of data.events) {
         if (f.op === 'page' && !data.names1911.pages.some(q => q.id === f.page && q.event === e.id)) errs.push(`${ow}: page ${f.page} does not belong to this event`);
         if (f.res) for (const r of [].concat(f.res)) if (!ids('resources').includes(r)) errs.push(`${ow}: resource ${r}`);
         if (f.item && !ids('items').includes(f.item)) errs.push(`${ow}: item ${f.item}`);
-        if (f.op === 'next' && !data.events.some(q => q.id === f.event)) errs.push(`${ow}: next ${f.event}`);
+        if (f.op === 'next' && !allIds.has(f.event)) errs.push(`${ow}: next ${f.event}`);
         if (f.ending && !data.ending.fail[f.ending]) errs.push(`${ow}: ending ${f.ending}`);
       }
     }
+  }
+}
+// somebody who is alone still has to hear something: the new stops and events, and all that is built
+{
+  const g = new Game(data, 1, 'wreck'); const ctx = { scav: ['player'], actor: 'player', random: 'player', other: null };
+  const mine = new Set([...built.map(e => e.id), ...JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'events_stops.json'), 'utf8')).map(e => e.id)]);
+  for (const e of data.events) if (mine.has(e.id) && !(e.if || {}).minCompanions) {
+    if (!g.say(e.text, ctx).length) errs.push(`${e.id}: nothing is said when the player is alone`);
+    for (const c of e.choices) if (!(c.requires || {}).minCompanions) for (const [i, o] of c.outcomes.entries()) if (!g.say(o.text, ctx).length) errs.push(`${e.id}/${c.id}#${i + 1}: nothing is said when the player is alone`);
   }
 }
 guest = null;
@@ -156,5 +168,7 @@ for (const p of [...data.ending.player, ...data.ending.bad]) cond(p.if, 'ending.
 for (const c of data.companions) if (c.secret) for (const k of ['find', 'truth', 'expose', 'kept', 'told']) if (!c.secret[k]) errs.push(`companion ${c.id}: secret without "${k}"`);
 for (const id of Object.keys(data.openings)) for (const c of new Game(data, 1, id).D.crew) if (!c.stayed) errs.push(`${id} ${c.id}: no "stayed" line`);
 for (const h of data.ending.helpers) if (!setFlags.has(h.flag)) errs.push(`ending.json helpers: nothing sets "${h.flag}"`);
-for (const m of marks) if (!data.ending.helpers.some(h => h.flag === m) && !data.events.some(e => (e.answers || []).some(a => a.mark === m) || JSON.stringify(e).includes(`"op":"came","id":"${m}"`))) errs.push(`mark "${m}" is never answered`);
+const answered = new Set(data.ending.helpers.map(h => h.flag));
+for (const e of data.events) { for (const a of e.answers || []) answered.add(a.mark); for (const c of e.choices) for (const o of c.outcomes) for (const f of o.fx) if (f.op === 'came' && f.id) answered.add(f.id); }
+for (const m of marks) if (!answered.has(m)) errs.push(`mark "${m}" is never answered`);
 errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : `events OK (${data.events.length - built.length}, and ${built.length} built from parts)`); process.exit(errs.length ? 1 : 0);
