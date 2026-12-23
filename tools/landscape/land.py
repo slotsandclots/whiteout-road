@@ -100,7 +100,7 @@ def bar(p, a, b, w, h, mat, up=(0, 0, 1), snow=0.0, edge=.006, rust=0.0, rough=0
     for k in range(8):
         i, j = c[k], c[(k + 1) % 8]; V = np.array([[R[m] + s * (q[0] + off[m, 0]) + u * (q[1] + off[m, 1]) for q in (i, j)] for m in range(n + 1)]); nn = s * (j - i)[1] - u * (j - i)[0]; al = np.stack([z, z], -1) / size; ac = np.array([(q * (1, 1)).sum() for q in (i, j)]) / size + seed * .37
         UV = np.stack([al, np.broadcast_to(ac, al.shape)], -1) if mat == 'wood' else np.stack([np.broadcast_to(ac, al.shape), al], -1); g = nn / np.linalg.norm(nn); F = quads(n + 1, 2); F = F if np.cross(V[1, 0] - V[0, 0], V[1, 1] - V[0, 0]) @ g > 0 else F[:, ::-1]; p.add(V.reshape(-1, 3), F, mat, np.tile((0, 1, rust), (2 * n + 2, 1)), np.tile(g, (2 * n + 2, 1)), UV.reshape(-1, 2))
-    for q, d in ((R[0] + s * off[0, 0] + u * off[0, 1], -1), (R[-1] + s * off[-1, 0] + u * off[-1, 1], 1)): V = q + c[:, :1] * s + c[:, 1:] * u; p.add(V, np.array([(0, i, i + 1) for i in range(1, 7)])[:, ::d], mat, np.tile((0, .9, rust), (8, 1)), np.tile(t * d, (8, 1)))
+    for q, d in ((R[0] + s * off[0, 0] + u * off[0, 1], -1), (R[-1] + s * off[-1, 0] + u * off[-1, 1], 1)): V = q + c[:, :1] * s + c[:, 1:] * u; p.add(V, np.array([(0, i, i + 1) for i in range(1, 7)])[:, ::-d], mat, np.tile((0, .9, rust), (8, 1)), np.tile(t * d, (8, 1)))
     if snow and u[2] > .3: ridge(p, a + u * h / 2, b + u * h / 2, w / 2 * .96, snow, seed)
 
 

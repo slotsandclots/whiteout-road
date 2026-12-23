@@ -24,6 +24,11 @@ def ground(f=None, r=60, step=.25, road=None):
     p = Piece('ground'); sheet(p, X, Y, H, -99); return p.mesh()
 
 
+def water(z):
+    import bpy
+    X, Y = patch(-150, 150, -150, 150, 1.5); p = Piece('water'); sheet(p, X, Y, z + .03 * fbm(X, Y, 0, .4, 950, 3), -99); o = p.mesh(); m = bpy.data.materials.new('water'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.008, .016, .020, 1); b.inputs['Roughness'].default_value = .12; o.data.materials[0] = m
+
+
 def place(name, x, y, yaw=0, s=1, z=0):
     import bpy
     if name not in bpy.data.meshes: o = pickle.load(open(WORK + 'p/' + name + '.pkl', 'rb')).mesh()
@@ -42,7 +47,9 @@ def start():
 
 
 if __name__ == '__main__':
-    A = sys.argv[1:]; opt = lambda k, d: A[A.index(k) + 1] if k in A else d; vec = lambda s: tuple(map(float, s.split(','))); start(); world(A[1], int(opt('--w', 1280)), int(opt('--n', 40))); ground()
+    A = sys.argv[1:]; opt = lambda k, d: A[A.index(k) + 1] if k in A else d; vec = lambda s: tuple(map(float, s.split(','))); start(); world(A[1], int(opt('--w', 1280)), int(opt('--n', 40)))
+    if '--water' in A: water(float(opt('--water', 0)))
+    else: ground()
     for a in A:
         if '@' in a: n, q = a.split('@'); q = vec(q); place(n, *q)
     shoot(os.path.abspath(A[0]), vec(opt('--cam', '0,-12,1.7')), vec(opt('--to', '0,0,1')), float(opt('--lens', 35)))

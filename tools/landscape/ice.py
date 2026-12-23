@@ -1,6 +1,6 @@
 """Sea ice, river ice and the coast. z = 0 is the top of the flat ice unless it says otherwise; the water is at -.25.
 SM_Floe1..4 (loose plates 3 to 9 m), SM_IceSlab1..3 (one plate standing up), SM_IceRidge_A, _B (plates pushed up along 9 m), SM_IceRidge_Big (3.4 m high), SM_IceField (20 x 20 m, repeats), SM_IceEdge (10 m, water on +Y), SM_IceCrack (10 m along X), SM_IceHole (3 m, broken in), SM_ShoreRock1..3 (glazed), SM_IceFoot (10 m of frozen surf, land on +Y), SM_Icicles, SM_IceFall (4 m high),
-SM_RiverBank (10 m, land on +Y at z = 1.3, water at -.25), SM_RiverBank_Landing (with a plank ramp 4.4 m wide down to z = .25)"""
+SM_RiverBank (10 m, land on +Y at z = 1.3, water at -.25), SM_RiverBank_Landing (with a plank ramp 5 m wide down to z = .50, posts for a ferry cable at x = -2.9 and 2.9, rings at z = 1.35)"""
 from land import *
 from rocks import stone, foot, face, BUILD as ROCKS
 
@@ -18,8 +18,8 @@ def floe(n, s, seed, step, tris):
 def ridge_(n, L, H, W, seed, k, step, tris):
     R = np.random.default_rng(seed); b = Block((-L / 2 - .4, -W, -.25), (L / 2 + .4, W, H * 1.25), step); F = np.full(b.X.shape, 9., np.float32)
     for i in range(k):
-        x = R.uniform(-L / 2, L / 2); f = 1 - .55 * abs(2 * x / L) ** 2; z = H * f * R.random() ** 1.5 * .75; y = R.normal(0, W * .26) * (1 - z / H * .6); s = R.uniform(.35, .95) * (H / 1.6) ** .5; M = (turn('z', R.uniform(-60, 60) + 180 * (R.random() < .5)) @ turn('y', R.uniform(18, 72)))[:3, :3]; c = (x, y, z); lo = np.maximum(0, ((np.array(c) - 1.5 * s - b.lo) / step).astype(int)); hi = np.minimum(F.shape, ((np.array(c) + 1.5 * s - b.lo) / step).astype(int) + 2); sl = tuple(slice(u, v) for u, v in zip(lo, hi)); t = object.__new__(Block); t.X, t.Y, t.Z = b.X[sl], b.Y[sl], b.Z[sl]; F[sl] = np.minimum(F[sl], plate(t, c, M, s, R.uniform(.12, .26), seed + i, 6))
-    F = np.minimum(F, b.Z - (H * .42 * np.exp(-(b.Y / (W * .33)) ** 2) * (1 - np.abs(2 * b.X / (L + .6)) ** 3) * (1 + .5 * noise(b.X, b.Y, 0, 1.2, seed)) - .08)); g = .30 * H * np.exp(-((b.Y[..., 0] - .1) / (W * .48)) ** 2) * (1 - np.abs(2 * b.X[..., 0] / (L + .7)) ** 4) - .09; return b.piece(n, F, 'ice', .13, .48, .3, seed, tris, g)
+        x = R.uniform(-L / 2, L / 2); f = 1 - .55 * abs(2 * x / L) ** 2; z = H * f * R.random() ** 1.5 * .75; y = R.normal(0, W * .26) * (1 - z / H * .6); s = R.uniform(.35, .95) * (H / 1.6) ** .4; M = (turn('z', R.uniform(-60, 60) + 180 * (R.random() < .5)) @ turn('y', R.uniform(10, 58)))[:3, :3]; c = (x, y, z); lo = np.maximum(0, ((np.array(c) - 1.5 * s - b.lo) / step).astype(int)); hi = np.minimum(F.shape, ((np.array(c) + 1.5 * s - b.lo) / step).astype(int) + 2); sl = tuple(slice(u, v) for u, v in zip(lo, hi)); t = object.__new__(Block); t.X, t.Y, t.Z = b.X[sl], b.Y[sl], b.Z[sl]; F[sl] = np.minimum(F[sl], plate(t, c, M, s, R.uniform(.12, .26), seed + i, 6))
+    F = np.minimum(F, b.Z - (H * .42 * np.exp(-(b.Y / (W * .33)) ** 2) * (1 - np.abs(2 * b.X / (L + .6)) ** 3) * (1 + .5 * noise(b.X, b.Y, 0, 1.2, seed)) - .08)); g = .42 * H * np.exp(-((b.Y[..., 0] - .1) / (W * .48)) ** 2) * (1 - np.abs(2 * b.X[..., 0] / (L + .7)) ** 4) - .09; return b.piece(n, F, 'ice', .17, .40, .35, seed, tris, g)
 
 
 def slab(n, seed, s, tilt):
@@ -38,7 +38,7 @@ def edge(n):
 
 
 def crack(n):
-    p = Piece(n); X, Y = patch(-5, 5, -1.3, 1.3, .055); w = ss(3.4, 5, np.abs(X)); mid = (.5 * noise(X, 0, 0, .55, 24) + .16 * noise(X, 0, 0, 1.9, 25)) * (1 - w); wide = .09 + .10 * (1 + noise(X, 3, 0, .6, 26)) * (1 - w); d = np.abs(Y - mid) - wide; H = np.where(d < 0, -.30, .075 * np.exp(-(d / .20) ** 1.2) * (1 + .7 * noise(X, Y, 0, 1.8, 27) * (1 - w)) + .02) - .10 * ss(.75, 1.25, np.abs(Y)); C = np.stack([ss(.02, .28, d + .12 * noise(X, Y, 0, 2, 28)), np.where(d < .0, .25, 1), X * 0], -1); sheet(p, X, Y, H, -99, 'ice', C, 13000); return p
+    p = Piece(n); X, v = np.meshgrid(np.linspace(-5, 5, 170), np.sort(np.concatenate([np.linspace(-1.3, 1.3, 27), np.linspace(-.32, .32, 34)])), indexing='ij'); w = ss(3.4, 5, np.abs(X)); mid = (.5 * noise(X, 0, 0, .55, 24) + .16 * noise(X, 0, 0, 1.9, 25)) * (1 - w); wide = .09 + .10 * (1 + noise(X, 3, 0, .6, 26)) * (1 - w); wide = np.maximum(wide * ss(5, 3.8, np.abs(X)), .004); Y = v + mid * ss(1.3, .5, np.abs(v)); d = np.abs(Y - mid) - wide; H = np.where(d < 0, -.30, .075 * np.exp(-(np.maximum(d, 0) / .20) ** 1.2) * (1 + .7 * noise(X, Y, 0, 1.8, 27) * (1 - w)) + .02) - .10 * ss(.75, 1.25, np.abs(Y)); C = np.stack([ss(.02, .28, d + .12 * noise(X, Y, 0, 2, 28)), np.where(d < .0, .25, 1), X * 0], -1); sheet(p, X, Y, H, -99, 'ice', C, 13000); return p
 
 
 def hole(n):
@@ -49,7 +49,7 @@ def hole(n):
 
 def shore(n, size, seed):
     size = np.array(size); b = Block((-size[0] * 1.7, -size[1] * 1.6, -.35), (size[0] * 1.9, size[1] * 1.6, size[2] * 1.7 + .4), .06); z = size[2] * .55; b.Z -= z; F = stone(b, np.random.default_rng(seed), size, seed); b.Z += z; coat = F - .16 * ss(.95, .1, (b.Z + .25 * noise(b.X, b.Y, 0, 1.4, seed)) / size[2]) * (1 + .6 * noise(b.X, b.Y, b.Z * .4, 2.0, seed + 1)); G = np.minimum(F, coat)
-    return b.piece(n, G, 'rock', .13, .45, .4, seed, 9000, .12 * np.exp(-(np.hypot(b.X[..., 0] / size[0], b.Y[..., 0] / size[1]) / 1.15) ** 6) - .10, glaze=lambda V, N: ss(1.05, .75, (V[:, 2] + .25 * noise(V[:, 0], V[:, 1], 0, 1.4, seed)) / size[2]))
+    return b.piece(n, G, 'rock', .13, .45, .4, seed, 9000, None, glaze=lambda V, N: ss(1.05, .75, (V[:, 2] + .25 * noise(V[:, 0], V[:, 1], 0, 1.4, seed)) / size[2]))
 
 
 def icefoot(n):
@@ -71,18 +71,19 @@ def icefall(n):
 
 
 def bank(n, landing):
-    p = Piece(n); X, Y = patch(-5, 5, -2.6, 3.0, .10); w = ss(3.4, 5, np.abs(X)); k = (1 - ss(1.9, 3.2, np.abs(X))) if landing else X * 0; s = Y + .45 * noise(X, 0, 0, .5, 61) * (1 - w) * (1 - k); natural = -.45 + 1.75 * ss(-1.5, 1.2, s) ** .8 + .10 * fbm(X, Y, 0, .9, 62, 3) * (1 - w); ramp = np.clip(.25 + (Y + 2.2) * 1.05 / 4.4, .1, 1.3) - .13; H = natural * (1 - k) + np.where(Y < -2.2, -.45, ramp) * k; bare = ss(.50, .75, np.gradient(H, axis=1) / .10 + .35 * noise(X, Y, 0, 1.3, 63)) * (1 - k); wet = ss(.25, -.05, H); sheet(p, X, Y, H, -99, 'soil', np.stack([np.clip(1 - bare - .3 * wet, 0, 1), X * 0 + 1, wet * .9], -1))
+    p = Piece(n); X, Y = patch(-5, 5, -2.6, 3.0, .10); w = ss(3.4, 5, np.abs(X)); k = (1 - ss(1.9, 3.2, np.abs(X))) if landing else X * 0; s = Y + .45 * noise(X, 0, 0, .5, 61) * (1 - w) * (1 - k); natural = -.45 + 1.75 * ss(-1.5, 1.2, s) ** .8 + .10 * fbm(X, Y, 0, .9, 62, 3) * (1 - w); ramp = np.clip(.50 + (Y + 2.2) * .80 / 4.4, .1, 1.3) - .13; H = natural * (1 - k) + np.where(Y < -2.2, -.45, ramp) * k; bare = np.maximum(ss(.72, .98, np.gradient(H, axis=1) / .10 + .35 * noise(X, Y, 0, 1.3, 63)) * (1 - k), (k > .2) * (Y < -2.0)); wet = ss(.25, -.05, H); sheet(p, X, Y, H, -99, 'soil', np.stack([np.clip(1 - bare - .3 * wet, 0, 1), X * 0 + 1, wet * .9], -1))
     R = np.random.default_rng(64)
     for i in range(9):
         x, y = R.uniform(-4.2, 4.2), R.uniform(-1.8, -.5)
         if landing and abs(x) < 3.1: continue
         q = ROCKS['SM_Rock_S%d' % (1 + i % 2)]('s'); q.move(turn('z', R.uniform(-15, 15))); p.join(q, shift((x, y, float(np.interp(y, Y[0], H[int((x + 5) / .1)])) - .10)))
     if landing:
-        for i in range(17): y = -2.2 + 4.4 * i / 16; z = .25 + (y + 2.2) * 1.05 / 4.4; bar(p, (-2.2 + R.normal(0, .04), y, z), (2.2 + R.normal(0, .04), y + R.normal(0, .02), z), .24, .07, 'wood', edge=.01, seed=i, rough=.008, n=4)
-        for x in (-1.9, 0, 1.9): bar(p, (x, -2.35, .10), (x, 2.3, 1.20), .20, .20, 'wood', edge=.015, seed=int(x + 9))
-        for x in (-2.55, 2.55):
-            for y in (-2.1, .2): tube(p, [(x, y, -.9), (x + .03, y, .9), (x + .03, y, 1.25 + (y > 0) * .6)], [.13, .125, .12], 'wood', 12, .08, True, 1, 0, .7)
-        X, Y = patch(-2.2, 2.2, -2.1, 2.2, .08); lane = np.abs(np.abs(X) - .8) + .22 * noise(X, Y, 0, .9, 65); T = .29 + (Y + 2.2) * 1.05 / 4.4; sheet(p, X, Y, T + np.where(lane > .22, .05 * ss(.22, .5, lane), -.05), -99)
+        for i in range(17): y = -2.2 + 4.4 * i / 16; z = .50 + (y + 2.2) * .80 / 4.4; bar(p, (-2.5 + R.normal(0, .04), y, z), (2.5 + R.normal(0, .04), y + R.normal(0, .02), z), .24, .07, 'wood', edge=.01, seed=i, rough=.008, n=4)
+        for x in (-2.2, 0, 2.2): bar(p, (x, -2.35, .35), (x, 2.3, 1.20), .20, .20, 'wood', edge=.015, seed=int(x + 9))
+        for x in (-2.9, 2.9):
+            for y, h in ((-2.1, 1.2), (-.3, 1.75)): tube(p, [(x, y, -.9), (x + .02, y, .9), (x + .02, y, h)], [.13, .125, .12], 'wood', 12, .08, True, .75, 0, .7)
+            tube(p, [(x, -.3 + .19 * math.cos(a), 1.35 + .02 * math.sin(a * 3)) if False else (x + .02 + .15 * math.cos(a), -.3 + .15 * math.sin(a), 1.35) for a in np.linspace(0, 6.283, 13)], .02, 'rust', 6, .012, False); tube(p, [(x + .02, -.43, 1.35), (x + .02, -.53, 1.33), (x + .02, -.53, 1.25), (x + .02, -.43, 1.27)], .014, 'rust', 5)
+        X, Y = patch(-2.5, 2.5, -2.1, 2.2, .05); lane = np.abs(np.abs(X) - .8) + .22 * noise(X, Y, 0, .9, 65); T = .54 + (Y + 2.2) * .80 / 4.4; sheet(p, X, Y, T + np.where(lane > .22, .012 + .045 * ss(.22, .5, lane), -.03), -99)
     return p
 
 

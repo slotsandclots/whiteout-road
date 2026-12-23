@@ -34,7 +34,7 @@ def bare(p, kind, seed, far=False, h=None, cut=1.0, M=None, bow=0.0, snow=1.0):
         nx = len(X) - 1; L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=1))]); H = L[-1]
         for i in range(limbs):
             f = low + (1 - low) * ((i + R.uniform(.1, .9)) / limbs) ** .92; az = i * 2.39996 + ai + R.uniform(-.5, .5); lk = R.random(); rs = int(R.integers(1 << 30)); ll = h * S['ll'] * len_ * (1.12 - (f if whole else 0)) ** .75 * R.uniform(.62, 1.12)
-            if not fork and f > cut - .03: continue
+            if (not fork or cut <= fork) and f > cut - .03: continue
             a = np.array([np.interp(f * H, L, X[:, c]) for c in range(3)]); rr = np.interp(f * H, L, xr); i0 = min(nx - 1, int(f * nx)); Q = np.random.default_rng(rs); lr = min(rr * .66, .014 * ll + .004); A, ar, _ = grow(Q, a, side(X[i0 + 1] - X[i0], az, S['ang'] * (1.15 - .45 * f) * (.8 + .4 * lk)), ll, lr, 7, S['lift'], w, .03, .8, .18); tube(q, A, ar, bk if lr > .045 else 'bark', 4 if far else 6, .022 * snow, False, 1, 0, 0, 1); la = np.linspace(0, ll, 8); ns = max(3, round(ll * S['sub'] / k))
             for j in range(ns):
                 g = .15 + .85 * (j + Q.random()) / ns; s0 = np.array([np.interp(g * ll, la, A[:, c]) for c in range(3)]); jj = min(6, int(g * 7)); sl = ll * S['tl'] * (1.15 - .70 * g) * Q.uniform(.6, 1.2) + .16 * k; sr = max(.0045, min(np.interp(g * ll, la, ar) * .7, .010 * sl + .003)); d = side(A[jj + 1] - A[jj], j * 2.4 + Q.uniform(-.6, .6), Q.uniform(28, 58)); d[2] += .12; B, br, _ = grow(Q, s0, d, sl, sr, 4, S['hang'], w * 1.2, .03, .7, .35); sub = np.random.default_rng(int(Q.integers(1 << 30)))

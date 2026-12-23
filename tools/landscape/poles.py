@@ -12,7 +12,7 @@ def arm(q, z=9.45, x=.13):
     for s in (-1, 1): bar(q, (x - .05, s * .55, z - .04), (x - .05, s * .04, z - .55), .035, .006, 'galv', (1, 0, 0), edge=.001, rust=.4)
 
 
-def trunk(q, h, seed, z0=-.4, r0=.155, r1=.105): z = np.linspace(z0, h, 12); P = np.stack([.05 * noise(z, 0, 0, .18, seed), .05 * noise(z, 9, 0, .18, seed), z], -1); r = r0 + (r1 - r0) * z / 10.5; tube(q, P, r, 'wood', 14, 0, True, 1, 0, .8, 1); return P, r
+def trunk(q, h, seed, z0=-.4, r0=.155, r1=.105): z = np.linspace(z0, h, 12); P = np.stack([.05 * noise(z, 0, 0, .18, seed), .05 * noise(z, 9, 0, .18, seed), z], -1); r = r0 + (r1 - r0) * z / 10.5; tube(q, P, r, 'wood', 14, 0, True, .62, 0, .7, 1); return P, r
 
 
 def foot(p, r=.2, h=.28, seed=1): X, Y = patch(-.9, 1.8, -.9, .9, .09); d = np.maximum(0, np.hypot(np.where(X > 0, X * .5, X), Y) - r); sheet(p, X, Y, h * np.exp(-(d / .42) ** 1.6) * (1 + .3 * noise(X, Y, 0, 1.6, seed)) - .035)

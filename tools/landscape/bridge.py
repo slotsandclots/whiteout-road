@@ -6,7 +6,7 @@ from land import *
 def road(p, L=10, state='tracks', w=7.0, seed=1, x0=None):
     x0 = -L / 2 if x0 is None else x0; X, Y = patch(x0, x0 + L, -w / 2, w / 2, .125); a = 2 * np.pi * (X - x0) / L; q = lambda s, k: fbm(np.cos(a) * L / 6.283, np.sin(a) * L / 6.283, Y, s, seed + k, 3)
     lane = np.minimum(*[np.abs(np.abs(Y - c) - .78) for c in (-1.75, 1.75)]); wheel = 1 - ss(.16, .42, lane + .10 * q(.8, 1)); edge = ss(w / 2 - .9, w / 2 - .1, np.abs(Y) + .15 * q(.6, 2))
-    d = {'tracks': .85 - .75 * wheel * (.75 + .5 * q(.5, 3)), 'packed': .95 - .22 * wheel, 'clear': .30 + .50 * q(.45, 4) - .3 * wheel}[state]; d = np.clip(np.maximum(d, edge), 0, 1); ice = wheel * .75 * ss(0, .7, q(.5, 6)); H = .055 * d + .012 * q(1.6, 5) * d + .05 * edge; H[:, 0] = H[:, -1] = .02
+    look = {'tracks': .85 - .75 * wheel * (.75 + .5 * q(.5, 3)), 'packed': .95 - .22 * wheel, 'clear': .30 + .50 * q(.45, 4) - .3 * wheel}; j = ss(L / 2 - 2.2, L / 2 - .1, np.abs(X - x0 - L / 2)); d = look[state] * (1 - j) + look['tracks'] * j; d = np.clip(np.maximum(d, edge), 0, 1); ice = wheel * .75 * ss(0, .7, q(.5, 6)); H = .055 * d + .012 * q(1.6, 5) * d + .05 * edge; H[:, 0] = H[:, -1] = .02
     sheet(p, X, Y, H, -99, 'asphalt', np.stack([ss(.12, .62, d), np.ones_like(d), ice], -1))
 
 

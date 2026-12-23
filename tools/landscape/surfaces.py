@@ -8,7 +8,7 @@ from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 WORK = os.path.expanduser(os.environ.get('LANDSCAPE_WORK', '~/landscape-work')) + '/'
 N = 1024
-SIZE = dict(rock=3.0, bark=1.2, birch=1.2, wood=1.0, galv=1.0, rust=1.0, concrete=3.0, ice=4.0, asphalt=2.0, snow=2.0, gravel=2.0, rubber=1.0, soil=1.0, white=1.0, stake=1.0, reflect=.2, green=1.5, rail=1.0, lamp=1.0)        # metres of one tile
+SIZE = dict(rock=3.0, bark=1.2, birch=1.2, wood=1.0, galv=1.0, rust=1.0, concrete=3.0, ice=4.0, asphalt=2.0, snow=2.6, gravel=1.3, rubber=1.0, soil=1.0, white=1.0, stake=1.0, reflect=.2, green=1.5, rail=1.0, lamp=1.0)        # metres of one tile
 
 
 def fractal(seed, beta=2.0, low=1, high=N, sx=1.0, sy=1.0):
@@ -80,13 +80,13 @@ def rust():
 
 
 def concrete():
-    f, g = fractal(61, 2, 1, 60), fractal(62, .8, 60, 500); st = fractal(63, 2, 2, 140, .10, 1.4); pit = ss(2.0, 2.6, fractal(64, .9, 60, 260)); y = np.arange(N)[:, None] / N; seam = np.exp(-(((y * 8) % 1 - .5) / .012) ** 2) * (.5 + .4 * ss(-1, 1, f)); e, _ = cells(7, 65, 1, 1, .04); cr = 1 - ss(0, .0018, e)
-    h = unit(.25 * f + .2 * g - 1.6 * pit - .8 * seam - 2 * cr) ; c = flat((.27, .262, .245)) * (1 + .10 * f + .05 * g)[..., None]; c = mix(c, (.085, .078, .070), ss(.2, 1.8, st) * .65); c = mix(c, (.05, .047, .043), np.clip(pit * .7 + .3 * seam + cr * .8, 0, 1)); save('concrete', c, h, .88, 0, .008)
+    f, g = fractal(61, 2, 1, 60), fractal(62, .8, 60, 500); st = fractal(63, 2, 2, 140, .32, 1.2); pit = ss(2.0, 2.6, fractal(64, .9, 60, 260)); y = np.arange(N)[:, None] / N; seam = np.exp(-(((y * 8) % 1 - .5) / .012) ** 2) * (.5 + .4 * ss(-1, 1, f)); e, _ = cells(7, 65, 1, 1, .04); cr = 1 - ss(0, .0018, e)
+    h = unit(.25 * f + .2 * g - 1.6 * pit - .8 * seam - 2 * cr) ; c = flat((.27, .262, .245)) * (1 + .10 * f + .05 * g)[..., None]; c = mix(c, (.085, .078, .070), ss(.2, 2.2, st) * .42); c = mix(c, (.05, .047, .043), np.clip(pit * .7 + .3 * seam + cr * .8, 0, 1)); save('concrete', c, h, .88, 0, .008)
 
 
 def ice():
-    f, g = fractal(71, 1.7, 3, 80), fractal(72, 1.6, 8, 300); e, _ = cells(16, 73, 1, 1, .05); e2, _ = cells(60, 74, 1, 1, .04); cr = np.exp(-(e / .0022) ** 2) + .5 * np.exp(-(e2 / .0013) ** 2) * ss(-.2, .8, f); halo = np.exp(-e / .02) * .25; bub = ss(1.5, 2.3, fractal(75, 1.0, 40, 320)); milk = np.clip(ss(-.6, 1.6, f + .35 * g) * .62 + halo + cr * .8 + bub * .35, 0, 1)
-    c = mix((.060, .150, .185), (.50, .61, .66), milk); save('ice', c, unit(.4 * f + .25 * g - .8 * cr), np.clip(.13 + .42 * milk, 0, 1), 0, .012)
+    f, g = fractal(71, 2.1, 2, 50), fractal(72, 1.6, 8, 300); e, _ = cells(16, 73, 1, 1, .05); e2, _ = cells(60, 74, 1, 1, .04); cr = (.55 * np.exp(-(e / .0016) ** 2) + .22 * np.exp(-(e2 / .0011) ** 2)) * ss(-.6, .9, f); halo = np.exp(-e / .02) * .25; bub = ss(1.5, 2.3, fractal(75, 1.0, 40, 320)); milk = np.clip((.38 + .50 * ss(-1.6, 1.8, f + .25 * g)) + halo + cr * .8 + bub * .35, 0, 1)
+    c = mix((.105, .165, .190), (.52, .585, .625), milk); save('ice', c, unit(.4 * f + .25 * g - .8 * cr), np.clip(.13 + .42 * milk, 0, 1), 0, .012)
 
 
 def asphalt():
@@ -94,7 +94,7 @@ def asphalt():
 
 
 def snow():
-    f, g, w = fractal(91, 2.4, 1, 50), fractal(92, 1.0, 40, 500), fractal(93, 2.2, 3, 90, .45, 1.5); h = unit(.5 * f + .10 * g + .5 * w); c = mix((.70, .745, .80), (.80, .825, .85), h); save('snow', c * (1 + .012 * g)[..., None], h, .78 - .08 * ss(1, 2.5, g), 0, .014)
+    f, g, w = fractal(91, 2.4, 1, 50), fractal(92, 1.0, 40, 500), fractal(93, 2.4, 3, 40, .7, 1.2); h = unit(.7 * f + .06 * g + .30 * w); c = mix((.70, .745, .80), (.80, .825, .85), h); save('snow', c * (1 + .012 * g)[..., None], h, .78 - .08 * ss(1, 2.5, g), 0, .013)
 
 
 def gravel():
@@ -102,7 +102,7 @@ def gravel():
 
 
 def soil():
-    f, g = fractal(111, 1.6, 4, 300), fractal(112, .8, 60, 500); st = ss(1.5, 1.9, fractal(113, 1.2, 14, 120)); h = unit(.6 * f + .25 * g + .8 * st); save('soil', mix(mix((.022, .016, .012), (.105, .078, .056), h), (.16, .15, .14), st * .8), h, .95, 0, .03)
+    f, g = fractal(111, 1.6, 4, 300), fractal(112, .8, 60, 500); st = ss(1.5, 1.9, fractal(113, 1.2, 14, 120)); h = unit(.6 * f + .25 * g + .8 * st); save('soil', mix(mix((.022, .016, .012), (.088, .072, .058), h), (.16, .15, .14), st * .8), h, .95, 0, .03)
 
 
 def rubber():

@@ -15,14 +15,16 @@ def rails(p, L=10, snow=0):
 def track(n, kind):
     p = Piece(n); L = 10; R = np.random.default_rng(3); rails(p, L, 0)
     for i, x in enumerate(np.arange(-L / 2 + .3, L / 2, .6)): a = R.normal(0, .012); bar(p, (x + a, -1.28 + R.normal(0, .03), .29), (x - a, 1.28 + R.normal(0, .03), .29), .23, .17, 'wood', edge=.012, seed=i, snow=0)
-    X, Y = patch(-L / 2, L / 2, -3.4, 3.4, .085); a = 2 * np.pi * X / L; q = lambda s, k, z=0: noise(np.cos(a) * 1.59, np.sin(a) * 1.59, Y, s, k); tie = np.exp(-(((X + L / 2) % .6 - .3) / .15) ** 4) * (np.abs(Y) < 1.3); bed = .34 * ss(2.75, 1.45, np.abs(Y) + .10 * q(1.4, 1)) - .02
-    d = {'track': .55 + .5 * q(.9, 2) - .55 * (np.abs(np.abs(Y) - .75) < .12) + .5 * ss(1.6, 2.6, np.abs(Y)), 'buried': 1.0 + 0 * X, 'cross': 1.0 + 0 * X}[kind]; d = np.clip(d, 0, 1); stones = .035 * q(6, 3) * (1 - d); H = bed + stones + .055 * d + {'track': .03 * tie * d, 'buried': (.13 + .05 * q(.7, 4)) * (1 - .8 * np.exp(-((np.abs(Y) - .66) / .10) ** 2)) + .05 * ss(2, 3, np.abs(Y)), 'cross': 0}[kind]; rim = ss(3.4, 2.9, np.abs(Y)); H = H * rim - .10 * (1 - rim)
-    if kind == 'cross': H = np.where((np.abs(X) < 3.5) & (np.abs(Y) < 1.5), .30, H + (.18 * ss(4.2, 3.4, np.abs(X)) * ss(3.4, 1.4, np.abs(Y))))
-    sheet(p, X, Y, H, -99, 'gravel', np.stack([ss(.25, .75, d), np.ones_like(d), d * 0], -1))
+    wide = 4.7 if kind == 'cross' else 3.4; X, Y = patch(-L / 2, L / 2, -wide, wide, .085); a = 2 * np.pi * X / L; q = lambda s, k, z=0: noise(np.cos(a) * 1.59, np.sin(a) * 1.59, Y, s, k); tie = np.exp(-(((X + L / 2) % .6 - .3) / .15) ** 4) * (np.abs(Y) < 1.3); bed = .34 * ss(2.75, 1.45, np.abs(Y) + .10 * q(1.4, 1)) - .02
+    def look(kind):
+        d = {'track': .30 + .5 * q(.9, 2) - .5 * (np.abs(np.abs(Y) - .75) < .12) + .8 * ss(1.5, 2.3, np.abs(Y)), 'buried': 1.0 + 0 * X, 'cross': .9 + 0 * X}[kind]; d = np.clip(d, 0, 1); stones = .035 * q(6, 3) * (1 - d)
+        return d, bed + stones + .055 * d + {'track': .03 * tie * d, 'buried': (.13 + .05 * q(.7, 4)) * (1 - .8 * np.exp(-((np.abs(Y) - .66) / .10) ** 2)) + .05 * ss(2, 3, np.abs(Y)), 'cross': .10 * ss(1.5, 2.5, np.abs(Y))}[kind]
+    j = ss(3.6, 4.95, np.abs(X)); (d, H), (d0, H0) = look(kind), look('track'); d = d * (1 - j) + d0 * j; H = H * (1 - j) + H0 * j; rim = ss(3.4, 2.9, np.abs(Y)); H = H * rim - .10 * (1 - rim)
+    if kind == 'cross': H = np.where((np.abs(X) < 3.5) & (np.abs(Y) < 1.5), .30, H)
+    H = np.maximum(H, (.52 * ss(3.2, .1, np.abs(Y) - 1.48) * ss(4.95, 3.4, np.abs(X)) - .10 * ss(3.4, 4.9, np.abs(X))) if kind == 'cross' else -9); H = np.where((kind == 'cross') & (np.abs(X) < 3.45) & (np.abs(Y) > 1.5), -.12, H); sheet(p, X, Y, H, -99, 'gravel', np.stack([ss(.25, .75, d), np.ones_like(d), d * 0], -1))
     if kind == 'cross':
         for i, y in enumerate((-1.36, -1.12, -.90, -.50, -.25, 0, .25, .50, .90, 1.12, 1.36)): bar(p, (-3.5 + R.normal(0, .02), y, .46), (3.5, y + R.normal(0, .008), .46), .225, .16, 'wood', edge=.012, seed=i + 40, rough=.01, n=6)
-        for s in (-1, 1): X, Y = patch(-3.5, 3.5, -1.5, 1.5, .1); c = Piece('c'); sheet(c, X, Y, .53 * ss(1.5, -1.45, Y * s if False else Y) + .02 * noise(X, Y, 0, 1, 7), -99, 'asphalt', np.stack([ss(-.5, .5, noise(X, Y, 0, .8, 8)) * .8 + .15, X * 0 + 1, X * 0], -1)); c.move(turn('z', 0 if s > 0 else 180)); p.join(c, shift((0, s * 2.98, 0)))
-        X, Y = patch(-3.4, 3.4, -1.45, 1.45, .07); w = np.minimum(np.abs(X - .9), np.abs(X + .9)); sheet(p, X, Y, .543 + .022 * ss(.2, .55, w + .25 * noise(X, Y, 0, 1.1, 9)) - .06 * (np.abs(np.abs(Y) - .72) < .09) - .06 * (w + .25 * noise(X, Y, 0, 1.1, 9) < .22), .535 if False else -99, 'snow') if False else None
+        for s in (-1, 1): X, Y = patch(-3.5, 3.5, 0, 3.2, .1); lane = np.minimum(*[np.abs(np.abs(X - c) - .78) for c in (-1.75, 1.75)]); d = np.maximum(.85 - .75 * (1 - ss(.16, .42, lane + .12 * noise(X, Y, 0, .8, 8))), ss(2.7, 3.4, np.abs(X))); c = Piece('c'); sheet(c, X, Y, .535 * ss(3.2, .1, Y) + .05 * d - .03, -99, 'asphalt', np.stack([ss(.12, .62, d), X * 0 + 1, X * 0], -1)); c.move(turn('z', 0 if s > 0 else 180)); p.join(c, shift((0, s * 1.48, 0)))
     return p
 
 
