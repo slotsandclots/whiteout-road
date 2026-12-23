@@ -10,7 +10,7 @@ import kit
 import numpy as np
 kit.SIZE.update({'Carton': 60, 'Shoptile': 120, 'Gym': 240, 'Concrete': 240, 'Brick': 100, 'Canvas': 24})
 # every room that has writing brings one picture of its own for all of it: T_<name>_D.png, painted by its *_signs.py
-kit.PRINTS = tuple(dict.fromkeys((*kit.PRINTS, 'Back', 'Pharm', 'Shop', 'School', 'Wash', 'Grow', 'Cell', 'Vet', 'Books', 'Bank')))
+kit.PRINTS = tuple(dict.fromkeys((*kit.PRINTS, 'Back', 'Pharm', 'Shop', 'School', 'Wash', 'Grow', 'Cell', 'Vet', 'Books', 'Bank', 'Motel', 'Farm', 'Garage', 'Depot', 'Clinic', 'Store', 'Lodge', 'Chapel', 'Mill', 'Boat', 'Cottage')))
 from kit import *
 from diner import wall
 GLOW.clear()        # the diner's own; a room names its glowing surfaces itself, with names no other room uses for another colour
