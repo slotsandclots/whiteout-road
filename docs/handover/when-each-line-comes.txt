@@ -1,0 +1,1838 @@
+== n_meeting L35.5  -> 38.1 
+  -- c0 0: irene@3.7 mara@4.9 dale@5 player@6 walt@6.1 townsman@13.8 hall5@13.8 townswoman@14.1
+     0.9-5.5 @toby I counted them go in, one after another. Nobody's come out.
+  -- c1 4.2: player@1.6 townswoman@2 hall3@4.2 hall2@4.6
+     5.9-9.7 @player The church hall's lit up. It's full of people.
+  -- c2 9.2: player@2 townsman@2.5 walt@2.6 hall3@3 hall2@3.3
+     10.1-15.8 @clerk Good evening! Sit, sit. We kept them warm for you. Are we all home?
+  -- c3 12.8: townswoman@1 clerk@3.8
+     16.2-17.3 @townsman All home.
+  -- c4 16.6: player@2.1 dale@2.1 walt@2.5 hall1@3.2 hall3@3.2 hall2@3.4 hall4@3.4 clerk@5.4
+     17.7-18.9 @townswoman All home.
+     19.3-25.8 @toby Why are they all still looking at us? And that's not my name on the chair.
+  -- c5 22.6: clerk@4.3
+     26.2-37.3 @clerk All settled? Then we'll put the lamps out, and read the names. Somebody answers for each
+  -- c6 28: hall3@3.1 hall2@3.2 hall1@3.8 player@4.2 hall4@4.2 walt@4.3 mara@4.4 dale@4.7
+== n_meeting/own/0 L25.5  -> 25.5 
+  -- c0 0: hall3@3.3 hall2@3.7 player@4.2 walt@4.5 mara@4.8 townswoman@5.2
+     0.9-5.1 @player I'm not Thomas Ware. I'll tell you who I am.
+     6.3-8.9 @clerk Please sit down. You'll wake them.
+  -- c1 7: townsman@1.7 dale@2.1 hall5@2.4 irene@2.6
+     10.1-12.8 @irene And that's not my name, either.
+     14.0-22.0 @townsman I'm not him. I'm not. I'm Peter Lund. I drive the school bus. How long have I been si
+  -- c2 18.4: clerk@2.5
+  -- c3 21.2: hall3@3.1 hall2@3.2 hall1@3.8 player@4.2 hall4@4.2 walt@4.3 mara@4.4 dale@4.7
+     23.2-24.7 @clerk Peter. Sit down.
+== r_kid/stop/1 L24  -> 32.5
+  -- c0 0: walt@4.3 roadkid@4.3 dale@4.9 player@5 irene@5.2 mara@5.5
+     0.9-4.3 @player Get in, quick. You're freezing. What's your name?
+  -- c1 4.4: player@1 walt@1 roadkid@1.7 mara@1.9 dale@1.9 irene@1.9
+     5.5-7.4 @kid How many are you?
+     8.6-11.6 @toby She's asleep. I'll hold on to her.
+  -- c2 10.2: player@3.9 walt@6.8 mara@7.3 irene@7.5 dale@7.7
+  -- c3 17.4: player@4
+     18.0-23.7 @player Two minutes. I only stopped to clear the windshield. Which way did she go?
+     24.1-29.5 @toby I shut my eyes. She was right here. I only shut my eyes.
+     29.9-31.0 @player Kid? Kid!
+== g_holt/relieve/1 L23.8  -> 24.4 
+  -- c0 0: holt@7.2 dale@9.9 mara@10.1 walt@10.9 player@11
+     0.9-4.7 @vivian Corporal. How long have you been on your own?
+     5.9-8.6 @holt I stopped looking at the watch.
+     9.8-15.5 @vivian You held it, Holt. You're relieved. Fall out, and help us with these boxes.
+  -- c1 16.56: dale@7.7 holt@7.8 mara@7.9 walt@8.7 player@8.8
+  -- c2 18.76: walt@3.1 player@3.3 holt@4.1 dale@4.1 mara@4.2
+     19.1-21.7 @holt Is that... Can you do that?
+     22.1-23.6 @vivian I just did.
+== n_headlights/pay/1 L24 fade 23.4 -> 24.0
+  -- c0 0: raider1@5.8 player@6.8 walt@9.2 mara@10.4 irene@11.6
+     0.9-4.7 @player Hands up. All of you. Let them take it.
+  -- c1 5.2: raider3@4.3 raider5@4.9 walt@11.8 irene@12.4 player@13 mara@13.4 raider1@13.6 raider2@18
+  -- c2 9: raider1@1.4 player@1.6
+     9.2-14.2 @raider Let's see your hands. No. No. Those are good. Can you carry?
+  -- c3 12.4: player@4.7 raider1@10.5 raider2@11.3
+  -- c4 15: player@3.6 walt@5.8 mara@6.3 irene@7.8
+     15.4-18.4 @dale Please. Tell them I can't. Tell them!
+  -- c5 17: player@4.2
+     18.8-21.9 @raider Up on the truck. There you go.
+== r_diner/ask/0 L22.6  -> 25.3 
+  -- c0 0: local2@4.2 waitress@4.5 irene@6 regular@6 player@6.7 mara@6.9 walt@7.4 dale@8
+     0.9-4.3 @player They're evacuating the whole county. Why's nobody leaving?
+     4.7-7.4 @waitress Leaving? Honey, we just got home.
+  -- c1 10.6: local3@1.5
+     10.9-15.5 @lucille Why are they all laughing? Did they all stop at once?
+  -- c2 15.3: local2@4.2 waitress@4.5 irene@6 regular@6 player@6.7 mara@6.9 walt@7.4 dale@8
+  -- c3 18.9: regular@1.1 irene@3.1 mara@3.8 local3@4.1 walt@4.3 player@4.7 dale@4.9
+     19.2-24.5 @regular Take that can by the door, if you're going. We don't drive anywhere.
+== g_holt/relieve/0 L23.8  -> 24.4 
+  -- c0 0: holt@7.2 dale@9.9 mara@10.1 walt@10.9 player@11
+     0.9-4.7 @sam Corporal. How long have you been on your own?
+     5.9-8.6 @holt I stopped looking at the watch.
+     9.8-13.2 @sam You held it, Holt. You're relieved. Fall out.
+  -- c1 16.56: dale@7.7 holt@7.8 mara@7.9 walt@8.7 player@8.8
+  -- c2 18.76: walt@3.1 player@3.3 holt@4.1 dale@4.1 mara@4.2
+     19.1-21.7 @holt Is that... Can you do that?
+     22.1-23.6 @sam I just did.
+== r_kid/window/0 L21  -> 21.0 
+  -- c0 0: dale@4.8 roadkid@4.9 irene@5.2 walt@5.3 mara@5.6 player@6
+     0.9-4.3 @player Are you on your own? What's your name?
+     4.7-6.6 @kid How many are you?
+  -- c1 5: walt@1 roadkid@1.8
+     7.0-10.4 @player Just what you see. Where are your folks?
+     10.8-12.7 @kid That's not very many.
+  -- c2 12.8: roadkid@3.4 dale@24.7 mara@24.8 irene@24.8
+     13.1-15.8 @player Do you want to get in?
+     17.0-19.6 @kid I'll wait for the next one.
+== r_walker L27.4 fade 26.96 -> 28.6 
+  -- c0 0: player@3.3 walker@10.5
+     0.9-3.9 @player Just the headlights, and then we go.
+  -- c1 4.7: player@7.6
+  -- c2 9: walker@4
+  -- c3 9.86: walker@2.4 walt@3 player@3.7 dale@3.7 irene@3.9 mara@4.2
+     10.5-14.3 @toby There's a man coming. He's got no gloves on.
+  -- c4 17.09: walker@6.9 player@8.4 walt@8.7 mara@9.3 irene@9.4 dale@9.6
+  -- c5 23.96: player@0.9 walker@1.7
+     24.4-26.6 @coat Hello. How many are you?
+== n_headlights/fight/0 L22 fade 21.4 -> 22.1
+  -- c0 0: player@4.3 raider2@4.9 raider1@5.2 mara@5.4 raider3@6.2 raider4@7 raider5@7.4
+     0.9-5.1 @gus Get behind me! You want tins? Come and get them!
+  -- c1 3.7: dale@4.7 raider2@5.5 player@6.2 raider1@6.9 raider4@7.1 mara@8.1 raider3@8.7 raider5@9.4
+  -- c2 6.6: dale@3.3 player@4.7 mara@6.6 raider1@9.5 raider3@10.2 raider2@10.4 raider5@11.2
+     7.1-9.8 @raider Leave it, that one's crazy. Go!
+  -- c3 12.6: player@3.4 mara@4.2
+     13.1-15.8 @player You didn't have to do that.
+     16.2-20.7 @gus Is this blood mine? I can't tell if this is mine.
+== n_ringing/go/1 L23.6  -> 23.6
+  -- c0 0: player@3.2
+  -- c1 3.4: 
+  -- c2 5.8: player@2.2
+     6.2-11.2 @operator Your party has hung up. Would you like to leave a message?
+     11.7-15.9 @player Tell him we got through. Tell him we're all right.
+     16.3-19.0 @operator I'll see that he gets it.
+  -- c3 19.2: player@1.8
+  -- c4 21.6: player@4.4 walt@7.5 mara@8.1 dale@9 irene@9
+== n_headlights/pay/0 L24 fade 23.4 -> 24.0
+  -- c0 0: raider1@5.8 player@6.8 walt@9.2 dale@9.6 mara@10.4 irene@11.6
+     0.9-4.7 @player Hands up. All of you. Let them take it.
+  -- c1 5.2: raider3@4.3 raider5@4.9 walt@11.8 irene@12.4 player@13 mara@13.4 raider1@13.6 dale@15
+  -- c2 9: raider1@1.4 player@1.6
+     9.2-14.5 @raider See, now this is civilized. Half the food, that'll do. And the cans.
+  -- c3 12.4: player@4.7 raider1@10.5 raider2@11.3
+  -- c4 15: player@3.6 walt@5.8 mara@6.3 irene@7.8
+  -- c5 17: player@4.2
+     18.3-19.8 @raider Good. Sleep well.
+== g_holt/take/0 L22.6  -> 23.4 
+  -- c0 0: holt@7.4 dale@9.9 mara@10.1 walt@10.9 player@11
+     0.9-3.9 @player Nobody's coming back. Get in the car.
+     5.1-7.4 @holt I can't leave the barrier.
+     8.6-10.1 @player Then bring it.
+  -- c1 15.36: dale@7.7 holt@7.8 mara@7.9 walt@8.7 player@8.8
+  -- c2 17.56: walt@3.1 player@3.3 holt@4.1 dale@4.1 mara@4.2
+     17.7-22.6 @holt No. No, it's fine there. It's... Can I sit by a door?
+== n_headlights/fight/2 L22 fade 21.4 -> 22.0
+  -- c0 0: player@4.3 raider2@4.9 raider1@5.2 mara@5.4 raider3@6.2 raider4@7 raider5@7.4
+     0.9-3.6 @player Everybody up! Hit them! Hit anything!
+  -- c1 3.7: dale@4.7 raider2@5.5 player@6.2 raider1@6.9 raider4@7.1 mara@8.1 raider3@8.7 raider5@9.4
+  -- c2 6.6: dale@3.3 player@4.7 mara@6.6 raider1@9.5 raider3@10.2 raider2@10.4 raider5@11.2
+     7.0-10.0 @raider Nobody said they'd be awake! Go, go!
+  -- c3 12.6: player@3.4 mara@4.2
+     13.0-15.7 @player Who's hurt? Say if you're hurt.
+     16.8-20.6 @toby Here. I can't get up. Give me a minute.
+== r_voice/feed/0 L19  -> 19.2 
+  -- c0 0: player@3.1
+     0.9-6.6 @player I'm hanging a bag on mile marker forty. Can you hear me? Marker forty.
+     7.0-8.2 @walt Marker forty.
+  -- c1 8: 
+     8.6-10.8 @player It's all I can do.
+     11.2-13.1 @irene It's more than nothing.
+     13.5-17.7 @walt Is it the red bag? I can see it already.
+== r_voice/turn/1 L21  -> 21.0
+  -- c0 0: toby@10.7
+     3.2-6.2 @player There. By the post. Dale, get in!
+  -- c1 6.4: toby@3.8 dale@4.3 irene@4.6 mara@4.9 walt@5.1 player@5.6
+     6.7-13.2 @priya No. Not Dale. I said so the first time. If they get in, I get out.
+  -- c2 13: toby@11.4
+     14.0-16.3 @dale It's all right. I heard.
+     17.2-20.2 @dale Then leave me something. I'll walk behind.
+== r_diner/decline/0 L17  -> 22.2 
+  -- c0 0: waitress@1.9 regular@3.6 irene@4 mara@5.4 local3@5.4 player@6.3 walt@6.6 dale@7.3
+     0.9-3.6 @player No. Thank you. We're not stopping.
+     4.8-8.6 @waitress Suit yourself, hon. I'll put it on the check.
+  -- c1 6.6: local3@5.4 waitress@7.5 regular@8.2 local2@8.6 cook@11.7
+  -- c2 9.8: player@1.8 walt@1.8 mara@2.7 dale@2.7 irene@2.7
+     10.0-13.4 @toby There's something under the wiper. It's a check.
+  -- c3 12.2: local3@5.7 waitress@7.8 regular@8.4 local2@8.9 cook@12
+     13.8-15.3 @player How many dinners?
+     15.7-17.6 @toby One more than us.
+     18.0-21.4 @player Their lights just went out. All of them.
+== g_emil L10.4  -> 31.4 
+  -- c0 0: emil@5.6
+  -- c1 3: emil@24
+     5.7-9.1 @emil One moment. One moment, please. I'm on thirty-one.
+  -- c2 6.6: emil@5.1
+     9.5-10.6 @player Thirty-one what?
+     11.0-23.3 @emil People. Father Emil, how do you do. There were forty in the pews when the roof came in, a
+     23.7-28.3 @irene He's got a cake. He's got a whole cake out here.
+     28.7-30.6 @emil It was for after.
+== r_diner/lie/0 L21.8  -> 21.8 
+  -- c0 0: irene@2.3 dale@3.4 latecomer@3.6 walt@4 local2@4.4 player@5 mara@5.2 regular@6.2
+     0.9-3.9 @player There's one more coming. Parking the car.
+     6.0-8.3 @waitress Lovely. I'll hold the seat.
+     10.4-13.0 @regular Sorry I'm late. The road's bad.
+     15.1-17.0 @player I don't know you.
+  -- c1 16.43: player@0.9 latecomer@2.1 walt@2.4 dale@2.5 irene@3.7
+     19.1-21.0 @regular Is that one mine?
+== n_headlights/fight/1 L22 fade 20.4 -> 23.4
+  -- c0 0: player@4.3 raider2@4.9 raider1@5.2 dale@5.4 raider3@6.2 raider4@7 raider5@7.4
+     0.9-2.4 @gus Get behind me!
+  -- c1 3.7: irene@4.7 raider2@5.5 player@6.2 raider1@6.9 raider4@7.1 dale@8.1 raider3@8.7 raider5@9.4
+  -- c2 7: irene@3.3 player@4.7 dale@6.6 raider1@7.9 raider2@8.1 raider5@10 raider3@10.2
+     10.0-14.6 @player They're leaving. It worked. You can let go of my sleeve.
+  -- c3 12.6: player@3.4 dale@4.2
+     15.0-20.3 @player Gus? That's all your blood. No. Gus, look at me. Look at me!
+== r_diner L19.3  -> 29.5 
+  -- c0 0: local3@12.1 local2@12.4 regular@13.1 waitress@13.7 cook@15.7
+     0.9-3.9 @player There's a diner. With its lights on.
+     5.1-9.0 @irene I can smell coffee. I can actually smell coffee.
+  -- c1 5.2: waitress@1.9 cook@3.8
+  -- c2 7.8: player@3.2 regular@3.8 local2@5.7 waitress@6.7
+     11.5-17.2 @waitress Come in, come in, you're letting the warm out! How many are you, hon?
+  -- c3 13.8: waitress@1.8 local2@2.7
+  -- c4 17.4: waitress@1.9 irene@3.1 regular@3.6 player@3.8 mara@4.1 walt@4.6 dale@5.1 local3@5.2
+     17.6-21.8 @irene Look. In the window booth. That's her. That's the kid.
+     22.2-28.7 @kid Hi. Somebody stopped. I'm having pancakes. I've still got your blanket. How many are you n
+== n_meeting/strike/0 L18  -> 18.5 
+  -- c0 0: hall3@3.1 hall2@3.2 hall1@3.8 player@4.2 hall4@4.2 walt@4.3 mara@4.4 dale@4.7
+     0.9-3.9 @clerk There's one chair we never can fill.
+     4.3-8.2 @player Toby. Stay here a minute. I'll be right back.
+  -- c1 5.4: player@1.7 townswoman@4.6 townsman@4.9 hall5@5.2 dale@6 hall3@6.8 hall2@6.9 hall1@7.1
+     8.6-10.4 @toby You're taking your bag.
+     10.8-12.7 @player I'll be right back.
+  -- c2 12: dale@0.9 townswoman@1.1 townsman@2 hall5@2.1 player@8.2 irene@8.6 mara@9 walt@9.1
+     13.1-17.7 @clerk Thank you. There's gas in the shed. Take what you want.
+== g_sam/take/0 L19  -> 19.7 
+  -- c0 0: dale@5.2 walt@5.5 mara@5.5 sam@5.7 player@6.4
+     0.9-4.7 @sam Oh. Oh, hello. I'm on the air. Say hello.
+     5.9-6.6 @player Hello.
+     7.8-13.1 @sam That's the first one tonight. You'll have to lift me. It's my ankles.
+  -- c1 11.8: walt@5.4
+  -- c2 14: walt@3.1 player@3.3 sam@4.1 dale@4.1 mara@4.2
+     14.3-16.6 @lucille Who were you talking to?
+     17.0-18.9 @sam You, it turns out.
+== n_midwife/help/0 L18.2  -> 20.2
+  -- c0 0: husband@3 player@4.1
+     0.9-3.6 @player I don't know what I'm doing.
+  -- c1 4.2: player@2.2
+     4.8-7.4 @wife Neither do I! Hold the light!
+  -- c2 8.6: player@2.7 husband@3.2
+     9.1-14.8 @player It's a girl. I think it's a girl. She's got hold of my finger.
+  -- c3 13: 
+     15.2-17.5 @husband What do we do now?
+     17.9-19.4 @player You drive. Slowly.
+== r_diner/warm/1 L21  -> 21.0 
+  -- c0 0: dale@2.2 irene@6.6 mara@7.3
+     0.9-3.2 @player Coats on. We're going. Mara?
+     5.1-6.6 @mara You go ahead.
+     8.5-10.0 @player Get up. Please.
+  -- c1 11.5: player@2.8 walt@2.9 dale@5.1 local2@5.3 regular@5.9 waitress@6.6 cook@11.6
+     11.8-15.3 @mara I'm warm. I'm finally warm. You go ahead.
+     17.2-20.2 @waitress Leave them be, hon. There's always room.
+== g_sam L10.4  -> 25.1 
+  -- c0 0: 
+     0.9-12.8 @sam This is Sam Whitlock. And if you're on the county road tonight, you'll pass me in about a 
+  -- c1 3: 
+  -- c2 6.6: 
+     13.2-17.0 @lucille That was the radio. The radio just said that.
+     17.4-19.3 @player There's a white van.
+     19.7-24.3 @sam That was you. You went by. That's all right. People do.
+== n_meeting/own/1 L19  -> 19.0 
+  -- c0 0: hall3@3.3 hall2@3.7 player@4.2 walt@4.5 mara@4.8 townswoman@5.2
+     0.9-5.1 @player I'm not Thomas Ware. I'll tell you who I am.
+  -- c1 6: hall3@2.3 player@2.7 hall2@2.7 townswoman@3 mara@3.2 walt@3.6
+     6.4-8.7 @townswoman You're upset, hon. Hold still.
+     10.0-14.2 @player Let go of my hands. You're hurting me. Let go!
+  -- c2 12.6: hall2@3.4 mara@3.7 player@3.8 hall3@3.9 townswoman@4.2 walt@4.3 dale@4.9 irene@5.3
+     15.5-18.2 @clerk Thomas Ware is upset. We'll wait.
+== n_midwife/help/1 L14.8  -> 22.0
+  -- c0 0: husband@3 player@4.1
+     0.9-3.6 @player I don't know what I'm doing.
+  -- c1 4.2: player@2.2
+     4.8-8.2 @wife Why isn't she crying? Why isn't she crying?
+  -- c2 7.4: husband@3 player@4.1
+     8.6-11.7 @player Rub her back. Keep rubbing. Don't stop.
+  -- c3 10.4: husband@1.5
+     12.1-13.6 @wife Was that her?
+     14.0-16.6 @husband That was her. Is that enough?
+     17.0-21.2 @player It's enough to drive on. Keep her inside your coat.
+== n_meeting/lamp/1 L19  -> 19.0 
+  -- c0 0: hall3@3.1 hall2@3.2 hall1@3.8 player@4.2 hall4@4.2 walt@4.3 mara@4.4 dale@4.7
+     0.9-2.8 @player There. Let's see you.
+     4.1-8.7 @mara Half of them are only coats. It's just coats on chairs.
+  -- c1 7.4: townswoman@1.7
+     10.0-12.3 @player Then who's been saying it?
+  -- c2 12.4: clerk@3.1
+     13.6-18.2 @clerk Oh, now you've seen. Never mind. Take something for the road.
+== r_voice/tell/0 L18  -> 18.6
+  -- c0 0: player@4.5 walt@4.6 mara@5.4 irene@5.5 dale@5.6
+     0.9-5.1 @player It's me. We can't turn around. There isn't the gas.
+  -- c1 5.2: 
+     5.5-10.1 @toby I know. It's all right. I only wanted to hear somebody.
+     10.5-13.5 @toby How many of you are there now?
+  -- c2 15: player@12.6 walt@12.8 mara@13.5 irene@13.6 dale@13.7
+     15.5-17.8 @player It's gone. That's just wind.
+== n_headlights/shoot/1 L22.2 fade 20.6 -> 22.2
+  -- c0 0: player@3 walt@5.4 mara@6.3 irene@7.7 dale@9.3
+     1.2-4.6 @player The next one's not going in the air!
+  -- c1 2.7: raider1@5.8 raider2@6.4 raider4@7.2 raider3@7.3 raider5@7.7
+     5.0-6.1 @raider Shoot back!
+  -- c2 6.4: dale@3.3
+     6.6-8.1 @player Down! Everybody down!
+  -- c3 9.6: player@4.7 raider1@10.5 raider2@11.3
+  -- c4 12.2: dale@2.9 player@3
+     14.0-17.8 @player They're going. It's all right, they're going. Toby? Toby!
+== n_headlights/fight/3 L22 fade 20.4 -> 22.0
+  -- c0 0: player@4.3 raider2@4.9 raider1@5.2 dale@5.4 raider3@6.2 raider4@7 raider5@7.4
+     0.9-2.0 @player Everybody up!
+  -- c1 3.7: irene@4.7 raider2@5.5 player@6.2 raider1@6.9 raider4@7.1 dale@8.1 raider3@8.7 raider5@9.4
+     5.3-8.0 @dale Help! Somebody! I'm over here, I'm...
+  -- c2 7: irene@3.3 player@4.7 dale@6.6 raider1@7.9 raider2@8.1 raider5@10 raider3@10.2
+     8.4-11.4 @raider That's what you get. Load the rest.
+  -- c3 12.6: player@3.4 dale@4.2
+     14.1-16.8 @player Turn Dale over. Gently. Oh, no.
+== r_voice/turn/0 L22.6  -> 22.6
+  -- c0 0: toby@10.7
+     3.2-5.5 @player There. There! By the post!
+  -- c1 6.4: toby@2.8
+     7.9-10.9 @toby You came. I didn't think you'd come.
+  -- c2 13: player@5.3 dale@5.4 toby@5.5 irene@5.7 mara@6 walt@6.2
+     13.6-17.4 @irene Get them in. Shut the door, get them in!
+  -- c3 19.7: player@4.5 walt@4.6 mara@5.4 irene@5.5 dale@5.6 toby@5.8
+== g_tove L10.4  -> 26.4 
+  -- c0 0: tove@5.6
+  -- c1 3: tove@23.7
+     3.0-8.7 @tove You rotten, useless, stinking... Don't just sit there with your lights in my eyes!
+  -- c2 6.6: tove@5.6
+     9.1-10.6 @player Are you hurt?
+     11.0-18.3 @tove I'm Tove Halvorsen, and I'm embarrassed! Forty trucks I've pulled out of holes! Forty! An
+     18.7-21.0 @mara It's half under the ice.
+     21.4-25.6 @tove I can see that. That tire of yours is soft.
+== r_voice L17  -> 18.1 
+  -- c0 0: mara@8.2 irene@8.4 dale@8.6 player@9.2 walt@9.5
+     0.9-4.7 @player I didn't touch that. I didn't touch the radio.
+  -- c1 4.8: 
+     5.1-8.2 @gus Hello? Can anybody hear this? It's me.
+     8.6-9.7 @player That's Gus.
+  -- c2 9.4: player@4.5 walt@4.6 mara@5.4 irene@5.5 dale@5.6
+     10.1-17.3 @gus I can see a road. I think it's your road. Will you turn around? Please. I'm so cold.
+  -- c3 13.4: 
+== n_meeting/lamp/0 L19  -> 19.0
+  -- c0 0: hall3@3.1 hall2@3.2 hall1@3.8 player@4.2 hall4@4.2 walt@4.3 mara@4.4 dale@4.7
+     0.9-4.7 @clerk Put it out! They'll see that there's somebody home!
+     6.4-8.3 @player Who will? Who's knocking?
+  -- c1 7.4: hall3@3.1 player@3.6 hall2@3.6 walt@4.1 townswoman@4.5 mara@4.6
+     10.0-13.4 @townswoman We don't answer that. We never answered that.
+  -- c2 12.6: hall4@2.5 hall1@2.8 irene@3.6 dale@3.8 hall5@4.6 hall3@4.7 townsman@4.8 player@5.3
+     15.2-18.2 @walt How many of them are out there?
+== g_priya/take/0 L11.7  -> 28.7 
+  -- c0 0: priya@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+  -- c1 4.54: dale@4.1 priya@4.3 walt@5.1 player@5.3
+     6.5-9.6 @player Can you do that from in here?
+  -- c2 6.74: walt@3.1 player@3.3 priya@4.1 dale@4.1 mara@4.2
+     10.0-14.9 @priya I can tell you when to be scared. Go left. More left.
+     15.3-17.6 @irene Where did you walk from?
+     18.0-23.8 @priya A lodge. I closed the slope above it, and somebody took my rope down.
+     24.2-25.7 @player How many people?
+     26.1-27.9 @priya I'm still counting. Left.
+== n_strangers/share/1 L18 fade 17.3 -> 18.6 
+  -- c0 0: dale@6.6 woman@7.7 june@7.7 mara@8.2 irene@8.7 walt@10.2 player@11
+     0.9-3.2 @player Sit down. Give him this.
+     4.4-10.1 @mother I'm sorry. I want to say it now, in case I don't get to.
+  -- c1 5.2: woman@3.5 june@4 player@4.7 mara@5.5 walt@6.1 irene@7.1
+  -- c2 11.4: 
+     12.1-17.1 @vivian They've gone. So has a can of fuel. He's left his mitten.
+== n_strangers/share/0 L18 fade 17.3 -> 21.6 
+  -- c0 0: dale@6.6 woman@7.7 june@7.7 mara@8.2 irene@8.7 walt@10.2 player@11
+     0.9-3.2 @player Sit down. Give him this.
+     4.4-6.6 @mother Slowly, honey. Say thank you.
+  -- c1 5.2: woman@3.5 june@4 player@4.7 mara@5.5 walt@6.1 irene@7.1
+  -- c2 11.4: 
+     12.1-20.1 @walt They've gone. He's left his mitten on the hood. There's a road name written in it. That's
+== n_window/still/0 L22 fade 21.4 -> 25.6
+  -- c0 0: raider3@1.6 flareman@1.9
+     0.9-3.2 @player Shut your eyes. You're asleep.
+  -- c1 3.5: raider5@3.5 roadsoldier@8.1 flareman@8.2 raider1@8.2 raider2@8.8 raider4@9.1
+  -- c2 12.4: dale@4.8 irene@5.2 mara@5.6 raider3@11.6 raider5@12.8 raider4@14.1 raider2@14.9 roadsoldier@16.6
+     17.4-23.5 @vivian They've gone. Those are their hands, on the glass. They're all level with our heads.
+== r_kid/stop/0 L17  -> 18.6
+  -- c0 0: walt@4.3 roadkid@4.3 dale@4.9 player@5 irene@5.2 mara@5.5
+     0.9-4.3 @player Get in, quick. You're freezing. What's your name?
+  -- c1 4.4: player@1 walt@1 roadkid@1.7 mara@1.9 dale@1.9 irene@1.9
+     5.2-7.1 @kid How many are you?
+     8.0-10.7 @player Never mind that. Where's your mom?
+     11.6-13.1 @kid Is that everybody?
+     14.0-17.8 @mara She's asleep. She just went. Give me that blanket.
+== n_cell/listen/0 L13  -> 19.7 
+  -- c0 0: cellman@2.5 walt@3 player@3.4 mara@4.1 irene@4.7
+     0.9-10.9 @prisoner You didn't leave me to die in there. So here's something for you. There's men on the 
+  -- c1 3: cellman@1.4
+  -- c2 7.4: player@0.7
+     11.3-13.9 @player Is there a bridge on it?
+     14.3-18.9 @prisoner There's a bridge. I checked it. I check them all, now.
+== r_kid L16  -> 17.4 
+  -- c0 0: roadkid@2.6
+     0.9-3.6 @radio Do not stop for the child.
+     4.0-5.1 @player What child?
+  -- c1 5.4: 
+     5.5-9.3 @june There. By the mile marker. That's a little kid.
+  -- c2 9.6: roadkid@4.1
+     9.7-13.1 @radio Drive on. Do not stop for the child.
+     13.5-16.6 @kid Hey! Hey, wait! How many are you?
+== n_boxes/share/1 L16  -> 17.0 
+  -- c0 0: walt@3.3
+     0.9-3.6 @player Pass it round. It's only pie.
+  -- c1 3.6: player@1.5
+     4.0-6.2 @waitress Hon? That one wasn't yours.
+     6.6-10.4 @dale Where is she? That was right by my ear.
+  -- c2 7: dale@4.2 player@4.6 walt@6.2 mara@6.3 irene@7.5
+  -- c3 10: walt@4.6 mara@4.6 irene@5.7
+     10.8-16.2 @player The bag's gone. And the bag of cans that was next to it.
+== r_voice/turn/2 L20  -> 22.3
+  -- c0 0: 
+  -- c1 6.4: 
+     8.9-13.1 @player These are footprints. They come out as far as here.
+  -- c2 14.4: 
+     14.6-18.0 @player And then they stop. There's nothing after that.
+     18.5-20.8 @dale You drove right past me.
+== n_headlights/shoot/3 L22.2 fade 20.6 -> 22.2
+  -- c0 0: player@3 walt@5.4 mara@6.3 irene@7.7
+     1.2-4.6 @player The next one's not going in the air!
+  -- c1 2.7: raider1@5.8 raider2@6.4 raider4@7.2 raider3@7.3 raider5@7.7
+  -- c2 6.4: 
+     6.6-7.7 @mara Get down!
+  -- c3 9.6: player@4.7 raider1@10.5 raider2@11.3
+  -- c4 12.2: player@3
+     15.6-18.6 @player Why am I looking at the sky?
+== g_gus/trade/0 L13.5  -> 18.6 
+  -- c0 0: player@6.7 walt@6.7 gus@6.9 mara@7.6 irene@7.6 dale@7.7
+     0.9-8.2 @gus It's your fan belt. It was your fan belt. Now it's two feet of hose and a hinge.
+  -- c1 6.8: gus@5.8
+     8.6-13.2 @player There's soup in the bag. The lid's tight, you'll have to...
+     13.6-17.8 @gus Go on, go on. I've got the other seat yet.
+== g_emil/take/0 L14  -> 18.1 
+  -- c0 0: emil@6.3 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-3.6 @player You can count in the car.
+     4.0-9.7 @emil Would there be somebody to check me? I lose my place at the Miltons.
+  -- c1 6.8: walt@5.3
+  -- c2 9: walt@3.1 player@3.3 emil@4.1 dale@4.1 mara@4.2
+     10.1-11.6 @sam I'll check you.
+     12.0-17.3 @emil Then hold the plate. No, hold it lower. I can see it there.
+== g_emil/count/0 L13.5  -> 18.5 
+  -- c0 0: emil@6.6 walt@6.7 player@7.1 mara@7.6 irene@7.6 dale@7.7
+     0.9-3.2 @player Who was by the door?
+     3.6-7.0 @emil Oh. Oh, the Haskell girls. That's three. Thirty-four.
+  -- c1 6.8: emil@5.8
+     7.4-8.9 @player And behind them?
+     9.3-17.7 @emil Go on. I have it now, I think. I'll stay until I have them all. Take the cake. Please tak
+== g_holt L10.4  -> 24.3 
+  -- c0 0: holt@3.6
+  -- c1 3: holt@23.4
+     3.2-8.6 @holt Halt! Engine off! Is it just you? Is it just the one car?
+  -- c2 6.6: holt@5.6
+     9.0-10.5 @player It's just us.
+     10.9-17.4 @holt Corporal Holt. I thought you were them. They'll be back for the barrier. It's signed for.
+     17.8-20.8 @irene How long has he been standing there?
+     21.2-23.5 @holt Since they stepped over me.
+== n_midwife/medic/0 L13.8  -> 18.5 
+  -- c0 0: husband@3 walt@4.1
+     0.9-4.7 @mara Okay. I'm here. When I say push, not before.
+  -- c1 4.2: walt@2.2
+     5.1-7.4 @wife I'm going to kill him!
+     7.8-11.2 @mara You can do that after. Now. Now, push!
+  -- c2 8.6: walt@2.7 husband@3.2
+     11.6-14.7 @husband It's crying. Is that good? It's crying!
+     15.1-17.7 @mara That's the best noise there is.
+== n_meeting/answer/1 L18  -> 18.0 
+  -- c0 0: dale@0.9 irene@1.3 townsman@2 hall5@2.2
+     0.9-2.0 @clerk Marion Ware.
+     2.9-3.7 @conrad Here.
+     4.6-8.0 @player That's enough now. We're going. Conrad, come on.
+  -- c1 7: dale@0.9 player@1 irene@1.6 townsman@2 hall5@2.2
+     9.0-11.6 @townswoman There's nobody here called that, hon.
+     12.6-14.4 @player Conrad. Look at me.
+     15.4-16.5 @conrad All home.
+== n_window/still/2 L22 fade 21.4 -> 25.4
+  -- c0 0: raider3@1.6 flareman@1.9
+     0.9-2.8 @player You're asleep. Don't move.
+  -- c1 3.5: raider5@3.5 roadsoldier@8.1 flareman@8.2 raider1@8.2 raider2@8.8 raider4@9.1
+  -- c2 12.4: irene@4.8 mara@5.6 raider3@11.6 raider5@12.8 raider4@14.1 raider2@14.9 roadsoldier@16.6 flareman@17.9
+     17.4-20.4 @player I fell asleep. Agnes, are you... Agnes?
+     21.4-23.3 @player Somebody's folded the blankets.
+== n_meeting/slip/1 L22  -> 24.5 
+  -- c0 0: hall3@3.1 hall2@3.2 hall1@3.8 player@4.2 hall4@4.2 walt@4.3 mara@4.4 dale@4.7
+  -- c1 4.8: player@1.4 coat_dale@2.1 townsman@4.9 hall5@5.2 dale@6.7 hall3@6.8 hall2@6.9 hall1@7.1
+  -- c2 12: player@4.1 walt@4.2 mara@5.1 coat_dale@5.1 irene@5.2
+     12.2-14.9 @player Everybody in? Put the light on.
+  -- c3 17.4: coat_dale@1 mara@1.1 irene@1.1
+     17.8-19.7 @townswoman Are we all home?
+     20.7-23.0 @player Who are you? Where's Lucille?
+== g_gus L10.4  -> 24.3 
+  -- c0 0: gus@5.6
+  -- c1 3: gus@24.8
+     3.2-7.8 @player That snowcat's on fire. No. Somebody's lit a fire in it.
+  -- c2 6.6: gus@5.8
+     8.2-12.4 @gus It's only the seat! Gus Lindqvist. I'm quite all right!
+     12.8-14.3 @player You're soaked through.
+     14.7-23.5 @gus Yes, well. It was a boiler room, and then it was a lake. You've a knock in that engine, di
+== n_chair/talk/0 L13  -> 18.5 
+  -- c0 0: player@2.2
+     0.9-3.6 @player What happens if it isn't morning?
+     4.0-6.2 @sleeper I go looking for her.
+     6.6-11.2 @player Then I'll leave it. I'll sit here. Tell me about her.
+  -- c1 7: dale@2.3 mara@2.6 walt@2.9 player@3.5 sleeper@3.6
+     11.6-17.7 @sleeper She takes the chair away in the morning. That's the nicest part of the day.
+== g_lucille L10.4  -> 23.5 
+  -- c0 0: lucille@5.6
+  -- c1 3: 
+     3.2-9.3 @walt Somebody's in that car. No, she's in the next one. She's doing all of them.
+  -- c2 6.6: lucille@5.7
+     9.7-16.2 @lucille That one's empty. That one's empty. Yours is running, so I guess you're still using it
+     16.6-18.1 @player Whose are these?
+     18.5-22.7 @lucille Not mine. I'm Lucille, I just do the glove boxes.
+== r_walker/truth/0 L17.5 fade 16.9 -> 17.5 
+  -- c0 0: player@0.9 walker@1.7
+     0.9-3.2 @player There's just what you see.
+  -- c1 2.1: walker@5.5 player@7.7 walt@8.2 mara@8.5 irene@8.7 dale@9
+     3.6-5.8 @coat Good. That's a good number.
+     6.2-8.5 @player What's that you're putting down?
+  -- c2 8.2: walker@10.5
+     10.7-14.9 @vivian It's fuel. He's left us a full can. He's gone.
+== g_agnes/bag/0 L13.5  -> 17.8 
+  -- c0 0: player@6.5 walt@6.7 agnes@6.7 mara@7.6 irene@7.6 dale@7.7
+     0.9-4.3 @agnes That's private. That's private, that's not even mine!
+     4.7-7.0 @dale Give it back to her.
+  -- c1 6.8: agnes@5.8
+     7.4-11.2 @player There's morphine in here. There's enough for a ward.
+     11.6-17.0 @agnes I was putting it straight. I was going to put it all straight.
+== g_joss L10.4  -> 23.9 
+  -- c0 0: joss@3.6
+  -- c1 3: joss@23
+     3.2-8.2 @joss Hi! Hey! It's fine, I'm not alone. My brother's right behind me.
+  -- c2 6.6: joss@5.6
+     8.6-10.5 @player I don't see anybody.
+     10.9-14.3 @joss My sister. She's slow. She's got the map.
+     14.7-17.3 @player There's only one set of footprints.
+     17.7-23.1 @joss So you've got room, is what I'm hearing. I'm Joss. That part's true.
+== n_tooth L12  -> 18.9 
+  -- c0 0: irene@4.8 dale@4.9 mara@5.6 player@5.8 walt@6
+     0.9-6.6 @mara I can't stand it. I can't stand it anymore. It has to come out.
+  -- c1 4.4: walt@2.6
+     7.0-11.2 @player Open. Show me. How long has it been like that?
+  -- c2 8.4: irene@4.8 dale@4.9 mara@5.6 player@5.8 walt@6
+     11.6-15.1 @mara Since before the snow. I had an appointment.
+     15.5-18.1 @dale There are pliers under the seat.
+== r_voice/turn/3 L19  -> 20.3
+  -- c0 0: toby@10.7
+  -- c1 6.4: toby@3.7 player@4.1
+     6.8-9.5 @player Don't look. Stay in the car.
+     9.9-11.4 @vivian Is it Gus?
+     11.9-14.6 @player It was. They're frozen right through.
+  -- c2 13.6: player@2.8 toby@3.6
+     16.5-18.8 @gus Can you see me yet?
+== g_gus/take/0 L13.8  -> 17.0 
+  -- c0 0: gus@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-3.2 @player Come on. Leave the fire.
+     3.6-11.2 @gus I'll just put it out. You should never leave one going. There. Would you pop the hood for 
+  -- c1 6.56: 
+  -- c2 8.76: walt@3.1 player@3.3 gus@4.1 dale@4.1 mara@4.2
+     11.6-13.9 @toby You can't feel your fingers.
+     14.3-16.2 @gus They know the way.
+== n_boxes/eat/1 L17.5  -> 17.5
+  -- c0 0: walt@3.3
+     0.9-3.6 @player It's good. It's really good pie.
+  -- c1 3.4: player@1.5
+     6.1-9.9 @vivian My mom made it like this. Exactly like this.
+  -- c2 7.2: dale@4.2 player@4.6 walt@6.2 mara@6.3 irene@7.5
+  -- c3 11.2: 
+     12.5-16.7 @player The last one's still shut. Leave it on the wall.
+== x_kid/onward/0 L16  -> 16.0 
+  -- c0 0: player@6.5 walt@6.9 mara@7.3 irene@7.5 dale@7.7
+     0.9-3.2 @player We can't. It's nearly dark.
+     3.9-5.8 @dale She's a little kid.
+  -- c1 6: 
+     6.5-11.4 @player She got out by herself. She took the blanket. She wasn't scared.
+     12.2-15.2 @dale She didn't even tell us her name.
+== g_priya L10.4  -> 22.4 
+  -- c0 0: priya@3.6
+  -- c1 3: priya@23
+     3.2-8.9 @emil There's somebody walking in front of us. She's sticking a pole in the road.
+  -- c2 6.6: priya@5.7
+     9.3-12.0 @priya Seven. Eight. Stop! Stop the car!
+     12.4-14.3 @player I nearly hit you!
+     14.7-21.6 @priya You nearly went off the edge. I'm Priya, I'm patrol. The road's over here. It's under me
+== g_holt/squeeze/0 L17.4  -> 17.4 
+  -- c0 0: holt@8.5 dale@9.9 mara@10.1 walt@10.9 player@11
+     0.9-3.6 @player I'm making room. Take that end.
+     5.5-8.2 @holt You're throwing out food for me?
+     10.1-12.8 @player Is there something wrong with you?
+  -- c1 10.16: dale@7.7 holt@7.8 mara@7.9 walt@8.7 player@8.8
+  -- c2 12.36: walt@3.1 player@3.3 holt@4.1 dale@4.1 mara@4.2
+     14.7-16.6 @holt No, sir. Ma'am. No.
+== r_walker/lie/0 L17 fade 16.4 -> 18.3 
+  -- c0 0: player@0.9 walker@1.7
+     0.9-5.5 @player There's more of us. Just up the road. A lot more.
+     5.9-6.6 @coat No.
+  -- c1 6: walker@5.6
+     11.2-16.2 @toby He's put his hand on the glass. Why won't it come off?
+  -- c2 13: 
+== n_chair/open/0 L13  -> 17.0
+  -- c0 0: walt@2.3 player@2.6 sleeper@5.1
+     0.9-3.2 @player Who put you in there?
+     3.6-10.8 @sleeper My wife. I asked her to. I walk at night. I'd be out in the snow by now.
+  -- c1 6.6: mara@2.6 walt@3.1 player@4 sleeper@4.1
+     11.2-12.8 @player Where is she?
+     13.2-16.2 @sleeper She went for the doctor. On Tuesday.
+== x_kid L17  -> 17.0 
+  -- c0 0: walt@9.2 dale@9.5 player@10.9 mara@12 irene@12.3
+     0.9-4.7 @player Everybody back in. That's all the gas they had.
+  -- c1 5.2: 
+     6.4-7.9 @dale Where's the kid?
+  -- c2 9.4: walt@3.3 player@3.4 mara@4.4
+     9.6-11.1 @player She was asleep.
+     12.8-16.2 @dale Well, she's not now. She's taken the blanket.
+== x_kid/search/2 L17  -> 17.0
+  -- c0 0: mara@6.1 walt@6.4 irene@7.5 player@8.1
+     0.9-3.9 @player I didn't find her. Is everybody back?
+     5.8-8.8 @dale You sent Mara round by the trees.
+  -- c1 9.4: 
+     10.6-13.7 @player That was half an hour ago. Mara!
+     15.5-16.2 @player Mara!
+== x_kid/search/1 L15  -> 15.2 
+  -- c0 0: player@5 irene@10.8 walt@11.2
+     1.8-6.4 @player Kid! Hey! Oh. Oh, no. The ice. I'm in the water!
+  -- c1 5: walt@3.2 player@3.5
+     6.8-10.6 @mara It's only the ditch. Climb! Give me your hand!
+     11.0-14.4 @player My boot's full. I can't feel my foot.
+== g_tove/take/0 L12.2  -> 17.4 
+  -- c0 0: tove@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-2.8 @player It's gone. Get in.
+     3.2-11.2 @tove Don't you tell me it's gone. It was a good truck. Shove over, I want to look at that tire
+  -- c1 5: walt@5.4
+  -- c2 7.2: walt@3.1 player@3.3 tove@4.1 dale@4.1 mara@4.2
+     11.6-12.8 @mara You're bleeding.
+     13.2-16.6 @tove Not much. Not as much as the truck.
+== n_boxes/out/0 L16  -> 16.0
+  -- c0 0: irene@3.4 mara@4 walt@5.9 dale@5.9 player@8.2
+     0.9-3.6 @player There. That's yours. Whoever you are.
+  -- c1 6.1: irene@3.4 mara@4 walt@5.9 dale@5.9 player@8.2
+     6.5-13.0 @player It's light. The box is empty. And there's a can of gas stood next to it.
+     13.7-15.2 @priya There's no footprints.
+== n_headlights/shoot/0 L19.4 fade 18.8 -> 19.4
+  -- c0 0: player@3 walt@5.4 mara@6.3 irene@7.7
+     1.2-4.6 @player The next one's not going in the air!
+  -- c1 3.5: player@3.1 raider4@10.2 raider3@10.3 raider1@10.6 raider2@11 raider5@11
+     5.8-9.6 @raider Not worth it. Back in the truck, come on.
+  -- c2 10.4: player@3.6 walt@5.8 mara@6.3 irene@7.8
+  -- c3 12.4: player@4.2
+== n_window L17 fade 16.6 -> 17.0 
+  -- c0 0: player@0.7 raider3@1.2 flareman@1.6 raider1@2.2
+     0.9-2.8 @player Why's it so dark?
+  -- c1 4.6: raider3@6.4 flareman@6.8 player@7.2 raider5@7.2 raider1@7.3 mara@7.8 walt@8 irene@8.1
+     5.5-9.3 @mara Don't sit up. There's men all round the car.
+  -- c2 9: raider3@1.6 flareman@1.9
+     12.0-15.8 @player Six of them. What's he doing to the glass?
+  -- c3 13.8: roadsoldier@5.1 raider1@5.6 flareman@6.2 mara@6.3 irene@6.5 dale@6.8 raider3@6.8 player@7.1
+== r_diner/warm/0 L15.5  -> 15.5 
+  -- c0 0: player@1.7 waitress@1.9 mara@2.3 walt@3.1 dale@3.1 irene@4.3
+     0.9-3.9 @waitress There's no hurry. There's never any hurry.
+     4.9-7.1 @player My hands have stopped hurting.
+  -- c1 6.8: walt@1.9
+     8.1-10.0 @irene What time is it?
+  -- c2 10.2: cook@3.8
+     10.9-14.7 @player That clock said ten past when we came in.
+== n_dog L12  -> 17.4 
+  -- c0 0: irene@4.6 dale@4.7 mara@5.4 player@5.6 walt@5.8 dogman@8.9
+     0.9-3.6 @dogman Evening. Have you seen a dog?
+     4.0-5.8 @player What kind of dog?
+  -- c1 4.6: dogman@2.9
+     6.2-7.8 @dogman About your size.
+     8.2-10.0 @toby That's a big dog.
+  -- c2 8.4: irene@4.6 dale@4.7 mara@5.4 player@5.6 walt@5.8 dogman@8.2
+     10.4-16.6 @dogman He doesn't like to be looked at. If he comes, I'd look at the fire.
+== n_cell/listen/1 L13  -> 15.5 
+  -- c0 0: cellman@1.7 walt@3 player@3.6 dale@4.9
+     0.9-7.4 @prisoner I could see your lights go, from that window. I watched them all the way out.
+  -- c1 4.2: cellman@1.6
+  -- c2 7.4: player@0.3 cellman@5.7
+     7.8-9.7 @player What do you want?
+     10.1-14.7 @prisoner Half. I'm being fair. I could've come when you were asleep.
+== n_buried L12  -> 17.4 
+  -- c0 0: 
+     0.9-2.8 @june The door won't open.
+     3.2-5.1 @player Try the other one.
+  -- c1 4.4: walt@1 player@1.1 mara@2 dale@2 irene@2
+     5.5-13.5 @june That is the other one. I only shut my eyes for a minute. It's white. It's white on every 
+  -- c2 8.4: walt@1 player@1.1 mara@2 dale@2 irene@2
+     13.9-16.6 @player How long have we been under?
+== n_boxes/out/1 L16  -> 16.0
+  -- c0 0: irene@3.4 mara@4 walt@5.9 dale@5.9 player@8.2
+     0.9-3.6 @player There. That's yours. Whoever you are.
+  -- c1 6.1: irene@3.5 mara@4.1 dale@6.1 player@8.3
+     6.5-11.1 @conrad It's still there. It's still shut. There's prints all round it.
+     12.3-14.9 @player Somebody walked round it all night.
+== n_above/knock/0 L12.5  -> 16.2
+  -- c0 0: dale@2.6 walt@3.3 mara@3.4 player@3.8 irene@4
+     0.9-2.8 @player Hey! Who's up there?
+     3.2-11.2 @roofer Is that somebody? Oh, thank God. Is that somebody? I came up to fix the stovepipe, and 
+  -- c1 5.2: roofer@1.7 walt@2.9 irene@3.3
+  -- c2 8.7: player@3.1 roofer@3.1 dale@3.5 mara@3.6 walt@4.3 irene@4.7
+     11.6-13.1 @player When was that?
+     13.5-15.4 @roofer What day is it?
+== g_joss/truth/1 L11.7  -> 17.0 
+  -- c0 0: joss@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-8.2 @joss I walked across a lake. There was a truck on it with the lights on. Then there wasn't.
+  -- c1 4.47: dale@4.2 joss@4.3 walt@5.1 player@5.4
+  -- c2 6.67: walt@3.1 player@3.3 joss@4.1 dale@4.1 mara@4.2
+     8.6-10.8 @player Hold these. I'm making room.
+     11.2-12.8 @joss That one's true.
+     13.2-16.2 @player I know. That's why I'm making room.
+== n_window/crack/0 L14 fade 13.4 -> 15.9 
+  -- c0 0: raider3@1.6
+     0.9-2.8 @player What do you want?
+     3.2-6.2 @face Is it still in there with you?
+  -- c1 6.3: player@0.7 irene@1.5 mara@1.6 dale@1.6
+     7.2-9.5 @player Is what still in here?
+  -- c2 9.6: 
+     9.9-14.5 @conrad There's nothing. It's blankets. It's only blankets. Where did they go?
+  -- c3 11.8: player@6.4 walt@7 mara@7.3 irene@7.5 dale@7.7
+== n_awake L12  -> 16.2 
+  -- c0 0: irene@3.9 mara@5 dale@5.1 walt@5.7 player@6
+     0.9-2.0 @gus You awake?
+     2.4-3.9 @player I am now.
+     4.3-15.4 @gus Can I ask you something? If it had been the other way around. If I'd been the one with the
+  -- c1 4.8: player@2.3 walt@2.3
+== n_meeting/answer/0 L17  -> 17.0 
+  -- c0 0: clerk@4.3
+     0.9-2.0 @clerk Thomas Ware.
+  -- c1 3.6: player@1.2 walt@1.6 mara@2.1 townswoman@2.2
+     4.2-5.0 @player Here.
+     7.1-8.3 @townswoman All home.
+  -- c2 8.6: hall3@3 hall2@3.4 player@3.9 walt@4.2 mara@4.6 townswoman@5
+     10.5-16.2 @emil They've written that down. It's the same handwriting. All the way up the page.
+== g_holt/fuel/0 L13.5  -> 14.7 
+  -- c0 0: player@6.7 walt@6.7 holt@6.9 mara@7.6 irene@7.6 dale@7.7
+     0.9-4.7 @holt There's a can under the tarp. It's signed for.
+     5.1-7.0 @player I'll sign for it.
+  -- c1 6.8: holt@5.8
+     7.4-13.9 @holt If you pass them. If you see trucks. Would you say I'm still at the barrier?
+== n_trees L12  -> 17.0 
+  -- c0 0: irene@3.3 mara@4.2 player@4.6 walt@4.7
+     0.9-3.9 @agnes What was that? Was that a shot?
+  -- c1 4.2: irene@4.8 dale@4.9 mara@5.6 player@5.8 walt@6
+     4.3-8.5 @player It's only the trees. The sap freezes, and they split.
+  -- c2 8.4: dale@3.2 mara@4.1 player@4.2 walt@4.4
+     8.9-11.2 @agnes That's two. That's two more.
+     11.6-13.5 @player It's only the trees.
+     13.9-16.2 @agnes Trees don't stop to reload.
+== g_agnes/squeeze/0 L14.1  -> 14.3 
+  -- c0 0: agnes@6.3 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-3.9 @player One minute, ma'am. I'm just making room.
+     4.3-7.4 @agnes You don't throw food off a bus.
+  -- c1 6.92: walt@5.4
+     7.8-10.1 @player It's a very full bus.
+  -- c2 9.12: walt@3.1 player@3.3 agnes@4.1 dale@4.1 mara@4.2
+     10.5-13.5 @agnes Then you'll want something for your head.
+== g_priya/follow/0 L13  -> 15.5 
+  -- c0 0: priya@4.4 walt@9.9 player@10.2 dale@10.9 irene@11 mara@11.1
+     0.9-5.9 @priya There. You've got a rail on both sides from here. That's road.
+     6.3-9.3 @player I don't have a seat. I'm sorry.
+  -- c1 7: priya@6.4
+     9.7-14.7 @priya I can count. Go. I've got to do the next bit anyway.
+== n_meeting/slip/0 L17  -> 17.0
+  -- c0 0: hall3@3.1 hall2@3.2 hall1@3.8 player@4.2 hall4@4.2 walt@4.3 mara@4.4 dale@4.7
+     0.9-5.1 @player Get up. We're going. One, two... Why's everybody gone quiet?
+  -- c1 4.8: townswoman@4.6 townsman@4.9 hall5@5.2 hall3@6.8 hall2@6.9 hall1@7.1 hall4@7.2 clerk@9.3
+     8.4-10.6 @townsman Good night, Thomas. Sleep well!
+     13.9-16.2 @player Don't answer him. Keep walking.
+== n_headlights L17 fade 16.6 -> 17.9 
+  -- c0 0: walt@3 player@4.7 dale@6.1
+     0.9-3.9 @player Engines. Two of them. They're turning in.
+  -- c1 6.6: dale@6.3 player@6.4 mara@8 walt@8.2 irene@9.6
+  -- c2 10.3: raider3@7.6 raider1@8 raider2@10.6 raider4@11.8
+     11.0-14.0 @mara Doors. That's four of them. No, five.
+  -- c3 13.6: player@4.4 dale@7.3 raider3@9.9 raider1@10.5 raider2@11.3 raider5@11.6
+     14.4-16.7 @raider Morning, all! Don't get up.
+== n_keys L12  -> 16.2 
+  -- c0 0: player@3.1 walt@3.1 mara@4 dale@4 irene@4
+     0.9-7.0 @player Where are the keys? I hung them on the mirror. Who moved the car keys?
+  -- c1 4.4: player@3.3 walt@3.8 mara@4 irene@4.3 dale@4.5
+     7.4-8.9 @vivian You had them.
+  -- c2 8: player@3.1 walt@3.1 mara@4 dale@4 irene@4
+     9.3-11.6 @player I had them at midnight.
+     12.0-15.4 @dale Nobody's been here. There's no tracks but ours.
+== g_gus/squeeze/0 L13.8  -> 13.9 
+  -- c0 0: gus@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-4.3 @player Half of this can stay here. Get in.
+     4.7-9.3 @gus Oh, now, I don't need all that room. I'll fold up.
+  -- c1 6.56: 
+  -- c2 8.76: walt@3.1 player@3.3 gus@4.1 dale@4.1 mara@4.2
+     9.7-13.1 @player Get in, before I start reading the labels.
+== g_agnes L10.4  -> 22.9 
+  -- c0 0: agnes@5.6
+  -- c1 3: agnes@23.7
+     5.7-8.0 @agnes Is this the number nine?
+  -- c2 6.6: agnes@5.1
+     8.4-10.6 @player Ma'am, there aren't any buses.
+     11.0-16.4 @agnes There's a timetable, dear. Agnes Bello, for the coast. I've been very patient.
+     16.8-19.8 @vivian Is it me, or does she clink?
+     20.2-22.1 @agnes That's only my handbag.
+== n_ringing/go/0 L16  -> 18.7
+  -- c0 0: player@3.2
+  -- c1 3.4: 
+  -- c2 5.8: player@2.2
+     6.3-10.1 @operator Your party is on the line. Go ahead, please.
+     10.6-11.3 @player Hello?
+  -- c3 12.2: player@10.9 walt@16.6 mara@17.2 dale@18 irene@18.2
+     12.6-17.2 @operator He says never mind. He says he can see you now.
+== n_keys/search/0 L11  -> 17.0 
+  -- c0 0: player@2.9 dale@3.5 walt@3.8 mara@5 irene@5.8
+     0.9-3.2 @player Pockets. All of you. Now.
+     3.6-5.8 @mara Mine first? Why mine first?
+  -- c1 4.8: walt@2.9 player@3.5 mara@3.7 dale@5.1
+     6.2-7.8 @player Because you're closest.
+  -- c2 7.8: walt@1.4 mara@2.5 irene@3.4
+     8.2-16.2 @mara They're here. All right? They're here. I wanted one night when I knew you'd still be here
+== n_ellen/share/0 L13  -> 19.3 
+  -- c0 0: cellarwoman@2.1 player@2.4 cellarman@2.7
+     0.9-4.7 @cellar You see? People are good. He never believed it.
+  -- c1 3.8: cellarman@2.1 cellarwoman@2.6
+  -- c2 8.2: 
+     8.6-13.2 @joss He didn't drink it. He just held it till it froze.
+     13.6-15.9 @player Did you see his face?
+     16.3-17.8 @joss No. Did you?
+== x_kid/search/0 L15  -> 15.0
+  -- c0 0: walt@5.3 mara@8.2 player@10.1 dale@11.4 irene@12.4
+     0.9-2.4 @player Kid! Hey! Kid!
+     3.9-8.5 @mara Her prints go out to the road. Then there's tire marks.
+  -- c1 5.2: player@5.2
+     10.0-14.2 @player Somebody's picked her up. That's good. That's good, isn't it?
+== n_midwife L10.5  -> 17.4 
+  -- c0 0: 
+     0.9-7.8 @husband Is anybody a doctor? Please. My wife's in the truck. It's coming now. It's coming righ
+  -- c1 4.6: player@1.9 husband@4.8
+     8.2-9.3 @player What is?
+     9.7-10.8 @husband The baby!
+     11.2-16.6 @wife Tell them to bring a light! And tell them to shut that door!
+== n_ellen L12  -> 15.5 
+  -- c0 0: irene@4.6 dale@4.7 mara@5.4 player@5.6 walt@5.8 cellarwoman@7.7 cellarman@7.9
+     0.9-7.8 @cellar There you are! I told him you were kind. This is them, dear. These are the ones.
+  -- c1 4.4: cellarwoman@2.1 cellarman@2.3
+     8.2-10.1 @player Who's that with you?
+  -- c2 8.4: irene@4.6 dale@4.7 mara@5.4 player@5.6 walt@5.8 cellarwoman@7.7 cellarman@7.9
+     10.5-14.7 @cellar My husband. He's not saying much. He's had a shock.
+== n_boxes L13  -> 15.1 
+  -- c0 0: dale@4.2 player@4.6 walt@6.2 mara@6.3 irene@7.5
+     0.9-3.9 @player What did she put in the bag?
+     4.3-8.9 @tove Pie. A box each. She's written our names on the lids.
+  -- c1 5.2: walt@3.7 irene@5.3
+     9.3-12.0 @player Did anybody tell her our names?
+  -- c2 9.4: dale@4.2 player@4.6 walt@6.2 mara@6.3 irene@7.5
+     12.4-14.3 @player This one says Mara.
+== r_ice/cross/0 L14 fade 13.6 -> 14.0
+  -- c0 0: walt@14.7 player@15 dale@15.6 irene@15.7 mara@15.9
+     0.9-7.4 @player Windows down. Belts off. If it goes, you get out and you don't wait for anybody.
+  -- c1 4: player@4 walt@4.3 mara@5 irene@5.1 dale@5.2
+  -- c2 6.9: dale@24.6 irene@24.6 mara@24.7
+     7.8-9.7 @june What was that noise?
+     10.1-12.8 @player Gravel. That's gravel! That's the shore!
+  -- c3 10.4: walt@4.1 player@4.6 dale@5 irene@5.2 mara@5.4
+== g_joss/take/0 L11.7  -> 15.8 
+  -- c0 0: joss@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-3.2 @player Get in. Both of you.
+     3.6-6.2 @joss Ha. Okay. So it's just me.
+  -- c1 4.47: dale@4.2 joss@4.3 walt@5.1 player@5.4
+     6.6-7.8 @player I know.
+  -- c2 6.67: walt@3.1 player@3.3 joss@4.1 dale@4.1 mara@4.2
+     8.2-15.0 @joss I brought sandwiches. They're not mine. It's a long story, and I haven't made it up yet.
+== n_window/crack/1 L14 fade 13.4 -> 14.1
+  -- c0 0: raider3@1.6
+     0.9-2.8 @player What do you want?
+     3.2-4.7 @face Your collar's crooked.
+     5.1-7.8 @player Let go! Get the window up!
+  -- c1 6.3: player@0.7 irene@1.5 mara@1.6 dale@1.6
+     8.2-12.7 @walt That's blood. Look at the handle. That's a lot of blood.
+  -- c2 9.6: 
+  -- c3 11.8: player@6.4 walt@7 mara@7.3 irene@7.5 dale@7.7
+== n_window/still/1 L15 fade 14.4 -> 20.1
+  -- c0 0: player@0.9 mara@1.7 dale@1.7 irene@1.7 raider1@2.3 roadsoldier@3.7
+     0.9-2.8 @player You're asleep. Don't move.
+     4.0-5.9 @face Careful. Don't wake them.
+  -- c1 4.4: raider1@4.1 roadsoldier@4.9 mara@5.8 flareman@5.8 irene@6.1 dale@6.3 player@6.6 walt@7.1
+  -- c2 11: raider1@5.4 roadsoldier@6
+     13.0-18.7 @player They've had the food out of the back. They shut the door after them.
+== r_diner/count/0 L15  -> 15.0 
+  -- c0 0: player@3.5 waitress@3.8 mara@4 walt@4.9 dale@5 irene@6.2
+     0.9-2.8 @player Just what you see.
+     4.1-6.0 @waitress That's what everybody says.
+  -- c1 5.2: walt@2 mara@2
+     7.2-10.3 @toby She's put out one plate too many.
+  -- c2 8.8: walt@2 player@2.3 mara@2.7 local3@5.6
+     11.5-14.2 @waitress Eat up, hon. It's no trouble.
+== r_walker/drive/1 L16.9 fade 16.3 -> 16.9 
+  -- c0 0: walker@4 player@4.5 walt@5.1 mara@5.3 irene@5.6 dale@5.8
+     0.9-3.2 @player Come on. Come on, grip.
+     3.6-4.7 @coat No hurry.
+     5.2-7.5 @toby His hand's on the roof.
+     8.0-9.9 @coat There. Off you go.
+  -- c1 12.5: walker@12.4
+== g_agnes/take/0 L14.1  -> 14.1 
+  -- c0 0: agnes@6.3 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-3.2 @player This is the number nine.
+     3.9-5.0 @agnes You're late.
+     5.7-7.2 @player It's the snow.
+  -- c1 6.92: walt@5.4
+     8.0-13.3 @agnes It's always the snow. Here. You look like a person with a headache.
+  -- c2 9.12: walt@3.1 player@3.3 agnes@4.1 dale@4.1 mara@4.2
+== n_boxes/eat/0 L15  -> 15.0 
+  -- c0 0: walt@3.3
+     0.9-3.6 @player It's good. It's really good pie.
+  -- c1 3.4: player@1.5
+     4.3-7.0 @toby Listen. Don't look round. Somebody's eating.
+  -- c2 7.2: dale@4.2 player@4.6 walt@6.2 mara@6.3 irene@7.5
+     7.8-12.0 @player It's the last box. It's empty. They've folded the napkin.
+  -- c3 10.4: walt@3.3
+== n_chair L13.5  -> 13.5 
+  -- c0 0: walt@2.3 player@2.9 irene@3.6
+     0.9-3.9 @sam There's a chair under that door handle.
+     4.3-5.1 @player So?
+  -- c1 4.6: 
+     5.5-7.4 @sam It's on this side.
+     7.8-12.7 @sleeper Is it morning? You can take the chair away when it's morning.
+  -- c2 7.8: player@2 walt@2 dale@2.8 mara@2.9
+  -- c3 10.4: walt@2.3 player@2.9 irene@3.6
+== n_ellen/share/1 L13  -> 13.6
+  -- c0 0: cellarwoman@2.2 cellarman@2.4
+     0.9-7.4 @cellar We won't stay. We've got the whole road to do. Here, he carried these for you.
+  -- c1 4: irene@4.6 dale@4.7 mara@5.4 walt@5.8 player@6.7 cellarwoman@9.3 cellarman@9.8
+     7.8-8.5 @player Blankets.
+  -- c2 8.6: walt@1.2 player@2.4 cellarwoman@7.5
+     8.9-12.8 @cellar You looked cold. He noticed. He's good like that.
+== g_lucille/take/0 L11.7  -> 15.1 
+  -- c0 0: lucille@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-3.9 @player There's a seat. What's in the bag?
+     4.3-10.1 @lucille Peaches. Batteries. Somebody's good gloves. And those are mine, those stay in my pocke
+  -- c1 4.48: dale@4.2 lucille@4.3 walt@5.1 player@5.4
+  -- c2 6.68: walt@3.1 player@3.3 lucille@4.1 dale@4.1 mara@4.2
+     10.5-12.0 @player What are they?
+     12.4-14.3 @lucille They're for my back.
+== n_birthday/share/0 L12  -> 14.7 
+  -- c0 0: walt@1.6 player@2.1 dale@3.7
+     0.9-4.3 @player Crackers, jam, and a match. Make a wish.
+  -- c1 3.6: walt@1
+     4.7-7.8 @irene I'm not telling you what it is.
+  -- c2 6.2: walt@1.3
+     8.2-10.1 @player It's a warm bed.
+     10.5-13.9 @irene It was going to be a warm bed.
+== n_awake/listen/0 L12  -> 14.7 
+  -- c0 0: dale@5 mara@5.8 player@5.9 walt@6
+     0.9-3.9 @player That's not what you wanted to ask.
+     4.3-10.5 @gus No. I wanted to ask if you're scared. And I wanted you to say yes.
+  -- c1 5.2: player@2.6 walt@2.6
+     10.9-11.6 @player Yes.
+     12.0-13.9 @gus Good. Me too. Okay.
+== n_dog/help/0 L12  -> 14.7 
+  -- c0 0: walt@2.6 player@6.2 dogman@7
+     0.9-3.2 @player Here, boy! What's his name?
+  -- c1 3.5: dogman@1.6
+     3.6-5.1 @dogman He knows it.
+     5.5-9.7 @player There! That's a dog. That's just a dog. He's enormous.
+  -- c2 8.8: player@3.3 walt@3.3 mara@4.2 irene@5.2
+     10.1-13.9 @dogman There you are. Say thank you to the people.
+== n_keys/ask/0 L11  -> 15.1 
+  -- c0 0: player@2.5 walt@4.1 dale@4.6 mara@5.3 irene@6.3
+     0.9-6.6 @player I'm going to turn round and count to twenty. That's all. I won't ask.
+  -- c1 5.2: irene@3.4
+     7.0-9.3 @player Seventeen. Eighteen. There. Thank you.
+  -- c2 7.6: player@3.1 dale@3.8 walt@5 mara@5.4 irene@6.3
+     9.7-14.3 @sam I just wanted to be sure you couldn't go without us.
+== g_joss/truth/0 L11.7  -> 14.7 
+  -- c0 0: joss@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-8.2 @joss I walked across a lake. There was a truck on it with the lights on. Then there wasn't.
+  -- c1 4.47: dale@4.2 joss@4.3 walt@5.1 player@5.4
+  -- c2 6.67: walt@3.1 player@3.3 joss@4.1 dale@4.1 mara@4.2
+     8.6-9.7 @player Get in.
+     10.1-11.6 @joss That one's true.
+     12.0-13.9 @player I know. Get in.
+== g_emil/squeeze/0 L14  -> 14.0 
+  -- c0 0: emil@6.3 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-3.9 @player I'm making room. Give me a minute.
+     4.9-6.8 @emil You're throwing away bread.
+  -- c1 6.8: walt@5.3
+     7.7-9.6 @player It's only cans, Father.
+  -- c2 9: walt@3.1 player@3.3 emil@4.1 dale@4.1 mara@4.2
+     10.5-13.2 @emil Yes. I know what it is.
+== n_cell L12  -> 16.6 
+  -- c0 0: irene@4.6 dale@4.7 mara@5.4 player@5.6 walt@5.8 cellman@7.8
+     0.9-5.9 @prisoner Don't get up. I walked a long way to find this car.
+  -- c1 4.4: cellman@2.4
+     6.3-8.9 @player You're the man from the cell.
+  -- c2 8.4: irene@4.6 dale@4.7 mara@5.4 player@5.6 walt@5.8 cellman@7.8
+     9.3-15.8 @prisoner You read what I did, and you opened the door anyway. I've been thinking about that.
+== n_window/horn/1 L16 fade 15.4 -> 16.0 
+  -- c0 0: raider5@5 raider3@6.4 player@6.9 flareman@7.1 walt@7.2 raider4@7.6 mara@7.8 raider1@7.8
+     0.9-2.4 @player Move! Get away!
+  -- c1 1.9: raider3@1.6 flareman@1.9
+  -- c2 4.6: flareman@7.2 raider1@7.8 raider2@8.4 raider4@8.6 roadsoldier@8.9
+     5.5-7.3 @dale They're not even blinking.
+     10.4-14.6 @player They're going. Why did they wait for me to stop?
+== n_strangers L13.5 fade 13.1 -> 13.5 
+  -- c0 0: dale@5.3 woman@14.3 june@14.5
+     0.9-6.3 @mother I'm not asking for the car. Just the warm. Just till it's light.
+     7.0-8.9 @player Is that your boy?
+  -- c1 8.3: dale@7.4 woman@7.8 june@7.8 mara@8.1 irene@8.6 walt@10.2 player@11
+     9.6-12.3 @mother He's heavier than he looks. Please.
+== r_voice/off/0 L15  -> 15.0 
+  -- c0 0: 
+     0.9-5.5 @irene I know you can hear me. I can hear your engine.
+  -- c1 6.8: player@4.5 walt@4.6 mara@5.4 irene@5.5 dale@5.6
+     7.2-9.1 @player That's enough. It's off.
+  -- c2 10.8: mara@14.2 irene@14.2 dale@14.3 player@15.1 walt@15.2
+     11.8-14.1 @player It's off. It's off now.
+== r_diner/count/1 L13.5  -> 13.5 
+  -- c0 0: player@1.9 waitress@2 mara@2.4 walt@3.2 dale@3.2 irene@4.3
+     0.9-2.8 @player Just what you see.
+     3.4-6.1 @waitress And the one in the car?
+  -- c1 5.6: 
+     6.7-9.0 @player There's nobody in the car.
+     9.7-12.7 @waitress Well, I'll box one up. In case.
+== r_kid/feed/0 L15  -> 15.0 
+  -- c0 0: roadkid@3.7 dale@4.7 irene@5 mara@5.3 walt@5.4 player@6
+     0.9-5.1 @player It's right there. Put the blanket round you. I'm sorry.
+  -- c1 6.8: roadkid@16.4
+     7.6-9.1 @kid Aren't you stopping?
+     11.5-14.2 @june Somebody will. Somebody'll stop for her.
+== r_diner/warm/2 L11.5  -> 14.7 
+  -- c0 0: player@3.5 dale@3.7 mara@4 walt@4.9 irene@5
+     0.9-2.4 @sam Up. Everybody. Coats.
+     2.8-4.7 @player Give it five minutes.
+  -- c1 4.6: regular@3.5
+     5.1-10.4 @sam You said that an hour ago. Look at your coffee. It's still full.
+  -- c2 7.2: player@1.3 dale@1.8 local2@3.3 regular@4 waitress@4.9 cook@6.7
+     10.8-13.9 @player I've drunk that. I've drunk that twice.
+== n_keys/ask/1 L11  -> 14.7 
+  -- c0 0: player@2.5 walt@4.6 dale@4.6 mara@5.3 irene@6.3
+     0.9-4.7 @player I'm going to turn round and count to twenty.
+  -- c1 4.6: player@2.4 walt@2.6 dale@4.8
+     5.1-7.0 @player Twenty. Where are they?
+     7.4-13.9 @toby You'd have left. I saw you behind the wheel last night. You had it in gear.
+  -- c2 7.8: walt@1.5 dale@3.6
+== n_chimney L12  -> 13.9 
+  -- c0 0: dale@2.8 walt@3.6 irene@3.8 mara@4.6 player@4.9
+     0.9-3.9 @dale It's smoking. It's all coming back in.
+     4.3-8.9 @player Something's in the pipe. It was drawing fine an hour ago.
+  -- c1 4.4: player@1.8
+  -- c2 8: 
+     9.3-13.1 @dale How does something get in there in an hour?
+== g_lucille/squeeze/0 L11.7  -> 14.3 
+  -- c0 0: lucille@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-4.3 @player Give me a hand. This has to go.
+  -- c1 4.48: dale@4.2 lucille@4.3 walt@5.1 player@5.4
+     4.7-8.9 @lucille You're going to leave that? In the road? Good cans?
+  -- c2 6.68: walt@3.1 player@3.3 lucille@4.1 dale@4.1 mara@4.2
+     9.3-11.2 @player It's that or you.
+     11.6-13.5 @lucille I'd have left me.
+== g_sam/squeeze/0 L12.8  -> 12.8 
+  -- c0 0: dale@5.2 mara@5.5 sam@5.7 walt@5.7 player@6.4
+     0.9-3.6 @player Hold the door. I'm making room.
+     4.0-8.9 @sam Is that your water? Don't do that. I'm not allowed much water.
+  -- c1 5.6: walt@5.4
+  -- c2 7.8: walt@3.1 player@3.3 sam@4.1 dale@4.1 mara@4.2
+     9.3-12.0 @player Then you'll be cheap to feed.
+== n_tooth/pull/0 L11  -> 14.7
+  -- c0 0: walt@1.3 player@1.9 mara@3.1 dale@3.6
+     0.9-5.1 @player Look up. Don't look at my hands. On three. One...
+  -- c1 4.4: 
+     5.5-7.0 @priya You said three!
+  -- c2 6.6: walt@2.5
+     7.4-10.4 @player I lied. There. Look, there it is.
+     10.8-13.9 @priya Oh. Oh, that's... It's stopped. It's stopped!
+== g_tove/pull/0 L14  -> 14.0 
+  -- c0 0: tove@4.1
+     0.9-4.3 @tove Slow! Slow! Now! Now, now, now, keep going!
+     6.1-7.2 @player It's coming!
+  -- c1 7: walt@14.1 player@14.3 dale@15.1 mara@15.2 irene@15.2
+     9.0-13.2 @tove Forty-one! That's forty-one! Hold your can out, I'll fill it.
+== r_kid/pass/0 L15  -> 15.0 
+  -- c0 0: roadkid@7.2
+     0.9-4.7 @walt You're not slowing down. Why aren't you slowing down?
+  -- c1 6.2: roadkid@5.8
+     6.5-8.0 @player You heard it.
+     9.8-11.3 @walt It's a kid!
+     13.1-14.2 @radio Thank you.
+== g_lucille/trade/0 L13.5  -> 13.5 
+  -- c0 0: player@6.7 walt@6.7 lucille@6.9 mara@7.6 irene@7.6 dale@7.7
+     0.9-6.3 @lucille Two jugs. Okay. That's corn, that's corn, and that one lost its label.
+  -- c1 6.8: lucille@5.8
+     7.6-9.5 @player Where will you sleep?
+     10.8-12.7 @lucille I've got eleven cars.
+== n_cell/fire/0 L13  -> 13.0 
+  -- c0 0: dale@2.9 irene@4.9 cellman@5 mara@5.8 player@6.2 walt@6.3
+     0.9-6.6 @prisoner I had a wife who'd sit like that. With her boots nearly in it.
+  -- c1 3.4: cellman@2.7
+  -- c2 7.4: dale@1.6 walt@4.6 player@5.1
+     8.4-12.2 @walt He's gone. He's put wood on, and he's gone.
+== n_otherfire L12  -> 13.2 
+  -- c0 0: irene@4.3 dale@4.5 mara@5.2 player@5.5 walt@5.6
+     0.9-4.3 @mara There's another fire. Up there, on the ridge.
+  -- c1 4.6: 
+     4.7-5.8 @player How many?
+     6.2-12.4 @mara Same as us. Exactly the same as us. I waved. One of them waved back.
+  -- c2 8.8: irene@4.3 dale@4.5 mara@5.2 player@5.5 walt@5.6
+== n_chimney/hook/0 L11  -> 13.9 
+  -- c0 0: player@1.8
+     0.9-4.7 @player It's a coat. There's a whole coat in here.
+  -- c1 5: walt@2.8 dale@3.5 irene@3.7 player@4.3
+     5.1-7.4 @dale Is there somebody in it?
+     7.8-13.1 @player No. There's pills in the pocket. Who keeps a coat up a chimney?
+== g_tove/pull/1 L11  -> 13.9 
+  -- c0 0: tove@4.1
+     0.9-3.6 @tove Stop! Stop, it's going, get down!
+  -- c1 3.4: mara@4.7 walt@7.1 player@7.7 dale@7.9 irene@8.2
+     4.0-6.6 @june My arm. It got my arm.
+  -- c2 6.4: mara@4.3 tove@7.5
+     7.0-13.1 @tove Get in the car and go. Go on, get that wrapped. I'm not leaving it.
+== n_buried/pole/0 L11.5  -> 13.6 
+  -- c0 0: player@0.9 mara@1.8
+     0.9-5.9 @player Give me the pipe. Up past the glass. Now blow through it.
+  -- c1 4.2: player@7.3 walt@7.7 mara@8.2 irene@8.4 dale@8.5
+     6.3-9.7 @toby I can feel it. It's cold. That's air.
+  -- c2 7: player@1 walt@1.1 mara@2 dale@2 irene@2
+     10.1-12.8 @player Then we can wait for light.
+== n_otherfire/go/0 L12  -> 13.5 
+  -- c0 0: mara@3.8 irene@4 dale@4.1 player@4.2 walt@4.2
+     0.9-5.9 @player There's nobody here. The fire's warm, there's the logs they sat on.
+  -- c1 4.8: 
+     6.3-8.9 @irene Look back. Look at our camp.
+  -- c2 8.4: 
+     9.3-12.0 @player Who's that sitting at our fire?
+== n_midwife/away/0 L15  -> 15.0 
+  -- c0 0: player@2.1 husband@8.8
+     0.9-3.6 @player No. I'm sorry. There's no doctor.
+     6.6-8.9 @husband Then anybody! Anybody at all!
+  -- c1 10.4: 
+     11.9-14.2 @wife Get back in! Just drive!
+== g_sam/med/0 L13.5  -> 13.5 
+  -- c0 0: player@6.4 walt@6.7 mara@7.6 irene@7.6 dale@7.7
+     0.9-6.6 @sam Somebody stopped just now. I won't say who. I'd like to play them something.
+  -- c1 6.8: 
+     8.2-9.7 @vivian It's for us.
+     11.2-12.7 @player Turn it up.
+== n_tooth/pull/1 L10  -> 15.7 
+  -- c0 0: walt@1.3 player@1.9 mara@3.1 dale@3.6
+     0.9-2.4 @player On three. One...
+     3.4-8.0 @toby It broke! It broke, there's half of it still in there!
+  -- c1 4.8: player@1.1 walt@1.1
+  -- c2 7: walt@2.5
+     8.4-11.8 @player Hold still. I've got to go back in.
+     12.2-14.9 @toby No. No, no, no. No more.
+== n_above L13  -> 13.0 
+  -- c0 0: dale@2.6 walt@3 irene@3.5 player@3.6 mara@4.3
+     0.9-3.2 @vivian There's somebody walking around upstairs.
+     3.8-8.0 @player We walked right round this place. There isn't an upstairs.
+  -- c1 4.6: mara@1.6 player@2.2 irene@2.6 walt@2.9 dale@3.2
+  -- c2 8.2: irene@2.6 dale@3.2 player@3.5 mara@3.6 walt@4
+     8.6-10.1 @vivian Then what's that?
+     10.7-12.2 @player That's the roof.
+== n_boxes/burn/0 L13  -> 13.0 
+  -- c0 0: walt@2.9 irene@4.3
+     0.9-5.1 @player I don't want to know. Get it away from us.
+     5.8-7.7 @tove You've just burned dinner.
+  -- c1 6: dale@4.2 player@4.6 walt@6.2 mara@6.3 irene@7.5
+     8.5-10.7 @player I know what I did.
+     11.5-12.2 @tove Good.
+== n_chair/leave/1 L13  -> 13.0 
+  -- c0 0: 
+     0.9-2.8 @player It isn't morning yet.
+  -- c1 4.6: irene@2.5
+     4.9-9.9 @player The chair's moved. It's back at the table. Who moved the chair?
+  -- c2 8.4: 
+     10.3-12.2 @player The front door's open.
+== n_boxes/share/0 L14.5  -> 14.5 
+  -- c0 0: walt@3.3
+     0.9-3.6 @player Pass it round. It's only pie.
+  -- c1 3.6: player@1.5
+     6.0-9.8 @irene It's cold. Ours were hot. Why's this one cold?
+  -- c2 7: dale@4.2 player@4.6 walt@6.2 mara@6.3 irene@7.5
+  -- c3 10: walt@3.3
+     12.2-13.7 @player Eat it anyway.
+== g_priya/squeeze/0 L11.7  -> 12.8 
+  -- c0 0: priya@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-3.9 @player The boxes are going out. Get in.
+     4.3-5.8 @priya That's your water.
+  -- c1 4.54: dale@4.1 priya@4.3 walt@5.1 player@5.3
+     6.2-8.9 @player Then find us a short way.
+  -- c2 6.74: walt@3.1 player@3.3 priya@4.1 dale@4.1 mara@4.2
+     9.3-12.0 @priya There's short, and there's road. Pick.
+== r_ice/cross/1 L14 fade 13.6 -> 14.4 
+  -- c0 0: walt@13.1 player@13.5 dale@14 irene@14.2 mara@14.4
+  -- c1 4: player@4 walt@4.3 mara@5 irene@5.1 dale@5.2
+     4.6-8.0 @player The back's going. Out! Pull, all of you!
+  -- c2 6.9: dale@9.4 irene@9.6 mara@9.7 walt@10.3 player@10.6
+     8.4-11.1 @vivian The food! The food's going in!
+  -- c3 11.2: walt@6.7 player@7 dale@7.6 irene@7.8 mara@7.9
+     11.7-13.2 @player Let it go!
+== n_headlights/slip/1 L12 fade 11.4 -> 20.3 
+  -- c0 0: mara@18.3 irene@18.4 player@19.3 walt@19.3
+     0.9-3.2 @irene No lights. Everybody in. Go!
+  -- c1 6: raider5@5.7 raider4@6.2 raider3@6.4 raider2@7.2 raider1@7.6
+     8.5-11.5 @player Stop the car. Count again. Where's Holt?
+     12.1-15.2 @irene I thought they were in the back.
+     15.6-18.2 @player They went back for the blankets.
+== n_exhaust L12  -> 12.0 
+  -- c0 0: mara@5.3 irene@5.5 dale@5.7 player@6.2 walt@6.6
+     0.9-3.9 @june I don't feel good. My head's splitting.
+  -- c1 4.2: player@3.1 walt@3.1 mara@4 dale@4 irene@4
+     4.3-7.4 @player Mine too. Is it hot in here?
+     7.8-11.2 @june It's nice. It's really nice. Let's just sleep.
+  -- c2 8.2: walt@1 player@1.1 mara@2 dale@2 irene@2
+== n_dog/fire/0 L11  -> 13.1 
+  -- c0 0: walt@2.7 dogman@2.8
+     0.9-3.6 @player Sit down. He'll smell the food.
+     4.0-7.4 @dogman That's kind. That's a kind thing to say.
+  -- c1 4: walt@3.8 dogman@3.8 player@4.3 mara@4.7 irene@5.2 dale@5.6
+     7.8-10.1 @player Is that him? Behind you?
+     10.5-12.3 @dogman Look at the fire.
+== r_voice/tell/1 L14  -> 14.0
+  -- c0 0: 
+     0.9-4.3 @player It's me. We can't turn around. I'm sorry.
+  -- c1 4.8: player@1 walt@1 mara@1.9 dale@1.9 irene@1.9
+     6.5-8.8 @mara You said that last time.
+  -- c2 9.6: mara@14.2 irene@14.2 dale@14.3 player@15.1 walt@15.2
+     11.0-12.5 @player What last time?
+== n_who/truth/0 L9  -> 15.1 
+  -- c0 0: walt@2.6
+     0.9-6.6 @player I've thought about it. I think about it every night. I count the seats.
+  -- c1 4.6: player@2.5 walt@2.5 irene@4.5
+     7.0-8.9 @mara Am I on it?
+     9.3-10.8 @player Everybody's on it.
+     11.2-14.3 @mara Okay. Okay. Thank you for not lying.
+== g_joss/truth/2 L13.5  -> 13.5 
+  -- c0 0: player@6.7 walt@6.7 joss@6.9 mara@7.6 irene@7.6 dale@7.7
+     0.9-3.9 @joss One true thing. I'm allergic to bees.
+     6.0-7.2 @player Try again.
+  -- c1 6.8: joss@5.8
+     9.3-12.7 @joss You know what? I'll wait for my brother.
+== n_ellen/ask/0 L13  -> 13.0 
+  -- c0 0: cellarman@2.5 cellarwoman@2.6 player@3.4
+     0.9-3.2 @player Sir? Is this your wife?
+  -- c1 4: cellarman@1.7 cellarwoman@1.8
+     4.8-6.3 @cellar Tell them, dear.
+     8.0-12.2 @player He's not looking at her. He's looking at my car.
+  -- c2 8.4: cellarwoman@4.7 cellarman@5.4
+== n_chair/open/1 L13  -> 13.0 
+  -- c0 0: walt@2.3 player@2.6 sleeper@5.1
+     0.9-3.2 @player Who put you in there?
+     4.1-5.2 @sleeper You did.
+     6.1-8.3 @player I've never seen you before.
+  -- c1 6.6: player@1.4 sleeper@3.4
+     9.2-11.5 @sleeper You say that every night.
+== g_tove/squeeze/0 L12.2  -> 12.2 
+  -- c0 0: tove@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-4.7 @player Stop kicking it and help me clear a seat.
+  -- c1 5: walt@5.4
+     5.3-6.8 @tove That's good water.
+  -- c2 7.2: walt@3.1 player@3.3 tove@4.1 dale@4.1 mara@4.2
+     7.4-8.9 @player So was yours.
+     9.5-11.4 @tove Ha! You can drive.
+== r_checkpoint L11 fade 10.6 -> 12.8 
+  -- c0 0: roadsoldier@5.5 player@11.8 walt@12 mara@12.8 dale@12.9 irene@12.9
+     0.9-5.9 @soldier Stop there! Half your food. That's the toll. That's the rule now.
+  -- c1 4.6: roadsoldier@4.4
+     6.3-9.7 @player Mind where you point that. Where's everybody else?
+  -- c2 8: roadsoldier@6.6 player@7.2 walt@7.8 mara@7.9 irene@8.2 dale@8.5
+     10.1-11.6 @soldier That's the rule!
+== g_priya/round/1 L11  -> 12.4 
+  -- c0 0: priya@6 walt@7.7 player@8.2 dale@8.6 irene@8.8 mara@9
+     0.9-4.3 @player Hold on. I think there's room on the...
+     4.7-7.8 @priya I said! I said that's not road!
+  -- c1 6.4: priya@6.1
+     8.2-11.6 @player It's only the wheel. It's up. It's up.
+== g_joss/squeeze/0 L11.7  -> 12.0 
+  -- c0 0: joss@6.1 dale@6.3 mara@6.6 walt@7.2 player@7.5
+     0.9-3.6 @player I'd have to throw things out.
+     4.0-7.4 @joss You'd do that? For me and my sister?
+  -- c1 4.47: dale@4.2 joss@4.3 walt@5.1 player@5.4
+  -- c2 6.67: walt@3.1 player@3.3 joss@4.1 dale@4.1 mara@4.2
+     7.8-8.9 @player For you.
+     9.3-11.2 @joss Yeah. Okay. For me.
+== n_window/drive/2 L12 fade 11.4 -> 20.2
+  -- c0 0: raider3@6.4 player@6.7 flareman@7.1 walt@7.2 mara@7.6 raider1@7.8 irene@8 raider4@8.9
+  -- c1 6.3: raider2@4.1 raider4@4.5 raider1@8 flareman@8.2 raider3@8.4
+     7.5-11.3 @player Five miles. We're all right. Put the light on.
+     12.2-14.1 @player Dale? That door's open.
+     15.1-18.1 @player How long has that door been open?
+== n_trees/low/1 L11  -> 12.4 
+  -- c0 0: player@2.8 walt@2.9 mara@3.7 dale@3.8 irene@4.8
+     0.9-2.0 @player Down. Flat.
+     2.4-8.9 @dale It really is the trees. Look at that one. It's split right down to the ground.
+  -- c1 4.8: mara@2.4 player@3.6 walt@4.4
+     9.3-11.6 @player I'm not getting up yet.
+== n_cell/gun/0 L11  -> 12.0 
+  -- c0 0: cellman@1.9
+     0.9-4.7 @prisoner I came here to do you a good turn.
+  -- c1 3.8: irene@4.6 dale@4.7 mara@5.4 walt@5.8 player@6.6 cellman@8.5
+     5.1-7.8 @player Then do it from over there.
+  -- c2 7.2: 
+     8.2-11.2 @prisoner Forget it. You find out for yourself.
+== n_dog/help/1 L11  -> 12.4 
+  -- c0 0: walt@2.6 player@6.4 dogman@7.2
+     0.9-2.8 @player Here, boy! Come on!
+     3.2-5.8 @dogman Not so loud. That isn't him.
+  -- c1 3.8: player@4.5 walt@4.5 dogman@7.6
+     6.2-7.4 @player What isn't?
+     7.8-11.6 @dogman Walk back. Don't run. I'll stand here a while.
+== n_above/out/0 L11  -> 12.0 
+  -- c0 0: player@4.2 irene@9.2 walt@9.8 mara@10 dale@10.1
+     0.9-5.1 @player Give me the light. There. There's tracks on the roof.
+  -- c1 4: player@7.1
+     5.5-7.8 @vivian Where do they come up?
+     8.2-11.2 @player They don't. They start in the middle.
+== n_exhaust/dig/0 L11  -> 12.0 
+  -- c0 0: walt@3.1 player@3.8 dale@4.9 mara@5.8 irene@7.4
+     0.9-6.3 @player It's buried. It's been blowing back in on us. Everybody out! Out, breathe!
+  -- c1 5: walt@2.2 player@2.8 mara@4.9 irene@6.5
+     6.7-9.3 @lucille I thought I was just tired.
+     9.7-11.2 @player So did I.
+== n_who L12  -> 12.0 
+  -- c0 0: irene@4.9 dale@5 player@5.8 mara@5.8 walt@6
+     0.9-6.3 @vivian Don't answer right away. If it came to it, who would you leave?
+  -- c1 4.8: walt@2.6
+     6.8-8.3 @player Nobody's getting left.
+  -- c2 8.8: dale@5 player@5.8 mara@5.8 walt@6
+     8.9-11.2 @vivian That isn't what I asked.
+== n_buried/window/0 L11  -> 12.4 
+  -- c0 0: player@0.9 mara@1.8
+     0.9-5.1 @player Hands. Pass it back to me. Keep passing it back.
+  -- c1 5: player@7.2 walt@7.7 mara@8.2 irene@8.4 dale@8.5
+     5.5-8.2 @june There's nowhere left to put it.
+     8.6-11.6 @player Sky! That's sky! Give me a push!
+== r_walker/drive/0 L11.9 fade 11.3 -> 12.2
+  -- c0 0: mara@3.3 walker@4.8
+     0.9-2.4 @player Nobody say anything.
+     2.8-7.0 @priya You caught him with the mirror. He didn't even notice.
+  -- c1 4.5: walker@12.4
+     7.4-8.9 @player Is he following?
+     9.3-10.8 @priya No. He's waving.
+== n_trees/look/0 L10.5  -> 12.4
+  -- c0 0: walt@3.3 player@6.8
+     0.9-3.9 @player Hey! Hold your fire! There's people here!
+     4.3-5.8 @toby Who is it?
+  -- c1 4.6: player@3.7
+     6.2-11.6 @player There's nobody. There's a rifle leaning on a tree, and the barrel's warm.
+== n_wolves/fire/0 L11 fade 10.6 -> 12.8
+  -- c0 0: dale@4.4 player@5.6 mara@6.2 walt@7 irene@7.8
+     0.9-4.7 @player Put everything on it. The cushion. The road atlas.
+     5.1-8.2 @dale They're going back. Just to the trees.
+  -- c1 6.4: walt@4.5 player@5.2 mara@6.6 dale@7.6
+     8.6-11.6 @player Then we keep it lit until morning.
+== g_joss/pass/0 L10.5  -> 12.4 
+  -- c0 0: joss@6.8
+     0.9-3.9 @player I hope they catch up with you.
+     4.3-6.6 @joss Who? Oh. Yeah! Any minute!
+  -- c1 4.8: joss@5.8
+     7.0-11.6 @mara There's two of them now. No. No, it's just the one.
+== n_above/out/1 L11  -> 11.3 
+  -- c0 0: player@4.2 irene@9.2 walt@9.8 mara@10 dale@10.1
+     0.9-8.2 @player Give me the light. It's a loose sheet. It's a piece of tin, and the wind's walking it.
+  -- c1 4: player@7.5
+     8.6-10.5 @player I can use that.
+== n_dog/no/1 L11  -> 12.3 
+  -- c0 0: irene@4.6 dale@4.7 mara@5.4 player@5.6 walt@5.8 dogman@9.7
+     0.9-2.4 @player No. No dog.
+     2.8-5.1 @dogman Then I'll say good night.
+  -- c1 4.6: player@4.6
+     5.5-10.8 @priya There's hair on the car. Gray hair. All down my side of it.
+== n_wolves/fire/1 L11 fade 10.6 -> 12.7 
+  -- c0 0: dale@4.4 player@5.6 mara@6.2 walt@7 irene@7.8
+     0.9-2.8 @player We're out of wood.
+     3.2-8.5 @mara There's a branch just there. I can reach it. I'll be two seconds.
+  -- c1 6.4: walt@4.5 player@5.2 mara@6.6 dale@7.6
+     8.9-10.8 @player Mara, leave it! Mara!
+== n_wolves/fire/2 L11 fade 10.6 -> 12.7 
+  -- c0 0: dale@4.4 player@5.6 mara@6.2 walt@7 irene@7.8
+     0.9-2.8 @player We're out of wood.
+     3.2-8.5 @toby There's a branch just there. I can reach it. I'll be two seconds.
+  -- c1 6.4: walt@4.5 player@5.2 mara@6.6 dale@7.6
+     8.9-10.8 @player Toby, leave it! Toby!
+== r_whiteout/push/1 L9.5 fade 9.1 -> 15.8 
+  -- c0 0: mara@7.1 irene@7.1 dale@7.2 player@8 walt@8.1
+     0.9-3.2 @player It's bending. The road's bending!
+  -- c1 5.2: player@7.4 walt@7.7 mara@8.3 irene@8.5 dale@8.6
+     5.8-9.6 @vivian I'm all right. Hit my head. What's that noise?
+     10.0-14.6 @player That's the horn. We're in the ditch. Everybody out and push.
+== g_agnes/pass/0 L10.5  -> 12.0 
+  -- c0 0: agnes@7.3
+     0.9-3.9 @player No, ma'am. This isn't the number nine.
+     4.3-8.9 @agnes Then I'll wait. There'll be one behind you. There generally is.
+  -- c1 4.8: agnes@5.8
+     9.3-11.2 @dale There's nothing behind us.
+== g_holt/pass/0 L10.5  -> 12.0 
+  -- c0 0: holt@6.2
+     0.9-4.3 @holt Wait. Is that your engine? Are you leaving?
+     4.7-7.4 @player I have to go. I'm sorry.
+  -- c1 4.8: holt@5.8
+     7.8-11.2 @holt Carry on, then. That's all right. Carry on.
+== g_emil/pass/0 L10.5  -> 12.4 
+  -- c0 0: emil@7.2
+     0.9-3.2 @player Father, I have to go.
+     3.6-7.0 @emil Of course. Of course. How many are you?
+  -- c1 4.8: emil@5.8
+     7.4-8.1 @player Why?
+     8.5-11.6 @emil So I can put you after them.
+== n_strangers/away/0 L12 fade 11.3 -> 12.0 
+  -- c0 0: mara@6.8 june@7 woman@7.1 irene@7.4
+     0.9-3.9 @player There's nothing here for you. Keep walking.
+  -- c1 4.6: dale@5.3 june@16.7 woman@16.9
+     4.8-7.4 @mother All right. Hold on tight, honey.
+     8.2-10.5 @boy Mom? Why can't we? Mom?
+== n_otherfire/out/1 L11.5  -> 11.5 
+  -- c0 0: irene@5.7 dale@5.9 player@6.3 mara@6.5 walt@7
+     0.9-2.8 @player Snow on it. Quick.
+     3.5-8.1 @sam Theirs is still going. They're standing up. They're looking for us.
+  -- c1 4.6: 
+  -- c2 8.6: walt@2.1
+     8.8-10.7 @player Then we sit still.
+== n_exhaust/crack/1 L12  -> 14.1 
+  -- c0 0: player@3.1 walt@3.1 mara@4 dale@4 irene@4
+  -- c1 3.8: walt@1 player@1.1 mara@2 dale@2 irene@2
+     4.2-8.0 @player Hey. Toby. Hey, wake up. Come on, wake up!
+  -- c2 7.8: mara@0.7 dale@0.7 irene@1
+     8.8-12.6 @player Toby? Open your eyes. Please. Please open your eyes.
+== n_birthday L12  -> 12.0 
+  -- c0 0: irene@4.8 dale@4.9 mara@5.6 player@5.8 walt@6
+     0.9-4.3 @lucille What's the date? Does anybody know the date?
+  -- c1 4.2: walt@2.6
+     5.7-6.4 @player Why?
+     7.8-11.2 @lucille Nothing. I think it's my birthday, that's all.
+  -- c2 8.8: dale@4.9 mara@5.6 player@5.8 walt@6
+== n_birthday/sing/1 L12  -> 12.0 
+  -- c0 0: irene@4.8 dale@4.9 mara@5.6 player@5.8 walt@6
+     0.9-2.8 @player Everybody. Quietly. One, two...
+     3.8-7.6 @vivian Shh. Somebody else is singing. Out there. Stop, stop.
+  -- c1 4: walt@2.6
+  -- c2 6.4: player@1.2 dale@3.3
+     8.6-10.5 @dale They knew my name.
+== n_above/knock/1 L12  -> 12.0 
+  -- c0 0: dale@2.6 walt@3.3 mara@3.4 player@3.8 irene@4
+     0.9-2.8 @player Hey! Who's up there?
+     3.8-6.8 @dale It knocked back. It knocked the same.
+  -- c1 5.6: dale@2.1 player@2.6 walt@2.6 irene@3.4
+     7.8-10.5 @player Again. Listen. It's under us now.
+  -- c2 8.4: dale@3.5 mara@3.9 walt@4.1 player@4.2 irene@5
+== r_walker/gun/0 L12 fade 11.4 -> 12.0 
+  -- c0 0: player@0.9 walker@1.7
+     0.9-3.2 @player You see this? Step back.
+     3.9-5.4 @coat Keep that dry.
+  -- c1 4: walker@7
+     6.1-9.9 @vivian He's going. Look at the snow. Where's his footprints?
+== n_cell/fire/1 L13  -> 13.0 
+  -- c0 0: dale@2.9 irene@4.9 cellman@5 mara@5.8 player@6.2 walt@6.3
+     0.9-3.9 @prisoner That's kind. That's kinder than last time.
+  -- c1 3.4: cellman@2.7
+  -- c2 7.4: player@3.7
+     7.9-11.4 @agnes The car's open. He's been in the car!
+== n_ringing L12  -> 12.0 
+  -- c0 0: irene@4.8 dale@4.9 mara@5.6 player@5.8 walt@6
+     0.9-3.9 @dale Do you hear that? That's a phone.
+  -- c1 5: player@2.6
+     5.3-7.6 @player There's no phone out here.
+  -- c2 8.2: dale@2.6 player@3.4 walt@3.6
+     8.9-11.2 @dale It's coming from the trees.
+== n_above/quiet/0 L11.5  -> 11.5 
+  -- c0 0: mara@3.6 player@4 irene@4.2 walt@4.3 dale@4.8
+     0.9-4.3 @player Over here. All of you. Leave the fire.
+  -- c1 3.8: 
+     6.1-10.7 @mara It's going round. It's stopping over every place somebody was lying.
+== n_keys/wire/0 L11  -> 11.0 
+  -- c0 0: walt@3.1 mara@4 dale@4 irene@4
+     0.9-4.3 @walt Red to red. Don't touch that one. There.
+     4.8-7.1 @player What did we just learn?
+  -- c1 5: 
+     7.5-10.2 @walt That anybody can take this car.
+== n_who/me/0 L9  -> 12.8 
+  -- c0 0: player@2.6
+     0.9-4.7 @player Me. If it came to it. I'd get out.
+  -- c1 3: walt@2.6
+     5.1-7.8 @dale Yeah. I thought you'd say that.
+     8.2-12.0 @dale I just wanted to see how long you took.
+== g_tove/pass/0 L10.5  -> 11.2 
+  -- c0 0: tove@7.3
+     0.9-2.8 @player I can't stop here.
+     3.2-7.8 @tove Did I ask? Did I ask you to? Watch that tire!
+  -- c1 4.8: tove@5.8
+     8.2-10.4 @walt She's still yelling at it.
+== n_ringing/drive/0 L11  -> 11.0 
+  -- c0 0: walt@9 player@9.1 dale@10 irene@10 mara@10.1
+     0.9-3.2 @player Everybody in. Leave the pot.
+  -- c1 3.66: dale@9.6 irene@9.6 mara@9.7 player@10.6 walt@10.6
+     3.8-6.1 @sam I can still hear it.
+  -- c2 6.2: 
+     6.8-10.2 @player That's just your ears. It's just your ears.
+== n_midwife/blankets/0 L11  -> 11.0 
+  -- c0 0: husband@2.5 player@3.1
+     0.9-5.9 @player Take these. The coast's that way. There'll be doctors at the ferry.
+  -- c1 5: player@5.5
+     6.5-7.6 @husband How far?
+     8.3-10.2 @player Drive like it's close.
+== n_buried/still/0 L11.5  -> 12.2 
+  -- c0 0: walt@1 player@1.1 mara@2 dale@2 irene@2
+     0.9-2.8 @player Nobody talks. Slow breaths.
+  -- c1 5: 
+     5.3-8.3 @vivian It's getting light. Is that somebody shoveling?
+     8.7-11.4 @player Hey! We're here! We're down here!
+== n_headlights/slip/0 L12 fade 11.4 -> 12.2
+  -- c0 0: mara@18.3 irene@18.3 dale@18.4 player@19.3 walt@19.3
+     0.9-7.4 @walt Up! No lights. I heard them a minute ago, we've got time if you move now.
+  -- c1 6: raider5@5.7 raider4@6.2 raider3@6.4 raider2@7.2 raider1@7.6
+     7.8-10.8 @raider Snow's still warm. They were just here.
+== n_who/truth/1 L10  -> 10.9 
+  -- c0 0: walt@2.6
+     0.9-4.3 @player I've thought about it. I count the seats.
+  -- c1 3.6: player@1.8 walt@2.5 dale@2.5 mara@3.7 irene@4.6
+     4.7-10.1 @mara I knew it. I knew it! Did you hear that? There's a list!
+== n_cell/gun/1 L13  -> 13.0 
+  -- c0 0: cellman@1.9
+     0.9-5.1 @prisoner You'd have to be awake every night. Every single night.
+  -- c1 4.2: cellman@2.5
+  -- c2 8.2: cellman@2.9 walt@6.9 player@7.2 mara@7.5 dale@8.5 irene@8.5
+     9.1-10.6 @player We will be.
+== n_exhaust/medic/0 L9.5  -> 11.6 
+  -- c0 0: walt@1 player@1.1 mara@2 dale@2 irene@2
+     0.9-5.1 @agnes Look at your fingernails. Engine off. Engine off now! Windows!
+  -- c1 4.2: player@3.3 mara@3.9 walt@4.1 irene@4.2 dale@4.6
+     5.5-7.0 @player What is it?
+     7.4-10.8 @agnes It's the kind where you don't wake up.
+== n_chimney/douse/0 L11  -> 11.0 
+  -- c0 0: player@1.5
+     0.9-3.9 @player Water on it. Everybody under one blanket.
+  -- c1 4.6: dale@3.8 walt@3.9 player@4 mara@4.2 irene@4.4
+     5.6-10.2 @joss I can still hear it. Up in the pipe. It's shifting.
+== n_window/drive/0 L12 fade 11.4 -> 13.0
+  -- c0 0: raider3@6.4 player@6.7 flareman@7.1 walt@7.2 mara@7.6 irene@7.8 raider1@7.8 dale@8
+     0.9-3.2 @player I'm starting it. Hold on.
+  -- c1 6.3: raider2@4.1 raider4@4.5 raider1@8 flareman@8.2 raider3@8.4
+     6.6-11.6 @player They've taken their hats off. Why have they taken their hats off?
+== g_lucille/pass/0 L10.5  -> 10.5 
+  -- c0 0: lucille@6.8
+     0.9-4.3 @lucille Wait. Whoa, wait, which way are you going?
+     4.7-6.2 @player To the coast.
+  -- c1 4.8: lucille@5.5
+     6.7-9.7 @lucille Huh. That's where they were all going.
+== n_tooth/med/0 L10.5  -> 10.5 
+  -- c0 0: walt@1.6 player@2.1 dale@3.7
+     0.9-4.3 @player Take two. Then two more in the morning.
+     4.7-8.2 @emil Somebody's going to need these for something real.
+  -- c1 5.2: 
+     8.6-9.7 @player That's real.
+== n_trees/look/1 L9.5  -> 11.3 
+  -- c0 0: walt@3.3 player@5.9
+     0.9-3.9 @player Hey! Hold your fire! There's people here!
+  -- c1 3.4: player@2.7
+     4.3-10.5 @player I'm hit. No. No, I can move it. Get back! Get back to the car!
+  -- c2 6.4: player@3.5
+== n_chair/leave/0 L13  -> 13.0
+  -- c0 0: 
+     0.9-2.8 @player It isn't morning yet.
+  -- c1 5.4: irene@2.1 dale@2.2 mara@2.7
+     6.8-10.2 @sleeper No. All right. You'll tell me, won't you?
+== n_exhaust/off/0 L10  -> 10.5 
+  -- c0 0: player@3.1 walt@3.1 mara@4 dale@4 irene@4
+     0.9-5.9 @player Engine's off. Everybody close up. It's going to be a long one.
+  -- c1 3.8: player@3.8 mara@3.8 irene@3.8 walt@3.9 dale@3.9
+     6.3-9.7 @vivian My head's clearing. I'm freezing, but it's clearing.
+== n_cell/fight/0 L11  -> 11.0 
+  -- c0 0: mara@0.6 walt@1.5 player@3 cellman@3.7
+     0.9-5.1 @prisoner I brought you food! I brought you food, you maniacs!
+  -- c1 1: player@1.4 cellman@1.9
+  -- c2 5.2: walt@1.1 player@3.2 cellman@3.3
+     7.2-10.2 @dale He did. It's all over the snow.
+== n_wolves L12 fade 11.6 -> 12.0 
+  -- c0 0: dale@7.7 player@8.9 mara@9.5 walt@10.3 irene@11.1
+     0.9-2.0 @player Nobody move.
+     3.8-5.3 @dale What is it?
+  -- c1 6.4: walt@4.8 player@4.9 mara@6.8 irene@6.8 dale@7.9
+     7.0-10.8 @player Look low down. By the snow. Those are eyes.
+== n_awake/honest/0 L9  -> 11.6 
+  -- c0 0: player@2.3 walt@2.3
+     0.9-3.9 @player Yes. I'd have stood in the road.
+  -- c1 3.4: player@2.3 walt@2.4
+     4.3-8.9 @conrad Okay. That's what I'd have done too. Stood in the road.
+     9.3-10.8 @player Go to sleep.
+== n_tooth/wait/0 L12  -> 12.0
+  -- c0 0: walt@2.5
+     0.9-3.9 @player There'll be a dentist at the ferry.
+  -- c1 3.6: mara@5.1 dale@5.5 irene@5.6 player@6.1 walt@7.4
+     4.4-7.4 @mara Say that again. With a straight face.
+  -- c2 8.2: mara@0.5 irene@1.1 player@1.8 walt@3.1
+== n_chimney/douse/1 L11  -> 11.0 
+  -- c0 0: player@1.5
+     0.9-3.9 @player Water on it. Everybody under one blanket.
+  -- c1 4.6: 
+     4.8-6.7 @irene Whose teeth are those?
+     7.5-10.2 @player Come in closer. All of you.
+  -- c2 7.6: walt@2.2 dale@2.2 player@2.3 mara@2.4 irene@2.6
+== g_sam/pass/0 L10.5  -> 10.5 
+  -- c0 0: 
+     0.9-4.3 @sam It's ten past nine. This is Sam Whitlock.
+  -- c1 4.8: 
+     4.9-7.6 @june It was ten past nine before.
+     8.2-9.7 @player Leave it on.
+== n_who/nobody/0 L9  -> 11.2 
+  -- c0 0: walt@2.6
+     0.9-5.1 @player Nobody. I mean it. I'll throw out the engine first.
+  -- c1 3.4: 
+     5.5-7.4 @toby We need the engine.
+  -- c2 6.2: 
+     7.8-10.4 @player Then I'll think of something else.
+== n_chimney/roof/0 L8.5  -> 11.6 
+  -- c0 0: walt@4.2
+     0.9-5.9 @priya It's a nest. Something's built a nest up here. It's all hair.
+     6.3-7.4 @player Whose hair?
+     7.8-10.8 @priya I'm not picking it up to see.
+== n_tooth/wait/1 L9.5  -> 10.1
+  -- c0 0: walt@2.5
+     0.9-3.9 @player There'll be a dentist at the ferry.
+  -- c1 4: walt@2.5
+     4.3-9.3 @vivian It's in my ear now. It's hot. Feel how hot that is.
+== n_above/quiet/1 L11  -> 11.0 
+  -- c0 0: mara@3.6 player@4 irene@4.2 walt@4.3 dale@4.8
+     0.9-3.2 @player Over here. All of you.
+  -- c1 3: 
+     4.6-5.7 @vivian It's stopped.
+  -- c2 6.4: 
+     7.2-10.2 @player The roof! The roof's coming in! Move!
+== g_priya/round/0 L11  -> 11.0 
+  -- c0 0: priya@6
+     0.9-4.7 @player Hold on. I think there's room on the left.
+     6.1-7.6 @player There. See? Road.
+  -- c1 6.4: priya@6.1
+     9.1-10.2 @priya Nine. Ten.
+== n_otherfire/signal/0 L11  -> 11.0 
+  -- c0 0: walt@2.1 player@2.7
+     0.9-3.6 @player Three short. There. Three short back.
+  -- c1 4.2: 
+     5.0-7.3 @mara They're people. They're just people.
+  -- c2 7.8: 
+     8.7-10.2 @player Or they're quick.
+== n_otherfire/watch/0 L11.5  -> 13.0 
+  -- c0 0: 
+  -- c1 4: irene@5.8 dale@6 mara@6.8 walt@7 player@7.2
+     6.5-12.2 @player They never moved. All night. One of them never even put their arm down.
+  -- c2 7.6: 
+== n_birthday/sing/0 L11.5  -> 11.5
+  -- c0 0: irene@4.8 dale@4.9 mara@5.6 player@5.8 walt@6
+     0.9-2.8 @player Everybody. Quietly. One, two...
+  -- c1 3.2: mara@1.9 irene@2.1 walt@2.8 player@3.8 dale@4.7
+  -- c2 6.2: walt@2.6
+     6.8-10.6 @lucille That was terrible. Thank you. That was so bad.
+== n_trees/low/0 L10  -> 10.0 
+  -- c0 0: player@2.8 walt@2.9 mara@3.7 dale@3.8 irene@4.8
+     0.9-2.8 @player Down. Flat. Don't talk.
+     3.3-7.5 @irene There. It's going away. It's a long way off now.
+  -- c1 4: irene@4.6 mara@5.6 dale@5.8 player@6.2 walt@6.3
+     8.1-9.2 @player Stay down.
+== n_buried/still/1 L11  -> 11.0
+  -- c0 0: walt@1 player@1.1 mara@2 dale@2 irene@2
+     0.9-3.9 @player Slow breaths. Hey. Hey, is everybody still...
+  -- c1 3.6: player@0.6
+     7.2-10.2 @player Say something! Kick the glass out! Now!
+  -- c2 7.8: walt@0.7 player@1.2 irene@1.8 mara@1.9
+== n_ringing/quiet/0 L11  -> 11.0 
+  -- c0 0: irene@3.9 mara@5 dale@5.1 walt@5.7 player@6
+     0.9-2.8 @dale Forty rings. I counted.
+  -- c1 4: player@2.3 walt@2.3
+     4.2-6.1 @player And then it stopped?
+     7.5-10.2 @dale No. Then somebody picked it up.
+  -- c2 7.6: dale@3.1 player@4.3 walt@4.5
+== n_keys/search/1 L11  -> 11.0 
+  -- c0 0: player@2.9 dale@3.5 walt@3.8 mara@5 irene@5.8
+     0.9-3.2 @player Pockets. All of you. Now.
+     4.3-5.8 @vivian Try your own.
+  -- c1 4.8: player@2.7 walt@2.7 mara@3.9 dale@4.2 irene@4.9
+     6.9-8.0 @player They're... Oh.
+  -- c2 7.8: player@1.7 walt@2.3 dale@2.9 mara@3.5 irene@4.4
+     9.1-10.2 @vivian Yeah. Oh.
+== n_wolves/shot/1 L9 fade 8.6 -> 12.6 
+  -- c0 0: player@2.7
+     2.8-6.2 @player They're gone. No. One's not gone. It's right...
+  -- c1 5: dale@7.6 player@9 mara@9.5 walt@10.3 irene@11
+     6.8-11.4 @mara Is it dead? Look at the arm. It got the arm.
+== n_chimney/roof/1 L10.5  -> 10.5 
+  -- c0 0: walt@4.2
+     0.9-5.9 @june Got it. It's only ice. It's drawing. Can you hear it draw?
+  -- c1 4.6: irene@2.4 mara@2.7 player@3.2 dale@4.1 walt@4.8
+     8.2-9.7 @player Come down. Slowly.
+== r_flare L10.5 fade 10.1 -> 10.5 
+  -- c0 0: flareman@4.5 player@19.8 walt@19.9 mara@20.7 dale@20.8 irene@20.8
+     0.9-3.9 @vivian There's a light. Red. Somebody's swinging it.
+  -- c1 5: flareman@3.9
+     5.9-9.3 @flare Hey! Please! I've been out here for hours!
+  -- c2 7.9: flareman@7.4
+== n_ellen/drive/0 L10.5  -> 10.5 
+  -- c0 0: walt@8.5 irene@9.3 dale@9.4
+     0.9-3.9 @cellar Don't rush off! There's room for everybody!
+  -- c1 4.6: cellarwoman@6.3 cellarman@6.5
+     5.1-6.2 @player Doors. Doors!
+     7.4-9.7 @vivian They're waving. They're both waving.
+== n_birthday/excuse/0 L12  -> 12.0 
+  -- c0 0: irene@4.8 dale@4.9 player@5.3 mara@5.6 walt@6
+     0.9-2.8 @player I'm sorry. We can't.
+  -- c1 4: walt@2.6
+     6.8-9.8 @dale No, I know. I shouldn't have said.
+  -- c2 7.4: player@2.3 walt@3.4 mara@4.6 irene@5.1
+== n_ellen/away/0 L10  -> 10.0 
+  -- c0 0: cellarwoman@1.8 cellarman@2
+     0.9-3.9 @player I think you should be getting home.
+  -- c1 3.2: cellarwoman@5.6 cellarman@5.9
+     5.4-9.2 @cellar Oh, we are home. We're just letting everybody know.
+== n_awake/honest/1 L11  -> 11.0 
+  -- c0 0: player@2.3 walt@2.3
+     0.9-1.6 @player Yes.
+  -- c1 3.4: player@2.3 walt@2.4
+     5.2-10.2 @gus You didn't stop for everybody, though. I was there. I was counting.
+  -- c2 6.4: walt@2.1 player@3.4 dale@4.9
+== n_buried/window/1 L11  -> 11.0 
+  -- c0 0: player@0.9 mara@1.8
+     0.9-3.9 @player It's coming in! Shut it! Shut it!
+  -- c1 5: walt@1 player@1.1 mara@2 dale@2 irene@2
+     7.2-10.2 @emil It won't shut! Push from this side!
+== n_otherfire/go/1 L9  -> 9.7
+  -- c0 0: irene@2.3 player@3.2 walt@3.6 mara@4.2 dale@4.6 north1@4.6 north2@4.7
+     0.9-3.2 @player Evening. We saw your light.
+     3.6-8.9 @mara They gave us coffee. Real coffee. They're going north. They said not to.
+  -- c1 4.4: north1@3.7 mara@4.3 north2@4.4
+== r_diner/coat/0 L13  -> 13.0 
+  -- c0 0: player@1.8 waitress@2.1
+     0.9-4.3 @waitress Give me that, hon. You won't need it.
+  -- c1 4.6: waitress@2.3
+  -- c2 8.8: walt@6.8 mara@6.9 dale@7.5 player@7.6 irene@7.7 waitress@8.3 local2@9.9 regular@10.2
+== n_window/horn/0 L8.5 fade 7.9 -> 11.1 
+  -- c0 0: player@6.9 walt@7.2 mara@7.8 irene@8 dale@8.1 raider1@12.2 raider2@12.5 roadsoldier@14.5
+     0.9-2.8 @player Hands over your ears!
+     3.2-5.8 @vivian They're running! Look at them go!
+  -- c1 4.4: mara@5.6 player@5.8 irene@6.1 dale@6.5 walt@6.6
+     6.2-9.7 @player And now everybody for five miles heard that.
+== n_otherfire/signal/1 L10  -> 10.0 
+  -- c0 0: walt@2.1 player@2.7
+     0.9-2.0 @player Three short.
+     4.2-9.2 @emil They did it at the same time. Not after. The same time.
+  -- c1 4.8: player@1.9
+  -- c2 7.6: player@1.7
+== g_gus/pass/0 L10.5  -> 10.5 
+  -- c0 0: gus@4.2
+     0.9-3.2 @player He says he's all right.
+     4.7-6.6 @conrad He's burning the seats.
+  -- c1 4.8: gus@5.8
+     8.2-9.7 @gus Mind that knock!
+== n_exhaust/dig/1 L10  -> 10.0 
+  -- c0 0: player@3.8 walt@3.9 mara@5.1 dale@5.7
+     0.9-3.6 @player I can't... My legs won't go.
+  -- c1 4.4: player@2.6 walt@2.8 mara@3.7
+     5.8-9.2 @june I've got the door! I've got it, breathe!
+== n_cell/fight/1 L11  -> 11.0 
+  -- c0 0: mara@0.6 walt@1.5 player@3 cellman@3.7
+     0.9-3.2 @player Hold him! Hold his arm!
+  -- c1 1: mara@2.6 cellman@3.2 player@3.3
+  -- c2 1.9: 
+  -- c3 2.7: mara@2.6 player@3.3
+  -- c4 5.2: walt@2 mara@3.2 player@3.7 cellman@12.5
+     7.2-9.8 @toby He's cut me. He's cut me!
+== n_window/drive/1 L8.4  -> 11.2
+  -- c0 0: raider3@6.5 flareman@7.2 player@7.5 walt@7.9 raider1@7.9 mara@8.3 irene@8.5 dale@8.7
+     0.9-2.8 @player Move! I'm not stopping!
+  -- c1 4.2: 
+     4.7-7.7 @vivian You hit him. He just stood there.
+     8.1-10.4 @player I know. I felt it.
+== n_who/nobody/1 L9  -> 9.0 
+  -- c0 0: player@2.6
+     0.9-2.8 @player Nobody. I mean it.
+  -- c1 3.4: walt@1.9 player@2.7 dale@4.1
+     3.6-8.2 @walt Okay. Then you haven't thought about it. I wish you had.
+== n_chimney/hook/1 L10  -> 10.0 
+  -- c0 0: player@1.8
+     0.9-3.6 @player I've got it. It's heavy. It's...
+  -- c1 5: walt@2.6 player@2.8 mara@3 irene@3.5 dale@3.8
+     6.5-9.2 @player My hand! It's all coming down!
+== n_trees/drive/0 L9  -> 9.0 
+  -- c0 0: walt@8.9 player@9 mara@9.9 dale@9.9 irene@9.9
+     0.9-2.8 @player We're leaving. Everybody in.
+  -- c1 3.1: dale@21.9 irene@21.9 mara@22 player@22.9 walt@22.9
+     3.4-4.9 @agnes It's only trees.
+     5.5-8.2 @player Then we'll feel stupid somewhere else.
+== n_exhaust/crack/0 L8.5  -> 8.9
+  -- c0 0: player@3.2 walt@3.9 mara@3.9 irene@4.2 dale@4.5
+     0.9-3.9 @player There. That's better. It's a bit better.
+     4.3-6.2 @emil It's snowing on me.
+     6.6-8.1 @player Good. Stay cold.
+== n_awake/quiet/0 L10  -> 10.0 
+  -- c0 0: player@2.3 walt@2.3
+     0.9-3.2 @player Ask me at the ferry.
+  -- c1 4.4: walt@2.6
+     6.9-9.2 @toby Right. Sure. At the ferry.
+  -- c2 7: irene@3.9 mara@5 dale@5.1 walt@5.5 player@6
+== n_dog/fire/1 L9  -> 9.0 
+  -- c0 0: dogman@2.9
+     0.9-3.6 @player Sit down. He'll smell the food.
+  -- c1 3.4: irene@4.6 dale@4.7 mara@5.4 player@5.6 walt@5.8 dogman@10.3
+     5.5-8.2 @dogman No, he won't. He's been fed.
+== n_headlights/fight/4 L9  -> 9.0
+  -- c0 0: player@4.3 raider2@4.9 raider1@5.2 dale@5.4 raider3@6.2 raider4@7 raider5@7.4
+     0.9-2.4 @player Come on, then.
+  -- c1 3.7: irene@4.7 raider2@5.5 player@6.2 raider1@6.9 raider4@7.1 dale@8.1 raider3@8.7 raider5@9.4
+     4.4-8.2 @raider There's five of us, friend. There's one of you.
+  -- c2 5.9: raider1@0.9
+== n_otherfire/out/0 L10  -> 10.0 
+  -- c0 0: irene@5.7 dale@5.9 player@6.3 mara@6.5 walt@7
+     0.9-2.8 @player Snow on it. Quick.
+     6.8-9.1 @mara Theirs has gone out too.
+== r_checkpoint/ram/1 L8 fade 7.6 -> 8.2 
+  -- c0 0: player@5.4 walt@5.9 mara@6.3 irene@6.5 dale@6.7 roadsoldier@7.9
+     0.9-2.8 @soldier Stop! I said stop!
+  -- c1 2.75: player@0.7 walt@0.7 mara@1.6 dale@1.6 irene@1.6 roadsoldier@22.8
+     3.2-7.0 @player That's my window. I'm hit. No. Yes. I'm hit.
+  -- c2 4.7: roadsoldier@9.6
+== n_awake/quiet/1 L9  -> 9.0 
+  -- c0 0: player@2.3 walt@2.3
+     0.9-3.2 @player Ask me at the ferry.
+  -- c1 3.4: irene@3.9 mara@5 dale@5.1 walt@5.7 player@6
+     5.9-8.2 @tove You'd better be there, then.
+== n_wolves/shot/0 L9 fade 8.6 -> 9.0
+  -- c0 0: player@2.7
+     0.9-2.4 @player Cover your ears.
+     3.4-4.9 @conrad Are they gone?
+  -- c1 5: dale@7.6 player@9 mara@9.5 walt@10.3 irene@11
+     5.9-7.8 @player They're gone. Keep listening.
+== n_headlights/fight/5 L9  -> 9.0
+  -- c0 0: player@4.3 raider2@4.9 raider1@5.2 dale@5.4 raider3@6.2 raider4@7 raider5@7.4
+     0.9-2.4 @player Get off them!
+  -- c1 3.7: irene@4.7 raider2@5.5 player@6.2 raider1@6.9 raider4@7.1 dale@8.1 raider3@8.7 raider5@9.4
+  -- c2 5.9: raider1@0.9
+     6.3-8.2 @raider Stay down. No? Fine.
+== n_dog/no/0 L9  -> 9.0
+  -- c0 0: dogman@2.9
+     0.9-2.4 @player No. No dog.
+  -- c1 4.6: player@4 walt@4 mara@4.9 dale@5.1 irene@5.8
+     6.3-8.2 @dogman Well. He's seen you.
+== r_checkpoint/ram/0 L8 fade 7.6 -> 8.0 
+  -- c0 0: player@3.6 walt@4.3 mara@4.3 irene@4.6 dale@4.9 roadsoldier@7.9
+     0.9-2.0 @player Heads down!
+  -- c1 3.05: roadsoldier@9.6
+     3.8-6.8 @vivian He didn't fire. He's just standing there.
+== n_who/me/1 L9  -> 9.0 
+  -- c0 0: player@2.6
+     0.9-1.6 @player Me.
+  -- c1 3: walt@2.6
+     5.6-7.1 @mara Everybody says me.
+== r_flare/pass/0 L3.6 fade 3.2 -> 7.8 
+  -- c0 0: flareman@2.1
+     0.9-2.8 @flare Hey! No, no, no!
+     3.2-5.1 @sam He was right there.
+     5.5-6.6 @player I know.

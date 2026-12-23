@@ -1,0 +1,356 @@
+
+=== The Lamplight (road)
+@you There's a diner. With its lights on.
+@other|random I can smell coffee. I can actually smell coffee.
+@waitress Come in, come in, you're letting the warm out! How many are you, hon?
+(because of kidLeft)
+  @other|random Look. In the window booth. That's her. That's the kid.
+  @alone That's her. In the window booth. That's the kid.
+  @kid Hi. I'm having pancakes. How many are you now?
+
+> Sit down. Tell her how many you are.   [She is laying the table before you answer.]
+  - outcome 1 (weight 3)
+      @you Just what you see.
+      @waitress That's what everybody says.
+      @other|random She's put out one plate too many.
+      @alone That's one plate too many.
+      @waitress Eat up, hon. It's no trouble.
+      EFFECT hunger everyone -1; res food 2; morale 1; flag diner; flag dinerBoxes; mark dinerMet You told the waitress at the Lamplight how many you were.; came She was in the diner, eating pancakes. She looked fine.
+  - outcome 2 (weight 2)
+      @you Just what you see.
+      @waitress And the one in the car?
+      @you There's nobody in the car.
+      @waitress Well, I'll box one up. In case.
+      EFFECT hunger everyone -1; res food 2; morale -1; flag diner; flag dinerBoxes; mark dinerMet You told the waitress at the Lamplight how many you were.; came She was in the diner, eating pancakes. She looked fine.
+
+> Tell her there's one more on the way
+  - outcome 1 (weight 1)
+      @you There's one more coming. Parking the car.
+      @waitress Lovely. I'll hold the seat.
+      @regular Sorry I'm late. The road's bad.
+      @you I don't know you.
+      @regular Is that one mine?
+      EFFECT hunger everyone -1; res food 2; morale -2; flag diner; flag dinerBoxes; mark dinerMet You told the waitress at the Lamplight there was one more of you.; came She was in the diner, eating pancakes. She looked fine.
+
+> Stay until everyone is properly warm   [It is very comfortable. Somebody who is tired of you may not want to get up again.]
+  - outcome 1 (weight 3)
+      @waitress There's no hurry. There's never any hurry.
+      @you My hands have stopped hurting.
+      @other|random What time is it?
+      @you That clock said ten past when we came in.
+      @alone It said ten past when I came in. It still does.
+      EFFECT hunger everyone -2; morale 2; flag diner; flag dinerBoxes; mark dinerMet You stayed a long time at the Lamplight.; came She was in the diner, eating pancakes. She looked fine.
+  - outcome 2 (weight 3, if {"minCompanions":1,"anyBondMax":0})
+      @you Coats on. We're going. {actor}?
+      @actor You go ahead.
+      @you Get up. Please.
+      @actor I'm warm. I'm finally warm. You go ahead.
+      @waitress Leave them be, hon. There's always room.
+      EFFECT gone actor Stayed at the Lamplight diner, day {day}.; hunger everyone -1; morale -2; flag diner; mark dinerLost You stayed too long at the Lamplight.; came dinerLost {actor} would not get up from the table.; came She was in the diner, eating pancakes. She looked fine.
+  - outcome 3 (weight 3, if {"anyBondMin":2})
+      @actor Up. Everybody. Coats.
+      @you Give it five minutes.
+      @actor You said that an hour ago. Look at your coffee. It's still full.
+      @you I've drunk that. I've drunk that twice.
+      EFFECT hunger everyone -1; morale 1; bond actor 1; flag diner; flag dinerBoxes; mark dinerMet You stayed a long time at the Lamplight.; came She was in the diner, eating pancakes. She looked fine.
+
+> Ask her why nobody here is leaving
+  - outcome 1 (weight 1)
+      @you They're evacuating the whole county. Why's nobody leaving?
+      @waitress Leaving? Honey, we just got home.
+      @other|random Why are they all laughing? Did they all stop at once?
+      @alone They all laughed. They all stopped at once.
+      @regular Take that can by the door, if you're going. We don't drive anywhere.
+      EFFECT res fuel 2; morale -1; flag diner; mark dinerAsked You asked at the Lamplight why nobody was leaving.; came dinerAsked They gave you their gas. They had no use for it.; came She was in the diner, eating pancakes. She looked fine.
+
+> Leave. Don't sit down.   [You are still hungry.]
+  - outcome 1 (weight 1)
+      @you No. Thank you. We're not stopping.
+      @waitress Suit yourself, hon. I'll put it on the check.
+      @other|random There's something under the wiper. It's a check.
+      @us How many dinners?
+      @other|random One more than us.
+      @alone There's a check under the wiper. Two dinners.
+      EFFECT morale -1; flag diner; mark dinerBill You walked out of the Lamplight.; came dinerBill You got the check anyway, for one too many.; came She was in the diner, eating pancakes. She looked fine.
+
+=== Boxes to go (night)
+@you What did she put in the bag?
+@other|random Pie. A box each. She's written our names on the lids.
+@alone Two boxes of pie. She's written my name on one.
+@us Did anybody tell her our names?
+(if {"leftBehind":true})
+  @you This one says {left}.
+(if {"leftBehind":false})
+  @you This last one hasn't got a name on it.
+
+> Eat your own. Leave the last one shut.
+  - outcome 1 (weight 3)
+      @you It's good. It's really good pie.
+      @other|random Listen. Don't look round. Somebody's eating.
+      @you It's the last box. It's empty. They've folded the napkin.
+      @alone I didn't open that. It's empty. The napkin's folded.
+      EFFECT hunger everyone -1; morale -1; came dinerMet She sent you off with one box too many. Somebody ate it.
+  - outcome 2 (weight 2)
+      @you It's good. It's really good pie.
+      @other|random My mom made it like this. Exactly like this.
+      @you It's morning. The last one's still shut. Leave it on the wall.
+      EFFECT hunger everyone -1; morale 1; came dinerMet She sent you off with one box too many. You left it shut.
+
+> Eat all of it, the last one too   [That one was meant for somebody.]
+  - outcome 1 (weight 1)
+      @you Pass it round. It's only pie.
+      @other|random It's cold. Ours were hot. Why's this one cold?
+      @you Eat it anyway.
+      EFFECT hunger everyone -1; res food 1; came dinerMet She sent you off with one box too many. You ate that one too.
+  - outcome 2 (weight 1)
+      @you Pass it round. It's only pie.
+      @waitress Hon? That one wasn't yours.
+      @other|random|you Where is she? That was right by my ear.
+      @you The bag's gone. And the bag of cans that was next to it.
+      EFFECT hunger everyone -1; res food -3; morale -2; came dinerMet She came back for the one that wasn't yours.
+
+> Put the last one out in the snow
+  - outcome 1 (weight 1)
+      @you There. That's yours. Whoever you are.
+      @you It's light. The box is empty. And there's a can of gas stood next to it.
+      @other|random There's no footprints.
+      @alone There's no footprints.
+      EFFECT hunger everyone -1; res fuel 1; came dinerMet She sent you off with one box too many. You put it out for whoever it was for.
+
+> Burn the whole bag
+  - outcome 1 (weight 1)
+      @you I don't want to know. Get it away from us.
+      @other|random You've just burned dinner.
+      @us I know what I did.
+      @alone I've just burned my dinner.
+      EFFECT morale -1; came dinerMet She sent you off with one box too many. You burned them all.
+
+=== A voice you know (road)
+@you Who's touching the radio?
+@other|random Nobody.
+@left Hello? Can anybody hear this? It's me.
+@you That's {left}.
+@left I can see a road. I think it's your road. Will you turn around? Please. I'm so cold.
+
+> Turn the car around   [Two cans of gas. All you have is a voice.]
+  - outcome 1 (weight 3, if {"leftClash":false})
+      @you There. There! By the post!
+      @left You came. I didn't think you'd come.
+      @other|random Get them in. Shut the door, get them in!
+      EFFECT res fuel -2; join left; morale 2; bond others 1; mark voiceTurned You heard {left} on the radio and turned around.; came voiceTurned {left} was there.
+  - outcome 2 (weight 3, if {"leftClash":true})
+      @you There. By the post. {left}, get in!
+      @left Who's that in there with you? No. Not with {clash}.
+      @you You'll die out here.
+      @left Then leave me something. I'll walk behind.
+      EFFECT res fuel -2; res food -1; morale -1; mark voiceTurned You heard {left} on the radio and turned around.; came voiceTurned {left} was there, and would not get in with {clash}.
+  - outcome 3 (weight 2)
+      @you These are footprints. They come out as far as here.
+      @other|random And then where?
+      @you Nowhere. They just stop.
+      @left You drove right past me.
+      EFFECT res fuel -2; morale -2; mark voiceNone You heard {left} on the radio and turned around.; came voiceNone There were footprints that stopped.
+  - outcome 4 (weight 2)
+      @you Don't look. Stay in the car.
+      @other|random How long?
+      @you Days. They're frozen right through.
+      @left Can you see me yet?
+      EFFECT res fuel -2; morale -2; ledger {leftName} Found frozen beside the road, day {day}.; lost left; mark voiceDead You heard {left} on the radio and turned around.; came voiceDead {left} had been dead for days.
+
+> Answer. Say you can't come back.
+  - outcome 1 (weight 2)
+      @you It's me. We can't turn around. There isn't the gas.
+      @left I know. It's all right. I only wanted to hear somebody.
+      @left How many of you are there now?
+      @you It's gone. That's just wind.
+      EFFECT morale -1; mark voiceTold You told {left} on the radio that you weren't coming.
+  - outcome 2 (weight 1)
+      @you It's me. We can't turn around. I'm sorry.
+      @left You said that last time.
+      @you What last time?
+      EFFECT morale -2; mark voiceTold You told {left} on the radio that you weren't coming.
+
+> Leave food by the road, and say where it is
+  - outcome 1 (weight 1)
+      @you I'm hanging a bag on mile marker forty. Can you hear me? Marker forty.
+      @left Marker forty.
+      @you It's all I can do.
+      @other|random It's more than nothing.
+      @left Is it the red bag? I can see it already.
+      EFFECT res food -2; morale 1; bond all 1; mark voiceFed You left food at a marker post for {left}.
+
+> Turn it off
+  - outcome 1 (weight 1)
+      @left I know you can hear me. I can hear your engine.
+      @you That's enough. It's off.
+      @other|random You didn't even answer.
+      @alone It's off. It's off now.
+      EFFECT morale -1; bond all -1; mark voiceOff You heard {left} on the radio, and turned it off.
+
+=== The kid at the mile marker (road)
+@radio Do not stop for the child.
+@you What child?
+@other|random There. By the mile marker. That's a little kid.
+@alone There. By the mile marker. That's a little kid.
+@radio Drive on. Do not stop for the child.
+@kid Hey! Hey, wait! How many are you?
+
+> Stop. Get her in the car.   [She won't say where she came from.]
+  - outcome 1 (weight 2)
+      @you Get in, quick. You're freezing. What's your name?
+      @kid How many are you?
+      @you Never mind that. Where's your mom?
+      @kid Is that everybody?
+      @other|random She's asleep. She just went. Give me that blanket.
+      @alone You're asleep already. All right. You sleep.
+      EFFECT res food -1; morale 1; mark kidTaken You stopped for the kid by the road.; next
+  - outcome 2 (weight 1)
+      @you Get in, quick. You're freezing. What's your name?
+      @kid How many are you?
+      @other|random She's asleep. I'll hold on to her.
+      @you Two minutes. I only stopped to clear the windshield. Which way did she go?
+      @other|random I shut my eyes. She was right here. I only shut my eyes.
+      @you Kid? Kid!
+      EFFECT res food -1; morale -2; mark kidTaken You stopped for the kid by the road.; came kidTaken She got out again. You never found out who she was.
+
+> Stop, but talk through the glass
+  - outcome 1 (weight 1)
+      @you Are you on your own? What's your name?
+      @kid How many are you?
+      @you Just what you see. Where are your folks?
+      @kid That's not very many.
+      @you Do you want to get in?
+      @kid I'll wait for the next one.
+      EFFECT morale -1; mark kidLeft You talked to the kid by the road, and left her there.
+
+> Put food and a blanket out for her, and drive on
+  - outcome 1 (weight 1)
+      @you It's right there. Put the blanket round you. I'm sorry.
+      @kid Aren't you stopping?
+      @other|random Somebody will. Somebody'll stop for her.
+      @alone Somebody will. Somebody'll stop for you.
+      EFFECT res food -2; morale -1; mark kidLeft You left food for the kid by the road, and drove on.
+
+> Do what the radio says. Drive on.
+  - outcome 1 (weight 1)
+      @other|random You're not slowing down. Why aren't you slowing down?
+      @us You heard it.
+      @other|random It's a kid!
+      @radio Thank you.
+      @alone I'm not stopping. I can't stop.
+      EFFECT morale -2; bond all -1; mark kidLeft You did not stop for the kid by the road.
+
+=== The back seat (special)
+@you Everybody back in. That's all the gas they had.
+@other|random Where's the kid?
+@you She was asleep.
+@other|random Well, she's not now. She's taken the blanket.
+@alone She's not here. She's taken the blanket.
+
+> Look for her   [You would have to split up, and the light is going.]
+  - outcome 1 (weight 3)
+      @you Kid! Hey! Kid!
+      @other|random Her prints go out to the road. Then there's tire marks.
+      @you Somebody's picked her up. That's good. That's good, isn't it?
+      @alone Tire marks. Somebody's picked her up. That's good. That has to be good.
+      EFFECT tired everyone; came kidTaken She got out again. You never found out who she was.
+  - outcome 2 (weight 1)
+      @you Kid! Hey! Oh. Oh, no. The ice. I'm in the water!
+      @other|random|you It's only the ditch. Climb! My boot's full. I can't feel my foot.
+      EFFECT hurt player; tired everyone; came kidTaken She got out again. You never found out who she was.
+  - outcome 3 (weight 1, if {"minCompanions":2})
+      @you I didn't find her. Is everybody back?
+      @other You sent {random} round by the trees.
+      @you That was half an hour ago. {random}!
+      @you {random}!
+      EFFECT gone random Went to look for a child near {place}, day {day}.; morale -2; came kidTaken She got out again. Somebody went after her.
+
+> Get back in, and go
+  - outcome 1 (weight 1)
+      @you We can't. It's nearly dark.
+      @other|random She's a little kid.
+      @you She got out by herself. She took the blanket. She wasn't scared.
+      @other|random She didn't even tell us her name.
+      EFFECT morale -2; bond all -1; came kidTaken She got out again, and you didn't look for her.
+
+=== The town meeting (night)
+(if {"camp":["building"]})
+  @you Wake up. There's people in here. They've put chairs all round us.
+(if {"camp":["car","car_heater"]})
+  @you The church hall's full of people. They're sitting in the dark. They've kept seats for us.
+@clerk Good evening! Sit, sit. We kept them warm for you. Are we all home?
+@townsman All home.
+@townswoman All home.
+@other|random They're still smiling. Nobody's stopped smiling. And that's not my name on the chair.
+@alone They're still smiling. Nobody's stopped smiling. And that's not my name on the chair.
+@clerk We put the lamps out and we read the names, and somebody answers for each one. You're Thomas Ware tonight. It's only a name. He won't mind.
+
+> Stand up. Say your own name.   [It will take all night, and they do not like to be interrupted.]
+  - outcome 1 (weight 4)
+      @you I'm not Thomas Ware. I'll tell you who I am.
+      @clerk Please sit down. You'll wake them.
+      @other|random And I'm not Ruth, either.
+      @townsman I'm not him. I'm not. I'm Peter Lund. I drive the school bus. How long have I been sitting here?
+      @clerk Peter. Sit down.
+      EFFECT tired everyone; res fuel 1; morale 2; bond all 1; mark townHelped You said your own name in the church hall.
+  - outcome 2 (weight 1)
+      @you I'm not Thomas Ware. I'll tell you who I am.
+      @townswoman You're upset, hon. Hold still.
+      @you Let go of my hands. You're hurting me. Let go!
+      @clerk Thomas Ware is upset. We'll wait.
+      EFFECT tired everyone; hurt player; morale -1; mark townHeld You said your own name in the church hall.; came townHeld They held you down until you stopped.
+
+> Sit down, and answer to the name   [They feed whoever answers. Somebody might like being answered for.]
+  - outcome 1 (weight 3)
+      @clerk Thomas Ware.
+      @you Here.
+      @townswoman All home.
+      @other|random They've written that down. Look at the top of the page. It says nineteen-eleven.
+      @alone They've written that down. It says nineteen-eleven at the top of the page.
+      EFFECT hunger everyone -1; res food 3; morale -1; flag otherName; mark nameTaken You answered to another name in the church hall.; came nameTaken They wrote you down in the register.
+  - outcome 2 (weight 2, if {"minCompanions":1})
+      @clerk Ruth Ware.
+      @actor Here.
+      @you That's enough now. We're going. {actor}, come on.
+      @townswoman There's nobody here called that, hon.
+      @you {actor}. Look at me.
+      @actor All home.
+      EFFECT gone actor Answered to another name at {place}, night {day}.; res food 2; morale -2; flag otherName; mark nameTaken You answered to other names in the church hall.; came nameTaken {actor} went on answering.
+
+> Leave {actor} in the empty chair   [They would be warm, and fed, and somebody else.]
+  - outcome 1 (weight 1)
+      @clerk There's one chair we never can fill.
+      @you {actor}. Stay here a minute. I'll be right back.
+      @actor You're taking your bag.
+      @you I'll be right back.
+      @clerk Thank you. There's gas in the shed. Take what you want.
+      EFFECT gone actor Left in the church hall at {place}, night {day}.; res fuel 3; res food 2; morale -2; bond all -2; mark chairFilled You left {actor} in the church hall.; came chairFilled The chair was not empty any more.
+
+> Light the lamp   [They have put them out for a reason.]
+  - outcome 1 (weight 1)
+      @clerk Put it out! They'll see that there's somebody home!
+      @you Who will? Who's knocking?
+      @townswoman We don't answer that. We never answered that.
+      @other|random How many of them are out there?
+      @alone That's more than one. How many of them are out there?
+      EFFECT tired everyone; morale -2; mark lampLit You lit the lamp in the church hall.; came lampLit Somebody outside saw it.
+  - outcome 2 (weight 1)
+      @you There. Let's see you.
+      @other|random Half of them are only coats. It's just coats on chairs.
+      @you Then who's been saying it?
+      @alone Half of these are only coats. Then who's been saying it?
+      @clerk You've spoiled it now. Take your food and go.
+      EFFECT res food 3; morale -1; mark lampLit You lit the lamp in the church hall.; came lampLit Half of the chairs were empty.
+
+> Get your people up and walk out   [The doors are open. It is dark, and nobody is easy to tell apart.]
+  - outcome 1 (weight 3)
+      @you Get up. We're going. One, two... Why's everybody gone quiet?
+      @townsman Good night, Thomas. Sleep well!
+      @us Don't answer him. Keep walking.
+      @alone Keep walking. Don't answer him.
+      EFFECT tired everyone; mark hallLeft You walked out of the church hall.; came hallLeft They wished you good night.
+  - outcome 2 (weight 1, if {"minCompanions":2})
+      @you Everybody in? Put the light on.
+      @townswoman Are we all home?
+      @you Who are you? Where's {random}?
+      EFFECT gone random Lost in the dark in the church hall at {place}, night {day}.; tired everyone; morale -2; mark hallLeft You walked out of the church hall.; came hallLeft You had somebody else by the sleeve.

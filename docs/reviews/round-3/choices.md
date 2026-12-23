@@ -1,0 +1,10 @@
+# Choices design, second play test (wip/choices-matter 946ffc2; one reviewer, 13 read runs, 12,000-24,000 scripted per test)
+Round 2 list: 11 of 17 fixed, 6 partly (4, 5, 6, 9, 11, 15), none untouched.
+Must fix
+1. Friend at the Narrows still has a best pick: thank and together both 100% in the car, party 2.79 -> 2.79, 0% lose someone (n=4,740 each). A third of careful arrivals, 55% of kind. Put someone from the car at risk, or make help cost a seat or a person.
+2. After a successful `together`, the friend who got across is still listed as "not on the ferry" in 621 of 1,498 runs (wreck, kind, seed 15838: Walt "Left at the bus").
+3. The clash in n_left refers to a refusal the player never heard in 1,542 of 3,073 cases, usually naming the wrong person (wreck, kind, 237570). Show the refuser's own refuseText.
+4. Solo runs: "send the car" with nobody in it (wreck, kind, 451383); x_narrows_hold says "somebody from the car" then offers only the jump (1797613). Solo versions needed.
+Should fix
+5. `order` always loses at least one, so it is worse than jump; food, damage and injuries cost nothing this late; `own` says "everything" but takes half. 6. Feeding someone in n_left (two tins) is the cheap best pick: player in the car 75%, swap 52%, shut out 31%. 7. People on foot reach the bridge before the car (2,012 of 7,164 meetings). 8. Text: 53% of secrets surface on night 1, too early for "at every stop"; Walt in a hospital robe has a coat; "The form goes in at the harbour" reads as thrown in the water; "They helped you hold" for one person; Walt confesses his lost licence and then drives the shuttle (walt_watch + kept, 1631314).
+Difficulty (car through / player in it): careful 86/68, was 81/81; kind 76/54, was 75/75; cold 75/75, was 57/57; random 41/33, was 36/36; sensible 87/87, was 84/84. The careful drop is only from picking "stay" at random. Reviewer's target: player in the car 45-50% careful, 55-65% skilled, everyone home at most 10% (now 33%), through night danger and the friend's price, not hunger. A judgement, Noble's to decide.
