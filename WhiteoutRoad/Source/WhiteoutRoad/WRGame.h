@@ -382,6 +382,7 @@ private:
 	void OpenSalvage(TArray<FString> Paras);
 	void OpenBoarding();
 	void BoardNext(TArray<FString> Paras);
+	TArray<FString> RefusedWords(const FString& Id) const;
 	TArray<FString> SeatPerson(const FString& Id);
 	void OpenLastLook();
 	void Dawn();
