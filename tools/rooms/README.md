@@ -10,6 +10,7 @@ Rooms and buildings we model ourselves. Everything is written in code in game ce
 | `diner.py look <shots> [full]` | The Lamplight Diner, as pictures: `open choice end table counter hatch door near ceil` |
 | `church_hall.py look <shots> [full]` | The church hall of the town meeting: `out greet clerk dark dark2 lamp behind lapels near1-4`; its writing is `hall_signs.py <folder>`. The coats stand on laths tied to the chairs (`Coat`), hats are placed on the lath's end |
 | `intro_props.py look` | single things for the Hospital and Funeral intros: draped blanket, drip bag, tray, steel case, broken rafters and planks. `export.py intro_props` writes no scene; the intros name the models themselves |
+| `intro_snow.py look` | the trodden snow in the corridor of the Hospital intro, the heap under the window and the wet bare footprints. `export.py intro_snow`, as above |
 | `export.py diner` | FBX, surfaces and `room.json`, and writes the scene `diner` into both copies of `data/scenes.json` |
 | `import_room.py diner` | runs inside Unreal: brings all of it to `/Game/Own/Diner` and `/Game/Own/Shared` |
 | `make_ice.py` | runs inside Unreal, once: the glossy lake ice of the Ice Road intro, `/Game/Own/Shared/M_Ice` (`ice` in `art.json`) |

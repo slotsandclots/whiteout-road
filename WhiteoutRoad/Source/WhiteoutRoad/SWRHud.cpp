@@ -549,6 +549,11 @@ TSharedRef<SWidget> SWRHud::BuildStatus()
 	auto Low = [](int32 V, int32 Warn) { return V <= 0 ? ColRed : (V <= Warn ? ColAmber : ColText); };
 
 	Stat(TEXT("Day"), G->GetDay() > 0 ? FString::FromInt(G->GetDay()) : FString(TEXT("0")));
+	if (G->GetHoursLeft() >= 0)
+	{
+		const int32 Spare = G->GetHoursSpare();
+		Stat(TEXT("Harbor freezes in"), FString::Printf(TEXT("%d h"), G->GetHoursLeft()), Spare < 0 ? ColRed : (Spare < 4 ? ColAmber : ColText));
+	}
 	Stat(TEXT("Weather"), G->GetWeatherLabel());
 	const FWRJ& ResList = G->GetData()->Config[TEXT("resources")];
 	for (const FWRJ& R : ResList.Arr)
@@ -710,7 +715,7 @@ void SWRHud::FinishText(bool bBySkip)
 			for (int32 i = FMath::Max(LineIdx, 0); i < Lines.Num(); ++i) { Rest.Add(Lines[i].Text); }
 			D->SoundSkipLines(Rest);
 		}
-		D->EndLines();
+		D->EndLines(bBySkip);
 	}
 	Rebuild();
 }

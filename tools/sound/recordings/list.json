@@ -1,0 +1,21 @@
+[
+  {"name": "car_crash", "item": "SSE_Library_METAL", "find": "Car crash; no motor sound; metallic"},
+  {"name": "crunch", "item": "SSE_Library_METAL", "find": "Metal foley for car crash"},
+  {"name": "sweetener", "item": "SSE_Library_METAL", "find": "Car crash metal sweetener"},
+  {"name": "crusher", "item": "SSE_Library_METAL", "find": "Car body crushed by machine"},
+  {"name": "girders", "item": "SSE_Library_METAL", "find": "Steel girders wrench and tear"},
+  {"name": "belly", "item": "SSE_Library_METAL", "find": "Car skids on its belly"},
+  {"name": "debris", "item": "SSE_Library_METAL", "find": "Small metal and glass objects fall"},
+  {"name": "rolling", "item": "SSE_Library_VEHICLES", "find": "Jeep pushed over incline"},
+  {"name": "skid_dirt", "item": "SSE_Library_VEHICLES", "find": "Car skid on dirt"},
+  {"name": "bus_idle", "item": "SSE_Library_VEHICLES", "find": "(school bus) idle"},
+  {"name": "driving", "item": "SSE_Library_VEHICLES", "find": "Steady car driving"},
+  {"name": "pane", "item": "SSE_Library_GLASS", "find": "Large pane of glass breaks"},
+  {"name": "windows", "item": "GOLD_TAPE_26_Crashes", "find": "Windows Breaking"},
+  {"name": "blizzard", "item": "SSE_Library_WIND", "find": "Blizzard wind cold"},
+  {"name": "arctic", "item": "SSE_Library_WIND", "find": "Cold Arctic wind"},
+  {"name": "mirror", "urls": ["https://bigsoundbank.com/UPLOAD/wav/0387.wav", "https://bigsoundbank.com/UPLOAD/mp3/0387.mp3"]},
+  {"name": "storm_trees", "urls": ["https://bigsoundbank.com/UPLOAD/ogg/1450.ogg", "https://bigsoundbank.com/UPLOAD/mp3/1450.mp3"]},
+  {"name": "storm_inside", "urls": ["https://bigsoundbank.com/UPLOAD/ogg/1714.ogg", "https://bigsoundbank.com/UPLOAD/mp3/1714.mp3"]},
+  {"name": "ship_horn", "urls": ["https://bigsoundbank.com/UPLOAD/wav/0261.wav", "https://bigsoundbank.com/UPLOAD/mp3/0261.mp3"]}
+]

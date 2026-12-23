@@ -289,12 +289,14 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	Look.Then = J[TEXT("then")].S();
 	for (const FString& Id : J[TEXT("only")].Strings()) { Look.Only.Add(Id); }
 	Look.bNoBodies = J[TEXT("nobodies")].B();
+	Look.bNoField = J[TEXT("nofield")].B();
 	for (const FWRJ& V : J[TEXT("voices")].Arr)
 	{
 		FWRShot Shot;
 		Shot.Pos = ScVec(V[TEXT("from")]); Shot.Look = ScVec(V[TEXT("look")]); Shot.FOV = ScNum(V, TEXT("fov"), 45.f);
 		Look.Voices.Add(V[TEXT("who")].S(), Shot);
 		if (V[TEXT("always")].B()) { Look.VoicesAlways.Add(V[TEXT("who")].S()); }
+		if (V[TEXT("pinned")].B()) { Look.VoicesPinned.Add(V[TEXT("who")].S()); }
 	}
 	const FWRJ& Snd = J[TEXT("sound")];
 	Look.Wind = ScNum(Snd, TEXT("wind"), 1.f);
@@ -341,7 +343,32 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	if (J.Has(TEXT("set"))) // written like the set of an intro
 	{
 		TMap<FString, USceneComponent*> Named;
-		BuildSet(J[TEXT("set")], R, true, Named);
+		// nothing here has a time, but what swings or flickers goes on doing so while the player thinks
+		FWRSetHooks Living;
+		Living.Mover = [this](USceneComponent* C, const FWRJ& E, const FVector&, const FRotator& Rot, const FVector&, const FVector&)
+		{
+			if (!C || !E.Has(TEXT("swing"))) { return; }
+			const FWRJ& By = E[TEXT("swing")];
+			FAlive A; A.Part = C; A.Rest = Rot;
+			A.Swing = FRotator(By[TEXT("rot")][0].N(), By[TEXT("rot")][1].N(), By[TEXT("rot")][2].N());
+			A.Every = FMath::Max(0.2f, ScNum(By, TEXT("every"), 3.f)); A.Phase = ScNum(By, TEXT("phase"), 0.f);
+			Alive.Add(A);
+		};
+		Living.Dim = [this](ULightComponent* Light, UStaticMeshComponent* Shape, const FLinearColor& Color, float Full, const FWRJ& E)
+		{
+			if (!E.Has(TEXT("flicker")) && !E.Has(TEXT("stutter"))) { return; }
+			FAlive A; A.Light = Light; A.Color = Color; A.Full = Full;
+			A.Flicker = ScNum(E, TEXT("flicker"), 0.f); A.Stutter = ScNum(E, TEXT("stutter"), 0.f); A.Phase = ScNum(E, TEXT("phase"), Alive.Num() * 1.7f);
+			if (Shape)
+			{
+				UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(EmissiveMat, this);
+				Mid->SetVectorParameterValue(TEXT("Color"), Color);
+				Shape->SetMaterial(0, Mid);
+				A.Glow = Mid;
+			}
+			Alive.Add(A);
+		};
+		BuildSet(J[TEXT("set")], R, true, Named, &Living);
 		for (const TPair<FString, USceneComponent*>& N : Named) { Look.Named.Add(N.Key, N.Value); }
 	}
 	if (J.Has(TEXT("before")))

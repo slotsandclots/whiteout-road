@@ -86,6 +86,20 @@ The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `Guest
 - Locals must not be called `C`, `Car`, `Seat` or another member of `FWRNight`: Unreal treats that as an error.
 - Whoever drives off is taken from the fire first (`Board`), and footprints appear on the cut (`Prints`).
 
+## The last bridge
+
+`WRBridge.inl`: `x_narrows` and `x_narrows_hold` (`BridgeIntro`, `BridgeOutcome`). The place is made by `tools/scenes/make_bridge.py` and repeated in capitals at the top of both files. x runs along the road, the near edge is 0, the far one `Far`.
+
+- **One clock.** `Drive` works out, step by step, where the car and the deck are, from when the handle is turned (`Begin` to `TurnEnd`), when it is let go (`Go`) and how fast the deck comes up (`Pull`, `Fastest`, `Stop`). Call it again after every change to these or to the speeds. It says when the front wheels touch (`Touch`), when the back ones are over (`Over`), and when a jump leaves and comes down (`Leaves`, `Down`). Cuts are measured from those, never from fixed seconds, so the van and the snowplow both work.
+- One turn of the handle is 1.6 s: `TurnEnd - Begin` is a multiple of it.
+- `Short`: the front wheels reach the other side and no more. `Leap`: a jump, with or without the rail at the end. `RunAndJump`: somebody on foot, on a deck that is rising.
+- **Nobody changes place in view.** Whoever gets out sits in the car until then (`Rides`, `FMoPlayer::InCar`), and gets out on a cut. `Below` puts somebody under the ground who must not be seen; call it after `RunAndJump`, which sets the same height.
+- Who it happens to is `Screen.Lead`, not the name in the text: the player is called You.
+- `Stays`: whoever dies in the car stays in their seat, folded over below the window. Of a child there is only the empty place.
+- **Blood** is only in `Caught`, once, about half a second of it, never a child. The smear on the handle in `force` is not shown either when the helper is a child.
+- The handle breaks loose in the same way for a friend, a stranger and one over: nothing in the picture tells them apart beforehand.
+- Outcomes of one answer are told apart by words of `see`, as everywhere: change those words and the scene must change too.
+
 ## Endings
 
 The seven endings that come from something the player did (`docs/choices.md`, "Endings you earn") have a cutscene each, in `WREndings.inl`. What the ending page says is spoken in the scene first; the page lists it again to read. The last picture stays behind the page.

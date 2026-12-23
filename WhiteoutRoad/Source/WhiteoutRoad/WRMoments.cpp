@@ -68,6 +68,11 @@ struct FMoPlayer
 	/** At, Z and Yaw are measured from the party's car. */
 	bool bOnCar = false;
 	bool bGivenBack = false;
+	/** Until then they sit in the party's car, at this place in it, wherever the keys have them. */
+	float InCar = -1.e6f;
+	FVector Sits = FVector::ZeroVector;
+	/** How high the ground is under them, where it is not level or not still: at a time, at a place in the world. */
+	TFunction<float(float, const FVector2D&)> Lift;
 };
 
 /** A pair of eyes in the dark. */
@@ -705,15 +710,17 @@ void AWRDirector::TickMoment(float Dt)
 		FVector2D Pos; float Yaw, Gone; FWRMoveState St;
 		const FMoKey* Doing = MoStateAt(P, T, Run, Pos, Yaw, Gone, St);
 		USkeletalMeshComponent* Base = P.Base.Get();
-		if (P.bOnCar && CarRoot)
+		const float High = P.Lift ? P.Lift(T, Pos) : 0.f;
+		const bool bSits = T < P.InCar;
+		if ((P.bOnCar || bSits) && CarRoot)
 		{
 			const FTransform Car = CarRoot->GetComponentTransform();
-			Fig->SetWorldLocationAndRotation(Car.TransformPosition(FVector(Pos.X, Pos.Y, P.Z)), FRotator(0, (float)CarRoot->GetComponentRotation().Yaw + Yaw, 0));
+			Fig->SetWorldLocationAndRotation(Car.TransformPosition(bSits ? P.Sits : FVector(Pos.X, Pos.Y, P.Z)), CarRoot->GetComponentRotation() + FRotator(0, bSits ? 0.f : Yaw, 0)); // tips with it
 			if (UWRMoveAnim* A = Base ? Cast<UWRMoveAnim>(Base->GetAnimInstance()) : nullptr) { A->Set(St); }
 		}
 		else if (Base)
 		{
-			Fig->SetWorldLocationAndRotation(FVector(Pos.X, Pos.Y, P.Z), FRotator(0, Yaw, 0));
+			Fig->SetWorldLocationAndRotation(FVector(Pos.X, Pos.Y, P.Z + High), FRotator(0, Yaw, 0));
 			if (UWRMoveAnim* A = Cast<UWRMoveAnim>(Base->GetAnimInstance())) { A->Set(St); }
 		}
 		else
@@ -3242,13 +3249,15 @@ void AWRDirector::BoxOutcome(FWRSequence& S, const FVector& C, const FString& Ch
 }
 
 #include "WRNights.inl"
+#include "WRBridge.inl"
+
 #include "WREndings.inl"
 
 // ------------------------------------------------------------------ how an event begins
 
 TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 {
-	static const TCHAR* Known[] = { TEXT("n_headlights"), TEXT("r_checkpoint"), TEXT("r_flare"), TEXT("n_strangers"), TEXT("n_wolves"), TEXT("n_window"), TEXT("r_walker"), TEXT("r_diner"), TEXT("r_kid"), TEXT("x_kid"), TEXT("r_voice"), TEXT("n_meeting"), TEXT("n_boxes") };
+	static const TCHAR* Known[] = { TEXT("n_headlights"), TEXT("r_checkpoint"), TEXT("r_flare"), TEXT("n_strangers"), TEXT("n_wolves"), TEXT("n_window"), TEXT("r_walker"), TEXT("r_diner"), TEXT("r_kid"), TEXT("x_kid"), TEXT("r_voice"), TEXT("n_meeting"), TEXT("n_boxes"), TEXT("x_narrows"), TEXT("x_narrows_hold") };
 	bool bKnown = false;
 	for (const TCHAR* K : Known) { bKnown = bKnown || EventId == K; }
 	const bool bFire = MoNight(EventId) == 1, bRoom = MoNight(EventId) == 2, bInside = MoNight(EventId) == 3; // the nights of WRNights.inl
@@ -3263,6 +3272,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	if (bRoom && (Stage != TEXT("back_room") || !IsRealStage(Stage))) { return nullptr; }
 	if (EventId == TEXT("n_meeting") && (Stage != TEXT("church_hall") || !IsRealStage(Stage))) { return nullptr; }
 	if (EventId == TEXT("x_kid") && (Stage != TEXT("gas_stop") || !IsRealStage(Stage))) { return nullptr; }
+	if (EventId.StartsWith(TEXT("x_narrows")) && (Stage != TEXT("narrows") || !IsRealStage(Stage) || !bCar)) { return nullptr; }
 
 	StartMoment(EventId, Stage);
 	const FWRStageDef& St = Stages[Stage];
@@ -3302,6 +3312,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	else if (EventId == TEXT("x_kid")) { GasIntro(S); Hush(5.2f); } // the empty seat
 	else if (EventId == TEXT("r_voice")) { VoiceIntro(S); }
 	else if (EventId == TEXT("n_meeting")) { HallIntro(S); }
+	else if (EventId.StartsWith(TEXT("x_narrows"))) { BridgeIntro(S, EventId == TEXT("x_narrows_hold")); }
 	else if (EventId == TEXT("n_boxes")) { BoxIntro(S, C, bGotOut); }
 	else if (bFire || bRoom || bInside) { NightIntro(S, EventId, C); }
 	else if (EventId == TEXT("n_headlights"))
@@ -3762,6 +3773,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 	else if (EventId == TEXT("r_voice")) { VoiceOutcome(S, ChoiceId, Text); }
 	else if (EventId == TEXT("n_meeting")) { HallOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("n_boxes")) { BoxOutcome(S, C, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
+	else if (EventId.StartsWith(TEXT("x_narrows"))) { BridgeOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (MoNight(EventId)) { NightOutcome(S, EventId, C, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("x_kid")) { GasOutcome(S, ChoiceId, Text); if (!S.Cams.Num()) { return Quiet(); } }
 	else if (EventId == TEXT("n_headlights"))

@@ -1,0 +1,13 @@
+{
+  "note": "How each person sits in a car: what WRCabin.cpp makes of them while they talk, listen and ride. energy: how much and how fast they move when they speak (1 is ordinary). talkHands: how often a hand goes along with the words, 0 to 1. fidget: how often they do something with their hands or shift in the seat. window: how much they look out rather than at the others. lap: how much they look down. Nobody's numbers may ever depend on who is one over. habit: how the hands talk: heavy (one slow hand), exact, small (close to the body), fingers (hardly off the lap), or nothing for open hands. broad: a wide coat, whose sleeve tears if the arm goes far from the body.",
+  "default": {"energy": 1.0, "talkHands": 0.7, "fidget": 0.6, "window": 0.5, "lap": 0.2},
+  "people": {
+    "player": {"energy": 0.9, "talkHands": 0.6, "fidget": 0.5, "window": 0.4, "lap": 0.15},
+    "walt": {"energy": 0.75, "talkHands": 0.5, "fidget": 0.35, "window": 0.6, "lap": 0.2, "broad": true, "habit": "heavy"},
+    "mara": {"energy": 1.05, "talkHands": 0.8, "fidget": 0.7, "window": 0.4, "lap": 0.3, "habit": "exact"},
+    "dale": {"energy": 1.25, "talkHands": 0.9, "fidget": 0.6, "window": 0.7, "lap": 0.05, "broad": true},
+    "irene": {"energy": 0.7, "talkHands": 0.35, "fidget": 0.45, "window": 0.45, "lap": 0.15, "habit": "fingers"},
+    "toby": {"energy": 1.15, "talkHands": 0.65, "fidget": 1.0, "window": 0.8, "lap": 0.35, "habit": "small"},
+    "vivian": {"energy": 0.85, "talkHands": 0.7, "fidget": 0.25, "window": 0.45, "lap": 0.1}
+  }
+}

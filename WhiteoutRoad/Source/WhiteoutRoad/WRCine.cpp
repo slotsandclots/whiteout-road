@@ -139,7 +139,7 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	const FString Before = FocusId, VoiceBefore = VoiceId;
 	// heard but not seen, or too far off for a close-up: the picture goes to where the voice comes from, if the place says where that is
 	const FSceneLook* Here = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
-	const bool bVoice = Here && Here->Voices.Contains(Line.About) && (Here->VoicesAlways.Contains(Line.About) || !(Fig && Fig->IsVisible()))
+	const bool bVoice = Here && Here->Voices.Contains(Line.About) && (Here->VoicesAlways.Contains(Line.About) || (Here->VoicesPinned.Contains(Line.About) && Game->IsPinned(Line.About)) || !(Fig && Fig->IsVisible()))
 		&& !Hold.bMen && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending;
 	VoiceId = bVoice ? Line.About : FString();
 	if (VoiceId != VoiceBefore) { ShotTime = 0.f; }
@@ -149,12 +149,16 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	Audio->StopVoice();
 	const FString File = WRLines::FindVoiceFile(Line);
 	const float Voice = File.IsEmpty() ? 0.f : Audio->PlayVoice(File, VoiceTrim(Line.Speaker));
+	const FString Lips = Line.Speaker.IsEmpty() ? Line.About : Line.Speaker;
+	BeginTalk(Line.bDialogue && Voice > 0.f ? Lips : FString(), File, Line.Text); // nobody: only ends the line before
+	if (Line.bDialogue) { CabinSays(Lips, Line.Text, Voice > 0.f ? Voice : 1.2f + 0.055f * Line.Text.Len()); } else { CabinQuiet(); }
 	SoundOnLine(Line.Text, Voice > 0.f ? Voice : 1.6f + 0.062f * Line.Text.Len()); // without a voice: as long as SWRHud leaves it up
 	return Voice;
 }
 
-void AWRDirector::EndLines()
+void AWRDirector::EndLines(bool bCut)
 {
+	if (bCut) { EndTalk(); CabinQuiet(); }
 	SoundLineOver();
 	if (Game && Game->GetScreen().Type != EWRScreenType::Ending)
 	{
@@ -202,10 +206,20 @@ bool AWRDirector::GetFocusView(FVector& OutPos, FRotator& OutRot, float& OutFOV,
 	{
 		// a real car has a roof and doors: the front row is seen through the windscreen, whoever sits behind through their own window
 		const FTransform Car = CarRoot->GetComponentTransform();
-		const FVector In = Car.InverseTransformPosition(RealBase.FindRef(FocusId)->GetBoneLocation(TEXT("head")));
+		// where the head is when it is still: a camera that follows every nod makes the viewer seasick
+		const FVector* Still = CabinEyes.Find(FocusId);
+		const FVector In = Still ? *Still : Car.InverseTransformPosition(RealBase.FindRef(FocusId)->GetBoneLocation(TEXT("head")));
 		const bool bFront = !RealSeats.Num() || In.X > RealSeats[0].X - 45.f || FMath::Abs(In.Y) < 20.f;
 		const float Side = In.Y < 0.f ? -1.f : 1.f;
 		const FVector Face = Car.TransformPosition(In);
+		if (IsCabinView())
+		{
+			// from the dashboard on the other side of the car, with whoever sits behind in the picture; the back row from between the front seats
+			OutPos = Car.TransformPosition(bFront ? FVector(In.X + 66.f, FMath::Abs(In.Y) < 20.f ? 34.f : -In.Y * 0.35f, In.Z - 1.f) : FVector(In.X + 72.f, FMath::Abs(In.Y) < 20.f ? 6.f : -In.Y * 0.1f, In.Z + 3.f));
+			OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= Below + 2.f;
+			OutFOV = bFront ? 73.f : 71.f; OutFocus = FVector::Dist(OutPos, Face);
+			return true;
+		}
 		OutPos = Car.TransformPosition(In + (bFront ? FVector(330.f, Side * 60.f, 12.f) : FVector(95.f, Side * 280.f, 6.f)));
 		OutRot = (Face - OutPos).Rotation(); OutRot.Pitch -= Below;
 		OutFOV = bTenseShot ? 32.f : 26.f; OutFocus = FVector::Dist(OutPos, Face);
@@ -435,7 +449,8 @@ bool AWRDirector::IsTenseChoice() const
 	static const TCHAR* TenseEvents[] = { TEXT("n_headlights"), TEXT("n_wolves"), TEXT("n_theft"), TEXT("n_strangers"), TEXT("r_checkpoint"), TEXT("r_ice"), TEXT("x_last_resort"),
 		TEXT("n_window"), TEXT("n_walker"), TEXT("n_voice"), TEXT("n_ribbon"), TEXT("n_frequency"), TEXT("r_walker"), TEXT("r_standing"), TEXT("r_roadcrew"), TEXT("r_grey_coats"), TEXT("r_stew"), TEXT("n_red_bag"),
 		TEXT("r_voice"), TEXT("r_kid"), TEXT("x_kid"), TEXT("n_meeting"), TEXT("n_boxes"),
-		TEXT("n_trees"), TEXT("n_dog"), TEXT("n_buried"), TEXT("n_above"), TEXT("n_chair") };
+		TEXT("n_trees"), TEXT("n_dog"), TEXT("n_buried"), TEXT("n_above"), TEXT("n_chair"),
+		TEXT("x_narrows"), TEXT("x_narrows_hold") };
 	const FWRScreen& S = Game->GetScreen();
 	if (S.Type == EWRScreenType::Ending || S.Choices.Num() < 2) { return false; }
 	for (const TCHAR* E : TenseEvents) { if (PendingEvent == E) { return true; } } // only until it is answered: not the map or the camp after it
@@ -640,7 +655,7 @@ void AWRDirector::SkipSequence()
 	for (FWRSeqMove& M : Seq->Moves) { if (USceneComponent* C = M.Comp.Get()) { C->SetWorldLocationAndRotation(M.B, M.RB); } }
 	for (FWRSeqCue& C : Seq->Cues) { if (!C.bDone && !C.bSound && C.Fn) { C.Fn(); } C.bDone = true; }
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
-	EndTalk();
+	EndTalk(); CabinQuiet();
 	UE_LOG(LogWhiteout, Display, TEXT("Sequence '%s' skipped at %.1f s."), *Seq->Name, SeqTime);
 	FinishSequence();
 }
@@ -683,12 +698,13 @@ void AWRDirector::TickSequence(float Dt)
 	SeqTime = bUnsaid ? FMath::Min(SeqTime + Dt, FMath::Max(SeqTime, S.Length - 0.05f)) : SeqTime + Dt;
 	const float T = SeqTime;
 
+	if (S.Before) { S.Before(T); }
 	for (FWRSeqMove& M : S.Moves)
 	{
 		USceneComponent* C = M.Comp.Get();
 		if (!C || M.bDone || T < M.T0) { continue; }
 		M.bDone = T >= M.T1;
-		const float A = Smooth((T - M.T0) / FMath::Max(0.01f, M.T1 - M.T0));
+		const float Began = M.From > 0.f ? M.From : M.T0, A = Smooth((T - Began) / FMath::Max(0.01f, M.T1 - Began));
 		C->SetWorldLocationAndRotation(FMath::Lerp(M.A, M.B, A), FQuat::Slerp(M.RA.Quaternion(), M.RB.Quaternion(), A).Rotator());
 	}
 	if (S.Tick) { S.Tick(T); }
@@ -708,6 +724,7 @@ void AWRDirector::TickSequence(float Dt)
 			const float Voice = (!File.IsEmpty() && Audio) ? Audio->PlayVoice(File, (Sub.File.IsEmpty() ? 1.f : 1.6f) * VoiceTrim(Sub.Who.IsEmpty() ? Sub.Line.Speaker : Sub.Who), Side, Away) : 0.f;
 			FString Said = Sub.Line.Text; Said.Split(TEXT(": "), nullptr, &Said);
 			BeginTalk(Sub.Who, File, Said);
+			if (Sub.Line.bDialogue) { CabinSays(Sub.Who.IsEmpty() ? Sub.Line.Speaker : Sub.Who, Said, Voice > 0.f ? Voice : 1.2f + 0.055f * Said.Len()); }
 			// a marked line has no quotation marks to show that somebody says it: put the name in front, unless the intro has done so
 			const FString Who = Sub.Line.bDialogue && Said == Sub.Line.Text && !Sub.Line.Text.StartsWith(TEXT("\"")) ? GetSpeakerLabel(Sub.Line.Speaker) : FString();
 			SeqSubNow = Who.IsEmpty() ? Sub.Line.Text : Who + TEXT(": ") + Sub.Line.Text;
@@ -742,7 +759,7 @@ void AWRDirector::TickSequence(float Dt)
 		SeqCamRot.Roll += Shake * 0.4f * FMath::Sin(T * 9.1f);
 		if (C.Jolt > 0.f)
 		{
-			const float S1 = T - C.T, J = C.Jolt * Tune(TEXT("cam.shake"), 1.f) * FMath::Exp(-4.f * S1);
+			const float S1 = T - C.T, J = C.Jolt * Tune(TEXT("cam.shake"), 1.f) * FMath::Exp(-C.Calms * S1);
 			SeqCamPos += FRotationMatrix(SeqCamRot).TransformVector(FVector(16.f * FMath::Sin(S1 * 21.f), 11.f * FMath::Sin(S1 * 37.f), -14.f * FMath::Sin(S1 * 29.f))) * J;
 			SeqCamRot.Pitch -= 9.f * J * FMath::Sin(S1 * 33.f);
 			SeqCamRot.Yaw += 7.f * J * FMath::Sin(S1 * 41.f);
