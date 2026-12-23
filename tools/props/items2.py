@@ -16,6 +16,20 @@ def puff(at, size, m, ex=.45, ez=.45, wrinkle=.03, seed=0, rot=(0, 0, 0), n=56, 
 def strap(P, w, m, up=(0, 0, 1), t=.18, bend=1.2): return sweep(smooth_path([Vector(p) for p in P], bend), [(-w / 2, -t), (w / 2, -t), (w / 2, t), (-w / 2, t)], m, up)
 
 
+def onto(o):
+    """gives a function: from a point inside, along a direction, to the skin of the thing and a little further"""
+    from mathutils.bvhtree import BVHTree
+    t = BVHTree.FromPolygons([v.co for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons])
+    def f(p, d, up=.1): p = Vector(p); d = Vector(d).normalized(); h = t.ray_cast(p + d * 200, -d)[0]; return (h if h else p) + d * up
+    return f
+
+
+def wrapped(P, w, t, m):
+    """a band w wide that follows points lying in a plane across Y"""
+    V = [Vector((p.x, p.y + s * w / 2, p.z)) + Vector((p.x, 0, p.z - 13)).normalized() * h for p in P for s, h in ((-1, -.6), (-1, t), (1, t), (1, -.6))]
+    return add(V, [(i * 4 + k, i * 4 + k + 1, i * 4 + k + 5, i * 4 + k + 4) for i in range(len(P) - 1) for k in range(3)], m)
+
+
 # ------------------------------------------------------------------ the catch "traps", and the soup of the built strangers
 stuff('trapiron', (.062, .050, .042), .68, .75, spots=((.13, .042, .013), .75), dirt=.6, edge=((.26, .22, .19), .6, .38, 1), grain=('cast', 5, .5), var=.35)
 
@@ -86,10 +100,10 @@ def backpack_purple(): backpack('bagpurple', 'bagpurple', 'June B.', True, 21)
 @prop('SM_Duffel_Bag', 1024, cam=(24, 24), tag='bag', fit=.9)
 def duffel():
     """an army-coloured travel bag, half full"""
-    puff((0, 0, 14), (30, 62, 28), 'bagcanvas', .62, .60, .024, 4, sag=3.2); strap([(0, -27, 23.0), (0, -14, 24.0), (0, 0, 24.2), (0, 14, 24.0), (0, 27, 23.0)], 1.4, 'zip', t=.3)
-    for y in (-15, 15): strap([(-15.6, y, 12), (-12.6, y, 21.6), (-7, y, 24.4), (0, y, 24.0), (7, y, 24.4), (12.6, y, 21.6), (15.6, y, 12), (13.6, y, 3.5)], 3.2, 'webbing', (0, 1, 0) if False else (0, 0, 1), .16, 4)
-    for s in (1, -1): strap([(s * 9.6, -15, 24.0), (s * 14, -13, 28), (s * 17, 0, 24), (s * 14, 13, 28), (s * 9.6, 15, 24.0)], 2.6, 'webbing', (0, 0, 1), .22, 5)
-    for s in (1, -1): lathe([(8.8, 0), (9.4, .3), (8.8, .8), (0, 1.0)], (0, s * 29.6, 13), (0, s, 0), 'webbing', 36, cap=False)
+    B = puff((0, 0, 14), (30, 62, 28), 'bagcanvas', .62, .60, .024, 4, sag=3.2); on = onto(B); strap([on((0, y, 14), (0, 0, 1), .1) for y in np.linspace(-26, 26, 14)], 1.4, 'zip', t=.2)
+    for y in (-15, 15): wrapped([on((0, y, 13), (sin(a), 0, cos(a)), .10) for a in np.linspace(-2.2, 2.2, 30)], 3.0, .55, 'webbing')
+    for s in (1, -1): a = on((0, -15, 13), (s * .62, 0, .8), .1); b = on((0, 15, 13), (s * .62, 0, .8), .1); strap([a, a + Vector((s * 3.4, 2, 2.6)), (a + b) / 2 + Vector((s * 6.4, 0, .5)), b + Vector((s * 3.4, -2, 2.6)), b], 2.6, 'webbing', (0, 0, 1), .22, 5)
+    for s in (1, -1): lathe([(9.2, -3.0), (9.5, -.2), (9.1, .4), (0, .7)], (0, s * 30.9, 13), (0, s, 0), 'webbing', 40, cap=False)
 
 
 stuff('caseleather', (.105, .046, .018), .46, grain=('leather', 3, .35), edge=((.26, .15, .08), .8, .7, 0), scratch=.7, dirt=.6, var=.25); stuff('casetrim', (.055, .024, .010), .5, grain=('leather', 4, .3), dirt=.5, edge=((.2, .11, .06), .7, .7, 0)); stuff('caselabel', (.5, .42, .26), .75, image='caselabel', dirt=.6, scratch=.4)
@@ -190,7 +204,9 @@ def road_flares():
     def one(at, rot, burnt=False):
         with made() as L: sheet(lambda s, t: (1.15 * cos(T * t), -8.5 + 21 * s, 1.15 * sin(T * t)), 'flarepaper', 1, 28); lathe([(0, 0), (1.15, 0)], (0, 12.5, 0), (0, 1, 0), 'greasy', 28, cap=False); lathe([(1.22, 0), (1.25, 3.8), (1.1, 4.1), (0, 4.1)], (0, -8.6, 0), (0, -1, 0), 'flarecap', 28, cap=False); lathe([(1.0, 0), (.9, .3), (0, .3)], (0, -12.7, 0), (0, -1, 0), 'lampred_', 24, cap=False)
         lay(L, at, rot)
-    one((-1.2, 0, 1.16), (0, 20, 0)); one((1.15, .5, 1.16), (0, 200, 0)); one((0, -.4, 3.12), (0, 60, 0)); P = [(-2.45, 3, 1.1), (-1.2, 3, -.02 + .1), (1.2, 3, .08), (2.45, 3, 1.1), (1.2, 3, 3.3), (0, 3, 4.4), (-1.2, 3, 3.3), (-2.45, 3, 1.1)]; strap(P, .8, 'rubberblack', (0, 1, 0) if False else (0, 0, 1), .08, .8)
+    one((-1.2, 0, 1.16), (0, 20, 0)); one((1.15, .5, 1.16), (0, 200, 0)); one((0, -.4, 3.12), (0, 60, 0)); C = [Point(-1.2, 1.16), Point(1.15, 1.16), Point(0, 3.12)]
+    H = list(__import__('shapely').MultiPoint(C).convex_hull.buffer(1.2, 10).exterior.coords)[:-1]; n = len(H); c = Vector((0, 0, 1.8))
+    add([Vector((x, y, z)) + (Vector((x, 0, z)) - c).normalized() * h for x, z in H for y, h in ((2.6, -.02), (2.6, .09), (3.4, .09), (3.4, -.02))], [(i * 4 + k, i * 4 + k + 1, (i + 1) % n * 4 + k + 1, (i + 1) % n * 4 + k) for i in range(n) for k in range(3)], 'rubberblack')
 
 
 # ------------------------------------------------------------------ medicine and fire
@@ -229,5 +245,5 @@ def jumper():
         lay(L, at, rot)
     r = np.random.default_rng(2)
     for q, m in ((0, 'jumpred'), (1, 'jumpblack')):
-        P = [(16 * cos(t) * (1 - .015 * t) + .8 * q, 13 * sin(t) * (1 - .015 * t) + .5 * q, .55 + .28 * t * .9 + .5 * q + .25 * sin(3 * t)) for t in np.linspace(q * .4, T * 3.2, 110)]; a = Vector(P[0]); b = Vector(P[-1]); s = 1 if q else -1; tube([a + Vector((6 + 3 * q, -13 + 6 * q, 0)), a + Vector((3, -6, 0))] + P + [b + Vector((-7, 5 * s, -1)), b + Vector((-16, 9 * s, -4.4))], .5, m, 1.5, 10)
+        P = [(16 * cos(t) * (1 - .015 * t) + .8 * q, 13 * sin(t) * (1 - .015 * t) + .5 * q, .55 + .28 * t * .9 + .5 * q + .25 * sin(3 * t)) for t in np.linspace(q * .4, T * 3.2, 80)]; a = Vector(P[0]); b = Vector(P[-1]); s = 1 if q else -1; tube([a + Vector((6 + 3 * q, -13 + 6 * q, 0)), a + Vector((3, -6, 0))] + P + [b + Vector((-7, 5 * s, -1)), b + Vector((-16, 9 * s, -4.4))], .5, m, .5, 8)
         clamp(tuple(a + Vector((8.6 + 3 * q, -20 + 6 * q, .6))), (0, 0, 100 + 14 * q), m); e = b + Vector((-24, 11 * s, 0)); clamp((e.x, e.y, 1.0), (0, 0, 12 * -s), m)

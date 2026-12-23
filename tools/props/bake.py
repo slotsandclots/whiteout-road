@@ -4,6 +4,8 @@ import sys, time, json
 from base import *
 import allprops
 
+MOST = 20000
+
 
 def split(o):
     """the parts that stay plain materials"""
@@ -18,6 +20,8 @@ def split(o):
 def bake(name, size):
     t0 = time.time(); o = build(name); size = size or PROPS[name][1]; lit = split(o); OUT = WORK + 'out/%s/' % name; os.makedirs(OUT, exist_ok=True)
     if lit: lit.hide_render = True
+    if tris(o) > MOST:         # nobody sees more than this on a thing held in a hand; it keeps the files and the frame light
+        act(o); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = MOST / tris(o); bpy.ops.object.modifier_apply(modifier='d')
     act(o); has = len(o.data.polygons)
     if 'UVMap' not in o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
     o.data.uv_layers.active = o.data.uv_layers['UVMap']; o.data.uv_layers['UVMap'].active_render = True
