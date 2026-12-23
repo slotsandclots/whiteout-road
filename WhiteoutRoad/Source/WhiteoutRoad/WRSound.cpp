@@ -113,7 +113,15 @@ void AWRDirector::UpdateAudio()
 	if (!bEnding && Game->GetDay() <= 0 && !AfterSound.IsEmpty() && (!Room || bInRoom)) { L[Extra] = { FName(*AfterSound), AfterVolume }; }
 	else if (!bEnding && Here && Audio->HasSound(Here->Loop)) { L[Extra] = { Here->Loop, Here->LoopVol }; }
 
-	if (bEnding) { L[Music] = { (S.Result == TEXT("arrived") && EndingBlackTarget <= 0.f) ? TEXT("m_arrival") : TEXT("m_still"), 1.f }; }
+	if (bEnding)
+	{
+		// the tune comes home only where people are called back by their names; where somebody goes to the Sleeper, it is the Sleeper's
+		const bool bCalledBack = S.Result == TEXT("everybody_answers") || S.Result == TEXT("by_name");
+		const bool bTaken = S.Result == TEXT("one_over") || S.Result == TEXT("the_ice");
+		const TCHAR* Tune1 = bCalledBack ? TEXT("m_dawn") : bTaken ? TEXT("m_sleeper") : TEXT("m_still");
+		if (S.Result == TEXT("arrived") && EndingBlackTarget <= 0.f) { Tune1 = TEXT("m_arrival"); }
+		L[Music] = { FName(Tune1), 1.f };
+	}
 	else if (S.Cine == TEXT("death")) { L[Music] = { TEXT("m_still"), 1.f }; }
 	else if (bFire) { L[Music] = { TEXT("m_warm"), 0.7f }; }
 	else if (Game->GetDay() <= 0) { L[Music] = { TEXT("m_still"), 0.8f }; }
