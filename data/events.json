@@ -176,6 +176,9 @@
   },
   {
     "id": "s_convoy",
+    "notAt": [
+      "The Car Wash"
+    ],
     "deck": "stop",
     "title": "The convoy",
     "stage": "roadside",
@@ -338,6 +341,11 @@
   },
   {
     "id": "s_semi",
+    "notAt": [
+      "The Car Wash",
+      "The Drive-In",
+      "Gus's Tire and Tow"
+    ],
     "deck": "stop",
     "title": "Jackknifed",
     "stage": "roadside",
@@ -741,6 +749,10 @@
   },
   {
     "id": "s_market",
+    "notAt": [
+      "The Funeral Home",
+      "Swim Center"
+    ],
     "deck": "stop",
     "title": "The market",
     "stage": "town_street",
@@ -998,6 +1010,12 @@
   },
   {
     "id": "s_school",
+    "notAt": [
+      "The Funeral Home",
+      "Swim Center",
+      "The Bowling Alley",
+      "St. Brendan's Thrift Shop"
+    ],
     "deck": "stop",
     "title": "The shelter",
     "stage": "town_street",
@@ -9472,12 +9490,12 @@
     "actor": null,
     "text": [
       "@you There's nothing. I've been through every bag twice.",
-      "@other|random They're still out there. By the car. We never buried them.",
-      "@alone And there's the blanket. By the car.",
+      "@other|random We can't just leave them like that. Under a blanket.",
+      "@alone And there's the blanket.",
       "@you {dead}. I know. I put the blanket on.",
       "@other|random Say something, then. Somebody has to say it, and it's your car."
     ],
-    "see": "There is no food. Not too little: none. {dead} is lying under a blanket beside the car, where they died in the night. Nobody has suggested a grave yet. Nobody is looking at anybody else. You realise that everyone is waiting to see what you will say.",
+    "see": "There is no food. Not too little: none. {dead} is lying under a blanket, where they died in the night. Nobody has suggested a grave yet. Nobody is looking at anybody else. You realise that everyone is waiting to see what you will say.",
     "choices": [
       {
         "id": "bury",

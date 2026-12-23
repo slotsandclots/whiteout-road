@@ -289,6 +289,12 @@
           ],
           [
             "@actor I think so. I'm not sure."
+          ],
+          [
+            "@actor I was. I can't tell anymore."
+          ],
+          [
+            "@actor My hands are, I think."
           ]
         ],
         "no": [
@@ -297,6 +303,12 @@
           ],
           [
             "@actor No. Why would I be?"
+          ],
+          [
+            "@actor No. Is everybody else?"
+          ],
+          [
+            "@actor Not at all. I feel good. I feel really good."
           ]
         ],
         "coat": [
@@ -1147,7 +1159,17 @@
     ],
     "bellHint": "It always works. It'll bring one of them back.",
     "line": "Walked back to you at dawn.",
-    "stayed": "# Stayed on the dock with you."
+    "stayed": "# Stayed on the dock with you.",
+    "leave": [
+      [
+        "@you {actor}? Where are you going? {actor}!",
+        "@actor Out there. It's nice out."
+      ],
+      [
+        "@actor I'm going out there, too. You should come.",
+        "@you No! Come back here!"
+      ]
+    ]
   },
   "dawn": {
     "seen": 2,
@@ -1315,7 +1337,7 @@
         "kind": [
           "@dale Took you long enough.",
           "@you You got here before us?",
-          "@dale I know a shorter way. I'd have shown you, if you'd had room."
+          "@dale I know a shorter way. I'd have shown you, if you'd taken me along."
         ],
         "cold": [
           "@dale Sit somewhere I can't see you.",
@@ -1360,8 +1382,8 @@
         ],
         "kind": [
           "@toby Hey! Hey, over here! I saved you some bread!",
-          "@you Toby! I looked for you the whole way.",
-          "@toby I was in front of you. I'm really fast when I'm hungry."
+          "@you Toby! How did you get here before me?",
+          "@toby I'm really fast when I'm hungry."
         ],
         "cold": [
           "@toby They said I can sit anywhere. I'm going to sit over there.",
@@ -1454,12 +1476,12 @@
           "@holt Yeah. But I didn't have to choose. Sit down."
         ],
         "cold": [
-          "@holt My unit drove off without me, too. You'd get along with them."
+          "@holt My unit left without me, too. You'd get along with them."
         ],
         "back": [
           "@holt Yes, Sergeant. Coming, Sergeant.",
           "@you Come and sit down, Holt. You've done enough.",
-          "@holt You're not him. But okay. Okay. God, it's cold."
+          "@holt You're not her. But okay. Okay. God, it's cold."
         ]
       },
       "lucille": {
@@ -1526,7 +1548,7 @@
       },
       "joss": {
         "seen": [
-          "@you That's Joss. No backpack. Joss never put that thing down."
+          "@you That's Joss, with a thumb out, like there's a car coming."
         ],
         "ice": [
           "@joss I always tell people I'm going to the coast. This time I really was."
@@ -1574,7 +1596,7 @@
           "@conrad You came. I told them you'd follow me in the end."
         ],
         "kind": [
-          "@conrad You were right. There wasn't room. Don't tell anybody I said that.",
+          "@conrad You were right to go when you did. Don't tell anybody I said that.",
           "@you I'm telling everybody.",
           "@conrad Yeah, I figured. Come here."
         ],

@@ -440,7 +440,17 @@ void UWRGame::OpenLeave()
 	if (!HoldOn() || !Left.Num()) { OpenLastLook(); return; }
 	LeaveOne = Left[FMath::FloorToInt32(Mulberry(SnowState) * Left.Num())];
 	for (const FString& Id : Left) { P(Id).Hold = HoldJ()[TEXT("left")][TEXT("start")].I(); }
-	LeaveGive(Say(HoldJ()[TEXT("left")][TEXT("intro")], LeaveCtx()));
+	LeaveGive(Say(LeaveLine(TEXT("intro")), LeaveCtx()));
+}
+/** You had room for one more. */
+bool UWRGame::LeaveFree() const { return Party.Num() < GetCarSeats(); }
+/** The words for what really happened: seats left empty, or only one person standing there. */
+const FWRJ& UWRGame::LeaveLine(const FString& Key) const
+{
+	const FWRJ& L = HoldJ()[TEXT("left")];
+	if (LeaveFree() && L[*(Key + TEXT("Free"))].Truthy()) { return L[*(Key + TEXT("Free"))]; }
+	if (Left.Num() == 1 && L[*(Key + TEXT("One"))].Truthy()) { return L[*(Key + TEXT("One"))]; }
+	return L[*Key];
 }
 FWRCtx UWRGame::LeaveCtx() const
 {
@@ -455,7 +465,7 @@ void UWRGame::LeaveGive(const TArray<FString>& Paras)
 	const FString Stage = GetOpening()[TEXT("stage")].S();
 	FWRScreen S = Scene(TEXT("What you leave them"), Stage, Paras);
 	if (!bGaveFood) { S.Choices.Add(Choice(TEXT("food"), FString::Printf(TEXT("Leave them food: %d tins"), L[TEXT("food")].I()), TEXT("They will have the strength to keep moving."), Res.FindRef(TEXT("food")) < L[TEXT("food")].I())); }
-	if (Items.Contains(TEXT("blankets"))) { S.Choices.Add(Choice(TEXT("blankets"), TEXT("Leave them the blankets"), TEXT("Without them, not all of them will see the morning."))); }
+	if (Items.Contains(TEXT("blankets"))) { S.Choices.Add(Choice(TEXT("blankets"), TEXT("Leave them the blankets"), Left.Num() == 1 ? TEXT("Without them, they may not see the morning.") : TEXT("Without them, not all of them will see the morning."))); }
 	if (Items.Contains(TEXT("monitor")) && Monitor.IsEmpty()) { S.Choices.Add(Choice(TEXT("monitor"), TEXT("Leave them half of the baby monitor"), TEXT("You will hear them on the road, and they will hear you."))); }
 	const bool bSome = bGaveFood || bGaveBlankets || !Monitor.IsEmpty();
 	S.Choices.Add(Choice(TEXT("done"), bSome ? TEXT("That's all you can leave") : TEXT("Leave them nothing")));
@@ -495,7 +505,7 @@ void UWRGame::LeaveGive(const TArray<FString>& Paras)
 			return;
 		}
 		if (!bSome) { for (const FString& X : Left) { P(X).Hold -= 1; } }
-		LeaveTell(bSome ? TArray<FString>() : Say(L2[TEXT("nothingText")], LeaveCtx()));
+		LeaveTell(bSome ? TArray<FString>() : Say(LeaveLine(TEXT("nothingText")), LeaveCtx()));
 	});
 }
 void UWRGame::LeaveTell(TArray<FString> Paras)
@@ -503,18 +513,19 @@ void UWRGame::LeaveTell(TArray<FString> Paras)
 	const FString Stage = GetOpening()[TEXT("stage")].S();
 	Paras.Append(Say(HoldJ()[TEXT("left")][TEXT("ask")], LeaveCtx()));
 	FWRScreen S = Scene(TEXT("What you tell them"), Stage, Paras);
-	S.Choices.Add(Choice(TEXT("truth"), TEXT("\"There's no room. I'm sorry.\""), TEXT("They will hold on longer. Somebody in your car may not forgive you.")));
+	S.Choices.Add(Choice(TEXT("truth"), LeaveFree() ? TEXT("\"I'm not taking you. I'm sorry.\"") : TEXT("\"There's no room. I'm sorry.\""), TEXT("They will hold on longer. Somebody in your car may not forgive you.")));
 	S.Choices.Add(Choice(TEXT("lie"), TEXT("\"We'll come back for you.\""), TEXT("They will let you go. They will wait here, and they will count the days.")));
 	S.Choices.Add(Choice(TEXT("silent"), TEXT("Say nothing")));
 	Show(S, [this, Stage](const FWRInput& In)
 	{
 		const FWRJ& L = HoldJ()[TEXT("left")];
 		Told = In.Id;
+		ToldBefore = Comps();
 		bKeptBlankets = Items.Contains(TEXT("blankets"));
 		const int32 Add = In.Id == TEXT("truth") ? L[TEXT("truth")].I() : In.Id == TEXT("lie") ? L[TEXT("lie")].I() : 0;
 		const FString Calm = Pw(TEXT("calm"));
 		for (const FString& X : Left) { P(X).Hold = FMath::Min(HoldJ()[TEXT("max")].I(), P(X).Hold + Add + (Calm.IsEmpty() ? 0 : 1)); }
-		TArray<FString> Out = Say(L[In.Id + TEXT("Text")], LeaveCtx()), Notes;
+		TArray<FString> Out = Say(LeaveLine(In.Id + TEXT("Text")), LeaveCtx()), Notes;
 		if (In.Id == TEXT("truth") && Comps().Num() && Mulberry(SnowState) < L[TEXT("blame")].N())
 		{
 			const TArray<FString> Cs = Comps();
@@ -555,6 +566,8 @@ TArray<FString> UWRGame::HoldDawn()
 	const bool bWarm = !Camp.IsEmpty() && Cfg(TEXT("camps"), Camp)[TEXT("warm")].Truthy();
 	const TArray<FString> Cs = Comps();
 	const bool bTaped = TapeDay == Last;
+	TMap<FString, int32> Was;
+	for (const FString& Id : Cs) { Was.Add(Id, P(Id).Hold); }
 	if (Items.Contains(TEXT("dog")))
 	{
 		int32& Food = Res.FindOrAdd(TEXT("food"));
@@ -594,8 +607,8 @@ TArray<FString> UWRGame::HoldDawn()
 		if (Pn.Flags.Contains(TEXT("meal")) && Pn.Flags[TEXT("meal")] == Last) { N += V(TEXT("meal")); }
 		if (Wear == Id) { N += V(TEXT("coat")); }
 		N = FMath::Max(V(TEXT("most")), FMath::Min(1, N));
-		if (Book.Contains(Id)) { N = FMath::Max(0, N); }
-		Pn.Hold = FMath::Max(0, FMath::Min(MaxHold, Pn.Hold + N));
+		if (Book.Contains(Id) || (Pn.Flags.Contains(TEXT("joined")) && Pn.Flags[TEXT("joined")] == Last)) { N = FMath::Max(0, N); } // two names in the book, and the first night of somebody you let in
+		Pn.Hold = FMath::Max(Was[Id] >= 2 ? 1 : 0, FMath::Min(MaxHold, Pn.Hold + N)); // nobody is gone without one evening to notice it
 	}
 	for (const FString& Id : TArray<FString>(Behind))
 	{
@@ -620,9 +633,11 @@ TArray<FString> UWRGame::HoldDawn()
 			Out.Append(Say(Turn(How, Hd[TEXT("monitor")][How]), Ctx));
 		}
 	}
-	if (Told == TEXT("lie") && Day == Lf[TEXT("lieDay")].I() && Cs.Num() && Behind.ContainsByPredicate([this](const FString& Id) { return Left.Contains(Id); }))
+	TArray<FString> WereThere; // only somebody who was in the car when you said it
+	for (const FString& Id : Cs) { if (ToldBefore.Contains(Id)) { WereThere.Add(Id); } }
+	if (Told == TEXT("lie") && Day == Lf[TEXT("lieDay")].I() && WereThere.Num() && Behind.ContainsByPredicate([this](const FString& Id) { return Left.Contains(Id); }))
 	{
-		const FString X = Cs[FMath::FloorToInt32(Mulberry(SnowState) * Cs.Num())];
+		const FString X = WereThere[FMath::FloorToInt32(Mulberry(SnowState) * WereThere.Num())];
 		Out.Append(Say(Lf[TEXT("lieLater")], AboutCtx(X)));
 		Morale = FMath::Max(D->Config[TEXT("morale")][TEXT("min")].I(), Morale - 1);
 	}
@@ -693,7 +708,8 @@ FString UWRGame::WalkTitle(const FString& Id) const
 void UWRGame::DrawSay(const FString& Id)
 {
 	TArray<FString> Rest;
-	for (const FWRJ& C : D->Companions.Arr) { if (C[TEXT("matters")].Truthy() && C[TEXT("id")].S() != Id) { Rest.Add(C[TEXT("id")].S()); } }
+	for (const FWRJ& C : GetCrew().Arr) { if (C[TEXT("matters")].Truthy() && C[TEXT("id")].S() != Id) { Rest.Add(C[TEXT("id")].S()); } }
+	if (!Guest.IsNull() && Guest[TEXT("matters")].Truthy() && GuestId() != Id) { Rest.Add(GuestId()); }
 	WalkSay.Add(Id);
 	while (WalkSay.Num() < 3 && Rest.Num()) { const int32 At = FMath::FloorToInt32(Mulberry(SnowState) * Rest.Num()); WalkSay.Add(Rest[At]); Rest.RemoveAt(At); }
 	for (int32 i = WalkSay.Num() - 1; i > 0; --i) { WalkSay.Swap(i, FMath::FloorToInt32(Mulberry(SnowState) * (i + 1))); }
@@ -724,7 +740,7 @@ void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then)
 	FWRCtx Name;
 	Name.Actor = Id;
 	FWRScreen S = Scene(WalkTitle(Id), TEXT("campfire"), Paras, TEXT("scene"));
-	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, D->Companions.FindId(X)[TEXT("matters")][TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
+	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, CompJ(X)[TEXT("matters")][TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
 	if (!CompJ(Id)[TEXT("matters")].Truthy()) { S.Choices.Add(Choice(TEXT("name"), Fmt(W[TEXT("name")].S(), Name), TEXT("It only helps if they trust you."))); }
 	if (Items.Contains(TEXT("bell")))
 	{
@@ -1011,7 +1027,7 @@ void UWRGame::CallScreen(const FString& Title, const TArray<FString>& Paras, FCa
 	FWRCtx Name;
 	Name.Actor = Id;
 	FWRScreen S = Scene(Title, D->Ending[TEXT("arrival")][TEXT("stage")].S(), Paras, TEXT("scene"));
-	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, (X == Id ? Mine : D->Companions.FindId(X)[TEXT("matters")])[TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
+	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, CompJ(X)[TEXT("matters")][TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
 	if (!Mine.Truthy()) { S.Choices.Add(Choice(TEXT("name"), Fmt(W[TEXT("name")].S(), Name), TEXT("It only helps if they trust you."))); }
 	if (Items.Contains(TEXT("bell")))
 	{
@@ -1071,16 +1087,37 @@ void UWRGame::GateTalk(const FString& InId)
 		Cont(Scene(T2[TEXT("title")].S(), D->Ending[TEXT("arrival")][TEXT("stage")].S(), Paras, TEXT("scene")), [this]() { Gate(TArray<FString>(), true); });
 	});
 }
+// whoever the Sleeper has in your car does not take the ferry. Said before they are gone; the last ones are the first you call
+TArray<FString> UWRGame::FollowOut()
+{
+	TArray<FString> Out;
+	if (!HoldOn()) { return Out; }
+	const FWRJ& L = D->Ending[TEXT("call")][TEXT("leave")];
+	int32 N = 0;
+	for (const FString& Id : Comps())
+	{
+		if (P(Id).Hold > 0) { continue; }
+		Out.Append(Say(L[N++ % L.Len()], AboutCtx(Id)));
+		Gone(Id, D->Ending[TEXT("arrival")][TEXT("gate")][TEXT("talk")][TEXT("line")].S(), nullptr);
+		TArray<FString> First = { Id };
+		First.Append(Walked);
+		Walked = First;
+		OneOver.Reset();
+	}
+	return Out;
+}
 // you let the ferry go and call the people you lost, one by one. Whoever trusts you in the car stays and helps
 void UWRGame::CallIce()
 {
 	const FWRJ& C = D->Ending[TEXT("call")];
+	TArray<FString> Lead = FollowOut();
 	const TArray<FString> Best = Resolve(TEXT("highBond"), FWRCtx());
 	CallFriend = Best.Num() && P(Best[0]).Bond >= 2 && !IsOver(Best[0]) ? Best[0] : FString();
 	CallIds = OnIce();
 	CallIds.SetNum(FMath::Min(CallIds.Num(), C[TEXT("most")].I()));
 	CallAt = 0;
-	CallNext(Say(C[TEXT("open")], AboutCtx(CallFriend)));
+	Lead.Append(Say(C[TEXT("open")], AboutCtx(CallFriend)));
+	CallNext(Lead);
 }
 void UWRGame::CallNext(TArray<FString> Lead)
 {
