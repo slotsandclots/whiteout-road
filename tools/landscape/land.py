@@ -74,7 +74,7 @@ def tube(p, P, r, mat, k=8, snow=0.0, cap=True, dark=1.0, rust=0.0, plaster=0.0,
     """a round thing along a line. snow = thickness of what lies on it, plaster = how much sticks to its -X side"""
     P = np.asarray(P, float); r = np.broadcast_to(np.asarray(r, float), len(P)); T, A, B = frames(P); a = np.linspace(0, 2 * np.pi, k + 1); D = A[:, None] * np.cos(a)[None, :, None] + B[:, None] * np.sin(a)[None, :, None]; V = P[:, None] + D * r[:, None, None]
     top = ss(.15, .7, D[..., 2]); sn = top * (snow > 0); V[..., 2] += np.minimum(snow, r * 1.8 + .004)[:, None] * top
-    if plaster: q = ss(.45, .85, -D[..., 0]) * plaster * (1 - np.abs(T[:, 2:3]) * 0); sn = np.maximum(sn, q); V[..., 0] -= .012 * q * np.minimum(1, r[:, None] / .05)
+    if plaster: s = P[0, 0] * 3 + P[0, 1]; q = np.clip(ss(.30, .80, -D[..., 0] + .38 * noise(P[:, 2:3] * 1.0, D[..., 1] * .8, s, 1.7, 77) + .22 * noise(P[:, 2:3], D[..., 1], s, 6, 78)) * plaster * (1 + .5 * noise(P[:, 2:3], s, 0, .8, 79)), 0, 1); sn = np.maximum(sn, q); V[..., 0] -= .012 * q * np.minimum(1, r[:, None] / .05)
     L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); t = SIZE[mat]; w = wrap or max(1, round(2 * np.pi * r.max() / t)); UV = np.stack(np.broadcast_arrays((a / (2 * np.pi) * w)[None], (L / t)[:, None]), -1)
     if mat == 'wood': UV = UV[..., ::-1]
     C = np.stack(np.broadcast_arrays(sn, dark, rust), -1); p.add(V.reshape(-1, 3), quads(len(P), k + 1)[:, ::-1], mat, C.reshape(-1, 3), D.reshape(-1, 3), UV.reshape(-1, 2))
@@ -152,8 +152,8 @@ def material(name):
         return q.outputs[0]
     def mix(t, a, b): q = n('ShaderNodeMix'); q.data_type = 'RGBA'; L(t, q.inputs[0]); L(a, q.inputs[6]); L(b, q.inputs[7]); return q.outputs[2]
     a = n('ShaderNodeVertexColor'); a.layer_name = 'Col'; g = n('ShaderNodeGamma'); g.inputs[1].default_value = 1 / 2.2; L(a.outputs[0], g.inputs[0]); c = n('ShaderNodeSeparateColor'); L(g.outputs[0], c.inputs[0]); M = n('ShaderNodeSeparateColor'); L(tex(name, 'M'), M.inputs[0])
-    lay = do('MULTIPLY', do('SUBTRACT', do('ADD', c.outputs[0], do('MULTIPLY', M.outputs[1], -.45)), .22), 5, True)        # snow fills the low places first
+    lay = do('MULTIPLY', do('SUBTRACT', do('ADD', c.outputs[0], do('MULTIPLY', M.outputs[1], -.45)), .20), 3.2, True)        # snow fills the low places first
     second = 'rust' if name in ('galv', 'green', 'rail') else 'ice'; two = do('MULTIPLY', do('SUBTRACT', do('ADD', c.outputs[2], do('MULTIPLY', M.outputs[1], .35)), .45), 4, True); R2 = n('ShaderNodeSeparateColor'); L(tex(second, 'M'), R2.inputs[0])
-    col = mix(two, tex(name, 'D'), tex(second, 'D')); x = n('ShaderNodeVectorMath'); x.operation = 'SCALE'; L(col, x.inputs[0]); L(c.outputs[1], x.inputs['Scale']); col = mix(lay, x.outputs[0], tex('snow', 'D')); nm = n('ShaderNodeNormalMap'); L(mix(lay, tex(name, 'N'), tex('snow', 'N')), nm.inputs[1])
+    col = mix(two, tex(name, 'D'), tex(second, 'D')); x = n('ShaderNodeVectorMath'); x.operation = 'SCALE'; L(mix(lay, col, tex('snow', 'D')), x.inputs[0]); L(c.outputs[1], x.inputs['Scale']); col = x.outputs[0]; nm = n('ShaderNodeNormalMap'); L(mix(lay, mix(two, tex(name, 'N'), tex(second, 'N')), tex('snow', 'N')), nm.inputs[1])
     B = n('ShaderNodeBsdfPrincipled'); L(col, B.inputs['Base Color']); L(nm.outputs[0], B.inputs['Normal']); dry = do('SUBTRACT', 1, lay); bare = do('MULTIPLY', dry, do('SUBTRACT', 1, two)); L(do('ADD', do('ADD', do('MULTIPLY', M.outputs[0], bare), do('MULTIPLY', do('MULTIPLY', two, dry), R2.outputs[0])), do('MULTIPLY', lay, .78)), B.inputs['Roughness']); L(do('MULTIPLY', M.outputs[2], bare), B.inputs['Metallic'])
     L(B.outputs[0], n('ShaderNodeOutputMaterial').inputs[0]); return m

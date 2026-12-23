@@ -46,15 +46,16 @@ def blocks(x, z, L, H, seed, wide, high):
     from scipy.spatial import cKDTree
     def points(sd, x0, x1): R = np.random.default_rng(sd); nx, nz = max(1, round((x1 - x0) / wide)), int(H * 1.4 / high) + 3; g = np.array([((i + .5 + .5 * (k % 2) * .8 + R.uniform(-.34, .34)) * (x1 - x0) / nx + x0, (k - 1 + R.uniform(-.28, .28)) * high) for i in range(nx) for k in range(nz)]); return g, R.uniform(-1, 1, len(g))
     m = 1.2; P, D = points(seed, -L / 2 + m, L / 2 - m); Q, E = points(701, -m, m); P = np.vstack([P, Q + (-L / 2, 0), Q + (L / 2, 0)]); D = np.concatenate([D, E, E]); k = np.array([1 / wide, 1 / high]); d, i = cKDTree(P * k).query(np.stack([x, z], -1).reshape(-1, 2) * k, k=2, workers=1); a, b = P[i[:, 0]] * k, P[i[:, 1]] * k
-    return D[i[:, 0]].reshape(x.shape).astype(np.float32), ((d[:, 1] ** 2 - d[:, 0] ** 2) / (2 * np.linalg.norm(a - b, axis=1) + 1e-6)).reshape(x.shape).astype(np.float32)
+    R = np.random.default_rng(900); near = i[:, 0]; inner = near < len(D) - 2 * len(E); k2 = np.where(inner, near + 500, (near - (len(D) - 2 * len(E))) % max(1, len(E))); tilt = R.uniform(-1, 1, (4000, 2))[k2] * (.42, .30); lean = (tilt[:, 0] * (x.ravel() - P[near, 0]) / wide + tilt[:, 1] * (z.ravel() - P[near, 1]) / high)
+    return (D[near] + 1.5 * lean).reshape(x.shape).astype(np.float32), ((d[:, 1] ** 2 - d[:, 0] ** 2) / (2 * np.linalg.norm(a - b, axis=1) + 1e-6)).reshape(x.shape).astype(np.float32)
 
 
-def face(name, L, H, D, seed, step, tris, snow=.22, big=1.5, mat='rock', glaze=None, toe=True, deep=.34, end=None, hold=.62):
+def face(name, L, H, D, seed, step, tris, snow=.22, big=1.5, mat='rock', glaze=None, toe=True, deep=.34, end=None, hold=.74):
     """a wall of rock along X that looks towards -Y, y = 0 is its foot. Any two with the same `end` height stand end to end"""
     b = Block((-L / 2, -1.6 if toe else -1.0, -.3 if toe else -1.2), (L / 2, D, H * 1.15 + .9), step); x, y, z = b.X, b.Y, b.Z; end = end or H; W = seam(x[:, 0, 0], L)[0][:, None, None]; Hx = H * (1 - W) + end * W
-    wx = x + both(lambda q, s: .30 * fbm(q, y, z, .7, s, 3), x, L, seed + 60); wz = z + both(lambda q, s: .28 * fbm(q, y, z, .6, s + 9, 3) + .10 * q * (s != 700), x, L, seed + 63); D1, e1 = blocks(wx, wz, L, H, seed, big * 1.25, big); D2, e2 = blocks(wx, wz, L, H, seed + 90, big * .5, big * .36)
+    wx = x + both(lambda q, s: .16 * fbm(q, y, z, .7, s, 3), x, L, seed + 60); wz = z + both(lambda q, s: .14 * fbm(q, y, z, .6, s + 9, 3) + .10 * q * (s != 700), x, L, seed + 63); D1, e1 = blocks(wx, wz, L, H, seed, big * .95, big * 1.35); D2, e2 = blocks(wx, wz, L, H, seed + 90, big * .42, big * .50)
     lean = D * .42 * np.clip(z / Hx, 0, 1.2) ** 1.15; top = Hx * (1 + both(lambda q, s: .09 * noise(q, y, 0, .35, s + 5), x, L, seed)) + .10 * (y - D * .5)
-    F = lean - y + deep * big * D1 * .55 + .10 * big * D2 + .07 * big * (1 - ss(0, .09, e1)) + .03 * big * (1 - ss(0, .10, e2)) + both(lambda q, s: .13 * fbm(q, y, z, .9, s + 6, 4, .5), x, L, seed); F = smax(F, z - top, .35); g = None
+    F = lean - y + deep * big * D1 * .55 + .085 * big * D2 + .07 * big * (1 - ss(0, .055, e1)) + .03 * big * (1 - ss(0, .06, e2)) + both(lambda q, s: .075 * fbm(q, y, z, 1.3, s + 6, 4, .55) + .22 * noise(q, y, z, .22, s + 3), x, L, seed); F = smax(F, z - top, .35); g = None
     if toe: q = y[..., 0]; xx = x[..., 0]; g = .62 * ss(-1.6, .5, q) ** 1.5 * (1 + both(lambda a, s: .5 * noise(a, q, 0, .5, s + 8), xx, L, seed)) - .06
     return b.piece(name, F.astype(np.float32), mat, snow, hold, .10, seed, tris, g, glaze=glaze, even=W)
 

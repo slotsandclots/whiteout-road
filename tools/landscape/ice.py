@@ -16,10 +16,10 @@ def floe(n, s, seed, step, tris):
 
 
 def ridge_(n, L, H, W, seed, k, step, tris):
-    R = np.random.default_rng(seed); b = Block((-L / 2 - .4, -W, -.25), (L / 2 + .4, W, H * 1.25), step); F = np.full(b.X.shape, 9., np.float32)
+    R = np.random.default_rng(seed); b = Block((-L / 2 - 1.1, -W - .5, -.35), (L / 2 + 1.1, W + .5, H * 1.45), step); F = np.full(b.X.shape, 9., np.float32)
     for i in range(k):
         x = R.uniform(-L / 2, L / 2); f = 1 - .55 * abs(2 * x / L) ** 2; z = H * f * R.random() ** 1.5 * .75; y = R.normal(0, W * .26) * (1 - z / H * .6); s = R.uniform(.35, .95) * (H / 1.6) ** .4; M = (turn('z', R.uniform(-60, 60) + 180 * (R.random() < .5)) @ turn('y', R.uniform(10, 58)))[:3, :3]; c = (x, y, z); lo = np.maximum(0, ((np.array(c) - 1.5 * s - b.lo) / step).astype(int)); hi = np.minimum(F.shape, ((np.array(c) + 1.5 * s - b.lo) / step).astype(int) + 2); sl = tuple(slice(u, v) for u, v in zip(lo, hi)); t = object.__new__(Block); t.X, t.Y, t.Z = b.X[sl], b.Y[sl], b.Z[sl]; F[sl] = np.minimum(F[sl], plate(t, c, M, s, R.uniform(.12, .26), seed + i, 6))
-    F = np.minimum(F, b.Z - (H * .42 * np.exp(-(b.Y / (W * .33)) ** 2) * (1 - np.abs(2 * b.X / (L + .6)) ** 3) * (1 + .5 * noise(b.X, b.Y, 0, 1.2, seed)) - .08)); g = .42 * H * np.exp(-((b.Y[..., 0] - .1) / (W * .48)) ** 2) * (1 - np.abs(2 * b.X[..., 0] / (L + .7)) ** 4) - .09; g = g - .3 * ss(W - .45, W - .05, np.abs(b.Y[..., 0])) - .3 * ss(L / 2 - .05, L / 2 + .35, np.abs(b.X[..., 0])); return b.piece(n, F, 'ice', .17, .40, .35, seed, tris, g)
+    F = np.minimum(F, b.Z - (H * .42 * np.exp(-(b.Y / (W * .33)) ** 2) * np.clip(1 - np.abs(2 * b.X / (L + .6)) ** 3, 0, 1) * (1 + .5 * noise(b.X, b.Y, 0, 1.2, seed)) - .08)); g = .42 * H * np.exp(-((b.Y[..., 0] - .1) / (W * .48)) ** 2) * np.clip(1 - np.abs(2 * b.X[..., 0] / (L + .7)) ** 4, 0, 1) - .09; g = g - .3 * ss(W - .3, W + .3, np.abs(b.Y[..., 0])) - .3 * ss(L / 2 - .1, L / 2 + .6, np.abs(b.X[..., 0])); return b.piece(n, F, 'ice', .17, .40, .35, seed, tris, g)
 
 
 def slab(n, seed, s, tilt):
@@ -30,15 +30,18 @@ def field(n):
     """the same on opposite sides"""
     p = Piece(n); X, Y = patch(-10, 10, -10, 10, .20); a, c = 2 * np.pi * X / 20, 2 * np.pi * Y / 20; r = 3.18
     def q(s, k): x, y = X + 40, Y + 40; w = lambda u: ss(6, 10, np.abs(u)); f = lambda u, v: noise(u, v, 0, s, k); e = f(X, Y); wx, wy = w(X) , w(Y); ex = f(np.sign(X) * -20 + X, Y); ey = f(X, np.sign(Y) * -20 + Y); ec = f(np.sign(X) * -20 + X, np.sign(Y) * -20 + Y); hx, hy = wx * .5, wy * .5; return (e * (1 - hx) + ex * hx) * (1 - hy) + (ey * (1 - hx) + ec * hx) * hy
-    d = q(.16, 1) + .5 * q(.4, 2) + .2 * q(1.1, 3); snow = ss(-.35, .15, d); H = .10 * ss(-.2, 1.2, d) + .03 * q(.9, 4) * snow + .012 * q(2.2, 5) * snow; sheet(p, X, Y, H, -99, 'ice', np.stack([snow, X * 0 + 1, X * 0], -1)); return p
+    d = q(.16, 1) + .5 * q(.4, 2) + .2 * q(1.1, 3); snow = ss(-.35, .15, d); H = .10 * ss(-.2, 1.2, d) + .03 * q(.9, 4) * snow + .012 * q(2.2, 5) * snow; sheet(p, X, Y, H, -99, 'ice', np.stack([snow, X * 0 + 1, X * 0], -1))
+    for ax, sg in ((0, -1), (0, 1), (1, -1), (1, 1)):        # a side all round, so that it never looks like a sheet over the water
+        k = 0 if sg < 0 else -1; q = (k, slice(None)) if ax == 0 else (slice(None), k); a, c, h = X[q], Y[q], H[q]; V = np.stack([np.stack([a, c, h], -1), np.stack([a, c, h * 0 - .55], -1)]); nn = np.zeros(3); nn[ax] = sg; F = quads(2, len(a)); F = F if np.cross(V[1, 0] - V[0, 0], V[1, 1] - V[0, 0]) @ nn > 0 else F[:, ::-1]; p.add(V.reshape(-1, 3), F, 'ice', np.tile((0, .9, 0), (2 * len(a), 1)), np.tile(nn, (2 * len(a), 1)))
+    return p
 
 
 def edge(n):
-    b = Block((-5, -3.2, -.42), (5, 1.6, .5), .075); x = b.X; w = ss(3.2, 4.9, np.abs(x)); lip = .75 * noise(x, 0, 0, .5, 21) * (1 - w) + .32 * fbm(x, b.Y, b.Z, 1.4, 22, 3) * (1 - w); F = smax(b.Y - .4 - lip, b.Z + .02 - .10 * np.exp(-((b.Y - .1 - lip) / .22) ** 2) * (1 - w), .05); p = b.piece(n, F, 'ice', .10, .3, .1, 23, 12000, even=w); return p
+    b = Block((-5, -3.2, -.42), (5, 1.6, .5), .075); x = b.X; w = ss(3.2, 4.9, np.abs(x)); lip = .75 * noise(x, 0, 0, .5, 21) * (1 - w) + .32 * fbm(x, b.Y, b.Z, 1.4, 22, 3) * (1 - w); F = smax(b.Y - .4 - lip, b.Z + .02 - .10 * np.exp(-((b.Y - .1 - lip) / .22) ** 2) * (1 - w) + .22 * ss(-1.9, -3.0, b.Y), .05); p = b.piece(n, F, 'ice', .10, .3, .1, 23, 12000, even=w); return p
 
 
 def crack(n):
-    p = Piece(n); X, v = np.meshgrid(np.linspace(-5, 5, 170), np.sort(np.concatenate([np.linspace(-1.3, 1.3, 27), np.linspace(-.32, .32, 34)])), indexing='ij'); w = ss(3.4, 5, np.abs(X)); mid = (.5 * noise(X, 0, 0, .55, 24) + .16 * noise(X, 0, 0, 1.9, 25)) * (1 - w); wide = .09 + .10 * (1 + noise(X, 3, 0, .6, 26)) * (1 - w); wide = np.maximum(wide * ss(5, 3.8, np.abs(X)), .004); Y = v + mid * ss(1.3, .5, np.abs(v)); d = np.abs(Y - mid) - wide; H = np.where(d < 0, -.30, .075 * np.exp(-(np.maximum(d, 0) / .20) ** 1.2) * (1 + .7 * noise(X, Y, 0, 1.8, 27) * (1 - w)) + .02) - .10 * ss(.75, 1.25, np.abs(Y)); C = np.stack([ss(.02, .28, d + .12 * noise(X, Y, 0, 2, 28)), np.where(d < .0, .25, 1), X * 0], -1); sheet(p, X, Y, H, -99, 'ice', C, 13000); return p
+    p = Piece(n); X, v = np.meshgrid(np.linspace(-5, 5, 170), np.sort(np.concatenate([np.linspace(-1.3, 1.3, 27), np.linspace(-.32, .32, 34)])), indexing='ij'); w = ss(3.4, 5, np.abs(X)); mid = (.5 * noise(X, 0, 0, .55, 24) + .16 * noise(X, 0, 0, 1.9, 25)) * (1 - w); wide = .09 + .10 * (1 + noise(X, 3, 0, .6, 26)) * (1 - w); wide = np.maximum(wide * ss(5, 3.8, np.abs(X)), .004); Y = v + mid * ss(1.3, .5, np.abs(v)); d = np.abs(Y - mid) - wide; H = np.where(d < 0, .02 + .015 * noise(X, Y, 0, 3, 29), .11 + .085 * np.exp(-(np.maximum(d, 0) / .20) ** 1.2) * (1 + .7 * noise(X, Y, 0, 1.8, 27) * (1 - w)) + .02) - .24 * ss(.55, 1.28, np.abs(Y)) - .16 * ss(4.2, 5, np.abs(X)); C = np.stack([ss(.02, .28, d + .12 * noise(X, Y, 0, 2, 28)), np.where(d < .0, .16, 1), X * 0], -1); sheet(p, X, Y, H, -99, 'ice', C, 13000); return p
 
 
 def hole(n):
@@ -48,8 +51,8 @@ def hole(n):
 
 
 def shore(n, size, seed):
-    size = np.array(size); b = Block((-size[0] * 1.7, -size[1] * 1.6, -.35), (size[0] * 1.9, size[1] * 1.6, size[2] * 1.7 + .4), .06); z = size[2] * .55; b.Z -= z; F = stone(b, np.random.default_rng(seed), size, seed); b.Z += z; coat = F - .16 * ss(.95, .1, (b.Z + .25 * noise(b.X, b.Y, 0, 1.4, seed)) / size[2]) * (1 + .6 * noise(b.X, b.Y, b.Z * .4, 2.0, seed + 1)); G = np.minimum(F, coat)
-    return b.piece(n, G, 'rock', .13, .45, .4, seed, 9000, None, glaze=lambda V, N: ss(1.05, .75, (V[:, 2] + .25 * noise(V[:, 0], V[:, 1], 0, 1.4, seed)) / size[2]))
+    size = np.array(size); b = Block((-size[0] * 1.7, -size[1] * 1.6, -.35), (size[0] * 1.9, size[1] * 1.6, size[2] * 1.7 + .4), .06); z = size[2] * .55; b.Z -= z; F = stone(b, np.random.default_rng(seed), size, seed); b.Z += z; coat = F - .16 * ss(.95, .1, (b.Z + .25 * noise(b.X, b.Y, 0, 1.4, seed) + .30 * noise(b.X * 2.6, b.Y * 2.6, b.Z * .3, 1.3, seed + 7)) / size[2]) * (1 + .6 * noise(b.X, b.Y, b.Z * .4, 2.0, seed + 1)); G = np.minimum(F, coat)
+    return b.piece(n, G, 'rock', .13, .45, .4, seed, 9000, None, glaze=lambda V, N: ss(1.05, .75, (V[:, 2] + .25 * noise(V[:, 0], V[:, 1], 0, 1.4, seed) + .30 * noise(V[:, 0] * 2.6, V[:, 1] * 2.6, V[:, 2] * .3, 1.3, seed + 7)) / size[2]))
 
 
 def icefoot(n):
@@ -67,11 +70,16 @@ def icicles(n):
 
 
 def icefall(n):
-    b = Block((-2.3, -.9, -.25), (2.3, .7, 4.5), .055); col = b.X / .42 + .5 * noise(b.X, b.Z, 0, .5, 51); i = np.floor(col); f = np.abs(col - i - .5) * 2; r = noise(i * 3.3, 0, 0, 1, 52); bulge = (.34 + .16 * r) * np.sqrt(np.clip(1 - f ** 2, 0, 1)) * (.55 + .45 * np.sin(b.Z * (2.2 + r) + i * 2) ** 2) * ss(4.4, 3.8, b.Z) + .45 * ss(1.0, 0, b.Z) + .08 * noise(b.X, b.Y, b.Z * .35, 3, 53); e = ss(2.3, 1.7, np.abs(b.X) + .4 * noise(b.Z, 0, 0, .7, 54)); F = np.maximum(-(b.Y + bulge * e - .02), np.maximum(b.Y - .35, b.Z - 4.15 - .2 * r)) + .25 * (1 - e); return b.piece(n, F.astype(np.float32), 'ice', .12, .5, .1, 55, 16000, .30 * ss(-.9, .1, b.Y[..., 0]) * ss(2.3, 1.6, np.abs(b.X[..., 0])) - .07)
+    """a frozen spring: columns of every width that run together, tips that hang free, a mound at the foot. Its sides thin out into the rock behind (y > 0)"""
+    b = Block((-2.6, -1.35, -.6), (2.6, .75, 4.7), .055); x, y, z = b.X, b.Y, b.Z; R = np.random.default_rng(56); wx = x + .16 * noise(x * .6, y * .3, z, .8, 51) + .05 * noise(x, y, z, 2.6, 52); F = np.full(x.shape, 9., np.float32); side = 1 - ss(1.2, 2.45, np.abs(x + .3 * noise(z, 0, 0, .6, 54)))
+    for i in range(34):
+        c = R.uniform(-2.2, 2.2); f = 1 - (abs(c) / 2.5) ** 2; r = (.07 + .30 * R.random() ** 2.2) * (.5 + .6 * f); top = 4.1 - .5 * R.random() - .5 * (1 - f); low = -1 if R.random() < .62 else R.uniform(.9, 3.0); y0 = .30 - .62 * f * R.uniform(.3, 1); t = np.clip((z - low) / 1.1, 0, 1) if low > 0 else 1.0
+        g = r * (1 + .22 * noise(z, i * 3.1, 0, 1.6, 57)) * t ** .6 + .30 * r * ss(1.3, 0, z); d = np.hypot(wx - c - .05 * noise(z, i, 0, .7, 58), (y - y0 + .10 * (z / 4)) * .85) - g; F = smin(F, np.maximum(d, np.maximum(z - top, low - z)), .10)
+    wall = np.maximum(-y + .22 - .34 * side - .10 * noise(x, z * .3, 0, 1.4, 59), z - 4.2 - .25 * noise(x, 0, 0, 1.1, 60)) + .6 * (1 - side); mound = (np.sqrt((x / 2.0) ** 2 + ((y - .15) / 1.15) ** 2 + ((z + .45) / 1.15) ** 2) - 1) * .9 + .14 * fbm(x, y, z, 1.2, 61, 3); F = smin(smin(F, np.maximum(wall, y - .5), .12), mound, .22); F = np.maximum(F, y - .6) + .02 * noise(x, y, z * .4, 5, 62); return b.piece(n, F.astype(np.float32), 'ice', .11, .55, .1, 55, 18000)
 
 
 def bank(n, landing):
-    p = Piece(n); X, Y = patch(-5, 5, -2.6, 3.0, .10); w = ss(3.4, 5, np.abs(X)); k = (1 - ss(1.9, 3.2, np.abs(X))) if landing else X * 0; s = Y + .45 * noise(X, 0, 0, .5, 61) * (1 - w) * (1 - k); natural = -.45 + 1.75 * ss(-1.5, 1.2, s) ** .8 + .10 * fbm(X, Y, 0, .9, 62, 3) * (1 - w); ramp = np.clip(.50 + (Y + 2.2) * .80 / 4.4, .1, 1.3) - .13; H = natural * (1 - k) + np.where(Y < -2.2, -.45, ramp) * k; bare = np.maximum(ss(.72, .98, np.gradient(H, axis=1) / .10 + .35 * noise(X, Y, 0, 1.3, 63)) * (1 - k), (k > .2) * (Y < -2.0)); wet = ss(.25, -.05, H); sheet(p, X, Y, H, -99, 'soil', np.stack([np.clip(1 - bare - .3 * wet, 0, 1), X * 0 + 1, wet * .9], -1))
+    p = Piece(n); X, Y = patch(-5, 5, -2.6, 3.0, .10); w = ss(3.4, 5, np.abs(X)); k = (1 - ss(1.9, 3.2, np.abs(X))) if landing else X * 0; s = Y + .45 * noise(X, 0, 0, .5, 61) * (1 - w) * (1 - k); natural = -.45 + 1.75 * ss(-1.5, 1.2, s) ** .8 + .10 * fbm(X, Y, 0, .9, 62, 3) * (1 - w); ramp = np.clip(.50 + (Y + 2.2) * .80 / 4.4, .1, 1.3) - .13; H = natural * (1 - k) + np.minimum(natural - .25, ramp - .34) * k; bare = np.maximum(ss(.72, .98, np.gradient(H, axis=1) / .10 + .35 * noise(X, Y, 0, 1.3, 63)) * (1 - k), 0); wet = ss(.25, -.05, H); sheet(p, X, Y, H, -99, 'soil', np.stack([np.clip(1 - bare - .3 * wet, 0, 1), X * 0 + 1, wet * .9], -1))
     R = np.random.default_rng(64)
     for i in range(9):
         x, y = R.uniform(-4.2, 4.2), R.uniform(-1.8, -.5)
@@ -83,7 +91,7 @@ def bank(n, landing):
         for x in (-2.9, 2.9):
             for y, h in ((-2.1, 1.2), (-.3, 1.75)): tube(p, [(x, y, -.9), (x + .02, y, .9), (x + .02, y, h)], [.13, .125, .12], 'wood', 12, .08, True, .75, 0, .7)
             tube(p, [(x, -.3 + .19 * math.cos(a), 1.35 + .02 * math.sin(a * 3)) if False else (x + .02 + .15 * math.cos(a), -.3 + .15 * math.sin(a), 1.35) for a in np.linspace(0, 6.283, 13)], .02, 'rust', 6, .012, False); tube(p, [(x + .02, -.43, 1.35), (x + .02, -.53, 1.33), (x + .02, -.53, 1.25), (x + .02, -.43, 1.27)], .014, 'rust', 5)
-        X, Y = patch(-2.5, 2.5, -2.1, 2.2, .05); lane = np.abs(np.abs(X) - .8) + .22 * noise(X, Y, 0, .9, 65); T = .54 + (Y + 2.2) * .80 / 4.4; sheet(p, X, Y, T + np.where(lane > .22, .012 + .045 * ss(.22, .5, lane), -.03), -99)
+        X, Y = patch(-2.5, 2.5, -2.1, 2.2, .05); lane = np.abs(np.abs(X) - .8) + .22 * noise(X, Y, 0, .9, 65) + .07 * noise(X, Y, 0, 4, 66); T = .54 + (Y + 2.2) * .80 / 4.4; sheet(p, X, Y, T + (.095 * np.sqrt(np.clip((lane - .20) / .20, 0, 1)) * (1 + .25 * noise(X, Y, 0, 1.7, 67)) - .10 * (lane < .20)) * ss(0, .10, 2.5 - np.abs(X)) - .012, -99)
     return p
 
 

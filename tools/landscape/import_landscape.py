@@ -32,16 +32,16 @@ def parent():
     """the sum of material() in land.py"""
     m = fresh('M_Land', unreal.Material, unreal.MaterialFactoryNew()); mel.delete_all_material_expressions(m); ex = lambda c, x, y: mel.create_material_expression(m, c, x, y); link = mel.connect_material_expressions
     def tex(par, s, k, y): e = ex(unreal.MaterialExpressionTextureSampleParameter2D, -1500, y); e.set_editor_property('parameter_name', par); e.set_editor_property('texture', picture(s, k)); e.set_editor_property('sampler_type', {'D': S.SAMPLERTYPE_COLOR, 'N': S.SAMPLERTYPE_NORMAL, 'M': S.SAMPLERTYPE_MASKS}[k]); e.set_editor_property('sampler_source', unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS); return e
-    T = {'D': tex('Color', 'rock', 'D', 0), 'N': tex('Normal', 'rock', 'N', 300), 'M': tex('Mix', 'rock', 'M', 600), 'D2': tex('SecondColor', 'ice', 'D', 900), 'M2': tex('SecondMix', 'ice', 'M', 1200), 'SD': tex('SnowColor', 'snow', 'D', 1500), 'SN': tex('SnowNormal', 'snow', 'N', 1800)}; v = ex(unreal.MaterialExpressionVertexColor, -1500, -300)
+    T = {'D': tex('Color', 'rock', 'D', 0), 'N': tex('Normal', 'rock', 'N', 300), 'M': tex('Mix', 'rock', 'M', 600), 'D2': tex('SecondColor', 'ice', 'D', 900), 'M2': tex('SecondMix', 'ice', 'M', 1200), 'N2': tex('SecondNormal', 'ice', 'N', 2100), 'SD': tex('SnowColor', 'snow', 'D', 1500), 'SN': tex('SnowNormal', 'snow', 'N', 1800)}; v = ex(unreal.MaterialExpressionVertexColor, -1500, -300)
     def code(text, out, y, *names):
         c = ex(unreal.MaterialExpressionCustom, -800, y); c.set_editor_property('code', text); c.set_editor_property('output_type', out); L = []
         for n in names: i = unreal.CustomInput(); i.set_editor_property('input_name', n); L.append(i)
         c.set_editor_property('inputs', L)
         for n in names: (link(v, n[1], c, n) if n[0] == 'V' else link(T[n], 'RGB', c, n))
         return c
-    masks = 'float lay = saturate((VR - .45 * M.g - .22) * 5); float two = saturate((VB + .35 * M.g - .45) * 4); '; F1, F3 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
-    mel.connect_material_property(code(masks + 'return lerp(lerp(D, D2, two) * VG, SD, lay);', F3, 0, 'VR', 'VG', 'VB', 'M', 'D', 'D2', 'SD'), '', P.MP_BASE_COLOR)
-    mel.connect_material_property(code(masks + 'return normalize(lerp(N, SN, lay));', F3, 300, 'VR', 'VB', 'M', 'N', 'SN'), '', P.MP_NORMAL)
+    masks = 'float lay = saturate((VR - .45 * M.g - .20) * 3.2); float two = saturate((VB + .35 * M.g - .45) * 4); '; F1, F3 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    mel.connect_material_property(code(masks + 'return lerp(lerp(D, D2, two), SD, lay) * VG;', F3, 0, 'VR', 'VG', 'VB', 'M', 'D', 'D2', 'SD'), '', P.MP_BASE_COLOR)
+    mel.connect_material_property(code(masks + 'return normalize(lerp(lerp(N, N2, two), SN, lay));', F3, 300, 'VR', 'VB', 'M', 'N', 'N2', 'SN'), '', P.MP_NORMAL)
     mel.connect_material_property(code(masks + 'return lerp(lerp(M.r, M2.r, two), .78, lay);', F1, 600, 'VR', 'VB', 'M', 'M2'), '', P.MP_ROUGHNESS)
     mel.connect_material_property(code(masks + 'return M.b * (1 - lay) * (1 - two);', F1, 900, 'VR', 'VB', 'M'), '', P.MP_METALLIC)
     m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); lib.save_loaded_asset(m); return m
@@ -62,7 +62,7 @@ def main(words):
     for s in INFO['surfaces']:
         if s == 'lamp': continue
         i = fresh('MI_Land_' + s, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew()); mel.set_material_instance_parent(i, up); two = SECOND.get(s, 'ice')
-        for par, t in (('Color', picture(s, 'D')), ('Normal', picture(s, 'N')), ('Mix', picture(s, 'M')), ('SecondColor', picture(two, 'D')), ('SecondMix', picture(two, 'M'))): mel.set_material_instance_texture_parameter_value(i, par, t)
+        for par, t in (('Color', picture(s, 'D')), ('Normal', picture(s, 'N')), ('Mix', picture(s, 'M')), ('SecondColor', picture(two, 'D')), ('SecondMix', picture(two, 'M')), ('SecondNormal', picture(two, 'N'))): mel.set_material_instance_texture_parameter_value(i, par, t)
         lib.save_loaded_asset(i); own['Land_' + s] = i
     sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem); names = [n for n in INFO['pieces'] if not n.endswith('_Far') and (not words or any(w in n for w in words))]
     def one(n, nanite):

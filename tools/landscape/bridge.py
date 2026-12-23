@@ -4,10 +4,10 @@ from land import *
 
 
 def road(p, L=10, state='tracks', w=7.0, seed=1, x0=None):
-    x0 = -L / 2 if x0 is None else x0; X, Y = patch(x0, x0 + L, -w / 2, w / 2, .125); a = 2 * np.pi * (X - x0) / L; q = lambda s, k: fbm(np.cos(a) * L / 6.283, np.sin(a) * L / 6.283, Y, s, seed + k, 3)
-    lane = np.minimum(*[np.abs(np.abs(Y - c) - .78) for c in (-1.75, 1.75)]); wheel = 1 - ss(.16, .42, lane + .10 * q(.8, 1)); edge = ss(w / 2 - .9, w / 2 - .1, np.abs(Y) + .15 * q(.6, 2))
-    look = {'tracks': .85 - .75 * wheel * (.75 + .5 * q(.5, 3)), 'packed': .95 - .22 * wheel, 'clear': .30 + .50 * q(.45, 4) - .3 * wheel}; j = ss(L / 2 - 2.2, L / 2 - .1, np.abs(X - x0 - L / 2)); d = look[state] * (1 - j) + look['tracks'] * j; d = np.clip(np.maximum(d, edge), 0, 1); ice = wheel * .75 * ss(0, .7, q(.5, 6)); H = .055 * d + .012 * q(1.6, 5) * d + .05 * edge; H[:, 0] = H[:, -1] = .02
-    sheet(p, X, Y, H, -99, 'asphalt', np.stack([ss(.12, .62, d), np.ones_like(d), ice], -1))
+    x0 = -L / 2 if x0 is None else x0; X, Y = patch(x0, x0 + L, -w / 2, w / 2, .10); a = 2 * np.pi * (X - x0) / L; q = lambda s, k: fbm(np.cos(a) * L / 6.283, np.sin(a) * L / 6.283, Y, s, seed + k, 3)
+    lane = np.minimum(*[np.abs(np.abs(Y - c) - .78) for c in (-1.75, 1.75)]); lane2 = lane + .07 * q(.5, 1) + .05 * q(2.2, 7); wheel = 1 - ss(.10, .46, lane2); edge = ss(w / 2 - .9, w / 2 - .1, np.abs(Y) + .15 * q(.6, 2))
+    look = {'tracks': .92 - .66 * wheel * np.clip(.88 + .30 * q(.35, 3), .45, 1.1), 'packed': .96 - .24 * wheel, 'clear': .42 + .34 * q(.45, 4) - .24 * wheel}; j = ss(L / 2 - 2.2, L / 2 - .1, np.abs(X - x0 - L / 2)); d = look[state] * (1 - j) + look['tracks'] * j; d = np.clip(np.maximum(d, edge), 0, 1); ice = wheel * .75 * ss(0, .7, q(.5, 6)); H = .055 * d + .012 * q(1.6, 5) * d + .05 * edge; H[:, 0] = H[:, -1] = .02
+    sheet(p, X, Y, H, -99, 'asphalt', np.stack([ss(.02, .92, d), 1 - .26 * ss(.12, .55, wheel) * ss(.2, .6, d) - .10 * ss(-.2, .9, q(.9, 8)) * wheel, ice * .8], -1))
 
 
 def deck(p, x0, x1, seed=2):
@@ -68,7 +68,9 @@ def edge(n):
 
 
 def drop(n):
-    p = Piece(n); q = Piece('q'); deck(q, -5, 5); road(q, 10, 'packed'); r = Piece('r'); rail(r, 10, True); q.join(r, shift((0, 3.95, .17))); r = Piece('r'); rail(r, 10); r.move(turn('z', 180)); q.join(r, shift((0, -3.95, .17))); q.move(turn('y', 27, (-5, 0, 0)) @ turn('x', 5)); return p.join(q)
+    p = Piece(n); q = Piece('q'); deck(q, -5, 5); road(q, 10, 'clear'); X, Y = patch(1.2, 5.25, -3.6, 3.6, .11); sheet(q, X, Y, (.62 * ss(1.4, 4.7, X + .6 * noise(Y, 0, 0, .5, 71)) + .10 * fbm(X, Y, 0, 1.3, 72, 3)) * ss(5.25, 4.8, X) * ss(3.6, 2.8, np.abs(Y)) - .04); G = np.random.default_rng(73)
+    for i in range(40): e = G.choice((-1, 1)); t = np.linspace(0, 1, 6); l = G.uniform(.2, .9); tube(q, np.stack([e * (4.95 + t * l), G.uniform(-4.3, 4.3) + .2 * G.normal() * t ** 2, -.18 + G.uniform(-.5, .4) * l * t ** 2], -1), .010, 'rust', 5, .012, True)
+    r = Piece('r'); rail(r, 10, True); q.join(r, shift((0, 3.95, .17))); r = Piece('r'); rail(r, 10); r.move(turn('z', 180)); q.join(r, shift((0, -3.95, .17))); q.move(turn('y', 27, (-5, 0, 0)) @ turn('x', 5)); return p.join(q)
 
 
 def abutment(n):

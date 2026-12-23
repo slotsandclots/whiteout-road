@@ -89,10 +89,10 @@ def _above(p, low=-.35):
 
 def fallen(n):
     """torn out with its roots; lies along +Y, thick end and root plate at -Y"""
-    p = Piece(n); q = Piece('t'); bare(q, 'maple', 54, h=11.5, snow=1.5); q.move(turn('y', 25) @ shift((0, 0, 0))); q.move(turn('x', -86) @ shift((0, 0, .25))); q.move((0, -3.2, .52)); p.join(_above(q, -.10)); R = np.random.default_rng(8)
-    for i in range(26): a = R.uniform(0, 6.28); d = np.array((math.cos(a), -.35 - .3 * R.random(), math.sin(a))); P, r, _ = grow(R, (d[0] * .12, -3.25, .52 + d[2] * .12), d, R.uniform(.5, 1.25), R.uniform(.02, .075), 6, -.05, .22, 0, .8, .15); tube(p, P, r, 'bark', 6, .03, False, .8)
-    b = Block((-1.25, -4.05, -.2), (1.45, -2.75, 1.75), .05); F = np.sqrt(((b.X) / 1.0) ** 2 + ((b.Z - .52) / .98) ** 2 + ((b.Y + 3.42) / .24) ** 2) * .24 - .24 + .10 * fbm(b.X, b.Y, b.Z, 2.2, 61, 4); b.piece('', F * .8, 'soil', .12, .4, .5, 62, 5000, .16 * np.exp(-(((b.X[..., 0] - .3) / 1.1) ** 2 + ((b.Y[..., 0] + 3.4) / .5) ** 2)) - .07, into=p)
-    X, Y = patch(-1.2, 1.7, -3.2, 6.2, .10); H = .24 * np.exp(-((X - .12) / np.where(X < .1, .32, .62)) ** 2) * (1 + .5 * noise(X, Y, 0, .8, 63)) * ss(6.2, 4.4, Y) * ss(-3.2, -2.6, Y) - .04; sheet(p, X, Y, H, -.02); return p
+    p = Piece(n); q = Piece('t'); bare(q, 'maple', 54, h=11.5, snow=.75); q.move(turn('y', 25) @ shift((0, 0, 0))); q.move(turn('x', -86) @ shift((0, 0, .25))); q.move((0, -3.2, .52)); p.join(_above(q, -.10)); R = np.random.default_rng(8)
+    for i in range(58): a = R.uniform(0, 6.28); d = np.array((math.cos(a), -.25 - .5 * R.random(), math.sin(a))); P, r, _ = grow(R, (d[0] * .35, -3.30, .62 + d[2] * .35), d, R.uniform(.7, 1.55), R.uniform(.012, .070), 7, -.05, .22, 0, .8, .15); tube(p, P, r, 'bark', 6, .03, False, .8)
+    b = Block((-1.7, -4.05, -.2), (1.9, -2.6, 2.3), .05); rr = np.hypot(b.X, (b.Z - .62) * 1.02); F = np.maximum(np.abs(b.Y + 3.42 - .10 * rr) - .30 * np.clip(1 - (rr / 1.28) ** 2, 0, 1) ** .6, rr - 1.22) + .05 * fbm(b.X, b.Y, b.Z, 1.6, 61, 5, .6); b.piece('', F * .8, 'soil', .12, .4, .5, 62, 5000, .16 * np.exp(-(((b.X[..., 0] - .3) / 1.1) ** 2 + ((b.Y[..., 0] + 3.4) / .5) ** 2)) - .07, into=p)
+    X, Y = patch(-1.2, 1.7, -3.2, 6.2, .10); H = .24 * np.exp(-((X - .12) / np.where(X < .1, .32, .62)) ** 2) * (1 + .5 * noise(X, Y, 0, .8, 63)) * ss(6.2, 4.4, Y) * ss(-3.2, -2.6, Y) - .04; sheet(p, X, Y, H, -.02); ridge(p, (.0, -2.9, .80), (.0, .35, .68), .13, .10, 5, .08); return p
 
 
 def log(n):

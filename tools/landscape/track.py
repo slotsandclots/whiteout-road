@@ -21,10 +21,10 @@ def track(n, kind):
         return d, bed + stones + .055 * d + {'track': .03 * tie * d, 'buried': (.13 + .05 * q(.7, 4)) * (1 - .8 * np.exp(-((np.abs(Y) - .66) / .10) ** 2)) + .05 * ss(2, 3, np.abs(Y)), 'cross': .10 * ss(1.5, 2.5, np.abs(Y))}[kind]
     j = ss(3.6, 4.95, np.abs(X)); (d, H), (d0, H0) = look(kind), look('track'); d = d * (1 - j) + d0 * j; H = H * (1 - j) + H0 * j; rim = ss(3.4, 2.9, np.abs(Y)); H = H * rim - .10 * (1 - rim)
     if kind == 'cross': H = np.where((np.abs(X) < 3.5) & (np.abs(Y) < 1.5), .30, H)
-    H = np.maximum(H, (.52 * ss(3.2, .1, np.abs(Y) - 1.48) * ss(4.95, 3.4, np.abs(X)) - .10 * ss(3.4, 4.9, np.abs(X))) if kind == 'cross' else -9); H = np.where((kind == 'cross') & (np.abs(X) < 3.45) & (np.abs(Y) > 1.5), -.12, H); sheet(p, X, Y, H, -99, 'gravel', np.stack([ss(.25, .75, d), np.ones_like(d), d * 0], -1))
+    H = np.maximum(H, (.52 * ss(3.2, .1, np.abs(Y) - 1.48) * ss(4.95, 3.4, np.abs(X)) - .10 * ss(3.4, 4.9, np.abs(X))) if kind == 'cross' else -9); H = np.where((kind == 'cross') & (np.abs(X) < 3.25) & (np.abs(Y) > 1.5), -.12, H + .07 * (kind == 'cross') * ss(4.6, 3.6, np.abs(X)) * (np.abs(Y) > 1.55)); sheet(p, X, Y, H, -99, 'gravel', np.stack([ss(.25, .75, d), np.ones_like(d), d * 0], -1))
     if kind == 'cross':
         for i, y in enumerate((-1.36, -1.12, -.90, -.50, -.25, 0, .25, .50, .90, 1.12, 1.36)): bar(p, (-3.5 + R.normal(0, .02), y, .46), (3.5, y + R.normal(0, .008), .46), .225, .16, 'wood', edge=.012, seed=i + 40, rough=.01, n=6)
-        for s in (-1, 1): X, Y = patch(-3.5, 3.5, 0, 3.2, .1); lane = np.minimum(*[np.abs(np.abs(X - c) - .78) for c in (-1.75, 1.75)]); d = np.maximum(.85 - .75 * (1 - ss(.16, .42, lane + .12 * noise(X, Y, 0, .8, 8))), ss(2.7, 3.4, np.abs(X))); c = Piece('c'); sheet(c, X, Y, .535 * ss(3.2, .1, Y) + .05 * d - .03, -99, 'asphalt', np.stack([ss(.12, .62, d), X * 0 + 1, X * 0], -1)); c.move(turn('z', 0 if s > 0 else 180)); p.join(c, shift((0, s * 1.48, 0)))
+        for s in (-1, 1): X, Y = patch(-3.5, 3.5, 0, 3.2, .1); lane = np.minimum(*[np.abs(np.abs(X - c) - .78) for c in (-1.75, 1.75)]); wheel = 1 - ss(.10, .50, lane + .13 * noise(X, Y, 0, .8, 8) + .08 * noise(X, Y, 0, 2.6, 9)); d = np.maximum(.92 - .60 * wheel * np.clip(.8 + .5 * noise(X, Y, 0, .6, 10), .3, 1.1), ss(2.7, 3.4, np.abs(X))); c = Piece('c'); sheet(c, X, Y, .535 * ss(3.2, .1, Y) + .05 * d - .03, -99, 'asphalt', np.stack([ss(.02, .92, d), 1 - .28 * wheel, X * 0], -1)); c.move(turn('z', 0 if s > 0 else 180)); p.join(c, shift((0, s * 1.48, 0)))
     return p
 
 
