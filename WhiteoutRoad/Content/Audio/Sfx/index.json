@@ -148,7 +148,7 @@
 "wide": 0.3
 },
 "a_trunk": {
-"gain": 0.4421,
+"gain": 0.3368,
 "wide": 0.7
 },
 "a_snowfall": {
@@ -408,7 +408,7 @@
 "wide": 0.7
 },
 "crowd_shut": {
-"gain": 0.1359,
+"gain": 0.1656,
 "wide": 0.8
 },
 "handbell": {
@@ -438,5 +438,69 @@
 "hum_door": {
 "gain": 0.3158,
 "wide": 0.2
+},
+"train_slow": {
+"gain": 0.3666,
+"wide": 0.8
+},
+"train_gone": {
+"gain": 0.5263,
+"wide": 0.7
+},
+"a_train": {
+"gain": 0.2316,
+"wide": 0.9
+},
+"dog_bark": {
+"gain": 0.5263,
+"wide": 0.3
+},
+"dog_far": {
+"gain": 0.3158,
+"wide": 0.8
+},
+"dog_howl": {
+"gain": 0.4211,
+"wide": 0.7
+},
+"dog_growl": {
+"gain": 0.3684,
+"wide": 0.2
+},
+"dog_whine": {
+"gain": 0.3684,
+"wide": 0.2
+},
+"steps_by": {
+"gain": 0.4211,
+"wide": 0.6
+},
+"steps_many": {
+"gain": 0.2038,
+"wide": 0.9
+},
+"barn_door": {
+"gain": 0.5789,
+"wide": 0.4
+},
+"a_trunk2": {
+"gain": 0.3368,
+"wide": 0.7
+},
+"house_creak": {
+"gain": 0.4421,
+"wide": 0.6
+},
+"ship_groan": {
+"gain": 0.4211,
+"wide": 0.7
+},
+"tins": {
+"gain": 0.4421,
+"wide": 0.5
+},
+"rink_hit": {
+"gain": 0.4211,
+"wide": 0.7
 }
 }

@@ -24,7 +24,7 @@ def tape(x, seed, wow=.006):
     n = len(x); y = np.interp(np.arange(n) + wow * SR * np.cumsum(wander(n, seed, 1.2, -1, 1)) / SR * .4, np.arange(n), x); y = np.tanh(1.6 * unit(bp(y, 260, 3400)) * .5); return y + .035 * bp(rng(seed + 1).normal(size=n), 900, 7000)
 
 
-# Not here, because without a real recording they sounded like something else: train, cable ferry, creaking house, rope, barn door, tin cans, many feet in snow, dog, skates.
+# Trains, dog, feet, doors, wood, tins and the rink are in recordings/cut.py. Still missing: rope, skates, the ferry's winch.
 
 # ---------------------------------------------------------------- doors and ice
 @sound('shutter_up', .6, .3)
@@ -81,14 +81,6 @@ def _():
     while at < 21:
         f = r.uniform(420, 950); s = np.arange(int(.16 * SR)) / SR; ring_add(y, np.sin(TAU * (f * s + f * 1.6 * s ** 2)) * np.exp(-s * 26) + .3 * np.exp(-s * 300) * rng(int(f)).normal(size=len(s)), at, r.uniform(.5, 1.)); at += r.choice([.8, 1.6, 1.7, 2.9])
     return wet_loop(y, 'hall', .8)
-
-@sound('crowd_shut', -36, .8, True)
-def _():
-    """A full hockey rink behind closed doors. The crowd is only heard."""
-    import subprocess
-    n = 18 * SR; y = zeros(18); r = rng(170); root = os.path.join(Z.VOICES, 'picks-energy'); takes = [np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(root, f), '-ac', '1', '-ar', str(SR), '-f', 'f64le', '-'], capture_output=True, check=True).stdout, np.float64) for f in sorted(os.listdir(root)) if f.endswith('.wav')]
-    for k in range(260): x = takes[k % len(takes)]; q = r.uniform(.86, 1.16); x = np.interp(np.arange(0, len(x) - 1, q), np.arange(len(x)), x)[::r.choice([1, -1])]; ring_add(y, unit(x) * r.uniform(.3, 1.), r.uniform(0, 18))
-    y = unit(lp(y, 620)) * wander(n, 171, .35, .45, 1.); y += .35 * unit(bp(cnoise(n, 172, band(200, 900, -.4)), 150, 900)) * wander(n, 173, .5, .1, 1., 2.); return wet_loop(y, 'hall', .9)
 
 
 # ---------------------------------------------------------------- one at a time

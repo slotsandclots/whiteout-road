@@ -33,7 +33,7 @@ Acted moments (`WRMoments.cpp`), intros (`data/intro_*.json`) and the wreck set 
 
 ## Where the sounds come from
 
-Storm, engines, skid, crash, glass, creaking metal and the ship's horn are cut from CC0 recordings (`tools/sound/recordings/`, sources in `THIRD_PARTY.md`). Steps, wipers, doors, radio, rooms and most single sounds are still made by `tools/sound/make_sounds.py`. The 19 original recordings are on the branch `recordings-files`, which is never merged: keep it. `tools/sound/checks/` mixes scenes outside Unreal.
+Storm, engines, skid, crash, glass, creaking metal, the ship's horn, steps in snow, creaking boards and trees, trains, the dog, the barn door, tins and the hockey rink are cut from CC0 recordings (`tools/sound/recordings/`, sources in `THIRD_PARTY.md`). Wipers, car doors, radio, rooms and the other single sounds are still made by `tools/sound/make_sounds.py`. The 19 original recordings are on the branch `recordings-files`, which is never merged: keep it. `tools/sound/checks/` mixes scenes outside Unreal.
 
 ## The Sleeper's tune
 
@@ -49,7 +49,10 @@ D A B flat F E, and it does not come home to D before the dawn. One tune, everyw
 | `m_road` `m_warm` `m_still` `m_arrival` `m_tense` | The music the game plays by itself, made again with sampled instruments |
 | `m_seats` `m_walkoff` `m_return` `m_bridge` `m_dawn` `m_sleeper` | The big scenes: who gets a seat, somebody walks off, somebody comes back, the last bridge, the dawn, it is awake |
 | `m_taken` `m_named` `m_hit` `m_secret` | Played once: a seat is empty, a name brought somebody back, something stands there, a page of 1911 |
+| `train_slow` `train_gone` `a_train` `house_creak` `ship_groan` `rink_hit` | A freight train at walking pace, its end, one miles away; a house on a trailer; ship's timbers; a body check behind doors |
+| `dog_bark` `dog_far` `dog_howl` `dog_growl` `dog_whine` | The dog |
+| `steps_many` `steps_by` `barn_door` `tins` | Fifty people walking (loop); one who walks past; a barn door; tin cans on a string |
 | `greenhouse` `hut` `clocks` `water_room` `crowd_shut` `tape_song` | Loops of new stops |
 | `handbell` `shutter_up` `ice_under` `clocks_stop` `phone_buzz` `scissors` `frost` `radio_tune` | Single sounds of new stops and events |
 
-Not named in `sound.json` yet, ready for the scenes and stops that need them: `call_dawn`, `m_dawn`, `m_sleeper`, `m_taken`, `m_hit`, `m_secret`, `hum_man`, `hum_stop`, `hum_door`, `clocks`, `clocks_stop`, `water_room`, `crowd_shut`, `tape_song`, `phone_buzz`, `frost`.
+Not named in `sound.json` yet, ready for the scenes and stops that need them: `call_dawn`, `m_dawn`, `m_sleeper`, `m_taken`, `m_hit`, `m_secret`, `hum_man`, `hum_stop`, `hum_door`, `clocks`, `clocks_stop`, `water_room`, `crowd_shut`, `tape_song`, `phone_buzz`, `frost`, `train_slow`, `train_gone`, `house_creak`, `ship_groan`, `rink_hit`, `steps_by`, `tins`, and the dog up close.
