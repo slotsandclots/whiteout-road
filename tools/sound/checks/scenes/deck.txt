@@ -1,0 +1,7 @@
+0 loop 0 wind1 0.6
+0 loop 1 idle 0.5
+4 loop 0 wind1 0.25
+4 loop 1 - 0
+5.4 loop 0 - 0
+8.2 loop 1 ship 0.2
+20 end
