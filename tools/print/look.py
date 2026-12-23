@@ -39,9 +39,9 @@ def render(name, res=(1600, 1000), samples=72, exposure=0, look='AgX - Medium Hi
     S.render.engine = 'CYCLES'; c = S.cycles; c.samples = samples; c.use_denoising = True; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.max_bounces = 5; c.transparent_max_bounces = 12; c.volume_bounces = 0; S.render.resolution_x, S.render.resolution_y = res; S.view_settings.view_transform = 'AgX'; S.view_settings.look = look; S.view_settings.exposure = exposure
     S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 92; os.makedirs(WORK + 'look', exist_ok=True); S.render.filepath = WORK + 'look/%s.jpg' % name; bpy.ops.render.render(write_still=True)
 def snowfield(f=None): return grid('ground', -40, 40, -8, 70, 220, f or (lambda x, y: .22 * noise.noise((x * .25, y * .25, 1)) + .07 * noise.noise((x * .9, y * .9, 4)) + .02 * noise.noise((x * 4, y * 4, 2)) - .0), M.material('Snow', EXT + 'church_hall/'))
-def road(id, at=(0, 0, 0), eye=(-190, -560, 150), to=(0, 0, 205), fov=46, yaw=6, name=None):
+def road(id, at=(0, 0, 0), eye=(-190, -560, 150), to=(0, 0, 205), fov=46, yaw=6, name=None, more=()):
     """A sign beside the road at night, in the headlights of the car that has stopped in front of it."""
-    snowfield(); trees(60, (-22, 24), (9, 40), 4); put(id, at, yaw); world((.05, .08, .14), .35); lamp('SPOT', (-330, -1100, 85), (10, 0, 215), 2600, (1, .87, .68), .09, 38, .7); lamp('SPOT', (-190, -1100, 85), (60, 0, 190), 2300, (1, .87, .68), .09, 38, .7)
+    snowfield(); trees(60, (-22, 24), (9, 40), 4); put(id, at, yaw); [put(i, a, y) for i, a, y in more]; world((.05, .08, .14), .35); lamp('SPOT', (-330, -1100, 85), (10, 0, 215), 2600, (1, .87, .68), .09, 38, .7); lamp('SPOT', (-190, -1100, 85), (60, 0, 190), 2300, (1, .87, .68), .09, 38, .7)
     fog(.012); flakes(1500, (-6, 6), (-5, 7), (0, 5)); camera(eye, to, fov); render(name or 'road_' + id, exposure=.3)
 def wall(name, items, eye=(26, -78, 156), to=(12, 0, 150), fov=42, light=((-55, -150, 175), (6, 0, 150), 150), cold=.12, **k):
     """Papers on a boarded wall by flashlight."""
@@ -53,9 +53,21 @@ def table(name, items, eye=(0, -46, 62), to=(0, 0, 0), fov=44, light=(-38, 26, 4
     o = grid('table', -1.2, 1.2, -1, 1, 4, lambda x, y: -.004, M.material('Planks', EXT + 'church_hall/'), 1.1)
     for i, it in enumerate(items): put(it[0], (it[1], it[2], -.3 + .4 * i), yaw=it[3], pitch=-90)
     world((.12, .17, .28), .10); l = lamp('AREA', light, (0, 0, 0), power, (1, .74, .44), .16); lamp('AREA', (150, 60, 120), (0, 0, 0), 5, (.42, .6, 1), .9); camera(eye, to, fov, math.dist(eye, to), 5.6); render(name, **k)
+def woods():
+    """The picture in the clipping about Dale: the trees above the pass before it was light."""
+    f = lambda x, y: .5 * noise.noise((x * .09, y * .09, 1)) + .07 * noise.noise((x * .9, y * .9, 4)) + .03 * y; snowfield(f); trees(46, (-20, 20), (13, 48), 9); trees(3, (-9, -4), (5, 9), 2); world((.5, .56, .66), .5); fog(.02); camera((60, -300, 175), (-60, 1500, 260), 44); render('woods', (900, 620), 48, .4); os.replace(WORK + 'look/woods.jpg', WORK + 'photo/woods.jpg')
+def street(name='shops'):
+    """Signs over the doors, early in the morning."""
+    w = P['wall_boards']; W = w['real'][0]; [put('wall_boards', (x * W, 6, 60 + z * W)) for x in range(-5, 6) for z in range(6)]; y = 0
+    for id, x, z in (('shop_kessler', -235, 330), ('shop_pharmacy', 215, 330), ('shop_hardware', -265, 235), ('shop_boats', 90, 232), ('sign_chapel', 330, 215), ('shop_lodge', -300, 135), ('board_are_you_cold', -80, 140), ('no_fuel', 90, 135), ('board_gone_ferry', 290, 95), ('shop_police', 130, 45)): put(id, (x, 2.5, z))
+    world((.42, .52, .68), .55); lamp('SPOT', (-500, -900, 420), (-60, 0, 220), 5200, (1, .82, .6), .2, 60, .8); camera((30, -1010, 215), (5, 0, 226), 52); render(name, (1800, 1000), exposure=.2)
 SCENES = {
+    'shops': street, 'cora': lambda: table('cora', [('cora_boat', -24, 14, 24), ('railroad_page_crossed', 17, 13, -14), ('cora_school', -17, -6, 7), ('cora_farm', 0, -3, -4), ('cora_last', 17, -7, -9)], eye=(0, -36, 52), to=(0, 0, 0), fov=52, power=8), 'chart': lambda: table('chart', [('find_chart', 0, 2, 3)], eye=(0, -46, 60), fov=50, power=8),
+    'notes': lambda: wall('notes', [('map_pins', 0, 152, 0), ('missing_ruth', -44, 158, 2), ('note_ruth_noon', -20, 126, -3), ('note_ruth_dark', -8, 125, 4), ('note_ruth_water', 5, 127, -2), ('list_names', 44, 150, 1), ('missing_cole', -43, 128, -3), ('drawing_mountain', 24, 124, 3)], eye=(8, -118, 146), to=(0, 0, 144), fov=48, light=((-40, -200, 185), (0, 0, 148), 330)),
+    'verse': lambda: wall('verse', [('wall_verse', 0, 160, 0)], eye=(40, -260, 150), to=(8, 0, 158), fov=48, light=((-80, -330, 150), (0, 0, 160), 900)),
+    'signs': lambda: road('sign_evac', name='signs', more=[('town_cold_spring', (-330, 190, 0), 14), ('sign_thin_ice', (90, 330, 0), -4)], eye=(-60, -680, 160), to=(-20, 0, 185), fov=52),
     'ansel': lambda: road('road_ansel_112'),
     'first_wall': lambda: wall('first_wall', [('evacuation_order', 0, 152, -1.5), ('missing_ruth', 25, 149, 2)]),
-    'first_table': lambda: table('first_table', [('news_front', -4, 2, 6)]),
+    'woods': woods, 'first_table': lambda: table('first_table', [('news_front', -4, 2, 6)]),
 }
 if __name__ == '__main__': SCENES[sys.argv[1]]()

@@ -10,7 +10,7 @@ HOW = {   # what the place did to the page
 def page(p):
     late = p['id'] == 'last'; W, H = 165, 245; z, gap = (6.4, 8.8) if not late else (6.9, 9.2); body = ''.join('<div style="margin-bottom:%gmm">%s</div>' % (gap if i < len(p['text']) - 1 else 0, curl(t)) for i, t in enumerate(p['text'])); names = '<div style="margin-top:%gmm;padding-left:8mm">%s</div>' % (gap, '<br>'.join(p['names']))
     k = dict(stock='old', crumple=.18, torn=.28, px=1536, press=.32, rub=.25, fade=.04, lay='flat', dirt=.3); how = dict(HOW[p['id']]); run = how.pop('wet', 0); k.update(how); k['damp'] = run      # damp marks the paper, but pencil does not run
-    top = 20; return sheet('cora_' + p['id'], W, H, ruled(W, H, gap, top, '#6d7fa04a') + (hw('March 1911', 118, 3.6, 40, z, gap, 'cedar', '#2b292e') if p['id'] == 'school' else '') + hw(body + names, 13, top - gap * .86 + .4, W - 22, z, gap, 'cedar' , '#2b292e', -.25 if late else 0), '', **k)
+    top = 20; return sheet('cora_' + p['id'], W, H, ruled(W, H, gap, top, '#6d7fa04a') + (hw('March 1911', 118, 4.7, 40, z, gap, 'cedar', '#2b292e') if p['id'] == 'school' else '') + hw(body + names, 13, top - gap * .86 + 1.5, W - 22, z, gap, 'cedar' , '#2b292e', -.25 if late else 0), '', **k)
 def railroad(id, crossed):
     """The page in your hand at the names ending: the railroad man's own words, then with your line through them."""
     W, H = 200, 260; ink = '#2a2433'; q = '<div class="abs c" style="left:0;right:0;top:14mm;font:400 8.4mm/1 fellb;letter-spacing:.6mm">COAST LINE RAILROAD</div><div class="abs c" style="left:0;right:0;top:26mm;font:400 5mm/1 felli">Survey of houses along the line</div><div class=abs style="left:14mm;right:14mm;top:36mm;border-top:.5mm solid;border-bottom:.2mm solid;height:1.2mm"></div>'

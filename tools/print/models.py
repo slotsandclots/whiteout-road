@@ -21,8 +21,15 @@ def material(name, folder=TEX, plain=None, rough=.6, metal=0, alpha=False, back=
     if n: q = t.nodes.new('ShaderNodeNormalMap'); t.links.new(n.outputs['Color'], q.inputs['Color']); t.links.new(q.outputs['Normal'], b.inputs['Normal'])
     if o: s = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(o.outputs['Color'], s.inputs['Color']); t.links.new(s.outputs['Green'], b.inputs['Roughness']); t.links.new(s.outputs['Blue'], b.inputs['Metallic'])
     return m
-def steel(): return material('PostSteel', plain=(.27, .28, .28), rough=.55, metal=.75)
-def snow(): return material('SnowCap', plain=(.80, .84, .90), rough=.85)
+PLAIN = {      # surfaces without a picture
+    'PostSteel': dict(plain=(.27, .28, .28), rough=.55, metal=.75),
+    'SnowCap': dict(plain=(.80, .84, .90), rough=.85),
+    'SignBack': dict(plain=(.36, .37, .38), rough=.5, metal=.6),
+    'BackBoard': dict(plain=(.23, .15, .08), rough=.9),
+    'HardBoard': dict(plain=(.16, .085, .04), rough=.5),
+    'ClipSteel': dict(plain=(.55, .55, .56), rough=.28, metal=1)}
+def steel(): return material('PostSteel', **PLAIN['PostSteel'])
+def snow(): return material('SnowCap', **PLAIN['SnowCap'])
 def finish(bm, name, mats, smooth=True):
     me = bpy.data.meshes.new('SM_Print_' + name); bm.to_mesh(me); bm.free(); [me.materials.append(m) for m in mats]; o = bpy.data.objects.new(me.name, me); bpy.context.collection.objects.link(o)
     if smooth: me.shade_smooth() if hasattr(me, 'shade_smooth') else [setattr(f, 'use_smooth', True) for f in me.polygons]
@@ -68,7 +75,7 @@ def cap(bm, w, z, t, mi, seed, thick=5):
     bm.faces.new(rows[0]).material_index = mi; bm.faces.new(rows[-1][::-1]).material_index = mi
 def sign(p):
     """A road sign with its posts: U-shaped galvanised steel, holes left out."""
-    w, h = p['real']; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); clear = p.get('clear', 150 if w < 100 else 170); up = clear + h / 2; seed = zlib.crc32(p['id'].encode()) % 997; mats = [material(p['id'], alpha=True), material('SignBack', plain=(.36, .37, .38), rough=.5, metal=.6), steel(), snow()]
+    w, h = p['real']; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); clear = p.get('clear', 150 if w < 100 else 170); up = clear + h / 2; seed = zlib.crc32(p['id'].encode()) % 997; mats = [material(p['id'], alpha=True), material('SignBack', **PLAIN['SignBack']), steel(), snow()]
     P = p['shape'] if 'shape' in p else outline(w, h, min(w, h) * .07); P = [(x * w, z * h) for x, z in P] if 'shape' in p else P; slab(bm, uv, P, w, h, .35, up)
     posts = p.get('posts', [0] if w < 100 else [-w * .28, w * .28])
     for x in posts:
@@ -81,7 +88,7 @@ def sign(p):
     o = finish(bm, p['id'], mats, False); return o
 def board(p):
     """A board or sign without anything to hold it: whoever builds the house hangs it."""
-    w, h = p['real']; t = p.get('thick', 1.8 if p.get('stock') == 'wood' else .4); bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); side = material('wood_bare') if p.get('stock') == 'wood' else material('SignBack', plain=(.36, .37, .38), rough=.5, metal=.6)
+    w, h = p['real']; t = p.get('thick', 1.8 if p.get('stock') == 'wood' else .4); bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); side = material('wood_bare') if p.get('stock') == 'wood' else material('SignBack', **PLAIN['SignBack'])
     P = [(x * w, z * h) for x, z in p['shape']] if 'shape' in p else outline(w, h, p.get('round', 0)); slab(bm, uv, P, w, h, t); return finish(bm, p['id'], [material(p['id'], alpha=p.get('stock') != 'wood'), side], False)
 def flat(bm, uv, w, h, y, mi):
     f = bm.faces.new([bm.verts.new(Vector((x * w, y, z * h)) / 100) for x, z in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]); f.material_index = mi; [setattr(l[uv], 'uv', c) for l, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1)))]
@@ -95,12 +102,12 @@ def frame(p):
     for a, b in zip(R, R[1:]):
         for i in range(4):
             j = (i + 1) % 4; f = bm.faces.new((a[i], a[j], b[j], b[i])); f.material_index = 1; L = (2 * W if i % 2 == 0 else 2 * H) / 60; [setattr(l[uv], 'uv', c) for l, c in zip(f.loops, ((0, .1), (L, .1), (L, .16), (0, .16)))]
-    f = bm.faces.new([bm.verts.new(Vector((x * (W + k * .9), -.1, z * (H + k * .9))) / 100) for x, z in ((-1, -1), (-1, 1), (1, 1), (1, -1))]); f.material_index = 2; return finish(bm, p['id'], [material(p['id'], alpha=True), material('wood_bare'), material('BackBoard', plain=(.23, .15, .08), rough=.9)], False)
+    f = bm.faces.new([bm.verts.new(Vector((x * (W + k * .9), -.1, z * (H + k * .9))) / 100) for x, z in ((-1, -1), (-1, 1), (1, 1), (1, -1))]); f.material_index = 2; return finish(bm, p['id'], [material(p['id'], alpha=True), material('wood_bare'), material('BackBoard', **PLAIN['BackBoard'])], False)
 def clipboard(p):
     """The sheet on a brown hardboard clipboard with a steel clip."""
     o = paper(p); w, h = p['real']; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); slab(bm, uv, outline(w + 1.6, h + 3.4, 1.2, 4), w + 1.6, h + 3.4, .32, 1.0, (0, 0)); [setattr(v.co, 'y', v.co.y + .0017) for v in bm.verts]
     top = h / 2 + 1.9; low = min(v.co.y for v in o.data.vertices if v.co.z > (h / 2 - 5) / 100) * 100; y = min(-.5, low - .15)
     box(bm, (-5.2, y - .12, top - 3.4), (5.2, y, top - .4), 1); box(bm, (-5.2, y, top - .5), (5.2, 0, top - .4), 1); box(bm, (-1.7, y - .3, top - .5), (1.7, y - .12, top + 1.1), 1); M = Matrix.Translation(Vector((0, y - .25, top - 1.5)) / 100) @ Matrix.Rotation(math.pi / 2, 4, 'Y'); r = bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=.0045, radius2=.0045, depth=.098, matrix=M); [setattr(f, 'material_index', 1) for v in r['verts'] for f in v.link_faces]
-    b = finish(bm, p['id'] + '_board', [material('HardBoard', plain=(.16, .085, .04), rough=.5), material('ClipSteel', plain=(.55, .55, .56), rough=.28, metal=1)], False); [x.select_set(False) for x in bpy.context.selected_objects]; b.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); return o
+    b = finish(bm, p['id'] + '_board', [material('HardBoard', **PLAIN['HardBoard']), material('ClipSteel', **PLAIN['ClipSteel'])], False); [x.select_set(False) for x in bpy.context.selected_objects]; b.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); return o
 KINDS = {'paper': paper, 'sign': sign, 'board': board, 'decal': decal, 'frame': frame, 'clipboard': clipboard}
 def build(p): return KINDS[p['kind']](p)
