@@ -106,6 +106,19 @@
      ]
     },
     {
+     "name": "The dawn",
+     "note": "Calling your people back at the harbor, and who is seen on the ice and on the boat.",
+     "knobs": [
+      {"label": "Voices it takes to send it back to sleep", "path": "ending/call/voices", "min": 1, "max": 8, "step": 1, "hint": "Everybody who came back, everybody you helped on the road, and whoever stayed with you."},
+      {"label": "Most people you can call", "path": "ending/call/most", "min": 1, "max": 6, "step": 1},
+      {"label": "Tries for each of them", "path": "ending/call/tries", "min": 1, "max": 4, "step": 1},
+      {"label": "... more if a friend stays with you", "path": "ending/call/friendTries", "min": 0, "max": 3, "step": 1},
+      {"label": "Tries with somebody on the dock", "path": "ending/arrival/gate/talk/tries", "min": 1, "max": 4, "step": 1},
+      {"label": "Named on the ice, at most", "path": "ending/dawn/seen", "min": 0, "max": 6, "step": 1},
+      {"label": "Met on the boat, at most", "path": "ending/dawn/boat", "min": 0, "max": 6, "step": 1}
+     ]
+    },
+    {
      "name": "Somebody on the road",
      "note": "One person from another opening can be met in each run.",
      "knobs": [

@@ -2,7 +2,7 @@
   "arrival": {
     "stage": "coast",
     "open": [
-      "@harbour Welcome to Port Ansel. Join the line on the hill. Have your names ready.",
+      "@harbour This is Port Ansel. The ferry leaves at first light. If anybody with you isn't cold, tell the marshal.",
       "@you That's the ferry. It's still here."
     ],
     "car": {
@@ -62,26 +62,46 @@
     },
     "gate": {
       "ask": [
-        "@marshal How many? I have to hear you say it."
+        "@marshal I ask everybody the same thing. Are you cold?",
+        "{cold}",
+        "@marshal You rode with them. I didn't. Who's getting on?"
       ],
-      "all": "All of us.",
-      "allHint": "If you're wrong, everybody on that boat finds out.",
-      "one": "Everyone but {actor}.",
-      "oneHint": "You may be wrong. The ferry does not come back.",
+      "all": "Everybody in the car gets on.",
+      "allHint": "If the Sleeper has one of them, they won't be the only one who gets off.",
+      "one": "Leave {actor} on the dock.",
+      "oneHint": "You may be wrong. The ferry doesn't come back.",
       "wait": [
-        "@actor It's all right. I'll wait here.",
-        "@marshal Go through. Don't look back at them."
+        {
+          "if": {
+            "actorHoldMin": 2
+          },
+          "text": [
+            "@actor No. No, I'm cold! Feel my hands! You know me!",
+            "@marshal Go on through. Don't look back."
+          ]
+        },
+        {
+          "if": {
+            "actorHoldMax": 1
+          },
+          "text": [
+            "@actor That's all right. I'll wait here.",
+            "@marshal Go on through. Don't look back."
+          ]
+        }
       ],
       "line": "Left on the dock at Port Ansel.",
       "askAlone": [
-        "@marshal Just you? I have to hear you say it."
+        "@marshal I ask everybody the same thing. Are you cold?",
+        "@you I've never been this cold.",
+        "@marshal Good. Is it just you?"
       ],
       "allAlone": "Just me.",
       "twice": {
         "if": {
           "putOutMin": 1
         },
-        "hint": "That would be the second one. The others are listening to you."
+        "hint": "That would be the second person you've put out. The others are listening."
       },
       "first": [
         {
@@ -90,13 +110,13 @@
             "flag": "answeredName"
           },
           "ask": [
-            "@marshal I've got you down already. Thomas Ware. It says you got home."
+            "@marshal Somebody's already been here about you. They put you down as Thomas Ware."
           ],
           "choices": [
             {
               "id": "name_yes",
               "label": "That's right.",
-              "hint": "He'll stop looking for you. You won't be on that boat.",
+              "hint": "Nobody will be able to call you back by your own name. You won't be on that boat.",
               "fx": [
                 {
                   "op": "fail",
@@ -129,9 +149,9 @@
                 }
               ],
               "text": [
-                "@you That isn't my name.",
-                "@marshal It says here you got home. Oh. No, that can't be the right year.",
-                "@other|random Why have they got you written down?"
+                "@you That isn't my name. Cross it out.",
+                "@marshal They said you'd answered to it.",
+                "@other|random Why would you answer to somebody else's name?"
               ]
             }
           ]
@@ -142,24 +162,24 @@
             "flag": "toldThem"
           },
           "ask": [
-            "@grey I need you to sign this, Mr. Pell. It says that everybody got home."
+            "@grey You helped us once already. We need a voice people will trust. It's one page, and you only have to read it out."
           ],
           "choices": [
             {
               "id": "pen_yes",
-              "label": "Give me the pen.",
+              "label": "Give me the page.",
               "hint": [
                 {
                   "if": {
                     "minCompanions": 1
                   },
-                  "text": "A warm room, and everybody in your car goes to the front of the line. You won't be on that boat."
+                  "text": "A warm room for you, and everybody in your car goes to the front of the line. You won't be on that boat."
                 },
                 {
                   "if": {
                     "maxCompanions": 0
                   },
-                  "text": "A warm room, and nobody will ask you anything again. You won't be on that boat."
+                  "text": "A warm room. You won't be on that boat."
                 }
               ],
               "fx": [
@@ -172,11 +192,11 @@
             {
               "id": "pen_no",
               "label": "No.",
-              "hint": "He will keep the page for you.",
+              "hint": "They'll find another voice.",
               "fx": [],
               "text": [
-                "@you No. I'm not signing that.",
-                "@grey That's quite all right. We'll keep it for you."
+                "@you No. I know what you want people to do.",
+                "@grey Then somebody else will read it."
               ]
             }
           ]
@@ -185,8 +205,8 @@
       "more": [
         {
           "id": "gate_ask",
-          "label": "Ask them.",
-          "hint": "Let everybody say their own name. You can't take it back afterwards.",
+          "label": "Let everybody say their own name.",
+          "hint": "The people you helped are here. You can't take it back afterwards.",
           "if": {
             "helpedMin": 3,
             "putOutMax": 0,
@@ -196,6 +216,20 @@
             {
               "op": "flag",
               "flag": "askedThem"
+            }
+          ]
+        },
+        {
+          "id": "gate_call",
+          "label": "Stay on the dock and call your people back.",
+          "hint": "Somebody you know is out on the ice. The ferry won't wait for you.",
+          "if": {
+            "iceMin": 1
+          },
+          "fx": [
+            {
+              "op": "flag",
+              "flag": "callThem"
             }
           ]
         },
@@ -213,7 +247,72 @@
             }
           ]
         }
-      ]
+      ],
+      "again": [
+        "@marshal The ferry's leaving. Who's getting on?"
+      ],
+      "cold": {
+        "cold": [
+          [
+            "@actor Yes. Obviously."
+          ],
+          [
+            "@actor I can't feel my face."
+          ],
+          [
+            "@actor Freezing."
+          ],
+          [
+            "@actor I've been cold for five days."
+          ],
+          [
+            "@actor Yes! Can we do this inside?"
+          ]
+        ],
+        "unsure": [
+          [
+            "@actor A little. Not like before."
+          ],
+          [
+            "@actor I think so. I'm not sure."
+          ]
+        ],
+        "no": [
+          [
+            "@actor No. It's nice out."
+          ],
+          [
+            "@actor No. Why would I be?"
+          ]
+        ],
+        "coat": [
+          [
+            "@actor No. But that's this coat. It's a warm coat."
+          ]
+        ]
+      },
+      "talk": {
+        "label": "Take {actor} aside and try to reach them",
+        "hint": "There's only time to do this with one person. If it doesn't work, they'll walk out onto the ice.",
+        "title": "At the dock",
+        "tries": 2,
+        "text": [
+          "@you {actor}. Look at me, not at the water.",
+          "@actor I'm fine. I just want to stand closer."
+        ],
+        "fine": [
+          "@you {actor}. Why aren't you cold?",
+          "@actor I am cold! I'm tired, and I said the wrong thing. Here, feel my hands.",
+          "@you They're like ice.",
+          "@actor Then stop looking at me like that."
+        ],
+        "coat": [
+          "@you Take the coat off for a second.",
+          "@actor What? Why? Oh, that's cold. That's cold! Give it back!",
+          "@you It's just the coat. You're fine."
+        ],
+        "line": "Walked out onto the ice at Port Ansel."
+      }
     },
     "refused": {
       "if": {
@@ -227,13 +326,17 @@
     "glove": [
       "@actor I left my glove in the car. Save me a seat.",
       "@you It's in your hand.",
-      "@actor Go on. I'll catch up.",
+      "@actor So it is. I'm so tired. Go on, I'm right behind you.",
       "@actor Got it."
+    ],
+    "dawn": [
+      "{boat}",
+      "{dawnFerry}"
     ]
   },
   "ledger": {
     "title": "The ledger",
-    "intro": "Everyone this road touched who is not on the ferry.",
+    "intro": "Everybody from this road who isn't on the ferry.",
     "empty": "No names.",
     "you": "You. {line}"
   },
@@ -262,9 +365,8 @@
         "noFlag": "answeredName"
       },
       "text": [
-        "@marshal I've got you down already. Thomas Ware.",
-        "@you That isn't my name.",
-        "@marshal It says here you got home. Oh. No, that can't be the right year."
+        "@marshal It says Thomas Ware here.",
+        "@you That isn't my name. Cross it out. Write down mine."
       ]
     },
     {
@@ -290,7 +392,7 @@
         "ledgerMax": 0
       },
       "text": [
-        "@you That's everybody. I've counted twice. There's nobody missing. I'll just count again."
+        "@you Everybody who got into my car got out of it again. All of them. I keep looking at them."
       ]
     },
     {
@@ -307,8 +409,8 @@
         "flag": "toldThem"
       },
       "text": [
-        "@grey Thank you, Mr. Pell.",
-        "@you Don't turn around. Just look at the hills."
+        "@grey Thank you again for your help with that man on the road.",
+        "@you Don't answer him. Just look at the water."
       ]
     },
     {
@@ -317,7 +419,7 @@
       },
       "text": [
         "@marshal What's in the bag?",
-        "@you Mail. Forty-one letters. Somebody had put the flags up.",
+        "@you Mail. Forty-one letters. Somebody was still waiting for it to go out.",
         "@marshal All right. Put it over there, with the rest."
       ]
     },
@@ -349,7 +451,8 @@
         "@marshal Did you lose anyone on the road? Where are they buried? I have to ask. Did you lose anyone?",
         "@marshal No. All right. Go through.",
         "@you We could all get the same boat.",
-        "@you No. No, I suppose not."
+        "@you No. No, I suppose not.",
+        "{dawnFerry}"
       ]
     },
     {
@@ -363,12 +466,15 @@
       "text": [
         "@actor I left my glove in the car. Save me a seat.",
         "@you It's in your hand.",
-        "@actor Go on. I'll catch up."
+        "@actor I know. I just didn't want to say it. I haven't been cold for two days.",
+        "@you Get on the boat, {actor}. Please.",
+        "@actor If I get on, I'll take somebody over the side with me. You know I will. Go on. Save me a seat anyway.",
+        "{dawnFerry}"
       ],
-      "see": "The ramp. Everybody walks on. {actor} stops one step short of it. Then, from the stern, the dock getting smaller, and one person beside your car with snow lying on their shoulders. They wave with the glove.",
+      "see": "The ramp. Everybody walks on. {actor} stops one step short of it. Then, from the stern, the dock getting smaller, and one person beside your car with snow lying on their shoulders. They wave with the glove. Behind them the wind has stopped, and the mountain is standing up.",
       "why": {
         "text": "You took {actor} aside, and let them stay.",
-        "came": "They waited beside your car."
+        "came": "They stayed off the ferry, so nobody would follow them over the side."
       }
     },
     {
@@ -381,10 +487,15 @@
       "replacesEpilogues": false,
       "replacesPlayer": true,
       "text": [
-        "@you Ask them.",
-        "{answers}"
+        "@you Say your names. Everybody, out loud.",
+        "{answers}",
+        "@other|you Listen. The wind's stopped.",
+        "{riseFar}",
+        "@passenger I want to go down there. Why do I want to go down there?",
+        "@you What's your name? Say it again. Everybody, say your names again!",
+        "@you Nobody's gone to the rail. Not one."
       ],
-      "see": "Headlights come down the hill behind you. One at a time, out of the dark, people walk up to the marshal and say their own names. Then everybody in your car. The marshal looks at you. The deck, crowded, everybody looking back at the mountain. No snow is falling."
+      "see": "Headlights come down the hill behind you. One at a time, out of the dark, people walk up to the marshal and say their own names. Then everybody in your car. The deck, crowded, everybody at the rail. The snow has stopped. Far out, the mountain stands up, and nobody on the boat goes to it."
     },
     {
       "id": "one_over",
@@ -399,20 +510,23 @@
             "flag": "askedThem"
           },
           "text": [
-            "@you Ask them.",
+            "@you Say your names. Everybody, out loud.",
             "{answers}"
           ]
         },
-        "@you Where are you going? The boat's moving.",
-        "@passenger Somebody's calling me.",
-        "@you That's the wind. Come away from the rail.",
-        "@passenger Look. Look at all of them, out on the ice. They're waiting for it to get up."
+        "@passenger The wind's stopped.",
+        "@you {actor}? Where are you going? The boat's moving.",
+        "@actor Down to the others. They kept a place for us.",
+        "{riseFar}",
+        "@you {actor}, get back from the rail! Look at me!",
+        "@passenger My husband's getting up. Where's he going? Somebody hold him! Somebody hold on to them!",
+        "@you They're all going. They're following {actor}."
       ],
-      "see": "The deck of the ferry at dawn. The wind has stopped. One of your passengers is standing on the wrong side of the rail with no gloves on. Behind them, out on the ice, hundreds of people stand facing the sea. Under the ice something very large begins to rise."
+      "see": "The deck of the ferry at dawn. The wind has stopped. {actor} is standing on the wrong side of the rail with no gloves on, and other passengers are getting up to follow. Behind them, out on the ice, hundreds of people stand facing the sea. The mountain is standing up."
     },
     {
       "id": "one_short",
-      "title": "One short",
+      "title": "Left in the cold",
       "if": {
         "flag": "oneShort"
       },
@@ -423,9 +537,10 @@
             "flag": "leftAtGate"
           },
           "text": [
-            "@harbour There's one still standing on the dock at Port Ansel. They've asked if anybody has a blanket.",
-            "@you Can we go back?",
-            "@marshal No."
+            "@harbour There's one person still on the dock at Port Ansel. They're asking if anybody has a blanket.",
+            "@you They're asking for a blanket? They're cold?",
+            "@you Turn the boat around. Please.",
+            "@marshal We can't."
           ]
         },
         {
@@ -433,11 +548,13 @@
             "noFlag": "leftAtGate"
           },
           "text": [
-            "@harbour The plow crew found somebody by the mountain road. Sitting up, with a blanket round them.",
-            "@you Are they all right?",
-            "@marshal No."
+            "@harbour The plow crew brought somebody in off the road last night. Frostbite, both hands. They're on this boat.",
+            "@own You put me out in the snow. I was cold. I told you I was cold.",
+            "@you I thought you were one of them.",
+            "@own I know what you thought."
           ]
-        }
+        },
+        "{dawnFerry}"
       ]
     }
   ],
@@ -445,21 +562,26 @@
     "starved": {
       "title": "The last morning",
       "stage": "car_interior",
-      "line": "Died in the driver's seat on the morning of day {day}.",
+      "line": "Too weak to go on, day {day}. Walked to the sea.",
       "text": [
         "@you I'll have mine later. I said that yesterday.",
-        "@you I can't lift my arm. That's funny. Look at the frost. Look at that."
+        "@you I can't lift my arm. Look at the frost. Look at that.",
+        "@you Somebody's opened the door. They want me to come with them. My legs work. That's funny, my legs work.",
+        "{dawnIce}"
       ],
-      "others": "In the car with you on the last morning, day {day}."
+      "others": "In the car with you on the last morning, day {day}.",
+      "there": true
     },
     "out_of_gas": {
       "title": "Empty",
       "stage": "roadside",
-      "line": "Froze beside a car with a dry tank on day {day}.",
+      "line": "Ran out of gas on day {day}. Walked to the sea.",
       "text": [
-        "@radio Mile sixty. One vehicle. No occupants.",
-        "@radio Thank you for remaining calm."
-      ]
+        "@radio Mile sixty. One vehicle, no gas, nobody in it. Whoever it was, they left on foot.",
+        "@you There were people walking past the car. They weren't in a hurry. So I got out and walked with them.",
+        "{dawnIce}"
+      ],
+      "there": true
     },
     "raided": {
       "title": "Headlights",
@@ -467,7 +589,8 @@
       "line": "Killed in a raid at {place}, night {day}.",
       "text": [
         "@raider Turn their engine off. No sense wasting it.",
-        "@raider Right. Who's hungry?"
+        "@raider Right. Who's hungry?",
+        "{dawnStorm}"
       ],
       "others": "In the camp with you when the raiders came, night {day}."
     },
@@ -477,6 +600,7 @@
       "line": "Died of wounds at {place} on day {day}.",
       "text": [
         "@you I'm only sitting down for a minute. It's stopped hurting. That's bad, isn't it?",
+        "{dawnStorm}",
         "@you I don't mind."
       ]
     },
@@ -486,8 +610,11 @@
       "line": "Left at the roadside at {place} on day {day}, by the people you were driving.",
       "text": [
         "@you Who's started the car? Wait. Wait! Unlock the door!",
-        "@you You left me a blanket. And one tin. That's more than I'd have done."
-      ]
+        "@you They left me a blanket. And one can. That's more than I'd have done.",
+        "@you There's somebody on the road. There's a lot of people on the road. Hey! Hey, where's everybody going?",
+        "{dawnIce}"
+      ],
+      "there": true
     },
     "the_gap": {
       "title": "The gap",
@@ -495,7 +622,8 @@
       "line": "Went into the water at the Narrows on day {day}.",
       "text": [
         "@harbour This is the last call for the Port Ansel ferry. Is there anybody else on the road?",
-        "@harbour Cast off."
+        "{dawnWater}",
+        "@harbour Nobody else. Cast off."
       ],
       "others": "In the car with you at the Narrows on day {day}."
     },
@@ -503,11 +631,11 @@
       "title": "Everyone but you",
       "stage": "coast",
       "line": "Left on the dock at Port Ansel.",
-      "after": "It really was you.",
+      "after": "You were cold the whole time.",
       "text": [
-        "@marshal How many? I want to hear it from them.",
-        "@actor Everyone but the driver.",
-        "@you I'm right here. Tell him. Tell him!",
+        "@marshal I ask everybody the same thing. Is anybody in this car not cold?",
+        "@actor Everyone but the driver is freezing. The driver isn't.",
+        "@you I'm right here. I'm cold! Look at my hands! Tell him!",
         {
           "if": {
             "minCompanions": 2
@@ -521,64 +649,82 @@
             "maxCompanions": 1
           },
           "text": [
-            "@marshal That's good enough for me."
+            "@marshal They rode with you. That's good enough for me."
           ]
-        }
+        },
+        "{dawnDock}"
       ],
-      "see": "The marshal does not ask you. He leans in at the back window. Then you on the dock, the boat's lights going, and your own footprints filling up.",
+      "see": "The marshal does not ask you. He leans in at the back window. Then you on the dock, the boat's lights going, and your own footprints filling up. The wind stops.",
       "ferry": "# Took the ferry from Port Ansel.",
       "why": {
         "text": "You left somebody behind, and then somebody else.",
-        "came": "The others told the marshal."
-      }
+        "came": "The others told the marshal you were one of the called."
+      },
+      "there": true
     },
     "all_home": {
       "title": "All home",
       "stage": "coast",
-      "line": "Answered to another name.",
+      "line": "Answered to another name, and walked out with the rest.",
       "text": [
-        "@marshal Thomas Ware. You're all set.",
-        "@you You missed one.",
-        "@marshal That's everybody.",
-        "@other|actor Whose car is this?",
+        "@marshal Thomas Ware. They're waiting for you at the church.",
+        "@other|actor What did you call yourself? That's not your name!",
         "@clerk Thomas Ware.",
         "@you Here.",
-        "@townswoman All home."
+        "@townswoman All home.",
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@you Somebody's shouting a name outside. Over and over. I don't know whose it is."
+          ]
+        },
+        "{dawnIce}"
       ],
-      "see": "The marshal ticks the page. He counts the car, and his finger passes over you. Then the church hall, dark. You are on your chair. The row of chairs from behind, every one of them taken.",
-      "ferry": "# Took the ferry from Port Ansel."
+      "see": "The marshal ticks the page. Then the church hall, dark. You are on your chair. The row of chairs from behind, every one of them taken. Before dawn everybody stands up.",
+      "ferry": "# Took the ferry from Port Ansel.",
+      "there": true
     },
     "mr_pell": {
-      "title": "Mr. Pell",
+      "title": "Come down to the harbor",
       "stage": "coast",
-      "line": "Signed for everybody at Port Ansel.",
+      "line": "Read the message on the radio at Port Ansel.",
       "text": [
-        "@you This message concerns the ongoing situation. Everybody is accounted for. The roads are open, and safe.",
+        "@you This message is for everybody on the road. The storm is over. The harbor is safe. Come down to the harbor.",
         "@grey Once more, please.",
-        "@you The roads are open. And safe."
+        "@you The harbor is safe. Come down to the harbor. Bring your children.",
+        "@grey The wind's stopped. Look out of the window.",
+        "@you There are so many of them. How many came?",
+        "@grey Everybody who heard you.",
+        "@you It's standing up. You said they'd be safe. You said it needed them safe!",
+        "@grey It needed them here."
       ],
-      "see": "A small warm office over the harbor, with a chair bolted to the floor, a microphone and a page. Through the window behind you, far up the mountain, a line of headlights is coming down.",
+      "see": "A small warm office over the harbor, with a microphone and a page. Through the window behind you, far up the mountain, a line of headlights is coming down. The wind stops. Out past the ice, the mountain stands up.",
       "ferry": "# Took the ferry from Port Ansel.",
       "why": {
         "text": "You told the men in grey coats which way he went.",
-        "came": "They had a page ready for you at Port Ansel."
-      }
+        "came": "They came back to you at Port Ansel, because you'd helped them once."
+      },
+      "there": true
     },
     "the_lamplight": {
       "title": "The Lamplight",
       "stage": "diner",
-      "line": "Stayed at the Lamplight diner, day {day}.",
+      "line": "Stayed at the Lamplight diner, day {day}. Walked to the sea with the others.",
       "others": "Stayed at the Lamplight diner with you, day {day}.",
       "text": [
         "@waitress There. That's everybody.",
         "@you What time is it?",
-        "@waitress Ten past, hon."
+        "@waitress Almost dawn, hon. We're all going down to the water. Leave your coat, you won't need it.",
+        "{dawnIce}"
       ],
       "see": "The waitress lays exactly the right number of places. From the road, the lit window with all of you in it. Your car outside is already white. Another car's headlights slow down.",
       "why": {
         "text": "You took your coat off at the Lamplight.",
-        "came": "You did not put it on again."
-      }
+        "came": "You left it there, and never noticed the cold."
+      },
+      "there": true
     },
     "the_names": {
       "title": "The names",
@@ -614,9 +760,8 @@
           },
           "text": [
             "@other|you Where's the water?",
-            "@you That is the water.",
-            "@other|you There's people out there. They're walking over.",
-            "@you Which way are they walking?"
+            "@you That is the water. It's frozen solid. The ferry's stuck in it.",
+            "@other|you Then who are all those people?"
           ]
         },
         {
@@ -624,23 +769,91 @@
             "maxCompanions": 0
           },
           "text": [
-            "@you That's the harbor. That's all of it. It's white.",
-            "@you There's people out there. They're walking.",
-            "@you They're not walking away."
+            "@you That's the harbor. It's frozen solid. The ferry's stuck in it.",
+            "@you Who are all those people?"
           ]
-        }
+        },
+        "@you They're walking out there. They're all walking out.",
+        "{iceSeen}",
+        "@you The wind's stopped.",
+        "{riseNear}",
+        "@you The ice is breaking. It's lifting the ferry. It's lifting the whole ferry."
       ],
-      "see": "Port Ansel from the hill road. The ferry, still lit, locked in white from the dock to the horizon. Far out on the ice, a line of small dark figures. They are not walking away from the town.",
+      "see": "Port Ansel from the hill road at dawn. The ferry, still lit, locked in white from the dock to the horizon. Far out on the ice, hundreds of small dark figures, all facing the sea. The wind stops, and the ice begins to rise.",
       "others": "In the car with you at Port Ansel, after the harbor froze.",
       "why": {
         "text": "You used up the hours.",
         "came": "The harbor froze before you got there."
+      },
+      "there": true
+    },
+    "it_sleeps": {
+      "title": "By name",
+      "stage": "coast",
+      "line": "Missed the ferry. Called them back, and it went to sleep again.",
+      "there": true,
+      "text": [
+        "@you Look. The people next to them are turning around, too.",
+        "@you They're all saying it. They're all saying each other's names.",
+        "@you The wind's stopped. It's got its hands over its face. It's lying down again.",
+        "@own Is it a mountain?",
+        "@you It is now.",
+        "@own I'm freezing.",
+        "@you I know. Me too. Come on, everybody. Off the ice."
+      ],
+      "see": "The dock at dawn. The ferry is a light on the horizon. On the ice, one figure turns around and walks back, then the ones beside it, then all of them. Far out, the mountain folds its hands over its face and lies down.",
+      "ferry": "# Took the ferry from Port Ansel.",
+      "why": {
+        "text": "You let the ferry go, and called your people by name.",
+        "came": "They heard you, and so did everybody around them."
+      }
+    },
+    "by_name": {
+      "title": "Don't look back",
+      "stage": "coast",
+      "line": "Missed the ferry. Called somebody back off the ice.",
+      "there": true,
+      "text": [
+        "@own There are still people out there.",
+        "@you I know. I shouted as loud as I could.",
+        "@you The wind's stopped.",
+        "{riseNear}",
+        "@own What's that noise behind us?",
+        "@you Don't turn around. We're going to walk up that road, and you're going to tell me your name every ten steps.",
+        "@own It's {returned}. My name's {returned}. I'm cold.",
+        "@you Good. Keep walking."
+      ],
+      "see": "The hill road at dawn. Two people walk up it, toward us, holding on to each other. Behind them, out of focus, the whole harbor is rising.",
+      "ferry": "# Took the ferry from Port Ansel.",
+      "why": {
+        "text": "You let the ferry go, and called your people by name.",
+        "came": "Not enough of them heard you to stop it. But you didn't come back up that road alone."
+      }
+    },
+    "the_ice": {
+      "title": "A little closer",
+      "stage": "coast",
+      "line": "Missed the ferry. Walked out onto the ice after them.",
+      "there": true,
+      "text": [
+        "@you They can't hear me from here. I'll go a little closer.",
+        "@you Just a little closer. It's not that cold, out here.",
+        "@you The wind's stopped. Everybody's looking up.",
+        "{riseNear}",
+        "@you I'm not cold. I'm not cold at all."
+      ],
+      "see": "From the dock, at dawn: the crowd on the ice, all facing the sea, and one more person walking out to join it. The ferry is already far away.",
+      "ferry": "# Took the ferry from Port Ansel.",
+      "why": {
+        "text": "You let the ferry go, and called your people by name.",
+        "came": "They didn't turn around, so you went out to them."
       }
     }
   },
   "rules": {
     "mutiny": "At dawn, if morale is at or below config.morale.mutinyAt and at least two companions are alive and every one of them has bond <= -1, they take the car: ending fail.abandoned.",
-    "lastResort": "At dawn, if someone died that dawn or in the night just gone, food is 0 and at least one companion is still alive, event x_last_resort plays. Choosing to eat sets flag \"ate\", which swaps the epilogues for bad.what_you_ate on arrival."
+    "lastResort": "At dawn, if someone died that dawn or in the night just gone, food is 0 and at least one companion is still alive, event x_last_resort plays. Choosing to eat sets flag \"ate\", which swaps the epilogues for bad.what_you_ate on arrival.",
+    "dawn": "Every ending meets the same dawn: `dawn` has the lines, by where you stand (views) and who is out there (people). docs/choices.md, The dawn."
   },
   "road": {
     "title": "What it came to"
@@ -650,13 +863,14 @@
     "stage": "coast",
     "line": "Held the bridge at the Narrows. Got the car across.",
     "text": [
-      "@marshal Who was driving?",
-      "@marshal I said, who was driving? This seat's too far forward for you.",
-      "@harbour This is the last call for the Port Ansel ferry. There's a light on at the Narrows. Is that one of ours?"
+      "@marshal Where's your driver?",
+      "@marshal This seat's pushed too far forward for you. Who was driving this car?",
+      "@harbour There's a light on at the Narrows. Is that one of ours?",
+      "{dawnBridge}"
     ],
     "low": [
       [
-        "@marshal Nobody else in the car? You're sure? Take a minute. I'll wait."
+        "@marshal Is nobody else coming? You're sure? Take a minute. I'll wait."
       ],
       [
         "@passenger I heard they wanted to stay. That's what I heard. That's what everybody's saying."
@@ -672,8 +886,7 @@
       ]
     ],
     "over": [
-      "@passenger Is there a window open? There's snow on your seat.",
-      "@passenger You're not even cold, are you?"
+      "@passenger Your friend went over the rail when the wind stopped. I had hold of their sleeve. I couldn't keep hold of it."
     ]
   },
   "over": {
@@ -739,7 +952,7 @@
       "ledger": "The man with the red bag",
       "person": "Samuel Price",
       "says": [
-        "@redbag Samuel Price. I've got all their keys."
+        "@redbag Samuel Price. I've still got the list."
       ]
     },
     {
@@ -815,5 +1028,566 @@
       ]
     }
   ],
-  "helpersCame": "They came down the hill at Port Ansel, and answered."
+  "helpersCame": "They came down the hill at Port Ansel, and answered.",
+  "call": {
+    "title": "The ice",
+    "tries": 1,
+    "friendTries": 1,
+    "voices": 4,
+    "most": 3,
+    "open": [
+      "@marshal You'll miss the boat.",
+      "@you I know. Let it go.",
+      {
+        "if": {
+          "anyBondMin": 2
+        },
+        "text": [
+          "@actor Then I'm staying, too. You can't shout that loud by yourself."
+        ]
+      },
+      "{callers}",
+      "@you They're standing right there. They're close enough to hear me."
+    ],
+    "hail": [
+      "@you {actor}! {actor}, it's me!"
+    ],
+    "back": [
+      [
+        "@own Why's it so bright? What am I standing on?",
+        "@you Ice. Walk to me. Don't look behind you."
+      ],
+      [
+        "@own I can't feel my feet. I can't feel my feet!",
+        "@you That's good. That means it's you. Keep walking."
+      ],
+      [
+        "@own Somebody said my name.",
+        "@you I did. Come on. Come here. I've got you."
+      ]
+    ],
+    "bell": [
+      [
+        "# The bell",
+        "@own What's that? Who's ringing that? Where are my gloves?",
+        "@you Follow the bell. That's it. Walk to the bell."
+      ],
+      [
+        "# The bell",
+        "@own I know that sound. That was in the car. Where's the car?",
+        "@you Right behind me. Come and get in it."
+      ],
+      [
+        "# The bell",
+        "@own Stop ringing that thing. I'm awake. Why am I barefoot?",
+        "@you Come here and I'll tell you."
+      ]
+    ],
+    "wrong": [
+      [
+        "@own That isn't me. You're thinking of somebody else."
+      ],
+      [
+        "@own You don't really know me, do you?"
+      ]
+    ],
+    "notYou": [
+      [
+        "@own I know who you are. It doesn't matter out here."
+      ],
+      [
+        "@own You never listened to me before. Listen now. Listen to it."
+      ]
+    ],
+    "lost": [
+      "@you {actor}! Please! They've turned around again. They can't hear me."
+    ],
+    "bellHint": "It always works. It'll bring one of them back.",
+    "line": "Walked back to you at dawn.",
+    "stayed": "# Stayed on the dock with you."
+  },
+  "dawn": {
+    "seen": 2,
+    "met": 2,
+    "boat": 2,
+    "lied": [
+      [
+        "@own You said you'd come back.",
+        "@you I know what I said.",
+        "@own We waited. We waited until it got dark, and then we stopped waiting."
+      ],
+      [
+        "@own You said you'd come back for us.",
+        "@you I'm sorry."
+      ]
+    ],
+    "putOut": [
+      [
+        "@own You put me out in the snow. I was cold. I told you I was cold.",
+        "@you I thought you were one of them.",
+        "@own I know what you thought."
+      ],
+      [
+        "@own I was never one of them. You could have asked me one more time."
+      ]
+    ],
+    "far": [
+      [
+        "@other|passenger That mountain out there. It's moving.",
+        "@you That isn't a mountain. It's standing up."
+      ],
+      [
+        "@you See that ridge on the ice, behind the people? It just moved.",
+        "@other|passenger That's an arm. That's its arm."
+      ],
+      [
+        "@other|passenger What's that in front of its face?",
+        "@you Hands. I think they're hands.",
+        "@other|passenger It's opening them."
+      ],
+      [
+        "@you That mountain was lower last night.",
+        "@other|passenger It was lying down last night."
+      ]
+    ],
+    "near": [
+      [
+        "@you There's a light under the ice. It's as big as the harbor.",
+        "@you It's an eye. It's opening."
+      ],
+      [
+        "@you That ridge just moved. It's an arm. We're standing right next to its arm."
+      ],
+      [
+        "@you It's standing up. It's got its hands over its face, and it's opening them."
+      ]
+    ],
+    "views": {
+      "dawnFerry": [
+        "@other|you Listen. The wind's stopped.",
+        "@you There are people out on the ice. Hundreds of them. They're all looking the same way.",
+        "{iceSeen}",
+        {
+          "if": {
+            "iceMin": 3
+          },
+          "text": [
+            "@you And there are more of ours behind them. Oh, no. There are more of ours."
+          ]
+        },
+        {
+          "if": {
+            "iceMax": 0
+          },
+          "text": [
+            "@you I've looked at every face. I don't know any of them. Thank God, I don't know any of them."
+          ]
+        },
+        "{riseFar}",
+        "@other|passenger Did it see us?",
+        "@you No. I don't think it even knows we're here."
+      ],
+      "dawnIce": [
+        "{iceMet}",
+        "@you The wind's stopped. Everybody's looking up.",
+        "{riseNear}",
+        "@you I'm not cold. I'm not cold at all."
+      ],
+      "dawnDock": [
+        "@you The wind's stopped. They're all just standing out there on the ice.",
+        "{iceSeen}",
+        "{riseNear}",
+        "@you I'm so cold. I'm so cold."
+      ],
+      "dawnStorm": [
+        "@you There's something behind the snow. It's bigger than the hills.",
+        "@you It's got its hands over its face."
+      ],
+      "dawnWater": [
+        "@you There's a light down here. It's so big.",
+        "@you It's opening. It's looking at me."
+      ],
+      "dawnBridge": [
+        "@you The wind's stopped. I can see the ferry from here. I can see its lights.",
+        "@you There's something standing up behind it. Oh, it's so big.",
+        "@you Keep going. Don't stop. Don't look at it. Keep going."
+      ]
+    },
+    "people": {
+      "walt": {
+        "seen": [
+          "@you That's Walt, out at the front. He's holding his hands up like there's a wheel in them."
+        ],
+        "ice": [
+          "@walt There you are. I was holding the door for you.",
+          "@you Is this your stop, Walt?",
+          "@walt It's everybody's stop."
+        ],
+        "kind": [
+          "@walt I told them I'd drive this thing if they were short of people.",
+          "@you Walt! You made it.",
+          "@walt I had a lot of walking to do. I did it sober, too."
+        ],
+        "cold": [
+          "@walt All those years driving, and I never once left anybody standing in the snow.",
+          "@you I'm sorry, Walt.",
+          "@walt Go and sit down."
+        ],
+        "back": [
+          "@walt Who's still on? What stop is this?",
+          "@you The last one. Come and get them home.",
+          "@walt Where are my shoes? Why am I standing on the harbor?"
+        ]
+      },
+      "mara": {
+        "seen": [
+          "@you That's Mara. She's holding somebody's hand. She's still looking after people."
+        ],
+        "ice": [
+          "@mara Give me your hand. See? Nobody hurts out here. I checked everybody."
+        ],
+        "kind": [
+          "@mara Show me your fingers. Both hands.",
+          "@you Mara. How did you get here?",
+          "@mara I walked. I said the name of every bone I know, so I'd stay awake. There are two hundred and six."
+        ],
+        "cold": [
+          "@mara I'll look at your hands, because it's my job.",
+          "@you Mara, I wanted to say...",
+          "@mara Hold still, please."
+        ],
+        "back": [
+          "@mara Where? What happened to them?",
+          "@you Frostbite, both feet. It's you, Mara.",
+          "@mara Oh. Oh, that hurts. Don't let me sit down."
+        ]
+      },
+      "dale": {
+        "seen": [
+          "@you That's Dale. I'd know him anywhere. He's standing the way he does when he's found a trail."
+        ],
+        "ice": [
+          "@dale I finally found everybody. They were all down here."
+        ],
+        "kind": [
+          "@dale Took you long enough.",
+          "@you You got here before us?",
+          "@dale I know a shorter way. I'd have shown you, if you'd had room."
+        ],
+        "cold": [
+          "@dale Sit somewhere I can't see you.",
+          "@you Dale, I'm glad you're alive.",
+          "@dale I'm sure that helps."
+        ],
+        "back": [
+          "@dale How long have they been out here?",
+          "@you All night. It's you, Dale. Follow my voice.",
+          "@dale I can't feel my feet. Keep talking. I'm coming."
+        ]
+      },
+      "irene": {
+        "seen": [
+          "@you That's Irene. She's given somebody her coat."
+        ],
+        "ice": [
+          "@irene Come and stand by me, hon. There's plenty of room. I'm not even tired."
+        ],
+        "kind": [
+          "@irene Sit down. There's soup. It's terrible, but it's hot.",
+          "@you Irene! You got here!",
+          "@irene I said I would. Eat."
+        ],
+        "cold": [
+          "@irene There's soup for everybody. You'll get yours last.",
+          "@you That's fair.",
+          "@irene I know it is."
+        ],
+        "back": [
+          "@irene Did I turn it off? Which burner was it?",
+          "@you Come and check. This way, Irene.",
+          "@irene Oh, my feet. Oh, hon, my feet are so cold."
+        ]
+      },
+      "toby": {
+        "seen": [
+          "@you That's Toby. He's got his backpack on, like he's waiting for the school bus."
+        ],
+        "ice": [
+          "@toby It isn't scary when you're this close. You can hold on to my sleeve, if you want."
+        ],
+        "kind": [
+          "@toby Hey! Hey, over here! I saved you some bread!",
+          "@you Toby! I looked for you the whole way.",
+          "@toby I was in front of you. I'm really fast when I'm hungry."
+        ],
+        "cold": [
+          "@toby They said I can sit anywhere. I'm going to sit over there.",
+          "@you Okay, Toby.",
+          "@toby You said okay last time, too."
+        ],
+        "back": [
+          "@toby Where is she? Is she on the boat?",
+          "@you She's at the window, Toby. She won't sit down until you're back. Walk to me.",
+          "@toby It's cold. It's so cold. Don't let go of me, okay?"
+        ]
+      },
+      "vivian": {
+        "seen": [
+          "@you That's Vivian. She isn't talking to anybody. I've never seen that before."
+        ],
+        "ice": [
+          "@vivian I don't have to be anybody out here. You can't imagine how restful that is."
+        ],
+        "kind": [
+          "@vivian I told them you're my family. Do try to look pleased to see me.",
+          "@you I am pleased to see you.",
+          "@vivian Well. So am I. That one's true."
+        ],
+        "cold": [
+          "@vivian I've told the captain all about you.",
+          "@you Was any of it true?",
+          "@vivian For once, all of it."
+        ],
+        "back": [
+          "@vivian It's Denise. Who wants to know?",
+          "@you I do. Come here, Denise.",
+          "@vivian I'm standing on the sea. Why am I standing on the sea?"
+        ]
+      },
+      "priya": {
+        "seen": [
+          "@you That's Priya. She must have gone out there to bring somebody back."
+        ],
+        "ice": [
+          "@priya I heard so many people calling for help. Look. Everybody's fine."
+        ],
+        "kind": [
+          "@priya I skied the last twelve miles. Don't ask me how my legs feel.",
+          "@you How do your legs feel?",
+          "@priya Terrible. I love it."
+        ],
+        "cold": [
+          "@priya I'd have dug for you until my hands bled.",
+          "@you I know.",
+          "@priya Good. I want you to know."
+        ],
+        "back": [
+          "@priya That's the signal. That's my signal. Who found somebody?",
+          "@you I did. I found you. Stay where you are, I'm coming.",
+          "@priya I can't feel my hands. That's bad. I know exactly how bad that is."
+        ]
+      },
+      "gus": {
+        "seen": [
+          "@you That's Gus. His hands are empty. He always had something in his hands."
+        ],
+        "ice": [
+          "@gus Nothing's broken out here. I looked. There's nothing left to fix."
+        ],
+        "kind": [
+          "@gus The heater on this boat was rattling. It isn't now.",
+          "@you It's good to see you, Gus.",
+          "@gus Put your back against that pipe. That's the warm one."
+        ],
+        "cold": [
+          "@gus I can fix most things. Not that one. Leave me be."
+        ],
+        "back": [
+          "@gus Hello? I hear you. I hear you down there.",
+          "@you Come this way, Gus. Follow the knocking.",
+          "@gus That isn't a pipe. That's a dock. What am I doing out here?"
+        ]
+      },
+      "holt": {
+        "seen": [
+          "@you That's Holt. He's standing at attention."
+        ],
+        "ice": [
+          "@holt Nobody's shooting out here. I don't have to run anymore."
+        ],
+        "kind": [
+          "@holt I walked in with nine other people. I didn't leave one of them.",
+          "@you That's more than I can say.",
+          "@holt Yeah. But I didn't have to choose. Sit down."
+        ],
+        "cold": [
+          "@holt My unit drove off without me, too. You'd get along with them."
+        ],
+        "back": [
+          "@holt Yes, Sergeant. Coming, Sergeant.",
+          "@you Come and sit down, Holt. You've done enough.",
+          "@holt You're not him. But okay. Okay. God, it's cold."
+        ]
+      },
+      "lucille": {
+        "seen": [
+          "@you That's Lucille. I never saw her stand still before."
+        ],
+        "ice": [
+          "@lucille Engine's off, honey. I finally got some sleep."
+        ],
+        "kind": [
+          "@lucille I flagged down a plow and told the man he drove like my grandmother. So he let me drive.",
+          "@you Of course he did.",
+          "@lucille Beat you here by an hour."
+        ],
+        "cold": [
+          "@lucille Thirty years of driving, and I never went past anybody who needed a ride. Not once."
+        ],
+        "back": [
+          "@lucille This is Magpie. Go ahead.",
+          "@you Turn around, Magpie. You're going the wrong way.",
+          "@lucille Copy that. Honey, where's my truck?"
+        ]
+      },
+      "sam": {
+        "seen": [
+          "@you That's Sam. He's standing up straight. He couldn't do that before."
+        ],
+        "ice": [
+          "@sam This is the best I've felt in two years. You should come and stand here."
+        ],
+        "kind": [
+          "@sam They've got a machine on this boat. An actual machine. I'll be plugged into it for four hours, so you have to talk to me.",
+          "@you I've got four hours, Sam."
+        ],
+        "cold": [
+          "@sam I told the whole boat what happened back there. I left your name out. I thought about it, though."
+        ],
+        "back": [
+          "@sam You did it wrong. You have to leave a pause before the light.",
+          "@you Come and show me.",
+          "@sam I've been standing up all night. I can't stand up all night. Help me."
+        ]
+      },
+      "agnes": {
+        "seen": [
+          "@you That's Agnes. She's seventy-one. Somebody get her off that ice."
+        ],
+        "ice": [
+          "@agnes I don't need my pills out here, dear. Nobody does."
+        ],
+        "kind": [
+          "@agnes Take this. Don't ask what it is.",
+          "@you Agnes! How did you get here?",
+          "@agnes Slowly, dear."
+        ],
+        "cold": [
+          "@agnes You left a woman of seventy-one in the snow. Now eat something. You look dreadful."
+        ],
+        "back": [
+          "@agnes Winifred? Is she awake?",
+          "@you She's asking for you. This way, Agnes.",
+          "@agnes I left her window open. Oh, but it's cold. Take my arm, dear."
+        ]
+      },
+      "joss": {
+        "seen": [
+          "@you That's Joss. No backpack. Joss never put that thing down."
+        ],
+        "ice": [
+          "@joss I always tell people I'm going to the coast. This time I really was."
+        ],
+        "kind": [
+          "@joss It took me nine rides to get here. One of them was a hearse. That's a true one.",
+          "@you I believe you.",
+          "@joss Wow. Okay. That's new."
+        ],
+        "cold": [
+          "@joss People leave me by the road all the time. I just thought you were different."
+        ],
+        "back": [
+          "@joss A true one? I'm scared of the sea. I've never told anybody. I'm really scared of the sea.",
+          "@you Then come back here, Joss.",
+          "@joss I'm standing on it. I'm standing on it! Get me off!"
+        ]
+      },
+      "tove": {
+        "seen": [
+          "@you That's Tove. She knows better than anybody how thin that ice is."
+        ],
+        "ice": [
+          "@tove Good ice. Best I ever stood on. It'll hold until it wakes up."
+        ],
+        "kind": [
+          "@tove You came by the bridge? Idiot. I walked across the bay.",
+          "@you I'm glad you're all right, Tove.",
+          "@tove Don't get soft on me."
+        ],
+        "cold": [
+          "@tove Say one word to me and you're going over the side."
+        ],
+        "back": [
+          "@tove Who are you calling a goat?",
+          "@you You! Get off that ice!",
+          "@tove Bay ice, in this swell? What idiot walked me out here?"
+        ]
+      },
+      "conrad": {
+        "seen": [
+          "@you That's my brother. He's right at the front. Of course he is."
+        ],
+        "ice": [
+          "@conrad You came. I told them you'd follow me in the end."
+        ],
+        "kind": [
+          "@conrad You were right. There wasn't room. Don't tell anybody I said that.",
+          "@you I'm telling everybody.",
+          "@conrad Yeah, I figured. Come here."
+        ],
+        "cold": [
+          "@conrad Dad would have stopped the car.",
+          "@you Dad's dead, Conrad.",
+          "@conrad I know. I was carrying him."
+        ],
+        "back": [
+          "@conrad Keep up, then. I'm not going to... wait. Where are we?",
+          "@you On the ice. Come back, Captain.",
+          "@conrad Nobody's called me that in forty years."
+        ]
+      },
+      "june": {
+        "seen": [
+          "@you That's June. She isn't running. She always runs."
+        ],
+        "ice": [
+          "@june I'm not scared of it. I've been scared of everything, my whole life, and I'm not scared of it."
+        ],
+        "kind": [
+          "@june I saw your headlights from the top deck. I told them to hold the boat.",
+          "@you And they did?",
+          "@june I can be really loud."
+        ],
+        "cold": [
+          "@june I'm your family. You left me there, and I'm your family."
+        ],
+        "back": [
+          "@june Ten. I heard you. I heard ten.",
+          "@you I'm right here. I'm not moving. You come to me.",
+          "@june Don't be mad. I didn't mean to run."
+        ]
+      },
+      "emil": {
+        "seen": [
+          "@you That's Father Emil. His lips are moving. He's praying."
+        ],
+        "ice": [
+          "@emil I prayed, and something answered. I'd stopped expecting that."
+        ],
+        "kind": [
+          "@emil I said your name last night. I say everybody's. Sit down, you're frozen.",
+          "@you I thought you couldn't pray anymore.",
+          "@emil I had a long walk to practice."
+        ],
+        "cold": [
+          "@emil I'm trying to forgive you. Give me until we land."
+        ],
+        "back": [
+          "@emil You're doing it badly.",
+          "@you Then come here and help me.",
+          "@emil No. No, don't change a word. My hands hurt. Thank God, my hands hurt."
+        ]
+      }
+    }
+  }
 }

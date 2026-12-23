@@ -110,7 +110,8 @@ void UWRGame::DebugReady()
 	const bool bOpening = Day <= 0 || !Car;
 	Over.Reset(); NextEvent.Reset(); RecentDead.Reset(); ForcedBad.Reset(); bStayed = false; MutinyDay = 0;
 	Ahead.Reset(); bPassed = bLooked = bAlarm = false; Side = FWRJ();
-	for (const TCHAR* F : { TEXT("oneShort"), TEXT("leftAtGate"), TEXT("askedThem") }) { Flags.Remove(F); }
+	for (const TCHAR* F : { TEXT("oneShort"), TEXT("leftAtGate"), TEXT("askedThem"), TEXT("callThem") }) { Flags.Remove(F); }
+	bTalked = false; CallIds.Reset(); Returned.Reset(); CallFriend.Reset();
 	Day = FMath::Clamp(DebugWantDay > 0 ? DebugWantDay : Day, 1, D->Config[TEXT("days")].I());
 	DebugWantDay = 0;
 	if (!Car) { TakeCar(OpenCars()[0]); }
@@ -429,6 +430,8 @@ bool UWRGame::DebugGo(const FString& Where)
 	else if (Kind == TEXT("fail") && D->Ending[TEXT("fail")].Has(*Id))
 	{
 		if (D->Ending[TEXT("fail")][Id][TEXT("stage")].S() == TEXT("coast")) { Need(); Finish(); } else { DebugStand(FString()); }
+		// somebody has to have come back for these two
+		if (Id == TEXT("it_sleeps") || Id == TEXT("by_name")) { for (const FWRJ& C : GetCrew().Arr) { const FString& Who = C[TEXT("id")].S(); if (!Party.Contains(Who) && P(Who).bAlive) { Returned.Add(Who); Walked.Remove(Who); Behind.Remove(Who); break; } } }
 		Over = Id;
 		EndFail();
 	}

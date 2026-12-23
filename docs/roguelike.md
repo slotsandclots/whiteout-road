@@ -14,7 +14,7 @@ cannot be trusted: Vivian lies, and whoever wears the dry coat feels nothing.
 
 At 0 they get up in the night and walk to the sea. Whoever is awake can call them back: with what matters to them (`matters` in `companions.json`,
 and in an opening's `crew` where the job is another one), by name if they trust you, with the bell, or by force. You learn what matters by asking.
-A person at 0 who is still in the car at the harbor is the bad ending.
+A person at 0 who is still in the car at the harbor is the bad ending, unless you reach them on the dock. How every run ends: "The dawn" in `docs/choices.md`.
 
 ## Who you leave
 

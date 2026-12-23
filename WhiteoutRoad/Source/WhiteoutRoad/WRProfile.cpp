@@ -141,7 +141,7 @@ FString FWRProfile::Line(const FWRRunSummary& S) const
 	const FWRJ& Known = (*Rules)[TEXT("results")][S.Result];
 	FString Out = Known.Truthy() ? Known.S() : S.Result;
 	// these say themselves where it was, or never got to the place the car was driving to
-	static const TArray<FString> NoPlace = { TEXT("you_stayed"), TEXT("the_gap"), TEXT("too_late"), TEXT("everyone_but_you"), TEXT("all_home"), TEXT("mr_pell"), TEXT("the_lamplight"), TEXT("the_names") };
+	static const TArray<FString> NoPlace = { TEXT("you_stayed"), TEXT("the_gap"), TEXT("too_late"), TEXT("everyone_but_you"), TEXT("all_home"), TEXT("mr_pell"), TEXT("the_lamplight"), TEXT("the_names"), TEXT("it_sleeps"), TEXT("by_name"), TEXT("the_ice") };
 	if (!bHome && !NoPlace.Contains(S.Result)) { Out += TEXT(" at ") + S.Place; }
 	if (!bHome) { Out += FString::Printf(TEXT(", day %d"), S.Day); }
 	Out += TEXT(". ");

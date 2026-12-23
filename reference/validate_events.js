@@ -8,7 +8,7 @@ const built = allBuilt(data); data.events = [...data.events, ...built]; // every
 const ids = list => data.config[list].map(x => x.id);
 const DECKS = ['stop', 'road', 'night', 'twist', 'special'];
 const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'item', 'noItem', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'notStop', 'ledgerMax',
-  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'left', 'notLeft', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret', 'actorHoldMin', 'actorHoldMax', 'actorKnows', 'actorMatters', 'actorSaysCold', 'actorWears', 'actorInBook', 'coatFree', 'uses', 'anyHoldMax', 'walkedMin'];
+  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'left', 'notLeft', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret', 'actorHoldMin', 'actorHoldMax', 'actorKnows', 'actorMatters', 'actorSaysCold', 'actorWears', 'actorInBook', 'coatFree', 'uses', 'anyHoldMax', 'walkedMin', 'iceMin', 'iceMax'];
 const FX = { res: ['res', 'n'], hours: ['n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], loseItem: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], unflag: [], fate: ['ending', 'line'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], putOut: ['who', 'line'], join: ['who'], leave: ['who'], lost: ['who'], stay: [], next: ['event'], offLedger: ['name'], hold: ['who', 'n'], wear: ['who'], write: ['who'], use: ['item'] };
 const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
 const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'recalls', 'home', 'answers', 'roll', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
@@ -34,7 +34,7 @@ const cond = (c, w) => { for (const [k, v] of Object.entries(c || {})) {
   if ((k === 'flag' || k === 'noFlag') && !setFlags.has(v)) errs.push(`${w}: flag "${v}" is never set`);
 } };
 // spoken text is a list of lines, each starting with who says it: "@you ...", "@actor ...", "@other|you ...", "@coat ..."
-const ROLES = ['you', 'us', 'self', 'alone', 'actor', 'other', 'random', 'left', 'clash', 'medic', 'met'];
+const ROLES = ['you', 'us', 'self', 'alone', 'actor', 'other', 'random', 'left', 'clash', 'medic', 'met', 'own'];
 const cast = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'voices.json'), 'utf8')).cast;
 const strangers = data.config.speakers || {};
 for (const s of Object.keys(strangers)) if (!cast[s]) errs.push(`speaker "${s}" has no voice in voices.json`);
@@ -126,6 +126,17 @@ for (const id of Object.keys(data.openings)) { const o = data.openings[id], crew
 for (const s of data.config.over.signs) { text(s.text, `sign ${s.id}`); for (const n of [...(s.not || []), ...(s.only || [])]) if (!data.companions.some(c => c.id === n) && !Object.values(data.openings).some(o => (o.crew || []).some(c => c.id === n))) errs.push(`sign ${s.id}: not "${n}"`); }
 for (const o of Object.keys(data.openings)) if (!data.ending.over.found[o]) errs.push(`ending.json over.found: nothing for ${o}`);
 for (const p of [...data.ending.player, ...data.ending.bad]) cond(p.if, 'ending.json');
+{ // ending.json: every spoken text in it, every token on a line of its own, and lines at the dawn for everybody who can be lost
+  const E = data.ending, W = E.dawn, isLine = x => typeof x === 'string' && /^[@#{]/.test(x), all = new Set([...data.companions, ...Object.values(data.openings).flatMap(o => o.crew || [])].map(c => c.id));
+  const own = ['iceSeen', 'iceMet', 'boat', 'riseFar', 'riseNear', 'cold', 'callers', 'answers', 'roll', ...Object.keys(W.views)], used = new Set();
+  const lines = (x, w) => { if (Array.isArray(x)) { if (x.some(isLine)) said(x, w, [...all]); x.forEach((y, i) => lines(y, `${w} ${i}`)); }
+    else if (x && typeof x === 'object') { if (x.if) cond(x.if, w); for (const [k, y] of Object.entries(x)) if (!['if', 'fx', 'rules', 'see'].includes(k)) lines(y, `${w} ${k}`); }
+    else if (typeof x === 'string') { const t = /^\{(\w+)\}$/.exec(x); if (t) { used.add(t[1]); if (!own.includes(t[1])) errs.push(`${w}: token {${t[1]}}`); } } };
+  lines(E, 'ending.json');
+  for (const v of Object.keys(W.views)) if (!used.has(v)) errs.push(`ending.json: nobody sees the dawn as "${v}"`);
+  for (const id of all) for (const k of ['seen', 'ice', 'kind', 'cold', 'back']) if (!(W.people[id] || {})[k]) errs.push(`ending.json dawn: no "${k}" for ${id}`);
+  for (const id of Object.keys(W.people)) if (!all.has(id)) errs.push(`ending.json dawn: there is no "${id}"`);
+}
 for (const c of data.companions) if (c.secret) for (const k of ['find', 'truth', 'expose', 'kept', 'told']) if (!c.secret[k]) errs.push(`companion ${c.id}: secret without "${k}"`);
 for (const id of Object.keys(data.openings)) for (const c of new Game(data, 1, id).D.crew) if (!c.stayed) errs.push(`${id} ${c.id}: no "stayed" line`);
 for (const h of data.ending.helpers) if (!setFlags.has(h.flag)) errs.push(`ending.json helpers: nothing sets "${h.flag}"`);
