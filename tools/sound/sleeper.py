@@ -93,33 +93,30 @@ def cries(sec, room, *parts):
     return wet(y, 'far', room, 3.)
 
 
-HIGH = (('lion', 1., 1., 0, 1.4), ('lion2', .8, .95, .04, 1.4), ('cow4', .4, .9, .06, 1.9))
-LOW = (('lion3', 1., 1., 0, 1.5), ('cow4', .4, .9, .06, 2.1))
-FULL = (('lion', 1., 1., 0, 1.4), ('lion3', .9, 1., 0, 1.4), ('cow4', .45, .92, .04, 1.9), ('elk', .05, .7, .2, 5.))
+# Noble chose this throat out of three on Dec 23 ("sleeper B"): the deep groan. The others were a roar (lion 1.4, lion2 1.4, cow4 1.9) and a whale (elk 6, cow3 2, lion 1.8)
+DEEP = (('cow', 1., 1., 0, 2.6), ('lion3', .8, 1., 0, 2.), ('cow2', .5, .9, .08, 2.2))
+RISEN = DEEP + (('lion', .6, .9, .06, 1.9),)
 
 
-# Two other throats, on the samples page for Noble to choose from (Dec 23): lower, and more of a whale
-# (('cow', 1., 1., 0, 2.6), ('lion3', .8, 1., 0, 2.), ('cow2', .5, .9, .08, 2.2)), 8 s, seed 21, bend 6, top 2500
-# (('elk', .55, .9, .05, 6.), ('cow3', 1., 1., 0, 2.), ('lion', .5, .9, .05, 1.8)), 8 s, seed 31, bend 4, top 2500
 @sound('call_far', .60, .9)
 def _():
-    """From beyond the horizon: one cry, and the coast gives it back."""
-    return fade(loudly(cries(11, .10, (0, bellow(6., 12, HIGH, 5., 1800), 1.))), .15, 3.)
+    """From beyond the horizon: one groan, and the coast gives it back."""
+    return fade(loudly(cries(12, .16, (0, bellow(7.5, 21, DEEP, 6., 1500), 1.))), .15, 3.)
 
 @sound('call_near', .70, .9)
 def _():
-    """Right there: a cry, a breath, and a lower one."""
-    return fade(loudly(cries(17, .08, (0, bellow(6., 12, HIGH), 1.), (8.6, bellow(5., 52, LOW, 7.), .85))), .03, 3.)
+    """Right there. This is the one Noble heard and chose."""
+    return fade(loudly(cries(14, .12, (0, bellow(8., 21, DEEP, 6., 2500), 1.))), .03, 3.)
 
 @sound('call_dawn', .80, .9)
 def _():
-    """It stands up. Three cries, each greater than the one before; the last begins at 19 seconds."""
-    return fade(loudly(cries(30, .08, (0, bellow(5.5, 13, LOW, 6.), .75), (9., bellow(6.2, 53, HIGH), .85), (19., bellow(7., 93, FULL, 3.), 1.))), .03, 3.5)
+    """It stands up. Three groans, each greater than the one before; the last begins at 19 seconds."""
+    return fade(loudly(cries(31, .12, (0, bellow(6.5, 61, DEEP, 7., 1800), .7), (9., bellow(7.5, 21, DEEP, 6., 2500), .85), (19., bellow(9., 21, RISEN, 3., 3000), 1.))), .03, 3.5)
 
-@sound('call_breath', .50, .9)
+@sound('call_breath', .52, .9)
 def _():
-    """It only turns over in its sleep: a groan with the mouth shut."""
-    return fade(loudly(cries(9, .12, (0, bellow(5.5, 14, LOW, 7., 1400), 1.))), .25, 2.5)
+    """It only turns over in its sleep: the same throat with the mouth shut."""
+    return fade(loudly(cries(9, .12, (0, bellow(5.5, 41, DEEP, 8., 1100), 1.))), .25, 2.5)
 
 @sound('wind_call', -27, .9, True)
 def _():
