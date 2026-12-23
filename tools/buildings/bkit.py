@@ -16,6 +16,7 @@ T = 14
 DARK, IRON, ZINC = (.030, .031, .034), (.07, .072, .078), (.34, .35, .36)
 def n3(x, y, z=0, s=1.0): return mn.noise(Vector((x / s, y / s, z)))
 def ss(a, b, x): t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+def shade(c, r, a, b): f = r.uniform(a, b); return tuple(f * q for q in c)
 def tone(c, r, k=.08): f = 1 + r.uniform(-k, k); return tuple(min(1, q * f) for q in c)
 
 PALE = {'Cast': 2, 'Bricks': 2.9}      # textures.py paints these brighter, so that a tint can lighten them: 1 is still the plain stone

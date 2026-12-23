@@ -3,7 +3,7 @@ python buildings.py [name ...]     writes <work>/export/buildings/ (FBX, texture
 import sys, os, json, runpy, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'rooms')]
 import kit
-ALL = ['house', 'house_moved', 'gas_station', 'pharmacy_front', 'motel', 'garage', 'depot', 'library', 'hardware', 'clinic', 'farmhouse', 'chapel', 'sawmill', 'lodge', 'cottage', 'boatshed', 'school_gym', 'rink', 'winch_hut', 'laundromat', 'pawn', 'bank', 'market', 'vet', 'sheriff', 'storage', 'radio_hut', 'greenhouse', 'nursing_home', 'barn']
+ALL = ['house', 'house_moved', 'gas_station', 'pharmacy_front', 'motel', 'garage', 'depot', 'library', 'hardware', 'clinic', 'farmhouse', 'chapel', 'sawmill', 'lodge', 'cottage', 'boatshed', 'school_gym', 'rink', 'winch_hut', 'laundromat', 'pawn', 'bank', 'market', 'vet', 'sheriff', 'storage', 'radio_hut', 'greenhouse', 'nursing_home', 'barn', 'ranger_cabin', 'apartments', 'downtown', 'far_tower', 'engine_shed', 'water_tower', 'tunnel', 'station']
 GLOW, SCENE, ACTED, LIST = {}, False, (), {}
 def build():
     for n in ALL:
