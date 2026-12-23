@@ -3311,12 +3311,13 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	bool bKnown = false;
 	for (const TCHAR* K : Known) { bKnown = bKnown || EventId == K; }
 	const bool bFire = MoNight(EventId) == 1, bRoom = MoNight(EventId) == 2, bInside = MoNight(EventId) == 3; // the nights of WRNights.inl
-	bKnown = bKnown || bFire || bRoom || bInside || MoGuestOf(EventId) || MoIsStop(EventId);
+	const bool bSeat = MoNight(EventId) == 4; // who gets a seat, WRSleeper.inl
+	bKnown = bKnown || bFire || bRoom || bInside || bSeat || MoGuestOf(EventId) || MoIsStop(EventId);
 	if (!bKnown) { return nullptr; }
 	const FString Stage = StageFor(Game->GetScreen().Stage); // at night: where they chose to sleep
 	const bool bCar = CarRoot && Game->HasCar();
 	if ((EventId == TEXT("n_window") || EventId == TEXT("r_walker") || EventId == TEXT("r_kid") || EventId == TEXT("x_kid") || EventId == TEXT("r_voice")) && !bCar) { return nullptr; }
-	if (MoGuestOf(EventId) && !bCar) { return nullptr; }
+	if ((MoGuestOf(EventId) || bSeat) && !bCar) { return nullptr; }
 	if (EventId == TEXT("r_diner") && (Stage != TEXT("diner") || !IsRealStage(Stage))) { return nullptr; } // there is no diner of basic shapes
 	if (bInside && (!bCar || !Stages[Stage].bSeated)) { return nullptr; }
 	if (bRoom && (Stage != TEXT("back_room") || !IsRealStage(Stage))) { return nullptr; }
@@ -3365,7 +3366,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventIntro(const FString& EventId)
 	else if (EventId == TEXT("n_meeting")) { HallIntro(S); }
 	else if (EventId.StartsWith(TEXT("x_narrows"))) { BridgeIntro(S, EventId == TEXT("x_narrows_hold")); }
 	else if (EventId == TEXT("n_boxes")) { BoxIntro(S, C, bGotOut); }
-	else if (bFire || bRoom || bInside) { NightIntro(S, EventId, C); }
+	else if (bFire || bRoom || bInside || bSeat) { NightIntro(S, EventId, C); }
 	else if (EventId == TEXT("n_headlights"))
 	{
 		// two sets of headlights turn off the road and creep in; doors; five figures, black against their own lights

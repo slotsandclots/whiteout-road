@@ -12,7 +12,7 @@ namespace
 		for (const TCHAR* X : AtFire) { if (Id == X) { return 1; } }
 		for (const TCHAR* X : InRoom) { if (Id == X) { return 2; } }
 		for (const TCHAR* X : InCar) { if (Id == X) { return 3; } }
-		return 0;
+		return Id == TEXT("h_seat") ? 4 : 0;
 	}
 }
 
@@ -225,6 +225,17 @@ struct FWRNight
 	void Choice(float T, bool bKeep);
 	void WalkIntro();
 	void WalkOutcome(const FString& How);
+	/** Beside the car, on the side where the others are: X ahead, Y out from the middle of the car. */
+	double SeatSide = 1.;
+	FVector G(double X, double Y, double Z = 0.) const { return W(X, SeatSide * Y, Z); }
+	FVector Waits(const FString& Id) const;
+	float GYaw(const FVector& A, const FVector& B) const { return (float)MoYaw(MoFlat(A), MoFlat(B)); }
+	FMoPlayer* InSeat(const FString& Id, int32 Place, float T);
+	void Outside(float T, const FString& But = FString());
+	void SeatPicture(float T, bool bKeep);
+	void SeatFace(const FString& Id, float T, const FVector& At_, float FOV);
+	void SeatPage(const FString& How);
+	void SeatGone();
 	/** Away from the fire on the far side, where the trees are. */
 	FVector Woods(double Far, double Aside, double Z = 0.) const { const FVector W = FRotator(0, Base + 180.f, 0).RotateVector(FVector(1, 0, 0)), R(-W.Y, W.X, 0); return Fire + W * Far + R * Aside + FVector(0, 0, Z); }
 	/** The young couple's truck, where strangers come from. */
@@ -260,7 +271,8 @@ void AWRDirector::NightIntro(FWRSequence& S, const FString& EventId, const FVect
 	FWRMoment& M = *Moment;
 	S.Length = 12.f;
 	MoFade(S, 0.f, 0.9f, 1.f, 0.f);
-	if (EventId == TEXT("h_walk")) { if (ActHow() == TEXT("missed")) { N.WalkOutcome(ActHow()); } else { N.WalkIntro(); } }
+	if (EventId == TEXT("h_seat")) { N.SeatPage(ActHow()); }
+	else if (EventId == TEXT("h_walk")) { if (ActHow() == TEXT("missed")) { N.WalkOutcome(ActHow()); } else { N.WalkIntro(); } }
 	else if (EventId == TEXT("n_who"))
 	{
 		// everybody has lain down. Two of them have not

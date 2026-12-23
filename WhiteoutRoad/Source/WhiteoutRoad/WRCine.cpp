@@ -73,6 +73,13 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	const TArray<FString>& Seen = Game->GetSeenEvents();
 	if (Game->GetScreen().Type == EWRScreenType::Ending) { Next = BuildEnding(); }
 	if (Next.IsValid()) { PendingEvent.Reset(); }
+	else if (Game->GetScreen().Act.StartsWith(TEXT("h_seat/")))
+	{
+		// who gets a seat: every page of it is a scene of its own, and begins with what the last answer led to
+		PendingEvent.Reset();
+		Next = BuildEventIntro(TEXT("h_seat"));
+		if (Next.IsValid()) { SayDuring(*Next, Game->GetScreen().Act); }
+	}
 	else if (Seen.Num() > SeenBefore || Game->GetScreen().Act == TEXT("h_walk") || Game->GetScreen().Act == TEXT("h_walk/missed"))
 	{
 		PendingEvent = Game->GetScreen().Act.IsEmpty() ? Seen.Last() : FString(TEXT("h_walk"));
@@ -470,7 +477,7 @@ bool AWRDirector::IsTenseChoice() const
 		TEXT("r_voice"), TEXT("r_kid"), TEXT("x_kid"), TEXT("n_meeting"), TEXT("n_boxes"),
 		TEXT("n_trees"), TEXT("n_dog"), TEXT("n_buried"), TEXT("n_above"), TEXT("n_chair"),
 		TEXT("s_ambulance"), TEXT("s_phone"), TEXT("s_cellar"), TEXT("s_vault"), TEXT("s_under"), TEXT("s_sled"),
-		TEXT("x_narrows"), TEXT("x_narrows_hold"), TEXT("h_walk") };
+		TEXT("x_narrows"), TEXT("x_narrows_hold"), TEXT("h_walk") }; // not h_seat: nobody is in danger there
 	const FWRScreen& S = Game->GetScreen();
 	if (IsLeading() || S.Type == EWRScreenType::Ending || S.Choices.Num() < 2) { return false; }
 	for (const TCHAR* E : TenseEvents) { if (PendingEvent == E) { return true; } } // only until it is answered: not the map or the camp after it

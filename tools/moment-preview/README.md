@@ -9,6 +9,8 @@ Runs the real `WRMoments.cpp`, `WREndings.inl`, `WRNights*.inl`, `WRBridge.inl` 
 Event, choice (`-` is the beginning), number of the outcome, seconds (or `n4`: four for each shot), picture, width, columns. An ending: `end_<id>`, `-`, `0`. Label: second and camera; camera -1 is the still picture behind the choices. After changing C++: `sh mo_build.sh`.
 Environment: `PARTY=walt,mara,dale`, `CAMP=back_room|night_car` (nights that need them), `SAY=<file with the page's lines>` prints when the C++ speaks each line, `LISTEN=1` shows the picture from inside the car at a road meeting.
 
+Who gets a seat (`h_seat`) instead of a choice takes the page: `ask`, `full`, `leave`, `tell`, `told`, `gone`. `SEATS=walt QUEUE=mara,irene LEFT=dale ACTOR=mara WAS=in:walt PARAS=1 SAY=page.txt python3 mo_shot.py h_seat ask 0 n2 o/x.png 640 3 real minivan`; `CAMP` is the place of the opening (`cabin`, `town_street`, `roadside`; without it the wreck).
+
 Lengths and lines (all in the work folder; do not run two at once, they share a file):
 1. `python3 dump.py` measures all scenes. `node len.js` writes the result to `tools/check/scene_lengths.json` (changed length or cuts).
 2. `node table.js` plays 4,000 runs and collects the words of every scene.

@@ -62,5 +62,6 @@ FVector USkeletalMeshComponent::GetBoneLocation(const TCHAR*n)const{ FVector q(-
 std::vector<FWRPersonStatus> Pst; std::vector<std::wstring> gAll={L"walt",L"mara",L"dale",L"irene",L"toby",L"vivian"},gParty; bool gCar=true;
 TArray<FString> UWRGame::GetPresentCompanions()const{TArray<FString>o;for(auto&s:gParty)o.Add(FString(s));return o;} TArray<FString> UWRGame::GetAllCompanionIds()const{TArray<FString>o;for(auto&s:gAll)o.Add(FString(s));return o;}
 TArray<FWRPersonStatus> UWRGame::GetPeopleStatus()const{TArray<FWRPersonStatus>o;for(auto&p:Pst)o.Add(p);return o;}
+TArray<FString> UWRGame::Aboard()const{return Party;}
 #include "scene.inc"
 

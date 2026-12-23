@@ -114,6 +114,9 @@ struct FWRScreen
 	FString Lead;
 	/** A page of the rules that is acted out although it is no event: "h_walk" begins it, "h_walk/back" is what came of it. ActWho: who it happens to. WRSleeper.inl. */
 	FString Act, ActWho;
+	/** "h_seat/ask" and the pages after it: what came of the page before, "in:toby" or "out:toby", in the order it happened, and how many paragraphs of this page still belong to that. */
+	TArray<FString> ActWas;
+	int32 ActParas = 0;
 	/** How many of the paragraphs were said on the way here, before what this page is about. */
 	int32 LeadParas = 0;
 	/** The day and the thing you did that brought this scene about, or empty. Shown small, never spoken. */

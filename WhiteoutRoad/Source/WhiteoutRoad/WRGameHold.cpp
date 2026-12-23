@@ -468,6 +468,8 @@ void UWRGame::LeaveGive(const TArray<FString>& Paras)
 	const FWRJ& L = HoldJ()[TEXT("left")];
 	const FString Stage = GetOpening()[TEXT("stage")].S();
 	FWRScreen S = Scene(TEXT("What you leave them"), Stage, Paras);
+	SeatAct(S, TEXT("leave"), 0);
+	S.ActWho = LeaveOne;
 	if (!bGaveFood) { S.Choices.Add(Choice(TEXT("food"), FString::Printf(TEXT("Leave them food: %d tins"), L[TEXT("food")].I()), TEXT("They will have the strength to keep moving."), Res.FindRef(TEXT("food")) < L[TEXT("food")].I())); }
 	if (Items.Contains(TEXT("blankets"))) { S.Choices.Add(Choice(TEXT("blankets"), TEXT("Leave them the blankets"), Left.Num() == 1 ? TEXT("Without them, they may not see the morning.") : TEXT("Without them, not all of them will see the morning."))); }
 	if (Items.Contains(TEXT("monitor")) && Monitor.IsEmpty()) { S.Choices.Add(Choice(TEXT("monitor"), TEXT("Leave them half of the baby monitor"), TEXT("You will hear them on the road, and they will hear you."))); }
@@ -504,6 +506,7 @@ void UWRGame::LeaveGive(const TArray<FString>& Paras)
 			};
 			if (Left.Num() == 1) { Set(Left[0]); return; }
 			FWRScreen S2 = Scene(TEXT("What you leave them"), Stage, Say(L2[TEXT("monitorWho")], LeaveCtx()));
+			SeatAct(S2, TEXT("leave"), 0);
 			for (const FString& X : Left) { S2.Choices.Add(Choice(TEXT("who_") + X, P(X).Short)); }
 			Show(S2, [Set](const FWRInput& In2) { Set(In2.Id.Mid(4)); });
 			return;
@@ -517,6 +520,8 @@ void UWRGame::LeaveTell(TArray<FString> Paras)
 	const FString Stage = GetOpening()[TEXT("stage")].S();
 	Paras.Append(Say(HoldJ()[TEXT("left")][TEXT("ask")], LeaveCtx()));
 	FWRScreen S = Scene(TEXT("What you tell them"), Stage, Paras);
+	SeatAct(S, TEXT("tell"), 0);
+	S.ActWho = LeaveOne;
 	S.Choices.Add(Choice(TEXT("truth"), LeaveFree() ? TEXT("\"I'm not taking you. I'm sorry.\"") : TEXT("\"There's no room. I'm sorry.\""), TEXT("They will hold on longer. Somebody in your car may not forgive you.")));
 	S.Choices.Add(Choice(TEXT("lie"), TEXT("\"We'll come back for you.\""), TEXT("They will let you go. They will wait here, and they will count the days.")));
 	S.Choices.Add(Choice(TEXT("silent"), TEXT("Say nothing")));
@@ -545,6 +550,8 @@ void UWRGame::LeaveTell(TArray<FString> Paras)
 		}
 		FWRScreen Next = Scene(TEXT("What you tell them"), Stage, Out);
 		Next.Notes = Notes;
+		SeatAct(Next, TEXT("told"), 0);
+		Next.ActWho = LeaveOne;
 		Cont(Next, [this]() { OpenLastLook(); }, TEXT("Drive"));
 	});
 }

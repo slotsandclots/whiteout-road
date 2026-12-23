@@ -355,7 +355,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 		if (P.Condition.Contains(TEXT("hurt")) || P.Condition.Contains(TEXT("critical")) || P.Condition.Contains(TEXT("wound")) || P.Condition.Contains(TEXT("weak"))) { FigHurt.Add(P.Id); }
 	}
 	FocusId.Reset(); VoiceId.Reset();
-	bMirror = S.Stage == TEXT("bus_wreck") && S.Title == TEXT("The last look");
+	bMirror = S.Stage == TEXT("bus_wreck") && S.Title == TEXT("The last look") && !Moment.IsValid(); // acted: WRSleeper.inl
 	MirrorTime = 0.f;
 	if (bMirror && CarRoot) { CarRoot->SetVisibility(false, true); }
 	const FString Phase = Game->GetPhase();

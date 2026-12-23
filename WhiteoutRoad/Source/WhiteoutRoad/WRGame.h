@@ -156,6 +156,9 @@ public:
 	bool IsAsleep(const FString& Id) const;
 	/** Living companions in the car, in boarding order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Aboard(); }
+	/** While the car is filled: whoever has been told no, and whoever still waits to be asked. */
+	const TArray<FString>& GetLeftIds() const { return Left; }
+	const TArray<FString>& GetQueueIds() const { return Queue; }
 	/** Ids of everyone in this run's opening, in file order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetNodeType() const;
@@ -498,6 +501,10 @@ private:
 	void OpenBoarding();
 	void BoardNext(TArray<FString> Paras);
 	TArray<FString> RefusedWords(const FString& Id) const;
+	void SeatAct(FWRScreen& S, const TCHAR* What, int32 Before);
+	void LeaveOut(const FString& Id);
+	/** Who got in and who was told no since the last page, for the staging. */
+	TArray<FString> SeatWas;
 	TArray<FString> SeatPerson(const FString& Id);
 	void OpenLastLook();
 	void OpenLeave();

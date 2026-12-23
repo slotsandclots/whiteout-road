@@ -100,6 +100,8 @@ struct FWRSequence
 	TArray<FWRSeqCue> Cues;
 	TArray<FWRSeqSub> Subs;
 	TArray<FWRSeqFade> Fades;
+	/** The lines from this paragraph of the page on belong to a later picture: they wait until LateAt. */
+	int32 LateFrom = -1; float LateAt = 0.f;
 	/** Anything that has to be worked out every frame from the time in the sequence. */
 	TFunction<void(float)> Tick; /** Runs before the moves: what they are attached to has to be in its place first. */ TFunction<void(float)> Before;
 };
@@ -232,6 +234,8 @@ public:
 	bool IsLeading() const { return LeadNow > 0; }
 	/** The paragraphs the page has to say now: the ones from the road, or the rest. */
 	TArray<FString> GetPageParas() const;
+	/** About how long these paragraphs of the page take to say, with the breaths between them. */
+	float SayLength(int32 From, int32 To);
 	void OnLeadSaid();
 	bool ConsumeTextShown() { const bool b = bTextShown; bTextShown = false; return b; }
 	/** The scene that spoke this text was skipped before it was all said: the page shows it to read. */
