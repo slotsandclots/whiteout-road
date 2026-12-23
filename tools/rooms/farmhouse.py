@@ -5,12 +5,12 @@ The functions that take a name are used by cottage.py too."""
 import math, random
 import numpy as np
 from stopkit import *
-from church_hall import hung, chair as hall_chair
+from church_hall import chair as hall_chair
 from farmhouse_signs import SPOT
 kit.GLOW.clear()
 NAME, EVENTS, OUT = 'farmhouse', ['p_farmhouse_*'], (-14, -304, 734, 304)
 L, W, H = 720, 290, 245
-GLOWS = {'FarmFire': ((1.0, .24, .035), 5.0), 'FarmEmber': ((1.0, .13, .02), 1.5), 'FarmFlame': ((1.0, .62, .26), 26.0), 'FarmDial': ((1.0, .55, .16), 1.6)}
+GLOWS = {'FarmFire': ((1.0, .22, .03), 3.0), 'FarmEmber': ((1.0, .10, .012), .9), 'FarmFlame': ((1.0, .62, .26), 26.0), 'FarmDial': ((1.0, .55, .16), 1.6)}
 SAGE, CREAM, DARK, IRON, WHITE, BRASS, NICKEL = (.36, .40, .33), (.80, .77, .66), (.022, .021, .022), (.040, .038, .037), (.80, .79, .73), (1, .70, .32), (.86, .84, .78)
 DOOR, WIN, BACK, STAIR = (102, 198), (-200, -60, 95, 195), (45, 135), (204, 280)       # y of the way in, the window, the back door, the door to the stairs
 SX, SY = 470, 195       # the boxed stairs: from here to the corner
@@ -179,13 +179,19 @@ def cooker():
         for j, y in enumerate((-40, -13, 14)):
             m.at((x, y + 1, 77), (1.5 if (i, j) == (0, 0) else 0, 0, 37 * i + 60 * j)); m.lathe([[11.4, -.2], [11.4, .3], [10.4, .5], [10.2, .25], [9.8, .55], [3, .65], [2.6, .3], [.1, .3]], G, I2, seg=28, cap=False); m.box((3.6, -.9, .5), (7.2, .9, 1.0), G, DARK, .1); m.at()
     box((-62, 30, 76), (-10, 57, 84), G, I2, 1.4); box((-60, 32, 84), (-12, 55, 85.4), 'Chrome', NICKEL, .5)      # the water tank on its right
-    # fire door on the left (towards -y), ajar; the ash door below it; the oven
-    box((-69.5, -57, 44), (-68, -24, 69), G, I2, .5); box((-69.8, -53, 47), (-69.0, -28, 66), 'FarmEmber', bevel=0)
-    r = random.Random(3)
-    for i in range(7): y = -51.5 + 3.6 * i; box((-71.2, y - .9, 47), (-69.6, y + .9, 66), G, I, .4)
-    for i in range(6): m.ball((-70, -50 + 4 * i, 48.6 + r.uniform(0, 1)), (1.0, 2.2, 1.0 + r.uniform(0, 1.8)), 'FarmFire', seg=8, rings=6)
-    m.at((-69.8, -57, 0), (0, 0, 122)); m.box((-1, 0, 45), (1, 31, 68), G, (.028, .025, .024), .7); m.box((-1.6, 4, 50), (-.8, 27, 63), G, I, .5); m.tube([(-1.2, 27, 56), (-5, 27, 56), (-6, 27, 58), (-6, 27, 62)], .8, 'Chrome', NICKEL, seg=7); m.at()
-    box((-70, -57, 20), (-68, -24, 41), G, I2, .6); [box((-70.6, -51 + 6 * i, 27), (-69.6, -48 + 6 * i, 34), 'FarmEmber' if i in (1, 2, 3) else G, DARK, .1) for i in range(4)]; m.ball((-72, -40, 23.5), 1.5, 'Chrome', NICKEL, seg=10, rings=7)
+    # fire door on the left (towards -y), shut: three small panes of mica gone brown, a mound of embers behind them; the ash door below it; the oven
+    box((-68.9, -52, 47), (-68.1, -29, 65), G, (.012, .010, .010), 0); r = random.Random(3)
+    for y0_, y1_, z0_, z1_ in ((-57, -50, 44, 69), (-31, -24, 44, 69), (-51, -30, 44, 51), (-51, -30, 62.5, 69)): box((-74, y0_, z0_), (-68, y1_, z1_), G, I2, .9)
+    for y in (-44, -37): box((-74.2, y - .9, 50), (-72.4, y + .9, 63.5), G, I2, .5)
+    m.tube([(-74.2, -50.6, 50.6), (-74.2, -30.4, 50.6), (-74.2, -30.4, 62.9), (-74.2, -50.6, 62.9)], .55, 'Chrome', NICKEL, seg=6, closed=True)
+    for i in range(46):
+        y = r.uniform(-49.5, -31.5); h = 51 + 5.4 * math.exp(-((y + 42) / 6) ** 2) * r.random(); q = r.uniform(.7, 1.5); m.at((-70.4 + r.uniform(-.6, .8), y, h), (r.uniform(-50, 50), r.uniform(-20, 20), r.uniform(-30, 30))); m.box((-.8, -q, -.6 * q), (.8, q, .6 * q), r.choice(('FarmEmber', 'FarmEmber', 'FarmEmber', 'FarmFire', G, G, G)), (.03, .022, .02), bevel=.25, seg=1)
+    m.at()
+    m.add([(-72.6, y, z) for y, z in ((-50.4, 50.6), (-30.6, 50.6), (-30.6, 62.8), (-50.4, 62.8))], [[0, 1, 2, 3]], 'Glass')
+    for z in (49, 64): m.tube([(-73.6, -57.6, z - 2.4), (-73.6, -57.6, z + 2.4)], .9, 'Chrome', NICKEL, seg=7)
+    m.tube(curve([(-74, -27, 56), (-77, -27, 56.4), (-78, -27, 54), (-77.4, -27, 49)], 3), .7, 'Chrome', NICKEL, seg=7); m.ball((-77.4, -27, 48.4), 1.1, 'Chrome', NICKEL, seg=8, rings=6)
+    box((-70, -57, 20), (-68, -24, 41), G, I2, .6); [box((-70.5, -52 + 5 * i, 27), (-69.6, -49.6 + 5 * i, 35), G, (.010, .009, .009), .1) for i in range(5)]; box((-70.7, -43.4, 27.4), (-70.4, -42.2, 29.4), 'FarmEmber', bevel=0); box((-71.6, -53, 35.6), (-69.8, -28, 37.4), G, I, .4)      # the damper stands a finger open
+    m.ball((-72, -40, 23.5), 1.5, 'Chrome', NICKEL, seg=10, rings=7)
     box((-70.6, -21, 22), (-68, 34, 68), G, I2, 1); box((-71.6, -16, 27), (-70, 29, 63), G, I, .8); box((-72.3, -9, 32), (-71, 22, 46), 'Chrome', NICKEL, .5); m.tube([(-70.5, 26, 57), (-75, 26, 57), (-75.6, 18, 57), (-75, 10, 57), (-70.5, 10, 57)], .9, 'Chrome', NICKEL, seg=8)
     m.at((-71.4, 6.5, 54.5), (0, -90, 0)); m.lathe([[4.6, 0], [4.8, .7], [4.2, 1]], 'Chrome', NICKEL, seg=20); m.lathe([[4, 1.02], [.1, 1.04]], G, WHITE, seg=20, cap=False); m.tube([(0, 0, 1.3), (2.4, 2.4, 1.3)], .25, G, (.4, .03, .02), seg=5); m.at()
     for z in (24, 65): m.tube([(-70.8, -21, z - 3), (-70.8, -21, z + 3)], .9, 'Chrome', NICKEL, seg=7)
@@ -370,11 +376,49 @@ def boots():
         m.at()
 def pegs():
     """The rail beside the door, on the wall at +y: names over six pegs, the sixth label is new and has none."""
-    m = Model('Farm_Pegs'); m.box((-92, -2.6, -6), (92, 0, 7), 'Paint', (.40, .42, .35), .8, along=0, shift=(.2, .2)); m.box((-96, -23, 21), (96, 0, 23.4), 'Paint', (.40, .42, .35), .8, along=0, shift=(.2, .2)); [m.extrude([(0, 7), (0, 21), (-20, 21), (-17, 17), (-5, 9)], 0, x - 1.2, x + 1.2, 'Paint', (.40, .42, .35)) for x in (-86, 0.5, 86)]
-    for i in range(6): x = 75 - 30 * i; m.tube([(x, -2, -1), (x, -7, 0), (x, -10, 2.4)], [1.1, .9, 1.0], 'Wood', (1.3, 1.1, 1), seg=8); m.ball((x, -10.4, 2.8), 1.6, 'Wood', (1.3, 1.1, 1), seg=9, rings=7); framed(m, (x, -2.7, 4.6), -90, 11, 3.6, 'peg%d' % i, (1, -2, 1, 0, -1, 0)[i], None)
+    m = Model('Farm_Pegs'); m.box((-112, -2.6, -6), (112, 0, 7), 'Paint', (.40, .42, .35), .8, along=0, shift=(.2, .2)); m.box((-116, -23, 21), (116, 0, 23.4), 'Paint', (.40, .42, .35), .8, along=0, shift=(.2, .2)); [m.extrude([(0, 7), (0, 21), (-20, 21), (-17, 17), (-5, 9)], 0, x - 1.2, x + 1.2, 'Paint', (.40, .42, .35)) for x in (-106, 0.5, 106)]
+    for i in range(6): x = 95 - 38 * i; m.tube([(x, -2, -1), (x, -7, 0), (x, -10, 2.4)], [1.1, .9, 1.0], 'Wood', (1.3, 1.1, 1), seg=8); m.ball((x, -10.4, 2.8), 1.6, 'Wood', (1.3, 1.1, 1), seg=9, rings=7); framed(m, (x, -2.7, 4.6), -90, 11, 3.6, 'peg%d' % i, (1, -2, 1, 0, -1, 0)[i], None)
     m.at((40, -12, 23.4)); 
     for i, (x, t) in enumerate(((-66, (.10, .09, .07)), (52, (.06, .08, .13)))): m.at((x, -12, 23.4), (0, 0, 40)); m.lathe([[10.2, 0], [10.9, 1.6], [10.6, 5], [9.8, 7], [8.0, 10.5], [4.6, 13], [.1, 13.6]], 'Knit', t, seg=22, cap=False)
     m.at((-20, -12, 23.4), (0, 0, 10)); m.box((-15, -9, 0), (15, 9, 13), 'Carton', bevel=.4); m.at((10, -12, 23.4), (0, 0, -14)); m.lathe([[9, 0], [9.2, 9], [8.6, 10], [.1, 10.2]], 'Wool', (.16, .12, .08), seg=20, cap=False); m.at(); return m
+
+def coat(name, mat, tint, long, seed, hanger=True, lining=(.09, .07, .055), sleeve=56, slim=1.):
+    """Zero is the peg on the wall side; it hangs open and one sees its lining. A closed shell with an inside, two sleeves, a turned collar."""
+    m = Model(name); ph = np.random.default_rng(seed).uniform(0, 6.3, 14); yc = -11.5; dark = tuple(q * .7 for q in tint)
+    Q = [(0, 5.6, 4.4, -5.4), (.045, 10, 5.0, -7.2), (.09, 14.2, 5.6, -9.4), (.14, 16.0, 6.6, -14), (.28, 15.6, 7.8, None), (.5, 15.2, 8.0, None), (1, 17.6, 9.2, None)] if hanger else [(0, 3.4, 3.4, -1.5), (.05, 6.6, 5.0, -5), (.10, 9.8, 6.4, -10), (.17, 12.6, 7.8, -18), (.32, 14.0, 8.4, None), (.6, 14.6, 8.8, None), (1, 16.4, 9.6, None)]
+    iz = max(i for i, q in enumerate(Q) if q[3] is not None); zz = lambda q: q[3] if q[3] is not None else Q[iz][3] - (long + Q[iz][3]) * (q[0] - Q[iz][0]) / (1 - Q[iz][0])
+    def at(v): i = next((i for i in range(len(Q) - 1) if v <= Q[i + 1][0]), len(Q) - 2); f = (v - Q[i][0]) / (Q[i + 1][0] - Q[i][0]); return [slim * (Q[i][j] + (Q[i + 1][j] - Q[i][j]) * f) for j in (1, 2)] + [zz(Q[i]) + (zz(Q[i + 1]) - zz(Q[i])) * f]
+    pl = lambda r: 1 - 1.9 * abs(math.sin(r)) ** .75
+    def ring(u, v, off=0):
+        w, d, z = at(v); gap = 1.2 + 3.6 * min(1, 2.2 * v) * (.75 + .35 * math.sin(3 * v + ph[0])); g = math.asin(min(.9, gap / w)); a = g + (2 * math.pi - 2 * g) * u; k = min(1, max(0, (v - .10) / .5)) * min(1, 6 * u + .25, 6 * (1 - u) + .25)
+        o = k * (1.5 * pl(3.5 * a + ph[1] + .7 * v) * (.35 + .9 * v) + .8 * pl(6.5 * a + ph[2] - 1.1 * v) * (.3 + .7 * v)) + .35 * k * math.sin(17 * v + 2 * math.sin(2 * a + ph[3])) + off
+        ca, sa = math.cos(a), math.sin(a); return ((w + .7 * o) * abs(sa) ** .86 * (1 if sa > 0 else -1) + 1.0 * math.sin(2.2 * v + ph[4]) * v, min(-.9 + .3 * off, yc - (d + o) * abs(ca) ** .9 * (1 if ca > 0 else -1)), z - 2.8 * abs(sa) ** 4 * min(1, 9 * v) * (1 - .6 * v) + 1.3 * math.sin(2 * a + ph[5]) * v ** 5 - (1.2 * v ** 5 if off else 0) * -1)
+    nu, nv = 56, 24; n = nu + 1; V = [ring(i / nu, j / nv) for j in range(nv + 1) for i in range(n)] + [ring(i / nu, j / nv, -.8) for j in range(nv + 1) for i in range(n)]; o = n * (nv + 1); F = [[j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i] for j in range(nv) for i in range(nu)]; k = len(F); F += [[q + o for q in f[::-1]] for f in F]
+    F += [[i + 1, i, o + i, o + i + 1] for i in range(nu)] + [[nv * n + i, nv * n + i + 1, o + nv * n + i + 1, o + nv * n + i] for i in range(nu)] + [[j * n, (j + 1) * n, o + (j + 1) * n, o + j * n] for j in range(nv)] + [[(j + 1) * n - 1 + n, (j + 1) * n - 1, o + (j + 1) * n - 1, o + (j + 1) * n - 1 + n] for j in range(nv)]
+    s_ = SIZE.get(mat, 100); uv = lambda q: ((q % n) / nu * 96 / s_, (q % o) // n / nv * long / s_); made = m.add(V, F, mat, tint, uv=[[uv(q) for q in f] for f in F], smooth=True)
+    for f in made[k:2 * k]:
+        for l in f.loops: l[m.col] = (*lining, 1)
+    # sleeves: from the end of the shoulder down and a little forward, empty, creased at the elbow
+    w0 = at(.12)
+    for s in (-1, 1):
+        q = ph[7 + (s > 0)]; C = curve([(s * (w0[0] - 3.4), yc - .4, w0[2] + .6), (s * (w0[0] + .4), yc - 2, w0[2] - 6), (s * (w0[0] + 1.0), yc - 4.6, w0[2] - 20), (s * (w0[0] + .2 + .8 * math.sin(q)), yc - 7.2, w0[2] - 34), (s * (w0[0] - 1.4), yc - 8.6 - .8 * math.cos(q), w0[2] - sleeve)], 5); N = len(C) - 1; el = .55
+        def sl(u, v, s=s, q=q, C=C, N=N): i = min(N - 1, int(v * N)); f = v * N - i; c = [C[i][k] + (C[i + 1][k] - C[i][k]) * f for k in range(3)]; a = 6.2832 * u; r = (5.6 - 1.3 * v) * (.62 + .38 * min(1, 5 * v)); cr = .55 * math.exp(-((v - el) / .16) ** 2) * math.sin(38 * v + 1.6 * math.sin(a + q)) + .45 * pl(1.5 * a + q + 2.2 * v) + .25 * math.sin(3 * a + 7 * v + q); return (c[0] + (.86 * r + cr) * math.sin(a), min(-1, c[1] - (.92 * r + cr) * math.cos(a)), c[2] + .5 * math.sin(a + q) * v)
+        m.sheet(sl, 18, 30, mat, tint, size=(34, sleeve)); m.sheet(lambda u, v, sl=sl: (lambda p, c: tuple(c[k] + (p[k] - c[k]) * (1.07 if v < .97 else .86) - (0 if k < 2 else .2) for k in range(3)))(sl(u, .90 + .10 * v), np.mean([sl(i / 8, .90 + .10 * v) for i in range(8)], 0)), 18, 4, mat, dark, size=(34, 6)); m.add([(lambda p, c: tuple(c[k] + (p[k] - c[k]) * .9 + (.7 if k == 2 else 0) for k in range(3)))(sl(i / 12, 1), np.mean([sl(i / 8, 1) for i in range(8)], 0)) for i in range(12)], [list(range(12))], 'Plain', DARK)
+    # collar behind the neck, turned down, and the lapels that go on from it
+    def col(u, v): p = ring(.02 + .96 * u, .012); e = 1 - abs(2 * u - 1) ** 6; h = 4.6 * e + .6; return (p[0] * (1.02 + .22 * v), yc + (p[1] - yc) * (1.0 + .40 * v) - .4 * v, p[2] + (h * math.sin(math.pi * min(1, v * 1.15) * .62) - 5.6 * max(0, v - .45) / .55 * (.6 + .4 * e)))
+    m.sheet(lambda u, v: (lambda p: (p[0], min(-.7, p[1]), p[2]))(col(u, v)), 26, 7, mat, dark, size=(44, 9))
+    for s in (0, 1):
+        def lap(u, v, s=s): t = .015 + .36 * v; e = ring(s, t); g = ring(abs(s - (.02 + .115 * math.sin(math.pi * min(1, .28 + .72 * v)) ** .8)), t); f = u; return (e[0] + (g[0] - e[0]) * f, min(e[1], g[1]) - .7 - .9 * math.sin(math.pi * f) + .25 * math.sin(7 * v + ph[9]), e[2] + (g[2] - e[2]) * f)
+        m.sheet(lap, 5, 12, mat, tuple(q * .86 for q in tint), size=(9, 36)); P_ = [lap(1, v) for v in np.linspace(0, 1, 13)]; m.tube(P_, .34, mat, dark, seg=5)
+        m.tube([(lambda p: (p[0], p[1] - .2, p[2]))(ring(s, v)) for v in np.linspace(.30, 1, 18)], .42, mat, dark, seg=5)
+    for i in range(3 if long < 95 else 4): v = .42 + .13 * i; p = ring(.035, v); m.at((p[0], p[1] - .5, p[2]), (90, 0, 0)); m.lathe([[1.25, 0], [1.25, .4], [.9, .55], [.1, .4]], 'Plain', (.035, .025, .018), seg=10); m.at()
+    for s in (.15, .85): P_ = [ring(s + k * .012, .60 + .055 * j) for j in (0, 1) for k in range(-4, 5)]; m.add([(x, y - .75, z) for x, y, z in P_], [[i, i + 1, i + 10, i + 9] for i in range(8)], mat, dark, smooth=True); m.tube([(x, y - .7, z) for x, y, z in (P_[:9] + P_[9:][::-1])], .35, mat, dark, seg=5, closed=True)
+    if hanger: m.tube(curve([(-14.4, yc, -11.6), (-8, yc, -8.6), (0, yc, -5.4), (8, yc, -8.6), (14.4, yc, -11.6)], 5), 1.0, 'Wood', (1.7, 1.4, 1.1), seg=8); m.tube(curve([(0, yc, -5.4), (0, yc, -1.6), (1.9, yc + .6, .2), (1.4, yc + 1.6, 3.0), (-.6, yc + 2.2, 3.4), (-1.7, yc + 2.4, 2.2)], 4), .22, 'Steel', (.6, .58, .55), seg=6)
+    else: m.tube(curve([(-2, -8.2, -1.6), (-1.2, -7.6, 1.4), (0, -7.2, 2.4), (1.2, -7.6, 1.4), (2, -8.2, -1.6)], 3), .3, mat, dark, seg=5)
+    return m
+def coats():
+    """Four of them for five names: a long black one for church, the barn coat, the green one, a short blue one that hangs by its loop."""
+    coat('Farm_CoatA', 'Wool', (.075, .076, .085), 106, 61, lining=(.13, .07, .06)); coat('Farm_CoatD', 'Canvas', (.36, .24, .13), 88, 64, lining=(.17, .12, .08), sleeve=54); coat('Farm_CoatC', 'Wool', (.085, .105, .060), 94, 73, False, sleeve=55); coat('Farm_CoatE', 'Wool', (.075, .105, .165), 74, 65, sleeve=48, slim=.88, lining=(.20, .18, .14))
 
 def hatch():
     """The way down to the cellar: boards in a frame, let into the floor, an iron ring in its hollow. Zero is its middle, 86 x 86; hinged on the side of +x."""
@@ -431,17 +475,32 @@ def floorthings():
     for _ in range(46): x, y = 20 + abs(r.normal(0, 60)), r.normal(150, 34); q = r.uniform(.4, 1.5); m.ball((x, min(y, 270), .1 if x > 90 else 1), (q * 1.6, q * 1.3, q * .4), 'Snow', seg=6, rings=4)
     m = Model('Farm_Wet'); [puddle(m, *q, seed=i) for i, q in enumerate(((118, 128, 26, 15), (150, 176, 15, 10), (182, 118, 12, 9), (214, 268, 17, 9), (84, 224, 9, 7)))]
     m = Model('Farm_BootPaper')        # the paper the boots stand on
-    for i, (x, t) in enumerate(((100, 2), (156, -3), (212, 1))):
+    for i, (x, t) in enumerate(((112, 2), (172, -3), (232, 1), (50, -2))):
         m.at((x, 268, .15 + .1 * i), (0, 0, t)); framed_ = SPOT['news']; m.card([(-29, 19, 0), (-29, -19, 0), (29, -19, 0), (29, 19, 0)], 'Farm', framed_)
     m.at(); return m
 
 # ---------------------------------------------------------------- where everything stands
 PLACES = [(-24, -66, 180, 'PlateA'), (-24, -18, 180, 'PlateB'), (-24, 34, 180, 'PlateA'), (24, -62, 0, 'PlateC'), (24, -12, 0, 'PlateA'), (24, 38, 0, 'PlateB'), (2, -84, -90, 'PlateB'), (0, 82, 90, 'PlateA'), (-26, 76, 180, 'Tin')]     # x, y from the middle, which way its eater sits
+def fewer(swap):
+    """Small things wear a surface the room has anyway: every surface is 1 to 4 MB in the game."""
+    for m in MODELS.values():
+        for a, b in swap.items():
+            if a not in m.mats: continue
+            i, k = m.mats.index(a), SIZE[a] / SIZE[b]
+            for f in m.bm.faces:
+                if f.material_index == i:
+                    for l in f.loops: l[m.uv].uv *= k
+            if b in m.mats:
+                j = m.mats.index(b)
+                for f in m.bm.faces: f.material_index = j if f.material_index == i else f.material_index
+                m.mats.pop(i)
+                for f in m.bm.faces: f.material_index -= f.material_index > i
+            else: m.mats[i] = b
 def build():
     shell(); doors(); window(); cooker(); woodbox(); table(); chairs(); things(); oil('Farm_Oil', 'FarmFlame'); lantern('Farm_Lantern', 'FarmFlame'); dresser(); sink(); boots(); pegs(); hatch(); dried(); wallthings(); dead(); floorthings()
-    hung(); [MODELS.pop('Hall_' + n) for n in ('Rail', 'HungB')]
-    for n in 'ACDE': m = MODELS.pop('Hall_Hung' + n); m.name = 'Farm_Coat' + n; MODELS[m.name] = m
+    coats()
     r = radio('Farm_Radio', 'FarmDial'); cord(r, [(-16, 8, 3), (-19, 12, 3), (-19.5, 19, 1), (-15, 24, .5), (-2, 27, .4), (8, 27, .2), (14, 28, -8), (13, 29, -22)])
+    fewer({'Vinyl': 'Plain', 'Knit': 'Wool', 'Shingle': 'Wood', 'Carton': 'Pine', 'Brick': 'Paint', 'Plaster': 'Paint'})
     for n in ('Shell', 'Window', 'Glass', 'Frost', 'SillSnow', 'Curtain', 'Sink', 'Pictures', 'Blown', 'Wet', 'BootPaper'): place('Farm_' + n)
     place('Farm_Door', (-6.5, DOOR[0] + 2, 1), 0, 'front_door'); place('Farm_BackDoor', (L + 6.5, BACK[0] + 1.6, 1), 0, 'back_door'); place('Farm_StairDoor', (SX - 4.6, STAIR[1] - 1, 1), 93, 'stair_door')
     place('Farm_Range', (L - 4, -176, 0), 0, 'range'); place('Farm_WoodBox', (686, -76, 0), 0); place('Farm_Table', (TX, TY, 0), 0, 'table'); place('Farm_Dresser', (345, -W + 4, 0), 0, 'dresser'); place('Farm_Radio', (366, -W + 23, 91.4), 84, 'radio')
@@ -455,21 +514,21 @@ def build():
     place('Farm_Oil', (TX - 4, TY - 2, TT + .15), 40, 'table_lamp'); place('Farm_Loaf', (TX + 1, TY - 42, TT + 2.2), 80); place('Farm_Jug', (TX + 5, TY + 20, TT + .15), 200); place('Farm_Salt', (TX - 8, TY - 18, TT + .15)); place('Farm_Note', (TX + 1, TY + 50, TT + .15), 172, 'note')
     place('Farm_Lantern', (242, 150, 191), 0, 'lantern'); place('Farm_LampDead', (TX + 32, TY + 40, 169), 0, 'lamp_dead')
     place('Farm_Pegs', (156, W - 1.8, 170))
-    for i, (n, x, a) in enumerate((('A', 75, 0), ('D', 45, 0), ('C', 15, 0), ('E', -15, 0))): place('Farm_Coat' + n, (156 + x, W - 2, 172), a, 'coat%d' % (i + 1))
-    for n, x, a in (('A', 231, -91), ('B', 201, -89), ('C', 171, -88), ('D', 143, -92)): place('Farm_Boots' + n, (x if n != 'D' else 141, 268, .4), a, 'boots' + n)
+    for i, (n, x, a) in enumerate((('A', 95, 3), ('D', 57, -4), ('C', 19, 2), ('E', -19, -3))): place('Farm_Coat' + n, (156 + x, W - 2, 172), a, 'coat%d' % (i + 1))
+    for n, x, a in (('A', 251, -91), ('B', 213, -89), ('C', 175, -88), ('D', 138, -92)): place('Farm_Boots' + n, (x, 268, .4), a, 'boots' + n)
     place('Farm_Hatch', (258, -128, 0), 0, 'hatch'); place('Farm_Rug', (62, 150, 0), 0)
     place('Farm_Apples', (602, -168, 230.6)); place('Farm_Apples', (422, -200, 230.6), 180)
     for i, (n, x, y) in enumerate((('HerbsA', 332, -240), ('HerbsB', 332, -214), ('HerbsA', 332, -186), ('Onions', 602, -52), ('HerbsB', 512, -230), ('HerbsA', 602, -276))): place('Farm_' + n, (x, y, 231), 70 * i)
     place('Farm_Clock', (L - .4, -8, 180), 180, 'clock')
 
 WARM, FIRE, COLD = (1, .70, .40), (1, .42, .14), (.42, .58, 1)
-GAME_LIGHTS = [light((478, -122, 106), 13, 700, WARM, .4, True, flicker=.12), light((602, -206, 48), 11, 520, FIRE, .5, True, flicker=.35), light((242, 150, 198), 9, 600, WARM, .3, flicker=.10),
-               light((300, 60, 172), 5, 360, (1, .76, .52), .1), light((130, 100, 185), 3, 300, (1, .74, .50), .1), light((560, 60, 190), 4, 330, (1, .68, .40), .1), light((44, -130, 150), 6, 460, COLD, .4, True), light((374, -262, 106), .5, 120, (1, .55, .2), .1)]
+GAME_LIGHTS = [light((478, -122, 106), 13, 700, WARM, .4, True, flicker=.12), light((580, -214, 40), 8, 520, FIRE, .5, True, flicker=.35), light((242, 150, 198), 13, 640, WARM, .3, flicker=.10),
+               light((300, 60, 172), 5, 360, (1, .76, .52), .1), light((150, 108, 206), 6.5, 380, (1, .76, .54), .1), light((590, 70, 172), 6.5, 360, (1, .70, .44), .1), light((430, 185, 150), 4, 260, (1, .72, .48), .1), light((44, -130, 150), 6, 460, COLD, .4, True), light((374, -262, 106), .5, 120, (1, .55, .2), .1)]
 STAGE = {'on': True, 'origin': [0, 680000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0},
          'player': [213, 116], 'spots': [{'at': [163, 17]}, {'at': [216, 220]}, {'at': [92, 78]}, {'at': [112, -52]}, {'at': [124, 219]}, {'at': [290, 40]}, {'at': [296, 200]}, {'at': [190, -52]}],
-         'shots': [{'from': [30, -262, 150], 'look': [500, 120, 134], 'fov': 68}, {'from': [360, 30, 142], 'look': [600, -170, 102], 'fov': 56}, {'from': [462, 30, 150], 'look': [160, 110, 150], 'fov': 64}, {'from': [694, 26, 150], 'look': [200, 50, 132], 'fov': 62}],
+         'shots': [{'from': [30, -262, 150], 'look': [500, 82, 134], 'fov': 68}, {'from': [360, 30, 142], 'look': [600, -170, 102], 'fov': 56}, {'from': [416, 14, 150], 'look': [140, 100, 150], 'fov': 64}, {'from': [690, -16, 152], 'look': [200, 44, 132], 'fov': 62}],
          'trees': {'seed': 11, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1204, 1634, 1204]], 'clear': []}, 'dry': [[-200, -304, -20, 850, 304, 520]], 'sound': {'wind': .35}}
 EXTRA = [((425, 95), 180, None)]
-SHOTS = {'near_range': ((560, -110, 130), (680, -190, 92), 62, .3), 'near_table': ((400, -60, 128), (490, -130, 76), 62, .2), 'near_dresser': ((350, -140, 142), (346, -285, 128), 62, .5), 'near_sink': ((150, -100, 142), (10, -130, 104), 60, .8), 'near_coats': ((170, 130, 130), (156, 285, 100), 66, .5), 'near_door': ((250, 90, 140), (0, 150, 105), 60, .6),
-         'near_stair': ((330, 160, 140), (480, 240, 120), 56, .8), 'near_photos': ((580, 60, 160), (582, 195, 160), 62, .7), 'near_back': ((560, 60, 140), (720, 60, 130), 62, .7), 'near_hatch': ((190, -60, 120), (262, -130, 0), 56, .7), 'ceil': ((200, 0, 120), (560, -120, 245), 66, .7), 'near_radio': ((360, -205, 118), (366, -270, 100), 50, .2), 'near_boots': ((180, 180, 80), (185, 270, 10), 60, .7)}
+SHOTS = {'near_range': ((560, -110, 130), (680, -190, 92), 62, .3), 'near_table': ((400, -60, 128), (490, -130, 76), 62, .2), 'near_dresser': ((350, -140, 142), (346, -285, 128), 62, .5), 'near_sink': ((150, -100, 142), (10, -130, 104), 60, .8), 'near_coats': ((120, 110, 152), (200, 282, 142), 62, .6), 'near_door': ((250, 90, 140), (0, 150, 105), 60, .6),
+         'near_stair': ((330, 160, 140), (480, 240, 120), 56, .8), 'near_photos': ((580, 60, 160), (582, 195, 160), 62, .7), 'near_back': ((560, 60, 140), (720, 60, 130), 62, .7), 'near_hatch': ((190, -60, 120), (262, -130, 0), 56, .7), 'ceil': ((200, 0, 120), (560, -120, 245), 66, .7), 'near_radio': ((360, -205, 118), (366, -270, 100), 50, .2), 'near_fire': ((590, -190, 95), (650, -217, 56), 50, .2), 'near_boots': ((180, 180, 80), (185, 270, 10), 60, .7)}
 run(globals())

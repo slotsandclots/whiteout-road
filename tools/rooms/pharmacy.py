@@ -41,15 +41,15 @@ def flat(m, g, at, yaw, roll=0):
     """A good that has fallen on its back (or, with roll 90, on its side)."""
     with put(m, (at[0], at[1], at[2] + g.d / 2 + .08), (0, -90, yaw)), put(m, (0, 0, -g.h / 2)): g.make(m)
 
-def fill(m, r, x0, x1, depth, z, goods, full=1.0, s=-1, room=30, mess=1.0, run=(2, 4), back=0):
-    """Rows of goods on a shelf that looks to s*y and is depth deep, x0 to x1. full: how much of it is still there. back: they have slid that far from the edge."""
+def fill(m, r, x0, x1, depth, z, goods, full=1.0, s=-1, room=30, mess=1.0, run=(2, 4), back=0, rows=3):
+    """Rows of goods on a shelf that looks to s*y and is depth deep, x0 to x1. full: how much of it is still there. back: they have slid that far from the edge. rows: how many stand behind one another when nothing is missing."""
     x = x0 + 1.5; goods = [g for g in goods if g.h < room - 2]
     while goods:
         g = r.choice(goods); n = r.randint(*run)
         for _ in range(n):
             if x + g.w > x1 - 1: break
             deep = max(1, int((depth - 4) / (g.d + .4))); keep = deep if r.random() < full ** .7 else 0; keep = min(keep, max(0, round(deep * min(1, full + r.uniform(-.4, .3)))))
-            for k in range(deep - keep, deep) if mess else range(min(deep, 3)):       # people take from the front
+            for k in range(deep - keep, deep) if mess else range(min(deep, rows)):       # people take from the front
                 y = s * (depth - 2.2 - g.d / 2 - back - k * (g.d + .4)) + r.uniform(-.5, .5) * mess
                 if mess and r.random() < .05 * mess and g.w > g.d * 1.3 and g.h < 1.4 * g.w: continue
                 with put(m, (x + g.w / 2 + r.uniform(-.25, .25) * mess, y, z + .06), (0, 0, 90 * s + r.gauss(0, 5) * mess)): g.make(m)
@@ -171,7 +171,7 @@ COUGH, REST, AID, WASH = ('cough', 'cold', 'night', 'child', 'lozenge', 'lab3', 
 LAMPS = [(3, 2), (3, 8), (8, 2), (8, 5), (8, 8), (13, 3), (13, 8)]      # tiles taken by lamps, each two long
 def shell():
     m = Model('Pharm_Shell'); wa, lo = (.50, .52, .44), (.24, .33, .27)
-    m.sheet(lambda u, v: (u * L, lin(-W, W, v), 0), 10, 7, 'Shoptile', (.80, .79, .74), size=(L, 2 * W), smooth=False); m.box((-T, DOOR[0], -4), (1, DOOR[1], -.1), 'Concrete', (.8, .8, .8), 0)
+    m.sheet(lambda u, v: (u * L, lin(-W, W, v), 0), 10, 7, 'Shoptile', (.80, .79, .74), size=(L, 2 * W), smooth=False); m.box((-T, DOOR[0], -4), (1, DOOR[1], -.1), 'Plain', (.8, .8, .8), 0)
     band = [(0, 100, 'Paint', lo), (100, 999, 'Paint', wa)]; wall(m, 0, -T, 0, -W - T, W + T, H + 40, [(*DOOR, 0, 212), WIN], 'Paint', bands=band); wall(m, 0, L, L + T, -W - T, W + T, H + 40, [(*STEEL, 0, 210)], 'Paint', bands=band)
     for y0, y1 in ((-W - T, -W), (W, W + T)): wall(m, 1, y0, y1, 0, L, H + 40, [], 'Paint', bands=band)
     for a, b, x, s in ((-W, DOOR[0] - 5, 0, 1), (DOOR[1] + 5, W, 0, 1), (-W, STEEL[0] - 8, L, -1), (STEEL[1] + 8, W, L, -1)): p = sorted((x, x + 1.4 * s)); m.box((p[0], a, 0), (p[1], b, 11), 'Plain', DARK, .4); p = sorted((x, x + 1.1 * s)); m.box((p[0], a, 98.5), (p[1], b, 101.5), 'Wood', (.7, .7, .7), .3, along=1)
@@ -196,7 +196,7 @@ def street():
     """The houses over the road, dark, only there so that the window does not look into nothing."""
     m = Model('Pharm_Street'); r = random.Random(3); y = -1150
     while y < 1150:
-        w, h = r.uniform(260, 420), r.uniform(420, 680); t = r.choice(((.16, .10, .08), (.14, .14, .13), (.12, .13, .15), (.18, .15, .11))); m.box((-1250, y, -10), (-1000, y + w, h), 'Brick', t, 0); m.box((-1006, y - 2, h), (-994, y + w + 2, h + 16), 'Plain', tuple(.5 * c for c in t), 1); m.sheet(lambda u, v: (-990 - 200 * v, y - 4 + u * (w + 8), h + 16 + 11 * math.sin(math.pi * min(1, .3 + v)) + 2 * math.sin(9 * u)), 12, 3, 'Snow', size=(w, 200))
+        w, h = r.uniform(260, 420), r.uniform(420, 680); t = r.choice(((.16, .10, .08), (.14, .14, .13), (.12, .13, .15), (.18, .15, .11))); m.box((-1250, y, -10), (-1000, y + w, h), 'Plain', t, 0); m.box((-1006, y - 2, h), (-994, y + w + 2, h + 16), 'Plain', tuple(.5 * c for c in t), 1); m.sheet(lambda u, v: (-990 - 200 * v, y - 4 + u * (w + 8), h + 16 + 11 * math.sin(math.pi * min(1, .3 + v)) + 2 * math.sin(9 * u)), 12, 3, 'Snow', size=(w, 200))
         for z in np.arange(260, h - 120, 170):
             for i in range(int(w // 120)): q = y + 40 + i * (w - 60) / max(1, w // 120); m.box((-1001, q, z), (-998, q + 56, z + 100), 'Plain', (.015, .02, .03), 0); m.box((-1002, q - 4, z - 6), (-994, q + 60, z), 'Plain', (.3, .3, .3), .5)
         m.box((-1002, y + 24, 30), (-997, y + w - 24, 190), 'Plain', (.012, .016, .024), 0); m.box((-1004, y + 14, 196), (-990, y + w - 14, 232), 'Enamel', tuple(1.6 * c for c in t), 1); y += w + 2
@@ -278,9 +278,10 @@ def steel():
     """The dispensary: a steel door in a steel frame, shut. Hinges on the left; a crowbar has been at the lock on the right and has only bent the lip."""
     m = Model('Pharm_Steel'); a, b = STEEL; t = (.27, .30, .32); r = random.Random(5)
     for y0, y1, z0, z1 in ((a - 7, a + 1.5, 0, 217), (b - 1.5, b + 7, 0, 217), (a - 7, b + 7, 208.5, 217)): m.box((L - 3, y0, z0), (L + 9, y1, z1), 'Enamel', (.22, .24, .25), .7)
+    dents = ((b - 30, 71, 4.2, 1.5), (b - 24, 90, 2.4, 1.1), (b - 37, 104, 3.2, 1.0), (b - 48, 58, 5, 1.2), (b - 20, 122, 2.2, .8))       # blows with the round end of something
     def leaf(u, v):       # a sheet that stands a little off where it was levered
-        y, z = lin(a + 2, b - 2, u), lin(.8, 208, v); e = math.exp(-((z - 104) / 15) ** 2) * max(0, (u - .80) / .20) ** 2; k = math.exp(-((z - 73) / 9) ** 2) * max(0, (u - .86) / .14) ** 2; d = 1.5 * math.exp(-((y - b + 36) / 11) ** 2 - ((z - 66) / 14) ** 2); return (L + 1.2 - 3.4 * e - 2.0 * k + d, y - 1.6 * e, z)
-    m.sheet(leaf, 40, 70, 'Enamel', t, size=(96, 207)); m.box((L + 3.5, a + 1, .5), (L + 8, b - 1, 209), 'Steel', (.2, .2, .2), .2)
+        y, z = lin(a + 2, b - 2, u), lin(.8, 208, v); e = math.exp(-((z - 104) / 15) ** 2) * max(0, (u - .80) / .20) ** 2; k = math.exp(-((z - 73) / 9) ** 2) * max(0, (u - .86) / .14) ** 2; d = min(1.8, sum(h * math.exp(-(math.hypot(y - p, z - q) / w) ** 2.4) for p, q, w, h in dents)); return (L + 1.2 - 3.4 * e - 2.0 * k + d, y - 1.6 * e, z)
+    m.sheet(leaf, 74, 130, 'Enamel', t, size=(330, 712)); m.box((L + 3.5, a + 1, .5), (L + 8, b - 1, 209), 'Steel', (.2, .2, .2), .2)
     m.box((L - 2, a - 1, -3), (L + 12, b + 1, .7), 'Steel', (.4, .4, .4), .3)
     for z in (24, 104, 184): m.tube([(L - .6, a + 1.6, z - 6), (L - .6, a + 1.6, z + 6)], 1.5, 'Steel', (.55, .55, .55), 10); m.box((L - .5, a + 2, z - 5.5), (L + 1.4, a + 8, z + 5.5), 'Steel', (.5, .5, .5), .2)
     m.box((L - .2, a + 7, 4), (L + 1.3, b - 8, 34), 'Steel', (.52, .52, .50), .2); [m.ball((L - .3, y, z), (.4, .8, .8), 'Chrome', seg=8, rings=4) for y in (a + 10, b - 11) for z in (7, 31)]
@@ -289,10 +290,13 @@ def steel():
     with put(m, (L - 1.2, y, 111), (0, -90, 0)): m.lathe([[2.4, 0], [2.4, .8], [2.0, 1.4], [.1, 1.4]], 'Chrome', seg=16, cap=False)
     m.box((L - 2.9, y - .3, 109.6), (L - 2.4, y + .3, 112.4), 'Plain', DARK, 0); m.box((L - 2.8, y - 5, 124), (L + 1.2, y + 5, 142), 'Plain', (.05, .055, .06), .8)
     [m.box((L - 3.5, y - 3.4 + 2.5 * (i % 3), 126 + 3.2 * (i // 3)), (L - 2.7, y - 1.6 + 2.5 * (i % 3), 128.2 + 3.2 * (i // 3)), 'Plain', (.32, .32, .30), .2) for i in range(12)]; m.box((L - 3.1, y - 3, 139.6), (L - 2.7, y - 1.6, 140.6), 'PharmLed', bevel=0)
-    for _ in range(64):       # bright scratches, most of them round the lock
-        q, z = b - 3 - abs(r.gauss(0, 12)), r.gauss(98, 21); l = r.uniform(2, 13); w = r.choice((.1, .12, .16, .28)); g = r.gauss(.1, .5) + (1.2 if r.random() < .3 else 0); P = []
-        for k in range(5): y_, z_ = q - l * k / 4 * math.cos(g), z + l * k / 4 * math.sin(g) + .3 * math.sin(k * 2); P.append((leaf(min(1, max(0, (y_ - a - 2) / 96)), (z_ - .8) / 207.2)[0] - .05, y_, z_))
-        m.tube(P, [w * .3, w, w, w, w * .2], 'Chrome', (1, 1, 1), 4)
+    # where the bar slipped: short straight gouges in groups of two or three, each group in the direction of one try; a dark groove with a bright lip
+    skin = lambda y_, z_: leaf(min(1, max(0, (y_ - a - 2) / 96)), (z_ - .8) / 207.2)[0]
+    def gouge(y_, z_, l, g, w):
+        c, s_ = math.cos(math.radians(g)), math.sin(math.radians(g)); q = lambda t, o, k: (skin(y_ - l * t * c, z_ + l * t * s_) - k, y_ - l * t * c - o * s_, z_ + l * t * s_ - o * c)
+        for o, h, k, ma, ti in ((0, w, .13, 'Plain', (.045, .045, .05)), (w * .75, w * .42, .18, 'Steel', (1, 1, 1))): m.add([q(0, o - h * .6, k), q(0, o + h * .6, k), q(.7, o + h, k), q(1, o, k), q(.7, o - h, k)], [[0, 1, 2, 3, 4]], ma, ti)
+    for y_, z_, g, n in ((b - 15.6, 108, 9, 3), (b - 15.8, 100, -16, 3), (b - 17, 89, 6, 2), (b - 3.6, 79, 8, 3), (b - 4, 73, -18, 3), (b - 5, 66, 14, 2), (b - 3.4, 121, 20, 2), (b - 20, 80, 36, 2), (b - 9, 60, -8, 2)):
+        for k in range(n): gouge(y_ - r.uniform(0, .8), z_ - 1.1 * k + r.uniform(-.2, .2), r.uniform(2.4, 6.5), g + r.uniform(-4, 4), r.uniform(.17, .32))
     for z, l in ((103, 9), (74, 6), (118, 4)): m.ball((L - 2.9, b + .2, z), (.55, 1.5, l * .5), 'Steel', (.75, .75, .75), 10, 8)
     m.card(facing(-1, a + 26, a + 70, L - .2, 142, 171), 'Pharm', SPOT['staff']); m.box((L + .1, a + 25.4, 141.4), (L + 1.4, a + 70.6, 171.6), 'Plain', (.5, .5, .46), .1)
     return m
@@ -387,8 +391,8 @@ def pressure():
     """The chair that takes your blood pressure. Zero is the middle of its back on the floor, it looks to -y."""
     m = Model('Pharm_Pressure'); c, b = (.42, .45, .47), (.03, .09, .20)
     m.box((-52, -70, 0), (30, -6, 7), 'Plain', (.05, .055, .06), 1); m.box((-46, -58, 7), (22, -8, 38), 'Enamel', c, 2.5, 3)
-    m.sheet(lambda u, v: (lin(-46, 20, u), lin(-62, -14, v), 44 + 3.2 * (min(1, 8 * u, 8 * (1 - u)) * min(1, 6 * v, 6 * (1 - v))) ** .5 - 1.8 * math.exp(-((u - .5) / .25) ** 2 - ((v - .45) / .3) ** 2)), 16, 14, 'Vinyl', (.12, .30, .60), size=(66, 48)); m.box((-46, -62, 38), (20, -12, 44.4), 'Plain', b, 1.4)
-    with put(m, (0, -12, 44), (-7, 0, 0)): m.box((-42, -2, 8), (16, 5, 56), 'Enamel', c, 2.2, 3); m.sheet(lambda u, v: (lin(-39, 13, u), -2.4 - 3 * (min(1, 7 * u, 7 * (1 - u)) * min(1, 6 * v, 6 * (1 - v))) ** .5, lin(11, 53, v)), 12, 10, 'Vinyl', (.12, .30, .60), size=(52, 42))
+    m.sheet(lambda u, v: (lin(-46, 20, u), lin(-62, -14, v), 44 + 3.2 * (min(1, 8 * u, 8 * (1 - u)) * min(1, 6 * v, 6 * (1 - v))) ** .5 - 1.8 * math.exp(-((u - .5) / .25) ** 2 - ((v - .45) / .3) ** 2)), 16, 14, 'Plain', (.035, .075, .12), size=(66, 48)); m.box((-46, -62, 38), (20, -12, 44.4), 'Plain', b, 1.4)
+    with put(m, (0, -12, 44), (-7, 0, 0)): m.box((-42, -2, 8), (16, 5, 56), 'Enamel', c, 2.2, 3); m.sheet(lambda u, v: (lin(-39, 13, u), -2.4 - 3 * (min(1, 7 * u, 7 * (1 - u)) * min(1, 6 * v, 6 * (1 - v))) ** .5, lin(11, 53, v)), 12, 10, 'Plain', (.035, .075, .12), size=(52, 42))
     m.box((24, -66, 0), (56, -4, 72), 'Enamel', c, 2.5, 3); m.box((22, -62, 72), (58, -4, 76), 'Plain', (.05, .055, .06), 1.2)
     with put(m, (39, -44, 86), (90, 0, 0)): m.lathe([[8.2, -13], [11, -13], [11.6, -11], [11.6, 11], [11, 13], [8.2, 13], [8.2, -13]], 'Plain', (.50, .52, .53), 24, cap=False); m.lathe([[8.1, -12], [7.6, 0], [8.1, 12]], 'Wool', (.05, .06, .08), 20, cap=False)
     m.box((27, -20, 76), (56, -4, 128), 'Enamel', c, 2, 3); m.card(side(-1, 28.5, 54.5, -20.4, 98, 124), 'Pharm', SPOT['bp']); m.tube(curve([(50, -34, 82), (54, -24, 80), (52, -19, 86)], 4), .8, 'Plain', DARK, 6); m.tube(curve([(40, -3, 20), (60, -2, 3), (76, -2, 1), (82, -1, 24)], 6), .5, 'Plain', DARK, 6)
@@ -424,7 +428,7 @@ def small():
     m = Model('Pharm_Torch'); b = (.35, .27, .02)       # left burning on the floor
     with put(m, (0, 0, 2.7), (0, 90, 0)): m.lathe([[.1, -11], [1.9, -11], [2.0, -10], [2.0, 5], [2.7, 8], [2.9, 9.5], [2.9, 11], [2.5, 11.1], [2.4, 10.4]], 'Plain', b, 18, cap=False); m.lathe([[2.42, 10.5], [.1, 10.5]], 'PharmTorch', seg=16, cap=False); [m.lathe([[2.06, z], [2.12, z + .3], [2.06, z + .6]], 'Plain', DARK, 14, cap=False) for z in (-8, -6.5, -5, -3.5)]
     m = Model('Pharm_Mitten')         # a small red one
-    m.sheet(lambda u, v: ((-7 + 15 * v), (3.3 + .9 * math.sin(math.pi * v)) * math.cos(2 * math.pi * u) * (1 if v < .85 else (1 - ((v - .85) / .15) ** 2 * .9)), 1.7 + 1.5 * math.sin(2 * math.pi * u) * (1 if v < .85 else (1 - ((v - .85) / .15) ** 2 * .9))), 18, 14, 'Knit', (.42, .03, .025), size=(22, 15)); m.tube([(0, 2.6, 1.6), (2.6, 5.2, 1.5), (5, 5.8, 1.4)], [1.3, 1.25, .5], 'Knit', (.42, .03, .025), 10); m.tube([(-7, 3.4 * math.cos(t), 1.7 + 1.6 * math.sin(t)) for t in np.linspace(0, 6.283, 13)[:-1]], .6, 'Knit', (.6, .57, .5), 6, closed=True)
+    m.sheet(lambda u, v: ((-7 + 15 * v), (3.3 + .9 * math.sin(math.pi * v)) * math.cos(2 * math.pi * u) * (1 if v < .85 else (1 - ((v - .85) / .15) ** 2 * .9)), 1.7 + 1.5 * math.sin(2 * math.pi * u) * (1 if v < .85 else (1 - ((v - .85) / .15) ** 2 * .9))), 18, 14, 'Wool', (.24, .02, .018), size=(22, 15)); m.tube([(0, 2.6, 1.6), (2.6, 5.2, 1.5), (5, 5.8, 1.4)], [1.3, 1.25, .5], 'Wool', (.24, .02, .018), 10); m.tube([(-7, 3.4 * math.cos(t), 1.7 + 1.6 * math.sin(t)) for t in np.linspace(0, 6.283, 13)[:-1]], .6, 'Wool', (.6, .57, .5), 6, closed=True)
     m = Model('Pharm_Basket'); c = (.03, .16, .10)
     for z, a, b in ((0, 19, 13), (7, 20, 14), (14, 21, 15), (21, 22, 16)): m.tube([(-a, -b, z + .6), (a, -b, z + .6), (a, b, z + .6), (-a, b, z + .6)], .6 if z < 21 else 1.1, 'Plain', c, 6, closed=True)
     for i in range(12): e = lin(-1, 1, i / 11); m.box((e * 19 - .4, -13.4, 0), (e * 19 + .4, 13.4, .7), 'Plain', c, 0); [m.tube([(e * 19, s * 13, .6), (e * 22, s * 16, 21)], .4, 'Plain', c, 4) for s in (-1, 1)]
@@ -463,7 +467,7 @@ def build():
     shell(); street(); door(); window(); grille(); cross(); steel(); counter(); backshelf(); shelves(); cards(); pressure(); small(); window_stock(); blown('Pharm_Blown', *DOOR, 170)
     X = L / 17; D = 2 * W / 12; holes = {(i + k, j) for i, j in LAMPS for k in (0, 1)}; ceiling('Pharm_Ceiling', L, W, H, holes, {(6, 4), (11, 6)}, {(5, 4), (6, 3), (11, 7), (12, 6)}, dirt=.85); troffer('Pharm_Lamp', w=2 * X, d=D); troffer('Pharm_LampHang', hang=True, w=2 * X, d=D)
     [place('Pharm_LampHang' if (i, j) == (8, 5) else 'Pharm_Lamp', ((i + 1) * X, -W + (j + .5) * D, H)) for i, j in LAMPS if (i, j) != (13, 8)]
-    G = goods(); drink = [G['lab4'], G['lab5'], G['lab3']]; cooler('Pharm_Cooler', drink, .35, None, 38, 3, SPOT['cat2'])
+    G = goods(); drink = [G['lab4'], G['lab5'], G['lab3']]; cooler('Pharm_Cooler', drink, .35, None, 13, 3, SPOT['cat2'])
     for i in range(8): bag(i)
     for n in ('Shell', 'Street', 'Glass', 'Frost', 'SillSnow', 'Grille', 'Counter', 'Back', 'Spill', 'Dirt', 'Shards', 'Show', 'Blown', 'Ceiling'): place('Pharm_' + n)
     place('Pharm_Steel', id='steel_door'); place('Pharm_Door', (-8, DOOR[0] + 4, 0), 104, id='front_door'); place('Pharm_Cross', (-76, 214, 178), id='green_cross')
@@ -480,14 +484,14 @@ def build():
     s = Model('Pharm_Hours'); s.card(facing(1, -14, 14, 0, 0, 37), 'Pharm', SPOT['hours']); place('Pharm_Hours', (.4, -100, 124)); place('Pharm_Poster', (L - .7, -127, 112))
 
 WARM, COLD, GREENL = (1, .66, .36), (.42, .60, 1), (.16, 1, .42)
-GAME_LIGHTS = [light([438, 318, 246], 62, 900, WARM, .5, True, to=[285, -70, 60], cone=46),                              # the battery lamp over the cards: the faces
+GAME_LIGHTS = [light([438, 318, 246], 62, 900, WARM, .5, True, to=[310, 20, 60], cone=52),                              # the battery lamp over the cards: the faces
                light([-96, 190, 196], 34, 900, GREENL, .8, True, flicker=.35, phase=2, stutter=7),                        # the cross, through grille and window
-               light([850, -199, 4], 15, 420, (1, .80, .52), .6, True, to=[1000, -212, 84], cone=36),                    # the torch in front of the steel door
-               light([940, -212, 120], 2.2, 260, (1, .78, .50), .1), light([395, -150, 185], 5, 420, (1, .74, .50), .1), # what bounces off the door; the group
-               light([-150, -190, 230], 26, 900, COLD, .6, False, to=[240, -170, 0], cone=40), light([640, 60, 262], 2.6, 620, COLD, .1), light([900, 120, 200], 2.4, 380, (.55, .70, 1), .1)]
-STAGE = {'on': True, 'origin': [0, 640000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [300, -105],
-         'spots': [{'at': p} for p in ([335, -200], [240, 15], [330, 95], [250, 85], [200, -110], [140, -10], [410, -130], [160, 70])],
-         'shots': [{'from': [22, -290, 150], 'look': [560, 56, 134], 'fov': 68}, {'from': [742, -128, 146], 'look': [1000, -196, 130], 'fov': 54}, {'from': [545, -235, 150], 'look': [205, -26, 142], 'fov': 66}, {'from': [486, 250, 150], 'look': [150, -96, 144], 'fov': 64}],
+               light([850, -199, 4], 22, 460, (1, .80, .52), .6, True, to=[1000, -212, 96], cone=42),                    # the torch in front of the steel door
+               light([915, -212, 128], 4.5, 320, (1, .78, .50), .1), light([395, -130, 188], 7.5, 480, (1, .74, .50), .1), light([130, 190, 180], 4, 400, (.80, .88, .80), .1), # what bounces off the door; the group
+               light([-150, -190, 230], 26, 900, COLD, .6, False, to=[240, -170, 0], cone=40), light([690, 40, 235], 7, 620, (.52, .68, 1), .1), light([905, 120, 205], 6, 420, (.60, .74, 1), .1)]
+STAGE = {'on': True, 'origin': [0, 640000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [350, 118],
+         'spots': [{'at': p} for p in ([295, -64], [374, 226], [436, 11], [254, 85], [279, 191], [180, -10], [165, 150], [210, -150])],
+         'shots': [{'from': [18, -314, 150], 'look': [560, 46, 136], 'fov': 68}, {'from': [742, -128, 146], 'look': [1000, -196, 130], 'fov': 54}, {'from': [440, -228, 150], 'look': [332, 52, 142], 'fov': 66}, {'from': [60, 250, 150], 'look': [530, 0, 142], 'fov': 64}],
          'trees': {'seed': 21, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-1300, -1200, 1900, 1240]], 'clear': []}, 'dry': [[-T, -W - T, -20, L + 150, W + T, 340]], 'sound': {'wind': .35}}
 EXTRA = [((600, -185), 180, None)]
 SHOTS = {'near_grille': ((230, 60, 140), (-20, 110, 146), 62, .8), 'near_counter': ((716, 60, 146), (840, 90, 124), 62, 1.0), 'near_lock': ((932, -195, 116), (1000, -176, 100), 52, .4), 'near_spill': ((520, -250, 120), (630, -80, 40), 64, .8), 'near_bags': ((880, 60, 140), (985, 80, 122), 58, 1.2), 'near_cards': ((330, 200, 140), (404, 320, 96), 66, .8), 'near_chair': ((190, 190, 130), (150, 320, 66), 62, 1.0),

@@ -20,7 +20,7 @@ def paint(folder):
     def field(w, h, cell): return np.asarray(Image.fromarray((r.random((max(3, h // cell), max(3, w // cell))) * 255).astype(np.uint8)).resize((w, h), 3)) / 255.0
     def page(k, c): a, b, e, f = BOX[k]; p = Image.new('RGB', (e - a, f - b), c); return p, ImageDraw.Draw(p), e - a, f - b
     def put(k, p, age=.2, blur=.5, alpha=None):
-        w, h = p.size; q = np.asarray(p.filter(ImageFilter.GaussianBlur(blur))).astype(float); q *= 1 - (age * field(w, h, 46))[..., None] * np.array([.7, 1.0, 1.4]); q += r.normal(0, 3, (h, w, 1))
+        w, h = p.size; q = np.asarray(p.filter(ImageFilter.GaussianBlur(blur))).astype(float); q *= 1 - (age * field(w, h, 46))[..., None] * np.array([.7, 1.0, 1.4]); q += 0
         a = np.ones((h, w)) if alpha is None else alpha; im.paste(Image.fromarray(np.dstack([np.clip(q, 0, 255), 255 * (a > .5)]).astype(np.uint8), 'RGBA'), BOX[k][:2])
     def mid(d, w, y, t, f, c): d.text(((w - d.textlength(t, f)) / 2, y), t, c, f)
     def fit(k, s, t, w):

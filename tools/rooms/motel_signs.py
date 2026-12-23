@@ -10,7 +10,7 @@ S = 2048
 def font(n, s):
     own = {'script': 'freefont/FreeSerifBoldItalic.ttf', 'round': 'crosextra/Carlito-Bold.ttf', 'pen': 'crosextra/Caladea-Italic.ttf', 'type': 'freefont/FreeMonoBold.ttf'}
     return ImageFont.truetype('/usr/share/fonts/truetype/' + own[n], s) if n in own else F_(n, s)
-BOX = {'book': (0, 0, 1000, 660), 'plan': (1004, 0, 1504, 380), 'calendar': (1508, 0, 1848, 460), 'face': (1004, 384, 1404, 784), 'tag': (1852, 0, 2044, 240), 'ring': (1408, 464, 1688, 624), 'private': (1408, 628, 1688, 708), 'rates': (1692, 464, 2044, 864), 'back': (0, 664, 500, 1024), 'back2': (504, 664, 1000, 1024),
+BOX = {'book': (0, 0, 1000, 660), 'plan': (1004, 0, 1504, 380), 'calendar': (1508, 0, 1848, 460), 'face': (1004, 384, 1404, 784), 'tag': (1852, 0, 2044, 240), 'ring': (1408, 464, 1688, 624), 'private': (1408, 628, 1688, 708), 'rates': (1692, 464, 2044, 864), 'back': (0, 664, 500, 1024), 'back2': (504, 664, 1000, 1024), 'back3': (600, 1372, 822, 1532),
        'tileA': (1004, 788, 1304, 1088), 'tileB': (1308, 788, 1608, 1088), 'tileC': (1612, 868, 1912, 1168), 'dirtA': (0, 1536, 512, 2048), 'dirtB': (516, 1536, 1028, 2048), 'office': (1032, 1880, 1544, 2044), 'news': (1032, 1500, 1392, 1876), 'mag1': (1396, 1500, 1636, 1820), 'mag2': (1640, 1500, 1880, 1820), 'card': (1548, 1824, 1808, 1984), 'phone': (1884, 1500, 2044, 1700), 'slip': (1884, 1704, 2044, 1924)}
 BOX.update({'city%d' % i: (1408 + 0, 712 + 0, 1688, 784) if i == 0 else (1004 + (i - 1) * 226, 1092, 1004 + (i - 1) * 226 + 222, 1152) for i in range(3)})
 BOX.update({'city3': (1916, 868, 2044, 908), 'city4': (1916, 912, 2044, 952)})
@@ -26,7 +26,7 @@ def paint(folder):
     def page(k, c): a, b, e, f = BOX[k]; p = Image.new('RGB', (e - a, f - b), c); return p, ImageDraw.Draw(p)
     def put(k, p, age=.18, blur=.5, edge=.25):
         a, b, e, f = BOX[k]; w, h = p.size; n = np.asarray(Image.fromarray((r.random((max(3, h // 50), max(3, w // 50))) * 255).astype(np.uint8)).resize((w, h), 3)) / 255.; q = np.asarray(p.filter(ImageFilter.GaussianBlur(blur))).astype(float)
-        y, x = np.mgrid[0:h, 0:w]; e = np.exp(-np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)) / 14.); q *= 1 - (age * n + edge * e)[..., None] * np.array([.7, 1., 1.5]); q += r.normal(0, 3, (h, w, 1)); im.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)), BOX[k][:2])
+        y, x = np.mgrid[0:h, 0:w]; e = np.exp(-np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)) / 14.); q *= 1 - (age * n + edge * e)[..., None] * np.array([.7, 1., 1.5]); q += np.round(r.normal(0, .8, (h, w, 1))); im.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)), BOX[k][:2])
     def mid(d, w, y, t, f, c, x0=0): d.text((x0 + (w - d.textlength(t, f)) / 2, y), t, c, f)
     # the guest book: everybody came in, nobody went out, two lines are left
     p, d = page('book', (222, 212, 184)); f = font('sans', 20)
@@ -59,8 +59,11 @@ def paint(folder):
     for j, (a, b) in enumerate((('Single', '38.'), ('Double', '46.'), ('Weekly', 'ask'), ('Ice', 'free'), ('Extra towel', 'free'))): y = 110 + j * 44; d.text((32, y), a, (212, 200, 162), font('serif', 30)); d.text((318 - d.textlength(b, font('serif', 30)), y), b, (212, 200, 162), font('serif', 30))
     mid(d, 352, 340, 'check out by eleven', font('script', 28), (212, 200, 162)); put('rates', p, .3)
     # the backs of the pictures
-    for k, t, q in (('back', 'the lake, 1961', (-1, 1)), ('back2', 'all of us, first winter', (1, -1))):
-        p, d = page(k, (132, 98, 62)); w, h = p.size; d.rectangle((14, 14, w - 15, h - 15), outline=(150, 118, 80), width=12); [d.line((int(r.integers(20, w)), int(r.integers(20, h)), int(r.integers(20, w)), int(r.integers(20, h))), (120, 88, 56), 2) for _ in range(6)]; d.text((60, h - 96), t, (52, 44, 44), font('pen', 40)); d.rectangle((w - 170, 40, w - 50, 100), (206, 192, 158)); d.text((w - 158, 54), 'FRAMED', INK, font('type', 24)); put(k, p, .4)
+    for k, t, q in (('back', 'the lake, 1961', (-1, 1)), ('back2', 'all of us, first winter', (1, -1)), ('back3', 'road, before', (1, -1))):
+        p = Image.new('RGB', (496, 360)); d = ImageDraw.Draw(p); w, h = p.size; z = 42; d.rectangle((0, 0, w, h), (206, 180, 132)); d.rectangle((z, z, w - z, h - z), (170, 134, 90)); [d.line(q_, (92, 66, 42), 4) for q_ in ((0, 0, z, z), (w, 0, w - z, z), (0, h, z, h - z), (w, h, w - z, h - z))]; d.rectangle((z, z, w - z, h - z), outline=(104, 76, 48), width=3)       # raw stretcher, brown paper glued on
+        [d.line((int(r.integers(60, w - 60)), int(r.integers(60, h - 60)), int(r.integers(60, w - 60)), int(r.integers(60, h - 60))), (146, 112, 74), 2) for _ in range(6)]; [d.ellipse((x - 4, y - 4, x + 4, y + 4), (70, 60, 52)) for x in range(24, w, 60) for y in (21, h - 21)]
+        a = q[0]; X = (lambda x: x) if a > 0 else (lambda x: w - x); d.polygon([(X(z), z), (X(z + 118), z), (X(z + 84), z + 30), (X(z + 62), z + 24), (X(z + 34), z + 66), (X(z), z + 92)], (52, 44, 38)); d.polygon([(X(z + 118), z), (X(z + 84), z + 30), (X(z + 112), z + 44)], (214, 190, 146))       # a corner has torn
+        d.text((66, h - 108), t, (44, 36, 40), font('pen', 44)); x = w - 190 if a > 0 else 70; d.rectangle((x, 62, x + 120, 122), (222, 210, 178)); d.text((x + 12, 76), 'FRAMED', INK, font('type', 24)); put(k, p.resize((BOX[k][2] - BOX[k][0], BOX[k][3] - BOX[k][1]), 1), .22)
     # ceiling tiles that got wet
     base = np.asarray(Image.open(folder + '/T_Acoustic_D.png').convert('RGB').resize((300, 300), 1)).astype(float)
     for k, sd, cx, cy, q in (('tileA', 5, .35, .4, .30), ('tileB', 6, .9, .7, .52), ('tileC', 7, .5, .55, .40)):
@@ -93,7 +96,7 @@ def paint(folder):
         elif i == 4: [(d.ellipse((x - 20, 120, x + 20, 164), (222, 196, 170)), d.polygon([(x - 28, 270), (x, 160), (x + 28, 270)], l), d.ellipse((x - 11, 136, x - 5, 144), INK), d.ellipse((x + 5, 136, x + 11, 144), INK)) for x in (44, 116)]
         else: [d.ellipse((30, y, 130, y + 34), (206, 150, 70), outline=k, width=3) for y in range(230, 130, -18)]; d.rectangle((66, 128, 96, 144), (236, 220, 140))
         mid(d, 160, 302, u, font('hand', 22), (230, 220, 196)); put('leaf%d' % i, p, .12)
-    im.save(folder + '/T_Motel_D.png'); return im
+    a = np.asarray(im).copy(); a[..., :3] &= 252; im = Image.fromarray(a, 'RGBA'); im.save(folder + '/T_Motel_D.png', optimize=True); return im      # 64 steps a colour: a third smaller, nobody sees it
 
 def panel(f):       # 122 cm: one sheet of printed wall panelling, grooves at uneven distances, grain upright
     x = (np.arange(N) + .5) / N * 122; g = np.array([0, 9.5, 24, 40.7, 49, 66, 81.3, 94, 112]); d = np.abs((x[:, None] - g[None] + 61) % 122 - 61).min(1); i = np.searchsorted(g, x, 'right') % 9; r = np.random.default_rng(301); tone = r.uniform(.80, 1.14, 9)[i]
@@ -106,4 +109,6 @@ def carpet(f):      # 120 cm of printed loop carpet: pointed ovals in four brown
     for lo, col in ((.18, [.21, .115, .042]), (.40, [.080, .038, .020]), (1.10, [.20, .055, .022]), (1.62, [.05, .026, .016])): c = mix(c, flat(col), step(lo - .02, lo + .02, u))
     loop = np.sin(np.arange(N) / N * 2 * np.pi * 170)[None] * np.sin(np.arange(N) / N * 2 * np.pi * 150)[:, None]; dirt = step(0, 1.5, noise(313, .3)); lint = step(1.2, 1.5, noise(314, .006))
     c = c * (.86 + .20 * loop + .16 * noise(315, .01))[..., None]; c = c * .85; c = c + (c.mean(2, keepdims=True) * np.array([1.25, .95, .72]) - c) * .30; c = mix(c, flat([.05, .040, .030]), .5 * dirt); c = mix(c, flat([.24, .20, .15]), .3 * lint); save(f, 'Motelcarpet', c, 1.6 * loop + 1.2 * noise(316, .012), .7, .95, 0, .72 + .24 * loop.clip(-1, 1))
-if __name__ == '__main__': paint(sys.argv[1]); panel(sys.argv[1]); carpet(sys.argv[1])
+def light_relief(f):      # the loops of the carpet do not need a big picture: half the size, a quarter of the megabytes
+    q = f + '/T_Motelcarpet_N.png'; Image.open(q).convert('RGB').resize((512, 512), 4).save(q)
+if __name__ == '__main__': paint(sys.argv[1]); panel(sys.argv[1]); carpet(sys.argv[1]); light_relief(sys.argv[1])

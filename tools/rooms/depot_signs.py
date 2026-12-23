@@ -21,7 +21,7 @@ def paint(folder):
     def page(k, c): a, b, e, f = BOX[k]; p = Image.new('RGB', (e - a, f - b), c); return p, ImageDraw.Draw(p)
     def put(k, p, age=.18, blur=.5, edge=.25):
         a, b, e, f = BOX[k]; w, h = p.size; n = np.asarray(Image.fromarray((r.random((max(3, h // 50), max(3, w // 50))) * 255).astype(np.uint8)).resize((w, h), 3)) / 255.; q = np.asarray(p.filter(ImageFilter.GaussianBlur(blur))).astype(float)
-        y, x = np.mgrid[0:h, 0:w]; e = np.exp(-np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)) / 14.); q *= 1 - (age * n + edge * e)[..., None] * np.array([.7, 1., 1.5]); q += r.normal(0, 3, (h, w, 1)); im.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)), BOX[k][:2])
+        y, x = np.mgrid[0:h, 0:w]; e = np.exp(-np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)) / 14.); q *= 1 - (age * n + edge * e)[..., None] * np.array([.7, 1., 1.5]); q += np.round(r.normal(0, .8, (h, w, 1))); im.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)), BOX[k][:2])
     def mid(d, w, y, t, f, c, x0=0): d.text((x0 + (w - d.textlength(t, f)) / 2, y), t, c, f)
     p, d = page('clock', (222, 214, 190))
     for m in range(60): a = m * np.pi / 30; q = 280 if m % 5 else 252; d.line([320 + q * np.sin(a), 320 - q * np.cos(a), 320 + 302 * np.sin(a), 320 - 302 * np.cos(a)], INK, 4 if m % 5 else 15)
@@ -70,7 +70,7 @@ def paint(folder):
     for i, n in enumerate(PEOPLE):
         p, d = page('tag%d' % i, (206, 188, 144)); w, h = p.size; d.ellipse((8, h / 2 - 9, 26, h / 2 + 9), (60, 50, 44)); d.text((36, 12), 'NAME', RED, font('sans', 13)); d.text((36, 26), n, BLUE if i % 3 else INK, font('pen', 32)); d.text((36, 66), 'TO', RED, font('sans', 13)); d.text((36, 78), 'home' if i != 8 else 'with Joan', BLUE if i % 3 else INK, font('pen', 28)); put('tag%d' % i, p, .3)
     for i, (t, c) in enumerate((('LAKES', (44, 92, 104)), ('COAST', (150, 92, 36)), ('CAPITOL', (110, 30, 30)), ('FAIR HAVEN', (44, 84, 56)), ('1958', (70, 58, 96)))): p, d = page('sticker%d' % i, c); d.rectangle((8, 8, 137, 137), outline=(214, 204, 172), width=4); mid(d, 146, 54, t, font('round', 32 if len(t) < 8 else 24), (214, 204, 172)); d.ellipse((58, 18, 88, 48), (214, 204, 172)); d.polygon([(30, 124), (73, 92), (116, 124)], (214, 204, 172)); put('sticker%d' % i, p, .3)
-    im.save(folder + '/T_Depot_D.png'); return im
+    a = np.asarray(im).copy(); a[..., :3] &= 252; im = Image.fromarray(a, 'RGBA'); im.save(folder + '/T_Depot_D.png', optimize=True); return im      # 64 steps a colour: a third smaller, nobody sees it
 
 def terrazzo(f):    # 200 cm: four fields of marble chips in cement, brass strips between them, polished by feet
     r = np.random.default_rng(401); im = Image.new('RGB', (N, N), (150, 142, 122)); d = ImageDraw.Draw(im); pal = [(196, 188, 168), (178, 170, 150), (120, 108, 90), (84, 92, 80), (150, 104, 78), (212, 206, 190), (62, 58, 54)]
@@ -80,5 +80,5 @@ def terrazzo(f):    # 200 cm: four fields of marble chips in cement, brass strip
             for oy in (-N, 0, N):
                 if -9 < x + ox < N + 9 and -9 < y + oy < N + 9: d.polygon([(x + ox + a, y + oy + b) for a, b in P], c)
     c = (np.asarray(im) / 255.) ** 2.2; g, i, j = grid(N, 2); c = c * np.where((i + j) % 2 == 0, 1.0, .62)[..., None]; strip = 1 - step(1.0, 1.9, g); dirt = step(0, 1.5, noise(402, .35)); wax = step(.2, 1.3, noise(403, .5)); s = scratches(404, 220); cr = (1 - step(0, .006, np.abs(noise(405, .6, rough=1.3)))) * step(.4, 1, noise(406, .4))
-    c = c * .62; c = mix(c, flat([.06, .052, .042]), .45 * dirt); c = mix(c, flat([.30, .20, .08]), strip); c = mix(c, flat([.03, .028, .024]), np.clip(.6 * np.exp(-((g - 3.2) / 1.4) ** 2) + .8 * cr, 0, 1)); save(f, 'Depotfloor', c, -.5 * s - 2 * cr, .35, np.clip(.13 + .30 * dirt + .12 * wax + .2 * s - .02 * strip, .06, 1), .9 * strip, 1)
+    c = c * .62; c = mix(c, flat([.06, .052, .042]), .45 * dirt); c = mix(c, flat([.30, .20, .08]), strip); c = mix(c, flat([.03, .028, .024]), np.clip(.6 * np.exp(-((g - 3.2) / 1.4) ** 2) + .8 * cr, 0, 1)); save(f, 'Depotfloor', c, -.5 * s - 2 * cr, .35, np.clip(.26 + .28 * dirt + .12 * wax + .2 * s - .02 * strip, .06, 1), .9 * strip, 1)
 if __name__ == '__main__': paint(sys.argv[1]); terrazzo(sys.argv[1])

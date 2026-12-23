@@ -45,6 +45,16 @@ def hand(p, x, y, t, s, c=INK, r=None, lean=3):
         x += w * r.uniform(.92, 1.06) + s * .02
     return x
 
+def grime(A, k, c, most=.62, seed=3):
+    """A trodden, dried stain: fine grains, thinner and thinner to its edge. The game cuts at one alpha, so it fades by having fewer grains, and their colour is close to the floor's."""
+    a, b, e, f = A.B[k]; n = e - a; r = np.random.default_rng(seed); G = Image.fromarray((r.random((n, n)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.7)); g = np.asarray(G).astype(float).ravel(); g = (np.argsort(np.argsort(g)) / g.size).reshape(n, n)
+    cloud = sum(w * np.asarray(Image.fromarray((r.random((q, q)) * 255).astype(np.uint8)).resize((n, n), 3)) / 255.0 for q, w in ((5, .5), (13, .3), (34, .2))); y, x = np.mgrid[0:n, 0:n] / (n / 2) - 1; d = most * np.clip(1.15 - np.hypot(x, y) * 1.2, 0, 1) ** 1.3 * np.clip(.25 + 1.5 * (cloud - .25), 0, 1.2)
+    q = np.zeros((n, n, 4), np.uint8); q[..., :3] = np.clip(np.array(c) * (1.12 - .3 * cloud[..., None]), 0, 255); q[..., 3] = 255 * np.clip((d - g) * 7 + .5, 0, 1) * (d > .01); A.im.paste(Image.fromarray(q, 'RGBA'), (a, b))
+def worn(p, r, n=900, most=9):
+    """Takes grains out of a print, so that it looks trodden off and dried."""
+    d = ImageDraw.Draw(p); w, h = p.size
+    for _ in range(n): x, y, q = r.uniform(0, w), r.uniform(0, h), r.uniform(2, most) * (1.6 if r.random() < .1 else 1); d.ellipse((x, y, x + q, y + q * r.uniform(.4, 1)), (90, 85, 75, 0))
+
 def dark(c, k=.6): return tuple(int(v * k) for v in c)
 def motif(d, kind, x, y, s, c, c2):
     """A small picture for a pack. x, y: its middle, s: half its size."""
@@ -131,7 +141,7 @@ def paint(folder):
     p, d, w, h = page('keys', (30, 31, 34)); [d.rounded_rectangle((14 + 54 * i + 12 * (j % 3), 14 + 52 * j, 60 + 54 * i + 12 * (j % 3), 60 + 52 * j), 7, (62, 63, 66)) for j in range(5) for i in range(15) if 60 + 54 * i + 12 * (j % 3) < w]; put('keys', p, .1, 0)
     p, d, w, h = page('ticket', (240, 206, 200)); mid(d, w, 20, 'NO.', font('sans', 36), RED); mid(d, w, 70, '48', font('mono', 120), INK); put('ticket', p)
     p, d, w, h = page('steps', (34, 33, 32, 0))      # one wet boot print, toes up
-    d.ellipse((90, 40, 310, 380), (30, 29, 28, 255)); d.ellipse((116, 420, 284, 630), (30, 29, 28, 255)); d.polygon([(130, 330), (270, 330), (262, 460), (138, 460)], (30, 29, 28, 255)); [d.line((70, 80 + 44 * j, 330, 96 + 44 * j), (30, 29, 28, 0), 13) for j in range(13)]; [d.ellipse((x, y, x + q, y + q), (30, 29, 28, 0)) for x, y, q in ((r.uniform(80, 300), r.uniform(50, 600), r.uniform(8, 34)) for _ in range(26))]; put('steps', p, .1, 0)
+    d.ellipse((90, 40, 310, 380), (88, 83, 73, 255)); d.ellipse((116, 420, 284, 630), (88, 83, 73, 255)); d.polygon([(130, 330), (270, 330), (262, 460), (138, 460)], (88, 83, 73, 255)); [d.line((70, 80 + 44 * j, 330, 96 + 44 * j), (30, 29, 28, 0), 13) for j in range(13)]; [d.ellipse((x, y, x + q, y + q), (30, 29, 28, 0)) for x, y, q in ((r.uniform(80, 300), r.uniform(50, 600), r.uniform(8, 34)) for _ in range(26))]; worn(p, r); put('steps', p, .1, 0)
     p, d, w, h = page('leaflet', (240, 238, 230)); d.text((16, 14), 'READ FIRST', INK, font('sans', 34)); [d.rectangle((16, 66 + 13 * j, 16 + r.randint(170, 266), 70 + 13 * j), (130, 130, 134)) for j in range(24)]; put('leaflet', p)
     p, d, w, h = page('clock', (30, 30, 30)); d.ellipse((8, 8, w - 8, h - 8), (228, 226, 214)); [d.line((w / 2 + 200 * math.sin(a), h / 2 - 200 * math.cos(a), w / 2 + 222 * math.sin(a), h / 2 - 222 * math.cos(a)), INK, 8 if i % 5 == 0 else 3) for i, a in enumerate(np.linspace(0, 2 * math.pi, 61)[:-1])]
     for i in range(1, 13): a = i * math.pi / 6; f = font('sans', 50); d.text((w / 2 + 160 * math.sin(a) - d.textlength(str(i), f) / 2, h / 2 - 160 * math.cos(a) - 28), str(i), INK, f)
@@ -139,7 +149,7 @@ def paint(folder):
     p, d, w, h = page('store', (24, 74, 52)); mid(d, w, 20, 'HOLLIN & DAUGHTER', fit(d, w - 60, 'HOLLIN & DAUGHTER', 'serif', 110), CREAM); mid(d, w, 146, 'PHARMACISTS SINCE 1951', font('light', 46), CREAM); put('store', p, .2)
     p, d, w, h = page('sale', (240, 208, 50)); mid(d, w, 24, '2 for 1', font('black', 110), RED); mid(d, w, 160, 'while they last', font('it', 44), INK); put('sale', p)
     p, d, w, h = page('pad', (240, 238, 224)); [d.line((20, 60 + 40 * j, w - 20, 60 + 40 * j), (170, 190, 210), 2) for j in range(8)]; [hand(p, 24, 24 + 40 * j, t, 40, (28, 40, 120)) for j, t in enumerate(('Whitlock x3', 'no answer', 'Tanner x5', 'no answer', 'CALL AGAIN'))]; put('pad', p)
-    q = np.zeros((840, 840, 4), np.uint8); n = np.asarray(Image.fromarray((A.r.random((26, 26)) * 255).astype(np.uint8)).resize((840, 840), 3)) / 255.0; y, x = np.mgrid[0:840, 0:840] / 420.0 - 1; q[..., :3] = (72, 66, 56); g = np.asarray(Image.fromarray((A.r.random((420, 420)) * 255).astype(np.uint8)).resize((840, 840), 0)) / 255.0; q[..., 3] = 255 * ((.55 * n + .35 - .55 * np.hypot(x, y)) > g * .95); put('grime', Image.fromarray(q, 'RGBA'), .1, 0)
+    grime(A, 'grime', (100, 93, 80), .66)
     p, d, w, h = page('blank', (230, 228, 220)); put('blank', p, .1, 0)
     A.im.save(folder + '/T_Pharm_D.png'); return A.im
 if __name__ == '__main__': paint(sys.argv[1])

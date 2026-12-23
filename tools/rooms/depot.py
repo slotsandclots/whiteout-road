@@ -31,11 +31,11 @@ def shell():
                 if a - p > 1: m.box((x, p, z0), (x + s * d, a, z1), mat, tint, bev, along=1)
                 p = b
     trim(0, 14, 1.8, 'Plain', (.05, .055, .05), .5); trim(126, 129.5, 2.4, 'Chrome', (.62, .60, .55), .8); trim(133, 135, 1.4, 'Plain', (.12, .20, .17), .3); trim(138, 140, 1.4, 'Plain', (.12, .20, .17), .3)
-    # the ceiling comes down into the walls in a curve; three shallow beams run across
+    # the ceiling comes down into the walls in a curve; two shallow beams run across
     n = 8; q = [(26 * (1 - math.sin(math.pi / 2 * i / n)), 26 * (1 - math.cos(math.pi / 2 * i / n))) for i in range(n + 1)]
     for s in (-1, 1): m.extrude([(s * (W - a), H - b) for a, b in q], 0, 0, L, 'Plaster', (.66, .62, .52), smooth=True, closed=False)
     for x, s in ((0, 1), (L, -1)): m.extrude([(x + s * a, H - b) for a, b in q], 1, -W, W, 'Plaster', (.66, .62, .52), smooth=True, closed=False)
-    for x in (250, 500, 750):
+    for x in (333, 667):
         m.box((x - 15, -W, H - 18), (x + 15, W, H + 1), 'Plaster', (.64, .60, .50), 2.5, seg=3, along=1)
         for s in (-1, 1): m.box((x - 17, s * (W + 1), 14), (x + 17, s * (W - 11), H - 16), 'Paint', CREAM, 5, seg=4, along=2, shift=(0, 0)); m.box((x - 18, s * W, 0), (x + 18, s * (W - 12.4), 16), 'Plain', (.05, .055, .05), 3, seg=3); [m.box((x - 17.6, s * W, z), (x + 17.6, s * (W - 11.7), z + 2.2), 'Chrome', (.62, .60, .55), 1.0) for z in (126, 294, 300)]
     # round the openings
@@ -48,7 +48,7 @@ def shell():
     for a, b, c, d in WIN: m.box((-T, a - 8, c - 4), (13, b + 8, c + .4), 'Tile', (.30, .34, .30), 1.2, seg=3)
     m.box((-T - 5, DOOR[0], -1), (2, DOOR[1], 1), 'Chrome', BRASS, .4); m.box((L - 1, STAFF[0], -.6), (L + T, STAFF[1], .8), 'Chrome', BRASS, .3)
     # behind the staff door, and the ticket office
-    for q0, q1, mat, ti in (((L + T, -340, -1), (1220, 230, 0), 'Lino', (.5, .5, .45)), ((L + T, -340, 262), (1220, 230, 272), 'Plaster', (.40, .37, .30)), ((1212, -340, 0), (1220, 230, 264), 'Paint', (.42, .42, .33)), ((L + T, -346, 0), (1220, -340, 264), 'Paint', (.25, .26, .22)), ((L + T, 222, 0), (1220, 230, 264), 'Paint', (.42, .42, .33)), ((L + T, -124, 0), (1220, -116, 264), 'Paint', (.42, .42, .33))): m.box(q0, q1, mat, ti, 0)
+    for q0, q1, mat, ti in (((L + T, -340, -1), (1220, 230, 0), 'Plain', (.5, .5, .45)), ((L + T, -340, 262), (1220, 230, 272), 'Plaster', (.40, .37, .30)), ((1212, -340, 0), (1220, 230, 264), 'Paint', (.42, .42, .33)), ((L + T, -346, 0), (1220, -340, 264), 'Paint', (.25, .26, .22)), ((L + T, 222, 0), (1220, 230, 264), 'Paint', (.42, .42, .33)), ((L + T, -124, 0), (1220, -116, 264), 'Paint', (.42, .42, .33))): m.box(q0, q1, mat, ti, 0)
     return m
 
 def windows():
@@ -116,7 +116,7 @@ def tickets():
     m.box((L - 4, MID - 76, 224), (L, MID + 76, 253), 'Pine', OAK, .8, along=1); back(m, L - 4.2, MID - 73, 226.6, 146, 24, 'tickets')
     m.at((x - 1.6, 97, 128), (-3, 0, 0)); m.box((0, -15, 0), (.3, 15, 19.4), 'Plain', (.66, .62, .5), .05); back(m, -.05, -14.7, .3, 29.4, 18.8, 'back5'); m.at(); m.tube([(x - 1.5, 85, 147), (x - .2, 90, 153), (x - 1.5, 108, 146)], .1, 'Wool', (.7, .66, .56), seg=4)
     # the second place has its blind down, crooked; seen through the bars
-    m.sheet(lambda u, v: (L + 14 + .8 * math.sin(6 * u + 5 * v), MID + 3 + 93 * u, 214 - (56 + 9 * u) * v), 12, 12, 'Canvas', (.30, .27, .17), size=(93, 60)); m.tube([(L + 14, MID + 2, 214 - 56), (L + 14, MID + 97, 214 - 65)], 1.1, 'Pine', OAK, seg=8); m.tube(curve([(L + 14, MID + 49, 152), (L + 14.5, MID + 50, 144), (L + 14, MID + 49, 137)], 4), .15, 'Wool', (.7, .66, .56), seg=4)
+    m.sheet(lambda u, v: (L + 14 + .8 * math.sin(6 * u + 5 * v), MID + 3 + 93 * u, 214 - (56 + 9 * u) * v), 12, 12, 'Wool', (.30, .27, .17), size=(93, 60)); m.tube([(L + 14, MID + 2, 214 - 56), (L + 14, MID + 97, 214 - 65)], 1.1, 'Pine', OAK, seg=8); m.tube(curve([(L + 14, MID + 49, 152), (L + 14.5, MID + 50, 144), (L + 14, MID + 49, 137)], 4), .15, 'Wool', (.7, .66, .56), seg=4)
     # the room behind: desk, rack of tickets, date stamp, a cup, a cardigan over the chair
     o = Model('Depot_Office'); o.box((L + 40, a - 40, 72), (L + 96, b + 30, 76), 'Pine', tuple(.8 * q for q in OAK), .8, along=1); [o.box((L + 44, y, 0), (L + 92, y + 34, 72), 'Pine', tuple(.6 * q for q in OAK), .5, along=2) for y in (a - 34, b - 10)]; o.box((L + 41, a, 40), (L + 44, b, 72), 'Pine', tuple(.6 * q for q in OAK), .3, along=1)
     o.box((1208, -60, 96), (1212, 150, 214), 'Pine', tuple(.6 * q for q in OAK), .3, along=1)
@@ -126,8 +126,8 @@ def tickets():
         for j in range(7):
             if r.random() < .62: h = r.uniform(3, 11); z = 99.5 + 14.4 * j; y = -52.4 + 15 * i; o.box((1194 + r.uniform(0, 3), y - 5.2, z), (1208, y + 5.2, z + h), 'Plain', r.choice(((.50, .32, .16), (.55, .52, .42), (.24, .33, .30), (.40, .16, .12))), .2)
     o.at((1142, 20, 0), (0, 0, 172)); o.lathe([[22, 4], [22, 5], [3, 9], [2.6, 44]], 'Steel', (.4, .38, .35), seg=16); o.box((-21, -21, 44), (21, 21, 49), 'Plain', (.05, .075, .06), 2, seg=3); o.box((-24, -19, 62), (-20, 19, 90), 'Pine', OAK, 1.4, seg=3); [o.tube([(-18, y, 47), (-25, y, 60), (-23, y, 72)], 1.1, 'Steel', (.4, .38, .35), seg=6) for y in (-10, 10)]
-    o.sheet(lambda u, v: (-22 + (3.6 + .8 * math.sin(5 * u + v)) * math.cos(6.283 * v) - 2.4 * abs(math.sin(math.pi * v)) * (v > .5), -23 + 46 * u + 1.5 * math.sin(9 * v), 90.5 - 34 * abs(math.sin(math.pi * v)) ** 1.0 + (1.5 * math.sin(9 * u) if .1 < v < .9 else 0)), 22, 22, 'Knit', (.18, .085, .05), size=(46, 70)); o.at()
-    o.at((L + 62, 122, 76), (0, 0, 200)); o.box((-12, -9, 0), (12, 9, 9), 'Plain', (.05, .06, .055), 1.2); o.tube([(4, 0, 9), (2, 0, 15), (-9, 0, 16)], 1.2, 'Chrome', seg=8); o.ball((-10, 0, 16), 2.4, 'Wood', seg=12, rings=8); o.at((L + 60, -20, 76)); o.lathe([[3.4, 0], [4, .4], [4.2, 8.6], [4, 8.8], [3.7, 1], [.1, .9]], 'Plain', IVORY, seg=20, cap=False); o.lathe([[3.9, 6], [.1, 6]], 'Plain', (.02, .01, .006), seg=16, cap=False); o.at()
+    o.sheet(lambda u, v: (-22 + (3.6 + .8 * math.sin(5 * u + v)) * math.cos(6.283 * v) - 2.4 * abs(math.sin(math.pi * v)) * (v > .5), -23 + 46 * u + 1.5 * math.sin(9 * v), 90.5 - 34 * abs(math.sin(math.pi * v)) ** 1.0 + (1.5 * math.sin(9 * u) if .1 < v < .9 else 0)), 22, 22, 'Wool', (.18, .085, .05), size=(46, 70)); o.at()
+    o.at((L + 62, 122, 76), (0, 0, 200)); o.box((-12, -9, 0), (12, 9, 9), 'Plain', (.05, .06, .055), 1.2); o.tube([(4, 0, 9), (2, 0, 15), (-9, 0, 16)], 1.2, 'Chrome', seg=8); o.ball((-10, 0, 16), 2.4, 'Pine', seg=12, rings=8); o.at((L + 60, -20, 76)); o.lathe([[3.4, 0], [4, .4], [4.2, 8.6], [4, 8.8], [3.7, 1], [.1, .9]], 'Plain', IVORY, seg=20, cap=False); o.lathe([[3.9, 6], [.1, 6]], 'Plain', (.02, .01, .006), seg=16, cap=False); o.at()
     for i in range(6): o.box((L + 48 + r.uniform(-2, 2), -78 + r.uniform(-1, 1), 76.1 + 1.6 * i), (L + 74, -46 + r.uniform(-1, 1), 77.6 + 1.6 * i), 'Plain', (.56, .52, .40), .15)
     # a desk lamp with a green shade, pulled close to the window
     g = Model('Depot_Lamp'); g.lathe([[9, 0], [9.4, .6], [8, 2], [2, 3.4], [1, 5], [.9, 32]], 'Chrome', BRASS, seg=24); g.tube([(0, -10, 36), (0, 0, 32), (0, 10, 36)], .7, 'Chrome', BRASS, seg=8); n = 14; P = [(7.6 * math.cos(math.pi * i / n), 36 + 7.4 * math.sin(math.pi * i / n)) for i in range(n + 1)]
@@ -174,7 +174,7 @@ def lockers():
     for s in (0, 1):       # shoes
         m.at((3.5 * cw - 6 + 11 * s, 26, z0 + ch + 1), (0, 0, 90 + 3 * s)); d = (.07, .035, .02); m.sheet(lambda u, v: (-12 + 25 * u, (3.0 + 1.2 * math.sin(2.6 * u + .3) - .8 * (u < .3)) * math.cos(math.pi * v) * min(1, 9 * (1 - u) + .15, 9 * u + .5) ** .5, 1.4 + (7.5 - 5.4 * min(1, max(0, (u - .28) / .5)) ** .8) * math.sin(math.pi * v) ** .6), 14, 10, 'Plain', d, size=(25, 16)); m.box((-12, -3.4, 0), (12.6, 3.6, 1.5), 'Plain', DARK, .7, seg=3); m.ball((-6.4, 0, 8.6), (4.6, 2.2, .7), 'Plain', (.012, .01, .01), seg=12, rings=6)
     m.at()
-LX = 616
+LX = 690
 def turned_at(x, y): return LX + x, -W + y
 
 def phone():
@@ -201,7 +201,7 @@ def luggage():
     m = suitcase('Depot_Bag2', (.42, .38, .28), 58, 48, 20); tag(m, -9, 11, 46, 2); sticker(m, 3, 10.15, 22, 2, 5, 10)
     m = suitcase('Depot_Bag4', (.13, .025, .025), 60, 40, 18, False); tag(m, 10, 10, 38, 4); sticker(m, 9, 9.15, 20, 3, 11); sticker(m, -10, 9.15, 14, 0, -4, 8)
     m = suitcase('Depot_Bag8', (.38, .10, .13), 34, 25, 11, False); tag(m, 8.6, 6.6, 23, 8)      # a child's, two mittens on a cord laid over it
-    for s in (-1, 1): m.at((s * 7, 5.9, 25.4), (0, 8 * s, 0)); m.ball((0, .6, -6), (3.3, 1.2, 5), 'Knit', (.10, .16, .30), seg=14, rings=8); m.ball((2.6 * s, .6, -4.4), (1.2, .9, 2.4), 'Knit', (.10, .16, .30), seg=8, rings=6); m.at((s * 7, 5.9, 25.4)); m.tube([(0, .4, -2.4), (0, .2, .6)], 1.9, 'Knit', (.42, .38, .30), seg=10)
+    for s in (-1, 1): m.at((s * 7, 5.9, 25.4), (0, 8 * s, 0)); m.ball((0, .6, -6), (3.3, 1.2, 5), 'Wool', (.10, .16, .30), seg=14, rings=8); m.ball((2.6 * s, .6, -4.4), (1.2, .9, 2.4), 'Wool', (.10, .16, .30), seg=8, rings=6); m.at((s * 7, 5.9, 25.4)); m.tube([(0, .4, -2.4), (0, .2, .6)], 1.9, 'Wool', (.42, .38, .30), seg=10)
     m.at(); m.tube(curve([(-7, 5.4, 26), (-4, 0, 26.4), (0, -3, 26), (4, 0, 26.4), (7, 5.4, 26)], 4), .3, 'Wool', (.10, .16, .30), seg=5)
     m = Model('Depot_Bag3'); g = (.035, .055, .075)       # a hard case on wheels, its handle drawn out
     m.box((-23, -13, 5), (23, 13, 66), 'Plain', g, 4.5, seg=4); [m.box((-19 + 6.6 * i, -13.5, 11), (-16.4 + 6.6 * i, 13.6, 60), 'Plain', g, 1.1, seg=2) for i in range(6)]; m.tube([(-22.8, 0, 9), (-22.8, 0, 62), (-19, 0, 66.2), (19, 0, 66.2), (22.8, 0, 62), (22.8, 0, 9), (19, 0, 4.8), (-19, 0, 4.8)], .7, 'Plain', DARK, closed=True, seg=6)
@@ -209,16 +209,16 @@ def luggage():
     m.box((-11, -10.6, 99), (11, -7.4, 103), 'Plain', DARK, 1.2, seg=3); m.tube(curve([(-7, 0, 66), (-6, 0, 69), (6, 0, 69), (7, 0, 66)], 4), .9, 'Plain', DARK, seg=8); tag(m, 6, 14.2, 66, 3)
     m = Model('Depot_Bag5'); g = (.13, .125, .075)       # a duffel, sagged in the middle
     def duf(u, v): a = 2 * math.pi * v; e = min(1, 7 * u, 7 * (1 - u)) ** .45; s = .82 + .18 * math.cos(6.283 * (u - .5)); rr = 15.5 * e * (1 + .035 * math.sin(5 * a + 11 * u) + .03 * math.sin(23 * u + 2 * a)); return (-34 + 68 * u, rr * 1.12 * math.cos(a), max(.1, 13.4 + rr * .92 * math.sin(a) - (1 - s) * 13 * max(0, math.sin(a)) * 1.6))
-    m.sheet(duf, 34, 26, 'Canvas', g, size=(70, 90)); [m.add([duf(u, k / 26) for k in range(26)], [list(range(26))], 'Canvas', g) for u in (.0001, .9999)] if False else None; m.tube([(-27 + 5.4 * i, .6 * math.sin(i), duf((7 + 5.4 * i) / 68, .25)[2] + .3) for i in range(11)], .5, 'Chrome', seg=6)
-    for x in (-13, 13): m.tube([tuple(np.array(duf((x + 34) / 68, t)) * [1, 1.03, 1.0] + [0, 0, .5 * math.sin(6.283 * t)]) for t in np.linspace(-.02, .52, 14)], 1.1, 'Canvas', tuple(.6 * c for c in g), seg=6)
-    for s in (-1, 1): m.tube(curve([(-13, s * 9, 24), (-9, s * 5, 33), (0, s * 3, 36.5 + s), (9, s * 5, 33), (13, s * 9, 24)], 5), .9, 'Canvas', tuple(.6 * c for c in g), seg=6)
+    m.sheet(duf, 34, 26, 'Wool', g, size=(70, 90)); [m.add([duf(u, k / 26) for k in range(26)], [list(range(26))], 'Wool', g) for u in (.0001, .9999)] if False else None; m.tube([(-27 + 5.4 * i, .6 * math.sin(i), duf((7 + 5.4 * i) / 68, .25)[2] + .3) for i in range(11)], .5, 'Chrome', seg=6)
+    for x in (-13, 13): m.tube([tuple(np.array(duf((x + 34) / 68, t)) * [1, 1.03, 1.0] + [0, 0, .5 * math.sin(6.283 * t)]) for t in np.linspace(-.02, .52, 14)], 1.1, 'Wool', tuple(.6 * c for c in g), seg=6)
+    for s in (-1, 1): m.tube(curve([(-13, s * 9, 24), (-9, s * 5, 33), (0, s * 3, 36.5 + s), (9, s * 5, 33), (13, s * 9, 24)], 5), .9, 'Wool', tuple(.6 * c for c in g), seg=6)
     tag(m, 4, 10.4, 34, 5)
     m = Model('Depot_Bag6'); m.box((-24, -17, 0), (24, 17, 33), 'Carton', bevel=.5); m.box((-24.1, -2.6, 32.9), (24.1, 2.6, 33.15), 'Plain', (.40, .28, .14), .02); [m.tube([(x, -17.4, 0), (x, -17.4, 33.4), (x, 17.4, 33.4), (x, 17.4, 0)], .35, 'Wool', (.6, .52, .38), seg=5) for x in (-3, 9)]; m.tube([(-24.4, 1, 0), (-24.4, 1, 33.6), (24.4, -1, 33.6), (24.4, -1, 0)], .35, 'Wool', (.6, .52, .38), seg=5); m.tube(curve([(3, 0, 33.6), (-1, 5, 35), (3, 9, 34), (5, 3, 34), (9, -6, 35), (12, -2, 34), (3, 0, 34)], 4), .35, 'Wool', (.6, .52, .38), seg=5); tag(m, -8, 17.7, 27, 6)
     m = Model('Depot_Bag7'); g = (.045, .10, .065)       # a rucksack, leaning a little
     def ruck(u, v): a = 2 * math.pi * u; z = 50 * v; w = 17 - 2.5 * abs(2 * v - .8) ** 2 - 14 * max(0, v - .86) / .14 * .55; d = 11 - 2 * v - 7 * max(0, v - .84) / .16 * .7; c, s = math.cos(a), math.sin(a); return ((w + .7 * math.sin(9 * v + 3 * a)) * math.copysign(abs(c) ** .65, c), (d + .6 * math.sin(7 * v + 2 * a)) * math.copysign(abs(s) ** .65, s) - 4 * v, z)
-    m.sheet(ruck, 36, 22, 'Canvas', g, size=(90, 50)); m.sheet(lambda u, v: (-14.6 + 29.2 * u, -14 + 24 * v + 1.0 * math.sin(6 * u), 51.5 + 1.6 * math.sin(math.pi * u) - 13 * max(0, v - .55) ** 1.3 * 2.2 - 1.8 * (abs(2 * u - 1) ** 4)), 14, 14, 'Canvas', tuple(.8 * c for c in g), size=(30, 30)); m.box((-10, 7.4, 8), (10, 13, 26), 'Canvas', g, 2.4, seg=3); [m.box((x - 1.1, 7, 14), (x + 1.1, 13.8, 38), 'Plain', DARK, .4) if False else m.tube([(x, 9.4, 41), (x, 11.6, 33), (x, 13.5, 25), (x, 13.4, 14)], .7, 'Plain', (.10, .055, .03), seg=6) for x in (-6, 6)]
-    for s in (-1, 1): m.tube(curve([(s * 5, -13.6, 47), (s * 8, -18, 36), (s * 9, -17, 20), (s * 11, -11, 6)], 4), 1.3, 'Canvas', tuple(.6 * c for c in g), seg=6)
-    m.tube(curve([(-3, -10, 52), (-2, -11, 56), (2, -11, 56), (3, -10, 52)], 4), .8, 'Canvas', DARK, seg=6); tag(m, 13, 9.6, 36, 7)
+    m.sheet(ruck, 36, 22, 'Wool', g, size=(90, 50)); m.sheet(lambda u, v: (-14.6 + 29.2 * u, -14 + 24 * v + 1.0 * math.sin(6 * u), 51.5 + 1.6 * math.sin(math.pi * u) - 13 * max(0, v - .55) ** 1.3 * 2.2 - 1.8 * (abs(2 * u - 1) ** 4)), 14, 14, 'Wool', tuple(.8 * c for c in g), size=(30, 30)); m.box((-10, 7.4, 8), (10, 13, 26), 'Wool', g, 2.4, seg=3); [m.box((x - 1.1, 7, 14), (x + 1.1, 13.8, 38), 'Plain', DARK, .4) if False else m.tube([(x, 9.4, 41), (x, 11.6, 33), (x, 13.5, 25), (x, 13.4, 14)], .7, 'Plain', (.10, .055, .03), seg=6) for x in (-6, 6)]
+    for s in (-1, 1): m.tube(curve([(s * 5, -13.6, 47), (s * 8, -18, 36), (s * 9, -17, 20), (s * 11, -11, 6)], 4), 1.3, 'Wool', tuple(.6 * c for c in g), seg=6)
+    m.tube(curve([(-3, -10, 52), (-2, -11, 56), (2, -11, 56), (3, -10, 52)], 4), .8, 'Wool', DARK, seg=6); tag(m, 13, 9.6, 36, 7)
     m = Model('Depot_Bag9'); m.lathe([[17, 0], [17.4, .5], [17.4, 21], [17, 21.4]], 'Plain', (.40, .33, .24), seg=36); m.lathe([[18, 17], [18.3, 17.4], [18.3, 23], [17.4, 24], [.1, 24.4]], 'Plain', (.34, .27, .19), seg=36); m.tube([(-17.8, 0, 0), (-18.7, 0, 24.2), (0, 0, 24.9), (18.7, 0, 24.2), (17.8, 0, 0)], .8, 'Plain', (.10, .05, .03), seg=6); m.tube(curve([(-6, 0, 24.8), (-5, 0, 29), (5, 0, 29), (6, 0, 24.8)], 4), .8, 'Plain', (.10, .05, .03), seg=6); tag(m, 6, 18.4, 21, 9)      # a hat box
 
 def walls_():
@@ -233,7 +233,7 @@ def walls_():
     for i in range(9): u = SPOT['board']; k = r.randrange(6); a = (190 + 33 * k) / 1000; du = u[2] - u[0]; dv = u[3] - u[1]; b.at((r.uniform(LX + 10, LX + 245), -W + r.uniform(56, 95) if i > 3 else -W + r.uniform(12, 40), .3 if i > 3 else 11 + 174 + 2.7), (0, 0, r.uniform(0, 360))); b.box((-1.9, -2.8, 0), (1.9, 2.8, .25), 'Plain', DARK, 0); q = (u[0] + du * (.19 + .033 * k - .001), u[3] - dv * .252, u[0] + du * (.19 + .033 * k + .031), u[3] - dv * .165); b.card([(-1.8, -2.7, .3), (-1.8, 2.7, .3), (1.8, 2.7, .3), (1.8, -2.7, .3)], 'Depot', q); b.at()
     p = Model('Depot_Papers')
     def framed(s, x, z, w, h, k): p.box((x - w / 2 - 3, s * W, z - 3), (x + w / 2 + 3, s * (W - 2.4), z + h + 3), 'Pine', tuple(.7 * c for c in OAK), .7, along=0); side(p, s, x, z, w, h, k, 2.7)
-    framed(1, 376, 146, 62, 89, 'poster1'); framed(1, 620, 146, 62, 89, 'poster2'); framed(1, 860, 150, 54, 81, 'times'); framed(-1, 376, 146, 62, 89, 'poster2'); framed(-1, 130, 150, 62, 89, 'poster1')
+    framed(1, 420, 146, 62, 89, 'poster1'); framed(1, 580, 146, 62, 89, 'poster2'); framed(1, 860, 150, 54, 81, 'times'); framed(-1, 420, 146, 62, 89, 'poster2'); framed(-1, 130, 150, 62, 89, 'poster1')
     p.box((L - 2.4, 226, 143), (L, 294, 238), 'Pine', tuple(.7 * c for c in OAK), .7, along=2); back(p, L - 2.7, 229, 146, 62, 89, 'poster3')
     p.box((L - 1.2, 163, 146), (L, 201, 194), 'Plain', DARK, .2); back(p, L - 1.4, 164, 147, 36, 46, 'rules'); p.box((L - .8, -146, 142), (L, -104, 154), 'Plain', DARK, .1) if False else None; back(p, L - .4, -146, 146, 28, 38, 'lost'); [p.ball((L - .8, y, 183), .7, 'Chrome', BRASS, seg=7, rings=5) for y in (-144, -120)]
     side(p, 1, 128, 150, 60, 15, 'nosmoke', .5); p.box((-1, 0, 0), (0, 1, 1), 'Plain') if False else None; p.box((0, -44, 226), (3, 44, 252), 'Pine', OAK, .7, along=1); DP(p, [(3.2, 41, 228), (3.2, -41, 228), (3.2, -41, 250), (3.2, 41, 250)], 'buses')
@@ -250,7 +250,7 @@ def small():
 
 BAGS = [(486, 3, 0), (532, 1, -4), (579, 8, 3), (623, 0, 6), (668, 9, -5), (756, 2, 2), (800, 5, -8), (846, 4, 4), (889, 6, -3), (930, 7, 5)]       # the place at 712 is free
 def build():
-    shell(); windows(); doors(); snow(); tickets(); benches(); luggage(); walls_(); small(); radiator('Depot_Radiator')
+    shell(); windows(); doors(); snow(); tickets(); benches(); luggage(); walls_(); phone(); small(); radiator('Depot_Radiator')
     for n in ('Shell', 'Frames', 'Glass', 'Frost', 'SillSnow', 'Blown', 'Dirt', 'Window', 'Office', 'Board', 'Papers'): place('Depot_' + n)
     lockers(); place('Depot_Lockers', (LX, -W, 0))
     place('Depot_DoorL', (-7, DOOR[0] + 1.2, 0), 0, 'front_door'); place('Depot_DoorR', (-7, DOOR[1] - 1.2, 0), 0, 'front_door2'); place('Depot_StaffDoor', (L + 7, STAFF[0] + 1.6, 0), 0, 'staff_door')
@@ -263,16 +263,17 @@ def build():
     for i, (x, k, a) in enumerate(BAGS): place('Depot_Bag%d' % k, (x, MID + (i * 5 % 4) - 1.5, 0), 90 + a, 'bag%d' % (i + 1))
     place('Depot_Phone', (556, -W, 0)); place('Depot_Receiver', (553, -W + 33, 84), 24, 'receiver')
     for i, (a, b, *_) in enumerate(WIN): place('Depot_Radiator', (1, (a + b) / 2, 0))
-    for i, (x, y) in enumerate(((125, 0), (375, 0), (625, 0), (875, 0))): place('Depot_Globe', (x, y, H), 0, 'globe%d' % (i + 1))
+    for i, (x, y) in enumerate(((167, 0), (500, 0), (833, 0))): place('Depot_Globe', (x, y, H), 0, 'globe%d' % (i + 1))
     place('Depot_Fountain', (740, W, 0), 180); place('Depot_Ash', (424, 222, 0)); place('Depot_Ash', (722, -200, 0)); place('Depot_Bin', (960, 300, 0)); place('Depot_Bin', (420, -326, 0))
 
 WARM, COLD = (1, .72, .42), (.42, .58, 1)
-GAME_LIGHTS = [light((1056, 66, 152), 40, 1400, WARM, .5, True), light((330, -40, 178), 6, 440, (1, .76, .50), .1), light((160, -30, 190), 4, 400, (1, .84, .66), .1), light((900, -215, 200), 5, 330, (1, .74, .46), .1),
-               light((-150, -215, 235), 60, 1100, COLD, .6, True, to=(280, -170, 0), cone=40), light((-150, 215, 235), 60, 1100, COLD, .6, True, to=(330, 180, 0), cone=40), light((50, 0, 210), 4, 380, COLD, .1), light((740, -170, 210), 3.5, 380, (1, .80, .58), .05), light((1140, 40, 215), 4, 330, WARM, .1)]
+# the lamp behind the bars is two lights: one stays in the office, one comes through the opening and draws the bars on the floor
+GAME_LIGHTS = [light((1056, 66, 152), 11, 300, WARM, .4), light((1056, 60, 152), 120, 1300, WARM, .5, True, to=(330, 0, 60), cone=62), light((330, -40, 178), 8, 420, (1, .80, .58), .1), light((150, -40, 190), 9, 400, (1, .88, .74), .1), light((900, -225, 205), 5, 330, (1, .74, .46), .1),
+               light((-150, -215, 235), 80, 1100, COLD, .6, True, to=(280, -170, 0), cone=40), light((-150, 215, 235), 80, 1100, COLD, .6, True, to=(330, 180, 0), cone=40), light((60, 0, 215), 5, 400, COLD, .1), light((690, -60, 235), 4.5, 420, (1, .80, .58), .05)]
 STAGE = {'on': True, 'origin': [0, 670000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [200, -60],
-         'spots': [{'at': p} for p in ([180, 60], [130, -165], [270, -160], [90, 30], [80, -70], [280, 90], [170, 160], [220, -230])],
-         'shots': [{'from': [36, 236, 156], 'look': [800, -100, 158], 'fov': 64}, {'from': [410, 118, 150], 'look': [900, 34, 96], 'fov': 50}, {'from': [440, 36, 148], 'look': [130, -80, 146], 'fov': 64}, {'from': [256, -310, 152], 'look': [800, 0, 150], 'fov': 62}],
+         'spots': [{'at': p} for p in ([180, 60], [130, -165], [270, -160], [90, 30], [80, -70], [150, -10], [60, -150], [110, -250])],
+         'shots': [{'from': [32, 240, 156], 'look': [760, -130, 160], 'fov': 68}, {'from': [430, 140, 154], 'look': [720, -30, 78], 'fov': 58}, {'from': [440, 36, 148], 'look': [130, -80, 146], 'fov': 64}, {'from': [246, 146, 152], 'look': [800, -140, 146], 'fov': 60}],
          'trees': {'seed': 67, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1264, 2130, 1264]], 'clear': []}, 'dry': [[-14, -364, -20, 1230, 364, 380]], 'sound': {'wind': .35}}
 EXTRA = [((432, -72), 172, None)]
-SHOTS = {'near_bags': ((470, -60, 120), (600, 45, 30), 62, 1.2), 'near_window': ((860, 70, 150), (1000, 50, 150), 62, .5), 'near_bench': ((420, -80, 140), (560, -200, 50), 64, 1.2), 'near_lockers': ((720, -110, 150), (740, -330, 120), 74, 1.4), 'near_phone': ((520, -220, 150), (556, -345, 130), 62, 1.6), 'near_door': ((330, 0, 150), (0, 0, 120), 70, 1.4), 'near_board': ((744, -60, 160), (744, -350, 260), 56, 1.6), 'near_staff': ((800, -200, 150), (1000, -226, 130), 60, 1.2), 'near_side': ((560, 60, 150), (700, 350, 130), 74, 1.4), 'back': ((960, -310, 170), (300, 80, 100), 76, 1.2), 'ceil': ((60, 0, 150), (700, 0, 330), 70, 1.6), 'office': ((1010, 40, 150), (1200, 40, 130), 80, .5)}
+SHOTS = {'near_bags': ((470, -60, 120), (600, 45, 30), 62, 1.2), 'near_window': ((860, 70, 150), (1000, 50, 150), 62, .5), 'near_bench': ((380, -120, 140), (560, -200, 50), 64, 1.2), 'near_lockers': ((790, -110, 150), (814, -330, 120), 74, 1.4), 'near_phone': ((520, -220, 150), (556, -345, 130), 62, 1.6), 'near_door': ((330, 0, 150), (0, 0, 120), 70, 1.4), 'near_board': ((818, -60, 160), (818, -350, 260), 56, 1.6), 'near_staff': ((800, -200, 150), (1000, -226, 130), 60, 1.2), 'near_side': ((560, 60, 150), (700, 350, 130), 74, 1.4), 'back': ((960, -310, 170), (300, 80, 100), 76, 1.2), 'ceil': ((60, 0, 150), (700, 0, 330), 70, 1.6), 'office': ((1010, 40, 150), (1200, 40, 130), 80, .5)}
 run(globals())

@@ -8,7 +8,7 @@ from garage_signs import SPOT, TOOLS
 NAME, EVENTS, OUT = 'garage', ['p_garage_*'], (-14, -464, 1014, 464)
 GLOWS = {'GarageBulb': ((1.0, .80, .55), 40.0), 'GarageLamp': ((1.0, .62, .30), 30.0)}
 L, W, H = 1000, 450, 420
-DARK, IRON, STEEL, CREAM, GREEN = (.022, .022, .024), (.05, .05, .052), (.55, .56, .57), (.80, .78, .70), (.20, .27, .24)
+DARK, IRON, STEEL, CREAM, GREEN = (.022, .022, .024), (.05, .05, .052), (.55, .56, .57), (.50, .47, .39), (.13, .18, .155)
 RED, BLUE, YELL, WHITE, RUB = (.26, .022, .016), (.05, .10, .20), (.52, .34, .03), (.80, .79, .74), (.032, .032, .034)
 OX, OY = 720, -150      # the office: its front wall and its side wall
 LIFT = (560, 245); POSTS = (104, 386)
@@ -33,6 +33,25 @@ def prints(atlas, SPOT):
 C, onx, ony, flat_, wrap = prints('Garage', SPOT)
 
 # ---------------------------------------------------------------- the building
+def blocks(m, axis, at, lo, hi, top=H, holes=(), seed=1):
+    """The painted blocks of a wall one by one, a hair in front of it: each takes its face from another block of the picture and has its own
+    tone, some have lost their paint, all are black with splash and oil at the floor and streaked below the roof."""
+    r = random.Random(seed); h, w = 180 / 14, 45; ph = [r.uniform(0, 6.3) for _ in range(6)]; V, F, U, T = [], [], [], []
+    wave = lambda y: .5 + .22 * math.sin(y * .021 + ph[0]) + .17 * math.sin(y * .053 + ph[1]) + .11 * math.sin(y * .137 + ph[2])
+    def dirt(y, z):
+        low = math.exp(-z / (30 + 34 * wave(y))); run = max(0, wave(y * 2.3 + 90) - .42) * 1.5 * math.exp(-(top - z) / 95); d = min(.88, .80 * low + run + .16 * wave(y + 1.7 * z) + .10 * wave(3 * z - y)); return 1 - d, 1 - 1.07 * d, 1 - min(.97, 1.16 * d)
+    for k in range(int(top // h) + 1):
+        for i in range(int(lo // w) - 1, int(hi // w) + 2):
+            y0 = i * w + (0 if k % 2 else w / 2); tone = r.uniform(.74, 1.12) * (.72 if r.random() < .07 else 1); bare = r.random() < .035 + .05 * (k < 4); du, dv = r.randrange(4) / 4, 2 * r.randrange(7) / 14; hue = r.uniform(-.03, .03)
+            for z0, z1, c in ((k * h, min(132, k * h + h), GREEN), (max(132, k * h), min(141, k * h + h), RED), (max(141, k * h), min(top, k * h + h), CREAM)):
+                a, b = max(lo, y0), min(hi, y0 + w)
+                if z1 - z0 < .1 or b - a < .5: continue
+                P = [(a, b, z0, z1)]
+                for q0, q1, e0, e1 in holes: P = [t for a, b, z0, z1 in P for t in (((a, b, z0, z1),) if b <= q0 or a >= q1 or z1 <= e0 or z0 >= e1 else ((a, min(b, q0), z0, z1), (max(a, q1), b, z0, z1), (max(a, q0), min(b, q1), max(z0, e1), z1), (max(a, q0), min(b, q1), z0, min(z1, e0)))) if t[1] - t[0] > .3 and t[3] - t[2] > .1]
+                for a, b, z0, z1 in P:
+                    n = len(V); Q = [(a, z0), (b, z0), (b, z1), (a, z1)]; V += [(at, y, z) if axis == 0 else (y, at, z) for y, z in Q]; F.append([n, n + 1, n + 2, n + 3]); U.append([(y / 180 + du, z / 180 + dv) for y, z in Q]); base = (.27, .25, .215) if bare else tuple(tone * q * (1 + hue * (1 - o)) for o, q in enumerate(c)); T.append([tuple(q * g for q, g in zip(base, dirt(y, z))) for y, z in Q])
+    for f, t in zip(m.add(V, F, 'Brick', uv=U), T):
+        for l, c in zip(f.loops, t): l[m.col] = (*c, 1)
 def shell():
     m = Model('Garage_Shell'); band = [(0, 132, 'Brick', GREEN), (132, 141, 'Brick', RED), (141, 999, 'Brick', CREAM)]; k = dict(scale=1.8)
     m.sheet(lambda u, v: (-14 + u * (L + 14), -W + v * 2 * W, 0), 20, 18, 'Concrete', (.80, .78, .74), size=(L + 14, 2 * W), smooth=False, shift=(0, 0))
@@ -41,6 +60,9 @@ def shell():
     for x in (330, 660):        # piers that carry the trusses
         for s in (-1, 1):
             if not (s < 0 and x > OX): m.box((x - 22, s * W, 0), (x + 22, s * (W - 13), 344), 'Brick', CREAM, bevel=.8, **k); m.box((x - 22.6, s * W, 0), (x + 22.6, s * (W - 13.6), 132), 'Brick', GREEN, bevel=.8, **k)
+    blocks(m, 0, .2, -W, W, H, [(-400, -90, 0, 330), (90, 400, 0, 330), (-46, 46, 0, 210)], 1); blocks(m, 0, L - .2, -W, W, seed=2); blocks(m, 1, -W + .2, 0, L, seed=3); blocks(m, 1, W - .2, 0, L, seed=4)
+    for x in (330, 660):
+        for s in (-1, 1): blocks(m, 1, s * (W - 14), x - 22, x + 22, 343, seed=5 + s + x); [blocks(m, 0, x + e * 22.9, min(s * W, s * (W - 14)), max(s * W, s * (W - 14)), 343, seed=x + e) for e in (-1, 1)]
     for y0, y1 in ((-400, -90), (90, 400)):     # steel edges of the two openings, bent where somebody backed into them
         for y, s in ((y0, 1), (y1, -1)): m.box((-15, y, 0), (.8, y + s * .9, 330), 'Enamel', YELL, bevel=.3); m.box((0, y - s * 9, 0), (.9, y, 200), 'Enamel', YELL, bevel=.3); m.box((.5, y - s * 5, 0), (6, y + s * 4, 338), 'Steel', (.34, .34, .35), bevel=.4)
         m.box((-15, y0, 329), (.8, y1, 331.2), 'Steel', (.4, .4, .4), .3)
@@ -114,12 +136,32 @@ def blown():
     for _ in range(70): x, y = 60 + abs(r.normal(0, 150)), r.normal(-230, 80); q = r.uniform(.4, 1.9); (m.ball((x, y, .2), (q * 1.8, q * 1.4, q * .5), 'Snow', seg=7, rings=4) if x < 480 and y < 60 and y > -440 else None)
     for x, y0, y1, h in ((-90, -470, -404, 60), (-90, -86, 60, 38), (-90, 60, 470, 52)): m.sheet(lambda u, v: (-15 - 120 * (1 - v), y0 + (y1 - y0) * u, -10 + (h + 8 * math.sin(9 * u + h)) * v ** 1.7), 14, 8, 'Snow', size=(y1 - y0, 120))
 
+def yard():
+    """What the raised door looks out on: the way the tow truck came, a bank the plough left, a rail fence and firs. The car of the group stands left of it (x -620, y -520)."""
+    m = Model('Garage_Yard'); r = np.random.default_rng(4); ph = r.uniform(0, 6.3, 12); g = lambda a, c, w: math.exp(-((a - c) / w) ** 2)
+    def h(x, y):
+        n = 2.6 * math.sin(x * .021 + ph[0]) * math.sin(y * .024 + ph[1]) + 1.5 * math.sin(x * .061 + y * .03 + ph[2]) + .8 * math.sin(y * .11 + x * .05 + ph[3]); ridge = -345 + 34 * math.sin(y * .011 + ph[4]) + 12 * math.sin(y * .037 + ph[5]); end = 1 / (1 + math.exp(-(y + 250) / 62)); a = x - ridge
+        up = (92 + 30 * math.sin(y * .013 + ph[6]) + 15 * math.sin(y * .041 + ph[7])) * end * (math.exp(-(a / 74) ** 2) if a > 0 else math.exp(-(a / 120) ** 2)); lump = (6 * math.sin(x * .09 + ph[8]) * math.sin(y * .083 + ph[9]) + 4 * math.sin(x * .19 + y * .07) * math.sin(y * .17 + ph[10])) * min(1, up / 50)
+        way = -235 - 90 * (min(0, x + 60) / 300) ** 2; rut = sum(g(y, way + s, 13) - .5 * g(y, way + s + 22, 9) - .5 * g(y, way + s - 22, 9) for s in (-38, 38)); return 3 + n + up + lump - 8 * rut * min(1, -x / 60) * (up < 25) - 9 * g(x, -15, 34)
+    m.sheet(lambda u, v: (lambda x, y: (x, y, h(x, y) - 26 * max(0, abs(2 * v - 1) - .9) * 10 - 26 * max(0, .08 - u) * 12))(-600 + 585 * u, -470 + 960 * v), 64, 88, 'Snow', (.86, .90, 1), size=(585, 960))
+    for i in range(46): y = r.uniform(-240, 460); x = -300 + r.normal(0, 40); k = r.uniform(3, 10); m.ball((x, y, h(x, y) + k * .15), (k * 1.3, k, k * .8), 'Snow', (.82, .87, 1), seg=7, rings=5)       # clods from the blade
+    for i, y in enumerate(range(-300, 500, 130)): t = .03 * math.sin(3 * i); m.box((-520, y - 5, -10), (-511, y + 5, 118 + 5 * math.sin(i)), 'Pine', (.20, .17, .15), .8); m.ball((-515, y, 120 + 5 * math.sin(i)), (8, 8, 5), 'Snow', seg=8, rings=5); (m.tube([(-509, y, 98), (-509, y + 130, 98 + 6 * math.sin(2 * i))], 4, 'Pine', (.20, .17, .15), seg=6), m.tube([(-509, y, 103), (-509, y + 65, 103.5 + 3 * math.sin(2 * i)), (-509, y + 130, 103 + 6 * math.sin(2 * i))], 3.3, 'Snow', seg=6), m.tube([(-509, y, 62), (-509, y + 130, 60)], 4, 'Pine', (.20, .17, .15), seg=6)) if y < 340 else None
+    f = Model('Garage_Fir'); r = random.Random(2); f.tube([(0, 0, -20), (0, 0, 560)], [13, 2], 'Pine', (.12, .09, .07), seg=7); n = 26
+    for k in range(9):
+        z, a = 70 + 56 * k, 158 * (1 - k / 9.6) ** .85; j = [r.uniform(.72, 1.1) for _ in range(n + 1)]; j[n] = j[0]
+        for up, mat, c, e in ((0, 'Wool', (.016, .032, .026), 1), (5, 'Snow', (.55, .62, .74), .80)): f.sheet(lambda u, v: (lambda i, t: ((4 + a * e * j[i] * (1 if i % 2 else .62) * v) * math.cos(t), (4 + a * e * j[i] * (1 if i % 2 else .62) * v) * math.sin(t), z + 62 * (1 - v) ** 1.4 - (16 if i % 2 else 2) * v * v + up * (1 - .8 * v)))(int(round(u * n)), 2 * math.pi * u), n, 3, mat, c, size=(300, 160))
+def flakes():
+    """Snow in the air, for our own pictures only: in the game the weather makes it, and it moves."""
+    m = Model('Garage_Flakes'); r = np.random.default_rng(6)
+    for _ in range(1500): x, y, z = r.uniform(-560, 40), r.uniform(-520, 420), r.uniform(5, 330); q = r.uniform(.25, .75); l = q * r.uniform(1.5, 5); (m.add([(x, y, z - q), (x, y + q, z), (x - l * .4, y + l, z + l * .3), (x, y - q, z + q)], [[0, 1, 2], [0, 2, 3], [1, 2, 3]], 'Snow') if x < -8 or (-390 < y < -100 and z < 215) else None)
+    place('Garage_Flakes')
+
 # ---------------------------------------------------------------- the office
 def office():
     m = Model('Garage_Office'); a, b = OX, OX + 10; hf, hs = [(-248, -162, 0, 208), (-425, -275, 100, 200)], [(785, 945, 100, 200)]; band = [(0, 96, 'Bead', (.24, .31, .28)), (96, 999, 'Bead', (.74, .72, .62))]
     wall(m, 0, a, b, -W, OY, 246, hf, 'Bead', bands=band); wall(m, 1, OY - 10, OY, b, L, 246, hs, 'Bead', bands=band)
     m.box((a - 6, -W, 245.5), (L, OY + 6, 250), 'Pine', (.55, .48, .40), .4, along=1); m.box((a - 3, -W, 232), (a, OY + 3, 245), 'Pine', (.5, .42, .34), .6, along=1); m.box((a, OY, 232), (L, OY + 3, 245), 'Pine', (.5, .42, .34), .6, along=0); m.box((b, -W, 240), (L, OY - 10, 244.6), 'Bead', (.5, .48, .42), 0)
-    m.sheet(lambda u, v: (a + 1 + u * (L - a - 1), -W + v * (OY - 10 + W), .5), 4, 4, 'Lino', (.8, .8, .8), size=(280, 290), smooth=False)
+    m.sheet(lambda u, v: (a + 1 + u * (L - a - 1), -W + v * (OY - 10 + W), .5), 4, 4, 'Concrete', (.40, .43, .37), size=(280, 290), smooth=False)
     T = 'Pine', (.36, .30, .24)
     for y0, y1, z0, z1 in ((-255, -248, 0, 215), (-162, -155, 0, 215), (-255, -155, 208, 215), (-432, -425, 93, 207), (-275, -268, 93, 207), (-432, -268, 200, 207), (-352, -348, 100, 200)): m.box((a - 1.8, y0, z0), (b + 1.8, y1, z1), *T, bevel=.5, along=1 if y1 - y0 > 20 else 2)
     m.box((a - 7, -436, 95), (b + 4, -264, 99.5), *T, bevel=.8, along=1); m.box((779, OY - 14, 95), (951, OY + 7, 99.5), *T, bevel=.8, along=0)
@@ -131,7 +173,7 @@ def office():
     d.box((-.9, 11, 21), (.9, 74, 93), *T, bevel=0, along=2); d.box((-.3, 11, 107), (.3, 74, 195), 'Glass', bevel=0); onx(d, -.7, 42.5, 160, 54, 16, 'office', -1); d.box((-2.9, 74, 84), (-2, 82, 106), 'Steel', (.70, .54, .28), .3); d.ball((-6.4, 78, 98), 2.9, 'Steel', (.80, .62, .32), seg=14, rings=10); d.tube([(-2, 78, 98), (-6, 78, 98)], 1, 'Steel', (.7, .54, .28)); d.ball((6.4, 78, 98), 2.9, 'Steel', (.80, .62, .32), seg=14, rings=10); d.tube([(2, 78, 98), (6, 78, 98)], 1, 'Steel', (.7, .54, .28))
     [d.tube([(-2.6, -.2, z), (-2.6, -.2, z + 9)], .8, 'Steel', (.5, .4, .25), seg=8) for z in (20, 100, 180)]
     m = Model('Garage_OfficeThings')        # a desk under the front window; whoever sat here got up and is nowhere
-    m.at((772, -352, 0), (0, 0, 90)); G = 'Enamel', (.30, .34, .32); m.box((-74, -36, 71), (74, 34, 75), 'Formica', (.55, .60, .52), .8); [m.tube([(-74, y, 73), (74, y, 73)], .9, 'Steel', seg=6) for y in (-36, 34)]
+    m.at((772, -352, 0), (0, 0, 90)); G = 'Enamel', (.30, .34, .32); m.box((-74, -36, 71), (74, 34, 75), 'Enamel', (.42, .46, .40), .8); [m.tube([(-74, y, 73), (74, y, 73)], .9, 'Steel', seg=6) for y in (-36, 34)]
     m.box((-72, -32, 6), (-32, 30, 71), *G, bevel=.6); [(m.box((-70, -34 , 10 + 20 * i), (-34, -31, 28 + 20 * i), *G, bevel=.5), m.tube([(-58, -34, 22 + 20 * i), (-58, -36, 22 + 20 * i), (-46, -36, 22 + 20 * i), (-46, -34, 22 + 20 * i)], .5, 'Steel', seg=6)) for i in range(3)]; [m.box((66, y - 2, 0), (70, y + 2, 71), *G, bevel=.4) for y in (-30, 28)]; [m.box((x - 2, y - 2, 0), (x + 2, y + 2, 7), *G, bevel=.4) for x in (-69, -35) for y in (-29, 27)]
     # telephone, its receiver lying on the desk
     m.at((782, -398, 75), (0, 0, 160)); m.extrude([(-9, 0), (9, 0), (9, 4), (0, 9), (-6, 9.6), (-9, 8)], 1, -10, 10, 'Plain', (.05, .05, .05)); [m.box((2.0 + 2.3 * i, -5 + 3.6 * j, 6.6 - 1.1 * i), (3.6 + 2.3 * i, -2.6 + 3.6 * j, 8.4 - 1.1 * i), 'Plain', WHITE, .3) for i in range(3) for j in range(3)]; m.at((792, -372, 76.4), (0, 0, 70)); m.tube(curve([(-10, 0, 1.6), (-6, 0, 2.6), (0, 0, 3.0), (6, 0, 2.6), (10, 0, 1.6)], 3), 1.5, 'Plain', (.05, .05, .05), seg=8); [m.ball((s * 10, 0, 1.2), (3.1, 3.0, 2.2), 'Plain', (.05, .05, .05), seg=12, rings=8) for s in (-1, 1)]
@@ -141,8 +183,8 @@ def office():
     m.at((764, -342, 75)); m.lathe([[8, 0], [8.4, .6], [8, 1.6], [2, 2.6], [1, 3]], 'Enamel', (.10, .20, .15), seg=24); m.tube([(0, 0, 2), (-1, 0, 20), (3, 0, 37)], .7, 'Steel', (.8, .8, .8), seg=8); m.at((764 + 5, -342, 75 + 35), (0, -24, 0)); m.lathe([[12, -7], [12.3, -7.2], [10.6, -1], [5, 5], [2.6, 6.4], [2.4, 9]], 'Enamel', (.10, .20, .15), seg=28); m.lathe([[11.7, -6.8], [10, -1], [4.6, 4], [.1, 4.6]], 'Enamel', WHITE, seg=28, cap=False); m.ball((0, 0, -1.6), (3.0, 3.0, 3.6), 'GarageLamp', seg=14, rings=10)
     m.at((790, -310, 75), (0, 0, 6)); battery(m); m.at(); m.tube(curve([(764, -342, 77), (768, -326, 75.6), (776, -316, 76), (786, -302, 95)], 5), .35, 'Plain', DARK, seg=5); m.tube(curve([(764, -342, 77), (774, -332, 75.6), (784, -326, 80), (786, -318, 95)], 5), .35, 'Plain', (.3, .02, .02), seg=5)
     # a swivel chair pushed back, a coat still over it
-    m.at((852, -372, 0), (0, 0, 28)); [m.tube([(0, 0, 9), (26 * math.cos(t), 26 * math.sin(t), 6)], [2.2, 1.4], 'Steel', (.3, .3, .3), seg=6) or m.ball((26 * math.cos(t), 26 * math.sin(t), 2.8), (2.8, 2, 2.8), 'Plain', DARK, seg=10, rings=6) for t in np.arange(5) * 1.2566]; m.tube([(0, 0, 8), (0, 0, 42)], 2.4, 'Steel', (.5, .5, .5)); m.lathe([[19, 42], [22, 43.5], [22.6, 47], [20, 49], [10, 49.8], [.1, 49.4]], 'Vinyl', (.35, .35, .4), seg=24)
-    m.tube([(16, 0, 44), (25, 0, 48), (27, 0, 70)], 1.4, 'Steel', (.4, .4, .4), seg=6); m.sheet(lambda u, v: (25 - 3 * math.cos((u - .5) * 2.4), -21 + 42 * u, 62 + 30 * v - 3 * (2 * u - 1) ** 4 * v), 10, 6, 'Vinyl', (.35, .35, .4), size=(42, 30))
+    m.at((852, -372, 0), (0, 0, 28)); [m.tube([(0, 0, 9), (26 * math.cos(t), 26 * math.sin(t), 6)], [2.2, 1.4], 'Steel', (.3, .3, .3), seg=6) or m.ball((26 * math.cos(t), 26 * math.sin(t), 2.8), (2.8, 2, 2.8), 'Plain', DARK, seg=10, rings=6) for t in np.arange(5) * 1.2566]; m.tube([(0, 0, 8), (0, 0, 42)], 2.4, 'Steel', (.5, .5, .5)); m.lathe([[19, 42], [22, 43.5], [22.6, 47], [20, 49], [10, 49.8], [.1, 49.4]], 'Plain', (.05, .05, .058), seg=24)
+    m.tube([(16, 0, 44), (25, 0, 48), (27, 0, 70)], 1.4, 'Steel', (.4, .4, .4), seg=6); m.sheet(lambda u, v: (25 - 3 * math.cos((u - .5) * 2.4), -21 + 42 * u, 62 + 30 * v - 3 * (2 * u - 1) ** 4 * v), 10, 6, 'Plain', (.05, .05, .058), size=(42, 30))
     m.sheet(lambda u, v: (25 + (13 * abs(v - .5) + 2.5) * (1 if v > .5 else -1) * (.42 + .15 * math.sin(9 * u)) + 1.2 * math.sin(17 * u + 4 * v), -25 + 50 * u + 2 * math.sin(5 * v), 95 - 118 * abs(v - .5) ** 1.15 * (1 - .12 * math.sin(6 * u)) + 1.2 * math.sin(11 * u)), 26, 24, 'Wool', (.16, .13, .08), size=(52, 118)); m.at()
     # filing cabinet, key board with one key left, calendar
     m.at((962, -416, 0)); m.box((-32, -30, 0), (34, 30, 132), 'Enamel', (.32, .36, .34), .8); [(m.box((-34, -27, 4 + 32 * i), (-31, 27, 34 + 32 * i), 'Enamel', (.36, .40, .38), .6), m.tube([(-34, -8, 24 + 32 * i), (-36.4, -8, 24 + 32 * i), (-36.4, 8, 24 + 32 * i), (-34, 8, 24 + 32 * i)], .6, 'Steel', seg=6)) for i in range(4)]; m.box((-20, -20, 132), (16, 14, 150), 'Carton', (1, 1, 1), .4); m.at()
@@ -258,7 +300,7 @@ def hoist():
     for i in range(n): c = z - 4 - i * 3.6; m.tube([(x + (1.0 if i % 2 else 0) * s, (0 if i % 2 else 1.0) * s, c + dz) for s, dz in ((1, 1.4), (1, -1.4), (0, -2.6), (-1, -1.4), (-1, 1.4), (0, 2.6))], .42, 'Steel', (.5, .5, .5), closed=True, seg=5)
     b = z - 4 - n * 3.6; m.tube(curve([(x, 0, b + 1), (x, 0, b - 4), (x + 3.4, 0, b - 8), (x + 1, 0, b - 12), (x - 3.4, 0, b - 9.4), (x - 3.8, 0, b - 6)], 4), curve([1.1, 1.2, 1.3, 1.4, 1.1, .3], 4), 'Steel', (.45, .45, .45), seg=8)
 def creeper():
-    m = Model('Garage_Creeper'); [m.box((-52, y, 7), (52, y + 9.4, 9), 'Pine', (.52, .36, .22), .5, along=0) for y in (-20, -10, 0.4, 10.6)]; [m.box((x - 3, -21, 5), (x + 3, 21, 7), 'Pine', (.4, .3, .2), .4, along=1) for x in (-42, 0, 42)]; [m.tube([(x, y - 1.3, 2.6), (x, y + 1.3, 2.6)], 2.6, 'Plain', DARK, seg=12) for x in (-42, 0, 42) for y in (-17, 17)]; m.box((-52, -16, 9), (-28, 16, 14), 'Vinyl', (.4, .4, .4), 2, seg=3)
+    m = Model('Garage_Creeper'); [m.box((-52, y, 7), (52, y + 9.4, 9), 'Pine', (.52, .36, .22), .5, along=0) for y in (-20, -10, 0.4, 10.6)]; [m.box((x - 3, -21, 5), (x + 3, 21, 7), 'Pine', (.4, .3, .2), .4, along=1) for x in (-42, 0, 42)]; [m.tube([(x, y - 1.3, 2.6), (x, y + 1.3, 2.6)], 2.6, 'Plain', DARK, seg=12) for x in (-42, 0, 42) for y in (-17, 17)]; m.box((-52, -16, 9), (-28, 16, 14), 'Plain', (.05, .05, .055), 2, seg=3)
 def reel():
     """An air hose on a drum, for the wall at y 0; the room is at +y. Its end hangs down."""
     m = Model('Garage_Reel'); G = 'Enamel', RED; m.box((-16, 0, -16), (16, 1.4, 20), 'Steel', (.4, .4, .4), .4); [m.box((s * 13 - 1, 0, -6), (s * 13 + 1, 24, 6), 'Steel', (.4, .4, .4), .4) for s in (-1, 1)]
@@ -286,7 +328,9 @@ def cones():
     m = Model('Garage_Jack'); m.box((-34, -9, 5), (24, -6, 15), 'Enamel', RED, .7); m.box((-34, 6, 5), (24, 9, 15), 'Enamel', RED, .7); m.box((-30, -6, 8), (-8, 6, 17), 'Enamel', RED, 1); [m.tube([(x, s * 11 - 2, 4), (x, s * 11 + 2, 4)], 4, 'Steel', (.4, .4, .4), seg=14) for x in (-30, 20) for s in (-1, 1)]; m.tube([(-4, 0, 12), (18, 0, 19)], 3, 'Enamel', RED, seg=8); m.box((12, -6, 18), (25, 6, 21), 'Steel', (.4, .4, .4), .8); m.tube([(-30, 0, 15), (-58, 0, 62), (-76, 0, 92)], 1.5, 'Steel', (.5, .5, .5), seg=8); m.tube([(-76, 0, 92), (-84, 0, 105)], 2.2, 'Plain', DARK, seg=8)
 
 def build():
-    shell(); roof(); doors(); floor(); blown(); office(); lift(); worklamp(); bench(); vice(); benchthings(); pegboard(); chest(); tyre(); rack(); drum(); hoist(); creeper(); reel(); belts(); hung(); cones()
+    shell(); roof(); doors(); floor(); blown(); office(); lift(); worklamp(); bench(); vice(); benchthings(); pegboard(); chest(); tyre(); rack(); drum(); hoist(); creeper(); reel(); belts(); hung(); cones(); yard()
+    if sys.argv[1:2] == ['look']: flakes()
+    place('Garage_Yard'); [place('Garage_Fir', (x, y, -10 - 25 * (i % 3)), 50 * i) for i, (x, y) in enumerate(((-690, -170), (-830, -20), (-700, 130), (-860, -330), (-780, 300), (-690, 470)))]
     for n in ('Shell', 'Roof', 'Marks', 'Water', 'Snow', 'Office', 'OfficeGlass', 'OfficeThings', 'OfficeTop', 'LiftTop', 'Bench', 'BenchThings', 'Tools', 'Boards'): place('Garage_' + n)
     place('Garage_RollerUp', (0, -245, 0), 0, 'roller_door'); place('Garage_RollerShut', (0, 245, 0), 0, 'roller_shut'); place('Garage_SideDoor', id='side_door'); place('Garage_OfficeDoor', (OX + 5, -247.4, 0), 0, 'office_door')
     place('Garage_LiftPost', (LIFT[0], POSTS[0], 0)); place('Garage_LiftPost', (LIFT[0], POSTS[1], 0), 180); place('Garage_WorkLamp', (LIFT[0], LIFT[1] - 6, 163), 0, 'work_lamp'); place('Garage_Starter', (612, 92, 0), 20)
@@ -304,13 +348,14 @@ _t = tyre
 def tyre(): _t(); stand()
 
 WARM, WORK_, COLD = (1, .64, .34), (1, .82, .60), (.42, .58, 1.0)
+SKY = (.0022, .0042, .0095)
 GAME_LIGHTS = [light((777, -341, 97), 26, 950, WARM, .5, True), light((820, -270, 170), 8, 340, WARM, .1),
-               light((560, 238, 150), 22, 950, WORK_, .6, True), light((455, -205, 188), 6.5, 420, (1, .80, .60), .1), light((620, -130, 185), 5, 340, (1, .76, .50), .1),
-               light((-240, -245, 290), 60, 900, COLD, .8, True, to=[240, -230, 0], cone=40), light((880, 80, 235), 4.2, 380, (.9, .86, .76), .1), light((120, 200, 230), 2.2, 420, COLD, .1)]
+               light((560, 238, 150), 42, 1050, WORK_, .6, True), light((440, 190, 225), 9, 520, (1, .80, .58), .1), light((440, -150, 192), 12, 460, (1, .80, .60), .1), light((640, -60, 200), 5, 360, (1, .76, .50), .1),
+               light((-240, -245, 290), 46, 760, COLD, .8, True, to=[240, -230, 0], cone=40), light((-120, -270, 240), 6, 520, COLD, .8), light((880, 80, 235), 5, 380, (.9, .86, .76), .1), light((110, 40, 205), 4.5, 400, (.86, .86, 1.0), .1)]
 STAGE = {'on': True, 'origin': [0, 700000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [350, -225],
-         'spots': [{'at': p} for p in ([240, -125], [205, -165], [170, -330], [290, -350], [200, -50], [130, -235], [110, -110], [395, -335])],
-         'shots': [{'from': [40, 345, 152], 'look': [610, -135, 150], 'fov': 68}, {'from': [330, 60, 148], 'look': [640, 160, 108], 'fov': 58}, {'from': [565, -215, 148], 'look': [235, -200, 146], 'fov': 62}, {'from': [250, -62, 152], 'look': [700, -112, 146], 'fov': 62}],
+         'spots': [{'at': p} for p in ([255, -110], [215, -190], [150, -270], [290, -350], [170, -60], [165, -370], [105, -150], [395, -335])],
+         'shots': [{'from': [40, 345, 152], 'look': [640, -95, 150], 'fov': 68}, {'from': [330, 60, 148], 'look': [640, 160, 108], 'fov': 58}, {'from': [530, -40, 148], 'look': [195, -215, 146], 'fov': 62}, {'from': [95, 30, 152], 'look': [700, -140, 146], 'fov': 62}],
          'trees': {'seed': 41, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1364, 1914, 1364]], 'clear': []}, 'dry': [[-14, -464, -20, 1014, 464, 440]], 'sound': {'wind': .35}}
-EXTRA = [((520, -108), 195, None)]
-SHOTS = {'near_bench': ((845, 20, 150), (985, 10, 120), 66, .9), 'near_office': ((640, -330, 150), (800, -330, 110), 62, .5), 'near_lift': ((430, 150, 150), (590, 300, 130), 66, .5), 'steps': ((560, 60, 150), (690, -190, 20), 62, .5), 'front': ((560, -60, 160), (0, 10, 150), 84, .9), 'right': ((400, -100, 160), (800, 450, 120), 74, .9), 'left': ((330, 100, 160), (560, -450, 130), 70, .9), 'top': ((60, -400, 180), (900, 300, 330), 80, 1.0), 'jobs': ((860, 190, 160), (1000, 230, 160), 60, .9), 'inside': ((985, -200, 160), (740, -350, 90), 74, .4)}
+EXTRA = [((560, -190), 172, None)]
+SHOTS = {'bay': ((330, -190, 150), (0, -250, 128), 66, .9), 'near_bench': ((845, 20, 150), (985, 10, 120), 66, .9), 'near_office': ((640, -330, 150), (800, -330, 110), 62, .5), 'near_lift': ((430, 150, 150), (590, 300, 130), 66, .5), 'steps': ((560, 60, 150), (690, -190, 20), 62, .5), 'front': ((560, -60, 160), (0, 10, 150), 84, .9), 'right': ((400, -100, 160), (800, 450, 120), 74, .9), 'left': ((330, 100, 160), (560, -450, 130), 70, .9), 'top': ((60, -400, 180), (900, 300, 330), 80, 1.0), 'jobs': ((860, 190, 160), (1000, 230, 160), 60, .9), 'inside': ((985, -200, 160), (740, -350, 90), 74, .4)}
 run(globals())

@@ -8,13 +8,15 @@ NAME, EVENTS = 'gas_shop', ['s_cashier', 's_machines', 's_pumps']
 L, W, H, T = 900, 400, 300, 14
 OUT = (-T, -W - T, L + T, W + T)
 DOOR, WINS, PART, BACK = (-52, 52), [(-350, -90, 70, 235), (90, 350, 70, 235)], 770, (80, 168)      # PART: the wall behind the counter, BACK: the door in it
-GLOWS = {'ShopTube': ((.72, 1.0, .74), 7.0), 'ShopCool': ((.50, .74, 1.0), 6.0), 'ShopVend': ((.30, .58, 1.0), 5.0), 'ShopRed': ((1.0, .07, .03), 6.0), 'ShopAmber': ((1.0, .46, .12), 7.0), 'ShopGreen': ((.10, 1.0, .35), 4.0)}
+GLOWS = {'ShopTube': ((.72, 1.0, .74), 7.0), 'ShopCool': ((.50, .74, 1.0), 6.0), 'ShopVend': ((.30, .58, 1.0), 5.0), 'ShopRed': ((1.0, .07, .03), 6.0), 'ShopAmber': ((1.0, .46, .12), 7.0), 'ShopGreen': ((.10, 1.0, .35), 4.0), 'ShopDigit': ((.05, 1.0, .30), 1.5)}
 STEEL, TRIM, SICK = (.50, .51, .50), (.05, .13, .26), (.50, .56, .43)
 
 # ---------------------------------------------------------------- what is sold here
-def wrap(m, r, h, rect, turn=0, seg=12, lid='Steel', ti=(.75, .75, .75), neck=0):
-    """A tin or can with its paper all the way round. neck: how far it narrows at both ends."""
-    u0, v0, u1, v1 = rect; m.lathe([[r - neck, 0], [r, neck + .01]], lid, ti, seg, cap=False); m.lathe([[r, h - neck], [r - neck, h - .01], [r - neck - .3, h], [r - neck - .5, h - .35], [.1, h - .35]], lid, ti, seg, cap=False)
+def wrap(m, r, h, rect, turn=0, seg=12, lid='Steel', ti=(.75, .75, .75), neck=0, low=False):
+    """A tin or can with its paper all the way round. neck: how far it narrows at both ends. low: for the many on shelves, fewer faces and no underside."""
+    u0, v0, u1, v1 = rect
+    if low: m.lathe([[r, h - neck], [r - neck - .25, h], [.1, h - .3]], 'Plain', (.40, .41, .41), seg, cap=False)      # bright steel would only mirror the dark
+    else: m.lathe([[r - neck, 0], [r, neck + .01]], lid, ti, seg, cap=False); m.lathe([[r, h - neck], [r - neck, h - .01], [r - neck - .3, h], [r - neck - .5, h - .35], [.1, h - .35]], lid, ti, seg, cap=False)
     P = [(r * math.cos(t + turn), -r * math.sin(t + turn), z) for t in np.linspace(0, 2 * math.pi, seg + 1) for z in (neck, h - neck)]; m.add(P, [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(seg)], 'Shop', uv=[[(lin(u0, u1, a / seg), b) for a, b in ((i, v0), (i + 1, v0), (i + 1, v1), (i, v1))] for i in range(seg)], smooth=True)
 def pillow(m, rect, w, h, t, tilt=0, n=4):
     """A bag of crisps or a bar: two printed skins, fat in the middle. Looks to +x, zero in the middle of its lower edge."""
@@ -23,19 +25,29 @@ def pillow(m, rect, w, h, t, tilt=0, n=4):
         V = [(s * t / 2 * (math.sin(math.pi * a / n) * math.sin(math.pi * b / (n + 1))) ** .6 + tilt * b / n, (w / 2 - w * a / n) * s * (1 - .06 * math.sin(math.pi * b / (n + 1))), h * b / (n + 1)) for b in range(n + 2) for a in range(n + 1)]; F = [[b * (n + 1) + a, b * (n + 1) + a + 1, (b + 1) * (n + 1) + a + 1, (b + 1) * (n + 1) + a] for b in range(n + 1) for a in range(n)]
         m.add(V, F, 'Shop', uv=[[(lin(u0, u1, (k % (n + 1)) / n), lin(v0, v1, (k // (n + 1)) / (n + 1))) for k in f] for f in F], smooth=True)
 def goods():
-    G = {k: Good(13, 6, 18, lambda m, k=k: pillow(m, SPOT[k], 13, 18, 5.6)) for k in CRISP}; G.update({k: Good(10, 3.4, 6.6, lambda m, k=k: pillow(m, SPOT[k], 10, 6.6, 3.2)) for k in CRACK}); G.update({k: Good(13, 2.6, 4, lambda m, k=k: pillow(m, SPOT[k], 13, 4, 2.4, n=3)) for k in BAR})
+    G = {k: Good(13, 6, 18, lambda m, k=k: pillow(m, SPOT[k], 13, 18, 5.6, n=3)) for k in CRISP}; G.update({k: Good(10, 3.4, 6.6, lambda m, k=k: pillow(m, SPOT[k], 10, 6.6, 3.2, n=3)) for k in CRACK}); G.update({k: Good(13, 2.6, 4, lambda m, k=k: pillow(m, SPOT[k], 13, 4, 2.4, n=3)) for k in BAR})
     G.update({k: boxed('Shop', SPOT[k], *q) for k, q in {'cereal': (17, 26, 6), 'noodle': (11, 13, 10), 'coffee': (10, 15, 7), 'rice': (13, 19, 5), 'cookie': (13, 18, 6), 'oil': (12, 21, 8), 'wash': (13, 24, 11), 'match': (9, 6, 6)}.items()})
-    r = random.Random(1); G.update({k: Good(2 * q[0] + .1, 2 * q[0], q[1], lambda m, k=k, q=q: wrap(m, *q, SPOT[k], 1.55 + r.uniform(-.12, .12))) for k, q in {'t1': (3.8, 11), 't2': (3.8, 11), 't3': (3.4, 10), 't4': (4.2, 4.4), 't5': (3.8, 11), 't6': (3.4, 10)}.items()})
-    G.update({k: Good(6.6, 6.6, 12.2, lambda m, k=k: wrap(m, 3.3, 12.2, SPOT[k], 1.55 + r.uniform(-.7, .7), 10, neck=.7)) for k in ('d1', 'd2', 'd3', 'd4', 'd6')})
+    r = random.Random(1); G.update({k: Good(2 * q[0] + .1, 2 * q[0], q[1], lambda m, k=k, q=q: wrap(m, *q, SPOT[k], 1.55 + r.uniform(-.12, .12), 9, low=True)) for k, q in {'t1': (3.8, 11), 't2': (3.8, 11), 't3': (3.4, 10), 't4': (4.2, 4.4), 't5': (3.8, 11), 't6': (3.4, 10)}.items()})
+    G.update({k: Good(6.6, 6.6, 12.2, lambda m, k=k: wrap(m, 3.3, 12.2, SPOT[k], 1.55 + r.uniform(-.7, .7), 9, neck=.7, low=True)) for k in ('d1', 'd2', 'd3', 'd4', 'd6')})
     G['d5'] = bottled('Shop', SPOT['d5'], 3.2, 20, (.42, .56, .62), (.03, .12, .35), seg=10); G['d7'] = bottled('Shop', SPOT['d7'], 3.4, 18, (.30, .17, .09), WHITE, seg=10); G['big'] = bottled('Shop', SPOT['d1'], 5, 27, (.05, .012, .008), (.4, .02, .02), seg=12); G['milk'] = bottled('Shop', SPOT['d5'], 4.6, 24, (.76, .76, .73), (.04, .15, .45), seg=10, neck=.5); return G
 SNACK, CANDY, TIN, BOX_, AUTO = tuple(CRISP), (*BAR, *CRACK), ('t1', 't2', 't3', 't5', 't6', 't4'), ('cereal', 'rice', 'cookie', 'coffee', 'noodle'), ('oil', 'wash', 'match')
+
+def digits(m, text, y, z, x, h=7, s=-1, glow='ShopDigit'):
+    """Seven glowing bars for each figure, on a face at x that looks to s*x; y is the middle of the row. A dot takes a third of a place."""
+    w, t = h * .54, h * .11; adv = [w * .55 if c in '.:' else w * 1.42 for c in text]; at = -sum(adv) / 2; on = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '$': 'afgcd'}
+    def bar(p0, z0, p1, z1): e = [y - s * v for v in (p0, p1)]; m.box((min(x, x + .25 * s), min(e), z + z0), (max(x, x + .25 * s), max(e), z + z1), glow, bevel=0)
+    for c, a in zip(text, adv):
+        p = at + (a - w) / 2; g = t * .25; k = h / 2; at += a
+        if c in '.:': [bar(at - a / 2 - t * .6, q, at - a / 2 + t * .6, q + t * 1.2) for q in ((0,) if c == '.' else (h * .22, h * .66))]; continue
+        for n, q in {'a': (p + t, h - t, p + w - t, h), 'g': (p + t, k - t / 2, p + w - t, k + t / 2), 'd': (p + t, 0, p + w - t, t), 'f': (p, k + g, p + t, h - g), 'b': (p + w - t, k + g, p + w, h - g), 'e': (p, g, p + t, k - g), 'c': (p + w - t, g, p + w, k - g)}.items():
+            if n in on[c]: bar(*q)
 
 # ---------------------------------------------------------------- the house
 NX, NY = 15, 13; X, D = L / NX, 2 * W / NY
 LIT, DEAD = [(2, 9), (6, 9), (10, 9)], [(2, 2), (6, 2), (10, 2), (2, 5), (6, 5), (10, 5)]
 def shell():
     m = Model('Shop_Shell'); lo = (.33, .38, .30); band = [(0, 96, 'Paint', lo), (96, 104, 'Plain', TRIM), (104, 238, 'Paint', SICK), (238, 250, 'Plain', TRIM), (250, 999, 'Paint', SICK)]
-    m.sheet(lambda u, v: (u * L, lin(-W, W, v), 0), 9, 8, 'Shoptile', (.74, .80, .72), size=(L, 2 * W), smooth=False); m.box((-T, DOOR[0], -4), (1, DOOR[1], -.1), 'Concrete', (.8, .8, .8), 0)
+    m.sheet(lambda u, v: (u * L, lin(-W, W, v), 0), 9, 8, 'Shoptile', (.74, .80, .72), size=(L, 2 * W), smooth=False); m.box((-T, DOOR[0], -4), (1, DOOR[1], -.1), 'Plain', (.8, .8, .8), 0)
     wall(m, 0, -T, 0, -W - T, W + T, H + 40, [(*DOOR, 0, 214), *WINS], 'Paint', bands=band); wall(m, 0, L, L + T, -W - T, W + T, H + 40, [], 'Paint', bands=band)
     for y0, y1 in ((-W - T, -W), (W, W + T)): wall(m, 1, y0, y1, 0, L, H + 40, [], 'Paint', bands=band)
     wall(m, 0, PART, PART + 10, 60, W, H + 40, [(*BACK, 0, 208)], 'Paint', bands=band); wall(m, 1, 60, 70, PART + 10, L, H + 40, [], 'Paint', bands=band)
@@ -59,7 +71,7 @@ def forecourt():
     """Outside: the roof over the pumps, dark; two pumps, the price board. Seen only through the windows."""
     m = Model('Shop_Forecourt'); m.box((-760, -420, 440), (-240, 420, 500), 'Enamel', (.24, .26, .28), 2); m.box((-764, -424, 462), (-236, 424, 480), 'Enamel', (.22, .03, .03), 1); m.sheet(lambda u, v: (lin(-764, -236, u), lin(-424, 424, v), 500 + 22 * (min(1, 8 * u, 8 * (1 - u)) * min(1, 10 * v, 10 * (1 - v))) ** .5 + 3 * math.sin(9 * u + 14 * v)), 20, 30, 'Snow', size=(528, 848))
     for y in (-250, 250):
-        m.box((-520, y - 10, -10), (-500, y + 10, 442), 'Steel', (.4, .4, .4), 1); m.box((-640, y - 40, -10), (-380, y + 40, 6), 'Concrete', bevel=2)
+        m.box((-520, y - 10, -10), (-500, y + 10, 442), 'Steel', (.4, .4, .4), 1); m.box((-640, y - 40, -10), (-380, y + 40, 6), 'Plain', (.45, .46, .46), 2)
         m.sheet(lambda u, v: (lin(-660, -360, u), lin(y - 70, y + 70, v), -9 + 26 * (math.sin(math.pi * u) * math.sin(math.pi * v)) ** .7 + 2 * math.sin(20 * u + 9 * v)), 24, 14, 'Snow', size=(300, 140))
         for x in (-445, -590):
             m.box((x - 22, y - 34, 4), (x + 22, y + 34, 92), 'Enamel', (.22, .03, .03), 2); m.box((x - 20, y - 32, 92), (x + 20, y + 32, 172), 'Enamel', (.42, .43, .42), 2); m.box((x + 19, y - 24, 122), (x + 21, y + 24, 160), 'Plain', (.008, .010, .012), .4); m.sheet(lambda u, v: (lin(x - 23, x + 23, u), lin(y - 35, y + 35, v), 171 + 9 * (min(1, 5 * u, 5 * (1 - u)) * min(1, 5 * v, 5 * (1 - v))) ** .5), 8, 8, 'Snow', size=(46, 70))
@@ -137,8 +149,8 @@ def counter():
     with put(m, (606, 246, 96), (0, 0, 4)):
         m.box((-17, -20, 0), (19, 20, 10), 'Plain', (.05, .052, .055), 1); m.box((18, -17, 2), (19.6, 17, 8.6), 'Plain', (.09, .09, .09), .4); m.add([(-15, -19, 10), (-15, 19, 10), (17, 19, 10), (17, -19, 10), (-15, -19, 26), (-15, 19, 26), (-7, 19, 26), (-7, -19, 26), (17, -19, 13), (17, 19, 13)], [[0, 1, 5, 4], [4, 5, 6, 7], [7, 6, 9, 8], [8, 9, 2, 3], [0, 4, 7, 8, 3], [1, 2, 9, 6, 5]], 'Plain', (.42, .42, .37))
         P = lambda t, y, o=.15: (lin(17, -7, t) + o * .5, y, lin(13, 26, t) + o); m.card([P(.08, 14), P(.08, -14), P(.80, -14), P(.80, 14)], 'Shop', SPOT['till'])
-        m.tube([(-11, 0, 26), (-11, 0, 36)], 1.4, 'Plain', DARK); m.box((-14, -13, 34), (-8, 13, 45), 'Plain', (.05, .052, .055), .8); [m.box((-14.4, -8 + 4.4 * i, 37), (-14, -5.4 + 4.4 * i, 42), 'ShopGreen', bevel=0) for i in range(4)]; m.box((-8.1, -10, 36), (-7.7, 10, 43), 'ShopGreen', bevel=0)
-        m.box((-15, 24, 0), (-2, 35, 5), 'Plain', DARK, .8); m.box((-15.4, 25, 1), (-14.8, 34, 4), 'ShopRed', bevel=0)      # card reader
+        m.tube([(-11, 0, 26), (-11, 0, 36)], 1.4, 'Plain', DARK); m.box((-14, -13, 34), (-8, 13, 45), 'Plain', (.05, .052, .055), .8); m.box((-14.2, -11.5, 35.6), (-13.8, 11.5, 43.4), 'Plain', (.004, .008, .006), .2); digits(m, '8.53', 0, 36.4, -14.2, 6.2); m.box((-8.2, -11.5, 35.6), (-7.8, 11.5, 43.4), 'Plain', (.004, .008, .006), .2); digits(m, '8.53', 0, 36.4, -7.8, 6.2, 1)      # what Dev owes; it has stood there since Friday
+        m.box((-15, 24, 0), (-2, 35, 5), 'Plain', DARK, .8); m.box((-15.3, 25.4, 1), (-14.8, 33.6, 3.8), 'Plain', (.03, .06, .04), .1); m.box((-15.5, 32, 4.1), (-14.9, 32.8, 4.6), 'ShopRed', bevel=0)      # card reader
         m.tube(curve([(10, 20, 4), (20, 30, 1), (26, 34, -20), (24, 34, -90)], 5), .5, 'Plain', DARK, 6)
     # scratch cards in their box
     with put(m, (592, 320, 96), (0, 0, -6)):
@@ -149,7 +161,7 @@ def counter():
     with put(m, (600, 366, 96)):
         m.box((-22, -28, 0), (24, 28, 7), 'Steel', STEEL, 1); m.box((-22, -29, 0), (24, -27, 16), 'Steel', STEEL, .6); m.box((-22, 27, 0), (24, 29, 16), 'Steel', STEEL, .6)
         for i in range(9): m.tube([(-18 + 4.6 * i, -27, 9 + .45 * i), (-18 + 4.6 * i, 27, 9 + .45 * i)], 1.7, 'Chrome', seg=10)
-        for i, y, a in ((1, -14, .5), (1, 3, .4), (3, -8, .55), (4, 10, .35), (6, -12, .3)): x, z = -18 + 4.6 * i + 2.3, 9 + .45 * i + 2.5; P = [(x, y + 7.4 * t, z - .5 * t * t) for t in np.linspace(-1, 1, 9)]; m.tube(P, [.4, 1.0, 1.25, 1.3, 1.3, 1.3, 1.25, 1.0, .4], 'Vinyl', (a, .32 * a / .5, .3), 9)      # what has been turning since Monday
+        for i, y, a in ((1, -14, .5), (1, 3, .4), (3, -8, .55), (4, 10, .35), (6, -12, .3)): x, z = -18 + 4.6 * i + 2.3, 9 + .45 * i + 2.5; P = [(x, y + 7.4 * t, z - .5 * t * t) for t in np.linspace(-1, 1, 9)]; m.tube(P, [.4, 1.0, 1.25, 1.3, 1.3, 1.3, 1.25, 1.0, .4], 'Plain', (a, .32 * a / .5, .3), 9)      # what has been turning since Monday
         m.sheet(lambda u, v: (-22 + 44 * u, lin(-28, 28, v), 17 + 15 * math.sin(math.pi * (.12 + .76 * u)) ** .8), 10, 1, 'Glass'); m.box((-22.6, -20, 1), (-22, 20, 6), 'Plain', DARK, .2); m.box((-23, 16, 2.6), (-22.4, 18, 4.4), 'ShopAmber', bevel=0); m.card(facing(-1, -22, 14, -22.8, 1.2, 5.8), 'Shop', SPOT['grill'])
     # his papers, his supper, money nobody took
     for k, x, y, t, w, h, z in (('ledger', 618, 282, 78, 26, 18, 96.1), ('news', 583, 196, 95, 21, 29, 96.1), ('bill', 584, 276, 60, 13, 6, 96.2), ('bill', 582, 273, 84, 13, 6, 96.35), ('paid', 588, 280, 82, 8, 5.4, 96.6), ('bill', 586, 218, 112, 13, 6, 96.3)):
@@ -160,6 +172,17 @@ def counter():
     m.box((576, 178, 96), (588, 190, 97), 'Plain', DARK, .3); [m.ball((582 + 3.2 * math.cos(i * 2.2), 184 + 3 * math.sin(i * 2.2), 97.4), (.95, .95, .12), 'Steel', (.8, .5, .3) if i % 2 else (.8, .8, .8), 10, 4) for i in range(6)]      # take a penny
     # under the top on his side
     m.box((x1 - 7, y0 + 4, 50), (x1 - 2, y1 - 2, 52), 'Steel', (.5, .5, .5), .2); return m
+
+def receipt():
+    """The till has printed all week and nobody has torn it off: down the front of the counter and out over the floor."""
+    m = Model('Shop_Receipt'); P = curve([(595, 264, 110), (590, 264.5, 110.5), (580, 265, 103), (572, 265.5, 98), (568.4, 266, 96.6), (566, 266.4, 90), (565.4, 267, 60), (563, 267, 24), (559, 266, 6), (550, 264, 1.0), (532, 258, 2.6), (512, 248, .8), (494, 240, 4.2), (478, 238, .9), (466, 244, 1.6), (462, 256, 5), (470, 266, 7), (483, 264, 3), (490, 254, 6), (482, 246, 7.4), (470, 250, 9)], 5); w = 3.9; V, L_ = [], [0]
+    for i, p in enumerate(P):
+        a, b = P[max(0, i - 1)], P[min(len(P) - 1, i + 1)]; t = np.subtract(b, a); n = np.array([t[1], -t[0], 0.0]); n = n / (np.linalg.norm(n) or 1) if np.hypot(*t[:2]) > .6 else np.array([0, 1.0, 0]); n = -n if i < 45 and n[1] < 0 or i >= 45 and V and np.dot(n, np.subtract(V[-1], V[-2])) < 0 else n; k = .35 * math.sin(i * .5)
+        V += [tuple(np.array(p) - n * w + (0, 0, max(0, k))), tuple(np.array(p) + n * w + (0, 0, max(0, -k)))]; L_.append(L_[-1] + float(np.linalg.norm(t)) / 2)
+    F = [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(len(P) - 1)]; u0, v0, u1, v1 = SPOT['receipt']; U = []
+    for i in range(len(P) - 1): a = (L_[i] / 30) % 1; b = a + (L_[i + 1] - L_[i]) / 30; b = min(b, 1); U.append([(u0, lin(v0, v1, 1 - a)), (u1, lin(v0, v1, 1 - a)), (u1, lin(v0, v1, 1 - b)), (u0, lin(v0, v1, 1 - b))])
+    m.add(V, F, 'Shop', uv=U, smooth=True); m.add([(x + .06, y, z - .06) for x, y, z in V], F, 'Plain', (.62, .62, .58), smooth=True)
+    m.box((590, 258, 96), (602, 271, 108), 'Plain', (.05, .052, .055), 1); m.box((589.6, 259.5, 107.6), (597, 269.5, 108.6), 'Plain', DARK, .2); return m
 
 def smokes():
     """The cigarettes behind him."""
@@ -175,7 +198,7 @@ def smokes():
     # below: a bench with drawers, cartons, his things
     m.box((x - 38, y0, 86), (x, y1, 90), 'Formica', (.55, .58, .50), .8, along=1); m.box((x - 34, y0 + 2, 8), (x, y1, 86), 'Enamel', (.28, .31, .30), .5); m.box((x - 30, y0 + 4, 0), (x, y1, 8), 'Plain', DARK, .2)
     for i in range(3): [(m.box((x - 35.4, y0 + 5 + 59 * i, z), (x - 34, y0 + 60 + 59 * i, z + h), 'Enamel', (.33, .36, .35), .5), m.tube([(x - 35, y0 + 24 + 59 * i, z + h - 5), (x - 37.4, y0 + 24 + 59 * i, z + h - 5), (x - 37.4, y0 + 41 + 59 * i, z + h - 5), (x - 35, y0 + 41 + 59 * i, z + h - 5)], .5, 'Chrome', seg=6)) for z, h in ((11, 48), (62, 21))]
-    with put(m, (x - 22, 236, 90), (0, 0, 172)): m.box((-13, -20, 0), (13, 20, 25), 'Steel', (.10, .10, .11), 1.2); m.box((12.6, -18, 3), (13.4, 8, 22), 'Plain', (.012, .014, .018), .3); m.box((13, 10, 3), (13.6, 18, 22), 'Plain', DARK, .2); [m.box((13.5, 11.6 + 3 * i, 17), (13.8, 13.6 + 3 * i, 20), 'ShopGreen', bevel=0) for i in range(2)]      # microwave
+    with put(m, (x - 22, 236, 90), (0, 0, 172)): m.box((-13, -20, 0), (13, 20, 25), 'Steel', (.10, .10, .11), 1.2); m.box((12.6, -18, 3), (13.4, 8, 22), 'Plain', (.012, .014, .018), .3); m.box((13, 10, 3), (13.6, 18, 22), 'Plain', DARK, .2); digits(m, '0:00', 14, 17.6, 13.6, 2.2, 1)      # microwave
     G = goods()
     for i, (k, y) in enumerate((('noodle', 280), ('noodle', 292), ('t1', 306), ('d5', 318))):
         with put(m, (x - 20 + i % 2 * 4, y, 90.05), (0, 0, 180 + 9 * i)): G[k].make(m)
@@ -192,11 +215,11 @@ def seat():
     """The high chair behind the counter: he has slept on it. A folded blanket, his apron over the back. Zero on the floor, it looks to -x."""
     m = Model('Shop_Stool'); ch = (.60, .60, .60)
     for a, b in ((-1, -1), (-1, 1), (1, -1), (1, 1)): m.tube([(a * 21, b * 20, 0), (a * 16, b * 16, 58)], 1.3, 'Chrome', ch, 8)
-    m.tube([(a * 19.3, b * 18.6, 20) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1, 'Chrome', ch, 8, closed=True); m.lathe([[17, 57], [20, 58], [20.6, 61], [19, 63.4], [10, 64.4], [.1, 64]], 'Vinyl', (.12, .12, .13), 28)
+    m.tube([(a * 19.3, b * 18.6, 20) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1, 'Chrome', ch, 8, closed=True); m.lathe([[17, 57], [20, 58], [20.6, 61], [19, 63.4], [10, 64.4], [.1, 64]], 'Plain', (.12, .12, .13), 28)
     for b in (-1, 1): m.tube(curve([(16, b * 15, 58), (22, b * 16, 72), (25, b * 15, 96)], 4), 1.2, 'Chrome', ch, 8)
-    m.sheet(lambda u, v: (23.4 + 1.6 * v - 2.5 * math.cos(math.pi * (u - .5)), lin(-17, 17, u), 78 + 20 * v), 10, 5, 'Vinyl', (.12, .12, .13), size=(34, 20)); m.sheet(lambda u, v: (26 + 1.6 * v - 2.5 * math.cos(math.pi * (u - .5)), lin(-17, 17, u), 78 + 20 * v), 10, 5, 'Vinyl', (.10, .10, .11), size=(34, 20))
-    for i in range(3): m.sheet(lambda u, v, i=i: (-15 + 30 * u + .6 * math.sin(9 * v + i), lin(-16, 16, v) + .8 * math.sin(7 * u + 2 * i), 64.6 + 1.5 * i + 1.5 * (min(1, 7 * u, 7 * (1 - u)) * min(1, 7 * v, 7 * (1 - v))) ** .4 + .4 * math.sin(6 * u + 5 * v + i)), 14, 14, 'Plaid', size=(30, 32))
-    m.sheet(lambda u, v: (28.4 + 1.2 * math.sin(u * 9) * v + (-3.5 if v < .5 else 0) * (1 - 2 * abs(v - .25)) * (v < .5), lin(-13, 12, u) + 1.5 * math.sin(v * 5), 100.4 - (abs(v - .28) * 62 if v > .28 else (.28 - v) * 40) + .5 * math.sin(u * 14)), 14, 18, 'Canvas', (.10, .22, .20), size=(26, 60)); return m
+    m.sheet(lambda u, v: (23.4 + 1.6 * v - 2.5 * math.cos(math.pi * (u - .5)), lin(-17, 17, u), 78 + 20 * v), 10, 5, 'Plain', (.12, .12, .13), size=(34, 20)); m.sheet(lambda u, v: (26 + 1.6 * v - 2.5 * math.cos(math.pi * (u - .5)), lin(-17, 17, u), 78 + 20 * v), 10, 5, 'Plain', (.10, .10, .11), size=(34, 20))
+    for i in range(3): m.sheet(lambda u, v, i=i: (-15 + 30 * u + .6 * math.sin(9 * v + i), lin(-16, 16, v) + .8 * math.sin(7 * u + 2 * i), 64.6 + 1.5 * i + 1.5 * (min(1, 7 * u, 7 * (1 - u)) * min(1, 7 * v, 7 * (1 - v))) ** .4 + .4 * math.sin(6 * u + 5 * v + i)), 14, 14, 'Wool', (.34, .07, .06), size=(30, 32))
+    m.sheet(lambda u, v: (28.4 + 1.2 * math.sin(u * 9) * v + (-3.5 if v < .5 else 0) * (1 - 2 * abs(v - .25)) * (v < .5), lin(-13, 12, u) + 1.5 * math.sin(v * 5), 100.4 - (abs(v - .28) * 62 if v > .28 else (.28 - v) * 40) + .5 * math.sin(u * 14)), 14, 18, 'Wool', (.10, .22, .20), size=(26, 60)); return m
 
 def coffee():
     """The coffee bar at the right wall: zero is the middle of its back, it looks to -y. One pot is full, one has burnt dry on its plate."""
@@ -216,7 +239,7 @@ def coffee():
         for k in range((9, 6, 3)[i]): m.at((x, -14, 92 + 1.5 * k)); m.lathe([[2.9, 0], [4.0, 10], [4.2, 10.2], [3.9, 9.8], [2.8, .4], [.1, .4]], 'Plain', (.70, .68, .60), 14, cap=False)
     m.at(); m.box((40, -34, 92), (76, -8, 101), 'Plain', (.07, .07, .075), .6)
     for i in range(3): m.box((41.5 + 11.6 * i, -33, 96), (51.6 + 11.6 * i, -9, 100.6), 'Plain', DARK, .2); [m.box((43 + 11.6 * i + .9 * q, -30, 98), (43.6 + 11.6 * i + .9 * q, -12 + r.uniform(-1, 1), 104 + r.uniform(-1, 1)), 'Plain', ((.75, .74, .68), (.60, .24, .20), (.35, .20, .1))[i], .05) for q in range(8)]
-    m.sheet(lambda u, v: (-2 + 24 * u, -44 + 17 * v, 92.3 + .5 * math.sin(u * 7) * math.sin(v * 5) + .3), 8, 6, 'Canvas', (.30, .36, .36), size=(24, 17)); return m
+    m.sheet(lambda u, v: (-2 + 24 * u, -44 + 17 * v, 92.3 + .5 * math.sin(u * 7) * math.sin(v * 5) + .3), 8, 6, 'Wool', (.30, .36, .36), size=(24, 17)); return m
 
 # ---------------------------------------------------------------- shelves, small things
 def shelves():
@@ -229,7 +252,7 @@ def shelves():
                 room = (*zs, 146)[j + 1] - z; d = 35 if j == 0 else 32 - 3 * (j == len(zs) - 1)
                 if name.endswith('B'):        # he has faced this one up, tin by tin, more than once
                     kinds = [G[('t1', 't5', 't2')[(j + n) % 3]] for n in range(3)] if j % 2 else [G[('t3', 't6')[(j // 2 + n) % 2]] for n in range(3)]
-                    for n, g in enumerate(kinds): a = -128 + 86 * n; fill(m, r, a, a + 85, d, z, [g], 1, s, 60, 0, (40, 40))
+                    for n, g in enumerate(kinds): a = -128 + 86 * n; fill(m, r, a, a + 85, d, z, [g], 1, s, 60, 0, (40, 40), rows=2)
                 else: fill(m, r, -128, 128, d, z, pick(('cookie', 'cereal', 'rice', 'coffee') if j == 0 and s > 0 else k), (1, .97, .92, .95)[j], s, room, mess, (2, 4))
         for e in (-1, 1): m.box((min(e * 130, e * 132.5), -34, 2), (max(e * 130, e * 132.5), 34, 137), 'Enamel', (.52, .55, .48), .5); m.card(facing(e, -28, 28, e * 132.8, 108, 132), 'Shop', SPOT['aisle'])
     m = Model('Shop_Wall'); r = random.Random(9); zs = (16, 52, 88, 122, 154); bay(m, 380, 1, 34, zs, 192, 'Shop', P, tint, edge, r=r)
@@ -260,27 +283,35 @@ def small():
     m.at(); m.box((2, 176, 70), (10, 200, 84), 'Plain', (.05, .055, .06), 1.2); [m.box((10, 178 + 1.6 * i, 72), (10.3, 178.8 + 1.6 * i, 82), 'Plain', (.12, .12, .12), 0) for i in range(8)]; m.tube([(6, 198, 84), (3, 214, 122)], .25, 'Chrome', seg=5)
     m = Model('Shop_Bin'); m.lathe([[15, 0], [17, 58], [18, 59], [18, 62], [16.4, 62], [16, 58], [14, 2], [.1, 2]], 'Plain', (.05, .055, .06), 20, cap=False); m.sheet(lambda u, v: ((15 + 3.6 * v + .7 * math.sin(u * 44)) * math.cos(6.2832 * u), (15 + 3.6 * v + .7 * math.sin(u * 44)) * math.sin(6.2832 * u), 48 + 15 * v ** .5 - 9 * max(0, v - .8) * 4), 40, 6, 'Plain', (.03, .03, .035), size=(90, 16))
 
+def notes():
+    """PAID, on every door he has taken something from. Yellow slips on tape."""
+    m = Model('Shop_Notes')
+    for x, y, z, t in ((L - 72.4, -352, 132, 4), (L - 72.4, -268, 118, -7), (L - 72.4, -126, 140, 3)):
+        with put(m, (x, y, z), (t, 0, 0)): m.box((0, -6, -4), (.12, 6, 4), 'Plain', (.55, .46, .12), 0); m.card(facing(-1, -6, 6, -.05, -4, 4), 'Shop', SPOT['paid'])
+    return m
+
 def build():
-    shell(); forecourt(); door(); panes(); inner(); vend('Shop_VendA', 'vend1', (.05, .07, .10), 1, tuple(CRISP), ('pbc', 'chc', 'nut', 'gum')); vend('Shop_VendB', 'vend2', (.10, .03, .08), 2, tuple(BAR), ('b1', 'chc', 'b4', 'pbc', 'b6')); drinks(); counter(); smokes(); seat(); coffee(); shelves(); small(); blown('Shop_Blown', -50, 50, 60, 1, 6, .45)
+    notes(); shell(); forecourt(); door(); panes(); inner(); vend('Shop_VendA', 'vend1', (.05, .07, .10), 1, tuple(CRISP), ('pbc', 'chc', 'nut', 'gum')); vend('Shop_VendB', 'vend2', (.10, .03, .08), 2, tuple(BAR), ('b1', 'chc', 'b4', 'pbc', 'b6')); drinks(); counter(); receipt(); smokes(); seat(); coffee(); shelves(); small(); blown('Shop_Blown', -50, 50, 60, 1, 6, .45)
     G = goods(); kw = dict(glow='ShopCool', mat='Shop', tint=(.13, .15, .17), w=74)
     cooler('Shop_CoolA', [G[k] for k in ('d1', 'd2', 'd3', 'd6')], 1, seed=1, head=SPOT['cold'], **kw); cooler('Shop_CoolB', [G[k] for k in ('d5', 'd4', 'd7')], 1, seed=2, head=SPOT['cold'], **kw); cooler('Shop_CoolC', [G[k] for k in ('milk', 'd7', 'd5')], .8, seed=3, head=SPOT['milk'], **kw)
+    cooler('Shop_CoolD', [G[k] for k in ('d1', 'd2', 'd3', 'd6')], .45, seed=5, head=SPOT['cold'], **{**kw, 'glow': None})      # two have gone out
     holes = {(i + k, j) for i, j in LIT + DEAD for k in (0, 1)}; ceiling('Shop_Ceiling', L, W, H, holes, {(5, 4)}, {(4, 4), (9, 7), (10, 7), (12, 3)}, 8, .85); troffer('Shop_LampOn', 'ShopTube', w=2 * X, d=D); troffer('Shop_Lamp', w=2 * X, d=D)
     [place('Shop_LampOn' if (i, j) in LIT else 'Shop_Lamp', ((i + 1) * X, -W + (j + .5) * D, H), id='tubes%d' % (LIT.index((i, j)) + 1) if (i, j) in LIT else None) for i, j in LIT + DEAD]
-    for n in ('Shell', 'Forecourt', 'Glass', 'Frost', 'Posters', 'Counter', 'Smokes', 'Dirt', 'Mat', 'Sill', 'Blown', 'Ceiling'): place('Shop_' + n)
+    for n in ('Shell', 'Forecourt', 'Glass', 'Frost', 'Posters', 'Counter', 'Receipt', 'Notes', 'Smokes', 'Dirt', 'Mat', 'Sill', 'Blown', 'Ceiling'): place('Shop_' + n)
     place('Shop_Door', (-6, DOOR[0] + 3.5, 0), id='front_door'); place('Shop_Inner', (PART + 2, BACK[0] + 1, 0), id='back_door')
     for i, n in enumerate(('VendA', 'VendB', 'VendC')): place('Shop_' + n, (106 + 97 * i, -W + 4, 0), id='machine%d' % (i + 1))
-    for i, n in enumerate('ABCABA'): place('Shop_Cool' + n, (L - 3, -355 + 76 * i, 0), -90)
+    for i, n in enumerate('ABDCDA'): place('Shop_Cool' + n, (L - 3, -355 + 76 * i, 0), -90)
     place('Shop_ShelfA', (630, -245, 0)); place('Shop_ShelfB', (630, -86, 0)); place('Shop_Wall', (620, -W + 1.5, 0)); place('Shop_Pyramid', (474, -86, 0), 3); place('Shop_Coffee', (418, W - 1, 0)); place('Shop_Stool', (722, 292, 0), 24, id='chair')
     place('Shop_Bucket', (742, 40, 0), 70); place('Shop_Keys', (PART - 4.6, 206, 120), 90, id='keys'); place('Shop_Calendar', (PART - .8, 71, 150)); place('Shop_Bin', (30, 78, 0))
 
 TUBE, BLUE_, COLD = (.74, 1, .74), (.40, .66, 1), (.42, .60, 1)
-GAME_LIGHTS = [light([660, 185, 286], 24, 900, TUBE, .3, True), light([420, 185, 286], 20, 900, TUBE, .3, True), light([180, 185, 286], 13, 800, TUBE, .3, False, flicker=.3, phase=1, stutter=5),       # the one row that burns; the first one stutters
-               light([812, -165, 120], 13, 620, BLUE_, .4), light([203, -318, 118], 14, 560, BLUE_, .5, True),            # coolers, machines
-               light([330, 10, 178], 3.2, 380, (.84, 1, .80), .1), light([672, 262, 128], 2.0, 200, (1, .74, .46), .1),   # the faces; the glow of the till on his
-               light([598, 366, 124], 1.6, 160, (1, .50, .16), .1), light([-140, -200, 230], 16, 800, COLD, .5, False, to=[160, -120, 0], cone=44)]
-STAGE = {'on': True, 'origin': [0, 650000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [330, -10],
-         'spots': [{'at': p} for p in ([430, 130], [200, 50], [250, -70], [440, -55], [395, -135], [320, 150], [160, -50], [310, -170])],
-         'shots': [{'from': [25, 300, 150], 'look': [560, -34, 132], 'fov': 68}, {'from': [476, 222, 150], 'look': [700, 252, 146], 'fov': 54}, {'from': [650, 95, 150], 'look': [260, -2, 142], 'fov': 64}, {'from': [380, 310, 150], 'look': [170, -90, 134], 'fov': 60}],
+GAME_LIGHTS = [light([660, 185, 286], 46, 780, TUBE, .4, True, to=[655, 215, 0], cone=58), light([420, 185, 286], 8, 600, TUBE, .3, False, to=[420, 170, 0], cone=60), light([180, 185, 286], 6, 480, TUBE, .3, False, flicker=.5, phase=1, stutter=5),       # the one row that burns; the first one stutters
+               light([812, -215, 120], 11, 520, BLUE_, .4), light([203, -300, 118], 22, 620, BLUE_, .6, True),            # coolers, machines
+               light([430, 30, 188], 6.5, 460, (.88, 1, .82), .1), light([215, 20, 178], 2.0, 320, (.80, .92, 1), .1), light([646, 262, 142], 1.7, 200, (1, .74, .46), .1),   # the faces; the glow of the till on his
+               light([-140, -200, 230], 16, 800, COLD, .5, False, to=[160, -120, 0], cone=44)]
+STAGE = {'on': True, 'origin': [0, 650000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [319, -98],
+         'spots': [{'at': p} for p in ([316, -210], [234, -20], [414, -149], [265, 60], [222, -110], [345, 20], [160, 40], [180, -190])],
+         'shots': [{'from': [25, 300, 150], 'look': [560, -34, 132], 'fov': 68}, {'from': [476, 222, 150], 'look': [700, 252, 146], 'fov': 54}, {'from': [521, 140, 150], 'look': [305, -69, 142], 'fov': 64}, {'from': [480, 230, 150], 'look': [325, -27, 140], 'fov': 60}],
          'trees': {'seed': 22, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1314, 1814, 1314]], 'clear': []}, 'dry': [[-T, -W - T, -20, L + T, W + T, 340], [-764, -424, -20, -236, 424, 440]], 'sound': {'wind': .35}}
 EXTRA = [((690, 255), 180, None)]
 SHOTS = {'near_till': ((520, 236, 140), (606, 262, 104), 62, .3), 'near_vend': ((170, -230, 140), (150, -345, 104), 66, .3), 'near_hours': ((700, 196, 152), (770, 196, 150), 60, .4), 'near_coffee': ((400, 280, 138), (400, 390, 102), 66, .5), 'near_grill': ((520, 370, 126), (606, 366, 102), 54, .4), 'near_tins': ((520, 10, 130), (610, -70, 80), 64, .5), 'near_aisle': ((470, -166, 140), (860, -166, 100), 66, .5), 'near_stool': ((660, 230, 130), (724, 296, 60), 62, .5),

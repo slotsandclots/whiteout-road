@@ -10,11 +10,11 @@ VEN = (.50, .30, .17)       # veneer: pale softwood under this colour
 GLOWS = {'MotelLamp': ((1.0, .66, .34), 6.0)}
 L, W, H, T = 700, 300, 260, 14
 DARK, WHITE, IVORY, BRASS, TEAL, BROWN = (.022, .021, .022), (.80, .78, .72), (.62, .57, .44), (.72, .50, .22), (.060, .115, .105), (.10, .052, .028)
-MUSTARD = (.72, .64, .47)
+MUSTARD = (.60, .57, .46)
 FRONT, WIN, BACK = (-217.5, -122.5, 0, 206), (20, 240, 80, 205), (-190, -100, 0, 206)
 C0, C1, CZ = 458, 530, 105       # the counter: front, back, top
 KY = lambda i: 41.5 + 23 * (i % 8)
-CLOCKS = [(22, 'city0', 10, 10), (76, 'city1', 3, 41), (130, 'city2', 7, 25), (184, 'city3', 1, 52), (238, 'city4', 9, 17)]
+CLOCKS = [(38, 'city0', 10, 10), (96, 'city1', 3, 41), (154, 'city3', 1, 25), (212, 'city4', 8, 52)]        # four, each stopped at another time; the last one says HERE
 SP = lambda m, c, k: m.card(c, 'Motel', SPOT[k])
 def back_card(m, x, y0, z0, w, h, k): SP(m, [(x, y0, z0), (x, y0 + w, z0), (x, y0 + w, z0 + h), (x, y0, z0 + h)], k)       # read looking to +x
 def flat_card(m, x, y, z, w, h, k, yaw=0):
@@ -48,7 +48,7 @@ def shell():
     for y0, y1, z0, z1 in ((a, a + 4, c, d), (b - 4, b, c, d), (a, b, c, c + 5), (a, b, d - 4, d), (128, 132, c, d)): m.box((-11.5, y0, z0), (-6.5, y1, z1), 'Steel', (.62, .60, .55), .4, along=1 if y1 - y0 > 20 else 2)
     m.box((-13, 122, c + 40), (-6, 128, c + 48), 'Steel', (.5, .5, .48), .5)
     # behind the door to the back: a linen passage that goes on round a corner
-    for q0, q1 in (((L + T, -240, -1), (904, -50, 0)), ((L + T, -240, 236), (904, -50, 246)), ((L + T, -250, 0), (904, -240, 240)), ((L + T, -50, 0), (820, -40, 240)), ((894, -240, 0), (904, -50, 240)), ((820, -50, 0), (828, 40, 240)), ((894, -50, 0), (904, 40, 240)), ((820, 30, 0), (904, 40, 240)), ((820, -50, 236), (904, 40, 246)), ((820, -50, -1), (904, 40, 0))): m.box(q0, q1, 'Paint' if q0[2] >= 0 and q1[2] < 242 else 'Lino', (.34, .33, .27), 0)
+    for q0, q1 in (((L + T, -240, -1), (904, -50, 0)), ((L + T, -240, 236), (904, -50, 246)), ((L + T, -250, 0), (904, -240, 240)), ((L + T, -50, 0), (820, -40, 240)), ((894, -240, 0), (904, -50, 240)), ((820, -50, 0), (828, 40, 240)), ((894, -50, 0), (904, 40, 240)), ((820, 30, 0), (904, 40, 240)), ((820, -50, 236), (904, 40, 246)), ((820, -50, -1), (904, 40, 0))): m.box(q0, q1, 'Plaster' if q0[2] >= 0 and q1[2] < 242 else 'Plain', (.34, .33, .27), 0)
     r = random.Random(6)
     for z in (40, 84, 128, 172):
         m.box((848, -238, z), (892, -120, z + 2.5), 'Pine', (.45, .36, .26), .4, along=1)
@@ -200,12 +200,12 @@ def keyboard():
     k.at((-1.0, -.9, -2.6), (5, 0, 0)); P = [(0, 0), (1.3, -1.1), (2.9, -4.4), (1.3, -8.4), (0, -9.2), (-1.3, -8.4), (-2.9, -4.4), (-1.3, -1.1)]; k.extrude(P, 0, -.16, .16, 'Plain', (.24, .035, .02)); u0, v0, u1, v1 = SPOT['tag']; k.add([(-.2, *p) for p in P], [list(range(8))], 'Motel', uv=[[(u0 + (u1 - u0) * (p[0] + 2.9) / 5.8, v0 + (v1 - v0) * (p[1] + 8.4) / 8.2) for p in [(a, max(-8.4, min(-.2, b))) for a, b in P]]]); k.at()
 
 def clocks():
-    m = Model('Motel_Clock'); m.at((0, 0, 0), (0, -90, 0)); m.lathe([[13.4, 0], [14, .8], [14, 3], [13, 4.4], [12.4, 3.8]], 'Wood', (.8, .72, .62), seg=36); m.at(); u0, v0, u1, v1 = SPOT['face']; n = 32; r = 12.5; V = [(-3.95, r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+    m = Model('Motel_Clock'); m.at((0, 0, 0), (0, -90, 0)); m.lathe([[16.2, 0], [17, .8], [17, 3], [15.9, 4.4], [15.2, 3.8]], 'Wood', (.45, .36, .28), seg=36); m.at(); u0, v0, u1, v1 = SPOT['face']; n = 32; r = 15.4; V = [(-3.95, r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n)) for i in range(n)]
     m.add(V, [list(range(n))], 'Motel', uv=[[((u0 + u1) / 2 + (u1 - u0) / 2 * p[1] / r, (v0 + v1) / 2 + (v1 - v0) / 2 * p[2] / r) for p in V]])
     h = Model('Motel_Hands')
     for y, k, a, b in CLOCKS:
-        for q, l, w in ((a * 30 + b / 2, 6.6, .5), (b * 6, 10, .34)): q = math.radians(q); d = (math.sin(q), math.cos(q)); h.tube([(L - 4.6 - (.3 if l > 8 else 0), y - d[0] * 1.8, 230 - d[1] * 1.8), (L - 4.6 - (.3 if l > 8 else 0), y + d[0] * l, 230 + d[1] * l)], [w, w * .5], 'Plain', DARK, seg=6)
-        h.ball((L - 4.9, y, 230), .8, 'Chrome', BRASS, seg=8, rings=6); h.box((L - .8, y - 14, 206.2), (L, y + 14, 212.4), 'Plain', DARK, .1); back_card(h, L - .9, y - 13.6, 206.5, 27.2, 5.6, k)
+        for q, l, w in ((a * 30 + b / 2, 7.6, .95), (b * 6, 12.6, .62)): q = math.radians(q); d = (math.sin(q), math.cos(q)); h.tube([(L - 4.6 - (.9 if l > 8 else 0), y - d[0] * 1.8, 230 - d[1] * 1.8), (L - 4.6 - (.9 if l > 8 else 0), y + d[0] * l, 230 + d[1] * l)], [w, w * .55], 'Plain', DARK, seg=6)
+        h.ball((L - 5.6, y, 230), 1.2, 'Chrome', BRASS, seg=8, rings=6); h.box((L - .8, y - 14, 206.2), (L, y + 14, 212.4), 'Plain', DARK, .1); back_card(h, L - .9, y - 13.6, 206.5, 27.2, 5.6, k)
 
 def small():
     """What stands on the counter and the cabinet."""
@@ -240,7 +240,7 @@ def small():
         m.lathe([[3.95, 0], [3.95, .2], [3.7, 4.0]] if i % 3 else [[3.3, 9], [3.35, 10.2], [.1, 10.4]], 'Plain', (.66, .64, .56), seg=18, cap=False)
     m.at()
     m = Model('Motel_Slip'); m.box((-5, -3.8, 0), (5, 3.8, .7), 'Plain', (.64, .61, .5), .1); flat_card(m, 0, 0, .78, 7.4, 9.8, 'slip')
-    m = Model('Motel_Radio'); m.box((-8, -17, 0), (8, 17, 19), 'Wood', bevel=2.2, seg=3, along=1); m.box((-8.6, -15, 2.4), (-7.8, 4, 17), 'Canvas', (.30, .23, .14), .3); [m.box((-9, -14.6, 3.6 + 2.2 * i), (-8.4, 3.6, 4.4 + 2.2 * i), 'Chrome', BRASS, .2) for i in range(6)]; m.box((-8.8, 5.6, 9), (-7.8, 15.6, 16.6), 'Plain', (.36, .32, .2), .3)
+    m = Model('Motel_Radio'); m.box((-8, -17, 0), (8, 17, 19), 'Wood', bevel=2.2, seg=3, along=1); m.box((-8.6, -15, 2.4), (-7.8, 4, 17), 'Wool', (.30, .23, .14), .3); [m.box((-9, -14.6, 3.6 + 2.2 * i), (-8.4, 3.6, 4.4 + 2.2 * i), 'Chrome', BRASS, .2) for i in range(6)]; m.box((-8.8, 5.6, 9), (-7.8, 15.6, 16.6), 'Plain', (.36, .32, .2), .3)
     for y in (7.8, 13.4): m.at((-8, y, 5), (0, -90, 0)); m.lathe([[1.9, 0], [1.8, 1.6], [1.5, 2.2], [.1, 2.3]], 'Plain', IVORY, seg=14); m.at()
     m = Model('Motel_Clip'); m.box((-.6, -12, -16), (0, 12, 16), 'Pine', (.45, .30, .18), .3, along=2); m.box((-1.8, -5, 12.6), (-.4, 5, 16.6), 'Chrome', bevel=.5); back_card(m, -.75, -10.6, -14.6, 21.2, 28, 'wake')
 
@@ -262,7 +262,7 @@ def chair():
 def lobby():
     m = Model('Motel_SideTable')
     m.box((-26, -22, 42), (26, 22, 45), 'Wood', bevel=.9, along=0); m.box((-22, -18, 14), (22, 18, 16), 'Wood', bevel=.6, along=0); [m.tube([(x * .9, y * .9, 42), (x, y, 0)], [2, 1.1], 'Wood', seg=8) for x in (-22, 22) for y in (-18, 18)]
-    m.at((-12, 8, 45)); m.lathe([[8, 0], [8.4, 1], [5, 3], [3.4, 6], [7.6, 14], [8.4, 20], [6, 27], [2, 30], [1.2, 36]], 'Plain', (.14, .085, .03), seg=24); m.lathe([[17, 34], [17.2, 34.4], [11, 58], [10.8, 58.4], [10.6, 58], [16.6, 34.4]], 'Canvas', (.36, .30, .19), seg=30, cap=False); m.tube([(0, 0, 36), (0, 0, 60)], .4, 'Chrome', BRASS, seg=6); m.at()
+    m.at((-12, 8, 45)); m.lathe([[8, 0], [8.4, 1], [5, 3], [3.4, 6], [7.6, 14], [8.4, 20], [6, 27], [2, 30], [1.2, 36]], 'Plain', (.14, .085, .03), seg=24); m.lathe([[17, 34], [17.2, 34.4], [11, 58], [10.8, 58.4], [10.6, 58], [16.6, 34.4]], 'Wool', (.36, .30, .19), seg=30, cap=False); m.tube([(0, 0, 36), (0, 0, 60)], .4, 'Chrome', BRASS, seg=6); m.at()
     m.at((12, -8, 45.1), (0, 0, 14)); m.box((-10.5, -14, 0), (10.5, 14, .5), 'Plain', (.55, .52, .44), .1); SP(m, [(10.4, -13.9, .6), (-10.4, -13.9, .6), (-10.4, 13.9, .6), (10.4, 13.9, .6)][::-1] if False else [(10.4, 13.9, .6), (-10.4, 13.9, .6), (-10.4, -13.9, .6), (10.4, -13.9, .6)][::1], 'mag1'); m.at((14, -5, 45.75), (0, 0, -9)); m.box((-10.5, -14, 0), (10.5, 14, .4), 'Plain', (.55, .52, .44), .1); SP(m, [(10.4, 13.9, .5), (-10.4, 13.9, .5), (-10.4, -13.9, .5), (10.4, -13.9, .5)], 'mag2')
     m.at((6, 16, 45)); m.lathe([[5, 0], [6.4, .4], [7, 2.6], [6.6, 3], [5.6, 1.2], [.1, .9]], 'Glass', (1, 1, 1), seg=20, cap=False); m.at((0, 0, 16.1), (0, 0, 6)); m.box((-17, -13, 0), (17, 13, 1.6), 'Plain', (.60, .57, .5), .3); SP(m, [(17, 12.9, 1.7), (-17, 12.9, 1.7), (-17, -12.9, 1.7), (17, -12.9, 1.7)], 'news'); m.at()
     # a small set on a wire stand, its glass dark; a chair was pulled away from it. It looks to +x
@@ -283,11 +283,11 @@ def lobby():
             for n in range(q): m.at((-26 + 13 * i + r.uniform(-.4, .4), 2.6 + 1.15 * n + .6, z + 1.5), (9 + r.uniform(-2, 1), r.uniform(-3.5, 3.5) if n == q - 1 else 0, 0)); m.box((-5.2, -.3, 0), (5.2, .3, 22), 'Plain', (.60, .56, .48), .05); n == q - 1 and SP(m, [(-5.1, .4, .1), (5.1, .4, .1), (5.1, .4, 21.9), (-5.1, .4, 21.9)], 'leaf%d' % k)
     m.at(); m.box((-33, 0, 103), (33, 3, 112), 'Wood', t, .6, along=0)
     # pictures: we see brown paper, the wire and the nail. They hang on the wall at y 0 and look to +y
-    for n, w, h, k in (('A', 52, 40, 'back'), ('B', 62, 46, 'back2'), ('C', 44, 54, None)):
-        m = Model('Motel_Picture' + n); f = 3
-        for a, b, c, d in ((-w / 2, w / 2, -h / 2, -h / 2 + f), (-w / 2, w / 2, h / 2 - f, h / 2), (-w / 2, -w / 2 + f, -h / 2, h / 2), (w / 2 - f, w / 2, -h / 2, h / 2)): m.box((a, .2, c), (b, 2.6, d), 'Wood', (1, .92, .82) if n == 'A' else (.55, .5, .45), .3, along=0 if b - a > 9 else 2)
+    for n, w, h, k in (('A', 52, 40, 'back'), ('B', 62, 46, 'back2'), ('C', 44, 54, 'back3')):
+        m = Model('Motel_Picture' + n); f = 3; m.at((0, 0, 0), (0, {'A': 3.5, 'B': -2, 'C': -3}[n], 0))
+        for a, b, c, d in ((-w / 2, w / 2, -h / 2, -h / 2 + f), (-w / 2, w / 2, h / 2 - f, h / 2), (-w / 2, -w / 2 + f, -h / 2, h / 2), (w / 2 - f, w / 2, -h / 2, h / 2)): m.box((a, .2, c), (b, 2.6, d), 'Pine', (.78, .62, .44) if n == 'A' else (.60, .46, .32), .3, along=0 if b - a > 9 else 2)
         m.box((-w / 2 + 1, .6, -h / 2 + 1), (w / 2 - 1, 1.6, h / 2 - 1), 'Carton', (.6, .55, .5), 0); q = w / 2 - f - .3; p = h / 2 - f - .3; k and SP(m, [(-q, 1.72, -p), (q, 1.72, -p), (q, 1.72, p), (-q, 1.72, p)], k)
-        for s in (-1, 1): m.ball((s * (w / 2 - 1.6), 2.8, h * .2), .8, 'Chrome', BRASS, seg=8, rings=6); m.tube([(s * (w / 2 - 1.6), 3.2, h * .2), (s * 2, 2.9, h / 2 + 3.6), (0, 1.9, h / 2 + 5.4)], .12, 'Chrome', seg=4)
+        for s in (-1, 1): m.ball((s * (w / 2 - 1.6), 2.8, h * .2), .8, 'Chrome', BRASS, seg=8, rings=6); m.tube([(s * (w / 2 - 1.6), 3.2, h * .2), (s * 2, 2.9, h / 2 + 3.6), (0, 1.9, h / 2 + 5.4)], .24, 'Chrome', (.9, .88, .82), seg=5)
         m.tube([(0, 0, h / 2 + 5.0), (0, 2.6, h / 2 + 5.6)], .25, 'Steel', seg=6)
     m = Model('Motel_Plant'); r = random.Random(9); m.lathe([[13, 0], [14, 1], [17, 27], [18, 28], [18, 31], [16.4, 31], [15.6, 27], [.1, 26]], 'Plain', (.20, .085, .045), seg=26, cap=False); m.lathe([[15.4, 26.6], [8, 27.8], [.1, 27.4]], 'Snow', (.05, .035, .025), seg=16, cap=False)      # nobody has watered it
     for a, h, l in ((.4, 118, 12), (2.6, 96, 18), (4.4, 74, 22)):
@@ -300,7 +300,7 @@ def lobby():
 
 def suitcase(name, tint, w=58, h=40, d=17, straps=True):
     """Stands on its long side; its front looks to +y, its middle is zero."""
-    m = Model(name); m.box((-w / 2, -d / 2, .6), (w / 2, d / 2, h), 'Canvas' if not straps else 'Plain', tint, 2.4, seg=3)
+    m = Model(name); m.box((-w / 2, -d / 2, .6), (w / 2, d / 2, h), 'Wool' if not straps else 'Plain', tint, 2.4, seg=3)
     e = tuple(.45 * c for c in tint)
     for s in (-1, 1): m.tube([(-w / 2 + 2, s * (d / 2 - 1.2), .7), (w / 2 - 2, s * (d / 2 - 1.2), .7), (w / 2 - .2, s * (d / 2 - 1.2), 3), (w / 2 - .2, s * (d / 2 - 1.2), h - 3), (w / 2 - 2, s * (d / 2 - 1.2), h - .2), (-w / 2 + 2, s * (d / 2 - 1.2), h - .2), (-w / 2 + .2, s * (d / 2 - 1.2), h - 3), (-w / 2 + .2, s * (d / 2 - 1.2), 3)], .75, 'Plain', e, closed=True, seg=6)
     for x in (-w / 2, w / 2):
@@ -329,7 +329,11 @@ def waited():
     m = Model('Motel_Blanket'); r = random.Random(2)
     def f(u, v):       # over the arm of the chair, both ends down
         a = (u - .5) * 58; w = 11; k = a / 58; q = abs(a); y = min(q, 7) * (1 if a > 0 else -1) + (0 if q < 7 else (1 if a > 0 else -1) * .5 * math.sin(v * 6)); z = 66.2 - (0 if q < 5 else (q - 5) ** 1.0 * .97) - .02 * a * a * (q < 5); return (-4 + (v - .5) * 2 * w + 1.2 * math.sin(3 * k + 1), y, z + .5 * math.sin(v * 9 + k * 3))
-    m.sheet(f, 40, 12, 'Plaid', (.72, .68, .62), size=(58, 24)); m.sheet(lambda u, v: tuple(np.array(f(u * .94 + .03, v * .95 + .025)) + [0, (u - .5) * 2.2, 1.0 if .4 < u < .6 else .3]), 40, 12, 'Plaid', (.6, .56, .5), size=(56, 23))
+    g = lambda u, v: tuple(np.array(f(u * .94 + .03, v * .95 + .025)) + [0, (u - .5) * 2.2, 1.0 if .4 < u < .6 else .3]); nu, nv = 44, 20; RED, MID, INK = (.30, .035, .025), (.11, .018, .016), (.022, .018, .020)
+    for fn, k in ((f, 1), (g, .85)):       # two folds of a checked blanket: the checks are in the weave, four cells wide
+        V = [fn(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)]
+        for n, tint in enumerate((RED, MID, INK)):
+            C = [(i, j) for j in range(nv) for i in range(nu) if (i // 4) % 2 + (j // 4) % 2 == n]; q = [[j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i] for i, j in C]; m.add(V, q, 'Wool', tuple(k * c for c in tint), uv=[[((i + a) * .045, (j + b) * .04) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))] for i, j in C], smooth=True)
     m = Model('Motel_Flask'); m.lathe([[4, 0], [4.2, .5], [4.2, 20], [3.8, 22], [2.9, 23.4], [2.9, 25]], 'Enamel', (.06, .12, .085), seg=20); m.lathe([[3.3, 25], [3.4, 25.6], [3.3, 28], [2, 29], [.1, 29]], 'Chrome', seg=18); m.lathe([[4.3, 17.6], [4.3, 18.6]], 'Chrome', seg=20, cap=False); m.at((11, 5, 0)); m.lathe([[3.4, 0], [4.2, 5.6], [4.4, 5.8], [4.1, 5.8], [3.3, .6], [.1, .5]], 'Chrome', seg=20, cap=False); m.lathe([[3.75, 3], [.1, 3]], 'Plain', (.02, .010, .006), seg=16, cap=False); m.at()
 
 def build():
@@ -353,13 +357,14 @@ def build():
 def turned(p, yaw, o): c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); return o[0] + p[0] * c - p[1] * s, o[1] + p[0] * s + p[1] * c
 
 WARM, COLD = (1, .70, .40), (.42, .58, 1)
-GAME_LIGHTS = [light((490, 70, 146), 20, 850, WARM, .3, True), light((330, -80, 168), 5.5, 400, (1, .74, .48), .1), light((150, -50, 182), 4, 380, (1, .82, .64), .1),
-               light((610, 118, 176), 2.2, 220, WARM, .05), light((600, -130, 178), 3.2, 280, (1, .76, .52), .1), light((-110, 130, 150), 46, 900, COLD, .5, True, to=(230, 60, 20), cone=48),
-               light((-90, -170, 190), 40, 700, COLD, .4, True, to=(190, -165, 0), cone=30), light((60, -60, 200), 3.4, 330, COLD, .1), light((800, -150, 190), 1.0, 260, (.55, .66, 1), .1)]
+# the lantern is the only warm thing; it gives out before the corners. The side of the window belongs to the night
+GAME_LIGHTS = [light((490, 70, 146), 19, 620, WARM, .3, True), light((345, -80, 172), 4.6, 330, (1, .80, .60), .1), light((150, -50, 182), 6, 330, (1, .90, .80), .1),
+               light((640, 118, 222), 1.6, 170, (1, .78, .52), .05), light((600, -130, 178), 2.4, 220, (1, .78, .56), .1), light((-110, 130, 175), 110, 950, COLD, .5, True, to=(300, 60, 20), cone=50),
+               light((-90, -170, 190), 60, 700, COLD, .4, True, to=(190, -165, 0), cone=30), light((56, 40, 205), 5, 360, COLD, .1), light((800, -150, 190), 1.0, 260, (.55, .66, 1), .1)]
 STAGE = {'on': True, 'origin': [0, 660000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [190, -70],
          'spots': [{'at': p} for p in ([175, 60], [130, -170], [100, 30], [265, -180], [62, -30], [245, 118], [300, 70], [90, 120])],
-         'shots': [{'from': [34, 236, 152], 'look': [600, -150, 128], 'fov': 66}, {'from': [396, -34, 158], 'look': [600, 62, 112], 'fov': 58}, {'from': [440, -18, 148], 'look': [120, -90, 146], 'fov': 64}, {'from': [292, -284, 150], 'look': [600, -18, 134], 'fov': 64}],
+         'shots': [{'from': [34, 236, 152], 'look': [600, -132, 128], 'fov': 67}, {'from': [396, -34, 158], 'look': [600, 62, 112], 'fov': 58}, {'from': [440, -18, 148], 'look': [120, -90, 146], 'fov': 64}, {'from': [292, -284, 150], 'look': [600, -56, 134], 'fov': 64}],
          'trees': {'seed': 66, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1214, 1810, 1214]], 'clear': []}, 'dry': [[-14, -314, -20, 910, 314, 300]], 'sound': {'wind': .35}}
 EXTRA = [((418, -98), 172, None)]
-SHOTS = {'near_keys': ((612, 96, 152), (700, 112, 142), 56, .7), 'near_counter': ((420, 60, 150), (500, 20, 106), 62, .5), 'near_book': ((452, -14, 150), (482, -12, 105), 50, .5), 'near_window': ((190, 60, 150), (0, 130, 130), 62, 1.2), 'near_lobby': ((250, 60, 150), (230, 290, 90), 70, 1.2), 'near_wall': ((330, -60, 150), (330, -290, 100), 74, 1.2), 'near_trolley': ((500, -110, 145), (550, -270, 90), 66, 1.2), 'ceil': ((60, 0, 120), (500, 40, 250), 70, 1.2), 'near_door': ((250, -150, 150), (0, -170, 105), 56, 1.2), 'near_tv': ((330, 170, 130), (410, 256, 80), 50, 1.2), 'near_back': ((560, -110, 150), (720, -140, 120), 62, 1.2), 'behind': ((680, 60, 150), (440, 130, 90), 74, 1.2)}
+SHOTS = {'near_clocks': ((520, 125, 165), (700, 125, 232), 64, .7), 'near_keys': ((612, 96, 152), (700, 112, 142), 56, .7), 'near_counter': ((420, 60, 150), (500, 20, 106), 62, .5), 'near_book': ((452, -14, 150), (482, -12, 105), 50, .5), 'near_window': ((190, 60, 150), (0, 130, 130), 62, 1.2), 'near_lobby': ((250, 60, 150), (230, 290, 90), 70, 1.2), 'near_wall': ((330, -60, 150), (330, -290, 100), 74, 1.2), 'near_trolley': ((500, -110, 145), (550, -270, 90), 66, 1.2), 'ceil': ((60, 0, 120), (500, 40, 250), 70, 1.2), 'near_door': ((250, -150, 150), (0, -170, 105), 56, 1.2), 'near_tv': ((330, 170, 130), (410, 256, 80), 50, 1.2), 'near_back': ((560, -110, 150), (720, -140, 120), 62, 1.2), 'behind': ((680, 60, 150), (440, 130, 90), 74, 1.2)}
 run(globals())
