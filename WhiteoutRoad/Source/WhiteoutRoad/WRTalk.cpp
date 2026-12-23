@@ -52,24 +52,29 @@ void AWRDirector::SayDuring(FWRSequence& S, const FString& Key)
 	// it is all said before the picture goes dark
 	FWRSeqFade* Close = nullptr;
 	for (FWRSeqFade& F : S.Fades) { if (F.A1 > 0.9f && F.T1 > S.Length - 0.1f) { Close = &F; } }
-	const float Start = 0.9f, End = (Close ? Close->T0 : S.Length) - 0.25f;
+	const float Start = 0.9f, Breath = 0.4f; // nobody answers in the same instant
+	float Tail = 0.8f; // and the last word is not the end of the picture
 
-	// some lines wait for a picture: [words, which cut, seconds after it]
+	// some lines wait for a picture: [words, which cut, seconds after it]; -1: they do not wait. A fourth number: how long it is quiet after them
 	const TArray<FWRJ>& Marks = ReadTalk()[TEXT("scenes")][Key].Arr;
-	TArray<float> At; At.Init(-1.f, Lines.Num());
+	TArray<float> At, Quiet; At.Init(-1.f, Lines.Num()); Quiet.Init(Breath, Lines.Num());
 	bool bMarked = false;
 	int32 From = 0;
 	for (const FWRJ& Mark : Marks)
 	{
 		const int32 Cut = Mark[1].I();
-		if (!S.Cams.IsValidIndex(Cut)) { continue; }
+		if (Cut >= S.Cams.Num()) { continue; }
 		for (int32 i = From; i < Lines.Num(); ++i)
 		{
 			if (!Lines[i].Text.Contains(Mark[0].S()) && Lines[i].Speaker != Mark[0].S()) { continue; }
-			At[i] = S.Cams[Cut].T + (float)Mark[2].N(); From = i + 1; bMarked = true;
+			if (Cut >= 0) { At[i] = S.Cams[Cut].T + (float)Mark[2].N(); bMarked = true; }
+			if (Mark.Arr.Num() > 3) { Quiet[i] = (float)Mark[3].N(); }
+			From = i + 1;
 			break;
 		}
 	}
+	if (Quiet.Last() > Breath) { Tail = Quiet.Last(); }
+	const float End = (Close ? Close->T0 : S.Length) - Tail;
 	// the others are spread evenly over what is left, up to the next one that waits, or up to the end
 	float T = Start;
 	for (int32 i = 0; i < Lines.Num(); )
@@ -77,13 +82,19 @@ void AWRDirector::SayDuring(FWRSequence& S, const FString& Key)
 		int32 To = i; float Words = 0.f;
 		do { Words += TaLast(Lines[To]); ++To; } while (To < Lines.Num() && At[To] < 0.f);
 		T = FMath::Max(T, At[i]);
-		const float Until = To < Lines.Num() ? At[To] : End, Gap = FMath::Clamp((Until - T - Words) / FMath::Max(1, To - i - (To < Lines.Num() ? 0 : 1)), 0.f, bMarked ? 1.2f : 4.f);
+		const float Until = To < Lines.Num() ? At[To] : End, Gap = FMath::Clamp((Until - T - Words) / FMath::Max(1, To - i - (To < Lines.Num() ? 0 : 1)), Breath, bMarked ? 1.2f : 4.f);
 		for (; i < To; ++i)
 		{
 			FWRSeqSub Sub; Sub.Line = Lines[i]; Sub.Who = Lines[i].Speaker; Sub.T0 = T; Sub.T1 = T + TaLast(Lines[i]);
 			S.Subs.Add(Sub);
-			T = Sub.T1 + Gap;
+			T = Sub.T1 + FMath::Max(Gap, Quiet[i]);
 		}
+	}
+	// a long talk through the car's window: whoever answers from inside is seen while they do. The last line belongs to the last picture
+	for (int32 i = 0; S.Listen.Num() && i < S.Subs.Num() - 1; ++i)
+	{
+		FWRSeqSub& Sub = S.Subs[i];
+		Sub.bListen = Sub.T0 > S.Cams.Last().T + 1.f && Sub.T1 - Sub.T0 > 1.f && (Sub.Who == TEXT("player") || Game->GetPresentCompanions().Contains(Sub.Who));
 	}
 	S.bTextShown = S.bPage = true;
 	// more words than scene: the last picture stays, and the dark waits

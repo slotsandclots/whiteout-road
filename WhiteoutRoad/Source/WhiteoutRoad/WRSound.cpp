@@ -138,6 +138,7 @@ void AWRDirector::UpdateAudio()
 	HushOn = Quiet.IsNull() ? FString() : Line(Quiet, TEXT("on"));
 	HushDelay = SndNum(Quiet, TEXT("at"), 0.f);
 	const float Depth = SndNum(Quiet, TEXT("depth"), 1.f); // not the same everywhere, and not always there: a quiet that never fails is a warning
+	HushDepth = Depth;
 	bHush = !bEnding && Depth > 0.f && (bTense || (!Quiet.IsNull() && !bChosen)) && (HushOn.IsEmpty() || bHushHeard);
 	if (bHush)
 	{

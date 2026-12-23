@@ -221,7 +221,7 @@ void AWRDirector::DebugClear()
 	Hold = NextHold = FWRHold();
 	PendingEvent.Reset(); FocusId.Reset(); AfterSound.Reset(); ResetSound();
 	LeadNow = LeadDone = 0;
-	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = AfterBlack = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
+	SeqSubLeft = SeqOver = 0.f; SeqSubNow.Reset(); SeqFade = AfterBlack = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = bTextCut = bSeqVoiced = bSeqListen = false;
 	CardTime = -1.f; CardBlack = 0.f; EndingBlack = EndingBlackTarget = 0.f; LastCardTitle.Reset();
 	bMenu = false;
 	bTestRun = true;

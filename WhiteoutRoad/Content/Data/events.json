@@ -6974,7 +6974,7 @@
           {
             "text": [
               "@you Shut your eyes. You're asleep.",
-              "@other|random|you They've gone. It's four o'clock. Those are their hands, on the glass. They're all level with our heads."
+              "@other|random|you They've gone. Those are their hands, on the glass. They're all level with our heads."
             ],
             "see": "It lasts until four. Then they walk away in single file, without a word, as if a shift had ended. The handprints they leave freeze on the windows. Every one is level with a sleeping face.",
             "fx": [
@@ -7019,7 +7019,7 @@
           {
             "text": [
               "@you You're asleep. Don't move.",
-              "@you It's light. I fell asleep. {random}, are you... {random}?",
+              "@you I fell asleep. {random}, are you... {random}?",
               "@you Somebody's folded the blankets."
             ],
             "see": "It lasts until four, and you must have slept, because then it is light. The back door has been opened, and closed again very gently. {random}'s blankets are folded on the seat, with the corners squared.",
@@ -8451,7 +8451,7 @@
             "text": [
               "@you It's good. It's really good pie.",
               "@other|random Listen. Don't look round. Somebody's eating.",
-              "@you It's the last box. It's empty. They've folded the napkin.",
+              "@us It's the last box. It's empty. They've folded the napkin.",
               "@alone I didn't open that. It's empty. The napkin's folded."
             ],
             "see": "It is the best thing any of you has eaten in days. Behind you there is the small sound of a fork on cardboard. When you turn round the last box is empty and the napkin has been folded into a square.",
@@ -8478,7 +8478,7 @@
             "text": [
               "@you It's good. It's really good pie.",
               "@other|random My mom made it like this. Exactly like this.",
-              "@you It's morning. The last one's still shut. Leave it on the wall."
+              "@you The last one's still shut. Leave it on the wall."
             ],
             "see": "Everybody eats, and nobody talks, and for a few minutes it is a different sort of night. In the morning you set the last box on a wall by the road with the lid still closed.",
             "fx": [

@@ -48,9 +48,11 @@ The diner (`DinerIntro`, `DinerOutcome`) is the model for a new event. `r_kid`/`
 
 What the page behind an acted scene says is spoken while the scene plays, and the page then goes straight to the choices. `SayDuring` in `WRTalk.cpp` does it for every opening and every outcome except the endings and the church hall's opening, which place their own lines. F8, Pace, "People talk while a scene plays" switches it off: then the scene plays first and the words come after it.
 
-- **Without doing anything** the lines are spread evenly over the scene and end just before it goes dark. More words than scene: the last picture stays until everything is said, people go on moving in it, a car that is driving away drives on.
-- **`data/talk.json`, `scenes`**: a line that needs a picture waits for it: `[words of the line, which camera cut, seconds after it]`, cut 0 is the first. Key: the event, or `event/choice`. All outcomes of a choice share one list. Name the lines in the order they are said; a line that is not on this page is skipped. Use it when somebody talks about what the picture has yet to show ("They've gone"), when they have to be in the picture, or after a jump in time.
+- **Without doing anything** the lines are spread evenly over the scene, at least 0.4 s apart, and end 0.8 s before it goes dark. More words than scene: the last picture stays until everything is said, people go on moving in it, a car that is driving away drives on.
+- **`data/talk.json`, `scenes`**: a line that needs a picture waits for it: `[words of the line, which camera cut, seconds after it]`, cut 0 is the first. A fourth number is how long it is quiet after that line, or how long the last picture stays when it is the last one (1.5 after a shock); with cut -1 the line does not wait and only the quiet counts. Key: the event, or `event/choice`. All outcomes of a choice share one list. Name the lines in the order they are said; a line that is not on this page is skipped. Use it when somebody talks about what the picture has yet to show ("They've gone"), when they have to be in the picture, or after a jump in time.
 - **`faces`**: strangers speak by a role (`coat`) and look like somebody of `crew_people.json` (`walker`). Without an entry their lips do not move.
+- **`S.Listen`**: one more picture, the other side of the last one. Whoever answers from there is seen while they do (the road meetings: through the windshield). It comes with the line, not at a time. The last line always belongs to the last picture.
+- Somebody who has to be there until the scene is over gets `Until = MoLast`, not `S.Length`: the words can make the scene longer.
 - What was said on the way (the weather, dozing at the wheel, who fell asleep on watch: `LeadParas`) is said on the way: the car drives on, or the camp stays, and the scene starts after it.
 - A voice is never cut off. A sound that hangs on a line (`sound.json`) is heard with that line, over the scene too.
 - Somebody who skips the scene before everything is said gets the whole text to read.
@@ -60,7 +62,7 @@ What the page behind an acted scene says is spoken while the scene plays, and th
 
 The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `GuestOutcome` in `WRMoments.cpp`). The table `MoGuests` holds what differs: where they are, whether they sit, what they do before and after they see the car, and the picture of the choice. `GuestPlace` puts up what stands around them (parts that change have a name in `SeqNamed`), `GuestThings` what they carry.
 
-- Opening, 9 s and then as long as they talk: them, with headlights a long way off; what the car sees, too small to be sure of; the picture of the choice.
+- Opening, 10 s and then as long as they talk: them, with headlights a long way off; what the car sees, too small to be sure of; the picture of the choice.
 - They ride: the car stops, they walk to their own door, two seconds of the place with nobody in it, and the last picture is them in the car, seen through the glass, with something of their own (Priya's pole, Emil's cake on somebody else's lap). It is their own body (`BorrowPlayer`), seated with a movement, so they can look back. `GuestThings` with `bSeated` is what they have in the car.
 - Things on a figure that come later are hidden by scale, not by visibility: showing the figure shows all that is on it.
 - `CarSeat(n)` is where somebody sits. One more than there are seats is squeezed in between the others; before, they vanished.
