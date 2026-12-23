@@ -10,6 +10,10 @@
 #include "WRCabin.h"
 #include "WRDirector.generated.h"
 
+// Unreal judges whether a head or a coat is in view by where it is on a person standing up straight. Someone who kneels, lies or
+// bends is elsewhere, and in a close-up the head was left out of the picture (Walt at the camp fire). So everybody counts as wider.
+inline constexpr float WRPersonBounds = 6.f;
+
 class UStaticMesh;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;

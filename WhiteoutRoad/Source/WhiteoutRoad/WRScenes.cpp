@@ -496,7 +496,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		SetupMoveAnim(Base, E[TEXT("who")].S());
 		// lying down or bent double, the body is not where the figure stands: without this it would be culled
 		TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
-		for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(3.f); } }
+		for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(WRPersonBounds); } }
 		FPosed P; P.Stage = Stage; P.Move = E[TEXT("move")].S(); P.Base = Base; P.At = ScNum(E, TEXT("moveAt"), 0.f); P.Phase = Phase * 7.f; P.bMirror = E[TEXT("mirror")].B();
 		Posed.Add(P);
 	}

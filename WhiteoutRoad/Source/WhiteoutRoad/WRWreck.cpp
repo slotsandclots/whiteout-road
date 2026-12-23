@@ -334,6 +334,7 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 			if (UMaterialInterface* M = RealMaterial(Mats[i])) { Made->SetMaterial(Named == INDEX_NONE ? i : Named, M); }
 		}
 		Made->SetLightingChannels(true, true, false);
+		if (Cast<USkeletalMeshComponent>(Made)) { Made->SetBoundsScale(WRPersonBounds); }
 		Made->RegisterComponent();
 		Keep(Made);
 		if (Made != Face && !Part.Has(TEXT("groom")) && !Name.Contains(TEXT("Lash"))) { LetSettle(Made); } // snow lies on coats and hoods, never on a face
@@ -2259,7 +2260,7 @@ void AWRDirector::EndLeavers()
 		if (USkeletalMeshComponent* Base = RealBase.FindRef(L.Who))
 		{
 			TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
-			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* P = Cast<UPrimitiveComponent>(C)) { P->SetBoundsScale(1.f); } }
+			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* P = Cast<UPrimitiveComponent>(C)) { P->SetBoundsScale(WRPersonBounds); } }
 			PoseReal(Base, L.Who, false, false, (float)(GetTypeHash(L.Who) % 97) * 0.31f);
 			RealSitting.Remove(L.Who);
 		}
