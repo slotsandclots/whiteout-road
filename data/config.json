@@ -192,10 +192,10 @@
       {
         "under": 1000,
         "text": [
-          "@harbor_radio This is Port Ansel. The ferry's still here, and we'll wait for you as long as we can. If somebody comes to your car at night, look for their breath. No breath, don't open the door. I know how that sounds.",
-          "@other|random What does that mean, no breath?",
-          "@us It means they're dead.",
-          "@alone No breath. So they're dead, and they're walking around."
+          "@harbor_radio This is Port Ansel. The ferry's still here, and we'll wait for you as long as we can. Don't let anybody walk off alone. If somebody comes to your car at night, ask them if they're cold. If they say no, keep your doors locked. I know how that sounds.",
+          "@other|random Who wouldn't be cold in this?",
+          "@us I don't know. I don't want to find out.",
+          "@alone Who wouldn't be cold in this?"
         ]
       },
       {

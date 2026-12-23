@@ -15,13 +15,12 @@
     "intro": [
       "@mara Is that everybody?",
       "@dale Everybody who made it.",
-      "@toby The lady in the green coat got out, too.",
-      "@dale No, she didn't. I checked her pulse, kid. She's dead.",
-      "@toby Then who's that?",
+      "@toby Where's the lady in the green coat going?",
       "@you Ma'am? Ma'am! Are you hurt?",
-      "@mara It's freezing. Why can't I see her breath?",
-      "@irene Where's she going?",
-      "@dale There's nothing that way. Just the coast."
+      "@mara She's in shock. Ma'am! Come back!",
+      "@irene She's not even shivering.",
+      "@toby What's over there?",
+      "@dale Nothing. It's just woods, all the way to the coast."
     ],
     "after": [
       "@you I don't see anybody. But the engine's running. Come on."
