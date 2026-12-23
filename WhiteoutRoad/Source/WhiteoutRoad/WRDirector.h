@@ -627,6 +627,22 @@ private:
 	void TurnReal(const FString& Who, USceneComponent* Fig, float Aim, float Dt);
 	void HoldStaged(const FString& Who, struct FWRMoveState& St);
 	bool IsRealStage(const FString& Stage) const { return Stage == TEXT("bus_wreck") ? bRealWreck : RealSets.Contains(Stage); }
+	// the places that belong to one event (WRStopSets.cpp, data/stop_sets.json)
+	struct FStopMove { FString Stage; TWeakObjectPtr<USceneComponent> Part; FVector From = FVector::ZeroVector, By = FVector::ZeroVector; double First = 0.0, Every = 0.0, Stop = 0.0; };
+	FWRJ StopSets, StopHouses;
+	/** Event -> the stage that was built for it. Empty: looked for and not found. */
+	TMap<FString, FString> StopSetOf;
+	/** Such a stage -> the place it was made from. */
+	TMap<FString, FString> StopPlain;
+	TArray<FStopMove> StopMoves;
+	float StopClock = 0.f;
+	void PlaceOwn(FWRJ& Place, const FWRJ& E, TArray<FString>& Missing);
+	void StopMissing(const FWRJ& J, TArray<FString>& Missing);
+	bool WriteStopSet(const FWRJ& E, FWRJ& Place, TArray<FString>& Missing);
+	void PrepareStopSet(const FString& EventId);
+	FString StopSetNow() const;
+	FString PlainStage(const FString& Stage) const;
+	void TickStopSet(float Dt);
 	void InitRealScenes();
 	void BuildRealScenes();
 	void BuildRealScene(const FString& Stage, const FWRJ& J);
