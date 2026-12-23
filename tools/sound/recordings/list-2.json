@@ -1,0 +1,7 @@
+[
+  {"name": "snow_steps", "urls": ["https://bigsoundbank.com/UPLOAD/ogg/2890.ogg", "https://bigsoundbank.com/UPLOAD/mp3/2890.mp3", "https://bigsoundbank.com/UPLOAD/wav/2890.wav"]},
+  {"name": "car_door", "urls": ["https://bigsoundbank.com/UPLOAD/wav/1524.wav", "https://bigsoundbank.com/UPLOAD/mp3/1524.mp3"]},
+  {"name": "car_inside", "urls": ["https://bigsoundbank.com/UPLOAD/mp3/0505.mp3"]},
+  {"name": "ferry_deck", "urls": ["https://bigsoundbank.com/UPLOAD/ogg/0697.ogg", "https://bigsoundbank.com/UPLOAD/mp3/0697.mp3"]},
+  {"name": "metal_door", "urls": ["https://bigsoundbank.com/UPLOAD/ogg/0616.ogg", "https://bigsoundbank.com/UPLOAD/mp3/0616.mp3"]}
+]

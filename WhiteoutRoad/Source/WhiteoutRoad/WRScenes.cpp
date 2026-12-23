@@ -151,6 +151,7 @@ void AWRDirector::InitRealScenes()
 				}
 			}
 			if (New.Vals[i].Has(TEXT("stand"))) { ScPut(Copy, TEXT("stand"), New.Vals[i][TEXT("stand")]); }
+			if (New.Vals[i].Has(TEXT("mood"))) { ScPut(Copy, TEXT("mood"), New.Vals[i][TEXT("mood")]); }
 			ScPut(WreckPeople, New.Keys[i], Copy);
 		}
 	}
@@ -159,12 +160,30 @@ void AWRDirector::InitRealScenes()
 	const FWRJ& Cars = ScenesData[TEXT("cars")];
 	for (int32 i = 0; i < Cars.Keys.Num(); ++i)
 	{
+		if (Vehicles[Cars.Keys[i]].Has(TEXT("else"))) { continue; } // a model of our own that is on this machine: no repainted stand-in
 		FWRJ V = Vehicles[Cars.Vals[i][TEXT("like")].S()];
 		if (!V.IsObj()) { continue; }
 		if (Cars.Vals[i][TEXT("paint")].Len() == 3) { ScPut(V, TEXT("paint"), Cars.Vals[i][TEXT("paint")]); }
 		ScPut(Vehicles, Cars.Keys[i], V);
 	}
 	ScPut(WreckArt, TEXT("vehicles"), Vehicles);
+	// a place with a room of our own ("own", see tools/rooms) uses it once all of it is on this machine, and its plain "set" until then
+	FWRJ Places = ScenesData[TEXT("scenes")];
+	for (int32 i = 0; i < Places.Keys.Num(); ++i)
+	{
+		FWRJ& Place = Places.Vals[i];
+		const int32 At = Place.Keys.IndexOfByKey(TEXT("own"));
+		if (At == INDEX_NONE) { continue; }
+		const FWRJ Ours = Place.Vals[At];
+		Place.Keys.RemoveAt(At); Place.Vals.RemoveAt(At);
+		TSet<FString> Models;
+		ScPaths(Ours, Models);
+		int32 Gone = 0;
+		for (const FString& P : Models) { Gone += FPackageName::DoesPackageExist(P) ? 0 : 1; }
+		if (Gone == 0) { ScPut(Place, TEXT("set"), Ours); }
+		else { UE_LOG(LogWhiteout, Warning, TEXT("Art: '%s' keeps its plain set, %d of our own models are not on this machine."), *Places.Keys[i], Gone); }
+	}
+	ScPut(ScenesData, TEXT("scenes"), Places);
 	const FWRJ& Nights = ScenesData[TEXT("nights")];
 	for (int32 i = 0; i < Nights.Keys.Num(); ++i) { NightStages.Add(Nights.Keys[i], Nights.Vals[i].S()); }
 }
@@ -262,12 +281,23 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Look.PinnedAt = Look.bPinnedSeat ? ScVec(Pin[TEXT("seat")]) : FVector(Pin[TEXT("at")][0].N(), Pin[TEXT("at")][1].N(), 0);
 		Look.PinnedPitch = ScNum(Pin, TEXT("pitch"), 0.f);
 		Look.PinnedYaw = ScNum(J[TEXT("pinned")], TEXT("yaw"), 0.f);
+		Look.PinnedMove = Pin[TEXT("move")].S();
+		Look.PinnedMoveAt = ScNum(Pin, TEXT("moveAt"), 0.f);
 	}
 	if (J.Has(TEXT("wayin"))) { Look.WayIn = FVector(J[TEXT("wayin")][0].N(), J[TEXT("wayin")][1].N(), 0).GetSafeNormal(); }
 	Look.Until = J[TEXT("until")].S();
 	Look.Then = J[TEXT("then")].S();
 	for (const FString& Id : J[TEXT("only")].Strings()) { Look.Only.Add(Id); }
 	Look.bNoBodies = J[TEXT("nobodies")].B();
+	Look.bNoField = J[TEXT("nofield")].B();
+	for (const FWRJ& V : J[TEXT("voices")].Arr)
+	{
+		FWRShot Shot;
+		Shot.Pos = ScVec(V[TEXT("from")]); Shot.Look = ScVec(V[TEXT("look")]); Shot.FOV = ScNum(V, TEXT("fov"), 45.f);
+		Look.Voices.Add(V[TEXT("who")].S(), Shot);
+		if (V[TEXT("always")].B()) { Look.VoicesAlways.Add(V[TEXT("who")].S()); }
+		if (V[TEXT("pinned")].B()) { Look.VoicesPinned.Add(V[TEXT("who")].S()); }
+	}
 	const FWRJ& Snd = J[TEXT("sound")];
 	Look.Wind = ScNum(Snd, TEXT("wind"), 1.f);
 	if (Snd.Has(TEXT("loop"))) { Look.Loop = FName(*Snd[TEXT("loop")].S()); Look.LoopVol = ScNum(Snd, TEXT("vol"), 0.5f); }
@@ -310,7 +340,37 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		Film(L[TEXT("shots")], Look.ShotsFor[1]);
 	}
 
-	if (J.Has(TEXT("set"))) { TMap<FString, USceneComponent*> Named; BuildSet(J[TEXT("set")], R, true, Named); } // written like the set of an intro
+	if (J.Has(TEXT("set"))) // written like the set of an intro
+	{
+		TMap<FString, USceneComponent*> Named;
+		// nothing here has a time, but what swings or flickers goes on doing so while the player thinks
+		FWRSetHooks Living;
+		Living.Mover = [this](USceneComponent* C, const FWRJ& E, const FVector&, const FRotator& Rot, const FVector&, const FVector&)
+		{
+			if (!C || !E.Has(TEXT("swing"))) { return; }
+			const FWRJ& By = E[TEXT("swing")];
+			FAlive A; A.Part = C; A.Rest = Rot;
+			A.Swing = FRotator(By[TEXT("rot")][0].N(), By[TEXT("rot")][1].N(), By[TEXT("rot")][2].N());
+			A.Every = FMath::Max(0.2f, ScNum(By, TEXT("every"), 3.f)); A.Phase = ScNum(By, TEXT("phase"), 0.f);
+			Alive.Add(A);
+		};
+		Living.Dim = [this](ULightComponent* Light, UStaticMeshComponent* Shape, const FLinearColor& Color, float Full, const FWRJ& E)
+		{
+			if (!E.Has(TEXT("flicker")) && !E.Has(TEXT("stutter"))) { return; }
+			FAlive A; A.Light = Light; A.Color = Color; A.Full = Full;
+			A.Flicker = ScNum(E, TEXT("flicker"), 0.f); A.Stutter = ScNum(E, TEXT("stutter"), 0.f); A.Phase = ScNum(E, TEXT("phase"), Alive.Num() * 1.7f);
+			if (Shape)
+			{
+				UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(EmissiveMat, this);
+				Mid->SetVectorParameterValue(TEXT("Color"), Color);
+				Shape->SetMaterial(0, Mid);
+				A.Glow = Mid;
+			}
+			Alive.Add(A);
+		};
+		BuildSet(J[TEXT("set")], R, true, Named, &Living);
+		for (const TPair<FString, USceneComponent*>& N : Named) { Look.Named.Add(N.Key, N.Value); }
+	}
 	if (J.Has(TEXT("before")))
 	{
 		TMap<FString, USceneComponent*> Named;
@@ -386,7 +446,17 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 			}
 			// they rush past: moving shadows would flicker over the road, and cost a new shadow map every frame
 			TArray<USceneComponent*> Pines; G->GetChildrenComponents(true, Pines);
-			for (USceneComponent* P : Pines) { if (USkeletalMeshComponent* Pine = Cast<USkeletalMeshComponent>(P)) { Pine->SetCastShadow(false); PineSize.Add(Pine, (float)Pine->GetRelativeScale3D().X); } }
+			for (USceneComponent* P : Pines) { if (UMeshComponent* Pine = P == G->GetAttachChildren()[0] ? nullptr : Cast<UMeshComponent>(P)) { Pine->SetCastShadow(false); PineSize.Add(Pine, (float)Pine->GetRelativeScale3D().X); } }
+			// ploughed banks on both sides, added after the trees were counted
+			if (S.Has(TEXT("banks")))
+			{
+				for (int32 k = 0; k < 4; ++k)
+				{
+					const float Side = k < 2 ? 1.f : -1.f;
+					UStaticMeshComponent* C = AddSnowPiece(G, (k % 2) ? TEXT("snow_bank_b") : TEXT("snow_bank_a"), FVector((k % 2) ? 385.f : -385.f, Side * S[TEXT("banks")].N(), 0), Side > 0 ? 0.f : 180.f);
+					if (C) { C->SetCastShadow(false); C->ComponentTags.Add(TEXT("Bank")); }
+				}
+			}
 			SceneScrollers.Add(G);
 		}
 	}
@@ -408,15 +478,28 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		const FWRJ& Cap = V[TEXT("snow")]; // where its middle is, half its length, half its width
 		const UStaticMesh* Body = ScLoad<UStaticMesh>(WreckArt[TEXT("vehicles")][Id][TEXT("parts")][0].S());
 		const float Top = Body ? (float)Body->GetBoundingBox().Max.Z : 170.f;
+		AddLeeSnow(G, Body);
+		if (AddRoofCap(G, Cap, Top)) { continue; }
 		ApplyArtSurface(AddShape(G, Sphere, FVector(Cap[0].N(), 0, Top - 5.f), FRotator::ZeroRotator, FVector(Cap[1].N() / 50.0, Cap[2].N() / 50.0, 0.30), FLinearColor(0.8f, 0.84f, 0.92f)), TEXT("snow_ground"), 2.f);
 	}
 
-	for (const FWRJ& E : J[TEXT("buildings")].Arr) { BuildHouse(R, E); }
+	for (const FWRJ& E : J[TEXT("buildings")].Arr)
+	{
+		USceneComponent* In = Look.Named.FindRef(E[TEXT("in")].S()).Get(); // part of something in the set that moves: the boat
+		BuildHouse(In ? In : R, E);
+	}
 
 	// ---------- people who only stand there
 	for (const FWRJ& E : J[TEXT("crowd")].Arr)
 	{
-		USceneComponent* G = AddGroup(R, FVector(E[TEXT("at")][0].N(), E[TEXT("at")][1].N(), E[TEXT("at")][2].N()), FRotator(0, ScNum(E, TEXT("yaw"), 0.f), 0));
+		// "before": they leave with what is only there until the opening's choice is made
+		USceneComponent* On = R;
+		if (E[TEXT("before")].B())
+		{
+			if (!Look.Before.IsValid()) { Look.Before = AddGroup(R, FVector::ZeroVector); }
+			On = Look.Before.Get();
+		}
+		USceneComponent* G = AddGroup(On, FVector(E[TEXT("at")][0].N(), E[TEXT("at")][1].N(), E[TEXT("at")][2].N()), FRotator(0, ScNum(E, TEXT("yaw"), 0.f), 0));
 		const float Phase = 1.f + Bystanders.Num() * 1.9f;
 		USkeletalMeshComponent* Base = AddRealPerson(G, E[TEXT("who")].S(), Phase);
 		if (!Base) { UE_LOG(LogWhiteout, Warning, TEXT("Art: '%s' has no realistic person '%s'."), *Stage, *E[TEXT("who")].S()); continue; }
@@ -425,10 +508,12 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		SetupMoveAnim(Base, E[TEXT("who")].S());
 		// lying down or bent double, the body is not where the figure stands: without this it would be culled
 		TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
-		for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(3.f); } }
+		for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(WRPersonBounds); } }
 		FPosed P; P.Stage = Stage; P.Move = E[TEXT("move")].S(); P.Base = Base; P.At = ScNum(E, TEXT("moveAt"), 0.f); P.Phase = Phase * 7.f; P.bMirror = E[TEXT("mirror")].B();
 		Posed.Add(P);
 	}
+
+	AddSnowy(R, J[TEXT("snowy")]);
 
 	// ---------- stones, bags
 	for (const FWRJ& E : J[TEXT("rocks")].Arr)
@@ -657,8 +742,21 @@ void AWRDirector::BuildSceneFire(USceneComponent* Parent, const FWRJ& J)
 {
 	USceneComponent* G = AddGroup(Parent, FVector(J[TEXT("at")][0].N(), J[TEXT("at")][1].N(), ScNum(J, TEXT("z"), 0.f)));
 	const float Wide = ScNum(J, TEXT("logs"), 110.f), Cd = ScNum(J, TEXT("cd"), 22.f);
-	if (!bCaptureSeq && Wide > 60.f) { CampFire = G; }
-	if (Wide > 60.f) { PlaceArtMesh(G, TEXT("campfire_logs"), FVector::ZeroVector, FRotator::ZeroRotator, Wide, false); } // a smaller one burns in a drum
+	if (Wide > 60.f) { if (bCaptureSeq) { SeqNamed.Add(TEXT("fire"), G); } else { CampFire = G; } } // one lit for an event can go out too
+	if (Wide > 60.f) // a smaller one burns in a drum
+	{
+		// three crossed, not one big one. The flames stand right on them and would burn them out to white, so they have a weak light of their own
+		const float Long = Wide * 0.68f;
+		const FVector At[] = { FVector(-6, -9, 0), FVector(8, 6, 3), FVector(-2, 4, 12) };
+		const FRotator Turn[] = { FRotator(0, 14, 0), FRotator(4, 82, 0), FRotator(-9, 141, 0) };
+		for (int32 i = 0; i < 3; ++i)
+		{
+			if (UStaticMeshComponent* Log = PlaceArtMesh(G, TEXT("campfire_logs"), At[i], Turn[i], Long, false)) { Log->SetLightingChannels(false, false, true); }
+		}
+		UPointLightComponent* Low = AddPointLight(G, FVector(0, 0, 70), FLinearColor(1.f, 0.42f, 0.14f), 1.4f, 200.f, false);
+		Low->SetLightingChannels(false, false, true);
+		FlickerLights.Add(Low); FlickerBase.Add(1.4f);
+	}
 	// the coals, glowing between the logs
 	AddShape(G, Sphere, FVector(0, 0, 5), FRotator::ZeroRotator, FVector(Wide * 0.0055f, Wide * 0.0048f, 0.16f), FLinearColor(1.f, 0.16f, 0.02f) * 2.2f, true);
 
@@ -703,10 +801,12 @@ void AWRDirector::BuildSceneFire(USceneComponent* Parent, const FWRJ& J)
 
 void AWRDirector::DouseFire(bool bOut)
 {
-	USceneComponent* G = CampFire.Get();
-	if (!G) { return; }
-	const auto Of = [G](const USceneComponent* C) { return C && C->GetAttachParent() == G; };
+	const USceneComponent* Camp = CampFire.Get();
+	const USceneComponent* Lit = SeqNamed.FindRef(TEXT("fire")).Get();
+	if (!Camp && !Lit) { return; }
+	const auto Of = [Camp, Lit](const USceneComponent* C) { const USceneComponent* On = C ? C->GetAttachParent() : nullptr; return On && (On == Camp || On == Lit); };
 	for (USceneComponent* C : FlameCards) { if (Of(C)) { C->SetVisibility(!bOut); } }
+	if (Lit) { for (USceneComponent* C : Lit->GetAttachChildren()) { if (C && C->ComponentHasTag(TEXT("flame"))) { C->SetVisibility(!bOut); } } }
 	for (const FEmber& E : Embers) { if (UStaticMeshComponent* Dot = E.Dot.Get()) { if (Of(Dot)) { Dot->SetVisibility(!bOut); } } }
 	for (UPointLightComponent* L : FlickerLights) { if (Of(L)) { L->SetVisibility(!bOut); } }
 }
@@ -745,7 +845,7 @@ FVector AWRDirector::CarStand(const FWRStageDef& D) const
 {
 	if (Hold.bCar) { return Hold.CarAt; }
 	if (D.bSeated || !RealCar || !Game || !RealSets.Contains(CurStage)) { return D.CarPos; }
-	const float Front = (float)WreckArt[TEXT("vehicles")][RealCarId][TEXT("lamp")][0].N(); // the lamps are at the front
+	const float Front = CarFront();
 	return D.CarPos - FRotator(0, D.CarYaw, 0).RotateVector(FVector(FMath::Max(0.f, Front - 240.f), 0, 0));
 }
 
@@ -799,6 +899,13 @@ void AWRDirector::TickScene(float Dt)
 	}
 }
 
+USceneComponent* AWRDirector::ScenePart(const FString& Stage, const FString& Id) const
+{
+	const FSceneLook* Look = SceneLooks.Find(Stage);
+	const TWeakObjectPtr<USceneComponent>* Part = Look ? Look->Named.Find(Id) : nullptr;
+	return Part ? Part->Get() : nullptr;
+}
+
 void AWRDirector::ScrollScene(float Dt)
 {
 	const FSceneLook* Look = SceneLooks.Find(CurStage);
@@ -819,19 +926,23 @@ void AWRDirector::ScrollScene(float Dt)
 		G->ComponentTags.Reset();
 		if (Tall >= 1.f) { G->ComponentTags.Add(TEXT("Tall")); }
 		int32 k = 0;
-		const int32 Trees = G->GetAttachChildren().Num() - 1; // the first child is the road itself
+		int32 Trees = 0;
+		for (USceneComponent* C : G->GetAttachChildren()) { Trees += PineSize.Contains(C) ? 1 : 0; }
 		for (USceneComponent* C : G->GetAttachChildren())
 		{
 			float* Size = PineSize.Find(C);
-			if (!Size) { continue; }
+			if (!Size) { if (C->ComponentHasTag(TEXT("Bank"))) { C->SetRelativeScale3D(FVector(1, 1, FMath::Max(0.004f, Tall))); } continue; }
+			const bool bOwn = C->IsA<UStaticMeshComponent>(); // ours keep their size, which fits their shape, and their snow side to the wind
 			if (bAgain)
 			{
-				float Yaw;
-				const FVector At = ScRoadside(RoadRng, k, Trees, Yaw, *Size);
-				C->SetRelativeLocationAndRotation(At, FRotator(0, Yaw, 0));
+				float Yaw, Fresh;
+				const FVector At = ScRoadside(RoadRng, k, Trees, Yaw, Fresh);
+				if (!bOwn) { *Size = Fresh; }
+				C->SetRelativeLocationAndRotation(At, FRotator(0, bOwn ? PineYaw(G, Yaw) : Yaw, 0));
 			}
 			++k;
-			C->SetRelativeScale3D(FVector(FMath::Max(0.004f, *Size * Tall)));
+			const double Now = FMath::Max(0.004f, *Size * Tall);
+			C->SetRelativeScale3D(FVector(Now, C->GetRelativeScale3D().Y < 0.0 ? -Now : Now, Now));
 		}
 	}
 }

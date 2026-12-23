@@ -12,9 +12,9 @@
   "firstClick": "Look around",
   "survivors": {
     "intro": [
-      "@you Seven of us, with the driver. Out of forty-one.",
-      "@irene I've been along the seats. Thirty-five that won't wake up.",
-      "@you Thirty-five and seven. That's forty-two.",
+      "@you Seven of us, with the driver. Out of eleven.",
+      "@irene I've been along the seats. Five that won't wake up.",
+      "@you Five and seven. That's twelve.",
       "@irene Then I've done one twice. It's dark, hon."
     ],
     "after": [

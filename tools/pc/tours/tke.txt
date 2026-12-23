@@ -1,0 +1,52 @@
+3 opening wreck x
+8 shot tke_1
+8.3 state
+9 opening avalanche x
+14 shot tke_2
+14.3 state
+15 opening checkpoint x
+20 shot tke_3
+20.3 state
+21 opening hospital x
+26 shot tke_4
+26.3 state
+27 opening iceroad x
+32 shot tke_5
+32.3 state
+33 opening funeral x
+38 shot tke_6
+38.3 state
+39 go scavenge:highway
+44 shot tke_7
+44.3 state
+45 go scavenge:town
+50 shot tke_8
+50.3 state
+51 go scavenge:cabin
+56 shot tke_9
+56.3 state
+57 go scavenge:backroads
+62 shot tke_10
+62.3 state
+63 go gate
+68 shot tke_11
+68.3 state
+69 go arrived
+74 shot tke_12
+74.3 state
+75 go stayed
+80 shot tke_13
+80.3 state
+81 go bad:one_over
+86 shot tke_14
+86.3 state
+87 go bad:one_short
+92 shot tke_15
+92.3 state
+93 go fail:the_gap
+98 shot tke_16
+98.3 state
+99 go fail:starved
+104 shot tke_17
+104.3 state
+105 quit

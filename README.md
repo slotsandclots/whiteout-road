@@ -4,8 +4,8 @@ A solo, choice-driven winter survival game. An evacuation bus crashes in a blizz
 and whoever fits, and drive three days for the ferry at Port Ansel. You click through events, make
 hard calls, and watch what they cost. Everyone you leave behind is counted in the ledger at the end.
 
-This repository holds the first playable demo: six openings (The Wreck, and five that unlock), a branching map with 8 stops,
-6 companions and 11 people who belong to one opening, 38 events (10 stop, 13 road, 13 night, plus 2 special), the arrival ending with ledger and
+This repository holds the first playable demo: six openings (The Wreck, and five that unlock), a branching map drawn anew every run (8 stops from 32 places, three road layouts),
+6 companions and 11 people who belong to one opening, 90 events (35 stop, 23 road, 24 night, plus 8 special), the arrival ending with ledger and
 epilogues, five ways to fail, and one bad arrival.
 
 ## Layout
@@ -23,8 +23,8 @@ epilogues, five ways to fail, and one bad arrival.
 - `config.json`: starting supplies, ration levels, health and morale limits, weather, the four cars, skills, flaws (with their after-scavenge hooks), camp types, cinematic stages, rule texts.
 - `companions.json`: six companions. Each has a skill, a flaw, a look line for the bus, an ask line at the car, ledger lines, and epilogues (first one whose `if` passes is played).
 - `opening_wreck.json`: the crash cinematic, the salvage options (5 actions; the bus lurches after 3), the boarding rules and the last look.
-- `map.json`: nodes (type, day, fuel cost, camp options, map position) and edges.
-- `events.json`: every event. `deck` is `stop`, `road`, `night` or `special`.
+- `map.json`: nodes (type, day, fuel cost, camp options, map position) and edges. `places` on a node: other places that can stand there, each with its own name, type, camps, desc and hint. `shapes`: other sets of edges. `sides`: the second stop of a day. See Replaying.
+- `events.json`, `events_more.json`: every event; the second file is added after the first. `deck` is `stop`, `road`, `night` or `special`.
 - `scavenge.json`: hands-on scavenging. The light timer (base, weather, scout bonus), carry limit, the cost of being late, what each kind of site holds (`pickups` range and `loot` weights), what each skill adds, the rare items, how far from the car the better finds sit, and the look of each pickup.
 - `moves.json`: how the survivors get out of the bus, as key poses over time (`WRPoseAnim` plays them).
 - `radio_lines.json`: the voice on the bus radio in the opening: words, and seconds after the crash. Voices are made with `tools/radio`.
@@ -60,7 +60,14 @@ Some choices set a run flag, and a heavily weighted later event waits for it. Th
 | `r_walker` (the man in the long coat) | `walker`, `walkerTruth` | `n_walker` |
 | `r_roadcrew` | `ribbon` if you pay, `marked` if you break through | `n_ribbon`, or more `n_headlights` |
 | `r_stew` | `stew`, `stewKnown` | `n_stew`, a closing line |
+| `r_diner` | `dinerBoxes`: they have food from there | `n_boxes` |
+| `r_kid` | `kidLeft` | she is in `r_diner`, looking fine; if you took her, `x_kid` follows at once |
+| `r_voice` (somebody you left, on the radio) | `voiceTold`, `voiceFed`, `voiceOff` | the same person in `n_left` |
+| `n_meeting` | `townHelped`, `otherName` | the man from the hall at `x_narrows`; a closing line |
 | `n_red_bag` | `redBag`, `hidBag`, `toldThem` | `r_grey_coats`, a closing line |
+| `s_phone`, if you accept the call | `called` | `n_ringing` |
+| `s_cells`, `x_cell_file` | `cell`, `cellOpened` or `cellLeft`, and `cellFreed` or `cellKeys` | `n_cell`, from the next day on: the same man, for good or ill |
+| `s_cellar`, `x_cellar_door`, if you break the lock | `cellarOpened` | `n_ellen` |
 
 The radio and the men are never explained; keep it that way. Crews differ by opening, so events never name a companion. There is no narrator: every line starts with who says it (`docs/choices.md`, Speech), and a stranger needs a name in `config.json` `speakers` and a voice in `voices.json`.
 `node reference/validate_events.js` checks the event file.
@@ -103,10 +110,22 @@ The game opens on a start screen: the openings, a random one ("Let the road deci
 The profile is `WhiteoutRoad/Saved/SaveGames/WhiteoutRoad.json`, a few KB, with the last 50 runs and a `.bak` of the version before. **Do not delete that folder when cleaning up `Saved`.**
 A run is recorded when it ends; leaving one halfway records nothing.
 
+## Replaying
+
+A run draws about 11 events, two or three of them at a second stop. These things keep runs apart; they are in `reference/engine.js` and `WRGame.cpp`.
+
+- **The map.** Each stop is one of four places, and the roads between them one of three layouts, drawn from the seed with its own random numbers (`mapOf`, `DrawMap`). A place keeps the day, fuel cost, position and id of its stop, so events and the debug menu still use the ids in `map.json`.
+- **What you saw lately.** The profile keeps the events of each run. An event of the last run keeps 8% of its chance, then 20, 40, 60 and 80%; one never seen gets 1.5 times its chance (`config.json`, `fresh`). Events that lead to an ending the player has not seen get another 1.5 times (`leadBoost`, `leads`: event, then its endings); the start screen says how many endings have been found. Raids and wolves keep at least 60%, so a second run is not a safer one. Events that answer something you did in this run are never held back. `alike` lists scenes built on the same idea (counting heads) and how many of them one run may show. A run started with `-WRSeed=` ignores the history, so a seed gives the same run every time.
+
+- **A second stop.** After the day's stop there may be light for one more place (`beforeDark`): two of the 16 in `map.json`, `sides`, are offered. It costs 1 fuel, gives 15 seconds less light, and whoever goes in is worn out that night; come back late from the first stop and it is not offered (`config.json`, `side`).
+- **Somebody on the road.** Each run draws one person from another opening who could be met (`drawGuest`): nobody the crew already knows or will not ride with, and less often somebody met lately. About half of all runs meet them, in their own road event (`g_<id>`, `"meets": "guest"`, condition `guest`). Taken along, they are a companion like any other, with their own signs, answers and epilogue; now and then they are the one over (`guest.over`). Left there, they can still be heard and turn up later. A new one needs a row in `config.json`, `guest`, and an event `g_<id>`; only that event may use their name.
+
+An event must also work for a player with nobody left: use `{ "if": { "maxCompanions": 0 }, "text": [...] }` beside the version for several people, or the player answers their own questions.
+
 ## The loop
 
 1. **Opening.** Crash, survivors, a random car, 5 salvage actions, then survivors come to the car one at a time.
-2. **Each of 3 days.** Dawn report (starvation, untreated wounds, desertion, mutiny, weather). Morning: treat, repair, hand out rations. Road: pick the next stop, pay fuel, one road event. Stop: send up to two scavengers, one stop event, then walk the site yourself. Night: pick a camp, set the watch, one night event.
+2. **Each of 3 days.** Dawn report (starvation, untreated wounds, desertion, mutiny, weather). Morning: treat, repair, hand out rations. Road: pick the next stop, pay fuel, one road event. Stop: send up to two scavengers, one stop event, then walk the site yourself. Before dark: one more place, if you want it. Night: pick a camp, set the watch, one night event.
 3. **Day 4.** The last leg to the coast, then the arrival, the ledger and the epilogues.
 
 ### Scavenging on foot
@@ -170,6 +189,8 @@ With a file, the line lasts as long as the voice; without one it is a timed subt
 Test flags: `-WRAutoEvent=<event id|mirror|ending>` plays on until that comes up, `-WRAutoChoice=<id> -WRAutoChoiceAt=<sec>`
 makes a choice, `-WRShots=5,12,20` takes screenshots, `-WRNoIntro` skips the crash,
 `-WRSeqFrom=<sec>` starts it part way through, `-WRLowPoly` forces the simple look of the wreck.
+`-WRScript=<file>` plays a list of steps with pictures (`docs/debug-menu.md`); its `state` also logs who stands where. `-WRFilm` with `-benchmark -fps=24` writes every frame
+as a picture and `-WRSoundTrack=<wav>` the sound to go with it; `-WRPopCheck` logs people who appear, vanish or jump in view.
 `-WROpening=<id>` starts with another opening (default `wreck`), locked or not.
 **F8** opens the debug menu: go to any scene, change the run, and set light, camera, sound, pace and odds while playing (`docs/debug-menu.md`).
 
@@ -192,7 +213,8 @@ Any `-WR...` flag skips the start screen; `-WRMenu` shows it anyway. Runs that p
 | `WRIntro.cpp` | Plays an acted intro written as data, `data/intro_<opening>.json`. See `docs/intro-format.md`. |
 | `WRPoseAnim` | Movement in code: standing, breathing, and the movements of `data/moves.json`. |
 | `WRArt.cpp` | Art slots: loads what `data/art.json` names, falls back to the basic-shape stand-in. |
-| `WRAudio` | All sound and music, synthesised in memory at startup; four volume buses; plays voice files. |
+| `WRAudio` | The mixer: loops, single sounds and voices, four volume buses, the room round a voice. The sounds are small files made by `tools/sound`. |
+| `WRSound.cpp` | Which sound belongs to which place and event, from `data/sound.json`. See `docs/sound.md`. |
 | `WRLines` | Cuts a paragraph into subtitle lines, works out who speaks, gives each line its voice id. |
 | `WRVoiceCommandlet`, `WRFindArtCommandlet` | The tools behind `VoiceLines.bat` and `FindArt.bat`. |
 | `SWRHud` | The interface in Slate: status strip, map, text and choices, people picker, rations, the walk overlay, ending and ledger. |

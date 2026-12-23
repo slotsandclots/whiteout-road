@@ -155,8 +155,9 @@ void AWRDirector::ApplyTuning()
 		Audio->SetTrim(UWRAudio::Bed, Tune(TEXT("sound.bed"), 1.f));
 		Audio->SetTrim(UWRAudio::Extra, Tune(TEXT("sound.extra"), 1.f));
 		Audio->SetTrim(UWRAudio::Music, Tune(TEXT("sound.music"), 1.f));
-		for (int32 i = UWRAudio::Sfx0; i <= UWRAudio::Sfx2; ++i) { Audio->SetTrim(i, Tune(TEXT("sound.sfx"), 1.f)); }
-		Audio->DuckTo = Tune(TEXT("sound.duck"), 0.4f);
+		for (int32 i = UWRAudio::Sfx0; i < UWRAudio::NumChannels; ++i) { Audio->SetTrim(i, Tune(TEXT("sound.sfx"), 1.f)); }
+		Audio->DuckTo = Tune(TEXT("sound.duck"), 0.55f);
+		Audio->PlaceMuch = Tune(TEXT("sound.place"), 1.f);
 	}
 }
 
@@ -218,8 +219,9 @@ void AWRDirector::DebugClear()
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
 	ClearSeqProps();
 	Hold = NextHold = FWRHold();
-	PendingEvent.Reset(); FocusId.Reset(); AfterSound.Reset();
-	SeqSubLeft = 0.f; SeqSubNow.Reset(); SeqFade = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = false;
+	PendingEvent.Reset(); FocusId.Reset(); AfterSound.Reset(); ResetSound();
+	LeadNow = LeadDone = 0;
+	SeqSubLeft = SeqOver = 0.f; SeqSubNow.Reset(); SeqFade = AfterBlack = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = bTextCut = bSeqVoiced = bSeqListen = false;
 	CardTime = -1.f; CardBlack = 0.f; EndingBlack = EndingBlackTarget = 0.f; LastCardTitle.Reset();
 	bMenu = false;
 	bTestRun = true;
@@ -245,6 +247,7 @@ void AWRDirector::DebugGo(const FString& Where)
 	DebugClear();
 	if (!Game->DebugGo(Where)) { UE_LOG(LogWhiteout, Warning, TEXT("Debug menu: nowhere called '%s'."), *Where); }
 	OnScreenChanged(true);
+	if (Game->GetScreen().Type == EWRScreenType::Ending) { if (TSharedPtr<FWRSequence> Next = BuildEnding()) { PlaySequence(Next); CardTime = -1.f; CardBlack = 0.f; } }
 	if (Where.StartsWith(TEXT("scavenge"))) { BeginWalk(); if (bWalking && DebugPanel.IsValid()) { ToggleDebug(); } }
 }
 
@@ -258,7 +261,7 @@ void AWRDirector::DebugEvent(const FString& Id)
 	// everybody in their places there first: a moment begins from where people stand
 	CurStage = StageFor(Game->GetScreen().Stage); CurShot = 0; ShotFlip = 0; CurCine.Reset();
 	ApplyStage();
-	if (TSharedPtr<FWRSequence> Next = BuildEventIntro(Id)) { PlaySequence(Next); }
+	if (TSharedPtr<FWRSequence> Next = BuildEventIntro(Id)) { SayDuring(*Next, Id); PlaySequence(Next); }
 	else { OnScreenChanged(true); }
 }
 

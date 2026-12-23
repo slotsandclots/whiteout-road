@@ -50,17 +50,17 @@ void AWRDirector::TickCalls()
 	for (FSceneLook::FCall& C : Look->Calls)
 	{
 		if (!C.Who.IsEmpty() && !Game->IsPinned(C.Who)) { continue; }
-		if (C.Next < 0.f || C.Next > Clock + FMath::Max(C.First, C.Every) || C.Next < Clock - 5.f) { C.Next = Clock + C.First; }
+		if (C.Next < 0.f || C.Next > Clock + 1.4f * FMath::Max(C.First, C.Every) || C.Next < Clock - 5.f) { C.Next = Clock + C.First; }
 		if (Clock < C.Next) { continue; }
 		Audio->PlayOnce(C.Sound, C.Vol);
-		C.Next = Clock + C.Every;
+		C.Next = Clock + C.Every * FMath::FRandRange(0.75f, 1.35f);
 	}
 }
 
 bool AWRDirector::HasStopped() const
 {
 	if (!Game || Game->GetPhase() != TEXT("road")) { return true; }
-	return Game->GetSeenEvents().Num() && Game->GetSeenEvents().Last() == TEXT("x_empty_tank") && Game->GetScreen().Title != TEXT("The road");
+	return Game->GetSeenEvents().Num() && Game->GetSeenEvents().Last() == TEXT("x_empty_tank") && Game->GetScreen().Title != TEXT("The road") && Game->GetScreen().Title != TEXT("Something ahead");
 }
 
 bool AWRDirector::IsParked() const { return Game && CurStage == TEXT("car_interior") && (Hold.Drive < 0 || (Hold.Drive == 0 && HasStopped())); }
@@ -138,7 +138,12 @@ void AWRDirector::StageReal(const FString& Who, USceneComponent* Fig, bool bNewP
 	FStaged& P = Staged.FindOrAdd(Who);
 	if (bNewPlace) { P = FStaged(); }
 	const bool bWasLying = P.bLie;
-	P.bLie = P.bDead = P.bFace = P.bSeat = P.bCaught = P.bMirror = false; P.Move.Reset(); P.MoveAt = -1.f;
+	P.bLie = P.bDead = P.bFace = P.bSeat = P.bCaught = P.bMirror = false; P.Move.Reset(); P.MoveAt = -1.f; P.HeadYaw = 0.f;
+	const auto ReadHead = [&]()
+	{
+		if (P.MoveAt < 0.f) { return; }
+		if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = RealMove(P.Move); M.IsValid()) { P.HeadYaw = (float)M->At(FWRMove::Head, P.MoveAt).Y * (P.bMirror ? -1.f : 1.f); }
+	};
 	if (Look && Look->bPinned && Game->IsPinned(Who))
 	{
 		// caught under something, propped up on one elbow: the last picture of the intro, held
@@ -148,7 +153,9 @@ void AWRDirector::StageReal(const FString& Who, USceneComponent* Fig, bool bNewP
 		P.bLie = P.bCaught = true; P.bFresh = false; P.bSeat = Look->bPinnedSeat;
 		if (P.bSeat) { return; }
 		P.Move = TEXT("pinned_wave");
-		if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = RealMove(P.Move); M.IsValid()) { P.MoveAt = M->Length - 0.01f; }
+		if (!Look->PinnedMove.IsEmpty()) { P.Move = Look->PinnedMove; P.MoveAt = Look->PinnedMoveAt; }
+		else if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = RealMove(P.Move); M.IsValid()) { P.MoveAt = M->Length - 0.01f; }
+		ReadHead();
 		return;
 	}
 	if (Look && Look->bPlayerSeat && Who == TEXT("player"))
@@ -165,6 +172,7 @@ void AWRDirector::StageReal(const FString& Who, USceneComponent* Fig, bool bNewP
 		P.bMirror = Look->Mirrors.Contains(Spot);
 		if (const float* Face = Look->Faces.Find(Spot)) { P.bFace = true; P.Face = *Face; }
 		if (const FRotator* Lean = Look->Leans.Find(Spot)) { Fig->SetRelativeRotation(*Lean); P.bLie = true; P.bFresh = false; }
+		ReadHead();
 	}
 	// whoever is hurt holds it, whatever their usual way of standing is
 	if (P.Move.IsEmpty() && FigHurt.Contains(Who)) { P.Move = TEXT("hold_arm"); }

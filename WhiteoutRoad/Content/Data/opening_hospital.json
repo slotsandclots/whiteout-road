@@ -8,13 +8,13 @@
     "@mara Asleep. Leave the drip alone.",
     "@toby Should we wake them up?",
     "@mara And tell them what?",
-    "@sam All patients will be out of the building by six.",
-    "@sam Nobody will be left behind.",
+    "@sam Six o'clock, they told me.",
+    "@sam Nobody gets left behind.",
     "# Tannoy: Doctor Hale to the third floor. Doctor Hale to the third...",
     "@agnes They took the ones on wheels first.",
     "@toby Then who's walking about with no shoes on?",
-    "@mara That's the last of the diesel.",
-    "@irene Then I'll boil the kettle while we can.",
+    "@mara Next time it won't come back.",
+    "@irene Then we'll want tea. I've got a burner.",
     "@toby Who's ringing that?",
     "@mara Nobody. That room's empty.",
     "@agnes Nobody answer it.",
@@ -105,6 +105,9 @@
       "ask": [
         "@sam Sam Whitlock, good morning, wherever you are. I'm due on the machine tomorrow, I won't pretend otherwise. But people open doors for this voice."
       ],
+      "recalls": [
+        "@sam It was ten past nine. I looked at the clock again later on, and it was ten past nine."
+      ],
       "boardText": [
         "@sam You'll have to lift me over the step. It's my ankles. And I'm running a bit hot, I'm afraid."
       ],
@@ -138,7 +141,7 @@
             "bondMin": 2
           },
           "text": [
-            "@sam Good morning, Port Ansel. It's six o'clock. I've got one record, and it's for the driver of an ambulance. I won't say why."
+            "@sam Good morning, Port Ansel. It's six o'clock. I've got one record, and it's for whoever drove me here. I won't say who."
           ]
         },
         {
@@ -216,6 +219,9 @@
       ],
       "ask": [
         "@agnes Forty-four years behind that counter. I know every dose in the building. I came to sit with a friend. The friend has no more need of me."
+      ],
+      "recalls": [
+        "@agnes Sitting with my friend. I held on until one of our hands went cold. I had to look to see which."
       ],
       "refuseText": [
         "@agnes That man has been at my shelves. Ask him where the morphine went. I won't sit in a car with him.",

@@ -35,3 +35,22 @@ node_modules/
 
 # Python leftovers
 __pycache__/
+
+# Our own vehicles: built by tools/vehicles, imported on the PC
+/WhiteoutRoad/Content/Vehicles/
+
+# our own characters: made from Epic content, so only on this PC (see tools/characters/README.md)
+/WhiteoutRoad/Content/Characters/
+/_blender/
+
+# our own rooms: imported on the PC from the branch room-files (tools/rooms/README.md)
+/WhiteoutRoad/Content/Own/
+
+# Built preview of the acted intros (tools/intros/preview/build.sh)
+/tools/intros/preview/build/
+
+# Voice tool, voices and second checkouts on Noble's PC (tools/pc, docs/handover-pc.md); never in git
+/_voices/
+/_recordings/
+/_integration/
+/WhiteoutRoad/Saved_*/

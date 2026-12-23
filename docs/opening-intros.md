@@ -45,14 +45,14 @@ The player has not met anyone yet, so the last view stays low and shows the peop
 - **Missing:** soldiers' uniforms, army trucks, barrier, floodlight masts.
 - **Way around it:** soldiers are silhouettes in backlight. Trucks are the pack's heavy vehicles, unlit, long lens, half hidden by cars. Barrier is a striped pole on two boxes. Masts stay out of frame; only their light is seen.
 
-## The Hospital (as built, about 79 s)
+## The Hospital (as built, about 80 s)
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
-| `ceiling` | from the bed, looking up | An empty drip bag turns on its hook, the tube light flickers once. Two voices in the doorway: is that one dead, and should we wake them |
-| `ward` | slow pan, the wall, then the far corner | Stripped beds. Sam, somewhere, reads the notice aloud: nobody will be left behind. Cut: whiteboard "ALL PATIENTS OUT BY 6", clock at ten past nine. Cut: an open, dark doorway and an empty wheelchair, while the tannoy over the door calls Doctor Hale and dies in mid-sentence |
-| `hall` | low over the corridor floor | A line of snow, wheel tracks and shoe prints that lead away, squeaking wheels far off. Agnes and Toby talk about them; Toby asks who is walking about with no shoes on. Cut: bare, wet footprints that come back in |
-| `call` | the dark end, then the floor by that door | The generator coughs, the lights sink to brown and return, a red call lamp comes on over a door, the bell starts. "Who's ringing that?" "Nobody. That room's empty." Cut: two feet come and stand in the light under the door |
+| `ceiling` | from the bed, looking up, then at the two over it | An empty drip bag turns on its hook, the tube light flickers once. A boy's voice: is that one dead? Cut: Toby and Mara lean over the bed, look at us and at each other: should we wake them? And tell them what? |
+| `ward` | slow pan, the wall, then the far corner | Stripped beds, and Sam in a wheelchair under a red blanket: they told me six, nobody gets left behind. Mara walks past Sam into a dark doorway. Cut: whiteboard "ALL PATIENTS OUT BY 6", clock at ten past nine. Cut: Sam with an open, dark doorway behind them, while the tannoy over the door calls Doctor Hale and dies in mid-sentence |
+| `hall` | low over the corridor floor | A line of snow, wheel tracks and shoe prints that lead away, squeaking wheels far off. Agnes stands beyond the broken window, looks along the tracks, then up at Toby's question. Agnes and Toby talk about them; Toby asks who is walking about with no shoes on. Cut: bare, wet footprints that come back in |
+| `call` | the dark end, then the floor by that door | The generator coughs, the lights sink to brown and return. Cut: Irene stirs a pot over her burner, seen from the dark room she stands in front of. Cut back: a red call lamp comes on over a door, the bell starts. "Who's ringing that?" "Nobody. That room's empty." Cut: two feet come and stand in the light under the door |
 | `ring` | 35 mm down the corridor | Five doorways, one person each: Mara, Irene at the burner, Toby on the drip stand, Sam under the red blanket, Agnes with the ledger. One after another they look round at the bell. Agnes: nobody answer it. Sam: somebody has to. Mara looks from the bell to Irene, Agnes shuts the ledger. The bell is still ringing when the player gets up |
 
 - **Changed from the plan:** nobody stands in a group, each has a doorway of their own. No knock on the glass, because it belongs to the later dilemma.
@@ -62,23 +62,23 @@ The player has not met anyone yet, so the last view stays low and shows the peop
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
-| `drive` | carried by the truck, 28 mm | Truck and trailer alone on the ice. A second pair of tyre tracks runs beside ours and stops. Tove on the radio: she flagged the ice herself this morning; do not stop for anything |
+| `drive` | carried by the truck, 28 mm | The orange plow and its trailer alone on the ice (our own snowplow, as on the next screens). A second pair of tyre tracks runs beside ours and stops. Tove on the radio: she flagged the ice herself this morning; do not stop for anything |
 | `pickup` | in the cab, 35 mm, then 24 mm | Joss in the headlights, thumb out; the truck brakes. Cut: Joss beside us, hands at the heater. The radio says the crossing is open and safe. Cut to the radio as it says it again, slower, and back to Joss, who asks why they said it twice |
 | `flags` | in the cab, 32 mm, then outside the side window, 50 mm | Marker flags on both sides, then one, then none. Joss looks down at the floor and asks if it should sing like that. The sister of the last scene is a brother now |
-| `crack` | 30 cm, 24 mm, then raised, 24 mm | A black line bursts towards us, stops, then runs under the lens in half a second; the truck brakes. Cut: cab and trailer from the side; the plates tilt, black water opens, the trailer goes under first |
+| `crack` | 30 cm, 24 mm, then raised, 24 mm | A black line bursts towards us, stops, then runs under the lens in half a second; the truck brakes. Cut: plow and trailer from the side; the plates tilt, black water opens, the trailer goes under first |
 | `ring` | the shore, 34 mm; the cab from outside, 40 mm; two views in the cab | Irene at the cook shack, Mara works on a man, Toby runs out until Dale shouts, Dale lies flat far out with a lantern, Tove's tow truck is nose-down with its amber light on; beyond them, tilted headlights. Cut: the cab leans to Joss's side over black water and broken ice. Cut: water comes in around the boots. Over these, Tove on the radio: it has her too. Cut: Joss, a hand on the door, to us: "Say something." |
 
 Tove is not seen, only her truck; she is heard on the radio.
 
-## The Funeral (as built, about 73 s)
+## The Funeral (as built, about 85 s)
 
 | Shot | Camera | What happens |
 | --- | --- | --- |
-| `box` | slow push up the aisle | The coffin, rows of seated backs, Emil reading, the stove. June whispers to Conrad that you came, after nine years; he will say hello "after" |
+| `box` | slow push up the aisle | The coffin, rows of seated backs, Emil reading, the stove. June looks back at you and whispers that you came, for Grandad; Conrad half-turns: "Nine years. It'll keep." (cut to his face) |
 | `windows` | from behind, then across the front row | The windows go from grey to white one after another; heads turn one at a time. Cut: the faces of June and Conrad. "It's only snow." "Then why can't I see out?" |
 | `roof` | from the altar, 24 mm, tilting up | The lamps go out; faces in the light of the stove, Vivian alone in the back pew. June gets up and runs for the side door. People duck. The right half of the roof falls as June shouts, a full second of it in view; black on the impact |
-| `name` | on the floor, rolled 11 degrees | Snow through the hole. A muffled shout in the dark. Conrad staggers toward us, calls again, then sees us: "Nine years. Don't you dare." |
-| `ring` | low in the aisle, 24 mm | Vivian with the steel case, Emil tying his purple stole round a stranger's thigh, Conrad with a hand on the coffin, Irene with the sandwiches, June at the side door. Three still figures under the beams. The bell rings once by itself. June: the bell rope is on the floor |
+| `name` | towards the damage, 20 mm, then on the floor, rolled 11 degrees | Black, fists on a door. June: "Dad, open it! They're still coming!" Conrad: "No. Stay with me." Cut: the pews under the fallen rafters, people still bent under them. Cut: from the floor, snow through the hole; a stranger lies in the aisle; Conrad comes from the door, calls, then sees us: "Nine years. Don't you dare." |
+| `ring` | low in the aisle, 24 mm | Vivian with the steel case, Emil tying his purple stole round a stranger's thigh, Conrad with a hand on the coffin, Irene with a tray of sandwiches, June at the side door by a storm lantern. A broken rafter lies over the aisle, the bell rope hangs by the altar. Three still figures under the beams. The bell rings once by itself. "There's nobody on the rope." (cut: June's face in the lantern light, the rope beside her) "No. That's the tower moving." |
 
 - **Changed from the plan:** it is morning and half the roof is gone, so the last shot has a cold shaft of daylight with the stove as warm side light. The coffin is not warm inside.
 - **Kept against the review:** the congregation stays seated for the prayer. The seated movements turn the heads.

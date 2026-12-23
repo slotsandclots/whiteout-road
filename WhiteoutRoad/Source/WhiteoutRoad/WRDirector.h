@@ -7,7 +7,12 @@
 #include "WRGame.h"
 #include "WRLines.h"
 #include "WRTuning.h"
+#include "WRCabin.h"
 #include "WRDirector.generated.h"
+
+// Unreal judges whether a head or a coat is in view by where it is on a person standing up straight. Someone who kneels, lies or
+// bends is elsewhere, and in a close-up the head was left out of the picture (Walt at the camp fire). So everybody counts as wider.
+inline constexpr float WRPersonBounds = 6.f;
 
 class UStaticMesh;
 class UMaterialInterface;
@@ -17,6 +22,8 @@ class UInstancedStaticMeshComponent;
 class ULightComponent;
 class UTexture2D;
 class UPointLightComponent;
+class ULocalLightComponent;
+class UMeshComponent;
 class USpotLightComponent;
 class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
@@ -27,10 +34,10 @@ class USkeletalMeshComponent;
 class UWRAudio;
 
 /** A staged sequence: a big moment acted out in 3D for 10 to 30 seconds. All positions are world space. */
-struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; /** What becomes sharp instead, FocusAt seconds into the shot. 0: nothing. */ float Focus1 = 0.f, FocusAt = 0.f; /** The f-stop: 8 and more keeps the background sharp. */ float Stop = 4.f; /** Seconds the camera stands still before it starts to move or zoom. */ float Wait = 0.f; /** Positions are measured from the party's car and move with it. */ bool bOnCar = false; };
-struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; /** Reached its end: from then on it leaves the thing alone. */ bool bDone = false; };
+struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f, Calms = 4.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; /** What becomes sharp instead, FocusAt seconds into the shot. 0: nothing. */ float Focus1 = 0.f, FocusAt = 0.f; /** Somebody of the party whose face stays sharp through the whole shot, whatever Focus says. */ FString Track; /** The f-stop: 8 and more keeps the background sharp. */ float Stop = 4.f; /** Seconds the camera stands still before it starts to move or zoom. */ float Wait = 0.f; /** Positions are measured from the party's car and move with it. */ bool bOnCar = false; /** Fast at first, then it comes to rest. */ bool bSettle = false; };
+struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; /** When it began, if that was before anybody saw it. */ float From = 0.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; /** Reached its end: from then on it leaves the thing alone. */ bool bDone = false; };
 struct FWRSeqCue { float T = 0.f; TFunction<void()> Fn; bool bSound = false; bool bDone = false; };
-struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; /** Who says it, for the mouth and for where the voice comes from: a person, "radio", or nobody. */ FString Who; };
+struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; /** Who says it, for the mouth and for where the voice comes from: a person, "radio", or nobody. */ FString Who; /** The picture goes to FWRSequence::Listen for as long as this is said. */ bool bListen = false; };
 struct FWRSeqFade { float T0 = 0.f, T1 = 1.f, A0 = 0.f, A1 = 0.f; };
 /** One camera set-up on a stage, relative to the stage origin. The camera pushes slowly from Pos towards Look. */
 struct FWRShot
@@ -80,15 +87,21 @@ struct FWRSequence
 	bool bKeepProps = false;
 	/** The text of the screen behind the sequence was shown as its subtitles, so it is not played again. */
 	bool bTextShown = false;
+	/** The lines are those of the page behind it (SayDuring), with the sounds that hang on them. */
+	bool bPage = false;
+	/** While something is still to be said the scene waits here, before it goes dark; negative: at its end. */
+	float HoldAt = -1.f;
 	/** The set during the sequence, and after it. */
 	FWRHold During, After;
 	TArray<FWRSeqCam> Cams;
+	/** At most one: the other side of the last picture, for lines that are said from there. It comes with the line, however long the voices take. */
+	TArray<FWRSeqCam> Listen;
 	TArray<FWRSeqMove> Moves;
 	TArray<FWRSeqCue> Cues;
 	TArray<FWRSeqSub> Subs;
 	TArray<FWRSeqFade> Fades;
 	/** Anything that has to be worked out every frame from the time in the sequence. */
-	TFunction<void(float)> Tick;
+	TFunction<void(float)> Tick; /** Runs before the moves: what they are attached to has to be in its place first. */ TFunction<void(float)> Before;
 };
 
 
@@ -189,8 +202,13 @@ public:
 	UWRAudio* GetAudio() const { return Audio; }
 	/** The HUD starts a subtitle line: plays its voice file if there is one and aims the camera. Returns the voice length, 0 if silent. */
 	float StartLine(const FWRLine& Line);
+	/** How much longer than the voice the line stays, for a sound that comes after it. */
+	float GetLineHold() const { return LineHold; }
 	/** The text of the screen has finished. */
-	void EndLines();
+	/** bCut: the voice was stopped too. Otherwise it speaks to its end, and so do the lips. */
+	void EndLines(bool bCut = false);
+	/** The rest of the page is not going to be spoken. */
+	void SoundSkipLines(const TArray<FString>& Rest);
 	/** Lower-case short name -> companion id, for working out who speaks. */
 	const TMap<FString, FString>& GetNameMap() const { return NameToId; }
 	FString GetSpeakerLabel(const FString& SpeakerId) const;
@@ -205,9 +223,17 @@ public:
 	/** 0 = no bars, 1 = full 2.39:1 letterbox. */
 	float GetLetterbox() const { return Letterbox; }
 	bool IsMirrorShot() const { return bMirror && !Seq.IsValid(); }
-	FString GetSeqSubtitle() const;
+	FString GetSeqSubtitle(bool bSubtitles = true) const;
+	/** Seconds into the sequence on screen; 0 without one. */
+	float GetSequenceTime() const { return Seq.IsValid() ? SeqTime : 0.f; }
 	/** True once, right after a sequence that already showed the screen's text. */
+	bool IsLeading() const { return LeadNow > 0; }
+	/** The paragraphs the page has to say now: the ones from the road, or the rest. */
+	TArray<FString> GetPageParas() const;
+	void OnLeadSaid();
 	bool ConsumeTextShown() { const bool b = bTextShown; bTextShown = false; return b; }
+	/** The scene that spoke this text was skipped before it was all said: the page shows it to read. */
+	bool WasTextCut() const { return bTextCut; }
 	/** The ending shows its ledger and epilogues one block at a time; the HUD says which block is up. */
 	void OnEndingReveal(int32 Block);
 	void SkipSequence();
@@ -252,6 +278,8 @@ private:
 	void InitDebug();
 	void SaveTuning();
 	void TickDebug(float RealDt);
+	/** -WRScript=<file>: plays a list of steps by itself (WRScript.cpp). */
+	void TickScript(float RealDt);
 	void Tuned();
 	void ApplyTuning();
 	void TuneLight();
@@ -285,12 +313,14 @@ private:
 	TMap<FString, FLinearColor> CoatOf;
 	TSet<FString> FigDown, FigHurt;
 	FString FocusId, LastPlaceStage;
+	/** Who is speaking in a picture of their own (FSceneLook::Voices). */
+	FString VoiceId;
 	FString CardText;
 	float CardTime = -1.f, CardBlack = 0.f;
 	float Letterbox = 0.f, SeqFade = 0.f, EndingBlack = 0.f, EndingBlackTarget = 0.f;
 	int32 LastDay = -1, ShotFlip = 0;
 	FString LastPhase, LastCardTitle, PendingEvent, PropsEvent;
-	bool bMirror = false, bTextShown = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bTenseShot = false, bPendingTense = false, bNoIntro = false;
+	bool bMirror = false, bTextShown = false, bTextCut = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bTenseShot = false, bPendingTense = false, bNoIntro = false;
 	float MirrorTime = 0.f, StepClock = 0.f;
 	TSharedPtr<FWRSequence> Seq;
 
@@ -322,8 +352,38 @@ private:
 	FString TalkWho;
 	TSharedPtr<struct FWRSpeech> Talk;
 	float TalkTime = 0.f;
+	void SetMood(const FString& Who, const TCHAR* Clip, bool bHeld);
 	void BeginTalk(const FString& Who, const FString& File, const FString& Text);
+	const FWRJ& ReadTalk();
+	FString FaceOf(const FString& Who);
+	/** What the page behind an acted moment says is spoken over it (WRTalk.cpp). */
+	void SayDuring(FWRSequence& S, const FString& Key);
+	/** What was said on the way to an event is heard on the way: the car drives on, and the acted moment starts after it. */
+	int32 LeadNow = 0, LeadDone = 0;
 	void TickTalk(float Dt);
+	// people in the car (WRCabin.cpp says what they do, WRCabinStage.cpp who they are)
+	FWRCabin CarFolk;
+	FWRSpoken CabinSaid;
+	bool bCabinRead = false;
+	/** Which seat somebody is in, and where their eyes are while they sit still, in the space of the car. */
+	TMap<FString, int32> CabinSeat;
+	TMap<FString, FVector> CabinEyes;
+	TSet<FString> CabinLive;
+	/** How much the car rocks: it comes and goes when they drive off and stop. */
+	float CabinRide = 0.f;
+	TWeakObjectPtr<USceneComponent> CabinWheelsOf;
+	TArray<TWeakObjectPtr<USceneComponent>> CabinWheels;
+	FVector CabinPlace = FVector::ZeroVector;
+	/** Pages for which they are still afraid. */
+	int32 CabinFear = 0;
+	FString CabinPage;
+	void CabinScreen();
+	void TickCabin(float Dt);
+	/** Somebody has begun to say this, and it lasts so long. */
+	void CabinSays(const FString& Who, const FString& Text, float Length);
+	void CabinQuiet() { CabinSaid.Who.Reset(); }
+	/** The close-up is filmed from inside the car. */
+	bool IsCabinView() const;
 	/** How far the mouth of this person is open now, 0 when they are silent. */
 	float TalkLoud(const FString& Who) const;
 	void EndTalk();
@@ -336,6 +396,7 @@ private:
 	bool bCarComes = false;
 	/** The lamp in the way out of the bus, and the two along its ceiling. */
 	UPROPERTY(Transient) TObjectPtr<USpotLightComponent> RealDoor;
+	float DoorHaze = 1.f; // how much its light shows in the air
 	UPROPERTY(Transient) TArray<TObjectPtr<UPointLightComponent>> RealInside;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealFill;
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> RealRim;
@@ -357,7 +418,7 @@ private:
 	void ReadyRealWreck();
 	void JumpSequence();
 	/** Somebody getting out of the bus: a movement out of the windscreen, then an unsteady walk to their place in the ring. */
-	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; /** Stands still for a while on the way. */ float Pause0 = 0.f, Pause1 = 0.f; float LookNow = 0.f; };
+	struct FRealLeaver { FString Who; FString Move; bool bMirror = false; float T0 = 0.f, Rate = 1.f; FVector Spot; float WalkSpeed = 100.f, ClipSpeed = 130.f; bool bSet = false; /** Stands still for a while on the way. */ float Pause0 = 0.f, Pause1 = 0.f; float LookNow = 0.f; /** How far the whole body has turned to see something the neck cannot reach. */ float BodyNow = 0.f; };
 	TArray<FRealLeaver> RealLeavers;
 	TMap<FString, TSharedPtr<struct FWRMove, ESPMode::ThreadSafe>> RealMoves;
 	/** A movement of data/moves.json, read once. */
@@ -370,8 +431,17 @@ private:
 	void TickCase();
 	void AddLeaver(const FString& Who, const FString& Move, float T0, float Rate, bool bSwap, float Pace);
 	void CheckPops(float T);
-	void TickLeavers(float T);
+	TMap<FString, TWeakObjectPtr<USkeletalMeshComponent>> SeatedReal; // the people of the drive, for CheckPops
+	void TickLeavers(float Film);
 	void AimRealKey();
+	/** A weak light that is only there for the face in close-up, so that nobody speaks as a black shape against the light. */
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> FaceKey;
+	void AimFaceKey(bool bCloseUp);
+	/** The two-way radio of the crashed bus, once there is a model of it: the set, its lamp, the handset that swings. */
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> RealRadio;
+	UPROPERTY() TObjectPtr<USceneComponent> RealHandset;
+	UPROPERTY() TObjectPtr<UPointLightComponent> RealRadioLamp;
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> RealRadioGlow;
 	/** Where the car they find comes to a stop, far off. */
 	FVector WkLights() const;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> FarLights;
@@ -418,6 +488,8 @@ private:
 		/** Vehicles standing here that the party can take: once it is theirs, their own car stands in that place instead. */
 		struct FOwn { FString Id; TWeakObjectPtr<USceneComponent> Group; FVector At; float Yaw = 0.f; };
 		TArray<FOwn> Owns;
+		/** Things of the set that have a name ("id"), for scenes that move, hide or count them. */
+		TMap<FString, TWeakObjectPtr<USceneComponent>> Named;
 		/** What is here only until the opening's choice is made. */
 		TWeakObjectPtr<USceneComponent> Before;
 		/** Rooms: no snow falls in here. In the world. */
@@ -428,8 +500,13 @@ private:
 		FString Then;
 		/** Only these companions are here; the others are somewhere else. Empty: everybody. */
 		TSet<FString> Only;
+		/** What is filmed while somebody speaks: where the voice comes from. Only as long as they cannot be seen, unless they are in VoicesAlways, or trapped here and in VoicesPinned. */
+		TMap<FString, FWRShot> Voices;
+		TSet<FString> VoicesAlways, VoicesPinned;
 		/** Whoever dies here is gone: the water took them. */
 		bool bNoBodies = false;
+		/** It has ground of its own: the snowfield under everything is put away, so that there can be something below 0. */
+		bool bNoField = false;
 		/** Spot number -> how the floor they are on is tilted. Nobody turns round there. */
 		TMap<int32, FRotator> Leans;
 		/** The player sits in a wrecked vehicle: where the hips are, and how it leans. */
@@ -449,6 +526,9 @@ private:
 		bool bPinned = false;
 		FVector PinnedAt = FVector::ZeroVector;
 		float PinnedYaw = 0.f, PinnedPitch = 0.f;
+		/** How they lie there. Empty: the end of the wave. */
+		FString PinnedMove;
+		float PinnedMoveAt = 0.f;
 		/** They are not on the ground but in a seat, and PinnedAt is where the hips are. */
 		bool bPinnedSeat = false;
 	};
@@ -526,6 +606,8 @@ private:
 		/** Where in that movement they stay. Below 0: it runs. */
 		float MoveAt = -1.f;
 		float Face = 0.f;
+		/** How far the pose they stay in turns the head, in degrees to the right. */
+		float HeadYaw = 0.f;
 		bool bFace = false, bLie = false, bDead = false, bFresh = true;
 		/** Caught in the seat of a vehicle that is part of the place. */
 		bool bSeat = false;
@@ -555,12 +637,18 @@ private:
 	void BuildSceneFire(USceneComponent* Parent, const FWRJ& J);
 	/** The fire of the camp goes out, down to the coals, or burns again. */
 	void DouseFire(bool bOut);
+	/** The lamps of a set, and whatever glows in it, off or on again. */
+	void DouseLamps(const FString& Stage, bool bOut);
+	bool OwnModel(USceneComponent* On, const FString& Path, const FVector& At, float Yaw = 0.f);
+	bool DinerModel(USceneComponent* On, const TCHAR* Name, const FVector& At, float Yaw = 0.f);
+	FString DousedStage;
 	TWeakObjectPtr<USceneComponent> CampFire;
 	void MakeFlame();
 	void ShowRealScene(bool bReal);
 	void SetCarLamps(const FSceneLook& Look);
 	void TickScene(float Dt);
 	void ScrollScene(float Dt);
+	USceneComponent* ScenePart(const FString& Stage, const FString& Id) const;
 	FVector RideShake() const;
 	/** Sits somebody down at their spot if the scene has a seat there. */
 	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
@@ -590,10 +678,71 @@ private:
 	bool IsActing(const FString& Who) const;
 	void StartMoment(const FString& EventId, const FString& Stage);
 	void SettleMoment();
+	void DinerIntro(FWRSequence& S);
+	void DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	USceneComponent* LayPlace(int32 i);
+	/** The kid by the road, and the gas stop she gets out at. */
+	void KidIntro(FWRSequence& S);
+	void KidOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void GasIntro(FWRSequence& S);
+	void GasOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void SeatKid(struct FMoPlayer& Kid);
+	/** Somebody from another opening, met on the road (events g_...): what stands around them, what they hold, how it begins and how each answer ends. */
+	void GuestPlace(const FString& Id, bool bReal);
+	USceneComponent* GuestThings(struct FMoPlayer& P, const FString& Id, bool bSeated = false);
+	FVector CarSeat(int32 Seat) const;
+	void GuestIntro(FWRSequence& S, const FString& EventId);
+	void GuestOutcome(FWRSequence& S, const FString& EventId, const FString& ChoiceId, const FString& Text);
+	/** The voice on the radio, and what is at the marker post when they go to look. */
+	void VoiceIntro(FWRSequence& S);
+	void VoiceOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	void VoiceRoad(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	UPointLightComponent* AddRadio(const FVector& Seat);
+	/** The town meeting in the church hall. */
+	void HallIntro(FWRSequence& S);
+	USceneComponent* AddChair(const FVector& At, int32 Name = 0);
+	/** The boxes the waitress sent along. Inside: 0 shut, 1 open and empty, 2 open with pie. */
+	USceneComponent* AddPieBox(USceneComponent* On, const FVector& At, float Yaw, int32 Inside = 0);
+	void BoxIntro(FWRSequence& S, const FVector& C, bool bGotOut);
+	void BoxOutcome(FWRSequence& S, const FVector& C, const FString& ChoiceId, const FString& Text);
+	void HallOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+	/** The ten nights in WRNights.inl: around a fire, in the room with the stove, in the car. */
+	friend struct FWRNight;
+	/** The last bridge, WRBridge.inl. bHold: the pin has just been given back. */
+	friend struct FWRBridge;
+	void BridgeIntro(FWRSequence& S, bool bHold);
+	void BridgeOutcome(FWRSequence& S, const FString& ChoiceId, const FString& Text);
+
+	/** The endings you earn, acted (WREndings.inl). Null: this one is only read. */
+	friend struct FWREnding;
+	TSharedPtr<FWRSequence> BuildEnding();
+	/** The last picture of an acted ending is on the set. */
+	bool ShowsEnding() const;
+	/** What the moment on the set belongs to is over: another event, or no ending any more. */
+	bool PropsAreOld() const;
+	/** The scene leaves the set, for what the page shows next. */
+	void LeaveEnding();
+	void EndEnding();
+	void AddCandle(const FVector& At);
+	void DinerDoor();
+	void NightIntro(FWRSequence& S, const FString& EventId, const FVector& C);
+	/** The stops in WRStops.inl. */
+	friend struct FWRStop;
+	friend struct FWRStopA; friend struct FWRStopB; friend struct FWRStopC; friend struct FWRStopD; friend struct FWRStopE;
+	void StopIntro(FWRSequence& S, const FString& EventId);
+	void StopOutcome(FWRSequence& S, const FString& EventId, const FString& ChoiceId, const FString& Text);
+	void NightOutcome(FWRSequence& S, const FString& EventId, const FVector& C, const FString& ChoiceId, const FString& Text);
+	USceneComponent* AddDog(const FVector& At, float Yaw, bool bLies = false);
+	/** Whose voice it is. */
+	FString VoiceOf;
+	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);
+	void SwingDoor(FWRSequence& S, float Open, float Shut);
 	void EndMoment();
 	void TickMoment(float Dt);
 	void HoldProp(struct FMoPlayer* P, int32 Kind, float From = -1.e6f, float DropT = 1.e6f, const FVector& DropAt = FVector::ZeroVector, float DropYaw = 0.f);
 	FTransform CarPlace(const FString& Stage) const;
+	/** How far the party's car reaches forward: its lamps, or what it carries in front of them ("front" in art.json, a plough blade). */
+	float CarFront() const;
 	void MeasureCar(bool bReal, float& Front, float& Back, FVector& Driver, bool& bTall) const;
 	void DriveAway(FWRSequence& S, USceneComponent* Car, float T, const FVector& From, const FVector& Along, bool bTurn);
 	TArray<FString> PartyOnFeet() const;
@@ -608,11 +757,21 @@ private:
 	void AddRealLamps(USceneComponent* Vehicle, const FString& Id, float Head, float Tail, float Cabin);
 	void AddRealRoadTile(USceneComponent* Parent, float X, float Y, float Under = 21.f);
 	void AddRealTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale);
+	// our own snow-covered things (WRSnow.cpp)
+	float WindYaw(const USceneComponent* Parent) const;
+	float PineYaw(const USceneComponent* Parent, float Chance) const;
+	UStaticMeshComponent* AddSnowPiece(USceneComponent* Parent, const FString& Slot, const FVector& Loc, float Yaw, const FVector& Scale = FVector::OneVector);
+	UStaticMeshComponent* AddOwnTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale);
+	void SwayPines(float Strength);
+	void AddLeeSnow(USceneComponent* Vehicle, const UStaticMesh* Body);
+	bool AddRoofCap(USceneComponent* Vehicle, const FWRJ& Cap, float Top);
+	void AddSnowy(USceneComponent* Parent, const FWRJ& List);
+	UPROPERTY(Transient) TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInstanceDynamic>> PineMids;
 	TSharedPtr<FWRSequence> BuildRealCrash();
 	void AddOpeningSubs(FWRSequence& S, bool bToVoice = false);
 	/** Puts a line of data/radio_lines.json at this second. Returns when it has been said. */
 	float Say(FWRSequence& S, const FString& Id, float At);
-	float VoicePan(const FString& Who) const;
+	float VoicePan(const FString& Who, float* Away = nullptr) const;
 	float LeaverT = 0.f;
 	/** The shot of the last picture, to notice a cut. */
 	int32 SeqCamWas = INDEX_NONE;
@@ -635,6 +794,12 @@ private:
 	float FlashTime = 0.f;
 	void Flash(const FVector& At, const FLinearColor& Color, float Candelas);
 	float SeqTime = 0.f;
+	/** How long the last picture has waited for words: people go on moving in it. */
+	float SeqOver = 0.f;
+	/** The line that is said now has a recording; its picture is the other side. */
+	bool bSeqVoiced = false, bSeqListen = false;
+	/** Seconds of black left after a sequence, while everybody takes up their pose for the screen that follows. */
+	float AfterBlack = 0.f;
 	/** The sequence subtitle on screen now, and how long it still has: a voiced line lasts as long as its voice. */
 	FString SeqSubNow;
 	float SeqSubLeft = 0.f;
@@ -646,6 +811,52 @@ private:
 	void TickCine(float Dt);
 	void TickFigures(float Dt);
 	void UpdateAudio();
+	void TickSound(float Dt);
+	void SoundOnLine(const FString& Text, float Seconds);
+	void SoundLineOver();
+	void HushNow();
+	void ResetSound();
+	/** What data/sound.json says about the event on screen. */
+	const FWRJ& SoundEvent() const;
+	FWRJ SoundData;
+	FWRJ TalkData;
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false, bLine = false; float Hold = 0.f, Delay = 0.f; };
+	void PlayCue(const FSoundCue& Q);
+	/** What a cue has made of a loop, until the page changes. */
+	struct FLoopSaid { bool bSaid = false; FName Name; float Vol = 0.f; };
+	FLoopSaid LoopSaid[4];
+	/** The line that starts the quiet, and whether it has been said. */
+	FString HushOn;
+	bool bHushHeard = false;
+	/** How long after the start of its line the quiet comes, and when that is; under 0 when it is not on its way. */
+	float HushDelay = 0.f, HushAt = -1.f;
+	FName MusicWant;
+	float MusicWantVol = 0.f;
+	float LineHold = 0.f;
+	TArray<FSoundCue> SoundCues;
+	/** The place that is heard, the page whose cues are running, the choice made last, and the single sound heard last. */
+	FString SoundPlace, SoundPage, LastChoice, SinglePlace, LastSingle;
+	float SoundClock = 0.f, NextSingle = -1.f;
+	bool bHush = false, bMusicRest = false;
+	float MusicClock = 0.f;
+	FName MusicNow;
+	int32 WiperBeat = 0;
+	/** Whether somebody stays turned the way they are while they speak: sitting, lying, acting, or busy with something. */
+	bool KeepsFacing(const FString& Who) const;
+	/** How far beside the camera somebody who can turn looks while they speak (TickFigures). */
+	float BesideCamera(const USceneComponent* Fig) const;
+	/** From where a close-up is filmed: the side that shows the face, with nobody and nothing in the way. */
+	struct FFocusPick
+	{
+		FString Who, Stage;
+		FVector At = FVector::ZeroVector, Way = FVector::ForwardVector;
+		/** The way the face looks, and how far away the camera is. */
+		float Face = 0.f, Far = 320.f;
+		/** No side is any good: no close-up. */
+		bool bNone = false;
+	};
+	FFocusPick PickFocus(const USceneComponent* Fig, const FVector& Head, const FVector& Line) const;
+	mutable FFocusPick FocusPick;
 	/** Which way the turned-away face of the speaker looks in the picture: 1 to the right, -1 to the left. */
 	float FacingSide(const USceneComponent* Fig, const FRotator& View) const;
 	/** Whether the choice on screen belongs to one of the frightening events. bTenseShot is the same for the camera, and changes only on its cut. */
@@ -693,11 +904,55 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> PuffMaterial;
 	UStaticMeshComponent* AddPuff(USceneComponent* Parent, const FVector& Loc, float Wide, float High, const FLinearColor& Color, float Opacity);
 	UPROPERTY(Transient) TObjectPtr<UExponentialHeightFogComponent> Fog;
+
+	// the weather of the realistic look (WRStorm.cpp)
+	static FVector StormWind();
+	void BuildStorm();
+	bool TickStorm(float Dt, bool bRoom, const FLinearColor& Air);
+	void TickBeams(float Dt);
+	void AddRoofSnow(USceneComponent* Parent, const FVector& At, const FVector2D& Size);
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> PlumeMid;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> PlumeMesh;
+	void LetSettle(UMeshComponent* Cloth);
+	void TickSettled(float Dt, const TArray<FBox>& Rooms, bool bCut);
+	/** Four depths of flakes, the loose snow on the ground, the banks of fog; and the material of each. */
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> StormParts;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> StormMids;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> SettledMat;
+	struct FSettled { TWeakObjectPtr<UMeshComponent> Cloth; float Much = 0.f; bool bOn = false, bSeen = false; };
+	TArray<FSettled> Settled;
+	float SettledWait = 0.f, BeamWait = 0.f;
+	TMap<TWeakObjectPtr<ULocalLightComponent>, FHeld> LampBeams;
+	int32 StormSheets = 0, StormFog = 0, StormRooms = 0;
+	bool bStormOn = false, bStormReady = false, bStormTold = false;
+	float StormAsk = 0.f;
+	TArray<TWeakObjectPtr<UStaticMeshComponent>> Plumes;
+	/** How deep the quiet of this event is (WRSound.cpp), and how far the lens is inside a house. */
+	float HushDepth = 1.f, LensIn = 0.f;
+	/** How far the wind has carried the air since the scene began, and how far the flakes have come down. */
+	FVector StormBlow = FVector::ZeroVector;
+	float StormFall = 0.f;
+	/** 0 to 1: the gust blowing now, and how far the storm has gone quiet because something is wrong. */
+	float Gust = 0.f, Calm = 0.f, GustTime = 0.f;
+	FString StormStage;
+	/** The rooms of the place walked now, and the colour of its air. */
+	TArray<FBox> WalkDry;
+	FLinearColor WalkHaze = FLinearColor(0.018f, 0.026f, 0.05f);
 	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> Moon;
+	/** The one plane of snow under every place. */
+	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> SnowField;
 	UPROPERTY(Transient) TObjectPtr<ACameraActor> Camera;
 
 	TMap<FString, FWRStageDef> Stages;
 	TArray<float> FlickerBase;
+	/** What goes on moving in a place of data/scenes.json: a lamp or glowing shape that flickers, a part that swings. */
+	struct FAlive
+	{
+		TWeakObjectPtr<ULightComponent> Light; TWeakObjectPtr<UMaterialInstanceDynamic> Glow; TWeakObjectPtr<USceneComponent> Part;
+		FLinearColor Color = FLinearColor::White; FRotator Rest = FRotator::ZeroRotator, Swing = FRotator::ZeroRotator;
+		float Full = 0.f, Flicker = 0.f, Stutter = 0.f, Phase = 0.f, Every = 3.f;
+	};
+	TArray<FAlive> Alive;
 	TArray<FVector> CarSeats;
 	FString BuiltCarId;
 
@@ -708,6 +963,8 @@ private:
 	bool bInputSet = false;
 	bool bEndingLayout = false;
 	float FogDensity = 0.02f, FogTarget = 0.02f;
+	FLinearColor AirHaze = FLinearColor(0.018f, 0.026f, 0.05f); // of the scene on show
+	bool bOwnHaze = false;
 
 	// camera state
 	FString CurStage, CurCine;

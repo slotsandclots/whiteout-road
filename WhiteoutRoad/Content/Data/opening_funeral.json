@@ -5,20 +5,23 @@
   "unlock": "Reach the coast with nobody else in the car",
   "cinematic": [
     "@emil We brought nothing into this world.",
-    "@june They came, Dad. At the back.",
+    "@june They came, Dad. For Grandad.",
     "@conrad I saw.",
-    "@june It's been nine years. Are you going to say hello?",
-    "@conrad After.",
+    "@june Are you going to say hello?",
+    "@conrad Nine years. It'll keep.",
     "@emil In the midst of life we are in death.",
     "@june Dad. Look at the windows.",
     "@conrad It's only snow.",
     "@june Then why can't I see out?",
     "@emil Stay in your seats, please. It's only the power.",
     "@june Get up. Dad, get up!",
+    "@june Dad, open it! They're still coming!",
+    "@conrad No. Stay with me.",
     "@conrad Where are you? Answer me!",
     "@conrad Nine years. Don't you dare.",
     "@emil Hold still. I've done this before.",
-    "@june The bell rope's on the floor."
+    "@june There's nobody on the rope.",
+    "@conrad No. That's the tower moving."
   ],
   "firstClick": "Stand up",
   "start": {
@@ -49,6 +52,9 @@
       "ask": [
         "@conrad You weren't here for any of it. Not the hospital, not the nights. I'll ride with you. Don't mistake it for anything.",
         "@conrad He wanted me to read out his list this year. First snow. I told him it was foolish."
+      ],
+      "recalls": [
+        "@conrad The weight of him. My arms still think they're carrying it. After that it's the car, and you, driving."
       ],
       "needsFreed": false,
       "refuses": [],
@@ -120,6 +126,11 @@
       "ask": [
         "@june I ran the snow survey last winter. I know which roads drift and which ones blow clear. Please can we just go."
       ],
+      "recalls": [
+        "@june The windows going white. And Dad, shouting for somebody.",
+        "@you For you, June.",
+        "@june I know. I couldn't get my mouth to answer."
+      ],
       "needsFreed": false,
       "refuses": [
         "conrad"
@@ -184,6 +195,9 @@
       ],
       "ask": [
         "@emil I can close a wound, and I can sit with the ones I can't. Yes, that's the cake. I eat when I am frightened. You should know that now."
+      ],
+      "recalls": [
+        "@emil I was speaking, and everybody was listening so quietly. I remember being pleased."
       ],
       "needsFreed": false,
       "refuses": [],
@@ -536,13 +550,18 @@
         "cost": 1,
         "text": [
           "@you There's an army kit behind the wine.",
-          "@emil It's older than you are. I changed everything in it at Easter. Take it."
+          "@emil It's older than you are. I changed everything in it at Easter. Take it.",
+          "@conrad That's his list, in with the bandages. Leave it. No. Take it."
         ],
         "fx": [
           {
             "op": "res",
             "res": "med",
             "n": 3
+          },
+          {
+            "op": "flag",
+            "flag": "hasList"
           }
         ]
       },

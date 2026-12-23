@@ -16,12 +16,12 @@ function rng(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.
 
 // Choice ids by manner. Anything not listed counts as neutral.
 const KIND = ['share', 'sit', 'treat', 'help', 'ask', 'pay', 'med', 'medic', 'quiet', 'promise', 'listen', 'bury', 'hide', 'hold', 'wake', 'deal', 'cook', 'leave', 'wood', 'talk', 'trade', 'send',
-  'take_in', 'squeeze', 'feed', 'keep', 'own', 'together', 'offer', 'stay', 'stay_with'];
+  'take_in', 'squeeze', 'feed', 'keep', 'own', 'together', 'offer', 'stay', 'stay_with', 'stop', 'turn', 'search', 'own', 'count', 'out'];
 const COLD = ['take', 'rob', 'gun', 'evict', 'pass', 'away', 'trailer', 'kitchen', 'confront', 'ration', 'honest', 'excuse', 'tell', 'woodshed', 'ram', 'rope', 'barn', 'ignore', 'fight', 'eat',
-  'shut_out', 'expose', 'go', 'order', 'force', 'jump', 'jam', 'thank', 'leap'];
-const BAD = ['walk', 'eat', 'rob', 'gun', 'evict', 'take', 'pass', 'fight'];
+  'shut_out', 'expose', 'go', 'order', 'force', 'jump', 'jam', 'thank', 'leap', 'strike', 'sign', 'off', 'onward', 'slip'];
+const BAD = ['walk', 'eat', 'rob', 'gun', 'evict', 'take', 'pass', 'fight', 'strike', 'off', 'coat', 'name_yes', 'pen_yes', 'gate_names']; // the last four end the run for you
 // what somebody careful leaves alone while there is another way: giving themselves up, chasing, opening the window, thin ice
-const RISKY = ['stay', 'stay_with', 'chase', 'crack', 'cross', 'push', 'ram', 'rope', 'jam', 'barn', 'let', 'go'];
+const RISKY = ['stay', 'stay_with', 'chase', 'crack', 'cross', 'push', 'ram', 'rope', 'jam', 'barn', 'let', 'go', 'search', 'warm'];
 // "skilled" knows what each night asks for and what the last bridge costs (a sound car may jump, a trusted friend may hold it); first one that is open wins, anything else as "kind"
 const SKILLED = ['slip', 'listen', 'keep', 'medic', 'med', 'trade', 'fire', 'shot', 'wake', 'watch', 'drive', 'horn', 'take_in', 'send', 'wait', 'thank', 'own'];
 // "careful" is the policy "sensible" of simulate.js, kept as the balance yardstick
@@ -31,6 +31,12 @@ function decide(g, style, r) {
     const open = s.choices.filter(c => !c.locked); if (open.length === 1) return open[0].id;
     if (style === 'random') return any(open).id;
     const chore = open.find(c => /^treat_|^repair$/.test(c.id)) || open.find(c => c.id === 'board' || (c.id === 'take' && g.S.phase === 'opening')); if (chore) return chore.id;
+    // the hours: everybody but the random player keeps enough of them for the road and the nights
+    const C = g.D.config.clock; const spare = C.on ? g.S.hours - g.needHours() : 99; const has = id => open.some(c => c.id === id); const drop = id => { const i = open.findIndex(c => c.id === id); if (i >= 0) open.splice(i, 1); };
+    if (has('push') && s.title === 'The last leg') return 'push';
+    if (has('pull_over')) return spare >= C.look + C.inside - C.alarm * (g.S.day < 3 ? 1 : 0) ? 'pull_over' : 'drive_on';
+    if (has('side_0') && spare < C.side + (C.look + C.inside) * (g.D.config.days - g.S.day)) return 'camp';
+    if (has('alarm')) { if (spare < 0) return 'alarm'; drop('alarm'); if (open.length === 1) return open[0].id; }
     if (style !== 'learned') { // somebody in the car may not be who they were: count what each of them has let slip
       const seen = g.watched = g.watched || {}; const O = g.D.config.over; const slips = id => g.P(id).flags.signs || 0;
       if (/^Night \d+: camp$/.test(s.title) && seen.day !== g.S.day) { // what a quiet evening or a slip says about each of them
@@ -41,7 +47,8 @@ function decide(g, style, r) {
       const all = g.comps().reduce((t, id) => t + odds(id), 0); const p = top ? O.chance * odds(top) / (O.chance * all + (1 - O.chance) * g.comps().length) : 0; // how likely it is them
       if (style === 'unaware') style = 'thoughtful';
       const gate = open.find(c => c.id === 'gate_all');
-      if (gate) return style === 'kind' || p < (style === 'cold' ? 0.25 : 0.5) ? 'gate_all' : 'gate_' + top;
+      if (gate) return style === 'kind' || !top || p < (style === 'cold' ? 0.25 : 0.5) ? (open.find(c => c.id === 'gate_ask') || gate).id : 'gate_' + top;
+      const no = open.find(c => c.id === 'name_no' || c.id === 'pen_no'); if (no) return no.id;
       if (s.title.endsWith(': aside')) return top ? 'aside_' + top : 'back';
       if (s.title === 'A word') return p >= 0.8 ? 'out' : open.some(c => c.id === 'remember') ? 'remember' : 'nothing';
       const aside = open.find(c => c.id === 'aside');
@@ -97,7 +104,7 @@ function play(opening, seed, style, r, script, spy) {
   g.log = log; return g;
 }
 const crewOf = g => g.D.companions.map(c => c.id);
-const home = g => ['arrived', 'what_you_ate'].includes(g.screen.result); // you got there with nothing extra in the car, and nobody real was put out for good
+const home = g => ['arrived', 'what_you_ate', 'save_a_seat', 'everybody_answers'].includes(g.screen.result); // you got there with nothing extra in the car, and nobody real was put out for good
 const carHome = g => home(g) || g.screen.result === 'you_stayed'; // the people in the car got there
 function cause(line) { if (/^Put out|^Left on the dock/.test(line)) return 'you sent them away'; if (/Starved/.test(line)) return 'hunger'; if (/^Died of/.test(line)) return 'untreated wound or fever'; if (/Walked off/.test(line)) return 'deserted'; return 'an event'; }
 

@@ -18,6 +18,7 @@
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
@@ -402,11 +403,12 @@ static USceneComponent* InHolder(const TMap<FString, USceneComponent*>& Named, c
 /**
  * The roads, rails, trees, vehicles, props and lights of a set written as data, under Land, whose place is the origin of
  * every position in J. Touches nothing else, so a stage can be built with it too. Named gets the vehicles by their ids.
+ * Hooks may be there in part: a place in the game has only Mover and Dim, for what swings and flickers (WRScenes.cpp).
  * Without Hooks nothing is timed: everything in J is there and lit, so leave out what should not be seen.
  */
 void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMap<FString, USceneComponent*>& Named, const FWRSetHooks* Hooks)
 {
-	const auto Switch = [Hooks](USceneComponent* C, const FWRJ& E) { if (Hooks) { Hooks->Switch(C, E); } };
+	const auto Switch = [Hooks](USceneComponent* C, const FWRJ& E) { if (Hooks && Hooks->Switch) { Hooks->Switch(C, E); } };
 	const auto Mover = [Hooks](USceneComponent* C, const FWRJ& E, const FVector& At, const FRotator& Rot, const FVector& Scale, const FVector& Off) { if (Hooks) { Hooks->Mover(C, E, At, Rot, Scale, Off); } };
 	const auto Dim = [Hooks](ULightComponent* Light, UStaticMeshComponent* Shape, const FLinearColor& Color, float Full, const FWRJ& E) { if (Hooks) { Hooks->Dim(Light, Shape, Color, Full, E); } };
 	FWRJ Vehicles = WreckArt[TEXT("vehicles")];
@@ -469,7 +471,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 		const FLinearColor Paint = InColor(C[TEXT("paint")], FLinearColor(0.04f, 0.05f, 0.07f));
 		USceneComponent* G = nullptr;
 		if (bReal) { G = AddRealVehicle(Land, Key, At, FRotator(0, Yaw, 0)); }
-		else if (Kind == TEXT("snowplow") || Kind == TEXT("bus"))
+		else if (Kind == TEXT("snowplow") || Kind == TEXT("truck") || Kind == TEXT("armytruck") || Kind == TEXT("bus"))
 		{
 			G = AddGroup(Land, At, FRotator(0, Yaw, 0));
 			Box(G, FVector(-120, 0, 190), FVector(800, 240, 240), Paint);
@@ -486,7 +488,21 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			UStaticMesh* Body = InLoad<UStaticMesh>(Vehicles[Key][TEXT("parts")][0].S());
 			const FWRJ& Cap = C[TEXT("snow")]; // where its middle is, half its length, half its width
 			const float Top = Body ? (float)Body->GetBoundingBox().Max.Z : 170.f;
-			ApplyArtSurface(AddShape(G, Sphere, FVector(Cap[0].N(), 0, Top - 5.f), FRotator::ZeroRotator, FVector(Cap[1].N() / 50.0, Cap[2].N() / 50.0, 0.30), InSnow), TEXT("snow_ground"), 2.f);
+			if (AddRoofCap(G, Cap, Top)) {}
+			else if (UStaticMesh* Lying = InLoad<UStaticMesh>(TEXT("/Game/Vehicles/Checkpoint/SM_Snow_Roof")))
+			{
+				UStaticMeshComponent* S1 = NewObject<UStaticMeshComponent>(this); // two metres square, with its middle on the roof
+				S1->SetMobility(EComponentMobility::Movable);
+				S1->SetupAttachment(G);
+				S1->SetStaticMesh(Lying);
+				S1->SetRelativeLocation(FVector(Cap[0].N(), 0, Top - 3.f));
+				S1->SetRelativeScale3D(FVector(Cap[1].N() / 100.0, Cap[2].N() / 100.0, 1.0));
+				S1->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				S1->RegisterComponent();
+				if (bCaptureSeq) { SeqParts.Add(S1); }
+				ApplyArtSurface(S1, TEXT("snow_ground"), 2.f);
+			}
+			else { ApplyArtSurface(AddShape(G, Sphere, FVector(Cap[0].N(), 0, Top - 5.f), FRotator::ZeroRotator, FVector(Cap[1].N() / 50.0, Cap[2].N() / 50.0, 0.30), InSnow), TEXT("snow_ground"), 2.f); }
 		}
 		const FWRJ& V = Vehicles[Kind];
 		const FVector Lamp = bReal && V.Has(TEXT("lamp")) ? InVec(V[TEXT("lamp")]) : FVector(232, 66, 74);
@@ -508,7 +524,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			Switch(Set, L);
 		}
 		if (C.Has(TEXT("keys"))) { Mover(G, C, At, FRotator(0, Yaw, 0), FVector(1.0), FVector::ZeroVector); }
-		else if (Hooks && C.Has(TEXT("ride")))
+		else if (Hooks && Hooks->Ride && C.Has(TEXT("ride")))
 		{
 			Hooks->Ride(G, C[TEXT("ride")], At, Yaw);
 		}
@@ -531,7 +547,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			if (P.Has(TEXT("sway")))
 			{
 				HangOn = AddGroup(On, At, Rot);
-				if (Hooks) { Hooks->Sway(HangOn, Rot, InRot(P[TEXT("sway")])); }
+				if (Hooks && Hooks->Sway) { Hooks->Sway(HangOn, Rot, InRot(P[TEXT("sway")])); }
 				At = InVec(P[TEXT("hang")]); Rot = FRotator::ZeroRotator;
 			}
 			// planks and tiles are never all the same: five shades around the colour
@@ -560,11 +576,28 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				Pivot = C->GetRelativeLocation() - At;
 				Switch(C, P);
 			}
+			else if (Shape == TEXT("model"))
+			{
+				// one of our own models (tools/rooms): it brings its surfaces with it and is as big as it was made
+				UStaticMesh* Mesh = InLoad<UStaticMesh>(P[TEXT("mesh")].S());
+				if (!Mesh) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no model '%s'."), *P[TEXT("mesh")].S()); continue; }
+				UStaticMeshComponent* S1 = NewObject<UStaticMeshComponent>(this);
+				S1->SetMobility(EComponentMobility::Movable);
+				S1->SetupAttachment(HangOn);
+				S1->SetStaticMesh(Mesh);
+				S1->SetRelativeLocationAndRotation(At, Rot);
+				S1->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				S1->RegisterComponent();
+				if (bCaptureSeq) { SeqParts.Add(S1); }
+				if (P.Has(TEXT("surface"))) { ApplyArtSurface(S1, P[TEXT("surface")].S(), InNum(P, TEXT("tile"), 1.f)); } // snow like the snow around it
+				C = S1;
+				Switch(C, P);
+			}
 			else if (Shape == TEXT("puff"))
 			{
 				// powder in the air. It has to be turned to the camera all the time, so a set without a timeline goes without
 				const FWRJ& Size = P[TEXT("size")];
-				C = Hooks ? AddPuff(HangOn, At, (float)Size[0].N(), (float)Size[1].N(), Plain, InNum(P, TEXT("opacity"), 0.5f)) : nullptr;
+				C = Hooks && Hooks->Face ? AddPuff(HangOn, At, (float)Size[0].N(), (float)Size[1].N(), Plain, InNum(P, TEXT("opacity"), 0.5f)) : nullptr;
 				if (!C) { continue; }
 				Scale = C->GetRelativeScale3D();
 				Switch(C, P);
@@ -585,7 +618,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 						const FVector2D A = InFlat(Line[i - 1]), B = InFlat(Line[i]);
 						const float L = (float)FVector2D::Distance(A, B);
 						UStaticMeshComponent* Seg = Box(C, FVector(0, -(A.X + B.X) * 0.5, (A.Y + B.Y) * 0.5), FVector(Thick, L + Wide * 0.8f, Wide), Plain, FRotator(0, 0, FMath::RadiansToDegrees(FMath::Atan2((float)(B.Y - A.Y), (float)(B.X - A.X)))));
-						if (Hooks && P.Has(TEXT("grow"))) { Hooks->Grow(Seg, P[TEXT("grow")], Done / FMath::Max(1.f, Whole)); }
+						if (Hooks && Hooks->Grow && P.Has(TEXT("grow"))) { Hooks->Grow(Seg, P[TEXT("grow")], Done / FMath::Max(1.f, Whole)); }
 						Done += L;
 					}
 				}
@@ -598,7 +631,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				Scale = InVec(P[TEXT("size")]) / 100.0;
 				const FLinearColor Color = Plain * (Glow > 0.f ? Glow : 1.f);
 				UStaticMeshComponent* S1 = AddShape(HangOn, Mesh, At, Rot, Scale, Color, Glow > 0.f);
-				if (Glow > 0.f) { Dim(nullptr, S1, Color, 1.f, P); }
+				if (Glow > 0.f) { S1->ComponentTags.Add(TEXT("lamp")); Dim(nullptr, S1, Color, 1.f, P); }
 				else if (P.Has(TEXT("surface"))) { ApplyArtSurface(S1, P[TEXT("surface")].S(), InNum(P, TEXT("tile"), 1.f)); }
 				C = S1;
 				Switch(C, P);
@@ -644,6 +677,22 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 	ClearSeqProps();
 	InSounds(Audio);
 	InMake(Audio, J[TEXT("make")]);
+
+	// ---------- a set of our own models ("own", see tools/rooms) stands in for the plain "props" once all of it is on this machine
+	{
+		const int32 At = J.Keys.IndexOfByKey(TEXT("own"));
+		if (At != INDEX_NONE)
+		{
+			const FWRJ Ours = J.Vals[At];
+			J.Keys.RemoveAt(At); J.Vals.RemoveAt(At);
+			TSet<FString> Models;
+			InPaths(Ours, Models);
+			int32 Gone = 0;
+			for (const FString& P : Models) { Gone += FPackageName::DoesPackageExist(P) ? 0 : 1; }
+			if (bRealWreck && Gone == 0) { InPut(J, TEXT("props"), Ours[TEXT("props")]); }
+			UE_LOG(LogWhiteout, Display, TEXT("Intro '%s': %s set, %d of our own models are not on this machine."), *OpeningId, bRealWreck && Gone == 0 ? TEXT("our own") : TEXT("the plain"), Gone);
+		}
+	}
 
 	// ---------- which look
 	bool bReal = bRealWreck;
@@ -882,10 +931,33 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			}
 			// a movement may carry the body away from where the figure stands: without this it would be culled
 			TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
-			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(3.f); } }
+			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(WRPersonBounds); } }
 			// a helmet, a wristband: small shapes that follow a bone
 			for (const FWRJ& W : P[TEXT("wears")].Arr)
 			{
+				if (W[TEXT("shape")].S() == TEXT("model"))
+				{
+					// one of our own models, made with the bone at its origin, x the way they face and z up. "at" is measured the same way
+					UStaticMesh* Mesh = InLoad<UStaticMesh>(W[TEXT("mesh")].S());
+					const FReferenceSkeleton& Rest = Base->GetSkeletalMeshAsset()->GetRefSkeleton();
+					const FName Bone(*W[TEXT("bone")].S());
+					int32 At = Rest.FindBoneIndex(Bone);
+					if (!Mesh || At == INDEX_NONE) { UE_LOG(LogWhiteout, Warning, TEXT("Art: %s cannot wear %s."), *Who, *W[TEXT("mesh")].S()); continue; }
+					FTransform BoneAt = FTransform::Identity; // where the unposed body has it: that body faces y
+					for (; At != INDEX_NONE; At = Rest.GetParentIndex(At)) { BoneAt = BoneAt * Rest.GetRefBonePose()[At]; }
+					const FRotator Faces(0, 90, 0);
+					const FTransform Item(Faces, BoneAt.GetLocation() + Faces.RotateVector(InVec(W[TEXT("at")])));
+					UStaticMeshComponent* Worn = NewObject<UStaticMeshComponent>(this);
+					Worn->SetMobility(EComponentMobility::Movable);
+					Worn->SetStaticMesh(Mesh);
+					Worn->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					Worn->SetupAttachment(Base, Bone);
+					Worn->SetRelativeTransform(Item.GetRelativeTransform(BoneAt));
+					Worn->SetLightingChannels(true, true, false);
+					Worn->RegisterComponent();
+					if (bCaptureSeq) { SeqParts.Add(Worn); }
+					continue;
+				}
 				UStaticMeshComponent* C = AddShape(Base, W[TEXT("shape")].S() == TEXT("cylinder") ? Cylinder.Get() : W[TEXT("shape")].S() == TEXT("box") ? Cube.Get() : Sphere.Get(), InVec(W[TEXT("at")]), InRot(W[TEXT("rot")]), InVec(W[TEXT("size")]) / 100.0, InColor(W[TEXT("color")], FLinearColor(0.03f, 0.035f, 0.03f)));
 				C->AttachToComponent(Base, FAttachmentTransformRules::KeepRelativeTransform, FName(*W[TEXT("bone")].S()));
 				C->SetLightingChannels(true, true, false);
@@ -972,6 +1044,11 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 	{
 		const float Snow = (float)E[TEXT("snow")].N(), Haze = (float)E[TEXT("fog")].N();
 		Cue(Clk.At(E[TEXT("t")]), [this, Snow, Haze]() { SnowTarget = Snow; FogTarget = Haze; });
+		if (E.Has(TEXT("haze"))) // the colour of the air from here on: lighter than the sky, it reads as blown snow
+		{
+			const FLinearColor Tone((float)E[TEXT("haze")][0].N(), (float)E[TEXT("haze")][1].N(), (float)E[TEXT("haze")][2].N());
+			Cue(Clk.At(E[TEXT("t")]), [this, Tone]() { AirHaze = Tone; bOwnHaze = true; });
+		}
 	}
 	// no snow falls inside the car the camera sits in
 	for (const FWRJ& E : J[TEXT("dry")].Arr)

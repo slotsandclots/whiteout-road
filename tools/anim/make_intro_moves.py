@@ -111,6 +111,49 @@ MOVES['pinned_wave'] = dict(length=12.5, tracks=dict(
     footL=[[0, 13, 82, 11], [12.5, 13, 82, 11]], footR=[[0, -11, 82, 11], [12.5, -11, 82, 11]],
     kneeL=[[0, 15, 42, 40], [12.5, 15, 42, 40]], kneeR=[[0, -14, 42, 36], [12.5, -14, 42, 36]], soleL=[[0, -70], [12.5, -70]], soleR=[[0, -70], [12.5, -70]]))
 
+# At the wheel of a car that has not moved for nine hours. A look at the passenger ("four times"), then two raps on the roof:
+# up at the man outside the window on the left. As he walks off they turn back to the front and shout it at the windscreen; a hand comes down on the wheel. Starts 4.6 s before the raps' cue.
+SEAT = dict(hips=[[0, 0, 0, 50]], footL=[[0, 13, 46, 9]], footR=[[0, -13, 44, 9]], kneeL=[[0, 15, 60, 90]], kneeR=[[0, -15, 60, 90]])
+MOVES['car_ask'] = dict(length=10.4, tracks=dict({k: [v[0], [10.4] + v[0][1:]] for k, v in SEAT.items()},
+    lean=[[0, 2], [1.7, 2], [2.6, 5], [4.6, 3], [5.6, 4], [6.2, 8], [8.4, 9], [9.2, 12], [10.4, 6]],
+    bend=[[0, 14], [1.7, 14], [2.6, 8], [5.5, 9], [6.2, 5], [8.4, 5], [9.4, 14], [10.4, 20]],
+    twist=[[0, 0], [1.7, 0], [2.5, 14], [4.2, 13], [5.6, 2], [6.3, -14], [7.7, -15], [8.5, 6], [9.7, 8], [10.4, 2]],
+    head=[[0, 14, -4], [1.6, 14, -2], [2.3, 4, 42], [3.0, 7, 40], [3.8, 2, 46], [4.6, 4, 30], [5.45, 12, 6], [5.65, 0, -20], [6.2, -14, -52], [7.6, -12, -56], [7.9, -9, -50], [8.5, -4, 16], [9.0, -7, 24], [9.7, -3, 20], [10.4, 22, 8]],
+    handL=[[0, 13, 40, 77], [9.3, 13, 40, 77], [9.55, 13, 36, 90], [9.72, 13, 41, 78], [10.4, 13, 40, 77]],
+    handR=[[0, -13, 40, 77], [1.9, -13, 40, 77], [2.6, -21, 34, 84], [3.4, -19, 36, 82], [4.6, -12, 33, 63], [10.4, -12, 33, 63]],
+    elbowL=[[0, 34, 10, 66], [10.4, 34, 10, 66]], elbowR=[[0, -34, 10, 66], [10.4, -34, 8, 64]]))
+
+# Standing at the open back of a truck, looking out over the tailboard. Takes hold of the curtain on the left and draws it
+# across, not fast. The hand's path is the curtain's edge: see SM_Army_Flap in data/intro_checkpoint.json.
+MOVES['curtain_shut'] = dict(length=5.0, tracks=dict(
+    head=[[0, 10, -8], [1.2, 8, -4], [2.0, 9, 2], [5.0, 9, 0]],
+    twist=[[0, 0], [0.5, 0], [1.3, -26], [1.9, -24], [3.3, 16], [5.0, 16]],
+    lean=[[0, 3], [1.2, 6], [3.3, 7], [5.0, 6]], tilt=[[0, 0], [1.3, -3], [3.3, 3], [5.0, 3]],
+    handR=[[0, -24, 3, 89], [0.5, -22, 14, 96], [1.3, 20, 41, 122], [1.7, 22, 42, 124], [2.1, 16, 42, 124], [2.5, 4, 42, 124], [2.9, -14, 43, 123], [3.3, -40, 42, 121], [3.6, -46, 40, 120], [5.0, -46, 40, 120]],
+    handL=[[0, 24, 3, 89], [1.3, 26, -8, 92], [1.9, 26, -7, 92], [3.3, 22, 8, 90], [5.0, 22, 8, 90]],
+    elbowR=[[0, -40, -40, 108], [1.3, -22, 4, 104], [1.9, -22, 4, 104], [3.4, -54, 2, 104], [5.0, -54, 2, 104]]))
+
+# On both knees at a fallen mast, both hands under it: pulls, rests, pulls again, gives up and looks across at the one who lies there.
+MOVES['kneel_lift'] = dict(length=9.0, tracks=dict(
+    hips=[[0, 0, -9, 46], [1, 0, -9, 46], [1.8, 0, -12, 49], [2.9, 0, -12, 49], [3.5, 0, -9.6, 46.6], [4.2, 0, -9.3, 46.3], [5, 0, -12, 49], [6.2, 0, -12, 49], [6.9, 0, -9.6, 46.6], [9, 0, -9.45, 46.45]],
+    lean=[[0, 66], [1, 66], [1.8, 60], [2.9, 60], [3.5, 64.8], [4.2, 65.4], [5, 60], [6.2, 60], [6.9, 64.8], [9, 65.1]],
+    bend=[[0, 26], [1, 26], [1.8, 16], [2.9, 16], [3.5, 24], [4.2, 25], [5, 16], [6.2, 16], [6.9, 24], [9, 24.5]],
+    tilt=[[0, 0], [1.8, 3], [2.9, 3], [3.5, 0], [5.0, -3], [6.2, -4], [6.9, 0], [9.0, 0]], twist=[[0, 8], [1, 2], [1.8, 0], [2.9, 0], [3.5, -14], [4.2, -16], [5, 0], [6.2, 0], [6.9, -14], [9, -16]],
+    head=[[0, 10, -44], [1, 24, 6], [1.8, -4, 4], [2.9, -8, 8], [3.5, 8, -48], [4.2, 6, -52], [5, -4, 6], [6.2, -10, 10], [6.9, 8, -48], [9, 6, -52]],
+    handL=[[0, 15, 27, 12], [9.0, 15, 27, 12]], handR=[[0, -15, 27, 12], [9.0, -15, 27, 12]],
+    elbowL=[[0, 36, 2, 34], [9.0, 36, 2, 34]], elbowR=[[0, -36, 2, 34], [9.0, -36, 2, 34]],
+    footL=[[0, 13, -42, 11], [9.0, 13, -42, 11]], kneeL=[[0, 15, 20, 0], [9.0, 15, 20, 0]], soleL=[[0, 95], [9.0, 95]],
+    footR=[[0, -13, -42, 11], [9.0, -13, -42, 11]], kneeR=[[0, -14, 20, 0], [9.0, -14, 20, 0]], soleR=[[0, 95], [9.0, 95]]))
+
+# On the back with the shins held down, propped on the left elbow: looks along the legs at where the trucks went, says something,
+# lets the head go back, then turns it to the noise beside it.
+MOVES['pinned_look'] = dict(length=11.0, tracks=dict(
+    MOVES['pinned_wave']['tracks'], hips=[[0, 0, 0, 13], [11, 0, 0, 13]], lean=[[0, -56], [4.0, -57], [5.6, -64], [11, -65]], bend=[[0, 24], [4.0, 22], [5.6, 14], [11, 14]],
+    twist=[[0, 5], [4.0, 5], [5.6, 0], [11, 0]], tilt=[[0, 0], [11, 0]],
+    head=[[0, -2, 14], [1.4, -4, 20], [2.6, -2, 12], [3.8, -4, 16], [5.4, -40, 4], [6.3, -38, 4], [7.2, -30, 38], [11, -30, 41]],
+    handR=[[0, -30, 6, 20], [1.0, -30, 7, 22], [4.2, -30, 6, 20], [5.6, -36, 2, 11], [11, -36, 2, 11]], elbowR=[[0, -52, -26, 30], [4.2, -52, -26, 30], [5.6, -56, -32, 16], [11, -56, -32, 16]],
+    **{k: [v[0], [11.0] + v[0][1:]] for k, v in MOVES['pinned_wave']['tracks'].items() if k in ('handL', 'elbowL', 'footL', 'footR', 'kneeL', 'kneeR', 'soleL', 'soleR')}))
+
 def step_round(deg, length=3.0):
     """Turns to the right the way people do: eyes, chest, then one foot and the other. Each foot is lifted, turned in the air and set down."""
     c = lambda a: (math.cos(math.radians(a)), math.sin(math.radians(a)))

@@ -1,0 +1,1416 @@
+
+=== s_ambulance: Lights still on  [stop, if {"nodeType":["highway"]}, weight 1]
+(An ambulance at the edge of the lot, light bar turning, back doors shut. A woman's voice from inside.)
+  @other|actor|you There's an ambulance. Lights are going, and it's not moving.
+  @paramedic Don't open the doors! Who's there? Don't open the doors.
+  @you We're just passing. Are you hurt?
+  @paramedic There's two of us in here with a fever. My partner stopped talking last night.
+
+ -> Leave food and water on the step  needs {"res":{"food":1,"water":1}}
+   * w1  res food -1, res water -1, res med 3, morale  1, flag paramedicHelped
+     (Food left on the step. She unlocks the side locker from inside.)
+     @you There's food on the step. We're walking away now.
+     @paramedic Wait. Side locker, the red handle. Take what you need. I won't be using it all.
+
+ -> Talk her through it from outside  needs {"scavSkill":"medic"}
+   * w1  res med 2, bond actor 1, morale  2, flag paramedicHelped
+     (The medic talks through the closed door. A second voice coughs inside.)
+     @actor How long since he drank anything? Pinch his hand. Does the skin stay up?
+     @paramedic It stays up.
+     @actor Then it's water he needs, not the drip. A spoon at a time. You know this.
+     @paramedic I know this. I just needed somebody to say it. Take the locker. Please.
+
+ -> Empty the side locker. She can't stop you.  (hint: She says it's catching.)
+   * w1  res med 3, morale  -2, bond others -1, ledger The paramedic
+     (The side locker is emptied while she listens.)
+     (WITH OTHERS)
+       @paramedic That's the locker. I can hear you. I can hear what you're doing.
+       @other|random|you Just keep going. Don't answer her.
+     (ALONE)
+       @paramedic That's the locker. I can hear you. I can hear what you're doing.
+   * w1 if {"noScavFlaw":"frail"}  res med 2, hurt actor, morale  -1
+     (The locker handle is wet. Whoever opened it wipes their hand on the snow.)
+     @paramedic Then you'll have it too. I'm sorry. I did say.
+     @actor The handle was wet. Why was the handle wet?
+     @self The handle was wet. Why was it wet?
+
+ -> Stay back. Wish her luck.
+   * w1  morale  -1, ledger The paramedic
+     (The siren starts, and goes on behind the car.)
+     @you I can't help you. I'm sorry.
+     @paramedic I know. It's all right. Could you turn the siren on, when you go? So they can find us.
+     @you Nobody's coming for a siren.
+     @paramedic Turn it on anyway.
+
+=== s_cashier: Exact change  [stop, if {"nodeType":["highway"]}, weight 1]
+(A store with the lights on. A boy of seventeen stands behind the register in a uniform and a coat.)
+  @cashier Hi. Welcome. We're, um. We're still open.
+  @you Who's we?
+  @cashier Just me. My manager said wait till somebody relieves me. That was Monday.
+
+ -> Pay him properly. Scrap, tools, whatever he'll take.  needs {"res":{"scrap":2}}
+   * w1  res scrap -2, res food 3, res water 1, morale  1
+     (He rings it up, item by item, and bags it.)
+     @cashier Two parts for three cans of food. And I'll put a water in, that's the deal of the week.
+     @you Do you want a receipt book? You could write it all down.
+     @cashier I have been. Look. It all adds up.
+
+ -> Tell him nobody is coming. He can go home.
+   * w1  res food 3, res water 1, morale  1, ledger The cashier, flag cashierHelped
+     (He takes off the apron, folds it, and puts the keys on the counter.)
+     @you Son. Nobody's coming to relieve you.
+     @cashier I know. I know that. I just didn't want to be the one who left.
+     @you I'm relieving you. All right? You're off shift.
+     @cashier Okay. Okay. Here's the keys. Lock up after, would you?
+   * w1  morale  -1
+     (He puts his hand under the counter and keeps it there.)
+     @you Nobody's coming. Go home.
+     @cashier You don't know that! You don't know that. I think you should leave the store, please.
+
+ -> Get him talking about prices  needs {"scavSkill":"negotiator","res":{"scrap":1}}
+   * w1  res scrap -1, res fuel 2, res food 1, bond actor 1
+     (A deal at the counter, at Monday's prices.)
+     @actor What's gas at?
+     @cashier Same as Monday. I can't change it. I don't have the code for the sign.
+     @actor Then Monday's price is fine by me. Fill two cans, and throw in the beans.
+
+ -> Fill the bags and walk out
+   * w1  res food 4, res water 2, morale  -2, bond others -1
+     (Bags filled from the shelves. He doesn't come out from behind the counter.)
+     @cashier Sir? Ma'am? You have to... That's forty-one sixty.
+     @other|random|you Don't look at him. Just walk.
+     @cashier I'll have to write it down! I have to write it down!
+
+=== s_buses: Nobody got off  [stop, if {"nodeType":["highway"]}, weight 1]
+(Five evacuation buses parked in a neat line, doors open, a bag on every seat, nobody in them.)
+  (WITH OTHERS)
+    @other|actor|you Five buses. Evacuation buses, same as the news.
+    @you Engines are warm.
+    @other|random|you There's a bag on every seat. Where'd they all go?
+  (ALONE)
+    @you Five buses. Evacuation buses, same as the news.
+    @you The engines are warm. There's a bag on every seat, and nobody.
+
+ -> Go through the bags
+   * w1  res food 3, res water 2, morale  -1
+     (Bags opened one by one along the aisle.)
+     @actor Sandwiches. Somebody cut the crusts off. There's a kid's name on it.
+     @self Sandwiches, with the crusts cut off. There's a kid's name on the bag.
+     @you Take them. He'd want somebody to.
+   * w1  res food 2, res water 1, tired actor, morale  -1
+     (One of the seats is still warm.)
+     @actor I sat down. Just for a second. And I didn't want to get up.
+     @self I sat down for a second. I nearly didn't get up.
+     @you We're done here. Get off the bus.
+
+ -> Find the driver's count
+   * w1  morale  -1, res fuel 1, flag busCount
+     (A clipboard on the driver's seat. The last number is different.)
+     (WITH OTHERS)
+       @actor Here's the sheet. He counted at every stop. Fifty. Fifty. Fifty.
+       @self He counted at every stop. Fifty, fifty, fifty.
+       @you And the last one?
+       @other|random|you Fifty-one. And then he didn't count any more.
+     (ALONE)
+       @you He counted at every stop. Fifty. Fifty. Fifty. And then fifty-one.
+       @you And then he didn't count any more.
+
+ -> Drain all five tanks  needs {"scavSkill":"mechanic"}
+   * w1  res fuel 3, tired actor
+     (Five tanks, five short jobs. Somebody watches the open doors.)
+     @actor Give me the hose and ten minutes a bus. And keep looking at the road.
+     @you I'm looking at the buses.
+
+ -> Shut the doors and leave them be
+   * w1  morale  1
+     (The doors are closed, one bus after another.)
+     (WITH OTHERS)
+       @you Shut the doors. All of them.
+       @other|random|you What for? There's nobody in there.
+       @you Then it doesn't matter, does it?
+     (ALONE)
+       @you I'll just shut the doors. There's nobody in there. I'll shut them anyway.
+
+=== s_phone: The pay phone  [stop, if {"nodeType":["town"]}, weight 1]
+(A pay phone on the corner of an empty street, ringing.)
+  (WITH OTHERS)
+    @other|actor|you Is that a phone?
+    @you That's a pay phone. Those haven't worked in years.
+    @other|random|you Well, it's ringing.
+  (ALONE)
+    @you That's a pay phone. Those haven't worked in years.
+    @you So why's it ringing?
+
+ -> Answer it
+   * w1  mark called, morale  -1
+     (The receiver held between ear and collar. Then only the line, humming.)
+     @operator I have a collect call. Will you accept the charges?
+     @you Who from?
+     @operator He says you'd know. He says he's nearly there. Will you accept the charges?
+     @you Yes. I don't know. Yes.
+     @operator Thank you. Please hold.
+
+ -> Answer, and refuse the call
+   * w1  morale  1
+     (The receiver goes back on the hook. It doesn't ring again.)
+     @operator I have a collect call. Will you accept the charges?
+     @you No.
+     @operator That's what the last people said. You have a safe drive.
+
+ -> Break it open for the change and the wire
+   * w1  res scrap 3, morale  -1
+     (The box is levered off the wall. The bell goes on.)
+     (WITH OTHERS)
+       @actor It's still ringing. I've cut the cord, and it's still ringing.
+       @self I've cut the cord. It's still ringing.
+       @you Take the wire. Let's go.
+     (ALONE)
+       @you I've cut the cord. It's still ringing.
+       @you Take the wire, and go. Just go.
+
+ -> Let it ring
+   * w1  
+     (The ringing stops, and starts again farther up the street.)
+     (WITH OTHERS)
+       @you Leave it. We take what we came for, and we go.
+       @other|random|you It's stopped. No. Now it's the one across the street.
+     (ALONE)
+       @you It's stopped. Good.
+       @you No. Now it's the one across the street.
+
+=== s_dryers: Warm clothes  [stop, if {"nodeType":["town"]}, weight 1]
+(A laundromat with its lights on and four dryers turning. Nobody inside.)
+  @actor It's warm in here. The dryers are running.
+  @self It's warm. The dryers are running.
+  @you Somebody put money in. So somebody's coming back.
+
+ -> Take the blankets out of the dryers
+   * w1  item blankets, morale  1
+     (Armfuls of hot blankets carried to the car.)
+     (WITH OTHERS)
+       @other|random|you Oh, that's warm. That's so warm.
+       @you Don't stop to fold them.
+     (ALONE)
+       @you Oh, that's warm. That's so warm.
+   * w1  item blankets, morale  -1
+     (Small clothes go back into the drum.)
+     (WITH OTHERS)
+       @actor There's kids' things in this one. Little socks.
+       @self There's kids' things in here. Little socks.
+       @you Leave the socks. Take the blankets.
+     (ALONE)
+       @you There's kids' things in here. Little socks.
+       @you I'll leave the socks.
+
+ -> Wait for whoever it is
+   * w1  morale  2, item blankets
+     (Everybody sits on the machines with their boots off until the dryers stop.)
+     (WITH OTHERS)
+       @other|random|you The dryer's stopped. All of them, right on the same second.
+       @you Nobody's coming, are they?
+       @other|random|you No. But I'm warm. First time in days.
+     (ALONE)
+       @you The dryers have stopped. All of them, right on the same second.
+       @you Nobody's coming. But I'm warm. First time in days.
+
+ -> Take the blankets, leave food on the machine  needs {"res":{"food":1}}
+   * w1  res food -1, item blankets, morale  2, bond others 1
+     (A tin of food is left on top of the machine.)
+     (WITH OTHERS)
+       @you That's for the blankets. Put it where they'll see it.
+       @other|random|you What if nobody comes?
+       @you Then it was a nice thing to do.
+     (ALONE)
+       @you That's for the blankets. I'll put it where they'll see it.
+
+ -> Look in the back room  (hint: It's dark back there.)
+   * w1  res med 1, res water 2
+     (A back room with a cot and a shelf.)
+     @actor Soap, and a first aid box. And a cot. Somebody's been living back here.
+     @self Soap, a first aid box, and a cot. Somebody's been living here.
+   * w1  res water 1, hurt actor
+     (A burned hand held in the snow outside.)
+     @actor Water heater. I put my hand on the wrong pipe. It's bad.
+     @self I put my hand on the wrong pipe. It's bad.
+
+=== s_cells: One cell locked  [stop, if {"nodeType":["town"]}, weight 1]
+(A sheriff's office. One man in the end cell, the keys on a hook he can't reach.)
+  @prisoner Hey! Hey, is somebody there? The deputy went for coffee two days ago.
+  @you What are you in for?
+  @prisoner Does it matter? There's no water in here.
+
+ -> Let him out  (hint: He won't say what he did.)
+   * w1  mark cellOpened, flag cell, morale  1
+     (The cell door opens. He takes a coat off the hook and goes.)
+     (WITH OTHERS)
+       @prisoner Thank you. I mean it. I'll remember what you look like.
+       @other|random|you Is that a good thing?
+     (ALONE)
+       @prisoner Thank you. I mean it. I'll remember what you look like.
+
+ -> Give him water and food. Leave him the keys to find.  needs {"res":{"water":1,"food":1}}
+   * w1  res water -1, res food -1, mark cellOpened, flag cell
+     (The keys slide to a stop an arm's length from the bars.)
+     (WITH OTHERS)
+       @you The keys are on the floor. You'll get them with your belt, if you work at it.
+       @prisoner How long?
+       @you Long enough for us to be gone.
+     (ALONE)
+       @you The keys are on the floor. You'll get them with your belt, if you work at it.
+       @prisoner How long?
+       @you Long enough for me to be gone.
+
+ -> Read his file first  (hint: It takes time, and he can hear you reading.)
+   * w1  item rifle, morale  -1, mark cellLeft, flag cell
+     (A thin file on the desk. The gun cabinet key is under it.)
+     @actor It says he drove a family into the river. It says he did it to get them across.
+     @self It says he drove a family into the river. To get them across.
+     @prisoner There was a bridge. I swear to God there was a bridge there.
+     @you Then somebody else can let you out.
+
+ -> Take what's in the office. Leave him there.
+   * w1  res med 2, res food 1, morale  -2, mark cellLeft, flag cell
+     (Desk drawers, the first aid box, the door shutting.)
+     (WITH OTHERS)
+       @prisoner You can't leave me in here. Hey. Hey! You can't leave me in here!
+       @other|random|you Can we? Can we just do that?
+     (ALONE)
+       @prisoner You can't leave me in here. Hey. Hey! You can't leave me in here!
+
+=== s_vet: The animal clinic  [stop, if {"nodeType":["town"]}, weight 1]
+(A veterinary clinic with every cage full. A woman in a stained coat, sleeves up.)
+  @vet If you're here to rob me, the good stuff's gone. If you're here to help, grab a bucket.
+  @you How many have you got in here?
+  @vet Nineteen dogs, and a parrot I hate.
+
+ -> Grab a bucket
+   * w1  tired actor, res med 2, morale  2, flag vetHelped
+     (Cages cleaned, bowls filled. A dog leans on somebody's leg.)
+     @vet You've got good hands. That one doesn't let anybody touch her.
+     @actor I think she's just cold.
+     @self I think she's just cold.
+     @vet Aren't we all? Here. It's for horses, so take a quarter of what it says.
+
+ -> Ask her to look at whoever's worst  needs {"res":{"food":2}}
+   * w1  res food -2, heal everyone, morale  1
+     (Somebody sits on the steel table and gets stitched.)
+     (WITH OTHERS)
+       @vet I do dogs. Sit still. If you bite me, I bite back.
+       @random|you It doesn't hurt as much. It actually doesn't hurt.
+       @vet Two cans of food. For them, not me.
+     (ALONE)
+       @vet I do dogs. Sit still. If you bite me, I bite back.
+       @you That doesn't hurt. It actually doesn't hurt.
+       @vet Two cans of food. For them, not me.
+
+ -> Tell her to open the cages and come with you as far as the road
+   * w1  morale  1, res med 1, ledger The vet, flag vetHelped
+     (Nineteen dogs in the snow, not sure what to do with it.)
+     @vet And then what? They follow your car till they drop?
+     @you They might make it.
+     @vet They might. They won't in there. All right. All right, everybody out.
+
+ -> Take the medicine and go
+   * w1  res med 3, morale  -2, bond others -1
+     (A cabinet emptied while the dogs bark.)
+     @vet That one's his. He'll be dead by Thursday without it.
+     @you I'm sorry.
+     @vet No, you're not. But you will be.
+
+=== s_digger: Hard ground  [stop, if {"nodeType":["backroads"]}, weight 1]
+(A man digging graves beside a barn. Five are filled in. He is waist-deep in the sixth.)
+  @digger Watch the edge. There's five here, and I'm on the sixth.
+  @you You did all these by yourself?
+  @digger Ground's like iron. I light a fire on it at night, then I dig in the morning.
+
+ -> Take a shovel
+   * w1  tired actor, res food 3, morale  1, flag diggerHelped
+     (Two shovels going. Soup afterward, on the tailgate.)
+     @digger That's deep enough. That's deeper than I got for the others.
+     @actor Who's this one for?
+     @self Who's this one for?
+     @digger Whoever's next. I'd as soon have it ready. Come in, there's soup.
+
+ -> Ask him who they were
+   * w1  res fuel 1, morale  -1
+     (He leans on the shovel and points, one after another.)
+     @digger My wife. Her brother. Two that knocked, and one that didn't.
+     @you I'm sorry.
+     @digger You're the first that's asked. There's a can of gas by the tractor. I'm not driving anywhere.
+   * w1  res food 1, morale  -1
+     (He looks at the road for a while before he goes on digging.)
+     (WITH OTHERS)
+       @digger Neighbors. All of them came to my door the same night, and I let in every one.
+       @other|random|you There's five graves. He said every one.
+       @digger That's right. And there were six of them.
+     (ALONE)
+       @digger Neighbors. All of them came to my door the same night, and I let in every one.
+       @you There's five graves. You said every one.
+       @digger That's right. And there were six of them.
+
+ -> Go through the barn while he digs
+   * w1  res fuel 2, res food 2, morale  -2
+     (Out of the barn with full arms. The digging has stopped.)
+     (WITH OTHERS)
+       @actor Two cans and a sack of potatoes. He never looked up.
+       @self Two cans and a sack of potatoes. He never looked up.
+       @you He looked up.
+     (ALONE)
+       @you Two cans and a sack of potatoes. He never looked up.
+       @you No. He looked up.
+
+ -> Leave him to it
+   * w1  morale  -1
+     (He goes back to digging before the car has turned.)
+     @digger You drive careful. I've only got the one ready.
+
+=== s_cellar: The cellar door  [stop, if {"nodeType":["backroads"]}, weight 1]
+(A storm cellar with a new padlock on the outside. Painted on the door, in a hurry: THAT IS NOT ELLEN.)
+  @cellar Hello? Is that a car? He's locked me in. Please, he's locked me in.
+  @you Who has?
+  @cellar My husband. He's not well. He thinks I'm somebody else.
+
+ -> Break the lock  (hint: Somebody went to a lot of trouble to shut it.)
+   * w1  mark cellarOpened, morale  -1, res food 2
+     (She climbs out in a house dress and walks off across the field, not fast.)
+     @cellar Oh, that's better. Thank you. It's not cold at all, is it?
+     @you Where will you go?
+     @cellar Home. He'll be so pleased. He never could count.
+
+ -> Ask her something only his wife would know
+   * w1  morale  -1, ledger The woman in the cellar, res food 1
+     (Everybody stands round the door and nobody touches it.)
+     @you What did he say when he proposed?
+     @cellar He said, would I mind.
+     @you That could be true.
+     @cellar It is true. You can hear it's true. So why aren't you opening the door?
+
+ -> Look for him in the house
+   * w1  res food 3, res med 1, morale  -2, ledger The woman in the cellar
+     (A man at a kitchen table with a pencil. The pantry is full.)
+     (WITH OTHERS)
+       @actor He's in the kitchen. He's been dead a while. He was writing a list.
+       @self He's in the kitchen. Dead a while. He was writing a list.
+       @you What's on it?
+       @other|random|you Reasons it's her. And reasons it isn't. It's about even.
+     (ALONE)
+       @you He's in the kitchen. He's been dead a while. He was writing a list.
+       @you Reasons it's her. And reasons it isn't. It's about even.
+
+ -> Get back in the car
+   * w1  morale  -1, ledger The woman in the cellar
+     (The car turns in the yard. The voice goes on, pleasantly.)
+     (WITH OTHERS)
+       @cellar I can hear you going. That's all right. Somebody always comes, in the end.
+       @other|random|you She doesn't even sound upset.
+     (ALONE)
+       @cellar I can hear you going. That's all right. Somebody always comes, in the end.
+
+=== s_honesty: The honesty box  [stop, if {"nodeType":["backroads"]}, weight 1]
+(A roadside stand with a tin roof, fresh eggs, jars, and a wooden box with a slot. No house in sight.)
+  (WITH OTHERS)
+    @other|actor|you It's a farm stand. Eggs, jars, everything. And a box for the money.
+    @you Who's putting out eggs in this?
+    @other|random|you It says, take what you need. Pay what you can.
+  (ALONE)
+    @you A farm stand. Eggs, jars, everything. Who's putting out eggs in this?
+    @you Take what you need. Pay what you can. Well, all right.
+
+ -> Take some, and pay with something useful  needs {"res":{"scrap":1}}
+   * w1  res scrap -1, res food 3, morale  2
+     (Spare parts pushed through the slot.)
+     (WITH OTHERS)
+       @you Two parts for the jars. That's fair.
+       @other|random|you There's a note in the box. It says, thank you, drive safe, watch the second bend.
+       @you Then we watch the second bend.
+     (ALONE)
+       @you Two parts for the jars. That's fair.
+       @you There's a note in the box. Thank you, drive safe, watch the second bend.
+
+ -> Take a little. Leave the rest for the next car.
+   * w1  res food 2, morale  1
+     (One jar each. The rest stays in its row.)
+     (WITH OTHERS)
+       @you One jar each. No more than that.
+       @other|random|you There might not be a next car.
+       @you There was us.
+     (ALONE)
+       @you One jar. There might be a next car. There was me.
+
+ -> Take all of it
+   * w1  res food 4, morale  -1
+     (The stand is bare. The box turns out to be full of folded paper.)
+     (WITH OTHERS)
+       @actor That's the lot. I took the box too. There's nothing in it but notes.
+       @self That's the lot. The box is full of notes.
+       @other|random|you They're all the same handwriting. They all say thank you.
+     (ALONE)
+       @you That's the lot. And the box is full of notes.
+       @you It's all the same handwriting. They all say thank you.
+   * w1  res food 2, morale  -1, hurt actor
+     (Half the jars are bad once they are opened.)
+     @actor That's the lot. Hold on. These have turned.
+     @self That's the lot. Hold on. Some of these have turned.
+
+ -> Wait and see who fills it
+   * w1  res food 3, morale  -2
+     (Nobody comes. When everybody looks again, the shelf is full.)
+     (WITH OTHERS)
+       @other|random|you I looked away for a second. One second.
+       @you There's more eggs.
+       @other|random|you There's more eggs.
+     (ALONE)
+       @you I looked away for a second. One second.
+       @you There's more eggs.
+
+=== s_table: The table is laid  [stop, if {"nodeType":["cabin"]}, weight 1]
+(A cabin with a lit stove and a table set for exactly as many as are in the car. The food is hot. Nobody is home.)
+  (WITH OTHERS)
+    @actor There's a fire going. There's dinner on the table.
+    @self There's a fire going, and dinner on the table.
+    @you Hello? Anybody?
+    @other|random|you Count the plates. No, really. Count them.
+  (ALONE)
+    @you There's a fire going, and dinner on the table. Hello? Anybody?
+    @you It's laid for one. It's laid for just one.
+
+ -> Sit down and eat
+   * w1  hunger everyone -1, morale  2
+     (Everybody eats. Nobody talks much.)
+     (WITH OTHERS)
+       @other|random|you It's good. Oh, it's so good.
+       @you There's salt on the table. When did anybody last have salt?
+     (ALONE)
+       @you It's good. Oh, it's so good.
+       @you There's salt on the table. When did I last have salt?
+   * w1  hunger everyone -1, morale  -2
+     (Everybody eats, and slowly stops eating.)
+     (WITH OTHERS)
+       @other|random|you It's good. It's exactly how my mother made it.
+       @you It's how mine did, too.
+       @other|random|you Yours can't have. It's got caraway in it.
+     (ALONE)
+       @you It's good. It's exactly how my mother made it.
+       @you How would anybody know how my mother made it?
+
+ -> Pack it up and take it with you
+   * w1  res food 3
+     (The pot goes into the car with the lid tied down.)
+     (WITH OTHERS)
+       @you Tip it all in the pot. We eat it down the road.
+       @other|random|you The door was open when we came in. Right?
+       @you It's open now. Go.
+     (ALONE)
+       @you I'll tip it in the pot, and eat it down the road.
+       @you The door was open when I came in. I'm sure it was open.
+
+ -> See who lives here first
+   * w1  item blankets, res food 1, morale  -1
+     (Empty drawers, one after another. Folded blankets by the door.)
+     (WITH OTHERS)
+       @actor No coats. No boots. No photographs. There's nothing in the drawers at all.
+       @self No coats, no boots, nothing in the drawers at all.
+       @you And in the woodshed?
+       @other|random|you Wood. And two blankets, folded.
+     (ALONE)
+       @you No coats, no boots, nothing in the drawers at all.
+       @you Two blankets, folded. Just the two blankets.
+
+ -> Don't touch it. Out.
+   * w1  morale  -1, bond lowBond -1
+     (The door is pulled shut. Through the window the table is still laid.)
+     (WITH OTHERS)
+       @you Out. Everybody. Don't touch anything.
+       @other|random|you I'm so hungry I could cry.
+       @you I know. Out.
+     (ALONE)
+       @you Don't touch it. I'm so hungry I could cry. Don't touch it.
+
+=== s_hunter: One boot on  [stop, if {"nodeType":["cabin"]}, weight 1]
+(A man on a cabin floor beside a cold stove, one leg bent wrong, a rifle just out of his reach.)
+  @hunter Don't shoot, I'm a terrible target. I'm mostly lying down.
+  @you What happened to your leg?
+  @hunter Stepped off my own porch. Forty years of bears, and it's the porch.
+
+ -> Set the leg  needs {"scavSkill":"medic"}
+   * w1  item rifle, bond actor 1, morale  2, flag hunterHelped
+     (A quick pull, a shout, a splint made from a chair.)
+     @actor Look at me. What's the biggest bear you ever saw?
+     @hunter About nine... Oh, you son of a... Oh. Oh, that's better.
+     @actor That's the worst of it.
+     @hunter Take the rifle. I mean it. I can't chase anything.
+
+ -> Give him medicine and light the stove  needs {"res":{"med":1}}
+   * w1  res med -1, res food 3, item rifle, morale  1, flag hunterHelped
+     (The stove catches. He gets some color back.)
+     @hunter You could've just taken the gun. I'd have.
+     @you I thought about it.
+     @hunter Well, take it now. And there's venison in the shed. Hangs better than I do.
+
+ -> Light the stove and stack wood where he can reach it
+   * w1  tired actor, res food 2, ledger The hunter
+     (Wood stacked in an arc round him, within reach.)
+     @hunter That'll see me to Friday.
+     @you And after Friday?
+     @hunter After Friday, it's Saturday. Go on. Take some meat with you.
+
+ -> Take the rifle and the meat
+   * w1  item rifle, res food 3, morale  -3, bond others -1, ledger The hunter
+     (The rifle, the shed, the open door.)
+     (WITH OTHERS)
+       @hunter Ah. You're those. I wondered when I'd get some of those.
+       @you There's others to think about.
+       @hunter There always are. Leave the door open, would you? I'd like to see out.
+     (ALONE)
+       @hunter Ah. You're one of those. I wondered when I'd get one of those.
+       @you I'm sorry.
+       @hunter Leave the door open, would you? I'd like to see out.
+
+=== s_ham: The woman at the radio  [stop, if {"nodeType":["cabin"]}, weight 1]
+(An old woman in headphones at a desk of radios. Notebooks to the ceiling.)
+  @ham Shut the door, you're letting the static in. Sit. I need call signs.
+  @you We haven't got call signs.
+  @ham Then I'll need names, and which way you're headed. I write everybody down.
+
+ -> Give her your names, and food  needs {"res":{"food":1}}
+   * w1  res food -1, flag radio, flag hamHelped, morale  2
+     (She writes slowly, and says each name back.)
+     @ham There. You're in the book. If anybody asks, somebody saw you.
+     @you Who asks?
+     @ham Oh, they all ask. Take this one. It's small, but it tells you what's up ahead.
+
+ -> Ask to hear what she's got
+   * w1  morale  -1, res fuel 1, flag heard
+     (One headphone each, heads together.)
+     @ham This one's been on since Sunday. He just says his road. Over and over.
+     @you Is he all right?
+     @ham He's getting closer. He's very polite. I don't answer him.
+
+ -> Get her second set working  needs {"scavSkill":"mechanic"}
+   * w1  flag radio, res fuel 2, bond actor 1, morale  1
+     (A fuse, a click, and a room full of voices.)
+     @actor It's one dead fuse. You've been on half your range.
+     @ham Half? Oh, listen to that. Listen to them all.
+     @actor That's a lot of people.
+     @ham Take whatever's in the shed. I've got company.
+
+ -> Take a radio and the generator fuel
+   * w1  flag radio, res fuel 2, morale  -2, ledger The woman at the radio
+     (The generator dies. All the little lights go out at once.)
+     (WITH OTHERS)
+       @ham That's what keeps it on. If it goes off, they'll think there's nobody here.
+       @other|random|you Maybe that's better.
+       @ham You don't know who's been listening, dear.
+     (ALONE)
+       @ham That's what keeps it on. If it goes off, they'll think there's nobody here.
+       @you Maybe that's better.
+       @ham You don't know who's been listening, dear.
+
+=== r_tree: A tree across the road  [road, if {}, weight 1.5]
+(A pine across the road, sawn through at the stump. A man with a chainsaw stands beside it, smiling. Others in the trees.)
+  (WITH OTHERS)
+    @you Tree down. Right across both lanes.
+    @other|random|you That didn't fall. Look at the stump. That's a clean cut.
+    @sawyer Morning! Bad luck, that. We could move it for you. For a consideration.
+  (ALONE)
+    @you Tree down. Right across both lanes. And that stump's a clean cut.
+    @sawyer Morning! Bad luck, that. We could move it for you. For a consideration.
+
+ -> Pay him  needs {"res":{"food":2}}
+   * w1  res food -2
+     (The tree is dragged aside, and dragged back when the car has passed.)
+     @sawyer Two cans of food, and we'll have it off in a jiffy. Pleasure doing business.
+     @other|random|you They're putting it back. Look behind us. They're putting it back.
+
+ -> Around it, through the ditch  (hint: The car may not make it out of the ditch.)
+   * w2  car  -1, morale  1
+     (The car goes down through the ditch and up again, throwing snow.)
+     (WITH OTHERS)
+       @you Hold on to something!
+       @sawyer Oh, that's not friendly!
+       @other|random|you We're through. We're through! Something's scraping.
+     (ALONE)
+       @sawyer Oh, that's not friendly!
+       @you I'm through. I'm through! Something's scraping.
+   * w1  loseHalf food,fuel, car  -1, morale  -1
+     (The car sticks. Men come out of the trees, unload what they want, and push it free.)
+     @you Come on. Come on, climb!
+     @sawyer Give them a hand, boys. And take something for the trouble.
+
+ -> Find the way they use themselves  needs {"skill":"scout"}
+   * w1  bond actor 1, morale  1
+     (A gap in the trees, a track, and the road again farther on.)
+     @actor They got a truck in here somehow. There. That gap, by the birches. Lights off.
+     @sawyer Where'd they go? Hey. Where'd they go?
+
+ -> Show him the rifle  (hint: There are more of them in the trees.)  needs {"item":"rifle"}
+   * w3  morale  1
+     (He keeps smiling while the others drag the tree away.)
+     @you Move it. For nothing.
+     @sawyer No need for that. No need at all. We're all neighbors here.
+   * w1  car  -1, hurt random, morale  -1
+     (A shot from the trees, a hole in the door, the car backing up fast.)
+     @sawyer See, we've got those too.
+     @you Drive! Go, go!
+
+=== r_plow: Behind the plow  [road, if {}, weight 1.5]
+(Orange lights ahead, a wave of snow thrown aside, a clean black road behind it.)
+  (WITH OTHERS)
+    @other|random|you There's a snowplow up there. He's clearing the whole road!
+    @plowman Morning, folks! Saw your lights. Tuck in behind me, I'll take you all the way down.
+    @you That's the CB. He's on the CB.
+  (ALONE)
+    @you There's a snowplow up there. He's clearing the whole road!
+    @plowman Morning! Saw your lights. Tuck in behind me, I'll take you all the way down.
+
+ -> Stay in his tracks
+   * w2  res fuel 1, morale  1
+     (Mile after mile of clear road. The mirrors are empty.)
+     (WITH OTHERS)
+       @plowman That's the way. I've got plenty of folks behind me today.
+       @other|random|you Behind him? There's only us.
+       @you We saved a can of gas. I'll take it.
+     (ALONE)
+       @plowman That's the way. I've got plenty of folks behind me today.
+       @you Behind him? There's only me.
+   * w1  res fuel -1, morale  -2
+     (The plow lights go on across open ground with no road under them. The car turns back.)
+     (WITH OTHERS)
+       @you He's turned off. When did he turn off?
+       @other|random|you This isn't the road. This is somebody's field.
+       @plowman Nearly there, folks! Nearly there!
+     (ALONE)
+       @you He's turned off. When did he turn off? This isn't the road. This is somebody's field.
+       @plowman Nearly there! Nearly there!
+
+ -> Ask him where he's headed
+   * w1  morale  -1, res fuel 1
+     (The plow slows, one arm points out of the window, and it goes straight on without you.)
+     @you Where does this come out?
+     @plowman Same place it always does.
+     @you What's your name?
+     @plowman You know, it's been a while since anybody asked me that. You take the next left. Go on. That's your road.
+
+ -> Get past him
+   * w1  car  -1
+     (The car slides past the blade with a hand's width to spare.)
+     (WITH OTHERS)
+       @you There's room. There's just enough room.
+       @other|random|you Did you see in the cab?
+       @you I was watching the road.
+       @other|random|you Good.
+     (ALONE)
+       @you There's room. There's just enough room.
+       @you Don't look in the cab. I didn't look in the cab.
+   * w1  tired player
+     (The car slides past the blade and ahead into the deep snow.)
+     @you There's room. See? Plenty of room.
+
+ -> Stop. Let him get ahead.
+   * w1  
+     (The orange lights shrink and go out over the hill.)
+     (WITH OTHERS)
+       @you Let him go. We do our own driving.
+       @plowman That's all right! I'll be around again!
+     (ALONE)
+       @you Let him go. I do my own driving.
+       @plowman That's all right! I'll be around again!
+
+=== r_hitch: Room for one  [road, if {"freeSeat":true}, weight 1.5]
+(A young woman at the roadside with a pack and a full gas can. Not much snow on her hat.)
+  @hitcher Hey! You going to the next town? I can pay. I've got gas.
+  @you How long have you been standing there?
+  @hitcher Not long. You're the first car that slowed down.
+
+ -> Let her in  (hint: You know nothing about her.)
+   * w3  res fuel 2, morale  1
+     (She rides with the can between her feet, and gets out where there is nothing at all.)
+     (WITH OTHERS)
+       @hitcher This is great. You're all really quiet. Is everybody always this quiet?
+       @other|random|you It's been a long week.
+       @hitcher Here's me. Thanks for the ride. Keep the can.
+     (ALONE)
+       @hitcher This is great. You're really quiet. Are you always this quiet?
+       @you It's been a long week.
+       @hitcher Here's me. Thanks for the ride. Keep the can.
+   * w1  loseHalf food, res water -2, morale  -2
+     (She has a pistol in her lap. Two men step out of the trees.)
+     (WITH OTHERS)
+       @hitcher You can stop here. Really. My friends are right there.
+       @you There's nobody there.
+       @hitcher There will be. I'll need the food, please. All of you, hands where I can see them.
+     (ALONE)
+       @hitcher You can stop here. Really. My friends are right there.
+       @you There's nobody there.
+       @hitcher There will be. I'll need the food, please. Hands where I can see them.
+
+ -> Ask her some questions first  needs {"skill":"negotiator"}
+   * w1  res fuel 1, bond actor 1
+     (A short talk through the window. She looks at the trees once.)
+     @actor So who are you meeting?
+     @hitcher Friends.
+     @actor And they've got a car, but you've got the gas. Tell them it didn't work, and keep one can for yourself.
+     @hitcher You're good. Okay. Okay, here.
+
+ -> Take the can and drive
+   * w1  res fuel 2, morale  -2, ledger The hitchhiker
+     (The can comes in through the window. In the mirror she waves.)
+     (WITH OTHERS)
+       @hitcher Seriously? Wow. Okay.
+       @other|random|you She's not even running after us. She's just waving.
+     (ALONE)
+       @hitcher Seriously? Wow. Okay.
+       @you She's not even running after me. She's just waving.
+
+ -> Keep driving
+   * w1  morale  -1
+     (She lowers her thumb and turns to look at the trees.)
+     (WITH OTHERS)
+       @you Not today. Sorry.
+       @other|random|you There were footprints behind her. Three sets.
+     (ALONE)
+       @you Not today. Sorry.
+       @you There were footprints behind her. Three sets.
+
+=== r_deer: All facing one way  [road, if {}, weight 1]
+(A herd standing across the road, still, every head turned the same way.)
+  (WITH OTHERS)
+    @you Deer. Look at them all. There must be a hundred.
+    @other|random|you Why aren't they running?
+    @you They're not looking at us. They're looking back up the hill.
+  (ALONE)
+    @you Deer. Look at them all. There must be a hundred.
+    @you They're not looking at me. They're looking back up the hill.
+
+ -> Turn off the engine and wait
+   * w1  morale  1
+     (The herd begins to walk, all together, round the car.)
+     (WITH OTHERS)
+       @other|random|you Okay. They're moving. Slowly.
+       @you What was it?
+       @other|random|you I don't know. I didn't want to look.
+     (ALONE)
+       @you Okay. They're moving. Slowly. Don't look at what they're looking at.
+   * w1  car  -1, morale  -1
+     (The herd breaks and goes over and round the car.)
+     (WITH OTHERS)
+       @other|random|you They're running. They're all running!
+       @you Heads down!
+     (ALONE)
+       @you They're running. They're all running!
+
+ -> Lean on the horn
+   * w1  morale  -1
+     (The horn echoes. After it there is a second, lower sound.)
+     (WITH OTHERS)
+       @you Go on! Get off the road!
+       @other|random|you That did it. I think it did it. Did you hear something answer?
+     (ALONE)
+       @you Go on! Get off the road!
+       @you That did it. Did something answer?
+
+ -> Take one for food  needs {"item":"rifle"}
+   * w1  res food 4, tired player, morale  -1
+     (One falls. The rest do not move.)
+     (WITH OTHERS)
+       @you One shot. We need it.
+       @other|random|you That's a week of dinners. The others didn't even jump.
+     (ALONE)
+       @you One shot. I need it.
+       @you That's a week of dinners. The others didn't even jump.
+
+ -> Ease through them  (hint: A kick will hurt the car.)
+   * w1  morale  1
+     (Warm flanks slide past the windows.)
+     (WITH OTHERS)
+       @you Slowly. Slowly. Excuse me.
+       @other|random|you I can touch them. I can touch them from here.
+     (ALONE)
+       @you Slowly. Slowly. Excuse me. I could touch them. I could touch them from here.
+   * w1  car  -1
+     (One turns and kicks. Glass on the snow.)
+     (WITH OTHERS)
+       @you Slowly. Slowly... No! Whoa, whoa!
+       @other|random|you It's gone through the headlight.
+     (ALONE)
+       @you Slowly. Slowly... No! Whoa, whoa! That's the headlight gone.
+
+=== r_noise: That noise  [road, if {}, weight 1]
+(The car, with a new knock somewhere under the floor.)
+  (WITH OTHERS)
+    @other|random|you What's that noise?
+    @you It's always made that noise.
+    @other|random|you No. It's always made the other noise.
+  (ALONE)
+    @you It's always made that noise.
+    @you No. It's always made the other noise.
+
+ -> Pull over and let somebody who knows look  needs {"skill":"mechanic","res":{"scrap":1}}
+   * w1  res scrap -1, car  1, bond actor 1
+     (Hood up, a flashlight held in teeth.)
+     @actor Belt's nearly through. If that went on the hill, we'd be walking.
+     @you How long?
+     @actor Give me a spare and five minutes.
+
+ -> Pull over and look yourself
+   * w2  tired player
+     (Something is tied up with a bootlace.)
+     (WITH OTHERS)
+       @you I've got no idea what I'm looking at.
+       @other|random|you Is that supposed to be hanging off?
+       @you It isn't now.
+     (ALONE)
+       @you I've got no idea what I'm looking at.
+       @you Is that supposed to be hanging off? Well. It isn't now.
+   * w1  hurt player, car  1
+     (A hand pulled out of the engine, wrapped in a scarf.)
+     (WITH OTHERS)
+       @you Found it. Ow! Found it with my hand.
+       @other|random|you That's a lot of blood. Give me that hand.
+     (ALONE)
+       @you Found it. Ow! Found it with my hand. That's a lot of blood.
+
+ -> Turn the radio up and keep going  (hint: It may be nothing.)
+   * w2  car  -1
+     (The knock stops, and so does the heater.)
+     (WITH OTHERS)
+       @other|random|you It's stopped.
+       @you See?
+       @other|random|you That isn't better. That's worse.
+     (ALONE)
+       @you It's stopped. That isn't better. That's worse.
+   * w1  morale  1
+     (The knock fades out by itself.)
+     (WITH OTHERS)
+       @other|random|you It's stopped.
+       @you Told you.
+       @other|random|you I hate that you were right.
+     (ALONE)
+       @you It's stopped. See? Nothing.
+
+=== r_song: That song  [road, if {"minCompanions":2}, weight 1]
+(Somebody in the back is humming. After a while somebody else has joined in.)
+  @you What's that you're humming?
+  @actor Hm? I don't know. Was I?
+  @other I know it too. That's strange. How do I know it?
+
+ -> Sing along
+   * w2  morale  2, bond all 1
+     (The whole car sings something nobody can name.)
+     @you I only know the middle part.
+     @actor Everybody only knows the middle part.
+     @other Again. From the top.
+   * w1  morale  -1
+     (The song stops in the same place for everybody.)
+     @you What comes after that?
+     @actor They come in out of the snow. That's how it ends.
+     @other There isn't any more after that.
+
+ -> Ask where they learned it
+   * w1  bond actor 1, morale  -1
+     (Nobody hums for a while.)
+     @actor My grandmother, I think. She used to sing it when she counted us in.
+     @other Mine too.
+     @you Counted you in from where?
+     @actor Just in. From outside.
+
+ -> Ask them to stop
+   * w1  bond actor -1
+     (Silence. Then only the wipers, in the same time.)
+     @you Can we not?
+     @actor Sorry. I didn't even know I was doing it.
+   * w1  bond other 1
+     (The wipers keep time by themselves.)
+     @you Can we not?
+     @other Thank you. I was trying to think of how to say it.
+
+=== r_tanker: The tanker  [road, if {}, weight 1.5]
+(A fuel tanker on its side across the shoulder. Gas runs under the snow and has turned it gray.)
+  (WITH OTHERS)
+    @other|random|you That's a gas tanker. On its side.
+    @you Smell that? It's leaking. That's a whole lake of it.
+    @other|random|you That's every can we've got, full. If nobody makes a spark.
+  (ALONE)
+    @you That's a gas tanker. On its side. That's a whole lake of it.
+    @you I could fill every can I've got. If I don't make a spark.
+
+ -> Fill the cans by hand  (hint: One spark will do it.)
+   * w2  res fuel 3, morale  1
+     (Cans filled one at a time from the leak.)
+     (WITH OTHERS)
+       @you Slowly. No metal on metal.
+       @other|random|you That's all of them. Can we go now? Can we please go?
+     (ALONE)
+       @you Slowly. No metal on metal.
+       @you That's all of them. Now walk away. Slowly.
+   * w1  res fuel 1, hurt random, morale  -1
+     (A small blue flash, then a big orange one. Somebody rolls in the snow.)
+     (WITH OTHERS)
+       @you Who's got metal on their boots? Who's got... Run! Run!
+       @other|random|you It's on me! It's on my sleeve!
+     (ALONE)
+       @you Was that a spark? That was a... Run! Run!
+       @you It's on me! It's on my sleeve!
+
+ -> Do it properly, from the valve  needs {"skill":"mechanic"}
+   * w1  res fuel 3, bond actor 1, morale  1
+     (A cable clipped to the guardrail, a valve turned a quarter.)
+     @actor Ground it first. Clip that to the rail. Now open it a quarter.
+     @you You've done this before.
+     @actor I've seen it done wrong before.
+
+ -> Check the cab first
+   * w1  res food 1, res water 1, res fuel 1
+     (A lunch box and a thermos come out through the broken windshield.)
+     (WITH OTHERS)
+       @you Nobody in there. His lunch is, though. And a thermos.
+       @other|random|you It's still hot.
+     (ALONE)
+       @you Nobody in there. His lunch is, though. And a thermos. It's still hot.
+
+ -> Stay well back and go around
+   * w1  
+     (A wide loop through the field, windows shut.)
+     (WITH OTHERS)
+       @you I'd rather walk than burn. We go around.
+       @other|random|you That's a lot of gas to say no to.
+     (ALONE)
+       @you I'd rather walk than burn. I'm going around.
+
+=== n_cell: The man from the cell  [night, if {"flag":"cell"}, weight 16]
+(The man from the sheriff's office stands at the edge of the light with a bag over his shoulder.)
+  @prisoner Don't get up. I walked a long way to find this car.
+  @you How did you get out?
+  @prisoner Does it matter? I said I'd remember what you look like.
+
+ -> Hear him out
+   * w1 if {"flag":"cellOpened"}  res food 2, res fuel 2, morale  2, came cellOpened
+     (He draws a road in the snow with a stick, and leaves the bag.)
+     @prisoner You didn't leave me to die in there. So here's something for you. There's men on the road ahead, and there's a way around them.
+     @you Is there a bridge on it?
+     @prisoner There's a bridge. I checked it. I check them all, now.
+   * w1 if {"flag":"cellLeft"}  loseHalf food,water, morale  -1, came cellLeft
+     (He fills the bag himself while everybody watches.)
+     @prisoner Two days I shouted, after you. I've got no voice left for it.
+     @you What do you want?
+     @prisoner Half. I'm being fair. I could've come when you were asleep.
+
+ -> Give him a place by the fire
+   * w1 if {"flag":"cellOpened"}  morale  1, res food 1, came cellOpened
+     (He sits until everybody is asleep. In the morning there is a woodpile.)
+     (WITH OTHERS)
+       @prisoner I had a wife who'd sit like that. With her boots nearly in it.
+       @other|random|you He's gone. He's put wood on, and he's gone.
+     (ALONE)
+       @prisoner I had a wife who'd sit like that. With her boots nearly in it.
+       @you He's gone. He's put wood on, and he's gone.
+   * w1 if {"flag":"cellLeft"}  res fuel -2, morale  -1, came cellLeft
+     (He sits a while. In the morning he is gone, and so are the full cans.)
+     (WITH OTHERS)
+       @prisoner That's kind. That's kinder than last time.
+       @other|random|you The car's open. He's been in the car!
+     (ALONE)
+       @prisoner That's kind. That's kinder than last time.
+       @you The car's open. He's been in the car!
+
+ -> Tell him to keep walking. Show him the rifle.  needs {"item":"rifle"}
+   * w1 if {"flag":"cellOpened"}  morale  -1, came cellOpened
+     (He backs out of the light with his hands open.)
+     @prisoner I came here to do you a good turn.
+     @you Then do it from over there.
+     @prisoner Forget it. You find out for yourself.
+   * w1 if {"flag":"cellLeft"}  tired random, came cellLeft
+     (He backs away, and stands for a long time where the light ends.)
+     (WITH OTHERS)
+       @prisoner You'd have to be awake every night. Every single night.
+       @you We will be.
+     (ALONE)
+       @prisoner You'd have to be awake every night. Every single night.
+       @you I will be.
+
+ -> Rush him before he can do anything  (hint: Somebody will get hurt.)
+   * w1 if {"flag":"cellOpened"}  res food 2, morale  -2, ledger The man from the cell, came cellOpened
+     (He goes down hard. Tins roll out of his bag.)
+     (WITH OTHERS)
+       @prisoner I brought you food! I brought you food, you maniacs!
+       @other|random|you He did. It's all over the snow.
+     (ALONE)
+       @prisoner I brought you food! I brought you food, you maniac!
+       @you He did. It's all over the snow.
+   * w1 if {"flag":"cellLeft"}  hurt random, morale  -1, came cellLeft
+     (A short ugly struggle. He gets away, and somebody is bleeding.)
+     (WITH OTHERS)
+       @you Hold him! Hold his arm!
+       @random|you He's cut me. He's cut me!
+     (ALONE)
+       @you Drop it! Drop the knife! He's cut me. He's cut me.
+
+=== n_ringing: It's for you  [night, if {"flag":"called"}, weight 16]
+(Camp at night. Somewhere past the last tree, a telephone is ringing.)
+  (WITH OTHERS)
+    @other|random|you Do you hear that? That's a phone.
+    @you There's no phone out here.
+    @other|random|you It's coming from the trees.
+  (ALONE)
+    @you That's a phone. There's no phone out here.
+    @you It's coming from the trees.
+
+ -> Go and answer it  (hint: It's a long way from the fire.)
+   * w2  morale  -2, tired player, came called
+     (A telephone on a tree stump, its cord going down into the snow.)
+     @operator Your party is on the line. Go ahead, please.
+     @you Hello?
+     @operator He says never mind. He says he can see you now.
+   * w1  morale  2, came called
+     (A telephone on a tree stump. When the receiver goes down, the woods are quiet.)
+     (WITH OTHERS)
+       @operator Your party has hung up. Would you like to leave a message?
+       @you Tell him we got through. Tell him we're all right.
+       @operator I'll see that he gets it.
+     (ALONE)
+       @operator Your party has hung up. Would you like to leave a message?
+       @you Tell him I got through. Tell him I'm all right.
+       @operator I'll see that he gets it.
+
+ -> Nobody moves. Let it ring.
+   * w1  morale  -1, tired random, came called
+     (Everybody lies still and listens to it stop.)
+     (WITH OTHERS)
+       @other|random|you Forty rings. I counted.
+       @you And then it stopped?
+       @other|random|you No. Then somebody picked it up.
+     (ALONE)
+       @you Forty rings. And then somebody picked it up.
+
+ -> Pack up. We sleep somewhere else.  needs {"res":{"fuel":1}}
+   * w1  res fuel -1, tired player, came called
+     (Tail lights, and a pot left by a fire.)
+     (WITH OTHERS)
+       @you Everybody in. Leave the pot.
+       @other|random|you I can still hear it.
+       @you That's just your ears. It's just your ears.
+     (ALONE)
+       @you Leave the pot. Just drive.
+       @you I can still hear it. That's just my ears. It's just my ears.
+
+=== n_ellen: Two at the edge of the light  [night, if {"flag":"cellarOpened"}, weight 16]
+(The woman from the cellar in her house dress, holding the hand of a tall man who stands with his back to the fire.)
+  @cellar There you are! I told him you were kind. This is them, dear. These are the ones.
+  @you Who's that with you?
+  @cellar My husband. He's not saying much. He's had a shock.
+
+ -> Give them something warm  needs {"res":{"water":1,"food":1}}
+   * w2  res water -1, res food -1, morale  -1, came cellarOpened
+     (Two cups handed over. One comes back full.)
+     (WITH OTHERS)
+       @cellar You see? People are good. He never believed it.
+       @other|random|you He didn't drink it. He just held it till it froze.
+       @you Did you see his face?
+       @other|random|you No. Did you?
+     (ALONE)
+       @cellar You see? People are good. He never believed it.
+       @you He didn't drink it. He just held it till it froze. I never saw his face.
+   * w1  res water -1, res food -1, item blankets, morale  1, came cellarOpened
+     (A pair of mittens for each of you, and they walk on.)
+     (WITH OTHERS)
+       @cellar We won't stay. We've got the whole road to do. Here, he made these.
+       @you Mittens.
+       @cellar One pair each. He counted.
+     (ALONE)
+       @cellar We won't stay. We've got the whole road to do. Here, he made these.
+       @you Mittens.
+       @cellar Just the one pair. He counted.
+
+ -> Ask him if that's his wife
+   * w1  morale  -2, came cellarOpened
+     (The man moves his head, a little, from side to side. She pats his hand and leads him off.)
+     (WITH OTHERS)
+       @you Sir? Is this your wife?
+       @cellar Tell them, dear.
+       @other|random|you He's shaking his head. Look. He's shaking his head.
+     (ALONE)
+       @you Sir? Is this your wife?
+       @cellar Tell them, dear.
+       @you He's shaking his head. He's shaking his head.
+
+ -> Ask them to go
+   * w1  morale  -1, came cellarOpened
+     (They walk back into the dark, hand in hand, in step.)
+     @you I think you should be getting home.
+     @cellar Oh, we are home. We're just letting everybody know.
+
+ -> Get everybody in the car. Now.  needs {"res":{"fuel":1}}
+   * w1  res fuel -1, car  -1, came cellarOpened
+     (The car pulls out with one door still open.)
+     (WITH OTHERS)
+       @cellar Don't rush off! There's room for everybody!
+       @you Doors. Doors!
+       @other|random|you They're waving. They're both waving.
+     (ALONE)
+       @cellar Don't rush off! There's room for everybody!
+       @you They're waving. They're both waving.
+
+=== n_snowmen: Somebody made these  [night, if {}, weight 1.5]
+(A half circle of small snowmen just outside the firelight, all facing in.)
+  (WITH OTHERS)
+    @other|random|you Who built the snowmen?
+    @you What snowmen?
+    @other|random|you Those. There's one for each of us. They weren't there at supper.
+  (ALONE)
+    @you Who built the snowman? That wasn't there at supper.
+    @you One of me. One of it.
+
+ -> Knock them down
+   * w1  morale  -1
+     (Snow kicked flat. Somebody holds something small up to the light.)
+     (WITH OTHERS)
+       @you There. Gone. It was kids. It was somebody's kids.
+       @other|random|you There was something in mine. There's a tooth in it.
+     (ALONE)
+       @you There. Gone. It was kids. It was somebody's kids.
+       @you There's something in it. There's a tooth in it.
+   * w1  morale  -2
+     (Snow kicked flat. By first light there is one more than before.)
+     (WITH OTHERS)
+       @you There. Gone.
+       @other|random|you Then what are we going to do in the morning, when they're back?
+     (ALONE)
+       @you There. Gone. And what do I do in the morning, when it's back?
+
+ -> Sit up and see who comes  needs {"minWatch":1}
+   * w1  res food 1, morale  1, tired random
+     (A small shape with a sled, talking to whoever is awake.)
+     (WITH OTHERS)
+       @random|you I got a look. It's a girl with a sled. She does one for every camp, she says. So they know somebody's home.
+       @you So who knows?
+       @random|you She didn't say. She gave me some jerky.
+     (ALONE)
+       @you It's a girl with a sled. She does one for every camp, she says. So they know somebody's home.
+       @you I asked her who. She gave me some jerky.
+
+ -> Leave them alone. Go to sleep.
+   * w2  morale  -1
+     (In the morning they are a little closer, or the fire was bigger last night.)
+     (WITH OTHERS)
+       @you They're snow. They're just snow.
+       @other|random|you They've got their arms up.
+       @you Go to sleep.
+     (ALONE)
+       @you It's snow. It's just snow. It's got its arms up. Go to sleep.
+   * w1  morale  -1
+     (Wet circles in the snow where they stood.)
+     (WITH OTHERS)
+       @other|random|you They're gone. There's just the puddles, and it's below zero.
+       @you Pack the car.
+     (ALONE)
+       @you It's gone. There's a puddle, and it's below zero.
+
+ -> Give one of them your scarf
+   * w1  morale  2, bond lowBond 1
+     (A scarf round a neck of snow. Somebody laughs, too long.)
+     (WITH OTHERS)
+       @you There. Now you've got a face I like.
+       @other|random|you You've lost your mind.
+       @you Probably. It made you laugh.
+     (ALONE)
+       @you There. Now you've got a face I like.
+       @you I'm talking to a snowman.
+
+=== n_awake: Can't sleep  [night, if {"minCompanions":1}, weight 1]
+(Two people awake while the others sleep.)
+  @actor You awake?
+  @you I am now.
+  @actor Can I ask you something? If it had been the other way around. If I'd been the one with the car. Would you want me to have stopped?
+
+ -> Yes. Every time.
+   * w2 if {"actorBondMin":0}  bond actor 2
+     (One of them turns over and sleeps.)
+     @you Yes. I'd have stood in the road.
+     @actor Okay. That's what I'd have done too. Stood in the road.
+     @you Go to sleep.
+   * w1  bond actor -1, morale  -1
+     (One of them turns over and does not sleep.)
+     @you Yes.
+     @actor You didn't stop for everybody, though. I was there. I was counting.
+
+ -> Ask what's really on their mind
+   * w1  bond actor 1, morale  1, tired player
+     (They sit side by side till the fire is low.)
+     @you That's not what you wanted to ask.
+     @actor No. I wanted to ask if you're scared. And I wanted you to say yes.
+     @you Yes.
+     @actor Good. Me too. Okay.
+
+ -> Tell them to sleep
+   * w1  bond actor -1
+     (One of them looks at the fire for a long time.)
+     @you Ask me at the ferry.
+     @actor Right. Sure. At the ferry.
+   * w1 if {"actorBondMin":1}  morale  1
+     (A short laugh in the dark.)
+     @you Ask me at the ferry.
+     @actor You'd better be there, then.
+
+=== n_exhaust: Headache  [night, if {"camp":["car_heater"]}, weight 4]
+(The car at night with the engine running. Snow has drifted up over the tailpipe.)
+  (WITH OTHERS)
+    @other|random|you I don't feel good. My head's splitting.
+    @you Mine too. Is it hot in here?
+    @other|random|you It's nice. It's really nice. Let's just sleep.
+  (ALONE)
+    @you My head's splitting. Is it hot in here?
+    @you It's nice. It's really nice. I'll just sleep.
+
+ -> Get out and dig the tailpipe clear
+   * w3  tired player, morale  1
+     (Doors open on every side. People on their hands and knees in the snow.)
+     (WITH OTHERS)
+       @you It's buried. It's been blowing back in on us. Everybody out! Out, breathe!
+       @other|random|you I thought I was just tired.
+       @you So did I.
+     (ALONE)
+       @you It's buried. It's been blowing back in on me. Out. Get out and breathe.
+       @you I thought I was just tired.
+   * w1  hurt player, morale  -1
+     (The driver falls out of the car more than climbs. The air does the rest.)
+     (WITH OTHERS)
+       @you I can't... My legs won't go.
+       @other|random|you I've got the door! I've got it, breathe!
+     (ALONE)
+       @you I can't... My legs won't go. The door. Just the door. Come on.
+
+ -> Ask somebody who'd know  needs {"skill":"medic"}
+   * w1  bond actor 1, morale  1
+     (One hand on the key, the other on the window.)
+     @actor Look at your fingernails. Engine off. Engine off now! Windows!
+     @you What is it?
+     @actor It's the kind where you don't wake up.
+
+ -> Open a window a little and go back to sleep  (hint: Somebody may not wake up.)
+   * w2  morale  -1, tired random
+     (A hand's width of window. It is enough.)
+     (WITH OTHERS)
+       @you There. That's better. It's a bit better.
+       @other|random|you It's snowing on me.
+       @you Good. Stay cold.
+     (ALONE)
+       @you There. That's better. It's snowing on me. Good. Stay cold.
+   * w1 if {"minCompanions":1,"maxWatch":0}  kill random, morale  -2
+     (One of them does not wake when the others do.)
+     @you Hey. Hey, wake up. Wake up! Somebody help me get them out!
+
+ -> Turn the engine off and sit in the cold
+   * w1  morale  -1, bond all 1
+     (Breath on the glass. Everybody in one heap in the back.)
+     (WITH OTHERS)
+       @you Engine's off. Everybody close up. It's going to be a long one.
+       @other|random|you My head's clearing. I'm freezing, but it's clearing.
+     (ALONE)
+       @you Engine's off. It's going to be a long one.
+       @you My head's clearing. I'm freezing, but it's clearing.
+
+=== n_birthday: What day is it  [night, if {"minCompanions":1}, weight 1]
+(Somebody looks up from the fire, and then down again.)
+  @actor What's the date? Does anybody know the date?
+  @you Why?
+  @actor Nothing. I think it's my birthday, that's all.
+
+ -> Make a cake out of whatever there is  needs {"res":{"food":1}}
+   * w1  res food -1, morale  2, bond actor 2
+     (A lit match stands in a cracker.)
+     @you Crackers, jam, and a match. Make a wish.
+     @actor I'm not telling you what it is.
+     @you It's a warm bed.
+     @actor It was going to be a warm bed.
+
+ -> Sing it, at least
+   * w2  morale  1, bond actor 1
+     (A whispered song. Sparks go up.)
+     @you Everybody. Quietly. One, two...
+     @actor That was terrible. Thank you. That was so bad.
+   * w1  morale  -2
+     (The song stops. Outside the light it goes on for one more line.)
+     @you Everybody. Quietly. One, two...
+     @other|you Shh. Somebody else is singing. Out there. Stop, stop.
+     @actor They knew my name.
+
+ -> There's nothing to spare for that
+   * w1  bond actor -1, morale  -1
+     (The fire is pushed together for the night.)
+     @you I'm sorry. We can't.
+     @actor No, I know. I shouldn't have said.
+
+=== n_otherfire: The other fire  [night, if {"camp":["fire"]}, weight 4]
+(A second campfire on the next ridge, with figures sitting round it.)
+  (WITH OTHERS)
+    @other|random|you There's another fire. Up there, on the ridge.
+    @you How many?
+    @other|random|you Same as us. Exactly the same as us. I waved. One of them waved back.
+  (ALONE)
+    @you There's another fire. Up there, on the ridge.
+    @you One person. Same as me. I waved. They waved back.
+
+ -> Signal with the flashlight
+   * w1  morale  1
+     (A light on the ridge answers, blink for blink.)
+     (WITH OTHERS)
+       @you Three short. There. Three short back.
+       @other|random|you They're people. They're just people.
+       @you Or they're quick.
+     (ALONE)
+       @you Three short. There. Three short back.
+       @you It's a person. It's just a person.
+   * w1  morale  -2
+     (The light on the ridge blinks together with this one.)
+     (WITH OTHERS)
+       @you Three short.
+       @other|random|you They did it at the same time. Not after. The same time.
+     (ALONE)
+       @you Three short.
+       @you They did it at the same time. Not after. The same time.
+
+ -> Put the fire out
+   * w2  morale  -1, tired random
+     (Steam, and then dark on both hills.)
+     (WITH OTHERS)
+       @you Snow on it. Quick.
+       @other|random|you Theirs has gone out too.
+     (ALONE)
+       @you Snow on it. Quick.
+       @you Theirs has gone out too.
+   * w1  morale  1
+     (The figures on the ridge stand, look, and after a while sit down again.)
+     (WITH OTHERS)
+       @you Snow on it. Quick.
+       @other|random|you Theirs is still going. They're standing up. They're looking for us.
+       @you Then we sit still.
+     (ALONE)
+       @you Snow on it. Quick.
+       @you Theirs is still going. They're standing up. They're looking for me. Sit still.
+
+ -> Walk over there  (hint: Nobody will be watching the car.)
+   * w1  morale  -2, res food -1, tired player
+     (From the ridge, the camp below: a fire, and people sitting round it.)
+     (WITH OTHERS)
+       @you There's nobody here. The fire's warm, there's the logs they sat on.
+       @other|random|you Look back. Look at our camp.
+       @you Who's that sitting at our fire?
+     (ALONE)
+       @you There's nobody here. The fire's warm.
+       @you Who's that sitting at my fire?
+   * w1  res water 2, res food 1, morale  2
+     (A shared pot between strangers who are going the other way.)
+     (WITH OTHERS)
+       @you Evening. We saw your light.
+       @other|random|you They gave us coffee. Real coffee. They're going north. They said not to.
+     (ALONE)
+       @you Evening. I saw your light.
+       @you They gave me coffee. Real coffee. They're going north. They said not to.
+
+ -> Keep an eye on them till morning  needs {"minWatch":1}
+   * w1  morale  -1, tired random
+     (One figure on the ridge with an arm raised, hour after hour.)
+     (WITH OTHERS)
+       @random|you They never moved. All night. One of them never even put their arm down.
+     (ALONE)
+       @you They never moved. All night. They never even put their arm down.

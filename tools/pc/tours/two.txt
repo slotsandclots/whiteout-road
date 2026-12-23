@@ -1,0 +1,12 @@
+3 state
+5 go gate
+20 shot two_1
+20.5 state
+22 opening iceroad x
+30 state
+32 choose continue
+40 state
+42 go night
+50 shot two_2
+50.5 state
+51 quit

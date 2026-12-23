@@ -44,7 +44,7 @@ int32 UWRVoiceCommandlet::Main(const FString& Params)
 	};
 
 	TArray<FString> Places;
-	for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); }
+	for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); for (const FWRJ& X : N[TEXT("places")].Arr) { Places.Add(X[TEXT("name")].S()); } }
 	WRLines::SetPlaces(Places);
 	int64 Readouts = 0;
 
@@ -76,12 +76,14 @@ int32 UWRVoiceCommandlet::Main(const FString& Params)
 	// the wreck first, so its lines keep their place in the list; each opening knows only its own people, as the game does
 	for (const FString& OpeningId : Data->OpeningIds)
 	{
-		const TMap<FString, FString> Names = NamesOf(Data->Crews.FindChecked(OpeningId));
+		const TMap<FString, FString> Crew = NamesOf(Data->Crews.FindChecked(OpeningId));
 		for (int32 i = 1; i <= Runs; ++i)
 		{
 			const uint32 Seed = (uint32)i * 7919u;
 			uint32 Policy = Seed ^ 0x9E3779B9u;
 			Game->NewRun(Data, Seed, OpeningId);
+			TMap<FString, FString> Names = Crew;
+			if (!Game->GetGuest().IsNull()) { Names.Add(Game->GetGuest()[TEXT("short")].S().ToLower(), Game->GetGuest()[TEXT("id")].S()); }
 			for (int32 Guard = 0; Guard < 500; ++Guard)
 			{
 				const FWRScreen& S = Game->GetScreen();

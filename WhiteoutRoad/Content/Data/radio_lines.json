@@ -4,6 +4,7 @@
   "scenes": {
     "wreck_talk": {
       "note": "What the survivors say in the wreck opening. There is no narrator. 'when' says where a line belongs: its place follows the picture, so 'start' only spaces the files and the game must not use it.",
+      "talkDb": -3,
       "length": 115,
       "lines": [
         {"id": "talk_toby_like_this", "label": "Toby", "who": "toby", "start": 0, "pauseAfter": 0, "text": "Is it always like this up here?", "voice": "am_michael", "pace": 0.88, "fx": "dry", "when": "aisle shot, 1 s in"},
@@ -19,7 +20,7 @@
         {"id": "talk_dale_what", "label": "Dale", "who": "dale", "start": 50, "pauseAfter": 0, "text": "Do not stop for what?", "voice": "am_adam", "pace": 1.0, "fx": "dry", "when": "0.7 s after the radio's wreck_2 breaks off; he has stopped and looked back"},
         {"id": "talk_vivian_case", "label": "Vivian", "who": "vivian", "start": 55, "pauseAfter": 0, "text": "I have it. Nobody touches the case.", "voice": "bf_isabella", "pace": 0.98, "fx": "dry", "when": "as she comes out with the case and somebody reaches to help"},
         {"id": "talk_mara_count", "label": "Mara", "who": "mara", "start": 60, "pauseAfter": 0, "text": "Three... Four... Five.", "voice": "af_sarah", "pace": 1.1, "gap": 0.7, "fx": "dry", "when": "0.6 s after the radio's wreck_3 asks for the count; she counts the people outside"},
-        {"id": "talk_mara_forty_one", "label": "Mara", "who": "mara", "start": 65, "pauseAfter": 0, "text": "There were forty-one of us.", "voice": "af_sarah", "pace": 0.94, "fx": "dry", "when": "1.5 s after mara_count, looking at the bus; leave 2 s of quiet after it"},
+        {"id": "talk_mara_forty_one", "label": "Mara", "who": "mara", "start": 65, "pauseAfter": 0, "text": "There were eleven of us.", "voice": "af_sarah", "pace": 0.94, "fx": "dry", "when": "1.5 s after mara_count, looking at the bus; leave 2 s of quiet after it"},
         {"id": "talk_toby_take_hand", "label": "Toby", "who": "toby", "start": 70, "pauseAfter": 0, "text": "Here. Take my hand.", "voice": "am_michael", "pace": 0.88, "fx": "dry", "when": "as Irene comes out"},
         {"id": "talk_irene_driver", "label": "Irene", "who": "irene", "start": 75, "pauseAfter": 0, "text": "I'm all right. Where's the driver?", "voice": "bf_emma", "pace": 1.1, "fx": "dry", "when": "as she gets up"},
         {"id": "talk_dale_wheel", "label": "Dale", "who": "dale", "start": 80, "pauseAfter": 0, "text": "Behind the wheel. Leave him there.", "voice": "am_adam", "pace": 1.0, "fx": "dry", "when": "0.8 s after irene_driver"},

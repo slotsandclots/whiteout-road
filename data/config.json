@@ -132,6 +132,156 @@
     "limpAt": 1,
     "limpFuel": 1
   },
+  "alike": [
+    {
+      "id": "head counts",
+      "most": 3,
+      "events": ["s_buses", "s_table", "s_digger", "n_otherfire", "r_diner", "n_meeting", "s_host", "r_walker", "r_kid", "g_emil"]
+    },
+    {
+      "id": "reading what strangers wrote",
+      "most": 1,
+      "events": ["s_keys", "s_pins", "s_mail"]
+    },
+    {
+      "id": "a ride for somebody",
+      "most": 1,
+      "events": ["r_hitch", "g_priya", "g_gus", "g_holt", "g_lucille", "g_sam", "g_agnes", "g_joss", "g_tove", "g_emil"]
+    }
+  ],
+  "guest": {
+    "weight": 8,
+    "over": 0.25,
+    "people": [
+      {"id": "priya", "from": "avalanche", "ledgerLeft": "Left on the road, day {day}. Last seen probing the snow."},
+      {"id": "gus", "from": "avalanche", "ledgerLeft": "Left at a snowcat, day {day}. In wet clothes.", "recalls": ["@gus The knocking. Three, then a rest, then three.", "@you Who was knocking?", "@gus I was. Then I stopped, and it went on."]},
+      {"id": "holt", "from": "checkpoint", "ledgerLeft": "Left at a barrier, day {day}."},
+      {"id": "lucille", "from": "checkpoint", "ledgerLeft": "Left with eleven empty cars, day {day}."},
+      {"id": "sam", "from": "hospital", "ledgerLeft": "Left in a van, day {day}. Due on dialysis."},
+      {"id": "agnes", "from": "hospital", "ledgerLeft": "Left at a bus stop, day {day}."},
+      {"id": "joss", "from": "iceroad", "ledgerLeft": "Left on the road, day {day}. Alone.", "recalls": ["@joss The water. Then the ice, and I'm lying on it. There's a bit missing in the middle.", "@you What bit?", "@joss If I knew that, it wouldn't be missing."]},
+      {"id": "tove", "from": "iceroad", "ledgerLeft": "Left at her truck, day {day}."},
+      {"id": "emil", "from": "funeral", "ledgerLeft": "Left at a chapel, day {day}."}
+    ]
+  },
+  "side": {
+    "perDay": 1,
+    "fuel": 1,
+    "light": -15
+  },
+  "clock": {
+    "on": 1,
+    "hours": 64,
+    "drive": 2,
+    "last": 2,
+    "weather": {
+      "storm": 1,
+      "whiteout": 2
+    },
+    "look": 1,
+    "inside": 2,
+    "side": 2,
+    "night": 12,
+    "alarm": 4,
+    "alarmMorale": 2,
+    "push": {
+      "hours": 2,
+      "car": 1
+    },
+    "ice": [
+      {
+        "under": 1000,
+        "text": [
+          "@harbor_radio Port Ansel harbor. There's ice on the pilings this morning. The ferry's still running."
+        ]
+      },
+      {
+        "under": 50,
+        "text": [
+          "@harbor_radio Port Ansel harbor. The ice is out to the first buoy. She's keeping a lane open."
+        ]
+      },
+      {
+        "under": 28,
+        "text": [
+          "@harbor_radio Port Ansel harbor. The lane's closing up behind her now. If you're coming, come."
+        ]
+      }
+    ]
+  },
+  "unknown": {
+    "on": 1,
+    "heard": ["s_phone", "s_bell", "s_vet", "s_machines"],
+    "blind": [
+      "@other|you Slow down. There's something right beside us.",
+      "@you I can't see it. The wind's just gone quiet on that side."
+    ],
+    "camps": [
+      "car",
+      "car_heater",
+      "fire"
+    ],
+    "roads": {
+      "highway": "Stay on the highway",
+      "town": "Take the road into town",
+      "backroads": "Take the back road",
+      "cabin": "Take the road up into the trees"
+    },
+    "north": " (the north fork)",
+    "south": " (the south fork)",
+    "glimpse": {
+      "highway": [
+        "@other|you There's something at the side of the road.",
+        "@you It's too square to be snow."
+      ],
+      "town": [
+        "@other|you Roofs. There's one light on.",
+        "@you Only one."
+      ],
+      "backroads": [
+        "@other|you Something's standing in that field.",
+        "@you It hasn't moved."
+      ],
+      "cabin": [
+        "@other|you There's a roof, back in the trees.",
+        "@you I can't see a light."
+      ]
+    }
+  },
+  "fresh": {
+    "after": [
+      0.08,
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ],
+    "never": 1.5,
+    "core": [
+      "n_headlights",
+      "n_wolves"
+    ],
+    "coreAtLeast": 0.6,
+    "leadBoost": 1.5,
+    "leads": {
+      "s_market": ["everybody_answers"],
+      "s_host": ["everybody_answers"],
+      "r_flare": ["everybody_answers"],
+      "n_strangers": ["everybody_answers"],
+      "s_ambulance": ["everybody_answers"],
+      "s_cashier": ["everybody_answers"],
+      "s_vet": ["everybody_answers"],
+      "s_digger": ["everybody_answers"],
+      "s_hunter": ["everybody_answers"],
+      "s_ham": ["everybody_answers"],
+      "s_bell": ["everybody_answers"],
+      "s_ring": ["everybody_answers"],
+      "s_under": ["everybody_answers"],
+      "n_red_bag": ["mr_pell", "the_names", "everybody_answers"],
+      "n_meeting": ["all_home", "everybody_answers"],
+      "r_diner": ["the_lamplight"]
+    }
+  },
   "weather": [
     {
       "id": "clear",
@@ -429,6 +579,26 @@
       "label": "Roadside"
     },
     {
+      "id": "diner",
+      "label": "Diner"
+    },
+    {
+      "id": "gas_stop",
+      "label": "Gas station"
+    },
+    {
+      "id": "narrows",
+      "label": "The last bridge"
+    },
+    {
+      "id": "church_hall",
+      "label": "Church hall"
+    },
+    {
+      "id": "back_room",
+      "label": "Room with a stove"
+    },
+    {
       "id": "town_street",
       "label": "Town street"
     },
@@ -560,13 +730,45 @@
       "@you I'm awake! That's the shoulder. I shut my eyes for one second. Something's bent underneath."
     ],
     "lastLeg": [
-      "@you This is the last stretch. {goal} is two hours away."
+      "@you This is the last stretch. After this, it's {goal}."
     ],
     "lastLegFuel": "# Fuel: {fuel}. The last leg takes {cost}.",
     "whoGoes": "# Who goes in? Send up to two. Their skills open options. Their flaws come along too.",
+    "beforeDark": [
+      {"if": {"dayMax": 1}, "text": [
+        "@us There's a little light left. We could look at one more place.",
+        "@other I'd sooner stop while we can still see each other.",
+        "@alone There's a little light left. I could look at one more place."
+      ]},
+      {"if": {"dayMin": 2, "dayMax": 2}, "text": [
+        "@other It gets dark earlier than it did yesterday. That's not me, is it?",
+        "@us No. So we go in somewhere now, or we don't go in.",
+        "@alone It's getting dark earlier than it did yesterday. In somewhere now, or not at all."
+      ]},
+      {"if": {"dayMin": 3}, "text": [
+        "@us This is the last light we get before the harbor.",
+        "@other Then let's be quick, or let's be asleep.",
+        "@alone This is the last light I get before the harbor."
+      ]},
+      "# Fuel: {fuel}. Whoever goes in will be worn out tonight."
+    ],
     "nobodyGoes": [
       "@us Nobody's going in. Lock the doors. We'll watch it from here until the light goes.",
       "@alone I'm not going in. I'll lock the doors and watch it until the light goes."
+    ],
+    "hours": "# {hours} hours until the harbor freezes. Driving and sleeping will take {need} of them.",
+    "hoursShort": "# {hours} hours until the harbor freezes. Driving and sleeping alone will take {need}.",
+    "hoursLate": "# By your count, the harbor is already frozen.",
+    "lastLegHours": "# {hours} hours until the harbor freezes. The last leg takes {need}.",
+    "whereSleepRoad": "# The side of the road, a few miles on. The light is going. Where do you sleep?",
+    "alarmSet": [
+      "@us I've set the alarm. We'll be driving before it's light.",
+      "@alone I've set the alarm. I'll be driving before it's light."
+    ],
+    "drivenPast": [
+      "@us Keep going. Don't slow down.",
+      "@other I was only looking.",
+      "@alone Keep going. Don't slow down. Don't look at it."
     ],
     "whereSleep": "# {place}. The light is going. Where do you sleep?",
     "frailSick": [
@@ -581,7 +783,7 @@
     "seatsLeft": "# Seats left: {n}. {waiting}: {names}.",
     "seatsLeftLast": "# Seats left: {n}. Nobody else is waiting.",
     "lastLegEmpty": [
-      "@you That's the last of the food gone. It doesn't matter. {goal} is two hours away."
+      "@you That's the last of the food gone. It doesn't matter. The next stop's {goal}."
     ],
     "fedLessMore": [
       "@actor So some of us eat, and the rest of us watch. All right."
@@ -630,8 +832,35 @@
     "marshal": "Marshal",
     "passenger": "Passenger",
     "harbour": "Loudspeaker",
+    "harbor_radio": "Harbor radio",
     "radio": "Radio",
-    "stranger_woman": "Woman"
+    "stranger_woman": "Woman",
+    "waitress": "Waitress",
+    "regular": "Man in the diner",
+    "kid": "Kid",
+    "clerk": "Town clerk",
+    "townsman": "Man in the hall",
+    "townswoman": "Woman in the hall",
+    "paramedic": "Paramedic",
+    "cashier": "Cashier",
+    "operator": "Operator",
+    "prisoner": "Man in the cell",
+    "vet": "Vet",
+    "digger": "Man with the shovel",
+    "cellar": "Woman in the cellar",
+    "hunter": "Hunter",
+    "ham": "Woman at the radio",
+    "plowman": "Plow driver",
+    "hitcher": "Hitchhiker",
+    "sawyer": "Man with the saw",
+    "pawn": "Pawnbroker",
+    "ringer": "Man at the bell",
+    "tractor": "Woman on the tractor",
+    "dogman": "Man with a leash",
+    "husband": "Young man",
+    "wife": "Woman in the truck",
+    "roofer": "Voice on the roof",
+    "sleeper": "Voice behind the door"
   },
   "over": {
     "chance": 0.5,
@@ -830,6 +1059,7 @@
       },
       {
         "id": "count",
+        "knew": true,
         "group": "count",
         "text": [
           "@actor How many are we now?",
@@ -1024,6 +1254,7 @@
       },
       {
         "id": "own_tove",
+        "knew": true,
         "group": "story",
         "only": [
           "tove"

@@ -63,17 +63,40 @@ one person in the car is "one over", picked after boarding. The game never says 
 - **A person and a one over always say the same words** when asked, put out, holding the bridge or named at the gate. Only the last rows of the ledger on the last page tell the truth ("Found at the bus, the first night."; "It really was Conrad." for a real person you put out or named; "The count: There was never one too many."). Keep this rule when you change any of these lines.
 - The one you left who comes back can be one over too (40%; 70% if you put them out yourself), but not on the night you put them out. One who is over gets something wrong on the way in 75% of the time (`returnedOdd`), a person as often as they slip at camp. Turn one away and the last page says what it was.
 - **The dead of one morning**: the first is a scene, any others are a few words (`lines.alsoDead`).
-- Not built: the rare ending with the list of names.
+
+## Endings you earn
+
+Seven endings come from something the player did. Words, conditions, last pictures (`see`) and last-page lines are all in `ending.json`; to drop one, remove its entry and the choice that leads to it.
+
+| Ending | How | Where in the data |
+|---|---|---|
+| `save_a_seat` | one over is aboard, trusts you (1 or more), you took them aside once and kept them, and you say "All of us." Survives. The words are the same as those of a real person you doubted, who only adds "Got it." | `bad`, condition `overKept` |
+| `everybody_answers` | three helped people can still come (`ending.json`, `helpers`), you put nobody out, and you say "Ask them." With one over aboard it leads to `one_over` instead. Survives | `arrival.gate.more`, `bad` |
+| `everyone_but_you` | you put out or named two people, taken back or not, and nobody aboard has trust above -1 | `arrival.refused`, `fail` |
+| `all_home` | you answered to Thomas Ware yourself, and say "That's right." at the gate | `arrival.gate.first`, `fail` |
+| `mr_pell` | you gave up the man with the red bag, and take the pen | `arrival.gate.first`, `fail` |
+| `the_lamplight` | "Take your coat off" at the diner, offered when you are alone or morale is 2 or less | `r_diner`, `fail` |
+| `the_names` | you have the list (the red bag, or the vestry in the Funeral), and stay to read it | `arrival.gate.more`, `fail` |
+
+- **The gate** asks `gate.first` in order, each only if its `if` holds, then the count with the choices of `gate.more` that are open. A player who is alone meets the gate only when one of these is open.
+- **`helpers`** in `ending.json`: everybody the player can help, with the flag that says so, their name in the ledger (and `lost`, if somebody else is written down when the bridge takes them), their own name and what they say at the harbor. When they answer they leave the ledger, and their mark closes with `helpersCame`. Add a helper with a `mark` of the same id, and take the flag away with `unflag` if they can no longer come.
+- **`why`** on an ending adds a row to "What it came to" when no mark explains it. **`ferry`** gives the people who got on without you a line.
+- **Order after the gate:** `what_you_ate`, `save_a_seat`, `everybody_answers`, `one_over`, `one_short`. `everyone_but_you` comes before all of them unless you ate.
+- Conditions: `putOutMin/Max`, `helpedMin`, `overKept`, `aloneOrMorale` (alone, or morale at most this). Ops: `unflag { flag? }` (without a flag: the mark the event answers), `fate { ending, line }` (your last line if the run ends that way). Tokens that become lines: `{answers}` (the helpers who can come, then everybody aboard, say their names), `{roll}` (everybody in the ledger who has a name, silent).
+- How often: `everybody_answers` about 1% for careful players, 1 to 3% for kind ones, 4 to 5% for a test player who takes every chance to help. A player who aims for it gets `save_a_seat` in about 3% and `everyone_but_you` in about 7%. The others are rare unless chosen.
+- `save_a_seat` is titled "Port Ansel" like an ordinary arrival, so the title does not give away who is one over.
 
 Paying attention is worth it: a player who never notices the slips takes a one over aboard about twice as often, and one who put somebody out every night did worst (measured before the softening).
 
 ## Data
 
 - `mark { id, text }`: writes a line on the road behind you and sets the flag `id`. `came { text, id? }`: closes it (without `id`: the mark this event answers). The last page lists only the marks that led to something.
-- `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `putOut { who, line }`: sent out into the snow. `stay`: you hold the bridge. `next { event }`: another event follows at once. `offLedger { name }`: takes a name off the ledger.
-- Event `answers: [{ mark, flags?, text?, met? }]`: the newest unanswered mark in the list decides the extra paragraph and flags; `met` is that person's name in the ledger (`{met}`), `friend` what is said of them at the bridge (`{stays}`, `{ride}`, `{cross}`, `{lost}`, `{lostName}`). `ledger` adds to a person's entry if they already have one. `meets: "left"`: picks somebody left behind.
+- `gone { who, line }`: leaves the car alive, on the ledger. `join { who }`: gets in, off the ledger, trust -1. `putOut { who, line }`: sent out into the snow. `stay`: you hold the bridge. `lost { who }`: somebody left behind is found dead and cannot come back (add a `ledger` line yourself). `next { event }`: another event follows at once. `offLedger { name }`: takes a name off the ledger.
+- `guest: true` on an entry of `answers`: only if the one who comes is the person met on the road this run. Conditions `left`, `notLeft`: it is (not) this person who has come. `knew` on a sign: not on the day they got in (nor any sign with `slept`).
+- `chance` on an entry of `answers`: this person only turns up so often (0.5: half the time); otherwise the next older mark is tried. Condition `noItem`: you do not have this item.
+- Event `answers: [{ mark, flags?, text?, met? }]`: the newest unanswered mark in the list decides the extra paragraph and flags; `met` is that person's name in the ledger (`{met}`), `friend` what is said of them at the bridge (`{stays}`, `{ride}`, `{cross}`, `{lost}`, `{lostName}`). `ledger` adds to a person's entry if they already have one. `meets: "left"`: picks somebody left behind, and they are here. `hears: "left"`: picks somebody left behind who only speaks (`{left}`, `@left`), from wherever they are; if anybody turns up later it is that person. Whether they are still themselves is drawn once, the first time you hear or meet them. `weightIfFlag: [flag, weight]`: the weight once that flag is set.
 - An outcome may have its own `actor`. A choice's `actor` is now also used in its label, and may have a `hint`. `{random}` and `{other}` are never the actor.
-- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `actorChild` (under 18), `asleepBeside` (somebody other than this selector is asleep), `dayMin/Max`, `otherFlag`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `leftOdd` (who came back got something wrong), `actorOver`, `overAboard`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
+- Conditions: `actorBondMin/Max`, `anyBondMin/Max`, `noBondMin`, `resMax` (at most this much left), `actorAwake`, `actorChild` (under 18), `asleepBeside` (somebody other than this selector is asleep), `dayMin/Max`, `otherFlag`, `carMin/Max`, `freeSeat`, `leftBehind`, `leftClash`, `leftRefuses` (it is the one outside who says no), `leftOdd` (who came back got something wrong), `actorOver`, `overAboard`, `secret`. Selectors: `secret`, `left`, `clash`, `others` (everyone but the actor). Tokens: `{left}`, `{find}`, `{truth}`, `{expose}`, `{met}`, `{leftName}`, `{clash}`.
 - Companion: `secret { find, truth, expose, kept, told }`, `stayed` (their line if you stay at the bridge), `noReturn: true` (cannot find you again). `ending.json`: `road`, `stayed`. `config.json`: `rations.warn` (`too`: what the second, third and later person says), `rules.because`, `rules.trust`, `rules.mutinyWarning`.
 
 `node reference/impact.js 2000 all` compares play styles. `node reference/impact.js 40 wreck 100` replays runs from each choice and counts the ones that move somebody's odds.
@@ -101,12 +124,33 @@ One marked line is one recording, named after its words without the mark. The le
 - Done: all the rules in `WRGame`; `Because` and `Road` in `WRScreen.h`; the small line above the text and the last page in `SWRHud`; the harbour
   without you when you stay (`WRDirector`). The small line and the last page are read, not spoken.
 - `WRProfile` needs nothing: the result text is in `unlocks.json`, and staying at the bridge does not count as arriving.
-- To do, in `WRDirector`: at camp, the person who trusts you least stands furthest away. One new set, the drawbridge; until then the Narrows plays at the roadside.
+- To do, in `WRDirector`: at camp, the person who trusts you least stands furthest away.
+- The Narrows has its own place (`narrows` in `scenes.json`) and an acted scene for every outcome, in `WRBridge.inl`: see `docs/moments.md`, "The last bridge". Not built or seen in Unreal yet.
 - **Blood at the Narrows.** Only two scenes in the whole game are gory: Walt at the wheel after the crash, and one death here (agreed with Noble on Dec 22 2026). It is
-  `x_narrows`/`together`, the outcome where somebody comes back to the edge to catch you. The staging below is a suggestion Noble has not seen:
-  the edge of the rising deck catches them in one short, clear shot, then we stay on the faces in the car.
+  `x_narrows`/`together`, the outcome where somebody comes back to the edge to catch you. Staged like this; Noble has not seen it:
+  they pull you in onto your knees and are still leaning out over the gap, your hand in theirs, when the edge of the rising deck comes up under them. One short, clear shot (about a second, half a second of it after the blow), then we stay on the faces in the car.
   - If it is Toby, or anybody under 18, nothing is shown: only the empty glove. The words already differ (`actorChild`).
   - One over is hurt exactly like a person. Blood never tells who was real.
   - Every other death at the bridge stays implied.
-- Scenes worth staging, in order: the Narrows (friend, grudge, somebody stays, you stay, the jump), the one you left, a person stepping in front of you in a raid.
+- Scenes worth staging, in order: the one you left, a person stepping in front of you in a raid.
 - Voices: the lists are up to date; the new lines still have to be made with `GenerateVoices.bat`.
+
+## Hours until the harbor freezes
+
+`config.json` `clock`. A run starts with `hours`; every road (`drive`, plus one for each gas of the leg, plus `weather`), stop (`look`, then `inside` if anybody goes in), second stop (`side`) and night takes some. The road and the camp say how many are left and how many the driving and the nights will take; the rest is what stops can cost. The top bar always shows them: amber under 4 to spare, red when it is not enough.
+
+- **The alarm** at camp saves `alarm` hours, costs `alarmMorale`, and everybody is worn out the next day.
+- **Flat out**: only on the last leg, and only when you are too late. Saves `push.hours`, costs `push.car` condition, just before the bridge.
+- **Too late** at the harbor is the ending `too_late` ("Solid"), before the Narrows.
+- An event can take time too: the effect `hours`. If somebody says how long it took, use it.
+- `ice`: the harbor on the radio, each report once, when fewer than `under` hours are left.
+
+## Stops you see before you know what they are
+
+`config.json` `unknown`. The road is chosen by its kind (`roads`), with the hint of the place only if you have the radio; the map shows "?" until you have been there. On arrival the car is still moving (`Something ahead`), the stop event is already drawn, and its `glimpse` says what can be made out. **Every stop event needs a `glimpse`**: two short lines, `@other|you` and `@you`, about a shape, a light or a sound, never what it is, and nothing that a place's own line on the next screen denies. In a whiteout nothing is seen: `blind` is said instead, except for the sounds in `heard`. A second stop has a `shape` in `map.json` for its button. Whoever drives on sleeps at the side of the road: no building, no cabin (`camps`).
+
+Both are switched off in the debug menu (F8, Rules) or with `on: 0`; then the game is as it was, with the same random numbers.
+
+## How long it takes from a choice to the next
+
+`node reference/pace.js` adds up the acted scenes and the spoken words, which run together (docs/moments.md, "Words over the scene"), and lists the slowest; `node reference/pace.js 600 15 silent` shows how it was with the words after the scene (15% over 30 seconds, now 8%). The lengths of the scenes are in `tools/check/scene_lengths.json`, measured in the preview tool on Dec 22 2026: measure again after changing a scene.

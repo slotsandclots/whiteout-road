@@ -1,0 +1,15 @@
+3 event r_standing
+4.2 shot tkb_1
+9 shot tkb_2
+15 skip
+19 shot tkb_3
+19.5 state
+69 shot tkb_4
+70 event r_walker
+71.2 shot tkb_5
+74 shot tkb_6
+78 shot tkb_7
+84 skip
+88 shot tkb_8
+88.5 state
+89 quit

@@ -1,0 +1,12 @@
+3 go night
+8 shot tka_1
+8.5 state
+9 event n_voice
+10.2 shot tka_2
+15 shot tka_3
+21 skip
+25 shot tka_4
+25.5 state
+75 shot tka_5
+77 state
+78 quit

@@ -5,6 +5,7 @@
 | `generate_voices.js` | Makes the voice files. Run it through `GenerateVoices.bat` in the project root. |
 | `voice_lines.js` | Lists every line the game can say, and who says it. Run it through `VoiceLines.bat`. |
 | `lexicon-extra.txt` | How to say the game's own words (Greywater, Pinegate, "Mara's"...). Add a line when the generator reports a word it cannot say. |
+| `sound/` | Makes the storm, the engines, the crash and the music. See `sound/README.md`. |
 | `tts/` | The offline voice tool and its model. **Not in the repository** (about 230 MB). See below to put it back. |
 
 ## Putting the voice tool back (only needed to make new voice files)

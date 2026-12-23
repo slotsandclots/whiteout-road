@@ -92,7 +92,8 @@ void AWRDirector::SetDaylight(float Light, bool bWalkLook)
 	}
 	const float L = FMath::Clamp(Light, 0.f, 1.f);
 	Moon->SetIntensity(FMath::Lerp(0.08f, 1.5f, L) * (bSiteReal ? 0.57f : 1.f)); // the realistic look is filmed with a wider lens opening
-	Fog->SetFogInscatteringColor(FMath::Lerp(FLinearColor(0.006f, 0.009f, 0.02f), FLinearColor(0.07f, 0.085f, 0.13f), L));
+	WalkHaze = FMath::Lerp(FLinearColor(0.006f, 0.009f, 0.02f), FLinearColor(0.07f, 0.085f, 0.13f), L);
+	Fog->SetFogInscatteringColor(WalkHaze);
 }
 
 // ------------------------------------------------------------------ the four kinds of place
@@ -101,6 +102,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 {
 	WalkBlocks.Reset();
 	WalkTops.Reset();
+	WalkDry.Reset();
 	WalkPoints.Reset();
 	bCaptureParts = true;
 
@@ -158,6 +160,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 	{
 		const float T = 24.f;
 		Rooms.Add({ CX, CY, W, D, Door });
+		WalkDry.Add(FBox::BuildAABB(SiteOrigin() + V(CX, CY, H * 0.5f), FVector(W * 0.5f, D * 0.5f, H * 0.5f)));
 		for (int32 Side = -1; Side <= 1; Side += 2)
 		{
 			const float Y = CY + Side * D * 0.5f;
@@ -207,7 +210,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		const float W = bAlongX ? 430.f : 180.f, D = bAlongX ? 180.f : 430.f;
 		if (bNew)
 		{
-			static const TCHAR* Left[] = { TEXT("left"), TEXT("suv"), TEXT("snowcat"), TEXT("sedan") };
+			static const TCHAR* Left[] = { TEXT("left"), TEXT("suv"), TEXT("estate"), TEXT("sedan") };
 			if (USceneComponent* Car = AddRealVehicle(G, Left[WalkBlocks.Num() % 4], V(X, Y), FRotator(0, (bAlongX ? 2.f : 91.f) + (WalkBlocks.Num() % 2 ? 180.f : 0.f), 0)))
 			{
 				AddSnowed(Car, FVector(-45, 0, 172), FVector(230, 142, 16));
@@ -335,7 +338,7 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		// a farm off the back roads: barn, farmhouse, a tractor in the yard
 		Room(1000, 700, 1200, 900, 450, 0, FLinearColor(0.3f, 0.07f, 0.05f), 320.f);
 		Room(600, -1000, 900, 700, 300, 3, FLinearColor(0.5f, 0.5f, 0.46f));
-		if (!Big(TEXT("snowcat"), -160, 500, 530, 190, 185, 180.f)) { Blk(-200, 500, 300, 180, 200, FLinearColor(0.1f, 0.3f, 0.12f)); }
+		if (!Big(TEXT("snowcat"), -160, 500, 600, 330, 240, 180.f)) { Blk(-200, 500, 300, 180, 200, FLinearColor(0.1f, 0.3f, 0.12f)); }
 		Blk(-700, -500, 150, 150, 120, FLinearColor(0.6f, 0.5f, 0.2f));
 		Blk(-520, -570, 150, 150, 120, FLinearColor(0.6f, 0.5f, 0.2f));
 		Blk(200, -200, 250, 80, 60, WkMetal);

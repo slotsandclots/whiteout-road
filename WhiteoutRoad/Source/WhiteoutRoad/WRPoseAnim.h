@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimInstanceProxy.h"
+#include "WRCabin.h"
 class UAnimSequence;
 struct FWRJ;
 #include "WRPoseAnim.generated.h"
@@ -32,6 +33,8 @@ struct FWRPoseProxy : public FAnimInstanceProxy
 	/** Where the wrists go to hold the wheel, in the space of the body. */
 	FVector WheelL = FVector::ZeroVector, WheelR = FVector::ZeroVector;
 	bool bWheel = false;
+	/** Talking, listening and riding along in a car (WRCabin.h). */
+	FWRSeatAct Act;
 };
 
 UCLASS(Transient, NotBlueprintable)
@@ -47,10 +50,11 @@ class UWRSitAnim : public UAnimInstance
 {
 	GENERATED_BODY()
 public:
-	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; }
+	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; P.Act = FWRSeatAct(); }
 	void Rest(bool bAsleep, bool bAtOnce) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.SleepTo = bAsleep ? 1.f : 0.f; if (bAtOnce) { P.Sleep = P.SleepTo; } }
 	void Hang(float Lean, float Duck) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Lean = Lean; P.Duck = Duck; }
 	void LookAt(float Yaw, float Nod) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.LookYaw = Yaw; P.Nod = Nod; }
+	void Live(const FWRSeatAct& Seat) { GetProxyOnGameThread<FWRPoseProxy>().Act = Seat; }
 	void Act(float Steer, float Flail) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Steer = Steer; P.Flail = Flail; }
 	void HoldWheel(const FVector& L, const FVector& R) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.WheelL = L; P.WheelR = R; P.bWheel = true; }
 protected:
@@ -82,6 +86,15 @@ struct FWRFaceProxy : public FAnimInstanceProxy
 	virtual bool Evaluate(FPoseContext& Output) override;
 	const UAnimSequence* Mood = nullptr;
 	float Now = 0.f, EyeYaw = 0.f, EyePitch = 0.f;
+	/** How large the head is on this body: a child's head is nearly as large as a grown person's. */
+	float HeadSize = 1.f;
+	/** How much of a mood and of speech reaches the face. The clips were acted by grown-ups; on a small face the same movement is a grimace. */
+	float Feel = 1.f;
+	int32 HeadBone = INDEX_NONE;
+	bool bHeld = false;
+	/** The eyes are led all the time, straight ahead too, and close when they are told to. */
+	bool bLive = false;
+	float Blink = 0.f;
 	FWRMouth Mouth;
 	TArray<int32> BodyBone, BodyParent;
 	TArray<FTransform> BodyPose;
@@ -94,9 +107,15 @@ class UWRFaceAnim : public UAnimInstance
 	GENERATED_BODY()
 public:
 	void Setup(UAnimSequence* InMood, float Phase) { Mood = InMood; FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); P.Mood = InMood; P.Now = Phase; }
+	/** Another mood at once, so on a cut or in the dark. Held: the face stays as it is, and nothing in it moves any more. */
+	void Wear(UAnimSequence* InMood, bool bHeld) { FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); if (InMood) { Mood = InMood; P.Mood = InMood; } P.bHeld = bHeld; }
+	void SizeHead(float Size) { GetProxyOnGameThread<FWRFaceProxy>().HeadSize = Size; }
+	void SoftenFace(float Share) { GetProxyOnGameThread<FWRFaceProxy>().Feel = Share; }
 	void Speak(const FWRMouth& M) { GetProxyOnGameThread<FWRFaceProxy>().Mouth = M; }
 	/** Degrees, to the person's right and up. */
 	void LookWithEyes(float Yaw, float Pitch) { FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); P.EyeYaw = Yaw; P.EyePitch = Pitch; }
+	/** The same, and blinking, for as long as somebody sits in a car. Off: the face looks after itself again. */
+	void Live(bool bOn, float Yaw, float Pitch, float Blink) { FWRFaceProxy& P = GetProxyOnGameThread<FWRFaceProxy>(); P.bLive = bOn; P.EyeYaw = Yaw; P.EyePitch = Pitch; P.Blink = Blink; }
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FWRFaceProxy(this); }
 	UPROPERTY() TObjectPtr<UAnimSequence> Mood;

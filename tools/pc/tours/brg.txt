@@ -1,0 +1,63 @@
+3.0 opening wreck now
+5.0 car minivan
+5.2 join mara
+5.4 join dale
+8.0 event x_narrows
+10.0 shot brg_1
+12.5 shot brg_2
+15.0 shot brg_3
+17.5 shot brg_4
+20.0 shot brg_5
+22.5 shot brg_6
+25.0 shot brg_7
+27.5 shot brg_8
+30.0 shot brg_9
+32.5 shot brg_10
+35.0 shot brg_11
+37.5 shot brg_12
+41.0 skip
+44.0 state
+44.2 shot brg_13
+44.5 choose jump
+46.5 shot brg_14
+48.5 shot brg_15
+50.5 shot brg_16
+52.5 shot brg_17
+54.5 shot brg_18
+56.5 shot brg_19
+58.5 shot brg_20
+60.5 shot brg_21
+62.5 shot brg_22
+64.5 shot brg_23
+66.5 shot brg_24
+68.5 shot brg_25
+70.5 shot brg_26
+72.5 shot brg_27
+76.0 skip
+77.0 state
+79.0 go night
+85.0 join mara
+85.2 join dale
+85.4 car snowplow
+86.0 event x_narrows
+89.0 skip
+92.0 state
+92.2 shot brg_28
+92.5 choose stay
+94.5 shot brg_29
+96.5 shot brg_30
+98.5 shot brg_31
+100.5 shot brg_32
+102.5 shot brg_33
+104.5 shot brg_34
+106.5 shot brg_35
+108.5 shot brg_36
+110.5 shot brg_37
+112.5 shot brg_38
+114.5 shot brg_39
+116.5 shot brg_40
+118.5 shot brg_41
+120.5 shot brg_42
+124.0 skip
+125.0 state
+127.0 quit

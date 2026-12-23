@@ -19,7 +19,7 @@ for (const [id, o] of Object.entries(data.openings)) {
   need(o, ['id', 'title', 'stage', 'cinematic', 'firstClick', 'survivors', 'carReveal', 'salvage', 'boarding', 'lastLook'], w);
   if (o.id !== id) errs.push(w + ': id does not match the file name');
   if (!ids('stages').includes(o.stage)) errs.push(`${w}: stage ${o.stage} is not in config.json`);
-  const crew = new Game(data, 1, id).D.companions; const crewIds = crew.map(c => c.id);
+  const crew = new Game(data, 1, id).D.crew; const crewIds = crew.map(c => c.id);
   const freed = [...o.salvage.options.map(x => x.frees), ...(o.dilemma ? o.dilemma.choices.flatMap(x => x.frees || []) : [])].filter(Boolean);
   if (crew.length < 5 || crew.length > 7) errs.push(`${w}: crew should be 5 to 7 people`);
   for (const c of crew) {
@@ -53,6 +53,14 @@ for (const [id, o] of Object.entries(data.openings)) {
   for (const x of o.salvage.options) { need(x, ['id', 'label', 'cost', 'text', 'fx'], `${w} salvage ${x.id}`); fxOk(x.fx, `${w} salvage ${x.id}`); }
   if (id !== 'wreck') { need(o.salvage, ['timeUp', 'intro', 'lurch', 'lurchAfter', 'actions'], w + ' salvage'); need(o.boarding, ['waiting'], w + ' boarding'); }
 }
+// config.json, fresh: real events, and endings that have a name
+{
+  const F = data.config.fresh;
+  for (const [id, to] of Object.entries(F.leads)) {
+    if (!data.events.some(e => e.id === id)) errs.push(`fresh.leads: there is no event ${id}`);
+    for (const x of to) if (!data.unlocks.results[x]) errs.push(`fresh.leads ${id}: there is no ending ${x}`);
+  }
+}
 // unlocks.json: every opening is there once, can be reached, and every way a run can end has a name
 {
   const { COUNTERS } = require('./profile.js'); const u = data.unlocks; const listed = u.openings.map(x => x.id);
@@ -78,6 +86,54 @@ for (const [id, o] of Object.entries(data.openings)) {
   for (const [id, s] of Object.entries(scenes)) {
     for (const x of [...(s.spots || []), ...(s.crowd || [])]) if (x.move && !known.has(x.move)) errs.push(`scenes ${id}: no movement "${x.move}" in ${files.join(', ')}`);
     if (s.then && !scenes[s.then]) errs.push(`scenes ${id}: "then" names ${s.then}, which is not there`);
+  }
+}
+// talk.json: every scene, every line that waits for a picture and every camera cut it names is there
+{
+  const fs = require('fs'), path = require('path'), read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
+  const t = read('data/talk.json'), cuts = read('tools/check/scene_lengths.json'), looks = read('data/crew_people.json').people, who = read('data/config.json').speakers, events = [...read('data/events.json'), ...read('data/events_more.json')];
+  for (const [k, list] of Object.entries(t.faces)) { if (!who[k]) errs.push(`talk faces: there is no speaker "${k}"`); for (const l of list) if (!looks[l]) errs.push(`talk faces ${k}: there is no look "${l}"`); }
+  for (const [key, marks] of Object.entries(t.scenes)) {
+    const [id, choice] = key.split('/'), ev = events.find(e => e.id === id), from = ev && (choice ? ev.choices.find(c => c.id === choice) : ev), most = Math.max(0, ...Object.keys(cuts).filter(k => k === key || (choice && k.startsWith(key + '/'))).map(k => cuts[k][3].length));
+    if (!from) { errs.push(`talk: there is no scene ${key}`); continue; }
+    const said = JSON.stringify(choice ? from.outcomes.map(o => o.text) : { ...from, choices: 0 });
+    for (const [words, cut] of marks) { if (!said.includes(JSON.stringify(words).slice(1, -1)) && !said.includes('"@' + words + ' ')) errs.push(`talk ${key}: nobody says "${words}"`); if (cut >= most) errs.push(`talk ${key}: the scene has no cut ${cut}`); }
+  }
+}
+// sound.json: every sound, event, choice and spoken line it names is there
+{
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8').replace(/^\uFEFF/, ''));
+  const s = read('data/sound.json'), sfx = 'WhiteoutRoad/Content/Audio/Sfx/', files = new Set(Object.keys(read(sfx + 'index.json'))), events = [...read('data/events.json'), ...read('data/events_more.json')], LOOPS = ['wind', 'bed', 'extra', 'music'];
+  for (const f of files) if (!fs.existsSync(path.join(root, sfx, f + '.wav'))) errs.push(`Sfx/index.json: ${f}.wav is missing`);
+  const sound = (n, w) => { if (n && !files.has(n)) errs.push(`sound ${w}: there is no sound "${n}"`); };
+  const loops = (o, w) => LOOPS.forEach(l => o[l] && sound(o[l].sound, w));
+  // the lines somebody who is alone never hears: those of a companion, and those that need one
+  const lines = (t, solo) => Array.isArray(t) ? t.flatMap(x => lines(x, solo)) : typeof t === 'string' ? (solo && /^@(us|other|random|other\|random) /.test(t) ? [] : [t]) : solo && t.if && t.if.minCompanions ? [] : lines(t.text, solo);
+  const heard = (c, texts, w) => {
+    if (c.on && !lines(texts).some(x => x.includes(c.on))) errs.push(`sound ${w}: nobody says "${c.on}"`);
+    if (c.alone && !lines(texts, true).some(x => x.includes(c.alone))) errs.push(`sound ${w}: nobody who is alone hears "${c.alone}"`);
+    if (c.on && !c.alone && !lines(texts, true).some(x => x.includes(c.on))) errs.push(`sound ${w}: "${c.on}" is not said when the player is alone; add "alone"`);
+  };
+  const cues = (list, texts, w) => (list || []).forEach(c => { sound(c.sound, w); if (c.loop && !LOOPS.includes(c.loop)) errs.push(`sound ${w}: unknown loop "${c.loop}"`); heard(c, texts, w); });
+  // names played by the code: a file, or made in the code itself
+  const src = path.join(root, 'WhiteoutRoad/Source/WhiteoutRoad'), code = fs.readdirSync(src).filter(f => /\.(cpp|inl)$/.test(f)).map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
+  const made = new Set([...code.matchAll(/Add\(TEXT\("([a-z_0-9]+)"\), B/g)].map(m => m[1]));
+  for (const m of code.matchAll(/(?:PlayOnce\(|\bSound\([^;"]*?, |SetLoop\([^;"]*?, )TEXT\("([a-z_0-9]+)"\)/g)) if (!made.has(m[1])) sound(m[1], 'in the code');
+  for (const [id, p] of Object.entries(s.places)) { loops(p, id); (p.singles || []).forEach(n => sound(n, id)); if (p.singles && !(p.every && p.every.length === 2)) errs.push(`sound ${id}: "singles" without "every"`); }
+  // the acted endings: each moment is called by the scene, and each call has its sounds
+  const scenes = fs.readFileSync(path.join(src, 'WREndings.inl'), 'utf8'), called = new Set([...scenes.matchAll(/\bCues\(\w+, TEXT\("(\w+)"\)/g)].map(m => m[1])), used = new Set();
+  for (const [id, marks] of Object.entries(s.endings || {})) {
+    if (!scenes.includes(`Result == TEXT("${id}")`)) errs.push(`sound: ${id} is not an acted ending`);
+    for (const [m, list] of Object.entries(marks)) { used.add(m); if (!called.has(m)) errs.push(`sound ${id}: no scene calls "${m}"`); cues(list, [], id + '/' + m); }
+  }
+  for (const m of called) if (!used.has(m)) errs.push(`sound: a scene calls "${m}", which has no sounds`);
+  for (const [id, e] of Object.entries(s.events)) {
+    const ev = events.find(x => x.id === id); if (!ev) { errs.push(`sound: there is no event ${id}`); continue; }
+    if (e.place && !s.places[e.place]) errs.push(`sound ${id}: there is no place ${e.place}`);
+    loops(e, id); cues(e.cues, ev.text, id);
+    if (e.quiet) { heard(e.quiet, ev.text, id + '/quiet'); const d = e.quiet.depth; if (d !== undefined && !(d >= 0 && d <= 1)) errs.push(`sound ${id}: "depth" goes from 0 to 1`); if (d !== 0 && !e.quiet.on) errs.push(`sound ${id}: the quiet has no line to begin on`); }
+    for (const [c, p] of Object.entries(e.after || {})) if (!s.places[p] || !ev.choices.some(x => x.id === c)) errs.push(`sound ${id}: "after" names ${c}/${p}, which is not there`);
+    for (const [c, list] of Object.entries(e.choices || {})) { const ch = ev.choices.find(x => x.id === c); if (!ch) errs.push(`sound ${id}: there is no choice ${c}`); else cues(list, ch.outcomes.map(o => o.text), id + '/' + c); }
   }
 }
 errs.forEach(e => console.log('  ' + e)); console.log(errs.length ? `${errs.length} problems` : 'openings OK'); process.exit(errs.length ? 1 : 0);

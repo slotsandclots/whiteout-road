@@ -131,7 +131,7 @@ function play(data, opening, seed, places, say, careful) {
     step(g, r, careful);
   }
 }
-const placesOf = data => data.map.nodes.map(n => n.name).sort((a, b) => b.length - a.length);
+const placesOf = data => [...data.map.nodes.flatMap(n => [n, ...(n.places || [])]), ...data.map.sides].map(n => n.name).sort((a, b) => b.length - a.length);
 
 // text a person reads or hears, as opposed to labels, buttons, hints and rule descriptions
 const SKIP = ['label', 'hint', 'desc', 'notes', 'role', 'name', 'id', 'short', 'stage', 'cine', 'unlock', 'take', 'leave', 'refuse', 'see', 'board', 'swapKeep', 'swapOut', 'waiting', 'firstClick', 'title', 'line', 'ledgerLeft', 'ledgerPinned', 'came', 'answers', 'voice'];
@@ -157,7 +157,7 @@ function collectOne(data, o, runs, first = 1) {
   for (const careful of [false, true]) for (let i = first; i < first + runs; i++) play(data, o, (i * 7919) >>> 0, places, (l, title) => take(l, title, true), careful);
   // 2. lines in the data that those runs never reached, with the id the game would look for. Text with {tokens} is left out: its words are not known here
   const people = new Game(data, 1, o).D.companions, names = namesOf(people), { crew, ...opening } = data.openings[o];
-  for (const [name, json] of [['opening_' + o, opening], ['crew of ' + o, people], ['events', data.events], ['scavenge', data.scavenge], ['ending', { ...data.ending, rules: null }]])
+  for (const [name, json] of [['opening_' + o, opening], ['crew of ' + o, people], ['events', data.events], ['scavenge', data.scavenge], ['ending', { ...data.ending, rules: null }], ['guests', data.config.guest.people]])
     for (const t of walk(json, '', [])) if (t[0] === '@' && !t.includes('{') && !ROLE.test(t)) for (const l of split(t, '', names, places)) if (!rows.has(l.id)) take(l, name + ' (not met in the test runs)', false);
   return rows;
 }
