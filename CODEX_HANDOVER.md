@@ -59,6 +59,7 @@ The build was made at 101ce23. Everything after that commit on this branch is do
 ### Work that is not in `wip/second-build`
 
 - **PR 65, `wip/stops`: 25 newer stops as acted scenes** (`WRStops.inl`, `WRStopsA.inl` to `E`, about 5,400 lines of C++, movements, an ambulance siren). The game works without it: those stops then show their place and the text, as the older ones do. STOPS_STATE
+- **PR 96, `wip/sleeper-story`: new dialogue for the crash, for the new story.** Being worked on by Claude's story thread, not approved. **Don't merge it** until Noble says so.
 - **PR 32, `wip/visible-supplies` (3ddfc94): supplies you can see on the car, thinning as they run down.** One commit, never merged, very old base (December 22 morning). Never compiled with the present code. Needs a decision: rebase it or drop it.
 
 ### Branches that are stores. Never merge them, never delete them
@@ -78,7 +79,7 @@ The build was made at 101ce23. Everything after that commit on this branch is do
 | Pull requests | State |
 | --- | --- |
 | 36 | the working branch itself. Its base is `wip/next-build`, not `main` |
-| 65, 32 | see above |
+| 65, 96, 32 | see above |
 | 1, 2, 3, 5 to 11, 13, 17, 22, 24 to 27, 31, 34, 35, 45, 48, 49, 54, 57 | **superseded**: every commit is already inside `wip/second-build`. Left open because nobody was asked to close them. Don't merge them again |
 
 All other `wip/*` branches are fully contained. The one exception is `wip/king-events`, one merge commit ahead with nothing new in it.
