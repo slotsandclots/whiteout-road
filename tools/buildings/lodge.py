@@ -26,7 +26,7 @@ def build():
     front = Face((-T, W0), 90, W, H, gable=rise, holes=[(u(-60), u(60), 0, 215), (u(-360), u(-160), 90, 210), (u(160), u(360), 90, 210), (u(-60), u(60), 420, 520)], z0=-6); side = [(160, 290, 95, 205), (640, 770, 95, 205)]
     left = Face((L - T, W0), 180, L, H, holes=side, z0=6); right = Face((-T, W1), 0, L, H, holes=[side[1]], z0=6); back = Face((L - T, W1), 270, W, H, gable=rise, z0=-6)
     for i, F in enumerate((front, left, right, back)): logs(F, m, (1, 1, 1), 70 + i)
-    boulders(m, -T - 6, W0 - 6, L - T + 6, W1 + 6, G0 - 14, -2, 3, 26)
+    m.at(); m.box((-T - 6, W0 - 6, G0 - 14), (L - T + 6, W1 + 6, -2), 'Cast', (.62, .60, .56), 2)
     for F, hs in ((front, front.holes[1:]), (left, side), (right, [side[1]])):
         for i, h in enumerate(hs): window(F, m, h, s, (4, 4) if h[1] - h[0] > 150 else (2, 4), TRIM, (.42, .10, .06), casing=13, seed=i + int(F.yaw)); behind(F, dk, lt, h, curtain=(.28, .06, .04), drawn=.18 + .06 * i)
     doorframe(front, m, front.holes[0], TRIM, casing=14); behind(front, dk, lt, front.holes[0], curtain=None); q = door('Lodge_Door', 120, 215, (.80, .62, .42), light=None, mat='Wood', panels=1); [q.box((4, 1.5, z), (112, 4.2, z + 12), 'Rust', IRON, .6) for z in (34, 172)]; shut(front, 'Lodge_Door', front.holes[0], id='front_door'); antlers(m, (-T - 12, 0, 262), 180, 1.25)

@@ -3,11 +3,11 @@ python hardware.py look front,near,side,road [full] [lit]"""
 from bkit import *
 NAME = 'hardware'
 GLOWS = {'WarmPane': ((1.0, .33, .07), .42), 'BulbWarm': ((1.0, .66, .32), 14.0)}
-W0, W1, L, H = -360 - T, 360 + T, 1200 + 2 * T, 350; OUT = (-T - 170, W0, L - T, W1); PAINT, TRIM, WOOD = (.33, .10, .07), (.68, .64, .53), (.42, .38, .33); FH = 640
+W0, W1, L, H = -330 - T, 330 + T, 1100 + 2 * T, 350; OUT = (-T - 170, W0, L - T, W1); PAINT, TRIM, WOOD = (.33, .10, .07), (.68, .64, .53), (.42, .38, .33); FH = 640
 def barrel(m, r, tint): m.lathe([[r * .86, 0], [r * .96, 18], [r, 40], [r * .96, 62], [r * .86, 80], [r * .86, 80], [r * .80, 80], [r * .80, 74]], 'Pine', tint, 20, cap=False); m.lathe([[r * .81, 72], [r * .81, 74]], 'Pine', tint, 20); [m.lathe([[r * k + .7, z], [r * k + .7, z + 4]], 'Rust', IRON, 20, cap=False) for k, z in ((.90, 6), (.985, 26), (.985, 50), (.90, 70))]
 def build():
     m = Model('Hardware_Shell'); s = Model('Hardware_Snow'); dk, lt = Model('Hardware_Dark'), Model('Hardware_Lit'); W = W1 - W0; u = lambda y: y - W0; rise = W / 2 * .5
-    front = Face((-T, W0), 90, W, FH, holes=[(u(-55), u(55), 0, 215), (u(-320), u(-90), 60, 245), (u(90), u(320), 60, 245), (u(-190), u(-120), 380, 490), (u(120), u(190), 380, 490)]); right = Face((-T, W1), 0, L, H, holes=[(700, 960, 0, 260), (300, 390, 110, 210)]); left = Face((L - T, W0), 180, L, H, holes=[(300, 390, 110, 210), (800, 890, 110, 210)]); back = Face((L - T, W1), 270, W, H, gable=rise)
+    front = Face((-T, W0), 90, W, FH, holes=[(u(-57), u(57), 0, 220), (u(-290), u(-80), 60, 240), (u(80), u(290), 60, 240), (u(-190), u(-120), 380, 490), (u(120), u(190), 380, 490)]); right = Face((-T, W1), 0, L, H, holes=[(700, 960, 0, 260), (300, 390, 110, 210)]); left = Face((L - T, W0), 180, L, H, holes=[(300, 390, 110, 210), (800, 890, 110, 210)]); back = Face((L - T, W1), 270, W, H, gable=rise)
     clapboards(front, m, PAINT, 61, fallen=.012); battens(right, m, WOOD, 62); battens(left, m, WOOD, 63); battens(back, m, WOOD, 64)
     # back of the false front, its cornice with brackets, corner boards
     m.at(); m.box((13, W0, H - 40), (18, W1, FH), 'Pine', (.30, .27, .23), 0); m.box((-T - 26, W0 - 14, FH), (8, W1 + 14, FH + 12), 'Clap', TRIM, 1.5, 1, along=1); m.box((-T - 16, W0 - 8, FH - 16), (4, W1 + 8, FH), 'Clap', TRIM, 1, 1, along=1)
@@ -15,11 +15,11 @@ def build():
     for y in (W0, W1): m.box((-T - 3, y - 2 if y < 0 else y - 13, 0), (-T + 10, y + 13 if y < 0 else y + 2, FH - 14), 'Clap', TRIM, .6, 1, along=2)
     m.box((-T - 7, -300, 520), (-T, 300, 600), 'Clap', (.60, .57, .47), 1, 1, along=1); front.on(m); frame(m, u(-300), u(300), 520, 600, 0, 9, 6, 'Clap', TRIM)      # the empty name board
     for y in (-170, 0, 170): lampshade(m, (-T - 8, y, 606), 180, (.05, .06, .055), arm=48)
-    doorframe(front, m, front.holes[0], TRIM); behind(front, dk, lt, front.holes[0], curtain=None); door('Hardware_Door', 110, 215, (.10, .16, .13), light=88, panels=1); shut(front, 'Hardware_Door', front.holes[0], id='front_door')
+    doorframe(front, m, front.holes[0], TRIM); behind(front, dk, lt, front.holes[0], curtain=None); door('Hardware_Door', 114, 220, (.10, .16, .13), light=88, panels=1); shut(front, 'Hardware_Door', front.holes[0], id='front_door')
     for i, h in enumerate(front.holes[1:3]):
-        shopwindow(front, m, h, 2, metal=TRIM, transom=205); behind(front, dk, lt, h, curtain=None); front.on(lt)
+        shopwindow(front, m, h, 2, metal=TRIM, transom=202); behind(front, dk, lt, h, curtain=None); front.on(lt)
         for k in range(6):      # tools hanging in the window
-            x = h[0] + 24 + k * 34; z = 190 - (k * 37 % 20); lt.box((x - 1.4, -T - 9, z - 92), (x + 1.4, -T - 7, z), 'Plain', (.02, .017, .015), .4, 1); kind = (k + i) % 3; lt.box((x - (12, 9, 3)[kind], -T - 9.4, z - (120, 98, 130)[kind]), (x + (12, 9, 3)[kind], -T - 6.6, z - 90), 'Plain', (.02, .017, .015), .8, 1)
+            x = h[0] + 20 + k * 33; z = 190 - (k * 37 % 20); lt.box((x - 1.4, -T - 9, z - 92), (x + 1.4, -T - 7, z), 'Plain', (.02, .017, .015), .4, 1); kind = (k + i) % 3; lt.box((x - (12, 9, 3)[kind], -T - 9.4, z - (120, 98, 130)[kind]), (x + (12, 9, 3)[kind], -T - 6.6, z - 90), 'Plain', (.02, .017, .015), .8, 1)
     for i, h in enumerate(front.holes[3:]): window(front, m, h, s, (2, 4), TRIM, seed=i + 2, broken=((1, 2), (1, 3), (0, 3)) if i else ()); behind(front, dk, lt, h, curtain=(.2, .17, .13) if not i else None)
     for F in (left, right):
         for h in F.holes:
@@ -31,11 +31,11 @@ def build():
     # porch along the front
     px, ph = -T - 170, 268; m.box((px, W0, -26), (-T, W1, -4), 'Pine', (.36, .33, .29), 1, along=1)
     for i in range(12): m.box((px + 2 + i * 14, W0 + 1, -5), (px + 15 + i * 14, W1 - 1, -1.4), 'Pine', tone((.45, .41, .36), random.Random(i), .12), .5, 1, along=1)
-    for y in (-352, -140, 140, 352): m.box((px + 6, y - 6, -10), (px + 18, y + 6, ph), 'Clap', TRIM, 1, 1, along=2); [m.tube([(px + 12, y + k * 4, ph - 44), (px + 12, y + k * 36, ph - 4)], 3, 'Clap', TRIM, 6) for k in (-1, 1) if abs(y + k * 36) < 356]
+    for y in (-324, -132, 132, 324): m.box((px + 6, y - 6, -10), (px + 18, y + 6, ph), 'Clap', TRIM, 1, 1, along=2); [m.tube([(px + 12, y + k * 4, ph - 44), (px + 12, y + k * 36, ph - 4)], 3, 'Clap', TRIM, 6) for k in (-1, 1) if abs(y + k * 36) < 328]
     m.box((px + 5, W0 + 2, ph - 4), (px + 19, W1 - 2, ph + 10), 'Clap', TRIM, 1, 1, along=1); A = [(px - 18, W0 - 6, ph + 8), (px - 18, W1 + 6, ph + 8), (-T, W1 + 6, ph + 62), (-T, W0 - 6, ph + 62)]; m.add(A + [(p[0], p[1], p[2] + 5) for p in A], [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [0, 3, 7, 4], [1, 2, 6, 5]], 'Corrugate', (.75, .72, .70), shift=(0, 0)); blanket(s, [(p[0], p[1], p[2] + 5) for p in A], 21, 7, bare=.10, hang=8, cell=11); icicles(s, (px - 18, W0, ph + 7), (px - 18, W1, ph + 7), 5, longest=60)
     # on the porch: barrels, snow shovels, a sled, sacks of salt, a bench
-    for y, k in ((-300, 24), (-246, 22)): m.at((-T - 45, y, -1)); barrel(m, k, (.62, .55, .45))
-    for i in range(5): a = -5 + 3 * i; m.at((-T - 45, -300 + a, 60), (a, 14 - 5 * i, 0)); m.tube([(0, 0, 0), (0, 0, 96)], 1.5, 'Pine', (.8, .7, .55), 8); m.box((-1, -17, 96), (1.4, 17, 134), 'Rust', ((.30, .05, .04), (.36, .37, .38), (.05, .10, .20))[i % 3], .8)
+    for y, k in ((-292, 24), (-240, 22)): m.at((-T - 45, y, -1)); barrel(m, k, (.62, .55, .45))
+    for i in range(5): a = -5 + 3 * i; m.at((-T - 45, -292 + a, 60), (a, 14 - 5 * i, 0)); m.tube([(0, 0, 0), (0, 0, 96)], 1.5, 'Pine', (.8, .7, .55), 8); m.box((-1, -17, 96), (1.4, 17, 134), 'Rust', ((.30, .05, .04), (.36, .37, .38), (.05, .10, .20))[i % 3], .8)
     r = random.Random(4); m.at()
     for i, (x, y, z) in enumerate(((0, 0, 0), (0, 62, 0), (-3, 30, 16), (2, 95, 16), (0, 124, 0), (0, 62, 32))): m.at((-T - 52 + x, 118 + y, 7 + z), (0, 0, r.uniform(-7, 7))); m.ball((0, 0, 0), (26, 31, 9.5), 'Wool', tone((.62, .60, .52), r, .1), 18, 10)
     m.at(); [m.box((px - 32 * (i + 1), -90, -46), (px - 32 * i, 90, -18 - 14 * i), 'Pine', (.40, .37, .32), 1, along=1) for i in range(2)]

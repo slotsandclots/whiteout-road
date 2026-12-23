@@ -14,7 +14,7 @@ def build():
     doorframe(front, m, front.holes[0], TRIM, casing=9, mat='Pine'); behind(front, dk, lt, front.holes[0], curtain=None); door('Sawmill_Door', 90, 206, (.20, .28, .22), light=116); shut(front, 'Sawmill_Door', front.holes[0], id='front_door'); lampshade(m, (-T, 40, 236), 180, (.05, .06, .055))
     m.at(); m.box((-T - 4, -170, 262), (-T, 170, 318), 'Pine', (.55, .50, .40), .8, 1, along=1); [m.box((-T - 60 - 30 * i, 40, -30), (-T - 30 * i, 180, -5 - 11 * i), 'Pine', WOOD, 1, along=1) for i in range(2)]
     A = [(L + 26, W0 - 30, H - 6), (L + 26, W1 + 30, H - 6), (-T - 46, W1 + 30, H + 86), (-T - 46, W0 - 30, H + 86)]; m.add(A + [(p[0], p[1], p[2] + 7) for p in A], [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [0, 3, 7, 4], [1, 2, 6, 5], [2, 3, 7, 6]], 'Corrugate', (.62, .52, .46), shift=(0, 0)); blanket(s, [(p[0], p[1], p[2] + 7) for p in A], 27, 5, open_top=False); icicles(s, (-T - 47, W0 - 28, H + 85), (-T - 47, W1 + 28, H + 85), 4, longest=34)
-    m.at((330, -110, 0)); m.lathe([[8, H], [8, H + 170]], 'Rust', (.10, .09, .09), 16); m.lathe([[17, H + 180], [2, H + 192]], 'Rust', (.10, .09, .09), 16); m.at(); m.at((-T - 34, -190, -14)); m.box((-18, -22, 0), (18, 22, 60), 'Rust', (.32, .30, .05), 2)
+    m.at((330, -110, 0)); m.lathe([[8, H], [8, H + 170]], 'Rust', (.10, .09, .09), 16); m.lathe([[17, H + 180], [2, H + 192]], 'Rust', (.10, .09, .09), 16); m.at(); m.at((-T - 34, -190, -14)); m.box((-18, -22, 0), (18, 22, 60), 'Rust', (.10, .15, .12), 2)
     # the shed: posts, a tin roof, the back wall of boards
     q = Model('Sawmill_Shed'); sh = 400; r = random.Random(2); qs = Model('Sawmill_ShedSnow')
     for y in (SY0, (SY0 + SY1) / 2, SY1):
@@ -45,7 +45,7 @@ def build():
     drifts(s, OUT, 50, 190, 51, clear=[(-T - 60, 110, 150)], lee=(0, -1), z=-14); drifts(qs, (SX1 - 4, SY0, SX1 + 10, SY1), 70, 200, 8, z=-14); s.at(); [place(q_) for q_ in ('Sawmill_Shell', 'Sawmill_Snow', 'Sawmill_Dark', 'Sawmill_Lit', 'Sawmill_Shed', 'Sawmill_ShedSnow')]
 GROUND = -14
 def track(x, y): return -11 * ss(20, 110, min(x - SX0 + 60, SX1 - x + 60, y - SY0 + 60, SY1 - y + 60))
-LAMPS = [{'at': (-T - 34, 40, 218), 'w': 24, 'size': 3}, {'at': (400, 730, 370), 'w': 40, 'size': 8, 'lit': True}, {'at': (-90, -70, 150), 'w': 6, 'size': 50, 'lit': True}]
+LAMPS = [{'at': (-T - 34, 40, 218), 'w': 24, 'size': 3}, {'at': (330, 590, 360), 'w': 40, 'size': 8, 'lit': True}, {'at': (-90, -70, 150), 'w': 6, 'size': 50, 'lit': True}]
 SHOTS = {'front': ((-1350, 60, 150), (100, 480, 200), 64, 1.5), 'near': ((-460, -170, 140), (0, 60, 155), 66, 1.3), 'saw': ((-160, 420, 160), (460, 760, 110), 66, 1.3), 'road': ((-1900, -900, 160), (0, 420, 220), 48, 1.6)}
 TREES = [(1050, -400), (1050, 200), (1100, 800), (1000, 1400), (300, -700), (300, 1750)]
 def CLEARING(x, y): return x < 900 and -300 < y < 1600

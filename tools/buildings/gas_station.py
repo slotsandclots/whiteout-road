@@ -42,7 +42,7 @@ def shutter(m, F, h, tint, up=0, seed=1, dents=1.0):
 def tyre(m, r=31, w=20): m.lathe([[r * .62, -w / 2 + 2], [r * .66, -w / 2], [r * .93, -w / 2], [r, -w / 2 + 4], [r, w / 2 - 4], [r * .93, w / 2], [r * .66, w / 2], [r * .62, w / 2 - 2], [r * .70, w / 2 - 4], [r * .70, -w / 2 + 4], [r * .62, -w / 2 + 2]], 'Plain', (.022, .022, .024), 28, cap=False)
 def build():
     m = Model('GasStation_Shell'); s = Model('GasStation_Snow'); dk, lt = Model('GasStation_Dark'), Model('GasStation_Lit'); c = Model('GasStation_Canopy'); cs = Model('GasStation_CanopySnow'); W = B1 - W0; u = lambda y: y - W0
-    front = Face((-T, W0), 90, W, H + 48, holes=[(u(-50), u(50), 0, 212), (u(-350), u(-90), 70, 235), (u(90), u(350), 70, 235), (u(524), u(844), 0, 300), (u(872), u(924), 150, 210)])
+    front = Face((-T, W0), 90, W, H + 48, holes=[(u(-52), u(52), 0, 214), (u(-350), u(-90), 70, 235), (u(90), u(350), 70, 235), (u(524), u(844), 0, 300), (u(872), u(924), 150, 210)])
     left = Face((L - T, W0), 180, L, H + 48, holes=[(150, 250, 0, 208)]); right = Face((-T, B1), 0, L, H + 48, holes=[(200, 330, 130, 220), (520, 650, 130, 220)]); back = Face((L - T, B1), 270, W, H + 48)
     panels(front, m, CREAM, 3, 0, H - 40, h=97, band=(0, 60, RED)); quads(front, m, H - 40, H + 48, .4, .4, 'Rust', CREAM)
     for F in (left, right, back): flatwall(F, m, 'Bricks', (1.5, 1.45, 1.35))
@@ -63,7 +63,7 @@ def build():
                 if r.random() < .8: lt.box((x, -T - 9, z), (x + w, -T - 4, z + q), 'Plain', (.02, .018, .02), .5, 1)
                 x += w + r.uniform(1, 7)
             lt.box((h[0], -T - 9, z - 3), (h[1], -T - 3, z), 'Plain', (.03, .03, .03), 0)
-    door('GasStation_Door', 100, 212, (.30, .31, .32), light=32, mat='Rust', metal=True); shut(front, 'GasStation_Door', front.holes[0], id='front_door')
+    door('GasStation_Door', 104, 214, (.30, .31, .32), light=32, mat='Rust', metal=True); shut(front, 'GasStation_Door', front.holes[0], id='front_door')
     shutter(m, front, front.holes[3], (.50, .53, .54), 0, 3); front.on(m); window(front, m, front.holes[4], s, (1, 2), (.42, .42, .40), casing=6, seed=4, broken=((0, 1),)); behind(front, dk, lt, front.holes[4], curtain=None)
     for i, h in enumerate(right.holes): shopwindow(right, m, h, 2, transom=175); behind(right, dk, lt, h, curtain=None)
     left.on(m); d = left.holes[0]; doorframe(left, m, d, (.3, .3, .3), casing=5, mat='Rust'); m.box((d[0] + 3, -8, 2), (d[1] - 3, -4, d[3] - 3), 'Rust', (.22, .27, .26), .5); m.box((d[0] + 12, -4, 96), (d[0] + 15, 1, 112), 'Steel', bevel=.5)

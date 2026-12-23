@@ -85,8 +85,8 @@ def logs(F, m, tint=(1, 1, 1), seed=1, r0=13, out=26):
         for p, q, s, t in F.spans(max(z, mid - .5), min(z1, mid + .5) if mid + .5 > z + 1 else z1):
             p, q = max(p, s), min(q, t)
             if q - p < 4: continue
-            a, b = (p - out if p < 1 and mid < F.H else p), (q + out if q > F.W - 1 and mid < F.H else q); n = max(2, int((b - a) / 60)); sd = r.random() * 99
-            m.tube([(a + (b - a) * i / n, -r0 * .35 + .9 * n3(i * .7, sd), mid + wob + .8 * n3(sd, i * .6)) for i in range(n + 1)], [r0 * (1 + .05 * n3(i * .5, sd, 3)) for i in range(n + 1)], 'Bark', k, 10)
+            a, b = (p - out if p < 1 and mid < F.H else p), (q + out if q > F.W - 1 and mid < F.H else q); n = max(2, int((b - a) / 120)); sd = r.random() * 99
+            m.tube([(a + (b - a) * i / n, -r0 * .35 + .9 * n3(i * .7, sd), mid + wob + .8 * n3(sd, i * .6)) for i in range(n + 1)], [r0 * (1 + .05 * n3(i * .5, sd, 3)) for i in range(n + 1)], 'Bark', k, 8)
         z += 2 * r0 - 2
 
 # ---- openings
@@ -133,6 +133,7 @@ def behind(F, dark, lit, h, glow='WarmPane', curtain=(.30, .24, .17), drawn=.30,
     """What stands behind a window when no room does: dark, a black sheet; lit, a glowing one. Both with curtains or a blind, so that it reads as a room."""
     u0, u1, z0, z1 = h; e = 6
     for m, mat, c in ((dark, 'Plain', (.004, .004, .005)), (lit, glow, (1, 1, 1))):
+        if m is None: continue
         F.on(m); m.add([(u0 - e, d - 5, z0 - e), (u1 + e, d - 5, z0 - e), (u1 + e, d - 5, z1 + e), (u0 - e, d - 5, z1 + e)], [[0, 1, 2, 3]], mat, c)
         for p, q in ((u0 - e, u0 - e + 1), (u1 + e - 1, u1 + e)): m.box((p, d - 5, z0 - e), (q, -T, z1 + e), 'Plain', DARK, 0)
         for p, q in ((z0 - e, z0 - e + 1), (z1 + e - 1, z1 + e)): m.box((u0 - e, d - 5, p), (u1 + e, -T, q), 'Plain', DARK, 0)
@@ -259,7 +260,7 @@ def haze(path, G, seed, eye, look_, fov, res, snowfall=1.0):
     f = np.asarray(fl.filter(ImageFilter.GaussianBlur(W / 1500)), np.float32)[..., None] / 255; light = np.clip(.25 + glow / 95, 0, 1.3); a = a + f * light * np.array([205, 215, 232], np.float32); Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path, quality=92)
 def look(G, names, full=False, lit=False):
     bpy.ops.wm.read_factory_settings(use_empty=True); GLOW.clear(); GLOW.update(G['GLOWS']); G['build'](); hide = G['NAME'].title().replace('_', '') + ('_Dark' if lit else '_Lit')
-    PLACED[:] = [p for p in PLACED if p['model'] != hide]; own = len(PLACED); stage(G); tri = assemble(); own = {k: v for k, v in tri.items() if k != 'Ground'}; print('models', len(own), 'triangles', sum(own.values()), sorted(own.items(), key=lambda q: -q[1])[:8]); trees(G)
+    PLACED[:] = [p for p in PLACED if p['model'] != hide]; own = len(PLACED); G.get('EXTRA') and G['EXTRA'](); stage(G); tri = assemble(); own = {k: v for k, v in tri.items() if k not in ('Ground', 'Stand_In')}; print('models', len(own), 'triangles', sum(own.values()), sorted(own.items(), key=lambda q: -q[1])[:8]); trees(G)
     w = bpy.data.worlds.new('w'); sc = bpy.context.scene; sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.021, .034, .066, 1); w.node_tree.nodes['Background'].inputs[1].default_value = G.get('SKY', 1.0)
     l = bpy.data.lights.new('moon', 'SUN'); l.energy = G.get('MOON', .16); l.color = (.62, .76, 1); l.angle = .10; o = bpy.data.objects.new('moon', l); bpy.context.collection.objects.link(o); o.rotation_euler = Vector(G.get('MOONWAY', (.55, .5, -.62))).to_track_quat('-Z', 'Y').to_euler()
     for q in G['LAMPS']:
