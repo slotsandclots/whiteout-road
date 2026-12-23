@@ -60,6 +60,17 @@
      ]
     },
     {
+     "name": "Unlocks and 1911",
+     "note": "What carries over from one run to the next. Counts from the next run.",
+     "knobs": [
+      {"label": "Only what you have unlocked", "path": "rules.unlocks", "switch": true, "default": 1},
+      {"label": "Old roads with a page of 1911", "path": "names1911/on", "switch": true},
+      {"label": "Days with an old road in one run", "path": "names1911/perRun", "min": 0, "max": 4, "step": 1},
+      {"label": "Gas for the old road", "path": "names1911/fuel", "min": 0, "max": 4, "step": 1},
+      {"label": "Hours for the old road", "path": "names1911/hours", "min": 0, "max": 8, "step": 1}
+     ]
+    },
+    {
      "name": "Repeats between runs",
      "note": "How much of its usual chance an event keeps after you have seen it. Counts from the next run.",
      "knobs": [
@@ -103,6 +114,19 @@
       {"label": "... how often it shows when they come back", "path": "config/over/returnedOdd", "min": 0, "max": 1, "step": 0.05},
       {"label": "The harbor refuses you after putting out", "path": "ending/arrival/refused/if/putOutMin", "min": 1, "max": 6, "step": 1, "hint": "So many people put out, and the others say: everyone but the driver."},
       {"label": "You can ask them all after helping", "path": "ending/arrival/gate/more/gate_ask/if/helpedMin", "min": 0, "max": 6, "step": 1, "hint": "So many people helped on the road before the choice Ask them appears at the gate."}
+     ]
+    },
+    {
+     "name": "The dawn",
+     "note": "Calling your people back at the harbor, and who is seen on the ice and on the boat.",
+     "knobs": [
+      {"label": "Voices it takes to send it back to sleep", "path": "ending/call/voices", "min": 1, "max": 8, "step": 1, "hint": "Everybody who came back, everybody you helped on the road, and whoever stayed with you."},
+      {"label": "Most people you can call", "path": "ending/call/most", "min": 1, "max": 6, "step": 1},
+      {"label": "Tries for each of them", "path": "ending/call/tries", "min": 1, "max": 4, "step": 1},
+      {"label": "... more if a friend stays with you", "path": "ending/call/friendTries", "min": 0, "max": 3, "step": 1},
+      {"label": "Tries with somebody on the dock", "path": "ending/arrival/gate/talk/tries", "min": 1, "max": 4, "step": 1},
+      {"label": "Named on the ice, at most", "path": "ending/dawn/seen", "min": 0, "max": 6, "step": 1},
+      {"label": "Met on the boat, at most", "path": "ending/dawn/boat", "min": 0, "max": 6, "step": 1}
      ]
     },
     {

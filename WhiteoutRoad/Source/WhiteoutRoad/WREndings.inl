@@ -696,7 +696,7 @@ struct FWREnding
 		Sail(1.f, 34.f, FVector(12000, 2600, 0));
 		// from the hill: you, him, and the boat going out behind you both
 		Still(0.f, W(690, 160, 158), W(1230, -8, 148), 40.f);
-		float T = Until(TEXT("Thomas Ware"), 2.4f, 0.4f) + 0.3f;
+		float T = Until(TEXT("Ida Falk"), 2.4f, 0.4f) + 0.3f;
 		// over your shoulder. Nobody up there has a face at this distance
 		const FVector Eye = W(1330, -96, 172), Look = W(-1300, 420, 250);
 		const float Read = T;
@@ -716,7 +716,7 @@ struct FWREnding
 		}
 		const float Ask = T + 0.6f;
 		Still(Ask, W(842, 196, 160), W(1216, 60, 152), 36.f);
-		T = Until(TEXT("Pinegate"), Ask + 0.5f) + 0.3f;
+		T = Until(TEXT("Ansel, 1911"), Ask + 0.5f) + 0.3f;
 		for (FMoPlayer* P : There) { P->Until = T; }
 
 		// the page itself, and a line through what it says last

@@ -37,6 +37,11 @@ void UWRGame::DebugItem(const FString& Id, bool bHave)
 	if (It[TEXT("strange")].Truthy()) { Offered.Add(Id); }
 	if (It[TEXT("uses")].Truthy()) { Uses.Add(Id, It[TEXT("uses")].I()); }
 }
+void UWRGame::DebugPages(int32 N)
+{
+	KeptIn.Pages.Reset(); PagesFound.Reset();
+	for (const FWRJ& Pg : D->Names1911[TEXT("pages")].Arr) { if (KeptIn.Pages.Num() < N) { KeptIn.Pages.Add(Pg[TEXT("id")].S()); } }
+}
 void UWRGame::DebugWeather(const FString& Id) { if (!Cfg(TEXT("weather"), Id).IsNull()) { Weather = Id; } }
 
 TArray<const FWRJ*> UWRGame::DebugCars() const
@@ -110,7 +115,8 @@ void UWRGame::DebugReady()
 	const bool bOpening = Day <= 0 || !Car;
 	Over.Reset(); NextEvent.Reset(); RecentDead.Reset(); ForcedBad.Reset(); bStayed = false; MutinyDay = 0;
 	Ahead.Reset(); bPassed = bLooked = bAlarm = false; Side = FWRJ();
-	for (const TCHAR* F : { TEXT("oneShort"), TEXT("leftAtGate"), TEXT("askedThem") }) { Flags.Remove(F); }
+	for (const TCHAR* F : { TEXT("oneShort"), TEXT("leftAtGate"), TEXT("askedThem"), TEXT("callThem") }) { Flags.Remove(F); }
+	bTalked = false; CallIds.Reset(); Returned.Reset(); CallFriend.Reset();
 	Day = FMath::Clamp(DebugWantDay > 0 ? DebugWantDay : Day, 1, D->Config[TEXT("days")].I());
 	DebugWantDay = 0;
 	if (!Car) { TakeCar(OpenCars()[0]); }
@@ -325,6 +331,13 @@ bool UWRGame::DebugEvent(const FString& Id)
 		if (!Marks.ContainsByPredicate([](const FWRMark& M) { return M.Id == TEXT("kidTaken"); })) { Marks.Add({ TEXT("kidTaken"), Day, Fmt(DbMarkText(D->Events, TEXT("kidTaken")), AboutCtx()), FString() }); Flags.Add(TEXT("kidTaken")); }
 		RunEvent(E, FWRCtx(), ToStop, TArray<FString>());
 	}
+	else if (Id.StartsWith(TEXT("y_")))
+	{
+		// the end of an old road (1911), and back to the road you were on
+		Phase = TEXT("road");
+		DebugStandBefore();
+		RunEvent(E, FWRCtx(), [this]() { if (!Over.IsEmpty()) { EndFail(); } else { Road(TArray<FString>()); } }, TArray<FString>());
+	}
 	else if (Id == TEXT("x_empty_tank"))
 	{
 		DebugStandBefore();
@@ -429,6 +442,8 @@ bool UWRGame::DebugGo(const FString& Where)
 	else if (Kind == TEXT("fail") && D->Ending[TEXT("fail")].Has(*Id))
 	{
 		if (D->Ending[TEXT("fail")][Id][TEXT("stage")].S() == TEXT("coast")) { Need(); Finish(); } else { DebugStand(FString()); }
+		// somebody has to have come back for these two
+		if (Id == TEXT("it_sleeps") || Id == TEXT("by_name")) { for (const FWRJ& C : GetCrew().Arr) { const FString& Who = C[TEXT("id")].S(); if (!Party.Contains(Who) && P(Who).bAlive) { Returned.Add(Who); Walked.Remove(Who); Behind.Remove(Who); break; } } }
 		Over = Id;
 		EndFail();
 	}
