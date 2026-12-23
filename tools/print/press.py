@@ -16,12 +16,12 @@ CSS = ''.join("@font-face{font-family:%s;src:url('file://%sfonts/%s.ttf');font-w
 FIT = r"""<script>document.fonts.ready.then(()=>{let n=7;const r=()=>(n=(n*16807)%2147483647)/2147483647-.5;for(const e of document.querySelectorAll('.hw')){const T=document.createTreeWalker(e,4),L=[];while(T.nextNode())L.push(T.currentNode);for(const t of L){const f=document.createDocumentFragment();for(const w of t.data.split(/(\s+)/)){if(!w.trim()){f.append(w);continue}const s=document.createElement('span');s.textContent=w;s.style.cssText=`display:inline-block;transform:translate(${r()*.05}em,${r()*.11}em) rotate(${r()*2.6}deg) scale(${1+r()*.07});opacity:${.86+r()*.28}`;f.append(s)}t.replaceWith(f)}}for(const e of document.querySelectorAll('[data-w]')){const w=e.dataset.w*96/25.4,f=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=f*w/e.offsetWidth+'px'}})</script>"""
 def ink(p):
     """One piece. Its page is measured in millimetres then enlarged to the size of the texture."""
-    os.makedirs(WORK + 'ink', exist_ok=True); w, h = p['size']; W, H = round(w * 96 / 25.4), round(h * 96 / 25.4); tall = max(H, 500); src = WORK + 'ink/%s.html' % p['id']; out = WORK + 'ink/%s.png' % p['id']
+    os.makedirs(WORK + 'ink', exist_ok=True); w, h = p['size']; W, H = round(w * 96 / 25.4), round(h * 96 / 25.4); tall = max(H, 500); k = p['px'] / max(W, H); s = max(k, .75); src = WORK + 'ink/%s.html' % p['id']; out = WORK + 'ink/%s.png' % p['id']
     open(src, 'w').write('<!doctype html><meta charset=utf8><style>%s:root{font-size:4px}body{width:%gmm!important;height:%gmm!important;overflow:hidden}%s</style><body>%s%s' % (CSS, w, h, p.get('css', ''), p['html'], FIT))
     prof = WORK + 'chrome/' + p['id']
     subprocess.run([CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking', '--disable-component-update', '--no-first-run', '--hide-scrollbars', '--allow-file-access-from-files', '--user-data-dir=' + prof, '--default-background-color=00000000', '--window-size=%d,%d' % (max(W, 500), tall),
-                    '--force-device-scale-factor=%.5f' % (p['px'] / max(W, H)), '--virtual-time-budget=3000', '--screenshot=' + out, 'file://' + src], capture_output=True, timeout=90)
-    subprocess.run(['rm', '-rf', prof]); k = p['px'] / max(W, H); im = cv2.imread(out, cv2.IMREAD_UNCHANGED); cv2.imwrite(out, im[:round(H * k), :round(W * k)]); return out      # Chrome has no windows smaller than this, so the rest is cut off
+                    '--force-device-scale-factor=%.5f' % s, '--virtual-time-budget=3000', '--screenshot=' + out, 'file://' + src], capture_output=True, timeout=90)
+    subprocess.run(['rm', '-rf', prof]); im = cv2.imread(out, cv2.IMREAD_UNCHANGED)[:round(H * s), :round(W * s)]; cv2.imwrite(out, im if s == k else cv2.resize(im, (round(W * k), round(H * k)), interpolation=cv2.INTER_AREA)); return out      # Chrome has no windows or scales smaller than these, so the rest is cut off and shrunk here
 if __name__ == '__main__':
     from pieces import PIECES
     want = [p for p in PIECES if not sys.argv[1:] or p['id'] in sys.argv[1:]]

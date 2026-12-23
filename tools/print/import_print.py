@@ -60,12 +60,13 @@ def model(n, yaw):
     o = unreal.FbxImportUI(); o.import_mesh = True; o.import_as_skeletal = False; o.import_materials = False; o.import_textures = False; o.mesh_type_to_import = unreal.FBXImportType.FBXIT_STATIC_MESH; d = o.static_mesh_import_data
     for k, v in (('combine_meshes', True), ('generate_lightmap_u_vs', False), ('auto_generate_collision', False), ('normal_import_method', unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS), ('import_rotation', unreal.Rotator(0, 0, yaw))): d.set_editor_property(k, v)
     return bring('SM_%s.fbx' % n, o)
-# which way round the files come in is found out on the most lopsided model, and must then be right for all of them
+# which way round the files come in is found out on the most lopsided model of all, wanted or not, and must then be right for all of them
 if models:
-    probe = max(models, key=lambda n: sum(abs(models[n]['min'][i] + models[n]['max'][i]) for i in (0, 1))); turn = 0
+    unreal.SystemLibrary.execute_console_command(None, 'Interchange.FeatureFlags.Import.FBX 0')      # the older importer, which knows the options below
+    A = J['models']; probe = max(A, key=lambda n: sum(abs(A[n]['min'][i] + A[n]['max'][i]) for i in (0, 1))); turn = 0
     for yaw in (0, 180, 90, -90):
         a = model(probe, yaw)
-        if a and off(a, models[probe]) < .5: turn = yaw; break
+        if a and off(a, A[probe]) < .5: turn = yaw; break
     else: fault('%s has the wrong size or side whichever way it is turned' % probe)
     say('turned by %d' % turn)
     for n, w in models.items():
