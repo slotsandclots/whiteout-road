@@ -442,7 +442,17 @@ void UWRGame::OpenLeave()
 	if (!HoldOn() || !Left.Num()) { OpenLastLook(); return; }
 	LeaveOne = Left[FMath::FloorToInt32(Mulberry(SnowState) * Left.Num())];
 	for (const FString& Id : Left) { P(Id).Hold = HoldJ()[TEXT("left")][TEXT("start")].I(); }
-	LeaveGive(Say(HoldJ()[TEXT("left")][TEXT("intro")], LeaveCtx()));
+	LeaveGive(Say(LeaveLine(TEXT("intro")), LeaveCtx()));
+}
+/** You had room for one more. */
+bool UWRGame::LeaveFree() const { return Party.Num() < GetCarSeats(); }
+/** The words for what really happened: seats left empty, or only one person standing there. */
+const FWRJ& UWRGame::LeaveLine(const FString& Key) const
+{
+	const FWRJ& L = HoldJ()[TEXT("left")];
+	if (LeaveFree() && L[*(Key + TEXT("Free"))].Truthy()) { return L[*(Key + TEXT("Free"))]; }
+	if (Left.Num() == 1 && L[*(Key + TEXT("One"))].Truthy()) { return L[*(Key + TEXT("One"))]; }
+	return L[*Key];
 }
 FWRCtx UWRGame::LeaveCtx() const
 {
@@ -457,7 +467,7 @@ void UWRGame::LeaveGive(const TArray<FString>& Paras)
 	const FString Stage = GetOpening()[TEXT("stage")].S();
 	FWRScreen S = Scene(TEXT("What you leave them"), Stage, Paras);
 	if (!bGaveFood) { S.Choices.Add(Choice(TEXT("food"), FString::Printf(TEXT("Leave them food: %d tins"), L[TEXT("food")].I()), TEXT("They will have the strength to keep moving."), Res.FindRef(TEXT("food")) < L[TEXT("food")].I())); }
-	if (Items.Contains(TEXT("blankets"))) { S.Choices.Add(Choice(TEXT("blankets"), TEXT("Leave them the blankets"), TEXT("Without them, not all of them will see the morning."))); }
+	if (Items.Contains(TEXT("blankets"))) { S.Choices.Add(Choice(TEXT("blankets"), TEXT("Leave them the blankets"), Left.Num() == 1 ? TEXT("Without them, they may not see the morning.") : TEXT("Without them, not all of them will see the morning."))); }
 	if (Items.Contains(TEXT("monitor")) && Monitor.IsEmpty()) { S.Choices.Add(Choice(TEXT("monitor"), TEXT("Leave them half of the baby monitor"), TEXT("You will hear them on the road, and they will hear you."))); }
 	const bool bSome = bGaveFood || bGaveBlankets || !Monitor.IsEmpty();
 	S.Choices.Add(Choice(TEXT("done"), bSome ? TEXT("That's all you can leave") : TEXT("Leave them nothing")));
@@ -497,7 +507,7 @@ void UWRGame::LeaveGive(const TArray<FString>& Paras)
 			return;
 		}
 		if (!bSome) { for (const FString& X : Left) { P(X).Hold -= 1; } }
-		LeaveTell(bSome ? TArray<FString>() : Say(L2[TEXT("nothingText")], LeaveCtx()));
+		LeaveTell(bSome ? TArray<FString>() : Say(LeaveLine(TEXT("nothingText")), LeaveCtx()));
 	});
 }
 void UWRGame::LeaveTell(TArray<FString> Paras)
@@ -505,18 +515,19 @@ void UWRGame::LeaveTell(TArray<FString> Paras)
 	const FString Stage = GetOpening()[TEXT("stage")].S();
 	Paras.Append(Say(HoldJ()[TEXT("left")][TEXT("ask")], LeaveCtx()));
 	FWRScreen S = Scene(TEXT("What you tell them"), Stage, Paras);
-	S.Choices.Add(Choice(TEXT("truth"), TEXT("\"There's no room. I'm sorry.\""), TEXT("They will hold on longer. Somebody in your car may not forgive you.")));
+	S.Choices.Add(Choice(TEXT("truth"), LeaveFree() ? TEXT("\"I'm not taking you. I'm sorry.\"") : TEXT("\"There's no room. I'm sorry.\""), TEXT("They will hold on longer. Somebody in your car may not forgive you.")));
 	S.Choices.Add(Choice(TEXT("lie"), TEXT("\"We'll come back for you.\""), TEXT("They will let you go. They will wait here, and they will count the days.")));
 	S.Choices.Add(Choice(TEXT("silent"), TEXT("Say nothing")));
 	Show(S, [this, Stage](const FWRInput& In)
 	{
 		const FWRJ& L = HoldJ()[TEXT("left")];
 		Told = In.Id;
+		ToldBefore = Comps();
 		bKeptBlankets = Items.Contains(TEXT("blankets"));
 		const int32 Add = In.Id == TEXT("truth") ? L[TEXT("truth")].I() : In.Id == TEXT("lie") ? L[TEXT("lie")].I() : 0;
 		const FString Calm = Pw(TEXT("calm"));
 		for (const FString& X : Left) { P(X).Hold = FMath::Min(HoldJ()[TEXT("max")].I(), P(X).Hold + Add + (Calm.IsEmpty() ? 0 : 1)); }
-		TArray<FString> Out = Say(L[In.Id + TEXT("Text")], LeaveCtx()), Notes;
+		TArray<FString> Out = Say(LeaveLine(In.Id + TEXT("Text")), LeaveCtx()), Notes;
 		if (In.Id == TEXT("truth") && Comps().Num() && Mulberry(SnowState) < L[TEXT("blame")].N())
 		{
 			const TArray<FString> Cs = Comps();
@@ -558,6 +569,8 @@ TArray<FString> UWRGame::HoldDawn()
 	const TArray<FString> Cs = Comps();
 	const bool bTaped = TapeDay == Last, bSnug = Tonight.Contains(TEXT("fix")) || Tonight.Contains(TEXT("heat"));
 	const FString Dosed = Tonight.FindRef(TEXT("dose")), Drove = Tonight.FindRef(TEXT("wheel"));
+	TMap<FString, int32> Was;
+	for (const FString& Id : Cs) { Was.Add(Id, P(Id).Hold); }
 	if (Items.Contains(TEXT("dog")))
 	{
 		int32& Food = Res.FindOrAdd(TEXT("food"));
@@ -609,8 +622,8 @@ TArray<FString> UWRGame::HoldDawn()
 		if (Pn.Flags.Contains(TEXT("meal")) && Pn.Flags[TEXT("meal")] == Last) { N += V(TEXT("meal")); }
 		if (Wear == Id) { N += V(TEXT("coat")); }
 		N = FMath::Max(V(TEXT("most")), FMath::Min(1, N));
-		if (Book.Contains(Id) || Dosed == Id) { N = FMath::Max(0, N); }
-		Pn.Hold = FMath::Max(0, FMath::Min(MaxHold, Pn.Hold + N));
+		if (Book.Contains(Id) || Dosed == Id || (Pn.Flags.Contains(TEXT("joined")) && Pn.Flags[TEXT("joined")] == Last)) { N = FMath::Max(0, N); } // two names in the book, and the first night of somebody you let in
+		Pn.Hold = FMath::Max(Was[Id] >= 2 ? 1 : 0, FMath::Min(MaxHold, Pn.Hold + N)); // nobody is gone without one evening to notice it
 		if (Dosed == Id || Drove == Id) { Pn.bTired = true; }
 	}
 	if (Tonight.Contains(TEXT("heat")) && !bAlarm && !Tonight.Contains(TEXT("rope"))) { for (const FString& Id : Everyone()) { if (!Guards.Contains(Id) && Dosed != Id && Drove != Id) { P(Id).bTired = false; } } }
@@ -638,9 +651,11 @@ TArray<FString> UWRGame::HoldDawn()
 			Out.Append(Say(Turn(How, Hd[TEXT("monitor")][How]), Ctx));
 		}
 	}
-	if (Told == TEXT("lie") && Day == Lf[TEXT("lieDay")].I() && Cs.Num() && Behind.ContainsByPredicate([this](const FString& Id) { return Left.Contains(Id); }))
+	TArray<FString> WereThere; // only somebody who was in the car when you said it
+	for (const FString& Id : Cs) { if (ToldBefore.Contains(Id)) { WereThere.Add(Id); } }
+	if (Told == TEXT("lie") && Day == Lf[TEXT("lieDay")].I() && WereThere.Num() && Behind.ContainsByPredicate([this](const FString& Id) { return Left.Contains(Id); }))
 	{
-		const FString X = Cs[FMath::FloorToInt32(Mulberry(SnowState) * Cs.Num())];
+		const FString X = WereThere[FMath::FloorToInt32(Mulberry(SnowState) * WereThere.Num())];
 		Out.Append(Say(Lf[TEXT("lieLater")], AboutCtx(X)));
 		Morale = FMath::Max(D->Config[TEXT("morale")][TEXT("min")].I(), Morale - 1);
 	}

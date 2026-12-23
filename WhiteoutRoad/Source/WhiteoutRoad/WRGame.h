@@ -338,6 +338,8 @@ private:
 	/** What the people you left were given and told. LeaveOne: whoever speaks for them. */
 	bool bGaveFood = false, bGaveBlankets = false, bKeptBlankets = false;
 	FString Told, LeaveOne;
+	/** Who was in the car when you told them. */
+	TArray<FString> ToldBefore;
 	bool bMealSaid = false;
 	/** Somebody on their feet in the night: what can be said to them, and how many tries are left. */
 	FString WalkId;
@@ -439,6 +441,8 @@ private:
 	FString ClosedHint() const;
 	void Fetchable(FWRScreen& S) const;
 	FWRCtx LeaveCtx() const;
+	bool LeaveFree() const;
+	const FWRJ& LeaveLine(const FString& Key) const;
 
 	// phases
 	void Opening();

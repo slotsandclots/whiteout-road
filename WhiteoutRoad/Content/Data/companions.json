@@ -121,7 +121,7 @@
     ],
     "needsFreed": false,
     "refuses": [],
-    "ledgerLeft": "Left at the bus. She was seeing to the others.",
+    "ledgerLeft": "Left at the bus. She was still checking on the others.",
     "secret": {
       "find": [
         "@you There's a form folded up in this glove. It's a child's name, and a dose. Nobody's signed it."
@@ -321,7 +321,7 @@
     ],
     "needsFreed": false,
     "refuses": [],
-    "ledgerLeft": "Left at the bus. She told you to go.",
+    "ledgerLeft": "Left at the bus. She told you to drive carefully.",
     "secret": {
       "find": [
         "@you There's crackers in this napkin. They've been counted out. And that handkerchief's got blood on it."

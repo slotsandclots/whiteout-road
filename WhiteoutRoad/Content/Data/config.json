@@ -458,6 +458,7 @@
         "under": 1000,
         "text": [
           "@harbor_radio This is Port Ansel. The ferry's still here, and we'll wait for you as long as we can. Don't let anybody walk off alone. If somebody comes to your car at night, ask them if they're cold. If they say no, keep your doors locked. I know how that sounds.",
+          "@harbor_radio We told you six days. The way this ice is coming in, it'll be less.",
           "@other|random Who wouldn't be cold in this?",
           "@us I don't know. I don't want to find out.",
           "@alone Who wouldn't be cold in this?"
@@ -556,36 +557,28 @@
       "label": "Clear",
       "w": 3,
       "fuel": 0,
-      "drive": [
-        "@you Blue sky. I can actually see the road."
-      ]
+      "drive": [["@you Blue sky. I can actually see the road."], ["@you It's clear again. I don't trust it."], ["@you I can see the road today."]]
     },
     {
       "id": "flurry",
       "label": "Flurries",
       "w": 3,
       "fuel": 0,
-      "drive": [
-        "@you It's only light snow. Keep the wipers going."
-      ]
+      "drive": [["@you It's only light snow. Keep the wipers going."], ["@you Just a little snow today. I'll take it."], ["@you It's snowing, but I can see."]]
     },
     {
       "id": "storm",
       "label": "Storm",
       "w": 2,
       "fuel": 1,
-      "drive": [
-        "@you That wind's shoving us about. The wipers can't keep up."
-      ]
+      "drive": [["@you That wind's shoving us about. The wipers can't keep up."], ["@you Here comes the wind again."], ["@you I'm going to have to go slow in this."]]
     },
     {
       "id": "whiteout",
       "label": "Whiteout",
       "w": 1,
       "fuel": 1,
-      "drive": [
-        "@you I can't see past the hood. I'm steering by the noise of the rumble strip."
-      ]
+      "drive": [["@you I can't see past the hood. I'm steering by the noise of the rumble strip."], ["@you It's all white again. I'll go slow."], ["@you I can't see anything. I'll go slow."]]
     }
   ],
   "cars": [
@@ -918,8 +911,11 @@
     },
     "cook": {
       "text": [
-        "@you That should have taken two more tins. How do you do that?",
-        "@actor I put water in it, and I don't tell anybody."
+        [
+          "@you That should have taken two more tins. How do you do that?",
+          "@actor I put water in it, and I don't tell anybody."
+        ],
+        []
       ]
     },
     "medicNight": {
@@ -947,8 +943,15 @@
         "@actor Come and sit on this side. It's out of the wind."
       ],
       "apart": [
-        "@you {actor}? Why are you sleeping right over there?",
-        "@actor I'm fine here."
+        [
+          "@you {actor}? Why are you sleeping right over there?",
+          "@actor I'm fine here."
+        ],
+        [
+          "@you You could sleep over here, {actor}.",
+          "@actor I know I could."
+        ],
+        []
       ]
     },
     "mutinyWarning": [
@@ -1092,7 +1095,15 @@
       "@you That's the last of the food gone. It doesn't matter. The next stop's {goal}."
     ],
     "fedLessMore": [
-      "@actor So some of us eat, and the rest of us watch. All right."
+      [
+        "@actor So some of us eat, and the rest of us watch. All right."
+      ],
+      [
+        "@actor It's fine. I wasn't that hungry."
+      ],
+      [
+        "@actor No. Go ahead. Eat."
+      ]
     ],
     "waterShort": [
       "@us We've got food, but the water won't go around.",
@@ -1639,7 +1650,7 @@
     "max": 4,
     "start": 3,
     "startFor": {
-      "toby": 2
+      "toby": 1
     },
     "keep": 3,
     "findChance": 0.45,
@@ -1674,8 +1685,8 @@
       "nightly": [
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1
       ],
       "loud": 1,
@@ -2018,6 +2029,17 @@
           ]
         }
       ],
+      "introFree": [
+        "@you That's it. I'm not taking anybody else. That leaves {names}, standing there, watching me.",
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@other|random Give them something. We can't just drive off."
+          ]
+        }
+      ],
       "foodText": [
         "@you Take these. Eat one tonight. Don't save them.",
         "@left Thank you."
@@ -2039,6 +2061,10 @@
         "@left You're not giving us anything?",
         "@you I can't. I'm sorry."
       ],
+      "nothingTextOne": [
+        "@left You're not giving me anything?",
+        "@you I can't. I'm sorry."
+      ],
       "ask": [
         "@left So you're coming back, right?"
       ],
@@ -2046,9 +2072,19 @@
         "@you There's no room. I'm sorry. Start walking, and stay on the road. The ferry's at Port Ansel.",
         "@left Okay. At least you said it."
       ],
+      "truthTextFree": [
+        "@you I'm not taking you with me. I'm sorry. Start walking, and stay on the road. The ferry's at Port Ansel.",
+        "@left You've got a seat. I can see it from here.",
+        "@you I know."
+      ],
       "lieText": [
         "@you We'll come back for you. Stay right here.",
         "@left Okay. We'll be right here."
+      ],
+      "lieTextOne": [
+        "@us We'll come back for you. Stay right here.",
+        "@alone I'll come back for you. Stay right here.",
+        "@left Okay. I'll be right here."
       ],
       "silentText": [
         "@left You could at least say something."
