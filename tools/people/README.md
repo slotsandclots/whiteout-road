@@ -30,7 +30,9 @@ It shows the face, age and colouring, not how good the MetaHuman will look.
 3. `build_people.py recipes.json OUT` shows what it would do. `--go` makes each person up to skin and hair and stops, for a look and a blind guess
    of the age, because the rig freezes the face. `--go --build trucker` rigs and builds the ones that passed.
 
-It refuses to start while an editor is open or memory is short, uses a fresh editor for each person, and goes on where it stopped.
+It refuses to start while an editor is open or memory is short, uses a fresh editor for each person, skips the steps a person already
+has, and rigs nobody whose look was not made first. A changed recipe counts as somebody new.
+`heads_on_pc.py` needs `../characters/metahuman/match_head.py`, which is on the branch of PR 98.
 
 ## Not proven until then
 - Whether the scripts run at all: names of the settings come from Epic's 5.8 documentation and the Toby test (`../characters/metahuman`).

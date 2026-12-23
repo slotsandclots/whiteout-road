@@ -1864,79 +1864,79 @@
   }
  },
  {
-  "seed": 205,
+  "seed": 243,
   "role": "two_b",
   "version": 1,
   "name": "the woman at the window",
   "speaker": "b_two_b",
   "sex": "woman",
-  "age": 31,
+  "age": 25,
   "body": {
-   "height_cm": 168.227,
-   "masculine": 0.142,
-   "fat": 0.109,
-   "muscle": 0.226,
-   "shoulders": 0.594
+   "height_cm": 159.458,
+   "masculine": 0.04,
+   "fat": 0.212,
+   "muscle": 0.372,
+   "shoulders": 0.464
   },
   "mix": {
-   "standard": 0.572,
+   "standard": 0.328,
    "heads": {
-    "f_001": 0.412,
-    "f_006": 0.22,
-    "f_003": -0.31,
-    "m_004": 0.106
+    "f_003": 0.655,
+    "f_006": 0.178,
+    "f_001": -0.307,
+    "m_003": 0.146
    }
   },
   "face": {
-   "width": -0.026,
-   "jaw": -0.074,
-   "length": -0.012,
-   "nose": 0.852,
-   "nose_width": 1.092,
-   "bridge": 0.141,
-   "brow": -0.514,
-   "chin": -0.074,
-   "cheeks": -0.266,
-   "lips": 0.067,
-   "ears": 0.967,
-   "neck": -0.071,
+   "width": -0.038,
+   "jaw": -0.063,
+   "length": -0.009,
+   "nose": 0.971,
+   "nose_width": 1.057,
+   "bridge": 0.11,
+   "brow": -0.215,
+   "chin": -0.485,
+   "cheeks": -0.245,
+   "lips": -0.014,
+   "ears": 0.998,
+   "neck": -0.085,
    "lines": 0.0,
    "heavy": 0.0
   },
   "skin": {
-   "look": "pale",
+   "look": "fair",
    "tone": [
-    0.421,
-    0.108
+    0.498,
+    0.25
    ],
    "texture": 27,
-   "roughness": 0.974,
-   "cheeks": 0.679,
-   "nose": 0.739,
+   "roughness": 1.059,
+   "cheeks": 0.529,
+   "nose": 0.589,
    "freckles": 0.0
   },
-  "eyes": "blue",
+  "eyes": "hazel",
   "hair": {
-   "style": "long_straight",
-   "melanin": 0.421,
-   "redness": 0.16,
-   "roughness": 0.554,
+   "style": "ponytail",
+   "melanin": 0.714,
+   "redness": 0.164,
+   "roughness": 0.683,
    "white": 0.0
   },
   "brows": {
-   "style": "thin",
-   "melanin": 0.541,
-   "redness": 0.16
+   "style": "natural",
+   "melanin": 0.834,
+   "redness": 0.164
   },
   "beard": {
    "style": "none",
-   "melanin": 0.4,
-   "redness": 0.21,
+   "melanin": 0.678,
+   "redness": 0.214,
    "ice": false
   },
   "clothes": {
    "coat": "parka",
-   "trousers": "jeans",
+   "trousers": "snow_trousers",
    "boots": "winter_boots",
    "hat": "none",
    "scarf": "none"
@@ -2255,7 +2255,7 @@
   },
   "eyes": "brown",
   "hair": {
-   "style": "bun",
+   "style": "curly_short",
    "melanin": 0.974,
    "redness": 0.0,
    "roughness": 0.599,
@@ -2508,7 +2508,7 @@
   },
   "eyes": "brown",
   "hair": {
-   "style": "bald_top",
+   "style": "short_messy",
    "melanin": 0.255,
    "redness": 0.018,
    "roughness": 0.64,
@@ -2625,7 +2625,7 @@
   }
  },
  {
-  "seed": 139,
+  "seed": 114,
   "role": "swap",
   "version": 1,
   "name": "the woman in the other car",
@@ -2633,71 +2633,71 @@
   "sex": "woman",
   "age": 52,
   "body": {
-   "height_cm": 166.086,
-   "masculine": 0.108,
-   "fat": 0.216,
-   "muscle": 0.244,
-   "shoulders": 0.438
+   "height_cm": 161.671,
+   "masculine": 0.082,
+   "fat": 0.35,
+   "muscle": 0.384,
+   "shoulders": 0.352
   },
   "mix": {
-   "standard": 0.34,
+   "standard": 0.406,
    "heads": {
-    "f_001": 0.46,
-    "f_006": 0.192,
-    "f_003": -0.134,
-    "m_005": 0.142
+    "f_001": 0.434,
+    "f_003": 0.388,
+    "f_006": -0.346,
+    "m_004": 0.118
    }
   },
   "face": {
-   "width": 0.002,
-   "jaw": -0.087,
-   "length": 0.023,
-   "nose": 1.073,
-   "nose_width": 1.004,
-   "bridge": -0.034,
-   "brow": -0.199,
-   "chin": 0.104,
-   "cheeks": -0.385,
-   "lips": 0.053,
-   "ears": 1.028,
-   "neck": -0.057,
+   "width": -0.012,
+   "jaw": -0.074,
+   "length": 0.039,
+   "nose": 0.873,
+   "nose_width": 0.923,
+   "bridge": -0.086,
+   "brow": -0.672,
+   "chin": -0.276,
+   "cheeks": -0.262,
+   "lips": 0.281,
+   "ears": 1.004,
+   "neck": -0.031,
    "lines": 0.345,
-   "heavy": 0.0
+   "heavy": 0.025
   },
   "skin": {
-   "look": "olive",
+   "look": "tan",
    "tone": [
-    0.503,
-    0.434
+    0.53,
+    0.578
    ],
    "texture": 27,
-   "roughness": 1.045,
-   "cheeks": 0.587,
-   "nose": 0.647,
+   "roughness": 1.076,
+   "cheeks": 0.575,
+   "nose": 0.635,
    "freckles": 0.0
   },
-  "eyes": "hazel",
+  "eyes": "brown",
   "hair": {
-   "style": "bob",
-   "melanin": 0.649,
-   "redness": 0.082,
-   "roughness": 0.582,
-   "white": 0.315
+   "style": "long_wavy",
+   "melanin": 0.775,
+   "redness": 0.011,
+   "roughness": 0.62,
+   "white": 0.124
   },
   "brows": {
-   "style": "thin",
-   "melanin": 0.731,
-   "redness": 0.082
+   "style": "flat",
+   "melanin": 0.88,
+   "redness": 0.011
   },
   "beard": {
    "style": "none",
-   "melanin": 0.617,
-   "redness": 0.132,
+   "melanin": 0.736,
+   "redness": 0.061,
    "ice": false
   },
   "clothes": {
    "coat": "wool_coat",
-   "trousers": "jeans",
+   "trousers": "snow_trousers",
    "boots": "winter_boots",
    "hat": "none",
    "scarf": "scarf"
@@ -2705,7 +2705,7 @@
   "colours": {
    "coat": "charcoal",
    "trousers": "denim",
-   "boots": "black",
+   "boots": "brown",
    "scarf": "mustard"
   }
  },
@@ -2962,87 +2962,87 @@
   }
  },
  {
-  "seed": 114,
+  "seed": 111,
   "role": "hum_4",
   "version": 1,
   "name": "one of the people humming",
   "speaker": null,
   "sex": "woman",
-  "age": 30,
+  "age": 24,
   "body": {
-   "height_cm": 163.318,
+   "height_cm": 155.336,
    "masculine": 0.082,
-   "fat": 0.289,
-   "muscle": 0.467,
-   "shoulders": 0.352
+   "fat": 0.488,
+   "muscle": 0.3,
+   "shoulders": 0.448
   },
   "mix": {
-   "standard": 0.488,
+   "standard": 0.116,
    "heads": {
-    "f_001": 0.36,
-    "f_003": 0.38,
-    "f_006": -0.346,
-    "m_004": 0.118
+    "f_001": 0.468,
+    "f_003": 0.339,
+    "f_006": -0.047,
+    "m_005": 0.124
    }
   },
   "face": {
-   "width": -0.016,
-   "jaw": -0.08,
-   "length": 0.031,
-   "nose": 0.84,
-   "nose_width": 0.923,
-   "bridge": -0.086,
-   "brow": -0.672,
-   "chin": -0.276,
-   "cheeks": -0.159,
-   "lips": 0.425,
-   "ears": 0.979,
-   "neck": -0.034,
+   "width": -0.007,
+   "jaw": -0.05,
+   "length": -0.023,
+   "nose": 0.819,
+   "nose_width": 1.002,
+   "bridge": -0.023,
+   "brow": -0.277,
+   "chin": -0.022,
+   "cheeks": 0.259,
+   "lips": 0.01,
+   "ears": 1.048,
+   "neck": -0.029,
    "lines": 0.0,
-   "heavy": 0.0
+   "heavy": 0.232
   },
   "skin": {
-   "look": "brown",
+   "look": "olive",
    "tone": [
-    0.56,
-    0.728
+    0.485,
+    0.408
    ],
    "texture": 27,
-   "roughness": 1.076,
-   "cheeks": 0.575,
-   "nose": 0.635,
+   "roughness": 0.959,
+   "cheeks": 0.636,
+   "nose": 0.696,
    "freckles": 0.0
   },
   "eyes": "brown",
   "hair": {
-   "style": "ponytail",
-   "melanin": 0.895,
-   "redness": 0.003,
-   "roughness": 0.62,
+   "style": "bob",
+   "melanin": 0.892,
+   "redness": 0.116,
+   "roughness": 0.64,
    "white": 0.0
   },
   "brows": {
-   "style": "flat",
+   "style": "thin",
    "melanin": 1.0,
-   "redness": 0.003
+   "redness": 0.116
   },
   "beard": {
    "style": "none",
-   "melanin": 0.85,
-   "redness": 0.053,
+   "melanin": 0.847,
+   "redness": 0.166,
    "ice": false
   },
   "clothes": {
    "coat": "parka_undone",
-   "trousers": "snow_trousers",
+   "trousers": "jeans",
    "boots": "winter_boots",
    "hat": "none",
    "scarf": "none"
   },
   "colours": {
-   "coat": "charcoal",
+   "coat": "brown",
    "trousers": "denim",
-   "boots": "brown"
+   "boots": "black"
   }
  },
  {

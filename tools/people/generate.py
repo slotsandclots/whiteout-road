@@ -53,7 +53,10 @@ def make(seed, role='anyone'):
         d = P; *up, last = path.split('.')
         for k in up: d = d[k]
         assert last in d, ('no such value', path); d[last] = v
-    return P
+    assert P['age'] >= 18, 'grown-ups only'; return P
+def ident(p):
+    """role, seed and a fingerprint of the whole recipe, so that a changed recipe is somebody new"""
+    return '%s_%s_%s' % (p['role'], p['seed'], hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest()[:6])
 
 def vector(p):
     """what makes a face different to look at, in numbers of similar size"""

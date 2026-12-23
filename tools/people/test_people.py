@@ -1,4 +1,4 @@
-"""python test_people.py: the promises of the generator, checked over 3000 people"""
+"""python test_people.py: the promises of the generator, checked over 200 people of every role"""
 import json, os, generate as G
 H = os.path.dirname(os.path.abspath(__file__)); P = json.load(open(os.path.join(H, 'recipes.json'))); assert P == [G.make(r['seed'], k) for k, r in G.ROLES.items() if 'seed' in r], 'recipes.json is old: python generate.py --all --out recipes.json'; assert not G.check(P)
 assert G.make(7) == G.make(7) != G.make(8)
