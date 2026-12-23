@@ -26,6 +26,7 @@ FString AWRDirector::StageFor(const FString& Raw) const
 		}
 		return Own ? *Own : Stage;
 	}
+	if (const FString Set = StopSetNow(); !Set.IsEmpty()) { return Set; } // an event with a place of its own
 	if (Phase != TEXT("night")) { return Stage; }
 	// where they chose to sleep is what is seen: the fire burns only if they lit one
 	const bool bInCar = Stage == TEXT("car_interior");
