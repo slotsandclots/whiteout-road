@@ -201,8 +201,8 @@
         },
         {
           "id": "gate_names",
-          "label": "Stay, and read them their names.",
-          "hint": "You know all of them now. The ferry won't wait for you.",
+          "label": "Stay on the dock and call all of them back.",
+          "hint": "You know every name from 1911 now. The ferry won't wait for you.",
           "if": {
             "allPages": true
           },
