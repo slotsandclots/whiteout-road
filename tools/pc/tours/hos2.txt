@@ -1,0 +1,38 @@
+3 opening hospital
+13 shot hos2_1
+20 shot hos2_2
+27 shot hos2_3
+34 shot hos2_4
+41 shot hos2_5
+48 shot hos2_6
+55 shot hos2_7
+60 shot hos2_8
+65 shot hos2_9
+70 shot hos2_10
+75 shot hos2_11
+79 shot hos2_12
+83 shot hos2_13
+88 shot hos2_14
+93 shot hos2_15
+100 state
+101 shot hos2_16
+103.5 shot hos2_17
+106 shot hos2_18
+108.5 shot hos2_19
+111 shot hos2_20
+113.5 shot hos2_21
+116 shot hos2_22
+118.5 shot hos2_23
+121 shot hos2_24
+123.5 shot hos2_25
+126 shot hos2_26
+128.5 shot hos2_27
+131 shot hos2_28
+133.5 shot hos2_29
+136 shot hos2_30
+138.5 shot hos2_31
+141 shot hos2_32
+143.5 shot hos2_33
+146 shot hos2_34
+147 state
+148 quit

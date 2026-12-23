@@ -58,7 +58,7 @@ def boxuv(o, s):
 
 def note(V, name, meshes):
     """what import_vehicle.py needs to know: where it goes, its meshes, its texture sets and how bright the baked paint of each is"""
-    json.dump({'folder': '/Game/Vehicles/' + getattr(V, 'FOLDER', name.capitalize()), 'meshes': meshes, 'paint': getattr(V, 'PAINT', (.47, .125, .012)),
+    json.dump({'folder': '/Game/Vehicles/' + getattr(V, 'FOLDER', name.capitalize()), 'meshes': meshes, 'paint': getattr(V, 'PAINT', (.47, .125, .012)), 'gamesnow': hasattr(V, 'GAMESNOW'),
                'sets': {st: json.load(open(WORK + 'luma_%s.json' % st)) for st in V.SETS}}, open(WORK + 'out/' + name + '/vehicle.json', 'w'), indent=1)
 
 
@@ -89,7 +89,7 @@ def export(V, name):
     tr = [o for o in [bpy.data.objects.get('trans')] if o] + lit
     for l in tr: boxuv(l, 1)
     parts.setdefault(V.TRANS, []).extend(tr)        # a small prop keeps its lamp in the same mesh: TRANS names that mesh
-    for g, k in V.SNOW.items(): boxuv(bpy.data.objects[g], .8); parts.setdefault(k, []).append(bpy.data.objects[g])
+    for g, k in V.SNOW.items(): boxuv(bpy.data.objects[g], getattr(V, 'GAMESNOW', .8)); parts.setdefault(k, []).append(bpy.data.objects[g])
     final = [join(L, k) for k, L in parts.items() if L]
     for m in bpy.data.materials: m.name = m.name if m.name.startswith('M_') or m.name == 'lamp' else 'M_' + m.name        # `lamp` is a slot the game looks for by name
     for st in V.SETS:

@@ -90,7 +90,7 @@
    "choices": {
     "off": [
      {"at": 0.0, "sound": "click", "vol": 1, "side": 0.2, "bare": true},
-     {"at": 0.0, "loop": "extra", "sound": "", "vol": 0}
+     {"on": "That's enough", "at": 0.6, "loop": "extra", "sound": "", "vol": 0}
     ],
     "tell": [
      {"on": "How many of you", "end": true, "at": 0.2, "sound": "static", "vol": 0.8, "hold": 0.6}

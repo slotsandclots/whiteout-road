@@ -31,3 +31,19 @@ Every companion except Walt (whose model was in the game first) has in `wreck_pe
 `"size"` in the recipe scales a whole person; `"head"` scales only the head (the face's own rig does it, `FWRFaceProxy`). Toby is `.88` with a head of `1.13`: a grown person's head on a smaller body is what makes someone read as a child.
 
 `"feel"` says how much of a mood and of speech reaches the face (Toby `.6`): the clips were acted by grown-ups.
+
+## Unfinished: coats that sit
+
+Bone weights alone cannot make a long coat sit: the front hem rides up and the back hem scoops. `seat.py` drops the skirt over a seated body with cloth simulation and keeps the difference as a second shape (`sit` in the part file, one half for each thigh; `bends()` in `pieces.py` blends it in from 12 to 78 degrees of thigh bend). It is **off** unless `SEAT=1` is set, so a normal rerun gives the coats that are in the game.
+
+State: the back hem lies properly on the seat. The front of the skirt still sinks into the thighs. Not done: a front that lies on the thighs, the export as morph targets (`Sit_L`, `Sit_R`), the game code that drives them by the thigh angle, the other long coats (Irene, Vivian, Mara). Delete `work/seat.npz` when a parameter changes, or the old result is used again.
+
+## Looking
+
+- `near2.py pose:x,y,z,distance,side,height ...` takes close pictures of a dressed person in a pose (poses are in `poses.py`).
+- `tt3.py own` shows the talking face from four sides. `talk.py` needs `FACE_DNA` (the pack's head `.uasset` on the PC) and, for a mood of the pack, `FACE_CLIP` (made from the pack's clip, so it stays out of git).
+- `lineup.py` shows one person standing from a fixed camera, so that heights compare.
+
+## In the game
+
+Unreal decides whether a head is in view by where it is on a person standing upright. `WRPersonBounds` in `WRDirector.h` widens that. Without it a kneeling person loses their head in a close-up.

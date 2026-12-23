@@ -1,0 +1,49 @@
+3 opening wreck now
+5 weather whiteout
+6 go night
+9 tune look.newstorm 0 1
+14 shot stm_1
+14.5 state
+15 undo look.newstorm
+22 shot stm_2
+25 shot stm_3
+25.5 state
+26 tune look.banks 3 1
+31 shot stm_4
+31.5 undo look.banks
+32 tune look.haze 2 1
+36 shot stm_5
+36.5 undo look.haze
+37 tune look.drift 2.5 1
+42 shot stm_6
+42.5 undo look.drift
+43 go road
+48 tune look.newstorm 0 1
+52 shot stm_7
+52.5 state
+53 undo look.newstorm
+60 shot stm_8
+61 shot stm_9
+61.5 state
+62 tune look.beams 2.5 1
+66 shot stm_10
+66.5 undo look.beams
+67 weather flurry
+75 shot stm_11
+76 weather whiteout
+77 event n_headlights
+80 skip
+92 shot stm_12
+92.5 state
+93 go scavenge:pinegate
+101 shot stm_13
+101.5 state
+102 event r_diner
+105 shot stm_14
+106 skip
+112 shot stm_15
+113 opening checkpoint
+131 shot stm_16
+139 shot stm_17
+139.5 state
+141 quit

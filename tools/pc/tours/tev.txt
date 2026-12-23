@@ -1,0 +1,69 @@
+5.0 event n_meeting
+12.0 shot tev_1
+16.0 shot tev_2
+20.0 shot tev_3
+25.0 shot tev_4
+29.0 shot tev_5
+35.0 shot tev_6
+37.0 skip
+41.0 shot tev_7
+41.3 state
+42.0 choose answer
+45.0 shot tev_8
+49.0 shot tev_9
+54.0 shot tev_10
+56.0 skip
+59.0 state
+60.0 event n_boxes
+65.0 shot tev_11
+69.0 shot tev_12
+74.0 shot tev_13
+76.0 skip
+80.0 shot tev_14
+80.3 state
+81.0 event r_diner
+84.0 shot tev_15
+89.0 shot tev_16
+95.0 shot tev_17
+97.0 skip
+101.0 shot tev_18
+101.3 state
+102.0 choose coat
+105.0 shot tev_19
+108.0 shot tev_20
+112.0 shot tev_21
+114.0 skip
+117.0 state
+118.0 event r_kid
+121.0 shot tev_22
+125.0 shot tev_23
+129.0 shot tev_24
+131.0 skip
+135.0 shot tev_25
+135.3 state
+136.0 choose stop
+141.0 shot tev_26
+142.5 shot tev_27
+144.0 shot tev_28
+148.0 shot tev_29
+150.0 skip
+153.0 state
+154.0 go morning
+160.0 event r_kid
+164.0 shot tev_30
+166.0 skip
+170.0 shot tev_31
+170.3 state
+171.0 choose pass
+174.0 shot tev_32
+177.0 shot tev_33
+179.0 skip
+182.0 state
+183.0 event r_diner
+187.0 shot tev_34
+191.0 shot tev_35
+195.0 shot tev_36
+197.0 skip
+201.0 shot tev_37
+201.3 state
+202.0 quit

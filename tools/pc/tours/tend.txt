@@ -1,0 +1,93 @@
+5.0 go gate
+12.0 shot tend_1
+19.0 shot tend_2
+19.3 state
+20.5 go arrived
+27.5 shot tend_3
+34.5 shot tend_4
+34.8 state
+36.0 go stayed
+43.0 shot tend_5
+50.0 shot tend_6
+50.3 state
+51.5 go bad:what_you_ate
+58.5 shot tend_7
+65.5 shot tend_8
+65.8 state
+67.0 go bad:save_a_seat
+74.0 shot tend_9
+81.0 shot tend_10
+81.3 state
+82.5 go bad:everybody_answers
+89.5 shot tend_11
+96.5 shot tend_12
+96.8 state
+98.0 go bad:one_over
+105.0 shot tend_13
+112.0 shot tend_14
+112.3 state
+113.5 go bad:one_short
+120.5 shot tend_15
+127.5 shot tend_16
+127.8 state
+129.0 go fail:starved
+136.0 shot tend_17
+143.0 shot tend_18
+143.3 state
+144.5 go fail:out_of_gas
+151.5 shot tend_19
+158.5 shot tend_20
+158.8 state
+160.0 go fail:raided
+167.0 shot tend_21
+174.0 shot tend_22
+174.3 state
+175.5 go fail:killed
+182.5 shot tend_23
+189.5 shot tend_24
+189.8 state
+191.0 go fail:abandoned
+198.0 shot tend_25
+205.0 shot tend_26
+205.3 state
+206.5 go fail:the_gap
+213.5 shot tend_27
+220.5 shot tend_28
+220.8 state
+222.0 go fail:everyone_but_you
+229.0 shot tend_29
+236.0 shot tend_30
+236.3 state
+237.5 go fail:all_home
+244.5 shot tend_31
+251.5 shot tend_32
+251.8 state
+253.0 go fail:mr_pell
+260.0 shot tend_33
+267.0 shot tend_34
+267.3 state
+268.5 go fail:the_lamplight
+275.5 shot tend_35
+282.5 shot tend_36
+282.8 state
+284.0 go fail:the_names
+291.0 shot tend_37
+298.0 shot tend_38
+298.3 state
+299.5 go beforedark
+306.5 shot tend_39
+313.5 shot tend_40
+313.8 state
+315.0 go lastleg
+322.0 shot tend_41
+329.0 shot tend_42
+329.3 state
+330.5 go rations
+337.5 shot tend_43
+344.5 shot tend_44
+344.8 state
+346.0 go night
+353.0 shot tend_45
+360.0 shot tend_46
+360.3 state
+361.5 quit

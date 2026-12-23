@@ -153,4 +153,4 @@ Both are switched off in the debug menu (F8, Rules) or with `on: 0`; then the ga
 
 ## How long it takes from a choice to the next
 
-`node reference/pace.js` adds up the acted scenes and the spoken words and lists the slowest. The lengths of the scenes are in `tools/check/scene_lengths.json`, measured in the preview tool on Dec 22 2026: measure again after changing a scene.
+`node reference/pace.js` adds up the acted scenes and the spoken words, which run together (docs/moments.md, "Words over the scene"), and lists the slowest; `node reference/pace.js 600 15 silent` shows how it was with the words after the scene (15% over 30 seconds, now 8%). The lengths of the scenes are in `tools/check/scene_lengths.json`, measured in the preview tool on Dec 22 2026: measure again after changing a scene.

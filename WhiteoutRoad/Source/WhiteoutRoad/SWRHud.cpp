@@ -311,8 +311,8 @@ void SWRHud::OnNewScreen()
 		if (D && D->IsMenu()) { History.Reset(); } // the log is of one run
 		if (D && S.Type != EWRScreenType::Ending && !bWalk)
 		{
-			for (const FString& P : S.Paras) { Lines.Append(WRLines::Split(P, G->FindTemplate(P), D->GetNameMap())); }
-			if (!D->IsSequencePlaying())
+			for (const FString& P : D->GetPageParas()) { Lines.Append(WRLines::Split(P, G->FindTemplate(P), D->GetNameMap())); }
+			if (!D->IsSequencePlaying() && !D->IsLeading())
 			{
 				History.Add(TEXT("\u2014 ") + S.Title.ToUpper() + TEXT(" \u2014"));
 				if (!S.Because.IsEmpty()) { History.Add(TEXT("\u2014 ") + S.Because); } // set apart in the log, like a heading
@@ -325,7 +325,7 @@ void SWRHud::OnNewScreen()
 		EndQueue.Reset(); EndIdx = 0; EndLeft = 0.f; bEndVoiced = false;
 		if (S.Type == EWRScreenType::Ending) { QueueEnding(0); }
 		// a staged sequence that already spoke this screen's text: go straight to the choices
-		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = bAlreadySaid = true; DoneClock = 1.f; EndQueue.Reset(); }
+		if (D && !D->IsSequencePlaying() && D->ConsumeTextShown()) { bTextDone = true; bSkipped = D->WasTextCut(); bAlreadySaid = !bSkipped; DoneClock = bSkipped ? 0.25f : 0.f; EndQueue.Reset(); }
 		bWasBusy = D && D->IsBusy();
 		if (S.Type == EWRScreenType::Ration)
 		{
@@ -359,7 +359,7 @@ void SWRHud::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime,
 	{
 		if (!bTextDone && !bLogOpen && !bSettingsOpen && Lines.IsValidIndex(LineIdx))
 		{
-			const bool bReminded = LineIdx > 0 || G->GetScreen().Because.IsEmpty() || LineClock >= 0.5f; // the reminder is there a moment before the first words
+			const bool bReminded = LineIdx > 0 || D->IsLeading() || G->GetScreen().Because.IsEmpty() || LineClock >= 0.5f; // the reminder is there a moment before the first words
 			if (!bLineStarted && bReminded)
 			{
 				bLineStarted = true;
@@ -487,7 +487,7 @@ void SWRHud::Rebuild()
 			[
 				SNew(STextBlock).Font(Outlined(SeqSize)).AutoWrapText(true).Justification(ETextJustify::Center)
 				.ShadowOffset(FVector2D(1.5f, 2.f)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.9f)).ColorAndOpacity(ColText)
-				.Text_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return FText::FromString(D ? D->GetSeqSubtitle() : FString()); })
+				.Text_Lambda([this, Dir]() { const AWRDirector* D = Dir.Get(); return FText::FromString(D ? D->GetSeqSubtitle(bSubtitles) : FString()); })
 			]
 		];
 		if (Dir->IsSequencePlaying())
@@ -639,7 +639,7 @@ TSharedRef<SWidget> SWRHud::BuildPanel()
 	if (bAlreadySaid) {} // the acted scene said it: only what to do next
 	else if (bSkipped || !Lines.Num())
 	{
-		for (const FString& P : S.Paras) { Paras->AddSlot().Padding(0, 0, 14, 9)[Text(Readable(P), 17)]; }
+		for (const FString& P : Director.IsValid() ? Director->GetPageParas() : S.Paras) { Paras->AddSlot().Padding(0, 0, 14, 9)[Text(Readable(P), 17)]; }
 	}
 	else
 	{
@@ -716,6 +716,7 @@ void SWRHud::FinishText(bool bBySkip)
 			D->SoundSkipLines(Rest);
 		}
 		D->EndLines(bBySkip);
+		if (D->IsLeading()) { D->OnLeadSaid(); return; } // on to what happens there
 	}
 	Rebuild();
 }
@@ -747,15 +748,17 @@ TSharedRef<SWidget> SWRHud::BuildLinePanel()
 	const FLinearColor WhoColor = Dir.IsValid() ? Dir->GetSpeakerColor(Line.Speaker) : ColText;
 	const bool bHide = !bSubtitles && bLineVoiced;
 	const int32 Size = 18 + SubSize * 3;
+	const bool bOnTheWay = Dir.IsValid() && Dir->IsLeading(); // still driving: neither the name of what is ahead nor why it happens is shown yet
+	const bool bBecause = !bOnTheWay && !S.Because.IsEmpty();
 
 	TSharedRef<SVerticalBox> Col = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 8)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(S.Title.ToUpper(), 14, ColDim, TEXT("Bold"), false)]
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(bOnTheWay ? FString() : S.Title.ToUpper(), 14, ColDim, TEXT("Bold"), false)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[BuildCorner()]
 		];
-	if (!S.Because.IsEmpty()) { Col->AddSlot().AutoHeight()[Reminder(S.Because, 16 + SubSize * 2)]; }
+	if (bBecause) { Col->AddSlot().AutoHeight()[Reminder(S.Because, 16 + SubSize * 2)]; }
 	if (!Who.IsEmpty()) { Col->AddSlot().AutoHeight().Padding(0, 0, 0, 3)[Text(Who.ToUpper(), 13, WhoColor, TEXT("Bold"), false)]; }
 	Col->AddSlot().AutoHeight()
 	[
@@ -772,7 +775,7 @@ TSharedRef<SWidget> SWRHud::BuildLinePanel()
 	];
 	Col->AddSlot().AutoHeight().Padding(0, 6, 0, 0).HAlign(HAlign_Right)
 		[Text(FString::Printf(TEXT("%d / %d      click or Space: next      right-click: skip"), LineIdx + 1, Lines.Num()), 13, ColDim, TEXT("Regular"), false)];
-	return SNew(SBox).WidthOverride(1100)[Panel(Col, FMargin(26, 16), FLinearColor(0.f, 0.004f, 0.01f, S.Because.IsEmpty() ? 0.66f : 0.80f))];
+	return SNew(SBox).WidthOverride(1100)[Panel(Col, FMargin(26, 16), FLinearColor(0.f, 0.004f, 0.01f, bBecause ? 0.80f : 0.66f))];
 }
 
 TSharedRef<SWidget> SWRHud::BuildLog()

@@ -488,7 +488,8 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 			UStaticMesh* Body = InLoad<UStaticMesh>(Vehicles[Key][TEXT("parts")][0].S());
 			const FWRJ& Cap = C[TEXT("snow")]; // where its middle is, half its length, half its width
 			const float Top = Body ? (float)Body->GetBoundingBox().Max.Z : 170.f;
-			if (UStaticMesh* Lying = InLoad<UStaticMesh>(TEXT("/Game/Vehicles/Checkpoint/SM_Snow_Roof")))
+			if (AddRoofCap(G, Cap, Top)) {}
+			else if (UStaticMesh* Lying = InLoad<UStaticMesh>(TEXT("/Game/Vehicles/Checkpoint/SM_Snow_Roof")))
 			{
 				UStaticMeshComponent* S1 = NewObject<UStaticMeshComponent>(this); // two metres square, with its middle on the roof
 				S1->SetMobility(EComponentMobility::Movable);
@@ -914,7 +915,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			}
 			// a movement may carry the body away from where the figure stands: without this it would be culled
 			TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
-			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(3.f); } }
+			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(C)) { Prim->SetBoundsScale(WRPersonBounds); } }
 			// a helmet, a wristband: small shapes that follow a bone
 			for (const FWRJ& W : P[TEXT("wears")].Arr)
 			{

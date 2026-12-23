@@ -1,0 +1,2 @@
+# a blue screen or a reset of the display driver since the restart of 22 December 10:25:43: then nothing starts
+Get-WinEvent -FilterHashtable @{LogName='System';StartTime=[datetime]'2026-12-22 10:26:30'} -ErrorAction SilentlyContinue | Where-Object { ($_.Id -eq 1001 -and $_.ProviderName -match 'WER-SystemError|BugCheck') -or ($_.ProviderName -match 'nvlddmkm|^Display$' -and $_.Level -le 3) -or $_.ProviderName -match 'WHEA' } | ForEach-Object { "{0:HH:mm:ss} {1} {2}" -f $_.TimeCreated,$_.Id,$_.ProviderName }

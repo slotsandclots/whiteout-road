@@ -1,0 +1,47 @@
+5.0 car snowplow
+6.0 go road
+14.0 shot tve_1
+21.0 shot tve_2
+22.0 go night
+31.0 shot tve_3
+31.5 state
+32.0 go morning
+40.0 shot tve_4
+42.0 car hearse
+43.0 go road
+51.0 shot tve_5
+58.0 shot tve_6
+59.0 go night
+68.0 shot tve_7
+68.5 state
+69.0 go morning
+77.0 shot tve_8
+79.0 car ambulance
+80.0 go road
+88.0 shot tve_9
+95.0 shot tve_10
+96.0 go night
+105.0 shot tve_11
+105.5 state
+106.0 go morning
+114.0 shot tve_12
+116.0 car snowcat
+117.0 go road
+125.0 shot tve_13
+132.0 shot tve_14
+133.0 go night
+142.0 shot tve_15
+142.5 state
+143.0 go morning
+151.0 shot tve_16
+153.0 opening funeral x
+161.0 shot tve_17
+162.0 choose continue
+171.0 shot tve_18
+171.5 state
+173.0 opening hospital x
+181.0 shot tve_19
+183.0 go stop:farm
+192.0 shot tve_20
+192.5 state
+194.0 quit

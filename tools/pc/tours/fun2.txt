@@ -1,0 +1,40 @@
+3 opening funeral
+13 shot fun2_1
+21 shot fun2_2
+29 shot fun2_3
+39 shot fun2_4
+45 shot fun2_5
+51 shot fun2_6
+58 shot fun2_7
+65 shot fun2_8
+70 shot fun2_9
+75 shot fun2_10
+81 shot fun2_11
+86 shot fun2_12
+91 shot fun2_13
+95 shot fun2_14
+98 shot fun2_15
+103 state
+104 shot fun2_16
+106.5 shot fun2_17
+109 shot fun2_18
+111.5 shot fun2_19
+114 shot fun2_20
+116.5 shot fun2_21
+119 shot fun2_22
+121.5 shot fun2_23
+124 shot fun2_24
+126.5 shot fun2_25
+129 shot fun2_26
+131.5 shot fun2_27
+134 shot fun2_28
+136.5 shot fun2_29
+139 shot fun2_30
+141.5 shot fun2_31
+144 shot fun2_32
+146.5 shot fun2_33
+149 shot fun2_34
+151.5 shot fun2_35
+154 shot fun2_36
+155 state
+156 quit
