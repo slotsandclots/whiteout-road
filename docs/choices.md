@@ -108,7 +108,7 @@ All words are in `ending.json`, `dawn` and `call`. It is never seen whole, never
 - Conditions `iceMin`, `iceMax`: how many of your people are out on the ice. Speaker `@own`: whoever the line is about, wherever they are. Token `{returned}`: the first who came back.
 - F8 has the numbers under "The dawn".
 - How often, for test players (60 runs in each opening): a kind one who lets the ferry go half the time gets `by_name` in 2 to 18%, `the_ice` in 0 to 8% and `it_sleeps` in 2 to 7%.
-- Acted: the dawn, the three endings above and the ferry endings (`docs/big-scenes.md`, "The dawn"). The talk on the dock and the calling itself are read, not acted.
+- Acted: the dawn, the three endings above and the ferry endings (`docs/big-scenes.md`, "The dawn"). The calling is acted too, page by page. Only the talk in front of the ferry is read.
 
 ## Data
 

@@ -15,6 +15,8 @@ Somebody comes back (`n_left`, `x_found`): `MET=toby` is who, `ODD=1` that the S
 
 The dawn (`end_the_ice` and the other endings): `ICE=mara,toby` who is on the ice, `RET=mara` who came back when called, `FLAG=<flag>` a flag of the run, `RISE=0|1` how it is told, and `FOG=260000`, or the Sleeper is lost in the preview's haze.
 
+Calling them off the ice (`end_call`): `ACT=next|again|end`, `ACTOR=mara` who is called, `ICE=mara,toby` all of them in order, `WAS=open:` or `back:toby`, `bell:`, `wrong:`, `lost:`, `RET=toby` who has come back so far, `FRIEND=dale`, `SAY=page.txt` with the lines of the page and `--` where the last answer ends.
+
 Lengths and lines (all in the work folder; do not run two at once, they share a file):
 1. `python3 dump.py` measures all scenes. `node len.js` writes the result to `tools/check/scene_lengths.json` (changed length or cuts).
 2. `node table.js` plays 4,000 runs and collects the words of every scene.

@@ -1192,6 +1192,13 @@ void UWRGame::CallOne(const FString& Id, const FString& Title, int32 Tries, cons
 	if (CompJ(Id)[TEXT("matters")].Truthy()) { DrawSay(Id); } // one of these is theirs
 	CallScreen(Title, Lead, Then);
 }
+// The calling is acted out page by page (WRDawn.inl). The talk in front of the ferry has the same questions and is only read: CallAct is empty there.
+void UWRGame::ActCall(FWRScreen& S, const FString& Who) const
+{
+	if (CallAct.IsEmpty()) { return; }
+	S.Act = TEXT("h_call/") + CallAct; S.ActWho = Who; S.ActParas = CallParas;
+	if (!CallWas.IsEmpty()) { S.ActWas.Add(CallWas); }
+}
 void UWRGame::CallScreen(const FString& Title, const TArray<FString>& Paras, FCalled Then)
 {
 	const FWRJ& C = D->Ending[TEXT("call")];
@@ -1201,6 +1208,7 @@ void UWRGame::CallScreen(const FString& Title, const TArray<FString>& Paras, FCa
 	FWRCtx Name;
 	Name.Actor = Id;
 	FWRScreen S = Scene(Title, D->Ending[TEXT("arrival")][TEXT("stage")].S(), Paras, TEXT("scene"));
+	ActCall(S, Id);
 	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, CompJ(X)[TEXT("matters")][TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
 	if (!Mine.Truthy()) { S.Choices.Add(Choice(TEXT("name"), Fmt(W[TEXT("name")].S(), Name), TEXT("It only helps if they trust you."))); }
 	if (Items.Contains(TEXT("bell")))
@@ -1222,6 +1230,7 @@ void UWRGame::CallScreen(const FString& Title, const TArray<FString>& Paras, FCa
 		{
 			TArray<FString> Notes;
 			ApplyOne(WRHFx(TEXT("use"), TEXT("item"), WRHStr(TEXT("bell"))), FWRCtx(), Notes);
+			CallWas = TEXT("bell:") + Id;
 			Back(Turn(TEXT("callBell"), C2[TEXT("bell")]));
 			return;
 		}
@@ -1232,13 +1241,20 @@ void UWRGame::CallScreen(const FString& Title, const TArray<FString>& Paras, FCa
 		if (bCalled && (bTrust || Mulberry(SnowState) < W2[bRight ? TEXT("doubt") : TEXT("nameChance")].N()))
 		{
 			const FWRJ& Mine2 = D->Ending[TEXT("dawn")][TEXT("people")][Id][TEXT("back")];
+			CallWas = TEXT("back:") + Id;
 			Back(bRight && Mine2.Truthy() ? Mine2 : Turn(TEXT("callBack"), C2[TEXT("back")]));
 			return;
 		}
 		--WalkLeft;
 		if (!bRight) { WalkSay.Remove(Ch.Mid(4)); }
 		TArray<FString> Said = Say(bCalled ? Turn(TEXT("callNotYou"), C2[TEXT("notYou")]) : Turn(TEXT("callWrong"), C2[TEXT("wrong")]), Own);
-		if (WalkLeft > 0) { CallScreen(Title, Said, Next); return; }
+		CallWas = (WalkLeft > 0 ? TEXT("wrong:") : TEXT("lost:")) + Id;
+		if (WalkLeft > 0)
+		{
+			if (!CallAct.IsEmpty()) { CallAct = TEXT("again"); CallParas = Said.Num(); }
+			CallScreen(Title, Said, Next);
+			return;
+		}
 		WalkId.Reset(); WalkSay.Reset();
 		Said.Append(Say(C2[TEXT("lost")], Own));
 		Next(false, Said);
@@ -1250,6 +1266,7 @@ void UWRGame::GateTalk(const FString& InId)
 	const FString Id = InId;
 	const FWRJ& T = D->Ending[TEXT("arrival")][TEXT("gate")][TEXT("talk")];
 	bTalked = true;
+	CallAct.Reset();
 	if (P(Id).Hold >= 2) { Gate(Say(T[Wear == Id ? TEXT("coat") : TEXT("fine")], AboutCtx(Id)), true); return; } // there was nothing wrong with them
 	CallOne(Id, T[TEXT("title")].S(), T[TEXT("tries")].I(), Say(T[TEXT("text")], AboutCtx(Id)), [this, Id](bool bBack, const TArray<FString>& Paras)
 	{
@@ -1291,12 +1308,15 @@ void UWRGame::CallIce()
 	CallIds.SetNum(FMath::Min(CallIds.Num(), C[TEXT("most")].I()));
 	CallAt = 0;
 	Lead.Append(Say(C[TEXT("open")], AboutCtx(CallFriend)));
+	CallWas = TEXT("open:");
 	CallNext(Lead);
 }
 void UWRGame::CallNext(TArray<FString> Lead)
 {
 	const FWRJ& C = D->Ending[TEXT("call")];
-	if (!CallIds.IsValidIndex(CallAt)) { CallEnd(Lead); return; }
+	CallParas = Lead.Num();
+	if (!CallIds.IsValidIndex(CallAt)) { CallAct = TEXT("end"); CallEnd(Lead); return; }
+	CallAct = TEXT("next");
 	const FString Id = CallIds[CallAt];
 	FWRCtx Own = AboutCtx(Id);
 	Lead.Append(Say(C[TEXT("hail")], Own));
@@ -1325,7 +1345,10 @@ void UWRGame::CallEnd(const TArray<FString>& Lead)
 	const int32 N = Returned.Num();
 	const bool bHeard = N * 2 >= CallIds.Num() && N + Helped().Num() + (CallFriend.IsEmpty() ? 0 : 1) >= C[TEXT("voices")].I();
 	Over = PagesKnown().Num() == D->Names1911[TEXT("pages")].Len() ? TEXT("the_names") : !N ? TEXT("the_ice") : bHeard ? TEXT("it_sleeps") : TEXT("by_name");
-	Cont(Scene(C[TEXT("title")].S(), D->Ending[TEXT("arrival")][TEXT("stage")].S(), Lead, TEXT("scene")), [this]() { EndFail(); });
+	FWRScreen S = Scene(C[TEXT("title")].S(), D->Ending[TEXT("arrival")][TEXT("stage")].S(), Lead, TEXT("scene"));
+	ActCall(S, FString());
+	CallAct.Reset();
+	Cont(S, [this]() { EndFail(); });
 }
 
 // ================================================================== the other eleven, and the finds that came with them

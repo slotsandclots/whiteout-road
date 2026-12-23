@@ -308,8 +308,8 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	if (Far && Far->bWatched && !bEnding && Cine != TEXT("death") && bTenseNow) { Shot = 9; } // past the end: RestShot takes the last one
 
 	SetWeatherLook();
-	if (ShowsEnding() && (bDawnShown || S.Result == TEXT("everybody_answers"))) { SnowTarget = 0.f; } // it has stopped
-	if (ShowsEnding() && bDawnShown) { FogTarget = DawnFog; }
+	if (ShowsEnding() && S.Result == TEXT("everybody_answers")) { SnowTarget = 0.f; } // it has stopped
+	if (AirFog >= 0.f && (ShowsEnding() || PropsEvent.StartsWith(TEXT("h_call/")))) { FogTarget = AirFog; SnowTarget = AirSnow; }
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
 

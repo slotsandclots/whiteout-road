@@ -62,8 +62,16 @@ void FWREnding::DawnSet(float T, double High, float Near)
 	Floor = High;
 	AWRDirector* Dir = &D;
 	// it can be seen from two kilometers away only in clear air, and the cut to it is dark or the first picture
-	MoCue(S, T, [Dir]() { Dir->bDawnShown = true; Dir->SnowTarget = 0.f; Dir->FogTarget = Dir->FogDensity = AWRDirector::DawnFog; if (Dir->Audio) { Dir->Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); } });
+	Clear(T, AWRDirector::DawnFog, 0.f);
+	MoCue(S, T, [Dir]() { if (Dir->Audio) { Dir->Audio->SetLoop(UWRAudio::Bed, NAME_None, 0.f); } });
 	S.After.bEmpty = true; S.After.bSeated = false;
+}
+
+/** The air from T on, and on the page after it. */
+void FWREnding::Clear(float T, float Fog, float Snow)
+{
+	AWRDirector* Dir = &D;
+	MoCue(S, T, [Dir, Fog, Snow]() { Dir->AirFog = Dir->FogTarget = Dir->FogDensity = Fog; Dir->AirSnow = Dir->SnowTarget = Snow; });
 }
 
 /** It goes from one state to the next. Each: when, how far it is up (0 asleep, 1 rising, 2 on its feet), how far the hands are open (0 to 1). */
@@ -249,7 +257,9 @@ void FWREnding::Closer()
 	DawnSide = -4000.; DawnFar = 220000.;
 	DawnSet(0.f, 0., 6000.f);
 	Dock();
-	Nobody(0.f, { TEXT("player") });
+	const FString Friend = D.Game->GetCallFriend(); // whoever stayed with you to shout is the one who is left on the dock
+	Nobody(0.f, { TEXT("player"), Friend });
+	if (Friend.Len()) { Here(Friend, 0.f, 60, 90, -8.f, nullptr, 0.f); }
 	Ours(0.f, 2350);
 	CarAboard(0.001f); S.During.bCar = true; S.During.CarAt = S.After.CarAt;
 	// from the end of the dock: you are down on the ice already
@@ -299,8 +309,9 @@ void FWREnding::Road()
 	DawnSide = -2000.; DawnFar = 215000.;
 	DawnSet(0.f, 0., 6000.f);
 	Dock();
-	const FString Mine = D.Game->GetReturned().Num() ? D.Game->GetReturned()[0] : FString(), You = TEXT("player");
-	Nobody(0.f, { You });
+	const FString Mine = D.Game->GetReturned().Num() ? D.Game->GetReturned()[0] : FString(), You = TEXT("player"), Friend = D.Game->GetCallFriend();
+	Nobody(0.f, { You, Friend });
+	if (Friend.Len()) { Here(Friend, 0.f, 60, -140, 10.f, nullptr, 0.f); }
 	CarAboard(0.001f); S.During.bCar = true; S.During.CarAt = S.After.CarAt;
 	// the one who came back is not in the party: they are one more player, by their own looks
 	FMoPlayer* Them = Mine.Len() ? Stranger(TEXT("back0"), *Mine, V(230, 40), 180.f, TEXT("cold_feet")) : nullptr;
@@ -328,6 +339,7 @@ void FWREnding::Road()
 	for (int32 i = 0; i < 9; ++i) { D.Box(D.Root, V(-2300 - 520 * i, i % 2 ? 330 : -330, High + 60), FVector(9, 9, 120), FLinearColor(0.12f, 0.03f, 0.02f)); }
 	const double Begin = -3300.;
 	Here(You, Up, Begin, -44, 180.f, nullptr, (float)High, [Up](FMoPlayer& P, FWRMoment&) { const FVector2D A = P.Keys.Last().Path[0]; MoGo(P, Up + 0.02f, { A - FVector2D(9000, 0) }, 72.f); });
+	if (Friend.Len()) { Here(Friend, Up, Begin + 90, -130, 180.f, nullptr, (float)High, [Up](FMoPlayer& P, FWRMoment&) { const FVector2D A = P.Keys.Last().Path[0]; MoGo(P, Up + 0.02f, { A - FVector2D(9000, 0) }, 72.f); }); }
 	if (Them)
 	{
 		MoPlace(*Them, Up, MoFlat(V(Begin + 14, 34)), 180.f); MoGo(*Them, Up + 0.02f, { MoFlat(V(Begin - 9000, 34)) }, 72.f);
@@ -358,9 +370,10 @@ void FWREnding::Sleeps()
 	DawnSet(0.f, 0., 6000.f);
 	bDawn = true;
 	Dock();
-	const FString You = TEXT("player");
+	const FString You = TEXT("player"), Friend = D.Game->GetCallFriend();
 	const TArray<FString> Mine = D.Game->GetReturned();
-	Nobody(0.f, { You });
+	Nobody(0.f, { You, Friend });
+	if (Friend.Len()) { Here(Friend, 0.f, 330, -190, 4.f, nullptr, 0.f); }
 	CarAboard(0.001f); S.During.bCar = true; S.During.CarAt = S.After.CarAt;
 	FMoPlayer* Them = Mine.Num() ? Stranger(TEXT("back0"), *Mine[0], V(330, 6), -8.f, TEXT("cold_feet")) : nullptr;
 	if (Them) { D.BareFeet(*Them, true); }
@@ -554,4 +567,133 @@ void FWREnding::Aboard()
 	Out(T + 0.6f, true, 560., 70.f);
 	S.Length = FMath::Max(Stands + 9.f, T + 8.f);
 	MoOpen();
+}
+
+// ------------------------------------------------------------------ calling them off the ice
+
+/** You have let the ferry go. A page of the rules (UWRGame::CallNext): what came of the last call, and then the next name.
+ * It is still snowing a little: the wind stops only when all of them have been called. */
+void FWREnding::Call()
+{
+	const FWRScreen& Page = D.Game->GetScreen();
+	const FString How = Page.Act.Mid(7), You = TEXT("player"), Friend = D.Game->GetCallFriend(), Whom = Page.ActWho;
+	const TArray<FString> Out_ = D.Game->GetCallIds(), Returned = D.Game->GetReturned();
+	FString Was, Of;
+	for (const TCHAR* K : { TEXT("open"), TEXT("back"), TEXT("bell"), TEXT("wrong"), TEXT("lost") }) { const FString Kind(K); if (Page.ActWas.Num() && Page.ActWas[0].StartsWith(*(Kind + TEXT(":")))) { Was = Kind; Of = Page.ActWas[0].Mid(Kind.Len() + 1); } }
+	int32 Before = 0; // how many lines belong to the last answer
+	for (int32 i = 0; i < FMath::Min(Page.ActParas, Page.Paras.Num()); ++i) { Before += WRLines::Split(Page.Paras[i], D.Game->FindTemplate(Page.Paras[i]), D.NameToId).Num(); }
+	S.Name = TEXT("calling them off the ice: ") + How;
+	bDawn = true;
+	DawnSide = -4000.; DawnFar = 220000.;
+	DawnSet(0.f, 0., 6000.f);
+	Clear(0.f, 0.004f, 0.3f);
+	Dock();
+	Nobody(0.f, { You, Friend });
+	CarAboard(0.001f); S.During.bCar = true; S.During.CarAt = S.After.CarAt;
+	Air(0.f, TEXT("wind1"), 0.45f);
+
+	// ---------- who stands where
+	const double Mine[2] = { 150, -40 };
+	Here(You, 0.f, Mine[0], Mine[1], 0.f, nullptr, 0.f);
+	if (Friend.Len()) { Here(Friend, 0.f, 70, -150, 6.f, nullptr, 0.f); }
+	static const double Spots[3][2] = { { 700, 30 }, { 830, 330 }, { 960, -130 } }, Beside[3][2] = { { 150, 262 }, { 84, 350 }, { 60, -270 } };
+	TMap<FString, FMoPlayer*> Them;
+	TMap<FString, FVector2D> Spot;
+	const int32 Now_ = Whom.Len() ? Out_.IndexOfByKey(Whom) : Out_.Num();
+	int32 n = 0;
+	for (int32 i = 0; i < FMath::Min(3, Out_.Num()); ++i)
+	{
+		const FString& Who = Out_[i];
+		const bool bHere = Returned.Contains(Who) && Who != Of, bLost = i < Now_ && !Returned.Contains(Who) && Who != Of;
+		const FVector2D At_ = bHere ? FVector2D(Beside[n][0], Beside[n][1]) : FVector2D(Spots[i][0] + (bLost ? 420. : 0.), Spots[i][1]);
+		if (Returned.Contains(Who)) { ++n; }
+		FMoPlayer* P = Stranger(*(TEXT("ice_") + Who), *Who, V(At_.X, At_.Y), bHere ? 168.f : 0.f, bHere ? TEXT("cold_feet") : TEXT("called_stand"));
+		if (!P) { continue; }
+		D.BareFeet(*P, true);
+		Them.Add(Who, P); Spot.Add(Who, At_);
+	}
+	static const TCHAR* Others[5] = { TEXT("hall1"), TEXT("mourner_woman"), TEXT("roofer"), TEXT("wife"), TEXT("north1") };
+	static const double Stand[5][2] = { { 1500, -420 }, { 1720, 120 }, { 1950, 560 }, { 2100, -160 }, { 2500, 260 } };
+	for (int32 i = 0; i < 5; ++i) { D.BareFeet(*Stranger(*FString::Printf(TEXT("called%d"), i), Others[i], V(Stand[i][0], Stand[i][1]), 3.f - i, TEXT("called_stand")), true); }
+
+	// from behind you: how far it is to them. It is the picture you decide in
+	const auto Far = [&](float At_, bool bKeep) { const FVector Eye = V(-270, 96, 182), Look = V(2000, bKeep ? 250 : 60, 60); if (bKeep) { Keep(At_, Eye, Look, 46.f); } else { Still(At_, Eye, Look, 46.f); } };
+	// their face, from out there. Behind them, small and lit, you
+	const auto Face = [&](const FString& Who, float At_) { const FVector2D P = Spot.FindRef(Who); Still(At_, V(P.X + 176, P.Y + 62, 158), V(P.X - 10, P.Y - 14, 152), 38.f); };
+
+	float T = 0.f;
+	FMoPlayer* Last = Them.FindRef(Of);
+	if (Was == TEXT("open"))
+	{
+		FMoPlayer* Marshal = Stranger(TEXT("marshal"), TEXT("marshal"), V(-150, 210), -30.f, TEXT("page_read"));
+		D.HoldProp(Marshal, FMoProp::Page);
+		Still(0.f, V(470, -190, 152), V(60, -10, 134), 42.f);
+		T = 1.6f;
+		for (int32 i = 0; Next < Before; ++i)
+		{
+			if (i == 3) { Marshal->Until = T; Far(T, false); T += 0.6f; }
+			T = Say(T) + 0.45f;
+		}
+		Marshal->Until = FMath::Min(Marshal->Until, T);
+	}
+	else if (Last && (Was == TEXT("back") || Was == TEXT("bell")))
+	{
+		// a face that has to find out where it is. Then the way back to you, which is not far and takes long
+		if (Was == TEXT("bell")) { Sound(0.4f, TEXT("handbell"), 0.9f); Sound(1.6f, TEXT("handbell"), 0.8f); }
+		const FVector2D P = Spot.FindRef(Of);
+		const int32 Slot = FMath::Clamp(Returned.IndexOfByKey(Of), 0, 2);
+		MoAct(M, *Last, 0.6f, TEXT("called_wake"), true, 0.5f);
+		Face(Of, 0.f);
+		T = 2.4f;
+		while (Next < Before) { const bool bTheirs = Lines[Next].Speaker == Of; T = Say(T) + 0.4f; if (bTheirs) { break; } }
+		const float Cut = FMath::Max(T, 4.2f);
+		const FVector Goal = V(Beside[Slot][0], Beside[Slot][1]);
+		MoPlace(*Last, Cut, MoFlat(V(P.X, P.Y)), 150.f);
+		MoFace(*Last, Cut + 0.01f, 180.f, 0.5f);
+		MoGo(*Last, Cut + 0.5f, { MoFlat(V(P.X - 180, P.Y * 0.8)), MoFlat(Goal) }, 78.f);
+		MoAct(M, *Last, Cut + 0.6f + (float)(P.X - Beside[Slot][0]) / 74.f, TEXT("cold_feet"), true, 0.6f);
+		Far(Cut, false);
+		T = Cut + 0.5f;
+		while (Next < Before) { T = Say(T) + 0.45f; }
+		T = FMath::Max(T, Cut + 1.f + (float)(P.X - Beside[Slot][0]) / 74.f);
+	}
+	else if (Last)
+	{
+		// half round, and no further
+		MoFace(*Last, 0.5f, 74.f, 1.2f);
+		Face(Of, 0.f);
+		T = 1.5f;
+		while (Next < Before) { const bool bTheirs = Lines[Next].Speaker == Of; T = Say(T) + 0.4f; if (bTheirs) { break; } }
+		MoFace(*Last, T, 0.f, 1.4f);
+		T += 0.9f;
+		if (Was == TEXT("lost"))
+		{
+			Here(You, T, Mine[0], Mine[1], 0.f, TEXT("call_her"), 0.f);
+			Far(T, false);
+			Last->Gait = M.Find(TEXT("called_walk")); Last->Stride = (float)M.Moves[TEXT("called_walk")][TEXT("stride")].N();
+			MoGo(*Last, T + 1.f, { MoFlat(V(Spot.FindRef(Of).X + 420., Spot.FindRef(Of).Y)) }, 46.f);
+			T += 0.5f;
+			while (Next < Before) { T = Say(T) + 0.45f; }
+			T += 1.6f;
+		}
+	}
+	while (Next < Before) { T = Say(T) + 0.4f; }
+
+	if (How == TEXT("next") && Whom.Len())
+	{
+		Here(You, T, Mine[0], Mine[1], (float)FMath::RadiansToDegrees(FMath::Atan2(Spot.FindRef(Whom).Y - Mine[1], Spot.FindRef(Whom).X - Mine[0])), TEXT("call_her"), 0.f);
+		Far(T, false);
+		T += 0.5f;
+		while (Next < Lines.Num() && Lines[Next].Speaker != Whom) { T = Say(T) + 0.4f; }
+		if (Next < Lines.Num()) { Face(Whom, T); T += 0.6f; while (Next < Lines.Num()) { T = Say(T) + 0.4f; } T += 0.5f; }
+	}
+	while (Next < Lines.Num()) { T = Say(T) + 0.4f; }
+	if (How == TEXT("end"))
+	{
+		// what there is of you, at the end of a dock, and the rest of them
+		Keep(T, V(-620, 120, 236), V(1800, 520, 40), 52.f);
+		S.Length = T + 3.4f;
+	}
+	else { Far(T, true); S.Length = T + 1.8f; }
+	if (Was == TEXT("open")) { MoOpen(); }
 }

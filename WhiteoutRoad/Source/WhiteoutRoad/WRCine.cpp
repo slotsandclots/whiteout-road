@@ -73,6 +73,7 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	const TArray<FString>& Seen = Game->GetSeenEvents();
 	if (Game->GetScreen().Type == EWRScreenType::Ending) { Next = BuildEnding(); }
 	if (Next.IsValid()) { PendingEvent.Reset(); }
+	else if (Game->GetScreen().Act.StartsWith(TEXT("h_call/"))) { PendingEvent.Reset(); Next = BuildEnding(); } // calling them off the ice: it is staged where the dawn is
 	else if (Game->GetScreen().Act.StartsWith(TEXT("h_seat/")))
 	{
 		// who gets a seat: every page of it is a scene of its own, and begins with what the last answer led to

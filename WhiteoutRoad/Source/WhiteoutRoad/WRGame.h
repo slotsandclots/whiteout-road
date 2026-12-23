@@ -163,6 +163,9 @@ public:
 	/** The dawn: who of yours is out on the ice, and who has turned around because you called them. */
 	TArray<FString> GetOnIce() const { return OnIce(); }
 	const TArray<FString>& GetReturned() const { return Returned; }
+	/** Who is called off the ice, in this order, and who stayed on the dock with you to shout. For the staging. */
+	const TArray<FString>& GetCallIds() const { return CallIds; }
+	const FString& GetCallFriend() const { return CallFriend; }
 	const TArray<FString>& GetQueueIds() const { return Queue; }
 	/** Ids of everyone in this run's opening, in file order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;
@@ -376,6 +379,10 @@ private:
 	TArray<FString> CallIds, Returned;
 	int32 CallAt = 0;
 	FString CallFriend;
+	/** What the next page of the calling shows (FWRScreen::Act), what came of the last answer, and how many of its paragraphs belong to that. */
+	FString CallAct, CallWas;
+	int32 CallParas = 0;
+	void ActCall(FWRScreen& S, const FString& Who) const;
 
 	// opening
 	int32 SalvLeft = 0;

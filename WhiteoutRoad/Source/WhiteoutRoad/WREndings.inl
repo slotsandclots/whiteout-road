@@ -44,7 +44,7 @@ struct FWREnding
 		S.bKeepProps = true;
 		S.bTextShown = true;
 		S.bPage = true; // the page is spoken here: what hangs on its lines in sound.json is heard now
-		D.bDawnShown = false;
+		D.AirFog = -1.f;
 	}
 
 	// ---------- what is said
@@ -260,7 +260,8 @@ struct FWREnding
 	void Rail(); void Dock();
 	void Out(float T, bool bKeep, double Back1 = 430., float FOV = 66.f);
 	void Dawn(float T, const TArray<FString>& With);
-	void Closer(); void Road(); void Sleeps(); void Solid(); void Aboard(); float Gate();
+	void Closer(); void Road(); void Sleeps(); void Solid(); void Aboard(); float Gate(); void Call();
+	void Clear(float T, float Fog, float Snow);
 	/** The endings that have pictures of their own first: then the dawn, from the ferry or from where you were left. */
 	void ThenDawn()
 	{
@@ -970,15 +971,16 @@ struct FWREnding
 TSharedPtr<FWRSequence> AWRDirector::BuildEnding()
 {
 	const FWRScreen& Now = Game->GetScreen();
-	const auto Scene = FWREnding::Acted(Now.Result);
+	const bool bCall = Now.Act.StartsWith(TEXT("h_call/"));
+	const auto Scene = bCall ? &FWREnding::Call : FWREnding::Acted(Now.Result);
 	if (!Scene || !bRealWreck || !IsRealStage(TEXT("coast"))) { return nullptr; } // there is no version with basic shapes
 	if (Now.Result == TEXT("all_home") && !IsRealStage(TEXT("church_hall"))) { return nullptr; }
 	if (Now.Result == TEXT("the_lamplight") && (!IsRealStage(TEXT("diner")) || StageFor(Now.Stage) != TEXT("diner"))) { return nullptr; }
-	if (!FWREnding::NoCar(Now.Result) && Now.Result != TEXT("mr_pell") && Now.Result != TEXT("the_names") && Now.Result != TEXT("the_lamplight") && !(CarRoot && Game->HasCar())) { return nullptr; }
+	if (!bCall && !FWREnding::NoCar(Now.Result) && Now.Result != TEXT("mr_pell") && Now.Result != TEXT("the_names") && Now.Result != TEXT("the_lamplight") && !(CarRoot && Game->HasCar())) { return nullptr; }
 	TSharedPtr<FWRSequence> Out = MakeShared<FWRSequence>();
-	StartMoment(TEXT("ending:") + Now.Result, StageFor(Now.Stage));
+	StartMoment(bCall ? Now.Act : TEXT("ending:") + Now.Result, StageFor(Now.Stage));
 	bCaptureSeq = true;
-	FWREnding E(*this, *Out, Now.Result);
+	FWREnding E(*this, *Out, bCall ? FString(TEXT("call")) : Now.Result);
 	(E.*Scene)();
 	if (Out->Cams.Num()) { E.ThenDawn(); }
 	E.Finish();

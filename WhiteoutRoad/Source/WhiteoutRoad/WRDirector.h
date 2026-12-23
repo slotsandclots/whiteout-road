@@ -720,8 +720,8 @@ private:
 	TSharedPtr<FWRSequence> BuildEnding();
 	/** The last picture of an acted ending is on the set. */
 	bool ShowsEnding() const;
-	/** The dawn has been seen in this ending: the air stays clear and no snow falls, on the page too. */
-	bool bDawnShown = false;
+	/** An acted ending, or a page of the calling, has air of its own: how thick it is and how much it snows, on the page too. Below 0: the weather's. */
+	float AirFog = -1.f, AirSnow = 0.f;
 	static constexpr float DawnFog = 0.001f;
 	/** What the moment on the set belongs to is over: another event, or no ending any more. */
 	bool PropsAreOld() const;

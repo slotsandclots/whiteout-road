@@ -248,7 +248,7 @@ void AWRDirector::DebugGo(const FString& Where)
 	if (!Game->DebugGo(Where)) { UE_LOG(LogWhiteout, Warning, TEXT("Debug menu: nowhere called '%s'."), *Where); }
 	if (Game->GetScreen().Act == TEXT("h_walk")) { StageEvent(TEXT("h_walk")); return; }
 	OnScreenChanged(true);
-	if (Game->GetScreen().Type == EWRScreenType::Ending) { if (TSharedPtr<FWRSequence> Next = BuildEnding()) { PlaySequence(Next); CardTime = -1.f; CardBlack = 0.f; } }
+	if (Game->GetScreen().Type == EWRScreenType::Ending || Game->GetScreen().Act.StartsWith(TEXT("h_call/"))) { if (TSharedPtr<FWRSequence> Next = BuildEnding()) { PlaySequence(Next); CardTime = -1.f; CardBlack = 0.f; } }
 	if (Where.StartsWith(TEXT("scavenge"))) { BeginWalk(); if (bWalking && DebugPanel.IsValid()) { ToggleDebug(); } }
 }
 
