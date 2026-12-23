@@ -29,9 +29,9 @@ def sea(z=-.25):
 
 
 def ice():
-    sea(); [place('SM_IceField', x, y) for x in (-20, 0, 20) for y in (10, 30, 50)]; [place('SM_IceEdge', x, -.5, 180) for x in range(-25, 30, 10)]
+    sea(); [place('SM_IceField', x, y) for x in (-20, 0, 20) for y in (10, 30, 50)]; [place('SM_IceEdge', x, -1.25, 180) for x in range(-25, 30, 10)]
     for n, x, y, a in (('SM_IceRidge_Big', 7, 9, 12), ('SM_IceRidge_A', -4, 14, -10), ('SM_IceRidge_B', 17, 17, 20), ('SM_IceRidge_A', -14, 24, 0), ('SM_IceRidge_Big', 5, 34, 0), ('SM_IceSlab1', -2.5, 5, 10), ('SM_IceSlab3', 13.5, 4.5, 0), ('SM_IceCrack', -7, 5.5, 14), ('SM_Floe1', -3, -4.5, 0), ('SM_Floe2', 2.4, -4.4, 40), ('SM_Floe3', 8.5, -6, 0), ('SM_Floe4', -11, -7, 0), ('SM_Floe1', 5.4, -8.5, 70)): place(n, x, y, a)
-    place('SM_Steps_Boots', -3, 2.6, 62, 1, .05); haze(.009, (.75, .82, .95)); flakes(1500, ((-8, -9, -.2), (12, 10, 6))); return 'dusk', (-5.5, -11.5, 1.9), (2.5, 6, .7), 27
+    place('SM_Steps_Boots', -2.6, 4.7, 62, 1, .05); haze(.009, (.75, .82, .95)); flakes(1500, ((-8, -9, -.2), (12, 10, 6))); return 'dusk', (-5.5, -11.5, 1.9), (2.5, 6, .7), 27
 
 
 def bridge():

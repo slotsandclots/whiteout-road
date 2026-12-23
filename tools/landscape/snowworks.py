@@ -3,16 +3,16 @@ SM_Steps_Boots, SM_Steps_Bare (somebody walked without shoes), SM_Steps_Two (one
 from land import *
 
 
-def boot(X, Y, x, y, a, bare=False, left=1, deep=.095):
+def boot(X, Y, x, y, a, bare=False, left=1, deep=.075):
     c, s = math.cos(a), math.sin(a); u = (X - x) * c + (Y - y) * s; v = (-(X - x) * s + (Y - y) * c) * left
-    if bare: d = np.minimum.reduce([np.hypot((u + .085) / .034, v / .030) - 1, np.hypot((u - .040) / .042, (v - .004) / .043) - 1, np.hypot((u + .02) / .075, (v - .018) / .022) - 1] + [np.hypot((u - .112 + .010 * k * k * .55) / .015, (v + .034 - .0185 * k) / .0105) - 1 for k in range(5)]); return np.where(d < 0, -.040 * np.sqrt(np.clip(-d, 0, 1)) ** .5, .004 * np.exp(-d * 1.5))
-    d = np.minimum(np.hypot((u + .10) / .048, v / .040) - 1, np.hypot((u - .055) / .095, (v - .004) / .054) - 1); tread = .006 * np.sin(u * 190) * (d < -.15); scuff = -.030 * np.exp(-((u - .19) / .07) ** 2 - (v / .038) ** 2); return np.where(d < 0, -deep * np.clip(-d * 5, 0, 1) ** .4 + tread, .016 * np.exp(-d * 1.3) + scuff)
+    if bare: d = np.minimum.reduce([np.hypot((u + .085) / .034, v / .030) - 1, np.hypot((u - .040) / .042, (v - .004) / .043) - 1, np.hypot((u + .02) / .075, (v - .018) / .022) - 1] + [np.hypot((u - .112 + .010 * k * k * .55) / .015, (v + .034 - .0185 * k) / .0105) - 1 for k in range(5)]); return np.where(d < 0, -.042 * np.clip(-d * 3, 0, 1), .003 * np.exp(-d * 1.5))
+    d = np.minimum(np.hypot((u + .10) / .048, v / .040) - 1, np.hypot((u - .055) / .095, (v - .004) / .054) - 1); tread = .006 * np.sin(u * 190) * (d < -.15); scuff = -.030 * np.exp(-((u - .19) / .07) ** 2 - (v / .038) ** 2); return np.where(d < 0, -deep * np.clip(-d * 4, 0, 1) + tread, .007 * np.exp(-d * 2.2) + scuff)
 
 
-def strip(n, marks, L=6.6, W=.40, seed=1, step=.020, tris=12000, h=.115):
+def strip(n, marks, L=6.6, W=.40, seed=1, step=.020, tris=22000, h=.11):
     A = W + .95; p = Piece(n); X, Y = patch(-L / 2, L / 2, -A, A, step); q = np.minimum(L / 2 - np.abs(X) + .3 * noise(X, Y, 0, 1.1, seed + 9) - .45, A - np.abs(Y) + .22 * noise(X, Y, 0, .8, seed) - .36); e = ss(-.02, .72, q); H = h * e * (1 + .22 * noise(X, Y, 0, 1.6, seed + 1)) + .004 * noise(X, Y, 0, 9, seed + 2) * e; D = np.zeros_like(H); U = np.zeros_like(H)
     for f in marks: d = f(X, Y); D = np.minimum(D, d); U = np.maximum(U, d)
-    H = H + np.where(D < 0, D, U) * np.clip(e * 1.4, 0, 1) + .12 * np.minimum(0, q); sheet(p, X, Y, H, col=np.stack([X * 0 + 1, 1 - 5.8 * np.clip(-D, 0, .1), X * 0], -1), tris=tris, dive=1); return p
+    H = H + np.where(D < 0, D, U) * np.clip(e * 1.4, 0, 1) + .42 * np.minimum(0, q); sheet(p, X, Y, H, col=np.stack([X * 0 + 1, 1 - .48 * ss(0, .010, ndi.maximum_filter(-D, 3)), X * 0], -1), tris=tris, dive=1); return p
 
 
 def walk(seed, bare=False, y0=0, x0=-2.7, x1=2.7, stride=.66, wide=.09, **k):
@@ -25,8 +25,8 @@ def drag(n):
     f = lambda X, Y: np.where(np.abs(Y - .05 * np.sin(X * 1.7)) < .24, -.060 * np.clip(1 - ((Y - .05 * np.sin(X * 1.7)) / .24) ** 4, 0, 1) + .008 * noise(X * .3, Y * 9, 0, 2, 5), .035 * np.exp(-(np.abs(Y - .05 * np.sin(X * 1.7)) - .24) / .05)); heel = lambda X, Y: np.minimum(*[-.085 * np.exp(-((Y - .05 * np.sin(X * 1.7) - s * .11 - .02 * np.sin(X * 4 + s)) / .028) ** 2) for s in (-1, 1)]); return strip(n, [f, heel] + walk(6, y0=.40, stride=.42, x0=-2.6), W=.60, seed=6)
 
 
-def paw(X, Y, x, y): d = np.minimum.reduce([np.hypot((X - x) / .030, (Y - y) / .034) - 1] + [np.hypot((X - x - .042 + abs(k) * .009) / .015, (Y - y - k * .017) / .011) - 1 for k in (-1.6, -.55, .55, 1.6)]); return np.where(d < 0, -.034 * np.clip(-d * 4, 0, 1) ** .5, .003 * np.exp(-d))
-def dog(n): R = np.random.default_rng(7); return strip(n, [lambda X, Y, x=x + d, y=s * .07 + R.normal(0, .012): paw(X, Y, x, y) for i, x in enumerate(np.arange(-2.7, 2.7, .30)) for s, d in ((1 if i % 2 else -1, 0), (1 if i % 2 else -1, .07))], W=.22, seed=7, h=.07)
+def paw(X, Y, x, y): d = np.minimum.reduce([np.hypot((X - x) / .030, (Y - y) / .034) - 1] + [np.hypot((X - x - .042 + abs(k) * .009) / .015, (Y - y - k * .017) / .011) - 1 for k in (-1.6, -.55, .55, 1.6)]); return np.where(d < 0, -.036 * np.clip(-d * 3, 0, 1), .002 * np.exp(-d))
+def dog(n): R = np.random.default_rng(7); return strip(n, [lambda X, Y, x=x + d, y=s * .07 + R.normal(0, .012): paw(X, Y, x, y) for i, x in enumerate(np.arange(-2.7, 2.7, .30)) for s, d in ((1 if i % 2 else -1, 0), (1 if i % 2 else -1, .07))], W=.22, seed=7, h=.085, step=.014)
 
 
 def tyre(X, Y, y, deep=.07, w=.115): d = np.abs(Y - y) - w; return np.where(d < 0, -deep * np.clip(-d * 40, 0, 1) + .007 * np.sign(np.sin(X * 100 + 24 * np.abs(Y - y) / w)) * (d < -.02), .025 * np.exp(-d / .035))
@@ -48,7 +48,7 @@ def wall(n, H, seed, gap=False):
 
 
 def dug(n):
-    p = Piece(n); X, Y = patch(-1.7, 2.1, -1.5, 1.5, .045); r = np.hypot(X, Y * 1.25) + .16 * noise(X, Y, 0, 1.7, 14); H = -.0 + .30 * np.exp(-((r - 1.02) / .30) ** 2) * (1 + .5 * noise(X, Y, 0, 1.3, 15) + .5 * ss(-.2, 1, X)) + .05 * noise(X, Y, 0, 4, 16) * np.exp(-((r - 1.0) / .4) ** 2) - .03; bot = r < .74; sheet(p, X, Y, np.where(bot, .015, H), col=np.stack([np.where(bot, .25 + .4 * noise(X, Y, 0, 3, 17), 1), np.where(bot, .7, 1), X * 0], -1), mat='soil'); return p
+    p = Piece(n); X, Y = patch(-1.7, 2.1, -1.5, 1.5, .045); r = np.hypot(X, Y * 1.25) + .16 * noise(X, Y, 0, 1.7, 14); H = .13 * np.exp(-((r - .98) / .26) ** 2) * (1 + .5 * noise(X, Y, 0, 1.3, 15)) + .40 * np.exp(-((X - 1.12) / .42) ** 2 - ((Y - .12) / .70) ** 2) * (1 + .35 * noise(X, Y, 0, 2.2, 15)) + .05 * noise(X, Y, 0, 4, 16) * np.exp(-((r - 1.0) / .4) ** 2) - .03; bot = r < .74; sheet(p, X, Y, np.where(bot, .015, H), col=np.stack([np.where(bot, .25 + .4 * noise(X, Y, 0, 3, 17), 1), np.where(bot, .7, 1), X * 0], -1), mat='soil'); return p
 
 
 def body(n):

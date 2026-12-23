@@ -2,7 +2,7 @@
 SM_Floe1..4 (loose plates 3 to 9 m), SM_IceSlab1..3 (one plate standing up), SM_IceRidge_A, _B (plates pushed up along 9 m), SM_IceRidge_Big (3.4 m high), SM_IceField (20 x 20 m, repeats), SM_IceEdge (10 m, water on +Y), SM_IceCrack (10 m along X), SM_IceHole (3 m, broken in), SM_ShoreRock1..3 (glazed), SM_IceFoot (10 m of frozen surf, land on +Y), SM_Icicles, SM_IceFall (4 m high),
 SM_RiverBank (10 m, land on +Y at z = 1.3, water at -.25), SM_RiverBank_Landing (with a plank ramp 5 m wide down to z = .50, posts for a ferry cable at x = -2.9 and 2.9, rings at z = 1.35)"""
 from land import *
-from rocks import stone, foot, face, BUILD as ROCKS
+from rocks import stone, foot, face, boulder
 
 
 def plate(b, c, M, size, th, seed, sides=7):
@@ -19,7 +19,8 @@ def ridge_(n, L, H, W, seed, k, step, tris):
     R = np.random.default_rng(seed); b = Block((-L / 2 - 1.1, -W - .5, -.35), (L / 2 + 1.1, W + .5, H * 1.45), step); F = np.full(b.X.shape, 9., np.float32)
     for i in range(k):
         x = R.uniform(-L / 2, L / 2); f = 1 - .55 * abs(2 * x / L) ** 2; z = H * f * R.random() ** 1.5 * .75; y = R.normal(0, W * .26) * (1 - z / H * .6); s = R.uniform(.35, .95) * (H / 1.6) ** .4; M = (turn('z', R.uniform(-60, 60) + 180 * (R.random() < .5)) @ turn('y', R.uniform(10, 58)))[:3, :3]; c = (x, y, z); lo = np.maximum(0, ((np.array(c) - 1.5 * s - b.lo) / step).astype(int)); hi = np.minimum(F.shape, ((np.array(c) + 1.5 * s - b.lo) / step).astype(int) + 2); sl = tuple(slice(u, v) for u, v in zip(lo, hi)); t = object.__new__(Block); t.X, t.Y, t.Z = b.X[sl], b.Y[sl], b.Z[sl]; F[sl] = np.minimum(F[sl], plate(t, c, M, s, R.uniform(.12, .26), seed + i, 6))
-    F = np.minimum(F, b.Z - (H * .42 * np.exp(-(b.Y / (W * .33)) ** 2) * np.clip(1 - np.abs(2 * b.X / (L + .6)) ** 3, 0, 1) * (1 + .5 * noise(b.X, b.Y, 0, 1.2, seed)) - .08)); g = .42 * H * np.exp(-((b.Y[..., 0] - .1) / (W * .48)) ** 2) * np.clip(1 - np.abs(2 * b.X[..., 0] / (L + .7)) ** 4, 0, 1) - .09; g = g - .3 * ss(W - .3, W + .3, np.abs(b.Y[..., 0])) - .3 * ss(L / 2 - .1, L / 2 + .6, np.abs(b.X[..., 0])); return b.piece(n, F, 'ice', .17, .40, .35, seed, tris, g)
+    out = np.maximum(ss(W - .5, W + .2, np.abs(b.Y)), ss(L / 2 - .3, L / 2 + .5, np.abs(b.X)))
+    F = np.minimum(F, b.Z - (H * .42 * np.exp(-(b.Y / (W * .33)) ** 2) * np.clip(1 - np.abs(2 * b.X / (L + .6)) ** 3, 0, 1) * (1 + .5 * noise(b.X, b.Y, 0, 1.2, seed)) - .08 - .5 * out)); g = .42 * H * np.exp(-((b.Y[..., 0] - .1) / (W * .48)) ** 2) * np.clip(1 - np.abs(2 * b.X[..., 0] / (L + .7)) ** 4, 0, 1) - .09; g = g - .3 * ss(W - .3, W + .3, np.abs(b.Y[..., 0])) - .3 * ss(L / 2 - .1, L / 2 + .6, np.abs(b.X[..., 0])); return b.piece(n, F, 'ice', .17, .40, .35, seed, tris, g)
 
 
 def slab(n, seed, s, tilt):
@@ -84,14 +85,14 @@ def bank(n, landing):
     for i in range(9):
         x, y = R.uniform(-4.2, 4.2), R.uniform(-1.8, -.5)
         if landing and abs(x) < 3.1: continue
-        q = ROCKS['SM_Rock_S%d' % (1 + i % 2)]('s'); q.move(turn('z', R.uniform(-15, 15))); p.join(q, shift((x, y, float(np.interp(y, Y[0], H[int((x + 5) / .1)])) - .10)))
+        q = boulder('s', ((.42, .34, .27), (.60, .42, .34))[i % 2], 70 + i % 3, .045, 1600, skirt=False, snow=.10); q.move(turn('z', R.uniform(-15, 15))); p.join(q, shift((x, y, float(np.interp(y, Y[0], H[int((x + 5) / .1)])) + .05)))
     if landing:
         for i in range(17): y = -2.2 + 4.4 * i / 16; z = .50 + (y + 2.2) * .80 / 4.4; bar(p, (-2.5 + R.normal(0, .04), y, z), (2.5 + R.normal(0, .04), y + R.normal(0, .02), z), .24, .07, 'wood', edge=.01, seed=i, rough=.008, n=4)
         for x in (-2.2, 0, 2.2): bar(p, (x, -2.35, .35), (x, 2.3, 1.20), .20, .20, 'wood', edge=.015, seed=int(x + 9))
         for x in (-2.9, 2.9):
             for y, h in ((-2.1, 1.2), (-.3, 1.75)): tube(p, [(x, y, -.9), (x + .02, y, .9), (x + .02, y, h)], [.13, .125, .12], 'wood', 12, .08, True, .75, 0, .7)
             tube(p, [(x, -.3 + .19 * math.cos(a), 1.35 + .02 * math.sin(a * 3)) if False else (x + .02 + .15 * math.cos(a), -.3 + .15 * math.sin(a), 1.35) for a in np.linspace(0, 6.283, 13)], .02, 'rust', 6, .012, False); tube(p, [(x + .02, -.43, 1.35), (x + .02, -.53, 1.33), (x + .02, -.53, 1.25), (x + .02, -.43, 1.27)], .014, 'rust', 5)
-        X, Y = patch(-2.5, 2.5, -2.1, 2.2, .05); lane = np.abs(np.abs(X) - .8) + .22 * noise(X, Y, 0, .9, 65) + .07 * noise(X, Y, 0, 4, 66); T = .54 + (Y + 2.2) * .80 / 4.4; sheet(p, X, Y, T + (.095 * np.sqrt(np.clip((lane - .20) / .20, 0, 1)) * (1 + .25 * noise(X, Y, 0, 1.7, 67)) - .10 * (lane < .20)) * ss(0, .10, 2.5 - np.abs(X)) - .012, -99)
+        X, Y = patch(-2.5, 2.5, -2.1, 2.2, .05); lane = np.abs(np.abs(X) - .8) + .22 * noise(X, Y, 0, .9, 65) + .07 * noise(X, Y, 0, 4, 66); T = .54 + (Y + 2.2) * .80 / 4.4; sheet(p, X, Y, T + (.095 * np.sqrt(np.clip((lane - .20) / .20, 0, 1)) * (1 + .25 * noise(X, Y, 0, 1.7, 67)) - .03 * ss(.22, .14, lane)) * ss(0, .22, np.minimum(2.47 - np.abs(X), np.minimum(Y + 2.1, 2.2 - Y)) + .05 * noise(X, Y, 0, 2.6, 68)) - .016, -99)
     return p
 
 
