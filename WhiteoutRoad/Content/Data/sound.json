@@ -87,10 +87,10 @@
    ],
    "choices": {
     "after": [
-     {"on": "already on the ice", "end": true, "at": 0.3, "sound": "call_far", "vol": 0.8, "side": -0.4}
+     {"on": "already on the ice", "end": true, "at": 0.3, "sound": "call_far", "vol": 1, "hold": 2.5, "side": -0.4}
     ],
     "sit": [
-     {"on": "nothing to see", "end": true, "at": 0.3, "sound": "call_breath", "vol": 0.6}
+     {"on": "nothing to see", "end": true, "at": 0.3, "sound": "call_breath", "vol": 1, "hold": 3.0}
     ]
    }
   },
@@ -108,7 +108,7 @@
   "s_beds": {
    "choices": {
     "sleep": [
-     {"on": "standing outside", "end": true, "at": 0.4, "sound": "call_far", "vol": 0.8, "side": -0.4}
+     {"on": "standing outside", "end": true, "at": 0.4, "sound": "call_far", "vol": 1, "hold": 2.5, "side": -0.4}
     ],
     "desk": [
      {"on": "that's my handwriting", "at": 0.2, "sound": "page", "vol": 0.7}
@@ -172,7 +172,7 @@
   },
   "r_ditch": {
    "cues": [
-    {"on": "running uphill", "end": true, "at": 0.2, "sound": "call_breath", "vol": 0.5, "side": -0.3}
+    {"on": "running uphill", "end": true, "at": 0.2, "sound": "call_breath", "vol": 1, "hold": 3.0, "side": -0.3}
    ],
    "choices": {
     "dig": [
@@ -195,11 +195,11 @@
   },
   "n_dream": {
    "cues": [
-    {"on": "dream about the sea", "end": true, "at": 0.4, "sound": "call_far", "vol": 0.7, "side": -0.4}
+    {"on": "dream about the sea", "end": true, "at": 0.4, "sound": "call_far", "vol": 1, "hold": 2.5, "side": -0.4}
    ],
    "choices": {
     "truth": [
-     {"on": "Don't ever wave back", "end": true, "at": 0.4, "sound": "call_breath", "vol": 0.6}
+     {"on": "Don't ever wave back", "end": true, "at": 0.4, "sound": "call_breath", "vol": 1, "hold": 3.0}
     ]
    }
   },
@@ -300,7 +300,7 @@
    "bed": {"sound": "steps_many", "vol": 1},
    "music": {"vol": 0},
    "choices": {
-    "wait": [{"at": 5.0, "sound": "call_far", "vol": 0.8, "side": -0.5}],
+    "wait": [{"at": 5.0, "sound": "call_far", "vol": 1, "side": -0.5}],
     "pull": [{"on": "I'm... Ruth", "end": true, "at": 0.0, "sound": "m_named", "vol": 0.8}]
    }
   },
@@ -323,10 +323,10 @@
    "wind": {"times": 0.4},
    "music": {"vol": 0},
    "cues": [
-    {"on": "piece with no stars", "end": true, "at": 0.2, "sound": "call_breath", "vol": 0.7, "side": -0.3, "alone": "The snow stopped"},
-    {"on": "It's getting up", "end": true, "at": 0.4, "sound": "call_near", "vol": 0.9, "side": -0.3}
+    {"on": "piece with no stars", "end": true, "at": 0.2, "sound": "call_breath", "vol": 1, "hold": 3.0, "side": -0.3, "alone": "The snow stopped"},
+    {"on": "It's getting up", "end": true, "at": 0.4, "sound": "call_near", "vol": 1, "hold": 5.0, "side": -0.3}
    ],
-   "choices": {"watch": [{"on": "turning over", "end": true, "at": 0.3, "sound": "call_breath", "vol": 0.9, "side": -0.3}]}
+   "choices": {"watch": [{"on": "turning over", "end": true, "at": 0.3, "sound": "call_breath", "vol": 1, "hold": 3.0, "side": -0.3}]}
   },
   "n_haircut": {
    "choices": {
@@ -646,14 +646,14 @@
  "dawn": [
   {"on": "The wind's stopped", "at": 0.3, "loop": "wind", "sound": "", "vol": 0},
   {"on": "The wind's stopped", "at": 0.3, "loop": "music", "sound": "", "vol": 0},
-  {"on": "It's standing up", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 0.9},
-  {"on": "That's its arm", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 0.9},
-  {"on": "in front of its face", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 0.9},
-  {"on": "That mountain was lower", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 0.9},
-  {"on": "as big as the harbor", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 0.9},
-  {"on": "right next to its arm", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 0.9},
-  {"on": "something standing up behind it", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 0.9},
-  {"on": "There's a light down here", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 0.9},
+  {"on": "It's standing up", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 1, "hold": 4.0},
+  {"on": "That's its arm", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 1, "hold": 4.0},
+  {"on": "in front of its face", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 1, "hold": 4.0},
+  {"on": "That mountain was lower", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 1, "hold": 4.0},
+  {"on": "as big as the harbor", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 1, "hold": 4.0},
+  {"on": "right next to its arm", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 1, "hold": 4.0},
+  {"on": "something standing up behind it", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 1, "hold": 4.0},
+  {"on": "There's a light down here", "end": true, "at": 0.4, "sound": "call_dawn", "vol": 1, "hold": 4.0},
   {"on": "The wind's stopped", "end": true, "at": 40, "loop": "music", "sound": "m_dawn", "vol": 1, "only": ["everybody_answers", "by_name"]},
   {"on": "The wind's stopped", "end": true, "at": 40, "loop": "music", "sound": "m_sleeper", "vol": 1, "only": ["one_over", "the_ice"]},
   {"on": "The wind's stopped", "end": true, "at": 40, "loop": "music", "sound": "m_arrival", "vol": 1, "only": ["arrived"]},

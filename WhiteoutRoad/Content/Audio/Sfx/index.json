@@ -312,20 +312,24 @@
 "wide": 0.0
 },
 "call_far": {
-"gain": 0.3158,
-"wide": 0.9
+"gain": 0.8421,
+"wide": 0.9,
+"over": 0.7
 },
 "call_near": {
-"gain": 0.7579,
-"wide": 0.9
+"gain": 1.0316,
+"wide": 0.9,
+"over": 0.7
 },
 "call_dawn": {
-"gain": 0.9684,
-"wide": 0.9
+"gain": 1.0316,
+"wide": 0.9,
+"over": 0.7
 },
 "call_breath": {
-"gain": 0.6316,
-"wide": 0.9
+"gain": 1.0,
+"wide": 0.9,
+"over": 0.7
 },
 "hum_room": {
 "gain": 0.2567,
@@ -336,7 +340,7 @@
 "wide": 0.9
 },
 "wind_call": {
-"gain": 0.3976,
+"gain": 0.4252,
 "wide": 0.9
 },
 "m_seats": {

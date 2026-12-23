@@ -41,7 +41,7 @@ D A B flat F E, and it does not come home to D before the dawn. One tune, everyw
 
 | File | What |
 | --- | --- |
-| `call_far` `call_near` `call_breath` | The Sleeper: over the horizon, close, one note while it turns over. A ship's horn and bending steel, read slowly along the tune |
+| `call_far` `call_near` `call_breath` | The Sleeper: over the horizon, close, one note while it turns over. As loud as a fog horn: the blasts of a real ship's horn, one for every note of the tune. `over` in `index.json` (0.7) is how far storm, music and all else give way while it is heard; F8, Sound, "The Sleeper's call" sets how loud it is. Always `vol` 1, and `hold` so that nobody speaks over the first blast |
 | `call_dawn` | It stands up, and the tune comes home. For the dawn only |
 | `wind_call` | The loudest storm with the tune in its gusts; replaces `wind3` in a whiteout from the second day on (`WRSound.cpp`) |
 | `hum_woman` `hum_man` `hum_young` `hum_stop` `hum_door` | One person humming; broken off when somebody says their name; six people behind a door. From the m and n of our own voice takes |
