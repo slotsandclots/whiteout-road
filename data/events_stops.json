@@ -642,7 +642,7 @@
     "outcomes": [
      {
       "text": [
-       "@actor|self You can see the whole valley from here. There's a road open, over there. It'd save us hours."
+       "@actor|self You can see the whole valley from here. There's a road open, over there. It'd save hours."
       ],
       "fx": [
        {
@@ -1021,7 +1021,7 @@
     "outcomes": [
      {
       "text": [
-       "@actor|self There's a guest book. It says we checked in last night, and that's my handwriting. There's two lines left in it."
+       "@actor|self There's a guest book. It says I checked in last night, and that's my handwriting. There's two lines left in it."
       ],
       "fx": [
        {

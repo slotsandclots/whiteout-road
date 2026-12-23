@@ -222,6 +222,7 @@ namespace
 		FWRJ If = WRHObj(), Types = WRHArr(), E = WRHObj();
 		Types.Arr.Add(Place[TEXT("type")]); WRHSet(If, TEXT("nodeType"), Types);
 		if (Wrong[TEXT("from")].Truthy()) { WRHSet(If, TEXT("dayMin"), Wrong[TEXT("from")]); }
+		if (Hidden[TEXT("noItem")].Truthy()) { WRHSet(If, TEXT("noItem"), Hidden[TEXT("noItem")]); }
 		WRHSet(E, TEXT("id"), WRHStr(Id)); WRHSet(E, TEXT("deck"), WRHStr(TEXT("stop"))); WRHSet(E, TEXT("title"), Place[TEXT("title")]); WRHSet(E, TEXT("stage"), Place[TEXT("stage")]);
 		WRHSet(E, TEXT("if"), If); WRHSet(E, TEXT("weight"), Parts[TEXT("weight")][TEXT("stop")]); WRHSet(E, TEXT("see"), Place[TEXT("see")]);
 		WRHSet(E, TEXT("glimpse"), Join({ &Place[TEXT("glimpse")], &Here[TEXT("sign")] }));

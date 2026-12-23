@@ -2832,7 +2832,7 @@
   {
    "id": "chains",
    "find": [
-    "@actor|self There's a set of snow chains here. They'd fit our car."
+    "@actor|self There's a set of snow chains here. They'd fit the car."
    ],
    "take": "Take the chains",
    "fx": [
@@ -3356,7 +3356,7 @@
   {
    "id": "traps",
    "text": [
-    "@actor|self There's a bear trap on the floor. There's more than one. Don't anybody move."
+    "@actor|self There's a bear trap on the floor. There's more than one. I'm not moving my feet."
    ],
    "hint": "There may be one you can't see.",
    "outcomes": [
@@ -3675,7 +3675,10 @@
       "n": 2
      }
     ]
-   }
+   },
+   "not": [
+    "cottage"
+   ]
   },
   {
    "id": "boarded",
@@ -3738,7 +3741,8 @@
    "not": [
     "mother",
     "raiders",
-    "dog"
+    "dog",
+    "cottage"
    ]
   },
   {
@@ -4236,7 +4240,7 @@
     "did": "searched the place while {st} was asking for help"
    },
    "leave": [
-    "@actor|self I'm not a doctor. I'm so sorry."
+    "@actor|self I can't stay. I'm so sorry."
    ],
    "backs": {
     "helped": [
@@ -4491,7 +4495,8 @@
      "res": "scrap",
      "n": 1
     }
-   ]
+   ],
+   "noItem": "bell"
   },
   {
    "id": "player",
@@ -4514,7 +4519,8 @@
    ],
    "not": [
     "raiders"
-   ]
+   ],
+   "noItem": "tape"
   },
   {
    "id": "byroad",
@@ -4683,7 +4689,8 @@
     "owner",
     "hummers",
     "mother",
-    "two"
+    "two",
+    "library"
    ]
   },
   {
@@ -4903,7 +4910,10 @@
    "not": [
     "boatshed",
     "sawmill",
-    "garage"
+    "garage",
+    "owner",
+    "mother",
+    "raiders"
    ]
   },
   {
@@ -5225,7 +5235,11 @@
       ]
      }
     ]
-   }
+   },
+   "not": [
+    "owner",
+    "raiders"
+   ]
   },
   {
    "id": "fine",

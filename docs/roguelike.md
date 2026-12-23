@@ -61,7 +61,7 @@ in a run, and whoever you help (`did`) or rob there can come back through `backs
 
 - A place is next door to wherever you stopped ("There's a motel right next door"), so that it fits every place on the map.
 - `sign` is what you can tell about who is there from the car. `finds`: the car finds the hidden thing, not the stranger, who has no breath for it.
-- `from` on something wrong: not before that day.
+- `from` on something wrong: not before that day. `noItem` on something hidden: not while you already have that find.
 - Written stops: a place on the map that is one building lists in `own` the ones that can happen in it. Any other plays next door, after a line from
   `config.json` `lines.nextDoor`. `notAt` on an event is stronger: it never happens there at all.
 

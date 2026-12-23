@@ -101,7 +101,7 @@ function builtStop(P, place, before, here, hidden, wrong, backs) {
   choices.push(choice('search', before.search.label, c.hint ? `${c.hint} ${wrong.hint}` : wrong.hint, null, wrong.outcomes.map(o => ({ text: [...hidden.find, ...o.text, ...(c.text || [])], fx: [...before.search.fx, ...hidden.fx, ...o.fx, ...(c.fx || []), ...mark('refused', c.did)], w: o.w, cine: 'scene' }))));
   choices.push(choice('answer', a.label, a.hint, a.requires, a.outcomes.map(o => ({ text: o.text, fx: o.fx, w: o.w, cine: 'scene' }))));
   choices.push(choice('leave', 'Leave it, and go back to the car', '', null, [{ text: here.leave, fx: [], w: 1, cine: 'vignette' }]));
-  const out = [{ id, deck: 'stop', title: place.title, stage: place.stage, if: { nodeType: [place.type], ...(wrong.from ? { dayMin: wrong.from } : {}) }, weight: P.weight.stop, actor: null, see: place.see, glimpse: [...place.glimpse, ...here.sign], text: [...place.text, ...before.text, ...here.text, ...wrong.text], choices }];
+  const out = [{ id, deck: 'stop', title: place.title, stage: place.stage, if: { nodeType: [place.type], ...(wrong.from ? { dayMin: wrong.from } : {}), ...(hidden.noItem ? { noItem: hidden.noItem } : {}) }, weight: P.weight.stop, actor: null, see: place.see, glimpse: [...place.glimpse, ...here.sign], text: [...place.text, ...before.text, ...here.text, ...wrong.text], choices }];
   for (const b of backs) out.push({ id: `${id}_${b.id}`, deck: b.deck, title: b.title, stage: b.stage, if: { ...(b.if || {}), markBefore: [`${id}_${b.after}`] }, weight: P.weight.back, actor: null, see: b.see, answers: [{ mark: `${id}_${b.after}`, met: here.name }], text: b.text, choices: b.choices });
   return out.map(e => fill(e, here));
 }
