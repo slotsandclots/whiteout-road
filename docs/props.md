@@ -3,7 +3,7 @@
 Finds, items, supplies and what events talk about, modelled in Blender by script. No bought or downloaded parts; nothing from Epic's packs.
 **None of them is in the game until it has been imported in Unreal** (below). Until then the game shows its stand-ins, so the order of import and build does not matter.
 
-- `tools/props/finds.py`, `finds2.py`: the strange finds. `supplies.py`: tins, bottles, cans, first aid, parts, crate, blankets. `items.py`, `items2.py`: things the events talk about.
+- `tools/props/finds.py`, `finds2.py`: the strange finds. `supplies.py`: tins, bottles, cans, first aid, parts, crate, blankets. `items.py`, `items2.py`, `items3.py`: things the events talk about.
 - `data/props.json` says which slot shows which model. `item_<id>` is the find or item with that id, picked up while scavenging. `prop_<name>` is for scenes, by slot name. An entry in `art.json` wins over it.
 - Every model is in centimetres at real size, stands on z 0 with its origin in the middle, and looks to -X. Two hang instead: the string of cans (ends at z 0, 160 cm along y) and the wall clocks and photos (back at x 0).
 - Every model has one texture set (colour, normal, and AO/roughness/metal in one picture). Glass, water, flames and small lamps are slots of their own with shared materials; the scalar `Glow` dims them.

@@ -76,6 +76,22 @@
   "prop_road_flares": "/Game/Props/SM_Road_Flares",
   "prop_pills": "/Game/Props/SM_Pill_Bottle",
   "prop_matches": "/Game/Props/SM_Matches",
-  "prop_jumper": "/Game/Props/SM_Jumper_Cables"
+  "prop_jumper": "/Game/Props/SM_Jumper_Cables",
+  "prop_boots": "/Game/Props/SM_Boots",
+  "prop_ice_skates": "/Game/Props/SM_Ice_Skates",
+  "prop_mittens": "/Game/Props/SM_Mittens",
+  "prop_firewood": "/Game/Props/SM_Firewood",
+  "prop_bread": "/Game/Props/SM_Bread",
+  "prop_soup_bowl": "/Game/Props/SM_Soup_Bowl",
+  "prop_kitchen_knife": "/Game/Props/SM_Kitchen_Knife",
+  "prop_car_jack": "/Game/Props/SM_Car_Jack",
+  "prop_padlock_chain": "/Game/Props/SM_Padlock_Chain",
+  "prop_bucket": "/Game/Props/SM_Bucket",
+  "prop_crowbar": "/Game/Props/SM_Crowbar",
+  "prop_candles": "/Game/Props/SM_Candles",
+  "prop_sample_case": "/Game/Props/SM_Sample_Case",
+  "prop_bandages": "/Game/Props/SM_Bandages",
+  "prop_dog_collar": "/Game/Props/SM_Dog_Collar",
+  "prop_chocolate": "/Game/Props/SM_Chocolate"
  }
 }
