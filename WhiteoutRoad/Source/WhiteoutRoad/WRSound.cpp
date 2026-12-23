@@ -283,6 +283,6 @@ void AWRDirector::TickSound(float Dt)
 	if (Singles.Num() > 1 && Singles[Pick].S() == LastSingle) { Pick = (Pick + 1) % Singles.Num(); }
 	LastSingle = Singles[Pick].S();
 	const float Side = FMath::FRandRange(0.3f, 0.9f) * (FMath::RandBool() ? 1.f : -1.f);
-	Audio->PlayOnce(FName(*LastSingle), SndNum(Place, TEXT("vol"), 0.5f) * FMath::FRandRange(0.6f, 1.f), Side);
+	Audio->PlayOnce(FName(*LastSingle), LastSingle.StartsWith(TEXT("call_")) ? 1.f : SndNum(Place, TEXT("vol"), 0.5f) * FMath::FRandRange(0.6f, 1.f), Side); // its call is never a small sound
 	NextSingle = -1.f;
 }
