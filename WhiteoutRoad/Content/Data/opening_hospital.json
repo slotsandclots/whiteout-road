@@ -105,9 +105,6 @@
       "ask": [
         "@sam Sam Whitlock, good morning, wherever you are. I'm due on the machine tomorrow, I won't pretend otherwise. But people open doors for this voice."
       ],
-      "recalls": [
-        "@sam It was ten past nine. I looked at the clock again later on, and it was ten past nine."
-      ],
       "boardText": [
         "@sam You'll have to lift me over the step. It's my ankles. And I'm running a bit hot, I'm afraid."
       ],
@@ -160,7 +157,19 @@
             "@sam Would somebody tell me the time? Twenty past seven. It's twenty past seven, and this is Sam Whitlock."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Say \"That's the news. Put a light on for somebody.\"",
+        "tell": [
+          "@you How did you end your show?",
+          "@sam The same way every night. \"That's the news. Put a light on for somebody.\" And people did. I drove home past whole streets of them."
+        ],
+        "back": [
+          "@sam That's mine. That's how I... Are we off the air?",
+          "@you We're off the air, Sam. Come inside.",
+          "@sam Somebody left a light on. Oh. That was you."
+        ]
+      }
     },
     {
       "id": "irene",
@@ -220,9 +229,6 @@
       "ask": [
         "@agnes Forty-four years behind that counter. I know every dose in the building. I came to sit with a friend. The friend has no more need of me."
       ],
-      "recalls": [
-        "@agnes Sitting with my friend. I held on until one of our hands went cold. I had to look to see which."
-      ],
       "refuseText": [
         "@agnes That man has been at my shelves. Ask him where the morphine went. I won't sit in a car with him.",
         "@walt What's in the other handbag, Agnes?"
@@ -269,7 +275,19 @@
             "@agnes Sixty-four. Pharmacist. No, I'll carry them. I'll carry both of them, thank you."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Say \"Winifred wants to say good night.\"",
+        "tell": [
+          "@you Who was your friend, at the hospital?",
+          "@agnes Winifred. We met behind the counter when I was twenty-seven. She couldn't sleep unless I'd said good night. So I always said good night."
+        ],
+        "back": [
+          "@agnes Winifred? Is she still awake?",
+          "@you It's late, Agnes. She'd want you inside.",
+          "@agnes Yes. She'd be very cross with me. Give me your arm, dear."
+        ]
+      }
     },
     {
       "id": "walt",

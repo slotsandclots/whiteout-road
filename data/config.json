@@ -161,6 +161,166 @@
       "later": [
         "@actor Don't be mad. It followed me. It's a good dog."
       ]
+    },
+    {
+      "id": "chart",
+      "label": "Harbor chart from 1911",
+      "desc": "Shows roads that aren't there anymore. With it you can drive through any storm. It gets to whoever reads it.",
+      "strange": 1,
+      "found": [
+        "@you It's a sea chart of Port Ansel, from 1911. Somebody's written names all along the edge.",
+        "@us Whose names?"
+      ],
+      "later": [
+        "@actor This is an old sea chart. It says Port Ansel, 1911. There are names all over it."
+      ]
+    },
+    {
+      "id": "flare",
+      "label": "Flare gun",
+      "desc": "Everybody for miles can see it. Somebody you left will come. So will others.",
+      "strange": 1,
+      "uses": 2,
+      "found": [
+        "@you A flare gun, and two shots. You could see that from the other side of the valley.",
+        "@us Who do we want to see it?"
+      ],
+      "later": [
+        "@actor I found a flare gun. There are two shots left."
+      ]
+    },
+    {
+      "id": "heater",
+      "label": "Kerosene heater",
+      "desc": "Burns 1 fuel a night. Whoever sleeps near it wakes up rested, and nobody gets worse.",
+      "strange": 1,
+      "found": [
+        "@you A kerosene heater. It's still warm.",
+        "@us Who was using it?"
+      ],
+      "later": [
+        "@actor There's a kerosene heater. It was still warm, and there was nobody there."
+      ]
+    },
+    {
+      "id": "jar",
+      "label": "Jar of seawater",
+      "desc": "It shivers when somebody in the car is slipping away, once for each of them. It never says who. In a storm it makes the wind louder for one of you.",
+      "strange": 1,
+      "found": [
+        "@you It's a jar of seawater. It isn't frozen. Everything else in here is frozen.",
+        "@us It moved. Did you see it move?"
+      ],
+      "later": [
+        "@actor It's a jar of seawater. Look, it isn't frozen. And it moves by itself."
+      ]
+    },
+    {
+      "id": "cuffs",
+      "label": "Handcuffs",
+      "desc": "One person can't walk off at night. They won't forgive you for it.",
+      "strange": 1,
+      "found": [
+        "@you Handcuffs. And the key's still in them.",
+        "@us What do we need those for?"
+      ],
+      "later": [
+        "@actor I found some handcuffs. The key's in them. I hope we don't need them."
+      ]
+    },
+    {
+      "id": "rope",
+      "label": "Climbing rope",
+      "desc": "Tie everybody together at night, and nobody walks off without waking the rest. Nobody sleeps well.",
+      "strange": 1,
+      "found": [
+        "@you A climbing rope. There are knots in it already, one for each person.",
+        "@us Where are the people?"
+      ],
+      "later": [
+        "@actor I found a climbing rope. It's got loops tied in it, as if there were people on it."
+      ]
+    },
+    {
+      "id": "globe",
+      "label": "Snow globe of Port Ansel",
+      "desc": "The snow in it shows tomorrow's weather. Whoever holds it starts to hum, even if there's nothing wrong with them.",
+      "strange": 1,
+      "found": [
+        "@you It's a snow globe. That's Port Ansel in there. Nobody's shaken it, and it's snowing.",
+        "@us It's snowing out here, too."
+      ],
+      "later": [
+        "@actor It's a snow globe of Port Ansel. I haven't shaken it. It just keeps snowing."
+      ]
+    },
+    {
+      "id": "album",
+      "label": "Somebody's photo album",
+      "desc": "The last page shows the people you left, and where they are. You have to look at them.",
+      "strange": 1,
+      "found": [
+        "@you Somebody left their photo album. Beach, birthday, beach. The last page is empty.",
+        "@us It wasn't empty a second ago."
+      ],
+      "later": [
+        "@actor It's somebody's photo album. Don't look at the last page. I mean it."
+      ]
+    },
+    {
+      "id": "vane",
+      "label": "Brass weathervane",
+      "desc": "It always knows the quick way. The quick way is always the loud one.",
+      "strange": 1,
+      "found": [
+        "@you It's a weathervane, off a roof. It's pointing at something, and it isn't the wind.",
+        "@us What's over there?",
+        "@you The sea."
+      ],
+      "later": [
+        "@actor I found a weathervane. It keeps pointing the same way, whichever way I turn it."
+      ]
+    },
+    {
+      "id": "cb",
+      "label": "CB radio",
+      "desc": "Other people are still talking on it. Some of them can help. Not every voice is who it says it is.",
+      "strange": 1,
+      "found": [
+        "@you There's a CB radio under the seat. Somebody's talking on it.",
+        "@us What are they saying?",
+        "@you Names."
+      ],
+      "later": [
+        "@actor I got a CB radio out of a truck. It works. There are people on it."
+      ]
+    },
+    {
+      "id": "wallets",
+      "label": "Box of lost wallets",
+      "desc": "Three names. Say one out loud at night, and somebody out there may wake up. Others will hear you.",
+      "strange": 1,
+      "uses": 3,
+      "found": [
+        "@you It's a box from a lost and found. Three wallets, and there's still money in them.",
+        "@us So nobody ever came back for them."
+      ],
+      "later": [
+        "@actor It's a box of lost wallets. There are three names in here. Real ones."
+      ]
+    },
+    {
+      "id": "plank",
+      "label": "A plank from the old dock",
+      "desc": "Lay it across the hood, and nobody will find you that night. Everybody in the car hears the water in it.",
+      "strange": 1,
+      "found": [
+        "@you It's a plank off a dock. It's soaking wet. We're nowhere near the sea.",
+        "@us Put it back."
+      ],
+      "later": [
+        "@actor It's just a plank off an old dock. But when I was holding it, somebody walked right past me and never saw me."
+      ]
     }
   ],
   "rations": {
@@ -259,12 +419,12 @@
     "over": 0.25,
     "people": [
       {"id": "priya", "from": "avalanche", "ledgerLeft": "Left on the road, day {day}. Last seen probing the snow."},
-      {"id": "gus", "from": "avalanche", "ledgerLeft": "Left at a snowcat, day {day}. In wet clothes.", "recalls": ["@gus The knocking. Three, then a rest, then three.", "@you Who was knocking?", "@gus I was. Then I stopped, and it went on."]},
+      {"id": "gus", "from": "avalanche", "ledgerLeft": "Left at a snowcat, day {day}. In wet clothes."},
       {"id": "holt", "from": "checkpoint", "ledgerLeft": "Left at a barrier, day {day}."},
       {"id": "lucille", "from": "checkpoint", "ledgerLeft": "Left with eleven empty cars, day {day}."},
       {"id": "sam", "from": "hospital", "ledgerLeft": "Left in a van, day {day}. Due on dialysis."},
       {"id": "agnes", "from": "hospital", "ledgerLeft": "Left at a bus stop, day {day}."},
-      {"id": "joss", "from": "iceroad", "ledgerLeft": "Left on the road, day {day}. Alone.", "recalls": ["@joss The water. Then the ice, and I'm lying on it. There's a bit missing in the middle.", "@you What bit?", "@joss If I knew that, it wouldn't be missing."]},
+      {"id": "joss", "from": "iceroad", "ledgerLeft": "Left on the road, day {day}. Alone."},
       {"id": "tove", "from": "iceroad", "ledgerLeft": "Left at her truck, day {day}."},
       {"id": "emil", "from": "funeral", "ledgerLeft": "Left at a chapel, day {day}."}
     ]
@@ -1021,7 +1181,12 @@
     "husband": "Young man",
     "wife": "Woman in the truck",
     "roofer": "Voice on the roof",
-    "sleeper": "Voice behind the door"
+    "sleeper": "Voice behind the door",
+    "cb_man": "Man on the CB",
+    "cb_mother": "Woman on the CB",
+    "cb_sea": "Voice on the CB",
+    "wallet_woman": "Woman without shoes",
+    "wallet_man": "Man without a coat"
   },
   "over": {
     "chance": 0.5,
@@ -1486,7 +1651,18 @@
       "drive": "walt",
       "track": "dale",
       "meal": "irene",
-      "calm": "vivian"
+      "calm": "vivian",
+      "dig": "priya",
+      "fix": "gus",
+      "codes": "holt",
+      "wheel": "lucille",
+      "talk": "sam",
+      "dose": "agnes",
+      "secret": "joss",
+      "ice": "tove",
+      "rally": "conrad",
+      "dark": "june",
+      "grief": "emil"
     },
     "matters": {
       "tell": [
@@ -1515,6 +1691,9 @@
       "trust": 1,
       "meal": 1,
       "coat": 1,
+      "jar": 1,
+      "plank": 1,
+      "pills": 1,
       "most": -2
     },
     "closed": {
@@ -1625,6 +1804,87 @@
       "check": {
         "label": "Ask {who} to check on somebody",
         "hint": "One person a night."
+      },
+      "album": {
+        "label": "Open the photo album",
+        "hint": "The last page shows whoever you left. You'll have to look at them. Today you could go back for any of them."
+      },
+      "dig": {
+        "label": "Let Priya look for {who}: {n}",
+        "hint": "She may find nothing. Either way it wears her out."
+      },
+      "fix": {
+        "label": "Let Gus fix the place up: {n}",
+        "hint": "Warm all night, wherever you sleep. Nobody gets worse. Gus is worn out tomorrow."
+      },
+      "wheel": {
+        "label": "Let Lucille drive while you sleep: saves {n}",
+        "hint": "It takes 1 medicine. She'll be worn out tomorrow, and the wind gets to her."
+      },
+      "talk": {
+        "label": "Let Sam talk on the radio",
+        "hint": "Whoever you left may hear him and hold on. It wears him out. If he's worn out already, he gets sick."
+      },
+      "dose": {
+        "label": "Let Agnes give somebody a dose",
+        "hint": "It takes 1 medicine. They sleep through anything, safe from the wind. They can't keep watch, and they're worn out tomorrow."
+      },
+      "rally": {
+        "label": "Let Conrad talk to everybody",
+        "hint": "It helps the others hold on. They'll trust him more, and you less."
+      },
+      "rallyYours": {
+        "label": "Let Conrad talk to everybody",
+        "hint": "It helps the others hold on. He trusts you, and he'll say so."
+      },
+      "heat": {
+        "label": "Light the kerosene heater: 1 fuel",
+        "hint": "Warm all night, wherever you sleep. Nobody gets worse, and whoever sleeps wakes up rested."
+      },
+      "rope": {
+        "label": "Tie everybody together",
+        "hint": "Nobody gets away without waking you, and you can hold on to them. Everybody is worn out tomorrow."
+      },
+      "cuffs": {
+        "label": "Handcuff somebody to the car",
+        "hint": "They can't walk off tonight. They can't keep watch, and they won't forgive you."
+      },
+      "plank": {
+        "label": "Lay the plank across the hood",
+        "hint": "Nobody will find you tonight, friend or not. Everybody hears the water in it."
+      },
+      "flare": {
+        "label": "Fire the flare gun ({n} left)",
+        "hint": "Somebody you left will see it and come. So will others, later."
+      },
+      "cb": {
+        "label": "Call out on the CB",
+        "hint": "There may be help on it. Not every voice is who it says it is."
+      },
+      "names": {
+        "label": "Read out a name from the wallets ({n} left)",
+        "hint": "Somebody out there may wake up. You'll have to shout, and others will hear."
+      },
+      "army": {
+        "label": "Take the army road",
+        "hint": "The storm can't close it. Holt hates that road, and it gets to him."
+      },
+      "ice": {
+        "label": "Cross the ice",
+        "hint": "Tove reads it well. One time in five it cracks and damages the car. She'll fight with somebody about it."
+      },
+      "chart": {
+        "label": "Read the harbor chart",
+        "hint": "No storm can stop you today. It gets to whoever reads it."
+      },
+      "vane": {
+        "label": "Follow the weathervane: saves 3 hours",
+        "hint": "Any road is quicker today. The wind is louder for everybody tonight."
+      },
+      "secret": {
+        "label": "Let Joss show you a place",
+        "hint": "There may be something strange there. Or nothing at all. Joss makes things up.",
+        "sure": "Joss trusts you now. This one is probably real."
       }
     },
     "tape": {
@@ -1986,6 +2246,7 @@
       "fuel": 2,
       "hours": 4,
       "heard": "You heard on the baby monitor where they are.",
+      "seen": "You saw in the album where they are. They may not be themselves anymore.",
       "tracks": "Dale has found their tracks. Following them will wear Dale out, and they may not be themselves anymore."
     },
     "end": {
@@ -1996,6 +2257,618 @@
       "ice": "Seen at dawn, standing on the ice with the others.",
       "aboard": "Rode with you all the way, and walked off the ferry onto the ice.",
       "kept": "You kept the blankets."
+    },
+    "fix": {
+      "hours": 2,
+      "text": [
+        [
+          "@gus There's a draft coming in under that door. I can hear it. Hold the flashlight, would you?",
+          "@you It's late, Gus. Leave it.",
+          "@gus I can't leave it. There. Now the heat stays in."
+        ],
+        [
+          "@gus Two more nails and she's tight.",
+          "@you You said that an hour ago.",
+          "@gus I said it about the other wall."
+        ],
+        [
+          "@gus There. You could sleep in your shirt."
+        ]
+      ]
+    },
+    "wheel": {
+      "hours": 5,
+      "med": 1,
+      "text": [
+        [
+          "@lucille You sleep. We roll at two, and I'll have you fifty miles on by breakfast.",
+          "@you What did you just take?",
+          "@lucille Something for my back. Go to sleep."
+        ],
+        [
+          "@lucille Get in the back and shut your eyes. I've got the wheel.",
+          "@you Your hands won't keep still.",
+          "@lucille They'll keep still on the wheel."
+        ],
+        [
+          "@lucille Don't look at me like that. Do you want to get there or not?"
+        ]
+      ]
+    },
+    "talk": {
+      "text": [
+        [
+          "@sam Good evening. This is Sam Whitlock. If you're out walking tonight, stop a minute. Look at your feet. Are they cold? Good. That means they're yours.",
+          "@you Can they hear you?",
+          "@sam I never knew that at the station, either."
+        ],
+        [
+          "@sam This is Sam Whitlock. It's ten at night, and the ferry's still waiting. If you're walking toward the water, turn around. Tell me your name. I'll wait."
+        ],
+        [
+          "@sam It's Sam. I'm still here. So are you. Sit down somewhere warm and stay with me a while."
+        ]
+      ],
+      "sick": [
+        "@you You're gray. That's enough for tonight.",
+        "@sam One more minute. Somebody might have just switched on."
+      ]
+    },
+    "dose": {
+      "med": 1,
+      "who": [
+        "@agnes I can give one of them a proper night's sleep. They won't hear a thing. Who needs it?"
+      ],
+      "text": [
+        [
+          "@actor What's in it?",
+          "@other It's something to help you sleep, dear. Drink up.",
+          "@you What is in it?",
+          "@other Sleep."
+        ],
+        [
+          "@other All of it, please. Down to the bottom.",
+          "@actor It tastes like pennies."
+        ],
+        [
+          "@other Here we are. Good night, {actor}."
+        ]
+      ]
+    },
+    "rally": {
+      "every": 2,
+      "his": [
+        [
+          "@conrad Listen to me, all of you. Nobody's walking off tonight. We sit together, and we talk until it's light. I'll start.",
+          "@other He's good at this. Maybe he should be the one deciding things.",
+          "@you I heard that."
+        ],
+        [
+          "@conrad Come in close. Everybody. You did well today, and I saw it, even if nobody else said so.",
+          "@other Thanks, Conrad."
+        ],
+        [
+          "@conrad Same as last time. Come and sit by me."
+        ]
+      ],
+      "yours": [
+        "@conrad Listen, all of you. That's my family at the wheel, and I'd trust them with my life. So nobody's walking off tonight. We'll sit together until it's light.",
+        "@you Thank you, Conrad.",
+        "@conrad Don't thank me. Just be right."
+      ]
+    },
+    "dig": {
+      "hours": 3,
+      "chance": 0.6,
+      "found": [
+        "@priya Got one! Here, under the drift! Help me dig!",
+        "@you {left}! {left}, can you hear me?",
+        "@left I was nearly there. Why did you stop me?",
+        "@priya Keep them talking. Don't let them lie down."
+      ],
+      "nothing": [
+        "@priya I probed the whole field. The tracks just go on and on.",
+        "@you Come back to the car, Priya.",
+        "@priya I thought I heard {left}. I was sure I did."
+      ],
+      "out": [
+        [
+          "@you Priya, you're soaked. Were you outside all night?",
+          "@priya I heard somebody calling. I went out four times.",
+          "@you Did you find anybody?",
+          "@priya No."
+        ],
+        [
+          "@priya There was a voice again. Up past the trees.",
+          "@you There's nobody up there.",
+          "@priya You don't know that. I have to look."
+        ],
+        [
+          "@you You went out again.",
+          "@priya I'll sleep in the car."
+        ]
+      ]
+    },
+    "dark": {
+      "hours": 2,
+      "look": "June has already seen what it is.",
+      "ran": [
+        [
+          "@you Where's June? June!",
+          "@june I'm here. I'm under the trees. I heard the wind, and I just ran. I don't even remember doing it.",
+          "@you We've been calling you for two hours.",
+          "@june I know. I heard you. I couldn't answer."
+        ],
+        [
+          "@you June's gone again. Everybody out, take a side each.",
+          "@june I'm here! I'm sorry. I'm sorry, I'm here."
+        ],
+        [
+          "@you June! It's morning. You can come out."
+        ]
+      ]
+    },
+    "grief": [
+      [
+        "@emil Sit with me, all of you. You don't have to say anything. I'll say the name, and then we'll be quiet for a minute.",
+        "@you Aren't you going to pray?",
+        "@emil I can't. Not out loud. You do it, if you can."
+      ],
+      [
+        "@emil Come here. All of you. We'll say the name again.",
+        "@you And who sits with you, Father?",
+        "@emil Oh, I manage."
+      ]
+    ],
+    "army": {
+      "to": {
+        "highway": "It comes out on the highway.",
+        "town": "It comes out in a town.",
+        "backroads": "It comes out among the farms.",
+        "cabin": "It comes out up in the trees."
+      },
+      "text": [
+        [
+          "@holt There's a gate, and a phone on a pole. You give them the word, and the gate goes up.",
+          "@you Is there anybody on the other end?",
+          "@holt There was a week ago. I don't know who's opening it now."
+        ],
+        [
+          "@holt That's my unit's road. Those are our tire tracks. They drove right down here without me.",
+          "@you I'm glad you're with us, Holt.",
+          "@holt Thanks. Can we go faster?"
+        ],
+        [
+          "@holt Next gate. Just drive. I don't want to look at it."
+        ]
+      ]
+    },
+    "ice": {
+      "fuel": 1,
+      "hours": 3,
+      "crack": 0.2,
+      "text": [
+        [
+          "@tove Turn left. Down there, onto the lake.",
+          "@other|you That's water!",
+          "@tove It's fourteen inches of black ice, and I've been reading it since before you could read. Sit down and shut up!"
+        ],
+        [
+          "@tove Across there. Keep your foot steady, and don't brake.",
+          "@other|you It's making a noise.",
+          "@tove It's supposed to make a noise! It's when it stops that you get out!"
+        ],
+        [
+          "@tove Left again. And I don't want to hear one word from the back."
+        ]
+      ],
+      "cracks": [
+        "@tove Gun it! Go, go, go!",
+        "@you The back wheels went through!",
+        "@tove And now they're out again. You bent something. You're welcome."
+      ]
+    },
+    "secret": {
+      "most": 2,
+      "chance": 0.5,
+      "trusted": 0.9,
+      "found": [
+        [
+          "@joss Down here. There's a cellar under that hedge. I slept in it once.",
+          "@you I'd have driven right past it.",
+          "@joss Everybody does."
+        ],
+        [
+          "@joss See? I told you there was a shed. You owe me an apology."
+        ]
+      ],
+      "nothing": [
+        [
+          "@you There's nothing here, Joss. It's a field.",
+          "@joss Huh. It must've been the other field.",
+          "@you Have you ever been here before?",
+          "@joss I've been to a lot of places."
+        ],
+        [
+          "@joss Okay. So I may have made that one up.",
+          "@you Why?",
+          "@joss You looked like you needed there to be something."
+        ]
+      ]
+    },
+    "heat": {
+      "fuel": 1,
+      "text": [
+        [
+          "@you It's lit. Everybody get close, and take your wet things off.",
+          "@other|random I can feel my toes. I forgot I had toes."
+        ],
+        [
+          "@you I've filled the heater. It'll last until morning."
+        ]
+      ]
+    },
+    "rope": {
+      "text": [
+        [
+          "@you Tie this around your waist. Everybody. If one of us gets up, all of us get up.",
+          "@other|random How am I supposed to sleep like this?",
+          "@you Badly."
+        ],
+        [
+          "@you Rope.",
+          "@other|random I know. I've tied mine already."
+        ],
+        [
+          "@you Everybody tied on? Good night."
+        ]
+      ]
+    },
+    "cuffs": {
+      "who": [
+        "@you One of us has to be locked to the door tonight. Who's it going to be?"
+      ],
+      "text": [
+        [
+          "@you Give me your wrist, {actor}.",
+          "@actor You're joking. Tell me you're joking.",
+          "@you It's only until morning.",
+          "@actor What if something comes? How do I run?"
+        ],
+        [
+          "@you It's you tonight, {actor}. I'm sorry.",
+          "@actor You keep saying that."
+        ],
+        [
+          "@you Your wrist, {actor}.",
+          "@actor I'm not going to forget this."
+        ]
+      ]
+    },
+    "plank": {
+      "text": [
+        [
+          "@you I've put it across the hood. Something just walked past us, and it didn't even turn its head.",
+          "@other|random Take it off. Please. I can hear the water in it."
+        ],
+        [
+          "@you The plank's on the hood again.",
+          "@other|random I know. I can hear it."
+        ],
+        [
+          "@you The plank's on. Try not to listen."
+        ]
+      ],
+      "night": [
+        [
+          "@you There were people out there all night. They went around the car like it was a rock.",
+          "@other|random I counted sixty. Then I stopped counting."
+        ],
+        [
+          "@you Nobody came near us. Nobody even looked."
+        ]
+      ]
+    },
+    "flare": {
+      "text": [
+        "# The flare goes up red, and the whole valley goes red with it",
+        "@you If any of them are out there, they saw that.",
+        "@other|random So did everybody else."
+      ]
+    },
+    "cb": {
+      "calls": [
+        {
+          "id": "cache",
+          "w": 3,
+          "text": [
+            "@you Hello? Is anybody on this channel?",
+            "@cb_man Go ahead. If you're low on gas, there's a tanker on its side by the grain silo. I'm not coming back for it.",
+            "@you Thank you. Where are you headed?",
+            "@cb_man Inland. You should be, too."
+          ],
+          "fx": [
+            {
+              "op": "res",
+              "res": "fuel",
+              "n": 2
+            },
+            {
+              "op": "hours",
+              "n": 1
+            }
+          ]
+        },
+        {
+          "id": "trade",
+          "w": 3,
+          "text": [
+            "@cb_man I've got more soup than I can eat. I'll leave a box by the mile marker. You don't have to talk to me.",
+            "@you What do you want for it?",
+            "@cb_man Tell me your name. I just want to hear somebody say their name."
+          ],
+          "fx": [
+            {
+              "op": "res",
+              "res": "food",
+              "n": 3
+            },
+            {
+              "op": "hours",
+              "n": 1
+            }
+          ]
+        },
+        {
+          "id": "warning",
+          "w": 2,
+          "text": [
+            "@cb_man If you've got lights on, turn them off. There's a truck going camp to camp behind you. They're not asking nicely.",
+            "@you How far behind?",
+            "@cb_man Not far. Go quiet, and they'll go past."
+          ],
+          "fx": [
+            {
+              "op": "unflag",
+              "flag": "marked"
+            },
+            {
+              "op": "morale",
+              "n": 1
+            }
+          ]
+        },
+        {
+          "id": "sea",
+          "w": 2,
+          "text": [
+            "@cb_sea You're nearly there. You can leave the car now.",
+            "@you Who is this?",
+            "@cb_sea We're all down here already. It isn't cold.",
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@cb_sea Put {actor} on. {actor} knows the way.",
+                "@actor How does it know my name?"
+              ]
+            },
+            "@you I'm turning this off."
+          ],
+          "fx": [
+            {
+              "op": "hold",
+              "who": "actor",
+              "n": -1
+            },
+            {
+              "op": "morale",
+              "n": -1
+            }
+          ]
+        },
+        {
+          "id": "mother",
+          "w": 2,
+          "text": [
+            "@cb_mother Is this on? I'm looking for my son. He got out of the car on Tuesday. He's wearing a yellow hat.",
+            "@you I haven't seen him. I'm sorry. I'll look.",
+            "@cb_mother Would you say his name when you're driving? It's Peter. Just out of the window. Somebody told me it helps."
+          ],
+          "fx": [
+            {
+              "op": "hold",
+              "who": "all",
+              "n": 1
+            },
+            {
+              "op": "morale",
+              "n": -1
+            }
+          ]
+        }
+      ]
+    },
+    "names": {
+      "calls": [
+        {
+          "text": [
+            "@you \"Grace Hallam. Forty-one. Organ donor.\" Grace Hallam! Grace, can you hear me?",
+            "@wallet_woman Who's shouting? Oh, God, where are my shoes? Is that my wallet?",
+            "@you It is. Come and get warm.",
+            "@wallet_woman I can't stop. I had two kids with me. Here, my car's just there. Take the gas. I'm not going to need it on foot."
+          ],
+          "fx": [
+            {
+              "op": "res",
+              "res": "fuel",
+              "n": 2
+            },
+            {
+              "op": "morale",
+              "n": 1
+            }
+          ]
+        },
+        {
+          "text": [
+            "@you \"Raymond Boyle.\" There's a library card, and a picture of a boat. Raymond Boyle! Raymond!",
+            "@wallet_man I'm here. I'm here. I was out past the ice. There were hundreds of us, just standing there, and nobody was cold.",
+            "@you Do you want to come inside?",
+            "@wallet_man No. I'm going to walk away from it for as long as I can. There's a first aid kit in my coat. You take it."
+          ],
+          "fx": [
+            {
+              "op": "res",
+              "res": "med",
+              "n": 2
+            },
+            {
+              "op": "morale",
+              "n": 1
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "if": {
+                "leftBehind": true
+              },
+              "text": [
+                "@you This last one's not a stranger. This is {left}'s. {left}! If you can hear me, {left}, stop walking!",
+                "@other|random Do you think that worked?",
+                "@you I don't know. The humming stopped."
+              ]
+            },
+            {
+              "if": {
+                "leftBehind": false
+              },
+              "text": [
+                "@you This last one's mine. I never lost my wallet.",
+                "@other|random Then say it. Say your own name.",
+                "@you It feels stupid. It feels... better. It feels better, actually."
+              ]
+            }
+          ],
+          "fx": [
+            {
+              "op": "hold",
+              "who": "left",
+              "n": 2
+            },
+            {
+              "op": "morale",
+              "n": 1
+            }
+          ]
+        }
+      ]
+    },
+    "album": {
+      "open": [
+        [
+          "@you It's somebody's vacation. Beach, beach, birthday cake. And then the last page.",
+          "@other|random Those aren't their pictures. That's from last night."
+        ],
+        [
+          "@you I'm looking at the last page again."
+        ],
+        [
+          "@you The last page has changed."
+        ]
+      ],
+      "well": [
+        "@you {left}'s walking. There's a scarf and a stick, and a road sign I know."
+      ],
+      "low": [
+        "@you That's {left}, sitting down in the snow with no gloves on. {left}'s smiling."
+      ],
+      "gone": [
+        "@you That's {left}, from behind. There's nothing in front of {left} but ice."
+      ]
+    },
+    "jar": [
+      [
+        "# The water in the jar shivers, once",
+        "@you Somebody in this car isn't all right."
+      ],
+      [
+        "# The water in the jar shivers, twice",
+        "@you That's two of us."
+      ],
+      [
+        "# The water in the jar won't stop shivering",
+        "@you That's more than two of us."
+      ]
+    ],
+    "globe": {
+      "clear": [
+        "@you The snow in the globe's lying flat. It'll be clear tomorrow."
+      ],
+      "flurry": [
+        "@you There's a little snow moving in the globe. Tomorrow won't be bad."
+      ],
+      "storm": [
+        "@you The snow in the globe's going around and around. There's a storm coming tomorrow."
+      ],
+      "whiteout": [
+        "@you I can't see the little town in the globe at all. It's all white. That's tomorrow."
+      ],
+      "hum": [
+        [
+          "@you {actor}, you're humming.",
+          "@actor Am I? I was only holding the globe."
+        ],
+        [
+          "@actor It's a nice tune, isn't it? The one in the globe.",
+          "@you There isn't a tune in the globe."
+        ],
+        [
+          "@you Put the globe down, {actor}. You're doing it again."
+        ]
+      ]
+    },
+    "vane": {
+      "hours": 3,
+      "text": [
+        [
+          "@you It's stopped spinning. It's pointing down that road like it's nailed there.",
+          "@other|random Is that the right way?",
+          "@you It's the quick way."
+        ],
+        [
+          "@you We'll follow the arrow again.",
+          "@other|random It's louder every time we do."
+        ],
+        [
+          "@you The arrow, then."
+        ]
+      ]
+    },
+    "chart": {
+      "through": "The chart shows the old road under the snow.",
+      "who": [
+        "@you Somebody has to read me the chart while I drive. Who's got good eyes?"
+      ],
+      "text": [
+        [
+          "@actor It says 1911. There's a road on here that isn't there anymore. Go right. Now straight on.",
+          "@you I can't see any road.",
+          "@actor It's under us. There are names all along the edge. Somebody's written down who was standing where.",
+          "@you Don't read me the names."
+        ],
+        [
+          "@actor Right at the church. There isn't a church. Go right anyway.",
+          "@you Are you okay?",
+          "@actor There are more names on it than last time."
+        ],
+        [
+          "@actor Left. Keep going left. I don't need to look at it anymore."
+        ]
+      ]
     }
   }
 }

@@ -136,7 +136,9 @@ class Game {
       oneOver: null, overWhere: '', leftOver: null, signs: [], signDay: 0, asideDay: 0, counted: false, gateAt: 0, fates: {}, doubted: [],
       // hold, and the strange finds
       uses: {}, offered: {}, offer: [], said: {}, wear: null, book: [], monitor: null, rider: null, tape: 0, candle: false, grief: 0, checked: 0, fetched: 0, walked: [], frozen: [],
-      gave: { food: false, blankets: false, told: '', kept: false }, closedDay: 0, closed: null, mealSaid: false, walk: null
+      gave: { food: false, blankets: false, told: '', kept: false }, closedDay: 0, closed: null, mealSaid: false, walk: null,
+      // tonight: what is done for this one night, by you, a find or a person. The rest: the day something was last done
+      tonight: {}, charted: 0, vane: 0, album: 0, cb: 0, rallied: 0, secret: 0, lost: null, nextWeather: null
     };
     this.S.people.player = this.newPerson({ id: 'player', short: 'you', name: 'You', skill: null, flaw: null });
     for (const comp of data.companions) this.S.people[comp.id] = this.newPerson(comp);
@@ -480,7 +482,8 @@ class Game {
   get H() { return this.D.config.hold; }
   pw(what) { const id = this.H.power[what]; return this.H.on && this.comps().includes(id) && this.able(id) ? id : null; } // somebody's power, while they can use it
   stormy() { return ['storm', 'whiteout'].includes(this.S.weather); }
-  proof() { return this.S.car.weatherProof || !!this.pw('drive'); }
+  proof() { return this.S.car.weatherProof || this.through(); }
+  through() { return !!this.pw('drive') || (this.H.on && this.S.charted === this.S.day); } // Walt, or the old chart, today: no road is too bad
   strange() { return this.D.config.items.filter(i => i.strange && this.S.items[i.id]).map(i => i.id); }
   seatsIn() { return this.S.car.seats + (this.S.items.sled ? 1 : 0); }
   // said again as the run goes on, but never the same way twice until the last one
@@ -506,11 +509,27 @@ class Game {
       if (S.items.tape && S.tape !== S.day) add('tape', 'tape', { n: S.uses.tape });
       if (S.items.sled && this.comps().length > S.car.seats) add('rider', 'rider', {});
       if (S.items.monitor && S.monitor) add('monitor_off', 'monitorOff', {});
+      if (S.items.album && S.album !== S.day && this.canReturn().length) add('album', 'album', {});
+      if (this.pw('dig') && S.lost && S.lost.day === S.day - 1) add('dig', 'dig', { who: this.P(S.lost.id).short, n: this.hoursText(this.H.dig.hours) });
     } else {
       if (S.items.candle && !S.candle) add('candle', 'candle', {});
       if (this.pw('check') && S.checked !== S.day && this.comps().length > 1) add('check', 'check', { who: this.P(this.H.power.check).short });
+      const T = S.tonight; const some = this.comps().length > 0; const hours = k => ({ n: this.hoursText(this.H[k].hours) });
+      if (this.pw('fix') && !T.fix) add('fix', 'fix', hours('fix'));
+      if (this.D.config.clock.on && this.pw('wheel') && !S.alarm && !T.wheel && S.res.med >= this.H.wheel.med) add('wheel', 'wheel', hours('wheel'));
+      if (this.pw('talk') && !T.talk && this.canReturn().length) add('talk', 'talk', {});
+      if (this.pw('dose') && !T.dose && S.res.med >= this.H.dose.med && this.comps().length > 1) add('dose', 'dose', {});
+      if (this.pw('rally') && this.comps().length > 1 && (!S.rallied || S.day >= S.rallied + this.H.rally.every)) add('rally', this.P(this.H.power.rally).bond >= 1 ? 'rallyYours' : 'rally', {});
+      if (S.items.heater && !T.heat && S.res.fuel >= this.H.heat.fuel) add('heat', 'heat', {});
+      if (S.items.rope && !T.rope && some) add('rope', 'rope', {});
+      if (S.items.cuffs && !T.cuffs && some) add('cuffs', 'cuffs', {});
+      if (S.items.plank && !T.plank) add('plank', 'plank', {});
+      if (S.items.flare && !T.flare && S.day >= 2 && this.canReturn().length) add('flare', 'flare', { n: S.uses.flare });
+      if (S.items.cb && S.cb !== S.day && this.cbLeft().length) add('cb', 'cb', {});
+      if (S.items.wallets && !T.names) add('names', 'names', { n: S.uses.wallets });
     }
   }
+  cbLeft() { return this.H.cb.calls.filter(c => !this.S.signs.includes('cb_' + c.id)); } // every voice once
   useFind(id, back) {
     const S = this.S; const H = this.H; if (!H.on) return false;
     const who = (title, lines, ids, then) => this.show({ type: 'scene', title, stage: S.phase === 'night' ? 'campfire' : 'car_interior', paras: lines, choices: [...ids.map(x => ({ id: 'who_' + x, label: this.P(x).short })), { id: 'back', label: 'Nobody' }] }, x => (x === 'back' ? back([]) : then(x.slice(4))));
@@ -525,7 +544,52 @@ class Game {
       });
       return true;
     }
+    const T = S.tonight; const pay = (res, n) => { S.res[res] -= n; }; const wear = x => { const p = this.P(x); p.tired = true; p.tiredNight = true; }; const m = H.power[id];
+    const said = (lines, notes) => back([...lines, ...(notes.length ? ['[' + notes.join(' · ') + ']'] : [])]);
+    if (id === 'fix') { T.fix = m; S.hours -= H.fix.hours; wear(m); back(this.say(this.turn('fix', H.fix.text), this.about(m))); return true; }
+    if (id === 'wheel') { T.wheel = m; pay('med', H.wheel.med); back(this.say(this.turn('wheel', H.wheel.text), this.about(m))); return true; }
+    if (id === 'talk') { // his voice, all over the map. It costs him, unless the CB carries it for him
+      T.talk = m; const p = this.P(m); const out = this.say(this.turn('talk', H.talk.text), this.about(m)); const notes = [];
+      if (!S.items.cb) { if (p.tired) { notes.push(...this.applyFx([{ op: 'hurt', who: 'actor', kind: 'sick' }], { actor: m })); out.push(...this.say(H.talk.sick, this.about(m))); } wear(m); }
+      said(out, notes); return true;
+    }
+    if (id === 'dose') { who('Something to sleep', this.say(H.dose.who, this.about(m)), this.comps().filter(x => x !== m), x => { T.dose = x; pay('med', H.dose.med); back(this.say(this.turn('dose', H.dose.text), { ...this.about(x), other: m })); }); return true; }
+    if (id === 'rally') { // everybody holds on. If he does not trust you, they end up trusting him and not you
+      S.rallied = S.day; const yours = this.P(m).bond >= 1; const notes = []; const rest = this.comps().filter(x => x !== m);
+      for (const x of rest) notes.push(...this.applyFx([{ op: 'hold', who: 'actor', n: 1 }, ...(yours ? [] : [{ op: 'bond', who: 'actor', n: -1 }])], { actor: x }));
+      said(this.say(yours ? H.rally.yours : this.turn('rally', H.rally.his), this.about(m)), notes); return true;
+    }
+    if (id === 'dig') { // out after somebody who walked off last night
+      const x = S.lost.id; S.lost = null; S.hours -= H.dig.hours; wear(m); const about = { ...this.about(m), left: x }; const notes = [];
+      if (this.snow() >= H.dig.chance) { notes.push(...this.applyFx([{ op: 'hold', who: 'actor', n: -1 }], { actor: m })); said(this.say(H.dig.nothing, about), notes); return true; }
+      this.bringBack(x, notes); said(this.say(H.dig.found, about), notes); return true;
+    }
+    if (id === 'heat') { T.heat = 1; pay('fuel', H.heat.fuel); back(this.say(this.turn('heat', H.heat.text), this.about())); return true; }
+    if (id === 'rope') { T.rope = 1; back(this.say(this.turn('rope', H.rope.text), this.about())); return true; }
+    if (id === 'plank') { T.plank = 1; back(this.say(this.turn('plank', H.plank.text), this.about())); return true; }
+    if (id === 'cuffs') { who('The handcuffs', this.say(H.cuffs.who, this.about()), this.comps(), x => { T.cuffs = x; said(this.say(this.turn('cuffs', H.cuffs.text), this.about(x)), this.applyFx([{ op: 'bond', who: 'actor', n: -1 }], { actor: x })); }); return true; }
+    if (id === 'flare') { T.flare = 1; S.flags.marked = true; this.applyFx([{ op: 'use', item: 'flare' }], {}); back(this.say(H.flare.text, this.about())); return true; }
+    if (id === 'cb') {
+      S.cb = S.day; const l = this.cbLeft(); let t = l.reduce((a, c) => a + c.w, 0) * this.snow(); const c = l.find(q => (t -= q.w) < 0) || l[l.length - 1]; S.signs.push('cb_' + c.id);
+      const cs = this.comps(); const ctx = this.about(cs.length ? cs[Math.floor(this.snow() * cs.length)] : null); const out = this.say(c.text, ctx); said(out, this.applyFx(c.fx, ctx)); return true;
+    }
+    if (id === 'names') { // a name read out loud in the dark. The last one is somebody you know
+      T.names = 1; S.flags.marked = true; const c = this.turn('names', H.names.calls); const ctx = { ...this.about(), left: this.canReturn()[0] || null }; const out = this.say(c.text, ctx);
+      said(out, this.applyFx([...c.fx, { op: 'use', item: 'wallets' }], ctx)); return true;
+    }
+    if (id === 'album') { // the last page: whoever you left, and where they are
+      S.album = S.day; const out = this.say(this.turn('album', H.album.open), this.about());
+      for (const x of this.canReturn()) { const h = this.P(x).hold; out.push(...this.say(H.album[h >= 3 ? 'well' : h >= 1 ? 'low' : 'gone'], { ...this.about(), left: x })); }
+      said(out, this.applyFx([{ op: 'morale', n: -1 }], {})); return true;
+    }
+    if (id === 'vane') { S.vane = S.day; back(this.say(this.turn('vane', H.vane.text), this.about())); return true; }
+    if (id === 'chart') { who('The harbor chart', this.say(H.chart.who, this.about()), this.comps(), x => { S.charted = S.day; this.applyFx([{ op: 'hold', who: 'actor', n: -1 }], { actor: x }); back(this.say(this.turn('chart', H.chart.text), this.about(x))); }); return true; }
     return false;
+  }
+  // found again after walking off: back in the car, and off the ledger
+  bringBack(id, notes) {
+    const S = this.S; const p = this.P(id); p.alive = true; delete p.fate; S.party.push(id); S.walked = S.walked.filter(x => x !== id); S.ledger = S.ledger.filter(l => l.name !== p.name);
+    p.hold = 1; p.tired = true; p.tiredNight = true; notes.push(`${p.short} is in the car`, ...this.applyFx([{ op: 'bond', who: 'actor', n: 1 }, { op: 'morale', n: 1 }], { actor: id }));
   }
   // asked if they are cold. Somebody who is still themselves is. Two people cannot be asked: one lies, and one wears the coat
   saysCold(id) { return this.S.wear !== id && (id === this.H.power.calm || this.P(id).hold >= 2); }
@@ -569,36 +633,47 @@ class Game {
   }
   // ---------- every dawn: what the night did to everybody, in the car and behind you
   holdDawn() {
-    const S = this.S; const H = this.H; const D = H.dawn; const out = []; const loud = this.stormy() ? 1 : 0; const last = S.day - 1; const at = l => l[Math.min(last, l.length) - 1];
-    const warm = !!S.camp && this.cfg('camps', S.camp).warm; const comps = this.comps(); const taped = S.tape === last;
+    const S = this.S; const H = this.H; const D = H.dawn; const T = S.tonight; const out = []; const loud = this.stormy() ? 1 : 0; const last = S.day - 1; const at = l => l[Math.min(last, l.length) - 1];
+    const warm = !!S.camp && this.cfg('camps', S.camp).warm; const snug = !!(T.fix || T.heat); const comps = this.comps(); const taped = S.tape === last;
     if (S.items.dog) { if (S.res.food > 0) S.res.food -= 1; else { this.drop('dog'); for (const id of comps) this.P(id).hold = Math.max(0, this.P(id).hold - 1); out.push(...this.say(H.dog.gone, this.about())); } }
-    const spare = comps.filter(id => !S.book.includes(id)); const beside = S.book.some(id => comps.includes(id)) && spare.length ? spare.reduce((a, b) => (this.P(b).hold < this.P(a).hold ? b : a)) : null;
-    const bad = S.monitor && this.P(S.monitor).hold <= 0;
+    const spare = comps.filter(id => !S.book.includes(id)); const weakest = spare.length ? spare.reduce((a, b) => (this.P(b).hold < this.P(a).hold ? b : a)) : null; const beside = S.book.some(id => comps.includes(id)) ? weakest : null;
+    const bad = S.monitor && this.P(S.monitor).hold <= 0; const near = loud + (S.vane === last ? 1 : 0); const wet = S.items.jar && loud && !taped ? weakest : null; const priest = this.pw('grief'); const kept = id => T.dose === id || T.cuffs === id || !!T.rope;
+    if (S.grief === last && priest) out.push(...this.say(this.turn('grief', H.grief), this.about(priest)));
+    if (loud && !S.candle && !taped) { // the storm calls, and two of them cannot stay in the car
+      const digger = this.pw('dig'); if (digger && !kept(digger)) { this.P(digger).tired = true; out.push(...this.say(this.turn('out', H.dig.out), this.about(digger))); }
+      const runner = this.pw('dark'); if (runner && !kept(runner) && !S.watch) { S.hours -= H.dark.hours; out.push(...this.say(this.turn('ran', H.dark.ran), this.about(runner))); }
+    }
     for (const id of comps) {
       const p = this.P(id); let d = 0; const ears = taped && S.rider !== id ? 0 : 1;
       if (!S.candle) {
-        d -= at(D.nightly) + loud * ears * D.loud * (id === H.power.early ? 2 : 1);
+        d -= at(D.nightly) + near * ears * D.loud * (id === H.power.early ? 2 : 1);
         if (S.guards.length === 1 && S.guards[0] === id) d -= D.alone;
         if (p.tired && p.hunger >= 2) d -= D.worn;
-        if (S.grief === last) d -= D.grief;
+        if (S.grief === last) d -= !priest ? D.grief : id === priest ? D.grief * 2 : 0;
         if (p.bond <= -1) d -= D.bad;
         if (S.rider === id) d -= D.outside;
         if (beside === id) d -= D.beside;
         if (p.flags.stormDrive === last) d -= D.drink;
         if (bad) d -= D.voice;
+        if (wet === id) d -= D.jar;
+        if (T.plank) d -= D.plank;
+        if (T.wheel === id) d -= D.pills;
       }
-      if (warm && p.hunger <= 1) d += D.warm;
+      if (snug || (warm && p.hunger <= 1)) d += D.warm;
       if (p.bond >= 1) d += D.trust;
       if (p.flags.meal === last) d += D.meal;
       if (S.wear === id) d += D.coat;
-      d = Math.max(D.most, Math.min(1, d)); if (S.book.includes(id)) d = Math.max(0, d);
+      d = Math.max(D.most, Math.min(1, d)); if (S.book.includes(id) || T.dose === id) d = Math.max(0, d);
       p.hold = Math.max(0, Math.min(H.max, p.hold + d));
+      if (T.dose === id || T.wheel === id) p.tired = true;
     }
+    if (T.heat && !S.alarm && !T.rope) for (const id of this.everyone()) if (!S.guards.includes(id) && T.dose !== id && T.wheel !== id) this.P(id).tired = false;
+    if (T.rope) for (const id of this.everyone()) this.P(id).tired = true;
     for (const id of S.behind.slice()) {
       const p = this.P(id); if (p.flags.putOut === last) continue; const mine = S.monitor === id;
       if (S.day === 2 && this.left.includes(id) && !S.gave.blankets && this.snow() < H.left.freeze) { S.frozen.push(id); S.behind = S.behind.filter(x => x !== id); if (S.heard === id) S.heard = null; if (mine) { S.monitor = null; out.push(...this.say(H.monitor.quiet, this.about())); this.drop('monitor'); } continue; }
       const d = at(H.left.nightly) + loud * (mine && taped ? 0 : 1) + (S.gave.told === 'lie' && this.left.includes(id) && S.day >= H.left.lieDay ? 1 : 0) - (mine ? 1 : 0);
-      p.hold = Math.max(0, Math.min(H.max, p.hold - Math.max(0, d)));
+      p.hold = Math.max(0, Math.min(H.max, T.talk ? p.hold + 1 : p.hold - Math.max(0, d)));
       if (mine) out.push(...this.say(this.turn(p.hold >= 3 ? 'well' : p.hold >= 1 ? 'low' : 'gone', H.monitor[p.hold >= 3 ? 'well' : p.hold >= 1 ? 'low' : 'gone']), { ...this.about(), left: id }));
     }
     if (S.gave.told === 'lie' && S.day === H.left.lieDay && comps.length && S.behind.some(id => this.left.includes(id))) { const x = comps[Math.floor(this.snow() * comps.length)]; out.push(...this.say(H.left.lieLater, this.about(x))); S.morale = Math.max(this.D.config.morale.min, S.morale - 1); }
@@ -606,12 +681,17 @@ class Game {
     if (!S.items.sled || comps.length <= S.car.seats) S.rider = null;
     else if (!S.rider) { S.rider = this.resolve('lowBond', {})[0]; out.push(...this.say(this.turn('sled', H.sled.text), this.about(S.rider))); }
     if (S.wear && !comps.includes(S.wear)) this.drop('coat'); // gone, and the coat with them
-    S.candle = false; return out;
+    S.candle = false; S.tonight = {}; return out;
   }
   // what you hear at camp: the same order every time, first the tune, then the slow words, then the cold that is not there
   holdSigns() {
     const S = this.S; const H = this.H; const out = []; let n = 0; const early = this.pw('early'); const comps = this.comps().slice().sort((a, b) => this.P(a).hold - this.P(b).hold);
     if (S.items.dog && comps.some(id => this.P(id).hold <= 1 || S.wear === id)) out.push(...this.say(this.turn('bark', H.dog.bark), this.about()));
+    const rings = comps.filter(id => this.P(id).hold <= 1).length; if (S.items.jar && rings) out.push(...this.say(H.jar[Math.min(rings, H.jar.length) - 1], this.about())); // how many, and never who
+    if (S.items.globe) { // tomorrow's weather, and somebody hums who has nothing wrong with them
+      if (!S.nextWeather) { let t = this.D.config.weather.reduce((a, w) => a + w.w, 0) * this.snow(); S.nextWeather = (this.D.config.weather.find(w => (t -= w.w) < 0) || this.D.config.weather[0]).id; }
+      out.push(...this.say(H.globe[S.nextWeather], this.about())); const fine = comps.filter(id => this.P(id).hold > 2); if (fine.length) out.push(...this.say(this.turn('hum', H.globe.hum), this.about(fine[Math.floor(this.snow() * fine.length)])));
+    }
     const next = comps.find(id => id !== early); if (early && next && this.P(next).hold <= 3 && !S.book.includes(next)) out.push(...this.say(this.turn('early', H.early), { ...this.about(next), other: early }));
     for (const id of comps) {
       const h = this.P(id).hold; if (h > 2 || n >= H.signsPerNight) continue;
@@ -621,23 +701,23 @@ class Game {
     return out;
   }
   // ---------- somebody gets up in the night
-  walker() { const S = this.S; if (!this.H.on || S.candle) return null; return this.comps().find(id => this.P(id).hold <= 0 && !S.book.includes(id)) || null; }
+  walker() { const S = this.S; if (!this.H.on || S.candle) return null; return this.comps().find(id => this.P(id).hold <= 0 && !S.book.includes(id) && S.tonight.dose !== id && S.tonight.cuffs !== id) || null; }
   walkOff(id, lead, then) {
     const S = this.S; const W = this.H.walk; const awake = S.guards.some(x => x !== id && this.P(x).awake);
-    if (!awake && !S.items.dog && this.snow() < W.missed) { this.lose(id, []); return this.cont({ title: this.fmt(W.title, { actor: id }), stage: 'campfire', cine: 'vignette', paras: [...lead, ...this.say(W.missedText, this.about(id))] }, then); }
+    if (!awake && !S.items.dog && !S.tonight.rope && this.snow() < W.missed) { this.lose(id, []); return this.cont({ title: this.fmt(W.title, { actor: id }), stage: 'campfire', cine: 'vignette', paras: [...lead, ...this.say(W.missedText, this.about(id))] }, then); }
     // what would bring them back is one of these; the others are what somebody else would come back for
     let say = []; const mine = this.comp(id).matters;
     if (mine) {
-      const rest = this.all.companions.filter(c => c.matters && c.id !== id).map(c => c.id); say = [id];
+      const rest = this.D.companions.filter(c => c.matters && c.id !== id).map(c => c.id); say = [id];
       while (say.length < 3 && rest.length) say.push(rest.splice(Math.floor(this.snow() * rest.length), 1)[0]);
       for (let i = say.length - 1; i > 0; i--) { const j = Math.floor(this.snow() * (i + 1)); [say[i], say[j]] = [say[j], say[i]]; }
     }
     S.walk = { id, say, left: W.tries }; this.walkScreen([...lead, ...this.say(W.text, this.about(id))], then);
   }
-  lose(id, notes) { const S = this.S; this.gone(id, this.fmt(this.H.walk.line, { actor: id }), notes); S.walked.push(id); S.morale = Math.max(this.D.config.morale.min, S.morale - 1); }
+  lose(id, notes) { const S = this.S; this.gone(id, this.fmt(this.H.walk.line, { actor: id }), notes); S.walked.push(id); S.lost = { id, day: S.day }; S.morale = Math.max(this.D.config.morale.min, S.morale - 1); }
   walkScreen(paras, then) {
     const S = this.S; const W = this.H.walk; const w = S.walk; const id = w.id; const p = this.P(id); const choices = [];
-    for (const x of w.say) choices.push({ id: 'say_' + x, label: this.all.companions.find(c => c.id === x).matters.label, hint: x === id && p.flags.knows ? this.fmt(W.told, { actor: id }) : '' });
+    for (const x of w.say) choices.push({ id: 'say_' + x, label: this.comp(x).matters.label, hint: x === id && p.flags.knows ? this.fmt(W.told, { actor: id }) : '' });
     if (!this.comp(id).matters) choices.push({ id: 'name', label: this.fmt(W.name, { actor: id }), hint: 'It only helps if they trust you.' });
     if (S.items.bell) choices.push({ id: 'bell', label: this.fmt(W.bell.label, { vars: { n: S.uses.bell } }), hint: W.bell.hint });
     choices.push({ id: 'grab', label: W.grab.label, hint: W.grab.hint }, { id: 'let', label: W.let.label });
@@ -646,7 +726,7 @@ class Game {
       const back = (hold, bond, lines) => { p.hold = hold; p.tired = true; p.tiredNight = true; end(lines, this.applyFx([{ op: 'bond', who: 'actor', n: bond }], { actor: id })); };
       if (ch === 'let') { const n = []; this.lose(id, n); return end(this.say(W.let.text, about), n); }
       if (ch === 'bell') { S.flags.marked = true; this.applyFx([{ op: 'use', item: 'bell' }], {}); return back(2, 0, this.say(W.bell.text, about)); }
-      if (ch === 'grab') { if (this.snow() < W.grab.chance) return back(1, -1, this.say(W.grab.text, about)); const n = []; this.lose(id, n); return end(this.say(W.grab.lost, about), n); }
+      if (ch === 'grab') { if (this.snow() < (S.tonight.rope ? 1 : W.grab.chance)) return back(1, -1, this.say(W.grab.text, about)); const n = []; this.lose(id, n); return end(this.say(W.grab.lost, about), n); }
       if (ch === 'name' ? p.bond >= 1 || this.snow() < W.nameChance : ch === 'say_' + id && (p.bond >= 0 || this.snow() < W.doubt)) return back(3, 1, this.say(ch === 'name' ? W.nameBack : this.comp(id).matters.back, { ...about, own: id }));
       w.left -= 1; if (ch !== 'say_' + id) w.say = w.say.filter(x => 'say_' + x !== ch); const lines = this.say((ch === 'say_' + id || ch === 'name' ? W.notYou : W.wrong)[Math.min(W.tries - w.left, W.wrong.length) - 1], about);
       if (w.left > 0) return this.walkScreen(lines, then);
@@ -656,12 +736,12 @@ class Game {
   // ---------- going back for somebody: a tracker finds anybody, the baby monitor tells you where one of them is
   fetchable(choices) {
     const S = this.S; const F = this.H.fetch; if (S.fetched === S.day || S.day < 2 || S.stayed || this.comps().length >= this.seatsIn()) return; const can = this.canReturn();
-    const ids = this.pw('track') ? can : can.filter(id => id === S.monitor);
-    for (const id of ids.slice(0, 2)) choices.push({ id: 'fetch_' + id, label: `Go back for ${this.P(id).short}: ${F.fuel} fuel${this.D.config.clock.on ? ', ' + this.hoursText(F.hours) : ''}`, hint: S.monitor === id ? F.heard : F.tracks, ...(S.res.fuel < F.fuel ? { locked: true } : {}) });
+    const ids = this.pw('track') || S.album === S.day ? can : can.filter(id => id === S.monitor);
+    for (const id of ids.slice(0, 2)) choices.push({ id: 'fetch_' + id, label: `Go back for ${this.P(id).short}: ${F.fuel} fuel${this.D.config.clock.on ? ', ' + this.hoursText(F.hours) : ''}`, hint: S.monitor === id ? F.heard : S.album === S.day ? F.seen : F.tracks, ...(S.res.fuel < F.fuel ? { locked: true } : {}) });
   }
   fetch(id) {
     const S = this.S; const F = this.H.fetch; S.fetched = S.day; S.res.fuel -= F.fuel; S.hours -= F.hours; S.heard = id;
-    if (S.monitor !== id) { const p = this.P(this.H.power.track); p.tired = true; p.tiredNight = true; }
+    if (S.monitor !== id && S.album !== S.day) { const p = this.P(this.H.power.track); p.tired = true; p.tiredNight = true; }
     this.runEvent(this.event('x_found'), {}, () => (S.over ? this.endFail() : this.road([])), []);
   }
   // ---------- something about the place itself, now and then, before anybody starts to search it
@@ -929,7 +1009,7 @@ class Game {
     if (S.day > 1 && this.H.on) report.push(...this.holdDawn());
     S.guards = []; S.watch = 0; S.restNight = false; S.camp = null; delete S.flags.hosted; S.lastStopEvent = null; S.sideN = 0; S.alarm = false; S.ahead = null; S.passed = false; S.looked = false;
     // 5. weather for the day
-    S.weather = this.weighted(c.weather, w => w.w).id;
+    S.weather = this.weighted(c.weather, w => w.w).id; if (S.nextWeather) { S.weather = S.nextWeather; S.nextWeather = null; } // the snow globe has shown it
     const after = () => { S.recentDead = []; if (S.over) return this.endFail(); S.day > c.days ? this.finalLeg(report) : this.morning(report); };
     // 6. the last resort
     if (S.recentDead.length && S.res.food === 0 && this.comps().length >= 1) {
@@ -1037,13 +1117,15 @@ class Game {
   }
   // ---------- hours until the harbor freezes (config.json, clock) and stops you see before you know what they are (unknown)
   placeName() { return (this.S.passed && !this.S.side ? 'the roadside past ' : '') + this.node().name; }
-  legHours(n) { const c = this.D.config.clock; return (n.type === 'goal' ? c.last : c.drive + n.fuel) + (this.H.on && this.pw('drive') ? 0 : c.weather[this.S.weather] || 0); }
+  legHours(n) { const c = this.D.config.clock; const h = (n.type === 'goal' ? c.last : c.drive + n.fuel) + (this.through() ? 0 : c.weather[this.S.weather] || 0); return this.H.on && this.S.vane === this.S.day ? Math.max(1, h - this.H.vane.hours) : h; }
+  // what is taken off tonight: the alarm, or somebody who drives while you sleep
+  early() { const c = this.D.config.clock; return (this.S.alarm ? c.alarm : 0) + (this.S.tonight.wheel ? this.H.wheel.hours : 0); }
   // what the rest of the way takes at the least: today's road unless it is behind you, tonight, the days after, and the last leg
   needHours() {
     const S = this.S; const c = this.D.config.clock; const left = this.D.config.days - S.day + 1;
     if (left <= 0) return S.node === this.D.map.goal ? 0 : this.legHours(this.node(this.D.map.goal));
     const driven = this.node().day === S.day;
-    return left * c.night + (left - (driven ? 1 : 0)) * (c.drive + 2) + (driven ? 0 : c.weather[S.weather] || 0) + c.last - (S.alarm ? c.alarm : 0);
+    return left * c.night + (left - (driven ? 1 : 0)) * (c.drive + 2) + (driven ? 0 : c.weather[S.weather] || 0) + c.last - this.early();
   }
   hoursLine() {
     const S = this.S; if (!this.D.config.clock.on) return [];
@@ -1072,18 +1154,47 @@ class Game {
     }
     const choices = this.nextNodes().map((n, i, all) => {
       const cost = this.legCost(n); const shut = S.closed === n.id;
-      return { id: n.id, label: `${this.roadLabel(n, all)}: ${cost} fuel${clock.on ? ', ' + this.hoursText(this.legHours(n)) : ''}`, hint: ((S.flags.radio ? n.hint : '') + (cost > S.res.fuel ? ' You do not have the fuel to get there.' : '') + (shut ? (this.pw('drive') ? ' The storm is sitting on it. ' + this.fmt(this.H.closed.through, { actor: this.H.power.drive }) : ' The storm is sitting on it.') : '')).trim(), ...(shut && !this.pw('drive') ? { locked: true } : {}) };
+      return { id: n.id, label: `${this.roadLabel(n, all)}: ${cost} fuel${clock.on ? ', ' + this.hoursText(this.legHours(n)) : ''}`, hint: ((S.flags.radio ? n.hint : '') + (cost > S.res.fuel ? ' You do not have the fuel to get there.' : '') + (shut ? ' The storm is sitting on it.' + (this.pw('drive') ? ' ' + this.fmt(this.H.closed.through, { actor: this.H.power.drive }) : this.through() ? ' ' + this.H.chart.through : '') : '')).trim(), ...(shut && !this.through() ? { locked: true } : {}) };
     });
-    if (this.H.on) this.fetchable(choices);
-    this.show({ type: 'scene', title: `Day ${S.day}: the road`, stage: 'car_interior', paras: [...paras, ...this.line('whereNext', this.about(null, { fuel: S.res.fuel })), ...this.hoursLine()], choices, map: true }, id => (id.startsWith('fetch_') ? this.fetch(id.slice(6)) : this.travel(this.node(id))));
+    if (this.H.on) { this.byways(choices); this.fetchable(choices); }
+    this.show({ type: 'scene', title: `Day ${S.day}: the road`, stage: 'car_interior', paras: [...paras, ...this.line('whereNext', this.about(null, { fuel: S.res.fuel })), ...this.hoursLine()], choices, map: true }, id => {
+      if (id.startsWith('fetch_')) return this.fetch(id.slice(6));
+      if (id.startsWith('army_') || id.startsWith('ice_')) return this.byway(id);
+      if (!this.useFind(id, p => this.road(p))) this.travel(this.node(id));
+    });
   }
-  travel(n, shown) {
-    const S = this.S; const cost = shown === undefined ? this.legCost(n) : shown; const hours = this.legHours(n);
+  // ways that are not on the map of the roads: the army's, for somebody who knows the codes, and over the ice, for somebody who can read it
+  armyRoad() { const S = this.S; const n = this.pw('codes') && this.D.map.nodes.find(q => q.day === S.day && !this.nextNodes().some(x => x.id === q.id)); return n ? { n, cost: n.fuel + S.car.fuelMod + (S.carCond <= this.D.config.car.limpAt ? this.D.config.car.limpFuel : 0), hours: this.D.config.clock.drive + n.fuel } : null; }
+  iceRoad() {
+    const I = this.H.ice; if (!this.pw('ice') || this.S.weather === 'whiteout') return null;
+    const n = this.nextNodes().reduce((a, b) => (a && this.legHours(a) >= this.legHours(b) ? a : b), null); return n ? { n, cost: Math.max(1, this.legCost(n) - I.fuel), hours: Math.max(1, this.legHours(n) - I.hours) } : null;
+  }
+  byways(choices) {
+    const S = this.S; const L = this.H.labels; const on = this.D.config.clock.on; const add = (id, x, k, to) => choices.push({ id, label: `${L[k].label}: ${x.cost} fuel${on ? ', ' + this.hoursText(x.hours) : ''}`, hint: (to + ' ' + L[k].hint).trim(), ...(x.cost > S.res.fuel ? { locked: true } : {}) });
+    const a = this.armyRoad(); if (a) add('army_' + a.n.id, a, 'army', this.H.army.to[a.n.type]);
+    const i = this.iceRoad(); if (i) add('ice_' + i.n.id, i, 'ice', this.H.army.to[i.n.type]);
+    const plain = (id, k) => choices.push({ id, label: L[k].label, hint: L[k].hint });
+    if (S.items.chart && !this.proof() && this.comps().length && (S.closed || this.stormy())) plain('chart', 'chart');
+    if (S.items.vane && S.vane !== S.day && on) plain('vane', 'vane');
+  }
+  byway(id) {
+    const S = this.S; const H = this.H; const army = id.startsWith('army_'); const x = army ? this.armyRoad() : this.iceRoad(); const m = H.power[army ? 'codes' : 'ice']; const lines = []; const notes = [];
+    if (army) { lines.push(...this.say(this.turn('army', H.army.text), this.about(m))); notes.push(...this.applyFx([{ op: 'hold', who: 'actor', n: -1 }], { actor: m })); }
+    else {
+      const rest = this.comps().filter(q => q !== m); const o = rest.length ? rest[Math.floor(this.snow() * rest.length)] : null;
+      lines.push(...this.say(this.turn('ice', H.ice.text), { ...this.about(m), other: o })); if (o) notes.push(...this.applyFx([{ op: 'bond', who: 'actor', n: -1 }], { actor: o }));
+      if (this.snow() < H.ice.crack) { lines.push(...this.say(H.ice.cracks, this.about(m))); notes.push(...this.applyFx([{ op: 'car', n: -1 }], {})); }
+    }
+    this.cont({ title: army ? 'The army road' : 'Over the ice', stage: 'car_interior', paras: lines, ...(notes.length ? { notes } : {}) }, () => this.travel(x.n, x.cost, x.hours), 'Drive');
+  }
+  // shown, took: what was said it would cost, when that is not what the road itself costs
+  travel(n, shown, took) {
+    const S = this.S; const cost = shown === undefined ? this.legCost(n) : shown; const hours = took === undefined ? this.legHours(n) : took;
     const go = () => {
       if (S.over) return this.endFail();
       S.res.fuel = Math.max(0, S.res.fuel - cost); S.hours -= hours;
       const paras = this.say(this.cfg('weather', S.weather).drive, this.about());
-      if (this.H.on && this.stormy() && !S.car.weatherProof && this.pw('drive')) { const p = this.P(this.H.power.drive); p.tired = true; p.tiredNight = true; p.flags.stormDrive = S.day; paras.push(...this.say(this.H.drive, this.about(p.id))); }
+      if (this.H.on && took === undefined && S.charted !== S.day && this.stormy() && !S.car.weatherProof && this.pw('drive')) { const p = this.P(this.H.power.drive); p.tired = true; p.tiredNight = true; p.flags.stormDrive = S.day; paras.push(...this.say(this.H.drive, this.about(p.id))); }
       if (this.P('player').tired && this.rand() < 0.25) { S.carCond = Math.max(0, S.carCond - 1); paras.push(...this.line('drift', this.about())); }
       S.node = n.id;
       if (n.type === 'goal' && this.D.config.clock.on && S.hours < 0) { S.over = 'too_late'; return this.endFail(); }
@@ -1127,7 +1238,7 @@ class Game {
     let pool = this.D.events.filter(e => e.deck === deck && this.test(e.if, {}));
     const fresh = pool.filter(e => !S.seen.includes(e.id) && !this.tooAlike(e)); if (fresh.length) pool = fresh;
     if (!pool.length) return null;
-    const exposure = S.camp ? Math.min(3, this.cfg('camps', S.camp).exposure + (S.candle ? 1 : 0)) : 0; // a candle in the window
+    const exposure = S.camp ? Math.max(0, Math.min(3, this.cfg('camps', S.camp).exposure + (S.candle ? 1 : 0)) - (this.pw('dark') ? 1 : 0)) : 0; // a candle in the window; somebody who sees in the dark picks the spot
     return this.weighted(pool, e => {
       if (e.meets === 'guest') return this.D.config.guest.weight; // who it is was drawn at the start, with the last runs in mind
       let w = e.weight;
@@ -1219,11 +1330,12 @@ class Game {
   // something at the roadside, before anybody knows what it is: stop, or drive on and sleep in the car
   approach() {
     const S = this.S; const c = this.D.config.clock; const U = this.D.config.unknown; if (!U.on) return this.stop();
+    const scout = this.pw('dark'); const look = scout ? 0 : c.look; // somebody who sees in the dark has seen it already
     S.phase = 'road'; const n = this.node(); const ev = this.drawStop(); S.ahead = ev.id;
-    const choices = [{ id: 'pull_over', label: 'Stop' + (c.on ? `: ${this.hoursText(c.look)}` : ''), hint: c.on ? `${this.hoursText(c.inside)} more if anybody goes in.` : '' },
+    const choices = [{ id: 'pull_over', label: 'Stop' + (c.on && look ? `: ${this.hoursText(look)}` : ''), hint: c.on ? (scout ? this.H.dark.look + ' ' : '') + `${this.hoursText(c.inside)}${look ? ' more' : ''} if anybody goes in.` : '' },
       { id: 'drive_on', label: 'Drive on', hint: 'You won\'t find out what it was. Tonight you sleep by the road.' }];
     this.show({ type: 'scene', title: 'Something ahead', stage: 'car_interior', paras: this.say(S.weather === 'whiteout' && !U.heard.includes(ev.id) ? U.blind : ev.glimpse || U.glimpse[n.type], this.about()), choices }, id => {
-      if (id === 'pull_over') { S.hours -= c.look; S.looked = true; return this.stop(); }
+      if (id === 'pull_over') { S.hours -= look; S.looked = true; return this.stop(); }
       S.passed = true; S.ahead = null;
       this.cont({ title: 'The road', stage: 'car_interior', paras: this.line('drivenPast', this.about()) }, () => this.beforeDark());
     });
@@ -1249,9 +1361,16 @@ class Game {
     if (late || S.sideN >= c.perDay || S.res.fuel < c.fuel || !left.length) return this.night();
     const two = [this.pick(left)]; const other = left.filter(n => n.type !== two[0].type); if (other.length) two.push(this.pick(other));
     const choices = two.map((n, i) => ({ id: 'side_' + i, label: `${U.on ? n.shape : `${n.name} (${n.type})`}: ${c.fuel} fuel${clock.on ? ', ' + this.hoursText(clock.side) : ''}`, hint: U.on ? '' : n.hint }));
+    if (this.pw('secret') && S.secret < this.H.secret.most) choices.push({ id: 'secret', label: `${this.H.labels.secret.label}: ${c.fuel} fuel${clock.on ? ', ' + this.hoursText(clock.side) : ''}`, hint: this.H.labels.secret[this.P(this.H.power.secret).bond >= 1 ? 'sure' : 'hint'] });
     choices.push({ id: 'camp', label: 'Stop for the night' });
     this.show({ type: 'scene', title: `Day ${S.day}: before dark`, stage: 'car_interior', paras: [...this.line('beforeDark', this.about(null, { fuel: S.res.fuel })), this.status()], choices }, id => {
       if (id === 'camp') return this.night();
+      if (id === 'secret') { // a place that is on no map, if it is there at all
+        const X = this.H.secret; const m = this.H.power.secret; S.secret += 1; S.sideN += 1; S.res.fuel -= c.fuel; S.hours -= clock.side;
+        const it = this.snow() < (this.P(m).bond >= 1 ? X.trusted : X.chance) ? this.drawFind() : null; const notes = it ? this.applyFx([{ op: 'item', item: it }], {}) : [];
+        const lines = [...this.say(it ? this.turn('secret', X.found) : this.turn('noSecret', X.nothing), this.about(m)), ...(it ? this.say(this.cfg('items', it).later, this.about(m)) : [])];
+        return this.cont({ title: 'Off the map', stage: 'roadside', paras: lines, ...(notes.length ? { notes } : {}) }, () => this.night());
+      }
       S.side = two[+id.slice(5)]; S.sides.push(S.side.name); S.sideN += 1; S.res.fuel -= c.fuel; S.hours -= clock.side; this.stop();
     });
   }
@@ -1336,7 +1455,7 @@ class Game {
     }
     if (S.res.med > 0) for (const id of this.everyone()) if (this.P(id).health >= 1) choices.push({ id: 'treat_' + id, label: `Treat ${id === 'player' ? 'yourself' : this.P(id).short} (1 medicine)` });
     if (S.day >= 2 && this.comps().length && S.asideDay !== S.day) choices.push({ id: 'aside', label: 'Take somebody aside' });
-    if (c.clock.on && !S.alarm) choices.push({ id: 'alarm', label: `Set the alarm: saves ${this.hoursText(c.clock.alarm)}`, hint: 'Everybody is worn out tomorrow, and morale drops.' });
+    if (c.clock.on && !S.alarm && !S.tonight.wheel) choices.push({ id: 'alarm', label: `Set the alarm: saves ${this.hoursText(c.clock.alarm)}`, hint: 'Everybody is worn out tomorrow, and morale drops.' });
     if (this.H.on) this.finds('night', choices);
     const odd = this.signs();
     this.show({ type: 'scene', title: `Night ${S.day}: camp`, stage: 'campfire', paras: [...(lead || []), ...this.line(S.passed ? 'whereSleepRoad' : 'whereSleep', this.about()), ...this.hoursLine(), this.status(), ...(lead ? [] : this.seats()), ...odd], choices }, id => {
@@ -1347,8 +1466,8 @@ class Game {
       const camp = this.cfg('camps', id); S.camp = id; const paras = [];
       for (const [r, k] of Object.entries(camp.cost)) S.res[r] -= k;
       S.morale = Math.max(c.morale.min, Math.min(c.morale.max, S.morale + camp.morale));
-      S.restNight = camp.rest;
-      if (!camp.warm && !S.items.blankets) {
+      const snug = !!(S.tonight.fix || S.tonight.heat); S.restNight = camp.rest || snug;
+      if (!camp.warm && !snug && !S.items.blankets) {
         paras.push(...this.say(c.rules.coldNight.text, this.about())); S.morale = Math.max(c.morale.min, S.morale - 1);
         const frail = this.hasFlaw('frail');
         if (frail && this.rand() < 0.5) { const p = this.P(frail); p.health = Math.min(2, p.health + 1); p.kind = 'sick'; paras.push(...this.line('frailSick', this.about(frail))); }
@@ -1378,7 +1497,7 @@ class Game {
   }
   watchPick(paras) {
     const S = this.S; const R = this.D.config.rules;
-    const options = this.everyone().filter(id => this.able(id) && this.P(id).flaw !== 'coward')
+    const options = this.everyone().filter(id => this.able(id) && this.P(id).flaw !== 'coward' && S.tonight.dose !== id && S.tonight.cuffs !== id)
       .map(id => ({ id, label: (id === 'player' ? 'You' : this.P(id).short) + (this.P(id).tired ? ' (worn out: may fall asleep)' : '') }));
     this.show({ type: 'pick', title: `Night ${S.day}: the watch`, stage: 'campfire', paras: [...paras, ...this.line('whoWatches', this.about())], options, min: 0, max: 2, confirm: 'Set the watch', none: 'Nobody. Everyone sleeps.' }, ids => {
       S.guards = ids; S.watch = 0; const lead = [];
@@ -1387,9 +1506,10 @@ class Game {
         if (p.tired && this.rand() < 0.5) { p.awake = false; if (id !== 'player') p.bond = Math.max(this.D.config.bond.min, p.bond - 1); lead.push(...this.say(id === 'player' ? R.asleepOnWatch.textPlayer : R.asleepOnWatch.text, this.about(id))); }
         else { p.awake = true; S.watch += 1; }
       }
-      const then = () => { if (S.over) return this.endFail(); S.hours -= this.D.config.clock.night - (S.alarm ? this.D.config.clock.alarm : 0); S.day += 1; this.dawn(); };
+      const then = () => { if (S.over) return this.endFail(); S.hours -= this.D.config.clock.night - this.early(); S.day += 1; this.dawn(); };
       const w = this.walker(); if (w) return this.walkOff(w, lead, then); // somebody is already on their feet
-      this.runEvent(this.drawEvent('night'), {}, then, lead);
+      if (S.tonight.plank) return this.cont({ title: `Night ${S.day}`, stage: 'campfire', paras: [...lead, ...this.say(this.turn('unseen', this.H.plank.night), this.about())] }, then); // nobody finds the car, good or bad
+      this.runEvent((S.tonight.flare && this.canReturn().length && this.event('n_left')) || this.drawEvent('night'), {}, then, lead); // whoever saw the flare
     });
   }
 
