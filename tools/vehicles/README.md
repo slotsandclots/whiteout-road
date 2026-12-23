@@ -20,3 +20,9 @@ Small props work the same way (`cb_radio.py`, `wreck_bits.py`, `checkpoint_props
 - `else` in `art.json`: the ready-made vehicle that takes over, in the same colour, while ours is not on the machine. So the order of import and build does not matter.
 - `tent` is loaded like a vehicle: `{ "v": "tent", "at": [x, y], "yaw": 0 }` in a scene. Its door is on +X, the floor is 520 x 440 cm, the ridge 272 cm high. If it is not on the machine nothing is placed.
 - `truck` is the lorry from the City Sample pack that used to stand in for the snowplow. The lorry and the Ice Road's articulated truck still use it.
+
+## Trees and snow
+
+- `python3 needles.py` draws the texture sheet of the conifers from modelled twigs (half a minute). `python3 snow_trees.py far` then takes the pictures for the farthest weight, `snow_trees.py day row near wood` looks at them, `snow_trees.py export` writes `out/snow_trees/` with a `tree.json`. They need no `bake.py`.
+- `snow_shapes.py` (drifts, banks, caps, buried fence, sign and marker) works like a vehicle: build, look, bake `BuriedFence`, `BuriedSign`, `BuriedPost`, export. Its snow takes the game's own ground snow at import.
+- `import_vehicle.py snow_trees snow_shapes` imports both. How the game uses them: `docs/snow.md`.

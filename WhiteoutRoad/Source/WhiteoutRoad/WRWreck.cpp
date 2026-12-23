@@ -1189,7 +1189,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	for (const TWeakObjectPtr<USceneComponent>& G : RealScrollers)
 	{
 		TArray<USceneComponent*> Parts; if (G.IsValid()) { G->GetChildrenComponents(false, Parts); }
-		for (USceneComponent* P : Parts) { if (P->IsA<USkeletalMeshComponent>()) { Pines.Add(P); } }
+		for (USceneComponent* P : Parts) { if (P->IsA<USkeletalMeshComponent>() || P->ComponentHasTag(TEXT("Pine"))) { Pines.Add(P); } }
 	}
 	const TSharedRef<TSet<int32>> Felled = MakeShared<TSet<int32>>();
 	{

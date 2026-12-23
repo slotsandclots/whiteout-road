@@ -48,6 +48,7 @@ UStaticMeshComponent* AWRDirector::AddOwnTree(USceneComponent* Parent, const FVe
 	const float Side = (Pick / 20) % 2 ? 1.f : -1.f; // half of them mirrored: ten shapes instead of five
 	UStaticMeshComponent* C = AddSnowPiece(Parent, Slot, Loc, PineYaw(Parent, Yaw), FVector(Size, Size * Side, Size));
 	if (!C) { return nullptr; }
+	C->ComponentTags.Add(TEXT("Pine")); // the crash film and the close-up cameras look for trees by this
 	C->WorldPositionOffsetDisableDistance = 6000; // nobody sees twigs move further off
 	C->SetCastShadow(!bCaptureSeq); // as with every tree that rushes past
 	for (int32 i = 0; i < C->GetNumMaterials(); ++i)
@@ -102,12 +103,13 @@ void AWRDirector::AddSnowy(USceneComponent* Parent, const FWRJ& List)
 		const FVector2D From(At.X, At.Y), Way = FVector2D(E[TEXT("to")][0].N(), E[TEXT("to")][1].N()) - From;
 		const double One = 770.0 * Size.X;
 		const int32 Many = FMath::CeilToInt32(Way.Size() / One - 0.01);
+		const double Each = Way.Size() / FMath::Max(1, Many); // a little shorter than they are, so that the row ends where it should
 		const FVector2D Go = Way.GetSafeNormal();
 		const float Yaw = (float)FMath::RadiansToDegrees(FMath::Atan2(Go.Y, Go.X));
 		for (int32 i = 0; i < Many; ++i)
 		{
-			const FVector2D P = From + Go * (One * (i + 0.5));
-			AddSnowPiece(Parent, (i % 2) ? TEXT("snow_bank_b") : TEXT("snow_bank_a"), FVector(P.X, P.Y, At.Z), Yaw, Size);
+			const FVector2D P = From + Go * (Each * (i + 0.5));
+			AddSnowPiece(Parent, (i % 2) ? TEXT("snow_bank_b") : TEXT("snow_bank_a"), FVector(P.X, P.Y, At.Z), Yaw, FVector(Size.X * Each / One, Size.Y, Size.Z));
 		}
 	}
 }
