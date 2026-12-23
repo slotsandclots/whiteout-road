@@ -1,6 +1,7 @@
 """The kitchen of an old New England farmhouse. x 0 (the porch door) to 720 (the back door), y -290 to 290, z up; centimetres.
 python farmhouse.py look <picture,...> [full] [bare]     python export_stop.py farmhouse
-The range is lit and nobody is near it. The table is laid for nine, there are six chairs, five names on the pegs and one label with none.
+The door stands open. Somebody was baking: there is flour all over the table, on the floor, and in the shape of a hand on the door they went out by.
+The range still glows and nobody is near it. Four places are laid at the end, five plates wait in a stack, there are six chairs, five names on the pegs and one label with none.
 The functions that take a name are used by cottage.py too."""
 import math, random
 import numpy as np
@@ -271,6 +272,49 @@ def chairs():
     hall_chair(); m = MODELS.pop('Hall_Chair'); m.name = 'Farm_ChairPlain'; MODELS[m.name] = m
 
 def plate(m, r=12, tint=WHITE, line=(.05, .08, .20), seg=26): m.lathe([[r * .52, 0], [r * .58, .35], [r * .84, 1.5], [r, 2.2], [r, 2.5], [r * .84, 2.0], [r * .6, .95], [.1, .8]], 'Plain', tint, seg=seg, cap=False); m.lathe([[r * .90, 2.24], [r * .97, 2.5]], 'Plain', line, seg=seg, cap=False)
+def flour():
+    """Zero is the middle of the table top. It lies in one uneven skin that dips under the wood where there is none, so its edges run out softly; a hand has swept a path through it,
+    four fingers have dragged to the edge on the side of the door, and a ring shows where the bowl stood."""
+    m = Model('Farm_Flour'); r = random.Random(9); a = [r.uniform(0, 6.3) for _ in range(8)]; T = (.90, .87, .80); sm = lambda t: max(0., min(1., t)) ** 2 * (3 - 2 * max(0., min(1., t)))
+    line = lambda x, y, p, q: (lambda t: math.hypot(x - p[0] - t * (q[0] - p[0]), y - p[1] - t * (q[1] - p[1])))(max(0, min(1, ((x - p[0]) * (q[0] - p[0]) + (y - p[1]) * (q[1] - p[1])) / ((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2))))
+    def deep(x, y):
+        n = .5 * math.sin(x * .17 + a[0]) * math.sin(y * .13 + a[1]) + .34 * math.sin(x * .37 + y * .21 + a[2]) * math.sin(y * .41 + a[3]) + .22 * math.sin(x * .83 + a[4]) * math.sin(y * .77 + a[5]) + .12 * math.sin(x * 1.7 + y * 1.1) * math.sin(y * 1.9 + a[6])
+        h = 1.25 * math.exp(-((x + 2) / 46) ** 4 - ((y + 40) / 66) ** 4) + .55 * math.exp(-((x - 14) / 20) ** 2 - ((y - 56) / 24) ** 2) - .42 + .62 * n + 1.5 * math.exp(-((x - 21) / 9) ** 2 - ((y + 71) / 12) ** 2)
+        h -= 1.5 * math.exp(-((math.hypot(x + 4, y + 88) - 60) / 7.5) ** 4) * sm((x + 38) / 14) * sm((26 - x) / 12)       # the arm that swept
+        for i, (p, q) in enumerate((((-9, -57), (-41, -63)), ((-8, -61), (-41, -68)), ((-9, -65), (-41, -73)), ((-12, -69), (-39, -77.6)))): h -= 1.5 * math.exp(-(line(x, y, p, q) / 1.3) ** 4)
+        h -= 1.1 * math.exp(-((math.hypot(x - 22, y + 24) - 10.4) / 1.0) ** 4) + 1.2 * math.exp(-(line(x, y, (-20, -30), (10, -46)) / 4.2) ** 4)        # the ring of a bowl, and where the pin rolled
+        return h
+    nx, ny = 58, 134; X = lambda i: -41.8 + 83.6 * i / nx; Y = lambda j: -99.5 + 199 * j / ny; Z = {(i, j): max(-.5, min(1.9, .55 * deep(X(i), Y(j)) * min(1, .35 + min(i, nx - i, j, ny - j) / 3))) for i in range(nx + 1) for j in range(ny + 1)}; ix, V, F = {}, [], []
+    def at(i, j):
+        if (i, j) not in ix: ix[i, j] = len(V); V.append((X(i), Y(j), .22 + Z[i, j]))
+        return ix[i, j]
+    for i in range(nx):
+        for j in range(ny):
+            c = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
+            if max(Z[q] for q in c) > -.18: F.append([at(*q) for q in c])
+    m.add(V, F, 'Snow', T, smooth=True, shift=(0, 0))
+    def crumbs(n, x, y, sx, sy, z, big):
+        for _ in range(n): p, q, s = r.gauss(x, sx), r.gauss(y, sy), r.uniform(.12, big); m.add([(p - s, q, z), (p, q - s * .8, z), (p + s, q + s * .2, z), (p, q + s, z), (p, q, z + s * .4)], [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], 'Snow', T) if z < 0 or (abs(p) < 41 and abs(q) < 99) else None
+    crumbs(330, 0, -20, 26, 52, .16, .42)
+    for x, y, a_, b_ in ((-60, -62, 17, 30), (-54, -18, 8, 14), (52, -76, 9, 20)):      # and on the floor under the edge
+        ph = [r.uniform(0, 6.3) for _ in range(3)]; R_ = lambda t: 1 + .26 * math.sin(2 * t + ph[0]) + .2 * math.sin(5 * t + ph[1]) + .12 * math.sin(11 * t + ph[2]); m.sheet(lambda u, v: (x + a_ * v * R_(6.2832 * u) * math.cos(6.2832 * u), y + b_ * v * R_(6.2832 * u) * math.sin(6.2832 * u), -TT + .2 + .7 * (1 - v) * (1 + .4 * math.sin(9 * v + 5 * u)) - .3 * v ** 6), 40, 7, 'Snow', T, size=(30, 40)); crumbs(60, x, y, a_, b_, -TT + .2, .5)
+    # the pin, left where it rolled; the dough, cut and drying; the bag, tipped over
+    m.at((-7, -36, 3.3), (0, 90, -28)); m.lathe([[.4, -21.5], [1.5, -20.6], [1.7, -17], [1.0, -13.4], [2.7, -13], [2.9, -12], [2.9, 12], [2.7, 13], [1.0, 13.4], [1.7, 17], [1.5, 20.6], [.4, 21.5]], 'Pine', (.78, .60, .42), seg=20)
+    m.at((6, -64, .3)); m.sheet(lambda u, v: (17 * v * math.cos(6.2832 * u) * (1 + .08 * math.sin(6.2832 * u * 2 + 1)), 21 * v * math.sin(6.2832 * u) * (1 + .06 * math.sin(6.2832 * u * 3)), 1.5 + .5 * math.sin(5 * v + 6.2832 * u) - 1.9 * v ** 9), 34, 9, 'Plain', (.78, .70, .55), size=(40, 40)); [m.lathe([[3.4, 1.9], [3.6, 2.3]], 'Plain', (.42, .35, .26), seg=18, cap=False) for x, y in ((-5, -8), (4, -11), (-2, 1), (7, -2)) if m.at((6 + x, -64 + y, .3))]
+    m.at((17, -36, 0)); m.ball((0, 0, 4.6), (8.4, 7.6, 5), 'Plain', (.78, .70, .55), seg=22, rings=12)
+    m.at((25, -80, 6.6), (0, 0, 118))
+    def bag(u, v): t = 6.2832 * u; k = 1 - .16 * v; return (-13 + 27 * v + .5 * math.sin(3 * t), 9.4 * k * math.copysign(abs(math.cos(t)) ** .6, math.cos(t)) + .5 * math.sin(7 * v + 2 * t), 6.4 * k * math.copysign(abs(math.sin(t)) ** .6, math.sin(t)) + .5 * math.sin(9 * v + 3 * t))
+    m.sheet(bag, 28, 10, 'Canvas', (.74, .68, .56), size=(50, 27)); m.sheet(lambda u, v: tuple(np.multiply(bag(u, 0), (1, v, v))), 28, 3, 'Canvas', (.74, .68, .56), size=(50, 10)); m.sheet(lambda u, v: tuple(np.multiply(bag(u, .7), (1, .96 * v, .9 * v)) - np.array((0, 0, 2.2 * (1 - v)))), 28, 4, 'Snow', T, size=(20, 20)); m.box((-6, -5, 6.0), (6, 5, 6.8), 'Plain', (.10, .16, .28), .2); m.at()
+def hands():
+    """White fingers on the door they left by: one on its edge, one on the leaf. Zero is the hinge, as the door's own."""
+    m = Model('Farm_Hands'); r = random.Random(3); T = (.90, .87, .80)
+    def dab(x, y, z, w, h, t):
+        n = 14; c, s = math.cos(t), math.sin(t); P_ = [(w * math.cos(q) * r.uniform(.86, 1.08), h * math.sin(q) * r.uniform(.9, 1.05)) for q in np.linspace(0, 6.2832, n + 1)[:-1]]; m.add([(x, y + p * c - q * s, z + p * s + q * c) for p, q in P_], [list(range(n))], 'Snow', T, shift=(0, 0))
+    def hand(x, y, z, t, s):
+        c, k = math.cos(t), math.sin(t); at = lambda p, q: (y + s * p * c - q * k, z + s * p * k + q * c); dab(x, *at(1.8, -3.2), 2.2, 2.9, t); dab(x, *at(-1.9, -2.9), 1.7, 2.6, t)
+        for i, (p, l) in enumerate(((-3.6, 6.0), (-1.2, 7.6), (1.2, 7.9), (3.5, 6.8))): [dab(x, *at(p + .12 * p * o, l * .42 + 2.7 * o), .82, 1.15, t) for o in range(3)]
+        [dab(x, *at(5.4 + .9 * o, -2.6 + 2.1 * o), .9, 1.2, t - .5 * s) for o in range(2)]
+    hand(1.86, 66, 116, .22, 1); hand(1.86, 64.5, 140, -.1, -1); [dab(2.36, 86 + .6 * math.sin(i), 128 - 3.4 * i, 1.0, 1.9, .2) for i in range(5)]; return m
 def things():
     """Small things for the table, the sink and the shelves."""
     for n, t, li in (('A', WHITE, (.05, .08, .20)), ('B', (.62, .60, .50), (.20, .10, .05)), ('C', (.50, .56, .52), (.42, .44, .40))): m = Model('Farm_Plate' + n); plate(m, (12, 12.6, 11.2)[ord(n) - 65], t, li)
@@ -469,10 +513,16 @@ def floorthings():
     m = Model('Farm_Rug'); k = 40; u0, v0, u1, v1 = SPOT['mat']        # braided rags, before the door
     f = lambda t, r_: (50 * r_ * math.cos(t), 62 * r_ * math.sin(t), .5 + .9 * abs(math.sin(r_ * 31)) + .5 * math.sin(3 * t) * r_ ** 4); V = [f(2 * math.pi * i / k, j / 20) for j in range(1, 21) for i in range(k)]; F = [[(j) * k + i, (j) * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i] for j in range(19) for i in range(k)]
     U = lambda i, j: ((u0 + u1) / 2 + (u1 - u0) / 2 * .97 * (j + 1) / 20 * math.cos(2 * math.pi * i / k), (v0 + v1) / 2 + (v1 - v0) / 2 * .97 * (j + 1) / 20 * math.sin(2 * math.pi * i / k)); m.add(V, F, 'Farm', uv=[[U(i, j), U(i + 1, j), U(i + 1, j + 1), U(i, j + 1)] for j in range(19) for i in range(k)], smooth=True); m.add([f(2 * math.pi * i / k, 1 / 20) for i in range(k)], [list(range(k))], 'Farm', uv=[[U(i, 0) for i in range(k)]]); m.tube([(50.4 * math.cos(t), 62.4 * math.sin(t), .6) for t in np.linspace(0, 6.2832, 41)[:-1]], .8, 'Wool', (.10, .06, .05), seg=6, closed=True)
+    m = Model('Farm_Mat'); a, b = 58, 52       # a woven mat over the hatch; one corner has been turned back
+    def mat(u, v):
+        x, y = a * (2 * u - 1), b * (2 * v - 1); z = .9 + .25 * math.sin(x * .5) * math.sin(y * .43); d = (x + y + 62) / 1.4142
+        if d < 0: return (x - d * 1.4142 * .98, y - d * 1.4142 * .98, 3.4 + .8 * math.sin(d * .3) + min(3, -d * .1)) if d < -3 else (x - d * .6, y - d * .6, 3.2)
+        return (x, y, z + (2.0 if abs(x + 27) < 46 and abs(y + 10) < 46 else 2.0 * math.exp(-min(abs(abs(x + 27) - 46), 30) / 5)))
+    m.sheet(mat, 46, 42, 'Wool', (.13, .06, .05), size=(116, 104)); shade(m, 0, lambda x, y, z: (1.0, 1.0, 1.0) if int((y + 60) // 7) % 3 else (1.5, 3.4, 3.0)); m.tube([mat(i / 40, 0) for i in range(41)] + [mat(1, j / 40) for j in range(1, 41)] + [mat(1 - i / 40, 1) for i in range(1, 41)] + [mat(0, 1 - j / 40) for j in range(1, 40)], .7, 'Wool', (.07, .035, .03), seg=5, closed=True)
     m = Model('Farm_Blown'); r = np.random.default_rng(4); ph = r.uniform(0, 6.3, 6); y0, y1 = DOOR
-    def bl(u, v): y = y0 - 6 * u + (y1 - y0 + 12 * u) * v; e = min(1, 7 * v, 7 * (1 - v)) ** .6; reach = 46 + 16 * math.sin(5 * v + ph[0]) + 9 * math.sin(13 * v + ph[1]); return (-6 + reach * u, y, (4.6 * (1 - u) ** 2 * (1 + .4 * math.sin(6 * v + ph[2])) + .7 * math.sin(9 * u + 14 * v) * (1 - u)) * e + .3 - 1.2 * u ** 4)
-    m.sheet(bl, 14, 26, 'Snow', size=(50, 96))
-    for _ in range(46): x, y = 20 + abs(r.normal(0, 60)), r.normal(150, 34); q = r.uniform(.4, 1.5); m.ball((x, min(y, 270), .1 if x > 90 else 1), (q * 1.6, q * 1.3, q * .4), 'Snow', seg=6, rings=4)
+    def bl(u, v): y = y0 - 6 * u + (y1 - y0 + 12 * u) * v; e = min(1, 7 * v, 7 * (1 - v)) ** .6; reach = 128 + 30 * math.sin(4 * v + ph[0]) + 15 * math.sin(11 * v + ph[1]); way = math.exp(-((v - .62 - .03 * math.sin(14 * u)) / .13) ** 2); return (-13 + reach * u, y, (7.5 * (1 - u) ** 1.6 * (1 + .4 * math.sin(6 * v + ph[2])) * (1 - .72 * way) + 7 * math.exp(-((v - .06) / .12) ** 2) * (1 - u) * (u > .05) + (.9 * math.sin(9 * u + 14 * v) + .5 * math.sin(31 * u + 5 * v) * math.sin(23 * v)) * (1 - u) ** .6) * e + .35 - 1.5 * u ** 4)
+    m.sheet(bl, 34, 32, 'Snow', size=(130, 100))
+    for _ in range(80): x, y = 60 + abs(r.normal(0, 80)), r.normal(150, 40); q = r.uniform(.4, 1.5); m.ball((x, min(y, 270), .1 if x > 90 else 1), (q * 1.6, q * 1.3, q * .4), 'Snow', seg=6, rings=4)
     m = Model('Farm_Wet'); [puddle(m, *q, seed=i) for i, q in enumerate(((118, 128, 26, 15), (150, 176, 15, 10), (182, 118, 12, 9), (214, 268, 17, 9), (84, 224, 9, 7)))]
     m = Model('Farm_BootPaper')        # the paper the boots stand on
     for i, (x, t) in enumerate(((112, 2), (172, -3), (232, 1), (50, -2))):
@@ -497,38 +547,41 @@ def fewer(swap):
                 for f in m.bm.faces: f.material_index -= f.material_index > i
             else: m.mats[i] = b
 def build():
-    shell(); doors(); window(); cooker(); woodbox(); table(); chairs(); things(); oil('Farm_Oil', 'FarmFlame'); lantern('Farm_Lantern', 'FarmFlame'); dresser(); sink(); boots(); pegs(); hatch(); dried(); wallthings(); dead(); floorthings()
+    shell(); doors(); window(); cooker(); woodbox(); table(); chairs(); things(); oil('Farm_Oil', 'FarmFlame'); lantern('Farm_Lantern', 'Glass'); dresser(); sink(); boots(); pegs(); hatch(); dried(); wallthings(); dead(); floorthings()
     coats()
     r = radio('Farm_Radio', 'FarmDial'); cord(r, [(-16, 8, 3), (-19, 12, 3), (-19.5, 19, 1), (-15, 24, .5), (-2, 27, .4), (8, 27, .2), (14, 28, -8), (13, 29, -22)])
-    fewer({'Vinyl': 'Plain', 'Knit': 'Wool', 'Shingle': 'Wood', 'Carton': 'Pine', 'Brick': 'Paint', 'Plaster': 'Paint'})
+    flour(); hands()
+    fewer({'Vinyl': 'Plain', 'Enamel': 'Plain', 'Knit': 'Wool', 'Shingle': 'Wood', 'Carton': 'Pine', 'Brick': 'Paint', 'Plaster': 'Paint'})
     for n in ('Shell', 'Window', 'Glass', 'Frost', 'SillSnow', 'Curtain', 'Sink', 'Pictures', 'Blown', 'Wet', 'BootPaper'): place('Farm_' + n)
-    place('Farm_Door', (-6.5, DOOR[0] + 2, 1), 0, 'front_door'); place('Farm_BackDoor', (L + 6.5, BACK[0] + 1.6, 1), 0, 'back_door'); place('Farm_StairDoor', (SX - 4.6, STAIR[1] - 1, 1), 93, 'stair_door')
+    place('Farm_Door', (-6.5, DOOR[0] + 2, 1), -76, 'front_door'); place('Farm_Hands', (-6.5, DOOR[0] + 2, 1), -76, 'flour_hands'); place('Farm_Flour', (TX, TY, TT), 0, 'flour'); place('Farm_Mat', (283, -118, 0), 0, 'mat'); place('Farm_BackDoor', (L + 6.5, BACK[0] + 1.6, 1), 0, 'back_door'); place('Farm_StairDoor', (SX - 4.6, STAIR[1] - 1, 1), 93, 'stair_door')
     place('Farm_Range', (L - 4, -176, 0), 0, 'range'); place('Farm_WoodBox', (686, -76, 0), 0); place('Farm_Table', (TX, TY, 0), 0, 'table'); place('Farm_Dresser', (345, -W + 4, 0), 0, 'dresser'); place('Farm_Radio', (366, -W + 23, 91.4), 84, 'radio')
     ch = [('Ladder', -62, -44, 4), ('Hoop', -70, 20, -14), ('Slat', 64, -40, 176), ('Bent', 60, 24, 187), ('Tube', 4, -122, 92), ('Plain', 12, 124, 252)]
     for i, (n, x, y, a) in enumerate(ch): place('Farm_Chair' + n, (TX + x, TY + y, 0), a, 'chair%d' % (i + 1))
     q = random.Random(6)
+    for i, (n, z) in enumerate((('PlateB', 0), ('PlateA', 1.7), ('PlateA', 3.4), ('PlateC', 5.1), ('PlateB', 6.8))): place('Farm_' + n, (TX + 27 + .5 * (i % 2), TY + 10 - .4 * i, TT + 1.3 + z), 50 * i, 'stack%d' % (i + 1))
     for i, (x, y, a, n) in enumerate(PLACES):       # a = 180: the eater sits on the side of -x
+        if i not in (2, 5, 7, 8): continue        # the others are still in the stack
         t = math.radians(a); c, s = math.cos(t), math.sin(t); at = lambda f, g: (TX + x + c * f - s * g, TY + y + s * f + c * g, TT + .15); j = q.uniform(-4, 4)      # f towards the eater, g to his... the fork lies on his left
         place('Farm_' + n, at(0, 0), q.uniform(0, 360), 'plate%d' % (i + 1)); place('Farm_Fork', at(0, 14.6), a + 180 + j); place('Farm_Knife' if i != 8 else 'Farm_Spoon', at(0, -15), a + 180 - j)
         if i not in (2, 5): place('Farm_' + ('Cup' if i % 3 else 'Glass1'), at(-14 if i < 6 else -10, -13 if i < 6 else -16), q.uniform(0, 360))
-    place('Farm_Oil', (TX - 4, TY - 2, TT + .15), 40, 'table_lamp'); place('Farm_Loaf', (TX + 1, TY - 42, TT + 2.2), 80); place('Farm_Jug', (TX + 5, TY + 20, TT + .15), 200); place('Farm_Salt', (TX - 8, TY - 18, TT + .15)); place('Farm_Note', (TX + 1, TY + 50, TT + .15), 172, 'note')
+    place('Farm_Oil', (TX - 4, TY - 2, TT + .15), 40, 'table_lamp'); place('Farm_Jug', (TX + 3, TY + 24, TT + .15), 200); place('Farm_Salt', (TX - 8, TY - 18, TT + .15)); place('Farm_Note', (TX + 1, TY + 50, TT + .15), 172, 'note')
     place('Farm_Lantern', (242, 150, 191), 0, 'lantern'); place('Farm_LampDead', (TX + 32, TY + 40, 169), 0, 'lamp_dead')
     place('Farm_Pegs', (156, W - 1.8, 170))
     for i, (n, x, a) in enumerate((('A', 95, 3), ('D', 57, -4), ('C', 19, 2), ('E', -19, -3))): place('Farm_Coat' + n, (156 + x, W - 2, 172), a, 'coat%d' % (i + 1))
     for n, x, a in (('A', 251, -91), ('B', 213, -89), ('C', 175, -88), ('D', 138, -92)): place('Farm_Boots' + n, (x, 268, .4), a, 'boots' + n)
-    place('Farm_Hatch', (258, -128, 0), 0, 'hatch'); place('Farm_Rug', (62, 150, 0), 0)
+    place('Farm_Hatch', (258, -128, 0), 0, 'hatch'); place('Farm_Rug', (164, 158, 0), 0)
     place('Farm_Apples', (602, -168, 230.6)); place('Farm_Apples', (422, -200, 230.6), 180)
     for i, (n, x, y) in enumerate((('HerbsA', 332, -240), ('HerbsB', 332, -214), ('HerbsA', 332, -186), ('Onions', 602, -52), ('HerbsB', 512, -230), ('HerbsA', 602, -276))): place('Farm_' + n, (x, y, 231), 70 * i)
     place('Farm_Clock', (L - .4, -8, 180), 180, 'clock')
 
 WARM, FIRE, COLD = (1, .70, .40), (1, .42, .14), (.42, .58, 1)
-GAME_LIGHTS = [light((478, -122, 106), 13, 700, WARM, .4, True, flicker=.12), light((580, -214, 40), 8, 520, FIRE, .5, True, flicker=.35), light((242, 150, 198), 13, 640, WARM, .3, flicker=.10),
-               light((300, 60, 172), 5, 360, (1, .76, .52), .1), light((150, 108, 206), 6.5, 380, (1, .76, .54), .1), light((590, 70, 172), 6.5, 360, (1, .70, .44), .1), light((430, 185, 150), 4, 260, (1, .72, .48), .1), light((44, -130, 150), 6, 460, COLD, .4, True), light((374, -262, 106), .5, 120, (1, .55, .2), .1)]
+GAME_LIGHTS = [light((478, -122, 108), 16, 620, WARM, .4, True, flicker=.12), light((580, -214, 40), 8, 520, FIRE, .5, True, flicker=.35), light((-210, 168, 232), 170, 950, COLD, .7, True, to=[210, 138, 10], cone=32),
+               light((300, 60, 176), 6, 380, (.94, .92, .92), .1), light((170, 90, 206), 7, 400, (.80, .87, 1), .1), light((600, 80, 186), 4.6, 360, (.52, .67, 1), .1), light((430, 185, 160), 3, 260, (.60, .73, 1), .1), light((44, -130, 150), 7, 460, COLD, .4), light((374, -262, 106), .5, 120, (1, .55, .2), .1)]
 STAGE = {'on': True, 'origin': [0, 680000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0},
-         'player': [213, 116], 'spots': [{'at': [163, 17]}, {'at': [216, 220]}, {'at': [92, 78]}, {'at': [112, -52]}, {'at': [124, 219]}, {'at': [290, 40]}, {'at': [296, 200]}, {'at': [190, -52]}],
-         'shots': [{'from': [30, -262, 150], 'look': [500, 82, 134], 'fov': 68}, {'from': [360, 30, 142], 'look': [600, -170, 102], 'fov': 56}, {'from': [416, 14, 150], 'look': [140, 100, 150], 'fov': 64}, {'from': [690, -16, 152], 'look': [200, 44, 132], 'fov': 62}],
+         'player': [213, 116], 'spots': [{'at': [163, 17]}, {'at': [216, 220]}, {'at': [84, 58]}, {'at': [112, -52]}, {'at': [124, 219]}, {'at': [290, 40]}, {'at': [296, 200]}, {'at': [190, -52]}],
+         'shots': [{'from': [30, -262, 150], 'look': [500, 82, 134], 'fov': 68}, {'from': [360, 30, 142], 'look': [600, -170, 102], 'fov': 56}, {'from': [416, 14, 150], 'look': [140, 100, 150], 'fov': 64}, {'from': [598, -262, 156], 'look': [270, 26, 122], 'fov': 64}],
          'trees': {'seed': 11, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1204, 1634, 1204]], 'clear': []}, 'dry': [[-200, -304, -20, 850, 304, 520]], 'sound': {'wind': .35}}
 EXTRA = [((425, 95), 180, None)]
-SHOTS = {'near_range': ((560, -110, 130), (680, -190, 92), 62, .3), 'near_table': ((400, -60, 128), (490, -130, 76), 62, .2), 'near_dresser': ((350, -140, 142), (346, -285, 128), 62, .5), 'near_sink': ((150, -100, 142), (10, -130, 104), 60, .8), 'near_coats': ((120, 110, 152), (200, 282, 142), 62, .6), 'near_door': ((250, 90, 140), (0, 150, 105), 60, .6),
+SHOTS = {'near_flour': ((395, -205, 132), (478, -168, 74), 58, .3), 'near_hands': ((66, 34, 142), (58, 116, 118), 52, .8), 'near_mat': ((190, -40, 130), (270, -120, 0), 58, .7), 'near_range': ((560, -110, 130), (680, -190, 92), 62, .3), 'near_table': ((400, -60, 128), (490, -130, 76), 62, .2), 'near_dresser': ((350, -140, 142), (346, -285, 128), 62, .5), 'near_sink': ((150, -100, 142), (10, -130, 104), 60, .8), 'near_coats': ((120, 110, 152), (200, 282, 142), 62, .6), 'near_door': ((250, 90, 140), (0, 150, 105), 60, .6),
          'near_stair': ((330, 160, 140), (480, 240, 120), 56, .8), 'near_photos': ((580, 60, 160), (582, 195, 160), 62, .7), 'near_back': ((560, 60, 140), (720, 60, 130), 62, .7), 'near_hatch': ((190, -60, 120), (262, -130, 0), 56, .7), 'ceil': ((200, 0, 120), (560, -120, 245), 66, .7), 'near_radio': ((360, -205, 118), (366, -270, 100), 50, .2), 'near_fire': ((590, -190, 95), (650, -217, 56), 50, .2), 'near_boots': ((180, 180, 80), (185, 270, 10), 60, .7)}
 run(globals())

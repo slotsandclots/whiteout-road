@@ -1,7 +1,7 @@
 """Orla Finch's repair garage. x 0 (the two roller doors) to 1000, y -450 to 450, z up; centimetres. The left door (y < 0) is up a good two
 metres, the right one is shut and locked from the inside. python garage.py look cam0,near_bench
-What happened: something came in with the tow for the fourth time. The lift is up and empty, it still drips. The floor under it is wet round a
-dry patch the size of a car, its tracks run in from a door that is locked, and one line of muddy boots goes from the lift into the office."""
+What happened: something came in with the tow for the fourth time. The car is still up on the lift, it drips. The floor under it is wet round a
+dry patch of its size, its tracks run in from a door that is locked, and one line of muddy boots goes from the lift into the office."""
 from stopkit import *
 import garage_signs
 from garage_signs import SPOT, TOOLS
@@ -150,6 +150,17 @@ def yard():
     for k in range(9):
         z, a = 70 + 56 * k, 158 * (1 - k / 9.6) ** .85; j = [r.uniform(.72, 1.1) for _ in range(n + 1)]; j[n] = j[0]
         for up, mat, c, e in ((0, 'Wool', (.016, .032, .026), 1), (5, 'Snow', (.55, .62, .74), .80)): f.sheet(lambda u, v: (lambda i, t: ((4 + a * e * j[i] * (1 if i % 2 else .62) * v) * math.cos(t), (4 + a * e * j[i] * (1 if i % 2 else .62) * v) * math.sin(t), z + 62 * (1 - v) ** 1.4 - (16 if i % 2 else 2) * v * v + up * (1 - .8 * v)))(int(round(u * n)), 2 * math.pi * u), n, 3, mat, c, size=(300, 160))
+def car_for_size():
+    """A plain car where STAGE['vehicles'] puts the game's own, 484 x 190 x 180, for our pictures only. Never exported."""
+    v = STAGE['vehicles'][0]; m = Model('Garage_Car'); G = 'Enamel', (.16, .15, .13); B = [(-242, 34), (-242, 78), (-232, 104), (196, 104), (232, 92), (242, 70), (242, 34), (180, 24), (178, 50), (160, 68), (136, 68), (118, 50), (116, 24), (-116, 24), (-118, 50), (-136, 68), (-160, 68), (-178, 50), (-180, 24)]
+    m.extrude(B, 1, -93, 93, *G); m.extrude([(-226, 104), (-206, 172), (-190, 178), (20, 180), (52, 172), (128, 104)], 1, -76, 76, *G); m.box((-180, -78, 22), (180, 78, 34), 'Plain', DARK, 1); m.box((116, -90, 24), (180, 90, 40), 'Plain', DARK, 0)
+    [m.extrude(P_, 1, s * 76.2, s * 77, 'Plain', (.02, .022, .026)) for s in (-1, 1) for P_ in ([(-196, 110), (-182, 164), (-110, 168), (-110, 110)], [(-102, 110), (-102, 168), (-20, 170), (-20, 110)], [(-12, 110), (-12, 170), (42, 168), (108, 110)])]; m.box((-229, -66, 112), (-212, 66, 160), 'Plain', (.02, .022, .026), 1)
+    [m.lathe([[1, -10], [23, -10], [32, -8], [33, 0], [32, 8], [23, 10], [1, 10]], 'Plain', RUB, seg=28) for x in (-148, 148) for s in (-1, 1) if m.at((x, s * 82, 33), (90, 0, 0))]; m.at(); [m.tube([(x, -72, 33), (x, 72, 33)], 4, 'Steel', (.2, .19, .18)) for x in (-148, 148)]; m.tube([(-238, 40, 26), (-60, 34, 20), (90, 10, 20)], 4, 'Steel', (.3, .24, .2))
+    [m.box((-243, s * 60 - 14, 74), (-240, s * 60 + 22 * s, 92), 'Plain', (.16, .01, .01), .4) for s in (-1, 1)]; place('Garage_Car', (*v['at'], v['z']), v['yaw'])
+def fallen():
+    """The sign that hung over the doors, down in the snow of the yard, one corner up."""
+    m = Model('Garage_FallenSign'); C(m, [(4.2, 126, -30), (4.2, -126, -30), (4.2, -126, 33), (4.2, 126, 33)], 'name'); m.box((-3, -134, -38), (3.6, 134, 40), 'Enamel', (.46, .44, .37), .8); [m.box((-4, -136, z), (5, 136, z + 5), 'Steel', (.34, .33, .32), .5) for z in (-41, 38)]; [m.tube([(-3, y, 40), (-6, y + 5, 58), (-2, y + 16, 70)], 1.6, 'Steel', (.34, .3, .27), seg=6) for y in (-90, 92)]
+    m.sheet(lambda u, v: (-3 + 7 * v, -134 + 268 * u, 43.4 + (3 + 2 * math.sin(11 * u)) * math.sin(math.pi * v) - .6), 24, 6, 'Snow', size=(268, 10))
 def flakes():
     """Snow in the air, for our own pictures only: in the game the weather makes it, and it moves."""
     m = Model('Garage_Flakes'); r = np.random.default_rng(6)
@@ -200,17 +211,17 @@ def battery(m): m.box((-9, -13, 0), (9, 13, 17), 'Plain', (.03, .03, .032), .6);
 def lift():
     m = Model('Garage_LiftPost'); B = 'Enamel', (.10, .17, .28)      # zero under the middle of the post, its open side to +y
     m.box((-26, -24, 0), (26, 20, 2.2), *B, bevel=.5); [m.tube([(x, y, 2), (x, y, 5.4)], 1.7, 'Steel', (.45, .45, .45), seg=6) for x in (-21, 21) for y in (-19, 14)]
-    for a, b in (((-17, -13, 2), (17, -10.5, 330)), ((-17, -13, 2), (-14.6, 11, 330)), ((14.6, -13, 2), (17, 11, 330)), ((-17, 8.8, 2), (-10, 11, 330)), ((10, 8.8, 2), (17, 11, 330))): m.box(a, b, *B, bevel=.5, along=2)
+    for a, b in (((-17, -13, 2), (17, -10.5, 390)), ((-17, -13, 2), (-14.6, 11, 390)), ((14.6, -13, 2), (17, 11, 390)), ((-17, 8.8, 2), (-10, 11, 390)), ((10, 8.8, 2), (17, 11, 390))): m.box(a, b, *B, bevel=.5, along=2)
     [m.add([(s * 17, -12, 2.2), (s * 25, -12, 2.2), (s * 17, -12, 22), (s * 17, -11, 2.2), (s * 25, -11, 2.2), (s * 17, -11, 22)], [[0, 1, 2], [3, 5, 4], [1, 4, 5, 2], [0, 3, 4, 1]], *B) for s in (-1, 1)]
-    m.tube([(0, -3, 3), (0, -3, 150)], 4.2, 'Steel', (.45, .45, .45), seg=14); m.tube([(0, -3, 150), (0, -3, 320)], 2.6, 'Chrome', seg=12); m.tube([(7, -5, 60), (7, -5, 326)], .8, 'Steel', (.2, .19, .18), seg=5)
+    m.tube([(0, -3, 3), (0, -3, 150)], 4.2, 'Steel', (.45, .45, .45), seg=14); m.tube([(0, -3, 150), (0, -3, 382)], 2.6, 'Chrome', seg=12); m.tube([(7, -5, 60), (7, -5, 386)], .8, 'Steel', (.2, .19, .18), seg=5)
     m.box((-14, -8, 128), (14, 13, 186), *B, bevel=.8); m.box((-15, 10, 156), (15, 24, 172), *B, bevel=1); m.box((-13, 11.5, 174), (13, 14.6, 186), 'Plain', RUB, .6)
-    for s, a1, l in ((-1, 24, 62), (1, 34, 54)):       # the two arms, swung in, each a beam in a beam with a screw pad on its end
+    for s, a1, l in ((-1, 50, 76), (1, 54, 70)):       # the two arms, swung in, each a beam in a beam with a screw pad on its end
         m.at((s * 11, 18, 0)); m.lathe([[4, 153], [4, 175], [2.6, 176.5]], 'Steel', (.4, .4, .4), seg=14); m.at((s * 11, 18, 0), (0, 0, 90 - s * a1)); m.box((-6, -5.4, 158), (56, 5.4, 169), *B, bevel=.6); m.box((20, -3.8, 159.8), (l + 26, 3.8, 167), 'Steel', (.40, .40, .40), .5); [m.tube([(x, 0, 168.6), (x, 0, 170.2)], 1, 'Steel', seg=6) for x in (4, 48)]
         x = l + 22; m.at((s * 11 + x * math.cos(math.radians(90 - s * a1)), 18 + x * math.sin(math.radians(90 - s * a1)), 0)); m.lathe([[2.4, 156], [2.4, 173]], 'Chrome', seg=12); m.lathe([[6.6, 173], [7, 174], [7, 175.4]], 'Steel', (.4, .4, .4), seg=20); m.lathe([[6.4, 175.4], [6.6, 177.2], [6, 177.8]], 'Plain', RUB, seg=20)
         for i, l_ in enumerate((3.2, 1.7)): q = 5.2 - 9 * i; m.tube([(q, 1.5 * i, 172.6 if i == 0 else 157), (q, 1.5 * i, (172.6 if i == 0 else 157) - l_ * .6), (q, 1.5 * i, (172.6 if i == 0 else 157) - l_)], [.25, .42, .08], 'Glass', seg=6)
         m.at()
-    m.box((-15, -12, 326), (15, 10, 334), *B, bevel=.6)
-    m = Model('Garage_LiftTop'); x, y0, y1 = LIFT[0], *POSTS; m.box((x - 10, y0 - 8, 334), (x + 10, y1 + 8, 337), *B, bevel=.5); [m.box((x + s * 10, y0 - 8, 326), (x + s * 8.4, y1 + 8, 337), *B, bevel=.4) for s in (-1, 1)]
+    m.box((-15, -12, 386), (15, 10, 394), *B, bevel=.6)
+    m = Model('Garage_LiftTop'); x, y0, y1 = LIFT[0], *POSTS; m.box((x - 10, y0 - 8, 394), (x + 10, y1 + 8, 397), *B, bevel=.5); [m.box((x + s * 10, y0 - 8, 386), (x + s * 8.4, y1 + 8, 397), *B, bevel=.4) for s in (-1, 1)]
     m.at((x - 23, y0 - 2, 0)); m.box((-4, -7, 118), (6, 9, 160), 'Steel', (.4, .4, .4), .6); m.tube([(-6, 1, 160), (-6, 1, 190)], 8, 'Enamel', (.24, .25, .25), seg=18); m.box((-13, -8, 134), (2, 10, 158), 'Plain', (.05, .05, .055), 1.2); m.tube([(-10, -9, 152), (-14, -12, 152), (-24, -14, 158)], .8, 'Steel', seg=6); m.ball((-25, -14, 158.6), 1.9, 'Plain', DARK, seg=10, rings=8); m.at()
     m.tube(curve([(x - 26, y0 + 6, 136), (x - 24, y0 + 12, 90), (x - 14, y0 + 14, 60), (x - 4, y0 + 8, 40)], 5), 1, 'Plain', RUB, seg=6)
     m.box((x - 17.8, y0 - 12, 196), (x - 17.2, y0 + 10, 210), 'Plain', DARK, 0); onx(m, x - 18.1, y0 - 1, 203, 21, 13, 'warn')
@@ -219,8 +230,7 @@ def worklamp():
     m = Model('Garage_WorkLamp'); Y = 'Plain', (.50, .22, .02); m.tube([(0, 0, 10), (0, 0, 24)], [2.6, 2.2], *Y, seg=12); m.tube([(0, 0, 8), (0, 0, 11)], 3.2, 'Plain', DARK, seg=12); m.ball((0, 0, 2.6), (3.2, 3.2, 4.4), 'GarageBulb', seg=16, rings=10)
     for i in range(6): t = i * math.pi / 3; c, s = math.cos(t), math.sin(t); m.tube(curve([(3 * c, 3 * s, 9), (5.6 * c, 5.6 * s, 4), (5.4 * c, 5.4 * s, -3), (1.4 * c, 1.4 * s, -7.4)], 3), .26, 'Steel', seg=5)
     [m.tube([(r * math.cos(t), r * math.sin(t), z) for t in np.linspace(0, 2 * math.pi, 19)[:-1]], .26, 'Steel', closed=True, seg=5) for r, z in ((5.7, 3), (5.2, -4))]; m.sheet(lambda u, v: (6.4 * math.cos(-1.1 + 2.2 * u), 6.4 * math.sin(-1.1 + 2.2 * u), -5 + 14 * v), 8, 1, 'Steel', (.8, .8, .8))
-    m.tube([(0, 0, 24), (0, 0, 170 - 2), (2, 0, 174.6), (12, 0, 175), (13.5, 0, 168)], .5, 'Plain', DARK, seg=6)     # over the beam at z 337
-    m.tube(curve([(13.5, 0, 168), (15, -14, 172), (14, -60, 176), (14, -118, 176), (22, -139, 160), (24, -141, 60), (24, -142, -40), (28, -146, -158), (40, -150, -160.6)], 5), .5, 'Plain', DARK, seg=5)
+    m.tube(curve([(0, 0, 24), (0, 0, 41), (3.2, -4, 45.6), (7.6, -10, 45.4), (10, -13.4, 40), (9.6, -14, 10), (8, -20, -60), (4, -34, -122), (12, -44, -126.6), (16, -52, -112)], 6), .5, 'Plain', DARK, seg=6)     # over the arm, and down to the starter
     m = Model('Garage_Starter'); m.box((-16, -9, 0), (16, 9, 26), 'Plain', (.42, .20, .02), 2.2, seg=3); m.box((-16.4, -9.4, 0), (16.4, 9.4, 5), 'Plain', DARK, 1); m.box((-10, -9.8, 9), (10, -8.8, 20), 'Plain', DARK, .4); m.tube([(-11, 0, 25), (-11, 0, 33), (11, 0, 33), (11, 0, 25)], 1.4, 'Plain', DARK, seg=8); m.tube([(6, -9.9, 14.5), (6, -10.6, 14.5)], 1, 'Plain', (.10, .30, .06), seg=8)
     [m.tube(curve([(s * 12, 9, 18), (s * 17, 13, 9), (s * 10, 17, 1), (s * -4, 20 + 3 * s, 1)], 5), .8, 'Plain', c, seg=6) for s, c in ((-1, DARK), (1, (.28, .02, .02)))]
 
@@ -328,13 +338,13 @@ def cones():
     m = Model('Garage_Jack'); m.box((-34, -9, 5), (24, -6, 15), 'Enamel', RED, .7); m.box((-34, 6, 5), (24, 9, 15), 'Enamel', RED, .7); m.box((-30, -6, 8), (-8, 6, 17), 'Enamel', RED, 1); [m.tube([(x, s * 11 - 2, 4), (x, s * 11 + 2, 4)], 4, 'Steel', (.4, .4, .4), seg=14) for x in (-30, 20) for s in (-1, 1)]; m.tube([(-4, 0, 12), (18, 0, 19)], 3, 'Enamel', RED, seg=8); m.box((12, -6, 18), (25, 6, 21), 'Steel', (.4, .4, .4), .8); m.tube([(-30, 0, 15), (-58, 0, 62), (-76, 0, 92)], 1.5, 'Steel', (.5, .5, .5), seg=8); m.tube([(-76, 0, 92), (-84, 0, 105)], 2.2, 'Plain', DARK, seg=8)
 
 def build():
-    shell(); roof(); doors(); floor(); blown(); office(); lift(); worklamp(); bench(); vice(); benchthings(); pegboard(); chest(); tyre(); rack(); drum(); hoist(); creeper(); reel(); belts(); hung(); cones(); yard()
-    if sys.argv[1:2] == ['look']: flakes()
-    place('Garage_Yard'); [place('Garage_Fir', (x, y, -10 - 25 * (i % 3)), 50 * i) for i, (x, y) in enumerate(((-690, -170), (-830, -20), (-700, 130), (-860, -330), (-780, 300), (-690, 470)))]
+    shell(); roof(); doors(); floor(); blown(); office(); lift(); worklamp(); bench(); vice(); benchthings(); pegboard(); chest(); tyre(); rack(); drum(); hoist(); creeper(); reel(); belts(); hung(); cones(); yard(); fallen()
+    if sys.argv[1:2] == ['look']: flakes(); car_for_size()
+    place('Garage_Yard'); place('Garage_FallenSign', (-196, -330, 30), 24, 'fallen_sign'); [place('Garage_Fir', (x, y, -10 - 25 * (i % 3)), 50 * i) for i, (x, y) in enumerate(((-690, -170), (-830, -20), (-700, 130), (-860, -330), (-780, 300), (-690, 470)))]
     for n in ('Shell', 'Roof', 'Marks', 'Water', 'Snow', 'Office', 'OfficeGlass', 'OfficeThings', 'OfficeTop', 'LiftTop', 'Bench', 'BenchThings', 'Tools', 'Boards'): place('Garage_' + n)
     place('Garage_RollerUp', (0, -245, 0), 0, 'roller_door'); place('Garage_RollerShut', (0, 245, 0), 0, 'roller_shut'); place('Garage_SideDoor', id='side_door'); place('Garage_OfficeDoor', (OX + 5, -247.4, 0), 0, 'office_door')
-    place('Garage_LiftPost', (LIFT[0], POSTS[0], 0)); place('Garage_LiftPost', (LIFT[0], POSTS[1], 0), 180); place('Garage_WorkLamp', (LIFT[0], LIFT[1] - 6, 163), 0, 'work_lamp'); place('Garage_Starter', (612, 92, 0), 20)
-    place('Garage_Vice', (946, -14, 89.2), 8); place('Garage_Chest', (962, 232, 0), 0); place('Garage_Rack', (800, W, 0)); place('Garage_Hoist', (870, 318, 0), 196); place('Garage_Creeper', (400, 300, 0), 24); place('Garage_Reel', (420, -W, 226)); place('Garage_Belts', (560, -W, 214)); place('Garage_Jack', (842, 52, 0), 24); place('Garage_Cone', (30, -58, 0), 12)
+    place('Garage_LiftPost', (LIFT[0], POSTS[0], 0)); place('Garage_LiftPost', (LIFT[0], POSTS[1], 0), 180); place('Garage_WorkLamp', (603, 153, 128), 0, 'work_lamp'); place('Garage_Starter', (620, 88, 0), 20)
+    place('Garage_Vice', (946, -14, 89.2), 8); place('Garage_Chest', (962, 232, 0), 0); place('Garage_Rack', (800, W, 0)); place('Garage_Hoist', (888, 388, 0), 264); place('Garage_Creeper', (400, 300, 0), 24); place('Garage_Reel', (420, -W, 226)); place('Garage_Belts', (560, -W, 214)); place('Garage_Jack', (842, 52, 0), 24); place('Garage_Cone', (30, -58, 0), 12)
     r = random.Random(9); rim = [(610, -408, 5), (532, -412, 4), (470, -404, 1), (960, 408, 3), (890, -106, 0)]
     for x, y, n in rim: [place('Garage_Tyre', (x + r.uniform(-3, 3), y + r.uniform(-3, 3), 21.1 * i), r.uniform(0, 360)) for i in range(n)]
     [place('Garage_Tyre', (820 + 6 * i, -390 + 4 * i, 250 + 21.1 * i), 40 * i) for i in range(3)]
@@ -350,12 +360,13 @@ def tyre(): _t(); stand()
 WARM, WORK_, COLD = (1, .64, .34), (1, .82, .60), (.42, .58, 1.0)
 SKY = (.0022, .0042, .0095)
 GAME_LIGHTS = [light((777, -341, 97), 26, 950, WARM, .5, True), light((820, -270, 170), 8, 340, WARM, .1),
-               light((560, 238, 150), 42, 1050, WORK_, .6, True), light((440, 190, 225), 9, 520, (1, .80, .58), .1), light((440, -150, 192), 12, 460, (1, .80, .60), .1), light((640, -60, 200), 5, 360, (1, .76, .50), .1),
-               light((-240, -245, 290), 46, 760, COLD, .8, True, to=[240, -230, 0], cone=40), light((-120, -270, 240), 6, 520, COLD, .8), light((880, 80, 235), 5, 380, (.9, .86, .76), .1), light((110, 40, 205), 4.5, 400, (.86, .86, 1.0), .1)]
-STAGE = {'on': True, 'origin': [0, 700000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [350, -225],
-         'spots': [{'at': p} for p in ([255, -110], [215, -190], [150, -270], [290, -350], [170, -60], [165, -370], [105, -150], [395, -335])],
-         'shots': [{'from': [40, 345, 152], 'look': [640, -95, 150], 'fov': 68}, {'from': [330, 60, 148], 'look': [640, 160, 108], 'fov': 58}, {'from': [530, -40, 148], 'look': [195, -215, 146], 'fov': 62}, {'from': [95, 30, 152], 'look': [700, -140, 146], 'fov': 62}],
+               light((606, 153, 126), 42, 1050, WORK_, .6, True), light((440, 190, 225), 9, 520, (1, .80, .58), .1), light((440, -150, 192), 12, 460, (1, .80, .60), .1), light((640, -60, 200), 5, 360, (1, .76, .50), .1),
+               light((-240, -245, 290), 46, 760, COLD, .8, True, to=[240, -230, 0], cone=40), light((-120, -270, 240), 6, 520, COLD, .8), light((880, 80, 235), 5, 380, (.9, .86, .76), .1), light((110, 40, 205), 4.5, 400, (.86, .86, 1.0), .1), light((300, 20, 262), 9, 420, (.74, .84, 1.0), .1)]       # the last one finds the back and the side of the car
+STAGE = {'on': True, 'origin': [0, 700000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'vehicles': [{'v': 'sedan', 'at': [560, 245], 'yaw': 0, 'z': 154}], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [350, -225],
+         'spots': [{'at': p} for p in ([255, -110], [215, -190], [150, -270], [290, -350], [140, -62], [165, -370], [100, -150], [395, -335])],
+         'shots': [{'from': [34, 52, 134], 'look': [600, 6, 250], 'fov': 68}, {'from': [352, 262, 122], 'look': [606, 146, 150], 'fov': 58}, {'from': [530, -40, 148], 'look': [195, -215, 146], 'fov': 62}, {'from': [60, 84, 150], 'look': [700, -70, 172], 'fov': 62}],
          'trees': {'seed': 41, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1364, 1914, 1364]], 'clear': []}, 'dry': [[-14, -464, -20, 1014, 464, 440]], 'sound': {'wind': .35}}
+# the car on the lift is one of the game's own (data/scenes.json, cars): 484 long, 190 wide, 180 high, zero on the ground under its middle; its sills lie on the pads at 178
 EXTRA = [((560, -190), 172, None)]
 SHOTS = {'bay': ((330, -190, 150), (0, -250, 128), 66, .9), 'near_bench': ((845, 20, 150), (985, 10, 120), 66, .9), 'near_office': ((640, -330, 150), (800, -330, 110), 62, .5), 'near_lift': ((430, 150, 150), (590, 300, 130), 66, .5), 'steps': ((560, 60, 150), (690, -190, 20), 62, .5), 'front': ((560, -60, 160), (0, 10, 150), 84, .9), 'right': ((400, -100, 160), (800, 450, 120), 74, .9), 'left': ((330, 100, 160), (560, -450, 130), 70, .9), 'top': ((60, -400, 180), (900, 300, 330), 80, 1.0), 'jobs': ((860, 190, 160), (1000, 230, 160), 60, .9), 'inside': ((985, -200, 160), (740, -350, 90), 74, .4)}
 run(globals())

@@ -1,6 +1,6 @@
 """The office of the Hollow Pine Motel. x 0 (front wall) to 700 (key board and the door to the back), y -300 to 300, z up to 260; centimetres.
 python motel.py look cam0,near_keys   pictures into <work>/out/motel_<picture>.jpg
-Every key is out but one, everybody in the guest book came in and nobody left, the pictures hang with their faces to the wall,
+The office is open and every key is on its hook, although the guest book is full and nobody in it left; the pictures hang with their faces to the wall,
 and six towels, six glasses and room 12 are ready for whoever comes in now."""
 from stopkit import *
 from motel_signs import SPOT
@@ -10,7 +10,7 @@ VEN = (.50, .30, .17)       # veneer: pale softwood under this colour
 GLOWS = {'MotelLamp': ((1.0, .66, .34), 6.0)}
 L, W, H, T = 700, 300, 260, 14
 DARK, WHITE, IVORY, BRASS, TEAL, BROWN = (.022, .021, .022), (.80, .78, .72), (.62, .57, .44), (.72, .50, .22), (.060, .115, .105), (.10, .052, .028)
-MUSTARD = (.60, .57, .46)
+MUSTARD = (.36, .44, .45)      # what the walls above the panels are now: a cold grey green
 FRONT, WIN, BACK = (-217.5, -122.5, 0, 206), (20, 240, 80, 205), (-190, -100, 0, 206)
 C0, C1, CZ = 458, 530, 105       # the counter: front, back, top
 KY = lambda i: 41.5 + 23 * (i % 8)
@@ -146,10 +146,10 @@ def snow():
     m = Model('Motel_Blown'); r = np.random.default_rng(4); ph = r.uniform(0, 6.3, 6)
     def f(u, v):
         a = (v - .5) * 2; x = 1 + (96 + 22 * math.sin(3 * a + ph[0]) + 11 * math.sin(9 * a + ph[1])) * u; y = -170 + a * (46 + 20 * min(1, 3 * u)); tread = math.exp(-((y + 166 + 6 * math.sin(x * .05)) / 17) ** 2)
-        h = (1 - u) ** 1.7 * (1.4 + 5.2 * abs(a) ** 2.2 + .8 * math.sin(x * .13 + ph[2]) * math.sin(y * .1)) * (1 - .8 * tread) + .5 * math.sin(x * .31 + y * .2) * math.sin(y * .27 + ph[3]) * (1 - u) ** .5; return (x, y, max(-.6, h + .35 - 1.6 * u ** 2 - 6 * max(0, abs(a) - .84)))
+        h = (1 - u) ** 1.7 * (1.4 + 5.2 * abs(a) ** 2.2 + .8 * math.sin(x * .13 + ph[2]) * math.sin(y * .1)) * (1 - .8 * tread) + .5 * math.sin(x * .31 + y * .2) * math.sin(y * .27 + ph[3]) * (1 - u) ** .5; swept = -218 < y < -118 and x < 9 + (y + 216) * .52; return (x, y, max(-.6, min(h, .7 + .2 * math.sin(x * .4) * math.sin(y * .3)) if swept else h + .35 - 1.6 * u ** 2 - 6 * max(0, abs(a) - .84)))
     m.sheet(f, 34, 34, 'Snow', size=(100, 130))
     for _ in range(46): x, y = r.uniform(60, 250), -170 + r.normal(20, 46); q = r.uniform(.4, 1.5); m.ball((x, y, .1), (q * 1.8, q * 1.3, q * .4), 'Snow', seg=7, rings=4)
-    m.sheet(lambda u, v: (18 + 62 * u, -220 + 100 * v + 3 * u, 1.0 + .9 * max(0, u - .85) / .15 * math.sin(3 * v + .4) ** 6 * 3), 16, 10, 'Wool', (.075, .065, .055), size=(62, 100)); m.box((18, -220, .1), (79, -120, .7), 'Plain', DARK, .2)
+    m.sheet(lambda u, v: (50 + 62 * u, -220 + 100 * v + 3 * u, 1.0 + .9 * max(0, u - .85) / .15 * math.sin(3 * v + .4) ** 6 * 3), 16, 10, 'Wool', (.075, .065, .055), size=(62, 100)); m.box((50, -220, .1), (111, -120, .7), 'Plain', DARK, .2)
     d = Model('Motel_Dirt')       # where people walk
     for i, (x, y, w, k, q) in enumerate(((120, -150, 150, 'dirtA', 20), (190, -110, 170, 'dirtB', 80), (300, -100, 170, 'dirtA', 140), (400, -40, 130, 'dirtB', 10), (425, 90, 120, 'dirtA', 60), (560, -120, 170, 'dirtB', 200), (610, 100, 130, 'dirtA', 310), (90, -210, 110, 'dirtB', 250), (110, 190, 130, 'dirtB', 30))): flat_card(d, x, y, .12 + .02 * i, w, w, k, q)
 
@@ -179,13 +179,13 @@ def counter():
     s = Model('Motel_Stool'); s.lathe([[20, 0], [20, 1.5], [17, 3], [4, 6], [2.6, 9], [2.6, 58]], 'Chrome', seg=22); s.tube([(16 * math.cos(q), 16 * math.sin(q), 24) for q in np.linspace(0, 6.283, 25)[:-1]], .9, 'Chrome', closed=True, seg=6); [s.tube([(2, 0, 24), (16 * math.cos(q), 16 * math.sin(q), 24)], .6, 'Chrome', seg=6) for q in (0, 2.1, 4.2)]; s.lathe([[17, 58], [18, 59], [18.6, 63], [17.6, 66], [12, 67.2], [.1, 66.4]], 'Plain', TEAL, seg=26)
 
 def keyboard():
-    """Sixteen holes for letters and sixteen hooks. Hook 12 still has its key."""
-    m = Model('Motel_KeyBoard'); x = L; y0, y1, z0, z1 = 26, 218, 116, 197; r = random.Random(12); t = (.42, .25, .14)
+    """Sixteen holes for letters, and sixteen hooks with a key on each."""
+    m = Model('Motel_KeyBoard'); x = L; y0, y1, z0, z1 = 26, 218, 109, 197; r = random.Random(12); t = (.42, .25, .14)
     m.box((x - 2, y0, z0), (x, y1, z1), 'Pine', t, .3, along=1)
     for a, b, c, d in ((y0 - 2, y1 + 2, z1 - 1, z1 + 2.4), (y0 - 2, y0 + 1, z0, z1), (y1 - 1, y1 + 2, z0, z1)): m.box((x - 11, a, c), (x, b, d), 'Pine', t, .5, along=1 if b - a > 9 else 2)
     m.box((x - 3.6, y0 - 2, z0 - 2.4), (x, y1 + 2, z0 + 1), 'Pine', t, .5, along=1)
     for row in (0, 1):
-        zb = 179 - 35 * row - .5; m.box((x - 10, y0, zb - 1.2), (x - 1, y1, zb), 'Pine', t, .25, along=1)
+        zb = 179 - 42 * row - .5; m.box((x - 10, y0, zb - 1.2), (x - 1, y1, zb), 'Pine', t, .25, along=1)
         if row: m.box((x - 10.4, y0, zb + 16.5), (x - 1, y1, zb + 18), 'Pine', t, .3, along=1)
         for i in range(8):
             y = KY(i); n = row * 8 + i
@@ -194,10 +194,14 @@ def keyboard():
                 w = 11 + r.uniform(-1, 1); a = r.uniform(-9, 9); m.at((x - 4 - 1.3 * q, y + r.uniform(-1.5, 1.5), zb + .2), (a, -8 + 4 * q, 0)); m.box((0, -w / 2, 0), (.12, w / 2, 11.5 + r.uniform(0, 5)), 'Plain', r.choice(((.60, .56, .44), (.46, .36, .22), (.55, .56, .52))), 0); m.at()
             m.box((x - 2.6, y - 3.6, zb - 7.4), (x - 1.9, y + 3.6, zb - 2.8), 'Chrome', BRASS, .15); back_card(m, x - 2.68, y - 3.4, zb - 7.2, 6.8, 4.2, 'no%d' % (n + 1))
             m.at((x - 2, y, zb - 9.6), (0, -90, 0)); m.lathe([[1.1, 0], [1, .4], [.4, .6]], 'Chrome', BRASS, seg=10); m.at(); m.tube(curve([(x - 2.4, y, zb - 9.6), (x - 4.4, y, zb - 9.8), (x - 5.3, y, zb - 11.2), (x - 4.8, y, zb - 12.6), (x - 5.6, y, zb - 12.9)][:4], 4), .24, 'Chrome', BRASS, seg=6)
-    # a key: ring, blade with its teeth, a worn tag. Zero is where the ring hangs on the hook
-    k = Model('Motel_Key'); ring = [(0, 1.5 * math.sin(q), -1.35 + 1.5 * math.cos(q)) for q in np.linspace(0, 6.283, 21)[:-1]]; k.tube(ring, .13, 'Chrome', closed=True, seg=6)
-    k.at((-.5, 1.0, -2.4), (-14, 0, 0)); k.lathe([[.1, 0]], 'Chrome') if False else None; k.extrude([(1.25 * math.cos(q), -1.5 + 1.35 * math.sin(q)) for q in np.linspace(0, 6.283, 15)[:-1]], 0, -.13, .13, 'Chrome', BRASS, bend=None); k.extrude([(-.42, -2.6), (.42, -2.6), (.42, -6.9), (.1, -7.4), (-.42, -7), (-.42, -6.4), (-.16, -6.1), (-.42, -5.7), (-.42, -5.2), (-.1, -4.9), (-.42, -4.5), (-.42, -4), (-.2, -3.7), (-.42, -3.4)], 0, -.12, .12, 'Chrome', BRASS)
-    k.at((-1.0, -.9, -2.6), (5, 0, 0)); P = [(0, 0), (1.3, -1.1), (2.9, -4.4), (1.3, -8.4), (0, -9.2), (-1.3, -8.4), (-2.9, -4.4), (-1.3, -1.1)]; k.extrude(P, 0, -.16, .16, 'Plain', (.24, .035, .02)); u0, v0, u1, v1 = SPOT['tag']; k.add([(-.2, *p) for p in P], [list(range(8))], 'Motel', uv=[[(u0 + (u1 - u0) * (p[0] + 2.9) / 5.8, v0 + (v1 - v0) * (p[1] + 8.4) / 8.2) for p in [(a, max(-8.4, min(-.2, b))) for a, b in P]]]); k.at()
+    # the keys: ring, blade with its teeth, a worn tag with its number. Each hangs a little differently; 12 has been turned to face the room
+    k = Model('Motel_Keys'); r = random.Random(5)
+    for n in range(16):
+        a, b, o = (3, -4, (L - 5.4, KY(n), 168.5 - 42 * (n // 8) - 1)) if n == 11 else (r.uniform(-9, 9), r.uniform(-16, 12), (L - 5.4, KY(n), 168.5 - 42 * (n // 8) - 1)); k.at(o, (a, 0, b)); s = r.choice((-1, 1))
+        k.tube([(0, 1.5 * math.sin(q), -1.35 + 1.5 * math.cos(q)) for q in np.linspace(0, 6.283, 17)[:-1]], .13, 'Chrome', closed=True, seg=5); k.M = k.M @ Matrix.Translation((.7, s * 1.0, -2.4)) @ R((s * -14 + r.uniform(-6, 6), 0, 0)).to_4x4()
+        k.extrude([(1.25 * math.cos(q), -1.5 + 1.35 * math.sin(q)) for q in np.linspace(0, 6.283, 13)[:-1]], 0, -.13, .13, 'Chrome', BRASS); k.extrude([(-.42, -2.6), (.42, -2.6), (.42, -6.9), (.1, -7.4), (-.42, -7), (-.42, -6.4), (-.16, -6.1), (-.42, -5.7), (-.42, -5.2), (-.1, -4.9), (-.42, -4.5), (-.42, -4), (-.2, -3.7), (-.42, -3.4)], 0, -.12, .12, 'Chrome', BRASS)
+        k.at(o, (a, 0, b)); k.M = k.M @ Matrix.Translation((-.7, s * -.7, -2.6)) @ R((s * 5, 0, 0)).to_4x4(); P = [(0, 0), (1.3, -1.1), (2.9, -4.4), (1.3, -8.4), (0, -9.2), (-1.3, -8.4), (-2.9, -4.4), (-1.3, -1.1)]; f = r.uniform(.8, 1.15); k.extrude(P, 0, -.16, .16, 'Plain', (.24 * f, .035, .02)); SP(k, [(-.24, -2.1, -5.7), (-.24, 2.1, -5.7), (-.24, 2.1, -3.1), (-.24, -2.1, -3.1)], 'no%d' % (n + 1))
+    k.at()
 
 def clocks():
     m = Model('Motel_Clock'); m.at((0, 0, 0), (0, -90, 0)); m.lathe([[16.2, 0], [17, .8], [17, 3], [15.9, 4.4], [15.2, 3.8]], 'Wood', (.45, .36, .28), seg=36); m.at(); u0, v0, u1, v1 = SPOT['face']; n = 32; r = 15.4; V = [(-3.95, r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n)) for i in range(n)]
@@ -339,10 +343,10 @@ def waited():
 def build():
     shell(); ceiling(); doors(); window(); radiator(); snow(); counter(); keyboard(); clocks(); small(); chair(); lobby(); trolley(); waited()
     for n in ('Shell', 'Ceiling', 'Glass', 'Frost', 'Blind', 'Neon', 'Blown', 'Dirt', 'Counter', 'Cabinet', 'KeyBoard', 'Hands'): place('Motel_' + n, id={'Neon': 'vacancy'}.get(n))
-    place('Motel_FrontDoor', (-7, FRONT[0] + 1.7, 0), 0, 'front_door'); place('Motel_BackDoor', (L + 10.5, BACK[0] + 1.7, 0), -19, 'back_door')
+    place('Motel_FrontDoor', (-7, FRONT[0] + 1.7, 0), -27, 'front_door'); place('Motel_BackDoor', (L + 10.5, BACK[0] + 1.7, 0), -19, 'back_door')
     place('Motel_Radiator', (0, 118, 0)); place('Motel_Stool', (588, 150, 0), 30)
     for i, (y, *_) in enumerate(CLOCKS): place('Motel_Clock', (L - .2, y, 230), 0, 'clock%d' % (i + 1))
-    place('Motel_Key', (L - 4.9, KY(11), 143.5 - 11.0), 0, 'last_key')
+    place('Motel_Keys', id='keys')
     place('Motel_Lantern', (494, 74, CZ), 25, 'lantern'); place('Motel_Book', (480, -14, CZ), -4, 'guest_book'); place('Motel_Bell', (476, 38, CZ), 0, 'bell'); place('Motel_Ring', (498, 32, CZ), 8); place('Motel_Cards', (506, 118, CZ), 3); place('Motel_Phone', (500, 170, CZ), -8, 'phone'); place('Motel_Tray', (486, 226, CZ), 4, 'glasses'); place('Motel_Buckets', (502, 274, CZ), 0); place('Motel_Slip', (472, 192, CZ), 24)
     place('Motel_Radio', (680, 244, 78), 8, 'radio'); place('Motel_Clip', (L, 254, 168), 0)
     b = Model('Motel_Papers'); b.box((L - 1.6, -80, 140), (L, -34, 176), 'Wood', (.8, .74, .66), .4, along=1); back_card(b, L - 1.75, -78, 142, 42, 32, 'plan')       # the plan beside the door
@@ -358,13 +362,13 @@ def turned(p, yaw, o): c, s = math.cos(math.radians(yaw)), math.sin(math.radians
 
 WARM, COLD = (1, .70, .40), (.42, .58, 1)
 # the lantern is the only warm thing; it gives out before the corners. The side of the window belongs to the night
-GAME_LIGHTS = [light((490, 70, 146), 19, 620, WARM, .3, True), light((345, -80, 172), 4.6, 330, (1, .80, .60), .1), light((150, -50, 182), 6, 330, (1, .90, .80), .1),
-               light((640, 118, 222), 1.6, 170, (1, .78, .52), .05), light((600, -130, 178), 2.4, 220, (1, .78, .56), .1), light((-110, 130, 175), 110, 950, COLD, .5, True, to=(300, 60, 20), cone=50),
-               light((-90, -170, 190), 60, 700, COLD, .4, True, to=(190, -165, 0), cone=30), light((56, 40, 205), 5, 360, COLD, .1), light((800, -150, 190), 1.0, 260, (.55, .66, 1), .1)]
-STAGE = {'on': True, 'origin': [0, 660000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [190, -70],
-         'spots': [{'at': p} for p in ([175, 60], [130, -170], [100, 30], [265, -180], [62, -30], [245, 118], [300, 70], [90, 120])],
-         'shots': [{'from': [34, 236, 152], 'look': [600, -132, 128], 'fov': 67}, {'from': [396, -34, 158], 'look': [600, 62, 112], 'fov': 58}, {'from': [440, -18, 148], 'look': [120, -90, 146], 'fov': 64}, {'from': [292, -284, 150], 'look': [600, -56, 134], 'fov': 64}],
+GAME_LIGHTS = [light((490, 70, 146), 20, 520, WARM, .3, True), light((345, -80, 172), 4.8, 330, (.90, .90, .92), .1), light((150, -50, 182), 6, 330, (.94, .94, 1), .1),
+               light((640, 118, 222), 1.6, 170, (1, .78, .52), .05), light((590, -170, 196), 3.6, 300, (.50, .66, 1), .1), light((-110, 130, 175), 110, 950, COLD, .5, True, to=(300, 60, 20), cone=50),
+               light((-90, -170, 190), 60, 700, COLD, .4, True, to=(190, -165, 0), cone=30), light((56, 40, 205), 5, 360, COLD, .1), light((800, -150, 190), 3.0, 260, (.55, .66, 1), .1)]
+STAGE = {'on': True, 'origin': [0, 660000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [205, -30],
+         'spots': [{'at': p} for p in ([172, 86], [130, -170], [120, 12], [262, -168], [70, 62], [245, 128], [300, 70], [66, -36])],
+         'shots': [{'from': [34, 262, 152], 'look': [600, -132, 128], 'fov': 67}, {'from': [396, -34, 158], 'look': [600, 62, 112], 'fov': 58}, {'from': [440, -18, 148], 'look': [120, -72, 146], 'fov': 66}, {'from': [330, -282, 150], 'look': [612, -62, 138], 'fov': 66}],
          'trees': {'seed': 66, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1214, 1810, 1214]], 'clear': []}, 'dry': [[-14, -314, -20, 910, 314, 300]], 'sound': {'wind': .35}}
 EXTRA = [((418, -98), 172, None)]
-SHOTS = {'near_clocks': ((520, 125, 165), (700, 125, 232), 64, .7), 'near_keys': ((612, 96, 152), (700, 112, 142), 56, .7), 'near_counter': ((420, 60, 150), (500, 20, 106), 62, .5), 'near_book': ((452, -14, 150), (482, -12, 105), 50, .5), 'near_window': ((190, 60, 150), (0, 130, 130), 62, 1.2), 'near_lobby': ((250, 60, 150), (230, 290, 90), 70, 1.2), 'near_wall': ((330, -60, 150), (330, -290, 100), 74, 1.2), 'near_trolley': ((500, -110, 145), (550, -270, 90), 66, 1.2), 'ceil': ((60, 0, 120), (500, 40, 250), 70, 1.2), 'near_door': ((250, -150, 150), (0, -170, 105), 56, 1.2), 'near_tv': ((330, 170, 130), (410, 256, 80), 50, 1.2), 'near_back': ((560, -110, 150), (720, -140, 120), 62, 1.2), 'behind': ((680, 60, 150), (440, 130, 90), 74, 1.2)}
+SHOTS = {'gap': ((190, -120, 150), (0, -165, 100), 62, .5), 'near_clocks': ((520, 125, 165), (700, 125, 232), 64, .7), 'near_keys': ((612, 96, 152), (700, 112, 138), 60, .7), 'near_counter': ((420, 60, 150), (500, 20, 106), 62, .5), 'near_book': ((452, -14, 150), (482, -12, 105), 50, .5), 'near_window': ((190, 60, 150), (0, 130, 130), 62, 1.2), 'near_lobby': ((250, 60, 150), (230, 290, 90), 70, 1.2), 'near_wall': ((330, -60, 150), (330, -290, 100), 74, 1.2), 'near_trolley': ((500, -110, 145), (550, -270, 90), 66, 1.2), 'ceil': ((60, 0, 120), (500, 40, 250), 70, 1.2), 'near_door': ((250, -150, 150), (0, -170, 105), 56, 1.2), 'near_tv': ((330, 170, 130), (410, 256, 80), 50, 1.2), 'near_back': ((560, -110, 150), (720, -140, 120), 62, 1.2), 'behind': ((680, 60, 150), (440, 130, 90), 74, 1.2)}
 run(globals())

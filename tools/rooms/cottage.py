@@ -1,6 +1,6 @@
 """A summer cottage on a lake, shut for the winter. x 0 (the way in) to 620 (the back door), y -260 to 260, open to the roof: walls 235, ridge 390 along x.
 python cottage.py look <picture,...> [full] [bare]     python cottage.py cloth  (the sheets anew)     python export_stop.py cottage
-The list by the door says three sheets were put on. There are four. The dust sheets are real cloth: Blender lets them fall over plain
+There is a sheet over everything. The list by the door says six were put on. There are seven. The dust sheets are real cloth: Blender lets them fall over plain
 shapes (SHEETS) and the result is kept in <work>/cloth, made again when it is missing."""
 import math, random, subprocess
 import numpy as np
@@ -11,7 +11,7 @@ kit.GLOW.clear()
 NAME, EVENTS, OUT = 'cottage', ['p_cottage_*'], (-14, -274, 634, 274)
 L, W, H, RIDGE = 620, 260, 235, 390
 GLOWS = {'CottageFire': ((1.0, .22, .03), 3.0), 'CottageEmber': ((1.0, .10, .012), .9), 'CottageFlame': ((1.0, .62, .26), 26.0), 'CottageNight': ((.30, .47, .85), .55)}
-DARK, IRON, WHITE, PINE, OLD, GREEN = (.022, .021, .022), (.040, .038, .037), (.80, .79, .73), (.72, .56, .38), (1.55, 1.35, 1.12), (.20, .27, .22)
+DARK, IRON, WHITE, PINE, OLD, GREEN = (.022, .021, .022), (.040, .038, .037), (.80, .79, .73), (.60, .54, .45), (1.06, 1.12, 1.14), (.20, .27, .22)
 DOOR, WIN, BACK = (-165, -75), (40, 180, 90, 195), (-150, -62)
 AX, AY = 474, 66         # the bed alcove: a partition at x = AX from y = AY to the wall, its opening 98 to 236
 top = lambda y: H + (RIDGE - H) * (1 - abs(y) / W)
@@ -24,10 +24,12 @@ def under(name):
     if name == 'Sofa': m.box((-38, -92, 8), (40, 92, 44), P_, bevel=5, seg=3); m.box((-44, -90, 20), (-20, 90, 84), P_, bevel=8, seg=4); [m.box((-40, s * 78, 20), (40, s * 100, 63), P_, bevel=8, seg=4) for s in (-1, 1)]; m.ball((8, -30, 46), (26, 32, 9), P_); m.ball((8, 34, 46), (26, 32, 7), P_); return m, (250, 318), (2, 4), 5, 4.2
     if name == 'Chair': m.box((-32, -30, 10), (36, 30, 42), P_, bevel=5, seg=3); m.extrude([(-40, 20), (-16, 20), (-24, 100), (-40, 104)], 1, -34, 34, P_); m.ball((-33, 0, 98), (10, 34, 9), P_); m.box((-34, 27, 20), (36, 45, 61), P_, bevel=7, seg=4); m.box((-34, -45, 20), (36, -27, 61), P_, bevel=7, seg=4); return m, (232, 214), (0, 0), -12, 3.8
     if name == 'Table': m.box((-40, -62, 71), (40, 62, 75), P_, bevel=1); [m.box((x - 3, y - 3, 0), (x + 3, y + 3, 72), P_, bevel=.5) for x in (-34, 34) for y in (-56, 56)]; m.at((6, 30, 75)); m.lathe([[12, 0], [12, 10], [7, 16], [5, 25], [.2, 26]], P_, seg=16); m.at((-8, -26, 75), (0, 0, 24)); m.box((-19, -14, 0), (19, 14, 12), P_, bevel=1); m.at(); return m, (190, 236), (0, 2), 3, 3.9
+    if name == 'Lamp': m.lathe([[17, 0], [17, 3], [2.4, 5], [2.0, 128], [25, 129], [15, 160], [3, 161], [1.5, 168]], P_, seg=20); return m, (176, 170), (0, 0), 31, 3.6
+    if name == 'Trunk': m.box((-23, -46, 2), (23, 46, 46), P_, bevel=2); m.box((-17, -40, 46), (15, 6, 66), P_, bevel=2); m.ball((0, 26, 50), (15, 13, 12), P_); return m, (166, 206), (4, 0), 7, 3.8
     # a chair, and on it a rolled mattress, a bag and a pail. That is all it is
     m.box((-22, -22, 41), (22, 22, 46), P_, bevel=1); [m.box((x - 2, y - 2, 0), (x + 2, y + 2, 42), P_, bevel=.4) for x in (-19, 19) for y in (-19, 19)]; m.box((-25, -20, 46), (-20, 20, 92), P_, bevel=1); m.ball((-8, 0, 68), (13, 18, 24), P_); m.ball((-9, 0, 95), (11.5, 24, 13), P_); m.ball((-6, 0, 108), (7, 8, 9), P_); m.ball((-1, 2.4, 123), (10.4, 8.8, 12.6), P_)
     [m.tube([(-9, s * 21, 95), (-1, s * 25, 76), (16, s * 17, 60)], [7, 6.4, 5], P_, seg=10) for s in (-1, 1)]; [m.tube([(-6, s * 10, 53), (27, s * 12, 55), (31, s * 13, 44)], [9, 8.4, 7], P_, seg=10) for s in (-1, 1)]; return m, (212, 200), (3, 0), 8, 3.3
-SHEETS = {'Sofa': 0, 'Chair': 0, 'Table': 0, 'Sitter': 0}
+SHEETS = {'Sofa': 0, 'Chair': 0, 'Table': 0, 'Sitter': 0, 'Lamp': 0, 'Trunk': 0}
 def drape(name, frames=95):
     """Lets the sheet fall. Returns its points as a grid, in centimetres."""
     m, size, mid, turn, fine = under(name); nx, ny = int(size[0] / fine), int(size[1] / fine); C = bpy.context; sc = C.scene; sc.frame_start = 1; sc.frame_end = frames + 1; sc.gravity = (0, 0, -9.81)
@@ -64,18 +66,28 @@ def sheeted(name):
     if name == 'Chair': [m.tube([(x, y, 0), (x, y, 11)], [1.6, 2.6], 'Wood', seg=9) for x in (-28, 30) for y in (-36, 36)]
     if name == 'Table': [m.at((x, y, 0)) and m.lathe([[2, 0], [2.8, 2], [2, 5], [2.8, 22], [3.2, 44], [2.4, 48]], 'Wood', (1.2, 1.1, 1), seg=12) for x in (-34, 34) for y in (-56, 56)]; m.at()
     if name == 'Sitter': [m.tube([(x, y, 0), (x * .96, y * .96, 30)], [1.5, 1.8], 'Wood', (1.3, 1.1, 1), seg=8) for x in (-19, 19) for y in (-19, 19)]
+    if name == 'Lamp': m.lathe([[17, 0], [17.4, 1], [16, 2.6], [3, 4], [1.6, 8], [1.6, 60]], 'Steel', (.70, .54, .30), seg=22)
     return m
+def hung(name, w, h, deep, seed):
+    """A sheet nailed over shelves: along the top it goes forward over the board, then it hangs, with the edges of what is behind it showing through. Zero: its top, in the middle, the wall at x 0, the room at +x."""
+    m = Model(name); r = random.Random(seed); a, b, c = (r.uniform(0, 6.3) for _ in range(3)); T = (.80, .78, .71); n = 9; tack = lambda u: abs(math.sin(math.pi * u * 4)) ** .8
+    def f(u, v):
+        y = (u - .5) * w * (1 - .035 * math.sin(math.pi * min(1, v * 1.1))); s = v * (h + deep)
+        if s < deep: return (s + .5, y, .7 - 1.3 * tack(u) * (1 - s / deep) - .8 * (s / deep) ** 3)
+        z = s - deep; q = min(1, z / 45); fold = 1.5 * math.sin(u * 38 + a + 1.2 * math.sin(z * .03)) + 1.1 * math.sin(u * 61 + b) + 2.2 * math.sin(u * 14 + c); edge = sum(2.4 * math.exp(-((z - e) / 5) ** 2) for e in (21,)); return (deep + .6 + q * (2.6 + 1.5 * fold) + edge * .6 - 3.2 * q * max(0, z / h - .72), y, -z + (2.8 * math.sin(u * 9 + c) + 1.4 * math.sin(u * 23 + b) + 5.0 * u) * (z / h) ** 2)
+    m.sheet(f, 84, 40, 'Canvas', T, size=(w, h + deep)); E = [f(i / 42, 1) for i in range(43)]; m.tube(E, .42, 'Canvas', tuple(.86 * q for q in T), seg=5); [m.tube([f(e, j / 24) for j in range(25)], .4, 'Canvas', tuple(.86 * q for q in T), seg=5) for e in (0, 1)]
+    [m.ball((1.2, (k / 4 - .5) * w * .98, .9), (.9, .9, .5), 'Plain', DARK, seg=8, rings=5) for k in range(5)]; return m
 
 # ---------------------------------------------------------------- the building
 def shell():
-    m = Model('Cottage_Shell'); m.sheet(lambda u, v: (u * L, -W + v * 2 * W, 0), 40, 34, 'Planks', (.95, .90, .84), size=(L, 2 * W), smooth=False)
+    m = Model('Cottage_Shell'); m.sheet(lambda u, v: (u * L, -W + v * 2 * W, 0), 40, 34, 'Planks', (.82, .84, .84), size=(L, 2 * W), smooth=False)
     def dust(x, y, z): e = min(x, L - x, y + W, W - y); return (.55 + .45 * min(1, max(0, e) / 50)) * (.84 + .22 * math.exp(-(min(abs(y + 118), math.hypot(x - 480, y - 0) * .8) / 60) ** 2)) * (1 + .05 * math.sin(x * .17) * math.sin(y * .23))
     shade(m, 0, dust); m.box((-14, DOOR[0], -4), (0, DOOR[1], .3), 'Wood', (1.6, 1.4, 1.2), .4, along=1)
     # walls of boards laid lengthwise on the outside of the posts; one sees the posts
     for a, b in ((-W - 14, -W - 4), (W + 4, W + 14)): wall(m, 1, a, b, -14, L + 14, H + 6, [], 'Planks', OLD, along=0)
     gab = lambda y: top(y) + 8
     wall(m, 0, -14, -4, -W - 4, W + 4, gab, [(*DOOR, 0, 206), WIN], 'Planks', OLD, along=1); wall(m, 0, L + 4, L + 14, -W - 4, W + 4, gab, [(*BACK, 0, 206)], 'Planks', OLD, along=1)
-    P_ = (.62, .47, .33); n0 = len(m.bm.faces)
+    P_ = (.46, .43, .39); n0 = len(m.bm.faces)
     def post(x, y, ax, z1, z0=0): m.box((x - 2.5, y, z0) if ax == 'y' else (x, y - 2.5, z0), (x + 2.5, y + (9 if y < 0 else -9), z1) if ax == 'y' else (x + (9 if x < 10 else -9), y + 2.5, z1), 'Pine', P_, .5, along=2)
     for x in (3, 62, 124, 186, 248, 310, 372, 434, 496, 558, 617):
         for y in (-W - 4, W + 4): post(x, y, 'y', H - 6)
@@ -89,7 +101,7 @@ def shell():
     # roof: boards on rafters, tie beams across
     k = (RIDGE - H) / W
     for s in (-1, 1):
-        m.sheet(lambda u, v, s=s: (-14 + u * (L + 28), s * (W + 14) * (1 - v), RIDGE + 9 - k * (W + 14) * (1 - v)), 16, 8, 'Planks', (1.25, 1.08, .92), size=(L + 28, 320), smooth=False)
+        m.sheet(lambda u, v, s=s: (-14 + u * (L + 28), s * (W + 14) * (1 - v), RIDGE + 9 - k * (W + 14) * (1 - v)), 16, 8, 'Planks', (.92, .97, 1.0), size=(L + 28, 320), smooth=False)
         for x in (31, 93, 155, 217, 279, 341, 403, 465, 527, 589): m.extrude([(s * (W + 4), H + 2), (s * (W + 4), H - 9), (s * 1, RIDGE - 10), (s * 1, RIDGE + 6), (s * (W + 4), H + 6)], 0, x - 2.6, x + 2.6, 'Pine', P_)
     m.box((-4, -1.8, RIDGE - 14), (L + 4, 1.8, RIDGE + 7), 'Pine', P_, .5, along=0)
     for x in (155, 310, 465): [m.box((x + d - 2.4, -W - 2, H - 3), (x + d + 2.4, W + 2, H + 12), 'Pine', P_, .7, along=1) for d in (-5.6, 5.6)]
@@ -135,8 +147,8 @@ def stove():
     for x in (-14, 12): m.at((x, 0, 60.4)); m.lathe([[11, 0], [11, .5], [10, .7], [9.7, .4], [9.2, .7], [.1, .8]], P_, (.055, .052, .05), seg=26, cap=False); m.at()
     m.box((-33.6, -11, 27), (-32.8, 11, 53), P_, (.012, .010, .010), 0); m.box((-35.4, -14, 25), (-32.8, -10.4, 56), P_, IRON, .6); m.box((-35.4, 10.4, 25), (-32.8, 14, 56), P_, IRON, .6); m.box((-35.4, -14, 52), (-32.8, 14, 56), P_, IRON, .6); m.box((-35.4, -14, 25), (-32.8, 14, 29), P_, IRON, .6)
     for i in range(6): m.box((-36, -10 + 3.7 * i, 29), (-34.4, -8.4 + 3.7 * i, 52), P_, IRON, .4)
-    for i in range(40): y = r.uniform(-9.6, 9.6); q = r.uniform(.7, 1.5); m.at((-34.1 + r.uniform(-.4, .3), y, 30 + 7 * math.exp(-(y / 6) ** 2) * r.random()), (r.uniform(-50, 50), r.uniform(-20, 20), r.uniform(-30, 30))); m.box((-.7, -q, -.6 * q), (.7, q, .6 * q), r.choice(('CottageEmber', 'CottageEmber', 'CottageEmber', 'CottageFire', P_, P_)), (.03, .022, .02), bevel=.25, seg=1)
-    m.at(); [m.lathe([[1.5, 0], [.9, 4], [.05, 8]], 'CottageFire', seg=7, cap=False) for y in (-3.4, 2.6) if m.at((-34, y, 35), (0, 0, 40 * y))]; m.at()
+    for i in range(40): y = r.uniform(-9.6, 9.6); q = r.uniform(.7, 1.5); m.at((-34.1 + r.uniform(-.4, .3), y, 30 + 7 * math.exp(-(y / 6) ** 2) * r.random()), (r.uniform(-50, 50), r.uniform(-20, 20), r.uniform(-30, 30))); m.box((-.7, -q, -.6 * q), (.7, q, .6 * q), r.choice(('CottageEmber', 'CottageEmber', 'CottageFire', P_, P_, P_)), (.03, .022, .02), bevel=.25, seg=1)
+    m.at()      # it has burned down: no flame, no smoke over the roof
     m.box((-48, -16, 21), (-33, 16, 23.4), P_, (.05, .047, .045), .8); m.tube(curve([(-36, 13, 44), (-41, 13, 45), (-42, 13, 41)], 3), .7, 'Chrome', NICKEL, seg=6)
     m.tube([(22, 0, 60), (22, 0, 406)], 6.6, P_, (.060, .055, .052), seg=16); [m.tube([(22, 0, z), (22, 0, z + 2)], 7.2, P_, (.13, .075, .045), seg=16) for z in (62, 124, 186, 248, 310)]; m.at((22, 0, 372)); m.lathe([[7, 0], [17, 2], [17, 3], [7, 6]], 'Steel', (.5, .42, .34), seg=20); m.at()
     m.at((-12, 1, 61.2), (0, 0, 150)); kettle(m, (.10, .16, .28), 'Enamel'); m.at(); shade(m, 0, lambda x, y, z: (1.0, .94, .88)); return m
@@ -290,7 +302,7 @@ def build():
     paddle('Cottage_PaddleA', (.70, .50, .30), None); paddle('Cottage_PaddleB', (.62, .46, .30), (.42, .09, .06), 156)
     for n in ('Shell', 'Window', 'Glass', 'Frost0', 'Frost1', 'Shutter', 'Alcove', 'Curtain', 'Counter', 'Walls', 'Steps', 'Blown'): place('Cottage_' + n)
     place('Cottage_Door', (-6, DOOR[0] + 2, 1.5), 0, 'front_door'); place('Cottage_BackDoor', (L + 6, BACK[0] + 2, 1), 0, 'back_door'); place('Cottage_Stove', (560, 4, 0), 0, 'stove'); place('Cottage_Wood', (408, -236, 0), 90); place('Cottage_Pail', (516, 44, 0), 30)
-    place('Cottage_SheetSofa', (232, 200, 0), -90, 'sheet1'); place('Cottage_SheetChair', (70, 206, 0), -52, 'sheet2'); place('Cottage_SheetTable', (296, -196, 0), 92, 'sheet3'); place('Cottage_SheetSitter', (374, 112, 0), 206, 'sheet4')
+    place('Cottage_SheetSofa', (232, 200, 0), -90, 'sheet1'); place('Cottage_SheetChair', (70, 206, 0), -52, 'sheet2'); place('Cottage_SheetTable', (296, -196, 0), 92, 'sheet3'); place('Cottage_SheetSitter', (374, 112, 0), 206, 'sheet7'); place('Cottage_SheetLamp', (392, 212, 0), 40, 'sheet4'); place('Cottage_SheetTrunk', (40, 96, 0), 3, 'sheet5'); hung('Cottage_SheetShelf', 180, 44, 28, 4); place('Cottage_SheetShelf', (236, 263.5, 150.6), -90, 'sheet6')
     place('Cottage_Pike', (AX - 2.6, 166, 215), 180, 'pike'); place('Cottage_Canoe', (322, 62, 249), 1.5); place('Cottage_Rods', (300, -150, 249), 3)
     place('Cottage_Jar', (486, -230, 88), 12, 'key_jar'); place('Cottage_Guests', (520, -216, 88), 0, 'guest_book'); place('Cottage_Lantern', (155, -52, 191), 0, 'lantern'); place('Cottage_Rug', (150, 70, 0), 6); place('Cottage_Boots', (36, -212, 0), 12); place('Cottage_Folded', (452, -222, 88), 8, 'folded')
     q = Model('Cottage_Paddles')      # both lean in the corner by the door; one blade is dark with water
@@ -304,14 +316,14 @@ def build():
     place('Cottage_Paddles'); fewer({'Wool': 'Canvas', 'Carton': 'Pine'})
 
 WARM, FIRE, COLD = (1, .70, .40), (1, .42, .14), (.40, .56, 1)
-GAME_LIGHTS = [light((155, -52, 200), 14, 720, WARM, .4, True, flicker=.10), light((490, 0, 40), 11, 560, FIRE, .5, True, flicker=.35), light((-170, 100, 235), 260, 900, COLD, .8, True, to=[150, 120, 20], cone=30),
-               light((300, -40, 178), 5, 380, (1, .76, .52), .1), light((150, -92, 206), 6, 360, (1, .76, .54), .1), light((560, -110, 195), 4, 320, (1, .68, .42), .1), light((330, 60, 160), 2.2, 220, (1, .62, .34), .1), light((60, 110, 150), 2.4, 300, COLD, .3)]
+GAME_LIGHTS = [light((155, -52, 200), 15, 560, WARM, .4, True, flicker=.10), light((496, 2, 36), 5, 300, FIRE, .4, True, flicker=.18), light((-170, 100, 235), 260, 900, COLD, .8, True, to=[150, 120, 20], cone=30),
+               light((300, -40, 178), 4.6, 360, (.86, .90, 1), .1), light((150, -92, 206), 5, 360, (1, .84, .68), .1), light((740, -106, 230), 90, 620, COLD, .5, to=[470, -100, 10], cone=30), light((520, -90, 200), 4.4, 380, (.50, .66, 1), .1), light((350, 40, 185), 3.4, 280, (.62, .75, 1), .1), light((64, 110, 160), 3.4, 320, COLD, .3)]
 STAGE = {'on': True, 'origin': [0, 690000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0},
-         'player': [205, -100], 'spots': [{'at': [104, -52]}, {'at': [70, -104]}, {'at': [160, -20]}, {'at': [120, -200]}, {'at': [215, -190]}, {'at': [80, 26]}, {'at': [270, -30]}, {'at': [46, -38]}],
-         'shots': [{'from': [20, 94, 152], 'look': [500, -34, 130], 'fov': 68}, {'from': [262, 10, 132], 'look': [430, 80, 92], 'fov': 60}, {'from': [402, -10, 150], 'look': [80, -86, 150], 'fov': 62}, {'from': [592, -30, 156], 'look': [200, 10, 128], 'fov': 66}],
+         'player': [205, -100], 'spots': [{'at': [104, -52]}, {'at': [70, -104]}, {'at': [62, -18]}, {'at': [120, -200]}, {'at': [215, -190]}, {'at': [96, 18]}, {'at': [270, -30]}, {'at': [152, 12]}],
+         'shots': [{'from': [20, 94, 152], 'look': [500, -34, 130], 'fov': 68}, {'from': [262, 10, 132], 'look': [430, 80, 92], 'fov': 60}, {'from': [402, -10, 150], 'look': [80, -86, 150], 'fov': 62}, {'from': [448, 26, 154], 'look': [120, -14, 138], 'fov': 66}],
          'trees': {'seed': 23, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1174, 1534, 1174]], 'clear': []}, 'dry': [[-14, -274, -20, 634, 274, 420]], 'sound': {'wind': .35}}
 EXTRA = [((400, -96), 180, None)]
-SHOTS = {'near_sitter': ((290, 10, 128), (374, 112, 84), 60, .3), 'near_stove': ((440, 40, 110), (560, 0, 60), 60, .3), 'near_counter': ((500, -130, 135), (510, -240, 110), 66, .8), 'near_jar': ((474, -178, 122), (482, -226, 94), 56, .8), 'near_sofa': ((240, 60, 145), (225, 230, 100), 68, .7), 'near_window': ((170, 60, 145), (0, 105, 135), 64, .7), 'near_door': ((200, -90, 145), (0, -110, 125), 66, .6), 'near_bed': ((390, 40, 145), (500, 150, 90), 66, .9), 'near_pike': ((385, 180, 175), (474, 166, 212), 60, 1.0), 'near_steps': ((250, -60, 150), (320, 70, 0), 62, .6), 'roof': ((60, -200, 120), (420, 80, 290), 76, 1.0), 'near_wall': ((130, -120, 140), (100, -262, 130), 70, .8), 'near_table': ((330, -90, 140), (300, -200, 70), 62, .5)}
+SHOTS = {'near_shelf': ((262, 60, 150), (232, 250, 132), 66, .9), 'near_lamp': ((250, 60, 150), (392, 212, 90), 66, .7), 'near_sitter': ((290, 10, 128), (374, 112, 84), 60, .3), 'near_stove': ((440, 40, 110), (560, 0, 60), 60, .3), 'near_counter': ((500, -130, 135), (510, -240, 110), 66, .8), 'near_jar': ((474, -178, 122), (482, -226, 94), 56, .8), 'near_sofa': ((240, 60, 145), (225, 230, 100), 68, .7), 'near_window': ((170, 60, 145), (0, 105, 135), 64, .7), 'near_door': ((200, -90, 145), (0, -110, 125), 66, .6), 'near_bed': ((390, 40, 145), (500, 150, 90), 66, .9), 'near_pike': ((385, 180, 175), (474, 166, 212), 60, 1.0), 'near_steps': ((250, -60, 150), (320, 70, 0), 62, .6), 'roof': ((60, -200, 120), (420, 80, 290), 76, 1.0), 'near_wall': ((130, -120, 140), (100, -262, 130), 70, .8), 'near_table': ((330, -90, 140), (300, -200, 70), 62, .5)}
 if __name__ == '__main__' and sys.argv[1:2] == ['drape']: bpy.ops.wm.read_factory_settings(use_empty=True); np.save(WORK + 'cloth/%s.npy' % sys.argv[2], drape(sys.argv[2])); print('sheet', sys.argv[2]); sys.exit()
 if __name__ == '__main__' and sys.argv[1:2] == ['cloth']: [os.path.exists(WORK + 'cloth/%s.npy' % n) and os.remove(WORK + 'cloth/%s.npy' % n) for n in SHEETS]; sheets()
 run(globals())

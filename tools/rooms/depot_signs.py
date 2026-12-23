@@ -14,7 +14,7 @@ BOX.update({'loc%d' % (i + 1): (1032 + (i % 9) * 68, 1500 + (i // 9) * 52, 1032 
 BOX.update({'tag%d' % i: ((i % 5) * 206, 1168 + (i // 5) * 122, (i % 5) * 206 + 202, 1168 + (i // 5) * 122 + 118) for i in range(10)}); BOX.update({'sticker%d' % i: (1096 + i * 150, 1250, 1096 + i * 150 + 146, 1396) for i in range(5)})
 SPOT = {k: ((a + 2) / S, 1 - (d - 2) / S, (c - 2) / S, 1 - (b + 2) / S) for k, (a, b, c, d) in BOX.items()}
 PEOPLE = ['M. Oakes', 'the Lindens', 'Vera Stroud', 'Cpl. Hatch', 'Joan & Pip', 'E. Marlow', 'Mrs. Teague', 'O. Brandt', 'Pip', 'R. Sayer']
-BOARD = [('TIME', 'TO', 'GATE', ''), ('4:15', 'WHITELAW', '1', 'L FT'), ('5:40', 'FAIR HAV N', '2', 'LE T'), ('6:05', 'COLD SPR  G', '1', '  FT'), ('7:30', 'BIRCH VAL EY', '3', 'LEFT'), ('9:10', 'STA   Y', '', ''), ('    ', '     W     A  I T', '', '')]
+BOARD = [('TIME', 'TO', 'GATE', ''), ('4:15', 'WHITELAW', '1', 'DELAYED'), ('5:40', 'FAIR HAV N', '2', 'DELAYED'), ('6:05', 'COLD SPR  G', '1', 'DELAYED'), ('7:30', 'BIRCH VAL EY', '3', 'DELAYED'), ('9:10', 'STA   Y', '2', 'DELAYED'), ('    ', '     W     A  I T', '', '')]
 
 def paint(folder):
     im = Image.new('RGBA', (S, S), (70, 60, 48, 255)); r = np.random.default_rng(51); INK, BLUE, RED, GOLD = (34, 28, 30), (32, 38, 92), (138, 30, 22), (206, 170, 92)
@@ -31,7 +31,7 @@ def paint(folder):
     p, d = page('board', (17, 18, 20)); [d.line((0, y, 1000, y), (7, 8, 9), 3) for y in range(6, 520, 13)]; f = font('sans', 44); mid(d, 1000, 10, 'DEPARTURES', font('sans', 60), (216, 210, 190))
     for j, (a, b, c, e) in enumerate(BOARD):
         y = 84 + j * 60
-        for t, x, col in ((a, 30, 26), (b, 190, 33), (c, 690, 33), (e, 800, 33)):
+        for t, x, col in ((a, 30, 26), (b, 190, 33), (c, 664, 33), (e, 740, 34)):
             for i, ch in enumerate(t):
                 w = d.textlength(ch, f); tilt = r.normal(0, 1.2) if r.random() > .08 else r.choice([-14, 11]); q = Image.new('RGBA', (60, 60), (0, 0, 0, 0)); ImageDraw.Draw(q).text((30 - w / 2, 4), ch, (218, 212, 194, 255), f); q = q.rotate(tilt, 3); p.paste(q, (int(x + i * col - 14), int(y + r.normal(0, 1.2))), q)
     put('board', p, .15)
@@ -65,7 +65,7 @@ def paint(folder):
     p, d = page('nosmoke', (206, 198, 176)); d.rectangle((6, 6, 393, 93), outline=RED, width=5); mid(d, 400, 18, 'NO SLEEPING', font('sans', 54), RED); put('nosmoke', p, .3)
     p, d = page('dial', (200, 196, 180)); [d.line((66 + 42 * np.cos(a), 66 + 42 * np.sin(a), 66 + 56 * np.cos(a), 66 + 56 * np.sin(a)), INK, 4) for a in np.linspace(2.4, 7, 9)]; d.line((66, 66, 30, 90), RED, 5); put('dial', p, edge=0)
     p, d = page('plate', (150, 140, 116)); mid(d, 132, 20, 'COIN', font('sans', 34), INK); mid(d, 132, 62, 'RETURN', font('sans', 28), INK); put('plate', p)
-    p, d = page('news', (196, 190, 172)); mid(d, 300, 6, 'The County Ledger', font('serif', 34), INK); d.line((8, 50, 292, 50), INK, 3); mid(d, 300, 56, 'LAST BUS', font('serif', 54), INK); mid(d, 300, 112, 'LEFT FULL', font('serif', 50), INK); d.rectangle((14, 178, 190, 300), (110, 106, 98)); d.rounded_rectangle((36, 216, 168, 272), 8, (170, 166, 156)); [d.rectangle((44 + 20 * i, 224, 58 + 20 * i, 242), (40, 40, 42)) for i in range(6)]; [d.line((200, 182 + 9 * j, 200 + int(r.integers(66, 88)), 182 + 9 * j), (90, 86, 82), 3) for j in range(20)]; [d.line((14, 312 + 9 * j, 190, 312 + 9 * j), (90, 86, 82), 3) for j in range(6)]; put('news', p)
+    p, d = page('news', (196, 190, 172)); mid(d, 300, 6, 'The County Ledger', font('serif', 34), INK); d.line((8, 50, 292, 50), INK, 3); mid(d, 300, 56, 'EVERY BUS', font('serif', 48), INK); mid(d, 300, 112, 'IS LATE', font('serif', 54), INK); d.rectangle((14, 178, 190, 300), (110, 106, 98)); d.rounded_rectangle((36, 216, 168, 272), 8, (170, 166, 156)); [d.rectangle((44 + 20 * i, 224, 58 + 20 * i, 242), (40, 40, 42)) for i in range(6)]; [d.line((200, 182 + 9 * j, 200 + int(r.integers(66, 88)), 182 + 9 * j), (90, 86, 82), 3) for j in range(20)]; [d.line((14, 312 + 9 * j, 190, 312 + 9 * j), (90, 86, 82), 3) for j in range(6)]; put('news', p)
     for i in range(18): p, d = page('loc%d' % (i + 1), (186, 156, 90)); mid(d, 64, 1, str(i + 1), font('sans', 36), INK); put('loc%d' % (i + 1), p, .2, edge=.1)
     for i, n in enumerate(PEOPLE):
         p, d = page('tag%d' % i, (206, 188, 144)); w, h = p.size; d.ellipse((8, h / 2 - 9, 26, h / 2 + 9), (60, 50, 44)); d.text((36, 12), 'NAME', RED, font('sans', 13)); d.text((36, 26), n, BLUE if i % 3 else INK, font('pen', 32)); d.text((36, 66), 'TO', RED, font('sans', 13)); d.text((36, 78), 'home' if i != 8 else 'with Joan', BLUE if i % 3 else INK, font('pen', 28)); put('tag%d' % i, p, .3)

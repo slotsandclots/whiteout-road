@@ -30,7 +30,7 @@ def paint(folder):
         if i == 2: d.polygon([(190, 290), (190, 210), (250, 160), (310, 210), (310, 290)], INK); d.rectangle((234, 226, 262, 290), c2); d.ellipse((400, 180, 440, 220), c2); d.rectangle((60, 240, 72, 290), INK); d.ellipse((56, 222, 76, 244), INK)
         mid(d, 508, 36, a, font('serif', 62 if len(a) < 12 else 50), c2); mid(d, 508, 112, b, font('hand', 34), c2); put('game%d' % i, p, .3, .7, .5)
     p, d = page('list', PAPER); mid(d, 400, 16, 'CLOSING UP', font('serif', 46), INK); d.line((30, 74, 370, 74), INK, 3)
-    for j, (t, k) in enumerate((('Water off, pump drained', 1), ('Stove out, ashes out', 1), ('Shutters', 1), ('Beds stripped', 1), ('Sheets on - THREE', 1), ('Boat up', 1), ('Key in the jar', 1), ('Lock. Look back once.', 1), ('Nobody till May', 0))):
+    for j, (t, k) in enumerate((('Water off, pump drained', 1), ('Stove out, ashes out', 1), ('Shutters', 1), ('Beds stripped', 1), ('Sheets on - SIX', 1), ('Boat up', 1), ('Key in the jar', 1), ('Lock. Look back once.', 1), ('Nobody till May', 0))):
         y = 92 + 50 * j; d.rectangle((26, y + 6, 50, y + 30), outline=INK, width=3); d.text((66, y), t, (40, 40, 78), font('hand', 32))
         if k: d.line([(28, y + 16), (38, y + 28), (58, y - 2)], (40, 40, 78), 5)
     put('list', p, .22)

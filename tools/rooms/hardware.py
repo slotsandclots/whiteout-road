@@ -178,10 +178,9 @@ def shelves():
     for z in LEV: m.box((x0, y0, z - 2.6), (x1, y1, z), *P_, bevel=.5, along=0); [m.box((x0, y, z - 4.4), (x1, y + 1.2, z + .5), *G, bevel=.3) for y in (y0 - 1.2, y1)]
     m.box((x0 + 1, y0 + 4, 0), (x1 - 1, y1 - 4, 11), 'Plain', DARK, .2); r = random.Random(3)
     for i, z in enumerate(LEV): [m.card([(x + 9.4, y0 - 1.35, z - 4.2), (x, y0 - 1.35, z - 4.2), (x, y0 - 1.35, z + .4), (x + 9.4, y0 - 1.35, z + .4)], 'Store', SPOT['price']) for x in range(x0 + 30 + 7 * i, x1 - 20, 62)]
-    for y, n, c in ((160, 3, (.62, .47, .28)), (176, 4, (.42, .40, .36)), (191, 2, (.55, .20, .12))):     # coils of line on the end board, to the door
+    for y in (160, 176, 191):     # hooks on the end board, to the door: the coils of rope are sold, the wood behind them has kept its colour
         m.tube([(x0 - 1.8, y, 172), (x0 - 7, y, 172), (x0 - 8, y, 174.5)], .6, 'Steel', (.5, .5, .5), seg=6)
-        for j in range(n): m.tube([(x0 - 3.2 - 1.3 * j + .5 * math.sin(2 * t), y + (6.4 + .5 * j) * math.sin(t) * (1 - .22 * math.cos(t)), 172 - 17 - j + (17 + j) * math.cos(t)) for t in np.linspace(0, 6.283, 25)[:-1]], .75, 'Canvas', c, closed=True, seg=6)
-        m.tube([(x0 - 2.6, y - 4, 141), (x0 - 7.4, y - 3.6, 141.5), (x0 - 7.6, y + 3.6, 142.5), (x0 - 2.6, y + 4, 142)], .8, 'Canvas', c, seg=6)
+        O = [(6.6 * math.sin(t) * (1 - .22 * math.cos(t)), 155 + 17 * math.cos(t)) for t in np.linspace(0, 6.283, 21)[:-1]]; I = [(.72 * a, 155 + .84 * (b - 155)) for a, b in O]; m.add([(x0 - 2.0, y + a, b) for a, b in O + I], [[j, (j + 1) % 20, 20 + (j + 1) % 20, 20 + j] for j in range(20)], 'Paint', (.44, .50, .45)); onx(m, x0 - 8.6, y, 166, 8, 4.2, 'rope', -1, (y % 7) - 3)
     onx(m, x0 - 2.0, 175, 196, 26, 13.5, 'rope', -1, 1.5); m.box((x0 - 3.4, y0 + 1, 0), (x0 - 1.6, y1 - 1, 10), 'Plain', DARK, .3)
     m = Model('Store_WallShelf')     # against the wall at y 0, the room at -y; 280 long, zero its left end
     for x in (1.8, 93, 187, 278.2): m.box((x - 1.8, -34, 0), (x + 1.8, 0, 224), *G, bevel=.5, along=2)
@@ -229,13 +228,15 @@ def seeds():
             n = r.choice((0, 0, 1, 2, 3))
             for q in range(n): y = -18 + 12 * i + r.uniform(-.6, .6); x = 12 - 1.3 * q; t = r.uniform(-.3, .3); k = (i + 4 * (j % 2)) % 8; m.box((x - .05, y - 5.1, z + .3), (x + .25, y + 5.1, z + 16.4), 'Plain', (.74, .70, .56), 0) if q == n - 1 else None; onx(m, x - .1, y, z + 8.3, 10.2, 16.1, 'seed%d' % k)
 def reels():
-    """Rope and chain on spools, on two rods. Zero: the wall at y 0, the room at -y; read towards +y."""
+    """Rope and chain on spools, on two rods. The rope is sold out: six bare spools; chain is left, it is too heavy to walk with. Zero: the wall at y 0, the room at -y; read towards +y."""
     m = Model('Store_Reels'); m.box((-140, -3, 88), (140, 0, 96), 'Pine', (.5, .4, .3), .5, along=0)
     for x in (-138, 0, 138): m.box((x - 2.4, -44, 100), (x + 2.4, 0, 105), *IRON, bevel=.5); m.box((x - 2.4, -44, 164), (x + 2.4, 0, 169), *IRON, bevel=.5); m.box((x - 2.4, -4, 88), (x + 2.4, 0, 214), *IRON, bevel=.5)
     [m.tube([(-140, -34, z), (140, -34, z)], 1.3, 'Steel', seg=8) for z in (108, 172)]; r = random.Random(9)
     for i, (x, z, kind, full) in enumerate(((-112, 172, 'rope', 14), (-68, 172, 'rope', 9), (-26, 172, 'chain', 12), (26, 172, 'rope', 6), (72, 172, 'chain', 7), (114, 172, 'rope', 11), (-108, 108, 'chain', 14), (-58, 108, 'chain', 9), (-22, 108, 'rope', 5), (30, 108, 'chain', 6), (84, 108, 'rope', 13))):
-        w = (15, 13, 12)[i % 3]; m.at((x, -34, z), (0, 90, 0)); [m.lathe([[1.6, s * w - .6], [21, s * w - .6], [21.4, s * w], [21, s * w + .6], [1.6, s * w + .6]], 'Pine', (.62, .48, .32) if i % 2 else (.45, .14, .10), seg=28) for s in (-1, 1)]; m.lathe([[full, -w + .6], [full, w - .6]], 'Pine', (.5, .4, .3), seg=20, cap=False) if full < 7 else None; m.at((x, -34, z))
+        w = (15, 13, 12)[i % 3]; m.at((x, -34, z), (0, 90, 0)); [m.lathe([[1.6, s * w - .6], [21, s * w - .6], [21.4, s * w], [21, s * w + .6], [1.6, s * w + .6]], 'Pine', (.62, .48, .32) if i % 2 else (.45, .14, .10), seg=28) for s in (-1, 1)]; m.lathe([[full, -w + .6], [full, w - .6]], 'Pine', (.5, .4, .3), seg=20, cap=False) if full < 7 and kind != 'rope' else None; m.at((x, -34, z))
         t = (.62, .47, .28) if i % 4 else (.70, .70, .64); q = 1.15 if kind == 'rope' else .95; k = int((2 * w - 3) // (2.1 * q))
+        if kind == 'rope':       # sold to the last foot: the bare core, rubbed pale, and the staple the end was held with
+            m.at((x, -34, z), (0, 90, 0)); m.lathe([[5.4, -w + .6], [5.2, 0], [5.4, w - .6]], 'Pine', (.72, .58, .42), seg=20, cap=False); m.at((x, -34, z)); m.tube([(w * .4, -5.1, 1), (w * .4, -6, 1), (w * .4, -6, -1), (w * .4, -5.1, -1)], .2, 'Steel', seg=4); m.at(); continue
         if full >= 7: [m.tube([(-w + 2 + 2.1 * q * j, full * math.cos(a), full * math.sin(a)) for a in np.linspace(0, 6.283, 17)[:-1]], q, 'Canvas' if kind == 'rope' else 'Steel', t if kind == 'rope' else (.40, .40, .40), closed=True, seg=5) for j in range(k + 1)]
         d = r.uniform(24, 46); e = [(3, -full, 0), (3, -full - .4, -10), (3.6, -full + 1, -d)]
         if kind == 'rope': m.tube(curve(e, 4), q, 'Canvas', t, seg=6); m.ball(e[-1], (1.7, 1.7, 2.2), 'Canvas', t, seg=8, rings=6)
@@ -266,6 +267,30 @@ def empties():
     for i in range(6): y = -60 + 24 * i; [m.tube([(-2, y + s, 204), (-10, y + s, 204), (-11.4, y + s, 207)], .5, 'Steel', (.5, .5, .5), seg=6) for s in (-2.4, 2.4)]; onx(m, -12.6, y, 195, 10.6, 5, 'axe', -1, r.uniform(-12, 12)) if i != 4 else None; m.tube([(-11.2, y - 2.4, 204), (-12.5, y - 2, 197)], .1, 'Canvas', (.6, .5, .4), seg=4) if i != 4 else None; m.sheet(lambda u, v: (-2.15, y - 1.7 + 3.4 * u, 132 + 62 * v), 1, 1, 'Pine', (.38, .29, .21))      # pale wood kept dark behind each handle
     for i in range(5): y = -56 + 28 * i; m.tube([(-2, y, 158), (-12, y, 158), (-13.4, y, 161.4)], .55, 'Steel', (.5, .5, .5), seg=6); onx(m, -14, y + .4, 151, 10.6, 5, 'lantern', -1, r.uniform(-12, 12)); m.tube([(-13, y, 158.6), (-13.9, y + .4, 153)], .1, 'Canvas', (.6, .5, .4), seg=4)
     onx(m, -15.2, 12, 176, 46, 22, 'soldout', -1, -3); m.add([(-15.0, 12 + a * 23, 176 + b * 11 - a * 1.2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [[0, 1, 2, 3]], 'Plain', (.75, .70, .58)); [m.tube([(-15, 12 + s * 19, 186 - s), (-11, 12 + s * 14, 204)], .12, 'Canvas', (.6, .5, .4), seg=4) for s in (-1, 1)]
+def soldout():
+    """What everybody came for before the storm. Zero: the back wall at x 0, the room at -x, y the middle; read towards +x. Above, the board for locks: empty hooks,
+    each with its price and the pale shape of what hung there. Below, the candle rack: three steps with holes, wax in some of them, not one candle."""
+    m = Model('Store_Locks'); r = random.Random(8); m.box((-2, -56, 126), (0, 56, 208), 'Pine', (.50, .40, .30), .5, along=1); [m.box((-3, -58, z), (0, 58, z + 4), 'Wood', bevel=.6, along=1) for z in (124, 206)]; [m.box((-3, s * 57 - 1.6, 124), (0, s * 57 + 1.6, 210), 'Wood', bevel=.6) for s in (-1, 1)]
+    for j in range(3):
+        for i in range(7):
+            y, z = -46.5 + 15.5 * i, 194 - 24 * j; q = r.uniform(.8, 1.15); m.tube([(-2, y, z), (-10, y, z), (-11.2, y, z + 2.4)], .4, 'Steel', (.6, .6, .6), seg=6); m.box((-2.6, y - 2.4, z - 2), (-1.9, y + 2.4, z + 2), 'Steel', (.5, .5, .5), .2)
+            m.sheet(lambda u, v: (-2.14, y - 3.4 * q + 6.8 * q * u, z - 15 * q + 8 * q * v), 1, 1, 'Pine', (.70, .57, .42)); m.tube([(-2.1, y + 2.4 * q * math.cos(t), z - 7 * q + 5 * q * math.sin(t)) for t in np.linspace(0, math.pi, 9)], .45, 'Pine', (.70, .57, .42), seg=4)
+            if (i, j) not in ((2, 1), (5, 2)): onx(m, -10.6, y + r.uniform(-.5, .5), z - 4.4, 7.4, 3.9, 'lockp', -1, r.uniform(-9, 9)); m.tube([(-10.5, y, z + .2), (-10.7, y, z - 2.6)], .08, 'Canvas', (.6, .5, .4), seg=4)
+    m.box((-2.4, -26, 212), (0, 26, 229.6), 'Wood', bevel=.6); onx(m, -2.7, 0, 220.8, 49, 16.4, 'locks')
+    m = Model('Store_Candles'); T = 'Pine', (.42, .33, .25)
+    for s in (-1, 1): m.extrude([(-46, 0), (0, 0), (0, 104), (-14, 104), (-14, 78), (-30, 78), (-30, 52), (-46, 52)], 1, s * 55 - 1.4, s * 55 + 1.4, *T)
+    m.box((-1.4, -54, 0), (-.2, 54, 104), *T, bevel=0, along=1); m.box((-44, -54, 0), (-42, 54, 44), *T, bevel=.3, along=1)
+    for k, (x, z) in enumerate(((-46, 50), (-30, 76), (-15, 102))):
+        m.box((x, -54, z - 2.4), (x + 17, 54, z), *T, bevel=.4, along=1); m.box((x - 1.2, -56, z - 7), (x + .4, 56, z + 1), *T, bevel=.4, along=1); [onx(m, x - 1.5, -40 + 26.6 * i + r.uniform(-1, 1), z - 3, 11, 5.7, 'candlep', -1, r.uniform(-4, 4)) for i in range(4)]
+        for j in range(2):
+            for i in range(12):
+                y, q = -49.5 + 9 * i, x + 5 + 7 * j; m.lathe([[2.0, z + .06], [.1, z + .06]], 'Plain', (.018, .014, .012), seg=12, cap=False) if m.at((q, y, 0)) else None; m.lathe([[2.0, z + .05], [2.5, z + .3], [2.7, z + .05]], *T, seg=12, cap=False)
+                if r.random() < .3: a = r.uniform(0, 6.28); m.ball((2.6 * math.cos(a), 2.6 * math.sin(a), z), (1.5, 1.1, .55), 'Plain', (.74, .68, .54), seg=8, rings=5)
+        m.at()
+    m.at((-10, 20, 102), (0, 0, 24)); m.box((-5, -9, 0), (5, 9, .25), 'Carton', bevel=0); m.box((-5, -9, 0), (-4.7, 9, 5), 'Carton', bevel=0); m.box((4.7, -9, 0), (5, 9, 5), 'Carton', bevel=0); m.sheet(lambda u, v: (5 + 7 * u, -9 + 18 * v, 5 - 2.5 * u * u), 4, 1, 'Carton'); m.at()     # the last carton, torn open
+    m.tube([(-39, 22, 50.6), (-39, 25, 50.7)], .9, 'Plain', (.74, .68, .54), seg=8)       # a stump as long as a thumbnail
+    m.box((-2.4, -26, 106), (0, 26, 122), 'Wood', bevel=.6); onx(m, -2.7, 0, 114, 49, 15, 'candles')
+    m.at((-24, -26, 76.4), (0, 14, 0)); m.box((0, -13, 0), (.5, 13, 15), 'Plain', (.75, .70, .58), 0); onx(m, -.15, 0, 7.5, 25.6, 14.2, 'none'); m.at()
 def shopwindow():
     m = Model('Store_Shovels'); T = 'Pine', (.72, .54, .36)       # three snow shovels in a stand; there is room for eight
     for x in (18, 34): m.box((x - 1.5, -60, 86), (x + 1.5, 60, 91), 'Pine', (.45, .36, .27), .4, along=1)
@@ -287,12 +312,12 @@ def odds():
         else: m.box((x - 18, -W + 2, 129), (x + 18, -W + 5, 132.4), *IRON, bevel=.5); [m.tube([(x - 16.5 + 3 * k, -W + 4, 130), (x - 16.5 + 3 * k, -W + 6, 124), (x - 16.5 + 3 * k, -W + 10, 119)], [.45, .4, .15], *IRON, seg=5) for k in range(12)]
 
 def build():
-    shell(); stockroom(); panes(); door(); lamps_(); floor_(); counter(); till(); drawers(); chimes(); lantern(); onthecounter(); shelves(); goods(); seeds(); reels(); bins(); scale(); empties(); shopwindow(); odds()
+    shell(); stockroom(); panes(); door(); lamps_(); floor_(); counter(); till(); drawers(); chimes(); lantern(); onthecounter(); shelves(); goods(); seeds(); reels(); bins(); scale(); empties(); soldout(); shopwindow(); odds()
     for n in ('Shell', 'Stock', 'Glass', 'Frost', 'Name', 'DoorBell', 'Marks', 'Snow', 'Counter', 'Drawers', 'Papers', 'Gondola', 'Boards'): place('Store_' + n)
     place('Store_Door', (-6, -50, 0), 0, 'front_door'); place('Store_StockDoor', (L + 15, STOCK[0] + 1.5, 0), -56, 'stock_door'); [place('Store_Globe', (x, y, H - 93)) for x, y in ((230, -40), (560, -70), (900, -70))]
     place('Store_Till', (456, -184, 96.4), -78, 'till'); place('Store_Ladder', (786, -W + 36, 0)); place('Store_Lantern', (556, -190, 96.4), 7, 'lantern'); r = random.Random(3)
     for i in range(13): place('Store_Chime%d' % ((i * 2 + i // 4) % 3), (590 + 18.4 * i, -188 + r.uniform(-1.6, 1.6), 96.4), r.uniform(-5, 5), 'chime%d' % (i + 1))
-    place('Store_OpenCloth', (841, -184, 96.4), 6, 'open_cloth'); place('Store_WallShelf', (430, W, 0)); place('Store_WallShelf', (712, W, 0)); stock_up(); place('Store_Seeds', (957, 175, 0), 180); place('Store_Reels', (226, W, 0)); place('Store_Bins', (212, W, 0)); place('Store_Scale', (386, W, 90)); place('Store_Empties', (L, -226, 0)); place('Store_Shovels', (0, -185, 0)); place('Store_Sled', (0, 170, 0))
+    place('Store_OpenCloth', (841, -184, 96.4), 6, 'open_cloth'); place('Store_WallShelf', (430, W, 0)); place('Store_WallShelf', (712, W, 0)); stock_up(); place('Store_Seeds', (957, 175, 0), 180); place('Store_Reels', (226, W, 0)); place('Store_Bins', (212, W, 0)); place('Store_Scale', (386, W, 90)); place('Store_Empties', (L, -226, 0)); place('Store_Shovels', (0, -185, 0)); place('Store_Shovels', (-34, -196, -5), 176, 'shovels_outside'); place('Store_Locks', (L, 78, 0), 0, 'locks'); place('Store_Candles', (L, 78, 0), 0, 'candles'); place('Store_Sled', (0, 170, 0))
     for x, y, z, a in ((128, -276, 0, 88), (128, -236, 0, 92), (126, -258, 11.4, 90), (129, -290, 11.8, 86), (127, -272, 22.8, 91)): place('Store_Sack', (x, y, z), a)
     for i in range(3): place('Store_Tub', (222, -290, 7 * i), 37 * i)
     for i in range(4): place('Store_Bucket', (290, -302, 6.4 * i), 50 * i)
@@ -300,11 +325,11 @@ def build():
 
 WARM, SOFT, COLD = (1, .62, .30), (1, .74, .50), (.42, .58, 1.0)
 GAME_LIGHTS = [light((573, -160, 143), 30, 1000, WARM, .5, True, flicker=.05), light((440, -70, 192), 9, 460, SOFT, .1), light((690, -60, 195), 6, 400, SOFT, .1), light((960, -130, 215), 4.6, 400, (1, .72, .46), .1),
-               light((-250, -185, 340), 55, 800, COLD, .8, True, to=[190, -170, 0], cone=32), light((-250, 185, 340), 55, 800, COLD, .8, True, to=[190, 170, 0], cone=32), light((130, 90, 215), 7, 460, (.80, .84, 1.0), .1), light((600, 70, 205), 4.2, 420, (.98, .82, .62), .1), light((1230, -90, 200), .25, 300, (.6, .7, 1.0), .1)]
+               light((-250, -185, 340), 55, 800, COLD, .8, True, to=[190, -170, 0], cone=32), light((-250, 185, 340), 55, 800, COLD, .8, True, to=[190, 170, 0], cone=32), light((130, 90, 215), 7, 460, (.80, .84, 1.0), .1), light((600, 70, 205), 4.2, 420, (.98, .82, .62), .1), light((1230, -90, 200), .25, 300, (.6, .7, 1.0), .1), light((1000, 60, 215), 5, 330, (.72, .82, 1.0), .1)]
 STAGE = {'on': True, 'origin': [0, 710000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [330, -95],
          'spots': [{'at': p} for p in ([310, 15], [225, -55], [265, -185], [175, -130], [350, -205], [165, -210], [225, 40], [148, -52])],
          'shots': [{'from': [92, 140, 152], 'look': [800, -225, 148], 'fov': 68}, {'from': [668, -62, 150], 'look': [630, -190, 118], 'fov': 56}, {'from': [545, 20, 148], 'look': [240, -108, 146], 'fov': 64}, {'from': [300, 95, 152], 'look': [1000, -130, 142], 'fov': 62}],
          'trees': {'seed': 47, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1244, 2320, 1244]], 'clear': []}, 'dry': [[-14, -344, -20, 1420, 344, 360]], 'sound': {'wind': .35}}
 EXTRA = [((570, -40), 185, None)]
-SHOTS = {'near_scale': ((350, 200, 150), (386, 270, 148), 60, .7), 'near_till': ((400, -110, 146), (500, -190, 112), 60, .5), 'near_chimes': ((770, -100, 140), (700, -190, 98), 58, .5), 'front': ((520, 40, 160), (0, 0, 140), 86, .9), 'right': ((330, 60, 155), (240, 330, 130), 84, .9), 'left': ((330, 20, 155), (200, -330, 130), 80, .9), 'aisle': ((380, 60, 150), (900, 165, 110), 66, .9), 'far': ((400, 245, 150), (1000, 250, 110), 66, .9), 'empties': ((900, -160, 155), (1100, -200, 165), 66, .7), 'ceil': ((200, 100, 170), (800, -60, 330), 76, .9), 'stock': ((960, -40, 150), (1150, -85, 125), 60, .7), 'back': ((1060, 60, 170), (100, -60, 130), 80, .7)}
+SHOTS = {'near_gone': ((900, 20, 150), (1100, 78, 118), 62, .7), 'near_reels': ((226, 110, 150), (226, 330, 150), 66, .7), 'end': ((330, 110, 150), (430, 175, 160), 56, .7), 'near_scale': ((350, 200, 150), (386, 270, 148), 60, .7), 'near_till': ((400, -110, 146), (500, -190, 112), 60, .5), 'near_chimes': ((770, -100, 140), (700, -190, 98), 58, .5), 'front': ((520, 40, 160), (0, 0, 140), 86, .9), 'right': ((330, 60, 155), (240, 330, 130), 84, .9), 'left': ((330, 20, 155), (200, -330, 130), 80, .9), 'aisle': ((380, 60, 150), (900, 165, 110), 66, .9), 'far': ((400, 245, 150), (1000, 250, 110), 66, .9), 'empties': ((900, -160, 155), (1100, -200, 165), 66, .7), 'ceil': ((200, 100, 170), (800, -60, 330), 76, .9), 'stock': ((960, -40, 150), (1150, -85, 125), 60, .7), 'back': ((1060, 60, 170), (100, -60, 130), 80, .7)}
 run(globals())
