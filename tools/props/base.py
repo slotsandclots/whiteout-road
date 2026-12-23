@@ -6,7 +6,18 @@ Parts whose material is in LIT stay plain slots, because they are see-through or
 import os, sys, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'vehicles'))
 os.environ.setdefault('VEHICLE_WORK', os.environ.get('PROP_WORK', '~/prop-work'))
+import kit
 from kit import *
+_cut = kit.delaunay_2d_cdt
+
+
+def _cut_big(P, ed, fc, kind, eps, *a):
+    """kit.py works in metres; the same shapes in centimetres are too big for its tolerance"""
+    v, *rest = _cut([Vector((p[0] * .01, p[1] * .01)) for p in P], ed, fc, kind, eps, *a); n = len(P); same = len(v) == n and all(o == [i] for i, o in enumerate(rest[2]))
+    return ([Vector((p[0], p[1])) for p in P] if same else [q * 100 for q in v], *rest)
+
+
+kit.delaunay_2d_cdt = delaunay_2d_cdt = _cut_big; kit.ROUND_IN = True
 
 PROPS = {}          # name -> (function, texture size, camera, ground)
 STUFF = {}          # material name -> how it looks
@@ -185,7 +196,7 @@ def extrude(pts, t, m, r=.1, corner=.2, axis='y', at=0, holes=()):
 
 def tidy(o, angle=42):
     """hard corners stay hard, the rest is smooth"""
-    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-4)
     bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-5)
     for e in bm.edges: e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(angle))
     bm.to_mesh(o.data); bm.free()

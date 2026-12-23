@@ -1,11 +1,11 @@
 {
  "note": "What the car carries, shown on it: one object a unit, up to max of each kind. The rules are not touched. Shown only with the switch \"Supplies on the car\" in the debug menu (F8). Changing this file needs CopyData.bat and a restart, not a build. The format is explained in docs/supplies.md.",
  "kinds": {
-  "fuel":  { "area": "rack", "shape": "box",      "size": [34, 15, 42], "color": [0.50, 0.05, 0.03], "max": 8,  "layers": 1 },
-  "scrap": { "area": "rack", "shape": "box",      "size": [24, 20, 12], "color": [0.30, 0.29, 0.27], "max": 6,  "layers": 2 },
-  "water": { "area": "boot", "shape": "cylinder", "size": [8, 8, 26],   "color": [0.55, 0.72, 0.88], "max": 12, "layers": 1 },
-  "food":  { "area": "boot", "shape": "cylinder", "size": [9, 9, 11],   "color": [0.70, 0.55, 0.30], "max": 16, "layers": 2 },
-  "med":   { "area": "boot", "shape": "box",      "size": [10, 14, 8],  "color": [0.88, 0.88, 0.84], "max": 6,  "layers": 2 }
+  "fuel":  { "area": "rack", "shape": "box",      "size": [34, 15, 42], "color": [0.50, 0.05, 0.03], "max": 8,  "layers": 1, "models": ["supply_fuel", "supply_fuel_b"] },
+  "scrap": { "area": "rack", "shape": "box",      "size": [24, 20, 12], "color": [0.30, 0.29, 0.27], "max": 6,  "layers": 2, "models": ["supply_scrap"] },
+  "water": { "area": "boot", "shape": "cylinder", "size": [8, 8, 26],   "color": [0.55, 0.72, 0.88], "max": 12, "layers": 1, "models": ["supply_water"] },
+  "food":  { "area": "boot", "shape": "cylinder", "size": [9, 9, 11],   "color": [0.70, 0.55, 0.30], "max": 16, "layers": 2, "models": ["supply_tin_a", "supply_tin_b", "supply_tin_c"] },
+  "med":   { "area": "boot", "shape": "box",      "size": [10, 14, 8],  "color": [0.88, 0.88, 0.84], "max": 6,  "layers": 2, "models": ["supply_med"] }
  },
  "order": ["fuel", "scrap", "water", "food", "med"],
  "gap": 2,

@@ -335,6 +335,8 @@ private:
 	void ReportArt();
 	/** The asset art.json names for the slot, or null: then the caller builds the basic-shape stand-in. */
 	UObject* ArtAsset(const FString& Slot);
+	/** One of our own small things (data/props.json) that is on this machine: made at its real size, so never stretched. */
+	bool IsOwnProp(const FString& Slot);
 	UStaticMeshComponent* PlaceArtMesh(USceneComponent* Parent, const FString& Slot, const FVector& Loc, const FRotator& Rot, float TargetSize, bool bByHeight);
 	bool DressFigure(USceneComponent* Figure, const FString& Slot);
 	void ApplyArtSurface(UStaticMeshComponent* Comp, const FString& Slot, float Tiling);

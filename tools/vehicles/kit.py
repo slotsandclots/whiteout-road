@@ -128,6 +128,9 @@ def tube(path, r, m, bend=.05, n=10):
 
 
 # ---------------------------------------------------------------- panels
+ROUND_IN = False          # the first vehicles were fitted with edges rounded outwards by r. True: a panel keeps its outline (tools/props)
+
+
 def poly(pts, r=.03, holes=()):
     p = Polygon(pts)
     if r: p = p.buffer(-r).buffer(r, quad_segs=6); p = p.buffer(r, quad_segs=6).buffer(-r, quad_segs=6)
@@ -151,7 +154,7 @@ def panel(shape, surf, thick, m, r=.004, step=.08, back=True):
     if hasattr(shape, 'geoms'): return [panel(g, surf, thick, m, r, step, back) for g in shape.geoms if g.area > 1e-4][0]
     rings = []
     for q in [shape.exterior] + list(shape.interiors):
-        p = ring(q, step); hole = q is not shape.exterior
+        p = ring(q, step); hole = len(rings) > 0 or not ROUND_IN
         ar = .5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1])
         if (ar < 0) != hole: p = p[::-1]
         a, b = p - np.roll(p, 1, 0), np.roll(p, -1, 0) - p

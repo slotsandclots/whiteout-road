@@ -11,7 +11,14 @@
 
 void AWRDirector::ClearSupplies()
 {
-	for (USceneComponent* C : SupplyParts) { if (C && IsValid(C)) { C->DestroyComponent(); } }
+	for (USceneComponent* C : SupplyParts)
+	{
+		if (!C || !IsValid(C)) { continue; }
+		// a group does not take its children with it when it goes
+		TArray<USceneComponent*> Load; C->GetChildrenComponents(true, Load);
+		for (USceneComponent* L : Load) { if (L) { L->DestroyComponent(); } }
+		C->DestroyComponent();
+	}
 	SupplyParts.Reset();
 	SupplyKey.Reset();
 }
@@ -100,6 +107,9 @@ void AWRDirector::BuildSupplyArea(USceneComponent* Parent, const FWRJ& Areas)
 		const int32 N = FMath::Clamp(Game->GetRes(Kind), 0, Max);
 		const FLinearColor Col(K[TEXT("color")][0].N(), K[TEXT("color")][1].N(), K[TEXT("color")][2].N());
 		const bool bRound = K[TEXT("shape")].S() == TEXT("cylinder");
+		// real cans, bottles and boxes where they are on this machine; several kinds of tin take turns
+		TArray<FString> Models;
+		for (const FWRJ& M : K[TEXT("models")].Arr) { if (IsOwnProp(M.S())) { Models.Add(M.S()); } }
 		const float Width = Cols * SY + (Cols - 1) * Gap;
 		for (int32 i = 0; i < N; ++i)
 		{
@@ -109,6 +119,16 @@ void AWRDirector::BuildSupplyArea(USceneComponent* Parent, const FWRJ& Areas)
 			const FVector At(X0 + Row * (SX + Gap) + SX * 0.5f, -Width * 0.5f + Col_ * (SY + Gap) + SY * 0.5f, AreaZ + Layer * SZ + SZ * 0.5f);
 			// a little colour from one to the next, so that a row reads as separate things; never random, so nothing moves between screens
 			const float Shade = 0.88f + 0.12f * (float)((i * 7) % 5) / 4.f;
+			if (Models.Num())
+			{
+				// the block car keeps its shapes: the two looks are never mixed
+				if (Parent == RealCar)
+				{
+					const float Turn = bRound ? (float)((i * 67) % 50) - 25.f : (float)((i * 37) % 7) - 3.f;
+					PlaceArtMesh(G, Models[(i * 5 + i / 3) % Models.Num()], At - FVector(0, 0, SZ * 0.5f), FRotator(0, Turn, 0), 0.f, false);
+					continue;
+				}
+			}
 			if (bRound) { AddShape(G, Cylinder, At, FRotator::ZeroRotator, FVector(SX, SY, SZ) / 100.0, Col * Shade); }
 			else { Box(G, At, FVector(SX, SY, SZ), Col * Shade); }
 		}

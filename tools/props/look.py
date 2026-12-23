@@ -28,6 +28,9 @@ def shoot(path, box_, cam, w, n, near=1.0, lens=75, aspect=9 / 16):
     lo, hi = box_; c = (lo + hi) / 2; r = (hi - lo).length / 2; az, el = [math.radians(a) for a in cam]; d = r * near * lens / (18 * aspect) * 1.03
     v = Vector((-math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))); cd = bpy.data.cameras.new('c'); cd.lens = lens; cd.clip_start = .1; cd.clip_end = 1e5; o = bpy.data.objects.new('c', cd); bpy.context.collection.objects.link(o)
     o.location = c + v * d; o.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler(); cd.dof.use_dof = True; cd.dof.focus_distance = d - r * .35; cd.dof.aperture_fstop = max(.08, 30 / d); cd.dof.aperture_fstop = 900 / d if d > 30 else 30
+    P = [Vector((x, y, z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]; Q = o.rotation_euler.to_matrix().inverted(); hw = 18 / lens; hh = hw * aspect
+    for _ in range(6):          # just far enough to see all of it
+        q = [Q @ (p - o.location) for p in P]; k = max(max(abs(p.x) / (-p.z * hw), abs(p.y) / (-p.z * hh)) for p in q); mx = [(max(p[i] / -p.z for p in q) + min(p[i] / -p.z for p in q)) / 2 for i in (0, 1)]; o.location += Q.inverted() @ Vector((mx[0] * d, mx[1] * d, 0)); d *= k * 1.14 * near; o.location = o.location + v * (d - d / (k * 1.14 * near))
     side = Vector((-v.y, v.x, 0)).normalized(); s = r / 10 * DIM * DIM
     light('key', c + side * r * 3.0 + v * r * 1.2 + Vector((0, 0, r * 2.6)), c, r * .9, 20000 * s * s, (1, .74, .46)); light('rim', c - side * r * 3 - v * r * 2.2 + Vector((0, 0, r * 2.6)), c, r * 1.4, 17000 * s * s, (.50, .68, 1)); light('fill', c + v * r * 5 - side * r * 2, c, r * 4, 13000 * s * s, (.62, .74, 1))
     sc = bpy.context.scene; sc.camera = o; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = n; sc.cycles.use_denoising = True; sc.cycles.use_adaptive_sampling = True; sc.cycles.max_bounces = 8; sc.cycles.transmission_bounces = 8; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.render.resolution_x = w; sc.render.resolution_y = int(w * aspect); sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92; sc.render.filepath = path
@@ -44,7 +47,7 @@ def baked(m, name):
 if __name__ == '__main__':
     A = sys.argv[1:]; opt = lambda k, d: float(A[A.index(k) + 1]) if k in A else d; bk = '--baked' in A; names = [a if a.startswith('SM_') else 'SM_' + a for a in A if (a if a.startswith('SM_') else 'SM_' + a) in PROPS]
     for name in names:
-        fn, size, cam, gr, fit, tag = PROPS[name]; DIM = .68 if gr == 'snow' else 1
+        fn, size, cam, gr, fit, tag = PROPS[name]; DIM = .85 if gr == 'snow' else 1
         if bk: bpy.ops.wm.open_mainfile(filepath=WORK + name + '_baked.blend'); o = bpy.data.objects[name]
         else: o = build(name)
         co = np.array([v.co for v in o.data.vertices]); lo, hi = Vector(co.min(0)), Vector(co.max(0)); print(name, tris(o), 'tris', [round(x, 1) for x in lo], [round(x, 1) for x in hi], flush=True); ground(gr, max(hi - lo))
@@ -53,4 +56,4 @@ if __name__ == '__main__':
             else:
                 if m.name.startswith('M_'): m.name = m.name[2:]
                 if m.name in LIT or m.name.startswith(('tabletop', 'snowground')) or not bk: nodes(m)
-        shoot('%s%s%s.jpg' % (WORK, name, '_baked' if bk else ''), (lo, hi), (opt('--az', cam[0]), opt('--el', cam[1])), int(opt('--w', 1000)), int(opt('--n', 48)), opt('--near', 1) * fit)
+        shoot('%s%s%s.jpg' % (WORK, name, '_baked' if bk else ''), (lo, hi), (opt('--az', cam[0]), opt('--el', cam[1])), int(opt('--w', 1000)), int(opt('--n', 48)), opt('--near', 1))

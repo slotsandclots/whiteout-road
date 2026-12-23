@@ -27,6 +27,22 @@ void AWRDirector::LoadArt()
 		const FWRJ& G = Json[Group];
 		for (int32 i = 0; i < G.Keys.Num(); ++i) { ArtPaths.Add(G.Keys[i], G.Vals[i].S().TrimStartAndEnd()); }
 	}
+	// our own small things (data/props.json, made by tools/props) fill the slots that art.json leaves empty
+	FWRJ Own;
+	if (!FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("props.json")), Own)) { return; }
+	const FWRJ& Slots = Own[TEXT("slots")];
+	for (int32 i = 0; i < Slots.Keys.Num(); ++i)
+	{
+		const FString* Was = ArtPaths.Find(Slots.Keys[i]);
+		if (!Was || Was->IsEmpty()) { ArtPaths.Add(Slots.Keys[i], Slots.Vals[i].S()); }
+	}
+}
+
+bool AWRDirector::IsOwnProp(const FString& Slot)
+{
+	if (!Cast<UStaticMesh>(ArtAsset(Slot))) { return false; }
+	const FString* Path = ArtPaths.Find(Slot);
+	return Path && Path->StartsWith(TEXT("/Game/Props/"));
 }
 
 UObject* AWRDirector::ArtAsset(const FString& Slot)
