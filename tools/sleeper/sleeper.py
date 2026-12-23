@@ -6,7 +6,7 @@ Body      back, shoulders, two arms raised to its face, six that go down into th
 Head      a bowed hood, hollow in front. `glow` is the one light far inside it
 Finger_*  nine fingers of the hands over its face, each its own mesh that turns at its root (PIVOT), so that they can part
 Arm       the arm across the ice, on its own origin: the wrist at 0, fingers towards +X, ice at 0
-Eye, LidTop, LidLow   the eye under the harbor ice, 60 m wide, looking up; the ice is at 0
+Eye, LidTop, LidLow, Socket   the eye under the harbor ice, 80 m from corner to corner, looking up; the ice is at 0. The lids turn about X at their origin
 """
 import os, sys, json
 import numpy as np, numba as nb
@@ -110,30 +110,37 @@ def arm(lo, h, G, P, R, L, n0):
 
 
 # ---- the eye under the ice
-def disc(R, n, z):
-    """a round skin over the hole, rings by spokes, z(x, y)"""
-    V = [(0, 0, z(0, 0))]; F = []; m = n * 3
-    for i in range(1, n + 1):
-        for j in range(m): a = 2 * np.pi * j / m; r = R * i / n; x, y = r * np.cos(a), r * np.sin(a); V.append((x, y, z(x, y)))
-    for j in range(m): F.append((0, 1 + j, 1 + (j + 1) % m))
-    for i in range(n - 1):
-        for j in range(m): a, b = 1 + i * m + j, 1 + i * m + (j + 1) % m; F += [(a, a + m, b + m), (a, b + m, b)]
-    return np.array(V), np.array(F)
+EC, ER = A3(0, 0, -50), 40.        # middle and size of the ball. The lids slide over it, turning about the X axis through its middle
 
 
-def eye():
-    ball = disc(33, 90, lambda x, y: -8.5 - (x * x + y * y) / 74 + .10 * float(fbm(x / 3., y / 3., 0., 3)))
-    lids = []
-    for s in (1, -1):          # each reaches over the middle; opening, it turns about the X axis at its rim (y = s * 33)
-        V, F = [], []; nx, ny = 120, 44
-        for i in range(nx + 1):
-            for j in range(ny + 1):
-                x = -47 + 94 * i / nx; v = j / ny; edge = -s * (1.4 + 1.1 * float(noise(x / 9., 3., 0.))) if s > 0 else -s * -1.2 + .9 * float(noise(x / 9., 3., 0.)); far = s * (46 * np.sqrt(max(.02, 1 - (x / 50) ** 2))); y = edge + (far - edge) * v
-                rr = x * x + y * y; z = -6.4 - rr / 80 + 2.6 * np.exp(-(v / .07) ** 2) + .55 * np.sin(v * 46 + 2.2 * float(noise(x / 11., v * 3, s))) * (1 - v) + 1.1 * float(fbm(x / 6., y / 6., 2., 4)); V.append((x, y, z))
-        for i in range(nx):
-            for j in range(ny): a = i * (ny + 1) + j; q = (a, a + ny + 1, a + ny + 2, a + 1); q = q if s > 0 else q[::-1]; F += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
-        lids.append((np.array(V), np.array(F)))
-    return ball, lids[0], lids[1]
+def sheet(nx, ny, f):
+    V = np.array([f(i / nx, j / ny) for i in range(nx + 1) for j in range(ny + 1)]); I = np.arange((nx + 1) * (ny + 1)).reshape(nx + 1, ny + 1); a, b, c, d = (x.ravel() for x in (I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:])); return V, np.vstack([np.c_[a, b, c], np.c_[a, c, d]])
+
+
+def ball(u, v): a, b = (u - .5) * 3.0, (v - .5) * 3.0; r = ER + .12 * float(fbm(u * 26, v * 26, 0., 3)); return EC + r * A3(np.sin(a), np.cos(a) * np.sin(b), np.cos(a) * np.cos(b))
+
+
+def lid(s):
+    def f(u, v):
+        a = (u - .5) * 3.1; b = s * (-.022 + (.012 * s + .02 * float(noise(a * 6, 3., 0.))) + 1.75 * v ** 1.15); q = a * 7; fold = np.sin(v * 58 + 3 * float(noise(q, v * 4, s))) * (.25 + .75 * np.exp(-((v - .30) / .25) ** 2))
+        r = ER + 1.5 + 1.7 * np.exp(-(v / .035) ** 2) + .62 * fold + 1.5 * float(fbm(q * 1.3, v * 9, 2., 5)); return EC + r * A3(np.sin(a), np.cos(a) * np.sin(b), np.cos(a) * np.cos(b))
+    V, F = sheet(260, 130, f); return V, F if s > 0 else F[:, ::-1]
+
+
+@nb.njit(cache=True)
+def _socket(x, y):
+    a = np.arctan2(y, x); r = np.sqrt((x / 1.08) ** 2 + (y / .92) ** 2); t = r - 33; w = 3 * noise(x / 24, y / 24, 1.)
+    z = -30 + 17 * np.exp(-((t - 14) / 11) ** 2) - .0021 * max(0., t - 10) ** 2 + 1.5 * np.sin((t + w) * .62) * np.exp(-t / 34) + (3 + .10 * min(110., t)) * (crag(x / 44, y / 30, 0., 6) - .45) + 1.6 * np.sin(a * 26 + 3 * noise(x / 9, y / 9, 5.)) * np.exp(-(t / 13) ** 2)
+    return z
+
+
+def socket(u, v):
+    a = u * 2 * np.pi; r = 31 + 150 * v ** 1.7; x, y = 1.08 * r * np.cos(a), .92 * r * np.sin(a); return x, y, float(_socket(x, y))
+
+
+def eye(): V, F = sheet(520, 190, socket); return sheet(160, 160, ball), lid(1), lid(-1), (V, F[:, ::-1])
+LIDS = {'LidTop': 1, 'LidLow': -1}
+def lidturn(n, k): return -LIDS[n] * (25 if n == 'LidTop' else 50) * k        # degrees about X, eye open by k
 
 
 # ---- standing, sleeping, sinking: what a scene moves. Everything but the arm and the eye hangs on Root, which turns about the sea line
@@ -156,7 +163,7 @@ def shape(n):
     i = int(n[-1]) - 1; _, s, L, r = fingers()[i]; P, R = knuckles(L, r, (1, 2, 3)); return biggest(*mesh(finger, P.min(0) - 45, P.max(0) + 45, 1.3, (P, R, lengths(P), 7. + i)))
 
 
-EYE = ('Eye', 'LidTop', 'LidLow'); NAMES = ['Body', 'Head'] + list(PIVOT) + ['Arm', *EYE]
+EYE = ('Eye', 'LidTop', 'LidLow', 'Socket'); NAMES = ['Body', 'Head'] + list(PIVOT) + ['Arm', *EYE]
 
 
 def build(names):
@@ -167,7 +174,7 @@ def build(names):
         f = WORK + n + '.npz'
         if n in names or not os.path.exists(f): V, F = shape(n); np.savez(f, V=V, F=F)
         if '--shapes' in names: continue
-        q = np.load(f); V, F = q['V'], q['F']; at = PIVOT.get(n, (0, 0, 0)); me = bpy.data.meshes.new(n); V = V - np.array(at); k = len(F)
+        q = np.load(f); V, F = q['V'], q['F']; at = PIVOT.get(n, tuple(EC) if n in ('Eye', *LIDS) else (0, 0, 0)); me = bpy.data.meshes.new(n); V = V - np.array(at); k = len(F)
         me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype(np.float32).ravel()); me.loops.add(k * 3); me.loops.foreach_set('vertex_index', F.astype(np.int32).ravel()); me.polygons.add(k); me.polygons.foreach_set('loop_start', np.arange(k) * 3)
         me.update(calc_edges=True); me.validate(); me.shade_smooth(); o = bpy.data.objects.new(n, me); o.location = at; bpy.context.collection.objects.link(o); print(n, len(V), k, V.min(0).round(), V.max(0).round(), flush=True)
     if '--shapes' not in names: bpy.ops.wm.save_as_mainfile(filepath=WORK + 'sleeper.blend', compress=False)

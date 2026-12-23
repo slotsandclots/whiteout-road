@@ -4,7 +4,7 @@ Blender draws light and surfaces; the haze and the low cloud are laid over after
 import sys, math, os
 import bpy, numpy as np, numba as nb
 from mathutils import Matrix, Vector, Euler
-from sleeper import WORK, POSE, PIVOT, LIGHT, part
+from sleeper import WORK, POSE, PIVOT, LIGHT, LIDS, NAMES, EYE, part, lidturn
 from field import noise, fbm
 import skin
 D = bpy.data; R = math.radians
@@ -118,11 +118,13 @@ def haze(C, P, E, W, sun, near, low, bank, top, seed, out):
             out[i, j] = S + T * mix
 
 
-def finish(name, cam, sun, near=1.6e-4, low=240., bank=2.6e-3, top=430., seed=2., expose=1.25, snow=0):
+def finish(name, cam, sun, near=1.6e-4, low=240., bank=2.6e-3, top=430., seed=2., expose=1.25, snow=0, water=False):
     from PIL import Image
     from scipy.ndimage import gaussian_filter
     C, P = read(name); h, w = C.shape[:2]; f = cam.data.lens / cam.data.sensor_width * w; M = np.array(cam.matrix_world)[:3, :3]; u, v = np.meshgrid((np.arange(w) + .5 - w / 2) / f, -(np.arange(h) + .5 - h / 2) / f); W = np.stack([u, v, -np.ones_like(u)], -1); W /= np.linalg.norm(W, axis=-1, keepdims=True); W = W @ M.T
     O = np.zeros((h, w, 3)); haze(C.astype(np.float64), P.astype(np.float64), np.array(cam.location, float), W, sun.astype(float), near, low, bank, top, seed, O); O = O.astype(np.float32) * expose
+    if water:        # under the ice: red goes first, then everything
+        d = np.where(C[..., 3] > .5, np.linalg.norm(P - np.array(cam.location), axis=-1), 1e4)[..., None]; up = np.clip(W[..., 2:] + .35, 0, 1); O = np.nan_to_num(C[..., :3]) * np.exp(-d / np.array([26., 62., 70.])) * 4.2 + np.array([.012, .050, .060]) * (.25 + 1.6 * up) * (1 - np.exp(-d / 95)); O = O.astype(np.float32)
     g = np.clip(O - .8, 0, 4); O += .5 * np.stack([gaussian_filter(g[..., k], w / 90) for k in range(3)], -1)
     if snow:
         rng = np.random.default_rng(1); L = np.zeros((h, w), np.float32)
@@ -135,13 +137,24 @@ def main():
     a = [x for x in sys.argv[1:] if x[0] != '-']; view = a[0]; pose = a[1] if len(a) > 1 else 'awake'; small = '--small' in sys.argv; size = (800, 450) if small else (1600, 900); spp = 24 if small else 64; name = view + '-' + pose
     bpy.ops.wm.open_mainfile(filepath=WORK + 'sleeper.blend'); skin.dress(clay=view in ('clay', 'turn')); kw = {}
     if view in ('clay', 'turn'):
-        drop('Arm', 'Eye', 'LidTop', 'LidLow'); stand(pose, 2300, 55 if view == 'turn' else 0); sun = light(-60, 35, 4.); cam = shoot(name, (0, 0, 300), (0, 2300, 500), 40, size, spp); kw = dict(near=1e-6, bank=0.)
-    elif view == 'face': drop('Arm', 'Eye', 'LidTop', 'LidLow'); stand(dict(POSE[pose], down=0, lean=0), 1300, 14); sun = light(-50, 12, 3.); cam = shoot(name, (0, 0, 640), (0, 1300, 825), 72, size, spp); kw = dict(near=6e-5, bank=0.)
+        drop('Arm', 'Eye', 'LidTop', 'LidLow', 'Socket'); stand(pose, 2300, 55 if view == 'turn' else 0); sun = light(-60, 35, 4.); cam = shoot(name, (0, 0, 300), (0, 2300, 500), 40, size, spp); kw = dict(near=1e-6, bank=0.)
+    elif view == 'face': drop('Arm', 'Eye', 'LidTop', 'LidLow', 'Socket'); stand(dict(POSE[pose], down=0, lean=0), 1300, 14); sun = light(-50, 12, 3.); cam = shoot(name, (0, 0, 640), (0, 1300, 825), 72, size, spp); kw = dict(near=6e-5, bank=0.)
     elif view == 'ferry':
-        drop('Eye', 'LidTop', 'LidLow'); stand(pose, 2250, 12, 60); o = D.objects['Arm']; o.matrix_world = Matrix.Translation((-430, 1150, 0)) @ Euler((0, 0, R(-32))).to_matrix().to_4x4(); ground(170); crowd(1100, 260, 900, 700); rail(); sun = light(); cam = shoot(name, (0, 0, DECK + 1.75), (20, 1000, 165), 25, size, spp)
+        drop('Eye', 'LidTop', 'LidLow', 'Socket'); stand(pose, 2250, 12, 60); o = D.objects['Arm']; o.matrix_world = Matrix.Translation((-430, 1150, 0)) @ Euler((0, 0, R(-32))).to_matrix().to_4x4(); ground(170); crowd(1100, 260, 900, 700); rail(); sun = light(); cam = shoot(name, (0, 0, DECK + 1.75), (20, 1000, 165), 25, size, spp)
     elif view == 'ice':
-        drop('Eye', 'LidTop', 'LidLow'); stand(pose, 1900, -8, -40); o = D.objects['Arm']; o.matrix_world = Matrix.Translation((330, 640, 0)) @ Euler((0, 0, R(205))).to_matrix().to_4x4(); ground(); crowd(420, 7, 420, 330, clear=.05); sun = light(-30); cam = shoot(name, (0, 0, 1.7), (-20, 500, 160), 24, size, spp); kw = dict(near=2.2e-4)
-    if view != 'eye': finish(name, cam, sun, **kw)
+        drop('Eye', 'LidTop', 'LidLow', 'Socket'); stand(pose, 1900, -8, -40); o = D.objects['Arm']; o.matrix_world = Matrix.Translation((330, 640, 0)) @ Euler((0, 0, R(205))).to_matrix().to_4x4(); ground(); crowd(420, 7, 420, 330, clear=.05); sun = light(-30); cam = shoot(name, (0, 0, 1.7), (-20, 500, 160), 24, size, spp); kw = dict(near=2.2e-4)
+    elif view == 'arm':
+        drop(*[n for n in NAMES if n != 'Arm']); D.objects['Arm'].matrix_world = Matrix.Translation((30, 430, 0)) @ Euler((0, 0, R(-118))).to_matrix().to_4x4(); ground(); crowd(130, 9, 330, 300, clear=.08); sun = light(-42, 4); cam = shoot(name, (0, 0, 1.75), (10, 300, 48), 24, size, spp); kw = dict(near=7e-4, low=120., bank=0.)
+    elif view == 'storm':
+        drop('Arm', *EYE); stand(pose, 1500, 10); sun = light(150, 30, .05, .35); cam = shoot(name, (0, 0, 2), (0, 1500, 420), 28, size, spp); kw = dict(near=1.05e-3, low=900., bank=1.2e-3, top=600., snow=1, expose=.55)
+    elif view in ('eye', 'under'):        # the pose is how far it is open
+        k = float(a[1]) if len(a) > 1 else 1.; name = '%s-%d' % (view, k * 100); drop(*[n for n in NAMES if n not in EYE])
+        for n in LIDS: D.objects[n].rotation_euler.x = R(lidturn(n, k))
+        D.objects['Eye'].rotation_euler.x = R(27)        # it looks at us
+        if view == 'eye':
+            g = 2500; lay('Ice', [(-g, -g, 0), (g, -g, 0), (g, g, 0), (-g, g, 0)], [(0, 1, 2, 3)], skin.clearice()); lay('Deep', [(-4000, -4000, -95), (4000, -4000, -95), (4000, 4000, -95), (-4000, 4000, -95)], [(0, 1, 2, 3)], skin.cloth((.004, .008, .010))); crowd(46, -46, 60, 150, 5, z=0.); sun = light(-50, 7, 1.6, 1.0); cam = shoot(name, (-20, -80, 46), (0, -14, -8), 32, size, spp); kw = dict(near=4e-4, low=90., bank=0.)
+        else: sun = light(-20, 78, .5, .10); D.objects['sun'].data.color = (.45, .8, .9); cam = shoot(name, (-26, -70, 18), (2, 0, -22), 25, size, spp); kw = dict(water=True)
+    finish(name, cam, sun, **kw)
 
 
 if __name__ == '__main__': main()
