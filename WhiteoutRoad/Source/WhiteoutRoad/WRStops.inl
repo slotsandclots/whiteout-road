@@ -692,7 +692,7 @@ void AWRDirector::StopIntro(FWRSequence& S, const FString& EventId)
 		// a palm against the glass, from in there. It stays
 		N.Small(SeqNamed.FindRef(TEXT("palm")).Get(), 6.2f, true);
 		N.Still(4.6f, N.Here(170, -46, 140), N.Here(0, 14, SeqNamed.FindRef(TEXT("pane"))->GetComponentLocation().Z - N.O.Z), 40.f);
-		N.Sound(6.2f, TEXT("palm"), 0.6f);
+		N.Sound(6.2f, TEXT("knock"), 0.6f);
 		N.Keep(8.4f, N.Here(470, -30, 154), N.Here(0, 26, 118), 48.f);
 	}
 	else if (EventId == TEXT("s_honesty"))

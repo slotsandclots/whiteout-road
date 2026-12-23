@@ -102,6 +102,7 @@ void UWRGame::DebugReady()
 {
 	const bool bOpening = Day <= 0 || !Car;
 	Over.Reset(); NextEvent.Reset(); RecentDead.Reset(); ForcedBad.Reset(); bStayed = false; MutinyDay = 0;
+	Ahead.Reset(); bPassed = bLooked = bAlarm = false; Side = FWRJ();
 	for (const TCHAR* F : { TEXT("oneShort"), TEXT("leftAtGate"), TEXT("askedThem") }) { Flags.Remove(F); }
 	Day = FMath::Clamp(DebugWantDay > 0 ? DebugWantDay : Day, 1, D->Config[TEXT("days")].I());
 	DebugWantDay = 0;
@@ -144,7 +145,7 @@ void UWRGame::DebugStand(const FString& Type)
 		if (N[TEXT("day")].I() == Day) { Any = &N; break; }
 		if (!Any || ((*Any)[TEXT("day")].I() < Day && N[TEXT("day")].I() > Day)) { Any = &N; }
 	}
-	if (!Any) { return; }
+	if (!Any) { if (!Type.IsEmpty()) { DebugStand(FString()); } return; } // no such stop on this map at all: any stop, or there would be nothing to choose
 	// no such stop on this day: then it is the day of that stop, or the road would end a day early
 	if ((*Any)[TEXT("day")].I() > 0) { Day = (*Any)[TEXT("day")].I(); }
 	Node = (*Any)[TEXT("id")].S();
@@ -212,6 +213,9 @@ void UWRGame::DebugMeet(const FWRJ& E)
 			Behind.Remove(V.S());
 			if (OneOver == V.S()) { OneOver.Reset(); OverWhere.Reset(); }
 			if (LeftOver == V.S()) { LeftOver.Reset(); }
+			// nothing may still name somebody who is about to be taken out of the run
+			const FString Old = GuestId();
+			MetBehind.Reset(); Heard.Reset(); Doubted.Remove(Old); Guards.Remove(Old); Doubted.Remove(V.S()); Guards.Remove(V.S());
 			if (GuestId() != V.S()) { DebugLeave(GuestId()); Behind.Remove(GuestId()); People.Remove(GuestId()); }
 			SetGuest(G);
 			People.Add(V.S(), NewPerson(V.S(), Guest[TEXT("short")].S(), Guest[TEXT("name")].S(), Guest[TEXT("skill")].S(), Guest[TEXT("flaw")].S()));
@@ -262,7 +266,7 @@ bool UWRGame::DebugEvent(const FString& Id)
 	if ((*E)[TEXT("meets")].S() == TEXT("guest") && (*E)[TEXT("if")][TEXT("guest")].S() != GuestId()) { return false; } // one of this opening's own people
 	const FString& Deck = (*E)[TEXT("deck")].S();
 	const FWRJ& Types = (*E)[TEXT("if")][TEXT("nodeType")];
-	const FThen ToStop = [this]() { if (!Over.IsEmpty()) { EndFail(); } else { Stop(); } };
+	const FThen ToStop = [this]() { if (!Over.IsEmpty()) { EndFail(); } else { Approach(); } };
 	const FThen ToHarbour = [this]() { if (!Over.IsEmpty()) { EndFail(); } else { EndArrival(); } };
 
 	if (Deck == TEXT("road"))
@@ -291,7 +295,7 @@ bool UWRGame::DebugEvent(const FString& Id)
 		DebugCamp();
 		if ((*E)[TEXT("if")][TEXT("camp")].Includes(Wanted)) { Camp = Wanted; }
 		if ((*E)[TEXT("if")][TEXT("asleepBeside")].Truthy() && Guards.Num() > 1) { for (int32 i = 1; i < Guards.Num(); ++i) { P(Guards[i]).bAwake = false; } Guards.SetNum(1); Watch = 1; }
-		RunEvent(E, FWRCtx(), [this]() { if (!Over.IsEmpty()) { EndFail(); return; } Day += 1; Dawn(); }, TArray<FString>());
+		RunEvent(E, FWRCtx(), [this]() { EndNight(); }, TArray<FString>());
 	}
 	else if (Id == TEXT("x_aside"))
 	{
@@ -391,7 +395,7 @@ bool UWRGame::DebugGo(const FString& Where)
 	if (Kind == TEXT("morning")) { DebugStandBefore(); Morning(TArray<FString>()); }
 	else if (Kind == TEXT("rations")) { DebugStandBefore(); Phase = TEXT("morning"); Rations(TArray<FString>()); }
 	else if (Kind == TEXT("road")) { DebugStandBefore(); Road(TArray<FString>()); }
-	else if (Kind == TEXT("stop")) { DebugStand(Id); Stop(); }
+	else if (Kind == TEXT("stop")) { DebugStand(Id); Approach(); }
 	else if (Kind == TEXT("beforedark")) { DebugStand(FString()); Phase = TEXT("stop"); SideN = 0; BeforeDark(); }
 	else if (Kind == TEXT("scavenge"))
 	{

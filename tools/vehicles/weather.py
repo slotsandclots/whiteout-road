@@ -51,7 +51,7 @@ TABLE = {
     'woodraw':    ((.21, .13, .065), .85, 0, 0, 0, 0, .3, 1.2),
     'salt':       ((.19, .135, .085), .95, 0, 0, 0, 0, 0, 2.5),
 }
-LIT = {'reverse': (.75, .75, .72), 'lens': (1, .86, .62), 'amber': (1, .36, .02), 'lampred': (.8, .012, .008)}
+LIT = {'reverse': (.75, .75, .72), 'lens': (1, .86, .62), 'amber': (1, .36, .02), 'lampred': (.8, .012, .008), 'lamp': (.9, .035, .015)}
 
 
 SEAMS = ((2.25, .55), (2.085, .30), (3.03, .25), (1.30, .12))              # height of a seam that leaks rust, and how far it runs
@@ -60,11 +60,14 @@ SPRAY = ((4.9, 1.9, 1.75), (-.75, 2.4, 1.75), (6.3, .9, 1.1))               # wh
 
 WEAR = DIRT = 1        # how much chipping and dirt the paint has
 LOW = 2.6              # below this height salt gathers
+CHIP = None            # what shows where paint is worn off; rust if None
+SCRATCH = 0            # hairline scratches, 0 to 1
 
 
 def use(V):
     """a vehicle may say where its own seams and wheels are"""
-    global SEAMS, SPRAY, WEAR, DIRT, LOW
+    global SEAMS, SPRAY, WEAR, DIRT, LOW, CHIP, SCRATCH
+    CHIP, SCRATCH = getattr(V, 'CHIP', None), getattr(V, 'SCRATCH', 0)
     DIRT, LOW = getattr(V, 'DIRT', 1), getattr(V, 'LOW', 2.6)
     WEAR = getattr(V, 'WEAR', 1)
     SEAMS, SPRAY = getattr(V, 'SEAMS', SEAMS), getattr(V, 'SPRAY', SPRAY)
@@ -136,6 +139,10 @@ def nodes(m, out='look', paint=None, lit=0):
     if name == 'bladepaint' or name == 'bare':     # the snow keeps the face of the blade scoured
         sc = noise(9, 4, (1, .12, 5), 2); face = math('MULTIPLY', ramp(sn.outputs[0], .3, .7), ramp(math('ADD', math('MULTIPLY', sc, .8), math('SUBTRACT', .62, math('MULTIPLY', z, .55))), .62, .80))
         base = mix(math('MULTIPLY', face, .85), base, (.23, .22, .21))
+    if CHIP: rcol = mix(math('MULTIPLY', ramp(mid, .50, .66), min(1, rust)), CHIP, rcol)        # a small thing that was handled, not left in the rain
+    if SCRATCH and chip:
+        for st, o, w in (((.05, 1.3, .07), 11, .006), ((1, .05, .35), 17, .005), ((.06, .10, 1.5), 23, .005), ((.9, .30, .05), 29, .004)):
+            hair = math('SUBTRACT', 1, math('DIVIDE', math('ABSOLUTE', math('SUBTRACT', noise(6, 2, st, o), .5)), w), clamp=True); r1 = math('MAXIMUM', r1, math('MULTIPLY', hair, math('MULTIPLY', ramp(noise(3, 3, off=o + 2), .50, .62), SCRATCH * chip)), clamp=True)
     c = mix(r1, mix(r2, base, (.13, .05, .02)), rcol)
     # road salt and slush: heavy low down, thrown back from the wheels, dried in streaks
     salt = math('MULTIPLY', ramp(math('ADD', math('ADD', math('MULTIPLY', mid, .45), math('MULTIPLY', streak, .35)), math('MULTIPLY', low, .55)), .52, 1.0), dirt * .80, clamp=True)

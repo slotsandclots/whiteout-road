@@ -10,6 +10,9 @@ Order: `body.py`, `jacket_sim.py`, `jacket_build.py`, `hat.py`, `boots.py`, `pan
 
 Toby (`CHARACTER=toby`): `body.py`, `toby_face.py`, `toby_jacket.py`, `toby_pack.py` (after every rerun of the jacket: it presses the straps into it), `boots.py`, `pants_sim.py`, `pants_build.py`, then `toby.py full,q,rear` and `toby.py poses walk,sit,crouch,reach`, and `export.py outfit pack face`. His jacket needs no simulation, since down holds its own shape.
 
+The player (`CHARACTER=player`): `body.py`, `coat_sim.py`, `player_jacket.py`, `boots.py`, `pants_sim.py`, `pants_build.py`. Then `export.py outfit` (the player keeps the pack's face and hair) and `import_player.py` in Unreal. `standin_face.py` puts the pack's untouched head on for looking. Nothing the player wears may say who they are.
+
+- `night.py` shows a person 8 m away on snow in the dark, to judge a clothing colour. `bend.py` shows how far the sleeves bend when seated: 90 degrees at the elbow is fine for everyone.
 - Clothes are draped with cloth simulation over the dressed body with the arms down, then turned back to the A-pose. That is what keeps them from looking moulded.
 - `face_sculpt.py` moves the pack's face by position only. The points, UVs and bone weights stay, so the face still talks and uses the pack's skin.
 - Moustache, brows and hair are thin strips in the face mesh (`M_Walt_Hair`).

@@ -114,6 +114,33 @@
      ]
     },
     {
+     "name": "Hours until the harbor freezes",
+     "note": "Every road, stop and night takes hours. Too late at the harbor is an ending of its own.",
+     "knobs": [
+      {"label": "Count the hours", "path": "config/clock/on", "switch": true, "hint": "Off: the game as it was, with no hurry."},
+      {"label": "Hours at the start", "path": "config/clock/hours", "min": 40, "max": 120, "step": 1, "hint": "Counts from the next run. More hours, less hurry."},
+      {"label": "Hours for a road, plus one for each gas", "path": "config/clock/drive", "min": 0, "max": 8, "step": 1},
+      {"label": "Hours for the last leg", "path": "config/clock/last", "min": 0, "max": 8, "step": 1},
+      {"label": "More in a storm", "path": "config/clock/weather/storm", "min": 0, "max": 6, "step": 1},
+      {"label": "More in a whiteout", "path": "config/clock/weather/whiteout", "min": 0, "max": 6, "step": 1},
+      {"label": "Hours for stopping to look", "path": "config/clock/look", "min": 0, "max": 6, "step": 1},
+      {"label": "Hours for going in", "path": "config/clock/inside", "min": 0, "max": 8, "step": 1},
+      {"label": "Hours for a second stop", "path": "config/clock/side", "min": 0, "max": 8, "step": 1},
+      {"label": "Hours for a night", "path": "config/clock/night", "min": 4, "max": 16, "step": 1},
+      {"label": "Hours an alarm saves", "path": "config/clock/alarm", "min": 0, "max": 8, "step": 1, "hint": "Everybody is worn out the next day."},
+      {"label": "Morale an alarm costs", "path": "config/clock/alarmMorale", "min": 0, "max": 4, "step": 1},
+      {"label": "Hours saved by driving flat out", "path": "config/clock/push/hours", "min": 0, "max": 8, "step": 1, "hint": "Only offered on the last leg, when you are too late."},
+      {"label": "Damage from driving flat out", "path": "config/clock/push/car", "min": 0, "max": 3, "step": 1}
+     ]
+    },
+    {
+     "name": "Stops you can't make out",
+     "note": "A stop is first a shape or a light by the road. You stop, or drive on and sleep in the car.",
+     "knobs": [
+      {"label": "Hide what is ahead", "path": "config/unknown/on", "switch": true, "hint": "Off: places have their names on the map, and the car always stops."}
+     ]
+    },
+    {
      "name": "Second stop before dark",
      "note": "Offered after the day's stop, unless you came back late.",
      "knobs": [
@@ -194,14 +221,9 @@
       {"label": "Brightness", "path": "look.brightness", "min": -2, "max": 3, "step": 0.1, "default": 0, "hint": "In stops of the camera: 1 is twice as bright."},
       {"label": "Moonlight", "path": "look.moon", "min": 0, "max": 4, "step": 0.05},
       {"label": "Light on faces", "path": "look.fill", "min": 0, "max": 4, "step": 0.05, "hint": "The soft light that is only on people and cars."},
+      {"label": "Light on whoever speaks", "path": "look.face", "min": 0, "max": 6, "step": 0.1, "default": 1, "hint": "Only in close-ups, so that nobody is a black shape. 0 turns it off."},
       {"label": "Fires", "path": "look.fire", "min": 0, "max": 4, "step": 0.05},
-      {"label": "Car lamps", "path": "look.lamps", "min": 0, "max": 4, "step": 0.05},
-      {"label": "Fog", "path": "look.fog", "min": 0, "max": 4, "step": 0.05},
-      {"label": "Blizzard outdoors", "path": "look.storm", "min": 0, "max": 2.5, "step": 0.05, "hint": "How thick the air is outside, 1 is normal. Rooms are left alone."},
-      {"label": "Snow in the air", "path": "look.snow", "min": 0, "max": 3, "step": 0.05, "hint": "In a whiteout the air is full already: only less can be seen there."},
-      {"label": "Pale haze outdoors", "path": "look.haze", "min": 0, "max": 4, "step": 0.05, "hint": "How pale the thick air is at night, 1 is normal."},
-      {"label": "Big flakes near the lens", "path": "look.flakes", "min": 0, "max": 3, "step": 0.05},
-      {"label": "Wind on the snow", "path": "look.blow", "min": 0, "max": 3, "step": 0.05}
+      {"label": "Car lamps", "path": "look.lamps", "min": 0, "max": 4, "step": 0.05}
      ]
     },
     {
@@ -212,6 +234,37 @@
       {"label": "Film grain", "path": "look.grain", "min": 0, "max": 1, "step": 0.02, "default": 0.28},
       {"label": "Dark corners", "path": "look.vignette", "min": 0, "max": 1.5, "step": 0.05, "default": 0.6},
       {"label": "Glow around lights", "path": "look.bloom", "min": 0, "max": 5, "step": 0.1, "default": 1.5}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Weather",
+   "groups": [
+    {
+     "name": "Storm",
+     "note": "Outdoors only, 1 is the game as it is. How bad the weather is itself is on the page This run.",
+     "knobs": [
+      {"label": "Whole storm: thickness of the air", "path": "look.storm", "min": 0, "max": 2.5, "step": 0.05, "hint": "Fog and fog banks together, outside. Rooms are left alone."},
+      {"label": "Falling snow", "path": "look.snow", "min": 0, "max": 2, "step": 0.05, "hint": "How many flakes."},
+      {"label": "Big flakes near the lens", "path": "look.flakes", "min": 0, "max": 3, "step": 0.05},
+      {"label": "Wind", "path": "look.blow", "min": 0, "max": 3, "step": 0.05, "hint": "How fast snow and fog are carried along."},
+      {"label": "Gusts", "path": "look.gusts", "min": 0, "max": 2, "step": 0.05, "hint": "How much stronger the wind gets in a gust. 0 is an even wind."},
+      {"label": "Snow streaming over the ground", "path": "look.drift", "min": 0, "max": 3, "step": 0.05},
+      {"label": "Snow lying on people", "path": "look.settled", "min": 0, "max": 1.5, "step": 0.05, "default": 0.75, "hint": "It gathers while they stand outside and melts indoors."},
+      {"label": "Calm when something is wrong", "path": "look.calm", "min": 0, "max": 1, "step": 0.05, "hint": "How far the wind dies and the fog closes in, together with the sound. 0 is never."}
+     ]
+    },
+    {
+     "name": "Fog",
+     "note": "1 is the game as it is.",
+     "knobs": [
+      {"label": "All fog, rooms too", "path": "look.fog", "min": 0, "max": 4, "step": 0.05},
+      {"label": "Drifting banks of fog", "path": "look.banks", "min": 0, "max": 3, "step": 0.05, "hint": "Patches that come and go and hide the trees. 0 is an even fog."},
+      {"label": "How pale the air is", "path": "look.haze", "min": 0, "max": 4, "step": 0.05, "hint": "At night, outdoors. 0 is black air."},
+      {"label": "Pale air close by", "path": "look.near", "min": 0, "max": 3, "step": 0.05, "hint": "The same, only for the first 90 metres."},
+      {"label": "Beams of lamps", "path": "look.beams", "min": 0, "max": 4, "step": 0.05, "hint": "How much headlights and lamps show in the air."},
+      {"label": "New storm", "path": "look.newstorm", "min": 0, "max": 1, "step": 1, "switch": true, "hint": "No: the snow as it was before, to compare."}
      ]
     }
    ]
@@ -252,7 +305,8 @@
       {"label": "Heartbeat and sounds of the place", "path": "sound.extra", "min": 0, "max": 2, "step": 0.05},
       {"label": "Music", "path": "sound.music", "min": 0, "max": 2, "step": 0.05},
       {"label": "Footsteps, doors, shots", "path": "sound.sfx", "min": 0, "max": 2, "step": 0.05},
-      {"label": "Everything else while somebody speaks", "path": "sound.duck", "min": 0, "max": 1, "step": 0.05, "default": 0.3},
+      {"label": "Everything else while somebody speaks", "path": "sound.duck", "min": 0, "max": 1, "step": 0.05, "default": 0.55},
+      {"label": "Voices: how much of the place is on them", "path": "sound.place", "min": 0, "max": 2, "step": 0.1, "default": 1, "hint": "The car, the room or the open air. 0 is the bare recording."},
       {"label": "Windshield wipers", "path": "sound.wipers", "min": 0, "max": 1.5, "step": 0.05, "default": 0.3},
       {"label": "How long the music rests (seconds)", "path": "sound.rest", "min": 0, "max": 400, "step": 10, "default": 100, "hint": "On the road and at the fire. 0 is music all the time."},
       {"label": "Trees, boards and other single sounds: how often", "path": "sound.often", "min": 0, "max": 4, "step": 0.1, "default": 1, "hint": "0 is never, 2 is twice as often."}
@@ -278,6 +332,18 @@
       {"label": "Speed", "path": "pace.sequence", "min": 0.25, "max": 4, "step": 0.05, "hint": "A spoken line is never cut off: a fast scene waits for it."},
       {"label": "Play the intro of an opening", "path": "pace.intro", "switch": true, "default": 1},
       {"label": "Show the title cards (DAY 2, NIGHT)", "path": "pace.cards", "switch": true, "default": 1}
+     ]
+    },
+    {
+     "name": "People in the car",
+     "note": "How people talk, listen and ride along. What each of them is like is in cabin.json.",
+     "knobs": [
+      {"label": "How lively", "path": "cabin.life", "min": 0, "max": 1, "step": 0.05, "default": 1, "hint": "0: they only turn to look when an event tells them to. Everything below is part of it."},
+      {"label": "Turning to each other and to the windows", "path": "cabin.look", "min": 0, "max": 1.5, "step": 0.05, "default": 1},
+      {"label": "Hands while talking", "path": "cabin.hands", "min": 0, "max": 1.3, "step": 0.05, "default": 1},
+      {"label": "Small things in between (cold hands, the glass)", "path": "cabin.idle", "min": 0, "max": 3, "step": 0.1, "default": 1},
+      {"label": "The car rocks, and they with it", "path": "cabin.road", "min": 0, "max": 2, "step": 0.05, "default": 1},
+      {"label": "Close-ups from inside the car", "path": "cabin.inside", "switch": true, "default": 0, "hint": "Off until each car has been looked at from inside."}
      ]
     },
     {

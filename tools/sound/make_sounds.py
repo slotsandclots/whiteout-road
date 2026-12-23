@@ -1,4 +1,4 @@
-"""Whiteout Road: makes every storm, engine, step, crash and piece of music in the game. See README.md here.
+"""Whiteout Road: makes steps, small sounds, rooms and music. The storms, engines and crashes are recordings: recordings/cut.py. See README.md here.
     python tools/sound/make_sounds.py [name ...]      all of them, or only the named ones
 Writes WhiteoutRoad/Content/Audio/Sfx/<name>.wav and index.json (how loud, how wide). Needs numpy and scipy."""
 import json, multiprocessing, os, sys
@@ -16,31 +16,6 @@ def sound(name, level, wide=0.0, loop=False, rate=SR):
 
 
 # ------------------------------------------------------------------ weather
-def wind(sec, seed, body, gust, howl, hiss):
-    n = int(sec * SR); g = wander(n, seed, .55, .12, 1., 1.3); g2 = wander(n, seed + 1, 3.5, .6, 1.)
-    y = cnoise(n, seed + 2, band(45, body, -.35)) * (1 - gust + gust * g) * g2                                  # the weight of it
-    y += .55 * cnoise(n, seed + 3, band(220, body * 1.7, -.9)) * (gust * g ** 2.2 + .08) * g2                    # what tears past
-    y += hiss * cnoise(n, seed + 4, band(2400, 7000, -.8)) * g ** 4 * wander(n, seed + 5, 9, .2, 1.)             # dry snow in it
-    for k, (hz, vol) in enumerate(((310, 1.), (467, .7), (742, .35))):                                          # and it sings in the trees
-        y += howl * vol * whistle(n, seed + 10 + k, hz * (.82 + .34 * g), 26 + 14 * k) * g ** 1.8 * wander(n, seed + 20 + k, .5, 0, 1., 1.6)
-    return y
-
-@sound('wind1', -39, .9, True)
-def _(): return wind(26, 100, 240, .6, .22, .02)
-@sound('wind2', -33, .9, True)
-def _(): return wind(28, 200, 330, .8, .55, .05)
-@sound('wind3', -27, .9, True)
-def _(): return wind(30, 300, 420, .85, .85, .11)
-
-@sound('wind_car', -34, .7, True)
-def _():
-    """The storm from inside a car: the body takes the top off it, the door seal whistles, snow ticks on the glass."""
-    n = 27 * SR; g = wander(n, 41, .5, .2, 1., 1.4)
-    y = cnoise(n, 42, band(45, 190, -.2)) * (.35 + .65 * g) + .26 * cnoise(n, 43, band(260, 800, -.9)) * g ** 2
-    y += .34 * whistle(n, 44, 560 * (.86 + .2 * g), 75) * np.maximum(0, g - .4) * 1.7
-    y += .06 * unit(grains(27, 55, 1800, 6500, .001, .005, 45)) * g ** 1.5
-    return y
-
 @sound('air', -57, .9, True)
 def _():
     """No wind at all. What is left is snow swallowing everything."""
@@ -59,43 +34,12 @@ def engine(n, hz, seed, load, rough=.35):
     f = np.fft.rfftfreq(n, 1 / SR); pipe = 1 / np.sqrt(1 + (f / 420) ** 4) * (1 + 1.2 * np.exp(-((f - 118) / 22) ** 2) + .7 * np.exp(-((f - 245) / 40) ** 2))
     return unit(np.fft.irfft(np.fft.rfft(y) * pipe, n))
 
-@sound('idle', -36, .2, True)
-def _():
-    n = 11 * SR; y = engine(n, 24, 71, .25) + .22 * cnoise(n, 72, band(150, 900, -.5))
-    return y + .05 * unit(grains(11, 9, 1800, 3500, .004, .012, 73)) + .06 * csine(n, 1320) * wander(n, 74, 3, .3, 1.)
-
-@sound('drive', -31, .4, True)
-def _():
-    n = 21 * SR; y = .8 * engine(n, 53, 81, .6) * wander(n, 82, .3, .8, 1.)
-    y += .75 * cnoise(n, 83, band(60, 320, -.5)) * wander(n, 84, 1.2, .6, 1.)                                    # tyres on packed snow
-    y += .30 * unit(grains(21, 420, 500, 2600, .002, .009, 85)) * wander(n, 86, 2.5, .4, 1.)
-    y += .30 * cnoise(n, 87, band(350, 1700, -.6))                                                              # the heater
-    k = np.zeros(n)                                                                                             # something loose in the dash
-    for at in (3.1, 3.22, 9.7, 9.8, 9.96, 16.4): ring_add(k, modes(.12, [410, 933, 1710], [.05, .04, .03], [1, .6, .4], int(at * 10)), at)
-    return y + .35 * k
 
 def wipe(k):
     """One way of the wipers, 0.92 s from knock to knock. The game plays one when the blades turn round. Four, so that it is never the same twice running."""
     r = rng(910 + k); y = zeros(.95); L = int(r.uniform(.8, .88) * SR); u = np.arange(L) / L; add(y, modes(.08, [92 * r.uniform(.92, 1.08), 240, 515 * r.uniform(.9, 1.1)], [.06, .04, .02], [1, .5, .25], 91 + k), 0, .8)
     add(y, bp(r.normal(size=L), 300, r.uniform(1300, 2000)) * np.sin(np.pi * u) ** 1.5 * wander(L, 930 + k, 7, .5, 1.), .05, .32); add(y, whistle(L, 93 + k, 610 + 240 * u, 60) * np.sin(np.pi * u) ** 6, .05, .05 * (k % 2)); return fade(y, .001, .05)
 for _k in (1, 2, 3, 4): sound(f'wipe{_k}', .22, .1)(lambda k=_k: wipe(k))
-
-@sound('skid', .62, .3)
-def _():
-    """A bus that no longer goes where it is steered: locked wheels on snow, and the frame shaking."""
-    n = int(3.6 * SR); u = np.arange(n) / n; a = np.minimum(1, u * 6) * (.45 + .55 * u); y = cnoise(n, 105, band(90, 700, -.4)) * wander(n, 106, 9, .5, 1.) * a
-    y += .35 * whistle(n, 107, 330 - 90 * u + 25 * np.sin(TAU * 5 * u), 40) * u * wander(n, 108, 6, 0, 1.) + .5 * cnoise(n, 109, band(900, 4000, -.7)) * wander(n, 110, 14, .1, 1.) * a
-    r = rng(104); k = np.zeros(n)
-    for at in np.cumsum(r.uniform(.05, .3, 26)):
-        if at < 3.4: add(k, modes(.12, r.uniform([90, 300, 900], [160, 700, 2400]), [.08, .05, .03], [1.4, .8, .5], int(at * 999)), at, r.uniform(.4, 1) * (at / 3.4 + .3))
-    return fade(y + 1.1 * k, .15, .02)
-
-@sound('bus', -33, .5, True)
-def _():
-    n = 19 * SR; y = engine(n, 38, 95, .5, .2) * wander(n, 96, .25, .85, 1.) + .55 * cnoise(n, 97, band(70, 380, -.5)) * wander(n, 98, 1.5, .6, 1.)
-    y += .35 * cnoise(n, 99, band(300, 1300, -.7)); k = np.zeros(n); r = rng(94)
-    for at in np.cumsum(r.uniform(.35, 1.9, 14)): ring_add(k, modes(.1, r.uniform([300, 800, 1600], [520, 1300, 2700]), [.05, .04, .03], [1, .7, .5], int(at * 99)), at, r.uniform(.2, 1))
-    return y + .4 * k
 
 @sound('engines', .55, .3)
 def _():
@@ -116,32 +60,6 @@ def _():
 
 
 # ------------------------------------------------------------------ the wreck
-@sound('crash', .85, .3)
-def _():
-    """Something heavy hitting something hard. Also used quietly for bodies and falling things."""
-    y = zeros(1.9); n = int(.9 * SR); add(y, modes(1., [36, 52, 71, 118], [.6, .5, .35, .2], [1.4, 1.2, .8, .5], 121, .6), 0)
-    add(y, lp(rng(122).normal(size=n), 420) * env(n, .003, .3), 0, 2.1); add(y, bp(rng(123).normal(size=n), 500, 3200) * env(n, .003, .07), 0, .5)
-    add(y, grains(1.1, 90, 500, 3800, .002, .014, 124, lambda u: (1 - u) ** 2), .05, .55)
-    return fade(wet(drive(y, 1.8), 'forest', .14, .5), .0005, .4)
-
-def steel(sec, seed, base, count=26, long=.9):
-    r = rng(seed); f = base * np.cumprod(1 + r.uniform(.04, .16, count)); return modes(sec, f, long * r.uniform(.3, 1, count) * (base / f) ** .4, r.uniform(.3, 1, count) * (base / f) ** .5, seed)
-
-def shatter(sec, seed, count, crack=1.0, ring=(.04, .16)):
-    """A pane going to pieces. A struck piece has many notes that fit no scale and is dead within a tenth of a second, because it lies against
-    the next one: few clear notes that ring on make a bunch of keys of it. `count` is how many pieces fall, `crack` the pane itself."""
-    r = rng(seed); y = zeros(sec)
-    if crack > 0:
-        n = int(.05 * SR); add(y, hp(r.normal(size=n), 1100) * env(n, .0002, .03), 0, 1.2 * crack)              # it lets go
-        for _ in range(9): n = int(r.uniform(.006, .02) * SR); add(y, bp(r.normal(size=n), r.uniform(1200, 3000), 13000) * env(n, .0002, n / SR), .09 * r.beta(1, 2), r.uniform(.3, .8) * crack) # the cracks run
-        n = int(.35 * SR); rough = lp(np.abs(r.normal(size=n)) ** 3, 420); add(y, bp(r.normal(size=n), 2300, 12500) * rough / rough.max() * env(n, .002, .3), .006, 2.5 * crack)   # a sheet of it comes down
-    for k in range(3 * count):
-        big = r.uniform() ** 3; f = np.exp(r.uniform(np.log(1900), np.log(5200))) * (1.3 - .5 * big); m = 9; L = r.uniform(*ring) * (.45 + .9 * big)
-        hz = f * np.sort(r.uniform(1, 3.4, m)); n = int(L * SR); g = modes(L, hz, L * r.uniform(.35, 1, m), r.uniform(.2, 1, m) / m ** .5, int(r.integers(1 << 30)))
-        c = int(.0025 * SR); g[:c] += hp(r.normal(size=c), 2500) * np.linspace(1, 0, c) ** 2 * .7
-        add(y, g, .004 + sec * .85 * r.beta(.8, 4.2), (.12 + .88 * big) * r.uniform(.3, 1))
-    add(y, grains(sec, 4 * count / sec, 2600, 11000, .0012, .006, seed + 1, lambda u: np.exp(-4.5 * u), 2.), .01, .35)   # crumbs
-    return y
 
 def creak(sec, seed, r0, r1, body=1.0):
     """Wood or a dry hinge: separate little cracks that come faster and slower, each one ringing in the board."""
@@ -156,53 +74,6 @@ def squeak(sec, seed, f0, f1):
     """A dry chain or hinge: one thin note that bends, with grit in it."""
     n = int(sec * SR); u = np.arange(n) / n; f = (f0 + (f1 - f0) * np.sin(np.pi * u * .8)) * (1 + .02 * wander(n, seed, 12, -1, 1)); y = sum(v * whistle(n, seed + h, f * h, 9 * h) for h, v in ((1, 1.), (2, .7), (3, .5), (4, .25)))
     return unit(y * wander(n, seed + 9, 25, .1, 1.)) * .3 * np.sin(np.pi * u) ** 1.5
-
-def groan(sec, seed, f0, f1):
-    """A steel frame under load: a few high, sour tones sliding together, rough all the way through."""
-    n = int(sec * SR); u = np.arange(n) / n; f = f0 + (f1 - f0) * u ** .7; slide = 1 + .06 * wander(n, seed, 3 / sec, -1, 1); y = np.zeros(n)
-    for k, (m, v) in enumerate(((1, .5), (1.47, .8), (2.09, 1.), (2.56, .8), (3.39, .6), (4.93, .4))): y += v * whistle(n, seed + 1 + k, f * m * slide, 16 + 9 * k) * wander(n, seed + 10 + k, 6 / sec, .1, 1.)
-    y *= .35 + np.abs(cnoise(n, seed + 30, band(8, 26)))
-    y += .35 * cnoise(n, seed + 31, band(900, 4200, -.4)) * wander(n, seed + 32, 14 / sec, 0, 1., 2.)
-    return unit(y) * .3 * np.sin(np.pi * u) ** .5
-
-@sound('crash_bus', .98, .55)
-def _():
-    """The whole bus going over. A tenth of a second of nothing before it, one hit, then everything that was in it."""
-    y = zeros(6.2); h = .10; n = int(1.4 * SR); r = rng(130)
-    add(y, modes(1.6, [29, 41, 58, 83], [1.1, .8, .6, .4], [1.7, 1.5, 1., .6], 131, .9), h)
-    add(y, lp(rng(132).normal(size=n), 900) * env(n, .001, .5), h, 2.); add(y, bp(rng(133).normal(size=n), 900, 7000) * env(n, .0008, .16), h, 1.5)
-    add(y, steel(.8, 134, 170, 26, .16), h, .13); add(y, shatter(2.4, 135, 330), h + .02, .55); m = int(1.1 * SR); add(y, bp(rng(136).normal(size=m), 300, 4200) * env(m, .004, .7) * (.4 + 1.6 * rng(137).uniform(size=m // 500 + 1).repeat(500)[:m]), h + .03, 1.1)
-    for at, v, s in ((.62, .85, 1), (1.18, .65, 2), (1.95, .42, 3)):                                          # it rolls: roof, side, stop
-        add(y, modes(1., [34, 55, 88, 140], [.6, .5, .3, .2], [1.4, 1.1, .7, .4], 140 + s, .5), h + at, v); m = int(.7 * SR)
-        add(y, lp(rng(150 + s).normal(size=m), 1300) * env(m, .002, .3), h + at, 1.5 * v); add(y, steel(.5, 160 + s, 210 + 60 * s, 26, .12), h + at, .1 * v); add(y, shatter(1.1, 170 + s, 110), h + at, .5 * v); add(y, bp(rng(175 + s).normal(size=m), 900, 6000) * env(m, .001, .13), h + at, 1.2 * v)
-    add(y, groan(1.5, 181, 420, 270), h + .25, .25); add(y, groan(2.1, 182, 310, 210), h + 2.3, .16)
-    m = int(2.2 * SR); add(y, bp(rng(183).normal(size=m), 180, 1500) * np.linspace(1, 0, m) ** 1.5, h + .2, .8)    # sliding on the snow
-    for _ in range(26): add(y, modes(.2, r.uniform([180, 420, 1200], [360, 1100, 3600]), [.05, .04, .025], [1, .8, .6], int(r.integers(1 << 30))), h + r.uniform(.3, 3.4), r.uniform(.1, .5))
-    y = drive(norm(y) * 2.4, 1.4); y *= np.where(np.arange(len(y)) < int((h - .001) * SR), 0, 1)
-    return fade(wet(y, 'metal', .16, .1), .0005, .9)
-
-@sound('bank', .7, .4)
-def _():
-    """The back of the bus swings into the snowbank: one dull, heavy blow, the frame answering, and the snow it throws up."""
-    y = zeros(2.2); n = int(1.6 * SR); r = rng(186)
-    add(y, modes(.8, [38, 57, 86, 131], [.35, .3, .2, .12], [1.6, 1.3, .8, .4], 187, .6), 0); add(y, lp(r.normal(size=n), 420) * env(n, .003, .22), 0, 1.4)
-    add(y, bp(r.normal(size=n), 700, 4200) * env(n, .05, .5), .03, .35); add(y, modes(.4, [210, 480, 930, 1700], [.14, .1, .07, .04], [1, .8, .5, .3], 188), .04, .5); add(y, shatter(.5, 189, 9, 0), .1, .06)
-    return fade(wet(drive(norm(y) * 1.8, 1.2), 'metal', .12, .1), .001, .5)
-
-@sound('settle', .6, .4)
-def _():
-    y = zeros(4.4); add(y, groan(1.9, 191, 330, 225), 0, 1.2); add(y, modes(.9, [44, 71, 122], [.5, .4, .2], [1.2, .9, .4], 192, .4), 1.75, .8)
-    add(y, shatter(1.3, 193, 26, 0), 1.8, .3); add(y, steel(1.4, 194, 230, 14, 1.2), 1.77, .07); return fade(wet(y, 'forest', .22, .1), .05, .7)
-
-@sound('ring', .24, .6)
-def _():
-    """Ears after a blow: the world behind a wall, and over it a thin high hiss. No clear tone, or it is a fire alarm."""
-    x = t(7.); n = len(x); r = rng(195); y = unit(bp(r.normal(size=n), 2900, 5200)) * .16 + unit(bp(r.normal(size=n), 3850, 4250)) * .14
-    return fade(y * np.minimum(1, x / .25) * np.exp(-x * .55) + unit(lp(r.normal(size=n), 110)) * .3 * np.exp(-x * .4), .01, 1.)
-
-@sound('glass', .5, .3)
-def _(): y = shatter(1.5, 196, 90); n = 3000; add(y, bp(rng(197).normal(size=n), 1500, 8000) * env(n, .0006, .05), 0, 1.2); return fade(wet(y, 'forest', .1, .2), .0005, .3)
-
 
 # ------------------------------------------------------------------ people
 def snow_step(seed, squeak):
@@ -419,8 +290,6 @@ def _():
     n = int(1.5 * SR); f = np.fft.rfftfreq(n, 1 / SR); late = .30 * (1 - np.minimum(f, 6000) / 6000) ** 1.5 + .01
     y = np.fft.irfft(np.exp(-2j * np.pi * np.cumsum(late) * (f[1] - f[0])) * band(500, 4200, -.4)(np.maximum(f, 1)), n)
     return fade(wet(unit(y) * .3 * np.exp(-t(1.5) * 4), 'forest', .5, .3), .001, .5)
-@sound('a_metal', .20, .3)
-def _(): y = zeros(1.4); [add(y, modes(.3, [1480 + 90 * k, 2710, 4330], [.16, .1, .05], [1, .6, .3], 420 + k), at, v) for k, (at, v) in enumerate(((0, 1), (.42, .5), (1.05, .7)))]; return fade(wet(y, 'metal', .3, .1), .0005, .2)
 @sound('a_board', .26, .5)
 def _(): y = zeros(1.6); add(y, creak(1.1, 431, 9, 24, 1.5), 0, .8); add(y, modes(.2, [210, 480], [.1, .06], [1, .5], 432), 1.08, .35); return fade(wet(y, 'room', .5, .2), .03, .3)
 @sound('a_sign', .26, .6)
@@ -432,10 +301,37 @@ def _():
 def _(): y = zeros(1.6); add(y, board_step(451, 118), 0, 1.); add(y, board_step(452, 131), .34, .45); return fade(wet(y, 'forest', .5, 1.), .001, .6)
 @sound('a_ice', .40, .7)
 def _(): x = t(2.6); y = np.sin(TAU * (70 * x + 34 * (1 - np.exp(-x * 5.5)))) * np.exp(-x * 2.6) + .35 * np.sin(TAU * (190 * x + 150 * (1 - np.exp(-x * 9)))) * np.exp(-x * 5); add(y, grains(.3, 160, 900, 5000, .001, .006, 461, lambda u: 1 - u), 0, .5); return fade(wet(y, 'far', .8, .5), .002, .7)
+@sound('siren', .3, .4)
+def _():
+    """The dead ambulance, wound up once more: slow wail, far off, running down at the end."""
+    n = 10 * SR; x = np.arange(n) / SR; f = (560 + 330 * np.sin(TAU * x / 4.4 - 1.5)) * (1 - .3 * np.clip((x - 7) / 3, 0, 1)); p = TAU * np.cumsum(f) / SR
+    y = np.sin(p) + .35 * np.sin(2 * p) + .18 * np.sin(3 * p); return fade(lp(wet(y, 'far', .5, .3), 2600), .3, 2.6)
+
+
 @sound('a_buoy', .28, .7)
 def _(): y = zeros(6.); [add(y, modes(3.2, [392, 787, 1083, 1571, 2210], [2.6, 1.9, 1.2, .7, .4], [1, .6, .5, .3, .15], 470 + k), at, v) for k, (at, v) in enumerate(((0, 1.), (1.7, .55)))]; return fade(lp(wet(y, 'far', .7, .3), 2200), .002, 1.2)
 @sound('a_pew', .26, .7)
 def _(): y = zeros(.9); add(y, creak(.6, 481, 26, 11, 1.25), 0, .8); add(y, modes(.2, [160, 350], [.1, .06], [1, .4], 482), .47, .5); return fade(wet(y, 'hall', .7, 2.2), .02, .8)
+
+
+# ------------------------------------------------------------------ the endings
+@sound('strike', .34, .2)
+def _():
+    """A pen drawn once through a line: the nib is put down, and the paper's tooth goes by. The scene draws it in 0.7 seconds."""
+    y = zeros(1.15); f = .7; n = int(f * SR); press = np.sin(np.pi * np.arange(n) / n) ** .6
+    tooth = unit(grains(f, 1500, 1300, 6000, .001, .004, 611, lambda u: np.sin(np.pi * u), 1.5))
+    drag = unit(bp(rng(613).normal(size=n), 1300, 6000) * np.abs(lp(rng(614).normal(size=n), 60)))
+    add(y, (tooth + .7 * drag) * press, .04); add(y, modes(.06, [310, 720, 1650], [.03, .02, .01], [1, .6, .3], 612), .02, 1.5)
+    return fade(y, .002, .2)
+
+@sound('ship', -34, .3, True, 24000)
+def _():
+    """On the deck of a ferry: the diesel comes up through the plates, and now and then the water slaps past below. No hiss in it, or it is wind."""
+    n = 12 * SR; y = engine(n, 24, 621, .6, .12) + .6 * engine(n, 36, 622, .4, .1); w = np.zeros(n)
+    y = unit(np.fft.irfft(np.fft.rfft(y) / (1 + (np.fft.rfftfreq(n, 1 / SR) / 500) ** 2), n)); y += .15 * unit(cnoise(n, 627, band(500, 2200, -.4)) * np.maximum(0, y) ** 2)
+    for k in range(9):
+        r = rng(630 + k); m = int(r.uniform(.7, 1.6) * SR); ring_add(w, bp(r.normal(size=m), 260, 1500) * np.sin(np.pi * (np.arange(m) / m) ** .5) ** 2, r.uniform(0, 12), r.uniform(.4, 1))
+    return y + .12 * unit(w)
 
 
 # ------------------------------------------------------------------ music: as little as possible

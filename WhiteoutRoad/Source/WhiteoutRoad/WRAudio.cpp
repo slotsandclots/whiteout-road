@@ -100,44 +100,93 @@ namespace
 		return true;
 	}
 
-	/** The place somebody speaks in. The recordings are dry; this puts the walls round them. Returns how much longer the line rings on, in seconds. */
-	float PutInRoom(TArray<int16>& Pcm, int32 SampleRate, FName Room)
+	/**
+	 * The place somebody speaks in. The recordings are dry and close to the mouth; this puts the walls round them and stands them where the speaker is.
+	 * Far: metres from the camera. Much: 1 as it was made, 0 leaves the recording alone. Returns how much longer the line rings on, in seconds.
+	 */
+	float PutInRoom(TArray<int16>& Pcm, int32 SampleRate, FName Room, float Far, float Much)
 	{
-		struct FRoom { const TCHAR* Name; float Wet, Tail, Size, Damp, Early; };
-		static const FRoom Rooms[] = { { TEXT("car"), 0.10f, 0.12f, 0.25f, 0.55f, 0.30f }, { TEXT("room"), 0.12f, 0.45f, 0.7f, 0.4f, 0.16f }, { TEXT("hall"), 0.22f, 2.4f, 1.9f, 0.5f, 0.10f } };
+		// Wet: how loud the ringing is. Early, First, Spread: the first echoes, how loud, after how many seconds and over how many. Soft: what the walls swallow (Hz). Top: what is left of the highs at two metres (Hz)
+		struct FRoom { const TCHAR* Name; float Wet, Tail, Size, Damp, Early, First, Spread, Soft, Top; };
+		static const FRoom Rooms[] = {
+			{ TEXT("car"), 0.10f, 0.14f, 0.25f, 0.60f, 0.42f, 0.0011f, 0.0085f, 3800.f, 9500.f },
+			{ TEXT("bus"), 0.12f, 0.26f, 0.45f, 0.55f, 0.38f, 0.0019f, 0.0190f, 4000.f, 9000.f },
+			{ TEXT("room"), 0.15f, 0.42f, 0.70f, 0.45f, 0.34f, 0.0031f, 0.0260f, 4800.f, 9000.f },
+			{ TEXT("hall"), 0.24f, 2.2f, 1.9f, 0.55f, 0.24f, 0.0090f, 0.0700f, 4200.f, 8000.f },
+			{ TEXT("out"), 0.f, 0.22f, 1.f, 0.6f, 0.16f, 0.0042f, 0.1500f, 1500.f, 7500.f } }; // snow swallows nearly everything: the ground, and a little from the trees
 		const FRoom* Here = nullptr;
 		for (const FRoom& R : Rooms) { if (Room == R.Name) { Here = &R; } }
-		if (!Here || Pcm.Num() == 0) { return 0.f; }
+		if (!Here || Pcm.Num() == 0 || Much <= 0.f) { return 0.f; }
+		const float Away = FMath::Clamp(Far, 0.7f, 14.f), Depth = FMath::Sqrt(Away / 2.f); // twice as far: half as loud against its own echo, but the picture is still near
+		const float Top = FMath::Clamp(Here->Top / FMath::Pow(Depth, 0.8f), 3200.f, 0.45f * SampleRate);
 		const int32 Dry = Pcm.Num(), Total = Dry + (int32)(Here->Tail * SampleRate);
+		const auto Pole = [SampleRate](float Hz) { return 1.f - FMath::Exp(-2.f * PI * Hz / SampleRate); };
+
+		// not a microphone at the lips: less of the chest and of the air between the teeth
 		TArray<float> In; In.SetNumZeroed(Total);
-		for (int32 i = 0; i < Dry; ++i) { In[i] = Pcm[i]; }
+		{
+			const float Lift = Pole(Room == TEXT("car") ? 110.f : 140.f), Fall = Pole(Top);
+			float Low = 0.f, High = 0.f;
+			for (int32 i = 0; i < Dry; ++i)
+			{
+				const float X = Pcm[i];
+				Low += Lift * (X - Low);
+				High += Fall * (X - 0.7f * Low - High);
+				In[i] = FMath::Lerp(X, High, FMath::Min(1.f, Much));
+			}
+		}
+		// what the walls give back has lost its top
+		TArray<float> Dull; Dull.SetNumZeroed(Total);
+		{
+			const float Fall = Pole(Here->Soft);
+			float A = 0.f, B = 0.f;
+			for (int32 i = 0; i < Total; ++i) { A += Fall * (In[i] - A); B += Fall * (A - B); Dull[i] = B; }
+		}
 		TArray<float> Wet; Wet.SetNumZeroed(Total);
-		// four echoes that feed themselves and lose their top each time round (Schroeder), then two that smear them
-		const float Combs[] = { 0.0297f, 0.0371f, 0.0411f, 0.0437f }, Passes[] = { 0.0050f, 0.0017f }, Taps[] = { 0.0023f, 0.0037f, 0.0061f, 0.0089f };
-		for (const float C : Combs)
+		if (Here->Wet > 0.f)
 		{
-			const int32 D = FMath::Max(8, (int32)(C * Here->Size * SampleRate));
-			const float Feed = FMath::Pow(0.001f, C * Here->Size / Here->Tail);
-			TArray<float> Line; Line.SetNumZeroed(D);
-			float Low = 0.f;
-			for (int32 i = 0; i < Total; ++i) { const int32 k = i % D; const float Y = Line[k]; Low += (1.f - Here->Damp) * (Y - Low); Line[k] = In[i] + Low * Feed; Wet[i] += 0.25f * Y; }
+			// six echoes that feed themselves and lose their top each time round (Schroeder), then two that smear them
+			const float Combs[] = { 0.0253f, 0.0297f, 0.0337f, 0.0371f, 0.0411f, 0.0437f }, Passes[] = { 0.0050f, 0.0017f };
+			for (const float C : Combs)
+			{
+				const int32 D = FMath::Max(8, (int32)(C * Here->Size * SampleRate));
+				const float Feed = FMath::Pow(0.001f, C * Here->Size / Here->Tail);
+				TArray<float> Line; Line.SetNumZeroed(D);
+				float Low = 0.f;
+				for (int32 i = 0; i < Total; ++i) { const int32 k = i % D; const float Y = Line[k]; Low += (1.f - Here->Damp) * (Y - Low); Line[k] = Dull[i] + Low * Feed; Wet[i] += Y / 6.f; }
+			}
+			for (const float P : Passes)
+			{
+				const int32 D = FMath::Max(4, (int32)(P * SampleRate));
+				TArray<float> Line; Line.SetNumZeroed(D);
+				for (int32 i = 0; i < Total; ++i) { const int32 k = i % D; const float Y = Line[k], X = Wet[i] + 0.6f * Y; Line[k] = X; Wet[i] = Y - 0.6f * X; }
+			}
 		}
-		for (const float P : Passes)
+		// the first echoes: nine, never evenly spaced, each weaker, some turned over so that they don't ring on one note
+		const float When[] = { 0.f, 0.071f, 0.137f, 0.223f, 0.307f, 0.439f, 0.571f, 0.773f, 1.f }, Give[] = { 1.f, 0.72f, -0.66f, 0.58f, 0.47f, -0.42f, 0.33f, -0.26f, 0.2f };
+		int32 Late[9];
+		for (int32 k = 0; k < 9; ++k) { Late[k] = (int32)((Here->First + When[k] * Here->Spread) * SampleRate); }
+		const float Early = Here->Early * Depth * Much, Ring = Here->Wet * 2.4f * Depth * Much;
+		TArray<float> Sum; Sum.SetNumUninitialized(Total);
+		double Was = 0.0, Is = 0.0;
+		for (int32 i = 0; i < Total; ++i)
 		{
-			const int32 D = FMath::Max(4, (int32)(P * SampleRate));
-			TArray<float> Line; Line.SetNumZeroed(D);
-			for (int32 i = 0; i < Total; ++i) { const int32 k = i % D; const float Y = Line[k], X = Wet[i] + 0.6f * Y; Line[k] = X; Wet[i] = Y - 0.6f * X; }
+			float V = In[i] + Ring * Wet[i];
+			for (int32 k = 0; k < 9; ++k) { const int32 j = i - Late[k]; if (j >= 0) { V += Early * Give[k] * Dull[j]; } }
+			Sum[i] = V * (i < Dry ? 1.f : (float)(Total - i) / (Total - Dry));
+			if (i < Dry) { Was += FMath::Square((double)Pcm[i]); Is += FMath::Square((double)V); }
 		}
+		// the place must not make a line louder; the distance makes it a little quieter
+		const float Level = (Is > 0.0 ? (float)FMath::Sqrt(Was / Is) : 1.f) * FMath::Pow(FMath::Max(1.f, Depth), -0.6f * FMath::Min(1.f, Much));
 		Pcm.SetNumUninitialized(Total);
 		for (int32 i = 0; i < Total; ++i)
 		{
-			float V = In[i] + Here->Wet * 2.f * Wet[i];
-			for (int32 k = 0; k < 4; ++k) { const int32 j = i - (int32)(Taps[k] * (1.f + Here->Size) * SampleRate); if (j >= 0) { V += Here->Early * (1.f - 0.2f * k) * In[j]; } }
-			const float Out = i < Dry ? 1.f : (float)(Total - i) / (Total - Dry);
-			Pcm[i] = (int16)FMath::Clamp(V * Out, -32767.f, 32767.f);
+			const float X = Sum[i] * Level / 32768.f, A = FMath::Abs(X);
+			Pcm[i] = (int16)((A > 0.8f ? FMath::Sign(X) * (0.8f + 0.19f * FMath::Tanh((A - 0.8f) / 0.19f)) : X) * 32767.f);
 		}
 		return Here->Tail;
 	}
+
 }
 
 void UWRAudio::Add(FName Name, TArray<float>& Samples, float Peak)
@@ -308,7 +357,7 @@ bool UWRAudio::LoadWav(const FString& WavPath, TArray<uint8>& Pcm16, int32& Samp
 	return true;
 }
 
-float UWRAudio::PlayVoice(const FString& WavPath, float Gain, float Pan)
+float UWRAudio::PlayVoice(const FString& WavPath, float Gain, float Pan, float Far)
 {
 	VoiceGain = Gain;
 	TArray<uint8> File;
@@ -320,7 +369,7 @@ float UWRAudio::PlayVoice(const FString& WavPath, float Gain, float Pan)
 	const float Length = (float)Pcm.Num() / (SampleRate * Channels);
 	// a radio, a loudspeaker or somebody behind glass has its own sound already
 	const bool bTreated = WavPath.Contains(TEXT("/Radio/")) && !FPaths::GetCleanFilename(WavPath).StartsWith(TEXT("talk_"));
-	TailLeft = Channels == 1 && !bTreated ? PutInRoom(Pcm, SampleRate, VoiceRoom) : 0.f;
+	TailLeft = Channels == 1 && !bTreated ? PutInRoom(Pcm, SampleRate, VoiceRoom, Far, PlaceMuch) : 0.f;
 	if (Gain > 1.f)
 	{
 		// made louder than it was recorded: the peaks are rounded off instead of cut
@@ -372,7 +421,7 @@ void UWRAudio::Tick(float Dt)
 	if (VoiceLeft > 0.f) { VoiceLeft -= Dt; }
 	else if (TailLeft > 0.f) { TailLeft -= Dt; }
 	else if (VoiceComponent && VoiceComponent->IsPlaying()) { VoiceComponent->Stop(); }
-	Duck = FMath::FInterpTo(Duck, VoiceLeft > 0.f ? DuckTo : 1.f, Dt, VoiceLeft > 0.f ? 14.f : 2.5f);
+	Duck = FMath::FInterpTo(Duck, VoiceLeft > 0.f ? DuckTo : 1.f, Dt, VoiceLeft > 0.f ? 5.f : 1.5f); // slowly: a storm that jumps out of the way of every line is a studio
 
 	for (int32 i = 0; i < NumChannels; ++i)
 	{

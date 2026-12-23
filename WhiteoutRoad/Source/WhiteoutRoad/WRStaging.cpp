@@ -60,7 +60,7 @@ void AWRDirector::TickCalls()
 bool AWRDirector::HasStopped() const
 {
 	if (!Game || Game->GetPhase() != TEXT("road")) { return true; }
-	return Game->GetSeenEvents().Num() && Game->GetSeenEvents().Last() == TEXT("x_empty_tank") && Game->GetScreen().Title != TEXT("The road");
+	return Game->GetSeenEvents().Num() && Game->GetSeenEvents().Last() == TEXT("x_empty_tank") && Game->GetScreen().Title != TEXT("The road") && Game->GetScreen().Title != TEXT("Something ahead");
 }
 
 bool AWRDirector::IsParked() const { return Game && CurStage == TEXT("car_interior") && (Hold.Drive < 0 || (Hold.Drive == 0 && HasStopped())); }

@@ -588,11 +588,7 @@
         "@marshal Speak up, then.",
         "@you Thomas Ware. Did not get home.",
         "@you Ruth Ware. Did not get home.",
-        "# Edith Ware.",
-        "# Amos Tull.",
-        "# Clara Tull.",
         "# John Lund.",
-        "# Harriet Lund.",
         "{roll}",
         "@marshal That's all of them. Same again next winter?",
         "# Pinegate, 1911. Thirty-three. All home.",
@@ -603,6 +599,40 @@
       "why": {
         "text": "You kept the page with the names on it.",
         "came": "You read it out at Port Ansel."
+      }
+    },
+    "too_late": {
+      "title": "Solid",
+      "stage": "coast",
+      "line": "Reached Port Ansel after the harbor froze.",
+      "text": [
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@other|you Where's the water?",
+            "@you That is the water.",
+            "@other|you There's people out there. They're walking over.",
+            "@you Which way are they walking?"
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 0
+          },
+          "text": [
+            "@you That's the harbor. That's all of it. It's white.",
+            "@you There's people out there. They're walking.",
+            "@you They're not walking away."
+          ]
+        }
+      ],
+      "see": "Port Ansel from the hill road. The ferry, still lit, locked in white from the dock to the horizon. Far out on the ice, a line of small dark figures. They are not walking away from the town.",
+      "others": "In the car with you at Port Ansel, after the harbor froze.",
+      "why": {
+        "text": "You used up the hours.",
+        "came": "The harbor froze before you got there."
       }
     }
   },
@@ -680,7 +710,7 @@
       "ledger": "The family at the market",
       "person": "Luis Ortega",
       "says": [
-        "@market_father Luis Ortega. And my three. Say it, kids. Loud."
+        "@market_father Luis Ortega. And my three."
       ],
       "lost": "The father from the market"
     },

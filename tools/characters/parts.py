@@ -25,7 +25,7 @@ def unwrap(P,F,region,margin=.004):
     for e in bm.edges:
         lf=e.link_faces; e.seam=bool(len(lf)==2 and region[lf[0].index]!=region[lf[1].index])
     bm.to_mesh(o.data); bm.free(); o.data.uv_layers.new(name='DiffuseUV'); active(o)
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='ANGLE_BASED',margin=margin); bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='MINIMUM_STRETCH' if WHO=='player' else 'ANGLE_BASED',margin=margin); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=margin); bpy.ops.object.mode_set(mode='OBJECT')
     uv=np.empty(len(o.data.loops)*2); o.data.uv_layers[0].data.foreach_get('uv',uv); bpy.data.objects.remove(o); return uv.reshape(-1,2)
 def tris(F,ang=None):
@@ -177,5 +177,5 @@ def trouser_folds(A,R,F,amp=1.):
     dx=np.abs(A[:,0]); dz=z-(hip-.075); a=np.arctan2(dz,dx+.02); d=np.hypot(dx,dz); o+=.0075*ridge(a*11+w*1.1+s)*np.exp(-((d-.055)/.075)**2)*(np.abs(A[:,1])>.03)
     o+=.0080*ridge((z-k)*2*np.pi/.040+1.5*np.abs(np.sin(th/2))+w)*np.exp(-((z-k+.005)/.060)**2)*np.clip(.25-np.cos(th),0,1)       # behind the knee
     o+=.0045*ridge((z-k)*2*np.pi/.055+1.3*th*s+w)*np.exp(-((z-k-.045)/.05)**2)*np.clip(np.cos(th),0,1)                              # above the kneecap
-    o+=.0100*ridge((z-.05)*2*np.pi/.043+.9*np.sin(th*1.0+s)+w*1.2)*np.clip((.235-z)/.12,0,1)*np.clip((z-.068)/.02,0,1)               # stacked over the shoe
+    o+=(.0060 if WHO=='player' else .0100)*ridge((z-.05)*2*np.pi/(.085 if WHO=='player' else .043)+(2.2 if WHO=='player' else .9)*np.sin(th*1.0+s)+w*1.2)*np.clip((.235-z)/.12,0,1)*np.clip((z-.068)/.02,0,1)               # stacked over the shoe
     o+=.0040*ridge(3*th+17*z*s+w)*np.exp(-((z-(k+hip)/2)/.13)**2); return R+n*(o*amp)[:,None]

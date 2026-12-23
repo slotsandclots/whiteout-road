@@ -41,14 +41,15 @@ void AWRDirector::UpdateAudio()
 	struct FLoop { FName Name; float Vol; };
 	FLoop L[4] = { { WindName, WindVol }, { NAME_None, 0.f }, { NAME_None, 0.f }, { NAME_None, 0.f } };
 	enum { Wind = UWRAudio::Wind, Bed = UWRAudio::Bed, Extra = UWRAudio::Extra, Music = UWRAudio::Music };
-	const auto Play = [&]() { for (int32 i = 0; i < 4; ++i) { Audio->SetLoop(i, L[i].Vol > 0.f ? L[i].Name : FName(NAME_None), L[i].Vol); } };
+	const bool bSceneAir = ShowsEnding() && !Seq.IsValid(); // the page of an acted ending keeps the air of its last picture; only the music is the page's
+	const auto Play = [&]() { for (int32 i = bSceneAir ? Music : 0; i < 4; ++i) { Audio->SetLoop(i, L[i].Vol > 0.f ? L[i].Name : FName(NAME_None), L[i].Vol); } };
 
 	if (bWalking)
 	{
 		SoundPlace = TEXT("walk"); bHush = false; MusicNow = NAME_None;
 		L[Music] = { TEXT("m_tense"), 0.6f };
 		bMusicRest = false; MusicClock = 0.f; MusicWant = L[Music].Name; MusicWantVol = L[Music].Vol; // or the road's music would come back in the middle of it
-		Audio->SetVoiceRoom(NAME_None);
+		Audio->SetVoiceRoom(TEXT("out"));
 		Play();
 		return;
 	}
@@ -137,6 +138,7 @@ void AWRDirector::UpdateAudio()
 	HushOn = Quiet.IsNull() ? FString() : Line(Quiet, TEXT("on"));
 	HushDelay = SndNum(Quiet, TEXT("at"), 0.f);
 	const float Depth = SndNum(Quiet, TEXT("depth"), 1.f); // not the same everywhere, and not always there: a quiet that never fails is a warning
+	HushDepth = Depth;
 	bHush = !bEnding && Depth > 0.f && (bTense || (!Quiet.IsNull() && !bChosen)) && (HushOn.IsEmpty() || bHushHeard);
 	if (bHush)
 	{
@@ -154,7 +156,7 @@ void AWRDirector::UpdateAudio()
 	MusicWant = L[Music].Name; MusicWantVol = L[Music].Vol;
 	if (bMusicRest && (L[Music].Name == TEXT("m_road") || L[Music].Name == TEXT("m_warm"))) { L[Music].Vol = 0.f; }
 	MusicNow = L[Music].Vol > 0.f ? L[Music].Name : FName(NAME_None);
-	Audio->SetVoiceRoom(FName(*Place[TEXT("voice")].S()));
+	Audio->SetVoiceRoom(Place.Has(TEXT("voice")) ? FName(*Place[TEXT("voice")].S()) : FName(TEXT("out")));
 	Play();
 }
 

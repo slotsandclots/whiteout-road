@@ -15,7 +15,7 @@ def rd(p):
 PAIRS={'walt':(('shirt_open_collar','SK_Walt_Outfit'),('walt_face','SK_Walt_Face')),'toby':(('m_tal_unw_turtleneck','SK_Toby_Outfit'),('m_tal_unw_turtleneck','SK_Toby_Pack'),('m_005_nrw_FaceMesh','SK_Toby_Face'))}.get(WHO)
 if not PAIRS:
     from lib import WEAR
-    PAIRS=((WEAR[0],'SK_%s_Outfit'%WHO.title()),(WEAR[4],'SK_%s_Face'%WHO.title()))
+    PAIRS=((WEAR[0],'SK_%s_Outfit'%WHO.title()),(WEAR[4],'SK_%s_Face'%WHO.title()))[:1 if WHO=='player' else 2]
 for a,b in PAIRS:
     x,ux=rd(ROOT+'src/%s.fbx'%a); y,uy=rd(ROOT+'export/%s.fbx'%b); off=turn=0
     for n in x:
