@@ -1,4 +1,4 @@
-"""The game's movements on our own people: FWRMoveProxy::PoseMove (WRPoseAnim.cpp) in numpy. Component space as in Unreal: x to the left, y forward, z up, centimetres."""
+"""The game's movements on our own people: FWRMoveProxy::PoseMove and PoseFeet (WRPoseAnim.cpp) in numpy. Component space as in Unreal: x to the left, y forward, z up, centimetres."""
 import json, math, os, sys
 import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
@@ -100,6 +100,33 @@ class Body:
             R[s.names[k]] = G[k]
         return R, a[1] + (b[1] - a[1]) * w
 
+    def feet(s, R, hips, c):
+        """FWRMoveProxy::PoseFeet: the legs onto the places where the feet stand, and the turn on its way through the body. c: what the scene says about them in this frame"""
+        W = min(1, max(0, c.get('fw', 0)))
+        if W <= .01: return R, hips
+        G, _ = s.solve(R, hips); R = {n: G[k] for k, n in enumerate(s.names)}; ref, I = s.ref, s.i; K = ref[I['pelvis']][2] / 95.9; kids = {}
+        def turn(n, M):
+            """a bone and everything on it"""
+            if I[n] not in kids:
+                o = kids[I[n]] = {I[n]}
+                for j in s.order: o.update({j} if s.par[j] in o else ())
+            for j in kids[I[n]]: R[s.names[j]] = M @ R[s.names[j]]
+        th, tc, tp = (v * W for v in c['tn']); on, into = (v * W for v in c['ln'])
+        turn('pelvis', rz(tp)); turn('spine_01', rz(tc * .3 - tp)); turn('spine_01', rx(-on)); turn('spine_01', ry(-into)); turn('spine_03', rz(tc * .7)); turn('neck_01', rz((th - tc) * .4)); turn('head', rz((th - tc) * .6)); turn('neck_01', ry(into * .6))
+        G, P = s.solve(R, hips); twist = {n: (p, G[I[p]].T @ G[I[n]]) for e in ('_l', '_r') for p in ('thigh' + e, 'calf' + e) for n in s.names if n.startswith(p[:-2] + '_') and n.endswith(e)}; shift = np.array(c['sw'], float) * K * W; down = 0; legs = []
+        for f, e in enumerate(('_l', '_r')):
+            u, l, h, t = (I[n + e] for n in ('thigh', 'calf', 'foot', 'ball')); d0, e0 = ref[l] - ref[u], ref[h] - ref[l]; yaw, heel = c['fy'][f], c['fh'][f]; ball = ref[t] - ref[h]
+            pivot = np.array((0, ball[1], ball[2])) if heel > 0 else np.array((0, -5 * K, -ref[h][2])); place = np.array((c['ft'][f][0], c['ft'][f][1], ref[h][2] + c['ft'][f][2]))
+            end = P[h] + (place + rz(yaw) @ (pivot - rx(-heel) @ pivot) - P[h]) * W; a = P[u] + shift; far = (np.linalg.norm(d0) + np.linalg.norm(e0)) * .992
+            down = max(down, a[2] - end[2] - math.sqrt(max(100, far * far - ((end - a)[:2] ** 2).sum()))); legs.append((u, l, h, t, e, d0, e0, end, yaw, heel))
+        hips = hips + shift - np.array((0, 0, min(down, 14 * K))); h0 = np.array((-1., 0, 0))
+        for f, (u, l, h, t, e, d0, e0, end, yaw, heel) in enumerate(legs):
+            a = P[u] + shift - np.array((0, 0, min(down, 14 * K))); pole = (a + end) / 2 + rz(.6 * yaw) @ np.array((3. if f == 0 else -3., 60, 0)) * K
+            mid, tip, hinge = solve(a, np.linalg.norm(d0), np.linalg.norm(e0), end, pole, 0); R['thigh' + e] = pair(d0, h0, mid - a, hinge); R['calf' + e] = pair(e0, h0, tip - mid, hinge)
+            R['foot' + e] = blend(R['foot' + e], rz(yaw) @ rx(-heel), W); R['ball' + e] = blend(R['ball' + e], rz(yaw) @ rx(-min(0, heel)), W)
+        for n, (p, own) in twist.items(): R[n] = R[p] @ own      # what hangs on a leg goes with it
+        return R, hips
+
     def matrices(s, R, hips):
         """one 3x4 for every bone: from a point of the person in the A-pose (Blender, metres) to where it is now, seen from the feet"""
         G, P = s.solve(R, hips); M = np.zeros((len(G), 3, 4))
@@ -107,18 +134,11 @@ class Body:
         return M
 
 
-def plain(loop=1.08, stride=138.):
-    """standing and walking for whoever the game moves with the pack's clips, which are not here"""
-    N = 24; leg = 91.; T = {k: [] for k in ('hips', 'lean', 'turn', 'tilt', 'bend', 'twist', 'head', 'haL', 'haR', 'elL', 'elR', 'ftL', 'ftR', 'knL', 'knR', 'soL', 'soR')}
-    for i in range(N + 1):
-        p = i / N; t = p * loop; a = 2 * math.pi * p
-        T['hips'].append([t, 2.0 * math.sin(a), 0, 92.4 - 1.6 * math.cos(2 * a)]); T['lean'].append([t, 3]); T['turn'].append([t, 5 * math.cos(a)]); T['tilt'].append([t, 1.2 * math.sin(a)]); T['bend'].append([t, 5 + math.cos(2 * a)]); T['twist'].append([t, -9 * math.cos(a)]); T['head'].append([t, 6, 0])
-        for s, sg, ph in (('L', 1, 0), ('R', -1, .5)):
-            q = (p + ph) % 1; half = stride / 4 * 1.2
-            if q < .6: u = q / .6; y = half - 2 * half * u; z = 0; sole = -14 * max(0, 1 - u * 5) + 42 * max(0, (u - .72) / .28) ** 1.5; z = 8.2 + 9 * max(0, (u - .72) / .28) ** 1.5
-            else: u = (q - .6) / .4; e = u * u * (3 - 2 * u); y = -half + 2 * half * e; z = 8.2 + 9 * (1 - u) ** 2 + 7 * math.sin(math.pi * u); sole = 42 * (1 - u) ** 1.4 - 14 * u ** 2
-            T['ft' + s].append([t, sg * 9, y, z]); T['kn' + s].append([t, sg * 11, y * .5 + 38, 52]); T['so' + s].append([t, sole])
-            w = math.cos(2 * math.pi * (p + ph) + .25); T['ha' + s].append([t, sg * (25 - 2 * w), 6 - 17 * w, 88 + 4 * abs(w)]); T['el' + s].append([t, sg * 30, -14 - 11 * w, 112])
-    walk = dict(length=loop, loop=True, stride=stride, tracks=T); z = lambda *v: [[0, *v]]
-    stand = dict(length=1, loop=True, tracks=dict(hips=z(0, 0, 93), lean=z(1), turn=z(0), tilt=z(.6), bend=z(5), twist=z(0), head=z(4, 0), haL=z(23, 9, 85), haR=z(-23, 7, 85), elL=z(28, -8, 111), elR=z(-28, -9, 111), ftL=z(11, 2, 8.2), ftR=z(-11, -3, 8.2), knL=z(13, 30, 52), knR=z(-13, 26, 52), soL=z(0), soR=z(0)))
+def plain():
+    """standing and walking for whoever the game moves with the pack's clips, which are not here: a walk of our own, from a recorded person (tools/anim/record_walk.py)"""
+    walk = json.load(open(ROOT + '/tools/anim/walks.json'))['walk']; z = lambda *v: [[0, *v]]; T = {k: [] for k in ('hips', 'tilt', 'bend', 'twist', 'head', 'turn', 'haL', 'haR')}; n = 24
+    for i in range(n + 1):      # never quite still: the weight goes over and back, the breath, a small look round
+        t = i / n * 9; a = 2 * math.pi * i / n; s = math.sin(a); T['hips'].append([t, 1.6 * s, .3 * math.sin(a * 2 + 1), 93.2 - .3 * abs(s)]); T['tilt'].append([t, -1.1 * s]); T['bend'].append([t, 5 + .5 * math.sin(a * 2)]); T['twist'].append([t, 1.6 * math.sin(a + .7)])
+        T['head'].append([t, 4 + 1.2 * math.sin(a * 2 + 2), 4 * math.sin(a + 1.2) + 2 * math.sin(3 * a)]); T['turn'].append([t, 1.0 * math.sin(a + .4)]); T['haL'].append([t, 23 + 1.2 * s, 9 + math.sin(a + 1), 85]); T['haR'].append([t, -23 + 1.2 * s, 7 + math.sin(a + 2), 85])
+    stand = dict(length=9, loop=True, tracks=dict(T, lean=z(1), elL=z(28, -8, 111), elR=z(-28, -9, 111), ftL=z(11.5, 1.5, 8.6), ftR=z(-11.5, -2.5, 8.6), knL=z(13, 30, 52), knR=z(-13, 26, 52), soL=z(0), soR=z(0), toL=z(0), toR=z(0)))
     return {'~walk': walk, '~stand': stand}

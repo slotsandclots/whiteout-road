@@ -75,11 +75,11 @@ class Person:
         g = mesh(s.who + '_hair', V, T, m); hw = np.zeros((len(V), 4), np.int16); hw[:, 0] = s.body.i['head']; w = np.zeros((len(V), 4), np.float32); w[:, 0] = 1; s.parts.append((g, 'hair', V.astype(np.float32), hw, w))
 
     def act(s, c, t):
-        b = s.body; R = b.pose(MV, '~stand', 0, t)
+        b = s.body; R = b.pose(MV, '~stand', (t * .93 + len(s.who) * 1.7) % 9, t)
         if c.get('ww', 0) > .01: R = b.mix(R, b.pose(MV, '~walk', (c.get('wt', 0) % 1) * MV.M['~walk']['length'], t), min(1, c['ww']))
         for m, k, w, mi in (('hv', 'ht', 'hw', 'hir'), ('mv', 'mt', 'mw', 'mir')):
             if c.get(m) and c.get(w, 0) > .01: L = MV.M[c[m]]; q = c[k] % L['length'] if L.get('loop') else min(max(c[k], 0), L['length']); R = b.mix(R, b.pose(MV, c[m], q, t, bool(c.get(mi))), min(1, c[w]))
-        M = b.matrices(*R)
+        M = b.matrices(*b.feet(*R, c))
         x, y = np.array(c['x'], float), np.array(c['y'], float); A = np.eye(3); fw = np.array((x[0], -x[1], x[2])); lf = -np.array((y[0], -y[1], y[2])); up = np.array((0, 0, np.linalg.norm(x))); A = np.stack([lf, -fw, up], 1); return np.concatenate([np.einsum('ij,bjk->bik', A, M[:, :, :3]), np.einsum('ij,bj->bi', A, M[:, :, 3])[..., None] + bl(c['o'])[None, :, None]], 2).astype(np.float32)
 
     def show(s, c, t, lid=0., jaw=0., look=(0., 0.)):

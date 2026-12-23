@@ -116,7 +116,7 @@ void FWRNight::WalkIntro()
 	Others(All);
 	Choice(All, true);
 	Prints(All, { Path(214, -10), Path(462, 0) }, 0.62f);
-	Sound(Hers_ + 0.4f, TEXT("call_far"), 0.5f);
+	Sound(Hers_ + 0.4f, TEXT("call_far"), 1.f);
 }
 
 /** The picture behind the choice, and behind every answer that does not end it. */

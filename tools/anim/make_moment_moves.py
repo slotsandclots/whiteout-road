@@ -902,26 +902,8 @@ M['desk_read'] = seated(6.0, BENCH, 56, lean=still(6, 6), bend=key((0, 14), (3, 
 
 # ---------------------------------------------------------------- the called: somebody the Sleeper has. Nothing in them minds the cold; nothing in them hurries
 
-# How they walk. Even, slow, the arms hanging open and not swinging, the face up. Played by distance, so the bare feet stay where they are set down.
-def called_walk(stride=88.0, length=1.42, stance=0.64):
-    a = {k: [] for k in ('footL', 'footR', 'soleL', 'soleR', 'kneeL', 'kneeR', 'hips', 'tilt', 'twist', 'handL', 'handR')}
-    reach_ = stride * stance; front = 26.0; n = 24
-    def foot(u): # 0: set down in front. Flat until the body is well past it, then the heel comes up
-        if u < stance:
-            y = front - stride * u; k = max(0.0, (-12.0 - y) / (reach_ - front - 12.0)); return y, 9 + 9 * k ** 1.5, 34 * k ** 1.5
-        w = (u - stance) / (1 - stance); e = w * w * (3 - 2 * w)
-        return front - reach_ + reach_ * e, 9 + 9 * (1 - w) ** 1.5 + 11 * math.sin(math.pi * w), 34 * (1 - w) ** 1.5 - 9 * math.sin(math.pi * w) * w
-    for i in range(n + 1):
-        u = i / n; t = round(length * u, 4)
-        for side, off, x in (('L', 0.0, 9.5), ('R', 0.5, -9.5)):
-            y, z, s = foot((u + off) % 1.0); a['foot' + side].append([t, x, round(y, 2), round(z, 2)]); a['sole' + side].append([t, round(s, 2)])
-            a['knee' + side].append([t, x * 1.15, round(y * 0.4 + 46, 2), 52])
-        side = math.sin(2 * math.pi * (u - 0.07)); a['hips'].append([t, round(2.4 * side, 2), 0, round(90.4 + 1.1 * -math.cos(4 * math.pi * (u - 0.05)), 2)])
-        a['tilt'].append([t, round(-1.4 * side, 2)]); a['twist'].append([t, round(1.6 * math.cos(2 * math.pi * u), 2)])
-        a['handL'].append([t, 24, round(3 - 2.2 * math.cos(2 * math.pi * u), 2), 85]); a['handR'].append([t, -24, round(3 + 2.2 * math.cos(2 * math.pi * u), 2), 85])
-    for k in a: a[k][-1] = [length] + a[k][0][1:] # closes exactly
-    return dict(length=length, loop=True, stride=stride, tracks=dict(a, lean=still(length, 2), bend=still(length, -2), head=still(length, -6, 0)))
-M['called_walk'] = called_walk()
+# How they walk: slow, the arms hanging and hardly swinging, the face up. A recorded person's, see record_walk.py. The feet stay where they are set down, see WRSteps.inl.
+M['called_walk'] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'walks.json')))['called_walk']
 OPEN = dict(handL=(23, 3, 86), handR=(-23, 3, 86), elbowL=(38, -34, 106), elbowR=(-38, -34, 106))
 # Standing the same way: a slow sway, as if in water. A loop.
 M['called_stand'] = dict(length=6.0, loop=True, tracks=dict({k: still(6, *v) for k, v in OPEN.items()}, hips=key((0, -1.6, 0, 93), (3, 1.6, 0.6, 93), (6, -1.6, 0, 93)), tilt=key((0, 1.2), (3, -1.2), (6, 1.2)),

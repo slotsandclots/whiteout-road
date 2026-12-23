@@ -54,6 +54,8 @@ struct FMoProp
 /** For Until: see IsGone. */
 constexpr float MoLast = 1.e5f;
 
+struct FMoWay;
+
 struct FMoPlayer
 {
 	FString Name;
@@ -68,6 +70,15 @@ struct FMoPlayer
 	/** A walk of their own instead of the pack's, played by distance, and how far it takes them each time round. */
 	FMoMove Gait;
 	float Stride = 100.f;
+	/** How far one stride of the pack's walk takes them, and how many strides there are in it before it begins again. */
+	float ClipStride = 140.f;
+	int32 ClipStrides = 1;
+	/** Their steps, worked out from the keys when they are first needed (WRSteps.inl). */
+	mutable TSharedPtr<FMoWay> Way;
+	/** Where their feet were when the clock last began again: they go on from there. */
+	bool bStood = false;
+	FVector2D StoodAt[2] = { FVector2D::ZeroVector, FVector2D::ZeroVector };
+	float StoodYaw[2] = { 0.f, 0.f };
 	/** On show from, and until. Somebody of the party goes back to where the rules have them. */
 	float From = -1.e6f, Until = 1.e6f;
 	/** Until MoLast: they stay for as long as the scene lasts, however long its words take, and are gone after it. */
@@ -251,58 +262,218 @@ namespace
 		return T + Len / Speed + 0.5f;
 	}
 
-	/** Everything about somebody at time T, worked out from the start. */
-	const FMoKey* MoStateAt(const FMoPlayer& P, float T, const FMoMove& Run, FVector2D& Pos, float& Yaw, float& Gone, FWRMoveState& St)
+}
+
+#include "WRSteps.inl"
+
+namespace
+{
+	/** Along a way of straight pieces with its corners cut a little, by how far they have come. Heading: which way it goes there. */
+	FVector2D MoAlong(const FVector2D& From, const TArray<FVector2D>& Path, float Done, float& Heading)
 	{
-		Pos = P.At; Yaw = P.Yaw; Gone = P.Gone;
-		float Pace = 0.f, Turn = 0.f, ActEnd = 0.f;
-		bool bRun = false;
-		float Set = 0.f; // when they set off
-		const FMoKey* Act = nullptr;
-		const FMoKey* Was = nullptr; // the movement before this one, and when it ends
-		float WasEnd = 0.f;
+		FVector2D A = From, Start = From;
+		for (int32 i = 0; i < Path.Num(); ++i)
+		{
+			const FVector2D B = Path[i], Way = B - A;
+			const float L = FMath::Max(0.01f, (float)Way.Size());
+			const bool bNext = i + 1 < Path.Num();
+			const float After = bNext ? (float)FVector2D::Distance(B, Path[i + 1]) : 0.f, Before = (float)FVector2D::Distance(Start, B);
+			const float Cut = bNext ? FMath::Min(45.f, 0.45f * FMath::Min(Before, After)) : 0.f; // from here before the corner to here behind it on a bow
+			if (bNext && Cut > 1.f && Done > L - Cut && Done < L + Cut)
+			{
+				const FVector2D P0 = B - Way * (double)(Cut / L), P2 = B + (Path[i + 1] - B) * (double)(Cut / FMath::Max(0.01f, After));
+				const double U = (Done - L + Cut) / (2.f * Cut);
+				const FVector2D On = (B - P0) * (1. - U) + (P2 - B) * U;
+				Heading = MoYaw(FVector2D::ZeroVector, On);
+				return P0 * ((1. - U) * (1. - U)) + B * (2. * U * (1. - U)) + P2 * (U * U);
+			}
+			if (Done <= L || !bNext) { if (Way.Size() > 0.01) { Heading = MoYaw(A, B); } return A + Way * (double)(FMath::Min(Done, L) / L); }
+			Done -= L; Start = A = B;
+		}
+		return From;
+	}
+
+	/** What the keys say about somebody at a time: where, which way round, how fast, and the movements. */
+	struct FMoAt { FVector2D Pos; float Yaw = 0.f, Gone = 0.f, Pace = 0.f, ActEnd = 0.f, WasEnd = 0.f, Set = 0.f; bool bRun = false; const FMoKey* Act = nullptr; /** The movement before this one, and when it ends. */ const FMoKey* Was = nullptr; };
+	FMoAt MoReadKeys(const FMoPlayer& P, float T)
+	{
+		FMoAt R; R.Pos = P.At; R.Yaw = P.Yaw; R.Gone = P.Gone;
 		for (const FMoKey& K : P.Keys)
 		{
 			const float G = T - K.T;
 			if (G < 0.f) { break; }
-			if (K.Kind == FMoKey::Place) { Pos = K.Path[0]; Yaw = K.Yaw; Pace = 0.f; Act = Was = nullptr; }
+			if (K.Kind == FMoKey::Place) { R.Pos = K.Path[0]; R.Yaw = K.Yaw; R.Pace = 0.f; R.Act = R.Was = nullptr; }
 			else if (K.Kind == FMoKey::Face)
 			{
-				// they step round, they do not spin on their heels
-				const float By = FRotator::NormalizeAxis(K.Yaw - Yaw), Over = FMath::Max(0.05f, K.Over), A = FMath::Clamp(G / Over, 0.f, 1.f);
-				Yaw += By * MoEase(A);
-				if (FMath::Abs(By) > 35.f && Over > 0.3f) { Gone += FMath::Abs(By) * 0.55f * MoEase(A); Turn = FMath::Sin(A * PI) * 0.7f; }
+				// they step round, they do not spin on their heels: not faster than feet can follow
+				const float By = FRotator::NormalizeAxis(K.Yaw - R.Yaw), Over = FMath::Max(K.Over, FMath::Abs(By) / 140.f);
+				R.Yaw += By * MoEase(G / FMath::Max(0.05f, Over));
 			}
-			else if (K.Kind == FMoKey::Act) { Was = Act; WasEnd = ActEnd; Act = &K; ActEnd = (K.bHold || K.bLoop) ? 1.e6f : K.T + K.Move->Length / K.Rate; }
-			else if (K.Kind == FMoKey::Stop) { ActEnd = FMath::Min(ActEnd, K.T + 0.6f); }
+			else if (K.Kind == FMoKey::Act) { R.Was = R.Act; R.WasEnd = R.ActEnd; R.Act = &K; R.ActEnd = (K.bHold || K.bLoop) ? 1.e6f : K.T + K.Move->Length / K.Rate; }
+			else if (K.Kind == FMoKey::Stop) { R.ActEnd = FMath::Min(R.ActEnd, K.T + 0.6f); }
 			else
 			{
-				if (Act) { ActEnd = FMath::Min(ActEnd, K.T + 0.5f); } // nobody slides along in the middle of a movement
-				float Len = 0.f; FVector2D From = Pos;
+				if (R.Act) { R.ActEnd = FMath::Min(R.ActEnd, K.T + 0.5f); } // nobody slides along in the middle of a movement
+				float Len = 0.f; FVector2D From = R.Pos;
 				for (const FVector2D& Pt : K.Path) { Len += (float)FVector2D::Distance(From, Pt); From = Pt; }
-				const float Ease = FMath::Min(0.5f, Len / K.Speed), Cruise = Len / K.Speed; // speeds up and slows down over half a second each
+				float Heading = R.Yaw;
+				MoAlong(R.Pos, K.Path, 0.f, Heading);
+				const float By = FRotator::NormalizeAxis(Heading - R.Yaw) * MoEase(Len / 60.f); // a step to the side is made without turning all the way
+				// speeds up and slows down over half a second each. Whoever has to turn first gets going more slowly, walks a little faster for it and is there at the same time
+				const float Cruise = Len / K.Speed, Slow = FMath::Min(0.5f, Cruise), All = Cruise + Slow;
+				const float Round = FMath::Max(K.bRun ? 0.25f : 0.45f, FMath::Abs(By) / (K.bRun ? 260.f : 120.f));
+				const float Up = K.bRun ? Slow : FMath::Clamp(FMath::Min(Round, 2.f * (All - Cruise / 1.25f) - Slow), Slow, FMath::Max(Slow, All - Slow));
+				const float Top = Len / FMath::Max(0.01f, All - 0.5f * (Up + Slow));
 				float Done;
-				if (G < Ease) { Pace = G / Ease; Done = 0.5f * G * Pace; }
-				else if (G < Cruise) { Pace = 1.f; Done = G - 0.5f * Ease; }
-				else if (G < Cruise + Ease) { Pace = (Cruise + Ease - G) / Ease; Done = Cruise - 0.5f * (Cruise + Ease - G) * Pace; }
-				else { Pace = 0.f; Done = Cruise; }
-				bRun = K.bRun; Set = K.T;
-				float Left = FMath::Clamp(Done * K.Speed, 0.f, Len);
-				Gone += Left;
-				From = Pos;
-				for (const FVector2D& Pt : K.Path)
+				if (G < Up) { R.Pace = G / FMath::Max(0.01f, Up); Done = 0.5f * G * R.Pace; }
+				else if (G < All - Slow) { R.Pace = 1.f; Done = G - 0.5f * Up; }
+				else if (G < All) { R.Pace = (All - G) / FMath::Max(0.01f, Slow); Done = All - 0.5f * (Up + Slow) - 0.5f * (All - G) * R.Pace; }
+				else { R.Pace = 0.f; Done = All - 0.5f * (Up + Slow); }
+				R.bRun = K.bRun; R.Set = K.T;
+				const float Far = FMath::Clamp(Done * Top, 0.f, Len);
+				R.Gone += Far;
+				if (Len > 1.f)
 				{
-					const FVector2D Way = Pt - From;
-					const float L = FMath::Max(0.01f, (float)Way.Size()), Used = FMath::Min(Left, L);
-					if (Used > 0.f && Len > 1.f) { Yaw += FRotator::NormalizeAxis(MoYaw(From, Pt) - Yaw) * MoEase(Used / 60.f); } // into the new direction over the first 60 cm of each leg
-					Pos = From + Way * (Used / L);
-					Left -= Used; From = Pt;
-					if (Left <= 0.f) { break; }
+					const float First = Heading;
+					R.Pos = MoAlong(R.Pos, K.Path, Far, Heading);
+					R.Yaw += By * MoEase(G / Round) + FRotator::NormalizeAxis(Heading - First);
 				}
+				else { R.Pos = From; }
 			}
 		}
-		St.WalkTime = Gone / P.ClipSpeed;
-		St.WalkWeight = FMath::Max(Turn, FMath::SmoothStep(0.f, 0.8f, Pace));
+		return R;
+	}
+
+	/** The whole way of somebody, made anew when the keys have changed. Everything in it is measured from Zero, so that a boat can carry it along. */
+	const FMoWay& MoWayOf(const FMoPlayer& P, FVector2D& Zero)
+	{
+		Zero = P.At;
+		for (const FMoKey& K : P.Keys) { if (K.Kind == FMoKey::Place) { Zero = K.Path[0]; break; } if (K.Kind == FMoKey::Go) { break; } }
+		uint32 Key = 2166136261u;
+		const auto Add = [&Key](double V) { Key = (Key ^ (uint32)FMath::RoundToInt32(V * 8.)) * 16777619u; };
+		Add(P.Yaw); Add(P.At.X - Zero.X); Add(P.At.Y - Zero.Y); Add(P.Gait.IsValid() ? P.Stride : P.ClipStride);
+		if (P.bStood) { for (int32 f = 0; f < 2; ++f) { Add(P.StoodAt[f].X - Zero.X); Add(P.StoodAt[f].Y - Zero.Y); Add(P.StoodYaw[f]); } }
+		float T0 = P.bStood ? 0.f : 1.e6f, T1 = P.bStood ? 1.f : -1.e6f;
+		FVector2D Was = P.At;
+		for (const FMoKey& K : P.Keys)
+		{
+			Add(K.Kind); Add(K.T * 16.); Add(K.Speed); Add(K.Yaw); Add(K.Over * 16.);
+			for (const FVector2D& Pt : K.Path) { Add(Pt.X - Zero.X); Add(Pt.Y - Zero.Y); }
+			if (K.Kind == FMoKey::Act || K.Kind == FMoKey::Stop) { continue; }
+			T0 = FMath::Min(T0, K.T);
+			float Len = 0.f;
+			if (K.Kind == FMoKey::Place) { Was = K.Path[0]; }
+			else { for (const FVector2D& Pt : K.Path) { Len += (float)FVector2D::Distance(Was, Pt); Was = Pt; } }
+			T1 = FMath::Max(T1, K.T + FMath::Max(K.Over, 2.5f) + (K.Kind == FMoKey::Go ? (Len + 100.f) / FMath::Max(10.f, K.Speed) : 0.f));
+		}
+		if (P.Way.IsValid() && P.Way->Key == Key) { return *P.Way; }
+		P.Way = MakeShared<FMoWay>();
+		FMoWay& W = *P.Way;
+		W.Key = Key;
+		if (T1 < T0) { return W; } // they never move
+		W.T0 = T0 = FMath::Max(T0, -30.f) - 0.5f;
+		const int32 N = FMath::Clamp((int32)((T1 + 1.f - T0) * MoStepRate) + 2, 2, 9000);
+		W.Pos.SetNum(N); W.Yaw.SetNum(N); W.Speed.SetNum(N); W.Phase.SetNum(N);
+		TArray<uint8> Runs;
+		TArray<int32> Puts; Puts.Add(0);
+		TArray<float> When; When.Add(-1.e6f);
+		for (int32 i = 0; i < N; ++i)
+		{
+			const FMoAt R = MoReadKeys(P, T0 + i / MoStepRate + 0.0002f); // a hair later, so that a sample on a key is after it
+			W.Pos[i] = R.Pos - Zero; W.Yaw[i] = i ? W.Yaw[i - 1] + FRotator::NormalizeAxis(R.Yaw - W.Yaw[i - 1]) : R.Yaw; Runs.Add(R.bRun && R.Pace > 0.f ? 1 : 0);
+		}
+		for (const FMoKey& K : P.Keys) { if (K.Kind == FMoKey::Place) { const int32 i = FMath::CeilToInt32((K.T - T0) * MoStepRate - 0.003f); if (i > Puts.Last() && i < N) { Puts.Add(i); When.Add(K.T); } } }
+		Puts.Add(N);
+		for (int32 s = 0; s + 1 < Puts.Num(); ++s)
+		{
+			const int32 A = Puts[s], B = Puts[s + 1];
+			for (int32 i = A; i < B; ++i)
+			{
+				const int32 X = FMath::Max(A, i - 1), Y = FMath::Min(B - 1, i + 1);
+				W.Speed[i] = Y > X ? (float)FVector2D::Distance(W.Pos[X], W.Pos[Y]) * MoStepRate / (Y - X) : 0.f;
+			}
+			// nobody turns faster than their feet can follow, or walks on sideways once they look elsewhere: that turn waits until they are nearly there
+			for (int32 i = A + 1; i < B; ++i)
+			{
+				const float Was = W.Yaw[i - 1], Most = (Runs[i] ? 330.f : 160.f) / MoStepRate;
+				float To = W.Yaw[i];
+				if (W.Speed[i] > 30.f)
+				{
+					const float Way = MoYaw(W.Pos[i - 1], W.Pos[i]), Off = FRotator::NormalizeAxis(To - Way);
+					if (FMath::Abs(FRotator::NormalizeAxis(Was - Way)) < 40.f && FMath::Abs(Off) > 35.f) { To -= Off - FMath::Clamp(Off, -35.f, 35.f); }
+				}
+				W.Yaw[i] = Was + FMath::Clamp(To - Was, -Most, Most);
+			}
+			MoEven(W.Yaw, A, B, 4); MoEven(W.Yaw, A, B, 3); // a turn starts and ends softly, also where one runs into the next
+			FMoStretch& S = W.Stretches.AddDefaulted_GetRef();
+			S.First = A; S.From = When[s];
+			MoPutSteps(W, S, B, P.bStood && s == 0 ? &P : nullptr, Zero, P.Gait.IsValid() ? FMath::Max(20.f, P.Stride) : P.ClipStride, P.Gait.IsValid() ? FMath::Max(20.f, P.Stride) / FMath::Max(0.1f, P.Gait->Length) : P.ClipSpeed);
+			W.bMoves |= P.bStood;
+			for (int32 i = A + 1; i < B && !W.bMoves; ++i) { W.bMoves = W.Speed[i] > 1.f || FMath::Abs(W.Yaw[i] - W.Yaw[A]) > 1.f; }
+		}
+		return W;
+	}
+
+	/** Whether a movement leaves somebody standing on their own feet at that moment, 1 or 0 or on the way between: then the feet stay where they have put them. */
+	float MoOnFeet(const FWRMove& M, float T)
+	{
+		const FVector L = M.At(FWRMove::FootL, T), R = M.At(FWRMove::FootR, T), H = M.At(FWRMove::Hips, T);
+		const float Off = FMath::Max3((float)FVector::Dist(L, FVector(12, 2, 9)), (float)FVector::Dist(R, FVector(-13, -3, 9)), (float)FMath::Abs(H.Y) * 0.8f + FMath::Max(0.f, 88.f - (float)H.Z));
+		return 1.f - FMath::SmoothStep(5.f, 14.f, Off);
+	}
+
+	/** Everything about somebody at time T, worked out from the start. */
+	const FMoKey* MoStateAt(const FMoPlayer& P, float T, const FMoMove& Run, FVector2D& Pos, float& Yaw, float& Gone, FWRMoveState& St)
+	{
+		const FMoAt R = MoReadKeys(P, T);
+		Pos = R.Pos; Yaw = R.Yaw; Gone = R.Gone;
+		const float Pace = R.Pace, ActEnd = R.ActEnd, WasEnd = R.WasEnd, Set = R.Set; // Set: when they set off
+		const bool bRun = R.bRun;
+		const FMoKey* Act = R.Act;
+		const FMoKey* Was = R.Was;
+		float Phase = 0.f, Walks = FMath::SmoothStep(0.f, 0.8f, Pace), Arms = 1.f;
+		FVector2D Zero;
+		const FMoWay& W = MoWayOf(P, Zero);
+		if (W.bMoves)
+		{
+			const int32 N = W.Pos.Num();
+			const float At = FMath::Clamp((T - W.T0) * MoStepRate, 0.f, N - 1.001f);
+			int32 s = W.Stretches.Num() - 1;
+			while (s > 0 && W.Stretches[s].From > T) { --s; }
+			const FMoStretch& S = W.Stretches[s];
+			const int32 A = S.First, B = (s + 1 < W.Stretches.Num() ? W.Stretches[s + 1].First : N) - 1;
+			const auto Of = [A, B](const TArray<float>& V, float I) { I = FMath::Clamp(I, (float)A, (float)B); const int32 i = FMath::Min((int32)I, FMath::Max(A, B - 1)); return i >= B ? V[B] : FMath::Lerp(V[i], V[i + 1], I - i); };
+			Yaw = Of(W.Yaw, At); Phase = Of(W.Phase, At);
+			const float Speed = Of(W.Speed, At);
+			Walks = FMath::SmoothStep(4.f, 48.f, Of(W.Speed, At + 2.f));
+			float Air[2], Feet = 0.f;
+			const FVector2D Here = Pos - Zero, Ahead = MoAhead(Yaw), Left = MoLeft(Yaw);
+			for (int32 f = 0; f < 2; ++f)
+			{
+				FVector2D Foot; float FootYaw, High, Heel;
+				MoFoot(S, f, FMath::Max(At, (float)A) / MoStepRate, Foot, FootYaw, High, Heel, Air[f], Here);
+				const FVector2D D = Foot - Here;
+				St.Foot[f] = FVector(D | Left, D | Ahead, High);
+				St.FootYaw[f] = FootYaw - Yaw; St.FootHeel[f] = Heel;
+				Feet += 0.5f * (FootYaw - Yaw);
+			}
+			St.Feet = T < P.InCar ? 0.f : 1.f;
+			// the eyes are there first, then the shoulders; the hips wait for the feet. Somebody asleep on their feet looks at nothing
+			const float Eyes = P.Gait.IsValid() ? 0.35f : 1.f;
+			St.TurnHead = FMath::Clamp((Of(W.Yaw, At + 0.42f * MoStepRate) - Yaw) * Eyes, -55.f, 55.f);
+			St.TurnChest = FMath::Clamp((Of(W.Yaw, At + 0.2f * MoStepRate) - Yaw) * 0.6f * Eyes, -22.f, 22.f);
+			St.TurnHips = FMath::Clamp(Feet * 0.55f, -24.f, 24.f);
+			St.Sway = FVector(2.6f * (Air[1] - Air[0]), 0, -1.2f * FMath::Max(Air[0], Air[1])) * (1.f - Walks);
+			// short steps carry the hips higher than the long ones of the walk that is played
+			const float Full = P.Gait.IsValid() ? P.Stride : P.ClipStride, Usual = P.Gait.IsValid() ? P.Stride / FMath::Max(0.1f, P.Gait->Length) : P.ClipSpeed;
+			const auto Low = [](float Stride) { const float Reach = FMath::Min(60.f, 0.5f * MoOnGround * Stride); return 88.f - FMath::Sqrt(88.f * 88.f - Reach * Reach); };
+			St.Sway.Z += 0.65f * Walks * (Low(Full) - Low(MoStrideAt(Speed, Full, Usual)));
+			Arms = P.Gait.IsValid() ? 1.f : FMath::Clamp(0.45f + 0.6f * Speed / Usual, 0.6f, 1.f); // whoever goes slowly swings them less
+			St.LeanOn = FMath::Clamp((Of(W.Speed, At + 5.f) - Of(W.Speed, At - 5.f)) * 3.f / 65.f, -5.f, 6.f);
+			St.LeanIn = FMath::Clamp(Speed * (Of(W.Yaw, At + 4.f) - Of(W.Yaw, At - 4.f)) * (MoStepRate / 8.f) / 2300.f, -7.f, 7.f);
+		}
+		St.WalkTime = Phase; St.Strides = P.ClipStrides;
+		St.WalkWeight = Walks * Arms;
 		St.Clock = T + P.Phase;
 		St.IdleTime = St.Clock * (0.88f + 0.02f * FMath::Fmod(P.Phase, 5.f));
 		const FMoKey* Doing = nullptr;
@@ -324,12 +495,20 @@ namespace
 			}
 		}
 		const FMoMove& Own = P.Gait.IsValid() ? P.Gait : Run;
-		if ((bRun || P.Gait.IsValid()) && Pace > 0.f && Own.IsValid())
+		bool bOwn = false;
+		if (Own.IsValid() && (bRun ? Pace > 0.f : P.Gait.IsValid() && Walks > 0.f))
 		{
 			const float Long = P.Gait.IsValid() ? FMath::Max(1.f, P.Stride) : MoRunStride;
-			const float Stride = FMath::Fmod(Gone, Long) / Long * Own->Length, Much = FMath::SmoothStep(0.f, 0.6f, Pace);
+			const float Stride = (P.Gait.IsValid() && !bRun ? Phase - FMath::FloorToFloat(Phase) : FMath::Fmod(Gone, Long) / Long) * Own->Length, Much = P.Gait.IsValid() && !bRun ? Walks : FMath::SmoothStep(0.f, 0.6f, Pace);
+			if (bRun) { St.Feet *= 1.f - Much; St.Sway = St.Sway * (1.f - Much); }
 			if (Act && Act->T > Set && St.MoveWeight > 0.f) { St.Hold = Own; St.bHoldMirror = false; St.bHoldOnce = false; St.HoldTime = Stride; St.HoldWeight = Much; } // it begins while they still run: out of the run, not after it
-			else { St.Move = Own; St.bMirror = false; St.MoveTime = Stride; St.MoveWeight = Much; Doing = nullptr; }
+			else { bOwn = true; if (Act && St.MoveWeight > 0.f) { St.Hold = St.Move; St.HoldTime = St.MoveTime; St.HoldWeight = St.MoveWeight; St.bHoldMirror = St.bMirror; St.bHoldOnce = !Act->bLoop; } St.Move = Own; St.bMirror = false; St.MoveTime = Stride; St.MoveWeight = Much; Doing = nullptr; }
+		}
+		// a movement that kneels, sits or lies down has its own places for the feet
+		if (St.Feet > 0.f)
+		{
+			if (St.Hold.IsValid() && St.Hold.Get() != Own.Get() && St.Hold.Get() != Run.Get()) { St.Feet *= FMath::Lerp(1.f, MoOnFeet(*St.Hold, St.HoldTime), St.HoldWeight * (1.f - St.MoveWeight)); }
+			if (St.Move.IsValid() && !bOwn) { St.Feet *= FMath::Lerp(1.f, MoOnFeet(*St.Move, St.MoveTime), St.MoveWeight); const float Busy = 1.f - 0.6f * St.MoveWeight; St.TurnHead *= Busy; }
 		}
 		return Doing;
 	}
@@ -432,7 +611,7 @@ void AWRDirector::ReadyPlayer(FMoPlayer& P, const FString& RealId)
 	if (Walk && Walk->GetPlayLength() > 0.f)
 	{
 		const float Speed = (float)Walk->ExtractRootMotionFromRange(0.0, Walk->GetPlayLength(), FAnimExtractContext()).GetTranslation().Size2D() / Walk->GetPlayLength();
-		if (Speed > 20.f) { P.ClipSpeed = Speed; }
+		if (Speed > 20.f) { P.ClipSpeed = Speed; P.ClipStrides = FMath::Max(1, FMath::RoundToInt32(Speed * Walk->GetPlayLength() / 140.f)); P.ClipStride = Speed * Walk->GetPlayLength() / P.ClipStrides; const float Big = FMath::Max(0.1f, (float)Base->GetComponentScale().Z); P.ClipSpeed *= Big; P.ClipStride *= Big; }
 	}
 	Base->bPauseAnims = false;
 	Base->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; // posed while hidden, so the first frame on screen is right
@@ -609,6 +788,8 @@ void AWRDirector::SettleMoment()
 		TArray<FMoKey> Kept;
 		if (Doing && (Doing->bHold || Doing->bLoop)) { FMoKey K = *Doing; K.T = -St.MoveTime / K.Rate; K.In = 0.f; if (K.bHold && !K.bLoop) { K.T -= 100.f; } Kept.Add(K); }
 		P.Keys = Kept;
+		P.bStood = St.Feet > 0.5f && T < P.Until;
+		for (int32 f = 0; f < 2 && P.bStood; ++f) { P.StoodAt[f] = Pos + MoLeft(Yaw) * St.Foot[f].X + MoAhead(Yaw) * St.Foot[f].Y; P.StoodYaw[f] = Yaw + St.FootYaw[f]; }
 		P.At = Pos; P.Yaw = Yaw; P.Gone = Gone; P.Phase += T;
 		if (T < P.From || P.IsGone(T, true)) { P.From = P.Until = -1.e6f; } else { P.From = -1.e6f; P.Until = 1.e6f; }
 		for (FMoProp& H : P.Props) { H.From = T >= H.From ? -1.e6f : H.From - T; H.DropT = T >= H.DropT ? -1.e6f : 1.e6f; }
@@ -738,6 +919,7 @@ void AWRDirector::TickMoment(float Dt)
 		FVector2D Pos; float Yaw, Gone; FWRMoveState St;
 		const FMoKey* Doing = MoStateAt(P, T, Run, Pos, Yaw, Gone, St);
 		USkeletalMeshComponent* Base = P.Base.Get();
+		if (Base) { const double Big = FMath::Max(0.01, (double)Base->GetComponentScale().Z); for (FVector& Foot : St.Foot) { Foot = Foot / Big; } } // Toby is smaller than his skeleton: places on the ground in its measure
 		const float High = P.Lift ? P.Lift(T, Pos) : 0.f;
 		const bool bSits = T < P.InCar;
 		if ((P.bOnCar || bSits) && CarRoot)
