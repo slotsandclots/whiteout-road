@@ -753,10 +753,11 @@ class Game {
       out.push(...this.say(H.globe[S.nextWeather], this.about())); const fine = comps.filter(id => this.P(id).hold > 2); if (fine.length) out.push(...this.say(this.turn('hum', H.globe.hum), this.about(fine[Math.floor(this.snow() * fine.length)])));
     }
     const next = comps.find(id => id !== early); if (early && next && this.P(next).hold <= 3 && !S.book.includes(next)) out.push(...this.say(this.turn('early', H.early), { ...this.about(next), other: early }));
+    const here = [];
     for (const id of comps) {
       const h = this.P(id).hold; if (h > 2 || n >= H.signsPerNight) continue;
-      const all = H.signs[h]; const free = all.map((t, i) => i).filter(i => !S.signs.includes(h + '_' + i)); const i = free.length ? free[Math.floor(this.snow() * free.length)] : Math.floor(this.snow() * all.length);
-      S.signs.push(h + '_' + i); n += 1; out.push(...this.say(all[i], this.about(id)));
+      const all = H.signs[h]; const fresh = all.map((t, i) => i).filter(i => !here.includes(h + '_' + i)); const unsaid = fresh.filter(i => !S.signs.includes(h + '_' + i)); const free = unsaid.length ? unsaid : fresh; if (!free.length) continue; // never the same words from two people on one screen
+      const i = free[Math.floor(this.snow() * free.length)]; here.push(h + '_' + i); S.signs.push(h + '_' + i); n += 1; out.push(...this.say(all[i], this.about(id)));
     }
     return out;
   }
