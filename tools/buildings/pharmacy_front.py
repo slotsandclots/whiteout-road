@@ -2,7 +2,7 @@
 python pharmacy_front.py look front,near,road,alley [full] [lit]"""
 from bkit import *
 NAME = 'pharmacy_front'
-GLOWS = {'ColdPane': ((.62, .80, 1.0), .5), 'WarmPane': ((1.0, .44, .13), .55), 'CrossGreen': ((.06, 1.0, .25), 5.0), 'BulbWarm': ((1.0, .66, .32), 14.0)}
+GLOWS = {'ColdPane': ((.62, .80, 1.0), .5), 'WarmPane': ((1.0, .33, .07), .42), 'CrossGreen': ((.06, 1.0, .25), 5.0), 'BulbWarm': ((1.0, .66, .32), 14.0)}
 W0, W1, L, H = -340 - T, 340 + T, 1000 + 2 * T, 372; OUT = (-T, W0, L - T, W1); TRIM, STONE, CLOTH = (.10, .17, .14), (.85, .83, .76), (.10, .23, .17)
 def corbels(m, y0, y1, z, tint):
     """Three courses stepping out, with teeth below: the head of a shop front."""

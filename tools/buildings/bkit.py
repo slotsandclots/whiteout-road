@@ -198,7 +198,7 @@ def blanket(m, Q, t=22, seed=0, bare=0.0, hang=9, cell=12, open_top=True, wind=0
         if bare: k = n3(p.x, p.y, seed + 9, 110) + .35 * n3(p.x, p.y, seed + 2, 30); h *= ss(-.62 + bare, -.38 + bare, k); h -= 3 * (1 - ss(-.62 + bare, -.38 + bare, k))
         droop = 7 * (1 - ss(0, hang + 12, V + hang)); return tuple(p + Vector((0, 0, h * rim - droop - (2 if rim < .02 else 0))))
     snowsheet(m, f, nu, nv + 5, 1.7)
-def drifts(m, rect, H=48, R=170, seed=0, clear=(), step=16, lee=(0, 0), floor=-13):
+def drifts(m, rect, H=48, R=170, seed=0, clear=(), step=16, lee=(0, 0), floor=-13, z=0):
     """Snow blown against the walls of rect = (x0, y0, x1, y1), the outside of the house. clear: (x, y, radius) kept low, as in front of doors. lee: the way the wind blows, more snow there."""
     x0, y0, x1, y1 = rect; S = []
     for (ax, ay), (bx, by), n in (((x0, y1), (x0, y0), (-1, 0)), ((x0, y0), (x1, y0), (0, -1)), ((x1, y0), (x1, y1), (1, 0)), ((x1, y1), (x0, y1), (0, 1))):
@@ -207,7 +207,7 @@ def drifts(m, rect, H=48, R=170, seed=0, clear=(), step=16, lee=(0, 0), floor=-1
     def f(u, v):
         x, y, a, b = S[min(len(S) - 1, int(round(u * (len(S) - 1))))]; r = v ** 1.5; w = 1 + .5 * (a * lee[0] + b * lee[1]); base = H * w * (.75 + .75 * n3(x, y, seed, 190) + .22 * n3(x, y, seed + 3, 50)); out = R * (.8 + .4 * n3(x, y, seed + 7, 210)) * r; px, py = x + a * (out - 2), y + b * (out - 2)
         for cx, cy, cr in clear: base *= .06 + .94 * ss(cr * .55, cr * 1.5, math.hypot(px - cx, py - cy))
-        h = max(3, base) * ((1 - r) ** 1.7) * (1 - .16 * math.exp(-(out / 14) ** 2)); return (px, py, h + 1.6 * n3(px, py, seed, 26) * (1 - r) + floor * r)
+        h = max(3, base) * ((1 - r) ** 1.7) * (1 - .16 * math.exp(-(out / 14) ** 2)); return (px, py, h + 1.6 * n3(px, py, seed, 26) * (1 - r) + floor * r + z)
     m.at(); snowsheet(m, f, len(S) - 1, nv)
 def icicles(m, a, b, seed=0, per=11, longest=42, gap=.35):
     r = random.Random(seed); a, b = Vector(a), Vector(b); L = (b - a).length; m.at(); s = 0
@@ -220,7 +220,7 @@ def icicles(m, a, b, seed=0, per=11, longest=42, gap=.35):
 # ---- things on walls
 def lampshade(m, at, yaw=0, tint=(.05, .09, .07), bulb='BulbWarm', arm=26):
     """A barn lamp on a bent pipe; +x of its own frame is out of the wall."""
-    m.at(at, (0, 0, yaw)); m.lathe([[4, -1], [4, 1]], 'Rust', tint, 12) if 0 else None; m.box((0, -5, -5), (2, 5, 5), 'Rust', tint, .8); m.tube(curve([(1, 0, 0), (12, 0, 12), (arm - 4, 0, 13), (arm, 0, 2)], 5), 1.1, 'Rust', tint, 8); o = m.M.copy(); m.M = o @ Matrix.Translation((arm, 0, 0))
+    m.at(at, (0, 0, yaw)); m.box((0, -5, -5), (2, 5, 5), 'Rust', tint, .8); m.tube(curve([(1, 0, 0), (12, 0, 12), (arm - 4, 0, 13), (arm, 0, 2)], 5), 1.1, 'Rust', tint, 8); o = m.M.copy(); m.M = o @ Matrix.Translation((arm, 0, 0))
     m.lathe([[2.4, 3], [3, 0], [6, -3], [15, -8], [16, -9.5], [15.4, -9.5], [5.5, -4], [2, -3.6]], 'Rust', tint, 24, cap=False); m.M = o @ Matrix.Translation((arm, 0, -8)); m.ball((0, 0, 0), (3, 3, 4), bulb, seg=12, rings=8); m.at()
 def meter(F, m, u, z=150):
     F.on(m); m.box((u - 10, 0, z - 18), (u + 10, 9, z + 14), 'Rust', ZINC, 1); M = m.M.copy(); m.M = M @ Matrix.Translation((u, 9, z + 2)) @ Matrix.Rotation(-math.pi / 2, 4, 'X'); m.lathe([[8, 0], [8, 4], [7.4, 8], [4, 10], [.01, 10.4]], 'Glass', seg=20); m.lathe([[7, 0], [7, 2]], 'Plain', (.5, .5, .47), 20); m.M = M; m.tube([(u, 4, z + 14), (u, 4, F.H + 30)], 1.8, 'Rust', ZINC, 8); m.tube([(u, 4, z - 18), (u, 4, 0)], 1.6, 'Rust', ZINC, 8)
@@ -233,8 +233,8 @@ def chimney(m, x, y, z0, z1, w=42, l=56, snow=None):
 def stage(G):
     """Night, snow and trees round the building; none of it is exported."""
     a, b, c, d = G['OUT']; m = Model('Ground'); keep = lambda x, y: ss(0, 260, max(a - x, x - c, b - y, y - d))
-    def g(x, y): return -5 + keep(x, y) * (10 * n3(x, y, 1, 420) + 3 * n3(x, y, 2, 90)) + 1.0 * n3(x, y, 3, 22) + 60 * ss(1400, 5200, max(a - 900 - x, x - c, abs(y) - 700)) * (1 + n3(x, y, 5, 1500)) - G.get('track', lambda x, y: 0)(x, y)
-    m.sheet(lambda u, v: (lambda x, y: (x, y, g(x, y)))(-2400 + 4400 * u, -2100 + 4200 * v), 260, 250, 'Drift', size=(4400, 4200)); m.sheet(lambda u, v: (lambda x, y: (x, y, -14 if abs(y) < 2000 and -2300 < x < 1900 else g(x, y)))(-6000 + 16000 * u, -9000 + 18000 * v), 110, 120, 'Drift', size=(16000, 18000)); place('Ground')
+    def g(x, y): return G.get('GROUND', 0) - 5 + keep(x, y) * (10 * n3(x, y, 1, 420) + 3 * n3(x, y, 2, 90)) + 1.0 * n3(x, y, 3, 22) + 60 * ss(1400, 5200, max(a - 900 - x, x - c, abs(y) - 700)) * (1 + n3(x, y, 5, 1500)) - G.get('track', lambda x, y: 0)(x, y)
+    m.sheet(lambda u, v: (lambda x, y: (x, y, g(x, y)))(-2400 + 4400 * u, -2100 + 4200 * v), 260, 250, 'Drift', size=(4400, 4200)); m.sheet(lambda u, v: (lambda x, y: (x, y, G.get('GROUND', 0) - 14 if abs(y) < 2000 and -2300 < x < 1900 else g(x, y)))(-6000 + 16000 * u, -9000 + 18000 * v), 110, 120, 'Drift', size=(16000, 18000)); place('Ground')
 def trees(G):
     src = os.path.expanduser(os.environ.get('TREES', '~/work/trees/import/snow_trees/')); kinds = {}; r = random.Random(G.get('SEED', 4)); a, b, c, d = G['OUT']
     if not os.path.exists(src): return
@@ -244,7 +244,7 @@ def trees(G):
     spots = G.get('TREES', []) + [(r.uniform(c + 250, c + 3600), r.uniform(-3800, 3800)) for _ in range(150)] + [(r.uniform(-300, c + 600), s * r.uniform(1300, 3600)) for _ in range(30) for s in (-1, 1)]
     for x, y in spots:
         if G.get('CLEARING') and G['CLEARING'](x, y): continue
-        me, M = kinds[r.choice(list(kinds))]; o = bpy.data.objects.new('tree', me); bpy.context.collection.objects.link(o); s = r.uniform(.8, 1.35); o.matrix_world = Matrix.Translation(P((x, y, -8))) @ Matrix.Rotation(r.uniform(0, 6.3), 4, 'Z') @ Matrix.Scale(s, 4) @ M
+        me, M = kinds[r.choice(list(kinds))]; o = bpy.data.objects.new('tree', me); bpy.context.collection.objects.link(o); s = r.uniform(.8, 1.35); o.matrix_world = Matrix.Translation(P((x, y, G.get('GROUND', 0) - 8))) @ Matrix.Rotation(r.uniform(0, 6.3), 4, 'Z') @ Matrix.Scale(s, 4) @ M
 def haze(path, G, seed, eye, look_, fov, res, snowfall=1.0):
     """Lays distance haze and falling flakes over a picture, from a second quick render of how far everything is."""
     from PIL import Image, ImageFilter, ImageDraw
@@ -265,7 +265,7 @@ def look(G, names, full=False, lit=False):
     for q in G['LAMPS']:
         if q.get('lit') and not lit: continue
         lamp(q['at'], q['w'], q.get('color', (1, .70, .40)), q.get('size', 8), q.get('to'), q.get('cone'), q.get('kind'))
-    os.makedirs(WORK + 'out', exist_ok=True); res = (1600, 900) if full else (960, 540)
+    os.makedirs(WORK + 'out', exist_ok=True); res = (1280, 720) if full else (960, 540)
     for i, n in enumerate(names):
         e, k, f, x = G['SHOTS'][n]; p = WORK + 'out/%s_%s%s.jpg' % (G['NAME'], n, '_lit' if lit else ''); shot(p, e, k, f, res, 40 if full else 24, x); haze(p, G, i, e, k, f, res)
 def run(G):

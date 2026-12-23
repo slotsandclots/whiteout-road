@@ -2,7 +2,7 @@
 python house.py look front,near,corner,side [full] [lit]"""
 from bkit import *
 NAME = 'house'
-GLOWS = {'WarmPane': ((1.0, .44, .13), .55), 'BulbWarm': ((1.0, .66, .32), 14.0)}
+GLOWS = {'WarmPane': ((1.0, .33, .07), .42), 'BulbWarm': ((1.0, .66, .32), 14.0)}
 W0, W1, L, H = -230 - T, 230 + T, 620 + 2 * T, 276          # outside of the walls
 OUT = (-T, W0, L - T, W1); PITCH = .78
 PAINT, TRIM = (.56, .60, .60), (.74, .73, .69)

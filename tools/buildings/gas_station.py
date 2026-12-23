@@ -2,7 +2,7 @@
 python gas_station.py look front,near,pumps,road,bay [full] [lit]"""
 from bkit import *
 NAME = 'gas_station'
-GLOWS = {'WarmPane': ((1.0, .44, .13), .55), 'ColdPane': ((.62, .80, 1.0), .75), 'TubeCold': ((.78, .90, 1.0), 9.0), 'BulbWarm': ((1.0, .66, .32), 14.0)}
+GLOWS = {'WarmPane': ((1.0, .33, .07), .42), 'ColdPane': ((.62, .80, 1.0), .75), 'TubeCold': ((.78, .90, 1.0), 9.0), 'BulbWarm': ((1.0, .66, .32), 14.0)}
 W0, W1, B1, L, H = -400 - T, 400 + T, 400 + T + 540, 900 + 2 * T, 330
 OUT = (-T, W0, L - T, B1)
 CREAM, RED, STEEL = (.70, .67, .56), (.36, .045, .035), (.40, .41, .42)
@@ -108,14 +108,14 @@ def build():
     for y in (-225, -80, 80, 225): cs.at((mid, y, 184), (0, 0, 90)); ridge(cs, -36, 36, -23, 23, 0, 7 + y % 5, y); cs.at()
     drifts(cs, (mid - 62, -400, mid + 62, 400), 13, 90, 8, clear=[(mid, y, 60) for y in (-150, 150)])
     # the tall post for a price board: an empty frame, 260 x 190
-    q = Model('GasStation_Post'); [q.box((-9, y - 9, -40), (9, y + 9, 760), 'Rust', STEEL, 1.5, along=2) for y in (-95, 95)]; frame(q, -130, 130, 520, 760, -13, 13, 8, 'Rust', (.62, .10, .07)) if 0 else None
+    q = Model('GasStation_Post'); [q.box((-9, y - 9, -40), (9, y + 9, 760), 'Rust', STEEL, 1.5, along=2) for y in (-95, 95)]
     for z in (512, 752): q.box((-14, -138, z), (14, 138, z + 9), 'Rust', RED, 1)
     for y in (-138, 129): q.box((-14, y, 512), (14, y + 9, 761), 'Rust', RED, 1)
     q.box((-9, -130, 520), (9, 130, 753), 'Rust', (.70, .68, .60), .5); drifts(q, (-9, -104, 9, 104), 34, 90, 3)
     s.at(); [place(n) for n in ('GasStation_Shell', 'GasStation_Snow', 'GasStation_Dark', 'GasStation_Lit', 'GasStation_Canopy', 'GasStation_CanopySnow')]; place('GasStation_Post', (-1300, -800, 0), 0)
 mid_ = (CX0 + CX1) / 2
 LAMPS = [{'at': (mid_ + 160, y, CH - 24), 'w': 48, 'color': (.70, .86, 1), 'size': 40, 'lit': True} for y in (-250, 250)] + [{'at': (-T - 58, y, H + 26), 'w': 9, 'size': 4, 'lit': True} for y in (-260, 260)] + [{'at': (-T - 40, y, 150), 'w': 14, 'color': (.66, .82, 1), 'size': 60, 'lit': True} for y in (-220, 220)] + [{'at': (150, W0 - 30, 236), 'w': 12, 'size': 4}]
-SHOTS = {'front': ((-1950, -260, 175), (0, 150, 270), 60, 1.2), 'near': ((-420, -330, 160), (0, 40, 165), 72, 1.0), 'pumps': ((-1330, -420, 165), (-560, 150, 190), 66, .9), 'road': ((-2050, -1050, 180), (-300, 80, 300), 52, 1.2), 'bay': ((-560, 330, 165), (0, 760, 170), 66, 1.2)}
+SHOTS = {'front': ((-1950, -260, 175), (0, 150, 270), 60, 1.2), 'near': ((-420, -330, 160), (0, 40, 165), 72, 1.0), 'pumps': ((-1330, -420, 165), (-560, 150, 190), 66, .9), 'road': ((-2050, -560, 180), (-300, 120, 280), 54, 1.2), 'bay': ((-560, 330, 165), (0, 760, 170), 66, 1.2)}
 TREES = [(400, -900), (800, -700), (1200, 200), (1150, 700), (500, 1300), (900, 1200)]
 def track(x, y): return (6 + 2.5 * n3(x, y, 9, 60)) * sum(math.exp(-((x - k + 26 * math.sin(y / 420)) / 15) ** 4) for k in (-1140, -985, -770, -610)) * ss(-2100, -1500, -abs(y) - 0)
 run(globals())

@@ -2,7 +2,7 @@
 python chapel.py look front,near,side,graves [full] [lit]"""
 from bkit import *
 NAME = 'chapel'
-GLOWS = {'WarmPane': ((1.0, .44, .13), .55), 'BulbWarm': ((1.0, .66, .32), 14.0)}
+GLOWS = {'WarmPane': ((1.0, .33, .07), .42), 'BulbWarm': ((1.0, .66, .32), 14.0)}
 W0, W1, L, H = -300 - T, 300 + T, 1100 + 2 * T, 432; OUT = (-T, W0, L - T, W1); PITCH = 1.05; PAINT, TRIM = (.80, .80, .77), (.86, .85, .80); TX0, TX1, TY = 40, 250, 105
 def arched(F, m, h, seed, trim=TRIM, glow=None):
     """A tall window with a pointed head on top of the square hole h: the head is a false one, dark, with bars."""
@@ -54,8 +54,8 @@ def build():
     n = Model('Chapel_Board'); [n.box((-4, y - 4, -40), (4, y + 4, 168), 'Clap', TRIM, .7, 1, along=2) for y in (-62, 62)]; n.box((-3, -58, 78), (3, 58, 152), 'Clap', (.10, .11, .10), .5); frame(n.at((0, -58, 0), (0, 0, 90)), 0, 116, 78, 152, -5, 5, 5, 'Clap', TRIM); n.at(); n.box((-14, -74, 168), (14, 74, 172), 'Shingle', (1, 1, 1), .8); n.at((0, 0, 172), (0, 0, 90)); ridge(n, -73, 73, -13, 13, 0, 11, 2); place('Chapel_Board', (-330, 300, 0), 14)
     f = Model('Chapel_Fence'); r = random.Random(3)
     for i in range(13): a = -120 + i * 20; f.at((0, a, 0), (r.uniform(-2, 2), r.uniform(-2, 2), 0)); f.tube([(0, 0, -30), (0, 0, 92)], 1.0, 'Rust', IRON, 6); f.lathe([[1, 90], [2.6, 95], [.05, 104]], 'Rust', IRON, 6)
-    f.at(); [f.box((-1.6, -122, z), (1.6, 122, z + 3.4), 'Rust', IRON, .3, 1) for z in (18, 78)]; f.box((-4, -126, -40), (4, -118, 118), 'Rust', IRON, .8); f.lathe([[0.1, 0], [.1, 1]], 'Rust', IRON, 6); f.at((0, 0, 81), (0, 0, 90)); ridge(f, -118, 118, -1.6, 1.6, 0, 4, 8); f.at(); drifts(f, (-3, -122, 3, 122), 30, 80, 4)
-    for i in range(6): place('Chapel_Fence', (60 + i * 0, W1 + 160 + i * 244 + 0, 0), 0) if i != 0 else None
+    f.at(); [f.box((-1.6, -122, z), (1.6, 122, z + 3.4), 'Rust', IRON, .3, 1) for z in (18, 78)]; f.box((-4, -126, -40), (4, -118, 118), 'Rust', IRON, .8); f.at((0, 0, 81), (0, 0, 90)); ridge(f, -118, 118, -1.6, 1.6, 0, 4, 8); f.at(); drifts(f, (-3, -122, 3, 122), 30, 80, 4)
+    for i in range(1, 6): place('Chapel_Fence', (60, W1 + 160 + i * 244, 0), 0)
     for k, z in enumerate(('round', 'square', 'cross', 'low')): stone('Grave_' + z.title(), z, k + 1)
     r = random.Random(12)
     for i in range(4):
