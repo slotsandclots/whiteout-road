@@ -43,6 +43,10 @@
     "id": "scrap",
     "label": "Take the hinges and the stove door instead",
     "hint": "There isn't time for both.",
+    "requires": {
+     "noFlag": "schoolStripped"
+    },
+    "hideIfLocked": true,
     "outcomes": [
      {
       "text": [
@@ -57,6 +61,10 @@
         "op": "res",
         "res": "scrap",
         "n": 2
+       },
+       {
+        "op": "flag",
+        "flag": "schoolStripped"
        }
       ],
       "w": 1,
@@ -380,6 +388,10 @@
     "id": "scrap",
     "label": "Take the copper nails instead",
     "hint": "There isn't time for both.",
+    "requires": {
+     "noFlag": "boatStripped"
+    },
+    "hideIfLocked": true,
     "outcomes": [
      {
       "text": [
@@ -394,6 +406,10 @@
         "op": "res",
         "res": "scrap",
         "n": 2
+       },
+       {
+        "op": "flag",
+        "flag": "boatStripped"
        }
       ],
       "w": 1,
