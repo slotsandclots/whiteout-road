@@ -83,9 +83,9 @@ def tube(p, P, r, mat, k=8, snow=0.0, cap=True, dark=1.0, rust=0.0, plaster=0.0,
             f = np.array([(0, i + 1, i + 2) for i in range(k)])[:, ::s]; p.add(np.vstack([P[e], V[e]]), f, 'wood' if mat in ('bark', 'birch') else mat, np.tile((0, dark * .85, rust), (k + 2, 1)), np.tile(T[e] * s, (k + 2, 1)))
 
 
-def sheet(p, X, Y, H, low=-.12, mat='snow', col=(1, 1, 0), tris=0):
+def sheet(p, X, Y, H, low=-.12, mat='snow', col=(1, 1, 0), tris=0, dive=6):
     """snow as a height over the ground. Its rim dives under the ground, so that uneven ground shows no edge; what is below `low` is left out"""
-    if low > -9: H = np.where(H < 0, H * 6, H); low = -.22
+    if low > -9: H = np.where(H < 0, H * dive, H); low = -.22
     a, b = X.shape; V = np.stack([X, Y, np.maximum(H, low)], -1).reshape(-1, 3); F = quads(a, b); h = H.ravel(); F = F[(h[F] > low).any(1)]; i, F = np.unique(F, return_inverse=True); V, F, c = V[i], F.reshape(-1, 3), np.broadcast_to(col, (a * b, 3))[i] if np.ndim(col) < 3 else np.reshape(col, (-1, 3))[i]
     if tris and len(F) > tris:
         import fast_simplification as fs; from scipy.spatial import cKDTree; W, F = fs.simplify(V.astype(np.float32), F.astype(np.int32), 1 - tris / len(F), agg=5); c = c[cKDTree(V).query(W)[1]]; V = W
@@ -124,7 +124,8 @@ class Block:
             G = np.mgrid[tuple(slice(0, k) for k in F.shape)].astype(np.float32); h = snow * np.clip(1 + (1 - even) * .55 * noise(b.X, b.Y, 0, .9, seed + 40), .25, 2)
             S = ndi.map_coordinates(F, [G[0] + h * wind / s, G[1], G[2] - h / s], order=1, mode='nearest') + h * hold * (1 + (1 - even) * (.5 * noise(b.X, b.Y, b.Z, 1.6, seed + 41) + .3 * noise(b.X, b.Y, b.Z, 5, seed + 42))); S = ndi.gaussian_filter(S, soft)
         if ground is not None: g = b.Z - ground[..., None] + (1 - even) * .012 * noise(b.X, b.Y, 0, 3, seed + 43); k = .10; q = np.clip(.5 + .5 * (S - g) / k, 0, 1); S = S * (1 - q) + g * q - k * q * (1 - q)
-        U = np.minimum(F, S); V, T, _, _ = measure.marching_cubes(U, 0, method='lewiner'); T = T[:, ::-1] if _inward(V, T, U) else T
+        U = np.minimum(F, S); ends = np.ndim(even) > 0        # pieces that join along X are closed at both ends, a hair past the joint
+        V, T, _, _ = measure.marching_cubes(np.pad(U, ((1, 1), (0, 0), (0, 0)), constant_values=s) if ends else U, 0, method='lewiner'); V[:, 0] -= ends; T = T[:, ::-1] if _inward(V, T, U) else T
         if len(T) > tris: V, T = fs.simplify(V.astype(np.float32), T.astype(np.int32), 1 - tris / len(T), agg=5)
         at = lambda A, v: ndi.map_coordinates(A, v.T, order=1, mode='nearest'); N = np.stack([at(g, V) for g in np.gradient(ndi.gaussian_filter(U, .6))], -1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
         open_ = ndi.gaussian_filter((U > 0).astype(np.float32), 2.5 if min(U.shape) > 20 else 1.2); ao = np.clip(at(open_, V + N * 1.6) * 1.55, .28, 1); R = ss(-.5, .7, at(F - S, V) / s) if snow > 0 or ground is not None else np.zeros(len(V)); W = V * s + b.lo; C = np.stack([R, np.maximum(ao, R * .75), glaze(W, N) if glaze else np.zeros(len(V))], -1)

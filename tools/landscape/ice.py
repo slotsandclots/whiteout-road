@@ -19,11 +19,11 @@ def ridge_(n, L, H, W, seed, k, step, tris):
     R = np.random.default_rng(seed); b = Block((-L / 2 - .4, -W, -.25), (L / 2 + .4, W, H * 1.25), step); F = np.full(b.X.shape, 9., np.float32)
     for i in range(k):
         x = R.uniform(-L / 2, L / 2); f = 1 - .55 * abs(2 * x / L) ** 2; z = H * f * R.random() ** 1.5 * .75; y = R.normal(0, W * .26) * (1 - z / H * .6); s = R.uniform(.35, .95) * (H / 1.6) ** .4; M = (turn('z', R.uniform(-60, 60) + 180 * (R.random() < .5)) @ turn('y', R.uniform(10, 58)))[:3, :3]; c = (x, y, z); lo = np.maximum(0, ((np.array(c) - 1.5 * s - b.lo) / step).astype(int)); hi = np.minimum(F.shape, ((np.array(c) + 1.5 * s - b.lo) / step).astype(int) + 2); sl = tuple(slice(u, v) for u, v in zip(lo, hi)); t = object.__new__(Block); t.X, t.Y, t.Z = b.X[sl], b.Y[sl], b.Z[sl]; F[sl] = np.minimum(F[sl], plate(t, c, M, s, R.uniform(.12, .26), seed + i, 6))
-    F = np.minimum(F, b.Z - (H * .42 * np.exp(-(b.Y / (W * .33)) ** 2) * (1 - np.abs(2 * b.X / (L + .6)) ** 3) * (1 + .5 * noise(b.X, b.Y, 0, 1.2, seed)) - .08)); g = .42 * H * np.exp(-((b.Y[..., 0] - .1) / (W * .48)) ** 2) * (1 - np.abs(2 * b.X[..., 0] / (L + .7)) ** 4) - .09; return b.piece(n, F, 'ice', .17, .40, .35, seed, tris, g)
+    F = np.minimum(F, b.Z - (H * .42 * np.exp(-(b.Y / (W * .33)) ** 2) * (1 - np.abs(2 * b.X / (L + .6)) ** 3) * (1 + .5 * noise(b.X, b.Y, 0, 1.2, seed)) - .08)); g = .42 * H * np.exp(-((b.Y[..., 0] - .1) / (W * .48)) ** 2) * (1 - np.abs(2 * b.X[..., 0] / (L + .7)) ** 4) - .09; g = g - .3 * ss(W - .45, W - .05, np.abs(b.Y[..., 0])) - .3 * ss(L / 2 - .05, L / 2 + .35, np.abs(b.X[..., 0])); return b.piece(n, F, 'ice', .17, .40, .35, seed, tris, g)
 
 
 def slab(n, seed, s, tilt):
-    b = Block((-s * 1.2, -s, -.25), (s * 1.6, s, s * 1.75), .042); F = plate(b, (0, 0, s * .5), (turn('z', 8) @ turn('y', tilt))[:3, :3], s, .24, seed, 7); return b.piece(n, F, 'ice', .09, .45, .4, seed, 7000, foot(b, F, .28, .9, seed))
+    b = Block((-s * 1.7, -s * 1.35, -.25), (s * 2.1, s * 1.35, s * 1.75), .048); F = plate(b, (0, 0, s * .5), (turn('z', 8) @ turn('y', tilt))[:3, :3], s, .24, seed, 7); return b.piece(n, F, 'ice', .09, .45, .4, seed, 7000, foot(b, F, .28, .9, seed))
 
 
 def field(n):
@@ -42,8 +42,8 @@ def crack(n):
 
 
 def hole(n):
-    b = Block((-2.4, -2.4, -.55), (2.4, 2.4, .7), .05); r = np.hypot(b.X, b.Y * 1.15) + .30 * fbm(b.X, b.Y, 0, .9, 31, 3); F = smax(1.15 - r, np.abs(b.Z + .16) - .16, .03); R = np.random.default_rng(32)
-    for i in range(9): a = R.uniform(0, 6.28); q = R.uniform(.3, 1.25); F = np.minimum(F, plate(b, (math.cos(a) * q, math.sin(a) * q, -.16 + .22 * (q > .9)), (turn('z', R.uniform(0, 360)) @ turn('y', R.uniform(8, 34)))[:3, :3], R.uniform(.22, .5), .13, 33 + i, 6))
+    b = Block((-2.4, -2.4, -.75), (2.4, 2.4, .7), .05); r = np.hypot(b.X, b.Y * 1.15) + .30 * fbm(b.X, b.Y, 0, .9, 31, 3); F = smax(1.15 - r, np.abs(b.Z + .16) - .16, .03); R = np.random.default_rng(32)
+    for i in range(9): a = R.uniform(0, 6.28); q = R.uniform(.3, 1.25); F = np.minimum(F, plate(b, (math.cos(a) * q, math.sin(a) * q, -.16 + .16 * (q > .9)), (turn('z', R.uniform(0, 360)) @ turn('y', R.uniform(8, 34)))[:3, :3], R.uniform(.22, .5), .13, 33 + i, 6))
     rim = ss(1.7, 2.35, np.maximum(np.abs(b.X), np.abs(b.Y))); F = np.maximum(F, b.Z + .30 * rim); return b.piece(n, F, 'ice', .07, .35, .1, 34, 14000)
 
 

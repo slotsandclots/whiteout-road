@@ -9,10 +9,10 @@ def boot(X, Y, x, y, a, bare=False, left=1, deep=.075):
     d = np.minimum(np.hypot((u + .10) / .048, v / .040) - 1, np.hypot((u - .055) / .095, (v - .004) / .054) - 1); tread = .006 * np.sin(u * 190) * (d < -.15); return np.where(d < 0, -deep * np.clip(-d * 5, 0, 1) ** .4 + tread, .018 * np.exp(-d * 1.6))
 
 
-def strip(n, marks, L=6.0, W=.40, seed=1, step=.020, tris=12000, h=.085):
-    A = W + .45; p = Piece(n); X, Y = patch(-L / 2, L / 2, -A, A, step); e = ss(0, .8, L / 2 - np.abs(X) + .3 * noise(X, Y, 0, 1.1, seed + 9) - .2) * ss(-.05, .62, A - np.abs(Y) + .30 * noise(X, Y, 0, .8, seed) - .12); H = h * e * (1 + .22 * noise(X, Y, 0, 1.6, seed + 1)) + .004 * noise(X, Y, 0, 9, seed + 2) * e; D = np.zeros_like(H); U = np.zeros_like(H)
+def strip(n, marks, L=6.6, W=.40, seed=1, step=.020, tris=12000, h=.085):
+    A = W + .75; p = Piece(n); X, Y = patch(-L / 2, L / 2, -A, A, step); q = np.minimum(L / 2 - np.abs(X) + .3 * noise(X, Y, 0, 1.1, seed + 9) - .45, A - np.abs(Y) + .22 * noise(X, Y, 0, .8, seed) - .36); e = ss(-.02, .50, q); H = h * e * (1 + .22 * noise(X, Y, 0, 1.6, seed + 1)) + .004 * noise(X, Y, 0, 9, seed + 2) * e; D = np.zeros_like(H); U = np.zeros_like(H)
     for f in marks: d = f(X, Y); D = np.minimum(D, d); U = np.maximum(U, d)
-    H = H + np.where(D < 0, D, U) * np.clip(e * 1.4, 0, 1) - .012 * (1 - ss(0, .06, e)); sheet(p, X, Y, H, col=np.stack([X * 0 + 1, 1 - 5.5 * np.clip(-D, 0, .1), X * 0], -1), tris=tris); return p
+    H = H + np.where(D < 0, D, U) * np.clip(e * 1.4, 0, 1) + .16 * np.minimum(0, q); sheet(p, X, Y, H, col=np.stack([X * 0 + 1, 1 - 5.5 * np.clip(-D, 0, .1), X * 0], -1), tris=tris, dive=1); return p
 
 
 def walk(seed, bare=False, y0=0, x0=-2.7, x1=2.7, stride=.66, wide=.09, **k):
@@ -44,7 +44,7 @@ def wall(n, H, seed, gap=False):
     """cut by a blade: steps in the snow, dirty at the foot. Ends alike"""
     L = 8; b = Block((-L / 2, -.7, -.25), (L / 2, 3.0, H * 1.35), .065); x, y, z = b.X, b.Y, b.Z; w = ss(L / 2 - 1.4, L / 2 - .1, np.abs(x)); q = x - np.sign(x) * L / 2; mix = lambda s, k, zz=0: noise(x, y, z * zz, s, seed + k) * (1 - w) + noise(q, y, z * zz, s, 500 + k) * w; hh = H * (1 - w) + 1.7 * w; top = hh * (1 + .16 * mix(.5, 1)) * (1 - .75 * ss(.9, 3.0, y)); v = z / .42 + .25 * mix(.6, 2); i = np.floor(v); front = .05 + .10 * z + .10 * i * .42 + .07 * ss(.7, 1, v - i) + .10 * mix(.7, 3, 1) + .035 * mix(4, 4, 1); F = smax(front - y, z - top, .12) - .10 * ss(.35, .8, mix(1.7, 5, 1)) * ss(.6, .0, z)
     if gap: F = smax(F, .62 + .10 * noise(y, z, 0, 1.2, seed) + .18 * z - np.abs(x + .15 * y), .12); 
-    p = b.piece(n, F.astype(np.float32), 'snow', .0, tris=18000, ground=.30 * ss(-.7, .25, y[..., 0]) * (1 + .4 * mix(1.0, 6)[..., 0]) * (1 if not gap else ss(.3, .9, np.abs(x[..., 0]))) - .07); V, C = p.V[0], p.C[0]; C[:, 0] = 1; C[:, 1] *= .62 + .38 * ss(.0, .75, V[:, 2] + .25 * noise(V[:, 0], V[:, 1], 0, 1.5, seed)) * 1.0; return p
+    p = b.piece(n, F.astype(np.float32), 'snow', .0, tris=18000, ground=.30 * ss(-.7, .25, y[..., 0]) * (1 + .4 * mix(1.0, 6)[..., 0]) * (1 if not gap else ss(.3, .9, np.abs(x[..., 0]))) - .07, even=w); V, C = p.V[0], p.C[0]; C[:, 0] = 1; C[:, 1] *= .62 + .38 * ss(.0, .75, V[:, 2] + .25 * noise(V[:, 0], V[:, 1], 0, 1.5, seed)) * 1.0; return p
 
 
 def dug(n):
