@@ -155,7 +155,7 @@ public:
 	/** For the picture only: asleep at this moment of the night. Somebody the page talks about is awake. */
 	bool IsAsleep(const FString& Id) const;
 	/** Living companions in the car, in boarding order. */
-	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Comps(); }
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Aboard(); }
 	/** Ids of everyone in this run's opening, in file order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetNodeType() const;
@@ -336,6 +336,14 @@ private:
 	/** The last day the tape was played, somebody was lost, Mara checked somebody, you went back for somebody, the storm chose a road. */
 	int32 TapeDay = 0, GriefDay = 0, CheckedDay = 0, FetchedDay = 0, ClosedDay = 0;
 	FString ClosedRoad;
+	/** Done for this one night by a power or a find, and to whom: fix, wheel, talk, dose, heat, rope, cuffs, plank, flare, names. */
+	TMap<FString, FString> Tonight;
+	bool bAbed = false; // from the watch until morning
+	/** The last day the chart was read, the weathervane followed, the album opened, the CB used, and Conrad spoke. SecretN: how often Joss led the way. */
+	int32 ChartDay = 0, VaneDay = 0, AlbumDay = 0, CbDay = 0, RallyDay = 0, SecretN = 0;
+	/** Who walked off last, and on which night. NextWeather: what the snow globe has shown. */
+	FString LostId, NextWeather;
+	int32 LostDay = 0;
 	/** Who walked to the sea, and who froze where you left them. */
 	TArray<FString> Walked, Frozen;
 	/** How many were called back from it. */
@@ -383,6 +391,8 @@ private:
 	TArray<FString> Shuffle(const TArray<FString>& In);
 	FWRPerson& P(const FString& Id) { return People.FindChecked(Id); }
 	const FWRPerson& P(const FString& Id) const { return People.FindChecked(Id); }
+	TArray<FString> Aboard() const;
+	/** The same, but at night without whoever sleeps through it or is locked in. */
 	TArray<FString> Comps() const;
 	TArray<FString> Everyone() const;
 	bool Able(const FString& Id) const;
@@ -496,6 +506,18 @@ private:
 	void OfferFind(FThen Then);
 	void Finds(bool bMorning, FWRScreen& S) const;
 	bool UseFind(const FString& Id, TFunction<void(const TArray<FString>&)> Back);
+	/** The powers and finds that came after the first test: called by Finds and UseFind. */
+	void MoreFinds(bool bMorning, FWRScreen& S) const;
+	bool UseMore(const FString& Id, TFunction<void(const TArray<FString>&)> Back, TFunction<void(const TCHAR*, const TArray<FString>&, const TArray<FString>&, TFunction<void(const FString&)>)> Who);
+	void BringBack(const FString& Id, TArray<FString>& Notes);
+	bool Through() const;
+	int32 EarlyHours() const;
+	TArray<const FWRJ*> CbLeft() const;
+	bool ArmyRoad(const FWRJ*& OutTo, int32& OutCost, int32& OutHours) const;
+	bool IceRoad(const FWRJ*& OutTo, int32& OutCost, int32& OutHours) const;
+	void Byways(FWRScreen& S) const;
+	void Byway(const FString& Id);
+	void SecretPlace();
 	void WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then);
 	void DrawSay(const FString& Id);
 	void WalkScreen(const TArray<FString>& Paras, FThen Then);
@@ -524,7 +546,7 @@ private:
 	void Approach();
 	void Road(const TArray<FString>& Paras);
 	/** Shown: the fuel the player was told it takes, or -1 to work it out now. */
-	void Travel(const FWRJ* N, int32 Shown = -1);
+	void Travel(const FWRJ* N, int32 Shown = -1, int32 Took = -1);
 	void EndNight();
 	void FinalLeg(const TArray<FString>& Report);
 	const FWRJ* Event(const FString& Id) const;

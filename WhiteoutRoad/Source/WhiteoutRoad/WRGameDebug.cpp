@@ -117,6 +117,7 @@ void UWRGame::DebugReady()
 	Ahead.Reset(); bPassed = bLooked = bAlarm = false; Side = FWRJ();
 	for (const TCHAR* F : { TEXT("oneShort"), TEXT("leftAtGate"), TEXT("askedThem"), TEXT("callThem") }) { Flags.Remove(F); }
 	bTalked = false; CallIds.Reset(); Returned.Reset(); CallFriend.Reset();
+	Tonight.Reset(); bAbed = false; NextWeather.Reset(); LostId.Reset(); ChartDay = VaneDay = AlbumDay = CbDay = RallyDay = LostDay = 0; // what a power or a find did today or tonight
 	Day = FMath::Clamp(DebugWantDay > 0 ? DebugWantDay : Day, 1, D->Config[TEXT("days")].I());
 	DebugWantDay = 0;
 	if (!Car) { TakeCar(OpenCars()[0]); }
