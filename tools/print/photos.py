@@ -64,8 +64,11 @@ def head(targets, tone, seed, hat=True):
         blush = math.exp(-((x - .038) / .017) ** 2 - ((q.z - 1.607) / .014) ** 2) * .25 + math.exp(-(x / .012) ** 2 - ((q.z - 1.604) / .012) ** 2) * .15; c3 = [c3[0] * (1 + .06 * blush), c3[1] * (1 - .28 * blush), c3[2] * (1 - .26 * blush)]
         bx = (x - ex) / .021; bz = q.z - (1.6595 + .004 * (1 - bx * bx) - .0015 * bx); br = max(0, 1 - abs(bz) / .0042) * max(0, 1 - bx ** 4) * (.75 + .6 * noise.noise(Vector((q.x * 900, q.z * 200, 1)))) if q.y < -.03 else 0; c3 = [k * (1 - .80 * min(1, max(0, br * 1.5))) for k in c3]
         lp = max(0, 1 - ((x / .025) ** 2 + ((q.z - mz) / .0085) ** 2)) if q.y < -.07 else 0; c3 = [c3[0] * (1 - .18 * min(1, lp * 2)), c3[1] * (1 - .34 * min(1, lp * 2)), c3[2] * (1 - .28 * min(1, lp * 2))]; col.data[i].color = (*c3, 1)
+    if hat:      # the skull stays under the hat
+        for v in me.vertices:
+            if v.co.z > 1.692: t = min(1, (v.co.z - 1.692) / .02); v.co.x *= 1 - .12 * t; v.co.y = (v.co.y - .01) * (1 - .12 * t) + .01; v.co.z = 1.692 + (v.co.z - 1.692) * (1 - .22 * t)
     w, dk = mat((.62, .58, .54), .15), mat((.035, .022, .015), .08); [part('helper-%s-eye' % s, w) for s in 'lr']; r = max((V[i] - eye).length for f in F['helper-l-eye'] for i in f)
-    for s in (-1, 1): ball((s * ex + .0012, eye.y - r * .80, eye.z - .0022), (.0060, .0034, .0060), dk)
+    for s in (-1, 1): ball((s * ex + .0012, eye.y - r * .80, eye.z - .0022), (.0052, .0032, .0052), dk)
     part('helper-upper-teeth', mat((.72, .68, .58), .25)); part('helper-lower-teeth', mat((.6, .56, .48), .25)); lash = mat((.02, .015, .012), .8); [part('helper-%s-eyelashes-%d' % (s, k), lash) for s in 'lr' for k in (1, 2)]; return o
 def face(sex, age, race='caucasian', smile=.0, **more): t = {'macrodetails/%s-%s-%s' % (race, sex, age): 1.0, 'macrodetails/universal-%s-%s-averagemuscle-averageweight' % (sex, age): 1.0}; t.update({'expression/units/%s/mouth-corner-puller' % race: smile, 'expression/units/%s/mouth-parling' % race: smile * .12}); t.update({k.replace('__', '/').replace('_', '-'): v for k, v in more.items()}); return t
 def person(coat, hat, scarf, who, skin=(.46, .27, .19), hair=None, lens=False, x=0, y=0, turn=0, wide=1.0, bob=True, seed=1, long=False):
@@ -83,7 +86,11 @@ def person(coat, hat, scarf, who, skin=(.46, .27, .19), hair=None, lens=False, x
     tube([(.02, -.075, 1.46), (.045, -.125, 1.38), (.05, -.140, 1.24)], [.028, .032, .034], sm); M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(turn), 4, 'Z')
     bpy.context.view_layer.update(); [setattr(o, 'matrix_world', M @ o.matrix_world) for o in set(bpy.data.objects) - before]
 def outside(seed, f=lambda x, y: .4 * noise.noise((x * .15, y * .15, 3))): land(f, (-60, 60), (-4, 110), 90, mat((.80, .83, .88), .7, bump=.3, scale=8)); firs(70, (-32, 32), (14, 60), f, seed)
-def portrait(name, seed, turn=0, at=(.35, -3.4, 1.60), to=(0, 0, 1.46), fov=17.5, tilt=0, **k): start(sun=(random.Random(seed).uniform(-.8, .8), -.8, .7)); outside(seed); person(turn=turn, seed=seed, **k); snap(name, at, to, fov, (420, 516), 36, math.dist(at, (0, -.08, 1.62)), tilt)
+def portrait(name, seed, turn=0, at=(.35, -3.4, 1.60), to=(0, 0, 1.46), fov=17.5, tilt=0, room=None, **k):
+    """room: the colour of a wall right behind; then it is a snapshot with a flash, otherwise it is taken outside."""
+    if room: start(k=.12, sun=(.12, -1, .22), power=3.4); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation((0, .75, 1.5)) @ Matrix.Diagonal((6, .1, 5, 1))); mesh(bm, mat(room, .8), False)
+    else: start(sun=(random.Random(seed).uniform(-.8, .8), -.8, .7)); outside(seed)
+    person(turn=turn, seed=seed, **k); snap(name, at, to, fov, (420, 516), 36, math.dist(at, (0, -.08, 1.62)), tilt)
 def coast(x, y): return max(0, 26 * (1 - (y + 30) / 90)) * (1 + .3 * noise.noise((x * .02, y * .03, 1))) + (noise.noise((x * .06, y * .06, 5)) * 1.6 if y < 45 else 0) - (.0 if y < 50 else .02)
 def house(x, y, z, w, d, h, wall, yaw=0):
     M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(yaw, 4, 'Z'); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1, matrix=M @ Matrix.Translation((0, 0, h / 2 - 1)) @ Matrix.Diagonal((w, d, h + 2, 1))); mesh(bm, mat(wall), False); bm = bmesh.new(); V = [bm.verts.new(M @ Vector(q)) for q in ((-w * .56, -d * .58, h), (w * .56, -d * .58, h), (w * .56, d * .58, h), (-w * .56, d * .58, h), (-w * .56, 0, h + d * .42), (w * .56, 0, h + d * .42))]; [bm.faces.new([V[i] for i in f]) for f in ((0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5))]; mesh(bm, mat((.82, .85, .9)), False)
@@ -122,12 +129,12 @@ def sea(name, seed, wind=14, high=1.1, eye=7, pitch=-3, tint=(.012, .040, .050),
     x = mat(tint, .11, bump=.25, scale=2.4); x.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 1.33; me.materials.append(x); o.location = (-270, -40, 0); d = math.radians(pitch); snap(name, (0, 0, eye), (0, 100 * math.cos(d), eye + 100 * math.sin(d)), fov, res, samples=48)
 PHOTOS = {
     'sea_1': lambda n: sea(n, 3), 'sea_2': lambda n: sea(n, 8, wind=22, high=2.4, eye=7, pitch=-4, sky=(.42, .45, .50)), 'sea_3': lambda n: sea(n, 12, wind=8, high=.5, eye=2.6, pitch=1, sky=(.60, .58, .56), res=(720, 900)),
-    'ruth': lambda n: portrait(n, 3, turn=-14, coat=(.10, .20, .14), hat=(.52, .46, .36), scarf=(.42, .10, .09), hair=(.26, .24, .22), who=face('female', 'old', smile=.45, head__head_round=.5, head__head_age_incr=.8)),
-    'boy': lambda n: portrait(n, 7, turn=16, coat=(.42, .08, .07), hat=(.06, .08, .16), scarf=(.10, .12, .18), who={**face('male', 'child', smile=.6), 'macrodetails/caucasian-male-young': .35}, hair=(.16, .09, .04), wide=.82),
+    'ruth': lambda n: portrait(n, 3, room=(.34, .30, .22), turn=-14, coat=(.10, .20, .14), hat=(.52, .46, .36), scarf=(.42, .10, .09), hair=(.26, .24, .22), who=face('female', 'old', smile=.45, head__head_round=.5, head__head_age_incr=.8)),
+    'boy': lambda n: portrait(n, 7, room=(.16, .20, .24), at=(.1, -3.4, 1.75), turn=22, coat=(.42, .08, .07), hat=(.06, .08, .16), scarf=(.10, .12, .18), who={**face('male', 'child', smile=.6), 'macrodetails/caucasian-male-young': .35}, hair=(.16, .09, .04), wide=.82),
     'man': lambda n: portrait(n, 11, turn=7, coat=(.13, .11, .09), hat=(.10, .10, .11), scarf=(.20, .21, .22), wide=1.16, bob=False, skin=(.13, .065, .04), who=face('male', 'young', 'african', smile=.3, head__head_square=.4)),
     'girl': lambda n: portrait(n, 15, turn=-18, coat=(.48, .33, .10), hat=(.55, .52, .50), scarf=(.14, .22, .34), hair=(.02, .015, .012), long=True, tilt=4, who=face('female', 'young', 'asian', smile=.7, head__head_oval=.4)),
     'old': lambda n: portrait(n, 19, turn=12, coat=(.08, .09, .15), hat=(.30, .08, .12), scarf=(.45, .43, .40), hair=(.62, .60, .58), who=face('male', 'old', smile=.3, head__head_rectangular=.5, head__head_age_incr=.8), bob=False),
-    'hunter': lambda n: portrait(n, 23, turn=-8, coat=(.62, .20, .03), hat=(.65, .22, .03), scarf=(.12, .12, .10), bob=False, wide=1.06, hair=(.14, .08, .04), who=face('male', 'young', smile=.9, head__head_diamond=.4)),
+    'hunter': lambda n: portrait(n, 23, turn=-26, coat=(.62, .20, .03), hat=(.65, .22, .03), scarf=(.12, .12, .10), bob=False, wide=1.06, hair=(.14, .08, .04), who=face('male', 'young', smile=.9, head__head_diamond=.4)),
     'harbor': lambda n: harbor(n), 'harbor_ice': lambda n: harbor(n, people=230, boat=False, at=(-30, 20, 30), to=(20, 190, 0), fov=50), 'harbor_mountain': lambda n: harbor(n, mountain=True, at=(-50, -84, 60), to=(40, 140, 14), fov=50),
     'pass': pass_road}
 if __name__ == '__main__':
