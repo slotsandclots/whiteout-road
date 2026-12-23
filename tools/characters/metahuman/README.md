@@ -67,3 +67,7 @@ Result against test 2: one eye is 20.0 % of the face width, the eye itself 22 % 
 Our own head with the same corrections (eye 20.3 %, face 6 % narrower at the eyes) kept the puffy cheeks and was dropped after the grey picture.
 `match_head.py` also writes `OUT_mesh.json` (standard head and faces), so shapes can be drawn and measured in Blender without Unreal.
 Not done yet: hair, skin, rig and film. Unreal needs 9 to 18 GB; do not start it while another editor (Unity) is open.
+
+First look in Unreal: the shape is on `MH_Toby` and saved (test 2 without its rig is replaced; the finished test 2 build in `High/` is untouched). `docs/metahuman-test-3/work-in-progress.jpg` has the new shape with the old hair style, lighter hair and more redness.
+Still to change there: hair onto the forehead, softer brows, neck yellower than the face. A new hair style must be assembled once, saved, and shows after a restart of the editor.
+Memory: editor 8 GB with the character loaded, 11 to 12 GB with him in the photo scene. If another project holds port 8000, start with `-ModelContextProtocolPort=8017` and check the project name first.
