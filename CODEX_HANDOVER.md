@@ -27,7 +27,7 @@ Written December 23 2026 by the Claude threads that worked on the game, for Code
 1. Read sections 1 to 4, 13 and 14, then `docs/handover/reviews.md` (what is still wrong).
 2. Build it yourself once and run `Check.bat` (section 11). Look in the log for `Storm: the shaders are good` and for `Art: our own '...' is not on this machine`.
 3. Take pictures of what was never seen. Use the picture lists in `docs/pc-queue.md` (items 3, 8, 9 and 11) **and nothing else from that file: its orders for imports, voices and clean-up are cancelled.** First: the bus drive-by of the wreck film, which drowns in the new storm's haze; then the Hospital corridor with its new snow, one frightening choice at the campfire, the storm sheet `tools/storm/sheet.txt`.
-4. Fix the faults that hurt most: the four faults of the wreck film (section 5), Toby's face, bare skin through clothes, the lamp in the winch hut of the last bridge.
+4. Give the game a frame limit (section 14). Then fix the faults that hurt most: the four faults of the wreck film (section 5), Toby's face, bare skin through clothes, the lamp in the winch hut of the last bridge.
 5. Then the rendering upgrade Noble asked for on December 22 and which was **not built**: `docs/rendering.md`, step 1 of its plan is small and safe.
 6. Show Noble one good scene as moving film, not ten half-done ones.
 
@@ -40,9 +40,15 @@ Written December 23 2026 by the Claude threads that worked on the game, for Code
 | 5690683 | + first new storm, seven ending scenes, last bridge, Toby's voice | yes, no errors | PASS, MATCH x6 | 20 pictures of people, 42 of the last bridge |
 | `wip/second-build`, this file's branch | everything finished | **yes**, 00:34 UTC on Dec 23, first attempt, no errors, two harmless warnings about deprecated names in `WRStorm.cpp` (lines 175 and 321) | PASS, MATCH x6 | 14 stills of a short scripted run, `previews` folder `final-1` |
 
-What came in after 5690683, all of it compiled for the first time in the final build: people in the car (PR 71), hospital round 4 (86), checkpoint fixes (85), storm version 2 (87), real sound recordings (84), people talking during scenes (82), last bridge fixes (83, 95), bounds of people, the likely cure for vanishing heads (92), own trees and snow (94, does nothing until imported), own hospital corridor, church and church hall (72, does nothing until imported).
+What came in after 5690683, all of it compiled for the first time in the final build: people in the car (PR 71), hospital round 4 (86), checkpoint fixes (85), storm version 2 (87), real sound recordings (84), people talking during scenes (82), last bridge fixes (83, 95), bounds of people, the likely cure for vanishing heads (92), own trees and snow (94, does nothing until imported), own hospital corridor, church and church hall (72, does nothing until imported), 25 acted stops (65).
 
-**What ran** (by script, temporary save, 27 to 30 frames a second under the 30 cap, no errors in the log): the Wreck opening, the first play screen, the road, a camp, a stop on foot, the next morning, a normal exit. The log says `Storm: the shaders are good`. STARTSCREEN
+**The final code was built twice**, first as 101ce23 and then with the 25 acted stops as 343f795 (00:45 UTC). Both compiled without errors and passed `Check.bat`. `WhiteoutRoad/` and `data/` on this branch are identical to 343f795 (`git diff --stat 343f795 HEAD -- WhiteoutRoad data` is empty); everything later is documents and tools.
+
+**What ran at 101ce23** (by script, temporary save, 27 to 30 frames a second under the 30 cap, no errors in the log): the Wreck opening, the first play screen, the road, a camp, a stop on foot, the next morning, a normal exit. The log says `Storm: the shaders are good`.
+
+**What ran at 343f795:** the stops `s_mail` (answer "read") and `s_honesty` (answer "pay"), each with opening, choice and outcome, 28 frames a second, normal exit; and the start screen through `Play.bat`, where nobody clicked an opening. Pictures: `previews`, folder `final-stops`. Nothing broken. Weak: the player keeps their arms folded while paying and beside the letters, writing is dark bars, jars are plain cylinders.
+
+**Not run with the final build:** the other 23 stops, the endings, the second half of the wreck film, the other five openings, a whole run from start to end.
 
 **What was seen** (stills only, by two Claude threads, no independent review, not by Noble):
 - Walt's head is there again in both kneeling close-ups. His plaid shirt still cuts through the front of the jacket.
@@ -52,13 +58,10 @@ What came in after 5690683, all of it compiled for the first time in the final b
 
 **Imported for this build:** `intro_snow` (snow in the Hospital corridor), 0 faults. Nobody has looked at that corridor since. **Still not imported:** the hospital, church and church hall rooms, and our own trees and snow shapes; plain sets and the old trees stand in.
 
-The build was made at 101ce23. Everything after that commit on this branch is documents and cloud tools, no game code and no game data (`git diff --stat 101ce23 HEAD -- WhiteoutRoad/Source WhiteoutRoad/Content data` is empty).
-
 **In the cloud** the final branch passed: `validate.js`, `validate_events.js`, `names.py`, equal copies of `data/`, a build of the rules with stand-in types, and the same results from C++ and JavaScript in all six openings (`tools/check/merge.sh --check`). None of these says anything about pictures.
 
 ### Work that is not in `wip/second-build`
 
-- **PR 65, `wip/stops`: 25 newer stops as acted scenes** (`WRStops.inl`, `WRStopsA.inl` to `E`, about 5,400 lines of C++, movements, an ambulance siren). The game works without it: those stops then show their place and the text, as the older ones do. STOPS_STATE
 - **PR 96, `wip/sleeper-story`: new dialogue for the crash, for the new story.** Being worked on by Claude's story thread, not approved. **Don't merge it** until Noble says so.
 - **PR 32, `wip/visible-supplies` (3ddfc94): supplies you can see on the car, thinning as they run down.** One commit, never merged, very old base (December 22 morning). Never compiled with the present code. Needs a decision: rebase it or drop it.
 
@@ -79,7 +82,7 @@ The build was made at 101ce23. Everything after that commit on this branch is do
 | Pull requests | State |
 | --- | --- |
 | 36 | the working branch itself. Its base is `wip/next-build`, not `main` |
-| 65, 96, 32 | see above |
+| 96, 32 | see above |
 | 1, 2, 3, 5 to 11, 13, 17, 22, 24 to 27, 31, 34, 35, 45, 48, 49, 54, 57 | **superseded**: every commit is already inside `wip/second-build`. Left open because nobody was asked to close them. Don't merge them again |
 
 All other `wip/*` branches are fully contained. The one exception is `wip/king-events`, one merge commit ahead with nothing new in it.
@@ -190,8 +193,8 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 | Nine road meetings | merged | yes | **never** | preview | no | `talking-scenes.md` |
 | Seven earned endings | merged | yes | **never** | preview and code | no | `talking-scenes.md` |
 | People talk while a scene plays (PR 82) | merged | final build only | no | writing 8, timing 5; about 45 lines moved since | no | `talking-scenes.md` |
-| 25 newer stops (`s_*`) | **not merged**, PR 65 | no | no | first four only, preview | no | section 2 |
-| Older stops and road events | merged; most have no scene of their own | yes | partly | no | no | `docs/moments.md` |
+| 25 newer stops (`s_*`) | merged (PR 65) | yes, 343f795 | two of them ran, 26 stills | preview only, two rounds; last fixes not reviewed | no | `replay.md` |
+| 43 older nights, stops and road events | merged; **no scene of their own**, listed in `replay.md` | yes | partly | no | no | `docs/moments.md` |
 | Walt pinned at the wheel | **not started** | | | | idea only | |
 
 ### Everything else
@@ -318,7 +321,7 @@ Voice files are plain WAVs under `Content/Audio`, read straight from the folder;
 | Imported assets | on the PC: `WhiteoutRoad\Content\Characters`, `Vehicles`, `Own`; not in git |
 | Source assets | people: `_blender\work\characters` and `_blender\import` on the PC. Vehicles: `vehicle-files`, army truck in `handover-files`. Rooms: the scripts |
 | Films from the game | `previews`: `wreck_crash_3.mp4`, `wreck_ending_3.mp4`, `wreck_escape_1.mp4`, `_2`, `wreck_talk_1.mp4`, and the folders `wreck_drive_3`, `wreck_drive_4` (**newest film**), `wreck_talk_2` |
-| Pictures from the game | `previews`: `final-1` (final build), `in-game-4` (people), `bridge-1` (last bridge, newest), `hospital_2`, `checkpoint_2`, `characters_own*`, `people_3`, `intros_2`, `haze`. `handover-files`: `pictures/intros-in-game` |
+| Pictures from the game | `previews`: `final-1` and `final-stops` (final build), `in-game-4` (people), `bridge-1` (last bridge, newest), `hospital_2`, `checkpoint_2`, `characters_own*`, `people_3`, `intros_2`, `haze`. `handover-files`: `pictures/intros-in-game` |
 | Previews and Blender pictures | `handover-files`: `pictures/` |
 
 ## 9. Only on Noble's PC
@@ -334,7 +337,7 @@ Voice files are plain WAVs under `Content/Audio`, read straight from the folder;
 | `_blender\work\characters` | about 300 MB zipped | working files of the people; a second copy is in Noble's Claude project library |
 | `_blender\export` | 144 MB | export again from the pack |
 | `_voices` | 16 GB | about 12 GB download; voices and lists are on `voice-tool` |
-| `WhiteoutRoad\Saved\SaveGames` | small | **Noble's progress. Never touch, never test in it** |
+| `WhiteoutRoad\Saved\SaveGames` | small | **Noble's progress. Never touch, never test in it.** On Dec 23 no saved run was there yet; the game writes one when a run ends |
 
 The pines come from the engine plugin Procedural Vegetation Editor. Nothing in the game uses `Content\Outfits` (123 MB), but don't delete it without asking.
 
@@ -413,6 +416,7 @@ Most visible first. Each page in `docs/handover/` has its own full list.
 On December 22 at about 18:23 UTC (10:23 PC time) the PC had a **blue screen: 0x133, DPC watchdog**, while the voice tool used the graphics card and an Unreal build ran. The cause is **not proven**. Noble had undervolted and power-limited the RTX 4090; that is the strongest suspect and no more. No second one was seen up to the last session.
 
 - **One heavy job at a time:** Unreal build, game or editor, Blender, voice tool. About a minute between them. Builds on 8 of 16 threads. Game at 30 frames, one copy.
+- **The game has no frame limit of its own.** Through `Play.bat` the start screen ran at about 108 frames a second and drew 311 W, the card's limit. After the blue screen, adding a limit in the game is one of the first things to do. It was found at the very end and not changed. The test scripts set 30 themselves.
 - Before each job look for a new crash (`tools/pc/bad.ps1`). If there is one, start nothing and tell Noble.
 - After a restart, start nothing by itself.
 - **Never change** Windows settings, drivers, BIOS, power plan or the settings of the graphics card.
