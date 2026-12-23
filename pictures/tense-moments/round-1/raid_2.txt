@@ -1,0 +1,9 @@
+[4] There are five of them and one of you. The last thing you see is the pattern of a boot sole, very close, lit by your own headlights.
+[4] n_headlights/fight length 9.0 cams 3 cues 7 players 8
+[3] It is over quickly. They take everything they can carry, and they leave {random} face down in the snow as a lesson.
+[3] n_headlights/fight length 21.0 cams 4 cues 11 players 8
+[2] It is a mess of torches and shouting and a jack handle. They did not expect any trouble at all, and they leave. Not everyone gets up straight away.
+[2] n_headlights/fight length 21.0 cams 4 cues 11 players 8
+[1] They shoot back. It lasts only seconds. When the engines have gone, {random} is lying on their side by the wheel and does not answer.
+[1] n_headlights/shoot length 19.0 cams 5 cues 13 players 10
+(2240, 4712)

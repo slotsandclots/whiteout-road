@@ -1,0 +1,9 @@
+[2] He drinks half a bottle in one go and cries a bit, without fuss. His car is finished, so he hands you the hose and the can from his boot. "No use to me." He says he will walk back to the farm he passed.
+[2] quiet, hold set 1
+[4] The boy eats without looking up and falls asleep sitting. In the morning they are gone, and there is a child's mitten on the bonnet, weighted with a stone, with a road name written inside it in biro: a shortcut.
+[4] n_strangers/share length 9.5 cams 1 cues 0 players 1
+[3] strangers at the fire length 13.5 cams 2 cues 0 players 1
+[1] the man with the flare length 10.5 cams 3 cues 0 players 1
+[5] She doesn't argue. She shifts the boy higher on her back and walks out of the light. For a long time you can hear him asking her something, over and over.
+[5] n_strangers/away length 12.0 cams 2 cues 0 players 1
+(2240, 3082)

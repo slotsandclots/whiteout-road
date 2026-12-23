@@ -1,0 +1,5 @@
+4.7-7.4 waitress: There. That's everybody.
+7.8-10.1 player: What time is it?
+11.0-13.2 waitress: Ten past, hon.
+cam0 0.0  cam1 10.4  cam2 14.6  
+the Lamplight, and it is ten past length 28.6 cams 3 cues 4 players 8

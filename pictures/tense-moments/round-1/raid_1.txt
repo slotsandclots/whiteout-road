@@ -1,0 +1,8 @@
+[2] {actor} heard the engines a full minute before they turned in. By the time the torches reach your camp there is only a warm patch in the snow. Nobody sleeps again tonight.
+[2] n_headlights/slip length 14.0 cams 2 cues 3 players 5
+[4] The shot is enormous in the quiet. They stop. Somebody says "Not worth it," and the doors slam, and the headlights go back the way they came.
+[4] n_headlights/shoot length 18.0 cams 3 cues 7 players 10
+[1] raid: headlights length 21.0 cams 4 cues 4 players 5
+[3] They are efficient about it. Half the food, most of the fuel, and one of them pats your cheek on the way past. Then the headlights swing away and it is very dark.
+[3] n_headlights/pay length 21.0 cams 4 cues 5 players 10
+(2240, 4010)

@@ -1,0 +1,17 @@
+1.6-3.5 player: Ask them.
+6.1-9.4 townsman: Peter Lund. I drive the school bus.
+10.3-13.5 flare: Arthur Bell. You stopped for me.
+14.4-17.2 market_father: Luis Ortega. And my three.
+18.1-20.1 mother: Dana Kell.
+20.1-22.0 boy: I'm Owen.
+22.9-25.8 hatchet: Edna Thorne. Spell it right.
+26.5-30.0 redbag: Samuel Price. I've got all their keys.
+30.1-34.0 paramedic: Rosa Klein. And my partner. He's on his feet.
+34.0-37.4 cashier: Um. Kevin Doyle. I closed the store.
+37.4-40.5 vet: Joan Mercer. And nineteen dogs.
+41.3-43.5 walt: walt Somebody.
+43.5-45.7 mara: mara Somebody.
+46.6-48.8 dale: dale Somebody.
+48.8-51.0 irene: irene Somebody.
+cam0 0.0  cam1 5.4  cam2 9.6  cam3 13.7  cam4 17.4  cam5 22.2  cam6 26.0  cam7 40.6  cam8 45.9  cam9 51.2  cam10 54.2  
+everybody answers length 62.2 cams 11 cues 8 players 20

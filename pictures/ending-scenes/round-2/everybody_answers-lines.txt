@@ -1,0 +1,13 @@
+1.6-3.5 player: Ask them.
+6.1-9.4 townsman: Peter Lund. I drive the school bus.
+10.3-13.5 flare: Arthur Bell. You stopped for me.
+14.4-17.2 market_father: Luis Ortega. And my three.
+18.1-20.1 mother: Dana Kell.
+20.1-22.0 boy: I'm Owen.
+22.9-25.8 hatchet: Edna Thorne. Spell it right.
+26.8-28.9 walt: walt Somebody.
+29.0-31.1 mara: mara Somebody.
+32.0-34.2 dale: dale Somebody.
+34.3-36.5 irene: irene Somebody.
+cam0 0.0  cam1 5.4  cam2 9.6  cam3 13.7  cam4 17.4  cam5 22.2  cam6 26.0  cam7 31.3  cam8 36.7  cam9 39.7  
+everybody answers length 47.7 cams 10 cues 8 players 15

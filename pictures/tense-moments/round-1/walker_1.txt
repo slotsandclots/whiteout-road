@@ -1,0 +1,4 @@
+[2] "Good," he says. "That's a good number." He sets a full can of fuel down by your front wheel, as if you had passed something, and walks back into the trees.
+[2] r_walker/truth length 19.0 cams 3 cues 0 players 2
+[1] the man in the long coat length 35.2 cams 6 cues 1 players 2
+(2240, 2590)

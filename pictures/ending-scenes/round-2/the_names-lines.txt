@@ -1,0 +1,14 @@
+2.4-5.0 marshal: You'll miss the boat.
+5.4-7.1 player: I know.
+7.5-9.8 marshal: Speak up, then.
+11.5-14.5 player: Thomas Ware. Did not get home.
+14.8-17.8 player: Ruth Ware. Did not get home.
+17.9-19.8 : John Lund.
+20.1-22.1 : Arthur Bell.
+22.4-24.3 : Dana Kell.
+24.6-26.7 : Vivian Cross.
+28.0-31.8 marshal: That's all of them. Same again next winter?
+32.9-36.4 : Pinegate, 1911. Thirty-three. All home.
+36.6-38.9 : S. Pell, clerk.
+cam0 0.0  cam1 10.5  cam2 27.5  cam3 32.3  cam4 40.3  
+the names length 47.2 cams 5 cues 6 players 20

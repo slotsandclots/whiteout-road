@@ -1,0 +1,9 @@
+5.1-8.0 marshal: Thomas Ware. You're all set.
+8.6-10.9 player: You missed one.
+11.7-14.0 marshal: That's everybody.
+14.3-16.7 walt: Whose car is this?
+20.1-22.1 clerk: Thomas Ware.
+24.5-26.2 player: Here.
+27.8-29.7 townswoman: All home.
+cam0 0.0  cam1 8.3  cam2 11.2  cam3 17.7  cam4 22.6  cam5 26.7  
+all home, at the harbor length 33.7 cams 6 cues 8 players 13

@@ -1,0 +1,8 @@
+[4] They scatter like birds. The horn goes on ringing in the hills long after you let go of it, and anyone within five miles now knows where you are.
+[4] n_window/horn length 8.5 cams 2 cues 1 players 7
+[2] It lasts until four. Then they walk away in single file, without a word, as if a shift had ended. The handprints they leave freeze on the windows. Every one is level with a sleeping face.
+[2] n_window/still length 21.0 cams 3 cues 0 players 7
+[3] You keep your eyes shut and listen to them open the back, which you had not locked. They are very careful. They take what they want and close it again gently, so as not to wake you.
+[3] n_window/still length 15.0 cams 3 cues 2 players 7
+[1] faces at the glass length 17.0 cams 4 cues 1 players 7
+(2240, 3776)

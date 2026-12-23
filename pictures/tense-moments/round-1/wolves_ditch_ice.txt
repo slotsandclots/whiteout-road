@@ -1,0 +1,17 @@
+[4] You listen to them go through the bags you left outside. In the morning there are tins with teeth marks in them and tins that are simply gone.
+[4] quiet, hold set 1
+[2] You feed it scrap wood, a seat cushion, a road atlas. The eyes back off to the edge of the trees and stay there until it gets light.
+[2] n_wolves/fire length 11.0 cams 2 cues 1 players 1
+[1] wolves at the edge of the light length 12.0 cams 2 cues 2 players 0
+[3] The eyes vanish all at once. Nobody sees them again, though everybody listens for them.
+[3] n_wolves/shot length 9.0 cams 2 cues 2 players 5
+[5] no intro
+[5] The road bends and the car does not. You come to rest in the ditch with the horn going. It takes all of you to push it out.
+[5] r_whiteout/push length 9.5 cams 2 cues 4 players 0
+[7] no intro
+[7] The back end drops without warning. You get the car out, barely, with the boot open and half of everything you own sliding back into black water.
+[7] r_ice/cross length 14.0 cams 3 cues 2 players 0
+[6] no intro
+[6] Windows down, belts off, nobody breathing. The ice booms under you twice. Then the front wheels bump up onto gravel and somebody starts laughing and can't stop.
+[6] r_ice/cross length 14.0 cams 4 cues 2 players 0
+(2240, 5204)

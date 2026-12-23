@@ -1,0 +1,9 @@
+[2] He looks at it the way you would look at a child's drawing. "Keep that dry," he says, and goes back the way he came. There is snow on the ground and he is not leaving much of a track.
+[2] r_walker/gun length 16.0 cams 2 cues 0 players 2
+[4] The wheels spin on the ice for longer than you can bear. He waits with his hand on the roof until they bite. Then he pats the car twice, the way you would pat a horse.
+[4] r_walker/drive length 17.0 cams 2 cues 3 players 2
+[1] He goes on smiling. "No," he says. He lays one bare hand flat on the glass, then takes it away and leaves. The print stays there all day. The heater does not shift it.
+[1] r_walker/lie length 18.0 cams 2 cues 0 players 2
+[3] He does not step back. The mirror catches his shoulder and he does not seem to notice. He stands in the middle of the road and waves, slowly, until the bend takes him.
+[3] r_walker/drive length 11.6 cams 2 cues 1 players 2
+(2240, 2840)

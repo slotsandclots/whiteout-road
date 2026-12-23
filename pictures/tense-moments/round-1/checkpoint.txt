@@ -1,0 +1,10 @@
+[4] He counts the tins twice. Then he lifts the barrier by hand, because the motor is dead, and stands to attention as you go through.
+[4] quiet, hold set 1
+[3] He fires. The rear window goes, and someone in the back seat makes a sound you will remember.
+[3] r_checkpoint/ram length 9.5 cams 2 cues 5 players 1
+[2] The barrier goes over the roof in two pieces. He doesn't fire. In the mirror he is just standing there with the rifle hanging.
+[2] r_checkpoint/ram length 9.5 cams 2 cues 2 players 1
+[1] checkpoint length 11.0 cams 3 cues 1 players 1
+[5] {actor} get{s} out with {their} hands open and ask{s} when he last ate. It turns out the toll is one tin and somebody to tell him the others are not coming back. He gives you his field dressing kit. He stays at his post.
+[5] quiet, hold set 1
+(2240, 2848)

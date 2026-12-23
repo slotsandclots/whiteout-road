@@ -1,0 +1,9 @@
+[4] They step aside, all except one. You feel it through the steering wheel. You do not stop to look, and there is nothing on the front of the car in the morning but the dent.
+[4] n_window/drive length 7.2 cams 2 cues 1 players 7
+[3] They step aside in good time, hats in their hands, like people letting a hearse go by. You park again five miles on, and nobody lies down.
+[3] n_window/drive length 15.0 cams 2 cues 0 players 7
+[2] The nearest one puts his mouth to the gap. He looks past you, at the back of the car. "Is it still in there with you?" he whispers. You close the window. When you look round there is nothing behind you but blankets. When you look back, the men have gone.
+[2] n_window/crack length 14.0 cams 4 cues 0 players 7
+[1] Not one of them flinches. They wait for you to finish. Then they turn and leave together, as if that was all they had come to hear.
+[1] n_window/horn length 16.0 cams 3 cues 1 players 7
+(2240, 3542)

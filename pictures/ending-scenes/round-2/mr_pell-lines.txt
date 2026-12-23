@@ -1,0 +1,5 @@
+4.4-11.4 player: This message concerns the ongoing situation. Everybody is accounted for. The roads are open, and safe.
+12.8-15.2 grey: Once more, please.
+17.8-20.8 player: The roads are open. And safe.
+cam0 0.0  cam1 3.6  cam2 12.1  cam3 16.0  
+Mr. Pell length 29.0 cams 4 cues 4 players 2

@@ -1,0 +1,7 @@
+1.2-4.1 marshal: Five of you? Go on through.
+4.7-7.1 walt: Well, there she is.
+11.0-14.8 irene: I left my glove in the car. Save me a seat.
+15.5-17.9 player: It's in your hand.
+19.4-21.9 irene: Go on. I'll catch up.
+cam0 0.0  cam1 4.3  cam2 7.5  cam3 15.1  cam4 18.0  cam5 23.0  
+save me a seat length 36.0 cams 6 cues 6 players 6
