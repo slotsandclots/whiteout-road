@@ -15,9 +15,20 @@ Words used here: **built** = compiled in Unreal. **checked** = `Check.bat` passe
 | New storm (`WRStorm.cpp`) | built; the people and bridge pictures were taken with this code. The storm sheet `tools/storm/sheet.txt` has never been run |
 | Player's coat | imported 12:19 PST, seen in camp pictures (`in-game-4`) |
 | Last bridge | run once each with minivan `jump` and snowplow `stay` (`bridge-1`), 21 of the 62 pictures of that session looked at |
-| Snow in the Hospital corridor | **not imported**, see section 6 |
+| Snow in the Hospital corridor | imported 16:38 PST, 0 faults; the corridor itself not looked at since |
 | Seven endings, vehicles, storm sheet, second half of the wreck film, five intros with the new people | no pictures with this build |
 | Repaired `-WRPopCheck` | built, never run |
+
+### The last versions of the evening
+
+| Version | Built | Checked | Run | Seen |
+| --- | --- | --- | --- | --- |
+| 101ce23 | 16:34 PST, no errors | PASS and MATCH six times | Wreck opening, first play screen, road, camp, stop on foot, morning; ended normally, storm shaders good | 14 pictures (`previews`, `final-1`). Walt kneeling at camp has his head again |
+| 343f795 (adds 25 acted stops) | 16:45 PST, no errors | PASS and MATCH six times | `s_mail` (read) and `s_honesty` (pay); the start screen through `Play.bat` with `-WRMenu` | 27 pictures (`previews`, `final-stops`). **The other 23 stops, and the other answers of these two, have never been run** |
+
+Both print two harmless warnings (`WRStorm.cpp` 175 and 321). The models of the own hospital corridor, funeral church and church hall (43, 39, 59) and of `SnowTrees` and `SnowShapes` are **not imported on this PC**: the log says so and the plain look stands in.
+
+Weak spots seen in the two stops: in both, the player keeps their arms folded while they pay or while others read; the page and sign writing is only dark bars; the jars are plain coloured cylinders; the opening of the mailboxes shows one person at the very edge of the picture.
 
 No blue screen, no display driver reset, no machine check since the restart at 10:25:33 PST. No process of ours is running.
 
@@ -51,7 +62,7 @@ The pines come from the engine plugin Procedural Vegetation Editor (`ConiferTree
 | `_integration` | 2.7 GB | an old second checkout (git worktree at 33d1045), nothing unsaved | everything in it is on origin | no |
 | `WhiteoutRoad\DerivedDataCache` | 5.7 GB | Unreal's cache | fills itself; the first start then takes long | no |
 | `WhiteoutRoad\Intermediate`, `Binaries` | 2.8 GB, 91 MB | build products | `Build.bat` | `Binaries` yes |
-| `WhiteoutRoad\Saved` | 2.8 GB | almost all of it `Screenshots`: 2209 test pictures of Dec 21 and 22, of which `WindowsEditor` (1.2 GB) are single film frames; also logs, one crash report. **`SaveGames` holds Noble's progress: never touch, never test in it** | the pictures no | `SaveGames` yes |
+| `WhiteoutRoad\Saved` | 2.8 GB | almost all of it `Screenshots`: 2209 test pictures of Dec 21 and 22, of which `WindowsEditor` (1.2 GB) are single film frames; also logs, one crash report. **There is no saved game yet**: the game writes `Saved\SaveGames\WhiteoutRoad.json` only when a run ends, and that folder has never been there. Once it exists it is Noble's: never touch it, never test in it | the pictures no | no |
 | `WhiteoutRoad\Saved_e2` | 798 MB | single frames of an older test of the drive | film again | no |
 | `WhiteoutRoad\Saved__imp` | 13 MB | the import runs' own Saved folder | by itself | no |
 
@@ -117,7 +128,7 @@ The last line is not the game alone: the card still drew 314 W after the game ha
 
 ## 5. The commands as they were really run
 
-The scripts are in `tools/pc` and are meant for Git Bash. They write to a work folder, `WR_WORK`, by default `~/whiteout-work` (**no spaces in that path**). They were moved there from a temporary folder on Dec 22 and lost their fixed paths in doing so: after that only `heavy.sh` was started again; the others passed a syntax check only. The originals did all the work above.
+The scripts are in `tools/pc` and are meant for Git Bash. They write to a work folder, `WR_WORK`, by default `~/whiteout-work` (**no spaces in that path**). They were moved there from a temporary folder on Dec 22 and lost their fixed paths in doing so: after that only `heavy.sh` was started again; the others passed a syntax check only. The originals did all the work above. Since then `run.sh` and `prevdir.sh` have also really been run from there.
 
     cd "/f/Whiteout Road/tools/pc"
 
@@ -145,11 +156,15 @@ Lines for `import.py`:
 
 Useful switches of the game: `-RenderOffscreen` (without it a covered window runs at 8 frames), `-saveddirsuffix=<name>` (own Saved folder), `-WRSeed=7`, `-WRSeqFrom`, `-WRQuitAt`, `-WRScript`, `-WRSave`, `-WRSoundTrack`, `-WRFilm`. Costs per pass: `EXTRA="-csvGpuStats -csvCaptureFrames=4000"` before `bash heavy.sh ... run.sh` leaves a CSV beside the pictures (prepared, never run).
 
+**Any switch beginning with `-WR` turns the start screen off.** To test it, add `-WRMenu`.
+
+**The game has no frame limit of its own.** Started with `Play.bat` it runs as fast as the card can: the start screen reached about 108 frames a second, 311 W and 61 C within half a minute (Dec 22, 17:00 PST). `-dpcvars=t.MaxFPS=30` did not hold it back; `"-ExecCmds=t.MaxFPS 30"`, as in `snap.sh`, does.
+
 Steps of a picture script: `opening <id> [x|now]`, `go night|road|morning|gate|stop:<id>|scavenge:<id>`, `event <id>`, `choose <id>`, `skip`, `car <id>`, `join <id>`, `leave <id>`, `weather <id>`, `tune <slider> <value> <n>`, `undo <slider>`, `shot <name>`, `state`, `quit`. `mk3.js` and `mk4.js` made the tours; the ones ready but not run with this build: `tve` (vehicles), `tend` (endings), `tev` (events), `tka` to `tkf`, `stm` (storm).
 
 ## 6. What goes wrong, and what helped
 
-- **`import_room.py intro_snow` stops with `KeyError: 'T_Plain_D'`.** The script builds the shared material from `T_Plain_*`, but looks for it only in the folder being imported, and `intro_snow` does not bring it. The textures are in the project (`/Game/Own/Shared`) from the diner. Either copy `T_Plain_D.jpg`, `T_Plain_N.png`, `T_Plain_ORM.jpg` from `room-files:diner/` into `_blender\import\intro_snow`, or let `sample()` fall back to `lib.load_asset(OWN + '/' + first)`. Neither tried. The failed run left the shared material as it was (file date 10:03) and did not write `Ready`, so the game simply shows no snow there.
+- **`import_room.py intro_snow` stopped with `KeyError: 'T_Plain_D'`** (solved). The script takes `T_Plain_*` only from the folder being imported, and `intro_snow` did not bring it. Copying `T_Plain_D.jpg`, `T_Plain_N.png`, `T_Plain_ORM.jpg` from `room-files:intro_props/` into `_blender\import\intro_snow` cured it. Branch `room-files` still lacks them in `intro_snow`.
 - **Winch hut of the last bridge**: the light inside is so strong that coat and hair look bleached (`bridge-1`, `van_jump_2s`). Not touched.
 - **Dark bridge pictures**: 13 of 42 were reported as nearly black (`van_9.5s`, `van_12.0s`, `van_jump_4s`, `10s` to `28s`). I looked at all 13: none is empty, they are night pictures with little light, and the message only means that nothing in them is bright. Two faults showed up in them. At `van_9.5s` and `van_12.0s` rows of lit windows hang in the blue air, with nothing to be seen of what they belong to. At `van_jump_4s` the driver's head and hair stick out through the roof of the minivan.
 - **A check can be blind.** PopCheck reported "0 faults, biggest step 0.0 cm" for the drive because it never followed the people in the seats. So "0 faults" in the films before 5690683 means nothing for the drive. It now says how many people it watched: if that is 0, it saw nothing.

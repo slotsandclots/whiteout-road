@@ -3,15 +3,25 @@
 9 skip
 16 shot fin_2
 16.5 state
+17 join walt
 18 go road
 26 shot fin_3
 26.5 state
 28 go night
-38 shot fin_4
-38.5 state
-40 go scavenge:pinegate
-50 shot fin_5
-50.5 state
-52 go morning
-60 state
-61 quit
+34 shot fin_4
+37 shot fin_5
+40 shot fin_6
+43 shot fin_7
+46 shot fin_8
+49 shot fin_9
+52 shot fin_10
+55 shot fin_11
+58 shot fin_12
+61 shot fin_13
+61.5 state
+63 go scavenge:pinegate
+73 shot fin_14
+73.5 state
+75 go morning
+83 state
+84 quit
