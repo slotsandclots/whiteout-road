@@ -706,16 +706,26 @@ TArray<FString> UWRGame::HoldSigns()
 		Ctx.Other = Early;
 		Out.Append(Say(Turn(TEXT("early"), Hd[TEXT("early")]), Ctx));
 	}
+	TArray<FString> Here;
 	for (const FString& Id : Cs)
 	{
 		const int32 Now = P(Id).Hold;
 		if (Now > 2 || N >= Hd[TEXT("signsPerNight")].I()) { continue; }
 		const FString Key = FString::FromInt(Now);
 		const FWRJ& All = Hd[TEXT("signs")][Key];
-		TArray<int32> Free;
-		for (int32 i = 0; i < All.Len(); ++i) { if (!SignsUsed.Contains(Key + TEXT("_") + FString::FromInt(i))) { Free.Add(i); } }
-		const int32 At = Free.Num() ? Free[FMath::FloorToInt32(Mulberry(SnowState) * Free.Num())] : FMath::FloorToInt32(Mulberry(SnowState) * All.Len());
-		SignsUsed.Add(Key + TEXT("_") + FString::FromInt(At));
+		TArray<int32> Fresh, Free;
+		for (int32 i = 0; i < All.Len(); ++i)
+		{
+			const FString Sign = Key + TEXT("_") + FString::FromInt(i);
+			if (Here.Contains(Sign)) { continue; } // never the same words from two people on one screen
+			Fresh.Add(i);
+			if (!SignsUsed.Contains(Sign)) { Free.Add(i); }
+		}
+		if (!Free.Num()) { Free = Fresh; }
+		if (!Free.Num()) { continue; }
+		const int32 At = Free[FMath::FloorToInt32(Mulberry(SnowState) * Free.Num())];
+		Here.Add(Key + TEXT("_") + FString::FromInt(At));
+		SignsUsed.Add(Here.Last());
 		++N;
 		Out.Append(Say(All[At], AboutCtx(Id)));
 	}
