@@ -19,14 +19,14 @@ Written December 23 2026 by the Claude threads that worked on the game, for Code
 - It compiles in Unreal without errors (December 23, 00:34). What ran and what was seen of that build: section 2. Most pictures in the reviews are from older builds.
 - **Noble has approved no cutscene, no person and no room as finished.** Section 4 lists everything Noble did say.
 - Most acted scenes have never been seen in Unreal, only in rough previews.
-- **Story and dialogue are open again.** On December 23, 00:34, Noble wrote: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either", and a minute later: "Maybe we gotta rewrite everything." **The new direction, Noble's words, 00:46: "A strong winter storm comes upon us. The cause is the return of a Cthulhu-like figure. The endings basically merge or at least heavily hint at this."** The details aren't written yet; Claude's story thread is working on them. The build and the story pages in this repository still hold the old story. **Ask Noble for the current text before staging anything new, endings above all.** **Spoken lines may change, and with them the timing of acted scenes: don't lock scenes to the present wording.** Sets, characters and cameras are not expected to change. The endings, and scenes built on the counting story, will.
+- **Story and dialogue are open again.** On December 23, 00:34, Noble wrote: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either", and a minute later: "Maybe we gotta rewrite everything." **The new direction, Noble's words, 00:46: "A strong winter storm comes upon us. The cause is the return of a Cthulhu-like figure. The endings basically merge or at least heavily hint at this."** The story thread has a first draft of the details (https://claude.ai/artifact/BA2hbGyeywEZhgsxooLTR5, Noble can open it). **Proposed, not approved, not work to start:** pictures of the creature, the dead walking to the sea, one shared scene at dawn that most endings lead to, and new timing for the acted scenes. The build and the story pages in this repository still hold the old story. **Ask Noble for the current text before staging anything new, endings above all.** **Spoken lines may change, and with them the timing of acted scenes: don't lock scenes to the present wording.** Sets, characters and cameras are not expected to change. The endings, and scenes built on the counting story, will.
 - The GitHub repository was **public** when this was written. Read section 13 before you commit any mesh.
 
 ### Where to begin
 
 1. Read sections 1 to 4, 13 and 14, then `docs/handover/reviews.md` (what is still wrong).
 2. Build it yourself once and run `Check.bat` (section 11). Look in the log for `Storm: the shaders are good` and for `Art: our own '...' is not on this machine`.
-3. Take pictures of what was never seen. Use the picture lists in `docs/pc-queue.md` (items 3, 8, 9 and 11) **and nothing else from that file: its orders for imports, voices and clean-up are cancelled.** First: Walt kneeling at camp in close-up (the head vanished; a likely fix is in, unproven), one frightening choice at the campfire, the storm sheet `tools/storm/sheet.txt`.
+3. Take pictures of what was never seen. Use the picture lists in `docs/pc-queue.md` (items 3, 8, 9 and 11) **and nothing else from that file: its orders for imports, voices and clean-up are cancelled.** First: the bus drive-by of the wreck film, which drowns in the new storm's haze; then the Hospital corridor with its new snow, one frightening choice at the campfire, the storm sheet `tools/storm/sheet.txt`.
 4. Fix the faults that hurt most: the four faults of the wreck film (section 5), Toby's face, bare skin through clothes, the lamp in the winch hut of the last bridge.
 5. Then the rendering upgrade Noble asked for on December 22 and which was **not built**: `docs/rendering.md`, step 1 of its plan is small and safe.
 6. Show Noble one good scene as moving film, not ten half-done ones.
@@ -38,9 +38,19 @@ Written December 23 2026 by the Claude threads that worked on the game, for Code
 | `main` ded3190 | first low-poly demo | yes | yes | unknown |
 | 847078b | new crash, new people | yes | PASS, MATCH x6 | film `wreck_drive_4`, 0 to 28.5 s |
 | 5690683 | + first new storm, seven ending scenes, last bridge, Toby's voice | yes, no errors | PASS, MATCH x6 | 20 pictures of people, 42 of the last bridge |
-| `wip/second-build`, this file's branch | everything finished | **yes**, 00:34 UTC on Dec 23, first attempt, no errors, two harmless warnings about deprecated names in `WRStorm.cpp` (lines 175 and 321) | RESULT PENDING | RESULT PENDING |
+| `wip/second-build`, this file's branch | everything finished | **yes**, 00:34 UTC on Dec 23, first attempt, no errors, two harmless warnings about deprecated names in `WRStorm.cpp` (lines 175 and 321) | PASS, MATCH x6 | 14 stills of a short scripted run, `previews` folder `final-1` |
 
 What came in after 5690683, all of it compiled for the first time in the final build: people in the car (PR 71), hospital round 4 (86), checkpoint fixes (85), storm version 2 (87), real sound recordings (84), people talking during scenes (82), last bridge fixes (83, 95), bounds of people, the likely cure for vanishing heads (92), own trees and snow (94, does nothing until imported), own hospital corridor, church and church hall (72, does nothing until imported).
+
+**What ran** (by script, temporary save, 27 to 30 frames a second under the 30 cap, no errors in the log): the Wreck opening, the first play screen, the road, a camp, a stop on foot, the next morning, a normal exit. The log says `Storm: the shaders are good`. STARTSCREEN
+
+**What was seen** (stills only, by two Claude threads, no independent review, not by Noble):
+- Walt's head is there again in both kneeling close-ups. His plaid shirt still cuts through the front of the jacket.
+- Camp, the first play screen, the road and the stop on foot read well.
+- **The bus driving past at 8 s of the wreck film is nearly all white haze.** The film was tuned before the new storm. `look.newstorm` 0 brings the old snow back for comparison.
+- At camp the player's head is so dark that it disappears against the trees.
+
+**Imported for this build:** `intro_snow` (snow in the Hospital corridor), 0 faults. Nobody has looked at that corridor since. **Still not imported:** the hospital, church and church hall rooms, and our own trees and snow shapes; plain sets and the old trees stand in.
 
 The build was made at 101ce23. Everything after that commit on this branch is documents and cloud tools, no game code and no game data (`git diff --stat 101ce23 HEAD -- WhiteoutRoad/Source WhiteoutRoad/Content data` is empty).
 
@@ -188,17 +198,17 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 | Piece | Implemented | Compiled, imported | Seen in the game | Reviewed | Approved | Page |
 | --- | --- | --- | --- | --- | --- | --- |
 | Six people in own clothes, and the player's coat | merged | yes, imported | yes, stills | Walt 7, Dale 7, Mara 6.5, Vivian 6, Irene 5, **Toby 4**, player 6 (Blender) | no | `characters.md` |
-| Heads vanish in close-ups: likely fix (PR 92) | merged | final build only | no | no | no | `characters.md` |
+| Heads vanish in close-ups: fix (PR 92) | merged | final build only | yes, two stills: works | no | no | `characters.md` |
 | Lips, moods, blinking | merged | yes | wreck film | part of the film | no | `characters.md`, `voices.md` |
 | People in the car (PR 71) | merged | final build only | no | two preview films, three must-fix points, their repair not reviewed | no | `cabin.md` |
 | Camera: calm pictures | merged | yes | yes, camp works | by calculation | no | `camera.md` |
 | Camera: frightening choices | merged | yes | **never** | by calculation | no | `camera.md` |
 | Storm, version 1 | merged | yes | stills | preview 5.5 | no | `storm.md` |
-| Storm, version 2 | merged | final build only | no | no | no | `storm.md` |
+| Storm, version 2 | merged | final build only | a few stills; too white in the wreck film | no | no | `storm.md` |
 | Camp, roadside, drive, cabin, town, harbor | merged | yes | camp and drive, stills | old lists, closing not recorded | no | `sets.md` |
 | Lamplight Diner model | merged | code yes; **on the PC in `Content\Own`**, import not described anywhere | no | Blender, twice | no | `sets.md` |
 | Hospital corridor, church, church hall models (PR 72) | merged | final build; **not imported** | no | Blender: 6.5, 6, 7 | no (reaction in section 4) | `sets.md` |
-| Snow for the Hospital corridor (`intro_snow`) | merged | import failed once; cause fixed, not retried | no | no | no | `hospital-funeral.md` |
+| Snow for the Hospital corridor (`intro_snow`) | merged | **yes, imported** Dec 23, 0 faults | no | no | no | `hospital-funeral.md` |
 | Snowplow, ambulance, hearse, snowcat, tent, radio, wreck props | merged | yes, imported | hardly | Blender | no (reaction to the snowplow in section 4) | `vehicles.md` |
 | Army truck, checkpoint props | merged | yes, imported | yes, stills | with the scene | no | `checkpoint.md` |
 | Own conifers, drifts, snow caps (PR 94) | merged | final build; **not imported** | no | code read only | no | `vehicles.md`, `docs/snow.md` |
@@ -290,7 +300,7 @@ Voice files are plain WAVs under `Content/Audio`, read straight from the folder;
 5. **`import_room.py` deletes `_blender\import\<room>` after a good import.** Give it a copy; the branch `room-files` keeps the original.
 6. An import can end quietly and still have failed: search the log for `FAILED`, `import failed`, `no material for`. Rooms must say `0 faults`.
 
-**Waiting to be imported, in this order:** `intro_snow` (from `room-files`), then `hospital`, `church_hall`, and `funeral` last, because the acted Funeral intro still uses boxes and would jump to our church when it ends. `snow_trees` and `snow_shapes` are in `_blender\import`: take pictures of the same scenes before and after, and measure the frame rate.
+**Waiting to be imported, in this order:** from `room-files` `hospital`, `church_hall`, and `funeral` last, because the acted Funeral intro still uses boxes and would jump to our church when it ends. `snow_trees` and `snow_shapes` are in `_blender\import`: take pictures of the same scenes before and after, and measure the frame rate.
 
 **Data:** `data/` is the source. The game reads `WhiteoutRoad/Content/Data/`, a tracked copy that must be identical: run `CopyData.bat` after every change. Data alone needs no build. `CopyData.bat` copies only `*.json`, so the sky pictures would need a line of their own.
 
@@ -307,7 +317,7 @@ Voice files are plain WAVs under `Content/Audio`, read straight from the folder;
 | Imported assets | on the PC: `WhiteoutRoad\Content\Characters`, `Vehicles`, `Own`; not in git |
 | Source assets | people: `_blender\work\characters` and `_blender\import` on the PC. Vehicles: `vehicle-files`, army truck in `handover-files`. Rooms: the scripts |
 | Films from the game | `previews`: `wreck_crash_3.mp4`, `wreck_ending_3.mp4`, `wreck_escape_1.mp4`, `_2`, `wreck_talk_1.mp4`, and the folders `wreck_drive_3`, `wreck_drive_4` (**newest film**), `wreck_talk_2` |
-| Pictures from the game | `previews`: `in-game-4` (people, newest), `bridge-1` (last bridge, newest), `hospital_2`, `checkpoint_2`, `characters_own*`, `people_3`, `intros_2`, `haze`. `handover-files`: `pictures/intros-in-game` |
+| Pictures from the game | `previews`: `final-1` (final build), `in-game-4` (people), `bridge-1` (last bridge, newest), `hospital_2`, `checkpoint_2`, `characters_own*`, `people_3`, `intros_2`, `haze`. `handover-files`: `pictures/intros-in-game` |
 | Previews and Blender pictures | `handover-files`: `pictures/` |
 
 ## 9. Only on Noble's PC
@@ -352,7 +362,7 @@ Unreal 5.9.0, Visual Studio 2022 Build Tools, Node 26, Git Bash. No general Pyth
     powershell -NoProfile -ExecutionPolicy Bypass -File mp4.ps1 <frames> <wav> <out.mp4> 2 <last> 24 5000000
     bash heavy.sh import bash import.sh
 
-The scripts were moved into the repository on December 22 and lost their fixed paths in doing so. SCRIPTS PENDING
+The scripts were moved into the repository on December 22 and lost their fixed paths in doing so. Really started from the repository since: `run.sh`, `prevdir.sh`, and the self-test of `heavy.sh`. The others only ran as their originals, so read them before the first use.
 
 - **Playing:** `Play.bat`. `-WROpening=hospital` picks an opening, `-WRSeqFrom=36` starts late in an intro, `-WRLowPoly` shows the simple look. **For tests always `-WRSave=<temp file>`.**
 - **F8** opens the debug menu: jump to any event, stage or ending, sliders for camera, light, weather, pace, rules (`docs/debug-menu.md`). Noble's values are in `Saved\SaveGames\WhiteoutRoadTuning.json`; a saved value beats a new default. An old saved `look.storm` is three times too strong.
@@ -367,14 +377,14 @@ The scripts were moved into the repository on December 22 and lost their fixed p
 
 Most visible first. Each page in `docs/handover/` has its own full list.
 
-1. **Walt's head vanishes in close-ups when he kneels** (seen in 5690683). Most likely the engine culls him because his bounds are wrong. `WRPersonBounds` (PR 92) should cure it. RESULT PENDING
+1. **The bus drive-by in the wreck film is drowned in white haze** since the new storm (section 2). Before that: Walt's head vanished in close-ups when he knelt (5690683). `WRPersonBounds` (PR 92) cures it as far as seen: in the final build the head is there in both close-ups. Check it in other poses.
 2. **Toby** looks about 10, with doll skin and hair like a cap.
 3. **Bare skin through clothes** when people bend; Walt's shirt cuts through his jacket.
 4. The four wreck film faults (section 5).
 5. **Last bridge:** the lamp in the winch hut burns out coats, hair and faces; the jump is too dark from 12 s on; a head sticks out through the minivan's roof at 4 s; the ferry is only two rows of lights.
 6. Hair like helmets (Mara, Irene, Vivian); Irene's fixed smile makes her look like the one who isn't human (a problem while the present story stands).
 7. People look cut out: strong fill lights on people, very little on the world (`docs/rendering.md`).
-8. The Hospital corridor has no snow until `intro_snow` is imported, so a line about footprints points at nothing.
+8. The Hospital corridor with its imported snow has not been looked at.
 9. Storm version 2 may be too dark; its brightness was set from a rough preview. `look.haze` at 3.5 gives roughly the old brightness.
 10. The lake scene has over 1,000 props. Its cost is unknown.
 11. Holt, Lucille, the helper and other pack people are dressed too lightly for a blizzard. Too few different faces.
