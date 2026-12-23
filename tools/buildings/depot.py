@@ -19,7 +19,7 @@ def build():
         for i in range(4): a = h[0] + 14 + i * 68; lt.box((a, -T - 9, 78), (a + 58, -T - 5, 112), 'Plain', (.02, .02, .022), 4, 3)
     lt.box((u(200), -T - 9, 112), (u(236), -T - 5, 138), 'Plain', (.02, .017, .015), 5, 3); front.on(m); frame(m, *front.holes[0], -T, 1.5, 4, 'Rust', STEEL, bottom=False); behind(front, dk, lt, front.holes[0], 'ColdPane', curtain=None)
     for k, i in ((0, 'front_door'), (1, 'front_door_2')):
-        n = 'Depot_Door' + 'LR'[k]; q = door(n, 84, 214, STEEL, light=34, mat='Rust', metal=True)
+        n = 'Depot_Door' + 'LR'[k]; q = door(n, 85.6, 214, STEEL, light=34, mat='Rust', metal=True)
         if k: q.bm.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
         place(n, (-T + 5, -80.5 if k == 0 else 80.5, 0), 90, i)
     d = right.holes[0]; doorframe(right, m, d, STEEL, casing=0, mat='Rust'); door('Depot_SideDoor', 100, 212, STEEL, light=34, mat='Rust', metal=True); shut(right, 'Depot_SideDoor', d, id='side_door'); behind(right, dk, lt, d, 'ColdPane', curtain=None)
@@ -28,7 +28,7 @@ def build():
     m.at((-T - 34, W0 + 37, TOP + 120)); m.M = m.M @ Matrix.Rotation(-math.pi / 2, 4, 'Y'); m.lathe([[44, -2], [44, 8], [40, 9], [40, 6]], 'Rust', STEEL, 36, cap=False); m.lathe([[.01, 5], [40, 5]], 'Plain', (.62, .60, .52), 36, cap=False)
     for i in range(12): a = i * math.pi / 6; r0 = 30 if i % 3 else 27; m.box((r0 * math.cos(a) - 1.6, r0 * math.sin(a) - 1.6, 5), (r0 * math.cos(a) + 1.6, r0 * math.sin(a) + 1.6, 5.8), 'Plain', DARK, .2)
     for a, l, w in ((.35, 20, 1.8), (2.3, 31, 1.2)): m.tube([(-5 * math.cos(a), -5 * math.sin(a), 6.6), (l * math.cos(a), l * math.sin(a), 6.6)], w, 'Plain', DARK, 6)
-    m.at(); m.box((-T - 14, -330, H + 2), (-T - 1, 330, H + 52), 'Rust', BLUE, 1); m.box((-T - 15.2, -322, H + 8), (-T - 13, 322, H + 46), 'Rust', (.66, .66, .62), .6)
+    m.at(); m.box((-T - 14, -330, TOP + 14), (-T - 1, 330, TOP + 84), 'Rust', BLUE, 1); [m.box((-T - 1, y - 3, TOP - 10), (-T + 5, y + 3, TOP + 78), 'Rust', IRON, .6) for y in (-290, -100, 100, 290)]; m.box((-T - 15.2, -322, TOP + 21), (-T - 13, 322, TOP + 77), 'Rust', (.66, .66, .62), .6)
     # canopy over the pavement and out over three bays
     cx, ch = -T - 330, 285; m.box((cx, W0 + 80, ch), (-T, BY, ch + 14), 'Cast', (1.7, 1.7, 1.6), 1.5); m.box((-T, W1 + 2, ch), (520, BY, ch + 14), 'Cast', (1.7, 1.7, 1.6), 1.5); m.box((cx - 4, W0 + 76, ch - 4), (cx, BY + 4, ch + 30), 'Rust', BLUE, .8); m.box((cx, BY, ch - 4), (524, BY + 4, ch + 30), 'Rust', BLUE, .8); m.box((520, W1, ch - 4), (524, BY, ch + 30), 'Rust', BLUE, .8); m.box((cx, W0 + 76, ch - 4), (-T, W0 + 80, ch + 30), 'Rust', BLUE, .8)
     for x, y in [(cx + 40, y) for y in (-380, -20, 340, 700, 1060, 1440)] + [(470, y) for y in (700, 1060, 1440)]: m.tube([(x, y, -20), (x, y, ch)], 8, 'Rust', (.60, .60, .56), 16); m.at((x, y, 0)); m.lathe([[14, -10], [14, 46], [12, 50], [8, 50]], 'Rust', (.50, .36, .05), 18); m.at()

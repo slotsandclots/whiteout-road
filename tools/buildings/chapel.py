@@ -32,7 +32,7 @@ def build():
         for i, h in enumerate(F.holes[:3]): window(F, m, h, s, (2, 6), TRIM, seed=i + 2, casing=9, broken=((1, 3), (0, 3)) if (F is right and i == 1) else ()); arched(F, m, (h[0], h[1], 0, h[3] + 9), i); behind(F, dk, lt, h, curtain=None)
     d = right.holes[3]; doorframe(right, m, d, TRIM); door('Chapel_SideDoor', 90, 206, (.30, .33, .31)); shut(right, 'Chapel_SideDoor', d, id='side_door'); behind(front, dk, lt, front.holes[0], curtain=None)
     for k, i in ((0, 'front_door'), (1, 'front_door_2')):      # two leaves
-        n = 'Chapel_Door' + 'LR'[k]; q = Model(n); w, h = 72, 225; z = 2; sg = 1 if k == 0 else -1; bx = lambda a, b, *c, **e: q.box((sg * a[0], *a[1:]), (sg * b[0], *b[1:]), *c, **e)
+        n = 'Chapel_Door' + 'LR'[k]; q = Model(n); w, h = 73.8, 225; z = 2; sg = 1 if k == 0 else -1; bx = lambda a, b, *c, **e: q.box((sg * a[0], *a[1:]), (sg * b[0], *b[1:]), *c, **e)
         bx((0, -2.2, z), (w, 2.2, z + h), 'Clap', (.235, .06, .05), .4, along=2); [bx((9, 2, a), (w - 9, 3, b), 'Clap', (.20, .05, .042), .8, along=2) for a, b in ((14, 84), (96, 212))]; [q.tube([(sg * 2, 3.4, a), (sg * 52, 3.4, a)], 1.6, 'Rust', IRON, 6) for a in (34, 196)]; q.tube([(sg * (w - 6), 2, 100), (sg * (w - 6), 7, 102), (sg * (w - 6), 7, 118), (sg * (w - 6), 2, 120)], 1.1, 'Rust', IRON, 8)
         place(n, (-T + 4.5, -74 if k == 0 else 74, 0), 90, i)
     m.at(); [m.box((-T - 60 - 34 * i, -130 - 12 * i, -16 * i - 15), (-T - 1, 130 + 12 * i, -16 * i - 3), 'Cast', (.85, .85, .82), 1.5) for i in range(3)]; [m.tube([(-T - 4, y, 88), (-T - 60, y, 86), (-T - 126, y, 48), (-T - 134, y, 40)], 2, 'Rust', IRON, 8) or [m.tube([(x, y, -45), (x, y, z)], 1.6, 'Rust', IRON, 8) for x, z in ((-T - 60, 86), (-T - 126, 48))] for y in (-122, 122)]

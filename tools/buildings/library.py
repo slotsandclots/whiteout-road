@@ -20,9 +20,14 @@ def build():
             if F is not front:
                 while x < h[1] - 6: w, q = r.uniform(2.5, 6), r.uniform(17, 27); lt.box((x, -T - 9, h[2] + 2), (x + w - .4, -T - 5, h[2] + 2 + q), 'Plain', (.02, .017, .015), .3, 1); lt.box((x, -T - 9, h[2] + 36), (x + w - .4, -T - 5, h[2] + 36 + q * .9), 'Plain', (.02, .017, .015), .3, 1); x += w
                 lt.box((h[0], -T - 9, h[2] + 31), (h[1], -T - 4, h[2] + 35), 'Plain', (.02, .017, .015), .3)
+    front.on(lt)
+    for h in front.holes[1:]:      # a case of books across the window, a lamp and a plant on it
+        r = random.Random(int(h[0])); x = h[0]; lt.box((x, -T - 9, 168), (h[1], -T - 4, 173), 'Plain', (.02, .017, .015), .3)
+        while x < h[1] - 5: w, q = r.uniform(3, 7), r.uniform(20, 32); lt.box((x, -T - 9, 173), (x + w - .5, -T - 5, 173 + q), 'Plain', (.02, .017, .015), .3, 1); x += w * (1 if r.random() > .06 else 4)
+        lt.box((h[0], -T - 9, 85), (h[1], -T - 8, 168), 'Plain', (.03, .022, .017), .2); c = h[0] + 60; [lt.tube(curve([(c, -T - 7, 215), (c + 14 * math.cos(a), -T - 7, 236 + 6 * math.sin(a)), (c + 27 * math.cos(a), -T - 7, 226 + 24 * math.sin(a))], 4), [2.4, 2.2, 2, 3, 3.6, 3, 2, 1, .2], 'Plain', (.012, .02, .012), 6) for a in np.linspace(.2, 2.9, 8)]; lt.box((c - 9, -T - 9, 204), (c + 9, -T - 5, 218), 'Plain', (.02, .017, .015), 1)
     doorframe(front, m, front.holes[0], TRIM, casing=0); behind(front, dk, lt, front.holes[0], curtain=None)
     for k, i in ((0, 'front_door'), (1, 'front_door_2')):
-        n = 'Library_Door' + 'LR'[k]; q = door(n, 70, 230, (.16, .075, .035), light=112, mat='Wood', panels=1)
+        n = 'Library_Door' + 'LR'[k]; q = door(n, 72.6, 230, (.16, .075, .035), light=112, mat='Wood', panels=1)
         if k: q.bm.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
         place(n, (-T + 4.5, -67.2 if k == 0 else 67.2, 0), 90, i)
     # porch: columns, a gable of stone with an empty tablet, steps, iron rails, globes

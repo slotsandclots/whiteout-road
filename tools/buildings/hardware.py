@@ -10,7 +10,7 @@ def build():
     front = Face((-T, W0), 90, W, FH, holes=[(u(-55), u(55), 0, 215), (u(-320), u(-90), 60, 245), (u(90), u(320), 60, 245), (u(-190), u(-120), 380, 490), (u(120), u(190), 380, 490)]); right = Face((-T, W1), 0, L, H, holes=[(700, 960, 0, 260), (300, 390, 110, 210)]); left = Face((L - T, W0), 180, L, H, holes=[(300, 390, 110, 210), (800, 890, 110, 210)]); back = Face((L - T, W1), 270, W, H, gable=rise)
     clapboards(front, m, PAINT, 61, fallen=.012); battens(right, m, WOOD, 62); battens(left, m, WOOD, 63); battens(back, m, WOOD, 64)
     # back of the false front, its cornice with brackets, corner boards
-    m.at(); m.box((-T + 1, W0, H - 40), (2, W1, FH), 'Pine', (.30, .27, .23), 0); m.box((-T - 26, W0 - 14, FH), (8, W1 + 14, FH + 12), 'Clap', TRIM, 1.5, 1, along=1); m.box((-T - 16, W0 - 8, FH - 16), (4, W1 + 8, FH), 'Clap', TRIM, 1, 1, along=1)
+    m.at(); m.box((13, W0, H - 40), (18, W1, FH), 'Pine', (.30, .27, .23), 0); m.box((-T - 26, W0 - 14, FH), (8, W1 + 14, FH + 12), 'Clap', TRIM, 1.5, 1, along=1); m.box((-T - 16, W0 - 8, FH - 16), (4, W1 + 8, FH), 'Clap', TRIM, 1, 1, along=1)
     for i in range(9): y = W0 + 20 + i * (W - 40) / 8; m.extrude([(-T - 22, FH - 2), (-T - 1, FH - 2), (-T - 1, FH - 44), (-T - 6, FH - 40), (-T - 10, FH - 22), (-T - 20, FH - 14)], 1, y - 5, y + 5, 'Clap', TRIM)
     for y in (W0, W1): m.box((-T - 3, y - 2 if y < 0 else y - 13, 0), (-T + 10, y + 13 if y < 0 else y + 2, FH - 14), 'Clap', TRIM, .6, 1, along=2)
     m.box((-T - 7, -300, 520), (-T, 300, 600), 'Clap', (.60, .57, .47), 1, 1, along=1); front.on(m); frame(m, u(-300), u(300), 520, 600, 0, 9, 6, 'Clap', TRIM)      # the empty name board
@@ -39,7 +39,7 @@ def build():
     r = random.Random(4); m.at()
     for i, (x, y, z) in enumerate(((0, 0, 0), (0, 62, 0), (-3, 30, 16), (2, 95, 16), (0, 124, 0), (0, 62, 32))): m.at((-T - 52 + x, 118 + y, 7 + z), (0, 0, r.uniform(-7, 7))); m.ball((0, 0, 0), (26, 31, 9.5), 'Wool', tone((.62, .60, .52), r, .1), 18, 10)
     m.at(); [m.box((px - 32 * (i + 1), -90, -46), (px - 32 * i, 90, -18 - 14 * i), 'Pine', (.40, .37, .32), 1, along=1) for i in range(2)]
-    Q = gableroof(m, 2, L - T, W0, W1, H, .5, 'x', over=26, rake=0.01, mat='Corrugate', tint=(.62, .60, .60), trim=WOOD)
+    Q = gableroof(m, 16, L - T, W0, W1, H, .5, 'x', over=26, rake=0.01, mat='Corrugate', tint=(.62, .60, .60), trim=WOOD)
     for q_, k in zip(Q, (3, 9)): blanket(s, q_, 24, k, bare=.18 if k == 9 else 0); icicles(s, (q_[0].x + 4, q_[0].y, q_[0].z - 9), (q_[1].x - 4, q_[1].y, q_[1].z - 9), 5 + k, longest=52)
     m.at((880, 150, 0)); m.lathe([[13, H + 90], [13, H + 270]], 'Rust', ZINC, 16); m.lathe([[24, H + 278], [2, H + 296]], 'Rust', ZINC, 16); m.at(); s.at((-T - 8, 0, FH + 12), (0, 0, 90)); ridge(s, W0 - 12, W1 + 12, -16, 17, 0, 19, 3); s.at((-T, 0, 600), (0, 0, 90)); ridge(s, -298, 298, 0, 9, 0, 6, 8); s.at((px, 0, -1.4), (0, 0, 90)); [ridge(s, a, b, -46, 2, 0, 10, 9 + a) for a, b in ((W0 + 4, -100), (100, W1 - 4))]; ridge(s, -100, 100, -20, 2, 0, 3, 77); meter(left, m, 600)
     drifts(s, OUT, 58, 210, 17, clear=[(px - 60, 0, 170), (820, W1 + 100, 200)], lee=(0, 1), z=-28); s.at(); [place(q_) for q_ in ('Hardware_Shell', 'Hardware_Snow', 'Hardware_Dark', 'Hardware_Lit')]
