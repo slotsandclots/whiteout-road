@@ -34,7 +34,7 @@ def paper(p):
     bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); seed = zlib.crc32(p['id'].encode()) % 997
     def at(u, v):
         x, z = (u - .5) * w, (v - .5) * h; y = 0
-        for k, a, f in p.get('folds', []): d = abs((u if k == 'v' else 1 - v) - a) * (w if k == 'v' else h); y -= max(0, 1 - d / ((w if k == 'v' else h) * .45)) * f * .045 * min(w, h)      # a fold never lies quite flat again
+        for k, a, f in p.get('folds', []): d = abs((u if k == 'v' else 1 - v) - a) * (w if k == 'v' else h); y -= max(0, 1 - d / ((w if k == 'v' else h) * .45)) * f * p.get('open', .045) * min(w, h)      # a fold never lies quite flat again
         by, bx = L['bend']; y -= by * h * (1 - v) ** 2 * .5; y -= bx * w * (u - .5) ** 2 * .5
         for (cu, cv), c in zip(((0, 1), (1, 1), (0, 0), (1, 0)), L['lift']): r = max(0, 1 - math.hypot((u - cu) * w, (v - cv) * h) / (min(w, h) * .55)); y -= c * r * r * min(1, q / 28)
         y += noise.noise(Vector((x * .09, z * .09, seed))) * p.get('crumple', .15) * .9; return Vector((x, y, z)) / 100
@@ -83,4 +83,24 @@ def board(p):
     """A board or sign without anything to hold it: whoever builds the house hangs it."""
     w, h = p['real']; t = p.get('thick', 1.8 if p.get('stock') == 'wood' else .4); bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); side = material('wood_bare') if p.get('stock') == 'wood' else material('SignBack', plain=(.36, .37, .38), rough=.5, metal=.6)
     P = [(x * w, z * h) for x, z in p['shape']] if 'shape' in p else outline(w, h, p.get('round', 0)); slab(bm, uv, P, w, h, t); return finish(bm, p['id'], [material(p['id'], alpha=p.get('stock') != 'wood'), side], False)
-def build(p): return p['model'](p) if 'model' in p else {'paper': paper, 'sign': sign, 'board': board}[p['kind']](p)
+def flat(bm, uv, w, h, y, mi):
+    f = bm.faces.new([bm.verts.new(Vector((x * w, y, z * h)) / 100) for x, z in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]); f.material_index = mi; [setattr(l[uv], 'uv', c) for l, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1)))]
+def decal(p):
+    """Only the paint, two millimetres in front of the wall."""
+    w, h = p['real']; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); flat(bm, uv, w, h, -.2, 0); return finish(bm, p['id'], [material(p['id'], alpha=True)], False)
+def frame(p):
+    """A picture in a wooden frame. Origin in the middle of the back, so that it hangs on y = 0. The back is brown board, for frames turned to the wall."""
+    w, h = p['real']; k, t = 2.2, 1.8; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); flat(bm, uv, w, h, -t * .55, 0); W, H = w / 2, h / 2
+    ring = lambda q, y: [bm.verts.new(Vector((x * (W + q), y, z * (H + q))) / 100) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; R = [ring(q, y) for q, y in ((k, 0), (k, -t * .7), (k * .72, -t), (k * .3, -t * .82), (-.3, -t * .7), (-.3, -t * .5))]
+    for a, b in zip(R, R[1:]):
+        for i in range(4):
+            j = (i + 1) % 4; f = bm.faces.new((a[i], a[j], b[j], b[i])); f.material_index = 1; L = (2 * W if i % 2 == 0 else 2 * H) / 60; [setattr(l[uv], 'uv', c) for l, c in zip(f.loops, ((0, .1), (L, .1), (L, .16), (0, .16)))]
+    f = bm.faces.new([bm.verts.new(Vector((x * (W + k * .9), -.1, z * (H + k * .9))) / 100) for x, z in ((-1, -1), (-1, 1), (1, 1), (1, -1))]); f.material_index = 2; return finish(bm, p['id'], [material(p['id'], alpha=True), material('wood_bare'), material('BackBoard', plain=(.23, .15, .08), rough=.9)], False)
+def clipboard(p):
+    """The sheet on a brown hardboard clipboard with a steel clip."""
+    o = paper(p); w, h = p['real']; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); slab(bm, uv, outline(w + 1.6, h + 3.4, 1.2, 4), w + 1.6, h + 3.4, .32, 1.0, (0, 0)); [setattr(v.co, 'y', v.co.y + .0017) for v in bm.verts]
+    top = h / 2 + 1.9; low = min(v.co.y for v in o.data.vertices if v.co.z > (h / 2 - 5) / 100) * 100; y = min(-.5, low - .15)
+    box(bm, (-5.2, y - .12, top - 3.4), (5.2, y, top - .4), 1); box(bm, (-5.2, y, top - .5), (5.2, 0, top - .4), 1); box(bm, (-1.7, y - .3, top - .5), (1.7, y - .12, top + 1.1), 1); M = Matrix.Translation(Vector((0, y - .25, top - 1.5)) / 100) @ Matrix.Rotation(math.pi / 2, 4, 'Y'); r = bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=.0045, radius2=.0045, depth=.098, matrix=M); [setattr(f, 'material_index', 1) for v in r['verts'] for f in v.link_faces]
+    b = finish(bm, p['id'] + '_board', [material('HardBoard', plain=(.16, .085, .04), rough=.5), material('ClipSteel', plain=(.55, .55, .56), rough=.28, metal=1)], False); [x.select_set(False) for x in bpy.context.selected_objects]; b.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); return o
+KINDS = {'paper': paper, 'sign': sign, 'board': board, 'decal': decal, 'frame': frame, 'clipboard': clipboard}
+def build(p): return KINDS[p['kind']](p)

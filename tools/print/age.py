@@ -21,7 +21,7 @@ def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t
 def soft(a, s): return a if s < .3 else cv2.GaussianBlur(a, (0, 0), s) if s < 12 else cv2.resize(cv2.GaussianBlur(cv2.resize(a, (max(1, a.shape[1] // 4), max(1, a.shape[0] // 4)), interpolation=cv2.INTER_AREA), (0, 0), s / 4), (a.shape[1], a.shape[0]), interpolation=cv2.INTER_LINEAR)
 def over(d, c, t): return d + (np.array(c, F) / 255 - d) * t[..., None]
 def normal(h, k): h = h.astype(F); gx = cv2.Sobel(h, cv2.CV_32F, 1, 0, ksize=3) / 8 * k; gy = cv2.Sobel(h, cv2.CV_32F, 0, 1, ksize=3) / 8 * k; n = np.dstack([-gx, gy, np.ones_like(h)]); return n / np.linalg.norm(n, axis=2, keepdims=True)      # green up, Blender's way
-STOCK = {'bond': (228, 224, 211), 'cheap': (218, 208, 178), 'news': (201, 192, 170), 'old': (193, 166, 121), 'chart': (205, 184, 142), 'card': (216, 206, 182), 'yellow': (226, 205, 120), 'pink': (222, 176, 170), 'blue': (178, 196, 208), 'green': (190, 206, 178), 'photo': (236, 233, 224), 'kraft': (168, 130, 88)}
+STOCK = {'bond': (228, 224, 211), 'cheap': (218, 208, 178), 'news': (201, 192, 170), 'old': (208, 186, 146), 'chart': (205, 184, 142), 'card': (216, 206, 182), 'yellow': (226, 205, 120), 'pink': (222, 176, 170), 'blue': (178, 196, 208), 'green': (190, 206, 178), 'photo': (236, 233, 224), 'kraft': (168, 130, 88)}
 def paper(p, ink, S):
     H, W = ink.shape[:2]; s = Dice(p['id'], W, H); u = max(W, H) / 1536; mm = max(W, H) / max(p['size']); yy, xx = np.mgrid[0:H, 0:W].astype(F); age, wet, dirt = p.get('age', .4), p.get('wet', 0), p.get('dirt', .3)
     edge = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy)) / mm; low = s.noise(420 * u, 4); mid = s.noise(90 * u, 4); fine = s.noise(5 * u, 2); fib = s.noise(9 * u, 3, stretch=(3, .5)) * .5 + s.noise(9 * u, 3, stretch=(.5, 3)) * .5
@@ -36,7 +36,7 @@ def paper(p, ink, S):
     c = p.get('crumple', .15); cr = s.crumple(150 * u) * .32 + s.crumple(52 * u) * .22; h += cr * c; lap = np.abs(cv2.Laplacian(cv2.GaussianBlur(cr, (0, 0), 1.2 * u), cv2.CV_32F)); wear = np.maximum(wear, np.clip(lap / u * c * 1.6 - .25, 0, .75) * ss(.3, .7, mid))
     # ink: uneven, thin along folds, run where it got wet
     a = ink[..., 3:].astype(F) / 255; col = ink[..., :3].astype(F) / 255; press = p.get('press', .25); tooth = 1 - press * (ss(.45, .95, s.noise(3 * u, 3, .7)) * .8 + ss(.4, .8, mid) * .35)
-    fade = 1 - p.get('fade', .08) * (0.6 + .8 * low); a = a * (tooth * fade * (1 - .85 * wear))[..., None]
+    fade = 1 - p.get('fade', .08) * (0.6 + .8 * low); a = a * (tooth * fade * (1 - p.get('rub', .85) * wear))[..., None]
     if wet:
         blot = ss(.62 - .3 * wet, .74 - .3 * wet, s.noise(330 * u, 5)); run = cv2.GaussianBlur(np.dstack([col * a, a]), (0, 0), sigmaX=2.2 * u, sigmaY=9 * u); ra = run[..., 3:]; rc = run[..., :3] / np.maximum(ra, 1e-3); b = (blot * .75)[..., None]
         col = col * (1 - b) + rc * b; a = a * (1 - b * .75) + np.clip(ra * 1.15, 0, 1) * b * .8; rim = np.exp(-((soft(blot, 1.5 * u) - .5) / .2) ** 2); d = over(d, (134, 100, 58), rim * .42 * wet); d *= (1 - blot * .07 * wet)[..., None]
@@ -44,7 +44,7 @@ def paper(p, ink, S):
     d = d * (1 - a) + np.minimum(d * 1.0, 1) * col * a * .45 + col * a * .55
     for x, y, rr in p.get('cups', []):      # a ring left by a mug, in millimetres
         dist = np.hypot(xx / mm - x, yy / mm - y) + (s.noise(40 * u, 3) - .5) * 1.6; ang = np.arctan2(yy / mm - y, xx / mm - x); d = over(d, (96, 58, 26), np.clip(np.exp(-((dist - rr) / .9) ** 2) * (.45 + .4 * np.sin(ang * 1.3 + rr)) + ss(rr, rr - 3, dist) * .06, 0, 1) * .62)
-    d = over(d, (70, 60, 48), dirt * .5 * ss(.55, .95, s.noise(150 * u, 5)) * (.35 + .65 * mid)); d = over(d, (58, 48, 38), dirt * .5 * ss(.90, 1.0, s.noise(16 * u, 4, .6)) * ss(.4, .7, low)); d = over(d, (236, 230, 214) if p.get('stock') != 'old' else (214, 196, 158), wear * .55)
+    d = over(d, (70, 60, 48), dirt * .5 * ss(.55, .95, s.noise(150 * u, 5)) * (.35 + .65 * mid)); d = over(d, (58, 48, 38), dirt * .5 * ss(.90, 1.0, s.noise(16 * u, 4, .6)) * ss(.4, .7, low)); d = over(d, (236, 230, 214) if p.get('stock') != 'old' else (214, 196, 158), wear * .55 * min(1, .15 + p.get('rub', .85)))
     # edges: worn, torn, corners gone
     t = p.get('torn', .25); e = edge - t * (ss(.45, 1, s.noise(170 * u, 5)) * 9 + (s.noise(30 * u, 4) - .4) * 2.2) - (fine - .5) * .35 * t
     for i, (cx, cy) in enumerate([(0, 0), (W, 0), (0, H), (W, H)]):
@@ -90,9 +90,15 @@ def panel(p, ink, S):
         near = ss(130, 0, H / mm - yy / mm) * .52 + ss(.55 * W, 0, xx) * .28 + ss(16, 0, inside) * .12; field = s.noise(260 * u, 6, .58) * .75 + near * sn * 1.5; m = ss(1.02 - .42 * sn, 1.12 - .42 * sn, field + (fine - .5) * .06); frost = ss(.62, 1.05, field + (fine - .5) * .5) * .34; al2 = al
         d = over(d, (224, 230, 238), np.maximum(m, frost)); rough = rough * (1 - m) + .9 * m; metal *= 1 - m; h += soft(m, 9 * u) * 16 * u + soft(m, 4 * u) * (s.noise(16 * u, 3) * 3 + s.noise(60 * u, 3) * 9) * u; S['snow'] = m
     return d, al, h, rough, metal, 1.0
+def decal(p, ink, S):
+    """Paint, chalk or marker straight on a wall: only the strokes, everything else is clear."""
+    H, W = ink.shape[:2]; s = Dice(p['id'], W, H); u = max(W, H) / 1536; a = ink[..., 3].astype(F) / 255; col = ink[..., :3].astype(F) / 255; age = p.get('age', .4); fine, mid = s.noise(3 * u, 3, .7), s.noise(60 * u, 5)
+    if p.get('over'): a = np.maximum(soft(a, p['over'] * u), soft(a, 22 * u) * .34 * ss(.45, .9, s.noise(2.6 * u, 2, .8)))      # spray: soft edges and dust around the stencil
+    full = np.zeros_like(col) + np.median(col[ink[..., 3] > 200], 0); d = np.where(a[..., None] > .5, col, full) * (.86 + .28 * mid)[..., None]      # no dark rim where the picture gets small
+    al = np.clip(a * (1 - .85 * ss(.60 - .3 * age, .95 - .3 * age, fine * .6 + mid * .4)), 0, 1); return d, al, al * 2 * u, .8 - .1 * mid, np.zeros_like(al), 1.0
 def make(p):
     ink = cv2.cvtColor(cv2.imread(WORK + 'ink/%s.png' % p['id'], cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA); S = {}
-    d, al, h, rough, metal, ao = (panel if p.get('stock') in ('sheet', 'steel', 'wood') else paper)(p, ink, S); out = WORK + 'tex/T_%s_' % p['id']; os.makedirs(WORK + 'tex', exist_ok=True)
+    d, al, h, rough, metal, ao = (decal if p.get('stock') == 'decal' else panel if p.get('stock') in ('sheet', 'steel', 'wood') else paper)(p, ink, S); out = WORK + 'tex/T_%s_' % p['id']; os.makedirs(WORK + 'tex', exist_ok=True)
     H, W = h.shape; half = (W // 2, H // 2); n = normal(h, 2.0); n = cv2.resize(n, half, interpolation=cv2.INTER_AREA); n /= np.linalg.norm(n, axis=2, keepdims=True); orm = np.dstack([np.ones_like(h), rough, metal]); b8 = lambda a: (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)
     rgba = b8(np.dstack([d, al])); cv2.imwrite(out + 'D.png', cv2.cvtColor(rgba, cv2.COLOR_RGBA2BGRA)); cv2.imwrite(out + 'N.png', b8(n * .5 + .5)[..., ::-1]); cv2.imwrite(out + 'ORM.png', b8(cv2.resize(orm, half, interpolation=cv2.INTER_AREA))[..., ::-1]); return p['id']
 if __name__ == '__main__':
