@@ -1,0 +1,34 @@
+3 opening iceroad
+67 shot ice2_1
+68 shot ice2_2
+69 shot ice2_3
+70 shot ice2_4
+71 shot ice2_5
+72 shot ice2_6
+73 shot ice2_7
+74 shot ice2_8
+75 shot ice2_9
+76 shot ice2_10
+86 shot ice2_11
+89.8 shot ice2_12
+95 shot ice2_13
+109 state
+110 shot ice2_14
+112.5 shot ice2_15
+115 shot ice2_16
+117.5 shot ice2_17
+120 shot ice2_18
+122.5 shot ice2_19
+125 shot ice2_20
+127.5 shot ice2_21
+130 shot ice2_22
+132.5 shot ice2_23
+135 shot ice2_24
+137.5 shot ice2_25
+140 shot ice2_26
+142.5 shot ice2_27
+145 shot ice2_28
+147.5 shot ice2_29
+150 shot ice2_30
+151 state
+152 quit

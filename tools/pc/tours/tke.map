@@ -1,0 +1,17 @@
+tke:1:opening_wreck_x
+tke:2:opening_avalanche_x
+tke:3:opening_checkpoint_x
+tke:4:opening_hospital_x
+tke:5:opening_iceroad_x
+tke:6:opening_funeral_x
+tke:7:go_scavenge_highway
+tke:8:go_scavenge_town
+tke:9:go_scavenge_cabin
+tke:10:go_scavenge_backroads
+tke:11:go_gate
+tke:12:go_arrived
+tke:13:go_stayed
+tke:14:go_bad_one_over
+tke:15:go_bad_one_short
+tke:16:go_fail_the_gap
+tke:17:go_fail_starved

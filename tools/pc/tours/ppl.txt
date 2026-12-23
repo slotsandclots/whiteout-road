@@ -1,0 +1,36 @@
+3.0 opening wreck now
+5.0 join walt
+5.2 join mara
+5.4 join toby
+5.6 join irene
+6.0 go night
+14.0 shot ppl_1
+17.0 shot ppl_2
+20.0 shot ppl_3
+23.0 shot ppl_4
+26.0 shot ppl_5
+29.0 shot ppl_6
+32.0 shot ppl_7
+35.0 shot ppl_8
+38.0 state
+39.0 go road
+48.0 shot ppl_9
+51.0 shot ppl_10
+54.0 shot ppl_11
+57.0 shot ppl_12
+60.0 shot ppl_13
+63.0 shot ppl_14
+66.0 state
+67.0 leave walt
+67.2 leave mara
+67.4 join dale
+67.6 join vivian
+68.0 go night
+76.0 shot ppl_15
+79.0 shot ppl_16
+82.0 shot ppl_17
+85.0 shot ppl_18
+88.0 shot ppl_19
+91.0 shot ppl_20
+94.0 state
+95.0 quit

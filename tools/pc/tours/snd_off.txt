@@ -1,0 +1,6 @@
+4 go road
+8 event r_voice
+24 skip
+26 choose off
+50 state
+51 quit

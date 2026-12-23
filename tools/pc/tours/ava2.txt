@@ -1,0 +1,38 @@
+3 opening avalanche
+30 shot ava2_1
+31 shot ava2_2
+32 shot ava2_3
+33 shot ava2_4
+34 shot ava2_5
+35 shot ava2_6
+36 shot ava2_7
+37 shot ava2_8
+48 shot ava2_9
+50 shot ava2_10
+52 shot ava2_11
+54 shot ava2_12
+56 shot ava2_13
+58 shot ava2_14
+60 shot ava2_15
+64.3 shot ava2_16
+73.4 shot ava2_17
+88 state
+89 shot ava2_18
+91.5 shot ava2_19
+94 shot ava2_20
+96.5 shot ava2_21
+99 shot ava2_22
+101.5 shot ava2_23
+104 shot ava2_24
+106.5 shot ava2_25
+109 shot ava2_26
+111.5 shot ava2_27
+114 shot ava2_28
+116.5 shot ava2_29
+119 shot ava2_30
+121.5 shot ava2_31
+124 shot ava2_32
+126.5 shot ava2_33
+129 shot ava2_34
+130 state
+131 quit
