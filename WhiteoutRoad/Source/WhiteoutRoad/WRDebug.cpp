@@ -149,7 +149,6 @@ void AWRDirector::ApplyTuning()
 		PP.VignetteIntensity = Tune(TEXT("look.vignette"), 0.6f);
 		PP.BloomIntensity = Tune(TEXT("look.bloom"), 1.5f);
 	}
-	ApplyPicture();
 	if (Audio)
 	{
 		Audio->SetTrim(UWRAudio::Wind, Tune(TEXT("sound.wind"), 1.f));
@@ -178,9 +177,9 @@ void AWRDirector::TuneLight()
 	if (Moon)
 	{
 		if (MoonKept >= 0.f && MoonKept == HeldMoon.Applied) { MoonKept = HeldMoon.Base; } // what the low-poly look goes back to is its own moonlight, not the changed one
-		Moon->SetIntensity(Held(Moon->Intensity, HeldMoon, Tune(TEXT("look.moon"), 1.f) * MoonLeft(), 0.f));
+		Moon->SetIntensity(Held(Moon->Intensity, HeldMoon, Tune(TEXT("look.moon"), 1.f), 0.f));
 	}
-	const float Faces = Tune(TEXT("look.fill"), 1.f) * FlatLeft();
+	const float Faces = Tune(TEXT("look.fill"), 1.f);
 	if (SceneFill) { SceneFill->SetIntensity(Held(SceneFill->Intensity, HeldFill, Faces, 0.f)); }
 	if (RealFill) { RealFill->SetIntensity(Held(RealFill->Intensity, HeldWreckFill, Faces, 0.f)); }
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr)

@@ -1,6 +1,6 @@
-# Rendering
+# Rendering: state and plan (handover)
 
-Code: `WRRender.cpp`. Everything belongs to the **new picture**, one switch on the page Picture of the debug menu (F8). **It is off**, because no part of it has been in Unreal yet. While it is off, nothing is loaded, made or changed, with one exception: the game is now limited to 60 frames a second (it had no limit and drew 311 W on the start screen).
+Written Dec 23 2026, 00:15 UTC, against `wip/second-build` at cda0dd5. **The upgrade described here was not built.** Work stopped after the research and the sky pictures, when Noble handed all visual work to Codex.
 
 ## What Noble asked for
 
@@ -10,74 +10,19 @@ Dec 22 2026, 20:09 UTC, word for word:
 
 It is a standing rule: every new model or scene must meet it. "Dark and tense, readable faces, an old/new switch and sliders in the F8 menu" is how Claude read it together with Noble's other instructions; Noble has not commented on that.
 
-It is a standing rule: every new model or scene must meet it.
-
-## Status, Dec 23 2026
+## Status
 
 | | |
 |---|---|
-| Implemented | Everything under "What the new picture does". |
-| Compiled | No. The code passes a stand-in compiler check in the cloud, which does not know Unreal's real headers. |
-| Independently reviewed | The code, once, on Dec 23; its points are fixed. No picture. |
-| Tested | The surface shader draws in `tools/render/preview.js`. Nothing in Unreal. |
-| Seen in the game, reviewed, approved by Noble | No. |
+| Implemented | `tools/render/make_sky.py` and three sky pictures in `data/sky/` (storm_night, overcast_day, dawn). Nothing in the game reads them. This document. |
+| Compiled | Nothing. No C++, shader, ini or menu change was made. |
+| Tested | The script runs and writes the three files. A second reader could decode them; Unreal has not opened them. |
+| Visually reviewed | The sky pictures by Claude only, as flat previews. No independent review, no picture from the game. |
+| Approved by Noble | Nothing. |
 
-All numbers are starting guesses.
+So the renderer of the game is exactly what it was before the request. Everything under "Plan" is a proposal, and its numbers are starting guesses.
 
-## What the new picture does
-
-| Part | Slider | How |
-|---|---|---|
-| Light from the sky | `pic.sky` | One sky light with a picture of a whole sky (`data/sky/*.hdr`): storm at night, overcast day on walks, dawn at the coast. It gets the colour of the outside air each frame, so that snow, sky and fog agree, and the pale part of the clouds is turned to the moon in steps of 15 degrees when the picture is loaded. Indoors it is mostly taken away. |
-| Less flat light | `pic.flat`, `pic.moon` | The even light on people (`SceneFill`, `RealFill`) and the moon are turned down as far as the sky light has come: fully outside, hardly in a room. The rim, key and face lights stay. |
-| Bounced light, reflections | `pic.bounce` | Lumen. Needs a start with distance fields, see below. Without it: reflections of what is on screen, no bounce. |
-| Contact shadows | `pic.contact` | 14 cm for lamps, 20 cm for the moon, on every light that throws shadows. |
-| Soft shadow edges | `pic.soft` | A lamp whose scene gave it no size is 3 cm wide; the moon is 4 degrees wide. |
-| Surfaces | `pic.surface` | One material for all plain shapes, with grain, dents and uneven roughness made in the shader. Fades out before it gets finer than the picture. |
-| Tone | `pic.tone` | A softer shoulder, and the brightest spots taken down locally, so that a fire keeps its colour. |
-| Glow | `pic.glow` | 0.4, the old picture has 1.5. Its own slider: values saved for the old one do not count. |
-| Motion blur | `pic.blur` | 0.3 everywhere, a little less on foot. |
-| Cuts | none | Every jump of the view outside films is reported to the engine (`NoteCut`), or the last shot shines through. |
-| Quality | `pic.quality` | 1: no Lumen, 75 % resolution. 2: Lumen at medium, 85 %. 3: high. 4: epic. 3 and 4 leave the resolution as it was. |
-| Antialiasing | none | The engine's own temporal super resolution, already on. |
-
-Air and fog stay with the storm (`docs/storm.md`).
-
-## Starting it with bounced light
-
-Lumen needs a distance field of every model. Making them loads the processor for a long time the first time and takes disk space, so it is not in the project settings. Start the game once by hand with
-
-`-ini:Engine:[/Script/Engine.RendererSettings]:r.GenerateMeshDistanceFields=True`
-
-The log says "no bounced light" if it is missing. If the test is good, the line goes into `DefaultEngine.ini`. On Noble's PC this start is a heavy job of its own.
-
-## First test on the PC
-
-1. Build. Then `tools/render/sheet.txt` once as normal, once with the line above. The game writes `Picture: the shader for surfaces is good.` when that is so.
-2. Look first at: is the old picture unchanged (01a, 07a)? Are faces still readable in 01b? Is 12 the same as two seconds later? Is any room lit through its walls?
-3. Speed: compare the GPU milliseconds in the 13 pictures, not frames per second; the game is capped.
-4. `audit` in a script lists every material in use without a normal or without roughness.
-
-## The standard for new models
-
-- Colour, normal and roughness for every surface. A constant roughness is allowed on nothing larger than a hand.
-- No light or shadow painted into the colour. Snow is no brighter than 0.85, nothing but tar and rubber darker than 0.02.
-- Metallic is 0 or 1. Painted or rusty metal is 0.
-- Glass is smooth (roughness about 0.05 to 0.1), the frost on it rough.
-- Walls are at least 10 cm thick, or light leaks through them. Rooms are closed.
-- Real size: roughness and grain are made for centimetres.
-- A shape that glows gets a real lamp beside it; the shape itself lights nothing.
-- Lamps go through `AddPointLight` and `AddSpotLight`. Give a lamp its real size with `SetSourceRadius`.
-- Plain shapes in `intro_*.json` and `scenes.json` can say what they are made of: `"finish": "paint"`, `metal`, `wood`, `snow`, `plaster`, `cloth`, `rubber`, `skin`, `tile` or `card`. Without it the game guesses from colour and size.
-
-## Not done
-
-- Window glass of the houses (`MakeWalls`, WRBuildings.cpp) still has one roughness for everything.
-- The simple vehicle materials: `plain()` in `tools/vehicles/import_vehicle.py` (glass, lens, snow, ice).
-- Reflections on glass and ice that are see-through (`LumenFrontLayerTranslucencyReflections`): first see what Lumen costs.
-- `.hdr` pictures and surfaces are made with editor-only code, like the storm. It works because the game runs as an editor build; a packaged game would keep the old picture.
-
-## The old picture, and why it looks as it does
+## What the rendering does today
 
 `S` is `WhiteoutRoad/Source/WhiteoutRoad`. This is from reading code and ini, and from a few pictures of the PC runs.
 
@@ -103,19 +48,32 @@ The log says "no bounced light" if it is missing. If the test is good, the line 
 
 **Air**: belongs to the storm, see `docs/storm.md`. Fog colour has no effect within the first 90 m; there the air shines by `VolumetricFogEmissive`.
 
+## Plan, in the order Codex could take it
+
+1. **Small and safe.** Bloom about 0.35. Contact shadows (about 14 cm for lamps, 20 cm for the moon) and a source radius of about 3 cm where a scene has set none, in the two lamp factories. Report cuts outside films to the engine; do this before motion blur outside films or Lumen. Motion blur about 0.25 to 0.35 everywhere.
+2. **Sky light from the pictures.** Load a `.hdr` into a cube texture, one movable `USkyLightComponent`, coloured each frame like the outside air so that snow, sky and fog agree. Start near half the brightness of the air, no volumetric scattering (the fog already shines), much less in rooms. Turn the picture to the moon. Then lower the flat fills (start at 0.6 times) and the moon (0.65 times) while watching faces.
+3. **Lumen**, software tracing: `r.DynamicGlobalIlluminationMethod=1`, `r.ReflectionMethod=1`, `r.GenerateMeshDistanceFields=True`. Can be switched per camera in the post process settings.
+4. **One surface material for all plain shapes** with procedural normal and roughness (wood, metal, snow, plaster, cloth, rubber) in object space. WRStorm.cpp (`FStGraph`) shows how materials are built at run time here; they need the editor (`WITH_EDITOR`), which is how the game runs. Do not name a parameter "Power": `DouseLamps` in WRMoments.cpp sets that on every mesh. Custom primitive data 0 is used by snow on clothes.
+5. **Glass, ice and snow** of houses and vehicles: smooth glass, rough frost, normals.
+6. **Tone curve and local exposure**, so that fires and lamps keep their colour.
+7. **F8 page**: old/new switch, sliders, four quality levels (1 without Lumen, 2 Lumen at medium, 3 high, 4 epic).
+8. A test sheet with old and new side by side: camp, drive, hospital, checkpoint, coast, a walk, ice; also the first frame after a cut.
+
 ## Traps to know
 
-- Lights that shine on people only are kept out of the bounce (`SoftenLight`), or they might light the whole set. Not tested.
-- Glowing shapes usually stand beside a real lamp. With Lumen both would light the room, so `AddShape` excludes the shapes.
+- The fills on channel 1 and the face light should be kept out of Lumen (`bAffectGlobalIllumination` off, indirect intensity 0). Otherwise they may light the whole set through the bounce. Not tested.
+- Glowing shapes usually stand beside a real lamp. With Lumen both would light the room; exclude the shapes.
 - Lumen sees static meshes only. People are seen on screen only. Walls thinner than 10 cm leak light.
 - The first start with distance fields builds them for every mesh: long processor load and disk use on Noble's PC. Plan it as a heavy job of its own.
+- Values saved by the F8 menu (`WhiteoutRoadTuning.json`, never delete it) override a new default for bloom.
+- Files in `data/` must be identical to `WhiteoutRoad/Content/Data`. `CopyData.bat` copies only `*.json`; `.hdr` files need a line of their own.
 - Epic has deprecated screen space global illumination, and MegaLights needs hardware ray tracing: neither was planned.
 
 ## Performance
 
 - No frame time of the renderer was measured for this work. The script word `state` (`WRScript.cpp`) logs frames per second and the slowest frame.
-- Published figures, not ours: Lumen high is meant for 60 frames a second and epic for 30 on consoles. Medium is meant for weaker machines.
-- Tests on the PC run at a 30 frame cap, so a frame rate cannot show a cost: use GPU times (`stat gpu` or the CSV profiler). A card with little to do also runs slower, so compare its clock too.
+- Published figures, not ours: Lumen high is meant for 60 frames a second and epic for 30 on consoles; medium costs about half of high.
+- Tests on the PC run at a 30 frame cap, so a frame rate cannot show a cost: use GPU times (`stat gpu` or the CSV profiler).
 - Since the blue screen of Dec 22: one heavy job at a time on the PC, builds on half the processor. Driver, Windows and graphics card settings are Noble's. The card is undervolted and power limited.
 
 ## The sky pictures

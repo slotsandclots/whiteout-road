@@ -83,8 +83,6 @@ void AWRDirector::TickScript(float RealDt)
 		else if (S.Word == TEXT("wheel")) { Click(FVector2D(Num(0), Num(1)), (int32)Num(2)); }
 		else if (S.Word == TEXT("tune") && A.Num() == 3) { SetTuned(A[0], Num(1), Num(2)); }
 		else if (S.Word == TEXT("undo")) { ResetTuned(S.Rest); }
-		else if (S.Word == TEXT("console")) { if (GEngine) { GEngine->Exec(GetWorld(), *S.Rest); } } // a word of the engine's own, such as "stat gpu"
-		else if (S.Word == TEXT("audit")) { AuditMaterials(); }
 		else if (S.Word == TEXT("freeze")) { SetFrozen(!IsFrozen()); }
 		else if (S.Word == TEXT("car")) { Game->DebugCar(S.Rest); DebugChanged(); }
 		else if (S.Word == TEXT("weather")) { Game->DebugWeather(S.Rest); DebugChanged(); }

@@ -398,9 +398,7 @@ UStaticMeshComponent* AWRDirector::AddShape(USceneComponent* Parent, UStaticMesh
 	C->SetupAttachment(Parent ? Parent : Root.Get());
 	C->SetRelativeLocationAndRotation(Loc, Rot);
 	C->SetRelativeScale3D(Scale);
-	if (bEmissive) { C->bAffectDynamicIndirectLighting = false; } // a real lamp stands beside whatever glows: bounced light must not count it twice
 	C->RegisterComponent();
-	if (bSurfaceOn && !bEmissive) { Resurface(C); }
 	if (bCaptureParts) { WalkParts.Add(C); }
 	if (bCaptureSeq) { SeqParts.Add(C); }
 	return C;
@@ -435,7 +433,6 @@ UPointLightComponent* AWRDirector::AddPointLight(USceneComponent* Parent, const 
 	L->SetAttenuationRadius(Radius);
 	L->SetCastShadows(bShadow);
 	L->RegisterComponent();
-	if (bPicture) { SoftenLight(L); }
 	if (bCaptureParts) { WalkParts.Add(L); }
 	if (bCaptureSeq) { SeqParts.Add(L); }
 	return L;
@@ -456,7 +453,6 @@ USpotLightComponent* AWRDirector::AddSpotLight(USceneComponent* Parent, const FV
 	L->SetCastShadows(bShadow);
 	L->SetVolumetricScatteringIntensity(0.6f);
 	L->RegisterComponent();
-	if (bPicture) { SoftenLight(L); }
 	if (bCaptureParts) { WalkParts.Add(L); }
 	if (bCaptureSeq) { SeqParts.Add(L); }
 	return L;
@@ -1237,7 +1233,6 @@ void AWRDirector::UpdateCamera(float Dt)
 		FOV = Tune(TEXT("cam.walk"), 82.f);
 	}
 	if (FaceLineUp(Pos, Rot, FOV, FocusDistance)) { Aperture = 11.f; }
-	NoteCut(Pos, Rot, FOV);
 	Pos += RideShake() * (IsCabinView() ? 0.15f : 1.f); // in the car the lens rides along with them
 	if (Camera)
 	{
@@ -1248,7 +1243,7 @@ void AWRDirector::UpdateCamera(float Dt)
 			if (UCineCameraComponent* Cine = Cast<UCineCameraComponent>(Cam))
 			{
 				Cine->FocusSettings.ManualFocusDistance = FocusDistance;
-				Cine->PostProcessSettings.MotionBlurAmount = PictureBlur();
+				Cine->PostProcessSettings.MotionBlurAmount = Seq.IsValid() ? 0.4f : 0.f;
 				Cine->CurrentAperture = Aperture;
 			}
 		}
@@ -1282,7 +1277,6 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f)); }
 	const FLinearColor Outside = (bWalking ? WalkHaze * Tune(TEXT("look.haze"), 1.f) : AirHaze * (bOwnHaze ? 0.36f : 0.4f) * Tune(TEXT("look.haze"), 1.f)) * (1.f - 0.3f * Calm); // less than the 2.2 above: now the near air shines too
 	const bool bNewStorm = TickStorm(Dt, bRoom, Outside);
-	TickPicture(Dt, bRoom, Outside);
 	// that colour only counts beyond the reach of the volumetric fog, 90 m. Nearer than that the air has to be told to shine
 	// itself, or thick air is only dark air: five times the density makes the two meet (density / 1000 / 2 against 1 / 10000)
 	if (Fog) { Fog->SetVolumetricFogEmissive(bNewStorm ? Outside * ((1.f - LensIn) * Fog->FogDensity * 5.f * Tune(TEXT("look.near"), 1.f)) : FLinearColor::Black); }

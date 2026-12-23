@@ -211,7 +211,6 @@ Any `-WR...` flag skips the start screen; `-WRMenu` shows it anyway. Runs that p
 | `WRWreck.cpp` | The realistic wreck scene: bus, road, snow, people, light, the crash, and getting out. |
 | `WRScenes.cpp` | The realistic scenes, built from `data/scenes.json`. |
 | `WRBuildings.cpp` | The houses in those scenes. |
-| `WRRender.cpp` | The new picture (sky light, bounced light, surfaces, tone), off by default. See `docs/rendering.md`. |
 | `WRStaging.cpp` | Where people stand, sit or lie in them, how they turn, and which place a screen shows. |
 | `WRIntro.cpp` | Plays an acted intro written as data, `data/intro_<opening>.json`. See `docs/intro-format.md`. |
 | `WRPoseAnim` | Movement in code: standing, breathing, and the movements of `data/moves.json`. |
