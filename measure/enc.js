@@ -1,0 +1,3 @@
+const fs=require('fs'),path=require('path');const src=fs.readFileSync('/tmp/wr/tools/generate_voices.js','utf8');
+const a=src.indexOf('// ---- sound:'),b=src.indexOf('// ---- the list of files to make');const m={};new Function('fs','m',src.slice(a,b)+';m.readWav=readWav;m.tidy=tidy;m.adpcmWav=adpcmWav')(fs,m);
+for(const f of fs.readdirSync('/tmp/clean/vo')){const [w,id]=f.slice(0,-4).split('_');const t=m.tidy(m.readWav('/tmp/clean/vo/'+f));if(t.clipped)console.log('clipped',f);const d='/tmp/wr/WhiteoutRoad/Content/Audio/VO/'+w;fs.mkdirSync(d,{recursive:true});fs.writeFileSync(d+'/'+id+'.wav',m.adpcmWav(t))}
