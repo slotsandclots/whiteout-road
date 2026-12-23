@@ -120,7 +120,7 @@ def bring(name):
         i = fresh('MI_' + s, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew()); mel.set_material_instance_parent(i, parent)
         for par, k in (('Color', 'D'), ('Normal', 'N'), ('ORM', 'ORM')): mel.set_material_instance_texture_parameter_value(i, par, lib.load_asset('%s/T_%s_%s' % (DST, s, k)))
         mel.set_material_instance_scalar_parameter_value(i, 'PaintLuma', luma); lib.save_loaded_asset(i); own['M_' + s] = i
-    own['M_glass'] = plain(tag + 'Glass', (.30, .34, .35), .05, 0, .16); own['M_headglass'] = plain(tag + 'HeadGlass', (.55, .56, .55), .06, 0, .22); own['M_lens'] = plain(tag + 'Lens', (.80, .74, .62), .12, .15); own['M_lamplit'] = plain(tag + 'LampLit', (1, .80, .50), .3, 6); own['M_reverse'] = plain(tag + 'Reverse', (.60, .60, .58), .15)
+    own['M_glass'] = plain(tag + 'Glass', (.30, .34, .35), .05, 0, .16); own['M_headglass'] = plain(tag + 'HeadGlass', (.55, .56, .55), .06, 0, .22); own['M_lens'] = plain(tag + 'Lens', (.80, .74, .62), .12, .15); own['M_reverse'] = plain(tag + 'Reverse', (.60, .60, .58), .15)
     own['M_amber'] = plain(tag + 'Amber', (.80, .26, .02), .15, .8); own['M_lampred'] = plain(tag + 'Red', (.50, .012, .008), .15, .3)
     if name in LAMPS: own['lamp'] = plain(tag + 'Lamp', (.55, .022, .010), .15, 0, None, True)
     own['M_snow'] = plain(tag + 'Snow', (.74, .78, .84), .80); own['M_ice'] = plain(tag + 'Ice', (.62, .72, .78), .08, 0, .45)
