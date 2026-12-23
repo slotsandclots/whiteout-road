@@ -309,7 +309,6 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 
 	SetWeatherLook();
 	if (ShowsEnding() && S.Result == TEXT("everybody_answers")) { SnowTarget = 0.f; } // it has stopped
-	if (AirFog >= 0.f && (ShowsEnding() || (PropsEvent.StartsWith(TEXT("h_call/")) && !PropsAreOld()))) { FogTarget = AirFog; SnowTarget = AirSnow; }
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
 
@@ -356,7 +355,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 		if (P.Condition.Contains(TEXT("hurt")) || P.Condition.Contains(TEXT("critical")) || P.Condition.Contains(TEXT("wound")) || P.Condition.Contains(TEXT("weak"))) { FigHurt.Add(P.Id); }
 	}
 	FocusId.Reset(); VoiceId.Reset();
-	bMirror = S.Stage == TEXT("bus_wreck") && S.Title == TEXT("The last look") && !Moment.IsValid(); // acted: WRSleeper.inl
+	bMirror = S.Stage == TEXT("bus_wreck") && S.Title == TEXT("The last look");
 	MirrorTime = 0.f;
 	if (bMirror && CarRoot) { CarRoot->SetVisibility(false, true); }
 	const FString Phase = Game->GetPhase();

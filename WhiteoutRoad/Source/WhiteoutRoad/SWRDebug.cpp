@@ -375,7 +375,7 @@ void SWRDebug::PageGoTo()
 	Slider(TEXT("Go to day"), TEXT("Counts for the next button you press on this page."), 1, Days, 1, [this, Days]() { const UWRGame* G = Game(); return G ? (double)(G->DebugWantDay > 0 ? G->DebugWantDay : FMath::Clamp(G->GetDay(), 1, Days)) : 1.0; },
 		[this](double V) { if (UWRGame* G = Game()) { G->DebugWantDay = FMath::RoundToInt32(V); } });
 	Buttons({ { TEXT("Morning"), Go(TEXT("morning")), nullptr }, { TEXT("Rations"), Go(TEXT("rations")), nullptr }, { TEXT("Choose the road"), Go(TEXT("road")), nullptr },
-		{ TEXT("Arrive at a stop"), Go(TEXT("stop")), nullptr }, { TEXT("Second stop"), Go(TEXT("beforedark")), nullptr }, { TEXT("Night camp"), Go(TEXT("night")), nullptr }, { TEXT("Somebody walks off"), Go(TEXT("walkoff")), nullptr }, { TEXT("The last leg"), Go(TEXT("lastleg")), nullptr } });
+		{ TEXT("Arrive at a stop"), Go(TEXT("stop")), nullptr }, { TEXT("Second stop"), Go(TEXT("beforedark")), nullptr }, { TEXT("Night camp"), Go(TEXT("night")), nullptr }, { TEXT("The last leg"), Go(TEXT("lastleg")), nullptr } });
 	Heading(TEXT("On foot"));
 	TArray<FButton> Sites;
 	const FWRJ& S = Data->Scavenge[TEXT("sites")];

@@ -428,17 +428,6 @@ bool UWRGame::DebugGo(const FString& Where)
 		Scavenge(Ids);
 	}
 	else if (Kind == TEXT("night")) { DebugStand(FString()); Camp.Reset(); Night(TArray<FString>()); }
-	else if (Kind == TEXT("walkoff"))
-	{
-		// somebody gets up in the night and walks off, with you awake to see it
-		DebugStand(FString()); Camp.Reset();
-		Phase = TEXT("night");
-		const TArray<FString> Here = Comps();
-		const FString Who = !Id.IsEmpty() && Here.Contains(Id) ? Id : Here.Num() ? Here[0] : FString();
-		if (Who.IsEmpty()) { return false; }
-		Guards = { TEXT("player") }; P(TEXT("player")).bAwake = true;
-		WalkOff(Who, TArray<FString>(), [this]() { Night(TArray<FString>()); });
-	}
 	else if (Kind == TEXT("lastleg")) { Day = D->Config[TEXT("days")].I() + 1; DebugStandBefore(); FinalLeg(TArray<FString>()); }
 	else if (Kind == TEXT("arrived")) { Arrive(TEXT("none")); }
 	else if (Kind == TEXT("gate"))
