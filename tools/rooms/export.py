@@ -11,6 +11,7 @@ for n in sorted({p['model'] for p in PLACED} | (intros.used(name) if intro else 
     o = bpy.data.objects.new('SM_' + n, me); bpy.context.collection.objects.link(o); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.export_scene.fbx(filepath=OUT + 'SM_%s.fbx' % n, use_selection=True, object_types={'MESH'}, axis_forward='Y', axis_up='Z', bake_space_transform=True, mesh_smooth_type='OFF', use_tspace=False, colors_type='LINEAR', bake_anim=False)
     V = [v.co for v in m.bm.verts]; models[n] = {'min': [round(min(v[i] for v in V), 1) for i in range(3)], 'max': [round(max(v[i] for v in V), 1) for i in range(3)], 'slots': m.mats}; used |= set(m.mats); bpy.data.objects.remove(o)
+used.add('Plain')      # the shared solid material (import_room.py) starts from this texture, so every folder must bring it
 surfaces = {}
 for u in sorted(used):
     if u in room.GLOW: surfaces[u] = {'of': 'glow', 'color': room.GLOW[u][0], 'strength': room.GLOW[u][1]}; continue

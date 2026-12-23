@@ -21,6 +21,7 @@ def open_cuffs(A,R,F,at=.86):
     c=Counter(tuple(sorted((f[i],f[(i+1)%len(f)]))) for f in F for i in range(len(f))); b=np.array([k for k,n in c.items() if n==1]); 
     if (np.abs(q[b[:,0],2]-H_[2])<.12).any(): return A,R,F
     G=[f for f in F if not(t[list(f)].mean()>0 and off[list(f)].mean()<.085 and q[list(f),0].mean()>E_[0])]; print('cuffs opened',len(F)-len(G)); u=np.unique(np.concatenate([np.array(f) for f in G])); ix={int(i):k for k,i in enumerate(u)}; return A[u],R[u],[tuple(ix[i] for i in f) for f in G]
+SEATED={'player':4.} if os.environ.get('SEAT') else {}          # UNFINISHED, off unless SEAT=1: who gets a second shape for sitting, and how stiff their coat falls then. The front of the skirt still sinks into the thighs
 class Coat:
     def __init__(s):
         J=np.load(WORK+'coat_sim.npz'); s.arms=J['arms']; A,R=J['A'],J['R']; F=[tuple(dict.fromkeys(f)) for f in J['F'].tolist()]; A,R,F=open_cuffs(A,R,F); NS,NP=int(D['sizes'][0]),int(D['sizes'][1])
@@ -142,8 +143,10 @@ class Coat:
         p,f,u,r=strands(P,N,None,mask,n,lambda q:length,lambda q,m:(0,0,-1),seed,width,segs,1.2,.004,down); u=np.c_[rect[0]+rect[2]*u[:,0],rect[1]+rect[3]*u[:,1]]; s.L.append((p,f,u[np.array([x for q in f for x in q])],s.near(P)[r]))
     def put(s,uv,t=.0055,inner=.06,name=None,cloth=None):
         """turns everything back to the A-pose and stores it as part_jacket and part_jackettrim"""
-        N=WHO.title(); dO=s.dO/2.6 if hasattr(s,'dO') else s.dH; keep=np.array([min(s.dH[list(f)].min(),s.dC[list(f)].min(),s.dN[list(f)].min(),dO[list(f)].min()) for f in s.F])<inner; X=thick(s.R,s.F,uv,s.w,t,keep); Pa=skin(X[0],X[3],s.arms,True); Pa=armpit(Pa,np.vstack([s.A,s.A-normals(s.A,s.F)*t]),s.F,None); store('jacket',Pa,X[1],X[2],X[3],'M_%s_Jacket'%N)
-        T_=concat(s.L); store('jackettrim',skin(T_[0],T_[3],s.arms,True),T_[1],T_[2],T_[3],'M_%s_JacketTrim'%N); print('jacket',sum(len(f)-2 for f in X[1]),'trim',sum(len(f)-2 for f in T_[1]))
+        N=WHO.title(); dO=s.dO/2.6 if hasattr(s,'dO') else s.dH; keep=np.array([min(s.dH[list(f)].min(),s.dC[list(f)].min(),s.dN[list(f)].min(),dO[list(f)].min()) for f in s.F])<inner; X=thick(s.R,s.F,uv,s.w,t,keep); Pa=skin(X[0],X[3],s.arms,True); Pa=armpit(Pa,np.vstack([s.A,s.A-normals(s.A,s.F)*t]),s.F,None); dr=None
+        if WHO in SEATED: import seat; dr=seat.drape(s,SEATED[WHO])
+        store('jacket',Pa,X[1],X[2],X[3],'M_%s_Jacket'%N,None if dr is None else seat.shapes(s,dr,X[0],X[3],Pa))
+        T_=concat(s.L); Ta=skin(T_[0],T_[3],s.arms,True); store('jackettrim',Ta,T_[1],T_[2],T_[3],'M_%s_JacketTrim'%N,None if dr is None else seat.shapes(s,dr,T_[0],T_[3],Ta)); print('jacket',sum(len(f)-2 for f in X[1]),'trim',sum(len(f)-2 for f in T_[1]))
 def ribs(C_,H,xx,yy,rect,col,n=26):
     """paints the inner cuffs"""
     m=(xx>=rect[0]-.004)&(xx<=rect[0]+rect[2]+.004)&(yy>=rect[1]-.004)&(yy<=rect[1]+rect[3]+.004); r=np.sin((xx-rect[0])/rect[2]*2*np.pi*n); C_[m]=(np.array(col)*(1+.32*r)[...,None])[m]; H[m]=(.0005*r)[m]

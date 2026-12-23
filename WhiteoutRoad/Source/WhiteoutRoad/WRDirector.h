@@ -10,6 +10,10 @@
 #include "WRCabin.h"
 #include "WRDirector.generated.h"
 
+// Unreal judges whether a head or a coat is in view by where it is on a person standing up straight. Someone who kneels, lies or
+// bends is elsewhere, and in a close-up the head was left out of the picture (Walt at the camp fire). So everybody counts as wider.
+inline constexpr float WRPersonBounds = 6.f;
+
 class UStaticMesh;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
@@ -33,7 +37,7 @@ class UWRAudio;
 struct FWRSeqCam { float T = 0.f; FVector P0, P1, L0, L1; float FOV0 = 50.f, FOV1 = 50.f, Roll0 = 0.f, Roll1 = 0.f, Shake = 0.f; /** How the roll goes: 0 gently at both ends, 1 faster and faster, 2 hard at first. */ int32 RollEase = 0; /** A blow at the start of the shot that dies away. */ float Jolt = 0.f, Calms = 4.f; /** Centimetres to what is sharp. */ float Focus = 1500.f; /** What becomes sharp instead, FocusAt seconds into the shot. 0: nothing. */ float Focus1 = 0.f, FocusAt = 0.f; /** Somebody of the party whose face stays sharp through the whole shot, whatever Focus says. */ FString Track; /** The f-stop: 8 and more keeps the background sharp. */ float Stop = 4.f; /** Seconds the camera stands still before it starts to move or zoom. */ float Wait = 0.f; /** Positions are measured from the party's car and move with it. */ bool bOnCar = false; /** Fast at first, then it comes to rest. */ bool bSettle = false; };
 struct FWRSeqMove { float T0 = 0.f, T1 = 1.f; /** When it began, if that was before anybody saw it. */ float From = 0.f; TWeakObjectPtr<USceneComponent> Comp; FVector A, B; FRotator RA, RB; /** Reached its end: from then on it leaves the thing alone. */ bool bDone = false; };
 struct FWRSeqCue { float T = 0.f; TFunction<void()> Fn; bool bSound = false; bool bDone = false; };
-struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; /** Who says it, for the mouth and for where the voice comes from: a person, "radio", or nobody. */ FString Who; };
+struct FWRSeqSub { float T0 = 0.f, T1 = 1.f; FWRLine Line; bool bStarted = false; /** A sound file of its own instead of the recorded line. */ FString File; /** Who says it, for the mouth and for where the voice comes from: a person, "radio", or nobody. */ FString Who; /** The picture goes to FWRSequence::Listen for as long as this is said. */ bool bListen = false; };
 struct FWRSeqFade { float T0 = 0.f, T1 = 1.f, A0 = 0.f, A1 = 0.f; };
 /** One camera set-up on a stage, relative to the stage origin. The camera pushes slowly from Pos towards Look. */
 struct FWRShot
@@ -83,9 +87,15 @@ struct FWRSequence
 	bool bKeepProps = false;
 	/** The text of the screen behind the sequence was shown as its subtitles, so it is not played again. */
 	bool bTextShown = false;
+	/** The lines are those of the page behind it (SayDuring), with the sounds that hang on them. */
+	bool bPage = false;
+	/** While something is still to be said the scene waits here, before it goes dark; negative: at its end. */
+	float HoldAt = -1.f;
 	/** The set during the sequence, and after it. */
 	FWRHold During, After;
 	TArray<FWRSeqCam> Cams;
+	/** At most one: the other side of the last picture, for lines that are said from there. It comes with the line, however long the voices take. */
+	TArray<FWRSeqCam> Listen;
 	TArray<FWRSeqMove> Moves;
 	TArray<FWRSeqCue> Cues;
 	TArray<FWRSeqSub> Subs;
@@ -213,11 +223,17 @@ public:
 	/** 0 = no bars, 1 = full 2.39:1 letterbox. */
 	float GetLetterbox() const { return Letterbox; }
 	bool IsMirrorShot() const { return bMirror && !Seq.IsValid(); }
-	FString GetSeqSubtitle() const;
+	FString GetSeqSubtitle(bool bSubtitles = true) const;
 	/** Seconds into the sequence on screen; 0 without one. */
 	float GetSequenceTime() const { return Seq.IsValid() ? SeqTime : 0.f; }
 	/** True once, right after a sequence that already showed the screen's text. */
+	bool IsLeading() const { return LeadNow > 0; }
+	/** The paragraphs the page has to say now: the ones from the road, or the rest. */
+	TArray<FString> GetPageParas() const;
+	void OnLeadSaid();
 	bool ConsumeTextShown() { const bool b = bTextShown; bTextShown = false; return b; }
+	/** The scene that spoke this text was skipped before it was all said: the page shows it to read. */
+	bool WasTextCut() const { return bTextCut; }
 	/** The ending shows its ledger and epilogues one block at a time; the HUD says which block is up. */
 	void OnEndingReveal(int32 Block);
 	void SkipSequence();
@@ -304,7 +320,7 @@ private:
 	float Letterbox = 0.f, SeqFade = 0.f, EndingBlack = 0.f, EndingBlackTarget = 0.f;
 	int32 LastDay = -1, ShotFlip = 0;
 	FString LastPhase, LastCardTitle, PendingEvent, PropsEvent;
-	bool bMirror = false, bTextShown = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bTenseShot = false, bPendingTense = false, bNoIntro = false;
+	bool bMirror = false, bTextShown = false, bTextCut = false, bCaptureSeq = false, bSeqScroll = false, bTense = false, bTenseShot = false, bPendingTense = false, bNoIntro = false;
 	float MirrorTime = 0.f, StepClock = 0.f;
 	TSharedPtr<FWRSequence> Seq;
 
@@ -338,6 +354,12 @@ private:
 	float TalkTime = 0.f;
 	void SetMood(const FString& Who, const TCHAR* Clip, bool bHeld);
 	void BeginTalk(const FString& Who, const FString& File, const FString& Text);
+	const FWRJ& ReadTalk();
+	FString FaceOf(const FString& Who);
+	/** What the page behind an acted moment says is spoken over it (WRTalk.cpp). */
+	void SayDuring(FWRSequence& S, const FString& Key);
+	/** What was said on the way to an event is heard on the way: the car drives on, and the acted moment starts after it. */
+	int32 LeadNow = 0, LeadDone = 0;
 	void TickTalk(float Dt);
 	// people in the car (WRCabin.cpp says what they do, WRCabinStage.cpp who they are)
 	FWRCabin CarFolk;
@@ -725,6 +747,16 @@ private:
 	void AddRealLamps(USceneComponent* Vehicle, const FString& Id, float Head, float Tail, float Cabin);
 	void AddRealRoadTile(USceneComponent* Parent, float X, float Y, float Under = 21.f);
 	void AddRealTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale);
+	// our own snow-covered things (WRSnow.cpp)
+	float WindYaw(const USceneComponent* Parent) const;
+	float PineYaw(const USceneComponent* Parent, float Chance) const;
+	UStaticMeshComponent* AddSnowPiece(USceneComponent* Parent, const FString& Slot, const FVector& Loc, float Yaw, const FVector& Scale = FVector::OneVector);
+	UStaticMeshComponent* AddOwnTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale);
+	void SwayPines(float Strength);
+	void AddLeeSnow(USceneComponent* Vehicle, const UStaticMesh* Body);
+	bool AddRoofCap(USceneComponent* Vehicle, const FWRJ& Cap, float Top);
+	void AddSnowy(USceneComponent* Parent, const FWRJ& List);
+	UPROPERTY(Transient) TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInstanceDynamic>> PineMids;
 	TSharedPtr<FWRSequence> BuildRealCrash();
 	void AddOpeningSubs(FWRSequence& S, bool bToVoice = false);
 	/** Puts a line of data/radio_lines.json at this second. Returns when it has been said. */
@@ -752,6 +784,10 @@ private:
 	float FlashTime = 0.f;
 	void Flash(const FVector& At, const FLinearColor& Color, float Candelas);
 	float SeqTime = 0.f;
+	/** How long the last picture has waited for words: people go on moving in it. */
+	float SeqOver = 0.f;
+	/** The line that is said now has a recording; its picture is the other side. */
+	bool bSeqVoiced = false, bSeqListen = false;
 	/** Seconds of black left after a sequence, while everybody takes up their pose for the screen that follows. */
 	float AfterBlack = 0.f;
 	/** The sequence subtitle on screen now, and how long it still has: a voiced line lasts as long as its voice. */
@@ -773,7 +809,8 @@ private:
 	/** What data/sound.json says about the event on screen. */
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
-	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false; float Hold = 0.f, Delay = 0.f; };
+	FWRJ TalkData;
+	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false, bLine = false; float Hold = 0.f, Delay = 0.f; };
 	void PlayCue(const FSoundCue& Q);
 	/** What a cue has made of a loop, until the page changes. */
 	struct FLoopSaid { bool bSaid = false; FName Name; float Vol = 0.f; };

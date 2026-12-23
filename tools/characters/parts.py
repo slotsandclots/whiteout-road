@@ -63,9 +63,9 @@ def save(name,col,height,rough,texel,strength=1,metal=None):
     Image.fromarray(((n*.5+.5)*255).astype(np.uint8)).save(TEX+'T_%s_N.png'%name)
     z=np.zeros_like(rough) if metal is None else metal
     Image.fromarray((np.clip(np.stack([np.ones_like(rough),rough,z],-1),0,1)*255).astype(np.uint8)).save(TEX+'T_%s_ORM.png'%name)
-def store(name,P,F,uv,w,mat):
+def store(name,P,F,uv,w,mat,sit=None):
     """piece in bind pose. F padded to quads; mat: material name"""
-    np.savez_compressed(WORK+'part_%s.npz'%name,P=P,F=np.array([tuple(f)+((f[-1],) if len(f)==3 else ()) for f in F]),uv=uv,W=w,mat=mat)
+    np.savez_compressed(WORK+'part_%s.npz'%name,P=P,F=np.array([tuple(f)+((f[-1],) if len(f)==3 else ()) for f in F]),uv=uv,W=w,mat=mat,**({} if sit is None else dict(sit=sit.astype(np.float32))))
 def grid(nu,nv,wrap=False,flip=False):
     F=[]
     for i in range(nu if wrap else nu-1):

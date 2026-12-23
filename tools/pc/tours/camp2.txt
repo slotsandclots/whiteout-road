@@ -1,0 +1,11 @@
+6 go night
+16 shot camp2_1
+22 shot camp2_2
+27 shot camp2_3
+28 state
+29 go road
+39 shot camp2_4
+40 state
+41 go morning
+50 shot camp2_5
+51 quit

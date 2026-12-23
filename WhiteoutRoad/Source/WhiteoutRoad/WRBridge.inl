@@ -37,6 +37,8 @@ struct FWRBridge
 	// the deck: turned down from Begin until TurnEnd, let go at Go
 	float Begin = 0.f, TurnEnd = 3.2f, First = 6.f, Go = 1.e6f, Pull = 1.f, Fastest = 7.f, Stop = 58.f;
 	bool bCarries = true; // the car is part of this
+	bool bClaws = false; // the back wheels do not get there: the tail slides off the rising edge, hangs in the gap, and climbs out
+	float Drops = 1.e6f, Climbs = 1.e6f; // when it goes down there, and when it is out of it
 	bool bHeldOnCar = false;
 	FVector HeldEye = FVector::ZeroVector, HeldLook = FVector::ZeroVector;
 	float HeldFOV = 50.f;
@@ -44,6 +46,7 @@ struct FWRBridge
 	FWRBridge(AWRDirector& InD, FWRSequence& InS) : D(InD), S(InS), M(*InD.Moment)
 	{
 		O = D.Stages[D.MomentStage].Origin;
+		Roll = 60.f;
 		Party = D.Game->GetPresentCompanions();
 		D.MeasureCar(true, Front, Back, Seat, bTall);
 		for (const FString& Id : D.Game->GetAllCompanionIds())
@@ -69,7 +72,9 @@ struct FWRBridge
 	}
 	/** How long after it was let go the deck is this far up. */
 	float Took(float Deg) const { const float Turn = Fastest / (2.f * Pull), At = Pull * Turn * Turn; return Deg < At ? FMath::Sqrt(Deg / Pull) : Turn + (Deg - At) / Fastest; }
-	static float Rolled(float Deg) { return 60.f * FMath::Min(1.f, Deg / 10.f); }
+	/** How far the hinge rolls back while the deck goes up. More of it where a car has to come down in the gap, tail and all. Only one of these scenes plays at a time, and it goes on being asked while it does. */
+	static inline float Roll = 60.f;
+	static float Rolled(float Deg) { const float K = FMath::Min(1.f, Deg / 6.f); return Roll * K * K * K; }
 	static float TipX(float Deg) { return -Rolled(Deg) + Long * FMath::Cos(FMath::DegreesToRadians(Deg)); }
 	static float TipZ(float Deg) { return Long * FMath::Sin(FMath::DegreesToRadians(Deg)); }
 	static float Plane(float X, float Deg) { return (X + Rolled(Deg)) * FMath::Tan(FMath::DegreesToRadians(Deg)); }
@@ -132,7 +137,7 @@ struct FWRBridge
 	void Drive(float X0, const TArray<FVector2D>& Speeds, float Length, float StickX = 1.e6f, bool bSkid = false, float Aside = 0.f, float Yaw = 0.f)
 	{
 		Way->Reset();
-		Touch = Over = Down = 1.e6f;
+		Touch = Over = Down = Drops = Climbs = 1.e6f;
 		const TFunction<float(float)> A = Up();
 		const float Dt = 1.f / Rate, W = Fore() - Rear();
 		float X = X0, V = (float)Speeds[0].Y, ZF = Under(X0 + Fore(), A(0.f)), ZR = Under(X0 + Rear(), A(0.f)), VF = 0.f, VR = 0.f, GF0 = ZF, GR0 = ZR, Held = -1.f, High = 0.f, SkidAt = 1.e6f;
@@ -162,13 +167,21 @@ struct FWRBridge
 			float Want = (float)Speeds.Last().Y;
 			for (int32 k = 0; k + 1 < Speeds.Num(); ++k) { if (T < Speeds[k + 1].X) { Want = T <= Speeds[k].X ? (float)Speeds[k].Y : FMath::Lerp((float)Speeds[k].Y, (float)Speeds[k + 1].Y, (T - (float)Speeds[k].X) / FMath::Max(0.01f, (float)(Speeds[k + 1].X - Speeds[k].X))); break; } }
 			const bool bAir = ZR > Under(X + Rear(), Deg) + 4.f && ZF > Under(X + Fore(), Deg) + 4.f;
-			if (!bAir) { V = Want; }
-			if (ZR < -6.f || ZF < -6.f) { V = FMath::Min(V, 130.f); } // the back wheels climb
+			const bool bBelly = bClaws && X > TipX(Deg); // more than half of it is over: the nose goes down
+			if (bBelly && T >= Climbs) { V = 260.f * FMath::Sin(PI * FMath::Clamp((T - Climbs) / 2.f, 0.f, 1.f)); }
+			else if (bBelly && T > Drops + 1.2f) { V = 34.f; }
+			else if (bBelly) { V = X + Rear() < Far - 14.f ? FMath::Max(170.f, V - 700.f * Dt) : 0.f; } // on its belly over the edge of the deck, until the back wheels are against the road
+			else if (!bAir) { V = Want; }
+			if (!bClaws && (ZR < -6.f || ZF < -6.f)) { V = FMath::Min(V, 130.f); } // the back wheels climb
 			X += V * Dt;
 			const float XR = X + Rear(), XF = X + Fore();
 			float GF = Under(XF, Deg);
 			if (Deg > 0.3f && X < TipX(Deg)) { GF = FMath::Max(GF, Plane(XF, Deg)); } // it still lies on the deck, whatever its front wheels hang over
-			Wheel(ZF, VF, GF0, GF); Wheel(ZR, VR, GR0, Under(XR, Deg));
+			Wheel(ZF, VF, GF0, GF);
+			if (bBelly && T > Drops + 1.2f && T < Climbs) { ZR = FMath::Min(0.f, ZR + 62.f * Dt); VR = 0.f; GR0 = 0.f; if (ZR >= 0.f) { Climbs = T; } }
+			else { Wheel(ZR, VR, GR0, Under(XR, Deg)); }
+			if (bBelly && X + Back < TipX(Deg) && ZR < TipZ(Deg) - 30.f) { ZR = TipZ(Deg) - 30.f; VR = 0.f; } // the tail lies on the edge, and slides
+			if (bBelly && ZR <= -46.f && Drops > 1.e5f) { Drops = T; }
 			ZR = FMath::Max(ZR, -46.f); // it sits on its floor
 			High = FMath::Max(High, FMath::Min(ZF, ZR));
 			if (XF >= Far + 10.f && Touch > 1.e5f) { Touch = T; }
@@ -309,6 +322,10 @@ struct FWRBridge
 	FWRSeqCam& Falling(float T) { return Still(T, FVector(1790, 470, 84), FVector(560, -210, 176), 60.f); }
 	/** Where a car comes down, and what it runs into, from outside the rail. */
 	FWRSeqCam& Lands(float T, bool bRail = false) { return Still(T, FVector(bRail ? 1850 : 1720, bTall ? 1330 : 1060, 150), FVector(bRail ? 2040 : 1840, 0, bTall ? 240 : 170), 80.f); }
+	/** It slides into the rail: where it will stand, from outside, so that the blow is in the picture. */
+	FWRSeqCam& Slides(float T, const FVector& Car) { return Still(T, FVector(Car.X + (bTall ? 700 : 480), bTall ? 900 : 930, 168), FVector(Car.X + (bTall ? 90 : -30), 190, bTall ? 150 : 86), bTall ? 74.f : 58.f); }
+	/** The back wheels against the edge of the road, over the water. */
+	FWRSeqCam& Claws(float T) { return Still(T, FVector(Far + (bTall ? 330 : 196), bTall ? 374 : 352, 52), FVector(Far - 34, 60, bTall ? 84 : 30), bTall ? 70.f : 66.f); }
 	/** The handle is turned and the deck comes down; the car is under way as soon as it lies. */
 	void Lowers() { Hut(Begin); Falling(Begin + (TurnEnd - Begin > 4.f ? 2.f : 1.3f)); Side(TurnEnd + 0.5f); }
 	TArray<FVector2D> Sets(float V) const { return { FVector2D(0, 0), FVector2D(TurnEnd - 0.3, 0), FVector2D(TurnEnd + 1.1, V), FVector2D(90, V) }; }
@@ -326,11 +343,11 @@ struct FWRBridge
 		for (int32 i = 0; i < 7; ++i) { D.Box(G, FVector(-120 + 38 * i, -16 - 13 * (i % 3), 4), FVector(24 + 7 * (i % 3), 18, 9), i % 3 ? Snow : Iron, FRotator(4 * i, 31 * i, 0)); }
 		Show(G, 0.f, false); Show(G, T, true);
 	}
-	/** Two people sitting in the road on the far side, where they have come down, and past them the lights of the car. */
-	FWRSeqCam& SatUp(float T, FMoPlayer& P, FMoPlayer& Q, double Y)
+	/** Two people sitting in the road on the far side, where they have come down, and past them the lights of the car. bCollar: the second still has the first by the collar. */
+	FWRSeqCam& SatUp(float T, FMoPlayer& P, FMoPlayer& Q, double Y, bool bCollar = false)
 	{
 		MoPlace(P, T, At(Far + 200, Y - 25), 156.f); MoAct(M, P, T, TEXT("ground_sit"), true, 0.f);
-		MoPlace(Q, T, At(Far + 184, Y + 38), 200.f); MoAct(M, Q, T, TEXT("ground_sit"), true, 0.f); MoAct(M, Q, T + 1.5f, TEXT("ground_turn"), true, 0.6f);
+		MoPlace(Q, T, At(Far + 184, Y + 38), 200.f); MoAct(M, Q, T, bCollar ? TEXT("sit_collar") : TEXT("ground_sit"), true, 0.f); if (!bCollar) { MoAct(M, Q, T + 1.5f, TEXT("ground_turn"), true, 0.6f); }
 		return Keep(T, FVector(Far - 78, Y + 52, 116), FVector(Far + 222, Y + 2, 66), 53.f); // clear of the edge, which is still going up
 	}
 	/** Inside the hut, from behind: the handle, whoever has it, and the bridge in the window. */
@@ -345,7 +362,7 @@ struct FWRBridge
 	void Joint(float Reach, float From)
 	{
 		Edge(FMath::Max(From, Reach - 1.1f));
-		Still(Reach - 0.1f, FVector(Far + 250, bTall ? -520 : -420, 44), FVector(Far - 40, -40, bTall ? 90 : 62), 50.f);
+		Still(Reach - 0.1f, FVector(Far + 250, bTall ? 470 : 372, 44), FVector(Far - 40, 40, bTall ? 90 : 62), 50.f);
 		Edge(Reach + 1.f);
 	}
 	/** From the far side back: the deck, and past it the light of the hut. */
@@ -367,8 +384,9 @@ struct FWRBridge
 		const TSharedPtr<TArray<FPose>> Path = Way;
 		const FVector Zero = O;
 		const TFunction<void(float)> Was = S.Tick;
-		const TFunction<void(float)> Move = [Deck, Crank, Car, A, H, Path, Zero, Was](float T)
+		const TFunction<void(float)> Move = [Deck, Crank, Car, A, H, Path, Zero, Was, Length](float Now)
 		{
+			const float T = FMath::Min(Now, Length); // while the last words are said it stays as the page behind them has it
 			if (Was) { Was(T); }
 			const float Deg = A(T);
 			if (Deck.IsValid()) { Deck->SetWorldLocationAndRotation(Zero + FVector(-Rolled(Deg), 0, 0), FRotator(Deg, 0, 0)); }
@@ -403,7 +421,7 @@ struct FWRBridge
 	void Falls(FMoPlayer* Has, bool bSlow);
 	float Short(float X0, TArray<FVector2D> Speeds, float V, float Before, float After);
 	void Crosses(FMoPlayer* Has, const FString& Who, const FString& Text);
-	void Asks(const FString& Who);
+	void Asks(const FString& Who, float Lasts = 3.6f);
 	void Halfway(FMoPlayer* Has, const FString& Who, bool bShort, bool bAlone);
 	void Jumps(const FString& ChoiceId, const FString& Text, FMoPlayer* Friend, bool bShort);
 	void Behind(const FString& Text);
@@ -617,9 +635,9 @@ void FWRBridge::Falls(FMoPlayer* Has, bool bSlow)
 // ------------------------------------------------------------------ the car gets over, and somebody does not
 
 /** In the car, before anything else: whoever has been told to get out looks from one to the other. Nobody looks back. */
-void FWRBridge::Asks(const FString& Who)
+void FWRBridge::Asks(const FString& Who, float Lasts)
 {
-	Begin = 3.6f; TurnEnd += Begin;
+	Begin = Lasts; TurnEnd += Begin;
 	if (Party.Num()) { Rides(Party[0], Party.Num() + 1, 1.e6f); } // the seat in front is theirs for this: it is their face we have to see
 	Rides(Who, 1, Begin, TEXT("ride_ask"));
 	Faces(0.f);
@@ -631,7 +649,7 @@ void FWRBridge::Crosses(FMoPlayer* Has, const FString& Who, const FString& Text)
 	const bool bRuns = Text.Contains(TEXT("hold of a sleeve")), bKeeps = Text.Contains(TEXT("lose sight of the hut")), bWaves = Text.Contains(TEXT("raises a hand"));
 	if (!Has) { return; }
 	Pull = 0.16f; Fastest = 5.f; TurnEnd = 4.8f; First = 24.f;
-	if (bKeeps) { Asks(Who); }
+	if (bKeeps) { Asks(Who, 6.8f); } // there is time to say something, and nobody does
 	const float V = bRuns || bWaves ? 420.f : 280.f, Under0 = TurnEnd + 1.1f;
 	TArray<FVector2D> Speeds = Sets(V);
 	Drive(Ready(), Speeds, 24.f);
@@ -749,8 +767,9 @@ void FWRBridge::Halfway(FMoPlayer* Has, const FString& Who, bool bShort, bool bA
 	{
 		const FVector Car = CarAt(End).At;
 		Lands(FMath::Min(Hit - 0.15f, Mid + 2.2f), true);
-		Rail(Hit + 1.3f, Car);
-		Beside(Hit + 1.3f, Car);
+		Slides(Hit + 0.35f, Car);
+		Rail(Hit + 0.85f, Car);
+		Beside(Hit + 2.f, Car);
 		Sound(Hit, TEXT("crash"), 0.7f); Sound(Hit + 0.9f, TEXT("crash"), 1.f);
 	}
 	Sound(Begin + 0.2f, TEXT("br_teeth"), 0.5f); Sound(Begin + 0.4f, TEXT("br_groan"), 0.8f); Sound(Mid + 0.1f, TEXT("br_groan"), 1.f);
@@ -767,7 +786,8 @@ void FWRBridge::Jumps(const FString& ChoiceId, const FString& Text, FMoPlayer* F
 	const float Set0 = bJam ? 3.4f : 3.8f, Seated = Set0 + 1.2f; // out of the hut; and in the car, before it moves
 	TurnEnd = 0.f; First = 0.f; Pull = 0.9f; Fastest = 7.f;
 	const float Waits0 = bJam && Friend && !bPulled ? 1.1f : 0.1f; // there is somebody at the window
-	const float V = bShort ? 620.f : bSlow ? 640.f : 900.f, X0 = -1500.f, Deg = bSlow ? 5.f : 7.5f;
+	const float V = bShort ? 620.f : bSlow ? 420.f : 900.f, X0 = -1500.f, Deg = bSlow ? 3.2f : 7.5f;
+	if (bSlow) { bClaws = true; Pull = 0.55f; Fastest = 4.f; Roll = Rear() - Back + 20.f; }
 	TArray<FVector2D> Speeds = { FVector2D(0, 0), FVector2D(Seated + Waits0, 0), FVector2D(Seated + Waits0 + 2.8, V), FVector2D(90, V) };
 	float Hit, End;
 	if (bShort)
@@ -781,8 +801,9 @@ void FWRBridge::Jumps(const FString& ChoiceId, const FString& Text, FMoPlayer* F
 		Leap(X0, Speeds, 18.f, Deg);
 		Hit = Down < 1.e5f ? Down : Touch;
 		Speeds.Last() = FVector2D(Hit + 0.15, V); Speeds.Add(FVector2D(Hit + (bCrooked ? 1.5 : 2.1), 0));
-		End = Hit + (bSlow ? 9.f : 7.8f);
-		Leap(X0, Speeds, End, Deg, bCrooked, Aside(), Askew());
+		End = Hit + 7.8f;
+		Leap(X0, Speeds, bSlow ? End + 6.f : End, Deg, bCrooked, Aside(), Askew());
+		if (bSlow) { End = Climbs + 6.f; }
 	}
 
 	// the wedge: driven in by the player, on their knees at the handle. The jack is red
@@ -844,9 +865,11 @@ void FWRBridge::Jumps(const FString& ChoiceId, const FString& Text, FMoPlayer* F
 	{
 		const FVector Car = CarAt(End).At;
 		Sound(Hit, TEXT("crash"), 1.f);
-		if (bCrooked) { Rail(Hit + 1.5f, Car); Beside(Hit + 1.5f, Car); Sound(Hit + 0.9f, TEXT("crash"), 1.f); Sound(Hit + 3.4f, TEXT("br_ferry"), 0.6f); }
-		else if (bTall) { Keep(Hit + (bSlow ? 2.4f : 1.1f), Car + FVector(Front + 360, 340, 270), Car + FVector(390, 0, 236), 46.f); }
-		else { Keep(Hit + (bSlow ? 2.4f : 1.1f), Car + FVector(Front + 420, 170, 142), Car + FVector(-60, -50, 120), 44.f); }
+		if (bCrooked) { Slides(Hit + 0.35f, Car); Rail(Hit + 0.85f, Car); Beside(Hit + 2.f, Car); Sound(Hit + 0.9f, TEXT("crash"), 1.f); Sound(Hit + 3.4f, TEXT("br_ferry"), 0.6f); }
+		else if (bSlow) { Claws(Drops - 0.55f); Sound(Drops - 0.1f, TEXT("crash"), 0.8f); Sound(Drops + 0.5f, TEXT("mo_spin"), 0.7f); }
+		if (bCrooked) {}
+		else if (bTall) { Keep(bSlow ? Climbs + 0.5f : Hit + 1.1f, Car + FVector(Front + 360, 340, 270), Car + FVector(390, 0, 236), 46.f); }
+		else { Keep(bSlow ? Climbs + 0.5f : Hit + 1.1f, Car + FVector(Front + 420, 170, 142), Car + FVector(-60, -50, 120), 44.f); }
 	}
 	MoFade(S, 0.f, 0.5f, 1.f, 0.f);
 	Finish(End);
@@ -921,7 +944,7 @@ void FWRBridge::Behind(const FString& Text)
 		Still(Cut, FVector(150, 170, 116), FVector(-60, -260, 96), 54.f);
 		Still(Cut + 1.4f, FVector(1760, 300, 90), FVector(1180, -140, 110), 56.f);
 		Still(FMath::Min(Off1, Off2) + 0.05f, FVector(1860, 300, 92), FVector(Far + 60, -110, 90), 58.f);
-		SatUp(FMath::Max(Land1, Land2) + 1.2f, *You, *Comes, -128.);
+		SatUp(FMath::Max(Land1, Land2) + 1.2f, *You, *Comes, -128., true);
 		Sound(Go + 0.1f, TEXT("br_groan"), 0.9f); Sound(Land1, TEXT("crash"), 0.25f);
 		MoFade(S, 0.f, 0.5f, 1.f, 0.f);
 		Finish(FMath::Max(Land1, Land2) + 5.f);
@@ -988,10 +1011,10 @@ void FWRBridge::Together(const FString& Text, FMoPlayer* Friend)
 	Speeds.Last() = FVector2D(Out + 0.5, 480); Speeds.Add(FVector2D(Out + 2.2, 0));
 	Holds(*You, TEXT("winch_let_go"), Bar + 26); Holds(*Friend, TEXT("winch_let_go"), Bar - 26);
 	const float Cut = Go + 0.7f;
-	if (bCaught) { Pull = 4.3f / FMath::Square(Cut + 3.76f + CaughtFor - Go); } // the edge has to be as high as a chest a second and a half after you have jumped (Caught)
-	const double YouY = bCaught ? -34 : -70, TheirY = bCaught ? -236 : -180;
+	if (bCaught) { Pull = 3.5f / FMath::Square(Cut + 3.76f + CaughtFor - Go); } // the edge has to be as high as the chest of somebody who bends over it a second and a half after you have jumped (Caught)
+	const double YouY = bCaught ? -34 : bLost ? -40 : -70, TheirY = bCaught ? -236 : bLost ? -170 : -180;
 	float Off1 = 0.f, Land1 = 0.f, Off2 = 0.f, Land2 = 0.f;
-	MoPlace(*You, Cut, At(-84, -300), 40.f); RunAndJump(*You, Cut + 0.02f, { At(-10, -170), At(150, YouY) }, YouY, 450.f, Far + (bCaught ? 46 : 170), Off1, Land1);
+	MoPlace(*You, Cut, At(-84, -300), 40.f); RunAndJump(*You, Cut + 0.02f, { At(-10, -170), At(150, YouY) }, YouY, 450.f, Far + (bCaught ? 14 : 170), Off1, Land1);
 	MoPlace(*Friend, Cut, At(-136, -346), 40.f); RunAndJump(*Friend, Cut + 0.02f, { At(-30, -210), At(140, TheirY) }, TheirY, bLost ? 400.f : 446.f, Far + (bLost ? -20 : bCaught ? 236 : 120), Off2, Land2);
 	Lowers();
 	Still(Cut, FVector(170, 190, 116), FVector(-60, -260, 96), 54.f); // out of the door
@@ -1021,7 +1044,8 @@ void FWRBridge::Together(const FString& Text, FMoPlayer* Friend)
 		// one lands. One was beside you
 		Below(*Friend, Off1 + 0.1f); // not one frame of it
 		Still(Off1 + 0.1f, FVector(1860, 300, 92), FVector(Far + 196, -60, 58), 42.f); // only the road: you come down in it, and nobody comes down beside you
-		const float Looks = Land1 + 2.4f;
+		Still(Land1 + 1.f, FVector(Far + 300, 40, 84), FVector(Far - 60, -190, 62), 44.f); // where the other one should be: the edge, and it is empty
+		const float Looks = Land1 + 2.3f;
 		MoPlace(*You, Looks, At(Far + 52, YouY - 40), 180.f); MoAct(M, *You, Looks, TEXT("reach_out"), true, 0.f);
 		Drive(Ready(), Speeds, Looks + 5.f);
 		Keep(Looks, FVector(Far + 330, -330, 118), FVector(Far - 20, -100, 74), 53.f);
@@ -1046,28 +1070,30 @@ void FWRBridge::Caught(FMoPlayer* Friend, const FString& Who, bool bChild)
 	FMoPlayer& You = *D.BorrowPlayer(TEXT("player"));
 	FMoPlayer* Comes = Put(Who, 0.f, 3600, -900, 180.f);
 	const TFunction<float(float)> A = Up();
-	const double Y = -70, Theirs = Y - 58; // your lane, and where they stand, an arm and a half away
+	const double Y = -34, Theirs = Y - 92; // your lane, and where they stand, two arms away
 	// you jump too short: the last thing under you is their hands
 	float Off = 0.f;
 	{ const FMoMove Run = M.Find(TEXT("run")); const FVector2D Zero = At(0, 0); for (Off = Go + 1.f; Off < Go + 14.f; Off += 1.f / 60.f) { FVector2D Pos; float Yaw, Gone; FWRMoveState St; MoStateAt(You, Off, Run, Pos, Yaw, Gone, St); if (Pos.X - Zero.X > TipX(A(Off)) - 16.f) { break; } } }
-	const float Catch = Off + 0.42f, Strike = Off + CaughtFor, Away = Strike + 0.42f; // Together() lets go so that the edge is at their chest by then
+	const float Catch = Off + 0.42f; float Strike = Catch + 1.f;
+	while (Strike < Off + 4.f && TipZ(A(Strike)) < 82.f) { Strike += 1.f / 60.f; } // Together() lets go so that this is about CaughtFor after the jump
+	const float Away = Strike + 0.42f;
 	if (Comes)
 	{
 		Rides(Who, Other(Who).IsEmpty() ? 0 : SeatOf(Who), Go + 0.7f, Other(Who).IsEmpty() ? TEXT("wheel") : TEXT("ride"));
 		Below(*Comes, Go + 0.7f, Off - 1.2f);
 		// beside where you come down, leaning out, with both hands
-		MoPlace(*Comes, Off - 1.2f, At(Far + 8, Theirs), 128.f); MoAct(M, *Comes, Off - 1.2f, TEXT("reach_out"), true, 0.f);
-		MoFace(*Comes, Off + 0.1f, 66.f, 0.4f); // swings you in past them, and has their back to the gap
+		MoPlace(*Comes, Off - 1.2f, At(Far + 4, Theirs), 160.f); MoAct(M, *Comes, Off - 1.2f, TEXT("reach_out"), true, 0.f);
+		MoAct(M, *Comes, Off + 0.1f, TEXT("lean_out"), true, 0.3f); MoFace(*Comes, Off + 0.1f, 176.f, 0.3f); // they have you, and are out over the edge with all their weight
 	}
 	// short, but not too short: they have you by the arm before you know that you are over
 	const float High = TipZ(A(Off));
 	const TFunction<float(float, const FVector2D&)> Ran = You.Lift;
 	You.Lift = [Ran, Off, Catch, High](float T, const FVector2D& Pos) { return T < Off ? Ran(T, Pos) : FMath::Max(0.f, FMath::Lerp(High, 0.f, FMath::Square(FMath::Clamp((T - Off) / (Catch - Off), 0.f, 1.f)))); };
-	MoAct(M, You, Catch - 0.16f, TEXT("haul"), true, 0.24f, 1.f, true); // on your knees on the edge, and they have your arm
-	MoFace(You, Off + 0.12f, -118.f, 0.32f);
+	MoAct(M, You, Catch - 0.16f, TEXT("pulled_in"), true, 0.2f); // on your knees on the edge, and they have your hand
+	MoFace(You, Off + 0.12f, -96.f, 0.3f);
 	if (Friend) { MoAct(M, *Friend, Off + 0.5f, TEXT("land_arm"), true, 0.1f, 1.f, true); }
 
-	const FLinearColor Blood(0.075f, 0.0015f, 0.0015f);
+	const FLinearColor Blood(0.045f, 0.001f, 0.001f);
 	Still(Off - 1.2f, FVector(1690, 230, 116), FVector(1370, -56, 104), 52.f); // over their shoulder: you come up the deck, and they have you
 	if (bChild)
 	{
@@ -1077,24 +1103,24 @@ void FWRBridge::Caught(FMoPlayer* Friend, const FString& Who, bool bChild)
 		if (Friend) { MoPlace(*Friend, Alone, At(Far + 236, Y - 96), 158.f); MoAct(M, *Friend, Alone, TEXT("ground_sit"), true, 0.f); }
 		MoPlace(You, Alone, At(Far + 92, Y + 40), 178.f); MoAct(M, You, Alone, TEXT("kneel_empty"), true, 0.f);
 		USceneComponent* Glove = D.AddGroup(D.Root, O + FVector(Far + 74, Y + 40, 51));
-		D.Box(Glove, FVector::ZeroVector, FVector(9, 7, 3), FLinearColor(0.2f, 0.035f, 0.02f)); D.Box(Glove, FVector(-7, 0, -3), FVector(8, 6, 2.4f), FLinearColor(0.2f, 0.035f, 0.02f), FRotator(34, 0, 0)); D.Box(Glove, FVector(0, 5, -1), FVector(5, 3, 2.4f), FLinearColor(0.2f, 0.035f, 0.02f));
+		D.Box(Glove, FVector::ZeroVector, FVector(9, 7, 3), FLinearColor(0.03f, 0.11f, 0.06f)); D.Box(Glove, FVector(-7, 0, -3), FVector(8, 6, 2.4f), FLinearColor(0.03f, 0.11f, 0.06f), FRotator(34, 0, 0)); D.Box(Glove, FVector(0, 5, -1), FVector(5, 3, 2.4f), FLinearColor(0.03f, 0.11f, 0.06f));
 		Show(Glove, 0.f, false); Show(Glove, Alone, true);
 		Keep(Alone, FVector(Far - 40, Y + 350, 92), FVector(Far + 96, Y + 30, 74), 44.f);
 		Finish(Alone + 5.6f);
 		return;
 	}
 	// the one shot. From the road: the two of them hand in hand, and behind them the edge comes up
-	Still(Catch + 0.55f, FVector(Far + 300, Y - 262, 112), FVector(Far + 18, Y - 20, 96), 48.f);
+	Still(Catch + 0.4f, FVector(Far + 292, Y - 290, 114), FVector(Far - 4, Y - 58, 82), 48.f);
 	if (Comes)
 	{
 		MoAct(M, *Comes, Strike, TEXT("caught"), true, 0.04f);
 		const float Off0 = Off - 1.2f;
-		Comes->Lift = [this, A, Off0, Strike](float T, const FVector2D&) { return T < Off0 ? -3000.f : T < Strike ? 0.f : FMath::Clamp(TipZ(A(T)) - TipZ(A(Strike)), 0.f, 60.f); }; // it takes them up with it
+		Comes->Lift = [this, A, Off0, Strike](float T, const FVector2D&) { return T < Off0 ? -3000.f : T < Strike ? 0.f : FMath::Clamp(TipZ(A(T)) - TipZ(A(Strike)), 0.f, 35.f); }; // it takes them up with it
 		Below(*Comes, Away);
 	}
 	USceneComponent* Deck = D.SeqNamed.FindRef(TEXT("deck")).Get();
 	TArray<USceneComponent*> Red;
-	Red.Add(D.Box(Deck, FVector(Long - 4, Theirs + 4, -6), FVector(13, 62, 20), Blood)); Red.Add(D.Box(Deck, FVector(Long - 20, Theirs + 14, 1.8f), FVector(34, 44, 1.2f), Blood)); Red.Add(D.Box(Deck, FVector(Long + 1, Theirs + 26, -30), FVector(2, 9, 42), Blood));
+	Red.Add(D.Box(Deck, FVector(Long - 4, Theirs + 12, -5), FVector(13, 40, 15), Blood)); Red.Add(D.Box(Deck, FVector(Long - 18, Theirs + 16, 1.8f), FVector(30, 34, 1.2f), Blood)); Red.Add(D.Box(Deck, FVector(Long + 1, Theirs + 22, -26), FVector(2, 6, 36), Blood));
 	for (USceneComponent* C : Red) { Show(C, 0.f, false); Show(C, Strike + 0.08f, true); Show(C, Away, false); }
 	FRandomStream Rng(19);
 	for (int32 i = 0; i < 14; ++i)
@@ -1105,8 +1131,8 @@ void FWRBridge::Caught(FMoPlayer* Friend, const FString& Who, bool bChild)
 		MoSlide(S, Drop, Strike + 0.05f + 0.01f * i, Strike + 0.4f, From, To, FRotator::ZeroRotator, FRotator::ZeroRotator);
 		Show(Drop, 0.f, false); Show(Drop, Strike + 0.05f + 0.01f * i, true); Show(Drop, Away, false); // what comes after this is faces, and stays
 	}
-	// thrown clear, on your back in the road, and you do not get up
-	MoAct(M, You, Strike + 0.04f, TEXT("land_arm"), true, 0.1f); MoGo(You, Strike + 0.02f, { At(Far + 130, Y + 70) }, 300.f);
+	// their hand goes out of yours, and you do not get up
+	MoAct(M, You, Strike + 0.05f, TEXT("torn_off"), true, 0.05f);
 	if (!Other(Who).IsEmpty()) { Faces(Away, true); }
 	else if (Friend)
 	{
@@ -1190,7 +1216,7 @@ void FWRBridge::Hurt(const FString& ChoiceId, const FString& Text, FMoPlayer* Th
 		MoPlace(*You, Hit, At(-100, -190), 236.f); MoAct(M, *You, Hit, TEXT("stand_dead"), true, 0.f);
 		MoPlace(*Them, Hit, At(-296, -356), 40.f); MoAct(M, *Them, Hit, TEXT("stand_dead"), true, 0.f);
 		// what is left of it on the handle: the fight itself is behind their backs
-		USceneComponent* Smear = D.Box(D.SeqNamed.FindRef(TEXT("crank")).Get(), FVector(21, 12, 0), FVector(4.4f, 17, 4.4f), FLinearColor(0.075f, 0.0015f, 0.0015f));
+		USceneComponent* Smear = D.Box(D.SeqNamed.FindRef(TEXT("crank")).Get(), FVector(21, 12, 0), FVector(4.4f, 17, 4.4f), FLinearColor(0.03f, 0.0008f, 0.0008f));
 		Show(Smear, 0.f, false); if (!D.Game->IsChild(Who)) { Show(Smear, Hit - 0.1f, true); } // no blood of a child, not even this
 		Still(0.f, FVector(-318, -416, 176), FVector(-140, -496, 118), 68.f); // from the corner
 		Still(Hit, FVector(-250, -462, 122), FVector(-104, -530, 96), 32.f);

@@ -334,6 +334,7 @@ USkeletalMeshComponent* AWRDirector::AddRealPerson(USceneComponent* Parent, cons
 			if (UMaterialInterface* M = RealMaterial(Mats[i])) { Made->SetMaterial(Named == INDEX_NONE ? i : Named, M); }
 		}
 		Made->SetLightingChannels(true, true, false);
+		if (Cast<USkeletalMeshComponent>(Made)) { Made->SetBoundsScale(WRPersonBounds); }
 		Made->RegisterComponent();
 		Keep(Made);
 		if (Made != Face && !Part.Has(TEXT("groom")) && !Name.Contains(TEXT("Lash"))) { LetSettle(Made); } // snow lies on coats and hoods, never on a face
@@ -631,6 +632,7 @@ void AWRDirector::AddRealRoadTile(USceneComponent* Parent, float X, float Y, flo
 
 void AWRDirector::AddRealTree(USceneComponent* Parent, const FVector& Loc, float Yaw, float Scale)
 {
+	if (AddOwnTree(Parent, Loc, Yaw, Scale)) { return; }
 	USkeletalMesh* Mesh = WkLoad<USkeletalMesh>(WreckArt[TEXT("tree")].S());
 	if (!Mesh) { return; }
 	USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this);
@@ -1069,7 +1071,13 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 				Box(P, FVector(-4.2f, 0, 128), FVector(1.f, 4.6f, 13), Side > 0 ? FLinearColor(2.6f, 1.0f, 0.16f) : FLinearColor(2.2f, 2.1f, 1.8f), FRotator::ZeroRotator, true); // the reflector, to whoever comes
 				Posts.Add({ P, P->GetRelativeLocation() });
 			}
-			if (BankMesh)
+			bool bOurs = false;
+			for (int32 k = 0; k < 2; ++k)
+			{
+				UStaticMeshComponent* C = AddSnowPiece(G, k ? TEXT("snow_bank_b") : TEXT("snow_bank_a"), FVector(-385.f + 770.f * k, Side * 335.f, 0), Side > 0 ? 0.f : 180.f, FVector(1, 1, 0.8));
+				if (C) { bOurs = true; Banks.Add({ C, Side > 0 }); }
+			}
+			if (BankMesh && !bOurs)
 			{
 				UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
 				C->SetMobility(EComponentMobility::Movable);
@@ -1182,7 +1190,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	for (const TWeakObjectPtr<USceneComponent>& G : RealScrollers)
 	{
 		TArray<USceneComponent*> Parts; if (G.IsValid()) { G->GetChildrenComponents(false, Parts); }
-		for (USceneComponent* P : Parts) { if (P->IsA<USkeletalMeshComponent>()) { Pines.Add(P); } }
+		for (USceneComponent* P : Parts) { if (P->IsA<USkeletalMeshComponent>() || P->ComponentHasTag(TEXT("Pine"))) { Pines.Add(P); } }
 	}
 	const TSharedRef<TSet<int32>> Felled = MakeShared<TSet<int32>>();
 	{
@@ -2259,7 +2267,7 @@ void AWRDirector::EndLeavers()
 		if (USkeletalMeshComponent* Base = RealBase.FindRef(L.Who))
 		{
 			TArray<USceneComponent*> Parts; Base->GetChildrenComponents(true, Parts); Parts.Add(Base);
-			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* P = Cast<UPrimitiveComponent>(C)) { P->SetBoundsScale(1.f); } }
+			for (USceneComponent* C : Parts) { if (UPrimitiveComponent* P = Cast<UPrimitiveComponent>(C)) { P->SetBoundsScale(WRPersonBounds); } }
 			PoseReal(Base, L.Who, false, false, (float)(GetTypeHash(L.Who) % 97) * 0.31f);
 			RealSitting.Remove(L.Who);
 		}

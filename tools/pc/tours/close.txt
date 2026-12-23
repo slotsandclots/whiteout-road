@@ -1,0 +1,65 @@
+3 opening avalanche x
+7 choose continue
+10 shot close_1
+13 shot close_2
+16 shot close_3
+19 shot close_4
+22 shot close_5
+25 shot close_6
+28 shot close_7
+31 shot close_8
+34 shot close_9
+37 shot close_10
+40 shot close_11
+43 shot close_12
+46 shot close_13
+47 state
+49 opening iceroad x
+53 choose continue
+56 shot close_14
+59 shot close_15
+62 shot close_16
+65 shot close_17
+68 shot close_18
+71 shot close_19
+74 shot close_20
+77 shot close_21
+80 shot close_22
+83 shot close_23
+86 shot close_24
+89 shot close_25
+92 shot close_26
+93 state
+95 opening hospital x
+99 choose continue
+102 shot close_27
+105 shot close_28
+108 shot close_29
+111 shot close_30
+114 shot close_31
+117 shot close_32
+120 shot close_33
+123 shot close_34
+126 shot close_35
+129 shot close_36
+132 shot close_37
+135 shot close_38
+138 shot close_39
+139 state
+141 opening funeral x
+145 choose continue
+148 shot close_40
+151 shot close_41
+154 shot close_42
+157 shot close_43
+160 shot close_44
+163 shot close_45
+166 shot close_46
+169 shot close_47
+172 shot close_48
+175 shot close_49
+178 shot close_50
+181 shot close_51
+184 shot close_52
+185 state
+187 quit

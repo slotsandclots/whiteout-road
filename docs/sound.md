@@ -30,3 +30,7 @@ Acted moments (`WRMoments.cpp`), intros (`data/intro_*.json`) and the wreck set 
 ## Code
 
 `WRSound.cpp` decides what is heard, `WRAudio.cpp` mixes it. Sliders are on the Sound page of the debug menu (F8).
+
+## Where the sounds come from
+
+Storm, engines, skid, crash, glass, creaking metal and the ship's horn are cut from CC0 recordings (`tools/sound/recordings/`, sources in `THIRD_PARTY.md`). Steps, wipers, doors, radio, rooms, single sounds and music are still made by `tools/sound/make_sounds.py`. The 19 original recordings are on the branch `recordings-files`, which is never merged: keep it. `tools/sound/checks/` mixes scenes outside Unreal.

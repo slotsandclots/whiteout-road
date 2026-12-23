@@ -1,0 +1,16 @@
+3 event n_window
+4.2 shot tkc_1
+9 shot tkc_2
+15 skip
+19 shot tkc_3
+19.5 state
+69 shot tkc_4
+70 go morning
+74 shot tkc_5
+75 go road
+80 shot tkc_6
+90 shot tkc_7
+105 shot tkc_8
+135 shot tkc_9
+136 state
+137 quit

@@ -1,6 +1,6 @@
 # The camera
 
-How scenes are filmed. The reasons and the films behind it are in the "Whiteout Road camera guide" (Claude doc, linked in the pull request).
+How scenes are filmed. The reasons and the films behind it are in `docs/camera-guide.md`. To see what every camera shows without Unreal: `tools/scenes/preview/`.
 
 ## Rules
 

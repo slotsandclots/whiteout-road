@@ -44,11 +44,25 @@ The diner (`DinerIntro`, `DinerOutcome`) is the model for a new event. `r_kid`/`
 - The church hall says its own page during the opening (`S.Subs`, `bTextShown`): "All home" falls on the shot of whoever says it, and the lamps go on the clerk's line. If that text changes, look at the times in `HallIntro`.
 - A fire lit for an event is `SeqNamed["fire"]`, so `DouseFire` puts it out as well.
 
+## Words over the scene
+
+What the page behind an acted scene says is spoken while the scene plays, and the page then goes straight to the choices. `SayDuring` in `WRTalk.cpp` does it for every opening and every outcome except the endings and the church hall's opening, which place their own lines. F8, Pace, "People talk while a scene plays" switches it off: then the scene plays first and the words come after it.
+
+- **Without doing anything** the lines are spread evenly over the scene, at least 0.4 s apart, and end 0.8 s before it goes dark. More words than scene: the last picture stays until everything is said, people go on moving in it, a car that is driving away drives on.
+- **`data/talk.json`, `scenes`**: a line that needs a picture waits for it: `[words of the line, which camera cut, seconds after it]`, cut 0 is the first. A fourth number is how long it is quiet after that line, or how long the last picture stays when it is the last one (1.5 after a shock); with cut -1 the line does not wait and only the quiet counts. Key: the event, or `event/choice`. All outcomes of a choice share one list. Name the lines in the order they are said; a line that is not on this page is skipped. Use it when somebody talks about what the picture has yet to show ("They've gone"), when they have to be in the picture, or after a jump in time.
+- **`faces`**: strangers speak by a role (`coat`) and look like somebody of `crew_people.json` (`walker`). Without an entry their lips do not move.
+- **`S.Listen`**: one more picture, the other side of the last one. Whoever answers from there is seen while they do (the road meetings: through the windshield). It comes with the line, not at a time. The last line always belongs to the last picture.
+- Somebody who has to be there until the scene is over gets `Until = MoLast`, not `S.Length`: the words can make the scene longer.
+- What was said on the way (the weather, dozing at the wheel, who fell asleep on watch: `LeadParas`) is said on the way: the car drives on, or the camp stays, and the scene starts after it.
+- A voice is never cut off. A sound that hangs on a line (`sound.json`) is heard with that line, over the scene too.
+- Somebody who skips the scene before everything is said gets the whole text to read.
+- To see where the lines fall: `reference/talk.js` does the same sums as the C++. After changing the length or the cuts of a scene, change its entry in `tools/check/scene_lengths.json` (length, 1 if it says its own page, when it starts to go dark or null, the cuts). `validate.js` checks that the words and the cuts are there.
+
 ## Somebody on the road
 
 The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `GuestOutcome` in `WRMoments.cpp`). The table `MoGuests` holds what differs: where they are, whether they sit, what they do before and after they see the car, and the picture of the choice. `GuestPlace` puts up what stands around them (parts that change have a name in `SeqNamed`), `GuestThings` what they carry.
 
-- Opening, 13 s: them, with headlights a long way off; what the car sees, too small to be sure of; the picture of the choice.
+- Opening, 10 s and then as long as they talk: them, with headlights a long way off; what the car sees, too small to be sure of; the picture of the choice.
 - They ride: the car stops, they walk to their own door, two seconds of the place with nobody in it, and the last picture is them in the car, seen through the glass, with something of their own (Priya's pole, Emil's cake on somebody else's lap). It is their own body (`BorrowPlayer`), seated with a movement, so they can look back. `GuestThings` with `bSeated` is what they have in the car.
 - Things on a figure that come later are hidden by scale, not by visibility: showing the figure shows all that is on it.
 - `CarSeat(n)` is where somebody sits. One more than there are seats is squeezed in between the others; before, they vanished.
@@ -97,6 +111,10 @@ The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `Guest
 - Who it happens to is `Screen.Lead`, not the name in the text: the player is called You.
 - `Stays`: whoever dies in the car stays in their seat, folded over below the window. Of a child there is only the empty place.
 - **Blood** is only in `Caught`, once, about half a second of it, never a child. The smear on the handle in `force` is not shown either when the helper is a child.
+- `Caught`: both kneel or lean at the road's edge (`lean_out`, `pulled_in`), one hand in the other's; `Strike` is when the edge is as high as the chest that hangs over it. Drops and the red on the deck are gone at the cut to the faces.
+- `bClaws` (a slow car that jumps): the front lands, the tail slides off the rising edge, the back wheels hang against the road (`Drops`), and climb out (`Climbs`). `Roll` makes the gap wide enough for the tail; it is static, because the timeline asks for it long after the scene has been put together.
+- `Slides`: the blow against the rail, seen from outside, before the car at rest (`Beside`).
+- When each line is said: `data/talk.json`, `x_narrows/...`. After a change of cuts, update `tools/check/scene_lengths.json`. More words than scene: everything stands still at the last picture (`Finish`).
 - The handle breaks loose in the same way for a friend, a stranger and one over: nothing in the picture tells them apart beforehand.
 - Outcomes of one answer are told apart by words of `see`, as everywhere: change those words and the scene must change too.
 
