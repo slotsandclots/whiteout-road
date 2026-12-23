@@ -148,7 +148,7 @@
 "wide": 0.3
 },
 "a_trunk": {
-"gain": 0.3368,
+"gain": 0.4421,
 "wide": 0.7
 },
 "a_snowfall": {
@@ -200,23 +200,23 @@
 "wide": 0.3
 },
 "m_road": {
-"gain": 0.1256,
+"gain": 0.1214,
 "wide": 0.8
 },
 "m_tense": {
-"gain": 0.1021,
-"wide": 0.8
+"gain": 0.0604,
+"wide": 0.9
 },
 "m_warm": {
-"gain": 0.1035,
-"wide": 0.8
+"gain": 0.1108,
+"wide": 0.7
 },
 "m_still": {
-"gain": 0.0867,
-"wide": 0.8
+"gain": 0.032,
+"wide": 0.9
 },
 "m_arrival": {
-"gain": 0.1591,
+"gain": 0.2062,
 "wide": 0.8
 },
 "wind1": {
@@ -294,217 +294,5 @@
 "a_metal3": {
 "gain": 0.2105,
 "wide": 0.3
-},
-"hum_woman": {
-"gain": 0.3789,
-"wide": 0.0
-},
-"hum_man": {
-"gain": 0.3789,
-"wide": 0.0
-},
-"hum_young": {
-"gain": 0.3579,
-"wide": 0.0
-},
-"hum_stop": {
-"gain": 0.3579,
-"wide": 0.0
-},
-"call_far": {
-"gain": 0.6316,
-"wide": 0.9,
-"over": 0.5
-},
-"call_near": {
-"gain": 0.7368,
-"wide": 0.9,
-"over": 0.5
-},
-"call_dawn": {
-"gain": 0.8421,
-"wide": 0.9,
-"over": 0.5
-},
-"call_breath": {
-"gain": 0.5474,
-"wide": 0.9,
-"over": 0.5
-},
-"hum_room": {
-"gain": 0.2567,
-"wide": 0.8
-},
-"hum_shore": {
-"gain": 0.2108,
-"wide": 0.9
-},
-"wind_call": {
-"gain": 0.4252,
-"wide": 0.9
-},
-"m_seats": {
-"gain": 0.1488,
-"wide": 0.8
-},
-"m_walkoff": {
-"gain": 0.1208,
-"wide": 0.8
-},
-"m_return": {
-"gain": 0.2019,
-"wide": 0.8
-},
-"m_bridge": {
-"gain": 0.2768,
-"wide": 0.8
-},
-"m_sleeper": {
-"gain": 0.2028,
-"wide": 0.8
-},
-"m_dawn": {
-"gain": 0.1931,
-"wide": 0.8
-},
-"m_taken": {
-"gain": 0.3579,
-"wide": 0.6
-},
-"m_named": {
-"gain": 0.3368,
-"wide": 0.6
-},
-"m_hit": {
-"gain": 0.6526,
-"wide": 0.6
-},
-"m_secret": {
-"gain": 0.3158,
-"wide": 0.6
-},
-"shutter_up": {
-"gain": 0.6316,
-"wide": 0.3
-},
-"ice_under": {
-"gain": 0.8421,
-"wide": 0.8
-},
-"hut": {
-"gain": 0.0668,
-"wide": 0.3
-},
-"greenhouse": {
-"gain": 0.06,
-"wide": 0.8
-},
-"clocks": {
-"gain": 0.1917,
-"wide": 0.8
-},
-"clocks_stop": {
-"gain": 0.3368,
-"wide": 0.7
-},
-"water_room": {
-"gain": 0.0732,
-"wide": 0.7
-},
-"crowd_shut": {
-"gain": 0.1656,
-"wide": 0.8
-},
-"handbell": {
-"gain": 0.5263,
-"wide": 0.3
-},
-"phone_buzz": {
-"gain": 0.3158,
-"wide": 0.0
-},
-"scissors": {
-"gain": 0.2316,
-"wide": 0.1
-},
-"frost": {
-"gain": 0.2632,
-"wide": 0.6
-},
-"tape_song": {
-"gain": 0.0297,
-"wide": 0.1
-},
-"radio_tune": {
-"gain": 0.4211,
-"wide": 0.2
-},
-"hum_door": {
-"gain": 0.3158,
-"wide": 0.2
-},
-"train_slow": {
-"gain": 0.3666,
-"wide": 0.8
-},
-"train_gone": {
-"gain": 0.5263,
-"wide": 0.7
-},
-"a_train": {
-"gain": 0.2316,
-"wide": 0.9
-},
-"dog_bark": {
-"gain": 0.5263,
-"wide": 0.3
-},
-"dog_far": {
-"gain": 0.3158,
-"wide": 0.8
-},
-"dog_howl": {
-"gain": 0.4211,
-"wide": 0.7
-},
-"dog_growl": {
-"gain": 0.3684,
-"wide": 0.2
-},
-"dog_whine": {
-"gain": 0.3684,
-"wide": 0.2
-},
-"steps_by": {
-"gain": 0.4211,
-"wide": 0.6
-},
-"steps_many": {
-"gain": 0.2038,
-"wide": 0.9
-},
-"barn_door": {
-"gain": 0.5789,
-"wide": 0.4
-},
-"a_trunk2": {
-"gain": 0.3368,
-"wide": 0.7
-},
-"house_creak": {
-"gain": 0.4421,
-"wide": 0.6
-},
-"ship_groan": {
-"gain": 0.4211,
-"wide": 0.7
-},
-"tins": {
-"gain": 0.4421,
-"wide": 0.5
-},
-"rink_hit": {
-"gain": 0.4211,
-"wide": 0.7
 }
 }

@@ -128,9 +128,6 @@ def tube(path, r, m, bend=.05, n=10):
 
 
 # ---------------------------------------------------------------- panels
-ROUND_IN = False          # the first vehicles were fitted with edges rounded outwards by r. True: a panel keeps its outline (tools/props)
-
-
 def poly(pts, r=.03, holes=()):
     p = Polygon(pts)
     if r: p = p.buffer(-r).buffer(r, quad_segs=6); p = p.buffer(r, quad_segs=6).buffer(-r, quad_segs=6)
@@ -154,7 +151,7 @@ def panel(shape, surf, thick, m, r=.004, step=.08, back=True):
     if hasattr(shape, 'geoms'): return [panel(g, surf, thick, m, r, step, back) for g in shape.geoms if g.area > 1e-4][0]
     rings = []
     for q in [shape.exterior] + list(shape.interiors):
-        p = ring(q, step); hole = len(rings) > 0 or not ROUND_IN
+        p = ring(q, step); hole = q is not shape.exterior
         ar = .5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1])
         if (ar < 0) != hole: p = p[::-1]
         a, b = p - np.roll(p, 1, 0), np.roll(p, -1, 0) - p
@@ -265,7 +262,7 @@ def drift(shape, base, m='snow', h=.05, step=.035, edge=.06, seed=0, lump=.35, l
     v, _, f, *_ = delaunay_2d_cdt([Vector(p) for p in pts], ed, [], 0, 1e-7); full = prep(shape)
     V = []
     for a in v:
-        d = shape.boundary.distance(Point(a.x, a.y)); q = min(1, d / edge); q = q * q * (3 - 2 * q) if soft else math.sqrt(max(0, 1 - (1 - q) ** 2))
+        d = shape.exterior.distance(Point(a.x, a.y)); q = min(1, d / edge); q = q * q * (3 - 2 * q) if soft else math.sqrt(max(0, 1 - (1 - q) ** 2))
         b = Vector(base(a.x, a.y)); n = noise3(b, 3.2, seed) + .5 * noise3(b, 9, seed)
         V.append(b + Vector((lean[0], lean[1], 1)) * (q * h * (1 + lump * n)) - Vector((0, 0, .004)))
     F = [t for t in f if full.contains(Point(np.mean([(v[i].x, v[i].y) for i in t], 0)))]

@@ -15,38 +15,13 @@ Written December 23 2026 by the Claude threads that worked on the game, for Code
 
 ## 1. The short version
 
-- **`main` is the tested game since December 23, 06:05 UTC** (f7ea3fd). Noble: "Merge whatever PRs are clean and no conflicts. Fix or rework if necessary". PR 36 and the 25 older ones it contained are merged. `wip/second-build` held the same code at that moment; start new branches from `main`. A later change needs Noble's approval again before it goes into `main`.
+- **Work on `wip/second-build`** (PR 36). `main` (ded3190) is still the first low-poly demo. Nothing goes into `main` without Noble's approval.
 - It compiles in Unreal without errors (December 23, 00:34). What ran and what was seen of that build: section 2. Most pictures in the reviews are from older builds.
 - **Noble has approved no cutscene, no person and no room as finished.** Section 4 lists everything Noble did say.
 - Most acted scenes have never been seen in Unreal, only in rough previews.
-- **The shape of the game is settled; the story and the dialogue are being rewritten.** See "The new direction" just below. The build still tells the old story.
+- **Story and dialogue are open again.** On December 23, 00:34, Noble wrote: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either", and a minute later: "Maybe we gotta rewrite everything." **The new direction, Noble's words, 00:46: "A strong winter storm comes upon us. The cause is the return of a Cthulhu-like figure. The endings basically merge or at least heavily hint at this."** Noble added: "Yeah keep the people at the heart of it. Abandoning/saving them should be meaningful" (00:49) and "Yeah no walking dead. Just people entranced or mind controlled by the sleeper. The storm may be linked to that." (00:57). So: no undead, but living people entranced by the sleeper. **On hold: length and shape.** At 01:59 Noble wrote "No a 5-6 hour story like Until Dawn but replayablility comes from survivors and random events", and a minute later "Wait stop stop". The reason isn't known. **Plan nothing on this; ask Noble.** The scenes are still being written (draft: https://claude.ai/artifact/BA2hbGyeywEZhgsxooLTR5, Noble can open it). **Proposed, not approved, not work to start:** pictures of the figure, entranced people, one shared scene that most endings lead to, new timing for the acted scenes. The build and the story pages in this repository still hold the old story. **Ask Noble for the current text before staging anything new, endings above all.** **Spoken lines may change, and with them the timing of acted scenes: don't lock scenes to the present wording.** Sets, characters and cameras are not expected to change. The endings, and scenes built on the counting story, will.
 - **Voices belong to Codex too.** Noble, December 23, 01:51: "Yes Codex rakes over voicing too." The question asked about voices and sound together, so Claude reads this as including sound; Noble named only voicing.
 - **The GitHub repository is public, and Noble is keeping it so** ("Whiteout road still public", the same message; Claude's reading). Everything you push, on any branch, is visible to everybody at once, and deleting it later does not take it back. **Never push anything made from Epic's City Sample or MetaHumans**, the Fab packs, `_blender`, `_voices` or `Content\Characters`. Section 13 has the list.
-
-### The new direction (Noble, December 23)
-
-**Confirmed, in Noble's words**
-
-| Time | Words |
-| --- | --- |
-| 02:08 | "YES I love you, perfect. Roguelike with scavenging and choices, handcrafted scenes and set pieces for big cinematic moments" |
-| 00:57 | "Yeah no walking dead. Just people entranced or mind controlled by the sleeper. The storm may be linked to that." |
-| 00:49 | "Yeah keep the people at the heart of it. Abandoning/saving them should be meaningful" |
-| 00:46 | "A strong winter storm comes upon us. The cause is the return of a Cthulhu-like figure. The endings basically merge or at least heavily hint at this." |
-| 00:34 | on the old story: "Feedback, the counting story doesn't make sense to me. The dialogue also doesn't make sense either" |
-
-**The proposal the 02:08 "YES" answered** (Claude's words): a run takes 60 to 90 minutes and has about six big acted scenes, which play out differently depending on who is alive. Everything between them is random: roads, stops, scavenging, storms, strangers. The full story of the Sleeper takes about 5 to 6 hours, spread over several runs. The earlier idea of one single 5 to 6 hour story is off.
-
-| Big scene | What exists in this build |
-| --- | --- |
-| The crash | the wreck film, four known faults (section 5); new text in PR 96 |
-| Who gets a seat | choices on a playable screen, no big acted scene |
-| Somebody walks off at night | nothing for the new story |
-| Somebody you left comes back | the rules and text of the old story, no acted scene |
-| The last bridge | acted, with an outcome for every choice (`last-bridge.md`) |
-| The dawn | nothing. The seven ending scenes belong to the old story |
-
-Claude's story thread is writing the text and rules now, on its own branches. The draft is at https://claude.ai/artifact/BA2hbGyeywEZhgsxooLTR5 (Noble can open it). **Its details are not approved one by one**: how the Sleeper looks, how much of it is seen, how entranced people move. Ask Noble for the current text before staging a scene. **Lines will change, and with them the timing of acted scenes, so don't lock scenes to the present wording.** Sets, people, vehicles, weather and cameras can go on without waiting.
 
 ### Where to begin
 
@@ -61,8 +36,7 @@ Claude's story thread is writing the text and rules now, on its own branches. Th
 
 | Version | What it is | Compiled | `Check.bat` | Seen |
 | --- | --- | --- | --- | --- |
-| ded3190 | first low-poly demo, what `main` was until December 23, 06:05 | yes | yes | unknown |
-| **`main` f7ea3fd** | the final build of the last row; `WhiteoutRoad/` and `data/` identical to 343f795 | as 343f795 | as 343f795 | as the last row |
+| `main` ded3190 | first low-poly demo | yes | yes | unknown |
 | 847078b | new crash, new people | yes | PASS, MATCH x6 | film `wreck_drive_4`, 0 to 28.5 s |
 | 5690683 | + first new storm, seven ending scenes, last bridge, Toby's voice | yes, no errors | PASS, MATCH x6 | 20 pictures of people, 42 of the last bridge |
 | `wip/second-build`, this file's branch | everything finished | **yes**, 00:34 UTC on Dec 23, first attempt, no errors, two harmless warnings about deprecated names in `WRStorm.cpp` (lines 175 and 321) | PASS, MATCH x6 | 14 stills of a short scripted run, `previews` folder `final-1` |
@@ -87,11 +61,10 @@ What came in after 5690683, all of it compiled for the first time in the final b
 
 **In the cloud** the final branch passed: `validate.js`, `validate_events.js`, `names.py`, equal copies of `data/`, a build of the rules with stand-in types, and the same results from C++ and JavaScript in all six openings (`tools/check/merge.sh --check`). None of these says anything about pictures.
 
-### Work that is not in `main`
+### Work that is not in `wip/second-build`
 
-- **PR 97, `wip/roguelike-test` (contains PR 96, `wip/sleeper-story`): the new story as a test of five nights.** Being worked on by Claude's story thread. **Don't merge it**: it waits for a build on the PC and for Noble's word.
-- **PR 98, `claude/project-thread-vec7hr`: a test Toby made with MetaHuman in Unreal.** Being worked on by Claude at Noble's request. Leave it alone.
-- **PR 32, `wip/visible-supplies`: supplies you can see on the car.** Brought up to date with `main` on December 23, measured on our own vehicles, off by default (F8, Pace). Not compiled in Unreal, never seen; the objects are plain coloured shapes and need real models.
+- **PR 96, `wip/sleeper-story`: new dialogue for the crash, for the new story.** Being worked on by Claude's story thread, not approved. **Don't merge it** until Noble says so.
+- **PR 32, `wip/visible-supplies` (3ddfc94): supplies you can see on the car, thinning as they run down.** One commit, never merged, very old base (December 22 morning). Never compiled with the present code. Needs a decision: rebase it or drop it.
 
 ### Branches that are stores. Never merge them, never delete them
 
@@ -109,16 +82,17 @@ What came in after 5690683, all of it compiled for the first time in the final b
 
 | Pull requests | State |
 | --- | --- |
-| 97 (with 96), 98, 32 | open, see above |
-| 1, 2, 3, 5 to 11, 13, 17, 22, 24 to 27, 31, 34, 35, 45, 48, 49, 54, 57 | **merged** into `main` on December 23 together with 36 |
+| 36 | the working branch itself. Its base is `wip/next-build`, not `main` |
+| 96, 32 | see above |
+| 1, 2, 3, 5 to 11, 13, 17, 22, 24 to 27, 31, 34, 35, 45, 48, 49, 54, 57 | **superseded**: every commit is already inside `wip/second-build`. Left open because nobody was asked to close them. Don't merge them again |
 
-All other `wip/*` branches are fully contained in `main`. No branch was deleted.
+All other `wip/*` branches are fully contained. The one exception is `wip/king-events`, one merge commit ahead with nothing new in it.
 
 ## 3. What the game is
 
 A solo survival-horror roguelike: a blizzard evacuation, strangers in one car, a drive to the last ferry at Port Ansel. The player clicks through events, scavenges on foot against the clock, and watches short acted scenes of what the choices cost. Direction from Noble: realistic survival horror with cinematic storytelling inspired by *Until Dawn*, with hands-on scavenging, resource management and unpredictable runs. "This game tries to replicate survival horrors like "Until Dawn". Choices should matter." Our reading: same genre and strengths, our own story, people, places and shots.
 
-Six openings (Wreck first, then Avalanche, Checkpoint, Hospital, Ice Road, Funeral), 109 events, about 11 a run, seven earned endings plus the failures. Run length in play was never measured; the estimate is half an hour. The aim is now 60 to 90 minutes a run (section 1).
+Six openings (Wreck first, then Avalanche, Checkpoint, Hospital, Ice Road, Funeral), 109 events, about 11 a run, seven earned endings plus the failures. Run length in play was never measured; the estimate is half an hour. The length Noble wants is on hold (section 1).
 
 It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Every set is built at run time from `data/*.json`. The rules exist twice on purpose, in `reference/engine.js` and `WRGame.cpp`, and `Check.bat` compares them. If the art packs are missing, the game starts anyway and shows low-poly stand-ins.
 
@@ -163,7 +137,7 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 | Four special events: diner, radio voice, kid, town meeting | the ideas, not the scenes |
 | Two gory scenes in the whole game: Walt at the wheel, one death at the last bridge | "Yes", for the ideas (from a voice call, speaker not verified). Neither staging was seen |
 | No narrator | "I'd rather just have pure dialogue between characters" |
-| The story "One Over" | chosen on a card on Dec 22, **replaced on Dec 23** (section 1) |
+| The story "One Over" | chosen on a card on Dec 22, **replaced by a new direction on Dec 23** (section 1) |
 
 **Reactions that are not approval.** Rooms and endings in Blender and preview pictures: "Okay these scenes look promising, all placeholder models right". Snowplow, in Blender pictures: "looks pretty good" (from a voice call). Walt: "look okay", but the belt clipped through the jacket (repaired since, no comment).
 
@@ -190,10 +164,10 @@ It is Unreal Engine 5.9, **all C++**: no Blueprints and no maps of our own. Ever
 - Short updates; show results early; do things for Noble where you can.
 
 **Open decisions for Noble**
-1. The details of the new story: how the Sleeper looks, how much of it is ever seen, how entranced people move, what happens at dawn.
+1. The details of the new story (the storm is caused by the return of a Cthulhu-like figure) and the new dialogue. Open for you: how much of the figure is ever seen. Noble has not said.
 2. Is the camera direction right? One calm and one frightening scene were to be shown; not done.
 3. Do the acted Hospital and Funeral intros move into our own modelled rooms? The Hospital one is built, the Funeral one is not.
-4. Supplies on the car (PR 32): good enough as plain shapes, or only with real models?
+4. Supplies on the car (PR 32): keep or drop.
 5. Does "voicing" include sound? Claude reads it so (section 1).
 6. The gory scene with Walt: still wanted? Never started.
 7. Several opening characters (Priya, Gus, Holt, Lucille, Sam, Agnes, Joss, Tove, Conrad, June, Father Emil) are Claude's inventions, never confirmed.
@@ -360,13 +334,11 @@ Voice files are plain WAVs under `Content/Audio`, read straight from the folder;
 | `WhiteoutRoad\Content\CitySampleVehicles`, `CitySampleCrowd` | 7.5 and 6.1 GB | add again from Fab, Noble signed in |
 | `Content\TileableForestRoad`, `Fab` | 74 and 38 MB | from Fab |
 | `Content\Characters`, `Vehicles`, `Own` | 678, 184, 33 MB | import again |
-| **`_blender\import`** | 505 MB | for the people this is close to the only ready copy; backed up, see below the table |
+| **`_blender\import`** | 505 MB | **for the people this is close to the only ready copy. Noble should back it up** |
 | `_blender\work\characters` | about 300 MB zipped | working files of the people; a second copy is in Noble's Claude project library |
 | `_blender\export` | 144 MB | export again from the pack |
 | `_voices` | 16 GB | about 12 GB download; voices and lists are on `voice-tool` |
 | `WhiteoutRoad\Saved\SaveGames` | small | **Noble's progress. Never touch, never test in it.** On Dec 23 no saved run was there yet; the game writes one when a run ends |
-
-**Backup of the whole `F:\Whiteout Road\_blender`** (Noble asked for it on December 23): `C:\Whiteout Road backup 2026-12-22\_blender`, 359 files, 1,000,736,111 bytes. Every file was compared by SHA-256: no differences, none missing. `README.txt` and `SHA256.txt` lie beside it. C: is another physical drive than F:, but in the same PC, so it doesn't cover the loss of the PC. It was made once and doesn't update itself: files you change later are not in it. **Never upload it, never put it in git and don't delete it.**
 
 The pines come from the engine plugin Procedural Vegetation Editor. Nothing in the game uses `Content\Outfits` (123 MB), but don't delete it without asking.
 

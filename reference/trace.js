@@ -40,9 +40,7 @@ function describe(s) {
 const parts = []; const endings = {}; const profile = new Profile(data);
 for (let i = 1; i <= runs; i++) {
   const seed = (i * 7919) >>> 0; const pr = mulberry32((seed ^ 0x9E3779B9) >>> 0);
-  // every other run knows what came before it. Every eighth has everything locked, and a few pages of 1911, from none to all of them
-  const kept = i % 8 ? profile.kept() : { locked: data.unlocks.pools.flatMap(x => x.items), pages: data.names1911.pages.slice(0, (i / 8) % (data.names1911.pages.length + 1)).map(x => x.id) };
-  const g = new Game(data, seed, openingId, i % 2 ? null : profile.recent(), i % 2 ? null : kept); parts.push(`== seed ${seed}\n`); let guard = 0;
+  const g = new Game(data, seed, openingId, i % 2 ? null : profile.recent()); parts.push(`== seed ${seed}\n`); let guard = 0;
   for (;;) {
     const s = g.screen; parts.push(describe(s));
     if (s.type === 'ending') break;

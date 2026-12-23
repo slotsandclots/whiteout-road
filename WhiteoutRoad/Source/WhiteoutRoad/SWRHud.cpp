@@ -13,7 +13,6 @@
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
-#include "Widgets/Layout/SExpandableArea.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SSpacer.h"
@@ -1079,7 +1078,7 @@ TSharedRef<SWidget> SWRHud::BuildMenu()
 	return Panel(
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Text(TEXT("WHITEOUT ROAD"), 38, FLinearColor::White, TEXT("Light"), false)]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 18)[Text(TEXT("Five nights to the ferry at Port Ansel. How does it start?"), 15, ColDim, TEXT("Italic"), false)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 18)[Text(TEXT("Three days to the ferry at Port Ansel. How does it start?"), 15, ColDim, TEXT("Italic"), false)]
 		+ SVerticalBox::Slot().AutoHeight()[Columns]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 16, 0, 0)[Foot],
 		FMargin(36, 26), FLinearColor(0.f, 0.004f, 0.01f, 0.82f));
@@ -1090,27 +1089,6 @@ TSharedRef<SWidget> SWRHud::BuildRunHistory()
 	const FWRProfile& Pr = Director->GetProfile();
 	const int32 Runs = Pr.Total(TEXT("runs"));
 	TSharedRef<SScrollBox> Box = SNew(SScrollBox);
-	if (const UWRGame* G = Pr.GetPages().Num() ? Game() : nullptr)
-	{
-		// the pages of 1911 found so far, to read again
-		const FWRJ& Letters = G->GetData()->Names1911[TEXT("pages")];
-		Box->AddSlot().Padding(0, 0, 14, 6)[Text(FString::Printf(TEXT("PAGES FROM 1911: %d OF %d"), Pr.GetPages().Num(), Letters.Len()), 12, ColAmber, TEXT("Bold"))];
-		for (const FWRJ& Pg : Letters.Arr)
-		{
-			if (!Pr.GetPages().Contains(Pg[TEXT("id")].S())) { continue; }
-			Box->AddSlot().Padding(0, 0, 14, 2)
-			[
-				SNew(SExpandableArea).InitiallyCollapsed(true).BorderBackgroundColor(FLinearColor::Transparent)
-				.HeaderContent()[Text(Pg[TEXT("title")].S(), 15, FLinearColor::White, TEXT("Bold"))]
-				.BodyContent()
-				[
-					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Text(FString::Join(Pg[TEXT("letter")].Strings(), TEXT("\n")), 13, ColText)]
-					+ SVerticalBox::Slot().AutoHeight()[Text(FString::Join(Pg[TEXT("names")].Strings(), TEXT(". ")) + TEXT("."), 13, ColDim, TEXT("Italic"))]
-				]
-			];
-		}
-	}
 	const TArray<FWRRunSummary>& All = Pr.GetHistory();
 	for (int32 i = All.Num() - 1; i >= 0; --i)
 	{
@@ -1218,14 +1196,6 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[Text(TEXT("NEW OPENING"), 12, ColAmber, TEXT("Bold"))]
 				+ SVerticalBox::Slot().AutoHeight()[Text(Dir->GetProfile().Title(Id), 20, FLinearColor::White, TEXT("Bold"))]
 				+ SVerticalBox::Slot().AutoHeight()[Text(Dir->GetProfile().Card(Id), 15, ColText)]);
-		}
-		for (const FString& Id : Dir->GetNewInPools())
-		{
-			const FWRJ& New = Dir->GetProfile().Pool(Id);
-			Timed.Add(SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[Text(TEXT("NEW ON THE ROAD"), 12, ColAmber, TEXT("Bold"))]
-				+ SVerticalBox::Slot().AutoHeight()[Text(New[TEXT("title")].S(), 20, FLinearColor::White, TEXT("Bold"))]
-				+ SVerticalBox::Slot().AutoHeight()[Text(New[TEXT("card")].S(), 15, ColText)]);
 		}
 	}
 	RevealTotal = Timed.Num();

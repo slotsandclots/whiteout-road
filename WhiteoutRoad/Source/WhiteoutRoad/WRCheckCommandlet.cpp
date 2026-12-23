@@ -72,16 +72,7 @@ int32 UWRCheckCommandlet::Main(const FString& Params)
 		// every other traced run remembers the ones before it, as in reference/trace.js
 		FWRPast Recent;
 		const bool bRecent = bTrace && i % 2 == 0 && Profile.Recent(Recent);
-		// and what it has opened. Every eighth has everything locked, and a few pages of 1911, from none to all of them
-		FWRKept Kept = Profile.Kept();
-		if (i % 8 == 0)
-		{
-			Kept = FWRKept();
-			for (const FWRJ& R : Data->Unlocks[TEXT("pools")].Arr) { Kept.Locked.Append(R[TEXT("items")].Strings()); }
-			const TArray<FWRJ>& All = Data->Names1911[TEXT("pages")].Arr;
-			for (int32 k = 0; k < (i / 8) % (All.Num() + 1); ++k) { Kept.Pages.Add(All[k][TEXT("id")].S()); }
-		}
-		Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr, bTrace && i % 2 == 0 ? &Kept : nullptr);
+		Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr);
 		if (bTrace) { Trace += FString::Printf(TEXT("== seed %u\n"), Seed); }
 
 		int32 Guard = 0;
@@ -137,7 +128,7 @@ int32 UWRCheckCommandlet::Main(const FString& Params)
 	{
 		UE_LOG(LogWhiteout, Display, TEXT("WRCheck: ending %-16s %5d  (%.1f%%)"), *E.Key, E.Value, 100.0 * E.Value / FMath::Max(1, Runs));
 	}
-	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: events seen %d (written ones: %d, the rest are built)"), SeenEvents.Num(), Data->Events.Len());
+	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: events seen %d of %d"), SeenEvents.Num(), Data->Events.Len());
 	UE_LOG(LogWhiteout, Display, TEXT("WRCheck: problems %d, runs that did not finish %d"), Problems.Num(), Stuck);
 	for (const FString& Pb : Problems) { UE_LOG(LogWhiteout, Warning, TEXT("WRCheck:   %s"), *Pb); }
 

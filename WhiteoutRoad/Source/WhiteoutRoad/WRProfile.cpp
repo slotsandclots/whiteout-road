@@ -7,7 +7,7 @@
 
 namespace
 {
-	const TCHAR* WRCounters[] = { TEXT("runs"), TEXT("arrived"), TEXT("alone"), TEXT("fever"), TEXT("emptyTank"), TEXT("saved"), TEXT("ledger"), TEXT("walked"), TEXT("woken"), TEXT("stranded"), TEXT("pages") };
+	const TCHAR* WRCounters[] = { TEXT("runs"), TEXT("arrived"), TEXT("alone"), TEXT("fever"), TEXT("emptyTank"), TEXT("saved"), TEXT("ledger") };
 
 	bool WRReachedCoast(const FString& Result) { return Result == TEXT("arrived") || Result == TEXT("what_you_ate") || Result == TEXT("one_over") || Result == TEXT("one_short") || Result == TEXT("save_a_seat") || Result == TEXT("everybody_answers"); }
 
@@ -36,7 +36,7 @@ void FWRProfile::Init(const FWRJ& InRules, const TMap<FString, FWRJ>& InOpenings
 {
 	Rules = &InRules;
 	Files = &InOpenings;
-	Unlocked.Reset(); Totals.Reset(); Openings.Reset(); History.Reset(); Found.Reset(); Opened.Reset(); Pages.Reset();
+	Unlocked.Reset(); Totals.Reset(); Openings.Reset(); History.Reset(); Found.Reset();
 	Refresh();
 }
 
@@ -68,9 +68,6 @@ TArray<FString> FWRProfile::Refresh()
 	TArray<FString> Won;
 	for (const FString& Id : Ids()) { if (!Unlocked.Contains(Id) && Met(Rule(Id))) { Won.Add(Id); } }
 	Unlocked.Append(Won);
-	News.Reset();
-	for (const FWRJ& R : (*Rules)[TEXT("pools")].Arr) { if (!Opened.Contains(R[TEXT("id")].S()) && Met(R)) { News.Add(R[TEXT("id")].S()); } }
-	Opened.Append(News);
 	return Won;
 }
 
@@ -80,10 +77,6 @@ TArray<FString> FWRProfile::Record(const FWRRunSummary& S)
 	auto Add = [this](const TCHAR* Key, int32 N) { Totals.FindOrAdd(FString(Key)) += N; };
 	Add(TEXT("runs"), 1); Add(TEXT("ledger"), S.Ledger); Add(TEXT("fever"), S.Fever);
 	if (S.bEmptyTank) { Add(TEXT("emptyTank"), 1); }
-	Add(TEXT("walked"), S.Walked); Add(TEXT("woken"), S.Woken);
-	if (S.Result == TEXT("starved") || S.Result == TEXT("out_of_gas")) { Add(TEXT("stranded"), 1); }
-	for (const FString& Id : S.Pages) { Pages.AddUnique(Id); } // kept however the run ended
-	Totals.Add(TEXT("pages"), Pages.Num());
 	if (bHome)
 	{
 		Add(TEXT("arrived"), 1); Add(TEXT("saved"), S.Alive.Num());
@@ -113,14 +106,6 @@ bool FWRProfile::Recent(FWRPast& Out) const
 		for (const FString& Id : History[i].Events) { if (!Out.Ago.Contains(Id)) { Out.Ago.Add(Id, History.Num() - 1 - i); } }
 	}
 	return History.Num() > 0;
-}
-
-FWRKept FWRProfile::Kept() const
-{
-	FWRKept Out;
-	for (const FWRJ& R : (*Rules)[TEXT("pools")].Arr) { if (!Opened.Contains(R[TEXT("id")].S())) { Out.Locked.Append(R[TEXT("items")].Strings()); } }
-	Out.Pages = Pages;
-	return Out;
 }
 
 FString FWRProfile::PickRandom(double Roll) const
@@ -156,7 +141,7 @@ FString FWRProfile::Line(const FWRRunSummary& S) const
 	const FWRJ& Known = (*Rules)[TEXT("results")][S.Result];
 	FString Out = Known.Truthy() ? Known.S() : S.Result;
 	// these say themselves where it was, or never got to the place the car was driving to
-	static const TArray<FString> NoPlace = { TEXT("you_stayed"), TEXT("the_gap"), TEXT("too_late"), TEXT("everyone_but_you"), TEXT("all_home"), TEXT("mr_pell"), TEXT("the_lamplight"), TEXT("the_names"), TEXT("it_sleeps"), TEXT("by_name"), TEXT("the_ice") };
+	static const TArray<FString> NoPlace = { TEXT("you_stayed"), TEXT("the_gap"), TEXT("too_late"), TEXT("everyone_but_you"), TEXT("all_home"), TEXT("mr_pell"), TEXT("the_lamplight"), TEXT("the_names") };
 	if (!bHome && !NoPlace.Contains(S.Result)) { Out += TEXT(" at ") + S.Place; }
 	if (!bHome) { Out += FString::Printf(TEXT(", day %d"), S.Day); }
 	Out += TEXT(". ");
@@ -172,7 +157,6 @@ FString FWRProfile::Describe(const FWRRunSummary& S, const TArray<FString>& Won,
 	TArray<FString> Bits;
 	for (const TCHAR* K : WRCounters) { Bits.Add(FString::FromInt(Total(K))); }
 	Out += FString::Printf(TEXT("YT:%s|%s|%d|%d/%d\n"), *FString::Join(Bits, TEXT(",")), *FString::Join(Unlocked, TEXT(",")), History.Num(), EndingsFound(), EndingsAll());
-	Out += FString::Printf(TEXT("YP:%s|%s|%s|%d|%d\n"), *FString::Join(Opened, TEXT(",")), *FString::Join(News, TEXT(",")), *FString::Join(Pages, TEXT(",")), S.Walked, S.Woken);
 	Out += TEXT("YR:") + PickRandom(Roll) + TEXT("\n");
 	for (const FString& Id : Ids()) { if (!Unlocked.Contains(Id)) { Out += FString::Printf(TEXT("YL:%s|%s\n"), *Id, *Hint(Id)); } }
 	return Out;
@@ -196,7 +180,7 @@ FString FWRProfile::ToJson() const
 	{
 		Bits.Add(FString::Printf(TEXT("%s: {\"plays\": %d, \"arrived\": %d, \"best\": %d}"), *WRQuote(O.Key), O.Value.Plays, O.Value.Arrived, O.Value.Best));
 	}
-	Out += FString::Join(Bits, TEXT(", ")) + TEXT("},\n\"endings\": ") + WRQuoteList(Found) + TEXT(",\n\"opened\": ") + WRQuoteList(Opened) + TEXT(",\n\"pages\": ") + WRQuoteList(Pages) + TEXT(",\n\"history\": [\n");
+	Out += FString::Join(Bits, TEXT(", ")) + TEXT("},\n\"endings\": ") + WRQuoteList(Found) + TEXT(",\n\"history\": [\n");
 	Bits.Reset();
 	for (const FWRRunSummary& S : History)
 	{
@@ -212,7 +196,7 @@ bool FWRProfile::FromJson(const FString& Text)
 {
 	FWRJ J;
 	if (!FWRJ::Parse(Text, J) || !J.IsObj() || J[TEXT("version")].I() < 1 || !J[TEXT("totals")].IsObj()) { return false; }
-	Unlocked.Reset(); Totals.Reset(); Openings.Reset(); History.Reset(); Found.Reset(); Opened.Reset(); Pages.Reset();
+	Unlocked.Reset(); Totals.Reset(); Openings.Reset(); History.Reset(); Found.Reset();
 	// an opening whose file is missing today stays unlocked for the day it is back
 	for (const FString& Id : J[TEXT("unlocked")].Strings()) { if (!Id.IsEmpty()) { Unlocked.AddUnique(Id); } }
 	for (const TCHAR* K : WRCounters) { Totals.Add(FString(K), WRCount(J[TEXT("totals")][K])); }
@@ -233,10 +217,6 @@ bool FWRProfile::FromJson(const FString& Text)
 		History.Add(S);
 		if (!S.Result.IsEmpty()) { Found.AddUnique(S.Result); } // a file from before the endings were kept
 	}
-	// not in files from before Dec 23 2026: then nothing is open yet, and the totals open what they have earned
-	for (const FString& Id : J[TEXT("opened")].Strings()) { if (!Id.IsEmpty()) { Opened.AddUnique(Id); } }
-	for (const FString& Id : J[TEXT("pages")].Strings()) { if (!Id.IsEmpty()) { Pages.AddUnique(Id); } }
-	Totals.Add(TEXT("pages"), Pages.Num());
 	Refresh(); // the rules may have changed since it was written
 	return true;
 }

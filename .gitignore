@@ -54,6 +54,3 @@ __pycache__/
 /_recordings/
 /_integration/
 /WhiteoutRoad/Saved_*/
-
-# copies of data/sky, made by CopyData.bat
-/WhiteoutRoad/Content/Data/sky/

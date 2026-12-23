@@ -227,7 +227,6 @@ void UWRAudio::LoadSounds()
 		}
 		S->Gain = (float)Index.Vals[i][TEXT("gain")].N();
 		S->Wide = (float)Index.Vals[i][TEXT("wide")].N();
-		S->Over = FMath::Clamp((float)Index.Vals[i][TEXT("over")].N(), 0.f, 1.f);
 		Sounds.Add(FName(*Index.Keys[i]), S);
 	}
 }
@@ -424,20 +423,6 @@ void UWRAudio::Tick(float Dt)
 	else if (VoiceComponent && VoiceComponent->IsPlaying()) { VoiceComponent->Stop(); }
 	Duck = FMath::FInterpTo(Duck, VoiceLeft > 0.f ? DuckTo : 1.f, Dt, VoiceLeft > 0.f ? 5.f : 1.5f); // slowly: a storm that jumps out of the way of every line is a studio
 
-	// the Sleeper's call: the storm, the music and every other sound give way to it at once, and come back slowly
-	float Push = 0.f;
-	bool bOver[NumChannels] = {};
-	for (int32 i = Sfx0; i < NumChannels; ++i)
-	{
-		FScopeLock Look(&Feeds[i]->Lock);
-		const FWRSound* Now = Feeds[i]->Data.Get();
-		if (!Now || Now->Over <= 0.f) { continue; }
-		bOver[i] = true;
-		if (!Feeds[i]->bStop && Feeds[i]->Pos < Now->Pcm.Num()) { Push = FMath::Max(Push, Now->Over * FMath::Min(1.f, Level[i])); }
-	}
-	Give = FMath::FInterpTo(Give, 1.f - Push, Dt, Push > 0.f ? 6.f : 0.8f);
-	for (int32 i = 0; i < NumChannels; ++i) { Way[i] = bOver[i] ? CallLoud : Give; }
-
 	for (int32 i = 0; i < NumChannels; ++i)
 	{
 		if (i < Sfx0)
@@ -461,7 +446,7 @@ void UWRAudio::Tick(float Dt)
 			Level[i] = FMath::FInterpTo(Level[i], WantedVolume[i], Dt, 2.f);
 		}
 		const float Bus = i == Music ? BusVolume[BusMusic] : BusVolume[BusEffects];
-		Components[i]->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * Bus * Duck * Way[i] * Level[i] * Fade[i] * Trim[i]));
+		Components[i]->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * Bus * Duck * Level[i] * Fade[i] * Trim[i]));
 	}
 	if (Track.IsValid()) { RecordTrack(Dt); }
 }
@@ -477,7 +462,7 @@ void UWRAudio::RecordTrack(float Dt)
 	{
 		const TSharedPtr<const FWRSound> Data = Feeds[i]->Data;
 		if (!Data.IsValid()) { continue; }
-		const float Gain = BusVolume[BusMaster] * BusVolume[i == Music ? BusMusic : BusEffects] * Duck * Way[i] * Level[i] * Fade[i] * Trim[i] / 32768.f;
+		const float Gain = BusVolume[BusMaster] * BusVolume[i == Music ? BusMusic : BusEffects] * Duck * Level[i] * Fade[i] * Trim[i] / 32768.f;
 		float Left = 0.f, Right = 0.f;
 		for (int32 k = 0; k < Count && Sample(*Data, R.Pos[i], i < Sfx0, Feeds[i]->Side, Left, Right); ++k) { R.Mix[2 * (From + k)] += Gain * Left; R.Mix[2 * (From + k) + 1] += Gain * Right; }
 	}

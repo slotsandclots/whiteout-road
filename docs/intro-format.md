@@ -61,5 +61,3 @@ A movement may have `toeL` and `toeR`, which way a foot points in degrees, for s
 
 `data/moves_<opening>.json`, in the format of `data/moves.json`. The Checkpoint's are written by `tools/anim/make_intro_moves.py`.
 `python3 tools/anim/check_game_moves.py data/moves_checkpoint.json --draw out.png` checks and draws them without Unreal.
-
-- `finish` on a box, sphere or cylinder says what it is made of: `paint`, `metal`, `wood`, `snow`, `plaster`, `cloth`, `rubber`, `skin`, `tile`, `card`. It only shows with the new picture (docs/rendering.md); without it the game guesses.

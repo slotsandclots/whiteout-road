@@ -13,8 +13,6 @@ struct FWRSound
 	TArray<int16> Pcm;
 	int32 Rate = 22050;
 	float Gain = 1.f, Wide = 0.f;
-	/** How far everything else gives way while this is heard: 0 not at all, 1 to silence. */
-	float Over = 0.f;
 };
 
 /** What one channel is playing. Shared with the audio thread, so it is only swapped under the lock. */
@@ -75,8 +73,6 @@ public:
 	/** The debug menu: how loud one channel is, 1 as it was made, and what is left of everything else while somebody speaks. */
 	void SetTrim(int32 Channel, float Volume) { Trim[Channel] = Volume; }
 	float DuckTo = 0.55f;
-	/** The debug menu: how loud the Sleeper's call is, and with it every sound that others give way to. */
-	float CallLoud = 1.f;
 	/** How much of the place is heard on voices: 1 as it was made, 0 the recordings as they are. */
 	float PlaceMuch = 1.f;
 	/** Everything back at full strength at once, for a blow that lands right after a line. */
@@ -98,9 +94,6 @@ private:
 	float BusVolume[4] = { 0.9f, 0.7f, 0.8f, 1.f };
 	float Trim[NumChannels] = { 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f };
 	float Duck = 1.f;
-	/** What a sound that is over the others leaves of each channel, and of all but itself. */
-	float Way[NumChannels] = { 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f };
-	float Give = 1.f;
 	float VoiceLeft = 0.f;
 	/** How long the place goes on ringing after the line. */
 	float TailLeft = 0.f;

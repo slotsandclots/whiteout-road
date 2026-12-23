@@ -10,7 +10,7 @@
 #include <cstdio>
 #include <set>
 bool gLog=true; bool gLow=false;
-const FVector FVector::ZeroVector; const FVector FVector::OneVector(1,1,1); const FRotator FRotator::ZeroRotator; const FVector2D FVector2D::ZeroVector; const FLinearColor FLinearColor::White(1,1,1); const FAttachmentTransformRules FAttachmentTransformRules::KeepRelativeTransform{0}; const FAttachmentTransformRules FAttachmentTransformRules::KeepWorldTransform{1};
+const FVector FVector::ZeroVector; const FRotator FRotator::ZeroRotator; const FVector2D FVector2D::ZeroVector; const FLinearColor FLinearColor::White(1,1,1); const FAttachmentTransformRules FAttachmentTransformRules::KeepRelativeTransform{0}; const FAttachmentTransformRules FAttachmentTransformRules::KeepWorldTransform{1};
 FString FPaths::ProjectContentDir(){return L"/home/claude/whiteout-road/WhiteoutRoad/Content";}
 static std::string N(const std::wstring&w){return std::string(w.begin(),w.end());}
 template<> UStaticMesh* LoadObject<UStaticMesh>(void*,const TCHAR*n,void*,int){if(wcsstr(n,L"/Own/"))return nullptr; auto*m=new UStaticMesh; bool p=wcsstr(n,L"vehicle04"),t=wcsstr(n,L"vehicle11");m->B.Min=FVector(-245,-95,0);m->B.Max=FVector(245,95,p?190:t?330:175);return m;}
@@ -33,11 +33,6 @@ UStaticMeshComponent* AWRDirector::AddShape(USceneComponent*P,UStaticMesh*M,cons
 UStaticMeshComponent* AWRDirector::Box(USceneComponent*P,const FVector&L,const FVector&S,const FLinearColor&C,const FRotator&R,bool E){return AddShape(P,Cube,L,R,S/100.0,C,E);}
 UPointLightComponent* AWRDirector::AddPointLight(USceneComponent*P,const FVector&L,const FLinearColor&C,float cd,float r,bool sh){auto*c=Mk<UPointLightComponent>(P,L,FRotator(),"point");c->Sh=sh;c->Cd=cd;c->Rad=r;c->Col=C;return c;}
 USpotLightComponent* AWRDirector::AddSpotLight(USceneComponent*P,const FVector&L,const FRotator&R,const FLinearColor&C,float cd,float r,float cone,bool sh){auto*c=Mk<USpotLightComponent>(P,L,R,"spot");c->Sh=sh;c->Cd=cd;c->Rad=r;c->Col=C;c->Cone=cone;return c;}
-static TArray<FString> EnvList(const char*n){TArray<FString>o;if(const char*e=getenv(n)){std::string p=e,x;for(char c:p+","){if(c==','){if(x.size())o.Add(FString(std::wstring(x.begin(),x.end())));x.clear();}else x+=c;}}return o;}
-TArray<FString> UWRGame::OnIce()const{return EnvList("ICE");}
-const FWRJ& AWRDirector::ReadSleeper(){if(SleeperData.IsNull())FWRJ::Load(UWRGame::DefaultDataDir()+L"/sleeper.json",SleeperData);return SleeperData;}
-USceneComponent* AWRDirector::SleeperPart(USceneComponent*P,const FString&n,const FVector&w){FLinearColor c(.2f,.23f,.28f); auto*G=AddGroup(P,w); if(n==L"Body")AddShape(G,Sphere,FVector(0,0,30000),FRotator(),FVector(300,520,800),c); else if(n==L"Head")AddShape(G,Sphere,FVector(0,0,77000),FRotator(),FVector(200,230,250),c); else if(n==L"Arm")AddShape(G,Sphere,FVector(),FRotator(),FVector(700,90,60),c); else if(n.Contains(L"Finger"))AddShape(G,Sphere,FVector(0,w.Y>0?-9000:9000,0),FRotator(),FVector(40,200,30),FLinearColor(.12f,.14f,.18f)); else if(n==L"Glow")AddShape(G,Sphere,FVector(),FRotator(),FVector(60,60,60),FLinearColor(.7f,.9f,1.f)*2.f,true); return G;}
-TArray<USceneComponent*> AWRDirector::AddCrowd(const FVector&On,int32 Many,float Near,float Far,float Wide,float){TArray<USceneComponent*>O;FRandomStream D(1911);for(int g=0;g<5;g++){auto*G=AddGroup(Root,On);for(int i=0;i<Many/5;i++){double X=Near+(Far-Near)*pow(D.FRand(),1.3),Y=(D.FRand()-.5)*Wide*(.35+X/Far);AddShape(G,Sphere,FVector(X,Y,85),FRotator(),FVector(.45,.55,1.75),FLinearColor(.04f,.04f,.05f));}O.Add(G);}return O;}
 UObject* AWRDirector::ArtAsset(const FString&s){ if(gLow)return nullptr; auto*m=new UStaticMesh;m->B.Max=FVector(400,30,80);return m;}
 UStaticMeshComponent* AWRDirector::PlaceArtMesh(USceneComponent*P,const FString&s,const FVector&L,const FRotator&R,float h,bool){ if(s.Contains(L"guardrail"))return AddShape(P,Cube,L+FVector(200,0,55),R,FVector(4,.1,.35),FLinearColor(.2f,.2f,.22f)); return AddShape(P,Sphere,L+FVector(0,0,h*.3),R,FVector(h/45,h/60,h/70),FLinearColor(.3f,.3f,.33f));}
 void AWRDirector::ApplyArtSurface(UStaticMeshComponent*c,const FString&,float){c->Col=FLinearColor(.75f,.8f,.9f);}
@@ -67,6 +62,5 @@ FVector USkeletalMeshComponent::GetBoneLocation(const TCHAR*n)const{ FVector q(-
 std::vector<FWRPersonStatus> Pst; std::vector<std::wstring> gAll={L"walt",L"mara",L"dale",L"irene",L"toby",L"vivian"},gParty; bool gCar=true;
 TArray<FString> UWRGame::GetPresentCompanions()const{TArray<FString>o;for(auto&s:gParty)o.Add(FString(s));return o;} TArray<FString> UWRGame::GetAllCompanionIds()const{TArray<FString>o;for(auto&s:gAll)o.Add(FString(s));return o;}
 TArray<FWRPersonStatus> UWRGame::GetPeopleStatus()const{TArray<FWRPersonStatus>o;for(auto&p:Pst)o.Add(p);return o;}
-TArray<FString> UWRGame::Aboard()const{return Party;}
 #include "scene.inc"
 
