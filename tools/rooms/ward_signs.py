@@ -18,7 +18,7 @@ def paint(folder):
         q *= 1 - (age * n)[..., None] * np.array([0.7, 1.0, 1.5]); q += r.normal(0, 2.5, (h, w, 1)); im.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)), BOX[k][:2])
     def mid(d, w, y, t, f, c): d.text(((w - d.textlength(t, f)) / 2, y), t, c, f)
     p, d, w, h = page('way', (24, 62, 78)); f = font('sans', 74)
-    for i, (a, t) in enumerate((('<', 'WARD 4   DIALYSIS'), ('<', 'X-RAY   LIFTS'), ('>', 'WAY OUT'))): y = 14 + i * 94; x = 40 if a == '<' else w - 110; d.polygon([(x + 60, y + 10), (x, y + 40), (x + 60, y + 70)] if a == '<' else [(x, y + 10), (x + 60, y + 40), (x, y + 70)], (232, 232, 222)); (d.text((140, y), t, (232, 232, 222), f) if a == '<' else d.text((w - 150 - d.textlength(t, f), y), t, (232, 232, 222), f))
+    for i, (a, t) in enumerate((('<', 'WARD 4   DIALYSIS'), ('<', 'X-RAY   ELEVATORS'), ('>', 'EXIT'))): y = 14 + i * 94; x = 40 if a == '<' else w - 110; d.polygon([(x + 60, y + 10), (x, y + 40), (x + 60, y + 70)] if a == '<' else [(x, y + 10), (x + 60, y + 40), (x, y + 70)], (232, 232, 222)); (d.text((140, y), t, (232, 232, 222), f) if a == '<' else d.text((w - 150 - d.textlength(t, f), y), t, (232, 232, 222), f))
     put('way', p)
     p, d, w, h = page('evac', (226, 222, 204)); d.rectangle((0, 0, w, 110), RED); mid(d, w, 22, "ST. BRENNOCK'S", font('sans', 56), (236, 232, 220)); mid(d, w, 140, 'EVACUATION', font('sans', 76), INK); mid(d, w, 226, 'TODAY', font('sans', 76), INK)
     for i, t in enumerate(('All patients out by SIX.', 'Those on wheels first.', 'Have your shoes on.', 'One bag. Your own name', 'on your own wrist.')): d.text((44, 340 + i * 62), t, INK, font('serif', 44))

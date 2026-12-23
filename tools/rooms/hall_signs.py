@@ -5,16 +5,18 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from signs import font
 S = 2048
-NAMES = ['Thomas Ware', 'Marion Ware', 'Edna Coyle', 'Peter Lund', 'Ruth Askey', 'Wm. Tarrant', 'Clara Voss', 'Jos. Pruitt', 'Hester Boyle', 'Arthur Nye', 'Ida Sorley', 'Little Ben']
+NAMES = ['Thomas Ware', 'Marion Ware', 'Edna Coyle', 'Peter Lund', 'Ruth Askey', 'Wm. Tarrant', 'Clara Voss', 'Jos. Pruitt', 'Hester Boyle', 'Arthur Nye', 'Ida Sorley', 'Little Ben',
+         'Nora Pruitt', 'Silas Coyle', 'Ada Lund', 'John Boyle', 'Mercy Nye', 'Emmett Voss', 'Cora Tarrant', 'Eli Sorley', 'Martha Askey', 'Geo. Haskell', 'Alma Haskell', 'Old Mr. Bell']
 BOX = {'name%d' % i: ((i % 4) * 512, (i // 4) * 260, (i % 4) * 512 + 508, (i // 4) * 260 + 256) for i in range(12)}
+BOX.update({'name%d' % (12 + i): (1776, 784 + i * 105, 2044, 784 + i * 105 + 103) for i in range(12)})       # the second dozen is drawn smaller
 BOX.update({'home': (0, 784, 620, 1484), 'rota': (624, 784, 1004, 1284), 'count': (1008, 784, 1388, 1284), 'supper': (1392, 784, 1772, 1284), 'door': (0, 1488, 1020, 1708), 'book': (624, 1288, 1324, 1484 + 0), 'banner': (0, 1712, 1240, 2044), 'photo1': (1328, 1288, 1768, 1588), 'photo2': (1328, 1592, 1768, 1892), 'page': (1024, 1488, 1324, 1708)})
 SPOT = {k: ((a + 2) / S, 1 - (d - 2) / S, (c - 2) / S, 1 - (b + 2) / S) for k, (a, b, c, d) in BOX.items()}
 
 def paint(folder):
     im = Image.new('RGBA', (S, S), (70, 60, 48, 255)); r = np.random.default_rng(9)
-    def page(k, c): a, b, e, f = BOX[k]; p = Image.new('RGB', (e - a, f - b), c); return p, ImageDraw.Draw(p)
+    def page(k, c): a, b, e, f = BOX[k] if k[:4] != 'name' else BOX['name0']; p = Image.new('RGB', (e - a, f - b), c); return p, ImageDraw.Draw(p)
     def put(k, p, age=0.18, blur=0.6):
-        w, h = p.size; n = np.asarray(Image.fromarray((r.random((max(3, h // 50), max(3, w // 50))) * 255).astype(np.uint8)).resize((w, h), 3)) / 255.0; q = np.asarray(p.filter(ImageFilter.GaussianBlur(blur))).astype(float)
+        a, b, e, f = BOX[k]; p = p.resize((e - a, f - b), 1) if p.size != (e - a, f - b) else p; w, h = p.size; n = np.asarray(Image.fromarray((r.random((max(3, h // 50), max(3, w // 50))) * 255).astype(np.uint8)).resize((w, h), 3)) / 255.0; q = np.asarray(p.filter(ImageFilter.GaussianBlur(blur))).astype(float)
         y, x = np.mgrid[0:h, 0:w]; e = np.exp(-np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)) / 14.0); q *= 1 - (age * n + 0.25 * e)[..., None] * np.array([0.7, 1.0, 1.5]); q += r.normal(0, 3, (h, w, 1)); im.paste(Image.fromarray(np.clip(q, 0, 255).astype(np.uint8)), BOX[k][:2])
     def mid(d, w, y, t, f, c): d.text(((w - d.textlength(t, f)) / 2, y), t, c, f)
     INK = (34, 26, 30)

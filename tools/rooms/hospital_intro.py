@@ -5,7 +5,7 @@ import numpy as np
 from kit import *
 from diner import wall
 from ward_signs import SPOT
-import hospital as W
+import hospital as W, intro_snow
 from hospital import GREEN, CREAM, DARK, STEEL, RUB, WHITE, TRIM, H, lin
 EXPOSURE = .9
 BANDS, PLAIN = [(0, 109, 'Paint', GREEN), (109, 112, 'Paint', (.07, .09, .085)), (112, 999, 'Paint', CREAM)], [(0, 999, 'Paint', (.62, .64, .60))]
@@ -139,107 +139,50 @@ def ledger():
         for x in (-13.4, 13.4): m.add([(x, s * 18 * i / n, z) for i in range(n + 1) for z in (-.7, V[2 * i][2] - .02)], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(n)], 'Plain', (.70, .66, .54))
         m.add([(-13.4, s * 18, -.7), (13.4, s * 18, -.7), (13.4, s * 18, V[-1][2]), (-13.4, s * 18, V[-1][2])], [[0, 1, 2, 3]], 'Plain', (.70, .66, .54))
 
-# ---------------------------------------------------------------- what the storm and the feet have left
-def field(m, xs, ys, h, kind, tints, low=.05):
-    """A skin of snow over a grid. kind(x, y): which of the tints a corner has; a face takes the lowest of its four."""
-    P = [[(x, y, h(x, y)) for y in ys] for x in xs]; by = {}
-    for i in range(len(xs) - 1):
-        for j in range(len(ys) - 1):
-            q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]
-            if max(p[2] for p in q) > low: by.setdefault(min(kind(x, y) for x, y, _ in q), []).append(((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)))
-    for k, F in by.items():
-        ids = {}; [ids.setdefault(v, len(ids)) for f in F for v in f]; m.add([P[i][j] for i, j in ids], [[ids[v] for v in f] for f in F], 'Snow', tints[k], smooth=True, shift=(0, 0))
-def sole(u, v):      # inside a shoe print? u along the foot, v across
-    return (((u - 5.5) / 8) ** 2 + (v / 5) ** 2 < 1) or (abs(u + 2.5) < 5 and abs(v) < 3.2) or (((u + 9.5) / 4.7) ** 2 + (v / 3.9) ** 2 < 1)
-def trail():
-    J = json.load(open(os.path.join(HERE, '..', '..', 'data', 'intro_hospital.json'), encoding='utf-8')); shoes = [(p['at'][0], p['at'][1], math.radians(p['rot'][1])) for p in J['props'] if p.get('kit', '').startswith('shoe')]
-    m = Model('Ward_Trail'); RUTS = (-2026, -2003); n2 = lambda x, y, s: math.sin(x * .11 * s + y * .07) * math.sin(y * .13 * s - x * .05 + 1.3) + .5 * math.sin(x * .31 * s + 2) * math.sin(y * .37 * s + x * .11)
-    top = lambda x: -1975 + 5 * math.sin(x * .061) + 4 * math.sin(x * .147 + 1) + 2.4 * math.sin(x * .33 + 2) + 1.2 * math.sin(x * .81); bot = lambda x: -2041 + 5 * math.sin(x * .053 + 3) + 4 * math.sin(x * .131 + 4) + 2.4 * math.sin(x * .37) + 1.2 * math.sin(x * .77 + 1)
-    rut = lambda x, y: min(abs(y - r) for r in RUTS)
-    near = {}; [near.setdefault(int(s[0] // 60), []).append(s) for s in shoes]
-    def step_(x, y):
-        for k in (-1, 0, 1):
-            for a, b, t in near.get(int(x // 60) + k, ()):
-                u, v = (x - a) * math.cos(t) + (y - b) * math.sin(t), -(x - a) * math.sin(t) + (y - b) * math.cos(t)
-                if abs(u) < 15 and sole(u, v): return True
-        return False
-    def h(x, y):
-        e = min(top(x) - y, y - bot(x), (x - 180) * .8, (1690 - x)); base = 2.3 * (1 - math.exp(-max(0, e) / 3.2)) + .28 * n2(x, y, 1) + .16 * n2(x, y, 3) if e > 0 else -.4
-        if e <= 0: return -.4
-        r = rut(x, y); base = min(base, .45 + .1 * n2(x, y, 4)) if r < 1.7 else base + .7 * math.exp(-((r - 2.6) / 1.1) ** 2)
-        return min(base, .75 + .06 * n2(x, y, 5)) if step_(x, y) else base
-    across = lambda d: sorted([y for y in np.arange(-2054, -1960, d) if min(abs(y - q) for q in RUTS) > 2.2 + d * .3] + [q + k for q in RUTS for k in (-2.2, -1.5, 0, 1.5, 2.2)])      # so that the wheels cut clean lines
-    kind = lambda x, y: 1 if rut(x, y) < 1.7 or step_(x, y) else 0; T = [(.94, .95, .97), (.50, .55, .63)]
-    field(m, list(np.arange(178, 560.1, 1.7)), across(1.7), h, kind, T); field(m, list(np.arange(560, 1688.1, 4.0)), across(4.0), h, kind, T)
-    for a, b, t in shoes:      # the bars of the soles
-        if a > 560: continue
-        m.at((a, b, .7), (0, 0, math.degrees(t))); [m.box((u - .5, -w, 0), (u + .5, w, .55), 'Snow', (.30, .34, .42), .15, 1) for u, w in ((10.5, 2.5), (8, 3.6), (5.5, 4), (3, 3.7), (.5, 3), (-7.6, 2.7), (-10, 2.9), (-12.2, 2))]
-    m.at(); r = random.Random(3)
-    for i in range(110):       # crumbs that fell off wheels and boots
-        x = r.uniform(185, 1250); y = r.choice((top(x) + abs(r.gauss(2, 7)), bot(x) - abs(r.gauss(2, 7)))); q = r.uniform(.3, 1.0) ** 1.5 * 1.5; m.at((x, y, q * .3), (r.uniform(-20, 20), r.uniform(-20, 20), r.uniform(0, 360))); m.sheet(lambda u, v: tuple(c * q * (1 + .12 * math.sin(9 * u + 5 * v + i)) for c in (1.5 * math.cos(6.2832 * u) * math.sin(math.pi * v), math.sin(6.2832 * u) * math.sin(math.pi * v), .6 * math.cos(math.pi * v))), 7, 4, 'Snow', (.9, .92, .95))
-    m.at()
-def bare():
-    """Wet prints of somebody without shoes, left foot and right foot; they come back towards the camera."""
-    J = json.load(open(os.path.join(HERE, '..', '..', 'data', 'intro_hospital.json'), encoding='utf-8')); m = Model('Ward_Bare'); wet = (.10, .12, .13); r = random.Random(6)
-    out = curve([(-13, 0), (-11.6, 2.9), (-7, 2.9), (-2, 1.6), (3, 3.2), (7.4, 4.6), (9, 2.6), (9.2, -1), (8, -4.4), (4, -4.8), (0, -3.4), (-5, -2.9), (-11, -3.2), (-13, 0)], 4)[:-1]
-    for i, p in enumerate(q for q in J['props'] if q.get('kit') == 'bare'):
-        s = 1 if i % 2 else -1; m.at((p['at'][0], p['at'][1], 0), (0, 0, p['rot'][1])); f = lambda P, z=.32: m.add([(sum(a for a, _ in P) / len(P), sum(b for _, b in P) / len(P) * s, z)] + [(a, b * s, .06) for a, b in P] + [(sum(q_ for q_, _ in P) / len(P) * .12 + a * .88, (sum(q_ for _, q_ in P) / len(P) * .12 + b * .88) * s, z) for a, b in P], [[0, len(P) + 1 + k, len(P) + 1 + (k + 1) % len(P)] for k in range(len(P))] + [[1 + k, 1 + (k + 1) % len(P), len(P) + 1 + (k + 1) % len(P), len(P) + 1 + k] for k in range(len(P))], 'Lino', wet, smooth=True)
-        f(out); [f([(x + a * math.cos(t), y + b * math.sin(t)) for t in np.linspace(0, 6.2832, 13)[:-1]]) for x, y, a, b in ((12.2, -3, 1.9, 1.75), (12.9, .5, 1.45, 1.25), (12.1, 3.0, 1.25, 1.1), (10.9, 5.0, 1.1, 1.0), (9.0, 6.4, .95, .9))]
-        for _ in range(4): x, y, q = r.uniform(-16, 18), r.choice((-1, 1)) * r.uniform(7, 13), r.uniform(.3, .9); f([(x + q * math.cos(t), y + q * math.sin(t)) for t in np.linspace(0, 6.2832, 9)[:-1]], .2)
-    m.at()
-def blown():
-    """The snow below the burst window, and on its sill."""
-    m = Model('Ward_Blown'); y1 = -1880; n = lambda x, y: math.sin(x * .09 + 1) * math.sin(y * .11) + .5 * math.sin(x * .21 + y * .16) + .25 * math.sin(x * .47 - y * .39)
-    B = [(646, -1880, 66, 40, 36), (604, -1888, 74, 46, 27), (694, -1884, 72, 44, 23), (548, -1888, 60, 36, 11), (640, -1922, 104, 40, 9), (742, -1890, 54, 32, 10), (590, -1944, 60, 24, 4)]
-    def h(x, y): q = max(z * max(0, 1 - ((x - a) / u) ** 2 - ((y - b) / v) ** 2) for a, b, u, v, z in B); return q * .95 + min(1, q / 5) * (2.2 * n(x, y) + 1.1 * math.sin(.2 * (x + 1.7 * y) + 2 * math.sin(x * .05))) if q > 0 else -.4
-    field(m, list(np.arange(500, 786, 4.5)), list(np.arange(-1964, y1 + .1, 4.2)) + [y1], h, lambda x, y: 0, [(.94, .95, .97)], .02)
-    m.sheet(lambda u, v: (lin(560, 720, u), lin(y1 - 8.6, y1 + 12, v), 92.2 + (3.2 + 2.2 * math.sin(9 * u) + 1.2 * math.sin(23 * u + 4 * v)) * math.sin(math.pi * min(1, .04 + .92 * v)) ** .5 + 5 * v), 40, 8, 'Snow', size=(160, 20)); r = random.Random(5)
-    for i in range(22): x, y, s, t = r.gauss(640, 60), -1930 - abs(r.gauss(0, 26)), r.uniform(1, 5), r.uniform(0, 6.3); m.add([(x + s * math.cos(t), y + s * math.sin(t), .3), (x + s * math.cos(t + 2.2), y + s * math.sin(t + 2.2), .3), (x + s * .8 * math.cos(t + 4), y + s * .8 * math.sin(t + 4), .3 + .6 * r.random())], [[0, 1, 2]], 'Glass')
-
 def models():
-    W.stand_('Ward_StandBare', pump=False); ward(); tracks_hall(); tube_lamp(); board(); my_bed(); suitcase(); ledger(); trail(); bare(); blown(); W.rail('Ward_RailMid', 250); W.door('Ward_Door408', number='room1'); W.door('Ward_Door410', number='room2'); W.door('Ward_Door409', number='room4')
+    W.stand_('Ward_StandBare', pump=False); ward(); tracks_hall(); tube_lamp(); board(); my_bed(); suitcase(); ledger(); intro_snow.trail(); intro_snow.heap(); intro_snow.bare("Bare_L", 1); intro_snow.bare("Bare_R", -1); W.rail('Ward_RailMid', 250); W.door('Ward_Door410', number='room2'); W.door('Ward_Door409', number='room4')
 
 # ---------------------------------------------------------------- where it stands, and when
 def props(J):
     old = J['props']; out = []
     if not PLACED: W.build()
     def p(name, x, y, z=0, yaw=0, **k): out.append({**({'id': k.pop('id')} if 'id' in k else {}), 'shape': 'model', 'mesh': '@' + name, 'at': [round(float(v), 2) for v in (x, y, z)], **({'rot': [0, yaw, 0]} if yaw else {}), **k})
-    def lit(i, x, y, **k):       # the glowing tubes of the old strip number i, with its levels, flicker and phase
-        q = {a: b for a, b in old[i].items() if a in ('color', 'glow', 'levels', 'flicker', 'phase', 'on', 'off')}; out.extend({'shape': 'cylinder', 'at': [x, y + s * 6, H - 7], 'size': [3.2, 3.2, 118], 'rot': [90, 0, 0], **q} for s in (-1, 1))
-    assert old[70]['glow'] and old[361]['glow'] and old[431]['id'] == 'cover' and old[369]['glow'], 'the plain set has changed: check the numbers here'
+    def lit(i, x, y):       # the glowing tubes of an old strip, with its levels, flicker and phase
+        q = {a: b for a, b in i.items() if a in ('color', 'glow', 'levels', 'flicker', 'phase', 'on', 'off')}; out.extend({'shape': 'cylinder', 'at': [x, y + s * 6, H - 7], 'size': [3.2, 3.2, 118], 'rot': [90, 0, 0], **q} for s in (-1, 1))
+    def was(x, y, z=None, n=0, **k): return [q for q in old if q['at'][:2] == [x, y] and (z is None or q['at'][2] == z) and all(q.get(a) == b if b is not any else a in q for a, b in k.items())][n]      # a thing of the plain set, by its place
     # ---- the ward
     for n in ('Room', 'RoomCeiling', 'Board'): p('Ward_' + n, 0, 0)
     p('Ward_Clock', -46, -330, 182); p('Ward_BedMine', -140, 210); p('Ward_Bed', -380, 210); p('Ward_BedB', 100, 210); p('Ward_Bed', 340, 210)
     for x in (-260, -20, 220): p('Ward_Locker', x, 300, 0, 180)
-    for i, x, y in ((46, 196, 232), (47, -262, 215)): p('Ward_Rail', x, y, 222, 90, swing=old[i]['swing'])
+    for x, y in ((196, 232), (-262, 215)): p('Ward_Rail', x, y, 222, 90, swing=was(x, y, kit='curtain')['swing'])
     p('Ward_Sheet1', 60, 20, 0, 24); p('Ward_Sheet2', -60, -60, 0, -40); p('Ward_Sheet3', -210, -130, 0, 70); p('Ward_Linen', 165, -40, 0, 35); p('Ward_Suitcase', -30, -190, 0, 30)
     p('Ward_Wheelchair', 290, -150, 0, 138); p('Blanket', 290, -150, 0, 138); p('Ward_StandBare', -92, 172, 0, 28.6); hook = [-103, 192.2, 187]
-    out.append({**old[56], 'at': hook}); out.append({'shape': 'model', 'mesh': '@Drip_Bag', 'at': [0, 0, 0], 'in': 'bag'})
-    p('Ward_Strip', -260, 120, H - .4); lit(70, -260, 120); p('Ward_Strip', -180, -160, H - .4); lit(72, -180, -160); p('Ward_StripDead', 240, 0, H - .4)
+    out.append({**next(q for q in old if q.get('id') == 'bag'), 'at': hook}); out.append({'shape': 'model', 'mesh': '@Drip_Bag', 'at': [0, 0, 0], 'in': 'bag'})
+    p('Ward_Strip', -260, 120, H - .4); lit(was(-260, 120, 277), -260, 120); p('Ward_Strip', -180, -160, H - .4); lit(was(-180, -160, 277), -180, -160); p('Ward_StripDead', 240, 0, H - .4)
     p('Ward_Radiator', 160, -330); p('Ward_Evac', 262, -330, 122); p('Ward_Chair', 452, -306, 0, 0); p('Ward_Hamper', 462, -40, 0, 84); p('Ward_Oxygen', 474, 60, 0, 170); p('Ward_Slipper', 20, 96, 0, 200); p('Ward_Slipper', 44, 60, 0, 120)
     # ---- the corridor of the tracks
-    for n in ('Passage', 'PassageCeiling', 'Trail', 'Blown'): p('Ward_' + n, 0, 0)
-    p('Ward_Bare', 0, 0, on=old[345]['on']); p('Ward_Doors', 1694, -2000); p('Ward_Bed', 1010, -1934, 0, 84); p('Ward_Sheet1', 400, -2070, 0, 24)
-    p('Ward_Door408', 910 + 48, -2125, 0, 180); p('Ward_Door410', 1380 + 48, -2125, 2.8, 180); p('Ward_Door409', 230 - 48, -1875); p('Ward_DoorShut', 1130 - 48, -1875)
+    for n in ('Passage', 'PassageCeiling'): p('Ward_' + n, 0, 0)
+    out.extend(q for q in old if '/Intro_snow/' in q.get('mesh', '')); p('Ward_Doors', 1694, -2000); p('Ward_Bed', 1010, -1934, 0, 84); p('Ward_Sheet1', 400, -2070, 0, 24)
+    p('Ward_Door408', 910 + 48, -2125, 0, 180); p('Ward_Door410', 1380 + 48, -2125, 2.8, 180); out.append({**was(1402, -2118.8), 'at': [1361, -2126.2, 152.8], 'size': [17.6, .5, 63.6]}); p('Ward_Door409', 230 - 48, -1875); p('Ward_DoorShut', 1130 - 48, -1875)
     for n, x in (('Long', 150), ('Long', 565), ('Mid', 1145), ('Mid', 1560)): p('Ward_Rail' + n, x, -2120, 92)
     for n, x in (('Short', 92), ('Mid', 412), ('Mid', 900), ('Long', 1430)): p('Ward_Rail' + n, x, -1880, 92, 180)
     for x, y, a in ((910, -2120, 0), (230, -1880, 180), (1130, -1880, 180)): p('Ward_CallDead', x, y, 233, a)
-    p('Ward_CallDead', 1380, -2120, 231, off=old[367]['off']); p('Ward_CallLamp', 1380, -2120, 231, on=old[368]['on'])
+    p('Ward_CallDead', 1443, -2120, 206, off=was(1443, -2109, off=any)['off']); p('Ward_CallLamp', 1443, -2120, 206, on=was(1443, -2109, glow=9)['on'])
     p('Ward_Evac', 420, -2120, 122); p('Ward_Quiet', 1010, -2120, 150); p('Ward_Way', 1640, -2000, 238); p('Ward_Extinguisher', 1262, -2112, 60, 90); p('Ward_Chair', 1240, -1904, 0, 178); p('Ward_Chair', 1292, -1904, 0, 184)
-    for x, tubes, spare in ((470, (357,), None), (1130, (359, 361), 362), (1540, (364,), 365)):
-        p('Ward_Strip', x, -2000, H - .4); [lit(i, x, -2000) for i in tubes]
-        if spare: p('Ward_Battery', x + 84, -2000, H - .4); out.append({**old[spare], 'at': [x + 84, -2000, H - 5], 'size': [22, 9, 3.6]})
+    for x, tubes, spare in ((470, 1, False), (1130, 2, True), (1540, 1, True)):
+        p('Ward_Strip', x, -2000, H - .4); [lit(was(x, -2000, 277, i), x, -2000) for i in range(tubes)]
+        if spare: p('Ward_Battery', x + 84, -2000, H - .4); out.append({**was(x, -2000, 274), 'at': [x + 84, -2000, H - 5], 'size': [22, 9, 3.6]})
     # light under the door of the empty room, and what walks there
-    out.append({**old[369], 'at': [1380, -2128, 2.1], 'size': [96, 2, 3.2]})
-    for q in old[370:372]: move = lambda a: [a[0], -2124.4, 1.9]; out.append({**q, 'at': move(q['at']), 'size': [9, 1.6, 3.4], 'keys': [{**k, 'at': move(k['at'])} for k in q['keys']]})
+    out.append({**was(1380, -2118.6), 'at': [1380, -2128, 2.1], 'size': [96, 2, 3.2]})
+    for q in (q for q in old if q['at'][:2] == [1336.3, -2117.2]): move = lambda a: [a[0], -2124.4, 1.9]; out.append({**q, 'at': move(q['at']), 'size': [9, 1.6, 3.4], 'keys': [{**k, 'at': move(k['at'])} for k in q['keys']]})
     # ---- the corridor of the five doorways, as it is played afterwards
     for q in PLACED:
         n = q['model']; i = q.get('id')
-        if n == 'People': continue
+        if n == 'People' or i == 'torch': continue      # in the intro the flashlight is in her hand, by "wears"
         k = {**({'id': i} if i else {}), 'shape': 'model', 'mesh': '@' + n, 'at': q['at'], **({'rot': q.get('rot') or [0, q['yaw'], 0]} if q.get('rot') or q['yaw'] else {})}
-        if i in ('torch', 'call_lamp'): k['on'] = 'ring'
-        if i == 'drip_bag': k['swing'] = old[456]['swing']
+        if i in ('call_lamp', 'door1_light'): k['on'] = 'ring'
+        if i == 'drip_bag': k['swing'] = was(605.8, 2432.2)['swing']
         if i == 'ledger':
-            out.append({**k, 'mesh': '@Ward_LedgerRight', 'on': 'ring'}); out.append({**k, 'id': 'cover', 'mesh': '@Ward_LedgerLeft', 'on': 'ring', 'keys': old[431]['keys']}); continue
+            out.append({**k, 'mesh': '@Ward_LedgerRight', 'on': 'ring'}); out.append({**k, 'id': 'cover', 'mesh': '@Ward_LedgerLeft', 'on': 'ring', 'keys': next(q for q in old if q.get('id') == 'cover')['keys']}); continue
         out.append(k)
     return out

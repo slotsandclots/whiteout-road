@@ -13,7 +13,7 @@ GREEN, CREAM, DARK, STEEL, RUB, WHITE = (.30, .42, .37), (.92, .90, .80), (.03, 
 TRIM, DOOR = (.30, .38, .37), (.36, .44, .42)
 X0, X1, Y0, Y1, H, T = -262, 1100, 2340, 2660, 284, 12
 SOUTH, NORTH = [(140, 100), (425, 110), (810, 100)], [(250, 100), (485, 110), (950, 100)]
-GLOW.update({'Alarm': ((1.0, .05, .03), 9.0), 'Flame': ((1.0, .55, .20), 26.0), 'Blue': ((.16, .34, 1.0), 14.0), 'Moon': ((.42, .58, 1.0), .07), 'Standby': ((.10, 1.0, .30), 4.0)})
+GLOW.update({'Alarm': ((1.0, .05, .03), 9.0), 'Flame': ((1.0, .55, .20), 26.0), 'Blue': ((.16, .34, 1.0), 14.0), 'Moon': ((.42, .58, 1.0), .022), 'Room': ((1.0, .60, .28), 1.1), 'Gap': ((1.0, .62, .30), 3.0), 'Standby': ((.10, 1.0, .30), 4.0)})
 lin = lambda a, b, t: a + (b - a) * t
 
 def shell():
@@ -84,6 +84,9 @@ def door(name, w=96, glass=True, number=None, staff=False):
     if staff: m.card([(62, -2.5, 146), (34, -2.5, 146), (34, -2.5, 172), (62, -2.5, 172)], 'Ward', SPOT['staff'])
     return m
 
+def lit_pane():
+    """The light behind a shut door: its pane, and the gap below. Zero as for the door."""
+    m = Model('Ward_LitPane'); m.box((58.2, .6, 118.2), (75.8, 1, 181.8), 'Room', bevel=0); m.box((2, -1, .1), (94, 1, 1.0), 'Gap', bevel=0); return m
 def swing():
     """The double doors: each leaf hangs at its outer edge; zero is the middle of the gap. They look towards -x."""
     m = Model('Ward_Doors')
@@ -277,7 +280,7 @@ def fixtures():
 
 def build():
     shell(); ceiling(); swing(); rail('Ward_RailLong', 400); rail('Ward_RailShort', 150); bed(); bed('Ward_BedB', seed=2); heap(); wheelchair(); trolley(); tea(); stand_(); machine(); vending(); smalls(); fixtures(); intro_props.blanket(); intro_props.drip_bag()
-    door('Ward_DoorOpen'); door('Ward_DoorShut', number='room3'); door('Ward_DoorStaff', number='room6', staff=True)
+    door('Ward_DoorOpen'); door('Ward_Door408', number='room1'); lit_pane(); door('Ward_DoorShut', number='room3'); door('Ward_DoorStaff', number='room6', staff=True)
     e = Model('Ward_End')         # the window at the end: night, frost, and what has blown in through the broken pane
     [e.add([(X0 - 8, b, z0), (X0 - 8, a, z0), (X0 - 8, a, z1), (X0 - 8, b, z1)], [[0, 1, 2, 3]], 'Moon') for a, b, z0, z1 in ((2420, 2500, 84, 236), (2500, 2580, 188, 236))]; e.box((X0 - 60, 2494, 60), (X0 - 58, 2600, 200), 'Plain', (.006, .009, .016), 0); [e.card([(X0 - 6, b, z0), (X0 - 6, a, z0), (X0 - 6, a, z1), (X0 - 6, b, z1)], 'Frost') for a, b, z0, z1 in ((2420, 2497, 84, 186), (2503, 2580, 190, 236), (2420, 2497, 190, 236))]
     ph = np.random.default_rng(5).uniform(0, 6, 5)
@@ -289,25 +292,27 @@ def build():
     for n in ('Shell', 'Ceiling', 'End'): place('Ward_' + n)
     place('Ward_Doors', (1094, 2500, 0)); place('Ward_RailShort', (560, Y0, 92)); place('Ward_RailLong', (-20, Y1, 92), 180)
     # open leaves hang at the far edge and stand into the rooms, out of the way of whoever looks through (the intro does), the closed ones fill their frames
-    for (x, w), y, yaw, n, i in ((SOUTH[0], Y0 - 8, -70, 'Open', 1), (SOUTH[1], Y0 - 8, -62, 'Open', 2), (NORTH[0], Y1 + 8, 64, 'Open', 3)): place('Ward_Door' + n, (x + w / 2 - 4, y, 0), {1: -70, 2: -62, 3: 64}[i], 'door%d' % i)
+    for (x, w), y, yaw, n, i in ((SOUTH[1], Y0 - 8, -62, 'Open', 2), (NORTH[0], Y1 + 8, 64, 'Open', 3)): place('Ward_Door' + n, (x + w / 2 - 4, y, 0), {2: -62, 3: 64}[i], 'door%d' % i)
+    # the door that rings: shut, somebody has a light on behind it
+    place('Ward_Door408', (140 + 48, Y0 - 5, 0), 180, 'door1'); place('Ward_LitPane', (140 + 48, Y0 - 5, 0), 180, 'door1_light')
     place('Ward_DoorShut', (810 + 48, Y0 - 5, 0), 180, 'door4'); place('Ward_DoorStaff', (950 - 48, Y1 + 5, 0), 0, 'door5')
     place('Ward_Trolley', (404.9, 2370, 0), 230); place('Ward_Burner', (416.4, 2368.2, 90.6), 140, 'burner'); place('Ward_Pot', (416.4, 2368.2, 103.4), 60, 'pot'); [place('Ward_Cup', (x, y, 90.8), 40 * i, 'cup%d' % (i + 1)) for i, (x, y) in enumerate(((393.1, 2374.7), (386.2, 2380.5), (379.3, 2386.3), (387.4, 2367.8), (380.5, 2373.6)))]
-    place('Ward_Wheelchair', (520, 2560, 0), 160, 'wheelchair'); place('Blanket', (520, 2560, 0), 160, 'blanket'); place('Ward_Machine', (500, 2700, 0), id='machine'); place('Ward_Stand', (600.3, 2488.6, 0), id='drip_stand'); place('Drip_Bag', (600.3, 2488.6 - 22.6, 187), id='drip_bag')
-    place('Ward_Bed', (740, 2604, 0), 88); place('Ward_Linen', (560, 2384, 0), 20)
-    place('Ward_Ledger', (229.6, 2612.6, 112.6), 165, 'ledger', rot=[12, 165, 0]); place('Ward_Torch', (165.4, 2363.4, 113), 262, 'torch')
+    place('Ward_Wheelchair', (520, 2560, 0), 160, 'wheelchair'); place('Blanket', (520, 2560, 0), 160, 'blanket'); place('Ward_Machine', (500, 2700, 0), id='machine'); place('Ward_Stand', (605.8, 2453.2, 0), id='drip_stand'); place('Drip_Bag', (605.8, 2453.2 - 22.6, 187), id='drip_bag')
+    place('Ward_Bed', (740, 2604, 0), 88)
+    place('Ward_Ledger', (232.2, 2607.9, 111.3), 184, 'ledger', rot=[30, 184, 0]); place('Ward_Torch', (169.71, 2354.37, 106.51), 183.41, 'torch', rot=[-19.6, -176.59, 0])
     for i, (x, y, a) in enumerate(((330, 2460, 24), (210, 2520, -50), (302, 2438, 71), (690, 2440, 12), (72, 2470, 130), (455, 2620, -20), (20, 2560, 85), (820, 2520, 40), (980, 2440, -60), (236, 2492, 10))): place('Ward_Sheet%d' % (i % 3 + 1), (x, y, 0), a)
-    for x, a in ((232, 3), (284, -2)): place('Ward_Chair', (x, 2366, 0), a)
-    place('Ward_Vending', (-40, Y0 + 1, 0), id='vending'); place('Ward_Extinguisher', (336, Y1 - 8, 60), -90); place('Ward_Oxygen', (668, 2362, 0), 80); place('Ward_Radiator', (984, Y0, 0)); place('Ward_Hamper', (1044, 2616, 0), 8); place('Ward_Slipper', (470, 2470, 0), 200); place('Ward_Slipper', (522, 2431, 0), 80)
-    place('Ward_CallLamp', (-40, Y0, 226), id='call_lamp'); [place('Ward_CallDead', (x, Y0 if y == 0 else Y1, 233), 0 if y == 0 else 180) for x, y in ((140, 0), (425, 0), (810, 0), (250, 1), (485, 1), (950, 1))]
+    for x, a in ((286, 3), (338, -2)): place('Ward_Chair', (x, 2366, 0), a)
+    place('Ward_Vending', (-206, Y0 + 1, 0), id='vending'); place('Ward_Extinguisher', (336, Y1 - 8, 60), -90); place('Ward_Oxygen', (668, 2362, 0), 80); place('Ward_Radiator', (984, Y0, 0)); place('Ward_Hamper', (1044, 2616, 0), 8); place('Ward_Slipper', (470, 2470, 0), 200); place('Ward_Slipper', (522, 2431, 0), 80)
+    place('Ward_CallLamp', (203, Y0, 206), id='call_lamp'); [place('Ward_CallDead', (x, Y0 if y == 0 else Y1, 233), 0 if y == 0 else 180) for x, y in ((425, 0), (810, 0), (250, 1), (485, 1), (950, 1))]
     place('Ward_Way', (905, 2500, 238)); place('Ward_Evac', (560, Y0, 122), id='evac'); place('Ward_Quiet', (372, Y1, 150), 180)
     # behind the doors
-    place('Ward_BedB', (443, 2190, 0), 4); place('Ward_Locker', (400, 2112, 0), 0); place('Ward_Lantern', (404, 2116, 84.6), 30, 'lantern'); place('Ward_BedB', (142, 2195, 0), 0); place('Ward_Bed', (170, 2800, 0), 180); place('Ward_Rail', (58, 2230, 214), 0); place('Ward_Rail', (240, 2740, 214), 12); place('Ward_Chair', (560, 2770, 0), 150)
+    place('Ward_BedB', (443, 2190, 0), 4); place('Ward_Locker', (400, 2112, 0), 0); place('Ward_Lantern', (404, 2116, 84.6), 30, 'lantern'); place('Ward_Bed', (170, 2800, 0), 180); place('Ward_Rail', (240, 2740, 214), 12); place('Ward_Chair', (560, 2770, 0), 150)
 
 ACTED = set()
 G = lambda at, cd, radius, color, haze=.4, shadow=False, **k: {'at': at, 'cd': cd, 'radius': radius, 'color': color, 'haze': haze, 'shadow': shadow, **k}
 FIRE, COLD = [1, .58, .25], [.46, .62, 1]
-GAME_LIGHTS = [G([431, 2378, 118], 9, 900, FIRE, 1.0, True), G([404, 2150, 128], 20, 900, [1, .60, .27], 1.2, True), G([-40, 2352, 222], 9, 1100, [1, .07, .04], .9, True), G([250, 2900, 226], 60, 1100, COLD, 1.2, True, to=[235, 2540, 10], cone=34), G([-240, 2500, 180], 26, 1300, COLD, 1.2, True, to=[420, 2500, 40], cone=48),
-    G([1060, 2540, 262], 20, 900, COLD, 1.2, True, to=[620, 2480, 40], cone=48), G([166.5, 2371.31, 112], 45, 2600, [1, .95, .85], 3, False, to=[145.57, 2072.04, 37.2], cone=15),
+GAME_LIGHTS = [G([431, 2378, 118], 7, 900, FIRE, 1.0, True, flicker=.22, phase=1), G([404, 2150, 128], 20, 900, [1, .60, .27], 1.2, True), G([172, 2392, 226], 3.4, 1300, [1, .07, .04], 1.3, True, flicker=.12, phase=3), G([-70, 2430, 214], 6, 1100, [1, .09, .05], .2), G([140, 2360, 10], 1.2, 260, [1, .6, .3], 0), G([250, 2900, 226], 60, 1100, COLD, 1.2, True, to=[235, 2540, 10], cone=34), G([-240, 2500, 180], 26, 1300, COLD, 1.2, True, to=[420, 2500, 40], cone=48),
+    G([1060, 2540, 262], 20, 900, COLD, 1.2, True, to=[620, 2480, 40], cone=48, flicker=.12, phase=5, stutter=11), G([179.4, 2352.58, 112], 14, 2600, [1, .95, .85], 3, False, to=[-85.48, 2211.74, 59.1], cone=15),
     G([470, 2470, 205], 1.6, 330, [1, .66, .38], 0), G([190, 2500, 200], 1.2, 330, [.70, .76, 1], 0), G([690, 2480, 205], .9, 300, [.62, .72, 1], 0), G([450, 2690, 150], .12, 160, [.3, 1, .5], 0)]
 STAGE = {'fill': [-30, 10, .10]}
 
@@ -328,8 +333,8 @@ def people():
 def outside(): w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.008, .014, .030, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 1.0; lamp((-30, 2500, 250), 5, (.45, .6, 1), 60)
 def lamps():
     for l in GAME_LIGHTS: lamp(l['at'], l['cd'] * 2.4, l['color'], 8, **({'to': l['to'], 'cone': 2 * l['cone']} if 'to' in l else {}))
-SHOTS = {'cam0': ((-130, 2508, 152), (420, 2504, 176), 55, .6), 'cam1': ((206, 2530, 146), (470, 2486, 132), 56, .6), 'cam2': ((40, 2466, 146), (330, 2536, 146), 58, .6), 'cam3': ((880, 2446, 162), (330, 2520, 140), 52, .6),
-         'near_tea': ((350, 2420, 128), (406, 2368, 98), 52, .4), 'near_chair': ((420, 2510, 118), (512, 2562, 66), 58, .8), 'near_bed': ((648, 2540, 118), (740, 2606, 66), 60, 1.0), 'near_vend': ((-20, 2470, 140), (-45, 2380, 100), 62, .8), 'near_machine': ((440, 2650, 132), (486, 2700, 100), 62, 1.4), 'near_ledger': ((262, 2612, 158), (229, 2612, 112), 52, .8),
+SHOTS = {'cam0': ((-236, 2516, 150), (420, 2478, 184), 56, .6), 'cam1': ((206, 2530, 146), (470, 2486, 164), 56, .6), 'cam2': ((-63, 2467, 146), (336, 2488, 176), 62, .6), 'cam3': ((880, 2446, 162), (330, 2520, 154), 52, .6),
+         'near_tea': ((350, 2420, 128), (406, 2368, 98), 52, .4), 'near_chair': ((420, 2510, 118), (512, 2562, 66), 58, .8), 'near_bed': ((648, 2540, 118), (740, 2606, 66), 60, 1.0), 'near_vend': ((-170, 2470, 140), (-211, 2380, 100), 62, .8), 'near_machine': ((440, 2650, 132), (486, 2700, 100), 62, 1.4), 'near_ledger': ((262, 2612, 158), (229, 2612, 112), 52, .8),
          'end': ((180, 2560, 150), (-262, 2480, 130), 62, .8), 'doors': ((820, 2480, 150), (1094, 2510, 130), 58, .9), 'room2': ((440, 2370, 150), (430, 2100, 100), 70, .5), 'ceil': ((60, 2500, 120), (420, 2480, 290), 66, 1.0)}
 if __name__ == '__main__' and sys.argv[1:2] == ['look']:
     bpy.ops.wm.read_factory_settings(use_empty=True); build()

@@ -116,7 +116,7 @@ def chair():
 
 def names():
     """The papers with names. Zero is the middle of the paper, it is read from behind (looking towards +x)."""
-    for i in range(12):
+    for i in range(24):
         m = Model('Hall_Name%d' % (i + 1)); r = random.Random(i); c = r.uniform(-.5, .8); w, h = 9.5, 4.8; k = 6; u0, v0, u1, v1 = SPOT['name%d' % i]
         g = lambda u, v: (-.35 - c * abs(2 * u - 1) ** 2 * (1 - v), -w + 2 * w * u, -h + 2 * h * v)
         V = [g(a / k, b) for a in range(k + 1) for b in (0, 1)]; m.add(V, [[2 * a, 2 * a + 2, 2 * a + 3, 2 * a + 1] for a in range(k)], 'Hall', uv=[[(u0 + (u1 - u0) * p / k, v0 + (v1 - v0) * q) for p, q in ((a, 0), (a + 1, 0), (a + 1, 1), (a, 1))] for a in range(k)], smooth=True)
@@ -330,7 +330,7 @@ def build():
         for (y, what) in zip(SEATS, ORDER[x]):
             c, h = what.split(':'); yaw = round(r.uniform(-7, 7), 1); p = (x + r.uniform(-3, 3), y + r.uniform(-2, 2), 0); head, pap, _ = COATS[c]
             at = lambda q: tuple(a + b for a, b in zip(p, turned(q, yaw))); k += 1
-            place('Hall_Chair', p, yaw); place('Hall_' + c, p, yaw, 'coat%d' % k); place('Hall_Name%d' % (k * 5 % 12 + 1), at(pap), yaw)
+            place('Hall_Chair', p, yaw); place('Hall_' + c, p, yaw, 'coat%d' % k); place('Hall_Name%d' % (k * 5 % 24 + 1), at(pap), yaw)
             if h: place('Hall_' + h, at(head), yaw + r.uniform(-14, 14), 'hat%d' % k)
     for i, (x, y) in enumerate(((700, -182), (700, -122), (700, 122), (700, 182), (480, 112), (480, -112), (480, -182))): place('Hall_Chair', (x, y, 0)); place('Hall_Name%d' % (4 if (x, y) == (480, -112) else (3, 5, 6, 7, 8, 9, 10)[i]), (x - 26.4, y, 77))
     place('Hall_Chair', (950, 0, 0), 180)

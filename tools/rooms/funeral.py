@@ -9,7 +9,7 @@ from intro_props import beam, tray, case
 X0, X1, W, EAVE, RIDGE, PITCH = -638, 652, 330, 422, 646, 33.7
 WIN, SILL, HEAD, HALF = (-420, -190, 40, 270), 104, 358, 39
 FLOOR, DADO, DARK, PEW, OAK, IRON, BRASS, LIME = (.40, .33, .27), (.17, .115, .08), (.13, .085, .06), (.24, .145, .09), (.78, .56, .34), (.030, .030, .033), (1.0, .74, .36), (.66, .64, .60)
-GLOW.update({'SnowLight': ((.55, .70, 1.0), .055), 'Flame': ((1.0, .55, .20), 26.0), 'Coals': ((1.0, .20, .025), 2.2)})
+GLOW.update({'SnowLight': ((.55, .70, 1.0), .018), 'Flame': ((1.0, .55, .20), 26.0), 'Coals': ((1.0, .20, .025), .7)})
 
 def frame(pos=(0, 0, 0), rot=(0, 0, 0)):
     """The game's own turn (pitch, yaw, roll), so that a rot from the scene can be used here as it is."""
@@ -347,7 +347,7 @@ def rope():
     m = Model('Church_Rope'); H = (.50, .41, .27)
     for k in range(3): m.tube([(.78 * math.cos(2 * math.pi * k / 3 + z * .55), .78 * math.sin(2 * math.pi * k / 3 + z * .55), -z) for z in np.arange(0, 424, 3.0)], .82, 'Wool', H, seg=5)
     r = np.random.default_rng(3)
-    for i in range(11): z = -318 - 6.4 * i; c = (.36, .022, .022) if i % 4 < 2 else (.72, .69, .62); m.lathe([[2.1, z - 6.6], [2.9, z - 5.4], [3.1, z - 3.2], [2.9, z - 1], [2.1, z]], 'Wool', c, seg=14, cap=False)
+    for i in range(11): z = -318 - 6.4 * i; c = (.30, .26, .19); m.lathe([[2.1, z - 6.6], [2.9, z - 5.4], [3.1, z - 3.2], [2.9, z - 1], [2.1, z]], 'Wool', c, seg=14, cap=False)
     m.ball((0, 0, -424), (2.9, 2.9, 3.4), 'Wool', H, seg=12, rings=8); [m.tube([(math.cos(a) * .9, math.sin(a) * .9, -426), (math.cos(a) * 1.7, math.sin(a) * 1.7, -431), (math.cos(a) * r.uniform(1, 2.6), math.sin(a) * r.uniform(1, 2.6), -436)], [.4, .3, .15], 'Wool', H, seg=4) for a in np.linspace(0, 6.28, 10)[:-1]]
     c = Model('Church_RopeGuide'); c.box((-13, -13, 0), (13, 13, 3), 'Pine', DARK, .8); return m
 def lamps_dead():
