@@ -118,8 +118,8 @@ def pillow(m, at, yaw, seed, w=62, d=38, h=13, tint=(.72, .73, .70)):
             z = h * .5 + s * h * .5 * e - (dent if s > 0 else 0) * e + .6 * e * math.sin(7 * a + 3 * b + ph[0]) + .5 * (1 - e) * math.sin(9 * a + ph[1]) + .5 * e * math.sin(11 * b - 5 * a + ph[2]); return (a * w / 2 * k, b * d / 2 * k * s, max(.2, z) if s < 0 else z)
         m.sheet(f, 26, 18, 'Wool', tint, size=(w, d))
     m.at()
-def bed(name='Ward_Bed', made=False, seed=1):
-    """A steel bed on wheels, left in a hurry. 92 wide, 196 long along y, its head at +y."""
+def bed(name='Ward_Bed', made=False, seed=1, thrown=True):
+    """A steel bed on wheels, left in a hurry. 92 wide, 196 long along y, its head at +y. thrown: with its blanket and its side rail."""
     m = Model(name); g = (.70, .72, .70); ph = np.random.default_rng(seed).uniform(0, 6.28, 12)
     for x in (-42, 42):
         m.tube([(x, -97, 42), (x, 97, 42)], 2.2, 'Enamel', g, seg=8)
@@ -134,11 +134,12 @@ def bed(name='Ward_Bed', made=False, seed=1):
         x, y = lin(-47, 47, u), lin(-93, 92, v); e = max(0, abs(x) - 41); return (math.copysign(min(abs(x), 41 + 2.6 * min(1, e / 3)), x), y, 61.2 + .5 * math.sin(.09 * y + .1 * x + ph[0]) + .7 * abs(math.sin(.05 * x + .12 * y + ph[1])) ** 2 - (e * (1.7 + .8 * math.sin(.08 * y + ph[2])) if e > 0 else 0))
     m.sheet(under, 40, 60, 'Wool', (.66, .68, .65), size=(94, 185))
     pillow(m, (3, 72, 61.5), 6 + 4 * math.sin(seed), seed)
+    if not thrown: return m
     def cover(u, v):          # a blanket thrown back over the foot end; it hangs down on the side of -x
         x = lin(-74, 44, u); q = v; y = lin(-90, 22 + 14 * math.sin(3 * u + ph[3]), q); e = max(0, -x - 43); ridge = 9 * math.exp(-((q - .86 - .06 * math.sin(4 * u + ph[4])) / .10) ** 2) + 5 * math.exp(-((q - .62 - .12 * math.sin(3 * u)) / .07) ** 2)
         z = 63 + ridge * (1 - .4 * abs(2 * u - 1)) + 1.7 * math.sin(.11 * x + .07 * y + ph[5]) + 1.1 * math.sin(.05 * x - .19 * y + ph[6]) + 1.6 * abs(math.sin(.045 * x + .06 * y + ph[7])) ** 3
         if e > 0: return (-44.5 - 2.2 * math.sin(.10 * y + ph[8]) * min(1, e / 12) - 1.8 * min(1, e / 4), y + .08 * e * math.sin(ph[9]), z - e)
-        return (x, y, max(62.3, z))
+        return (x, y, max(63.3, z))
     m.sheet(cover, 60, 64, 'Wool', ((.20, .30, .31), (.28, .20, .13))[seed % 2], size=(118, 112)); m.sheet(lambda u, v: tuple(np.array(cover(u, .97 + .03 * v)) + np.array([0, 1.5 * v, .4 - 1.5 * v])), 60, 2, 'Wool', (.62, .62, .56), size=(118, 5))
     for s in (1,):            # a side rail, let down
         [m.tube([(s * 47, -40, z), (s * 47, 46, z)], .9, 'Chrome', seg=8) for z in (20, 30, 40)]; [m.tube([(s * 47, y, 18), (s * 47, y, 44)], .9, 'Chrome', seg=8) for y in (-40, 3, 46)]
@@ -148,8 +149,8 @@ def heap():
     m = Model('Ward_Linen'); r = np.random.default_rng(12); ph = r.uniform(0, 6.28, 14)
     def f(u, v):
         a = 6.2832 * u; q = v; edge = 1 + .22 * math.sin(2 * a + ph[0]) + .14 * math.sin(5 * a + ph[1]) + .06 * math.sin(11 * a + ph[2]); R_ = 34 * q * edge; x, y = R_ * math.cos(a) * 1.15, R_ * math.sin(a) * .8
-        ridge = abs(math.sin(.16 * x + .11 * y + ph[3] + 1.2 * math.sin(.09 * y + ph[4]))) ** .6 * 5 + abs(math.sin(.21 * y - .13 * x + ph[5] + math.sin(.12 * x + ph[6]))) ** .7 * 4 + 1.2 * math.sin(.5 * x + .3 * y + ph[7])
-        return (x, y, .5 + max(0, (1 - q ** 1.8)) * (4 + ridge) * min(1, 6 * (1 - q)) + .5 * (1 + math.sin(9 * a + ph[8])) * q)
+        ridge = 6 * (1 - abs(math.sin(.10 * x + .07 * y + ph[3] + 1.5 * math.sin(.06 * y + ph[4])))) ** 2 + 4.6 * (1 - abs(math.sin(.13 * y - .07 * x + ph[5] + 1.4 * math.sin(.07 * x + ph[6])))) ** 2.4 + 2.2 * (1 - abs(math.sin(.24 * x + .17 * y + 2 * math.sin(.05 * x) + ph[7]))) ** 2
+        return (x, y, .5 + max(0, (1 - q ** 1.8)) * (1.6 + ridge) * min(1, 6 * (1 - q)) + 1.1 * max(0, math.sin(7 * a + ph[8])) ** 2 * q)
     m.sheet(f, 96, 40, 'Wool', (.62, .64, .60), size=(120, 40)); return m
 
 # ---------------------------------------------------------------- things on wheels
@@ -190,13 +191,14 @@ def tea():
     for i in range(9): t = i * .698; m.tube([(2.6 * math.cos(t), 2.6 * math.sin(t), 8.2), (3.0 * math.cos(t), 3.0 * math.sin(t), 9.8), (2.5 * math.cos(t + .2), 2.5 * math.sin(t + .2), 11.6)], [.55, .5, .04], 'Blue' if i % 3 else 'Flame', seg=6)
     m = Model('Ward_Pot'); m.lathe([[7.6, 0], [8.4, .7], [8.6, 2], [8.5, 9.6], [8.9, 10], [8.7, 10.3], [8.2, 9.8], [8.2, 1.4], [.1, 1.2]], 'Steel', (.72, .73, .73), seg=32, cap=False); m.lathe([[8.2, 7.6], [.1, 7.6]], 'Plain', (.03, .016, .008), seg=32, cap=False); m.tube([(8.4, 0, 8.4), (13, 0, 9.4), (23, 0, 10)], [.7, .8, 1.0], 'Plain', RUB, seg=8)
     m = Model('Ward_Cup'); m.lathe([[2.4, 0], [2.6, .3], [3.6, 8.2], [3.8, 8.5], [3.6, 8.7], [3.35, 8.2], [2.4, .8], [.1, .7]], 'Plain', (.80, .78, .70), seg=24, cap=False); m.lathe([[3.1, 6], [.1, 6]], 'Plain', (.05, .022, .008), seg=20, cap=False)
-def stand_():
+def stand_(name='Ward_Stand', pump=True):
     """A drip stand; zero on the floor. Its cross bar lies along y at 188."""
-    m = Model('Ward_Stand')
+    m = Model(name)
     for i in range(5): t = i * 1.2566 + .3; c, s = math.cos(t), math.sin(t); m.tube([(2 * c, 2 * s, 14), (12 * c, 12 * s, 12), (27 * c, 27 * s, 10.5)], [1.5, 1.4, 1.1], 'Steel', seg=8); castor(m, 27 * c - math.cos(t * 3), 27 * s, 3.2, 10, t * 3)
     m.lathe([[3, 11], [3.2, 12], [3.2, 17], [1.8, 19], [1.7, 104], [2.3, 104.5], [2.3, 110], [1.2, 111], [1.1, 187], [.8, 189]], 'Chrome', seg=14); m.at((2, 0, 107), (0, 90, 0)); m.lathe([[1.2, 0], [1.1, 3], [2, 3.6], [2, 5], [1.4, 5.4]], 'Plain', RUB, seg=10); m.at()
     m.tube([(0, -21, 187), (0, 0, 187.6), (0, 21, 187)], .7, 'Chrome', seg=8)
     for s in (-1, 1): m.tube(curve([(0, s * 21, 187), (0, s * 23, 187.6), (0, s * 23.4, 190), (0, s * 22, 191)], 3), .6, 'Chrome', seg=7)
+    if not pump: return m
     m.box((1.4, -8, 120), (15, 8, 146), 'Plain', (.62, .63, .58), 1.6, seg=3); m.box((14.8, -6, 132), (15.4, 6, 142), 'Plain', (.02, .03, .03), .2); [m.ball((15.2, -4.5 + 4.5 * i, 126), (.7, 1.3, 1.3), 'Plain', ((.45, .06, .04), (.55, .50, .10), (.12, .30, .16))[i], seg=10, rings=6) for i in range(3)]; m.box((-2.6, -3, 126), (2, 3, 140), 'Steel', bevel=.5)      # the pump, dark
     return m
 def machine():
@@ -286,8 +288,8 @@ def build():
     # ---- where everything stands
     for n in ('Shell', 'Ceiling', 'End'): place('Ward_' + n)
     place('Ward_Doors', (1094, 2500, 0)); place('Ward_RailShort', (560, Y0, 92)); place('Ward_RailLong', (-20, Y1, 92), 180)
-    # open leaves hang at the edge nearer the camera and stand into the rooms, the closed ones fill their frames
-    for (x, w), y, yaw, n, i in ((SOUTH[0], Y0 - 8, -70, 'Open', 1), (SOUTH[1], Y0 - 8, -62, 'Open', 2), (NORTH[0], Y1 + 8, 64, 'Open', 3)): place('Ward_Door' + n, (x + w / 2 - 4, y, 0), {1: 180 + 70, 2: 180 + 62, 3: 180 - 64}[i], 'door%d' % i)
+    # open leaves hang at the far edge and stand into the rooms, out of the way of whoever looks through (the intro does), the closed ones fill their frames
+    for (x, w), y, yaw, n, i in ((SOUTH[0], Y0 - 8, -70, 'Open', 1), (SOUTH[1], Y0 - 8, -62, 'Open', 2), (NORTH[0], Y1 + 8, 64, 'Open', 3)): place('Ward_Door' + n, (x + w / 2 - 4, y, 0), {1: -70, 2: -62, 3: 64}[i], 'door%d' % i)
     place('Ward_DoorShut', (810 + 48, Y0 - 5, 0), 180, 'door4'); place('Ward_DoorStaff', (950 - 48, Y1 + 5, 0), 0, 'door5')
     place('Ward_Trolley', (404.9, 2370, 0), 230); place('Ward_Burner', (416.4, 2368.2, 90.6), 140, 'burner'); place('Ward_Pot', (416.4, 2368.2, 103.4), 60, 'pot'); [place('Ward_Cup', (x, y, 90.8), 40 * i, 'cup%d' % (i + 1)) for i, (x, y) in enumerate(((393.1, 2374.7), (386.2, 2380.5), (379.3, 2386.3), (387.4, 2367.8), (380.5, 2373.6)))]
     place('Ward_Wheelchair', (520, 2560, 0), 160, 'wheelchair'); place('Blanket', (520, 2560, 0), 160, 'blanket'); place('Ward_Machine', (500, 2700, 0), id='machine'); place('Ward_Stand', (600.3, 2488.6, 0), id='drip_stand'); place('Drip_Bag', (600.3, 2488.6 - 22.6, 187), id='drip_bag')
@@ -299,7 +301,7 @@ def build():
     place('Ward_CallLamp', (-40, Y0, 226), id='call_lamp'); [place('Ward_CallDead', (x, Y0 if y == 0 else Y1, 233), 0 if y == 0 else 180) for x, y in ((140, 0), (425, 0), (810, 0), (250, 1), (485, 1), (950, 1))]
     place('Ward_Way', (905, 2500, 238)); place('Ward_Evac', (560, Y0, 122), id='evac'); place('Ward_Quiet', (372, Y1, 150), 180)
     # behind the doors
-    place('Ward_BedB', (448, 2190, 0), 4); place('Ward_Locker', (400, 2112, 0), 0); place('Ward_Lantern', (404, 2116, 84.6), 30, 'lantern'); place('Ward_BedB', (205, 2195, 0), 0); place('Ward_Bed', (170, 2800, 0), 180); place('Ward_Rail', (120, 2230, 214), 0); place('Ward_Rail', (240, 2740, 214), 12); place('Ward_Chair', (560, 2770, 0), 150)
+    place('Ward_BedB', (443, 2190, 0), 4); place('Ward_Locker', (400, 2112, 0), 0); place('Ward_Lantern', (404, 2116, 84.6), 30, 'lantern'); place('Ward_BedB', (142, 2195, 0), 0); place('Ward_Bed', (170, 2800, 0), 180); place('Ward_Rail', (58, 2230, 214), 0); place('Ward_Rail', (240, 2740, 214), 12); place('Ward_Chair', (560, 2770, 0), 150)
 
 ACTED = set()
 G = lambda at, cd, radius, color, haze=.4, shadow=False, **k: {'at': at, 'cd': cd, 'radius': radius, 'color': color, 'haze': haze, 'shadow': shadow, **k}
