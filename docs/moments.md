@@ -109,6 +109,10 @@ The nine `g_<id>` meetings share one intro and one outcome (`GuestIntro`, `Guest
 - Who it happens to is `Screen.Lead`, not the name in the text: the player is called You.
 - `Stays`: whoever dies in the car stays in their seat, folded over below the window. Of a child there is only the empty place.
 - **Blood** is only in `Caught`, once, about half a second of it, never a child. The smear on the handle in `force` is not shown either when the helper is a child.
+- `Caught`: both kneel or lean at the road's edge (`lean_out`, `pulled_in`), one hand in the other's; `Strike` is when the edge is as high as the chest that hangs over it. Drops and the red on the deck are gone at the cut to the faces.
+- `bClaws` (a slow car that jumps): the front lands, the tail slides off the rising edge, the back wheels hang against the road (`Drops`), and climb out (`Climbs`). `Roll` makes the gap wide enough for the tail; it is static, because the timeline asks for it long after the scene has been put together.
+- `Slides`: the blow against the rail, seen from outside, before the car at rest (`Beside`).
+- When each line is said: `data/talk.json`, `x_narrows/...`. After a change of cuts, update `tools/check/scene_lengths.json`. More words than scene: everything stands still at the last picture (`Finish`).
 - The handle breaks loose in the same way for a friend, a stranger and one over: nothing in the picture tells them apart beforehand.
 - Outcomes of one answer are told apart by words of `see`, as everywhere: change those words and the scene must change too.
 

@@ -10160,7 +10160,7 @@
                   "actorChild": false
                 },
                 "text": [
-                  "@you {actor}, the deck! It's coming back up! Get off the edge!",
+                  "@you {actor}, the deck! Get off the edge!",
                   "@you I've got your hand. I've still got your hand."
                 ]
               }

@@ -421,7 +421,7 @@ struct FWRBridge
 	void Falls(FMoPlayer* Has, bool bSlow);
 	float Short(float X0, TArray<FVector2D> Speeds, float V, float Before, float After);
 	void Crosses(FMoPlayer* Has, const FString& Who, const FString& Text);
-	void Asks(const FString& Who);
+	void Asks(const FString& Who, float Lasts = 3.6f);
 	void Halfway(FMoPlayer* Has, const FString& Who, bool bShort, bool bAlone);
 	void Jumps(const FString& ChoiceId, const FString& Text, FMoPlayer* Friend, bool bShort);
 	void Behind(const FString& Text);
@@ -635,9 +635,9 @@ void FWRBridge::Falls(FMoPlayer* Has, bool bSlow)
 // ------------------------------------------------------------------ the car gets over, and somebody does not
 
 /** In the car, before anything else: whoever has been told to get out looks from one to the other. Nobody looks back. */
-void FWRBridge::Asks(const FString& Who)
+void FWRBridge::Asks(const FString& Who, float Lasts)
 {
-	Begin = 3.6f; TurnEnd += Begin;
+	Begin = Lasts; TurnEnd += Begin;
 	if (Party.Num()) { Rides(Party[0], Party.Num() + 1, 1.e6f); } // the seat in front is theirs for this: it is their face we have to see
 	Rides(Who, 1, Begin, TEXT("ride_ask"));
 	Faces(0.f);
@@ -649,7 +649,7 @@ void FWRBridge::Crosses(FMoPlayer* Has, const FString& Who, const FString& Text)
 	const bool bRuns = Text.Contains(TEXT("hold of a sleeve")), bKeeps = Text.Contains(TEXT("lose sight of the hut")), bWaves = Text.Contains(TEXT("raises a hand"));
 	if (!Has) { return; }
 	Pull = 0.16f; Fastest = 5.f; TurnEnd = 4.8f; First = 24.f;
-	if (bKeeps) { Asks(Who); }
+	if (bKeeps) { Asks(Who, 6.8f); } // there is time to say something, and nobody does
 	const float V = bRuns || bWaves ? 420.f : 280.f, Under0 = TurnEnd + 1.1f;
 	TArray<FVector2D> Speeds = Sets(V);
 	Drive(Ready(), Speeds, 24.f);

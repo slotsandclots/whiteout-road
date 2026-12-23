@@ -37,6 +37,18 @@
   "n_tooth/wait": [["Say that again", 1, 0.8], ["It's in my ear", 1, 0.3]],
   "n_buried/still": [["It's getting light", 1, 0.3]],
   "n_trees/look": [["I'm hit", 1, 0.7]],
-  "n_wolves/shot": [["Is it dead", 1, 0.2]]
+  "n_wolves/shot": [["Is it dead", 1, 0.2]],
+  "x_narrows/thank": [["You can come now", 3, 0.3], ["It's pulling", 3, 0.1], ["I can't hold it", 3, 0.2], ["It's all right. Hold on", 7, 0.6], ["She hasn't got the speed", 7, 0.5]],
+  "x_narrows/together": [["Car's across", 2, 3.6], ["Jump! I've got", 4, 0.6], ["the edge! Get back", 5, 1.6], ["the deck! Get off", 5, 1.6], ["My arm", 5, 1.1], ["Stop the car", 5, 0.4], ["just the glove", 6, 0.9], ["I can't see them any more", 7, 2], ["still got your hand", 7, 1.2]],
+  "x_narrows/leap": [["We touched it", 8, 0.3], ["She hasn't got the speed", 8, 0.3], ["The back's not on", 8, 0.3], ["Are we over", 7, 0.4], ["We hit the rail", 8, 0.3], ["my other hand", 8, 0.6], ["I hit the roof", 9, 0.6]],
+  "x_narrows/jam": [["driving off again", 3, 0.6], ["No, you don't", 4, 0.2], ["They've pulled it out", 5, 0.5], ["It's going up!", 5, 0.5], ["That's the other side", 7, 0.5], ["We touched it", 8, 0.3], ["She hasn't got the speed", 8, 0.3], ["We're over. ", 8, 0.4], ["my other hand", 8, 0.6]],
+  "x_narrows/offer": [["Halfway", 2, 1], ["I can't hold it", 3, 0.2], ["iced up", 3, 0.1], ["Let go! Run", 2, 2.5], ["got your sleeve", 5, 0.3], ["We're not going to", 7, 0.5], ["Hold on. Everybody", 7, 0.5]],
+  "x_narrows/order": [["You could say something", 0, 3.6], ["I've got it! It's down", 3, 0.3], ["never done this", 0, 3.7], ["You're halfway", 4, 0.1], ["Keep hold of it", 3, 0.6], ["It's slipping", 5, 0.3], ["They're letting go", 5, 0.1], ["hold it!", 5, 0.1], ["There's no road", 6, 0.4], ["We're over. ", 8, 0.5]],
+  "x_narrows/stay": [["They'll stop", 3, 0.4], ["What are you doing", 5, 0.2], ["Come on! Jump", 4, 0.6], ["It's too high", 5, 0.4], ["They're not stopping", 5, 0.6], ["Shut up and jump", 6, 0.2], ["I wasn't going to sit", 8, 0.8], ["You're hurt", 10, 0.6]],
+  "x_narrows/jump": [["touched. No", 8, 0.3], ["She hasn't got the speed", 8, 0.3], ["The back's not on", 8, 0.3], ["Are we over", 7, 0.4], ["We hit the rail", 8, 0.3], ["my other hand", 8, 0.6], ["I hit the roof", 9, 0.6]],
+  "x_narrows_hold/offer": [["Halfway", 2, 1], ["I can't hold it", 3, 0.2], ["iced up", 3, 0.1], ["Let go! Run", 2, 2.5], ["got your sleeve", 5, 0.3], ["We're not going to", 7, 0.5], ["Hold on. Everybody", 7, 0.5]],
+  "x_narrows_hold/order": [["You could say something", 0, 3.6], ["I've got it! It's down", 3, 0.3], ["never done this", 0, 3.7], ["You're halfway", 4, 0.1], ["Keep hold of it", 3, 0.6], ["It's slipping", 5, 0.3], ["They're letting go", 5, 0.1], ["hold it!", 5, 0.1], ["There's no road", 6, 0.4], ["We're over. ", 8, 0.5]],
+  "x_narrows_hold/stay": [["They'll stop", 3, 0.4], ["What are you doing", 5, 0.2], ["Come on! Jump", 4, 0.6], ["It's too high", 5, 0.4], ["They're not stopping", 5, 0.6], ["Shut up and jump", 6, 0.2], ["I wasn't going to sit", 8, 0.8], ["You're hurt", 10, 0.6]],
+  "x_narrows_hold/jump": [["touched. No", 8, 0.3], ["She hasn't got the speed", 8, 0.3], ["The back's not on", 8, 0.3], ["Are we over", 7, 0.4], ["We hit the rail", 8, 0.3], ["my other hand", 8, 0.6], ["I hit the roof", 9, 0.6]]
  }
 }
