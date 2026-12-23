@@ -109,5 +109,29 @@ def clipboard(p):
     top = h / 2 + 1.9; low = min(v.co.y for v in o.data.vertices if v.co.z > (h / 2 - 5) / 100) * 100; y = min(-.5, low - .15)
     box(bm, (-5.2, y - .12, top - 3.4), (5.2, y, top - .4), 1); box(bm, (-5.2, y, top - .5), (5.2, 0, top - .4), 1); box(bm, (-1.7, y - .3, top - .5), (1.7, y - .12, top + 1.1), 1); M = Matrix.Translation(Vector((0, y - .25, top - 1.5)) / 100) @ Matrix.Rotation(math.pi / 2, 4, 'Y'); r = bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=.0045, radius2=.0045, depth=.098, matrix=M); [setattr(f, 'material_index', 1) for v in r['verts'] for f in v.link_faces]
     b = finish(bm, p['id'] + '_board', [material('HardBoard', **PLAIN['HardBoard']), material('ClipSteel', **PLAIN['ClipSteel'])], False); [x.select_set(False) for x in bpy.context.selected_objects]; b.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); return o
-KINDS = {'paper': paper, 'sign': sign, 'board': board, 'decal': decal, 'frame': frame, 'clipboard': clipboard}
+def cloth(p):
+    """A bed sheet tied at its corners: it sags between them and folds run in from each knot. Lies or hangs on y = 0, open to both sides."""
+    w, h = p['real']; nx, ny = 26, 16; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); seed = zlib.crc32(p['id'].encode()) % 997; V = []
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            u, v = i / nx, j / ny; x, z = (u - .5) * w, (v - .5) * h; z -= 16 * 4 * u * (1 - u) * (.35 + .65 * v); x += math.copysign(9, .5 - u) * 4 * v * (1 - v) * abs(2 * u - 1); y = 0
+            for cu, cv in ((0, 1), (1, 1), (0, 0), (1, 0)): dx, dz = (u - cu) * w, (v - cv) * h; r = math.hypot(dx, dz); y += 5 * math.sin(math.atan2(dz, dx) * 9) * math.exp(-r / 85) * min(1, r / 25)
+            y += 7 * noise.noise(Vector((x * .012, z * .02, seed))); V.append(Vector((x, y, z)) / 100)
+    deep = max(q.y for q in V); V = [bm.verts.new(q - Vector((0, deep, 0))) for q in V]; n = nx + 1
+    for j in range(ny):
+        for i in range(nx):
+            a = j * n + i; f = bm.faces.new((V[a], V[a + 1], V[a + n + 1], V[a + n])); [setattr(l[uv], 'uv', ((i + s) / nx, (j + t) / ny)) for l, (s, t) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1)))]
+    return finish(bm, p['id'], [material(p['id'], alpha=True, back=(.55, .54, .50))])
+def trailpost(p):
+    """A square post of old wood with a pointed top, carved on the front. The page lies on its side, because the wood grain runs along x."""
+    h, w = p['real']; w /= 2; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); R = [[bm.verts.new(Vector((x * k, y * k, z)) / 100) for x, y in ((-w, -w), (w, -w), (w, w), (-w, w))] for z, k in ((-45, 1), (0, 1), (h - 2, .985), (h, .93), (h + 8, .06))]
+    for r, (a, b) in enumerate(zip(R, R[1:])):
+        z0, z1 = (-45, 0, h - 2, h, h + 8)[r:r + 2]
+        for i in range(4):
+            j = (i + 1) % 4; f = bm.faces.new((a[i], a[j], b[j], b[i])); f.material_index = 0 if i == 0 and r == 1 else 1
+            for l, (s, z) in zip(f.loops, ((0, z0), (1, z0), (1, z1), (0, z1))): l[uv].uv = (z / h, 1 - s) if f.material_index == 0 else (z / 60, s * w / 30 + i * .23)
+    bm.faces.new(R[-1]).material_index = 1; ring = [[bm.verts.new(Vector((x * (w + q) + 1.6 * noise.noise(Vector((x * 3, y * 5, z))), y * (w + q), z + 2.4 * noise.noise(Vector((x * 7, y * 4, z * .3))))) / 100) for x, y in ((-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0))] for q, z in ((.6, h - 1), (1.0, h + 2), (-w * .55, h + 9.5), (-w * .98, h + 11))]
+    for a, b in zip(ring, ring[1:]): [setattr(bm.faces.new((a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i])), 'material_index', 2) for i in range(8)]
+    return finish(bm, p['id'], [material(p['id']), material('wood_bare'), snow()], False)
+KINDS = {'cloth': cloth, 'trailpost': trailpost, 'paper': paper, 'sign': sign, 'board': board, 'decal': decal, 'frame': frame, 'clipboard': clipboard}
 def build(p): return KINDS[p['kind']](p)

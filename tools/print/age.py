@@ -65,13 +65,17 @@ def panel(p, ink, S):
         g1 = grain(.05, 0) * .4 + grain(.16, 900) * .32 + grain(.55, 2100) * .28; g1 = np.clip(g1 * .82 + .18 * s.noise(9 * u, 2, stretch=(12, .5)), 0, 1); g2 = grain(.025, 3300)
         base = np.array((182, 146, 98) if ply else (134, 108, 80), F) / 255; d = np.ones((H, W, 3), F) * base * (tone * (.62 + .42 * g1 + .16 * g2))[..., None]; grey = .75 if not ply else .3; d = d * (1 - grey * age) + np.mean(d, 2, keepdims=True) * np.array((.98, .97, .93), F) * grey * age
         gap = np.abs(yy - np.round(yy / bh) * bh) / mm; gap = np.where((yy < bh * .5) | (yy > H - bh * .5), 99, gap) if n > 1 else gap * 0 + 99; h = (g1 * 3 + g2 * 1.2) * u - 14 * u * np.exp(-(gap / 1.8) ** 2); d *= (1 - .75 * np.exp(-(gap / 1.6) ** 2))[..., None]
-        flake = ss(.92 - .26 * age, .99 - .25 * age, g1 * .45 + mid * .35 + low * .3); pa = a * (1 - flake) * (1 - .8 * np.exp(-(gap / 1.6) ** 2)); d = d * (1 - pa[..., None]) + col * (.86 + .14 * g1 + .06 * fine)[..., None] * pa[..., None]; h += pa * 2.2 * u; rough = .86 - pa * .22; al = np.ones_like(a)
+        flake = ss(.92 - .26 * age, .99 - .25 * age, g1 * .45 + mid * .35 + low * .3); pa = a * (1 - flake) * (1 - .8 * np.exp(-(gap / 1.6) ** 2));
+        if p.get('carved'):      # cut into the wood: old cuts are dark and catch some snow at the bottom edge
+            deep = soft(a, .7 * u); d *= (1 - .80 * deep * (.85 + .3 * g1))[..., None]; h -= deep * 12 * u; pa = pa * 0
+        else: d = d * (1 - pa[..., None]) + col * (.86 + .14 * g1 + .06 * fine)[..., None] * pa[..., None]; h += pa * 2.2 * u
+        rough = .86 - pa * .22; al = np.ones_like(a)
         for x, y in p.get('nails', []): q = np.hypot(xx / mm - x, yy / mm - y); d = over(d, (84, 44, 24), np.exp(-((q / 6) ** 2)) * .5 + .4 * np.exp(-((xx / mm - x) / 2) ** 2) * ss(0, 3, yy / mm - y) * ss(60, 5, yy / mm - y)); d = over(d, (70, 66, 62), ss(3.6, 3, q)); h += ss(3.8, 2.5, q) * 5 * u
     else:
         al = np.clip(a * 1.02, 0, 1); d = col.copy(); h = np.zeros((H, W), F); cells = p.get('sheeting', not steel)
         if cells: hx, hy = xx / mm / 3.2, yy / mm / 3.2; hh = np.cos(hx * 2 * np.pi) + 2 * np.cos(hx * np.pi) * np.cos(hy * np.pi * 1.732); d *= (1 - .035 * ss(-1.0, -1.45, hh))[..., None]      # the honeycomb of reflecting film
         sun = p.get('fade', .25) * (.5 + .7 * low); g = d.mean(2, keepdims=True); d = d + (g * .55 + .30 - d * .55) * sun[..., None] * .5
-        chip = ss(.80 - .22 * age, .86 - .22 * age, s.noise(70 * u, 6, .62) * .8 + ss(26, 0, inside) * .22 * (.6 + mid)); 
+        chip = ss(.80 - .22 * age, .86 - .22 * age, s.noise(70 * u, 6, .62) * .8 + ss(26, 0, inside) * .22 * (.6 + mid));
         for x, y in p.get('bolts', []): q = np.hypot(xx / mm - x, yy / mm - y); chip = np.maximum(chip, ss(9, 8, q + (mid - .5) * 16))
         chip = np.clip(chip, 0, 1) * (1 if steel else .75); rustc = np.dstack([.30 + .22 * mid, .13 + .11 * mid, .055 + .05 * mid]).astype(F) * (.75 + .5 * fine)[..., None]
         if not steel: rustc = np.ones((H, W, 3), F) * np.array((.50, .51, .52), F) * (.75 + .4 * mid)[..., None]; metal = chip * .85      # aluminium shows, not rust

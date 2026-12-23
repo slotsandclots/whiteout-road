@@ -38,6 +38,11 @@ HILL = '<path d="M20 66L80 66L20 42Z" fill="#161514"/><path d="M31 41l5-12 26 10
 SKID = '<path d="M40 20h20l5 13H35zM34 34h32v11H34zM37 46h6v5h-6zM57 46h6v5h-6z" fill="#161514"/><path d="M40 54q-9 7 0 14t0 14M60 54q-9 7 0 14t0 14" fill="none" stroke="#161514" stroke-width="4"/>'
 NARROW = '<path d="M36 82V62L42 54V44L36 36V18M64 82V62L58 54V44L64 36V18" fill="none" stroke="#161514" stroke-width="6"/>'
 ROAD = [
+    # stops of the railroad, on posts beside the line
+    *[board('station_' + i, 3000, 560, lines(3000, 560, [(n, 95, 370, 640)]), back='#16263c', line='#e6dcbc', px=1536, clear=150, snow=k, age=.6, cap=k > 0) for i, n, k in (('cutler', 'CUTLER', .4), ('stillwell', 'STILLWELL', .3), ('bell_pass', 'BELL PASS', .36), ('low_meadow', 'LOW MEADOW', .3), ('summerfield', 'SUMMERFIELD', 0))],
+    # Carrow, the empty city
+    town('town_carrow', 'Carrow', 'Pop. 148,300', snow=.3, h=620), street('street_alder', 'Alder St', age=.55, posts=[0]), street('street_union', 'Union Ave', age=.55, posts=[0]),
+    board('bus_stop', 450, 750, scaled(450, 750, '<div class=abs style="left:0;right:0;top:0;height:250mm;background:#e6e5df;color:#1d4a86;text-align:center;font:700 118mm/1.02 over;padding-top:8mm">BUS<br>STOP</div><div class="abs c" style="left:0;right:0;top:278mm;font:700 230mm/1 over">7</div><div class="abs c" style="left:0;right:0;top:520mm;font:600 56mm/1.3 over">Union Ave<br>Carrow Heights</div>'), back=BLUE, clear=190, posts=[0], r=20, edge=0, px=1024, age=.5, snow=.12),
     miles('road_ansel_112', [('Cold Spring', '8'), ('Pinegate', '44'), ('Port Ansel', '112')], snow=.34, shots=[(300, 40, 1.6), (322, 58, 1.6), (150, 160, 1.6)]),
     miles('road_ansel_71', [('Pinegate', '3'), ('Ellery Mills', '22'), ('Port Ansel', '71')], snow=.36), miles('road_ansel_34', [('Greywater', '20'), ('Port Ansel', '34')], snow=.42), miles('road_ansel_6', [('Bayview', '2'), ('Port Ansel', '6')], snow=.3, age=.6),
     board('road_ferry', 1200, 1500, FERRY9, back=BLUE, snow=.3), board('road_route9', 610, 610, SHIELD % ('left:12mm;top:12mm;width:376mm;height:376mm', WHITE, BLACK, BLACK), back=BLACK, line=BLACK, snow=.3, shots=[(118, 250, 5)]),

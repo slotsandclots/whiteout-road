@@ -68,6 +68,11 @@ SCENES = {
     'signs': lambda: road('sign_evac', name='signs', more=[('town_cold_spring', (-330, 190, 0), 14), ('sign_thin_ice', (90, 330, 0), -4)], eye=(-60, -680, 160), to=(-20, 0, 185), fov=52),
     'ansel': lambda: road('road_ansel_112'),
     'first_wall': lambda: wall('first_wall', [('evacuation_order', 0, 152, -1.5), ('missing_ruth', 25, 149, 2)]),
+    'lobby': lambda: wall('lobby', [('list_doors', -20, 152, .5), ('house_rules', 14, 158, -1.5), ('list_supper', 40, 150, 1), ('sign_214', 32, 184, 0), ('board_knock', -88, 160, -1)], eye=(-32, -190, 154), to=(-32, 0, 154), fov=50, light=((-70, -260, 185), (-14, 0, 152), 520)),
+    'post': lambda: road('post_trail', name='post', eye=(-60, -260, 150), to=(10, 0, 118), fov=50, yaw=-14),
+    'carrow': lambda: road('street_union', name='carrow', more=[('street_alder', (-150, 140, 0), 12), ('bus_stop', (120, 60, 0), -8), ('town_carrow', (-420, 420, 0), 14), ('roof_sheet', (330, 620, 330), -12)], eye=(-60, -620, 160), to=(-10, 0, 200), fov=54),
+    'yard': lambda: road('station_stillwell', name='yard', more=[('station_cutler', (-420, 380, 0), 14)], eye=(-40, -560, 150), to=(-20, 0, 190), fov=52),
+    'train': lambda: table('train', [('map_line', -8, 2, 4), ('list_count', 24, -4, -11)], eye=(4, -46, 58), to=(4, -1, 0), fov=52, power=8),
     'woods': woods, 'first_table': lambda: table('first_table', [('news_front', -4, 2, 6)]),
 }
 if __name__ == '__main__': SCENES[sys.argv[1]]()
