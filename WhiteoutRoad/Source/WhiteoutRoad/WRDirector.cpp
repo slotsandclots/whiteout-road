@@ -19,8 +19,10 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
@@ -36,6 +38,7 @@ namespace
 	const FLinearColor ColWarm(1.0f, 0.62f, 0.25f);
 	const FLinearColor ColFire(1.0f, 0.38f, 0.08f);
 	const float StageSpacing = 30000.f;
+	const TCHAR* GraphicsSection = TEXT("WhiteoutRoad.Graphics");
 
 	const FLinearColor Coats[] = {
 		FLinearColor(0.55f, 0.12f, 0.10f), FLinearColor(0.10f, 0.25f, 0.50f), FLinearColor(0.55f, 0.42f, 0.08f),
@@ -124,6 +127,7 @@ void AWRDirector::BeginPlay()
 	bNoIntro = AutoSteps > 0 || !AutoEvent.IsEmpty() || FParse::Param(Cmd, TEXT("WRNoIntro"));
 	FParse::Value(Cmd, TEXT("WRWalkTimeScale="), WalkTimeScale);
 
+	InitGraphicsSettings();
 	InitProfile();
 	InitDebug();
 	Game = NewObject<UWRGame>(this);
@@ -204,6 +208,65 @@ void AWRDirector::EndPlay(const EEndPlayReason::Type Reason)
 	DebugPanel.Reset();
 	if (TuningDirty >= 0.f) { SaveTuning(); }
 	Super::EndPlay(Reason);
+}
+
+// ------------------------------------------------------------------ graphics settings
+
+void AWRDirector::InitGraphicsSettings()
+{
+	const TCHAR* Cmd = FCommandLine::Get();
+	bExternalFpsLimit = FParse::Param(Cmd, TEXT("benchmark"))
+		|| FParse::Param(Cmd, TEXT("WRFilm"))
+		|| FCString::Stristr(Cmd, TEXT("t.MaxFPS")) != nullptr;
+	if (GConfig)
+	{
+		GConfig->GetInt(GraphicsSection, TEXT("MaxFPS"), FrameRateLimit, GGameUserSettingsIni);
+		GConfig->GetBool(GraphicsSection, TEXT("VSync"), bVSync, GGameUserSettingsIni);
+	}
+	if (FrameRateLimit < 0) { FrameRateLimit = 60; }
+	ApplyGraphicsSettings();
+}
+
+void AWRDirector::ApplyGraphicsSettings()
+{
+	if (!bExternalFpsLimit)
+	{
+		if (GEngine)
+		{
+			GEngine->SetMaxFPS(static_cast<float>(FrameRateLimit));
+		}
+		else if (IConsoleVariable* MaxFpsVar = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))
+		{
+			MaxFpsVar->Set(static_cast<float>(FrameRateLimit), ECVF_SetByGameSetting);
+		}
+	}
+	if (IConsoleVariable* VSyncVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync")))
+	{
+		VSyncVar->Set(bVSync ? 1 : 0, ECVF_SetByGameSetting);
+	}
+}
+
+void AWRDirector::SetFrameRateLimit(int32 NewLimit)
+{
+	FrameRateLimit = FMath::Max(0, NewLimit);
+	bExternalFpsLimit = false;
+	if (GConfig)
+	{
+		GConfig->SetInt(GraphicsSection, TEXT("MaxFPS"), FrameRateLimit, GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+	ApplyGraphicsSettings();
+}
+
+void AWRDirector::SetVSync(bool bEnable)
+{
+	bVSync = bEnable;
+	if (GConfig)
+	{
+		GConfig->SetBool(GraphicsSection, TEXT("VSync"), bVSync, GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+	ApplyGraphicsSettings();
 }
 
 // ------------------------------------------------------------------ inputs
