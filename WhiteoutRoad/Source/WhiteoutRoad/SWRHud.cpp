@@ -852,6 +852,32 @@ TSharedRef<SWidget> SWRHud::BuildSettings()
 		GConfig->SetBool(HudSection, TEXT("On"), bSubtitles, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni);
 	});
 	Col->AddSlot().AutoHeight().Padding(0, 2, 0, 0)[Text(TEXT("Subtitles off only hides lines that have a recorded voice."), 12, ColDim, TEXT("Italic"), false)];
+	if (Dir.IsValid())
+	{
+		Col->AddSlot().AutoHeight().Padding(0, 14, 0, 8)[Text(TEXT("GRAPHICS"), 13, ColDim, TEXT("Bold"), false)];
+		static const int32 FpsOptions[] = { 30, 60, 120, 0 };
+		const int32 CurFps = Dir->GetFrameRateLimit();
+		int32 FpsIdx = 1;
+		for (int32 i = 0; i < UE_ARRAY_COUNT(FpsOptions); ++i)
+		{
+			if (FpsOptions[i] == CurFps) { FpsIdx = i; break; }
+		}
+		const FString FpsLabel = CurFps > 0 ? FString::Printf(TEXT("%d FPS"), CurFps) : FString(TEXT("Uncapped"));
+		Row(TEXT("Frame rate limit"), FpsLabel, [Dir, FpsIdx](int32 Step)
+		{
+			if (AWRDirector* D = Dir.Get())
+			{
+				const int32 NextIdx = FMath::Clamp(FpsIdx + Step, 0, (int32)UE_ARRAY_COUNT(FpsOptions) - 1);
+				D->SetFrameRateLimit(FpsOptions[NextIdx]);
+			}
+		});
+		const bool bVSyncOn = Dir->GetVSync();
+		Row(TEXT("VSync"), bVSyncOn ? TEXT("On") : TEXT("Off"), [Dir, bVSyncOn](int32)
+		{
+			if (AWRDirector* D = Dir.Get()) { D->SetVSync(!bVSyncOn); }
+		});
+		Col->AddSlot().AutoHeight().Padding(0, 2, 0, 0)[Text(TEXT("Default is 60 FPS to keep graphics card power and heat down."), 12, ColDim, TEXT("Italic"), false)];
+	}
 	if (Dir.IsValid() && !Dir->IsMenu())
 	{
 		Col->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 14, 0, 0)
