@@ -1128,8 +1128,8 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		}
 	}
 	TArray<TWeakObjectPtr<UPointLightComponent>> Lamps;
-	for (int32 i = -2; i <= 2; ++i) { Lamps.Add(AddPointLight(Bus, FVector(i * 200.f, 0, 205), FLinearColor(1.f, 0.82f, 0.60f), 3.2f, 460.f)); }
-	AddPointLight(Bus, FVector(505, -55, 128), FLinearColor(1.f, 0.72f, 0.45f), 0.08f, 200.f); // the dashboard
+	for (int32 i = -2; i <= 2; ++i) { Lamps.Add(AddPointLight(Bus, FVector(i * 200.f, 0, 205), FLinearColor(0.95f, 0.80f, 0.58f), 1.35f, 460.f)); }
+	AddPointLight(Bus, FVector(505, -55, 128), FLinearColor(1.f, 0.72f, 0.45f), 0.14f, 220.f); // the dashboard
 	// the glow on the lamps, for whoever looks into them
 	TArray<TWeakObjectPtr<USceneComponent>> Glows;
 	{
@@ -1142,7 +1142,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	struct FPowder { TWeakObjectPtr<UStaticMeshComponent> C; float Born, Life, Size0, Size1, Opacity; FVector P, V; };
 	TArray<FPowder> Spray, White, Trail, Lens;
 	TArray<TWeakObjectPtr<USceneComponent>> Tracks;
-	const float Aisle = 5.f, Seats2 = 8.f, Driver = 15.3f, Road = 17.9f, Wheel0 = 19.7f, Pull = 21.2f, Slide0 = 22.9f, Slide1 = WkHit; // Slide1: its side comes down, and on that very picture the film cuts to the inside: one blow, seen once
+	const float Aisle = 5.f, Seats2 = 8.f, Driver = 14.9f, Road = 17.9f, Wheel0 = 19.7f, Pull = 21.2f, Slide0 = 22.9f, HitCut = WkHit + 0.125f, Slide1 = HitCut; // Slide1: cuts inside slightly after impact so bodies are already moving in the first frame
 	const float Early = 0.8f, Bump = Slide0 + 2.35f - Early, Tip = Bump + 0.25f; // Early: how much of the slide has passed when the picture comes. Bump: the wheels strike the bank, and everything starts from it: roll, snow, shake, sound
 	/** What he does with the wheel: hard to one side, then far too much to the other. */
 	const auto Steering = [Pull](float T) { return FMath::SmoothStep(Pull, Pull + 0.22f, T) - 1.8f * FMath::SmoothStep(Pull + 0.55f, Pull + 0.8f, T); };
@@ -1182,6 +1182,23 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			if (!Struck.IsValid()) { Struck = C; }
 			Edge.Add(C);
 		}
+		// lower ragged ridge left behind after the main snowbank crushes under the wheels
+		if (UStaticMesh* RaggedMesh = WkBank(this, SnowMat, 22.f, true))
+		{
+			UStaticMeshComponent* R = NewObject<UStaticMeshComponent>(this);
+			R->SetMobility(EComponentMobility::Movable);
+			R->SetupAttachment(Land);
+			R->SetStaticMesh(RaggedMesh);
+			R->bDisallowNanite = true;
+			R->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			R->RegisterComponent();
+			FVector Where = Side.TransformPosition(FVector(200, 146, 0)); Where.Z = O.Z;
+			R->SetWorldLocationAndRotation(Where, Side.GetRotation());
+			R->SetWorldScale3D(FVector(1.45f, 1.15f, 1.f));
+			R->SetVisibility(false);
+			SeqParts.Add(R);
+			Edge.Add(R);
+		}
 	}
 	// everything the bus sweeps over; what stands within four metres of it is taken away when the slide begins
 	TArray<FTransform> Sweep;
@@ -1211,6 +1228,15 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			X.P = SlideAt(X.Born).TransformPosition(FVector(Fly.FRandRange(-560, 560), Fly.FRandRange(130, 190), 20.f));
 			X.V = FVector(Fly.FRandRange(200, 850), Fly.FRandRange(120, 560), Fly.FRandRange(60, 400));
 			X.C = AddPuff(Root, X.P, 100.f, 100.f, FLinearColor(0.24f, 0.28f, 0.36f), 0.f);
+			if (X.C.IsValid()) { X.C->SetVisibility(false); Spray.Add(X); }
+		}
+		// dense immediate puffs right at the wheels in the first tenth of a second to cover the crushing bank
+		for (int32 i = 0; i < 20; ++i)
+		{
+			FPowder X; X.Born = Bump + 0.10f * (i / 20.f); X.Life = Fly.FRandRange(0.65f, 1.15f); X.Size0 = 95.f; X.Size1 = Fly.FRandRange(220, 360); X.Opacity = Fly.FRandRange(0.78f, 0.98f);
+			X.P = SlideAt(X.Born).TransformPosition(FVector(i % 2 ? Fly.FRandRange(210, 420) : Fly.FRandRange(-430, -210), Fly.FRandRange(125, 170), 18.f));
+			X.V = FVector(Fly.FRandRange(140, 520), Fly.FRandRange(140, 420), Fly.FRandRange(80, 290));
+			X.C = AddPuff(Root, X.P, 100.f, 100.f, FLinearColor(0.26f, 0.30f, 0.38f), 0.f);
 			if (X.C.IsValid()) { X.C->SetVisibility(false); Spray.Add(X); }
 		}
 		// what it drags behind it the whole way: snow off the wheels, and wisps off the roof. Each cloud comes round again
@@ -1297,16 +1323,16 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		}
 		for (int32 i = 0; i < 16; ++i)
 		{
-			FPowder X; X.Born = Hit + 0.01f * (i % 6); X.Life = 0.9f; X.Size0 = 50.f; X.Size1 = Fly.FRandRange(240, 420); X.Opacity = Fly.FRandRange(0.6f, 0.9f);
+			FPowder X; X.Born = HitCut + 0.01f * (i % 6); X.Life = 0.9f; X.Size0 = 50.f; X.Size1 = Fly.FRandRange(240, 420); X.Opacity = Fly.FRandRange(0.6f, 0.9f);
 			X.P = O + FVector(-300.f + 52.f * i, 125.f, Fly.FRandRange(120, 220)); X.V = FVector(Fly.FRandRange(-260, 60), -Fly.FRandRange(260, 620), Fly.FRandRange(-60, 120));
 			X.C = AddPuff(Root, X.P, 100.f, 100.f, FLinearColor(0.7f, 0.74f, 0.8f), 0.f);
 			if (X.C.IsValid()) { X.C->SetVisibility(false); Burst.Add(X); }
 		}
 	}
-	const auto Throw = [&S, Hit](USceneComponent* C, const FVector& From, const FRotator& RotFrom, const FVector& By, const FRotator& Turn, float Late, float Takes)
+	const auto Throw = [&S, HitCut](USceneComponent* C, const FVector& From, const FRotator& RotFrom, const FVector& By, const FRotator& Turn, float Late, float Takes)
 	{
-		FWRSeqMove M; M.T0 = Hit; M.From = Hit - 0.2f + Late; M.T1 = M.From + Takes; M.Comp = C; // on their way already in the first picture
-		 M.A = From; M.B = From + By; M.RA = RotFrom; M.RB = RotFrom + Turn;
+		FWRSeqMove M; M.T0 = HitCut; M.From = HitCut - 0.25f + Late; M.T1 = M.From + Takes; M.Comp = C; // starts on the cut (no pop while bus still slides), already mid-throw on frame 1
+		M.A = From; M.B = From + By; M.RA = RotFrom; M.RB = RotFrom + Turn;
 		S.Moves.Add(M);
 	};
 	TArray<TWeakObjectPtr<USkeletalMeshComponent>> Bodies;
@@ -1329,7 +1355,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	{
 		const TArray<FString> Bags = WreckArt[TEXT("luggage")].Strings();
 		{ // the first to go: off its seat already when the picture comes
-			FWRSeqMove M; M.T0 = M.T1 = Hit; M.A = O + FVector(-92, 50, 78); M.B = O + FVector(-86, 108, 62); M.RB = FRotator(0, 40, 70); M.Comp = nullptr; S.Moves.Add(M);
+			FWRSeqMove M; M.T0 = M.T1 = HitCut; M.A = O + FVector(-92, 50, 78); M.B = O + FVector(-86, 108, 62); M.RB = FRotator(0, 40, 70); M.Comp = nullptr; S.Moves.Add(M);
 		}
 		const FVector BagAt[] = { FVector(-9, -53, 78), FVector(-92, 55, 78), FVector(-177, -53, 78), FVector(-252, -104, 78), FVector(75, -60, 78) };
 		for (int32 i = 0; i < UE_ARRAY_COUNT(BagAt) && Bags.Num(); ++i)
@@ -1367,11 +1393,11 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	Say(S, TEXT("talk_toby_like_this"), Aisle + 1.f);
 	{ const float E = Say(S, TEXT("talk_irene_forty_years"), Seats2 + 0.22f); Say(S, TEXT("talk_dale_too_fast"), E + 0.8f); }
 	Say(S, TEXT("talk_walt_road"), Road - 1.2f); // begins on his face; "where's the road" is on the road
-	Say(S, TEXT("talk_walt_hold_on"), Pull - 0.05f); // carries across the cut to the outside
+	Say(S, TEXT("talk_walt_hold_on"), Pull - 0.85f); // starts around 20.35 s as he fights the wheel
 	Say(S, TEXT("talk_mara_heads_down"), Bump - 0.75f); // she sees it coming; she has said it when the side comes down
 	// everything here follows the length of the recordings, so that a new voice does not run into the next one
 	{
-		const float Hello = Say(S, TEXT("talk_toby_hello"), Hit + 0.7f);
+		const float Hello = Say(S, TEXT("talk_toby_hello"), Black + 0.5f);
 		const float E = Say(S, TEXT("talk_mara_feel_hands"), FMath::Max(WkBack + 0.9f, Hello + 0.3f)), F = Say(S, TEXT("talk_mara_unclip"), E + 0.6f);
 		Say(S, TEXT("talk_dale_glass_out"), F + 0.3f);
 	}
@@ -1396,11 +1422,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	S.Cams.Add(WkCut(0.f, O + FVector(1900, -230, 105), O + FVector(1900, -230, 105), O + FVector(-3400, -40, 225), O + FVector(-3400, -40, 225), 15.f, 0.05f));
 	S.Cams.Add(WkCut(2.9f, O + FVector(-830, -430, 96), O + FVector(-830, -430, 96), O + FVector(-2600, 0, 170), O + FVector(430, 0, 165), 62.f, 0.25f));
 	S.Cams.Add(WkCut(Aisle, O + FVector(-420, 4, 200), O + FVector(-375, 4, 198), O + FVector(700, -10, 150), O + FVector(700, -10, 150), 68.f, 0.25f));
-	// who asked: the boy, over the back of the seat in front of him
-	{
-		const FVector Boy = O + WkVec(Seats[4]); const float In = Boy.Y > O.Y ? -1.f : 1.f;
-		S.Cams.Add(WkCut(Aisle + 1.4f, Boy + FVector(66, 31.f * In, 66), Boy + FVector(62, 29.f * In, 65), Boy + FVector(4, 0, 54), Boy + FVector(4, 0, 54), 54.f, 0.3f));
-	}
+	// Toby close-up (Aisle + 1.4f) intentionally held back until his face passes a blind 13-16 age check; stay on the aisle shot.
 	// from the front: who answers
 	S.Cams.Add(WkCut(Seats2, O + FVector(120, 8, 168), O + FVector(108, 2, 166), O + FVector(-40, -86, 148), O + FVector(-46, -82, 148), 44.f, 0.3f));
 	S.Cams.Add(WkCut(Driver, O + FVector(512, 12, 178), O + FVector(507, 6, 177), O + FVector(438, -88, 160), O + FVector(437, -88, 160), 62.f, 0.3f));
@@ -1414,8 +1436,8 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		S.Cams.Add(WkCut(Slide0, Stand, Stand, L0, L1, 44.f, 0.12f));
 		S.Cams.Add(WkCut(Bump, Stand, Stand, L1, L2, 44.f, 0.12f)); S.Cams.Last().bSettle = true; S.Cams.Last().Jolt = 0.25f; S.Cams.Last().Calms = 8.f;
 	}
-	// the same blow, inside; this picture stays until it is black
-	S.Cams.Add(WkCut(Hit, O + FVector(-372, 8, 196), O + FVector(-338, 40, 176), O + FVector(700, -70, 146), O + FVector(700, 90, 110), 74.f, 0.7f, -80.f, -92.f));
+	// the same blow, inside; cuts slightly after Hit so everybody is already thrown into motion
+	S.Cams.Add(WkCut(HitCut, O + FVector(-372, 8, 196), O + FVector(-338, 40, 176), O + FVector(700, -70, 146), O + FVector(700, 90, 110), 74.f, 0.7f, -80.f, -92.f));
 	S.Cams.Last().RollEase = 2;
 	S.Cams.Last().bSettle = true;
 	S.Cams.Last().Jolt = 0.8f; S.Cams.Last().Calms = 8.f; // one kick, gone after ten pictures
@@ -1480,8 +1502,8 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	for (int32 i = 0; i < 46; ++i) { if (UStaticMeshComponent* C = AddPuff(Root, O, 100.f, 100.f, FLinearColor(0.2f, 0.23f, 0.3f), 0.f)) { C->SetVisibility(false); Haze.Add(C); } }
 	bCaptureSeq = false;
 	// the bus comes back to its place before the people are moved, or it would take them along
-	S.Before = [Bus, O, Hit, Black](float T) { if (Bus && T >= Hit && T < Black + 0.15f) { Bus->SetWorldTransform(FTransform(O)); } };
-	S.Tick = [this, Struck, Edge, Sweep, Pines, Felled, Bump, Clods, Steering, Posts, Banks, Wheels, Beams, Trail, Lens, Tracks, Aisle, Haze, Lamps, Hit, Bus, Bodies, Spray, White, Glows, SlideAt, Slide0, Slide1, Tip, O, SideKey, Straps, Shards, Burst, TiltAt, Turned, TurnedAt, Seats2, Driver, Pull, Road](float T)
+	S.Before = [Bus, O, HitCut, Black](float T) { if (Bus && T >= HitCut && T < Black + 0.15f) { Bus->SetWorldTransform(FTransform(O)); } };
+	S.Tick = [this, Struck, Edge, Sweep, Pines, Felled, Bump, Clods, Steering, Posts, Banks, Wheels, Beams, Trail, Lens, Tracks, Aisle, Haze, Lamps, Hit, HitCut, Bus, Bodies, Spray, White, Glows, SlideAt, Slide0, Slide1, Tip, O, SideKey, Straps, Shards, Burst, TiltAt, Turned, TurnedAt, Seats2, Driver, Pull, Road](float T)
 	{
 		const FVector Eye = Camera ? Camera->GetActorLocation() : FVector::ZeroVector;
 		const auto Face = [&Eye](USceneComponent* C, float Turn)
@@ -1509,7 +1531,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 				const FVector P = Eye + FVector(Wrap(Seed.X + Blow.X * T - Eye.X, 2000), Wrap(Seed.Y + Blow.Y * T - Eye.Y, 1600), Wrap(Seed.Z + Blow.Z * T, 350) + 120);
 				const FVector To = P - Eye;
 				const float Size = 320.f + 380.f * FMath::Frac(i * 0.41f), Far = To.Size();
-				float A = (0.10f + 0.14f * FMath::Frac(i * 0.27f)) * FMath::SmoothStep(bDrive ? 260.f : 640.f, bDrive ? 700.f : 1050.f, Far) * (1.f - FMath::SmoothStep(1500.f, 1950.f, Far));
+				float A = (0.10f + 0.14f * FMath::Frac(i * 0.27f)) * (bPass ? 0.55f : 1.f) * FMath::SmoothStep(bDrive ? 260.f : 640.f, bDrive ? 700.f : 1050.f, Far) * (1.f - FMath::SmoothStep(1500.f, 1950.f, Far));
 				if (bDrive && Bus) { const FVector In = Bus->GetComponentTransform().InverseTransformPosition(P); if (FMath::Abs(In.X) < 640.f && FMath::Abs(In.Y) < 210.f) { A = 0.f; } }
 				if (!bDrive) { const FVector In = Way.InverseTransformPosition(P); const float Off = FVector2D(FMath::Max3(In.X - 60.0, -1250.0 - In.X, 0.0), FMath::Max(FMath::Abs(In.Y) - 150.0, 0.0)).Size(); A *= FMath::SmoothStep(Size * 0.55f, Size * 0.95f, Off); } // it must not cut through the wreck
 				const bool bOn = A > 0.004f && P.Z > -40.f + (bDrive ? O.Z : Way.GetLocation().Z);
@@ -1559,7 +1581,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		}
 		// where it leaves the road
 		for (const TWeakObjectPtr<USceneComponent>& E : Edge) { if (E.IsValid() && E->GetVisibleFlag() != bSlide) { E->SetVisibility(bSlide); } }
-		if (Struck.IsValid() && bSlide) { FVector Size = Struck->GetComponentScale(); Size.Z = FMath::Lerp(1.f, 0.1f, FMath::SmoothStep(0.f, 0.13f, T - Bump)); Struck->SetWorldScale3D(Size); }
+		if (Struck.IsValid() && bSlide) { FVector Size = Struck->GetComponentScale(); Size.Z = FMath::Lerp(1.f, 0.08f, FMath::SmoothStep(0.f, 0.37f, T - Bump)); Struck->SetWorldScale3D(Size); }
 		if (T >= Slide0 && T < Slide0 + 0.15f)
 		{
 			for (int32 i = 0; i < Pines.Num(); ++i)
@@ -1620,7 +1642,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		{
 			if (!G.IsValid() || !Bus) { continue; }
 			const float Seen = FVector::DotProduct((Eye - G->GetComponentLocation()).GetSafeNormal(), Bus->GetForwardVector());
-			G->SetVisibility(T < Hit && Seen > 0.1f && Bus->IsVisible());
+			G->SetVisibility(T < HitCut && Seen > 0.1f && Bus->IsVisible());
 			Face(G.Get(), 0.f);
 		}
 		for (int32 i = 0; i < Spray.Num(); ++i)
@@ -1658,7 +1680,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		}
 		for (const FShard& X : Shards)
 		{
-			const float U = T - Hit - X.Late;
+			const float U = T - HitCut - X.Late;
 			if (!X.C.IsValid()) { continue; }
 			const bool bOn = U > 0.f && T < WkBlack;
 			if (X.C->GetVisibleFlag() != bOn) { X.C->SetVisibility(bOn); }
@@ -1694,7 +1716,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		{
 			UWRSitAnim* A = Bodies[i].IsValid() ? Cast<UWRSitAnim>(Bodies[i]->GetAnimInstance()) : nullptr;
 			if (!A) { continue; }
-			const float Late = Hit + 0.05f + 0.03f * (i % 4);
+			const float Late = Hit - 0.12f + 0.02f * (i % 4);
 			const float Wheel = Steering(T);
 			{
 				// heads turn to whoever speaks; when it goes over, everybody hangs to the low side, and goes down when Mara shouts
@@ -1709,9 +1731,9 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 				Is = FMath::FInterpTo(Is, Want, FMath::Clamp(T - *TurnedAt, 0.f, 0.1f), 2.6f + 0.3f * (i % 3));
 				// everybody gives with the bus, a little later than it moves
 				const float Ago = T - 0.13f - 0.04f * (i % 3); const FTransform Gave = WkSway(FMath::Max(0.f, Ago)); const float Riding = T < Slide0 ? 1.f : 0.f;
-				A->LookAt(Is, 6.f * TalkLoud(Riders[i]) + Riding * FMath::Clamp(1.1f + 0.7f * (float)Gave.GetLocation().Z, 0.f, 4.f));
+				A->LookAt(Is, 6.f * TalkLoud(Riders[i]) + Riding * FMath::Clamp(1.8f + 1.2f * (float)Gave.GetLocation().Z, 0.f, 6.f));
 				const float Mine = 0.09f * ((i * 5) % 7), Over = FMath::SmoothStep(Tip - 0.2f + Mine, Tip + 1.f + Mine, T);
-				A->Hang(Over * (i == 0 ? 0.7f : 1.f) + Riding * (0.09f * (float)Gave.Rotator().Roll - (i == 0 ? 0.12f : 0.3f) * Steering(Ago)), i == 0 ? 0.f : FMath::SmoothStep(Tip + 0.2f + Mine, Tip + 0.8f + Mine, T) * (i == 2 ? 0.35f : i % 4 == 3 ? 0.6f : 1.f) * (1.f - FMath::SmoothStep(Hit, Hit + 0.15f, T)));
+				A->Hang(Over * (i == 0 ? 0.7f : 1.f) + Riding * (0.16f * (float)Gave.Rotator().Roll - (i == 0 ? 0.12f : 0.3f) * Steering(Ago)), i == 0 ? 0.f : FMath::SmoothStep(Tip + 0.2f + Mine, Tip + 0.8f + Mine, T) * (i == 2 ? 0.35f : i % 4 == 3 ? 0.6f : 1.f) * (1.f - FMath::SmoothStep(Hit, Hit + 0.15f, T)));
 			}
 			if (i == 0 && Bus)
 			{
@@ -1722,9 +1744,9 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			A->Act(i == 0 ? Wheel : 0.f, (i == 0 ? 0.6f : 1.f) * FMath::SmoothStep(Late, Late + 0.22f, T));
 		}
 		*TurnedAt = T;
-		// the lamps stutter and go out
-		const float Since = T - Hit, On = Since < 0.05f ? 1.f : Since < 0.17f ? 0.1f : Since < 0.42f ? 1.1f : FMath::Max(0.f, 1.f - (Since - 0.42f) / 0.22f); // they fail once, come back, and die
-		for (const TWeakObjectPtr<UPointLightComponent>& L : Lamps) { if (L.IsValid()) { L->SetIntensity(3.2f * On); } }
+		// the lamps dim and die smoothly after the crash cut (no violent single-frame flash across the cut)
+		const float Since = T - HitCut, On = Since < 0.f ? 1.f : Since < 0.12f ? 0.78f : Since < 0.26f ? 0.45f : FMath::Max(0.f, 0.70f * (1.f - (Since - 0.26f) / 0.35f));
+		for (const TWeakObjectPtr<UPointLightComponent>& L : Lamps) { if (L.IsValid()) { L->SetIntensity(1.35f * On); } }
 		TickLeavers(T);
 	};
 	{
@@ -1813,11 +1835,11 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	WkFade(S, S.Length - 0.8f, S.Length - 0.08f, 0.f, 1.f);
 	WkCue(S, 0.f, [this]()
 	{
-		bSeqScroll = false; bRealStorm = true; SnowAmount = SnowTarget = 1.f; FogTarget = 0.035f;
+		bSeqScroll = false; bRealStorm = true; SnowAmount = SnowTarget = 1.f; FogTarget = 0.016f;
 		if (Audio) { Audio->SetVoiceRoom(TEXT("bus")); Audio->SetLoop(UWRAudio::Bed, TEXT("bus"), 1.1f); Audio->SetLoop(UWRAudio::Wind, TEXT("wind_car"), 1.f); Audio->SetLoop(UWRAudio::Music, NAME_None, 0.f); Audio->SetLoop(UWRAudio::Extra, NAME_None, 0.f); }
 	});
-	WkCue(S, Aisle, [this]() { bSeqScroll = true; }); // from here the bus stands and the land goes by
-	WkCue(S, Driver, [this]() { SnowTarget = 1.f; FogTarget = 0.05f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind_car"), 1.6f); } });
+	WkCue(S, Aisle, [this]() { bSeqScroll = true; FogTarget = 0.030f; }); // from here the bus stands and the land goes by
+	WkCue(S, Driver, [this]() { SnowTarget = 1.f; FogTarget = 0.048f; if (Audio) { Audio->SetLoop(UWRAudio::Wind, TEXT("wind_car"), 1.6f); } });
 	WkCue(S, Slide0, [this]() { bSeqScroll = false; if (Audio) { Audio->PlayOnce(TEXT("skid"), 0.75f); } });
 	WkCue(S, Bump, [this]() { if (Audio) { Audio->PlayOnce(TEXT("bank"), 0.95f); } }, true); // the snowbank
 	WkCue(S, Pull, [this]() { if (Audio) { Audio->PlayOnce(TEXT("door"), 0.5f); } }, true);
