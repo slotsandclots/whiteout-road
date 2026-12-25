@@ -488,6 +488,7 @@ void AWRDirector::TickSettled(float Dt, const TArray<FBox>& Rooms, bool bCut)
 		bool bIn = !bLookReal || (RealCar && C->IsAttachedTo(RealCar->GetAttachParent())) || (RealBus && C->IsAttachedTo(RealBus));
 		for (const FBox& B : Rooms) { bIn = bIn || B.IsInside(At); }
 		if (SnowBus.IsValid()) { const FVector In = Bus.InverseTransformPosition(At); bIn = bIn || (FMath::Abs(In.X) < 575.0 && FMath::Abs(In.Y) < 140.0 && In.Z > 0.0 && In.Z < 300.0); }
+		if (RealBus && RealBus->IsVisible()) { const FVector In = RealBus->GetComponentTransform().InverseTransformPosition(At); bIn = bIn || (FMath::Abs(In.X) < 600.0 && FMath::Abs(In.Y) < 165.0 && In.Z > -40.0 && In.Z < 320.0); }
 		const float Most = bIn ? 0.f : Full * FMath::Clamp(SnowAmount * 1.2f, 0.f, 1.f);
 		const float Was = S.Much;
 		// whoever is already out there when the picture opens has been for a while, and nobody loses snow at a cut

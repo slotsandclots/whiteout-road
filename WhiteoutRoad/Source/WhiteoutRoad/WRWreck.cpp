@@ -563,6 +563,24 @@ USceneComponent* AWRDirector::AddRealVehicle(USceneComponent* Parent, const FStr
 		const int32 Sign = Id == TEXT("bus") ? C->GetMaterialIndex(TEXT("veh_sign")) : INDEX_NONE, Gloss = C->GetMaterialIndex(TEXT("veh_plastic_gloss"));
 		if (Sign != INDEX_NONE && Gloss != INDEX_NONE) { C->SetMaterial(Sign, C->GetMaterial(Gloss)); } // it does not go downtown
 		if (Bare != INDEX_NONE && Matte != INDEX_NONE) { C->SetMaterial(Bare, C->GetMaterial(Matte)); }
+		// remove bright/emissive bus interior ad banners ("LETAWS LEGAL SERVICE", "STOCK / READ CHARTS") that break horror mood
+		if (Id == TEXT("bus") && Matte != INDEX_NONE)
+		{
+			UMaterialInterface* DarkMat = C->GetMaterial(Matte);
+			const TArray<FName> SlotNames = C->GetMaterialSlotNames();
+			for (int32 i = 0; i < C->GetNumMaterials(); ++i)
+			{
+				const FString SlotStr = SlotNames.IsValidIndex(i) ? SlotNames[i].ToString().ToLower() : FString();
+				UMaterialInterface* M = C->GetMaterial(i);
+				const FString MatStr = M ? M->GetName().ToLower() : FString();
+				const bool bIsAd = SlotStr.Contains(TEXT("ad")) || SlotStr.Contains(TEXT("poster")) || SlotStr.Contains(TEXT("banner")) || SlotStr.Contains(TEXT("billboard")) || SlotStr.Contains(TEXT("screen")) || SlotStr.Contains(TEXT("display"))
+					|| MatStr.Contains(TEXT("ad_")) || MatStr.Contains(TEXT("_ad")) || MatStr.Contains(TEXT("advert")) || MatStr.Contains(TEXT("poster")) || MatStr.Contains(TEXT("banner")) || MatStr.Contains(TEXT("billboard"));
+				if (bIsAd && !SlotStr.Contains(TEXT("head")) && !SlotStr.Contains(TEXT("tail")) && !SlotStr.Contains(TEXT("light")) && !SlotStr.Contains(TEXT("glass")))
+				{
+					C->SetMaterial(i, DarkMat);
+				}
+			}
+		}
 		for (int32 i = 0; i < C->GetNumMaterials(); ++i)
 		{
 			UMaterialInterface* M = C->GetMaterial(i);
@@ -1397,8 +1415,8 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	Say(S, TEXT("talk_mara_heads_down"), Bump - 0.75f); // she sees it coming; she has said it when the side comes down
 	// everything here follows the length of the recordings, so that a new voice does not run into the next one
 	{
-		const float Hello = Say(S, TEXT("talk_toby_hello"), Black + 0.5f);
-		const float E = Say(S, TEXT("talk_mara_feel_hands"), FMath::Max(WkBack + 0.9f, Hello + 0.3f)), F = Say(S, TEXT("talk_mara_unclip"), E + 0.6f);
+		const float Hello = Say(S, TEXT("talk_toby_hello"), Black + 0.45f);
+		const float E = Say(S, TEXT("talk_mara_feel_hands"), FMath::Max(WkBack + 0.75f, Hello + 0.25f)), F = Say(S, TEXT("talk_mara_unclip"), E + 0.55f);
 		Say(S, TEXT("talk_dale_glass_out"), F + 0.3f);
 	}
 	Say(S, TEXT("wreck_2"), WkOut + 0.6f); // half a sentence, over him, the radio and the boy
@@ -1428,7 +1446,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 	S.Cams.Add(WkCut(Driver, O + FVector(512, 12, 178), O + FVector(507, 6, 177), O + FVector(438, -88, 160), O + FVector(437, -88, 160), 62.f, 0.3f));
 	// over his shoulder: nothing but white; then the wheel goes over
 	S.Cams.Add(WkCut(Road, O + FVector(388, -22, 186), O + FVector(404, -28, 182), O + FVector(900, -60, 118), O + FVector(900, -60, 118), 70.f, 0.5f));
-	S.Cams.Add(WkCut(Wheel0, O + FVector(538, 16, 170), O + FVector(531, 6, 168), O + FVector(462, -84, 146), O + FVector(462, -84, 146), 78.f, 1.3f, 0.f, -5.f));
+	S.Cams.Add(WkCut(Wheel0, O + FVector(538, 16, 170), O + FVector(531, 6, 168), O + FVector(462, -84, 146), O + FVector(462, -84, 146), 78.f, 1.85f, 0.f, -7.f));
 	// locked, low, at the edge of the road
 	// it goes with the bus, and stops when the bus does; it feels the wheels go in, and the side come down
 	{
@@ -1436,11 +1454,11 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 		S.Cams.Add(WkCut(Slide0, Stand, Stand, L0, L1, 44.f, 0.12f));
 		S.Cams.Add(WkCut(Bump, Stand, Stand, L1, L2, 44.f, 0.12f)); S.Cams.Last().bSettle = true; S.Cams.Last().Jolt = 0.25f; S.Cams.Last().Calms = 8.f;
 	}
-	// the same blow, inside; cuts slightly after Hit so everybody is already thrown into motion
-	S.Cams.Add(WkCut(HitCut, O + FVector(-372, 8, 196), O + FVector(-338, 40, 176), O + FVector(700, -70, 146), O + FVector(700, 90, 110), 74.f, 0.7f, -80.f, -92.f));
-	S.Cams.Last().RollEase = 2;
+	// the same blow, inside; cuts 2 frames after HitCut so Throw, Burst, and Shards are already in motion on the first interior frame
+	S.Cams.Add(WkCut(HitCut + 0.085f, O + FVector(-372, 8, 196), O + FVector(-344, 34, 180), O + FVector(700, -58, 144), O + FVector(700, 68, 118), 74.f, 0.45f, -84.f, -90.f));
+	S.Cams.Last().RollEase = 0;
 	S.Cams.Last().bSettle = true;
-	S.Cams.Last().Jolt = 0.8f; S.Cams.Last().Calms = 8.f; // one kick, gone after ten pictures
+	S.Cams.Last().Jolt = 0.35f; S.Cams.Last().Calms = 6.f;
 	S.Cams.Add(WkCut(Black + 0.1f, O + FVector(-338, 40, 176), O + FVector(-338, 40, 176), O + FVector(700, 90, 110), O + FVector(700, 90, 110), 74.f, 0.f, -92.f, -92.f));
 
 	bCaptureSeq = true;
@@ -1719,14 +1737,16 @@ TSharedPtr<FWRSequence> AWRDirector::BuildRealCrash()
 			const float Late = Hit - 0.12f + 0.02f * (i % 4);
 			const float Wheel = Steering(T);
 			{
-				// heads turn to whoever speaks; when it goes over, everybody hangs to the low side, and goes down when Mara shouts
-				static const float ToRight[] = { 0.f, 62.f, -48.f, 24.f, -50.f, 14.f, 8.f, 0.f, 0.f, -40.f };
-				float Want = i == 4 ? 34.f : 0.f; // the boy looks out of his window
-				if (i == 1 && T > 6.7f && T < 11.6f) { Want = T < 9.6f || T > 10.4f ? ToRight[1] : 30.f; }
-				if (i == 4 && T > 5.9f && T < 11.f) { Want = ToRight[4]; }
-				if (i == 2 && T > 10.4f && T < 13.f) { Want = ToRight[2]; }
-				if (i == 3 && T > 9.f && T < 12.2f) { Want = ToRight[3]; }
-				if (i == 9 && T > 13.2f && T < 15.f) { Want = ToRight[9]; }
+				// heads turn naturally toward whoever speaks and toward the front windshield when Dale warns he's going too fast
+				static const float ToRight[] = { 0.f, 52.f, -44.f, 34.f, -46.f, 16.f, -18.f, 14.f, -14.f, -38.f };
+				float Want = i == 4 ? 32.f : 0.f; // the boy looks out of his window
+				if (i == 1 && T > 6.4f && T < 12.2f) { Want = T < 9.4f || T > 10.6f ? ToRight[1] : 24.f; }
+				if (i == 1 && T >= 12.2f && T < 15.f) { Want = -12.f; } // Irene glances forward when Dale speaks
+				if (i == 4 && T > 5.8f && T < 11.4f) { Want = ToRight[4]; }
+				if (i == 2 && T > 9.8f && T < 13.8f) { Want = ToRight[2]; }
+				if (i == 3 && T > 8.2f && T < 12.0f) { Want = ToRight[3]; }
+				if (i == 3 && T >= 12.0f && T < 15.f) { Want = -14.f; } // Dale looks down the aisle toward Walt
+				if (i == 9 && T > 12.8f && T < 15.f) { Want = ToRight[9]; }
 				float& Is = (*Turned)[i];
 				Is = FMath::FInterpTo(Is, Want, FMath::Clamp(T - *TurnedAt, 0.f, 0.1f), 2.6f + 0.3f * (i % 3));
 				// everybody gives with the bus, a little later than it moves
@@ -2101,9 +2121,9 @@ void AWRDirector::TickLeavers(float Film)
 		HoldOf(L.Who, FMath::SmoothStep(Cruise + 0.5f, Cruise + 3.f, Going) * (L.Who == TEXT("toby") ? FMath::SmoothStep(83.5f, 86.f, T) : 1.f), St);
 		if (L.Who == TEXT("mara") && Film < WkOut)
 		{
-			// first she is with the one in the belt, who is you: facing the other way, in front of the camera. The cut to the outside hides her going back
+			// already crouched leaning in as the fade-in from black opens (avoids rising straight up like a puppet)
 			Fig->SetWorldLocationAndRotation(Exit.TransformPosition(FVector(-262, 22, 0)), FRotator(0, YawOut + 180.f, 0));
-			if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> With = RealMove(TEXT("mara_talk"))) { St.Move = With; St.MoveTime = FMath::Max(0.f, Film - WkBack + 0.1f); St.bMirror = false; }
+			if (const TSharedPtr<FWRMove, ESPMode::ThreadSafe> With = RealMove(TEXT("mara_talk"))) { St.Move = With; St.MoveTime = FMath::Max(0.f, Film - WkBack + 1.85f); St.bMirror = false; }
 		}
 		else
 		{

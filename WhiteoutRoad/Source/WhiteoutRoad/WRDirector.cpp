@@ -1240,7 +1240,7 @@ void AWRDirector::UpdateCamera(float Dt)
 			if (UCineCameraComponent* Cine = Cast<UCineCameraComponent>(Cam))
 			{
 				Cine->FocusSettings.ManualFocusDistance = FocusDistance;
-				Cine->PostProcessSettings.MotionBlurAmount = Seq.IsValid() ? 0.4f : 0.f;
+				Cine->PostProcessSettings.MotionBlurAmount = Seq.IsValid() ? 0.18f : 0.f;
 				Cine->CurrentAperture = Aperture;
 			}
 		}
