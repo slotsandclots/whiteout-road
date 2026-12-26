@@ -148,6 +148,8 @@ public:
 	/** Who turned up at the last event somebody can turn up at: the mark it answered, and for somebody left behind who that is. For the picture only. */
 	const FString& GetMetMark() const { return MetMark; }
 	const FString& GetMetBehind() const { return MetBehind; }
+	/** The one you left is back, and does not feel the cold. */
+	bool IsMetOdd() const { return bMetOdd; }
 	/** Under eighteen, as "actorChild" in the rules has it: what the picture must not show happening to them. */
 	bool IsChild(const FString& Id) const { return Id != TEXT("player") && CompJ(Id)[TEXT("age")].I() < 18; }
 	/** Still stuck in the bus at the wreck (for the picture only; no rule reads this). */
@@ -156,6 +158,15 @@ public:
 	bool IsAsleep(const FString& Id) const;
 	/** Living companions in the car, in boarding order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetPartyIds() const { return Aboard(); }
+	/** While the car is filled: whoever has been told no, and whoever still waits to be asked. */
+	const TArray<FString>& GetLeftIds() const { return Left; }
+	/** The dawn: who of yours is out on the ice, and who has turned around because you called them. */
+	TArray<FString> GetOnIce() const { return OnIce(); }
+	const TArray<FString>& GetReturned() const { return Returned; }
+	/** Who is called off the ice, in this order, and who stayed on the dock with you to shout. For the staging. */
+	const TArray<FString>& GetCallIds() const { return CallIds; }
+	const FString& GetCallFriend() const { return CallFriend; }
+	const TArray<FString>& GetQueueIds() const { return Queue; }
 	/** Ids of everyone in this run's opening, in file order. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") TArray<FString> GetAllCompanionIds() const;
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetNodeType() const;
@@ -300,6 +311,7 @@ private:
 	/** Left behind alive in the opening, and not met again yet. */
 	TArray<FString> Behind;
 	FString MetBehind;
+	bool bMetOdd = false;
 	/** Left behind, and heard on the radio since: the one who turns up, if anybody does. */
 	FString Heard;
 	/** You held the bridge and the car went on without you. */
@@ -367,6 +379,10 @@ private:
 	TArray<FString> CallIds, Returned;
 	int32 CallAt = 0;
 	FString CallFriend;
+	/** What the next page of the calling shows (FWRScreen::Act), what came of the last answer, and how many of its paragraphs belong to that. */
+	FString CallAct, CallWas;
+	int32 CallParas = 0;
+	void ActCall(FWRScreen& S, const FString& Who) const;
 
 	// opening
 	int32 SalvLeft = 0;
@@ -499,6 +515,10 @@ private:
 	void OpenBoarding();
 	void BoardNext(TArray<FString> Paras);
 	TArray<FString> RefusedWords(const FString& Id) const;
+	void SeatAct(FWRScreen& S, const TCHAR* What, int32 Before);
+	void LeaveOut(const FString& Id);
+	/** Who got in and who was told no since the last page, for the staging. */
+	TArray<FString> SeatWas;
 	TArray<FString> SeatPerson(const FString& Id);
 	void OpenLastLook();
 	void OpenLeave();
@@ -521,7 +541,7 @@ private:
 	void SecretPlace();
 	void WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then);
 	void DrawSay(const FString& Id);
-	void WalkScreen(const TArray<FString>& Paras, FThen Then);
+	void WalkScreen(const TArray<FString>& Paras, FThen Then, int32 LeadParas = 0);
 	void Fetch(const FString& Id);
 	// 1911 (names1911.json, events_1911.json)
 	void DrawPageDays();
