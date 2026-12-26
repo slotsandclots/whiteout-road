@@ -37,7 +37,7 @@ On the developer's PC only (git-ignored); not in this repository. See `ART.md`.
 
 ## Sound recordings in the game
 
-Cut and mixed by `tools/sound/recordings/cut.py`; the results are in `WhiteoutRoad/Content/Audio/Sfx/`. All are CC0 (public domain): no payment and no credit needed.
+Cut and mixed by `tools/sound/recordings/cut.py` (humming and the Sleeper's call: `tools/sound/sleeper.py`); the results are in `WhiteoutRoad/Content/Audio/Sfx/`. All are CC0 (public domain): no payment and no credit needed.
 
 | What | Source | Licence |
 | --- | --- | --- |
@@ -90,6 +90,11 @@ The second set, single clips of [FSD50K](https://huggingface.co/datasets/Fhrozen
 | Car Windshield Wipers | weaveofk | https://freesound.org/s/349188/ |
 | Howling wolves | Kingcornz | https://freesound.org/s/378334/ |
 | 13-Aullido Lobo.wav | efsdcnveoi | https://freesound.org/s/427694/ |
+| woman humming | PSsoundproject | https://freesound.org/s/183565/ |
+| Mockingbird.mp3 | AlucardsBride | https://freesound.org/s/179928/ |
+| test.aif | emilpetersen | https://freesound.org/s/84913/ |
+| Cow Scream | gibarroule | https://freesound.org/s/365134/ |
+| Lion lament | roman_cgr | https://freesound.org/s/223978/ |
 
 ## Instruments in the music
 

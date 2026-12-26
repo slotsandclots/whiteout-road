@@ -423,7 +423,7 @@ void FWRNight::SeatGone()
 	else
 	{
 		MoDrive(S, D.CarRoot, 1.4f, Away, { Road[0], Road[0] + (Road[1] - Road[0]) * 0.5, Road[1], FMath::Lerp(Road[1], Road[2], 0.35) }, true);
-		TWeakObjectPtr<USceneComponent> Goes = D.CarRoot.Get(); const FVector There = Begin + Way * 500.; const FRotator Round(0, (float)Way.Rotation().Yaw, 0);
+		TWeakObjectPtr<USceneComponent> Goes = D.CarRoot.Get(); const FVector There = Begin + Way * 1000.; const FRotator Round(0, (float)Way.Rotation().Yaw, 0);
 		MoCue(S, Away, [Goes, There, Round]() { if (Goes.IsValid()) { Goes->SetWorldLocationAndRotation(There, Round); } }); // on the cut
 		MoDrive(S, D.CarRoot, Away, S.Length - 0.05f, { There, There + Way * 500., There + Way * 1300., There + Way * 4000. });
 	}
