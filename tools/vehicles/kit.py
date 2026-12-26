@@ -190,7 +190,7 @@ def panel(shape, surf, thick, m, r=.004, step=.08, back=True):
         L = [at(p + n * r * a, r * b) for a, b in prof]
         if thick > r: L.append(at(p, thick))
         k = len(p)
-        put(np.vstack(L), [(j * k + i, (j + 1) * k + i, (j + 1) * k + (i + 1) % k, j * k + (i + 1) % k) for j in range(len(L) - 1) for i in range(k)])
+        put(np.vstack(L), [(j * k + i, (j + 1) * k + i, (j + 1) * k + (i + 1) % k, j * k + (i + 1) % k)[::1 if ROUND_IN else -1] for j in range(len(L) - 1) for i in range(k)])
     if back: put(*cap([p for p, n in rings], thick, True))
     return add(np.vstack(V), F, m, fix=False)
 
@@ -239,7 +239,7 @@ def text(s, size, m, place, depth=.0006, align='CENTER'):
     o = bpy.data.objects.new('t', c); bpy.context.collection.objects.link(o)
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
     V = [place(v.co.x, v.co.y) for v in me.vertices]
-    return add(V, [tuple(p.vertices) for p in me.polygons], m, fix=False)
+    o = add(V, [tuple(p.vertices) for p in me.polygons], m, fix=False); o['letters'] = 1; return o
 
 
 def noise3(p, s, seed=0):

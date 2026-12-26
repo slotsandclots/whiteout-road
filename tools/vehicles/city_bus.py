@@ -4,7 +4,9 @@ from school_bus import *
 import school_bus as sb
 weather.TABLE.update({'deadamber': ((.30, .085, .008), .22, 0, 0, 0, 0, .9, .1), 'deadred': ((.17, .008, .006), .22, 0, 0, 0, 0, .9, .1), 'deadwhite': ((.30, .30, .29), .22, 0, 0, 0, 0, .9, .1), 'busband': ((.018, .050, .115), .42, 0, 0, .8, .75, 1.0, .12), 'signamber': ((.62, .30, .03), .6, 0, 0, 0, 0, .2, 0), 'seatblue': ((.030, .055, .12), .42, 0, 0, .2, 0, .25, .15), 'seatpad': ((.055, .060, .085), .9, 0, 0, 0, 0, .3, .9), 'poleyellow': ((.55, .36, .02), .35, 0, 0, .5, 0, .2, .05), 'litter': ((.42, .40, .35), .9, 0, 0, 0, 0, .3, .3)})
 SETS = {'CityBusBody': (['body'], 4096), 'CityBusInside': (['inside'], 2048), 'CityBusWheel': (['wheel'], 512)}; WHEELSETS = ('CityBusWheel',); WHEELS = {'wheel': [(3.30, 1.10), (-3.10, 1.10)]}
-PARTS = {'SM_City_Bus': ['CityBusBody', 'CityBusWheel'], 'SM_City_Bus_Inside': ['CityBusInside']}; TRANS = 'SM_City_Bus_Trans'; SNOW = {'snow': 'SM_City_Bus_Snow'}; FOLDER = 'CityBus'
+PARTS = {'SM_City_Bus': ['CityBusBody'], 'SM_City_Bus_Wheel': ['CityBusWheel'], 'SM_City_Bus_Inside': ['CityBusInside']}; TRANS = 'SM_City_Bus_Trans'; SNOW = {'snow': 'SM_City_Bus_Snow'}; FOLDER = 'CityBus'
+SOLO = {'CityBusWheel': .50}          # wheel: hub at x, side (1 left: as it is, -1 right: turned half round z), height in cm, see vehicle.json
+MOVING = {1: ('SM_City_Bus_Door_Rear', (4.36, -1.23, 0), (0, 0, 1)), 2: ('SM_City_Bus_Door_Front', (5.40, -1.23, 0), (0, 0, 1)), 3: ('SM_City_Bus_Wiper_L', (6.10, .60, 1.17), (1, 0, .12)), 4: ('SM_City_Bus_Wiper_R', (6.10, -.60, 1.17), (1, 0, .12))}
 PAINT = (.44, .43, .38); WEAR = .6; DIRT = 1.25; LOW = 1.5; SEAMS = ((1.46, .45), (1.04, .30), (2.62, .35), (.70, .12)); SPRAY = ((2.8, 1.9, 1.4), (-3.6, 1.8, 1.5), (5.6, .9, 1.0)); LAMPS = []; CABIN = (0, 0, 2.4); GLOW = []
 VIEWS = {'q': ((13.6, 7.4, 1.7), (1.6, .2, 1.6), 44), 'door': ((11.2, -8.0, 1.7), (2.2, -.4, 1.6), 42), 'back': ((-13.6, 6.0, 1.8), (-2.2, 0, 1.6), 44), 'side': ((0, 18, 1.7), (0, 0, 1.6), 46), 'inside': ((4.0, -.10, 2.25), (-3, 0, 1.65), 20), 'nose': ((9.6, 3.0, 1.7), (5.6, .1, 1.7), 40), 'top': ((11, -9, 9), (0, 0, 2), 40)}
 HW = 1.28; X0, X1 = -6.0, 5.95; FL = .92; RF = 2.78; FA, RA, R = 3.30, -3.10, .50; D1, D2 = (4.36, 5.40), (-1.02, .18)
@@ -54,13 +56,14 @@ def front():
     box((X1 - .01, 0, 2.64), (.02, 2.0, .32), 'black', .004, (0, -7, 0))          # empty: the board with the words is a print of its own (tools/print), 190 x 30 cm, just in front of this at x 5.965, z 2.64, leaning back 7 degrees
     panel(poly([(-1.23, .98), (1.23, .98), (1.235, 1.13), (-1.235, 1.13)], .01), at_(.003), .003, 'busband', .001, .1); text('2207', .10, 'white', lambda u, v: Vector(f(.86 + u, 1.055 + v, .0045)))
     for s in (1, -1):
-        wiper(f(s * .98, 1.34), f(s * .22, 1.62), f(s * .60, 1.17, .03)); panel(rect(min(s * .60, s * 1.14), .68, max(s * .60, s * 1.14), .90, .05), at_(.004), .012, 'black', .004, .1)
+        with part(3 if s > 0 else 4): wiper(f(s * .98, 1.34), f(s * .22, 1.62), f(s * .60, 1.17, .03))
+        panel(rect(min(s * .60, s * 1.14), .68, max(s * .60, s * 1.14), .90, .05), at_(.004), .012, 'black', .004, .1)
         for y in (.75, .985): c = Vector(f(s * y, .79, .016)); lathe([(.098, -.01), (.098, .012), (.088, .014), (.084, .002)], c, (1, 0, 0), 'chrome', 30, cap=False); lathe([(0, .012), (.05, .009), (.086, 0)], c, (1, 0, 0), 'headglass', 30, cap=False); lathe([(0, -.05), (.05, -.035), (.085, .0)], c, (1, 0, 0), 'mirror', 26, cap=False)
         box(Vector(f(s * 1.05, .965, .006)), (.02, .15, .05), 'deadamber', .008)
         tube([f(s * 1.15, 2.50, -.02), (X1 + .30, s * 1.42, 2.55), (X1 + .30, s * 1.46, 2.15)], .016, 'busblack', .08, 8); box((X1 + .30, s * 1.46, 1.98), (.06, .24, .42), 'busblack', .03, (0, 0, s * -10), 3); box((X1 + .267, s * 1.455, 2.02), (.006, .20, .28), 'mirror', .002, (0, 0, s * -10)); box((X1 + .267, s * 1.455, 1.83), (.006, .19, .08), 'mirror', .002, (0, 0, s * -10))
     BP = smooth_path([(5.55, -1.30, .50), (6.02, -1.27, .50), (6.18, -.9, .50), (6.22, 0, .50), (6.18, .9, .50), (6.02, 1.27, .50), (5.55, 1.30, .50)], .15); sweep(BP, [(-.03, -.13), (.03, -.13), (.05, -.08), (.05, .08), (.03, .13), (-.03, .13)], 'busblack'); box((6.275, 0, .50), (.008, .32, .15), 'signplate', .003); text('CT 2207', .07, 'markdark', lambda u, v: (6.280, u, .50 + v))
     # a rack for bicycles, folded up
-    tube([(6.24, -.62, .72), (6.30, -.62, 1.06), (6.30, .62, 1.06), (6.24, .62, .72)], .016, 'alu', .05, 8); [tube([(6.25, y, .74), (6.31, y, 1.05)], .012, 'alu', n=7) for y in (-.30, 0, .30)]; tube([(6.22, -.62, .74), (6.22, .62, .74)], .016, 'alu', n=8)
+    tube([(6.24, -.62, .72), (6.30, -.62, 1.06), (6.30, .62, 1.06), (6.24, .62, .72)], .016, 'alu', .05, 8); [tube([(6.25, y, .74), (6.31, y, 1.05)], .012, 'alu', n=7) for y in (-.30, 0, .30)]; tube([(6.22, -.62, .74), (6.22, .62, .74)], .016, 'alu', n=8); [box((6.14, y, .74), (.20, .05, .04), 'steel', .008) for y in (-.45, .45)]
 
 
 def back():
@@ -73,8 +76,8 @@ def back():
 
 
 def under():
-    box((0, 0, .80), (11.6, 2.36, .10), 'steel', .02)
-    for s in (1, -1): box((0, s * .45, .62), (11.2, .09, .24), 'steel', .01); box((.9, s * .95, .56), (1.9, .40, .34), 'steel', .03)
+    box((0, .35, .80), (11.6, 1.66, .10), 'steel', .02); [box(((a + b) / 2, -.83, .80), (b - a, .70, .10), 'steel', .02) for a, b in ((-5.8, D2[0]), (D2[1], D1[0]), (D1[1], 5.8))]          # open over the steps
+    for s in (1, -1): box((0, s * .45, .62), (11.2, .09, .24), 'steel', .01); box((1.05, s * .95, .56), (1.6, .40, .34), 'steel', .03)
     for x in (FA, RA): cyl((x, -1.05, R), (x, 1.05, R), .07, 'steel', 14); lathe([(0, -.2), (.16, -.12), (.18, 0), (.16, .12), (0, .2)], (x, 0, R), (0, 1, 0), 'steel', 20, cap=False)
     box((-5.0, 0, .62), (1.7, 1.7, .5), 'steel', .05); tube([(-4.2, -.3, .40), (-5.4, -.8, .36), (-6.1, -.8, .36)], .045, 'steel', .1, 10)
 
@@ -82,17 +85,18 @@ def under():
 def doors():
     """the front door stands folded open, the middle one is shut"""
     def leaf(w, z0=.42, z1=2.52):
-        d = rect(-w / 2, z0, w / 2, z1, .04); q = rect(-w / 2 + .055, z0 + .16, w / 2 - .055, z1 - .10, .06); panel(d.difference(q), lambda u, v: (-u, 0, v), .03, 'busblack', .006, .2); pane(q, lambda off: (lambda u, v: (-u, off, v)), w=.012); box((w / 2 - .09, .03, 1.45), (.02, .02, .8), 'alu', .006)
+        d = rect(-w / 2, z0, w / 2, z1, .04); q = rect(-w / 2 + .055, z0 + .16, w / 2 - .055, z1 - .10, .06); panel(d.difference(q), lambda u, v: (-u, 0, v), .03, 'busblack', .006, .2); pane(q, lambda off: (lambda u, v: (-u, off, v)), w=.012); box((w / 2 - .09, .022, 1.45), (.02, .02, .8), 'alu', .006)
     grp('body')
     for x, a, k_ in ((D1[0] + .03, 84, 0), (D1[1] - .03, -84, 1)):
-        old = set(bpy.data.objects); leaf(.50)
+        old = set(bpy.data.objects)
+        with part(k_ + 1): leaf(.50)
         for o in [o for o in bpy.data.objects if o not in old]: o.data.transform(Matrix.Translation((x, -HW + .05 - .20, 0)) @ Matrix.Rotation(math.radians(180 + a), 4, 'Z'))
     for k in (0, 1):
         old = set(bpy.data.objects); leaf(.585)
         for o in [o for o in bpy.data.objects if o not in old]: o.data.transform(Matrix.Translation((D2[0] + .30 + k * .60, -HW + .055, 0)) @ Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Translation((0, 0, 0)))
     grp('inside')
     for x0, x1 in (D1, D2):
-        c, l = (x0 + x1) / 2, x1 - x0 - .04
+        c, l = (x0 + x1) / 2, x1 - x0 - .04; box((c, -.58, FL - .02), (l + .04, .20, .05), 'busfloor', .004)
         for i, z in enumerate((.40, .66)): box((c, -1.08 + i * .26, z), (l, .30, .05), 'busfloor', .01); box((c, -1.08 + i * .26 + .15, z + .13), (l, .02, .26), 'steel', .005); box((c, -1.225 + i * .26, z + .026), (l - .02, .02, .012), 'poleyellow', .003)
         for x in (x0 + .01, x1 - .01): box((x, -.92, .66), (.02, .66, .56), 'steel', .004)
 
@@ -115,7 +119,7 @@ def inside():
     for x in (-1.55, -2.32, -4.1, -4.87): pair(x, -1)
     for x in (2.55, 1.78, 1.01, .24, -.53, -1.30, -2.07, -4.1, -4.87): pair(x, 1)
     for x in (2.2, 1.4): pair(x, -1)
-    for s in (1, -1): [box((x, s * .98, FL + .22), (1.42, .60, .44), 'steel', .05, seg=3) for x in (FA, RA)]          # over the wheels
+    for s in (1, -1): [box((x, s * .90, FL + .22), (1.42, .64, .44), 'steel', .05, seg=3) for x in (FA, RA)]          # over the wheels
     box((-5.55, 0, FL + .24), (.55, 2.3, .46), 'steel', .03); [box((-5.58, y, FL + .50), (.46, .43, .05), 'seatblue', .016, (0, -4, 0), 3) for y in np.linspace(-.92, .92, 5)]; [box((-5.84, y, FL + .82), (.04, .43, .60), 'seatblue', .016, (0, -9, 0), 3) for y in np.linspace(-.92, .92, 5)]
     for x in (3.9, .85, -.42, -1.15, -3.1): tube([(x, .52 if x in (3.9, -3.1) else -.52, FL), (x, .52 if x in (3.9, -3.1) else -.52, 2.76)], .017, 'poleyellow', n=10)
     for x in np.arange(-4.8, 3.4, 1.2):          # hand loops
@@ -133,8 +137,8 @@ def snow():
     drift(rough(rect(-2.0, -.70, -.2, .70, .12), .08, 1.6, 6), lambda x, y: (x, y, 3.205), h=.15, seed=4, edge=.2, step=.07)
     drift(rect(X0 - .265, -1.15, X0 - .07, 1.15, .04), lambda x, y: (x, y, .622), h=.10, seed=5, edge=.07, step=.04); drift(rect(6.10, -.85, 6.26, .85, .05), lambda x, y: (x, y, .632), h=.07, seed=6, edge=.06, step=.03)
     # blown in at the open door and banked up along the side
-    drift(poly([(4.42, -1.20), (5.34, -1.20), (5.30, -.60), (4.95, -.30), (4.50, -.55)], .10), lambda x, y: (x, y, max(.43, min(FL, .43 + (y + 1.15) * 1.0))), h=.10, seed=8, edge=.15, step=.05)
-    icicles([((-5.8, s * 1.255, .41), (2.0, 0, 0), 5, 1.0) for s in (1, -1)] + [((-2.3, s * 1.255, .41), (4.8, 0, 0), 8, .9) for s in (1, -1)] + [((6.2, -1.0, .37), (0, 2.0, 0), 7, .8), ((X0 - .24, -1.1, .38), (0, 2.2, 0), 7, .9), ((-5.6, 1.175, 2.77), (11, 0, 0), 14, .9), ((-5.6, -1.175, 2.77), (11, 0, 0), 14, .9), ((6.02, -1.0, 2.86), (0, 2.0, 0), 6, .7)])
+    drift(poly([(4.42, -1.20), (5.34, -1.20), (5.30, -.60), (4.95, -.30), (4.50, -.55)], .10), lambda x, y: (x, y, (.425 if y < -.93 else .685 if y < -.67 else .925)), h=.10, seed=8, edge=.15, step=.05)
+    icicles([((-5.8, s * 1.255, .41), (2.0, 0, 0), 5, 1.0) for s in (1, -1)] + [((-2.3, s * 1.255, .41), (4.8, 0, 0), 8, .9) for s in (1, -1)] + [((6.2, -1.0, .37), (0, 2.0, 0), 7, .8), ((X0 - .24, -1.1, .38), (0, 2.2, 0), 7, .9), ((-5.6, 1.175, 2.77), (11, 0, 0), 14, .9), ((-5.6, -1.175, 2.77), (11, 0, 0), 14, .9), ((5.92, -1.0, 2.86), (0, 2.0, 0), 6, .7)])
 
 
 if __name__ == '__main__':

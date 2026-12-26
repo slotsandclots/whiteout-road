@@ -222,10 +222,12 @@ void AWRDirector::InitRealWreck()
 	for (int32 i = 0; i < Made.Keys.Num(); ++i)
 	{
 		if (!Made.Vals[i].Has(TEXT("else"))) { continue; }
-		int32 Gone = 0;
-		for (const FWRJ& Part : Made.Vals[i][TEXT("parts")].Arr) { Gone += FPackageName::DoesPackageExist(Part.S()) ? 0 : 1; }
+		auto Missing = [](const FWRJ& Car) { int32 N = 0; for (const FWRJ& Part : Car[TEXT("parts")].Arr) { N += FPackageName::DoesPackageExist(Part.S()) ? 0 : 1; } return N; };
+		const int32 Gone = Missing(Made.Vals[i]);
 		if (Gone == 0) { continue; }
+		// the one it names may be ours as well and not here either (snowplow with loose wheels -> snowplow in one piece -> truck)
 		FWRJ V = Made[Made.Vals[i][TEXT("else")].S()];
+		for (int32 Step = 0; Step < 3 && V.Has(TEXT("else")) && Missing(V) > 0; ++Step) { const FString Next = V[TEXT("else")].S(); V = FWRJ(Made[Next]); }
 		const int32 Paint = V.Keys.IndexOfByKey(TEXT("paint"));
 		if (Paint != INDEX_NONE) { V.Vals[Paint] = Made.Vals[i][TEXT("paint")]; }
 		Vehicles.Vals[i] = V; // nothing at all if there is no other: then it is simply not there

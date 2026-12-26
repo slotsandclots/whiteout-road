@@ -25,7 +25,7 @@ def drum(m, inside, cut):
     c = [(cos(t), sin(t)) for t in a]
     for q, z in ((R, None), (R, 0), (R - .2, .28), (R - .5, .12), (R - .5, -1)): V += [(q * x, q * y, 80 if z is None else top[i] + z) for i, (x, y) in enumerate(c)]
     add(V, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(4) for i in range(n)], m)
-    V = [((R - .5) * x, (R - .5) * y, top[i] - 1) for i, (x, y) in enumerate(c)] + [((R - .5) * x, (R - .5) * y, 60) for x, y in c]; add(V, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], inside)
+    V = [((R - .5) * x, (R - .5) * y, top[i] - 1) for i, (x, y) in enumerate(c)] + [((R - .5) * x, (R - .5) * y, 60) for x, y in c]; add(V, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], inside).data.flip_normals()          # it is seen from within
     k = 16; V = [(0, 0, 69.6)]; F = []          # the ice, bulged and cracked by the frost
     for j in range(1, k + 1):
         q = (R - .5) * j / k
@@ -147,7 +147,7 @@ def bow_saw():
     for z in (1.12, 1.28): V += [(x, -.4, z) for x in X] + [(x, -2.7 - (1.0 if i % 2 and i % 12 != 1 else 0), z) for i, x in enumerate(X)]
     k = len(X); F = [(k + i, k + i + 1, i + 1, i) for i in range(k - 1)]; F = [f[::-1] for f in F] + [tuple(v + 2 * k for v in f) for f in F] + [(k + i, 3 * k + i, 3 * k + i + 1, k + i + 1) for i in range(k - 1)] + [(i, i + 1, 2 * k + i + 1, 2 * k + i) for i in range(k - 1)]; add(V, F, 'bladesteel', smooth=False)
     for x in (-37, 37): box((x, -1.2, 1.2), (2.2, 4.4, 1.5), 'steelbit', .25); cyl((x, -1.6, .2), (x, -1.6, 2.6), .7, 'steelbit', 6, .1)
-    p = [(33.0, 21.5, 1.2), (36.2, 17, 1.2), (38.0, 11, 1.2), (37.6, 6, 1.2)]; tube(p, 1.6, 'vinylgrip', 3, 16)
+    tube([q for q in P if q[0] > 30 and 4.5 < q[1] < 21.5], 1.6, 'vinylgrip', 0, 16)
 
 
 stuff('vinylgrip', (.018, .018, .019), .65, grain=('cast', 5, .4), dirt=.5, scratch=.4, smudge=.5)
@@ -206,12 +206,12 @@ stuff('drumred', (.15, .024, .014), .52, .1, edge=((.20, .16, .13), .9, .45, .8)
 stuff('hoseblack', (.018, .017, .017), .78, dirt=.8, grain=('cast', 5, .4), scratch=.3); stuff('nickel', (.36, .34, .30), .34, 1, spots=((.16, .10, .05), .45), dirt=.7, scratch=.6, var=.3); stuff('forged', (.075, .060, .050), .60, .8, spots=((.15, .052, .016), .75), dirt=.7, edge=((.36, .32, .29), .8, .32, 1), grain=('cast', 4, .6), var=.35, radius=.12)
 
 
-def closed_drum(m='drumred'):
+def closed_drum(m='drumred', turn_=0):
     """a 55 gallon drum, shut: 88 cm high, 58 across. Its filler hole is at x -15, y 0, z 87"""
     R = 29.2; bead = lambda z, h=2.6: [(R, z - h), (R + .9, z - h * .55), (R + 1.2, z), (R + .9, z + h * .55), (R, z + h)]
     lathe([(0, 1.2), (R - 2.4, 1.2), (R - 2.0, 0), (R - .6, 0), (R - .1, .8), (R, 2.4), (R, 14)] + bead(30) + [(R, 45)] + bead(59) + [(R, 74), (R, 85.6), (R + .35, 86.4), (R + .35, 87.8), (R - .2, 88.2), (R - 1.0, 88.0), (R - 1.3, 86.4), (R - 2.6, 86.0), (R - 9, 86.3), (0, 86.6)], (0, 0, 0), (0, 0, 1), m, 96, cap=False)
     lathe([(3.4, -.3), (3.4, .8), (3.0, 1.1), (2.6, 1.1)], (-15, 0, 86.3), (0, 0, 1), 'steelbit', 28, cap=False); lathe([(2.2, -.3), (2.2, .9), (1.9, 1.2), (0, 1.2)], (17, 0, 86.3), (0, 0, 1), 'steelbit', 24, cap=False); box((17, 0, 87.6), (2.6, .6, .5), 'steelbit', .15)
-    on = lambda u, z: ((R + .05) * cos(math.pi + u / R), (R + .05) * sin(math.pi + u / R), z)
+    on = lambda u, z: ((R + .05) * cos(math.pi + turn_ + u / R), (R + .05) * sin(math.pi + turn_ + u / R), z)
     text('DIESEL', 8.6, 'stencil', lambda u, v: on(u, 44.5 + v), .03); text('A C L   ENGINE SHED', 2.9, 'stencil', lambda u, v: on(u, 36.8 + v), .03); text('NO FLAMES', 3.6, 'stencil', lambda u, v: on(u, 67 + v), .03)
 
 
@@ -240,7 +240,7 @@ def hand_pump():
 @prop('SM_Fuel_Drum_Pump', 2048, cam=(30, 20), ground='snow', tag='fuel_drum_pump', fit=.88)
 def fuel_drum_pump():
     """the pump screwed into a drum, its hose hanging down and ending on the ground at -X"""
-    closed_drum()
+    closed_drum(turn_=.62)
     with made() as A: rotary_pump(4)
     lay(A, (-15, 0, 87.0)); P = [(-30.9, 0, 97.5), (-31.5, 0, 90), (-35, 3, 70), (-37, 8, 40), (-37, 13, 14), (-40, 18, 3.2), (-52, 24, 1.5), (-66, 20, 1.5), (-70, 6, 1.5), (-60, -4, 1.5), (-52, -2, 1.5)]; Q = smooth_path([Vector(p) for p in P], 9, 9); tube(Q, 1.35, 'hoseblack', 0, 14); lathe([(1.75, 0), (1.95, .3), (1.95, 1.3), (1.75, 1.6)], (-30.9, 0, 95.2), (0, 0, 1), 'steelbit', 24, cap=False); a, b = Q[-1], Q[-2]; d = (a - b).normalized(); cyl(a - d, a + d * 6, 1.5, 'brass', 20, .15)
 

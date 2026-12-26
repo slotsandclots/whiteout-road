@@ -73,7 +73,7 @@ def split_log(r, y, z, R, L_, a0, wide, x0=0):
     for j in range(k + 1):
         x = -L_ / 2 + L_ * j / k
         for i, (a, b) in enumerate(prof): q = .22 * R * .3 * noise3((x * .08, i * 1.3, sd), 1, sd); V.append((x0 + x + .3 * noise3((i, sd, j == 0), 1, 1) * (j in (0, k)), y + a - cx + q, z + b - cz + q))
-    F = [(j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i) for j in range(k) for i in range(m)]; add(V, [f for f in F if f[0] % m < n], 'bark', smooth=False); add(V, [f for f in F if f[0] % m >= n], 'split', smooth=False); add(V, [list(range(m)), [k * m + i for i in range(m)]], 'logend', smooth=False)
+    F = [(j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i) for j in range(k) for i in range(m)]; add(V, [f for f in F if f[0] % m < n], 'bark', smooth=False); add(V, [f for f in F if f[0] % m >= n], 'split', smooth=False); add(V, [list(range(m))[::-1], [k * m + i for i in range(m)]], 'logend', smooth=False, fix=False)
 
 
 @prop('SM_Firewood', 1024, cam=(38, 24), ground='snow', tag='firewood', fit=.88)

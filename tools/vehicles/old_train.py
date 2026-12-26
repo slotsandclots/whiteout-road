@@ -2,8 +2,9 @@
 Same rules as there: every car on its own origin on the rails, along x, the engine looks to +X. Car k is made at y = k * 10.
 Cab of the engine, for whoever makes its room: inside x 3.55 to 5.55, 2.80 wide, floor z 2.05, ceiling z 3.95; the engineer sits on the right (-Y)."""
 from train import *
-weather.TABLE.update({'plowred': ((.16, .024, .014), .58, .1, 0, 1.0, 1.1, 1.0, .35), 'boxbrown': ((.105, .034, .020), .68, 0, 0, .9, 1.0, 1.0, .35), 'plankgrey': ((.15, .12, .09), .9, 0, 0, 0, 0, .5, 1.6), 'desk': ((.10, .13, .11), .5, 0, 0, .3, .2, .4, .2)})
+weather.TABLE.update({'plowred': ((.16, .024, .014), .58, .1, 0, 1.0, 1.1, 1.0, .35), 'boxbrown': ((.105, .034, .020), .68, 0, 0, .9, 1.0, 1.0, .35), 'plankgrey': ((.15, .12, .09), .9, 0, 0, 0, 0, .5, 1.6), 'deadamber_': ((.34, .10, .010), .22, 0, 0, 0, 0, .8, .1), 'desk': ((.10, .13, .11), .5, 0, 0, .3, .2, .4, .2)})
 SETS = {'OldEngine': (['engine'], 4096), 'OldBoxcar': (['boxcar'], 2048)}; PARTS = {'SM_Old_Engine': ['OldEngine'], 'SM_Boxcar': ['OldBoxcar']}; TRANS = {0: 'SM_Old_Engine_Lit'}; FOLDER = 'OldTrain'
+MOVING = {3: ('SM_Old_Engine_Door_L', (4.24, 1.47, 1.95), (0, 0, 1)), 4: ('SM_Old_Engine_Door_R', (4.24, -1.47, 1.95), (0, 0, 1)), 5: ('SM_Old_Engine_Wiper_L', (5.50, .60, 3.62), (1, 0, .3)), 6: ('SM_Old_Engine_Wiper_R', (5.50, -.60, 3.62), (1, 0, .3))}; WHOLE = {}
 SNOW = {'snow_engine': 'SM_Old_Engine_Lit', 'snow_boxcar': 'SM_Boxcar_Lit'}; MOVE = {'SM_Boxcar': (0, -10, 0), 'SM_Boxcar_Lit': (0, -10, 0)}
 BOGIES = {'engine': (4.7, -4.9), 'boxcar': (4.3, -4.3)}; LENGTH = {'engine': 18.6, 'boxcar': 13.4}; LOW = 1.6; SEAMS = ((3.28, .7), (1.86, .4), (2.75, .4)); LAMPS = [(7.75, 0, 2.48)]; CABIN = (4.6, 0, 3.6); GLOW = []
 VIEWS = {'q': ((17.5, 8.6, 1.9), (2.2, 0, 2.2), 36), 'side': ((0, -26, 2.2), (.6, 0, 2.2), 40), 'front': ((18.5, -3.2, 1.7), (5, 0, 2.2), 46), 'nose': ((12.2, 5.2, 3.0), (6.0, .1, 2.5), 40), 'back': ((-16, -8, 2.2), (-3, 0, 2.3), 38), 'box': ((13, 0.6, 2.0), (0, 10, 2.1), 34), 'boxside': ((-3, 28, 2.2), (0, 10, 2.2), 38), 'top': ((12, 9, 9), (0, 0, 3), 36)}
@@ -24,7 +25,8 @@ def engine():
         for h in [win, d] + H: O = O.difference(h)
         panel(O, S_(), .05, 'coachgreen', .006, .3); pane(win, S_, w=.025, body='engine')
         for (x, z), h in zip(ports, H): pane(h, S_, w=.02, body='engine'); lathe([(.20, .0), (.21, .022), (.245, .020), (.25, 0)], (x, W, z), (0, 1, 0), 'alu', 36, cap=False)
-        dw = P2([(D[0] + .12, 2.85), (D[1] - .12, 2.85), (D[1] - .12, 3.50), (D[0] + .12, 3.50)], .05); panel(d.buffer(-.008).difference(dw), S_(-.02), .05, 'coachgreen', .008, .2); pane(dw, lambda o: S_(o - .02), w=.02, body='engine'); handle(D[0] + .10, W - .012, 2.62, .12)
+        dw = P2([(D[0] + .12, 2.85), (D[1] - .12, 2.85), (D[1] - .12, 3.50), (D[0] + .12, 3.50)], .05)
+        with part(3 if s > 0 else 4): panel(d.buffer(-.008).difference(dw), S_(-.02), .05, 'coachgreen', .008, .2); pane(dw, lambda o: S_(o - .02), w=.02, body='engine'); handle(D[0] + .10, W - .012, 2.62, .12)
         # the long grille high on the side
         n = 8; x0, x1 = -7.35, 3.30; w_ = (x1 - x0) / n; panel(P2([(x0, 3.26), (x1, 3.26), (x1, 3.68), (x0, 3.68)], .02), S_(.002), .004, 'black', .001, .4)
         for i in range(n):
@@ -53,7 +55,8 @@ def engine():
     panel(O, wall, .05, 'coachgreen', .006, .15)
     for p in P: pane(p, lambda off: (lambda y, z: wall(y, z, off)), w=.022, body='engine')
     for s in (1, -1): tube([(XS, s * W, 1.0), (XS, s * W, 2.72), (XS - .325, s * (W - .012), ZT)], .032, 'coachgreen', .1, 12)
-    for s in (1, -1): wiper(wall(s * .62, 3.42), wall(s * .56, 2.98), wall(s * .60, 3.62, .02))
+    for s in (1, -1):
+        with part(5 if s > 0 else 6): wiper(wall(s * .62, 3.42), wall(s * .56, 2.98), wall(s * .60, 3.62, .02))
     # nose
     A = np.linspace(-1, 1, 65); Z = [.98, 1.2, 1.5, 1.8, 2.0] + [2.0 + .92 * math.sin(e) ** .8 for e in np.linspace(.12, math.pi / 2, 20)]; n = len(A); add([nose(a, z) for z in Z for a in A], [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(len(Z) - 1) for i in range(n - 1)], 'coachgreen')
     def band(z0, z1, a0, a1, m, off=.008, k=48):
@@ -61,21 +64,24 @@ def engine():
     band(1.56, 1.86, -1, 1, 'railmark'); band(1.94, 1.965, -1, 1, 'railmark')
     # the wings above the band meet in a point under the lamp
     for a0, a1 in ((-1, 0), (0, 1)):
-        k = 40; q = np.linspace(a0, a1, k + 1); V = [nose(a, 1.99 + (1 - abs(a)) ** 2.2 * .24 * e, .007) for a in q for e in (0, 1)]; add(V, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(k)], 'railmark')
+        k = 40; q = np.linspace(a0, a1, k + 1); V = [nose(a, 1.99 + (1 - abs(a)) ** 2.2 * .24 * e, .007) for a in q for e in np.linspace(0, 1, 7)]; add(V, [(7 * i + j, 7 * i + 7 + j, 7 * i + 8 + j, 7 * i + 1 + j) for i in range(k) for j in range(6)], 'railmark')
+    O = poly([(XS - .1, -W)] + [tuple(nose(a, 1.0))[:2] for a in A] + [(XS - .1, W)], .001); panel(O, lambda u, v: (u, -v, 1.0), .02, 'steel', .002, .4)
     c = nose(0, 2.50); cyl((c.x - .22, 0, 2.52), (c.x + .05, 0, 2.52), .205, 'coachgreen', 40, .02); lathe([(.205, 0), (.205, .03), (.17, .035), (.165, 0)], (c.x + .04, 0, 2.52), (1, 0, 0), 'alu', 40, cap=False); lamp((c.x + .045, 0, 2.52), .155, 'lens', .05)
     for s in (1, -1):
         b = nose(s * .50, 2.45); b.x += .05; b.y += s * .05; box((b.x - .04, b.y * .98, 2.50), (.12, .62, .24), 'coachgreen', .03, (0, 0, s * 42), 3); u = Vector((math.cos(rad_(42)), s * math.sin(rad_(42)), 0)); v_ = Vector((-u.y, u.x, 0)); c0 = Vector((b.x - .04, b.y * .98, 2.50)) + u * .062; box(c0, (.006, .54, .18), 'black', .002, (0, 0, s * 42)); text('1126', .15, 'railmark', lambda p, q, c0=c0, u=u, v_=v_: c0 + u * .0045 + v_ * p + Vector((0, 0, q)))
         c = nose(s * .30, 1.30); lathe([(0, .035), (.05, .03), (.07, .012), (.074, 0)], c, (1, s * .25, 0), 'lampred', 24, cap=False)
+    for s in (1, -1): c = nose(s * .17, 2.52, .004); box(c, (.03, .15, .19), 'coachgreen', .012, (0, -22, s * 16), 3); box(c + Vector((.012, 0, .075)), (.03, .10, .02), 'steel', .005, (0, -22, s * 16))
     for z in (1.22, 1.52, 1.90, 2.26): p, q = nose(.60, z), nose(.76, z); m = lambda e, w: e + Vector((.06, .06, 0)) * w; tube([p, m(p, 1), m(q, 1), q], .012, 'alu', .02, 8)
-    tube([wall(.2, 2.80, .02), Vector(wall(.2, 2.80, .10)), Vector(wall(1.2, 2.76, .10)), wall(1.2, 2.76, .02)], .012, 'alu', .03, 8); tube([wall(-.2, 2.80, .02), Vector(wall(-.2, 2.80, .10)), Vector(wall(-1.2, 2.76, .10)), wall(-1.2, 2.76, .02)], .012, 'alu', .03, 8)
     # on the roof: fans, exhausts, horns, a line to hold on to
     top = 4.27
     for x in (-6.5, -5.35, -4.2, -3.05): lathe([(.50, -.06), (.52, .03), (.52, .15), (.46, .17), (.44, .09), (0, .09)], (x, 0, top), (0, 0, 1), 'steel', 40, cap=False); [box((x, 0, top + .155), (.94, .018, .018), 'steel', .003, (0, 0, a)) for a in range(0, 180, 30)]; [tube([(x + r * math.cos(a), r * math.sin(a), top + .165) for a in np.linspace(0, 2 * math.pi, 33)], .006, 'steel', 0, 5) for r in (.16, .30)]
+    box((-3.05, 0, top + .26), (1.22, 1.10, .20), 'coachgreen', .03, seg=3); [box((-3.05, s * .555, top + .26), (.9, .012, .10), 'black', .003) for s in (1, -1)]; [box((-3.05 + i * .15, 0, top + .365), (.05, .84, .012), 'black', .003) for i in range(-3, 4)]          # the hatch that keeps the engine warm in winter
+    cyl((4.05, .55, top - .06), (4.05, .55, top + .05), .05, 'steel', 18, .01); cyl((4.05, .55, top + .05), (4.05, .55, top + .42), .008, 'steel', 8, .002, .004); cyl((3.95, 0, top - .04), (3.95, 0, top + .03), .11, 'steel', 24, .01); lathe([(.085, 0), (.085, .09), (.06, .13), (0, .145)], (3.95, 0, top + .03), (0, 0, 1), 'deadamber_', 26, cap=False)
     for x in (-1.3, .6): box((x, 0, top + .06), (.62, .36, .22), 'steel', .04, seg=3); box((x, 0, top + .172), (.50, .24, .01), 'black', .003)
     for y, L in ((.34, .42), (-.34, .34)): lathe([(.02, 0), (.024, L * .6), (.05, L * .85), (.095, L)], (4.7, y, top + .10), (1, 0, .04), 'alu', 20, cap=False); box((4.74, y, top - .03), (.10, .05, .28), 'steel', .01)
     for s in (1, -1): tube([(-7.2, s * .95, top - .10), (-7.2, s * .97, top + .0), (3.4, s * .97, top + .0), (3.4, s * .95, top - .10)], .012, 'steel', .04, 7)
     # the end that the cars hang on
-    panel(poly([(-W, .98), (W, .98)] + [((W + .005) * math.copysign(abs(math.cos(a)) ** .42, math.cos(a)), ZT - .01 + .53 * math.sin(a) ** .5) for a in np.linspace(.02, math.pi - .02, 25)], .005), lambda u, v: (XB - .03, -u, v), .05, 'coachgreen', .01, .3); box((XB - .07, 0, 2.45), (.12, 1.05, 2.15), 'rubber', .03); box((XB - .135, 0, 2.45), (.02, .78, 1.85), 'black', .006); ladder(XB - .10, 1.12, 1.1, 3.7, along='y')
+    panel(poly([(-W, .98), (W, .98)] + [((W + .005) * math.copysign(abs(math.cos(a)) ** .42, math.cos(a)), ZT - .01 + .37 * math.sin(a) ** .5) for a in np.linspace(.02, math.pi - .02, 25)], .005), lambda u, v: (XB - .03, -u, v), .05, 'coachgreen', .01, .3); box((XB - .07, 0, 2.45), (.12, 1.05, 2.15), 'rubber', .03); box((XB - .135, 0, 2.45), (.02, .78, 1.85), 'black', .006); ladder(XB - .12, 1.12, 1.1, 3.7, along='y', wall=.10)
     box((-7.72, 0, .95), (.14, 2.7, .34), 'steel', .012); coupler(-7.85, -1); [tube([(XB, s * W, .98), (XB, s * W, ZT)], .032, 'coachgreen', 0, 12) for s in (1, -1)]
     cab(); plow()
 
@@ -85,9 +91,9 @@ rad_ = math.radians
 
 def cab():
     """as much of the inside as can be seen from the snow"""
-    box((4.56, 0, 2.02), (2.0, 2.80, .06), 'busfloor_', .005); box((3.52, 0, 2.95), (.05, 2.84, 1.9), 'desk', .01); box((4.25, 0, 3.93), (1.40, 2.7, .03), 'coachwall', .005); box((3.555, 0, 2.95), (.03, .62, 1.75), 'coachgreen', .01)
+    box((4.56, 0, 2.02), (2.0, 2.80, .06), 'busfloor_', .005); box((3.52, 0, 2.95), (.05, 2.84, 1.9), 'desk', .01); box((4.25, 0, 3.93), (1.40, 2.7, .03), 'coachwall', .005); box((5.165, 0, 3.80), (.50, 2.66, .03), 'coachwall', .005, (0, 27, 0)); box((3.555, 0, 2.95), (.03, .62, 1.75), 'coachgreen', .01)
     for s in (1, -1): box((4.55, s * 1.40, 2.42), (2.0, .03, .72), 'desk', .006); seat(4.25, s * .86, 2.72, .5, .5, head=False, floor=2.05)
-    box((5.05, -.88, 2.55), (.42, .85, 1.0), 'desk', .04, (0, -6, 0), 3); box((5.42, 0, 2.62), (.10, 2.6, .30), 'desk', .02); [lathe([(.075, 0), (.08, .012), (.07, .016), (.066, .006), (0, .006)], (4.835, -.62 - i * .19, 2.95 - (i % 2) * .0), (-1, 0, .12), 'alu', 24, cap=False) for i in range(4)]
+    box((5.05, -.88, 2.55), (.42, .85, 1.0), 'desk', .04, (0, -6, 0), 3); box((5.42, 0, 2.62), (.10, 2.6, .30), 'desk', .02); [lathe([(.075, 0), (.08, .012), (.07, .016), (.066, .006), (0, .006)], (4.795, -.62 - i * .19, 2.95), (-1, 0, .12), 'alu', 24, cap=False) for i in range(4)]
     for y, z in ((-.60, 2.72), (-.78, 2.72)): tube([(4.84, y, z), (4.68, y, z + .03), (4.66, y, z + .10)], .013, 'chrome', .02, 8); lathe([(0, .03), (.022, .02), (.026, 0), (.02, -.02), (0, -.026)], (4.66, y, z + .12), (0, 0, 1), 'markred', 14, cap=False)
 
 
@@ -102,8 +108,8 @@ def plow():
         for t in np.linspace(.08, .94, 9): bolt(f(t * s, .045) + Vector((.02, 0, 0)), (1, s * .75, .2), .018, 'steel')
         for t in (.34, .68): tube([f(t * s, u) + Vector((.004, 0, 0)) for u in np.linspace(.12, .98, 20)], .012, 'plowred', 0, 6)
         P = [(7.15, .35), (f(s, .14).x - .03, .35)] + [(f(s, u).x - .03, f(s, u).z) for u in np.linspace(.2, .97, 12)] + [(7.15, 1.50)]; plate(P, 'y' if s > 0 else '-y', s * 1.50, .03, 'plowred', .01, .006)
-        box((7.6, s * .55, .72), (1.9, .14, .24), 'steel', .015)
-    D = [(7.0, -1.5), (f(-1, .75).x - .04, -1.5)] + [(f(t, .75).x - .04, f(t, .75).y) for t in np.linspace(-.9, .9, 13)] + [(f(1, .75).x - .04, 1.5), (7.0, 1.5)]; O = poly(D, .005); panel(O, lambda u, v: (u, v, 1.55), .02, 'steel', .003, .3)
+        box((7.45, s * .55, .72), (2.2, .14, .24), 'steel', .015); [box((x, s * .55, .90), (.16, .12, .24), 'steel', .01) for x in (6.45, 7.3)]
+    D = [(7.0, -1.46), (f(-1, .75).x - .04, -1.46)] + [(f(t, .75).x - .04, f(t, .75).y) for t in np.linspace(-.9, .9, 13)] + [(f(1, .75).x - .04, 1.46), (7.0, 1.46)]; O = poly(D, .005); panel(O, lambda u, v: (u, v, 1.55), .02, 'steel', .003, .3)
 
 
 def boxcar():
@@ -116,12 +122,12 @@ def boxcar():
         ox = 1.45 if s > 0 else 0; zc = (Z0 + Z1) / 2 - .09; box((ox, s * (w + .105), zc), (2.52, .05, Z1 - Z0 - .30), 'boxbrown', .012); [box((ox, s * (w + .137), Z0 + .30 + i * .47), (2.44, .03, .075), 'boxbrown', .010) for i in range(5)]; [box((ox + q, s * (w + .137), zc), (.08, .03, Z1 - Z0 - .34), 'boxbrown', .010) for q in (-1.2, 1.2)]
         box((1.0, s * (w + .12), Z1 - .20), (5.0, .09, .07), 'steel', .01); box((1.0, s * (w + .12), Z0 + .02), (5.0, .09, .06), 'steel', .01); tube([(ox - 1.02, s * (w + .15), 1.9), (ox - 1.02, s * (w + .20), 1.93), (ox - 1.02, s * (w + .20), 2.35), (ox - 1.02, s * (w + .15), 2.38)], .013, 'steel', .02, 8)
         for t, h, x, z in (('A C L', .28, -4.04, 2.95), ('40318', .25, -4.04, 2.55), ('CAPY 100000', .095, -4.04, 1.75), ('LT WT 46200', .095, -4.04, 1.60), ('ANSEL', .21, 4.56, 3.20), ('COAST', .21, 4.56, 2.92), ('LINE', .21, 4.56, 2.64)): text(t, h, 'railmark', lambda u, v, s=s, x=x, z=z: (x - s * u, s * (w + .0035), z + v))
-        for q in (1, -1): ladder(q * 6.0, s * (w + .16), 1.0, 3.75) if q * s > 0 else None
+        for q in (1, -1): ladder(q * 5.72, s * (w + .16), 1.0, 3.75, wall=.17) if q * s > 0 else None
         O2 = rect(-X + .05, Z0 + .1, X - .05, Z1 - .05, .01).difference(rect(d0, Z0 + .1, d1, Z1 - .28, .01)); panel(O2, lambda u, v, s=s: (s * u, s * (w - .062), v), .012, 'plankgrey', .002, .5); [box((x, s * (w - .078), 2.4), (.012, .006, 2.4), 'black', .001) for x in np.arange(-X + .2, X, .22) if abs(x) > 1.25]
     for q in (1, -1):
         for s in (1, -1): box((q * (X - .01), s * (w + .01), (Z0 + Z1) / 2), (.13, .13, Z1 - Z0), 'boxbrown', .015)
         panel(poly([(-w, Z0), (w, Z0), (w, Z1), (0, Z1 + .30), (-w, Z1)], .01), lambda u, v, q=q: (q * X, q * u, v), .04, 'boxbrown', .006, .4); [box((q * (X + .03), 0, Z0 + .3 + i * .50), (.06, 2 * w - .04, .09), 'boxbrown', .012) for i in range(5)]; box((q * (X - .06), 0, 2.45), (.02, 2 * w - .15, 2.4), 'plankgrey', .003)
-        lathe([(.20, -.015), (.215, 0), (.20, .015)], (q * (X + .22), -.75 * q, 3.35), (1, 0, 0), 'steel', 32) if q < 0 else None; [box((q * (X + .22), -.75 * q, 3.35), (.02, .40, .03), 'steel', .004, (a, 0, 0)) for a in (0, 60, 120)] if q < 0 else None; cyl((q * X, -.75 * q, 3.35), (q * (X + .23), -.75 * q, 3.35), .02, 'steel', 10) if q < 0 else None
+        tube([(q * (X + .22), -.75 * q + .20 * math.cos(a), 3.35 + .20 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 33)], .016, 'steel', 0, 8) if q < 0 else None; [box((q * (X + .22), -.75 * q, 3.35), (.02, .40, .03), 'steel', .004, (a, 0, 0)) for a in (0, 60, 120)] if q < 0 else None; cyl((q * X, -.75 * q, 3.35), (q * (X + .23), -.75 * q, 3.35), .02, 'steel', 10) if q < 0 else None
     box((0, 0, Z0 + .06), (2 * X - .1, 2 * w - .12, .06), 'plankgrey', .004); 
     V = [(x, y, z) for x in (-X - .10, X + .10) for y, z in ((-w - .10, Z1 - .02), (-w - .10, Z1 + .02), (0, Z1 + .36), (w + .10, Z1 + .02), (w + .10, Z1 - .02))]; add(V, [(1, 6, 7, 2), (2, 7, 8, 3), (0, 5, 6, 1), (3, 8, 9, 4), (4, 9, 5, 0), (0, 1, 2, 3, 4), (9, 8, 7, 6, 5)], 'roofgrey', smooth=False)
     for x in np.arange(-X + .1, X, .82):
