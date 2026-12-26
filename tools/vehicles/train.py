@@ -9,7 +9,9 @@ PARTS = {'SM_Train_Loco': ['TrLoco'], 'SM_Train_Coal': ['TrCoal'], 'SM_Train_Mai
 WHEELS = {}; WHEELSETS = (); TRANS = {0: 'SM_Train_Loco_Lit', 2: 'SM_Train_Mail_Lit', 3: 'SM_Train_Coach_Lit'}; FOLDER = 'Train'; PAINT = (.02, .038, .055); LOW = 1.6; SEAMS = ((3.6, .8), (2.6, .5), (1.5, .3)); SPRAY = (); DIRT = 1
 # glass, lamps, snow and ice are meshes of their own (..._Lit), so that Unreal can thin out the cars themselves with Nanite
 SNOW = {'snow_loco': 'SM_Train_Loco_Lit', 'snow_coal': 'SM_Train_Coal_Lit', 'snow_mail': 'SM_Train_Mail_Lit', 'snow_coach': 'SM_Train_Coach_Lit', 'snow_tank': 'SM_Train_Tank_Lit'}
-MOVE = {'SM_Train_Coal': (0, -10, 0), 'SM_Train_Mail': (0, -20, 0), 'SM_Train_Coach': (0, -30, 0), 'SM_Train_Bogie': (0, -40, 0), 'SM_Train_Tank': (0, -50, 0)}; MOVE.update({k + '_Lit': v for k, v in list(MOVE.items())})
+MOVE = {'SM_Train_Coal': (0, -10, 0), 'SM_Train_Mail': (0, -20, 0), 'SM_Train_Coach': (0, -30, 0), 'SM_Train_Bogie': (0, -40, 0), 'SM_Train_Tank': (0, -50, 0)}; MOVE['SM_Train_Bogie_Frame'] = MOVE['SM_Train_Bogie']; MOVE.update({k + '_Lit': v for k, v in list(MOVE.items())})
+# the bogie also comes in pieces, for a train that rolls: a frame and its two axles, each turning round its own middle
+MOVING = {1: ('SM_Train_Axle', (.86, 40, .46), (0, 1, 0)), 2: ('SM_Train_Axle_B', (-.86, 40, .46), (0, 1, 0))}; WHOLE = {'SM_Train_Bogie': 'SM_Train_Bogie_Frame'}
 BOGIES = {'loco': (5.0, -5.0), 'coalcar': (4.3, -4.3), 'mail': (6.4, -6.4), 'coach': (7.6, -7.6), 'tank': (4.3, -4.3)}; LENGTH = {'tank': 13.4, 'loco': 17.4, 'coalcar': 13.4, 'mail': 18.4, 'coach': 21.6}
 FLAT = True; LAMPS = [(8.0, .22, 3.72)]; CABIN = (5.6, 0, 3.2); GLOW = [((x, 30, 3.2), (1, .74, .42)) for x in (-8, -4, 0, 4, 8)]
 VIEWS = {'loco': ((19, 9.5, 2.0), (1.0, 0, 2.1), 40), 'locoside': ((0, -26, 2.2), (0, 0, 2.1), 40), 'cab': ((11.5, -4.4, 2.6), (6.4, 0, 2.6), 38), 'coal': ((12, 0, 3.8), (0, 10, 1.9), 42), 'mail': ((15, 8.5, 2.2), (0, 20, 2.1), 42), 'coach': ((15.5, 17.5, 2.0), (0, 30, 2.1), 42), 'bogie': ((3.4, 36.6, 1.2), (0, 40, .5), 45), 'inside': ((-9.2, 30, 2.6), (4, 30, 2.0), 20)}
@@ -34,9 +36,10 @@ def coupler(x, s):
     tube([(x, .35, .85), (x + s * .25, .36, .62), (x + s * .55, .30, .52), (x + s * .75, .22, .66)], .032, 'rubber', .12, 9); tube([(x + s * .3, -.18, .98), (x + s * .3, -1.2, 1.0)], .014, 'steel')
 
 
-def ladder(x, y, z0, z1, w=.40, along='x', m='steel', n=None):
+def ladder(x, y, z0, z1, w=.40, along='x', m='steel', n=None, wall=0):
+    """wall: how far to the wall behind it, for rungs that are bent back and fixed there"""
     n = n or int((z1 - z0) / .33)
-    for i in range(n + 1): z = z0 + (z1 - z0) * i / n; a, b = ((x - w / 2, y, z), (x + w / 2, y, z)) if along == 'x' else ((x, y - w / 2, z), (x, y + w / 2, z)); tube([a, b], .012, m, n=7)
+    for i in range(n + 1): z = z0 + (z1 - z0) * i / n; a, b = ((x - w / 2, y, z), (x + w / 2, y, z)) if along == 'x' else ((x, y - w / 2, z), (x, y + w / 2, z)); c = Vector((0, -math.copysign(wall, y), 0) if along == 'x' else (-math.copysign(wall, x), 0, 0)); tube([Vector(a) + c, a, b, Vector(b) + c] if wall else [a, b], .012, m, .025, n=7)
 
 
 def frame(L, m, w=1.35, z=1.02):
@@ -51,8 +54,10 @@ def bogie():
     grp('bogie')
     with at(4):
         for x in (.86, -.86):
-            cyl((x, -.98, .46), (x, .98, .46), .085, 'steel', 16)
-            for s in (1, -1): lathe([(.09, .12), (.17, .10), (.20, .05), (.36, .045), (.42, .07), (.455, .075), (.462, .0), (.500, -.02), (.505, -.045), (.40, -.05), (.20, -.03), (.10, -.06)], (x, s * .74, .46), (0, s, 0), 'bare', 56, cap=False); box((x, s * 1.02, .46), (.26, .22, .24), 'steel', .04, seg=3); lathe([(0, .06), (.08, .055), (.10, 0)], (x, s * 1.13, .46), (0, s, 0), 'steel', 16, cap=False)
+            with part(1 if x > 0 else 2): cyl((x, -.98, .46), (x, .98, .46), .085, 'steel', 16)
+            for s in (1, -1):
+                with part(1 if x > 0 else 2): lathe([(.09, .12), (.17, .10), (.20, .05), (.36, .045), (.42, .07), (.455, .075), (.462, .0), (.500, -.02), (.505, -.045), (.40, -.05), (.20, -.03), (.10, -.06)], (x, s * .74, .46), (0, s, 0), 'bare', 56, cap=False)
+                box((x, s * 1.02, .46), (.26, .22, .24), 'steel', .04, seg=3); lathe([(0, .06), (.08, .055), (.10, 0)], (x, s * 1.13, .46), (0, s, 0), 'steel', 16, cap=False)
         for s in (1, -1):
             P = poly([(-1.18, .36), (-1.18, .62), (-.80, .74), (-.40, .80), (.40, .80), (.80, .74), (1.18, .62), (1.18, .36), (1.02, .34), (.74, .34), (.40, .16), (-.40, .16), (-.74, .34), (-1.02, .34)], .05, [poly([(-.62, .60), (-.36, .66), (-.36, .36)], .03), poly([(.62, .60), (.36, .66), (.36, .36)], .03), rect(-.27, .26, .27, .68, .03)]); plate(list(np.array(P.exterior.coords)[:-1]), 'y', s * 1.10, .13, 'steel', .0, .015, list(map(Polygon, P.interiors))) if s > 0 else plate(list(np.array(P.exterior.coords)[:-1]), '-y', s * 1.10, .13, 'steel', .0, .015, list(map(Polygon, P.interiors)))
             for x in (-.15, 0, .15):

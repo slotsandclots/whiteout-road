@@ -3,7 +3,7 @@
 Finds, items, supplies and what events talk about, modelled in Blender by script. No bought or downloaded parts; nothing from Epic's packs.
 **None of them is in the game until it has been imported in Unreal** (below). Until then the game shows its stand-ins, so the order of import and build does not matter.
 
-- `tools/props/finds.py`, `finds2.py`: the strange finds. `supplies.py`: tins, bottles, cans, first aid, parts, crate, blankets. `items.py`, `items2.py`, `items3.py`: things the events talk about.
+- `tools/props/finds.py`, `finds2.py`: the strange finds. `supplies.py`: tins, bottles, cans, first aid, parts, crate, blankets. `items.py`, `items2.py`, `items3.py`: things the events talk about. `places.py`: for the places a run can end at (barrels, the painted sheet, sled of firewood, tools, snowshoes, fuel drums, hand pump, coupling pin, conductor's lantern).
 - `data/props.json` says which slot shows which model. `item_<id>` is the find or item with that id, picked up while scavenging. `prop_<name>` is for scenes, by slot name. An entry in `art.json` wins over it.
 - Every model is in centimetres at real size, stands on z 0 with its origin in the middle, and looks to -X. Two hang instead: the string of cans (ends at z 0, 160 cm along y) and the wall clocks and photos (back at x 0).
 - Every model has one texture set (colour, normal, and AO/roughness/metal in one picture). Glass, water, flames and small lamps are slots of their own with shared materials; the scalar `Glow` dims them.
@@ -21,7 +21,7 @@ Without them a plain font is used.
 
 ## Bringing them into the game (on the PC)
 
-1. Copy the wanted folders to `_blender/import/props/` (ready-made ones: project files, `props/import/items-import.zip`, 378 MB; vehicles: `vehicles/import/`).
+1. Copy the wanted folders to `_blender/import/props/` (ready-made ones: project files, `props/import/items-import.zip`, 378 MB, and `places-props-import.zip`, 93 MB; vehicles: `vehicles/import/`).
 2. Run `tools/props/import_props.py` inside Unreal, a few names at a time: `import_props.py SM_Bell SM_Crate`. Without names it takes everything there. They go to `/Game/Props`.
 3. `CopyData.bat`, then look at a stop with a find in it and at the car with F8, Pace, "Supplies on the car".
 

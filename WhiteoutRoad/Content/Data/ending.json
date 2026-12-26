@@ -965,6 +965,9 @@
       "person": "Peter Lund",
       "says": [
         "@townsman Peter Lund. I drive the school bus."
+      ],
+      "brings": [
+        "@townsman Peter Lund. I've got the bus running. I've still got my name, too."
       ]
     },
     {
@@ -973,6 +976,9 @@
       "person": "Arthur Bell",
       "says": [
         "@flare Arthur Bell. You stopped for me."
+      ],
+      "brings": [
+        "@flare It's Arthur. You stopped for me, so I stopped for everybody else."
       ]
     },
     {
@@ -982,7 +988,10 @@
       "says": [
         "@market_father Luis Ortega. And my three."
       ],
-      "lost": "The father from the market"
+      "lost": "The father from the market",
+      "brings": [
+        "@market_father Luis. You split that food with us. The kids want to show you they're fine."
+      ]
     },
     {
       "flag": "womanHelped",
@@ -992,7 +1001,11 @@
         "@mother Dana Kell.",
         "@boy I'm Owen."
       ],
-      "lost": "The boy's mother"
+      "lost": "The boy's mother",
+      "brings": [
+        "@boy It's them! Mom, it's them!",
+        "@mother I told him we'd never find you."
+      ]
     },
     {
       "flag": "hostHelped",
@@ -1000,6 +1013,9 @@
       "person": "Edna Thorne",
       "says": [
         "@hatchet Edna Thorne. Spell it right."
+      ],
+      "brings": [
+        "@hatchet You paid me what I asked. People don't. I came to see how you were."
       ]
     },
     {
@@ -1008,6 +1024,9 @@
       "person": "Samuel Price",
       "says": [
         "@redbag Samuel Price. I've still got the list."
+      ],
+      "brings": [
+        "@redbag I'm still alive. I thought you'd like to know, since you did that."
       ]
     },
     {
@@ -1016,6 +1035,9 @@
       "person": "Rosa Klein",
       "says": [
         "@paramedic Rosa Klein. And my partner. He's on his feet."
+      ],
+      "brings": [
+        "@paramedic It's Rosa, from the ambulance. My partner's driving. He shouldn't be, but he's driving."
       ]
     },
     {
@@ -1024,6 +1046,9 @@
       "person": "Kevin Doyle",
       "says": [
         "@cashier Um. Kevin Doyle. I closed the store."
+      ],
+      "brings": [
+        "@cashier Hi. Um. You said I could go home. I got most of the way. I brought gum."
       ]
     },
     {
@@ -1032,6 +1057,9 @@
       "person": "Joan Mercer",
       "says": [
         "@vet Joan Mercer. And nineteen dogs."
+      ],
+      "brings": [
+        "@vet Nineteen dogs, and all of them have to pee. Is this a good place?"
       ]
     },
     {
@@ -1040,6 +1068,9 @@
       "person": "Harold Fitch",
       "says": [
         "@digger Harold Fitch. I'm the one with the shovel."
+      ],
+      "brings": [
+        "@digger I brought the shovel. I've only used it on snow since."
       ]
     },
     {
@@ -1048,6 +1079,9 @@
       "person": "Roy Tibbets",
       "says": [
         "@hunter Roy Tibbets. Somebody hold me up."
+      ],
+      "brings": [
+        "@hunter Don't get up. I can't, so why should you? The leg's mending."
       ]
     },
     {
@@ -1056,6 +1090,9 @@
       "person": "Lorna Pike",
       "says": [
         "@ham Lorna Pike. I've already got the rest of you."
+      ],
+      "brings": [
+        "@ham I had your names on my list. I've been asking for you on every channel."
       ]
     },
     {
@@ -1064,6 +1101,9 @@
       "person": "Emmett Shaw",
       "says": [
         "@ringer Emmett Shaw. I heard you were short of a bell."
+      ],
+      "brings": [
+        "@ringer The bell's still ringing by itself. So I took a day off."
       ]
     },
     {
@@ -1072,6 +1112,9 @@
       "person": "Opal Greer",
       "says": [
         "@tractor Opal Greer. The line held."
+      ],
+      "brings": [
+        "@tractor I'm the one in front, with the plow blade. You're welcome."
       ]
     },
     {
@@ -1080,6 +1123,20 @@
       "person": "Ben Avery",
       "says": [
         "@boy Ben Avery. And Lily. We're allowed to say now."
+      ],
+      "brings": [
+        "@boy We're allowed to come outside now. Lily's asleep in the back."
+      ]
+    },
+    {
+      "flag": "schoolHelped",
+      "ledger": "The woman in the station wagon",
+      "person": "Ruth Ansel",
+      "says": [
+        "@l_wagon Ruth Ansel. And Hal. He's in the car."
+      ],
+      "brings": [
+        "@l_wagon Hal's in the back with his feet up. He wants to know if you ever paid for that window."
       ]
     }
   ],
@@ -1654,5 +1711,75 @@
         ]
       }
     }
+  },
+  "lights": {
+    "helped": 2,
+    "wronged": 1,
+    "known": [
+      "@l_line Somebody back here says they know you."
+    ],
+    "nobody": [
+      {
+        "if": {
+          "leftBehind": false
+        },
+        "text": [
+          "@you I don't know any of you.",
+          "@l_line No. You went by us, though. We waved."
+        ]
+      }
+    ],
+    "people": [
+      {
+        "flag": "flareWronged",
+        "says": [
+          "@flare I know that car. I was standing in the road with a flare, and you drove away."
+        ]
+      },
+      {
+        "flag": "womanWronged",
+        "says": [
+          "@mother You sent us away. I'm not going to talk about it in front of him. Can he sit by the heat?"
+        ]
+      },
+      {
+        "flag": "familyWronged",
+        "says": [
+          "@market_father That's them. That's who took the food. Kids, stay behind me."
+        ]
+      },
+      {
+        "flag": "hostWronged",
+        "says": [
+          "@hatchet I know you. You robbed me. I'm still going to ask nicely."
+        ]
+      },
+      {
+        "flag": "bagRefused",
+        "if": {
+          "noFlag": "toldThem"
+        },
+        "says": [
+          "@redbag You wouldn't hide me. That's all right. Somebody else did."
+        ]
+      },
+      {
+        "flag": "kidLeft",
+        "if": {
+          "flagMax": {
+            "n": 0,
+            "of": [
+              "dinerMet",
+              "dinerLost",
+              "dinerAsked",
+              "dinerBill"
+            ]
+          }
+        },
+        "says": [
+          "@kid I waited. You didn't come back."
+        ]
+      }
+    ]
   }
 }

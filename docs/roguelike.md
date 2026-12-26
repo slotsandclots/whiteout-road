@@ -116,6 +116,14 @@ An event that only makes sense on the way to the sea needs `dest: ["port"]`. A n
 Measured with `QUICK=1 impact.js 200` in all six openings: the car gets somewhere in 66 to 76% of runs for a sensible player, 81 to 90% for a thoughtful one, 64 to 87% for
 a kind one, 19 to 30% for one who answers at random. Of the 3 or 4 people taken along, 0.8 to 1.6 get there, up to 1.8 with a kind player. No ending comes up in more than about a quarter of the runs.
 
+## Nights 4 and 5
+
+From night `rules.lateNights` (config.json) on, `rules.lateChance` of the nights draw only from the night events marked `"late": true`, as long as one fits that has not been seen. The other nights draw from all of them. Marked are the scenes made for these nights (`data/events_last.json`) and the older events that answer something you did (the man with the coat, the ribbon, the one you left and so on), and `n_boots` and `n_stars`, which start on night 3. The rest are ordinary nights, so that the end of a run is not the same every time.
+
+- `n_warm`: the person who trusts you most takes off their coat. The cold (hold 3 or more) or the Sleeper (2 or less): the words before the choice differ, and so does which answer hurts. Asking always tells you, and always hurts one of you.
+- `n_school`, `n_school_out`: a dark school by the road, and then the people in the other cars. Going out for them sets `schoolHelped`, a helper like the others at the end. The op `camp` moves you indoors for the rest of the night.
+- `n_lights`, from night 5: people you met drive up in a line. `{arrivals}` picks up to two you helped (`helpers[].brings` in ending.json) and one you did not (`lights.people`, each with an `if` where the line would not be true); on the way to the port, nobody who can wait at the last bridge (`x_narrows`) comes, so that nobody is met twice; somebody you left behind may ride with them (`hears: left`). A new helper needs a `brings`. The last lines depend on where the car is going.
+
 ## What carries over between runs
 
 `data/unlocks.json`, `pools`: twelve unlocks that add a find, two places, a stranger, somebody to meet or an event to what a run can draw from. They

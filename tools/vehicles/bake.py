@@ -56,9 +56,26 @@ def boxuv(o, s):
         for l in p.loop_indices: v = o.data.vertices[o.data.loops[l].vertex_index].co; u[l].uv = (v[i] / s, v[j] / s)
 
 
-def note(V, name, meshes):
+def loosen(V, final):
+    """parts marked with car.part come off as meshes of their own, their origin where they turn. V.MOVING: number -> (mesh, pivot in metres, axis). V.WHOLE: mesh -> name of what is left of it; the mesh itself then stays whole as well"""
+    M = getattr(V, 'MOVING', {}); whole = getattr(V, 'WHOLE', {}); got = {}; info = {}; extra = []
+    for o in final:
+        at = o.data.attributes.get('part')
+        if not at or not M: continue
+        val = np.zeros(len(o.data.polygons), int); at.data.foreach_get('value', val)
+        if o.name in whole: c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c); n = o.name; o.name = o.data.name = whole[n]; c.name = c.data.name = n; extra.append(c)
+        for n in sorted(set(val) - {0}):
+            c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c); got.setdefault(n, []).append(c)
+            for x, inside in ((c, True), (o, False)):
+                bm = bmesh.new(); bm.from_mesh(x.data); k = bm.faces.layers.int['part']; bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f[k] == n) != inside], context='FACES'); bm.to_mesh(x.data); bm.free(); act(x); bpy.ops.object.material_slot_remove_unused()
+    for n, L in got.items():
+        nm, pv, ax = M[n]; o = join(L, nm); o.data.transform(Matrix.Translation(-Vector(pv))); extra.append(o); home = (0, round(pv[1] / 10) * 10 if isinstance(V.TRANS, dict) else 0, 0); info[nm] = {'pivot_cm': [round(100 * (v - h), 1) for v, h in zip(pv, home)], 'axis': list(ax)}
+    return final + extra, info
+
+
+def note(V, name, meshes, moving=None):
     """what import_vehicle.py needs to know: where it goes, its meshes, its texture sets and how bright the baked paint of each is"""
-    json.dump({'folder': '/Game/Vehicles/' + getattr(V, 'FOLDER', name.capitalize()), 'meshes': meshes, 'paint': getattr(V, 'PAINT', (.47, .125, .012)), 'gamesnow': hasattr(V, 'GAMESNOW'),
+    json.dump({'folder': '/Game/Vehicles/' + getattr(V, 'FOLDER', name.capitalize()), 'meshes': meshes, 'paint': getattr(V, 'PAINT', (.47, .125, .012)), 'gamesnow': hasattr(V, 'GAMESNOW'), 'moving': moving or {}, 'wheels': {next(k for k, v in V.PARTS.items() if st in v): [[round(100 * x), s, round(100 * r)] for x, _ in V.WHEELS[V.SETS[st][0][0]] for s in (1, -1)] for st, r in getattr(V, 'SOLO', {}).items()},
                'sets': {st: json.load(open(WORK + 'luma_%s.json' % st)) for st in V.SETS}}, open(WORK + 'out/' + name + '/vehicle.json', 'w'), indent=1)
 
 
@@ -76,7 +93,9 @@ def export(V, name):
     parts = {k: [] for k in V.PARTS}
     for st, o in made.items():
         dst = next(k for k, v in V.PARTS.items() if st in v)
-        if st in V.WHEELSETS:            # cut apart again by place, then copied to every wheel
+        if st in getattr(V, 'SOLO', ()):            # one wheel, its origin at the hub in x and z, in the middle of the car in y: the game sets it at every place in `wheels`
+            x0, y0 = V.WHEELS[V.SETS[st][0][0]][0]; o.data.transform(Matrix.Translation((-x0, 0, -V.SOLO[st]))); parts[dst].append(o)
+        elif st in V.WHEELSETS:            # cut apart again by place, then copied to every wheel
             for g in V.SETS[st][0]:
                 x0, y0 = V.WHEELS[g][0]; c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c)
                 bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.calc_center_median().x - x0) > .7], context='FACES'); bm.to_mesh(c.data); bm.free()
@@ -96,6 +115,7 @@ def export(V, name):
     else: parts.setdefault(V.TRANS, []).extend(tr)        # a small prop keeps its lamp in the same mesh: TRANS names that mesh
     for g, k in V.SNOW.items(): boxuv(bpy.data.objects[g], getattr(V, 'GAMESNOW', .8)); parts.setdefault(k, []).append(bpy.data.objects[g])
     final = [join(L, k) for k, L in parts.items() if L]
+    final, moving = loosen(V, final)
     for m in bpy.data.materials: m.name = m.name if m.name.startswith('M_') or m.name == 'lamp' else 'M_' + m.name        # `lamp` is a slot the game looks for by name
     for st in V.SETS:
         for k in 'D', 'N', 'ORM':
@@ -103,7 +123,7 @@ def export(V, name):
             if k == 'D' or V.SETS[st][1] < 4096: shutil.copy(p, OUT); continue
             from PIL import Image        # only the colour needs the full 4096: the other two at half save three quarters of their room
             Image.open(p).convert('RGB').resize((2048, 2048), 4).save(OUT + os.path.basename(p))
-    note(V, name, [o.name for o in final]); bpy.ops.wm.save_as_mainfile(filepath=WORK + name + '_baked.blend')
+    note(V, name, [o.name for o in final], moving); bpy.ops.wm.save_as_mainfile(filepath=WORK + name + '_baked.blend')
     for o in final:
         o.data.transform(Matrix.Translation(getattr(V, 'MOVE', {}).get(o.name, (0, 0, 0))))
         o.data.transform(Matrix.Scale(100 * getattr(V, 'SCALE', 1), 4)); act(o); bpy.context.scene.unit_settings.scale_length = .01

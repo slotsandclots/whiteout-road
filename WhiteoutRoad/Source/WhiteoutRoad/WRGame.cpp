@@ -67,7 +67,7 @@ TSharedPtr<const FWRData> UWRGame::LoadData(const FString& Dir, FString& OutErro
 		const FString Path = FPaths::Combine(Dir, TEXT("parts.json"));
 		if (FPaths::FileExists(Path) && !FWRJ::Load(Path, Data->Parts)) { OutError = FString::Printf(TEXT("Could not read or parse %s"), *Path); return nullptr; }
 	}
-	for (const TCHAR* Name : { TEXT("events_more.json"), TEXT("events_call.json"), TEXT("events_stops.json"), TEXT("events_1911.json"), TEXT("events_ends.json") })
+	for (const TCHAR* Name : { TEXT("events_more.json"), TEXT("events_call.json"), TEXT("events_stops.json"), TEXT("events_1911.json"), TEXT("events_ends.json"), TEXT("events_last.json") })
 	{
 		// more events, in files of their own. They may be missing
 		const FString Path = FPaths::Combine(Dir, Name);
@@ -775,6 +775,24 @@ TArray<FString> UWRGame::SayOne(const FString& Text, const FWRCtx& Ctx) const
 			for (const FString& Id : Comps()) { Out.Add(TEXT("@") + Id + TEXT(" ") + P(Id).Name + TEXT(".")); }
 			return Out;
 		}
+		if (Key == TEXT("arrivals")) // who has come up the road: some you helped, some you did not
+		{
+			const FWRJ& L = D->Ending[TEXT("lights")];
+			TArray<FString> Later; // they are waiting at the last bridge: not here as well
+			if (Dest.IsEmpty() || Dest == TEXT("port")) { for (const FWRJ& A : (*Event(TEXT("x_narrows")))[TEXT("answers")].Arr) { Later.Add(A[TEXT("mark")].S()); } }
+			const auto Some = [&](const FWRJ& From, int32 N, const TCHAR* What) // a few of them, others in another run
+			{
+				TArray<const FWRJ*> Here;
+				for (const FWRJ& W : From.Arr) { if (Flags.Contains(W[TEXT("flag")].S()) && !Later.Contains(W[TEXT("flag")].S()) && Test(W[TEXT("if")], FWRCtx())) { Here.Add(&W); } }
+				for (int32 i = 0; i < FMath::Min(N, Here.Num()); ++i) { Out.Append(Say((*Here[static_cast<int32>((static_cast<int64>(Seed) + i) % Here.Num())])[What], Ctx)); }
+			};
+			Some(D->Ending[TEXT("helpers")], L[TEXT("helped")].I(), TEXT("brings"));
+			Some(L[TEXT("people")], L[TEXT("wronged")].I(), TEXT("says"));
+			if (!Out.Num()) { return Say(L[TEXT("nobody")], Ctx); }
+			TArray<FString> All = Say(L[TEXT("known")], Ctx);
+			All.Append(Out);
+			return All;
+		}
 		if (Key == TEXT("roll")) // everybody in the ledger who has a name, as silent text
 		{
 			for (const FWRLedgerLine& L : Ledger)
@@ -1070,6 +1088,10 @@ void UWRGame::ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes)
 	else if (Op == TEXT("stay"))
 	{
 		bStayed = true;
+	}
+	else if (Op == TEXT("camp")) // you moved in the night, and wake up there
+	{
+		Camp = F[TEXT("camp")].S();
 	}
 	else if (Op == TEXT("offLedger"))
 	{
@@ -2307,6 +2329,12 @@ const FWRJ* UWRGame::DrawEvent(const FString& Deck)
 	{
 		for (const FWRJ& E : From->Arr) { if (E[TEXT("deck")].S() == Deck && IsOpen(TEXT("event"), E[TEXT("id")].S()) && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); } }
 	}
+	if (Deck == TEXT("night") && Day >= D->Config[TEXT("rules")][TEXT("lateNights")].I()) // the last nights are mostly for their own scenes, and for whatever answers something you did
+	{
+		TArray<const FWRJ*> Late;
+		for (const FWRJ* E : Pool) { if ((*E)[TEXT("late")].Truthy() && !Seen.Contains((*E)[TEXT("id")].S())) { Late.Add(E); } }
+		if (Late.Num() && Rand() < D->Config[TEXT("rules")][TEXT("lateChance")].N()) { Pool = Late; }
+	}
 	TArray<const FWRJ*> Fresh;
 	for (const FWRJ* E : Pool) { if (!Seen.Contains((*E)[TEXT("id")].S()) && !TooAlike(*E)) { Fresh.Add(E); } }
 	if (Fresh.Num()) { Pool = Fresh; }
@@ -2378,7 +2406,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	if (E[TEXT("hears")].S() == TEXT("left"))
 	{
 		const TArray<FString> Can = CanReturn();
-		if (Can.Num()) { Far = Can.Contains(Heard) ? Heard : Pick(Can); P(Far).bAlive = true; ReturnOdds(Far); }
+		if (Can.Num()) { Far = Can.Contains(Heard) ? Heard : Pick(Can); P(Far).bAlive = true; ReturnOdds(Far); Ctx.bOdd = HoldOn() && P(Far).Hold <= 0; }
 		Heard = Far; // always the same voice
 	}
 	else if (E[TEXT("meets")].S() == TEXT("left"))
@@ -3477,7 +3505,13 @@ TArray<FString> UWRGame::GetPresentCompanions() const
 bool UWRGame::IsAsleep(const FString& Id) const
 {
 	const FWRPerson* Pn = People.Find(Id);
-	if (!Pn || !Pn->bAlive || !bWatchSet || Phase != TEXT("night") || Id == TEXT("player")) { return false; }
+	if (!Pn || !Pn->bAlive) { return false; }
+	// the words come first: whoever is said to be asleep is, also while something out there speaks with their voice
+	for (const FString& Para : Screen.Paras)
+	{
+		for (const TCHAR* Says : { TEXT("'s asleep"), TEXT(" is asleep"), TEXT(" is still asleep") }) { if (Para.Contains(Pn->Short + Says, ESearchCase::CaseSensitive)) { return true; } }
+	}
+	if (!bWatchSet || Phase != TEXT("night") || Id == TEXT("player")) { return false; }
 	if (Guards.Contains(Id) && Pn->bAwake) { return false; }
 	for (const FString& Para : Screen.Paras)
 	{
