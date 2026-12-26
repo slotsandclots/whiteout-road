@@ -51,45 +51,51 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 	if (bSit)
 	{
 		// the character faces +Y: a positive turn about X brings a hanging leg forward
-		const float Breath = FMath::Sin((Now + Phase) * 1.5f), Look = FMath::Sin((Now + Phase * 3.f) * 0.37f);
+		const float Breath = FMath::Sin((Now + Phase) * 1.5f), Shiver = FMath::Sin((Now + Phase * 1.7f) * 9.5f) * (0.5f + 0.5f * FMath::Sin((Now + Phase) * 0.7f)), Look = FMath::Sin((Now + Phase * 3.f) * 0.45f);
+		// natural per-person seated arm variation: hands rest down near lap/thighs instead of hovering stiffly in mid-air
+		const float Tuck = FMath::Sin(Phase * 3.1f) * 0.5f + 0.5f;
+		const float SideBias = FMath::Sin(Phase * 5.7f) * 4.5f;
 		for (const TCHAR* Side : { TEXT("_l"), TEXT("_r") })
 		{
 			const float S = Side[1] == TEXT('l') ? 1.f : -1.f;
 			const auto Bone = [Side](const TCHAR* Name) { return FName(*(FString(Name) + Side)); };
 			Turn(Output, Bone(TEXT("thigh")), X, 82.f);
 			Turn(Output, Bone(TEXT("calf")), X, -80.f);
-			Turn(Output, Bone(TEXT("upperarm")), Y, S * (ArmDrop + 6.f) * (1.f - 0.9f * Flail));
-			Turn(Output, Bone(TEXT("upperarm")), X, (bDrive ? 38.f + S * Steer * 26.f : 14.f) + Flail * (30.f + S * 22.f));
-			Turn(Output, Bone(TEXT("lowerarm")), X, bDrive ? 42.f : 58.f);
-			Turn(Output, Bone(TEXT("lowerarm")), Z, S * (bDrive ? 6.f : 24.f));
+			const float Drop = bDrive ? (ArmDrop + 4.f) : (ArmDrop + 11.f + Tuck * 4.f);
+			Turn(Output, Bone(TEXT("upperarm")), Y, S * Drop * (1.f - 0.85f * Flail) + S * Breath * 0.9f);
+			Turn(Output, Bone(TEXT("upperarm")), X, (bDrive ? 42.f + S * Steer * 34.f : (4.f + Tuck * 7.f + S * SideBias * 0.5f)) + Flail * (44.f + S * 18.f));
+			Turn(Output, Bone(TEXT("lowerarm")), X, (bDrive ? 46.f + FMath::Abs(Steer) * 12.f : (10.f + Tuck * 8.f)) + Flail * 38.f);
+			Turn(Output, Bone(TEXT("lowerarm")), Z, S * (bDrive ? 8.f : (8.f + Tuck * 8.f)) + S * Flail * 22.f);
 		}
-		Turn(Output, TEXT("spine_01"), X, 5.f);
+		Turn(Output, TEXT("spine_01"), X, bDrive ? (4.f - FMath::Abs(Steer) * 8.f) : (4.f + Tuck * 2.f));
+		Turn(Output, TEXT("spine_01"), Y, bDrive ? (Steer * 12.f) : (SideBias * 0.5f));
 		// asleep: slower and deeper, the chin on the chest and over to one side, each to their own
 		const float A = FMath::SmoothStep(0.f, 1.f, Sleep), Deep = FMath::Sin((Now + Phase) * 0.95f), Side = FMath::Sin(Phase * 12.9f) > 0.f ? 1.f : -1.f, Far = 0.75f + 0.25f * FMath::Sin(Phase * 7.3f);
-		Turn(Output, TEXT("spine_04"), X, FMath::Lerp(-7.f + Breath * 0.7f, -10.f + Deep * 1.3f, A));
-		Turn(Output, TEXT("spine_04"), Y, A * Side * 6.f * Far + Steer * 10.f + Flail * 16.f);
-		Turn(Output, TEXT("neck_01"), X, FMath::Lerp(-5.f - Breath * 0.4f, -20.f - Deep * 0.8f, A));
-		Turn(Output, TEXT("neck_01"), Y, A * Side * 13.f * Far + Flail * 22.f);
-		Turn(Output, TEXT("head"), X, A * -13.f * Far);
+		Turn(Output, TEXT("spine_04"), X, FMath::Lerp(-6.f + Breath * 1.4f + (bDrive ? -FMath::Abs(Steer) * 9.f : 0.f) + Flail * -24.f, -10.f + Deep * 1.3f, A));
+		Turn(Output, TEXT("spine_04"), Y, A * Side * 6.f * Far + Steer * 20.f + Flail * 26.f + Shiver * 0.6f);
+		Turn(Output, TEXT("neck_01"), X, FMath::Lerp(-4.f - Breath * 0.6f + (bDrive ? -FMath::Abs(Steer) * 5.f : 0.f) + Flail * -18.f, -20.f - Deep * 0.8f, A));
+		Turn(Output, TEXT("neck_01"), Y, A * Side * 13.f * Far + Steer * 8.f + Flail * 28.f);
+		Turn(Output, TEXT("head"), X, A * -13.f * Far + Breath * 0.8f + Flail * -14.f);
 		const float Up = FMath::Max(0.f, 1.f - Flail) * (1.f - A);
-		Turn(Output, TEXT("head"), Z, Look * 9.f * Up * (Act.bOn ? 0.f : FMath::Abs(LookYaw) > 1.f ? 0.2f : 1.f));
+		Turn(Output, TEXT("head"), Z, Look * 11.f * Up * (Act.bOn ? 0.f : FMath::Abs(LookYaw) > 1.f ? 0.25f : 1.f));
 		if (FMath::Abs(LookYaw) > 0.5f)
 		{
 			const float To = FMath::Clamp(LookYaw, -110.f, 110.f) * Up;
-			Turn(Output, TEXT("spine_04"), Z, To * 0.25f); Turn(Output, TEXT("neck_01"), Z, To * 0.3f); Turn(Output, TEXT("head"), Z, To * 0.4f);
+			Turn(Output, TEXT("spine_04"), Z, To * 0.28f); Turn(Output, TEXT("neck_01"), Z, To * 0.32f); Turn(Output, TEXT("head"), Z, To * 0.42f);
 		}
 		if (Nod > 0.05f) { Turn(Output, TEXT("head"), X, -Nod); }
 		if (FMath::Abs(Lean) > 0.01f)
 		{
 			// the hips stay on the seat, everything above goes over; the head is the last to follow and goes the furthest
-			Turn(Output, TEXT("spine_01"), Y, Lean * -12.f); Turn(Output, TEXT("spine_03"), Y, Lean * -14.f); Turn(Output, TEXT("neck_01"), Y, Lean * -10.f); Turn(Output, TEXT("head"), Y, Lean * 9.f);
+			Turn(Output, TEXT("spine_01"), Y, Lean * -16.f); Turn(Output, TEXT("spine_03"), Y, Lean * -18.f); Turn(Output, TEXT("neck_01"), Y, Lean * -12.f); Turn(Output, TEXT("head"), Y, Lean * 10.f);
 			if (!bWheel)
 			{
-				// one hand for the seat in front, the other flung out
+				// one hand braces forward/across chest, the other reaches for the rail/seatback
 				const float G = FMath::Abs(Lean) * Up, Alt = FMath::Sin(Phase * 7.f) > 0.f ? 1.f : -1.f;
-				Turn(Output, Alt > 0.f ? TEXT("upperarm_l") : TEXT("upperarm_r"), X, 46.f * G);
-				Turn(Output, Alt > 0.f ? TEXT("upperarm_r") : TEXT("upperarm_l"), X, 22.f * G);
-				Turn(Output, Alt > 0.f ? TEXT("upperarm_r") : TEXT("upperarm_l"), Y, Alt * -34.f * G);
+				Turn(Output, Alt > 0.f ? TEXT("upperarm_l") : TEXT("upperarm_r"), X, 54.f * G);
+				Turn(Output, Alt > 0.f ? TEXT("lowerarm_l") : TEXT("lowerarm_r"), X, 36.f * G);
+				Turn(Output, Alt > 0.f ? TEXT("upperarm_r") : TEXT("upperarm_l"), X, 30.f * G);
+				Turn(Output, Alt > 0.f ? TEXT("upperarm_r") : TEXT("upperarm_l"), Y, Alt * -32.f * G);
 			}
 		}
 		if (Duck > 0.01f)
@@ -232,17 +238,35 @@ bool FWRFaceProxy::Evaluate(FPoseContext& Output)
 	{
 		for (const TCHAR* E : Ends) { const FName C(*(FString(TEXT("CTRL_expressions_")) + Name + E)); Output.Curve.Set(C, FMath::Clamp(bReplace ? V : Output.Curve.Get(C) + V, 0.f, 1.f)); }
 	};
-	const float Say = 0.5f * (1.f + Feel); // speech must stay readable
+	const float Say = FMath::Max(0.80f, 0.5f * (1.f + Feel)); // speech must stay clearly readable even through beards and mustaches
+	// keep unwanted cheerful smiles damped in tense winter scenes unless a glad clip explicitly holds it
+	if (!bHeld)
+	{
+		for (const TCHAR* E : { TEXT("L"), TEXT("R") })
+		{
+			const FName Smile(*(FString(TEXT("CTRL_expressions_mouthCornerPull")) + E));
+			Output.Curve.Set(Smile, Output.Curve.Get(Smile) * 0.2f);
+		}
+	}
 	if (Mouth.Loud > 0.001f || Mouth.Open > 0.001f)
 	{
-		Both(TEXT("jawOpen"), { TEXT("") }, Say * 0.5f * Mouth.Open * (1.f - 0.85f * Mouth.Shut), false);
-		Both(TEXT("mouthLowerLipDepress"), { TEXT("L"), TEXT("R") }, Say * 0.42f * Mouth.Open * (1.f - Mouth.Shut) * (1.f - 0.6f * Mouth.Round), false);
-		Both(TEXT("mouthUpperLipRaise"), { TEXT("L"), TEXT("R") }, Say * 0.2f * Mouth.Open * (1.f - Mouth.Shut), false);
-		Both(TEXT("mouthFunnel"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, Say * 0.55f * Mouth.Round, false);
-		Both(TEXT("mouthLipsPurse"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, Say * 0.3f * Mouth.Round, false);
-		Both(TEXT("mouthStretch"), { TEXT("L"), TEXT("R") }, Say * 0.35f * Mouth.Wide, false);
-		Both(TEXT("mouthLipsTogether"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.9f * Mouth.Shut, false);
-		Both(TEXT("browRaiseIn"), { TEXT("L"), TEXT("R") }, Say * 0.16f * Mouth.Loud, false);
+		Both(TEXT("jawOpen"), { TEXT("") }, Say * 0.68f * Mouth.Open * (1.f - 0.85f * Mouth.Shut), false);
+		Both(TEXT("mouthLowerLipDepress"), { TEXT("L"), TEXT("R") }, Say * 0.52f * Mouth.Open * (1.f - Mouth.Shut) * (1.f - 0.55f * Mouth.Round), false);
+		Both(TEXT("mouthUpperLipRaise"), { TEXT("L"), TEXT("R") }, Say * 0.32f * Mouth.Open * (1.f - Mouth.Shut), false);
+		Both(TEXT("mouthFunnel"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, Say * 0.62f * Mouth.Round, false);
+		Both(TEXT("mouthLipsPurse"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, Say * 0.35f * Mouth.Round, false);
+		Both(TEXT("mouthStretch"), { TEXT("L"), TEXT("R") }, Say * 0.45f * Mouth.Wide, false);
+		Both(TEXT("mouthLipsTogether"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.92f * Mouth.Shut, false);
+		Both(TEXT("browRaiseIn"), { TEXT("L"), TEXT("R") }, Say * 0.28f * Mouth.Loud, false);
+		// shouted / panicked lines drive real facial strain (furrowed brows, wide eyes, tense cheeks)
+		const float Strain = FMath::SmoothStep(0.42f, 0.92f, Mouth.Loud);
+		if (Strain > 0.01f)
+		{
+			Both(TEXT("browDown"), { TEXT("L"), TEXT("R") }, 0.48f * Strain, false);
+			Both(TEXT("eyeWide"), { TEXT("L"), TEXT("R") }, 0.36f * Strain, false);
+			Both(TEXT("noseSneer"), { TEXT("L"), TEXT("R") }, 0.26f * Strain, false);
+			Both(TEXT("cheekSquint"), { TEXT("L"), TEXT("R") }, 0.30f * Strain, false);
+		}
 	}
 	if (bLive || FMath::Abs(EyeYaw) > 0.5f || FMath::Abs(EyePitch) > 0.5f)
 	{
