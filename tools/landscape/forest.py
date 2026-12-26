@@ -34,10 +34,10 @@ def grid(step=.16): return patch(-HALF, HALF, -HALF, HALF, step)
 
 def winter(n):
     p = Piece(n); X, Y = grid(); E = earth(X, Y); c = creek(X, Y); d = path(X, Y) + .10 * noise(X, Y, 0, 1.3, 311); near = ss(HALF, HALF - 3, np.maximum(np.abs(X), np.abs(Y)))
-    lay = .25 + .10 * fbm(X * .5, Y, 0, .28, 312, 3) + .030 * noise(X * .35, Y, 0, 1.5, 313) + .06 * ss(1.6, .6, c) * ss(-.3, .6, c); lay = np.maximum(lay, .08)
+    lay = .29 + .10 * fbm(X * .5, Y, 0, .28, 312, 3) + .030 * noise(X * .35, Y, 0, 1.5, 313) + .06 * ss(1.6, .6, c) * ss(-.3, .6, c); lay = np.maximum(lay, .08)
     foot = .035 + .022 * noise(X, Y, 0, 3.1, 314) + .016 * noise(X, Y, 0, 6.5, 315); wall = ss(.34, .66, d); lay = foot * (1 - wall) + lay * wall + .05 * np.exp(-((d - .78) / .16) ** 2) * (1 + .7 * noise(X, Y, 0, 1.8, 316))
     yard = ss(2.3, 1.2, np.maximum(np.abs(X - 1.7) - 1.6, np.abs(Y + 10) - .6)) * .0; H = E + lay * near + yard; H = np.where(c < -.15, np.minimum(H, WATER - .30), H)
-    G = 1 - .20 * ss(.55, .25, d) - .18 * ss(.9, -.1, c); bare = ss(.42, .60, np.hypot(*np.gradient(E, .16)) + .25 * noise(X, Y, 0, 1.1, 317)) * ss(1.2, .2, c)
+    G = 1 - .30 * ss(.62, .25, d) * (1 + .3 * noise(X, Y, 0, 2.6, 318)) - .18 * ss(.9, -.1, c); bare = ss(.80, 1.05, np.hypot(*np.gradient(E, .16)) + .30 * noise(X, Y, 0, 1.1, 317)) * ss(.55, .1, c)
     sheet(p, X, Y, H, -99, 'forest', np.stack([1 - .9 * bare, G, X * 0], -1), 95000, agg=4); return p
 
 

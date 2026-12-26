@@ -2,7 +2,7 @@
 import sys, pickle, importlib, glob, json, shutil
 from multiprocessing import Pool
 from land import *
-FILES = [f for f in ('rocks', 'trees', 'rails', 'poles', 'bridge', 'track', 'ice', 'snowworks', 'forest', 'city') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), f + '.py'))]
+FILES = [f for f in ('rocks', 'trees', 'rails', 'poles', 'bridge', 'track', 'ice', 'snowworks', 'forest', 'city', 'train') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), f + '.py'))]
 
 
 def one(a): f, n = a; p = importlib.import_module(f).BUILD[n](n); p.name = n; os.makedirs(WORK + 'p', exist_ok=True); pickle.dump(p, open(WORK + 'p/' + n + '.pkl', 'wb')); V = np.concatenate(p.V); return '%-22s %6d tris  %s  %s' % (n, p.tris(), np.round(np.ptp(V, axis=0), 2), sorted(set(p.M)))
