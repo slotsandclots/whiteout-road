@@ -4,7 +4,8 @@ Writes into the same folder and index.json as make_sounds.py. Needs numpy, scipy
 
 THE TUNE: D A Bb F E, and then it stops. The last step home, down to D, is never heard until the dawn. The storm sings it, the
 called hum it, and the music (music.py) grows out of it.
-The call is a real ship's horn and real bending steel, read slowly along the tune, in a real storm. The humming is made from the m and n of our own
+The call is the cry of an animal nobody knows, far over the storm but not a horn (Noble: "just sounds like orchestral horns", and El Gran Maja as the example):
+real cows, lions and an elk, all CC0 (project files, sound/recordings/cc0-4), read up to three times as slowly and drawn out. It has no notes; the tune is only in the storm and in the people. The humming is made from the m and n of our own
 voice takes: the sound of the closed mouth is theirs, moment by moment; only how high and how long is new."""
 import functools, json, os, subprocess, sys, wave
 import numpy as np
@@ -42,38 +43,80 @@ def bowed(x, ratio):
     n = len(x); p = np.cumsum(ratio); m = p % (2 * n - 2); m = np.where(m > n - 1, 2 * n - 2 - m, m); return np.interp(m, np.arange(n), x)
 
 
-def call(notes, beat, deep, steel, seed):
-    """The horn, two octaves under the people; a second one a little off, so that it beats; and steel that gives way under it."""
-    s = line(notes, beat, 1.1 * beat); n = len(s); x = np.arange(n) / SR; horn = recording('ship_horn', 1.0, 5.4); y = zeros(0); y = np.zeros(n)
-    for off, v, start in ((0, 1., 0), (.13, .7, 9000), (12.05, .35, 40000)):
-        y += v * bowed(np.roll(horn, start), 2 ** ((s + off - 12 + .12 * np.sin(TAU * .11 * x + start)) / 12) * 73.42 / 69.2)
-    y = unit(lp(y, 420 if deep else 700))
-    if steel:
-        g = recording('girders', 30.5, 34.5); y += steel * unit(lp(bowed(g, 2 ** ((s - 7) / 12) * .22), 500)) * wander(n, seed, .5, .1, 1.)
-    turn = np.concatenate([np.hanning(int(b * beat * SR) + 1)[:-1] ** .35 * .75 + .25 for h, b in notes]); y = y * np.pad(turn, (0, n - len(turn)), mode='edge')
-    return fade(y, 1.8, 2.6)
+THROATS = {   # one cry each: recording, from, to. All CC0
+    'cow': ('cow_365134', 9.58, 11.45), 'cow2': ('cow_365134', 4.52, 5.88), 'cow3': ('cow_365134', .75, 1.98), 'cow4': ('cow_365134', 18.5, 19.9),
+    'lion': ('lion_223978', 3.3, 5.7), 'lion2': ('lion_223978', 7.1, 9.1), 'lion3': ('lion_223978', 10.4, 12.5), 'elk': ('elk_263488', 1.15, 3.35),
+}
 
 
-@sound('call_far', .30, .9)
+def longer(x, much):
+    """Lasts `much` times as long at the same height: short pieces laid over each other where they fit best."""
+    k = int(.09 * SR); step = k // 2; seek = int(.018 * SR); w = np.hanning(k); n = int(len(x) * much); x = np.pad(x, (seek, k + 2 * seek)); y = np.zeros(n + 2 * k); last = None
+    for at in range(0, n, step):
+        c = min(int(at / much) + seek, len(x) - k - seek)
+        if last is not None:
+            want = x[last + step:last + step + k]; near = x[c - seek:c + seek + k]
+            if len(want) == k:
+                e = np.sqrt(np.maximum(np.convolve(near ** 2, np.ones(k), 'valid'), 1e-9)); c += int(np.argmax(fftconvolve(near, want[::-1], 'valid') / e)) - seek
+        y[at:at + k] += x[c:c + k] * w; last = c
+    return y[:n]
+
+
+def slowly(who, sec, bend, seed, size):
+    """One cry of a real animal, `size` times as big as it was: read that much more slowly, and then drawn out until it lasts `sec`. bend: how far
+    it falls towards the end, in half tones; and it is never quite steady, because it is a throat."""
+    x = unit(recording(*THROATS[who])); x = fade(x, .03, .06); n = int(sec * SR); x = longer(x, max(1., n / size / len(x))); t = np.linspace(0, 1, n)
+    tone = -5 * np.exp(-t / .07) - bend * np.clip((t - .55) / .45, 0, 1) ** 1.6 + .5 * wander(n, seed, .7, -1, 1) + .22 * wander(n, seed + 1, 4., -1, 1)
+    p = np.cumsum(2 ** (tone / 12)); return np.interp(p * (len(x) - 1) / p[-1], np.arange(len(x)), x)
+
+
+def bellow(sec, seed, parts, bend=5., top=3500):
+    """One long cry: several throats at once, none of them in step, so that it is one animal nobody knows. parts: who, how loud, how much of the length, how late, how big."""
+    y = np.zeros(int((sec + 1.) * SR))
+    for k, (who, v, much, late, size) in enumerate(parts):
+        z = slowly(who, sec * much, bend, seed + 7 * k, size)
+        if who == 'elk': z = lp(z, 1100)                                                      # only its long high note, not the hiss of the recording
+        add(y, fade(unit(z), sec * .06, sec * .12), late * sec, v)
+    n = len(y); y = lp(y, top); return y + .5 * hp(y, 200)      # a little more of what a phone can play
+
+
+def loudly(y):
+    """The highest peaks are rounded, the rest is left alone."""
+    y = y / np.sort(np.abs(y))[int(len(y) * .9985)] * .8; a = np.abs(y); y = y[:np.flatnonzero(a > .003)[-1] + 1]; a = a[:len(y)]; return np.where(a > .7, np.sign(y) * (.7 + .3 * np.tanh((a - .7) / .3)), y)
+
+
+def cries(sec, room, *parts):
+    """The cries one after the other, and the coast that gives each back twice, duller. Little room: in too much of it a throat turns into a gong."""
+    y = np.zeros(int(sec * SR))
+    for at, z, v in parts:
+        for late, back, dull in ((0, 1, 0), (1.3, .26, 900), (2.9, .13, 500)): add(y, lp(z, dull) if dull else z, at + late, v * back)
+    return wet(y, 'far', room, 3.)
+
+
+# Noble chose this throat out of three on Dec 23 ("sleeper B"): the deep groan. The others were a roar (lion 1.4, lion2 1.4, cow4 1.9) and a whale (elk 6, cow3 2, lion 1.8)
+DEEP = (('cow', 1., 1., 0, 2.6), ('lion3', .8, 1., 0, 2.), ('cow2', .5, .9, .08, 2.2))
+RISEN = DEEP + (('lion', .6, .9, .06, 1.9),)
+
+
+@sound('call_far', .60, .9)
 def _():
-    """From beyond the horizon. Somebody could still say it was the wind."""
-    y = call(TUNE, 1.15, False, 0, 11); return fade(lp(wet(y, 'far', 1.6, 3.), 330), .5, 2.5)
+    """From beyond the horizon: one groan, and the coast gives it back."""
+    return fade(loudly(cries(12, .16, (0, bellow(7.5, 21, DEEP, 6., 1500), 1.))), .15, 3.)
 
-@sound('call_near', .72, .9)
+@sound('call_near', .70, .9)
 def _():
-    """Nobody can say that any more."""
-    y = call(TUNE, 1.3, True, .5, 12); w = recording('storm_inside', 50, 50 + len(y) / SR)[:len(y)]
-    return fade(wet(y + .18 * unit(w) * np.hanning(len(w)), 'far', .9, 3.), .3, 2.5)
+    """Right there. This is the one Noble heard and chose."""
+    return fade(loudly(cries(14, .12, (0, bellow(8., 21, DEEP, 6., 2500), 1.))), .03, 3.)
 
-@sound('call_dawn', .92, .9)
+@sound('call_dawn', .80, .9)
 def _():
-    """It stands up. The tune goes home for the first time."""
-    y = call(TUNE + [HOME], 1.45, True, .9, 13); return fade(np.tanh(.42 * wet(y, 'far', .8, 3.)), .3, 3.)
+    """It stands up. Three groans, each greater than the one before; the last begins at 19 seconds."""
+    return fade(loudly(cries(31, .12, (0, bellow(6.5, 61, DEEP, 7., 1800), .7), (9., bellow(7.5, 21, DEEP, 6., 2500), .85), (19., bellow(9., 21, RISEN, 3., 3000), 1.))), .03, 3.5)
 
-@sound('call_breath', .6, .9)
+@sound('call_breath', .52, .9)
 def _():
-    """One note, for when it only turns over in its sleep: the lowest, and the steel of the sea bed."""
-    y = call([(0, 3.), (-2, 3.)], 1.5, True, 1.2, 14); return fade(wet(y, 'far', .9, 2.5), .3, 2.)
+    """It only turns over in its sleep: the same throat with the mouth shut."""
+    return fade(loudly(cries(9, .12, (0, bellow(5.5, 41, DEEP, 8., 1100), 1.))), .25, 2.5)
 
 @sound('wind_call', -27, .9, True)
 def _():
@@ -83,7 +126,7 @@ def _():
     air = np.pad(recording('blizzard', 1, 1 + n / SR), (0, SR))[:n]
     for h, v, q in ((12, 1., .012), (24, .45, .010), (19, .22, .012)):
         turns = TAU * np.cumsum(146.83 * 2 ** ((s + h) / 12) * (1 + .006 * wander(n, 30 + h, 1.5, -1, 1))) / SR
-        z = np.fft.ifft(np.fft.fft(air * np.exp(-1j * turns)) * np.exp(-(np.fft.fftfreq(n, 1 / SR) / (146.8 * 2 ** (h / 12) * q * 2)) ** 2)); y += .62 * v * unit(np.real(z * np.exp(1j * turns))) * gust
+        z = np.fft.ifft(np.fft.fft(air * np.exp(-1j * turns)) * np.exp(-(np.fft.fftfreq(n, 1 / SR) / (146.8 * 2 ** (h / 12) * q * 2)) ** 2)); y += .85 * v * unit(np.real(z * np.exp(1j * turns))) * gust
     k = int(2.5 * SR); u = np.linspace(0, np.pi / 2, k); out = y[:-k].copy(); out[:k] = y[:k] * np.sin(u) + y[-k:] * np.cos(u); return out
 
 
@@ -165,5 +208,5 @@ if __name__ == '__main__':
     names = sys.argv[3:] or list(SOUNDS); path = os.path.join(OUT, 'index.json')
     with ProcessPoolExecutor(4) as pool: done = list(pool.map(make, [(n, sys.argv[1], sys.argv[2]) for n in names]))
     index = json.load(open(path))
-    for name, sec, gain, wide in done: index[name] = dict(gain=gain, wide=wide); print(f"{name:12s} {sec:5.1f} s  gain {gain:.3f}{'  TOO LOUD' if gain > 1.06 else ''}")
+    for name, sec, gain, wide in done: index[name] = dict(gain=gain, wide=wide, **(dict(over=.5) if name.startswith('call_') else {})); print(f"{name:12s} {sec:5.1f} s  gain {gain:.3f}{'  TOO LOUD' if gain > 1.06 else ''}")
     with open(path, 'w', newline='\n') as f: json.dump(index, f, indent=0); f.write('\n')
