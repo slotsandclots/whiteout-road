@@ -9,8 +9,8 @@ finished models. Known fault: the tips of the fisherman's shirt collar poke thro
 
 ## The eleven newest survivors
 
-They have own models from here on (Noble's coordinator, Dec 26: made in Blender, one shown before the rest). `gus` is the first. Order for him, each as `make.py gus <script>`:
-`body.py`, `face.py`, `heal.py`, `glasses.py`, `coat_sim.py`, `coat.py`, `pants_sim.py`, `pants_build.py`, `wet.py`, `boots.py`, then `look.py full,front,face,crown`, `export.py outfit hat face` and `bonecheck.py`.
+They have own models from here on (Dec 26: made in Blender, one shown before the rest). `gus` is the first. Order for him, each as `make.py gus <script>`:
+`body.py`, `face.py`, `heal.py`, `glasses.py`, `coat_sim.py`, `coat.py`, `pants_sim.py`, `pants_build.py`, `wet.py`, `boots.py`, then `look.py full,front,face,crown` and `export.py outfit hat face`. `bonecheck.py` does not work for strangers yet, so the bones of the export are unchecked.
 - `heal.py`: the pack's heads are torn along the crown under the hair. Anybody `bald` gets a strip of sound skin laid over it.
 - `glasses.py`: spectacles, stored as the person's hat. Without lenses, because the cloth material is not transparent.
 - `wet.py`: trousers that stood in water, up to `wet` metres. Run `pants_build.py` first every time, it paints over the finished picture.
