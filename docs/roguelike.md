@@ -18,6 +18,25 @@ At 0 they get up in the night and walk to the sea. Whoever is awake can call the
 and in an opening's `crew` where the job is another one), by name if they trust you, with the bell, or by force. You learn what matters by asking.
 A person at 0 who is still in the car at the harbor is the bad ending, unless you reach them on the dock. How every run ends: "The dawn" in `docs/choices.md`.
 
+
+## The night watch, on foot
+
+When you are awake on watch, the night begins with a choice: stand it on foot, or sit still (35 % that you doze off and miss who gets up). On foot it lasts about 85 seconds:
+keep the fire (or the tailpipe) going, sit with somebody who talks in their sleep, and listen. Whoever is close to letting go hums before getting up, and leaves one line of footprints that snows under.
+
+| What you did | What it leads to |
+|---|---|
+| Fire burning 75 % of the night | counts as a warm night |
+| Fire burning less than 35 % | no warmth, morale -1 |
+| Sat with somebody at 2 or less | +1 for them at dawn |
+| Reached whoever the Sleeper has, early / late | three words to try / one |
+| Lost them | gone, and the one who trusts you least trusts you less. The others say whether you went after them or never saw it |
+| Somebody half asleep brought back / not | +1 / -1 (never below 1), worn out |
+| You froze | worn out, and sick |
+
+Rules: `nightWatch` in `reference/engine.js` and `WRGameHold.cpp`. How it plays: `WRWatchSim.h`, no engine in it; `bash tools/watch/run.sh` plays it with four kinds of player in a few seconds and says how many they lose.
+What is seen and heard: `WRWatch.cpp`. Numbers: `hold.watch` in `config.json`, or F8, Rules, "The night watch"; jumps under "On foot".
+
 ## Who you leave
 
 After the seats are filled you decide what the others get (food, blankets, half of the baby monitor) and what you tell them. They have hold too.

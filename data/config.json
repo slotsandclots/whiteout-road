@@ -2299,17 +2299,22 @@
       ],
       "out": {
         "fire": ["@other|random It's freezing. What happened to the fire?", "@you I let it go out. I'm sorry."],
-        "pipe": ["@other|random My head's splitting. Open a window.", "@you The tailpipe was snowed under. Everybody breathe. Slowly."]
+        "pipe": ["@other|random My head's splitting. Open a window.", "@you The tailpipe was snowed under. Everybody breathe. Slowly."],
+        "fireAlone": ["@you The fire's out. When did it go out?"],
+        "pipeAlone": ["@you My head's splitting. The tailpipe. It's snowed under."]
       },
-      "froze": [
-        {"if": {"minCompanions": 1}, "text": ["@other|random Get up! You were lying in the snow. Get up!", "@you I can't feel my hands."]},
-        {"if": {"maxCompanions": 0}, "text": ["@you Get up. Get up. I can't feel my hands."]}
-      ],
+      "froze": ["@other|random Get up! You were lying in the snow. Get up!", "@you I can't feel my hands."],
+      "frozeAlone": ["@you Get up. Get up. I can't feel my hands."],
       "late": ["@you {actor}! Wait! {actor}!", "@actor You came a long way. You should go back. You're cold.", "@you So are you. Look at your feet!"],
       "lost": [
         "@you {actor}! {actor}!",
         {"if": {"minCompanions": 1}, "text": ["@other Where's {actor}? You were on watch.", "@you I went after them. I wasn't fast enough."]},
         {"if": {"maxCompanions": 0}, "text": ["@you I was right behind them. I was right there."]}
+      ],
+      "unseen": [
+        "@you {actor}? {actor}!",
+        {"if": {"minCompanions": 1}, "text": ["@other Where's {actor}? You were on watch.", "@you I didn't see them get up. I didn't hear anything."]},
+        {"if": {"maxCompanions": 0}, "text": ["@you I was awake. I was awake the whole time. How did I not see it?"]}
       ],
       "strayBack": [
         ["@you {actor}. Where are you going?", "@actor I was just... I don't know. Was I walking?", "@you Come back and sit down. Give me your hands."],

@@ -25,7 +25,7 @@ At the foot: **Freeze** stops the scene, so that light and camera can be set in 
 
 ## A run that visits scenes by itself
 
-`-WRScript=<file>` plays a list of steps, for checking many scenes in one launch. One step a line, the second first: `6 go night`, `9 shot camp`, `10 event n_voice`, `40 state`, `42 quit`. The words are in `WRScript.cpp`: shot, go, event, opening, skip, choose, f8, tab, click, wheel, tune, undo, freeze, car, weather, leave, join, state, console (a word of the engine's own), audit (materials below the standard), quit. Always use it with `-WRSave=<file>`.
+`-WRScript=<file>` plays a list of steps, for checking many scenes in one launch. One step a line, the second first: `6 go night`, `9 shot camp`, `10 event n_voice`, `40 state`, `42 quit`. The words are in `WRScript.cpp`: shot, go, event, opening, skip, choose, f8, tab, click, wheel, tune, undo, vigil (stands the night watch by itself), freeze, car, weather, leave, join, state, console (a word of the engine's own), audit (materials below the standard), quit. Always use it with `-WRSave=<file>`.
 
 ## Adding a control
 

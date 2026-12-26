@@ -1228,6 +1228,8 @@ void UWRGame::NightWatch(const TArray<FString>& Lead, FWatched Next)
 		FWRPerson& You = P(TEXT("player"));
 		const int32 Min = D->Config[TEXT("morale")][TEXT("min")].I();
 		const bool bBack = In.Found == TEXT("back"), bLate = In.Found == TEXT("late");
+		const FWRCtx Near = AboutCtx(Up.IsEmpty() ? Stray : Up); // whoever is out there says nothing about the camp
+		const FString Alone = Near.Other.IsEmpty() ? TEXT("Alone") : TEXT("");
 		if (Low.Contains(In.Sat) && !(In.Sat == Up && !bBack))
 		{
 			Tonight.Add(TEXT("sat"), In.Sat);
@@ -1237,14 +1239,14 @@ void UWRGame::NightWatch(const TArray<FString>& Lead, FWatched Next)
 		{
 			Tonight.Add(TEXT("out"), TEXT("1"));
 			Morale = FMath::Max(Min, Morale - 1);
-			Out.Append(Say(W2[TEXT("out")][*Mode], AboutCtx()));
+			Out.Append(Say(W2[TEXT("out")][*(Mode + Alone)], Near));
 		}
 		else if (Mode == TEXT("fire") && In.Fire >= W2[TEXT("fireGood")].I()) { Tonight.Add(TEXT("kept"), TEXT("1")); }
 		if (In.bFroze)
 		{
 			You.bTired = true; You.bTiredNight = true;
 			if (You.Health < 1) { You.Health = 1; You.Kind = TEXT("sick"); }
-			Out.Append(Say(W2[TEXT("froze")], AboutCtx()));
+			Out.Append(Say(W2[*(TEXT("froze") + Alone)], Near));
 		}
 		if (!Up.IsEmpty() && !bBack && !bLate) // somebody else will say whose watch it was
 		{
@@ -1254,7 +1256,7 @@ void UWRGame::NightWatch(const TArray<FString>& Lead, FWatched Next)
 			for (const FString& Id : Resolve(TEXT("lowBond"), FWRCtx())) { About.Other = Id; }
 			if (!About.Other.IsEmpty()) { BondBy(About.Other, -1, Notes); }
 			const int32 Before = Out.Num();
-			Out.Append(Say(W2[TEXT("lost")], About));
+			Out.Append(Say(W2[In.Found == TEXT("lost") ? TEXT("lost") : TEXT("unseen")], About));
 			FWRScreen Gone1 = Scene(WalkTitle(Up), TEXT("campfire"), Out, TEXT("vignette"));
 			Gone1.Notes = Notes;
 			Gone1.Act = TEXT("h_walk/missed"); Gone1.ActWho = Up; Gone1.LeadParas = Before;

@@ -3595,11 +3595,11 @@ FString UWRGame::AutoStep(uint32& PolicyState)
 	if (S.Type == EWRScreenType::Watch)
 	{
 		const bool bSkip = Mulberry(PolicyState) < 0.2;
-		const int32 Fire = FMath::FloorToInt32(Mulberry(PolicyState) * 101), Way = FMath::FloorToInt32(Mulberry(PolicyState) * 3);
+		const int32 Fire = FMath::FloorToInt32(Mulberry(PolicyState) * 101), Way = FMath::FloorToInt32(Mulberry(PolicyState) * 4);
 		FString Sat, Found;
 		if (Mulberry(PolicyState) < 0.5 && S.WatchLow.Num()) { Sat = S.WatchLow[FMath::FloorToInt32(Mulberry(PolicyState) * S.WatchLow.Num())]; }
 		const bool bFroze = Mulberry(PolicyState) < 0.1;
-		if (!S.WatchUp.IsEmpty()) { Found = S.bWatchStray ? (Way ? TEXT("back") : TEXT("")) : Way == 0 ? TEXT("back") : Way == 1 ? TEXT("late") : TEXT("lost"); }
+		if (!S.WatchUp.IsEmpty()) { Found = S.bWatchStray ? (Way ? TEXT("back") : TEXT("")) : Way == 0 ? TEXT("back") : Way == 1 ? TEXT("late") : Way == 2 ? TEXT("lost") : TEXT(""); }
 		if (bSkip) { SkipWatch(); return TEXT("> sit"); }
 		ActWatch(Fire, Found, Sat, bFroze);
 		return FString::Printf(TEXT("> %d|%s|%s|%d"), Fire, *Found, *Sat, bFroze ? 1 : 0);

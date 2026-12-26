@@ -21,7 +21,7 @@ static float Turned(float A, float B) { return FRotator::NormalizeAxis(A - B); }
 
 struct FResult { int Back = 0, Late = 0, Lost = 0, Froze = 0, Low = 0, Good = 0, Sat = 0, Stuck = 0, Nights = 0; float Time = 0, Cold = 0, Fire = 0; };
 
-static void Play(const FBot& Bot, const FWRWatchNumbers& N, EWRWatchMode Mode, bool bCar, bool bRoom, bool bUp, bool bStray, bool bHelper, int32 Wind, int32 Seed, FResult& R)
+static void Play(const FBot& Bot, const FWRWatchNumbers& N, EWRWatchMode Mode, bool bCar, bool bRoom, bool bLong, bool bUp, bool bStray, bool bHelper, int32 Wind, int32 Seed, FResult& R)
 {
 	FWRWatchSim S;
 	TArray<FString> Beds, Low;
@@ -29,7 +29,9 @@ static void Play(const FBot& Bot, const FWRWatchNumbers& N, EWRWatchMode Mode, b
 	Low.Add(TEXT("b")); Low.Add(TEXT("c"));
 	FRandomStream Rng(Seed * 7 + 3);
 	const int Up = FMath::Min(3, (int)(Rng.FRand() * 4.f));
-	S.Setup(N, Mode, bCar, bRoom, Beds, Low, bUp ? Beds[Up] : FString(), bStray, bHelper, Wind, Seed);
+	FWRWatchSim::FCar Its;
+	if (bLong) { Its.Front = 782.f; Its.Back = -318.f; Its.Half = 130.f; for (int k = 0; k < 4; ++k) { Its.Seats.Add(FVector2D(k ? 325.f : 393.f, k % 2 ? -40.f : 40.f)); } } // the snowplow
+	S.Setup(N, Mode, bCar, Its, bRoom, Beds, Low, bUp ? Beds[Up] : FString(), bStray, bHelper, Wind, Seed);
 	const float See = Rng.FRandRange(Bot.SeeFrom, Bot.SeeTo);
 	const float Dt = 1.f / 30.f;
 	float Look = 0.f, Wrong = 0.f, Turn = 0.f, Block = 0.f, Side = 1.f, Coldest = 1.f;
@@ -77,7 +79,7 @@ static void Play(const FBot& Bot, const FWRWatchNumbers& N, EWRWatchMode Mode, b
 	{
 		const FVector2D P = S.Path[k] + (S.Path[k + 1] - S.Path[k]) * (q / 20.0);
 		for (const auto& W : S.Walls) { if (P.X > W.Min.X - 15.f && P.X < W.Max.X + 15.f && P.Y > W.Min.Y - 15.f && P.Y < W.Max.Y + 15.f) { printf("PROBLEM: the way goes through a wall, seed %d\n", Seed); q = 99; } }
-		if (FMath::Abs(P.X - S.Car.X) < S.CarHalf.X + 15.f && FMath::Abs(P.Y - S.Car.Y) < S.CarHalf.Y + 15.f) { printf("PROBLEM: the way goes through the car, seed %d\n", Seed); q = 99; }
+		if (S.AtCar(P, 15.f)) { printf("PROBLEM: the way goes through the car, seed %d\n", Seed); q = 99; }
 	}
 }
 
@@ -106,7 +108,7 @@ int main(int Argc, char** Argv)
 	for (auto& C : Camps) for (const FBot& B : Bots)
 	{
 		FResult R;
-		for (int i = 0; i < Nights; ++i) { Play(B, N, C.Mode, C.bCar, C.bRoom, C.bUp, C.bStray, C.bHelper, i % 3, 1000 + i, R); }
+		for (int i = 0; i < Nights; ++i) { Play(B, N, C.Mode, C.bCar, C.bRoom, i % 4 == 3, C.bUp, C.bStray, C.bHelper, i % 3, 1000 + i, R); }
 		const float P = 100.f / R.Nights;
 		printf("%-22s %-9s %5.0f %5.0f %5.0f | %5.0f %5.0f %5.0f %5.0f | %5.0f %6.2f %6.0f %5d\n", C.Name, B.Name, R.Back * P, R.Late * P, R.Lost * P, R.Froze * P, R.Low * P, R.Good * P, R.Sat * P, R.Time / R.Nights, R.Cold / R.Nights, R.Fire / R.Nights, R.Stuck);
 	}

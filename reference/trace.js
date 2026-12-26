@@ -62,8 +62,8 @@ for (let i = 1; i <= runs; i++) {
       const late = pr() < 0.1;
       step = picked.join(',') + (late ? '|late' : '|in time'); g.act({ picked, late });
     } else if (s.type === 'watch') {
-      const w = s.watch; const skip = pr() < 0.2, fire = Math.floor(pr() * 101), way = Math.floor(pr() * 3), sat = pr() < 0.5 && w.low.length ? w.low[Math.floor(pr() * w.low.length)] : '', froze = pr() < 0.1;
-      const found = !w.up ? '' : w.stray ? (way ? 'back' : '') : ['back', 'late', 'lost'][way];
+      const w = s.watch; const skip = pr() < 0.2, fire = Math.floor(pr() * 101), way = Math.floor(pr() * 4), sat = pr() < 0.5 && w.low.length ? w.low[Math.floor(pr() * w.low.length)] : '', froze = pr() < 0.1;
+      const found = !w.up ? '' : w.stray ? (way ? 'back' : '') : ['back', 'late', 'lost', ''][way];
       step = skip ? 'sit' : `${fire}|${found}|${sat}|${froze ? 1 : 0}`; g.act(skip ? { skip } : { fire, found, sat, froze });
     } else {
       const lv = {}; const ids = s.people.map(p => p.id);

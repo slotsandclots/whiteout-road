@@ -59,6 +59,7 @@ namespace
 void AWRDirector::BeginVigil()
 {
 	if (!Game || bWalking || IsBusy() || Game->GetScreen().Type != EWRScreenType::Watch) { return; }
+	if (DebugPanel.IsValid()) { ToggleDebug(); } // or the watch would stand still behind the menu
 	const FWRScreen S = Game->GetScreen();
 	const FWRJ& W = Data->Config[TEXT("hold")][TEXT("watch")];
 	const FWRJ& J = W[TEXT("play")];
@@ -73,7 +74,20 @@ void AWRDirector::BeginVigil()
 	const EWRWatchMode Mode = S.WatchMode == TEXT("fire") ? EWRWatchMode::Fire : S.WatchMode == TEXT("pipe") ? EWRWatchMode::Pipe : EWRWatchMode::None;
 	const bool bRoom = CurStage == TEXT("cabin") || CurStage == TEXT("town_street");
 	const bool bInCar = !bRoom && Mode != EWRWatchMode::Fire && Game->HasCar();
-	V.Sim.Setup(N, Mode, bInCar, bRoom, S.WatchSleepers, S.WatchLow, S.WatchUp, S.bWatchStray, !S.WatchHelper.IsEmpty(), S.WatchWind, S.WatchSeed);
+	// the car as it really is, and everybody on their own side of it. Whoever was given something to sleep, or is locked in, lies here too
+	TArray<FString> Sleepers = S.WatchSleepers;
+	const TArray<FString> Party = Game->GetPartyIds();
+	for (const FString& Id : Party) { if (Id != TEXT("player") && Id != S.WatchHelper) { Sleepers.AddUnique(Id); } }
+	FWRWatchSim::FCar Its;
+	if (Game->HasCar())
+	{
+		FVector Driver; bool bTall = false;
+		MeasureCar(IsRealStage(CurStage), Its.Front, Its.Back, Driver, bTall);
+		Its.Front += 10.f; Its.Back -= 10.f;
+		if (bTall) { Its.Half = 130.f; }
+		for (const FString& Id : Sleepers) { const FVector Seat = CarSeat(Party.IndexOfByKey(Id) + 1); Its.Seats.Add(FVector2D(Seat.X, Seat.Y)); }
+	}
+	V.Sim.Setup(N, Mode, bInCar, Its, bRoom, Sleepers, S.WatchLow, S.WatchUp, S.bWatchStray, !S.WatchHelper.IsEmpty(), S.WatchWind, S.WatchSeed);
 	if (!Game->HasCar()) { V.Sim.Car = FVector2D(1.e6, 1.e6); }
 	V.FireBase = Num(TEXT("fireLight"), 15.f); V.TorchBase = Num(TEXT("torchLight"), 130.f);
 	V.bDog = S.bWatchDog;
@@ -98,7 +112,6 @@ void AWRDirector::BeginVigil()
 		CarRoot->SetWorldLocationAndRotation(SiteOrigin() + VgAt(V.Sim.Car), FRotator::ZeroRotator);
 		CarRoot->SetVisibility(Game->HasCar(), true);
 	}
-	const TArray<FString> Party = Game->GetPartyIds();
 	for (const TPair<FString, TObjectPtr<USceneComponent>>& Fig : Figures)
 	{
 		if (!Fig.Value) { continue; }
@@ -294,10 +307,10 @@ void AWRDirector::TickVigil(float Dt)
 
 	for (const EWRWatchCue Cue : Sim.Cues)
 	{
-		if (!Audio) { break; }
+		if (!Audio) { break; } // there is always one, even without a sound card
 		switch (Cue)
 		{
-		case EWRWatchCue::GotUp: Audio->PlayOnce(Sim.bInCar ? TEXT("belt") : TEXT("a_snowfall"), 0.25f); break;
+		case EWRWatchCue::GotUp: if (Sim.bInCar) { FadeState = 2; CutFade = 1.f; } Audio->PlayOnce(Sim.bInCar ? TEXT("belt") : TEXT("a_snowfall"), 0.25f); break;
 		case EWRWatchCue::FireOut: V.Warning = Sim.Mode == EWRWatchMode::Pipe ? TEXT("The tailpipe is blocked.") : TEXT("The fire is out."); V.Told = 4.f; break;
 		case EWRWatchCue::FireLit: Audio->PlayOnce(TEXT("strike"), 0.5f); break;
 		case EWRWatchCue::TookWood: Audio->PlayOnce(TEXT("a_trunk2"), 0.6f); break;
@@ -382,7 +395,8 @@ void AWRDirector::ShowVigil(float Dt)
 		V.Awake = Dt > 0.f ? FMath::FInterpConstantTo(V.Awake, bGone && !bLiesAgain ? 1.f : 0.f, Dt, 0.9f) : V.Awake;
 		if (Sim.bInCar)
 		{
-			// out of the car: the one in the seat goes, the one beside it comes. Nobody is looking (WRWatchSim), and the light in the car is off
+			// out of the car: the one in the seat goes, the one beside it comes. You close your eyes for a moment: it is never seen
+			if (bLiesAgain && Under->IsVisible()) { FadeState = 2; CutFade = 1.f; }
 			Under->SetVisibility(bGone && !bLiesAgain, true);
 			if (USceneComponent* Fig = Figures.FindRef(V.Up.Id)) { Fig->SetVisibility(!bGone || bLiesAgain, true); }
 		}
@@ -481,7 +495,7 @@ void AWRDirector::ShowVigil(float Dt)
 	{
 		// close enough to see who it is; an empty place is only said to be empty from there too
 		const bool bEmpty = i == Sim.UpBed && bGone && !(Sim.State == EWRWatchUp::Back && Sim.Gone <= 0.f);
-		Label(Sim.Beds[i].At, Sim.bInCar ? 165.f : 60.f, bEmpty ? Name(Sim.Beds[i].Id) + TEXT(" is not here") : Name(Sim.Beds[i].Id), 480.f);
+		Label(Sim.Beds[i].At, Sim.bInCar ? 165.f : 60.f, bEmpty ? Name(Sim.Beds[i].Id) + TEXT(" is not here") : Name(Sim.Beds[i].Id) + (Sim.Beds[i].bLow ? TEXT(", talking in their sleep") : TEXT("")), 480.f);
 	}
 	if (Sim.Mode == EWRWatchMode::Fire && !Sim.bWood && Sim.Fire < 0.6f) { Label(Sim.Pile, 80.f, TEXT("Wood"), 1500.f); }
 	if (Sim.Mode == EWRWatchMode::Pipe && Sim.Fire < 0.6f) { Label(Sim.Pipe, 60.f, TEXT("Tailpipe"), 900.f); }

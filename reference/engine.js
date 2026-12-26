@@ -808,7 +808,7 @@ class Game {
     });
   }
   // ---------- your own watch, on foot (config.json, hold.watch). What you do there comes back as numbers: how well the camp was kept warm (0 to 100),
-  // whom you sat with, whether whoever got up was reached (found: 'back', 'late' or 'lost'; for somebody who only strays 'back' or ''), and whether you froze.
+  // whom you sat with, whether whoever got up was reached (found: 'back', 'late', 'lost' if you went after them, '' if you never saw it; for somebody who only strays 'back' or ''), and whether you froze.
   // Sitting still (skip) is the night as it was before there was a watch to play, except that you may doze off.
   nightWatch(lead, next) {
     const S = this.S; const W = this.H.watch; const T = S.tonight; const comps = this.comps();
@@ -822,13 +822,14 @@ class Game {
       choices: [{ id: 'go', label: W.go, hint: W.goHint }, { id: 'sit', label: W.sit, hint: W.sitHint }] }, input => {
       if (input.skip) return next([], null, true);
       const out = []; const notes = []; const you = this.P('player'); const min = this.D.config.morale.min; const found = watch.up ? input.found || '' : '';
+      const here = this.about(watch.up); const alone = here.other ? '' : 'Alone'; // whoever is out there says nothing about the camp
       if (low.includes(input.sat) && !(input.sat === up && found !== 'back')) { T.sat = input.sat; out.push(...this.say(this.turn('sat', W.sat), this.about(input.sat))); }
-      if (mode !== 'none' && input.fire < W.fireLow) { T.out = 1; S.morale = Math.max(min, S.morale - 1); out.push(...this.say(W.out[mode], this.about())); }
+      if (mode !== 'none' && input.fire < W.fireLow) { T.out = 1; S.morale = Math.max(min, S.morale - 1); out.push(...this.say(W.out[mode + alone], here)); }
       else if (mode === 'fire' && input.fire >= W.fireGood) T.kept = 1;
-      if (input.froze) { you.tired = true; you.tiredNight = true; if (you.health < 1) { you.health = 1; you.kind = 'sick'; } out.push(...this.say(W.froze, this.about())); }
+      if (input.froze) { you.tired = true; you.tiredNight = true; if (you.health < 1) { you.health = 1; you.kind = 'sick'; } out.push(...this.say(W['froze' + alone], here)); }
       if (up && found !== 'back' && found !== 'late') { // somebody else will say whose watch it was
         this.lose(up, notes); const far = this.resolve('lowBond', {})[0]; if (far) notes.push(...this.applyFx([{ op: 'bond', who: 'other', n: -1 }], { other: far }));
-        return this.cont({ title: this.fmt(this.H.walk.title, { actor: up }), stage: 'campfire', cine: 'vignette', paras: [...out, ...this.say(W.lost, { ...this.about(up), other: far })], notes }, () => next([], 'lost'));
+        return this.cont({ title: this.fmt(this.H.walk.title, { actor: up }), stage: 'campfire', cine: 'vignette', paras: [...out, ...this.say(found === 'lost' ? W.lost : W.unseen, { ...this.about(up), other: far })], notes }, () => next([], 'lost'));
       }
       if (stray) {
         const p = this.P(stray); if (found === 'back') { p.hold = Math.min(this.H.max, p.hold + 1); out.push(...this.say(this.turn('strayBack', W.strayBack), this.about(stray))); }

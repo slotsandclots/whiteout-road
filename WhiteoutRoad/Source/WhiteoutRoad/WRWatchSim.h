@@ -37,6 +37,8 @@ struct FWRWatchSim
 	struct FPrint { FVector2D At; float Yaw = 0.f, Time = 0.f; bool bLeft = false; };
 	/** Somebody else the Sleeper has, a long way off, going the same way. */
 	struct FOther { FVector2D From, Way; };
+	/** The car as it stands in the middle: from its back (below 0) to its front, half its width, and where each sleeper sits in it. */
+	struct FCar { float Front = 255.f, Back = -255.f, Half = 105.f; TArray<FVector2D> Seats; };
 	struct FWall { FVector2D Min, Max; };
 
 	FWRWatchNumbers N;
@@ -52,7 +54,7 @@ struct FWRWatchSim
 	TArray<FOther> Others;
 	TArray<FWall> Walls;
 	FVector2D Car = FVector2D(0, 0), Pile = FVector2D(0, 0), Pipe = FVector2D(0, 0);
-	FVector2D CarHalf = FVector2D(255, 105);
+	FCar Is;
 	/** Where whoever is awake with you stands. */
 	FVector2D Helper = FVector2D(1.e6, 0);
 
@@ -66,6 +68,8 @@ struct FWRWatchSim
 	FVector2D UpPos = FVector2D(0, 0);
 	bool bMoving = false;
 	FString Sat;
+	/** You have been out there after whoever got up, whether you caught them or not. */
+	bool bFollowed = false;
 	EWRWatchDo Do = EWRWatchDo::Nothing;
 	int32 DoBed = INDEX_NONE;
 	float DoTime = 0.f, DoNeeds = 1.f;
@@ -80,15 +84,15 @@ struct FWRWatchSim
 	/** Half the room, and half its door, which is in the wall towards +X. */
 	static constexpr float RoomX = 430.f, RoomY = 400.f, Door = 95.f;
 
-	void Setup(const FWRWatchNumbers& Numbers, EWRWatchMode InMode, bool bCar, bool bInRoom, const TArray<FString>& Sleepers, const TArray<FString>& Low, const FString& Up, bool bInStray, bool bInHelper, int32 InWind, int32 Seed)
+	void Setup(const FWRWatchNumbers& Numbers, EWRWatchMode InMode, bool bCar, const FCar& Its, bool bInRoom, const TArray<FString>& Sleepers, const TArray<FString>& Low, const FString& Up, bool bInStray, bool bInHelper, int32 InWind, int32 Seed)
 	{
-		N = Numbers; Mode = InMode; bInCar = bCar; bRoom = bInRoom && !bCar; bStray = bInStray; bHelper = bInHelper; Wind = InWind;
+		N = Numbers; Mode = InMode; bInCar = bCar; bRoom = bInRoom && !bCar; bStray = bInStray; bHelper = bInHelper; Wind = InWind; Is = Its;
 		FRandomStream Rng(Seed);
 		// whoever is called goes away from the car and the road
 		const float Way = Rng.FRandRange(-62.f, 62.f) * (bRoom ? 0.6f : 1.f), Bend = Rng.FRandRange(180.f, 420.f) * (Rng.FRand() < 0.5f ? -1.f : 1.f), Turn = Rng.FRandRange(0.f, 6.f);
 		const FVector2D Dir = Dir2(Way), Side(-Dir.Y, Dir.X);
-		if (bInCar) { Car = FVector2D(0, 0); Pipe = FVector2D(-CarHalf.X - 20.f, 55.f); }
-		else { Car = bRoom ? FVector2D(150, 790) : FVector2D(-560, 330); }
+		if (bInCar) { Car = FVector2D(0, 0); Pipe = FVector2D(Is.Back - 20.f, 55.f); }
+		else { Car = bRoom ? FVector2D(405.f - Is.Front, 790) : FVector2D(-305.f - Is.Front, 330); }
 		Pile = bRoom ? FVector2D(590, -330) : FVector2D(-430, -720);
 		if (bInHelper && !bInCar) { Helper = bRoom ? FVector2D(-330, 0) : Dir2(212.f) * 270.f; }
 		if (bRoom)
@@ -109,7 +113,8 @@ struct FWRWatchSim
 			{
 				// the front seat beside the driver's, then the back ones: you look in through the window
 				static const float Seats[6][2] = { { 45, 1 }, { -55, -1 }, { -55, 1 }, { -140, -1 }, { -140, 1 }, { 45, -1 } };
-				B.At = FVector2D(Seats[i % 6][0], Seats[i % 6][1] * (CarHalf.Y + 50.f));
+				const FVector2D Seat = Is.Seats.IsValidIndex(i) ? Is.Seats[i] : FVector2D(Seats[i % 6][0], Seats[i % 6][1]);
+				B.At = FVector2D(Seat.X, (Seat.Y < 0.0 ? -1.f : 1.f) * (Is.Half + 50.f));
 				B.Yaw = 0.f;
 			}
 			else if (bRoom)
@@ -134,7 +139,7 @@ struct FWRWatchSim
 			UpPos = Beds[UpBed].At;
 			// round the car or the others if they are in the way, out of the light, and then nearly straight
 			Path.Add(UpPos);
-			if (bInCar) { Path.Add(FVector2D(CarHalf.X + 130.f, UpPos.Y * 1.25f)); }
+			if (bInCar) { Path.Add(FVector2D(Is.Front + 130.f, UpPos.Y * 1.25f)); }
 			else if (bRoom)
 			{
 				if (UpPos.X < 0.f) { Path.Add(FVector2D(60, UpPos.Y > 0.f ? 175 : -175)); }
@@ -149,20 +154,20 @@ struct FWRWatchSim
 				Path.Add(Dir2(A) * 430.f);
 			}
 			const float Far = bStray ? N.Far * 0.42f : N.Far;
-			for (float S = bRoom ? 1000.f : 620.f; S < Far + 1200.f; S += 380.f) { Path.Add(Dir * S + Side * (Bend * FMath::Sin(S / 1350.f + Turn) * FMath::Min(1.f, S / 2500.f))); }
+			for (float S = bRoom ? 1000.f : bInCar ? FMath::Max(620.f, Is.Front + 380.f) : 620.f; S < Far + 1200.f; S += 380.f) { Path.Add(Dir * S + Side * (Bend * FMath::Sin(S / 1350.f + Turn) * FMath::Min(1.f, S / 2500.f))); }
 			if (!bStray)
 			{
 				for (int32 i = 0; i < 2; ++i) { Others.Add({ Dir * Rng.FRandRange(1500.f, 2300.f) + Side * ((i ? 1.f : -1.f) * Rng.FRandRange(1300.f, 1900.f)), Dir }); }
 			}
 		}
-		Pos = bInCar ? FVector2D(CarHalf.X + 90.f, -CarHalf.Y - 90.f) : bRoom ? FVector2D(-120, -110) : FVector2D(-40, -395);
+		Pos = bInCar ? FVector2D(Is.Front + 60.f, -Is.Half - 90.f) : bRoom ? FVector2D(-120, -110) : FVector2D(-40, -395);
 
 		for (int32 i = 0; i < 600 && Trees.Num() < 110; ++i)
 		{
 			// dense enough to lose somebody in, and never on the camp, the car's road, or the way they go
 			const float R = FMath::Sqrt(Rng.FRandRange(0.02f, 1.f)) * 7600.f;
 			const FVector2D P = Dir2(Rng.FRandRange(0.f, 360.f)) * R;
-			if (R < (bRoom ? 1250.f : 980.f) || (P.X < -200.f && FMath::Abs(P.Y - Car.Y) < 420.f)) { continue; }
+			if (R < (bRoom ? 1250.f : FMath::Max(980.f, bInCar ? Is.Front + 420.f : 0.f)) || (P.X < -200.f && FMath::Abs(P.Y - Car.Y) < 420.f)) { continue; }
 			bool bFree = (P - Pile).Size() > 420.f;
 			for (int32 k = 0; k < Trees.Num() && bFree; ++k) { bFree = (Trees[k].At - P).Size() > 330.f; }
 			for (int32 k = 0; k + 1 < Path.Num() && bFree; ++k) { bFree = ToLine(P, Path[k], Path[k + 1]) > 130.f; }
@@ -170,10 +175,11 @@ struct FWRWatchSim
 		}
 	}
 
+	bool AtCar(const FVector2D& P, float Reach) const { return P.X - Car.X < Is.Front + Reach && P.X - Car.X > Is.Back - Reach && FMath::Abs(P.Y - Car.Y) < Is.Half + Reach; }
 	bool Blocked(const FVector2D& P) const
 	{
 		if (P.Size() > Edge) { return true; }
-		if (FMath::Abs(P.X - Car.X) < CarHalf.X + Body && FMath::Abs(P.Y - Car.Y) < CarHalf.Y + Body) { return true; }
+		if (AtCar(P, Body)) { return true; }
 		for (const FWall& W : Walls) { if (P.X > W.Min.X - Body && P.X < W.Max.X + Body && P.Y > W.Min.Y - Body && P.Y < W.Max.Y + Body) { return true; } }
 		if ((P - Helper).Size() < 24.f + Body) { return true; }
 		if (!bInCar)
@@ -195,7 +201,8 @@ struct FWRWatchSim
 	{
 		if (bRoom) { return Fire > 0.f && Indoors(Pos); }
 		if (Mode == EWRWatchMode::Fire) { return Fire > 0.f && Pos.Size() < 300.f + 220.f * Fire; }
-		return FMath::Abs(Pos.X - Car.X) < CarHalf.X + 170.f && FMath::Abs(Pos.Y - Car.Y) < CarHalf.Y + 170.f && (Mode == EWRWatchMode::None || Fire > 0.f);
+		if (Mode == EWRWatchMode::None && !bInCar && Pos.Size() < 420.f) { return true; } // no fire and no car: close to the others
+		return AtCar(Pos, 170.f) && (Mode == EWRWatchMode::None || Fire > 0.f);
 	}
 	bool Indoors(const FVector2D& P) const { return bRoom && FMath::Abs(P.X) < RoomX && FMath::Abs(P.Y) < RoomY; }
 	/** How loud whoever is called hums, 0 to 1. It begins before they get up: whoever listens knows whom to watch. */
@@ -221,7 +228,9 @@ struct FWRWatchSim
 		StepHands(Dt, In);
 		if (bFroze || State == EWRWatchUp::Reached || (State == EWRWatchUp::Gone && StateTime > 2.5f)) { bOver = true; }
 		// the night is only over once nobody is out there; somebody half asleep comes back by themselves
-		if (Time >= N.Seconds && (State != EWRWatchUp::Out || bStray) && State != EWRWatchUp::Gone) { bOver = true; }
+		// and never in the middle of something
+		const bool bBusy = DoTime > 0.f || (IsOut() && bStray && (UpPos - Pos).Size() < 1500.0);
+		if (Time >= N.Seconds && (State != EWRWatchUp::Out || bStray) && State != EWRWatchUp::Gone && (!bBusy || Time > N.Seconds + 25.f)) { bOver = true; }
 	}
 
 	// ----- what the rules want to know
@@ -230,7 +239,7 @@ struct FWRWatchSim
 	{
 		if (UpBed == INDEX_NONE) { return FString(); }
 		if (bStray) { return State == EWRWatchUp::Back ? TEXT("back") : TEXT(""); }
-		if (State != EWRWatchUp::Reached) { return TEXT("lost"); }
+		if (State != EWRWatchUp::Reached) { return bFollowed ? TEXT("lost") : TEXT(""); }
 		return ReachedAt <= N.Near ? TEXT("back") : TEXT("late");
 	}
 
@@ -252,12 +261,12 @@ private:
 		{
 			// stiff with cold you are slower, and an armful of wood is not carried at a run
 			const float Speed = (In.bRun && !bWood ? N.Run : N.Walk) * FMath::Lerp(0.62f, 1.f, FMath::Clamp(Warmth / 0.3f, 0.f, 1.f));
-			const FVector2D Go = In.Move.GetSafeNormal() * (Speed * Dt);
+			const FVector2D Way = In.Move.GetSafeNormal() * (Speed * Dt);
 			// round whatever is in the way: a tree never holds you up for long
 			static const float Off[7] = { 0, 25, -25, 50, -50, 75, -75 };
 			for (float A : Off)
 			{
-				const FVector2D To = Pos + Go * Dir2(A).X + FVector2D(-Go.Y, Go.X) * Dir2(A).Y;
+				const FVector2D To = Pos + Way * Dir2(A).X + FVector2D(-Way.Y, Way.X) * Dir2(A).Y;
 				if (!Blocked(To)) { Pos = To; break; }
 			}
 		}
@@ -298,6 +307,7 @@ private:
 		}
 		if (State == EWRWatchUp::Out)
 		{
+			if (Pos.Size() > 1100.0 && (UpPos - Pos).Size() < 3500.0) { bFollowed = true; }
 			const float Far = (bStray ? N.Far * 0.42f : N.Far);
 			// half asleep they come to a stop among the trees and stand there
 			if (bStray && Gone >= Far) { return; }
@@ -353,7 +363,7 @@ private:
 			float Best = 175.f;
 			for (int32 i = 0; i < Beds.Num(); ++i)
 			{
-				if (i == UpBed && State != EWRWatchUp::Asleep) { continue; }
+				if (!Beds[i].bLow || (i == UpBed && State != EWRWatchUp::Asleep)) { continue; } // only with those it does something for
 				const float Dist = (float)(Beds[i].At - Pos).Size();
 				if (Dist < Best && Near(Beds[i].At, 175.f, 0.55f)) { Best = Dist; Bed = i; }
 			}
