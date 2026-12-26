@@ -15,6 +15,7 @@
 inline constexpr float WRPersonBounds = 6.f;
 
 class UStaticMesh;
+class UMaterial;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
@@ -27,6 +28,8 @@ class UMeshComponent;
 class USpotLightComponent;
 class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
+class USkyLightComponent;
+class UTextureCube;
 class ACameraActor;
 class SWRHud;
 class SWRDebug;
@@ -926,6 +929,34 @@ private:
 	TArray<TWeakObjectPtr<UStaticMeshComponent>> Plumes;
 	/** How deep the quiet of this event is (WRSound.cpp), and how far the lens is inside a house. */
 	float HushDepth = 1.f, LensIn = 0.f;
+	// the new picture (WRRender.cpp). Off unless the debug menu says so
+	float Pic(const TCHAR* Key, float Default) const;
+	void ApplyPicture();
+	bool CanBounce();
+	float PictureBlur() const;
+	float FlatLeft() const;
+	float MoonLeft() const;
+	void SoftenLight(ULightComponent* L) const;
+	void TickSoftLights(float Dt);
+	void TickPicture(float Dt, bool bRoom, const FLinearColor& Air);
+	void NoteCut(const FVector& Pos, const FRotator& Rot, float FOV);
+	void TickSurfaces();
+	void SetFinish(UStaticMeshComponent* C, const FString& Finish);
+	void Resurface(UStaticMeshComponent* C);
+	void ShowSurfaces(bool bShow);
+	void AuditMaterials() const;
+	UPROPERTY(Transient) TObjectPtr<USkyLightComponent> Sky;
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<UTextureCube>> Skies;
+	UPROPERTY(Transient) TObjectPtr<UMaterial> SurfaceMat;
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<UMaterialInstanceDynamic>> SurfaceMids;
+	bool bPicture = false, bBounceOn = false, bBounceTold = false, bSurfaceOn = false, bSurfaceReady = false, bSurfaceTold = false, bLastWalk = false, bLastFilm = false;
+	int32 PictureLevel = 0;
+	float LevelWas[4] = { 3.f, 3.f, 3.f, 100.f };
+	float SoftWait = 0.f, LastFOV = 0.f, SkyPart = 0.f;
+	double SurfaceAsk = 0.0, SurfaceFrom = 0.0;
+	FVector LastPos = FVector::ZeroVector;
+	FRotator LastRot = FRotator::ZeroRotator;
+
 	/** How far the wind has carried the air since the scene began, and how far the flakes have come down. */
 	FVector StormBlow = FVector::ZeroVector;
 	float StormFall = 0.f;
