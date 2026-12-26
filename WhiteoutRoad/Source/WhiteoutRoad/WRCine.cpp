@@ -169,15 +169,17 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	const FSceneLook* Here = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
 	const bool bVoice = Here && Here->Voices.Contains(Line.About) && (Here->VoicesAlways.Contains(Line.About) || (Here->VoicesPinned.Contains(Line.About) && Game->IsPinned(Line.About)) || !(Fig && Fig->IsVisible()))
 		&& !Hold.bMen && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending;
+	// said with the voice of somebody who lies there asleep: it comes from out there, so nobody's lips move and the picture stays wide
+	const bool bBorrowed = Line.bDialogue && !Line.About.IsEmpty() && Game->IsAsleep(Line.About);
 	VoiceId = bVoice ? Line.About : FString();
 	if (VoiceId != VoiceBefore) { ShotTime = 0.f; }
-	FocusId = (Fig && !bVoice && !Hold.bMen && Fig->IsVisible() && !FigDown.Contains(Line.About) && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending) ? Line.About : FString();
+	FocusId = (Fig && !bVoice && !bBorrowed && !Hold.bMen && Fig->IsVisible() && !FigDown.Contains(Line.About) && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending) ? Line.About : FString();
 	if (FocusId != Before) { FocusSide = 0.f; FocusPick.Who.Reset(); if (FocusId.IsEmpty()) { ShotTime = 0.f; } } // back to the wide picture: it stands still first
 	if (!Audio) { return 0.f; }
 	Audio->StopVoice();
 	const FString File = WRLines::FindVoiceFile(Line);
 	const float Voice = File.IsEmpty() ? 0.f : Audio->PlayVoice(File, VoiceTrim(Line.Speaker));
-	const FString Lips = Line.Speaker.IsEmpty() ? Line.About : Line.Speaker;
+	const FString Lips = bBorrowed ? FString() : Line.Speaker.IsEmpty() ? Line.About : Line.Speaker;
 	BeginTalk(Line.bDialogue && Voice > 0.f ? Lips : FString(), File, Line.Text); // nobody: only ends the line before
 	if (Line.bDialogue) { CabinSays(Lips, Line.Text, Voice > 0.f ? Voice : 1.2f + 0.055f * Line.Text.Len()); } else { CabinQuiet(); }
 	SoundOnLine(Line.Text, Voice > 0.f ? Voice : 1.6f + 0.062f * Line.Text.Len()); // without a voice: as long as SWRHud leaves it up
@@ -309,6 +311,16 @@ void AWRDirector::AimFaceKey(bool bCloseUp)
 	const bool bPicked = FocusPick.Who == FocusId && FocusPick.Stage == CurStage && Fig->GetAttachParent() != CarRoot;
 	const float Off = FRotator::NormalizeAxis((bPicked ? FocusPick.Face : (float)Fig->GetForwardVector().Rotation().Yaw) - Eye);
 	const float From = Eye + FMath::Clamp(Off + (Off < 0.f ? -30.f : 30.f), -80.f, 80.f);
+	if (RealCar && Fig->GetAttachParent() == CarRoot && RealSeats.Num())
+	{
+		// in a car it has to stay under the roof: from above it lit the paint of the roof white. Nearer, and weaker by as much
+		const FTransform Car = CarRoot->GetComponentTransform();
+		FVector In = Car.InverseTransformPosition(Head + FRotator(0.f, From, 0.f).Vector() * 60.f);
+		In.Y = FMath::Clamp(In.Y, -68.0, 68.0); In.Z = Car.InverseTransformPosition(Head).Z + 2.0;
+		FaceKey->SetWorldLocation(Car.TransformPosition(In));
+		FaceKey->SetIntensity(0.12f * Tune(TEXT("look.face"), 1.f));
+		return;
+	}
 	FaceKey->SetWorldLocation(Head + FRotator(0.f, From, 0.f).Vector() * 105.f + FVector(0, 0, 40.f));
 	FaceKey->SetIntensity(0.4f * Tune(TEXT("look.face"), 1.f));
 }
@@ -792,7 +804,7 @@ void AWRDirector::TickSequence(float Dt)
 		if (C.Wait > 0.f) { A = A * A * (2.f - A); } // out of standing still, and still going when the cut comes
 		SeqCamPos = FMath::Lerp(C.P0, C.P1, A);
 		FVector SeqLook = FMath::Lerp(C.L0, C.L1, A);
-		if (C.bOnCar && CarRoot) { const FTransform Car = CarRoot->GetComponentTransform(); SeqCamPos = Car.TransformPosition(SeqCamPos); SeqLook = Car.TransformPosition(SeqLook); }
+		if (C.bOnCar && CarRoot) { const FTransform Car = CarRide * CarRoot->GetComponentTransform(); SeqCamPos = Car.TransformPosition(SeqCamPos); SeqLook = Car.TransformPosition(SeqLook); } // it rocks with the car it is fixed to
 		SeqCamRot = (SeqLook - SeqCamPos).Rotation();
 		SeqCamRot.Roll = FMath::Lerp(C.Roll0, C.Roll1, C.RollEase == 1 ? A * A : C.RollEase == 2 ? 1.f - FMath::Pow(1.f - A, 3.f) : Smooth(A));
 		const float Shake = C.Shake * Tune(TEXT("cam.shake"), 1.f);

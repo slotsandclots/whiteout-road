@@ -103,7 +103,8 @@ class Body:
     def feet(s, R, hips, c):
         """FWRMoveProxy::PoseFeet: the legs onto the places where the feet stand, and the turn on its way through the body. c: what the scene says about them in this frame"""
         W = min(1, max(0, c.get('fw', 0)))
-        if W <= .01: return R, hips
+        droop, cold = c.get('dc', (0, 0)); free = (1 - min(1, max(0, c.get('mw', 0)))) * (1 - min(1, max(0, c.get('hw', 0))))
+        if W <= .01 and droop <= .01 and cold <= .01: return R, hips
         G, _ = s.solve(R, hips); R = {n: G[k] for k, n in enumerate(s.names)}; ref, I = s.ref, s.i; K = ref[I['pelvis']][2] / 95.9; kids = {}
         def turn(n, M):
             """a bone and everything on it"""
@@ -111,6 +112,12 @@ class Body:
                 o = kids[I[n]] = {I[n]}
                 for j in s.order: o.update({j} if s.par[j] in o else ())
             for j in kids[I[n]]: R[s.names[j]] = M @ R[s.names[j]]
+        # FWRMoveProxy::PoseWorn: what weighs on them, but hands that are at something stay there
+        if droop > .01: turn('spine_01', rx(-6 * droop * free)); turn('spine_03', rx(-7 * droop * free)); turn('neck_01', rx(-5 * droop)); turn('head', rx(1.5 * droop * free))
+        if cold > .01:
+            for e, up in (('_l', -7 * cold * free), ('_r', 7 * cold * free)): turn('clavicle' + e, ry(up)); turn('upperarm' + e, ry(-up)); turn('lowerarm' + e, rx(16 * cold * free))
+            turn('neck_01', rx(-5 * cold))
+        if W <= .01: return R, hips
         th, tc, tp = (v * W for v in c['tn']); on, into = (v * W for v in c['ln'])
         turn('pelvis', rz(tp)); turn('spine_01', rz(tc * .3 - tp)); turn('spine_01', rx(-on)); turn('spine_01', ry(-into)); turn('spine_03', rz(tc * .7)); turn('neck_01', rz((th - tc) * .4)); turn('head', rz((th - tc) * .6)); turn('neck_01', ry(into * .6))
         G, P = s.solve(R, hips); twist = {n: (p, G[I[p]].T @ G[I[n]]) for e in ('_l', '_r') for p in ('thigh' + e, 'calf' + e) for n in s.names if n.startswith(p[:-2] + '_') and n.endswith(e)}; shift = np.array(c['sw'], float) * K * W; down = 0; legs = []

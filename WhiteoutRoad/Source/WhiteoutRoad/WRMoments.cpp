@@ -73,6 +73,10 @@ struct FMoPlayer
 	/** How far one stride of the pack's walk takes them, and how many strides there are in it before it begins again. */
 	float ClipStride = 140.f;
 	int32 ClipStrides = 1;
+	/** What makes their walk hard (docs/big-scenes.md, "Walks"). Snow: how deep a foot goes in, cm. Tired, Cold: 0 to 1. Hurt: which leg, -1 the left one to 1 the right one, and how badly. */
+	float Snow = 0.f, Tired = 0.f, Cold = 0.f, Hurt = 0.f;
+	/** How deep the snow of the place is: their steps are planned for that. Snow is what they stand in now, 0 on a floor, a roof or a seat; SnowAt: when that was worked out. */
+	float Lies = 0.f, SnowAt = -1.f;
 	/** Their steps, worked out from the keys when they are first needed (WRSteps.inl). */
 	mutable TSharedPtr<FMoWay> Way;
 	/** Where their feet were when the clock last began again: they go on from there. */
@@ -172,8 +176,11 @@ namespace
 	void MoFade(FWRSequence& S, float T0, float T1, float A0, float A1) { FWRSeqFade F; F.T0 = T0; F.T1 = T1; F.A0 = A0; F.A1 = A1; S.Fades.Add(F); }
 	/** A place on the curve of four points that MoDrive takes, A from 0 to 1. */
 	FVector MoBend(const TArray<FVector>& P, double A) { const double B = 1. - A; return P[0] * (B * B * B) + P[1] * (3. * B * B * A) + P[2] * (3. * B * A * A) + P[3] * (A * A * A); }
-	/** Something that drives a curve: it gets under way over the first part and is still rolling at the end. The nose, or in reverse the tail, points along the road. */
-	void MoDrive(FWRSequence& S, USceneComponent* Comp, float T0, float T1, const TArray<FVector>& Curve, bool bReverse = false)
+	/**
+	 * Something that drives a curve: it gets under way over the first part. If the scene ends with it, it is still rolling, otherwise it brakes and stands.
+	 * The nose, or in reverse the tail, points along the road. bRocks: it dips, leans and slides as it goes; the party's own car does that by itself (TickCabin). bRolls: it does not stop where it ends, it drives out of sight there.
+	 */
+	void MoDrive(FWRSequence& S, USceneComponent* Comp, float T0, float T1, const TArray<FVector>& Curve, bool bReverse = false, bool bRocks = false, bool bRolls = false)
 	{
 		if (!Comp || Curve.Num() < 4) { return; }
 		TArray<FVector> Way; // four points make a curve, any more are straight on from there
@@ -188,13 +195,11 @@ namespace
 		const float Begin = (float)(First.Size2D() > 1. ? First : Way[1] - Way[0]).Rotation().Yaw;
 		TWeakObjectPtr<USceneComponent> W = Comp;
 		const TFunction<void(float)> Before = S.Tick;
-		const bool bOn = T1 >= S.Length - 0.1f; // words may keep the last picture longer than it was made for: it does not stop in the road then
-		const TFunction<void(float)> Drive = [W, Way, Begin, Long, T0, T1, bReverse, bOn](float T)
+		const bool bOn = bRolls || T1 >= S.Length - 0.1f; // words may keep the last picture longer than it was made for: it does not stop in the road then
+		const auto Place = [Way, Begin, Long, T0, T1, bReverse, bOn](float T, FVector& At, float& Yaw)
 		{
-			USceneComponent* C = W.Get();
-			if (!C || T < T0) { return; }
-			const float U = FMath::Clamp((T - T0) / (T1 - T0), 0.f, bOn ? 9.f : 1.f), Up = 0.45f; // this part of the time to get up to speed
-			float Left = Long * (U < Up ? U * U / (2.f * Up) : U - Up * 0.5f) / (1.f - Up * 0.5f);
+			const float U = FMath::Clamp((T - T0) / (T1 - T0), 0.f, bOn ? 9.f : 1.f), Up = 0.45f, Stops = bOn ? 0.f : 0.3f; // these parts of the time to get up to speed, and to brake
+			float Left = Long * (U < Up ? U * U / (2.f * Up) : U - Up * 0.5f - (U > 1.f - Stops && !bOn ? FMath::Square(U - 1.f + Stops) / (2.f * Stops) : 0.f)) / (1.f - Up * 0.5f - Stops * 0.5f);
 			int32 i = 1;
 			for (; i < Way.Num() - 1; ++i) { const float L = (float)FVector::Dist(Way[i - 1], Way[i]); if (Left <= L) { break; } Left -= L; }
 			const FVector Leg = Way[i] - Way[i - 1];
@@ -202,7 +207,27 @@ namespace
 			// the nose comes round evenly: at every point of the curve it is half way between the piece before and the piece after
 			const auto Turned = [&Way, Begin](int32 k) { const float A = (float)(Way[FMath::Max(1, k)] - Way[FMath::Max(1, k) - 1]).Rotation().Yaw; return k < 1 ? Begin : k + 1 >= Way.Num() ? A : A + FRotator::NormalizeAxis((float)(Way[k + 1] - Way[k]).Rotation().Yaw - A) * 0.5f; };
 			const float Y0 = Turned(i - 1), Y1 = Turned(i), K = FMath::Clamp((float)(Left / L), 0.f, 1.f), Far = bOn && i == Way.Num() - 1 ? FMath::Max(K, (float)(Left / L)) : K;
-			C->SetWorldLocationAndRotation(Way[i - 1] + Leg * (double)Far, FRotator(0, Y0 + FRotator::NormalizeAxis(Y1 - Y0) * K + (bReverse ? 180.f : 0.f), 0));
+			At = Way[i - 1] + Leg * (double)Far; Yaw = Y0 + FRotator::NormalizeAxis(Y1 - Y0) * K + (bReverse ? 180.f : 0.f);
+		};
+		// on its springs: the whole drive is gone through beforehand, so that a scene that is skipped ends as one that is watched
+		TArray<FWRSprings> Rides;
+		if (bRocks)
+		{
+			FWRSprings Q; FVector At; float Yaw;
+			for (int32 i = 0; i <= FMath::Min(3600, FMath::CeilToInt32((T1 - T0 + 2.5f) * 60.f)); ++i) { Place(T0 + i / 60.f, At, Yaw); Q.Tick(MoFlat(At), Yaw, 1.f / 60.f); Rides.Add(Q); }
+		}
+		const TFunction<void(float)> Drive = [W, Place, Rides, T0](float T)
+		{
+			USceneComponent* C = W.Get();
+			if (!C || T < T0) { return; }
+			FVector At; float Yaw;
+			Place(T, At, Yaw);
+			const float R = (T - T0) * 60.f; const int32 i = FMath::Clamp((int32)R, 0, FMath::Max(0, Rides.Num() - 2));
+			if (Rides.Num() < 2) { C->SetWorldLocationAndRotation(At, FRotator(0, Yaw, 0)); return; }
+			const FWRSprings& Q0 = Rides[i]; const FWRSprings& Q1 = Rides[i + 1];
+			const float K = FMath::Clamp(R - i, 0.f, 1.f), Pitch = FMath::Lerp(Q0.Pitch, Q1.Pitch, K), Roll = FMath::Lerp(Q0.Roll, Q1.Roll, K);
+			C->SetWorldLocationAndRotation(At, FRotator(Pitch, Yaw + FMath::Lerp(Q0.Slip, Q1.Slip, K), Roll));
+			AWRDirector::TurnWheels(C, FTransform(FRotator(Pitch, 0, Roll), FVector::ZeroVector), FTransform::Identity, FMath::Lerp(Q0.Rolled, Q1.Rolled, K), FMath::Lerp(Q0.Steer, Q1.Steer, K));
 		};
 		S.Tick = [Before, Drive](float T) { if (Before) { Before(T); } Drive(T); };
 		MoCue(S, FMath::Min(T1, S.Length - 0.001f), [Drive, T1]() { Drive(T1); }); // where it ends, also when it is skipped
@@ -351,7 +376,7 @@ namespace
 		for (const FMoKey& K : P.Keys) { if (K.Kind == FMoKey::Place) { Zero = K.Path[0]; break; } if (K.Kind == FMoKey::Go) { break; } }
 		uint32 Key = 2166136261u;
 		const auto Add = [&Key](double V) { Key = (Key ^ (uint32)FMath::RoundToInt32(V * 8.)) * 16777619u; };
-		Add(P.Yaw); Add(P.At.X - Zero.X); Add(P.At.Y - Zero.Y); Add(P.Gait.IsValid() ? P.Stride : P.ClipStride);
+		Add(P.Yaw); Add(P.At.X - Zero.X); Add(P.At.Y - Zero.Y); Add(P.Gait.IsValid() ? P.Stride : P.ClipStride); Add(P.Lies); Add(P.Tired * 16.); Add(P.Hurt * 16.);
 		if (P.bStood) { for (int32 f = 0; f < 2; ++f) { Add(P.StoodAt[f].X - Zero.X); Add(P.StoodAt[f].Y - Zero.Y); Add(P.StoodYaw[f]); } }
 		float T0 = P.bStood ? 0.f : 1.e6f, T1 = P.bStood ? 1.f : -1.e6f;
 		FVector2D Was = P.At;
@@ -407,7 +432,7 @@ namespace
 			MoEven(W.Yaw, A, B, 4); MoEven(W.Yaw, A, B, 3); // a turn starts and ends softly, also where one runs into the next
 			FMoStretch& S = W.Stretches.AddDefaulted_GetRef();
 			S.First = A; S.From = When[s];
-			MoPutSteps(W, S, B, P.bStood && s == 0 ? &P : nullptr, Zero, P.Gait.IsValid() ? FMath::Max(20.f, P.Stride) : P.ClipStride, P.Gait.IsValid() ? FMath::Max(20.f, P.Stride) / FMath::Max(0.1f, P.Gait->Length) : P.ClipSpeed);
+			MoPutSteps(W, S, B, P, P.bStood && s == 0 ? &P : nullptr, Zero, P.Gait.IsValid() ? FMath::Max(20.f, P.Stride) : P.ClipStride, P.Gait.IsValid() ? FMath::Max(20.f, P.Stride) / FMath::Max(0.1f, P.Gait->Length) : P.ClipSpeed);
 			W.bMoves |= P.bStood;
 			for (int32 i = A + 1; i < B && !W.bMoves; ++i) { W.bMoves = W.Speed[i] > 1.f || FMath::Abs(W.Yaw[i] - W.Yaw[A]) > 1.f; }
 		}
@@ -431,7 +456,7 @@ namespace
 		const bool bRun = R.bRun;
 		const FMoKey* Act = R.Act;
 		const FMoKey* Was = R.Was;
-		float Phase = 0.f, Walks = FMath::SmoothStep(0.f, 0.8f, Pace), Arms = 1.f;
+		float Phase = 0.f, Walks = FMath::SmoothStep(0.f, 0.8f, Pace), Arms = 1.f, LimpIn = 0.f;
 		FVector2D Zero;
 		const FMoWay& W = MoWayOf(P, Zero);
 		if (W.bMoves)
@@ -451,7 +476,7 @@ namespace
 			for (int32 f = 0; f < 2; ++f)
 			{
 				FVector2D Foot; float FootYaw, High, Heel;
-				MoFoot(S, f, FMath::Max(At, (float)A) / MoStepRate, Foot, FootYaw, High, Heel, Air[f], Here);
+				MoFoot(S, f, FMath::Max(At, (float)A) / MoStepRate, Foot, FootYaw, High, Heel, Air[f], Here, P);
 				const FVector2D D = Foot - Here;
 				St.Foot[f] = FVector(D | Left, D | Ahead, High);
 				St.FootYaw[f] = FootYaw - Yaw; St.FootHeel[f] = Heel;
@@ -468,12 +493,21 @@ namespace
 			const float Full = P.Gait.IsValid() ? P.Stride : P.ClipStride, Usual = P.Gait.IsValid() ? P.Stride / FMath::Max(0.1f, P.Gait->Length) : P.ClipSpeed;
 			const auto Low = [](float Stride) { const float Reach = FMath::Min(60.f, 0.5f * MoOnGround * Stride); return 88.f - FMath::Sqrt(88.f * 88.f - Reach * Reach); };
 			St.Sway.Z += 0.65f * Walks * (Low(Full) - Low(MoStrideAt(Speed, Full, Usual)));
+			if (Walks > 0.f)
+			{
+				// what weighs on them: the body goes over the foot that stands, wider in deep snow; it falls onto a leg that hurts and is quickly off it again
+				const float Deep = MoDeep(P), Bad = FMath::Abs(P.Hurt), Way = P.Hurt < 0.f ? 1.f : -1.f, On = P.Hurt == 0.f ? 0.f : Air[P.Hurt < 0.f ? 1 : 0];
+				St.Sway += FVector((1.6f * Deep + 1.f * P.Tired) * (Air[1] - Air[0]) + 3.2f * Bad * Way * On, 0, -2.6f * Bad * On) * Walks;
+				LimpIn = -Way * 5.f * Bad * On * Walks;
+			}
 			Arms = P.Gait.IsValid() ? 1.f : FMath::Clamp(0.45f + 0.6f * Speed / Usual, 0.6f, 1.f); // whoever goes slowly swings them less
 			St.LeanOn = FMath::Clamp((Of(W.Speed, At + 5.f) - Of(W.Speed, At - 5.f)) * 3.f / 65.f, -5.f, 6.f);
-			St.LeanIn = FMath::Clamp(Speed * (Of(W.Yaw, At + 4.f) - Of(W.Yaw, At - 4.f)) * (MoStepRate / 8.f) / 2300.f, -7.f, 7.f);
+			St.LeanIn = FMath::Clamp(Speed * (Of(W.Yaw, At + 4.f) - Of(W.Yaw, At - 4.f)) * (MoStepRate / 8.f) / 2300.f, -7.f, 7.f) + LimpIn;
 		}
 		St.WalkTime = Phase; St.Strides = P.ClipStrides;
-		St.WalkWeight = Walks * Arms;
+		St.WalkWeight = Walks * Arms * (1.f - 0.25f * P.Tired);
+		St.Cold = P.Gait.IsValid() ? 0.f : P.Cold; // asleep they do not feel it
+		St.Droop = FMath::Clamp(0.45f * MoDeep(P) * Walks + 0.8f * P.Tired + 0.35f * FMath::Abs(P.Hurt), 0.f, 1.f) * (P.Gait.IsValid() ? 0.3f : 1.f);
 		St.Clock = T + P.Phase;
 		St.IdleTime = St.Clock * (0.88f + 0.02f * FMath::Fmod(P.Phase, 5.f));
 		const FMoKey* Doing = nullptr;
@@ -505,10 +539,11 @@ namespace
 			else { bOwn = true; if (Act && St.MoveWeight > 0.f) { St.Hold = St.Move; St.HoldTime = St.MoveTime; St.HoldWeight = St.MoveWeight; St.bHoldMirror = St.bMirror; St.bHoldOnce = !Act->bLoop; } St.Move = Own; St.bMirror = false; St.MoveTime = Stride; St.MoveWeight = Much; Doing = nullptr; }
 		}
 		// a movement that kneels, sits or lies down has its own places for the feet
-		if (St.Feet > 0.f)
+		if (St.Feet > 0.f || P.Snow > 0.f)
 		{
-			if (St.Hold.IsValid() && St.Hold.Get() != Own.Get() && St.Hold.Get() != Run.Get()) { St.Feet *= FMath::Lerp(1.f, MoOnFeet(*St.Hold, St.HoldTime), St.HoldWeight * (1.f - St.MoveWeight)); }
-			if (St.Move.IsValid() && !bOwn) { St.Feet *= FMath::Lerp(1.f, MoOnFeet(*St.Move, St.MoveTime), St.MoveWeight); const float Busy = 1.f - 0.6f * St.MoveWeight; St.TurnHead *= Busy; }
+			if (St.Hold.IsValid() && St.Hold.Get() != Own.Get() && St.Hold.Get() != Run.Get()) { St.Stands *= FMath::Lerp(1.f, MoOnFeet(*St.Hold, St.HoldTime), St.HoldWeight * (1.f - St.MoveWeight)); }
+			if (St.Move.IsValid() && !bOwn) { St.Stands *= FMath::Lerp(1.f, MoOnFeet(*St.Move, St.MoveTime), St.MoveWeight); const float Busy = 1.f - 0.6f * St.MoveWeight; St.TurnHead *= Busy; }
+			St.Feet *= St.Stands;
 		}
 		return Doing;
 	}
@@ -601,6 +636,22 @@ FMoPlayer* AWRDirector::AddPlayer(bool bReal, const FString& Name, const TCHAR* 
 	return P.Get();
 }
 
+/** What makes somebody's walk hard: the snow of the place, and for the party what the rules say about them. */
+void AWRDirector::WeighOn(FMoPlayer& P)
+{
+	// only where everything under them is snow; on ice, planks and floors nobody goes in
+	const FString& At = MomentStage;
+	const float Deep = At == TEXT("campfire") || At == TEXT("roadside") || At == TEXT("night_car") ? 6.f : At == TEXT("gas_stop") ? 4.f : At == TEXT("town_street") || At == TEXT("church_steps") ? 3.f : 0.f;
+	P.Snow = P.Lies = Deep * FMath::Clamp(Tune(TEXT("move.snow"), 1.f), 0.f, 2.f);
+	const float Much = FMath::Clamp(Tune(TEXT("move.worn"), 1.f), 0.f, 1.f);
+	const FWRPerson* X = P.Who.IsEmpty() || !Game ? nullptr : Game->DebugPerson(P.Who);
+	P.Cold = (P.Snow > 0.f ? 0.6f : 0.25f) * Much;
+	if (!X) { return; }
+	const bool bSick = X->Kind == TEXT("sick");
+	P.Tired = Much * FMath::Clamp((X->bTired ? 0.6f : 0.f) + (X->Hunger >= 3 ? 0.25f : 0.f) + (bSick ? 0.4f * X->Health : 0.f), 0.f, 1.f);
+	P.Hurt = X->Health && !bSick ? Much * (X->Health >= 2 ? 1.f : 0.6f) * (GetTypeHash(P.Who) % 2 ? 1.f : -1.f) : 0.f; // always the same leg
+}
+
 /** Puts the body of a real person under the control of the moment. */
 void AWRDirector::ReadyPlayer(FMoPlayer& P, const FString& RealId)
 {
@@ -613,6 +664,7 @@ void AWRDirector::ReadyPlayer(FMoPlayer& P, const FString& RealId)
 		const float Speed = (float)Walk->ExtractRootMotionFromRange(0.0, Walk->GetPlayLength(), FAnimExtractContext()).GetTranslation().Size2D() / Walk->GetPlayLength();
 		if (Speed > 20.f) { P.ClipSpeed = Speed; P.ClipStrides = FMath::Max(1, FMath::RoundToInt32(Speed * Walk->GetPlayLength() / 140.f)); P.ClipStride = Speed * Walk->GetPlayLength() / P.ClipStrides; const float Big = FMath::Max(0.1f, (float)Base->GetComponentScale().Z); P.ClipSpeed *= Big; P.ClipStride *= Big; }
 	}
+	WeighOn(P);
 	Base->bPauseAnims = false;
 	Base->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; // posed while hidden, so the first frame on screen is right
 	Base->SetAnimInstanceClass(UWRMoveAnim::StaticClass());
@@ -643,6 +695,7 @@ FMoPlayer* AWRDirector::BorrowPlayer(const FString& Who)
 		P->Base = RealBase.FindRef(Who).Get();
 		RealSitting.Remove(Who);
 		ReadyPlayer(*P, Who);
+		if (Moment->T > 0.1f) { P->Snow = 0.f; P->SnowAt = Moment->T; } // they were standing there already, on top of it: they sink in as they begin to move
 	}
 	Moment->Players.Add(P);
 	return P.Get();
@@ -917,19 +970,23 @@ void AWRDirector::TickMoment(float Dt)
 		if (!P.Who.IsEmpty() && !bShow) { GiveBack(P); bBack = true; continue; }
 		if (P.Shown != (bShow ? 1 : 0) || Fig->IsVisible() != bShow) { P.Shown = bShow ? 1 : 0; Fig->SetVisibility(bShow, true); }
 		FVector2D Pos; float Yaw, Gone; FWRMoveState St;
+		const FWRStageDef* Under = Stages.Find(MomentStage);
+		const float Sinks = !P.Lift && !P.bOnCar && T >= P.InCar && Under && FMath::Abs(P.Z - (float)Under->Origin.Z) < 1.5f ? P.Lies : 0.f;
+		P.Snow = P.SnowAt < 0.f || T < P.SnowAt ? Sinks : P.Snow + FMath::Clamp(Sinks - P.Snow, -18.f * (T - P.SnowAt), 18.f * (T - P.SnowAt)); P.SnowAt = T; // over a doorstep, not from one picture to the next
 		const FMoKey* Doing = MoStateAt(P, T, Run, Pos, Yaw, Gone, St);
+		if (P.bOnCar || T < P.InCar) { St.Droop = St.Cold = 0.f; }
 		USkeletalMeshComponent* Base = P.Base.Get();
 		if (Base) { const double Big = FMath::Max(0.01, (double)Base->GetComponentScale().Z); for (FVector& Foot : St.Foot) { Foot = Foot / Big; } } // Toby is smaller than his skeleton: places on the ground in its measure
 		St.Feet *= FMath::Clamp(Tune(TEXT("move.steps"), 1.f), 0.f, 1.f);
 		{ const float Lead = Tune(TEXT("move.lead"), 1.f); St.TurnHead *= Lead; St.TurnChest *= Lead; }
 		St.ArmsOut = T < P.InCar ? 0.f : FMath::Clamp(Tune(TEXT("move.arms"), 1.f), 0.f, 1.f);
 		if (Doing && (Doing->Name == TEXT("fall") || Doing->Name == TEXT("cashier_apron"))) { St.ArmsOut *= 1.f - FMath::Clamp(St.MoveWeight, 0.f, 1.f); } // their hands go fast right across the body
-		const float High = P.Lift ? P.Lift(T, Pos) : 0.f;
+		const float High = (P.Lift ? P.Lift(T, Pos) : 0.f) - (Base ? P.Snow * St.Stands : 0.f); // they stand in the snow, not on it; whoever sits, kneels or lies has it under them
 		const bool bSits = T < P.InCar;
 		if ((P.bOnCar || bSits) && CarRoot)
 		{
-			const FTransform Car = CarRoot->GetComponentTransform();
-			Fig->SetWorldLocationAndRotation(Car.TransformPosition(bSits ? P.Sits : FVector(Pos.X, Pos.Y, P.Z)), CarRoot->GetComponentRotation() + FRotator(0, bSits ? 0.f : Yaw, 0)); // tips with it
+			const FTransform Seat = FTransform(FRotator(0, bSits ? 0.f : Yaw, 0), bSits ? P.Sits : FVector(Pos.X, Pos.Y, P.Z)) * CarRide * CarRoot->GetComponentTransform();
+			Fig->SetWorldLocationAndRotation(Seat.GetLocation(), Seat.Rotator()); // tips with it
 			if (UWRMoveAnim* A = Base ? Cast<UWRMoveAnim>(Base->GetAnimInstance()) : nullptr) { A->Set(St); }
 		}
 		else if (Base)
@@ -1039,11 +1096,11 @@ void AWRDirector::DriveAway(FWRSequence& S, USceneComponent* Car, float T, const
 	if (bTurn)
 	{
 		const FVector A = From + Along * 800, B = From + Along * 1500 + Side * 420, C = B - Side * 560 + Along * 620;
-		MoDrive(S, Car, T, T + 3.6f, { From, From + Along * 500, A + Along * 250, B }, true);
+		MoDrive(S, Car, T, T + 3.6f, { From, From + Along * 500, A + Along * 250, B }, true, true);
 		const FVector Nose = -((B - A - Along * 250).GetSafeNormal2D()); // the way it points when it stops
-		MoDrive(S, Car, T + 3.9f, T + 8.4f, { B, B + Nose * 330, C - Along * 330, C, C + Along * 3200 });
+		MoDrive(S, Car, T + 4.5f, T + 8.4f, { B, B + Nose * 330, C - Along * 330, C, C + Along * 3200 }, false, true, true); // once it has stopped rocking
 	}
-	else { MoDrive(S, Car, T, T + 7.5f, { From, From + Along * 1000, From + Along * 2000, From + Along * 3000, From + Along * 4600 }, true); }
+	else { MoDrive(S, Car, T, T + 7.5f, { From, From + Along * 1000, From + Along * 2000, From + Along * 3000, From + Along * 4600 }, true, true, true); }
 	TWeakObjectPtr<USceneComponent> W = Car;
 	MoCue(S, FMath::Min(T + (bTurn ? 8.4f : 7.5f), S.Length - 0.001f), [W]() { if (W.IsValid()) { W->SetVisibility(false, true); } });
 }
@@ -4090,7 +4147,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildEventOutcome(const FString& EventId, c
 				const FVector To = bReal ? Cp + Out2 * 2800 : Cp - D * 3000 - Side * 500;
 				const float Way = (float)(To - Cp).Rotation().Yaw;
 				S.During.bCar = true; S.During.CarAt = Cp - O; S.During.CarYaw = Way;
-				MoDrive(S, CarRoot, 0.7f, 7.f, { Cp, Cp + (To - Cp) * 0.2, Cp + (To - Cp) * 0.6, To });
+				MoDrive(S, CarRoot, 0.7f, 7.f, { Cp, Cp + (To - Cp) * 0.2, Cp + (To - Cp) * 0.6, To }, false, false, true);
 				MoCue(S, 6.f, [this]() { if (CarRoot) { CarRoot->SetVisibility(false, true); } });
 				S.After = FWRHold(); S.After.Stage = TEXT("car_interior"); S.After.Drive = -1; // stopped somewhere else, in the dark
 				MoCut(S, 0.f, Cp - Out2 * 570 - Turn * 100 + Up * 140, Cp - Out2 * 545 - Turn * 95 + Up * 140, Cp + Up * 95, Cp + Out2 * 580 + Up * 90, 50.f, 0.15f);

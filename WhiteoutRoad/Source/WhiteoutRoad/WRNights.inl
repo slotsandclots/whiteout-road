@@ -840,7 +840,7 @@ void FWRNight::Birth(const FString& ChoiceId, const FString& Text)
 		MoCue(S, S.Length - 0.001f, [Glow]() { if (Glow.IsValid()) { Glow->SetIntensity(26.f); } });
 		const bool bTown = Stage == TEXT("town_street"); // between the parked cars, and not into the one that lies across the street
 		const FVector Out = bTown ? FVector(0.9995, 0.03, 0) : Way; const double Long = bTown ? FMath::Min(Far, 1050.f) : Far;
-		MoDrive(S, Cab, T, S.Length - 0.02f, { There, There + Out * Long * 0.33, There + Out * Long * 0.66, There + Out * Long });
+		MoDrive(S, Cab, T, S.Length - 0.02f, { There, There + Out * Long * 0.33, There + Out * Long * 0.66, There + Out * Long }, false, true);
 	};
 	TArray<FString> All = Party; All.Insert(You, 0);
 	const auto Watch = [&](float T, const FString& But) { for (int32 i = 0; i < All.Num(); ++i) { if (All[i] == But) { continue; } const FVector P0 = C - Way * 40 + R * (i ? (i % 2 ? 150. : -150.) * ((i + 1) / 2) : 0.); Put(All[i], T, P0, MoYaw(MoFlat(P0), MoFlat(Cab->GetComponentLocation()))); } };

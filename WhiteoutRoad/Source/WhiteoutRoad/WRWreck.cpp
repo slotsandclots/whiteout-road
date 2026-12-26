@@ -669,8 +669,20 @@ void AWRDirector::AddRealLamps(USceneComponent* Vehicle, const FString& Id, floa
 	if (Cabin > 0.f)
 	{
 		const FVector Front = WkVec(V[TEXT("seats")][0]);
-		AddPointLight(Vehicle, FVector(Front.X + 25, 0, Front.Z + 62), FLinearColor(1.f, 0.74f, 0.48f), Cabin, 380.f);
+		const float Ceiling = CarCeiling(Id); // the lamp is under it, or it would light the paint outside
+		AddPointLight(Vehicle, FVector(Front.X + 25, 0, Ceiling > 0.f ? FMath::Min((float)Front.Z + 62.f, Ceiling - 10.f) : (float)Front.Z + 62.f), FLinearColor(1.f, 0.74f, 0.48f), Cabin, 380.f);
 	}
+}
+
+/** How high the ceiling of a car is over the ground, cm. "roof" in art.json; without that a little under the highest point of its body. 0: not known. */
+float AWRDirector::CarCeiling(const FString& Id) const
+{
+	const FWRJ& V = WreckArt[TEXT("vehicles")][Id];
+	if (V.Has(TEXT("roof"))) { return V[TEXT("roof")].N(); }
+	const UStaticMesh* Body = V[TEXT("parts")].Len() ? WkLoad<UStaticMesh>(V[TEXT("parts")][0].S()) : nullptr;
+	if (!Body) { return 0.f; }
+	const FBoxSphereBounds Bounds = Body->GetBounds();
+	return (float)(Bounds.Origin.Z + Bounds.BoxExtent.Z) - 7.f;
 }
 
 void AWRDirector::BuildRealCar(const FString& CarId)
@@ -681,8 +693,12 @@ void AWRDirector::BuildRealCar(const FString& CarId)
 	RealCar = AddRealVehicle(CarRoot, CarId, FVector::ZeroVector, FRotator::ZeroRotator);
 	if (!RealCar) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic vehicle for '%s'."), *CarId); return; }
 	RealCarId = CarId;
-	AddRealLamps(RealCar, CarId, 60.f, 0.6f, 0.9f);
 	for (const FWRJ& S : WreckArt[TEXT("vehicles")][CarId][TEXT("seats")].Arr) { RealSeats.Add(WkVec(S)); }
+	// nobody's head goes through the roof: the seats go down until the tallest of them, hat and all, fits under it
+	const float Under = CarCeiling(CarId), Tallest = 89.f;
+	SeatsDown = RealSeats.Num() && Under > 0.f ? FMath::Clamp((float)RealSeats[0].Z + Tallest - Under, 0.f, 22.f) : 0.f;
+	for (FVector& Seat : RealSeats) { Seat.Z -= SeatsDown; }
+	AddRealLamps(RealCar, CarId, 60.f, 0.6f, 0.9f);
 }
 
 // ------------------------------------------------------------------ the place
@@ -1099,7 +1115,7 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 		PoseReal(Base, Who, bSit, bSit && bDrive, (float)(GetTypeHash(Who) % 97) * 0.31f);
 	}
 	// a night in the car: whoever is not on watch sleeps in their seat, unless there is something to wake up for
-	if (UWRSitAnim* Sit = bInCar ? Cast<UWRSitAnim>(Base->GetAnimInstance()) : nullptr) { Sit->Rest(Game && !Hold.bAlarm && Hold.Drive == 0 && Game->IsAsleep(Who), FadeState != 0); }
+	if (UWRSitAnim* Sit = bInCar ? Cast<UWRSitAnim>(Base->GetAnimInstance()) : nullptr) { Sit->Rest(Game && !Hold.bAlarm && Hold.Drive == 0 && Game->IsAsleep(Who), FadeState != 0); Sit->SitLow(SeatsDown); }
 }
 
 // ------------------------------------------------------------------ the bus crash, with the real bus

@@ -8,6 +8,7 @@
 #include "WRLines.h"
 #include "WRTuning.h"
 #include "WRCabin.h"
+#include "WRDrive.h"
 #include "WRDirector.generated.h"
 
 // Unreal judges whether a head or a coat is in view by where it is on a person standing up straight. Someone who kneels, lies or
@@ -398,8 +399,15 @@ private:
 	TSet<FString> CabinLive;
 	/** How much the car rocks: it comes and goes when they drive off and stop. */
 	float CabinRide = 0.f;
-	TWeakObjectPtr<USceneComponent> CabinWheelsOf;
-	TArray<TWeakObjectPtr<USceneComponent>> CabinWheels;
+	/** The party's car on its springs, and where that puts everything that stands on them, in the space of CarRoot. */
+	FWRSprings CarSprings;
+	FTransform CarRide = FTransform::Identity;
+	/** How far the seats of this car are lowered, cm (CarCeiling). */
+	float SeatsDown = 0.f;
+	float CarCeiling(const FString& Id) const;
+public:
+	static void TurnWheels(USceneComponent* Car, const FTransform& Ride, const FTransform& Flat, float Rolled, float Steer);
+private:
 	FVector CabinPlace = FVector::ZeroVector;
 	/** Pages for which they are still afraid. */
 	int32 CabinFear = 0;
@@ -715,6 +723,7 @@ private:
 	FWRShot PickView(const FString& Stage, bool bGotOut, const TArray<TPair<FVector, FVector>>& Views, float FOV);
 	/** A hand in frost on a window. Hidden until it is shown. */
 	USceneComponent* AddPrint(const FVector& At, float Yaw, bool bLeft = false);
+	void WeighOn(FMoPlayer& P);
 	void ReadyPlayer(struct FMoPlayer& P, const FString& RealId);
 	void GiveBack(struct FMoPlayer& P);
 	/** Somebody of the party is acting: nothing else moves them. */

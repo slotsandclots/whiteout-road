@@ -60,6 +60,26 @@ Below the belt our coats are bound to the thighs, so a long step lifts the hem l
 
 Hands are kept out of the coat in both: `ClearArms` (`WRPoseAnim.cpp`) moves the whole arm out from the shoulder when a hand would be inside. F8, "Hands beside the coat".
 
+## Walks
+What makes a walk hard is worked out from the place and from the rules (`WeighOn` in `WRMoments.cpp`, steps in `WRSteps.inl`, body in `PoseFeet`). F8: "How deep they walk in snow", "Tired, cold and hurt people walk like it".
+
+| What | How it shows | What it goes by |
+|---|---|---|
+| Snow, 3 to 6 cm by place | feet go in and come out upwards before they go on, land nearly flat, wider apart, shorter steps, bent forward | on packed snow and loose rock knee and hip bend more and the foot lands flatter: [snowshoes](https://mountainscholar.org/handle/10217/38191), [loose rock](https://pure.psu.edu/en/publications/kinematic-strategies-for-walking-across-a-destabilizing-rock-surf/) |
+| Worn out (`bTired`, very hungry, sick) | feet hardly lifted, head down, arms swing less, no step quite like the last | what changes when people tire is mostly how uneven the steps are, not how long: [firefighters](https://researchconnect.buffalo.edu/en/publications/effect-of-fatigue-and-hypohydration-on-gait-characteristics-durin/) |
+| Hurt | short time on the leg that hurts, the other foot hurries past and comes down early, the body falls to that side | [antalgic gait](https://www.pubmed.gov/32644669/) |
+| Cold | shoulders up, elbows bent, chin down | our own eyes; no study found |
+
+The numbers are ours, set by eye: the studies give the direction, not the size. Nobody goes into the snow on ice, planks or floors.
+
+## Cars on snow
+`WRDrive.h` works out from nothing but where a car is how it moves on its springs: it dips when it brakes and nods back when it stands, leans out of a bend, and its tail comes round late on snow. `TickCabin` uses it for the party's car in every scene, `MoDrive` for the cars of others (`bRocks`). Wheels (`SM_Wheel_...`) turn and the front ones steer, against the slide. F8: "Dips, leans and slides as it is driven".
+
+- Grip: about 0.2 to 0.3 of the weight on snow, 0.05 to 0.1 on ice ([distances](https://aaafrictions.ca/snow-stopping-distance/), [tyre pressure study](https://www.researchgate.net/publication/329288624_Influence_of_tire_pressure_on_the_braking_distance_when_driving_on_snow_and_asphalt)). Whatever a scene asks for, the springs never feel more than 0.4.
+- People: passengers' heads go out of a bend, the driver's goes into it ([Wada and others](https://arxiv.org/pdf/1711.00747)); braking throws them forward and they come back when the car stands ([braking](https://www.frontiersin.org/articles/10.3389/fbioe.2024.1270181)). Whoever drives moves half as much, somebody asleep more and later.
+- The angles are about twice the real ones, or nobody would see them at night.
+- Heads and the roof: `roof` of a vehicle in `data/art.json` is the height of its ceiling over the ground (cm). The seats go down until the tallest person in a hat fits under it. Without `roof` it is 7 cm under the highest point of the body. The minivan's 163 is read off a picture, not measured.
+
 ## Bare feet and boots
 Made by `tools/film/feet.py` (the shape in `foot.json` is from the MakeHuman base mesh, which its makers gave away under CC0) and `tools/film/boots.py`, brought into Unreal with `tools/film/import_feet.py`. Until that is done the walker keeps the boots on and the pair in the snow is made of simple shapes.
 
