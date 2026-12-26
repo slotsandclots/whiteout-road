@@ -170,7 +170,7 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	const bool bVoice = Here && Here->Voices.Contains(Line.About) && (Here->VoicesAlways.Contains(Line.About) || (Here->VoicesPinned.Contains(Line.About) && Game->IsPinned(Line.About)) || !(Fig && Fig->IsVisible()))
 		&& !Hold.bMen && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending;
 	// said with the voice of somebody who lies there asleep: it comes from out there, so nobody's lips move and the picture stays wide
-	const bool bBorrowed = Line.bDialogue && !Line.About.IsEmpty() && Game->IsAsleep(Line.About);
+	const bool bBorrowed = Line.bDialogue && !Line.About.IsEmpty() && Line.Speaker == Line.About && Game->IsAsleep(Line.About);
 	VoiceId = bVoice ? Line.About : FString();
 	if (VoiceId != VoiceBefore) { ShotTime = 0.f; }
 	FocusId = (Fig && !bVoice && !bBorrowed && !Hold.bMen && Fig->IsVisible() && !FigDown.Contains(Line.About) && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending) ? Line.About : FString();

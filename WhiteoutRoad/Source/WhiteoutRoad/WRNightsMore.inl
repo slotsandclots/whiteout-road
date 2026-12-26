@@ -771,7 +771,7 @@ void FWRNight::Fumes(const FString& ChoiceId, const FString& Text)
 	{
 		// a hand's width of window
 		S.Length = 8.5f;
-		D.Box(D.CarRoot, FVector(Seat.X + 8, Side * 95, Seat.Z + 40), FVector(70, 1.2f, 26), FLinearColor(0.16f, 0.2f, 0.25f)); D.Box(D.CarRoot, FVector(Seat.X + 8, Side * 95, Seat.Z + 53), FVector(70, 2.f, 1.f), FLinearColor(0.6f, 0.68f, 0.76f));
+		D.Box(D.CarRoot, FVector(Seat.X + 8, Side * 95, Seat.Z + D.SeatsDown + 40), FVector(70, 1.2f, 26), FLinearColor(0.16f, 0.2f, 0.25f)); D.Box(D.CarRoot, FVector(Seat.X + 8, Side * 95, Seat.Z + D.SeatsDown + 53), FVector(70, 2.f, 1.f), FLinearColor(0.6f, 0.68f, 0.76f));
 		TArray<TWeakObjectPtr<USceneComponent>> Flakes;
 		for (int32 i = 0; i < 14; ++i) { Flakes.Add(D.AddShape(D.Root, D.Sphere, W(Seat.X, Side * 100, Seat.Z + 80), FRotator::ZeroRotator, FVector(0.018f), FLinearColor(0.7f, 0.77f, 0.86f), false, false)); }
 		const FVector A = W(Seat.X + 10, Side * 128, Seat.Z + 104), B = W(Seat.X + 4, Side * 46, Seat.Z + 52), Along = (W(1, 0) - W(0, 0)).GetSafeNormal2D();

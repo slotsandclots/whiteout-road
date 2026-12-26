@@ -696,7 +696,7 @@ float AWRDirector::SeatDrop(const FString& Id) const
 void AWRDirector::BuildRealCar(const FString& CarId)
 {
 	if (RealCar) { TArray<USceneComponent*> Old; RealCar->GetChildrenComponents(true, Old); for (USceneComponent* C : Old) { if (C) { C->DestroyComponent(); } } RealCar->DestroyComponent(); RealCar = nullptr; }
-	RealSeats.Reset();
+	RealSeats.Reset(); SeatsDown = 0.f;
 	if (!bRealWreck) { return; }
 	RealCar = AddRealVehicle(CarRoot, CarId, FVector::ZeroVector, FRotator::ZeroRotator);
 	if (!RealCar) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic vehicle for '%s'."), *CarId); return; }

@@ -1432,7 +1432,7 @@ void FWRNight::Glass(float T, bool bKeep, float FOV)
 /** Their faces from down on the dashboard: the roof over them, and white glass behind them. */
 void FWRNight::Inside(float T, bool bKeep, float FOV)
 {
-	const FVector Eye = W(Seat.X + 98, 5, Seat.Z + 46), Look = W(Seat.X - 30, 0, Seat.Z + 60);
+	const FVector Eye = W(Seat.X + 98, 5, Seat.Z + D.SeatsDown + 46), Look = W(Seat.X - 30, 0, Seat.Z + 60);
 	if (bKeep) { Keep(T, Eye, Look, FOV); } else { Still(T, Eye, Look, FOV); }
 }
 /** Snow against every window, and from outside a white hill where the car was. The two are never seen in one shot. */
