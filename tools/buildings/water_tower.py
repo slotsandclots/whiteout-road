@@ -1,12 +1,12 @@
 """The railroad's water tower: a wooden tank on heavy legs, frozen over. Zero is the middle of its foot on the ground; the spout points to +y, over the middle of a track 550 away.
-WaterTower_Spout is a model of its own, hinged at its zero (id `spout`): as placed it hangs down over the track, its lower edge 450 over the ground; turned up by 60 degrees it is out of the way.
+WaterTower_Spout is a model of its own, hinged at its zero (id `spout`): as placed it is drawn up, out of the way of a train. Turned down by 55 degrees about its x axis its lower edge hangs 450 over the ground, above the middle of the track; no engine may pass then (id `spout_chains`: hide the chains while it is down).
 python water_tower.py look front,under,far [full]"""
 from bkit import *
 NAME = 'water_tower'
 GLOWS = {}
 R, LEG, HT = 160, 470, 330; OUT = (-160, -160, 160, 160); WOOD, IR = (.40, .32, .25), (.10, .085, .08)
 def build():
-    m, s, sp = Model('WaterTower_Shell'), Model('WaterTower_Snow'), Model('WaterTower_Spout'); r = random.Random(4); c = 118
+    m, s, sp, ch = (Model('WaterTower_' + k) for k in ('Shell', 'Snow', 'Spout', 'Chains')); r = random.Random(4); c = 118
     P = [(-c, -c), (c, -c), (c, c), (-c, c)]
     for x, y in P: m.box((x - 38, y - 38, -30), (x + 38, y + 38, 26), 'Cast', (.8, .77, .72), 3); m.box((x - 15, y - 15, 26), (x + 15, y + 15, LEG - 26), 'Pine', tone(WOOD, r), 2, 1, along=2); m.box((x - 18, y - 18, 24), (x + 18, y + 18, 44), 'Rust', IR, 1)
     m.box((-13, -13, 0), (13, 13, LEG - 26), 'Pine', WOOD, 2, 1, along=2)      # the boxed pipe in the middle
@@ -28,16 +28,16 @@ def build():
     # the spout: a valve box on the tank, a curved pipe on a hinge, chains to counterweights
     m.at(); m.box((-26, R - 14, z0 + 8), (26, R + 16, z0 + 62), 'Rust', IR, 2); A = (0, R + 20, z0 + 34); [m.tube([(k * 40, R - 6, z0 + 190), (k * 40, R + 60, z0 + 190)], 4, 'Rust', IR, 6) or m.tube([(k * 40, R + 60, z0 + 190), (k * 40, R - 6, z0 + 130)], 2.6, 'Rust', IR, 5) for k in (-1, 1)]; m.box((-46, R + 54, z0 + 184), (46, R + 62, z0 + 196), 'Rust', IR, 1)
     [m.lathe([[.1, -10], [15, -10], [15, 24], [.1, 24]], 'Rust', (.13, .11, .10), 12) for k in (-1, 1) if m.at((k * 40, R + 34, z0 + 118))]; m.at(); [m.tube([(k * 40, R + 34, z0 + 140), (k * 40, R + 34, z0 + 188)], .9, 'Rust', IR, 4) for k in (-1, 1)]
-    e = 550 - A[1]; sp.tube(curve([(0, -8, 0), (0, 40, 2), (0, e * .55, -6), (0, e - 60, -14), (0, e - 12, -24), (0, e, -A[2] + 455)], 4), 15, 'Rust', (.17, .15, .14), 14); sp.lathe([[17, 0], [19, 0], [19, 5]], 'Rust', IR, 14, cap=False); sp.at((0, e, -A[2] + 450)); sp.lathe([[17, 0], [19.5, 0], [19.5, 12], [15, 14]], 'Rust', IR, 14, cap=False); sp.at(); [sp.tube([(k * 17, e * .6, 2), (k * 40, 40, z0 + 188 - A[2])], .9, 'Rust', IR, 4) for k in (-1, 1)]
-    icicles(sp, (0, 60, -14), (0, e - 30, -30), 4, longest=46, gap=.3); sp.at((0, e, -A[2] + 451)); sp.lathe([[14, 0], [12, -16], [5, -40], [.1, -62]], 'Ice', (1, 1, 1), 10); sp.at()
+    e = 550 - A[1]; sp.tube(curve([(0, -8, 0), (0, 40, 2), (0, e * .55, -6), (0, e - 60, -14), (0, e - 12, -24), (0, e, -A[2] + 455)], 4), 15, 'Rust', (.17, .15, .14), 14); sp.lathe([[17, 0], [19, 0], [19, 5]], 'Rust', IR, 14, cap=False); sp.at((0, e, -A[2] + 450)); sp.lathe([[17, 0], [19.5, 0], [19.5, 12], [15, 14]], 'Rust', IR, 14, cap=False); sp.at(); UP = math.radians(55); sp.bm.transform(Matrix.Rotation(UP, 4, 'X')); on = lambda y, z: (y * math.cos(UP) - z * math.sin(UP), y * math.sin(UP) + z * math.cos(UP))
+    [ch.tube([(k * 17, *on(e * .6, 2)), (k * 40, 40, z0 + 188 - A[2])], .9, 'Rust', IR, 4) for k in (-1, 1)]; icicles(sp, (0, *on(60, -15)), (0, *on(e - 40, -28)), 4, longest=40, gap=.3)
     # frozen leaks: runs down the staves and a pillar of ice under the tank
     for i in range(9):
         t = r.uniform(0, 6.28); w, l = r.uniform(8, 22), r.uniform(70, 270); s.at((R * math.cos(t), R * math.sin(t), z0 + l + 1), (0, 0, math.degrees(t))); s.tube([(1, 0, 0), (3, 0, -l * .3), (4, 0, -l * .7), (4, 0, -l)], [w * .2, w * .55, w * .7, w], 'Ice', (1, 1, 1), 7)
     s.at(); [icicles(s, ((R + 8) * math.cos(a), (R + 8) * math.sin(a), LEG - 2), ((R + 8) * math.cos(a + .5), (R + 8) * math.sin(a + .5), LEG - 2), i, longest=120, gap=.3) for i, a in enumerate(np.arange(0, 6.2, .52))]
-    s.at((42, 30, 0)); s.lathe([[62, -10], [44, 14], [26, 50], [17, 130], [13, 260], [18, 380], [34, LEG - 30]], 'Ice', (1, 1, 1), 14, cap=False); s.at((-60, -40, 0)); s.lathe([[40, -10], [24, 20], [10, 70], [3, 120], [.1, 140]], 'Ice', (1, 1, 1), 10, cap=False)
-    s.at(); drifts(s, (-140, -140, 140, 140), 34, 170, 8, z=4, step=18, lee=(1, 0)); s.at(); [place('WaterTower_' + n) for n in ('Shell', 'Snow')]; place('WaterTower_Spout', A, 0, 'spout')
+    s.at((42, 30, 0)); s.lathe([[62, -10], [44, 14], [26, 50], [17, 130], [13, 260], [18, 380], [30, LEG - 30], [44, LEG]], 'Ice', (1, 1, 1), 14, cap=False); s.at((-60, -40, 0)); s.lathe([[40, -10], [24, 20], [10, 70], [3, 120], [.1, 140]], 'Ice', (1, 1, 1), 10, cap=False)
+    s.at(); drifts(s, (-140, -140, 140, 140), 34, 170, 8, z=4, step=18, lee=(1, 0)); snowsheet(s, lambda a, b: (-160 + 320 * a, -160 + 320 * b, 27 + 7 * n3(a * 4, b * 4, 6)), 12, 12); s.at(); [place('WaterTower_' + n) for n in ('Shell', 'Snow')]; place('WaterTower_Spout', A, 0, 'spout'); place('WaterTower_Chains', A, 0, 'spout_chains')
 GROUND = 0
 LAMPS = []; MOON = .34; SKY = 1.4; SIGHT = 60
-SHOTS = {'front': ((-1100, 820, 170), (0, 130, 450), 60, 2.1), 'under': ((-330, 640, 150), (0, 60, 470), 80, 2.2), 'far': ((-900, -1300, 170), (0, 60, 450), 56, 2.1)}
+SHOTS = {'spout': ((-700, 520, 160), (0, 260, 640), 50, 2.0), 'front': ((-1100, 820, 170), (0, 130, 450), 60, 2.1), 'under': ((-330, 640, 150), (0, 60, 470), 80, 2.2), 'far': ((-900, -1300, 170), (0, 60, 450), 56, 2.1)}
 def CLEARING(x, y): return x < 1500
 run(globals())

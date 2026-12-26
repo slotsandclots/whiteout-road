@@ -10,8 +10,8 @@ ROOMS = {(3, 1), (4, 1), (8, 2), (1, 4), (6, 5)}      # bay, storey
 def build():
     m, s, dk, lt, lr = (Model('Apartments_' + k) for k in ('Shell', 'Snow', 'Dark', 'Lit', 'Rooms')); W = W1 - W0; u = lambda y: y - W0; r = random.Random(12); zs = [H0 + HF * i + 80 for i in range(N)]; levels = [H0 + HF * i for i in range(N)]
     bays = [130, 330, 560, 760, 940, 1060, 1240, 1440, 1670, 1870]; D = (u(-80), u(80), 0, 225); lob = [(u(-310), u(-130), 60, 270), (u(130), u(310), 60, 270)]; low_ = [(a, b, 100, 270) for a, b in ((90, 210), (330, 450), (1550, 1670), (1790, 1910))]
-    F = Face((-T, W0), 90, W, H, z0=-30, holes=[D, *lob, *low_, *grid(bays, zs, 104, 165)]); sb = [240, 620, 1080, 1460]; A = Face((X, W0), 180, L, H, z0=-30, holes=grid(sb, zs, 100, 160)); B = Face((-T, W1), 0, L, H, z0=-30, holes=grid(sb, zs, 100, 160)); bb = [180, 480, 780, 1220, 1520, 1820]; C = Face((X, W1), 270, W, H, z0=-30, holes=[(950, 1050, 0, 210), *grid(bb, zs, 100, 160)])
-    for i, f in enumerate((F, A, B, C)): storeys(f, m, 'Bricks', BRICK if f is F else (.92, .74, .64), levels, 60 + i)
+    F = Face((-T, W0), 90, W, H, z0=-30, holes=[D, *lob, *low_, *grid(bays, zs, 104, 165)]); sb = [240, 620, 1080, 1460]; A = Face((X, W0), 180, L, H, z0=-30, holes=grid([240, 770, 960, 1460], zs, 100, 160)); B = Face((-T, W1), 0, L, H, z0=-30, holes=grid(sb, zs, 100, 160)); bb = [180, 480, 780, 1220, 1520, 1820]; C = Face((X, W1), 270, W, H, z0=-30, holes=[(950, 1050, 0, 210), *grid(bb, zs, 100, 160)])
+    for i, f in enumerate((F, A, B, C)): storeys(f, m, 'Bricks', BRICK if f is F else (.92, .74, .64), levels, 60 + i, up=85)
     # the front: stone foot, bands, corner stones, brick piers between the middle windows
     for a, b in ((0, u(-350)), (u(350), W)): F.on(m); m.box((a, 0, -30), (b, 7, 100), 'Cast', STONE, 0); m.box((a, 0, 100), (b, 11, 112), 'Cast', STONE, 1, 1)
     F.on(m); m.box((0, 0, H0 - 34), (W, 12, H0 - 8), 'Cast', STONE, 1, 1); m.box((-4, 0, H0 - 8), (W + 4, 20, H0 + 4), 'Cast', STONE, 1.5, 1); m.box((0, 0, levels[8] - 6), (W, 9, levels[8] + 14), 'Cast', STONE, 1, 1)

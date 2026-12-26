@@ -17,11 +17,12 @@ def build():
             while y < end - 4:
                 w = min(end - y, r.uniform(70, 150)); w = end - y if end - y - w < 40 else w; d = r.uniform(-4, 5); f_ = r.uniform(.72, 1.05); c = tuple(q * f_ * (.62 + .38 * ss(-40, 120, z)) * (1 - .5 * math.exp(-max(0, math.hypot(y, max(0, z - SP)) - HW - ring) / 130) * (z > SP + 60)) for q in STONE); m.box((d, k * (y + .8), z + .8), (70, k * (y + w - .8), zz - .8), 'Cast', c, 2.6, 2); y += w
         z = zz; row += 1
-    m.box((14, -FW + 60, HW + SP + 20), (66, FW - 60, TOP - 60), 'Cast', tuple(.4 * q for q in STONE), 0); [m.box((14, k * (HW + 40), -40), (66, k * (FW - 60), TOP - 60), 'Cast', tuple(.4 * q for q in STONE), 0) for k in (-1, 1)]      # mortar behind the joints
+    m.box((14, -FW + 60, HW + SP + 20), (66, FW - 60, TOP - 60), 'Cast', tuple(.4 * q for q in STONE), 0); [m.box((14, k * (HW + 3), -40), (66, k * (FW - 60), TOP - 60), 'Cast', tuple(.4 * q for q in STONE), 0) for k in (-1, 1)]      # mortar behind the joints
+    m.sheet(lambda a, b: (30, (HW + 3 + 110 * b) * math.cos(math.pi * a), SP + (HW + 3 + 110 * b) * math.sin(math.pi * a)), 40, 1, 'Cast', tuple(.4 * q for q in STONE), size=(900, 110))
     # two piers, a ledge, a parapet
     for k in (-1, 1):
         z = -40
-        while z < TOP - 90: h = 74; m.box((-34, k * (FW - 100), z + .8), (74, k * FW, min(z + h, TOP - 90) - .8), 'Cast', shade(STONE, r, .8, 1.05), 5, 2); z += h
+        while z < TOP - 50: h = 74; m.box((-34, k * (FW - 100), z + .8), (74, k * FW, min(z + h, TOP - 47) - .8), 'Cast', shade(STONE, r, .8, 1.05), 5, 2); z += h
         m.box((-44, k * (FW - 108), TOP - 48), (84, k * (FW + 8), TOP + 14), 'Cast', STONE, 6, 2); m.box((-52, k * (FW - 116), TOP + 14), (92, k * (FW + 14), TOP + 30), 'Cast', STONE, 5, 2)
     m.box((-26, -FW + 60, TOP - 90), (78, FW - 60, TOP - 66), 'Cast', STONE, 4, 2); m.box((-40, -FW + 40, TOP - 66), (82, FW - 40, TOP - 46), 'Cast', STONE, 5, 2)
     for i in range(9): y = -FW + 108 + i * (2 * FW - 216) / 9; m.box((-10, y + 1, TOP - 46), (66, y + (2 * FW - 216) / 9 - 1, TOP), 'Cast', shade(STONE, r, .85, 1.05), 5, 2)
@@ -36,7 +37,7 @@ def build():
     def arc(v): v *= HW * math.pi + 2 * (SP + 30); a = SP + 30; return (-HW, -30 + v) if v < a else (HW, SP - (v - a - HW * math.pi)) if v > a + HW * math.pi else (-HW * math.cos((v - a) / HW), SP + HW * math.sin((v - a) / HW))
     N = 26; full = HW * math.pi + 2 * (SP + 30)
     for j in range(N): v = (j + .5) / N; y, z = arc(v); k = 1 - .82 * ss(SP - 60, SP + HW, z); tb.sheet(lambda a, b: (70 + (DEEP - 70) * a, *arc((j + b) / N)), 6, 1, 'Bricks', tuple(k * q for q in (1.0, .86, .78)), size=(DEEP - 70, full / N), smooth=False, shift=(0, j * full / N / 100 % 1))
-    for k in (-1, 1): tb.box((76, k * (HW - 14), -30), (DEEP, k * (HW + 4), 50), 'Cast', tuple(.6 * q for q in STONE), 0)
+    for k in (-1, 1): tb.box((76, k * (HW - .6), -30), (DEEP, k * (HW + 4), 50), 'Cast', tuple(.6 * q for q in STONE), 0)
     tb.tube(curve([(90 + 235 * i / 2, -HW + 9, 330 - (14 if i % 2 else 0)) for i in range(13)], 2), 1.8, 'Rust', DARK, 5); [tb.box((90 + 235 * i - 3, -HW, 326), (90 + 235 * i + 3, -HW + 12, 334), 'Rust', IRON, 0) for i in range(7)]
     # snow on the ledges, ice from the crown and from the joints
     s.at((0, 0, 0), (0, 0, 90)); ridge(s, -FW + 100, FW - 100, -66, 40, TOP, 34, 3); ridge(s, -FW + 116, FW - 116, 8, 40, TOP - 46, 12, 4); [ridge(s, min(k * (FW + 14), k * (FW - 116)), max(k * (FW + 14), k * (FW - 116)), -90, 52, TOP + 30, 38, 5 + k) for k in (-1, 1)]; s.at()

@@ -24,7 +24,7 @@ def leaf(name, w, h):
     m.box((w - 14, 5.4, 130), (w - 8, 10, 172), 'Rust', IRON, .5); return m
 def build():
     m, s, lt = Model('EngineShed_Shell'), Model('EngineShed_Snow'), Model('EngineShed_Lit'); W = W1 - W0; u = lambda y: y - W0; rise = W / 2 * PITCH; r = random.Random(8); D = (u(-220), u(220), 0, FL + 535)
-    wl = [(q - 75, q + 75, FL + 130, FL + 420) for q in (560, 1100, 1640, 2180)]; F = Face((-T, W0), 90, W, H, gable=rise, z0=-20, holes=[D, (u(-70), u(70), 690, 850)]); A = Face((X, W0), 180, L, H, z0=-20, holes=[*wl[:3], (L - 330, L - 230, FL, FL + 212)]); B = Face((-T, W1), 0, L, H, z0=-20, holes=wl); C = Face((X, W1), 270, W, H, gable=rise, z0=-20, holes=[(W / 2 - 75, W / 2 + 75, FL + 200, FL + 440)])
+    wl = [(q - 75, q + 75, FL + 130, FL + 420) for q in (560, 1100, 1640, 2180)]; F = Face((-T, W0), 90, W, H, gable=rise, z0=-20, holes=[D, (u(-70), u(70), 690, 850)]); A = Face((X, W0), 180, L, H, z0=-20, holes=[*wl[:3], (L - 534, L - 434, FL, FL + 212)]); B = Face((-T, W1), 0, L, H, z0=-20, holes=wl); C = Face((X, W1), 270, W, H, gable=rise, z0=-20, holes=[(W / 2 - 75, W / 2 + 75, FL + 200, FL + 440)])
     for i, f in enumerate((F, A, B, C)): battens(f, m, RED, 90 + i, 26); f.on(m); quads(f, m, FL, f.top(), -T, -T, 'Planks', (.62, .54, .46)); e = [q for h in f.holes for q in h[:2] if h[2] <= 0]; q = [0] + sorted(e) + [f.W]; [m.box((a, 0, -20), (b, 7, 48), 'Cast', (.8, .77, .72), 1.5, 1) for a, b in zip(q[::2], q[1::2])]
     m.at(); [m.box((x - (3 if x < 0 else 20), y - (3 if y < 0 else 20), 48), (x + (20 if x < 0 else 3), y + (20 if y < 0 else 3), H - 8), 'Clap', TRIM, 1, 1, along=2) for x in (-T, X) for y in (W0, W1)]
     for f, hs in ((F, [F.holes[1]]), (A, wl[:3]), (B, wl), (C, C.holes)): [wall_window(f, m, s, h, r) for h in hs]
@@ -46,17 +46,18 @@ def build():
     m.at(); lt.at(); B.on(m); m.box((1220, -T - 72, FL + 82), (1520, -T - 8, FL + 90), 'Pine', (.42, .35, .27), 1.5, along=0); [m.box((q, -T - 68, FL), (q + 9, -T - 12, FL + 82), 'Pine', BEAM, 1, along=2) for q in (1228, 1502)]; m.box((1220, -T - 6, FL + 120), (1520, -T - 2, FL + 230), 'Pine', (.40, .34, .27), .6); [m.tube([(1240 + 27 * i, -T - 8, FL + 214), (1240 + 27 * i, -T - 8, FL + 214 - 28 - 9 * (i % 4))], 1.7, 'Steel', (.3, .29, .28), 6) for i in range(10)]; m.at()      # bench and tools
     # roof: planks below, snow above, a long smoke vent on the ridge
     Q = gableroof(m, -T, X, W0, W1, H + 4, PITCH, 'x', over=50, rake=44, mat='Shingle', tint=(.72, .70, .68), trim=TRIM); top = H + rise
+    m.add([(396, -72, top - 42), (2104, -72, top - 42), (2104, 72, top - 42), (396, 72, top - 42)], [[0, 1, 2, 3]], 'Plain', DARK)
     m.box((400, -62, top - 40), (2100, 62, top + 62), 'Clap', RED, 1, 1, along=0); [m.box((430 + 60 * i, k * 62 - 3, top + 4), (430 + 60 * i + 44, k * 62 + 3, top + 50), 'Plain', DARK, 0) for i in range(28) for k in (-1, 1)]; V = gableroof(m, 400, 2100, -62, 62, top + 62, .5, 'x', over=26, rake=20, mat='Shingle', tint=(.72, .70, .68), trim=TRIM)
     for q_, k in zip(Q, (3, 13)): blanket(s, q_, 36, k, bare=.04 if k == 13 else 0, hang=12, cell=34); icicles(s, (q_[0].x + 6, q_[0].y, q_[0].z - 9), (q_[1].x - 6, q_[1].y, q_[1].z - 9), 5 + k, longest=95, gap=.5, per=24)
     for q_, k in zip(V, (4, 14)): blanket(s, q_, 24, k, hang=8, cell=26)
     lampshade(m, (-T - 6, 0, D[3] + 62), 180, (.05, .10, .08), arm=62)
-    s.at(); drifts(s, (-T, W0, X, W1), 70, 230, 91, clear=[(-T - 80, 0, 330), (280, W0 - 60, 150)], lee=(0, 1), z=4, floor=-13, step=26); s.at(); [place(n) for n in ('EngineShed_Shell', 'EngineShed_Snow', 'EngineShed_Lit')]
+    s.at(); drifts(s, (-T, W0, X, W1), 70, 230, 91, clear=[(-T - 80, 0, 330), (470, W0 - 60, 150)], lee=(0, 1), z=4, floor=-13, step=26); s.at(); [place(n) for n in ('EngineShed_Shell', 'EngineShed_Snow', 'EngineShed_Lit')]
 OPEN = 168 if 'open' in ' '.join(sys.argv) or 'inside' in ' '.join(sys.argv) else 0
 def EXTRA():
     if 'lit' not in sys.argv: PLACED[:] = [p for p in PLACED if p['model'] != 'EngineShed_Lit']
 GROUND = 0
 LAMPS = [{'at': (-90, 0, 610), 'w': 40, 'size': 6}, {'at': (560, 0, H - 150), 'w': 130, 'size': 10, 'lit': True}, {'at': (1640, 0, H - 150), 'w': 130, 'size': 10, 'lit': True}]
-SHOTS = {'front': ((-1700, -900, 190), (100, 40, 440), 64, 2.0), 'open': ((-1500, 420, 190), (100, -20, 420), 66, 1.7), 'side': ((-900, -2300, 220), (900, -350, 430), 66, 2.2), 'inside': ((60, -330, 230), (1700, 90, 330), 84, 1.6), 'back': ((4100, 1700, 260), (1700, 200, 430), 60, 2.4)}
+SHOTS = {'side_door': ((300, -1000, 170), (480, -440, 180), 60, 1.8), 'front': ((-1700, -900, 190), (100, 40, 440), 64, 2.0), 'open': ((-1500, 420, 190), (100, -20, 420), 66, 1.7), 'side': ((-900, -2300, 220), (900, -350, 430), 66, 2.2), 'inside': ((60, -330, 230), (1700, 90, 330), 84, 1.6), 'back': ((4100, 1700, 260), (1700, 200, 430), 60, 2.4)}
 TREES = [(3000, -900), (3100, 300), (2900, 1300)]; SIGHT = 60
 def CLEARING(x, y): return x < 2800 or x < 4400 and y > 200
 run(globals())

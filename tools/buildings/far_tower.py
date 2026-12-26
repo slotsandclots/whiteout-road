@@ -7,7 +7,7 @@ W, L, H0, HF, N = 3000, 3000, 640, 325, 31; H = H0 + HF * N; X = L - T; OUT = (-
 def build():
     m, s, w = Model('FarTower_Shell'), Model('FarTower_Snow'), Model('FarTower_Window'); r = random.Random(3); a = W / 2; faces = [Face((-T, -a), 90, W, H), Face((X, -a), 180, L, H), Face((-T, a), 0, L, H), Face((X, a), 270, W, H)]; k = W / BAYS; q = lambda M, p, t, c, e, d, mat, tint=(1, 1, 1): M.add([(p, d, c), (t, d, c), (t, d, e), (p, d, e)], [[0, 1, 2, 3]], mat, tint)
     for j, F in enumerate(faces):
-        F.on(m); q(m, 0, W, H0, H, -40, 'Plain', BLACK); q(m, 0, W, H0, H, -22, 'Glass'); [m.box((0, -44, H0 + HF * i - 55), (W, -14, H0 + HF * i + 62), 'Cast', shade(STONE, r, .60, .68), 0) for i in range(N + 1)]
+        F.on(m); q(m, 0, W, H0, H, -40, 'Plain', BLACK); q(m, 0, W, H0, H, -22, 'Glass'); [m.box((2, -44, H0 + HF * i - 55), (W - 2, -14, H0 + HF * i + 62), 'Cast', shade(STONE, r, .60, .68), 0) for i in range(N + 1)]
         for i in range(BAYS + 1): m.box((max(0, i * k - 13), -30, H0 - 60), (min(W, i * k + 13), 16, H + 120), 'Cast', shade(STONE, r, .94, 1.03), 0)
         for i in range(BAYS):
             for f in range(N):

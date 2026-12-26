@@ -43,14 +43,14 @@ def outhouse():
     m.at(); m.tube([(70, 40, 0), (70, 40, 262)], 5, 'Rust', ZINC, 10); drifts(s, (-60, -58, 60, 58), 36, 110, 12, clear=[(-110, 0, 110)], z=4, lee=(0, 1), step=10); s.at()
 def build():
     m = Model('RangerCabin_Shell'); s = Model('RangerCabin_Snow'); dk, lt = Model('RangerCabin_Dark'), Model('RangerCabin_Lit'); W = W1 - W0; u = lambda y: y - W0; rise = W / 2 * PITCH; r = random.Random(9)
-    front = Face((-T, W0), 90, W, H, gable=rise, holes=[(u(-45), u(45), 0, 204), (u(-230), u(-120), 95, 195), (u(120), u(230), 95, 195), (u(-32), u(32), 312, 372)], z0=-6); side = [(140, 240, 95, 190), (430, 530, 95, 190)]
+    front = Face((-T, W0), 90, W, H, gable=rise, holes=[(u(-45), u(45), 0, 204), (u(-230), u(-120), 95, 195), (u(120), u(230), 95, 195), (u(-32), u(32), 342, 402)], z0=-6); side = [(140, 240, 95, 190), (430, 530, 95, 190)]
     left = Face((L - T, W0), 180, L, H, holes=side, z0=6); right = Face((-T, W1), 0, L, H, holes=[side[0]], z0=6); back = Face((L - T, W1), 270, W, H, gable=rise, z0=-6, holes=[(270, 360, 95, 190)])
     for i, F in enumerate((front, left, right, back)): logs(F, m, (.96, .90, .80), 170 + i, r0=12, out=24)
     m.at(); m.box((-T - 4, W0 - 4, G0 - 20), (L - T + 4, W1 + 4, -2), 'Cast', (.62, .60, .56), 2)
     for F in (front, left, right, back):
         for i, h in enumerate(F.holes):
-            if h[2]: window(F, m, h, s, (2, 2), TRIM, casing=11, seed=i + int(F.yaw)); behind(F, dk, lt, h, curtain=(.30, .20, .12), drawn=.17 + .05 * i)
-    d = front.holes[0]; doorframe(front, m, d, TRIM, casing=12); behind(front, dk, lt, d, curtain=None); q = door('RangerCabin_Door', 90, 204, (.70, .54, .36), mat='Wood', panels=1); [q.box((4, 1.5, z), (82, 4.2, z + 10), 'Rust', IRON, .6) for z in (32, 164)]; shut(front, 'RangerCabin_Door', d, id='front_door')
+            if h[2]: window(F, m, h, s, (2, 2), TRIM, casing=11, proud=8, seed=i + int(F.yaw)); behind(F, dk, lt, h, curtain=(.30, .20, .12), drawn=.17 + .05 * i)
+    d = front.holes[0]; doorframe(front, m, d, TRIM, casing=12, proud=8); behind(front, dk, lt, d, curtain=None); q = door('RangerCabin_Door', 90, 204, (.70, .54, .36), mat='Wood', panels=1); [q.box((4, 1.5, z), (82, 4.2, z + 10), 'Rust', IRON, .6) for z in (32, 164)]; shut(front, 'RangerCabin_Door', d, id='front_door')
     front.on(m); m.box((u(-72), 14, 222), (u(72), 18, 258), 'Pine', (.52, .42, .30), 1.2, 1, along=0)      # the small board for a name
     # porch
     px, ph = -T - 170, 238
@@ -65,7 +65,10 @@ def build():
     s.at()
     for i in range(12):
         for j in range(6): k = r.uniform(5.6, 7.6); m.at((-T - 40, -286 + i * 15 + (7 if j % 2 else 0), 5 + j * 12.6)); m.M = m.M @ Matrix.Rotation(math.pi / 2, 4, 'Y'); billet(m, k, r, 6, (-1, 1))
-    m.at((-T - 44, 200, -2)); m.box((-20, -74, 40), (20, 74, 45), 'Pine', WOOD, 1.2, along=1); [m.box((-17, y - 4, 0), (17, y + 4, 40), 'Pine', WOOD, 1) for y in (-58, 58)]; m.at((-T - 16, 98, 40)); [m.tube([(0, k, 0), (4, k + 1, 116)], 1.1, 'Pine', (.8, .7, .5), 6) for k in (0, 9)]      # bench, skis against the wall
+    m.at((-T - 44, 200, -2)); m.box((-20, -74, 40), (20, 74, 45), 'Pine', WOOD, 1.2, along=1); [m.box((-17, y - 4, 0), (17, y + 4, 40), 'Pine', WOOD, 1) for y in (-58, 58)]; m.at()
+    for y in (72, 83):      # skis against the wall, their tips bent forward
+        Z = [(-T - 24, -1), (-T - 17, 90), (-T - 11, 165), (-T - 11, 178), (-T - 14, 187), (-T - 20, 194)]; m.add([(x - d, y + k * w, z) for (x, z), w in zip(Z, (4, 3.6, 4, 4, 3.4, 1.6)) for d, k in ((0, -1), (0, 1), (1.8, 1), (1.8, -1))], [[j * 4 + i, j * 4 + (i + 1) % 4, j * 4 + 4 + (i + 1) % 4, j * 4 + 4 + i] for j in range(5) for i in range(4)] + [[20, 21, 22, 23]], 'Pine', (.62, .30, .16), along=2)
+    [m.tube([(-T - 26, y, -1), (-T - 12, y + 1, 122)], 1, 'Pine', (.8, .7, .5), 6) for y in (92, 98)]      # bench, skis against the wall
     Q = gableroof(m, -T, L - T, W0, W1, H + 4, PITCH, 'x', over=56, rake=40, mat='Shingle', tint=(.9, .85, .8), trim=(.28, .20, .13))
     for q_, k in zip(Q, (3, 13)): blanket(s, q_, 34, k, bare=.05 if k == 13 else 0, hang=12, cell=15); icicles(s, (q_[0].x + 4, q_[0].y, q_[0].z - 9), (q_[1].x - 4, q_[1].y, q_[1].z - 9), 5 + k, longest=74)
     z = H + (W1 - 180) * PITCH; m.at((480, 180, z - 6)); m.lathe([[17, 0], [13, 26], [10, 28]], 'Rust', ZINC, 16, cap=False); m.tube([(0, 0, 0), (0, 0, 226)], 9.5, 'Rust', (.16, .13, .12), 14); m.lathe([[9, 226], [22, 234], [.1, 250]], 'Rust', (.16, .13, .12), 16); m.at()
@@ -74,7 +77,7 @@ def build():
     woodshed(); outhouse(); [place(n, (40, 720, G0), 0, 'woodshed' if n == 'Woodshed' else None) for n in ('Woodshed', 'Woodshed_Snow')]; [place(n, (520, -760, G0), 25, 'outhouse' if n == 'Outhouse' else None) for n in ('Outhouse', 'Outhouse_Snow')]; a = math.radians(25); place('Outhouse_Door', (520 - 61 * math.cos(a) + 38 * math.sin(a), -760 - 61 * math.sin(a) - 38 * math.cos(a), G0 + 7), 115, 'outhouse_door')
 GROUND = G0
 LAMPS = [{'at': (-T - 38, 82, 196), 'w': 20, 'size': 3}, {'at': (-90, -175, 140), 'w': 7, 'size': 50, 'lit': True}, {'at': (-90, 175, 140), 'w': 7, 'size': 50, 'lit': True}, {'at': (200, W0 - 70, 140), 'w': 5, 'size': 50, 'lit': True}]
-SHOTS = {'front': ((-1250, -520, 130), (80, 60, 190), 60, 1.6), 'near': ((-430, -110, 130), (0, 20, 135), 66, 1.3), 'side': ((-700, -1500, 140), (300, -350, 170), 56, 1.7), 'yard': ((-620, 560, 130), (60, 720, 90), 60, 1.6), 'back': ((1250, 620, 170), (250, -150, 170), 66, 2.4)}
+SHOTS = {'gable': ((-900, 260, 160), (0, 0, 330), 50, 1.7), 'front': ((-1250, -520, 130), (80, 60, 190), 60, 1.6), 'near': ((-430, -110, 130), (0, 20, 135), 66, 1.3), 'side': ((-700, -1500, 140), (300, -350, 170), 56, 1.7), 'yard': ((-620, 560, 130), (60, 720, 90), 60, 1.6), 'back': ((1250, 620, 170), (250, -150, 170), 66, 2.4)}
 TREES = [(1100, -500), (1150, 200), (1050, 800), (300, -1250), (200, 1300), (800, 1250)]
 def CLEARING(x, y): return -900 < x < 850 and -1000 < y < 1050
 run(globals())

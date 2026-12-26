@@ -100,11 +100,11 @@ def frame(m, u0, u1, z0, z1, d0, d1, w, mat, tint, bottom=True, bevel=.5):
     a, b, c, e = (u0, u1, z0, z1) if w > 0 else (u0 + w, u1 - w, z0 + (w if bottom else 0), z1 - w); w = abs(w)
     m.box((a, d0, c), (a + w, d1, e), mat, tint, bevel, 1, along=2); m.box((b - w, d0, c), (b, d1, e), mat, tint, bevel, 1, along=2); m.box((a + w, d0, e - w), (b - w, d1, e), mat, tint, bevel, 1, along=0)
     if bottom: m.box((a + w, d0, c), (b - w, d1, c + w), mat, tint, bevel, 1, along=0)
-def window(F, m, h, snow=None, panes=(2, 2), trim=(.72, .72, .69), sash=None, casing=10, mat='Clap', frost=True, broken=(), sill=True, hung=True, seed=1):
-    """A wooden window: casing, sill, two sashes, bars, glass. snow: the model that gets the snow on its sill. broken: panes without glass."""
+def window(F, m, h, snow=None, panes=(2, 2), trim=(.72, .72, .69), sash=None, casing=10, mat='Clap', frost=True, broken=(), sill=True, hung=True, seed=1, proud=0):
+    """A wooden window: casing, sill, two sashes, bars, glass. snow: the model that gets the snow on its sill. broken: panes without glass. proud: how much further the casing stands out, on a wall of logs."""
     F.on(m); u0, u1, z0, z1 = h; sash = sash or trim; r = random.Random(seed); frame(m, u0, u1, z0, z1, -T, .5, 3, mat, trim)
-    if casing: frame(m, u0, u1, z0, z1, -.5, 3.2, -casing, mat, trim, bottom=False); m.box((u0 - casing - 3, 0, z1 + casing), (u1 + casing + 3, 5.5, z1 + casing + 3), mat, trim, .5, 1)
-    if sill: m.box((u0 - casing - 2, -3, z0 - 4), (u1 + casing + 2, 7, z0), mat, trim, .8, 1); m.box((u0 - casing, 0, z0 - 13), (u1 + casing, 2.6, z0 - 4), mat, trim, .4, 1)
+    if casing: frame(m, u0, u1, z0, z1, -.5, 3.2 + proud, -casing, mat, trim, bottom=False); m.box((u0 - casing - 3, 0, z1 + casing), (u1 + casing + 3, 5.5 + proud, z1 + casing + 3), mat, trim, .5, 1)
+    if sill: m.box((u0 - casing - 2, -3, z0 - 4), (u1 + casing + 2, 7 + proud, z0), mat, trim, .8, 1); m.box((u0 - casing, 0, z0 - 13), (u1 + casing, 2.6 + proud, z0 - 4), mat, trim, .4, 1)
     a, b, c, e = u0 + 3, u1 - 3, z0 + 3, z1 - 3; mid = (c + e) / 2 + 2; nu, nz = panes
     for q0, q1, d in (((c, mid, -6.5), (mid - 3, e, -3.5)) if hung else ((c, e, -5),)):
         frame(m, a, b, q0, q1, d - 1.6, d + 1.6, 4, mat, sash, bevel=.3); k = max(1, nz // 2) if hung else nz
@@ -147,9 +147,9 @@ def behind(F, dark, lit, h, glow='WarmPane', curtain=(.30, .24, .17), drawn=.30,
             for a, b in ((u0 - 3, u0 + w), (u1 - w, u1 + 3)): m.sheet(lambda u, v: (a + (b - a) * u, d + 2.0 * math.sin(u * w * .75) * (.5 + .5 * (1 - v)), z0 - 3 + (z1 - z0 + 5) * v), 26, 4, 'Wool', curtain, size=(w, z1 - z0))
         if blind: n = int((z1 - blind) / 3.2); [m.box((u0, d - 1, blind + i * 3.2), (u1, d + 1, blind + i * 3.2 + 2.2), 'Plain', (.34, .32, .27), 0) for i in range(n)]
 
-def doorframe(F, m, h, trim=(.72, .72, .69), casing=10, mat='Clap', step=True):
+def doorframe(F, m, h, trim=(.72, .72, .69), casing=10, mat='Clap', step=True, proud=0):
     F.on(m); u0, u1, z0, z1 = h; frame(m, u0, u1, z0, z1, -T, .5, 2.5, mat, trim, bottom=False); frame(m, u0, u1, z0, z1, -1.9, .5, 4.6, mat, trim, bottom=False)      # the second covers the gap round the leaf
-    if casing: frame(m, u0, u1, z0, z1, -.5, 3.2, -casing, mat, trim, bottom=False); m.box((u0 - casing - 3, 0, z1 + casing), (u1 + casing + 3, 5.5, z1 + casing + 3), mat, trim, .5, 1)
+    if casing: frame(m, u0, u1, z0, z1, -.5, 3.2 + proud, -casing, mat, trim, bottom=False); m.box((u0 - casing - 3, 0, z1 + casing), (u1 + casing + 3, 5.5 + proud, z1 + casing + 3), mat, trim, .5, 1)
     m.box((u0, -T, z0 - 3), (u1, 4, z0 + 1.2), 'Wood', (1, 1, 1), .5, 1)
 def door(name, w, h, tint, light=None, mat='Clap', metal=False, knob=1, panels=2, broken=False):
     """A door of its own, hinged at its zero, w wide along +u (local x), its outside towards +y. light: height where its window starts."""
@@ -186,6 +186,9 @@ def gableroof(m, x0, x1, y0, y1, H, pitch, ridge='x', over=32, rake=24, mat='Asp
         a, b = A(r0, e - k * .6 + k * 2.4, ze - 7), A(r1, e - k * .6, ze + t - .8); m.box(a, b, 'Clap', trim, .4, 1, along=0 if ridge == 'x' else 1)
         for r, q in ((r0, -1), (r1, 1)):      # rake boards
             m.add([A(r + q * o, s, z) for o in (0, 2.4) for s, z in ((e, ze - 7), (e, ze + t - .5), (mid, top + t - .5), (mid, top - 8))], [[0, 1, 2, 3], [4, 5, 6, 7], [1, 2, 6, 5], [0, 3, 7, 4], [0, 1, 5, 4]], 'Clap', trim, along=1 if ridge == 'x' else 0)
+    for r, q in ((r0 + rake, 1), (r1 - rake, -1)):      # boards behind the wall's head: no light comes out under the roof
+        for k in (-1, 1): m.add([A(r + q, mid + k * half, H - 9), A(r + q, mid, top - 9), A(r + q, mid, top), A(r + q, mid + k * half, H)], [[0, 1, 2, 3]], 'Pine', (.3, .27, .23))
+    for k in (-1, 1): m.add([A(r0 + rake, mid + k * (half - 1), H - 9), A(r1 - rake, mid + k * (half - 1), H - 9), A(r1 - rake, mid + k * (half - 1), H + pitch), A(r0 + rake, mid + k * (half - 1), H + pitch)], [[0, 1, 2, 3]], 'Pine', (.3, .27, .23))
     return out
 def flatroof(m, x0, x1, y0, y1, H, up=45, th=20, mat='Bricks', tint=(1, 1, 1), cap=ZINC, capmat='Rust'):
     """A flat roof behind a parapet: the wall goes on to H + up."""

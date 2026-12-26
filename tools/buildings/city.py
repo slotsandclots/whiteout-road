@@ -4,11 +4,12 @@ from bkit import *
 BLACK = (.004, .004, .005)
 def grid(us, zs, w, h): return [(u - w / 2, u + w / 2, z, z + h) for z in zs for u in us]
 def spread(a, b, n): return [a + (b - a) * (i + .5) / n for i in range(n)]
-def storeys(F, m, mat, tint, levels, seed=1, d=0):
-    """A wall in storeys of slightly different colour, the lowest a little darker. Returns (from, to, colour) of each."""
+def storeys(F, m, mat, tint, levels, seed=1, d=0, up=0):
+    """A wall in storeys of slightly different colour, the lowest a little darker. up: how far the wall goes on over the roof. Returns (from, to, colour) of each."""
     r = random.Random(seed); F.on(m); zs = [F.z0, *levels, F.H]
     out = [(a, b, shade(tint, r, .82, .90) if i == 0 else shade(tint, r, .93, 1.03)) for i, (a, b) in enumerate(zip(zs, zs[1:]))]
     for a, b, c in out: quads(F, m, a, b, d, d, mat, c, (F.o[0] / 777 % 1, 0))
+    if up: m.add([(0, d, F.H), (F.W, d, F.H), (F.W, d, F.H + up), (0, d, F.H + up)], [[0, 1, 2, 3]], mat, out[-1][2], shift=(F.o[0] / 777 % 1, 0))
     for u0, u1, a, b in F.holes: m.add([(u0, d, a), (u0, -T, a), (u0, -T, b), (u0, d, b), (u1, d, a), (u1, -T, a), (u1, -T, b), (u1, d, b)], [[0, 1, 2, 3], [4, 5, 6, 7], [3, 2, 6, 7], [0, 1, 5, 4]], mat, tuple(.8 * c for c in tint), shift=(0, 0))
     m.at(); return out
 def low(s, u0, u1, d0, d1, z, h, seed=0, step=45):
@@ -42,7 +43,7 @@ def pane(F, m, s, h, r, trim, stone, broken=.07, boarded=.05, blinds=.55, lintel
 def shopfront(F, m, s, h, kind, trim, r, sign=60):
     """A dark shop at the street: glass, boards, a rolled-down shutter or a broken window. Its board stays empty for the signs thread. Its door is only a picture."""
     u0, u1, _, z1 = h; dw = 96; left = r.random() < .5; a, b = (u0, u0 + dw) if left else (u1 - dw, u1); g = (u0 + dw + 8, u1 - 6, 48, z1 - 6) if left else (u0 + 6, u1 - dw - 8, 48, z1 - 6); F.on(m)
-    q = lambda p, t, c, e, d, mat, k=(1, 1, 1): m.add([(p, d, c), (t, d, c), (t, d, e), (p, d, e)], [[0, 1, 2, 3]], mat, k); q(u0, u1, 0, z1, -T - 5, 'Plain', BLACK); m.add([(u0, -T - 5, 0), (u1, -T - 5, 0), (u1, 0, 0), (u0, 0, 0)], [[0, 1, 2, 3]], 'Cast', (.5, .5, .5))
+    q = lambda p, t, c, e, d, mat, k=(1, 1, 1): m.add([(p, d, c), (t, d, c), (t, d, e), (p, d, e)], [[0, 1, 2, 3]], mat, k); q(u0, u1, 0, z1, -T - 5, 'Plain', BLACK); m.add([(u0, -T - 5, .8), (u1, -T - 5, .8), (u1, 0, .8), (u0, 0, .8)], [[0, 1, 2, 3]], 'Cast', (.5, .5, .5))
     if kind == 'shutter': q(u0 + 4, u1 - 4, 0, z1 - 10, -7, 'Corrugate', (.36, .38, .38)); m.box((u0, -10, z1 - 26), (u1, 3, z1), 'Rust', trim, .6, 1); m.box((u0, -8, 0), (u0 + 7, 1, z1), 'Rust', trim, 0); m.box((u1 - 7, -8, 0), (u1, 1, z1), 'Rust', trim, 0)
     else:
         m.box((g[0] - 6, -10, 0), (g[1] + 6, 1, 42), 'Clap', trim, .6, 1, along=0); m.box((g[0] - 8, -11, 42), (g[1] + 8, 5, 48), 'Clap', trim, .8, 1, along=0); n = max(1, round((g[1] - g[0]) / 190)); frame(m, *g, -10, -2, 6, 'Clap', trim, bevel=0); [m.box((g[0] + (g[1] - g[0]) * i / n - 3, -10, 48), (g[0] + (g[1] - g[0]) * i / n + 3, -2, z1 - 6), 'Clap', trim, 0) for i in range(1, n)]
@@ -50,6 +51,7 @@ def shopfront(F, m, s, h, kind, trim, r, sign=60):
             p, t = g[0] + (g[1] - g[0]) * i / n + 4, g[0] + (g[1] - g[0]) * (i + 1) / n - 4
             if kind == 'broken' and i == n // 2: shards(m, p, t, 54, z1 - 12, -6, r)
             else: q(p, t, 54, z1 - 12, -6, 'Glass'); m.card([(p, -5.6, 54), (t, -5.6, 54), (t, -5.6, z1 - 12), (p, -5.6, z1 - 12)], 'Frost')
+        m.box((g[1] - 1, -10, 0) if not left else (b - 4, -10, 0), (a + 4, -2, z1 - 6) if not left else (g[0] + 1, -2, z1 - 6), 'Clap', trim, 0)
         frame(m, a + 2, b - 2, 0, z1 - 6, -10, -2, 7, 'Clap', trim, bottom=False, bevel=0); m.box((a + 9, -9, 216), (b - 9, -3, 222), 'Clap', trim, 0); q(a + 9, b - 9, 222, z1 - 13, -6, 'Glass'); frame(m, a + 9, b - 9, 2, 216, -8.5, -4, 10, 'Clap', tuple(.85 * c for c in trim), bevel=0); q(a + 19, b - 19, 66, 206, -6, 'Glass'); m.box((a + 19, -8, 12), (b - 19, -5, 66), 'Clap', tuple(.8 * c for c in trim), 0); m.box((a + 22, -4, 100), (a + 25, 0, 122), 'Rust', IRON, 0)
         if kind == 'boards': boards(m, (g[0], g[1], 50, z1 - 8), r, 2); boards(m, (a + 6, b - 6, 20, 200), r, 1, 4)
     m.box((u0 - 4, 0, z1), (u1 + 4, 9, z1 + sign + 12), 'Clap', trim, .8, 1, along=0); m.box((u0 + 6, 9, z1 + 6), (u1 - 6, 10.5, z1 + sign + 6), 'Clap', (.50, .48, .42), .4, 1, along=0); m.box((u0 - 8, 0, z1 + sign + 12), (u1 + 8, 20, z1 + sign + 20), 'Clap', trim, 1, 1, along=0)

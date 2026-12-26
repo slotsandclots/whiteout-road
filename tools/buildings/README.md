@@ -25,7 +25,7 @@ Axes as in `tools/rooms`: centimetres, x = 0 is the inside of the front wall, th
 | `downtown.py` | `Block_A` to `Block_E`, five dark blocks for both sides of a street, zero in the middle of the front on the pavement | end in the city |
 | `far_tower.py` | 32 floors for the skyline; `FarTower_Window` (id `lit_window`) is its one lit window | end in the city |
 | `engine_shed.py` | one track, finished inside, doors `front_door` and `front_door_2` turn by 168 and -168; field z 0, floor and rails 55 | end by train |
-| `water_tower.py` | `WaterTower_Spout` hinges at its zero; spout over a track 550 away in +y | end by train |
+| `water_tower.py` | `WaterTower_Spout` hinges at its zero, drawn up as placed; down by 55 degrees it hangs over a track 550 away in +y, 450 over the ground, and nothing may drive under it. Hide `WaterTower_Chains` then | end by train |
 | `tunnel.py` | stone mouth and 15 m of tube, open at both ends; repeat `Tunnel_Tube` every 1430 | end by train |
 | `station.py` | small station with a platform; z 0 is the platform, the field 40 lower | end by train |
 | `city.py` | cheap storeys, windows, shop fronts, fire escapes for the city | |
@@ -33,7 +33,7 @@ Axes as in `tools/rooms`: centimetres, x = 0 is the inside of the front wall, th
 | `textures.py` | the surfaces the rooms don't have | |
 | `buildings.py` | the export of all of them, and `buildings.json` | |
 
-All of them: `pictures/all-1.jpg`, `all-2.jpg`, `all-3.jpg`.
+All of them: `pictures/all-1.jpg`, `all-2.jpg`, `all-3.jpg`, `all-4.jpg`.
 
 ## Making it again
 Needs Python with `bpy`, `numpy` and `pillow`. `ROOM_WORK` is a work folder outside the repository.

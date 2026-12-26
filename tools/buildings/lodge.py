@@ -28,8 +28,8 @@ def build():
     for i, F in enumerate((front, left, right, back)): logs(F, m, (1, 1, 1), 70 + i)
     m.at(); m.box((-T - 6, W0 - 6, G0 - 14), (L - T + 6, W1 + 6, -2), 'Cast', (.62, .60, .56), 2)
     for F, hs in ((front, front.holes[1:]), (left, side), (right, [side[1]])):
-        for i, h in enumerate(hs): window(F, m, h, s, (4, 4) if h[1] - h[0] > 150 else (2, 4), TRIM, (.42, .10, .06), casing=13, seed=i + int(F.yaw)); behind(F, dk, lt, h, curtain=(.28, .06, .04), drawn=.18 + .06 * i)
-    doorframe(front, m, front.holes[0], TRIM, casing=14); behind(front, dk, lt, front.holes[0], curtain=None); q = door('Lodge_Door', 120, 215, (.80, .62, .42), light=None, mat='Wood', panels=1); [q.box((4, 1.5, z), (112, 4.2, z + 12), 'Rust', IRON, .6) for z in (34, 172)]; shut(front, 'Lodge_Door', front.holes[0], id='front_door'); antlers(m, (-T - 12, 0, 262), 180, 1.25)
+        for i, h in enumerate(hs): window(F, m, h, s, (4, 4) if h[1] - h[0] > 150 else (2, 4), TRIM, (.42, .10, .06), casing=13, proud=8, seed=i + int(F.yaw)); behind(F, dk, lt, h, curtain=(.28, .06, .04), drawn=.18 + .06 * i)
+    doorframe(front, m, front.holes[0], TRIM, casing=14, proud=8); behind(front, dk, lt, front.holes[0], curtain=None); q = door('Lodge_Door', 120, 215, (.80, .62, .42), light=None, mat='Wood', panels=1); [q.box((4, 1.5, z), (112, 4.2, z + 12), 'Rust', IRON, .6) for z in (34, 172)]; shut(front, 'Lodge_Door', front.holes[0], id='front_door'); antlers(m, (-T - 12, 0, 262), 180, 1.25)
     # porch: plank floor on stone, log posts, a roof carried on from the big one, rails of thin poles, steps
     px, ph = -T - 215, 262; r = random.Random(9)
     for i in range(14): m.box((px + i * 15.4, W0 + 4, -7), (px + 14.9 + i * 15.4, W1 - 4, -2), 'Pine', tone((.50, .43, .36), r, .13), .6, 1, along=1)

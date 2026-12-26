@@ -10,10 +10,10 @@ def block(k, floors, wall, tint, stone, trim, shops, bays, ww, wh, side=2, H0=43
     """shops: [(from, to, kind)] in the front's u; door: (u, width) of the way to the upper floors."""
     W = WIDTH[k]; a = -W / 2; H = H0 + HF * (floors - 1); m, s = Model('Block_%s_Shell' % k), Model('Block_%s_Snow' % k); r = random.Random(seed); zs = [H0 + HF * i + 95 for i in range(floors - 1)]; lv = [H0 + HF * i for i in range(floors - 1)]; us = [W * b for b in bays]; sh = [(p, q, 0, 330) for p, q, _ in shops]; dr = [(door[0] - door[1] / 2, door[0] + door[1] / 2, 0, 270)] if door else []
     F = Face((-T, a), 90, W, H, z0=-30, holes=[*sh, *dr, *grid(us, zs, ww, wh)]); A = Face((X, a), 180, L, H, z0=-30, holes=grid(spread(150, L - 150, side), zs[1:], 95, 160) if side else []); B = Face((-T, -a), 0, L, H, z0=-30, holes=grid(spread(150, L - 150, side), zs[1:], 95, 160) if side else []); n = int(W / 330); C = Face((X, -a), 270, W, H, z0=-30, holes=[(W * .5 - 60, W * .5 + 60, 0, 230), *grid(spread(60, W - 60, n), zs, 100, 165)]); back = tuple(.85 * c for c in tint) if wall == 'Bricks' else (.95, .74, .64)
-    T_ = [storeys(f, m, wall if f is F else 'Bricks', tint if f is F else back, lv, seed * 9 + i) for i, f in enumerate((F, A, B, C))][0]
+    T_ = [storeys(f, m, wall if f is F else 'Bricks', tint if f is F else back, lv, seed * 9 + i, up=up) for i, f in enumerate((F, A, B, C))][0]
     for f in (F, A, B, C):
         for h in f.holes:
-            if f is F and h[2] > 100 and (min(range(len(us)), key=lambda i: abs(us[i] - (h[0] + h[1]) / 2)), zs.index(h[2])) in fire: burnt(f, m, s, h, r, stone); soot(f, m, h, r, r.uniform(110, 136), T_)
+            if f is F and h[2] > 100 and (min(range(len(us)), key=lambda i: abs(us[i] - (h[0] + h[1]) / 2)), zs.index(h[2])) in fire: burnt(f, m, s, h, r, stone); soot(f, m, h, r, min(r.uniform(110, 136), H + up - 8 - h[3] - 18), T_)
             elif h[2] > 100: pane(f, m, s, h, r, trim, stone, broken=broken, boarded=boarded, rail=style != 'deco')
     F.on(m); m.box((0, 0, -30), (W, 5, 22), 'Cast', tuple(.7 * c for c in stone), 0)
     for h, (_, _, kind) in zip(sh, shops): shopfront(F, m, s, h, kind, trim, r)
@@ -40,7 +40,7 @@ def soot(F, m, h, r, up, tints):
     m.at()
 def burnt(F, m, s, h, r, stone):
     """A window the fire came out of: no glass, charred bits of its frame, a dead room behind."""
-    F.on(m); u0, u1, z0, z1 = h; c = (.03, .027, .025); m.box((u0 - 8, -2, z0 - 9), (u1 + 8, 6, z0), 'Cast', tuple(.45 * q for q in stone), 0); m.box((u0 - 8, -2, z1), (u1 + 8, 3, z1 + 18), 'Cast', tuple(.22 * q for q in stone), 0); m.add([(u0 - 1, -T, z0), (u1 + 1, -T, z0), (u1 + 1, -T, z1), (u0 - 1, -T, z1)], [[0, 1, 2, 3]], 'Plain', BLACK)
+    F.on(m); u0, u1, z0, z1 = h; c = (.03, .027, .025); m.box((u0 - 8, -2, z0 - 9), (u1 + 8, 6, z0), 'Cast', tuple(.45 * q for q in stone), 0); m.box((u0 - 8, -2, z1), (u1 + 8, 3, z1 + 18), 'Cast', tuple(.22 * q for q in stone), 0); m.add([(u0 - 1, -T, z0), (u1 + 1, -T, z0), (u1 + 1, -T, z1), (u0 - 1, -T, z1)], [[0, 1, 2, 3]], 'Wool', BLACK)
     m.box((u0, -12, z0), (u0 + 5, -5, z1), 'Pine', c, 0, along=2); m.box((u1 - 5, -12, z0 + (z1 - z0) * r.uniform(0, .5)), (u1, -5, z1), 'Pine', c, 0, along=2); m.box((u0, -12, z1 - 5), (u1, -5, z1), 'Pine', c, 0, along=0)
     if r.random() < .6: a = r.uniform(.2, .5); m.tube([(u0 + 3, -8, z0 + (z1 - z0) * a), (u1 - 4, -8, z0 + (z1 - z0) * (a - r.uniform(.1, .2)))], 2.6, 'Pine', c, 4)
     F.on(s); low(s, u0 - 6, u1 + 6, -10, 6, z0, r.uniform(6, 13), r.random() * 9, 40); s.at(); m.at()
@@ -70,6 +70,6 @@ def build():
     for k in ORDER: [place('Block_%s_%s' % (k, q), (0, at(k), 0), 0, 'block_%s' % k.lower() if q == 'Shell' else None) for q in ('Shell', 'Snow')]
 OUT = (-T, -sum(WIDTH.values()) / 2, X, sum(WIDTH.values()) / 2)
 GROUND = 0; LAMPS = []; MOON = .34; SKY = 1.5
-SHOTS = {'street': ((-900, -4300, 190), (-60, -600, 520), 66, 2.4), 'a': ((-1500, -2600, 170), (0, -2700, 720), 80, 2.2), 'c': ((-1500, -300, 170), (0, 150, 900), 84, 2.3), 'e': ((-1500, 2300, 170), (0, 2600, 700), 80, 2.2), 'backs': ((3600, -1800, 700), (900, 300, 900), 76, 2.6), 'over': ((-4600, 600, 1500), (300, 100, 800), 70, 2.2)}
+SHOTS = {'roofs': ((-1100, 2150, 160), (0, 2750, 1350), 62, 2.2), 'street': ((-900, -4300, 190), (-60, -600, 520), 66, 2.4), 'a': ((-1500, -2600, 170), (0, -2700, 720), 80, 2.2), 'c': ((-1500, -300, 170), (0, 150, 900), 84, 2.3), 'e': ((-1500, 2300, 170), (0, 2600, 700), 80, 2.2), 'backs': ((3600, -1800, 700), (900, 300, 900), 76, 2.6), 'over': ((-4600, 600, 1500), (300, 100, 800), 70, 2.2)}
 def CLEARING(x, y): return True
 run(globals())
