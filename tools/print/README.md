@@ -45,7 +45,7 @@ With everything loaded at once the textures take about 280 MB; the game loads on
 | Forest | `map_hollow` (the circle: "Hollow Pine. Stove. No sea."), `post_trail` at the trail, `sign_hollow_pine` over the cabin's door (140 x 34), `map_trails` over the workbench, `door_notches` on the door frame |
 | City | `bus_ticket_carrow` and `bus_ticket_carrow_back`, `town_carrow`, `street_alder`, `street_union`, `bus_stop`; `stone_alder` and `glass_214` at the apartment house, `board_knock`, `list_doors`, `mail_row_1` to `4` (130 x 2.4, ten boxes each); `house_rules`, `list_supper` and the tins `can_*` in the kitchen on the third floor; `list_tower` in the lobby of the far tower |
 | City, shops | for `tools/buildings/downtown.py`: A `shop_cafe`, `shop_shoes`; B `shop_news`, `shop_dentist`; C `hotel_canopy`, `hotel_upright` twice, `shop_barber`; D `shop_records`, `shop_wash`; E `shop_loans` |
-| Train | `station_ellis_yard` and the other stops on posts, `station_ellis` on the station's own boards (298 x 44); `map_line`, `list_count`, `notice_car`, `plate_cab`; `train_line`, `train_1126`, `train_614`, `train_617`, `train_622` on the paint |
+| Train | `station_ellis_yard` and the other stops on posts, `station_ellis` on the station's own boards (298 x 42); `map_line`, `list_count`, `notice_car`, `plate_cab`; `train_line`, `train_1126`, `train_614`, `train_617`, `train_622` on the paint |
 | Towns inland | `banner_fair` over the street of Coldwater (750 wide), `board_go_away` and `board_unless_cold` at the hermit's |
 | Find `chart` | `find_chart`, half unfolded, 60 x 45 cm |
 | `r_names` | `list_names`, on its clipboard, `board_names_stop` on the chain |
