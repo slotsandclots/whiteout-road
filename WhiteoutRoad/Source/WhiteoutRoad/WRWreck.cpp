@@ -2022,7 +2022,7 @@ TSharedPtr<FWRMove, ESPMode::ThreadSafe> AWRDirector::RealMove(const FString& Mo
 	FWRJ All;
 	TSharedPtr<FWRMove, ESPMode::ThreadSafe> M = MakeShared<FWRMove, ESPMode::ThreadSafe>();
 	bool bRead = false;
-	for (const TCHAR* File : { TEXT("moves.json"), TEXT("moves_scenes.json"), TEXT("moves_checkpoint.json"), TEXT("moves_avalanche.json"), TEXT("moves_iceroad.json"), TEXT("moves_hospital.json"), TEXT("moves_funeral.json") })
+	for (const TCHAR* File : { TEXT("moves.json"), TEXT("moves_scenes.json"), TEXT("moves_checkpoint.json"), TEXT("moves_avalanche.json"), TEXT("moves_iceroad.json"), TEXT("moves_hospital.json"), TEXT("moves_funeral.json"), TEXT("moves_moments.json") })
 	{
 		bRead = bRead || (FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), File), All) && All.Has(*Move) && M->Read(All[Move]));
 	}

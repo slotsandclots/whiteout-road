@@ -24,6 +24,7 @@ namespace
 		if (Pos >= N - 1) { if (!bLoop) { L = R = 0.f; return false; } Pos = FMath::Fmod(Pos, (double)N); }
 		const auto At = [&S, N, bLoop](double P)
 		{
+			if (bLoop) { P = FMath::Fmod(P, (double)N); if (P < 0.0) { P += N; } } // the far ear of a loop with a side asks for a little before the start
 			int32 i = (int32)P; const float K = (float)(P - i);
 			if (bLoop) { i %= N; } else if (i < 0 || i + 1 >= N) { return 0.f; }
 			return FMath::Lerp((float)S.Pcm[i], (float)S.Pcm[(i + 1) % N], K);
