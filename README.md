@@ -148,8 +148,9 @@ Runs end early by starvation, an empty tank, a raid, untreated wounds, or the cr
 | `GenerateVoices.bat` | Makes the voice files that are not there yet with an offline voice tool (see `tools/README.md`, `THIRD_PARTY.md`). Casting is `data/voices.json`. |
 | `FindArt.bat` | Lists the MetaHumans and Megascans assets on this machine and matches them to `data/art.json`. `FindArt.bat write` fills the empty slots. See `ART.md`. |
 
-The whole game is C++; there are no Blueprint or map assets. The world is built from the engine's basic shapes when the game starts.
-Real art (MetaHumans, Megascans) is optional and local only: it is not in this repository. See `ART.md`.
+The game itself is C++, and today it has no map or Blueprint assets: every place is put together when the game starts, from `data/scenes.json`
+and our own and Epic's models. A first real map, the camp fire, is planned in `docs/map-trial.md`.
+Most models are not in this repository, because Epic's content may not be shared here. Without them the game still runs, with simple stand-in shapes. See `ART.md`.
 
 ### Cinematics
 
