@@ -138,7 +138,8 @@ def knit(f):        # 12 cm of ribbed wool, upright ribs of stitches
     save(f, 'Knit', flat([0.95, 0.95, 0.93]) * (0.42 + 0.58 * h + 0.08 * fuzz)[..., None], 11 * h + 1.2 * fuzz, 0.7, 0.95, 0, 0.55 + 0.45 * h)
 
 def paint(f):       # 200 cm of old gloss paint on plaster: tinted by the vertex colour, bare and stained in places
-    chip = step(1.02, 1.12, noise(151, 0.13, rough=1.2) + 0.30 * noise(152, 0.02)); rim = step(0.80, 1.05, noise(151, 0.13, rough=1.2) + 0.30 * noise(152, 0.02)) - chip; run = step(0.35, 1.5, noise(153, 0.5, stretch=(8, 0.5))); hand = step(0.5, 1.5, noise(154, 0.10)); big = noise(155, 0.6)
+    flake = noise(151, 0.045, rough=1.2) + 0.30 * noise(152, 0.02) - 0.25 * step(-0.6, 0.6, noise(163, 0.5)); chip = step(1.10, 1.20, flake); rim = step(0.90, 1.13, flake) - chip;     # small flakes: a big one is known again every time the picture repeats
+    run = step(0.35, 1.5, noise(153, 0.5, stretch=(8, 0.5))); hand = step(0.5, 1.5, noise(154, 0.10)); big = noise(155, 0.6)
     cr = np.abs(noise(156, 0.4, rough=1.3)); crack = (1 - step(0.0, 0.007, cr)) * step(0.3, 0.9, noise(157, 0.4)); s = scratches(158, 70)
     c = flat([0.72, 0.71, 0.66]) * (1 + 0.06 * big + 0.02 * noise(159, 0.02))[..., None]; c = mix(c, flat([0.40, 0.31, 0.18]), run * 0.30); c = mix(c, flat([0.34, 0.31, 0.26]), hand * 0.12); c = c * (1 - 0.18 * s - 0.25 * np.clip(rim, 0, 1))[..., None]; c = mix(c, flat([0.46, 0.43, 0.37]) * (1 + 0.12 * noise(160, 0.02))[..., None], chip * 0.9); c = mix(c, flat([0.10, 0.09, 0.07]), crack * 0.7)
     save(f, 'Paint', c, -3.2 * chip + 1.2 * np.clip(rim, 0, 1) + 0.35 * noise(161, 0.05) + 1.6 * noise(162, 0.2) - 2 * crack, 0.45, np.clip(0.46 + 0.10 * run + 0.14 * hand + 0.5 * chip + 0.04 * big, 0, 1))

@@ -46,3 +46,12 @@ Names in the diner: `kitchen_door open_sign hatch_bell receiver order_pad gas_ca
 
 `hospital.py` is the corridor of the Hospital opening, `funeral.py` the church, `church_hall.py` the town meeting. `ward_signs.py` and
 `hall_signs.py` paint what is written there. `tools/scenes/make_rooms.py` writes the plain rooms of the openings anew and leaves `own` alone.
+
+## Rooms of the stops
+`stopkit.py` holds what they share, `textures_stops.py <folder>` paints more surfaces, every room has a `<room>_signs.py <folder>` for its writing. Rooms: `back_room motel farmhouse garage pharmacy gas_shop hardware cottage depot library clinic chapel wedding sawmill boatshed lodge school_gym day_room greenhouse market`, and `chairs` (twelve chairs for the street in `s_chairs`, their places are written by hand in `data/stop_sets.json`; `python export.py chairs`). `lodge.py` needs scikit-image the first time (the skin of the deer), later it reads what it kept in `<work>/cloth`.
+
+    python textures_stops.py $ROOM_WORK/tex; python motel_signs.py $ROOM_WORK/tex
+    python motel.py look cam0,cam2          the game's own cameras, with plain figures for size
+    python export_stop.py motel             models, surfaces, and the entry in data/stop_sets.json (docs/stop-sets.md)
+
+Bring them in with `import_room.py <room>`, like the others. The inside of the front wall is x 0, the room goes towards +x.
