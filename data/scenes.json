@@ -1037,7 +1037,7 @@
     {"from": [164, 259, 150], "look": [310, -113, 208], "fov": 68}
    ],
    "trees": {"seed": 2024, "count": 70, "gap": 340, "size": [0.42, 0.86], "area": [-3600, -3600, 4800, 4800], "keep": [[-900, -900, 1500, 2600]], "clear": []},
-   "dry": [[0, -230, -20, 620, 230, 262], [0, 230, -20, 310, 470, 262]],
+   "dry": [[0, -230, -20, 620, 230, 262], [0, 230, -20, 310, 470, 262], [155, -290, -20, 232, -230, 262]],
    "sound": {"wind": 0.35},
    "set": {
     "props": [
@@ -1146,6 +1146,62 @@
      {"at": [438, 150, 58], "cd": 17, "radius": 900, "color": [1, 0.5, 0.2], "haze": 0.5, "shadow": true},
      {"at": [560, -168, 118], "cd": 7, "radius": 700, "color": [1, 0.74, 0.45], "haze": 0.3, "shadow": true},
      {"at": [330, -300, 220], "cd": 9, "radius": 900, "color": [0.5, 0.65, 1], "haze": 0.2, "shadow": false},
+     {"at": [100, 1500, 640], "cd": 60, "radius": 2200, "color": [0.55, 0.68, 1], "haze": 0.3, "shadow": true}
+    ]
+   },
+   "own": {
+    "ready": "/Game/Own/Back_room/Ready",
+    "props": [
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Floor", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Shell", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Outside", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_FlatRoof", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Window", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Glass", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Frost", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Curtain", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Closet", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Patch", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Tin", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Shelves", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Walls", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Draught", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Broom", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Blown", "at": [0.0, 0.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Bed", "at": [0.0, 0.0, 0.0]},
+     {"id": "closet_door", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_ClosetDoor", "at": [225.0, -228.6, 1.5], "rot": [0, 55, 0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_CoatE", "at": [174.0, -264.0, 168.0], "rot": [0, 184, 0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_CoatA", "at": [189.0, -259.0, 167.0], "rot": [0, 174, 0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_CoatD", "at": [204.0, -264.0, 168.0], "rot": [0, 183, 0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_CoatC", "at": [216.0, -259.0, 168.0], "rot": [0, 176, 0]},
+     {"id": "stove", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Stove", "at": [505.0, 150.0, 0.0]},
+     {"id": "wood_box", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_WoodBox", "at": [560.0, 60.0, 0.0]},
+     {"id": "table", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Table", "at": [560.0, -140.0, 0.0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_OnTable", "at": [560.0, -140.0, 0.0]},
+     {"id": "lantern", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Lantern", "at": [572.0, -170.0, 76.6], "rot": [0, 25, 0]},
+     {"id": "lamp_dead", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_LampDead", "at": [452.0, -132.0, 207.4]},
+     {"id": "cupboard", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Cupboard", "at": [466.0, -229.6, 0.0]},
+     {"id": "cupboard_left", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_CupboardDoor2", "at": [424.4, -199.2, 0.0], "rot": [0, -90, 0]},
+     {"id": "cupboard_right", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_CupboardDoor", "at": [507.6, -199.2, 0.0], "rot": [0, 64, 0]},
+     {"id": "bed1", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_BedA", "at": [372.0, 58.0, 0.1], "rot": [0, 12, 0]},
+     {"id": "bed2", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_BedB", "at": [392.0, 196.0, 0.1], "rot": [0, -8, 0]},
+     {"id": "bed3", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_BedC", "at": [330.0, 128.0, 0.1], "rot": [0, 4, 0]},
+     {"id": "odd_chair", "shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Chair", "at": [578.0, 200.0, 0.0], "rot": [0, 48, 0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_SmallBoots", "at": [22.0, -44.0, 0.1], "rot": [0, 172, 0]},
+     {"shape": "model", "mesh": "/Game/Own/Back_room/SM_Back_Stand", "at": [162.0, 450.0, 0.0]}
+    ],
+    "lights": [
+     {"at": [444, 126, 50], "cd": 14, "radius": 900, "color": [1, 0.46, 0.17], "haze": 0.5, "shadow": true, "flicker": 0.3},
+     {"at": [560, -166, 112], "cd": 12, "radius": 760, "color": [1, 0.72, 0.42], "haze": 0.35, "shadow": true, "flicker": 0.1},
+     {"at": [330, -300, 220], "cd": 9, "radius": 900, "color": [0.45, 0.6, 1], "haze": 0.2, "shadow": false},
+     {"at": [330, 30, 200], "cd": 5, "radius": 430, "color": [1, 0.76, 0.52], "haze": 0.1, "shadow": false},
+     {"at": [170, -30, 186], "cd": 5.5, "radius": 400, "color": [1, 0.76, 0.54], "haze": 0.1, "shadow": false},
+     {"at": [-70, -118, 170], "cd": 8, "radius": 520, "color": [0.45, 0.6, 1], "haze": 0.3, "shadow": false},
+     {"at": [160, 400, 190], "cd": 4, "radius": 300, "color": [0.6, 0.68, 1], "haze": 0.1, "shadow": false},
+     {"at": [560, 20, 205], "cd": 3, "radius": 300, "color": [1, 0.72, 0.42], "haze": 0.1, "shadow": false},
+     {"at": [215, 180, 196], "cd": 4, "radius": 320, "color": [1, 0.72, 0.46], "haze": 0.1, "shadow": false},
+     {"at": [430, -110, 206], "cd": 3, "radius": 300, "color": [1, 0.72, 0.42], "haze": 0.1, "shadow": false},
+     {"at": [182, -226, 150], "cd": 1.2, "radius": 110, "color": [1, 0.78, 0.56], "haze": 0.1, "shadow": false},
      {"at": [100, 1500, 640], "cd": 60, "radius": 2200, "color": [0.55, 0.68, 1], "haze": 0.3, "shadow": true}
     ]
    }

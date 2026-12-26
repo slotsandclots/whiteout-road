@@ -54,3 +54,6 @@ The sound goes by the event, and otherwise by the place in `like`. In the code `
 `look.py` finds FBX files in the folders of `STOPSETS_FBX` (separated by `:`), and the work files of `tools/vehicles` and `tools/landscape` (`LANDSCAPE` = the folder of its scripts). What it does not find is a red box of one metre.
 
 After a change, copy both files to `WhiteoutRoad/Content/Data`.
+
+## Rooms
+Entries called `room_<name>` are written by `tools/rooms/export_stop.py <name>` from the room's own file (`tools/rooms/<name>.py`): change it there, not here. `back_room` is the exception: its models stand beside the boxes in `data/scenes.json` as `own`, so that everything that plays there gets them. `gas_shop` is modelled, but no event plays in it yet: s_cashier and s_machines are acted with a shop of their own.
