@@ -18,9 +18,6 @@
       "@you I couldn't let you go over with the bus.",
       "@walt So you're leaving me here instead."
     ],
-    "recalls": [
-      "@walt Being cold, and somebody shouting. I've had worse first nights. I've had some I don't remember at all."
-    ],
     "needsFreed": true,
     "refuses": [],
     "ledgerLeft": "Left at the bus.",
@@ -122,14 +119,9 @@
       "@mara Then say it. Say you're leaving me here.",
       "@you I'm leaving you here."
     ],
-    "recalls": [
-      "@mara Hands. Somebody had hold of me, and their hands were warm.",
-      "@you Mine?",
-      "@mara I don't know. I'd like to think so."
-    ],
     "needsFreed": false,
     "refuses": [],
-    "ledgerLeft": "Left at the bus. With a splint on her own arm.",
+    "ledgerLeft": "Left at the bus. She was still checking on the others.",
     "secret": {
       "find": [
         "@you There's a form folded up in this glove. It's a child's name, and a dose. Nobody's signed it."
@@ -222,11 +214,6 @@
     "refused": [
       "@dale You'll be lost by tomorrow. Then you'll wish you'd taken me.",
       "@you Maybe."
-    ],
-    "recalls": [
-      "@dale Looking for people. I looked everywhere.",
-      "@you Did you find anybody?",
-      "@dale I found you."
     ],
     "needsFreed": false,
     "refuses": [
@@ -332,12 +319,9 @@
       "@other She won't last the night out there.",
       "@us I know."
     ],
-    "recalls": [
-      "@irene Wanting to put something hot on. That's all I ever want. And then there you were, hon."
-    ],
     "needsFreed": false,
     "refuses": [],
-    "ledgerLeft": "Left at the bus. She gave you her tins.",
+    "ledgerLeft": "Left at the bus. She told you to drive carefully.",
     "secret": {
       "find": [
         "@you There's crackers in this napkin. They've been counted out. And that handkerchief's got blood on it."
@@ -359,7 +343,7 @@
       ]
     },
     "stayed": [
-      "@irene I know how many we are. I can count. That plate's for somebody who's late."
+      "@irene That plate's for somebody who's late. Leave it where it is. I'll warm it up when they come in."
     ],
     "epilogues": [
       {
@@ -433,11 +417,6 @@
       "@other He's fifteen. You can't do this.",
       "@us Shut the door.",
       "@alone I'm sorry."
-    ],
-    "recalls": [
-      "@toby I was really hungry. And then I wasn't.",
-      "@you You're always hungry.",
-      "@toby Yeah. I am now, as well."
     ],
     "needsFreed": false,
     "refuses": [],
@@ -545,11 +524,6 @@
       "@vivian Everybody wants something. Tell me what you want.",
       "@you There's no room.",
       "@vivian Then you'd better hope I don't get to that harbor first."
-    ],
-    "recalls": [
-      "@vivian Do you want what I remember, or what I said?",
-      "@you What you remember.",
-      "@vivian Somebody asking my name. I took rather a long time about it."
     ],
     "needsFreed": false,
     "refuses": [],

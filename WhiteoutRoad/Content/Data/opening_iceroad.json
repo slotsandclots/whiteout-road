@@ -55,11 +55,6 @@
       "ask": [
         "@joss You already picked me up once tonight. It'd be weird to stop now."
       ],
-      "recalls": [
-        "@joss The water. Then the ice, and you've got hold of me. There's a bit missing in the middle.",
-        "@you What bit?",
-        "@joss If I knew that, it wouldn't be missing."
-      ],
       "needsFreed": false,
       "refuses": [],
       "boardFx": [
@@ -113,7 +108,19 @@
             "@joss This is the line for people with family, isn't it? No, you go ahead of me. I don't mind. I'll go to the back."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Say \"Tell me a true one.\"",
+        "tell": [
+          "@you Is any of it true, what you tell people?",
+          "@joss Some of it. Nobody ever asks which. If somebody said, \"Tell me a true one,\" I think I'd have to."
+        ],
+        "back": [
+          "@joss What?",
+          "@you A story. Tell me a true one.",
+          "@joss I'm standing in the snow, and I don't know how I got here, and I'm really scared. That's a true one."
+        ]
+      }
     },
     {
       "id": "tove",
@@ -128,9 +135,6 @@
       ],
       "ask": [
         "@tove I've dragged forty trucks off that lake. Drive like you did tonight, and I'll be dragging this one. That tire's soft."
-      ],
-      "recalls": [
-        "@tove Swearing. I could hear somebody swearing. It took me a while to work out it was me."
       ],
       "needsFreed": true,
       "refuses": [],
@@ -180,7 +184,19 @@
             "@tove Open water. At least that's honest. It never told anybody it was a road."
           ]
         }
-      ]
+      ],
+      "matters": {
+        "label": "Yell \"Get back here, you stubborn old goat!\"",
+        "tell": [
+          "@you Does anybody ever say anything nice to you, Tove?",
+          "@tove Nice is for strangers. If my crew swore at me, it meant they'd seen I was there. Six winters they swore at me. Best people I ever knew."
+        ],
+        "back": [
+          "@tove Who are you calling old?",
+          "@you You! Get in the damn car!",
+          "@tove All right, all right! There's no need to... Why haven't I got any boots on?"
+        ]
+      }
     },
     {
       "id": "dale",
