@@ -31,6 +31,7 @@ epilogues, five ways to fail, and one bad arrival.
 - `wreck_people.json`: which body, clothes and hair each person has in the realistic wreck scene.
 - `scenes.json`, `crew_people.json`: the realistic night camp, roadside stop and drive, and the people met later. See `docs/scenes.md`.
 - `stop_sets.json`, `own_buildings.json`: places that belong to one event, such as the train or the ferry. See `docs/stop-sets.md`.
+- `supplies.json`: what the car carries, shown on it: tins, bottles and cans that thin out as the stock runs down. See `docs/supplies.md`.
 - `unlocks.json`: which opening is there from the start, what unlocks the others, their line on the start screen, how each result is worded in the run history.
 - `ending.json`: arrival text, ledger, the player's closing lines, the bad arrival, and the fail endings.
 
