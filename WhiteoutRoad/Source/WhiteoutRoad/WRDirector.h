@@ -507,6 +507,8 @@ private:
 	/** How one of those scenes is lit, and where people sit down in it. */
 	struct FSceneLook
 	{
+		/** How much of the daylight gets here while it is day outside. */
+		float Day = 1.f;
 		float Moon = 0.13f, Exposure = 0.9f, FillIntensity = 1.7f, Lamps = 1.f, Cabin = 1.f, ScrollSpeed = 0.f, ScrollSpan = 0.f, ScrollBack = 0.42f;
 		FRotator Fill = FRotator(-26, 78, 0);
 		/** The colour of the air, and where the moon (or the first daylight) comes from. */
@@ -1014,6 +1016,13 @@ private:
 	void SoftenLight(ULightComponent* L) const;
 	void TickSoftLights(float Dt);
 	void TickPicture(float Dt, bool bRoom, const FLinearColor& Air);
+	/** Daylight (WRRender.cpp): how much of it there should be now, 0 at night to 1 at noon, and how much there is. */
+	float DayWanted() const;
+	void TickDay(float Dt);
+	float DayNow = 0.f, DuskLeft = 1.f;
+	int32 DuskDay = -1;
+	FString DayStage;
+	FLinearColor MoonTintNow = FLinearColor(0.55f, 0.68f, 1.f);
 	void NoteCut(const FVector& Pos, const FRotator& Rot, float FOV);
 	void TickSurfaces();
 	void SetFinish(UStaticMeshComponent* C, const FString& Finish);

@@ -1,0 +1,33 @@
+# Morning, road and stop by day, and the camp to see that the night is still the night. About 2 minutes, 12 pictures.
+# -WRScript=tools/render/day.txt -WRSave=<temp file>. "a" is the light as it was, "b" the new one.
+1 console t.MaxFPS 30
+3 opening wreck now
+5 weather storm
+6 go morning
+14 shot day_01b_morning
+14.5 tune look.day 0 1
+22 shot day_01a_morning
+22.5 undo look.day
+23 go road
+32 shot day_02b_road
+32.5 tune look.day 0 1
+41 shot day_02a_road
+41.5 undo look.day
+42 weather clear
+52 shot day_03b_road_clear
+53 weather whiteout
+63 shot day_04b_road_whiteout
+64 event s_pumps
+76 shot day_05b_stop
+76.5 tune look.day 0 1
+84 shot day_05a_stop
+84.5 undo look.day
+85 event s_pharmacy
+97 shot day_06b_room
+97.5 state
+98 go night
+107 shot day_07b_camp
+107.5 tune look.day 0 1
+110 shot day_07a_camp
+110.5 undo look.day
+112 quit

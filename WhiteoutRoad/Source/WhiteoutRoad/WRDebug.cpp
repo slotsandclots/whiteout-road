@@ -178,7 +178,7 @@ void AWRDirector::TuneLight()
 	if (Moon)
 	{
 		if (MoonKept >= 0.f && MoonKept == HeldMoon.Applied) { MoonKept = HeldMoon.Base; } // what the low-poly look goes back to is its own moonlight, not the changed one
-		Moon->SetIntensity(Held(Moon->Intensity, HeldMoon, Tune(TEXT("look.moon"), 1.f) * MoonLeft(), 0.f));
+		Moon->SetIntensity(Held(Moon->Intensity, HeldMoon, Tune(TEXT("look.moon"), 1.f) * MoonLeft(), DayNow)); // by day the light of the sky comes from there as well
 	}
 	const float Faces = Tune(TEXT("look.fill"), 1.f) * FlatLeft();
 	if (SceneFill) { SceneFill->SetIntensity(Held(SceneFill->Intensity, HeldFill, Faces, 0.f)); }

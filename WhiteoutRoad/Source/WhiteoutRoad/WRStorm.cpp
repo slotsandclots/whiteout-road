@@ -624,7 +624,7 @@ bool AWRDirector::TickStorm(float Dt, bool bRoom, const FLinearColor& Air)
 	Every(TEXT("Shutter"), Shutter);
 	Every(TEXT("Fall"), StormFall); Every(TEXT("T"), Clock1); Every(TEXT("Pixel"), Pixel); Every(TEXT("Gust"), Gust * Gusts);
 	// what little light there is everywhere at night; the lamps do the rest
-	const FLinearColor Dim = Air * 3.6f;
+	const FLinearColor Dim = Air * FMath::Lerp(3.6f, 1.6f, DayNow); // by day a flake is hardly paler than the sky behind it
 	for (int32 i = 0; i < UE_ARRAY_COUNT(StLayers); ++i)
 	{
 		const FStLayer& L = StLayers[i];

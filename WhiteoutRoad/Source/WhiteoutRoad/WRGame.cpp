@@ -2256,6 +2256,11 @@ void UWRGame::Travel(const FWRJ* N, int32 Shown, int32 Took)
 	Go();
 }
 
+bool UWRGame::IsLastLeg() const
+{
+	return Day > D->Config[TEXT("days")].I() || Node == D->Map[TEXT("goal")].S();
+}
+
 void UWRGame::FinalLeg(const TArray<FString>& Report)
 {
 	Phase = TEXT("road");

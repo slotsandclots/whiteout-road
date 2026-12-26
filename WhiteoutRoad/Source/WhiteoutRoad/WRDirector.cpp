@@ -1348,7 +1348,8 @@ void AWRDirector::UpdateSnow(float Dt)
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * FMath::Lerp(3.f * Tune(TEXT("look.storm"), 1.f) * (1.f + 0.9f * Calm), 1.f, LensIn) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
 	// driven snow catches what light there is: outside it stands paler than the night, so that the ground runs out into it instead of ending at an edge. A scene with a haze of its own keeps it
 	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f)); }
-	const FLinearColor Outside = (bWalking ? WalkHaze * Tune(TEXT("look.haze"), 1.f) : AirHaze * (bOwnHaze ? 0.36f : 0.4f) * Tune(TEXT("look.haze"), 1.f)) * (1.f - 0.3f * Calm); // less than the 2.2 above: now the near air shines too
+	FLinearColor Outside = (bWalking ? WalkHaze * Tune(TEXT("look.haze"), 1.f) : AirHaze * (bOwnHaze ? 0.36f : 0.4f) * Tune(TEXT("look.haze"), 1.f)) * (1.f - 0.3f * Calm); // less than the 2.2 above: now the near air shines too
+	Outside = FMath::Lerp(Outside, FLinearColor(0.11f, 0.125f, 0.16f) * (Tune(TEXT("look.haze"), 1.f) * (1.f - 0.3f * Calm)), DayNow);
 	const bool bNewStorm = TickStorm(Dt, bRoom, Outside);
 	TickPicture(Dt, bRoom, Outside);
 	// that colour only counts beyond the reach of the volumetric fog, 90 m. Nearer than that the air has to be told to shine
@@ -1436,6 +1437,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	if (!bWalking) { TickFigures(Dt); } // on a walk TickWalk moves whoever came along
 	TickHolds();
 	TickCabin(Dt);
+	TickDay(Dt);
 	UpdateSnow(Dt);
 
 	const float Fires = Tune(TEXT("look.fire"), 1.f);

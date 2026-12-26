@@ -246,6 +246,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	FSceneLook& Look = SceneLooks.Add(Stage, FSceneLook());
 	Look.Moon = ScNum(J, TEXT("moon"), 0.13f);
 	Look.Exposure = ScNum(J, TEXT("exposure"), 0.9f);
+	Look.Day = ScNum(J, TEXT("day"), J.Has(TEXT("dry")) ? 0.6f : 1.f); // into a room it comes only through the windows
 	if (J.Has(TEXT("haze"))) { Look.Haze = FLinearColor(J[TEXT("haze")][0].N(), J[TEXT("haze")][1].N(), J[TEXT("haze")][2].N()); }
 	if (J.Has(TEXT("moontint"))) { Look.MoonTint = FLinearColor(J[TEXT("moontint")][0].N(), J[TEXT("moontint")][1].N(), J[TEXT("moontint")][2].N()); }
 	if (J.Has(TEXT("moonfrom"))) { Look.MoonFrom = FRotator(J[TEXT("moonfrom")][0].N(), J[TEXT("moonfrom")][1].N(), 0); }
@@ -870,6 +871,7 @@ void AWRDirector::ShowRealScene(bool bReal)
 	if (bHere && IsParked()) { Look.Lamps *= Game->GetPhase() == TEXT("night") ? 0.f : 0.5f; Look.Cabin *= 0.6f; }
 	// asleep in the car with the engine off: only what is left of a torch. The heater keeps the dashboard lit
 	if (bHere && Game && Stages[CurStage].bSeated && Game->GetPhase() == TEXT("night") && Game->GetCamp() == TEXT("car")) { Look.Cabin *= 0.4f; }
+	Look.Cabin *= 1.f - 0.3f * DayWanted(); // the lamp in the car does less by day
 	if (SceneFill)
 	{
 		SceneFill->SetHiddenInGame(!bHere);

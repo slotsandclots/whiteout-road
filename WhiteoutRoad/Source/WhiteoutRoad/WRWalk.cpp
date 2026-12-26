@@ -641,6 +641,8 @@ void AWRDirector::BeginWalk()
 
 void AWRDirector::CloseSite()
 {
+	// it has got later while they were searching: the rest of the day is no lighter than the end of the walk
+	if (bWalking && !IsVigil() && Game) { DuskDay = Game->GetDay(); DuskLeft = FMath::Clamp(WalkTimeLeft / WalkTimeTotal, 0.25f, 1.f); }
 	bWalking = false;
 	Watcher.Reset(); WatcherBody.Reset(); WatchSpots.Reset();
 	// the parts of a vehicle or a person hang under their group and go with it

@@ -58,6 +58,21 @@ The log says "no bounced light" if it is missing. If the test is good, the line 
 3. Speed: compare the GPU milliseconds in the 13 pictures, not frames per second; the game is capped.
 4. `audit` in a script lists every material in use without a normal or without roughness.
 
+## Day and night
+
+Until Dec 26 every place had one light, that of the night, so mornings and drives in the realistic look were as dark as a camp. Now `DayWanted` (WRRender.cpp) says how much daylight there is. It works with the old picture and the new one.
+
+| When | Daylight |
+| --- | --- |
+| Opening, night, last leg, everything at the goal, endings, dawn | 0, the picture as it was |
+| Morning | 0.55 |
+| Road | 1 |
+| Stop | 0.7; after a search on foot no lighter than the light left at its end, for the rest of that day |
+
+It is times `day` of the place in `scenes.json` (0.6 where there are rooms). A search on foot has its own daylight (`SetDaylight`). Daylight is added to the light of the night: the moon becomes the bright side of the clouds, the air turns grey, and the sky lights the shadows (`overcast_day.hdr`). Lamps and exposure stay. The night has air of 0.02 and a moon of 0.13; the day has 0.16 and about 1.1, so both grow alike.
+
+Knobs on the page Light: `look.day` (0 is night all the time) and `look.daysky`. Pictures of old and new: `tools/render/day.txt`. **Not seen in Unreal yet**: the numbers come from the measured colours of night pictures.
+
 ## The standard for new models
 
 - Colour, normal and roughness for every surface. A constant roughness is allowed on nothing larger than a hand.
