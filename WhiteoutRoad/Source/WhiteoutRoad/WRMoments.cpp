@@ -395,14 +395,14 @@ namespace
 			// nobody turns faster than their feet can follow, or walks on sideways once they look elsewhere: that turn waits until they are nearly there
 			for (int32 i = A + 1; i < B; ++i)
 			{
-				const float Was = W.Yaw[i - 1], Most = (Runs[i] ? 330.f : 160.f) / MoStepRate;
+				const float YawWas = W.Yaw[i - 1], Most = (Runs[i] ? 330.f : 160.f) / MoStepRate;
 				float To = W.Yaw[i];
 				if (W.Speed[i] > 30.f)
 				{
 					const float Way = MoYaw(W.Pos[i - 1], W.Pos[i]), Off = FRotator::NormalizeAxis(To - Way);
-					if (FMath::Abs(FRotator::NormalizeAxis(Was - Way)) < 40.f && FMath::Abs(Off) > 35.f) { To -= Off - FMath::Clamp(Off, -35.f, 35.f); }
+					if (FMath::Abs(FRotator::NormalizeAxis(YawWas - Way)) < 40.f && FMath::Abs(Off) > 35.f) { To -= Off - FMath::Clamp(Off, -35.f, 35.f); }
 				}
-				W.Yaw[i] = Was + FMath::Clamp(To - Was, -Most, Most);
+				W.Yaw[i] = YawWas + FMath::Clamp(To - YawWas, -Most, Most);
 			}
 			MoEven(W.Yaw, A, B, 4); MoEven(W.Yaw, A, B, 3); // a turn starts and ends softly, also where one runs into the next
 			FMoStretch& S = W.Stretches.AddDefaulted_GetRef();
