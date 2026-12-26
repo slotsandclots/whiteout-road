@@ -44,6 +44,8 @@ def build():
     [m.box((-T, k * 215 - 7, H + rise * .5 + 2), (X, k * 215 + 7, H + rise * .5 + 14), 'Pine', BEAM, 0, along=0) for k in (-1, 1)]
     for x in (560, 1640): m.at((x, 0, H - 30)); m.tube([(0, 0, 0), (0, 0, -70)], .8, 'Rust', IRON, 5); m.lathe([[4, -66], [34, -84], [35, -88], [5, -70]], 'Rust', (.05, .10, .08), 20, cap=False); lt.at((x, 0, H - 118)); lt.lathe([[.1, -9], [7, -5], [8, 2], [4, 12], [3, 20]], 'BulbWarm', (1, 1, 1), 12)
     m.at(); lt.at(); B.on(m); m.box((1220, -T - 72, FL + 82), (1520, -T - 8, FL + 90), 'Pine', (.42, .35, .27), 1.5, along=0); [m.box((q, -T - 68, FL), (q + 9, -T - 12, FL + 82), 'Pine', BEAM, 1, along=2) for q in (1228, 1502)]; m.box((1220, -T - 6, FL + 120), (1520, -T - 2, FL + 230), 'Pine', (.40, .34, .27), .6); [m.tube([(1240 + 27 * i, -T - 8, FL + 214), (1240 + 27 * i, -T - 8, FL + 214 - 28 - 9 * (i % 4))], 1.7, 'Steel', (.3, .29, .28), 6) for i in range(10)]; m.at()      # bench and tools
+    for x in (1100, 2010):      # smoke jacks from the days of steam: a bell over the track, a flue out through the roof beside the vent
+        m.at((x, 0, 0)); m.lathe([[62, FL + 484], [58, FL + 500], [32, FL + 560], [30, H + rise - 60]], 'Rust', (.13, .10, .09), 20, cap=False); m.at()
     # roof: planks below, snow above, a long smoke vent on the ridge
     Q = gableroof(m, -T, X, W0, W1, H + 4, PITCH, 'x', over=50, rake=44, mat='Shingle', tint=(.72, .70, .68), trim=TRIM); top = H + rise
     m.add([(396, -72, top - 42), (2104, -72, top - 42), (2104, 72, top - 42), (396, 72, top - 42)], [[0, 1, 2, 3]], 'Plain', DARK)

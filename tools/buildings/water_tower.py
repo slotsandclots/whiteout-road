@@ -9,7 +9,9 @@ def build():
     m, s, sp, ch = (Model('WaterTower_' + k) for k in ('Shell', 'Snow', 'Spout', 'Chains')); r = random.Random(4); c = 118
     P = [(-c, -c), (c, -c), (c, c), (-c, c)]
     for x, y in P: m.box((x - 38, y - 38, -30), (x + 38, y + 38, 26), 'Cast', (.8, .77, .72), 3); m.box((x - 15, y - 15, 26), (x + 15, y + 15, LEG - 26), 'Pine', tone(WOOD, r), 2, 1, along=2); m.box((x - 18, y - 18, 24), (x + 18, y + 18, 44), 'Rust', IR, 1)
-    m.box((-13, -13, 0), (13, 13, LEG - 26), 'Pine', WOOD, 2, 1, along=2)      # the boxed pipe in the middle
+    for a, b in (((-46, -47), (46, -44)), ((-46, 44), (46, 47)), ((-47, -46), (-44, 46)), ((44, -46), (47, 46))):      # the frost box: boards round the pipe, so that it does not freeze
+        q = 0 if b[0] - a[0] > 20 else 1; [m.box([a[0] + i * 11.5, a[1], -20] if q == 0 else [a[0], a[1] + i * 11.5, -20], [a[0] + i * 11.5 + 11, b[1], LEG - 26] if q == 0 else [b[0], a[1] + i * 11.5 + 11, LEG - 26], 'Pine', tone(WOOD, r, .16), .5, 1, along=2) for i in range(8)]
+    [m.box((-50, -50, z), (50, 50, z + 9), 'Pine', tone(WOOD, r), 1, 1) for z in (60, 200, 340)]
     for (x, y), (p, q) in zip(P, P[1:] + P[:1]):
         for a, b in ((40, 235), (245, LEG - 34)): m.tube([(x, y, a), (p, q, b)], 3, 'Rust', IR, 6); m.tube([(p, q, a), (x, y, b)], 3, 'Rust', IR, 6)
         k = Vector((p - x, q - y, 0)).normalized() * 14; m.tube([(x - k.x, y - k.y, 240), (p + k.x, q + k.y, 240)], 11, 'Pine', WOOD, 4)
@@ -34,7 +36,7 @@ def build():
     for i in range(9):
         t = r.uniform(0, 6.28); w, l = r.uniform(8, 22), r.uniform(70, 270); s.at((R * math.cos(t), R * math.sin(t), z0 + l + 1), (0, 0, math.degrees(t))); s.tube([(1, 0, 0), (3, 0, -l * .3), (4, 0, -l * .7), (4, 0, -l)], [w * .2, w * .55, w * .7, w], 'Ice', (1, 1, 1), 7)
     s.at(); [icicles(s, ((R + 8) * math.cos(a), (R + 8) * math.sin(a), LEG - 2), ((R + 8) * math.cos(a + .5), (R + 8) * math.sin(a + .5), LEG - 2), i, longest=120, gap=.3) for i, a in enumerate(np.arange(0, 6.2, .52))]
-    s.at((42, 30, 0)); s.lathe([[62, -10], [44, 14], [26, 50], [17, 130], [13, 260], [18, 380], [30, LEG - 30], [44, LEG]], 'Ice', (1, 1, 1), 14, cap=False); s.at((-60, -40, 0)); s.lathe([[40, -10], [24, 20], [10, 70], [3, 120], [.1, 140]], 'Ice', (1, 1, 1), 10, cap=False)
+    s.at((66, 52, 0)); s.lathe([[62, -10], [44, 14], [26, 50], [17, 130], [13, 260], [18, 380], [30, LEG - 30], [44, LEG]], 'Ice', (1, 1, 1), 14, cap=False); s.at((-70, -40, 0)); s.lathe([[40, -10], [24, 20], [10, 70], [3, 120], [.1, 140]], 'Ice', (1, 1, 1), 10, cap=False)
     s.at(); drifts(s, (-140, -140, 140, 140), 34, 170, 8, z=4, step=18, lee=(1, 0)); snowsheet(s, lambda a, b: (-160 + 320 * a, -160 + 320 * b, 27 + 7 * n3(a * 4, b * 4, 6)), 12, 12); s.at(); [place('WaterTower_' + n) for n in ('Shell', 'Snow')]; place('WaterTower_Spout', A, 0, 'spout'); place('WaterTower_Chains', A, 0, 'spout_chains')
 GROUND = 0
 LAMPS = []; MOON = .34; SKY = 1.4; SIGHT = 60

@@ -2,6 +2,7 @@
 Block_A brick, 4 floors, 1400 wide | Block_B pale stone, 3 floors, 1200 | Block_C hotel, 6 floors, 1900 | Block_D offices of the 1930s, 5 floors, 1500 | Block_E yellow brick, burnt out, 4 floors, 1300. All 1400 deep.
 python downtown.py look street,a,c,e,backs [full]"""
 from city import *
+from pharmacy_front import awning
 NAME = 'downtown'
 GLOWS = {}
 L = 1400; X = L - T; WIDTH = {'A': 1400, 'B': 1200, 'C': 1900, 'D': 1500, 'E': 1300}; ORDER = 'ABCDE'; SIGHT = 110
@@ -10,7 +11,7 @@ def block(k, floors, wall, tint, stone, trim, shops, bays, ww, wh, side=2, H0=43
     """shops: [(from, to, kind)] in the front's u; door: (u, width) of the way to the upper floors."""
     W = WIDTH[k]; a = -W / 2; H = H0 + HF * (floors - 1); m, s = Model('Block_%s_Shell' % k), Model('Block_%s_Snow' % k); r = random.Random(seed); zs = [H0 + HF * i + 95 for i in range(floors - 1)]; lv = [H0 + HF * i for i in range(floors - 1)]; us = [W * b for b in bays]; sh = [(p, q, 0, 330) for p, q, _ in shops]; dr = [(door[0] - door[1] / 2, door[0] + door[1] / 2, 0, 270)] if door else []
     F = Face((-T, a), 90, W, H, z0=-30, holes=[*sh, *dr, *grid(us, zs, ww, wh)]); A = Face((X, a), 180, L, H, z0=-30, holes=grid(spread(150, L - 150, side), zs[1:], 95, 160) if side else []); B = Face((-T, -a), 0, L, H, z0=-30, holes=grid(spread(150, L - 150, side), zs[1:], 95, 160) if side else []); n = int(W / 330); C = Face((X, -a), 270, W, H, z0=-30, holes=[(W * .5 - 60, W * .5 + 60, 0, 230), *grid(spread(60, W - 60, n), zs, 100, 165)]); back = tuple(.85 * c for c in tint) if wall == 'Bricks' else (.95, .74, .64)
-    T_ = [storeys(f, m, wall if f is F else 'Bricks', tint if f is F else back, lv, seed * 9 + i, up=up) for i, f in enumerate((F, A, B, C))][0]
+    T_ = [aged(f, m, storeys(f, m, wall if f is F else 'Bricks', tint if f is F else back, lv, seed * 9 + i, up=up), i + seed * 5, wall if f is F else 'Bricks', H - 30 if f is F else H + up - 1) for i, f in enumerate((F, A, B, C))][0]
     for f in (F, A, B, C):
         for h in f.holes:
             if f is F and h[2] > 100 and (min(range(len(us)), key=lambda i: abs(us[i] - (h[0] + h[1]) / 2)), zs.index(h[2])) in fire: burnt(f, m, s, h, r, stone); soot(f, m, h, r, min(r.uniform(110, 136), H + up - 8 - h[3] - 18), T_)
@@ -27,6 +28,7 @@ def block(k, floors, wall, tint, stone, trim, shops, bays, ww, wh, side=2, H0=43
     d = C.holes[0]; C.on(m); m.box((d[0], -9, 0), (d[1], -4, 228), 'Rust', (.2, .22, .22), .5, 1); m.tube([(W * .5 + 130, 8, 0), (W * .5 + 130, 8, H)], 6, 'Rust', (.26, .24, .22), 7); m.at(); s.at()
     roof(m, s, -T, X, a, -a, H, up, wall if wall == 'Bricks' else 'Bricks', back, stone, seed); m.at(); s.at(); drifts(s, (-T, a, X, -a), 44, 130, seed + 5, floor=-6, step=30); s.at()
     return m, s, F, A, B, C, H, W, r, us, zs, lv
+def aged(F, m, tints, seed, mat, top): age(F, m, tints, random.Random(seed), mat, top=top); return tints
 def soot(F, m, h, r, up, tints):
     """Smoke marks over a burnt window: a fine net just in front of the bricks with their own picture, its corner colours going from black to the wall's."""
     F.on(m); u0, u1, z0, z1 = h; nu, nv = 10, 10; z = z1 + 18; lean = r.uniform(-14, 14); wall = lambda q: [t for a, b, t in tints if a <= q + .1][-1]
@@ -46,7 +48,7 @@ def burnt(F, m, s, h, r, stone):
     F.on(s); low(s, u0 - 6, u1 + 6, -10, 6, z0, r.uniform(6, 13), r.random() * 9, 40); s.at(); m.at()
 def build():
     S, P = (1.5, 1.4, 1.2), (.85, .80, .70)
-    m, s, F, A, B, C, H, W, r, us, zs, lv = block('A', 4, 'Bricks', (1.15, .74, .60), S, (.10, .17, .14), [(40, 620, 'glass'), (780, 1360, 'boards')], [.09, .24, .40, .60, .76, .91], 108, 175, seed=2, door=(700, 120)); cornice(m, s, -W / 2, W / 2, H - 10, S, out=50, tall=74); escape(C, m, s, 160, [430 + 340 * i + 70 for i in range(3)], top=H)
+    m, s, F, A, B, C, H, W, r, us, zs, lv = block('A', 4, 'Bricks', (1.15, .74, .60), S, (.10, .17, .14), [(40, 620, 'glass'), (780, 1360, 'boards')], [.09, .24, .40, .60, .76, .91], 108, 175, seed=2, door=(700, 120)); cornice(m, s, -W / 2, W / 2, H - 10, S, out=50, tall=74); escape(C, m, s, 160, [430 + 340 * i + 70 for i in range(3)], top=H); awning(m, s, -W / 2 + 44, -W / 2 + 616, 326, 105, 52, (.12, .24, .17), 5, torn=(6, 7, 13)); m.at(); s.at()
     F.on(m); [m.box((u - 74, 0, zs[-1] + 175), (u + 74, 7, zs[-1] + 200), 'Cast', S, 1, 1) for u in us]; m.box((0, 0, lv[2] - 12), (W, 8, lv[2] + 6), 'Cast', S, 1, 1); m.at()
     # B: a stone house with tall pilasters
     m, s, F, A, B, C, H, W, r, us, zs, lv = block('B', 3, 'Cast', (1.35, 1.27, 1.1), (1.7, 1.6, 1.38), (.16, .13, .10), [(70, 440, 'glass'), (760, 1130, 'broken')], [.15, .383, .617, .85], 130, 210, seed=3, door=(600, 170), H0=430, HF=350, style='stone')

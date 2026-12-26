@@ -12,6 +12,20 @@ def storeys(F, m, mat, tint, levels, seed=1, d=0, up=0):
     if up: m.add([(0, d, F.H), (F.W, d, F.H), (F.W, d, F.H + up), (0, d, F.H + up)], [[0, 1, 2, 3]], mat, out[-1][2], shift=(F.o[0] / 777 % 1, 0))
     for u0, u1, a, b in F.holes: m.add([(u0, d, a), (u0, -T, a), (u0, -T, b), (u0, d, b), (u1, d, a), (u1, -T, a), (u1, -T, b), (u1, d, b)], [[0, 1, 2, 3], [4, 5, 6, 7], [3, 2, 6, 7], [0, 1, 5, 4]], mat, tuple(.8 * c for c in tint), shift=(0, 0))
     m.at(); return out
+def stain(F, m, u0, u1, z0, z1, tints, colour, much, r, mat='Bricks', nu=4, nv=4, fall=True):
+    """A mark on the wall, strongest at its top (fall) and gone at its other edges: a net just before the wall with the wall's own picture. Damp is dark under sills, salt is pale under the roof, rust runs from iron."""
+    F.on(m); wall = lambda z: [t for a, b, t in tints if a <= z + .1][-1]; V = [(u0 + (u1 - u0) * i / nu, .35, z0 + (z1 - z0) * j / nv) for j in range(nv + 1) for i in range(nu + 1)]; n = nu + 1; f = PALE.get(mat, 1)
+    K = [0 if i in (0, nu) or j == (0 if fall else nv) else much * r.uniform(.45, 1) * (j / nv if fall else 1 - j / nv) ** .8 for j in range(nv + 1) for i in range(nu + 1)]; Q = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(nv) for i in range(nu)]
+    for q, face in zip(Q, m.add(V, Q, mat, shift=(F.o[0] / 777 % 1, 0))):
+        for l, i in zip(face.loops, q): l[m.col] = (*(min(1, (a * (1 - K[i]) + b * K[i]) / f) for a, b in zip(wall(V[i][2]), colour)), 1)
+    m.at()
+def age(F, m, tints, r, mat='Bricks', share=.5, top=None):
+    """What decades of water do to a wall: damp under half the sills, salt in patches under the roof, splashed dirt at the foot."""
+    dark = tuple(.34 * c for c in tints[0][2]); pale = tuple(min(PALE.get(mat, 1), .45 * c + .95) for c in tints[0][2])
+    for h in F.holes:
+        if h[2] > 300 and r.random() < share: stain(F, m, h[0] - 14, h[1] + 14, h[2] - 9 - r.uniform(60, 125), h[2] - 9, tints, dark, r.uniform(.35, .75), r, mat)
+    top = top or F.H
+    for i in range(int(F.W / 420)): u = r.uniform(10, F.W - 330); r.random() < .6 and stain(F, m, u, u + r.uniform(160, 320), top - r.uniform(70, 150), top - 1, tints, pale if r.random() < .6 else dark, r.uniform(.25, .5), r, mat, 7, 4)
 def low(s, u0, u1, d0, d1, z, h, seed=0, step=45):
     """A long low roll of snow with few points, in the frame the model is in."""
     n = max(1, round((u1 - u0) / step)); V = []

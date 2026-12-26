@@ -65,3 +65,10 @@ It makes `/Game/Own/Buildings/SM_...` and adds the surfaces to `/Game/Own/Shared
 - The greenhouse's plants and lamps are in `Greenhouse_Lit`, as long as no room stands in it; dark, it is empty.
 - A tint can't go over 1 in Unreal, so `Cast` and `Bricks` are painted pale and `bkit.py` darkens them (`PALE`).
 - `house_moved`: zero is the middle of the walls at the underside, 105 above the road. `winch_hut`: the cable leaves over the guide wheel, 61 above the hut's floor.
+
+## What the city and the train yard are modelled after
+Written sources only; no picture or file from them is in here.
+- Shop fronts (low panels, big panes, a board and a ledge over them): [Preservation Brief 11](https://www.nps.gov/orgs/1739/upload/preservation-brief-11-storefronts.pdf), US National Park Service.
+- Stains on brick (damp under sills, white salts, soot): [InspectAPedia](https://inspectapedia.com/exterior/Stains_on_Brick.php).
+- Ice at the eaves: [Canadian Building Digest 89](https://web.mit.edu/parmstr/Public/NRCan/CanBldgDigests/cbd089_e.html).
+- Water tank (boxed pipe, counterweights that lift the spout clear of trains) and engine house (smoke hoods, floor level with the rails): an old handbook of railroad buildings, [tanks](https://www.e-rara.ch/zut/content/pagetext/31998710), [engine houses](https://www.e-rara.ch/zut/content/pagetext/31998768).
