@@ -92,6 +92,20 @@
   "prop_sample_case": "/Game/Props/SM_Sample_Case",
   "prop_bandages": "/Game/Props/SM_Bandages",
   "prop_dog_collar": "/Game/Props/SM_Dog_Collar",
-  "prop_chocolate": "/Game/Props/SM_Chocolate"
+  "prop_chocolate": "/Game/Props/SM_Chocolate",
+  "prop_rain_barrel": "/Game/Props/SM_Rain_Barrel",
+  "prop_rain_barrel_b": "/Game/Props/SM_Rain_Barrel_Steel",
+  "prop_roof_sheet": "/Game/Props/SM_Roof_Sheet",
+  "prop_wood_sled": "/Game/Props/SM_Wood_Sled",
+  "prop_chopping_block": "/Game/Props/SM_Chopping_Block",
+  "prop_bow_saw": "/Game/Props/SM_Bow_Saw",
+  "prop_hammer": "/Game/Props/SM_Claw_Hammer",
+  "prop_hand_plane": "/Game/Props/SM_Hand_Plane",
+  "prop_snowshoes": "/Game/Props/SM_Snowshoes",
+  "prop_fuel_drum": "/Game/Props/SM_Fuel_Drum",
+  "prop_hand_pump": "/Game/Props/SM_Hand_Pump",
+  "prop_fuel_drum_pump": "/Game/Props/SM_Fuel_Drum_Pump",
+  "prop_coupling_pin": "/Game/Props/SM_Coupling_Pin",
+  "prop_conductor_lantern": "/Game/Props/SM_Conductor_Lantern"
  }
 }

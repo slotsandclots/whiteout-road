@@ -51,7 +51,7 @@ def front():
     for p in P + [G]: O = O.difference(p)
     panel(O, f, .04, 'paint', .008, .10); at_ = lambda off: (lambda y, z: f(y, z, off))
     for p in P + [G]: pane(p, at_, w=.026)
-    box((X1 - .01, 0, 2.64), (.02, 2.0, .32), 'black', .004, (0, -7, 0)); text('12  DOWNTOWN', .20, 'signamber', lambda u, v: (X1 + .004 - .12 * v, u, 2.64 + v))
+    box((X1 - .01, 0, 2.64), (.02, 2.0, .32), 'black', .004, (0, -7, 0))          # empty: the board with the words is a print of its own (tools/print), 190 x 30 cm, just in front of this at x 5.965, z 2.64, leaning back 7 degrees
     panel(poly([(-1.23, .98), (1.23, .98), (1.235, 1.13), (-1.235, 1.13)], .01), at_(.003), .003, 'busband', .001, .1); text('2207', .10, 'white', lambda u, v: Vector(f(.86 + u, 1.055 + v, .0045)))
     for s in (1, -1):
         wiper(f(s * .98, 1.34), f(s * .22, 1.62), f(s * .60, 1.17, .03)); panel(rect(min(s * .60, s * 1.14), .68, max(s * .60, s * 1.14), .90, .05), at_(.004), .012, 'black', .004, .1)

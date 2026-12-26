@@ -44,29 +44,28 @@ def rain_barrel_steel(): drum('drumsteel', 'drumin', 1.3)
 
 
 def words_on_sheet():
-    """WE ARE STILL HERE, with a wide brush and too much paint"""
+    """WARM: the one word the story gives it, with a wide brush and too much paint"""
     w, h = 2048, 1536; im, p = paint('roofsheet', w, h); r = np.random.default_rng(21); red = (112, 16, 12)
-    G = {'W': [[(0, 0), (.22, 1), (.5, .35), (.78, 1), (1, 0)]], 'E': [[(.95, 0), (.05, 0), (.05, 1), (1, 1)], [(.05, .48), (.8, .48)]], 'A': [[(0, 1), (.5, 0), (1, 1)], [(.2, .66), (.8, .66)]], 'R': [[(.05, 1), (.05, 0), (.7, .02), (.92, .22), (.7, .46), (.05, .5)], [(.42, .5), (.98, 1)]],
-         'S': [[(.95, .12), (.6, 0), (.15, .08), (.08, .3), (.5, .48), (.92, .66), (.85, .92), (.4, 1), (.02, .88)]], 'T': [[(0, 0), (1, .02)], [(.5, 0), (.5, 1)]], 'I': [[(.5, 0), (.5, 1)]], 'L': [[(.08, 0), (.08, 1), (.95, .98)]], 'H': [[(.05, 0), (.05, 1)], [(.95, 0), (.95, 1)], [(.05, .5), (.95, .48)]]}
+    G = {'M': [[(0, 1), (.08, 0), (.5, .62), (.92, 0), (1, 1)]], 'W': [[(0, 0), (.22, 1), (.5, .35), (.78, 1), (1, 0)]], 'A': [[(0, 1), (.5, 0), (1, 1)], [(.2, .66), (.8, .66)]], 'R': [[(.05, 1), (.05, 0), (.7, .02), (.92, .22), (.7, .46), (.05, .5)], [(.42, .5), (.98, 1)]]}
     def stroke(P, wd):
         L = []
         for a, b in zip(P, P[1:]): n = max(2, int(math.dist(a, b) / 5)); L += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
         for x, y in L:
             for k in range(9): d = (k - 4) / 4 * wd; q = wd * .22; j = r.uniform(-4, 4); p.ellipse((x + d * .75 + j - q, y + d * .55 + j - q, x + d * .75 + j + q, y + d * .55 + j + q), fill=(*red, 255))
         for _ in range(2):          # runs
-            x, y = L[int(r.integers(len(L)))]; e = r.uniform(40, 190)
+            x, y = L[int(r.integers(len(L)))]; e = r.uniform(60, 320)
             for t in np.linspace(0, 1, 30): q = 7 * (1 - .45 * t); p.ellipse((x - q, y + e * t - q, x + q, y + e * t + q), fill=(*red, 255))
             p.ellipse((x - 8, y + e - 9, x + 8, y + e + 10), fill=(*red, 255))
     def line(s, x0, y0, cw, ch, gap, wd):
         x = x0
         for c in s:
             if c == ' ': x += cw * .7; continue
-            k = cw * (.35 if c == 'I' else 1.2 if c == 'W' else 1); dy = r.uniform(-16, 16)
+            k = cw * (1.2 if c in 'WM' else 1); dy = r.uniform(-16, 16)
             for S in G[c]: stroke([(x + a * k + r.uniform(-6, 6), y0 + dy + b * ch + r.uniform(-6, 6)) for a, b in S], wd)
             x += k + gap
         return x
-    line('WE ARE', 270, 190, 210, 330, 78, 30); line('STILL', 390, 630, 220, 320, 90, 30); line('HERE', 360, 1060, 250, 330, 92, 32)
-    q = np.asarray(im).copy(); y, x = np.mgrid[0:h, 0:w]; n = np.random.default_rng(1).random((h // 6 + 1, w // 40 + 1)).repeat(6, 0).repeat(40, 1)[:h, :w]; q[..., 3] = (q[..., 3] * (.88 + .12 * n)).astype('uint8')          # thin where the brush ran dry
+    line('WARM', 190, 390, 335, 720, 80, 62)
+    q = np.asarray(im).copy(); y, x = np.mgrid[0:h, 0:w]; n = np.random.default_rng(1).random((h // 6 + 1, w // 40 + 1)).repeat(6, 0).repeat(40, 1)[:h, :w]; q[..., 3] = (q[..., 3] * (.95 + .05 * n)).astype('uint8')          # thin where the brush ran dry
     from PIL import Image
     done('roofsheet', Image.fromarray(q))
 

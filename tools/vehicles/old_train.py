@@ -34,7 +34,7 @@ def engine():
         # the cream band, lines and names
         panel(P2([(XB + .01, 1.56), (XS - .003, 1.56), (XS - .003, 1.86), (XB + .01, 1.86)], .001), S_(.0105), .010, 'railmark', .002, .4)
         for z in (1.94, 3.18): panel(P2([(XB + .01, z), (3.55, z), (3.55, z + .025), (XB + .01, z + .025)], .001), S_(.0105), .010, 'railmark', .002, .4)
-        text('ANSEL COAST LINE', .40, 'railmark', lambda u, v, s=s: (-2.45 - s * u, W + .012, 2.27 + v)); text('88', .30, 'railmark', lambda u, v, s=s: (4.88 - s * u, W + .003, 2.35 + v))
+        text('ANSEL COAST LINE', .40, 'railmark', lambda u, v, s=s: (-2.45 - s * u, W + .012, 2.27 + v)); text('1126', .25, 'railmark', lambda u, v, s=s: (4.95 - s * u, W + .003, 2.35 + v))
         # steps and rails at the door, a rest for the elbow
         for q in (D[0] - .07, D[1] + .07): tube([(q, W, 1.60), (q, W + .07, 1.66), (q, W + .07, 3.05), (q, W, 3.12)], .015, 'alu', .04, 9)
         for z in (.42, .74, 1.06, 1.38): box((3.93, W - .02, z), (.50, .20, .03), 'steel', .006); 
@@ -64,7 +64,7 @@ def engine():
         k = 40; q = np.linspace(a0, a1, k + 1); V = [nose(a, 1.99 + (1 - abs(a)) ** 2.2 * .24 * e, .007) for a in q for e in (0, 1)]; add(V, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(k)], 'railmark')
     c = nose(0, 2.50); cyl((c.x - .22, 0, 2.52), (c.x + .05, 0, 2.52), .205, 'coachgreen', 40, .02); lathe([(.205, 0), (.205, .03), (.17, .035), (.165, 0)], (c.x + .04, 0, 2.52), (1, 0, 0), 'alu', 40, cap=False); lamp((c.x + .045, 0, 2.52), .155, 'lens', .05)
     for s in (1, -1):
-        b = nose(s * .50, 2.45); b.x += .05; b.y += s * .05; box((b.x - .04, b.y * .98, 2.50), (.12, .62, .24), 'coachgreen', .03, (0, 0, s * 42), 3); u = Vector((math.cos(rad_(42)), s * math.sin(rad_(42)), 0)); v_ = Vector((-u.y, u.x, 0)); c0 = Vector((b.x - .04, b.y * .98, 2.50)) + u * .062; box(c0, (.006, .54, .18), 'black', .002, (0, 0, s * 42)); text('88', .15, 'railmark', lambda p, q, c0=c0, u=u, v_=v_: c0 + u * .0045 + v_ * p + Vector((0, 0, q)))
+        b = nose(s * .50, 2.45); b.x += .05; b.y += s * .05; box((b.x - .04, b.y * .98, 2.50), (.12, .62, .24), 'coachgreen', .03, (0, 0, s * 42), 3); u = Vector((math.cos(rad_(42)), s * math.sin(rad_(42)), 0)); v_ = Vector((-u.y, u.x, 0)); c0 = Vector((b.x - .04, b.y * .98, 2.50)) + u * .062; box(c0, (.006, .54, .18), 'black', .002, (0, 0, s * 42)); text('1126', .15, 'railmark', lambda p, q, c0=c0, u=u, v_=v_: c0 + u * .0045 + v_ * p + Vector((0, 0, q)))
         c = nose(s * .30, 1.30); lathe([(0, .035), (.05, .03), (.07, .012), (.074, 0)], c, (1, s * .25, 0), 'lampred', 24, cap=False)
     for z in (1.22, 1.52, 1.90, 2.26): p, q = nose(.60, z), nose(.76, z); m = lambda e, w: e + Vector((.06, .06, 0)) * w; tube([p, m(p, 1), m(q, 1), q], .012, 'alu', .02, 8)
     tube([wall(.2, 2.80, .02), Vector(wall(.2, 2.80, .10)), Vector(wall(1.2, 2.76, .10)), wall(1.2, 2.76, .02)], .012, 'alu', .03, 8); tube([wall(-.2, 2.80, .02), Vector(wall(-.2, 2.80, .10)), Vector(wall(-1.2, 2.76, .10)), wall(-1.2, 2.76, .02)], .012, 'alu', .03, 8)
@@ -72,7 +72,7 @@ def engine():
     top = 4.27
     for x in (-6.5, -5.35, -4.2, -3.05): lathe([(.50, -.06), (.52, .03), (.52, .15), (.46, .17), (.44, .09), (0, .09)], (x, 0, top), (0, 0, 1), 'steel', 40, cap=False); [box((x, 0, top + .155), (.94, .018, .018), 'steel', .003, (0, 0, a)) for a in range(0, 180, 30)]; [tube([(x + r * math.cos(a), r * math.sin(a), top + .165) for a in np.linspace(0, 2 * math.pi, 33)], .006, 'steel', 0, 5) for r in (.16, .30)]
     for x in (-1.3, .6): box((x, 0, top + .06), (.62, .36, .22), 'steel', .04, seg=3); box((x, 0, top + .172), (.50, .24, .01), 'black', .003)
-    for y, L in ((.34, .42), (-.34, .34)): lathe([(.02, 0), (.024, L * .6), (.05, L * .85), (.095, L)], (4.7, y, top + .10), (1, 0, .04), 'alu', 20, cap=False); box((4.74, y, top + .04), (.10, .05, .14), 'steel', .01)
+    for y, L in ((.34, .42), (-.34, .34)): lathe([(.02, 0), (.024, L * .6), (.05, L * .85), (.095, L)], (4.7, y, top + .10), (1, 0, .04), 'alu', 20, cap=False); box((4.74, y, top - .03), (.10, .05, .28), 'steel', .01)
     for s in (1, -1): tube([(-7.2, s * .95, top - .10), (-7.2, s * .97, top + .0), (3.4, s * .97, top + .0), (3.4, s * .95, top - .10)], .012, 'steel', .04, 7)
     # the end that the cars hang on
     panel(poly([(-W, .98), (W, .98)] + [((W + .005) * math.copysign(abs(math.cos(a)) ** .42, math.cos(a)), ZT - .01 + .53 * math.sin(a) ** .5) for a in np.linspace(.02, math.pi - .02, 25)], .005), lambda u, v: (XB - .03, -u, v), .05, 'coachgreen', .01, .3); box((XB - .07, 0, 2.45), (.12, 1.05, 2.15), 'rubber', .03); box((XB - .135, 0, 2.45), (.02, .78, 1.85), 'black', .006); ladder(XB - .10, 1.12, 1.1, 3.7, along='y')
@@ -115,7 +115,7 @@ def boxcar():
         for z in (Z0 + .05, Z1 - .06): box((0, s * (w + .035), z), (2 * X, .08, .12), 'boxbrown', .012)
         ox = 1.45 if s > 0 else 0; zc = (Z0 + Z1) / 2 - .09; box((ox, s * (w + .105), zc), (2.52, .05, Z1 - Z0 - .30), 'boxbrown', .012); [box((ox, s * (w + .137), Z0 + .30 + i * .47), (2.44, .03, .075), 'boxbrown', .010) for i in range(5)]; [box((ox + q, s * (w + .137), zc), (.08, .03, Z1 - Z0 - .34), 'boxbrown', .010) for q in (-1.2, 1.2)]
         box((1.0, s * (w + .12), Z1 - .20), (5.0, .09, .07), 'steel', .01); box((1.0, s * (w + .12), Z0 + .02), (5.0, .09, .06), 'steel', .01); tube([(ox - 1.02, s * (w + .15), 1.9), (ox - 1.02, s * (w + .20), 1.93), (ox - 1.02, s * (w + .20), 2.35), (ox - 1.02, s * (w + .15), 2.38)], .013, 'steel', .02, 8)
-        for t, h, x, z in (('A C L', .28, -4.04, 2.95), ('51126', .25, -4.04, 2.55), ('CAPY 100000', .095, -4.04, 1.75), ('LT WT 46200', .095, -4.04, 1.60), ('ANSEL', .21, 4.56, 3.20), ('COAST', .21, 4.56, 2.92), ('LINE', .21, 4.56, 2.64)): text(t, h, 'railmark', lambda u, v, s=s, x=x, z=z: (x - s * u, s * (w + .0035), z + v))
+        for t, h, x, z in (('A C L', .28, -4.04, 2.95), ('40318', .25, -4.04, 2.55), ('CAPY 100000', .095, -4.04, 1.75), ('LT WT 46200', .095, -4.04, 1.60), ('ANSEL', .21, 4.56, 3.20), ('COAST', .21, 4.56, 2.92), ('LINE', .21, 4.56, 2.64)): text(t, h, 'railmark', lambda u, v, s=s, x=x, z=z: (x - s * u, s * (w + .0035), z + v))
         for q in (1, -1): ladder(q * 6.0, s * (w + .16), 1.0, 3.75) if q * s > 0 else None
         O2 = rect(-X + .05, Z0 + .1, X - .05, Z1 - .05, .01).difference(rect(d0, Z0 + .1, d1, Z1 - .28, .01)); panel(O2, lambda u, v, s=s: (s * u, s * (w - .062), v), .012, 'plankgrey', .002, .5); [box((x, s * (w - .078), 2.4), (.012, .006, 2.4), 'black', .001) for x in np.arange(-X + .2, X, .22) if abs(x) > 1.25]
     for q in (1, -1):
