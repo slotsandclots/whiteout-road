@@ -9,7 +9,7 @@
    "minCompanions": 1,
    "dayMin": 4
   },
-  "weight": 16,
+  "weight": 7,
   "actor": "highBond",
   "text": [
    "@actor I'm taking this off. Isn't anybody else hot?",
@@ -637,7 +637,7 @@
     "fire"
    ]
   },
-  "weight": 20,
+  "weight": 9,
   "text": [
    {
     "if": {
@@ -1161,7 +1161,7 @@
   "if": {
    "dayMin": 5
   },
-  "weight": 25,
+  "weight": 14,
   "hears": "left",
   "text": [
    {
