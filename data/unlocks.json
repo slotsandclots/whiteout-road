@@ -222,6 +222,34 @@
     "everybody_answers": "Reached the ferry, and nobody went to the rail",
     "it_sleeps": "Called them back by name, and it went back to sleep",
     "by_name": "Called somebody back off the ice",
-    "the_ice": "Walked out onto the ice after them"
-  }
+    "the_ice": "Walked out onto the ice after them",
+    "forest_spring": "Lived through the winter at Hollow Pine",
+    "forest_winter": "Lived through the winter at Hollow Pine. Not everybody did",
+    "forest_lights": "Hid at Hollow Pine, across the lake from another light",
+    "forest_door": "Lived at Hollow Pine, and somebody walked out of the door",
+    "forest_alone": "Spent the winter at Hollow Pine alone",
+    "forest_chair": "Went hungry, so the others would see the spring",
+    "city_lights": "Settled in Carrow, and the lights came on across the street",
+    "city_apart": "Settled in Carrow, one floor each",
+    "city_tower": "Settled in Carrow, and waved back at the tower",
+    "city_alone": "Lived in Carrow alone",
+    "train_through": "Got over the mountains on the last train",
+    "train_cut": "Got over the mountains, without the last car",
+    "train_loop": "Got on the train, and never got off",
+    "train_pin": "Pulled the pin, and let the train go"
+  },
+  "inland": [
+    "forest_spring",
+    "forest_winter",
+    "forest_lights",
+    "forest_door",
+    "forest_alone",
+    "city_lights",
+    "city_apart",
+    "city_tower",
+    "city_alone",
+    "train_through",
+    "train_cut",
+    "train_loop"
+  ]
 }

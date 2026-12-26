@@ -101,7 +101,9 @@ namespace
 		FWRJ Then = WRHArr();
 		Then.Arr.Add(WRHStr(TEXT("@you All right. Give me a second."))); Then.Arr.Add(WRHStr(TEXT("@st Take your time.")));
 		TArray<FWRJ> Es;
-		Es.Add(Made(Id, Where[TEXT("deck")].S(), Title, Where[TEXT("stage")], WRHObj(), Parts[TEXT("weight")][Where[TEXT("deck")].S()], Where[TEXT("see")], Text, All));
+		FWRJ Only = WRHObj(); // some of them only make sense on the way to the port
+		if (Want[TEXT("port")].Truthy()) { FWRJ To = WRHArr(); To.Arr.Add(WRHStr(TEXT("port"))); WRHSet(Only, TEXT("dest"), To); }
+		Es.Add(Made(Id, Where[TEXT("deck")].S(), Title, Where[TEXT("stage")], Only, Parts[TEXT("weight")][Where[TEXT("deck")].S()], Where[TEXT("see")], Text, All));
 		Es.Add(Made(Id + TEXT("_cold"), TEXT("special"), Title, Where[TEXT("stage")], WRHObj(), WRHNum(1), Where[TEXT("see")], Then, Again));
 		for (const FWRJ* BP : Backs)
 		{
@@ -386,6 +388,194 @@ void UWRGame::MakeMap(uint32 State)
 		}
 	}
 	for (const TArray<FWRJ>& Row : Rows) { for (const FWRJ& N : Row) { MapNodes.Arr.Add(N); } }
+}
+
+// ================================================================== PLACES TO END UP (places.json)
+// The road starts for the port. You hear of other places on the way, one morning it splits, and each place has its own last stretch.
+
+void UWRGame::DrawWays()
+{
+	uint32 State = Seed ^ 0x2B1D00F5u;
+	Ways.Reset();
+	TArray<const FWRJ*> Open;
+	for (const FWRJ& W : D->Places[TEXT("places")].Arr) { Open.Add(&W); }
+	while (Open.Num())
+	{
+		const int32 At = FMath::FloorToInt32(Mulberry(State) * Open.Num());
+		const FWRJ* W = Open[At];
+		Open.RemoveAt(At);
+		const int32 Heard1 = FMath::FloorToInt32(Mulberry(State) * (*W)[TEXT("hear")].Len());
+		Ways.Add(TPair<FString, int32>((*W)[TEXT("id")].S(), Heard1));
+	}
+}
+
+// the first of them every run; one more from somebody you helped
+TArray<FString> UWRGame::WaysKnown() const
+{
+	TArray<FString> Out;
+	const int32 N = D->Places[TEXT("known")].I() + (bShared ? 1 : 0);
+	for (const TPair<FString, int32>& W : Ways) { if (Out.Num() < N) { Out.Add(W.Key); } }
+	return Out;
+}
+
+TArray<FString> UWRGame::HearOf()
+{
+	const FWRJ& X = D->Places;
+	if (Day >= X[TEXT("day")].I() || Day > X[TEXT("known")].I() || WayDay == Day || !Ways.IsValidIndex(Day - 1)) { return TArray<FString>(); }
+	WayDay = Day;
+	return Say(Way(Ways[Day - 1].Key)[TEXT("hear")][Ways[Day - 1].Value], AboutCtx());
+}
+
+// everybody in the car says where they would go. Whoever gets their way trusts you more, whoever does not trusts you less, and
+// somebody who had stopped trusting you may take their bag
+void UWRGame::Fork(const TArray<FString>& InParas)
+{
+	const FWRJ& X = D->Places;
+	bForked = true;
+	bShared = Helped().Num() > 0 && Ways.Num() > X[TEXT("known")].I();
+	const TArray<FString> Known = WaysKnown();
+	const TArray<FString> Cs = Comps();
+	TArray<FString> Lines = InParas;
+	Lines.Append(Say(X[TEXT("text")], AboutCtx()));
+	if (bShared) { Lines.Append(Say(Way(Known.Last())[TEXT("tip")], AboutCtx())); }
+	TMap<FString, FString> Wish;
+	for (const FString& Id : Cs)
+	{
+		const FString& To = X[TEXT("wants")][*Id][TEXT("to")].S();
+		if (To != TEXT("port") && !Known.Contains(To)) { continue; }
+		Wish.Add(Id, To);
+		FWRCtx Ctx = AboutCtx(Id);
+		Ctx.Own = Id;
+		Lines.Append(Say(X[TEXT("wants")][*Id][TEXT("text")], Ctx));
+	}
+	FWRScreen S = Scene(X[TEXT("title")].S(), TEXT("car_interior"), Lines);
+	S.bMap = true;
+	TArray<FString> All = Known;
+	All.Insert(TEXT("port"), 0);
+	for (const FString& Id : All)
+	{
+		const FWRJ& W = Id == TEXT("port") ? X[TEXT("port")] : Way(Id);
+		TArray<FString> Fans;
+		for (const FString& C : Cs) { if (Wish.FindRef(C) == Id) { Fans.Add(C); } }
+		FString Hint = W[TEXT("hint")].S();
+		if (Fans.Num())
+		{
+			FWRCtx Ctx;
+			Ctx.Names = Names(Fans);
+			Hint += TEXT(" ") + Fmt(X[Fans.Num() > 1 ? TEXT("fans") : TEXT("fan")].S(), Ctx);
+		}
+		S.Choices.Add(Choice(TEXT("go_") + Id, W[TEXT("label")].S(), Hint));
+	}
+	Show(S, [this, Cs, Wish](const FWRInput& In)
+	{
+		const FWRJ& Xp = D->Places;
+		const FString To = In.Id.Mid(3);
+		const FWRJ& W = To == TEXT("port") ? Xp[TEXT("port")] : Way(To);
+		TArray<FString> Said = Say(W[TEXT("go")], AboutCtx()), Notes;
+		for (const FString& Id : Cs)
+		{
+			if (!Wish.Contains(Id)) { continue; }
+			const bool bPleased = Wish.FindRef(Id) == To;
+			if (!bPleased && P(Id).Bond <= Xp[TEXT("leaveAt")].I() && !Book.Contains(Id))
+			{
+				Said.Append(Say(Turn(TEXT("fork"), Xp[TEXT("leaves")]), AboutCtx(Id)));
+				Gone(Id, Fmt(Xp[TEXT("leaveLine")].S(), AboutCtx(Id)), &Notes);
+				continue;
+			}
+			FWRJ Fx = WRHArr(), Bond = WRHFx(TEXT("bond"), TEXT("who"), WRHStr(TEXT("actor")));
+			WRHSet(Bond, TEXT("n"), WRHNum(bPleased ? 1 : -1));
+			Fx.Arr.Add(Bond);
+			FWRCtx Ctx;
+			Ctx.Actor = Id;
+			Notes.Append(ApplyFx(Fx, Ctx));
+		}
+		if (To != TEXT("port")) { TurnInland(W); }
+		FWRScreen Out = Scene(Xp[TEXT("title")].S(), TEXT("car_interior"), Said);
+		Out.Notes = Notes;
+		Cont(Out, [this]() { Road(TArray<FString>()); }, TEXT("Drive"));
+	});
+}
+
+// the stops by the sea become others of the same kind, and the road ends somewhere else. Ids, roads and fuel stay
+void UWRGame::TurnInland(const FWRJ& W)
+{
+	Dest = W[TEXT("id")].S();
+	const auto LayOver = [](FWRJ& N, const FWRJ& New)
+	{
+		for (int32 i = 0; i < New.Keys.Num(); ++i)
+		{
+			bool bHad = false;
+			for (int32 k = 0; k < N.Keys.Num(); ++k) { if (N.Keys[k].Equals(New.Keys[i], ESearchCase::CaseSensitive)) { N.Vals[k] = New.Vals[i]; bHad = true; } }
+			if (!bHad) { WRHSet(N, *New.Keys[i], New.Vals[i]); }
+		}
+	};
+	TMap<FString, int32> Used;
+	for (FWRJ& N : MapNodes.Arr)
+	{
+		if (N[TEXT("id")].S() == D->Map[TEXT("goal")].S()) { LayOver(N, W[TEXT("goal")]); continue; }
+		if (!N[TEXT("coast")].Truthy() || N[TEXT("day")].I() < Day) { continue; }
+		const FString Type = N[TEXT("type")].S();
+		int32& At = Used.FindOrAdd(Type);
+		const FWRJ& List = D->Places[TEXT("inland")][*Type];
+		if (At < List.Len()) { LayOver(N, List[At]); }
+		++At;
+	}
+}
+
+// the end of a road that does not go to the port
+void UWRGame::EndPlace()
+{
+	const FWRJ& E = D->Ending;
+	const FWRJ& W = Way(Dest);
+	Phase = TEXT("ending");
+	const TArray<FString> Cs = Comps();
+	FWRCtx Ctx = AboutCtx();
+	Ctx.Names = Names(Cs);
+	const FWRJ* End = &W[TEXT("ends")].Arr.Last();
+	for (const FWRJ& X : W[TEXT("ends")].Arr) { if (ForcedBad.IsEmpty() ? Test(X[TEXT("if")], FWRCtx()) : X[TEXT("id")].S() == ForcedBad) { End = &X; break; } }
+
+	FWRScreen S;
+	S.Type = EWRScreenType::Ending;
+	S.Result = (*End)[TEXT("id")].S();
+	S.Title = (*End)[TEXT("title")].S();
+	S.Stage = (*End)[TEXT("stage")].S();
+	S.Paras = Say((*End)[TEXT("text")], Ctx);
+	S.See = (*End)[TEXT("see")].S(); // what the cutscene shows
+	if (!(*End)[TEXT("noAfter")].Truthy())
+	{
+		int32 Low = 0;
+		for (const FString& Id : Cs)
+		{
+			FWREpilogue Ep;
+			Ep.Name = P(Id).Name;
+			FWRCtx EpCtx = AboutCtx(Id);
+			EpCtx.Own = Id;
+			if (P(Id).Bond >= 0) { Ep.Id = Id + TEXT("_") + Dest; Ep.Text = SayText(W[TEXT("people")][*Id], EpCtx); }
+			else { Ep.Id = Id + TEXT("_") + Dest + TEXT("_low"); Ep.Text = SayText(W[TEXT("low")][Low++ % W[TEXT("low")].Len()], EpCtx); }
+			S.Epilogues.Add(Ep);
+		}
+	}
+	S.LedgerTitle = E[TEXT("ledger")][TEXT("title")].S();
+	for (const FWRLedgerLine& L : Ledger) { FWRLedgerEntry Le; Le.Name = L.Name; Le.Line = L.Line; S.Ledger.Add(Le); }
+	AddTruth(S, false, false);
+	S.LedgerIntro = SayText(S.Ledger.Num() ? D->Places[TEXT("ledger")][TEXT("intro")] : E[TEXT("ledger")][TEXT("empty")], FWRCtx());
+	AddRoad(S, &(*End)[TEXT("why")]);
+	S.Seed = Seed;
+	Show(S, nullptr);
+}
+
+FWRJ UWRGame::FailJ(const FString& Id) const
+{
+	FWRJ F = D->Ending[TEXT("fail")][*Id];
+	if (Dest.IsEmpty()) { return F; }
+	const FWRJ& Mine = D->Places[TEXT("fail")][*Id];
+	for (int32 i = 0; i < Mine.Keys.Num(); ++i)
+	{
+		bool bHad = false;
+		for (int32 k = 0; k < F.Keys.Num(); ++k) { if (F.Keys[k].Equals(Mine.Keys[i], ESearchCase::CaseSensitive)) { F.Vals[k] = Mine.Vals[i]; bHad = true; } }
+		if (!bHad) { WRHSet(F, *Mine.Keys[i], Mine.Vals[i]); }
+	}
+	return F;
 }
 
 // ================================================================== HOLD (config.json, hold)
@@ -719,7 +909,7 @@ TArray<FString> UWRGame::HoldDawn()
 		const int32 Ears = bTaped && Rider != Id ? 0 : 1;
 		if (!bCandle)
 		{
-			N -= At(Dn[TEXT("nightly")]) + Near * Ears * V(TEXT("loud")) * (Id == Hd[TEXT("power")][TEXT("early")].S() ? 2 : 1);
+			N -= (Dest.IsEmpty() ? At(Dn[TEXT("nightly")]) : D->Places[TEXT("nightly")].I()) + Near * Ears * V(TEXT("loud")) * (Id == Hd[TEXT("power")][TEXT("early")].S() ? 2 : 1);
 			if (Guards.Num() == 1 && Guards[0] == Id) { N -= V(TEXT("alone")); }
 			if (Pn.bTired && Pn.Hunger >= 2) { N -= V(TEXT("worn")); }
 			if (GriefDay == Last) { N -= V(TEXT("grief")) * (Priest.IsEmpty() ? 1 : Priest == Id ? 2 : 0); }

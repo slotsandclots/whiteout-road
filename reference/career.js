@@ -29,7 +29,7 @@ for (let i = 0; i < players; i++) {
   const p = new Profile(data); const pages = data.names1911.pages.length;
   for (let run = 1; p.unlocked.length < p.rules().length || p.opened.length < p.R.pools.length || (!past && p.pages.length < pages); run++) {
     if (run > 100) throw new Error('something never unlocks');
-    const had = p.pages.length; const s = play(new Game(data, 1 + rnd(1e6), p.pickRandom(Math.random()), p.recent(), p.kept())); runs++; if (['arrived', 'one_over', 'one_short', 'save_a_seat', 'everybody_answers', 'what_you_ate', 'the_names', 'you_stayed'].includes(s.result)) home++;
+    const had = p.pages.length; const s = play(new Game(data, 1 + rnd(1e6), p.pickRandom(Math.random()), p.recent(), p.kept())); runs++; if (p.reached(s) || ['the_names', 'you_stayed'].includes(s.result)) home++;
     for (const id of p.record(s)) note(id, run, p.R.openings.find(q => q.id === id), p);
     for (const id of p.news) note('+ ' + id, run, p.R.pools.find(q => q.id === id), p);
     if (had < 4 && p.pages.length >= 4) note('4 pages', run); if (had < pages && p.pages.length === pages) note('all pages', run);

@@ -311,7 +311,7 @@ void AWRDirector::OnEndingReveal(int32 Block)
 		const int32 Index = Block - LedgerBlocks - 2;
 		// who did not get on the boat stays in the last picture; the others are lines on the page
 		const bool bStays = ShowsEnding() && S.Result != TEXT("arrived") && S.Result != TEXT("save_a_seat") && S.Result != TEXT("everybody_answers");
-		if (!bStays && S.Epilogues.IsValidIndex(Index) && Stages.Contains(TEXT("coast")))
+		if (!bStays && S.Stage == TEXT("coast") && S.Epilogues.IsValidIndex(Index) && Stages.Contains(TEXT("coast")))
 		{
 			LeaveEnding();
 			// each epilogue gets its own shot: that one person, alone under the harbour lights

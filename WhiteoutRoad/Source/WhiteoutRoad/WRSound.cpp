@@ -122,6 +122,8 @@ void AWRDirector::UpdateAudio()
 		const bool bTaken = S.Result == TEXT("one_over") || S.Result == TEXT("the_ice");
 		const TCHAR* Tune1 = bCalledBack ? TEXT("m_dawn") : bTaken ? TEXT("m_sleeper") : TEXT("m_still");
 		if (S.Result == TEXT("arrived") && EndingBlackTarget <= 0.f) { Tune1 = TEXT("m_arrival"); }
+		// inland, the ones that end well
+		if ((S.Result == TEXT("forest_spring") || S.Result == TEXT("city_lights") || S.Result == TEXT("train_through")) && EndingBlackTarget <= 0.f) { Tune1 = TEXT("m_arrival"); }
 		L[Music] = { FName(Tune1), 1.f };
 	}
 	else if (S.Cine == TEXT("death")) { L[Music] = { TEXT("m_still"), 1.f }; }

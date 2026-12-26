@@ -9,9 +9,9 @@ const ids = list => data.config[list].map(x => x.id);
 const allIds = new Set(data.events.map(e => e.id));
 const DECKS = ['stop', 'road', 'night', 'twist', 'special'];
 const CONDS = ['skill', 'flaw', 'noFlaw', 'scavSkill', 'scavFlaw', 'noScavFlaw', 'actorFlaw', 'noActorFlaw', 'noActorSkill', 'item', 'noItem', 'res', 'minScav', 'minCompanions', 'maxCompanions', 'minWatch', 'maxWatch', 'camp', 'weather', 'moraleMax', 'flag', 'noFlag', 'nodeType', 'notStop', 'ledgerMax',
-  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'left', 'notLeft', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret', 'actorHoldMin', 'actorHoldMax', 'actorKnows', 'actorMatters', 'actorSaysCold', 'actorWears', 'actorInBook', 'coatFree', 'uses', 'anyHoldMax', 'walkedMin', 'iceMin', 'iceMax', 'allPages'];
+  'actorBondMin', 'actorBondMax', 'anyBondMin', 'anyBondMax', 'noBondMin', 'resMax', 'dayMax', 'otherFlag', 'actorChild', 'actorAwake', 'asleepBeside', 'dayMin', 'anyHurt', 'markBefore', 'carMin', 'carMax', 'freeSeat', 'leftBehind', 'guest', 'left', 'notLeft', 'leftClash', 'leftOdd', 'leftRefuses', 'actorOver', 'putOutMin', 'putOutMax', 'helpedMin', 'overKept', 'aloneOrMorale', 'overAboard', 'secret', 'actorHoldMin', 'actorHoldMax', 'actorKnows', 'actorMatters', 'actorSaysCold', 'actorWears', 'actorInBook', 'coatFree', 'uses', 'anyHoldMax', 'walkedMin', 'iceMin', 'iceMax', 'allPages', 'dest', 'flagMin', 'flagMax', 'actorHurt'];
 const FX = { res: ['res', 'n'], hours: ['n'], loseHalf: ['res'], fuelToCost: [], item: ['item'], loseItem: ['item'], bond: ['who', 'n'], morale: ['n'], hurt: ['who'], heal: ['who'], tired: ['who'], hunger: ['who', 'n'], kill: ['who', 'line'], ledger: ['name', 'line'], ledgerAmend: ['text'], flag: ['flag'], pflag: ['who', 'flag'], car: ['n'], fail: ['ending'], unflag: [], fate: ['ending', 'line'], mark: ['id', 'text'], came: ['text'], gone: ['who', 'line'], putOut: ['who', 'line'], join: ['who'], leave: ['who'], lost: ['who'], stay: [], next: ['event'], offLedger: ['name'], hold: ['who', 'n'], wear: ['who'], write: ['who'], use: ['item'], page: ['page'] };
-const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
+const WHO = /^(actor|others|other|random|player|all|everyone|guard|watcher|lowBond|highBond|lowHold|hurt|secret|left|clash|(flaw|skill|scavFlaw|id):\w+)$/;
 const TOKENS = ['actor', 'other', 'random', 'medic', 'dead', 'place', 'day', 'names', 'left', 'find', 'truth', 'expose', 'recalls', 'home', 'answers', 'roll', 'letter', 'met', 'leftName', 'stays', 'ride', 'cross', 'lost', 'lostName', 'clash', 's', 'es', 'ies', 'is', 'has', 'they', 'their', 'them'];
 const keys = (o, allowed, where) => { for (const k of Object.keys(o)) if (!allowed.includes(k)) errs.push(`${where}: unknown key "${k}"`); };
 // flags set by the engine itself, by an event, or by an opening
@@ -32,6 +32,8 @@ const cond = (c, w) => { for (const [k, v] of Object.entries(c || {})) {
   if (k === 'uses') for (const x of Object.keys(v)) if (!ids('items').includes(x)) errs.push(`${w}: item ${x}`);
   if (k === 'camp') for (const x of v) if (!ids('camps').includes(x)) errs.push(`${w}: camp ${x}`);
   if (k === 'weather') for (const x of v) if (!ids('weather').includes(x)) errs.push(`${w}: weather ${x}`);
+  if (k === 'dest') for (const x of [].concat(v)) if (x !== 'port' && !data.places.places.some(p => p.id === x)) errs.push(`${w}: there is no place "${x}" to go to`);
+  if (k === 'flagMin' || k === 'flagMax') { keys(v, ['n', 'of'], w); for (const f of v.of) if (!setFlags.has(f)) errs.push(`${w}: flag "${f}" is never set`); }
   if ((k === 'flag' || k === 'noFlag') && !setFlags.has(v)) errs.push(`${w}: flag "${v}" is never set`);
 } };
 // spoken text is a list of lines, each starting with who says it: "@you ...", "@actor ...", "@other|you ...", "@coat ..."
@@ -74,7 +76,7 @@ const seen = new Set();
 for (const e of data.events) {
   guest = e.meets === 'guest' ? e.if.guest : e.id.startsWith('y_') ? 'irene' : null; // Cora Dahl was Irene's grandmother
   const w = e.id; if (seen.has(w)) errs.push(`${w}: used twice`); seen.add(w);
-  keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'weightIfFlag', 'answers', 'meets', 'hears', 'other', 'see', 'glimpse', 'notAt'], w); for (const x of e.notAt || []) if (![...data.map.places, ...data.map.sides].some(p => p.name === x)) errs.push(`${w}: no place called "${x}"`); if ((e.deck === 'stop') !== !!e.glimpse) errs.push(`${w}: every stop, and nothing else, has a glimpse`); if (e.glimpse) text(e.glimpse, w + ' glimpse'); if (e.other && e.other !== 'asleep') errs.push(`${w}: other ${e.other}`);
+  keys(e, ['id', 'deck', 'title', 'stage', 'if', 'weight', 'actor', 'text', 'choices', 'weightByExposure', 'markedBonus', 'weightIfMoraleMax', 'weightIfFlag', 'answers', 'meets', 'hears', 'other', 'see', 'glimpse', 'notAt', 'skip'], w); if (e.skip && (!e.if || !allIds.has(e.skip))) errs.push(`${w}: skip ${e.skip}`); for (const x of e.notAt || []) if (![...data.map.places, ...data.map.sides].some(p => p.name === x)) errs.push(`${w}: no place called "${x}"`); if ((e.deck === 'stop') !== !!e.glimpse) errs.push(`${w}: every stop, and nothing else, has a glimpse`); if (e.glimpse) text(e.glimpse, w + ' glimpse'); if (e.other && e.other !== 'asleep') errs.push(`${w}: other ${e.other}`);
   for (const a of e.answers || []) { keys(a, ['mark', 'flags', 'text', 'met', 'friend', 'see', 'voice', 'chance', 'guest'], w + ' answers'); if (!marks.has(a.mark)) errs.push(`${w}: answers "${a.mark}", which nothing marks`); if (a.text) text(a.text, w); }
   if (e.meets && !['left', 'guest'].includes(e.meets)) errs.push(`${w}: meets ${e.meets}`);
   if (e.weightIfFlag && (!setFlags.has(e.weightIfFlag[0]) || !(e.weightIfFlag[1] > 0))) errs.push(`${w}: weightIfFlag ${e.weightIfFlag}`);
@@ -111,13 +113,32 @@ for (const e of data.events) {
 // somebody who is alone still has to hear something: the new stops and events, and all that is built
 {
   const g = new Game(data, 1, 'wreck'); const ctx = { scav: ['player'], actor: 'player', random: 'player', other: null };
-  const mine = new Set([...built.map(e => e.id), ...JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'events_stops.json'), 'utf8')).map(e => e.id)]);
+  const mine = new Set([...built.map(e => e.id), ...['events_stops', 'events_ends'].flatMap(f => JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', f + '.json'), 'utf8'))).map(e => e.id)]);
   for (const e of data.events) if (mine.has(e.id) && !(e.if || {}).minCompanions) {
     if (!g.say(e.text, ctx).length) errs.push(`${e.id}: nothing is said when the player is alone`);
     for (const c of e.choices) if (!(c.requires || {}).minCompanions) for (const [i, o] of c.outcomes.entries()) if (!g.say(o.text, ctx).length) errs.push(`${e.id}/${c.id}#${i + 1}: nothing is said when the player is alone`);
   }
 }
 guest = null;
+{ // places.json: where a run can end. Everybody has a place they want and words in each of them, and every road there ends
+  const X = data.places, crew = Object.keys(data.openings).flatMap(id => new Game(data, 1, id).D.crew), people = [...new Set([...data.companions, ...crew].map(c => c.id))], to = ['port', ...X.places.map(p => p.id)];
+  text(X.title, 'places'); for (const [k, v] of [['text', X.text], ['port', X.port.go], ...X.leaves.map(l => ['leaves', l]), ['ledger', X.ledger.intro]]) (Array.isArray(v) ? said : text)(v, 'places ' + k);
+  for (const id of people) { const v = X.wants[id]; if (!v || !to.includes(v.to)) errs.push(`places: ${id} wants to go nowhere we know`); else said(v.text, `places wants ${id}`, people); }
+  for (const id of Object.keys(X.wants)) if (!people.includes(id)) errs.push(`places wants: there is no "${id}"`);
+  for (const t of new Set(data.map.places.filter(p => p.coast).map(p => p.type))) { if (!(X.inland[t] || []).length) errs.push(`places inland: nothing to put in place of a ${t} by the sea`); }
+  for (const [t, list] of Object.entries(X.inland)) for (const n of list) { said(n.desc, `inland ${n.name}`); if (!n.hint) errs.push(`inland ${n.name}: no hint`); if ([...data.map.nodes, ...data.map.places, ...data.map.sides].some(q => q.name === n.name)) errs.push(`inland ${n.name}: used twice`); }
+  // what the words of the place itself can count on: the events that lead to one another from its start
+  for (const p of X.places) {
+    const w = `place ${p.id}`, from = new Set([p.start]);
+    for (const id of from) { const e = data.events.find(q => q.id === id); if (!e) { errs.push(`${w}: no event ${id}`); continue; } if (e.skip) from.add(e.skip); for (const c of e.choices) for (const o of c.outcomes) for (const f of o.fx) if (f.op === 'next') from.add(f.event); }
+    for (const [k, v] of [['go', p.go], ['tip', p.tip], ['lastLeg', p.lastLeg], ...p.hear.map(h => ['hear', h]), ...p.low.map(l => ['low', l])]) said(v, `${w} ${k}`);
+    for (const id of people) if (!p.people[id]) errs.push(`${w}: nothing for ${id}`); else said(p.people[id], `${w} ${id}`, people);
+    for (const id of Object.keys(p.people)) if (!people.includes(id)) errs.push(`${w}: there is no "${id}"`);
+    if (Object.keys(p.ends[p.ends.length - 1].if || {}).length || p.ends.slice(0, -1).some(e => !Object.keys(e.if || {}).length)) errs.push(`${w}: the last ending, and only the last, must be open to everybody`);
+    for (const e of p.ends) { const ew = `${w} ${e.id}`; keys(e, ['id', 'if', 'title', 'stage', 'noAfter', 'see', 'text', 'why'], ew); cond(e.if, ew); text(e.title, ew); said(e.text, ew); if (!ids('stages').includes(e.stage)) errs.push(`${ew}: stage ${e.stage}`); if (!data.unlocks.results[e.id]) errs.push(`${ew}: no words for it in unlocks.json`); }
+  }
+  for (const [k, f] of Object.entries(X.fail)) { if (!data.ending.fail[k]) errs.push(`places fail: there is no "${k}"`); said(f.text, `places fail ${k}`); }
+}
 { // 1911: every page has its event and is found there, every name is there once, and all of them are read at the end
   const N = data.names1911; const all = N.pages.flatMap(p => p.names); const end = data.ending.fail.the_names.text.filter(l => /^@(you|marshal) /.test(l)).join(' ');
   for (const p of N.pages) { const w = `page ${p.id}`; keys(p, ['id', 'event', 'title', 'letter', 'names'], w); const e = data.events.find(q => q.id === p.event);

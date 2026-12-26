@@ -405,6 +405,8 @@ void SWRDebug::PageGoTo()
 	const FWRJ& E = Data->Ending;
 	TArray<FButton> Ends = { { TEXT("The question at the gate"), Go(TEXT("gate")), nullptr }, { TEXT("Port Ansel, reached"), Go(TEXT("arrived")), nullptr }, { E[TEXT("stayed")][TEXT("title")].S() + TEXT(" (you stayed)"), Go(TEXT("stayed")), nullptr } };
 	for (const FWRJ& B : E[TEXT("bad")].Arr) { Ends.Add({ B[TEXT("title")].S(), Go(TEXT("bad:") + B[TEXT("id")].S()), nullptr }); }
+	Ends.Add({ TEXT("Where the road splits"), Go(TEXT("fork")), nullptr });
+	for (const FWRJ& W : Data->Places[TEXT("places")].Arr) { for (const FWRJ& X : W[TEXT("ends")].Arr) { Ends.Add({ X[TEXT("title")].S(), Go(TEXT("place:") + W[TEXT("id")].S() + TEXT("/") + X[TEXT("id")].S()), nullptr }); } }
 	const FWRJ& F = E[TEXT("fail")];
 	for (int32 i = 0; i < F.Keys.Num(); ++i) { if (F.Vals[i].IsObj()) { Ends.Add({ F.Vals[i][TEXT("title")].S(), Go(TEXT("fail:") + F.Keys[i]), nullptr }); } }
 	Buttons(Ends);

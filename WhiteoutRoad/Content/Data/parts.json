@@ -245,7 +245,8 @@
    "didnt": "kept your fuel, and {st} walked",
    "notBack": [
     "h_fire"
-   ]
+   ],
+   "port": true
   },
   {
    "id": "med",
@@ -329,7 +330,8 @@
     "@st I wish I believed that."
    ],
    "did": "took a letter from {st}",
-   "didnt": "wouldn't take a letter from {st}"
+   "didnt": "wouldn't take a letter from {st}",
+   "port": true
   },
   {
    "id": "trade",
@@ -556,7 +558,8 @@
    "not": [
     "fisher",
     "called"
-   ]
+   ],
+   "port": true
   }
  ],
  "secret": [
@@ -2588,7 +2591,7 @@
    "text": [
     "@st You again! Did you wipe your feet?",
     "@you You're a long way from your kitchen.",
-    "@st The kitchen got cold. So I'm taking the soup to the harbor."
+    "@st The kitchen got cold. So I'm taking the soup to whoever's hungry."
    ],
    "choices": [
     {
@@ -2674,7 +2677,7 @@
      "outcomes": [
       {
        "text": [
-        "@you Save me a bowl at the harbor!",
+        "@you Save me a bowl!",
         "@st I'll save you two!"
        ],
        "fx": [
