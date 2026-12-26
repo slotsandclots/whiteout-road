@@ -258,7 +258,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	D.CarPos = FVector(Car[TEXT("at")][0].N(), Car[TEXT("at")][1].N(), 0);
 	D.CarYaw = ScNum(Car, TEXT("yaw"), 0.f);
 	D.bSeated = J[TEXT("seated")].B();
-	if (J.Has(TEXT("player"))) { D.PlayerSpot = FVector(J[TEXT("player")][0].N(), J[TEXT("player")][1].N(), 0); }
+	if (J.Has(TEXT("player"))) { D.PlayerSpot = FVector(J[TEXT("player")][0].N(), J[TEXT("player")][1].N(), J[TEXT("player")][2].N()); } // the third may be left out, as for the spots
 	if (J.Has(TEXT("spots")))
 	{
 		D.Spots.Reset();

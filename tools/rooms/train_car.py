@@ -12,7 +12,7 @@ from train_car_signs import SPOT
 kit.GLOW.clear()
 NAME, EVENTS, OUT = 'train_car', [], (-1080, -160, 1080, 160)
 COACH = '/Game/Vehicles/Train/SM_Train_Coach'
-OTHERS = [{'shape': 'model', 'mesh': COACH, 'at': [0, 0, 0]}]          # models of other workshops that belong in the set; export_stop.py does not read this yet
+OTHERS = [{'shape': 'model', 'mesh': COACH, 'at': [0, 0, 0]}]          # models of other workshops that belong in the set
 GLOWS = {'CarEmber': ((1.0, .22, .03), 9.0), 'CarBulbW': ((1.0, .66, .30), 9.0), 'CarBulbR': ((1.0, .07, .03), 7.0), 'CarBulbB': ((.10, .28, 1.0), 7.0), 'CarBulbG': ((.10, .85, .20), 5.0)}
 F, W, SEAT = 129, 137.6, 180                    # floor, face of the lining, top of the seats
 XS = [-740 + 129 * i for i in range(12)]; XW = [-785 + 129 * i for i in range(13)]            # middle of every seat, of every window
@@ -68,7 +68,7 @@ def curtain(name, mat, tint, seed, w=116, h=106, nails=5, hem=None, foil=False, 
     E = [f(0, j / 12) for j in range(12)] + [f(i / 24, 1) for i in range(25)] + [f(1, 1 - j / 12) for j in range(1, 13)]; m.tube([(x, y + .1, z) for x, y, z in E], .45 if not foil else .2, 'Wool' if not foil else mat, hem or tuple(.7 * c for c in tint), seg=5)
     for i, x in enumerate(at): p = f(x + .5, 0); m.tube([(p[0], p[1] + 1.6, p[2] - 1.2), (p[0], p[1] - .7, p[2] - 1.0)], .28, 'Steel', (.5, .5, .5), seg=5); m.at((p[0], p[1] - .4, p[2] - 1.1), (90, 0, 0)); m.lathe([[.8, 0], [.8, .25], [.1, .35]], 'Steel', (.6, .6, .58), seg=8); m.at()
     return m
-FREE = (12, -1)       # the window that was left open: the last one, on the left
+FREE, OPEN = (12, -1), ((9, 1), (11, 1))       # the window that was left open: the last one, on the left; and two on the right where the blanket is tied back and the night looks in
 def windows():
     curtain('Car_WinA', 'Plaid', (.80, .62, .55), 1); curtain('Car_WinB', 'Wool', (.17, .20, .13), 2, 120, 110, 6); curtain('Car_WinC', 'Quilt', (.50, .56, .66), 3, 118, 112, 5); curtain('Car_WinD', 'Wool', (.33, .10, .075), 4, 112, 104, 4, drop=9); curtain('Car_WinE', 'Canvas', (.50, .42, .30), 6, 122, 108, 6); curtain('Car_WinF', 'Chrome', (.92, .72, .34), 7, 118, 104, 5, foil=True); curtain('Car_WinG', 'Wool', (.36, .37, .38), 9, 114, 118, 4)
     curtain('Car_DoorCover', 'Wool', (.20, .13, .085), 11, 112, 212, 6)
@@ -78,11 +78,11 @@ def windows():
     order = 'BCAEDGB' 'FEACD', 'EGDFBAC' 'EBDFA'
     for j, s in enumerate((1, -1)):
         for i, x in enumerate(XW):
-            if (i, s) == FREE: continue
+            if (i, s) in (FREE, *OPEN): continue
             n = (order[j] + 'G')[i]; place('Car_WinCard' if (i, s) in ((3, 1), (7, -1)) else 'Car_Win' + n, (x + (i * 7 + j * 3) % 5 - 2, s * (W - .2), 299.5 + (i * 5 + j) % 4), 0 if s > 0 else 180)
     g = Model('Car_FreeWindow'); x = XW[FREE[0]]; onside(g, FREE[1], x, 250, 98, 88.2, 'finger', y=-141.2); place('Car_FreeWindow', id='frost_drawing')       # in the frost of the free one: a train
     q = Model('Car_Marks'); onside(q, 1, 823.5, 250, 18, 78, 'marks', .25); place('Car_Marks', id='marks')
-    d = Model('Car_Tied'); [d.sheet(lambda u, v, a=a: (x + 58 + 7 * math.cos(6.283 * u) * (.5 + .9 * abs(v - .42)), -W + 5.4 + 4.6 * math.sin(6.283 * u) * (.5 + .9 * abs(v - .42)) + .6 * math.sin(18.85 * u), 304 - 104 * v), 26, 20, 'Wool', (.42, .33, .15), size=(60, 104)) for a in (0,)]; d.tube([(x + 58 + 4.8 * math.cos(t), -W + 5.4 + 3.6 * math.sin(t), 260) for t in np.linspace(0, 6.283, 15)[:-1]], .5, 'Wool', (.60, .55, .42), seg=5, closed=True); [d.tube([(x + 58 + e, -W + 1, 303), (x + 58 + e, -W + 1.0, 306)], .4, 'Steel', (.5, .5, .5), seg=5) for e in (-4, 4)]; place('Car_Tied', id='tied_curtain')     # its blanket is tied to the post
+    d = Model('Car_Tied'); [d.sheet(lambda u, v, a=a: (x + 58 + 7 * math.cos(6.283 * u) * (.5 + .9 * abs(v - .42)), -W + 5.4 + 4.6 * math.sin(6.283 * u) * (.5 + .9 * abs(v - .42)) + .6 * math.sin(18.85 * u), 304 - 104 * v), 26, 20, 'Wool', (.42, .33, .15), size=(60, 104)) for a in (0,)]; d.tube([(x + 58 + 4.8 * math.cos(t), -W + 5.4 + 3.6 * math.sin(t), 260) for t in np.linspace(0, 6.283, 15)[:-1]], .5, 'Wool', (.60, .55, .42), seg=5, closed=True); [d.tube([(x + 58 + e, -W + 1, 303), (x + 58 + e, -W + 1.0, 306)], .4, 'Steel', (.5, .5, .5), seg=5) for e in (-4, 4)]; place('Car_Tied', id='tied_curtain'); [place('Car_Tied', (x + XW[i], 0, 0), 180, 'tied_curtain%d' % (k + 2)) for k, (i, s) in enumerate(OPEN)]     # its blanket is tied to the post
 
 # ---------------------------------------------------------------- stove and kitchen
 SX, SY = 880, 34
@@ -227,13 +227,13 @@ def build():
     for k, i, s in BED_AT: place('Car_Bed%d' % k, (XS[i], s * 86, F), 0, 'bed%d%s' % (i, 'r' if s > 0 else 'l'))
 
 GAME_LIGHTS = [
-    light((808, 30, 166), 17, 560, (1.0, .42, .14), .4, True, flicker=.18), light((848, 6, 292), 8, 460, (1.0, .60, .32), .2, flicker=.1),             # the fire at the door's slots; its glow on the pipe and the ceiling
-    light((800, -10, 322), 8, 420, (1.0, .78, .54), .1), light((985, 0, 330), 4, 300, (1.0, .76, .52), .1), light((560, 40, 318), 8, 420, (1.0, .74, .48), .1), light((330, -10, 330), 11, 460, (1.0, .74, .48), .1),        # the string
-    light((758, -330, 330), 150, 760, (.40, .58, 1.0), .5, True, to=(770, 40, 170), cone=24), light((40, 0, 340), 14, 800, (.42, .58, 1.0), 0),            # snow light through the free window; the cold empty half
+    light((838, 34, 172), 17, 560, (1.0, .42, .14), .4, True, to=(640, 10, 150), cone=74, flicker=.18), light((848, 6, 292), 8, 460, (1.0, .60, .32), .2, flicker=.1),             # the fire at the door's slots; its glow on the pipe and the ceiling
+    light((800, -10, 322), 8, 420, (1.0, .78, .54), .1), light((985, 0, 330), 6, 300, (1.0, .76, .52), .1), light((560, 40, 318), 8, 420, (1.0, .74, .48), .1), light((330, -10, 330), 11, 460, (1.0, .74, .48), .1),        # the string
+    light((636, 134, 290), 24, 620, (.38, .57, 1.0), .4, True, to=(664, -40, 150), cone=68), light((40, 0, 340), 14, 800, (.42, .58, 1.0), 0), light((378, 134, 288), 20, 620, (.38, .57, 1.0), .4, True, to=(430, -40, 160), cone=68),            # snow light through the far window that is tied open; the cold empty half; the near window
 ]
 STAGE = {'on': True, 'origin': [0, 0, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-2600, -1900], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [760, -44, F],
          'spots': [{'at': [676, 96, F], 'yaw': 0, 'sit': 51}, {'at': [985, -98, F]}, {'at': [968, 84, F]}, {'at': [676, -100, F], 'yaw': 0, 'sit': 51}, {'at': [547, 62, F], 'yaw': 0, 'sit': 51}],
-         'shots': [{'from': [96, -34, 300], 'look': [860, 6, 270], 'fov': 50}, {'from': [398, -34, 322], 'look': [318, 84, 214], 'fov': 72}, {'from': [1030, -36, 292], 'look': [700, 4, 262], 'fov': 58}, {'from': [600, 62, 296], 'look': [900, 0, 266], 'fov': 58}],
+         'shots': [{'from': [226, -34, 300], 'look': [860, 6, 270], 'fov': 50}, {'from': [398, -34, 322], 'look': [318, 84, 214], 'fov': 72}, {'from': [1030, -36, 292], 'look': [700, 4, 262], 'fov': 58}, {'from': [600, 62, 296], 'look': [900, 0, 266], 'fov': 58}],
          'trees': {'seed': 45, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-4000, -420, 4800, 420]], 'clear': []}, 'dry': [[-1040, -150, 120, 1040, 150, 430]], 'sound': {'wind': .4}}
 BRIGHT = 1.25
 SHOTS = {'near_stove': ((790, 6, 262), (880, 34, 186), 58, .9), 'near_beds': ((560, -4, 305), (370, 60, 200), 66, 1.25), 'near_window': ((862, -20, 276), (738, -126, 204), 66, 1.1), 'near_kitchen': ((850, -20, 262), (888, -120, 214), 62, 1.1), 'near_shoes': ((960, 60, 230), (1030, 92, 140), 56, 1.1), 'near_marks': ((800, 60, 262), (826, 137, 252), 50, 1.1)}

@@ -83,9 +83,9 @@ def windscreen():
     k = Model('Engine_SillSnow'); lean(k)       # what the blades pushed aside
     for s in (-1, 1): k.sheet(lambda u, v: (.5 + 7 * v * (1 - .3 * v), s * (7 + 103 * u), max(0, (3 + 9 * abs(2 * u - 1) ** 3 + 1.2 * math.sin(11 * u + s)) * (1 - v) ** .6)), 34, 6, 'Snow', size=(103, 14))
     k.at()
-    w = Model('Engine_Wiper'); w.at((0, 0, 0), (0, TILT, 0))         # zero is the pivot in the frame; it hangs down along the glass and turns about the axis square to it
-    w.at((0, 0, 0), (0, TILT + 90, 0)); w.lathe([[2.4, -4], [2.4, 1.5], [1.6, 2.4], [.1, 2.6]], 'Steel', (.3, .3, .3), seg=14); w.at((0, 0, 0), (0, TILT, 0)); a = math.radians(24)
-    P = lambda l, o=0.: (1.7 + o, l * math.sin(a), -l * math.cos(a)); w.tube([P(-3), P(30, .8), P(38)], [1.0, .7, .5], 'Steel', (.25, .25, .25), seg=7); q = [P(l) for l in np.linspace(14, 63, 9)]; w.tube([(x + .6, y, z) for x, y, z in q], .55, 'Steel', (.3, .3, .3), seg=6); w.tube([(x - .55, y, z) for x, y, z in q], .5, 'Plain', DARK, seg=5); w.at()
+    w = Model('Engine_Wiper'); w.at((0, 0, 0), (0, TILT, 0))         # zero is the pivot in the frame; it is parked along the head of the glass, out of the faces, and turns about the axis square to it (62 to 124 degrees further on it wipes)
+    w.at((0, 0, 0), (0, TILT + 90, 0)); w.lathe([[2.4, -4], [2.4, 1.5], [1.6, 2.4], [.1, 2.6]], 'Steel', (.3, .3, .3), seg=14); w.at((0, 0, 0), (0, TILT, 0)); a = math.radians(-84)
+    P = lambda l, o=0.: (1.7 + o, l * math.sin(a), -l * math.cos(a)); w.tube([P(-3), P(24, .8), P(31)], [1.0, .7, .5], 'Steel', (.25, .25, .25), seg=7); q = [P(l) for l in np.linspace(13, 48, 9)]; w.tube([(x + .6, y, z) for x, y, z in q], .55, 'Steel', (.3, .3, .3), seg=6); w.tube([(x - .55, y, z) for x, y, z in q], .5, 'Plain', DARK, seg=5); w.at()
 
 def doors():
     m = Model('Engine_SideDoor'); w, h = 58.6, 180         # zero: hinge on the floor; it runs to +x, its inside looks to -y
@@ -234,11 +234,11 @@ def build():
 GAME_LIGHTS = [
     light((504, 14, 372), 5, 330, (1.0, .86, .66), .1), light((548, -8, 366), 6, 420, (.90, .90, .88), 0), light((486, 88, 300), .9, 90, (1.0, .66, .32), 0),                   # the caged lamp; the glow of the dials
     light((326, 4, 352), 75, 560, (1.0, .32, .09), .7, True, to=(470, 0, 330), cone=62, flicker=.05), light((190, 74, 384), 16, 420, (1.0, .30, .08), .3), light((300, 86, 300), 26, 420, (1.0, .32, .09), .5, True, to=(470, 84, 240), cone=60),            # the engine, through the door's window and the grille
-    light((800, -30, 420), 130, 900, (.62, .76, 1.0), 0, True, to=(440, 0, 300), cone=26), light((478, -330, 380), 60, 600, (.55, .68, .92), 0, False, to=(440, 0, 300), cone=30),         # what the snow throws back from the headlight; night at the side
+    light((800, -30, 420), 130, 900, (.62, .76, 1.0), 0, True, to=(440, 0, 300), cone=26), light((478, -330, 380), 60, 600, (.55, .68, .92), 0, False, to=(440, 0, 300), cone=30), light((500, -112, 350), 3.5, 260, (.78, .86, 1.0), 0),         # what the snow throws back from the headlight; night at the side
 ]
 STAGE = {'on': True, 'origin': [0, 0, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-1500, -900], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [402, -28, F],
          'spots': [{'at': [452, 84, F], 'yaw': 0, 'sit': 51}, {'at': [452, -84, F], 'yaw': 0, 'sit': 51}, {'at': [396, 42, F]}, {'at': [390, -100, F]}, {'at': [390, 106, F]}, {'at': [452, 2, F]}],
-         'shots': [{'from': [742, -40, 306], 'look': [430, 4, 344], 'fov': 50}, {'from': [424, 20, 362], 'look': [548, 62, 292], 'fov': 66}, {'from': [728, 96, 304], 'look': [420, 46, 354], 'fov': 34}, {'from': [500, -352, 304], 'look': [430, 40, 346], 'fov': 36}],
+         'shots': [{'from': [742, -40, 306], 'look': [430, 4, 344], 'fov': 50}, {'from': [424, 20, 362], 'look': [548, 62, 292], 'fov': 66}, {'from': [728, 96, 304], 'look': [420, 46, 354], 'fov': 34}, {'from': [574, -238, 306], 'look': [396, -10, 362], 'fov': 42}],
          'trees': {'seed': 44, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-3600, -420, 4800, 420]], 'clear': []}, 'dry': [[40, -150, 195, 556, 150, 410]], 'sound': {'wind': .45}}
 BRIGHT = 1.1
 SHOTS = {'near_dials': ((478, 74, 296), (536, 80, 268), 62, 1.1), 'near_stand': ((458, 78, 312), (498, 34, 284), 62, 1.1), 'near_back': ((545, 30, 345), (355, 4, 300), 78, 1.0), 'near_left': ((400, 36, 350), (540, -90, 262), 66, 1.1), 'near_track': ((372, -8, 352), (560, 6, 322), 74, 1.0)}

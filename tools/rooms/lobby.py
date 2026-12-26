@@ -225,16 +225,16 @@ def mattress():
     E = [(i / 20, 0) for i in range(20)] + [(1, i / 34) for i in range(34)] + [(1 - i / 20, 1) for i in range(20)] + [(0, 1 - i / 34) for i in range(34)]; n = len(E); A, B = [f(*e, 1) for e in E], [f(*e, -1) for e in E]; m.add(A + B, [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)], 'Canvas', (.56, .55, .49), uv=[[(i * .22, 0), (i * .22 + .22, 0), (i * .22 + .22, .8), (i * .22, .8)] for i in range(n)], smooth=True); [m.tube(q, .7, 'Canvas', (.42, .44, .44), seg=5, closed=True) for q in (A, B)]
     p = [f(.93, .62, 1), f(.93, .69, 1)]; x = p[0][0] + 1; y = p[0][1]; CP(m, [(x, y + 1, p[0][2]), (x + .6, y - 6, p[0][2]), (x + .2, y - 6, p[1][2]), (x - .4, y + 1, p[1][2])], 'mtag')
     shade(m, 0, lambda x, y, z: .72 + .28 * min(1, z / 40) - .14 * math.exp(-(((y - 9) / 24) ** 2 + ((z - 96) / 26) ** 2)))
-def fridge(name='Lobby_Fridge', ajar=0):
-    """White, 74 wide, 170 high, frost-free. It has not hummed for a while. It looks to +x; zero: the middle of its back on the floor."""
-    m = Model(name); E = (.80, .80, .77); m.box((0, -37, 4), (62, 37, 170), 'Enamel', E, 1.2, seg=2); m.box((5, -35, 0), (60, 35, 4.4), 'Plain', DARK, .3); [m.box((61, -33 + 6.7 * i, 4), (62.4, -28 + 6.7 * i, 9), 'Plain', (.08, .08, .08), .2) for i in range(10)]
+def fridge(name='Lobby_Fridge', ajar=0, E=(.80, .80, .77), side=1, notes=((36, 98, 0, .26, 7), (50, 84, .30, .47, 4.6), (22, 76, .54, .71, 4.6), (44, 108, .76, 1, 6)), worn=None):
+    """White, 74 wide, 170 high, frost-free. It has not hummed for a while. It looks to +x; zero: the middle of its back on the floor. side: -1 has the handles at -y. worn: another piece of the enamel."""
+    m = Model(name); m.box((0, -37, 4), (62, 37, 170), 'Enamel', E, 1.2, seg=2, shift=worn); gy = 37 + 31 * side; m.box((5, -35, 0), (60, 35, 4.4), 'Plain', DARK, .3); [m.box((61, -33 + 6.7 * i, 4), (62.4, -28 + 6.7 * i, 9), 'Plain', (.08, .08, .08), .2) for i in range(10)]
     for z0, z1, a in ((11, 118, ajar), (120, 169.4, 0)):
-        m.M = Matrix.Translation((62.4, -37, 0)) @ R((0, 0, -a)).to_4x4(); m.box((-.6, 1, z0 + 1), (.8, 73, z1 - 1), 'Plain', (.30, .30, .29), .3); m.box((.6, 0, z0), (6.6, 74, z1), 'Enamel', E, 1.6, seg=3)
-        q = (z1 - 40, z1 - 6) if z0 < 50 else (z0 + 5, z0 + 32); m.tube(curve([(6.4, 68, q[0]), (10.4, 68, q[0] + 2), (10.8, 68, (q[0] + q[1]) / 2), (10.4, 68, q[1] - 2), (6.4, 68, q[1])], 4), 1.2, 'Enamel', (.62, .62, .60), seg=8)
-        if z0 > 50: onfront(m, 6.75, 23, 160, 26, 6.2, 'fridge')
-        else: onfront(m, 6.75, 14, 106, 9, 12.5, 'energy') if name == 'Lobby_Fridge' else None; u0, v0, u1, v1 = SPOT['magnet']; [m.card([(6.95, y + b, z), (6.95, y, z), (6.95, y, z + 5), (6.95, y + b, z + 5)], 'Carrow', (u0 + (u1 - u0) * a0, v0, u0 + (u1 - u0) * a1, v1)) for y, z, a0, a1, b in ((36, 98, 0, .26, 7), (50, 84, .30, .47, 4.6), (22, 76, .54, .71, 4.6), (44, 108, .76, 1, 6))]
-    m.at(); [m.box((60, -37, z - 1.6), (70, -30, z + 1.2), 'Steel', (.6, .6, .58), .4) for z in (119, 170.4)]; m.box((-5, -28, 14), (-.4, 28, 150), 'Plain', (.04, .04, .042), .3)
-    shade(m, 0, lambda x, y, z: 1 - .30 * math.exp(-(((y - 31) / 7) ** 2 + ((z - 92) / 22) ** 2)) - .22 * max(0, 1 - z / 26)); return m
+        m.M = Matrix.Translation((62.4, -37, 0)) @ R((0, 0, -a)).to_4x4(); m.box((-.6, 1, z0 + 1), (.8, 73, z1 - 1), 'Plain', (.30, .30, .29), .3); m.box((.6, 0, z0), (6.6, 74, z1), 'Enamel', E, 1.6, seg=3, shift=worn and (worn[0] + z0 / 300, worn[1]))
+        q = (z1 - 40, z1 - 6) if z0 < 50 else (z0 + 5, z0 + 32); m.tube(curve([(6.4, gy, q[0]), (10.4, gy, q[0] + 2), (10.8, gy, (q[0] + q[1]) / 2), (10.4, gy, q[1] - 2), (6.4, gy, q[1])], 4), 1.2, 'Enamel', tuple(.78 * c for c in E), seg=8)
+        if z0 > 50: onfront(m, 6.75, 37 - 14 * side, 160, 26, 6.2, 'fridge')
+        else: onfront(m, 6.75, 14, 106, 9, 12.5, 'energy') if name == 'Lobby_Fridge' else None; u0, v0, u1, v1 = SPOT['magnet']; [m.card([(6.95, y + b, z), (6.95, y, z), (6.95, y, z + 5), (6.95, y + b, z + 5)], 'Carrow', (u0 + (u1 - u0) * a0, v0, u0 + (u1 - u0) * a1, v1)) for y, z, a0, a1, b in notes]
+    m.at(); [m.box((60, -33.5 * side - 3.5, z - 1.6), (70, -33.5 * side + 3.5, z + 1.2), 'Steel', (.6, .6, .58), .4) for z in (119, 170.4)]; m.box((-5, -28, 14), (-.4, 28, 150), 'Plain', (.04, .04, .042), .3)
+    shade(m, 0, lambda x, y, z: 1 - .30 * math.exp(-(((y - 31 * side) / 7) ** 2 + ((z - 92) / 22) ** 2)) - .22 * max(0, 1 - z / 26)); return m
 def crate():
     """A milk crate, 33 x 33 x 28, open side up or down."""
     m = Model('Lobby_Crate'); c = (.10, .13, .24)
@@ -282,10 +282,17 @@ def fittings():
     s = Model('Lobby_Shovel'); s.tube([(0, 0, 34), (0, 0, 128)], 1.5, 'Pine', (.70, .56, .40), seg=8); s.tube([(0, -7, 134), (0, 7, 134)], 1.4, 'Plain', (.30, .06, .04), seg=7); [s.tube([(0, 0, 127), (0, e * 7, 134)], 1.1, 'Plain', (.30, .06, .04), seg=6) for e in (-1, 1)]; s.sheet(lambda u, v: (4 - 6 * v - 3 * (2 * u - 1) ** 2, -23 + 46 * u, 1 + 37 * v), 12, 6, 'Plain', (.28, .055, .04), size=(46, 37)); s.sheet(lambda u, v: (3.2 - 6 * v - 3 * (2 * u - 1) ** 2, -23 + 46 * u, 1 + 37 * v), 12, 6, 'Plain', (.28, .055, .04), size=(46, 37)); s.tube([(4 - 3 * (2 * u - 1) ** 2, -23 + 46 * u, 1) for u in np.linspace(0, 1, 9)], .7, 'Steel', (.5, .5, .5), seg=5); s.tube([(.4, 0, 28), (0, 0, 40)], 2, 'Plain', (.28, .055, .04), seg=7)
     w = Model('Lobby_Mat'); w.sheet(lambda u, v: (-48 + 96 * u, -74 + 148 * v, (1.1 + .25 * math.sin(16 * u) * math.sin(9 * v) + 3.0 * math.exp(-((u - .1 - .3 * v) / .05) ** 2) * (v > .55) * (v - .55) * 2) * (1 if .02 < u < .98 and .02 < v < .98 else .1)), 30, 30, 'Wool', (.075, .07, .062), size=(96, 148)); shade(w, 0, lambda x, y, z: .6 if abs(x) > 42 or abs(y) > 68 else 1)
 def drift():
-    """Snow that came in with them, a finger deep, pushed aside by the door; its edge runs out under the floor, so it ends thin."""
-    m = Model('Lobby_Blown'); r = random.Random(7)
-    for cx, cy, a, b, h, ph in ((4, -44, 62, 40, 3.0, 1.), (34, -76, 26, 15, 2.2, 3.), (58, -26, 20, 11, 1.2, 5.)): m.sheet(lambda u, v: (lambda t, q: (max(-13, cx + a * q * math.cos(t) * (1 + .16 * math.sin(3 * t + ph) + .10 * math.sin(7 * t + 2 * ph))), cy + b * q * math.sin(t) * (1 + .14 * math.sin(2 * t + ph) + .09 * math.sin(5 * t + ph)), h * (1 - q ** 1.7) * (1 + .3 * math.sin(.21 * cx + 4 * q * math.cos(t) + ph) + .15 * math.sin(9 * q * math.sin(t))) - .35))(6.2832 * u, v), 40, 12, 'Snow', size=(2 * a, a))
-    for _ in range(34): q = r.uniform(.3, 1.1); m.ball((abs(r.gauss(20, 38)), -48 + r.gauss(0, 26), .1), (q * 1.4, q, q * .5), 'Snow', seg=7, rings=4)
+    """Snow that came in with them, a finger deep, pushed aside by the door: soft heaps that run out flat to nothing, and grains toward the room."""
+    m = Model('Lobby_Blown'); r = random.Random(7); H_ = [(2, -62, 13, 20, 3.4), (-4, -36, 11, 16, 2.2), (15, -72, 14, 11, 1.7), (22, -40, 17, 12, .9), (38, -58, 15, 13, .75), (8, -20, 9, 9, .8)]
+    z = lambda x, y: sum(h * math.exp(-((x - a) / p) ** 2 - ((y - b) / q) ** 2) for a, b, p, q, h in H_) * (1 + .13 * math.sin(.31 * x + .2 * y) + .08 * math.sin(.45 * y - .33 * x)) + .07 * math.sin(.5 * x + 1 + math.sin(.3 * y)) * math.sin(.43 * y + math.sin(.37 * x)) - .16
+    X, Y = np.arange(-13, 90, 1.6), np.arange(-104, 18, 1.6); n = len(X); Z = [[z(x, y) for x in X] for y in Y]; F = [[j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i] for j in range(len(Y) - 1) for i in range(n - 1) if max(Z[j][i], Z[j][i + 1], Z[j + 1][i], Z[j + 1][i + 1]) > 0]
+    use = {k: i for i, k in enumerate(sorted({k for f in F for k in f}))}; V = [(X[k % n], Y[k // n], Z[k // n][k % n]) for k in use]; F = [[use[k] for k in f] for f in F]; m.add(V, F, 'Wallcoat', (1.0, 1.05, 1.13), smooth=True)      # matt and plain: the skin of the snow outside is too coarse for a finger's depth
+    for _ in range(150):
+        q = r.uniform(.12, .5); x, y = -8 + abs(r.gauss(0, 46)), -52 + r.gauss(0, 27)
+        if z(x, y) < .1: m.ball((x, y, max(0, z(x, y)) + .1 * q), (q * 1.3, q, q * .6), 'Wallcoat', (1.0, 1.05, 1.13), seg=6, rings=4)
+    for _ in range(4000):       # and a dusting along the edge
+        x, y = r.uniform(-10, 80), r.uniform(-104, 16)
+        if -.15 < z(x, y) < .05 and r.random() < .7: q = r.uniform(.10, .30); m.ball((x, y, .05), (q * 1.4, q, q * .5), 'Wallcoat', (1.0, 1.05, 1.13), seg=5, rings=3)
 def underfoot():
     m = Model('Lobby_Wet'); r = random.Random(6)
     lying(m, 108, -70, .16, 150, 115, 'wetA', 20); lying(m, 210, 10, .20, 130, 110, 'wetB', 80); lying(m, 330, 70, .14, 90, 70, 'wetA', 200)
@@ -323,6 +330,6 @@ STAGE = {'on': True, 'origin': [0, 0, 0], 'moon': .12, 'exposure': .95, 'fill': 
          'shots': [{'from': [44, 318, 152], 'look': [560, -118, 150], 'fov': 68}, {'from': [500, -100, 150], 'look': [648, -276, 68], 'fov': 60}, {'from': [580, 100, 150], 'look': [200, -20, 146], 'fov': 64}, {'from': [842, 300, 156], 'look': [250, -120, 128], 'fov': 62}],
          'trees': {'seed': 21, 'count': 0, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1264, 1900, 1264]], 'clear': []}, 'dry': [[-14, -364, -20, 1560, 364, 620]], 'sound': {'wind': .3}}
 EXTRA = [((560, -62), 172, None)]
-SHOTS = {'near_barricade': ((330, 20, 150), (40, 70, 110), 84, .6), 'near_gate': ((330, -30, 140), (120, -170, 100), 62, .6), 'near_boxes': ((420, -190, 150), (432, -350, 146), 66, .4), 'near_watch': ((560, -150, 130), (640, -290, 70), 60, .3), 'near_lift': ((640, -20, 150), (900, -120, 130), 60, .6), 'near_stairs': ((640, 60, 150), (900, 107, 130), 60, .4), 'top': ((880, 330, 296), (300, -120, 0), 84, 1.0), 'left': ((500, -340, 170), (0, 60, 100), 80, .8)}
+SHOTS = {'near_barricade': ((330, 20, 150), (40, 70, 110), 84, .6), 'near_blown': ((120, -40, 120), (10, -52, 0), 50, .7), 'near_gate': ((330, -30, 140), (120, -170, 100), 62, .6), 'near_boxes': ((420, -190, 150), (432, -350, 146), 66, .4), 'near_watch': ((560, -150, 130), (640, -290, 70), 60, .3), 'near_lift': ((640, -20, 150), (900, -120, 130), 60, .6), 'near_stairs': ((640, 60, 150), (900, 107, 130), 60, .4), 'top': ((880, 330, 296), (300, -120, 0), 84, 1.0), 'left': ((500, -340, 170), (0, 60, 100), 80, .8)}
 if __name__ == '__main__' and sys.argv[1:2] == ['drape']: bpy.ops.wm.read_factory_settings(use_empty=True); cottage.under = under; np.save(WORK + 'cloth/%s.npy' % sys.argv[2], cottage.drape(sys.argv[2], 100)); print('blanket', sys.argv[2]); sys.exit()
 run(globals())

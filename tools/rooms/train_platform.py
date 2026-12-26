@@ -8,12 +8,12 @@ from farmhouse import shade
 from train_platform_signs import SPOT
 import train_car
 kit.GLOW.clear()
-GAP, COUPLER = 95, 90              # between the two end sills; height of the coupler over the rails. Change them here, all else follows
+GAP, COUPLER = 95, 88              # between the two end sills; height of the coupler over the rails. Change them here, all else follows
 NAME, EVENTS = 'train_platform', []
 GLOWS = {'PlatLamp': ((1.0, .74, .42), 16.0), 'PlatRed': ((1.0, .035, .02), 5.0), 'PlatPane': ((1.0, .40, .13), .4)}
 DECK, DEEP, WIDE, BACK, EAVE = 129, 133, 146, 520, 360           # floor; from the sill to the wall with the door; half the body; how much of the car is built; where the roof begins
 A, B = -GAP / 2, GAP / 2; OUT = (-3000, -260, 3000, 260); BOGIE = (A - 298, B + 298)
-OTHERS = [{'shape': 'model', 'mesh': '/Game/Vehicles/Train/SM_Train_Bogie', 'at': [x, 0, 0]} for x in BOGIE]          # export_stop.py does not read this yet
+OTHERS = [{'shape': 'model', 'mesh': '/Game/Vehicles/Train/SM_Train_Bogie', 'at': [x, 0, 0]} for x in BOGIE]
 GREEN, STRIPE, CREAM, STEEL, DARK, RUST = (.042, .092, .066), (.62, .58, .46), (.56, .53, .42), (.105, .105, .105), (.022, .022, .024), (.30, .19, .13)
 def PP(m, c, k): m.card(c, 'Plat', SPOT[k])
 def fore(m, x, y, z, w, h, k): PP(m, [(x, y + w / 2, z - h / 2), (x, y - w / 2, z - h / 2), (x, y - w / 2, z + h / 2), (x, y + w / 2, z + h / 2)], k)       # on a face that looks to +x (read looking to -x)
@@ -135,13 +135,29 @@ def track():
     p = Model('Plat_Steps')
     for i in range(7): q = i / 6; x, y = 96 + 330 * q, -196 - 14 * math.sin(2.4 * q); e = (-1) ** i * 9; xx, yy = x, y + e; z = f((xx + X) / (2 * X), (yy + Y) / (2 * Y))[2] + .25; h, w = 27, 11; PP(p, [(xx - h / 2, yy - w / 2, z), (xx - h / 2, yy + w / 2, z), (xx + h / 2, yy + w / 2, z), (xx + h / 2, yy - w / 2, z)], 'print')
 
+def land():
+    """What lies beyond the line: snow that rises on both sides as in a cutting, with firs on it, so that no level horizon is seen. The near side stays flat as far as the camera of the wide picture."""
+    m = Model('Plat_Bank'); r = np.random.default_rng(12); p = r.uniform(0, 6.3, 9); ease = lambda t: min(1, max(0, t)) ** 2 * (3 - 2 * min(1, max(0, t)))
+    def h(x, y):
+        a = abs(y); foot, top_ = (290, 720) if y > 0 else (700, 1150); k = ease((a - foot) / (top_ - foot + 90 * math.sin(x * .0031 + p[0]))); far = ease((a - top_) / 1500)
+        return -24 + 21 * ease((a - 222) / 34) + k * (96 + 34 * math.sin(x * .0042 + p[1]) + 15 * math.sin(x * .011 + a * .004 + p[2])) + far * 330 + min(1, max(0, a - 240) / 120) * (5 * math.sin(x * .012 + a * .017 + p[3]) * math.sin(a * .013 - x * .005 + p[4]) + 1.8 * math.sin(x * .031 + 2 * math.sin(a * .012) + p[5])) + 9 * k * math.sin(x * .019 + p[6]) * math.sin(a * .015 + p[7])
+    for s in (-1, 1): m.sheet(lambda u, v: (lambda x, y: (x, y, h(x, y)))(-3000 + 6000 * u, s * (222 + 2080 * v ** 1.5)), 130, 40, 'Snow', size=(6000, 2080))
+    for name, tall, wide, seed in (('Plat_FirA', 620, 150, 2), ('Plat_FirB', 430, 98, 5)):
+        f = Model(name); q = random.Random(seed); f.tube([(0, 0, -40), (0, 0, tall * .97)], [tall * .021, 1.5], 'Pine', (.10, .08, .065), seg=7); n = 22; K = 10
+        for k in range(K):
+            z, a = tall * (.10 + .087 * k), wide * (1 - k / (K + .5)) ** .85; j = [q.uniform(.66, 1.12) for _ in range(n)]; tw = q.uniform(0, 6)
+            def tier(e, up): return lambda u, v: (lambda i, t: ((3 + a * e * j[i] * (1 if i % 2 else .60) * v) * math.cos(t), (3 + a * e * j[i] * (1 if i % 2 else .60) * v) * math.sin(t), z + tall * .115 * (1 - v) ** 1.4 - (18 if i % 2 else 3) * v * v + up * (1 - .8 * v)))(int(round(u * n)) % n, tw + 2 * math.pi * u)
+            f.sheet(tier(1, 0), n, 3, 'Wool', (.014, .026, .022), size=(300, 160)); f.sheet(tier(.74, 5), n, 3, 'Snow', (.60, .66, .76), size=(300, 160))
+    F_ = ((-2150, 1300), (-1720, 900), (-1420, 1250), (-1150, 860), (-930, 1120), (-690, 900), (-480, 1330), (-300, 960), (-60, 1180), (170, 900), (390, 1290), (560, 980), (800, 1160), (1010, 850), (1260, 1210), (1580, 930), (1890, 1240), (2250, 1000), (-1900, -1500), (-1300, -1250), (-820, -1560), (640, -1500), (960, -1230), (1330, -1450), (1800, -1280))
+    for i, (x, y) in enumerate(F_): place('Plat_Fir' + 'AAB'[i % 3], (x, y, h(x, y) - 6), 67 * i % 360)
+
 def left_behind():
     """On car B: a suitcase that is already over, a mitten frozen to the rail."""
     import motel; motel.suitcase('Plat_Case', (.17, .095, .05), 56, 38, 17); m = Model('Plat_Mitten'); t = (.45, .05, .045); m.ball((0, 0, 1.6), (7, 4.2, 1.8), 'Wool', t, seg=16, rings=8); m.ball((1.4, 4.4, 1.4), (3.2, 1.7, 1.3), 'Wool', t, seg=10, rings=6); m.tube([(-6, 0, 1.6), (-10.6, 0, 1.2)], [2.9, 3.2], 'Wool', (.6, .56, .48), seg=12)
 
 LAMP = (A - 24, -34, EAVE + 34)
 def build():
-    body(); deck(); fittings(); icing(); track(); left_behind(); place('Plat_Track'); place('Plat_Drift'); place('Plat_Steps')
+    body(); deck(); fittings(); icing(); track(); land(); left_behind(); place('Plat_Bank'); place('Plat_Track'); place('Plat_Drift'); place('Plat_Steps')
     for c, x, yaw, s in (('a', A, 0, 1), ('b', B, 180, -1)):         # s turns a local place into the world's
         P = lambda dx, y, z=0: (x + s * dx, s * y, z)
         for n in ('Body', 'Deck'): place('Plat_' + n, P(0, 0), yaw, '%s_%s' % (c, n.lower()))
@@ -156,11 +172,12 @@ GAME_LIGHTS = [
     light(L, 44, 700, (1.0, .74, .44), .8, True, flicker=.04), light((0, -130, 330), 11, 460, (1.0, .82, .62), 0), light((0, 110, 320), 7, 420, (.80, .86, 1.0), 0),          # the lamp; soft light for faces on both cars
     light((B + 118, 0, 334), 3, 260, (1.0, .10, .05), .4), light((-10, 60, 165), 14, 240, (.80, .88, 1.0), 0),          # the red markers of car B; a little light on the coupling
     light((-160, -900, 620), 260, 1900, (.46, .62, 1.0), 0, True, to=(0, 0, 150), cone=30), light((260, 700, 520), 110, 1500, (.42, .56, .95), 0, False, to=(0, 0, 160), cone=36),            # the night
+    light((0, 640, 820), 60, 2000, (.52, .66, 1.0), 0), light((0, -1150, 760), 45, 1700, (.52, .66, 1.0), 0),          # what light there is lies on the snow beside the line
 ]
 STAGE = {'on': True, 'origin': [0, 0, 0], 'moon': .2, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-2600, -2200], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [A - 62, -8, DECK],
          'spots': [{'at': [B + 60, 6, DECK]}, {'at': [A - 104, -82, DECK]}, {'at': [B + 104, -78, DECK]}, {'at': [A - 54, 70, DECK]}, {'at': [B + 52, 74, DECK]}],
-         'shots': [{'from': [-30, -540, 230], 'look': [4, 0, 268], 'fov': 54}, {'from': [A + 4, 40, 268], 'look': [4, -4, 100], 'fov': 58}, {'from': [-96, -262, 292], 'look': [128, 4, 272], 'fov': 52}, {'from': [104, -262, 292], 'look': [-124, 4, 272], 'fov': 52}],
-         'trees': {'seed': 46, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-4000, -520, 4800, 520]], 'clear': []}, 'dry': [[A - BACK, -146, 120, A, 146, 430], [B, -146, 120, B + BACK, 146, 430]], 'sound': {'wind': .8}}
+         'shots': [{'from': [-30, -540, 230], 'look': [4, 0, 268], 'fov': 54}, {'from': [A + 4, 40, 268], 'look': [4, -4, 100], 'fov': 58}, {'from': [-20, -250, 292], 'look': [140, 4, 272], 'fov': 52}, {'from': [20, -250, 292], 'look': [-140, 4, 272], 'fov': 52}],
+         'trees': {'seed': 46, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-4000, -2200, 4800, 2200]], 'clear': []}, 'dry': [[A - BACK, -146, 120, A, 146, 430], [B, -146, 120, B + BACK, 146, 430]], 'sound': {'wind': .8}}
 BRIGHT = 1.1
 SHOTS = {'near_wheel': ((16, 168, 276), (A - 26, 100, 226), 60, 1.1), 'near_steps': ((60, -330, 210), (B + 90, -150, 130), 56, 1.2), 'near_lamp': ((60, -20, 300), (A - 40, -30, 330), 62, 1.0), 'near_mitten': ((8, -120, 262), (B + 10, -80, 224), 56, 1.1), 'under': ((-10, -250, 60), (0, 0, 60), 60, 1.6)}
 

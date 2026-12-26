@@ -103,9 +103,14 @@ def shell():
     for y in (-45, 45): m.box((-13.6, y - 1.6, 0), (.4, y + 1.6, 205), 'Pine', (.36, .30, .24), .4, along=2)
     m.box((-13.6, -45, 203.4), (.4, 45, 206), 'Pine', (.36, .30, .24), .4, along=1); m.box((-1, -65, 203.6), (5.4, 65, 219), 'Pine', (.37, .31, .25), 1.1, along=1); m.box((-15, -45, -4), (3, 45, 1.3), 'Pine', (.36, .32, .28), .8, along=1)
     shade(m, n0, lambda x, y, z: (.62 + .38 * min(1, max(0, z) / 40)))
-    # where the mortar has fallen out somebody has pushed in a rag, a sock and a bread bag
-    for x, y, z, l, c, ax in ((0, -98, 151, 26, (.20, .26, .33), 'x'), (0, 86, 101, 20, (.42, .36, .26), 'x'), (250, -W, 137, 30, (.36, .10, .09), 'y')):
-        q = random.Random(z); P_ = [(-(4.2 + q.uniform(-1, 1)), y - l / 2 + l * i / 8, z + q.uniform(-.7, .7)) if ax == 'x' else (x - l / 2 + l * i / 8, y - 4.2 + q.uniform(-1, 1), z + q.uniform(-.7, .7)) for i in range(9)]; m.tube(curve(P_, 3), [q.uniform(1.7, 2.9) for _ in range(25)], 'Wool', c, seg=8)
+    # where the mortar has fallen out somebody has pushed in a rag, a sock and a bread bag: pressed deep between the logs with a stick, one corner left hanging
+    for x, y, z, l, c, ax, at, drop in ((0, -98, 150, 26, (.20, .26, .33), 'x', .80, 7.4), (0, 86, 100, 20, (.42, .36, .26), 'x', .24, 6.2), (250, -W, 137.5, 30, (.36, .10, .09), 'y', .30, 7.8)):
+        q = random.Random(z); ph = [q.uniform(0, 6.3) for _ in range(6)]; P_ = lambda d, t, zz: (d, y - l / 2 + t, zz) if ax == 'x' else (x - l / 2 + t, y + d, zz)
+        def wad(u, v): e = min(1, 5.5 * u + .10 * math.sin(9 * v + ph[0]), 5.5 * (1 - u) + .10 * math.sin(8 * v + ph[1])); e = max(0, e) ** .7; k = 2 * v - 1; return P_(-7.2 + e * (2.5 * (1 - .55 * k * k) + .55 * math.sin(.42 * l * u + 1.3 * k + ph[2]) + .28 * math.sin(.95 * l * u - 1.7 * k + ph[3])), l * u + .5 * math.sin(5 * k + ph[4]), z + k * (.5 + 2.3 * e) + .35 * math.sin(.5 * l * u + ph[5]))
+        n0 = len(m.bm.faces); m.sheet(wad, 54, 10, 'Wool', c, size=(l, 7))
+        skin_ = lambda h: -13.2 + math.sqrt(max(0, 13.5 ** 2 - (12.5 - h) ** 2)) + .45          # the round of the log under it
+        def corner(u, v): h = 1.6 + (drop - 1.6) * v; w = 4.4 * (1 - .82 * v) + .4; return P_((-5.4 + (skin_(h) + 5.4) * min(1, 3.4 * v)) + .35 * math.sin(9 * u + 4 * v + ph[1]) * (1 - .4 * v) + .3, l * at + (2 * u - 1) * w + 1.3 * v * v + .3 * math.sin(7 * v + ph[2]), z - h + .5 * math.sin(3 * u + ph[3]) * v)
+        m.sheet(corner, 14, 12, 'Wool', c, size=(9, 8)); m.tube([corner(0, i / 10) for i in range(11)] + [corner(i / 4, 1) for i in range(1, 5)] + [corner(1, 1 - i / 10) for i in range(1, 11)], .16, 'Wool', tuple(1.2 * k for k in c), seg=5)
     return m
 def floor():
     """Wide boards. Once they were painted grey; where people walk the paint has gone."""
@@ -246,15 +251,15 @@ def bag():
     """A mummy bag for the deep cold: down in tubes across it, the hood empty, the zip open to the hip and the corner thrown back. Its head is at -x."""
     m = Model('Ranger_Bag'); C, IN = (.46, .115, .030), (.095, .11, .125); hw = lambda x: 18 + 15.5 * min(1, max(0, (88 - x) / 96)) ** .8 * (1 - .32 * max(0, (-60 - x) / 32) ** 2) - 6 * max(0, (x - 78) / 12) ** 2; sway = lambda x: 5 * math.sin((x + 90) * .017) - 2
     tubes = lambda x, y: 1.9 * abs(math.sin(math.pi * (x + 1.6 * math.sin(y * .09 + 1)) / 12.4)) ** .5 + .9 * math.sin(x * .07 + 1.1) * math.cos(y * .09) + .5 * math.sin(y * .34 + .9 * math.sin(x * .11)) + .35 * math.sin(x * .41 + y * .3)
-    m.sheet(lambda u, v: (lambda x, y: (x, sway(x) + y * hw(x), 1.0 + 3.2 * abs(y) ** 3 + 1.2 * math.sin(6 * y + x * .1) ** 2 + 5.5 * max(0, (-66 - x) / 26) ** 2))(-92 + 100 * u, 2 * v - 1), 30, 14, 'Canvas', IN, size=(100, 66))       # its bottom, one sees the lining
+    low = lambda u, v: (lambda x, y: (x, sway(x) + y * hw(x), 1.0 + 3.2 * abs(y) ** 3 + 1.2 * math.sin(6 * y + x * .1) ** 2 + 5.5 * max(0, (-66 - x) / 26) ** 2))(-92 + 100 * u, 2 * v - 1); m.sheet(low, 30, 14, 'Canvas', IN, size=(100, 66))       # its bottom, one sees the lining
     cut = lambda v: -44 + 46 * v ** 1.5
     def up(u, v): y = 2 * v - 1; x = cut(v) + (90 - cut(v)) * u; e = max(0, 1 - abs(y) ** 3.4) ** .5 * max(0, 1 - max(0, (x - 74) / 16) ** 2.4) ** .5; return (x, sway(x) + y * hw(x) * 1.03, .6 + e * (9.4 + tubes(x, y * 30) - 3 * math.exp(-((x - 10) / 34) ** 2 - (y / .5) ** 2)))
     n0 = len(m.bm.faces); m.sheet(up, 76, 24, 'Canvas', C, size=(130, 66)); shade(m, n0, lambda x, y, z: .60 + .042 * z)
     def flap(u, v): p = up(0, v); s = u * (8 + 26 * v); return (p[0] + s, p[1] - 1.5 * u * v, up(min(.6, s / 100), v)[2] + .9 + 3.4 * math.sin(math.pi * min(1, u * 1.1)) ** .7 + .7 * math.sin(10 * v + 4 * u))
     m.sheet(flap, 10, 24, 'Canvas', IN, size=(30, 66)); m.tube([flap(1, i / 24) for i in range(25)], .7, 'Canvas', C, seg=6); m.tube([flap(0, i / 24) for i in range(25)], 1.3, 'Canvas', C, seg=7)
-    # the hood: a thick roll round the face
-    m.tube([(-90 + 24 * abs(t) ** 1.7 - 2, sway(-80) + 25.5 * math.sin(t * 1.42), 5.6 + 3.4 * (1 - abs(t))) for t in np.linspace(-1, 1, 19)], [2.4 + 2.4 * (1 - abs(t)) ** .5 + .5 * math.sin(17 * t) for t in np.linspace(-1, 1, 19).tolist()], 'Canvas', C, seg=9)
-    m.tube([(x, sway(x) + hw(x) * 1.04, 3.6) for x in range(2, 78, 8)], .45, 'Plain', DARK, seg=5); m.tube([(-72, 20, 9), (-66, 25, 6), (-69, 30, 2), (-61, 34, 1)], .28, 'Plain', (.55, .54, .50), seg=5)
+    # the hood lies open and flat: only its hem, in the colour of the outside
+    m.tube([low(.48 - .48 * i / 12, 0) for i in range(12)] + [low(0, i / 14) for i in range(15)] + [low(.94 * i / 22, 1) for i in range(1, 23)], .9, 'Canvas', C, seg=7)
+    m.tube([(x, sway(x) + hw(x) * 1.04, 3.6) for x in range(2, 78, 8)], .45, 'Plain', DARK, seg=5)
 def rolled(name, tint, l=44, r_=13):
     """A bag in its sack, straps round it."""
     m = Model(name); m.at((0, 0, r_ - .6), (0, 90, 0)); prof = [[2, -l / 2 - 1.4], [6, -l / 2 - .6], [r_ * .82, -l / 2 + .4], [r_, -l / 2 + 4], [r_ * 1.02, 0], [r_ * .98, l / 2 - 5], [r_ * .72, l / 2 - 1], [3.4, l / 2 + 1], [3.0, l / 2 + 4], [.2, l / 2 + 3]]; m.lathe([[p[0], p[1]] for p in curve(prof, 2)], 'Canvas', tint, seg=26, cap=False); m.at()
@@ -403,13 +408,13 @@ def build():
     fewer({'Shingle': 'Pine', 'Enamel': 'Plain', 'Vinyl': 'Canvas', 'Paint': 'Pine', 'Wood': 'Pine', 'Chrome': 'Steel', 'Knit': 'Wool'})
 
 LAMP, FIRE, COLD = (.86, 1, .93), (1, .36, .10), (.40, .56, 1)
-GAME_LIGHTS = [light((322, 46, 154), 24, 800, LAMP, .35, True), light((350, 166, 32), 9, 480, FIRE, .5, True, flicker=.22), light((-190, -300, 250), 330, 900, COLD, .8, True, to=[230, -130, 30], cone=26),
+GAME_LIGHTS = [light((322, 46, 154), 24, 800, LAMP, .35, True), light((392, 178, 58), 11, 480, FIRE, .5, True, to=[250, 150, 14], cone=72, flicker=.22), light((-190, -300, 250), 330, 900, COLD, .8, True, to=[230, -130, 30], cone=26),
                light((262, -30, 196), 6.5, 420, (.95, 1, .94), .1), light((128, 4, 186), 7.5, 300, (1, .97, .88), .1), light((400, -176, 192), 8, 380, (.86, .96, 1), .1), light((560, 200, 206), 4, 240, (1, .72, .44), .1), light((320, 0, 330), 7, 460, (.62, .76, 1), .2), light((120, -140, 196), 5, 300, (.84, .92, 1), .1)]
 STAGE = {'on': True, 'origin': [0, 780000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0},
          'player': [176, -34], 'spots': [{'at': [66, -114]}, {'at': [60, -176]}, {'at': [104, -226]}, {'at': [178, -214]}, {'at': [40, 128]}, {'at': [40, -230]}, {'at': [150, -130]}, {'at': [128, 178]}],
          'shots': [{'from': [30, 254, 152], 'look': [470, -44, 160], 'fov': 68}, {'from': [176, 24, 150], 'look': [0, 1, 166], 'fov': 60}, {'from': [404, -42, 150], 'look': [80, -82, 152], 'fov': 68}, {'from': [528, -112, 156], 'look': [120, 40, 164], 'fov': 66}],
          'trees': {'seed': 41, 'count': 90, 'gap': 260, 'size': [.5, 1.0], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1214, 1554, 1214]], 'clear': []}, 'dry': [[-14, -314, -20, 654, 314, 460]], 'sound': {'wind': .35}}
-SHOTS = {'near_tally': ((106, 64, 150), (3, 47, 145), 56, .7), 'near_old': ((112, -40, 142), (3, -50, 138), 62, .7), 'near_stove': ((330, 120, 118), (450, 184, 66), 62, .4), 'near_bunks': ((396, -84, 148), (610, -100, 92), 78, .7), 'near_bag': ((486, 10, 116), (600, 14, 48), 62, .6), 'near_food': ((520, 130, 160), (640, 206, 140), 62, .7), 'near_bench': ((372, -130, 146), (376, -300, 110), 74, .6), 'near_radio': ((130, 210, 146), (70, 300, 122), 64, .9),
+SHOTS = {'near_tally': ((106, 64, 150), (3, 47, 145), 56, .7), 'near_old': ((112, -40, 142), (3, -50, 138), 62, .7), 'near_rag': ((66, -84, 148), (0, -98, 147), 46, .9), 'near_stove': ((330, 120, 118), (450, 184, 66), 62, .4), 'near_bunks': ((396, -84, 148), (610, -100, 92), 78, .7), 'near_bag': ((486, 10, 116), (600, 14, 48), 62, .6), 'near_food': ((520, 130, 160), (640, 206, 140), 62, .7), 'near_bench': ((372, -130, 146), (376, -300, 110), 74, .6), 'near_radio': ((130, 210, 146), (70, 300, 122), 64, .9),
          'near_table': ((236, -34, 142), (330, 60, 84), 62, .4), 'near_jug': ((262, 6, 170), (322, 46, 180), 50, .2), 'near_coats': ((180, -150, 150), (140, -300, 142), 70, .8), 'near_blanket': ((500, -200, 104), (600, -190, 48), 66, .6), 'roof': ((60, -230, 140), (440, 90, 330), 78, .9), 'top': ((320, 0, 420), (321, 0, 0), 100, .9)}
 if __name__ == '__main__' and sys.argv[1:2] == ['drape']: bpy.ops.wm.read_factory_settings(use_empty=True); np.save(WORK + 'cloth/Ranger_%s.npy' % sys.argv[2], drape(sys.argv[2])); print('blanket', sys.argv[2]); sys.exit()
 if __name__ == '__main__' and sys.argv[1:2] == ['cloth']: [os.path.exists(WORK + 'cloth/Ranger_%s.npy' % n) and os.remove(WORK + 'cloth/Ranger_%s.npy' % n) for n in CLOTHS]; blankets()
