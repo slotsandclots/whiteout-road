@@ -3023,7 +3023,11 @@
   "deck": "night",
   "title": "One bar",
   "stage": "campfire",
-  "if": {},
+  "if": {
+   "dest": [
+    "port"
+   ]
+  },
   "weight": 1.8,
   "actor": null,
   "text": [

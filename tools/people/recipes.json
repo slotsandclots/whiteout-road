@@ -1,0 +1,3218 @@
+[
+ {
+  "seed": 1,
+  "role": "deserter",
+  "version": 1,
+  "name": "the deserter",
+  "speaker": "b_deserter",
+  "sex": "man",
+  "age": 25,
+  "body": {
+   "height_cm": 185.835,
+   "masculine": 0.994,
+   "fat": 0.146,
+   "muscle": 0.535,
+   "shoulders": 0.531
+  },
+  "mix": {
+   "standard": 0.442,
+   "heads": {
+    "m_005": 0.585,
+    "m_002": 0.215,
+    "m_004": -0.254,
+    "f_003": 0.012
+   }
+  },
+  "face": {
+   "width": -0.021,
+   "jaw": 0.021,
+   "length": -0.052,
+   "nose": 1.078,
+   "nose_width": 0.987,
+   "bridge": 0.243,
+   "brow": 0.551,
+   "chin": 0.099,
+   "cheeks": -0.18,
+   "lips": -0.103,
+   "ears": 1.011,
+   "neck": 0.019,
+   "lines": 0.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "olive",
+   "tone": [
+    0.531,
+    0.404
+   ],
+   "texture": 27,
+   "roughness": 1.075,
+   "cheeks": 0.478,
+   "nose": 0.538,
+   "freckles": 0.0
+  },
+  "eyes": "hazel",
+  "hair": {
+   "style": "buzz",
+   "melanin": 0.913,
+   "redness": 0.072,
+   "roughness": 0.652,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 1.0,
+   "redness": 0.072
+  },
+  "beard": {
+   "style": "stubble",
+   "melanin": 0.867,
+   "redness": 0.122,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "field_jacket",
+   "trousers": "field_trousers",
+   "boots": "work_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "olive",
+   "trousers": "olive",
+   "boots": "black"
+  }
+ },
+ {
+  "seed": 2,
+  "role": "trucker",
+  "version": 1,
+  "name": "the trucker",
+  "speaker": "b_trucker",
+  "sex": "man",
+  "age": 56,
+  "body": {
+   "height_cm": 176.327,
+   "masculine": 0.923,
+   "fat": 0.964,
+   "muscle": 0.313,
+   "shoulders": 0.469
+  },
+  "mix": {
+   "standard": 0.406,
+   "heads": {
+    "m_002": 0.604,
+    "m_005": 0.14,
+    "m_003": -0.22,
+    "f_003": 0.07
+   }
+  },
+  "face": {
+   "width": 0.009,
+   "jaw": 0.138,
+   "length": -0.001,
+   "nose": 1.048,
+   "nose_width": 0.997,
+   "bridge": 0.273,
+   "brow": 0.238,
+   "chin": 0.316,
+   "cheeks": 0.396,
+   "lips": -0.084,
+   "ears": 1.033,
+   "neck": 0.049,
+   "lines": 0.466,
+   "heavy": 0.945
+  },
+  "skin": {
+   "look": "fair",
+   "tone": [
+    0.471,
+    0.272
+   ],
+   "texture": 27,
+   "roughness": 1.059,
+   "cheeks": 0.529,
+   "nose": 0.589,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "short_messy",
+   "melanin": 0.466,
+   "redness": 0.081,
+   "roughness": 0.664,
+   "white": 0.356
+  },
+  "brows": {
+   "style": "flat",
+   "melanin": 0.543,
+   "redness": 0.081
+  },
+  "beard": {
+   "style": "full_beard",
+   "melanin": 0.443,
+   "redness": 0.131,
+   "ice": true
+  },
+  "clothes": {
+   "coat": "work_jacket",
+   "trousers": "jeans",
+   "boots": "work_boots",
+   "hat": "cap",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "brown",
+   "trousers": "charcoal",
+   "boots": "black",
+   "hat": "rust"
+  }
+ },
+ {
+  "seed": 1,
+  "role": "nurse",
+  "version": 1,
+  "name": "the nurse",
+  "speaker": "b_nurse",
+  "sex": "woman",
+  "age": 41,
+  "body": {
+   "height_cm": 172.482,
+   "masculine": 0.174,
+   "fat": 0.389,
+   "muscle": 0.218,
+   "shoulders": 0.401
+  },
+  "mix": {
+   "standard": 0.424,
+   "heads": {
+    "f_006": 0.605,
+    "f_001": 0.213,
+    "f_003": -0.254,
+    "m_004": 0.012
+   }
+  },
+  "face": {
+   "width": -0.009,
+   "jaw": -0.035,
+   "length": -0.03,
+   "nose": 1.06,
+   "nose_width": 0.987,
+   "bridge": 0.243,
+   "brow": -0.099,
+   "chin": -0.201,
+   "cheeks": 0.028,
+   "lips": 0.066,
+   "ears": 1.017,
+   "neck": -0.039,
+   "lines": 0.054,
+   "heavy": 0.084
+  },
+  "skin": {
+   "look": "tan",
+   "tone": [
+    0.551,
+    0.534
+   ],
+   "texture": 27,
+   "roughness": 1.075,
+   "cheeks": 0.478,
+   "nose": 0.538,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "bun",
+   "melanin": 0.973,
+   "redness": 0.052,
+   "roughness": 0.652,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 1.0,
+   "redness": 0.052
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.924,
+   "redness": 0.102,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "wool_coat",
+   "trousers": "scrubs",
+   "boots": "clogs",
+   "hat": "none",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "wine",
+   "trousers": "pale_blue",
+   "boots": "white",
+   "scarf": "grey"
+  }
+ },
+ {
+  "seed": 2,
+  "role": "teacher",
+  "version": 1,
+  "name": "the teacher",
+  "speaker": "b_teacher",
+  "sex": "woman",
+  "age": 60,
+  "body": {
+   "height_cm": 162.857,
+   "masculine": 0.111,
+   "fat": 0.664,
+   "muscle": 0.139,
+   "shoulders": 0.339
+  },
+  "mix": {
+   "standard": 0.383,
+   "heads": {
+    "f_003": 0.632,
+    "f_006": 0.135,
+    "f_001": -0.22,
+    "m_004": 0.07
+   }
+  },
+  "face": {
+   "width": -0.006,
+   "jaw": 0.028,
+   "length": 0.001,
+   "nose": 1.008,
+   "nose_width": 0.997,
+   "bridge": 0.273,
+   "brow": -0.412,
+   "chin": 0.016,
+   "cheeks": 0.049,
+   "lips": 0.075,
+   "ears": 1.04,
+   "neck": -0.036,
+   "lines": 0.593,
+   "heavy": 0.495
+  },
+  "skin": {
+   "look": "fair",
+   "tone": [
+    0.471,
+    0.272
+   ],
+   "texture": 27,
+   "roughness": 1.059,
+   "cheeks": 0.529,
+   "nose": 0.589,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "bob",
+   "melanin": 0.368,
+   "redness": 0.062,
+   "roughness": 0.664,
+   "white": 0.51
+  },
+  "brows": {
+   "style": "flat",
+   "melanin": 0.427,
+   "redness": 0.062
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.35,
+   "redness": 0.112,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "two_coats",
+   "trousers": "snow_trousers",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "camel",
+   "trousers": "charcoal",
+   "boots": "black",
+   "scarf": "forest"
+  }
+ },
+ {
+  "seed": 1,
+  "role": "fisher",
+  "version": 1,
+  "name": "the fisherman",
+  "speaker": "b_fisher",
+  "sex": "man",
+  "age": 62,
+  "body": {
+   "height_cm": 183.011,
+   "masculine": 0.994,
+   "fat": 0.476,
+   "muscle": 0.244,
+   "shoulders": 0.531
+  },
+  "mix": {
+   "standard": 0.3,
+   "heads": {
+    "m_004": 0.755,
+    "m_002": 0.187,
+    "m_005": -0.254,
+    "f_003": 0.012
+   }
+  },
+  "face": {
+   "width": -0.004,
+   "jaw": 0.054,
+   "length": -0.018,
+   "nose": 1.16,
+   "nose_width": 0.987,
+   "bridge": 0.243,
+   "brow": 0.551,
+   "chin": 0.099,
+   "cheeks": -0.132,
+   "lips": -0.351,
+   "ears": 1.054,
+   "neck": 0.036,
+   "lines": 0.658,
+   "heavy": 0.214
+  },
+  "skin": {
+   "look": "pale",
+   "tone": [
+    0.447,
+    0.126
+   ],
+   "texture": 27,
+   "roughness": 1.075,
+   "cheeks": 0.478,
+   "nose": 0.538,
+   "freckles": 0.0
+  },
+  "eyes": "green",
+  "hair": {
+   "style": "receding",
+   "melanin": 0.24,
+   "redness": 0.084,
+   "roughness": 0.652,
+   "white": 0.511
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.299,
+   "redness": 0.084
+  },
+  "beard": {
+   "style": "full_beard",
+   "melanin": 0.228,
+   "redness": 0.134,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "oilskin",
+   "trousers": "work_trousers",
+   "boots": "rubber_boots",
+   "hat": "knit_cap",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "mustard",
+   "trousers": "brown",
+   "boots": "black",
+   "hat": "navy"
+  }
+ },
+ {
+  "seed": 1,
+  "role": "bride",
+  "version": 1,
+  "name": "the bride",
+  "speaker": "b_bride",
+  "sex": "woman",
+  "age": 30,
+  "body": {
+   "height_cm": 172.835,
+   "masculine": 0.174,
+   "fat": 0.376,
+   "muscle": 0.235,
+   "shoulders": 0.401
+  },
+  "mix": {
+   "standard": 0.442,
+   "heads": {
+    "f_003": 0.585,
+    "f_001": 0.215,
+    "f_006": -0.254,
+    "m_004": 0.012
+   }
+  },
+  "face": {
+   "width": -0.009,
+   "jaw": -0.036,
+   "length": -0.032,
+   "nose": 1.053,
+   "nose_width": 0.987,
+   "bridge": 0.243,
+   "brow": -0.099,
+   "chin": -0.201,
+   "cheeks": 0.05,
+   "lips": 0.097,
+   "ears": 1.011,
+   "neck": -0.039,
+   "lines": 0.0,
+   "heavy": 0.064
+  },
+  "skin": {
+   "look": "olive",
+   "tone": [
+    0.531,
+    0.404
+   ],
+   "texture": 27,
+   "roughness": 1.075,
+   "cheeks": 0.478,
+   "nose": 0.538,
+   "freckles": 0.0
+  },
+  "eyes": "hazel",
+  "hair": {
+   "style": "bun",
+   "melanin": 0.913,
+   "redness": 0.072,
+   "roughness": 0.652,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 1.0,
+   "redness": 0.072
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.867,
+   "redness": 0.122,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "wedding_dress",
+   "trousers": "none",
+   "boots": "white_shoes",
+   "hat": "none",
+   "scarf": "shawl"
+  },
+  "colours": {
+   "coat": "ivory",
+   "boots": "black",
+   "scarf": "grey"
+  }
+ },
+ {
+  "seed": 3,
+  "role": "inmate",
+  "version": 1,
+  "name": "the man from the jail",
+  "speaker": "b_inmate",
+  "sex": "man",
+  "age": 42,
+  "body": {
+   "height_cm": 179.883,
+   "masculine": 0.965,
+   "fat": 0.088,
+   "muscle": 0.496,
+   "shoulders": 0.461
+  },
+  "mix": {
+   "standard": 0.442,
+   "heads": {
+    "m_003": 0.448,
+    "m_004": 0.235,
+    "m_005": -0.179,
+    "f_003": 0.054
+   }
+  },
+  "face": {
+   "width": -0.026,
+   "jaw": 0.011,
+   "length": -0.001,
+   "nose": 0.999,
+   "nose_width": 0.978,
+   "bridge": -0.149,
+   "brow": 0.116,
+   "chin": 0.501,
+   "cheeks": -0.269,
+   "lips": -0.109,
+   "ears": 0.985,
+   "neck": 0.041,
+   "lines": 0.077,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "tan",
+   "tone": [
+    0.534,
+    0.534
+   ],
+   "texture": 27,
+   "roughness": 1.033,
+   "cheeks": 0.52,
+   "nose": 0.58,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "buzz",
+   "melanin": 0.945,
+   "redness": 0.054,
+   "roughness": 0.647,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 1.0,
+   "redness": 0.054
+  },
+  "beard": {
+   "style": "short_beard",
+   "melanin": 0.898,
+   "redness": 0.104,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "jail_shirt",
+   "trousers": "jail_trousers",
+   "boots": "canvas_shoes",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "orange",
+   "trousers": "orange",
+   "boots": "grey"
+  }
+ },
+ {
+  "seed": 7,
+  "role": "mail",
+  "version": 1,
+  "name": "the mailman",
+  "speaker": "b_mail",
+  "sex": "man",
+  "age": 42,
+  "body": {
+   "height_cm": 176.413,
+   "masculine": 0.9,
+   "fat": 0.601,
+   "muscle": 0.441,
+   "shoulders": 0.497
+  },
+  "mix": {
+   "standard": 0.335,
+   "heads": {
+    "m_002": 0.435,
+    "m_004": 0.191,
+    "m_005": -0.102,
+    "f_001": 0.141
+   }
+  },
+  "face": {
+   "width": 0.025,
+   "jaw": -0.003,
+   "length": 0.005,
+   "nose": 1.035,
+   "nose_width": 1.047,
+   "bridge": 0.112,
+   "brow": 0.223,
+   "chin": 0.2,
+   "cheeks": 0.475,
+   "lips": -0.263,
+   "ears": 1.056,
+   "neck": 0.028,
+   "lines": 0.077,
+   "heavy": 0.402
+  },
+  "skin": {
+   "look": "brown",
+   "tone": [
+    0.563,
+    0.718
+   ],
+   "texture": 27,
+   "roughness": 1.012,
+   "cheeks": 0.566,
+   "nose": 0.626,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "short_messy",
+   "melanin": 0.972,
+   "redness": 0.001,
+   "roughness": 0.61,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "thick",
+   "melanin": 1.0,
+   "redness": 0.001
+  },
+  "beard": {
+   "style": "moustache",
+   "melanin": 0.923,
+   "redness": 0.051,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "mail_parka",
+   "trousers": "work_trousers",
+   "boots": "work_boots",
+   "hat": "trapper",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "grey_blue",
+   "trousers": "navy",
+   "boots": "black",
+   "hat": "mustard"
+  }
+ },
+ {
+  "seed": 19,
+  "role": "student",
+  "version": 1,
+  "name": "the student",
+  "speaker": "b_student",
+  "sex": "woman",
+  "age": 19,
+  "body": {
+   "height_cm": 168.486,
+   "masculine": 0.032,
+   "fat": 0.115,
+   "muscle": 0.407,
+   "shoulders": 0.448
+  },
+  "mix": {
+   "standard": 0.603,
+   "heads": {
+    "f_001": 0.505,
+    "f_003": 0.153,
+    "f_006": -0.342,
+    "m_004": 0.081
+   }
+  },
+  "face": {
+   "width": -0.033,
+   "jaw": -0.073,
+   "length": -0.043,
+   "nose": 0.831,
+   "nose_width": 1.044,
+   "bridge": -0.035,
+   "brow": -0.681,
+   "chin": -0.201,
+   "cheeks": -0.036,
+   "lips": 0.16,
+   "ears": 1.027,
+   "neck": -0.069,
+   "lines": 0.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "red_haired",
+   "tone": [
+    0.467,
+    0.118
+   ],
+   "texture": 27,
+   "roughness": 1.036,
+   "cheeks": 0.621,
+   "nose": 0.681,
+   "freckles": 0.438
+  },
+  "eyes": "green",
+  "hair": {
+   "style": "long_wavy",
+   "melanin": 0.343,
+   "redness": 0.703,
+   "roughness": 0.594,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.463,
+   "redness": 0.703
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.326,
+   "redness": 0.753,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "puffer",
+   "trousers": "jeans",
+   "boots": "winter_boots",
+   "hat": "bobble_hat",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "teal",
+   "trousers": "charcoal",
+   "boots": "black",
+   "hat": "rust",
+   "scarf": "mustard"
+  }
+ },
+ {
+  "seed": 1,
+  "role": "granny",
+  "version": 1,
+  "name": "the grandmother",
+  "speaker": "b_granny",
+  "sex": "woman",
+  "age": 72,
+  "body": {
+   "height_cm": 168.835,
+   "masculine": 0.174,
+   "fat": 0.526,
+   "muscle": 0.035,
+   "shoulders": 0.401
+  },
+  "mix": {
+   "standard": 0.241,
+   "heads": {
+    "f_006": 0.832,
+    "f_001": 0.169,
+    "f_003": -0.254,
+    "m_004": 0.012
+   }
+  },
+  "face": {
+   "width": -0.002,
+   "jaw": -0.021,
+   "length": -0.012,
+   "nose": 1.133,
+   "nose_width": 0.987,
+   "bridge": 0.243,
+   "brow": -0.099,
+   "chin": -0.201,
+   "cheeks": -0.2,
+   "lips": -0.253,
+   "ears": 1.071,
+   "neck": -0.032,
+   "lines": 1.0,
+   "heavy": 0.289
+  },
+  "skin": {
+   "look": "fair",
+   "tone": [
+    0.511,
+    0.244
+   ],
+   "texture": 27,
+   "roughness": 1.075,
+   "cheeks": 0.478,
+   "nose": 0.538,
+   "freckles": 0.0
+  },
+  "eyes": "blue",
+  "hair": {
+   "style": "bun",
+   "melanin": 0.122,
+   "redness": 0.014,
+   "roughness": 0.652,
+   "white": 0.895
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.135,
+   "redness": 0.014
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.116,
+   "redness": 0.064,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "wool_coat",
+   "trousers": "snow_trousers",
+   "boots": "winter_boots",
+   "hat": "knit_cap",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "forest",
+   "trousers": "brown",
+   "boots": "black",
+   "hat": "cream",
+   "scarf": "wine"
+  }
+ },
+ {
+  "seed": 9,
+  "role": "sales",
+  "version": 1,
+  "name": "the salesman",
+  "speaker": "b_sales",
+  "sex": "man",
+  "age": 46,
+  "body": {
+   "height_cm": 175.213,
+   "masculine": 0.923,
+   "fat": 0.51,
+   "muscle": 0.423,
+   "shoulders": 0.679
+  },
+  "mix": {
+   "standard": 0.281,
+   "heads": {
+    "m_004": 0.445,
+    "m_005": 0.375,
+    "m_002": -0.186,
+    "f_006": 0.085
+   }
+  },
+  "face": {
+   "width": 0.011,
+   "jaw": 0.024,
+   "length": -0.01,
+   "nose": 1.013,
+   "nose_width": 0.945,
+   "bridge": -0.288,
+   "brow": 0.246,
+   "chin": 0.366,
+   "cheeks": 0.218,
+   "lips": -0.139,
+   "ears": 1.04,
+   "neck": 0.034,
+   "lines": 0.176,
+   "heavy": 0.265
+  },
+  "skin": {
+   "look": "fair",
+   "tone": [
+    0.487,
+    0.298
+   ],
+   "texture": 27,
+   "roughness": 1.008,
+   "cheeks": 0.58,
+   "nose": 0.64,
+   "freckles": 0.0
+  },
+  "eyes": "hazel",
+  "hair": {
+   "style": "side_part",
+   "melanin": 0.639,
+   "redness": 0.173,
+   "roughness": 0.651,
+   "white": 0.068
+  },
+  "brows": {
+   "style": "thick",
+   "melanin": 0.751,
+   "redness": 0.173
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.607,
+   "redness": 0.223,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "wool_coat",
+   "trousers": "suit_trousers",
+   "boots": "leather_shoes",
+   "hat": "none",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "charcoal",
+   "trousers": "denim",
+   "boots": "black",
+   "scarf": "wine"
+  }
+ },
+ {
+  "seed": 3,
+  "role": "builder",
+  "version": 1,
+  "name": "the boat builder",
+  "speaker": "b_builder",
+  "sex": "man",
+  "age": 68,
+  "body": {
+   "height_cm": 176.824,
+   "masculine": 0.965,
+   "fat": 0.35,
+   "muscle": 0.593,
+   "shoulders": 0.461
+  },
+  "mix": {
+   "standard": 0.289,
+   "heads": {
+    "m_002": 0.612,
+    "m_004": 0.224,
+    "m_005": -0.179,
+    "f_003": 0.054
+   }
+  },
+  "face": {
+   "width": -0.013,
+   "jaw": 0.037,
+   "length": 0.014,
+   "nose": 1.06,
+   "nose_width": 0.978,
+   "bridge": -0.149,
+   "brow": 0.116,
+   "chin": 0.501,
+   "cheeks": -0.312,
+   "lips": -0.377,
+   "ears": 1.031,
+   "neck": 0.054,
+   "lines": 0.861,
+   "heavy": 0.025
+  },
+  "skin": {
+   "look": "pale",
+   "tone": [
+    0.432,
+    0.126
+   ],
+   "texture": 27,
+   "roughness": 1.033,
+   "cheeks": 0.52,
+   "nose": 0.58,
+   "freckles": 0.0
+  },
+  "eyes": "hazel",
+  "hair": {
+   "style": "bald_top",
+   "melanin": 0.097,
+   "redness": 0.028,
+   "roughness": 0.647,
+   "white": 0.839
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.116,
+   "redness": 0.028
+  },
+  "beard": {
+   "style": "short_beard",
+   "melanin": 0.092,
+   "redness": 0.078,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "work_jacket",
+   "trousers": "work_trousers",
+   "boots": "work_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "denim",
+   "trousers": "brown",
+   "boots": "brown"
+  }
+ },
+ {
+  "seed": 3,
+  "role": "singer",
+  "version": 1,
+  "name": "the choir singer",
+  "speaker": "b_singer",
+  "sex": "woman",
+  "age": 46,
+  "body": {
+   "height_cm": 166.413,
+   "masculine": 0.149,
+   "fat": 0.368,
+   "muscle": 0.322,
+   "shoulders": 0.331
+  },
+  "mix": {
+   "standard": 0.419,
+   "heads": {
+    "f_003": 0.471,
+    "f_006": 0.235,
+    "f_001": -0.179,
+    "m_003": 0.054
+   }
+  },
+  "face": {
+   "width": -0.012,
+   "jaw": -0.041,
+   "length": 0.001,
+   "nose": 0.958,
+   "nose_width": 0.978,
+   "bridge": -0.149,
+   "brow": -0.534,
+   "chin": 0.201,
+   "cheeks": -0.036,
+   "lips": 0.049,
+   "ears": 0.992,
+   "neck": -0.015,
+   "lines": 0.176,
+   "heavy": 0.052
+  },
+  "skin": {
+   "look": "dark",
+   "tone": [
+    0.564,
+    0.844
+   ],
+   "texture": 27,
+   "roughness": 1.033,
+   "cheeks": 0.52,
+   "nose": 0.58,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "braid",
+   "melanin": 0.985,
+   "redness": 0.034,
+   "roughness": 0.647,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 1.0,
+   "redness": 0.034
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.936,
+   "redness": 0.084,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "robe_and_parka",
+   "trousers": "none",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "charcoal_over_red",
+   "boots": "brown"
+  }
+ },
+ {
+  "seed": 16,
+  "role": "plow",
+  "version": 1,
+  "name": "the snowplow driver",
+  "speaker": "b_plow",
+  "sex": "man",
+  "age": 56,
+  "body": {
+   "height_cm": 178.225,
+   "masculine": 0.96,
+   "fat": 0.866,
+   "muscle": 0.358,
+   "shoulders": 0.597
+  },
+  "mix": {
+   "standard": 0.231,
+   "heads": {
+    "m_003": 0.598,
+    "m_002": 0.193,
+    "m_004": -0.037,
+    "f_006": 0.015
+   }
+  },
+  "face": {
+   "width": 0.009,
+   "jaw": 0.062,
+   "length": 0.034,
+   "nose": 1.046,
+   "nose_width": 1.057,
+   "bridge": 0.331,
+   "brow": 0.318,
+   "chin": 0.468,
+   "cheeks": 0.486,
+   "lips": -0.373,
+   "ears": 1.021,
+   "neck": 0.026,
+   "lines": 0.466,
+   "heavy": 0.8
+  },
+  "skin": {
+   "look": "tan",
+   "tone": [
+    0.507,
+    0.538
+   ],
+   "texture": 27,
+   "roughness": 1.006,
+   "cheeks": 0.639,
+   "nose": 0.699,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "bald_top",
+   "melanin": 0.465,
+   "redness": 0.049,
+   "roughness": 0.667,
+   "white": 0.535
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.521,
+   "redness": 0.049
+  },
+  "beard": {
+   "style": "stubble",
+   "melanin": 0.442,
+   "redness": 0.099,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "road_parka",
+   "trousers": "snow_trousers",
+   "boots": "work_boots",
+   "hat": "knit_cap",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "road_orange",
+   "trousers": "charcoal",
+   "boots": "black",
+   "hat": "charcoal"
+  }
+ },
+ {
+  "seed": 364,
+  "role": "mother",
+  "version": 1,
+  "name": "the mother behind the door",
+  "speaker": "b_mother",
+  "sex": "woman",
+  "age": 34,
+  "body": {
+   "height_cm": 165.396,
+   "masculine": 0.034,
+   "fat": 0.218,
+   "muscle": 0.303,
+   "shoulders": 0.433
+  },
+  "mix": {
+   "standard": 0.238,
+   "heads": {
+    "f_001": 0.526,
+    "f_006": 0.132,
+    "f_003": -0.03,
+    "m_004": 0.134
+   }
+  },
+  "face": {
+   "width": -0.002,
+   "jaw": -0.076,
+   "length": -0.004,
+   "nose": 0.852,
+   "nose_width": 0.974,
+   "bridge": -0.034,
+   "brow": -0.333,
+   "chin": -0.297,
+   "cheeks": -0.157,
+   "lips": 0.249,
+   "ears": 1.017,
+   "neck": -0.091,
+   "lines": 0.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "brown",
+   "tone": [
+    0.553,
+    0.714
+   ],
+   "texture": 27,
+   "roughness": 1.078,
+   "cheeks": 0.707,
+   "nose": 0.767,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "ponytail",
+   "melanin": 0.941,
+   "redness": 0.034,
+   "roughness": 0.626,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 1.0,
+   "redness": 0.034
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.894,
+   "redness": 0.084,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "cardigan",
+   "trousers": "jeans",
+   "boots": "socks",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "mustard",
+   "trousers": "charcoal",
+   "boots": "brown"
+  }
+ },
+ {
+  "seed": 5,
+  "role": "owner",
+  "version": 1,
+  "name": "the old man with the shotgun",
+  "speaker": "b_owner",
+  "sex": "man",
+  "age": 75,
+  "body": {
+   "height_cm": 172.867,
+   "masculine": 0.864,
+   "fat": 0.129,
+   "muscle": 0.304,
+   "shoulders": 0.597
+  },
+  "mix": {
+   "standard": 0.296,
+   "heads": {
+    "m_005": 0.685,
+    "m_003": 0.263,
+    "m_004": -0.345,
+    "f_003": 0.101
+   }
+  },
+  "face": {
+   "width": 0.009,
+   "jaw": -0.029,
+   "length": 0.013,
+   "nose": 1.075,
+   "nose_width": 1.01,
+   "bridge": 0.032,
+   "brow": 0.558,
+   "chin": -0.064,
+   "cheeks": -0.793,
+   "lips": -0.358,
+   "ears": 1.077,
+   "neck": 0.009,
+   "lines": 1.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "fair",
+   "tone": [
+    0.464,
+    0.249
+   ],
+   "texture": 27,
+   "roughness": 0.964,
+   "cheeks": 0.646,
+   "nose": 0.706,
+   "freckles": 0.0
+  },
+  "eyes": "grey",
+  "hair": {
+   "style": "short_neat",
+   "melanin": 0.054,
+   "redness": 0.0,
+   "roughness": 0.68,
+   "white": 1.0
+  },
+  "brows": {
+   "style": "thick",
+   "melanin": 0.054,
+   "redness": 0.0
+  },
+  "beard": {
+   "style": "stubble",
+   "melanin": 0.051,
+   "redness": 0.05,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "long_johns_and_coat",
+   "trousers": "work_trousers",
+   "boots": "rubber_boots",
+   "hat": "trapper",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "brown",
+   "trousers": "brown",
+   "boots": "brown",
+   "hat": "rust"
+  }
+ },
+ {
+  "seed": 19,
+  "role": "locked",
+  "version": 1,
+  "name": "the man in the back room",
+  "speaker": "b_locked",
+  "sex": "man",
+  "age": 37,
+  "body": {
+   "height_cm": 181.486,
+   "masculine": 0.836,
+   "fat": 0.165,
+   "muscle": 0.557,
+   "shoulders": 0.578
+  },
+  "mix": {
+   "standard": 0.603,
+   "heads": {
+    "m_003": 0.505,
+    "m_002": 0.153,
+    "m_004": -0.342,
+    "f_003": 0.081
+   }
+  },
+  "face": {
+   "width": -0.031,
+   "jaw": 0.012,
+   "length": -0.003,
+   "nose": 0.931,
+   "nose_width": 1.044,
+   "bridge": -0.035,
+   "brow": -0.031,
+   "chin": 0.099,
+   "cheeks": 0.014,
+   "lips": -0.04,
+   "ears": 1.027,
+   "neck": 0.003,
+   "lines": 0.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "fair",
+   "tone": [
+    0.503,
+    0.257
+   ],
+   "texture": 27,
+   "roughness": 1.036,
+   "cheeks": 0.621,
+   "nose": 0.681,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "short_messy",
+   "melanin": 0.623,
+   "redness": 0.123,
+   "roughness": 0.594,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.743,
+   "redness": 0.123
+  },
+  "beard": {
+   "style": "stubble",
+   "melanin": 0.592,
+   "redness": 0.173,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "flannel_shirt",
+   "trousers": "jeans",
+   "boots": "socks",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "grey_green",
+   "trousers": "charcoal",
+   "boots": "black"
+  }
+ },
+ {
+  "seed": 364,
+  "role": "raider_a",
+  "version": 1,
+  "name": "the first raider",
+  "speaker": "b_raider",
+  "sex": "man",
+  "age": 36,
+  "body": {
+   "height_cm": 178.396,
+   "masculine": 0.838,
+   "fat": 0.318,
+   "muscle": 0.653,
+   "shoulders": 0.563
+  },
+  "mix": {
+   "standard": 0.238,
+   "heads": {
+    "m_002": 0.526,
+    "m_005": 0.132,
+    "m_003": -0.03,
+    "f_006": 0.134
+   }
+  },
+  "face": {
+   "width": 0.003,
+   "jaw": 0.014,
+   "length": -0.004,
+   "nose": 0.902,
+   "nose_width": 0.974,
+   "bridge": -0.034,
+   "brow": 0.317,
+   "chin": 0.003,
+   "cheeks": -0.057,
+   "lips": 0.049,
+   "ears": 1.017,
+   "neck": -0.016,
+   "lines": 0.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "pale",
+   "tone": [
+    0.422,
+    0.152
+   ],
+   "texture": 27,
+   "roughness": 1.078,
+   "cheeks": 0.707,
+   "nose": 0.767,
+   "freckles": 0.629
+  },
+  "eyes": "blue",
+  "hair": {
+   "style": "short_messy",
+   "melanin": 0.401,
+   "redness": 0.164,
+   "roughness": 0.626,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.521,
+   "redness": 0.164
+  },
+  "beard": {
+   "style": "full_beard",
+   "melanin": 0.381,
+   "redness": 0.214,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "puffer",
+   "trousers": "snow_trousers",
+   "boots": "work_boots",
+   "hat": "knit_cap",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "charcoal",
+   "trousers": "charcoal",
+   "boots": "brown",
+   "hat": "charcoal"
+  }
+ },
+ {
+  "seed": 209,
+  "role": "raider_b",
+  "version": 1,
+  "name": "the second raider",
+  "speaker": null,
+  "sex": "man",
+  "age": 28,
+  "body": {
+   "height_cm": 171.502,
+   "masculine": 0.935,
+   "fat": 0.161,
+   "muscle": 0.429,
+   "shoulders": 0.525
+  },
+  "mix": {
+   "standard": 0.454,
+   "heads": {
+    "m_004": 0.59,
+    "m_002": 0.248,
+    "m_003": -0.33,
+    "f_006": 0.038
+   }
+  },
+  "face": {
+   "width": -0.033,
+   "jaw": 0.005,
+   "length": -0.031,
+   "nose": 1.089,
+   "nose_width": 0.973,
+   "bridge": 0.089,
+   "brow": 0.12,
+   "chin": -0.025,
+   "cheeks": -0.037,
+   "lips": 0.078,
+   "ears": 0.999,
+   "neck": 0.005,
+   "lines": 0.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "olive",
+   "tone": [
+    0.499,
+    0.448
+   ],
+   "texture": 27,
+   "roughness": 1.051,
+   "cheeks": 0.588,
+   "nose": 0.648,
+   "freckles": 0.0
+  },
+  "eyes": "hazel",
+  "hair": {
+   "style": "buzz",
+   "melanin": 0.876,
+   "redness": 0.03,
+   "roughness": 0.586,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "thick",
+   "melanin": 0.996,
+   "redness": 0.03
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.832,
+   "redness": 0.08,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "two_coats",
+   "trousers": "work_trousers",
+   "boots": "work_boots",
+   "hat": "none",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "olive",
+   "trousers": "brown",
+   "boots": "black",
+   "scarf": "cream"
+  }
+ },
+ {
+  "seed": 49,
+  "role": "raider_c",
+  "version": 1,
+  "name": "the third raider",
+  "speaker": null,
+  "sex": "woman",
+  "age": 35,
+  "body": {
+   "height_cm": 168.051,
+   "masculine": 0.036,
+   "fat": 0.311,
+   "muscle": 0.436,
+   "shoulders": 0.53
+  },
+  "mix": {
+   "standard": 0.633,
+   "heads": {
+    "f_006": 0.446,
+    "f_003": 0.195,
+    "f_001": -0.281,
+    "m_002": 0.007
+   }
+  },
+  "face": {
+   "width": 0.012,
+   "jaw": -0.03,
+   "length": 0.004,
+   "nose": 0.869,
+   "nose_width": 1.052,
+   "bridge": 0.122,
+   "brow": -0.537,
+   "chin": -0.018,
+   "cheeks": -0.195,
+   "lips": 0.408,
+   "ears": 0.985,
+   "neck": -0.065,
+   "lines": 0.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "pale",
+   "tone": [
+    0.404,
+    0.149
+   ],
+   "texture": 27,
+   "roughness": 0.979,
+   "cheeks": 0.483,
+   "nose": 0.543,
+   "freckles": 0.0
+  },
+  "eyes": "blue",
+  "hair": {
+   "style": "ponytail",
+   "melanin": 0.404,
+   "redness": 0.225,
+   "roughness": 0.607,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.524,
+   "redness": 0.225
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.384,
+   "redness": 0.275,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "work_jacket",
+   "trousers": "jeans",
+   "boots": "winter_boots",
+   "hat": "trapper",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "brown",
+   "trousers": "denim",
+   "boots": "tan",
+   "hat": "wine"
+  }
+ },
+ {
+  "seed": 18,
+  "role": "newborn",
+  "version": 1,
+  "name": "the new father",
+  "speaker": "b_newborn",
+  "sex": "man",
+  "age": 32,
+  "body": {
+   "height_cm": 181.91,
+   "masculine": 0.98,
+   "fat": 0.364,
+   "muscle": 0.413,
+   "shoulders": 0.576
+  },
+  "mix": {
+   "standard": 0.22,
+   "heads": {
+    "m_005": 0.381,
+    "m_003": 0.383,
+    "m_002": -0.139,
+    "f_003": 0.155
+   }
+  },
+  "face": {
+   "width": -0.01,
+   "jaw": 0.017,
+   "length": 0.008,
+   "nose": 0.963,
+   "nose_width": 0.955,
+   "bridge": -0.121,
+   "brow": -0.019,
+   "chin": 0.218,
+   "cheeks": 0.029,
+   "lips": -0.162,
+   "ears": 1.034,
+   "neck": -0.005,
+   "lines": 0.0,
+   "heavy": 0.047
+  },
+  "skin": {
+   "look": "dark",
+   "tone": [
+    0.544,
+    0.859
+   ],
+   "texture": 27,
+   "roughness": 0.987,
+   "cheeks": 0.485,
+   "nose": 0.545,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "curly_short",
+   "melanin": 0.976,
+   "redness": 0.023,
+   "roughness": 0.551,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 1.0,
+   "redness": 0.023
+  },
+  "beard": {
+   "style": "stubble",
+   "melanin": 0.927,
+   "redness": 0.073,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "parka_open_baby_inside",
+   "trousers": "snow_trousers",
+   "boots": "winter_boots",
+   "hat": "knit_cap",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "grey_green",
+   "trousers": "brown",
+   "boots": "brown",
+   "hat": "cream"
+  }
+ },
+ {
+  "seed": 46,
+  "role": "two_a",
+  "version": 1,
+  "name": "the man with the scarf",
+  "speaker": "b_two_a",
+  "sex": "man",
+  "age": 59,
+  "body": {
+   "height_cm": 176.297,
+   "masculine": 0.913,
+   "fat": 0.333,
+   "muscle": 0.397,
+   "shoulders": 0.464
+  },
+  "mix": {
+   "standard": 0.483,
+   "heads": {
+    "m_005": 0.418,
+    "m_003": 0.323,
+    "m_002": -0.326,
+    "f_001": 0.102
+   }
+  },
+  "face": {
+   "width": 0.025,
+   "jaw": -0.021,
+   "length": -0.015,
+   "nose": 1.037,
+   "nose_width": 0.998,
+   "bridge": -0.092,
+   "brow": 0.239,
+   "chin": 0.136,
+   "cheeks": -0.394,
+   "lips": -0.168,
+   "ears": 1.073,
+   "neck": 0.023,
+   "lines": 0.561,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "olive",
+   "tone": [
+    0.449,
+    0.443
+   ],
+   "texture": 27,
+   "roughness": 1.028,
+   "cheeks": 0.506,
+   "nose": 0.566,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "side_part",
+   "melanin": 0.453,
+   "redness": 0.015,
+   "roughness": 0.648,
+   "white": 0.513
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.511,
+   "redness": 0.015
+  },
+  "beard": {
+   "style": "moustache",
+   "melanin": 0.43,
+   "redness": 0.065,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "wool_coat",
+   "trousers": "work_trousers",
+   "boots": "work_boots",
+   "hat": "none",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "camel",
+   "trousers": "brown",
+   "boots": "black",
+   "scarf": "wine"
+  }
+ },
+ {
+  "seed": 243,
+  "role": "two_b",
+  "version": 1,
+  "name": "the woman at the window",
+  "speaker": "b_two_b",
+  "sex": "woman",
+  "age": 25,
+  "body": {
+   "height_cm": 159.458,
+   "masculine": 0.04,
+   "fat": 0.212,
+   "muscle": 0.372,
+   "shoulders": 0.464
+  },
+  "mix": {
+   "standard": 0.328,
+   "heads": {
+    "f_003": 0.655,
+    "f_006": 0.178,
+    "f_001": -0.307,
+    "m_003": 0.146
+   }
+  },
+  "face": {
+   "width": -0.038,
+   "jaw": -0.063,
+   "length": -0.009,
+   "nose": 0.971,
+   "nose_width": 1.057,
+   "bridge": 0.11,
+   "brow": -0.215,
+   "chin": -0.485,
+   "cheeks": -0.245,
+   "lips": -0.014,
+   "ears": 0.998,
+   "neck": -0.085,
+   "lines": 0.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "fair",
+   "tone": [
+    0.498,
+    0.25
+   ],
+   "texture": 27,
+   "roughness": 1.059,
+   "cheeks": 0.529,
+   "nose": 0.589,
+   "freckles": 0.0
+  },
+  "eyes": "hazel",
+  "hair": {
+   "style": "ponytail",
+   "melanin": 0.714,
+   "redness": 0.164,
+   "roughness": 0.683,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.834,
+   "redness": 0.164
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.678,
+   "redness": 0.214,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "parka",
+   "trousers": "snow_trousers",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "rust",
+   "trousers": "denim",
+   "boots": "tan"
+  }
+ },
+ {
+  "seed": 294,
+  "role": "woken",
+  "version": 1,
+  "name": "Paula, the woman who woke up",
+  "speaker": "b_woken",
+  "sex": "woman",
+  "age": 52,
+  "body": {
+   "height_cm": 160.746,
+   "masculine": 0.016,
+   "fat": 0.608,
+   "muscle": 0.2,
+   "shoulders": 0.512
+  },
+  "mix": {
+   "standard": 0.308,
+   "heads": {
+    "f_001": 0.578,
+    "f_003": 0.212,
+    "f_006": -0.203,
+    "m_002": 0.105
+   }
+  },
+  "face": {
+   "width": -0.004,
+   "jaw": -0.037,
+   "length": 0.015,
+   "nose": 1.08,
+   "nose_width": 0.982,
+   "bridge": -0.159,
+   "brow": -0.425,
+   "chin": 0.076,
+   "cheeks": 0.014,
+   "lips": -0.02,
+   "ears": 1.063,
+   "neck": -0.039,
+   "lines": 0.345,
+   "heavy": 0.412
+  },
+  "skin": {
+   "look": "olive",
+   "tone": [
+    0.503,
+    0.4
+   ],
+   "texture": 27,
+   "roughness": 0.998,
+   "cheeks": 0.733,
+   "nose": 0.793,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "bob",
+   "melanin": 0.689,
+   "redness": 0.038,
+   "roughness": 0.67,
+   "white": 0.228
+  },
+  "brows": {
+   "style": "thin",
+   "melanin": 0.782,
+   "redness": 0.038
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.655,
+   "redness": 0.088,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "parka_undone",
+   "trousers": "jeans",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "wine",
+   "trousers": "brown",
+   "boots": "brown"
+  }
+ },
+ {
+  "seed": 3,
+  "role": "soup",
+  "version": 1,
+  "name": "the woman with the soup",
+  "speaker": "b_soup",
+  "sex": "woman",
+  "age": 69,
+  "body": {
+   "height_cm": 163.707,
+   "masculine": 0.149,
+   "fat": 0.468,
+   "muscle": 0.187,
+   "shoulders": 0.331
+  },
+  "mix": {
+   "standard": 0.283,
+   "heads": {
+    "f_006": 0.619,
+    "f_003": 0.223,
+    "f_001": -0.179,
+    "m_003": 0.054
+   }
+  },
+  "face": {
+   "width": -0.007,
+   "jaw": -0.031,
+   "length": 0.015,
+   "nose": 1.012,
+   "nose_width": 0.978,
+   "bridge": -0.149,
+   "brow": -0.534,
+   "chin": 0.201,
+   "cheeks": -0.206,
+   "lips": -0.187,
+   "ears": 1.033,
+   "neck": -0.01,
+   "lines": 0.895,
+   "heavy": 0.202
+  },
+  "skin": {
+   "look": "brown",
+   "tone": [
+    0.564,
+    0.684
+   ],
+   "texture": 27,
+   "roughness": 1.033,
+   "cheeks": 0.52,
+   "nose": 0.58,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "bun",
+   "melanin": 0.186,
+   "redness": 0.005,
+   "roughness": 0.647,
+   "white": 0.877
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.201,
+   "redness": 0.005
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.177,
+   "redness": 0.055,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "cardigan_and_apron",
+   "trousers": "jeans",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "forest",
+   "trousers": "denim",
+   "boots": "brown",
+   "scarf": "cream"
+  }
+ },
+ {
+  "seed": 4,
+  "role": "porter",
+  "version": 1,
+  "name": "the man on the train",
+  "speaker": "t_porter",
+  "sex": "man",
+  "age": 66,
+  "body": {
+   "height_cm": 172.801,
+   "masculine": 0.991,
+   "fat": 0.333,
+   "muscle": 0.483,
+   "shoulders": 0.585
+  },
+  "mix": {
+   "standard": 0.155,
+   "heads": {
+    "m_004": 0.696,
+    "m_003": 0.154,
+    "m_002": -0.149,
+    "f_006": 0.144
+   }
+  },
+  "face": {
+   "width": 0.004,
+   "jaw": -0.005,
+   "length": 0.047,
+   "nose": 1.058,
+   "nose_width": 1.013,
+   "bridge": 0.242,
+   "brow": 0.274,
+   "chin": 0.266,
+   "cheeks": -0.199,
+   "lips": -0.22,
+   "ears": 1.075,
+   "neck": 0.033,
+   "lines": 0.792,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "dark",
+   "tone": [
+    0.539,
+    0.859
+   ],
+   "texture": 27,
+   "roughness": 0.971,
+   "cheeks": 0.459,
+   "nose": 0.519,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "short_neat",
+   "melanin": 0.361,
+   "redness": 0.011,
+   "roughness": 0.552,
+   "white": 0.671
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.4,
+   "redness": 0.011
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.343,
+   "redness": 0.061,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "railway_coat",
+   "trousers": "suit_trousers",
+   "boots": "leather_shoes",
+   "hat": "railway_cap",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "navy",
+   "trousers": "charcoal",
+   "boots": "black",
+   "hat": "navy"
+  }
+ },
+ {
+  "seed": 399,
+  "role": "guard",
+  "version": 1,
+  "name": "the woman at the rink doors",
+  "speaker": "t_guard",
+  "sex": "woman",
+  "age": 45,
+  "body": {
+   "height_cm": 160.652,
+   "masculine": 0.096,
+   "fat": 0.487,
+   "muscle": 0.654,
+   "shoulders": 0.401
+  },
+  "mix": {
+   "standard": 0.308,
+   "heads": {
+    "f_006": 0.709,
+    "f_003": 0.17,
+    "f_001": -0.267,
+    "m_005": 0.08
+   }
+  },
+  "face": {
+   "width": 0.01,
+   "jaw": -0.085,
+   "length": -0.021,
+   "nose": 0.903,
+   "nose_width": 0.99,
+   "bridge": 0.026,
+   "brow": -0.669,
+   "chin": -0.167,
+   "cheeks": 0.253,
+   "lips": -0.048,
+   "ears": 1.028,
+   "neck": -0.058,
+   "lines": 0.15,
+   "heavy": 0.23
+  },
+  "skin": {
+   "look": "brown",
+   "tone": [
+    0.564,
+    0.686
+   ],
+   "texture": 27,
+   "roughness": 1.005,
+   "cheeks": 0.707,
+   "nose": 0.767,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "curly_short",
+   "melanin": 0.974,
+   "redness": 0.0,
+   "roughness": 0.599,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 1.0,
+   "redness": 0.0
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.925,
+   "redness": 0.05,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "puffer",
+   "trousers": "snow_trousers",
+   "boots": "winter_boots",
+   "hat": "knit_cap",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "mustard",
+   "trousers": "denim",
+   "boots": "tan",
+   "hat": "charcoal"
+  }
+ },
+ {
+  "seed": 58,
+  "role": "house",
+  "version": 1,
+  "name": "the man on the porch",
+  "speaker": "t_house",
+  "sex": "man",
+  "age": 52,
+  "body": {
+   "height_cm": 174.556,
+   "masculine": 0.874,
+   "fat": 0.573,
+   "muscle": 0.277,
+   "shoulders": 0.506
+  },
+  "mix": {
+   "standard": 0.269,
+   "heads": {
+    "m_003": 0.732,
+    "m_004": 0.163,
+    "m_002": -0.26,
+    "f_006": 0.096
+   }
+  },
+  "face": {
+   "width": 0.021,
+   "jaw": 0.064,
+   "length": 0.006,
+   "nose": 1.059,
+   "nose_width": 1.089,
+   "bridge": -0.013,
+   "brow": 0.474,
+   "chin": 0.354,
+   "cheeks": -0.035,
+   "lips": 0.127,
+   "ears": 1.061,
+   "neck": -0.0,
+   "lines": 0.345,
+   "heavy": 0.36
+  },
+  "skin": {
+   "look": "pale",
+   "tone": [
+    0.426,
+    0.108
+   ],
+   "texture": 27,
+   "roughness": 1.009,
+   "cheeks": 0.674,
+   "nose": 0.734,
+   "freckles": 0.567
+  },
+  "eyes": "hazel",
+  "hair": {
+   "style": "receding",
+   "melanin": 0.252,
+   "redness": 0.094,
+   "roughness": 0.679,
+   "white": 0.491
+  },
+  "brows": {
+   "style": "thick",
+   "melanin": 0.313,
+   "redness": 0.094
+  },
+  "beard": {
+   "style": "short_beard",
+   "melanin": 0.239,
+   "redness": 0.144,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "flannel_shirt",
+   "trousers": "jeans",
+   "boots": "work_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "wine",
+   "trousers": "denim",
+   "boots": "black"
+  }
+ },
+ {
+  "seed": 121,
+  "role": "best",
+  "version": 1,
+  "name": "the best man",
+  "speaker": "t_best",
+  "sex": "man",
+  "age": 34,
+  "body": {
+   "height_cm": 181.622,
+   "masculine": 0.919,
+   "fat": 0.232,
+   "muscle": 0.36,
+   "shoulders": 0.55
+  },
+  "mix": {
+   "standard": 0.333,
+   "heads": {
+    "m_002": 0.569,
+    "m_003": 0.234,
+    "m_004": -0.161,
+    "f_006": 0.025
+   }
+  },
+  "face": {
+   "width": -0.015,
+   "jaw": 0.014,
+   "length": 0.028,
+   "nose": 1.013,
+   "nose_width": 0.98,
+   "bridge": -0.217,
+   "brow": 0.457,
+   "chin": 0.11,
+   "cheeks": -0.21,
+   "lips": -0.186,
+   "ears": 1.006,
+   "neck": -0.015,
+   "lines": 0.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "tan",
+   "tone": [
+    0.541,
+    0.575
+   ],
+   "texture": 27,
+   "roughness": 1.021,
+   "cheeks": 0.748,
+   "nose": 0.808,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "side_part",
+   "melanin": 0.9,
+   "redness": 0.085,
+   "roughness": 0.599,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "flat",
+   "melanin": 1.0,
+   "redness": 0.085
+  },
+  "beard": {
+   "style": "stubble",
+   "melanin": 0.855,
+   "redness": 0.135,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "dress_suit",
+   "trousers": "suit_trousers",
+   "boots": "leather_shoes",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "charcoal",
+   "trousers": "charcoal",
+   "boots": "black"
+  }
+ },
+ {
+  "seed": 11,
+  "role": "ferryman",
+  "version": 1,
+  "name": "the ferryman",
+  "speaker": "t_ferryman",
+  "sex": "man",
+  "age": 67,
+  "body": {
+   "height_cm": 163.279,
+   "masculine": 0.854,
+   "fat": 0.366,
+   "muscle": 0.527,
+   "shoulders": 0.555
+  },
+  "mix": {
+   "standard": 0.31,
+   "heads": {
+    "m_005": 0.518,
+    "m_004": 0.335,
+    "m_003": -0.26,
+    "f_006": 0.097
+   }
+  },
+  "face": {
+   "width": -0.038,
+   "jaw": 0.031,
+   "length": 0.028,
+   "nose": 1.108,
+   "nose_width": 1.039,
+   "bridge": 0.031,
+   "brow": 0.528,
+   "chin": 0.322,
+   "cheeks": -0.499,
+   "lips": -0.202,
+   "ears": 1.088,
+   "neck": 0.005,
+   "lines": 0.826,
+   "heavy": 0.049
+  },
+  "skin": {
+   "look": "olive",
+   "tone": [
+    0.493,
+    0.376
+   ],
+   "texture": 27,
+   "roughness": 1.006,
+   "cheeks": 0.656,
+   "nose": 0.716,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "short_messy",
+   "melanin": 0.255,
+   "redness": 0.018,
+   "roughness": 0.64,
+   "white": 0.744
+  },
+  "brows": {
+   "style": "flat",
+   "melanin": 0.286,
+   "redness": 0.018
+  },
+  "beard": {
+   "style": "full_beard",
+   "melanin": 0.242,
+   "redness": 0.068,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "oilskin",
+   "trousers": "work_trousers",
+   "boots": "rubber_boots",
+   "hat": "knit_cap",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "olive",
+   "trousers": "denim",
+   "boots": "brown",
+   "hat": "rust"
+  },
+  "note": "has one hand; the left sleeve is pinned shut"
+ },
+ {
+  "seed": 173,
+  "role": "clipboard",
+  "version": 1,
+  "name": "the man with the clipboard",
+  "speaker": "t_clipboard",
+  "sex": "man",
+  "age": 50,
+  "body": {
+   "height_cm": 175.599,
+   "masculine": 0.889,
+   "fat": 0.552,
+   "muscle": 0.537,
+   "shoulders": 0.529
+  },
+  "mix": {
+   "standard": 0.461,
+   "heads": {
+    "m_004": 0.385,
+    "m_002": 0.358,
+    "m_005": -0.343,
+    "f_001": 0.139
+   }
+  },
+  "face": {
+   "width": 0.004,
+   "jaw": 0.029,
+   "length": 0.016,
+   "nose": 0.951,
+   "nose_width": 0.925,
+   "bridge": -0.226,
+   "brow": 0.454,
+   "chin": 0.194,
+   "cheeks": -0.021,
+   "lips": -0.158,
+   "ears": 1.044,
+   "neck": 0.014,
+   "lines": 0.287,
+   "heavy": 0.329
+  },
+  "skin": {
+   "look": "fair",
+   "tone": [
+    0.464,
+    0.292
+   ],
+   "texture": 27,
+   "roughness": 1.078,
+   "cheeks": 0.684,
+   "nose": 0.744,
+   "freckles": 0.0
+  },
+  "eyes": "hazel",
+  "hair": {
+   "style": "short_neat",
+   "melanin": 0.565,
+   "redness": 0.105,
+   "roughness": 0.623,
+   "white": 0.147
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.667,
+   "redness": 0.105
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.537,
+   "redness": 0.155,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "road_parka",
+   "trousers": "snow_trousers",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "teal",
+   "trousers": "denim",
+   "boots": "black"
+  }
+ },
+ {
+  "seed": 114,
+  "role": "swap",
+  "version": 1,
+  "name": "the woman in the other car",
+  "speaker": "t_swap",
+  "sex": "woman",
+  "age": 52,
+  "body": {
+   "height_cm": 161.671,
+   "masculine": 0.082,
+   "fat": 0.35,
+   "muscle": 0.384,
+   "shoulders": 0.352
+  },
+  "mix": {
+   "standard": 0.406,
+   "heads": {
+    "f_001": 0.434,
+    "f_003": 0.388,
+    "f_006": -0.346,
+    "m_004": 0.118
+   }
+  },
+  "face": {
+   "width": -0.012,
+   "jaw": -0.074,
+   "length": 0.039,
+   "nose": 0.873,
+   "nose_width": 0.923,
+   "bridge": -0.086,
+   "brow": -0.672,
+   "chin": -0.276,
+   "cheeks": -0.262,
+   "lips": 0.281,
+   "ears": 1.004,
+   "neck": -0.031,
+   "lines": 0.345,
+   "heavy": 0.025
+  },
+  "skin": {
+   "look": "tan",
+   "tone": [
+    0.53,
+    0.578
+   ],
+   "texture": 27,
+   "roughness": 1.076,
+   "cheeks": 0.575,
+   "nose": 0.635,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "long_wavy",
+   "melanin": 0.775,
+   "redness": 0.011,
+   "roughness": 0.62,
+   "white": 0.124
+  },
+  "brows": {
+   "style": "flat",
+   "melanin": 0.88,
+   "redness": 0.011
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.736,
+   "redness": 0.061,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "wool_coat",
+   "trousers": "snow_trousers",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "charcoal",
+   "trousers": "denim",
+   "boots": "brown",
+   "scarf": "mustard"
+  }
+ },
+ {
+  "seed": 72,
+  "role": "hum_1",
+  "version": 1,
+  "name": "one of the people humming",
+  "speaker": null,
+  "sex": "man",
+  "age": 34,
+  "body": {
+   "height_cm": 182.545,
+   "masculine": 0.989,
+   "fat": 0.114,
+   "muscle": 0.596,
+   "shoulders": 0.549
+  },
+  "mix": {
+   "standard": 0.591,
+   "heads": {
+    "m_005": 0.395,
+    "m_004": 0.195,
+    "m_003": -0.302,
+    "f_003": 0.121
+   }
+  },
+  "face": {
+   "width": -0.024,
+   "jaw": 0.04,
+   "length": -0.024,
+   "nose": 1.025,
+   "nose_width": 0.967,
+   "bridge": -0.154,
+   "brow": 0.39,
+   "chin": -0.036,
+   "cheeks": -0.288,
+   "lips": -0.054,
+   "ears": 1.054,
+   "neck": 0.005,
+   "lines": 0.0,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "dark",
+   "tone": [
+    0.547,
+    0.868
+   ],
+   "texture": 27,
+   "roughness": 0.979,
+   "cheeks": 0.623,
+   "nose": 0.683,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "curly_short",
+   "melanin": 0.926,
+   "redness": 0.012,
+   "roughness": 0.623,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "thick",
+   "melanin": 1.0,
+   "redness": 0.012
+  },
+  "beard": {
+   "style": "short_beard",
+   "melanin": 0.88,
+   "redness": 0.062,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "parka_undone",
+   "trousers": "work_trousers",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "brown",
+   "trousers": "brown",
+   "boots": "brown"
+  }
+ },
+ {
+  "seed": 97,
+  "role": "hum_2",
+  "version": 1,
+  "name": "one of the people humming",
+  "speaker": null,
+  "sex": "woman",
+  "age": 68,
+  "body": {
+   "height_cm": 155.071,
+   "masculine": 0.013,
+   "fat": 0.76,
+   "muscle": 0.3,
+   "shoulders": 0.501
+  },
+  "mix": {
+   "standard": 0.117,
+   "heads": {
+    "f_001": 0.66,
+    "f_006": 0.311,
+    "f_003": -0.224,
+    "m_004": 0.136
+   }
+  },
+  "face": {
+   "width": -0.022,
+   "jaw": 0.01,
+   "length": -0.019,
+   "nose": 1.005,
+   "nose_width": 1.042,
+   "bridge": -0.212,
+   "brow": -0.403,
+   "chin": -0.217,
+   "cheeks": 0.027,
+   "lips": -0.189,
+   "ears": 1.021,
+   "neck": -0.015,
+   "lines": 0.861,
+   "heavy": 0.64
+  },
+  "skin": {
+   "look": "pale",
+   "tone": [
+    0.394,
+    0.132
+   ],
+   "texture": 27,
+   "roughness": 0.964,
+   "cheeks": 0.606,
+   "nose": 0.666,
+   "freckles": 0.0
+  },
+  "eyes": "blue",
+  "hair": {
+   "style": "bob",
+   "melanin": 0.14,
+   "redness": 0.04,
+   "roughness": 0.604,
+   "white": 0.748
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.17,
+   "redness": 0.04
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.133,
+   "redness": 0.09,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "parka_undone",
+   "trousers": "jeans",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "brown",
+   "trousers": "brown",
+   "boots": "tan"
+  }
+ },
+ {
+  "seed": 307,
+  "role": "hum_3",
+  "version": 1,
+  "name": "one of the people humming",
+  "speaker": null,
+  "sex": "man",
+  "age": 55,
+  "body": {
+   "height_cm": 179.148,
+   "masculine": 0.867,
+   "fat": 0.27,
+   "muscle": 0.341,
+   "shoulders": 0.574
+  },
+  "mix": {
+   "standard": 0.309,
+   "heads": {
+    "m_002": 0.738,
+    "m_004": 0.139,
+    "m_003": -0.318,
+    "f_001": 0.132
+   }
+  },
+  "face": {
+   "width": -0.035,
+   "jaw": 0.017,
+   "length": -0.014,
+   "nose": 1.116,
+   "nose_width": 1.047,
+   "bridge": -0.053,
+   "brow": 0.077,
+   "chin": -0.175,
+   "cheeks": -0.396,
+   "lips": -0.181,
+   "ears": 1.025,
+   "neck": 0.007,
+   "lines": 0.435,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "tan",
+   "tone": [
+    0.534,
+    0.535
+   ],
+   "texture": 27,
+   "roughness": 1.011,
+   "cheeks": 0.451,
+   "nose": 0.511,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "short_neat",
+   "melanin": 0.562,
+   "redness": 0.039,
+   "roughness": 0.62,
+   "white": 0.458
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.627,
+   "redness": 0.039
+  },
+  "beard": {
+   "style": "stubble",
+   "melanin": 0.534,
+   "redness": 0.089,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "parka_undone",
+   "trousers": "work_trousers",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "charcoal",
+   "trousers": "denim",
+   "boots": "black"
+  }
+ },
+ {
+  "seed": 111,
+  "role": "hum_4",
+  "version": 1,
+  "name": "one of the people humming",
+  "speaker": null,
+  "sex": "woman",
+  "age": 24,
+  "body": {
+   "height_cm": 155.336,
+   "masculine": 0.082,
+   "fat": 0.488,
+   "muscle": 0.3,
+   "shoulders": 0.448
+  },
+  "mix": {
+   "standard": 0.116,
+   "heads": {
+    "f_001": 0.468,
+    "f_003": 0.339,
+    "f_006": -0.047,
+    "m_005": 0.124
+   }
+  },
+  "face": {
+   "width": -0.007,
+   "jaw": -0.05,
+   "length": -0.023,
+   "nose": 0.819,
+   "nose_width": 1.002,
+   "bridge": -0.023,
+   "brow": -0.277,
+   "chin": -0.022,
+   "cheeks": 0.259,
+   "lips": 0.01,
+   "ears": 1.048,
+   "neck": -0.029,
+   "lines": 0.0,
+   "heavy": 0.232
+  },
+  "skin": {
+   "look": "olive",
+   "tone": [
+    0.485,
+    0.408
+   ],
+   "texture": 27,
+   "roughness": 0.959,
+   "cheeks": 0.636,
+   "nose": 0.696,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "bob",
+   "melanin": 0.892,
+   "redness": 0.116,
+   "roughness": 0.64,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "thin",
+   "melanin": 1.0,
+   "redness": 0.116
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.847,
+   "redness": 0.166,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "parka_undone",
+   "trousers": "jeans",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "brown",
+   "trousers": "denim",
+   "boots": "black"
+  }
+ },
+ {
+  "seed": 186,
+  "role": "hum_5",
+  "version": 1,
+  "name": "one of the people humming",
+  "speaker": null,
+  "sex": "man",
+  "age": 39,
+  "body": {
+   "height_cm": 176.496,
+   "masculine": 0.841,
+   "fat": 0.131,
+   "muscle": 0.548,
+   "shoulders": 0.554
+  },
+  "mix": {
+   "standard": 0.369,
+   "heads": {
+    "m_004": 0.512,
+    "m_003": 0.342,
+    "m_002": -0.326,
+    "f_003": 0.103
+   }
+  },
+  "face": {
+   "width": 0.001,
+   "jaw": -0.005,
+   "length": 0.013,
+   "nose": 0.942,
+   "nose_width": 1.056,
+   "bridge": -0.205,
+   "brow": 0.232,
+   "chin": 0.372,
+   "cheeks": -0.098,
+   "lips": 0.051,
+   "ears": 1.002,
+   "neck": -0.008,
+   "lines": 0.015,
+   "heavy": 0.0
+  },
+  "skin": {
+   "look": "pale",
+   "tone": [
+    0.437,
+    0.127
+   ],
+   "texture": 27,
+   "roughness": 0.987,
+   "cheeks": 0.563,
+   "nose": 0.623,
+   "freckles": 0.0
+  },
+  "eyes": "blue",
+  "hair": {
+   "style": "buzz",
+   "melanin": 0.42,
+   "redness": 0.156,
+   "roughness": 0.694,
+   "white": 0.0
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.54,
+   "redness": 0.156
+  },
+  "beard": {
+   "style": "short_beard",
+   "melanin": 0.399,
+   "redness": 0.206,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "parka_undone",
+   "trousers": "work_trousers",
+   "boots": "winter_boots",
+   "hat": "none",
+   "scarf": "none"
+  },
+  "colours": {
+   "coat": "rust",
+   "trousers": "charcoal",
+   "boots": "tan"
+  }
+ },
+ {
+  "seed": 394,
+  "role": "engineer",
+  "version": 1,
+  "name": "the woman who runs the engine",
+  "speaker": "t_engineer",
+  "sex": "woman",
+  "age": 59,
+  "body": {
+   "height_cm": 154.427,
+   "masculine": 0.039,
+   "fat": 0.51,
+   "muscle": 0.389,
+   "shoulders": 0.498
+  },
+  "mix": {
+   "standard": 0.076,
+   "heads": {
+    "f_006": 0.416,
+    "f_001": 0.377,
+    "f_003": -0.022,
+    "m_002": 0.153
+   }
+  },
+  "face": {
+   "width": 0.018,
+   "jaw": -0.052,
+   "length": 0.047,
+   "nose": 1.09,
+   "nose_width": 0.999,
+   "bridge": -0.047,
+   "brow": -0.561,
+   "chin": -0.13,
+   "cheeks": -0.193,
+   "lips": -0.084,
+   "ears": 1.022,
+   "neck": -0.066,
+   "lines": 0.561,
+   "heavy": 0.264
+  },
+  "skin": {
+   "look": "fair",
+   "tone": [
+    0.492,
+    0.256
+   ],
+   "texture": 27,
+   "roughness": 0.985,
+   "cheeks": 0.658,
+   "nose": 0.718,
+   "freckles": 0.0
+  },
+  "eyes": "brown",
+  "hair": {
+   "style": "short",
+   "melanin": 0.43,
+   "redness": 0.078,
+   "roughness": 0.664,
+   "white": 0.361
+  },
+  "brows": {
+   "style": "natural",
+   "melanin": 0.507,
+   "redness": 0.078
+  },
+  "beard": {
+   "style": "none",
+   "melanin": 0.408,
+   "redness": 0.128,
+   "ice": false
+  },
+  "clothes": {
+   "coat": "railway_coat",
+   "trousers": "work_trousers",
+   "boots": "work_boots",
+   "hat": "railway_cap",
+   "scarf": "scarf"
+  },
+  "colours": {
+   "coat": "navy",
+   "trousers": "charcoal",
+   "boots": "black",
+   "hat": "navy",
+   "scarf": "rust"
+  }
+ }
+]

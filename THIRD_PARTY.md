@@ -37,7 +37,7 @@ On the developer's PC only (git-ignored); not in this repository. See `ART.md`.
 
 ## Sound recordings in the game
 
-Cut and mixed by `tools/sound/recordings/cut.py`; the results are in `WhiteoutRoad/Content/Audio/Sfx/`. All are CC0 (public domain): no payment and no credit needed.
+Cut and mixed by `tools/sound/recordings/cut.py` (humming and the Sleeper's call: `tools/sound/sleeper.py`); the results are in `WhiteoutRoad/Content/Audio/Sfx/`. All are CC0 (public domain): no payment and no credit needed.
 
 | What | Source | Licence |
 | --- | --- | --- |
@@ -72,6 +72,11 @@ The second set, single clips of [FSD50K](https://huggingface.co/datasets/Fhrozen
 | my dog growling.wav | akiuee | https://freesound.org/s/337167/ |
 | Hockey - Huge Body Check Hit Into Boards | producerdan | https://freesound.org/s/161996/ |
 | Crowd Cheer | FoolBoyMedia | https://freesound.org/s/397434/ |
+| woman humming | PSsoundproject | https://freesound.org/s/183565/ |
+| Mockingbird.mp3 | AlucardsBride | https://freesound.org/s/179928/ |
+| test.aif | emilpetersen | https://freesound.org/s/84913/ |
+| Cow Scream | gibarroule | https://freesound.org/s/365134/ |
+| Lion lament | roman_cgr | https://freesound.org/s/223978/ |
 
 ## Instruments in the music
 
@@ -81,4 +86,3 @@ The second set, single clips of [FSD50K](https://huggingface.co/datasets/Fhrozen
 | --- | --- | --- | --- |
 | FluidR3 GM, sampled instruments, by Frank Wen and contributors | 3.1, Debian package `fluid-soundfont-gm` | https://packages.debian.org/sid/fluid-soundfont-gm | MIT License. Copyright (c) 2000-2002, 2008 Frank Wen; 2008 Toby Smithe. **Credit in a released game** |
 | FluidSynth, the program that plays them | Ubuntu package `fluidsynth` | https://www.fluidsynth.org | LGPL 2.1; a tool only, not part of the game |
-| WORLD (`pyworld`), used for the humming | from PyPI | https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder | MIT; a tool only |

@@ -33,6 +33,8 @@ Narrows, not in hunger.
   reason to trust you. That ends the run ("The gap"), and everyone in the car goes into the ledger. Each answer's hint says what can go wrong.
 - **Nights warn first.** Every answer that can cost a person has a hint. Somebody awake on watch always makes a night safer, never worse.
 
+With hold on and more than one place to end up, these numbers no longer hold: see "Places to end up" in `docs/roguelike.md`.
+
 Measured with `impact.js 800 <opening>` on Dec 22, with one over in the rules.
 Do not tune the overall number further until real people have played. You survive:
 
@@ -95,7 +97,7 @@ Paying attention is worth it: a player who never notices the slips takes a one o
 
 ## The dawn
 
-With hold on, every ending meets the same dawn: the wind stops, the called stand on the ice, and the Sleeper rises. What differs is where you see it from.
+With hold on, every ending at the port meets the same dawn (the forest, the city and the train have their own, see `docs/roguelike.md`): the wind stops, the called stand on the ice, and the Sleeper rises. What differs is where you see it from.
 All words are in `ending.json`, `dawn` and `call`. It is never seen whole, never speaks, and what you took for a mountain is what gets up.
 
 - **Views** (`dawn.views`): `{dawnFerry}`, `{dawnIce}`, `{dawnDock}`, `{dawnStorm}`, `{dawnWater}`, `{dawnBridge}`. Put one on a line of its own in an ending. Inside a view, `{riseFar}` and `{riseNear}` pick one of several versions by the run's seed.
@@ -108,7 +110,7 @@ All words are in `ending.json`, `dawn` and `call`. It is never seen whole, never
 - Conditions `iceMin`, `iceMax`: how many of your people are out on the ice. Speaker `@own`: whoever the line is about, wherever they are. Token `{returned}`: the first who came back.
 - F8 has the numbers under "The dawn".
 - How often, for test players (60 runs in each opening): a kind one who lets the ferry go half the time gets `by_name` in 2 to 18%, `the_ice` in 0 to 8% and `it_sleeps` in 2 to 7%.
-- Not staged yet: the dawn itself, the talk on the dock, the calling, and the three endings above are read, not acted. The older acted endings speak their lines, but show no Sleeper.
+- Acted: the dawn, the three endings above and the ferry endings (`docs/big-scenes.md`, "The dawn"). The calling is acted too, page by page. Only the talk in front of the ferry is read.
 
 ## Data
 

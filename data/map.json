@@ -544,7 +544,8 @@
       "desc": [
         "@you Smell that? That's the sea. And something burning."
       ],
-      "hint": "Last town before the coast."
+      "hint": "Last town before the coast.",
+      "coast": true
     },
     {
       "id": "hollis_point",
@@ -562,7 +563,8 @@
       "desc": [
         "@you That's the sea. There's boats out there, just drifting."
       ],
-      "hint": "Last town before the coast."
+      "hint": "Last town before the coast.",
+      "coast": true
     },
     {
       "id": "saltmarket",
@@ -580,7 +582,8 @@
       "desc": [
         "@you Fish on ice, right there on the counter. Like they'd be back in a minute."
       ],
-      "hint": "A market town. Close to the water."
+      "hint": "A market town. Close to the water.",
+      "coast": true
     },
     {
       "id": "cannery_street",
@@ -598,7 +601,8 @@
       "desc": [
         "@you Listen. That's a siren. No, it's a shift whistle. Who's blowing it?"
       ],
-      "hint": "Warehouses and shops by the water."
+      "hint": "Warehouses and shops by the water.",
+      "coast": true
     },
     {
       "id": "marsh_causeway",
@@ -616,7 +620,8 @@
       "desc": [
         "@you Marsh on both sides, all frozen. Don't step off the road."
       ],
-      "hint": "Empty country. Costs fuel."
+      "hint": "Empty country. Costs fuel.",
+      "coast": true
     },
     {
       "id": "dune_road",
@@ -634,7 +639,8 @@
       "desc": [
         "@you Sand and snow. I can't tell which I'm driving on."
       ],
-      "hint": "Empty coast road. Costs fuel."
+      "hint": "Empty coast road. Costs fuel.",
+      "coast": true
     },
     {
       "id": "rail_cut_road",
@@ -682,7 +688,8 @@
         "s_schoolbus",
         "s_convoy",
         "s_semi"
-      ]
+      ],
+      "coast": true
     },
     {
       "id": "keeper_s_house",
@@ -700,7 +707,8 @@
       "desc": [
         "@you That's the lighthouse. It's out. There's a house under it, though."
       ],
-      "hint": "Shelter on the cliffs."
+      "hint": "Shelter on the cliffs.",
+      "coast": true
     },
     {
       "id": "the_boathouse",
@@ -723,7 +731,8 @@
         "s_sled",
         "s_table",
         "s_open_door"
-      ]
+      ],
+      "coast": true
     },
     {
       "id": "weather_station_11",
@@ -769,7 +778,8 @@
         "s_ham",
         "s_tower",
         "s_open_door"
-      ]
+      ],
+      "coast": true
     }
   ],
   "sides": [

@@ -1,11 +1,11 @@
 """Sounds of the new stops and events.
     python3 places.py <folder with the recordings as 32 kHz mono wav> <folder with voice takes> [names]
 Writes into the same folder and index.json as make_sounds.py. Cut and layered from the recordings where there is one; what no recording has (clocks, a hand bell,
-small motors) is made here. People are our own voice takes and our own humming (sleeper.py). Needs what sleeper.py needs."""
+small motors) is made here. People are our own voice takes, and real humming (sleeper.py). Needs what sleeper.py needs."""
 import os, sys
 import numpy as np
 import make_sounds as M, sleeper as Z
-from sleeper import TUNE, bowed, hum, recording as rec
+from sleeper import bowed, folk, hush, man, recording as rec, together
 from synth import SR, TAU, add, band, bp, cnoise, csine, fade, grains, hp, lp, modes, norm, ring_add, rng, unit, wander, wet, wet_loop, zeros
 
 SOUNDS = {}
@@ -125,10 +125,10 @@ def _():
     """Between two stations, on every radio there is."""
     x = played('harmonium'); n = len(x); t = np.arange(n) / SR; x = np.tanh(3 * unit(bp(x, 170, 2700)) * .5) * wander(n, 321, 3., .2, 1.); return fade(x + .14 * unit(bp(rng(322).normal(size=n), 500, 5200)) * wander(n, 323, 5., .3, 1., 2.) + .02 * np.sin(TAU * (900 * t + 260 * np.sin(TAU * .21 * t) / TAU)), .15, .4)
 
-@sound('hum_door', .3, .2)
+@sound('hum_door', .22, .2)
 def _():
-    """Six of them, on the other side of a door."""
-    y = zeros(12.); [add(y, hum(w, TUNE, .72, 330 + k) * v, .12 * k) for k, (w, v) in enumerate((('old', 1.), ('woman', .8), ('man', 1.), ('low', .6), ('high', .5), ('woman', .7)))]; return fade(lp(wet(y, 'room', .6, .5), 380), .1, 1.)
+    """Five of them, on the other side of a door."""
+    y = zeros(12.); [add(y, together(w, 1 + .03 * k) * v, .17 * k) for k, (w, v) in enumerate(((hush(), 1.), (man(), .8), (folk(), .7), (hush(second=True), .6), (folk(True), .6)))]; y = wet(y, 'room', .2, .5); return fade(lp(y, 600) + .22 * y, .1, 1.)
 
 
 def make(job):

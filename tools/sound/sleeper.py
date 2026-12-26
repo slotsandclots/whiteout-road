@@ -1,16 +1,15 @@
 """The Sleeper's call and the people who hum it.
     python3 sleeper.py <folder with the recordings as 32 kHz mono wav> <folder with voice takes> [names]
-Writes into the same folder and index.json as make_sounds.py. Needs numpy, scipy, pyworld and ffmpeg.
+Writes into the same folder and index.json as make_sounds.py. Needs numpy, scipy and ffmpeg.
 
 THE TUNE: D A Bb F E, and then it stops. The last step home, down to D, is never heard until the dawn. The storm sings it, the
 called hum it, and the music (music.py) grows out of it.
 The call is the cry of an animal nobody knows, far over the storm but not a horn (Noble: "just sounds like orchestral horns", and El Gran Maja as the example):
-real cows, lions and an elk, all CC0 (project files, sound/recordings/cc0-4), read up to three times as slowly and drawn out. It has no notes; the tune is only in the storm and in the people. The humming is made from the m and n of our own
-voice takes: the sound of the closed mouth is theirs, moment by moment; only how high and how long is new."""
-import functools, json, os, subprocess, sys, wave
+real cows, lions and an elk, all CC0 (project files, sound/recordings/cc0-4), read up to three times as slowly and drawn out. It has no notes; the tune is only in the storm and in the people. The humming is real
+people too: see `the called` below."""
+import json, os, sys, wave
 import numpy as np
-from scipy.ndimage import gaussian_filter1d
-from scipy.signal import fftconvolve, resample_poly
+from scipy.signal import fftconvolve
 from make_sounds import OUT, loud as heard
 from synth import SR, TAU, add, bp, db, fade, hp, lp, norm, rng, ring_add, unit, wet, wet_loop, wander, write_adpcm, zeros
 
@@ -131,71 +130,80 @@ def _():
 
 
 # ------------------------------------------------------------------ the called
-FR = 24000; STEP = 5.
-@functools.lru_cache(None)
-def mouth(who):
-    """The held m and n of a voice: what the closed mouth does to the sound, frame by frame, and how much breath is in it."""
-    import pyworld as pw
-    sp, ap = [], []
-    for f, a, b in PEOPLE[who][0]:
-        x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(VOICES, f), '-ac', '1', '-ar', str(FR), '-f', 'f64le', '-'], capture_output=True, check=True).stdout, np.float64)
-        f0, tm = pw.harvest(x, FR, f0_floor=60, f0_ceil=500); s = pw.cheaptrick(x, f0, tm, FR); p = pw.d4c(x, f0, tm, FR); i, j = int(a * 200), int(b * 200); s = s[i:j]; s = np.exp(gaussian_filter1d(np.log(s + 1e-14), 4, axis=0, mode='nearest')); sp.append(s / s.sum(1, keepdims=True)); ap.append(gaussian_filter1d(p[i:j], 4, axis=0, mode='nearest'))
-    size = PEOPLE[who][1]; k = np.arange(FR // 48 + 13) / size; warp = lambda m: np.stack([np.interp(k, np.arange(len(r)), r) for r in m])
-    return warp(np.concatenate(sp)), warp(np.concatenate(ap))
-
-AGNES, MAN, TWO = ('picks-energy/18_agnes_1.wav', 1.05, 1.42), ('natural/best/player_breathing__plain.wav', 3.17, 3.54), ('picks-energy/03_player_2.wav', 2.09, 2.37)
-PEOPLE = {   # where the m and n are, how much bigger or smaller the head is, the note that is their D in Hz
-    'woman': ([AGNES], 1., 146.83), 'young': ([AGNES], .95, 146.83), 'high': ([AGNES], 1.05, 146.83),
-    'man': ([AGNES], .84, 98.0), 'old': ([TWO], 1., 146.83), 'low': ([MAN], 1., 73.42),
-}
-
-def hum(who, notes, beat, seed, breaths=(), breath=1., rate=1.):
-    """Somebody humming who isn't listening to themselves: a little late, a little flat, and never straight."""
-    import pyworld as pw
-    d = PEOPLE[who][2]; sp, ap = mouth(who); r = rng(seed); fps = 1000 / STEP
-    slow = [(h, b * r.uniform(.94, 1.08)) for h, b in notes]; s = line(slow, beat, .16, fps); n = len(s); tm = np.arange(n) / fps
-    drift = lambda speed, size: size * np.interp(tm, np.arange(0, tm[-1] + 2 / speed, 1 / speed), np.cumsum(r.normal(size=len(np.arange(0, tm[-1] + 2 / speed, 1 / speed)))) * .0 + r.normal(size=len(np.arange(0, tm[-1] + 2 / speed, 1 / speed))))
-    since = np.concatenate([np.arange(int(b * beat * fps)) / fps for h, b in slow]); since = np.pad(since, (0, max(0, n - len(since))), mode='edge')[:n]
-    s = s + drift(1.1, .10) + drift(6., .05) - .35 * np.exp(-since / .11) + .13 * np.clip((since - .7) / .8, 0, 1) * np.sin(TAU * np.cumsum(4.7 + drift(1.5, .35)) / fps)
-    # the mouth: to and fro through the real frames, slowly, never in step with the notes
-    m = len(sp); p = np.cumsum(.10 + .12 * np.abs(drift(2., 1.))) + r.uniform(0, m); q = p % (2 * m - 2); q = np.where(q > m - 1, 2 * m - 2 - q, q); i = np.floor(q).astype(int); w = (q - i)[:, None]; k = np.minimum(i + 1, m - 1)
-    env = np.exp((1 - w) * np.log(sp[i] + 1e-14) + w * np.log(sp[k] + 1e-14)); air = np.clip((1 - w) * ap[i] + w * ap[k], 1e-4, 1); fr = np.linspace(0, FR / 2, sp.shape[1]); air = np.clip(air + .10 * breath * np.clip(fr / 3000, 0, 1), 0, 1)
-    v = (.72 + .28 * np.minimum(1, since / .25)) * np.exp(-.10 * since) * (1 + drift(5., .06)); v[-int(.5 * fps):] *= np.linspace(1, 0, int(.5 * fps)) ** 1.3; v[:int(.18 * fps)] *= np.linspace(0, 1, int(.18 * fps))
-    v = np.maximum(v, .004); air = np.minimum(air, .999)
-    y = pw.synthesize(d * 2 ** (s / 12), np.ascontiguousarray(env * (v ** 2)[:, None]), np.ascontiguousarray(air), FR, STEP); y = resample_poly(y, 4, 3); return hp(unit(y), 60)
+# Real people humming (Noble, Dec 26, on the version built from single m and n: "sounds kind of like it's going through a synthesizer").
+# HUSH hums an old lullaby whose first three notes are ours; FOLK is another woman, MAN holds single notes. All CC0 (project files, sound/recordings/cc0-3 and cc0-5).
+HUSH, FOLK, MAN = 'hum_179928', 'hum_183565', 'men_84913'
 
 
-@sound('hum_woman', .36)
-def _(): return fade(wet(hum('woman', TUNE, .62, 41), 'room', .05, .3), .01, .3)
-@sound('hum_man', .36)
-def _(): return fade(wet(hum('man', TUNE, .66, 42), 'room', .05, .3), .01, .3)
-@sound('hum_young', .34)
-def _(): return fade(wet(hum('young', TUNE, .60, 43), 'room', .05, .3), .01, .3)
-@sound('hum_stop', .34)
+def read(rec, a, b, curve):
+    """A piece of a recording, read faster or slower by half tones over the seconds of the recording: the breath, the slide and the wobble stay the singer's."""
+    x = recording(rec, a, b); t = a + np.arange(len(x)) / SR; out = np.concatenate([[0], np.cumsum(2 ** (-np.interp(t, *zip(*curve)) / 12))])
+    return np.interp(np.interp(np.arange(int(out[-1])), out[:-1], np.arange(len(x))), np.arange(len(x)), x)
+
+
+def joined(parts, over=.05):
+    y = parts[0]; k = int(over * SR); w = np.sin(np.linspace(0, np.pi / 2, k))
+    for z in parts[1:]: y = np.concatenate([y[:-k], y[-k:] * w[::-1] + z[:k] * w, z[k:]])
+    return y
+
+
+def hush(up=0., second=False):
+    """The lullaby, up to its third note, and from there down to where our tune stops, in one breath. up: half tones; 0 is D = 58.3."""
+    first = read(HUSH, 14.55, 17.24, [(0, 1 + up), (16.85, 1 + up), (16.95, .4 + up)]) if second else read(HUSH, 5.05, 7.62, [(0, 1 + up), (7.35, 1 + up), (7.45, .4 + up)])
+    return [first, read(HUSH, 17.62, 20.95, [(0, -1.15 + up), (18.95, -1.15 + up), (19.22, -2.15 + up)])]
+
+
+def folk(second=False):
+    return [read(FOLK, 3.85, 4.42, [(0, -.6)]), read(FOLK, 2.30, 2.68, [(0, -.1)]) if second else read(FOLK, 1.50, 1.88, [(0, 0.)]), read(FOLK, 9.80, 10.05, [(0, -.9)]), read(FOLK, 16.80, 17.45, [(0, 0.)]), read(FOLK, 17.35, 17.95, [(0, -1.2)])]
+
+
+def man():
+    """An octave below. Only for a crowd: alone he is too straight."""
+    return [read(MAN, 6.35, 7.72, [(0, -1.7)]), read(MAN, 4.27, 5.47, [(0, -6.9), (4.95, -6.9), (5.02, -5.9)]), read(MAN, 1.2, 3.66, [(0, 1.3), (2.35, 1.3), (2.55, .3)])]
+
+
+BEATS = {2: (3.5, 4.), 5: (1.1, 1.9, .5, 1.9, 2.1), 3: (1.1, 2.4, 4.)}      # seconds: how long a crowd takes for the notes of each piece
+def together(parts, slower=1.):
+    """The same person in time with the others."""
+    return unit(joined([fade(longer(z, t * slower * SR / len(z)), .02, .03) for z, t in zip(parts, BEATS[len(parts)])], .03))
+
+
+def crowd(n, turns, voices, seed, late, dull, room, mix):
+    """Everybody a little early or late, and drifting: two people who hum the same recording in step would be one synthesizer."""
+    r = rng(seed); y = np.zeros(turns * n); kinds = [hush(), folk(), man(), hush(second=True), folk(True), man()]
+    for k in range(voices):
+        for turn in range(turns):
+            x = together(kinds[k % len(kinds)], r.uniform(.94, 1.08)); q = 100 * k + turn; m = len(x)
+            x = np.interp(np.cumsum(2 ** ((r.normal() * .12 + .3 * wander(m, seed + q, .8, -1, 1) + .1 * wander(m, seed + q + 50, 4., -1, 1)) / 12)), np.arange(m), x, right=0.)
+            x = lp(x, r.uniform(*dull)) * r.uniform(.35, 1.); np.add.at(y, (turn * n + int(r.uniform(0, late) * SR) + np.arange(m)) % len(y), x)
+    return wet_loop(y, room, mix)
+
+
+def close(y): return fade(wet(y, 'room', .05, .3), .02, .3)
+
+
+@sound('hum_woman', .22)
+def _(): return close(joined(hush()))
+@sound('hum_man', .26)
+def _():
+    """You, humming low."""
+    return close(joined(hush(-5., True)))
+@sound('hum_young', .21)
+def _(): return close(joined(hush(1., True)))
+@sound('hum_stop', .20)
 def _():
     """Four notes, and then somebody has said their name."""
-    y = hum('young', TUNE[:3] + [(3, 1.1)], .60, 44); c = int((len(y) / SR - .42) * SR); return fade(wet(fade(y[:c], .01, .06), 'room', .05, .3), .01, .3)
+    a, b = hush(1., True); return close(joined([a, fade(b[:int(.75 * SR)], .001, .05)]))
 
 @sound('hum_room', -33, .8, True)
 def _():
     """Eleven people in one room, facing the same window. Nobody leads."""
-    beat = .74; n = int((sum(b for h, b in TUNE) + 3) * beat * SR); y = np.zeros(2 * n); r = rng(51); who = ['old', 'woman', 'man', 'high', 'low', 'woman', 'man', 'young', 'old', 'high', 'woman']
-    for k, p in enumerate(who):
-        for turn in (0, 1):
-            x = hum(p, TUNE, beat, 60 + k + 20 * turn, breath=1.6); x = lp(x, r.uniform(900, 3200)) * r.uniform(.35, 1.)
-            i = (turn * n + int(r.uniform(.0, .55) * SR) + np.arange(len(x))) % (2 * n); np.add.at(y, i, x)
-    for turn in (0, 1):   # and they all breathe in together
-        for k in range(9):
-            m = int(r.uniform(.7, 1.1) * SR); b = unit(bp(r.normal(size=m), 500, r.uniform(1800, 4200))) * np.hanning(m) ** 1.4 * r.uniform(.05, .16); ring_add(y, b, (turn + 1) * n / SR - 1.75 + r.uniform(0, .35))
-    return wet_loop(y, 'room', .5)
+    return crowd(int(9.2 * SR), 2, 8, 51, .8, (1200, 4000), 'room', .3)
 
 @sound('hum_shore', -34, .9, True)
 def _():
     """Fifty people on the ice, a long way off, with the wind between."""
-    beat = .9; n = int((sum(b for h, b in TUNE) + 3) * beat * SR); y = np.zeros(n); r = rng(52)
-    for k in range(26):
-        x = hum(['old', 'woman', 'man', 'high', 'man', 'woman'][k % 6], TUNE, beat, 90 + k, breath=1.); i = (int(r.uniform(0, 1.0) * SR) + np.arange(len(x))) % n; np.add.at(y, i, x * r.uniform(.4, 1.))
-    y = wet_loop(lp(y, 900), 'forest', 1.3); return y * wander(n, 53, .4, .35, 1.)
+    n = int(9.8 * SR); y = crowd(n, 1, 12, 52, 1.8, (1500, 3500), 'forest', .4); y = lp(y, 1200) + .4 * y; return y * wander(n, 53, .4, .35, 1.)
 
 
 def make(job):

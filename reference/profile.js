@@ -34,9 +34,11 @@ class Profile {
     this.news = this.R.pools.filter(x => !this.opened.includes(x.id) && this.met(x)).map(x => x.id); this.opened.push(...this.news);
     return won;
   }
+  // the port, or one of the other places (unlocks.json, inland)
+  reached(s) { return ARRIVED.includes(s.result) || this.R.inland.includes(s.result); }
   stats(id) { return this.openings[id] || { plays: 0, arrived: 0, best: 0 }; }
   record(s) {
-    const t = this.totals; const home = ARRIVED.includes(s.result);
+    const t = this.totals; const home = this.reached(s);
     t.runs += 1; t.ledger += s.ledger; t.fever += s.fever;
     if (s.emptyTank) t.emptyTank += 1;
     t.walked += s.walked; t.woken += s.woken; if (STRANDED.includes(s.result)) t.stranded += 1;
@@ -80,7 +82,7 @@ class Profile {
   }
   // One line of the run history.
   line(s) {
-    const home = ARRIVED.includes(s.result);
+    const home = this.reached(s);
     const what = (this.R.results[s.result] || s.result) + (home ? '' : (NO_PLACE.includes(s.result) ? '' : ` at ${s.place}`) + `, day ${s.day}`);
     const who = home ? (s.alive.length ? `With ${s.alive.join(', ')}` : 'Alone') + '. ' : '';
     return `${what}. ${who}${s.ledger} in the ledger.`;

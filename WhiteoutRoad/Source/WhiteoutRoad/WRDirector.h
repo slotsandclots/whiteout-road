@@ -15,6 +15,7 @@
 inline constexpr float WRPersonBounds = 6.f;
 
 class UStaticMesh;
+class UMaterial;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
@@ -27,6 +28,8 @@ class UMeshComponent;
 class USpotLightComponent;
 class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
+class USkyLightComponent;
+class UTextureCube;
 class ACameraActor;
 class SWRHud;
 class SWRDebug;
@@ -100,6 +103,8 @@ struct FWRSequence
 	TArray<FWRSeqCue> Cues;
 	TArray<FWRSeqSub> Subs;
 	TArray<FWRSeqFade> Fades;
+	/** The lines from this paragraph of the page on belong to a later picture: they wait until LateAt. */
+	int32 LateFrom = -1; float LateAt = 0.f;
 	/** Anything that has to be worked out every frame from the time in the sequence. */
 	TFunction<void(float)> Tick; /** Runs before the moves: what they are attached to has to be in its place first. */ TFunction<void(float)> Before;
 };
@@ -202,6 +207,13 @@ public:
 
 	// ----- the cinematic layer (WRCine.cpp)
 	UWRAudio* GetAudio() const { return Audio; }
+
+	// ----- graphics settings
+	/** Frame rate limit in FPS; 0 means uncapped. Saved to GGameUserSettingsIni. */
+	int32 GetFrameRateLimit() const { return FrameRateLimit; }
+	void SetFrameRateLimit(int32 NewLimit);
+	bool GetVSync() const { return bVSync; }
+	void SetVSync(bool bEnable);
 	/** The HUD starts a subtitle line: plays its voice file if there is one and aims the camera. Returns the voice length, 0 if silent. */
 	float StartLine(const FWRLine& Line);
 	/** How much longer than the voice the line stays, for a sound that comes after it. */
@@ -232,6 +244,8 @@ public:
 	bool IsLeading() const { return LeadNow > 0; }
 	/** The paragraphs the page has to say now: the ones from the road, or the rest. */
 	TArray<FString> GetPageParas() const;
+	/** About how long these paragraphs of the page take to say, with the breaths between them. */
+	float SayLength(int32 From, int32 To);
 	void OnLeadSaid();
 	bool ConsumeTextShown() { const bool b = bTextShown; bTextShown = false; return b; }
 	/** The scene that spoke this text was skipped before it was all said: the page shows it to read. */
@@ -259,6 +273,7 @@ public:
 	void DebugOpening(const FString& Id, bool bIntro);
 	void DebugGo(const FString& Where);
 	void DebugEvent(const FString& Id);
+	void StageEvent(const FString& Id);
 	void DebugChanged();
 	const FString& GetPlace() const { return CurStage; }
 	bool HasPlaceLight() const { return SceneLooks.Contains(CurStage) && !bWalking && !bRealIntro; }
@@ -280,6 +295,12 @@ private:
 	void InitDebug();
 	void SaveTuning();
 	void TickDebug(float RealDt);
+
+	int32 FrameRateLimit = 60;
+	bool bVSync = false;
+	bool bExternalFpsLimit = false;
+	void InitGraphicsSettings();
+	void ApplyGraphicsSettings();
 	/** -WRScript=<file>: plays a list of steps by itself (WRScript.cpp). */
 	void TickScript(float RealDt);
 	void Tuned();
@@ -636,6 +657,22 @@ private:
 	void TurnReal(const FString& Who, USceneComponent* Fig, float Aim, float Dt);
 	void HoldStaged(const FString& Who, struct FWRMoveState& St);
 	bool IsRealStage(const FString& Stage) const { return Stage == TEXT("bus_wreck") ? bRealWreck : RealSets.Contains(Stage); }
+	// the places that belong to one event (WRStopSets.cpp, data/stop_sets.json)
+	struct FStopMove { FString Stage; TWeakObjectPtr<USceneComponent> Part; FVector From = FVector::ZeroVector, By = FVector::ZeroVector; double First = 0.0, Every = 0.0, Stop = 0.0; };
+	FWRJ StopSets, StopHouses;
+	/** Event -> the stage that was built for it. Empty: looked for and not found. */
+	TMap<FString, FString> StopSetOf;
+	/** Such a stage -> the place it was made from. */
+	TMap<FString, FString> StopPlain;
+	TArray<FStopMove> StopMoves;
+	float StopClock = 0.f;
+	void PlaceOwn(FWRJ& Place, const FWRJ& E, TArray<FString>& Missing);
+	void StopMissing(const FWRJ& J, TArray<FString>& Missing);
+	bool WriteStopSet(const FWRJ& E, FWRJ& Place, TArray<FString>& Missing);
+	void PrepareStopSet(const FString& EventId);
+	FString StopSetNow() const;
+	FString PlainStage(const FString& Stage) const;
+	void TickStopSet(float Dt);
 	void InitRealScenes();
 	void BuildRealScenes();
 	void BuildRealScene(const FString& Stage, const FWRJ& J);
@@ -724,6 +761,9 @@ private:
 	TSharedPtr<FWRSequence> BuildEnding();
 	/** The last picture of an acted ending is on the set. */
 	bool ShowsEnding() const;
+	/** An acted ending, or a page of the calling, has air of its own: how thick it is and how much it snows, on the page too. Below 0: the weather's. */
+	float AirFog = -1.f, AirSnow = 0.f;
+	static constexpr float DawnFog = 0.001f;
 	/** What the moment on the set belongs to is over: another event, or no ending any more. */
 	bool PropsAreOld() const;
 	/** The scene leaves the set, for what the page shows next. */
@@ -741,6 +781,17 @@ private:
 	USceneComponent* AddDog(const FVector& At, float Yaw, bool bLies = false);
 	/** Whose voice it is. */
 	FString VoiceOf;
+	/** Who the page on the screen happens to, when it is acted without being an event (FWRScreen::Act), and how it goes on: "" is the beginning. */
+	FString ActWho() const;
+	FString ActHow() const;
+	/** The boots of our own people are a part of their clothes that can be hidden; the feet are models of their own. Without those the boots stay on. */
+	void BareFeet(struct FMoPlayer& P, bool bOn);
+	void HideBoots(USkeletalMeshComponent* Base, bool bBare);
+	bool LeftBoots(USceneComponent* Under);
+	/** The dawn, WRDawn.cpp: the Sleeper's measures, one part of it, and the people on the ice in five groups. */
+	const FWRJ& ReadSleeper();
+	USceneComponent* SleeperPart(USceneComponent* Parent, const FString& Part, const FVector& Where);
+	TArray<USceneComponent*> AddCrowd(const FVector& On, int32 Many, float Near, float Far, float Wide, float Lane);
 	void AddTracks(const TArray<FVector>& Line, float Small = 1.f, TArray<TWeakObjectPtr<USceneComponent>>* Out = nullptr);
 	void SwingDoor(FWRSequence& S, float Open, float Shut);
 	void EndMoment();
@@ -826,6 +877,7 @@ private:
 	const FWRJ& SoundEvent() const;
 	FWRJ SoundData;
 	FWRJ TalkData;
+	FWRJ SleeperData;
 	struct FSoundCue { float At = 0.f, Vol = 1.f, Side = 0.f; int32 Loop = -1; FName Sound; FString On; bool bEnd = false, bBare = false, bLine = false; float Hold = 0.f, Delay = 0.f; };
 	void PlayCue(const FSoundCue& Q);
 	/** What a cue has made of a loop, until the page changes. */
@@ -935,6 +987,34 @@ private:
 	TArray<TWeakObjectPtr<UStaticMeshComponent>> Plumes;
 	/** How deep the quiet of this event is (WRSound.cpp), and how far the lens is inside a house. */
 	float HushDepth = 1.f, LensIn = 0.f;
+	// the new picture (WRRender.cpp). Off unless the debug menu says so
+	float Pic(const TCHAR* Key, float Default) const;
+	void ApplyPicture();
+	bool CanBounce();
+	float PictureBlur() const;
+	float FlatLeft() const;
+	float MoonLeft() const;
+	void SoftenLight(ULightComponent* L) const;
+	void TickSoftLights(float Dt);
+	void TickPicture(float Dt, bool bRoom, const FLinearColor& Air);
+	void NoteCut(const FVector& Pos, const FRotator& Rot, float FOV);
+	void TickSurfaces();
+	void SetFinish(UStaticMeshComponent* C, const FString& Finish);
+	void Resurface(UStaticMeshComponent* C);
+	void ShowSurfaces(bool bShow);
+	void AuditMaterials() const;
+	UPROPERTY(Transient) TObjectPtr<USkyLightComponent> Sky;
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<UTextureCube>> Skies;
+	UPROPERTY(Transient) TObjectPtr<UMaterial> SurfaceMat;
+	UPROPERTY(Transient) TMap<FString, TObjectPtr<UMaterialInstanceDynamic>> SurfaceMids;
+	bool bPicture = false, bBounceOn = false, bBounceTold = false, bSurfaceOn = false, bSurfaceReady = false, bSurfaceTold = false, bLastWalk = false, bLastFilm = false;
+	int32 PictureLevel = 0;
+	float LevelWas[4] = { 3.f, 3.f, 3.f, 100.f };
+	float SoftWait = 0.f, LastFOV = 0.f, SkyPart = 0.f;
+	double SurfaceAsk = 0.0, SurfaceFrom = 0.0;
+	FVector LastPos = FVector::ZeroVector;
+	FRotator LastRot = FRotator::ZeroRotator;
+
 	/** How far the wind has carried the air since the scene began, and how far the flakes have come down. */
 	FVector StormBlow = FVector::ZeroVector;
 	float StormFall = 0.f;
