@@ -80,6 +80,12 @@ function decide(g, style, r) {
   }
   if (s.type === 'pick') { const o = mix(s.options); const n = style === 'random' ? Math.floor(r() * (Math.min(s.max, o.length) + 1)) : Math.min(o.length, s.title.includes('watch') ? 1 : 2); return o.slice(0, n).map(x => x.id); }
   if (s.type === 'scavenge') { const idx = mix(s.pickups.map((p, i) => i)); return { picked: idx.slice(0, Math.min(s.carryLimit, Math.round(idx.length * (0.5 + r() * 0.4)))), late: r() < 0.1 }; }
+  if (s.type === 'watch') { // how well the watch goes: tools/watch/sim measures it for the played part. WATCH=sit: nobody plays it
+    if (process.env.WATCH === 'sit') return { skip: true };
+    const w = s.watch; const [good, late, stray, fire] = style === 'random' ? [0.35, 0.2, 0.35, 0.4] : [0.65, 0.17, 0.7, 0.8];
+    const x = r(); const found = !w.up ? '' : w.stray ? (x < stray ? 'back' : '') : x < good ? 'back' : x < good + late ? 'late' : 'lost';
+    return { fire: r() < fire ? 80 : r() < 0.6 ? 50 : 20, found, sat: style === 'cold' || style === 'random' ? '' : w.low[0] || '', froze: found === 'lost' && r() < 0.3 };
+  }
   const ids = s.people.map(p => p.id); const lv = {}; const over = () => { const c = g.rationCost(lv); return c.food > g.S.res.food || c.water > g.S.res.water; };
   if (style === 'random') { ids.forEach(id => lv[id] = any(['full', 'half', 'none'])); if (over()) ids.forEach(id => lv[id] = 'none'); return lv; }
   ids.forEach(id => lv[id] = 'full');

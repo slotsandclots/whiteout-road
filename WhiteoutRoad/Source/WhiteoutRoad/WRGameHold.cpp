@@ -945,7 +945,8 @@ TArray<FString> UWRGame::HoldDawn()
 			if (Tonight.Contains(TEXT("plank"))) { N -= V(TEXT("plank")); }
 			if (Drove == Id) { N -= V(TEXT("pills")); }
 		}
-		if (bSnug || (bWarm && Pn.Hunger <= 1)) { N += V(TEXT("warm")); }
+		if (!Tonight.Contains(TEXT("out")) && (bSnug || ((bWarm || Tonight.Contains(TEXT("kept"))) && Pn.Hunger <= 1))) { N += V(TEXT("warm")); }
+		if (Tonight.FindRef(TEXT("sat")) == Id) { N += Hd[TEXT("watch")][TEXT("tended")].I(); }
 		if (Pn.Bond >= 1) { N += V(TEXT("trust")); }
 		if (Pn.Flags.Contains(TEXT("meal")) && Pn.Flags[TEXT("meal")] == Last) { N += V(TEXT("meal")); }
 		if (Wear == Id) { N += V(TEXT("coat")); }
@@ -1090,12 +1091,12 @@ void UWRGame::DrawSay(const FString& Id)
 	while (WalkSay.Num() < 3 && Rest.Num()) { const int32 At = FMath::FloorToInt32(Mulberry(SnowState) * Rest.Num()); WalkSay.Add(Rest[At]); Rest.RemoveAt(At); }
 	for (int32 i = WalkSay.Num() - 1; i > 0; --i) { WalkSay.Swap(i, FMath::FloorToInt32(Mulberry(SnowState) * (i + 1))); }
 }
-void UWRGame::WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then)
+void UWRGame::WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then, const FString& Reached, bool bDozed)
 {
 	const FWRJ& W = HoldJ()[TEXT("walk")];
-	const bool bAwake = Guards.ContainsByPredicate([this, &Id](const FString& X) { return X != Id && P(X).bAwake; });
+	const bool bAwake = Guards.ContainsByPredicate([this, &Id](const FString& X) { return X != Id && P(X).bAwake; }) && !(bDozed && Mulberry(SnowState) < HoldJ()[TEXT("watch")][TEXT("doze")].N());
 	TArray<FString> Paras = Lead;
-	if (!bAwake && !Items.Contains(TEXT("dog")) && !Tonight.Contains(TEXT("rope")) && Mulberry(SnowState) < W[TEXT("missed")].N())
+	if (Reached.IsEmpty() && !bAwake && !Items.Contains(TEXT("dog")) && !Tonight.Contains(TEXT("rope")) && Mulberry(SnowState) < W[TEXT("missed")].N())
 	{
 		TArray<FString> Notes;
 		Lose(Id, Notes);
@@ -1106,9 +1107,11 @@ void UWRGame::WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then
 		return;
 	}
 	// what would bring them back is one of these; the others are what somebody else would come back for
-	WalkId = Id; WalkSay.Reset(); WalkLeft = W[TEXT("tries")].I();
+	WalkId = Id; WalkSay.Reset();
+	WalkLeft = WalkTries = W[TEXT("tries")].I() + (Reached == TEXT("back") ? 1 : Reached == TEXT("late") ? -1 : 0);
 	if (CompJ(Id)[TEXT("matters")].Truthy()) { DrawSay(Id); }
-	Paras.Append(Say(W[TEXT("text")], AboutCtx(Id)));
+	Paras.Append(Say(Reached == TEXT("late") ? HoldJ()[TEXT("watch")][TEXT("late")] : W[TEXT("text")], AboutCtx(Id)));
+	bWalkMet = !Reached.IsEmpty();
 	WalkScreen(Paras, Then, Lead.Num());
 }
 void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then, int32 LeadParas)
@@ -1118,7 +1121,7 @@ void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then, int32 LeadPar
 	FWRCtx Name;
 	Name.Actor = Id;
 	FWRScreen S = Scene(WalkTitle(Id), TEXT("campfire"), Paras, TEXT("scene"));
-	S.Act = WalkLeft < W[TEXT("tries")].I() ? TEXT("h_walk/again") : TEXT("h_walk"); S.ActWho = Id; S.LeadParas = LeadParas;
+	S.Act = WalkLeft < WalkTries ? TEXT("h_walk/again") : bWalkMet ? TEXT("h_walk/met") : TEXT("h_walk"); S.ActWho = Id; S.LeadParas = LeadParas;
 	for (const FString& X : WalkSay) { S.Choices.Add(Choice(TEXT("say_") + X, CompJ(X)[TEXT("matters")][TEXT("label")].S(), X == Id && P(Id).Flags.FindRef(TEXT("knows")) ? Fmt(W[TEXT("told")].S(), Name) : FString())); }
 	if (!CompJ(Id)[TEXT("matters")].Truthy()) { S.Choices.Add(Choice(TEXT("name"), Fmt(W[TEXT("name")].S(), Name), TEXT("It only helps if they trust you."))); }
 	if (Items.Contains(TEXT("bell")))
@@ -1179,11 +1182,94 @@ void UWRGame::WalkScreen(const TArray<FString>& Paras, FThen Then, int32 LeadPar
 		WalkLeft -= 1;
 		if (!bRight && !bName) { WalkSay.Remove(Ch.Mid(4)); }
 		const FWRJ& Said = W2[bName || bRight ? TEXT("notYou") : TEXT("wrong")];
-		TArray<FString> Lines = Say(Said[FMath::Min(W2[TEXT("tries")].I() - WalkLeft, Said.Len()) - 1], About);
+		TArray<FString> Lines = Say(Said[FMath::Min(WalkTries - WalkLeft, Said.Len()) - 1], About);
 		if (WalkLeft > 0) { WalkScreen(Lines, Then); return; }
 		Lose(Id, Notes);
 		Lines.Append(Say(W2[TEXT("lost")], About));
 		End(TEXT("lost"), Lines, Notes);
+	});
+}
+
+// ---------- your own watch, on foot (config.json, hold.watch). WRWatch.cpp plays it; what you did there comes back as numbers
+void UWRGame::NightWatch(const TArray<FString>& Lead, FWatched Next)
+{
+	const FWRJ& W = HoldJ()[TEXT("watch")];
+	const TArray<FString> Cs = Comps();
+	if (!HoldOn() || !W[TEXT("on")].Truthy() || !Cs.Num() || Tonight.Contains(TEXT("rope")) || !Guards.Contains(TEXT("player")) || !P(TEXT("player")).bAwake) { Next(Lead, FString(), false); return; }
+	const FString Up = Walker();
+	TArray<FString> Low;
+	for (const FString& Id : Cs) { if (P(Id).Hold <= 2) { Low.Add(Id); } }
+	Low.StableSort([this](const FString& A, const FString& B) { return P(A).Hold < P(B).Hold; });
+	const FString* Roams = Low.FindByPredicate([this](const FString& Id) { return !Book.Contains(Id) && Tonight.FindRef(TEXT("dose")) != Id && Tonight.FindRef(TEXT("cuffs")) != Id && !Guards.Contains(Id); });
+	const FString Stray = Up.IsEmpty() && !bCandle && Roams && Mulberry(SnowState) < W[TEXT("stray")].N() ? *Roams : FString();
+
+	FWRScreen S;
+	S.Type = EWRScreenType::Watch;
+	S.Title = FString::Printf(TEXT("Night %d: your watch"), Day);
+	S.Stage = TEXT("campfire");
+	for (const FString& Id : Guards) { if (S.WatchHelper.IsEmpty() && Id != TEXT("player") && Id != Up && P(Id).bAwake) { S.WatchHelper = Id; } }
+	S.WatchMode = Tonight.Contains(TEXT("fix")) || Tonight.Contains(TEXT("heat")) ? TEXT("none") : Camp == TEXT("car_heater") ? TEXT("pipe") : Camp == TEXT("car") ? TEXT("none") : TEXT("fire");
+	S.WatchSeed = FMath::FloorToInt32(Mulberry(SnowState) * 1e6);
+	S.WatchUp = Up.IsEmpty() ? Stray : Up; S.bWatchStray = !Stray.IsEmpty();
+	S.WatchLow = Low;
+	for (const FString& Id : Cs) { if (Id != S.WatchHelper) { S.WatchSleepers.Add(Id); } }
+	S.WatchWind = Stormy() ? 2 : GetWeatherId() == TEXT("clear") ? 0 : 1;
+	S.bWatchDog = Items.Contains(TEXT("dog"));
+	S.Paras = Lead;
+	S.Paras.Append(Say(Turn(TEXT("watch"), W[TEXT("intro")]), AboutCtx()));
+	S.Choices.Add(Choice(TEXT("go"), W[TEXT("go")].S(), W[TEXT("goHint")].S()));
+	S.Choices.Add(Choice(TEXT("sit"), W[TEXT("sit")].S(), W[TEXT("sitHint")].S()));
+	const FString Mode = S.WatchMode;
+	Show(S, [this, Next, Up, Stray, Low, Mode](const FWRInput& In)
+	{
+		if (In.bSkip) { Next(TArray<FString>(), FString(), true); return; }
+		const FWRJ& W2 = HoldJ()[TEXT("watch")];
+		TArray<FString> Out, Notes;
+		FWRPerson& You = P(TEXT("player"));
+		const int32 Min = D->Config[TEXT("morale")][TEXT("min")].I();
+		const bool bBack = In.Found == TEXT("back"), bLate = In.Found == TEXT("late");
+		if (Low.Contains(In.Sat) && !(In.Sat == Up && !bBack))
+		{
+			Tonight.Add(TEXT("sat"), In.Sat);
+			Out.Append(Say(Turn(TEXT("sat"), W2[TEXT("sat")]), AboutCtx(In.Sat)));
+		}
+		if (Mode != TEXT("none") && In.Fire < W2[TEXT("fireLow")].I())
+		{
+			Tonight.Add(TEXT("out"), TEXT("1"));
+			Morale = FMath::Max(Min, Morale - 1);
+			Out.Append(Say(W2[TEXT("out")][*Mode], AboutCtx()));
+		}
+		else if (Mode == TEXT("fire") && In.Fire >= W2[TEXT("fireGood")].I()) { Tonight.Add(TEXT("kept"), TEXT("1")); }
+		if (In.bFroze)
+		{
+			You.bTired = true; You.bTiredNight = true;
+			if (You.Health < 1) { You.Health = 1; You.Kind = TEXT("sick"); }
+			Out.Append(Say(W2[TEXT("froze")], AboutCtx()));
+		}
+		if (!Up.IsEmpty() && !bBack && !bLate) // somebody else will say whose watch it was
+		{
+			Lose(Up, Notes);
+			FWRCtx About = AboutCtx(Up);
+			About.Other.Reset();
+			for (const FString& Id : Resolve(TEXT("lowBond"), FWRCtx())) { About.Other = Id; }
+			if (!About.Other.IsEmpty()) { BondBy(About.Other, -1, Notes); }
+			const int32 Before = Out.Num();
+			Out.Append(Say(W2[TEXT("lost")], About));
+			FWRScreen Gone1 = Scene(WalkTitle(Up), TEXT("campfire"), Out, TEXT("vignette"));
+			Gone1.Notes = Notes;
+			Gone1.Act = TEXT("h_walk/missed"); Gone1.ActWho = Up; Gone1.LeadParas = Before;
+			Cont(Gone1, [Next]() { Next(TArray<FString>(), TEXT("lost"), false); });
+			return;
+		}
+		if (!Stray.IsEmpty())
+		{
+			FWRPerson& Pn = P(Stray);
+			if (bBack) { Pn.Hold = FMath::Min(HoldJ()[TEXT("max")].I(), Pn.Hold + 1); }
+			else { Pn.Hold = FMath::Max(1, Pn.Hold - 1); Pn.bTired = true; Pn.bTiredNight = true; }
+			const TCHAR* Key = bBack ? TEXT("strayBack") : TEXT("strayGone");
+			Out.Append(Say(Turn(Key, W2[Key]), AboutCtx(Stray)));
+		}
+		Next(Out, Up.IsEmpty() ? FString() : In.Found, false);
 	});
 }
 

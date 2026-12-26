@@ -82,6 +82,10 @@ struct FWRInput
 	TMap<FString, FString> Levels;
 	TArray<int32> Picked;
 	bool bLate = false;
+	// the watch: sat still, how well the camp was kept warm (0 to 100), how whoever got up was reached, whom you sat with, whether you froze
+	bool bSkip = false, bFroze = false;
+	int32 Fire = 0;
+	FString Found, Sat;
 };
 
 /**
@@ -112,6 +116,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActRation(const TMap<FString, FString>& Levels);
 	/** Ends the walk: the indexes of the pickups carried back, and whether dark fell first. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void ActScavenge(const TArray<int32>& Picked, bool bLate);
+	/** The night watch is over. Fire: 0 to 100. Found: "back", "late" or "lost", or nothing. Sat: whom you sat with. */
+	void ActWatch(int32 Fire, const FString& Found, const FString& Sat, bool bFroze);
+	/** You sit still, and the night goes by. */
+	void SkipWatch();
 	/** What a set of ration levels would cost. Used for the live readout. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") void RationCost(const TMap<FString, FString>& Levels, int32& OutFood, int32& OutWater) const;
 
@@ -383,7 +391,9 @@ private:
 	/** Somebody on their feet in the night: what can be said to them, and how many tries are left. */
 	FString WalkId;
 	TArray<FString> WalkSay;
-	int32 WalkLeft = 0;
+	int32 WalkLeft = 0, WalkTries = 0;
+	/** You were out there and stood beside them when it began to be talked about. */
+	bool bWalkMet = false;
 	/** The dock: you took somebody aside. The ice: whom you call, how far you are, who stayed to help, and who came back. */
 	bool bTalked = false;
 	TArray<FString> CallIds, Returned;
@@ -549,7 +559,11 @@ private:
 	void Byways(FWRScreen& S) const;
 	void Byway(const FString& Id);
 	void SecretPlace();
-	void WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then);
+	/** Reached: how you got to them on your own watch, "back" in good time or "late". bDozed: you sat still and may have missed it. */
+	void WalkOff(const FString& Id, const TArray<FString>& Lead, FThen Then, const FString& Reached = FString(), bool bDozed = false);
+	typedef TFunction<void(const TArray<FString>& Lead, const FString& Reached, bool bDozed)> FWatched;
+	void NightWatch(const TArray<FString>& Lead, FWatched Next);
+	void WatchOver(const TArray<FString>& Lead, const FString& Reached, bool bDozed);
 	void DrawSay(const FString& Id);
 	void WalkScreen(const TArray<FString>& Paras, FThen Then, int32 LeadParas = 0);
 	void Fetch(const FString& Id);

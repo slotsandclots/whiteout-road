@@ -16,6 +16,7 @@ function play(g) {
       g.act((pref || open[rnd(open.length)]).id);
     } else if (s.type === 'pick') g.act(s.options.map(x => x.id).slice(0, s.title.includes('watch') ? 1 : 2));
     else if (s.type === 'scavenge') g.act({ picked: s.pickups.map((p, i) => i).slice(0, s.carryLimit), late: false });
+    else if (s.type === 'watch') g.act({ fire: 80, found: 'back', sat: s.watch.low[0] || '' });
     else {
       const all = l => Object.fromEntries(s.people.map(p => [p.id, l]));
       const can = l => { const c = g.rationCost(all(l)); return c.food <= s.stock.food && c.water <= s.stock.water; };

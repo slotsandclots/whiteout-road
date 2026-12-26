@@ -112,6 +112,7 @@ function step(g, r, careful) {
     return g.act(ids.slice(0, n));
   }
   if (s.type === 'scavenge') { const picked = []; for (let k = 0; k < s.pickups.length; k++) if (r() < 0.7 && picked.length < s.carryLimit) picked.push(k); return g.act({ picked, late: r() < 0.1 }); }
+  if (s.type === 'watch') return g.act(r() < 0.8 ? { fire: Math.floor(r() * 101), found: ['back', 'late', 'lost', ''][Math.floor(r() * 4)], sat: r() < 0.6 ? s.watch.low[0] : '', froze: r() < 0.15 } : { skip: true });
   const ids = s.people.map(p => p.id), lv = {}; for (const id of ids) lv[id] = s.levels[Math.floor(r() * s.levels.length)].id;
   if (careful) for (const l of ['full', 'half', 'none']) { for (const id of ids) lv[id] = l; const c = g.rationCost(lv); if (c.food <= s.stock.food && c.water <= s.stock.water) break; }
   const c = g.rationCost(lv); if (c.food > s.stock.food || c.water > s.stock.water) for (const id of ids) lv[id] = 'none';

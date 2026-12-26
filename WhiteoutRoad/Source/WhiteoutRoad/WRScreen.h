@@ -11,7 +11,8 @@ enum class EWRScreenType : uint8
 	Pick,    // choose between Min and Max people
 	Ration,  // one ration level per person
 	Scavenge,// walk the site and bring back pickups
-	Ending   // the run is over
+	Ending,  // the run is over
+	Watch    // stand the night watch on foot, or sit still
 };
 
 USTRUCT(BlueprintType)
@@ -146,6 +147,20 @@ struct FWRScreen
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") int32 SiteSeed = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") bool bGlow = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") TArray<FString> Scavengers;
+
+	// Watch
+	/** What keeps the camp warm: "fire" (wood), "pipe" (the heater, as long as the tailpipe is free of snow) or "none" (nothing you could do). */
+	FString WatchMode;
+	/** Who gets up during it, or nobody. bWatchStray: only half asleep; otherwise the Sleeper has them and they walk to the sea. */
+	FString WatchUp;
+	bool bWatchStray = false;
+	/** Who stands watch with you, who does not hold on well (the worst first), and who sleeps. */
+	FString WatchHelper;
+	TArray<FString> WatchLow, WatchSleepers;
+	/** 0 still, 1 snow, 2 a storm. */
+	int32 WatchWind = 0;
+	bool bWatchDog = false;
+	int32 WatchSeed = 0;
 
 	// Ending
 	UPROPERTY(BlueprintReadOnly, Category = "Whiteout") FString Result;

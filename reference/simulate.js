@@ -38,6 +38,8 @@ for (let i = 1; i <= runs; i++) {
       const n = Math.min(s.carryLimit, Math.round(idx.length * (0.5 + Math.random() * 0.4)));
       scav.sites++; scav.found += idx.length; scav.carried += n;
       g.act({ picked: idx.slice(0, n), late: Math.random() < 0.1 });
+    } else if (s.type === 'watch') {
+      g.act(rnd(5) ? { fire: rnd(101), found: ['back', 'late', 'lost', ''][rnd(4)], sat: s.watch.low[0] || '', froze: !rnd(8) } : { skip: true });
     } else if (s.type === 'ration') {
       const lv = {}; const ids = s.people.map(p => p.id);
       if (policy === 'sensible') {
