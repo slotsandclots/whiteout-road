@@ -417,6 +417,7 @@ class Game {
     if (whole && whole[1] === 'recalls') return this.say((ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).recalls) || this.D.config.lines.recalls, ctx); // what they say about the first night
     if (whole && whole[1] === 'home') return this.say(((ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).matters) || this.D.config.hold.matters).tell, ctx); // what they would come back for
     if (whole && whole[1] === 'answers') return [...this.helped().flatMap(h => this.say(h.says, ctx)), ...this.comps().map(id => `@${id} ${this.P(id).name}.`)]; // whoever you helped, then everybody in the car, say their own names
+    if (whole && whole[1] === 'arrivals') return this.say(this.arrivals(), ctx); // who has come up the road: some you helped, some you did not
     if (whole && whole[1] === 'roll') return this.S.ledger.map(l => (this.D.companions.some(c => c.name === l.name) ? l.name : (this.D.ending.helpers.find(h => h.ledger === l.name || h.lost === l.name) || {}).person)).filter(Boolean).map(n => `# ${n}.`); // everybody in the ledger who has a name, as silent text
     if (whole && whole[1] === 'letter') { const l = this.D.names1911.pages.find(q => q.event === this.S.seen[this.S.seen.length - 1]); return [...l.letter, l.names.join('. ') + '.'].map(t => '# ' + t); } // the page this event is about
     if (whole) { const d = this.dawnLines(whole[1], ctx); if (d) return d; }
@@ -509,6 +510,7 @@ class Game {
         case 'leave': for (const id of who) if (!S.party.includes(id)) { if (!S.behind.includes(id)) S.behind.push(id); S.heard = id; if (!S.ledger.some(l => l.name === this.P(id).name)) S.ledger.push({ name: this.P(id).name, line: this.fmt(this.comp(id).ledgerLeft, ctx) }); } break; // met on the road, and not taken along: they can still find you
         case 'lost': for (const id of who) { S.behind = S.behind.filter(x => x !== id); this.P(id).alive = false; if (S.heard === id) S.heard = null; } break; // left behind, and found dead: they cannot come back
         case 'stay': S.stayed = true; break;
+        case 'camp': S.camp = f.camp; break; // you moved in the night, and wake up there
         case 'offLedger': { const name = this.fmt(f.name, ctx); S.ledger = S.ledger.filter(l => l.name !== name); break; }
         case 'next': S.next = f.event; break; // another event follows this one at once
         case 'page': if (!this.pagesKnown().includes(f.page)) { S.pages.push(f.page); notes.push(`Page ${this.pagesKnown().length} of ${c1911.pages.length}. You keep it between runs`); } break;
@@ -881,6 +883,13 @@ class Game {
   // the last rows of the last page: whoever you doubted for nothing, and the one who was over, with where it happened. The only proof there is
   // the people you helped on the road who can still come
   helped() { return this.D.ending.helpers.filter(h => this.S.flags[h.flag]); }
+  arrivals() {
+    const L = this.D.ending.lights; const some = (list, n) => list.slice(0, n).map((h, i) => list[(this.seed + i) % list.length]); // a few of them, others in another run
+    const later = (this.S.dest || 'port') === 'port' ? this.event('x_narrows').answers.map(a => a.mark) : []; // they are waiting at the last bridge: not here as well
+    const here = list => list.filter(p => this.S.flags[p.flag] && !later.includes(p.flag) && this.test(p.if, {}));
+    const come = [...some(here(this.D.ending.helpers), L.helped).map(h => h.brings), ...some(here(L.people), L.wronged).map(p => p.says)];
+    return come.length ? [L.known, ...come] : L.nobody;
+  }
   outs() { return this.D.companions.filter(c => this.S.doubted.includes(c.id) || this.P(c.id).flags.putOut).length; }
   // whoever you took aside at some point, kept, and who trusts you, the closest first
   kept() { return this.comps().filter(id => this.P(id).flags.aside && this.P(id).bond >= 1).sort((a, b) => this.P(b).bond - this.P(a).bond); }
@@ -1387,6 +1396,7 @@ class Game {
   drawEvent(deck) {
     const S = this.S;
     let pool = this.D.events.filter(e => e.deck === deck && this.test(e.if, {}));
+    const late = deck === 'night' && S.day >= this.D.config.rules.lateNights ? pool.filter(e => e.late && !S.seen.includes(e.id)) : []; if (late.length && this.rand() < this.D.config.rules.lateChance) pool = late; // the last nights are mostly for their own scenes, and for whatever answers something you did
     const fresh = pool.filter(e => !S.seen.includes(e.id) && !this.tooAlike(e)); if (fresh.length) pool = fresh;
     if (!pool.length) return null;
     const exposure = S.camp ? Math.max(0, Math.min(3, this.cfg('camps', S.camp).exposure + (S.candle ? 1 : 0)) - (this.pw('dark') ? 1 : 0)) : 0; // a candle in the window; somebody who sees in the dark picks the spot
@@ -1414,7 +1424,7 @@ class Game {
     }
     if (ev.hears === 'left') { // one of them is heard, from wherever they are: they can speak and be named, but they are not here
       const far = this.canReturn(); ctx.left = far.includes(S.heard) ? S.heard : far.length ? this.pick(far) : null; S.heard = ctx.left; // always the same voice
-      if (ctx.left) { this.P(ctx.left).alive = true; this.returnOdds(ctx.left); }
+      if (ctx.left) { this.P(ctx.left).alive = true; this.returnOdds(ctx.left); ctx.odd = this.H.on && this.P(ctx.left).hold <= 0; }
     } else if (ev.meets === 'left') { ctx.left = S.metBehind;
       S.behind = S.behind.filter(id => id !== ctx.left); const x = this.clash(ctx.left);
       const p = this.P(ctx.left); const O = this.D.config.over; p.alive = true; this.returnOdds(ctx.left);
@@ -1862,6 +1872,6 @@ class Game {
 
 function loadData(dir) {
   const fs = require('fs'); const rd = n => JSON.parse(fs.readFileSync(`${dir}/${n}.json`, 'utf8'));
-  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: [...rd('events'), ...['events_more', 'events_call', 'events_stops', 'events_1911', 'events_ends'].flatMap(n => (fs.existsSync(`${dir}/${n}.json`) ? rd(n) : []))], parts: fs.existsSync(`${dir}/parts.json`) ? rd('parts') : null, ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks'), names1911: rd('names1911'), places: rd('places') };
+  return { config: rd('config'), companions: rd('companions'), openings: Object.fromEntries(OPENINGS.filter(id => fs.existsSync(`${dir}/opening_${id}.json`)).map(id => [id, rd('opening_' + id)])), map: rd('map'), events: [...rd('events'), ...['events_more', 'events_call', 'events_stops', 'events_1911', 'events_ends', 'events_last'].flatMap(n => (fs.existsSync(`${dir}/${n}.json`) ? rd(n) : []))], parts: fs.existsSync(`${dir}/parts.json`) ? rd('parts') : null, ending: rd('ending'), scavenge: rd('scavenge'), unlocks: rd('unlocks'), names1911: rd('names1911'), places: rd('places') };
 }
 module.exports = { Game, loadData, allBuilt };

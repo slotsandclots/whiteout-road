@@ -1406,6 +1406,7 @@
  },
  {
   "id": "n_boots",
+  "late": true,
   "deck": "night",
   "title": "Boots",
   "stage": "campfire",
@@ -1559,6 +1560,7 @@
  },
  {
   "id": "n_stars",
+  "late": true,
   "deck": "night",
   "title": "The sky clears",
   "stage": "campfire",
