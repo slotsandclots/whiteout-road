@@ -2,6 +2,7 @@
 // straight to the choices. When each line comes is in data/talk.json, see docs/moments.md, "Words over the scene".
 
 #include "WRDirector.h"
+#include "WhiteoutRoad.h"
 #include "WRGame.h"
 #include "WRLines.h"
 #include "Misc/Paths.h"

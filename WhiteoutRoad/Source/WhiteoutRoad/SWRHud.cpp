@@ -495,8 +495,15 @@ void SWRHud::Rebuild()
 		{
 			Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Right).Padding(0, 0, 34, 26)
 			[
-				// for the first seconds only
-				SNew(SBox).Visibility_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return D && D->GetSequenceTime() < 5.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[Text(TEXT("right-click to skip"), 17, ColDim, TEXT("Regular"), false)]
+				// fades out gently after the opening seconds
+				SNew(STextBlock).Font(Font(17, TEXT("Regular"))).Visibility(EVisibility::HitTestInvisible)
+				.Text(FText::FromString(TEXT("right-click to skip")))
+				.ColorAndOpacity_Lambda([Dir]()
+				{
+					const float T = Dir.IsValid() ? Dir->GetSequenceTime() : 99.f;
+					const float A = 1.f - FMath::SmoothStep(3.5f, 5.5f, T);
+					return FSlateColor(FLinearColor(ColDim.R, ColDim.G, ColDim.B, ColDim.A * A));
+				})
 			];
 		}
 		ChildSlot[Root];

@@ -110,7 +110,7 @@ namespace
 		struct FRoom { const TCHAR* Name; float Wet, Tail, Size, Damp, Early, First, Spread, Soft, Top; };
 		static const FRoom Rooms[] = {
 			{ TEXT("car"), 0.10f, 0.14f, 0.25f, 0.60f, 0.42f, 0.0011f, 0.0085f, 3800.f, 9500.f },
-			{ TEXT("bus"), 0.12f, 0.26f, 0.45f, 0.55f, 0.38f, 0.0019f, 0.0190f, 4000.f, 9000.f },
+			{ TEXT("bus"), 0.22f, 0.32f, 0.50f, 0.50f, 0.54f, 0.0018f, 0.0220f, 3600.f, 6400.f },
 			{ TEXT("room"), 0.15f, 0.42f, 0.70f, 0.45f, 0.34f, 0.0031f, 0.0260f, 4800.f, 9000.f },
 			{ TEXT("hall"), 0.24f, 2.2f, 1.9f, 0.55f, 0.24f, 0.0090f, 0.0700f, 4200.f, 8000.f },
 			{ TEXT("out"), 0.f, 0.22f, 1.f, 0.6f, 0.16f, 0.0042f, 0.1500f, 1500.f, 7500.f } }; // snow swallows nearly everything: the ground, and a little from the trees
