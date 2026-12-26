@@ -91,7 +91,7 @@ rad_ = math.radians
 
 def cab():
     """as much of the inside as can be seen from the snow"""
-    box((4.56, 0, 2.02), (2.0, 2.80, .06), 'busfloor_', .005); box((3.52, 0, 2.95), (.05, 2.84, 1.9), 'desk', .01); box((4.25, 0, 3.93), (1.40, 2.7, .03), 'coachwall', .005); box((5.165, 0, 3.80), (.50, 2.66, .03), 'coachwall', .005, (0, 27, 0)); box((3.555, 0, 2.95), (.03, .62, 1.75), 'coachgreen', .01)
+    box((4.56, 0, 2.02), (2.0, 2.80, .06), 'busfloor_', .005); box((3.52, 0, 2.95), (.05, 2.84, 1.9), 'desk', .01); box((4.25, 0, 3.93), (1.40, 2.7, .03), 'coachwall', .005); box((5.00, 0, 3.80), (.50, 2.60, .03), 'coachwall', .005, (0, 27, 0)); box((3.555, 0, 2.95), (.03, .62, 1.75), 'coachgreen', .01)
     for s in (1, -1): box((4.55, s * 1.40, 2.42), (2.0, .03, .72), 'desk', .006); seat(4.25, s * .86, 2.72, .5, .5, head=False, floor=2.05)
     box((5.05, -.88, 2.55), (.42, .85, 1.0), 'desk', .04, (0, -6, 0), 3); box((5.42, 0, 2.62), (.10, 2.6, .30), 'desk', .02); [lathe([(.075, 0), (.08, .012), (.07, .016), (.066, .006), (0, .006)], (4.795, -.62 - i * .19, 2.95), (-1, 0, .12), 'alu', 24, cap=False) for i in range(4)]
     for y, z in ((-.60, 2.72), (-.78, 2.72)): tube([(4.84, y, z), (4.68, y, z + .03), (4.66, y, z + .10)], .013, 'chrome', .02, 8); lathe([(0, .03), (.022, .02), (.026, 0), (.02, -.02), (0, -.026)], (4.66, y, z + .12), (0, 0, 1), 'markred', 14, cap=False)
@@ -129,7 +129,7 @@ def boxcar():
         panel(poly([(-w, Z0), (w, Z0), (w, Z1), (0, Z1 + .30), (-w, Z1)], .01), lambda u, v, q=q: (q * X, q * u, v), .04, 'boxbrown', .006, .4); [box((q * (X + .03), 0, Z0 + .3 + i * .50), (.06, 2 * w - .04, .09), 'boxbrown', .012) for i in range(5)]; box((q * (X - .06), 0, 2.45), (.02, 2 * w - .15, 2.4), 'plankgrey', .003)
         tube([(q * (X + .22), -.75 * q + .20 * math.cos(a), 3.35 + .20 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 33)], .016, 'steel', 0, 8) if q < 0 else None; [box((q * (X + .22), -.75 * q, 3.35), (.02, .40, .03), 'steel', .004, (a, 0, 0)) for a in (0, 60, 120)] if q < 0 else None; cyl((q * X, -.75 * q, 3.35), (q * (X + .23), -.75 * q, 3.35), .02, 'steel', 10) if q < 0 else None
     box((0, 0, Z0 + .06), (2 * X - .1, 2 * w - .12, .06), 'plankgrey', .004); 
-    V = [(x, y, z) for x in (-X - .10, X + .10) for y, z in ((-w - .10, Z1 - .02), (-w - .10, Z1 + .02), (0, Z1 + .36), (w + .10, Z1 + .02), (w + .10, Z1 - .02))]; add(V, [(1, 6, 7, 2), (2, 7, 8, 3), (0, 5, 6, 1), (3, 8, 9, 4), (4, 9, 5, 0), (0, 1, 2, 3, 4), (9, 8, 7, 6, 5)], 'roofgrey', smooth=False)
+    V = [(x, y, z) for x in (-X - .10, X + .10) for y, z in ((-w - .10, Z1 - .02), (-w - .10, Z1 + .02), (0, Z1 + .36), (w + .10, Z1 + .02), (w + .10, Z1 - .02))]; add(V, [(1, 6, 7, 2), (2, 7, 8, 3), (0, 5, 6, 1), (3, 8, 9, 4), (4, 9, 5, 0)], 'roofgrey', smooth=False); [add([(V[i][0] + (.004 if i > 4 else -.004), *V[i][1:]) for i in F], [(0, 1, 2, 3, 4)], 'roofgrey', smooth=False) for F in ((0, 1, 2, 3, 4), (9, 8, 7, 6, 5))]          # the ends apart, or the slopes bend their shading
     for x in np.arange(-X + .1, X, .82):
         for s in (1, -1): tube([(x, s * .02, Z1 + .372), (x, s * (w + .09), Z1 + .032)], .018, 'roofgrey', 0, 6)
     for i, y in enumerate((-.19, 0, .19)): box((0, y, Z1 + .47), (2 * X + .3, .17, .03), 'plankgrey', .006)

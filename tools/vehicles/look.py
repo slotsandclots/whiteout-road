@@ -44,6 +44,20 @@ def baked(m, paint, name):
     L(s.outputs[1], B.inputs['Roughness']); L(s.outputs[2], B.inputs['Metallic']); n = N('ShaderNodeNormalMap'); L(t['N'], n.inputs[1]); L(n.outputs[0], B.inputs['Normal'])
 
 
+def together(name, V):
+    """what was taken apart for the game goes back to its place: doors, wipers, wheels, and the bogies that belong to train.py"""
+    import json; J = json.load(open(WORK + 'out/' + name + '/vehicle.json')); put = lambda o, m: (bpy.context.collection.objects.link(o) if o.name not in bpy.context.collection.objects else None, setattr(o, 'matrix_world', m))
+    for k, v in J.get('moving', {}).items():
+        if k in bpy.data.objects and max(abs(x) for x in bpy.data.objects[k].location) < 1e-6: put(bpy.data.objects[k], Matrix.Translation([x / 100 for x in v['pivot_cm']]))
+    for k, places in J.get('wheels', {}).items():
+        for i, (x, s, z) in enumerate(places): o = bpy.data.objects[k]; put(o if i == 0 else o.copy(), Matrix.Translation((x / 100, 0, z / 100)) @ Matrix.Rotation(0 if s > 0 else math.pi, 4, 'Z'))
+    if name == 'old_train' and os.path.exists(WORK + 'train_baked.blend'):
+        with bpy.data.libraries.load(WORK + 'train_baked.blend') as (a, b): b.objects = ['SM_Train_Bogie']
+        b = b.objects[0]; y0 = round(sum(v.co.y for v in b.data.vertices) / len(b.data.vertices) / 10) * 10
+        for g, y in (('engine', 0), ('boxcar', 10)):
+            for x in V.BOGIES[g]: put(b.copy(), Matrix.Translation((x, y - y0, 0)))
+
+
 def shoot(path, view, mode):
     a, t, f = VIEWS[view]; c = bpy.data.cameras.new('c'); c.lens = f; c.clip_start = .02; o = bpy.data.objects.new('c', c); bpy.context.collection.objects.link(o); o.location = a; o.rotation_euler = (Vector(t) - Vector(a)).to_track_quat('-Z', 'Y').to_euler()
     sc = bpy.context.scene; sc.camera = o; sc.render.filepath = path; bpy.ops.render.render(write_still=True); bpy.data.objects.remove(o)
@@ -59,10 +73,11 @@ if __name__ == '__main__':
                 for s in (1, -1):
                     if (x, s) == (x0, 1): continue
                     c = o.copy(); bpy.context.collection.objects.link(c); c['placed'] = 1; c.matrix_world = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(0 if s > 0 else math.pi, 4, 'Z') @ Matrix.Translation((-x0, 0, 0))
+    if bk: together(name, V)
     scene(mode, (w, w * 9 // 16), opt('--n', 48), V)
     paint = tuple(float(x) for x in A[A.index('--paint') + 1].split(',')) if '--paint' in A else getattr(V, 'PAINT', (.47, .125, .012))
     for m in bpy.data.materials:
-        if bk and m.name[2:] in V.SETS: baked(m, paint, name); continue
+        if bk and (m.name[2:] in V.SETS or m.name == 'M_TrBogie'): baked(m, paint, name); continue
         if bk and m.name.startswith('M_'): m.name = m.name[2:]
         if '--clay' in A: m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.35, .35, .36, 1) if m.name != 'snow' else (.7, .72, .75, 1); b.inputs['Alpha'].default_value = .15 if m.name == 'glass' else 1
         else: weather.nodes(m, 'look', paint=getattr(V, 'PAINT', None), lit={'day': .6, 'night': 14}[mode] * (.35 if m.name == 'lampred' else 1))
