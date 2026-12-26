@@ -464,5 +464,61 @@
   {"model": "Barn_Door", "at": [-13.0, -357.0, 0.0], "yaw": 90, "id": "front_door"},
   {"model": "Barn_Cupola", "at": [750.0, 0.0, 0.0], "yaw": 0},
   {"model": "Barn_Shell", "at": [0.0, 0.0, 0.0], "yaw": 0},
-  {"model": "Barn_Snow", "at": [0.0, 0.0, 0.0], "yaw": 0}]}
+  {"model": "Barn_Snow", "at": [0.0, 0.0, 0.0], "yaw": 0}]},
+ "ranger_cabin": {"folder": "/Game/Own/Buildings/SM_", "ground": -34, "lamps": [{"w": 20, "size": 3, "at": [-52, 82, 196]}, {"w": 7, "size": 50, "at": [-90, -175, 140], "when": "lit"}, {"w": 7, "size": 50, "at": [-90, 175, 140], "when": "lit"}, {"w": 5, "size": 50, "at": [200, -384, 140], "when": "lit"}], "place": [
+  {"model": "RangerCabin_Door", "at": [-9.5, -42.2, 0.0], "yaw": 90, "id": "front_door"},
+  {"model": "RangerCabin_Shell", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "RangerCabin_Snow", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "RangerCabin_Dark", "at": [0.0, 0.0, 0.0], "yaw": 0, "when": "dark"},
+  {"model": "RangerCabin_Lit", "at": [0.0, 0.0, 0.0], "yaw": 0, "when": "lit"},
+  {"model": "Woodshed", "at": [40.0, 720.0, -34.0], "yaw": 0, "id": "woodshed"},
+  {"model": "Woodshed_Snow", "at": [40.0, 720.0, -34.0], "yaw": 0},
+  {"model": "Outhouse", "at": [520.0, -760.0, -34.0], "yaw": 25, "id": "outhouse"},
+  {"model": "Outhouse_Snow", "at": [520.0, -760.0, -34.0], "yaw": 25},
+  {"model": "Outhouse_Door", "at": [480.8, -820.2, -27.0], "yaw": 115, "id": "outhouse_door"}]},
+ "apartments": {"folder": "/Game/Own/Buildings/SM_", "ground": 0, "lamps": [{"w": 26, "size": 8, "at": [-94, 0, 226]}, {"w": 16, "size": 60, "at": [-95, -220, 170], "when": "lit"}, {"w": 16, "size": 60, "at": [-95, 220, 170], "when": "lit"}, {"w": 10, "size": 50, "at": [-95, 0, 170], "when": "lit"}], "place": [
+  {"model": "Apartments_DoorL", "at": [-9.5, -77.2, 0.0], "yaw": 90, "id": "front_door"},
+  {"model": "Apartments_DoorR", "at": [-9.5, 77.2, 0.0], "yaw": 90, "id": "front_door_2"},
+  {"model": "Apartments_Shell", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "Apartments_Snow", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "Apartments_Dark", "at": [0.0, 0.0, 0.0], "yaw": 0, "when": "dark"},
+  {"model": "Apartments_Lit", "at": [0.0, 0.0, 0.0], "yaw": 0, "when": "lit"},
+  {"model": "Apartments_Rooms", "at": [0.0, 0.0, 0.0], "yaw": 0, "id": "lit_rooms", "when": "lit"}]},
+ "downtown": {"folder": "/Game/Own/Buildings/SM_", "ground": 0, "lamps": [], "place": [
+  {"model": "Block_A_Shell", "at": [0.0, -2950.0, 0.0], "yaw": 0, "id": "block_a"},
+  {"model": "Block_A_Snow", "at": [0.0, -2950.0, 0.0], "yaw": 0},
+  {"model": "Block_B_Shell", "at": [0.0, -1650.0, 0.0], "yaw": 0, "id": "block_b"},
+  {"model": "Block_B_Snow", "at": [0.0, -1650.0, 0.0], "yaw": 0},
+  {"model": "Block_C_Shell", "at": [0.0, -100.0, 0.0], "yaw": 0, "id": "block_c"},
+  {"model": "Block_C_Snow", "at": [0.0, -100.0, 0.0], "yaw": 0},
+  {"model": "Block_D_Shell", "at": [0.0, 1600.0, 0.0], "yaw": 0, "id": "block_d"},
+  {"model": "Block_D_Snow", "at": [0.0, 1600.0, 0.0], "yaw": 0},
+  {"model": "Block_E_Shell", "at": [0.0, 3000.0, 0.0], "yaw": 0, "id": "block_e"},
+  {"model": "Block_E_Snow", "at": [0.0, 3000.0, 0.0], "yaw": 0}]},
+ "far_tower": {"folder": "/Game/Own/Buildings/SM_", "ground": 0, "lamps": [], "place": [
+  {"model": "FarTower_Shell", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "FarTower_Snow", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "FarTower_Window", "at": [0.0, 0.0, 0.0], "yaw": 0, "id": "lit_window", "when": "lit"}]},
+ "engine_shed": {"folder": "/Game/Own/Buildings/SM_", "ground": 0, "lamps": [{"w": 40, "size": 6, "at": [-90, 0, 610]}, {"w": 130, "size": 10, "at": [560, 0, 570], "when": "lit"}, {"w": 130, "size": 10, "at": [1640, 0, 570], "when": "lit"}], "place": [
+  {"model": "EngineShed_DoorL", "at": [-22.0, -219.0, 58.0], "yaw": 90, "id": "front_door"},
+  {"model": "EngineShed_DoorR", "at": [-22.0, 219.0, 58.0], "yaw": 90, "id": "front_door_2"},
+  {"model": "EngineShed_SideDoor", "at": [517.2, -445.5, 55.0], "yaw": 180, "id": "side_door"},
+  {"model": "EngineShed_Shell", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "EngineShed_Snow", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "EngineShed_Lit", "at": [0.0, 0.0, 0.0], "yaw": 0, "when": "lit"}]},
+ "water_tower": {"folder": "/Game/Own/Buildings/SM_", "ground": 0, "lamps": [], "place": [
+  {"model": "WaterTower_Shell", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "WaterTower_Snow", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "WaterTower_Spout", "at": [0.0, 180.0, 511.0], "yaw": 0, "id": "spout"},
+  {"model": "WaterTower_Chains", "at": [0.0, 180.0, 511.0], "yaw": 0, "id": "spout_chains"}]},
+ "tunnel": {"folder": "/Game/Own/Buildings/SM_", "ground": 20, "lamps": [], "place": [
+  {"model": "Tunnel_Shell", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "Tunnel_Snow", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "Tunnel_Tube", "at": [0.0, 0.0, 0.0], "yaw": 0}]},
+ "station": {"folder": "/Game/Own/Buildings/SM_", "ground": -40, "lamps": [{"w": 22, "size": 4, "at": [-50, -90, 230]}, {"w": 22, "size": 4, "at": [-50, 430, 230]}, {"w": 8, "size": 50, "at": [-100, -355, 150], "when": "lit"}, {"w": 12, "size": 60, "at": [-184, 195, 150], "when": "lit"}], "place": [
+  {"model": "Station_Door", "at": [-9.5, -212.2, 0.0], "yaw": 90, "id": "front_door"},
+  {"model": "Station_Shell", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "Station_Snow", "at": [0.0, 0.0, 0.0], "yaw": 0},
+  {"model": "Station_Dark", "at": [0.0, 0.0, 0.0], "yaw": 0, "when": "dark"},
+  {"model": "Station_Lit", "at": [0.0, 0.0, 0.0], "yaw": 0, "when": "lit"}]}
 }
