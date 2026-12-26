@@ -226,12 +226,12 @@ void AWRDirector::InitRealWreck()
 		const int32 Gone = Missing(Made.Vals[i]);
 		if (Gone == 0) { continue; }
 		// the one it names may be ours as well and not here either (snowplow with loose wheels -> snowplow in one piece -> truck)
-		FWRJ V = Made[Made.Vals[i][TEXT("else")].S()];
-		for (int32 Step = 0; Step < 3 && V.Has(TEXT("else")) && Missing(V) > 0; ++Step) { const FString Next = V[TEXT("else")].S(); V = FWRJ(Made[Next]); }
+		FString Stand = Made.Vals[i][TEXT("else")].S(); FWRJ V = Made[Stand];
+		for (int32 Step = 0; Step < 3 && V.Has(TEXT("else")) && Missing(V) > 0; ++Step) { Stand = V[TEXT("else")].S(); V = FWRJ(Made[Stand]); }
 		const int32 Paint = V.Keys.IndexOfByKey(TEXT("paint"));
 		if (Paint != INDEX_NONE) { V.Vals[Paint] = Made.Vals[i][TEXT("paint")]; }
 		Vehicles.Vals[i] = V; // nothing at all if there is no other: then it is simply not there
-		UE_LOG(LogWhiteout, Warning, TEXT("Art: our own '%s' is not on this machine (%d parts missing), '%s' stands in."), *Made.Keys[i], Gone, *Made.Vals[i][TEXT("else")].S());
+		UE_LOG(LogWhiteout, Warning, TEXT("Art: our own '%s' is not on this machine (%d parts missing), '%s' stands in."), *Made.Keys[i], Gone, *Stand);
 	}
 	const int32 AtVehicles = WreckArt.Keys.IndexOfByKey(TEXT("vehicles"));
 	if (AtVehicles != INDEX_NONE) { WreckArt.Vals[AtVehicles] = Vehicles; }

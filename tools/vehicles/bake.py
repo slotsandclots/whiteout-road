@@ -93,7 +93,7 @@ def export(V, name):
     parts = {k: [] for k in V.PARTS}
     for st, o in made.items():
         dst = next(k for k, v in V.PARTS.items() if st in v)
-        if st in getattr(V, 'SOLO', ()):            # one wheel, its origin in the hub: the game sets it at every place in `wheels`
+        if st in getattr(V, 'SOLO', ()):            # one wheel, its origin at the hub in x and z, in the middle of the car in y: the game sets it at every place in `wheels`
             x0, y0 = V.WHEELS[V.SETS[st][0][0]][0]; o.data.transform(Matrix.Translation((-x0, 0, -V.SOLO[st]))); parts[dst].append(o)
         elif st in V.WHEELSETS:            # cut apart again by place, then copied to every wheel
             for g in V.SETS[st][0]:
