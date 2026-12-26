@@ -114,7 +114,7 @@ def cloth(p):
     w, h = p['real']; nx, ny = 26, 16; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); seed = zlib.crc32(p['id'].encode()) % 997; V = []
     for j in range(ny + 1):
         for i in range(nx + 1):
-            u, v = i / nx, j / ny; x, z = (u - .5) * w, (v - .5) * h; z -= 16 * 4 * u * (1 - u) * (.35 + .65 * v); x += math.copysign(9, .5 - u) * 4 * v * (1 - v) * abs(2 * u - 1); y = 0
+            u, v = i / nx, j / ny; x, z = (u - .5) * w, (v - .5) * h; g = p.get('sag', 16); z -= g * 4 * u * (1 - u) * (.35 + .65 * v); x += math.copysign(g * .56, .5 - u) * 4 * v * (1 - v) * abs(2 * u - 1); y = 0
             for cu, cv in ((0, 1), (1, 1), (0, 0), (1, 0)): dx, dz = (u - cu) * w, (v - cv) * h; r = math.hypot(dx, dz); y += 5 * math.sin(math.atan2(dz, dx) * 9) * math.exp(-r / 85) * min(1, r / 25)
             y += 7 * noise.noise(Vector((x * .012, z * .02, seed))); V.append(Vector((x, y, z)) / 100)
     deep = max(q.y for q in V); V = [bm.verts.new(q - Vector((0, deep, 0))) for q in V]; n = nx + 1
@@ -122,6 +122,11 @@ def cloth(p):
         for i in range(nx):
             a = j * n + i; f = bm.faces.new((V[a], V[a + 1], V[a + n + 1], V[a + n])); [setattr(l[uv], 'uv', ((i + s) / nx, (j + t) / ny)) for l, (s, t) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1)))]
     return finish(bm, p['id'], [material(p['id'], alpha=True, back=(.55, .54, .50))])
+def label(p):
+    """The paper round a tin (SM tins of tools/props/supplies.py: radius 3.75, height 11). Origin at the foot of the tin, the print looks at the reader."""
+    L, h = p['real']; r = L / 2 / math.pi; n = 24; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); R = [[bm.verts.new(Vector((r * math.sin(2 * math.pi * (i / n - .5)), -r * math.cos(2 * math.pi * (i / n - .5)), z)) / 100) for i in range(n)] for z in (.7, .7 + h)]
+    for i in range(n): j = (i + 1) % n; f = bm.faces.new((R[0][i], R[0][j], R[1][j], R[1][i])); [setattr(l[uv], 'uv', c) for l, c in zip(f.loops, ((i / n, 0), ((i + 1) / n, 0), ((i + 1) / n, 1), (i / n, 1)))]
+    return finish(bm, p['id'], [material(p['id'], alpha=True)])
 def trailpost(p):
     """A square post of old wood with a pointed top, carved on the front. The page lies on its side, because the wood grain runs along x."""
     h, w = p['real']; w /= 2; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); R = [[bm.verts.new(Vector((x * k, y * k, z)) / 100) for x, y in ((-w, -w), (w, -w), (w, w), (-w, w))] for z, k in ((-45, 1), (0, 1), (h - 2, .985), (h, .93), (h + 8, .06))]
@@ -133,5 +138,5 @@ def trailpost(p):
     bm.faces.new(R[-1]).material_index = 1; ring = [[bm.verts.new(Vector((x * (w + q) + 1.6 * noise.noise(Vector((x * 3, y * 5, z))), y * (w + q), z + 2.4 * noise.noise(Vector((x * 7, y * 4, z * .3))))) / 100) for x, y in ((-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0))] for q, z in ((.6, h - 1), (1.0, h + 2), (-w * .55, h + 9.5), (-w * .98, h + 11))]
     for a, b in zip(ring, ring[1:]): [setattr(bm.faces.new((a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i])), 'material_index', 2) for i in range(8)]
     return finish(bm, p['id'], [material(p['id']), material('wood_bare'), snow()], False)
-KINDS = {'cloth': cloth, 'trailpost': trailpost, 'paper': paper, 'sign': sign, 'board': board, 'decal': decal, 'frame': frame, 'clipboard': clipboard}
+KINDS = {'cloth': cloth, 'label': label, 'trailpost': trailpost, 'paper': paper, 'sign': sign, 'board': board, 'decal': decal, 'frame': frame, 'clipboard': clipboard}
 def build(p): return KINDS[p['kind']](p)

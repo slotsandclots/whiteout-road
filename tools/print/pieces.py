@@ -7,4 +7,5 @@ from maps import MAPS
 from cora import CORA
 from walls import WALLS
 PIECES = ROAD + PAPERS + NOTES + SHOPS + MAPS + CORA + WALLS
-assert len({p['id'] for p in PIECES}) == len(PIECES)
+ids = [p["id"] for p in PIECES]
+assert len(set(ids)) == len(ids), [i for i in set(ids) if ids.count(i) > 1]
