@@ -1216,8 +1216,8 @@
     "outcomes": [
      {
       "text": [
-       "@you You'll need it. The ferry's still waiting. Keep moving.",
-       "@b_groom Then we'll save you a seat."
+       "@you You'll need it. Keep moving.",
+       "@b_groom Then we'll save you some. Come and find us!"
       ],
       "see": "She blows a kiss.",
       "fx": [
@@ -1258,6 +1258,9 @@
    "weather": [
     "clear",
     "flurry"
+   ],
+   "dest": [
+    "port"
    ]
   },
   "weight": 2.5,
@@ -1564,6 +1567,9 @@
    "weather": [
     "clear",
     "flurry"
+   ],
+   "dest": [
+    "port"
    ]
   },
   "weight": 4,

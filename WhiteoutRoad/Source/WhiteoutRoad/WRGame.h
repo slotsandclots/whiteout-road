@@ -15,6 +15,8 @@ struct FWRData
 	FWRJ Parts;
 	/** The eight pages of 1911 and the rules of the old road (names1911.json). */
 	FWRJ Names1911;
+	/** The places a run can end that are not the port (places.json). */
+	FWRJ Places;
 	/** Every opening_<id>.json that is present, by id. */
 	TMap<FString, FWRJ> Openings;
 	/** Who is in each opening: its "crew" laid over companions.json, or the companions as they are. */
@@ -116,8 +118,10 @@ public:
 	// ----- read-only state for the UI and the stage -----
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int64 GetSeed() const { return Seed; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetDay() const { return Day; }
-	/** Hours until the harbor freezes, or -1 while nobody counts them. */
+	/** Hours until the harbor freezes, or inland until the road closes; -1 while nobody counts them. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetHoursLeft() const { return Day > 0 && ClockOn() ? FMath::Max(0, Hours) : -1; }
+	/** The road has turned away from the port (places.json). */
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") bool IsInland() const { return !Dest.IsEmpty(); }
 	/** Hours to spare once the driving and the nights are taken off. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetHoursSpare() const { return Hours - NeedHours(); }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetPhase() const { return Phase; }
@@ -333,6 +337,12 @@ private:
 	bool bCounted = false;
 	/** The event that follows the one being played. */
 	FString NextEvent;
+	/** Where the car is going, empty for the port. The other places in the order this run hears of them, with which of its lines; the last day one was heard of. */
+	FString Dest;
+	TArray<TPair<FString, int32>> Ways;
+	int32 WayDay = 0;
+	/** The road has split; somebody you helped told you of one more place; somebody has given you their food. */
+	bool bForked = false, bShared = false, bFed = false;
 
 	// ----- hold, and the strange finds (WRGameHold.cpp)
 	/** What is left of a find, and which finds have turned up in this run. Offer: one there is no room for, until you choose. */
@@ -555,7 +565,19 @@ private:
 	TArray<FString> Starving();
 	void Rations(const TArray<FString>& Error);
 	int32 LegCost(const FWRJ& N) const;
+	/** The clock runs: until the harbor freezes, or inland until the storm closes the road. HoursKey picks the words. */
 	bool ClockOn() const;
+	FString HoursKey(const TCHAR* Key) const { return FString(Key) + (Dest.IsEmpty() ? TEXT("") : TEXT("In")); }
+	// ----- places to end up (places.json), in WRGameHold.cpp
+	void DrawWays();
+	const FWRJ& Way(const FString& Id) const { return D->Places[TEXT("places")].FindId(Id); }
+	TArray<FString> WaysKnown() const;
+	TArray<FString> HearOf();
+	void Fork(const TArray<FString>& Paras);
+	void TurnInland(const FWRJ& W);
+	void EndPlace();
+	/** The words of a run that ends before it gets anywhere; away from the sea some are others. */
+	FWRJ FailJ(const FString& Id) const;
 	bool UnknownOn() const;
 	int32 LegHours(const FWRJ& N) const;
 	int32 NeedHours() const;
