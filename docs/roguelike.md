@@ -64,6 +64,37 @@ The later twelve: harbor chart, flare gun, camp heater, jar of water, handcuffs,
 
 `map.gen`: stops per day, taken from `places`, never the same place twice in a run. Roads never cross. The storm may close one of today's roads, never all.
 
+## Places to end up
+
+Noble, Dec 23 2026: not every run should end with the Sleeper. A run starts for the port, and can end in one of four places: Port Ansel, the ranger's cabin at
+Hollow Pine (`forest`), the empty city of Carrow (`city`), or the train at Ellis Yard (`train`). Words and numbers: `data/places.json`; the scenes at
+the three inland places: `data/events_ends.json`; how the port ends: "The dawn" in `docs/choices.md`. Set `on` to 0 and every run goes to the port.
+
+- **Hearing of them.** The first `known` (2) mornings each tell of one place, drawn from the seed (`hear`, on the radio or found). Somebody you helped tells of the third (`tip`).
+- **The fork**, on the morning of day `day` (3). Everybody in the car says where they would go (`wants`), if it is the port or a place you know of. Whoever gets their way trusts you more by 1,
+  whoever does not trusts you less by 1, and somebody at `leaveAt` (-2) or less who does not get their way takes their bag and goes.
+- **Inland** the harbor clock stops, the nights pull less on hold (`nightly`), and stops with `coast: true` in `map.json` become the ones in `inland`. Roads, ids and gas stay the same.
+- **The last leg** leads to `start`, the first of a short chain of events. The first entry of `ends` whose `if` holds is the ending; the last entry has no `if`, so
+  there always is one. Each person then has a line for that place (`people`, or one of `low` if they no longer trust you), unless the ending has `noAfter`.
+- **Nobody is required.** No place asks for a certain person or skill. A skill opens a better answer.
+- **Fewer runs die early**: once a run somebody who likes you gives you their food before you starve (`lines.fed`), and walking for gas works more often.
+- In `fail`, words that replace those of `ending.json` when a run ends badly away from the sea.
+
+| Place | Endings, in the order they are tried |
+|---|---|
+| forest | `what_you_ate`, `forest_chair` (you gave the others your food), `forest_door` (one of yours went out to the lights), `forest_alone`, `forest_lights` (you hid), `forest_winter` (somebody was lost there), `forest_spring` |
+| city | `what_you_ate`, `city_apart` (the house fell out), `city_tower`, `city_alone`, `city_lights` |
+| train | `what_you_ate`, `train_pin` (you stayed behind), `train_cut` (you left the last car), `train_loop` (you drove through the people on the track), `train_through` |
+
+What you did there comes back in the last scene: the man you sent on or shut out, the people from the school, whoever you put out, the sleepers who help push the train.
+
+New in the data: conditions `dest: [places]` (where the car is going, `port` until the fork), `flagMin` and `flagMax` `{ n, of: [flags] }` (at least or at most `n` of these flags),
+`actorHurt`; selectors `hurt` (worst first) and `lowHold`; `skip` on an event (the one that follows when its own `if` does not hold and it was reached with `next`).
+An event that only makes sense on the way to the sea needs `dest: ["port"]`. A new survivor needs an entry in `wants` and in `people` of each place; `validate_events.js` says so.
+
+Measured with `QUICK=1 impact.js 200` in all six openings: the car gets somewhere in 64 to 82% of runs for a sensible player, 85 to 90% for a thoughtful one, 70 to 89% for
+a kind one, about 30% for one who answers at random. Of the 3 or 4 people taken along, 0.8 to 1.6 get there, up to 2.0 with a kind player. No ending comes up in more than about a quarter of the runs.
+
 ## What carries over between runs
 
 `data/unlocks.json`, `pools`: twelve unlocks that add a find, two places, a stranger, somebody to meet or an event to what a run can draw from. They
