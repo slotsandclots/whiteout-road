@@ -1,0 +1,149 @@
+{
+ "note": "Single clips of FSD50K (https://huggingface.co/datasets/Fhrozen/FSD50k), each marked CC0 by its author. Files: project files, sound/recordings/cc0-3.",
+ "files": [
+  {
+   "name": "car_door_173009",
+   "title": "car door close.wav",
+   "author": "ninebilly",
+   "url": "https://freesound.org/s/173009/",
+   "licence": "CC0 1.0",
+   "seconds": 0.8
+  },
+  {
+   "name": "car_door_387983",
+   "title": "Car Door Open and Close 01.wav",
+   "author": "DCPoke",
+   "url": "https://freesound.org/s/387983/",
+   "licence": "CC0 1.0",
+   "seconds": 3.3
+  },
+  {
+   "name": "church_bell_127858",
+   "title": "JM_AMB_EXT_Church Bell - 06PM.wav",
+   "author": "Julien Matthey",
+   "url": "https://freesound.org/s/127858/",
+   "licence": "CC0 1.0",
+   "seconds": 11.1
+  },
+  {
+   "name": "clock_tick_367495",
+   "title": "Clock Tick.MP3",
+   "author": "FunWithSound",
+   "url": "https://freesound.org/s/367495/",
+   "licence": "CC0 1.0",
+   "seconds": 18.9
+  },
+  {
+   "name": "clock_tick_414469",
+   "title": "Old clock ticking",
+   "author": "giddster",
+   "url": "https://freesound.org/s/414469/",
+   "licence": "CC0 1.0",
+   "seconds": 12.1
+  },
+  {
+   "name": "drip_249806",
+   "title": "Dripping Water.wav",
+   "author": "spookymodem",
+   "url": "https://freesound.org/s/249806/",
+   "licence": "CC0 1.0",
+   "seconds": 3.7
+  },
+  {
+   "name": "drip_392668",
+   "title": "Ambience INT water drip dropping cave grotto spooky (quinta da regaleira portugal).flac",
+   "author": "corkob",
+   "url": "https://freesound.org/s/392668/",
+   "licence": "CC0 1.0",
+   "seconds": 19.7
+  },
+  {
+   "name": "far_siren_159753",
+   "title": "MISC_Police_Siren_Wailer_Static_001.wav",
+   "author": "conleec",
+   "url": "https://freesound.org/s/159753/",
+   "licence": "CC0 1.0",
+   "seconds": 17.1
+  },
+  {
+   "name": "fire_363092",
+   "title": "Fire Crackle and Flames 002",
+   "author": "FractalStudios",
+   "url": "https://freesound.org/s/363092/",
+   "licence": "CC0 1.0",
+   "seconds": 21.0
+  },
+  {
+   "name": "fire_418274",
+   "title": "Fire_Wood_Crackle_Dry.WAV",
+   "author": "29chaza",
+   "url": "https://freesound.org/s/418274/",
+   "licence": "CC0 1.0",
+   "seconds": 18.0
+  },
+  {
+   "name": "hand_bell_200318",
+   "title": "Hand Bell.wav",
+   "author": "WebbFilmsUK",
+   "url": "https://freesound.org/s/200318/",
+   "licence": "CC0 1.0",
+   "seconds": 9.0
+  },
+  {
+   "name": "hand_bell_221515",
+   "title": "service bell ring",
+   "author": "AlaskaRobotics",
+   "url": "https://freesound.org/s/221515/",
+   "licence": "CC0 1.0",
+   "seconds": 8.8
+  },
+  {
+   "name": "knock_wood_399665",
+   "title": "Knock on door #2.MP3",
+   "author": "SoundsForHim",
+   "url": "https://freesound.org/s/399665/",
+   "licence": "CC0 1.0",
+   "seconds": 3.5
+  },
+  {
+   "name": "old_phone_269380",
+   "title": "rotary phone ring.wav",
+   "author": "lwdickens",
+   "url": "https://freesound.org/s/269380/",
+   "licence": "CC0 1.0",
+   "seconds": 27.8
+  },
+  {
+   "name": "wind_howl_422866",
+   "title": "WindWhistle1.wav",
+   "author": "ciaranm758",
+   "url": "https://freesound.org/s/422866/",
+   "licence": "CC0 1.0",
+   "seconds": 7.9
+  },
+  {
+   "name": "wipers_349188",
+   "title": "Car Windshield Wipers",
+   "author": "weaveofk",
+   "url": "https://freesound.org/s/349188/",
+   "licence": "CC0 1.0",
+   "seconds": 24.3
+  },
+  {
+   "name": "wolves_378334",
+   "title": "Howling wolves",
+   "author": "Kingcornz",
+   "url": "https://freesound.org/s/378334/",
+   "licence": "CC0 1.0",
+   "seconds": 7.9
+  },
+  {
+   "name": "wolves_427694",
+   "title": "13-Aullido Lobo.wav",
+   "author": "efsdcnveoi",
+   "url": "https://freesound.org/s/427694/",
+   "licence": "CC0 1.0",
+   "seconds": 1.7
+  }
+ ]
+}

@@ -57,39 +57,7 @@ def _():
     for k in range(9): ring_add(y, modes(.12, [r.uniform(2400, 4100), r.uniform(5000, 6500)], [.03, .015], [1, .4], 130 + k), r.uniform(0, 26), r.uniform(.3, .8))
     return wet_loop(y, 'room', .35)
 
-@sound('clocks', -40, .8, True)
-def _():
-    """Six clocks. No two of them agree."""
-    n = 20 * SR; y = .04 * cnoise(n, 140, band(80, 500, -.6)); r = rng(141)
-    for c, (every, f, v) in enumerate(((1., 1900, 1.), (.5, 3100, .45), (20 / 21, 1450, .8), (20 / 37, 2600, .4), (20 / 19, 1150, .9), (.4, 4100, .25))):
-        a, b = [modes(.07, [f * q, f * q * 1.7, f * q * 2.63, 210], [.016, .010, .006, .02], [1, .6, .4, .5], 142 + 2 * c + k) for k, q in enumerate((1., .93))]; at = r.uniform(0, every)
-        for k in range(round(20 / every)): ring_add(y, a if k % 2 else b, at + k * every, v * r.uniform(.9, 1.05))
-    return wet_loop(y, 'room', .5)
-
-@sound('clocks_stop', .32, .7)
-def _():
-    """They all stop. Not at the same time."""
-    y = zeros(4.2); r = rng(150)
-    for f, every, last, v in ((1900, .5, 1.1, 1.), (3100, .25, 1.6, .5), (1450, .48, 2.1, .8), (1150, .53, 3.2, .9)):
-        for at in np.arange(r.uniform(0, .3), last, every): add(y, modes(.07, [f, f * 1.7, 210], [.016, .01, .02], [1, .6, .5], int(f)), at, v)
-    return fade(wet(y, 'room', .5, .4), .002, .4)
-
-@sound('water_room', -42, .7, True)
-def _():
-    """The floor is wet and it is still dripping, slowly, into something deep."""
-    n = 22 * SR; y = .10 * cnoise(n, 160, band(60, 300, -.4)); r = rng(161); at = 0
-    while at < 21:
-        f = r.uniform(420, 950); s = np.arange(int(.16 * SR)) / SR; ring_add(y, np.sin(TAU * (f * s + f * 1.6 * s ** 2)) * np.exp(-s * 26) + .3 * np.exp(-s * 300) * rng(int(f)).normal(size=len(s)), at, r.uniform(.5, 1.)); at += r.choice([.8, 1.6, 1.7, 2.9])
-    return wet_loop(y, 'hall', .8)
-
-
 # ---------------------------------------------------------------- one at a time
-@sound('handbell', .5, .3)
-def _():
-    """The hand bell from the school. For miles they hear it."""
-    y = zeros(4.4)
-    for k, (at, v) in enumerate(((0, .8), (.42, 1.), (.86, .85), (1.31, 1.))): add(y, modes(3., [1244, 1251, 2510, 3745, 5190, 7010], [1.5, 1.4, .8, .5, .25, .12], [1, .7, .55, .4, .25, .12], 180 + k), at, v); add(y, modes(.05, [3300, 6100], [.01, .006], [1, .7], 190 + k), at, .5 * v)
-    return fade(wet(y, 'forest', .45, 1.4), .0005, 1.)
 
 @sound('phone_buzz', .3)
 def _():

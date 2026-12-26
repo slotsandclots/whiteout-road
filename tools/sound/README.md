@@ -2,7 +2,7 @@
 
 Five scripts fill the same folder:
 
-- `recordings/cut.py` cuts the storms, engines, crashes, glass, creaking metal and the ship's horn from real recordings, all CC0. `recordings/list.json` names them and `recordings/fetch.ps1` downloads them (about 70 MB, not in the repository). They must be 32 kHz mono wav: `ffmpeg -i x.wav -ac 1 -ar 32000 out/x.wav`.
+- `recordings/cut.py` cuts the storms, engines, crashes, glass, creaking metal, the ship's horn, doors, bells, fire, wolves, clocks and other everyday things from real recordings, all CC0. `recordings/list.json` names them and `recordings/fetch.ps1` downloads them (about 70 MB, not in the repository). They must be 32 kHz mono wav: `ffmpeg -i x.wav -ac 1 -ar 32000 out/x.wav`.
 - `sleeper.py` makes the Sleeper's call out of real cows and lions, and the humming out of real people humming (needs scipy and ffmpeg; the CC0 recordings are in the project files, `sound/recordings/cc0-3` to `cc0-5`).
 - `music.py` plays the music with sampled instruments (needs `mido`, `fluidsynth` and `fluid-soundfont-gm`; on Ubuntu both come from apt).
 - `places.py` makes the sounds of the new stops and events.
@@ -11,7 +11,7 @@ Five scripts fill the same folder:
 It needs Python with numpy and scipy (`pip install numpy scipy`); the game itself does not, because the files are in the repository.
 
     python tools/sound/make_sounds.py                 all of them, about a minute
-    python tools/sound/make_sounds.py belt bell   only these
+    python tools/sound/make_sounds.py belt cup    only these
 
 Out come `WhiteoutRoad/Content/Audio/Sfx/<name>.wav` (mono IMA ADPCM, about 9 MB together) and `index.json`, which says how loud (`gain`) and how wide each one is played.
 The same script always makes the same sounds.
