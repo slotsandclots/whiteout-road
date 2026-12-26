@@ -99,7 +99,7 @@ a kind one, 19 to 30% for one who answers at random. Of the 3 or 4 people taken 
 
 ## Nights 4 and 5
 
-From night `rules.lateNights` (config.json) on, only night events marked `"late": true` are drawn, as long as one fits that has not been seen; after that, the ordinary ones. Marked are the scenes made for these nights (`data/events_last.json`) and the older events that answer something you did (the man with the coat, the ribbon, the one you left and so on), and `n_boots` and `n_stars`, which start on night 3. Ordinary nights belong to days 1 to 3.
+From night `rules.lateNights` (config.json) on, `rules.lateChance` of the nights draw only from the night events marked `"late": true`, as long as one fits that has not been seen. The other nights draw from all of them. Marked are the scenes made for these nights (`data/events_last.json`) and the older events that answer something you did (the man with the coat, the ribbon, the one you left and so on), and `n_boots` and `n_stars`, which start on night 3. The rest are ordinary nights, so that the end of a run is not the same every time.
 
 - `n_warm`: the person who trusts you most takes off their coat. The cold (hold 3 or more) or the Sleeper (2 or less): the words before the choice differ, and so does which answer hurts. Asking always tells you, and always hurts one of you.
 - `n_school`, `n_school_out`: a dark school by the road, and then the people in the other cars. Going out for them sets `schoolHelped`, a helper like the others at the end. The op `camp` moves you indoors for the rest of the night.

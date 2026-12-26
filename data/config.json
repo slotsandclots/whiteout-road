@@ -903,6 +903,7 @@
   ],
   "rules": {
     "lateNights": 4,
+    "lateChance": 0.5,
     "desertion": {
       "text": [
         {

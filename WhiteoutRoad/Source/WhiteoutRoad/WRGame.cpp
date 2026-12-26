@@ -2315,11 +2315,11 @@ const FWRJ* UWRGame::DrawEvent(const FString& Deck)
 	{
 		for (const FWRJ& E : From->Arr) { if (E[TEXT("deck")].S() == Deck && IsOpen(TEXT("event"), E[TEXT("id")].S()) && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); } }
 	}
-	if (Deck == TEXT("night") && Day >= D->Config[TEXT("rules")][TEXT("lateNights")].I()) // the last nights are kept for their own scenes, and for whatever answers something you did
+	if (Deck == TEXT("night") && Day >= D->Config[TEXT("rules")][TEXT("lateNights")].I()) // the last nights are mostly for their own scenes, and for whatever answers something you did
 	{
 		TArray<const FWRJ*> Late;
 		for (const FWRJ* E : Pool) { if ((*E)[TEXT("late")].Truthy() && !Seen.Contains((*E)[TEXT("id")].S())) { Late.Add(E); } }
-		if (Late.Num()) { Pool = Late; }
+		if (Late.Num() && Rand() < D->Config[TEXT("rules")][TEXT("lateChance")].N()) { Pool = Late; }
 	}
 	TArray<const FWRJ*> Fresh;
 	for (const FWRJ* E : Pool) { if (!Seen.Contains((*E)[TEXT("id")].S()) && !TooAlike(*E)) { Fresh.Add(E); } }

@@ -1396,7 +1396,7 @@ class Game {
   drawEvent(deck) {
     const S = this.S;
     let pool = this.D.events.filter(e => e.deck === deck && this.test(e.if, {}));
-    const late = deck === 'night' && S.day >= this.D.config.rules.lateNights ? pool.filter(e => e.late && !S.seen.includes(e.id)) : []; if (late.length) pool = late; // the last nights are kept for their own scenes, and for whatever answers something you did
+    const late = deck === 'night' && S.day >= this.D.config.rules.lateNights ? pool.filter(e => e.late && !S.seen.includes(e.id)) : []; if (late.length && this.rand() < this.D.config.rules.lateChance) pool = late; // the last nights are mostly for their own scenes, and for whatever answers something you did
     const fresh = pool.filter(e => !S.seen.includes(e.id) && !this.tooAlike(e)); if (fresh.length) pool = fresh;
     if (!pool.length) return null;
     const exposure = S.camp ? Math.max(0, Math.min(3, this.cfg('camps', S.camp).exposure + (S.candle ? 1 : 0)) - (this.pw('dark') ? 1 : 0)) : 0; // a candle in the window; somebody who sees in the dark picks the spot

@@ -1630,7 +1630,148 @@
        }
       ],
       "w": 1,
-      "cine": "scene"
+      "cine": "scene",
+      "if": {
+       "res": {
+        "fuel": 2
+       }
+      }
+     },
+     {
+      "text": [
+       "@you Sit down. All of you, sit down.",
+       "@l_line I can't remember the last time I ate with people.",
+       {
+        "if": {
+         "leftBehind": true
+        },
+        "text": [
+         "@left Thanks for supper. I'm riding with them now."
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "port"
+         ]
+        },
+        "text": [
+         {
+          "if": {
+           "minCompanions": 1
+          },
+          "text": [
+           "@other|random|you Everybody's stopped talking. Do you hear that?",
+           "@you They all hear it. Take somebody's hand. Take anybody's."
+          ]
+         },
+         {
+          "if": {
+           "maxCompanions": 0
+          },
+          "text": [
+           "@you Everybody's stopped talking. They all hear it. I'm not the only one."
+          ]
+         }
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "forest"
+         ]
+        },
+        "text": [
+         {
+          "if": {
+           "minCompanions": 1
+          },
+          "text": [
+           "@other|random|you Listen.",
+           "@you I don't hear anything.",
+           "@other|random|you That's what I mean. It's never been quiet before."
+          ]
+         },
+         {
+          "if": {
+           "maxCompanions": 0
+          },
+          "text": [
+           "@you Listen to that. There's nothing. It's never been quiet before."
+          ]
+         }
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "city"
+         ]
+        },
+        "text": [
+         "@l_line See that? Way down there. There's a window lit up.",
+         "@you That's Carrow. Somebody's home."
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "train"
+         ]
+        },
+        "text": [
+         "# A train whistle, a long way off",
+         "@l_line It's three in the morning. Who's blowing a train whistle?",
+         "@you Somebody who hasn't left yet."
+        ]
+       },
+       "# It is getting light",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random|you There's food missing. Somebody's been in the trunk.",
+         "@you Did you see who?",
+         "@other|random|you There were twenty people here."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you There's food missing. Somebody's been in the trunk. There were twenty people here. It could have been anybody."
+        ]
+       }
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -5
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 2
+       },
+       {
+        "op": "bond",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene",
+      "if": {
+       "res": {
+        "food": 5
+       },
+       "resMax": {
+        "fuel": 1
+       }
+      }
      }
     ]
    },
