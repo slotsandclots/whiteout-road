@@ -6483,6 +6483,7 @@
   },
   {
     "id": "n_walker",
+    "late": true,
     "deck": "night",
     "title": "The man, again",
     "stage": "campfire",
@@ -6785,6 +6786,7 @@
   },
   {
     "id": "n_ribbon",
+    "late": true,
     "deck": "night",
     "title": "Paid",
     "stage": "campfire",
@@ -6960,6 +6962,7 @@
   },
   {
     "id": "n_stew",
+    "late": true,
     "deck": "night",
     "title": "In the jar",
     "stage": "campfire",
@@ -7799,6 +7802,7 @@
   },
   {
     "id": "n_frequency",
+    "late": true,
     "deck": "night",
     "title": "Your position",
     "stage": "car_interior",
@@ -8126,6 +8130,7 @@
   },
   {
     "id": "n_left",
+    "late": true,
     "deck": "night",
     "title": "The one you left",
     "stage": "campfire",
@@ -8626,6 +8631,7 @@
   },
   {
     "id": "n_boxes",
+    "late": true,
     "deck": "night",
     "title": "Boxes to go",
     "stage": "campfire",

@@ -67,7 +67,7 @@ TSharedPtr<const FWRData> UWRGame::LoadData(const FString& Dir, FString& OutErro
 		const FString Path = FPaths::Combine(Dir, TEXT("parts.json"));
 		if (FPaths::FileExists(Path) && !FWRJ::Load(Path, Data->Parts)) { OutError = FString::Printf(TEXT("Could not read or parse %s"), *Path); return nullptr; }
 	}
-	for (const TCHAR* Name : { TEXT("events_more.json"), TEXT("events_call.json"), TEXT("events_stops.json"), TEXT("events_1911.json"), TEXT("events_ends.json") })
+	for (const TCHAR* Name : { TEXT("events_more.json"), TEXT("events_call.json"), TEXT("events_stops.json"), TEXT("events_1911.json"), TEXT("events_ends.json"), TEXT("events_last.json") })
 	{
 		// more events, in files of their own. They may be missing
 		const FString Path = FPaths::Combine(Dir, Name);
@@ -759,6 +759,19 @@ TArray<FString> UWRGame::SayOne(const FString& Text, const FWRCtx& Ctx) const
 		{
 			for (const FWRJ* Hp : Helped()) { Out.Append(Say((*Hp)[TEXT("says")], Ctx)); }
 			for (const FString& Id : Comps()) { Out.Add(TEXT("@") + Id + TEXT(" ") + P(Id).Name + TEXT(".")); }
+			return Out;
+		}
+		if (Key == TEXT("arrivals")) // who has come up the road: some you helped, some you did not
+		{
+			const FWRJ& L = D->Ending[TEXT("lights")];
+			const auto Some = [&](const TArray<const FWRJ*>& List, int32 N, const TCHAR* What) // a few of them, others in another run
+			{
+				for (int32 i = 0; i < FMath::Min(N, List.Num()); ++i) { Out.Append(Say((*List[static_cast<int32>((static_cast<int64>(Seed) + i) % List.Num())])[What], Ctx)); }
+			};
+			Some(Helped(), L[TEXT("helped")].I(), TEXT("brings"));
+			TArray<const FWRJ*> Wronged;
+			for (const FWRJ& W : L[TEXT("people")].Arr) { if (Flags.Contains(W[TEXT("flag")].S())) { Wronged.Add(&W); } }
+			Some(Wronged, L[TEXT("wronged")].I(), TEXT("says"));
 			return Out;
 		}
 		if (Key == TEXT("roll")) // everybody in the ledger who has a name, as silent text
@@ -2292,6 +2305,12 @@ const FWRJ* UWRGame::DrawEvent(const FString& Deck)
 	for (const FWRJ* From : { &D->Events, static_cast<const FWRJ*>(&Built) })
 	{
 		for (const FWRJ& E : From->Arr) { if (E[TEXT("deck")].S() == Deck && IsOpen(TEXT("event"), E[TEXT("id")].S()) && Test(E[TEXT("if")], FWRCtx())) { Pool.Add(&E); } }
+	}
+	if (Deck == TEXT("night") && Day >= D->Config[TEXT("rules")][TEXT("lateNights")].I()) // the last nights are kept for their own scenes, and for whatever answers something you did
+	{
+		TArray<const FWRJ*> Late;
+		for (const FWRJ* E : Pool) { if ((*E)[TEXT("late")].Truthy() && !Seen.Contains((*E)[TEXT("id")].S())) { Late.Add(E); } }
+		if (Late.Num()) { Pool = Late; }
 	}
 	TArray<const FWRJ*> Fresh;
 	for (const FWRJ* E : Pool) { if (!Seen.Contains((*E)[TEXT("id")].S()) && !TooAlike(*E)) { Fresh.Add(E); } }
