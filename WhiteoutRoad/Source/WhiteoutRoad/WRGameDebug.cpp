@@ -429,7 +429,16 @@ bool UWRGame::DebugGo(const FString& Where)
 	}
 	else if (Kind == TEXT("night")) { DebugStand(FString()); Camp.Reset(); Night(TArray<FString>()); }
 	else if (Kind == TEXT("lastleg")) { Day = D->Config[TEXT("days")].I() + 1; DebugStandBefore(); FinalLeg(TArray<FString>()); }
-	else if (Kind == TEXT("arrived")) { Arrive(TEXT("none")); }
+	else if (Kind == TEXT("fork")) { Dest.Reset(); bForked = false; Day = D->Places[TEXT("day")].I(); DebugStandBefore(); Road(TArray<FString>()); }
+	else if (Kind == TEXT("place")) // place:forest/forest_spring
+	{
+		FString To, End;
+		if (!Id.Split(TEXT("/"), &To, &End) || Way(To).IsNull()) { return false; }
+		TurnInland(Way(To)); bForked = true; Finish();
+		ForcedBad = End;
+		EndPlace();
+	}
+	else if (Kind == TEXT("arrived")) { Dest.Reset(); Arrive(TEXT("none")); }
 	else if (Kind == TEXT("gate"))
 	{
 		// whoever has put two people out is refused before the question comes

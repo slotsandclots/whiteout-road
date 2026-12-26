@@ -76,7 +76,7 @@ TArray<FString> FWRProfile::Refresh()
 
 TArray<FString> FWRProfile::Record(const FWRRunSummary& S)
 {
-	const bool bHome = WRReachedCoast(S.Result);
+	const bool bHome = WRReachedCoast(S.Result) || (*Rules)[TEXT("inland")].Includes(S.Result);
 	auto Add = [this](const TCHAR* Key, int32 N) { Totals.FindOrAdd(FString(Key)) += N; };
 	Add(TEXT("runs"), 1); Add(TEXT("ledger"), S.Ledger); Add(TEXT("fever"), S.Fever);
 	if (S.bEmptyTank) { Add(TEXT("emptyTank"), 1); }
@@ -152,7 +152,7 @@ FString FWRProfile::Hint(const FString& Id) const
 
 FString FWRProfile::Line(const FWRRunSummary& S) const
 {
-	const bool bHome = WRReachedCoast(S.Result);
+	const bool bHome = WRReachedCoast(S.Result) || (*Rules)[TEXT("inland")].Includes(S.Result);
 	const FWRJ& Known = (*Rules)[TEXT("results")][S.Result];
 	FString Out = Known.Truthy() ? Known.S() : S.Result;
 	// these say themselves where it was, or never got to the place the car was driving to

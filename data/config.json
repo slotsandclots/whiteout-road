@@ -1006,6 +1006,11 @@
   },
   "lines": {
     "note": "Sentences the game puts together itself. A string, or an array of lines that start with who speaks (docs/choices.md, Speech). {actor} is who it is about; other is somebody else in the car.",
+    "fed": [
+      "@actor Open your mouth. It's soup. No, don't talk. Swallow.",
+      "@you Where did you get soup?",
+      "@actor It was mine. I wasn't hungry. Don't ever do that to me again."
+    ],
     "starved": [
       "@you {actor}? Come on. Breakfast. {actor}?",
       "@other|you They're cold. They've been cold for hours. It's because there wasn't enough."
@@ -1077,9 +1082,9 @@
           "dayMin": 5
         },
         "text": [
-          "@us This is the last light we get before the harbor.",
+          "@us This is the last light we're going to get.",
           "@other Then let's be quick, or let's be asleep.",
-          "@alone This is the last light I get before the harbor."
+          "@alone This is the last light I'm going to get."
         ]
       },
       "# Fuel: {fuel}. Whoever goes in will be worn out tonight.",
@@ -1194,6 +1199,15 @@
     "b_two_a": "Man with the scarf",
     "b_two_b": "Woman at the window",
     "b_soup": "Woman with the soup",
+    "w_ranger": "Ranger",
+    "w_father": "Man at the door",
+    "w_voice": "Somebody outside",
+    "c_keys": "Woman with the keys",
+    "c_neighbor": "School cook",
+    "c_voice": "Voice from the roof",
+    "t_engineer": "Engineer",
+    "t_rider": "Passenger on the train",
+    "t_sleeper": "Somebody waking up",
     "t_porter": "Man on the train",
     "t_guard": "Woman at the rink doors",
     "t_house": "Man on the porch",

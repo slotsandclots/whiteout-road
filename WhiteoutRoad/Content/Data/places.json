@@ -1,0 +1,1211 @@
+{
+  "on": 1,
+  "day": 3,
+  "known": 2,
+  "nightly": 0,
+  "leaveAt": -2,
+  "title": "Where the road splits",
+  "text": [
+    {
+      "if": {
+        "minCompanions": 1
+      },
+      "text": [
+        "@you The road splits here. The harbor's that way. Everything else is the other way.",
+        "@you I'm not deciding this by myself. Where do you want to go?"
+      ]
+    },
+    {
+      "if": {
+        "maxCompanions": 0
+      },
+      "text": [
+        "@you The road splits here. The harbor's that way. Everything else is the other way.",
+        "@you Nobody to ask. All right. Where am I going?"
+      ]
+    }
+  ],
+  "fan": "{names} wants this.",
+  "fans": "{names} want this.",
+  "leaves": [
+    [
+      "@actor No. I'm not going there. I've gone along with everything you wanted, and I'm done.",
+      "@you It's ten miles to anywhere.",
+      "@actor Then I'd better start walking."
+    ],
+    [
+      "@actor Stop the car. Let me out.",
+      "@you You'll freeze.",
+      "@actor I'll take my chances. I'd rather that than take yours."
+    ]
+  ],
+  "leaveLine": "Got out where the road splits, day {day}.",
+  "ledger": {
+    "intro": "Everybody from this road who isn't here."
+  },
+  "port": {
+    "label": "Keep going to Port Ansel",
+    "hint": "You need gas, and the harbor's freezing. There's a ferry, if you make it in time.",
+    "go": [
+      {
+        "if": {
+          "minCompanions": 1
+        },
+        "text": [
+          "@you The ferry's still running. We've come this far for it. Let's go."
+        ]
+      },
+      {
+        "if": {
+          "maxCompanions": 0
+        },
+        "text": [
+          "@you The ferry's still running. I've come this far for it."
+        ]
+      }
+    ]
+  },
+  "wants": {
+    "walt": {
+      "to": "train",
+      "text": [
+        "@walt I've done enough driving for one winter. If there's a train, I say we get on the train."
+      ]
+    },
+    "mara": {
+      "to": "city",
+      "text": [
+        "@mara Carrow. A city that size had three hospitals. There's still somebody in one of those beds. I know there is."
+      ]
+    },
+    "dale": {
+      "to": "forest",
+      "text": [
+        "@dale The woods. I can keep us alive in the woods. I can't do a thing for you on a boat."
+      ]
+    },
+    "irene": {
+      "to": "forest",
+      "text": [
+        "@irene Give me a stove and a door that shuts. I don't need a boat. I'm sixty-seven. I need a kitchen."
+      ]
+    },
+    "toby": {
+      "to": "port",
+      "text": [
+        "@toby The ferry! You said we were going to the ferry! My aunt's got my sister. They'll be on it."
+      ]
+    },
+    "vivian": {
+      "to": "port",
+      "text": [
+        "@vivian The port. There are lists there, and officials. I'm very good with lists and officials."
+      ]
+    },
+    "priya": {
+      "to": "forest",
+      "text": [
+        "@priya The cabin. I can read snow, and I can read trees. I can't read the sea, and I don't want to learn."
+      ]
+    },
+    "gus": {
+      "to": "train",
+      "text": [
+        "@gus A diesel that's still going, in this cold? I'd like to see that. I'd like to shake its hand."
+      ]
+    },
+    "holt": {
+      "to": "forest",
+      "text": [
+        "@holt Not the port. There'll be soldiers there. The cabin. Nobody gives orders to a tree."
+      ]
+    },
+    "lucille": {
+      "to": "train",
+      "text": [
+        "@lucille The train. Somebody else at the wheel, and me asleep in the back. That's all I've wanted for thirty years."
+      ]
+    },
+    "conrad": {
+      "to": "city",
+      "text": [
+        "@conrad Carrow. You find a building, you find people, and you make some rules. That's how you get through a winter."
+      ]
+    },
+    "june": {
+      "to": "train",
+      "text": [
+        "@june The train. Roads drift over. A train's got a plow on the front. Can we please take the train?"
+      ]
+    },
+    "emil": {
+      "to": "city",
+      "text": [
+        "@emil Carrow. If anybody's left there, they've been burying people with nobody to say a word over them."
+      ]
+    },
+    "sam": {
+      "to": "port",
+      "text": [
+        "@sam The ferry. There's a machine on that ship I can use, and there isn't one in the woods. I'm sorry. That's the truth."
+      ]
+    },
+    "agnes": {
+      "to": "port",
+      "text": [
+        "@agnes The ferry, dear. I've got a drawer full of other people's medicine, and that's where the people are."
+      ]
+    },
+    "joss": {
+      "to": "city",
+      "text": [
+        "@joss Carrow! I know a guy there. All right, I don't. But I know how to live in a building that isn't mine."
+      ]
+    },
+    "tove": {
+      "to": "train",
+      "text": [
+        "@tove Rails. Rails don't crack open under you. I've had enough of ice to last me."
+      ]
+    }
+  },
+  "inland": {
+    "town": [
+      {
+        "name": "Harrowgate",
+        "desc": [
+          "@you Every curtain's shut. Every one. On both sides of the street."
+        ],
+        "hint": "A small town, away from the main road."
+      },
+      {
+        "name": "Coldwater",
+        "desc": [
+          "@you There's a banner over the street. \"Winter Fair.\" They'd put the booths up and everything."
+        ],
+        "hint": "Shops, and an empty fairground."
+      },
+      {
+        "name": "Union Hill",
+        "desc": [
+          "@you That's a lot of cars for a church. They're all still parked. Nobody's been back for them."
+        ],
+        "hint": "A church town. Plenty of parked cars."
+      },
+      {
+        "name": "Bellwether",
+        "desc": [
+          "@you The phone's ringing in that booth. It's stopped. No. There it goes again."
+        ],
+        "hint": "Shops round a square."
+      }
+    ],
+    "backroads": [
+      {
+        "name": "Old Mill Road",
+        "desc": [
+          "@you Stone walls and bare trees. Somebody's tied a rag to every fence post, so they could find their way back."
+        ],
+        "hint": "Empty country. Costs fuel."
+      },
+      {
+        "name": "Pine Barrens Road",
+        "desc": [
+          "@you It's just trees, and trees, and one mailbox."
+        ],
+        "hint": "Nothing out here but woods. Costs fuel."
+      },
+      {
+        "name": "Sawmill Road",
+        "desc": [
+          "@you Logs, stacked up higher than the car. The saw's still running. There's nobody at it."
+        ],
+        "hint": "A logging road. Costs fuel."
+      }
+    ],
+    "highway": [
+      {
+        "name": "Interstate Rest Stop 40",
+        "desc": [
+          "@you Somebody's written on the snow with a shovel. \"Slow down. People asleep on road.\""
+        ],
+        "hint": "A real road, for once. Others know it too."
+      },
+      {
+        "name": "Kestrel Truck Plaza",
+        "desc": [
+          "@you The sign's still lit. Forty trucks, and every one of them's pointed inland."
+        ],
+        "hint": "Big lot. Others know it too."
+      }
+    ],
+    "cabin": [
+      {
+        "name": "Hunting Lodge at Elk Ridge",
+        "desc": [
+          "@you Antlers over the door, and smoke from the chimney last night. There isn't any now."
+        ],
+        "hint": "A roof in the hills. A long detour."
+      },
+      {
+        "name": "The Snowmobile Club",
+        "desc": [
+          "@you Six snowmobiles, all covered up for the winter. Somebody took the seventh."
+        ],
+        "hint": "A clubhouse in the woods."
+      },
+      {
+        "name": "Miller's Fishing Camp",
+        "desc": [
+          "@you Five little cabins on a river. There's a pan on the porch, with a fish still in it."
+        ],
+        "hint": "Small cabins by a river."
+      },
+      {
+        "name": "The Hermit's Place",
+        "desc": [
+          "@you There's a sign. \"Go away.\" There's another sign under it. \"Unless you're cold.\""
+        ],
+        "hint": "One stove, a long way from anywhere."
+      }
+    ]
+  },
+  "places": [
+    {
+      "id": "forest",
+      "label": "Drive to the cabin at Hollow Pine",
+      "hint": "Deep in the woods. Food and tools will help. Nobody will come looking for you.",
+      "hear": [
+        [
+          "@w_ranger This is the ranger at Hollow Pine. I'm leaving on foot tonight. The cabin's open, and the stove works. If you need it, it's yours."
+        ],
+        [
+          "@you Somebody's drawn on this road map. There's a circle, way up in the woods. \"Hollow Pine. Stove. No sea.\""
+        ]
+      ],
+      "tip": [
+        "@you Those people we helped. They told me about a ranger's cabin at Hollow Pine. It's a long way from the sea."
+      ],
+      "go": [
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@you The woods, then. We find that cabin, and we stay in it until spring."
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 0
+          },
+          "text": [
+            "@you The woods, then. I find that cabin, and I stay in it until spring."
+          ]
+        }
+      ],
+      "goal": {
+        "name": "Hollow Pine",
+        "desc": "A ranger's cabin in the woods.",
+        "hint": "The cabin."
+      },
+      "lastLeg": [
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@you That's the last road on the map. After this, it's just trees.",
+            "@other|random Good."
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 0
+          },
+          "text": [
+            "@you That's the last road on the map. After this, it's just trees. Good."
+          ]
+        }
+      ],
+      "start": "w_walk",
+      "low": [
+        [
+          "@own I'm up by six and I'm out until dark. That way we don't have to talk."
+        ],
+        [
+          "@own When the road's open, I'm leaving. I'll send somebody back with your car."
+        ],
+        [
+          "@own You did all right by us. I'm not saying I liked it."
+        ],
+        [
+          "@own That's my bunk, that's your bunk, and that's the line."
+        ]
+      ],
+      "people": {
+        "walt": [
+          "@walt Somebody's kid came through with their folks last week. I pulled them round the cabin on the sled. Nine times. Last stop was the front door."
+        ],
+        "mara": [
+          "@mara Nobody's sick. I checked everybody twice. I don't know what to do with my hands. I'm learning to knit."
+        ],
+        "dale": [
+          "@dale A fellow got turned around in the snow on Tuesday. I went and got him. It took me an hour. He thought I was a bear."
+        ],
+        "irene": [
+          "@irene It's a terrible stove. It smokes, and it leans. I check it every night before I go to bed. It's never once been left on."
+        ],
+        "toby": [
+          "@toby I put a tin on the trail marker, with a map in it. So my sister knows which way I went. I'm going to go and meet her when the snow's gone."
+        ],
+        "vivian": [
+          "@vivian I've carved a name on my bunk. It's the real one. You can call me that, if you like. Nobody up here's going to check."
+        ],
+        "priya": [
+          "@priya That slope's going to come down in April, and it's going to miss us. I moved the woodpile. I didn't tell you why, so you wouldn't worry."
+        ],
+        "gus": [
+          "@gus I've put a pipe through the wall, so you can knock from the woodshed. Three knocks. Go on, try it. I'll knock back."
+        ],
+        "holt": [
+          "@holt I still wake up at five. Nobody's blown a whistle. I lie there and listen to nobody blowing a whistle."
+        ],
+        "lucille": [
+          "@lucille I strung a wire up that pine. I got Ohio last night, for about a minute. He said, \"Who's this?\" I said, \"Magpie.\""
+        ],
+        "conrad": [
+          "@conrad You cut wood like Dad did. All shoulder. Come here. No, watch my feet. Like that."
+        ],
+        "june": [
+          "@june I went all the way to the creek by myself today. I didn't count or anything. I only thought about running home twice."
+        ],
+        "emil": [
+          "@emil I said grace this morning. Out loud. I didn't notice I was doing it until you all said amen."
+        ],
+        "sam": [
+          "@you Sam got as far as the first week of January. He did the news every night, right up to the end. We still put a light on."
+        ],
+        "agnes": [
+          "@agnes I count the tablets on Sundays. They're all there, dear. You can check. I'd like it if you checked."
+        ],
+        "joss": [
+          "@joss I told that story about the bear again. I changed the ending. You were in it this time."
+        ],
+        "tove": [
+          "@tove Your ax was blunt, so I fixed it. Your sled was crooked, so I fixed that, too. Don't thank me. It's embarrassing."
+        ]
+      },
+      "ends": [
+        {
+          "id": "what_you_ate",
+          "if": {
+            "flag": "ate"
+          },
+          "title": "The quiet cabin",
+          "stage": "cabin",
+          "noAfter": true,
+          "see": "The cabin in spring. The door is open and the sun is on the step. Nobody comes out.",
+          "text": [
+            "@w_ranger Hello? I'm the ranger. This is my cabin. You're thinner than I am. How'd you get through the winter?",
+            "@you We had enough.",
+            "@w_ranger We? Is there somebody else here?",
+            "@you No. I don't know why I said that."
+          ]
+        },
+        {
+          "id": "forest_chair",
+          "if": {
+            "flag": "w_gone"
+          },
+          "title": "The empty chair",
+          "stage": "cabin",
+          "see": "Morning in the cabin. A table laid for one more than there are. Through the window, the lake has cracked down the middle.",
+          "text": [
+            "@random You can go and tell them. The ice has cracked. They wanted to know.",
+            "@random You're the one who should tell them.",
+            "@random All right. Give me a minute. I'll go out there and tell them."
+          ],
+          "why": {
+            "text": "You gave the others your share.",
+            "came": "They lived to see the ice break up."
+          }
+        },
+        {
+          "id": "forest_door",
+          "if": {
+            "flag": "w_door"
+          },
+          "title": "The open door",
+          "stage": "cabin",
+          "see": "The cabin at first light, the door wide open, the stove still warm. A line of footprints leads out over the frozen lake.",
+          "text": [
+            "@you I nailed a bell to the door after that night. It still rings sometimes.",
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random It's the wind.",
+                "@you I know it's the wind. I still get up."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you It's the wind. I know it's the wind. I still get up."
+              ]
+            }
+          ],
+          "why": {
+            "text": "You put a lamp in the window.",
+            "came": "One of yours went out to meet whoever saw it."
+          }
+        },
+        {
+          "id": "forest_alone",
+          "if": {
+            "maxCompanions": 0,
+            "noFlag": "w_found",
+            "flagMax": {
+              "n": 0,
+              "of": [
+                "w_guests"
+              ]
+            }
+          },
+          "title": "One set of tracks",
+          "stage": "cabin",
+          "noAfter": true,
+          "see": "Spring. One figure on the cabin step, a tin cup in their hands, and a second cup set out beside them.",
+          "text": [
+            "@you The creek's running. You should hear it.",
+            "@you I talk to you every morning, you know. All of you. I set out a cup.",
+            "@you It's going to be a nice day. I thought somebody should say it."
+          ]
+        },
+        {
+          "id": "forest_lights",
+          "if": {
+            "flag": "w_dark"
+          },
+          "title": "The light across the lake",
+          "stage": "cabin",
+          "see": "Night. Across the lake there is another cabin with a lit window, and the same number of people standing in it, looking back.",
+          "text": [
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random There's a cabin across the lake.",
+                "@you There isn't. I walked all the way around it in the fall.",
+                "@other|random There's a light on. There are people in the window.",
+                "@you How many?",
+                "@other|random As many as us.",
+                "@you Wave.",
+                "@other|random They're waving, too."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you There's a cabin across the lake. There wasn't one. I walked all the way around it.",
+                "@you There's a light on. There's somebody in the window.",
+                "@you I waved. So did they."
+              ]
+            }
+          ],
+          "why": {
+            "text": "You put out every light, and never found out who they were.",
+            "came": "They're still out there. They haven't come any closer."
+          }
+        },
+        {
+          "id": "forest_winter",
+          "if": {
+            "flag": "w_lost"
+          },
+          "title": "The long winter",
+          "stage": "cabin",
+          "see": "The cabin roof drips in the sun. On the doorframe, a row of notches for the days. Below it, a name cut deep.",
+          "text": [
+            "@you That's the last of the snow off the roof. We're through it. That's the winter.",
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random I keep putting out too many plates.",
+                "@you So do I. Leave it there."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you I keep putting out too many plates."
+              ]
+            }
+          ],
+          "why": {
+            "text": "You went into the woods for the winter.",
+            "came": "Most of you came out of it."
+          }
+        },
+        {
+          "id": "forest_spring",
+          "if": {},
+          "title": "Spring",
+          "stage": "cabin",
+          "see": "The same clearing, green. Smoke from the chimney, washing on a line, more people than arrived. Far off, the lake is blue.",
+          "text": [
+            "@you Listen. That's the creek. The ice has gone out of the creek.",
+            {
+              "if": {
+                "flag": "w_found"
+              },
+              "text": [
+                "@w_voice Somebody's coming up the trail! There's a whole family of them!",
+                "@you Are they cold?",
+                "@w_voice They say they're hot! They say it's a long walk!"
+              ]
+            },
+            {
+              "if": {
+                "noFlag": "w_found"
+              },
+              "text": [
+                {
+                  "if": {
+                    "minCompanions": 1
+                  },
+                  "text": [
+                    "@other|random Somebody's coming up the trail.",
+                    "@you Put some more water in the soup."
+                  ]
+                },
+                {
+                  "if": {
+                    "maxCompanions": 0
+                  },
+                  "text": [
+                    "@you There's somebody coming up the trail. They're waving. I'd better put some water in the soup."
+                  ]
+                }
+              ]
+            },
+            "@you Leave the door open. It's warm enough."
+          ],
+          "why": {
+            "text": "You went into the woods for the winter.",
+            "came": "You were still there in the spring."
+          }
+        }
+      ]
+    },
+    {
+      "id": "city",
+      "label": "Drive to Carrow",
+      "hint": "A whole city, and hardly anybody in it. It'll take people who stick together.",
+      "hear": [
+        [
+          "@c_voice This is Carrow. If there's anybody on this channel, we've got a building, and we've got a boiler. We could use some company."
+        ],
+        [
+          "@you There's a bus ticket in the door pocket. Carrow, one way. Somebody's written on the back. \"It's empty now. It's safe. Come home.\""
+        ]
+      ],
+      "tip": [
+        "@you Those people we helped. They had friends in Carrow. They said the whole city's empty, and whoever's left has heat."
+      ],
+      "go": [
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@you Carrow. We pick a building, we lock the door, and we live in it."
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 0
+          },
+          "text": [
+            "@you Carrow. I pick a building, I lock the door, and I live in it."
+          ]
+        }
+      ],
+      "goal": {
+        "name": "Carrow",
+        "desc": "An empty city.",
+        "hint": "The city."
+      },
+      "lastLeg": [
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@other|random I can see it. I can see the towers. There isn't one light on.",
+            "@you There's one. Down there. Look."
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 0
+          },
+          "text": [
+            "@you There's the city. There isn't one light on. No, there's one. Down there."
+          ]
+        }
+      ],
+      "start": "c_house",
+      "low": [
+        [
+          "@own I've moved down to the second floor. It's quieter there."
+        ],
+        [
+          "@own I'll do my share, and I'll say good morning. That's all you get."
+        ],
+        [
+          "@own I voted against you. I thought you should hear it from me."
+        ],
+        [
+          "@own I got you as far as this city. Or you got me. Let's leave it there."
+        ]
+      ],
+      "people": {
+        "walt": [
+          "@walt The Number 12 still runs. I dug it out myself. It only goes round the block, but it goes round it on time."
+        ],
+        "mara": [
+          "@mara There were nine people left on the fourth floor of City General. Nine. I've moved a cot in. Don't wait up for me."
+        ],
+        "dale": [
+          "@dale I don't like it here. Too many windows. But a kid got lost in the subway on Monday, and somebody had to go and get him."
+        ],
+        "irene": [
+          "@irene Sixty for supper, and one of them's a vegetarian. In this weather! I made him a potato. He cried."
+        ],
+        "toby": [
+          "@toby I've put her name on all the bus stops. Every one. It says which building, and which floor, and to knock three times."
+        ],
+        "vivian": [
+          "@vivian They've made me mayor. I told them I'd never been mayor of anything. It's the first true thing I've ever put on a form."
+        ],
+        "priya": [
+          "@priya I've got a rope team. We clear the roofs before they come down. I blew the whistle yesterday. One long note. She was under a porch."
+        ],
+        "gus": [
+          "@gus Nine floors of radiators, and every one of them knocks. I lie there and I know exactly who's cold."
+        ],
+        "holt": [
+          "@holt I'm on the door until ten. Then the lady downstairs tells me that's enough for tonight. I didn't ask her to. She just says it."
+        ],
+        "lucille": [
+          "@lucille I run a truck to the farms and back. Tuesdays and Fridays. There's a girl on the roof with a radio who says, \"Come in, Magpie.\""
+        ],
+        "conrad": [
+          "@conrad We had an argument on the stairs, and forty people listened to it. Then somebody brought us soup. I think we live here now."
+        ],
+        "june": [
+          "@june I do the map. Which streets are clear, and which ones aren't. I color them in. There's more green than there was last week."
+        ],
+        "emil": [
+          "@emil They come up to the roof on Sundays. I don't say very much. We mostly look at who's got a light on."
+        ],
+        "sam": [
+          "@sam This is Carrow. It's six o'clock. City General had a machine, and somebody here could run it. So I'm afraid you're stuck with me. Put a light on for somebody."
+        ],
+        "agnes": [
+          "@agnes I've opened the pharmacy on Fourth Street. I put the light on over the door at eight. People come in just to stand there."
+        ],
+        "joss": [
+          "@joss I found the guy. The one I know in Carrow? I made him up, and then I met him. He's really nice."
+        ],
+        "tove": [
+          "@tove Every elevator in this city is stuck, and I'm going to swear at every single one until it moves."
+        ]
+      },
+      "ends": [
+        {
+          "id": "what_you_ate",
+          "if": {
+            "flag": "ate"
+          },
+          "title": "The quiet floor",
+          "stage": "town_street",
+          "noAfter": true,
+          "see": "A lit building in a dark city. On the top floor, one window is dark, with somebody standing in it.",
+          "text": [
+            "@c_keys You never come down to supper.",
+            "@you I'm not hungry.",
+            "@c_keys You've been here a month. I've never seen you eat.",
+            "@you I ate before I got here."
+          ]
+        },
+        {
+          "id": "city_apart",
+          "if": {
+            "flag": "c_split"
+          },
+          "title": "Every floor for itself",
+          "stage": "town_street",
+          "noAfter": true,
+          "see": "The same building in the dark. A light on one floor, another two floors up, and the stairs between them piled with furniture.",
+          "text": [
+            "@you That's the second floor banging on the pipes again. They're cold.",
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random We've got wood.",
+                "@you So have they. They just won't say where.",
+                "@other|random We could go down there. We could just knock."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you I've got wood. I could go down there. I could just knock."
+              ]
+            }
+          ],
+          "why": {
+            "text": "You went to live in Carrow.",
+            "came": "There were enough people to fill a building, and they each took a floor."
+          }
+        },
+        {
+          "id": "city_tower",
+          "if": {
+            "flag": "c_tower"
+          },
+          "title": "The lit window",
+          "stage": "town_street",
+          "see": "Night over the dead city. Your building has its lights on. So does one window at the top of the tower, and a small figure in it is waving.",
+          "text": [
+            "@you There's no power up there. There's nobody up there. I've been told that, over and over.",
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random They're waving again.",
+                "@you Don't wave back.",
+                "@other|random I've been waving back since March."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you They're waving again. Every night, at a quarter past one.",
+                "@you I've started waving back. It seemed rude."
+              ]
+            }
+          ],
+          "why": {
+            "text": "Somebody waved at you from the tower.",
+            "came": "You never found out who it was."
+          }
+        },
+        {
+          "id": "city_alone",
+          "if": {
+            "maxCompanions": 0,
+            "flagMax": {
+              "n": 0,
+              "of": [
+                "c_trust",
+                "c_many"
+              ]
+            }
+          },
+          "title": "Eighty thousand beds",
+          "stage": "town_street",
+          "noAfter": true,
+          "see": "One lit window in a dark city, seen from very high up.",
+          "text": [
+            "@you I slept in a different house every night this week. I leave a note each time. I say thank you.",
+            "@you If anybody finds one, I'm at the bank. Knock three times."
+          ]
+        },
+        {
+          "id": "city_lights",
+          "if": {},
+          "title": "Lights in the windows",
+          "stage": "town_street",
+          "see": "The same building in the first soft rain of spring. Every window is lit. Across the street, a light comes on in the next building.",
+          "text": [
+            "@c_voice There's another one! Across the street, fourth floor! Somebody's put a light on!",
+            "@you Is it ours?",
+            "@c_voice No! I've never seen them before!",
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random What do we do?",
+                "@you Go over there with some soup, and find out if they can cook."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you Then I'll go over there with some soup."
+              ]
+            }
+          ],
+          "why": {
+            "text": "You went to live in Carrow.",
+            "came": "The lights started coming on across the street."
+          }
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "label": "Drive to the train at Ellis Yard",
+      "hint": "It goes over the mountains, away from all of this. Anybody can help get it moving.",
+      "hear": [
+        [
+          "@t_engineer This is engine eleven twenty-six, at Ellis Yard. I'm going over the pass as soon as I can get her warm. If you want to ride, you'd better come and help."
+        ],
+        [
+          "@you Did you hear that? That was a train whistle. Who's still running a train?"
+        ]
+      ],
+      "tip": [
+        "@you Those people we helped. They said there's a train at Ellis Yard, and it's going over the mountains. It hasn't left yet."
+      ],
+      "go": [
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@you The train. If it's still there when we get there, we're getting on it."
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 0
+          },
+          "text": [
+            "@you The train. If it's still there when I get there, I'm getting on it."
+          ]
+        }
+      ],
+      "goal": {
+        "name": "Ellis Yard",
+        "desc": "A rail yard, and a train with its engine running.",
+        "hint": "The train."
+      },
+      "lastLeg": [
+        {
+          "if": {
+            "minCompanions": 1
+          },
+          "text": [
+            "@other|random Is that smoke?",
+            "@you That's a train. That's really a train. Hold on."
+          ]
+        },
+        {
+          "if": {
+            "maxCompanions": 0
+          },
+          "text": [
+            "@you That's smoke. That's a train. That's really a train."
+          ]
+        }
+      ],
+      "start": "t_yard",
+      "low": [
+        [
+          "@own I'm getting off here. No, you stay on. That's the point."
+        ],
+        [
+          "@own We made it. That doesn't make us friends."
+        ],
+        [
+          "@own I'll take the other car, thanks."
+        ],
+        [
+          "@own Don't wait for me on the platform."
+        ]
+      ],
+      "people": {
+        "walt": [
+          "@walt She let me drive for an hour. Straight ahead, no turns, nobody on the road. When we got in, I walked back and made sure everybody got off."
+        ],
+        "mara": [
+          "@mara There's a hospital here with the lights on, and they asked if anybody was a nurse. I had my hand up before they'd finished."
+        ],
+        "dale": [
+          "@dale There's grass. I put my hand on it. I'm going back over with the first search party, but I wanted to put my hand on it first."
+        ],
+        "irene": [
+          "@irene They've got a diner at the station. The coffee's a disgrace. I've told them I start on Monday."
+        ],
+        "toby": [
+          "@toby They've got a phone! I called my aunt's number, and it rang! Nobody picked up, but it rang! I'm going to try it again in an hour."
+        ],
+        "vivian": [
+          "@vivian The man at the desk asked me for my name, and I told him. Just like that. Then I had to sit down."
+        ],
+        "priya": [
+          "@priya I can see the whole range from here. I've marked every slope we came under. Somebody's going to want to go back for people. They'll need a map."
+        ],
+        "gus": [
+          "@gus I sat behind that engine for nine hours. Do you know, it never missed once? I told it so. I think it knew."
+        ],
+        "holt": [
+          "@holt There were soldiers on the platform. I got down anyway. One of them gave me a cup of tea, and asked me who I was with. I pointed at you."
+        ],
+        "lucille": [
+          "@lucille I slept. I slept from the tunnel to the end of the line. Somebody put a coat over me. Was that you?"
+        ],
+        "conrad": [
+          "@conrad It's the same train Dad took us on. You don't remember. You were sick on my shoes. Come on. I'll buy you breakfast."
+        ],
+        "june": [
+          "@june The conductor let me hang out of the door with the flag! In the sun! I wasn't scared at all! I was a bit scared."
+        ],
+        "emil": [
+          "@emil A little girl asked if I was a real priest. I said, \"I think so.\" She said, \"Good,\" and gave me half her cake."
+        ],
+        "sam": [
+          "@sam Good morning, Summerfield. It's fifty-one degrees. I'm on a machine, in a bed by a window, and I can't believe I get to say this. It's sunny."
+        ],
+        "agnes": [
+          "@agnes I've turned the medicine in, dear. Every last bottle. The young man wrote me a receipt. I've never had a receipt before."
+        ],
+        "joss": [
+          "@joss Nobody's going to believe this one. A train, and a mountain, and people asleep on the track. And for once I don't have to add anything."
+        ],
+        "tove": [
+          "@tove Dry land, as far as I can see. I hate it. There's nothing to pull anybody out of. Give me a day. I'll get used to it."
+        ]
+      },
+      "ends": [
+        {
+          "id": "what_you_ate",
+          "if": {
+            "flag": "ate"
+          },
+          "title": "The quiet seat",
+          "stage": "back_room",
+          "noAfter": true,
+          "see": "A sunny train car full of people passing food around. One person by the window has a full plate, and does not touch it.",
+          "text": [
+            "@t_rider You haven't touched your sandwich.",
+            "@you No.",
+            "@t_rider You must be starving, after all that.",
+            "@you I was."
+          ]
+        },
+        {
+          "id": "train_pin",
+          "if": {
+            "flag": "t_pin"
+          },
+          "title": "The last car",
+          "stage": "roadside",
+          "see": "From the open end of the last car: the train's red lights getting smaller up the pass, then the tunnel, then nothing. You sit down on the step.",
+          "text": [
+            "@you There they go. They've got it. They're over.",
+            "@you Listen to that. She's blowing the whistle. That's for me.",
+            "@you It's not so bad here. It's got a roof."
+          ],
+          "why": {
+            "text": "You pulled the pin yourself.",
+            "came": "The train got over the pass without you."
+          }
+        },
+        {
+          "id": "train_cut",
+          "if": {
+            "flag": "t_cut"
+          },
+          "title": "The lighter train",
+          "stage": "back_room",
+          "see": "Sunlight through a train window. The seats by the back door are all empty. Somebody has put a coat over the glass.",
+          "text": [
+            "@t_engineer There's the sun! There it is! I told you! I told you I'd get you over!",
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random Nobody's cheering.",
+                "@you No.",
+                "@other|random We made it, though.",
+                "@you Yes. We made it."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you Nobody's cheering."
+              ]
+            }
+          ],
+          "why": {
+            "text": "You unhooked the last car.",
+            "came": "The train got over the pass. Not everybody was on it."
+          }
+        },
+        {
+          "id": "train_loop",
+          "if": {
+            "flag": "t_ran"
+          },
+          "title": "Stillwell",
+          "stage": "back_room",
+          "noAfter": true,
+          "see": "Through the train window, a snowed-in platform slides past with a sign: Stillwell. The same bench, the same lamp, the same suitcase as before.",
+          "text": [
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random What did that sign say?",
+                "@you Stillwell.",
+                "@other|random That's what the last one said."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you That sign said Stillwell. So did the last one."
+              ]
+            },
+            "@t_engineer It's only another hour! Go back to your seats! It's only another hour!",
+            "@you There were people on the track back there. I told her not to stop.",
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random Look at the platform. Isn't that them?"
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you That's them. On the platform. That's them."
+              ]
+            }
+          ],
+          "why": {
+            "text": "You told the engineer not to stop.",
+            "came": "You're still on the train."
+          }
+        },
+        {
+          "id": "train_through",
+          "if": {},
+          "title": "The other side",
+          "stage": "back_room",
+          "see": "The train comes out of the tunnel into hard, bright sun. Everybody puts a hand over their eyes. Below the snow line, there is green.",
+          "text": [
+            "@t_rider What's that? What's that light?",
+            "@you It's the sun.",
+            "@t_rider Are you sure?",
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random It's warm. Put your hand on the glass. It's warm!"
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you Put your hand on the glass. It's warm."
+              ]
+            },
+            {
+              "if": {
+                "flag": "t_led"
+              },
+              "text": [
+                "@t_sleeper I don't know how I got here. Does anybody know how I got here?",
+                "@you I do. Sit down. I'll tell you."
+              ]
+            }
+          ],
+          "why": {
+            "text": "You got on the train at Ellis Yard.",
+            "came": "It came out on the other side."
+          }
+        }
+      ]
+    }
+  ],
+  "fail": {
+    "starved": {
+      "line": "Too weak to go on, day {day}. Never got up again.",
+      "there": false,
+      "text": [
+        "@you I'll have mine later. I said that yesterday.",
+        "@you I can't lift my arm. Look at the frost. Look at that.",
+        "@you Somebody's opened the door. It's warm out there. Isn't that funny? It's so warm."
+      ]
+    },
+    "out_of_gas": {
+      "line": "Ran out of gas on day {day}. Went on by foot.",
+      "there": false,
+      "text": [
+        "@you That's it. That's the end of the gas.",
+        "@you There were people walking past the car. They weren't in a hurry. So I got out and walked with them.",
+        "@you I asked where we were going. Nobody knew. Nobody minded."
+      ]
+    },
+    "raided": {
+      "text": [
+        "@raider Turn their engine off. No sense wasting it.",
+        "@raider Right. Who's hungry?"
+      ]
+    },
+    "killed": {
+      "text": [
+        "@you I'm only sitting down for a minute. It's stopped hurting. That's bad, isn't it?",
+        "@you I don't mind. It's quiet here. You can't hear the sea at all."
+      ]
+    },
+    "abandoned": {
+      "there": false,
+      "text": [
+        "@you Who's started the car? Wait. Wait! Unlock the door!",
+        "@you They left me a blanket. And one can. That's more than I'd have done.",
+        "@you There's somebody on the road. There's a lot of people on the road. Hey! Hey, where's everybody going?"
+      ]
+    }
+  }
+}

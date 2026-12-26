@@ -4471,7 +4471,7 @@
         },
         "text": [
          "@other|actor It's forty-one letters. What are we going to do with forty-one letters?",
-         "@you Hand them to somebody at the harbor.",
+         "@you We'll hand them to somebody when we get there.",
          "@other|actor Then I'll hold them. Give me the bag."
         ]
        },
@@ -4480,7 +4480,7 @@
          "maxCompanions": 0
         },
         "text": [
-         "@you Forty-one letters. I'll hand them to somebody at the harbor."
+         "@you Forty-one letters. I'll hand them to somebody when I get there."
         ]
        }
       ],
@@ -8240,8 +8240,8 @@
     "outcomes": [
      {
       "text": [
-       "@you Ask me at the ferry.",
-       "@actor Right. Sure. At the ferry."
+       "@you Ask me when we get there.",
+       "@actor Right. Sure. When we get there."
       ],
       "see": "One of them looks at the fire for a long time.",
       "fx": [
@@ -8256,7 +8256,7 @@
      },
      {
       "text": [
-       "@you Ask me at the ferry.",
+       "@you Ask me when we get there.",
        "@actor You'd better be there, then."
       ],
       "see": "A short laugh in the dark.",
@@ -10157,12 +10157,12 @@
    },
    {
     "id": "wait",
-    "label": "Tell them to hold on until the coast",
+    "label": "Tell them to hold on until you get there",
     "hint": "It may turn into a fever.",
     "outcomes": [
      {
       "text": [
-       "@you There'll be a dentist at the ferry.",
+       "@you There'll be a dentist where we're going.",
        "@actor Say that again. With a straight face."
       ],
       "see": "Someone walks up and down beside the car until it gets light.",
@@ -10182,7 +10182,7 @@
      },
      {
       "text": [
-       "@you There'll be a dentist at the ferry.",
+       "@you There'll be a dentist where we're going.",
        "@actor It's in my ear now. It's hot. Feel how hot that is."
       ],
       "see": "By morning the eye on that side has closed.",
@@ -12162,7 +12162,28 @@
      {
       "text": [
        "@lucille Wait. Whoa, wait, which way are you going?",
-       "@you To the coast.",
+       {
+        "if": {
+         "dest": [
+          "port"
+         ]
+        },
+        "text": [
+         "@you To the coast."
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "forest",
+          "city",
+          "train"
+         ]
+        },
+        "text": [
+         "@you Away from the coast."
+        ]
+       },
        "@lucille Huh. That's where they were all going. They didn't take their cars, though."
       ],
       "see": "She stands in the road with the flashlight pointed at the ground. All eleven cars face the same way as yours.",

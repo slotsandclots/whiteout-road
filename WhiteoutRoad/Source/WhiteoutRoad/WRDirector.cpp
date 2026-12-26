@@ -289,7 +289,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	if (bEnding) { RecordRun(); }
 	bEndingLayout = bEnding;
-	const bool bFail = bEnding && S.Stage != TEXT("coast") && !ShowsEnding();
+	const bool bFail = bEnding && S.Stage != TEXT("coast") && !ShowsEnding() && !Game->GetData()->Unlocks[TEXT("inland")].Includes(S.Result);
 
 	int32 Shot = (ShotFlip++ % 2) ? 3 : 0;
 	if (Stage != CurStage) { Shot = 0; ShotFlip = 1; }

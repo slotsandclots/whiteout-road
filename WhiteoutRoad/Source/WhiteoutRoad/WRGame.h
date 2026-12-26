@@ -15,6 +15,8 @@ struct FWRData
 	FWRJ Parts;
 	/** The eight pages of 1911 and the rules of the old road (names1911.json). */
 	FWRJ Names1911;
+	/** The places a run can end that are not the port (places.json). */
+	FWRJ Places;
 	/** Every opening_<id>.json that is present, by id. */
 	TMap<FString, FWRJ> Openings;
 	/** Who is in each opening: its "crew" laid over companions.json, or the companions as they are. */
@@ -321,6 +323,12 @@ private:
 	bool bCounted = false;
 	/** The event that follows the one being played. */
 	FString NextEvent;
+	/** Where the car is going, empty for the port. The other places in the order this run hears of them, with which of its lines; the last day one was heard of. */
+	FString Dest;
+	TArray<TPair<FString, int32>> Ways;
+	int32 WayDay = 0;
+	/** The road has split; somebody you helped told you of one more place; somebody has given you their food. */
+	bool bForked = false, bShared = false, bFed = false;
 
 	// ----- hold, and the strange finds (WRGameHold.cpp)
 	/** What is left of a find, and which finds have turned up in this run. Offer: one there is no room for, until you choose. */
@@ -535,7 +543,18 @@ private:
 	TArray<FString> Starving();
 	void Rations(const TArray<FString>& Error);
 	int32 LegCost(const FWRJ& N) const;
+	/** The harbor's clock runs, and you are on the way there. */
 	bool ClockOn() const;
+	// ----- places to end up (places.json), in WRGameHold.cpp
+	void DrawWays();
+	const FWRJ& Way(const FString& Id) const { return D->Places[TEXT("places")].FindId(Id); }
+	TArray<FString> WaysKnown() const;
+	TArray<FString> HearOf();
+	void Fork(const TArray<FString>& Paras);
+	void TurnInland(const FWRJ& W);
+	void EndPlace();
+	/** The words of a run that ends before it gets anywhere; away from the sea some are others. */
+	FWRJ FailJ(const FString& Id) const;
 	bool UnknownOn() const;
 	int32 LegHours(const FWRJ& N) const;
 	int32 NeedHours() const;
