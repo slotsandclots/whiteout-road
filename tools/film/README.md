@@ -9,4 +9,6 @@ Needs Blender's Python (`pip install bpy numpy scipy scikit-image pillow`), ffmp
 3. `FILM_PEOPLE=people python3 film.py scene.jsonl f1 size=854x358 spp=10`. `step=24` gives one picture a second, `shots=2` one shot. About 8 frames a minute on four cores: the still parts of each shot are taken once.
 4. `python3 grade.py cut.json film.mp4` puts parts together, with colour, grain, subtitles and sound. The top of the file explains `cut.json`.
 
-`pose.py` is the game's `PoseMove` in Python. If that changes, change it here too.
+`cloth.py` hangs the skirts of long coats as cloth (`LOOSE` in `film.py` says whose). It needs the pictures before, so it plays up to a second of them first.
+
+`pose.py` is the game's `PoseMove`, `PoseFeet` and `ClearArms` in Python. If that changes, change it here too.

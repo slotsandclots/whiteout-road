@@ -7,12 +7,13 @@ import sys, os, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, bpy
 from mathutils import Vector, Matrix
-import pose as PO, feet as FEET, boots as BOOTS
+import pose as PO, feet as FEET, boots as BOOTS, cloth as CLOTH
 OPT = dict(a.split('=') for a in sys.argv[3:]); SRC, OUT = sys.argv[1], os.path.abspath(sys.argv[2]); os.makedirs(OUT, exist_ok=True)
 PEOPLE = os.environ.get('FILM_PEOPLE', os.path.expanduser('~/film/people')); TREES = os.environ.get('FILM_TREES', '/mnt/project-files/vehicles/snow_trees/import')
 W, H = (int(v) for v in OPT.get('size', '960x402').split('x')); SPP = int(OPT.get('spp', 24)); STEP = int(OPT.get('step', 1)); Y0 = 120000.
 FRAMES = [json.loads(l) for l in open(SRC) if l[:1] == '{']; SHOTS = [int(v) for v in OPT['shots'].split(',')] if 'shots' in OPT else sorted({f['shot'] for f in FRAMES if f['shot'] >= 0})
 FAR = {'hall1': 'walt', 'north1': 'dale', 'hall3': 'player', 'woman': 'mara'}          # strangers a long way off: only their outline shows
+LOOSE = ('player', 'mara')          # whose coat hangs as cloth below the belt (cloth.py)
 MV = PO.Moves(own=PO.plain()); rng = np.random.default_rng(4)
 bpy.ops.wm.read_factory_settings(use_empty=True); SC = bpy.context.scene
 
@@ -35,13 +36,39 @@ def mesh(name, V, F, m, smooth=True):
 
 
 # ---------- people
+def calm(o, P, rounds=14):
+    """the folds of the trousers came out of the draping with crests like a saw: rubs them down without making the leg thinner"""
+    e = np.array([x.vertices[:] for x in o.data.edges]); n = np.bincount(e.ravel(), minlength=len(P)).clip(1)[:, None]; Q = P.astype(np.float64)
+    for r in range(rounds * 2): S = np.stack([np.bincount(e.ravel(), Q[e[:, ::-1].ravel(), a], len(P)) for a in range(3)], 1); Q = Q + (S / n - Q) * (.6 if r % 2 == 0 else -.61)
+    return Q.astype(np.float32)
+
+
+def tuck(o, P, coat):
+    """pockets that were sewn on a little too wide stuck out past the front edge of an open coat like horns: their ends go back to the edge"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    e = np.array([x.vertices[:] for x in o.data.edges]); n, g = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(P),) * 2)); P = P.copy(); front = coat[(coat[:, 1] < -.05) & (np.abs(coat[:, 0]) < .25)]; z = np.arange(.6, 1.15, .02)
+    for sg in (1, -1):
+        edge = np.array([np.min(front[(np.abs(front[:, 2] - h) < .015) & (front[:, 0] * sg > -.02), 0] * sg, initial=1.) for h in z])
+        if edge.max() > .9: ok = edge < .9; edge = np.interp(z, z[ok], edge[ok])
+        if np.median(edge) < .02: return P          # a closed coat
+        lim = np.interp(P[:, 2], z, edge) + .006; x = P[:, 0] * sg; wide = np.zeros(n); np.maximum.at(wide, g, np.where((P[:, 2] > .6) & (P[:, 2] < 1.1) & (P[:, 1] < 0), x - lim, 0)); low = np.full(n, 9.); np.minimum.at(low, g, P[:, 2]); high = np.zeros(n); np.maximum.at(high, g, P[:, 2])
+        m = (wide[g] > .05) & (high[g] < 1.0) & (low[g] > .6) & (x < lim) & (x > -.02); P[m, 0] = lim[m] * sg
+    return P
+
+
+def outer(o, P, coat):
+    """which points of the trim sit on the coat. A shirt or a cord under it does not: told piece by piece, by the distance to the coat"""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; from scipy.spatial import cKDTree
+    e = np.array([x.vertices[:] for x in o.data.edges]); n, g = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(P),) * 2)); d, i = cKDTree(coat).query(P); out = np.linalg.norm(P[:, :2], axis=1) > np.linalg.norm(coat[i][:, :2], axis=1); far = np.bincount(g, (d > .022) & ~(out & (d < .06))) / np.bincount(g); return far[g] < .3
+
+
 class Person:
     def __init__(s, who, bare, shadow=False):
         s.who, s.bare = who, bare; Z = np.load(PEOPLE + '/%s.npz' % who); s.body = PO.Body(Z); s.parts = []; s.Z = {k: Z[k] for k in Z.files}
         with bpy.data.libraries.load(PEOPLE + '/%s.blend' % who) as (a, b): b.objects = [x for x in a.objects if 'LOD0' not in x and not (bare and x.endswith('boots'))]
         for o in b.objects:
-            SC.collection.objects.link(o); k = o.name.split('_', 1)[1].split('.')[0]; n = len(o.data.vertices); P = np.empty(n * 3, np.float32); o.data.vertices.foreach_get('co', P); s.parts.append((o, k, P.reshape(-1, 3), Z['wi_' + k], Z['ww_' + k]))
-            q = o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); q.data.foreach_set('vector', P)
+            SC.collection.objects.link(o); k = o.name.split('_', 1)[1].split('.')[0]; n = len(o.data.vertices); P = np.empty(n * 3, np.float32); o.data.vertices.foreach_get('co', P); P = P.reshape(-1, 3); P = calm(o, P) if k == 'pants' else P; s.parts.append((o, k, P, Z['wi_' + k], Z['ww_' + k]))
+            q = o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); q.data.foreach_set('vector', P.ravel())
             for m in o.data.materials:          # skin, eyes and cloth are painted by place: by the place on the person, not in the world
                 for g in [x for x in m.node_tree.nodes if x.type == 'NEW_GEOMETRY']:
                     a = node(m.node_tree, 'ShaderNodeAttribute'); a.attribute_name = 'rest'; [m.node_tree.links.new(a.outputs['Vector'], l.to_socket) for l in list(g.outputs['Position'].links)]
@@ -54,6 +81,8 @@ class Person:
         for m in {m for p in s.parts for m in p[0].data.materials if who == 'player' and not shadow and m.name.startswith('eyeP')}:          # brown eyes, not the pale ones of the look-dev head
             e = next(n for n in m.node_tree.nodes if n.type == 'VALTORGB').color_ramp.elements; e[1].color = (.030, .013, .006, 1); e[2].color = (.075, .034, .015, 1)
         if who == 'player' and not shadow: s.hair()
+        P = {k: (P, wi, ww) for _, k, P, wi, ww in s.parts}; s.parts = [(o, k, tuck(o, Q, P['jacket'][0]) if k == 'jackettrim' else Q, wi, ww) for o, k, Q, wi, ww in s.parts]; P = {k: (Q, wi, ww) for _, k, Q, wi, ww in s.parts}; s.skirt = None; s.then = None
+        if who in LOOSE and not shadow: s.skirt = CLOTH.Skirt(Z['bones'], Z['B'], {k: (*P[k], outer(next(p[0] for p in s.parts if p[1] == k), P[k][0], P['jacket'][0])) for k in ('jacket', 'jackettrim')}, P['pants'][0])
 
     def hair(s):
         """short dark hair: the hair of the game's player is a groom of Epic's that is not here"""
@@ -82,12 +111,23 @@ class Person:
         M = b.matrices(*b.feet(*R, c))
         x, y = np.array(c['x'], float), np.array(c['y'], float); A = np.eye(3); fw = np.array((x[0], -x[1], x[2])); lf = -np.array((y[0], -y[1], y[2])); up = np.array((0, 0, np.linalg.norm(x))); A = np.stack([lf, -fw, up], 1); return np.concatenate([np.einsum('ij,bjk->bik', A, M[:, :, :3]), np.einsum('ij,bj->bi', A, M[:, :, 3])[..., None] + bl(c['o'])[None, :, None]], 2).astype(np.float32)
 
+    def hang(s, c, t, M):
+        """the skirt of the coat up to this picture: it has a past, so the pictures before are played too"""
+        if s.then is None or not 0 <= t - s.then < .05:
+            back = [(f['t'], k) for f in FRAMES if t - 1 < f['t'] < t - .001 and (s.then is None or f['t'] > s.then or t < s.then) for k in f['c'] if k['k'] == 'person' and k['who'] == s.who and any(k['o'])]
+            if s.then is not None and (t < s.then or t - s.then > 1): s.skirt.X = None
+            for u, k in back: s.skirt.low = k['o'][2] / 100; s.skirt.step(s.act(k, u), u - s.then if s.then is not None else 0); s.then = u
+        s.skirt.low = c['o'][2] / 100
+        if s.skirt.X is None or t != s.then: s.skirt.step(M, t - s.then if s.then is not None else 0)
+        s.then = t
+
     def show(s, c, t, lid=0., jaw=0., look=(0., 0.)):
         M = s.act(c, t); lo, hi = [], []
+        if s.skirt: s.hang(c, t, M)
         def put(o, Q): o.data.vertices.foreach_set('co', Q.ravel()); o.data.update(); lo.append(Q.min(0)); hi.append(Q.max(0))
         for o, k, P, wi, ww in s.parts:
             if k == 'face' and (lid or jaw or look != (0, 0)): P = s.face(P, lid, jaw, look)
-            T = np.einsum('vk,vkij->vij', ww, M[wi]); put(o, np.einsum('vij,vj->vi', T[:, :, :3], P) + T[:, :, 3])
+            T = np.einsum('vk,vkij->vij', ww, M[wi]); Q = np.einsum('vij,vj->vi', T[:, :, :3], P) + T[:, :, 3]; put(o, s.skirt.wear(k, M, Q) if s.skirt and k in s.skirt.parts else Q)
         for o, P, t_, c_, f, b, l in s.feet:
             T = M[f][None] * (1 - t_ - c_)[:, None, None] + M[b][None] * t_[:, None, None] + M[l][None] * c_[:, None, None]; put(o, np.einsum('vij,vj->vi', T[:, :, :3], P) + T[:, :, 3])
         s.lo, s.hi = np.min(lo, 0), np.max(hi, 0)
@@ -111,8 +151,8 @@ def snow_height(x, y):
     h = np.zeros_like(x)
     for (kx, ky, p, a) in ((.31, .17, .4, .05), (-.22, .41, 1.7, .04), (.93, -.55, 2.2, .018), (-1.4, -1.1, .9, .011), (2.3, 1.9, 3.1, .006)): h += a * np.sin(kx * x + ky * y + p)
     return h - .02
-def ground(prints, cam):
-    """a fine sheet where people walk, a coarse one to the horizon. prints: (x, y, angle, depth)"""
+def ground(prints, cam, ways=()):
+    """a fine sheet where people walk, a coarse one to the horizon. prints: (x, y, angle, depth). ways: places where somebody stands or walks in this shot; the scene knows flat ground only, so there the snow is level and nobody hovers over a hollow"""
     m, T, o = nodes('snow'); b = node(T, 'ShaderNodeBsdfPrincipled'); b.inputs['Base Color'].default_value = (.80, .83, .88, 1); b.inputs['Roughness'].default_value = .62; b.inputs['Subsurface Weight'].default_value = .0; b.inputs['Specular IOR Level'].default_value = .25
     g = node(T, 'ShaderNodeNewGeometry'); a = node(T, 'ShaderNodeTexNoise', Scale=7., Detail=8., Roughness=.62); c = node(T, 'ShaderNodeTexNoise', Scale=240., Detail=2.); u = node(T, 'ShaderNodeBump', Strength=.55, Distance=.035); v = node(T, 'ShaderNodeBump', Strength=.35, Distance=.002)
     for n in (a, c): T.links.new(g.outputs['Position'], n.inputs['Vector'])
@@ -123,7 +163,9 @@ def ground(prints, cam):
     e = np.minimum.reduce([X - x0, x1 - X, Y - y0, y1 - Y]); Z -= .0; fire = np.hypot(X - 2.6, Y + .2); Z -= .06 * np.exp(-(fire / .75) ** 2); flat = np.exp(-(fire / 2.6) ** 4); Z = Z * (1 - flat) + (-.012) * flat          # trodden round the fire
     tr = rng.random(X.shape); from scipy.ndimage import gaussian_filter as gf
     Z += (gf(tr, 4) - .5) * .16 * flat + (gf(tr, 1.6) - .5) * .02 * flat
-    Z = np.minimum(Z, .012) if False else Z
+    if len(ways):
+        from scipy.spatial import cKDTree
+        k = np.exp(-(cKDTree(np.unique(np.round(np.array(ways), 1), axis=0)).query(np.stack([X, Y], -1))[0] / 1.1) ** 4) * (1 - flat); Z = Z * (1 - k) + (-.012 + (gf(tr, 5) - .5) * .06) * k
     pr = list(prints)
     for px, py, an, dp in pr:
         i0, i1 = np.searchsorted(xs, (px - .3, px + .3)); j0, j1 = np.searchsorted(ys, (py - .3, py + .3))
@@ -287,7 +329,7 @@ def shot(n):
             p = bl(c['o']); k = (round(p[0], 2), round(p[1], 2))
             if k not in seen: seen.add(k); pr.append((p[0], p[1], math.atan2(-c['y'][1], c['y'][0]) if np.linalg.norm(c['y']) > np.linalg.norm(c['x']) else math.atan2(-c['x'][1], c['x'][0]), .05))
     # who has walked here in this shot leaves prints as well: they are in the snow from its first frame, under the feet that will make them, so only what lies ahead would show. Kept to the ones already passed
-    ground(pr, ca); conifers([c for c in F['c'] if c['k'] == 'cone' and not c.get('em')], ca); things(F); moon, fire, at = lights(F, ca); fl, fo = flames(at) if at is not None else (lambda t: 0, [])
+    ground(pr, ca, [bl(c['o'])[:2] for f in FRAMES if f['shot'] == n for c in f['c'] if c['k'] == 'person' and any(c['o'])]); conifers([c for c in F['c'] if c['k'] == 'cone' and not c.get('em')], ca); things(F); moon, fire, at = lights(F, ca); fl, fo = flames(at) if at is not None else (lambda t: 0, [])
     if at is not None:          # tips of a fire that burns under the picture would only flash up in it
         from bpy_extras.object_utils import world_to_camera_view as w2c
         bpy.context.view_layer.update(); v = w2c(SC, cam, Vector((at[0], at[1], .12)))

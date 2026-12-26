@@ -106,7 +106,7 @@ void FWRNight::WalkIntro()
 	// 3: her face, from the dark she is going to. The fire is behind her and so is the one who calls
 	const float Hers_ = 14.6f;
 	if (W) { MoPlace(*W, Hers_, MoFlat(Path(408, 0)), Yaw(Bed, Stop)); MoGo(*W, Hers_ + 0.02f, { MoFlat(Stop) }, 46.f); MoAct(M, *W, Hers_ + 2.f, TEXT("called_answer"), true, 0.7f); }
-	if (FMoPlayer* P = Put(You, Hers_, At(158, 150), Yaw(Fire, Stop))) { MoGo(*P, Hers_ + 0.7f, { MoFlat(Woods(222, 104)) }, 62.f); }
+	if (FMoPlayer* P = Put(You, Hers_, At(158, 150), Yaw(Fire, Stop))) { MoGo(*P, Hers_ + 0.7f, { MoFlat(Woods(254, 2)), MoFlat(Woods(262, 106)) }, 66.f); } // round the boots, not through them
 	Still(Hers_, Path(668, 118, 152), Path(470, 30, 150), 42.f);
 
 	// 4: what the choice is about, all in one picture: you, her, and how far the dark goes. In it, the others

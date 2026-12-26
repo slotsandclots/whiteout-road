@@ -125,7 +125,22 @@ class Body:
             mid, tip, hinge = solve(a, np.linalg.norm(d0), np.linalg.norm(e0), end, pole, 0); R['thigh' + e] = pair(d0, h0, mid - a, hinge); R['calf' + e] = pair(e0, h0, tip - mid, hinge)
             R['foot' + e] = blend(R['foot' + e], rz(yaw) @ rx(-heel), W); R['ball' + e] = blend(R['ball' + e], rz(yaw) @ rx(-min(0, heel)), W)
         for n, (p, own) in twist.items(): R[n] = R[p] @ own      # what hangs on a leg goes with it
-        return R, hips
+        s.arms(R, hips, turn, K, W); return R, hips
+
+    COAT = (24.5, 20.5, 4.5)          # half as wide and half as deep as the skirt of a winter coat, and how far a hand keeps off, cm
+    def arms(s, R, hips, turn, K, W):
+        """FWRMoveProxy::ClearArms: hands hang beside the coat, not in it. The whole arm goes out from the shoulder"""
+        I = s.i; a, b, keep = (v * K for v in s.COAT)
+        for e in ('_l', '_r'):
+            for _ in range(3):
+                G, P = s.solve(R, hips); h, top, pel = P[I['hand' + e]], P[I['upperarm' + e]], P[I['pelvis']]; along = R['hand' + e] @ unit(s.ref[I['hand' + e]] - s.ref[I['lowerarm' + e]]); worst, way = 0, None
+                for far in (-6, 4, 13):
+                    q = R['pelvis'].T @ (h + along * far * K - pel); z = q[2] / K; hem = min(1, max(0, (18 - z) / 14)); u = np.array((q[0], q[1], 0)); r = math.hypot(q[0] / (a + keep), q[1] / (b + keep))
+                    if r < 1e-3 or r >= 1.03: continue
+                    n = unit(np.array((q[0] / (a + keep) ** 2, q[1] / (b + keep) ** 2, 0))); d = max(0, 1.03 - r) * np.linalg.norm(u) / r * hem
+                    if d > worst: worst, way = d, R['pelvis'] @ n
+                if worst < .05: break
+                arm = h - top; turn('upperarm' + e, rot(unit(np.cross(arm, way)), math.degrees(worst * W / np.linalg.norm(arm))))
 
     def matrices(s, R, hips):
         """one 3x4 for every bone: from a point of the person in the A-pose (Blender, metres) to where it is now, seen from the feet"""

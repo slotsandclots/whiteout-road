@@ -686,7 +686,44 @@ void FWRMoveProxy::PoseFeet(FPoseContext& Output) const
 		Aim(Pose, G.H, FQuat::Slerp(Foot, RotZ(G.Yaw) * RotX(-G.Heel) * HR.GetRotation(), W));
 		if (G.Toe.GetInt() != INDEX_NONE) { Aim(Pose, G.Toe, FQuat::Slerp(Toes, RotZ(G.Yaw) * RotX(-FMath::Min(0.f, G.Heel)) * RefOf(Pose, G.Toe).GetRotation(), W)); }
 	}
+	ClearArms(Output, W * State.ArmsOut);
 	Pose.NormalizeRotations();
+}
+
+/** Hands hang beside a winter coat, not in it: where a wrist, a palm or a fingertip would be inside the skirt of the coat, the whole arm goes out from the shoulder. */
+void FWRMoveProxy::ClearArms(FPoseContext& Output, float W) const
+{
+	FCompactPose& Pose = Output.Pose;
+	const FCompactPoseBoneIndex Pelvis = PoseBone(Pose, TEXT("pelvis"));
+	if (W <= 0.01f || Pelvis.GetInt() == INDEX_NONE) { return; }
+	const float K = RefOf(Pose, Pelvis).GetLocation().Z / 95.9f;
+	const double A = 29. * K, B = 25. * K; // half as wide and half as deep as the skirt, and 4.5 cm for the hand, cm
+	const FTransform Hips = SpaceOf(Pose, Pelvis);
+	const FQuat Body = Hips.GetRotation() * RefOf(Pose, Pelvis).GetRotation().Inverse();
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const FName Upper = s == 0 ? TEXT("upperarm_l") : TEXT("upperarm_r");
+		const FCompactPoseBoneIndex U = PoseBone(Pose, Upper), L = PoseBone(Pose, s == 0 ? TEXT("lowerarm_l") : TEXT("lowerarm_r")), H = PoseBone(Pose, s == 0 ? TEXT("hand_l") : TEXT("hand_r"));
+		if (U.GetInt() == INDEX_NONE || L.GetInt() == INDEX_NONE || H.GetInt() == INDEX_NONE) { continue; }
+		const FVector Rest = (RefOf(Pose, H).GetLocation() - RefOf(Pose, L).GetLocation()).GetSafeNormal();
+		for (int32 Try = 0; Try < 3; ++Try)
+		{
+			const FTransform Hand = SpaceOf(Pose, H);
+			const FVector Along = (Hand.GetRotation() * RefOf(Pose, H).GetRotation().Inverse()).RotateVector(Rest);
+			double Worst = 0.; FVector Way = FVector::ZeroVector;
+			for (const double Far : { -6., 4., 13. })
+			{
+				const FVector Q = Body.UnrotateVector(Hand.GetLocation() + Along * (Far * K) - Hips.GetLocation());
+				const double R = FMath::Sqrt(FMath::Square(Q.X / A) + FMath::Square(Q.Y / B)), Low = FMath::Clamp((18. - Q.Z / K) / 14., 0., 1.);
+				if (R < 0.001 || R >= 1.03) { continue; }
+				const double In = (1.03 - R) * FMath::Sqrt(Q.X * Q.X + Q.Y * Q.Y) / R * Low;
+				if (In > Worst) { Worst = In; Way = Body.RotateVector(FVector(Q.X / (A * A), Q.Y / (B * B), 0.).GetSafeNormal()); }
+			}
+			if (Worst < 0.05) { break; }
+			const FVector Arm = Hand.GetLocation() - SpaceOf(Pose, U).GetLocation();
+			Turn(Output, Upper, FVector::CrossProduct(Arm, Way).GetSafeNormal(), (float)FMath::RadiansToDegrees(Worst * W / FMath::Max(10., Arm.Size())));
+		}
+	}
 }
 
 bool FWRMoveProxy::Evaluate(FPoseContext& Output)
