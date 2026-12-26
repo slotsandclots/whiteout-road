@@ -11,6 +11,8 @@ Environment: `PARTY=walt,mara,dale`, `CAMP=back_room|night_car` (nights that nee
 
 Who gets a seat (`h_seat`) instead of a choice takes the page: `ask`, `full`, `leave`, `tell`, `told`, `gone`. `SEATS=walt QUEUE=mara,irene LEFT=dale ACTOR=mara WAS=in:walt PARAS=1 SAY=page.txt python3 mo_shot.py h_seat ask 0 n2 o/x.png 640 3 real minivan`; `CAMP` is the place of the opening (`cabin`, `town_street`, `roadside`; without it the wreck).
 
+`WORN=mara:tired,walt:hurt` in front of any scene: how somebody is (`tired`, `hurt`, `critical`, `sick`; two of them with `+`), which shows in how they walk.
+
 Somebody comes back (`n_left`, `x_found`): `MET=toby` is who, `ODD=1` that the Sleeper has them, `GONE=dale` who leaves the party by the choice.
 
 The dawn (`end_the_ice` and the other endings): `ICE=mara,toby` who is on the ice, `RET=mara` who came back when called, `FLAG=<flag>` a flag of the run, `RISE=0|1` how it is told, and `FOG=260000`, or the Sleeper is lost in the preview's haze.

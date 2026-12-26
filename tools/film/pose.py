@@ -113,6 +113,11 @@ class Body:
             for j in kids[I[n]]: R[s.names[j]] = M @ R[s.names[j]]
         th, tc, tp = (v * W for v in c['tn']); on, into = (v * W for v in c['ln'])
         turn('pelvis', rz(tp)); turn('spine_01', rz(tc * .3 - tp)); turn('spine_01', rx(-on)); turn('spine_01', ry(-into)); turn('spine_03', rz(tc * .7)); turn('neck_01', rz((th - tc) * .4)); turn('head', rz((th - tc) * .6)); turn('neck_01', ry(into * .6))
+        droop, cold = (v * W for v in c.get('dc', (0, 0)))
+        if droop > .01: turn('spine_01', rx(-6 * droop)); turn('spine_03', rx(-7 * droop)); turn('neck_01', rx(-5 * droop)); turn('head', rx(1.5 * droop))
+        if cold > .01:
+            for e, up in (('_l', -7 * cold), ('_r', 7 * cold)): turn('clavicle' + e, ry(up)); turn('upperarm' + e, ry(-up)); turn('lowerarm' + e, rx(16 * cold))
+            turn('neck_01', rx(-5 * cold))
         G, P = s.solve(R, hips); twist = {n: (p, G[I[p]].T @ G[I[n]]) for e in ('_l', '_r') for p in ('thigh' + e, 'calf' + e) for n in s.names if n.startswith(p[:-2] + '_') and n.endswith(e)}; shift = np.array(c['sw'], float) * K * W; down = 0; legs = []
         for f, e in enumerate(('_l', '_r')):
             u, l, h, t = (I[n + e] for n in ('thigh', 'calf', 'foot', 'ball')); d0, e0 = ref[l] - ref[u], ref[h] - ref[l]; yaw, heel = c['fy'][f], c['fh'][f]; ball = ref[t] - ref[h]; side = unit(np.array((ball[1], -ball[0], 0)))

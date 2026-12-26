@@ -66,6 +66,8 @@ struct Boom{};
 FVector USkeletalMeshComponent::GetBoneLocation(const TCHAR*n)const{ FVector q(-23,8,92); if(wcsstr(n,L"_l"))q.X=23; bool arm=wcsstr(n,L"lowerarm"); if(arm)q.Z+=24; if(A){auto&st=static_cast<UWRMoveAnim*>(A)->GetProxyOnGameThread<FWRMoveProxy>().State; if(st.Move.IsValid()&&st.MoveWeight>.02f){bool l=wcsstr(n,L"_l"); if(st.bMirror)l=!l; FVector h=st.Move->At(arm?(l?FWRMove::ElbowL:FWRMove::ElbowR):(l?FWRMove::HandL:FWRMove::HandR),st.MoveTime); if(st.bMirror)h.X=-h.X; q=q+(h-q)*st.MoveWeight;}} return W(FVector(q.Y,-q.X,q.Z)); }
 std::vector<FWRPersonStatus> Pst; std::vector<std::wstring> gAll={L"walt",L"mara",L"dale",L"irene",L"toby",L"vivian"},gParty; bool gCar=true;
 TArray<FString> UWRGame::GetPresentCompanions()const{TArray<FString>o;for(auto&s:gParty)o.Add(FString(s));return o;} TArray<FString> UWRGame::GetAllCompanionIds()const{TArray<FString>o;for(auto&s:gAll)o.Add(FString(s));return o;}
+// WORN=mara:tired,walt:hurt : how somebody is. hurt, critical, sick or tired; two of them with a +
+const FWRPerson* UWRGame::DebugPerson(const FString&Id)const{static std::map<std::wstring,FWRPerson> K;FWRPerson&p=K[Id.s];p=FWRPerson();p.Id=Id;std::string e=getenv("WORN")?getenv("WORN"):"",n(Id.s.begin(),Id.s.end());auto i=(","+e).find(","+n+":");if(i!=std::string::npos){std::string v=e.substr(i+n.size()+1);v=v.substr(0,v.find(','));auto h=[&](const char*w){return v.find(w)!=std::string::npos;};p.bTired=h("tired");p.Health=h("critical")?2:h("hurt")||h("sick")?1:0;if(h("sick"))p.Kind=TEXT("sick");}return &p;}
 TArray<FWRPersonStatus> UWRGame::GetPeopleStatus()const{TArray<FWRPersonStatus>o;for(auto&p:Pst)o.Add(p);return o;}
 TArray<FString> UWRGame::Aboard()const{return Party;}
 #include "scene.inc"

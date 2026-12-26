@@ -36,7 +36,7 @@ enum class EWRHabit : uint8 { Open, Heavy, Small, Exact, Fingers };
 struct FWRSeatNature { EWRHabit Habit = EWRHabit::Open; float Energy = 1.f, TalkHands = 0.7f, Fidget = 0.6f, Window = 0.5f, Lap = 0.2f; bool bBroad = false; };
 
 /** The car on a bad road: centimetres up, degrees nose up, degrees over to the right; Hole: 1 when a wheel has just dropped into one, dying away. */
-struct FWRRide { float Up = 0.f, Pitch = 0.f, Roll = 0.f, Hole = 0.f; };
+struct FWRRide { float Up = 0.f, Pitch = 0.f, Roll = 0.f, Hole = 0.f; /** The tail has come round: the nose points this many degrees to the right of the way it goes. */ float Slip = 0.f; /** What pushes everybody forward and to the right, as a part of their weight. */ float Forward = 0.f, Right = 0.f; };
 
 /** Somebody in the car, as the director sees them. */
 struct FWRSeated
@@ -79,6 +79,8 @@ public:
 	void Tick(float Dt, float Clock, const TArray<FWRSeated>& People, const FWRSpoken& Said, bool bMoving, bool bTense, const FWRCabinDial& Dial);
 	const FWRSeatAct* Act(const FString& Who) const { const FMind* M = Minds.Find(Who); return M ? &M->Act : nullptr; }
 	void Forget() { Minds.Reset(); LastLine = -1; Speaker.Reset(); Before.Reset(); }
+	/** What the car does to everybody in it, on top of the road: pushed forward when it brakes, and out of a bend, as a part of their weight. Before each Tick. */
+	void Feel(float Forward, float Right) { PushForward = Forward; PushRight = Right; }
 	/** The road at that moment. The same for the car, the lamps and everybody in it, who feel it a little later. */
 	static FWRRide RideAt(float Clock);
 
@@ -115,6 +117,8 @@ private:
 		float TiltTo = 0.f, SideTo = 0.f, ForwardTo = 0.f, FoldTo = 0.f;
 		float BlinkIn = 1.f, BlinkAge = 9.f;
 		float NodAge = 9.f, NodDeep = 0.f, NodIn = -1.f;
+		/** The body on its hips, thrown forward and to the right (degrees), and how fast. */
+		float Thrown[2] = { 0.f, 0.f }, ThrownV[2] = { 0.f, 0.f };
 		EHands Hands = EHands::None;
 		bool bLeft = false, bSinks = false;
 		FEase HandUp[2], HandAt[2][3], PalmAt[2][3], Grip[2];
@@ -128,6 +132,7 @@ private:
 	/** Who speaks, and who spoke before: that is who they are talking to. */
 	FString Speaker, Before;
 	bool bSaid = false;
+	float PushForward = 0.f, PushRight = 0.f;
 	/** Since anybody did a small thing, and since anybody held on: never two at once. */
 	float SmallAgo = 9.f, BraceAgo = 9.f;
 

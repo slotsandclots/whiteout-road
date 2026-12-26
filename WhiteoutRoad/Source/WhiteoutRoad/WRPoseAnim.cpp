@@ -642,6 +642,25 @@ void FWRMoveProxy::PoseFeet(FPoseContext& Output) const
 	Turn(Output, TEXT("head"), FVector::ZAxisVector, (State.TurnHead - State.TurnChest) * 0.6f * W);
 	Turn(Output, TEXT("neck_01"), FVector::YAxisVector, State.LeanIn * 0.6f * W); // the eyes stay level
 
+	if (State.Droop > 0.01f)
+	{
+		Turn(Output, TEXT("spine_01"), FVector::XAxisVector, -6.f * State.Droop * W);
+		Turn(Output, TEXT("spine_03"), FVector::XAxisVector, -7.f * State.Droop * W);
+		Turn(Output, TEXT("neck_01"), FVector::XAxisVector, -5.f * State.Droop * W);
+		Turn(Output, TEXT("head"), FVector::XAxisVector, 1.5f * State.Droop * W); // but they look where they go
+	}
+	if (State.Cold > 0.01f)
+	{
+		for (int32 s = 0; s < 2; ++s)
+		{
+			const float Up = (s == 0 ? -7.f : 7.f) * State.Cold * W;
+			Turn(Output, s == 0 ? TEXT("clavicle_l") : TEXT("clavicle_r"), FVector::YAxisVector, Up);
+			Turn(Output, s == 0 ? TEXT("upperarm_l") : TEXT("upperarm_r"), FVector::YAxisVector, -Up);
+			Turn(Output, s == 0 ? TEXT("lowerarm_l") : TEXT("lowerarm_r"), FVector::XAxisVector, 16.f * State.Cold * W);
+		}
+		Turn(Output, TEXT("neck_01"), FVector::XAxisVector, -5.f * State.Cold * W);
+	}
+
 	struct FLeg { FCompactPoseBoneIndex U = FCompactPoseBoneIndex(INDEX_NONE), L = U, H = U, Toe = U; FVector D0, E0, End, Side = FVector::XAxisVector; float Yaw = 0.f, Heel = 0.f; };
 	FLeg Legs[2];
 	const float K = RefOf(Pose, Pelvis).GetLocation().Z / 95.9f;

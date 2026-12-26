@@ -72,7 +72,16 @@ void AWRDirector::TickCabin(float Dt)
 	CabinRide = FMath::FInterpConstantTo(CabinRide, bMoving ? 1.f : 0.f, Dt, 0.8f);
 	const FWRRide R = FWRCabin::RideAt(Clock);
 	const float Rock = CabinRide * Dial.Road;
-	const FTransform Ride(FRotator(R.Pitch * Rock, 0.f, R.Roll * Rock), FVector(0, 0, R.Up * Rock));
+	// what it does because of the way it is driven. Where the road goes by and the car stands still there is nothing of that, only the road
+	if (CarRoot) { CarSprings.Tick(FVector2D(Place.X, Place.Y), (float)CarRoot->GetComponentRotation().Yaw, Dt); }
+	const float Drives = Dial.Road * Tune(TEXT("cabin.springs"), 1.f), Felt = Dial.Road > 0.f ? Drives / Dial.Road : 0.f;
+	const float Skids = CurStage == TEXT("car_interior") ? R.Slip * Rock : 0.f; // on a road that somebody drives in a scene, the tail follows the bends and nothing else
+	CarFolk.Feel(CarSprings.Forward * Felt, CarSprings.Right * Felt);
+	// it slides round about its front wheels: they hold, the tail does not
+	const float Slid = Skids + CarSprings.Slip * Drives;
+	const FTransform Slides = FTransform(FVector(-145, 0, 0)) * FTransform(FRotator(0, Slid, 0), FVector(145, 0, 0));
+	const FTransform Ride = FTransform(FRotator(R.Pitch * Rock + CarSprings.Pitch * Drives, 0, R.Roll * Rock + CarSprings.Roll * Drives), FVector(0, 0, R.Up * Rock)) * Slides;
+	CarRide = RealCar ? Ride : FTransform::Identity;
 	if (RealCar)
 	{
 		RealCar->SetRelativeTransform(Ride);
@@ -86,7 +95,18 @@ void AWRDirector::TickCabin(float Dt)
 			}
 		}
 		// the wheels stay on the road: only what stands on the springs rocks
-		for (const TWeakObjectPtr<USceneComponent>& W : CabinWheels) { if (W.IsValid()) { W->SetRelativeTransform(Ride.Inverse()); } }
+		if (bMoving && !bDriven) { CarSprings.Rolled += 1400.f * Dt; } // the road goes by under them
+		for (const TWeakObjectPtr<USceneComponent>& W : CabinWheels)
+		{
+			const UStaticMeshComponent* Wheel = Cast<UStaticMeshComponent>(W.Get());
+			if (!Wheel || !Wheel->GetStaticMesh()) { continue; }
+			// they are modelled where they sit in the car: they turn about their middle, and the front ones steer
+			const FBoxSphereBounds Bounds = Wheel->GetStaticMesh()->GetBounds();
+			const float Turned = FMath::Fmod(CarSprings.Rolled / FMath::Max(20.f, (float)Bounds.BoxExtent.Z), 2.f * PI);
+			const bool bFront = Wheel->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Wheel_Front"));
+			const FTransform Spin = FTransform(-Bounds.Origin) * FTransform(FQuat(FVector(0, 1, 0), Turned)) * FTransform(FRotator(0, bFront ? CarSprings.Steer * Felt - Skids : 0.f, 0)) * FTransform(Bounds.Origin);
+			W->SetRelativeTransform(Spin * Slides * Ride.Inverse());
+		}
 	}
 
 	TArray<FWRSeated> People;

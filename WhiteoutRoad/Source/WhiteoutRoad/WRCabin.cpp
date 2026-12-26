@@ -44,6 +44,19 @@ FWRRide FWRCabin::RideAt(float Clock)
 		R.Pitch -= Hard * 0.7f * Die * Swing;
 		R.Hole = FMath::Max(R.Hole, Hard * FMath::Min(1.f, Age * 12.f) * FMath::Exp(-2.2f * Age));
 	}
+	// now and then the tail lets go on the ice: it comes round, is caught, swings a little to the other side and is straight again
+	const float Often = 19.f;
+	for (int32 i = FMath::FloorToInt32(Clock / Often) - 1; i <= FMath::FloorToInt32(Clock / Often); ++i)
+	{
+		if (CabHash(i + 0.61f) < 0.4f) { continue; }
+		const float Age = Clock - (i + 0.1f + 0.6f * CabHash(i + 0.13f)) * Often;
+		if (Age < 0.f || Age > 5.f) { continue; }
+		const float Way = CabHash(i + 0.87f) < 0.5f ? -1.f : 1.f, Hard = 0.55f + 0.45f * CabHash(i + 0.37f), Goes = FMath::SmoothStep(0.f, 0.5f, Age) * FMath::Exp(-1.05f * Age);
+		R.Slip += Way * Hard * 6.f * Goes * FMath::Cos(Age * 2.3f - 0.9f);
+		R.Right += Way * Hard * 0.22f * Goes * FMath::Cos(Age * 2.3f - 0.3f);
+		R.Roll += Way * Hard * 2.f * Goes * FMath::Cos(Age * 2.3f - 0.5f);
+	}
+	R.Forward = 0.05f * FMath::Sin(Clock * 0.43f) * FMath::Sin(Clock * 0.17f + 2.f); // off the pedal and on again
 	return R;
 }
 
@@ -440,6 +453,18 @@ void FWRCabin::Tick(float Dt, float Clock, const TArray<FWRSeated>& People, cons
 		A.HeadTilt = M.Tilt.X * Much - Ride * 1.1f * Felt.Roll;
 		A.Forward = M.Forward.X * FMath::Min(1.f, Dial.Life) - Ride * 1.2f * Felt.Pitch;
 		A.Side = M.Side.X * FMath::Min(1.f, Dial.Life) + Ride * 1.9f * Felt.Roll;
+		// braking throws them into the belt and back when it stands, a bend throws them out of it. Whoever drives holds on to the wheel, sees it coming and
+		// leans the head into the bend; the others go with it, and somebody asleep goes further and later
+		const float Loose = P.bDrives ? 0.45f : P.bAsleep ? 1.35f : 1.f, Quickly = P.bAsleep ? 5.f : 6.4f + 0.5f * (Index % 3), Push[2] = { Dial.Road * (PushForward + Felt.Forward), Dial.Road * (PushRight + Felt.Right) };
+		for (int32 k = 0; k < 2; ++k)
+		{
+			const float ThrowTo = FMath::Clamp(Push[k], -0.45f, 0.45f) * (k ? 15.f : 17.f) * Loose;
+			for (int32 n = FMath::Clamp(FMath::CeilToInt32(Dt / 0.0167f), 1, 6), i = 0; i < n; ++i) { const float D = FMath::Min(Dt, 0.1f) / n; M.ThrownV[k] += (Quickly * Quickly * (ThrowTo - M.Thrown[k]) - 2.f * 0.42f * Quickly * M.ThrownV[k]) * D; M.Thrown[k] += M.ThrownV[k] * D; }
+		}
+		const float Goes = FMath::Min(1.f, Dial.Life);
+		A.Forward += Goes * M.Thrown[0]; A.HeadPitch -= Goes * 0.7f * M.Thrown[0];
+		A.Side += Goes * M.Thrown[1]; A.HeadTilt += Goes * (P.bDrives ? -1.3f : 0.55f) * M.Thrown[1];
+		if (P.bDrives) { A.Wheel += Dial.Road * 3.f * Felt.Slip * -1.f; }
 		A.Folded = FMath::Clamp(M.Fold.X, 0.f, 1.f);
 	}
 	for (auto It = Minds.CreateIterator(); It; ++It) { if (!It.Value().bSeen) { It.RemoveCurrent(); } }

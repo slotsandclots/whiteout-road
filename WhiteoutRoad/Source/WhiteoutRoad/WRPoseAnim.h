@@ -170,6 +170,8 @@ struct FWRMoveState
 	/** The weight over the foot that stands, forward as they get going, and into a bend (degrees to the right). */
 	FVector Sway = FVector::ZeroVector;
 	float LeanOn = 0.f, LeanIn = 0.f;
+	/** 0 to 1: bent forward with the head down, by snow, by weariness or by pain; and shoulders drawn up and arms close to the body, by the cold. */
+	float Droop = 0.f, Cold = 0.f;
 	/** Over everything else: turned to look at something (degrees to the right), and flinching, 0 to 1. */
 	float LookYaw = 0.f, Startle = 0.f;
 	/** The head going down on a word, degrees. */
