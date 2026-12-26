@@ -22,4 +22,4 @@ for s in(1,-1):
     for k in np.linspace(.2,1,6): X.append(X[12]+np.array([-.006*k,.030*k,-.022*k*k]))
     X=np.array(X)*[s,1,1]; d,i=t.query(X); tube(X,np.linspace(TH*1.15,TH*.85,len(X)))
 br=[(x,y0-.0018+.004*(abs(x)/(cx-w_))**2,ez+.0045+.0030*(1-(x/(cx-w_))**2)) for x in np.linspace(-(cx-w_)-.0005,(cx-w_)+.0005,9)]; tube(br,TH)
-X=concat(L); store('hat',FR.back(X[0]),X[1],X[2],X[3],'M_%s_Hat'%WHO.title()); S=64; save(WHO.title()+'_Hat',np.zeros((S,S,3))+np.array(O['col']),np.zeros((S,S)),np.full((S,S),.35),.001,1,np.full((S,S),.0)); print('glasses',sum(len(f)-2 for f in X[1]),'eye',ex,ez,'front',y0)
+X=concat(L); store('hat',FR.back(X[0]),X[1],X[2],X[3],'M_%s_Hat'%WHO.title()); S=64; save(WHO.title()+'_Hat',np.zeros((S,S,3))+np.array(O['col']),np.zeros((S,S)),np.full((S,S),.35),.001,1,np.full((S,S),O.get('metal',0.))); print('glasses',sum(len(f)-2 for f in X[1]),'eye',ex,ez,'front',y0)

@@ -1,7 +1,12 @@
-"""The pack's heads are torn along the middle of the crown, which hair always hides. For somebody bald a smooth strip of skin is laid over it here, in the same mesh. Its picture comes from the sound skin beside it. Run after face.py"""
+"""The pack's heads are torn along the middle of the crown, which hair always hides. For somebody bald a smooth strip of skin is laid over it here, in the same mesh. Its picture comes from the sound skin beside it. Run after face.py. For somebody whose coat is open at the neck, the same tear is closed down the nape"""
 from parts import *
 from lib import ME
 from mix import Frame
+if ME.get('wear',{}).get('neckline'):          # both torn edges of the nape are laid on one line
+    bpy.ops.wm.open_mainfile(filepath=WORK+'face1.blend'); o=next(x for x in bpy.data.objects if x.type=='MESH' and 'LOD0' in x.name); M=np.array(o.matrix_world); Mi=np.linalg.inv(M); fr=Frame(WEAR[4]); W=coords(o)@M[:3,:3].T+M[:3,3]; P=fr.to(W); si=next(i for i,m in enumerate(o.data.materials) if 'head_shader' in m.name)
+    bm=bmesh.new(); bm.from_mesh(o.data); e=[v.index for v in bm.verts if any(len(k.link_faces)==1 and k.link_faces[0].material_index==si for k in v.link_edges)]; bm.free(); e=np.array([i for i in e if abs(P[i,0])<.012 and P[i,1]>.02 and 1.48<P[i,2]<1.70],int); print('nape',len(e))
+    if len(e)>8:
+        y=np.polyval(np.polyfit(P[e,2]-1.6,P[e,1],5),P[e,2]-1.6); print('moved at most',np.abs(P[e,0]).max(),np.abs(P[e,1]-y).max()); P[e,0]=0; P[e,1]=y; W[e]=fr.back(P[e]); o.data.vertices.foreach_set('co',((W-M[:3,3])@Mi[:3,:3].T).ravel()); o.data.update(); bpy.ops.wm.save_as_mainfile(filepath=WORK+'face1.blend')
 if not ME['face'].get('hair',{}).get('bald'): raise SystemExit
 bpy.ops.wm.open_mainfile(filepath=WORK+'face1.blend'); o=next(x for x in bpy.data.objects if x.type=='MESH' and 'LOD0' in x.name); M=np.array(o.matrix_world); Mi=np.linalg.inv(M); FR=Frame(WEAR[4]); P=FR.to(coords(o)@M[:3,:3].T+M[:3,3]); me=o.data; si=next(i for i,m in enumerate(me.materials) if 'head_shader' in m.name)
 uv=np.empty(len(me.loops)*2,np.float32); me.uv_layers[0].data.foreach_get('uv',uv); uv=uv.reshape(-1,2); vi=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',vi); pm=np.repeat([p.material_index for p in me.polygons],[p.loop_total for p in me.polygons]); at=np.zeros((len(P),2)); at[vi[pm==si]]=uv[pm==si]; sk=np.unique(vi[pm==si])
