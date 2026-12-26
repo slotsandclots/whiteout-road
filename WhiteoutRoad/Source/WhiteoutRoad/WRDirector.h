@@ -405,6 +405,7 @@ private:
 	/** How far the seats of this car are lowered, cm (CarCeiling). */
 	float SeatsDown = 0.f;
 	float CarCeiling(const FString& Id) const;
+	float SeatDrop(const FString& Id) const;
 public:
 	static void TurnWheels(USceneComponent* Car, const FTransform& Ride, const FTransform& Flat, float Rolled, float Steer);
 private:
