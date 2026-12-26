@@ -44,7 +44,7 @@ D A B flat F E, and it does not come home to D before the dawn. One tune, everyw
 | `call_far` `call_near` `call_breath` | The Sleeper: over the horizon, close, a groan while it turns over. The cry of an animal nobody knows: real cows and lions (CC0), slowed and drawn out, the deepest of three voices, chosen by Noble. It has no notes, or it turns into an orchestra. `over` in `index.json` (0.5) is how far storm, music and all else give way while it is heard; F8, Sound, "The Sleeper's call" sets how loud it is. Always `vol` 1, and `hold` so that nobody speaks over the first cry |
 | `call_dawn` | It stands up: three groans, the last and greatest at 19 seconds. For the dawn only |
 | `wind_call` | The loudest storm with the tune in its gusts; replaces `wind3` in a whiteout from the second day on (`WRSound.cpp`) |
-| `hum_woman` `hum_man` `hum_young` `hum_stop` `hum_door` | One person humming; broken off when somebody says their name; six people behind a door. From the m and n of our own voice takes |
+| `hum_woman` `hum_man` `hum_young` `hum_stop` `hum_door` | One person humming; broken off when somebody says their name; five people behind a door. Real humming (CC0): an old lullaby whose first three notes are ours, cut so that it goes on as our tune |
 | `hum_room` `hum_shore` | Loops: a room full of people, fifty people far off |
 | `m_road` `m_warm` `m_still` `m_arrival` `m_tense` | The music the game plays by itself, made again with sampled instruments |
 | `m_seats` `m_walkoff` `m_return` `m_bridge` `m_dawn` `m_sleeper` | The big scenes: who gets a seat, somebody walks off, somebody comes back, the last bridge, the dawn, it is awake |

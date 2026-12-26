@@ -3,7 +3,7 @@
 Five scripts fill the same folder:
 
 - `recordings/cut.py` cuts the storms, engines, crashes, glass, creaking metal and the ship's horn from real recordings, all CC0. `recordings/list.json` names them and `recordings/fetch.ps1` downloads them (about 70 MB, not in the repository). They must be 32 kHz mono wav: `ffmpeg -i x.wav -ac 1 -ar 32000 out/x.wav`.
-- `sleeper.py` makes the Sleeper's call out of the ship's horn and the girders, and the humming out of our own voice takes (needs `pyworld` and ffmpeg).
+- `sleeper.py` makes the Sleeper's call out of real cows and lions, and the humming out of real people humming (needs scipy and ffmpeg; the CC0 recordings are in the project files, `sound/recordings/cc0-3` to `cc0-5`).
 - `music.py` plays the music with sampled instruments (needs `mido`, `fluidsynth` and `fluid-soundfont-gm`; on Ubuntu both come from apt).
 - `places.py` makes the sounds of the new stops and events.
 - `make_sounds.py` makes everything else, for now, out of noise and sines.

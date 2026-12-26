@@ -81,4 +81,3 @@ The second set, single clips of [FSD50K](https://huggingface.co/datasets/Fhrozen
 | --- | --- | --- | --- |
 | FluidR3 GM, sampled instruments, by Frank Wen and contributors | 3.1, Debian package `fluid-soundfont-gm` | https://packages.debian.org/sid/fluid-soundfont-gm | MIT License. Copyright (c) 2000-2002, 2008 Frank Wen; 2008 Toby Smithe. **Credit in a released game** |
 | FluidSynth, the program that plays them | Ubuntu package `fluidsynth` | https://www.fluidsynth.org | LGPL 2.1; a tool only, not part of the game |
-| WORLD (`pyworld`), used for the humming | from PyPI | https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder | MIT; a tool only |
