@@ -102,7 +102,7 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	{
 		Next = BuildEventOutcome(TEXT("h_walk"), ActHow());
 		if (Next.IsValid()) { SayDuring(*Next, Game->GetScreen().Act); }
-		if (ActHow() == TEXT("again")) { bMomentOver = false; } else { PendingEvent.Reset(); } // still to be answered
+		if (ActHow() == TEXT("again") || ActHow() == TEXT("met")) { bMomentOver = false; PendingEvent = TEXT("h_walk"); } else { PendingEvent.Reset(); } // still to be answered
 	}
 	else if (bHadChoices && !ChoiceId.IsEmpty() && !EventBefore.IsEmpty())
 	{

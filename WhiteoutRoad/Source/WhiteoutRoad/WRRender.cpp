@@ -420,7 +420,7 @@ void AWRDirector::TickPicture(float Dt, bool bRoom, const FLinearColor& Air)
 	const bool bShow = Power > 0.f && bLookReal;
 	if (bShow)
 	{
-		const FString Want = bWalking ? TEXT("overcast_day") : CurStage == TEXT("coast") && !bRealIntro ? TEXT("dawn") : TEXT("storm_night");
+		const FString Want = bWalking && !IsVigil() ? TEXT("overcast_day") : CurStage == TEXT("coast") && !bRealIntro ? TEXT("dawn") : TEXT("storm_night");
 		// the pale part of the clouds stands where the moon is
 		const int32 Turn = Moon ? FMath::RoundToInt32(FRotator::ClampAxis(Moon->GetComponentRotation().Yaw + 180.0) / 15.0) % 24 * 15 : 0;
 		const FString Which = FString::Printf(TEXT("%s_%d"), *Want, Turn);

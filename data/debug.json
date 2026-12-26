@@ -51,6 +51,33 @@
      ]
     },
     {
+     "name": "The night watch",
+     "note": "Played on foot. Counts from the next watch; the Go to page has jumps to one, under On foot.",
+     "knobs": [
+      {"label": "Played on foot (0: as before)", "path": "config/hold/watch/on", "min": 0, "max": 1, "step": 1},
+      {"label": "Half asleep: chance somebody gets up", "path": "config/hold/watch/stray", "min": 0, "max": 1, "step": 0.05},
+      {"label": "Sitting still: chance you doze off", "path": "config/hold/watch/doze", "min": 0, "max": 1, "step": 0.05},
+      {"label": "Fire counts as let go out below (% of the night)", "path": "config/hold/watch/fireLow", "min": 0, "max": 100, "step": 5},
+      {"label": "Fire counts as a warm night from (%)", "path": "config/hold/watch/fireGood", "min": 0, "max": 100, "step": 5},
+      {"label": "Length, seconds", "path": "config/hold/watch/play/seconds", "min": 30, "max": 240, "step": 5},
+      {"label": "Somebody gets up: earliest, seconds", "path": "config/hold/watch/play/upFrom", "min": 3, "max": 120, "step": 1},
+      {"label": "Somebody gets up: latest, seconds", "path": "config/hold/watch/play/upTo", "min": 5, "max": 150, "step": 1},
+      {"label": "How fast they walk", "path": "config/hold/watch/play/pace", "min": 30, "max": 250, "step": 2},
+      {"label": "How fast they walk, half asleep", "path": "config/hold/watch/play/strayPace", "min": 30, "max": 200, "step": 2},
+      {"label": "How far until they are lost, cm", "path": "config/hold/watch/play/far", "min": 2000, "max": 8000, "step": 250},
+      {"label": "Part of the way they still come back easily", "path": "config/hold/watch/play/near", "min": 0.1, "max": 1, "step": 0.05},
+      {"label": "You walk, cm a second", "path": "config/hold/watch/play/walk", "min": 120, "max": 500, "step": 10},
+      {"label": "You run, cm a second", "path": "config/hold/watch/play/run", "min": 200, "max": 800, "step": 10},
+      {"label": "Freezing takes, seconds", "path": "config/hold/watch/play/cold", "min": 15, "max": 240, "step": 1},
+      {"label": "The fire burns, seconds", "path": "config/hold/watch/play/burn", "min": 10, "max": 180, "step": 1},
+      {"label": "An armful of wood gives (1: a full fire)", "path": "config/hold/watch/play/wood", "min": 0.1, "max": 1, "step": 0.05},
+      {"label": "Flashlight battery, seconds", "path": "config/hold/watch/play/torch", "min": 10, "max": 400, "step": 5},
+      {"label": "Footprints last, seconds", "path": "config/hold/watch/play/prints", "min": 5, "max": 240, "step": 5},
+      {"label": "Flashlight, how bright", "path": "config/hold/watch/play/torchLight", "min": 10, "max": 600, "step": 10},
+      {"label": "Camp fire, how bright", "path": "config/hold/watch/play/fireLight", "min": 2, "max": 60, "step": 1}
+     ]
+    },
+    {
      "name": "Holding on, powers and finds",
      "note": "What the night takes from people, and what each power and strange find costs or gives.",
      "knobs": [

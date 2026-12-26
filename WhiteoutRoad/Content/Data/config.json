@@ -2328,12 +2328,16 @@
         "far": 6500,
         "pace": 92,
         "strayPace": 64,
-        "burn": 48,
+        "burn": 38,
         "wood": 0.45,
         "cold": 62,
         "torch": 100,
-        "prints": 45
-      }
+        "near": 0.45,
+        "prints": 45,
+        "torchLight": 130,
+        "fireLight": 15
+      },
+      "hum": {"hum_woman": ["mara", "irene", "vivian", "lucille", "agnes", "priya", "june"], "hum_young": ["toby"]}
     },
     "walk": {
       "title": "{actor} gets up",

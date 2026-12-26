@@ -51,6 +51,8 @@ public:
 
 	/** Cross-fades the channel to a looping sound. An empty name fades it out. */
 	void SetLoop(int32 Channel, FName Sound, float Volume);
+	/** Where a loop is heard from: -1 from the left, 1 from the right. */
+	void SetSide(int32 Channel, float Side);
 	/** Plays a sound once on the next free effects channel. Side: -1 from the left, 1 from the right. */
 	void PlayOnce(FName Sound, float Volume = 1.f, float Side = 0.f);
 	/** Plays a 16-bit PCM WAV from disk as a voice line. Far: metres from the camera. Returns its length in seconds, 0 if it could not be played. */

@@ -376,7 +376,9 @@ void SWRDebug::PageGoTo()
 		[this](double V) { if (UWRGame* G = Game()) { G->DebugWantDay = FMath::RoundToInt32(V); } });
 	Buttons({ { TEXT("Morning"), Go(TEXT("morning")), nullptr }, { TEXT("Rations"), Go(TEXT("rations")), nullptr }, { TEXT("Choose the road"), Go(TEXT("road")), nullptr },
 		{ TEXT("Arrive at a stop"), Go(TEXT("stop")), nullptr }, { TEXT("Second stop"), Go(TEXT("beforedark")), nullptr }, { TEXT("Night camp"), Go(TEXT("night")), nullptr }, { TEXT("Somebody walks off"), Go(TEXT("walkoff")), nullptr }, { TEXT("The last leg"), Go(TEXT("lastleg")), nullptr } });
-	Heading(TEXT("On foot"));
+	Heading(TEXT("On foot"), TEXT("The night watch is played as soon as you press \"Stand your watch\". How hard it is: Rules, The night watch."));
+	Buttons({ { TEXT("Night watch, quiet"), Go(TEXT("watch")), nullptr }, { TEXT("Night watch, half asleep"), Go(TEXT("watch:stray")), nullptr }, { TEXT("Night watch, somebody walks off"), Go(TEXT("watch:walk")), nullptr },
+		{ TEXT("The same, in the car"), Go(TEXT("watch:car")), nullptr }, { TEXT("The same, in a cabin"), Go(TEXT("watch:cabin")), nullptr } });
 	TArray<FButton> Sites;
 	const FWRJ& S = Data->Scavenge[TEXT("sites")];
 	for (int32 i = 0; i < S.Keys.Num(); ++i) { Sites.Add({ S.Vals[i][TEXT("label")].Truthy() ? S.Vals[i][TEXT("label")].S() : S.Keys[i], Go(TEXT("scavenge:") + S.Keys[i]), nullptr }); }

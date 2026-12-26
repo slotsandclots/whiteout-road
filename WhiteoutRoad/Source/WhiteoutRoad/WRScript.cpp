@@ -77,6 +77,7 @@ void AWRDirector::TickScript(float RealDt)
 		else if (S.Word == TEXT("opening") && A.Num()) { DebugOpening(A[0], !A.IsValidIndex(1)); }
 		else if (S.Word == TEXT("skip")) { SkipSequence(); }
 		else if (S.Word == TEXT("choose")) { Choose(S.Rest); }
+		else if (S.Word == TEXT("vigil")) { bVigilBot = true; if (!bWalking) { BeginVigil(); } } // stands the night watch by itself
 		else if (S.Word == TEXT("f8")) { ToggleDebug(); }
 		else if (S.Word == TEXT("tab")) { SWRDebug::ShowTab((int32)Num(0)); }
 		else if (S.Word == TEXT("click")) { Click(FVector2D(Num(0), Num(1)), 0); }

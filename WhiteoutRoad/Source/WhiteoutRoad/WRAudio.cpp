@@ -308,6 +308,13 @@ void UWRAudio::SetLoop(int32 Channel, FName Sound, float Volume)
 	WantedVolume[Channel] = Volume;
 }
 
+void UWRAudio::SetSide(int32 Channel, float Side)
+{
+	if (!Feeds.IsValidIndex(Channel)) { return; }
+	FScopeLock Guard(&Feeds[Channel]->Lock);
+	Feeds[Channel]->Side = FMath::Clamp(Side, -1.f, 1.f);
+}
+
 void UWRAudio::PlayOnce(FName Sound, float Volume, float Side)
 {
 	const TSharedPtr<const FWRSound>* Found = Sounds.Find(Sound);
