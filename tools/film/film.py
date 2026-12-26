@@ -81,7 +81,7 @@ class Person:
         for m in {m for p in s.parts for m in p[0].data.materials if who == 'player' and not shadow and m.name.startswith('eyeP')}:          # brown eyes, not the pale ones of the look-dev head
             e = next(n for n in m.node_tree.nodes if n.type == 'VALTORGB').color_ramp.elements; e[1].color = (.030, .013, .006, 1); e[2].color = (.075, .034, .015, 1)
         if who == 'player' and not shadow: s.hair()
-        P = {k: (P, wi, ww) for _, k, P, wi, ww in s.parts}; s.parts = [(o, k, tuck(o, Q, P['jacket'][0]) if k == 'jackettrim' else Q, wi, ww) for o, k, Q, wi, ww in s.parts]; P = {k: (Q, wi, ww) for _, k, Q, wi, ww in s.parts}; s.skirt = None; s.then = None
+        P = {k: (P, wi, ww) for _, k, P, wi, ww in s.parts}; s.parts = [(o, k, tuck(o, Q, P['jacket'][0]) if k == 'jackettrim' else Q, wi, ww) for o, k, Q, wi, ww in s.parts]; P = {k: (Q, wi, ww) for _, k, Q, wi, ww in s.parts}; s.skirt = None; s.then = s.seen = None
         if who in LOOSE and not shadow: s.skirt = CLOTH.Skirt(Z['bones'], Z['B'], {k: (*P[k], outer(next(p[0] for p in s.parts if p[1] == k), P[k][0], P['jacket'][0])) for k in ('jacket', 'jackettrim')}, P['pants'][0])
 
     def hair(s):
@@ -108,22 +108,22 @@ class Person:
         if c.get('ww', 0) > .01: R = b.mix(R, b.pose(MV, '~walk', (c.get('wt', 0) % 1) * MV.M['~walk']['length'], t), min(1, c['ww']))
         for m, k, w, mi in (('hv', 'ht', 'hw', 'hir'), ('mv', 'mt', 'mw', 'mir')):
             if c.get(m) and c.get(w, 0) > .01: L = MV.M[c[m]]; q = c[k] % L['length'] if L.get('loop') else min(max(c[k], 0), L['length']); R = b.mix(R, b.pose(MV, c[m], q, t, bool(c.get(mi))), min(1, c[w]))
-        M = b.matrices(*b.feet(*R, c))
+        M = b.matrices(*b.arms(*b.feet(*R, c), 1 - c.get('mw', 0) * (c.get('mv') in ('fall', 'cashier_apron'))))
         x, y = np.array(c['x'], float), np.array(c['y'], float); A = np.eye(3); fw = np.array((x[0], -x[1], x[2])); lf = -np.array((y[0], -y[1], y[2])); up = np.array((0, 0, np.linalg.norm(x))); A = np.stack([lf, -fw, up], 1); return np.concatenate([np.einsum('ij,bjk->bik', A, M[:, :, :3]), np.einsum('ij,bj->bi', A, M[:, :, 3])[..., None] + bl(c['o'])[None, :, None]], 2).astype(np.float32)
 
-    def hang(s, c, t, M):
+    def hang(s, c, t, M, shot):
         """the skirt of the coat up to this picture: it has a past, so the pictures before are played too"""
-        if s.then is None or not 0 <= t - s.then < .05:
-            back = [(f['t'], k) for f in FRAMES if t - 1 < f['t'] < t - .001 and (s.then is None or f['t'] > s.then or t < s.then) for k in f['c'] if k['k'] == 'person' and k['who'] == s.who and any(k['o'])]
-            if s.then is not None and (t < s.then or t - s.then > 1): s.skirt.X = None
+        if s.then is None or not 0 <= t - s.then < .05 or shot != s.seen:
+            back = [(f['t'], k) for f in FRAMES if f['shot'] == shot and t - 1 < f['t'] < t - .001 and (s.then is None or f['t'] > s.then or t < s.then) for k in f['c'] if k['k'] == 'person' and k['who'] == s.who and any(k['o'])]
+            if s.then is not None and (t < s.then or t - s.then > 1 or shot != s.seen): s.skirt.X = None
             for u, k in back: s.skirt.low = k['o'][2] / 100; s.skirt.step(s.act(k, u), u - s.then if s.then is not None else 0); s.then = u
         s.skirt.low = c['o'][2] / 100
         if s.skirt.X is None or t != s.then: s.skirt.step(M, t - s.then if s.then is not None else 0)
-        s.then = t
+        s.then, s.seen = t, shot
 
     def show(s, c, t, lid=0., jaw=0., look=(0., 0.)):
         M = s.act(c, t); lo, hi = [], []
-        if s.skirt: s.hang(c, t, M)
+        if s.skirt: s.hang(c, t, M, next((f['shot'] for f in FRAMES if f['t'] == t), 0))
         def put(o, Q): o.data.vertices.foreach_set('co', Q.ravel()); o.data.update(); lo.append(Q.min(0)); hi.append(Q.max(0))
         for o, k, P, wi, ww in s.parts:
             if k == 'face' and (lid or jaw or look != (0, 0)): P = s.face(P, lid, jaw, look)

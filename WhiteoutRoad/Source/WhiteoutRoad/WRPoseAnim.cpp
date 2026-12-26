@@ -631,7 +631,7 @@ void FWRMoveProxy::PoseFeet(FPoseContext& Output) const
 	const float W = FMath::Clamp(State.Feet, 0.f, 1.f);
 	const FCompactPoseBoneIndex Pelvis = PoseBone(Pose, TEXT("pelvis"));
 	if (W <= 0.01f || Pelvis.GetInt() == INDEX_NONE) { return; }
-	const auto RotX = [](float Deg) { return FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Deg)); };
+	const auto Roll = [](const FVector& Side, float Deg) { return FQuat(Side, FMath::DegreesToRadians(Deg)); };
 	const auto RotZ = [](float Deg) { return FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(Deg)); };
 	Turn(Output, TEXT("pelvis"), FVector::ZAxisVector, State.TurnHips * W);
 	Turn(Output, TEXT("spine_01"), FVector::ZAxisVector, (State.TurnChest * 0.3f - State.TurnHips) * W);
@@ -642,7 +642,7 @@ void FWRMoveProxy::PoseFeet(FPoseContext& Output) const
 	Turn(Output, TEXT("head"), FVector::ZAxisVector, (State.TurnHead - State.TurnChest) * 0.6f * W);
 	Turn(Output, TEXT("neck_01"), FVector::YAxisVector, State.LeanIn * 0.6f * W); // the eyes stay level
 
-	struct FLeg { FCompactPoseBoneIndex U = FCompactPoseBoneIndex(INDEX_NONE), L = U, H = U, Toe = U; FVector D0, E0, End; float Yaw = 0.f, Heel = 0.f; };
+	struct FLeg { FCompactPoseBoneIndex U = FCompactPoseBoneIndex(INDEX_NONE), L = U, H = U, Toe = U; FVector D0, E0, End, Side = FVector::XAxisVector; float Yaw = 0.f, Heel = 0.f; };
 	FLeg Legs[2];
 	const float K = RefOf(Pose, Pelvis).GetLocation().Z / 95.9f;
 	float Down = 0.f;
@@ -659,9 +659,10 @@ void FWRMoveProxy::PoseFeet(FPoseContext& Output) const
 		G.Yaw = State.FootYaw[s]; G.Heel = State.FootHeel[s];
 		// the foot comes up over its ball, and down on its heel: that point stays where it is
 		const FVector Ball = G.Toe.GetInt() != INDEX_NONE ? RefOf(Pose, G.Toe).GetLocation() - HR : FVector(0, 13.f * K, -6.f * K);
-		const FVector Pivot = G.Heel > 0.f ? FVector(0, Ball.Y, Ball.Z) : FVector(0, -5.f * K, -HR.Z);
+		G.Side = FVector(Ball.Y, -Ball.X, 0).GetSafeNormal(); // across the foot, which points a little outward: rolling it about the body's own side would swing the toes out
+		const FVector Pivot = G.Heel > 0.f ? Ball : FVector(-Ball.X, -Ball.Y, 0).GetSafeNormal() * (5.f * K) - FVector(0, 0, HR.Z);
 		const FVector Place(State.Foot[s].X, State.Foot[s].Y, HR.Z + State.Foot[s].Z);
-		G.End = FMath::Lerp(SpaceOf(Pose, G.H).GetLocation(), Place + RotZ(G.Yaw).RotateVector(Pivot - RotX(-G.Heel).RotateVector(Pivot)), W);
+		G.End = FMath::Lerp(SpaceOf(Pose, G.H).GetLocation(), Place + RotZ(G.Yaw).RotateVector(Pivot - Roll(G.Side, -G.Heel).RotateVector(Pivot)), W);
 		// if a leg is too short for that, the hips go down
 		const FVector From = SpaceOf(Pose, G.U).GetLocation() + Shift;
 		const float Long = (G.D0.Size() + G.E0.Size()) * 0.992f, Flat = (float)(G.End - From).Size2D();
@@ -683,29 +684,33 @@ void FWRMoveProxy::PoseFeet(FPoseContext& Output) const
 		SolveLimb(A, G.D0.Size(), G.E0.Size(), G.End, Pole, 0.f, Mid, Tip, Hinge);
 		Aim(Pose, G.U, PairTurn(G.D0, H0, Mid - A, Hinge) * UR.GetRotation());
 		Aim(Pose, G.L, PairTurn(G.E0, H0, Tip - Mid, Hinge) * LR.GetRotation());
-		Aim(Pose, G.H, FQuat::Slerp(Foot, RotZ(G.Yaw) * RotX(-G.Heel) * HR.GetRotation(), W));
-		if (G.Toe.GetInt() != INDEX_NONE) { Aim(Pose, G.Toe, FQuat::Slerp(Toes, RotZ(G.Yaw) * RotX(-FMath::Min(0.f, G.Heel)) * RefOf(Pose, G.Toe).GetRotation(), W)); }
+		Aim(Pose, G.H, FQuat::Slerp(Foot, RotZ(G.Yaw) * Roll(G.Side, -G.Heel) * HR.GetRotation(), W));
+		if (G.Toe.GetInt() != INDEX_NONE) { Aim(Pose, G.Toe, FQuat::Slerp(Toes, RotZ(G.Yaw) * Roll(G.Side, -(G.Heel > 0.f ? G.Heel * 0.6f * FMath::Clamp((float)State.Foot[s].Z / 4.f, 0.f, 1.f) : G.Heel)) * RefOf(Pose, G.Toe).GetRotation(), W)); }
 	}
-	ClearArms(Output, W * State.ArmsOut);
 	Pose.NormalizeRotations();
 }
 
-/** Hands hang beside a winter coat, not in it: where a wrist, a palm or a fingertip would be inside the skirt of the coat, the whole arm goes out from the shoulder. */
+/** Hands hang beside a winter coat, not in it: where a wrist, a palm or a fingertip would be inside the skirt of the coat, the whole arm goes out from the shoulder.
+    Only for people on their feet, never far, and not for a hand that is deep inside: that one is on its way across the body on purpose. */
 void FWRMoveProxy::ClearArms(FPoseContext& Output, float W) const
 {
 	FCompactPose& Pose = Output.Pose;
 	const FCompactPoseBoneIndex Pelvis = PoseBone(Pose, TEXT("pelvis"));
 	if (W <= 0.01f || Pelvis.GetInt() == INDEX_NONE) { return; }
-	const float K = RefOf(Pose, Pelvis).GetLocation().Z / 95.9f;
-	const double A = 29. * K, B = 25. * K; // half as wide and half as deep as the skirt, and 4.5 cm for the hand, cm
 	const FTransform Hips = SpaceOf(Pose, Pelvis);
+	const double Tall = RefOf(Pose, Pelvis).GetLocation().Z, K = Tall / 95.9;
+	W *= FMath::SmoothStep(0.75f, 0.9f, (float)(Hips.GetLocation().Z / FMath::Max(1., Tall)));
+	if (W <= 0.01f) { return; }
+	const double A = 29. * K, B = 25. * K, Most = 10. * K; // half as wide and half as deep as the skirt, with 4.5 cm for the hand; how far a hand is moved at most, cm
 	const FQuat Body = Hips.GetRotation() * RefOf(Pose, Pelvis).GetRotation().Inverse();
 	for (int32 s = 0; s < 2; ++s)
 	{
 		const FName Upper = s == 0 ? TEXT("upperarm_l") : TEXT("upperarm_r");
 		const FCompactPoseBoneIndex U = PoseBone(Pose, Upper), L = PoseBone(Pose, s == 0 ? TEXT("lowerarm_l") : TEXT("lowerarm_r")), H = PoseBone(Pose, s == 0 ? TEXT("hand_l") : TEXT("hand_r"));
 		if (U.GetInt() == INDEX_NONE || L.GetInt() == INDEX_NONE || H.GetInt() == INDEX_NONE) { continue; }
-		const FVector Rest = (RefOf(Pose, H).GetLocation() - RefOf(Pose, L).GetLocation()).GetSafeNormal();
+		const FVector Rest = (RefOf(Pose, H).GetLocation() - RefOf(Pose, L).GetLocation()).GetSafeNormal(), Shoulder = SpaceOf(Pose, U).GetLocation(), Was = SpaceOf(Pose, H).GetLocation();
+		const FQuat From = SpaceOf(Pose, U).GetRotation();
+		double Deep = 1.;
 		for (int32 Try = 0; Try < 3; ++Try)
 		{
 			const FTransform Hand = SpaceOf(Pose, H);
@@ -715,15 +720,21 @@ void FWRMoveProxy::ClearArms(FPoseContext& Output, float W) const
 			{
 				const FVector Q = Body.UnrotateVector(Hand.GetLocation() + Along * (Far * K) - Hips.GetLocation());
 				const double R = FMath::Sqrt(FMath::Square(Q.X / A) + FMath::Square(Q.Y / B)), Low = FMath::Clamp((18. - Q.Z / K) / 14., 0., 1.);
+				if (Try == 0) { Deep = FMath::Min(Deep, FMath::Lerp(1., R, Low)); }
 				if (R < 0.001 || R >= 1.03) { continue; }
 				const double In = (1.03 - R) * FMath::Sqrt(Q.X * Q.X + Q.Y * Q.Y) / R * Low;
 				if (In > Worst) { Worst = In; Way = Body.RotateVector(FVector(Q.X / (A * A), Q.Y / (B * B), 0.).GetSafeNormal()); }
 			}
 			if (Worst < 0.05) { break; }
-			const FVector Arm = Hand.GetLocation() - SpaceOf(Pose, U).GetLocation();
-			Turn(Output, Upper, FVector::CrossProduct(Arm, Way).GetSafeNormal(), (float)FMath::RadiansToDegrees(Worst * W / FMath::Max(10., Arm.Size())));
+			const FVector Arm = Hand.GetLocation() - Shoulder;
+			Turn(Output, Upper, FVector::CrossProduct(Arm, Way).GetSafeNormal(), (float)FMath::RadiansToDegrees(Worst / FMath::Max(10., Arm.Size())));
 		}
+		const double Moved = FVector::Dist(Was, SpaceOf(Pose, H).GetLocation());
+		if (Moved < 0.05) { continue; }
+		const float Share = W * FMath::SmoothStep(0.35f, 0.65f, (float)Deep) * (float)FMath::Min(1., Most / Moved);
+		Aim(Pose, U, FQuat::Slerp(From, SpaceOf(Pose, U).GetRotation(), Share));
 	}
+	Pose.NormalizeRotations();
 }
 
 bool FWRMoveProxy::Evaluate(FPoseContext& Output)
@@ -781,6 +792,7 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 	if (State.Hold.IsValid()) { Over(State.Hold, (State.bHoldOnce ? FMath::Clamp(State.HoldTime, 0.f, State.Hold->Length) : FMath::Fmod(State.HoldTime, State.Hold->Length)), State.bHoldMirror, State.HoldWeight); }
 	Over(State.Move, State.MoveTime, State.bMirror, State.MoveWeight);
 	PoseFeet(Output);
+	ClearArms(Output, State.ArmsOut);
 	if (FMath::Abs(State.LookYaw) > 0.5f)
 	{
 		const float Y = FMath::Clamp(State.LookYaw, -100.f, 100.f);

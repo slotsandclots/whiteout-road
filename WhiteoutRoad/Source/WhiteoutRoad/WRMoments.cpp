@@ -922,7 +922,8 @@ void AWRDirector::TickMoment(float Dt)
 		if (Base) { const double Big = FMath::Max(0.01, (double)Base->GetComponentScale().Z); for (FVector& Foot : St.Foot) { Foot = Foot / Big; } } // Toby is smaller than his skeleton: places on the ground in its measure
 		St.Feet *= FMath::Clamp(Tune(TEXT("move.steps"), 1.f), 0.f, 1.f);
 		{ const float Lead = Tune(TEXT("move.lead"), 1.f); St.TurnHead *= Lead; St.TurnChest *= Lead; }
-		St.ArmsOut = FMath::Clamp(Tune(TEXT("move.arms"), 1.f), 0.f, 1.f);
+		St.ArmsOut = T < P.InCar ? 0.f : FMath::Clamp(Tune(TEXT("move.arms"), 1.f), 0.f, 1.f);
+		if (Doing && (Doing->Name == TEXT("fall") || Doing->Name == TEXT("cashier_apron"))) { St.ArmsOut *= 1.f - FMath::Clamp(St.MoveWeight, 0.f, 1.f); } // their hands go fast right across the body
 		const float High = P.Lift ? P.Lift(T, Pos) : 0.f;
 		const bool bSits = T < P.InCar;
 		if ((P.bOnCar || bSits) && CarRoot)

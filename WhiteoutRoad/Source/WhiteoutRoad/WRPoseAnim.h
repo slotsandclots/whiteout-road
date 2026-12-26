@@ -161,8 +161,8 @@ struct FWRMoveState
 	 * of the body (Z: how high it is lifted), which way it points and how far the heel is up (degrees; below 0 the toes).
 	 */
 	float Feet = 0.f;
-	/** 1: hands keep out of the skirt of a winter coat, 0: they go where the clip puts them */
-	float ArmsOut = 1.f;
+	/** 1: hands keep out of the skirt of a winter coat, 0: they go where the movement puts them */
+	float ArmsOut = 0.f;
 	FVector Foot[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	float FootYaw[2] = { 0.f, 0.f }, FootHeel[2] = { 0.f, 0.f };
 	/** A turn goes through the body from the top down (degrees to the right): the head and the chest are ahead of it, the hips stay with the feet. */
