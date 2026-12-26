@@ -5,8 +5,9 @@ O=ME['wear']; reset(); c=Coat(); hz=c.A[c.hem][:,2].mean(); BASE,PALE=O['base'],
 if OPEN:
     zt=c.neckP[c.neckP[:,1].argmin(),2]-.004; c.shut=BVHTree.FromPolygons([tuple(q) for q in c.R],c.F); wd=lambda z:np.interp(z,[hz,(hz+zt)/2,zt+.03],[OPEN*1.35,OPEN,OPEN*.85]); c.open_front(wd)
 else: zt=c.R[c.neck][:,2].min()-.004; wd=None
-uv=unwrap(c.R,c.F,c.region()); print('front',zt,'hem',hz,'neck',c.N[2])
-c.top((.02,.66,.40,.18),zt-.16,.17,O.get('top_slack',.003) if not OPEN else .001)
+uv=unwrap(c.R,c.F,c.region(),**({'method':'MINIMUM_STRETCH'} if O.get('even_uv') else {})); print('front',zt,'hem',hz,'neck',c.N[2])
+c.top((.02,.66,.40,.18),zt-.16,O.get('top_wide',.17),O.get('top_slack',.003) if not OPEN else .001)
+if O.get('neckline'): import neckline; neckline.dress(c,O['neckline'],S_,c.N[2])
 def rigid(Q,on,most,rect):
     """lays a ring on the coat by moving every slice of it as a whole: moved point by point, its inside comes through its outside"""
     p=Q[:,on]; e=(c.out(p.reshape(-1,3),.004)-p.reshape(-1,3)).reshape(p.shape).mean(1); e=np.stack([gf(e[:,i],3,mode='nearest') for i in range(3)],1); e*=np.minimum(1,most/np.linalg.norm(e,axis=1).clip(1e-6))[:,None]; c.sheet(Q+e[:,None],rect)
@@ -15,8 +16,11 @@ COL,HOOD,FLAP,SCARF=(.02,.02,.58,.16),(.02,.20,.58,.20),(.62,.02,.36,.08),(.02,.
 col=O.get('collar','stand'); gap={'stand':.06,'fleece':.09,'fold':.30}.get(col,.06)+(.35 if OPEN else 0); a=np.linspace(gap,2*np.pi-gap,110)
 def stand(x): k=abs(x-np.pi)/np.pi; h=(1-.20*np.clip((k-.60)/.38,0,1))*O.get('high',1)*(.92 if FEM else 1); return [(.008,-.016),(-.002,.004),(-.004,.026*h),(-.003,.050*h),(.000,.060*h),(.005,.0635*h),(.0105,.060*h),(.0125,.048*h),(.0135,.024*h),(.0165,.004*h),(.0210,-.010),(.0200,-.022),(.012,-.020)]
 def fleece(x):
-    k=abs(x-np.pi)/np.pi; ld=np.clip((k-.72)/.24,0,1); h=1-.18*ld; L=[(.010,-.016),(-.005,.006),(-.006,.026*h),(-.004,.046*h),(.003,.056*h),(.013,.055*h),(.022,.044*h),(.030,.026*h),(.037,.006*h),(.043,-.014*h),(.045,-.024*h),(.038,-.028*h),(.028,-.012*h),(.016,.014*h)]; return [(p+.012*ld*(i>4),q) for i,(p,q) in enumerate(L)]
-def fold(x): k=abs(x-np.pi)/np.pi; f=1+.45*np.clip((k-.5)/.3,0,1); h=1-.45*np.clip((k-.55)/.4,0,1); return [(.004,-.014),(-.004,.003),(-.004,.018*h),(-.002,.032*h),(.005,.038*h),(.013,.035*h),(.024,.018*h),(.036*f,-.004),(.050*f,-.024),(.066*f,-.046),(.063*f,-.049),(.040*f,-.018),(.018,.004)]
+    k=abs(x-np.pi)/np.pi
+    if O.get('soft_collar'):          # lies down on the shoulders, close to the neck, its points rounded off
+        h=1-.22*np.clip((k-.60)/.3,0,1); e=np.sqrt(np.clip(1-np.clip((k-.86)/.115,0,1)**2,.05,1)); nr=O.get('neck_in',.020); bk=1-np.clip((k-.45)/.4,0,1); u=.012*bk; L=[(.004,-.018),(-.3*nr,-.004),(-.75*nr,.010+u*.4),(-nr,.024*h+u),(-.92*nr,.0345*h+u),(-.55*nr,.0400*h+u),(-.05*nr,.0385*h+u),(.35*nr+.004,.031*h+u*.8),(.022,.016*h+u*.4),(.0315,-.004*h),(.0385,-.025*h),(.0350,-.033*h),(.022,-.018*h),(.010,.004)]; return [(p,q if i<7 else L[6][1]+(q-L[6][1])*e) for i,(p,q) in enumerate(L)]
+    ld=np.clip((k-.72)/.24,0,1); h=1-.18*ld; L=[(.010,-.016),(-.005,.006),(-.006,.026*h),(-.004,.046*h),(.003,.056*h),(.013,.055*h),(.022,.044*h),(.030,.026*h),(.037,.006*h),(.043,-.014*h),(.045,-.024*h),(.038,-.028*h),(.028,-.012*h),(.016,.014*h)]; return [(p+.012*ld*(i>4),q) for i,(p,q) in enumerate(L)]
+def fold(x): k=abs(x-np.pi)/np.pi; f=1+.45*np.clip((k-.5)/.3,0,1); h=(1-.45*np.clip((k-.55)/.4,0,1))*(.35 if O.get('scarf') else 1); return [(.004,-.014),(-.004,.003),(-.004,.018*h),(-.002,.032*h),(.005,.038*h),(.013,.035*h),(.024,.018*h),(.036*f,-.004),(.050*f,-.024),(.066*f,-.046),(.063*f,-.049),(.040*f,-.018),(.018,.004)]
 if col=='stand': c.close=O.get('close',.86); rigid(c.closed(c.sweep(a,stand)),slice(8,11),.012,COL)
 elif col=='fleece': c.close=.90; c.sheet(c.closed(c.sweep(a,fleece)),COL,lift=.004)
 elif col=='fold': c.close=.93; c.sheet(c.closed(c.sweep(a,fold)),COL,lift=.0045)
@@ -40,13 +44,14 @@ elif cl=='flap':
     zz=np.linspace(zt,hz+.004,46); xs=np.linspace(-.030,.030,7); G=np.array([[c.hit(x+.004,z,.0055-.003*abs(x/.03)**3)[0] for x in xs] for z in zz]); G[1:-1]=.5*G[1:-1]+.25*(G[2:]+G[:-2]); c.sheet(G,FLAP,t=.004)
     for z in np.linspace(zt-.030,hz+.055,O.get('n_buttons',7)): q,n=c.hit(.018,z,.0095); c.disc(q,n,.0070,.0032,(.97,.97))
 elif cl=='zip':
-    zz=np.linspace(zt,hz+.004,60); G=np.array([[c.hit(x,z,o)[0] for x,o in((-.013,.0005),(-.009,.0035),(-.004,.0045),(.004,.0045),(.009,.0035),(.013,.0005))] for z in zz]); G[1:-1]=.5*G[1:-1]+.25*(G[2:]+G[:-2]); c.sheet(G,FLAP)
+    zz=np.linspace(zt,hz+.004,60); G=np.array([[c.hit(x,z,o)[0] for x,o in((-.012,.0005),(-.008,.0030),(-.003,.0038),(.003,.0038),(.008,.0030),(.012,.0005))] for z in zz]); G[1:-1]=.5*G[1:-1]+.25*(G[2:]+G[:-2]); c.sheet(G,FLAP)
 elif cl=='buttons':
     edge(c,-.060*S_,.046*S_,zt,hz+.004,FLAP)
     for z in np.linspace(zt-.05,hz+(.17 if hz<.65 else .07),O.get('n_buttons',5)): button(c,.016,z,.0150,(.97,.97),.0110)
 elif cl=='toggles':
     edge(c,-.055*S_,.040*S_,zt,hz+.004,FLAP)
     for z in np.linspace(zt-.045,hz+.16,4):
+        if O.get('scarf',{}).get('tails',1) and O.get('scarf') and z>zt-.29: continue          # under the ends of the scarf
         c.tube([c.hit(x,z+.002*math.sin(x*200),.0125)[0] for x in np.linspace(-.045,.045,12)],.0024,(.90,.86,.03,.02),6); c.tube([c.hit(x,z,.0175)[0] for x in np.linspace(-.006,.030,7)],[.002,.0045,.0052,.0055,.0052,.0045,.002],(.965,.965,.01,.01),8)
 # --- pockets, placed by the length of the coat
 pz=O.get('pocket_z',max(hz+.150,(.965 if not FEM else .855) if hz>.70*S_ else hz+.24)); pw,ph=.140*S_,.155*S_
@@ -126,7 +131,9 @@ if yk is not None: m=np.where(sl,al<.10,z>yz); col_=np.where(m[...,None],np.arra
 for b0,b1,cc in O.get('bands',()):          # colour or reflecting tape round body and arms: from, to (metres above the hem), colour
     m=((z>hz+b0)&(z<hz+b1)&~sl); col_=np.where(m[...,None],np.array(cc)*(1+.03*wv)[...,None],col_); H=H+.0004*m
 for b0,b1,cc in O.get('arm_bands',()): m=sl&(al>b0)&(al<b1); col_=np.where(m[...,None],np.array(cc)*(1+.03*wv)[...,None],col_); H=H+.0004*m
-H=H-.0008*ln*(kind!='wool')-.0004*ln*(kind=='wool')-.0014*g; dirt=np.clip(np.exp(-k/.07)*.6+np.exp(-h/.12)*.7+.30*np.clip(noise(SZ,50,7),0,2)*(z<hz+.3)+.12*cr,0,1); col_=col_+(np.array([.085,.058,.038])-col_)*(O.get('dirt',.40)*dirt)[...,None]; frost=np.clip(np.exp(-h/.05)*(noise(SZ,6,8)>.2),0,1); col_=col_+(np.array([.55,.55,.56])-col_)*(.10*frost)[...,None]; col_*=(1-.5*g-.25*ln)[...,None]
+if O.get('cross'):          # the patrol's cross: large on the back, small on the chest
+    X_=p[...,0]; cr_=lambda cx,cz,r:((np.abs(X_-cx)<r)&(np.abs(z-cz)<r*.33))|((np.abs(X_-cx)<r*.33)&(np.abs(z-cz)<r)); m=((cr_(0,S[2]-.185,.085)&(y>.02))|(cr_(.092*S_,zt-.150*S_,.026)&(y<-.02)))&~sl; col_=np.where(m[...,None],np.array(O['cross'])*(1+.03*wv)[...,None],col_); H=H+.0002*m
+H=H-.0008*ln*(kind!='wool')-.0004*ln*(kind=='wool')-.0014*g; dirt=np.clip(np.exp(-k/.07)*.6+np.exp(-h/.12)*.7+.30*np.clip((.75*noise(SZ,50,7)+.35*noise(SZ,9,17)),0,2)*(z<hz+.3)+.12*cr,0,1); col_=col_+(np.array([.085,.058,.038])-col_)*(O.get('dirt',.40)*dirt)[...,None]; frost=np.clip(np.exp(-h/.05)*np.clip(.5+.45*noise(SZ,6,8)+.25*noise(SZ,1.5,9),0,1),0,1); col_=col_+(np.array([.55,.55,.56])-col_)*(.10*frost)[...,None]; col_*=(1-.5*g-.25*ln)[...,None]
 save(N+'_Jacket',np.clip(col_,0,1),H,np.clip(ro,0,1),tx)
 # --- paint of the small pieces
 SZ=1024; yy,xx=np.mgrid[0:SZ,0:SZ]/SZ; yy=1-yy; wv=noise(SZ,.7,1,(2.4,.6))+noise(SZ,.7,2,(.6,2.4)); C_=np.array(TRIM)*(1+.04*wv+.07*noise(SZ,40,9))[...,None]; H=(.00001 if kind in('rubber','nylon') else .00006)*wv+(.00006 if kind=='rubber' else .0002)*noise(SZ,14,14)*(yy<.42); ro=np.full((SZ,SZ),{'rubber':.42,'nylon':.60}.get(kind,.88)); me=np.zeros((SZ,SZ))
@@ -134,12 +141,13 @@ for a0,b0,c0,d0 in((.60,.23,.99,.63),): m=(xx>a0)&(yy>b0)&(xx<c0)&(yy<d0); C_[m]
 if kind=='wool': C_*= (1+.08*(noise(SZ,1.1,1,(2.2,.8))+noise(SZ,1.1,2,(.8,2.2))))[...,None]
 R_=((*FLAP,abs(zt-hz),.060),(.62,.24,.17,.20,PW,ph),(.80,.24,.17,.20,PW,ph),(.62,.46,.17,.08,PW,.05),(.80,.46,.17,.08,PW,.05),(.62,.56,.17,.06,.14,.022),(.80,.56,.17,.06,.14,.022))+(((FLAP[0],FLAP[1]+.10,FLAP[2],FLAP[3],abs(zt-hz),.060),) if OPEN else ())
 if cl!='zip' or OPEN: hems(C_,H,xx,yy,R_,(.005,.011))
-else: m=(xx>.61)&(yy<.11); q=(yy-.02)/.08; te=np.abs(q-.5)<.17; th=np.sin(xx*abs(zt-hz)/.36/.0062*2*np.pi)>0; C_[m]=np.where((te&th)[...,None],np.array([.16,.155,.15]),np.where(te[...,None],np.array([.03,.03,.03]),np.array(TRIM)*.7))[m]; me[m]=(te&th)[m]*.9; ro[m]=np.where(te&th,.4,.85)[m]; H[m]=(.0007*(te&th))[m]; hems(C_,H,xx,yy,R_[1:],(.005,.011))
+else: m=(xx>.61)&(yy<.11); q=(yy-.02)/.08; te=np.abs(q-.5)<.13; th=np.sin(xx*abs(zt-hz)/.36/.0040*2*np.pi+np.pi*(q>.5))>0; C_[m]=np.where((te&th)[...,None],np.array([.16,.155,.15]),np.where(te[...,None],np.array([.03,.03,.03]),np.array(TRIM)*.7))[m]; me[m]=(te&th)[m]*.9; ro[m]=np.where(te&th,.4,.85)[m]; H[m]=(.0007*(te&th))[m]; hems(C_,H,xx,yy,R_[1:],(.005,.011))
 for rx,ry,rw,rh,wm,hm in R_[:5]: e=np.minimum(np.minimum(xx-rx,rx+rw-xx)*wm/rw,np.minimum(yy-ry,ry+rh-yy)*hm/rh); k=np.where(e>-.003,np.exp(-np.clip(e,0,1)/.0035),0)*np.clip(.6+.5*noise(SZ,12,41),0,1); C_+=(np.array(PALE)-C_)*(.45*k)[...,None]
 fl=noise(SZ,2.2,4)+.6*noise(SZ,1,5)
-if col=='fleece': m=(xx<.61)&(yy<.19); C_[m]=(np.array(LINE)*(1+.15*fl)[...,None])[m]; H[m]=(.0007*fl)[m]; ro[m]=.97; me[m]=0
+if col=='fleece': fs=O.get('soft_collar'); cu=(1.6*np.abs(noise(SZ,2.3,44))**.7+.5*noise(SZ,.9,45)-1.2) if fs else fl; m=(xx<.61)&(yy<.19); C_[m]=(np.array(LINE)*(1+(.10 if fs else .15)*cu)[...,None])[m]; H[m]=((.00045 if fs else .0007)*cu)[m]; ro[m]=.97; me[m]=0
 elif col=='stand': m=(xx<.61)&(yy>.02+.16*1.7/11)&(yy<.02+.16*4.4/11); C_[m]=(np.array(LINE)*(1+.16*fl)[...,None])[m]; H[m]=(.0005*fl)[m]; ro[m]=.97
 wa=np.sin(xx*2*np.pi*150)*(1 if O.get('under_ribs',1) else np.sin(yy*2*np.pi*150)); m=(yy>.65)&(yy<.85)&(xx<.44); C_[m]=(np.array(UNDER)*(1+.18*wa)[...,None])[m]; H[m]=(.0003*wa)[m]; ro[m]=.92
+if O.get('neckline'): C_[m]=(np.array(UNDER)*(1+.05*wv)[...,None])[m]; H[m]=(.00005*wv)[m]; k_=(xx>.795)&(yy>.855)&(xx<.885)&(yy<.915); C_[k_]=(np.array(O.get('tie',UNDER))*(1+.06*np.sin((xx+yy)*2*np.pi*170))[...,None])[k_]; H[k_]=0; ro[k_]=.55
 if O.get('plaid'): u_,v_=(xx-.02)/.40*.34,(yy-.66)/.18*.24; b1=(np.sin(u_*2*np.pi/.030)>.1)*1.; b2=(np.sin(v_*2*np.pi/.030)>.1)*1.; C_[m]=(np.array(UNDER)*(1-.42*(b1+b2))[...,None]*(1+.06*wv)[...,None])[m]
 if O.get('scarf'):
     sc=O['scarf']; 
