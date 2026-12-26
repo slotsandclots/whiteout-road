@@ -553,7 +553,7 @@ TSharedRef<SWidget> SWRHud::BuildStatus()
 	if (G->GetHoursLeft() >= 0)
 	{
 		const int32 Spare = G->GetHoursSpare();
-		Stat(TEXT("Harbor freezes in"), FString::Printf(TEXT("%d h"), G->GetHoursLeft()), Spare < 0 ? ColRed : (Spare < 4 ? ColAmber : ColText));
+		Stat(G->IsInland() ? TEXT("Road closes in") : TEXT("Harbor freezes in"), FString::Printf(TEXT("%d h"), G->GetHoursLeft()), Spare < 0 ? ColRed : (Spare < 4 ? ColAmber : ColText));
 	}
 	Stat(TEXT("Weather"), G->GetWeatherLabel());
 	const FWRJ& ResList = G->GetData()->Config[TEXT("resources")];

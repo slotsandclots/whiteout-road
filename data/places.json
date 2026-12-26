@@ -2,8 +2,51 @@
   "on": 1,
   "day": 3,
   "known": 2,
-  "nightly": 0,
+  "nightly": [
+    0,
+    0,
+    0,
+    1,
+    1
+  ],
   "leaveAt": -2,
+  "late": {
+    "text": [
+      {
+        "if": {
+          "minCompanions": 1
+        },
+        "text": [
+          "@you The storm's got here first. The road's gone. Everybody out, and dig.",
+          "@other|random How far do we have to dig?",
+          "@you Until we get there."
+        ]
+      },
+      {
+        "if": {
+          "maxCompanions": 0
+        },
+        "text": [
+          "@you The storm's got here first. The road's gone. All right. I'll dig."
+        ]
+      }
+    ],
+    "fx": [
+      {
+        "op": "tired",
+        "who": "everyone"
+      },
+      {
+        "op": "hurt",
+        "who": "player"
+      },
+      {
+        "op": "hold",
+        "who": "lowHold",
+        "n": -1
+      }
+    ]
+  },
   "title": "Where the road splits",
   "text": [
     {
@@ -27,16 +70,27 @@
   ],
   "fan": "{names} wants this.",
   "fans": "{names} want this.",
+  "loses": "{names} won't come with you.",
   "leaves": [
     [
       "@actor No. I'm not going there. I've gone along with everything you wanted, and I'm done.",
-      "@you It's ten miles to anywhere.",
+      "@you It's ten miles to the next house.",
       "@actor Then I'd better start walking."
     ],
     [
       "@actor Stop the car. Let me out.",
       "@you You'll freeze.",
       "@actor I'll take my chances. I'd rather that than take yours."
+    ],
+    [
+      "@actor I'll get my bag.",
+      "@you You don't have to do this.",
+      "@actor I know I don't. I want to."
+    ],
+    [
+      "@actor That's not where I'm going. You knew that when I got in.",
+      "@you It's getting dark. At least wait until morning.",
+      "@actor It'll be just as far in the morning."
     ]
   ],
   "leaveLine": "Got out where the road splits, day {day}.",
@@ -117,7 +171,7 @@
     "holt": {
       "to": "forest",
       "text": [
-        "@holt Not the port. There'll be soldiers there. The cabin. Nobody gives orders to a tree."
+        "@holt Not the port. There'll be soldiers there. The cabin. There's nobody up there to give me an order."
       ]
     },
     "lucille": {
@@ -409,8 +463,25 @@
           "text": [
             "@w_ranger Hello? I'm the ranger. This is my cabin. You're thinner than I am. How'd you get through the winter?",
             "@you We had enough.",
-            "@w_ranger We? Is there somebody else here?",
-            "@you No. I don't know why I said that."
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@w_ranger There was nothing in that cupboard. I know. I emptied it.",
+                "@other|random We had enough.",
+                "@w_ranger All right. I'll sleep in the truck, I think."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@w_ranger We? Is there somebody else here?",
+                "@you No. I don't know why I said that."
+              ]
+            }
           ]
         },
         {
@@ -422,12 +493,34 @@
           "stage": "cabin",
           "see": "Morning in the cabin. A table laid for one more than there are. Through the window, the lake has cracked down the middle.",
           "text": [
-            "@random You can go and tell them. The ice has cracked. They wanted to know.",
-            "@random You're the one who should tell them.",
-            "@random All right. Give me a minute. I'll go out there and tell them."
+            {
+              "if": {
+                "minCompanions": 2
+              },
+              "text": [
+                "@random The ice has cracked. You asked me to look, every morning, and it's cracked.",
+                "@other They can't hear you.",
+                "@random I know they can't. I said I'd tell them."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 1
+              },
+              "text": [
+                "@other The ice has cracked. You told me to look, every morning, and it's cracked.",
+                "@other I know you can't hear me. I said I'd tell you."
+              ]
+            }
+          ],
+          "after": [
+            "@own I've got your coat on. I hope that's all right.",
+            "@own I still leave you the end of the bread. Nobody else eats it, either.",
+            "@own You said you'd eaten. I should've known. I did know.",
+            "@own I carved your name over the door. It isn't very straight."
           ],
           "why": {
-            "text": "You gave the others your share.",
+            "text": "You gave away your share of the food.",
             "came": "They lived to see the ice break up."
           }
         },
@@ -501,10 +594,25 @@
               },
               "text": [
                 "@other|random There's a cabin across the lake.",
-                "@you There isn't. I walked all the way around it in the fall.",
+                "@you There isn't. I walked all the way around it last week.",
                 "@other|random There's a light on. There are people in the window.",
                 "@you How many?",
-                "@other|random As many as us.",
+                {
+                  "if": {
+                    "noFlag": "w_lost"
+                  },
+                  "text": [
+                    "@other|random As many as us."
+                  ]
+                },
+                {
+                  "if": {
+                    "flag": "w_lost"
+                  },
+                  "text": [
+                    "@other|random As many as there were of us when we got here."
+                  ]
+                },
                 "@you Wave.",
                 "@other|random They're waving, too."
               ]
@@ -514,14 +622,14 @@
                 "maxCompanions": 0
               },
               "text": [
-                "@you There's a cabin across the lake. There wasn't one. I walked all the way around it.",
+                "@you There's a cabin across the lake. There wasn't one. I walked all the way around it last week.",
                 "@you There's a light on. There's somebody in the window.",
                 "@you I waved. So did they."
               ]
             }
           ],
           "why": {
-            "text": "You put out every light, and never found out who they were.",
+            "text": "There were lights on the lake.",
             "came": "They're still out there. They haven't come any closer."
           }
         },
@@ -563,7 +671,7 @@
           ],
           "why": {
             "text": "You went into the woods for the winter.",
-            "came": "Most of you came out of it."
+            "came": "You came out of it. Not everybody did."
           }
         },
         {
@@ -589,23 +697,9 @@
                 "noFlag": "w_found"
               },
               "text": [
-                {
-                  "if": {
-                    "minCompanions": 1
-                  },
-                  "text": [
-                    "@other|random Somebody's coming up the trail.",
-                    "@you Put some more water in the soup."
-                  ]
-                },
-                {
-                  "if": {
-                    "maxCompanions": 0
-                  },
-                  "text": [
-                    "@you There's somebody coming up the trail. They're waving. I'd better put some water in the soup."
-                  ]
-                }
+                "@w_ranger Hello, the house! Is that my cabin? Is that smoke coming out of my chimney?",
+                "@you Is it your stove? It leans!",
+                "@w_ranger It's always leaned! I thought I'd come back to a pile of snow!"
               ]
             },
             {
@@ -639,7 +733,7 @@
       "hint": "A whole city, and hardly anybody in it. It'll take people who stick together.",
       "hear": [
         [
-          "@c_voice This is Carrow. If there's anybody on this channel, we've got a building, and we've got a boiler. We could use some company."
+          "@c_keys This is Carrow. If there's anybody on this channel, there's nineteen of us, in an apartment house. We've got a boiler. It works on Sundays. We could use some company."
         ],
         [
           "@you There's a bus ticket in the door pocket. Carrow, one way. Somebody's written on the back. \"It's empty now. It's safe. Come home.\""
@@ -769,10 +863,63 @@
           "noAfter": true,
           "see": "A lit building in a dark city. On the top floor, one window is dark, with somebody standing in it.",
           "text": [
-            "@c_keys You never come down to supper.",
-            "@you I'm not hungry.",
-            "@c_keys You've been here a month. I've never seen you eat.",
-            "@you I ate before I got here."
+            {
+              "if": {
+                "flag": "c_lit"
+              },
+              "text": [
+                {
+                  "if": {
+                    "minCompanions": 1
+                  },
+                  "text": [
+                    "@c_keys You never come down to supper. None of you.",
+                    "@other|random We're not hungry.",
+                    "@c_keys You've been here for months. I've never seen one of you eat.",
+                    "@you We ate before we got here."
+                  ]
+                },
+                {
+                  "if": {
+                    "maxCompanions": 0
+                  },
+                  "text": [
+                    "@c_keys You never come down to supper.",
+                    "@you I'm not hungry.",
+                    "@c_keys You've been here for months. I've never seen you eat.",
+                    "@you I ate before I got here."
+                  ]
+                }
+              ]
+            },
+            {
+              "if": {
+                "noFlag": "c_lit"
+              },
+              "text": [
+                {
+                  "if": {
+                    "minCompanions": 1
+                  },
+                  "text": [
+                    "@other|random Do you ever think about it?",
+                    "@you No.",
+                    "@other|random No. Me neither.",
+                    "@you Eat your soup.",
+                    "@other|random I'm not hungry."
+                  ]
+                },
+                {
+                  "if": {
+                    "maxCompanions": 0
+                  },
+                  "text": [
+                    "@you I found a whole pallet of soup today. I put it all on the shelf. I lined up the labels.",
+                    "@you I'm not hungry. I ate before I got here."
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -811,23 +958,24 @@
           }
         },
         {
-          "id": "city_tower",
+          "id": "city_shut",
           "if": {
-            "flag": "c_tower"
+            "flag": "c_shut",
+            "noFlag": "c_many"
           },
-          "title": "The lit window",
+          "title": "The warm house",
           "stage": "town_street",
-          "see": "Night over the dead city. Your building has its lights on. So does one window at the top of the tower, and a small figure in it is waving.",
+          "see": "A big building, lit and warm, its door standing open. People go by on the far side of the street, and none of them look at it.",
           "text": [
-            "@you There's no power up there. There's nobody up there. I've been told that, over and over.",
             {
               "if": {
                 "minCompanions": 1
               },
               "text": [
-                "@other|random They're waving again.",
-                "@you Don't wave back.",
-                "@other|random I've been waving back since March."
+                "@other|random There's a family out there. They stopped right under our window.",
+                "@you And?",
+                "@other|random And somebody said something to them, and they crossed the street.",
+                "@you Leave the door unlocked. Somebody won't have heard about us."
               ]
             },
             {
@@ -835,14 +983,56 @@
                 "maxCompanions": 0
               },
               "text": [
-                "@you They're waving again. Every night, at a quarter past one.",
-                "@you I've started waving back. It seemed rude."
+                "@you There's a family out there. They stopped right under my window. Somebody said something to them, and they crossed the street.",
+                "@you I've left the door unlocked. Somebody won't have heard about me."
+              ]
+            }
+          ],
+          "after": [
+            "@own There's room in here for fifty people. I counted.",
+            "@own I saw that woman from the school again. She pretended she didn't see me.",
+            "@own I'd like to go and find them. I'd like you to come with me.",
+            "@own It's warm. I'll say that for it. It's very warm."
+          ],
+          "why": {
+            "text": "You kept the door shut in Carrow.",
+            "came": "Everybody in the city heard about it."
+          }
+        },
+        {
+          "id": "city_tower",
+          "if": {
+            "flag": "c_tower"
+          },
+          "title": "Somebody in the building",
+          "stage": "town_street",
+          "see": "A hallway on an upper floor, one bulb on. A door stands open a hand's width. On the mat outside it are two cans, side by side, labels to the front.",
+          "text": [
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random There was a can outside the door again this morning. Peaches.",
+                "@you Who's leaving them?",
+                "@other|random Nobody. I asked on every floor.",
+                "@you Did you leave a note?",
+                "@other|random I wrote \"Thank you.\" It was gone this morning. There were two cans."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you There was a can outside the door again this morning. Peaches. I've asked on every floor. It isn't anybody.",
+                "@you I left a note. I wrote \"Thank you.\" It was gone this morning. There were two cans."
               ]
             }
           ],
           "why": {
-            "text": "Somebody waved at you from the tower.",
-            "came": "You never found out who it was."
+            "text": "There was a light in the tower.",
+            "came": "You never found out who it was. They know where you live."
           }
         },
         {
@@ -853,7 +1043,9 @@
               "n": 0,
               "of": [
                 "c_trust",
-                "c_many"
+                "c_many",
+                "c_lit",
+                "c_some"
               ]
             }
           },
@@ -862,7 +1054,7 @@
           "noAfter": true,
           "see": "One lit window in a dark city, seen from very high up.",
           "text": [
-            "@you I slept in a different house every night this week. I leave a note each time. I say thank you.",
+            "@you I go into a different house every day. I leave a note each time. I say thank you.",
             {
               "if": {
                 "flag": "c_strong"
@@ -873,10 +1065,10 @@
             },
             {
               "if": {
-                "noFlag": "c_strong"
+                "flag": "c_store"
               },
               "text": [
-                "@you If anybody finds one, look for the light in the lobby. That's me. Knock three times."
+                "@you If anybody finds one, I'm at the department store. Third floor, with the beds. Knock three times."
               ]
             }
           ]
@@ -904,7 +1096,7 @@
                 "flag": "c_some"
               },
               "text": [
-                "@you I have. That's the woman from the school. Her husband's with her. Look at that. He's standing up."
+                "@c_neighbor I have. That's my husband. Look at him. He's standing up!"
               ]
             },
             {
@@ -1104,6 +1296,12 @@
             "@you Listen to that. She's blowing the whistle. That's for me.",
             "@you It's not so bad here. It's got a roof."
           ],
+          "after": [
+            "@own They've got your name on the passenger list. I made them write it down.",
+            "@own I keep looking back up the line. You can't see the pass from here. I still look.",
+            "@own I'm going back up with the search party. Don't you dare fall asleep up there.",
+            "@own She blew the whistle for you. I hope you heard it."
+          ],
           "why": {
             "text": "You pulled the pin yourself.",
             "came": "The train got over the pass without you."
@@ -1140,8 +1338,8 @@
             }
           ],
           "why": {
-            "text": "You unhooked the last car.",
-            "came": "The train got over the pass. Not everybody was on it."
+            "text": "The train was too heavy for the pass.",
+            "came": "It got over. Not everybody was on it."
           }
         },
         {
@@ -1220,6 +1418,14 @@
               },
               "text": [
                 "@you Put your hand on the glass. It's warm."
+              ]
+            },
+            {
+              "if": {
+                "flag": "t_lost"
+              },
+              "text": [
+                "@you I keep looking back. There's nobody on the track. I still keep looking."
               ]
             },
             {

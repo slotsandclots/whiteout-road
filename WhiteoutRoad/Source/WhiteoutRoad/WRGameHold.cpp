@@ -448,6 +448,11 @@ void UWRGame::Fork(const TArray<FString>& InParas)
 		Ctx.Own = Id;
 		Lines.Append(Say(X[TEXT("wants")][*Id][TEXT("text")], Ctx));
 	}
+	// who gets out if the road goes there. A child does not get out by the road
+	const auto Quits = [this, Wish](const FString& Id, const FString& To)
+	{
+		return Wish.Contains(Id) && Wish.FindRef(Id) != To && P(Id).Bond <= D->Places[TEXT("leaveAt")].I() && !Book.Contains(Id) && CompJ(Id)[TEXT("age")].I() >= 18;
+	};
 	FWRScreen S = Scene(X[TEXT("title")].S(), TEXT("car_interior"), Lines);
 	S.bMap = true;
 	TArray<FString> All = Known;
@@ -455,8 +460,8 @@ void UWRGame::Fork(const TArray<FString>& InParas)
 	for (const FString& Id : All)
 	{
 		const FWRJ& W = Id == TEXT("port") ? X[TEXT("port")] : Way(Id);
-		TArray<FString> Fans;
-		for (const FString& C : Cs) { if (Wish.FindRef(C) == Id) { Fans.Add(C); } }
+		TArray<FString> Fans, Lost1;
+		for (const FString& C : Cs) { if (Wish.FindRef(C) == Id) { Fans.Add(C); } if (Quits(C, Id)) { Lost1.Add(C); } }
 		FString Hint = W[TEXT("hint")].S();
 		if (Fans.Num())
 		{
@@ -464,21 +469,29 @@ void UWRGame::Fork(const TArray<FString>& InParas)
 			Ctx.Names = Names(Fans);
 			Hint += TEXT(" ") + Fmt(X[Fans.Num() > 1 ? TEXT("fans") : TEXT("fan")].S(), Ctx);
 		}
+		if (Lost1.Num())
+		{
+			FWRCtx Ctx;
+			Ctx.Names = Names(Lost1);
+			Hint += TEXT(" ") + Fmt(X[TEXT("loses")].S(), Ctx);
+		}
 		S.Choices.Add(Choice(TEXT("go_") + Id, W[TEXT("label")].S(), Hint));
 	}
-	Show(S, [this, Cs, Wish](const FWRInput& In)
+	Show(S, [this, Cs, Wish, Quits](const FWRInput& In)
 	{
 		const FWRJ& Xp = D->Places;
 		const FString To = In.Id.Mid(3);
 		const FWRJ& W = To == TEXT("port") ? Xp[TEXT("port")] : Way(To);
 		TArray<FString> Said = Say(W[TEXT("go")], AboutCtx()), Notes;
+		const FWRJ& Leaves = Xp[TEXT("leaves")];
+		int32 Out1 = 0;
 		for (const FString& Id : Cs)
 		{
 			if (!Wish.Contains(Id)) { continue; }
 			const bool bPleased = Wish.FindRef(Id) == To;
-			if (!bPleased && P(Id).Bond <= Xp[TEXT("leaveAt")].I() && !Book.Contains(Id))
+			if (Quits(Id, To))
 			{
-				Said.Append(Say(Turn(TEXT("fork"), Xp[TEXT("leaves")]), AboutCtx(Id)));
+				Said.Append(Say(Leaves[(int32(uint32(Seed) % uint32(Leaves.Len())) + Out1++) % Leaves.Len()], AboutCtx(Id)));
 				Gone(Id, Fmt(Xp[TEXT("leaveLine")].S(), AboutCtx(Id)), &Notes);
 				continue;
 			}
@@ -531,6 +544,7 @@ void UWRGame::EndPlace()
 	const TArray<FString> Cs = Comps();
 	FWRCtx Ctx = AboutCtx();
 	Ctx.Names = Names(Cs);
+	for (const FString& Id : Cs) { if (Id != Ctx.Other) { Ctx.Random = Id; break; } }
 	const FWRJ* End = &W[TEXT("ends")].Arr.Last();
 	for (const FWRJ& X : W[TEXT("ends")].Arr) { if (ForcedBad.IsEmpty() ? Test(X[TEXT("if")], FWRCtx()) : X[TEXT("id")].S() == ForcedBad) { End = &X; break; } }
 
@@ -541,16 +555,18 @@ void UWRGame::EndPlace()
 	S.Stage = (*End)[TEXT("stage")].S();
 	S.Paras = Say((*End)[TEXT("text")], Ctx);
 	S.See = (*End)[TEXT("see")].S(); // what the cutscene shows
+	const FWRJ& After = (*End)[TEXT("after")]; // you are not there anymore: what they say about you
 	if (!(*End)[TEXT("noAfter")].Truthy())
 	{
-		int32 Low = 0;
+		int32 Low = 0, Said1 = 0;
 		for (const FString& Id : Cs)
 		{
 			FWREpilogue Ep;
 			Ep.Name = P(Id).Name;
 			FWRCtx EpCtx = AboutCtx(Id);
 			EpCtx.Own = Id;
-			if (P(Id).Bond >= 0) { Ep.Id = Id + TEXT("_") + Dest; Ep.Text = SayText(W[TEXT("people")][*Id], EpCtx); }
+			if (After.Len()) { Ep.Id = Id + TEXT("_") + S.Result; Ep.Text = SayText(After[Said1++ % After.Len()], EpCtx); }
+			else if (P(Id).Bond >= 0) { Ep.Id = Id + TEXT("_") + Dest; Ep.Text = SayText(W[TEXT("people")][*Id], EpCtx); }
 			else { Ep.Id = Id + TEXT("_") + Dest + TEXT("_low"); Ep.Text = SayText(W[TEXT("low")][Low++ % W[TEXT("low")].Len()], EpCtx); }
 			S.Epilogues.Add(Ep);
 		}
@@ -909,7 +925,7 @@ TArray<FString> UWRGame::HoldDawn()
 		const int32 Ears = bTaped && Rider != Id ? 0 : 1;
 		if (!bCandle)
 		{
-			N -= (Dest.IsEmpty() ? At(Dn[TEXT("nightly")]) : D->Places[TEXT("nightly")].I()) + Near * Ears * V(TEXT("loud")) * (Id == Hd[TEXT("power")][TEXT("early")].S() ? 2 : 1);
+			N -= At(Dest.IsEmpty() ? Dn[TEXT("nightly")] : D->Places[TEXT("nightly")]) + Near * Ears * V(TEXT("loud")) * (Id == Hd[TEXT("power")][TEXT("early")].S() ? 2 : 1);
 			if (Guards.Num() == 1 && Guards[0] == Id) { N -= V(TEXT("alone")); }
 			if (Pn.bTired && Pn.Hunger >= 2) { N -= V(TEXT("worn")); }
 			if (GriefDay == Last) { N -= V(TEXT("grief")) * (Priest.IsEmpty() ? 1 : Priest == Id ? 2 : 0); }

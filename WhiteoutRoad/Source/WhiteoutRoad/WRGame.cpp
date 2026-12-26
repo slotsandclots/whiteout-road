@@ -2061,7 +2061,7 @@ int32 UWRGame::LegCost(const FWRJ& N) const
 }
 
 // ---------- hours until the harbor freezes (config.json, clock) and stops you see before you know what they are (unknown)
-bool UWRGame::ClockOn() const { return D.IsValid() && Dest.IsEmpty() && D->Config[TEXT("clock")][TEXT("on")].Truthy(); }
+bool UWRGame::ClockOn() const { return D.IsValid() && D->Config[TEXT("clock")][TEXT("on")].Truthy(); }
 bool UWRGame::UnknownOn() const { return D.IsValid() && D->Config[TEXT("unknown")][TEXT("on")].Truthy(); }
 FString UWRGame::PlaceName() const { return (bPassed && Side.IsNull() ? FString(TEXT("the roadside past ")) : FString()) + NodeJ()[TEXT("name")].S(); }
 int32 UWRGame::LegHours(const FWRJ& N) const
@@ -2085,13 +2085,13 @@ TArray<FString> UWRGame::HoursLine() const
 {
 	if (!ClockOn()) { return TArray<FString>(); }
 	const int32 Need = NeedHours();
-	return SayLine(Hours <= 0 ? TEXT("hoursLate") : Need > Hours ? TEXT("hoursShort") : TEXT("hours"),
+	return SayLine(*HoursKey(Hours <= 0 ? TEXT("hoursLate") : Need > Hours ? TEXT("hoursShort") : TEXT("hours")),
 		AboutCtx(FString(), { { TEXT("hours"), FString::FromInt(Hours) }, { TEXT("need"), FString::FromInt(Need) } }));
 }
 // the harbor on the radio: how far the ice has come, each report once
 TArray<FString> UWRGame::IceReport()
 {
-	if (!ClockOn()) { return TArray<FString>(); }
+	if (!ClockOn() || !Dest.IsEmpty()) { return TArray<FString>(); }
 	const FWRJ& Ice = D->Config[TEXT("clock")][TEXT("ice")];
 	int32 N = IceSaid;
 	while (N < Ice.Arr.Num() && Hours < Ice[N][TEXT("under")].I()) { ++N; }
@@ -2177,7 +2177,13 @@ void UWRGame::Travel(const FWRJ* N, int32 Shown, int32 Took)
 		Visited.AddUnique(Node);
 		if ((*N)[TEXT("type")].S() == TEXT("goal"))
 		{
-			if (ClockOn() && Hours < 0) { Over = TEXT("too_late"); EndFail(); return; }
+			if (ClockOn() && Hours < 0)
+			{
+				if (Dest.IsEmpty()) { Over = TEXT("too_late"); EndFail(); return; }
+				const FWRJ& Late = D->Places[TEXT("late")]; // the road is shut: you get there, and it costs you
+				Paras.Append(Say(Late[TEXT("text")], AboutCtx()));
+				ApplyFx(Late[TEXT("fx")], FWRCtx());
+			}
 			RunEvent(Event(Dest.IsEmpty() ? FString(TEXT("x_narrows")) : Way(Dest)[TEXT("start")].S()), FWRCtx(), [this]() { if (!Over.IsEmpty()) { EndFail(); } else if (!Dest.IsEmpty()) { EndPlace(); } else { EndArrival(); } }, Paras);
 			return;
 		}
@@ -2208,7 +2214,7 @@ void UWRGame::FinalLeg(const TArray<FString>& Report)
 	const bool bLost = Hours + Saves < Need; // not even flat out
 	if (ClockOn())
 	{
-		Paras.Append(SayLine(bLost ? TEXT("hoursLate") : TEXT("lastLegHours"), AboutCtx(FString(), { { TEXT("hours"), FString::FromInt(Hours) }, { TEXT("need"), FString::FromInt(Need) } })));
+		Paras.Append(SayLine(*HoursKey(bLost ? TEXT("hoursLate") : TEXT("lastLegHours")), AboutCtx(FString(), { { TEXT("hours"), FString::FromInt(Hours) }, { TEXT("need"), FString::FromInt(Need) } })));
 	}
 	if (!ClockOn() || Hours >= Need)
 	{
@@ -2217,8 +2223,8 @@ void UWRGame::FinalLeg(const TArray<FString>& Report)
 	}
 	// too slow by an hour or two: the car can still pay for it
 	FWRScreen S = Scene(TEXT("The last leg"), TEXT("car_interior"), Paras);
-	S.Choices.Add(Choice(TEXT("push"), TEXT("Drive it flat out: saves ") + HoursText(Saves), bLost ? TEXT("Even flat out, you would be too late.") : CarCond >= Harm ? TEXT("The car takes damage, and there is a bridge ahead.") : TEXT("The car would not survive it."), bLost || CarCond < Harm));
-	S.Choices.Add(Choice(TEXT("drive"), TEXT("Drive"), TEXT("You will be too late.")));
+	S.Choices.Add(Choice(TEXT("push"), TEXT("Drive it flat out: saves ") + HoursText(Saves), bLost ? TEXT("Even flat out, you would be too late.") : CarCond >= Harm ? (Dest.IsEmpty() ? TEXT("The car takes damage, and there is a bridge ahead.") : TEXT("The car takes damage.")) : TEXT("The car would not survive it."), bLost || CarCond < Harm));
+	S.Choices.Add(Choice(TEXT("drive"), TEXT("Drive"), Dest.IsEmpty() ? TEXT("You will be too late.") : TEXT("The road will be shut. You would have to dig your way through.")));
 	Show(S, [this, N, Saves, Harm, Cost](const FWRInput& In)
 	{
 		if (In.Id == TEXT("push")) { Hours += Saves; CarCond -= Harm; }

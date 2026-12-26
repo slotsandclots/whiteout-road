@@ -63,7 +63,7 @@
        "actorHurt": true
       },
       "text": [
-       "@you Take the food. We can sleep in our coats, but we can't eat them.",
+       "@you Take the food.",
        "@you Slowly. Lean on me. We'll stop whenever you want."
       ],
       "fx": [
@@ -88,7 +88,7 @@
        "actorHurt": false
       },
       "text": [
-       "@you Food first. A cold house is still a house."
+       "@you Food first. The rest can stay in the car."
       ],
       "fx": [
        {
@@ -132,7 +132,7 @@
        "actorHurt": true
       },
       "text": [
-       "@you The saw, the nails and the wire. We can't cut wood with soup.",
+       "@you The saw, the nails and the wire.",
        "@you Slowly. Lean on me. We'll stop whenever you want."
       ],
       "fx": [
@@ -220,7 +220,7 @@
    {
     "id": "twice",
     "label": "Make two trips",
-    "hint": "Everything gets there. The second trip is in the dark.",
+    "hint": "It'll be dark before the second trip's done, and there's a creek to cross.",
     "outcomes": [
      {
       "text": [
@@ -245,12 +245,12 @@
        }
       ],
       "w": 2,
-      "cine": "scene"
+      "cine": "vignette"
      },
      {
       "text": [
        "@you My foot went through the ice. It's soaked. Keep going, keep going!",
-       "@you That's everything. Get a fire lit. I can't feel my toes."
+       "@you That's everything. I need a fire. I can't feel my toes."
       ],
       "fx": [
        {
@@ -264,6 +264,32 @@
        {
         "op": "hurt",
         "who": "player"
+       },
+       {
+        "op": "next",
+        "event": "w_jobs"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you The sled's going. It's going! Let go of the rope!",
+       "@you That was the food. That was all of the food. It's under the ice."
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "w_tools"
+       },
+       {
+        "op": "tired",
+        "who": "everyone"
+       },
+       {
+        "op": "morale",
+        "n": -1
        },
        {
         "op": "next",
@@ -387,7 +413,7 @@
     "outcomes": [
      {
       "text": [
-       "@you Hand me up another board. That's it. I can't see the sky anymore."
+       "@you One more board. That's it. I can't see the sky anymore."
       ],
       "fx": [
        {
@@ -411,7 +437,7 @@
        "noFlag": "w_tools"
       },
       "text": [
-       "@you It's patched. I came down faster than I went up. No, don't touch it. Is it swelling?"
+       "@you It's patched. I came down faster than I went up. I think it's swelling."
       ],
       "fx": [
        {
@@ -439,7 +465,7 @@
    {
     "id": "hunt_roof",
     "label": "Set traps, then patch the roof",
-    "hint": "You'd be burning the chairs by January.",
+    "hint": "There's no wood cut. You'd be burning the chairs.",
     "outcomes": [
      {
       "text": [
@@ -467,7 +493,7 @@
        "noFlag": "w_carried"
       },
       "text": [
-       "@you The roof's on. The traps are empty. We'll try again tomorrow."
+       "@you The roof's on. The traps are empty. I'll look again tomorrow."
       ],
       "fx": [
        {
@@ -585,7 +611,7 @@
    {
     "id": "in",
     "label": "Let them in",
-    "hint": "Two more people to feed until spring.",
+    "hint": "Two more people to feed until spring. He might be able to help. He might not.",
     "outcomes": [
      {
       "text": [
@@ -610,7 +636,35 @@
         "event": "w_lake"
        }
       ],
-      "w": 3,
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Get those boots off her. Sit there. Right there, by the stove.",
+       "@w_father Thank you. I sold shoes. I don't know how to do any of this. I'll chop. I'll carry. Whatever you want.",
+       "@you Eat first."
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "w_guests"
+       },
+       {
+        "op": "res",
+        "res": "food",
+        "n": -2
+       },
+       {
+        "op": "morale",
+        "n": 1
+       },
+       {
+        "op": "next",
+        "event": "w_lake"
+       }
+      ],
+      "w": 1,
       "cine": "scene"
      },
      {
@@ -640,10 +694,6 @@
         "flag": "w_guests"
        },
        {
-        "op": "flag",
-        "flag": "w_meat"
-       },
-       {
         "op": "morale",
         "n": 1
        },
@@ -664,7 +714,7 @@
    },
    {
     "id": "feed",
-    "label": "Give them food, and show them the way to the ranger station",
+    "label": "Give them 2 food, and show them the way to the ranger station",
     "hint": "It's six miles, and it's getting dark.",
     "outcomes": [
      {
@@ -674,6 +724,11 @@
        "@you Take the food. Go now, while you can still see."
       ],
       "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -2
+       },
        {
         "op": "flag",
         "flag": "w_sent"
@@ -690,7 +745,12 @@
       "w": 1,
       "cine": "scene"
      }
-    ]
+    ],
+    "requires": {
+     "res": {
+      "food": 2
+     }
+    }
    },
    {
     "id": "no",
@@ -752,7 +812,7 @@
   "stage": "cabin",
   "weight": 1,
   "text": [
-   "# The longest night of the year.",
+   "# The coldest night of January.",
    {
     "if": {
      "minCompanions": 1
@@ -968,7 +1028,7 @@
   "weight": 1,
   "if": {
    "flagMax": {
-    "n": 2,
+    "n": 3,
     "of": [
      "w_food",
      "w_wood",
@@ -1003,7 +1063,7 @@
    {
     "id": "share",
     "label": "Share what's left, for as long as it lasts",
-    "hint": "Everybody goes hungry. The weakest may not get through it.",
+    "hint": "Everybody goes hungry. Whoever's hurt may not get through it.",
     "outcomes": [
      {
       "text": [
@@ -1016,7 +1076,7 @@
         "n": 1
        }
       ],
-      "w": 2,
+      "w": 3,
       "cine": "scene"
      },
      {
@@ -1041,6 +1101,29 @@
       ],
       "w": 1,
       "cine": "scene"
+     },
+     {
+      "if": {
+       "minCompanions": 1,
+       "anyHurt": true
+      },
+      "text": [
+       "@you I gave out the soup. There's one bowl left over.",
+       "@you Who hasn't... Oh. Oh, no."
+      ],
+      "fx": [
+       {
+        "op": "kill",
+        "who": "hurt",
+        "line": "Died at Hollow Pine, in February."
+       },
+       {
+        "op": "flag",
+        "flag": "w_lost"
+       }
+      ],
+      "w": 3,
+      "cine": "death"
      }
     ]
    },
@@ -1188,6 +1271,10 @@
       ],
       "fx": [
        {
+        "op": "flag",
+        "flag": "c_lit"
+       },
+       {
         "op": "next",
         "event": "c_share"
        }
@@ -1228,9 +1315,29 @@
     "outcomes": [
      {
       "text": [
-       "@you There's a whole floor of beds, and they're all made. Pick one that faces the stairs."
+       "@you There's a whole floor of beds, and they're all made.",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@us Pick one that faces the stairs."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you I'll take one that faces the stairs."
+        ]
+       }
       ],
       "fx": [
+       {
+        "op": "flag",
+        "flag": "c_store"
+       },
        {
         "op": "res",
         "res": "food",
@@ -1373,7 +1480,7 @@
     "outcomes": [
      {
       "text": [
-       "@c_keys The last man who had that job opened the door for his wife. She'd been dead a year.",
+       "@c_keys The last man who had that job opened the door. He said it was his wife out there. It wasn't anybody's wife.",
        "@you I won't open it.",
        "@c_keys That's what he said. All right. You're on tonight."
       ],
@@ -1397,7 +1504,7 @@
      {
       "text": [
        "@c_keys You're on tonight. Whatever they say to you through the glass, you leave that door shut.",
-       "@you They didn't say anything. They just broke the glass. Get me a towel. Get me two."
+       "@you It was a man with a brick. He broke the glass, and he looked at me, and he walked off. Is there a towel? I need two."
       ],
       "fx": [
        {
@@ -1515,10 +1622,12 @@
     "outcomes": [
      {
       "text": [
-       "@you You, you and you. And whoever that is with the ax.",
+       "@you You, you and you. And the cook.",
        "@c_neighbor What about my husband?",
        "@you Can he carry wood?",
-       "@c_neighbor He can hardly stand up."
+       "@c_neighbor He can hardly stand up.",
+       "@you Then it's just you.",
+       "@c_neighbor God forgive me. Move over. Let me in."
       ],
       "fx": [
        {
@@ -1600,9 +1709,39 @@
    "minCompanions": 1
   },
   "text": [
-   "@c_neighbor Two cans went from the kitchen last night. It was one of yours. I saw.",
+   {
+    "if": {
+     "flag": "c_lit"
+    },
+    "text": [
+     "@c_keys Two cans went from the kitchen last night. It was one of yours. I saw."
+    ]
+   },
+   {
+    "if": {
+     "noFlag": "c_lit"
+    },
+    "text": [
+     "@c_neighbor Two cans went from the kitchen last night. It was one of yours. I saw."
+    ]
+   },
    "@actor I was hungry. I was going to say something. I was.",
-   "@c_neighbor We all said it on the first day. Anybody who steals goes out the door. We all said it!"
+   {
+    "if": {
+     "flag": "c_lit"
+    },
+    "text": [
+     "@c_keys We all said it on the first day. Anybody who steals goes out the door. We all said it!"
+    ]
+   },
+   {
+    "if": {
+     "noFlag": "c_lit"
+    },
+    "text": [
+     "@c_neighbor We all said it on the first day. Anybody who steals goes out the door. We all said it!"
+    ]
+   }
   ],
   "choices": [
    {
@@ -1615,9 +1754,39 @@
        "flag": "c_trust"
       },
       "text": [
-       "@c_neighbor You'd do that? Over two cans?",
+       {
+        "if": {
+         "flag": "c_lit"
+        },
+        "text": [
+         "@c_keys You'd do that? Over two cans?"
+        ]
+       },
+       {
+        "if": {
+         "noFlag": "c_lit"
+        },
+        "text": [
+         "@c_neighbor You'd do that? Over two cans?"
+        ]
+       },
        "@you Not over the cans.",
-       "@c_neighbor Fine. Then nobody goes. But I'm counting them from now on."
+       {
+        "if": {
+         "flag": "c_lit"
+        },
+        "text": [
+         "@c_keys Fine. Then nobody goes. But I'm counting them from now on."
+        ]
+       },
+       {
+        "if": {
+         "noFlag": "c_lit"
+        },
+        "text": [
+         "@c_neighbor Fine. Then nobody goes. But I'm counting them from now on."
+        ]
+       }
       ],
       "fx": [
        {
@@ -1642,7 +1811,22 @@
        "noFlag": "c_trust"
       },
       "text": [
-       "@c_neighbor Then go! Nobody asked you to come here!",
+       {
+        "if": {
+         "flag": "c_lit"
+        },
+        "text": [
+         "@c_keys Then go! Nobody asked you to come here!"
+        ]
+       },
+       {
+        "if": {
+         "noFlag": "c_lit"
+        },
+        "text": [
+         "@c_neighbor Then go! Nobody asked you to come here!"
+        ]
+       },
        "@actor I'm sorry. I'm so sorry.",
        "@you Leave it. We'll use the other stairs from now on."
       ],
@@ -1669,7 +1853,22 @@
        "noFlag": "c_trust"
       },
       "text": [
-       "@c_neighbor Sit down. Sit down, both of you. Nobody's going out in that."
+       {
+        "if": {
+         "flag": "c_lit"
+        },
+        "text": [
+         "@c_keys Sit down. Sit down, both of you. Nobody's going out in that."
+        ]
+       },
+       {
+        "if": {
+         "noFlag": "c_lit"
+        },
+        "text": [
+         "@c_neighbor Sit down. Sit down, both of you. Nobody's going out in that."
+        ]
+       }
       ],
       "fx": [
        {
@@ -1699,9 +1898,39 @@
      {
       "text": [
        "@you That's four cans. Now we're even.",
-       "@c_neighbor Now we're even. {actor}, you're on dishes.",
+       {
+        "if": {
+         "flag": "c_lit"
+        },
+        "text": [
+         "@c_keys Now we're even. {actor}, you're on dishes."
+        ]
+       },
+       {
+        "if": {
+         "noFlag": "c_lit"
+        },
+        "text": [
+         "@c_neighbor Now we're even. {actor}, you're on dishes."
+        ]
+       },
        "@actor For how long?",
-       "@c_neighbor What month is it?"
+       {
+        "if": {
+         "flag": "c_lit"
+        },
+        "text": [
+         "@c_keys What month is it?"
+        ]
+       },
+       {
+        "if": {
+         "noFlag": "c_lit"
+        },
+        "text": [
+         "@c_neighbor What month is it?"
+        ]
+       }
       ],
       "fx": [
        {
@@ -1733,7 +1962,22 @@
     "outcomes": [
      {
       "text": [
-       "@c_neighbor You? I saw a...",
+       {
+        "if": {
+         "flag": "c_lit"
+        },
+        "text": [
+         "@c_keys You? I saw a..."
+        ]
+       },
+       {
+        "if": {
+         "noFlag": "c_lit"
+        },
+        "text": [
+         "@c_neighbor You? I saw a..."
+        ]
+       },
        "@you You saw me. I'll do the night watch for a month.",
        "@actor Why did you do that?",
        "@you Eat something. You look terrible."
@@ -1766,7 +2010,22 @@
      {
       "text": [
        "@actor It's two cans! It's two cans! Where am I supposed to go?",
-       "@c_neighbor I didn't think you'd really do it.",
+       {
+        "if": {
+         "flag": "c_lit"
+        },
+        "text": [
+         "@c_keys I didn't think you'd really do it."
+        ]
+       },
+       {
+        "if": {
+         "noFlag": "c_lit"
+        },
+        "text": [
+         "@c_neighbor I didn't think you'd really do it."
+        ]
+       },
        "@you Lock it. Go on. Lock it."
       ],
       "fx": [
@@ -1834,13 +2093,31 @@
    {
     "id": "roof",
     "label": "Paint a sheet, and hang it off the roof",
-    "hint": "Anybody who's still out there will know where you live.",
+    "hint": "Anybody who's still out there will know where you live. They'll be hungry.",
     "outcomes": [
      {
+      "if": {
+       "noFlag": "c_shut"
+      },
       "text": [
        "@you What do I write?",
-       "@c_neighbor|you \"Warm.\" Just write \"Warm.\"",
-       "@c_voice Hello up there! Is it true? What it says on the sheet?"
+       {
+        "if": {
+         "flag": "c_lit"
+        },
+        "text": [
+         "@c_keys \"Warm.\" Just write \"Warm.\""
+        ]
+       },
+       {
+        "if": {
+         "noFlag": "c_lit"
+        },
+        "text": [
+         "@c_neighbor \"Warm.\" Just write \"Warm.\""
+        ]
+       },
+       "@c_street Hello up there! Is it true? What it says on the sheet?"
       ],
       "fx": [
        {
@@ -1857,13 +2134,70 @@
      },
      {
       "if": {
+       "noFlag": "c_shut",
+       "resMax": {
+        "food": 3
+       }
+      },
+      "text": [
+       "@you What do I write?",
+       {
+        "if": {
+         "flag": "c_lit"
+        },
+        "text": [
+         "@c_keys \"Warm.\" Just write \"Warm.\""
+        ]
+       },
+       {
+        "if": {
+         "noFlag": "c_lit"
+        },
+        "text": [
+         "@c_neighbor \"Warm.\" Just write \"Warm.\""
+        ]
+       },
+       "@c_street Is there food? There's thirty of us!",
+       "@you There's some. There isn't enough for thirty.",
+       "@c_street That's not what the sheet says!"
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "c_split"
+       },
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "if": {
        "flag": "c_feud",
        "noFlag": "c_strong"
       },
       "text": [
-       "@c_voice Up there! Is that food?",
+       "@c_street Up there! Is that food?",
        "@you They're not asking. They're coming in.",
-       "@you Get the couch against the door! Who's got the couch?"
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@us Get the couch against the door! Get the couch!"
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you The couch. Get the couch against the door. Come on, move!"
+        ]
+       }
       ],
       "fx": [
        {
@@ -1875,32 +2209,45 @@
         "who": "player"
        }
       ],
-      "w": 1,
+      "w": 2,
       "cine": "scene"
      },
      {
       "if": {
-       "flagMin": {
-        "n": 2,
-        "of": [
-         "c_feud",
-         "c_strong"
-        ]
-       }
+       "flag": "c_shut"
       },
       "text": [
-       "@c_voice Up there! Is that food?",
-       "@you They're not asking. They're trying the door.",
-       "@you It's a bank. Let them try. When they're tired, we'll ask them in, one at a time."
+       "@you I wrote \"Warm.\" They can see it. They're all looking up.",
+       "@c_street Not that one. That's the one that wouldn't open. Keep walking.",
+       "@you No. No, come back! It's open! It's open now!"
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 4,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "flag": "c_store",
+       "noFlag": "c_shut"
+      },
+      "text": [
+       "@you It's working. They're coming down the street. They're coming from everywhere.",
+       "@you That's the loading dock. That's all four doors. How many ways in are there?",
+       "@c_street Third floor's ours! Go and find your own!"
       ],
       "fx": [
        {
         "op": "flag",
-        "flag": "c_many"
+        "flag": "c_split"
        },
        {
         "op": "morale",
-        "n": 1
+        "n": -2
        }
       ],
       "w": 1,
@@ -1939,7 +2286,7 @@
      {
       "text": [
        "@you There's nobody up here. It's an empty room, with a chair by the window.",
-       "@you I can see our building from here. There's somebody in our window. They're waving."
+       "@you I can see our building from here. There's somebody in our window. They've drawn the curtain."
       ],
       "fx": [
        {
@@ -1965,7 +2312,7 @@
          "minCompanions": 1
         },
         "text": [
-         "@other|random They're still waving."
+         "@other|random There's a light on, up there. On its own."
         ]
        },
        {
@@ -1973,7 +2320,7 @@
          "maxCompanions": 0
         },
         "text": [
-         "@you They're still waving."
+         "@you There's still a light on up there. Just the one."
         ]
        }
       ],
@@ -2175,7 +2522,7 @@
      "minCompanions": 1
     },
     "text": [
-     "@t_rider There's room for two up here. There's not room for all of you."
+     "@t_rider There's room for one more up here. One."
     ]
    },
    {
@@ -2191,7 +2538,9 @@
    {
     "id": "weak",
     "label": "Put whoever's weakest by the stove",
-    "hint": "You'd be in different cars.",
+    "hint": [
+     "{actor} would be warm. You'd be in different cars."
+    ],
     "requires": {
      "minCompanions": 1
     },
@@ -2205,8 +2554,13 @@
       ],
       "fx": [
        {
+        "op": "hold",
+        "who": "actor",
+        "n": 1
+       },
+       {
         "op": "heal",
-        "who": "all"
+        "who": "actor"
        },
        {
         "op": "next",
@@ -2275,7 +2629,7 @@
       ]
      }
     ],
-    "hint": "It's cold back there.",
+    "hint": "It's cold back there. Nobody would sleep.",
     "outcomes": [
      {
       "text": [
@@ -2299,6 +2653,14 @@
        }
       ],
       "fx": [
+       {
+        "op": "flag",
+        "flag": "t_back"
+       },
+       {
+        "op": "tired",
+        "who": "everyone"
+       },
        {
         "op": "bond",
         "who": "all",
@@ -2411,7 +2773,7 @@
    {
     "id": "aboard",
     "label": "Bring them all aboard",
-    "hint": "The train's heavy enough already.",
+    "hint": "The train's heavy enough already, and there's a pass to climb.",
     "outcomes": [
      {
       "text": [
@@ -2542,7 +2904,7 @@
    {
     "id": "bags",
     "label": "Throw out everything you own",
-    "hint": "Food, tools, blankets, all of it.",
+    "hint": "Food, tools, blankets, all of it. It may not be enough.",
     "outcomes": [
      {
       "text": [
@@ -2564,7 +2926,90 @@
         "n": 1
        }
       ],
-      "w": 1,
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "flag": "t_strong"
+      },
+      "text": [
+       "@you All of it! Bags, tools, food, out the door!",
+       "@t_engineer We're picking up! Keep throwing!",
+       "@you That was my last pair of dry socks."
+      ],
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water",
+         "scrap"
+        ]
+       },
+       {
+        "op": "morale",
+        "n": 1
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you All of it! Bags, tools, food, out the door!",
+       "@you That's it! That's everything we've got!",
+       "@t_engineer It's not enough! She's slipping! She's still slipping!"
+      ],
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water",
+         "scrap"
+        ]
+       },
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "next",
+        "event": "t_hill"
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "flag": "t_heavy"
+      },
+      "text": [
+       "@you All of it! Bags, tools, food, out the door!",
+       "@you That's it! That's everything we've got!",
+       "@t_engineer It's not enough! She's slipping! She's still slipping!"
+      ],
+      "fx": [
+       {
+        "op": "loseHalf",
+        "res": [
+         "food",
+         "water",
+         "scrap"
+        ]
+       },
+       {
+        "op": "morale",
+        "n": -1
+       },
+       {
+        "op": "next",
+        "event": "t_hill"
+       }
+      ],
+      "w": 4,
       "cine": "scene"
      }
     ]
@@ -2572,7 +3017,24 @@
    {
     "id": "push",
     "label": "Everybody out, and push",
-    "hint": "Whoever slips has to run for it.",
+    "hint": [
+     {
+      "if": {
+       "actorHurt": true
+      },
+      "text": [
+       "Whoever slips has to run for it. {actor} can't run."
+      ]
+     },
+     {
+      "if": {
+       "actorHurt": false
+      },
+      "text": [
+       "Whoever slips has to run for it."
+      ]
+     }
+    ],
     "outcomes": [
      {
       "text": [
@@ -2585,21 +3047,27 @@
         "n": 2
        }
       ],
-      "w": 3,
+      "w": 4,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Push! Push! I've lost my glove. Never mind the glove!",
+       "@you I'm on. I'm on. I can't close my hand, but I'm on."
+      ],
+      "fx": [
+       {
+        "op": "hurt",
+        "who": "player"
+       }
+      ],
+      "w": 1,
       "cine": "scene"
      },
      {
       "if": {
-       "minCompanions": 1,
-       "flagMax": {
-        "n": 0,
-        "of": [
-         "t_heavy",
-         "t_strong"
-        ]
-       }
+       "minCompanions": 1
       },
-      "actor": "random",
       "text": [
        "@you Give me your hand! Run! Run!",
        "@you I can't reach. I can't reach! {actor}!"
@@ -2611,6 +3079,10 @@
         "line": "Fell behind the train on the pass."
        },
        {
+        "op": "flag",
+        "flag": "t_lost"
+       },
+       {
         "op": "morale",
         "n": -2
        }
@@ -2619,6 +3091,68 @@
       "cine": "scene"
      },
      {
+      "if": {
+       "minCompanions": 1,
+       "flagMax": {
+        "n": 0,
+        "of": [
+         "t_strong"
+        ]
+       }
+      },
+      "text": [
+       "@you Give me your hand! Run! Run!",
+       "@you I can't reach. I can't reach! {actor}!"
+      ],
+      "fx": [
+       {
+        "op": "gone",
+        "who": "actor",
+        "line": "Fell behind the train on the pass."
+       },
+       {
+        "op": "flag",
+        "flag": "t_lost"
+       },
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "minCompanions": 1,
+       "anyHurt": true
+      },
+      "text": [
+       "@you Give me your hand! Run! Run!",
+       "@you I can't reach. I can't reach! {actor}!"
+      ],
+      "fx": [
+       {
+        "op": "gone",
+        "who": "actor",
+        "line": "Fell behind the train on the pass."
+       },
+       {
+        "op": "flag",
+        "flag": "t_lost"
+       },
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "flag": "t_heavy"
+      },
       "text": [
        "@you Push! Don't stop! Push!",
        "@t_sleeper Are we pushing? I can push.",
@@ -2627,15 +3161,40 @@
       ],
       "fx": [
        {
+        "op": "flag",
+        "flag": "t_woke"
+       },
+       {
         "op": "morale",
-        "n": 3
+        "n": 2
        }
       ],
-      "w": 3,
-      "cine": "scene",
-      "if": {
-       "flag": "t_heavy"
-      }
+      "w": 4,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Push! Push!",
+       "@you What was that? What just snapped?",
+       "@t_engineer That was the coupling! The last car's gone! Get on! There's nothing you can do! Get on!"
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "t_cut"
+       },
+       {
+        "op": "morale",
+        "n": -3
+       },
+       {
+        "op": "ledger",
+        "name": "The people in the last car",
+        "line": "Left on the pass."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
      }
     ]
    },
@@ -2646,6 +3205,14 @@
     "outcomes": [
      {
       "text": [
+       {
+        "if": {
+         "flag": "t_back"
+        },
+        "text": [
+         "@you We're not staying in this car. Leave the blankets! Go forward! Go!"
+        ]
+       },
        "@t_rider We're still in here! Hey! We're still in here!",
        "@you Come forward! Come on, jump!",
        "@you That's not all of them. That's not all of them!"
@@ -2701,6 +3268,230 @@
     ]
    }
   ],
-  "see": "The train crawls up a mountain pass in a storm, wheels slipping and sparking. Between the last two cars, one steel pin."
+  "see": "The train crawls up a mountain pass in a storm, wheels slipping and sparking. Between the last two cars, one steel pin.",
+  "actor": "hurt|random"
+ },
+ {
+  "id": "t_hill",
+  "deck": "special",
+  "title": "Still slipping",
+  "stage": "roadside",
+  "if": {},
+  "weight": 1,
+  "actor": "hurt|random",
+  "text": [
+   "@t_engineer I've got sand on the rails, I've got her wide open, and she's going backward!",
+   "@t_engineer It's the last car or it's all of us! You've got about a minute!"
+  ],
+  "choices": [
+   {
+    "id": "push",
+    "label": "Everybody out, and push",
+    "hint": [
+     {
+      "if": {
+       "actorHurt": true
+      },
+      "text": [
+       "It's rolling back already. {actor} can't run."
+      ]
+     },
+     {
+      "if": {
+       "actorHurt": false
+      },
+      "text": [
+       "It's rolling back already. Somebody could be left behind."
+      ]
+     }
+    ],
+    "outcomes": [
+     {
+      "text": [
+       "@you Push! Don't stop! Push!",
+       "@t_engineer It's moving! Get on! Get on, get on, get on!"
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 2
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Push! Push!",
+       "@you What was that? What just snapped?",
+       "@t_engineer That was the coupling! The last car's gone! Get on! There's nothing you can do! Get on!"
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "t_cut"
+       },
+       {
+        "op": "morale",
+        "n": -3
+       },
+       {
+        "op": "ledger",
+        "name": "The people in the last car",
+        "line": "Left on the pass."
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "minCompanions": 1
+      },
+      "text": [
+       "@you Give me your hand! Run! Run!",
+       "@you I can't reach. I can't reach! {actor}!"
+      ],
+      "fx": [
+       {
+        "op": "gone",
+        "who": "actor",
+        "line": "Fell behind the train on the pass."
+       },
+       {
+        "op": "flag",
+        "flag": "t_lost"
+       },
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "minCompanions": 1,
+       "anyHurt": true
+      },
+      "text": [
+       "@you Give me your hand! Run! Run!",
+       "@you I can't reach. I can't reach! {actor}!"
+      ],
+      "fx": [
+       {
+        "op": "gone",
+        "who": "actor",
+        "line": "Fell behind the train on the pass."
+       },
+       {
+        "op": "flag",
+        "flag": "t_lost"
+       },
+       {
+        "op": "morale",
+        "n": -2
+       }
+      ],
+      "w": 3,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "flag": "t_heavy"
+      },
+      "text": [
+       "@you Push! Don't stop! Push!",
+       "@t_sleeper Are we pushing? I can push.",
+       "@you Look at them. They're all getting off. They're all pushing!",
+       "@t_engineer It's moving! Everybody on! Everybody!"
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "t_woke"
+       },
+       {
+        "op": "morale",
+        "n": 2
+       }
+      ],
+      "w": 4,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "unhook",
+    "label": "Unhook the last car",
+    "hint": "There are people in it.",
+    "outcomes": [
+     {
+      "text": [
+       {
+        "if": {
+         "flag": "t_back"
+        },
+        "text": [
+         "@you We're not staying in this car. Leave the blankets! Go forward! Go!"
+        ]
+       },
+       "@t_rider We're still in here! Hey! We're still in here!",
+       "@you Come forward! Come on, jump!",
+       "@you That's not all of them. That's not all of them!"
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "t_cut"
+       },
+       {
+        "op": "morale",
+        "n": -3
+       },
+       {
+        "op": "ledger",
+        "name": "The people in the last car",
+        "line": "Left on the pass."
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   },
+   {
+    "id": "pin",
+    "label": "Clear the last car, and pull the pin yourself",
+    "hint": "It has to be done from the last car. You won't get back on.",
+    "requires": {
+     "minCompanions": 1
+    },
+    "outcomes": [
+     {
+      "text": [
+       "@you Go forward! All of you, go forward! I'll be right behind you!",
+       "@actor You're not coming. You're not coming, are you?",
+       "@you Tell me what it's like on the other side."
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "t_pin"
+       },
+       {
+        "op": "bond",
+        "who": "all",
+        "n": 2
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     }
+    ]
+   }
+  ],
+  "see": "The wheels turn, and the trees outside go slowly the wrong way."
  }
 ]

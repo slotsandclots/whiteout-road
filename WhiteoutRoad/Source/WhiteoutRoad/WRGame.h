@@ -118,8 +118,10 @@ public:
 	// ----- read-only state for the UI and the stage -----
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int64 GetSeed() const { return Seed; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetDay() const { return Day; }
-	/** Hours until the harbor freezes, or -1 while nobody counts them. */
+	/** Hours until the harbor freezes, or inland until the road closes; -1 while nobody counts them. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetHoursLeft() const { return Day > 0 && ClockOn() ? FMath::Max(0, Hours) : -1; }
+	/** The road has turned away from the port (places.json). */
+	UFUNCTION(BlueprintCallable, Category = "Whiteout") bool IsInland() const { return !Dest.IsEmpty(); }
 	/** Hours to spare once the driving and the nights are taken off. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetHoursSpare() const { return Hours - NeedHours(); }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") FString GetPhase() const { return Phase; }
@@ -543,8 +545,9 @@ private:
 	TArray<FString> Starving();
 	void Rations(const TArray<FString>& Error);
 	int32 LegCost(const FWRJ& N) const;
-	/** The harbor's clock runs, and you are on the way there. */
+	/** The clock runs: until the harbor freezes, or inland until the storm closes the road. HoursKey picks the words. */
 	bool ClockOn() const;
+	FString HoursKey(const TCHAR* Key) const { return FString(Key) + (Dest.IsEmpty() ? TEXT("") : TEXT("In")); }
 	// ----- places to end up (places.json), in WRGameHold.cpp
 	void DrawWays();
 	const FWRJ& Way(const FString& Id) const { return D->Places[TEXT("places")].FindId(Id); }

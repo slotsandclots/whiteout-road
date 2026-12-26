@@ -1125,6 +1125,10 @@
     "hoursShort": "# {hours} hours until the harbor freezes. Driving and sleeping alone will take {need}.",
     "hoursLate": "# By your count, the harbor is already frozen.",
     "lastLegHours": "# {hours} hours until the harbor freezes. The last leg takes {need}.",
+    "hoursIn": "# {hours} hours until the storm closes the road. Driving and sleeping will take {need} of them.",
+    "hoursShortIn": "# {hours} hours until the storm closes the road. Driving and sleeping alone will take {need}.",
+    "hoursLateIn": "# By your count, the road ahead is already closed.",
+    "lastLegHoursIn": "# {hours} hours until the storm closes the road. The last leg takes {need}.",
     "whereSleepRoad": "# The side of the road, a few miles on. The light is going. Where do you sleep?",
     "alarmSet": [
       "@us I've set the alarm. We'll be driving before it's light.",
@@ -1202,9 +1206,10 @@
     "w_ranger": "Ranger",
     "w_father": "Man at the door",
     "w_voice": "Somebody outside",
-    "c_keys": "Woman with the keys",
+    "c_keys": "Woman in Carrow",
     "c_neighbor": "School cook",
-    "c_voice": "Voice from the roof",
+    "c_voice": "Young man in Carrow",
+    "c_street": "Voice from the street",
     "t_engineer": "Engineer",
     "t_rider": "Passenger on the train",
     "t_sleeper": "Somebody waking up",
@@ -2933,7 +2938,7 @@
       "gone": [
         "@you That's {left}, from behind. There's nothing in front of {left} but ice.",
         "@you {left}'s in a line of people. They're all facing the water.",
-        "@you {left}'s barefoot. You can see the footprints, all the way down to the shore.",
+        "@you {left}'s barefoot. You can see the footprints. They go on for miles.",
         "@you {left}'s face is right up against the picture. I don't think {left} sees me."
       ]
     },

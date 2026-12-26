@@ -3741,8 +3741,8 @@
     "text": [
       "@you That's our car. I mean, it's the same one. Same model, same color.",
       "@other|random The driver's door's open. There's a pair of boots next to it.",
-      "@us Somebody set out for the harbor, just like us.",
-      "@alone Somebody set out for the harbor, just like me. There's a pair of boots by the door."
+      "@us Somebody packed up and set out, just like us.",
+      "@alone Somebody packed up and set out, just like me. There's a pair of boots by the door."
     ],
     "see": "There is a car in the ditch, nose down, half drifted over. It is the same model as yours, and the same color. The driver's door is open, and a pair of boots stands next to it.",
     "choices": [
@@ -3849,10 +3849,10 @@
           {
             "text": [
               "@you I'm not stopping.",
-              "@other|random There were prints going down to the shore. No boots.",
-              "@alone There's prints going down to the shore. No boots. I'm not stopping."
+              "@other|random There were prints going off down the hill. No boots.",
+              "@alone There's prints going off down the hill. No boots. I'm not stopping."
             ],
-            "see": "Bare footprints go from the car down toward the shore. Nobody mentions it for a mile.",
+            "see": "Bare footprints go from the car down the hill and out of sight. Nobody mentions it for a mile.",
             "fx": [],
             "w": 1,
             "cine": "vignette"

@@ -135,7 +135,7 @@ guest = null;
     for (const id of people) if (!p.people[id]) errs.push(`${w}: nothing for ${id}`); else said(p.people[id], `${w} ${id}`, people);
     for (const id of Object.keys(p.people)) if (!people.includes(id)) errs.push(`${w}: there is no "${id}"`);
     if (Object.keys(p.ends[p.ends.length - 1].if || {}).length || p.ends.slice(0, -1).some(e => !Object.keys(e.if || {}).length)) errs.push(`${w}: the last ending, and only the last, must be open to everybody`);
-    for (const e of p.ends) { const ew = `${w} ${e.id}`; keys(e, ['id', 'if', 'title', 'stage', 'noAfter', 'see', 'text', 'why'], ew); cond(e.if, ew); text(e.title, ew); said(e.text, ew); if (!ids('stages').includes(e.stage)) errs.push(`${ew}: stage ${e.stage}`); if (!data.unlocks.results[e.id]) errs.push(`${ew}: no words for it in unlocks.json`); }
+    for (const e of p.ends) { const ew = `${w} ${e.id}`; keys(e, ['id', 'if', 'title', 'stage', 'noAfter', 'after', 'see', 'text', 'why'], ew); if (e.after) e.after.forEach(l => said([].concat(l), ew)); cond(e.if, ew); text(e.title, ew); said(e.text, ew); if (!ids('stages').includes(e.stage)) errs.push(`${ew}: stage ${e.stage}`); if (!data.unlocks.results[e.id]) errs.push(`${ew}: no words for it in unlocks.json`); }
   }
   for (const [k, f] of Object.entries(X.fail)) { if (!data.ending.fail[k]) errs.push(`places fail: there is no "${k}"`); said(f.text, `places fail ${k}`); }
 }
