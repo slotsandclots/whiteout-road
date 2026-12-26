@@ -40,7 +40,7 @@ def child(p, k):
     elif k == 6:    # a cat
         ring(260, 250, 92, O, 12); ring(410, 190, 58, O, 12); line([(368, 146), (376, 92), (404, 134)], O); line([(420, 134), (450, 92), (456, 150)], O); line([(170, 270), (90, 200), (110, 120)], O, 12); [line([(x, 330), (x, 396)], O) for x in (200, 250, 300, 340)]; [d.ellipse((x, 176, x + 13, 192), K) for x in (390, 424)]; hand(p, 40, 20, 'BISCUIT  come home', 56, G)
     else:           # days
-        [line([(70 + 62 * i, 120), (74 + 62 * i, 250)], R_, 10) for i in range(8) if i % 5 != 4]; line([(50, 240), (290, 130)], R_, 10); hand(p, 50, 290, 'days in the shop', 60, B); hand(p, 50, 26, 'by Ana and Nico', 44, G)
+        [line([(70 + 62 * i, 120), (74 + 62 * i, 250)], R_, 10) for i in range(8) if i % 5 != 4]; line([(50, 240), (290, 130)], R_, 10); hand(p, 50, 290, 'days in the store', 60, B); hand(p, 50, 26, 'by Ana and Nico', 44, G)
 
 def paint(folder):
     A = Atlas(BOX, 91); r = random.Random(8); page, put = A.page, A.put; pen, mark = (26, 44, 130), (24, 22, 26)
@@ -52,7 +52,7 @@ def paint(folder):
     through('sale0', (('SOUP', 230, 'black', RED), ('4 / $5', 250, 'black', RED), ('while it lasts', 90, 'it', BLUE)), RED, RED); through('sale1', (('TURKEY', 200, 'black', GREEN), ('79¢', 330, 'black', RED), ('a pound', 90, 'it', GREEN)), GREEN, GREEN)
     through('sale2', (('BATTERIES', 200, 'black', RED), ('NONE', 250, 'black', RED), ('CANDLES', 170, 'black', RED), ('NONE', 250, 'black', RED)), RED, RED); through('sale3', (('OPEN TIL THE', 130, 'black', BLUE), ('PLOWS STOP', 150, 'black', RED), ('- Bev', 90, 'it', BLUE)), BLUE, BLUE)
     p, d, w, h = page('cold', (150, 112, 70)); [d.line((0, y, w, y + r.uniform(-4, 4)), (142, 104, 64), 2) for y in range(8, h, 13)]; d.line((w * .5, 0, w * .5 + 6, h), (122, 88, 54), 7)
-    for t, y, s in (('IF YOU ARE COLD', 50, 118), ('SAY SO', 196, 190), ('and stay by the door', 420, 84)): hand(p, 60, y, t, s, mark, lean=2); hand(p, 63, y + 2, t, s, mark, lean=2)
+    for t, y, s in (('STOP.', 44, 210), ('STAY BY', 262, 130), ('THE DOOR', 396, 130)): hand(p, 60, y, t, s, mark, lean=2); hand(p, 63, y + 2, t, s, mark, lean=2)
     put('cold', p, .22, .2)
     for i in range(8): p, d, w, h = page('draw%d' % i, ((236, 234, 224), (238, 232, 208), (232, 234, 232), (236, 230, 214))[i % 4]); child(p, i); put('draw%d' % i, p, .08, .06)
     # what they have taken, with the prices, for the owner

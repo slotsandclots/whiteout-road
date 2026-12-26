@@ -13,6 +13,7 @@ else:
 import make_rooms
 folder = '/Game/Own/%s/' % name.capitalize(); root = make_rooms.ROOT
 own = {'ready': folder + 'Ready', 'props': [{**({'id': p['id']} if p.get('id') else {}), 'shape': 'model', 'mesh': folder + 'SM_' + p['model'], 'at': p['at'], **({'rot': [0, p['yaw'], 0]} if p['yaw'] else {})} for p in kit.PLACED], 'lights': room.GAME_LIGHTS}
+own['props'] += getattr(room, 'OTHERS', [])          # models of other workshops that stand in this room
 into = getattr(room, 'INTO', False)
 if not into and not room.EVENTS: print('no event plays here yet: nothing written'); sys.exit()
 file = 'scenes.json' if into else 'stop_sets.json'
