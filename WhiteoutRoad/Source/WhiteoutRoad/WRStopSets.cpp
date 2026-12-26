@@ -89,7 +89,9 @@ void AWRDirector::PlaceOwn(FWRJ& Place, const FWRJ& E, TArray<FString>& Missing)
 	for (const FWRJ& L : House[TEXT("lamps")].Arr)
 	{
 		if (!Here(L)) { continue; }
-		Lights.Arr.Add(SsRead(FString::Printf(TEXT("{\"in\":\"%s\",\"at\":[%f,%f,%f],\"cd\":%f,\"radius\":1100,\"color\":[1,0.7,0.4]}"), *Name, L[TEXT("at")][0].N(), L[TEXT("at")][1].N(), L[TEXT("at")][2].N(), Cd)));
+		const FWRJ& Tint = L[TEXT("color")]; // a cold tube, the red lamp of a mast; warm when the list says nothing
+		Lights.Arr.Add(SsRead(FString::Printf(TEXT("{\"in\":\"%s\",\"at\":[%f,%f,%f],\"cd\":%f,\"radius\":1100,\"color\":[%f,%f,%f]}"), *Name, L[TEXT("at")][0].N(), L[TEXT("at")][1].N(), L[TEXT("at")][2].N(), Cd,
+			Tint.Len() == 3 ? Tint[0].N() : 1.0, Tint.Len() == 3 ? Tint[1].N() : 0.7, Tint.Len() == 3 ? Tint[2].N() : 0.4)));
 	}
 }
 

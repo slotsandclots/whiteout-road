@@ -33,7 +33,7 @@ The more exactly an entry names the event, the sooner it is taken: `p_motel_dog_
 - `roads` are laid in whole pieces of 15.4 m, each with its middle on the line: the last one lies at the last full step before `to`
 - lamps in `set.lights`: `cd`, `radius`, `color`, with `to` and `cone` a beam; `flicker` and `stutter` make it unsteady
 
-**`own`** puts up a building of `data/own_buildings.json`, which is a copy of `tools/buildings/buildings.json`: copy it again when that changes. `at` with two numbers stands it on the ground by itself. The front looks to -x; `yaw` 90 turns it to -y, towards the road. `lit`: the version with light behind the windows. `room`: neither version, because a room stands behind the front. `leave`: parts or models to leave out. `open`: degrees a door is turned. `lamps`: candela of each lamp, 0 for none. `in`: stands on something that moves.
+**`own`** puts up a building of `data/own_buildings.json`, which is a copy of `tools/buildings/buildings.json`: copy it again when that changes. `at` with two numbers stands it on the ground by itself. The front looks to -x; `yaw` 90 turns it to -y, towards the road. `lit`: the version with light behind the windows. `room`: neither version, because a room stands behind the front. `leave`: parts or models to leave out. `open`: degrees a door is turned. `lamps`: candela of each lamp, 0 for none; each keeps the colour it has in the list. `in`: stands on something that moves.
 
 **`maybe`** is what the place can do without. Each piece is taken as soon as its own models are there. Everything else must be there.
 
