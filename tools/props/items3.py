@@ -67,17 +67,20 @@ def mittens():
 stuff('cord', (.35, .26, .15), .95, grain=('weave', 9, .6), dirt=.5); stuff('bark', (.085, .055, .035), .95, grain=('wood_x', 2.2, 2.2), dirt=.7, var=.5, spots=((.22, .24, .20), .3)); stuff('split', (.42, .27, .13), .85, grain=('wood_x', 3, 1.2), dirt=.4, var=.3); stuff('logend', (.40, .27, .14), .9, grain=('cast', 3, .5), dirt=.4, var=.3)
 
 
+def split_log(r, y, z, R, L_, a0, wide, x0=0):
+    """a log or a split piece of one, lying along X. wide: how much of the round is left"""
+    n = 9; A = [a0 + wide * i / n for i in range(n + 1)]; k = 12; prof = [(R * cos(a), R * sin(a)) for a in A] + ([(0, 0)] if wide < T * .95 else []); m = len(prof); cx = np.mean([p[0] for p in prof]); cz = np.mean([p[1] for p in prof]); V = []; sd = int(r.integers(99))
+    for j in range(k + 1):
+        x = -L_ / 2 + L_ * j / k
+        for i, (a, b) in enumerate(prof): q = .22 * R * .3 * noise3((x * .08, i * 1.3, sd), 1, sd); V.append((x0 + x + .3 * noise3((i, sd, j == 0), 1, 1) * (j in (0, k)), y + a - cx + q, z + b - cz + q))
+    F = [(j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i) for j in range(k) for i in range(m)]; add(V, [f for f in F if f[0] % m < n], 'bark', smooth=False); add(V, [f for f in F if f[0] % m >= n], 'split', smooth=False); add(V, [list(range(m)), [k * m + i for i in range(m)]], 'logend', smooth=False)
+
+
 @prop('SM_Firewood', 1024, cam=(38, 24), ground='snow', tag='firewood', fit=.88)
 def firewood():
     """a bundle of split logs tied with twine"""
     r = np.random.default_rng(11)
-    def log(y, z, R, L_, a0, wide):
-        n = 9; A = [a0 + wide * i / n for i in range(n + 1)]; k = 12; prof = [(R * cos(a), R * sin(a)) for a in A] + ([(0, 0)] if wide < T * .95 else []); m = len(prof); cx = np.mean([p[0] for p in prof]); cz = np.mean([p[1] for p in prof]); V = []; sd = int(r.integers(99))
-        for j in range(k + 1):
-            x = -L_ / 2 + L_ * j / k
-            for i, (a, b) in enumerate(prof): q = .22 * R * .3 * noise3((x * .08, i * 1.3, sd), 1, sd); V.append((x + .3 * noise3((i, sd, j == 0), 1, 1) * (j in (0, k)), y + a - cx + q, z + b - cz + q))
-        F = [(j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i) for j in range(k) for i in range(m)]; add(V, [f for f in F if f[0] % m < n], 'bark', smooth=False); add(V, [f for f in F if f[0] % m >= n], 'split', smooth=False); add(V, [list(range(m)), [k * m + i for i in range(m)]], 'logend', smooth=False)
-    for y, z, R, a0, w in ((-11, 4.2, 8.5, .3, 2.2), (-2, 4.0, 8.2, 3.6, 2.4), (8, 4.4, 8.8, .5, 2.1), (-8, 10.6, 8.4, 3.4, 2.2), (2.5, 11, 8.0, .4, 2.5), (11.5, 9.8, 7.2, 1.8, 2.0), (-3.5, 17, 8.4, .6, 2.1), (6, 16.8, 7.8, 3.5, 2.3)): log(y, z, R, r.uniform(36, 41), a0, w)
+    for y, z, R, a0, w in ((-11, 4.2, 8.5, .3, 2.2), (-2, 4.0, 8.2, 3.6, 2.4), (8, 4.4, 8.8, .5, 2.1), (-8, 10.6, 8.4, 3.4, 2.2), (2.5, 11, 8.0, .4, 2.5), (11.5, 9.8, 7.2, 1.8, 2.0), (-3.5, 17, 8.4, .6, 2.1), (6, 16.8, 7.8, 3.5, 2.3)): split_log(r, y, z, R, r.uniform(36, 41), a0, w)
     from shapely.geometry import MultiPoint
     for x in (-9.5, 9.5):
         H = MultiPoint([(v.co.y, v.co.z) for o in bpy.data.objects if o.data.materials[0].name != 'cord' for v in o.data.vertices if abs(v.co.x - x) < 3]).convex_hull.buffer(.25); P = [(y, max(.3, z)) for y, z in ring(H.exterior, 1.0)]
