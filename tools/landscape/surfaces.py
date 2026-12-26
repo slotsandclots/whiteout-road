@@ -8,7 +8,10 @@ from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 WORK = os.path.expanduser(os.environ.get('LANDSCAPE_WORK', '~/landscape-work')) + '/'
 N = 1024
-SIZE = dict(rock=3.0, bark=1.2, birch=1.2, wood=1.0, galv=1.0, rust=1.0, concrete=3.0, ice=4.0, asphalt=2.0, snow=2.6, gravel=1.3, rubber=1.0, soil=1.0, white=1.0, stake=1.0, reflect=.2, green=1.5, rail=1.0, lamp=1.0)        # metres of one tile
+SIZE = dict(rock=3.0, bark=1.2, birch=1.2, wood=1.0, galv=1.0, rust=1.0, concrete=3.0, ice=4.0, asphalt=2.0, snow=2.6, gravel=1.3, rubber=1.0, soil=1.0, white=1.0, stake=1.0, reflect=.2, green=1.5, rail=1.0, lamp=1.0, forest=1.6, moss=1.0, grass=.5, leaf=.3, petal=.3, brook=3.0)        # metres of one tile
+BASE = dict(mossrock='rock', mossbark='bark')        # these use the pictures of another surface, with moss in place of ice
+SIZE.update({k: SIZE[v] for k, v in BASE.items()})
+SECOND = dict(galv='rust', green='rust', rail='rust', forest='moss', mossrock='moss', mossbark='moss')        # what the blue of the vertex colour brings out; ice on everything else
 
 
 def fractal(seed, beta=2.0, low=1, high=N, sx=1.0, sy=1.0):
@@ -105,6 +108,36 @@ def soil():
     f, g = fractal(111, 1.6, 4, 300), fractal(112, .8, 60, 500); st = ss(1.5, 1.9, fractal(113, 1.2, 14, 120)); h = unit(.6 * f + .25 * g + .8 * st); save('soil', mix(mix((.022, .016, .012), (.088, .072, .058), h), (.16, .15, .14), st * .8), h, .95, 0, .03)
 
 
+def strokes(n, seed, length, width, curl=.3):
+    """n short lines strewn over the tile: which one lies on top (height), and a random number for each"""
+    R = np.random.default_rng(seed); h, v = np.zeros((N, N)), np.zeros((N, N))
+    for i in range(n):
+        x, y, a, l, t = R.uniform(0, N), R.uniform(0, N), R.uniform(0, 6.283), length * R.uniform(.6, 1.3), np.linspace(-.5, .5, int(length * 1.6)); b = a + curl * R.normal() * t; X, Y, z, r = x + l * t * np.cos(b), y + l * t * np.sin(b), .35 + .65 * i / n, R.random()
+        for d in np.arange(-width, width + .5): u, w = (X - d * np.sin(a)).astype(int) % N, (Y + d * np.cos(a)).astype(int) % N; h[w, u] = z * (1 - .5 * abs(d) / (width + .5)); v[w, u] = r
+    return h, v
+
+
+def forest():
+    """the floor of a spruce wood: brown needles, bits of bark, dark earth between"""
+    h, v = strokes(15000, 121, 26, 1.1); f, g = fractal(122, 1.8, 2, 200), fractal(123, .8, 60, 500); c = mix((.020, .014, .009), (.125, .072, .036), ss(.15, 1, h) * (.45 + .55 * v)); c = mix(c, (.165, .135, .095), ss(.86, .95, v) * (h > 0) * .8); c = c * (1 + .16 * f)[..., None]; bit = ss(1.7, 2.1, fractal(124, 1.3, 12, 120)); c = mix(c, (.060, .045, .035), bit * .8)
+    save('forest', c, unit(.8 * h + .35 * f + .1 * g + .8 * bit), .93, 0, .022)
+
+
+def moss():
+    e, v = cells(2600, 131, 1, 1, .01); f, g = fractal(132, 2.0, 2, 90), fractal(133, .9, 50, 500); s = ss(0, .012, e); h = unit(s * (.6 + .5 * v) + .5 * f + .16 * g); c = mix((.018, .030, .008), (.115, .150, .030), h); c = mix(c, (.150, .150, .045), ss(.5, 1.8, fractal(134, 1.9, 2, 60)) * .55); save('moss', c * (1 + .10 * g)[..., None], h, .95, 0, .025)
+
+
+def blade(name, a, b, seed): f, g = fractal(seed, 1.5, 4, 300, 1.6, .10), fractal(seed + 1, 2, 1, 30); save(name, mix(a, b, unit(.6 * f + .7 * g)), unit(f), .62, 0, .001)
+def grass(): blade('grass', (.060, .105, .018), (.215, .235, .070), 141)
+def leaf(): blade('leaf', (.090, .165, .022), (.230, .310, .060), 143)
+def petal(): blade('petal', (.62, .62, .56), (.80, .80, .74), 145)
+
+
+def brook():
+    """clear melt water over dark stones: the stones are painted, the ripples are real"""
+    e, v = cells(420, 151, 1, 1, .02); s = ss(0, .018, e); f, w = fractal(152, 2, 1, 40), fractal(153, 2.3, 3, 60, .55, 1.5); c = mix((.008, .012, .010), (.052, .054, .040), s * v * ss(-1.2, 1.2, f)); foam = ss(2.1, 2.8, w); save('brook', mix(c, (.30, .34, .34), foam * .35), unit(w), .06 + .3 * foam, 0, .030)
+
+
 def rubber():
     f = fractal(97, 1.4, 3, 400); save('rubber', flat((.020, .020, .021)) * (1 + .15 * f)[..., None], unit(f), .7, 0, .002)
 
@@ -121,4 +154,4 @@ def reflect():
 
 
 if __name__ == '__main__':
-    os.makedirs(WORK, exist_ok=True); [globals()[k]() for k in sys.argv[1:] or SIZE]
+    os.makedirs(WORK, exist_ok=True); [globals()[k]() for k in sys.argv[1:] or SIZE if k not in BASE]

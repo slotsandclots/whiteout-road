@@ -6,7 +6,7 @@ red = how much snow lies there, green = how much light gets in, blue = rust or i
 import math, os
 import numpy as np
 from scipy import ndimage as ndi
-from surfaces import SIZE, WORK, ss
+from surfaces import SIZE, WORK, BASE, SECOND, ss
 OUT = WORK + 'out/landscape/'
 
 
@@ -145,7 +145,7 @@ def material(name):
     m = bpy.data.materials.new('Land_' + name); m.use_nodes = True
     if name == 'lamp': m.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (1, .62, .30, 1); m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 12; return m
     T = m.node_tree; T.nodes.clear(); n = T.nodes.new; L = T.links.new
-    def tex(s, k): t = n('ShaderNodeTexImage'); f = WORK + 'T_Land_%s_%s.jpg' % (s, k); t.image = bpy.data.images.load(f, check_existing=True); t.image.colorspace_settings.name = 'sRGB' if k == 'D' else 'Non-Color'; return t.outputs[0]
+    def tex(s, k): t = n('ShaderNodeTexImage'); f = WORK + 'T_Land_%s_%s.jpg' % (BASE.get(s, s), k); t.image = bpy.data.images.load(f, check_existing=True); t.image.colorspace_settings.name = 'sRGB' if k == 'D' else 'Non-Color'; return t.outputs[0]
     def do(op, a, b, clamp=False):
         q = n('ShaderNodeMath'); q.operation = op; q.use_clamp = clamp
         for i, v in enumerate((a, b)): (L(v, q.inputs[i]) if not isinstance(v, (int, float)) else setattr(q.inputs[i], 'default_value', v))
@@ -153,7 +153,7 @@ def material(name):
     def mix(t, a, b): q = n('ShaderNodeMix'); q.data_type = 'RGBA'; L(t, q.inputs[0]); L(a, q.inputs[6]); L(b, q.inputs[7]); return q.outputs[2]
     a = n('ShaderNodeVertexColor'); a.layer_name = 'Col'; g = n('ShaderNodeGamma'); g.inputs[1].default_value = 1 / 2.2; L(a.outputs[0], g.inputs[0]); c = n('ShaderNodeSeparateColor'); L(g.outputs[0], c.inputs[0]); M = n('ShaderNodeSeparateColor'); L(tex(name, 'M'), M.inputs[0])
     lay = do('MULTIPLY', do('SUBTRACT', do('ADD', c.outputs[0], do('MULTIPLY', M.outputs[1], -.45)), .20), 3.2, True)        # snow fills the low places first
-    second = 'rust' if name in ('galv', 'green', 'rail') else 'ice'; two = do('MULTIPLY', do('SUBTRACT', do('ADD', c.outputs[2], do('MULTIPLY', M.outputs[1], .35)), .45), 4, True); R2 = n('ShaderNodeSeparateColor'); L(tex(second, 'M'), R2.inputs[0])
+    second = SECOND.get(name, 'ice'); two = do('MULTIPLY', do('SUBTRACT', do('ADD', c.outputs[2], do('MULTIPLY', M.outputs[1], .35)), .45), 4, True); R2 = n('ShaderNodeSeparateColor'); L(tex(second, 'M'), R2.inputs[0])
     col = mix(two, tex(name, 'D'), tex(second, 'D')); x = n('ShaderNodeVectorMath'); x.operation = 'SCALE'; L(mix(lay, col, tex('snow', 'D')), x.inputs[0]); L(c.outputs[1], x.inputs['Scale']); col = x.outputs[0]; nm = n('ShaderNodeNormalMap'); L(mix(lay, mix(two, tex(name, 'N'), tex(second, 'N')), tex('snow', 'N')), nm.inputs[1])
     B = n('ShaderNodeBsdfPrincipled'); L(col, B.inputs['Base Color']); L(nm.outputs[0], B.inputs['Normal']); dry = do('SUBTRACT', 1, lay); bare = do('MULTIPLY', dry, do('SUBTRACT', 1, two)); L(do('ADD', do('ADD', do('MULTIPLY', M.outputs[0], bare), do('MULTIPLY', do('MULTIPLY', two, dry), R2.outputs[0])), do('MULTIPLY', lay, .78)), B.inputs['Roughness']); L(do('MULTIPLY', M.outputs[2], bare), B.inputs['Metallic'])
     L(B.outputs[0], n('ShaderNodeOutputMaterial').inputs[0]); return m

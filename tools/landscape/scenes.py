@@ -47,5 +47,66 @@ def coast():
     [place(n, x, 4.6, a, 1, 10.2) for n, x, a in (('SM_Bare_Birch3', -5, 0), ('SM_Bare_Aspen', 3, 0), ('SM_Bare_Maple2', 12, 0), ('SM_Brush2', 0, 0))]; haze(.008, (.75, .82, .95)); flakes(1500, ((-15, -14, 0), (12, 0, 8))); return 'dusk', (-15, -16, 2.2), (4, 0, 4.6), 26
 
 
+def hut():
+    """a plain stand-in for the cabin, only for the pictures; the real one is the buildings' SM_Cabin"""
+    p = Piece('hut')
+    for i in range(10): z = .46 + i * .25; [bar(p, (-.14, y, z), (6.54, y, z), .24, .27, 'wood', edge=.03, seed=i) for y in (-3.0, 3.0)]; [bar(p, (x, -3.14, z + .1), (x, 3.14, z + .1), .27, .24, 'wood', (1, 0, 0), .03, i + 20) for x in (0, 6.4)]
+    for s in (-1, 1):
+        for k, (x0, x1) in enumerate(((-1.9, 7.1),)): V = np.array([(x0, s * 3.9, 2.45), (x1, s * 3.9, 2.45), (x1, 0, 4.9), (x0, 0, 4.9)]); V = np.concatenate([V, V + (0, 0, .28)]); F = [(0, 1, 2), (0, 2, 3), (4, 6, 5), (4, 7, 6), (0, 4, 5), (0, 5, 1), (1, 5, 6), (1, 6, 2), (3, 2, 6), (3, 6, 7), (0, 3, 7), (0, 7, 4)]; F = np.array(F) if s < 0 else np.array(F)[:, ::-1]; p.add(V, F, 'snow' if SNOWY[0] else 'mossbark', np.tile((float(SNOWY[0]), 1, .5), (8, 1)))
+    [bar(p, (-.14, -w, 2.7 + (3.3 - w) * .63), (-.14, w, 2.7 + (3.3 - w) * .63), .16, .27, 'wood', edge=.02, seed=int(w * 9)) for w in np.arange(3.2, .2, -.42)]
+    [bar(p, (x, y, -.2), (x, y, 2.6), .16, .16, 'wood', (1, 0, 0), .02, 3) for x in (-1.75,) for y in (-3, -1, 1, 3)]; bar(p, (-1.84, 0, .28), (0, 0, .28), 6.2, .10, 'wood', seed=5); bar(p, (-2.16, -.7, .12), (-2.16, .7, .12), .32, .08, 'wood', seed=6); bar(p, (-.16, 0, .4), (-.16, 0, 2.4), .9, .05, 'wood', (0, 1, 0), seed=8); return p.mesh()
+
+
+SNOWY = [True]
+
+
+def wood(kind):
+    """the clearing with its trees"""
+    os.environ['PINES'] = kind; import pines, forest; T = pines.T; T.shade(); have = {}; other = {'Lean': 'Old2'} if kind == 'spring' else {}
+    for k, x, y, a, s in forest.layout():
+        n = ('SM_Deep_' if kind == 'deep' else 'SM_Spring_') + other.get(k, k); z = float(forest.earth(np.array([x]), np.array([y]))[0])
+        if n not in have: have[n] = o = T.tree(n)
+        else: o = bpy_copy(have[n])
+        o.location = (x, y, z); o.rotation_euler.z = math.radians(a); o.scale = (s, s, s)
+
+
+def ring(kind):
+    """the wood goes on behind the clearing: trees round it, and plain ground"""
+    import pines, forest; T = pines.T; N = [k for k in T.TREES if 'Young' not in k]; T.shade('M_ConiferFar', 'T_ConiferFar_'); have = {n: T.card(n) for n in N}; [setattr(o, 'location', (0, 0, -90)) for o in have.values()]
+    for k, x, y, a, s in forest.outside(): o = bpy_copy(have[N[k % len(N)]]); o.location = (x, y, -.4); o.rotation_euler.z = math.radians(a); o.scale = (s, s, s)
+    X, Y = patch(-75, 75, -75, 75, .6); p = Piece('far'); H = -.42 + .5 * fbm(X, Y, 0, .09, 77, 3) * ss(30, 38, np.maximum(abs(X), abs(Y))) - 2.5 * (np.maximum(abs(X), abs(Y)) < 28); sheet(p, X, Y, H, -99, 'forest', np.stack([X * 0 + (kind == 'deep'), X * 0 + 1, .5 + 0 * X], -1)); p.mesh()
+
+
+def light(energy, col, way, sky, strength, exposure):
+    import bpy; from mathutils import Vector
+    [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('sun')]; l = bpy.data.lights.new('sol', 'SUN'); l.energy, l.color, l.angle = energy, col, .03; o = bpy.data.objects.new('sol', l); bpy.context.collection.objects.link(o); o.rotation_euler = Vector(way).to_track_quat('-Z', 'Y').to_euler(); bg = bpy.context.scene.world.node_tree.nodes['Background']; bg.inputs[0].default_value = (*sky, 1); bg.inputs[1].default_value = strength; bpy.context.scene.view_settings.exposure = exposure
+
+
+LIGHT = []
+
+
+def bpy_copy(o):
+    import bpy; c = bpy.data.objects.new(o.name, o.data); bpy.context.collection.objects.link(c); return c
+
+
+def on(n, x, y, a=0, s=1, dz=0): import forest; return place(n, x, y, a, s, float(forest.earth(np.array([x]), np.array([y]))[0]) + dz)
+
+
+def forest_winter():
+    wood('deep'); SNOWY[0] = True; [place('SM_Clearing_Winter' + k, 0, 0) for k in ('', 'Creek', 'Stones')]; hut()
+    for n, x, y, a in (('SM_Tree_Fallen', 8, 16.5, 20), ('SM_Snag', -14.5, 7, 0), ('SM_Bare_Birch1', -8.2, 7.5, 0), ('SM_Bare_Birch3', -7.6, -6.5, 0), ('SM_Bare_Aspen', 14, -13, 0), ('SM_Rock_M1', -7.2, 5.2, 0), ('SM_Brush1', -8.6, 4.2, 0)): on(n, x, y, a, 1, .12)
+    ring('deep'); LIGHT[:] = [3.2, (1, .90, .78), (.55, .50, -.42), (.52, .60, .74), 1.5, 1.0]; haze(.007, (.75, .82, .95)); return 'day', CAM[0], CAM[1], CAM[2]
+
+
+def forest_spring():
+    wood('spring'); SNOWY[0] = False; [place('SM_Clearing_Spring' + k, 0, 0) for k in ('', 'Creek', 'Stones', 'Plants')]; hut()
+    for n, x, y, a in (('SM_Moss_Log', -6.4, 8.8, 35), ('SM_Moss_Stump', -6.2, -6.8, 0), ('SM_Moss_Rock1', -7.6, 5.0, 0), ('SM_Moss_Rock2', -8.6, -3.8, 0), ('SM_Spring_Birch1', -8.2, 7.5, 0), ('SM_Spring_Birch2', -7.6, -6.5, 0), ('SM_Fern', -5.2, 7.2, 0), ('SM_Fern', -6.8, -5.4, 60), ('SM_Flowers', -6.2, 2.4, 0)): on(n, x, y, a)
+    ring('spring'); LIGHT[:] = [7.5, (1, .90, .72), (.60, .48, -.58), (.55, .70, .92), 1.7, 1.15]; haze(.004, (.85, .90, .95)); return 'day', CAM[0], CAM[1], CAM[2]
+
+
+VIEW = {'creek': ((-14.6, -3.6, 1.8), (-1, 1.6, 1.5), 22), 'door': ((-1.2, .5, 2.0), (-12, 1.0, .3), 24), 'above': ((-13, -13, 26), (0, 0, 0), 24), 'side': ((-6.5, -9.5, 1.7), (3, 4, 1.4), 24)}
+CAM = VIEW[os.environ.get('VIEW', 'creek')]
+
+
 if __name__ == '__main__':
-    A = sys.argv[1:]; start(); W, n = int(A[2]) if len(A) > 2 else 1280, int(A[3]) if len(A) > 3 else 64; import bpy; world('day', W, n); mode, cam, to, lens = globals()[A[0]](); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('sun')]; world(mode, W, n); bpy.context.scene.cycles.volume_bounces = 0; shoot(os.path.abspath(A[1]), cam, to, lens)
+    A = sys.argv[1:]; start(); W, n = int(A[2]) if len(A) > 2 else 1280, int(A[3]) if len(A) > 3 else 64; import bpy; world('day', W, n); mode, cam, to, lens = globals()[A[0]](); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('sun')]; world(mode, W, n); LIGHT and light(*LIGHT); bpy.context.scene.cycles.volume_bounces = 0; shoot(os.path.abspath(A[1]), cam, to, lens)
