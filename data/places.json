@@ -1002,6 +1002,57 @@
         {
           "id": "city_tower",
           "if": {
+            "flag": "c_tower",
+            "flagMax": {
+              "n": 0,
+              "of": [
+                "c_lit",
+                "c_trust",
+                "c_some",
+                "c_many"
+              ]
+            }
+          },
+          "title": "Somebody in the building",
+          "stage": "town_street",
+          "see": "A hallway on an upper floor, one bulb on. A door stands open a hand's width. On the mat outside it are two cans, side by side, labels to the front.",
+          "text": [
+            {
+              "if": {
+                "minCompanions": 1
+              },
+              "text": [
+                "@other|random There was a can outside the door again this morning. Peaches.",
+                "@you Who's leaving them?",
+                "@other|random Nobody. I asked on every floor.",
+                "@you Did you leave a note?",
+                "@other|random I wrote \"Thank you.\" It was gone this morning. There were two cans."
+              ]
+            },
+            {
+              "if": {
+                "maxCompanions": 0
+              },
+              "text": [
+                "@you There was a can outside the door again this morning. Peaches. I've asked on every floor. It isn't anybody.",
+                "@you I left a note. I wrote \"Thank you.\" It was gone this morning. There were two cans."
+              ]
+            }
+          ],
+          "after": [
+            "@own I leave the hall light on now, for whoever it is. It seems polite.",
+            "@own I put a chair against the door last night. Then I felt bad about it, and I moved it.",
+            "@own I heard somebody humming on the stairs. It wasn't that tune. It was a nice one.",
+            "@own I left them some pears. They left me a can opener."
+          ],
+          "why": {
+            "text": "There was a light in the tower.",
+            "came": "You never found out who it was. They know where you live."
+          }
+        },
+        {
+          "id": "city_tower",
+          "if": {
             "flag": "c_tower"
           },
           "title": "Somebody in the building",
