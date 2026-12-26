@@ -171,7 +171,7 @@ struct FWRWatchSim
 			bool bFree = (P - Pile).Size() > 420.f;
 			for (int32 k = 0; k < Trees.Num() && bFree; ++k) { bFree = (Trees[k].At - P).Size() > 330.f; }
 			for (int32 k = 0; k + 1 < Path.Num() && bFree; ++k) { bFree = ToLine(P, Path[k], Path[k + 1]) > 130.f; }
-			if (bFree) { Trees.Add({ P, Rng.FRandRange(0.42f, 0.9f) }); }
+			if (bFree) { Trees.Add({ P, (float)Rng.FRandRange(0.42f, 0.9f) }); }
 		}
 	}
 
