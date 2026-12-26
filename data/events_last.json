@@ -396,7 +396,9 @@
     },
     "hideIfLocked": true,
     "keepActor": true,
-    "hint": "It'll take {medic} the whole night.",
+    "hint": [
+     "It'll take {medic} the whole night."
+    ],
     "outcomes": [
      {
       "text": [
@@ -670,6 +672,10 @@
         "n": 1
        },
        {
+        "op": "camp",
+        "camp": "building"
+       },
+       {
         "op": "next",
         "event": "n_school_out"
        }
@@ -711,6 +717,10 @@
         "op": "hurt",
         "who": "player",
         "kind": "injured"
+       },
+       {
+        "op": "camp",
+        "camp": "building"
        },
        {
         "op": "next",
@@ -1139,14 +1149,56 @@
      "@you There's lights on the road. There's a whole line of them. They've seen me. They're slowing down."
     ]
    },
-   "@l_line Don't shoot! We're just driving together, so nobody gets left. Some of these people say they know you.",
+   "@l_line Don't shoot! We're just driving together, so nobody gets left.",
+   {
+    "if": {
+     "flagMin": {
+      "n": 1,
+      "of": [
+       "townHelped",
+       "flareHelped",
+       "familyHelped",
+       "womanHelped",
+       "hostHelped",
+       "bagHidden",
+       "paramedicHelped",
+       "cashierHelped",
+       "vetHelped",
+       "diggerHelped",
+       "hunterHelped",
+       "hamHelped",
+       "ringerHelped",
+       "ringHelped",
+       "kidsHelped",
+       "schoolHelped",
+       "flareWronged",
+       "womanWronged",
+       "familyWronged",
+       "hostWronged",
+       "bagRefused",
+       "kidLeft"
+      ]
+     }
+    },
+    "text": [
+     "@l_line Somebody back here says they know you."
+    ]
+   },
    "{arrivals}",
    {
     "if": {
      "leftBehind": true
     },
     "text": [
-     "@left It's me. They picked me up. I said you'd stop. I wasn't sure."
+     "@left It's me. They picked me up. I said you'd stop. I wasn't sure.",
+     {
+      "if": {
+       "leftOdd": true
+      },
+      "text": [
+       "@l_line That one rode with the window down. All the way here. I kept asking."
+      ]
+     }
     ]
    },
    {
@@ -1219,6 +1271,14 @@
          "@you Sit down. All of you, sit down. Pass those along.",
          "@l_line Have you been out here all by yourself?",
          "@you Yeah. Do you want the last one?"
+        ]
+       },
+       {
+        "if": {
+         "leftBehind": true
+        },
+        "text": [
+         "@left Thanks for supper. I'm riding with them now."
         ]
        },
        {
@@ -1345,6 +1405,14 @@
         },
         "text": [
          "@you Is somebody singing? That's a real song."
+        ]
+       },
+       {
+        "if": {
+         "leftBehind": true
+        },
+        "text": [
+         "@left Thanks for supper. I'm riding with them now."
         ]
        },
        {

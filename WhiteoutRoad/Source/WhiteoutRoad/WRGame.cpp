@@ -1070,6 +1070,10 @@ void UWRGame::ApplyOne(const FWRJ& F, const FWRCtx& Ctx, TArray<FString>& Notes)
 	{
 		bStayed = true;
 	}
+	else if (Op == TEXT("camp")) // you moved in the night, and wake up there
+	{
+		Camp = F[TEXT("camp")].S();
+	}
 	else if (Op == TEXT("offLedger"))
 	{
 		const FString Name = Fmt(F[TEXT("name")].S(), Ctx);
@@ -2383,7 +2387,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 	if (E[TEXT("hears")].S() == TEXT("left"))
 	{
 		const TArray<FString> Can = CanReturn();
-		if (Can.Num()) { Far = Can.Contains(Heard) ? Heard : Pick(Can); P(Far).bAlive = true; ReturnOdds(Far); }
+		if (Can.Num()) { Far = Can.Contains(Heard) ? Heard : Pick(Can); P(Far).bAlive = true; ReturnOdds(Far); Ctx.bOdd = HoldOn() && P(Far).Hold <= 0; }
 		Heard = Far; // always the same voice
 	}
 	else if (E[TEXT("meets")].S() == TEXT("left"))

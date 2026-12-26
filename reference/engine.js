@@ -510,6 +510,7 @@ class Game {
         case 'leave': for (const id of who) if (!S.party.includes(id)) { if (!S.behind.includes(id)) S.behind.push(id); S.heard = id; if (!S.ledger.some(l => l.name === this.P(id).name)) S.ledger.push({ name: this.P(id).name, line: this.fmt(this.comp(id).ledgerLeft, ctx) }); } break; // met on the road, and not taken along: they can still find you
         case 'lost': for (const id of who) { S.behind = S.behind.filter(x => x !== id); this.P(id).alive = false; if (S.heard === id) S.heard = null; } break; // left behind, and found dead: they cannot come back
         case 'stay': S.stayed = true; break;
+        case 'camp': S.camp = f.camp; break; // you moved in the night, and wake up there
         case 'offLedger': { const name = this.fmt(f.name, ctx); S.ledger = S.ledger.filter(l => l.name !== name); break; }
         case 'next': S.next = f.event; break; // another event follows this one at once
         case 'page': if (!this.pagesKnown().includes(f.page)) { S.pages.push(f.page); notes.push(`Page ${this.pagesKnown().length} of ${c1911.pages.length}. You keep it between runs`); } break;
@@ -1420,7 +1421,7 @@ class Game {
     }
     if (ev.hears === 'left') { // one of them is heard, from wherever they are: they can speak and be named, but they are not here
       const far = this.canReturn(); ctx.left = far.includes(S.heard) ? S.heard : far.length ? this.pick(far) : null; S.heard = ctx.left; // always the same voice
-      if (ctx.left) { this.P(ctx.left).alive = true; this.returnOdds(ctx.left); }
+      if (ctx.left) { this.P(ctx.left).alive = true; this.returnOdds(ctx.left); ctx.odd = this.H.on && this.P(ctx.left).hold <= 0; }
     } else if (ev.meets === 'left') { ctx.left = S.metBehind;
       S.behind = S.behind.filter(id => id !== ctx.left); const x = this.clash(ctx.left);
       const p = this.P(ctx.left); const O = this.D.config.over; p.alive = true; this.returnOdds(ctx.left);
