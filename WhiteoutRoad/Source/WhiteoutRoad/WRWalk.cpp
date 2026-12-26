@@ -652,6 +652,7 @@ void AWRDirector::CloseSite()
 	}
 	for (int32 i = WalkParts.Num() - 1; i >= 0; --i) { if (WalkParts[i]) { WalkParts[i]->DestroyComponent(); } }
 	WalkParts.Reset();
+	CloseVigil();
 	WalkPickups.Reset(); WalkBlocks.Reset(); WalkPoints.Reset(); WalkTrail.Reset(); WalkFollowers.Reset();
 	WalkLantern = nullptr;
 	WalkHud = FWRWalkHud();
@@ -836,6 +837,7 @@ void AWRDirector::TickWalk(float Dt)
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (!PC) { return; }
 	WalkClock += Dt;
+	if (IsVigil()) { TickVigil(Dt); return; }
 	if (!AutoWalkMode.IsEmpty())
 	{
 		AutoWalk(Dt);

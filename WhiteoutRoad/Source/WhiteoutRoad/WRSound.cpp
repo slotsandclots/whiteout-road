@@ -48,10 +48,12 @@ void AWRDirector::UpdateAudio()
 	if (bWalking)
 	{
 		SoundPlace = TEXT("walk"); bHush = false; MusicNow = NAME_None;
-		L[Music] = { TEXT("m_tense"), 0.6f };
+		if (!IsVigil()) { L[Music] = { TEXT("m_tense"), 0.6f }; } // on the night watch there is only the wind, the fire and whoever hums (ShowVigil)
+		else { L[Wind].Vol *= 0.7f; }
 		bMusicRest = false; MusicClock = 0.f; MusicWant = L[Music].Name; MusicWantVol = L[Music].Vol; // or the road's music would come back in the middle of it
 		Audio->SetVoiceRoom(TEXT("out"));
 		Play();
+		if (IsVigil()) { ShowVigil(0.f); }
 		return;
 	}
 	const FString Stage = NextHold.Stage.IsEmpty() ? StageFor(S.Stage) : NextHold.Stage;

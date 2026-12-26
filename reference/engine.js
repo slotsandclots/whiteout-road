@@ -3,7 +3,7 @@
 // (UWRGame) is a port of it: same data files, same phases, same formulas.
 // It has no UI. It exposes one screen at a time (game.screen) and one input (game.act).
 // Screen types: scene (act with a choice id), pick (array of ids), ration ({id: level}),
-// scavenge ({picked: [pickup indexes], late: bool}) and ending.
+// scavenge ({picked: [pickup indexes], late: bool}), watch ({skip: true} or {fire: 0-100, sat: id, found: '', froze: bool}) and ending.
 'use strict';
 
 function mulberry32(a) {
@@ -731,7 +731,8 @@ class Game {
         if (T.plank) d -= D.plank;
         if (T.wheel === id) d -= D.pills;
       }
-      if (snug || (warm && p.hunger <= 1)) d += D.warm;
+      if (!T.out && (snug || ((warm || T.kept) && p.hunger <= 1))) d += D.warm;
+      if (T.sat === id) d += H.watch.tended;
       if (p.bond >= 1) d += D.trust;
       if (p.flags.meal === last) d += D.meal;
       if (S.wear === id) d += D.coat;
@@ -776,9 +777,10 @@ class Game {
   }
   // ---------- somebody gets up in the night
   walker() { const S = this.S; if (!this.H.on || S.candle) return null; return this.comps().find(id => this.P(id).hold <= 0 && !S.book.includes(id) && S.tonight.dose !== id && S.tonight.cuffs !== id) || null; }
-  walkOff(id, lead, then) {
-    const S = this.S; const W = this.H.walk; const awake = S.guards.some(x => x !== id && this.P(x).awake);
-    if (!awake && !S.items.dog && !S.tonight.rope && this.snow() < W.missed) { this.lose(id, []); return this.cont({ title: this.fmt(W.title, { actor: id }), stage: 'campfire', cine: 'vignette', paras: [...lead, ...this.say(W.missedText, this.about(id))] }, then); }
+  // reached: how you got to them on your own watch, 'back' in good time or 'late'. dozed: you sat still and may have missed it
+  walkOff(id, lead, then, reached, dozed) {
+    const S = this.S; const W = this.H.walk; const awake = S.guards.some(x => x !== id && this.P(x).awake) && !(dozed && this.snow() < this.H.watch.doze);
+    if (!reached && !awake && !S.items.dog && !S.tonight.rope && this.snow() < W.missed) { this.lose(id, []); return this.cont({ title: this.fmt(W.title, { actor: id }), stage: 'campfire', cine: 'vignette', paras: [...lead, ...this.say(W.missedText, this.about(id))] }, then); }
     // what would bring them back is one of these; the others are what somebody else would come back for
     let say = []; const mine = this.comp(id).matters;
     if (mine) {
@@ -786,7 +788,7 @@ class Game {
       while (say.length < 3 && rest.length) say.push(rest.splice(Math.floor(this.snow() * rest.length), 1)[0]);
       for (let i = say.length - 1; i > 0; i--) { const j = Math.floor(this.snow() * (i + 1)); [say[i], say[j]] = [say[j], say[i]]; }
     }
-    S.walk = { id, say, left: W.tries }; this.walkScreen([...lead, ...this.say(W.text, this.about(id))], then);
+    const tries = W.tries + (reached === 'back' ? 1 : reached === 'late' ? -1 : 0); S.walk = { id, say, tries, left: tries }; this.walkScreen([...lead, ...this.say(reached === 'late' ? this.H.watch.late : W.text, this.about(id))], then);
   }
   lose(id, notes) { const S = this.S; this.gone(id, this.fmt(this.H.walk.line, { actor: id }), notes); S.walked.push(id); S.lost = { id, day: S.day }; S.morale = Math.max(this.D.config.morale.min, S.morale - 1); }
   walkScreen(paras, then) {
@@ -802,9 +804,40 @@ class Game {
       if (ch === 'bell') { S.flags.marked = true; this.applyFx([{ op: 'use', item: 'bell' }], {}); return back(2, 0, this.say(W.bell.text, about)); }
       if (ch === 'grab') { if (this.snow() < (S.tonight.rope ? 1 : W.grab.chance)) return back(1, -1, this.say(W.grab.text, about)); const n = []; this.lose(id, n); return end(this.say(W.grab.lost, about), n); }
       if (ch === 'name' ? p.bond >= 1 || this.snow() < W.nameChance : ch === 'say_' + id && (p.bond >= 0 || this.snow() < W.doubt)) return back(3, 1, this.say(ch === 'name' ? W.nameBack : this.comp(id).matters.back, { ...about, own: id }));
-      w.left -= 1; if (ch !== 'say_' + id) w.say = w.say.filter(x => 'say_' + x !== ch); const lines = this.say((ch === 'say_' + id || ch === 'name' ? W.notYou : W.wrong)[Math.min(W.tries - w.left, W.wrong.length) - 1], about);
+      w.left -= 1; if (ch !== 'say_' + id) w.say = w.say.filter(x => 'say_' + x !== ch); const lines = this.say((ch === 'say_' + id || ch === 'name' ? W.notYou : W.wrong)[Math.min(w.tries - w.left, W.wrong.length) - 1], about);
       if (w.left > 0) return this.walkScreen(lines, then);
       const n = []; this.lose(id, n); end([...lines, ...this.say(W.lost, about)], n);
+    });
+  }
+  // ---------- your own watch, on foot (config.json, hold.watch). What you do there comes back as numbers: how well the camp was kept warm (0 to 100),
+  // whom you sat with, whether whoever got up was reached (found: 'back', 'late', 'lost' if you went after them, '' if you never saw it; for somebody who only strays 'back' or ''), and whether you froze.
+  // Sitting still (skip) is the night as it was before there was a watch to play, except that you may doze off.
+  nightWatch(lead, next) {
+    const S = this.S; const W = this.H.watch; const T = S.tonight; const comps = this.comps();
+    if (!this.H.on || !W.on || !comps.length || T.rope || !S.guards.includes('player') || !this.P('player').awake) return next(lead);
+    const up = this.walker(); const low = comps.filter(id => this.P(id).hold <= 2).sort((a, b) => this.P(a).hold - this.P(b).hold);
+    const roams = low.find(id => !S.book.includes(id) && T.dose !== id && T.cuffs !== id && !S.guards.includes(id));
+    const stray = !up && !S.candle && roams && this.snow() < W.stray ? roams : null; const helper = S.guards.find(id => id !== 'player' && id !== up && this.P(id).awake) || null;
+    const mode = T.fix || T.heat ? 'none' : S.camp === 'car_heater' ? 'pipe' : S.camp === 'car' ? 'none' : 'fire'; const seed = Math.floor(this.snow() * 1e6);
+    const watch = { mode, up: up || stray, stray: !!stray, helper, low, sleepers: comps.filter(id => id !== helper), wind: this.stormy() ? 2 : S.weather === 'clear' ? 0 : 1, dog: !!S.items.dog, seed };
+    this.show({ type: 'watch', title: `Night ${S.day}: your watch`, stage: 'campfire', paras: [...lead, ...this.say(this.turn('watch', W.intro), this.about())], watch,
+      choices: [{ id: 'go', label: W.go, hint: W.goHint }, { id: 'sit', label: W.sit, hint: W.sitHint }] }, input => {
+      if (input.skip) return next([], null, true);
+      const out = []; const notes = []; const you = this.P('player'); const min = this.D.config.morale.min; const found = watch.up ? input.found || '' : '';
+      const here = this.about(watch.up); const alone = here.other ? '' : 'Alone'; // whoever is out there says nothing about the camp
+      if (low.includes(input.sat) && !(input.sat === up && found !== 'back')) { T.sat = input.sat; out.push(...this.say(this.turn('sat', W.sat), this.about(input.sat))); }
+      if (mode !== 'none' && input.fire < W.fireLow) { T.out = 1; S.morale = Math.max(min, S.morale - 1); out.push(...this.say(W.out[mode + alone], here)); }
+      else if (mode === 'fire' && input.fire >= W.fireGood) T.kept = 1;
+      if (input.froze) { you.tired = true; you.tiredNight = true; if (you.health < 1) { you.health = 1; you.kind = 'sick'; } out.push(...this.say(W['froze' + alone], here)); }
+      if (up && found !== 'back' && found !== 'late') { // somebody else will say whose watch it was
+        this.lose(up, notes); const far = this.resolve('lowBond', {})[0]; if (far) notes.push(...this.applyFx([{ op: 'bond', who: 'other', n: -1 }], { other: far }));
+        return this.cont({ title: this.fmt(this.H.walk.title, { actor: up }), stage: 'campfire', cine: 'vignette', paras: [...out, ...this.say(found === 'lost' ? W.lost : W.unseen, { ...this.about(up), other: far })], notes }, () => next([], 'lost'));
+      }
+      if (stray) {
+        const p = this.P(stray); if (found === 'back') { p.hold = Math.min(this.H.max, p.hold + 1); out.push(...this.say(this.turn('strayBack', W.strayBack), this.about(stray))); }
+        else { p.hold = Math.max(1, p.hold - 1); p.tired = true; p.tiredNight = true; out.push(...this.say(this.turn('strayGone', W.strayGone), this.about(stray))); }
+      }
+      return next(out, up ? found : null);
     });
   }
   // ---------- going back for somebody: a tracker finds anybody, the baby monitor tells you where one of them is
@@ -1673,9 +1706,12 @@ class Game {
       }
       const then = () => { S.abed = false; if (S.over) return this.endFail(); S.hours -= this.D.config.clock.night - this.early(); S.day += 1; this.dawn(); };
       const saw = () => (S.tonight.flare && this.canReturn().length ? this.event('n_left') : null); // whoever saw the flare
-      const w = this.walker(); if (w) return this.walkOff(w, lead, () => (!S.over && saw() ? this.runEvent(saw(), {}, then, []) : then())); // somebody is already on their feet
+      this.nightWatch(lead, (lead, reached, dozed) => {
+      const after = () => (!S.over && saw() ? this.runEvent(saw(), {}, then, []) : then()); if (reached === 'lost') return after();
+      const w = this.walker(); if (w) return this.walkOff(w, lead, after, reached, dozed); // somebody is already on their feet
       if (S.tonight.plank) return this.cont({ title: `Night ${S.day}`, stage: 'campfire', paras: [...lead, ...this.say(this.turn('unseen', this.H.plank.night), this.about())] }, then); // nobody finds the car, good or bad
       this.runEvent(saw() || this.drawEvent('night'), {}, then, lead);
+      });
     });
   }
 

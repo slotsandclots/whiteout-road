@@ -145,6 +145,10 @@ struct FWRWalkHud
 	int32 Carried = 0, CarryLimit = 0;
 	FString CarriedText, Prompt, SiteLabel, Hint;
 	TArray<FWRWalkLabel> Labels;
+	/** The night watch instead of a search: three bars, each 0 to 1 (below 0: there is none), and how far along whatever E is held for is. */
+	bool bWatch = false;
+	float Warmth = 1.f, Fire = -1.f, Torch = 1.f, Doing = 0.f;
+	FString FireName, Hour, Warning;
 };
 
 /** Where things stand on one stage. */
@@ -201,6 +205,9 @@ public:
 	/** Leaves the car and starts the walk. Only does something on a scavenge screen. */
 	void BeginWalk();
 	bool IsWalking() const { return bWalking; }
+	/** The night watch on foot (WRWatch.cpp). It counts as a walk too. */
+	void BeginVigil();
+	bool IsVigil() const { return Vigil.IsValid(); }
 	const FWRWalkHud& GetWalkHud() const { return WalkHud; }
 
 	/** 0 = clear, 1 = black. Read by the HUD every frame. */
@@ -1122,6 +1129,14 @@ private:
 	void CloseSite();
 	void TickWalk(float Dt);
 	void AutoWalk(float Dt);
+	TSharedPtr<struct FWRVigil> Vigil;
+	void BuildVigil();
+	void TickVigil(float Dt);
+	void ShowVigil(float Dt);
+	void EndVigil();
+	void CloseVigil();
+	/** Plays the watch by itself, for a test start or a film: the word "vigil" in a script. */
+	bool bVigilBot = false;
 	bool WalkCollides(const FVector2D& P, float Radius) const;
 	bool TryPickup();
 	void SetDaylight(float Light, bool bWalkLook);

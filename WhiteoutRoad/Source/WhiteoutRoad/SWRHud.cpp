@@ -204,6 +204,31 @@ int32 SWRWalk::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlat
 	FSlateDrawElement::MakeBox(Out, LayerId + 1, Geo.ToPaintGeometry(FVector2D(5, 5), FSlateLayoutTransform(Size * 0.5f - FVector2D(2.5f, 2.5f))), White(), ESlateDrawEffect::None, FLinearColor(1, 1, 1, 0.8f));
 	Label(Size * 0.5f + FVector2D(0, 58), W.Prompt, Font(18, TEXT("Bold")), ColAmber, 1.f, true);
 
+	if (W.bWatch)
+	{
+		// how far along whatever is being done, under what it is
+		if (W.Doing > 0.f)
+		{
+			FSlateDrawElement::MakeBox(Out, LayerId + 1, Geo.ToPaintGeometry(FVector2D(220.f * W.Doing, 5), FSlateLayoutTransform(Size * 0.5f + FVector2D(-110, 82))), White(), ESlateDrawEffect::None, ColAmber);
+		}
+		const auto Bar = [&](int32 Place, const FString& Name, float Much, const FLinearColor& Color)
+		{
+			const FVector2D At(Size.X * 0.5f + (Place - 1) * 270.f - 120.f, Size.Y - 96.f);
+			const bool bLittle = Much < 0.25f;
+			Label(At + FVector2D(120, -18), Name, Font(12, TEXT("Bold")), bLittle ? ColRed : ColText, 1.f, true);
+			FSlateDrawElement::MakeBox(Out, LayerId, Geo.ToPaintGeometry(FVector2D(246, 16), FSlateLayoutTransform(At - FVector2D(3, 3))), White(), ESlateDrawEffect::None, FLinearColor(0.f, 0.005f, 0.012f, 0.8f));
+			FSlateDrawElement::MakeBox(Out, LayerId + 1, Geo.ToPaintGeometry(FVector2D(240.f * FMath::Clamp(Much, 0.f, 1.f), 10), FSlateLayoutTransform(At)), White(), ESlateDrawEffect::None, bLittle ? ColRed : Color);
+		};
+		Bar(0, TEXT("YOUR WARMTH"), W.Warmth, FLinearColor(0.55f, 0.7f, 0.85f));
+		if (W.Fire >= 0.f) { Bar(1, W.FireName, W.Fire, ColAmber); }
+		Bar(2, TEXT("FLASHLIGHT (F)"), W.Torch, FLinearColor(0.85f, 0.85f, 0.75f));
+		Label(FVector2D(Size.X * 0.5f, 172), W.Warning, Font(17, TEXT("Bold")), ColRed, 1.f, true);
+		Label(FVector2D(Size.X * 0.5f, 116), W.Hour, Font(15, TEXT("Bold")), ColText, 1.f, true);
+		Label(FVector2D(Size.X * 0.5f, Size.Y - 44), W.Hint, Font(12), ColDim, 1.f, true);
+		Label(FVector2D(160, 116), W.SiteLabel.ToUpper(), Font(12, TEXT("Bold")), ColDim, 1.f, true);
+		return LayerId + 2;
+	}
+
 	// light left
 	const bool bLow = W.TimeLeft < 15.f;
 	const float BarW = 460.f, BarY = 132.f;

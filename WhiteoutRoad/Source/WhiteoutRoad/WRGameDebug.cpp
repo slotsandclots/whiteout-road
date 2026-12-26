@@ -439,6 +439,25 @@ bool UWRGame::DebugGo(const FString& Where)
 		Guards = { TEXT("player") }; P(TEXT("player")).bAwake = true;
 		WalkOff(Who, TArray<FString>(), [this]() { Night(TArray<FString>()); });
 	}
+	else if (Kind == TEXT("watch")) // watch, watch:stray, watch:walk, watch:car (somebody walks off there), watch:cabin
+	{
+		DebugStand(FString());
+		Phase = TEXT("night");
+		const TArray<FString> Here = Comps();
+		if (!Here.Num()) { return false; }
+		Camp = Id == TEXT("car") ? TEXT("car_heater") : Id == TEXT("cabin") ? TEXT("cabin") : TEXT("fire");
+		Guards = { TEXT("player") }; P(TEXT("player")).bAwake = true; Watch = 1; bWatchSet = true; bCandle = false;
+		Tonight.Reset();
+		for (const FString& C : Here) { P(C).Hold = FMath::Max(3, P(C).Hold); }
+		const FString Who = Here[FMath::RandRange(0, Here.Num() - 1)];
+		Book.Remove(Who);
+		if (!Id.IsEmpty()) { P(Who).Hold = Id == TEXT("stray") ? 2 : 0; }
+		// somebody half asleep gets up only on some nights: until it is one of them
+		for (int32 i = 0; i < 60 && (i == 0 || (Id == TEXT("stray") && Screen.Type == EWRScreenType::Watch && Screen.WatchUp.IsEmpty())); ++i)
+		{
+			NightWatch(TArray<FString>(), [this](const TArray<FString>& Said, const FString& Reached, bool bDozed) { WatchOver(Said, Reached, bDozed); });
+		}
+	}
 	else if (Kind == TEXT("lastleg")) { Day = D->Config[TEXT("days")].I() + 1; DebugStandBefore(); FinalLeg(TArray<FString>()); }
 	else if (Kind == TEXT("fork")) { Dest.Reset(); bForked = false; Day = D->Places[TEXT("day")].I(); DebugStandBefore(); Road(TArray<FString>()); }
 	else if (Kind == TEXT("place")) // place:forest/forest_spring

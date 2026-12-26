@@ -126,7 +126,7 @@ void FWRNight::Choice(float T, bool bKeep)
 	if (bKeep) { Keep(T, Eye, Look, 42.f); } else { Still(T, Eye, Look, 42.f); }
 }
 
-/** back, name: a word that reaches her. bell. grab: held until it lets go. torn: only the coat stays. lost, let: nobody stops her. again: not that word. missed: nobody woke up. */
+/** back, name: a word that reaches her. bell. grab: held until it lets go. torn: only the coat stays. lost, let: nobody stops her. again: not that word. met: reached on foot during the watch, before the first word. missed: nobody woke up. */
 void FWRNight::WalkOutcome(const FString& How)
 {
 	const FString Id = D.ActWho(), You = TEXT("player");
@@ -159,6 +159,18 @@ void FWRNight::WalkOutcome(const FString& How)
 	Others(0.f);
 	const float Way = Yaw(Bed, Stop);
 	Prints(0.f, { Path(214, -10), Far(462, 0) }, 0.62f);
+	if (How == TEXT("met"))
+	{
+		// you came after them on foot: they have stopped because of your hand, and now something has to be said
+		S.Length = 5.5f;
+		Put(You, 0.f, Far(436, 26), Yaw(Far(436, 26), Stop), TEXT("call_her"));
+		MoPlace(*W, 0.f, MoFlat(Stop), Way); MoAct(M, *W, 0.f, TEXT("called_stand"), true, 0.f);
+		Sound(0.3f, TEXT("breath"), 0.6f);
+		Still(0.f, Far(668, 118, 152), Far(456, 14, 146), 44.f);
+		if (FMoPlayer* P = Put(You, 3.f, Near, Yaw(Near, Stop))) { MoAct(M, *P, 3.f, TEXT("call_her"), true, 0.f); } // where the choice, and every wrong word after it, has you standing
+		Choice(3.f, true);
+		return;
+	}
 	if (How == TEXT("again"))
 	{
 		// three more steps. The picture does not move, she does

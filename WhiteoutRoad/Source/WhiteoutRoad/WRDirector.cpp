@@ -332,7 +332,12 @@ void AWRDirector::NewRun()
 	if (Seq.IsValid()) { JumpSequence(); }
 }
 
-void AWRDirector::Choose(const FString& Id) { AfterInput([&]() { Game->ActChoice(Id); }, Id); }
+void AWRDirector::Choose(const FString& Id)
+{
+	if (Game && Game->GetScreen().Type == EWRScreenType::Watch && Id == TEXT("go")) { BeginVigil(); return; }
+	const bool bSit = Game && Game->GetScreen().Type == EWRScreenType::Watch;
+	AfterInput([&]() { if (bSit) { Game->SkipWatch(); } else { Game->ActChoice(Id); } }, Id);
+}
 void AWRDirector::PickPeople(const TArray<FString>& Ids) { AfterInput([&]() { Game->ActPick(Ids); }, FString()); }
 void AWRDirector::GiveRations(const TMap<FString, FString>& Levels) { AfterInput([&]() { Game->ActRation(Levels); }, FString()); }
 

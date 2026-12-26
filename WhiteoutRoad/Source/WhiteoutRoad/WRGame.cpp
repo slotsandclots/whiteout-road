@@ -308,6 +308,20 @@ void UWRGame::ActScavenge(const TArray<int32>& Picked, bool bLate)
 	Act(In);
 }
 
+void UWRGame::ActWatch(int32 Fire, const FString& Found, const FString& Sat, bool bFroze)
+{
+	if (Screen.Type != EWRScreenType::Watch) { return; }
+	FWRInput In; In.Fire = FMath::Clamp(Fire, 0, 100); In.Found = Found; In.Sat = Sat; In.bFroze = bFroze;
+	Act(In);
+}
+
+void UWRGame::SkipWatch()
+{
+	if (Screen.Type != EWRScreenType::Watch) { return; }
+	FWRInput In; In.bSkip = true;
+	Act(In);
+}
+
 void UWRGame::ActRation(const TMap<FString, FString>& Levels)
 {
 	if (Screen.Type != EWRScreenType::Ration) { return; }
@@ -3026,27 +3040,31 @@ void UWRGame::WatchPick(const TArray<FString>& InParas)
 			}
 			else { Pn.bAwake = true; Watch += 1; }
 		}
-		const FString Up = Walker();
-		const auto Saw = [this]() -> const FWRJ* { return Tonight.Contains(TEXT("flare")) && CanReturn().Num() ? Event(TEXT("n_left")) : nullptr; }; // whoever saw the flare
-		if (!Up.IsEmpty()) // somebody is already on their feet
-		{
-			WalkOff(Up, Lead, [this, Saw]()
-			{
-				const FWRJ* Came = Over.IsEmpty() ? Saw() : nullptr;
-				if (Came) { RunEvent(Came, FWRCtx(), [this]() { EndNight(); }, TArray<FString>()); } else { EndNight(); }
-			});
-			return;
-		}
-		if (Tonight.Contains(TEXT("plank"))) // nobody finds the car, good or bad
-		{
-			Lead.Append(Say(Turn(TEXT("unseen"), HoldJ()[TEXT("plank")][TEXT("night")]), AboutCtx()));
-			Cont(Scene(FString::Printf(TEXT("Night %d"), Day), TEXT("campfire"), Lead), [this]() { EndNight(); });
-			return;
-		}
-		const FWRJ* Ev = Saw();
-		if (!Ev) { Ev = DrawEvent(TEXT("night")); }
-		RunEvent(Ev, FWRCtx(), [this]() { EndNight(); }, Lead);
+		NightWatch(Lead, [this](const TArray<FString>& Said, const FString& Reached, bool bDozed) { WatchOver(Said, Reached, bDozed); });
 	});
+}
+/** What the night brings once the watch has been stood: somebody on their feet, somebody at the fire, or an event. */
+void UWRGame::WatchOver(const TArray<FString>& InLead, const FString& Reached, bool bDozed)
+{
+	const auto Saw = [this]() -> const FWRJ* { return Tonight.Contains(TEXT("flare")) && CanReturn().Num() ? Event(TEXT("n_left")) : nullptr; }; // whoever saw the flare
+	const auto After = [this, Saw]()
+	{
+		const FWRJ* Came = Over.IsEmpty() ? Saw() : nullptr;
+		if (Came) { RunEvent(Came, FWRCtx(), [this]() { EndNight(); }, TArray<FString>()); } else { EndNight(); }
+	};
+	if (Reached == TEXT("lost")) { After(); return; }
+	const FString Up = Walker();
+	if (!Up.IsEmpty()) { WalkOff(Up, InLead, After, Reached, bDozed); return; } // somebody is already on their feet
+	if (Tonight.Contains(TEXT("plank"))) // nobody finds the car, good or bad
+	{
+		TArray<FString> Lead = InLead;
+		Lead.Append(Say(Turn(TEXT("unseen"), HoldJ()[TEXT("plank")][TEXT("night")]), AboutCtx()));
+		Cont(Scene(FString::Printf(TEXT("Night %d"), Day), TEXT("campfire"), Lead), [this]() { EndNight(); });
+		return;
+	}
+	const FWRJ* Ev = Saw();
+	if (!Ev) { Ev = DrawEvent(TEXT("night")); }
+	RunEvent(Ev, FWRCtx(), [this]() { EndNight(); }, InLead);
 }
 
 // ================================================================== ENDINGS
@@ -3513,7 +3531,7 @@ bool UWRGame::IsPinned(const FString& Id) const
 FString UWRGame::DescribeScreen() const
 {
 	const FWRScreen& S = Screen;
-	static const TCHAR* TypeNames[] = { TEXT("scene"), TEXT("pick"), TEXT("ration"), TEXT("scavenge"), TEXT("ending") };
+	static const TCHAR* TypeNames[] = { TEXT("scene"), TEXT("pick"), TEXT("ration"), TEXT("scavenge"), TEXT("ending"), TEXT("watch") };
 	FString Out = FString::Printf(TEXT("#%s|%s|%s|%s|%d\n"), TypeNames[(int32)S.Type], *S.Title, *S.Stage, *S.Cine, S.bMap ? 1 : 0);
 	for (const FString& Pa : S.Paras) { Out += TEXT("P:") + Pa + TEXT("\n"); }
 	if (!S.Because.IsEmpty()) { Out += TEXT("BC:") + S.Because + TEXT("\n"); }
@@ -3533,6 +3551,10 @@ FString UWRGame::DescribeScreen() const
 	{
 		for (const FWRPickup& Pk : S.Pickups) { Out += FString::Printf(TEXT("U:%s|%s|%s|%d\n"), *Pk.Kind, *Pk.Item, *Pk.Label, Pk.Reach); }
 		Out += FString::Printf(TEXT("T:%d|%d|%s|%d|%d|%s\n"), S.TimeLimit, S.CarryLimit, *S.Site, S.SiteSeed, S.bGlow ? 1 : 0, *FString::Join(S.Scavengers, TEXT(",")));
+	}
+	else if (S.Type == EWRScreenType::Watch)
+	{
+		Out += FString::Printf(TEXT("W:%s|%s|%d|%s|%s|%s|%d|%d|%d\n"), *S.WatchMode, *S.WatchUp, S.bWatchStray ? 1 : 0, *S.WatchHelper, *FString::Join(S.WatchLow, TEXT(",")), *FString::Join(S.WatchSleepers, TEXT(",")), S.WatchWind, S.bWatchDog ? 1 : 0, S.WatchSeed);
 	}
 	else if (S.Type == EWRScreenType::Ending)
 	{
@@ -3603,6 +3625,18 @@ FString UWRGame::AutoStep(uint32& PolicyState)
 		const bool bLate = Mulberry(PolicyState) < 0.1;
 		ActScavenge(Picked, bLate);
 		return TEXT("> ") + FString::Join(Bits, TEXT(",")) + (bLate ? TEXT("|late") : TEXT("|in time"));
+	}
+	if (S.Type == EWRScreenType::Watch)
+	{
+		const bool bSkip = Mulberry(PolicyState) < 0.2;
+		const int32 Fire = FMath::FloorToInt32(Mulberry(PolicyState) * 101), Way = FMath::FloorToInt32(Mulberry(PolicyState) * 4);
+		FString Sat, Found;
+		if (Mulberry(PolicyState) < 0.5 && S.WatchLow.Num()) { Sat = S.WatchLow[FMath::FloorToInt32(Mulberry(PolicyState) * S.WatchLow.Num())]; }
+		const bool bFroze = Mulberry(PolicyState) < 0.1;
+		if (!S.WatchUp.IsEmpty()) { Found = S.bWatchStray ? (Way ? TEXT("back") : TEXT("")) : Way == 0 ? TEXT("back") : Way == 1 ? TEXT("late") : Way == 2 ? TEXT("lost") : TEXT(""); }
+		if (bSkip) { SkipWatch(); return TEXT("> sit"); }
+		ActWatch(Fire, Found, Sat, bFroze);
+		return FString::Printf(TEXT("> %d|%s|%s|%d"), Fire, *Found, *Sat, bFroze ? 1 : 0);
 	}
 	return TEXT("> !ending");
 }
