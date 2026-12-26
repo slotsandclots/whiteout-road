@@ -296,19 +296,19 @@
 "wide": 0.3
 },
 "hum_woman": {
-"gain": 0.3789,
+"gain": 0.2316,
 "wide": 0.0
 },
 "hum_man": {
-"gain": 0.3789,
+"gain": 0.2737,
 "wide": 0.0
 },
 "hum_young": {
-"gain": 0.3579,
+"gain": 0.2211,
 "wide": 0.0
 },
 "hum_stop": {
-"gain": 0.3579,
+"gain": 0.2105,
 "wide": 0.0
 },
 "call_far": {
@@ -332,11 +332,11 @@
 "over": 0.5
 },
 "hum_room": {
-"gain": 0.2567,
+"gain": 0.2352,
 "wide": 0.8
 },
 "hum_shore": {
-"gain": 0.2108,
+"gain": 0.1777,
 "wide": 0.9
 },
 "wind_call": {
@@ -440,7 +440,7 @@
 "wide": 0.2
 },
 "hum_door": {
-"gain": 0.3158,
+"gain": 0.2316,
 "wide": 0.2
 },
 "train_slow": {
