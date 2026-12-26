@@ -177,7 +177,7 @@ def chest():
         cx, cy = 13.2 - 5.2 * (i % 6), 3.0 - 10.8 * (i // 6); t = ((.62, .44, .33), (.50, .50, .48), (.56, .38, .28))[i % 3]
         if i == 10: continue           # one name has nothing on it
         for s in (-1, 1): x = cx + s * 1.15; d.tube(curve([(x - .5 * s, cy - 2.2, 1.1), (x + .1 * s, cy - .6, 1.3), (x, cy + 1.0, 1.25), (x - .3 * s, cy + 2.0, 1.1)], 3), [.2, .28, .34, .39, .41, .42, .41, .37, .31, .2], 'Plain', t, seg=7); d.tube(curve([(x - .3 * s, cy + 2.0, 1.1), (x - .2 * s, cy + 3.9, 1.5), (x + .6 * s, cy + 3.6, 1.1), (x + .7 * s, cy + 1.8, .95)], 3), .13, 'Glass', seg=4); d.ball((x + .7 * s, cy + 1.6, .95), (.42, .5, .36), 'Plain', (.70, .56, .46), seg=8, rings=6)
-    o = Model('Home_OnChest'); o.at((-9, -8, 0)); o.lathe([[3.4, 0], [3.8, .4], [4, 10.4], [3.7, 10.4], [3.5, 1], [.1, .9]], 'Glass', seg=20, cap=False); o.lathe([[3.4, 1], [3.55, 5.6], [.1, 5.7]], 'Glass', seg=18, cap=False); o.at((10, -9, 0)); o.lathe([[5.4, 0], [5.6, .4], [5.5, 9], [.1, 9.2]], 'Canvas', (.92, .92, .90), seg=20, cap=False); o.lathe([[5.7, .4], [5.7, 6.4]], 'Plain', (.24, .34, .56), seg=20, cap=False); o.ball((10.4, -16.4, 1.8), (3.6, 2.6, 1.8), 'Canvas', (.92, .92, .90), seg=12, rings=8); o.ball((3.6, -18.8, 1), (1.6, 1.2, 1), 'Canvas', (.92, .92, .90), seg=8, rings=6); o.at()
+    o = Model('Home_OnChest'); o.at((-9, -8, 0)); o.lathe([[3.4, 0], [3.8, .4], [4, 10.4], [3.7, 10.4], [3.5, 1], [.1, .9]], 'Glass', seg=20, cap=False); o.lathe([[3.4, 1], [3.55, 5.6], [.1, 5.7]], 'Glass', seg=18, cap=False); o.at((13.0, -6.6, 0)); o.lathe([[5.4, 0], [5.6, .4], [5.5, 9], [.1, 9.2]], 'Canvas', (.92, .92, .90), seg=20, cap=False); o.lathe([[5.7, .4], [5.7, 6.4]], 'Plain', (.24, .34, .56), seg=20, cap=False); o.ball((7.6, -21.4, 1.8), (3.6, 2.6, 1.8), 'Canvas', (.92, .92, .90), seg=12, rings=8); o.ball((5.2, -15.6, 1), (1.6, 1.2, 1), 'Canvas', (.92, .92, .90), seg=8, rings=6); o.at()
 
 def cage():
     """The budgie under his cloth, on a stand, turned to the wall of windows like the rest. Zero on the floor."""
@@ -292,6 +292,16 @@ def onfloor():
     s = Model('Home_Bits'); s.at((410, -330, .3), (0, 0, 40)); HP(s, [(-10, -8, 0), (-10, 8, .3), (10, 8, 0), (10, -8, .6)], 'xmas1'); s.at()
 def lying_long(m, x, y, z, l, w, yaw): c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); q = lambda a, b: (x + a * c - b * s, y + a * s + b * c, z); HP(m, [q(l / 2, w / 2), q(-l / 2, w / 2), q(-l / 2, -w / 2), q(l / 2, -w / 2)], 'drag')
 
+def smooth():
+    """The walls of a home that was in use last week: painted board, no chips. The surface of small things, six times as large."""
+    k = SIZE['Plain'] / SIZE['Plaster']
+    for m in MODELS.values():
+        if 'Plaster' not in m.mats: continue
+        i = m.mats.index('Plaster')
+        for f in m.bm.faces:
+            if f.material_index != i: continue
+            for l in f.loops: c = l[m.col]; l[m.uv].uv *= k; l[m.col] = (c[0] * .64, c[1] * .60, c[2] * .51, 1)
+
 def build():
     shell(); handrails(); windows(); door(); chairs(); blankets(); bed4(); chest(); cage(); tables(); piano(); cart(); tv(); onwalls(); onfloor(); radiator('Home_Radiator'); hospital.wheelchair()
     nx = math.ceil(L / 61); ny = math.ceil(2 * W / 61); X, D = L / nx, 2 * W / ny; lamps_ = [(3, 2, 1), (3, 9, 1), (3, 14, 0), (10, 2, 0), (10, 9, 0), (10, 14, 2)]; ceiling('Home_Ceiling', L, W, H, holes=[(i + k, j) for i, j, _ in lamps_ for k in (0, 1)], wet=((12, 5), (13, 5), (12, 6)), seed=7, dirt=1.08); troffer('Home_TrofferLit', 'HomeTube', w=2 * X - 2, d=D - 2).box((-X + 5, -D / 2 + 5, 1.6), (X - 5, D / 2 - 5, 2.2), 'HomePane', bevel=0); troffer('Home_Troffer', w=2 * X - 2, d=D - 2)
@@ -305,7 +315,7 @@ def build():
     place('Home_Walker', (246, -86, 0), 160, 'walker1'); place('Home_Walker', (238, 296, 0), 205, 'walker2'); place('Home_Walker', (548, 600, 0), 262)
     place('Home_Chest', (404, W - 1, 0), 0, 'cotton_drawer'); place('Home_Dish', (402, W - 27, 74.7), 4, 'hearing_aids'); place('Home_OnChest', (404, W - 1, 74.7), 0); place('Home_Basket', (222, 372, 0), 30, 'wool_basket'); place('Home_Cage', (62, 462, 0), 0, 'cage')
     place('Home_Table', (636, -110, 0), 8); place('Home_Jigsaw', (636, -110, 74.7), 11, 'jigsaw'); place('Home_Chair', (716, -96, 0), 184); place('Home_Chair', (566, -150, 0), 42); place('Home_TableB', (670, 190, 0), -6); place('Home_BingoGame', (670, 190, 74.7), -4); [place('Home_Chair', p, a) for p, a in (((604, 184, 0), 4), ((744, 214, 0), 196), ((664, 266, 0), 262))]
-    place('Home_Piano', (508, -W + 1, 0), 0, 'piano'); place('Home_Stool', (520, -W + 84, 0), 20); place('Home_Cart', (646, 440, 0), -7, 'med_cart'); place('Home_TV', (L - 1, -40, 0), 0, 'television'); place('Home_Slippers', (612, 42, 0), 5, 'slippers'); place('Home_Clock', (L - .1, 60, 226), 0, 'clock'); fewer({'Enamel': 'Plain'})
+    place('Home_Piano', (508, -W + 1, 0), 0, 'piano'); place('Home_Stool', (520, -W + 84, 0), 20); place('Home_Cart', (646, 440, 0), -7, 'med_cart'); place('Home_TV', (L - 1, -40, 0), 0, 'television'); place('Home_Slippers', (612, 42, 0), 5, 'slippers'); place('Home_Clock', (L - .1, 60, 226), 0, 'clock'); smooth(); fewer({'Enamel': 'Plain', 'Plaster': 'Plain'})
 
 WARM, SOFT, COLD, RED = (1, .74, .46), (1, .82, .62), (.40, .58, 1), (1, .10, .05)
 GAME_LIGHTS = [light((240, 60, 256), 60, 760, WARM, .3, True, to=(240, 60, 0), cone=74, stutter=11), light((240, -350, 256), 52, 620, WARM, .3, True, to=(240, -370, 0), cone=74), light((240, 60, 222), 11, 620, SOFT, .05), light((330, -350, 200), 6.5, 420, SOFT, .05), light((660, 370, 252), 34, 560, WARM, .3, True, to=(650, 360, 0), cone=70, flicker=.25),

@@ -71,7 +71,7 @@ def paint(folder):
     p, d = page('hymn', (226, 220, 200)); mid(d, 200, 6, 'Rock of Ages', font('serif', 19), INK)
     for j in range(5): [d.line((12, 40 + 31 * j + 4 * k, 188, 40 + 31 * j + 4 * k), (90, 88, 84), 1) for k in range(5)]; [(d.ellipse((x_, y_, x_ + 5, y_ + 4), INK), d.line((x_ + 5, y_ + 2, x_ + 5, y_ - 11), INK, 1)) for x_, y_ in [(20 + 13 * i + r.uniform(-2, 2), 38 + 31 * j + r.uniform(0, 15)) for i in range(13)]]
     put('hymn', p)
-    p, d = page('drawer', (236, 230, 214)); mid(d, 256, 10, 'COTTON BALLS', font('sans', 34), INK); put('drawer', p, .1)
+    p, d = page('drawer', (236, 230, 214)); mid(d, 256, 14, 'COTTON BALLS', font('sans', 27), INK); put('drawer', p, .1)
     p, d = page('names', (228, 220, 196)); [(d.line((38 * i, 0, 38 * i, 100), (170, 160, 140), 1), d.text((4 + 38 * (i % 6), 8 + 48 * (i // 6)), t, BLUE, font('pen', 15))) for i, t in enumerate(('Harold', 'Doris', 'Mr. B', 'Alma', 'Ruth', 'Len', 'Win', 'Otto', 'Peg', 'Jean', 'Abe', 'mine'))]; put('names', p, .05)
     p, d = page('exit', (30, 10, 8)); mid(d, 228, 4, 'EXIT', font('sans', 62), (200, 40, 28)); put('exit', p, 0, .4, 0)
     p, d = page('pills', (230, 228, 220)); [(d.rectangle((4 + 56 * (i % 4), 4 + 48 * (i // 4), 56 + 56 * (i % 4), 48 + 48 * (i // 4)), [(196, 214, 226), (226, 206, 190), (204, 222, 200), (226, 218, 180)][i % 4], (120, 120, 116), 2), mid(d, 52, 14 + 48 * (i // 4), str(i + 1), font('sans', 22), INK, 4 + 56 * (i % 4))) for i in range(8)]; put('pills', p)

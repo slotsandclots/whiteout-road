@@ -340,6 +340,17 @@ def underfoot():
     for k, x, y, a in (('t5', 452, 86, 30), ('t2', 520, -118, 110), ('cookie', 410, -120, 70), ('t1', 566, 60, 200)): g = G[k]; o.at((x, y, g.w / 2 + .1), (90, 0, a)); o.M = o.M @ Matrix.Translation((0, 0, -g.h / 2)); g.make(o)
     o.at(); m = Model('Market_CartSnow'); m.sheet(lambda u, v: (-30 + 62 * u, -20 + 40 * v * 1.0, 53 + 6 * u + 5 * math.sin(math.pi * u) ** .5 * math.sin(math.pi * v) ** .5 + .8 * math.sin(9 * u + 7 * v)), 14, 10, 'Snow', size=(62, 40), two=True)
 
+def drift():
+    """Snow that came in at the open doors: a trodden way through it, and it runs out to nothing over the last hand, in lumps that get smaller."""
+    m = Model('Market_Blown'); r = np.random.default_rng(5); ph = r.uniform(0, 6.3, 8); edge = lambda a: 168 * (1 - .34 * abs(a) ** 2.4) * (1 + .10 * math.sin(2.7 * a + ph[0]) + .05 * math.sin(6.1 * a + ph[1])); wide = lambda u: 84 + 30 * min(1, 4 * u) * (1 - .6 * u)
+    def f(u, v):
+        a = 2 * v - 1; x = -14 + edge(a) * u; y = a * (wide(u) if x > 1 else 82); way = math.exp(-((y - 26 - 6 * math.sin(x * .04)) / 24) ** 2); out = min(1, (1 - u) / .5) * (min(1, (1 - abs(a)) / .22) if x > 1 else 1); out = out * out * (3 - 2 * out)
+        h = (1 - u) ** 1.2 * (2.6 + 5.5 * abs(a) ** 1.8 + 1.4 * math.sin(x * .07 + ph[2]) * math.sin(y * .08 + ph[3])) * (1 - .75 * way) + .5 * math.sin(x * .13 + ph[4]) * math.sin(y * .15 + ph[5]) + .5; return (x, y, max(.25, h) * out + .16 - (.5 if u == 1 or (x > 1 and abs(a) == 1) else 0))
+    m.sheet(f, 44, 34, 'Snow', size=(170, 200), two=True)
+    for _ in range(170):
+        a = r.uniform(-1, 1); d = r.exponential(11) - 5; x = -14 + edge(a) + d; y = a * wide(1) * 1.0 + r.normal(0, 4); q = r.uniform(.25, 1.5) * math.exp(-max(0, d) / 26)
+        if x > 6: m.ball((x, y, .1), (q * r.uniform(1.2, 2.2), q * r.uniform(1, 1.6), q * .4), 'Snow', (.72, .76, .80), seg=7, rings=4)
+
 def onesheet():
     """Every picture that came from the gas shop's sheet is looked up on ours, so that the sheet need not come along."""
     from market_signs import FROM_SHOP
@@ -354,7 +365,7 @@ def onesheet():
         m.mats.pop(i)
 
 def build():
-    goods_ = goods(); shell(); tinceiling(); windows(); doors(); street(); rename('Pharm_Street', 'Market_Street'); ontills(); checkout('Market_Till1', -1, 1); checkout('Market_Till2', 1, 2); gondola('Market_ShelfA', 260, 1); gondola('Market_ShelfB', 130, 2); wallshelf(); stand('Market_StandA', 132, True); stand('Market_StandB', 200, False); produce(); drawings(); meat(); lamps_(); onwalls(); underfoot(); blown('Market_Blown', -84, 84, 170, -14, 5, 1.1, 2.6)
+    goods_ = goods(); shell(); tinceiling(); windows(); doors(); street(); rename('Pharm_Street', 'Market_Street'); ontills(); checkout('Market_Till1', -1, 1); checkout('Market_Till2', 1, 2); gondola('Market_ShelfA', 260, 1); gondola('Market_ShelfB', 130, 2); wallshelf(); stand('Market_StandA', 132, True); stand('Market_StandB', 200, False); produce(); drawings(); meat(); lamps_(); onwalls(); underfoot(); drift()
     kw = dict(glow=None, mat='Market', tint=(.52, .52, .47), w=76, head=SPOT['frozen']); cooler('Market_FreezerA', [], 0, seed=1, **kw); cooler('Market_FreezerB', [goods_[k] for k in ('cookie', 'rice', 'cereal')], .07, seed=4, **kw)
     for n in ('Shell', 'Frames', 'Glass', 'Frost', 'Posters', 'SillSnow', 'Street', 'Belt', 'List', 'Meat', 'Butcher', 'Aisles', 'OnWalls', 'Dirt', 'Odds', 'Blown', 'Drawings'): place('Market_' + n)
     place('Market_DoorL', (-3, DOOR[0] + 1, 0), -86, 'front_door'); place('Market_DoorR', (-3, DOOR[1] - 1, 0), 84, 'front_door2'); place('Market_Swing', (L + 5, BACK[0] + .5, 0), -9, 'back_door')

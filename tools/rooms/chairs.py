@@ -13,7 +13,7 @@ GLOWS = {}
 OUT = (-1, -1, 1, 1)
 # our name: (its builder, the name there, between which heights snow can lie, x of whoever sat there)
 FROM = {'Ladder': (farmhouse.chairs, 'Farm_ChairLadder', (38, 52), 0), 'Tube': (farmhouse.chairs, 'Farm_ChairTube', (38, 52), 2), 'Bent': (farmhouse.chairs, 'Farm_ChairBent', (38, 52), 0), 'Hall': (church_hall.chair, 'Hall_Chair', (38, 52), 0), 'Motel': (motel.chair, 'Motel_Chair', (40, 66), 2),
-        'Clinic': (clinic.chairs, 'Clinic_Chair', (38, 72), 2), 'Arm': (library.armchairs, 'Library_ArmA', (30, 110), 8), 'Wheel': (hospital.wheelchair, 'Ward_Wheelchair', (42, 72), -1), 'Small': (clinic.children, 'Clinic_Small0', (26, 58), 0), 'Bench': (depot.benches, 'Depot_Bench', (38, 70), 40)}
+        'Clinic': (clinic.chairs, 'Clinic_Chair', (38, 72), 2), 'Arm': (library.armchairs, 'Library_ArmA', (30, 110), 8), 'Wheel': (hospital.wheelchair, 'Ward_Wheelchair', (42, 72), -1), 'Small': (clinic.children, 'Clinic_Small0', (26, 58), 0), 'Bench': (depot.benches, 'Depot_Bench', (38, 52), 40)}
 
 def outline(g, X, Y, floor):
     """The part of a grid where g > 0, cut along its smooth edge. Points (x, y, z, g), faces, and the pairs of points along the rim. floor(x, y, i, j, t): height between two grid points."""
@@ -33,6 +33,13 @@ def outline(g, X, Y, floor):
             F.append(f)
             for e in zip(f, f[1:] + f[:1]): ways[e] = 1
     return P, F, [e for e in ways if e[::-1] not in ways]
+def soften(P, E, n=3):
+    """Takes the corners out of a rim: every point of it goes half way to the middle of its two neighbours."""
+    near = {}
+    for a, b in E: near.setdefault(a, []).append(b); near.setdefault(b, []).append(a)
+    for _ in range(n):
+        new = {k: tuple(.5 * P[k][q] + .5 * sum(P[j][q] for j in v) / len(v) for q in range(3)) for k, v in near.items()}
+        for k, v in new.items(): P[k] = (*v, P[k][3])
 def snowed(m, zs, sat, seed, T=2.6, step=1.4):
     """What a night left on a seat where somebody sat till an hour ago: a rim of snow round a bare wet place, which is open to the front where the legs were, and a little new snow in it.
     Found by looking down on the model between the heights zs. Nothing lies on what is narrower than 6 cm. sat: (x, half width) of the place, and the y of each."""
@@ -50,11 +57,11 @@ def snowed(m, zs, sat, seed, T=2.6, step=1.4):
     for y0 in sat[1]:
         i, j = int((sat[0][0] - X[0, 0]) / step), int((y0 - Y[0, 0]) / step); level = np.abs(H - H[i, j]) < 7; seat |= level; row = np.where(wide[i] & level[i] & (np.abs(Y[i] - y0) < 26))[0]; half = min(18.5, (len(row) * step) / 2 - 3.4) if len(row) else 16; back = X[np.where(wide[:, j] & level[:, j])[0].min(), 0] + 4.2
         qx, qy = back + 5 - X, np.abs(Y - y0) - half + 5; bare = np.minimum(bare, np.where(level, np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(0, np.maximum(qx, qy)) - 5, 99.))         # how far outside the place; less than 0: in it
-    bare = nd.gaussian_filter(np.minimum(bare, 9), 1.1) + 1.1 * n; crumbs = np.minimum(3.4 + bare, 7 * (nd.gaussian_filter(r.normal(size=(nx, ny)), 2.) * 7 - .55)); g = nd.gaussian_filter(np.minimum(d, 6), .7); rim = np.minimum(g, bare); G = np.maximum(rim, np.minimum(g, crumbs)); c = look(sat[0][0] + 1, sat[1][0] + 1); f = bm.faces[c[2]]; mat = m.mats[f.material_index]; tint = tuple(f.loops[0][m.col])[:3]
+    bare = nd.gaussian_filter(np.minimum(bare, 9), 1.1) + 1.1 * n; crumbs = np.minimum(3.4 + bare, 7 * (nd.gaussian_filter(r.normal(size=(nx, ny)), 2.) * 7 - .55)); g = nd.gaussian_filter(np.minimum(d, 6), .7); rim = np.minimum(g, bare); G = nd.gaussian_filter(np.maximum(rim, np.minimum(g, crumbs)), .8); big, n_ = nd.label(G > 0); G = np.where(np.isin(big, [q for q in range(1, n_ + 1) if (big == q).sum() * step * step < 9]), -1., G); c = look(sat[0][0] + 1, sat[1][0] + 1); f = bm.faces[c[2]]; mat = m.mats[f.material_index]; tint = tuple(f.loops[0][m.col])[:3]
     # the wet place, in the colour of the seat but darker, and the water on it
     for name, field, up, t in ((mat, np.minimum(d + .5, .9 - bare), .16, tuple(.40 * q for q in tint)), ('Glass', np.minimum(d - .4, -bare - 1.2 + 1.5 * n), .30, (1, 1, 1))):
-        P_, F, _ = outline(np.minimum(field, 6), X, Y, H); s = SIZE.get(name, 100); m.add([(x, y, z + up) for x, y, z, _ in P_], F, name, t, uv=[[(P_[k][1] / s, P_[k][0] / s) for k in q] for q in F], smooth=True)
-    P_, F, E = outline(G, X, Y, np.where(rim > -2, S, H)); Q = []
+        P_, F, E = outline(nd.gaussian_filter(np.minimum(field, 6), .7), X, Y, H); soften(P_, E); s = SIZE.get(name, 100); m.add([(x, y, z + up) for x, y, z, _ in P_], F, name, t, uv=[[(P_[k][1] / s, P_[k][0] / s) for k in q] for q in F], smooth=True)
+    P_, F, E = outline(G, X, Y, np.where(rim > -2, S, H)); Q = []; soften(P_, E)
     for x, y, z, q in P_: thick = T if bare[int(round((x - X[0, 0]) / step)), int(round((y - Y[0, 0]) / step))] > 0 else .3; k = min(1, q / (3.4 if thick == T else 2.)); Q.append((x, y, z + .22 + thick * (1 - (1 - k) ** 2) ** .62 * (1 + .14 * math.sin(.23 * x + ph[4]) * math.sin(.19 * y + ph[5]))))
     skirt = {}         # the rim goes down into the seat
     for a, b in E:
@@ -71,7 +78,7 @@ def coat():
         body = 3.0 + 2.6 * math.exp(-((d - 24) / 14) ** 2) + 1.9 * math.exp(-((d - 60 - .12 * y) / 4.2) ** 2) + .9 * math.exp(-((d - 47 + .2 * y) / 3) ** 2) + .8 * math.sin(.33 * y + 1 + .02 * d) * min(1, max(0, d - 66) / 20) + .35 * math.sin(.21 * d + .3 * y) + (.75 / (1 + math.exp(-(y - 1.5) * 4)) if y < 20 else .75); h = .5 + body * e + up; return (x + nx * h, y + .8 * math.sin(.11 * d), z + nz * h)
     wide = lambda d: 7.5 + 13.5 * min(1, d / 11) ** .6 + 4.5 * min(1, max(0, d - 14) / 70)
     ys = np.array([-1, -.985, -.95, -.88, -.76, -.6, -.45, -.3, -.15, -.02, .045, .075, .11, .2, .34, .5, .64, .78, .89, .955, .986, 1]); n, k = len(ys) - 1, 56
-    m.sheet(lambda u, v: on(ys[int(round(u * n))] * wide(L * v), L * v), n, k, 'Wool', t, size=(50, L)); m.sheet(lambda u, v: tuple(np.add(on(wide(L * v) * .999 * (1 - 2 * u), L * v, -99), 0) if False else under(C, D, L * v, wide(L * v) * (1 - 2 * u), .8 * math.sin(.11 * L * v))), 6, k, 'Wool', tuple(.6 * q for q in t), size=(50, L))
+    m.sheet(lambda u, v: on(ys[int(round(u * n))] * wide(L * v), L * v), n, k, 'Wool', t, size=(50, L)); m.sheet(lambda u, v: tuple(under(C, D, L * v, wide(L * v) * (1 - 2 * u), .8 * math.sin(.11 * L * v))), 6, k, 'Wool', tuple(.6 * q for q in t), size=(50, L))
     m.sheet(lambda u, v: (lambda a, b: tuple(a[q] + (b[q] - a[q]) * v for q in range(3)))(on(wide(L) * .998 * (2 * u - 1), L), under(C, D, L, wide(L) * .998 * (2 * u - 1), .8 * math.sin(.11 * L))), 20, 1, 'Wool', tuple(.7 * q for q in t), size=(50, 4))
     for d in (22, 36, 50, 66, 80): x, y, z = on(4.6, d, .1); m.ball((x, y, z), (1.0, 1.0, 1.0), 'Plain', (.05, .035, .025), seg=10, rings=6)
     for s in (-1, 1): cloth(m, lambda u, v: on(s * (.6 + 6.6 * u * (1 - v) + (6.5 + 3 * u) * (1 - v) * .4), 1 + 19 * v, .9 + 1.0 * math.sin(math.pi * u) * (1 - v)), 6, 10, 'Wool', tuple(1.12 * q for q in t), (9, 19), .3)         # lapels, a collar
@@ -96,8 +103,8 @@ def take():
                         for l in f.loops: k = l[m.col]; l[m.col] = (*(k[q] * c[q] for q in range(3)), 1)
     for k in [k for k in MODELS if not k.startswith('Chairs_')]: del MODELS[k]
     fewer({'Vinyl': 'Plain', 'Wood': 'Pine', 'Canvas': 'Wool', 'Chrome': 'Steel', 'Enamel': 'Plain'})
-    for i, (n, (_, _, zs, x)) in enumerate(FROM.items()): snowed(MODELS['Chairs_' + n], zs, ((x,), (-84, 0, 84) if n == 'Bench' else (0,)), i)
-    coat()
+    for i, (n, (_, _, zs, x)) in enumerate(FROM.items()): snowed(MODELS['Chairs_' + n], zs, ((x,), (-84, 0, 84) if n == 'Bench' else (0,)), i, step=1.7 if n in ('Bench', 'Arm') else 1.4)
+    coat(); MODELS['Chairs_Coat'].bm.transform(Matrix.Translation((0, 0, 1.4)))         # it lies on the snow of the seat
 def tracks():
     """Five people walked here, not in step, to +x; 480 long. Boot prints pressed flat, a low soft rim, the snow pushed back behind the heel; it lies on the road."""
     m = Model('Chairs_Tracks'); r = random.Random(4); been = []; O = [(14.6, 0), (13.4, 3.4), (9.6, 5.3), (4.5, 5.2), (-1.5, 3.7), (-6.5, 3.5), (-11, 3.9), (-13.8, 2.7), (-14.6, 0), (-13.8, -2.7), (-11, -3.9), (-6.5, -3.4), (-1.5, -3.2), (4.5, -4.7), (9.6, -5.0), (13.4, -3.2)]; n = len(O)
@@ -130,9 +137,9 @@ def build():
 
 # the first light stands in for the headlights of their car; the others are in the entry
 GAME_LIGHTS = [light([-170, -170, 72], 900, 3200, (1, .90, .74), .5, True, to=[1000, -330, 40], cone=26), light([1500, -700, 1500], 1100, 6000, (.45, .62, 1), .1, to=[980, -390, 0], cone=34),
-               light([1050, -760, 640], 300, 2600, (.62, .74, 1), .1, to=[1500, -380, 0], cone=50), light([420, -210, 205], 7, 620, (1, .86, .68), .05)]
+               light([1300, -760, 800], 900, 3400, (.62, .74, 1), .1, to=[1950, -390, 0], cone=52), light([430, -230, 195], 14, 700, (1, .86, .68), .05)]
 STAGE = {'player': [92, -104], 'spots': [{'at': p} for p in ([222, 62], [344, -78], [70, 112], [452, 58], [148, 196])],
-         'shots': [{'from': [250, -600, 318], 'look': [1010, -345, 64], 'fov': 62}, {'from': [1590, -430, 196], 'look': [700, -230, 84], 'fov': 54}, {'from': [640, -250, 150], 'look': [190, 70, 148], 'fov': 58}, {'from': [560, -470, 128], 'look': [130, 60, 165], 'fov': 54}]}
+         'shots': [{'from': [235, -425, 370], 'look': [1130, -400, 90], 'fov': 62}, {'from': [1730, -425, 235], 'look': [700, -260, 84], 'fov': 50}, {'from': [640, -250, 150], 'look': [190, 70, 148], 'fov': 58}, {'from': [560, -470, 128], 'look': [130, 60, 165], 'fov': 54}]}
 SHOTS = {'near_arm': ((830, -130, 110), (716, -204, 44), 60, .6), 'near_clinic': ((1050, -150, 120), (962, -250, 50), 62, .6), 'near_wheel': ((1185, -120, 115), (1100, -196, 48), 60, .6), 'near_bench': ((1450, -330, 125), (1370, -262, 40), 72, .6), 'near_tube': ((790, -560, 100), (712, -480, 44), 66, .6), 'near_tracks': ((1420, -340, 170), (1640, -330, 0), 60, .6), 'near_small': ((1190, -540, 90), (1104, -510, 30), 60, .6)}
 def lines():
     F = '/Game/Own/Chairs/SM_Chairs_'; g = lambda n, x, y, a: '{"shape": "model", "mesh": "%s%s", "at": [%d, %d, 0], "rot": [0, %d, 0]}' % (F, n, x, y, a); return [g(*q) for q in LAID] + [g('Coat', *q) for q in COATS_] + [g('Tracks', *q).replace(', 0], "rot"', ', %.2f], "rot"' % (.06 * (i % 3))) for i, q in enumerate(WALKED)]

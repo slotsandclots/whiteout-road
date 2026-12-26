@@ -78,15 +78,15 @@ def cotton():
     m = Model('Grow_Cotton'); r = random.Random(21); y = -GY + 2.0
     def tuft(x, z, along, l, near):
         """One pinch of cotton in the corner between bar and glass, pressed flat: ragged round the edge, a dent where the thumb was, loose fibres."""
-        h = l * r.uniform(.17, .30); t = along + r.gauss(0, .22); o_ = r.uniform(.80, .98); c, q = math.cos(t), math.sin(t); n = 7 if near else 5; o = r.uniform(.35, .7); sq = lambda v: math.copysign(abs(v) ** .62, v); at = lambda a, b, d: (x + a * c - b * q, y + d, z + a * q + b * c); V = [at(r.gauss(0, .2), r.gauss(0, .1), o * .55)]
-        e = 2 * n        # the inner ring has n corners, the rim twice as many, long and short by turns: lint, no edge
-        for k, d, N in ((.52, o * .8, n), (1, -.4, e)): V += [at(l / 2 * k * w * sq(math.cos(a)), h * k * w * sq(math.sin(a)) + .15 * h * math.cos(2 * a + l * 9), d * (r.uniform(.6, 1.2) if d > 0 else 1)) for a in np.arange(N) * 6.2832 / N for w in (r.uniform(.6, 1.3) if N == e else r.uniform(.8, 1.2),)]
+        h = l * r.uniform(.15, .34); t = along + r.gauss(0, .30); o_ = r.uniform(.80, .98); c, q = math.cos(t), math.sin(t); n = 7 if near else 5; o = r.uniform(.6, 1.1); f1, f2 = r.uniform(0, 6.3), r.uniform(0, 6.3); lump = lambda a: 1 + .20 * math.sin(3 * a + f1) + .20 * math.sin(5 * a + f2); sq = lambda v: math.copysign(abs(v) ** .85, v); at = lambda a, b, d: (x + a * c - b * q, y + d, z + a * q + b * c); V = [at(r.gauss(0, .2), r.gauss(0, .1), o * .55)]
+        e = 2 * n        # the inner ring has n corners, the rim twice as many: a soft lump, its outline round and uneven
+        for k, d, N in ((.52, o * .8, n), (1, -.4, e)): V += [at(l / 2 * k * w * sq(math.cos(a)), h * k * w * sq(math.sin(a)) + .15 * h * math.cos(2 * a + l * 9), d * (r.uniform(.6, 1.2) if d > 0 else 1)) for a in np.arange(N) * 6.2832 / N for w in (lump(a) * r.uniform(.93, 1.07),)]
         m.add(V, [[0, 1 + i, 1 + (i + 1) % n] for i in range(n)] + [f for i in range(n) for f in ([1 + i, 1 + n + 2 * i, 2 + n + 2 * i], [1 + i, 2 + n + 2 * i, 1 + (i + 1) % n], [1 + (i + 1) % n, 2 + n + 2 * i, 1 + n + (2 * i + 2) % e])], 'Wool', tuple(v * o_ for v in COTTON), smooth=True)
-        for _ in range(6 if near else 0): a = r.uniform(0, 6.283); e = r.uniform(.6, 1.9); u = (l * .42 * math.cos(a), h * .8 * math.sin(a)); v = (u[0] + e * math.cos(a + r.gauss(0, .5)), u[1] + e * math.sin(a + r.gauss(0, .5))); m.add([at(u[0] - .04, u[1] + .04, .25), at(u[0] + .04, u[1] - .04, .25), at(*v, r.uniform(.2, 1.0))], [[0, 1, 2]], 'Wool', COTTON)
+        for _ in range(11 if near else 0): a = r.uniform(0, 6.283); e = r.uniform(.8, 2.4); u = (l * .42 * math.cos(a), h * .8 * math.sin(a)); v = (u[0] + e * math.cos(a + r.gauss(0, .5)), u[1] + e * math.sin(a + r.gauss(0, .5))); m.add([at(u[0] - .07, u[1] + .07, .25), at(u[0] + .07, u[1] - .07, .25), at(*v, r.uniform(.2, 1.0))], [[0, 1, 2]], 'Wool', COTTON)
     def seam(A, B, near):
         k, q = math.dist(A, B), r.uniform(0, 3)
         while q < k - 2:
-            l = r.uniform(3, 6); f = (q + l / 2) / k; q += l + (r.choice((-.4, .3, .8, 1.6, 3.2)) if near else r.uniform(5, 26)); f < 1 and tuft(A[0] + (B[0] - A[0]) * f + r.gauss(0, .3), A[1] + (B[1] - A[1]) * f + r.gauss(0, .3), math.atan2(B[1] - A[1], B[0] - A[0]), l, near)
+            l = r.uniform(3, 6); f = (q + l / 2) / k; q += l + (r.choice((-1.6, -1.3, -.8, .2, 2.4)) if near else r.uniform(5, 26)); f < 1 and tuft(A[0] + (B[0] - A[0]) * f + r.gauss(0, .3), A[1] + (B[1] - A[1]) * f + r.gauss(0, .3), math.atan2(B[1] - A[1], B[0] - A[0]), l, near)
     for i in range(21):
         x = i * BAY; near = 5 < i < 10
         for e in (-1, 1): 0 <= x + e * 3 <= L and seam((x + e * 2.4, SILL + 6), (x + e * 2.4, EAVE - 5), near)
@@ -217,12 +217,14 @@ def nest():
     c = Model('Grow_Box'); [c.box((-22, y, 0), (22, y + 1.6, 34), 'Pine', PINE, .3, seg=1, along=0) for y in (-17, 15.4)]; c.box((20.4, -17, 0), (22, 17, 34), 'Pine', PINE, .3, along=1); [c.box((-22, -17 + 11.6 * i, 34), (22, -6.4 + 11.6 * i, 35.6), 'Pine', tuple(q * r.uniform(.8, 1.15) for q in PINE), .3, seg=1, along=0) for i in range(3)]; c.box((-22, -17, .2), (22, 17, 1.6), 'Pine', PINE, .2)
     c.at((-9, 11, 35.6)); c.lathe([[3.4, 0], [3.7, .4], [3.9, 8], [3.6, 8], [3.4, 1], [.1, .9]], 'Enamel', (.60, .62, .60), seg=18, cap=False); c.lathe([[.1, 5], [3.4, 5]], 'Plain', (.10, .05, .02), seg=14, cap=False); c.at((9, -9, 35.6)); c.lathe([[5.6, 0], [5.8, .5], [5.6, 11], [.1, 11.4]], 'Wool', COTTON, seg=18, cap=False); c.lathe([[5.95, .5], [5.95, 7]], 'Plain', (.20, .28, .52), seg=18, cap=False); c.at((-10, -10, 41), (0, -90, 0)); c.lathe([[5, -3], [5.6, -2.4], [5.6, 2.4], [5, 3], [.1, 3]], 'Plain', (.46, .10, .07), seg=20); c.lathe([[4.7, 3.1], [.1, 3.1]], 'Plain', WHITE, seg=18, cap=False); c.at((-13.3, -10, 41)); [c.tube([(0, 0, 0), (0, a, b_)], .22, 'Plain', DARK, seg=4) for a, b_ in ((2.2, 1.6), (-.6, 3.8))]; c.at(); [c.tube([(-9, -13.6 + 7 * i, 37), (-9.4, -14.4 + 8.6 * i, 35.6)], .5, 'Steel', seg=5) for i in range(2)]
     # below it the chimes, taken down and bound so that they cannot touch: those of hardware.py, half as big again
-    keep = dict(MODELS); hardware.chimes(); w = MODELS['Store_Chime2']; [MODELS.pop(k) for k in list(MODELS) if k not in keep]; w.name = 'Grow_Chimes'; MODELS['Grow_Chimes'] = w; [setattr(v, 'co', v.co * 1.42) for v in w.bm.verts]; P_ = {v for f in w.bm.faces if w.mats[f.material_index] in ('Wood', 'Pine') for v in f.verts if 4 < v.co.y < 16}; [setattr(v, 'co', v.co + Vector((0, 5, 0))) for v in P_]      # the striker clear of the tubes; these cold blue, or they look like candles beside the lantern; the cloth grey
+    keep = dict(MODELS); hardware.chimes(); w = MODELS['Store_Chime2']; [MODELS.pop(k) for k in list(MODELS) if k not in keep]; w.name = 'Grow_Chimes'; MODELS['Grow_Chimes'] = w; [setattr(v, 'co', v.co * 1.42) for v in w.bm.verts]; P_ = {v for f in w.bm.faces if w.mats[f.material_index] in ('Wood', 'Pine') for v in f.verts if 4 < v.co.y < 16}; [setattr(v, 'co', v.co + Vector((0, 5, 0))) for v in P_]      # the striker clear of the tubes; these bare metal, or they look like candles beside the lantern; the cloth grey
+    'Steel' in w.mats or w.mats.append('Steel'); tin = w.mats.index('Steel')
     for f in w.bm.faces:
         if w.mats[f.material_index] == 'Canvas':
             for l in f.loops: c_ = l[w.col]; l[w.col] = (.30, .32, .35, 1) if c_[2] > .33 else c_
         elif w.mats[f.material_index] == 'Enamel':
-            for l in f.loops: l[w.col] = (.36, .47, .62, 1)
+            f.material_index = tin
+            for l in f.loops: l[w.col] = (.86, .90, .95, 1)
     # what is pinned to the posts by her bed
     p = Model('Grow_Notes'); y = -W + 1.4; p.box((624, y - 7, 158), (662, y - 6.4, 198), 'Pine', PINE, .1); side(p, -1, 643, 159, 36, 37.6, 'notes', y - 6.2); p.box((711, y - 7, 163), (723, y - 6, 193), 'Plain', (.7, .69, .62), .2); side(p, -1, 717, 163.6, 11.4, 28.8, 'therm', y - 5.8); side(p, -1, 748, 170, 32, 9.4, 'days', y - 6.0); p.box((731, y - 6.6, 169.4), (765, y - 6.2, 180), 'Pine', PINE, .1)
 

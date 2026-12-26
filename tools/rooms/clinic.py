@@ -85,9 +85,9 @@ def tank():
     m.box((d - 1.4, -a + .8, z0 + 2), (d - .6, a - .8, z1 - .6), 'Plain', (.27, .29, .27), 0)       # a painted back, blue once, now grey with dust
     for q in (((-d, -a, z0 + 2), (-d + .8, a, z1)), ((-d + .8, -a, z0 + 2), (d, -a + .8, z1)), ((-d + .8, a - .8, z0 + 2), (d, a, z1))): m.box(*q, 'Glass', bevel=0)
     for x in (-d + .1, d - 1): [m.box((x, y - .5, z0 + 1), (x + .9, y + .5, z1), 'Plain', DARK, .1) for y in (-a + .4, a - .4)]
-    # lime: one straight chalky line where the water stood, on the back and the sides, stains running down from it; on the front only the ends are left, the rest was wiped
+    # lime: one straight chalky line where the water stood, on the back only, stains running down from it (on the clear sides as well it looked like the edge of a water surface)
     u0, v0, u1, v1 = SPOT['lime']; cut_ = lambda a_, b_: (u0 + (u1 - u0) * a_, v0, u0 + (u1 - u0) * b_, v1)
-    for (x0_, y0_), (x1_, y1_), r_ in (((d - 1.6, -a + .9), (d - 1.6, a - .9), (0, 1)), ((-d + 1, -a + 1), (d - 1.6, -a + 1), (.1, .43)), ((d - 1.6, a - 1), (-d + 1, a - 1), (.5, .83)), ((-d + 1, -a + 1), (-d + 1, -a + 25), (.62, .80)), ((-d + 1, a - 17), (-d + 1, a - 1), (.2, .32))): m.card([(x0_, y0_, wl - 11), (x1_, y1_, wl - 11), (x1_, y1_, wl + .6), (x0_, y0_, wl + .6)], 'Clinic', cut_(*r_))
+    for (x0_, y0_), (x1_, y1_), r_ in (((d - 1.6, -a + .9), (d - 1.6, a - .9), (0, 1)),): m.card([(x0_, y0_, wl - 11), (x1_, y1_, wl - 11), (x1_, y1_, wl + .6), (x0_, y0_, wl + .6)], 'Clinic', cut_(*r_))
     gr = lambda x, y: z0 + 5 + 2.2 * math.sin(y * .05 + 1) + 2.4 * (x + d) / (2 * d) + .5 * math.sin(y * .4 + x * .3); m.sheet(lambda u, v: (-d + .9 + (2 * d - 2.4) * v, -a + .9 + (2 * a - 1.8) * u, gr(-d + 2 * d * v, -a + 2 * a * u)), 60, 14, 'Snow', (.25, .215, .16), size=(140, 46)); m.add([(-d + .95, y, z) for y in np.linspace(-a + .9, a - .9, 41) for z in (z0 + 2, gr(-d, y))], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(40)], 'Snow', (.25, .215, .16))
     r = random.Random(5); [m.ball((x, y, gr(x, y) + .3), (q, q * r.uniform(.7, 1.2), q * .7), 'Plain', r.choice(((.44, .40, .33), (.27, .26, .24), (.60, .57, .50))), seg=7, rings=5) for x, y, q in [(r.uniform(-d + 2, d - 4), r.uniform(-a + 3, a - 3), r.uniform(.5, 1.5)) for _ in range(70)]]
     q = random.Random(12)      # mud between the stones that dried and tore
