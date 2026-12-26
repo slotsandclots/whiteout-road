@@ -46,9 +46,9 @@ def engine():
         if s < 0:
             for o in [o for o in bpy.data.objects if o not in old]: o.data.transform(Matrix.Scale(-1, 4, (0, 1, 0))); o.data.flip_normals()
     box((-.9, 0, 1.0), (13.2, 2.7, .10), 'steel', .01); box((-2.1, 0, 2.45), (11.0, 2.60, 2.30), 'black', .01)          # what the round windows look into
-    dome(XB - .04, XS - .30, W + .015, ZT - .01, .52, 'coachgreen', .12, .42, front=.20, crown=.04)
+    dome(XB - .04, XS - .235, W + .015, ZT - .01, .52, 'coachgreen', .12, .42, front=.20, crown=.04)
     # the front wall and its two windows
-    O = poly([(-W, 1.2), (W, 1.2), (W, 2.72), (W - .02, 3.72), (-W + .02, 3.72), (-W, 2.72)], .02); P = [poly([(s * .06, 2.92), (s * 1.12, 2.86), (s * 1.10, 3.52), (s * .06, 3.60)], .07) for s in (1, -1)]
+    O = poly([(-W, 1.2), (W, 1.2), (W, 2.72), (W - .02, 3.80), (-W + .02, 3.80), (-W, 2.72)], .02); P = [poly([(s * .06, 2.92), (s * 1.12, 2.86), (s * 1.10, 3.52), (s * .06, 3.60)], .07) for s in (1, -1)]
     for p in P: O = O.difference(p)
     panel(O, wall, .05, 'coachgreen', .006, .15)
     for p in P: pane(p, lambda off: (lambda y, z: wall(y, z, off)), w=.022, body='engine')
@@ -64,7 +64,7 @@ def engine():
         k = 40; q = np.linspace(a0, a1, k + 1); V = [nose(a, 1.99 + (1 - abs(a)) ** 2.2 * .24 * e, .007) for a in q for e in (0, 1)]; add(V, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(k)], 'railmark')
     c = nose(0, 2.50); cyl((c.x - .22, 0, 2.52), (c.x + .05, 0, 2.52), .205, 'coachgreen', 40, .02); lathe([(.205, 0), (.205, .03), (.17, .035), (.165, 0)], (c.x + .04, 0, 2.52), (1, 0, 0), 'alu', 40, cap=False); lamp((c.x + .045, 0, 2.52), .155, 'lens', .05)
     for s in (1, -1):
-        b = nose(s * .50, 2.45); box((b.x - .04, b.y * .98, 2.50), (.12, .62, .24), 'coachgreen', .03, (0, 0, s * 42), 3); u = Vector((math.cos(rad_(42)), s * math.sin(rad_(42)), 0)); v_ = Vector((-u.y, u.x, 0)); c0 = Vector((b.x - .04, b.y * .98, 2.50)) + u * .062; box(c0, (.006, .54, .18), 'black', .002, (0, 0, s * 42)); text('88', .15, 'railmark', lambda p, q, c0=c0, u=u, v_=v_: c0 + u * .0045 + v_ * p + Vector((0, 0, q)))
+        b = nose(s * .50, 2.45); b.x += .05; b.y += s * .05; box((b.x - .04, b.y * .98, 2.50), (.12, .62, .24), 'coachgreen', .03, (0, 0, s * 42), 3); u = Vector((math.cos(rad_(42)), s * math.sin(rad_(42)), 0)); v_ = Vector((-u.y, u.x, 0)); c0 = Vector((b.x - .04, b.y * .98, 2.50)) + u * .062; box(c0, (.006, .54, .18), 'black', .002, (0, 0, s * 42)); text('88', .15, 'railmark', lambda p, q, c0=c0, u=u, v_=v_: c0 + u * .0045 + v_ * p + Vector((0, 0, q)))
         c = nose(s * .30, 1.30); lathe([(0, .035), (.05, .03), (.07, .012), (.074, 0)], c, (1, s * .25, 0), 'lampred', 24, cap=False)
     for z in (1.22, 1.52, 1.90, 2.26): p, q = nose(.60, z), nose(.76, z); m = lambda e, w: e + Vector((.06, .06, 0)) * w; tube([p, m(p, 1), m(q, 1), q], .012, 'alu', .02, 8)
     tube([wall(.2, 2.80, .02), Vector(wall(.2, 2.80, .10)), Vector(wall(1.2, 2.76, .10)), wall(1.2, 2.76, .02)], .012, 'alu', .03, 8); tube([wall(-.2, 2.80, .02), Vector(wall(-.2, 2.80, .10)), Vector(wall(-1.2, 2.76, .10)), wall(-1.2, 2.76, .02)], .012, 'alu', .03, 8)
@@ -75,8 +75,8 @@ def engine():
     for y, L in ((.34, .42), (-.34, .34)): lathe([(.02, 0), (.024, L * .6), (.05, L * .85), (.095, L)], (4.7, y, top + .10), (1, 0, .04), 'alu', 20, cap=False); box((4.74, y, top + .04), (.10, .05, .14), 'steel', .01)
     for s in (1, -1): tube([(-7.2, s * .95, top - .10), (-7.2, s * .97, top + .0), (3.4, s * .97, top + .0), (3.4, s * .95, top - .10)], .012, 'steel', .04, 7)
     # the end that the cars hang on
-    panel(poly([(-W, .98), (W, .98), (W, ZT), (1.0, 4.12), (-1.0, 4.12), (-W, ZT)], .04), lambda u, v: (XB, -u, v), .05, 'coachgreen', .01, .3); box((XB - .07, 0, 2.45), (.12, 1.05, 2.15), 'rubber', .03); box((XB - .135, 0, 2.45), (.02, .78, 1.85), 'black', .006); ladder(XB - .10, 1.12, 1.1, 3.7, along='y')
-    box((-7.72, 0, .95), (.14, 2.7, .34), 'steel', .012); coupler(-7.85, -1); [tube([(-7.80, s * 1.30, .62), (-7.95, s * 1.30, .62), (-7.95, s * 1.30, 1.6), (-7.75, s * 1.30, 1.7)], .014, 'steel', .04, 7) for s in (1, -1)]
+    panel(poly([(-W, .98), (W, .98)] + [((W + .005) * math.copysign(abs(math.cos(a)) ** .42, math.cos(a)), ZT - .01 + .53 * math.sin(a) ** .5) for a in np.linspace(.02, math.pi - .02, 25)], .005), lambda u, v: (XB - .03, -u, v), .05, 'coachgreen', .01, .3); box((XB - .07, 0, 2.45), (.12, 1.05, 2.15), 'rubber', .03); box((XB - .135, 0, 2.45), (.02, .78, 1.85), 'black', .006); ladder(XB - .10, 1.12, 1.1, 3.7, along='y')
+    box((-7.72, 0, .95), (.14, 2.7, .34), 'steel', .012); coupler(-7.85, -1); [tube([(XB, s * W, .98), (XB, s * W, ZT)], .032, 'coachgreen', 0, 12) for s in (1, -1)]
     cab(); plow()
 
 
@@ -136,7 +136,7 @@ def boxcar():
 
 
 def snow_():
-    for k, g, (x0, x1, w) in ((0, 'engine', (-7.5, 5.0, .95)), (1, 'boxcar', (-6.2, 6.2, 1.38))):
+    for k, g, (x0, x1, w) in ((0, 'engine', (-7.5, 4.35, .95)), (1, 'boxcar', (-6.2, 6.2, 1.38))):
         top = onto(g); grp('snow_' + g)
         for i in range(3): a, b = x0 + (x1 - x0) * i / 3, x0 + (x1 - x0) * (i + 1) / 3; drift(rough(rect(a - .05, k * 10 - w, b + .05, k * 10 + w, .15), .16, 1.2, i + 7 * k), top, h=.12, seed=i + 5 * k + 2, edge=.25, step=.11)
         if g == 'engine': drift(rough(poly([(5.95, -.75), (6.7, -.62), (7.0, 0), (6.7, .62), (5.95, .75)], .15), .06, 1.5, 4), top, h=.07, seed=9, edge=.16, step=.05); drift(poly([(7.78, -.62), (8.25, -.34), (8.60, 0), (8.25, .34), (7.78, .62)], .05), lambda x, y: (x, y, 1.572), h=.10, seed=12, edge=.12, step=.05)

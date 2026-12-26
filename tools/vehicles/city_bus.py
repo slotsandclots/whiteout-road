@@ -1,8 +1,8 @@
-"""A city bus that never finished its round: dark, snowed in, its front door open. Twelve metres, flat nose, no real maker's shape or badge.
+"""A city bus that never finished its round: dark (its lamps are dull plastic, nothing glows), snowed in, its front door open. Twelve metres, flat nose, no real maker's shape or badge.
 The body is painted in the game (the mask), so a row of them can have more than one colour. Doors on the right (-Y). Driver's hips x 4.95, y .66, z 1.60."""
 from school_bus import *
 import school_bus as sb
-weather.TABLE.update({'busband': ((.018, .050, .115), .42, 0, 0, .8, .75, 1.0, .12), 'signamber': ((.62, .30, .03), .6, 0, 0, 0, 0, .2, 0), 'seatblue': ((.030, .055, .12), .42, 0, 0, .2, 0, .25, .15), 'seatpad': ((.055, .060, .085), .9, 0, 0, 0, 0, .3, .9), 'poleyellow': ((.55, .36, .02), .35, 0, 0, .5, 0, .2, .05), 'litter': ((.42, .40, .35), .9, 0, 0, 0, 0, .3, .3)})
+weather.TABLE.update({'deadamber': ((.30, .085, .008), .22, 0, 0, 0, 0, .9, .1), 'deadred': ((.17, .008, .006), .22, 0, 0, 0, 0, .9, .1), 'deadwhite': ((.30, .30, .29), .22, 0, 0, 0, 0, .9, .1), 'busband': ((.018, .050, .115), .42, 0, 0, .8, .75, 1.0, .12), 'signamber': ((.62, .30, .03), .6, 0, 0, 0, 0, .2, 0), 'seatblue': ((.030, .055, .12), .42, 0, 0, .2, 0, .25, .15), 'seatpad': ((.055, .060, .085), .9, 0, 0, 0, 0, .3, .9), 'poleyellow': ((.55, .36, .02), .35, 0, 0, .5, 0, .2, .05), 'litter': ((.42, .40, .35), .9, 0, 0, 0, 0, .3, .3)})
 SETS = {'CityBusBody': (['body'], 4096), 'CityBusInside': (['inside'], 2048), 'CityBusWheel': (['wheel'], 512)}; WHEELSETS = ('CityBusWheel',); WHEELS = {'wheel': [(3.30, 1.10), (-3.10, 1.10)]}
 PARTS = {'SM_City_Bus': ['CityBusBody', 'CityBusWheel'], 'SM_City_Bus_Inside': ['CityBusInside']}; TRANS = 'SM_City_Bus_Trans'; SNOW = {'snow': 'SM_City_Bus_Snow'}; FOLDER = 'CityBus'
 PAINT = (.44, .43, .38); WEAR = .6; DIRT = 1.25; LOW = 1.5; SEAMS = ((1.46, .45), (1.04, .30), (2.62, .35), (.70, .12)); SPRAY = ((2.8, 1.9, 1.4), (-3.6, 1.8, 1.5), (5.6, .9, 1.0)); LAMPS = []; CABIN = (0, 0, 2.4); GLOW = []
@@ -35,8 +35,8 @@ def shell():
         for i in range(7): panel(rect(5.0 - .38, .58 + i * .05, 5.0 + .38, .60 + i * .05, .006), S_(.006), .010, 'black', .003, .2)
         for x in (FA, RA): tube([(x + .65 * math.cos(a), ys(0, R + .04 + .6 * math.sin(a)) + .006, R + .04 + .65 * math.sin(a)) for a in np.radians(np.linspace(-8, 188, 36))], .024, 'rubber', .0001, 8); arch(x, R + .04, .65, .60, HW - .02)
         tube([(X0, ys(0, RF) - .008, RF), (X1, ys(0, RF) - .008, RF)], .022, 'paint', n=10); tube([(X0 + .005, ys(0, .45) - .01, .42), (X0 + .005, ys(0, 1.4), 1.4), (X0 + .005, ys(0, RF) - .01, RF)], .035, 'paint', .1, 12)
-        for x in (X0 + .3, -1.6, 2.0, X1 - .3): box((x, ys(x, 2.68) + .006, 2.68), (.11, .03, .045), 'amber' if x > 0 else 'lampred', .01)
-        text('CARROW TRANSIT', .17, 'white', lambda u, v, s=s: (-2.1 - s * u, ys(0, 1.19 + v) + .0075, 1.19 + v)); text('2207', .15, 'busband', lambda u, v, s=s: (4.75 - s * u if s > 0 else 5.66 - s * u, ys(0, 1.19 + v) + .0075, (.86 if s > 0 else 2.62) + v) if s > 0 else (2.35 - s * u, ys(0, .86 + v) + .004, .86 + v))
+        for x in (X0 + .3, -1.6, 2.0, X1 - .3): box((x, ys(x, 2.68) + .006, 2.68), (.11, .03, .045), 'deadamber' if x > 0 else 'deadred', .01)
+        text('CARROW TRANSIT', .17, 'white', lambda u, v, s=s: (-2.1 - s * u, ys(0, 1.19 + v) + .0075, 1.19 + v)); text('2207', .13, 'busband', lambda u, v, s=s: ((4.52 if s > 0 else 2.05) - s * u, ys(0, .86 + v) + .004, .86 + v))
         if s < 0:
             for o in [o for o in bpy.data.objects if o not in old]: o.data.transform(Matrix.Scale(-1, 4, (0, 1, 0))); o.data.flip_normals()
     dome(X0 - .01, X1 + .02, HW - .085, RF - .01, .24, 'paint', .09, .40, crown=.05); grp('inside'); dome(X0 + .05, X1 - .04, HW - .15, RF - .05, .18, 'ceil', .09, .42, crown=.04).data.flip_normals(); grp('body')
@@ -56,7 +56,7 @@ def front():
     for s in (1, -1):
         wiper(f(s * .98, 1.34), f(s * .22, 1.62), f(s * .60, 1.17, .03)); panel(rect(min(s * .60, s * 1.14), .68, max(s * .60, s * 1.14), .90, .05), at_(.004), .012, 'black', .004, .1)
         for y in (.75, .985): c = Vector(f(s * y, .79, .016)); lathe([(.098, -.01), (.098, .012), (.088, .014), (.084, .002)], c, (1, 0, 0), 'chrome', 30, cap=False); lathe([(0, .012), (.05, .009), (.086, 0)], c, (1, 0, 0), 'headglass', 30, cap=False); lathe([(0, -.05), (.05, -.035), (.085, .0)], c, (1, 0, 0), 'mirror', 26, cap=False)
-        box(Vector(f(s * 1.05, .965, .006)), (.02, .15, .05), 'amber', .008)
+        box(Vector(f(s * 1.05, .965, .006)), (.02, .15, .05), 'deadamber', .008)
         tube([f(s * 1.15, 2.50, -.02), (X1 + .30, s * 1.42, 2.55), (X1 + .30, s * 1.46, 2.15)], .016, 'busblack', .08, 8); box((X1 + .30, s * 1.46, 1.98), (.06, .24, .42), 'busblack', .03, (0, 0, s * -10), 3); box((X1 + .267, s * 1.455, 2.02), (.006, .20, .28), 'mirror', .002, (0, 0, s * -10)); box((X1 + .267, s * 1.455, 1.83), (.006, .19, .08), 'mirror', .002, (0, 0, s * -10))
     BP = smooth_path([(5.55, -1.30, .50), (6.02, -1.27, .50), (6.18, -.9, .50), (6.22, 0, .50), (6.18, .9, .50), (6.02, 1.27, .50), (5.55, 1.30, .50)], .15); sweep(BP, [(-.03, -.13), (.03, -.13), (.05, -.08), (.05, .08), (.03, .13), (-.03, .13)], 'busblack'); box((6.275, 0, .50), (.008, .32, .15), 'signplate', .003); text('CT 2207', .07, 'markdark', lambda u, v: (6.280, u, .50 + v))
     # a rack for bicycles, folded up
@@ -68,7 +68,7 @@ def back():
     d = rect(-1.0, .62, 1.0, 1.52, .04); panel(d.difference(d.buffer(-.012)), f(.002), .004, 'black', .001, .2)
     for i in range(13): panel(rect(-.72, .74 + i * .042, .72, .755 + i * .042, .004), f(.012), .014, 'busblack', .003, .3)
     for s in (1, -1):
-        for z, m, r in ((1.50, 'lampred', .075), (1.31, 'amber', .075), (1.12, 'reverse', .062)): lathe([(0, .030), (r * .7, .027), (r, .012), (r + .004, 0)], (X0 - .012, s * 1.10, z), (-1, 0, 0), m, 28, cap=False); lathe([(r + .004, .012), (r + .016, .010), (r + .018, 0)], (X0 - .012, s * 1.10, z), (-1, 0, 0), 'chrome', 28, cap=False)
+        for z, m, r in ((1.50, 'deadred', .075), (1.31, 'deadamber', .075), (1.12, 'deadwhite', .062)): lathe([(0, .030), (r * .7, .027), (r, .012), (r + .004, 0)], (X0 - .012, s * 1.10, z), (-1, 0, 0), m, 28, cap=False); lathe([(r + .004, .012), (r + .016, .010), (r + .018, 0)], (X0 - .012, s * 1.10, z), (-1, 0, 0), 'chrome', 28, cap=False)
     text('2207', .16, 'busband', lambda u, v: Vector(f(.004)(-.0 + u, 1.60 + v))); text('YIELD TO BUS', .075, 'markdark', lambda u, v: Vector(f(.004)(.55 + u, 2.55 + v))); box((X0 - .17, 0, .50), (.20, 2.44, .24), 'busblack', .04, seg=3); cyl((X0 - .02, -.8, .36), (X0 - .24, -.8, .36), .05, 'steel', 16)
 
 

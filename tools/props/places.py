@@ -1,4 +1,4 @@
-"""For the places where a run can end: the cabin in the forest and the held apartment house in the city."""
+"""For the places where a run can end: the cabin in the forest the held apartment house in the city, and the old train."""
 from base import *
 from items3 import split_log, strap
 from shapely import affinity
@@ -200,3 +200,69 @@ def snowshoes():
     lay(A, (0, -13, 0), (0, 0, 6))
     with made() as B: snowshoe()
     lay(B, (4, 13, 0), (0, 0, -7))
+
+
+# the train
+stuff('drumred', (.15, .024, .014), .52, .1, edge=((.20, .16, .13), .9, .45, .8), spots=((.115, .040, .014), .75), scratch=.8, dirt=.8, var=.3, radius=.25); stuff('stencil', (.50, .47, .38), .75, var=.35, scratch=.6, dirt=.5); stuff('pumpgrey', (.10, .115, .12), .5, .2, edge=((.32, .31, .29), .9, .4, 1), spots=((.12, .042, .015), .4), scratch=.6, dirt=.8, radius=.1)
+stuff('hoseblack', (.018, .017, .017), .78, dirt=.8, grain=('cast', 5, .4), scratch=.3); stuff('nickel', (.36, .34, .30), .34, 1, spots=((.16, .10, .05), .45), dirt=.7, scratch=.6, var=.3); stuff('forged', (.075, .060, .050), .60, .8, spots=((.15, .052, .016), .75), dirt=.7, edge=((.36, .32, .29), .8, .32, 1), grain=('cast', 4, .6), var=.35, radius=.12)
+
+
+def closed_drum(m='drumred'):
+    """a 55 gallon drum, shut: 88 cm high, 58 across. Its filler hole is at x -15, y 0, z 87"""
+    R = 29.2; bead = lambda z, h=2.6: [(R, z - h), (R + .9, z - h * .55), (R + 1.2, z), (R + .9, z + h * .55), (R, z + h)]
+    lathe([(0, 1.2), (R - 2.4, 1.2), (R - 2.0, 0), (R - .6, 0), (R - .1, .8), (R, 2.4), (R, 14)] + bead(30) + [(R, 45)] + bead(59) + [(R, 74), (R, 85.6), (R + .35, 86.4), (R + .35, 87.8), (R - .2, 88.2), (R - 1.0, 88.0), (R - 1.3, 86.4), (R - 2.6, 86.0), (R - 9, 86.3), (0, 86.6)], (0, 0, 0), (0, 0, 1), m, 96, cap=False)
+    lathe([(3.4, -.3), (3.4, .8), (3.0, 1.1), (2.6, 1.1)], (-15, 0, 86.3), (0, 0, 1), 'steelbit', 28, cap=False); lathe([(2.2, -.3), (2.2, .9), (1.9, 1.2), (0, 1.2)], (17, 0, 86.3), (0, 0, 1), 'steelbit', 24, cap=False); box((17, 0, 87.6), (2.6, .6, .5), 'steelbit', .15)
+    on = lambda u, z: ((R + .05) * cos(math.pi + u / R), (R + .05) * sin(math.pi + u / R), z)
+    text('DIESEL', 8.6, 'stencil', lambda u, v: on(u, 44.5 + v), .03); text('A C L   ENGINE SHED', 2.9, 'stencil', lambda u, v: on(u, 36.8 + v), .03); text('NO FLAMES', 3.6, 'stencil', lambda u, v: on(u, 67 + v), .03)
+
+
+@prop('SM_Fuel_Drum', 1024, cam=(24, 24), ground='snow', tag='fuel_drum', fit=.88)
+def fuel_drum():
+    closed_drum(); lathe([(2.7, -.2), (2.7, 1.3), (2.3, 1.7), (0, 1.7)], (-15, 0, 86.3), (0, 0, 1), 'steelbit', 24, cap=False); box((-15, 0, 88.1), (3.2, .6, .5), 'steelbit', .15)
+
+
+def rotary_pump(low, crank=-38):
+    """a pump that is cranked by hand, z 0 where it is screwed into a drum; low: how far its pipe reaches down. The spout looks to -X, the crank to -Y"""
+    cyl((0, 0, -low), (0, 0, 7), 1.6, 'nickel', 24, .15); lathe([(2.0, -1.2), (3.6, -1.0), (3.9, 0), (3.9, 1.8), (3.4, 2.3), (1.8, 2.6)], (0, 0, .4), (0, 0, 1), 'pumpgrey', 6, cap=False); lathe([(2.6, 0), (2.6, 1.0), (1.7, 1.2)], (0, 0, 6.2), (0, 0, 1), 'pumpgrey', 28, cap=False)
+    lathe([(0, -3.6), (2.0, -3.6), (2.3, -3.1), (6.6, -3.0), (7.6, -2.4), (7.6, 2.4), (6.6, 3.0), (0, 3.0)], (0, 0, 14.2), (0, -1, 0), 'pumpgrey', 64, cap=False)
+    for i in range(6): a = i * T / 6 + .3; [cyl((6.2 * cos(a), s * 2.9, 14.2 + 6.2 * sin(a)), (6.2 * cos(a), s * 3.5, 14.2 + 6.2 * sin(a)), .62, 'steelbit', 6, .06) for s in (1, -1)]
+    cyl((0, -3, 14.2), (0, -6.4, 14.2), 1.0, 'nickel', 18, .1); A = rad(crank); e = Vector((17 * cos(A), -6.0, 14.2 + 17 * sin(A))); sweep([Vector((0, -6.0, 14.2)), e], [(-.35, -1.1), (.35, -1.1), (.35, 1.1), (-.35, 1.1)], 'pumpgrey', up=(0, 1, 0), bevel=.12); lathe([(0, -.5), (1.6, -.5), (1.6, .5), (0, .5)], (0, -6.0, 14.2), (0, 1, 0), 'pumpgrey', 24, cap=False); cyl(e, e + Vector((0, -1.6, 0)), .55, 'nickel', 14, .05); lathe([(0, 0), (1.2, .1), (1.5, 1.2), (1.35, 4.5), (1.5, 8.0), (1.1, 8.8), (0, 9.0)], e + Vector((0, -1.4, 0)), (0, -1, 0), 'turnedwood', 24, cap=False)
+    P = [(-4, 0, 17.8), (-12.5, 0, 18.4), (-15.6, 0, 15.2), (-15.9, 0, 9.0)]; tube(P, 1.55, 'nickel', 4, 20); lathe([(1.9, 0), (2.4, .2), (2.4, 2.2), (1.9, 2.4)], (-6.2, 0, 17.95), (-1, 0, .06), 'pumpgrey', 6, cap=False)
+
+
+@prop('SM_Hand_Pump', 1024, cam=(40, 30), ground='wood', tag='hand_pump', fit=.88)
+def hand_pump():
+    """the pump by itself, lying down with a length of hose"""
+    with made() as A: rotary_pump(48, 150)
+    lay(A, (0, 0, 0), (0, 84.5, 0)); z = min(v.co.z for o in A for v in o.data.vertices); lay(A, (0, 0, .02 - z))
+    P = [(-14 + 26 * cos(t) * (1 - .02 * t), 34 + 17 * sin(t) * (1 - .02 * t), 1.5 + .42 * t) for t in np.linspace(0, 2.3 * T, 90)]; tube(P, 1.35, 'hoseblack', 0, 14); a, b = Vector(P[-1]), Vector(P[-2]); d = (a - b).normalized(); cyl(a - d * 1, a + d * 5, 1.6, 'brass', 20, .15); a, b = Vector(P[0]), Vector(P[1]); d = (a - b).normalized(); cyl(a - d * 1, a + d * 5, 1.6, 'brass', 20, .15)
+
+
+@prop('SM_Fuel_Drum_Pump', 2048, cam=(30, 20), ground='snow', tag='fuel_drum_pump', fit=.88)
+def fuel_drum_pump():
+    """the pump screwed into a drum, its hose hanging down and ending on the ground at -X"""
+    closed_drum()
+    with made() as A: rotary_pump(4)
+    lay(A, (-15, 0, 87.0)); P = [(-30.9, 0, 97.5), (-31.5, 0, 90), (-35, 3, 70), (-37, 8, 40), (-37, 13, 14), (-40, 18, 3.2), (-52, 24, 1.5), (-66, 20, 1.5), (-70, 6, 1.5), (-60, -4, 1.5), (-52, -2, 1.5)]; Q = smooth_path([Vector(p) for p in P], 9, 9); tube(Q, 1.35, 'hoseblack', 0, 14); lathe([(1.75, 0), (1.95, .3), (1.95, 1.3), (1.75, 1.6)], (-30.9, 0, 95.2), (0, 0, 1), 'steelbit', 24, cap=False); a, b = Q[-1], Q[-2]; d = (a - b).normalized(); cyl(a - d, a + d * 6, 1.5, 'brass', 20, .15)
+
+
+@prop('SM_Coupling_Pin', 1024, cam=(58, 34), ground='wood', tag='coupling_pin', fit=.88)
+def coupling_pin():
+    """a forged pin as long as a forearm, 38 cm: it holds two cars together. Its head to -X, a bit of chain on it"""
+    lathe([(0, 0), (1.1, .1), (1.7, .9), (2.35, 3.2), (2.45, 5), (2.45, 27), (2.6, 28), (4.2, 28.4), (4.5, 29.0), (4.5, 31.2), (4.1, 31.8), (2.4, 32.1), (2.1, 32.6), (0, 32.8)], (19, 0, 2.5), (-1, 0, 0), 'forged', 56, cap=False)
+    tube([(-13.4, 2.0, 2.5), (-17.4, 2.0, 2.6), (-19.6, 0, 2.7), (-17.4, -2.0, 2.6), (-13.4, -2.0, 2.5)], .80, 'forged', 2.0, 14)
+    C = [(-19.6 - 2.9 * i + .5 * i, 1.2 * i * (1 + .22 * i), max(.75, 2.6 - 1.1 * i)) for i in range(9)]
+    for i, (a, b) in enumerate(zip(C, C[1:])): c = (Vector(a) + Vector(b)) / 2; d = (Vector(b) - Vector(a)).normalized(); e = Vector((-d.y, d.x, 0)) if i % 2 else (Vector((0, 0, 1)) - d * d.z).normalized() * .8; tube([c + d * 2.35 * cos(t) + e * 1.25 * sin(t) for t in np.linspace(0, T, 25)], .42, 'forged', 0, 9)
+    z = min(v.co.z for o in bpy.data.objects for v in o.data.vertices); lay(list(bpy.data.objects), (0, 0, -z))
+
+
+@prop('SM_Conductor_Lantern', 1024, cam=(24, 12), ground='wood', tag='conductor_lantern', fit=.88)
+def conductor_lantern():
+    """a railwayman's lantern, burning: wire cage, short globe, a hoop big enough to hang on an arm"""
+    lathe([(0, 0), (6.6, 0), (7.1, .3), (7.1, .9), (6.7, 1.2), (6.6, 5.0), (6.0, 5.8), (4.7, 6.2), (4.7, 6.9), (0, 6.9)], (0, 0, 0), (0, 0, 1), 'nickel', 64, cap=False); lathe([(4.2, 6.9), (4.7, 7.6), (5.2, 9.6), (5.1, 12.4), (4.4, 15.0), (3.9, 15.9)], (0, 0, 0), (0, 0, 1), 'glass', 64, cap=False)
+    lathe([(4.0, 15.6), (5.6, 15.8), (5.8, 16.5), (5.0, 17.1), (4.3, 17.6), (4.1, 20.0), (5.0, 20.4), (4.9, 21.0), (3.6, 22.2), (1.2, 22.9), (0, 23.0)], (0, 0, 0), (0, 0, 1), 'nickel', 64, cap=False)
+    for i in range(14): a = i * T / 14; box((4.24 * cos(a), 4.24 * sin(a), 18.9), (.16, .75, 1.0), 'blackhole', .05, (0, 0, math.degrees(a)))
+    for i in range(6): a = i * T / 6 + .26; tube([(6.7 * cos(a), 6.7 * sin(a), 1.4), (6.9 * cos(a), 6.9 * sin(a), 7), (6.7 * cos(a), 6.7 * sin(a), 13), (5.6 * cos(a), 5.6 * sin(a), 16.3)], .20, 'steelbit', 3, 7)
+    for z, r in ((7.6, 6.92), (11.6, 6.80)): tube([(r * cos(a), r * sin(a), z) for a in np.linspace(0, T, 49)], .20, 'steelbit', 0, 7)
+    tube([(0, 5.9, 16.4), (0, 9.4, 21.5), (0, 9.6, 30), (0, 6.5, 36.0), (0, 0, 38.2), (0, -6.5, 36.0), (0, -9.6, 30), (0, -9.4, 21.5), (0, -5.9, 16.4)], .24, 'steelbit', 6, 9); text('A C L', 1.5, 'blackhole', lambda u, v: (-6.66 * cos(u / 6.6), -6.66 * sin(u / 6.6) , 3.1 + v), .01)
+    box((0, 0, 7.4), (.35, 1.5, .9), 'wick', .05); lathe([(0, 0), (.5, .3), (.7, 1.1), (.5, 2.2), (.18, 3.3), (0, 3.8)], (0, 0, 7.7), (0, 0, 1), 'flame', 16, cap=False)
