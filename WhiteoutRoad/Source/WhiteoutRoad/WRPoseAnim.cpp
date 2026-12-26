@@ -567,7 +567,8 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 	const FVector Look = M.At(FWRMove::Head, T);
 	// whoever looks at somebody stops looking round
 	const float Around = Sign * Look.Y * (1.f - FMath::Min(1.f, FMath::Abs(State.Look) / 45.f)) + State.Look;
-	const FQuat HeadRot = RotZ(Around) * RotX(-(Look.X + Breath * 0.8f + Shiver * 2.f));
+	// the third number lays the head over to the side, for somebody who lies on theirs
+	const FQuat HeadRot = RotZ(Around) * RotX(-(Look.X + Breath * 0.8f + Shiver * 2.f)) * RotY(Sign * Look.Z);
 	static const FName Neck[] = { TEXT("neck_01"), TEXT("neck_02"), TEXT("head") };
 	static const float NeckShare[] = { 0.35f, 0.65f, 1.f };
 	for (int32 i = 0; i < 3; ++i)

@@ -62,7 +62,7 @@ class Body:
         hips = np.array(A('hips'), float) * K * np.array((sg, 1, 1)); body = rz(sg * A('turn')) @ rx(-A('lean')) @ ry(sg * A('tilt')); R['pelvis'] = body
         b = A('bend') + br * 1.6 + sh; tw = sg * A('twist'); chest = body
         for k in range(5): q = (k + 1) / 5; chest = body @ rx(-b * q) @ rz(tw * q); R['spine_0%d' % (k + 1)] = chest
-        look = A('head', np.zeros(2)); look = np.atleast_1d(look); head = rz(sg * (look[1] if len(look) > 1 else 0)) @ rx(-(look[0] + br * .8 + sh * 2))
+        look = A('head', np.zeros(2)); look = np.atleast_1d(look); head = rz(sg * (look[1] if len(look) > 1 else 0)) @ rx(-(look[0] + br * .8 + sh * 2)) @ ry(sg * (look[2] if len(look) > 2 else 0))
         for n, w in (('neck_01', .35), ('neck_02', .65), ('head', 1)): R[n] = blend(chest, head, w)
         G, P = s.solve(R, hips); top = P[I['spine_05']]
         for left in (True, False):

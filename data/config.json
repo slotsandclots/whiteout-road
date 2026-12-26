@@ -2310,7 +2310,7 @@
       },
       "froze": ["@other|random Get up! You were lying in the snow. Get up!", "@you I can't feel my hands."],
       "frozeAlone": ["@you Get up. Get up. I can't feel my hands."],
-      "late": ["@you {actor}! Wait! {actor}!", "@actor You came a long way. You should go back. You're cold.", "@you So are you. Look at your feet!"],
+      "late": ["@you {actor}! Wait! {actor}!", "@actor You came a long way. You should go back. You're cold.", "@you So are you. You just can't feel it!"],
       "lost": [
         "@you {actor}! {actor}!",
         {"if": {"minCompanions": 1}, "text": ["@other Where's {actor}? You were on watch.", "@you I went after them. I wasn't fast enough."]},
@@ -2377,7 +2377,7 @@
       "text": [
         "@you {actor}? Where are you going?",
         "@actor Down to the water. It's all right. Go back to sleep.",
-        "@you You're not wearing any shoes."
+        "@you You didn't even take a light."
       ],
       "line": "Got up in the night and walked to the sea, day {day}.",
       "told": "{actor} told you what matters most.",
