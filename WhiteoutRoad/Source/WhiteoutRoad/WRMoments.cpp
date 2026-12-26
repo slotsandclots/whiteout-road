@@ -1631,7 +1631,7 @@ void AWRDirector::DinerOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 		S.During.bSeated = S.After.bSeated = true;
 		Still(0.f, FVector(764, 166, 150), FVector(230, 160, 114), 60.f);
 		// under the wiper
-		const FVector Paper = Car.TransformPosition(FVector(Seat.X + 84, -8, Seat.Z + 34));
+		const FVector Paper = Car.TransformPosition(FVector(Seat.X + 84, -8, Seat.Z + SeatsDown + 34));
 		USceneComponent* Check = AddGroup(Root, Paper, FRotator(-38, Stages[MomentStage].CarYaw, 0));
 		Box(Check, FVector::ZeroVector, FVector(0.3f, 13, 20), FLinearColor(0.55f, 0.53f, 0.42f));
 		// one stroke for each dinner, the way waitresses count, with the fifth across the other four: one more than you are
@@ -2602,7 +2602,7 @@ void AWRDirector::GasOutcome(FWRSequence& S, const FString& ChoiceId, const FStr
 UPointLightComponent* AWRDirector::AddRadio(const FVector& Seat)
 {
 	USceneComponent* G = AddGroup(CarRoot, FVector::ZeroVector);
-	G->SetRelativeLocation(FVector(Seat.X + 62, 0, Seat.Z + 24));
+	G->SetRelativeLocation(FVector(Seat.X + 62, 0, Seat.Z + SeatsDown + 24));
 	Box(G, FVector(4, 0, 0), FVector(14, 26, 9), FLinearColor(0.016f, 0.016f, 0.018f));
 	UStaticMeshComponent* Dial = Box(G, FVector(-3.3f, -2, 0.8f), FVector(0.6f, 15, 3.6f), FLinearColor(1.f, 0.55f, 0.18f) * 2.2f);
 	Dial->ComponentTags.Add(TEXT("dial"));
@@ -2633,7 +2633,7 @@ void AWRDirector::VoiceIntro(FWRSequence& S)
 	const FWRShot Out = Stages[Stage].Shots.Num() ? Stages[Stage].Shots[0] : FWRShot();
 	MoStill(MoCut(S, 0.f, O + Out.Pos, FVector::ZeroVector, O + Out.Look, FVector::ZeroVector, Out.FOV));
 	// the radio, from between the seats; then who is listening
-	const FVector Eye(Seat.X + (bTall ? 12 : -18), 13, Seat.Z + 47), Dial(Seat.X + 62, -1, Seat.Z + 25);
+	const FVector Eye(Seat.X + (bTall ? 12 : -18), 13, Seat.Z + SeatsDown + 47), Dial(Seat.X + 62, -1, Seat.Z + SeatsDown + 25);
 	MoStill(MoCut(S, 4.8f, O + Eye, FVector::ZeroVector, O + Dial, FVector::ZeroVector, 40.f)).Stop = 5.f;
 	MoStill(MoCut(S, 9.4f, O + FVector(Front + 200, -96, Seat.Z + 58), FVector::ZeroVector, O + FVector(Seat.X - 30, 0, Seat.Z + 36), FVector::ZeroVector, 38.f));
 	MoZoom(MoCut(S, 13.4f, O + Eye, FVector::ZeroVector, O + Dial, FVector::ZeroVector, 40.f, 0.f), 0.4f, 30.f);
@@ -2661,7 +2661,7 @@ void AWRDirector::VoiceOutcome(FWRSequence& S, const FString& ChoiceId, const FS
 	const auto Light = [Lit, Glow, Dialed](bool bOn) { if (Lit.IsValid()) { Lit->SetIntensity(bOn ? 1.2f : 0.f); } if (Glow.IsValid()) { Glow->SetRelativeScale3D(bOn ? Dialed : FVector(0.0001)); } };
 	MoCue(S, 0.f, [this]() { bSeqScroll = true; });
 	S.During.Drive = S.After.Drive = 1;
-	const FVector Eye(Seat.X + (bTall ? 12 : -18), 13, Seat.Z + 47), Dial(Seat.X + 62, -1, Seat.Z + 25);
+	const FVector Eye(Seat.X + (bTall ? 12 : -18), 13, Seat.Z + SeatsDown + 47), Dial(Seat.X + 62, -1, Seat.Z + SeatsDown + 25);
 	const auto Radio = [&](float T, float FOV) -> FWRSeqCam& { DiHold(S.After, Eye, Dial + FVector(0, 0, -3), FOV); return MoStill(MoCut(S, T, O + Eye, FVector::ZeroVector, O + Dial, FVector::ZeroVector, FOV)); };
 	const auto Faces = [&](float T) { MoStill(MoCut(S, T, O + FVector(Front + 200, -96, Seat.Z + 58), FVector::ZeroVector, O + FVector(Seat.X - 30, 0, Seat.Z + 36), FVector::ZeroVector, 38.f)); };
 	const auto Behind = [&](float T)

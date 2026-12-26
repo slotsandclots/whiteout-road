@@ -687,18 +687,24 @@ float AWRDirector::CarCeiling(const FString& Id) const
 	return (float)(Bounds.Origin.Z + Bounds.BoxExtent.Z) - 7.f;
 }
 
+/** Nobody's head goes through the roof: how far the seats of a car go down until the tallest of them, hat and all, fits under it. */
+float AWRDirector::SeatDrop(const FString& Id) const
+{
+	const FWRJ& Seats = WreckArt[TEXT("vehicles")][Id][TEXT("seats")];
+	const float Roof = Seats.Len() ? CarCeiling(Id) : 0.f, Tallest = 89.f;
+	return Roof > 0.f ? FMath::Clamp((float)Seats[0][2].N() + Tallest - Roof, 0.f, 22.f) : 0.f;
+}
+
 void AWRDirector::BuildRealCar(const FString& CarId)
 {
 	if (RealCar) { TArray<USceneComponent*> Old; RealCar->GetChildrenComponents(true, Old); for (USceneComponent* C : Old) { if (C) { C->DestroyComponent(); } } RealCar->DestroyComponent(); RealCar = nullptr; }
-	RealSeats.Reset();
+	RealSeats.Reset(); SeatsDown = 0.f;
 	if (!bRealWreck) { return; }
 	RealCar = AddRealVehicle(CarRoot, CarId, FVector::ZeroVector, FRotator::ZeroRotator);
 	if (!RealCar) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic vehicle for '%s'."), *CarId); return; }
 	RealCarId = CarId;
 	for (const FWRJ& S : WreckArt[TEXT("vehicles")][CarId][TEXT("seats")].Arr) { RealSeats.Add(WkVec(S)); }
-	// nobody's head goes through the roof: the seats go down until the tallest of them, hat and all, fits under it
-	const float Under = CarCeiling(CarId), Tallest = 89.f;
-	SeatsDown = RealSeats.Num() && Under > 0.f ? FMath::Clamp((float)RealSeats[0].Z + Tallest - Under, 0.f, 22.f) : 0.f;
+	SeatsDown = SeatDrop(CarId);
 	for (FVector& Seat : RealSeats) { Seat.Z -= SeatsDown; }
 	AddRealLamps(RealCar, CarId, 60.f, 0.6f, 0.9f);
 }

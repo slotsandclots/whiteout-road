@@ -402,9 +402,10 @@ private:
 	/** The party's car on its springs, and where that puts everything that stands on them, in the space of CarRoot. */
 	FWRSprings CarSprings;
 	FTransform CarRide = FTransform::Identity;
-	/** How far the seats of this car are lowered, cm (CarCeiling). */
+	/** How far the seats of this car are lowered, cm (CarCeiling). What is fixed to the car and measured from a seat has to go up by this much. */
 	float SeatsDown = 0.f;
 	float CarCeiling(const FString& Id) const;
+	float SeatDrop(const FString& Id) const;
 public:
 	static void TurnWheels(USceneComponent* Car, const FTransform& Ride, const FTransform& Flat, float Rolled, float Steer);
 private:
