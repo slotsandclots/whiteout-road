@@ -93,7 +93,7 @@ New in the data: conditions `dest: [places]` (where the car is going, `port` unt
 An event that only makes sense on the way to the sea needs `dest: ["port"]`. A new survivor needs an entry in `wants` and in `people` of each place; `validate_events.js` says so.
 
 Measured with `QUICK=1 impact.js 200` in all six openings: the car gets somewhere in 64 to 82% of runs for a sensible player, 85 to 90% for a thoughtful one, 70 to 89% for
-a kind one, about 30% for one who answers at random. Of the 3 or 4 people taken along, 0.8 to 1.6 get there, up to 2.0 with a kind player. No ending comes up in more than about a quarter of the runs.
+a kind one, 21 to 31% for one who answers at random. Of the 3 or 4 people taken along, 0.8 to 1.6 get there, up to 2.0 with a kind player. No ending comes up in more than about a quarter of the runs.
 
 ## What carries over between runs
 
