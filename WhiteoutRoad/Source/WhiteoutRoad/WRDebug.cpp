@@ -178,9 +178,9 @@ void AWRDirector::TuneLight()
 	if (Moon)
 	{
 		if (MoonKept >= 0.f && MoonKept == HeldMoon.Applied) { MoonKept = HeldMoon.Base; } // what the low-poly look goes back to is its own moonlight, not the changed one
-		Moon->SetIntensity(Held(Moon->Intensity, HeldMoon, Tune(TEXT("look.moon"), 1.f) * MoonLeft(), DayNow)); // by day the light of the sky comes from there as well
+		Moon->SetIntensity(Held(Moon->Intensity, HeldMoon, Tune(TEXT("look.moon"), 1.f) * MoonLeft(), 0.7f * DayNow)); // by day the light of the sky comes from there as well
 	}
-	const float Faces = Tune(TEXT("look.fill"), 1.f) * FlatLeft();
+	const float Faces = Tune(TEXT("look.fill"), 1.f) * FlatLeft() * (1.f - 0.6f * DayNow); // by day the sky does most of it
 	if (SceneFill) { SceneFill->SetIntensity(Held(SceneFill->Intensity, HeldFill, Faces, 0.f)); }
 	if (RealFill) { RealFill->SetIntensity(Held(RealFill->Intensity, HeldWreckFill, Faces, 0.f)); }
 	if (UCameraComponent* Cam = Camera ? Camera->GetCameraComponent() : nullptr)
@@ -217,6 +217,7 @@ void AWRDirector::DebugClear()
 	bFrozen = false;
 	if (Hud.IsValid()) { Hud->CloseWindows(); }
 	if (bWalking) { CloseSite(); }
+	DuskDay = -1;
 	if (Seq.IsValid()) { SkipSequence(); }
 	if (Audio) { Audio->StopVoice(); Audio->StopOnce(); }
 	ClearSeqProps();

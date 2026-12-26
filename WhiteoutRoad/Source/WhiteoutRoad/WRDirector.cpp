@@ -313,6 +313,7 @@ void AWRDirector::NewRun()
 	SeqSubLeft = SeqOver = 0.f; SeqSubNow.Reset(); SeqFade = AfterBlack = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = bTextCut = bSeqVoiced = bSeqListen = false;
 	AfterSound.Reset(); ResetSound();
 	if (bMenu) { ShowMenuBackdrop(); return; }
+	DuskDay = -1;
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
 	if (!bNoIntro && (bForceIntro || Tune(TEXT("pace.intro"), 1.f) > 0.5f))
 	{
@@ -1346,10 +1347,10 @@ void AWRDirector::UpdateSnow(float Dt)
 	LensIn = bWalking ? FMath::FInterpTo(LensIn, bRoom ? 1.f : 0.f, Dt, 4.f) : bRoom ? 1.f : 0.f; // a cut is a cut, but a door is walked through
 	// when the wind dies because something is wrong, the air closes in from all sides
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * FMath::Lerp(3.f * Tune(TEXT("look.storm"), 1.f) * (1.f + 0.9f * Calm), 1.f, LensIn) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
-	// driven snow catches what light there is: outside it stands paler than the night, so that the ground runs out into it instead of ending at an edge. A scene with a haze of its own keeps it
-	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f)); }
 	FLinearColor Outside = (bWalking ? WalkHaze * Tune(TEXT("look.haze"), 1.f) : AirHaze * (bOwnHaze ? 0.36f : 0.4f) * Tune(TEXT("look.haze"), 1.f)) * (1.f - 0.3f * Calm); // less than the 2.2 above: now the near air shines too
-	Outside = FMath::Lerp(Outside, FLinearColor(0.11f, 0.125f, 0.16f) * (Tune(TEXT("look.haze"), 1.f) * (1.f - 0.3f * Calm)), DayNow);
+	Outside = FMath::Lerp(Outside, FLinearColor(0.15f, 0.165f, 0.195f) * (Tune(TEXT("look.haze"), 1.f) * (1.f - 0.3f * Calm)), DayNow);
+	// driven snow catches what light there is: outside it stands paler than the night, so that the ground runs out into it instead of ending at an edge. A scene with a haze of its own keeps it
+	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(FMath::Lerp(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f), Outside, DayNow)); }
 	const bool bNewStorm = TickStorm(Dt, bRoom, Outside);
 	TickPicture(Dt, bRoom, Outside);
 	// that colour only counts beyond the reach of the volumetric fog, 90 m. Nearer than that the air has to be told to shine

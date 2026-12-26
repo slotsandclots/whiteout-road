@@ -471,13 +471,13 @@ float AWRDirector::DayWanted() const
 void AWRDirector::TickDay(float Dt)
 {
 	const float Want = DayWanted();
-	// another place is another picture, and so is the end of a walk or of a film: only where the picture stays does the light change slowly
+	// another place is another picture, and so is the end of a walk or of a film: only where the picture stays does the light change slowly. Never into the night: an ending can begin where the event was
 	const FString Place = bWalking ? FString(TEXT("walk")) : bRealIntro ? FString(TEXT("intro")) : CurStage;
-	DayNow = Place != DayStage ? Want : FMath::FInterpConstantTo(DayNow, Want, Dt, 0.15f);
+	DayNow = Place != DayStage || Want <= 0.f ? Want : FMath::FInterpConstantTo(DayNow, Want, Dt, 0.15f);
 	DayStage = Place;
 	if (!Moon) { return; }
 	Moon->SetLightColor(FMath::Lerp(MoonTintNow, FLinearColor(0.86f, 0.93f, 1.f), DayNow));
-	if (!bPicture) { const float Wide = FMath::Lerp(0.5357f, 8.f, DayNow); if (Moon->LightSourceAngle != Wide) { Moon->SetLightSourceAngle(Wide); } } // no sharp shadows under cloud
+	if (!bPicture) { const float Wide = DayNow > 0.05f ? 8.f : 0.5357f; if (Moon->LightSourceAngle != Wide) { Moon->SetLightSourceAngle(Wide); } } // no sharp shadows under cloud. In one step: every change makes all shadows anew
 }
 
 // ------------------------------------------------------------------ cuts

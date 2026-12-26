@@ -69,7 +69,9 @@ Until Dec 26 every place had one light, that of the night, so mornings and drive
 | Road | 1 |
 | Stop | 0.7; after a search on foot no lighter than the light left at its end, for the rest of that day |
 
-It is times `day` of the place in `scenes.json` (0.6 where there are rooms). A search on foot has its own daylight (`SetDaylight`). Daylight is added to the light of the night: the moon becomes the bright side of the clouds, the air turns grey, and the sky lights the shadows (`overcast_day.hdr`). Lamps and exposure stay. The night has air of 0.02 and a moon of 0.13; the day has 0.16 and about 1.1, so both grow alike.
+It is times `day` of the place in `scenes.json` (0.6 where there are rooms). A search on foot has its own daylight (`SetDaylight`). Daylight is added to the light of the night: the moon becomes the bright side of the clouds, the air turns grey, and the sky lights the shadows (`overcast_day.hdr`). Lamps and exposure stay; the light that is only on people drops to 40 %. The night has air of 0.02 and a moon of 0.13; the day has 0.2 and about 0.8. Under cloud the sky is about as bright as the snow.
+
+The sky file must be in `Content/Data/sky` (`CopyData.bat`, also run by `Build.bat`), or the log warns and shadows are black by day.
 
 Knobs on the page Light: `look.day` (0 is night all the time) and `look.daysky`. Pictures of old and new: `tools/render/day.txt`. **Not seen in Unreal yet**: the numbers come from the measured colours of night pictures.
 
