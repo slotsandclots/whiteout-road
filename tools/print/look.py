@@ -61,6 +61,12 @@ def street(name='shops'):
     w = P['wall_boards']; W = w['real'][0]; [put('wall_boards', (x * W, 6, 60 + z * W)) for x in range(-5, 6) for z in range(6)]; y = 0
     for id, x, z in (('shop_kessler', -235, 330), ('shop_pharmacy', 215, 330), ('shop_hardware', -265, 235), ('shop_boats', 90, 232), ('sign_chapel', 330, 215), ('shop_lodge', -300, 135), ('board_are_you_cold', -80, 140), ('no_fuel', 90, 135), ('board_gone_ferry', 290, 95), ('shop_police', 130, 45)): put(id, (x, 2.5, z))
     world((.42, .52, .68), .55); lamp('SPOT', (-500, -900, 420), (-60, 0, 220), 5200, (1, .82, .6), .2, 60, .8); camera((30, -1010, 215), (5, 0, 226), 52); render(name, (1800, 1000), exposure=.2)
+def shelf(name='shelf'):
+    """The numbered tins of the kitchen in Carrow, with the labels on plain cylinders."""
+    [put('wall_boards', (x, 14, 150)) for x in (-120, 0, 120)]; bm = bmesh.new(); M.box(bm, (-90, -12, 137), (90, 12, 140), 0); M.finish(bm, 'plank', [M.material('wood_bare')], False)
+    for i, k in enumerate(('peaches', 'beans', 'corn', 'soup', 'pears', 'stew')):
+        x = -30 + 12 * i; put('can_' + k, (x, 0, 140), yaw=(6, -9, 4, 12, -5, 8)[i]); bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=.0375, depth=.11, location=(x / 100, 0, 1.455)); bpy.context.object.data.materials.append(M.material('ClipSteel', **M.PLAIN['ClipSteel'])); bpy.ops.object.shade_smooth_by_angle(angle=.6)
+    world((.10, .15, .25), .2); lamp('SPOT', (-50, -120, 190), (0, 0, 146), 90, (1, .86, .66), .03, 46, .75); camera((4, -72, 156), (0, 0, 146), 54); render(name)
 SCENES = {
     'shops': street, 'cora': lambda: table('cora', [('cora_boat', -24, 14, 24), ('railroad_page_crossed', 17, 13, -14), ('cora_school', -17, -6, 7), ('cora_farm', 0, -3, -4), ('cora_last', 17, -7, -9)], eye=(0, -36, 52), to=(0, 0, 0), fov=52, power=8), 'chart': lambda: table('chart', [('find_chart', 0, 2, 3)], eye=(0, -46, 60), fov=50, power=8),
     'notes': lambda: wall('notes', [('map_pins', 0, 152, 0), ('missing_ruth', -44, 158, 2), ('note_ruth_noon', -20, 126, -3), ('note_ruth_dark', -8, 125, 4), ('note_ruth_water', 5, 127, -2), ('list_names', 44, 150, 1), ('missing_cole', -43, 128, -3), ('drawing_mountain', 24, 124, 3)], eye=(8, -118, 146), to=(0, 0, 144), fov=48, light=((-40, -200, 185), (0, 0, 148), 330)),
@@ -68,11 +74,13 @@ SCENES = {
     'signs': lambda: road('sign_evac', name='signs', more=[('town_cold_spring', (-330, 190, 0), 14), ('sign_thin_ice', (90, 330, 0), -4)], eye=(-60, -680, 160), to=(-20, 0, 185), fov=52),
     'ansel': lambda: road('road_ansel_112'),
     'first_wall': lambda: wall('first_wall', [('evacuation_order', 0, 152, -1.5), ('missing_ruth', 25, 149, 2)]),
-    'lobby': lambda: wall('lobby', [('list_doors', -20, 152, .5), ('house_rules', 14, 158, -1.5), ('list_supper', 40, 150, 1), ('sign_214', 32, 184, 0), ('board_knock', -88, 160, -1)], eye=(-32, -190, 154), to=(-32, 0, 154), fov=50, light=((-70, -260, 185), (-14, 0, 152), 520)),
+    'lobby': lambda: wall('lobby', [('list_doors', -20, 152, .5), ('house_rules', 14, 158, -1.5), ('list_supper', 40, 150, 1), ('list_tower', 72, 156, 0), ('board_knock', -88, 160, -1)], eye=(-22, -200, 154), to=(-22, 0, 154), fov=62, light=((-70, -260, 185), (-14, 0, 152), 520)),
     'post': lambda: road('post_trail', name='post', eye=(-60, -260, 150), to=(10, 0, 118), fov=50, yaw=-14),
-    'carrow': lambda: road('street_union', name='carrow', more=[('street_alder', (-150, 140, 0), 12), ('bus_stop', (120, 60, 0), -8), ('town_carrow', (-420, 420, 0), 14), ('roof_sheet', (330, 620, 330), -12)], eye=(-60, -620, 160), to=(-10, 0, 200), fov=54),
+    'carrow': lambda: road('street_union', name='carrow', more=[('street_alder', (-150, 140, 0), 12), ('bus_stop', (120, 60, 0), -8), ('town_carrow', (-420, 420, 0), 14)], eye=(-60, -620, 160), to=(-10, 0, 200), fov=54),
     'yard': lambda: road('station_stillwell', name='yard', more=[('station_cutler', (-420, 380, 0), 14)], eye=(-40, -560, 150), to=(-20, 0, 190), fov=52),
     'train': lambda: table('train', [('map_line', -8, 2, 4), ('list_count', 24, -4, -11)], eye=(4, -46, 58), to=(4, -1, 0), fov=52, power=8),
+    'finds': lambda: table('finds', [('map_hollow', -7, 2, 4), ('bus_ticket_carrow', 34, 9, -12), ('bus_ticket_carrow_back', 35, -4, 9)], eye=(5, -46, 64), to=(5, 0, 0), fov=60, power=11),
+    'shelf': shelf,
     'woods': woods, 'first_table': lambda: table('first_table', [('news_front', -4, 2, 6)]),
 }
 if __name__ == '__main__': SCENES[sys.argv[1]]()

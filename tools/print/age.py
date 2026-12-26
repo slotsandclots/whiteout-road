@@ -23,7 +23,7 @@ def over(d, c, t): return d + (np.array(c, F) / 255 - d) * t[..., None]
 def normal(h, k): h = h.astype(F); gx = cv2.Sobel(h, cv2.CV_32F, 1, 0, ksize=3) / 8 * k; gy = cv2.Sobel(h, cv2.CV_32F, 0, 1, ksize=3) / 8 * k; n = np.dstack([-gx, gy, np.ones_like(h)]); return n / np.linalg.norm(n, axis=2, keepdims=True)      # green up, Blender's way
 STOCK = {'bond': (228, 224, 211), 'cheap': (218, 208, 178), 'news': (201, 192, 170), 'old': (208, 186, 146), 'chart': (205, 184, 142), 'card': (216, 206, 182), 'yellow': (226, 205, 120), 'pink': (222, 176, 170), 'blue': (178, 196, 208), 'green': (190, 206, 178), 'photo': (236, 233, 224), 'kraft': (168, 130, 88)}
 def paper(p, ink, S):
-    H, W = ink.shape[:2]; s = Dice(p['id'], W, H); u = max(W, H) / 1536; mm = max(W, H) / max(p['size']); yy, xx = np.mgrid[0:H, 0:W].astype(F); age, wet, dirt = p.get('age', .4), p.get('wet', 0), p.get('dirt', .3)
+    H, W = ink.shape[:2]; s = Dice(p['id'] + p.get('seed', ''), W, H); u = max(W, H) / 1536; mm = max(W, H) / max(p['size']); yy, xx = np.mgrid[0:H, 0:W].astype(F); age, wet, dirt = p.get('age', .4), p.get('wet', 0), p.get('dirt', .3)
     edge = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy)) / mm; low = s.noise(420 * u, 4); mid = s.noise(90 * u, 4); fine = s.noise(5 * u, 2); fib = s.noise(9 * u, 3, stretch=(3, .5)) * .5 + s.noise(9 * u, 3, stretch=(.5, 3)) * .5
     d = np.ones((H, W, 3), F) * np.array(STOCK[p.get('stock', 'bond')], F) / 255; d *= (1 + (fib - .5) * .09 + (fine - .5) * .05)[..., None]
     d = over(d, (150, 112, 62), age * .55 * np.clip(ss(26, 0, edge + (mid - .5) * 26) * .8 + ss(.45, .95, low) * .55, 0, 1))
@@ -33,9 +33,11 @@ def paper(p, ink, S):
     h = (fib - .5) * .5 * u + (fine - .5) * .3 * u; wear = np.zeros((H, W), F)
     for ax, at, k in p.get('folds', []):
         a = np.abs((yy / H if ax == 'h' else xx / W) - at) * (H if ax == 'h' else W) / mm + (s.noise(60 * u, 3) - .5) * .7; h -= k * 9 * u * np.exp(-a / 1.6); along = s.noise(50 * u, 4); wear = np.maximum(wear, np.exp(-(a / (.35 + .5 * age)) ** 2) * ss(.62 - .5 * age * abs(k), .95 - .3 * age, along))
+    if p.get('weave'): h += (np.sin(xx * 1.9 / u) + np.sin(yy * 1.9 / u)) * .35 * u; d *= (1 + .035 * (s.noise(4 * u, 2, stretch=(6, .6)) + s.noise(4 * u, 2, stretch=(.6, 6)) - 1))[..., None]
     c = p.get('crumple', .15); cr = s.crumple(150 * u) * .32 + s.crumple(52 * u) * .22; h += cr * c; lap = np.abs(cv2.Laplacian(cv2.GaussianBlur(cr, (0, 0), 1.2 * u), cv2.CV_32F)); wear = np.maximum(wear, np.clip(lap / u * c * 1.6 - .25, 0, .75) * ss(.3, .7, mid))
     # ink: uneven, thin along folds, run where it got wet
     a = ink[..., 3:].astype(F) / 255; col = ink[..., :3].astype(F) / 255; press = p.get('press', .25); tooth = 1 - press * (ss(.45, .95, s.noise(3 * u, 3, .7)) * .8 + ss(.4, .8, mid) * .35)
+    if p.get('soak'): spread = soft(a[..., 0], 5 * u) * ss(.25, .7, s.noise(14 * u, 4)); col = np.where(a > .4, col, np.median(col[ink[..., 3] > 200], 0)); a = np.maximum(a, (spread * p['soak'])[..., None])      # paint creeps along the threads
     fade = 1 - p.get('fade', .08) * (0.6 + .8 * low); a = a * (tooth * fade * (1 - p.get('rub', .85) * wear))[..., None]
     if wet:
         blot = ss(.62 - .3 * wet, .74 - .3 * wet, s.noise(330 * u, 5)); run = cv2.GaussianBlur(np.dstack([col * a, a]), (0, 0), sigmaX=2.2 * u, sigmaY=9 * u); ra = run[..., 3:]; rc = run[..., :3] / np.maximum(ra, 1e-3); b = (blot * .75)[..., None]
@@ -56,7 +58,7 @@ def paper(p, ink, S):
     rough = np.clip(.88 - (.45 if p.get('gloss') else 0) - (S['tape'] * .5 if 'tape' in S else 0) + (mid - .5) * .1, .2, 1); return d, al, h, rough, np.zeros_like(rough), 1.0
 def panel(p, ink, S):
     """A metal sheet or board. The ink carries its paint too."""
-    H, W = ink.shape[:2]; s = Dice(p['id'], W, H); u = max(W, H) / 1536; mm = max(W, H) / max(p['size']); yy, xx = np.mgrid[0:H, 0:W].astype(F); age, dirt = p.get('age', .4), p.get('dirt', .4); wood = p.get('stock') == 'wood'; steel = p.get('stock') == 'steel'
+    H, W = ink.shape[:2]; s = Dice(p['id'] + p.get('seed', ''), W, H); u = max(W, H) / 1536; mm = max(W, H) / max(p['size']); yy, xx = np.mgrid[0:H, 0:W].astype(F); age, dirt = p.get('age', .4), p.get('dirt', .4); wood = p.get('stock') == 'wood'; steel = p.get('stock') == 'steel'
     a = ink[..., 3].astype(F) / 255; col = ink[..., :3].astype(F) / 255; low = s.noise(420 * u, 4); mid = s.noise(80 * u, 5); fine = s.noise(5 * u, 2); inside = cv2.distanceTransform((a > .5).astype(np.uint8), cv2.DIST_L2, 5) / mm if not wood else np.minimum(np.minimum(xx, W - xx), np.minimum(yy, H - yy)) / mm
     metal = np.zeros((H, W), F)
     if wood:
@@ -67,7 +69,10 @@ def panel(p, ink, S):
         gap = np.abs(yy - np.round(yy / bh) * bh) / mm; gap = np.where((yy < bh * .5) | (yy > H - bh * .5), 99, gap) if n > 1 else gap * 0 + 99; h = (g1 * 3 + g2 * 1.2) * u - 14 * u * np.exp(-(gap / 1.8) ** 2); d *= (1 - .75 * np.exp(-(gap / 1.6) ** 2))[..., None]
         flake = ss(.92 - .26 * age, .99 - .25 * age, g1 * .45 + mid * .35 + low * .3); pa = a * (1 - flake) * (1 - .8 * np.exp(-(gap / 1.6) ** 2));
         if p.get('carved'):      # cut into the wood: old cuts are dark and catch some snow at the bottom edge
-            deep = soft(a, .7 * u); d *= (1 - .80 * deep * (.85 + .3 * g1))[..., None]; h -= deep * 12 * u; pa = pa * 0
+            deep = soft(a, .9 * u); left = ss(.56, .76, s.noise(38 * u, 5) * .6 + low * .4); d *= (1 - .74 * deep * (.85 + .3 * g1))[..., None]; d = over(d, p.get('filled', (188, 170, 118)), deep * left * .42); k = max(2, int(2.6 * u)); ax = 1 if p['kind'] == 'trailpost' else 0; up = np.roll(a, -k if ax == 0 else k, ax); down = np.roll(a, k if ax == 0 else -k, ax)
+            if ax == 0: up, down = down, up      # the page of a post lies on its side: its right end is the top
+            else: up, down = down, up
+            d *= (1 - .45 * soft(np.clip(a - up, 0, 1), .8 * u))[..., None]; d = over(d, (206, 188, 150), soft(np.clip(a - down, 0, 1), .8 * u) * .5); h -= deep * 14 * u; pa = pa * 0
         else: d = d * (1 - pa[..., None]) + col * (.86 + .14 * g1 + .06 * fine)[..., None] * pa[..., None]; h += pa * 2.2 * u
         rough = .86 - pa * .22; al = np.ones_like(a)
         for x, y in p.get('nails', []): q = np.hypot(xx / mm - x, yy / mm - y); d = over(d, (84, 44, 24), np.exp(-((q / 6) ** 2)) * .5 + .4 * np.exp(-((xx / mm - x) / 2) ** 2) * ss(0, 3, yy / mm - y) * ss(60, 5, yy / mm - y)); d = over(d, (70, 66, 62), ss(3.6, 3, q)); h += ss(3.8, 2.5, q) * 5 * u
@@ -79,7 +84,7 @@ def panel(p, ink, S):
         for x, y in p.get('bolts', []): q = np.hypot(xx / mm - x, yy / mm - y); chip = np.maximum(chip, ss(9, 8, q + (mid - .5) * 16))
         chip = np.clip(chip, 0, 1) * (1 if steel else .75); rustc = np.dstack([.30 + .22 * mid, .13 + .11 * mid, .055 + .05 * mid]).astype(F) * (.75 + .5 * fine)[..., None]
         if not steel: rustc = np.ones((H, W, 3), F) * np.array((.50, .51, .52), F) * (.75 + .4 * mid)[..., None]; metal = chip * .85      # aluminium shows, not rust
-        d = d * (1 - chip[..., None]) + rustc * chip[..., None]; h -= chip * 3 * u
+        d = d * (1 - chip[..., None]) + rustc * chip[..., None]; h -= chip * (3 if steel else 1.1) * u
         src = chip * ss(.35, .75, mid) if steel else np.zeros_like(chip); streak = np.zeros_like(chip)
         for x, y in p.get('bolts', []): src = np.maximum(src, ss(9, 6, np.hypot(xx / mm - x, yy / mm - y)) * .9)
         k = int(max(W, H) * .16); ker = np.exp(-np.arange(k) / (k / 3.2)).astype(F); ker = np.concatenate([np.zeros(k - 1, F), ker]) / ker.sum(); streak = cv2.filter2D(cv2.GaussianBlur(src, (0, 0), 1.5 * u), -1, ker[::-1][:, None], borderType=cv2.BORDER_CONSTANT) * (.5 + s.noise(14 * u, 3, stretch=(.6, 40)))
@@ -96,7 +101,7 @@ def panel(p, ink, S):
     return d, al, h, rough, metal, 1.0
 def decal(p, ink, S):
     """Paint, chalk or marker straight on a wall: only the strokes, everything else is clear."""
-    H, W = ink.shape[:2]; s = Dice(p['id'], W, H); u = max(W, H) / 1536; a = ink[..., 3].astype(F) / 255; col = ink[..., :3].astype(F) / 255; age = p.get('age', .4); fine, mid = s.noise(3 * u, 3, .7), s.noise(60 * u, 5)
+    H, W = ink.shape[:2]; s = Dice(p['id'] + p.get('seed', ''), W, H); u = max(W, H) / 1536; a = ink[..., 3].astype(F) / 255; col = ink[..., :3].astype(F) / 255; age = p.get('age', .4); fine, mid = s.noise(3 * u, 3, .7), s.noise(60 * u, 5)
     if p.get('over'): a = np.maximum(soft(a, p['over'] * u), soft(a, 22 * u) * .34 * ss(.45, .9, s.noise(2.6 * u, 2, .8)))      # spray: soft edges and dust around the stencil
     full = np.zeros_like(col) + np.median(col[ink[..., 3] > 200], 0); d = np.where(a[..., None] > .5, col, full) * (.86 + .28 * mid)[..., None]      # no dark rim where the picture gets small
     al = np.clip(a * (1 - .85 * ss(.60 - .3 * age, .95 - .3 * age, fine * .6 + mid * .4)), 0, 1); return d, al, al * 2 * u, .8 - .1 * mid, np.zeros_like(al), 1.0
