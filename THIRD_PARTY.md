@@ -72,6 +72,24 @@ The second set, single clips of [FSD50K](https://huggingface.co/datasets/Fhrozen
 | my dog growling.wav | akiuee | https://freesound.org/s/337167/ |
 | Hockey - Huge Body Check Hit Into Boards | producerdan | https://freesound.org/s/161996/ |
 | Crowd Cheer | FoolBoyMedia | https://freesound.org/s/397434/ |
+| car door close.wav | ninebilly | https://freesound.org/s/173009/ |
+| Car Door Open and Close 01.wav | DCPoke | https://freesound.org/s/387983/ |
+| JM_AMB_EXT_Church Bell - 06PM.wav | Julien Matthey | https://freesound.org/s/127858/ |
+| Clock Tick.MP3 | FunWithSound | https://freesound.org/s/367495/ |
+| Old clock ticking | giddster | https://freesound.org/s/414469/ |
+| Dripping Water.wav | spookymodem | https://freesound.org/s/249806/ |
+| Ambience INT water drip dropping cave grotto spooky (quinta da regaleira portugal).flac | corkob | https://freesound.org/s/392668/ |
+| MISC_Police_Siren_Wailer_Static_001.wav | conleec | https://freesound.org/s/159753/ |
+| Fire Crackle and Flames 002 | FractalStudios | https://freesound.org/s/363092/ |
+| Fire_Wood_Crackle_Dry.WAV | 29chaza | https://freesound.org/s/418274/ |
+| Hand Bell.wav | WebbFilmsUK | https://freesound.org/s/200318/ |
+| service bell ring | AlaskaRobotics | https://freesound.org/s/221515/ |
+| Knock on door #2.MP3 | SoundsForHim | https://freesound.org/s/399665/ |
+| rotary phone ring.wav | lwdickens | https://freesound.org/s/269380/ |
+| WindWhistle1.wav | ciaranm758 | https://freesound.org/s/422866/ |
+| Car Windshield Wipers | weaveofk | https://freesound.org/s/349188/ |
+| Howling wolves | Kingcornz | https://freesound.org/s/378334/ |
+| 13-Aullido Lobo.wav | efsdcnveoi | https://freesound.org/s/427694/ |
 | woman humming | PSsoundproject | https://freesound.org/s/183565/ |
 | Mockingbird.mp3 | AlucardsBride | https://freesound.org/s/179928/ |
 | test.aif | emilpetersen | https://freesound.org/s/84913/ |

@@ -4,19 +4,19 @@
 "wide": 0.9
 },
 "wipe1": {
-"gain": 0.2316,
+"gain": 0.3158,
 "wide": 0.1
 },
 "wipe2": {
-"gain": 0.2316,
+"gain": 0.3158,
 "wide": 0.1
 },
 "wipe3": {
-"gain": 0.2316,
+"gain": 0.3158,
 "wide": 0.1
 },
 "wipe4": {
-"gain": 0.2316,
+"gain": 0.3158,
 "wide": 0.1
 },
 "engines": {
@@ -60,7 +60,7 @@
 "wide": 0
 },
 "knock": {
-"gain": 0.5263,
+"gain": 0.4211,
 "wide": 0.15
 },
 "shot": {
@@ -68,7 +68,7 @@
 "wide": 0.4
 },
 "wolves": {
-"gain": 0.3579,
+"gain": 0.1895,
 "wide": 0.5
 },
 "tick": {
@@ -92,7 +92,7 @@
 "wide": 0.1
 },
 "fire": {
-"gain": 0.4692,
+"gain": 0.1528,
 "wide": 0.4
 },
 "diner": {
@@ -124,7 +124,7 @@
 "wide": 0.9
 },
 "phone": {
-"gain": 0.2242,
+"gain": 0.2377,
 "wide": 0.2
 },
 "dryers": {
@@ -136,7 +136,7 @@
 "wide": 0.2
 },
 "bell": {
-"gain": 0.6316,
+"gain": 0.4,
 "wide": 0.3
 },
 "chair": {
@@ -156,7 +156,7 @@
 "wide": 0.6
 },
 "a_far": {
-"gain": 0.2105,
+"gain": 0.1263,
 "wide": 0.8
 },
 "a_wire": {
@@ -180,7 +180,7 @@
 "wide": 0.7
 },
 "siren": {
-"gain": 0.3158,
+"gain": 0.1684,
 "wide": 0.4
 },
 "a_buoy": {
@@ -400,7 +400,7 @@
 "wide": 0.8
 },
 "clocks": {
-"gain": 0.1917,
+"gain": 0.3136,
 "wide": 0.8
 },
 "clocks_stop": {
@@ -408,7 +408,7 @@
 "wide": 0.7
 },
 "water_room": {
-"gain": 0.0732,
+"gain": 0.1603,
 "wide": 0.7
 },
 "crowd_shut": {

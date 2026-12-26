@@ -33,7 +33,7 @@ Acted moments (`WRMoments.cpp`), intros (`data/intro_*.json`) and the wreck set 
 
 ## Where the sounds come from
 
-Storm, engines, skid, crash, glass, creaking metal, the ship's horn, steps in snow, creaking boards and trees, trains, the dog, the barn door, tins and the hockey rink are cut from CC0 recordings (`tools/sound/recordings/`, sources in `THIRD_PARTY.md`). Wipers, car doors, radio, rooms and the other single sounds are still made by `tools/sound/make_sounds.py`. The 19 original recordings are on the branch `recordings-files`, which is never merged: keep it. `tools/sound/checks/` mixes scenes outside Unreal.
+Storm, engines, skid, crash, glass, creaking metal, the ship's horn, steps in snow, creaking boards and trees, trains, the dog, the barn door, tins, the hockey rink, wipers, fire, knocks, the car door, wolves, telephone, bells, the far siren, clocks and dripping water are cut from CC0 recordings (`tools/sound/recordings/`, sources in `THIRD_PARTY.md`). Radio, engine rooms and shops, paper, cups and chairs, heart and breath are still made by `tools/sound/make_sounds.py`. The 19 original recordings are on the branch `recordings-files`, which is never merged: keep it. `tools/sound/checks/` mixes scenes outside Unreal.
 
 ## The Sleeper's tune
 
