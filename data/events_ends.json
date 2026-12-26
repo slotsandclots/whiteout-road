@@ -683,11 +683,6 @@
         "n": -1
        },
        {
-        "op": "mark",
-        "id": "w_sent",
-        "text": "You sent a man and his daughter on from Hollow Pine, with food."
-       },
-       {
         "op": "next",
         "event": "w_lake"
        }
@@ -736,11 +731,6 @@
         "op": "bond",
         "who": "all",
         "n": -1
-       },
-       {
-        "op": "mark",
-        "id": "w_shut",
-        "text": "You didn't open the door at Hollow Pine."
        },
        {
         "op": "next",
@@ -802,10 +792,6 @@
       "fx": [
        {
         "op": "flag",
-        "flag": "w_lamp"
-       },
-       {
-        "op": "flag",
         "flag": "w_found"
        },
        {
@@ -826,10 +812,6 @@
        "@you That's the best thing anybody's said to me all winter. Come in!"
       ],
       "fx": [
-       {
-        "op": "flag",
-        "flag": "w_lamp"
-       },
        {
         "op": "flag",
         "flag": "w_found"
@@ -857,10 +839,6 @@
        "@you The door's open. Who opened the door? {actor}!"
       ],
       "fx": [
-       {
-        "op": "flag",
-        "flag": "w_lamp"
-       },
        {
         "op": "flag",
         "flag": "w_door"
@@ -896,10 +874,6 @@
        "@you Take hold of the rope, all of you. Pull us in!"
       ],
       "fx": [
-       {
-        "op": "flag",
-        "flag": "w_lamp"
-       },
        {
         "op": "flag",
         "flag": "w_found"
@@ -1561,9 +1535,8 @@
         "n": -1
        },
        {
-        "op": "mark",
-        "id": "c_some",
-        "text": "You only took in the ones who could work."
+        "op": "flag",
+        "flag": "c_some"
        },
        {
         "op": "next",
@@ -1599,9 +1572,8 @@
         "n": -1
        },
        {
-        "op": "mark",
-        "id": "c_shut",
-        "text": "You kept the door shut in Carrow."
+        "op": "flag",
+        "flag": "c_shut"
        },
        {
         "op": "next",
@@ -1648,10 +1620,6 @@
        "@c_neighbor Fine. Then nobody goes. But I'm counting them from now on."
       ],
       "fx": [
-       {
-        "op": "flag",
-        "flag": "c_stood"
-       },
        {
         "op": "bond",
         "who": "actor",
@@ -1705,10 +1673,6 @@
       ],
       "fx": [
        {
-        "op": "flag",
-        "flag": "c_stood"
-       },
-       {
         "op": "bond",
         "who": "actor",
         "n": 2
@@ -1746,10 +1710,6 @@
         "n": -4
        },
        {
-        "op": "flag",
-        "flag": "c_stood"
-       },
-       {
         "op": "bond",
         "who": "actor",
         "n": 1
@@ -1779,10 +1739,6 @@
        "@you Eat something. You look terrible."
       ],
       "fx": [
-       {
-        "op": "flag",
-        "flag": "c_stood"
-       },
        {
         "op": "bond",
         "who": "actor",
@@ -1831,11 +1787,6 @@
        {
         "op": "flag",
         "flag": "c_order"
-       },
-       {
-        "op": "mark",
-        "id": "c_order",
-        "text": "You put {actor} out in Carrow, over two cans."
        },
        {
         "op": "next",
@@ -1906,7 +1857,8 @@
      },
      {
       "if": {
-       "flag": "c_feud"
+       "flag": "c_feud",
+       "noFlag": "c_strong"
       },
       "text": [
        "@c_voice Up there! Is that food?",
@@ -1921,6 +1873,34 @@
        {
         "op": "hurt",
         "who": "player"
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
+     },
+     {
+      "if": {
+       "flagMin": {
+        "n": 2,
+        "of": [
+         "c_feud",
+         "c_strong"
+        ]
+       }
+      },
+      "text": [
+       "@c_voice Up there! Is that food?",
+       "@you They're not asking. They're trying the door.",
+       "@you It's a bank. Let them try. When they're tired, we'll ask them in, one at a time."
+      ],
+      "fx": [
+       {
+        "op": "flag",
+        "flag": "c_many"
+       },
+       {
+        "op": "morale",
+        "n": 1
        }
       ],
       "w": 1,
@@ -2118,10 +2098,6 @@
       ],
       "fx": [
        {
-        "op": "flag",
-        "flag": "t_crew"
-       },
-       {
         "op": "tired",
         "who": "everyone"
        },
@@ -2140,10 +2116,6 @@
        "@t_engineer It's running. Get on, and hold that in the snow."
       ],
       "fx": [
-       {
-        "op": "flag",
-        "flag": "t_crew"
-       },
        {
         "op": "hurt",
         "who": "player"
@@ -2237,10 +2209,6 @@
         "who": "all"
        },
        {
-        "op": "flag",
-        "flag": "t_apart"
-       },
-       {
         "op": "next",
         "event": "t_track"
        }
@@ -2276,10 +2244,6 @@
        {
         "op": "morale",
         "n": 1
-       },
-       {
-        "op": "flag",
-        "flag": "t_front"
        },
        {
         "op": "next",
@@ -2343,10 +2307,6 @@
        {
         "op": "morale",
         "n": 1
-       },
-       {
-        "op": "flag",
-        "flag": "t_back"
        },
        {
         "op": "next",
@@ -2555,11 +2515,6 @@
         "n": -1
        },
        {
-        "op": "mark",
-        "id": "t_ran",
-        "text": "You told the engineer to keep going."
-       },
-       {
         "op": "next",
         "event": "t_pass"
        }
@@ -2605,10 +2560,6 @@
         ]
        },
        {
-        "op": "flag",
-        "flag": "t_over"
-       },
-       {
         "op": "morale",
         "n": 1
        }
@@ -2630,10 +2581,6 @@
       ],
       "fx": [
        {
-        "op": "flag",
-        "flag": "t_over"
-       },
-       {
         "op": "morale",
         "n": 2
        }
@@ -2643,7 +2590,14 @@
      },
      {
       "if": {
-       "minCompanions": 1
+       "minCompanions": 1,
+       "flagMax": {
+        "n": 0,
+        "of": [
+         "t_heavy",
+         "t_strong"
+        ]
+       }
       },
       "actor": "random",
       "text": [
@@ -2651,10 +2605,6 @@
        "@you I can't reach. I can't reach! {actor}!"
       ],
       "fx": [
-       {
-        "op": "flag",
-        "flag": "t_over"
-       },
        {
         "op": "gone",
         "who": "actor",
@@ -2667,6 +2617,25 @@
       ],
       "w": 1,
       "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Push! Don't stop! Push!",
+       "@t_sleeper Are we pushing? I can push.",
+       "@you Look at them. They're all getting off. They're all pushing!",
+       "@t_engineer It's moving! Everybody on! Everybody!"
+      ],
+      "fx": [
+       {
+        "op": "morale",
+        "n": 3
+       }
+      ],
+      "w": 3,
+      "cine": "scene",
+      "if": {
+       "flag": "t_heavy"
+      }
      }
     ]
    },
@@ -2694,11 +2663,6 @@
         "op": "ledger",
         "name": "The people in the last car",
         "line": "Left on the pass."
-       },
-       {
-        "op": "mark",
-        "id": "t_cut",
-        "text": "You unhooked the last car on the pass."
        }
       ],
       "w": 1,

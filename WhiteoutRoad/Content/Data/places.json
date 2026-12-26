@@ -537,6 +537,14 @@
             "@you That's the last of the snow off the roof. We're through it. That's the winter.",
             {
               "if": {
+                "flag": "w_shut"
+              },
+              "text": [
+                "@you There was a mitten by the door, under the snow. It's a very small one. I put it on the shelf."
+              ]
+            },
+            {
+              "if": {
                 "minCompanions": 1
               },
               "text": [
@@ -598,6 +606,22 @@
                     "@you There's somebody coming up the trail. They're waving. I'd better put some water in the soup."
                   ]
                 }
+              ]
+            },
+            {
+              "if": {
+                "flag": "w_sent"
+              },
+              "text": [
+                "@w_father Hello, the house! It's us! We kept the water on our left!"
+              ]
+            },
+            {
+              "if": {
+                "flag": "w_shut"
+              },
+              "text": [
+                "@you There was a mitten by the door, under the snow. It's a very small one. I put it on the shelf."
               ]
             },
             "@you Leave the door open. It's warm enough."
@@ -839,7 +863,22 @@
           "see": "One lit window in a dark city, seen from very high up.",
           "text": [
             "@you I slept in a different house every night this week. I leave a note each time. I say thank you.",
-            "@you If anybody finds one, I'm at the bank. Knock three times."
+            {
+              "if": {
+                "flag": "c_strong"
+              },
+              "text": [
+                "@you If anybody finds one, I'm at the bank. Knock three times."
+              ]
+            },
+            {
+              "if": {
+                "noFlag": "c_strong"
+              },
+              "text": [
+                "@you If anybody finds one, look for the light in the lobby. That's me. Knock three times."
+              ]
+            }
           ]
         },
         {
@@ -852,6 +891,31 @@
             "@c_voice There's another one! Across the street, fourth floor! Somebody's put a light on!",
             "@you Is it ours?",
             "@c_voice No! I've never seen them before!",
+            {
+              "if": {
+                "flag": "c_shut"
+              },
+              "text": [
+                "@you I have. That's the woman from the school. I kept the door shut on her."
+              ]
+            },
+            {
+              "if": {
+                "flag": "c_some"
+              },
+              "text": [
+                "@you I have. That's the woman from the school. Her husband's with her. Look at that. He's standing up."
+              ]
+            },
+            {
+              "if": {
+                "flag": "c_order",
+                "noFlag": "c_some"
+              },
+              "text": [
+                "@you I thought it might be somebody else. Somebody I put out in the snow, over two cans."
+              ]
+            },
             {
               "if": {
                 "minCompanions": 1
@@ -867,6 +931,14 @@
               },
               "text": [
                 "@you Then I'll go over there with some soup."
+              ]
+            },
+            {
+              "if": {
+                "flag": "c_radio"
+              },
+              "text": [
+                "@c_voice I'm putting it on the radio. This is Carrow. If you're cold, follow the lights."
               ]
             }
           ],
