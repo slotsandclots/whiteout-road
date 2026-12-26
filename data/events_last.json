@@ -184,7 +184,7 @@
        "@actor You're tired. It's all right. Close your eyes.",
        "# It is getting light",
        "@you No. No, no. I only shut my eyes for a minute. Where did they go?",
-       "@other The coat's still here. It's folded."
+       "@other|you The coat's still here. It's folded."
       ],
       "fx": [
        {
@@ -218,7 +218,17 @@
    {
     "id": "tie",
     "label": "Put the coat on them, and tie their hands",
-    "hint": "They can't walk away. But if it's the cold, tied hands freeze first.",
+    "hint": [
+     "They can't walk away. But if it's the cold, tied hands freeze first.",
+     {
+      "if": {
+       "actorHurt": true
+      },
+      "text": [
+       "They're hurt already. They may not live through it."
+      ]
+     }
+    ],
     "outcomes": [
      {
       "text": [
@@ -324,8 +334,8 @@
      {
       "text": [
        "@you Where are we? What's this place called?",
-       "@actor It's, um. It's the lake. Is Dad bringing the car?",
-       "@you There's no lake here. Look at me. What's my name?",
+       "@actor It's, um. It's the airport. Is Dad bringing the car?",
+       "@you There's no airport here. Look at me. What's my name?",
        "@actor I'm really tired.",
        "@you It's the cold. You're freezing. Get in here. Blankets, all of them, now!"
       ],
@@ -538,7 +548,28 @@
       "text": [
        "# It is getting light",
        "@you There's a coat on the ground. There's a sweater over there. And that's a glove.",
-       "@other|you It's a straight line. They went toward the sea.",
+       {
+        "if": {
+         "dest": [
+          "port"
+         ]
+        },
+        "text": [
+         "@other|you It's a straight line. They went toward the sea."
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "forest",
+          "city",
+          "train"
+         ]
+        },
+        "text": [
+         "@other|you It's a straight line. It goes off into the trees."
+        ]
+       },
        "@you I heard them get up. I thought they'd come back."
       ],
       "fx": [
@@ -603,11 +634,10 @@
    "dayMin": 4,
    "camp": [
     "car",
-    "car_heater",
     "fire"
    ]
   },
-  "weight": 16,
+  "weight": 20,
   "text": [
    {
     "if": {
@@ -615,9 +645,10 @@
     },
     "text": [
      "@other|random|you We're not going to stay warm until morning. Not out here.",
-     "@you There's a building across the road. It's a school, I think. There's nobody in it.",
+     "@you We passed a school, a mile or so back. There weren't any lights on. Get in, we're going back to it.",
+     "# A mile or so back",
      "@other|random|you I tried the doors. They're locked. And nobody's opening at the houses. I could see them behind the curtain.",
-     "@you We're not the only ones stuck here. There's a station wagon back there with its blinkers on. There's a pickup behind it."
+     "@you We're not the only ones stuck here. There's a station wagon over there with its blinkers on. There's a pickup behind it."
     ]
    },
    {
@@ -625,9 +656,10 @@
      "maxCompanions": 0
     },
     "text": [
-     "@you I'm not going to stay warm until morning. Not out here. There's a school across the road, with nobody in it.",
+     "@you I'm not going to stay warm until morning. Not out here. I passed a school, a mile or so back. There weren't any lights on. I'm going back to it.",
+     "# A mile or so back",
      "@you I tried the doors. They're locked. And nobody's opening at the houses. I could see them behind the curtain.",
-     "@you I'm not the only one stuck here, either. There's a station wagon back there with its blinkers on. There's a pickup behind it."
+     "@you I'm not the only one stuck here, either. There's a station wagon over there with its blinkers on. There's a pickup behind it."
     ]
    }
   ],
@@ -734,7 +766,7 @@
    },
    {
     "id": "heater",
-    "label": "Stay in the car and run the heater",
+    "label": "Stay in the car all night and run the heater",
     "hint": "2 fuel. The others out there are on their own.",
     "requires": {
      "res": {
@@ -788,7 +820,7 @@
    },
    {
     "id": "cold",
-    "label": "Stay in the car, and save the gas",
+    "label": "Stay in the car all night, and save the gas",
     "hint": "Somebody will be sick in the morning, and the wind gets into everybody.",
     "outcomes": [
      {
@@ -799,7 +831,7 @@
         },
         "text": [
          "@you Everybody in one pile. Coats on top. It's only a few hours.",
-         "@other|random|you There's a whole school over there.",
+         "@other|random|you There's a whole school right there.",
          "@you It's not ours.",
          "# It is getting light",
          "@other|random|you The blinkers have stopped."
@@ -1038,13 +1070,13 @@
        "@l_wagon Keep ringing! Don't stop! We're coming!",
        "@l_pickup I've got him on my back. Is there a door or what?",
        "@you It's a window. Give him to me.",
-       "@l_wagon Ruth Ansel. That's Hal. I taught third grade here. I know that bell."
+       "@l_wagon Ruth Mabry. That's Hal. I taught third grade here. I know that bell."
       ],
       "fx": [
        {
         "op": "mark",
         "id": "schoolHelped",
-        "text": "You went back out for the people in the cars by the school."
+        "text": "You rang the school bell until the people in the cars found the window."
        },
        {
         "op": "res",
@@ -1129,7 +1161,7 @@
   "if": {
    "dayMin": 5
   },
-  "weight": 40,
+  "weight": 25,
   "hears": "left",
   "text": [
    {
@@ -1150,40 +1182,6 @@
     ]
    },
    "@l_line Don't shoot! We're just driving together, so nobody gets left.",
-   {
-    "if": {
-     "flagMin": {
-      "n": 1,
-      "of": [
-       "townHelped",
-       "flareHelped",
-       "familyHelped",
-       "womanHelped",
-       "hostHelped",
-       "bagHidden",
-       "paramedicHelped",
-       "cashierHelped",
-       "vetHelped",
-       "diggerHelped",
-       "hunterHelped",
-       "hamHelped",
-       "ringerHelped",
-       "ringHelped",
-       "kidsHelped",
-       "schoolHelped",
-       "flareWronged",
-       "womanWronged",
-       "familyWronged",
-       "hostWronged",
-       "bagRefused",
-       "kidLeft"
-      ]
-     }
-    },
-    "text": [
-     "@l_line Somebody back here says they know you."
-    ]
-   },
    "{arrivals}",
    {
     "if": {
@@ -1193,48 +1191,28 @@
      "@left It's me. They picked me up. I said you'd stop. I wasn't sure.",
      {
       "if": {
-       "leftOdd": true
+       "leftOdd": true,
+       "dest": [
+        "port"
+       ]
+      },
+      "text": [
+       "@l_line That one keeps asking which way the water is."
+      ]
+     },
+     {
+      "if": {
+       "leftOdd": true,
+       "dest": [
+        "forest",
+        "city",
+        "train"
+       ]
       },
       "text": [
        "@l_line That one rode with the window down. All the way here. I kept asking."
       ]
      }
-    ]
-   },
-   {
-    "if": {
-     "flagMax": {
-      "n": 0,
-      "of": [
-       "townHelped",
-       "flareHelped",
-       "familyHelped",
-       "womanHelped",
-       "hostHelped",
-       "bagHidden",
-       "paramedicHelped",
-       "cashierHelped",
-       "vetHelped",
-       "diggerHelped",
-       "hunterHelped",
-       "hamHelped",
-       "ringerHelped",
-       "ringHelped",
-       "kidsHelped",
-       "schoolHelped",
-       "flareWronged",
-       "womanWronged",
-       "familyWronged",
-       "hostWronged",
-       "bagRefused",
-       "kidLeft"
-      ]
-     },
-     "leftBehind": false
-    },
-    "text": [
-     "@you I don't know any of you.",
-     "@l_line No. You went by us, though. We waved."
     ]
    },
    "@l_line We've got kids, and we've got nothing hot. Can we stop with you tonight?"
@@ -1244,7 +1222,7 @@
    {
     "id": "share",
     "label": "Share supper with everybody",
-    "hint": "3 food. They'll give back what they can, and it isn't much.",
+    "hint": "3 food, and a lot of strangers around your car all night.",
     "requires": {
      "res": {
       "food": 3
@@ -1520,13 +1498,146 @@
       ],
       "w": 1,
       "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Sit down. All of you, sit down.",
+       "@l_line I can't remember the last time I ate with people.",
+       {
+        "if": {
+         "leftBehind": true
+        },
+        "text": [
+         "@left Thanks for supper. I'm riding with them now."
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "port"
+         ]
+        },
+        "text": [
+         {
+          "if": {
+           "minCompanions": 1
+          },
+          "text": [
+           "@other|random|you Everybody's stopped talking. Do you hear that?",
+           "@you They all hear it. Take somebody's hand. Take anybody's."
+          ]
+         },
+         {
+          "if": {
+           "maxCompanions": 0
+          },
+          "text": [
+           "@you Everybody's stopped talking. They all hear it. I'm not the only one."
+          ]
+         }
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "forest"
+         ]
+        },
+        "text": [
+         {
+          "if": {
+           "minCompanions": 1
+          },
+          "text": [
+           "@other|random|you Listen.",
+           "@you I don't hear anything.",
+           "@other|random|you That's what I mean. It's never been quiet before."
+          ]
+         },
+         {
+          "if": {
+           "maxCompanions": 0
+          },
+          "text": [
+           "@you Listen to that. There's nothing. It's never been quiet before."
+          ]
+         }
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "city"
+         ]
+        },
+        "text": [
+         "@l_line See that? Way down there. There's a window lit up.",
+         "@you That's Carrow. Somebody's home."
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "train"
+         ]
+        },
+        "text": [
+         "# A train whistle, a long way off",
+         "@l_line It's three in the morning. Who's blowing a train whistle?",
+         "@you Somebody who hasn't left yet."
+        ]
+       },
+       "# It is getting light",
+       {
+        "if": {
+         "minCompanions": 1
+        },
+        "text": [
+         "@other|random|you There's a gas can missing. There's two missing.",
+         "@you Did you see who?",
+         "@other|random|you There were twenty people here."
+        ]
+       },
+       {
+        "if": {
+         "maxCompanions": 0
+        },
+        "text": [
+         "@you There's a gas can missing. There's two missing. There were twenty people here. It could have been anybody."
+        ]
+       }
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "food",
+        "n": -3
+       },
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -2
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 2
+       },
+       {
+        "op": "bond",
+        "who": "all",
+        "n": 1
+       }
+      ],
+      "w": 1,
+      "cine": "scene"
      }
     ]
    },
    {
     "id": "line",
     "label": "Drive with them in the morning",
-    "hint": "1 fuel to keep everybody moving. You'll get there sooner.",
+    "hint": "1 fuel. You'll get there sooner, if everybody can keep up.",
     "requires": {
      "res": {
       "fuel": 2
@@ -1551,6 +1662,14 @@
         },
         "text": [
          "@you Then I'll take the first turn."
+        ]
+       },
+       {
+        "if": {
+         "leftBehind": true
+        },
+        "text": [
+         "@left I'll be in the car behind you."
         ]
        },
        {
@@ -1650,6 +1769,121 @@
         "n": 1
        }
       ],
+      "w": 2,
+      "cine": "scene"
+     },
+     {
+      "text": [
+       "@you Which way are you going?",
+       "@l_line Same as you, for a while. We take turns in front.",
+       {
+        "if": {
+         "leftBehind": true
+        },
+        "text": [
+         "@left I'll be in the car behind you."
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "port"
+         ]
+        },
+        "text": [
+         {
+          "if": {
+           "minCompanions": 1
+          },
+          "text": [
+           "@other|random|you Everybody's stopped talking. Do you hear that?",
+           "@you They all hear it. Take somebody's hand. Take anybody's."
+          ]
+         },
+         {
+          "if": {
+           "maxCompanions": 0
+          },
+          "text": [
+           "@you Everybody's stopped talking. They all hear it. I'm not the only one."
+          ]
+         }
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "forest"
+         ]
+        },
+        "text": [
+         {
+          "if": {
+           "minCompanions": 1
+          },
+          "text": [
+           "@other|random|you Listen.",
+           "@you I don't hear anything.",
+           "@other|random|you That's what I mean. It's never been quiet before."
+          ]
+         },
+         {
+          "if": {
+           "maxCompanions": 0
+          },
+          "text": [
+           "@you Listen to that. There's nothing. It's never been quiet before."
+          ]
+         }
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "city"
+         ]
+        },
+        "text": [
+         "@l_line See that? Way down there. There's a window lit up.",
+         "@you That's Carrow. Somebody's home."
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "train"
+         ]
+        },
+        "text": [
+         "# A train whistle, a long way off",
+         "@l_line It's three in the morning. Who's blowing a train whistle?",
+         "@you Somebody who hasn't left yet."
+        ]
+       },
+       "# It is getting light",
+       "@l_line Two of them won't start. We're not leaving anybody. Can you pull?",
+       "@you Get the chain."
+      ],
+      "fx": [
+       {
+        "op": "res",
+        "res": "fuel",
+        "n": -2
+       },
+       {
+        "op": "tired",
+        "who": "everyone"
+       },
+       {
+        "op": "morale",
+        "n": 1
+       },
+       {
+        "op": "hold",
+        "who": "all",
+        "n": 1
+       }
+      ],
       "w": 1,
       "cine": "scene"
      }
@@ -1658,7 +1892,7 @@
    {
     "id": "medicine",
     "label": "Give them medicine for the smallest one",
-    "hint": "1 medicine. They've got gas.",
+    "hint": "1 medicine. They've got a little gas.",
     "requires": {
      "res": {
       "med": 1
@@ -1669,7 +1903,15 @@
       "text": [
        "@l_line She's been hot since yesterday. She won't drink.",
        "@you Half of one now. Half in the morning. Is she yours?",
-       "@l_line No. I don't know whose she is. She was in my car. Take the gas, please. Take two.",
+       "@l_line No. I don't know whose she is. She was in my car. Here, take this can. Please.",
+       {
+        "if": {
+         "leftBehind": true
+        },
+        "text": [
+         "@left She's got my gloves. I'm staying with her."
+        ]
+       },
        {
         "if": {
          "dest": [
@@ -1756,7 +1998,7 @@
        {
         "op": "res",
         "res": "fuel",
-        "n": 2
+        "n": 1
        },
        {
         "op": "morale",
@@ -1797,82 +2039,6 @@
         "text": [
          "@other|random Move over. Let them in."
         ]
-       },
-       {
-        "if": {
-         "dest": [
-          "port"
-         ]
-        },
-        "text": [
-         {
-          "if": {
-           "minCompanions": 1
-          },
-          "text": [
-           "@other|random|you Everybody's stopped talking. Do you hear that?",
-           "@you They all hear it. Take somebody's hand. Take anybody's."
-          ]
-         },
-         {
-          "if": {
-           "maxCompanions": 0
-          },
-          "text": [
-           "@you Everybody's stopped talking. They all hear it. I'm not the only one."
-          ]
-         }
-        ]
-       },
-       {
-        "if": {
-         "dest": [
-          "forest"
-         ]
-        },
-        "text": [
-         {
-          "if": {
-           "minCompanions": 1
-          },
-          "text": [
-           "@other|random|you Listen.",
-           "@you I don't hear anything.",
-           "@other|random|you That's what I mean. It's never been quiet before."
-          ]
-         },
-         {
-          "if": {
-           "maxCompanions": 0
-          },
-          "text": [
-           "@you Listen to that. There's nothing. It's never been quiet before."
-          ]
-         }
-        ]
-       },
-       {
-        "if": {
-         "dest": [
-          "city"
-         ]
-        },
-        "text": [
-         "@l_line See that? Way down there. There's a window lit up.",
-         "@you That's Carrow. Somebody's home."
-        ]
-       },
-       {
-        "if": {
-         "dest": [
-          "train"
-         ]
-        },
-        "text": [
-         "# A train whistle, a long way off",
-         "@l_line It's three in the morning. Who's blowing a train whistle?",
-         "@you Somebody who hasn't left yet."
-        ]
        }
       ],
       "fx": [
@@ -1903,7 +2069,25 @@
    {
     "id": "dark",
     "label": "Put the light out, and don't answer",
-    "hint": "You keep everything you've got. They already know you're here.",
+    "hint": [
+     "Nobody gets near your car, and nothing goes missing.",
+     {
+      "if": {
+       "minCompanions": 1
+      },
+      "text": [
+       "Your own people won't like it."
+      ]
+     },
+     {
+      "if": {
+       "maxCompanions": 0
+      },
+      "text": [
+       "You'll know they saw you."
+      ]
+     }
+    ],
     "outcomes": [
      {
       "text": [
@@ -1955,11 +2139,6 @@
        {
         "op": "morale",
         "n": -2
-       },
-       {
-        "op": "hold",
-        "who": "all",
-        "n": -1
        },
        {
         "op": "bond",

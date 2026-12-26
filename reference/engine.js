@@ -417,7 +417,7 @@ class Game {
     if (whole && whole[1] === 'recalls') return this.say((ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).recalls) || this.D.config.lines.recalls, ctx); // what they say about the first night
     if (whole && whole[1] === 'home') return this.say(((ctx.actor && ctx.actor !== 'player' && this.comp(ctx.actor).matters) || this.D.config.hold.matters).tell, ctx); // what they would come back for
     if (whole && whole[1] === 'answers') return [...this.helped().flatMap(h => this.say(h.says, ctx)), ...this.comps().map(id => `@${id} ${this.P(id).name}.`)]; // whoever you helped, then everybody in the car, say their own names
-    if (whole && whole[1] === 'arrivals') return this.arrivals().flatMap(t => this.say(t, ctx)); // who has come up the road: some you helped, some you did not
+    if (whole && whole[1] === 'arrivals') return this.say(this.arrivals(), ctx); // who has come up the road: some you helped, some you did not
     if (whole && whole[1] === 'roll') return this.S.ledger.map(l => (this.D.companions.some(c => c.name === l.name) ? l.name : (this.D.ending.helpers.find(h => h.ledger === l.name || h.lost === l.name) || {}).person)).filter(Boolean).map(n => `# ${n}.`); // everybody in the ledger who has a name, as silent text
     if (whole && whole[1] === 'letter') { const l = this.D.names1911.pages.find(q => q.event === this.S.seen[this.S.seen.length - 1]); return [...l.letter, l.names.join('. ') + '.'].map(t => '# ' + t); } // the page this event is about
     if (whole) { const d = this.dawnLines(whole[1], ctx); if (d) return d; }
@@ -885,7 +885,10 @@ class Game {
   helped() { return this.D.ending.helpers.filter(h => this.S.flags[h.flag]); }
   arrivals() {
     const L = this.D.ending.lights; const some = (list, n) => list.slice(0, n).map((h, i) => list[(this.seed + i) % list.length]); // a few of them, others in another run
-    return [...some(this.helped(), L.helped).map(h => h.brings), ...some(L.people.filter(p => this.S.flags[p.flag]), L.wronged).map(p => p.says)];
+    const later = (this.S.dest || 'port') === 'port' ? this.event('x_narrows').answers.map(a => a.mark) : []; // they are waiting at the last bridge: not here as well
+    const here = list => list.filter(p => this.S.flags[p.flag] && !later.includes(p.flag) && this.test(p.if, {}));
+    const come = [...some(here(this.D.ending.helpers), L.helped).map(h => h.brings), ...some(here(L.people), L.wronged).map(p => p.says)];
+    return come.length ? [L.known, ...come] : L.nobody;
   }
   outs() { return this.D.companions.filter(c => this.S.doubted.includes(c.id) || this.P(c.id).flags.putOut).length; }
   // whoever you took aside at some point, kept, and who trusts you, the closest first

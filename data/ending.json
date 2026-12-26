@@ -1037,7 +1037,7 @@
         "@paramedic Rosa Klein. And my partner. He's on his feet."
       ],
       "brings": [
-        "@paramedic It's Rosa. My partner's driving. You talked me through that, remember?"
+        "@paramedic It's Rosa, from the ambulance. My partner's driving. He shouldn't be, but he's driving."
       ]
     },
     {
@@ -1048,7 +1048,7 @@
         "@cashier Um. Kevin Doyle. I closed the store."
       ],
       "brings": [
-        "@cashier Hi. Um. I locked up the store, like you said. I brought gum."
+        "@cashier Hi. Um. You said I could go home. I got most of the way. I brought gum."
       ]
     },
     {
@@ -1081,7 +1081,7 @@
         "@hunter Roy Tibbets. Somebody hold me up."
       ],
       "brings": [
-        "@hunter Your medicine worked. I'm walking. Look at that, I'm walking."
+        "@hunter Don't get up. I can't, so why should you? The leg's mending."
       ]
     },
     {
@@ -1715,11 +1715,25 @@
   "lights": {
     "helped": 2,
     "wronged": 1,
+    "known": [
+      "@l_line Somebody back here says they know you."
+    ],
+    "nobody": [
+      {
+        "if": {
+          "leftBehind": false
+        },
+        "text": [
+          "@you I don't know any of you.",
+          "@l_line No. You went by us, though. We waved."
+        ]
+      }
+    ],
     "people": [
       {
         "flag": "flareWronged",
         "says": [
-          "@flare You're the ones who didn't slow down. I had a flare. I was standing in the road."
+          "@flare I know that car. I was standing in the road with a flare, and you drove away."
         ]
       },
       {
@@ -1737,19 +1751,33 @@
       {
         "flag": "hostWronged",
         "says": [
-          "@hatchet That was my cabin. I want you to look at me while you eat."
+          "@hatchet I know you. You robbed me. I'm still going to ask nicely."
         ]
       },
       {
         "flag": "bagRefused",
+        "if": {
+          "noFlag": "toldThem"
+        },
         "says": [
-          "@redbag You wouldn't hide me. I found somebody who would."
+          "@redbag You wouldn't hide me. That's all right. Somebody else did."
         ]
       },
       {
         "flag": "kidLeft",
+        "if": {
+          "flagMax": {
+            "n": 0,
+            "of": [
+              "dinerMet",
+              "dinerLost",
+              "dinerAsked",
+              "dinerBill"
+            ]
+          }
+        },
         "says": [
-          "@kid You drove right past me."
+          "@kid I waited. You didn't come back."
         ]
       }
     ]

@@ -764,15 +764,20 @@ TArray<FString> UWRGame::SayOne(const FString& Text, const FWRCtx& Ctx) const
 		if (Key == TEXT("arrivals")) // who has come up the road: some you helped, some you did not
 		{
 			const FWRJ& L = D->Ending[TEXT("lights")];
-			const auto Some = [&](const TArray<const FWRJ*>& List, int32 N, const TCHAR* What) // a few of them, others in another run
+			TArray<FString> Later; // they are waiting at the last bridge: not here as well
+			if (Dest.IsEmpty() || Dest == TEXT("port")) { for (const FWRJ& A : (*Event(TEXT("x_narrows")))[TEXT("answers")].Arr) { Later.Add(A[TEXT("mark")].S()); } }
+			const auto Some = [&](const FWRJ& From, int32 N, const TCHAR* What) // a few of them, others in another run
 			{
-				for (int32 i = 0; i < FMath::Min(N, List.Num()); ++i) { Out.Append(Say((*List[static_cast<int32>((static_cast<int64>(Seed) + i) % List.Num())])[What], Ctx)); }
+				TArray<const FWRJ*> Here;
+				for (const FWRJ& W : From.Arr) { if (Flags.Contains(W[TEXT("flag")].S()) && !Later.Contains(W[TEXT("flag")].S()) && Test(W[TEXT("if")], FWRCtx())) { Here.Add(&W); } }
+				for (int32 i = 0; i < FMath::Min(N, Here.Num()); ++i) { Out.Append(Say((*Here[static_cast<int32>((static_cast<int64>(Seed) + i) % Here.Num())])[What], Ctx)); }
 			};
-			Some(Helped(), L[TEXT("helped")].I(), TEXT("brings"));
-			TArray<const FWRJ*> Wronged;
-			for (const FWRJ& W : L[TEXT("people")].Arr) { if (Flags.Contains(W[TEXT("flag")].S())) { Wronged.Add(&W); } }
-			Some(Wronged, L[TEXT("wronged")].I(), TEXT("says"));
-			return Out;
+			Some(D->Ending[TEXT("helpers")], L[TEXT("helped")].I(), TEXT("brings"));
+			Some(L[TEXT("people")], L[TEXT("wronged")].I(), TEXT("says"));
+			if (!Out.Num()) { return Say(L[TEXT("nobody")], Ctx); }
+			TArray<FString> All = Say(L[TEXT("known")], Ctx);
+			All.Append(Out);
+			return All;
 		}
 		if (Key == TEXT("roll")) // everybody in the ledger who has a name, as silent text
 		{
