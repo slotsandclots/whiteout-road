@@ -38,7 +38,7 @@ def build():
     # sides and back
     escape(A, m, s, 700, [H0 + HF * i + 60 for i in range(N)], top=H); C.on(m); m.box((952, -9, 0), (1048, -4, 208), 'Rust', (.2, .22, .22), .6, 1); m.box((930, 0, 214), (1070, 60, 222), 'Cast', STONE, 1, 1); m.at()
     for f, q in ((C, 330), (C, 1670), (B, 850)): f.on(m); m.tube([(q, 8, 0), (q, 8, H)], 6, 'Rust', (.26, .24, .22), 7)
-    m.at(); cornice(m, s, W0, W1, H - 20, STONE, out=64, tall=96); roof(m, s, -T, X, W0, W1, H, 76, 'Bricks', (.92, .74, .64), STONE, 3); tank(m, s, 520, 480, H); s.at()
+    m.at(); cornice(m, s, W0, W1, H - 20, STONE, out=64, tall=96); roof(m, s, -T, X, W0, W1, H, 85, 'Bricks', (.92, .74, .64), STONE, 3); tank(m, s, 520, 480, H); s.at()
     drifts(s, (-T, W0, X, W1), 60, 190, 17, clear=[(-T - 80, 0, 230)], lee=(0, 1), floor=-6, step=26); [place('Apartments_' + k) for k in ('Shell', 'Snow', 'Dark', 'Lit')]; place('Apartments_Rooms', id='lit_rooms')
 def EXTRA():
     if 'lit' not in sys.argv: PLACED[:] = [p for p in PLACED if p['model'] != 'Apartments_Rooms']

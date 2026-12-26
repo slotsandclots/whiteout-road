@@ -5,9 +5,13 @@ NAME = 'ranger_cabin'
 GLOWS = {'WarmPane': ((1.0, .33, .07), .42), 'BulbWarm': ((1.0, .66, .32), 14.0)}
 W0, W1, L, H = -300 - T, 300 + T, 640 + 2 * T, 262; OUT = (-T - 180, W0, L - T, W1); PITCH = .62; G0 = -34; TRIM, WOOD, OLD = (.12, .19, .13), (.50, .42, .34), (.42, .38, .33)
 def billet(m, k, r, n=6, ends=(-1,)):
-    """One piece of split wood along the local z, its cut face pale."""
-    c = tone((1, .93, .82), r, .2); m.lathe([[k, -19], [k * .96, 19]], 'Bark', c, n, cap=False)
-    for e in ends: m.add([(k * .985 * math.cos(2 * math.pi * i / n), k * .985 * math.sin(2 * math.pi * i / n), e * 19) for i in range(n)], [list(range(n))], 'Pine', tone((.86, .68, .46), r, .16))
+    """One piece of split wood along the local z, its cut face pale: whole, halved or quartered, no two alike."""
+    kind = r.random(); c = tone((1, .93, .82), r, .25); w = r.uniform(.8, 1.12) * k; o = (r.uniform(-1.6, 1.6), r.uniform(-1.6, 1.6))
+    if kind < .35: P = [(w * r.uniform(.9, 1.05) * math.cos(2 * math.pi * i / 6), w * r.uniform(.9, 1.05) * math.sin(2 * math.pi * i / 6)) for i in range(6)]
+    elif kind < .65: P = [(1.2 * w * math.cos(a), 1.2 * w * math.sin(a) - w * .45) for a in (0, .8, 1.57, 2.34, 3.14)]
+    else: P = [(-.75 * w, -.75 * w), (w * .95, -.7 * w), (w * .62, w * .35), (-.6 * w, w * .95)]
+    P = [(x + o[0], y + o[1]) for x, y in P]; n = len(P); l = 19 + r.uniform(-2.5, 1.5); m.add([(*p, z) for z in (-l, l) for p in P], [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)], 'Bark', c)
+    for e in ends: m.add([(*p, e * l) for p in P], [list(range(n))], 'Pine', tone((.80, .62, .42), r, .28))
 def split(m, x0, y, x1, z0, rows, seed, yaw=0):
     """Split logs in a stack, their ends to -y before turning."""
     r = random.Random(seed); n = int((x1 - x0) / 15)
@@ -47,7 +51,7 @@ def build():
         for i, h in enumerate(F.holes):
             if h[2]: window(F, m, h, s, (2, 2), TRIM, casing=11, seed=i + int(F.yaw)); behind(F, dk, lt, h, curtain=(.30, .20, .12), drawn=.17 + .05 * i)
     d = front.holes[0]; doorframe(front, m, d, TRIM, casing=12); behind(front, dk, lt, d, curtain=None); q = door('RangerCabin_Door', 90, 204, (.70, .54, .36), mat='Wood', panels=1); [q.box((4, 1.5, z), (82, 4.2, z + 10), 'Rust', IRON, .6) for z in (32, 164)]; shut(front, 'RangerCabin_Door', d, id='front_door')
-    front.on(m); m.box((u(-72), 9, 222), (u(72), 12, 258), 'Pine', (.52, .42, .30), 1.2, 1, along=0)      # the small board for a name
+    front.on(m); m.box((u(-72), 14, 222), (u(72), 18, 258), 'Pine', (.52, .42, .30), 1.2, 1, along=0)      # the small board for a name
     # porch
     px, ph = -T - 170, 238
     for i in range(12): m.at(); m.box((px + i * 14.2, W0 + 4, -7), (px + 13.7 + i * 14.2, W1 - 4, -2), 'Pine', tone((.50, .43, .36), r, .13), .6, 1, along=1)

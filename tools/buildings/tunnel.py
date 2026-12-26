@@ -11,7 +11,7 @@ def build():
     # the face: courses of rough blocks, cut off along the ring of the arch
     z, row = -40, 0
     while z < TOP - 90:
-        h = min(r.choice((44, 50, 56)), TOP - 90 - z); zz = min(z + h, TOP - 90); need = max(math.sqrt(max(0, (HW + ring - 8) ** 2 - (q - SP) ** 2)) if q > SP else HW + ring - 8 for q in (z, zz)) if min(z, zz) < SP + HW + ring - 8 else 0
+        h = min(r.choice((44, 50, 56)), TOP - 90 - z); zz = min(z + h, TOP - 90); need = max(math.sqrt(max(0, (HW + ring - 24) ** 2 - (q - SP) ** 2)) if q > SP else HW + ring - 24 for q in (z, zz)) if min(z, zz) < SP + HW + ring - 24 else 0
         for k in (-1, 1):
             y = need if need else 0; end = FW - 96
             while y < end - 4:
@@ -44,7 +44,7 @@ def build():
     icicles(s, (-40, -FW + 120, TOP - 66), (-40, FW - 120, TOP - 66), 9, longest=60, gap=.45)
     q = random.Random(2)
     for y, z, l in ((-HW - 130, 640, 260), (HW + 120, 560, 330), (-HW - 95, 330, 230), (HW + 60, 830, 170)):      # water that came out of the joints and froze on the way down
-        for i in range(9): o, k = (i - 4) * 9 + q.uniform(-3, 3), q.uniform(.35, 1) * (1 - abs(i - 4) / 7); s.tube([(6, y + o * .5, z + 3), (-5, y + o * .8, z - l * k * .15), (-8, y + o, z - l * k * .5), (-7, y + o * 1.05, z - l * k * .8), (-4, y + o * 1.05, z - l * k)], [5, 8, 7, 4.5, .4], 'Ice', (1, 1, 1), 7)
+        for i in range(9): o, k = (i - 4) * 9 + q.uniform(-3, 3), q.uniform(.35, 1) * (1 - abs(i - 4) / 7); s.tube([(3, y + o, z + 3), (-4, y + o, z - l * k * .15), (-8, y + o, z - l * k * .5), (-7, y + o, z - l * k * .8), (-4, y + o, z - l * k)], [4, 7, 6, 4, .4], 'Ice', (1, 1, 1), 7)
     [place(q) for q in ('Tunnel_Shell', 'Tunnel_Snow', 'Tunnel_Tube')]
 def EXTRA():
     g = Model('Stand_In'); [g.box((-2300, k * 75 - 3.5, 40), (DEEP + 300, k * 75 + 3.5, 55), 'Steel', (.4, .36, .33), 0) for k in (-1, 1)]; [g.box((x, -130, 26), (x + 24, 130, 40), 'Pine', (.24, .2, .16), 0) for x in range(-2300, DEEP, 62)]

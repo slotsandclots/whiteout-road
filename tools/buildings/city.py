@@ -77,10 +77,10 @@ def cornice(m, s, y0, y1, z, stone, out=46, mat='Cast', brackets=70, x=-T, tall=
     s.at((x, 0, z + tall), (0, 0, 90)); low(s, y0 - 6, y1 + 6, -6, out - 2, 0, 15, z); s.at()
 def roof(m, s, x0, x1, y0, y1, H, up, mat, tint, cap, seed=1):
     """A flat roof with a parapet, low snow, a stair house, vents."""
-    flatroof(m, x0 + .6, x1 - .6, y0 + .6, y1 - .6, H, up=up, th=24, mat=mat, tint=tint, cap=cap, capmat='Cast'); s.at(); r = random.Random(seed); n = 16
-    snowsheet(s, lambda u, v: (x0 + 24 + (x1 - x0 - 48) * u, y0 + 24 + (y1 - y0 - 48) * v, H + 14 + 12 * n3(u * 6, v * 6, seed) + 26 * max(0, abs(v - .5) * 2 - .86) * 6), n, n)
-    for k in (x0 + 12, x1 - 12): s.at((k, 0, H + up + 5), (0, 0, 90)); low(s, y0, y1, -14, 14, 0, 15, k + seed)
-    for k in (y0 + 12, y1 - 12): s.at((0, k, H + up + 5)); low(s, x0, x1, -14, 14, 0, 14, k + seed)
+    flatroof(m, x0 + .6, x1 - .6, y0 + .6, y1 - .6, H, up=up, th=30, mat=mat, tint=tint, cap=cap, capmat='Cast'); s.at(); r = random.Random(seed); n = 16
+    snowsheet(s, lambda u, v: (x0 + 30 + (x1 - x0 - 60) * u, y0 + 30 + (y1 - y0 - 60) * v, H + 14 + 12 * n3(u * 6, v * 6, seed) + 26 * max(0, abs(v - .5) * 2 - .86) * 6), n, n)
+    for k in (x0 + 15, x1 - 15): s.at((k, 0, H + up + 5), (0, 0, 90)); low(s, y0, y1, -14, 14, 0, 15, k + seed)
+    for k in (y0 + 15, y1 - 15): s.at((0, k, H + up + 5)); low(s, x0, x1, -14, 14, 0, 14, k + seed)
     s.at(); a, b = x0 + (x1 - x0) * .62, y0 + (y1 - y0) * r.uniform(.25, .5); m.box((a, b, H), (a + 260, b + 300, H + 240), mat, tuple(.8 * c for c in tint), 0); m.box((a - 8, b - 8, H + 240), (a + 268, b + 308, H + 250), 'Cast', cap, 0); m.box((a - 3, b + 60, H + 10), (a, b + 150, H + 205), 'Rust', (.2, .2, .2), 0); s.at((a, 0, H + 250), (0, 0, 90)); low(s, b - 6, b + 306, -266, 6, 0, 24, seed); s.at()
     for i in range(4): p, q = r.uniform(x0 + 80, x1 - 340), r.uniform(y0 + 80, y1 - 120); m.tube([(p, q, H), (p, q, H + r.uniform(60, 130))], 9, 'Rust', ZINC, 8)
 def tank(m, s, x, y, z, R=150, h=300, leg=260):
