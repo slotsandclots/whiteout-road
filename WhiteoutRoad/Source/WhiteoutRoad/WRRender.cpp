@@ -284,15 +284,6 @@ float AWRDirector::Pic(const TCHAR* Key, float Default) const
 /** Everything of the new picture that is set once and stays, whenever a slider moves. After ApplyTuning has set the old values. */
 void AWRDirector::ApplyPicture()
 {
-	// The game had no limit and drew 300 watts on the start screen. A limit given as a command to the engine beats this one
-	const float Most = FMath::Max(0.f, Tune(TEXT("pic.fps"), 60.f));
-	if (Most != FrameCap)
-	{
-		if (FrameCap < 0.f) { FrameCapWas = RnGetVar(TEXT("t.MaxFPS"), 0.f); }
-		FrameCap = Most;
-		RnSetVar(TEXT("t.MaxFPS"), FrameCapWas > 0.f ? (Most > 0.f ? FMath::Min(Most, FrameCapWas) : FrameCapWas) : Most);
-	}
-
 	const bool bOn = Pic(TEXT("pic.on"), 0.f) > 0.5f;
 	if (!bOn && !bPicture) { return; } // never been on: nothing to take back
 	const bool bSwitched = bOn != bPicture;

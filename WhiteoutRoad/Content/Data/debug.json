@@ -333,12 +333,6 @@
       {"label": "Blur of what moves", "path": "pic.blur", "min": 0, "max": 1, "step": 0.05, "default": 0.3},
       {"label": "Fires and lamps keep their color", "path": "pic.tone", "min": 0, "max": 1, "step": 1, "default": 1, "switch": true}
      ]
-    },
-    {
-     "name": "Speed",
-     "knobs": [
-      {"label": "Frames a second at most", "path": "pic.fps", "min": 0, "max": 144, "step": 1, "default": 60, "hint": "Counts with the old picture too. 0 is no limit: the graphics card then runs as hot as it can."}
-     ]
     }
    ]
   },

@@ -1,6 +1,6 @@
 # Rendering
 
-Code: `WRRender.cpp`. Everything belongs to the **new picture**, one switch on the page Picture of the debug menu (F8). **It is off**, because no part of it has been in Unreal yet. While it is off, nothing is loaded, made or changed, with one exception: the game is now limited to 60 frames a second (it had no limit and drew 311 W on the start screen).
+Code: `WRRender.cpp`. Everything belongs to the **new picture**, one switch on the page Picture of the debug menu (F8). **It is off**, because no part of it has been in Unreal yet. While it is off, nothing is loaded, made or changed. The limit of frames a second is not part of it: that belongs to the graphics settings of the game.
 
 ## What Noble asked for
 
