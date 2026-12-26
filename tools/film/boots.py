@@ -2,7 +2,13 @@
 python3 boots.py out-folder    writes the FBX for Unreal and a picture"""
 import sys, math, os
 import numpy as np
-from feet import blob, melt
+
+
+def blob(P, a, b, ra, rb):
+    a, b = np.array(a), np.array(b); d = b - a; t = np.clip((P - a) @ d / (d @ d), 0, 1); return np.linalg.norm(P - a - t[..., None] * d, axis=-1) - (ra + (rb - ra) * t)
+
+
+def melt(d, k): d = np.stack(d); return -k * np.log(np.exp(-d / k).sum(0))
 
 
 def boot(h=.003, slack=0.):

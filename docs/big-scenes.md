@@ -55,8 +55,13 @@ The walk of the called, and the walk in the films, are those of recorded people 
 
 F8, "How people move in the acted scenes", turns both down to nothing.
 
+## Coats and hands
+Below the belt our coats are bound to the thighs, so a long step lifts the hem like a board and the other leg can come through. In the films that is solved: `tools/film/cloth.py` hangs the skirt of the coat on a net of cloth that the hips hold and the legs push aside. In Unreal it is not: other bone weights were tried and measured, the hem hangs right with them, but twice as many points of the lining end up inside a leg. It needs real cloth (Chaos Cloth) or bones for the skirt, both on the PC.
+
+Hands are kept out of the coat in both: `ClearArms` (`WRPoseAnim.cpp`) moves the whole arm out from the shoulder when a hand would be inside. F8, "Hands beside the coat".
+
 ## Bare feet and boots
-Our own models, made by `tools/film/feet.py` and `tools/film/boots.py`, brought into Unreal with `tools/film/import_feet.py`. Until that is done the walker keeps the boots on and the pair in the snow is made of simple shapes.
+Made by `tools/film/feet.py` (the shape in `foot.json` is from the MakeHuman base mesh, which its makers gave away under CC0) and `tools/film/boots.py`, brought into Unreal with `tools/film/import_feet.py`. Until that is done the walker keeps the boots on and the pair in the snow is made of simple shapes.
 
 ## Trying them
 - In the game: F8, "Go to", "Somebody walks off". `n_left` and `x_found` are in the list of events.

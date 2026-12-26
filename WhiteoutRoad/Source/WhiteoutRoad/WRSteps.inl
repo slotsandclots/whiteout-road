@@ -31,11 +31,12 @@ namespace
 	FVector2D MoAhead(float Yaw) { const float A = FMath::DegreesToRadians(Yaw); return FVector2D(FMath::Cos(A), FMath::Sin(A)); }
 	FVector2D MoLeft(float Yaw) { const FVector2D A = MoAhead(Yaw); return FVector2D(A.Y, -A.X); }
 	/** Where a foot stands, for somebody who stands or walks there. The feet are closer together in a walk. */
-	FVector2D MoFootAt(const FVector2D& Pos, float Yaw, int32 Foot, float Walks) { const double Side = FMath::Lerp(11.5f, 5.5f, Walks) * (Foot == 0 ? 1.f : -1.f), Before = (Foot == 0 ? 1.5f : -2.5f) * (1.f - Walks); return Pos + MoLeft(Yaw) * Side + MoAhead(Yaw) * Before; }
-	float MoToesOut(int32 Foot) { return Foot == 0 ? -7.f : 7.f; }
+	FVector2D MoFootAt(const FVector2D& Pos, float Yaw, int32 Foot, float Walks) { const double Side = FMath::Lerp(11.5f, 6.4f, Walks) * (Foot == 0 ? 1.f : -1.f), Before = (Foot == 0 ? 1.5f : -2.5f) * (1.f - Walks); return Pos + MoLeft(Yaw) * Side + MoAhead(Yaw) * Before; }
+	/** On top of the 6 to 8 degrees that our skeletons have at rest. */
+	float MoToesOut(int32 Foot) { return Foot == 0 ? -1.f : 1.f; }
 
 	/** The heel comes up as the body goes on ahead of a foot (degrees). Back: how far behind the body the foot is. */
-	float MoHeelUp(float Back) { return 38.f * FMath::Pow(FMath::Clamp((Back - 9.f) / 27.f, 0.f, 1.f), 1.4f); }
+	float MoHeelUp(float Back) { return 46.f * FMath::Pow(FMath::Clamp((Back - 9.f) / 27.f, 0.f, 1.f), 1.5f); }
 
 	/** An even mean over some samples to both sides, from A up to B. */
 	void MoEven(TArray<float>& V, int32 A, int32 B, int32 Far)
@@ -159,9 +160,10 @@ namespace
 			At = Q.From + (Q.To - Q.From) * (double)E;
 			Yaw = FMath::Lerp(Q.YawFrom, Q.YawTo, E);
 			InAir = FMath::Sin(U * PI);
-			High = (4.5f + 5.f * Q.Big) * InAir;
-			Heel = Q.Up * FMath::Square(1.f - U) - 13.f * Q.Big * U * U;
+			// it peels off, heel first and still pointing down, swings through low and nearly level, and comes in with the toes up
+			High = (2.6f + 2.6f * Q.Big) * FMath::Pow(FMath::Max(0.f, FMath::Sin(PI * FMath::Pow(U, 0.75f))), 1.2f);
+			Heel = Q.Up * (1.f - FMath::SmoothStep(0.f, 0.6f, U)) - 17.f * Q.Big * FMath::SmoothStep(0.5f, 0.92f, U);
 		}
-		else { Heel = MoHeelUp((float)((Body - Q.To) | MoAhead(Q.YawTo))) - 13.f * Q.Big * FMath::Clamp(1.f - (T - Q.T1) / 0.1f, 0.f, 1.f); } // the heel first, then the rest of the sole
+		else { Heel = MoHeelUp((float)((Body - Q.To) | MoAhead(Q.YawTo))) - 17.f * Q.Big * (1.f - FMath::SmoothStep(0.f, 0.13f, T - Q.T1)); } // the heel first, then the rest of the sole
 	}
 }

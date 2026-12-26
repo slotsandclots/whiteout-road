@@ -115,16 +115,42 @@ class Body:
         turn('pelvis', rz(tp)); turn('spine_01', rz(tc * .3 - tp)); turn('spine_01', rx(-on)); turn('spine_01', ry(-into)); turn('spine_03', rz(tc * .7)); turn('neck_01', rz((th - tc) * .4)); turn('head', rz((th - tc) * .6)); turn('neck_01', ry(into * .6))
         G, P = s.solve(R, hips); twist = {n: (p, G[I[p]].T @ G[I[n]]) for e in ('_l', '_r') for p in ('thigh' + e, 'calf' + e) for n in s.names if n.startswith(p[:-2] + '_') and n.endswith(e)}; shift = np.array(c['sw'], float) * K * W; down = 0; legs = []
         for f, e in enumerate(('_l', '_r')):
-            u, l, h, t = (I[n + e] for n in ('thigh', 'calf', 'foot', 'ball')); d0, e0 = ref[l] - ref[u], ref[h] - ref[l]; yaw, heel = c['fy'][f], c['fh'][f]; ball = ref[t] - ref[h]
-            pivot = np.array((0, ball[1], ball[2])) if heel > 0 else np.array((0, -5 * K, -ref[h][2])); place = np.array((c['ft'][f][0], c['ft'][f][1], ref[h][2] + c['ft'][f][2]))
-            end = P[h] + (place + rz(yaw) @ (pivot - rx(-heel) @ pivot) - P[h]) * W; a = P[u] + shift; far = (np.linalg.norm(d0) + np.linalg.norm(e0)) * .992
-            down = max(down, a[2] - end[2] - math.sqrt(max(100, far * far - ((end - a)[:2] ** 2).sum()))); legs.append((u, l, h, t, e, d0, e0, end, yaw, heel))
+            u, l, h, t = (I[n + e] for n in ('thigh', 'calf', 'foot', 'ball')); d0, e0 = ref[l] - ref[u], ref[h] - ref[l]; yaw, heel = c['fy'][f], c['fh'][f]; ball = ref[t] - ref[h]; side = unit(np.array((ball[1], -ball[0], 0)))
+            pivot = ball if heel > 0 else unit(np.array((-ball[0], -ball[1], 0))) * 5 * K - np.array((0, 0, ref[h][2])); place = np.array((c['ft'][f][0], c['ft'][f][1], ref[h][2] + c['ft'][f][2]))
+            end = P[h] + (place + rz(yaw) @ (pivot - rot(side, -heel) @ pivot) - P[h]) * W; a = P[u] + shift; far = (np.linalg.norm(d0) + np.linalg.norm(e0)) * .992
+            down = max(down, a[2] - end[2] - math.sqrt(max(100, far * far - ((end - a)[:2] ** 2).sum()))); legs.append((u, l, h, t, e, d0, e0, end, yaw, heel, side))
         hips = hips + shift - np.array((0, 0, min(down, 14 * K))); h0 = np.array((-1., 0, 0))
-        for f, (u, l, h, t, e, d0, e0, end, yaw, heel) in enumerate(legs):
+        for f, (u, l, h, t, e, d0, e0, end, yaw, heel, side) in enumerate(legs):
             a = P[u] + shift - np.array((0, 0, min(down, 14 * K))); pole = (a + end) / 2 + rz(.6 * yaw) @ np.array((3. if f == 0 else -3., 60, 0)) * K
             mid, tip, hinge = solve(a, np.linalg.norm(d0), np.linalg.norm(e0), end, pole, 0); R['thigh' + e] = pair(d0, h0, mid - a, hinge); R['calf' + e] = pair(e0, h0, tip - mid, hinge)
-            R['foot' + e] = blend(R['foot' + e], rz(yaw) @ rx(-heel), W); R['ball' + e] = blend(R['ball' + e], rz(yaw) @ rx(-min(0, heel)), W)
+            R['foot' + e] = blend(R['foot' + e], rz(yaw) @ rot(side, -heel), W); R['ball' + e] = blend(R['ball' + e], rz(yaw) @ rot(side, -(heel * .6 * min(1, max(0, c['ft'][f][2] / 4)) if heel > 0 else heel)), W)
         for n, (p, own) in twist.items(): R[n] = R[p] @ own      # what hangs on a leg goes with it
+        return R, hips
+
+    COAT = (29., 25., 10.)          # half as wide and half as deep as the skirt of a winter coat, with 4.5 cm for the hand; how far a hand is moved at most, cm
+    def arms(s, R, hips, W=1.):
+        """FWRMoveProxy::ClearArms: hands hang beside the coat, not in it. The whole arm goes out from the shoulder"""
+        ease = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (x - a) / (b - a)))); I = s.i; tall = s.ref[I['pelvis']][2]; K = tall / 95.9; a, b, most = (v * K for v in s.COAT); G, P = s.solve(R, hips); W *= ease(.75, .9, P[I['pelvis']][2] / tall)
+        if W <= .01: return R, hips
+        R = {n: G[k] for k, n in enumerate(s.names)}; pel = P[I['pelvis']]
+        for e in ('_l', '_r'):
+            arm = {I['upperarm' + e]}
+            for j in s.order: arm.update({j} if s.par[j] in arm else ())
+            old = {j: R[s.names[j]] for j in arm}; was = P[I['hand' + e]]; top = P[I['upperarm' + e]]; T = np.eye(3); deep = 1.
+            for n in range(3):
+                h = top + T @ (was - top); along = T @ old[I['hand' + e]] @ unit(s.ref[I['hand' + e]] - s.ref[I['lowerarm' + e]]); worst, way = 0, None
+                for far in (-6, 4, 13):
+                    q = R['pelvis'].T @ (h + along * far * K - pel); low = min(1, max(0, (18 - q[2] / K) / 14)); r = math.hypot(q[0] / a, q[1] / b)
+                    if n == 0: deep = min(deep, 1 + (r - 1) * low)
+                    if r < 1e-3 or r >= 1.03: continue
+                    d = (1.03 - r) * math.hypot(q[0], q[1]) / r * low
+                    if d > worst: worst, way = d, R['pelvis'] @ unit(np.array((q[0] / a ** 2, q[1] / b ** 2, 0)))
+                if worst < .05: break
+                T = rot(unit(np.cross(h - top, way)), math.degrees(worst / max(10, np.linalg.norm(h - top)))) @ T
+            moved = np.linalg.norm(T @ (was - top) - (was - top))
+            if moved < .05: continue
+            T = blend(np.eye(3), T, W * ease(.35, .65, deep) * min(1, most / moved))
+            for j in arm: R[s.names[j]] = T @ old[j]
         return R, hips
 
     def matrices(s, R, hips):

@@ -1,55 +1,30 @@
 """Our own bare feet, for people who walk off without their boots: SM_BareFoot_L and SM_BareFoot_R.
-Everything is measured from the ankle bone, x out of the body, y to the toes, z up, in metres. A foot is a set of soft blobs melted together, then meshed.
+Everything is measured from the ankle bone, x out of the body, y to the toes, z up, in metres. The shape (foot.json) is the foot of the MakeHuman base mesh, which its makers gave away under CC0 (free for every use), turned and brought to size.
 python3 feet.py out-folder    writes the two FBX files for Unreal and a picture"""
-import sys, math, os
+import sys, math, os, json
 import numpy as np
 
 ANKLE = .082                    # the ankle bone above the sole
-# a, b: ends of a blob; ra, rb: its radii. x is towards the little toe
-BONES = [
-    ((0, -.012, .16), (0, -.004, .06), .041, .037),            # shin into ankle
-    ((0, -.030, .13), (0, -.044, .035), .022, .027),           # tendon and heel
-    ((0, -.040, -.050), (.002, -.012, -.046), .033, .033),     # heel
-    ((0, .010, .010), (-.010, .075, -.026), .034, .026),       # instep
-    ((.016, .000, -.036), (.026, .085, -.054), .026, .024),    # outer edge
-    ((-.022, .080, -.054), (-.024, .108, -.058), .027, .024),  # ball of the big toe
-    ((.004, .085, -.052), (.026, .096, -.058), .025, .022),    # ball
-    ((-.027, .115, -.062), (-.024, .152, -.067), .0175, .0155)] # big toe
-TOES = [((-.003, .116, -.064), (-.002, .147, -.0715), .0125, .0105), ((.012, .112, -.065), (.014, .138, -.0725), .0118, .0098), ((.026, .105, -.066), (.028, .127, -.0735), .011, .0092), ((.038, .094, -.067), (.040, .112, -.0745), .0105, .0088)]
-MALLEOLI = [((-.026, -.006, .012), .0125), ((.026, -.014, .004), .012)]
+SIZE = .95
+NAILS = [(-.0215, .1670, .0085), (.0005, .1690, .0056), (.0155, .1600, .0054), (.0300, .1480, .0050), (.0420, .1330, .0046)]          # x, y and half the width
 
 
-def blob(P, a, b, ra, rb):
-    a, b = np.array(a), np.array(b); d = b - a; t = np.clip((P - a) @ d / (d @ d), 0, 1); return np.linalg.norm(P - a - t[..., None] * d, axis=-1) - (ra + (rb - ra) * t)
-
-
-def melt(d, k): d = np.stack(d); return -k * np.log(np.exp(-d / k).sum(0))
-
-
-def foot(h=.0028):
+def foot(bpy):
     """points and faces of a left foot; x is out of the body"""
-    from skimage.measure import marching_cubes
-    lo, hi = np.array((-.075, -.095, -.095)), np.array((.075, .185, .175)); ax = [np.arange(lo[i], hi[i], h) for i in range(3)]; G = np.stack(np.meshgrid(*ax, indexing='ij'), -1)
-    main = melt([blob(G, *b) for b in BONES] + [np.linalg.norm(G - np.array(c), axis=-1) - r for c, r in MALLEOLI], .0065); toes = np.stack([blob(G, *b) for b in TOES]).min(0)
-    f = melt([main, toes], .0022)
-    f = np.maximum(f, -(G[..., 2] + ANKLE - .001))                                        # flat where it stands
-    arch = np.linalg.norm((G - np.array((-.050, .030, -.088))) / np.array((.030, .042, .024)), axis=-1) - 1; f = np.maximum(f, -arch * .02)
-    f = np.maximum(f, G[..., 2] - .150)
-    V, F, _, _ = marching_cubes(f, 0, spacing=(h,) * 3); V = V + lo
-    e = np.unique(np.sort(np.concatenate([F[:, (0, 1)], F[:, (1, 2)], F[:, (2, 0)]]), 1), axis=0); n = np.zeros(len(V)); np.add.at(n, e.ravel(), 1)
-    for _ in range(4): S = np.zeros_like(V); np.add.at(S, e[:, 0], V[e[:, 1]]); np.add.at(S, e[:, 1], V[e[:, 0]]); V = V * .5 + S / n[:, None] * .5
-    return V, F[:, ::-1]
+    J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'foot.json'))); V = np.array(J['points']) * 1e-5; V[:, 2] = (V[:, 2] + ANKLE) * SIZE - ANKLE; V[:, :2] *= SIZE
+    me = bpy.data.meshes.new('foot'); me.from_pydata(V.tolist(), [], J['faces']); o = bpy.data.objects.new('foot', me); bpy.context.collection.objects.link(o); d = o.modifiers.new('s', 'SUBSURF'); d.levels = d.render_levels = 1
+    m = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); V = np.array([v.co[:] for v in m.vertices]); F = [tuple(p.vertices) for p in m.polygons]; o.to_mesh_clear(); bpy.data.objects.remove(o); bpy.data.meshes.remove(me); return V, F
 
 
 def bend(V):
     """how much of a point goes with the toes, and how much with the shin"""
-    s = lambda x: x * x * (3 - 2 * x); return s(np.clip((V[:, 1] - .085) / .035, 0, 1)), s(np.clip((V[:, 2] - .015) / .07, 0, 1))
+    s = lambda x: x * x * (3 - 2 * x); return s(np.clip((V[:, 1] - .095) / .035, 0, 1)), s(np.clip((V[:, 2] - .015) / .07, 0, 1))
 
 
 def nail(V):
-    """1 on the five nails"""
+    """1 on the five nails: the upper side of every toe just behind its tip"""
     w = np.zeros(len(V))
-    for a, b, ra, rb in BONES[-1:] + TOES: b = np.array(b); q = (V - b - np.array((0, .003, rb * .92))) / np.array((rb * .72, rb * .85, rb * .5)); w = np.maximum(w, np.clip(3 * (1 - np.linalg.norm(q, axis=1)), 0, 1))
+    for x, y, r in NAILS: z = V[np.hypot(V[:, 0] - x, V[:, 1] - y) < r * .6, 2].max(initial=-.065); q = (V - (x, y, z)) / (r, r * 1.15, .006); w = np.maximum(w, np.clip(4 * (1 - np.linalg.norm(q, axis=1)), 0, 1))
     return w
 
 
@@ -66,8 +41,8 @@ def colour(V, tone):
 
 def build(bpy, name, side, tone):
     """side 1: left (+x in Blender, the toes to -y)"""
-    V, F = foot(); P = np.c_[V[:, 0] * side, -V[:, 1], V[:, 2]]; F = F[:, ::-1] if side > 0 else F
-    me = bpy.data.meshes.new(name); me.from_pydata(P.tolist(), [], F.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(F)); c = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.c_[colour(V, tone), np.ones(len(V))].ravel()); me.materials.append(skin(bpy)); me.update()
+    V, F = foot(bpy); P = np.c_[V[:, 0] * side, -V[:, 1], V[:, 2]]; F = [f[::-1] for f in F] if side > 0 else F
+    me = bpy.data.meshes.new(name); me.from_pydata(P.tolist(), [], F); me.polygons.foreach_set('use_smooth', [True] * len(F)); c = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.c_[colour(V, tone), np.ones(len(V))].ravel()); me.materials.append(skin(bpy)); me.update()
     o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o, V
 
 
