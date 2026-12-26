@@ -29,7 +29,22 @@ Small props work the same way (`cb_radio.py`, `wreck_bits.py`, `checkpoint_props
 - `house_mover` (`s_house`): lorry and trailer. The trailer goes at x -760 cm behind the lorry; the house (`tools/buildings/house_moved.py`) stands on it at z 105 cm.
 - `ferry` (`s_ferry`): z 0 is the water, the deck at 90 cm. The cable is a mesh of its own, 30 m, laid at y 290, z 160 cm. The hut with the drum is `tools/buildings/winch_hut.py`.
 
+- `old_train` (the train ending): `SM_Old_Engine`, a covered-wagon diesel with a snow plow, 1880 cm long (x -862 to 1002), 346 cm wide, and `SM_Boxcar`; each with a `..._Lit` mesh like the train's cars. The bogies come from `train` and stand in the pictures only. The cab can be walked into: x 355 to 555, 280 cm wide, floor at 205, ceiling at 395 cm. Coaches stand 2175 cm apart, the middle of the coupler is at z 88 cm. The three passenger cars are `SM_Train_Coach`.
+- `city_bus` (the city ending): `SM_City_Bus`, `_Inside`, `_Trans`, `_Snow` and one `SM_City_Bus_Wheel` for all places in `wheels`. It is dead: all lamps are out and the sign over the windscreen is empty (the sign faces of `tools/print` fit it: 190 x 30 cm at x 596.5, z 264, leaning 7 degrees).
+
 Not in the game yet: they have to be imported, and the stops still use their old stand-ins.
+
+## Parts that move
+
+`vehicle.json` says what can move:
+
+- `moving`: mesh, `pivot_cm` (its place in the vehicle, and also the origin of the mesh), `axis`. Doors and wipers of `old_train` and `city_bus`, the two axles of the train's bogie. In a script: `with part(3): ...` marks what belongs together, `MOVING` says where it turns.
+- `wheels`: where the one wheel mesh goes. x and z in cm, side 1 (left, as it is) or -1 (right, turned half round).
+- The cars the party drives are different, because the game finds their wheels by name, as in City Sample: `SM_Wheel_Front_L_Plow`, `SM_Wheel_Rear_L2_Plow`. These keep the origin of the car; the hub is the middle of the mesh. `python3 movable.py snowplow` (`ambulance`, `army_truck`) takes them off the finished vehicle and writes `out/snowplow_movable/`. Nothing is baked again. The snowplow's wipers (`SM_Wiper_L_Plow`, `_R_`) also keep the origin of the car, so turn them about `pivot_cm`.
+- In `art.json` these three name the loose parts first; while one is missing, `else` leads to the same car in one piece (`snowplow_whole`), and from there to the ready-made one.
+- y in `vehicle.json` is Blender's. Unreal mirrors it at import: y becomes -y, and turning goes the other way.
+
+Back faces are not drawn in the game. `look.py` does draw them, so a face that looks the wrong way does not show in its pictures.
 
 ## Trees and snow
 
