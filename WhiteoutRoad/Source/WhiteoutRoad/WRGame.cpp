@@ -1538,6 +1538,7 @@ void UWRGame::OpenBoarding()
 		else { Q.Add(Id); }
 	}
 	Queue = Shuffle(Q);
+	SeatWas.Reset();
 	auto Board = [this]() { BoardNext(Say(GetOpening()[TEXT("boarding")][TEXT("intro")], FWRCtx())); };
 	// the last words of whoever is still trapped get a screen of their own
 	if (!Pinned.Num()) { Board(); return; }
@@ -1557,7 +1558,9 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 		Left.Append(Queue);
 		Queue.Reset();
 		if (!Paras.Num()) { OpenLeave(); return; } // nothing left to say here
-		Cont(Scene(TEXT("Who comes"), Stage, Paras), [this]() { OpenLeave(); }, HoldOn() && Left.Num() ? TEXT("Continue") : TEXT("Drive"));
+		FWRScreen Full = Scene(TEXT("Who comes"), Stage, Paras);
+		SeatAct(Full, TEXT("full"), 0);
+		Cont(Full, [this]() { OpenLeave(); }, HoldOn() && Left.Num() ? TEXT("Continue") : TEXT("Drive"));
 		return;
 	}
 	const FString Id = Queue[0];
@@ -1578,10 +1581,13 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 
 	FWRCtx AskCtx;
 	AskCtx.Actor = AskCtx.Own = Id;
+	const int32 Before = Paras.Num();
 	Paras.Append(Say(C[TEXT("ask")], AskCtx));
 	if (!Clash.IsEmpty()) { Paras.Append(Say((C[TEXT("refuses")].Len() ? C : Comp(Clash))[TEXT("refuseText")], FWRCtx())); }
 	Paras.Append(Info);
 	FWRScreen S = Scene(C[TEXT("name")].S(), Stage, Paras);
+	SeatAct(S, TEXT("ask"), Before);
+	S.ActWho = Id;
 
 	if (!Clash.IsEmpty())
 	{
@@ -1591,8 +1597,8 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 		S.Choices.Add(Choice(TEXT("swap"), Fmt(B[TEXT("swapOut")].S(), T)));
 		Show(S, [this, Id, Clash](const FWRInput& In)
 		{
-			if (In.Id == TEXT("swap")) { Party.Remove(Clash); Left.Add(Clash); TArray<FString> Said = RefusedWords(Clash); Said.Append(SeatPerson(Id)); BoardNext(Said); return; }
-			Left.Add(Id);
+			if (In.Id == TEXT("swap")) { Party.Remove(Clash); LeaveOut(Clash); TArray<FString> Said = RefusedWords(Clash); Said.Append(SeatPerson(Id)); BoardNext(Said); return; }
+			LeaveOut(Id);
 			BoardNext(RefusedWords(Id));
 		});
 		return;
@@ -1606,7 +1612,7 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 		Show(S, [this, Id](const FWRInput& In)
 		{
 			const FWRJ& CC2 = GetOpening()[TEXT("boarding")][TEXT("caseChoice")];
-			if (In.Id == TEXT("refuse")) { Left.Add(Id); BoardNext(RefusedWords(Id)); return; }
+			if (In.Id == TEXT("refuse")) { LeaveOut(Id); BoardNext(RefusedWords(Id)); return; }
 			SeatPerson(Id);
 			if (In.Id == TEXT("take"))
 			{
@@ -1625,10 +1631,20 @@ void UWRGame::BoardNext(TArray<FString> Paras)
 	Show(S, [this, Id](const FWRInput& In)
 	{
 		if (In.Id == TEXT("board")) { BoardNext(SeatPerson(Id)); return; }
-		Left.Add(Id);
+		LeaveOut(Id);
 		BoardNext(RefusedWords(Id));
 	});
 }
+
+// The pages of the boarding are acted out (WRSleeper.inl): what the last answer led to, and then what this page is.
+void UWRGame::SeatAct(FWRScreen& S, const TCHAR* What, int32 Before)
+{
+	S.Act = FString(TEXT("h_seat/")) + What;
+	S.ActWas = SeatWas;
+	S.ActParas = SeatWas.Num() ? Before : 0;
+	SeatWas.Reset();
+}
+void UWRGame::LeaveOut(const FString& Id) { Left.Add(Id); SeatWas.Add(TEXT("out:") + Id); }
 
 // What somebody says when you tell them there is no room. Other is the first one who got in.
 TArray<FString> UWRGame::RefusedWords(const FString& Id) const
@@ -1645,6 +1661,7 @@ TArray<FString> UWRGame::RefusedWords(const FString& Id) const
 TArray<FString> UWRGame::SeatPerson(const FString& Id)
 {
 	Party.Add(Id);
+	SeatWas.Add(TEXT("in:") + Id);
 	TArray<FString> Out;
 	const FWRJ& C = GetCrew().FindId(Id);
 	if (!C[TEXT("boardFx")].Truthy()) { return Out; }
@@ -1668,7 +1685,9 @@ void UWRGame::OpenLastLook()
 	FWRCtx Ctx;
 	Ctx.Names = Names(Left);
 	const TArray<FString> Paras = Say(!Left.Num() ? L[TEXT("noone")] : (Party.Num() ? L[TEXT("someone")] : L[TEXT("alone")]), Ctx);
-	Cont(Scene(TEXT("The last look"), GetOpening()[TEXT("stage")].S(), Paras, TEXT("scene")), [this]() { Day = 1; ChooseOver(); Dawn(); });
+	FWRScreen Look = Scene(TEXT("The last look"), GetOpening()[TEXT("stage")].S(), Paras, TEXT("scene"));
+	SeatAct(Look, TEXT("gone"), 0);
+	Cont(Look, [this]() { Day = 1; ChooseOver(); Dawn(); });
 }
 
 // ================================================================== DAWN
@@ -2319,6 +2338,7 @@ void UWRGame::RunEvent(const FWRJ* Ev, FWRCtx Extra, FThen Then, const TArray<FS
 		Pn.bAlive = true;
 		ReturnOdds(MetBehind);
 		Ctx.bOdd = HoldOn() ? Pn.Hold <= 0 : Mulberry(SnowState) < O[LeftOver == MetBehind ? TEXT("returnedOdd") : TEXT("humanSign")].N();
+		bMetOdd = Ctx.bOdd;
 		if (Ctx.bOdd) { Pn.Flags.FindOrAdd(TEXT("signs")) += 1; }
 	}
 	Ctx.Left = E[TEXT("hears")].Truthy() ? Far : MetBehind;

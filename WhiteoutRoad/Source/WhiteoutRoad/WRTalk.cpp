@@ -46,7 +46,8 @@ void AWRDirector::SayDuring(FWRSequence& S, const FString& Key)
 	const FWRScreen& Now = Game->GetScreen();
 	if (S.Subs.Num() || S.bTextShown || Now.Type == EWRScreenType::Ending || Tune(TEXT("pace.talkover"), 1.f) < 0.5f) { return; }
 	TArray<FWRLine> Lines;
-	for (const FString& Para : GetPageParas()) { for (const FWRLine& L : WRLines::Split(Para, Game->FindTemplate(Para), NameToId)) { Lines.Add(L); } }
+	int32 Late = -1, Num = 0;
+	for (const FString& Para : GetPageParas()) { if (Num++ == S.LateFrom) { Late = Lines.Num(); } for (const FWRLine& L : WRLines::Split(Para, Game->FindTemplate(Para), NameToId)) { Lines.Add(L); } }
 	if (!Lines.Num()) { return; }
 
 	// it is all said before the picture goes dark
@@ -73,6 +74,7 @@ void AWRDirector::SayDuring(FWRSequence& S, const FString& Key)
 			break;
 		}
 	}
+	if (At.IsValidIndex(Late)) { At[Late] = FMath::Max(At[Late], S.LateAt); bMarked = true; }
 	if (Quiet.Last() > Breath) { Tail = Quiet.Last(); }
 	const float End = (Close ? Close->T0 : S.Length) - Tail;
 	// the others are spread evenly over what is left, up to the next one that waits, or up to the end
@@ -109,6 +111,14 @@ void AWRDirector::SayDuring(FWRSequence& S, const FString& Key)
 	}
 }
 
+float AWRDirector::SayLength(int32 From, int32 To)
+{
+	const TArray<FString> All = GetPageParas();
+	float Sum = 0.f;
+	for (int32 i = FMath::Max(0, From); i < FMath::Min(To, All.Num()); ++i) { for (const FWRLine& L : WRLines::Split(All[i], Game->FindTemplate(All[i]), NameToId)) { Sum += TaLast(L) + 0.4f; } }
+	return Sum;
+}
+
 TArray<FString> AWRDirector::GetPageParas() const
 {
 	TArray<FString> Out;
@@ -124,4 +134,5 @@ void AWRDirector::OnLeadSaid()
 	NextHold = FWRHold();
 	if (TSharedPtr<FWRSequence> Next = BuildEventIntro(PendingEvent); Next.IsValid()) { SayDuring(*Next, PendingEvent); PlaySequence(Next); }
 	else { OnScreenChanged(false); }
+	if (ActHow() == TEXT("missed")) { PendingEvent.Reset(); } // there is nothing left to answer
 }

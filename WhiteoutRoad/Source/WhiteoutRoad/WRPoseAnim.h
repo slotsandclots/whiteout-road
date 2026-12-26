@@ -147,6 +147,8 @@ struct FWRMoveState
 	/** Hold is a movement they come from, not one that repeats. */
 	bool bHoldOnce = false;
 	float WalkTime = 0.f, WalkWeight = 0.f, IdleTime = 0.f;
+	/** Above 0: WalkTime counts strides instead of seconds, at a whole number the left foot comes down, and the walk has this many of them. */
+	int32 Strides = 0;
 	/** How badly they sway while walking and standing, 0 to 1. */
 	float Unsteady = 0.f;
 	float Clock = 0.f;
@@ -154,6 +156,20 @@ struct FWRMoveState
 	float Look = 0.f;
 	/** Left and right foot while the body turns over them: how far each still points another way, and how high it is lifted. */
 	float FootTurn[2] = { 0.f, 0.f }, FootLift[2] = { 0.f, 0.f };
+	/**
+	 * Where the feet stand on the ground, 0: wherever the movement has them, 1: there and nowhere else. Left and right: the place under the ankle in the space
+	 * of the body (Z: how high it is lifted), which way it points and how far the heel is up (degrees; below 0 the toes).
+	 */
+	float Feet = 0.f;
+	/** 1: hands keep out of the skirt of a winter coat, 0: they go where the clip puts them */
+	float ArmsOut = 1.f;
+	FVector Foot[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	float FootYaw[2] = { 0.f, 0.f }, FootHeel[2] = { 0.f, 0.f };
+	/** A turn goes through the body from the top down (degrees to the right): the head and the chest are ahead of it, the hips stay with the feet. */
+	float TurnHead = 0.f, TurnChest = 0.f, TurnHips = 0.f;
+	/** The weight over the foot that stands, forward as they get going, and into a bend (degrees to the right). */
+	FVector Sway = FVector::ZeroVector;
+	float LeanOn = 0.f, LeanIn = 0.f;
 	/** Over everything else: turned to look at something (degrees to the right), and flinching, 0 to 1. */
 	float LookYaw = 0.f, Startle = 0.f;
 	/** The head going down on a word, degrees. */
@@ -169,7 +185,11 @@ struct FWRMoveProxy : public FAnimInstanceProxy
 	FWRMoveProxy(UAnimInstance* In) : FAnimInstanceProxy(In) {}
 	virtual bool Evaluate(FPoseContext& Output) override;
 	void PoseMove(FPoseContext& Output, const FWRMove& M, float T, bool bM) const;
+	void PoseFeet(FPoseContext& Output) const;
+	void ClearArms(FPoseContext& Output, float W) const;
 	FWRMoveState State;
+	/** The part of the walk that has gone when a left foot comes down. Below 0: not measured yet. */
+	float LeftDown = -1.f;
 	const UAnimSequence* Walk = nullptr;
 	const UAnimSequence* Idle = nullptr;
 };
