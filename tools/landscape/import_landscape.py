@@ -1,13 +1,13 @@
 """Run inside Unreal (needs PythonScriptPlugin): imports _blender/import/landscape, which make.py export wrote, into /Game/Landscape.
 import_landscape.py                 everything except the marks in NOT_READY
 import_landscape.py Rail Rock_L     only pieces with these words in their name (surfaces and materials always)
-NEVER RUN YET: written against the calls that import_vehicle.py uses. One parent material, M_Land; vertex colour red = snow, green = light, blue = rust or ice."""
+NEVER RUN YET: written against the calls that import_vehicle.py uses. One parent material, M_Land; vertex colour red = snow, green = light, blue = rust, ice or moss."""
 import json, os, sys, unreal
 SRC = os.path.normpath(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), '..', '_blender', 'import', 'landscape'))
 INFO = json.load(open(os.path.join(SRC, 'land.json'))); DST = INFO['folder']; P = unreal.MaterialProperty; S = unreal.MaterialSamplerType; C = unreal.TextureCompressionSettings
 tools = unreal.AssetToolsHelpers.get_asset_tools(); lib = unreal.EditorAssetLibrary; mel = unreal.MaterialEditingLibrary
 NOT_READY = ('SM_Steps_', 'SM_Trampled', 'SM_Tracks_')        # marks in the snow that look wrong close up (docs/landscape.md); only imported when named
-SECOND = {'galv': 'rust', 'green': 'rust', 'rail': 'rust'}        # what the blue of the vertex colour brings out; ice on everything else
+SECOND, BASE = INFO['second'], INFO['base']        # what the blue of the vertex colour brings out (ice where nothing is named); surfaces that use the pictures of another
 
 
 def task(name, options=None):
@@ -22,9 +22,9 @@ def fresh(name, cls, factory):
     p = DST + '/' + name; a = lib.load_asset(p) if lib.does_asset_exist(p) else None; return a or tools.create_asset(name, DST, cls, factory)
 
 
-def picture(s, k): return lib.load_asset('%s/T_Land_%s_%s' % (DST, s, k))
+def picture(s, k): return lib.load_asset('%s/T_Land_%s_%s' % (DST, BASE.get(s, s), k))
 def pictures():
-    for s in INFO['surfaces']:
+    for s in INFO['pictures']:
         if s == 'lamp': continue
         for k, comp in (('D', C.TC_DEFAULT), ('N', C.TC_NORMALMAP), ('M', C.TC_MASKS)): x = task('T_Land_%s_%s.jpg' % (s, k)); x.set_editor_property('srgb', k == 'D'); x.set_editor_property('compression_settings', comp); x.set_editor_property('flip_green_channel', k == 'N'); lib.save_loaded_asset(x)
 
