@@ -67,7 +67,7 @@ def wood(kind):
         n = ('SM_Deep_' if kind == 'deep' else 'SM_Spring_') + other.get(k, k); z = float(forest.earth(np.array([x]), np.array([y]))[0])
         if n not in have: have[n] = o = T.tree(n)
         else: o = bpy_copy(have[n])
-        o.location = (x, y, z); o.rotation_euler.z = math.radians(a); o.scale = (s, s, s)
+        o.location = (x, y, z - .12); o.rotation_euler.z = math.radians(a); o.scale = (s, s, s)
 
 
 def ring(kind):
@@ -100,7 +100,7 @@ def forest_winter():
 
 def forest_spring():
     wood('spring'); SNOWY[0] = False; [place('SM_Clearing_Spring' + k, 0, 0) for k in ('', 'Creek', 'Stones', 'Plants')]; hut()
-    for n, x, y, a in (('SM_Moss_Log', -6.4, 8.8, 35), ('SM_Moss_Stump', -6.2, -6.8, 0), ('SM_Moss_Rock1', -7.6, 5.0, 0), ('SM_Moss_Rock2', -8.6, -3.8, 0), ('SM_Spring_Birch1', -8.2, 7.5, 0), ('SM_Spring_Birch2', -7.6, -6.5, 0), ('SM_Fern', -5.2, 7.2, 0), ('SM_Fern', -6.8, -5.4, 60), ('SM_Flowers', -6.2, 2.4, 0)): on(n, x, y, a)
+    for n, x, y, a in (('SM_Moss_Log', -6.4, 8.8, 35), ('SM_Moss_Stump', -6.2, -6.8, 0), ('SM_Moss_Rock1', -7.6, 5.0, 0), ('SM_Moss_Rock2', -8.6, -3.8, 0), ('SM_Spring_Birch1', -8.2, 7.5, 0), ('SM_Spring_Birch2', -7.6, -6.5, 0), ('SM_Fern', -5.2, 7.2, 0), ('SM_Flowers', -6.2, 2.4, 0)): on(n, x, y, a)
     ring('spring'); LIGHT[:] = [7.5, (1, .90, .72), (.60, .48, -.58), (.55, .70, .92), 1.7, 1.15]; haze(.004, (.85, .90, .95)); return 'day', CAM[0], CAM[1], CAM[2]
 
 
@@ -140,7 +140,7 @@ def yard():
     place('SM_Yard_Ground', 0, 0); place('SM_Yard_Rails', 0, 0); place('SM_Buffer_Snow', 38, -5); place('SM_Switch_Stand', -42, -2.2); place('SM_Switch_Stand', -46, 2.4); [place('SM_Track_Buried', x, 0) for x in (55, 65, -55, -65)]; p = Piece('shed')
     for s in (-1, 1): bar(p, (20, 11 + s * 4.3, 2.6), (46, 11 + s * 4.3, 2.6), .35, 6.0, 'rust'); bar(p, (20.1, 11 + s * 3.3, 2.6), (20.1, 11 + s * 3.31, 2.6), .2, 6.0, 'rust') if 0 else bar(p, (20.1, 11 + s * 3.35, -.3), (20.1, 11 + s * 3.35, 5.6), 2.2, .2, 'wood', (1, 0, 0))
     bar(p, (20.1, 8.8, 6.4), (20.1, 13.2, 6.4), .2, 1.7, 'wood'); bar(p, (19.6, 11, 7.6), (46.4, 11, 7.6), 9.6, .5, 'snow'); bar(p, (46, 6.6, 2.6), (46, 15.4, 2.6), .3, 6, 'rust'); [tube(p, [(x, 5.5 + y, -.2), (x, 5.5 + y, 6)], .13, 'wood', 8) for x in (-1.4, 1.4) for y in (-1.4, 1.4)]; tube(p, [(0, 5.5, 6), (0, 5.5, 9.4)], 2.1, 'wood', 24); tube(p, [(0, 5.5, 9.4), (0, 5.5, 10.6)], [2.4, .2], 'snow', 24); tube(p, [(0, 3.6, 6.4), (0, 3.0, 9.2)], .16, 'rust', 10); bar(p, (-20.2, -15.7, 1.9), (-9.8, -15.7, 1.9), 5.4, 3.4, 'wood'); bar(p, (-21.4, -15.6, 4.0), (-8.6, -15.6, 4.0), 8.6, .6, 'snow'); bar(p, (-21.4, -11.3, .3), (-8.6, -11.3, .3), 3.4, .2, 'wood'); p.mesh()
-    pines_at('deep', [(x, y) for i in range(46) for x, y in [(-60 + i * 2.9, 27 + 7 * math.sin(i * 1.7)), (-60 + i * 2.9, -27 - 6 * math.cos(i * 2.3))]]); place('SM_Pole_A', -30, -7.6); place('SM_Pole_B', 0, -7.6); place('SM_Pole_A', 30, -7.6); place('SM_Wires_30', -15, -7.6); place('SM_Wires_30', 15, -7.6); [place('SM_Far_Hills', x, 150, 0) for x in (-90, 60)]; place('SM_Far_Hills', 190, 0, -90); ground(lambda X, Y, H: H - .3 - .8 * ((np.abs(X) < 48) & (np.abs(Y) < 28)), 90, .6)
+    pines_at('deep', [(x, y) for i in range(46) for x, y in [(-60 + i * 2.9, 27 + 7 * math.sin(i * 1.7)), (-60 + i * 2.9, -27 - 6 * math.cos(i * 2.3))]]); place('SM_Pole_A', -30, -7.6); place('SM_Pole_B', 0, -7.6); place('SM_Pole_A', 30, -7.6); place('SM_Wires_30', -15, -7.6); place('SM_Wires_30', 15, -7.6); [place('SM_Far_Hills' + '2' * (x > 0), x, 150, 0) for x in (-90, 60)]; place('SM_Far_Hills2', 190, 0, -90); ground(lambda X, Y, H: H - .3 - .8 * ((np.abs(X) < 48) & (np.abs(Y) < 28)), 90, .6)
     haze(.006, (.75, .82, .95)); flakes(1500, ((-40, -12, 0), (-10, 10, 7))); LIGHT[:] = [2.2, (1, .86, .70), (.55, -.62, -.36), (.45, .54, .68), 1.2, 1.0]; V = {'creek': ((-33, -7.5, 2.6), (10, 6, 2.2), 26), 'door': ((8, 3.4, 1.8), (20, 10.6, 1.6), 22), 'side': ((-8, -9.5, 1.75), (14, 3, 1.4), 22)}; return ('day', *V[VIEWED])
 
 
@@ -156,7 +156,7 @@ def mountain():
 def line_end():
     import train; place('SM_End_Ground', 0, 0); place('SM_End_Plants', 0, 0); [place('SM_Track_Spring', x, 0) for x in (-25, -15, -5, 5)]; place('SM_Buffer', 10, 0); h = lambda x, y: float(train.meadow(np.array([float(x)]), np.array([float(y)]))[0]); R = np.random.default_rng(8); L = [(R.uniform(-29, 14), s * R.uniform(15, 29)) for s in (-1, 1) for _ in range(26)]; pines_at('spring', L, h); on2 = lambda n, x, y, a=0: place(n, x, y, a, 1, h(x, y))
     for n, x, y in (('SM_Spring_Birch1', 4, 8.5), ('SM_Spring_Birch2', 8, 10.5), ('SM_Spring_Birch1', -9, -9.5), ('SM_Moss_Rock1', 7.5, 6.0), ('SM_Moss_Rock2', -2, 6.4), ('SM_Moss_Log', -6, -6.6), ('SM_Spring_Birch2', 15, -8)): on2(n, x, y, 20)
-    X, Y = patch(-120, 200, -160, 160, 2.5); g = Piece('far'); r = np.maximum(np.abs(X), np.abs(Y)); sheet(g, X, Y, -1.2 - .09 * np.maximum(0, X - 29) - 4 * (r < 27) + .6 * fbm(X, Y, 0, .05, 5, 3), -99, 'forest', np.stack([ss(.2, .5, fbm(X, Y, 0, .05, 6, 3)), X * 0 + 1, X * 0 + .9], -1)); g.mesh(); [place('SM_Far_HillsSpring', 210 * math.cos(math.radians(a)), 210 * math.sin(math.radians(a)), a - 90, s, -18) for a, s in ((-75, 1), (-38, 1.1), (0, 1), (38, 1.15), (75, 1), (112, 1))]
+    X, Y = patch(-120, 200, -160, 160, 2.5); g = Piece('far'); r = np.maximum(np.abs(X), np.abs(Y)); sheet(g, X, Y, -1.2 - .09 * np.maximum(0, X - 29) - 4 * (r < 27) + .6 * fbm(X, Y, 0, .05, 5, 3), -99, 'forest', np.stack([ss(.2, .5, fbm(X, Y, 0, .05, 6, 3)), X * 0 + 1, X * 0 + .9], -1)); g.mesh(); [place('SM_Far_HillsSpring' + ('2' if round(a / 37) % 2 else ''), 210 * math.cos(math.radians(a)), 210 * math.sin(math.radians(a)), a - 90, s, -18) for a, s in ((-75, 1), (-38, 1.1), (0, 1), (38, 1.15), (75, 1), (112, 1))]
     haze(.0022, (.90, .92, .95)); LIGHT[:] = [9, (1, .88, .68), (.62, .50, -.42), (.30, .52, .95), 1.2, .45]; V = {'creek': ((-9.5, -2.4, 1.9), (12, 1.0, 1.2), 24), 'door': ((3.5, -3.6, 1.2), (10, .6, .9), 28), 'side': ((-4, -14, 2.6), (4, 3, 1.0), 24)}; return ('day', *V[VIEWED])
 
 

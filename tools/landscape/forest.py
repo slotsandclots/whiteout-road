@@ -167,7 +167,7 @@ def layout():
     R = np.random.default_rng(401); out = []; W = ('Old1', 'Old2', 'Mid', 'Thin', 'Lean'); taken = []
     for i in range(9000):
         x, y = R.uniform(-29, 29, 2); edge = max(LEVEL[0] - 1.5 - x, x - LEVEL[1] + 1.0, LEVEL[2] + .5 - y, y - LEVEL[3] + .5)
-        if edge < 1.2 or creek(np.array([x]), np.array([y]))[0] < 1.0 or path(np.array([x]), np.array([y]))[0] < 1.6: continue
+        if edge < 1.2 or creek(np.array([x]), np.array([y]))[0] < 2.3 or (-19.5 < x < -10 and -8 < y < 3.5) or path(np.array([x]), np.array([y]))[0] < 1.6: continue
         near = 2.2 if edge > 6 else 2.8
         if any((x - a) ** 2 + (y - b) ** 2 < near ** 2 for a, b in taken): continue
         taken.append((x, y)); k = R.choice(5, p=(.33, .24, .20, .17, .06)); out.append((W[k], round(x, 2), round(y, 2), int(R.uniform(-15, 15)), round(R.uniform(.86, 1.12), 2)))
@@ -197,4 +197,4 @@ BUILD = {'SM_Clearing_WinterAround': lambda n: around(n, 0), 'SM_Clearing_Spring
 
 if __name__ == '__main__':
     import json
-    S = {'Lean': 'Old2'}; json.dump({'note': 'centimetres, Unreal axes; z = height of the ground there', 'trees': [{'winter': 'SM_Deep_' + k, 'spring': 'SM_Spring_' + S.get(k, k), 'at': [round(x * 100), round(-y * 100), round(float(earth(np.array([x]), np.array([y]))[0]) * 100)], 'yaw': -a, 'size': s} for k, x, y, a, s in layout()], 'outside': [[k % 4, round(x * 100), round(-y * 100), round(float(beyond(np.array([x]), np.array([y]))[0]) * 100), -a, s] for k, x, y, a, s in outside()]}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clearing.json'), 'w'), separators=(',', ':'))
+    S = {'Lean': 'Old2'}; json.dump({'note': 'centimetres, Unreal axes; z = height of the ground there', 'trees': [{'winter': 'SM_Deep_' + k, 'spring': 'SM_Spring_' + S.get(k, k), 'at': [round(x * 100), round(-y * 100), round(float(earth(np.array([x]), np.array([y]))[0]) * 100) - 12], 'yaw': -a, 'size': s} for k, x, y, a, s in layout()], 'outside': [[k % 4, round(x * 100), round(-y * 100), round(float(beyond(np.array([x]), np.array([y]))[0]) * 100), -a, s] for k, x, y, a, s in outside()]}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clearing.json'), 'w'), separators=(',', ':'))

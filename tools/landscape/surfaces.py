@@ -104,10 +104,10 @@ def snow():
 def gravel():
     """broken stone, thrown on a heap: every stone is its own block with flat faces, the upper ones cover the lower"""
     R = np.random.default_rng(95); H, V, D = np.zeros((N, N)), np.zeros((N, N)), np.zeros((N, N)); px = N / SIZE['gravel']
-    for i in range(5200):
-        r = px * R.uniform(.010, .030) * (1.25 if R.random() < .2 else 1); q = int(r * 1.5) + 2; cx, cy = R.integers(0, N, 2); y, x = np.mgrid[-q:q + 1, -q:q + 1].astype(float); k = R.integers(5, 8); a = np.sort(R.uniform(0, 6.283, k)) if 0 else (np.arange(k) + R.uniform(-.35, .35, k)) * 6.283 / k; d = np.max([x * math.cos(t) + y * math.sin(t) - r * R.uniform(.62, 1.0) for t in a], 0); top = np.min([1.0 + (x * math.cos(t) + y * math.sin(t)) / r * R.uniform(.05, .35) for t in R.uniform(0, 6.283, 3)], 0)
-        z = R.uniform(.25, .75) + .30 * top * ss(.5, -r * .34, d); z = np.where(d < 0, z, 0); iy, ix = np.ix_((cy + np.arange(-q, q + 1)) % N, (cx + np.arange(-q, q + 1)) % N); up = z > H[iy, ix]; H[iy, ix] = np.where(up, z, H[iy, ix]); V[iy, ix] = np.where(up, R.random(), V[iy, ix]); D[iy, ix] = np.where(up, ss(0, -2.2, d), D[iy, ix])
-    f, w = fractal(96, 1.4, 20, 400), fractal(97, 2.2, 1, 12); hid = ss(.25, .85, H) * (.45 + .55 * D); c = mix((.020, .018, .016), (.205, .195, .182), hid * (.42 + .58 * V)); c = mix(c, (.16, .105, .070), (V > .86) * .45 * hid); save('gravel', c * (1 + .10 * f)[..., None], unit(.55 * unit(H) + .22 * w), .9, 0, .040)
+    for i in range(3000):
+        r = px * R.uniform(.013, .034); q = int(r * 1.5) + 2; cx, cy = R.integers(0, N, 2); y, x = np.mgrid[-q:q + 1, -q:q + 1].astype(float); k = R.integers(5, 8); a = np.sort(R.uniform(0, 6.283, k)) if 0 else (np.arange(k) + R.uniform(-.35, .35, k)) * 6.283 / k; d = np.max([x * math.cos(t) + y * math.sin(t) - r * R.uniform(.62, 1.0) for t in a], 0); top = np.min([1.0 + (x * math.cos(t) + y * math.sin(t)) / r * R.uniform(.15, .75) for t in R.uniform(0, 6.283, 4)], 0)
+        z = R.uniform(.25, .75) + .30 * top * ss(.5, -r * .34, d); z = np.where(d < 0, z, 0); iy, ix = np.ix_((cy + np.arange(-q, q + 1)) % N, (cx + np.arange(-q, q + 1)) % N); up = z > H[iy, ix]; H[iy, ix] = np.where(up, z, H[iy, ix]); V[iy, ix] = np.where(up, R.random(), V[iy, ix]); D[iy, ix] = np.where(up, ss(0, -4.5, d) * np.clip(.35 + .65 * top, .3, 1.1), D[iy, ix])
+    f, w = fractal(96, 1.4, 20, 400), fractal(97, 2.2, 1, 12); hid = ss(.25, .80, H) * (.12 + .88 * D); c = mix((.012, .011, .010), (.235, .225, .210), hid * (.30 + .70 * V)); c = mix(c, (.16, .105, .070), (V > .86) * .45 * hid); save('gravel', c * (1 + .10 * f)[..., None], unit(.55 * unit(H) + .22 * w), .9, 0, .040)
 
 
 def soil():
