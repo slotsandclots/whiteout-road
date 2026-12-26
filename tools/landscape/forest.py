@@ -45,10 +45,13 @@ def winter(n):
 
 
 def ice(n):
-    p = Piece(n); u, Y = patch(-2.6, 2.6, -29, 29, .11); X = u + middle(Y); c = creek(X, Y); h = np.hypot(X - HOLE[0], Y - HOLE[1]) - .40 - .08 * noise(X, Y, 0, 2.3, 321); snow = np.clip(.62 + .75 * fbm(X, Y * .6, 0, .42, 322, 3), 0, 1) * ss(.15, .8, h); snow = np.maximum(snow, ss(-.6, .1, c))
+    p = Piece(n); u, Y = patch(-2.6, 2.6, -29, 29, .11); X = u + middle(Y); c = creek(X, Y); h = np.hypot(X - HOLE[0], Y - HOLE[1]) - .36 - .20 * noise(X, Y, 0, 1.6, 321) - .10 * noise(X, Y, 0, 4.5, 324); snow = np.clip(.62 + .75 * fbm(X, Y * .6, 0, .42, 322, 3), 0, 1) * ss(.15, .8, h); snow = np.maximum(snow, ss(-.6, .1, c))
     H = WATER + .02 * noise(X, Y, 0, .8, 323) + .075 * snow + .10 * ss(-.45, .3, c) + .045 * np.exp(-((h - .12) / .10) ** 2); H = np.where(h < 0, WATER - .16, H); keep = np.where(c > .75, -9, H)
     sheet(p, X, Y, np.where(keep < -5, -5, keep), -4, 'ice', np.stack([snow, np.where(h < .02, .45, 1), X * 0], -1), 26000) if False else _cut(p, X, Y, H, c < .75, 'ice', np.stack([snow, np.where(h < .02, .45, 1), X * 0], -1), 26000)
-    x, y = patch(-.6, .6, -.6, .6, .1); sheet(p, x + HOLE[0], y + HOLE[1], x * 0 + WATER - .09, -99, 'brook', (0, .8, 0)); return p
+    x, y = patch(-.6, .6, -.6, .6, .1); sheet(p, x + HOLE[0], y + HOLE[1], x * 0 + WATER - .09, -99, 'brook', (0, .8, 0)); R = np.random.default_rng(327)
+    for i in range(9):        # what was chopped out lies round it
+        a = R.uniform(0, 6.283); d = R.uniform(.62, 1.05); s = R.uniform(.10, .24); m = int(R.integers(4, 7)); t = np.sort(R.uniform(0, 6.283, m)) if i % 2 else (np.arange(m) + R.uniform(-.3, .3, m)) * 6.283 / m; o = np.stack([np.cos(t) * s, np.sin(t) * s * R.uniform(.6, 1), 0 * t], -1); h = R.uniform(.035, .06); V = np.concatenate([o, o * .93 + (0, 0, h), [(0, 0, 0), (0, 0, h)]]); F = [f for k in range(m) for f in ((k, (k + 1) % m, m + (k + 1) % m), (k, m + (k + 1) % m, m + k), (2 * m + 1, m + k, m + (k + 1) % m))]; q = Piece('q'); q.add(V, F, 'ice', np.tile((.25, 1, 0), (len(V), 1))); q.move(turn('x', R.uniform(-22, 22))); q.move((HOLE[0] + d * math.cos(a), HOLE[1] + d * math.sin(a), WATER + .07)); p.join(q)
+    return p
 
 
 def _cut(p, X, Y, H, keep, mat, col, tris):
@@ -67,7 +70,16 @@ def stones(n, green):
         if np.hypot(x - HOLE[0], y - HOLE[1]) < 1.6 or path(np.array([x]), np.array([y]))[0] < .8: continue
         k = int(R.choice(4, p=(.35, .25, .12, .28))); z = float(max(earth(np.array([x]), np.array([y]))[0], WATER - .25)); q = Piece('q'); q.V, q.N, q.C, q.F, q.U, q.M, q.n = [v.copy() for v in made[k].V], list(made[k].N), list(made[k].C), list(made[k].F), list(made[k].U), list(made[k].M), made[k].n
         q.move(turn('z', R.uniform(-40, 40) if not green else R.uniform(0, 360))); q.move((x, y, z + .10)); p.join(q)
+    for i in range(260 if green else 0):        # pebbles where the water meets the bank
+        y = R.uniform(-24, 24); s = R.choice((-1, 1)); x = float(middle(y)) + s * R.uniform(.9, 1.75); r = R.uniform(.03, .10); z = max(float(earth(np.array([x]), np.array([y]))[0]), WATER - .06); pebble(p, R, (x, y, z + r * .25), r)
     return mossy(p) if green else p
+
+
+_ICO = None
+def pebble(p, R, at, r, mat='rock', flat=.62):
+    global _ICO
+    if _ICO is None: from scipy.spatial import ConvexHull; g = (1 + 5 ** .5) / 2; V = np.array([(a, b * g, 0) for a in (-1, 1) for b in (-1, 1)] + [(0, a, b * g) for a in (-1, 1) for b in (-1, 1)] + [(b * g, 0, a) for a in (-1, 1) for b in (-1, 1)]) / np.hypot(1, g); F = ConvexHull(V).simplices; n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); F = np.where(((n * V[F[:, 0]]).sum(1) > 0)[:, None], F, F[:, ::-1]); _ICO = V, F
+    V, F = _ICO; V = V * R.uniform(.72, 1.15, (12, 1)) * np.array((1, R.uniform(.65, 1), flat)) * r; p.add(V @ turn('z', R.uniform(0, 360))[:3, :3].T + at, F, mat, np.tile((0, R.uniform(.7, 1), 0), (12, 1)))
 
 
 def mossy(p, most=.9):
@@ -79,9 +91,9 @@ def mossy(p, most=.9):
 
 def spring(n):
     p = Piece(n); X, Y = grid(); E = earth(X, Y); c = creek(X, Y); d = path(X, Y) + .12 * noise(X, Y, 0, 1.3, 311); shade = np.clip(ss(5, 14, np.maximum.reduce([LEVEL[0] - X, X - LEVEL[1] + 3, LEVEL[2] - Y + 3, Y - LEVEL[3] + 3])), 0, 1)
-    f = fbm(X, Y, 0, .22, 361, 4); snow = ss(.42, .70, f + .42 * shade - .22) * ss(.5, 1.6, d) * ss(.2, 1.4, c) * ss(1.2, 2.4, np.maximum(np.abs(X - 3.2) - 4.2, np.abs(Y) - 3.4)); thick = snow ** .6 * (.05 + .10 * np.clip(f + .3 * shade, 0, 1)); g = fbm(X, Y, 0, .5, 362, 4)
+    f = fbm(X, Y, 0, .22, 361, 4); snow = ss(.42, .70, f + .42 * shade - .22) * ss(.5, 1.6, d) * ss(.2, 1.4, c) * ss(1.2, 2.4, np.maximum(np.abs(X - 3.2) - 4.2, np.abs(Y) - 3.4)); thick = snow ** .38 * (.07 + .13 * np.clip(f + .3 * shade, 0, 1)) * (1 + .25 * noise(X, Y, 0, 1.6, 365)); damp = ss(.18, .42, f + .42 * shade - .22) * (1 - snow); g = fbm(X, Y, 0, .5, 362, 4)
     green = np.clip(ss(-.45, .55, g + .55 * ss(5, 1, c) + .25 - .35 * shade), 0, 1) * ss(.25, .8, d) * (1 - .9 * snow); bed = ss(.25, -.2, c); tread = ss(.6, .2, d); H = E + thick + .035 * green * (1 + noise(X, Y, 0, 3, 363)) - .035 * tread + .012 * noise(X, Y, 0, 5, 364)
-    wet = np.maximum(ss(.9, .1, c), .6 * tread); sheet(p, X, Y, H, -99, 'forest', np.stack([np.minimum(1, snow * 1.15), 1 - .45 * wet - .10 * ss(-.2, .8, f) * (1 - snow), green * (1 - bed)], -1), 95000, agg=4); return p
+    wet = np.maximum(ss(.9, .1, c), .6 * tread); sheet(p, X, Y, H, -99, 'forest', np.stack([np.clip(snow * 1.35 - .30 * ss(.2, .9, noise(X, Y, 0, 1.9, 366)) - .25 * (1 - snow), 0, 1), 1 - np.maximum(.45 * wet, .28 * damp) - .13 * snow * ss(-.3, .8, noise(X, Y, 0, .8, 367)), green * (1 - bed)], -1), 95000, agg=4); return p
 
 
 def water(n):
@@ -164,19 +176,25 @@ def layout():
 
 
 def outside():
-    """(number, x, y, yaw, size): the wood round the ground, 30 to 62 m from the middle"""
+    """(number, x, y, yaw, size): the wood round the ground, 30 to 70 m from the middle"""
     R = np.random.default_rng(411); out = []
-    while len(out) < 230:
-        a, r = R.uniform(0, 6.283), 30 + 32 * R.random() ** 1.3; x, y = r * 1.05 * np.cos(a), r * 1.05 * np.sin(a)
-        if max(abs(x), abs(y)) > 30.5 and all((x - q[1]) ** 2 + (y - q[2]) ** 2 > 6 for q in out): out.append((int(R.integers(0, 99)), round(x, 2), round(y, 2), int(R.uniform(0, 360)), round(R.uniform(.8, 1.15), 2)))
+    while len(out) < 420:
+        a, r = R.uniform(0, 6.283), 30 + 40 * R.random() ** 1.1; x, y = r * 1.05 * np.cos(a), r * 1.05 * np.sin(a)
+        if max(abs(x), abs(y)) > 30.5 and all((x - q[1]) ** 2 + (y - q[2]) ** 2 > 5 for q in out): out.append((int(R.integers(0, 99)), round(x, 2), round(y, 2), int(R.uniform(0, 360)), round(R.uniform(.8, 1.15), 2)))
     return out
 
 
-BUILD = {'SM_Clearing_Winter': winter, 'SM_Clearing_WinterCreek': ice, 'SM_Clearing_WinterStones': lambda n: stones(n, False), 'SM_Clearing_Spring': spring, 'SM_Clearing_SpringCreek': water, 'SM_Clearing_SpringStones': lambda n: stones(n, True), 'SM_Clearing_SpringPlants': plants,
+def beyond(x, y): far = np.hypot(x, y); return -.42 + .5 * fbm(x, y, 0, .09, 77, 3) + 7.0 * ss(33, 74, far) * (.75 + .35 * noise(x, y, 0, .035, 78)) - .0 * far
+def around(n, green):
+    """the wood's ground behind the clearing, 30 to 80 m out, rising so that no sky shows between the trunks"""
+    p = Piece(n); X, Y = patch(-80, 80, -80, 80, .7); q = np.maximum(np.abs(X), np.abs(Y)); H = beyond(X, Y); H = np.where(q < 28.6, -3.0, H); f = fbm(X, Y, 0, .22, 361, 3); snow = ss(.25, .55, f + .25) if green else 1 - .75 * ss(.35, .7, noise(X, Y, 0, .33, 79)); keep = (q > 27.8) & (np.hypot(X, Y) < 80); _cut(p, X, Y, H, keep, 'forest', np.stack([snow, 1 - .15 * ss(-.2, .6, noise(X, Y, 0, .5, 80)), ss(-.3, .5, noise(X, Y, 0, .3, 81)) * green], -1), 24000); return p
+
+
+BUILD = {'SM_Clearing_WinterAround': lambda n: around(n, 0), 'SM_Clearing_SpringAround': lambda n: around(n, 1), 'SM_Clearing_Winter': winter, 'SM_Clearing_WinterCreek': ice, 'SM_Clearing_WinterStones': lambda n: stones(n, False), 'SM_Clearing_Spring': spring, 'SM_Clearing_SpringCreek': water, 'SM_Clearing_SpringStones': lambda n: stones(n, True), 'SM_Clearing_SpringPlants': plants,
          'SM_Moss_Rock1': lambda n: mossy(boulder(n, (1.3, .95, .7), 22, .07, 5000, skirt=False, snow=.05)), 'SM_Moss_Rock2': lambda n: mossy(boulder(n, (.8, .7, .5), 25, .05, 3500, skirt=False, snow=.04)), 'SM_Moss_Log': mosslog, 'SM_Moss_Stump': stump,
          'SM_Fern': lambda n: single(n, 'fern'), 'SM_Tuft': lambda n: single(n, 'tuft'), 'SM_Flowers': lambda n: single(n, 'flowers'), 'SM_Spring_Birch1': lambda n: birch(n, 41, 11), 'SM_Spring_Birch2': lambda n: birch(n, 43, 8)}
 
 
 if __name__ == '__main__':
     import json
-    S = {'Lean': 'Old2'}; json.dump({'note': 'centimetres, Unreal axes; z = height of the ground there', 'trees': [{'winter': 'SM_Deep_' + k, 'spring': 'SM_Spring_' + S.get(k, k), 'at': [round(x * 100), round(-y * 100), round(float(earth(np.array([x]), np.array([y]))[0]) * 100)], 'yaw': -a, 'size': s} for k, x, y, a, s in layout()], 'outside': [[k % 4, round(x * 100), round(-y * 100), -a, s] for k, x, y, a, s in outside()]}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clearing.json'), 'w'), separators=(',', ':'))
+    S = {'Lean': 'Old2'}; json.dump({'note': 'centimetres, Unreal axes; z = height of the ground there', 'trees': [{'winter': 'SM_Deep_' + k, 'spring': 'SM_Spring_' + S.get(k, k), 'at': [round(x * 100), round(-y * 100), round(float(earth(np.array([x]), np.array([y]))[0]) * 100)], 'yaw': -a, 'size': s} for k, x, y, a, s in layout()], 'outside': [[k % 4, round(x * 100), round(-y * 100), round(float(beyond(np.array([x]), np.array([y]))[0]) * 100), -a, s] for k, x, y, a, s in outside()]}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clearing.json'), 'w'), separators=(',', ':'))

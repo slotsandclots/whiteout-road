@@ -2,13 +2,14 @@
 Nothing is downloaded. For each: T_Land_<name>_D (colour), _N (normal, OpenGL), _M (red roughness, green height, blue metal), 1024 x 1024.
 """
 import os, sys
+import math
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 WORK = os.path.expanduser(os.environ.get('LANDSCAPE_WORK', '~/landscape-work')) + '/'
 N = 1024
-SIZE = dict(rock=3.0, bark=1.2, birch=1.2, wood=1.0, galv=1.0, rust=1.0, concrete=3.0, ice=4.0, asphalt=2.0, snow=2.6, gravel=1.3, rubber=1.0, soil=1.0, white=1.0, stake=1.0, reflect=.2, green=1.5, rail=1.0, lamp=1.0, forest=1.6, moss=1.0, grass=.5, leaf=.3, petal=.3, brook=3.0)        # metres of one tile
+SIZE = dict(rock=3.0, bark=1.2, birch=1.2, wood=1.0, galv=1.0, rust=1.0, concrete=3.0, ice=4.0, asphalt=2.0, snow=2.6, gravel=1.3, rubber=1.0, soil=1.0, white=1.0, stake=1.0, reflect=.2, green=1.5, rail=1.0, lamp=1.0, forest=1.6, moss=1.0, grass=.5, leaf=.3, petal=.3, brook=1.8)        # metres of one tile
 BASE = dict(mossrock='rock', mossbark='bark')        # these use the pictures of another surface, with moss in place of ice
 SIZE.update({k: SIZE[v] for k, v in BASE.items()})
 SECOND = dict(galv='rust', green='rust', rail='rust', forest='moss', mossrock='moss', mossbark='moss')        # what the blue of the vertex colour brings out; ice on everything else
@@ -93,15 +94,20 @@ def ice():
 
 
 def asphalt():
-    e, v = cells(9000, 81); f = fractal(82, 2, 1, 40); stone = ss(0, .0035, e); h = unit(stone * (.6 + .6 * v) + .12 * f); c = mix((.018, .018, .019), (.075, .073, .070), stone * v); e2, _ = cells(6, 83, 1, 1, .06); cr = 1 - ss(.0006, .0030, e2); c = mix(c * (1 + .12 * f)[..., None], (.008, .008, .008), cr); save('asphalt', c, np.clip(h - .8 * cr, 0, 1), .86, 0, .006)
+    e, v = cells(24000, 81); f, wear = fractal(82, 2, 1, 40), fractal(84, 1.8, 2, 60); stone = ss(0, .0028, e); h = unit(.30 * stone * (.5 + .7 * v) + .55 * wear + .25 * f); c = mix((.026, .026, .027), (.066, .064, .061), stone * v); e2, _ = cells(6, 83, 1, 1, .06); cr = 1 - ss(.0004, .0022, e2); c = mix(c * (1 + .14 * wear + .06 * f)[..., None], (.010, .010, .010), cr * .8); save('asphalt', c, np.clip(h - .5 * cr, 0, 1), .86, 0, .005)
 
 
 def snow():
-    f, g, w = fractal(91, 2.4, 1, 50), fractal(92, 1.0, 40, 500), fractal(93, 2.4, 3, 40, .7, 1.2); h = unit(.7 * f + .06 * g + .30 * w); c = mix((.70, .745, .80), (.80, .825, .85), h); save('snow', c * (1 + .012 * g)[..., None], h, .78 - .08 * ss(1, 2.5, g), 0, .013)
+    f, g, w, k = fractal(91, 2.4, 1, 50), fractal(92, 1.0, 40, 500), fractal(93, 2.4, 3, 40, .7, 1.2), fractal(94, 1.5, 12, 160, 1.6, .55); h = unit(.62 * f + .10 * g + .34 * w + .20 * k); c = mix((.70, .745, .80), (.80, .825, .85), h); save('snow', c * (1 + .012 * g)[..., None], h, .78 - .08 * ss(1, 2.5, g), 0, .019)
 
 
 def gravel():
-    e, v = cells(900, 95, 1, 1, .006); s = ss(0, .012, e); f = fractal(96, 1.4, 20, 400); h = unit(s * (.7 + .8 * v) + .08 * f); c = mix((.022, .020, .018), (.19, .178, .165), s * (.35 + .65 * v)); save('gravel', c * (1 + .12 * f)[..., None], h, .9, 0, .045)
+    """broken stone, thrown on a heap: every stone is its own block with flat faces, the upper ones cover the lower"""
+    R = np.random.default_rng(95); H, V, D = np.zeros((N, N)), np.zeros((N, N)), np.zeros((N, N)); px = N / SIZE['gravel']
+    for i in range(5200):
+        r = px * R.uniform(.010, .030) * (1.25 if R.random() < .2 else 1); q = int(r * 1.5) + 2; cx, cy = R.integers(0, N, 2); y, x = np.mgrid[-q:q + 1, -q:q + 1].astype(float); k = R.integers(5, 8); a = np.sort(R.uniform(0, 6.283, k)) if 0 else (np.arange(k) + R.uniform(-.35, .35, k)) * 6.283 / k; d = np.max([x * math.cos(t) + y * math.sin(t) - r * R.uniform(.62, 1.0) for t in a], 0); top = np.min([1.0 + (x * math.cos(t) + y * math.sin(t)) / r * R.uniform(.05, .35) for t in R.uniform(0, 6.283, 3)], 0)
+        z = R.uniform(.25, .75) + .30 * top * ss(.5, -r * .34, d); z = np.where(d < 0, z, 0); iy, ix = np.ix_((cy + np.arange(-q, q + 1)) % N, (cx + np.arange(-q, q + 1)) % N); up = z > H[iy, ix]; H[iy, ix] = np.where(up, z, H[iy, ix]); V[iy, ix] = np.where(up, R.random(), V[iy, ix]); D[iy, ix] = np.where(up, ss(0, -2.2, d), D[iy, ix])
+    f, w = fractal(96, 1.4, 20, 400), fractal(97, 2.2, 1, 12); hid = ss(.25, .85, H) * (.45 + .55 * D); c = mix((.020, .018, .016), (.205, .195, .182), hid * (.42 + .58 * V)); c = mix(c, (.16, .105, .070), (V > .86) * .45 * hid); save('gravel', c * (1 + .10 * f)[..., None], unit(.55 * unit(H) + .22 * w), .9, 0, .040)
 
 
 def soil():
@@ -135,7 +141,7 @@ def petal(): blade('petal', (.62, .62, .56), (.80, .80, .74), 145)
 
 def brook():
     """clear melt water over dark stones: the stones are painted, the ripples are real"""
-    e, v = cells(420, 151, 1, 1, .02); s = ss(0, .018, e); f, w = fractal(152, 2, 1, 40), fractal(153, 2.3, 3, 60, .55, 1.5); c = mix((.008, .012, .010), (.052, .054, .040), s * v * ss(-1.2, 1.2, f)); foam = ss(2.1, 2.8, w); save('brook', mix(c, (.30, .34, .34), foam * .35), unit(w), .06 + .3 * foam, 0, .030)
+    e, v = cells(420, 151, 1, 1, .02); s = ss(0, .018, e); f, w = fractal(152, 2, 1, 40), fractal(153, 2.3, 3, 60, .55, 1.5); c = mix((.008, .012, .010), (.052, .054, .040), s * v * ss(-1.2, 1.2, f)); foam = ss(2.1, 2.8, w); save('brook', mix(c, (.30, .34, .34), foam * .35), unit(w), .06 + .3 * foam, 0, .0065)
 
 
 def rubber():

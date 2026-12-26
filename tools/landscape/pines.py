@@ -11,7 +11,7 @@ OLD1, OLD2 = dict(h=23.5, w=4.5, r=.33, n=54, k=7, low=5.5, sag=.60, lean=.35, b
 MID, THIN = dict(h=16.5, w=3.5, r=.21, n=44, k=7, low=2.2, sag=.62, lean=.30, bare=.06), dict(h=18.0, w=2.3, r=.17, n=44, k=6, low=5.0, sag=.80, lean=.60, bare=.14)
 TREES = {'deep': {'SM_Deep_Old1': dict(OLD1, snow=.72, seed=11), 'SM_Deep_Old2': dict(OLD2, snow=.60, seed=12), 'SM_Deep_Lean': dict(OLD2, h=18.5, low=8.0, lean=2.2, snow=.45, bare=.35, seed=13), 'SM_Deep_Mid': dict(MID, snow=.80, seed=14), 'SM_Deep_Thin': dict(THIN, snow=.66, seed=15)},
          'spring': {'SM_Spring_Old1': dict(OLD1, snow=.45, sag=.42, seed=11), 'SM_Spring_Old2': dict(OLD2, snow=.45, sag=.34, seed=12), 'SM_Spring_Mid': dict(MID, snow=.5, sag=.40, seed=14), 'SM_Spring_Thin': dict(THIN, snow=.45, sag=.55, seed=15), 'SM_Spring_Young': dict(h=4.4, w=1.45, r=.06, n=16, k=5, low=.12, sag=.30, snow=.5, lean=.10, bare=.0, seed=4)}}
-T.TREES, T.CELL = TREES[SET], (9.0, 25.0)
+T.TREES, T.CELL = {k: dict(v, sides=(16, 6), roots=.30 if v['h'] > 9 else .2) for k, v in TREES[SET].items()}, (9.0, 25.0)
 
 
 def green():

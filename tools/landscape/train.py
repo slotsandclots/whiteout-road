@@ -7,7 +7,7 @@ SM_Far_Hills, SM_Far_HillsSpring (200 m of mountains to stand 200 to 300 m away)
 from land import *
 from rocks import blocks, both
 from track import PROF
-from forest import blades, flower, fern
+from forest import blades, flower, fern, pebble
 
 
 # ---- the yard
@@ -62,7 +62,9 @@ def buffer(n, snow):
     for s in (-1, 1): y = s * .7535; tube(p, [(-.1 + .9, y, .2), (.62, y, .9), (.22, y, 1.45)], .055, 'rail', 8, .02, True, .9, .3); tube(p, [(1.9, y, .25), (1.2, y, .75), (.42, y, 1.25)], .05, 'rail', 8, .02, True, .9, .3); bar(p, (.35, y, .62), (1.6, y, .62), .07, .07, 'rust')
     bar(p, (.15, -1.35, 1.22), (.15, 1.35, 1.22), .30, .34, 'wood', edge=.02, snow=.0, rough=.01, n=4); [tube(p, [(.02, s * .88, 1.22), (-.10, s * .88, 1.22), (-.105, s * .88, 1.22)], [.10, .15, .02], 'rust', 14, 0) for s in (-1, 1)]; bar(p, (.33, -1.25, 1.22), (.33, 1.25, 1.22), .05, .20, 'rust')
     if snow: ridge(p, (.15, -1.33, 1.39), (.15, 1.33, 1.39), .15, .13, 6)
-    X, Y = patch(-.3, 4.6, -3.4, 3.4, .10); d = np.hypot(np.maximum(X - 1.6, 0), np.maximum(np.abs(Y) - .9, 0)); H = (.36 + (.22 if snow else 0)) * ss(1.9, .5, d + .12 * noise(X, Y, 0, 1.4, 761)) + .04 * noise(X, Y, 0, 6 if not snow else 1.5, 762) - .06 - .30 * ss(.05, -.3, X) * snow; e = ss(1.75, 1.5, d + .10 * noise(X, Y, 0, 1.8, 763)); H = np.maximum(H, .05) * e - .30 * (1 - e) if not snow else np.where(d > 1.95, -.22, H); sheet(p, X, Y, H, -99, 'snow' if snow else 'gravel', np.stack([X * 0 + snow, X * 0 + 1, X * 0], -1)); return p
+    X, Y = patch(-.3, 4.6, -3.4, 3.4, .10); d = np.hypot(np.maximum(X - 1.6, 0), np.maximum(np.abs(Y) - .9, 0)); H = (.36 + (.22 if snow else 0)) * ss(1.9, .5, d + .12 * noise(X, Y, 0, 1.4, 761)) + .04 * noise(X, Y, 0, 6 if not snow else 1.5, 762) - .06 - .30 * ss(.05, -.3, X); H = H if snow else .40 * ss(2.3, .4, d + .25 * noise(X, Y, 0, 1.1, 763)) + .04 * noise(X, Y, 0, 6, 762) - .05 - .14 * ss(1.7, 2.4, d) - .5 * ss(.10, -.2, X); H = np.where(d > (1.95 if snow else 2.6), -.22, H); sheet(p, X, Y, H, -99, 'snow' if snow else 'gravel', np.stack([X * 0 + snow, X * 0 + 1, X * 0], -1)); R = np.random.default_rng(766)
+    if not snow: loose(p, [(1.6 + math.cos(a) * r, math.sin(a) * (r + .9)) for a, r in zip(R.uniform(-1.6, 1.6, 170), 1.5 + np.abs(R.normal(0, .45, 170)))], lambda x, y: .40 * float(ss(2.3, .4, math.hypot(max(x - 1.6, 0), max(abs(y) - .9, 0)))) - .04)
+    return p
 
 
 def stand(n):
@@ -73,13 +75,13 @@ def stand(n):
 # ---- the pass
 def ledge(n, seed):
     p = Piece(n); L = 20; X, Y = patch(-L / 2, L / 2, -7, 24, .17); q = lambda f: both(f, X, L, seed); rough = q(lambda a, s: .55 * fbm(a, Y, 0, .30, s, 4)); lip = 4.4 + q(lambda a, s: .55 * noise(a, 0, 0, .22, s + 11)); down = np.maximum(0, Y - lip); steep = .30 * down + .62 * np.maximum(0, down - 1.2) + .25 * np.maximum(0, down - 6); wall = ss(-3.2, -5.4, Y)
-    H = .10 + .10 * ss(3.0, 3.8, np.abs(Y)) + .55 * wall + rough * ss(.3, 3, down) * 1.6 - steep + .025 * q(lambda a, s: noise(a, Y, 0, 1.2, s + 12)) + .20 * np.exp(-((Y - lip + .5) / .55) ** 2); crag = q(lambda a, s: noise(a * .9, Y * .5, 0, .30, s + 14)); H = H + ss(.15, .55, crag) * ss(2.5, 6, down) * (1.1 + .5 * q(lambda a, s: fbm(a, Y, 0, .8, s + 15, 3))); H = np.where(np.abs(Y) < 3.0, -.05, H)
+    H = .10 + .10 * ss(3.0, 3.8, np.abs(Y)) + .55 * wall + .95 * ss(-3.9, -5.7, Y) * (1 + .5 * q(lambda a, s: noise(a, 0, 0, .35, s + 16))) + rough * ss(.3, 3, down) * 1.6 - steep + .025 * q(lambda a, s: noise(a, Y, 0, 1.2, s + 12)) + .20 * np.exp(-((Y - lip + .5) / .55) ** 2); crag = q(lambda a, s: noise(a * .9, Y * .5, 0, .30, s + 14)); H = H + ss(.15, .55, crag) * ss(2.5, 6, down) * (1.1 + .5 * q(lambda a, s: fbm(a, Y, 0, .8, s + 15, 3))); H = np.where(np.abs(Y) < 3.0, -.05, H)
     g = np.hypot(*np.gradient(H, .17)); red = 1 - ss(.95, 1.6, g + .3 * q(lambda a, s: noise(a, Y, 0, 1.4, s + 13))); sheet(p, X, Y, H, -99, 'rock', np.stack([red, 1 - .12 * ss(.5, 1.5, g), X * 0], -1), 17000, agg=4); return p
 
 
 def drift(n):
     """blown off the rock wall (-y) across both rails; deepest at the wall"""
-    p = Piece(n); X, Y = patch(-9, 9, -5.2, 5.6, .11); u = X + .25 * Y + .5 * noise(Y, 0, 0, .3, 731); top = np.exp(-(np.abs(u + .8) / np.where(u < -.8, 4.2, 2.3)) ** 2.4); across = 1.55 + .28 * (-Y) + .25 * noise(X, Y, 0, .35, 732); across = np.where(Y > 2.5, across * ss(5.6, 2.2, Y), across); H = top * across + (.05 * noise(X * .5, Y, 0, 1.1, 733) + .055 * (1 - np.abs(noise(X * 1.5 + .8 * Y, Y * .35, 0, .8, 734))) ** 2 + .02 * noise(X * 2, Y * .6, 0, 1.6, 735)) * top; H = H + .13 - .75 * ss(.80, .985, np.maximum(np.abs(X) / 9, np.abs(Y + -.2) / 5.4)); sheet(p, X, Y, H, -99, 'snow', np.stack([X * 0 + 1, X * 0 + 1, X * 0], -1), 9000, agg=3); return p
+    p = Piece(n); X, Y = patch(-9, 9, -5.2, 5.6, .11); u = X + .25 * Y + .5 * noise(Y, 0, 0, .3, 731); top = np.exp(-(np.abs(u + .8) / np.where(u < -.8, 4.0, 2.2)) ** 1.9); across = 1.55 + .28 * (-Y) + .25 * noise(X, Y, 0, .35, 732); across = np.where(Y > 2.5, across * ss(5.6, 2.2, Y), across); H = top * across + (.05 * noise(X * .5, Y, 0, 1.1, 733) + .055 * (1 - np.abs(noise(X * 1.5 + .8 * Y, Y * .35, 0, .8, 734))) ** 2 + .02 * noise(X * 2, Y * .6, 0, 1.6, 735)) * top; H = H + .34 * ss(2.75, 1.45, np.abs(Y)) + .115 + .55 * ss(-3.2, -5.4, Y) + top ** .5 * .06 * noise(X, Y, 0, 2.6, 736) - .17 * ss(.42, .0, top) - .5 * ss(.93, 1.0, np.maximum(np.abs(X) / 9, np.abs(Y - .2) / 5.4)); sheet(p, X, Y, H, -99, 'snow', np.stack([X * 0 + 1, X * 0 + 1, X * 0], -1), 9000, agg=3); return p
 
 
 def tunnel(n):
@@ -109,17 +111,33 @@ def plants(n):
     return p
 
 
+def loose(p, L, z):
+    """single stones that rolled off the bed"""
+    R = np.random.default_rng(765); [pebble(p, R, (x, y, max(z(x, y), -.01) + r * .3), r, 'gravel', .7) for x, y in L for r in (R.uniform(.016, .042),)]
+
+
 def green_track(n):
     import track; p = Piece(n); L = 10; R = np.random.default_rng(3); track.rails(p, L, 0)
     for i, x in enumerate(np.arange(-L / 2 + .3, L / 2, .6)): a = R.normal(0, .012); bar(p, (x + a, -1.28 + R.normal(0, .03), .29), (x - a, 1.28 + R.normal(0, .03), .29), .23, .17, 'wood', edge=.012, seed=i)
-    X, Y = patch(-L / 2, L / 2, -3.4, 3.4, .085); a = 2 * np.pi * X / L; q = lambda s, k: noise(np.cos(a) * 1.59, np.sin(a) * 1.59, Y, s, k); H = .34 * ss(2.75, 1.45, np.abs(Y) + .10 * q(1.4, 1)) - .02 + .04 * q(6, 3); rim = ss(3.02, 2.80, np.abs(Y) + .12 * q(1.8, 7)); H = np.maximum(H, .05 + .02 * q(4, 8)) * rim - .30 * (1 - rim); sheet(p, X, Y, H, -99, 'gravel', np.stack([X * 0, .92 + .08 * q(1, 4), X * 0], -1)); return p
+    X, Y = patch(-L / 2, L / 2, -3.4, 3.4, .085); a = 2 * np.pi * X / L; q = lambda s, k: noise(np.cos(a) * 1.59, np.sin(a) * 1.59, Y, s, k); H = .36 * ss(3.05, 1.35, np.abs(Y) + .22 * q(1.1, 1)) - .04 + .045 * q(6, 3) - .12 * ss(2.6, 3.3, np.abs(Y)); sheet(p, X, Y, H, -99, 'gravel', np.stack([X * 0, .92 + .08 * q(1, 4), X * 0], -1)); loose(p, [(R.uniform(-L / 2, L / 2), s * (2.35 + abs(R.normal(0, .42)))) for s in (-1, 1) for _ in range(150)], lambda x, y: .36 * float(ss(3.05, 1.35, abs(y))) - .03); return p
+
+
+def worn(H, times=46, k=.055):
+    """rain runs down, gathers and cuts gullies: each point passes its water to its lowest neighbour"""
+    a, b = H.shape; idx = np.arange(a * b).reshape(a, b); D = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]
+    for _ in range(times):
+        P = np.pad(H, 1, constant_values=1e9); S = np.stack([(H - P[1 + i:a + 1 + i, 1 + j:b + 1 + j]) / math.hypot(i, j) for i, j in D]); best = S.argmax(0); fall = np.maximum(S.max(0), 0); d = np.array(D)[best]; to = (np.clip(np.arange(a)[:, None] + d[..., 0], 0, a - 1) * b + np.clip(np.arange(b)[None] + d[..., 1], 0, b - 1)).ravel(); W = [1.0] * (a * b); T = to.tolist(); go = (fall > 0).ravel()
+        for i in np.argsort(-H.ravel()).tolist():
+            if go[i]: W[T[i]] += W[i]
+        W = np.array(W).reshape(a, b); H = H - np.minimum(k * np.sqrt(W) * fall, .45 * fall + .02); H = H * .94 + ndi.uniform_filter(H, 3, mode='nearest') * .06
+    return H, W
 
 
 def hills(n, spring):
-    """ridges and gullies; dark woods below, snow above"""
-    p = Piece(n); X, Y = patch(-100, 100, 0, 90, 1.0); wx, wy = X + 9 * noise(X, Y, 0, .03, 780), Y + 9 * noise(X, Y, 0, .03, 781); fold = lambda s, k: 1 - np.abs(noise(wx, wy * .45, 0, s, k)) * 1.25; top = 38 + 12 * noise(X, 0, 0, .014, 771) + 7 * noise(X, 3, 0, .04, 772); up = ss(0, 74, Y) ** 1.1
-    H = up * (top * ss(100, 62, np.abs(X)) ** .8 * (.62 + .26 * fold(.028, 773) + .16 * fold(.062, 774)) + 6 * fold(.13, 775) * up + 2.2 * fbm(X, Y, 0, .25, 776, 3)) - 2 * (Y < 1.5); gx, gy = np.gradient(H, 1.0); g = np.hypot(gx, gy); line = (30 if spring else 21) + 5 * fbm(X, Y, 0, .07, 777, 3) + 5 * gx; wood = ss(3, -3, H - line) * ss(-.55, -.15, fbm(X, Y, 0, .16, 778, 4)); speck = noise(X, Y, 0, .8, 779)
-    red = np.clip(ss(-2, 3, H - line + 4 * speck) * (1 - .8 * ss(1.05, 1.5, g)), 0, 1) if spring else np.clip(1 - wood * (.62 + .35 * speck) - ss(1.1, 1.6, g), 0, 1); G = 1 - (.45 * wood * (.8 + .5 * speck)) - .18 * ss(-.1, .6, gx) * (1 - wood); sheet(p, X, Y, H, -99, 'forest' if spring else 'rock', np.stack([red, G, (.55 + .3 * speck) * wood + .35 * (1 - wood) if spring else X * 0], -1), 15000, agg=4); return p
+    """ridges and gullies cut by water; dark woods below, snow above and in the gullies"""
+    p = Piece(n); X, Y = patch(-100, 100, 0, 90, 1.0); wx, wy = X + 9 * noise(X, Y, 0, .03, 780), Y + 9 * noise(X, Y, 0, .03, 781); fold = lambda s, k: 1 - np.abs(noise(wx, wy * .6, 0, s, k)) * 1.25; top = 44 + 13 * noise(X, 0, 0, .014, 771) + 7 * noise(X, 3, 0, .04, 772); up = ss(0, 78, Y) ** 1.1
+    H = up * (top * ss(100, 62, np.abs(X)) ** .8 * (.58 + .30 * fold(.028, 773) + .18 * fold(.062, 774)) + 7 * fold(.13, 775) * up + 2.6 * fbm(X, Y, 0, .22, 776, 4)); H, W = worn(H, 7, .035); H = H - 2 * (Y < 1.5); gx, gy = np.gradient(H, 1.0); g = np.hypot(gx, gy); low = ndi.gaussian_filter(H, 2.2) - H; line = (33 if spring else 20) + 4 * fbm(X, Y, 0, .07, 777, 3) + 5 * gx - 7 * np.clip(low, -1, 1.4); speck = noise(X, Y, 0, .8, 779); wood = ss(4, -2, H - (26 if spring else 24) - 5 * fbm(X, Y, 0, .09, 782, 3) + 6 * np.clip(low, 0, 1)) * ss(-.75, -.30, fbm(X, Y, 0, .16, 778, 4))
+    red = np.clip(ss(-3, 3, H - line + 4 * speck) * (1 - .85 * ss(1.15, 1.7, g)), 0, 1); red = red if spring else np.maximum(red, .9 * (1 - ss(1.2, 1.7, g))) * (1 - wood * (.60 + .35 * speck)); G = np.clip(1 - .66 * wood * (.85 + .4 * speck) - .22 * ss(.2, 1.2, low) * (1 - wood), .2, 1); sheet(p, X, Y, H, -99, 'mossrock' if spring else 'rock', np.stack([red, G, np.clip(.95 * wood + .55 * ss(1.1, .6, g), 0, 1) if spring else X * 0], -1), 26000, agg=3); return p
 
 
 BUILD = {'SM_Yard_Ground': yard, 'SM_Yard_Rails': rails, 'SM_Buffer': lambda n: buffer(n, 0), 'SM_Buffer_Snow': lambda n: buffer(n, 1), 'SM_Switch_Stand': stand, 'SM_Pass_A': lambda n: ledge(n, 721), 'SM_Pass_B': lambda n: ledge(n, 726), 'SM_Pass_Drift': drift, 'SM_Pass_Tunnel': tunnel,

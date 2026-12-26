@@ -73,8 +73,8 @@ def wood(kind):
 def ring(kind):
     """the wood goes on behind the clearing: trees round it, and plain ground"""
     import pines, forest; T = pines.T; N = [k for k in T.TREES if 'Young' not in k]; T.shade('M_ConiferFar', 'T_ConiferFar_'); have = {n: T.card(n) for n in N}; [setattr(o, 'location', (0, 0, -90)) for o in have.values()]
-    for k, x, y, a, s in forest.outside(): o = bpy_copy(have[N[k % len(N)]]); o.location = (x, y, -.4); o.rotation_euler.z = math.radians(a); o.scale = (s, s, s)
-    X, Y = patch(-75, 75, -75, 75, .6); p = Piece('far'); H = -.42 + .5 * fbm(X, Y, 0, .09, 77, 3) * ss(30, 38, np.maximum(abs(X), abs(Y))) - 2.5 * (np.maximum(abs(X), abs(Y)) < 28); sheet(p, X, Y, H, -99, 'forest', np.stack([X * 0 + (kind == 'deep'), X * 0 + 1, .5 + 0 * X], -1)); p.mesh()
+    for k, x, y, a, s in forest.outside(): o = bpy_copy(have[N[k % len(N)]]); o.location = (x, y, float(forest.beyond(np.array([x]), np.array([y]))[0]) - .1); o.rotation_euler.z = math.radians(a); o.scale = (s, s, s)
+    place('SM_Clearing_%sAround' % ('Winter' if kind == 'deep' else 'Spring'), 0, 0)
 
 
 def light(energy, col, way, sky, strength, exposure):
@@ -117,10 +117,10 @@ def house(x0, x1, y, h, deep=14, door=None, seed=0):
 
 
 def city():
-    [place(('SM_City_Street_Ruts', 'SM_City_Street_Ruts', 'SM_City_Street_RutsDoor', 'SM_City_Street_RutsEnd', 'SM_City_Street')[i], -15 + 10 * i, 0) for i in range(5)]; place('SM_City_Cross', 39.5, 0); [place(('SM_City_Street', 'SM_City_Street_Drift')[i % 2], 54 + 10 * i, 0) for i in range(4)]; [place('SM_PlowWall_A', 92, y, 90) for y in (-4, 4)]
+    [place(('SM_City_Street_Ruts', 'SM_City_Street_Ruts', 'SM_City_Street_RutsDoor', 'SM_City_Street_RutsEnd', 'SM_City_Street')[i], -15 + 10 * i, 0) for i in range(5)]; place('SM_City_Cross', 39.5, 0); [place(('SM_City_Street', 'SM_City_Street_Drift')[i % 2], 54 + 10 * i, 0) for i in range(4)]; [place('SM_PlowWall_A', 90, y, 90) for y in (-8, -4, 0, 4, 8)]; house(93, 120, -14, 25, 28, seed=11); [place(('SM_City_Street', 'SM_City_Street_Drift')[i % 2], 39.5, s * (14.5 + 10 * i), 90) for i in range(4) for s in (-1, 1)]; [place('SM_City_WalkDrift', 39.5, s * (14.5 + 10 * i), a) for i in range(4) for s in (-1, 1) for a in (90, 270)]
     for i, x in enumerate((-15, -5, 5, 15, 25, 54, 64, 74, 84)): place('SM_City_WalkDoor' if x == 5 else ('SM_City_Walk', 'SM_City_WalkDrift')[i % 2], x, 0); place(('SM_City_WalkDrift', 'SM_City_Walk')[i % 2], x, 0, 180)
-    house(-14, 0, 9.5, 14.4, seed=1); house(0, 11, 9.5, 21.6, door=5, seed=2); house(11, 30, 9.5, 10.8, seed=3); house(-10, 4, -9.5, 18, seed=4); house(4, 18, -9.5, 10.8, seed=5); house(18, 30, -9.5, 25.2, seed=6); house(49, 66, 9.5, 28, seed=7); house(49, 62, -9.5, 18, seed=8); house(66, 90, 9.5, 14.4, seed=9); house(62, 90, -9.5, 21.6, seed=10)
-    place('SM_City_Car', 13, 4.75); place('SM_City_Car', 20, -4.7, 180); place('SM_City_Car', 24.5, 4.8, 4); place('SM_City_Signal', 31.0, 6.7, 0, 1, .15); place('SM_City_Signal', 48.2, -6.7, 180, 1, .15); [place('SM_Lamp_Town', x, 6.6, -90, 1, .15) for x in (-4, 22, 60)]; place('SM_Lamp_Town', 9, -6.6, 90, 1, .15); [place('SM_Bare_Sapling', x, y, 0, 1, .15) for x, y in ((-1, 7.2), (17, 7.2), (14, -7.2))]
+    house(-14, 0, 9.5, 14.4, seed=1); house(0, 11, 9.5, 21.6, door=5, seed=2); house(11, 30, 9.5, 10.8, seed=3); house(-10, 4, -9.5, 18, seed=4); house(4, 18, -9.5, 10.8, seed=5); house(18, 30, -9.5, 25.2, seed=6); house(49, 66, 9.5, 28, seed=7); house(49, 62, -9.5, 18, seed=8); house(66, 90, 9.5, 14.4, seed=9); house(62, 90, -9.5, 21.6, seed=10); house(49, 75, 24, 21.6, 26, seed=12); house(49, 75, -24, 25.2, 26, seed=13); house(4, 30, 24, 18, 26, seed=14); house(4, 30, -24, 14.4, 26, seed=15); house(18, 62, 57, 25, 10, seed=16); house(18, 62, -57, 18, 10, seed=17)
+    place('SM_City_Car_Pickup', 13.6, 4.75, 180); place('SM_City_Car_Van', 20, -4.7); place('SM_City_Car', 26, 4.8, 184); place('SM_City_Car', -7, -4.75, 2); place('SM_City_Car', 15.6, 1.75).location.z = -.12; place('SM_City_Signal', 31.0, 6.7, 0, 1, .15); place('SM_City_Signal', 48.2, -6.7, 180, 1, .15); [place('SM_Lamp_Town', x, 6.6, -90, 1, .15) for x in (-4, 22, 60)]; place('SM_Lamp_Town', 9, -6.6, 90, 1, .15); [place('SM_Bare_Sapling', x, y, 0, 1, .15) for x, y in ((-1, 7.2), (17, 7.2), (14, -7.2))]
     haze(.010, (.72, .80, .95)); flakes(1800, ((-12, -6, 0), (12, 8, 6))); LIGHT[:] = [.9, (1, .80, .62), (.75, .25, -.32), (.34, .42, .55), .9, 1.1]; V = {'creek': ((-9.5, -2.6, 1.8), (12, 1.2, 1.6), 24), 'door': ((1.0, -1.6, 2.3), (6.0, 8, .3), 22), 'side': ((27, -2, 2.2), (40, 3, 1.4), 22)}; return ('day', *V[VIEWED])
 
 
@@ -156,7 +156,7 @@ def mountain():
 def line_end():
     import train; place('SM_End_Ground', 0, 0); place('SM_End_Plants', 0, 0); [place('SM_Track_Spring', x, 0) for x in (-25, -15, -5, 5)]; place('SM_Buffer', 10, 0); h = lambda x, y: float(train.meadow(np.array([float(x)]), np.array([float(y)]))[0]); R = np.random.default_rng(8); L = [(R.uniform(-29, 14), s * R.uniform(15, 29)) for s in (-1, 1) for _ in range(26)]; pines_at('spring', L, h); on2 = lambda n, x, y, a=0: place(n, x, y, a, 1, h(x, y))
     for n, x, y in (('SM_Spring_Birch1', 4, 8.5), ('SM_Spring_Birch2', 8, 10.5), ('SM_Spring_Birch1', -9, -9.5), ('SM_Moss_Rock1', 7.5, 6.0), ('SM_Moss_Rock2', -2, 6.4), ('SM_Moss_Log', -6, -6.6), ('SM_Spring_Birch2', 15, -8)): on2(n, x, y, 20)
-    X, Y = patch(-120, 200, -160, 160, 2.5); g = Piece('far'); r = np.maximum(np.abs(X), np.abs(Y)); sheet(g, X, Y, -1.2 - .09 * np.maximum(0, X - 29) - 4 * (r < 27) + .6 * fbm(X, Y, 0, .05, 5, 3), -99, 'forest', np.stack([ss(.2, .5, fbm(X, Y, 0, .05, 6, 3)), X * 0 + 1, X * 0 + .9], -1)); g.mesh(); [place('SM_Far_HillsSpring', 175 + abs(y + 40) * .1, y, -90, 1, -18) for y in (-150, -40, 75)]
+    X, Y = patch(-120, 200, -160, 160, 2.5); g = Piece('far'); r = np.maximum(np.abs(X), np.abs(Y)); sheet(g, X, Y, -1.2 - .09 * np.maximum(0, X - 29) - 4 * (r < 27) + .6 * fbm(X, Y, 0, .05, 5, 3), -99, 'forest', np.stack([ss(.2, .5, fbm(X, Y, 0, .05, 6, 3)), X * 0 + 1, X * 0 + .9], -1)); g.mesh(); [place('SM_Far_HillsSpring', 210 * math.cos(math.radians(a)), 210 * math.sin(math.radians(a)), a - 90, s, -18) for a, s in ((-75, 1), (-38, 1.1), (0, 1), (38, 1.15), (75, 1), (112, 1))]
     haze(.0022, (.90, .92, .95)); LIGHT[:] = [9, (1, .88, .68), (.62, .50, -.42), (.30, .52, .95), 1.2, .45]; V = {'creek': ((-9.5, -2.4, 1.9), (12, 1.0, 1.2), 24), 'door': ((3.5, -3.6, 1.2), (10, .6, .9), 28), 'side': ((-4, -14, 2.6), (4, 3, 1.0), 24)}; return ('day', *V[VIEWED])
 
 
