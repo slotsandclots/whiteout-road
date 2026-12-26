@@ -39,7 +39,7 @@ def tree(name, lod=0):
     # trunk: the snowy strip of the bark sits on -X
     m = T.get('sides', (9, 6))[lod]; rows = np.concatenate([[-.5, 0, .15, .4] if 'roots' not in T else [-.6, -.25, -.08, .06, .2, .42], np.linspace(.9, h, (12, 6)[lod])]); P, U, C, N = [], [], [], []
     for z in rows:
-        a = [math.pi + 2 * math.pi * (j / m - .14) for j in range(m + 1)]; c = axis(z); r = rad(z); toe = lambda q: 1 + T.get('roots', 0) * math.exp(-max(0, z + .1) / .28) * (max(0, math.cos(2.5 * q + T['seed'])) ** 3 * 1.5 + .3 * math.sin(3 * q + T['seed']))        # roots that run into the ground
+        a = [math.pi + 2 * math.pi * (j / m - .14) for j in range(m + 1)]; c = axis(z); r = rad(z); toe = lambda q: 1 + T.get('roots', 0) * math.exp(-max(0, z + .1) / .28) * (max(0, math.cos(4 * q + T['seed'])) * .9 + .5 * math.sin(2 * q + T['seed']))        # roots that run into the ground
         P.append([c + Vector((math.cos(q), math.sin(q), 0)) * r * toe(q) for q in a]); N.append([Vector((math.cos(q), math.sin(q), .1)) for q in a]); U.append([(.75 + .25 * j / m, z / 4) for j in range(m + 1)]); C.append([(0, .5, .55)] * (m + 1))
     S.grid(P, U, C, N)
     for i in range(T['n']):
