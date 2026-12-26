@@ -202,6 +202,13 @@ public:
 
 	// ----- the cinematic layer (WRCine.cpp)
 	UWRAudio* GetAudio() const { return Audio; }
+
+	// ----- graphics settings
+	/** Frame rate limit in FPS; 0 means uncapped. Saved to GGameUserSettingsIni. */
+	int32 GetFrameRateLimit() const { return FrameRateLimit; }
+	void SetFrameRateLimit(int32 NewLimit);
+	bool GetVSync() const { return bVSync; }
+	void SetVSync(bool bEnable);
 	/** The HUD starts a subtitle line: plays its voice file if there is one and aims the camera. Returns the voice length, 0 if silent. */
 	float StartLine(const FWRLine& Line);
 	/** How much longer than the voice the line stays, for a sound that comes after it. */
@@ -280,6 +287,12 @@ private:
 	void InitDebug();
 	void SaveTuning();
 	void TickDebug(float RealDt);
+
+	int32 FrameRateLimit = 60;
+	bool bVSync = false;
+	bool bExternalFpsLimit = false;
+	void InitGraphicsSettings();
+	void ApplyGraphicsSettings();
 	/** -WRScript=<file>: plays a list of steps by itself (WRScript.cpp). */
 	void TickScript(float RealDt);
 	void Tuned();
