@@ -7,8 +7,8 @@ GLOWS = {'WarmPane': ((1.0, .33, .07), .42), 'BulbWarm': ((1.0, .66, .32), 14.0)
 W0, W1, L, H = -500 - T, 500 + T, 520 + 2 * T, 330; X = L - T; PF = 330; OUT = (-T - PF, -640, X, 640); PITCH = .58; WALL, TRIM, BROWN = (.70, .58, .34), (.24, .13, .08), (.38, .22, .13)
 def clock(m, at, yaw):
     """A round station clock that has stopped at ten to four."""
-    m.at(at, (0, 0, yaw)); m.tube([(0, -26, 34), (0, -8, 34), (0, 0, 27)], 1.8, 'Rust', IRON, 8); m.M = m.M @ Matrix.Rotation(math.pi / 2, 4, 'Y'); m.lathe([[27, -7], [29, -5], [29, 5], [27, 7]], 'Rust', (.06, .07, .07), 32, cap=False); [m.lathe([[.1, z], [26.5, z]], 'Enamel', (.85, .83, .74), 32) for z in (-6, 6)]
-    for z in (-6.6, 6.6):
+    m.at(at, (0, 0, yaw)); m.tube([(0, -26, 34), (0, -8, 34), (0, 0, 27)], 1.8, 'Rust', IRON, 8); m.M = m.M @ Matrix.Rotation(math.pi / 2, 4, 'Y'); m.lathe([[27, -7], [29, -5], [29, 5], [27, 7]], 'Rust', (.06, .07, .07), 32, cap=False); [m.lathe([[.1, z], [27.5, z]], 'Enamel', (.85, .83, .74), 32, cap=False) for z in (-6, 6)]
+    for z in (-6.7, 6.7):
         for i in range(12): a = i * math.pi / 6; m.box((22 * math.cos(a) - 1.4, 22 * math.sin(a) - 1.4, z - .2), (22 * math.cos(a) + 1.4, 22 * math.sin(a) + 1.4, z + .2), 'Plain', DARK, 0)
         for a, l, w in ((math.radians(120 if z > 0 else 60), 13, 1.3), (math.radians(-120 if z > 0 else -60), 20, .9)): m.add([(-w * math.sin(a), w * math.cos(a), z), (w * math.sin(a), -w * math.cos(a), z), (l * math.cos(a), l * math.sin(a), z)], [[0, 1, 2]], 'Plain', DARK)
     m.at()
@@ -47,7 +47,9 @@ def build():
     m.at((P0 + 40, -560, 0)); m.box((-9, -9, -60), (9, 9, 20), 'Cast', (.7, .67, .6), 1); m.tube([(0, 0, 0), (0, 0, 560)], 6, 'Rust', (.40, .39, .36), 10); [m.tube([(12, q, 0), (12, q, 540)], 1, 'Rust', IRON, 5) for q in (-14, 14)]; [m.box((11, -14, 26 + 30 * i), (13, 14, 28 + 30 * i), 'Rust', IRON, 0) for i in range(17)]; m.lathe([[7, 556], [9, 562], [.1, 586]], 'Rust', IRON, 10); m.M = m.M @ Matrix.Translation((-8, 0, 520)) @ Matrix.Rotation(math.radians(28), 4, 'X'); m.box((-2, 8, -9), (0, 128, 9), 'Clap', (.52, .09, .05), .5, 1); m.box((-3, 100, -9), (.6, 110, 9), 'Clap', (.75, .73, .66), .3, 1); m.box((-3, -24, -8), (4, 6, 8), 'Rust', IRON, 1)
     m.at(); s.at()
     for q_, k in zip(Q, (3, 13)): blanket(s, q_, 34, k, hang=12, cell=22); icicles(s, (q_[0].x, q_[0].y + (4 if q_[0].y < q_[1].y else -4), q_[0].z - 9), (q_[1].x, q_[1].y, q_[1].z - 9), 5 + k, longest=80, per=16)
-    snowsheet(s, lambda a, b: (P0 - 6 + (170 - 40 * n3(b * 14, 1, 3)) * a, -644 + 1288 * b, -10 + (24 + 7 * n3(a * 3, b * 24, 2)) * min(1, a * 9) ** .6 * min(1, (1 - a) * 3.2) + (10 * a)), 14, 60)
+    def fallen(a, b):      # snow on the half of the platform that the roof does not cover, thin at both ends and towards the wall
+        w = 178 - 44 * n3(b * 14, 1, 3); x = -7 + w * a; e = min(1, (x + 7) / 16) ** .5 * min(1, b * 14, (1 - b) * 14) ** .5 * min(1, (1 - a) * 3) ** .8; return (P0 + x, -641 + 1282 * b, -9 * max(0, 1 - (x + 7) / 6) - .8 * min(1, (x + 7) / 6) + (19 + 7 * n3(a * 3, b * 24, 2)) * e)
+    snowsheet(s, fallen, 16, 72, lip=1.7)
     drifts(s, (-T, W0 - 130, X + 40, W1 + 130), 44, 170, 91, clear=[(-T - 60, y, 260) for y in (-300, 0, 300)], lee=(0, 1), z=-36, floor=-13, step=20); s.at(); [place(n) for n in ('Station_Shell', 'Station_Snow', 'Station_Dark', 'Station_Lit')]
 GROUND = -40
 LAMPS = [{'at': (-T - 36, -90, 230), 'w': 22, 'size': 4}, {'at': (-T - 36, 430, 230), 'w': 22, 'size': 4}, {'at': (-100, -355, 150), 'w': 8, 'size': 50, 'lit': True}, {'at': (-T - 170, 195, 150), 'w': 12, 'size': 60, 'lit': True}]
