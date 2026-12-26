@@ -495,8 +495,15 @@ void SWRHud::Rebuild()
 		{
 			Root->AddSlot().VAlign(VAlign_Bottom).HAlign(HAlign_Right).Padding(0, 0, 34, 26)
 			[
-				// for the first seconds only
-				SNew(SBox).Visibility_Lambda([Dir]() { const AWRDirector* D = Dir.Get(); return D && D->GetSequenceTime() < 5.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[Text(TEXT("right-click to skip"), 17, ColDim, TEXT("Regular"), false)]
+				// fades out gently after the opening seconds
+				SNew(STextBlock).Font(Font(17, TEXT("Regular"))).Visibility(EVisibility::HitTestInvisible)
+				.Text(FText::FromString(TEXT("right-click to skip")))
+				.ColorAndOpacity_Lambda([Dir]()
+				{
+					const float T = Dir.IsValid() ? Dir->GetSequenceTime() : 99.f;
+					const float A = 1.f - FMath::SmoothStep(3.5f, 5.5f, T);
+					return FSlateColor(FLinearColor(ColDim.R, ColDim.G, ColDim.B, ColDim.A * A));
+				})
 			];
 		}
 		ChildSlot[Root];
@@ -553,7 +560,7 @@ TSharedRef<SWidget> SWRHud::BuildStatus()
 	if (G->GetHoursLeft() >= 0)
 	{
 		const int32 Spare = G->GetHoursSpare();
-		Stat(TEXT("Harbor freezes in"), FString::Printf(TEXT("%d h"), G->GetHoursLeft()), Spare < 0 ? ColRed : (Spare < 4 ? ColAmber : ColText));
+		Stat(G->IsInland() ? TEXT("Road closes in") : TEXT("Harbor freezes in"), FString::Printf(TEXT("%d h"), G->GetHoursLeft()), Spare < 0 ? ColRed : (Spare < 4 ? ColAmber : ColText));
 	}
 	Stat(TEXT("Weather"), G->GetWeatherLabel());
 	const FWRJ& ResList = G->GetData()->Config[TEXT("resources")];
@@ -852,6 +859,32 @@ TSharedRef<SWidget> SWRHud::BuildSettings()
 		GConfig->SetBool(HudSection, TEXT("On"), bSubtitles, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni);
 	});
 	Col->AddSlot().AutoHeight().Padding(0, 2, 0, 0)[Text(TEXT("Subtitles off only hides lines that have a recorded voice."), 12, ColDim, TEXT("Italic"), false)];
+	if (Dir.IsValid())
+	{
+		Col->AddSlot().AutoHeight().Padding(0, 14, 0, 8)[Text(TEXT("GRAPHICS"), 13, ColDim, TEXT("Bold"), false)];
+		static const int32 FpsOptions[] = { 30, 60, 120, 0 };
+		const int32 CurFps = Dir->GetFrameRateLimit();
+		int32 FpsIdx = 1;
+		for (int32 i = 0; i < UE_ARRAY_COUNT(FpsOptions); ++i)
+		{
+			if (FpsOptions[i] == CurFps) { FpsIdx = i; break; }
+		}
+		const FString FpsLabel = CurFps > 0 ? FString::Printf(TEXT("%d FPS"), CurFps) : FString(TEXT("Uncapped"));
+		Row(TEXT("Frame rate limit"), FpsLabel, [Dir, FpsIdx](int32 Step)
+		{
+			if (AWRDirector* D = Dir.Get())
+			{
+				const int32 NextIdx = FMath::Clamp(FpsIdx + Step, 0, (int32)UE_ARRAY_COUNT(FpsOptions) - 1);
+				D->SetFrameRateLimit(FpsOptions[NextIdx]);
+			}
+		});
+		const bool bVSyncOn = Dir->GetVSync();
+		Row(TEXT("VSync"), bVSyncOn ? TEXT("On") : TEXT("Off"), [Dir, bVSyncOn](int32)
+		{
+			if (AWRDirector* D = Dir.Get()) { D->SetVSync(!bVSyncOn); }
+		});
+		Col->AddSlot().AutoHeight().Padding(0, 2, 0, 0)[Text(TEXT("Default is 60 FPS to keep graphics card power and heat down."), 12, ColDim, TEXT("Italic"), false)];
+	}
 	if (Dir.IsValid() && !Dir->IsMenu())
 	{
 		Col->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 14, 0, 0)
@@ -1204,7 +1237,7 @@ TSharedRef<SWidget> SWRHud::BuildEnding()
 				+ SVerticalBox::Slot().AutoHeight().Padding(18, 2, 0, 0)[Text(R.Came, 15, ColAmber)]);
 		}
 	}
-	const TCHAR* Closing = bArrived || S.Result == TEXT("what_you_ate") || S.Result == TEXT("one_over") || S.Result == TEXT("one_short") || S.Result == TEXT("save_a_seat") || S.Result == TEXT("everybody_answers") ? TEXT("You reached the coast.") : (S.Result == TEXT("you_stayed") ? TEXT("They reached the coast.") : TEXT("The road ends here."));
+	const TCHAR* Closing = G->GetData()->Unlocks[TEXT("inland")].Includes(S.Result) && S.Stage != TEXT("coast") ? TEXT("You found somewhere to stay.") : bArrived || S.Result == TEXT("what_you_ate") || S.Result == TEXT("one_over") || S.Result == TEXT("one_short") || S.Result == TEXT("save_a_seat") || S.Result == TEXT("everybody_answers") ? TEXT("You reached the coast.") : (S.Result == TEXT("you_stayed") ? TEXT("They reached the coast.") : TEXT("The road ends here."));
 	Timed.Add(SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 18, 0, 0)
 		[

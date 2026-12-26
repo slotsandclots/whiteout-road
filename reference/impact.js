@@ -32,7 +32,7 @@ function decide(g, style, r) {
     if (style === 'random') return any(open).id;
     const chore = open.find(c => /^treat_|^repair$/.test(c.id)) || open.find(c => c.id === 'board' || (c.id === 'take' && g.S.phase === 'opening')); if (chore) return chore.id;
     // the hours: everybody but the random player keeps enough of them for the road and the nights
-    const C = g.D.config.clock; const spare = C.on ? g.S.hours - g.needHours() : 99; const has = id => open.some(c => c.id === id); const drop = id => { const i = open.findIndex(c => c.id === id); if (i >= 0) open.splice(i, 1); };
+    const C = g.D.config.clock; const spare = g.clockOn() ? g.S.hours - g.needHours() : 99; const has = id => open.some(c => c.id === id); const drop = id => { const i = open.findIndex(c => c.id === id); if (i >= 0) open.splice(i, 1); };
     if (has('push') && s.title === 'The last leg') return 'push';
     if (has('pull_over')) return spare >= C.look + C.inside - C.alarm * (g.S.day < 3 ? 1 : 0) ? 'pull_over' : 'drive_on';
     if (has('side_0') && spare < C.side + (C.look + C.inside) * (g.D.config.days - g.S.day)) return 'camp';
@@ -138,8 +138,9 @@ function play(opening, seed, style, r, script, spy) {
   g.log = log; return g;
 }
 const crewOf = g => g.D.companions.map(c => c.id);
-const home = g => ['arrived', 'what_you_ate', 'save_a_seat', 'everybody_answers'].includes(g.screen.result); // you got there with nothing extra in the car, and nobody real was put out for good
-const carHome = g => home(g) || g.screen.result === 'you_stayed'; // the people in the car got there
+const PLACES = data.places.places.flatMap(p => p.ends.map(e => e.id)).filter(id => !['what_you_ate', 'train_pin', 'forest_chair'].includes(id)); // inland: you are alive at the end of it
+const home = g => ['arrived', 'what_you_ate', 'save_a_seat', 'everybody_answers', ...PLACES].includes(g.screen.result); // you got there with nothing extra in the car, and nobody real was put out for good
+const carHome = g => home(g) || ['you_stayed', 'train_pin', 'forest_chair'].includes(g.screen.result); // the people in the car got there
 function cause(line) { if (/^Put out|^Left on the dock/.test(line)) return 'you sent them away'; if (/Starved/.test(line)) return 'hunger'; if (/^Died of/.test(line)) return 'untreated wound or fever'; if (/walked to the sea/.test(line)) return 'the call'; if (/Walked off/.test(line)) return 'deserted'; return 'an event'; }
 
 if (!forks) for (const op of openings) {

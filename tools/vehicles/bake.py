@@ -6,7 +6,7 @@ Textures per set: D colour under the paint, ORM = paint mask, roughness, metal, 
 import sys, importlib, json
 from kit import *
 import weather
-KEEP = ('glass', 'headglass', 'lens', 'amber', 'lampred', 'reverse', 'lamp', 'snow', 'ice')         # these stay plain materials
+KEEP = ('glass', 'headglass', 'lens', 'lamplit', 'amber', 'lampred', 'reverse', 'lamp', 'snow', 'ice')         # these stay plain materials
 
 
 def split(o, names, new):
@@ -88,12 +88,21 @@ def export(V, name):
         else: parts[dst].append(o)
     tr = [o for o in [bpy.data.objects.get('trans')] if o] + lit
     for l in tr: boxuv(l, 1)
-    parts.setdefault(V.TRANS, []).extend(tr)        # a small prop keeps its lamp in the same mesh: TRANS names that mesh
+    if isinstance(V.TRANS, dict):        # several cars side by side: each keeps the glass and lamps of its own track
+        for l in tr:
+            for k in sorted({round(p.center.y / 10) for p in l.data.polygons}):
+                c = l.copy(); c.data = l.data.copy(); bpy.context.collection.objects.link(c); bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if round(f.calc_center_median().y / 10) != k], context='FACES'); bm.to_mesh(c.data); bm.free(); parts.setdefault(V.TRANS[k], []).append(c)
+            bpy.data.objects.remove(l)
+    else: parts.setdefault(V.TRANS, []).extend(tr)        # a small prop keeps its lamp in the same mesh: TRANS names that mesh
     for g, k in V.SNOW.items(): boxuv(bpy.data.objects[g], getattr(V, 'GAMESNOW', .8)); parts.setdefault(k, []).append(bpy.data.objects[g])
     final = [join(L, k) for k, L in parts.items() if L]
     for m in bpy.data.materials: m.name = m.name if m.name.startswith('M_') or m.name == 'lamp' else 'M_' + m.name        # `lamp` is a slot the game looks for by name
     for st in V.SETS:
-        for k in 'D', 'N', 'ORM': shutil.copy(WORK + 'T_%s_%s.png' % (st, k), OUT)
+        for k in 'D', 'N', 'ORM':
+            p = WORK + 'T_%s_%s.png' % (st, k)
+            if k == 'D' or V.SETS[st][1] < 4096: shutil.copy(p, OUT); continue
+            from PIL import Image        # only the colour needs the full 4096: the other two at half save three quarters of their room
+            Image.open(p).convert('RGB').resize((2048, 2048), 4).save(OUT + os.path.basename(p))
     note(V, name, [o.name for o in final]); bpy.ops.wm.save_as_mainfile(filepath=WORK + name + '_baked.blend')
     for o in final:
         o.data.transform(Matrix.Translation(getattr(V, 'MOVE', {}).get(o.name, (0, 0, 0))))

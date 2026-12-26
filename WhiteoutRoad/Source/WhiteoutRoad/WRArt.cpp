@@ -27,6 +27,20 @@ void AWRDirector::LoadArt()
 		const FWRJ& G = Json[Group];
 		for (int32 i = 0; i < G.Keys.Num(); ++i) { ArtPaths.Add(G.Keys[i], G.Vals[i].S().TrimStartAndEnd()); }
 	}
+	// our own small things (data/props.json, made by tools/props) fill the slots that art.json leaves empty
+	FWRJ Own;
+	if (!FWRJ::Load(FPaths::Combine(UWRGame::DefaultDataDir(), TEXT("props.json")), Own)) { return; }
+	const FWRJ& Slots = Own[TEXT("slots")];
+	for (int32 i = 0; i < Slots.Keys.Num(); ++i)
+	{
+		const FString* Was = ArtPaths.Find(Slots.Keys[i]);
+		if (!Was || Was->IsEmpty()) { ArtPaths.Add(Slots.Keys[i], Slots.Vals[i].S()); OwnSlots.Add(Slots.Keys[i]); }
+	}
+}
+
+bool AWRDirector::IsOwnProp(const FString& Slot)
+{
+	return Cast<UStaticMesh>(ArtAsset(Slot)) != nullptr && OwnSlots.Contains(Slot);
 }
 
 UObject* AWRDirector::ArtAsset(const FString& Slot)
@@ -68,14 +82,16 @@ UStaticMeshComponent* AWRDirector::PlaceArtMesh(USceneComponent* Parent, const F
 	const FBox Box = Mesh->GetBoundingBox();
 	const FVector Size = Box.GetSize();
 	const float Have = bByHeight ? Size.Z : FMath::Max(Size.X, Size.Y);
-	const float Scale = (TargetSize > 0.f && Have > 1.f) ? TargetSize / Have : 1.f;
+	// our own things are as big as they were made, and stand or hang from their own zero
+	const bool bOwn = OwnSlots.Contains(Slot), bKeep = bOwn && ArtPaths[Slot].StartsWith(TEXT("/Game/Props/"));
+	const float Scale = (!bOwn && TargetSize > 0.f && Have > 1.f) ? TargetSize / Have : 1.f;
 	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
 	C->SetMobility(EComponentMobility::Movable);
 	C->SetupAttachment(Parent ? Parent : Root.Get());
 	C->SetStaticMesh(Mesh);
 	C->bDisallowNanite = true; // these materials were made without it and would turn into plain grey
 	// stand on the ground whatever the pivot of the asset is
-	C->SetRelativeLocationAndRotation(Loc - FVector(0, 0, Box.Min.Z * Scale), Rot);
+	C->SetRelativeLocationAndRotation(Loc - FVector(0, 0, bKeep ? 0.0 : Box.Min.Z * Scale), Rot);
 	C->SetRelativeScale3D(FVector(Scale));
 	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	C->RegisterComponent();

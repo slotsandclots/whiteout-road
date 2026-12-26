@@ -1,6 +1,6 @@
-"""Makes three sky pictures (data/sky/*.hdr) meant to light the game, so that nothing has to be downloaded.
+"""Makes three sky pictures (data/sky/*.hdr) that light the new picture of the game, so that nothing has to be downloaded.
 
-NOT IN USE YET: no code in the game reads them, and they have never been in Unreal. The plan is in docs/rendering.md.
+WRRender.cpp reads them from WhiteoutRoad/Content/Data/sky (CopyData.bat puts them there). See docs/rendering.md.
 
     python3 tools/render/make_sky.py            writes data/sky
     python3 tools/render/make_sky.py --look DIR also writes a .png of each, to look at

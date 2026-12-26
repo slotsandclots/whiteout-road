@@ -559,9 +559,27 @@
        "@actor It keeps starting over. Here. Take it.",
        "@alone It keeps starting over. I'm not listening. I'm not.",
        "{letter}",
-       "@other|random Port Ansel. That's where we're going.",
-       "@us I know.",
-       "@alone Port Ansel. That's where I'm going."
+       {
+        "if": {
+         "dest": [
+          "port"
+         ]
+        },
+        "text": [
+         "@other|random Port Ansel. That's where we're going.",
+         "@us I know."
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "port"
+         ]
+        },
+        "text": [
+         "@alone Port Ansel. That's where I'm going."
+        ]
+       }
       ],
       "see": "The key taps faster as the hand goes past it.",
       "fx": [
@@ -596,9 +614,27 @@
        "@us There. Now give me that page.",
        "@alone It's still going. Stop. Stop! There.",
        "{letter}",
-       "@other|random Port Ansel. That's where we're going.",
-       "@us I know.",
-       "@alone Port Ansel. That's where I'm going."
+       {
+        "if": {
+         "dest": [
+          "port"
+         ]
+        },
+        "text": [
+         "@other|random Port Ansel. That's where we're going.",
+         "@us I know."
+        ]
+       },
+       {
+        "if": {
+         "dest": [
+          "port"
+         ]
+        },
+        "text": [
+         "@alone Port Ansel. That's where I'm going."
+        ]
+       }
       ],
       "see": "Brass all over the floor.",
       "fx": [
