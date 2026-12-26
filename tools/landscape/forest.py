@@ -41,16 +41,16 @@ def winter(n):
     foot = .035 + .022 * noise(X, Y, 0, 3.1, 314) + .016 * noise(X, Y, 0, 6.5, 315); wall = ss(.34, .66, d); lay = foot * (1 - wall) + lay * wall + .05 * np.exp(-((d - .78) / .16) ** 2) * (1 + .7 * noise(X, Y, 0, 1.8, 316))
     yard = ss(2.3, 1.2, np.maximum(np.abs(X - 1.7) - 1.6, np.abs(Y + 10) - .6)) * .0; H = E + lay * near + yard; H = np.where(c < -.15, np.minimum(H, WATER - .30), H)
     G = 1 - .30 * ss(.62, .25, d) * (1 + .3 * noise(X, Y, 0, 2.6, 318)) - .18 * ss(.9, -.1, c); bare = ss(.80, 1.05, np.hypot(*np.gradient(E, .16)) + .30 * noise(X, Y, 0, 1.1, 317)) * ss(.55, .1, c)
-    sheet(p, X, Y, H, -99, 'forest', np.stack([1 - np.maximum.reduce([.9 * bare, ss(.55, 1.0, well) * np.clip(.45 + .6 * noise(X, Y, 0, 1.6, 321), 0, .8), ss(.50, .25, d) * np.clip(.25 + .6 * noise(X, Y, 0, 1.0, 319), 0, .7)]), G, X * 0], -1), 95000, agg=4); return p
+    sheet(p, X, Y, H, -99, 'forest', np.stack([1 - np.maximum.reduce([.9 * bare, ss(.55, 1.0, well) * np.clip(.45 + .6 * noise(X, Y, 0, 1.6, 321), 0, .8), ss(.50, .25, d) * np.clip(.12 + .40 * noise(X, Y, 0, 2.6, 319), 0, .42)]), G, X * 0], -1), 95000, agg=4); return p
 
 
 def ice(n):
-    p = Piece(n); u, Y = patch(-2.6, 2.6, -29, 29, .11); X = u + middle(Y); c = creek(X, Y); h = np.hypot(X - HOLE[0], Y - HOLE[1]) - .36 - .20 * noise(X, Y, 0, 1.6, 321) - .10 * noise(X, Y, 0, 4.5, 324); snow = np.clip(.62 + .75 * fbm(X, Y * .6, 0, .42, 322, 3), 0, 1) * ss(.15, .8, h); snow = np.maximum(snow, ss(-.6, .1, c))
+    p = Piece(n); u, Y = patch(-2.6, 2.6, -29, 29, .11); X = u + middle(Y); c = creek(X, Y); h = np.hypot(X - HOLE[0], Y - HOLE[1]) - .56 - .16 * noise(X, Y, 0, 1.6, 321) - .10 * noise(X, Y, 0, 4.5, 324); snow = np.clip(.62 + .75 * fbm(X, Y * .6, 0, .42, 322, 3), 0, 1) * ss(.15, .8, h); snow = np.maximum(snow, ss(-.6, .1, c))
     H = WATER + .02 * noise(X, Y, 0, .8, 323) + .075 * snow + .10 * ss(-.45, .3, c) + .045 * np.exp(-((h - .12) / .10) ** 2); H = np.where(h < 0, WATER - .16, H); keep = np.where(c > .75, -9, H)
     sheet(p, X, Y, np.where(keep < -5, -5, keep), -4, 'ice', np.stack([snow, np.where(h < .02, .45, 1), X * 0], -1), 26000) if False else _cut(p, X, Y, H, c < .75, 'ice', np.stack([snow, np.where(h < .02, .45, 1), X * 0], -1), 26000)
-    x, y = patch(-.6, .6, -.6, .6, .1); sheet(p, x + HOLE[0], y + HOLE[1], x * 0 + WATER - .09, -99, 'brook', (0, .8, 0)); R = np.random.default_rng(327)
-    for i in range(9):        # what was chopped out lies round it
-        a = R.uniform(0, 6.283); d = R.uniform(.62, 1.05); s = R.uniform(.10, .24); m = int(R.integers(4, 7)); t = np.sort(R.uniform(0, 6.283, m)) if i % 2 else (np.arange(m) + R.uniform(-.3, .3, m)) * 6.283 / m; o = np.stack([np.cos(t) * s, np.sin(t) * s * R.uniform(.6, 1), 0 * t], -1); h = R.uniform(.035, .06); V = np.concatenate([o, o * .93 + (0, 0, h), [(0, 0, 0), (0, 0, h)]]); F = [f for k in range(m) for f in ((k, (k + 1) % m, m + (k + 1) % m), (k, m + (k + 1) % m, m + k), (2 * m + 1, m + k, m + (k + 1) % m))]; q = Piece('q'); q.add(V, F, 'ice', np.tile((.25, 1, 0), (len(V), 1))); q.move(turn('x', R.uniform(-22, 22))); q.move((HOLE[0] + d * math.cos(a), HOLE[1] + d * math.sin(a), WATER + .07)); p.join(q)
+    x, y = patch(-.95, .95, -.95, .95, .1); sheet(p, x + HOLE[0], y + HOLE[1], x * 0 + WATER - .09, -99, 'brook', (0, .35, 0)); R = np.random.default_rng(327)
+    for i in range(6):        # what was chopped out lies round it
+        a = R.uniform(0, 6.283); d = R.uniform(1.0, 1.5); s = R.uniform(.12, .26); m = int(R.integers(4, 7)); t = np.sort(R.uniform(0, 6.283, m)) if i % 2 else (np.arange(m) + R.uniform(-.3, .3, m)) * 6.283 / m; o = np.stack([np.cos(t) * s, np.sin(t) * s * R.uniform(.6, 1), 0 * t], -1); h = R.uniform(.035, .06); V = np.concatenate([o, o * .93 + (0, 0, h), [(0, 0, 0), (0, 0, h)]]); F = [f for k in range(m) for f in ((k, (k + 1) % m, m + (k + 1) % m), (k, m + (k + 1) % m, m + k), (2 * m + 1, m + k, m + (k + 1) % m))]; q = Piece('q'); q.add(V, F, 'ice', np.tile((.25, 1, 0), (len(V), 1))); q.move(turn('x', R.uniform(-22, 22))); q.move((HOLE[0] + d * math.cos(a), HOLE[1] + d * math.sin(a), WATER + .07)); p.join(q)
     return p
 
 
