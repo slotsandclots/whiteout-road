@@ -98,7 +98,7 @@ void AWRDirector::UpdateAudio()
 		}
 	}
 	const FString After = bChosen && !Seq.IsValid() ? Ev[TEXT("after")][LastChoice].S() : FString();
-	SoundPlace = !After.IsEmpty() ? After : Ev.Has(TEXT("place")) ? Ev[TEXT("place")].S() : (bInCar ? FString(TEXT("car")) : Stage);
+	SoundPlace = !After.IsEmpty() ? After : Ev.Has(TEXT("place")) ? Ev[TEXT("place")].S() : (bInCar ? FString(TEXT("car")) : PlainStage(Stage));
 	const FWRJ& Place = SoundData[TEXT("places")][SoundPlace];
 
 	// the storm: outside as it is, from inside a car through its body, and in a room as much as the room lets in

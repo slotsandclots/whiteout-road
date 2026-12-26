@@ -76,6 +76,7 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	else if (Seen.Num() > SeenBefore)
 	{
 		PendingEvent = Seen.Last();
+		PrepareStopSet(PendingEvent);
 		if (Game->GetScreen().LeadParas > 0 && Tune(TEXT("pace.talkover"), 1.f) >= 0.5f)
 		{
 			LeadNow = Game->GetScreen().LeadParas;

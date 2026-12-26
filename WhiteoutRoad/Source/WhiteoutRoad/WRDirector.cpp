@@ -1491,6 +1491,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 		if (bFoundEvent)
 		{
 			PendingEvent = AutoEvent;
+			PrepareStopSet(AutoEvent);
 			Seq = BuildEventIntro(AutoEvent);
 			NextHold = Seq.IsValid() ? Seq->During : FWRHold();
 			SeqTime = 0.f;
