@@ -97,4 +97,12 @@ PEOPLE={
     wear=dict(base=(.85,.185,.012),pale=(.95,.40,.14),yoke=(.030,.032,.036),cloth='nylon',collar='stand',hood=1,close_by='zip',pockets='patch',puff=.009,bands=((.255,.310,(.70,.72,.70)),(.095,.145,(.70,.72,.70))),arm_bands=((.20,.25,(.70,.72,.70)),(.36,.41,(.70,.72,.70))),trim=(.030,.032,.036),pocket_col=(.85,.185,.012),lining=(.05,.05,.055),under=(.12,.12,.13),dirt=.6),
     pants=((.030,.032,.036),(.09,.095,.10)),boots=((.16,.095,.045),(.05,.045,.035),(.05,.045,.04),(.05,.045,.04),.050,.0090,.0085),
     cap=dict(col=(.030,.030,.032),bands=((.020,.030,(.85,.185,.012)),),cuff=.054,slack=.010)),
+ # --- the eleven newest survivors
+ # 62, thirty winters of keeping a ski lodge warm: green work coat with a fleece collar, wool jumper, trousers wet to the knee from the boiler room; white moustache, bare head, glasses
+ 'gus':dict(kin='dale',head=W_,skin=RED,brown=1,
+    face=dict(mix={M3:.30,M5:.35},shape=[('push',(0,-.128,1.6215),(.016,.010,.0045),(0,-.0032,0)),('scale',(0,-.105,1.590),(.030,.030,.018),(.84,1,1)),('push',(.055,-.060,1.600),(.018,.030,.022),(-.0050,0,.0015))],age=1.75,fat=.40,tones=WHITE,grey=.26,beard=dict(only='lip',long=1.25,thick=1.3),brow=(1.7135,.0052),brows=1250,hair=dict(kind='short',high=.007,receding=.030,bald=.020,fine=.72)),
+    glasses=dict(col=(.045,.022,.012)),
+    coat=dict(hem=.815,room=.034,arm=.028,flare=.03,stiff=1.6,quads=9500,cuff=.94),
+    wear=dict(base=(.032,.062,.036),pale=(.10,.15,.095),collar='fleece',soft_collar=1,close_by='zip',pockets='open',chest=1,lining=(.50,.44,.32),under=(.30,.060,.035),trim=(.032,.062,.036),dirt=.30,cuffs=(.20,.045,.030)),
+    pants=((.055,.047,.038),(.16,.14,.115)),wet=.47,boots=((.120,.062,.028),(.05,.045,.035),(.10,.075,.05),(.10,.075,.05),.050,.0080,.0080)),
 }

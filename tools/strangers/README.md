@@ -1,9 +1,20 @@
 # Two strangers in Blender
 
-The fisherman and the student, dressed, made with the scripts of `../characters` before Noble chose MetaHumans (Dec 23). Finished and kept; no
-more people are made this way, see `../people`. `people.py` still holds recipes for the others: trucker and teacher came out well but were not
+The fisherman and the student, dressed, made with the scripts of `../characters` before Noble chose MetaHumans (Dec 23). Finished and kept. `people.py` still holds recipes for the others: trucker and teacher came out well but were not
 finished, nurse, mailman, man from the jail and bride failed on their clothes or faces.
 
 `make.py` runs the scripts of `../characters` for a stranger who borrows a body, without changing them. `mix.py` mixes the heads of the city
 pack, `heads.py` puts them in one order. All of it needs the exported pack in `CHARACTER_WORK`, which is Epic's and not in git, and so are the
 finished models. Known fault: the tips of the fisherman's shirt collar poke through his coat.
+
+## The eleven newest survivors
+
+They have own models from here on (Noble's coordinator, Dec 26: made in Blender, one shown before the rest). `gus` is the first. Order for him, each as `make.py gus <script>`:
+`body.py`, `face.py`, `heal.py`, `glasses.py`, `coat_sim.py`, `coat.py`, `pants_sim.py`, `pants_build.py`, `wet.py`, `boots.py`, then `look.py full,front,face,crown`, `export.py outfit hat face` and `bonecheck.py`.
+- `heal.py`: the pack's heads are torn along the crown under the hair. Anybody `bald` gets a strip of sound skin laid over it.
+- `glasses.py`: spectacles, stored as the person's hat. Without lenses, because the cloth material is not transparent.
+- `wet.py`: trousers that stood in water, up to `wet` metres. Run `pants_build.py` first every time, it paints over the finished picture.
+- `soft_collar`: a fleece collar that lies on the shoulders. The older one stands up like a ring.
+- The colour of the skin in the pictures is only for the pictures; in the game the pack's own skin lies on the face.
+
+Not done for Gus: nothing was tried in Unreal, he is missing in `../characters/import_person.py`, his mouth has not been seen talking, and the short coat still bunches at the hip when he sits.
