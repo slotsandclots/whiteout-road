@@ -212,19 +212,19 @@ def sack(name, key, seed, dent=0.):
     return m
 def barricade():
     cart(); sack('Market_SackA', 'flour', 3); sack('Market_SackB', 'flour', 8, 3.); sack('Market_SackC', 'spud', 5, 1.5); C = 'Market_Cart'
-    place(C, (668, -106, 0), 82, 'cart1'); place(C, (716, -112, 0), -101); place(C, (664, 108, 0), -96, 'cart2'); place(C, (712, 112, 0), 74); m = Model('Market_CartDown'); src = MODELS[C]
+    place(C, (722, -110, 0), -97, 'cart1'); place(C, (664, 108, 0), -96, 'cart2'); place(C, (712, 112, 0), 74); m = Model('Market_CartDown'); src = MODELS[C]
     m.bm.free(); m.bm = src.bm.copy(); m.mats = list(src.mats); m.uv = m.bm.loops.layers.uv['UVMap']; m.col = m.bm.loops.layers.float_color['Tint']; [setattr(v, 'co', Vector((v.co.x, v.co.z - 50, -v.co.y + 26.6 + (v.co.z - 90) * .05))) for v in m.bm.verts]; place('Market_CartDown', (607, 100, 0), 28)      # one has gone over
     r = random.Random(6)
     for i, z in enumerate((0, 15.4, 30.8, 46, 61.2)):       # sacks, laid like bricks
         for k in ((-1, 1) if i % 2 == 0 else (0,)): place('Market_Sack' + 'ABACB'[(i + k) % 5], (664 + r.uniform(-2, 2), (39 * k if i % 2 == 0 else r.uniform(-3, 3)) + 2, z), 90 + r.uniform(-4, 4) + 180 * (i % 2))
         if i % 2: [place('Market_SackB', (690 + r.uniform(-2, 2), 46 * k, z - 15.4 * (i > 1) + 0), 90 + r.uniform(-7, 7)) for k in ()]
     place('Market_SackC', (709, -8, 0), 95); place('Market_SackA', (711, -4, 15.4), 84); place('Market_SackB', (708, -10, 30.8), 93)
-    place('Market_SackA', (666, -108, 57), 84); place('Market_SackC', (668, -104, 72.6), 262); place('Market_SackB', (664, 110, 57), 266); place('Market_SackB', (572, -36, 0), 20)       # in the carts; one that burst on the way
+    place('Market_SackA', (721, -112, 57), 84); place('Market_SackC', (722, -107, 72.6), 262); place('Market_SackB', (664, 110, 57), 266); place('Market_SackB', (572, -36, 0), 20)       # in the carts; one that burst on the way
     for n, (at, yaw, tilt) in {'Market_SackUp': ((628, -30, 0), 0, 0)}.items(): pass
     m = Model('Market_Flour'); m.sheet(lambda u, v: (lambda a, k: (572 + 34 * k * math.cos(a) * (1 + .25 * math.sin(3 * a + 1) + .12 * math.sin(7 * a)) + 26, -36 + 30 * k * math.sin(a) * (1 + .2 * math.sin(2 * a)) + 14, .12 + 5.5 * max(0, 1 - 1.15 * k) ** 1.4))(6.2832 * u, v), 40, 9, 'Snow', (.96, .93, .86), size=(100, 34)); q = random.Random(3); [m.ball((598 + q.gauss(0, 34), -20 + q.gauss(0, 32), .1), (q.uniform(.4, 1.6), q.uniform(.4, 1.6), .25), 'Snow', (.96, .93, .86), seg=6, rings=4) for _ in range(46)]
     # the question, on the side of a carton, wired to the second cart
     s = Model('Market_Sign'); s.at((0, 0, 0), (0, -8, 4)); s.box((0, -33, 0), (.7, 33, 39.4), 'Carton', bevel=.15); back(s, -.12, 0, 19.7, 65.4, 38.9, 'cold'); [s.tube([(-.4, y, 36), (4, y, 41), (7, y + 1, 36), (1, y, 35)], .16, 'Steel', IRON, seg=5) for y in (-24, 24)]; s.at(); place('Market_Sign', (634, 82, 47), 0, 'question')
-    c = Model('Market_Cord'); c.tube(curve([(700, -152, 92), (682, -150, 80), (660, -152, 88), (650, -158, 100), (668, -164, 116)], 5), .45, 'Wool', (.20, .16, .10), seg=5); c.tube(curve([(692, 150, 90), (676, 156, 78), (660, 152, 86), (664, 160, 104)], 5), .45, 'Wool', (.20, .16, .10), seg=5)
+    c = Model('Market_Cord'); c.tube(curve([(706, -150, 92), (692, -156, 82), (678, -160, 88), (668, -162, 100), (672, -164, 116)], 5), .45, 'Wool', (.20, .16, .10), seg=5); c.tube(curve([(692, 150, 90), (676, 156, 78), (660, 152, 86), (664, 160, 104)], 5), .45, 'Wool', (.20, .16, .10), seg=5)
     t = Model('Market_Torch'); t.at((0, 0, 3.9), (0, -86, 0)); b = (.20, .20, .21); t.lathe([[.1, -13], [2.2, -13], [2.4, -12], [2.4, 6], [3.6, 10], [3.9, 11], [3.9, 14], [3.5, 14.2], [3.2, 13.2]], 'Plain', b, 20, cap=False); t.lathe([[3.2, 13.0], [.1, 12.6]], 'MarketTorch', seg=18, cap=False); [t.lathe([[2.46, z], [2.56, z + .3], [2.46, z + .6]], 'Plain', DARK, 14, cap=False) for z in range(-10, 5, 2)]; t.at(); place('Market_Torch', (648, -14, 76.6), 2, 'torch')
 
 # ---------------------------------------------------------------- where they live
@@ -240,11 +240,11 @@ def sleeping(name, l, w, mat, tint, inside, seed, key=None, up=True):
     else: m.sheet(f, 26, 84, mat, tint, size=(w, l))
     def lap(u, v):       # the corner, folded back: the lining shows
         a = lin(-.93, .80 - 1.0 * v * v, u); vv = .10 + .30 * v; x, y, z = f((a + 1) / 2, vv, 0); return (x + 1.5 * v, y + 1.6 * math.sin(5 * u) * v, z + 2.6 + 1.6 * math.sin(math.pi * u) ** 1. * (1 - v) + .5 * math.sin(7 * u + 5 * v + ph[5]))
-    m.sheet(lap, 22, 16, 'Wool', inside, size=(w, l * .4), two=True); m.tube([lap(lin(0, 1, i / 14), .0) for i in range(15)] + [lap(1, i / 12) for i in range(13)], .8, 'Wool', tuple(.7 * q for q in inside), seg=6)
+    m.sheet(lap, 22, 16, 'Wool', inside, size=(w, l * .4), two=True); m.tube([lap(lin(0, 1, i / 28), .0) for i in range(29)] + [lap(1, i / 24) for i in range(25)], .4, 'Wool', tuple(.95 * q for q in inside), seg=6)
     m.tube([f(1 if False else .985, v) [:2] + (f(.985, v)[2] + .5,) for v in np.linspace(.06, .97, 26)], .35, 'Steel', (.6, .55, .4), seg=5); return m
 def pillow(m, at, yaw, w, d, h, tint, seed):
     ph = np.random.default_rng(seed).uniform(0, 6.28, 5); m.at(at, (0, 0, yaw))
-    for s in (1, -1): m.sheet(lambda u, v: (lambda a, b: (lambda e: (a * w / 2 * (1 - .12 * (1 - abs(a)) * abs(b)), b * d / 2 * (1 - .1 * (1 - abs(b)) * abs(a)), max(.2, h * .45 + s * h * .5 * e - (h * .4 * math.exp(-((a - .1) / .4) ** 2 - (b / .5) ** 2) * e if s > 0 else 0) + .6 * e * math.sin(7 * a + 3 * b + ph[0]))))(max(0, (1 - abs(a) ** 3.4) * (1 - abs(b) ** 3.4)) ** .5))(2 * u - 1, 2 * v - 1), 16, 12, 'Wool', tint, size=(w, d))
+    for s in (1, -1): m.sheet(lambda u, v: (lambda a, b: (lambda e: (a * w / 2 * (1 - .13 * abs(b) ** 5), b * d / 2 * (1 - .13 * abs(a) ** 5), max(.2, h * .45 + s * h * .5 * e - (h * .4 * math.exp(-((a - .1) / .4) ** 2 - (b / .5) ** 2) * e if s > 0 else 0) + .6 * e * math.sin(7 * a + 3 * b + ph[0]))))(max(0, (1 - abs(a) ** 3.4) * (1 - abs(b) ** 3.4)) ** .5))(2 * u - 1, 2 * v - 1), 16, 12, 'Wool', tint, size=(w, d))
     m.at()
 def crate(name, tint=(.55, .41, .28), w=46, d=32, h=30):
     m = Model(name); r = random.Random(w); c = lambda: tuple(q * r.uniform(.8, 1.1) for q in tint)
@@ -262,7 +262,7 @@ def moonlight():
     m.box((-1.3, 2.4, 8), (1.3, 6, 22), 'Plain', (.5, .5, .55), .4) if False else None; m.tube([(0, 5.4, 4), (0, 5.6, 14)], .4, 'Plain', (.58, .62, .70), seg=6); s = [(0, 5.6 + q * math.sin(k * math.pi / 5), 15.6 + q * math.cos(k * math.pi / 5)) for k in range(10) for q in ((2.6 if k % 2 == 0 else 1.1),)]
     m.add([(-.8, y, z) for x, y, z in s] + [(.8, y, z) for x, y, z in s], [list(range(10)), list(range(10, 20))[::-1]] + [[k, (k + 1) % 10, 10 + (k + 1) % 10, 10 + k] for k in range(10)], 'MarketStar')
 def sled():
-    """A child's sled of blue plastic with everything on it that keeps: tins, water, oats; a cord over it. Zero: middle, floor; it is pulled to +x."""
+    """A child's sled of blue plastic half loaded with what keeps: tins, water, oats; a towel thrown back from it. Zero: middle, floor; it is pulled to +x."""
     m = Model('Market_Sled'); t = (.045, .13, .30); G = goods(); r = random.Random(3)
     def f(u, v, o=0): a = 2 * u - 1; x = -58 + 116 * v; up = 13 * max(0, (v - .82) / .18) ** 2 + 3 * max(0, (.06 - v) / .06); wall_ = 9.5 * max(0, (abs(a) - .8) / .2) ** 1.6; return (x, a * (24 - 4 * max(0, v - .8) * 5 * .5), 1.2 + up + wall_ + .5 * math.cos(a * 15) * (abs(a) < .8) - o)
     m.sheet(f, 22, 22, 'Plain', t, size=(48, 116)); m.sheet(lambda u, v: f(1 - u, v, .8), 22, 22, 'Plain', t, size=(48, 116)); m.tube([f(0, i / 20) for i in range(21)] + [f(i / 8, 1) for i in range(1, 8)] + [f(1, 1 - i / 20) for i in range(21)] + [f(1 - i / 8, 0) for i in range(1, 8)], .8, 'Plain', t, seg=6, closed=True)
@@ -270,9 +270,9 @@ def sled():
         for j in range(5):
             if r.random() < .93: G[r.choice(('t1', 't2', 't3', 't5', 't6'))].make(m.at((-48 + 8.1 * i, -16.4 + 8.2 * j, 2.4), (0, 0, r.uniform(0, 360))))
             if i < 5 and 0 < j < 4: G[r.choice(('t1', 't5', 't4'))].make(m.at((-47 + 8.2 * i + r.uniform(-.4, .4), -16.4 + 8.2 * j, 13.5), (0, 0, r.uniform(0, 360))))
-    for k, x, y, a in (('milk', 16, -11, 0), ('milk', 16, 0, 40), ('milk', 16.5, 11, 90), ('cereal', 28, -9, 90), ('rice', 28, 8, 84), ('cereal', 35, 0, 95)): G[k].make(m.at((x, y, 2.4), (0, 0, a)))
-    m.at(); m.sheet(lambda u, v: (-22 + 26 * (u - .5) * 2, 27 * (2 * v - 1), 27.6 - 21 * max(0, abs(2 * v - 1) - .55) ** 1.3 * 2.1 + .9 * math.sin(9 * u + 5 * v) + .6 * math.sin(17 * v) - 2 * u), 14, 16, 'Wool', (.22, .11, .08), size=(52, 60), two=True)       # a towel over the top
-    for x in (-38, -6): m.tube([(x, y, z) for y, z in ((-23.6, 11), (-22, 18), (-15, 28.6), (0, 29.6), (15, 28.4), (22, 18), (23.6, 11))], .45, 'Wool', (.62, .56, .40), seg=5)
+    for k, x, y, a in (('milk', 16, -11, 0), ('milk', 16, 0, 40), ('milk', 16.5, 11, 90), ('cereal', 28, -8, 90)): G[k].make(m.at((x, y, 2.4), (0, 0, a)))
+    m.at(); m.sheet(lambda u, v: (-42 + 14 * (u - .5) * 2, 27 * (2 * v - 1), 27.6 - 21 * max(0, abs(2 * v - 1) - .55) ** 1.3 * 2.1 + .9 * math.sin(9 * u + 5 * v) + .6 * math.sin(17 * v) - 2 * u), 14, 16, 'Wool', (.22, .11, .08), size=(28, 60), two=True)       # a towel over the top
+    for x in (-38,): m.tube([(x, y, z) for y, z in ((-23.6, 11), (-22, 18), (-15, 28.6), (0, 29.6), (15, 28.4), (22, 18), (23.6, 11))], .45, 'Wool', (.62, .56, .40), seg=5)
     m.tube(curve([(57, -10, 13), (70, -8, 3), (86, 2, .6), (96, 16, .6), (84, 24, .6), (68, 14, 2), (57, 10, 13)], 5), .5, 'Wool', (.62, .56, .40), seg=5)
 def mitten(m, at, rot, t, k=1.):
     m.at(at, rot); m.lathe([[2.4 * k, 0], [2.6 * k, -4 * k], [3.6 * k, -7 * k], [3.8 * k, -11 * k], [2.8 * k, -14.4 * k], [.1, -15.6 * k]], 'Wool', t, 12); m.tube([(0, 3 * k, -6 * k), (0, 5.4 * k, -9 * k), (0, 5.8 * k, -11 * k)], [1.5 * k, 1.6 * k, .9 * k], 'Wool', t, seg=8); m.lathe([[2.7 * k, .4], [2.9 * k, -.4], [2.9 * k, -3 * k], [2.5 * k, -3.6 * k]], 'Wool', tuple(.6 * q for q in t), 12); m.at()
@@ -288,7 +288,7 @@ def camp():
         z = lambda v: 1.35 + 2.4 * math.sin(math.pi * min(1, .12 + v * .9)) ** .8 - 1.2 * v; V = [(x, s * (.2 + 20.4 * j / n), z(j / n)) for j in range(n + 1) for x in (-12.8, 12.8)]; mu = (u0 + u1) / 2; U = lambda j: lin(mu, u1 if s > 0 else u0, j / n); b.add(V, [[2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2] for j in range(n)], 'Market', uv=[[(U(j), v0), (U(j), v1), (U(j + 1), v1), (U(j + 1), v0)] for j in range(n)], smooth=True)
     place('Market_Book', (826, 92, 14.2), 158, 'picture_book'); k = Model('Market_Rabbit'); g = (.44, .38, .32)       # a cloth rabbit, one ear bent, tucked in
     k.ball((0, 0, 6), (5, 5.6, 7), 'Wool', g, seg=14, rings=10); k.ball((0, 0, 15.6), (4.6, 5, 4.6), 'Wool', g, seg=14, rings=10); k.tube(curve([(0, -2.6, 19), (-.6, -3.4, 25), (-1.2, -4.4, 30)], 4), [1.7] * 8 + [.9], 'Wool', g, seg=8); k.tube(curve([(0, 2.6, 19), (0, 3.6, 24), (3.4, 5.2, 24.6), (6, 5.8, 21)], 4), [1.7] * 12 + [.9], 'Wool', g, seg=8); [k.tube([(3, s * 4.4, 9), (7, s * 5.4, 4.6)], [2, 1.7], 'Wool', g, seg=8) for s in (-1, 1)]; [k.tube([(2, s * 3, 2.4), (9, s * 4.2, 2.2)], [2.3, 2.2], 'Wool', g, seg=8) for s in (-1, 1)]; [k.ball((4.3, s * 1.8, 16.6), .55, 'Plain', DARK, seg=7, rings=5) for s in (-1, 1)]; k.ball((4.9, 0, 15), (.6, .8, .5), 'Plain', (.30, .10, .09), seg=7, rings=5)
-    place('Market_Rabbit', (892, 78, 15), 172); sled(); place('Market_Sled', (757, 118, 0), 93, 'sled')
+    place('Market_Rabbit', (892, 78, 15), 172); sled(); place('Market_Sled', (604, -108, 0), 154, 'sled')         # in the gap at the end of the sacks, where everybody sees what they came for
     # supper out of tins, crayons, a line with small mittens
     t = Model('Market_Supper'); G = goods(); [G[c].make(t.at((x, y, z), (0, 0, a))) for c, x, y, z, a in (('t3', 850, 22, 1.2, 40), ('t1', 842, 16, 1.2, 10), ('t3', 853, 12, 1.2, 200), ('d5', 838, 28, 1.2, 0))]; t.at(); [(t.at((x, y, 1.2)), t.lathe([[4, 0], [6.6, 3.4], [7.2, 5], [6.8, 5], [6, 3.4], [.1, .8]], 'Enamel', c, 20, cap=False), t.tube([(2, 1, 1.6), (7, 4, 5.4), (12, 7, 6.4)], .45, 'Chrome', seg=6)) for x, y, c in ((866, 6, (.60, .62, .60)), (858, 44, (.16, .28, .36)))]; t.at()
     for i, c in enumerate(((.5, .05, .04), (.05, .10, .40), (.55, .38, .04), (.05, .28, .10), (.40, .16, .04))): a = i * 2.1; t.tube([(870 + 4 * i, 46 + 3 * math.sin(a), 32.0 if False else 1.6), (870 + 4 * i + 7 * math.cos(a), 46 + 3 * math.sin(a) + 7 * math.sin(a), 1.6)], .5, 'Plain', c, seg=7)
@@ -369,12 +369,13 @@ COLD, TORCH = (.40, .58, 1), (1, .91, .74)
 GAME_LIGHTS = [light([634, -14, 84], 130, 1300, TORCH, 1.0, True, to=[230, -52, 126], cone=26),                                    # the flashlight on the sacks: the group
                light([-250, -330, 330], 420, 1500, COLD, .5, True, to=[330, -150, 0], cone=34), light([-250, 330, 330], 420, 1500, COLD, .5, True, to=[330, 190, 0], cone=34),      # moon through the signs
                light([-60, 30, 190], 26, 800, COLD, .3), light([880, 40, 62], 9, 480, (1, .62, .24), .3), light([905, 48, 66], 5, 360, (.24, .42, 1), .1),       # the open door; the night light, yellow and blue
-               light([684, -40, 182], 6.5, 300, (1, .84, .62), .1), light([452, -40, 176], 9, 460, (1, .90, .76), .1), light([560, 60, 290], 22, 950, COLD, .1), light([860, 270, 250], 8, 620, COLD, .1)]     # his face, theirs, the shop, the back
-STAGE = {'on': True, 'origin': [0, 780000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [366, -81],
-         'spots': [{'at': p} for p in ([353, -172], [263, 18], [263, -85], [177, -57], [170, 53], [250, -170], [330, 108], [160, -140])],
-         'shots': [{'from': [172, 160, 152], 'look': [668, -30, 134], 'fov': 64}, {'from': [738, 236, 146], 'look': [872, 20, 58], 'fov': 60}, {'from': [560, 60, 150], 'look': [262, -78, 146], 'fov': 62}, {'from': [735, 60, 146], 'look': [270, -56, 150], 'fov': 48}],
+               light([684, -40, 182], 6.5, 300, (1, .84, .62), .1), light([440, -120, 180], 13, 560, (1, .90, .76), .1), light([560, 60, 290], 22, 950, COLD, .1), light([860, 270, 250], 8, 620, COLD, .1),
+               light([540, -70, 150], 5, 260, (1, .90, .76), .05)]        # the sled     # his face, theirs, the shop, the back
+STAGE = {'on': True, 'origin': [0, 780000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .9], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [297, -68],
+         'spots': [{'at': p} for p in ([240, -182], [173, -32], [132, -186], [164, 54], [127, 136], [330, -165], [262, 20], [370, 10])],
+         'shots': [{'from': [186, 158, 152], 'look': [668, -40, 130], 'fov': 64}, {'from': [738, 236, 146], 'look': [872, 20, 58], 'fov': 60}, {'from': [571, 20, 150], 'look': [240, -38, 146], 'fov': 62}, {'from': [396, -346, 150], 'look': [206, -36, 146], 'fov': 60}],
          'trees': {'seed': 41, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-1300, -1364, 2070, 1364]], 'clear': []}, 'dry': [[-T, -W - T, -20, L + 170, W + T, 345]], 'sound': {'wind': .35}}
 EXTRA = [((768, -62), 178, None), ((846, -200), 110, 31)]
 SHOTS = {'near_barricade': ((520, 20, 145), (670, 10, 66), 66, .5), 'near_moon': ((820, 120, 90), (890, 28, 44), 62, .5), 'near_till': ((190, 160, 140), (230, 256, 92), 66, .7), 'near_list': ((196, 212, 122), (155, 236, 89), 50, .7), 'near_stand': ((400, 90, 140), (458, 180, 76), 66, .8), 'near_meat': ((790, 300, 150), (960, 320, 130), 70, 1.0),
-         'left': ((330, -60, 150), (520, -440, 110), 74, .9), 'front': ((560, 0, 150), (0, 0, 130), 84, .7), 'top': ((500, 0, 310), (501, 0, 0), 130, 1.5), 'near_window': ((240, 60, 150), (0, 260, 140), 70, .7), 'near_drawings': ((800, -20, 130), (930, -10, 96), 70, .7), 'near_sled': ((840, 200, 120), (757, 118, 14), 60, .8)}
+         'left': ((330, -60, 150), (520, -440, 110), 74, .9), 'front': ((560, 0, 150), (0, 0, 130), 84, .7), 'top': ((500, 0, 310), (501, 0, 0), 130, 1.5), 'near_window': ((240, 60, 150), (0, 260, 140), 70, .7), 'near_drawings': ((800, -20, 130), (930, -10, 96), 70, .7), 'near_sled': ((510, -40, 135), (640, -112, 20), 60, .8)}
 run(globals())

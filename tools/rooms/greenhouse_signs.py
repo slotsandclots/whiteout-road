@@ -7,7 +7,7 @@ from motel_signs import font
 from textures import noise, srgb, flat
 S = 2048
 BOX = {'leaf%d' % i: ((i % 4) * 300, (i // 4) * 460, (i % 4) * 300 + 296, (i // 4) * 460 + 456) for i in range(8)}      # the stalk comes in at the bottom, the tip is at the top
-BOX.update({'seed%d' % i: (1204 + (i % 4) * 200, (i // 4) * 200, 1204 + (i % 4) * 200 + 196, (i // 4) * 200 + 196) for i in range(4)})       # a seedling from above
+BOX.update({'seed%d' % i: (1204 + (i % 4) * 200, (i // 4) * 200, 1204 + (i % 4) * 200 + 196, (i // 4) * 200 + 196) for i in range(4)})       # single leaves of seedlings
 BOX.update({'basil': (1204, 204, 1500, 500), 'lettuce': (1504, 204, 1800, 500), 'yellow': (1804, 204, 2044, 580), 'notes': (1204, 504, 1604, 920), 'soil': (1608, 584, 2044, 920), 'feed': (0, 924, 300, 1124), 'therm': (304, 924, 464, 1324), 'rule': (468, 924, 868, 1124), 'heater': (872, 924, 1172, 1044), 'crate': (872, 1048, 1272, 1148), 'days': (1176, 924, 1596, 1044), 'tagT': (468, 1128, 628, 1228), 'tagB': (632, 1128, 792, 1228), 'tagP': (796, 1152, 956, 1252), 'news': (1600, 924, 2044, 1324),
             'dirtA': (0, 1536, 512, 2048), 'dirtB': (516, 1536, 1028, 2048), 'step': (1032, 1536, 1112, 1716), 'drops': (1116, 1332, 1628, 1844), 'runs': (1632, 1332, 2044, 1844), 'litter': (0, 1332, 464, 1532), 'fallen': (468, 1332, 768, 1532)})
 SPOT = {k: ((a + 1.5) / S, 1 - (d - 1.5) / S, (c - 1.5) / S, 1 - (b + 1.5) / S) for k, (a, b, c, d) in BOX.items()}
@@ -30,16 +30,12 @@ def paint(folder):
                 l = h * (.27 + .06 * math.sin(j * 2.1 + i)) * r.uniform(.85, 1.1) * (1 - .10 * (j == 0)); l = min(l, w * .52); g = (44, 78, 30) if not sick else [(128, 120, 40), (92, 104, 36), (108, 74, 34)][int(r.integers(0, 3))]; g = tuple(int(p * r.uniform(.82, 1.22)) for p in g); a_ = -math.pi / 2 + s * r.uniform(.85, 1.15); x1, y1 = x + 26 * math.cos(a_), y + 26 * math.sin(a_); dc.line((x, y, x1, y1), (74, 96, 44), 7); da.line((x, y, x1, y1), 255, 7); leaflet(dc, da, dv, x1, y1, a_, l * .92, l * .25, g)
                 if j < n - 1: x2, y2 = stem[int((q + .36 / n) * 19)]; leaflet(dc, da, dv, x2, y2, -math.pi / 2 + s * 1.2, l * .30, l * .10, g, 3)
         x, y = stem[-1]; leaflet(dc, da, dv, x, y, -math.pi / 2 + r.normal(0, .1), h * .335, h * .105, tuple(int(p * r.uniform(.9, 1.15)) for p in ((48, 84, 32) if not sick else (140, 128, 46))), 7); c.paste(v, (0, 0), v); cut('leaf%d' % i, c.filter(ImageFilter.GaussianBlur(1.0)), al)
-    for i in range(4):
-        c, al, v, dc, da, dv, w, h = sheet_('seed%d' % i); n = 6 + i
-        for j in range(n): a_ = j * 6.283 / n * (1 if i % 2 else 2.4) + r.uniform(-.2, .2); l = w * r.uniform(.30, .47); leaflet(dc, da, dv, w / 2, h / 2, a_, l, l * .24, tuple(int(p * r.uniform(.8, 1.2)) for p in (52, 92, 36)), 3)
+    # what stands on the tables, leaf by leaf, stalk at the bottom: the narrow seed leaf of a tomato, its first small leaves with three and five lobes, a seed leaf going yellow
+    for i, L_ in enumerate((((.5, .97, 0, .93, .105, 0),), ((.5, .66, 0, .62, .20, 4), (.5, .72, -1.15, .34, .12, 3), (.5, .70, 1.05, .40, .13, 3)), ((.5, .50, .06, .46, .15, 4), (.5, .56, -1.05, .36, .12, 3), (.5, .53, 1.15, .33, .115, 3), (.5, .82, -1.25, .27, .10, 2), (.5, .78, 1.2, .31, .11, 3)), ((.5, .97, 0, .88, .13, 0),))):
+        c, al, v, dc, da, dv, w, h = sheet_('seed%d' % i); [d.line((w / 2, h - 2, w / 2, h * .5), f, 9) for d, f in ((dc, (92, 124, 56)), (da, 255))]
+        for x, y, t_, l, b, tt in L_: leaflet(dc, da, dv, w * x, h * y, -math.pi / 2 + t_, h * l, h * b, tuple(int(q * r.uniform(.9, 1.12)) for q in ((74, 116, 46), (54, 98, 36), (50, 92, 36), (122, 124, 48))[i]), tt)
         c.paste(v, (0, 0), v); cut('seed%d' % i, c.filter(ImageFilter.GaussianBlur(1)), al)
-    c, al, v, dc, da, dv, w, h = sheet_('basil')
-    for j in range(30): a_ = j * 2.4; d = w * .30 * (1 - j / 29.5); l = w * .19 * (1 - .4 * j / 26); leaflet(dc, da, dv, w / 2 + d * .8 * math.cos(a_), h / 2 + d * .8 * math.sin(a_), a_, l, l * .36, tuple(int(p * (.7 + .5 * j / 26)) for p in (48, 96, 34)), 1)
-    c.paste(v, (0, 0), v); cut('basil', c.filter(ImageFilter.GaussianBlur(1)), al)
-    c, al, v, dc, da, dv, w, h = sheet_('lettuce')
-    for j in range(22): a_ = j * 2.4; l = w * .47 * (1 - j / 28); leaflet(dc, da, dv, w / 2, h / 2, a_, l, l * .42, tuple(int(p * (.65 + .7 * j / 22)) for p in (70, 112, 44)), 9)
-    c.paste(v, (0, 0), v); cut('lettuce', c.filter(ImageFilter.GaussianBlur(1)), al)
+    for k, b, tt, g in (('basil', .33, 0, (52, 104, 38)), ('lettuce', .44, 9, (92, 134, 54))): c, al, v, dc, da, dv, w, h = sheet_(k); leaflet(dc, da, dv, w / 2, h - 3, -math.pi / 2, h * .95, h * b, g, tt); c.paste(v, (0, 0), v); cut(k, c.filter(ImageFilter.GaussianBlur(1)), al)
     def page(k, c=PAPER): a, b, e, f = BOX[k]; p = Image.new('RGB', (e - a, f - b), c); return p, ImageDraw.Draw(p)
     def put(k, p, age=.16, blur=.4, edge=.2):
         w, h = p.size; n = np.asarray(Image.fromarray((r.random((max(3, h // 40), max(3, w // 40))) * 255).astype(np.uint8)).resize((w, h), 3)) / 255.; q = np.asarray(p.filter(ImageFilter.GaussianBlur(blur))).astype(float); y, x = np.mgrid[0:h, 0:w]; e = np.exp(-np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)) / 9.); q *= 1 - (age * n + edge * e)[..., None] * np.array([1., 1.05, 1.25]); q += r.normal(0, 1, (h, w, 1)); a = np.full((h, w), 255.); im.paste(Image.fromarray(np.dstack([q.clip(0, 255), a]).astype(np.uint8), 'RGBA'), BOX[k][:2])
@@ -58,7 +54,7 @@ def paint(folder):
     for k, t, u in (('tagT', 'BEEFSTEAK', 'row 2'), ('tagB', 'CHERRY', 'row 3'), ('tagP', 'BASIL', 'table')): p, d = page(k, (224, 220, 200)); mid(d, 160, 16, t, font('sans', 25), INK); mid(d, 160, 52, u, font('pen', 28), (40, 60, 110)); put(k, p)
     p, d = page('news', (190, 184, 166)); mid(d, 444, 8, 'THE COUNTY LEDGER', font('serif', 35), INK); d.line((10, 60, 434, 60), INK, 3); mid(d, 444, 70, 'Shore road to stay shut', font('serif', 32), INK); [d.line((14 + 144 * c, 120 + 9 * i, 14 + 144 * c + (128 if i % 6 else 80), 120 + 9 * i), (96, 92, 84), 3) for c in range(3) for i in range(30)]; d.rectangle((158, 118, 430, 250), (120, 118, 110)); d.polygon([(158, 250), (158, 200), (240, 180), (330, 206), (430, 190), (430, 250)], (70, 70, 68)); put('news', p)
     def scatter(k, col, a): b = BOX[k]; h, w = a.shape; c = srgb(flat(col, max(h, w))[:h, :w] * (1 + .3 * noise(5, .05, 512)[:h, :w])[..., None]) * 255; im.paste(Image.fromarray(np.dstack([c, a * 255.]).clip(0, 255).astype(np.uint8), 'RGBA'), b[:2])
-    for k, sd, col in (('dirtA', 61, (.050, .036, .022)), ('dirtB', 62, (.030, .024, .017))): n = 512; y, x = np.mgrid[0:n, 0:n] / (n / 2) - 1; g = np.exp(-(x / .52) ** 2 - (y / .52) ** 2) + .32 * noise(sd, .25, n); a = (np.random.default_rng(sd).random((n, n)) < np.clip(g - .3, 0, 1) * .4) | (noise(sd + 5, .018, n) > 1.3 - .7 * np.clip(g, 0, 1)); scatter(k, col, a & (np.hypot(x, y) < .97))
+    for k, sd, col in (('dirtA', 61, (.050, .036, .022)), ('dirtB', 62, (.030, .024, .017))): n = 512; y, x = np.mgrid[0:n, 0:n] / (n / 2) - 1; g = np.exp(-(x / .52) ** 2 - (y / .52) ** 2) + .32 * noise(sd, .25, n); a = (np.random.default_rng(sd).random((n, n)) < np.clip(g - .3, 0, 1) * .12) | (noise(sd + 5, .018, n) > 1.3 - .7 * np.clip(g, 0, 1)); scatter(k, col, a & (np.hypot(x, y) < .97))
     e = Image.new('L', (80, 180), 0); d = ImageDraw.Draw(e); d.ellipse((12, 4, 68, 94), 255); d.rectangle((20, 50, 60, 116), 255); d.rounded_rectangle((18, 118, 62, 174), 16, 255); [d.line((8, y, 72, y + 5), 0, 4) for y in range(14, 176, 13)]; a = (np.asarray(e) > 127) & (np.random.default_rng(4).random((180, 80)) < .82); scatter('step', (.035, .026, .017), a)
     # drops on the inside of the glass: each with a lit lower rim; and the runs of those that let go
     def wet(k, w, h, n, long): c = Image.new('RGB', (w * Z, h * Z), (120, 130, 128)); al = Image.new('L', c.size, 0); dc, da = ImageDraw.Draw(c), ImageDraw.Draw(al); return c, al, dc, da

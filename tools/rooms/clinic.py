@@ -82,23 +82,24 @@ def tank():
     m.box((-d - 1, -a - 2, 8), (d, a + 2, z0 - 3), 'Enamel', (.62, .68, .65), .8, along=2); m.box((-d + 2, -a + 1, 0), (d - 2, a - 1, 8), 'Plain', DARK, .2); m.box((-d - 3, -a - 4, z0 - 3), (d + 1, a + 4, z0), 'Enamel', (.66, .72, .69), .8, seg=3, along=1)
     for i in range(3): y0 = -a + 1.4 + i * 46.4; m.box((-d - 2.8, y0, 11), (-d - .9, y0 + 44.4, z0 - 6), 'Enamel', (.66, .72, .69), .6, along=2); m.tube(curve([(-d - 2.8, y0 + (38 if i < 2 else 6), 50), (-d - 5.4, y0 + (38 if i < 2 else 6), 51), (-d - 5.4, y0 + (38 if i < 2 else 6), 59), (-d - 2.8, y0 + (38 if i < 2 else 6), 60)], 3), .5, 'Chrome', seg=6)
     m.box((-d, -a, z0), (d, a, z0 + 2), 'Plain', DARK, .3); wl = z1 - 7
-    m.box((d - 1.4, -a + .8, z0 + 2), (d - .6, a - .8, z1 - .6), 'Plain', (.40, .50, .50), 0)       # a painted back, blue once
+    m.box((d - 1.4, -a + .8, z0 + 2), (d - .6, a - .8, z1 - .6), 'Plain', (.27, .29, .27), 0)       # a painted back, blue once, now grey with dust
     for q in (((-d, -a, z0 + 2), (-d + .8, a, z1)), ((-d + .8, -a, z0 + 2), (d, -a + .8, z1)), ((-d + .8, a - .8, z0 + 2), (d, a, z1))): m.box(*q, 'Glass', bevel=0)
     for x in (-d + .1, d - 1): [m.box((x, y - .5, z0 + 1), (x + .9, y + .5, z1), 'Plain', DARK, .1) for y in (-a + .4, a - .4)]
-    # lime: a hard line where the water stood, stains that run down from it, and a second line where it stopped for a while
-    def lime(z, h, v1, off, v0):
-        for n, (p, q) in enumerate((((-d + .95, -a + .9), (-d + .95, a - .9)), ((-d + .9, -a + .95), (d - 1.5, -a + .95)), ((d - 1.5, a - .95), (-d + .9, a - .95)), ((d - 1.55, a - .9), (d - 1.55, -a + .9)))):
-            k = 3 if n in (0, 3) else 1
-            for i in range(k):
-                A, B = [(p[0] + (q[0] - p[0]) * w / k, p[1] + (q[1] - p[1]) * w / k) for w in (i, i + 1)]; u0, u1 = (.16, .82) if (i + n + off) % 2 else (.82, .16); m.add([(*A, z - h), (*B, z - h), (*B, z), (*A, z)], [[0, 1, 2, 3]], 'Frost', uv=[[(u0, v1), (u1, v1), (u1, v0), (u0, v0)]])
-    lime(wl, 8, .32, 0, .05); lime(wl - 24, 4, .32, 1, .11)
-    gr = lambda x, y: z0 + 5 + 2.2 * math.sin(y * .05 + 1) + 2.4 * (x + d) / (2 * d) + .5 * math.sin(y * .4 + x * .3); m.sheet(lambda u, v: (-d + .9 + (2 * d - 2.4) * v, -a + .9 + (2 * a - 1.8) * u, gr(-d + 2 * d * v, -a + 2 * a * u)), 60, 14, 'Snow', (.47, .43, .35), size=(140, 46)); m.add([(-d + .95, y, z) for y in np.linspace(-a + .9, a - .9, 41) for z in (z0 + 2, gr(-d, y))], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(40)], 'Snow', (.47, .43, .35))
+    # lime: one straight chalky line where the water stood, on the back and the sides, stains running down from it; on the front only the ends are left, the rest was wiped
+    u0, v0, u1, v1 = SPOT['lime']; cut_ = lambda a_, b_: (u0 + (u1 - u0) * a_, v0, u0 + (u1 - u0) * b_, v1)
+    for (x0_, y0_), (x1_, y1_), r_ in (((d - 1.6, -a + .9), (d - 1.6, a - .9), (0, 1)), ((-d + 1, -a + 1), (d - 1.6, -a + 1), (.1, .43)), ((d - 1.6, a - 1), (-d + 1, a - 1), (.5, .83)), ((-d + 1, -a + 1), (-d + 1, -a + 25), (.62, .80)), ((-d + 1, a - 17), (-d + 1, a - 1), (.2, .32))): m.card([(x0_, y0_, wl - 11), (x1_, y1_, wl - 11), (x1_, y1_, wl + .6), (x0_, y0_, wl + .6)], 'Clinic', cut_(*r_))
+    gr = lambda x, y: z0 + 5 + 2.2 * math.sin(y * .05 + 1) + 2.4 * (x + d) / (2 * d) + .5 * math.sin(y * .4 + x * .3); m.sheet(lambda u, v: (-d + .9 + (2 * d - 2.4) * v, -a + .9 + (2 * a - 1.8) * u, gr(-d + 2 * d * v, -a + 2 * a * u)), 60, 14, 'Snow', (.25, .215, .16), size=(140, 46)); m.add([(-d + .95, y, z) for y in np.linspace(-a + .9, a - .9, 41) for z in (z0 + 2, gr(-d, y))], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(40)], 'Snow', (.25, .215, .16))
     r = random.Random(5); [m.ball((x, y, gr(x, y) + .3), (q, q * r.uniform(.7, 1.2), q * .7), 'Plain', r.choice(((.44, .40, .33), (.27, .26, .24), (.60, .57, .50))), seg=7, rings=5) for x, y, q in [(r.uniform(-d + 2, d - 4), r.uniform(-a + 3, a - 3), r.uniform(.5, 1.5)) for _ in range(70)]]
+    q = random.Random(12)      # mud between the stones that dried and tore
+    for P_ in (((-20, -44), (-9, -30), (-12, -14), (-3, -2), (-8, 9), (3, 12)), ((-12, -14), (0, -20), (12, -12)), ((-19, 30), (-10, 40), (-13, 52), (-2, 62)), ((-10, 40), (2, 38), (10, 46))):
+        C_ = [(x + q.gauss(0, .5), y + q.gauss(0, .5)) for x, y in curve(P_, 6)]; n = len(C_); V_ = []
+        for i, (x, y) in enumerate(C_): (x2, y2), (x1, y1) = C_[min(n - 1, i + 1)], C_[max(0, i - 1)]; l = math.hypot(x2 - x1, y2 - y1); b = (.40 * math.sin(math.pi * (i + .3) / (n - .4)) ** .6 + .05) * q.uniform(.7, 1.2); V_ += [(x + e * b * (y2 - y1) / l, y - e * b * (x2 - x1) / l, gr(x, y) + .3) for e in (-1, 1)]
+        m.add(V_, [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(n - 1)], 'Plain', (.035, .030, .024))
     m.at((2, 22, gr(2, 22) - 1.5), (0, 0, 14))      # a house with a door for something to swim through
     m.box((-7, -9, 0), (7, 9, 13), 'Plain', (.42, .40, .34), 1.2, seg=3); m.extrude([(-10.5, 12.5), (10.5, 12.5), (0, 21)], 0, -8.2, 8.2, 'Plain', (.30, .10, .08)); m.box((-7.3, -2.6, 0), (-6.6, 2.6, 8), 'Plain', DARK, .3); [m.box((-7.3, y, 7), (-6.6, y + 3, 10), 'Plain', DARK, .2) for y in (-7, 4)]; m.at()
-    for cy, n, h, t in ((-40, 13, 34, (.22, .115, .045)), (-24, 8, 24, (.15, .085, .035)), (52, 12, 30, (.27, .16, .07))):      # nothing holds the weed up any more: it stands a hand high and lies along the gravel
+    for cy, n, h, t in ((-40, 13, 34, (.22, .115, .045)), (-24, 8, 24, (.15, .085, .035)), (52, 12, 30, (.27, .16, .07))):      # nothing holds the weed up any more: it lies along the gravel
         for i in range(n):
-            q, l, x0, y0 = r.uniform(0, 6.28), h * r.uniform(.6, 1), 1 + r.uniform(-5, 5), cy + r.uniform(-5, 5); up = r.uniform(2, 7) if i % 5 else 13; K = min(1, (d - 5 - abs(x0)) / (abs(math.cos(q)) * l * .8 + .01)); c_, s_ = math.cos(q) * max(.12, K), math.sin(q); w_ = r.uniform(.6, 1.0)
+            q, l, x0, y0 = r.uniform(0, 6.28), h * r.uniform(.6, 1), 1 + r.uniform(-5, 5), cy + r.uniform(-5, 5); up = r.uniform(.5, 2.4) if i % 5 else 5; K = min(1, (d - 5 - abs(x0)) / (abs(math.cos(q)) * l * .8 + .01)); c_, s_ = math.cos(q) * max(.12, K), math.sin(q); w_ = r.uniform(.6, 1.0)
             def blade(u, v): s = l * .8 * v ** 1.15; x, y = x0 + s * c_ + 1.0 * math.sin(3 * v + q) * -s_, y0 + s * s_ + 1.0 * math.sin(3 * v + q) * c_; e = (u - .5) * 2 * w_ * math.sin(3.14 * min(1, v * .88 + .12)); x, y = min(d - 2.4, max(-d + 2, x - e * s_)), min(a - 2.2, max(-a + 2.2, y + e * math.cos(q))); return (x, y, gr(x, y) + .25 + up * math.sin(math.pi * min(1, v * 1.25)) ** .8 * (1 - .3 * v) + .35 * abs(u - .5) * 2)
             m.sheet(blade, 2, 11, 'Plain', (lambda k: tuple(c * k for c in t))(r.uniform(.55, 1.3)), size=(2, l), two=True)
     m.at((8, 58, gr(8, 58) + 1)); m.lathe([[1.2, -.9], [1.3, .6], [.5, 1], [.4, 1.8]], 'Plain', (.30, .36, .38), seg=10); m.at()      # the stone the bubbles came from

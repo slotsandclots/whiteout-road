@@ -24,7 +24,7 @@ def lying(m, x, y, z, w, h, k, yaw=0):
 
 # who sits: hips (x, y), the way they look (180 is the window), height of the seat, their chair, who of crew_people.json. The last one is the woman in bed 4.
 SEATS = [((152, -272), 184, 47, 'Home_Wing', 'hall3'), ((158, -108), 177, 49, 'Ward_Wheelchair', 'ringwoman'), ((160, 52), 181, 46, 'Home_Recliner', 'ringer'), ((150, 224), 186, 47, 'Home_WingB', 'local2'), ((150, 366), 174, 49, 'Ward_Wheelchair', 'dogman'),
-         ((318, -190), 171, 47, 'Home_WingB', 'townswoman'), ((326, -22), 183, 47, 'Home_Wing', 'greyman'), ((312, 146), 188, 46, 'Home_ReclinerB', 'hall2'), ((236, 452), 0, 62, None, 'cellarwoman')]
+         ((318, -190), 171, 47, 'Home_WingB', 'townswoman'), ((326, -22), 183, 47, 'Home_Wing', 'greyman'), ((312, 146), 188, 46, 'Home_ReclinerB', 'hall2'), ((470, -40), 176, 46, 'Home_Recliner', 'hall1'), ((476, 92), 187, 47, 'Home_WingB', 'hall4'), ((236, 452), 0, 62, None, 'cellarwoman')]
 
 # ---------------------------------------------------------------- the building
 def shell():
@@ -176,7 +176,7 @@ def chest():
     for i in range(12):
         cx, cy = 13.2 - 5.2 * (i % 6), 3.0 - 10.8 * (i // 6); t = ((.62, .44, .33), (.50, .50, .48), (.56, .38, .28))[i % 3]
         if i == 10: continue           # one name has nothing on it
-        for s in (-1, 1): x = cx + s * 1.15; d.tube(curve([(x - .5 * s, cy - 2.2, 1.1), (x + .1 * s, cy - .6, 1.3), (x, cy + 1.0, 1.25), (x - .3 * s, cy + 2.0, 1.1)], 3), [.3, .42, .52, .60, .62, .64, .62, .58, .50, .34], 'Plain', t, seg=7); d.tube(curve([(x - .3 * s, cy + 2.0, 1.1), (x - .2 * s, cy + 3.0, 1.7), (x + .6 * s, cy + 2.9, 1.2), (x + .7 * s, cy + 1.8, .95)], 3), .13, 'Glass', seg=4); d.ball((x + .7 * s, cy + 1.6, .95), (.42, .5, .36), 'Plain', (.70, .56, .46), seg=8, rings=6)
+        for s in (-1, 1): x = cx + s * 1.15; d.tube(curve([(x - .5 * s, cy - 2.2, 1.1), (x + .1 * s, cy - .6, 1.3), (x, cy + 1.0, 1.25), (x - .3 * s, cy + 2.0, 1.1)], 3), [.2, .28, .34, .39, .41, .42, .41, .37, .31, .2], 'Plain', t, seg=7); d.tube(curve([(x - .3 * s, cy + 2.0, 1.1), (x - .2 * s, cy + 3.9, 1.5), (x + .6 * s, cy + 3.6, 1.1), (x + .7 * s, cy + 1.8, .95)], 3), .13, 'Glass', seg=4); d.ball((x + .7 * s, cy + 1.6, .95), (.42, .5, .36), 'Plain', (.70, .56, .46), seg=8, rings=6)
     o = Model('Home_OnChest'); o.at((-9, -8, 0)); o.lathe([[3.4, 0], [3.8, .4], [4, 10.4], [3.7, 10.4], [3.5, 1], [.1, .9]], 'Glass', seg=20, cap=False); o.lathe([[3.4, 1], [3.55, 5.6], [.1, 5.7]], 'Glass', seg=18, cap=False); o.at((10, -9, 0)); o.lathe([[5.4, 0], [5.6, .4], [5.5, 9], [.1, 9.2]], 'Canvas', (.92, .92, .90), seg=20, cap=False); o.lathe([[5.7, .4], [5.7, 6.4]], 'Plain', (.24, .34, .56), seg=20, cap=False); o.ball((10.4, -16.4, 1.8), (3.6, 2.6, 1.8), 'Canvas', (.92, .92, .90), seg=12, rings=8); o.ball((3.6, -18.8, 1), (1.6, 1.2, 1), 'Canvas', (.92, .92, .90), seg=8, rings=6); o.at()
 
 def cage():
@@ -185,8 +185,8 @@ def cage():
     for i in range(26): a = i * 6.2832 / 26; m.tube(curve([(19 * math.cos(a), 19 * math.sin(a), 107), (19 * math.cos(a), 19 * math.sin(a), 140), (15 * math.cos(a), 15 * math.sin(a), 153), (2 * math.cos(a), 2 * math.sin(a), 160)], 3), .16, 'Chrome', BRASS, seg=4)
     m.tube([(0, -18.6, 124), (0, 18.6, 124)], .7, 'Pine', BIRCH, seg=6); m.ball((0, 3, 129), (2.8, 2.4, 4.4), 'Plain', (.20, .50, .58), seg=12, rings=8); m.ball((-1.2, 3, 134), 2.1, 'Plain', (.70, .66, .24), seg=10, rings=8); m.tube([(1.4, 3, 126), (4.4, 3, 116)], [1.1, .3], 'Plain', (.10, .24, .40), seg=6)
     def cl(u, v):       # the cloth: over the dome, down, and pushed up on the side of the glass
-        a = 6.2832 * u; t = v * 78; fo = min(1, max(0, (t - 18) / 30)); q = 22 * math.sin(min(1.5, t / 13.5)) if t < 20 else 22; q = q + fo * (2.0 + 1.9 * math.sin(9 * a + 1) + 1.1 * math.sin(14 * a + v * 3)) if t > 18 else q; z = 163 - (15 * (1 - math.cos(min(1.5708, t / 15))) if t < 23.6 else 15 + (t - 23.6)); lift = 26 * math.exp(-((a - 3.14) / .62) ** 2) * v ** 2.5; return (q * math.cos(a), q * math.sin(a), z + lift)
-    cloth(m, cl, 48, 14, 'Canvas', (.30, .36, .50), (140, 78), .3); m.tube([(0, 0, 160), (0, 0, 168)], .5, 'Chrome', BRASS, seg=6); m.tube([(1.8 * math.cos(a), 0, 169.6 + 1.8 * math.sin(a)) for a in np.linspace(0, 6.28, 13)[:-1]], .4, 'Chrome', BRASS, seg=5, closed=True)
+        a = 6.2832 * u; t = v * 52; fo = min(1, max(0, (t - 18) / 30)); q = 22 * math.sin(min(1.5, t / 13.5)) if t < 20 else 22; q = q + fo * (2.0 + 1.9 * math.sin(9 * a + 1) + 1.1 * math.sin(14 * a + v * 3)) if t > 18 else q; z = 163 - (15 * (1 - math.cos(min(1.5708, t / 15))) if t < 23.6 else 15 + (t - 23.6)); lift = 26 * math.exp(-((a - 3.14) / .62) ** 2) * v ** 2.5; return (q * math.cos(a), q * math.sin(a), z + lift)
+    cloth(m, cl, 48, 14, 'Canvas', (.30, .36, .50), (140, 52), .3); m.tube([(0, 0, 160), (0, 0, 168)], .5, 'Chrome', BRASS, seg=6); m.tube([(1.8 * math.cos(a), 0, 169.6 + 1.8 * math.sin(a)) for a in np.linspace(0, 6.28, 13)[:-1]], .4, 'Chrome', BRASS, seg=5, closed=True)
 
 # ---------------------------------------------------------------- tables, piano, cart, television
 def tables():

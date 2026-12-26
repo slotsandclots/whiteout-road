@@ -167,7 +167,7 @@ def fallen():
         g = [r.uniform(0, 6.3) for _ in range(4)]; n = 30; O = [(x + a * math.cos(t) * (1 + .15 * math.sin(2 * t + g[0]) + .12 * math.sin(5 * t + g[1]) + .06 * math.sin(9 * t + g[2])), y + b * math.sin(t) * (1 + .17 * math.sin(3 * t + g[3]) + .10 * math.sin(4 * t + g[1]))) for t in np.linspace(0, 6.2832, n + 1)[:-1]]
         p.add([(min(u, 494), v, .10) for u, v in O], [list(range(n))], 'Lino', (.34, .34, .31)); p.add([(min(x + (u - x) * .95, 493), y + (v - y) * .95, .2) for u, v in O], [list(range(n))], 'Glass')
 def floorthings():
-    m = Model('Mill_Tracks'); r = random.Random(7); z = .22          # dark, dry prints: bare feet in the dust
+    m = Model('Mill_Tracks'); r = random.Random(7); z = .22          # pale, dry prints: bare feet that had walked in the dust
     for k, (y, n) in enumerate(((-120, 5), (-46, 4), (20, 3), (56, 3))):
         a, b = np.array((446., y)), np.array((478., 128. + 6 * k)); d = b - a; yaw = math.degrees(math.atan2(d[1], d[0])); u = d / np.hypot(*d); v = np.array((-u[1], u[0]))
         for i in range(int(np.hypot(*d) / 31) + 1): p = a + u * (31 * i + r.uniform(-3, 3)) + v * (8 if i % 2 else -8); x = p[0] - 26 * math.sin(math.pi * min(1, 31 * i / np.hypot(*d))); flat_(m, x, p[1], z + .02 * k + .004 * i, 10.4, 24, 'foot', yaw + r.uniform(-9, 9), i % 2 == 0)
@@ -304,5 +304,5 @@ STAGE = {'on': True, 'origin': [0, 720000, 0], 'moon': .12, 'exposure': .95, 'fi
          'shots': [{'from': [24, -148, 152], 'look': [500, 62, 152], 'fov': 68}, {'from': [262, 12, 140], 'look': [212, -215, 158], 'fov': 62}, {'from': [336, -62, 148], 'look': [80, 96, 146], 'fov': 64}, {'from': [326, -176, 152], 'look': [266, 200, 146], 'fov': 66}],
          'trees': {'seed': 43, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 4800, 3600], 'keep': [[-914, -1344, 2414, 1344]], 'clear': []}, 'dry': [[-14, -444, -20, 1514, 444, 512]], 'sound': {'wind': .35}}
 EXTRA = [((314, 120), 182, None)]
-SHOTS = {'near_clock': ((215, -110, 160), (211, -220, 158), 60, .8), 'near_boots': ((380, -20, 110), (490, -50, 20), 66, .8), 'near_chest': ((190, -90, 150), (205, -200, 92), 66, .8), 'near_hats': ((400, 90, 170), (418, 220, 165), 66, .8), 'hall': ((560, -120, 170), (1000, 60, 130), 74, .5), 'near_glass': ((400, 10, 152), (900, 10, 120), 50, .5), 'near_desk': ((150, -90, 150), (30, -100, 90), 66, .8), 'near_stove': ((330, -90, 130), (410, -166, 60), 60, .8), 'near_board': ((250, 60, 150), (255, 220, 160), 62, .8), 'top': ((520, -400, 420), (1100, 60, 60), 84, 1.2)}
+SHOTS = {'near_clock': ((215, -110, 160), (211, -220, 158), 60, .8), 'near_boots': ((372, -14, 112), (478, -48, 2), 66, .8), 'near_chest': ((190, -90, 150), (205, -200, 92), 66, .8), 'near_hats': ((400, 90, 170), (418, 220, 165), 66, .8), 'hall': ((560, -120, 170), (1000, 60, 130), 74, .5), 'near_glass': ((400, 10, 152), (900, 10, 120), 50, .5), 'near_desk': ((150, -90, 150), (30, -100, 90), 66, .8), 'near_stove': ((330, -90, 130), (410, -166, 60), 60, .8), 'near_board': ((250, 60, 150), (255, 220, 160), 62, .8), 'top': ((520, -400, 420), (1100, 60, 60), 84, 1.2)}
 run(globals())

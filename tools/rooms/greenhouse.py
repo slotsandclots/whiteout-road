@@ -1,14 +1,15 @@
 """A big glass greenhouse in the snow, at night, from inside. x 0 (gable with the double door) to 2000, y -400 to 400, low wall 70, eaves 230, ridge 470 along x; centimetres.
 python greenhouse.py look cam0,near_bed   pictures into <work>/out/greenhouse_<picture>.jpg
-Magenta over the rows, green over the seedlings, black behind the glass. It is hot and wet and quiet. The woman who grows here has pushed cotton into every seam towards the sea (-y),
+Green-white over the rows, green over the seedlings (from the road the whole house glows green, as they say in the car), two old magenta lamps far back, black behind the glass. It is hot and wet and quiet. The woman who grows here has pushed cotton into every seam towards the sea (-y),
 screwed the vents shut and taken the wind chimes down; she sleeps on a camp bed among the tomatoes, on the side she has to watch."""
 from stopkit import *
 from farmhouse import shade, cloth, lantern, fewer
 from pharmacy import steps, blown
 from school_gym import cot
+import hardware
 from greenhouse_signs import SPOT
 NAME, EVENTS, OUT = 'greenhouse', ['s_greenhouse'], (-14, -414, 2014, 414)
-GLOWS = {'GrowMagenta': ((1.0, .10, .62), 16.0), 'GrowGreen': ((.36, 1.0, .40), 9.0), 'GrowFlame': ((1.0, .52, .16), 22.0), 'GrowFire': ((1.0, .22, .04), 5.0)}
+GLOWS = {'GrowWhite': ((.62, 1.0, .56), 13.0), 'GrowMagenta': ((1.0, .10, .62), 9.0), 'GrowGreen': ((.36, 1.0, .40), 9.0), 'GrowFlame': ((1.0, .52, .16), 22.0), 'GrowFire': ((1.0, .22, .04), 5.0)}
 SKY = (.004, .007, .016)
 L, W, SILL, EAVE, RIDGE, T, BAY = 2000, 400, 70, 230, 470, 14, 100
 IRON, PINE, DARK, WHITE, SOIL, ZINC, COTTON, HOSE = (.42, .50, .46), (.46, .38, .28), (.024, .024, .024), (.72, .72, .68), (.075, .050, .034), (.50, .53, .54), (.86, .86, .84), (.04, .16, .07)
@@ -73,15 +74,23 @@ def glass():
     for j, (i, s) in enumerate(sorted(COVER)): h = s * GY / 2; cloth(q, lambda u, v: (i * BAY - 6 + 112 * u, h * (1.04 - 1.04 * v), top(h * (1.04 - 1.04 * v)) + 5 - (7 + 2 * math.sin(9 * u)) * math.sin(math.pi * u) * math.sin(math.pi * v) + .9 * math.sin(13 * u + 6 * v)), 12, 12, 'Canvas', ((.16, .22, .34), (.40, .30, .22), (.30, .13, .11))[j], (112, 230), .5)
 
 def cotton():
-    """Every seam of the wall towards the sea, and of the first panes above it: twisted cotton, pushed in with a thumb. Twice over by the bed."""
-    m = Model('Grow_Cotton'); r = random.Random(21); y = -GY + 2.6
-    def wad(A, B, step=5.5, big=1.35):
-        k = math.dist(A, B); n = max(3, int(k / step)); P = [tuple(A[q] + (B[q] - A[q]) * i / n + r.gauss(0, .45) for q in range(3)) for i in range(n + 1)]; m.tube(P, [big * r.uniform(.6, 1.5) for _ in P], 'Wool', COTTON, seg=5)
+    """Every seam of the wall towards the sea: tufts of cotton, pushed in with a thumb. Close together by the bed."""
+    m = Model('Grow_Cotton'); r = random.Random(21); y = -GY + 2.0
+    def tuft(x, z, along, l, near):
+        """One pinch of cotton in the corner between bar and glass, pressed flat: ragged round the edge, a dent where the thumb was, loose fibres."""
+        h = l * r.uniform(.17, .30); t = along + r.gauss(0, .22); o_ = r.uniform(.80, .98); c, q = math.cos(t), math.sin(t); n = 7 if near else 5; o = r.uniform(.35, .7); sq = lambda v: math.copysign(abs(v) ** .62, v); at = lambda a, b, d: (x + a * c - b * q, y + d, z + a * q + b * c); V = [at(r.gauss(0, .2), r.gauss(0, .1), o * .55)]
+        e = 2 * n        # the inner ring has n corners, the rim twice as many, long and short by turns: lint, no edge
+        for k, d, N in ((.52, o * .8, n), (1, -.4, e)): V += [at(l / 2 * k * w * sq(math.cos(a)), h * k * w * sq(math.sin(a)) + .15 * h * math.cos(2 * a + l * 9), d * (r.uniform(.6, 1.2) if d > 0 else 1)) for a in np.arange(N) * 6.2832 / N for w in (r.uniform(.6, 1.3) if N == e else r.uniform(.8, 1.2),)]
+        m.add(V, [[0, 1 + i, 1 + (i + 1) % n] for i in range(n)] + [f for i in range(n) for f in ([1 + i, 1 + n + 2 * i, 2 + n + 2 * i], [1 + i, 2 + n + 2 * i, 1 + (i + 1) % n], [1 + (i + 1) % n, 2 + n + 2 * i, 1 + n + (2 * i + 2) % e])], 'Wool', tuple(v * o_ for v in COTTON), smooth=True)
+        for _ in range(6 if near else 0): a = r.uniform(0, 6.283); e = r.uniform(.6, 1.9); u = (l * .42 * math.cos(a), h * .8 * math.sin(a)); v = (u[0] + e * math.cos(a + r.gauss(0, .5)), u[1] + e * math.sin(a + r.gauss(0, .5))); m.add([at(u[0] - .04, u[1] + .04, .25), at(u[0] + .04, u[1] - .04, .25), at(*v, r.uniform(.2, 1.0))], [[0, 1, 2]], 'Wool', COTTON)
+    def seam(A, B, near):
+        k, q = math.dist(A, B), r.uniform(0, 3)
+        while q < k - 2:
+            l = r.uniform(3, 6); f = (q + l / 2) / k; q += l + (r.choice((-.4, .3, .8, 1.6, 3.2)) if near else r.uniform(5, 26)); f < 1 and tuft(A[0] + (B[0] - A[0]) * f + r.gauss(0, .3), A[1] + (B[1] - A[1]) * f + r.gauss(0, .3), math.atan2(B[1] - A[1], B[0] - A[0]), l, near)
     for i in range(21):
-        x = i * BAY; st = 6.5 if 4 < i < 11 else 15
-        for e in (-1, 1): 0 <= x + e * 3 <= L and wad((x + e * 2.6, y, SILL + 6), (x + e * 2.6, y, EAVE - 5), st)
-        if i < 20: wad((x + 4, y, SILL + 6), (x + 96, y, SILL + 6), st); wad((x + 4, y, 154.6), (x + 96, y, 154.6), st); wad((x + 4, y, EAVE - 5.5), (x + 96, y, EAVE - 5.5), st, 1.8)
-    for _ in range(90): x, z = r.uniform(500, 960), r.choice((SILL + 5, 153.6, EAVE - 6)); x = x if r.random() < .5 else round(x / 100) * 100 + r.uniform(-3, 3); q = r.uniform(1.2, 2.6); m.ball((x, y + .8, z if x % 100 > 5 else r.uniform(90, 220)), (q * 1.3, q * .7, q), 'Wool', COTTON, seg=6, rings=5)
+        x = i * BAY; near = 5 < i < 10
+        for e in (-1, 1): 0 <= x + e * 3 <= L and seam((x + e * 2.4, SILL + 6), (x + e * 2.4, EAVE - 5), near)
+        if i < 20: near = 4 < i < 10; seam((x + 4, SILL + 5.4), (x + 96, SILL + 5.4), near); seam((x + 4, 154.2), (x + 96, 154.2), near); seam((x + 4, EAVE - 5), (x + 96, EAVE - 5), near)
     [m.ball((r.uniform(570, 820), -W + r.uniform(4, 16), .8), (r.uniform(1, 3), r.uniform(1, 2), .9), 'Wool', COTTON, seg=7, rings=5) for _ in range(12)]      # some fell
 
 def doors():
@@ -98,9 +107,9 @@ def doors():
 # ---------------------------------------------------------------- what grows
 ROWS = (-332, -222, -112, 112, 222, 332)
 def start(y): return 890 if y < 0 else 640
-def leaf(m, z, a, l, k, droop=1., r=random):
+def leaf(m, z, a, l, k, droop=1., r=random, n=4):
     """A compound leaf: a bent, folded picture. It leaves the stem at height z towards a."""
-    ca, sa = math.cos(a), math.sin(a); w = l * .33; tw = r.uniform(-.35, .35); u0, v0, u1, v1 = SPOT['leaf%d' % k]; V, F, U = [], [], []; n = 4
+    ca, sa = math.cos(a), math.sin(a); w = l * .33; tw = r.uniform(-.35, .35); u0, v0, u1, v1 = SPOT['leaf%d' % k]; V, F, U = [], [], []
     for i in range(n + 1):
         t = i / n; q = l * (t - .13 * t * t * droop); h = z + l * (.42 * t - .92 * droop * t * t)
         for j in (-1, 0, 1): e = j * w; up = .16 * abs(e) - .10 * l * t * (j != 0) * .3 + tw * e * t; V.append((ca * q - sa * e, sa * q + ca * e, h + up))
@@ -108,7 +117,7 @@ def leaf(m, z, a, l, k, droop=1., r=random):
         for j in range(2): F.append([i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3]); U.append([(u0 + (u1 - u0) * (j + dj) / 2, v0 + (v1 - v0) * (i + di) / n) for di, dj in ((0, 0), (0, 1), (1, 1), (1, 0))])
     m.add(V, F, 'Grow', uv=U, smooth=True)
 def fruit(m, x, y, z, q, c, near):
-    m.ball((x, y, z), (q, q, q * .86), 'Plain', c, seg=7 if near else 5, rings=5 if near else 4)
+    m.ball((x, y, z), (q, q, q * .86), 'Plain', c, seg=7 if near else 4, rings=4 if near else 3)
     if near: [m.add([(x, y, z + q * .84), (x + q * .95 * math.cos(t - .25), y + q * .95 * math.sin(t - .25), z + q * .75), (x + q * 1.15 * math.cos(t), y + q * 1.15 * math.sin(t), z + q * .95)], [[0, 1, 2]], 'Plain', (.05, .14, .03)) for t in np.arange(5) * 1.2566 + x]
 def plants():
     """Tied to a string, twisted round it, bare at the foot where the old leaves were taken off. Three to look at, three for the distance."""
@@ -117,7 +126,7 @@ def plants():
         m = Model(name); r = random.Random(seed * 7); ph = r.uniform(0, 6.3); hgt = r.uniform(188, 204); S = lambda z: (2.1 * math.sin(z * .055 + ph) * min(1, z / 30), 2.1 * math.cos(z * .055 + ph) * min(1, z / 30)); n = 16 if near else 8
         m.tube([(*S(z), z) for z in np.linspace(6, hgt, n)], [1.15 - .75 * i / n for i in range(n)], 'Plain', (.10, .19, .05), seg=5 if near else 3); m.tube([(0, 0, 8), (0, 0, 226)], .16, 'Plain', (.55, .55, .50), seg=3)
         k = 21 if near else 12; z = 44; a = r.uniform(0, 6)
-        for i in range(k): z = 42 + (hgt - 46) * i / (k - 1); a += 2.4 + r.uniform(-.4, .4); s = math.sin(math.pi * min(1, .25 + .75 * i / k)) ** .5; l = (r.uniform(38, 49) if near else r.uniform(46, 58)) * (.45 + .55 * s) * (1 if i < k - 4 else .8 - .13 * (i - k + 4)); leaf(m, z, a, l, r.choice((6, 7)) if i < 2 else r.randrange(6), r.uniform(.8, 1.25), r)
+        for i in range(k): z = 42 + (hgt - 46) * i / (k - 1); a += 2.4 + r.uniform(-.4, .4); s = math.sin(math.pi * min(1, .25 + .75 * i / k)) ** .5; l = (r.uniform(38, 49) if near else r.uniform(46, 58)) * (.45 + .55 * s) * (1 if i < k - 4 else .8 - .13 * (i - k + 4)); leaf(m, z, a, l, r.choice((6, 7)) if i < 2 else r.randrange(6), r.uniform(.8, 1.25), r, 4 if near else 2)
         for j in range(5 if near else 3):       # the trusses; ripe below, green above
             z = 40 + (hgt - 80) * j / (5 if near else 3); a = r.uniform(0, 6.3); c, s = math.cos(a), math.sin(a); q0 = 3.7 if big else 2.1; T_ = [(3 + (8 + 2 * t) * t, z + 8 * t - 13 * t * t) for t in (0, .5, 1, 1.5)]; near and m.tube([(c * x, s * x, h) for x, h in T_], .4, 'Plain', (.12, .20, .06), seg=4); n = (4 if big else 5) if near else 3
             for i in range(n): x, h = 7 + 2.4 * i * (3.7 / 3.7 if big else .7), z - 1.5 - 4.2 * i * (1 if big else .75); e = (1 if i % 2 else -1) * q0 * .75; q = q0 * r.uniform(.8, 1.12); ripe = j + r.random() * 1.6 < (3 if near else 1.9); fruit(m, c * x - s * e, s * x + c * e, h, q, r.choice(RED if ripe else GRN), near)
@@ -140,24 +149,32 @@ def table():
     for x in (-92, 0, 92): m.box((x - 3, -50, 66), (x + 3, 50, 74), 'Pine', PINE, .5, seg=1, along=1); [m.box((x - 3.4, s * 46 - 3.4, 0), (x + 3.4, s * 46 + 3.4, 66), 'Pine', PINE, .6, seg=1, along=2) for s in (-1, 1)]
     for i in range(4): m.box((-96, -40 + 21 * i, 20), (96, -25 + 21 * i, 22.4), 'Pine', tuple(.8 * c for c in PINE), .4, seg=1, along=0)
     [m.box((x - 2.5, -46, 14), (x + 2.5, 46, 20), 'Pine', PINE, .4, seg=1, along=1) for x in (-92, 0, 92)]
-def flat_(m, x, y, z, s, k, tilt=(0, 0)): a = random.Random(int(x * 91 + y * 17)).uniform(0, 6.3); m.card([(x + s * .71 * math.cos(a + q), y + s * .71 * math.sin(a + q), z + tilt[0] * math.cos(a + q) + tilt[1] * math.sin(a + q)) for q in (.785, 2.356, 3.927, 5.498)], 'Grow', SPOT[k])
+def blade(m, p, a, l, k, up=.5, dr=.8, w=1., n=2, cup=0.):
+    """One leaf from the point p towards a: rises by up, droops by dr, folded along its middle by cup."""
+    c, q = math.cos(a), math.sin(a); u0, v0, u1, v1 = SPOT[k]; J = (-1, 0, 1) if cup else (-1, 1); V = []
+    for i in range(n + 1): t = i / n; h = l * (up * t - dr * t * t); d = l * t * (1 - .22 * abs(up - 1.2 * dr) * t); V += [(p[0] + c * d - q * j * w * l / 2, p[1] + q * d + c * j * w * l / 2, p[2] + h + cup * l * abs(j) * math.sin(math.pi * (.15 + .7 * t))) for j in J]
+    o = len(J); at = lambda i, j: (u0 + (u1 - u0) * j / (o - 1), v0 + (v1 - v0) * i / n); m.add(V, [[i * o + j, i * o + j + 1, i * o + o + j + 1, i * o + o + j] for i in range(n) for j in range(o - 1)], 'Grow', uv=[[at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)] for i in range(n) for j in range(o - 1)], smooth=True)
 def trays():
-    for n, (seed, h, s, full) in enumerate(((1, 6, 5.6, .97), (2, 10, 8, .92), (3, 3.4, 3.6, .8))):       # 54 x 28, 5 x 10 cells
+    for n, (seed, h, full, age) in enumerate(((1, 4.6, .95, (0, 1, 1, 2)), (2, 7.5, .90, (1, 2, 2, 3)), (3, 2.8, .78, (0, 0, 0, 1)))):       # 54 x 28, 5 x 10 cells
         m = Model('Grow_Tray%d' % n); r = random.Random(seed); m.box((-27, -14, 0), (27, 14, .6), 'Plain', DARK, .1); [m.box(a, b, 'Plain', DARK, .3, seg=1) for a, b in (((-27.6, -14.6, 0), (27.6, -13.4, 5)), ((-27.6, 13.4, 0), (27.6, 14.6, 5)), ((-27.6, -14.6, 0), (-26.4, 14.6, 5)), ((26.4, -14.6, 0), (27.6, 14.6, 5)))]; m.sheet(lambda u, v: (-26.6 + 53.2 * u, -13.5 + 27 * v, 4.0 + .5 * abs(math.sin(u * 31.4)) * abs(math.sin(v * 15.7))), 20, 10, 'Concrete', SOIL, size=(54, 28))
         for i in range(10):
             for j in range(5):
                 if r.random() > full: continue
-                x, y, z = -24 + 5.33 * i + r.gauss(0, .4), -10.8 + 5.4 * j + r.gauss(0, .4), h * r.uniform(.7, 1.2); lx, ly = r.gauss(0, .7), r.gauss(0, .7); m.tube([(x, y, 4), (x + lx, y + ly, 4 + z)], .16, 'Plain', (.20, .30, .10), seg=3); flat_(m, x + lx, y + ly, 4 + z, s * r.uniform(.8, 1.2), 'seed%d' % r.randrange(4), (r.gauss(0, .8), r.gauss(0, .8)))
-                if n == 1: flat_(m, x + lx * .6, y + ly * .6, 4 + z * .6, s * .8, 'seed%d' % r.randrange(4), (r.gauss(0, .5), r.gauss(0, .5)))
-    def pot(m, q, h, t=(.36, .13, .07)): m.lathe([[q * .68, 0], [q * .92, h * .78], [q * 1.04, h * .78], [q * 1.06, h], [q * .96, h], [q * .92, h * .86], [.1, h * .86]], 'Plain', t, seg=18, cap=False)
-    def dome(m, z, s, k, h, n=8):        # a picture bent into a bowl upside down
-        u0, v0, u1, v1 = SPOT[k]; cu, cv = (u0 + u1) / 2, (v0 + v1) / 2; V = [(0, 0, z + h)] + [(s * q * math.cos(a), s * q * math.sin(a), z + h * (1 - q * q) + (h * .12 * (1 if i % 2 else -1) if q == 1 else 0)) for q in (.5, 1) for i, a in enumerate(np.arange(n) * 6.2832 / n)]; E = [(cu, cv)] + [(cu + (u1 - u0) / 2 * q * math.cos(a), cv + (v1 - v0) / 2 * q * math.sin(a)) for q in (.5, .98) for a in np.arange(n) * 6.2832 / n]; F = [[0, 1 + i, 1 + (i + 1) % n] for i in range(n)] + [[1 + i, 1 + n + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n] for i in range(n)]; m.add(V, F, 'Grow', uv=[[E[i] for i in f] for f in F], smooth=True)
-    m = Model('Grow_Basil'); pot(m, 8, 13); [dome(m, 11 + 5 * i, 14 - 2.4 * i, 'basil', 7) for i in range(3)]; m = Model('Grow_Lettuce'); pot(m, 9, 9, (.05, .05, .05)); dome(m, 7, 17, 'lettuce', 8); dome(m, 10, 13, 'lettuce', 9)
+                x, y = -24 + 5.33 * i + r.gauss(0, .5), -10.8 + 5.4 * j + r.gauss(0, .5); g = r.choice((.62, .82, 1, 1.22)); z = h * g; old = r.choice(age); down = r.random() < .10; a = r.uniform(0, 6.283); e = z * (.93 if down else abs(r.gauss(0, .12))); X, Y, Z = x + e * math.cos(a), y + e * math.sin(a), 4.3 + (.5 if down else z)      # two narrow seed leaves, then small lobed ones, each at its own height; one in ten has fallen over
+                m.tube([(x, y, 4), (X, Y, Z)], .15, 'Plain', (.20, .30, .10) if g > .7 else (.28, .20, .14), seg=3); b = r.uniform(0, 6.283); q = .72 if old else 1
+                for s in (0, 1): blade(m, (x + (X - x) * q, y + (Y - y) * q, 4 + (Z - 4) * q), b + s * math.pi + r.gauss(0, .16), r.uniform(1.9, 2.6) * (.8 + .3 * g), 'seed3' if old > 1 and r.random() < .4 else 'seed0', r.uniform(.15, .5) if old < 2 else -.1, .5, n=1)
+                for s in range(old): blade(m, (x + (X - x) * (.82 + .09 * s), y + (Y - y) * (.82 + .09 * s), 4 + (Z - 4) * (.82 + .09 * s)), b + 1.4 + s * 2.3 + r.gauss(0, .3), (3.9 - .85 * s) * g * r.uniform(.8, 1.2) * (1.25 if n == 1 else 1), 'seed%d' % (1 if s == old - 1 or r.random() < .3 else 2), r.uniform(.35, .9), r.uniform(.5, 1.1), .92)
+    def pot(m, q, h, t=(.36, .13, .07)): m.lathe([[q * .68, 0], [q * .92, h * .78], [q * 1.04, h * .78], [q * 1.06, h], [q * .96, h], [q * .92, h * .86], [.1, h * .86]], 'Plain', t, seg=14, cap=False)
+    m = Model('Grow_Basil'); pot(m, 8, 13); r = random.Random(14)       # stems with pairs of round soft leaves, each pair across the one below
+    for i in range(6):
+        a = i * 1.05 + r.uniform(-.3, .3); d = r.uniform(2, 5) if i else 0; t = r.uniform(.10, .30); hh = r.uniform(11, 17); S = lambda z: (d * math.cos(a) + z * t * math.cos(a), d * math.sin(a) + z * t * math.sin(a), 11 + z); m.tube([S(0), S(hh)], .22, 'Plain', (.14, .24, .07), seg=3); b = r.uniform(0, 3)
+        for k in range(4): [blade(m, S(hh * (.34 + .22 * k)), b + k * 1.57 + s * 3.14 + r.gauss(0, .2), (5.6 - .95 * k) * r.uniform(.8, 1.15), 'basil', r.uniform(.3, .6) + .12 * k, r.uniform(.6, .9), cup=.13) for s in (0, 1)]
+    m = Model('Grow_Lettuce'); pot(m, 9, 9, (.05, .05, .05)); [blade(m, (.5 * math.cos(k * 2.4), .5 * math.sin(k * 2.4), 8.2 + .12 * k), k * 2.4 + r.gauss(0, .15), (14 - .45 * k) * r.uniform(.9, 1.1), 'lettuce', .45 + .085 * k, .62 + .02 * k, n=3, cup=.12) for k in range(17)]
     m = Model('Grow_Pots'); [(m.at((i % 2 * .4, 0, 3.0 * i)), pot(m, 7.4, 11, (.34, .125, .07))) for i in range(7)]; m.at((13, 8, 7.8), (0, 96, 30)); [(m.at((13 + 3 * i, 8 + 1.7 * i, 7.8), (0, 90, 30)), pot(m, 7.4, 11, (.30, .11, .06))) for i in range(3)]; m.at()
 
 # ---------------------------------------------------------------- lamps, heater, hoses
 def lamps():
-    m = Model('Grow_Lamp'); m.extrude([(-9, 0), (-6, 5), (6, 5), (9, 0), (7.6, 0), (5, 3.6), (-5, 3.6), (-7.6, 0)], 0, -62, 62, 'Enamel', (.60, .62, .62)); m.box((-60, -4.4, 1.6), (60, 4.4, 3.4), 'GrowMagenta', bevel=0); [m.tube([(x, 0, 5), (x, 0, 34)], .3, 'Steel', (.5, .5, .5), seg=4) for x in (-46, 46)]; m.box((-14, -4, 5), (14, 4, 10), 'Enamel', (.4, .42, .42), .5, seg=1); m.tube(curve([(14, 0, 8), (24, 1, 12), (34, 2, 34)], 3), .4, 'Plain', DARK, seg=5)
+    for name, glow in (('Grow_Lamp', 'GrowWhite'), ('Grow_LampOld', 'GrowMagenta')): m = Model(name); m.extrude([(-9, 0), (-6, 5), (6, 5), (9, 0), (7.6, 0), (5, 3.6), (-5, 3.6), (-7.6, 0)], 0, -62, 62, 'Enamel', (.60, .62, .62)); m.box((-60, -4.4, 1.6), (60, 4.4, 3.4), glow, bevel=0); [m.tube([(x, 0, 5), (x, 0, 34)], .3, 'Steel', (.5, .5, .5), seg=4) for x in (-46, 46)]; m.box((-14, -4, 5), (14, 4, 10), 'Enamel', (.4, .42, .42), .5, seg=1); m.tube(curve([(14, 0, 8), (24, 1, 12), (34, 2, 34)], 3), .4, 'Plain', DARK, seg=5)
     m = Model('Grow_LampOff'); m.extrude([(-9, 0), (-6, 5), (6, 5), (9, 0), (7.6, 0), (5, 3.6), (-5, 3.6), (-7.6, 0)], 0, -62, 62, 'Enamel', (.60, .62, .62)); m.box((-60, -4.4, 1.6), (60, 4.4, 3.4), 'Plain', (.26, .12, .20), .2, seg=1); [m.tube([(x, 0, 5), (x, 0, 34)], .3, 'Steel', (.5, .5, .5), seg=4) for x in (-46, 46)]
     m = Model('Grow_Tube'); m.box((-64, -7, 2.4), (64, 7, 5.4), 'Enamel', (.62, .66, .62), .8, seg=2); [m.tube([(-60, y, 0), (60, y, 0)], 1.6, 'GrowGreen', seg=8) for y in (-4, 4)]; [m.box((x - 1.6, -6, -2), (x + 1.6, 6, 3), 'Plain', WHITE, .4, seg=1) for x in (-61.5, 61.5)]; [m.tube([(x, 0, 5), (x, 0, 90)], .25, 'Steel', (.5, .5, .5), seg=4) for x in (-50, 50)]
     # the heater: an orange drum on wheels that blows into a duct; it looks to +x
@@ -196,13 +213,16 @@ def nest():
     cloth(b, q, 48, 34, 'Wool', (.34, .30, .20), (118, 86), .5); shade(b, 0, lambda x, y, z: 1)
     def pl(u, v): a = 6.2832 * u; t = math.pi * v; k = math.sin(t) ** .55; x, y = 17 * k * abs(math.cos(a)) ** .7 * np.sign(math.cos(a)), 26 * k * abs(math.sin(a)) ** .7 * np.sign(math.sin(a)); return (x - 74, y, 51 - 5.6 * math.cos(t) - 3 * math.exp(-((x / 9) ** 2 + (y / 11) ** 2)) * (t > 1.57))
     b.sheet(pl, 22, 10, 'Canvas', (.62, .58, .52), size=(80, 36))
-    # a crate for a table: a lamp, a cup, a roll of cotton, an alarm clock; below it the chimes in a scarf
+    # a crate for a table: a lamp, a cup, a roll of cotton, an alarm clock
     c = Model('Grow_Box'); [c.box((-22, y, 0), (22, y + 1.6, 34), 'Pine', PINE, .3, seg=1, along=0) for y in (-17, 15.4)]; c.box((20.4, -17, 0), (22, 17, 34), 'Pine', PINE, .3, along=1); [c.box((-22, -17 + 11.6 * i, 34), (22, -6.4 + 11.6 * i, 35.6), 'Pine', tuple(q * r.uniform(.8, 1.15) for q in PINE), .3, seg=1, along=0) for i in range(3)]; c.box((-22, -17, .2), (22, 17, 1.6), 'Pine', PINE, .2)
     c.at((-9, 11, 35.6)); c.lathe([[3.4, 0], [3.7, .4], [3.9, 8], [3.6, 8], [3.4, 1], [.1, .9]], 'Enamel', (.60, .62, .60), seg=18, cap=False); c.lathe([[.1, 5], [3.4, 5]], 'Plain', (.10, .05, .02), seg=14, cap=False); c.at((9, -9, 35.6)); c.lathe([[5.6, 0], [5.8, .5], [5.6, 11], [.1, 11.4]], 'Wool', COTTON, seg=18, cap=False); c.lathe([[5.95, .5], [5.95, 7]], 'Plain', (.20, .28, .52), seg=18, cap=False); c.at((-10, -10, 41), (0, -90, 0)); c.lathe([[5, -3], [5.6, -2.4], [5.6, 2.4], [5, 3], [.1, 3]], 'Plain', (.46, .10, .07), seg=20); c.lathe([[4.7, 3.1], [.1, 3.1]], 'Plain', WHITE, seg=18, cap=False); c.at((-13.3, -10, 41)); [c.tube([(0, 0, 0), (0, a, b_)], .22, 'Plain', DARK, seg=4) for a, b_ in ((2.2, 1.6), (-.6, 3.8))]; c.at(); [c.tube([(-9, -13.6 + 7 * i, 37), (-9.4, -14.4 + 8.6 * i, 35.6)], .5, 'Steel', seg=5) for i in range(2)]
-    w = Model('Grow_Chimes')      # taken down, bound so that they cannot touch
-    for i, l in enumerate((34, 31, 28, 25, 22, 19)): w.tube([(-l / 2, -5 + 2.1 * i, 2.3 + .9 * (i % 2)), (l / 2, -5 + 2.1 * i, 2.3 + .9 * (i % 2))], 1.05, 'Chrome', (.70, .72, .74), seg=9)
-    for x in (-6, 7): w.tube([(x + .8 * math.sin(t * 2), 8.2 * math.cos(t), 2.8 + 3.0 * math.sin(t)) for t in np.linspace(0, 6.283, 21)[:-1]], 2.4, 'Knit', (.42, .10, .08), seg=7, closed=True)
-    w.sheet(lambda u, v: (-6 + 13 * u, 8 - 16 * v, 5.9 + .5 * math.sin(9 * v + 4 * u)), 8, 10, 'Knit', (.42, .10, .08), size=(13, 18), two=True); w.at((25, 0, 6.6), (0, 78, 0)); w.lathe([[6, 0], [6.4, .5], [6.4, 1.3], [6, 1.8]], 'Pine', (.5, .34, .2), seg=20); w.at(); [w.tube(curve([(l / 2, -5 + 2.1 * i, 2.6), (l / 2 + (24 - l / 2) * .5, -4 + 1.8 * i, 1.6 + i % 2), (24, -3 + 1.2 * i, 5)], 3), .1, 'Plain', (.6, .6, .55), seg=3) for i, l in enumerate((34, 31, 28, 25, 22, 19))]; w.tube(curve([(26, 0, 7), (32, 4, 3), (38, 0, .6), (42, -6, .4)], 4), .14, 'Plain', (.6, .6, .55), seg=3); [w.ball((x, 0 + d, 3), (2.4, 3, 2), 'Wool', COTTON, seg=8, rings=6) for x, d in ((-17, -3), (-15, 4), (14, 2))]
+    # below it the chimes, taken down and bound so that they cannot touch: those of hardware.py, half as big again
+    keep = dict(MODELS); hardware.chimes(); w = MODELS['Store_Chime2']; [MODELS.pop(k) for k in list(MODELS) if k not in keep]; w.name = 'Grow_Chimes'; MODELS['Grow_Chimes'] = w; [setattr(v, 'co', v.co * 1.42) for v in w.bm.verts]; P_ = {v for f in w.bm.faces if w.mats[f.material_index] in ('Wood', 'Pine') for v in f.verts if 4 < v.co.y < 16}; [setattr(v, 'co', v.co + Vector((0, 5, 0))) for v in P_]      # the striker clear of the tubes; these cold blue, or they look like candles beside the lantern; the cloth grey
+    for f in w.bm.faces:
+        if w.mats[f.material_index] == 'Canvas':
+            for l in f.loops: c_ = l[w.col]; l[w.col] = (.30, .32, .35, 1) if c_[2] > .33 else c_
+        elif w.mats[f.material_index] == 'Enamel':
+            for l in f.loops: l[w.col] = (.36, .47, .62, 1)
     # what is pinned to the posts by her bed
     p = Model('Grow_Notes'); y = -W + 1.4; p.box((624, y - 7, 158), (662, y - 6.4, 198), 'Pine', PINE, .1); side(p, -1, 643, 159, 36, 37.6, 'notes', y - 6.2); p.box((711, y - 7, 163), (723, y - 6, 193), 'Plain', (.7, .69, .62), .2); side(p, -1, 717, 163.6, 11.4, 28.8, 'therm', y - 5.8); side(p, -1, 748, 170, 32, 9.4, 'days', y - 6.0); p.box((731, y - 6.6, 169.4), (765, y - 6.2, 180), 'Pine', PINE, .1)
 
@@ -220,7 +240,11 @@ def onfloor():
     for i, (x, y, k) in enumerate(((600, 40, 'litter'), (760, -30, 'litter'), (940, 30, 'litter'), (1180, -20, 'litter'), (560, -130, 'fallen'), (820, -90, 'fallen'), (450, 210, 'fallen'), (300, -190, 'fallen'), (1040, 34, 'fallen'))): lying(d, x, y, .34 + .012 * i, 84 if k == 'litter' else 60, 40, k, r.uniform(0, 360))
     steps(d, 'Grow', SPOT['step'], [(110, 0), (240, 20), (380, -30), (520, -120), (640, -200)], r, gap=72, z=.46, size=(11, 28))
     w = Model('Grow_Puddle')
-    for x, y, a, b, sd in ((420, 60, 44, 26, 1), (700, 20, 30, 20, 2), (560, -30, 20, 13, 3), (930, -20, 38, 22, 5), (250, -190, 34, 18, 6)): k = [random.Random(sd).uniform(0, 6.3) + i for i in range(3)]; o = [(x + a * math.cos(t) * (1 + .18 * math.sin(3 * t + k[0]) + .1 * math.sin(5 * t + k[1])), y + b * math.sin(t) * (1 + .18 * math.sin(2 * t + k[2]) + .1 * math.sin(4 * t + k[1])), .62) for t in np.linspace(0, 6.2832, 27)[:-1]]; w.add(o, [list(range(26))], 'Glass'); w.add([(p, q, .10) for p, q, _ in o], [list(range(26))], 'Concrete', (.44, .40, .35))
+    for x, y, a, b, sd in ((420, 60, 44, 26, 1), (700, 20, 30, 20, 2), (560, -30, 20, 13, 3), (930, -20, 38, 22, 5), (250, -190, 34, 18, 6)):
+        k = [random.Random(sd).uniform(0, 6.3) + i for i in range(3)]; N = 40; O = lambda g, z: [(x + (a + g) * math.cos(t) * (1 + .18 * math.sin(3 * t + k[0]) + .1 * math.sin(5 * t + k[1])), y + (b + g) * math.sin(t) * (1 + .18 * math.sin(2 * t + k[2]) + .1 * math.sin(4 * t + k[1])), z) for t in np.linspace(0, 6.2832, N + 1)[:-1]]; w.add(O(-1.6, .56), [list(range(N))], 'Glass'); n0 = len(w.bm.faces); G_ = (5, 3.2, 1.4, 0, -2.5); w.add([p for g in G_ for p in O(g, .29)], [[i * N + j, i * N + (j + 1) % N, i * N + N + (j + 1) % N, i * N + N + j] for i in range(4) for j in range(N)] + [list(range(4 * N, 5 * N))], 'Concrete', shift=(14 / 240, W / 240), smooth=True)
+        w.bm.faces.ensure_lookup_table(); K = (1, .72, .40, .20, .13)      # damp: from the floor's own colour to nearly black over five centimetres, the water on top of it like a mirror
+        for f in w.bm.faces[n0:]:
+            for l in f.loops: q = l.vert.co; e = K[min(range(5), key=lambda i: min(abs(q.x - p[0]) + abs(q.y - p[1]) for p in O(G_[i], 0)))]; l[w.col] = (*(c * e * (.50 + .5 * min(1, abs(abs(q.y) - W) / 120)) * (.72 if abs(q.y) > 70 and q.x > 560 else 1) for c in (.80, .74, .66)), 1)
 
 def build():
     r = random.Random(30); shell(); glass(); cotton(); doors(); plants(); beds(); table(); trays(); lamps(); things(); nest(); snow(); onfloor(); lantern('Grow_Lantern', 'GrowFlame', (.12, .10, .05))
@@ -230,7 +254,7 @@ def build():
         x = start(y); i = 0
         while x < L - 30: near = x < 1010; place('Grow_' + ('Plant' if near else 'Far') + 'ABC'[(i + abs(int(y)) // 100) % 3], (x + r.uniform(-4, 4), y + r.uniform(-3, 3), 7), round(r.uniform(0, 360))); x += (47 if near else 54) + r.uniform(-4, 6); i += 1
     for y in (-222, -112, 112, 222):
-        for j, x in enumerate(range(start(y) + 40, L - 60, 190)): place('Grow_Lamp' + ('Off' if (j + abs(y) // 100) % 5 == 3 else ''), (x, y, 231), 0)
+        for j, x in enumerate(range(start(y) + 40, L - 60, 190)): place('Grow_Lamp' + ('Old' if (y, j) in ((-222, 4), (112, 5)) else 'Off' if (j + abs(y) // 100) % 5 == 3 else ''), (x, y, 231), 0)
     for s in (-1, 1):
         for i in range(2): place('Grow_Table', (128 + 214 * i, s * 336, 0), 0 if s < 0 else 180); place('Grow_Tube', (128 + 214 * i, s * 336, 150), 0, 'green%d%s' % (i + 1, 'a' if s < 0 else 'b'))
         k = 0
@@ -244,17 +268,17 @@ def build():
     place('Grow_Pots', (330, 304, 0 + 76.5), 40); place('Grow_Pots', (90, -330, 22.4), 10); place('Grow_Pots', (180, -340, 22.4), 100); place('Grow_Bucket', (210, 330, 22.4), 0)
     for x, y, z, a, k in ((512, 180, 0, 84, 0), (516, 176, 16.6, 95, 1), (590, 150, 0, 12, 1), (516, -296, 0, 92, 0)): place('Grow_Sack%d' % k, (x, y, z), a)
     place('Grow_Crate', (596, -96, 0), 24, 'tomatoes'); place('Grow_Crate', (396, 330, 76.5), 182); place('Grow_Can', (452, 116, 0), 215, 'watering_can'); place('Grow_Bucket', (470, -200, 0), 30); place('Grow_Heater', (470, 254, 0), 0, 'heater'); place('Grow_Fork', (862, -112, 14), 80, 'fork'); place('Grow_Hose', (300, -236, 0), 60)
-    place('Grow_Cot', (722, -322, 0), 0, 'camp_bed'); place('Grow_Box', (690, -244, 0), 176, 'bedside'); place('Grow_Lantern', (700, -238, 35.6), 30, 'lantern'); place('Grow_Chimes', (788, -262, .2), 24, 'chimes')
+    place('Grow_Cot', (722, -322, 0), 0, 'camp_bed'); place('Grow_Box', (690, -244, 0), 176, 'bedside'); place('Grow_Lantern', (700, -238, 35.6), 30, 'lantern'); place('Grow_Chimes', (786, -262, .15), -62, 'chimes')
     for i, (x, y) in enumerate(((680, 112), (730, 222), (930, -112), (990, 112), (960, -222), (1240, 112), (1190, -112))): place('Grow_Yellow', (x, y - 20 * (1 if y > 0 else -1), 168), i * 23 % 60 - 30 + (180 if i % 2 else 0))
-    fewer({'Canvas': 'Wool', 'Knit': 'Wool'})
+    fewer({'Canvas': 'Wool', 'Knit': 'Wool', 'Wood': 'Pine'})
 
-MAG, GREEN, WARM, COLD = (1, .16, .62), (.42, 1, .46), (1, .60, .28), (.36, .52, 1)
-GAME_LIGHTS = [light((900, 150, 232), 85, 900, MAG, .7, True, to=(900, 60, 0), cone=72), light((1100, -150, 232), 85, 900, MAG, .7, True, to=(1040, -40, 0), cone=72), light((1560, 0, 220), 34, 800, MAG, .7), light((720, 60, 222), 20, 560, MAG, .3), light((230, -300, 142), 28, 620, GREEN, .4), light((230, 300, 142), 28, 620, GREEN, .4), light((400, 10, 206), 15, 460, (.84, 1, .78), .05),
-               light((700, -234, 60), 13, 360, WARM, .3, True, flicker=.12), light((600, 20, 170), 9, 420, (1, .60, .80), .05)]
+GROW, GREEN, WARM, COLD = (.60, 1, .52), (.42, 1, .46), (1, .60, .28), (.36, .52, 1)      # the light at x -190 is what falls out through the glass onto the snow
+GAME_LIGHTS = [light((900, 150, 232), 85, 900, GROW, .7, True, to=(900, 60, 0), cone=72), light((1100, -150, 232), 85, 900, GROW, .7, True, to=(1040, -40, 0), cone=72), light((-190, 0, 250), 44, 1000, GREEN, .5), light((720, 60, 222), 20, 620, GROW, .3), light((230, -300, 142), 28, 620, GREEN, .4), light((230, 300, 142), 28, 620, GREEN, .4), light((400, 10, 206), 15, 460, (.84, 1, .78), .05),
+               light((700, -234, 60), 13, 360, WARM, .3, True, flicker=.12), light((600, 20, 170), 9, 420, (1, .84, .66), .05)]
 STAGE = {'on': True, 'origin': [0, 790000, 0], 'moon': .12, 'exposure': .95, 'fill': [-24, 60, .8], 'car': {'at': [-620, -520], 'yaw': 20, 'lamps': 0, 'cabin': 0}, 'player': [270, 50],
          'spots': [{'at': p} for p in ([350, -94], [130, -50], [150, 34], [200, 150], [334, 142], [240, -150], [96, 116], [116, -150])],
-         'shots': [{'from': [44, -236, 160], 'look': [1000, 50, 150], 'fov': 68}, {'from': [596, -130, 142], 'look': [742, -384, 88], 'fov': 68}, {'from': [540, -40, 152], 'look': [130, 66, 146], 'fov': 62}, {'from': [1010, 4, 152], 'look': [100, 0, 134], 'fov': 46}],
+         'shots': [{'from': [44, -236, 160], 'look': [1000, 50, 150], 'fov': 68}, {'from': [596, -130, 142], 'look': [742, -384, 58], 'fov': 68}, {'from': [540, -40, 152], 'look': [130, 66, 146], 'fov': 62}, {'from': [1010, 4, 152], 'look': [100, 0, 134], 'fov': 46}],
          'trees': {'seed': 91, 'count': 60, 'gap': 340, 'size': [.42, .86], 'area': [-3600, -3600, 5600, 3600], 'keep': [[-914, -1314, 2914, 1314]], 'clear': []}, 'dry': [[-14, -410, -20, 2014, 410, 480]], 'sound': {'wind': .15}}
 EXTRA = [((440, -150), 160, None)]
-SHOTS = {'near_plant': ((590, 20, 140), (700, 112, 118), 60, .3), 'near_tray': ((200, -230, 130), (190, -330, 80), 60, .3), 'near_chimes': ((760, -190, 90), (790, -266, 6), 56, .7), 'near_heater': ((420, 110, 130), (520, 260, 70), 66, .4), 'near_glass': ((640, -300, 170), (640, -407, 150), 70, .7), 'near_door': ((260, 0, 150), (0, 0, 120), 60, .6), 'near_crate': ((520, -40, 110), (596, -100, 16), 56, .5), 'roof': ((300, 0, 130), (900, 0, 330), 80, .7), 'aisle': ((900, 0, 150), (1900, 0, 150), 60, .3)}
+SHOTS = {'near_plant': ((590, 20, 140), (700, 112, 118), 60, .3), 'near_tray': ((200, -230, 130), (190, -330, 80), 60, .3), 'outside': ((-1100, -900, 260), (300, 0, 200), 60, .5), 'near_chimes': ((760, -190, 90), (790, -266, 6), 56, .7), 'near_heater': ((420, 110, 130), (520, 260, 70), 66, .4), 'near_glass': ((640, -300, 170), (640, -407, 150), 70, .7), 'near_door': ((260, 0, 150), (0, 0, 120), 60, .6), 'near_crate': ((520, -40, 110), (596, -100, 16), 56, .5), 'roof': ((300, 0, 130), (900, 0, 330), 80, .7), 'aisle': ((900, 0, 150), (1900, 0, 150), 60, .3)}
 run(globals())
