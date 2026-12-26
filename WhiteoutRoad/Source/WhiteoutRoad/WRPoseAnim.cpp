@@ -59,7 +59,7 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 			Turn(Output, Bone(TEXT("thigh")), X, 82.f);
 			Turn(Output, Bone(TEXT("calf")), X, -80.f);
 			Turn(Output, Bone(TEXT("upperarm")), Y, S * (ArmDrop + 6.f) * (1.f - 0.9f * Flail));
-			Turn(Output, Bone(TEXT("upperarm")), X, (bDrive ? 38.f + S * Steer * 26.f : 14.f) + Flail * (30.f + S * 22.f));
+			Turn(Output, Bone(TEXT("upperarm")), X, (bDrive ? 38.f + 1.1f * Low + S * Steer * 26.f : 14.f) + Flail * (30.f + S * 22.f));
 			Turn(Output, Bone(TEXT("lowerarm")), X, bDrive ? 42.f : 58.f);
 			Turn(Output, Bone(TEXT("lowerarm")), Z, S * (bDrive ? 6.f : 24.f));
 		}
@@ -624,6 +624,31 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 	Pose.NormalizeRotations();
 }
 
+/** What weighs on them, before the feet are put down. Hands that are at something stay there: then only the neck shows it. */
+void FWRMoveProxy::PoseWorn(FPoseContext& Output) const
+{
+	const float Free = (1.f - FMath::Clamp(State.MoveWeight, 0.f, 1.f)) * (1.f - FMath::Clamp(State.HoldWeight, 0.f, 1.f));
+	const FVector X = FVector::XAxisVector;
+	if (State.Droop > 0.01f)
+	{
+		Turn(Output, TEXT("spine_01"), X, -6.f * State.Droop * Free);
+		Turn(Output, TEXT("spine_03"), X, -7.f * State.Droop * Free);
+		Turn(Output, TEXT("neck_01"), X, -5.f * State.Droop);
+		Turn(Output, TEXT("head"), X, 1.5f * State.Droop * Free); // but they look where they go
+	}
+	if (State.Cold > 0.01f)
+	{
+		for (int32 s = 0; s < 2; ++s)
+		{
+			const float Up = (s == 0 ? -7.f : 7.f) * State.Cold * Free;
+			Turn(Output, s == 0 ? TEXT("clavicle_l") : TEXT("clavicle_r"), FVector::YAxisVector, Up);
+			Turn(Output, s == 0 ? TEXT("upperarm_l") : TEXT("upperarm_r"), FVector::YAxisVector, -Up);
+			Turn(Output, s == 0 ? TEXT("lowerarm_l") : TEXT("lowerarm_r"), X, 16.f * State.Cold * Free);
+		}
+		Turn(Output, TEXT("neck_01"), X, -5.f * State.Cold);
+	}
+}
+
 /** The legs onto the places where the feet stand, and the turn that is on its way through the body. */
 void FWRMoveProxy::PoseFeet(FPoseContext& Output) const
 {
@@ -641,25 +666,6 @@ void FWRMoveProxy::PoseFeet(FPoseContext& Output) const
 	Turn(Output, TEXT("neck_01"), FVector::ZAxisVector, (State.TurnHead - State.TurnChest) * 0.4f * W);
 	Turn(Output, TEXT("head"), FVector::ZAxisVector, (State.TurnHead - State.TurnChest) * 0.6f * W);
 	Turn(Output, TEXT("neck_01"), FVector::YAxisVector, State.LeanIn * 0.6f * W); // the eyes stay level
-
-	if (State.Droop > 0.01f)
-	{
-		Turn(Output, TEXT("spine_01"), FVector::XAxisVector, -6.f * State.Droop * W);
-		Turn(Output, TEXT("spine_03"), FVector::XAxisVector, -7.f * State.Droop * W);
-		Turn(Output, TEXT("neck_01"), FVector::XAxisVector, -5.f * State.Droop * W);
-		Turn(Output, TEXT("head"), FVector::XAxisVector, 1.5f * State.Droop * W); // but they look where they go
-	}
-	if (State.Cold > 0.01f)
-	{
-		for (int32 s = 0; s < 2; ++s)
-		{
-			const float Up = (s == 0 ? -7.f : 7.f) * State.Cold * W;
-			Turn(Output, s == 0 ? TEXT("clavicle_l") : TEXT("clavicle_r"), FVector::YAxisVector, Up);
-			Turn(Output, s == 0 ? TEXT("upperarm_l") : TEXT("upperarm_r"), FVector::YAxisVector, -Up);
-			Turn(Output, s == 0 ? TEXT("lowerarm_l") : TEXT("lowerarm_r"), FVector::XAxisVector, 16.f * State.Cold * W);
-		}
-		Turn(Output, TEXT("neck_01"), FVector::XAxisVector, -5.f * State.Cold * W);
-	}
 
 	struct FLeg { FCompactPoseBoneIndex U = FCompactPoseBoneIndex(INDEX_NONE), L = U, H = U, Toe = U; FVector D0, E0, End, Side = FVector::XAxisVector; float Yaw = 0.f, Heel = 0.f; };
 	FLeg Legs[2];
@@ -810,6 +816,7 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 	};
 	if (State.Hold.IsValid()) { Over(State.Hold, (State.bHoldOnce ? FMath::Clamp(State.HoldTime, 0.f, State.Hold->Length) : FMath::Fmod(State.HoldTime, State.Hold->Length)), State.bHoldMirror, State.HoldWeight); }
 	Over(State.Move, State.MoveTime, State.bMirror, State.MoveWeight);
+	PoseWorn(Output);
 	PoseFeet(Output);
 	ClearArms(Output, State.ArmsOut);
 	if (FMath::Abs(State.LookYaw) > 0.5f)

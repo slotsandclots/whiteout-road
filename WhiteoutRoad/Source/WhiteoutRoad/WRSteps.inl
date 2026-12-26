@@ -36,7 +36,7 @@ namespace
 	float MoToesOut(int32 Foot) { return Foot == 0 ? -1.f : 1.f; }
 
 	/** 0 to 1: how much the snow is in the way of the feet. */
-	float MoDeep(const FMoPlayer& P) { return FMath::Clamp(P.Snow / 10.f, 0.f, 1.5f); }
+	float MoDeep(const FMoPlayer& P) { return FMath::Clamp(P.Lies / 10.f, 0.f, 1.5f); }
 	/** The same number every time: -1 to 1. */
 	float MoOdd(int32 N) { const float V = FMath::Sin(N * 12.9898f + 4.1f) * 43758.5f; return 2.f * (V - FMath::FloorToFloat(V)) - 1.f; }
 

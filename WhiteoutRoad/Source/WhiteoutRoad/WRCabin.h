@@ -23,7 +23,7 @@ struct FWRSeatAct
 	float Curl[2] = { 0.35f, 0.35f };
 	/** Shoulders drawn up, degrees. */
 	float Shrug = 0.f;
-	/** Whoever drives: how far the wheel is turned, degrees to the right. */
+	/** Whoever drives: how far the wheel is turned, degrees to the left. */
 	float Wheel = 0.f;
 	/** How the hands rest: 0 on the thighs, 1 one in the other. */
 	float Folded = 0.f;
@@ -79,8 +79,9 @@ public:
 	void Tick(float Dt, float Clock, const TArray<FWRSeated>& People, const FWRSpoken& Said, bool bMoving, bool bTense, const FWRCabinDial& Dial);
 	const FWRSeatAct* Act(const FString& Who) const { const FMind* M = Minds.Find(Who); return M ? &M->Act : nullptr; }
 	void Forget() { Minds.Reset(); LastLine = -1; Speaker.Reset(); Before.Reset(); }
-	/** What the car does to everybody in it, on top of the road: pushed forward when it brakes, and out of a bend, as a part of their weight. Before each Tick. */
-	void Feel(float Forward, float Right) { PushForward = Forward; PushRight = Right; }
+	/** What the car does to everybody in it, on top of the road: pushed forward when it brakes, and out of a bend, as a part of their weight. Before each Tick.
+	 * Steer: how far the front wheels are turned (degrees to the right). Drifts: 0 to 1, how much of the slides and the pedal of RideAt there is, on a road that only goes by. */
+	void Feel(float Forward, float Right, float Steer, float Drifts) { PushForward = Forward; PushRight = Right; Steered = Steer; Drift = Drifts; }
 	/** The road at that moment. The same for the car, the lamps and everybody in it, who feel it a little later. */
 	static FWRRide RideAt(float Clock);
 
@@ -132,7 +133,7 @@ private:
 	/** Who speaks, and who spoke before: that is who they are talking to. */
 	FString Speaker, Before;
 	bool bSaid = false;
-	float PushForward = 0.f, PushRight = 0.f;
+	float PushForward = 0.f, PushRight = 0.f, Steered = 0.f, Drift = 0.f;
 	/** Since anybody did a small thing, and since anybody held on: never two at once. */
 	float SmallAgo = 9.f, BraceAgo = 9.f;
 

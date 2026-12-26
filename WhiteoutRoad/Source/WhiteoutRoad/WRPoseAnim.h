@@ -24,6 +24,8 @@ struct FWRPoseProxy : public FAnimInstanceProxy
 	float Phase = 0.f, Now = 0.f;
 	/** Asleep in the seat, 0 to 1, and where that is going: nobody drops off or wakes from one picture to the next. */
 	float Sleep = 0.f, SleepTo = 0.f;
+	/** How far below its first place the seat is (cm), so that the head stays under the roof: the arms go up by that much to the wheel. */
+	float Low = 0.f;
 	/** The wheel pulled over, -1 to 1; thrown about, 0 to 1. */
 	float Steer = 0.f, Flail = 0.f;
 	/** Going over: how far they hang to their right, -1 to 1; heads down behind the seat in front, 0 to 1. */
@@ -52,6 +54,7 @@ class UWRSitAnim : public UAnimInstance
 public:
 	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; P.Act = FWRSeatAct(); }
 	void Rest(bool bAsleep, bool bAtOnce) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.SleepTo = bAsleep ? 1.f : 0.f; if (bAtOnce) { P.Sleep = P.SleepTo; } }
+	void SitLow(float Cm) { GetProxyOnGameThread<FWRPoseProxy>().Low = Cm; }
 	void Hang(float Lean, float Duck) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Lean = Lean; P.Duck = Duck; }
 	void LookAt(float Yaw, float Nod) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.LookYaw = Yaw; P.Nod = Nod; }
 	void Live(const FWRSeatAct& Seat) { GetProxyOnGameThread<FWRPoseProxy>().Act = Seat; }
@@ -172,6 +175,8 @@ struct FWRMoveState
 	float LeanOn = 0.f, LeanIn = 0.f;
 	/** 0 to 1: bent forward with the head down, by snow, by weariness or by pain; and shoulders drawn up and arms close to the body, by the cold. */
 	float Droop = 0.f, Cold = 0.f;
+	/** 1: on their own feet, 0: sitting, kneeling or lying, or on the way between. */
+	float Stands = 1.f;
 	/** Over everything else: turned to look at something (degrees to the right), and flinching, 0 to 1. */
 	float LookYaw = 0.f, Startle = 0.f;
 	/** The head going down on a word, degrees. */
@@ -187,6 +192,7 @@ struct FWRMoveProxy : public FAnimInstanceProxy
 	FWRMoveProxy(UAnimInstance* In) : FAnimInstanceProxy(In) {}
 	virtual bool Evaluate(FPoseContext& Output) override;
 	void PoseMove(FPoseContext& Output, const FWRMove& M, float T, bool bM) const;
+	void PoseWorn(FPoseContext& Output) const;
 	void PoseFeet(FPoseContext& Output) const;
 	void ClearArms(FPoseContext& Output, float W) const;
 	FWRMoveState State;

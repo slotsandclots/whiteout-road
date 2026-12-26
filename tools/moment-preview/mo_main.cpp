@@ -25,6 +25,7 @@ void UWRAudio::Add(FName n,TArray<float>&b,float pk){ float m=0,r=0; for(float f
 void UWRAudio::SetLoop(int32,FName,float){} void UWRAudio::PlayOnce(FName Sound, float Volume, float Side){}
 AWRDirector::AWRDirector(){} 
 #define VOID(sig) void AWRDirector::sig{}
+VOID(TurnWheels(USceneComponent*,const FTransform&,const FTransform&,float,float))
 VOID(BeginPlay()) VOID(EndPlay(const EEndPlayReason::Type)) VOID(Tick(float)) 
 std::vector<USceneComponent*> All;
 template<class T> T* Mk(USceneComponent*P,const FVector&L,const FRotator&R,const char*k){auto*c=new T;c->Up=P;c->L=L;c->R=R;c->kind=k;if(P)P->Kids.push_back(c);All.push_back(c);return c;}

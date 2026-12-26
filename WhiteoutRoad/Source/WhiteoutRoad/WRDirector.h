@@ -382,8 +382,12 @@ private:
 	/** The party's car on its springs, and where that puts everything that stands on them, in the space of CarRoot. */
 	FWRSprings CarSprings;
 	FTransform CarRide = FTransform::Identity;
-	TWeakObjectPtr<USceneComponent> CabinWheelsOf;
-	TArray<TWeakObjectPtr<USceneComponent>> CabinWheels;
+	/** How far the seats of this car are lowered, cm (CarCeiling). */
+	float SeatsDown = 0.f;
+	float CarCeiling(const FString& Id) const;
+public:
+	static void TurnWheels(USceneComponent* Car, const FTransform& Ride, const FTransform& Flat, float Rolled, float Steer);
+private:
 	FVector CabinPlace = FVector::ZeroVector;
 	/** Pages for which they are still afraid. */
 	int32 CabinFear = 0;

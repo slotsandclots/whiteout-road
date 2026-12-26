@@ -3419,7 +3419,13 @@ TArray<FString> UWRGame::GetPresentCompanions() const
 bool UWRGame::IsAsleep(const FString& Id) const
 {
 	const FWRPerson* Pn = People.Find(Id);
-	if (!Pn || !Pn->bAlive || !bWatchSet || Phase != TEXT("night") || Id == TEXT("player")) { return false; }
+	if (!Pn || !Pn->bAlive) { return false; }
+	// the words come first: whoever is said to be asleep is, also while something out there speaks with their voice
+	for (const FString& Para : Screen.Paras)
+	{
+		for (const TCHAR* Says : { TEXT("'s asleep"), TEXT(" is asleep"), TEXT(" is still asleep") }) { if (Para.Contains(Pn->Short + Says, ESearchCase::CaseSensitive)) { return true; } }
+	}
+	if (!bWatchSet || Phase != TEXT("night") || Id == TEXT("player")) { return false; }
 	if (Guards.Contains(Id) && Pn->bAwake) { return false; }
 	for (const FString& Para : Screen.Paras)
 	{
