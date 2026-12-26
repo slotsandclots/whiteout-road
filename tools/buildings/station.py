@@ -1,4 +1,4 @@
-"""The small railroad station at Tamarack Junction: one waiting room under a wide roof, a bay for the station master, a platform of planks. The room is not finished inside: dark or lit sheets stand behind the glass.
+"""The small railroad station at Ellis Yard: one waiting room under a wide roof, a bay for the station master, a platform of planks. The room is not finished inside: dark or lit sheets stand behind the glass.
 z = 0 is the platform and the floor, the field lies 40 lower. The front (-x) looks at the track. Zero is the middle of the front wall's inside.
 python station.py look front,near,end,back [full] [lit]"""
 from bkit import *

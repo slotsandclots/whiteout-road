@@ -1,4 +1,4 @@
-"""The engine shed at Tamarack Junction, a place where a run can end: one track, two big doors of their own, a smoke vent along the roof. Inside it is finished too, because the train is seen in it.
+"""The engine shed at Ellis Yard, a place where a run can end: one track, two big doors of their own, a smoke vent along the roof. Inside it is finished too, because the train is seen in it.
 z = 0 is the field in front; the floor and the tops of the rails are at 55 (as SM_Track). Zero is the middle of the front wall's inside.
 python engine_shed.py look front,open,side,inside,back [full] [lit]"""
 from bkit import *
