@@ -42,7 +42,7 @@ void AWRDirector::UpdateAudio()
 	struct FLoop { FName Name; float Vol; };
 	FLoop L[4] = { { WindName, WindVol }, { NAME_None, 0.f }, { NAME_None, 0.f }, { NAME_None, 0.f } };
 	enum { Wind = UWRAudio::Wind, Bed = UWRAudio::Bed, Extra = UWRAudio::Extra, Music = UWRAudio::Music };
-	const bool bSceneAir = ShowsEnding() && !Seq.IsValid(); // the page of an acted ending keeps the air of its last picture; only the music is the page's
+	const bool bSceneAir = (ShowsEnding() || (PropsEvent.StartsWith(TEXT("h_call/")) && !PropsAreOld())) && !Seq.IsValid(); // the page of an acted ending keeps the air of its last picture; only the music is the page's
 	const auto Play = [&]() { for (int32 i = bSceneAir ? Music : 0; i < 4; ++i) { Audio->SetLoop(i, L[i].Vol > 0.f ? L[i].Name : FName(NAME_None), L[i].Vol); } };
 
 	if (bWalking)
@@ -98,7 +98,7 @@ void AWRDirector::UpdateAudio()
 		}
 	}
 	const FString After = bChosen && !Seq.IsValid() ? Ev[TEXT("after")][LastChoice].S() : FString();
-	SoundPlace = !After.IsEmpty() ? After : Ev.Has(TEXT("place")) ? Ev[TEXT("place")].S() : (bInCar ? FString(TEXT("car")) : Stage);
+	SoundPlace = !After.IsEmpty() ? After : Ev.Has(TEXT("place")) ? Ev[TEXT("place")].S() : (bInCar ? FString(TEXT("car")) : PlainStage(Stage));
 	const FWRJ& Place = SoundData[TEXT("places")][SoundPlace];
 
 	// the storm: outside as it is, from inside a car through its body, and in a room as much as the room lets in

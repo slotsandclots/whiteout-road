@@ -30,6 +30,8 @@ epilogues, five ways to fail, and one bad arrival.
 - `radio_lines.json`: the voice on the bus radio in the opening: words, and seconds after the crash. Voices are made with `tools/radio`.
 - `wreck_people.json`: which body, clothes and hair each person has in the realistic wreck scene.
 - `scenes.json`, `crew_people.json`: the realistic night camp, roadside stop and drive, and the people met later. See `docs/scenes.md`.
+- `stop_sets.json`, `own_buildings.json`: places that belong to one event, such as the train or the ferry. See `docs/stop-sets.md`.
+- `supplies.json`: what the car carries, shown on it: tins, bottles and cans that thin out as the stock runs down. See `docs/supplies.md`.
 - `unlocks.json`: which opening is there from the start, what unlocks the others, their line on the start screen, how each result is worded in the run history.
 - `ending.json`: arrival text, ledger, the player's closing lines, the bad arrival, and the fail endings.
 
@@ -148,8 +150,9 @@ Runs end early by starvation, an empty tank, a raid, untreated wounds, or the cr
 | `GenerateVoices.bat` | Makes the voice files that are not there yet with an offline voice tool (see `tools/README.md`, `THIRD_PARTY.md`). Casting is `data/voices.json`. |
 | `FindArt.bat` | Lists the MetaHumans and Megascans assets on this machine and matches them to `data/art.json`. `FindArt.bat write` fills the empty slots. See `ART.md`. |
 
-The whole game is C++; there are no Blueprint or map assets. The world is built from the engine's basic shapes when the game starts.
-Real art (MetaHumans, Megascans) is optional and local only: it is not in this repository. See `ART.md`.
+The game itself is C++, and today it has no map or Blueprint assets: every place is put together when the game starts, from `data/scenes.json`
+and our own and Epic's models. A first real map, the camp fire, is planned in `docs/map-trial.md`.
+Most models are not in this repository, because Epic's content may not be shared here. Without them the game still runs, with simple stand-in shapes. See `ART.md`.
 
 ### Cinematics
 
@@ -208,7 +211,9 @@ Any `-WR...` flag skips the start screen; `-WRMenu` shows it anyway. Runs that p
 | `WRCine.cpp` | The cinematic layer of the director: title cards, who the camera looks at, the mirror shot, sound cues, and the staged sequences. |
 | `WRWreck.cpp` | The realistic wreck scene: bus, road, snow, people, light, the crash, and getting out. |
 | `WRScenes.cpp` | The realistic scenes, built from `data/scenes.json`. |
+| `WRStopSets.cpp` | The places that belong to one event, built from `data/stop_sets.json` when the event comes. |
 | `WRBuildings.cpp` | The houses in those scenes. |
+| `WRRender.cpp` | The new picture (sky light, bounced light, surfaces, tone), off by default. See `docs/rendering.md`. |
 | `WRStaging.cpp` | Where people stand, sit or lie in them, how they turn, and which place a screen shows. |
 | `WRIntro.cpp` | Plays an acted intro written as data, `data/intro_<opening>.json`. See `docs/intro-format.md`. |
 | `WRPoseAnim` | Movement in code: standing, breathing, and the movements of `data/moves.json`. |

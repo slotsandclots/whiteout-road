@@ -9,6 +9,7 @@ Press **F8** at any time, or click **Debug (F8)** in the corner or at the foot o
 | People | Who is in the car, how much each of them trusts you, hunger, wounds and fever, known secrets, and who is not who they were. |
 | This event | How likely each outcome of the event on screen is, and how often the event comes up. |
 | Rules | Difficulty and odds of the whole game. |
+| Picture | The new picture, off by default. See `docs/rendering.md`. |
 | Light, Camera | The whole game, or only the place or the camera you are looking at. |
 | Sound | Volumes, wind, music, and how loud each voice is. |
 | Pace | Speed of the cinematics and the text, skipping the intros and the day cards. |
@@ -24,7 +25,7 @@ At the foot: **Freeze** stops the scene, so that light and camera can be set in 
 
 ## A run that visits scenes by itself
 
-`-WRScript=<file>` plays a list of steps, for checking many scenes in one launch. One step a line, the second first: `6 go night`, `9 shot camp`, `10 event n_voice`, `40 state`, `42 quit`. The words are in `WRScript.cpp`: shot, go, event, opening, skip, choose, f8, tab, click, wheel, tune, undo, freeze, car, weather, leave, join, state, quit. Always use it with `-WRSave=<file>`.
+`-WRScript=<file>` plays a list of steps, for checking many scenes in one launch. One step a line, the second first: `6 go night`, `9 shot camp`, `10 event n_voice`, `40 state`, `42 quit`. The words are in `WRScript.cpp`: shot, go, event, opening, skip, choose, f8, tab, click, wheel, tune, undo, freeze, car, weather, leave, join, state, console (a word of the engine's own), audit (materials below the standard), quit. Always use it with `-WRSave=<file>`.
 
 ## Adding a control
 
