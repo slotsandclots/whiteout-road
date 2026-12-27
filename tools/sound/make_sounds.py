@@ -1,4 +1,4 @@
-"""Whiteout Road: makes steps, small sounds, rooms and music. The storms, engines and crashes are recordings: recordings/cut.py. See README.md here.
+"""Whiteout Road: makes the few small sounds and rooms that have no recording yet. All the others are recordings: recordings/cut.py. See README.md here.
     python tools/sound/make_sounds.py [name ...]      all of them, or only the named ones
 Writes WhiteoutRoad/Content/Audio/Sfx/<name>.wav and index.json (how loud, how wide). Needs numpy and scipy."""
 import json, multiprocessing, os, sys
@@ -35,12 +35,6 @@ def engine(n, hz, seed, load, rough=.35):
     return unit(np.fft.irfft(np.fft.rfft(y) * pipe, n))
 
 
-def wipe(k):
-    """One way of the wipers, 0.92 s from knock to knock. The game plays one when the blades turn round. Four, so that it is never the same twice running."""
-    r = rng(910 + k); y = zeros(.95); L = int(r.uniform(.8, .88) * SR); u = np.arange(L) / L; add(y, modes(.08, [92 * r.uniform(.92, 1.08), 240, 515 * r.uniform(.9, 1.1)], [.06, .04, .02], [1, .5, .25], 91 + k), 0, .8)
-    add(y, bp(r.normal(size=L), 300, r.uniform(1300, 2000)) * np.sin(np.pi * u) ** 1.5 * wander(L, 930 + k, 7, .5, 1.), .05, .32); add(y, whistle(L, 93 + k, 610 + 240 * u, 60) * np.sin(np.pi * u) ** 6, .05, .05 * (k % 2)); return fade(y, .001, .05)
-for _k in (1, 2, 3, 4): sound(f'wipe{_k}', .22, .1)(lambda k=_k: wipe(k))
-
 @sound('engines', .55, .3)
 def _():
     """Somebody else's engines: too far to see, then not."""
@@ -48,16 +42,6 @@ def _():
     near = .12 + .88 * u ** 2.2; a = lp(y, 170) * near; b = lp(y, 900) * u ** 4
     y = a + .8 * b + .25 * cnoise(n, 103, band(120, 500, -.5)) * u ** 3
     return fade(wet(y, 'far', .35, .2)[:n], .8, .9)
-
-@sound('door', .7, .15)
-def _():
-    y = zeros(.75); add(y, bp(rng(111).normal(size=900), 900, 5200) * env(900, .0006, .02), 0, .5)              # the latch
-    add(y, modes(.5, [58, 97, 151, 236, 388], [.28, .2, .13, .1, .07], [1.3, 1, .6, .4, .25], 112, -.05), .016)
-    n = int(.35 * SR); add(y, lp(rng(113).normal(size=n), 420) * env(n, .003, .16), .014, 3.)
-    add(y, modes(.2, [733, 1240, 2110, 3080], [.07, .06, .04, .03], [.3, .22, .16, .1], 114), .03, .8)
-    add(y, grains(.3, 60, 900, 4000, .002, .008, 115, lambda u: 1 - u), .05, .5)
-    return fade(wet(drive(y, 1.2), 'room', .12, .1), .0005, .1)
-
 
 # ------------------------------------------------------------------ the wreck
 
@@ -109,28 +93,11 @@ def _():
         for off, v, hz in ((0, 1., 47), (.27, .6, 58)): ring_add(y, modes(.3, [hz, hz * 1.9], [.2, .1], [1, .25], int(b * 10 + off * 100), .5), b + off, v)
     return y + .012 * cnoise(n, 263, band(30, 160))
 
-@sound('knock', .5, .15)
-def _():
-    """Three knocks on a wooden door, evenly. The third is no louder than the first."""
-    y = zeros(2.4)
-    for k in range(3): add(y, modes(.16, [231, 387, 702, 1180, 1990], [.045, .04, .03, .02, .012], [1, .9, .7, .5, .3], 271 + k), .1 + .62 * k); m = 1500; add(y, bp(rng(275 + k).normal(size=m), 300, 3000) * env(m, .0006, .02), .1 + .62 * k, .9)
-    return fade(wet(y, 'room', .35, .1), .001, .2)
-
 # ------------------------------------------------------------------ threats
 @sound('shot', .97, .4)
 def _():
     y = zeros(3.6); n = int(.5 * SR); add(y, rng(281).normal(size=n) * env(n, .0003, .11), .002, 4.5); add(y, lp(rng(282).normal(size=n), 900) * env(n, .001, .26), .002, 2.6)
     add(y, lp(rng(283).normal(size=n), 130) * env(n, .002, .3), .002, 1.6); return fade(wet(drive(y, 1.6), 'forest', .2), .0002, .8)
-
-@sound('wolves', .34, .5)
-def _():
-    """Three of them, not together, on the other side of the valley."""
-    y = zeros(9.5)
-    for at, base, L, v, s in ((.2, 340, 3.9, 1., 1), (2.9, 415, 3.3, .7, 2), (4.6, 372, 4.2, .85, 3)):
-        x = t(L); u = x / L; r = rng(290 + s); f = base * (.62 + .5 * np.minimum(1, u * 4.5) ** .7 - .05 * u - .3 * np.maximum(0, u - .75) ** 1.2 * 2) * (1 + .007 * np.sin(TAU * 4.6 * x + s) * u)
-        f *= 1 + .004 * wander(len(x), 295 + s, 6, -1, 1); ph = TAU * np.cumsum(f) / SR; e = np.minimum(1, u * 6) * np.minimum(1, (1 - u) * 3.2)
-        add(y, (np.sin(ph) + .42 * np.sin(2 * ph) + .2 * np.sin(3 * ph) + .08 * np.sin(4 * ph) + .06 * bp(r.normal(size=len(x)), 300, 1500) + .3 * whistle(len(x), 297 + s, f, 22) + .15 * whistle(len(x), 299 + s, 2 * f, 40)) * e, at, v)
-    return fade(lp(wet(y, 'far', 1.1, .3), 1500), .05, .8)
 
 @sound('tick', .3)
 def _(): return modes(.16, [2140, 3370, 5120], [.09, .06, .03], [1, .5, .25], 301)
@@ -159,13 +126,6 @@ def _(): n = int(.55 * SR); y = static(n, 325); x = np.arange(n) / SR; return fa
 
 
 # ------------------------------------------------------------------ shelter
-@sound('fire', -37, .4, True)
-def _():
-    n = 23 * SR; y = .5 * cnoise(n, 331, band(60, 260, -.2)) * wander(n, 332, 3.5, .5, 1.) + .16 * cnoise(n, 333, band(500, 3000, -.6)) * wander(n, 334, 9, .2, 1.)
-    r = rng(335); k = np.zeros(n)
-    for _ in range(520): L = r.uniform(.003, .02); ring_add(k, fade(grains(L + .01, 700, 1200, 9000, .0006, .003, int(r.integers(1 << 30))), .0003, .003), r.uniform(0, 23), r.uniform(.15, 1) ** 2.2 * 5)
-    for at in (4.2, 13.9, 19.1): ring_add(k, modes(.2, [210, 530, 1240], [.09, .05, .03], [1, .6, .5], int(at)), at, 2.2)
-    return y + .9 * k
 
 
 # ------------------------------------------------------------------ the diner
@@ -194,9 +154,6 @@ def _():
     f = np.fft.rfftfreq(n, 1 / SR); y = np.fft.irfft(np.fft.rfft(y) * band(330, 2300)(np.maximum(f, 1)), n); y = np.tanh(y * 1.3)
     turns = np.arange(n) + 26 * np.sin(TAU * 11 * np.arange(n) / n); y = np.interp(turns % n, np.arange(n + 1), np.append(y, y[0]))   # the belt slips a little
     return wet_loop(y, 'room', .5) + .02 * cnoise(n, 348, band(800, 4000))
-
-@sound('diner_bell', .34, .3)
-def _(): y = modes(2.2, [2093, 2110, 4710, 7830], [1.6, 1.5, .7, .3], [1, .6, .35, .15], 351); add(y, modes(1.6, [2093, 4710], [1.1, .5], [.5, .2], 352), .13); return fade(wet(y, 'room', .3, .1), .0005, .4)
 
 @sound('turn', .30, .6)
 def _():
@@ -237,13 +194,6 @@ def _():
         add(y, murmur(r.uniform(1.5, 2.3), 600 + p, f, f * r.uniform(.72, .84), ((560 * k, 90, 1.), (980 * k, 120, .55), (2500 * k, 200, .16))), .035 * p + .05 * r.uniform(), .2)
     return fade(wet(y, 'hall', .4, 1.2), .02, .8)
 
-@sound('phone', -30, .2, True)
-def _():
-    """A pay phone nobody should be able to ring: two brass bells and a clapper, two seconds of it and four without."""
-    n = 6 * SR; k = np.zeros(n); r = rng(801)
-    for i in range(40): f = (1096, 2790, 4480) if i % 2 else (1318, 3350, 5210); ring_add(k, modes(.9, f, [.42, .2, .09], [1, .55, .3], 802 + i % 2) * r.uniform(.85, 1.), .05 + i / 20.)
-    return wet_loop(k, 'forest', .2)
-
 @sound('dryers', -37, .5, True)
 def _():
     """Six dryers in a warm room: motors, the drums going round, and a zip that comes over the top each time."""
@@ -261,12 +211,6 @@ def _():
         if r.uniform() < .4: ring_add(k, .5 * squeak(.09, 870 + i, 1500, 1750), at + .02)
     return k
 
-@sound('bell', .6, .3)
-def _():
-    """A church bell close by, in a tower with snow on it. One stroke."""
-    y = modes(7., [147, 294, 352, 441, 588, 882, 1190], [3.4, 2.6, 1.9, 1.7, 1.3, .8, .5], [.8, 1., .7, .5, .6, .35, .2], 831); n = int(.05 * SR); add(y, bp(rng(832).normal(size=n), 400, 3500) * env(n, .001, .012), 0, .7)
-    return fade(wet(y, 'forest', .35, .5), .001, 1.5)
-
 @sound('chair', .36, .4)
 def _(): y = zeros(1.1); add(y, creak(.62, 395, 130, 165, .8), 0, 1.); n = int(.6 * SR); add(y, bp(rng(396).normal(size=n), 700, 3200) * np.sin(np.pi * np.arange(n) / n) ** .5 * wander(n, 3961, 30, .2, 1.), 0, .3); add(y, board_step(397, 100), .6, .6); return fade(wet(y, 'hall', .5, 1.5), .01, .6)
 
@@ -279,11 +223,6 @@ def _(): y = zeros(1.3); n = int(.55 * SR); u = np.arange(n) / n; add(y, bp(rng(
 def _(): y = zeros(1.); n = 2600; add(y, bp(rng(401).normal(size=n), 400, 4200) * env(n, .0004, .035), 0, 2.); add(y, modes(.5, [138, 251, 420, 690], [.05, .04, .03, .02], [1, .8, .7, .5], 402), 0, 1.1); return fade(lp(wet(y, 'forest', .9), 2600), .0005, .8)
 @sound('a_snowfall', .34, .6)
 def _(): y = zeros(2.2); n = int(1.2 * SR); u = np.arange(n) / n; add(y, bp(rng(405).normal(size=n), 300, 3400) * u ** 2 * (1 - u) ** .4, 0, .5); m = int(.6 * SR); add(y, lp(rng(406).normal(size=m), 190) * env(m, .012, .4), 1.06, 3.5); return fade(wet(y, 'forest', .3, .1), .02, .4)
-@sound('a_far', .20, .8)
-def _():
-    """It could be the wind. It has too much shape for the wind."""
-    x = t(5.2); u = x / 5.2; f = 216 + 40 * np.sin(np.pi * u) ** 1.4 - 26 * u ** 3; n = len(x)
-    y = (whistle(n, 411, f, 4) + .45 * whistle(n, 412, f * 2.01, 7) + .2 * whistle(n, 413, f * 2.98, 10)) * np.sin(np.pi * u) ** 1.6; return fade(lp(wet(y, 'far', 1.6, 1.), 900), .3, .8)
 @sound('a_wire', .24, .7)
 def _():
     """A telephone wire in the frost: one tick, and the zing running away along it, high notes first."""
@@ -301,11 +240,6 @@ def _():
 def _(): y = zeros(1.6); add(y, board_step(451, 118), 0, 1.); add(y, board_step(452, 131), .34, .45); return fade(wet(y, 'forest', .5, 1.), .001, .6)
 @sound('a_ice', .40, .7)
 def _(): x = t(2.6); y = np.sin(TAU * (70 * x + 34 * (1 - np.exp(-x * 5.5)))) * np.exp(-x * 2.6) + .35 * np.sin(TAU * (190 * x + 150 * (1 - np.exp(-x * 9)))) * np.exp(-x * 5); add(y, grains(.3, 160, 900, 5000, .001, .006, 461, lambda u: 1 - u), 0, .5); return fade(wet(y, 'far', .8, .5), .002, .7)
-@sound('siren', .3, .4)
-def _():
-    """The dead ambulance, wound up once more: slow wail, far off, running down at the end."""
-    n = 10 * SR; x = np.arange(n) / SR; f = (560 + 330 * np.sin(TAU * x / 4.4 - 1.5)) * (1 - .3 * np.clip((x - 7) / 3, 0, 1)); p = TAU * np.cumsum(f) / SR
-    y = np.sin(p) + .35 * np.sin(2 * p) + .18 * np.sin(3 * p); return fade(lp(wet(y, 'far', .5, .3), 2600), .3, 2.6)
 
 
 @sound('a_buoy', .28, .7)
@@ -385,8 +319,10 @@ def render(name):
     return name, len(x) / s['rate'], round(float(gain / .95), 4), s['wide']
 
 
+REPLACED = ('m_road', 'm_tense', 'm_warm', 'm_still', 'm_arrival', 'step1', 'step2', 'step3', 'step4', 'board1', 'board2', 'a_board', 'a_trunk')   # played by real instruments (music.py) or cut from recordings (recordings/cut.py) since; the first versions are only made when named
+
 def main():
-    os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(SOUNDS); path = os.path.join(OUT, 'index.json')
+    os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or [n for n in SOUNDS if n not in REPLACED]; path = os.path.join(OUT, 'index.json')
     unknown = [n for n in names if n not in SOUNDS]
     if unknown: sys.exit('No such sound: ' + ', '.join(unknown))
     old = json.load(open(path)) if os.path.exists(path) else {}; index = dict(old) if sys.argv[1:] else {}

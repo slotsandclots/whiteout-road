@@ -488,6 +488,7 @@ void AWRDirector::TickSettled(float Dt, const TArray<FBox>& Rooms, bool bCut)
 		bool bIn = !bLookReal || (RealCar && C->IsAttachedTo(RealCar->GetAttachParent())) || (RealBus && C->IsAttachedTo(RealBus));
 		for (const FBox& B : Rooms) { bIn = bIn || B.IsInside(At); }
 		if (SnowBus.IsValid()) { const FVector In = Bus.InverseTransformPosition(At); bIn = bIn || (FMath::Abs(In.X) < 575.0 && FMath::Abs(In.Y) < 140.0 && In.Z > 0.0 && In.Z < 300.0); }
+		if (RealBus && RealBus->IsVisible()) { const FVector In = RealBus->GetComponentTransform().InverseTransformPosition(At); bIn = bIn || (FMath::Abs(In.X) < 600.0 && FMath::Abs(In.Y) < 165.0 && In.Z > -40.0 && In.Z < 320.0); }
 		const float Most = bIn ? 0.f : Full * FMath::Clamp(SnowAmount * 1.2f, 0.f, 1.f);
 		const float Was = S.Much;
 		// whoever is already out there when the picture opens has been for a while, and nobody loses snow at a cut
@@ -623,7 +624,7 @@ bool AWRDirector::TickStorm(float Dt, bool bRoom, const FLinearColor& Air)
 	Every(TEXT("Shutter"), Shutter);
 	Every(TEXT("Fall"), StormFall); Every(TEXT("T"), Clock1); Every(TEXT("Pixel"), Pixel); Every(TEXT("Gust"), Gust * Gusts);
 	// what little light there is everywhere at night; the lamps do the rest
-	const FLinearColor Dim = Air * 3.6f;
+	const FLinearColor Dim = Air * FMath::Lerp(3.6f, 0.8f, DayNow); // by day sun and sky light a flake as well
 	for (int32 i = 0; i < UE_ARRAY_COUNT(StLayers); ++i)
 	{
 		const FStLayer& L = StLayers[i];

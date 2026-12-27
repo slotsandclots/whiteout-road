@@ -25,6 +25,7 @@ function describe(s) {
   if (s.type === 'pick') { for (const x of s.options) o += `O:${x.id}|${x.label}\n`; o += `M:${s.min}|${s.max}|${s.confirm}|${s.none}\n`; }
   else if (s.type === 'ration') { for (const p of s.people) o += `R:${p.id}|${p.name}|${p.hunger}\n`; o += `K:${s.stock.food}|${s.stock.water}\n`; }
   else if (s.type === 'scavenge') { for (const p of s.pickups) o += `U:${p.kind}|${p.item || ''}|${p.label}|${p.reach}\n`; o += `T:${s.timeLimit}|${s.carryLimit}|${s.site}|${s.siteSeed}|${s.glow ? 1 : 0}|${s.scavengers.join(',')}\n`; }
+  else if (s.type === 'watch') { const w = s.watch; o += `W:${w.mode}|${w.up || ''}|${w.stray ? 1 : 0}|${w.helper || ''}|${w.low.join(',')}|${w.sleepers.join(',')}|${w.wind}|${w.dog ? 1 : 0}|${w.seed}\n`; }
   else if (s.type === 'ending') {
     o += `E:${s.result}|${s.seed}\n`;
     for (const b of s.bad || []) o += 'B:' + b + '\n';
@@ -40,7 +41,9 @@ function describe(s) {
 const parts = []; const endings = {}; const profile = new Profile(data);
 for (let i = 1; i <= runs; i++) {
   const seed = (i * 7919) >>> 0; const pr = mulberry32((seed ^ 0x9E3779B9) >>> 0);
-  const g = new Game(data, seed, openingId, i % 2 ? null : profile.recent()); parts.push(`== seed ${seed}\n`); let guard = 0;
+  // every other run knows what came before it. Every eighth has everything locked, and a few pages of 1911, from none to all of them
+  const kept = i % 8 ? profile.kept() : { locked: data.unlocks.pools.flatMap(x => x.items), pages: data.names1911.pages.slice(0, (i / 8) % (data.names1911.pages.length + 1)).map(x => x.id) };
+  const g = new Game(data, seed, openingId, i % 2 ? null : profile.recent(), i % 2 ? null : kept); parts.push(`== seed ${seed}\n`); let guard = 0;
   for (;;) {
     const s = g.screen; parts.push(describe(s));
     if (s.type === 'ending') break;
@@ -58,6 +61,10 @@ for (let i = 1; i <= runs; i++) {
       for (let k = 0; k < s.pickups.length; k++) if (pr() < 0.7 && picked.length < s.carryLimit) picked.push(k);
       const late = pr() < 0.1;
       step = picked.join(',') + (late ? '|late' : '|in time'); g.act({ picked, late });
+    } else if (s.type === 'watch') {
+      const w = s.watch; const skip = pr() < 0.2, fire = Math.floor(pr() * 101), way = Math.floor(pr() * 4), sat = pr() < 0.5 && w.low.length ? w.low[Math.floor(pr() * w.low.length)] : '', froze = pr() < 0.1;
+      const found = !w.up ? '' : w.stray ? (way ? 'back' : '') : ['back', 'late', 'lost', ''][way];
+      step = skip ? 'sit' : `${fire}|${found}|${sat}|${froze ? 1 : 0}`; g.act(skip ? { skip } : { fire, found, sat, froze });
     } else {
       const lv = {}; const ids = s.people.map(p => p.id);
       for (const id of ids) lv[id] = s.levels[Math.floor(pr() * s.levels.length)].id;

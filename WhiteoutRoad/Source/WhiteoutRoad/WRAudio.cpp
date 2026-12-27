@@ -24,6 +24,7 @@ namespace
 		if (Pos >= N - 1) { if (!bLoop) { L = R = 0.f; return false; } Pos = FMath::Fmod(Pos, (double)N); }
 		const auto At = [&S, N, bLoop](double P)
 		{
+			if (bLoop) { P = FMath::Fmod(P, (double)N); if (P < 0.0) { P += N; } } // the far ear of a loop with a side asks for a little before the start
 			int32 i = (int32)P; const float K = (float)(P - i);
 			if (bLoop) { i %= N; } else if (i < 0 || i + 1 >= N) { return 0.f; }
 			return FMath::Lerp((float)S.Pcm[i], (float)S.Pcm[(i + 1) % N], K);
@@ -110,7 +111,7 @@ namespace
 		struct FRoom { const TCHAR* Name; float Wet, Tail, Size, Damp, Early, First, Spread, Soft, Top; };
 		static const FRoom Rooms[] = {
 			{ TEXT("car"), 0.10f, 0.14f, 0.25f, 0.60f, 0.42f, 0.0011f, 0.0085f, 3800.f, 9500.f },
-			{ TEXT("bus"), 0.12f, 0.26f, 0.45f, 0.55f, 0.38f, 0.0019f, 0.0190f, 4000.f, 9000.f },
+			{ TEXT("bus"), 0.22f, 0.32f, 0.50f, 0.50f, 0.54f, 0.0018f, 0.0220f, 3600.f, 6400.f },
 			{ TEXT("room"), 0.15f, 0.42f, 0.70f, 0.45f, 0.34f, 0.0031f, 0.0260f, 4800.f, 9000.f },
 			{ TEXT("hall"), 0.24f, 2.2f, 1.9f, 0.55f, 0.24f, 0.0090f, 0.0700f, 4200.f, 8000.f },
 			{ TEXT("out"), 0.f, 0.22f, 1.f, 0.6f, 0.16f, 0.0042f, 0.1500f, 1500.f, 7500.f } }; // snow swallows nearly everything: the ground, and a little from the trees
@@ -227,6 +228,7 @@ void UWRAudio::LoadSounds()
 		}
 		S->Gain = (float)Index.Vals[i][TEXT("gain")].N();
 		S->Wide = (float)Index.Vals[i][TEXT("wide")].N();
+		S->Over = FMath::Clamp((float)Index.Vals[i][TEXT("over")].N(), 0.f, 1.f);
 		Sounds.Add(FName(*Index.Keys[i]), S);
 	}
 }
@@ -305,6 +307,13 @@ void UWRAudio::SetLoop(int32 Channel, FName Sound, float Volume)
 	if (Channel < 0 || Channel >= Sfx0) { return; }
 	Wanted[Channel] = Sounds.Contains(Sound) ? Sound : NAME_None;
 	WantedVolume[Channel] = Volume;
+}
+
+void UWRAudio::SetSide(int32 Channel, float Side)
+{
+	if (!Feeds.IsValidIndex(Channel)) { return; }
+	FScopeLock Guard(&Feeds[Channel]->Lock);
+	Feeds[Channel]->Side = FMath::Clamp(Side, -1.f, 1.f);
 }
 
 void UWRAudio::PlayOnce(FName Sound, float Volume, float Side)
@@ -423,6 +432,20 @@ void UWRAudio::Tick(float Dt)
 	else if (VoiceComponent && VoiceComponent->IsPlaying()) { VoiceComponent->Stop(); }
 	Duck = FMath::FInterpTo(Duck, VoiceLeft > 0.f ? DuckTo : 1.f, Dt, VoiceLeft > 0.f ? 5.f : 1.5f); // slowly: a storm that jumps out of the way of every line is a studio
 
+	// the Sleeper's call: the storm, the music and every other sound give way to it at once, and come back slowly
+	float Push = 0.f;
+	bool bOver[NumChannels] = {};
+	for (int32 i = Sfx0; i < NumChannels; ++i)
+	{
+		FScopeLock Look(&Feeds[i]->Lock);
+		const FWRSound* Now = Feeds[i]->Data.Get();
+		if (!Now || Now->Over <= 0.f) { continue; }
+		bOver[i] = true;
+		if (!Feeds[i]->bStop && Feeds[i]->Pos < Now->Pcm.Num()) { Push = FMath::Max(Push, Now->Over * FMath::Min(1.f, Level[i])); }
+	}
+	Give = FMath::FInterpTo(Give, 1.f - Push, Dt, Push > 0.f ? 6.f : 0.8f);
+	for (int32 i = 0; i < NumChannels; ++i) { Way[i] = bOver[i] ? CallLoud : Give; }
+
 	for (int32 i = 0; i < NumChannels; ++i)
 	{
 		if (i < Sfx0)
@@ -446,7 +469,7 @@ void UWRAudio::Tick(float Dt)
 			Level[i] = FMath::FInterpTo(Level[i], WantedVolume[i], Dt, 2.f);
 		}
 		const float Bus = i == Music ? BusVolume[BusMusic] : BusVolume[BusEffects];
-		Components[i]->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * Bus * Duck * Level[i] * Fade[i] * Trim[i]));
+		Components[i]->SetVolumeMultiplier(FMath::Max(0.001f, BusVolume[BusMaster] * Bus * Duck * Way[i] * Level[i] * Fade[i] * Trim[i]));
 	}
 	if (Track.IsValid()) { RecordTrack(Dt); }
 }
@@ -462,7 +485,7 @@ void UWRAudio::RecordTrack(float Dt)
 	{
 		const TSharedPtr<const FWRSound> Data = Feeds[i]->Data;
 		if (!Data.IsValid()) { continue; }
-		const float Gain = BusVolume[BusMaster] * BusVolume[i == Music ? BusMusic : BusEffects] * Duck * Level[i] * Fade[i] * Trim[i] / 32768.f;
+		const float Gain = BusVolume[BusMaster] * BusVolume[i == Music ? BusMusic : BusEffects] * Duck * Way[i] * Level[i] * Fade[i] * Trim[i] / 32768.f;
 		float Left = 0.f, Right = 0.f;
 		for (int32 k = 0; k < Count && Sample(*Data, R.Pos[i], i < Sfx0, Feeds[i]->Side, Left, Right); ++k) { R.Mix[2 * (From + k)] += Gain * Left; R.Mix[2 * (From + k) + 1] += Gain * Right; }
 	}

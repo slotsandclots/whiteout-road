@@ -492,8 +492,10 @@ void AWRDirector::BuildSite(const FString& SiteId, int32 SiteSeed)
 		W.Pos = FVector(At.X, At.Y, 0);
 		USceneComponent* Grp = AddGroup(G, W.Pos, FRotator(0, Rng.FRandRange(0.f, 360.f), 0));
 		// a real prop if art.json has one for this kind of thing; the glow for a scout still goes on top
-		const FString ArtSlot = Pk.Kind == TEXT("fuel") ? TEXT("fuel_can") : (Pk.Kind == TEXT("food") ? TEXT("tin") : (Pk.Kind == TEXT("water") ? TEXT("bottle") : (Pk.Kind == TEXT("med") ? TEXT("medkit") : (Pk.Kind == TEXT("scrap") ? TEXT("scrap") : TEXT("crate")))));
-		const bool bReal = PlaceArtMesh(Grp, ArtSlot, FVector::ZeroVector, FRotator::ZeroRotator, FMath::Max3(Size.X, Size.Y, Size.Z), false) != nullptr;
+		FString ArtSlot = Pk.Kind == TEXT("fuel") ? TEXT("fuel_can") : (Pk.Kind == TEXT("food") ? TEXT("tin") : (Pk.Kind == TEXT("water") ? TEXT("bottle") : (Pk.Kind == TEXT("med") ? TEXT("medkit") : (Pk.Kind == TEXT("scrap") ? TEXT("scrap") : TEXT("crate")))));
+		if (bSpecial && IsOwnProp(TEXT("item_") + Pk.Item)) { ArtSlot = TEXT("item_") + Pk.Item; }
+		const bool bReal = (bNew || !IsOwnProp(ArtSlot)) // never one of ours in a place of basic shapes
+			&& PlaceArtMesh(Grp, ArtSlot, FVector::ZeroVector, FRotator::ZeroRotator, FMath::Max3(Size.X, Size.Y, Size.Z), false) != nullptr;
 		if (!bReal && bNew) { AddRealPickup(Grp, Pk.Kind, Col); }
 		else if (!bReal) { AddShape(Grp, Mesh, FVector(0, 0, Size.Z * 0.5f + 2.f), FRotator::ZeroRotator, Size / 100.0, bLit ? Col * 3.f : Col, bLit, false); }
 		if (!bReal && !bNew && Vis.Has(TEXT("cross")))
@@ -639,6 +641,13 @@ void AWRDirector::BeginWalk()
 
 void AWRDirector::CloseSite()
 {
+	// it has got later while they were searching: the rest of the day is no lighter than the end of the walk
+	if (bWalking && !IsVigil() && Game)
+	{
+		const float Left = FMath::Clamp(WalkTimeLeft / WalkTimeTotal, 0.25f, 1.f);
+		DuskLeft = DuskDay == Game->GetDay() ? FMath::Min(DuskLeft, Left) : Left; // a second search does not turn the day back
+		DuskDay = Game->GetDay();
+	}
 	bWalking = false;
 	Watcher.Reset(); WatcherBody.Reset(); WatchSpots.Reset();
 	// the parts of a vehicle or a person hang under their group and go with it
@@ -650,6 +659,7 @@ void AWRDirector::CloseSite()
 	}
 	for (int32 i = WalkParts.Num() - 1; i >= 0; --i) { if (WalkParts[i]) { WalkParts[i]->DestroyComponent(); } }
 	WalkParts.Reset();
+	CloseVigil();
 	WalkPickups.Reset(); WalkBlocks.Reset(); WalkPoints.Reset(); WalkTrail.Reset(); WalkFollowers.Reset();
 	WalkLantern = nullptr;
 	WalkHud = FWRWalkHud();
@@ -834,6 +844,7 @@ void AWRDirector::TickWalk(float Dt)
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (!PC) { return; }
 	WalkClock += Dt;
+	if (IsVigil()) { TickVigil(Dt); return; }
 	if (!AutoWalkMode.IsEmpty())
 	{
 		AutoWalk(Dt);

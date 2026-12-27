@@ -19,13 +19,13 @@ def lap(P,F,n,lam=.5,fix=None):
             ok=(~bd[i])|(c==1); np.add.at(S,i[ok],P[j[ok]]); np.add.at(N,i[ok],1)
         Q=S/N[:,None].clip(1); P=P+lam*(Q-P) if fix is None else P+(lam*(1-fix))[:,None]*(Q-P)
     return P,bd,e[c==1]
-def unwrap(P,F,region,margin=.004):
+def unwrap(P,F,region,margin=.004,method=None):
     """seams where region changes; returns per-face-corner UV"""
     o=obj('uv',P,F); bm=bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
     for e in bm.edges:
         lf=e.link_faces; e.seam=bool(len(lf)==2 and region[lf[0].index]!=region[lf[1].index])
     bm.to_mesh(o.data); bm.free(); o.data.uv_layers.new(name='DiffuseUV'); active(o)
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='MINIMUM_STRETCH' if WHO=='player' else 'ANGLE_BASED',margin=margin); bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method=method or ('MINIMUM_STRETCH' if WHO=='player' else 'ANGLE_BASED'),margin=margin); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=margin); bpy.ops.object.mode_set(mode='OBJECT')
     uv=np.empty(len(o.data.loops)*2); o.data.uv_layers[0].data.foreach_get('uv',uv); bpy.data.objects.remove(o); return uv.reshape(-1,2)
 def tris(F,ang=None):

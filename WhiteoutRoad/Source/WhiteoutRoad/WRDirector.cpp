@@ -19,8 +19,10 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
@@ -36,6 +38,7 @@ namespace
 	const FLinearColor ColWarm(1.0f, 0.62f, 0.25f);
 	const FLinearColor ColFire(1.0f, 0.38f, 0.08f);
 	const float StageSpacing = 30000.f;
+	const TCHAR* GraphicsSection = TEXT("WhiteoutRoad.Graphics");
 
 	const FLinearColor Coats[] = {
 		FLinearColor(0.55f, 0.12f, 0.10f), FLinearColor(0.10f, 0.25f, 0.50f), FLinearColor(0.55f, 0.42f, 0.08f),
@@ -124,12 +127,14 @@ void AWRDirector::BeginPlay()
 	bNoIntro = AutoSteps > 0 || !AutoEvent.IsEmpty() || FParse::Param(Cmd, TEXT("WRNoIntro"));
 	FParse::Value(Cmd, TEXT("WRWalkTimeScale="), WalkTimeScale);
 
+	InitGraphicsSettings();
 	InitProfile();
 	InitDebug();
 	Game = NewObject<UWRGame>(this);
 	{
 		TArray<FString> Places;
 		for (const FWRJ& N : Data->Map[TEXT("nodes")].Arr) { Places.Add(N[TEXT("name")].S()); for (const FWRJ& X : N[TEXT("places")].Arr) { Places.Add(X[TEXT("name")].S()); } }
+		for (const FWRJ& N : Data->Map[TEXT("places")].Arr) { Places.Add(N[TEXT("name")].S()); }
 		WRLines::SetPlaces(Places);
 	}
 	Audio = NewObject<UWRAudio>(this);
@@ -205,6 +210,65 @@ void AWRDirector::EndPlay(const EEndPlayReason::Type Reason)
 	Super::EndPlay(Reason);
 }
 
+// ------------------------------------------------------------------ graphics settings
+
+void AWRDirector::InitGraphicsSettings()
+{
+	const TCHAR* Cmd = FCommandLine::Get();
+	bExternalFpsLimit = FParse::Param(Cmd, TEXT("benchmark"))
+		|| FParse::Param(Cmd, TEXT("WRFilm"))
+		|| FCString::Stristr(Cmd, TEXT("t.MaxFPS")) != nullptr;
+	if (GConfig)
+	{
+		GConfig->GetInt(GraphicsSection, TEXT("MaxFPS"), FrameRateLimit, GGameUserSettingsIni);
+		GConfig->GetBool(GraphicsSection, TEXT("VSync"), bVSync, GGameUserSettingsIni);
+	}
+	if (FrameRateLimit < 0) { FrameRateLimit = 60; }
+	ApplyGraphicsSettings();
+}
+
+void AWRDirector::ApplyGraphicsSettings()
+{
+	if (!bExternalFpsLimit)
+	{
+		if (GEngine)
+		{
+			GEngine->SetMaxFPS(static_cast<float>(FrameRateLimit));
+		}
+		else if (IConsoleVariable* MaxFpsVar = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))
+		{
+			MaxFpsVar->Set(static_cast<float>(FrameRateLimit), ECVF_SetByGameSetting);
+		}
+	}
+	if (IConsoleVariable* VSyncVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync")))
+	{
+		VSyncVar->Set(bVSync ? 1 : 0, ECVF_SetByGameSetting);
+	}
+}
+
+void AWRDirector::SetFrameRateLimit(int32 NewLimit)
+{
+	FrameRateLimit = FMath::Max(0, NewLimit);
+	bExternalFpsLimit = false;
+	if (GConfig)
+	{
+		GConfig->SetInt(GraphicsSection, TEXT("MaxFPS"), FrameRateLimit, GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+	ApplyGraphicsSettings();
+}
+
+void AWRDirector::SetVSync(bool bEnable)
+{
+	bVSync = bEnable;
+	if (GConfig)
+	{
+		GConfig->SetBool(GraphicsSection, TEXT("VSync"), bVSync, GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+	ApplyGraphicsSettings();
+}
+
 // ------------------------------------------------------------------ inputs
 
 void AWRDirector::NewRun()
@@ -227,12 +291,15 @@ void AWRDirector::NewRun()
 	FString OpeningId = MenuOpening;
 	static bool bFlagRead = false;
 	if (!bFlagRead) { bFlagRead = true; FParse::Value(FCommandLine::Get(), TEXT("WROpening="), OpeningId); } // -WROpening=avalanche: the first run only
-	bRecorded = false; bFrozen = false; NewlyUnlocked.Reset();
+	bRecorded = false; bFrozen = false; NewlyUnlocked.Reset(); NewInPools.Reset();
 	bTestRun = Tuning.ChangesRules(); // with other odds or supplies it is not the same game: it is not recorded
 	// events of the last runs are held back and unseen endings favored, but not when a seed is replayed: it has to give the same run
 	FWRPast Recent;
 	const bool bRecent = !bSeedGiven && Tune(TEXT("rules.fresh"), 1.f) > 0.5f && Profile.Recent(Recent);
-	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr);
+	// a replayed seed has everything open, for the same reason. The pages of 1911 are never forgotten
+	FWRKept Kept = Profile.Kept();
+	if (bSeedGiven || Tune(TEXT("rules.unlocks"), 1.f) < 0.5f) { Kept.Locked.Reset(); }
+	Game->NewRun(Data, Seed, OpeningId, bRecent ? &Recent : nullptr, &Kept);
 	// only this opening's people: a name from another one could be an ordinary word in these lines
 	NameToId.Reset();
 	for (const FWRJ& C : Game->GetCrew().Arr) { NameToId.Add(C[TEXT("short")].S().ToLower(), C[TEXT("id")].S()); }
@@ -246,6 +313,7 @@ void AWRDirector::NewRun()
 	SeqSubLeft = SeqOver = 0.f; SeqSubNow.Reset(); SeqFade = AfterBlack = 0.f; bSeqScroll = false; bRealIntro = false; bTextShown = bTextCut = bSeqVoiced = bSeqListen = false;
 	AfterSound.Reset(); ResetSound();
 	if (bMenu) { ShowMenuBackdrop(); return; }
+	DuskDay = -1;
 	LastDay = -1; LastPhase.Reset(); LastCardTitle.Reset(); PendingEvent.Reset(); EndingBlack = EndingBlackTarget = 0.f; FocusId.Reset();
 	if (!bNoIntro && (bForceIntro || Tune(TEXT("pace.intro"), 1.f) > 0.5f))
 	{
@@ -265,7 +333,12 @@ void AWRDirector::NewRun()
 	if (Seq.IsValid()) { JumpSequence(); }
 }
 
-void AWRDirector::Choose(const FString& Id) { AfterInput([&]() { Game->ActChoice(Id); }, Id); }
+void AWRDirector::Choose(const FString& Id)
+{
+	if (Game && Game->GetScreen().Type == EWRScreenType::Watch && Id == TEXT("go")) { BeginVigil(); return; }
+	const bool bSit = Game && Game->GetScreen().Type == EWRScreenType::Watch;
+	AfterInput([&]() { if (bSit) { Game->SkipWatch(); } else { Game->ActChoice(Id); } }, Id);
+}
 void AWRDirector::PickPeople(const TArray<FString>& Ids) { AfterInput([&]() { Game->ActPick(Ids); }, FString()); }
 void AWRDirector::GiveRations(const TMap<FString, FString>& Levels) { AfterInput([&]() { Game->ActRation(Levels); }, FString()); }
 
@@ -285,7 +358,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 	const bool bEnding = S.Type == EWRScreenType::Ending;
 	if (bEnding) { RecordRun(); }
 	bEndingLayout = bEnding;
-	const bool bFail = bEnding && S.Stage != TEXT("coast") && !ShowsEnding();
+	const bool bFail = bEnding && S.Stage != TEXT("coast") && !ShowsEnding() && !Game->GetData()->Unlocks[TEXT("inland")].Includes(S.Result);
 
 	int32 Shot = (ShotFlip++ % 2) ? 3 : 0;
 	if (Stage != CurStage) { Shot = 0; ShotFlip = 1; }
@@ -305,8 +378,10 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 
 	SetWeatherLook();
 	if (ShowsEnding() && S.Result == TEXT("everybody_answers")) { SnowTarget = 0.f; } // it has stopped
+	if (AirFog >= 0.f && (ShowsEnding() || (PropsEvent.StartsWith(TEXT("h_call/")) && !PropsAreOld()))) { FogTarget = AirFog; SnowTarget = AirSnow; }
 
 	if (Game->HasCar() && BuiltCarId != Game->GetCarId()) { BuildCar(Game->GetCarId()); }
+	UpdateSupplies();
 
 	// a moment that is over leaves the set on the cut, or in the black between two places (ApplyStage)
 	const bool bOver = PropsAreOld();
@@ -351,7 +426,7 @@ void AWRDirector::OnScreenChanged(bool bImmediate)
 		if (P.Condition.Contains(TEXT("hurt")) || P.Condition.Contains(TEXT("critical")) || P.Condition.Contains(TEXT("wound")) || P.Condition.Contains(TEXT("weak"))) { FigHurt.Add(P.Id); }
 	}
 	FocusId.Reset(); VoiceId.Reset();
-	bMirror = S.Stage == TEXT("bus_wreck") && S.Title == TEXT("The last look");
+	bMirror = S.Stage == TEXT("bus_wreck") && S.Title == TEXT("The last look") && !Moment.IsValid(); // acted: WRSleeper.inl
 	MirrorTime = 0.f;
 	if (bMirror && CarRoot) { CarRoot->SetVisibility(false, true); }
 	const FString Phase = Game->GetPhase();
@@ -392,7 +467,9 @@ UStaticMeshComponent* AWRDirector::AddShape(USceneComponent* Parent, UStaticMesh
 	C->SetupAttachment(Parent ? Parent : Root.Get());
 	C->SetRelativeLocationAndRotation(Loc, Rot);
 	C->SetRelativeScale3D(Scale);
+	if (bEmissive) { C->bAffectDynamicIndirectLighting = false; } // a real lamp stands beside whatever glows: bounced light must not count it twice
 	C->RegisterComponent();
+	if (bSurfaceOn && !bEmissive) { Resurface(C); }
 	if (bCaptureParts) { WalkParts.Add(C); }
 	if (bCaptureSeq) { SeqParts.Add(C); }
 	return C;
@@ -427,6 +504,7 @@ UPointLightComponent* AWRDirector::AddPointLight(USceneComponent* Parent, const 
 	L->SetAttenuationRadius(Radius);
 	L->SetCastShadows(bShadow);
 	L->RegisterComponent();
+	if (bPicture) { SoftenLight(L); }
 	if (bCaptureParts) { WalkParts.Add(L); }
 	if (bCaptureSeq) { SeqParts.Add(L); }
 	return L;
@@ -447,6 +525,7 @@ USpotLightComponent* AWRDirector::AddSpotLight(USceneComponent* Parent, const FV
 	L->SetCastShadows(bShadow);
 	L->SetVolumetricScatteringIntensity(0.6f);
 	L->RegisterComponent();
+	if (bPicture) { SoftenLight(L); }
 	if (bCaptureParts) { WalkParts.Add(L); }
 	if (bCaptureSeq) { SeqParts.Add(L); }
 	return L;
@@ -826,6 +905,7 @@ void AWRDirector::BuildFigures()
 
 void AWRDirector::BuildCar(const FString& CarId)
 {
+	ClearSupplies(); // before the realistic car goes: some of them hang on it
 	for (USceneComponent* C : CarParts) { if (C) { C->DestroyComponent(); } }
 	CarParts.Reset();
 	CarSeats.Reset();
@@ -1226,6 +1306,7 @@ void AWRDirector::UpdateCamera(float Dt)
 		FOV = Tune(TEXT("cam.walk"), 82.f);
 	}
 	if (FaceLineUp(Pos, Rot, FOV, FocusDistance)) { Aperture = 11.f; }
+	NoteCut(Pos, Rot, FOV);
 	Pos += RideShake() * (IsCabinView() ? 0.15f : 1.f); // in the car the lens rides along with them
 	if (Camera)
 	{
@@ -1236,7 +1317,7 @@ void AWRDirector::UpdateCamera(float Dt)
 			if (UCineCameraComponent* Cine = Cast<UCineCameraComponent>(Cam))
 			{
 				Cine->FocusSettings.ManualFocusDistance = FocusDistance;
-				Cine->PostProcessSettings.MotionBlurAmount = Seq.IsValid() ? 0.4f : 0.f;
+				Cine->PostProcessSettings.MotionBlurAmount = PictureBlur();
 				Cine->CurrentAperture = Aperture;
 			}
 		}
@@ -1266,10 +1347,12 @@ void AWRDirector::UpdateSnow(float Dt)
 	LensIn = bWalking ? FMath::FInterpTo(LensIn, bRoom ? 1.f : 0.f, Dt, 4.f) : bRoom ? 1.f : 0.f; // a cut is a cut, but a door is walked through
 	// when the wind dies because something is wrong, the air closes in from all sides
 	if (Fog) { Fog->SetFogDensity(FogDensity * (bLookReal ? 1.6f * FMath::Lerp(3.f * Tune(TEXT("look.storm"), 1.f) * (1.f + 0.9f * Calm), 1.f, LensIn) : 1.f) * Tune(TEXT("look.fog"), 1.f)); }
+	FLinearColor Outside = (bWalking ? WalkHaze * Tune(TEXT("look.haze"), 1.f) : AirHaze * (bOwnHaze ? 0.36f : 0.4f) * Tune(TEXT("look.haze"), 1.f)) * (1.f - 0.3f * Calm); // less than the 2.2 above: now the near air shines too
+	Outside = FMath::Lerp(Outside, FLinearColor(0.15f, 0.165f, 0.195f) * (Tune(TEXT("look.haze"), 1.f) * (1.f - 0.3f * Calm)), DayNow);
 	// driven snow catches what light there is: outside it stands paler than the night, so that the ground runs out into it instead of ending at an edge. A scene with a haze of its own keeps it
-	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f)); }
-	const FLinearColor Outside = (bWalking ? WalkHaze * Tune(TEXT("look.haze"), 1.f) : AirHaze * (bOwnHaze ? 0.36f : 0.4f) * Tune(TEXT("look.haze"), 1.f)) * (1.f - 0.3f * Calm); // less than the 2.2 above: now the near air shines too
+	if (Fog && !bWalking) { Fog->SetFogInscatteringColor(FMath::Lerp(AirHaze * (bLookReal && !bRoom && !bOwnHaze ? 2.2f * Tune(TEXT("look.haze"), 1.f) : 1.f), Outside, DayNow)); }
 	const bool bNewStorm = TickStorm(Dt, bRoom, Outside);
+	TickPicture(Dt, bRoom, Outside);
 	// that colour only counts beyond the reach of the volumetric fog, 90 m. Nearer than that the air has to be told to shine
 	// itself, or thick air is only dark air: five times the density makes the two meet (density / 1000 / 2 against 1 / 10000)
 	if (Fog) { Fog->SetVolumetricFogEmissive(bNewStorm ? Outside * ((1.f - LensIn) * Fog->FogDensity * 5.f * Tune(TEXT("look.near"), 1.f)) : FLinearColor::Black); }
@@ -1355,6 +1438,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 	if (!bWalking) { TickFigures(Dt); } // on a walk TickWalk moves whoever came along
 	TickHolds();
 	TickCabin(Dt);
+	TickDay(Dt);
 	UpdateSnow(Dt);
 
 	const float Fires = Tune(TEXT("look.fire"), 1.f);
@@ -1379,6 +1463,13 @@ void AWRDirector::Tick(float DeltaSeconds)
 		float V = FMath::Max(0.f, 1.f - A.Flicker * N);
 		const float Since = A.Stutter > 0.f ? FMath::Fmod(Clock + A.Phase * 3.1f, A.Stutter) : 1.f;
 		if (Since < 0.45f) { V *= FMath::Sin(Since * 71.f) > 0.f ? 0.15f : 0.8f; }
+		if (A.Blink > 0.f)
+		{
+			// a bulb that warms up and dies away, dark for the other half
+			const float P = FMath::Fmod(Clock + A.Phase, A.Blink) / A.Blink;
+			V *= FMath::SmoothStep(0.f, 0.14f, P) * (1.f - FMath::SmoothStep(0.46f, 0.64f, P));
+			if (A.Ends.Contains(LastChoice)) { V = 0.f; }
+		}
 		if (ULightComponent* L = A.Light.Get()) { L->SetIntensity(A.Full * V); }
 		if (UMaterialInstanceDynamic* Mid = A.Glow.Get()) { Mid->SetVectorParameterValue(TEXT("Color"), A.Color * V); }
 	}
@@ -1424,6 +1515,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 		if (bFoundEvent)
 		{
 			PendingEvent = AutoEvent;
+			PrepareStopSet(AutoEvent);
 			Seq = BuildEventIntro(AutoEvent);
 			NextHold = Seq.IsValid() ? Seq->During : FWRHold();
 			SeqTime = 0.f;

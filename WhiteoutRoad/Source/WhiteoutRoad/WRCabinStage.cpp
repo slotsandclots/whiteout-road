@@ -33,6 +33,27 @@ bool AWRDirector::IsCabinView() const
 	return Fig && Fig->GetAttachParent() == CarRoot;
 }
 
+/**
+ * The wheels stay on the road while the body rocks on its springs. They are modelled where they sit in the car, so they turn about their own middle, and the front
+ * ones steer. Ride: how the body has moved against where the car is; Flat: the part of it that the wheels go along with. Rolled: cm. Steer: degrees to the right.
+ */
+void AWRDirector::TurnWheels(USceneComponent* Car, const FTransform& Ride, const FTransform& Flat, float Rolled, float Steer)
+{
+	if (!Car) { return; }
+	const FTransform Back = Ride.Inverse();
+	for (USceneComponent* Part : Car->GetAttachChildren())
+	{
+		const UStaticMeshComponent* Wheel = Cast<UStaticMeshComponent>(Part);
+		const UStaticMesh* Mesh = Wheel ? Wheel->GetStaticMesh() : nullptr;
+		if (!Mesh || !Mesh->GetName().StartsWith(TEXT("SM_Wheel_"))) { continue; }
+		const FBoxSphereBounds Bounds = Mesh->GetBounds();
+		const float Turned = FMath::Fmod(Rolled / FMath::Max(20.f, (float)Bounds.BoxExtent.Z), 2.f * PI);
+		const bool bFront = Mesh->GetName().StartsWith(TEXT("SM_Wheel_Front"));
+		const FTransform Spin = FTransform(-Bounds.Origin) * FTransform(FQuat(FVector(0, 1, 0), Turned)) * FTransform(FRotator(0, bFront ? Steer : 0.f, 0)) * FTransform(Bounds.Origin);
+		Part->SetRelativeTransform(Spin * Flat * Back);
+	}
+}
+
 void AWRDirector::TickCabin(float Dt)
 {
 	if (!bCabinRead)
@@ -72,21 +93,23 @@ void AWRDirector::TickCabin(float Dt)
 	CabinRide = FMath::FInterpConstantTo(CabinRide, bMoving ? 1.f : 0.f, Dt, 0.8f);
 	const FWRRide R = FWRCabin::RideAt(Clock);
 	const float Rock = CabinRide * Dial.Road;
-	const FTransform Ride(FRotator(R.Pitch * Rock, 0.f, R.Roll * Rock), FVector(0, 0, R.Up * Rock));
+	// what it does because of the way it is driven. Where the road goes by and the car stands still there is nothing of that, only the road
+	if (CarRoot) { CarSprings.Tick(FVector2D(Place.X, Place.Y), (float)CarRoot->GetComponentRotation().Yaw, Dt); }
+	const float Drives = Dial.Road * Tune(TEXT("cabin.springs"), 1.f), Felt = Dial.Road > 0.f ? Drives / Dial.Road : 0.f;
+	const float Skids = CurStage == TEXT("car_interior") ? R.Slip * Rock : 0.f; // on a road that somebody drives in a scene, the tail follows the bends and nothing else
+	const float Steer = CarSprings.Steer * Felt - Skids; // against the slide
+	CarFolk.Feel(CarSprings.Forward * Felt, CarSprings.Right * Felt, Steer, CurStage == TEXT("car_interior") ? CabinRide : 0.f);
+	// it slides round about its front wheels: they hold, the tail does not
+	const float Slid = Skids + CarSprings.Slip * Drives;
+	const FTransform Slides = FTransform(FVector(-145, 0, 0)) * FTransform(FRotator(0, Slid, 0), FVector(145, 0, 0));
+	const FTransform Ride = FTransform(FRotator(R.Pitch * Rock + CarSprings.Pitch * Drives, 0, R.Roll * Rock + 0.33f * Skids + CarSprings.Roll * Drives), FVector(0, 0, R.Up * Rock)) * Slides;
+	CarRide = RealCar ? Ride : FTransform::Identity;
 	if (RealCar)
 	{
 		RealCar->SetRelativeTransform(Ride);
-		if (CabinWheelsOf.Get() != RealCar)
-		{
-			CabinWheelsOf = RealCar; CabinWheels.Reset();
-			for (USceneComponent* Part : RealCar->GetAttachChildren())
-			{
-				const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Part);
-				if (Mesh && Mesh->GetStaticMesh() && Mesh->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Wheel_"))) { CabinWheels.Add(Part); }
-			}
-		}
 		// the wheels stay on the road: only what stands on the springs rocks
-		for (const TWeakObjectPtr<USceneComponent>& W : CabinWheels) { if (W.IsValid()) { W->SetRelativeTransform(Ride.Inverse()); } }
+		if (bMoving && !bDriven) { CarSprings.Rolled += 1400.f * Dt; } // the road goes by under them
+		TurnWheels(RealCar, Ride, Slides, CarSprings.Rolled, Steer);
 	}
 
 	TArray<FWRSeated> People;
@@ -105,6 +128,7 @@ void AWRDirector::TickCabin(float Dt)
 		P.bDrives = Fig.Key == TEXT("player") && bRealDriving;
 		P.bAsleep = Game && !Hold.bAlarm && Hold.Drive == 0 && Game->IsAsleep(Fig.Key);
 		CabinEyes.Add(P.Who, P.Eyes);
+		Cast<UWRSitAnim>(Base->GetAnimInstance())->Rest(P.bAsleep, false);
 		People.Add(P); Bodies.Add(Base);
 	}
 

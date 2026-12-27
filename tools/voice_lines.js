@@ -112,6 +112,7 @@ function step(g, r, careful) {
     return g.act(ids.slice(0, n));
   }
   if (s.type === 'scavenge') { const picked = []; for (let k = 0; k < s.pickups.length; k++) if (r() < 0.7 && picked.length < s.carryLimit) picked.push(k); return g.act({ picked, late: r() < 0.1 }); }
+  if (s.type === 'watch') return g.act(r() < 0.8 ? { fire: Math.floor(r() * 101), found: ['back', 'late', 'lost', ''][Math.floor(r() * 4)], sat: r() < 0.6 ? s.watch.low[0] : '', froze: r() < 0.15 } : { skip: true });
   const ids = s.people.map(p => p.id), lv = {}; for (const id of ids) lv[id] = s.levels[Math.floor(r() * s.levels.length)].id;
   if (careful) for (const l of ['full', 'half', 'none']) { for (const id of ids) lv[id] = l; const c = g.rationCost(lv); if (c.food <= s.stock.food && c.water <= s.stock.water) break; }
   const c = g.rationCost(lv); if (c.food > s.stock.food || c.water > s.stock.water) for (const id of ids) lv[id] = 'none';
@@ -157,8 +158,8 @@ function collectOne(data, o, runs, first = 1) {
   for (const careful of [false, true]) for (let i = first; i < first + runs; i++) play(data, o, (i * 7919) >>> 0, places, (l, title) => take(l, title, true), careful);
   // 2. lines in the data that those runs never reached, with the id the game would look for. Text with {tokens} is left out: its words are not known here
   const people = new Game(data, 1, o).D.companions, names = namesOf(people), { crew, ...opening } = data.openings[o];
-  for (const [name, json] of [['opening_' + o, opening], ['crew of ' + o, people], ['events', data.events], ['scavenge', data.scavenge], ['ending', { ...data.ending, rules: null }], ['guests', data.config.guest.people]])
-    for (const t of walk(json, '', [])) if (t[0] === '@' && !t.includes('{') && !ROLE.test(t)) for (const l of split(t, '', names, places)) if (!rows.has(l.id)) take(l, name + ' (not met in the test runs)', false);
+  for (const [name, json] of [['opening_' + o, opening], ['crew of ' + o, people], ['events', data.events], ['scavenge', data.scavenge], ['ending', { ...data.ending, rules: null }], ['guests', data.config.guest.people], ['places', data.places]])
+    for (const t of walk(json, '', []).flatMap(t => (t.startsWith('@own ') ? people.map(c => `@${c.id} ${t.slice(5)}`) : [t]))) if (t[0] === '@' && !t.includes('{') && !ROLE.test(t)) for (const l of split(t, '', names, places)) if (!rows.has(l.id)) take(l, name + ' (not met in the test runs)', false);
   return rows;
 }
 /** What people say in the acted intros: "talk" in data/intro_*.json. Same ids as WRIntro.cpp: quoted speech, whoever it names. */

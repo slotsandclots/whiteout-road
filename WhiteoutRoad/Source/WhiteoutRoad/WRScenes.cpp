@@ -246,6 +246,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	FSceneLook& Look = SceneLooks.Add(Stage, FSceneLook());
 	Look.Moon = ScNum(J, TEXT("moon"), 0.13f);
 	Look.Exposure = ScNum(J, TEXT("exposure"), 0.9f);
+	Look.Day = ScNum(J, TEXT("day"), J.Has(TEXT("dry")) ? 0.6f : 1.f); // into a room it comes only through the windows
 	if (J.Has(TEXT("haze"))) { Look.Haze = FLinearColor(J[TEXT("haze")][0].N(), J[TEXT("haze")][1].N(), J[TEXT("haze")][2].N()); }
 	if (J.Has(TEXT("moontint"))) { Look.MoonTint = FLinearColor(J[TEXT("moontint")][0].N(), J[TEXT("moontint")][1].N(), J[TEXT("moontint")][2].N()); }
 	if (J.Has(TEXT("moonfrom"))) { Look.MoonFrom = FRotator(J[TEXT("moonfrom")][0].N(), J[TEXT("moonfrom")][1].N(), 0); }
@@ -258,7 +259,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 	D.CarPos = FVector(Car[TEXT("at")][0].N(), Car[TEXT("at")][1].N(), 0);
 	D.CarYaw = ScNum(Car, TEXT("yaw"), 0.f);
 	D.bSeated = J[TEXT("seated")].B();
-	if (J.Has(TEXT("player"))) { D.PlayerSpot = FVector(J[TEXT("player")][0].N(), J[TEXT("player")][1].N(), 0); }
+	if (J.Has(TEXT("player"))) { D.PlayerSpot = FVector(J[TEXT("player")][0].N(), J[TEXT("player")][1].N(), J[TEXT("player")][2].N()); } // the third may be left out, as for the spots
 	if (J.Has(TEXT("spots")))
 	{
 		D.Spots.Reset();
@@ -356,9 +357,9 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		};
 		Living.Dim = [this](ULightComponent* Light, UStaticMeshComponent* Shape, const FLinearColor& Color, float Full, const FWRJ& E)
 		{
-			if (!E.Has(TEXT("flicker")) && !E.Has(TEXT("stutter"))) { return; }
+			if (!E.Has(TEXT("flicker")) && !E.Has(TEXT("stutter")) && !E.Has(TEXT("blink"))) { return; }
 			FAlive A; A.Light = Light; A.Color = Color; A.Full = Full;
-			A.Flicker = ScNum(E, TEXT("flicker"), 0.f); A.Stutter = ScNum(E, TEXT("stutter"), 0.f); A.Phase = ScNum(E, TEXT("phase"), Alive.Num() * 1.7f);
+			A.Flicker = ScNum(E, TEXT("flicker"), 0.f); A.Stutter = ScNum(E, TEXT("stutter"), 0.f); A.Blink = ScNum(E, TEXT("blink"), 0.f); A.Ends = E[TEXT("ends")].Strings(); A.Phase = ScNum(E, TEXT("phase"), A.Blink > 0.f ? 0.f : Alive.Num() * 1.7f);
 			if (Shape)
 			{
 				UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(EmissiveMat, this);
@@ -870,6 +871,7 @@ void AWRDirector::ShowRealScene(bool bReal)
 	if (bHere && IsParked()) { Look.Lamps *= Game->GetPhase() == TEXT("night") ? 0.f : 0.5f; Look.Cabin *= 0.6f; }
 	// asleep in the car with the engine off: only what is left of a torch. The heater keeps the dashboard lit
 	if (bHere && Game && Stages[CurStage].bSeated && Game->GetPhase() == TEXT("night") && Game->GetCamp() == TEXT("car")) { Look.Cabin *= 0.4f; }
+	Look.Cabin *= 1.f - 0.3f * DayWanted(); // the lamp in the car does less by day
 	if (SceneFill)
 	{
 		SceneFill->SetHiddenInGame(!bHere);
@@ -882,6 +884,7 @@ void AWRDirector::ShowRealScene(bool bReal)
 void AWRDirector::TickScene(float Dt)
 {
 	TickCalls();
+	TickStopSet(Dt);
 	if (!bLookReal || !Camera || !FlameCards.Num() || !RealSets.Contains(CurStage)) { return; }
 	const FVector Eye = Camera->GetActorLocation();
 	for (USceneComponent* C : FlameCards)
@@ -979,6 +982,19 @@ bool AWRDirector::SitAtSpot(const FString& Who, USceneComponent* Fig, const USke
 }
 
 // ------------------------------------------------------------------ cars of the events. The people are in WRMoments.cpp
+
+/** An orange lamp that goes on and off, every so many seconds: the bulb and what it lights. On a car of an event it is gone with that car. */
+void AWRDirector::AddBlinker(USceneComponent* Parent, const FVector& Loc, const FLinearColor& Color, float Candelas, float Every, float Phase)
+{
+	Alive.RemoveAll([](const FAlive& Old) { return !Old.Light.IsValid() && !Old.Glow.IsValid() && !Old.Part.IsValid(); });
+	FAlive A;
+	UStaticMeshComponent* Bulb = AddShape(Parent, Sphere, Loc, FRotator::ZeroRotator, FVector(0.16f), Color, true, false);
+	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(EmissiveMat, this);
+	Bulb->SetMaterial(0, Mid);
+	A.Light = AddPointLight(Parent, Loc + FVector(-14, 0, 6), Color, Candelas, 1400.f, false);
+	A.Glow = Mid; A.Color = Color * 14.f; A.Full = Candelas; A.Blink = Every; A.Phase = Phase;
+	Alive.Add(A);
+}
 
 USceneComponent* AWRDirector::AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas)
 {

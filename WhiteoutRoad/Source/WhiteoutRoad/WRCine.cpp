@@ -73,9 +73,18 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 	const TArray<FString>& Seen = Game->GetSeenEvents();
 	if (Game->GetScreen().Type == EWRScreenType::Ending) { Next = BuildEnding(); }
 	if (Next.IsValid()) { PendingEvent.Reset(); }
-	else if (Seen.Num() > SeenBefore)
+	else if (Game->GetScreen().Act.StartsWith(TEXT("h_call/"))) { PendingEvent.Reset(); Next = BuildEnding(); } // calling them off the ice: it is staged where the dawn is
+	else if (Game->GetScreen().Act.StartsWith(TEXT("h_seat/")))
 	{
-		PendingEvent = Seen.Last();
+		// who gets a seat: every page of it is a scene of its own, and begins with what the last answer led to
+		PendingEvent.Reset();
+		Next = BuildEventIntro(TEXT("h_seat"));
+		if (Next.IsValid()) { SayDuring(*Next, Game->GetScreen().Act); }
+	}
+	else if (Seen.Num() > SeenBefore || Game->GetScreen().Act == TEXT("h_walk") || Game->GetScreen().Act == TEXT("h_walk/missed"))
+	{
+		PendingEvent = Game->GetScreen().Act.IsEmpty() ? Seen.Last() : FString(TEXT("h_walk"));
+		PrepareStopSet(PendingEvent);
 		if (Game->GetScreen().LeadParas > 0 && Tune(TEXT("pace.talkover"), 1.f) >= 0.5f)
 		{
 			LeadNow = Game->GetScreen().LeadParas;
@@ -87,6 +96,13 @@ void AWRDirector::AfterInput(TFunctionRef<void()> Act, const FString& ChoiceId)
 		}
 		Next = BuildEventIntro(PendingEvent);
 		if (Next.IsValid()) { SayDuring(*Next, PendingEvent); }
+		if (ActHow() == TEXT("missed")) { PendingEvent.Reset(); } // there is nothing left to answer
+	}
+	else if (!Game->GetScreen().Act.IsEmpty())
+	{
+		Next = BuildEventOutcome(TEXT("h_walk"), ActHow());
+		if (Next.IsValid()) { SayDuring(*Next, Game->GetScreen().Act); }
+		if (ActHow() == TEXT("again") || ActHow() == TEXT("met")) { bMomentOver = false; PendingEvent = TEXT("h_walk"); } else { PendingEvent.Reset(); } // still to be answered
 	}
 	else if (bHadChoices && !ChoiceId.IsEmpty() && !EventBefore.IsEmpty())
 	{
@@ -153,15 +169,17 @@ float AWRDirector::StartLine(const FWRLine& Line)
 	const FSceneLook* Here = IsRealStage(CurStage) ? SceneLooks.Find(CurStage) : nullptr;
 	const bool bVoice = Here && Here->Voices.Contains(Line.About) && (Here->VoicesAlways.Contains(Line.About) || (Here->VoicesPinned.Contains(Line.About) && Game->IsPinned(Line.About)) || !(Fig && Fig->IsVisible()))
 		&& !Hold.bMen && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending;
+	// said with the voice of somebody who lies there asleep: it comes from out there, so nobody's lips move and the picture stays wide
+	const bool bBorrowed = Line.bDialogue && !Line.About.IsEmpty() && Line.Speaker == Line.About && Game->IsAsleep(Line.About);
 	VoiceId = bVoice ? Line.About : FString();
 	if (VoiceId != VoiceBefore) { ShotTime = 0.f; }
-	FocusId = (Fig && !bVoice && !Hold.bMen && Fig->IsVisible() && !FigDown.Contains(Line.About) && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending) ? Line.About : FString();
+	FocusId = (Fig && !bVoice && !bBorrowed && !Hold.bMen && Fig->IsVisible() && !FigDown.Contains(Line.About) && !bMirror && Game->GetScreen().Type != EWRScreenType::Ending) ? Line.About : FString();
 	if (FocusId != Before) { FocusSide = 0.f; FocusPick.Who.Reset(); if (FocusId.IsEmpty()) { ShotTime = 0.f; } } // back to the wide picture: it stands still first
 	if (!Audio) { return 0.f; }
 	Audio->StopVoice();
 	const FString File = WRLines::FindVoiceFile(Line);
 	const float Voice = File.IsEmpty() ? 0.f : Audio->PlayVoice(File, VoiceTrim(Line.Speaker));
-	const FString Lips = Line.Speaker.IsEmpty() ? Line.About : Line.Speaker;
+	const FString Lips = bBorrowed ? FString() : Line.Speaker.IsEmpty() ? Line.About : Line.Speaker;
 	BeginTalk(Line.bDialogue && Voice > 0.f ? Lips : FString(), File, Line.Text); // nobody: only ends the line before
 	if (Line.bDialogue) { CabinSays(Lips, Line.Text, Voice > 0.f ? Voice : 1.2f + 0.055f * Line.Text.Len()); } else { CabinQuiet(); }
 	SoundOnLine(Line.Text, Voice > 0.f ? Voice : 1.6f + 0.062f * Line.Text.Len()); // without a voice: as long as SWRHud leaves it up
@@ -293,6 +311,16 @@ void AWRDirector::AimFaceKey(bool bCloseUp)
 	const bool bPicked = FocusPick.Who == FocusId && FocusPick.Stage == CurStage && Fig->GetAttachParent() != CarRoot;
 	const float Off = FRotator::NormalizeAxis((bPicked ? FocusPick.Face : (float)Fig->GetForwardVector().Rotation().Yaw) - Eye);
 	const float From = Eye + FMath::Clamp(Off + (Off < 0.f ? -30.f : 30.f), -80.f, 80.f);
+	if (RealCar && Fig->GetAttachParent() == CarRoot && RealSeats.Num())
+	{
+		// in a car it has to stay under the roof: from above it lit the paint of the roof white. Nearer, and weaker by as much
+		const FTransform Car = CarRoot->GetComponentTransform();
+		FVector In = Car.InverseTransformPosition(Head + FRotator(0.f, From, 0.f).Vector() * 60.f);
+		In.Y = FMath::Clamp(In.Y, -68.0, 68.0); In.Z = Car.InverseTransformPosition(Head).Z + 2.0;
+		FaceKey->SetWorldLocation(Car.TransformPosition(In));
+		FaceKey->SetIntensity(0.12f * Tune(TEXT("look.face"), 1.f));
+		return;
+	}
 	FaceKey->SetWorldLocation(Head + FRotator(0.f, From, 0.f).Vector() * 105.f + FVector(0, 0, 40.f));
 	FaceKey->SetIntensity(0.4f * Tune(TEXT("look.face"), 1.f));
 }
@@ -311,7 +339,7 @@ void AWRDirector::OnEndingReveal(int32 Block)
 		const int32 Index = Block - LedgerBlocks - 2;
 		// who did not get on the boat stays in the last picture; the others are lines on the page
 		const bool bStays = ShowsEnding() && S.Result != TEXT("arrived") && S.Result != TEXT("save_a_seat") && S.Result != TEXT("everybody_answers");
-		if (!bStays && S.Epilogues.IsValidIndex(Index) && Stages.Contains(TEXT("coast")))
+		if (!bStays && S.Stage == TEXT("coast") && S.Epilogues.IsValidIndex(Index) && Stages.Contains(TEXT("coast")))
 		{
 			LeaveEnding();
 			// each epilogue gets its own shot: that one person, alone under the harbour lights
@@ -464,7 +492,7 @@ bool AWRDirector::IsTenseChoice() const
 		TEXT("r_voice"), TEXT("r_kid"), TEXT("x_kid"), TEXT("n_meeting"), TEXT("n_boxes"),
 		TEXT("n_trees"), TEXT("n_dog"), TEXT("n_buried"), TEXT("n_above"), TEXT("n_chair"),
 		TEXT("s_ambulance"), TEXT("s_phone"), TEXT("s_cellar"), TEXT("s_vault"), TEXT("s_under"), TEXT("s_sled"),
-		TEXT("x_narrows"), TEXT("x_narrows_hold") };
+		TEXT("x_narrows"), TEXT("x_narrows_hold"), TEXT("h_walk") }; // not h_seat: nobody is in danger there
 	const FWRScreen& S = Game->GetScreen();
 	if (IsLeading() || S.Type == EWRScreenType::Ending || S.Choices.Num() < 2) { return false; }
 	for (const TCHAR* E : TenseEvents) { if (PendingEvent == E) { return true; } } // only until it is answered: not the map or the camp after it
@@ -776,7 +804,7 @@ void AWRDirector::TickSequence(float Dt)
 		if (C.Wait > 0.f) { A = A * A * (2.f - A); } // out of standing still, and still going when the cut comes
 		SeqCamPos = FMath::Lerp(C.P0, C.P1, A);
 		FVector SeqLook = FMath::Lerp(C.L0, C.L1, A);
-		if (C.bOnCar && CarRoot) { const FTransform Car = CarRoot->GetComponentTransform(); SeqCamPos = Car.TransformPosition(SeqCamPos); SeqLook = Car.TransformPosition(SeqLook); }
+		if (C.bOnCar && CarRoot) { const FTransform Car = CarRide * CarRoot->GetComponentTransform(); SeqCamPos = Car.TransformPosition(SeqCamPos); SeqLook = Car.TransformPosition(SeqLook); } // it rocks with the car it is fixed to
 		SeqCamRot = (SeqLook - SeqCamPos).Rotation();
 		SeqCamRot.Roll = FMath::Lerp(C.Roll0, C.Roll1, C.RollEase == 1 ? A * A : C.RollEase == 2 ? 1.f - FMath::Pow(1.f - A, 3.f) : Smooth(A));
 		const float Shake = C.Shake * Tune(TEXT("cam.shake"), 1.f);

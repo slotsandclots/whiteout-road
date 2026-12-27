@@ -520,7 +520,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				Dim(AddPointLight(Set, FVector(Lamp.X + 14, sy * Lamp.Y, Lamp.Z), Beam, 9.f, 75.f), nullptr, Beam, 9.f, L);
 			}
 			if (Tail > 0.f) { Dim(AddPointLight(Set, FVector(Back - 45, 0, Lamp.Z + 10), FLinearColor(1.f, 0.05f, 0.03f), Tail, 900.f), nullptr, FLinearColor::White, Tail, L); }
-			if (Cabin > 0.f) { Dim(AddPointLight(Set, FVector(bReal ? V[TEXT("seats")][0][0].N() + 25 : 0, 0, bReal ? V[TEXT("seats")][0][2].N() + 62 : 140), FLinearColor(1.f, 0.74f, 0.48f), Cabin, 420.f), nullptr, FLinearColor::White, Cabin, L); }
+			if (Cabin > 0.f) { Dim(AddPointLight(Set, FVector(bReal ? V[TEXT("seats")][0][0].N() + 25 : 0, 0, bReal ? V[TEXT("seats")][0][2].N() + 62 - SeatDrop(C[TEXT("v")].S()) : 140), FLinearColor(1.f, 0.74f, 0.48f), Cabin, 420.f), nullptr, FLinearColor::White, Cabin, L); }
 			Switch(Set, L);
 		}
 		if (C.Has(TEXT("keys"))) { Mover(G, C, At, FRotator(0, Yaw, 0), FVector(1.0), FVector::ZeroVector); }
@@ -633,6 +633,7 @@ void AWRDirector::BuildSet(const FWRJ& J, USceneComponent* Land, bool bReal, TMa
 				UStaticMeshComponent* S1 = AddShape(HangOn, Mesh, At, Rot, Scale, Color, Glow > 0.f);
 				if (Glow > 0.f) { S1->ComponentTags.Add(TEXT("lamp")); Dim(nullptr, S1, Color, 1.f, P); }
 				else if (P.Has(TEXT("surface"))) { ApplyArtSurface(S1, P[TEXT("surface")].S(), InNum(P, TEXT("tile"), 1.f)); }
+				SetFinish(S1, P[TEXT("finish")].S());
 				C = S1;
 				Switch(C, P);
 			}
@@ -906,7 +907,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			FString Kind;
 			for (const FWRJ& C : J[TEXT("cars")].Arr) { if (C[TEXT("id")].S() == P[TEXT("in")].S()) { Kind = C[TEXT("v")].S(); } }
 			const FWRJ& Seat = Vehicles[Kind][TEXT("seats")][P[TEXT("seat")].I()];
-			if (Base) { G->SetRelativeLocation(InVec(Seat) - FVector(0, 0, RealHips(Base))); PoseReal(Base, Who, true, false, A.Phase); }
+			if (Base) { G->SetRelativeLocation(InVec(Seat) - FVector(0, 0, RealHips(Base) + SeatDrop(Kind))); PoseReal(Base, Who, true, false, A.Phase); if (UWRSitAnim* Sit = Cast<UWRSitAnim>(Base->GetAnimInstance())) { Sit->SitLow(SeatDrop(Kind), SeatLegs(Kind)); } }
 			else { G->SetRelativeLocation(FVector(0, 40, 40)); G->SetRelativeScale3D(FVector(0.9, 0.9, 0.75)); }
 			A.Base = nullptr;
 		}

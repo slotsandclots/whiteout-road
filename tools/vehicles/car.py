@@ -20,6 +20,15 @@ def pane(op, surf, m='glass', w=.016, seal='rubber', body='body'):
     grp('trans'); panel(op.buffer(-w + .005), surf(-.005), .005, m, .001, .16, back=False); grp(body)
 
 
+class part:
+    """what is made inside becomes a mesh of its own when the vehicle is exported (MOVING says where it turns)"""
+    def __init__(self, n): self.n = n
+    def __enter__(self): self.old = set(bpy.data.objects)
+    def __exit__(self, *a):
+        for o in bpy.data.objects:
+            if o not in self.old and 'part' not in o.data.attributes: o.data.attributes.new('part', 'INT', 'FACE').data.foreach_set('value', [self.n] * len(o.data.polygons))
+
+
 def onto(*names):
     """height of what has been built so far, looked down on: snow lies on whatever is there"""
     from mathutils.bvhtree import BVHTree
@@ -126,9 +135,9 @@ def seat(x, y, hip, w=.50, back=.62, head=True, rake=11, m='vinyl', floor=None):
     if floor is not None: box((x + .02, y, (floor + top - .12) / 2), (.40, w * .8, top - .12 - floor), 'plastic', .015)
 
 
-def dashboard(x, hw, top, y, floor, wood=False, wx=None):
+def dashboard(x, hw, top, y, floor, wood=False, wx=None, deep=.34):
     """x: the edge towards the driver, y: the driver's side"""
-    prof = [(x + .34, top), (x + .12, top + .03), (x + .02, top + .01), (x - .015, top - .05), (x + .01, top - .20), (x + .09, top - .28), (x + .34, top - .30)]; k = len(prof)
+    prof = [(x + deep, top), (x + .12, top + .03), (x + .02, top + .01), (x - .015, top - .05), (x + .01, top - .20), (x + .09, top - .28), (x + deep, top - .30)]; k = len(prof)
     V = [(a, s * hw, z) for s in (-1, 1) for a, z in prof]; add(V, [(j, (j + 1) % k, k + (j + 1) % k, k + j) for j in range(k)] + [tuple(range(k)), tuple(range(k, 2 * k))], 'plastic', bevel=.012, seg=3, angle=20)
     fx = x - .012; box((x + .045, y, top + .035), (.15, .44, .08), 'plastic', .028, (0, -6, 0), 3); box((fx - .008, y, top - .035), (.02, .40, .12), 'gaugeplate', .008, (0, -6, 0))
     for d, z, r in ((.09, -.03, .046), (-.09, -.03, .046), (0, -.005, .022), (0, -.062, .022)):
@@ -167,6 +176,12 @@ def icicles(rows, seed=3):
 
 def finish(name):
     """joins every group into one mesh and saves"""
+    n = 0
+    for o in bpy.data.objects:          # letters on a side must look away from the middle (of their own track, every 10 m), or the game does not draw them
+        if o.get('letters'):
+            d = sum((p.normal * p.area for p in o.data.polygons), Vector()); y = np.mean([v.co.y for v in o.data.vertices])
+            if abs(d.y) > .7 * d.length and d.y * (y - round(y / 10) * 10) < 0: o.data.flip_normals(); n += 1
+    print(n, 'words turned to look outwards')
     dg = bpy.context.evaluated_depsgraph_get(); out = {}
     for o in list(bpy.data.objects):
         if o.modifiers: me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me

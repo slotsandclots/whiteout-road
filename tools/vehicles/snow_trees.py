@@ -37,10 +37,10 @@ def tree(name, lod=0):
     def axis(z): t = max(0, z) / h; return Vector((T['lean'] * t * t + .05 * math.sin(z * .9 + T['seed']) * min(1, t * 4), .06 * math.sin(z * .7 + 2 * T['seed']) * min(1, t * 4), z))
     def rad(z): t = max(0, z) / h; return T['r'] * ((1 - t) ** .85 + .02) * (1 + .55 * math.exp(-max(0, z) / .25))
     # trunk: the snowy strip of the bark sits on -X
-    m = (9, 6)[lod]; rows = np.concatenate([[-.5, 0, .15, .4], np.linspace(.9, h, (12, 6)[lod])]); P, U, C, N = [], [], [], []
+    m = T.get('sides', (9, 6))[lod]; rows = np.concatenate([[-.5, 0, .15, .4] if 'roots' not in T else [-.6, -.25, -.08, .06, .2, .42], np.linspace(.9, h, (12, 6)[lod])]); P, U, C, N = [], [], [], []
     for z in rows:
-        a = [math.pi + 2 * math.pi * (j / m - .14) for j in range(m + 1)]; c = axis(z); r = rad(z)
-        P.append([c + Vector((math.cos(q), math.sin(q), 0)) * r for q in a]); N.append([Vector((math.cos(q), math.sin(q), .1)) for q in a]); U.append([(.75 + .25 * j / m, z / 4) for j in range(m + 1)]); C.append([(0, .5, .55)] * (m + 1))
+        a = [math.pi + 2 * math.pi * (j / m - .14) for j in range(m + 1)]; c = axis(z); r = rad(z); toe = lambda q: 1 + T.get('roots', 0) * math.exp(-max(0, z + .1) / .28) * (max(0, math.cos(4 * q + T['seed'])) * .9 + .5 * math.sin(2 * q + T['seed']))        # roots that run into the ground
+        P.append([c + Vector((math.cos(q), math.sin(q), 0)) * r * toe(q) for q in a]); N.append([Vector((math.cos(q), math.sin(q), .1)) for q in a]); U.append([(.75 + .25 * j / m, z / 4) for j in range(m + 1)]); C.append([(0, .5, .55)] * (m + 1))
     S.grid(P, U, C, N)
     for i in range(T['n']):
         t = i / (T['n'] - 1); z0 = T['low'] + (h - T['low'] - .12) * t ** .93; off = R.uniform(0, 7)

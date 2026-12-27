@@ -60,7 +60,7 @@ def pose(tr, t):
     j = {'hips': hips}; p = add(hips, mv(body, [0, 0, 4])); chest = body
     for i in range(5):
         a = (i + 1) / 5; chest = mm(mm(body, rx(-bend * a)), rz(twist * a)); p = add(p, mv(chest, [0, 0, 9])); j['spine%d' % i] = p
-    j['neck'] = add(p, mv(chest, [0, 0, 6])); look = g('head'); head = mm(rz(look[1]), rx(-look[0])); j['head'] = add(j['neck'], mv(head, [0, 1, 14])); j['nose'] = add(j['head'], mv(head, [0, 12, 0])); j['over'] = {}
+    j['neck'] = add(p, mv(chest, [0, 0, 6])); look = g('head'); head = mm(mm(rz(look[1]), rx(-look[0])), ry(look[2] if len(look) > 2 else 0)); j['head'] = add(j['neck'], mv(head, [0, 1, 14])); j['nose'] = add(j['head'], mv(head, [0, 12, 0])); j['over'] = {}
     for s, x in (('L', 1), ('R', -1)):
         a = add(p, mv(chest, [x * 18, 0, 1])); held = g('chest' + s)[0]; own = lambda v: lerp(v, add(p, mv(chest, v)), held); m, e, o = limb(a, UPPER, LOWER, own(g('hand' + s)), own(g('elbow' + s)), g('arm' + s)[0]); j['sh' + s], j['el' + s], j['ha' + s] = a, m, e; j['over']['hand' + s] = o
         a = add(hips, mv(body, [x * 9.5, 0, -3])); m, e, o = limb(a, THIGH, CALF, g('foot' + s), g('knee' + s), g('leg' + s)[0]); j['hp' + s], j['kn' + s], j['ft' + s] = a, m, e; j['over']['foot' + s] = o
@@ -73,7 +73,7 @@ def check(name, m):
         ts = [r[0] for r in tr[k]]
         if any(b <= a for a, b in zip(ts, ts[1:])): bad.append('%s: keys out of order' % k)
         if ts[-1] > m['length'] + 1e-6: bad.append('%s: a key after the end' % k)
-        if any(len(r) != (4 if k in WIDE else 3 if k == 'head' else 2) for r in tr[k]): bad.append('%s: wrong number of values' % k)
+        if any(len(r) not in ((4,) if k in WIDE else (3, 4) if k == 'head' else (2,)) for r in tr[k]): bad.append('%s: wrong number of values' % k)
         if m.get('loop') and tr[k][0][1:] != tr[k][-1][1:]: bad.append('%s: the loop does not close' % k)
     if bad: return bad
     fr = [pose(tr, i / FPS) for i in range(n)]

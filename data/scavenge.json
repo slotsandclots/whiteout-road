@@ -7,7 +7,7 @@
     },
     "scoutBonus": 10
   },
-  "carryPerScavenger": 6,
+  "carryPerScavenger": 7,
   "late": {
     "dropFraction": 0.5,
     "morale": -1,
@@ -17,11 +17,23 @@
   },
   "text": {
     "intro": [
-      "@you We've got as long as the light lasts."
+      [
+        "@you We've got as long as the light lasts."
+      ],
+      [
+        "@you Back at the car before it's dark."
+      ],
+      []
     ],
     "hint": "# Walk: W A S D. Look: mouse. Pick up: E or click. Go back to the car and press E to leave.",
     "back": [
-      "@you Right. Load it up."
+      [
+        "@you Right. Load it up."
+      ],
+      [
+        "@you That's all of it. Let's go."
+      ],
+      []
     ],
     "backEmpty": [
       "@you Nothing. Don't ask. There was nothing."
@@ -42,57 +54,57 @@
     "highway": {
       "label": "Highway services",
       "pickups": [
-        6,
-        9
+        8,
+        11
       ],
       "loot": {
-        "fuel": 1.5,
-        "scrap": 4,
-        "water": 1,
-        "food": 1,
+        "fuel": 2.5,
+        "scrap": 2.5,
+        "water": 1.5,
+        "food": 1.5,
         "med": 1
       }
     },
     "town": {
       "label": "Main street",
       "pickups": [
-        6,
-        9
+        8,
+        11
       ],
       "loot": {
-        "food": 3,
-        "water": 2,
-        "med": 3,
+        "food": 4,
+        "water": 3,
+        "med": 2.5,
         "scrap": 1,
-        "fuel": 0
+        "fuel": 0.4
       }
     },
     "backroads": {
       "label": "Farm",
       "pickups": [
-        5,
-        8
+        7,
+        10
       ],
       "loot": {
-        "food": 2,
-        "scrap": 4,
-        "fuel": 0.7,
-        "water": 1,
+        "food": 3,
+        "scrap": 2.5,
+        "fuel": 1.3,
+        "water": 2,
         "med": 1
       }
     },
     "cabin": {
       "label": "Cabin",
       "pickups": [
-        4,
-        7
+        7,
+        10
       ],
       "loot": {
-        "food": 2,
-        "water": 1,
+        "food": 3,
+        "water": 2.5,
         "med": 2,
-        "scrap": 2,
-        "fuel": 0
+        "scrap": 1,
+        "fuel": 0.5
       }
     }
   },

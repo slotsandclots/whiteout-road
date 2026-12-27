@@ -13,6 +13,9 @@ struct FWRRunSummary
 	TArray<FString> Alive;
 	/** The events it showed, for Recent(). Empty in runs saved before this was kept. */
 	TArray<FString> Events;
+	/** People who walked to the sea, people called back from it, and the pages of 1911 found. Counted when the run is recorded, not kept in the list of runs. */
+	int32 Walked = 0, Woken = 0;
+	TArray<FString> Pages;
 	/** The day it was played, 2026-12-21. Only for the history list; no rule reads it. */
 	FString Date;
 };
@@ -24,6 +27,12 @@ struct FWRPast
 	TMap<FString, int32> Ago;
 	/** The endings that have happened. */
 	TArray<FString> Found;
+};
+
+/** What the next run may use: what is still locked, as kind:id, and the pages of 1911 found so far. */
+struct FWRKept
+{
+	TArray<FString> Locked, Pages;
 };
 
 struct FWROpeningStats
@@ -48,6 +57,12 @@ public:
 	FString PickRandom(double Roll) const;
 	/** What the next run is weighed by. False before the first run. */
 	bool Recent(FWRPast& Out) const;
+	/** What the next run may use. */
+	FWRKept Kept() const;
+	/** What the last recorded run added to the pools: ids of unlocks.json "pools". */
+	const TArray<FString>& GetNews() const { return News; }
+	const FWRJ& Pool(const FString& Id) const { return (*Rules)[TEXT("pools")].FindId(Id); }
+	const TArray<FString>& GetPages() const { return Pages; }
 	/** How many of the ways a run can end have happened, and how many there are. */
 	int32 EndingsFound() const;
 	int32 EndingsAll() const { return (*Rules)[TEXT("results")].Keys.Num(); }
@@ -88,6 +103,8 @@ private:
 	TArray<FWRRunSummary> History;
 	/** The endings that have happened, in the order they did. */
 	TArray<FString> Found;
+	/** What widens the pools and is open, what the last refresh opened, and the pages of 1911. */
+	TArray<FString> Opened, News, Pages;
 
 	const FWRJ& Rule(const FString& Id) const { return (*Rules)[TEXT("openings")].FindId(Id); }
 	bool Met(const FWRJ& R) const;

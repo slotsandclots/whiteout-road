@@ -18,9 +18,6 @@
       "@you I couldn't let you go over with the bus.",
       "@walt So you're leaving me here instead."
     ],
-    "recalls": [
-      "@walt Being cold, and somebody shouting. I've had worse first nights. I've had some I don't remember at all."
-    ],
     "needsFreed": true,
     "refuses": [],
     "ledgerLeft": "Left at the bus.",
@@ -90,7 +87,19 @@
           "@walt I signed the form. I'm just going to sit on this curb a minute. Is that tea? Is that for me?"
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"Your route's not done. There's still people on the bus.\"",
+      "tell": [
+        "@you What did you like about driving the bus?",
+        "@walt The last kid. Every day, I'd wait till the last kid was through their own front door. Then my route was done."
+      ],
+      "back": [
+        "@walt Are they all home? Did everybody get in?",
+        "@you Not yet. You've still got people on the bus.",
+        "@walt Then what am I doing out here? Move over. Let me drive."
+      ]
+    }
   },
   {
     "id": "mara",
@@ -110,14 +119,9 @@
       "@mara Then say it. Say you're leaving me here.",
       "@you I'm leaving you here."
     ],
-    "recalls": [
-      "@mara Hands. Somebody had hold of me, and their hands were warm.",
-      "@you Mine?",
-      "@mara I don't know. I'd like to think so."
-    ],
     "needsFreed": false,
     "refuses": [],
-    "ledgerLeft": "Left at the bus. With a splint on her own arm.",
+    "ledgerLeft": "Left at the bus. She was still checking on the others.",
     "secret": {
       "find": [
         "@you There's a form folded up in this glove. It's a child's name, and a dose. Nobody's signed it."
@@ -179,7 +183,19 @@
           "@mara They gave me a bed and a number. I'm all right. I just want to do this bandage again. It isn't straight."
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"There's a patient asking for you.\"",
+      "tell": [
+        "@you Do you ever get to stop being a nurse?",
+        "@mara No. If somebody says \"I need a nurse\" in a grocery store, I'm there before I know it. I could be asleep."
+      ],
+      "back": [
+        "@mara Where? Who's hurt?",
+        "@you I am. I need a nurse.",
+        "@mara Sit down. Sit down, I'm right here. How long have I been outside?"
+      ]
+    }
   },
   {
     "id": "dale",
@@ -198,11 +214,6 @@
     "refused": [
       "@dale You'll be lost by tomorrow. Then you'll wish you'd taken me.",
       "@you Maybe."
-    ],
-    "recalls": [
-      "@dale Looking for people. I looked everywhere.",
-      "@you Did you find anybody?",
-      "@dale I found you."
     ],
     "needsFreed": false,
     "refuses": [
@@ -273,7 +284,19 @@
           "@dale That's the hills, there. That's where we were. Right. Who's in charge of firewood?"
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"Somebody's lost up there. They need you to find them.\"",
+      "tell": [
+        "@you Why do you still go up there, after everything?",
+        "@dale Because people get lost. When somebody's lost, I'm the one they call. I've never once not gone."
+      ],
+      "back": [
+        "@dale Lost where? Who's lost?",
+        "@you You are. Come this way.",
+        "@dale Huh. Those are my tracks. Those are my own damn tracks."
+      ]
+    }
   },
   {
     "id": "irene",
@@ -296,12 +319,9 @@
       "@other She won't last the night out there.",
       "@us I know."
     ],
-    "recalls": [
-      "@irene Wanting to put something hot on. That's all I ever want. And then there you were, hon."
-    ],
     "needsFreed": false,
     "refuses": [],
-    "ledgerLeft": "Left at the bus. She gave you her tins.",
+    "ledgerLeft": "Left at the bus. She told you to drive carefully.",
     "secret": {
       "find": [
         "@you There's crackers in this napkin. They've been counted out. And that handkerchief's got blood on it."
@@ -323,7 +343,7 @@
       ]
     },
     "stayed": [
-      "@irene I know how many we are. I can count. That plate's for somebody who's late."
+      "@irene That plate's for somebody who's late. Leave it where it is. I'll warm it up when they come in."
     ],
     "epilogues": [
       {
@@ -362,7 +382,19 @@
           "@irene A pound of flour, and the good lard. Have you got another of those forms? I'm writing them down, in case I forget them too."
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"Something's burning. Did you leave the stove on?\"",
+      "tell": [
+        "@you What do you dream about, Irene?",
+        "@irene My stove. Forty years, and I still wake up thinking I left it on. I've gone in at three in the morning to check."
+      ],
+      "back": [
+        "@irene Oh, no. Oh, the stove. Which burner?",
+        "@you All of them. Come and look.",
+        "@irene Hon, it's the middle of the night. Why did you let me come out without my shoes?"
+      ]
+    }
   },
   {
     "id": "toby",
@@ -385,11 +417,6 @@
       "@other He's fifteen. You can't do this.",
       "@us Shut the door.",
       "@alone I'm sorry."
-    ],
-    "recalls": [
-      "@toby I was really hungry. And then I wasn't.",
-      "@you You're always hungry.",
-      "@toby Yeah. I am now, as well."
     ],
     "needsFreed": false,
     "refuses": [],
@@ -465,7 +492,19 @@
           "@toby I'm not asleep. I'm just standing with my eyes shut. Is it still our turn?"
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"Your sister's looking for you.\"",
+      "tell": [
+        "@you Who's at home, Toby?",
+        "@toby My sister. She's eight. When I'm late, she stands at the window and won't sit down until I'm back."
+      ],
+      "back": [
+        "@toby Is she still standing up?",
+        "@you She won't sit down until you're back.",
+        "@toby I'm coming. I'm coming. Why are my feet wet?"
+      ]
+    }
   },
   {
     "id": "vivian",
@@ -485,11 +524,6 @@
       "@vivian Everybody wants something. Tell me what you want.",
       "@you There's no room.",
       "@vivian Then you'd better hope I don't get to that harbor first."
-    ],
-    "recalls": [
-      "@vivian Do you want what I remember, or what I said?",
-      "@you What you remember.",
-      "@vivian Somebody asking my name. I took rather a long time about it."
     ],
     "needsFreed": false,
     "refuses": [],
@@ -564,6 +598,18 @@
           "@vivian Well. Thank you. That was very satisfactory. Goodbye."
         ]
       }
-    ]
+    ],
+    "matters": {
+      "label": "Say \"What's your real name?\"",
+      "tell": [
+        "@you Is Vivian your real name?",
+        "@vivian No. I haven't told anybody the real one in eleven years. You'd be the first person to ask and mean it."
+      ],
+      "back": [
+        "@you What's your real name?",
+        "@vivian It's Denise. It's Denise. Nobody's asked me that in years.",
+        "@you It's freezing out here, Denise. Come inside."
+      ]
+    }
   }
 ]

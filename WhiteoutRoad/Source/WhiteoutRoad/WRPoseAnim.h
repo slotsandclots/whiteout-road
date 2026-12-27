@@ -24,6 +24,10 @@ struct FWRPoseProxy : public FAnimInstanceProxy
 	float Phase = 0.f, Now = 0.f;
 	/** Asleep in the seat, 0 to 1, and where that is going: nobody drops off or wakes from one picture to the next. */
 	float Sleep = 0.f, SleepTo = 0.f;
+	/** How far below its first place the seat is (cm), so that the head stays under the roof: the arms go up by that much to the wheel. */
+	float Low = 0.f;
+	/** How far the feet come up and forward from where they hang (cm), so that the shoes stay on the floor of the car. */
+	float Legs = 0.f;
 	/** The wheel pulled over, -1 to 1; thrown about, 0 to 1. */
 	float Steer = 0.f, Flail = 0.f;
 	/** Going over: how far they hang to their right, -1 to 1; heads down behind the seat in front, 0 to 1. */
@@ -50,8 +54,9 @@ class UWRSitAnim : public UAnimInstance
 {
 	GENERATED_BODY()
 public:
-	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; P.Act = FWRSeatAct(); }
+	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; P.Low = P.Legs = 0.f; P.Act = FWRSeatAct(); }
 	void Rest(bool bAsleep, bool bAtOnce) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.SleepTo = bAsleep ? 1.f : 0.f; if (bAtOnce) { P.Sleep = P.SleepTo; } }
+	void SitLow(float Cm, float LegsCm) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Low = Cm; P.Legs = LegsCm; }
 	void Hang(float Lean, float Duck) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Lean = Lean; P.Duck = Duck; }
 	void LookAt(float Yaw, float Nod) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.LookYaw = Yaw; P.Nod = Nod; }
 	void Live(const FWRSeatAct& Seat) { GetProxyOnGameThread<FWRPoseProxy>().Act = Seat; }
@@ -147,6 +152,8 @@ struct FWRMoveState
 	/** Hold is a movement they come from, not one that repeats. */
 	bool bHoldOnce = false;
 	float WalkTime = 0.f, WalkWeight = 0.f, IdleTime = 0.f;
+	/** Above 0: WalkTime counts strides instead of seconds, at a whole number the left foot comes down, and the walk has this many of them. */
+	int32 Strides = 0;
 	/** How badly they sway while walking and standing, 0 to 1. */
 	float Unsteady = 0.f;
 	float Clock = 0.f;
@@ -154,6 +161,26 @@ struct FWRMoveState
 	float Look = 0.f;
 	/** Left and right foot while the body turns over them: how far each still points another way, and how high it is lifted. */
 	float FootTurn[2] = { 0.f, 0.f }, FootLift[2] = { 0.f, 0.f };
+	/** In a car with low seats: how far the feet come up and forward from where the movement has them, cm. */
+	float LegsUp = 0.f;
+	/**
+	 * Where the feet stand on the ground, 0: wherever the movement has them, 1: there and nowhere else. Left and right: the place under the ankle in the space
+	 * of the body (Z: how high it is lifted), which way it points and how far the heel is up (degrees; below 0 the toes).
+	 */
+	float Feet = 0.f;
+	/** 1: hands keep out of the skirt of a winter coat, 0: they go where the movement puts them */
+	float ArmsOut = 0.f;
+	FVector Foot[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	float FootYaw[2] = { 0.f, 0.f }, FootHeel[2] = { 0.f, 0.f };
+	/** A turn goes through the body from the top down (degrees to the right): the head and the chest are ahead of it, the hips stay with the feet. */
+	float TurnHead = 0.f, TurnChest = 0.f, TurnHips = 0.f;
+	/** The weight over the foot that stands, forward as they get going, and into a bend (degrees to the right). */
+	FVector Sway = FVector::ZeroVector;
+	float LeanOn = 0.f, LeanIn = 0.f;
+	/** 0 to 1: bent forward with the head down, by snow, by weariness or by pain; and shoulders drawn up and arms close to the body, by the cold. */
+	float Droop = 0.f, Cold = 0.f;
+	/** 1: on their own feet, 0: sitting, kneeling or lying, or on the way between. */
+	float Stands = 1.f;
 	/** Over everything else: turned to look at something (degrees to the right), and flinching, 0 to 1. */
 	float LookYaw = 0.f, Startle = 0.f;
 	/** The head going down on a word, degrees. */
@@ -169,7 +196,12 @@ struct FWRMoveProxy : public FAnimInstanceProxy
 	FWRMoveProxy(UAnimInstance* In) : FAnimInstanceProxy(In) {}
 	virtual bool Evaluate(FPoseContext& Output) override;
 	void PoseMove(FPoseContext& Output, const FWRMove& M, float T, bool bM) const;
+	void PoseWorn(FPoseContext& Output) const;
+	void PoseFeet(FPoseContext& Output) const;
+	void ClearArms(FPoseContext& Output, float W) const;
 	FWRMoveState State;
+	/** The part of the walk that has gone when a left foot comes down. Below 0: not measured yet. */
+	float LeftDown = -1.f;
 	const UAnimSequence* Walk = nullptr;
 	const UAnimSequence* Idle = nullptr;
 };

@@ -31,6 +31,7 @@ not have: the openings `checkpoint` and `iceroad`, and `night_car`.
 | `on` | use the realistic look |
 | `nofield` | there is no snowfield under this place: what is built is its ground (the last bridge, over water) |
 | `moon`, `exposure` | strength of the moon; camera exposure |
+| `day` | how much of the daylight gets here in the morning, on the road and at a stop, 0 to 1. Left out: 1, and 0.6 for a place with `dry` rooms. Everything else in the list is the light of the night (`docs/rendering.md`, Day and night) |
 | `haze`, `moonfrom`, `moontint` | colour of the air; `[pitch, yaw]` and colour of the moon, or of the first daylight at the harbour |
 | `fill` | `[pitch, yaw, strength]` of the cold light that touches only people and vehicles, without shadows |
 | `car` | the party's own car: `at`, `yaw`, strength of its `lamps` and `cabin` light (0 is off), `shadows` from its headlights. A vehicle longer than a van moves back by itself so that its front stays where the van's is |

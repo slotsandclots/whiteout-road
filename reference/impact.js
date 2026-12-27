@@ -32,12 +32,13 @@ function decide(g, style, r) {
     if (style === 'random') return any(open).id;
     const chore = open.find(c => /^treat_|^repair$/.test(c.id)) || open.find(c => c.id === 'board' || (c.id === 'take' && g.S.phase === 'opening')); if (chore) return chore.id;
     // the hours: everybody but the random player keeps enough of them for the road and the nights
-    const C = g.D.config.clock; const spare = C.on ? g.S.hours - g.needHours() : 99; const has = id => open.some(c => c.id === id); const drop = id => { const i = open.findIndex(c => c.id === id); if (i >= 0) open.splice(i, 1); };
+    const C = g.D.config.clock; const spare = g.clockOn() ? g.S.hours - g.needHours() : 99; const has = id => open.some(c => c.id === id); const drop = id => { const i = open.findIndex(c => c.id === id); if (i >= 0) open.splice(i, 1); };
     if (has('push') && s.title === 'The last leg') return 'push';
     if (has('pull_over')) return spare >= C.look + C.inside - C.alarm * (g.S.day < 3 ? 1 : 0) ? 'pull_over' : 'drive_on';
     if (has('side_0') && spare < C.side + (C.look + C.inside) * (g.D.config.days - g.S.day)) return 'camp';
     if (has('alarm')) { if (spare < 0) return 'alarm'; drop('alarm'); if (open.length === 1) return open[0].id; }
-    if (style !== 'learned') { // somebody in the car may not be who they were: count what each of them has let slip
+    if (g.H.on && style !== 'learned') { const x = holding(g, style, open, r); if (x) return x; if (style === 'unaware') style = 'thoughtful'; if (style === 'thoughtful') { const id = reads(g, open, r); if (id) return id; } }
+    else if (style !== 'learned') { // somebody in the car may not be who they were: count what each of them has let slip
       const seen = g.watched = g.watched || {}; const O = g.D.config.over; const slips = id => g.P(id).flags.signs || 0;
       if (/^Night \d+: camp$/.test(s.title) && seen.day !== g.S.day) { // what a quiet evening or a slip says about each of them
         seen.day = g.S.day; seen.odds = seen.odds || {}; seen.slips = seen.slips || {};
@@ -60,7 +61,8 @@ function decide(g, style, r) {
         const calm = open.filter(c => !BAD.includes(c.id) && !RISKY.includes(c.id)); if (calm.length) return any(calm).id;
       }
     }
-    if (style === 'learned') { if (s.title.endsWith(': aside')) open.pop(); // no way back: it would go round for ever
+    if (style === 'learned') { if (s.title.endsWith(': aside') || ['The sled', 'A warm hand', 'The harbor chart'].includes(s.title)) open.pop(); // no way back: it would go round for ever
+      drop('rider'); if (open.length === 1) return open[0].id; // changing the rider is free: it would go round for ever
       const table = learned[g.D.opening.id]; const key = c => s.title + '/' + c.id + '/' + Math.min(2, g.S.carCond); const score = c => { const t = table[key(c)]; return t ? t[0] / t[1] : 1; };
       const x = learning && r() < 0.2 ? any(open) : open.reduce((a, b) => (score(b) > score(a) ? b : a)); if (learning) learning.push(key(x)); return x.id;
     }
@@ -78,6 +80,12 @@ function decide(g, style, r) {
   }
   if (s.type === 'pick') { const o = mix(s.options); const n = style === 'random' ? Math.floor(r() * (Math.min(s.max, o.length) + 1)) : Math.min(o.length, s.title.includes('watch') ? 1 : 2); return o.slice(0, n).map(x => x.id); }
   if (s.type === 'scavenge') { const idx = mix(s.pickups.map((p, i) => i)); return { picked: idx.slice(0, Math.min(s.carryLimit, Math.round(idx.length * (0.5 + r() * 0.4)))), late: r() < 0.1 }; }
+  if (s.type === 'watch') { // how well the watch goes: tools/watch/sim measures it for the played part. WATCH=sit: nobody plays it
+    if (process.env.WATCH === 'sit') return { skip: true };
+    const w = s.watch; const [good, late, stray, fire] = style === 'random' ? [0.35, 0.2, 0.35, 0.4] : [0.65, 0.17, 0.7, 0.8];
+    const x = r(); const found = !w.up ? '' : w.stray ? (x < stray ? 'back' : '') : x < good ? 'back' : x < good + late ? 'late' : 'lost';
+    return { fire: r() < fire ? 80 : r() < 0.6 ? 50 : 20, found, sat: style === 'cold' || style === 'random' ? '' : w.low[0] || '', froze: found === 'lost' && r() < 0.3 };
+  }
   const ids = s.people.map(p => p.id); const lv = {}; const over = () => { const c = g.rationCost(lv); return c.food > g.S.res.food || c.water > g.S.res.water; };
   if (style === 'random') { ids.forEach(id => lv[id] = any(['full', 'half', 'none'])); if (over()) ids.forEach(id => lv[id] = 'none'); return lv; }
   ids.forEach(id => lv[id] = 'full');
@@ -85,6 +93,38 @@ function decide(g, style, r) {
   const order = style === 'kind' && g.P('player').hunger < 3 ? ids : ids.slice().reverse();
   for (let k = 0; over() && k < 100; k++) lv[order[k % order.length]] = k < order.length ? 'half' : 'none';
   return lv;
+}
+// what somebody who thinks about it picks once nobody has slipped: a trusted friend at the bridge, nothing cruel, nothing reckless
+function reads(g, open, r) {
+  const bridge = g.S.node === g.D.map.goal; const list = bridge ? ['together', 'offer', 'thank', 'order', 'own', 'jam', ...(g.S.carCond >= 2 ? ['jump'] : [])] : SKILLED;
+  const best = list.map(id => open.find(c => c.id === id)).find(Boolean); if (best) return best.id;
+  const calm = open.filter(c => !BAD.includes(c.id) && !RISKY.includes(c.id)); return calm.length ? calm[Math.floor(r() * calm.length)].id : null;
+}
+// hold: how each manner looks after people. "thoughtful" acts on what it hears (two of the signs are always about somebody at 2 or less);
+// "unaware" never does; "cold" leaves people nothing; everybody else asks a companion about home now and then, and guesses at night
+function holding(g, style, open, r) {
+  const s = g.screen; const S = g.S; const has = id => open.some(c => c.id === id); const any = a => a[Math.floor(r() * a.length)]; const T = style === 'thoughtful'; const low = g.comps().filter(id => g.P(id).hold <= 2).sort((a, b) => g.P(a).hold - g.P(b).hold);
+  const cold = style === 'cold';
+  if (s.title === 'What you leave them') { if (has('who_' + g.left[0])) return any(open).id; if (!cold && has('food') && S.res.food >= 5) return 'food'; if (!cold && has('blankets') && style !== 'careful') return 'blankets'; if (!cold && has('monitor')) return 'monitor'; return 'done'; }
+  if (s.title === 'What you tell them') return cold ? 'silent' : style === 'kind' ? 'lie' : 'truth';
+  if (s.title === 'One too many') return any(open).id;
+  if (S.walk) { const known = open.find(c => c.hint && c.id.startsWith('say_')); if (cold) return 'let'; if (known) return known.id; if (has('bell')) return 'bell'; const right = 'say_' + S.walk.id; if (T && has(right) && r() < 0.6) return right; return any(open.filter(c => c.id !== 'let')).id; }
+  if (has('gate_all') && T && low.length && g.P(low[0]).hold <= 0 && has('talk_' + low[0])) return 'talk_' + low[0]; // one last try
+  if (has('gate_call') && style === 'kind' && r() < 0.5) return 'gate_call'; // lets the ferry go
+  if (has('gate_all')) return T && low.length && g.P(low[0]).hold <= 0 ? 'gate_' + low[0] : has('gate_ask') ? 'gate_ask' : 'gate_all';
+  const no = open.find(c => c.id === 'name_no' || c.id === 'pen_no'); if (no) return no.id;
+  if (s.title.endsWith(': aside')) { const ids = g.comps().filter(id => has('aside_' + id)); const w = low.find(id => ids.includes(id) && (!g.P(id).flags.knows || S.items.coat && !S.wear || S.items.book)) || ids.find(id => !g.P(id).flags.knows); return w ? 'aside_' + w : has('back') ? 'back' : any(open).id; }
+  if (s.title === 'A word') return has('home') ? 'home' : has('coat') ? 'coat' : has('book') ? 'book' : 'nothing';
+  if (s.title === 'A warm hand') return any(open.filter(c => c.id !== 'back')).id;
+  if (s.title === 'The sled') return any(open.filter(c => c.id !== 'back')).id;
+  if (has('aside')) { if (style !== 'unaware' && !cold && S.asideDay !== S.day && (T || r() < 0.4) && g.comps().some(id => !g.P(id).flags.knows)) return 'aside'; open.splice(open.findIndex(c => c.id === 'aside'), 1); }
+  if (has('candle')) { if (T && low.length && g.P(low[0]).hold <= 1) return 'candle'; open.splice(open.findIndex(c => c.id === 'candle'), 1); }
+  if (has('check')) open.splice(open.findIndex(c => c.id === 'check'), 1);
+  if (has('tape')) { if (T && g.stormy()) return 'tape'; open.splice(open.findIndex(c => c.id === 'tape'), 1); }
+  for (const id of ['rider', 'monitor_off']) if (has(id)) open.splice(open.findIndex(c => c.id === id), 1);
+  const back = open.find(c => c.id.startsWith('fetch_')); if (back) { if (!cold && style !== 'unaware' && S.res.fuel >= 8 && S.hours - g.needHours() >= 8) return back.id; for (let i = open.length - 1; i >= 0; i--) if (open[i].id.startsWith('fetch_')) open.splice(i, 1); }
+  if (open.length === 1) return open[0].id;
+  return null;
 }
 const learned = {}; let learning = null;
 function learn(op, n) {
@@ -104,14 +144,15 @@ function play(opening, seed, style, r, script, spy) {
   g.log = log; return g;
 }
 const crewOf = g => g.D.companions.map(c => c.id);
-const home = g => ['arrived', 'what_you_ate', 'save_a_seat', 'everybody_answers'].includes(g.screen.result); // you got there with nothing extra in the car, and nobody real was put out for good
-const carHome = g => home(g) || g.screen.result === 'you_stayed'; // the people in the car got there
-function cause(line) { if (/^Put out|^Left on the dock/.test(line)) return 'you sent them away'; if (/Starved/.test(line)) return 'hunger'; if (/^Died of/.test(line)) return 'untreated wound or fever'; if (/Walked off/.test(line)) return 'deserted'; return 'an event'; }
+const PLACES = data.places.places.flatMap(p => p.ends.map(e => e.id)).filter(id => !['what_you_ate', 'train_pin', 'forest_chair'].includes(id)); // inland: you are alive at the end of it
+const home = g => ['arrived', 'what_you_ate', 'save_a_seat', 'everybody_answers', ...PLACES].includes(g.screen.result); // you got there with nothing extra in the car, and nobody real was put out for good
+const carHome = g => home(g) || ['you_stayed', 'train_pin', 'forest_chair'].includes(g.screen.result); // the people in the car got there
+function cause(line) { if (/^Put out|^Left on the dock/.test(line)) return 'you sent them away'; if (/Starved/.test(line)) return 'hunger'; if (/^Died of/.test(line)) return 'untreated wound or fever'; if (/walked to the sea/.test(line)) return 'the call'; if (/Walked off/.test(line)) return 'deserted'; return 'an event'; }
 
 if (!forks) for (const op of openings) {
   console.log(`\n== ${op}, ${runs} runs of each style`);
-  learn(op, 6000);
-  for (const style of ['careful', 'sensible', 'thoughtful', 'unaware', 'skilled', 'learned', 'kind', 'cold', 'random']) {
+  if (!process.env.QUICK) learn(op, 6000);
+  for (const style of ['careful', 'sensible', 'thoughtful', 'unaware', 'skilled', 'learned', 'kind', 'cold', 'random'].filter(x => !process.env.QUICK || x !== 'learned')) {
     const res = {}; const how = {}; let took = 0, back = 0, lossless = 0, all = 0, arrived = 0; const endings = {};
     for (let i = 1; i <= runs; i++) {
       let aboard = null; const seed = (i * 7919) >>> 0;

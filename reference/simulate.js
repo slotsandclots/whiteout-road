@@ -6,7 +6,7 @@ const { Game, loadData } = require('./engine.js');
 const data = loadData(path.join(__dirname, '..', 'data'));
 const runs = +process.argv[2] || 2000; const policy = process.argv[3] || 'random'; const openingId = process.argv[4] || 'wreck';
 const results = {}; let alive = 0, ledg = 0; const problems = new Set(); const seenEvents = {}; const epi = {}; let steps = 0; const scav = { sites: 0, found: 0, carried: 0 };
-const check = (t, where) => { if (typeof t !== 'string' || /\{[a-zA-Z]+\}|undefined|NaN|\bnull\b/.test(t) || /\byou (is|was|comes|goes)\b/i.test(t)) problems.add(where + ': ' + t); };
+const check = (t, where) => { if (typeof t !== 'string' || /\{[a-zA-Z]+\}|undefined|NaN|\bnull\b/.test(t) || /(?<!of )\byou (is|was|comes|goes)\b/i.test(t)) problems.add(where + ': ' + t); };
 for (let i = 1; i <= runs; i++) {
   const g = new Game(data, i * 7919, openingId); let r = g.rand; let guard = 0;
   const rnd = n => Math.floor(Math.random() * n);
@@ -38,6 +38,8 @@ for (let i = 1; i <= runs; i++) {
       const n = Math.min(s.carryLimit, Math.round(idx.length * (0.5 + Math.random() * 0.4)));
       scav.sites++; scav.found += idx.length; scav.carried += n;
       g.act({ picked: idx.slice(0, n), late: Math.random() < 0.1 });
+    } else if (s.type === 'watch') {
+      g.act(rnd(5) ? { fire: rnd(101), found: ['back', 'late', 'lost', ''][rnd(4)], sat: s.watch.low[0] || '', froze: !rnd(8) } : { skip: true });
     } else if (s.type === 'ration') {
       const lv = {}; const ids = s.people.map(p => p.id);
       if (policy === 'sensible') {

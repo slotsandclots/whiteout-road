@@ -51,45 +51,53 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 	if (bSit)
 	{
 		// the character faces +Y: a positive turn about X brings a hanging leg forward
-		const float Breath = FMath::Sin((Now + Phase) * 1.5f), Look = FMath::Sin((Now + Phase * 3.f) * 0.37f);
+		const float Breath = FMath::Sin((Now + Phase) * 1.5f), Shiver = FMath::Sin((Now + Phase * 1.7f) * 9.5f) * (0.5f + 0.5f * FMath::Sin((Now + Phase) * 0.7f)), Look = FMath::Sin((Now + Phase * 3.f) * 0.45f);
+		// natural per-person seated arm variation: hands rest down near lap/thighs instead of hovering stiffly in mid-air
+		const float Tuck = FMath::Sin(Phase * 3.1f) * 0.5f + 0.5f;
+		const float SideBias = FMath::Sin(Phase * 5.7f) * 4.5f;
+		const float Bent = Legs / 15.f; // a low seat: knees up, feet out in front
 		for (const TCHAR* Side : { TEXT("_l"), TEXT("_r") })
 		{
 			const float S = Side[1] == TEXT('l') ? 1.f : -1.f;
 			const auto Bone = [Side](const TCHAR* Name) { return FName(*(FString(Name) + Side)); };
-			Turn(Output, Bone(TEXT("thigh")), X, 82.f);
-			Turn(Output, Bone(TEXT("calf")), X, -80.f);
-			Turn(Output, Bone(TEXT("upperarm")), Y, S * (ArmDrop + 6.f) * (1.f - 0.9f * Flail));
-			Turn(Output, Bone(TEXT("upperarm")), X, (bDrive ? 38.f + S * Steer * 26.f : 14.f) + Flail * (30.f + S * 22.f));
-			Turn(Output, Bone(TEXT("lowerarm")), X, bDrive ? 42.f : 58.f);
-			Turn(Output, Bone(TEXT("lowerarm")), Z, S * (bDrive ? 6.f : 24.f));
+			Turn(Output, Bone(TEXT("thigh")), X, 82.f + 9.f * Bent);
+			Turn(Output, Bone(TEXT("calf")), X, -80.f + 29.f * Bent);
+			if (Bent > 0.f) { Turn(Output, Bone(TEXT("foot")), X, -33.f * Bent); } // flat on the floor again
+			const float Drop = bDrive ? (ArmDrop + 4.f) : (ArmDrop + 11.f + Tuck * 4.f);
+			Turn(Output, Bone(TEXT("upperarm")), Y, S * Drop * (1.f - 0.85f * Flail) + S * Breath * 0.9f);
+			Turn(Output, Bone(TEXT("upperarm")), X, (bDrive ? 42.f + 1.1f * Low + S * Steer * 34.f : (4.f + Tuck * 7.f + S * SideBias * 0.5f)) + Flail * (44.f + S * 18.f));
+			Turn(Output, Bone(TEXT("lowerarm")), X, (bDrive ? 46.f + FMath::Abs(Steer) * 12.f : (10.f + Tuck * 8.f)) + Flail * 38.f);
+			Turn(Output, Bone(TEXT("lowerarm")), Z, S * (bDrive ? 8.f : (8.f + Tuck * 8.f)) + S * Flail * 22.f);
 		}
-		Turn(Output, TEXT("spine_01"), X, 5.f);
+		Turn(Output, TEXT("spine_01"), X, bDrive ? (4.f - FMath::Abs(Steer) * 8.f) : (4.f + Tuck * 2.f));
+		Turn(Output, TEXT("spine_01"), Y, bDrive ? (Steer * 12.f) : (SideBias * 0.5f));
 		// asleep: slower and deeper, the chin on the chest and over to one side, each to their own
 		const float A = FMath::SmoothStep(0.f, 1.f, Sleep), Deep = FMath::Sin((Now + Phase) * 0.95f), Side = FMath::Sin(Phase * 12.9f) > 0.f ? 1.f : -1.f, Far = 0.75f + 0.25f * FMath::Sin(Phase * 7.3f);
-		Turn(Output, TEXT("spine_04"), X, FMath::Lerp(-7.f + Breath * 0.7f, -10.f + Deep * 1.3f, A));
-		Turn(Output, TEXT("spine_04"), Y, A * Side * 6.f * Far + Steer * 10.f + Flail * 16.f);
-		Turn(Output, TEXT("neck_01"), X, FMath::Lerp(-5.f - Breath * 0.4f, -20.f - Deep * 0.8f, A));
-		Turn(Output, TEXT("neck_01"), Y, A * Side * 13.f * Far + Flail * 22.f);
-		Turn(Output, TEXT("head"), X, A * -13.f * Far);
+		Turn(Output, TEXT("spine_04"), X, FMath::Lerp(-6.f + Breath * 1.4f + (bDrive ? -FMath::Abs(Steer) * 9.f : 0.f) + Flail * -24.f, -10.f + Deep * 1.3f, A));
+		Turn(Output, TEXT("spine_04"), Y, A * Side * 6.f * Far + Steer * 20.f + Flail * 26.f + Shiver * 0.6f);
+		Turn(Output, TEXT("neck_01"), X, FMath::Lerp(-4.f - Breath * 0.6f + (bDrive ? -FMath::Abs(Steer) * 5.f : 0.f) + Flail * -18.f, -20.f - Deep * 0.8f, A));
+		Turn(Output, TEXT("neck_01"), Y, A * Side * 13.f * Far + Steer * 8.f + Flail * 28.f);
+		Turn(Output, TEXT("head"), X, A * -13.f * Far + Breath * 0.8f + Flail * -14.f);
 		const float Up = FMath::Max(0.f, 1.f - Flail) * (1.f - A);
-		Turn(Output, TEXT("head"), Z, Look * 9.f * Up * (Act.bOn ? 0.f : FMath::Abs(LookYaw) > 1.f ? 0.2f : 1.f));
+		Turn(Output, TEXT("head"), Z, Look * 11.f * Up * (Act.bOn ? 0.f : FMath::Abs(LookYaw) > 1.f ? 0.25f : 1.f));
 		if (FMath::Abs(LookYaw) > 0.5f)
 		{
 			const float To = FMath::Clamp(LookYaw, -110.f, 110.f) * Up;
-			Turn(Output, TEXT("spine_04"), Z, To * 0.25f); Turn(Output, TEXT("neck_01"), Z, To * 0.3f); Turn(Output, TEXT("head"), Z, To * 0.4f);
+			Turn(Output, TEXT("spine_04"), Z, To * 0.28f); Turn(Output, TEXT("neck_01"), Z, To * 0.32f); Turn(Output, TEXT("head"), Z, To * 0.42f);
 		}
 		if (Nod > 0.05f) { Turn(Output, TEXT("head"), X, -Nod); }
 		if (FMath::Abs(Lean) > 0.01f)
 		{
 			// the hips stay on the seat, everything above goes over; the head is the last to follow and goes the furthest
-			Turn(Output, TEXT("spine_01"), Y, Lean * -12.f); Turn(Output, TEXT("spine_03"), Y, Lean * -14.f); Turn(Output, TEXT("neck_01"), Y, Lean * -10.f); Turn(Output, TEXT("head"), Y, Lean * 9.f);
+			Turn(Output, TEXT("spine_01"), Y, Lean * -16.f); Turn(Output, TEXT("spine_03"), Y, Lean * -18.f); Turn(Output, TEXT("neck_01"), Y, Lean * -12.f); Turn(Output, TEXT("head"), Y, Lean * 10.f);
 			if (!bWheel)
 			{
-				// one hand for the seat in front, the other flung out
+				// one hand braces forward/across chest, the other reaches for the rail/seatback
 				const float G = FMath::Abs(Lean) * Up, Alt = FMath::Sin(Phase * 7.f) > 0.f ? 1.f : -1.f;
-				Turn(Output, Alt > 0.f ? TEXT("upperarm_l") : TEXT("upperarm_r"), X, 46.f * G);
-				Turn(Output, Alt > 0.f ? TEXT("upperarm_r") : TEXT("upperarm_l"), X, 22.f * G);
-				Turn(Output, Alt > 0.f ? TEXT("upperarm_r") : TEXT("upperarm_l"), Y, Alt * -34.f * G);
+				Turn(Output, Alt > 0.f ? TEXT("upperarm_l") : TEXT("upperarm_r"), X, 54.f * G);
+				Turn(Output, Alt > 0.f ? TEXT("lowerarm_l") : TEXT("lowerarm_r"), X, 36.f * G);
+				Turn(Output, Alt > 0.f ? TEXT("upperarm_r") : TEXT("upperarm_l"), X, 30.f * G);
+				Turn(Output, Alt > 0.f ? TEXT("upperarm_r") : TEXT("upperarm_l"), Y, Alt * -32.f * G);
 			}
 		}
 		if (Duck > 0.01f)
@@ -232,17 +240,35 @@ bool FWRFaceProxy::Evaluate(FPoseContext& Output)
 	{
 		for (const TCHAR* E : Ends) { const FName C(*(FString(TEXT("CTRL_expressions_")) + Name + E)); Output.Curve.Set(C, FMath::Clamp(bReplace ? V : Output.Curve.Get(C) + V, 0.f, 1.f)); }
 	};
-	const float Say = 0.5f * (1.f + Feel); // speech must stay readable
+	const float Say = FMath::Max(0.80f, 0.5f * (1.f + Feel)); // speech must stay clearly readable even through beards and mustaches
+	// keep unwanted cheerful smiles damped in tense winter scenes unless a glad clip explicitly holds it
+	if (!bHeld)
+	{
+		for (const TCHAR* E : { TEXT("L"), TEXT("R") })
+		{
+			const FName Smile(*(FString(TEXT("CTRL_expressions_mouthCornerPull")) + E));
+			Output.Curve.Set(Smile, Output.Curve.Get(Smile) * 0.2f);
+		}
+	}
 	if (Mouth.Loud > 0.001f || Mouth.Open > 0.001f)
 	{
-		Both(TEXT("jawOpen"), { TEXT("") }, Say * 0.5f * Mouth.Open * (1.f - 0.85f * Mouth.Shut), false);
-		Both(TEXT("mouthLowerLipDepress"), { TEXT("L"), TEXT("R") }, Say * 0.42f * Mouth.Open * (1.f - Mouth.Shut) * (1.f - 0.6f * Mouth.Round), false);
-		Both(TEXT("mouthUpperLipRaise"), { TEXT("L"), TEXT("R") }, Say * 0.2f * Mouth.Open * (1.f - Mouth.Shut), false);
-		Both(TEXT("mouthFunnel"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, Say * 0.55f * Mouth.Round, false);
-		Both(TEXT("mouthLipsPurse"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, Say * 0.3f * Mouth.Round, false);
-		Both(TEXT("mouthStretch"), { TEXT("L"), TEXT("R") }, Say * 0.35f * Mouth.Wide, false);
-		Both(TEXT("mouthLipsTogether"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.9f * Mouth.Shut, false);
-		Both(TEXT("browRaiseIn"), { TEXT("L"), TEXT("R") }, Say * 0.16f * Mouth.Loud, false);
+		Both(TEXT("jawOpen"), { TEXT("") }, Say * 0.68f * Mouth.Open * (1.f - 0.85f * Mouth.Shut), false);
+		Both(TEXT("mouthLowerLipDepress"), { TEXT("L"), TEXT("R") }, Say * 0.52f * Mouth.Open * (1.f - Mouth.Shut) * (1.f - 0.55f * Mouth.Round), false);
+		Both(TEXT("mouthUpperLipRaise"), { TEXT("L"), TEXT("R") }, Say * 0.32f * Mouth.Open * (1.f - Mouth.Shut), false);
+		Both(TEXT("mouthFunnel"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, Say * 0.62f * Mouth.Round, false);
+		Both(TEXT("mouthLipsPurse"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, Say * 0.35f * Mouth.Round, false);
+		Both(TEXT("mouthStretch"), { TEXT("L"), TEXT("R") }, Say * 0.45f * Mouth.Wide, false);
+		Both(TEXT("mouthLipsTogether"), { TEXT("UL"), TEXT("UR"), TEXT("DL"), TEXT("DR") }, 0.92f * Mouth.Shut, false);
+		Both(TEXT("browRaiseIn"), { TEXT("L"), TEXT("R") }, Say * 0.28f * Mouth.Loud, false);
+		// shouted / panicked lines drive real facial strain (furrowed brows, wide eyes, tense cheeks)
+		const float Strain = FMath::SmoothStep(0.42f, 0.92f, Mouth.Loud);
+		if (Strain > 0.01f)
+		{
+			Both(TEXT("browDown"), { TEXT("L"), TEXT("R") }, 0.48f * Strain, false);
+			Both(TEXT("eyeWide"), { TEXT("L"), TEXT("R") }, 0.36f * Strain, false);
+			Both(TEXT("noseSneer"), { TEXT("L"), TEXT("R") }, 0.26f * Strain, false);
+			Both(TEXT("cheekSquint"), { TEXT("L"), TEXT("R") }, 0.30f * Strain, false);
+		}
 	}
 	if (bLive || FMath::Abs(EyeYaw) > 0.5f || FMath::Abs(EyePitch) > 0.5f)
 	{
@@ -500,7 +526,7 @@ void UWRMoveAnim::Setup(UAnimSequence* InWalk, UAnimSequence* InIdle)
 {
 	Walk = InWalk; Idle = InIdle;
 	FWRMoveProxy& P = GetProxyOnGameThread<FWRMoveProxy>();
-	P.Walk = InWalk; P.Idle = InIdle;
+	P.Walk = InWalk; P.Idle = InIdle; P.LeftDown = -1.f;
 }
 
 void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, bool bM) const
@@ -543,7 +569,8 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 	const FVector Look = M.At(FWRMove::Head, T);
 	// whoever looks at somebody stops looking round
 	const float Around = Sign * Look.Y * (1.f - FMath::Min(1.f, FMath::Abs(State.Look) / 45.f)) + State.Look;
-	const FQuat HeadRot = RotZ(Around) * RotX(-(Look.X + Breath * 0.8f + Shiver * 2.f));
+	// the third number lays the head over to the side, for somebody who lies on theirs
+	const FQuat HeadRot = RotZ(Around) * RotX(-(Look.X + Breath * 0.8f + Shiver * 2.f)) * RotY(Sign * Look.Z);
 	static const FName Neck[] = { TEXT("neck_01"), TEXT("neck_02"), TEXT("head") };
 	static const float NeckShare[] = { 0.35f, 0.65f, 1.f };
 	for (int32 i = 0; i < 3; ++i)
@@ -611,7 +638,7 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 				const FVector D0 = LR.GetLocation() - UR.GetLocation(), E0 = HR.GetLocation() - LR.GetLocation(), H0(-1, 0, 0);
 				const FVector A = SpaceOf(Pose, U).GetLocation();
 				const FQuat Under = RotZ(State.FootTurn[s]);
-				SolveLimb(A, D0.Size(), E0.Size(), Under.RotateVector(Point(FWRMove::FootL, FWRMove::FootR, bLeft) * K) + FVector(0, 0, State.FootLift[s]), Under.RotateVector(Point(FWRMove::KneeL, FWRMove::KneeR, bLeft) * K), Num(FWRMove::LegL, FWRMove::LegR, bLeft), Mid, Tip, Hinge);
+				SolveLimb(A, D0.Size(), E0.Size(), Under.RotateVector(Point(FWRMove::FootL, FWRMove::FootR, bLeft) * K) + FVector(0, 0.9f * State.LegsUp, State.FootLift[s] + State.LegsUp), Under.RotateVector(Point(FWRMove::KneeL, FWRMove::KneeR, bLeft) * K) + FVector(0, 0.5f * State.LegsUp, 0.5f * State.LegsUp), Num(FWRMove::LegL, FWRMove::LegR, bLeft), Mid, Tip, Hinge);
 				Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
 				Aim(Pose, L, PairTurn(E0, H0, Tip - Mid, Hinge) * LR.GetRotation());
 				const float Sole = Num(FWRMove::SoleL, FWRMove::SoleR, bLeft), Out = (bLeft ? 6.f : -6.f) - Sign * Num(FWRMove::ToeL, FWRMove::ToeR, bLeft) - State.FootTurn[s];
@@ -620,6 +647,144 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 				if (Toe.GetInt() != INDEX_NONE) { Aim(Pose, Toe, RotZ(-Out) * RotX(-(Sole < 0.f ? Sole : Sole < 60.f ? 0.f : (Sole < 120.f ? (Sole - 60.f) * 2.f : Sole))) * RefOf(Pose, Toe).GetRotation()); }
 			}
 		}
+	}
+	Pose.NormalizeRotations();
+}
+
+/** What weighs on them, before the feet are put down. Hands that are at something stay there: then only the neck shows it. */
+void FWRMoveProxy::PoseWorn(FPoseContext& Output) const
+{
+	const float Free = (1.f - FMath::Clamp(State.MoveWeight, 0.f, 1.f)) * (1.f - FMath::Clamp(State.HoldWeight, 0.f, 1.f));
+	const FVector X = FVector::XAxisVector;
+	if (State.Droop > 0.01f)
+	{
+		Turn(Output, TEXT("spine_01"), X, -6.f * State.Droop * Free);
+		Turn(Output, TEXT("spine_03"), X, -7.f * State.Droop * Free);
+		Turn(Output, TEXT("neck_01"), X, -5.f * State.Droop);
+		Turn(Output, TEXT("head"), X, 1.5f * State.Droop * Free); // but they look where they go
+	}
+	if (State.Cold > 0.01f)
+	{
+		for (int32 s = 0; s < 2; ++s)
+		{
+			const float Up = (s == 0 ? -7.f : 7.f) * State.Cold * Free;
+			Turn(Output, s == 0 ? TEXT("clavicle_l") : TEXT("clavicle_r"), FVector::YAxisVector, Up);
+			Turn(Output, s == 0 ? TEXT("upperarm_l") : TEXT("upperarm_r"), FVector::YAxisVector, -Up);
+			Turn(Output, s == 0 ? TEXT("lowerarm_l") : TEXT("lowerarm_r"), X, 16.f * State.Cold * Free);
+		}
+		Turn(Output, TEXT("neck_01"), X, -5.f * State.Cold);
+	}
+}
+
+/** The legs onto the places where the feet stand, and the turn that is on its way through the body. */
+void FWRMoveProxy::PoseFeet(FPoseContext& Output) const
+{
+	FCompactPose& Pose = Output.Pose;
+	const float W = FMath::Clamp(State.Feet, 0.f, 1.f);
+	const FCompactPoseBoneIndex Pelvis = PoseBone(Pose, TEXT("pelvis"));
+	if (W <= 0.01f || Pelvis.GetInt() == INDEX_NONE) { return; }
+	const auto Roll = [](const FVector& Side, float Deg) { return FQuat(Side, FMath::DegreesToRadians(Deg)); };
+	const auto RotZ = [](float Deg) { return FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(Deg)); };
+	Turn(Output, TEXT("pelvis"), FVector::ZAxisVector, State.TurnHips * W);
+	Turn(Output, TEXT("spine_01"), FVector::ZAxisVector, (State.TurnChest * 0.3f - State.TurnHips) * W);
+	Turn(Output, TEXT("spine_01"), FVector::XAxisVector, -State.LeanOn * W);
+	Turn(Output, TEXT("spine_01"), FVector::YAxisVector, -State.LeanIn * W);
+	Turn(Output, TEXT("spine_03"), FVector::ZAxisVector, State.TurnChest * 0.7f * W);
+	Turn(Output, TEXT("neck_01"), FVector::ZAxisVector, (State.TurnHead - State.TurnChest) * 0.4f * W);
+	Turn(Output, TEXT("head"), FVector::ZAxisVector, (State.TurnHead - State.TurnChest) * 0.6f * W);
+	Turn(Output, TEXT("neck_01"), FVector::YAxisVector, State.LeanIn * 0.6f * W); // the eyes stay level
+
+	struct FLeg { FCompactPoseBoneIndex U = FCompactPoseBoneIndex(INDEX_NONE), L = U, H = U, Toe = U; FVector D0, E0, End, Side = FVector::XAxisVector; float Yaw = 0.f, Heel = 0.f; };
+	FLeg Legs[2];
+	const float K = RefOf(Pose, Pelvis).GetLocation().Z / 95.9f;
+	float Down = 0.f;
+	const FVector Shift = State.Sway * (K * W);
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const TCHAR* Side = s == 0 ? TEXT("_l") : TEXT("_r");
+		const auto Bone = [&](const TCHAR* Name) { return PoseBone(Pose, FName(*(FString(Name) + Side))); };
+		FLeg& G = Legs[s];
+		G.U = Bone(TEXT("thigh")); G.L = Bone(TEXT("calf")); G.H = Bone(TEXT("foot")); G.Toe = Bone(TEXT("ball"));
+		if (G.U.GetInt() == INDEX_NONE || G.L.GetInt() == INDEX_NONE || G.H.GetInt() == INDEX_NONE) { return; }
+		const FVector HR = RefOf(Pose, G.H).GetLocation(), LR = RefOf(Pose, G.L).GetLocation();
+		G.D0 = LR - RefOf(Pose, G.U).GetLocation(); G.E0 = HR - LR;
+		G.Yaw = State.FootYaw[s]; G.Heel = State.FootHeel[s];
+		// the foot comes up over its ball, and down on its heel: that point stays where it is
+		const FVector Ball = G.Toe.GetInt() != INDEX_NONE ? RefOf(Pose, G.Toe).GetLocation() - HR : FVector(0, 13.f * K, -6.f * K);
+		G.Side = FVector(Ball.Y, -Ball.X, 0).GetSafeNormal(); // across the foot, which points a little outward: rolling it about the body's own side would swing the toes out
+		const FVector Pivot = G.Heel > 0.f ? Ball : FVector(-Ball.X, -Ball.Y, 0).GetSafeNormal() * (5.f * K) - FVector(0, 0, HR.Z);
+		const FVector Place(State.Foot[s].X, State.Foot[s].Y, HR.Z + State.Foot[s].Z);
+		G.End = FMath::Lerp(SpaceOf(Pose, G.H).GetLocation(), Place + RotZ(G.Yaw).RotateVector(Pivot - Roll(G.Side, -G.Heel).RotateVector(Pivot)), W);
+		// if a leg is too short for that, the hips go down
+		const FVector From = SpaceOf(Pose, G.U).GetLocation() + Shift;
+		const float Long = (G.D0.Size() + G.E0.Size()) * 0.992f, Flat = (float)(G.End - From).Size2D();
+		Down = FMath::Max(Down, (float)(From.Z - G.End.Z) - FMath::Sqrt(FMath::Max(100.f, Long * Long - Flat * Flat)));
+	}
+	{
+		const FCompactPoseBoneIndex P = Pose.GetParentBoneIndex(Pelvis);
+		const FTransform Parent = P.GetInt() != INDEX_NONE ? SpaceOf(Pose, P) : FTransform::Identity;
+		Pose[Pelvis].SetTranslation(Parent.InverseTransformPosition(SpaceOf(Pose, Pelvis).GetLocation() + Shift - FVector(0, 0, FMath::Min(Down, 14.f * K))));
+	}
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const FLeg& G = Legs[s];
+		const FTransform UR = RefOf(Pose, G.U), LR = RefOf(Pose, G.L), HR = RefOf(Pose, G.H);
+		const FVector A = SpaceOf(Pose, G.U).GetLocation(), H0(-1, 0, 0);
+		const FQuat Foot = SpaceOf(Pose, G.H).GetRotation(), Toes = G.Toe.GetInt() != INDEX_NONE ? SpaceOf(Pose, G.Toe).GetRotation() : FQuat::Identity;
+		const FVector Pole = (A + G.End) * 0.5f + RotZ(0.6f * G.Yaw).RotateVector(FVector(s == 0 ? 3.f : -3.f, 60.f, 0)) * K;
+		FVector Mid, Tip, Hinge;
+		SolveLimb(A, G.D0.Size(), G.E0.Size(), G.End, Pole, 0.f, Mid, Tip, Hinge);
+		Aim(Pose, G.U, PairTurn(G.D0, H0, Mid - A, Hinge) * UR.GetRotation());
+		Aim(Pose, G.L, PairTurn(G.E0, H0, Tip - Mid, Hinge) * LR.GetRotation());
+		Aim(Pose, G.H, FQuat::Slerp(Foot, RotZ(G.Yaw) * Roll(G.Side, -G.Heel) * HR.GetRotation(), W));
+		if (G.Toe.GetInt() != INDEX_NONE) { Aim(Pose, G.Toe, FQuat::Slerp(Toes, RotZ(G.Yaw) * Roll(G.Side, -(G.Heel > 0.f ? G.Heel * 0.6f * FMath::Clamp((float)State.Foot[s].Z / 4.f, 0.f, 1.f) : G.Heel)) * RefOf(Pose, G.Toe).GetRotation(), W)); }
+	}
+	Pose.NormalizeRotations();
+}
+
+/** Hands hang beside a winter coat, not in it: where a wrist, a palm or a fingertip would be inside the skirt of the coat, the whole arm goes out from the shoulder.
+    Only for people on their feet, never far, and not for a hand that is deep inside: that one is on its way across the body on purpose. */
+void FWRMoveProxy::ClearArms(FPoseContext& Output, float W) const
+{
+	FCompactPose& Pose = Output.Pose;
+	const FCompactPoseBoneIndex Pelvis = PoseBone(Pose, TEXT("pelvis"));
+	if (W <= 0.01f || Pelvis.GetInt() == INDEX_NONE) { return; }
+	const FTransform Hips = SpaceOf(Pose, Pelvis);
+	const double Tall = RefOf(Pose, Pelvis).GetLocation().Z, K = Tall / 95.9;
+	W *= FMath::SmoothStep(0.75f, 0.9f, (float)(Hips.GetLocation().Z / FMath::Max(1., Tall)));
+	if (W <= 0.01f) { return; }
+	const double A = 29. * K, B = 25. * K, Most = 10. * K; // half as wide and half as deep as the skirt, with 4.5 cm for the hand; how far a hand is moved at most, cm
+	const FQuat Body = Hips.GetRotation() * RefOf(Pose, Pelvis).GetRotation().Inverse();
+	for (int32 s = 0; s < 2; ++s)
+	{
+		const FName Upper = s == 0 ? TEXT("upperarm_l") : TEXT("upperarm_r");
+		const FCompactPoseBoneIndex U = PoseBone(Pose, Upper), L = PoseBone(Pose, s == 0 ? TEXT("lowerarm_l") : TEXT("lowerarm_r")), H = PoseBone(Pose, s == 0 ? TEXT("hand_l") : TEXT("hand_r"));
+		if (U.GetInt() == INDEX_NONE || L.GetInt() == INDEX_NONE || H.GetInt() == INDEX_NONE) { continue; }
+		const FVector Rest = (RefOf(Pose, H).GetLocation() - RefOf(Pose, L).GetLocation()).GetSafeNormal(), Shoulder = SpaceOf(Pose, U).GetLocation(), Was = SpaceOf(Pose, H).GetLocation();
+		const FQuat From = SpaceOf(Pose, U).GetRotation();
+		double Deep = 1.;
+		for (int32 Try = 0; Try < 3; ++Try)
+		{
+			const FTransform Hand = SpaceOf(Pose, H);
+			const FVector Along = (Hand.GetRotation() * RefOf(Pose, H).GetRotation().Inverse()).RotateVector(Rest);
+			double Worst = 0.; FVector Way = FVector::ZeroVector;
+			for (const double Far : { -6., 4., 13. })
+			{
+				const FVector Q = Body.UnrotateVector(Hand.GetLocation() + Along * (Far * K) - Hips.GetLocation());
+				const double R = FMath::Sqrt(FMath::Square(Q.X / A) + FMath::Square(Q.Y / B)), Low = FMath::Clamp((18. - Q.Z / K) / 14., 0., 1.);
+				if (Try == 0) { Deep = FMath::Min(Deep, FMath::Lerp(1., R, Low)); }
+				if (R < 0.001 || R >= 1.03) { continue; }
+				const double In = (1.03 - R) * FMath::Sqrt(Q.X * Q.X + Q.Y * Q.Y) / R * Low;
+				if (In > Worst) { Worst = In; Way = Body.RotateVector(FVector(Q.X / (A * A), Q.Y / (B * B), 0.).GetSafeNormal()); }
+			}
+			if (Worst < 0.05) { break; }
+			const FVector Arm = Hand.GetLocation() - Shoulder;
+			Turn(Output, Upper, FVector::CrossProduct(Arm, Way).GetSafeNormal(), (float)FMath::RadiansToDegrees(Worst / FMath::Max(10., Arm.Size())));
+		}
+		const double Moved = FVector::Dist(Was, SpaceOf(Pose, H).GetLocation());
+		if (Moved < 0.05) { continue; }
+		const float Share = W * FMath::SmoothStep(0.35f, 0.65f, (float)Deep) * (float)FMath::Min(1., Most / Moved);
+		Aim(Pose, U, FQuat::Slerp(From, SpaceOf(Pose, U).GetRotation(), Share));
 	}
 	Pose.NormalizeRotations();
 }
@@ -640,7 +805,23 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 		To.Pose.NormalizeRotations();
 	};
 	if (Idle) { Clip(Output, Idle, State.IdleTime); }
-	if (Walk && State.WalkWeight > 0.01f) { FPoseContext Other(Output); Other.ResetToRefPose(); Clip(Other, Walk, State.WalkTime); Mix(Output, Other, FMath::Min(1.f, State.WalkWeight)); }
+	if (Walk && State.Strides > 0 && LeftDown < 0.f)
+	{
+		// where in the walk the left foot is furthest ahead of the right one: there it comes down
+		float Most = -1.e6f;
+		LeftDown = 0.f;
+		FPoseContext Other(Output);
+		for (int32 i = 0; i < 24; ++i)
+		{
+			Other.ResetToRefPose();
+			Clip(Other, Walk, Walk->GetPlayLength() * i / 24.f);
+			const FCompactPoseBoneIndex L = PoseBone(Other.Pose, TEXT("foot_l")), R = PoseBone(Other.Pose, TEXT("foot_r"));
+			if (L.GetInt() == INDEX_NONE || R.GetInt() == INDEX_NONE) { break; }
+			const float Ahead = (float)(SpaceOf(Other.Pose, L).GetLocation().Y - SpaceOf(Other.Pose, R).GetLocation().Y);
+			if (Ahead > Most) { Most = Ahead; LeftDown = i / 24.f; }
+		}
+	}
+	if (Walk && State.WalkWeight > 0.01f) { FPoseContext Other(Output); Other.ResetToRefPose(); Clip(Other, Walk, State.Strides > 0 ? (FMath::Fmod(FMath::Max(0.f, State.WalkTime), (float)State.Strides) / State.Strides + LeftDown) * Walk->GetPlayLength() : State.WalkTime); Mix(Output, Other, FMath::Min(1.f, State.WalkWeight)); }
 	if (State.Unsteady > 0.f)
 	{
 		// hunched, swaying, the head heavy
@@ -662,6 +843,9 @@ bool FWRMoveProxy::Evaluate(FPoseContext& Output)
 	};
 	if (State.Hold.IsValid()) { Over(State.Hold, (State.bHoldOnce ? FMath::Clamp(State.HoldTime, 0.f, State.Hold->Length) : FMath::Fmod(State.HoldTime, State.Hold->Length)), State.bHoldMirror, State.HoldWeight); }
 	Over(State.Move, State.MoveTime, State.bMirror, State.MoveWeight);
+	PoseWorn(Output);
+	PoseFeet(Output);
+	ClearArms(Output, State.ArmsOut);
 	if (FMath::Abs(State.LookYaw) > 0.5f)
 	{
 		const float Y = FMath::Clamp(State.LookYaw, -100.f, 100.f);

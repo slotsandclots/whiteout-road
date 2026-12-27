@@ -37,9 +37,70 @@ On the developer's PC only (git-ignored); not in this repository. See `ART.md`.
 
 ## Sound recordings in the game
 
-Cut and mixed by `tools/sound/recordings/cut.py`; the results are in `WhiteoutRoad/Content/Audio/Sfx/`. All are CC0 (public domain): no payment and no credit needed.
+Cut and mixed by `tools/sound/recordings/cut.py` (humming and the Sleeper's call: `tools/sound/sleeper.py`); the results are in `WhiteoutRoad/Content/Audio/Sfx/`. All are CC0 (public domain): no payment and no credit needed.
 
 | What | Source | Licence |
 | --- | --- | --- |
 | Crash, metal, glass, bus, skid | USC Cinema and Sunset Editorial sound libraries: https://archive.org/details/SSE_Library_METAL, SSE_Library_VEHICLES, SSE_Library_GLASS, GOLD_TAPE_26_Crashes | CC0 |
 | Storm outdoors and from inside, mirror, ship's horn | BigSoundBank by Joseph Sardin: https://bigsoundbank.com (sounds 1450, 1714, 0387, 0261) | CC0 |
+
+The second set, single clips of [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k), each marked CC0 1.0 by its author on Freesound:
+
+| Title | Author | Source |
+| --- | --- | --- |
+| freight09dec.wav | Heigh-hoo | https://freesound.org/s/87376/ |
+| TRAIN PASSING SLOWLY | _CAZAPROD_ | https://freesound.org/s/393780/ |
+| distant_train.wav | goinon | https://freesound.org/s/434714/ |
+| Train Bridge | bretbernhoft | https://freesound.org/s/131173/ |
+| tree_creak_06.wav | Department64 | https://freesound.org/s/95264/ |
+| Ship groans in harbour.wav | jakobhandersen | https://freesound.org/s/73257/ |
+| Creak_floorboard 01.wav | Adam_N | https://freesound.org/s/164494/ |
+| floorboards creaking | stondi | https://freesound.org/s/248258/ |
+| chuze_rozvrzana_podlaha.wav | 13FPanska_Kamm_Oliver | https://freesound.org/s/379288/ |
+| LargeWoodDoorCloseScrape.wav | chewiesmissus | https://freesound.org/s/213392/ |
+| Big door creak.wav | jemburyturner | https://freesound.org/s/273466/ |
+| Metal_Rattling_Small.wav | GiocoSound | https://freesound.org/s/421154/ |
+| 20131119_Tapping Beer Can_ZoomH6XY.wav | Soundscape_Leuphana | https://freesound.org/s/210083/ |
+| walking in the deep snow | 13F_Panska_Petruzelova_Anna | https://freesound.org/s/379212/ |
+| pulsa i djupsnö 1.wav | Ryding | https://freesound.org/s/94370/ |
+| Steps on snow passing by | Aurelon | https://freesound.org/s/422630/ |
+| Walking in the snow | 13F_Panska_Petruzelova_Anna | https://freesound.org/s/379207/ |
+| 01_Barking b dog.wav | 14FPanskaZummer_Jakub | https://freesound.org/s/418156/ |
+| Dog Barking in deep woods.mp3 | Bansemer | https://freesound.org/s/35296/ |
+| doghowlswithsirens.wav | luckylittleraven | https://freesound.org/s/208652/ |
+| Dog Whine 4.wav | esperri | https://freesound.org/s/118969/ |
+| my dog growling.wav | akiuee | https://freesound.org/s/337167/ |
+| Hockey - Huge Body Check Hit Into Boards | producerdan | https://freesound.org/s/161996/ |
+| Crowd Cheer | FoolBoyMedia | https://freesound.org/s/397434/ |
+| car door close.wav | ninebilly | https://freesound.org/s/173009/ |
+| Car Door Open and Close 01.wav | DCPoke | https://freesound.org/s/387983/ |
+| JM_AMB_EXT_Church Bell - 06PM.wav | Julien Matthey | https://freesound.org/s/127858/ |
+| Clock Tick.MP3 | FunWithSound | https://freesound.org/s/367495/ |
+| Old clock ticking | giddster | https://freesound.org/s/414469/ |
+| Dripping Water.wav | spookymodem | https://freesound.org/s/249806/ |
+| Ambience INT water drip dropping cave grotto spooky (quinta da regaleira portugal).flac | corkob | https://freesound.org/s/392668/ |
+| MISC_Police_Siren_Wailer_Static_001.wav | conleec | https://freesound.org/s/159753/ |
+| Fire Crackle and Flames 002 | FractalStudios | https://freesound.org/s/363092/ |
+| Fire_Wood_Crackle_Dry.WAV | 29chaza | https://freesound.org/s/418274/ |
+| Hand Bell.wav | WebbFilmsUK | https://freesound.org/s/200318/ |
+| service bell ring | AlaskaRobotics | https://freesound.org/s/221515/ |
+| Knock on door #2.MP3 | SoundsForHim | https://freesound.org/s/399665/ |
+| rotary phone ring.wav | lwdickens | https://freesound.org/s/269380/ |
+| WindWhistle1.wav | ciaranm758 | https://freesound.org/s/422866/ |
+| Car Windshield Wipers | weaveofk | https://freesound.org/s/349188/ |
+| Howling wolves | Kingcornz | https://freesound.org/s/378334/ |
+| 13-Aullido Lobo.wav | efsdcnveoi | https://freesound.org/s/427694/ |
+| woman humming | PSsoundproject | https://freesound.org/s/183565/ |
+| Mockingbird.mp3 | AlucardsBride | https://freesound.org/s/179928/ |
+| test.aif | emilpetersen | https://freesound.org/s/84913/ |
+| Cow Scream | gibarroule | https://freesound.org/s/365134/ |
+| Lion lament | roman_cgr | https://freesound.org/s/223978/ |
+
+## Instruments in the music
+
+`tools/sound/music.py` plays them; only the finished music is in the repository, not the instruments.
+
+| What | Version | Source | Licence |
+| --- | --- | --- | --- |
+| FluidR3 GM, sampled instruments, by Frank Wen and contributors | 3.1, Debian package `fluid-soundfont-gm` | https://packages.debian.org/sid/fluid-soundfont-gm | MIT License. Copyright (c) 2000-2002, 2008 Frank Wen; 2008 Toby Smithe. **Credit in a released game** |
+| FluidSynth, the program that plays them | Ubuntu package `fluidsynth` | https://www.fluidsynth.org | LGPL 2.1; a tool only, not part of the game |

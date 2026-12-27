@@ -27,10 +27,11 @@ for (let i = 1; i <= runs; i++) {
     else t = words(s.paras);
     events = g.S.seen.length; if (wait !== null) wait += t;
     const asks = s.type !== 'scene' || open.length > 1;
-    if (asks) { if (wait !== null && g.S.day) gap.push(wait); wait = s.type === 'scavenge' ? null : 0; }
+    if (asks) { if (wait !== null && g.S.day) gap.push(wait); wait = s.type === 'scavenge' || s.type === 'watch' ? null : 0; }
     const any = a => a[Math.floor(Math.random() * a.length)];
     if (s.type === 'scene') g.act(any(open).id); else if (s.type === 'pick') g.act(s.options.slice(0, 2).map(o => o.id));
     else if (s.type === 'scavenge') g.act({ picked: s.pickups.map((p, k) => k).slice(0, s.carryLimit), late: false });
+    else if (s.type === 'watch') g.act({ fire: 80, found: 'back', sat: s.watch.low[0] || '' });
     else { const lv = {}; for (const l of ['full', 'half', 'none']) { s.people.forEach(p => lv[p.id] = l); const c = g.rationCost(lv); if (c.food <= g.S.res.food && c.water <= g.S.res.water) break; } g.act(lv); }
   }
   last = null;
