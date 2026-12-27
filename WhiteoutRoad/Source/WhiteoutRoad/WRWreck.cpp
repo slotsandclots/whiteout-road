@@ -1059,7 +1059,7 @@ void AWRDirector::UseLook()
 		const FSceneLook Plain;
 		const FSceneLook& Air = bReal && Look && !bWalking ? *Look : Plain;
 		Moon->SetWorldRotation(Air.MoonFrom);
-		Moon->SetLightColor(Air.MoonTint);
+		MoonTintNow = Air.MoonTint; // TickDay gives it to the moon
 		AirHaze = Air.Haze;
 		bOwnHaze = !Air.Haze.Equals(Plain.Haze);
 	}

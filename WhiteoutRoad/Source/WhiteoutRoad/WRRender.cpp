@@ -408,19 +408,18 @@ void AWRDirector::TickSoftLights(float Dt)
 void AWRDirector::TickPicture(float Dt, bool bRoom, const FLinearColor& Air)
 {
 	SkyPart = 0.f;
-	if (!bPicture)
+	if (bPicture)
 	{
-		if (Sky && Sky->IsVisible()) { Sky->SetVisibility(false); }
-		return;
+		TickSoftLights(Dt);
+		TickSurfaces();
 	}
-	TickSoftLights(Dt);
-	TickSurfaces();
 
-	const float Power = Pic(TEXT("pic.sky"), 0.55f);
+	// by day there is light from the whole sky in the old picture too, or every side away from the moon would be black
+	const float Power = FMath::Lerp(Pic(TEXT("pic.sky"), 0.55f), Tune(TEXT("look.daysky"), 0.8f), DayNow);
 	const bool bShow = Power > 0.f && bLookReal;
 	if (bShow)
 	{
-		const FString Want = bWalking && !IsVigil() ? TEXT("overcast_day") : CurStage == TEXT("coast") && !bRealIntro ? TEXT("dawn") : TEXT("storm_night");
+		const FString Want = (bWalking && !IsVigil()) || !bPicture || DayNow > 0.3f ? TEXT("overcast_day") : CurStage == TEXT("coast") && !bRealIntro ? TEXT("dawn") : TEXT("storm_night");
 		// the pale part of the clouds stands where the moon is
 		const int32 Turn = Moon ? FMath::RoundToInt32(FRotator::ClampAxis(Moon->GetComponentRotation().Yaw + 180.0) / 15.0) % 24 * 15 : 0;
 		const FString Which = FString::Printf(TEXT("%s_%d"), *Want, Turn);
@@ -447,10 +446,38 @@ void AWRDirector::TickPicture(float Dt, bool bRoom, const FLinearColor& Air)
 			// Indoors walls keep it out only where light is traced; without that it has to be taken away by hand
 			const float Comes = bRoom ? (bBounceOn ? 0.5f : 0.15f) : 1.f;
 			Sky->SetIntensity(Bright * Power * Comes);
-			SkyPart = Comes * FMath::Min(1.f, Power / 0.55f); // the other lights give way only as far as this one has come
+			if (bPicture) { SkyPart = Comes * FMath::Min(1.f, Power / 0.55f); } // the other lights give way only as far as this one has come
 		}
 	}
 	else if (Sky && Sky->IsVisible()) { Sky->SetVisibility(false); }
+}
+
+// ------------------------------------------------------------------ day and night
+
+/**
+ * Every place is lit for the night. The mornings, the road and the stops are by day: a dark winter day under thick cloud, first
+ * light in the morning and late afternoon at a stop. The openings, the nights, the last leg and the endings stay as they are.
+ */
+float AWRDirector::DayWanted() const
+{
+	if (!Game || bWalking || bRealIntro || !bLookReal || Game->IsLastLeg()) { return 0.f; } // a walk has a daylight of its own
+	const FString Phase = Game->GetPhase();
+	float Day = Phase == TEXT("morning") ? 0.55f : Phase == TEXT("road") ? 1.f : Phase == TEXT("stop") ? 0.7f : 0.f;
+	if (Game->GetDay() == DuskDay) { Day = FMath::Min(Day, 0.7f * DuskLeft); }
+	const FSceneLook* Look = SceneLooks.Find(CurStage);
+	return FMath::Clamp(Day * (Look ? Look->Day : 1.f) * Tune(TEXT("look.day"), 1.f), 0.f, 1.f);
+}
+
+void AWRDirector::TickDay(float Dt)
+{
+	const float Want = DayWanted();
+	// another place is another picture, and so is the end of a walk or of a film: only where the picture stays does the light change slowly. Never into the night: an ending can begin where the event was
+	const FString Place = bWalking ? FString(TEXT("walk")) : bRealIntro ? FString(TEXT("intro")) : CurStage;
+	DayNow = Place != DayStage || Want <= 0.f ? Want : FMath::FInterpConstantTo(DayNow, Want, Dt, 0.15f);
+	DayStage = Place;
+	if (!Moon) { return; }
+	Moon->SetLightColor(FMath::Lerp(MoonTintNow, FLinearColor(0.86f, 0.93f, 1.f), DayNow));
+	if (!bPicture) { const float Wide = DayNow > 0.05f ? 8.f : 0.5357f; if (Moon->LightSourceAngle != Wide) { Moon->SetLightSourceAngle(Wide); } } // no sharp shadows under cloud. In one step: every change makes all shadows anew
 }
 
 // ------------------------------------------------------------------ cuts
