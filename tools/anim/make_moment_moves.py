@@ -462,6 +462,11 @@ M['lie'] = dict(length=5.0, loop=True, tracks=dict({k: still(5, *v) for k, v in 
 # The same, awake: the head up from the arm and round to the others.
 M['lie_wake'] = dict(length=3.0, tracks=dict({k: still(3, *v) for k, v in DOWN.items() if k not in ('bend', 'head', 'tilt')},
     tilt=key((0, -78), (1.2, -66), (3, -66)), bend=key((0, 22), (1.2, 12), (3, 12)), head=key((0, 34, 2), (1.0, 2, 8), (3, -4, 14))))
+# Really asleep, for a long look at them (the night watch): flat on the right side on a mat, the head laid over onto a rolled-up coat
+# that ends 15 cm above the ground under it, one hand by the cheek. The third number of the head is how far it is laid over.
+M['sleep_side'] = dict(length=5.0, loop=True, tracks=dict({k: still(5, *v) for k, v in dict(hips=(-2, -6, 21), tilt=(-86,), lean=(0,), twist=(0,), head=(2, -18, -84),
+    handL=(-14, 30, -6), handR=(-12, 20, 16), elbowL=(10, 22, -34), elbowR=(-16, 34, -10), chestL=(1,), chestR=(1,),
+    footL=(56, 4, 18), footR=(62, -14, 12), kneeL=(28, 44, 26), kneeR=(34, 30, 12), soleL=(70,), soleR=(60,)).items()}, bend=key((0, 14), (2.5, 16), (5, 14))))
 # On the ground, knees up, arms round them.
 GROUND = {**SAT, 'handL': (2, 47, 42), 'elbowL': (34, 26, 40), 'handR': (-2, 48, 45), 'elbowR': (-34, 26, 40)}
 def ground(length, **t):
