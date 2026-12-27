@@ -695,16 +695,25 @@ float AWRDirector::SeatDrop(const FString& Id) const
 	return Roof > 0.f ? FMath::Clamp((float)Seats[0][2].N() + Tallest - Roof, 0.f, 22.f) : 0.f;
 }
 
+/** Nobody's shoes go through the floor: how far the feet come up. "floor" in art.json is how high it is over the ground; without that 30 cm, less in a low car. */
+float AWRDirector::SeatLegs(const FString& Id) const
+{
+	const FWRJ& V = WreckArt[TEXT("vehicles")][Id];
+	if (!V[TEXT("seats")].Len()) { return 0.f; }
+	const float Seat = (float)V[TEXT("seats")][0][2].N(), Floor = V.Has(TEXT("floor")) ? (float)V[TEXT("floor")].N() : FMath::Min(30.f, Seat * 0.36f), Hang = 59.f;
+	return FMath::Clamp(Floor + Hang - (Seat - SeatDrop(Id)), 0.f, 22.f);
+}
+
 void AWRDirector::BuildRealCar(const FString& CarId)
 {
 	if (RealCar) { TArray<USceneComponent*> Old; RealCar->GetChildrenComponents(true, Old); for (USceneComponent* C : Old) { if (C) { C->DestroyComponent(); } } RealCar->DestroyComponent(); RealCar = nullptr; }
-	RealSeats.Reset(); SeatsDown = 0.f;
+	RealSeats.Reset(); SeatsDown = LegsUp = 0.f;
 	if (!bRealWreck) { return; }
 	RealCar = AddRealVehicle(CarRoot, CarId, FVector::ZeroVector, FRotator::ZeroRotator);
 	if (!RealCar) { UE_LOG(LogWhiteout, Warning, TEXT("Art: no realistic vehicle for '%s'."), *CarId); return; }
 	RealCarId = CarId;
 	for (const FWRJ& S : WreckArt[TEXT("vehicles")][CarId][TEXT("seats")].Arr) { RealSeats.Add(WkVec(S)); }
-	SeatsDown = SeatDrop(CarId);
+	SeatsDown = SeatDrop(CarId); LegsUp = SeatLegs(CarId);
 	for (FVector& Seat : RealSeats) { Seat.Z -= SeatsDown; }
 	AddRealLamps(RealCar, CarId, 60.f, 0.6f, 0.9f);
 }
@@ -1123,7 +1132,7 @@ void AWRDirector::PlaceReal(const FString& Who, USceneComponent* Fig, int32 Seat
 		PoseReal(Base, Who, bSit, bSit && bDrive, (float)(GetTypeHash(Who) % 97) * 0.31f);
 	}
 	// a night in the car: whoever is not on watch sleeps in their seat, unless there is something to wake up for
-	if (UWRSitAnim* Sit = bInCar ? Cast<UWRSitAnim>(Base->GetAnimInstance()) : nullptr) { Sit->Rest(Game && !Hold.bAlarm && Hold.Drive == 0 && Game->IsAsleep(Who), FadeState != 0); Sit->SitLow(SeatsDown); }
+	if (UWRSitAnim* Sit = bInCar ? Cast<UWRSitAnim>(Base->GetAnimInstance()) : nullptr) { Sit->Rest(Game && !Hold.bAlarm && Hold.Drive == 0 && Game->IsAsleep(Who), FadeState != 0); Sit->SitLow(SeatsDown, LegsUp); }
 }
 
 // ------------------------------------------------------------------ the bus crash, with the real bus

@@ -3190,6 +3190,66 @@
         {"of": "boards", "at": [4116, -1280], "yaw": 90, "size": [640, 700, 330], "color": [0.13, 0.17, 0.19], "trim": [0.36, 0.36, 0.34], "windows": [4, 1, 95, 130, 92], "lit": 0.0, "seed": 21, "gable": 170, "chimney": true, "door": {"y": 0}}
       ]
     },
+    "school_dark": {
+      "note": "The school in the dark, with our own building. Down the road a station wagon with its blinkers on and a pickup behind it.",
+      "events": ["n_school", "n_school_out"],
+      "like": "town_street",
+      "without": ["buildings", "vehicles"],
+      "vehicles": [
+        {"v": "estate", "at": [710, 296], "yaw": 186, "z": -20, "roll": 2, "snow": [-40, 150, 80]},
+        {"v": "pickup", "at": [1330, 332], "yaw": 183, "z": -24, "roll": -2, "snow": [-150, 130, 80]},
+        {"v": "sedan", "at": [1960, -560], "yaw": 4, "snow": [-40, 150, 80]},
+        {"v": "stuck", "at": [2700, -250], "yaw": 62, "snow": [-40, 150, 80]},
+        {"v": "minibus", "at": [-1650, 0], "yaw": -3, "snow": [-40, 150, 80]}
+      ],
+      "buildings": [
+        {"of": "boards", "at": [-2550, 770], "yaw": -90, "size": [640, 620, 640], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 2, 95, 150, 92], "lit": 0.3, "seed": 2, "door": {"y": 0}},
+        {"of": "brick", "at": [2750, 840], "yaw": -90, "size": [800, 760, 640], "color": [0.2, 0.065, 0.045], "trim": [0.3, 0.29, 0.27], "windows": [4, 2, 95, 150, 92], "lit": 0.3, "seed": 4, "door": {"y": 0}}
+      ],
+      "plus": {"trees": {"keep": [[-3200, 400, 3600, 4200]]}, "snowy": [{"slot": "snow_drift_a", "at": [850, 180], "yaw": 8}, {"slot": "snow_drift_b", "at": [1390, 206], "yaw": -6}], "set": {"props": [
+        {"shape": "sphere", "at": [475, 197, 58], "size": [10, 16, 12], "color": [1, 0.42, 0.04], "glow": 10, "blink": 1.6},
+        {"shape": "sphere", "at": [460, 344, 58], "size": [10, 16, 12], "color": [1, 0.42, 0.04], "glow": 10, "blink": 1.6},
+        {"shape": "sphere", "at": [963, 246, 64], "size": [10, 16, 12], "color": [1, 0.42, 0.04], "glow": 10, "blink": 1.6},
+        {"shape": "sphere", "at": [947, 397, 64], "size": [10, 16, 12], "color": [1, 0.42, 0.04], "glow": 10, "blink": 1.6}
+      ], "lights": [
+        {"at": [453, 197, 62], "cd": 4, "radius": 700, "color": [1, 0.42, 0.04], "blink": 1.6},
+        {"at": [438, 344, 62], "cd": 4, "radius": 700, "color": [1, 0.42, 0.04], "blink": 1.6},
+        {"at": [985, 246, 68], "cd": 4, "radius": 700, "color": [1, 0.42, 0.04], "blink": 1.6},
+        {"at": [969, 397, 68], "cd": 4, "radius": 700, "color": [1, 0.42, 0.04], "blink": 1.6}
+      ]}},
+      "own": [{"of": "school_gym", "id": "gym", "at": [190, 1200], "yaw": 90, "lit": false, "lamps": 0}]
+    },
+    "school_street": {
+      "note": "The same with a plain long house for the school, until the models of the school are on the machine.",
+      "events": ["n_school", "n_school_out"],
+      "like": "town_street",
+      "without": ["buildings", "vehicles"],
+      "vehicles": [
+        {"v": "estate", "at": [710, 296], "yaw": 186, "z": -20, "roll": 2, "snow": [-40, 150, 80]},
+        {"v": "pickup", "at": [1330, 332], "yaw": 183, "z": -24, "roll": -2, "snow": [-150, 130, 80]},
+        {"v": "sedan", "at": [1960, -560], "yaw": 4, "snow": [-40, 150, 80]},
+        {"v": "stuck", "at": [2700, -250], "yaw": 62, "snow": [-40, 150, 80]},
+        {"v": "minibus", "at": [-1650, 0], "yaw": -3, "snow": [-40, 150, 80]}
+      ],
+      "buildings": [
+        {"note": "the school: long, low, brick, every window dark", "of": "brick", "at": [260, 890], "yaw": -90, "size": [1980, 820, 370], "color": [0.15, 0.075, 0.055], "trim": [0.26, 0.25, 0.24], "windows": [14, 1, 100, 150, 96], "lit": 0.0, "seed": 11, "door": {"y": 0}},
+        {"of": "plaster", "at": [-1500, 810], "yaw": -90, "size": [560, 700, 330], "color": [0.3, 0.27, 0.22], "trim": [0.1, 0.09, 0.08], "windows": [4, 1, 95, 130, 92], "lit": 0.3, "seed": 3, "gable": 170, "chimney": true, "door": {"y": 0}},
+        {"of": "boards", "at": [1850, 770], "yaw": -90, "size": [560, 620, 640], "color": [0.13, 0.17, 0.19], "trim": [0.36, 0.36, 0.34], "windows": [4, 2, 95, 150, 92], "lit": 0.25, "seed": 6, "door": {"y": 0}},
+        {"of": "boards", "at": [-2550, 770], "yaw": -90, "size": [640, 620, 640], "color": [0.24, 0.27, 0.27], "trim": [0.4, 0.4, 0.38], "windows": [4, 2, 95, 150, 92], "lit": 0.3, "seed": 2, "door": {"y": 0}},
+        {"of": "brick", "at": [2750, 840], "yaw": -90, "size": [800, 760, 640], "color": [0.2, 0.065, 0.045], "trim": [0.3, 0.29, 0.27], "windows": [4, 2, 95, 150, 92], "lit": 0.3, "seed": 4, "door": {"y": 0}}
+      ],
+      "plus": {"trees": {"keep": [[-3200, 400, 3600, 4200]]}, "snowy": [{"slot": "snow_drift_a", "at": [850, 180], "yaw": 8}, {"slot": "snow_drift_b", "at": [1390, 206], "yaw": -6}], "set": {"props": [
+        {"shape": "sphere", "at": [475, 197, 58], "size": [10, 16, 12], "color": [1, 0.42, 0.04], "glow": 10, "blink": 1.6},
+        {"shape": "sphere", "at": [460, 344, 58], "size": [10, 16, 12], "color": [1, 0.42, 0.04], "glow": 10, "blink": 1.6},
+        {"shape": "sphere", "at": [963, 246, 64], "size": [10, 16, 12], "color": [1, 0.42, 0.04], "glow": 10, "blink": 1.6},
+        {"shape": "sphere", "at": [947, 397, 64], "size": [10, 16, 12], "color": [1, 0.42, 0.04], "glow": 10, "blink": 1.6}
+      ], "lights": [
+        {"at": [453, 197, 62], "cd": 4, "radius": 700, "color": [1, 0.42, 0.04], "blink": 1.6},
+        {"at": [438, 344, 62], "cd": 4, "radius": 700, "color": [1, 0.42, 0.04], "blink": 1.6},
+        {"at": [985, 246, 68], "cd": 4, "radius": 700, "color": [1, 0.42, 0.04], "blink": 1.6},
+        {"at": [969, 397, 68], "cd": 4, "radius": 700, "color": [1, 0.42, 0.04], "blink": 1.6}
+      ]}}
+    },
     "school": {
       "events": ["s_school"],
       "like": "town_street",

@@ -55,12 +55,14 @@ bool FWRPoseProxy::Evaluate(FPoseContext& Output)
 		// natural per-person seated arm variation: hands rest down near lap/thighs instead of hovering stiffly in mid-air
 		const float Tuck = FMath::Sin(Phase * 3.1f) * 0.5f + 0.5f;
 		const float SideBias = FMath::Sin(Phase * 5.7f) * 4.5f;
+		const float Bent = Legs / 15.f; // a low seat: knees up, feet out in front
 		for (const TCHAR* Side : { TEXT("_l"), TEXT("_r") })
 		{
 			const float S = Side[1] == TEXT('l') ? 1.f : -1.f;
 			const auto Bone = [Side](const TCHAR* Name) { return FName(*(FString(Name) + Side)); };
-			Turn(Output, Bone(TEXT("thigh")), X, 82.f);
-			Turn(Output, Bone(TEXT("calf")), X, -80.f);
+			Turn(Output, Bone(TEXT("thigh")), X, 82.f + 9.f * Bent);
+			Turn(Output, Bone(TEXT("calf")), X, -80.f + 29.f * Bent);
+			if (Bent > 0.f) { Turn(Output, Bone(TEXT("foot")), X, -33.f * Bent); } // flat on the floor again
 			const float Drop = bDrive ? (ArmDrop + 4.f) : (ArmDrop + 11.f + Tuck * 4.f);
 			Turn(Output, Bone(TEXT("upperarm")), Y, S * Drop * (1.f - 0.85f * Flail) + S * Breath * 0.9f);
 			Turn(Output, Bone(TEXT("upperarm")), X, (bDrive ? 42.f + 1.1f * Low + S * Steer * 34.f : (4.f + Tuck * 7.f + S * SideBias * 0.5f)) + Flail * (44.f + S * 18.f));
@@ -635,7 +637,7 @@ void FWRMoveProxy::PoseMove(FPoseContext& Output, const FWRMove& M, float T, boo
 				const FVector D0 = LR.GetLocation() - UR.GetLocation(), E0 = HR.GetLocation() - LR.GetLocation(), H0(-1, 0, 0);
 				const FVector A = SpaceOf(Pose, U).GetLocation();
 				const FQuat Under = RotZ(State.FootTurn[s]);
-				SolveLimb(A, D0.Size(), E0.Size(), Under.RotateVector(Point(FWRMove::FootL, FWRMove::FootR, bLeft) * K) + FVector(0, 0, State.FootLift[s]), Under.RotateVector(Point(FWRMove::KneeL, FWRMove::KneeR, bLeft) * K), Num(FWRMove::LegL, FWRMove::LegR, bLeft), Mid, Tip, Hinge);
+				SolveLimb(A, D0.Size(), E0.Size(), Under.RotateVector(Point(FWRMove::FootL, FWRMove::FootR, bLeft) * K) + FVector(0, 0.9f * State.LegsUp, State.FootLift[s] + State.LegsUp), Under.RotateVector(Point(FWRMove::KneeL, FWRMove::KneeR, bLeft) * K) + FVector(0, 0.5f * State.LegsUp, 0.5f * State.LegsUp), Num(FWRMove::LegL, FWRMove::LegR, bLeft), Mid, Tip, Hinge);
 				Aim(Pose, U, PairTurn(D0, H0, Mid - A, Hinge) * UR.GetRotation());
 				Aim(Pose, L, PairTurn(E0, H0, Tip - Mid, Hinge) * LR.GetRotation());
 				const float Sole = Num(FWRMove::SoleL, FWRMove::SoleR, bLeft), Out = (bLeft ? 6.f : -6.f) - Sign * Num(FWRMove::ToeL, FWRMove::ToeR, bLeft) - State.FootTurn[s];
