@@ -357,9 +357,9 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		};
 		Living.Dim = [this](ULightComponent* Light, UStaticMeshComponent* Shape, const FLinearColor& Color, float Full, const FWRJ& E)
 		{
-			if (!E.Has(TEXT("flicker")) && !E.Has(TEXT("stutter"))) { return; }
+			if (!E.Has(TEXT("flicker")) && !E.Has(TEXT("stutter")) && !E.Has(TEXT("blink"))) { return; }
 			FAlive A; A.Light = Light; A.Color = Color; A.Full = Full;
-			A.Flicker = ScNum(E, TEXT("flicker"), 0.f); A.Stutter = ScNum(E, TEXT("stutter"), 0.f); A.Phase = ScNum(E, TEXT("phase"), Alive.Num() * 1.7f);
+			A.Flicker = ScNum(E, TEXT("flicker"), 0.f); A.Stutter = ScNum(E, TEXT("stutter"), 0.f); A.Blink = ScNum(E, TEXT("blink"), 0.f); A.Ends = E[TEXT("ends")].Strings(); A.Phase = ScNum(E, TEXT("phase"), A.Blink > 0.f ? 0.f : Alive.Num() * 1.7f);
 			if (Shape)
 			{
 				UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(EmissiveMat, this);
@@ -982,6 +982,19 @@ bool AWRDirector::SitAtSpot(const FString& Who, USceneComponent* Fig, const USke
 }
 
 // ------------------------------------------------------------------ cars of the events. The people are in WRMoments.cpp
+
+/** An orange lamp that goes on and off, every so many seconds: the bulb and what it lights. On a car of an event it is gone with that car. */
+void AWRDirector::AddBlinker(USceneComponent* Parent, const FVector& Loc, const FLinearColor& Color, float Candelas, float Every, float Phase)
+{
+	Alive.RemoveAll([](const FAlive& Old) { return !Old.Light.IsValid() && !Old.Glow.IsValid() && !Old.Part.IsValid(); });
+	FAlive A;
+	UStaticMeshComponent* Bulb = AddShape(Parent, Sphere, Loc, FRotator::ZeroRotator, FVector(0.16f), Color, true, false);
+	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(EmissiveMat, this);
+	Bulb->SetMaterial(0, Mid);
+	A.Light = AddPointLight(Parent, Loc + FVector(-14, 0, 6), Color, Candelas, 1400.f, false);
+	A.Glow = Mid; A.Color = Color * 14.f; A.Full = Candelas; A.Blink = Every; A.Phase = Phase;
+	Alive.Add(A);
+}
 
 USceneComponent* AWRDirector::AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas)
 {

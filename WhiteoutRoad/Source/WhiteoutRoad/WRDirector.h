@@ -413,6 +413,9 @@ private:
 	float SeatsDown = 0.f;
 	float CarCeiling(const FString& Id) const;
 	float SeatDrop(const FString& Id) const;
+	/** How far the feet of whoever sits in this car come up from where they hang, forward as well, so that the shoes stay on its floor, cm. */
+	float LegsUp = 0.f;
+	float SeatLegs(const FString& Id) const;
 public:
 	static void TurnWheels(USceneComponent* Car, const FTransform& Ride, const FTransform& Flat, float Rolled, float Steer);
 private:
@@ -714,6 +717,7 @@ private:
 	/** Sits somebody down at their spot if the scene has a seat there. */
 	bool SitAtSpot(const FString& Who, USceneComponent* Fig, const USkeletalMeshComponent* Base);
 	USceneComponent* AddSeqVehicle(bool bReal, const TCHAR* RealId, const FVector& Loc, float Yaw, const FLinearColor& Color, float Candelas);
+	void AddBlinker(USceneComponent* Parent, const FVector& Loc, const FLinearColor& Color, float Candelas, float Every, float Phase);
 
 	// the acted moments (WRMoments.cpp)
 	/** Who acts in the moment on the set now, and what they do. Null: none. */
@@ -1062,7 +1066,10 @@ private:
 	{
 		TWeakObjectPtr<ULightComponent> Light; TWeakObjectPtr<UMaterialInstanceDynamic> Glow; TWeakObjectPtr<USceneComponent> Part;
 		FLinearColor Color = FLinearColor::White; FRotator Rest = FRotator::ZeroRotator, Swing = FRotator::ZeroRotator;
-		float Full = 0.f, Flicker = 0.f, Stutter = 0.f, Phase = 0.f, Every = 3.f;
+		/** Blink: on and off once in so many seconds. */
+		float Full = 0.f, Flicker = 0.f, Stutter = 0.f, Blink = 0.f, Phase = 0.f, Every = 3.f;
+		/** The answers after which it is dark. */
+		TArray<FString> Ends;
 	};
 	TArray<FAlive> Alive;
 	TArray<FVector> CarSeats;

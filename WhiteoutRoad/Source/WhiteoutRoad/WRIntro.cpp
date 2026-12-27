@@ -907,7 +907,7 @@ TSharedPtr<FWRSequence> AWRDirector::BuildIntro(const FString& OpeningId)
 			FString Kind;
 			for (const FWRJ& C : J[TEXT("cars")].Arr) { if (C[TEXT("id")].S() == P[TEXT("in")].S()) { Kind = C[TEXT("v")].S(); } }
 			const FWRJ& Seat = Vehicles[Kind][TEXT("seats")][P[TEXT("seat")].I()];
-			if (Base) { G->SetRelativeLocation(InVec(Seat) - FVector(0, 0, RealHips(Base) + SeatDrop(Kind))); PoseReal(Base, Who, true, false, A.Phase); }
+			if (Base) { G->SetRelativeLocation(InVec(Seat) - FVector(0, 0, RealHips(Base) + SeatDrop(Kind))); PoseReal(Base, Who, true, false, A.Phase); if (UWRSitAnim* Sit = Cast<UWRSitAnim>(Base->GetAnimInstance())) { Sit->SitLow(SeatDrop(Kind), SeatLegs(Kind)); } }
 			else { G->SetRelativeLocation(FVector(0, 40, 40)); G->SetRelativeScale3D(FVector(0.9, 0.9, 0.75)); }
 			A.Base = nullptr;
 		}

@@ -79,6 +79,7 @@ The numbers are ours, set by eye: the studies give the direction, not the size. 
 - People: passengers' heads go out of a bend, the driver's goes into it ([Wada and others](https://arxiv.org/pdf/1711.00747)); braking throws them forward and they come back when the car stands ([braking](https://www.frontiersin.org/articles/10.3389/fbioe.2024.1270181)). Whoever drives moves half as much, somebody asleep more and later.
 - The angles are about twice the real ones, or nobody would see them at night.
 - Heads and the roof: `roof` of a vehicle in `data/art.json` is the height of its ceiling over the ground (cm). The seats go down until the tallest person in a hat fits under it. Without `roof` it is 7 cm under the highest point of the body. The minivan's 163 is read off a picture, not measured.
+- Shoes and the floor: `floor` of a vehicle is how high its floor is over the ground. Without it that is 30 cm, less in a low car. When a seat is too low for hanging legs, the knees come up and the feet go forward (`SeatLegs` in WRWreck.cpp, `Legs` of the sitting pose, `LegsUp` for people who act a movement in a seat). No floor has been measured yet.
 
 ## Bare feet and boots
 Made by `tools/film/feet.py` (the shape in `foot.json` is from the MakeHuman base mesh, which its makers gave away under CC0) and `tools/film/boots.py`, brought into Unreal with `tools/film/import_feet.py`. Until that is done the walker keeps the boots on and the pair in the snow is made of simple shapes.
