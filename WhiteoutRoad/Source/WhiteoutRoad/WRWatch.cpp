@@ -31,6 +31,7 @@ struct FWRVigil
 	FSomebody Up;
 	FSomebody Helper;
 	float Awake = 0.f; // 0 they lie there, 1 on their feet
+	float BedYaw = 0.f; // how whoever gets up lay, and lies down again
 	TWeakObjectPtr<USceneComponent> Fire, OldFire, Armful;
 	TArray<TWeakObjectPtr<USceneComponent>> Flames;
 	TArray<FVector> FlameSize;
@@ -255,7 +256,7 @@ void AWRDirector::BuildVigil()
 		if (!P.Body.IsValid()) { if (USceneComponent* Under = P.At.Get()) { AddShape(Under, Sphere, FVector(0, 0, 20), FRotator::ZeroRotator, FVector(0.5f, 1.6f, 0.42f), VgCloth * 3.f); } }
 		TakePack(P);
 		VgEyes(P.Body.Get(), 1.f);
-		if (i == Sim.UpBed) { V.Up = P; } else { V.Asleep.Add(P); }
+		if (i == Sim.UpBed) { V.Up = P; V.BedYaw = Yaw; } else { V.Asleep.Add(P); }
 	}
 	if (Sim.UpBed != INDEX_NONE)
 	{
@@ -305,7 +306,7 @@ void AWRDirector::TickVigil(float Dt)
 		// feeds the fire, and goes after whoever got up four seconds later
 		const bool bAfter = Sim.IsOut() && Sim.StateTime > 4.f;
 		FVector2D To = Sim.Pos; float Stop = 1.e6f;
-		if (bAfter) { To = Sim.UpPos; Stop = 120.f; }
+		if (bAfter) { To = Sim.Around(Sim.UpPos); Stop = (To - Sim.UpPos).Size() > 1.0 ? 10.f : 120.f; }
 		else if (Sim.Mode == EWRWatchMode::Fire && (Sim.bWood || Sim.Fire < 0.55f)) { To = Sim.bWood ? FVector2D(0, 0) : Sim.Pile; Stop = Sim.bWood ? 180.f : 150.f; }
 		else if (Sim.Mode == EWRWatchMode::Pipe && Sim.Fire < 0.6f) { To = Sim.Around(Sim.Pipe); Stop = (To - Sim.Pipe).Size() > 1.0 ? 10.f : 150.f; }
 		if (Sim.bRoom && Sim.Indoors(Sim.Pos) != Sim.Indoors(To)) { const bool bIn = Sim.Indoors(Sim.Pos); To = FVector2D(bIn == (FMath::Abs(Sim.Pos.Y) > 45.0) ? 330 : 520, 0); Stop = 0.f; }
@@ -438,6 +439,11 @@ void AWRDirector::ShowVigil(float Dt)
 		{
 			const float Yaw = FMath::FixedTurn((float)Under->GetRelativeRotation().Yaw, Sim.UpYaw, 170.f * Dt);
 			Under->SetRelativeLocationAndRotation(VgAt(Sim.UpPos, Sim.Indoors(Sim.UpPos) ? 3.f : 0.f), FRotator(0, Yaw, 0));
+		}
+		else if (bLiesAgain && !Sim.bInCar)
+		{
+			// back onto the mat the way they lay before, head on the coat
+			Under->SetRelativeRotation(FRotator(0, FMath::FixedTurn((float)Under->GetRelativeRotation().Yaw, V.BedYaw, 170.f * Dt), 0));
 		}
 		for (USceneComponent* C : Under->GetAttachChildren()) { if (C && C->ComponentHasTag(TEXT("Edge"))) { if (UPointLightComponent* L = Cast<UPointLightComponent>(C)) { L->SetIntensity(0.7f * V.Awake); } } }
 		const bool bStill = Sim.bStray && Sim.State == EWRWatchUp::Out && Sim.Gone >= Sim.N.Far * 0.42f;

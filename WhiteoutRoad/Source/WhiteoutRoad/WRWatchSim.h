@@ -294,7 +294,7 @@ private:
 				const FVector2D To = Pos + Way * Dir2(A).X + FVector2D(-Way.Y, Way.X) * Dir2(A).Y;
 				if (!Blocked(To)) { Pos = To; bFree = true; break; }
 			}
-			// nearly head-on into the side of the car or a wall: slowly along it, never stuck
+			// nearly head-on into the side of the car or a wall: slowly along it
 			const FVector2D Along[2] = { FVector2D(Way.X, 0), FVector2D(0, Way.Y) };
 			for (int32 i = 0; i < 2 && !bFree; ++i) { if (!Blocked(Pos + Along[i])) { Pos = Pos + Along[i]; bFree = true; } }
 		}
