@@ -1465,6 +1465,7 @@ void AWRDirector::Tick(float DeltaSeconds)
 			// a bulb that warms up and dies away, dark for the other half
 			const float P = FMath::Fmod(Clock + A.Phase, A.Blink) / A.Blink;
 			V *= FMath::SmoothStep(0.f, 0.14f, P) * (1.f - FMath::SmoothStep(0.46f, 0.64f, P));
+			if (A.Ends.Contains(LastChoice)) { V = 0.f; }
 		}
 		if (ULightComponent* L = A.Light.Get()) { L->SetIntensity(A.Full * V); }
 		if (UMaterialInstanceDynamic* Mid = A.Glow.Get()) { Mid->SetVectorParameterValue(TEXT("Color"), A.Color * V); }

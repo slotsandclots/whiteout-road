@@ -1059,6 +1059,8 @@ private:
 		FLinearColor Color = FLinearColor::White; FRotator Rest = FRotator::ZeroRotator, Swing = FRotator::ZeroRotator;
 		/** Blink: on and off once in so many seconds. */
 		float Full = 0.f, Flicker = 0.f, Stutter = 0.f, Blink = 0.f, Phase = 0.f, Every = 3.f;
+		/** The answers after which it is dark. */
+		TArray<FString> Ends;
 	};
 	TArray<FAlive> Alive;
 	TArray<FVector> CarSeats;

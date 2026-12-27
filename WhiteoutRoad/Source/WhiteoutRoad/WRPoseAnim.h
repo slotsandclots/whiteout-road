@@ -54,7 +54,7 @@ class UWRSitAnim : public UAnimInstance
 {
 	GENERATED_BODY()
 public:
-	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; P.Act = FWRSeatAct(); }
+	void Setup(bool bDrive, float Phase) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.bDrive = bDrive; P.Phase = Phase; P.Sleep = P.SleepTo = 0.f; P.Low = P.Legs = 0.f; P.Act = FWRSeatAct(); }
 	void Rest(bool bAsleep, bool bAtOnce) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.SleepTo = bAsleep ? 1.f : 0.f; if (bAtOnce) { P.Sleep = P.SleepTo; } }
 	void SitLow(float Cm, float LegsCm) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Low = Cm; P.Legs = LegsCm; }
 	void Hang(float Lean, float Duck) { FWRPoseProxy& P = GetProxyOnGameThread<FWRPoseProxy>(); P.Lean = Lean; P.Duck = Duck; }

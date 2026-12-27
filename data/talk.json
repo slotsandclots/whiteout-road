@@ -3,7 +3,7 @@
  "faces": {
   "coat": ["walker"], "kid": ["roadkid", "kiddiner"], "flare": ["flareman"], "soldier": ["roadsoldier"], "grey": ["greyman"], "regular": ["latecomer", "regular"],
   "raider": ["raider1"], "face": ["raider3"], "mother": ["woman"], "prisoner": ["cellman"], "cellar": ["cellarwoman"],
-  "market_father": ["husband"], "boy": ["kiddiner"], "hatchet": ["cellarwoman"], "redbag": ["sleeper"], "paramedic": ["wife"], "cashier": ["north1"], "vet": ["mourner_woman"], "digger": ["roofer"], "hunter": ["cellarman"], "ham": ["hall3"], "ringer": ["regular"], "tractor": ["hall1"]
+  "market_father": ["husband"], "boy": ["kiddiner"], "hatchet": ["cellarwoman"], "redbag": ["sleeper"], "paramedic": ["wife"], "cashier": ["north1"], "vet": ["mourner_woman"], "digger": ["roofer"], "hunter": ["cellarman"], "ham": ["hall3"], "ringer": ["regular"], "tractor": ["hall1"], "l_line": ["townswoman"]
  },
  "scenes": {
   "g_emil": [["One moment", 1, 2.7]],
@@ -51,6 +51,7 @@
   "r_voice/tell": [["Can't you hear it", 1, 5.2], ["That's just wind", 2, 0.5], ["that's how it starts", -1, 0, 1.5]],
   "r_voice/feed": [["Drive careful", -1, 0, 1.5]],
   "r_diner": [["Come in, come in", 2, 3.7], ["In the window booth", 4, 0.2], ["Hi. Somebody else stopped", 4, 4.6]],
+  "n_lights": [["Don't shoot", 2, 0.3]],
   "n_headlights": [["Doors. That's four", 2, 0.7], ["Evening! Don't", 3, 0.8]],
   "n_headlights/shoot": [["not going in the air", 0, 1.2], ["Shoot back", 1, 2.2], ["Down! Everybody", 2, 0.2], ["Get down", 2, 0.2], ["They're going. It's all right", 4, 1.8], ["looking at the sky", 4, 3.4, 1.5]],
   "n_headlights/slip": [["Stop the car. Where's", 1, 2.5, 0.6], ["I thought they were", 1, 6], ["went back for the blankets", 1, 9.2, 1.5]],

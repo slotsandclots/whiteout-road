@@ -358,7 +358,7 @@ void AWRDirector::BuildRealScene(const FString& Stage, const FWRJ& J)
 		{
 			if (!E.Has(TEXT("flicker")) && !E.Has(TEXT("stutter")) && !E.Has(TEXT("blink"))) { return; }
 			FAlive A; A.Light = Light; A.Color = Color; A.Full = Full;
-			A.Flicker = ScNum(E, TEXT("flicker"), 0.f); A.Stutter = ScNum(E, TEXT("stutter"), 0.f); A.Blink = ScNum(E, TEXT("blink"), 0.f); A.Phase = ScNum(E, TEXT("phase"), A.Blink > 0.f ? 0.f : Alive.Num() * 1.7f);
+			A.Flicker = ScNum(E, TEXT("flicker"), 0.f); A.Stutter = ScNum(E, TEXT("stutter"), 0.f); A.Blink = ScNum(E, TEXT("blink"), 0.f); A.Ends = E[TEXT("ends")].Strings(); A.Phase = ScNum(E, TEXT("phase"), A.Blink > 0.f ? 0.f : Alive.Num() * 1.7f);
 			if (Shape)
 			{
 				UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(EmissiveMat, this);
