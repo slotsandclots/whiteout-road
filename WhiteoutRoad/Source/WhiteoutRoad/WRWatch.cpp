@@ -31,6 +31,7 @@ struct FWRVigil
 	FSomebody Up;
 	FSomebody Helper;
 	float Awake = 0.f; // 0 they lie there, 1 on their feet
+	float BedYaw = 0.f; // how whoever gets up lay, and lies down again
 	TWeakObjectPtr<USceneComponent> Fire, OldFire, Armful;
 	TArray<TWeakObjectPtr<USceneComponent>> Flames;
 	TArray<FVector> FlameSize;
@@ -49,6 +50,18 @@ namespace
 	const FLinearColor VgSnow(0.80f, 0.84f, 0.92f), VgWood(0.16f, 0.09f, 0.05f), VgPrint(0.16f, 0.19f, 0.27f), VgCloth(0.05f, 0.055f, 0.07f);
 
 	FVector VgAt(const FVector2D& P, float Z = 0.f) { return FVector(P.X, P.Y, Z); }
+
+	/** Eyes shut, all the way at 1. At 0 the face looks after itself again. */
+	void VgEyes(USkeletalMeshComponent* Body, float Shut)
+	{
+		if (!Body) { return; }
+		TArray<USceneComponent*> Parts; Body->GetChildrenComponents(true, Parts);
+		for (USceneComponent* P : Parts)
+		{
+			USkeletalMeshComponent* Head = Cast<USkeletalMeshComponent>(P);
+			if (UWRFaceAnim* Face = Head ? Cast<UWRFaceAnim>(Head->GetAnimInstance()) : nullptr) { Face->Live(Shut > 0.f, 0.f, 0.f, Shut); }
+		}
+	}
 
 	void VgPose(USkeletalMeshComponent* Body, const FWRMoveState& St)
 	{
@@ -127,6 +140,14 @@ void AWRDirector::BeginVigil()
 		else { Fig.Value->SetVisibility(false, true); }
 	}
 	UseLook();
+	if (RealCar)
+	{
+		// by the fire its engine is off, and its lamps with it; only a heater that runs keeps something lit
+		FSceneLook Parked;
+		Parked.Lamps = bInCar && Mode == EWRWatchMode::Pipe ? 0.5f : 0.f;
+		Parked.Cabin = !bInCar ? 0.f : Mode == EWRWatchMode::Pipe ? 0.6f : 0.25f;
+		SetCarLamps(Parked);
+	}
 
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
@@ -214,6 +235,12 @@ void AWRDirector::BuildVigil()
 		if (USkeletalMeshComponent* Body = bSiteReal ? AddRealPerson(Under, Id, Phase) : nullptr) { SetupMoveAnim(Body, Id); P.Body = Body; }
 		return P;
 	};
+	// nobody sleeps with a backpack on, or puts one on to walk into the sea (made tiny, as in PoseReal: showing somebody shows all of them)
+	const auto TakePack = [](const FWRVigil::FSomebody& P)
+	{
+		if (!P.Body.IsValid()) { return; }
+		for (USceneComponent* C : P.Body->GetAttachChildren()) { if (C && C->ComponentHasTag(TEXT("Pack"))) { C->SetRelativeScale3D(FVector(0.001f)); } }
+	};
 	for (int32 i = 0; i < Sim.Beds.Num(); ++i)
 	{
 		const FWRWatchSim::FBed& B = Sim.Beds[i];
@@ -221,16 +248,22 @@ void AWRDirector::BuildVigil()
 		// they lie on their side, along the bed, and face the fire
 		float Yaw = B.Yaw + 90.f;
 		if ((B.At.X * FWRWatchSim::Dir2(Yaw).X + B.At.Y * FWRWatchSim::Dir2(Yaw).Y) > 0.0) { Yaw += 180.f; }
-		Box(G, VgAt(B.At, Sim.bRoom ? 5.f : 2.f), FVector(182, 74, 4), VgCloth * (1.f + 0.35f * (i % 3)), FRotator(0, B.Yaw + 2.f * (i % 4) - 3.f, 0));
+		// a thin mat, and a rolled-up coat under the head (their right side is +Y here, and that is where the head lies: sleep_side in moves_moments.json)
+		USceneComponent* Bed = AddGroup(G, VgAt(B.At, Sim.bRoom ? 3.f : 0.f), FRotator(0, Yaw, 0));
+		Box(Bed, FVector(0, 8, 1.5f), FVector(66, 186, 3), VgCloth * (1.2f + 0.35f * (i % 3)), FRotator(0, 2.f * (i % 4) - 3.f, 0));
+		AddShape(Bed, Sphere, FVector(4, 70, 7.5f), FRotator(0, 5.f * (i % 3) - 5.f, 0), FVector(0.52f, 0.36f, 0.15f), i % 2 ? VgCloth * 2.2f : FLinearColor(0.12f, 0.1f, 0.08f));
 		FWRVigil::FSomebody P = Somebody(B.Id, B.At, Yaw, 1.7f * i);
 		if (!P.Body.IsValid()) { if (USceneComponent* Under = P.At.Get()) { AddShape(Under, Sphere, FVector(0, 0, 20), FRotator::ZeroRotator, FVector(0.5f, 1.6f, 0.42f), VgCloth * 3.f); } }
-		if (i == Sim.UpBed) { V.Up = P; } else { V.Asleep.Add(P); }
+		TakePack(P);
+		VgEyes(P.Body.Get(), 1.f);
+		if (i == Sim.UpBed) { V.Up = P; V.BedYaw = Yaw; } else { V.Asleep.Add(P); }
 	}
 	if (Sim.UpBed != INDEX_NONE)
 	{
 		if (Sim.bInCar)
 		{
 			V.Up = Somebody(Sim.Beds[Sim.UpBed].Id, Sim.UpPos, 0.f, 0.4f);
+			TakePack(V.Up);
 			if (USceneComponent* Under = V.Up.At.Get()) { Under->SetVisibility(false, true); }
 		}
 		if (USceneComponent* Under = V.Up.At.Get())
@@ -273,9 +306,9 @@ void AWRDirector::TickVigil(float Dt)
 		// feeds the fire, and goes after whoever got up four seconds later
 		const bool bAfter = Sim.IsOut() && Sim.StateTime > 4.f;
 		FVector2D To = Sim.Pos; float Stop = 1.e6f;
-		if (bAfter) { To = Sim.UpPos; Stop = 120.f; }
+		if (bAfter) { To = Sim.Around(Sim.UpPos); Stop = (To - Sim.UpPos).Size() > 1.0 ? 10.f : 120.f; }
 		else if (Sim.Mode == EWRWatchMode::Fire && (Sim.bWood || Sim.Fire < 0.55f)) { To = Sim.bWood ? FVector2D(0, 0) : Sim.Pile; Stop = Sim.bWood ? 180.f : 150.f; }
-		else if (Sim.Mode == EWRWatchMode::Pipe && Sim.Fire < 0.6f) { To = Sim.Pipe; Stop = 150.f; }
+		else if (Sim.Mode == EWRWatchMode::Pipe && Sim.Fire < 0.6f) { To = Sim.Around(Sim.Pipe); Stop = (To - Sim.Pipe).Size() > 1.0 ? 10.f : 150.f; }
 		if (Sim.bRoom && Sim.Indoors(Sim.Pos) != Sim.Indoors(To)) { const bool bIn = Sim.Indoors(Sim.Pos); To = FVector2D(bIn == (FMath::Abs(Sim.Pos.Y) > 45.0) ? 330 : 520, 0); Stop = 0.f; }
 		const FVector2D Way = To - Sim.Pos;
 		if (Way.Size() > 1.0) { WalkYaw = FMath::FixedTurn(WalkYaw, FWRWatchSim::YawOf(Way), 200.f * Dt); } else { WalkYaw += 25.f * Dt; }
@@ -368,7 +401,7 @@ void AWRDirector::ShowVigil(float Dt)
 	}
 
 	// ----- whoever sleeps, and whoever is awake with you
-	const TSharedPtr<FWRMove, ESPMode::ThreadSafe> Lie = RealMove(TEXT("lie")), Goes = RealMove(TEXT("called_walk")), Stands = RealMove(TEXT("called_stand"));
+	const TSharedPtr<FWRMove, ESPMode::ThreadSafe> Lie = RealMove(TEXT("sleep_side")), Goes = RealMove(TEXT("called_walk")), Stands = RealMove(TEXT("called_stand"));
 	for (const FWRVigil::FSomebody& P : V.Asleep)
 	{
 		FWRMoveState St;
@@ -393,8 +426,10 @@ void AWRDirector::ShowVigil(float Dt)
 	{
 		const bool bBack = Sim.State == EWRWatchUp::Back, bLiesAgain = bBack && Sim.Gone <= 0.f;
 		V.Awake = Dt > 0.f ? FMath::FInterpConstantTo(V.Awake, bGone && !bLiesAgain ? 1.f : 0.f, Dt, 0.9f) : V.Awake;
+		VgEyes(V.Up.Body.Get(), Sim.bInCar ? 0.f : FMath::Clamp(1.f - V.Awake * 3.f, 0.f, 1.f));
 		if (Sim.bInCar)
 		{
+			V.Awake = bGone && !bLiesAgain ? 1.f : 0.f; // never seen lying: they sat
 			// out of the car: the one in the seat goes, the one beside it comes. You close your eyes for a moment: it is never seen
 			if (bLiesAgain && Under->IsVisible()) { FadeState = 2; CutFade = 1.f; }
 			Under->SetVisibility(bGone && !bLiesAgain, true);
@@ -404,6 +439,11 @@ void AWRDirector::ShowVigil(float Dt)
 		{
 			const float Yaw = FMath::FixedTurn((float)Under->GetRelativeRotation().Yaw, Sim.UpYaw, 170.f * Dt);
 			Under->SetRelativeLocationAndRotation(VgAt(Sim.UpPos, Sim.Indoors(Sim.UpPos) ? 3.f : 0.f), FRotator(0, Yaw, 0));
+		}
+		else if (bLiesAgain && !Sim.bInCar)
+		{
+			// back onto the mat the way they lay before, head on the coat
+			Under->SetRelativeRotation(FRotator(0, FMath::FixedTurn((float)Under->GetRelativeRotation().Yaw, V.BedYaw, 170.f * Dt), 0));
 		}
 		for (USceneComponent* C : Under->GetAttachChildren()) { if (C && C->ComponentHasTag(TEXT("Edge"))) { if (UPointLightComponent* L = Cast<UPointLightComponent>(C)) { L->SetIntensity(0.7f * V.Awake); } } }
 		const bool bStill = Sim.bStray && Sim.State == EWRWatchUp::Out && Sim.Gone >= Sim.N.Far * 0.42f;
@@ -498,7 +538,7 @@ void AWRDirector::ShowVigil(float Dt)
 		Label(Sim.Beds[i].At, Sim.bInCar ? 165.f : 60.f, bEmpty ? Name(Sim.Beds[i].Id) + TEXT(" is not here") : Name(Sim.Beds[i].Id) + (Sim.Beds[i].bLow ? TEXT(", talking in their sleep") : TEXT("")), 480.f);
 	}
 	if (Sim.Mode == EWRWatchMode::Fire && !Sim.bWood && Sim.Fire < 0.6f) { Label(Sim.Pile, 80.f, TEXT("Wood"), 1500.f); }
-	if (Sim.Mode == EWRWatchMode::Pipe && Sim.Fire < 0.6f) { Label(Sim.Pipe, 60.f, TEXT("Tailpipe"), 900.f); }
+	if (Sim.Mode == EWRWatchMode::Pipe && Sim.Fire < 0.6f) { Label(Sim.Pipe, 60.f, TEXT("Tailpipe"), 1500.f); }
 	if (Sim.Pos.Size() > 1500.0) { Label(FVector2D(0, 0), 200.f, TEXT("Camp"), 1.e5f); }
 }
 

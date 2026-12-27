@@ -126,6 +126,8 @@ public:
 	// ----- read-only state for the UI and the stage -----
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int64 GetSeed() const { return Seed; }
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetDay() const { return Day; }
+	/** On the way through the last night, or already there: from here on it is dark until the dawn. */
+	bool IsLastLeg() const;
 	/** Hours until the harbor freezes, or inland until the road closes; -1 while nobody counts them. */
 	UFUNCTION(BlueprintCallable, Category = "Whiteout") int32 GetHoursLeft() const { return Day > 0 && ClockOn() ? FMath::Max(0, Hours) : -1; }
 	/** The road has turned away from the port (places.json). */

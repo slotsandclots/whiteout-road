@@ -196,6 +196,30 @@ struct FWRWatchSim
 		return false;
 	}
 
+	/** The next place to walk to on the way to To: To itself, or a corner of the car if it stands between. For the script that plays the watch by itself. */
+	FVector2D Around(const FVector2D& To) const
+	{
+		// the last bit does not count: the tailpipe is closer to the car than anybody can stand
+		const auto Free = [&](const FVector2D& A, const FVector2D& B) { for (int32 q = 1; q < 40; ++q) { const FVector2D P = A + (B - A) * (q / 40.0); if (AtCar(P, Body + 4.f) && (P - To).Size() > 120.0) { return false; } } return true; };
+		if (Free(Pos, To)) { return To; }
+		const float R = Body + 30.f;
+		const FVector2D Corners[4] = { Car + FVector2D(Is.Front + R, Is.Half + R), Car + FVector2D(Is.Front + R, -Is.Half - R), Car + FVector2D(Is.Back - R, -Is.Half - R), Car + FVector2D(Is.Back - R, Is.Half + R) };
+		FVector2D Best = To;
+		float Short = 1.e9f;
+		for (int32 i = 0; i < 4; ++i)
+		{
+			if ((Corners[i] - Pos).Size() < 25.f || !Free(Pos, Corners[i])) { continue; }
+			// straight on from there, or by one more corner
+			for (int32 k : { i, (i + 1) % 4, (i + 3) % 4 })
+			{
+				if (!Free(Corners[i], Corners[k]) || !Free(Corners[k], To)) { continue; }
+				const float Long = (float)((Corners[i] - Pos).Size() + (Corners[k] - Corners[i]).Size() + (To - Corners[k]).Size());
+				if (Long < Short) { Short = Long; Best = Corners[i]; }
+			}
+		}
+		return Best;
+	}
+
 	/** Where it is warm: round the fire, or at the car as long as its heater runs. Without either the car still keeps the wind off. */
 	bool IsWarm() const
 	{
@@ -264,11 +288,15 @@ private:
 			const FVector2D Way = In.Move.GetSafeNormal() * (Speed * Dt);
 			// round whatever is in the way: a tree never holds you up for long
 			static const float Off[7] = { 0, 25, -25, 50, -50, 75, -75 };
+			bool bFree = false;
 			for (float A : Off)
 			{
 				const FVector2D To = Pos + Way * Dir2(A).X + FVector2D(-Way.Y, Way.X) * Dir2(A).Y;
-				if (!Blocked(To)) { Pos = To; break; }
+				if (!Blocked(To)) { Pos = To; bFree = true; break; }
 			}
+			// nearly head-on into the side of the car or a wall: slowly along it
+			const FVector2D Along[2] = { FVector2D(Way.X, 0), FVector2D(0, Way.Y) };
+			for (int32 i = 0; i < 2 && !bFree; ++i) { if (!Blocked(Pos + Along[i])) { Pos = Pos + Along[i]; bFree = true; } }
 		}
 		static const float Bite[3] = { 0.75f, 1.f, 1.25f };
 		Warmth = FMath::Clamp(Warmth + (IsWarm() ? Dt / 9.f : -Dt * Bite[FMath::Clamp(Wind, 0, 2)] / FMath::Max(5.f, N.Cold)), 0.f, 1.f);
@@ -357,7 +385,7 @@ private:
 			if (bWood && Near(FVector2D(0, 0), 215.f, 0.5f)) { Can = Fire > 0.f ? EWRWatchDo::Feed : EWRWatchDo::Relight; Needs = Fire > 0.f ? 0.6f : 3.5f; }
 			else if (!bWood && Near(Pile, 190.f, 0.3f)) { Can = EWRWatchDo::TakeWood; Needs = 0.5f; }
 		}
-		if (Can == EWRWatchDo::Nothing && Mode == EWRWatchMode::Pipe && Fire < 0.8f && Near(Pipe, 190.f, 0.4f)) { Can = EWRWatchDo::Dig; Needs = 2.6f; }
+		if (Can == EWRWatchDo::Nothing && Mode == EWRWatchMode::Pipe && Fire < 0.8f && Near(Pipe, 230.f, 0.4f)) { Can = EWRWatchDo::Dig; Needs = 2.6f; }
 		if (Can == EWRWatchDo::Nothing && Sat.IsEmpty() && !bWood)
 		{
 			float Best = 175.f;
