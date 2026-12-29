@@ -1,5 +1,7 @@
 # Whiteout Road
 
+> **Branch `v2/vertical-slice` (UE 5.9 Reboot):** This branch switches the project to real Unreal Engine 5.9 workflows (**Chaos Vehicles**, **Enhanced Input**, **Lumen GI**, **Volumetric Fog**, **Niagara snow**, **real mocap + AnimBlueprints + IK Retargeter**, and **Sequencer**) for a focused 15-minute vertical slice (*Pacific Drive* meets *Until Dawn*). Start here: **[docs/V2_EDITOR_SETUP.md](docs/V2_EDITOR_SETUP.md)**. The older all-C++ builds remain untouched on `main` and `wip/roguelike-test`.
+
 A solo, choice-driven winter survival game. An evacuation bus crashes in a blizzard; you take a car
 and whoever fits, and drive five nights for the ferry at Port Ansel. You click through events, make
 hard calls, and watch what they cost. Everyone you leave behind is counted in the ledger at the end.

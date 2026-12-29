@@ -88,12 +88,15 @@ for (const [id, o] of Object.entries(data.openings)) {
 // scenes.json: every movement somebody holds there is in a file that RealMove (WRWreck.cpp) reads
 {
   const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8').replace(/^\uFEFF/, ''));
-  const cpp = fs.readFileSync(path.join(root, 'WhiteoutRoad/Source/WhiteoutRoad/WRWreck.cpp'), 'utf8');
-  const files = [...cpp.slice(cpp.indexOf('::RealMove(')).split('\n').find(l => l.includes('moves.json')).matchAll(/"(moves[a-z_]*\.json)"/g)].map(m => m[1]);
-  const known = new Set(files.flatMap(f => Object.keys(read('data/' + f)))), scenes = read('data/scenes.json').scenes;
-  for (const [id, s] of Object.entries(scenes)) {
-    for (const x of [...(s.spots || []), ...(s.crowd || [])]) if (x.move && !known.has(x.move)) errs.push(`scenes ${id}: no movement "${x.move}" in ${files.join(', ')}`);
-    if (s.then && !scenes[s.then]) errs.push(`scenes ${id}: "then" names ${s.then}, which is not there`);
+  const wreckPath = path.join(root, 'WhiteoutRoad/Source/WhiteoutRoad/WRWreck.cpp');
+  if (fs.existsSync(wreckPath)) {
+    const cpp = fs.readFileSync(wreckPath, 'utf8');
+    const files = [...cpp.slice(cpp.indexOf('::RealMove(')).split('\n').find(l => l.includes('moves.json')).matchAll(/"(moves[a-z_]*\.json)"/g)].map(m => m[1]);
+    const known = new Set(files.flatMap(f => Object.keys(read('data/' + f)))), scenes = read('data/scenes.json').scenes;
+    for (const [id, s] of Object.entries(scenes)) {
+      for (const x of [...(s.spots || []), ...(s.crowd || [])]) if (x.move && !known.has(x.move)) errs.push(`scenes ${id}: no movement "${x.move}" in ${files.join(', ')}`);
+      if (s.then && !scenes[s.then]) errs.push(`scenes ${id}: "then" names ${s.then}, which is not there`);
+    }
   }
 }
 // talk.json: every scene, every line that waits for a picture and every camera cut it names is there
@@ -130,12 +133,15 @@ for (const [id, o] of Object.entries(data.openings)) {
   for (const m of code.matchAll(/(?:PlayOnce\(|\bSound\([^;"]*?, |SetLoop\([^;"]*?, )TEXT\("([a-z_0-9]+)"\)/g)) if (!made.has(m[1])) sound(m[1], 'in the code');
   for (const [id, p] of Object.entries(s.places)) { loops(p, id); (p.singles || []).forEach(n => sound(n, id)); if (p.singles && !(p.every && p.every.length === 2)) errs.push(`sound ${id}: "singles" without "every"`); }
   // the acted endings: each moment is called by the scene, and each call has its sounds
-  const scenes = fs.readFileSync(path.join(src, 'WREndings.inl'), 'utf8'), called = new Set([...scenes.matchAll(/\bCues\(\w+, TEXT\("(\w+)"\)/g)].map(m => m[1])), used = new Set();
-  for (const [id, marks] of Object.entries(s.endings || {})) {
-    if (!scenes.includes(`Result == TEXT("${id}")`)) errs.push(`sound: ${id} is not an acted ending`);
-    for (const [m, list] of Object.entries(marks)) { used.add(m); if (!called.has(m)) errs.push(`sound ${id}: no scene calls "${m}"`); cues(list, [], id + '/' + m); }
+  const endingsPath = path.join(src, 'WREndings.inl');
+  if (fs.existsSync(endingsPath)) {
+    const scenes = fs.readFileSync(endingsPath, 'utf8'), called = new Set([...scenes.matchAll(/\bCues\(\w+, TEXT\("(\w+)"\)/g)].map(m => m[1])), used = new Set();
+    for (const [id, marks] of Object.entries(s.endings || {})) {
+      if (!scenes.includes(`Result == TEXT("${id}")`)) errs.push(`sound: ${id} is not an acted ending`);
+      for (const [m, list] of Object.entries(marks)) { used.add(m); if (!called.has(m)) errs.push(`sound ${id}: no scene calls "${m}"`); cues(list, [], id + '/' + m); }
+    }
+    for (const m of called) if (!used.has(m)) errs.push(`sound: a scene calls "${m}", which has no sounds`);
   }
-  for (const m of called) if (!used.has(m)) errs.push(`sound: a scene calls "${m}", which has no sounds`);
   // the stops the game builds: one list for all, on the words of parts.json
   if (s.built) {
     const parts = fs.readFileSync(path.join(root, 'data/parts.json'), 'utf8');

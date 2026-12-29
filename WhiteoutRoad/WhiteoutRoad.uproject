@@ -2,7 +2,7 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.9",
 	"Category": "",
-	"Description": "Whiteout Road: a choice-driven winter survival road trip. First playable demo.",
+	"Description": "Whiteout Road v2: winter road-trip survival drama (vertical slice).",
 	"Modules": [
 		{
 			"Name": "WhiteoutRoad",
@@ -11,6 +11,22 @@
 		}
 	],
 	"Plugins": [
+		{
+			"Name": "ChaosVehiclesPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "EnhancedInput",
+			"Enabled": true
+		},
+		{
+			"Name": "Niagara",
+			"Enabled": true
+		},
+		{
+			"Name": "IKRig",
+			"Enabled": true
+		},
 		{
 			"Name": "HairStrands",
 			"Enabled": true
